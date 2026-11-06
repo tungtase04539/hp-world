@@ -1391,3 +1391,15 @@ test('primerNote: chỉ khi có thư mục đính kèm tên primer', () => {
   assert.equal(primerNote(['/srv/hp/work/box-attach/primer-old', '/x/primers']), '');
   assert.equal(primerNote([]), '');
 });
+
+test('dropExcludedBlocks bỏ khối dưới --exclude (§8e #50), giữ phần còn lại nguyên byte', async () => {
+  const { dropExcludedBlocks } = await import('../../tools/ai/box_codex.mjs');
+  const p = 'diff --git a/js/a.js b/js/a.js\nindex 1..2 100644\n--- a/js/a.js\n+++ b/js/a.js\n@@ -1 +1 @@\n-x\n+y\n'
+    + 'diff --git a/audit/s/p_1.json b/audit/s/p_1.json\nnew file mode 100644\n--- /dev/null\n+++ b/audit/s/p_1.json\n@@ -0,0 +1 @@\n+{}\n'
+    + 'diff --git a/auditx/k.js b/auditx/k.js\nnew file mode 100644\n--- /dev/null\n+++ b/auditx/k.js\n@@ -0,0 +1 @@\n+1\n';
+  const r = dropExcludedBlocks(p, ['audit']);
+  assert.deepEqual(r.dropped, ['audit/s/p_1.json']);
+  assert.ok(r.text.includes('js/a.js') && r.text.includes('auditx/k.js') && !r.text.includes('audit/s/p_1.json'));
+  assert.equal(dropExcludedBlocks(p, ['audit/**']).dropped.length, 0);   // ký tự đại diện: không đoán
+  assert.equal(dropExcludedBlocks(p, []).text, p);
+});

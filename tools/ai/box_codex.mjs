@@ -577,12 +577,29 @@ export function runBox({ name, dargs, denv, runDir, hardMs, maxOutBytes, minFree
   });
 }
 
-export function importPatch({ repo, baseSha, tag, model, effort, runDir, outDir, key, denyPaths = null, denyOids = null, depOids = null }) {
+// 07/11 (KNOWLEDGE §8e #50): khối diff dưới đường dẫn đã --exclude khỏi base của hộp (vd audit/) chỉ có thể là đồ hộp tự sinh lại (E3c1 chạy
+// công cụ ghi audit/sightline_v1/** ⇒ 6.040 tệp "đã có trong index" ⇒ cả bản vá bị từ chối). Bỏ các khối đó TRƯỚC khi kiểm; chỉ xoá khối,
+// không thêm gì. Pathspec dạng thư mục/tệp đơn giản; dạng có ký tự đại diện thì giữ nguyên (không đoán).
+export function dropExcludedBlocks(text, excludes = []) {
+  const pre = excludes.filter((e) => e && !/[*?[\]:]/.test(e)).map((e) => e.replace(/\/+$/, ''));
+  if (!pre.length) return { text, dropped: [] };
+  const under = (p) => pre.some((e) => p === e || p.startsWith(`${e}/`));
+  const parts = text.split(/^(?=diff --git )/m), dropped = [];
+  const kept = parts.filter((b) => { const m = b.match(/^diff --git a\/(\S+) b\/(\S+)/); if (m && (under(m[1]) || under(m[2]))) { dropped.push(m[2]); return false; } return true; });
+  return { text: kept.join(''), dropped };
+}
+export function importPatch({ repo, baseSha, tag, model, effort, runDir, outDir, key, denyPaths = null, denyOids = null, depOids = null, excludes = [] }) {
   const patchSrc = path.join(outDir, 'result.patch');
   try { if (fs.lstatSync(patchSrc).size === 0) return { files_changed: 0, note: 'không có thay đổi' }; } catch { return { reject: 'thiếu result.patch' }; }
   const patch = path.join(runDir, 'import.patch'); // bản sao do máy chủ sở hữu, ngoài thư mục container ghi
   if (!fs.lstatSync(patchSrc).isFile()) return { reject: 'result.patch không phải tệp thường' };
   fs.copyFileSync(patchSrc, patch);
+  let excludedDropped = [];
+  if (excludes.length) {
+    const r = dropExcludedBlocks(fs.readFileSync(patch, 'latin1'), excludes);   // latin1: giữ nguyên byte, chỉ cắt theo dòng "diff --git"
+    if (r.dropped.length) { fs.writeFileSync(patch, r.text, 'latin1'); excludedDropped = r.dropped; }
+    if (!r.text.trim()) return { files_changed: 0, note: `chỉ có thay đổi trong vùng --exclude (${r.dropped.length} tệp, đã bỏ)`, excluded_dropped: r.dropped.length };
+  }
   const insp = inspectPatch(repo, patch, key, baseSha, denyPaths, denyOids, depOids);
   if (insp.reject) return insp;
   const msgsRaw = readUntrusted(path.join(outDir, 'commits.txt'), 1 << 20);
@@ -592,6 +609,7 @@ export function importPatch({ repo, baseSha, tag, model, effort, runDir, outDir,
   const lst = (a) => (a.length > 60 ? [...a.slice(0, 60), `… +${a.length - 60}`] : a).join(', ');
   const body = [`box/${tag}: ${subj}`, '', `Nhập từ hộp hp-box (relay apinew, model ${model}, effort ${effort}); mã do relay bên thứ ba (coi là THÙ ĐỊCH) sinh.`,
     `PHẢI ĐỌC HẾT mọi tệp đổi (${insp.paths.length}) trước khi gộp hoặc chạy trên máy chủ — danh sách dưới chỉ là gợi ý, KHÔNG đầy đủ.`,
+    ...(excludedDropped.length ? ['', `Đã bỏ ${excludedDropped.length} tệp trong vùng --exclude (${excludes.join(', ')}) — hộp tự sinh lại, base của hộp không có: ${lst(excludedDropped)}`] : []),
     ...(insp.executable.length ? ['', `Chạy được trên máy chủ theo loại (${insp.executable.length}): ${lst(insp.executable)}`] : []),
     ...(insp.modified.length ? ['', `Sửa/xoá tệp ĐÃ CÓ trong base (${insp.modified.length}): ${lst(insp.modified)}`] : []),
     ...(insp.added.length ? ['', `Tệp mới (${insp.added.length}): ${lst(insp.added)}`] : []),
@@ -811,7 +829,8 @@ async function main() {
     // assets_list.json: mảng đường dẫn (bản trước 31/10 tối) hoặc { files, oids }
     let denyPaths = null, denyOids = null; try { const j = JSON.parse(fs.readFileSync(`${runDir}/assets_list.json`, 'utf8')); denyPaths = new Set(Array.isArray(j) ? j : j.files || []); if (!Array.isArray(j)) denyOids = new Set(j.oids || []); } catch {}
     let depOids = null; try { depOids = new Set(JSON.parse(fs.readFileSync(`${runDir}/deps_list.json`, 'utf8')).oids || []); } catch {} // --deps: OID tệp phụ thuộc đã gửi
-    const imp = importPatch({ repo, baseSha, tag, model: arg('model', meta.model || '?'), effort: arg('effort', meta.effort || '?'), runDir, outDir: `${runDir}/out`, key, denyPaths, denyOids, depOids });
+    const excludes = args('exclude').length ? args('exclude') : (meta.excludes || []);
+    const imp = importPatch({ repo, baseSha, tag, model: arg('model', meta.model || '?'), effort: arg('effort', meta.effort || '?'), runDir, outDir: `${runDir}/out`, key, denyPaths, denyOids, depOids, excludes });
     console.log(JSON.stringify({ ok: !imp.reject, tag, base: baseSha, branch: imp.commit ? `box/${tag}` : null, ...imp }, null, 1));
     process.exitCode = imp.reject ? 1 : 0; return;
   }
@@ -906,7 +925,7 @@ async function main() {
   const inDir = `${runDir}/in`, outDir = `${runDir}/out`;
   fs.mkdirSync(inDir, { recursive: true });
   fs.writeFileSync(`${inDir}/task.md`, primerNote(args('attach')) + task);
-  const meta = { repo, base: baseSha, tag, model, effort, key: active ? active.id : null, pool: pool.map((k) => k.id) };
+  const meta = { repo, base: baseSha, tag, model, effort, key: active ? active.id : null, pool: pool.map((k) => k.id), excludes };
   const writeMeta = (extra = {}) => fs.writeFileSync(`${runDir}/meta.json`, JSON.stringify({ ...meta, ...extra })); // do máy chủ ghi, ngoài /out — chỉ id khoá
   writeMeta();
   // git archive: autocrlf tắt để blob đi nguyên dạng (thuộc tính eol trong cây vẫn áp dụng), container chuẩn hoá lại khi add.
@@ -1067,7 +1086,7 @@ async function main() {
   const codexExit = Number(readUntrusted(`${outDir}/exit_code`, 64).trim() || NaN);
   const boxTree = readUntrusted(`${outDir}/base_tree.txt`, 128).trim();
   let imp = { reject: unpack.err ? `luồng ra hỏng: ${unpack.err}` : 'không nhập (container lỗi/hết giờ trước khi xuất)' };
-  if (!unpack.err && Number.isFinite(codexExit) && !killed) imp = importPatch({ repo, baseSha, tag, model, effort, runDir, outDir, key: secrets, denyPaths: assets ? new Set(assets.files) : null, denyOids: assets ? new Set(assets.oids) : null, depOids });
+  if (!unpack.err && Number.isFinite(codexExit) && !killed) imp = importPatch({ repo, baseSha, tag, model, effort, runDir, outDir, key: secrets, denyPaths: assets ? new Set(assets.files) : null, denyOids: assets ? new Set(assets.oids) : null, depOids, excludes });
   const branch = imp.commit ? `box/${tag}` : null;
   // --dry-chrome: kết quả game-shot đọc từ box.log (dữ liệu hộp — chỉ lấy số); ảnh + summary.json nằm trong evidence.tar.gz.
   let chrome = null;

@@ -2245,6 +2245,11 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     có `ADV_SKIP`/`ABANDON` của chính nó hoặc biến thể F/B. (b) Thêm tay `XB1R` vào deps.json cho R1a–d/R1e/XB8c2 tạo luật MỚI chỉ một phần tử;
     specq "không ghi đè luật đã có" ⇒ khi nhả nháp, đề xuất phụ thuộc đầy đủ bị bỏ qua và việc chạy sớm. Sửa: specq HỢP (union) đề xuất của nháp
     với luật có sẵn; phụ thuộc bổ sung cho việc còn ở nháp/hold thì ghi vào dòng "Dependency proposal" của nháp, không tạo khoá deps.json mới.
+50. **Bản vá hộp chứa tệp trong vùng `--exclude`** (07/11 02:0x): E3c1 chạy công cụ ghi `audit/sightline_v1/**` trong hộp; base của hộp không có
+    `audit/` (`--exclude audit`) nên 6.040 tệp thành "tệp mới" ⇒ `git apply` báo "already exists in index", cả bản vá bị từ chối. Sửa:
+    `box_codex.importPatch` nhận `excludes` (ghi vào meta.json cho `--reimport`), `dropExcludedBlocks` bỏ khối dưới đường dẫn đã loại TRƯỚC khi
+    kiểm (pathspec có ký tự đại diện thì không đoán), ghi số tệp đã bỏ vào thân commit; test `tests/ai/box_codex.test.mjs`. Lượt E3c1 nhập lại
+    bằng `phaseD/box/dropblocks.mjs '^audit/'` + `--reimport` (18 tệp thật). Đã chép lên cả hai VPS.
 
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
