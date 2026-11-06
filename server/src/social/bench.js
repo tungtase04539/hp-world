@@ -8,14 +8,17 @@
 // session object keeps it) and is released for good when the session ends (social.onLeave), so nobody can hold a bench
 // for a stranger.
 import { ACTION, ACTION_RESULT, BENCH_KIND, CHANNEL, CHAT_CODE, EVENT } from '../../../js/shared/protocol.js';
-import { BENCHES, benchSeatWorld } from '../../../js/shared/benches.js';
+import { setBenchesV2, activeBenches, benchSeatWorld } from '../../../js/shared/benches.js';
+import { parseBool } from '../game/v2/registry.js';
 import { MODE, MODE_MOUNTED } from '../../../js/shared/constants.js';
 import { Writer, encodeEvent } from '../../../js/shared/codec.js';
 
 const LOG_KEEP_MS = 10 * 60_000;   // §2.8: the "who sat where when" ring for report evidence lives 10 minutes
 const LOG_MAX = 128;               // per bench, before an eager prune (the 60 s timer is the normal path)
+const v2On = app => (app.config?.v2?.enabled ?? parseBool(process.env.V2_ENABLED)) === true;
 
 export function register(app, social) {
+  setBenchesV2(v2On(app));
   // ---- RAM state ---------------------------------------------------------------------------------------------------
   // Occupancy: "channel:benchIndex:seatIndex" → session (§0.1 "Kênh": two channels may sit on the same bench without
   // seeing each other; BENCH chat recipients come from this map, so the conversation follows the channel). The session
@@ -23,7 +26,7 @@ export function register(app, social) {
   const seats = new Map();
   // Seat log per bench (0-based index): [{ accountId, seat, ch, from, to|null }]. `to` stays null while seated; an
   // entry stays queryable for 10 minutes after `to` (a report about a line older than that is out of the window).
-  const seatLogs = BENCHES.map(() => []);
+  const seatLogs = activeBenches().map(() => []);
   const entryOfSession = new WeakMap();
   const w = new Writer(64);
 
@@ -135,9 +138,9 @@ export function register(app, social) {
     if (!s || s.state === 'closed') return ACTION_RESULT.INVALID;
     const target = Number(msg && msg.target);
     const seat = Number(msg && msg.arg);
-    if (!Number.isInteger(target) || target < 1 || target > BENCHES.length) return ACTION_RESULT.INVALID;
+    if (!Number.isInteger(target) || target < 1 || target > activeBenches().length) return ACTION_RESULT.INVALID;
     const i = target - 1;
-    if (!Number.isInteger(seat) || seat < 0 || seat >= BENCHES[i].seats.length) return ACTION_RESULT.INVALID;
+    if (!Number.isInteger(seat) || seat < 0 || seat >= activeBenches()[i].seats.length) return ACTION_RESULT.INVALID;
     if (inVehicle(s)) return ACTION_RESULT.INVALID;
     // Distance is judged from the SERVER position (the validator already accepted it), never from the request.
     const p = benchSeatWorld(i, seat);
