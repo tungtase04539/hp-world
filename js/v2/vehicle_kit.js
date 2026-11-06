@@ -1,6 +1,6 @@
 // Opt-in player transport kit. Installation is explicit and receives I1's spawn/register ports.
 import * as THREE from 'three';
-import { Kit, box, loft, slab, person, riderJoints, kitMaterial, CH, OPT, triCount } from '../models_kit.js';
+import { Kit, box, beam, loft, slab, person, riderJoints, kitMaterial, CH, OPT, triCount } from '../models_kit.js';
 import { SPEED, ACCEL } from '../shared/constants.js';
 import { stepTrailer, predictTrailerPath } from '../shared/v2/jobs/transport/trailer.js';
 import { VEHICLE_KIT_DATA as DATA } from './vehicle_kit_data.js';
@@ -36,8 +36,16 @@ function colour(part,kind,options){
 }
 function attributes(part,kind,options){
   const metal=/^metal\./.test(part.m||'')&&!/painted/.test(part.m);
+  // The cab paint stays neutral white; use a broad highlight instead of a glossy dark edge.
+  const cab=(canonical(kind)==='small_truck'||kind==='container_tractor')&&part.id.startsWith('cab_');
   return {c:colour(part,kind,options),ch:part.ch==='PAINT'?CH.PAINT:part.ch==='CARGO'?CH.CARGO:CH.FIX,
-    gate:part.ch==='CARGO'?OPT.CARGO+1:0,r:part.m==='veh.glass'?G.glassRoughness:part.ch==='PAINT'?G.paintRoughness:G.steelRoughness,m:metal?1:0};
+    gate:part.ch==='CARGO'?OPT.CARGO+1:0,r:cab?.65:part.m==='veh.glass'?G.glassRoughness:part.ch==='PAINT'?G.paintRoughness:G.steelRoughness,m:metal?1:0};
+}
+function baGacSupport(K,p,row){
+  const bar=row.parts.find(p=>p.id==='handlebar').p;
+  // Retain the D7 mirror/lamp positions, with slender mounts back to the handlebar.
+  const a=p.id.startsWith('mirror_')?[p.p[0],bar[1],bar[2]]:p.id==='headlamp'?bar:p.id.startsWith('ind_f')?[0,p.p[1],p.p[2]]:null;
+  if(a)K.add(beam(a,p.p,.018,.018),{c:DATA.colourTokens['v.chassis'],r:G.steelRoughness});
 }
 function quad(a,b,c,d){
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([...a,...b,...c,...d],3));g.setIndex([0,1,2,0,2,3]);g.computeVertexNormals();return g;
@@ -151,6 +159,7 @@ export const buildVehicleGeometry = (kind,options={}) => {
       if(p.ch==='SIGN')continue; // D7 name/emblem requires the I1/G9 canvas port; no blank decal mesh.
       if(kind==='skeletal_trailer_40'&&profile==='T2M'&&/_rim$/.test(p.id))continue;
       if(low&&p.lod===0&&!wheelPart(p)&&!p.id.startsWith('mirror')&&p.id!==firstMarker)continue;
+      if(kind==='ba_gac')baGacSupport(K,p,row);
       if(p.lamp){lamp(K,p);continue;}
       add(K,partGeometry(p,profile),attributes(p,kind,{...options,tier}),records,wheelPart(p)?p.id:null);
     }
@@ -204,7 +213,11 @@ function ownInstanceBuffers(mesh){
 }
 function makeMesh(kind,profile,options){
   const geometry=instanceGeometry(kind,profile,options),std=profile==='T3'||profile==='T2'||profile==='T2M';
-  const material=kitMaterial({name:'veh',std}),mesh=new THREE.InstancedMesh(geometry,material,1);
+  // Cab loft caps share rim normals with the underside. Flat material shading keeps each
+  // planar painted panel even in Lambert/T1, without recolouring D7 or touching legacy materials.
+  const truck=canonical(kind)==='small_truck'||kind==='container_tractor',material=kitMaterial({name:truck?'g5b_truck':'veh',std});
+  if(truck)material.flatShading=true;
+  const mesh=new THREE.InstancedMesh(geometry,material,1);
   mesh.name='v2_'+kind;mesh.setMatrixAt(0,new THREE.Matrix4());mesh.setColorAt(0,new THREE.Color(jobColours(kind,options.jobColour).a));
   mesh.instanceColor.needsUpdate=true;mesh.userData.noCull=true;mesh.userData.economyGeometryOwned=true;
   mesh.castShadow=true;mesh.receiveShadow=true;mesh.customDepthMaterial=material.userData.depth;

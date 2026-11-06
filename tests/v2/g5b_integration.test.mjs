@@ -1,10 +1,44 @@
-import { test } from 'node:test';
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync, writeFileSync } from 'node:fs';
+import { readFileSync, existsSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
 import * as THREE from 'three';
 import * as vehicles from '../../js/vehicles.js';
 import * as constants from '../../js/shared/constants.js';
+import { kitMaterial } from '../../js/models_kit.js';
+
+const repoRoot=fileURLToPath(new URL('../../',import.meta.url));
+const git=(...args)=>spawnSync('git',['-C',repoRoot,...args],{encoding:'utf8'});
+let baseline,baselineTemp;
+after(()=>{if(baselineTemp)rmSync(baselineTemp,{recursive:true,force:true});});
+function baselineTree(){
+  if(baseline)return baseline;
+  const unavailable=reason=>baseline={reason:'G5b baseline unavailable: '+reason};
+  if(process.env.G5B_BASE){
+    const dir=process.env.G5B_BASE;
+    return existsSync(join(dir,'js/vehicles.js'))?baseline={dir,ref:'G5B_BASE'}:unavailable('G5B_BASE has no js/vehicles.js: '+dir);
+  }
+  // Git resolves a worktree's .git file itself. Never assume a box-only archive path.
+  let target=process.env.G5B_BASE_REF;
+  if(!target){
+    const added=git('log','--first-parent','--diff-filter=A','-1','--format=%H','--','js/v2/vehicle_kit.js');
+    if(added.status!==0||!added.stdout.trim())return unavailable('cannot locate the G5b introduction in this repository history');
+    target=added.stdout.trim()+'^';
+  }
+  const common=git('merge-base','HEAD',target);
+  if(common.status!==0||!common.stdout.trim())return unavailable('no ancestor for '+target+' (root-only or shallow checkout); supply G5B_BASE_REF or G5B_BASE for an actual baseline');
+  const ref=common.stdout.trim();
+  if(git('cat-file','-e',ref+':js/vehicles.js').status!==0)return unavailable(ref+' has no legacy vehicle tree');
+  const archive=spawnSync('git',['-C',repoRoot,'archive','--format=tar',ref,'js','lib','content','tests/net'],{maxBuffer:128*1024*1024});
+  if(archive.status!==0)return unavailable('git archive '+ref+': '+String(archive.stderr||archive.error));
+  baselineTemp=mkdtempSync(join(tmpdir(),'g5b-baseline-'));
+  const extract=spawnSync('tar',['-xf','-','-C',baselineTemp],{cwd:repoRoot,input:archive.stdout});
+  if(extract.status!==0)return unavailable('cannot extract the Git baseline archive: '+String(extract.stderr||extract.error));
+  return baseline={dir:baselineTemp,ref};
+}
 
 // Regression: registration and the new template/feel/hook behavior are absent on BASE.
 test('G5b registration: refuses base/duplicate kinds and preserves the injected template state and hooks', async () => {
@@ -48,8 +82,10 @@ test('G5b installer: only three powered wire kinds, five visual variants, explic
     const base=v.speed;kit.setLoaded(v,true);assert.equal(v.speed,base*v.loadedSpeedMul);kit.setLoaded(v,false);assert.equal(v.speed,base);
     assert.equal(typeof v.v2after,'function');assert.equal(typeof v.v2onBump,'function');
     assert.equal(v.mesh.geometry.userData.profile,'T1');
+    if(kind.startsWith('small_truck')||kind==='container_tractor')assert.equal(v.mesh.material.flatShading,true,'cab panels use flat material shading, including Lambert/T1');
   }
   const tractor=made.at(-1);kit.attachTrailer(tractor);
+  assert.equal(kitMaterial({name:'veh',std:false}).flatShading,false,'G5b cab shading must not modify the shared legacy veh material');
   assert.ok(tractor.transport.trailer);const before=tractor.transport.trailer.pose.heading;
   tractor.mounted=true;for(let i=0;i<60;i++)api.update(tractor,1/30,-1,.4,i/30);
   assert.notEqual(tractor.transport.trailer.pose.heading,before,'v2after steps the shared trailer solver');
@@ -89,8 +125,9 @@ async function snapshot(){
   const defs=['motorbike','cyclo','boat','bike','car'].map((type,i)=>({type,x:i*8,z:20,heading:i*.3,ref:i+1}));
   const a=V.createVehicles(scene,()=>2,()=>-2,defs,null);
   const ids=new Map(),nodeId=o=>{if(!ids.has(o))ids.set(o,ids.size);return ids.get(o);};scene.traverse(nodeId);
+  const source=f=>String(f).replace(/\r\n/g,'\n'); // Git archives use LF, Windows worktrees may use CRLF.
   function value(x){
-    if(x===undefined)return {undefined:true};if(typeof x==='function')return {callback:String(x)};
+    if(x===undefined)return {undefined:true};if(typeof x==='function')return {callback:source(x)};
     if(!x||typeof x!=='object')return x;
     if(x.isObject3D)return {node:nodeId(x)};
     if(x.isVector3||x.isEuler||x.isQuaternion||x.isMatrix4||x.isColor)return {type:x.constructor.name,array:x.toArray()};
@@ -99,7 +136,7 @@ async function snapshot(){
     return Object.fromEntries(Object.keys(x).filter(k=>k!=='uuid'&&!(k==='id'&&(x.isBufferGeometry||x.isMaterial||x.isTexture))).sort().map(k=>[k,value(x[k])]));
   }
   function geometry(g){return g?{attributes:Object.fromEntries(Object.entries(g.attributes).map(([k,a])=>[k,{itemSize:a.itemSize,normalized:a.normalized,array:Array.from(a.array)}])),index:g.index?Array.from(g.index.array):null,groups:g.groups,drawRange:value(g.drawRange),userData:value(g.userData)}:null;}
-  function material(m){if(!m)return null;if(Array.isArray(m))return m.map(material);const obj=m.toJSON();delete obj.uuid;delete obj.metadata;delete obj.userData;return {properties:value(obj),onBeforeCompile:String(m.onBeforeCompile),programKey:String(m.customProgramCacheKey)};}
+  function material(m){if(!m)return null;if(Array.isArray(m))return m.map(material);const obj=m.toJSON();delete obj.uuid;delete obj.metadata;delete obj.userData;return {properties:value(obj),onBeforeCompile:source(m.onBeforeCompile),programKey:source(m.customProgramCacheKey)};}
   function capture(){scene.updateMatrixWorld(true);const nodes=[];scene.traverse(o=>nodes.push({node:nodeId(o),type:o.type,name:o.name,position:o.position.toArray(),rotation:o.rotation.toArray(),scale:o.scale.toArray(),matrix:o.matrix.toArray(),matrixWorld:o.matrixWorld.toArray(),visible:o.visible,castShadow:o.castShadow,receiveShadow:o.receiveShadow,count:o.count,geometry:geometry(o.geometry),material:material(o.material),instanceMatrix:value(o.instanceMatrix?.array),instanceColor:value(o.instanceColor?.array),userData:value(o.userData)}));return {keys:Object.keys(a).sort(),vehicles:a.vehicles.map(value),nodes};}
   const frames=[capture()];
   for(let i=0;i<90;i++){for(const v of a.vehicles){v.mounted=true;a.update(v,1/30,i<40?1:i<70?-1:0,i<60?.4:-.7,i/30);}if([0,39,69,89].includes(i))frames.push(capture());}
@@ -108,19 +145,20 @@ async function snapshot(){
   return {constants:{SPEED:Object.fromEntries(Object.entries(C.SPEED).filter(([k])=>!['ba_gac','small_truck','container_tractor'].includes(k))),ACCEL:Object.fromEntries(Object.entries(C.ACCEL).filter(([k])=>!['ba_gac','small_truck','container_tractor'].includes(k))),MODE_VMAX:C.MODE_VMAX,SEATS:C.SEATS,VMODE_KIND:C.VMODE_KIND},frames,events,legacyHooks:a.vehicles.map(v=>[typeof v.v2onBump,typeof v.v2after])};
 }
 
-test('G5b flag off: actual BASE/current constants, geometry attributes, templates, callbacks, transforms and rides deep-equal',()=>{
-  const base=process.env.G5B_BASE || '/work/base';assert.ok(existsSync(base+'/js/vehicles.js'),'real baseline tree required');
+test('G5b flag off: actual BASE/current constants, geometry attributes, templates, callbacks, transforms and rides deep-equal',t=>{
+  const base=baselineTree();if(base.reason){t.skip(base.reason);return;}t.diagnostic('baseline '+base.ref);
   const run=cwd=>{const r=spawnSync(process.execPath,['--import','./tests/net/register.mjs','--input-type=module'],{cwd,input:`const snapshot=${snapshot.toString()}; console.log(JSON.stringify(await snapshot()));`,encoding:'utf8',maxBuffer:32*1024*1024});assert.equal(r.status,0,r.stderr);return JSON.parse(r.stdout.trim().split('\n').at(-1));};
-  const old=run(base),candidate=run(new URL('../../',import.meta.url));assert.deepEqual(candidate,old);
+  const old=run(base.dir),candidate=run(repoRoot);assert.deepEqual(candidate,old);
   assert.deepEqual(candidate.legacyHooks,Array.from({length:5},()=>['undefined','undefined']));
-  if(process.env.G5B_EVIDENCE)writeFileSync(process.env.G5B_EVIDENCE+'/flag_off.json',JSON.stringify({pass:true,vehicles:5,snapshots:old.frames.length,rideEvents:old.events.length,normalization:'Object identity and uuid/id only; same function against both trees',oldConstants:old.constants},null,2)+'\n');
+  if(process.env.G5B_EVIDENCE)writeFileSync(process.env.G5B_EVIDENCE+'/flag_off.json',JSON.stringify({pass:true,vehicles:5,snapshots:old.frames.length,rideEvents:old.events.length,normalization:'Object identity, uuid/id, CRLF to LF in function source only; same function against both trees',baseline:base.ref,oldConstants:old.constants},null,2)+'\n');
 });
 
-test('G5b hooks: bounded shared diff and no default boot installer import; wire car bit changes in isolation',()=>{
+test('G5b hooks: bounded shared diff and no default boot installer import; wire car bit changes in isolation',t=>{
   for(const path of ['js/main.js','js/v2/registry.js'])assert.doesNotMatch(readFileSync(new URL('../../'+path,import.meta.url),'utf8'),/vehicle_kit|installTransportVehicles|transport\/trailer/);
   const net=readFileSync(new URL('../../js/net/net.js',import.meta.url),'utf8');
   assert.match(net,/wireKindOf\(v.type\)\s*===\s*'car'\s*\|\|\s*v.type\s*===\s*'bike'/);
   assert.equal(constants.wireKindOf('ba_gac'),'motorbike');assert.equal(constants.wireKindOf('small_truck'),'car');assert.equal(constants.wireKindOf('container_tractor'),'car');assert.equal(constants.wireKindOf('bike'),'bike');
-  const r=spawnSync('git',['diff','--no-index','--numstat',(process.env.G5B_BASE||'/work/base')+'/js/vehicles.js',new URL('../../js/vehicles.js',import.meta.url).pathname],{encoding:'utf8'});assert.ok(r.status===0||r.status===1,r.stderr);
+  const base=baselineTree();if(base.reason){t.skip(base.reason);return;}t.diagnostic('baseline '+base.ref);
+  const r=git('diff','--no-index','--ignore-cr-at-eol','--numstat',join(base.dir,'js/vehicles.js'),join(repoRoot,'js/vehicles.js'));assert.ok(r.status===0||(r.status===1&&r.stdout.trim()),r.stderr||'missing Git diff statistics');
   const [add=0,del=0]=r.stdout.trim().split(/\s+/).map(Number);assert.ok(add+del<=14,`vehicles.js added+deleted implementation lines ${add}+${del}`);
 });
