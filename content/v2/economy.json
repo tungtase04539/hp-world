@@ -112,6 +112,12 @@
         "recordedPurchaseOnly": false,
         "once": false
       },
+      "furniture_buy": {
+        "direction": "debit",
+        "limit": 2000000,
+        "recordedPurchaseOnly": false,
+        "once": false
+      },
       "front_refund": {
         "direction": "credit",
         "limit": 50000000,

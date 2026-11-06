@@ -11792,3 +11792,9 @@ STATUS: PARTIAL
 - Water BFS qua gpulock đạt5/5, exit0 trên snapshot hộp `e343a441`. Stock `tools/diag.mjs` trên noibo sau gộp là **host-only**: hộp không có thiết bị GPU thật và không có ref noibo sau gộp để đối chứng. Giữ kết quả full client/server cũ là lịch sử; FU chỉ chạy bộ test G5f. Chi tiết lệnh host và giới hạn ở báo cáo, bằng chứng `/work/evidence/g5ffu/`.
 - Chuyển G5b/I1 bổ sung `l.warm=#FFD9A0`; hiện vẫn fallback `v.lamp_head=#F2F0E6`. FU không sửa builder/API, dữ liệu màu hay master `ferry_bow_eye.svg`; hash builder và SVG được đối chiếu nguyên byte với BASE.
 - Sau khi helper đã đóng, chạy launcher cục bộ thật qua gpulock với `--launcher local --software` cũng exit0/pass=true,19 view,0JS/shader/request/GLB lỗi, entry startBtn (fallback khi mpSolo không hiện). Nhánh này không gọi helper hộp; hardwareProof=false. Bằng chứng `local_shots/summary.json` và `local_shooter.log/.exit`; chưa coi đó là lượt phần cứng trên host.
+
+## G0d (2026-11-06)
+
+- `furniture_buy` thêm vào economy.ledger.kinds: debit tối đa 2.000.000 đ khi registry v2 bật; tắt hoặc stop trả về giới hạn 1.500.000 đ dù policy đã cache. Giới hạn theo từng debit, mua số lượng là qty × price.
+- Solo tự theo `ledgerLimit`/direction hiện có; debit 2 triệu đạt, vượt 1 đ trả over_limit, credit trả wrong_direction. Thuê/điện nước giữ nguồn G10 `v2_daily_cost`; không sửa shared/solo runtime.
+- G0d + G0b server đạt 11/11; full v2 540→544 đạt, giữ 18 lỗi/6 skip; full server 1.498→1.502 đạt, giữ 1 lỗi/16 skip. Đối chiếu từng tên không có lỗi mới. Diff, biên và bằng chứng tại `docs/G0d_REPORT.md`, `/work/evidence/g0d/self_review.md`.

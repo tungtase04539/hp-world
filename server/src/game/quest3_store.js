@@ -41,7 +41,7 @@ export async function ledger(q, accountId, key, source, amount, jobId = 'none', 
   assert(typeof source === 'string' && ID.test(source), 'bad_source');
   // The registry-bound singleton is the resolved decision, including config overrides.
   // Its push listeners exist throughout enabled registration and disappear at stop.
-  const v2Kind = v2bus.size() > 0 && /^(house_buy|front_buy|shop_upgrade|fleet_buy|front_refund)$/.test(source);
+  const v2Kind = v2bus.size() > 0 && /^(house_buy|front_buy|shop_upgrade|fleet_buy|furniture_buy|front_refund)$/.test(source);
   const policy = v2Kind ? (v2Economy ??= JSON.parse(fs.readFileSync(new URL('../../../content/v2/economy.json', import.meta.url), 'utf8'))).ledger.kinds[source] : null;
   const limit = policy ? ledgerLimit(v2Economy, source) : 1_500_000;
   assert(int(amount, policy?.direction === 'debit' ? -limit : -1_500_000, policy?.direction === 'credit' ? limit : 1_500_000) && amount !== 0, 'bad_amount');
