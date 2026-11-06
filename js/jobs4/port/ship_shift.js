@@ -272,8 +272,8 @@ export const mountShipShift = Object.freeze((options = {}) => {
         const wide = Math.max(0, Math.min(1, (aspect - 1.2) / .6));
         const blend = (a, b) => a + (b - a) * wide, z = container.bay.z;
         camera?.setView?.({ mode: establish.hidden ? role : 'establish',
-          position: establish.hidden ? [blend(24, 16), blend(22, 13), z + blend(36, 18)] : [56, 42, z + 64],
-          target: establish.hidden ? [blend(-2, -1), blend(10, 2.5), z + blend(5, -5)] : [-2, 18, z + 5],
+          position: establish.hidden ? [blend(24, 20), blend(22, 13), z + blend(36, 18)] : [56, 42, z + 64],
+          target: establish.hidden ? [blend(-2, -3), blend(10, 2.5), z + blend(5, -5)] : [-2, 18, z + 5],
           fov: establish.hidden ? blend(48, 36) : 48, reducedMotion });
       }
       const roundDurationMs = state.deadlines.playUntilMs - state.deadlines.roundStartedAtMs;
