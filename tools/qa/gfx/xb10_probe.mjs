@@ -63,6 +63,14 @@ export function patchCellAtlasSource(source,seed=314159) {
     } finally { Math.random = xb10PreviousRandom; }
   }`);
 }
+// Optional parity diagnostics: observe accepted installs at the counter's real
+// increment, including boot/warmup. Do not reset counters, slots or worker jobs.
+export function patchSignInstallTraceSource(source) {
+  const anchor='stats.drawn++;',count=source.split(anchor).length-1;
+  if(count!==1)throw Error(`Sign install trace: expected exactly one ${anchor} in js/shopsign_atlas.js; found ${count}`);
+  return source.replace(anchor,`${anchor}
+    (globalThis.__xb10SignInstalls ||= []).push({drawn:stats.drawn,id,cell,now,born:born.array[cell],warming,wanted:residency.wanted[id]});`);
+}
 // Read CPU canvas RGBA while the parity clock is held. Object identity, not a
 // possibly placeholder UUID, deduplicates pages shared by many merged meshes.
 export async function auditCellAtlasInPage() {
@@ -89,6 +97,113 @@ export async function auditCellAtlasInPage() {
   }
   pages.sort((a,b)=>String(a.name).localeCompare(String(b.name))||a.reference.localeCompare(b.reference));
   return {schema:'hp-xb10-cell-atlas/1',source:'canvas-2d.getImageData RGBA',complete:pages.length>0&&pages.every(p=>p.rgbaSha256!==null),pages};
+}
+// Run AFTER the acceptance PNG, on the last standard view with the clock held.
+// Read actual framebuffer colour after submitted draws; ray hits alone cannot
+// resolve alpha/depth rejection. Diagnostic renders never decide parity.
+export async function captureParityDiagnosticsInPage({bbox={x:287,y:79,width:33,height:37}}={}) {
+  const h=__hp,r=h.renderer,T=h.THREE,gl=r.getContext(),sp=h.post?.scenePass;
+  const width=r.domElement.width,height=r.domElement.height;
+  if(!globalThis.__goldenClock?.state?.().held)throw Error('Parity diagnostics require a held clock');
+  if(!bbox||!['x','y','width','height'].every(k=>Number.isInteger(bbox[k]))||bbox.x<0||bbox.y<0||bbox.width<1||bbox.height<1||bbox.x+bbox.width>width||bbox.y+bbox.height>height)throw Error('Invalid parity diagnostic rectangle');
+  const hash=async a=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',a)),b=>b.toString(16).padStart(2,'0')).join('');
+  const encode=a=>{const bytes=new Uint8Array(a.buffer,a.byteOffset,a.byteLength);let s='';for(let i=0;i<bytes.length;i+=8192)s+=String.fromCharCode(...bytes.subarray(i,i+8192));return btoa(s);};
+  const value=v=>v==null||typeof v!=='object'?v:v.isTexture?{texture:v.name,type:v.type,format:v.format,width:v.image?.width??null,height:v.image?.height??null}:v.toArray?v.toArray():Array.isArray(v)||ArrayBuffer.isView(v)?Array.from(v,value):null;
+  const uniforms=m=>m?Object.fromEntries(Object.entries(m.uniforms||{}).map(([k,u])=>[k,value(u.value)])):null;
+  const result={schema:'hp-xb10-render-diagnostic/1',bbox,width,height,clock:__goldenClock.state(),renderer:{exposure:r.toneMappingExposure,toneMapping:r.toneMapping,outputColorSpace:r.outputColorSpace},
+    post:sp?{aoEnabled:sp.aoEnabled,AO:h.post.AO,GRADE:h.post.GRADE,ao:uniforms(sp.aoMat),blur:uniforms(sp.blurMat),comp:uniforms(sp.compMat),copy:uniforms(sp.copyMat),final:uniforms(h.post.finalPass?.material)}:null,targets:[],draws:[],textures:[],geometries:[],programs:[]};
+  const rawTargets=sp?[['sceneRT',sp.sceneRT],['aoRT',sp.aoRT],['blurRT',sp.blurRT],['readBuffer',h.post.composer.readBuffer],['writeBuffer',h.post.composer.writeBuffer]]:[];
+  for(const [name,rt]of rawTargets){
+    if(!r.properties.get(rt).__webglFramebuffer){
+      result.targets.push({name,width:rt.width,height:rt.height,type:rt.texture.type,glError:null,sha256:null,pixels:null,error:'Render target framebuffer unavailable'});continue;
+    }
+    const pixels=rt.texture.type===T.HalfFloatType?new Uint16Array(rt.width*rt.height*4):rt.texture.type===T.FloatType?new Float32Array(rt.width*rt.height*4):new Uint8Array(rt.width*rt.height*4);
+    r.readRenderTargetPixels(rt,0,0,rt.width,rt.height,pixels);
+    const glError=gl.getError();
+    result.targets.push({name,width:rt.width,height:rt.height,samples:rt.samples,type:rt.texture.type,format:rt.texture.format,glError,sha256:glError?null:await hash(pixels),pixels:glError?null:encode(pixels)});
+  }
+  const original=r.renderBufferDirect,target=r.getRenderTarget(),textures=new Map(),programs=new Map(),geometries=[],buffers=[];
+  let previous=null,clearPixels=null;
+  r.renderBufferDirect=function(camera,scene,geometry,material,object,group){
+    if(previous===null&&scene===h.scene&&r.getRenderTarget()===sp?.sceneRT){
+      const viewport=gl.getParameter(gl.VIEWPORT),x=viewport[0]+Math.floor(bbox.x/width*viewport[2]),y=viewport[1]+Math.floor((height-bbox.y-bbox.height)/height*viewport[3]);
+      const readWidth=Math.ceil((bbox.x+bbox.width)/width*viewport[2])+viewport[0]-x,readHeight=Math.ceil((height-bbox.y)/height*viewport[3])+viewport[1]-y;
+      previous=new Uint16Array(readWidth*readHeight*4);gl.readPixels(x,y,readWidth,readHeight,gl.RGBA,gl.HALF_FLOAT,previous);
+      const glError=gl.getError();result.clear={glError};if(glError)previous=null;else clearPixels=previous;
+    }
+    original.apply(this,arguments);
+    if(scene!==h.scene||r.getRenderTarget()!==sp?.sceneRT)return;
+    const viewport=Array.from(gl.getParameter(gl.VIEWPORT)),x=viewport[0]+Math.floor(bbox.x/width*viewport[2]),y=viewport[1]+Math.floor((height-bbox.y-bbox.height)/height*viewport[3]);
+    const readWidth=Math.ceil((bbox.x+bbox.width)/width*viewport[2])+viewport[0]-x,readHeight=Math.ceil((height-bbox.y)/height*viewport[3])+viewport[1]-y;
+    const pixels=new Uint16Array(readWidth*readHeight*4);
+    gl.readPixels(x,y,readWidth,readHeight,gl.RGBA,gl.HALF_FLOAT,pixels);
+    const glError=gl.getError(),changed=!previous||previous.length!==pixels.length||pixels.some((v,i)=>v!==previous[i]);previous=pixels;
+    const row={index:result.draws.length,object:object.name,type:object.type,material:material.name,materialType:material.type,group,count:object.count??null,matrix:object.matrixWorld.toArray(),viewport,bboxFramebuffer:{x,y,width:readWidth,height:readHeight},glError,changed};
+    if(changed&&!glError){
+      const attributes={};
+      for(const [name,attribute]of Object.entries({...geometry.attributes,index:geometry.index,instanceMatrix:object.instanceMatrix,instanceColor:object.instanceColor})){
+        if(!attribute)continue;const array=attribute.array??attribute.data?.array;
+        attributes[name]={itemSize:attribute.itemSize,count:attribute.count,normalized:attribute.normalized,offset:attribute.offset??0,stride:attribute.data?.stride??null,type:array?.constructor.name??null,bytes:ArrayBuffer.isView(array)?new Uint8Array(array.buffer,array.byteOffset,array.byteLength).slice():null};
+      }
+      row.geometry=geometries.length;geometries.push({index:row.geometry,attributes,groups:geometry.groups,drawRange:geometry.drawRange});
+      row.uniforms={};const program=gl.getParameter(gl.CURRENT_PROGRAM);
+      if(program){
+        if(!programs.has(program)){
+          const saved=globalThis.__xb10LinkedSources?.get(program),source=saved?.vertex.length&&saved?.fragment.length?saved:{vertex:[],fragment:[]};
+          if(!source.vertex.length||!source.fragment.length)for(const shader of gl.getAttachedShaders(program)||[])source[gl.getShaderParameter(shader,gl.SHADER_TYPE)===gl.VERTEX_SHADER?'vertex':'fragment'].push(gl.getShaderSource(shader));
+          programs.set(program,{index:programs.size,vertex:source.vertex.slice().sort(),fragment:source.fragment.slice().sort()});
+        }
+        row.program=programs.get(program).index;
+      }
+      if(program)for(let i=0;i<gl.getProgramParameter(program,gl.ACTIVE_UNIFORMS);i++){const u=gl.getActiveUniform(program,i);row.uniforms[u.name]=value(gl.getUniform(program,gl.getUniformLocation(program,u.name)));}
+      row.materialState=Object.fromEntries(['color','emissive','opacity','side','depthTest','depthWrite','depthFunc','transparent','alphaTest','blending','polygonOffset','polygonOffsetFactor','polygonOffsetUnits'].map(k=>[k,value(material[k])]));
+      row.textures=[];
+      for(const [slot,texture]of Object.entries(material))if(texture?.isTexture){
+        if(!textures.has(texture))textures.set(texture,{index:textures.size,texture,reference:`${object.name||object.type}.material.${slot}`});
+        row.textures.push({slot,index:textures.get(texture).index});
+      }
+    }
+    result.draws.push(row);buffers.push(glError?null:pixels);
+  };
+  try{if(h.post?.composer)h.post.composer.render(0);else r.render(h.scene,h._aerialCam||h.camera);}
+  finally{r.renderBufferDirect=original;r.setRenderTarget(target);}
+  if(result.clear)result.clear.rgbaSha256=clearPixels?await hash(clearPixels):null;
+  for(let i=0;i<buffers.length;i++)result.draws[i].rgbaSha256=buffers[i]?await hash(buffers[i]):null;
+  for(const {index,vertex,fragment}of programs.values()){
+    const readable=vertex.length>0&&fragment.length>0&&[...vertex,...fragment].every(s=>typeof s==='string'&&s.length);
+    result.programs.push({index,vertex,fragment,sha256:readable?await hash(new TextEncoder().encode(JSON.stringify({vertex,fragment}))):null});
+  }
+  for(const {index,attributes:captured,groups,drawRange}of geometries){
+    const attributes={};
+    for(const [name,{bytes,...metadata}]of Object.entries(captured))attributes[name]={...metadata,sha256:bytes?await hash(bytes):null};
+    result.geometries.push({index,attributes,groups,drawRange});
+  }
+  for(const {index,texture,reference}of textures.values()){
+    const row={index,name:texture.name,reference,type:texture.type,format:texture.format,colorSpace:texture.colorSpace,minFilter:texture.minFilter,magFilter:texture.magFilter,anisotropy:texture.anisotropy,width:texture.image?.width??null,height:texture.image?.height??null,cpuSha256:null,gpuMips:[]};
+    try{
+      const image=texture.image,pixels=image?.getContext?image.getContext('2d').getImageData(0,0,image.width,image.height).data:image?.data;
+      if(!ArrayBuffer.isView(pixels))throw Error('CPU texture pixels unavailable');
+      row.cpuSha256=await hash(pixels);
+    }catch(error){row.cpuError=String(error);}
+    const framebuffer=gl.getParameter(gl.FRAMEBUFFER_BINDING),audit=gl.createFramebuffer();
+    try{
+      const uploaded=r.properties.get(texture).__webglTexture;
+      if(!uploaded||texture.isCubeTexture||texture.isDataArrayTexture||texture.isCompressedTexture||texture.type!==T.UnsignedByteType)throw Error('GPU audit requires an uploaded unsigned-byte 2D texture');
+      if(!(row.width>0&&row.height>0))throw Error('GPU texture dimensions unavailable');
+      gl.bindFramebuffer(gl.FRAMEBUFFER,audit);
+      const levels=texture.generateMipmaps?1+Math.floor(Math.log2(Math.max(row.width,row.height))):Math.max(1,texture.mipmaps?.length??0);
+      for(let level=0;level<levels;level++){
+        const width=Math.max(1,row.width>>level),height=Math.max(1,row.height>>level),pixels=new Uint8Array(width*height*4);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,uploaded,level);
+        const status=gl.checkFramebufferStatus(gl.FRAMEBUFFER);if(status!==gl.FRAMEBUFFER_COMPLETE)throw Error('Incomplete texture audit framebuffer: '+status);
+        gl.readPixels(0,0,width,height,gl.RGBA,gl.UNSIGNED_BYTE,pixels);const glError=gl.getError();
+        row.gpuMips.push({level,width,height,glError,sha256:glError?null:await hash(pixels)});
+      }
+    }catch(error){row.gpuError=String(error);}
+    finally{gl.bindFramebuffer(gl.FRAMEBUFFER,framebuffer);gl.deleteFramebuffer(audit);}
+    result.textures.push(row);
+  }
+  return result;
 }
 // Runs only in the parity page. Observe actual rendered frames, including idle
 // gaps between worker jobs; an empty in-flight queue alone is not sufficient.
@@ -263,6 +378,11 @@ export async function runProbe(options={}) {
         const file='js/cellsink.js',source=fs.readFileSync(path.join(roots[tree],file),'utf8'),body=patchCellAtlasSource(source,plan.seed);
         session.cellAtlasInjection={file,anchor:'sink.settleTextures(dead);',anchorCount:1,seed:plan.seed,sourceSha256:sha256(source),injectedSha256:sha256(body),requests:0};
         await page.route(/\/js\/cellsink\.js(?:\?.*)?$/,async route=>{session.cellAtlasInjection.requests++;await route.fulfill({status:200,contentType:'text/javascript; charset=utf-8',body});});
+        if(options.diagnostics){
+          const file='js/shopsign_atlas.js',source=fs.readFileSync(path.join(roots[tree],file),'utf8'),body=patchSignInstallTraceSource(source);
+          session.signTraceInjection={file,anchor:'stats.drawn++;',anchorCount:1,sourceSha256:sha256(source),injectedSha256:sha256(body),requests:0};
+          await page.route(/\/js\/shopsign_atlas\.js(?:\?.*)?$/,async route=>{session.signTraceInjection.requests++;await route.fulfill({status:200,contentType:'text/javascript; charset=utf-8',body});});
+        }
       }
       page.on('pageerror',e=>session.errors.push(e.message));page.on('console',m=>{if(m.type()==='error'&&session.consoleErrors.length<200)session.consoleErrors.push(m.text().slice(0,500));});
       page.on('response',r=>{if(r.status()>=400)session.httpErrors.push({path:new URL(r.url()).pathname,status:r.status()});});page.on('requestfailed',r=>session.requestFailures.push({path:new URL(r.url()).pathname,error:r.failure()?.errorText}));
@@ -270,6 +390,7 @@ export async function runProbe(options={}) {
       const url=`http://127.0.0.1:${servers[tree].port}/index.html?${params}${flagsSuffix(flags)}`;session.url=url;console.log('Boot '+key);save();
       await page.goto(url,{waitUntil:'domcontentloaded',timeout:300000});await enterSolo(page);
       if(parity&&!session.cellAtlasInjection.requests)throw Error('Cell atlas probe injection route was not used');
+      if(parity&&options.diagnostics&&!session.signTraceInjection.requests)throw Error('Sign install trace route was not used');
       await page.evaluate(async()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();(await import('/js/ui3/activity-overlay.js')).closeActivity();(await import('/js/phone/registry.js')).closePhone();(await import('/js/ui.js')).closeDialogue();document.querySelector('[data-coach="resident.later"]')?.click();for(const id of ['hud','dialogue','prompt','toast','banner','touchControls','gpuWarn','minimap','demoToolbar']){const el=document.getElementById(id);if(el)el.style.display='none';}const rt=__hp.post?.scenePass?.sceneRT;if(rt?.samples){rt.samples=0;rt.dispose();}window.__xb10StandardLens={fov:__hp.camera.fov,near:__hp.camera.near,far:__hp.camera.far};__hp.pinQuality(true);});
       await page.addStyleTag({content:'body>*:not(#scene),body>*:not(#scene) *{visibility:hidden!important} #minimap{display:none!important}'});
       Object.assign(session,await page.evaluate(async profile=>{const h=__hp,{resolveProfile}=await import('/js/gfx/bench.js');return {tier:h.tier,gpu:h.gpu,...resolveProfile(h,profile),gfxKeys:Object.keys(h.gfx||{}),street:h.gfx?.street?.stats?.()??null};},profile));
@@ -302,7 +423,7 @@ export async function runProbe(options={}) {
     }
   }
   async function paritySession(g,profile,role) {
-    const allSources=new Map();
+    const allSources=new Map(),signHistory={schema:'hp-xb10-sign-installs/1',profile,role,views:[],events:[]};
     for(const [index,view]of plan.parity.views.entries()){
       const dir=path.join(out,'parity'),file=`${profile}-${view.id}.png`,basePath=path.join(dir,'.base-'+file),controlPath=path.join(dir,'.control-'+file);
       const settle=await standardView(g.page,view,index,{parity:true});
@@ -310,6 +431,21 @@ export async function runProbe(options={}) {
       const programs=await sources(g.page);for(const p of programs)allSources.set(p.sha256,p);
       const png=await canvasScreenshot(g.page),decoded=decodePng(png),hashes=programs.map(p=>p.sha256);
       const row={profile,view:view.id,tree:g.session.tree,bootRole:role,sourceSet:hashes,rgbaSha256:sha256(decoded.data),width:decoded.width,height:decoded.height,settle,cellAtlas,pixelStats:pixelStats(decoded),pass:false};
+      if(options.diagnostics){
+        const from=signHistory.events.length,events=await g.page.evaluate(from=>{
+          if(!Array.isArray(globalThis.__xb10SignInstalls))throw Error('Sign install trace unavailable');
+          return globalThis.__xb10SignInstalls.slice(from);
+        },from);
+        signHistory.events.push(...events);
+        const file=`${role}-${profile}-sign-installs.json.gz`,range={view:view.id,from,to:signHistory.events.length,drawn:settle.atlasStream.snapshot.atlas?.drawn??null};
+        signHistory.views.push(range);row.signInstalls={file,...range};
+        fs.writeFileSync(path.join(dir,file),gzipSync(JSON.stringify(signHistory)));
+        if(profile==='T3'&&view.id==='game_8'){
+          const diagnostic=await g.page.evaluate(captureParityDiagnosticsInPage),file=`${role}-${profile}-${view.id}-render.json.gz`;
+          const bytes=gzipSync(JSON.stringify(diagnostic));fs.writeFileSync(path.join(dir,file),bytes);
+          row.renderDiagnostic={file,sha256:sha256(bytes),bbox:diagnostic.bbox};
+        }
+      }
       const meta=path.join(dir,'.base-'+file+'.json');
       if(role!=='final'){const ref=role==='base'?basePath:controlPath;fs.writeFileSync(ref,png);fs.writeFileSync(ref+'.json',JSON.stringify(row));}
       else{
@@ -372,5 +508,5 @@ export async function runProbe(options={}) {
   finally{if(browser)await browser.close();for(const [tree,server]of Object.entries(servers)){result[tree+'Server']={assetFallback:server.assetFallback,notFound:server.notFound};await server.close();}result.closed=true;save();}
   return result;
 }
-async function main(argv){const options={};for(let i=0;i<argv.length;i++){const k=argv[i].replace(/^--/,'');if(k==='smoke'){options.smoke=true;continue;}if(!['mode','base','final','profiles','flags','cells','limit','checks','catalog','out'].includes(k)||!argv[i+1]||argv[i+1].startsWith('--'))throw Error('Unknown/missing option '+argv[i]);options[k]=argv[++i];}const result=await runProbe(options);console.log(JSON.stringify({pass:result.pass,fatal:result.fatal,browserProcesses:result.browserProcesses,parity:result.parity.pass,counts:result.counts.pass,combined:result.combined.pass}));if(!result.pass)process.exitCode=1;}
+async function main(argv){const options={};for(let i=0;i<argv.length;i++){const k=argv[i].replace(/^--/,'');if(['smoke','diagnostics'].includes(k)){options[k]=true;continue;}if(!['mode','base','final','profiles','flags','cells','limit','checks','catalog','out'].includes(k)||!argv[i+1]||argv[i+1].startsWith('--'))throw Error('Unknown/missing option '+argv[i]);options[k]=argv[++i];}const result=await runProbe(options);console.log(JSON.stringify({pass:result.pass,fatal:result.fatal,browserProcesses:result.browserProcesses,parity:result.parity.pass,counts:result.counts.pass,combined:result.combined.pass}));if(!result.pass)process.exitCode=1;}
 if(process.argv[1]&&pathToFileURL(path.resolve(process.argv[1])).href===import.meta.url)main(process.argv.slice(2)).catch(e=>{console.error(e.stack||e);process.exitCode=1;});

@@ -156,6 +156,33 @@ The virtual clock is held only after both gates succeed (or the deadline fails).
 Two matching boots are a reproducibility control for that run, not a guarantee
 about every future boot or hardware renderer.
 
+`--diagnostics` adds parity-only observations without changing this matrix or
+its verdicts. A second source route intercepts `js/shopsign_atlas.js` at the
+single exact `stats.drawn++;` anchor. It records each accepted installation's
+sign ID, slot, cumulative count, scheduling time, stored born value, warmup flag
+and required/prefetch state. Anchor drift or an unused route fails closed;
+`sessions[].signTraceInjection` retains both source hashes and the request count.
+Per-boot `*-sign-installs.json.gz` files retain the events from boot onward and
+the `[from,to)` event range ending at each of the 24 standard captures. Each
+capture's `signInstalls` references that file and range. No counters, slots,
+worker jobs or fade values are reset by this observer.
+
+At T3 `game_8`, diagnostics also write `*-game_8-render.json.gz`, referenced with
+its compressed-file SHA256 in `renderDiagnostic`. The acceptance PNG is saved
+first. With the clock still held, the diagnostic records scene/AO/blur/composer
+colour buffers and postprocess uniforms, then observes one additional render.
+For the rectangle x287,y79,33×37 in the 320×180 PNG, it retains the exact colour
+hash after each submitted scene draw. Draws that change those pixels retain
+actual linked-program uniform values, material/depth/blend state, transforms,
+geometry/instance-attribute hashes and source texture references. Viewport
+coordinates convert the PNG's top-left origin to the framebuffer's bottom-left
+origin. Source textures retain readable CPU hashes and GPU mip hashes from
+temporary framebuffer attachments; unsupported or failed reads retain errors
+and null hashes. Renderer methods, render target and framebuffer bindings are
+restored even on failure. These observations help locate alpha/depth effects
+that raycasts cannot establish. They do not replace the original PNG/GLSL
+comparison, measure performance or waive a strict failure.
+
 Only parity uses frozen visual phases. Before a reused off session provides count
 baselines, the image hook is released, native clocks/rAF restored and stats
 restarted. Parity temporarily freezes `Timer.getDelta` and `Clock.getDelta` at
@@ -371,3 +398,121 @@ full/lite pinned assets, exact merged candidate and look identity, native viewpo
 real GPU runs with the existing GPU lock, OLED Care owner action, complete images
 and clips, diagnostics/tour, strict counts, raw bundle, paired galleries and owner
 input. Unmeasured rows stay unmeasured.
+
+## XB10aFUFUFUFFU follow-up (2026-11-06)
+
+The T3 `game_8` residual is the repeating texture on `hd_cleared_dirt`.
+`js/world.js:1907` paints it immediately through ordinary `makeTex`, using five
+shared `Math.random()` calls per iteration at lines 1910–1912. It is painted
+before cell-sink recording and is not one of the seven `cellAtlas` pages. The
+minimal runtime fix belongs to this callback in **world.js**, outside this job's
+allowlist; no runtime source has been edited.
+
+Two fresh final-tree T3 contexts replayed all 24 standard views in their original
+order. Both settled at every view. They match exactly at 23/24 views; `game_8`
+differs at 9 blue-channel pixels, max delta 1, bounds x302,y86,17×27. This is
+inside the earlier x287,y79,33×37 rectangle; the earlier 419/641-pixel failures
+remain historical failures. All 24 camera records, required sign-cell hashes
+and seven CPU cell-atlas hashes match. Sign drawn totals differ by 12 from the
+first view onward (332/320), ending at 2206/2194. That offset predates the first
+pixel mismatch, which occurs only at view 24.
+
+At the rectangle, the first differing submitted draw is `hd_cleared_dirt`, draw
+29. Immediately after it, 86 half-float colour pixels differ; 71 survive into
+the scene target. Its transform and material settings agree (allocation IDs
+91/93 differ). AO and blur buffers, postprocess uniforms and exposure agree
+exactly. The later sign draw changes zero pixels in the rectangle. All retained
+framebuffer reads have GL error 0.
+
+A separate fresh-boot `game_8` pair confirms the texture cause: 501 pixels,
+max delta 2, at exactly x287,y79,33×37. The dirt canvas CPU hashes are
+`d6c3d7ced2a28eb399afd196f92384407b810d56d1590fa13c72038dbd092d12` and
+`e3e1640737e31dba015555b6e53806626b23b92ccaa2e85372139ac1a28095f9`.
+GPU mips 0–7 also differ; mip 8 agrees. Geometry/instance bytes, submitted GLSL,
+actual bound-program uniforms, material settings, transform and postprocess
+state match. Thus the difference already exists in the painted texture, before
+postprocessing. The supplementary pair uses C1 warmup followed directly by
+`game_8`, and does not substitute for the full-history pair above.
+
+The sign count path is `receive` → `pump` → `install`
+(`js/shopsign_atlas.js:234`, `:294`, `:268`), with startup `warmStep` at line 346.
+Accepted owner/version-matching
+packets set `aSignBorn` at line 287 and increment `stats.drawn` at line 290.
+The diagnostic trace retains one event per actual increment. In the
+supplementary unmodified boots, warmup has 86/90 installs while `warming=true`;
+before golden application totals are 90/94 with two jobs still pending.
+`resetSignSlots` consequently returns false; C1 drains to 106/107, then
+`game_8` installs the same 20 cells, yielding 126/127. Every event count equals
+the reported drawn count. These are cumulative accepted installs, including
+startup and prefetch. Idle resets (`js/gfx/golden_hook.js:32`) clear owners,
+ready values and mesh count but retain `born` storage and `stats.drawn`.
+Inactive slots above `mesh.count` are not submitted, and the shader also clips
+`aSignReady<0.5` (`js/shopsign_atlas.js:205`). Resetting historical born values
+or forcing the counters equal would not repair the dirt pixels.
+
+The minimal owner fix is a private RNG inside the dirt paint callback, replacing
+only its five `Math.random()` call sites with `dirtRandom()`. Keep the existing
+900 iterations, palette, rectangle sizes and texture settings:
+
+```js
+let dirtSeed = 314159;
+const dirtRandom = () => {
+  dirtSeed = (Math.imul(dirtSeed, 1664525) + 1013904223) >>> 0;
+  return dirtSeed / 4294967296;
+};
+```
+
+This makes the paint independent of RNG consumption before the callback. The
+browser experiment and proposed diff are evidence only; the shipped probe
+continues to observe the unmodified dirt source. No tolerance, view exclusion,
+counter normalization or new runtime flag is used.
+
+Two fresh T3 boots with the private-paint experiment produce **exactly equal
+`game_8` images**, zero differing pixels, and equal CPU dirt pixels plus all nine
+GPU mip hashes. Their CPU hash is
+`40218ec7c5400056c09183ada97f4c3044c1ff1d694046c6a0f51bba56828203`.
+Their sign totals still differ, 127/126. Geometry, GLSL, actual uniforms and
+postprocess state remain equal. Across all four supplementary boots the
+diagnostic render preserves the original PNG exactly, and every target/draw/mip
+read reports GL error 0. This validates the local paint fix for the affected
+view; it does not establish a new T1+T3 strict acceptance result. After the
+runtime owner applies the fix, rerun the complete base/control/final matrix at
+both profiles. The probe's strict verdicts continue to reject the unmodified
+runtime's reproduced mismatch.
+
+Actual box base: `d0eb6f6755b0dfea5cba2c490b130810c4ac4fcf` (archive root).
+The requested host merge `ba10eec2` is unavailable as a Git object here; no host
+ancestry is asserted. The browser is Chromium 156.0.8078.73, tier/profile 3/T3,
+SwiftShader, 320×180 DPR1, MSAA 0, blocked service workers and recorded software
+asset fallbacks. Every navigated boot retains the known full-asset
+`/assets/n2s/N1_body_male.glb` 404 and aborted requests. There are no page or
+console errors; this is not a full-asset, hardware timing or display-colour
+acceptance run. T1 was not rerun in this diagnosis.
+
+Evidence is `/work/evidence/xb10afufufuffu/`: `replay.mjs` and its two full
+histories, `history-T3.csv`, `history-summary.json`, `residual-crops.png`, the
+supplementary `targeted.mjs`/`targeted-fixed.mjs` scripts and per-boot render
+archives, `targeted-comparison.json`, source identities and preservation checks.
+The initial experimental source route rejected an ambiguous anchor before
+navigation; its failed summary/log remain intact. The corrected route includes
+this lot's base fill colour in the unique anchor. `minimal-runtime-fix.diff` is
+a proposed owner patch only; `git apply --check` passes and the runtime remains
+untouched. CPU-unreadable image bitmaps retain null hashes/errors; their GPU
+mips were read directly.
+
+Validation command:
+
+```sh
+node --test --test-concurrency=1 tests/gfx_xb10a_*.test.mjs
+```
+
+Baseline: 42/42 pass. Updated: **47/47 pass**, no failures, skips or cancellations.
+New tests cover accepted/stale packet observations, anchor drift, full matrix
+preservation, actual buffer/source hashes, draw-time attribute snapshots,
+coordinate conversion, renderer/framebuffer restoration and failed reads.
+`classifyParity`, `deterministicParityPass`, the `nondeterministicViews`
+assignment and the `hp-xb10-bundle/1` declaration line remain byte-for-byte
+unchanged. No threshold is relaxed.
+
+STATUS: PARTIAL — root cause and validated minimal fix documented; runtime owner
+application and complete strict acceptance remain open.
