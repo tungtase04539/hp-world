@@ -46,6 +46,14 @@ import { ROAD_HW, roadHW, sidewalkW, SIDEWALK_TOP } from './xsection.js';   // W
 import { PANO_CAM } from './panoclear.js';
 import { heroAt, heroTall, heroProg, heroWall, heroAccent, heroFlags, heroFocus, buildHero, HP, HF, linRGB, liftHex, hexLum } from './herokit.js';   // W5-A HERO-KIT
 
+// E3bFFUFU: tọa độ mét, ghim với tâm diện tích RB trong tests/e3b_polish.test.mjs.
+// Không dùng RB index: thứ tự footprint có thể đổi khi sinh lại dữ liệu.
+export const TRAN_PHU_POLISH = Object.freeze({
+  hotel: Object.freeze({ x: 658.27, z: -256.68, radius: 0.6 }),
+  corner15: Object.freeze({ x: 682.42, z: -289.30, radius: 0.6 }),
+  signs: Object.freeze({ x: 690, z: -245, radius: 110, coreRadius: 90 }),
+});
+
 // Ô CHÍNH 450 m (tường + mái + đồ mái; ~57 ô cho R1750): đo cùng phiên 300/450/600 m — 450 giảm MỘT NỬA draw call của
 // phố (pano_007 58→26, cam_spawn 38→21, kể cả lượt bóng) mà tam giác vẽ chỉ +0,01-0,05 M; 600 không lợi thêm.
 // Ô CHI TIẾT 300 m (ban công, mái hiên, hộp biển, điều hoà, cột) — nhỏ hơn để LOD theo DET_R mịn.
@@ -349,7 +357,8 @@ function fpBuild(D, b, rs, cx, cz) {
   }
   // E3bFFUFU: lô bỏ hotel hero (tâm footprint, không RB index) dùng cửa cuốn.
   // Giữ mode "không biển" của vân tay, không suy diễn một store hero từ mảng tường.
-  if (Math.hypot(cx - 658.27, cz + 256.68) <= 0.6) gs = 3;
+  const hotel = TRAN_PHU_POLISH.hotel;
+  if (Math.hypot(cx - hotel.x, cz - hotel.z) <= hotel.radius) gs = 3;
   let us = 0;
   if (rs === STYLE.TUBE || rs === STYLE.OLD || rs === RS.MODERN || rs === STYLE.KTT || rs === RS.TEN) {
     if (bal === FPV.bal.cage) us = 4;
@@ -568,9 +577,9 @@ vec3 fabDay = vec3(0.0);
 float fabAO = 1.0;
 {
   float seed = vFac.x / 255.0;
-  // E3bFFUFU: phạm vi chính xác theo fragment, không lan qua biên tile/đĩa.
-  vec2 tranPhuDelta = vFabXZ - vec2(690.0, -245.0);
-  bool tranPhu = dot(tranPhuDelta, tranPhuDelta) <= 12100.0;
+  // E3bFFUFUFU: lõi giữ nguyên; xác suất bật biển giảm mềm trong vành 90–110 m.
+  vec2 tranPhuDelta = vFabXZ - vec2(${TRAN_PHU_POLISH.signs.x.toFixed(1)}, ${TRAN_PHU_POLISH.signs.z.toFixed(1)});
+  float tranPhuSignChance = 1.0 - smoothstep(${TRAN_PHU_POLISH.signs.coreRadius.toFixed(1)}, ${TRAN_PHU_POLISH.signs.radius.toFixed(1)}, length(tranPhuDelta));
   float rowSign = 0.0;
   float kf = vFac.y;
   float rc = floor(kf / 64.0); kf -= rc * 64.0;      // cấp đường trước mặt: 0 phố chính, 1 phố nhỏ, 2 ngõ
@@ -725,8 +734,9 @@ ${B5 ? '    ' + MOD_WORD_GLSL : ''}
     // W6-C dải KHÔNG chữ: tô phẳng màu biển + viền tối 5 cm (lấy mẫu ô chữ để lại bóng chữ khử răng cưa + dòng SĐT màu giữ)
     if (fpNoTxt) sc = (fvS < 0.05 || fvS > 0.95 || su < 0.0125 || su > 0.9875) ? vec3(0.04) : signCol * 0.9;
     float ss = sW + tW;
-    // Mọi biển trệt trong đĩa cùng bật theo giờ đêm, độc lập đèn phòng ngẫu nhiên.
-    if (tranPhu) rowSign = ss;
+    // Băm cố định theo biển, không theo thời gian: vành đĩa không nhấp nháy.
+    // Lõi luôn bật như trước; ngoài r110 giữ lựa chọn đèn phòng hiện có.
+    if (h21(vec2(signSeed * 31.7, 9.3)) < tranPhuSignChance) rowSign = ss;
     tx.rgb = mix(tx.rgb, sc, ss); sW = 0.0; tW = 0.0; kW += ss;
     // ĐÊM: biển tự sáng nhưng TRẦN độ chói (W2-F): nền trắng/vàng nhạt × 0,45 từng loá qua bloom, chữ không đọc được;
     // nay độ chói phát sáng ≤ 0,45 × 0,24 — nền đậm (đỏ/xanh/lục, chói < 0,24) giữ nguyên, nền sáng giảm tới ~4×.
@@ -826,7 +836,7 @@ ${B5 ? '    ' + MOD_WORD_GLSL : ''}
 #endif`)
       .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse *= fabAO; reflectedLight.directDiffuse *= mix(1.0, fabAO, 0.35);');
   };
-  m.customProgramCacheKey = () => (FABV6 ? 'fabric_v5fy_' : 'fabric_v7b_') + size + '_nightfix2_tranphu' + (W7R ? '_r' + W7R + '_' + Object.values(B3P).join('_') : '');   // WP7-B rest: + mặt nạ gói   // WP7-B: bộ màu COL_V7 (?fabv=6 = khoá cũ)   // 2026-10-15 FG5 bỏ G_HOME1 (trước 'fabric_v5fx_'); sửa hồi quy W5 (phong hoá + sáng cửa mở) — trước 'fabric_v5ab_'; tích hợp W5: A (fabric_v5a_) + B (fabric_v5b2_) cùng đổi shader → khoá MỚI
+  m.customProgramCacheKey = () => (FABV6 ? 'fabric_v5fy_' : 'fabric_v7b_') + size + '_nightfix2_tranphu_fade' + (W7R ? '_r' + W7R + '_' + Object.values(B3P).join('_') : '');   // WP7-B rest: + mặt nạ gói   // WP7-B: bộ màu COL_V7 (?fabv=6 = khoá cũ)   // 2026-10-15 FG5 bỏ G_HOME1 (trước 'fabric_v5fx_'); sửa hồi quy W5 (phong hoá + sáng cửa mở) — trước 'fabric_v5ab_'; tích hợp W5: A (fabric_v5a_) + B (fabric_v5b2_) cùng đổi shader → khoá MỚI
   _mat = m;
   return m;
 }
@@ -1655,8 +1665,9 @@ export function buildRealFabric(scene, ctx) {
     // E3bFFUFU: trệt lô bỏ hero, lô cuối (15) và thân hotel. Chỉ vá mặt hông
     // hướng Trần Phú còn trơn; không nâng cả mặt thành FRONT làm đổi các tầng trên.
     const carryHotel = RBM.RB_HERO_CARRY_OSM?.['737465374:hotel']?.to;
-    const tranPhuCorner = Math.hypot(CX[b] - 682.42, CZ[b] + 289.30) <= 0.6;
-    const tranPhuShutter = Math.hypot(CX[b] - 658.27, CZ[b] + 256.68) <= 0.6
+    const { hotel, corner15 } = TRAN_PHU_POLISH;
+    const tranPhuCorner = Math.hypot(CX[b] - corner15.x, CZ[b] - corner15.z) <= corner15.radius;
+    const tranPhuShutter = Math.hypot(CX[b] - hotel.x, CZ[b] - hotel.z) <= hotel.radius
       || (HPg === HP.HOTEL && carryHotel && Math.hypot(CX[b] - carryHotel[0] / 10, CZ[b] - carryHotel[1] / 10) <= 0.6);
     // W4-C BỘ CHI TIẾT THUỘC ĐỊA / TÂN CỔ ĐIỂN / BIỆT THỰ: gờ phào mái (ô chính, thấy từ xa) + gờ tầng + trụ áp (ô gần)
     const classic = rs === RS.COL || rs === RS.NEO || rs === STYLE.VILLA;
