@@ -12800,3 +12800,9 @@ Broker QA chạy lâu cần refresh auth trong bộ nhớ; xem bổ sung docs/KF
 và /work/evidence/kf1bf (giữ các lần thử trước, không sửa camera/hold/kite_world).
 B5 KF1bF cuối PASS:34 assertion/8 ảnh/exit0,0 lỗi JS/tải; ảnh BASE/nhánh cùng pose,
 giờ/gió (delta0). Bãi Cấm cả hai đều walkers0/npc4.active0; diag không có lỗi mới.
+
+## XB2b (2026-11-06)
+
+- Preflight dừng theo stop rule dispatch: `js/gfx/materials/chunks.js :: \bregisterChunk\b` không khớp. File này cung cấp `createChunks().register(...)`; API `registerChunk(...)` thực tế nằm ở `js/gfx/materials/library.js`, đúng tài liệu XB3. Không sửa XB3 hoặc thay gate khi task bắt buộc mọi REQUIRES khớp.
+- Các đầu vào đã kiểm SHA-256: XB2-in79, X0e-in39 (bỏ basis), XB3-in9; không sai/thiếu. Chi tiết `docs/XB2b_REPORT.md` và `/work/evidence/xb2b/`.
+- Chưa triển khai card sets/packing/bake/LOD1/LOD2/shader; chưa có ΔE, memory hoặc program totals để tuyên bố nghiệm thu. Cần chỉnh hợp đồng anchor hoặc cung cấp base phù hợp rồi chạy lại XB2b; trạng thái NO-GO, không publish/repin.
