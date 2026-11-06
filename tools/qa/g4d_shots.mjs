@@ -23,6 +23,17 @@ export function assertG4dLayout(snapshot,width,height){
   }
   const overlays=snapshot.boxes.filter(b=>b!==work&&b.selector!=='.food-tabs');
   for(const [i,b]of overlays.entries())for(const a of overlays.slice(i+1))need(!overlap(a,b),'HUD overlap '+a.selector+'/'+b.selector);
+  if(snapshot.model?.jobId==='banh_mi_que'){
+    const strip=snapshot.boxes.find(b=>b.selector==='.food-gauges'),gauges=snapshot.gauges;
+    const inside=(a,b)=>a.x>=b.x-.1&&a.y>=b.y-.1&&a.x+a.w<=b.x+b.w+.1&&a.y+a.h<=b.y+b.h+.1;
+    need(strip&&strip.scrollW<=strip.clientW&&strip.scrollH<=strip.clientH,'gauge strip requires scrolling');
+    need(gauges?.length===3&&['pips','zones','coverage'].every(id=>gauges.some(g=>g.id===id)),'missing bread gauge');
+    for(const [i,g]of gauges.entries()){
+      need(inside(g,strip)&&g.w>0&&g.h>0,'clipped gauge '+g.id);
+      need(inside(g.word,g)&&g.word.scrollW<=g.word.clientW+1&&g.word.scrollH<=g.word.clientH+1,'clipped gauge word '+g.id);
+      for(const other of gauges.slice(i+1))need(!overlap(g,other),'gauge overlap '+g.id+'/'+other.id);
+    }
+  }
   need(snapshot.budget?.ok,'food budget exceeded');return true;
 }
 async function portNumber(){const s=net.createServer();await new Promise((r,j)=>{s.once('error',j);s.listen(0,'127.0.0.1',r);});const p=s.address().port;await new Promise(r=>s.close(r));return p;}
@@ -53,7 +64,12 @@ async function installStage(){
     return {task,model:current.state};
   }
   function setNow(value,render=true){now=value;mounted.update(now);if(render)f.draw();return current.state;}
-  const snapshot=()=>({task,events:log,score:api.scoreLog(tables.jobs,plugins[task.jobId],log,task),details:plugins[task.jobId].score(log,task),originalIntact:JSON.stringify(task)===original,model:current.state,boxes:f.boxes(),budget:current.budget,diagnostics:f.diagnostics(),keyboardCount,pointerCount});
+  const rect=el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height};};
+  const gaugeDetails=()=>[...root.querySelectorAll('.food-gauge')].map(el=>{
+    const word=el.querySelector('.food-gauge-word');
+    return {id:el.dataset.gaugeId,...rect(el),word:{...rect(word),text:word.textContent,scrollW:word.scrollWidth,scrollH:word.scrollHeight,clientW:word.clientWidth,clientH:word.clientHeight}};
+  });
+  const snapshot=()=>({task,events:log,score:api.scoreLog(tables.jobs,plugins[task.jobId],log,task),details:plugins[task.jobId].score(log,task),originalIntact:JSON.stringify(task)===original,model:current.state,boxes:f.boxes(),gauges:gaugeDetails(),budget:current.budget,diagnostics:f.diagnostics(),keyboardCount,pointerCount});
   const send=event=>{root.dispatchEvent(new CustomEvent('food-action',{detail:event}));};
   const key=(code,type='keydown')=>{keyboardCount++;root.dispatchEvent(new KeyboardEvent(type,{bubbles:true,code}));};
   const work=(phase,x=.5,y=.5)=>{pointerCount++;send({kind:'work',cueId:current.state.cueId,orderId:current.state.orderId,stationId:current.state.stationId,value:{phase,x,y}});};
@@ -100,6 +116,16 @@ async function main(){
   const args=process.argv.slice(2),out=path.resolve(arg(args,'--out','/work/evidence/g4d')),helper=path.resolve(arg(args,'--helper','/opt/box/game-shot.mjs'));
   const resume=arg(args,'--resume',null),sessionFile=path.join(out,'browser-session.json');
   fs.mkdirSync(path.join(out,'shots'),{recursive:true});
+  const sourceHash=()=>{
+    const hashes={};
+    function visit(dir){for(const entry of fs.readdirSync(dir,{withFileTypes:true}).sort((a,b)=>a.name.localeCompare(b.name))){
+      const file=path.posix.join(dir,entry.name);if(entry.isDirectory())visit(file);else if(entry.isFile())hashes[file]=createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+    }}
+    for(const dir of ['js/jobs4/food','js/shared/v2','content/v2','css/v2','tests/v2','lib'])visit(dir);
+    for(const file of ['tools/qa/g4d_shots.mjs','tools/qa/g4b_stage.html','js/ui/v2kit.js'])hashes[file]=createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+    return hashes;
+  };
+  const sourceHashes=sourceHash();fs.writeFileSync(path.join(out,'browser_source_hashes.json'),JSON.stringify(sourceHashes,null,2)+'\n');
   const helperSource=fs.readFileSync(helper,'utf8');need(helperSource.includes('--chrome-arg')&&helperSource.includes('--start on|off'),'installed helper CLI contract changed');
   const stage=fs.readFileSync('tools/qa/g4b_stage.html','utf8');
   const extra=`\nwindow.g4dPorts={reset,draw,boxes,diagnostics,profiles,presentation(profile,clock){presentation=createFoodPresentation({root,scene,camera,renderer,look,profile,kit:kitFor(profile),clock:{now:clock},onAction:intent=>root.dispatchEvent(new CustomEvent('food-action',{detail:intent}))});if(!presentation.ok)throw Error(presentation.code);return presentation;}};\n`;
@@ -123,6 +149,7 @@ async function main(){
     }throw Error('helper timeout');
   })();
   const results={startedAt:new Date().toISOString(),browserSessions:1,resumed:!!saved,helperHash:createHash('sha256').update(helperSource).digest('hex'),
+    sourceHash:createHash('sha256').update(JSON.stringify(sourceHashes)).digest('hex'),
     stageBaseHash:createHash('sha256').update(stage).digest('hex'),stageEvidenceHash:createHash('sha256').update(evidenceHtml).digest('hex'),captures:[],runs:[],budgets:[],errors:[],httpErrors:[],failedRequests:[],pass:false,
     note:'Software WebGL functional evidence only; no GPU timing or performance claim. Original G4b stage and live game are unchanged.'};
   const save=()=>fs.writeFileSync(path.join(out,'browser.json'),JSON.stringify(results,null,2)+'\n');
@@ -161,7 +188,7 @@ async function main(){
       let snapshot=await page.evaluate(()=>g4dStage.snapshot());assertG4dLayout(snapshot,width,height);
       const name=job+'-'+width+'x'+height,file=path.join(out,'shots',name+'.png'),json=path.join(out,'shots',name+'.json');
       await page.screenshot({path:file,timeout:180000});fs.writeFileSync(json,JSON.stringify(snapshot,null,2)+'\n');
-      results.captures.push({job,width,height,file,json,layout:'PASS'});save();console.log('PASS capture '+name);
+      results.captures.push({job,width,height,file,json,layout:'PASS',sourceHash:results.sourceHash});save();console.log('PASS capture '+name);
       await page.evaluate(({job})=>g4dStage.init(job,'T1'),{job});
       const run=await page.evaluate(()=>g4dStage.runCanonical());need(run.originalIntact&&run.score.valid&&run.score.quality>=1.22,'canonical task-actions-score');
       const runFile=path.join(out,'shots',name+'-log.json');fs.writeFileSync(runFile,JSON.stringify(run,null,2)+'\n');results.runs.push({job,width,height,file:runFile,score:run.score});save();
@@ -182,12 +209,9 @@ async function main(){
       },{job,profile});
       need(stats.budget.ok,'profile budget '+job+'/'+profile);results.budgets.push(stats);save();
     }
-    results.cleanup=await page.evaluate(()=>{
-      g4dStage.dispose();return g4bStage.cleanupProof();
-    });need(results.cleanup.ok,'owned presentation resources leaked');save();
     need(!results.errors.length&&!results.httpErrors.length&&!results.failedRequests.length,'browser error/request gate');
-    // Cleanup is tested first; leave a real mounted work scene for the helper's
-    // independent nonblank-image gate.
+    // The helper must capture the live scene before any dispose/cleanup. Its
+    // nonblank gate reads this PNG after the driver has verified cleanup.
     await page.setViewportSize({width:390,height:844});
     await page.evaluate(()=>{
       g4dStage.init('banh_da_cua','T0',{reducedMotion:true});
@@ -206,8 +230,35 @@ async function main(){
         }await pause(1000);
       }need(reviewed,'visual review timed out');
     }
+    const helperSummary=path.join(out,'helper','g4d','summary.json');
+    // game-shot opens a separate stats page only AFTER writing its screenshot.
+    // Await cleanup at that page's PNG decode boundary, so it cannot close the
+    // browser mid-cleanup. Decode and pixelStats still read the original PNG;
+    // neither the helper source nor its nonblank/error gates are changed.
+    await context.exposeBinding('__g4dAfterHelperShot',async({page:statsPage})=>{
+      need(statsPage!==page,'helper stats page required');
+      if(results.cleanup)return;
+      const s=JSON.parse(fs.readFileSync(helperSummary,'utf8'));
+      need(s.shots?.length===1&&!s.shots[0].error&&fs.existsSync(s.shots[0].file),'helper PNG must exist before cleanup');
+      results.helperCapture={...s.shots[0],sha256:createHash('sha256').update(fs.readFileSync(s.shots[0].file)).digest('hex'),beforeCleanup:true};save();
+      results.cleanup=await page.evaluate(()=>{
+        g4dStage.dispose();return {...g4bStage.cleanupProof(),mountStyles:document.querySelectorAll('[data-g4d-mi-gauges]').length};
+      });need(results.cleanup.ok&&results.cleanup.mountStyles===0,'owned presentation resources leaked');save();
+    });
+    await context.addInitScript(()=>{
+      const decode=HTMLImageElement.prototype.decode;
+      HTMLImageElement.prototype.decode=async function(...args){
+        const value=await decode.apply(this,args);
+        if(this.src.startsWith('data:image/png;base64,'))await window.__g4dAfterHelperShot();
+        return value;
+      };
+    });
     await page.evaluate(()=>g4dStage.publish());
     const exit=await done;need(exit.code===0,'helper failed '+JSON.stringify(exit));
+    need(results.cleanup?.ok&&results.helperCapture?.beforeCleanup,'helper capture/cleanup ordering unverified');
+    need(!results.errors.length&&!results.httpErrors.length&&!results.failedRequests.length,'browser error/request gate');
+    const finalSourceHashes=sourceHash();fs.writeFileSync(path.join(out,'source_hashes.json'),JSON.stringify(finalSourceHashes,null,2)+'\n');
+    results.sourceHashesMatch=JSON.stringify(sourceHashes)===JSON.stringify(finalSourceHashes);need(results.sourceHashesMatch,'source changed during browser QA');
     results.helperExit=exit;results.pass=true;results.phase='done';save();console.log('PASS G4d one-browser QA '+out);
     process.exitCode=0;
   }catch(error){

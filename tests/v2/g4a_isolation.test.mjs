@@ -6,11 +6,11 @@ import {fileURLToPath} from 'node:url';
 const root=new URL('../../',import.meta.url),g4='js/shared/v2/jobs/food/';
 function files(dir){return readdirSync(new URL(dir,root),{withFileTypes:true}).flatMap(e=>e.isDirectory()?files(dir+e.name+'/'):e.isFile()?[dir+e.name]:[]);}
 
-const G4D_MOUNTS=['js/jobs4/food/banh_da_cua.js','js/jobs4/food/banh_mi_que.js'];
 test('G4a flag-off has no imports from existing client/server/entry paths',()=>{
  for(const p of [...files('js/'),...files('server/src/'),'index.html']){
-  // mount G4d (hai tệp có tên) import replay thuần từ shared; mọi tệp khác vẫn bị quét
-  if(p.startsWith(g4)||G4D_MOUNTS.includes(p)||!/\.(?:js|mjs|html)$/.test(p))continue;
+  // Isolated food mounts consume the shared rules; G4d checks that no external
+  // entrypoint imports this directory. Client boot, server and index stay scanned.
+  if(p.startsWith(g4)||p.startsWith('js/jobs4/food/')||!/\.(?:js|mjs|html)$/.test(p))continue;
   const text=readFileSync(new URL(p,root),'utf8');
   assert.doesNotMatch(text,/(?:import\s*(?:\([^)]*|[^;\n]*)|export[^;\n]*from\s*)['"][^'"]*(?:jobs\/food\/|jobs_food\.json|G4_FOOD_CONTRACTS)/,p);
  }
