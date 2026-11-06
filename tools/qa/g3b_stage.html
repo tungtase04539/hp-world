@@ -17,6 +17,7 @@ import { mountStevedore } from '/js/jobs4/port/stevedore.js';
 import { createStevedoreProps } from '/js/jobs4/port/stevedore_props.js';
 import { stevedorePlugin } from '/js/shared/v2/jobs/port/stevedore.js';
 import { PORT_DESIGN } from '/js/shared/v2/jobs/port/design.js';
+import { OVERLAY_SELECTORS, workRect, fitCamera } from './g3b_framing.mjs';
 const [jobs, fixtures] = await Promise.all([fetch('/content/v2/jobs.json').then(r=>r.json()),fetch('/tests/v2/fixtures/g3b_traces.json').then(r=>r.json())]);
 const hostRoot=document.getElementById('host');
 const el=(tag,text='')=>{const e=document.createElement(tag);e.textContent=text;return e};
@@ -28,6 +29,7 @@ const kit={ensureCss(){},render:{
 let current, mount, renderer, scene, camera, task, clockMs=200, keys={}, index=0, leaseCounts;
 let lastDisposed=null, results=[], cancels=[], cameraPreset=null;
 let appearanceProps,stageObserver;
+let cameraFit=null;
 const key=(type,code)=>window.dispatchEvent(new KeyboardEvent(type,{code,key:code==='Space'?' ':code,bubbles:true,cancelable:true}));
 function render(){if(!renderer)return;const stage=hostRoot.querySelector('[data-port-slot=stage]');if(stage){const w=stage.clientWidth,h=stage.clientHeight,scale=Math.min(1,960/w,540/h);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(Math.round(w*scale),Math.round(h*scale),false)}renderer.info.reset();renderer.render(scene,camera)}
 function resize(){if(!mount||mount.snapshot().disposed)return;mount.resize({width:hostRoot.clientWidth,height:hostRoot.clientHeight});cameraPosition(cameraPreset);render()}
@@ -36,15 +38,27 @@ function cameraPosition(preset){
  const s=mount?.snapshot().state, p=s?.pieces.find(p=>p.id===s.carrying), override=task.forklift?PORT_DESIGN.jobs.boc_xep.camera.forklift.override:null;
  const place=preset?.id==='cam.place_top', d=place?PORT_DESIGN.frame.cameras['cam.place_top']:PORT_DESIGN.frame.cameras['cam.follow_work'];
  const target=place&&p?{x:p.slot.x,y:p.slot.y+.3,z:p.slot.z}:{x:s?.actor.x??task.start.x,y:.5,z:s?.actor.z??task.start.z};
- // The portrait stage narrows the horizontal field of view; pull forklift shots back
- // so the mast, forks and rack stay visible in the QA frame.
- const portraitForklift=task.forklift&&hostRoot.clientWidth<hostRoot.clientHeight, framing=portraitForklift?1.85:1;
- const dist=(place?d.distM:override?.distM??d.distM)*framing, height=place?dist*Math.sin(42*Math.PI/180):(override?.heightM??d.heightM)*framing;
+ const dist=place?d.distM:override?.distM??d.distM, height=place?dist*Math.sin(42*Math.PI/180):override?.heightM??d.heightM;
  camera.fov=d.fovV;camera.position.set(target.x+dist*.65,target.y+height,target.z+dist);camera.lookAt(target.x,target.y,target.z);camera.updateProjectionMatrix();
+ if(task.forklift){
+  const work=stageWork(),forklift=scene.getObjectByName('stevedore-forklift');
+  if(work&&forklift){
+   camera.aspect=work.canvas.width/work.canvas.height;scene.updateMatrixWorld(true);
+   cameraFit=fitCamera({box:new THREE.Box3().setFromObject(forklift),dir:{x:dist*.65,y:height,z:dist},fovV:d.fovV,aspect:camera.aspect,work,marginNdc:.04});
+   if(cameraFit.ok){const p=cameraFit.position,t=cameraFit.target;camera.position.set(p.x,p.y,p.z);camera.lookAt(t.x,t.y,t.z);}
+   camera.updateProjectionMatrix();camera.updateMatrixWorld(true);
+  }
+ }
+}
+function stageWork(){
+ const canvas=renderer?.domElement;if(!canvas)return null;
+ const r=canvas.getBoundingClientRect();if(!(r.width>0&&r.height>0))return null;
+ const overlays=[...hostRoot.querySelectorAll(OVERLAY_SELECTORS.join(','))].filter(e=>e.getClientRects().length).map(e=>{const r=e.getBoundingClientRect();return{name:e.dataset.stevedoreAction??e.className,x:r.x,y:r.y,width:r.width,height:r.height}});
+ return workRect({x:r.x,y:r.y,width:r.width,height:r.height},overlays);
 }
 function setup({rank='hoc_viec',role='to_truong',profile='T1',band='perfect',rain=false,night=false}={}){
  cleanup();current=fixtures.ordinary.find(f=>f.rank===rank&&f.ctx.role===role&&f.name.includes('_'+band+'_')&&!f.drop);
- if(!current)throw Error('fixture_not_found');clockMs=200;index=0;keys={};results=[];cancels=[];cameraPreset=null;
+ if(!current)throw Error('fixture_not_found');clockMs=200;index=0;keys={};results=[];cancels=[];cameraPreset=null;cameraFit=null;
  task=stevedorePlugin.makeTask(current.seed,rank,{jobsTable:jobs,...current.ctx,weather:rain?{rain:1}:{},gameHour:night?21:12});
  leaseCounts={input:0,camera:0,hook:0};
  scene=new THREE.Scene();scene.background=new THREE.Color(night?'#182b32':'#d7d1bf');scene.add(new THREE.HemisphereLight(0xfff1d2,0x4d6664,night?1.8:2.4));
@@ -85,12 +99,15 @@ function cameraFraming(){
  const forklift=scene?.getObjectByName('stevedore-forklift');if(!forklift)return null;
  const box=new THREE.Box3().setFromObject(forklift),points=[];
  for(const x of [box.min.x,box.max.x])for(const y of [box.min.y,box.max.y])for(const z of [box.min.z,box.max.z])points.push(new THREE.Vector3(x,y,z).project(camera));
- return {aspect:camera.aspect,left:Math.min(...points.map(p=>p.x)),right:Math.max(...points.map(p=>p.x)),top:Math.max(...points.map(p=>p.y)),bottom:Math.min(...points.map(p=>p.y))};
+ const depths=[];for(const x of [box.min.x,box.max.x])for(const y of [box.min.y,box.max.y])for(const z of [box.min.z,box.max.z])depths.push(-new THREE.Vector3(x,y,z).applyMatrix4(camera.matrixWorldInverse).z);
+ return {aspect:camera.aspect,left:Math.min(...points.map(p=>p.x)),right:Math.max(...points.map(p=>p.x)),top:Math.max(...points.map(p=>p.y)),bottom:Math.min(...points.map(p=>p.y)),behindCamera:depths.some(d=>d<=0),minDepth:Math.min(...depths),work:stageWork(),fit:cameraFit,marginNdc:.04};
 }
+function cameraMatrices(){return camera?{world:camera.matrixWorld.toArray(),view:camera.matrixWorldInverse.toArray(),projection:camera.projectionMatrix.toArray()}:null}
 function snapshot(){const s=mount?.snapshot(), gl=renderer?.getContext(), debug=gl?.getExtension('WEBGL_debug_renderer_info');
  return {task:task?{rank:task.rank,role:task.role,route:task.route,gameHour:task.gameHour,profile:hostRoot.querySelector('.pc-port')?.dataset.profile}:null,
  state:s?.state,recorded:s?.recorder.events,held:s?.recorder.held,disposed:s?.disposed,budgets:s?.budgets,caughtUp:s?.caughtUp,
  estimate:results.at(-1)?.estimate,results:results.length,cancels:[...cancels],leaseCounts:{...leaseCounts},cameraPreset:cameraPreset?.id,cameraFraming:cameraFraming(),
+ cameraMatrices:cameraMatrices(),
  draw:renderer?{...renderer.info.render,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,baseEnvironmentLights:2}:null,
  renderer:gl?{vendor:debug?gl.getParameter(debug.UNMASKED_VENDOR_WEBGL):null,gpu:debug?gl.getParameter(debug.UNMASKED_RENDERER_WEBGL):null}:null,
  layout:hostRoot.querySelector('.pc-port')?.dataset.layout,motion:hostRoot.querySelector('.pc-port')?.dataset.motion,
@@ -109,7 +126,7 @@ function appearance(profile){
  renderer.setSize(Math.min(960,hostRoot.clientWidth),Math.min(540,hostRoot.clientHeight),false);hostRoot.append(renderer.domElement);
  const label=el('p',profile+' · Bao 25 / Bao 50 / Thùng nhỏ · Thùng vừa / Thùng gỗ / Kiện vải · LOD hộp; hình thức: H1');label.style.cssText='position:absolute;bottom:4px;left:12px;background:#f4efdf;padding:8px';hostRoot.append(label);render();
  const cargo=appearanceProps.root.getObjectByName('stevedore-cargo');
- return {budgets:appearanceProps.stats(),cargo:{name:cargo.name,count:cargo.count,trisPerInstance:cargo.geometry.index.count/3,texture:Boolean(cargo.material.map)},draw:{...renderer.info.render,baseEnvironmentLights:2}};
+ return {budgets:appearanceProps.stats(),cargo:{name:cargo.name,count:cargo.count,trisPerInstance:cargo.geometry.index.count/3,texture:Boolean(cargo.material.map)},draw:{...renderer.info.render,baseEnvironmentLights:2},cameraMatrices:cameraMatrices()};
 }
 window.g3bQA={setup,drive,touchCancel,snapshot,cleanup,resize,appearance,advance(ms){clockMs+=ms;mount.update();cameraPosition(cameraPreset);render();return snapshot()},fixtures:fixtures.ordinary.map(f=>f.name)};
 window.addEventListener('resize',resize);window.addEventListener('pagehide',cleanup);setup();

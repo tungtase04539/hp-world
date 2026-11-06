@@ -12,6 +12,6 @@ export function streetMaterials(){
  const distance=new THREE.MeshDistanceMaterial();
  for(const m of [opaque,emit,depth,distance]){m.onBeforeCompile=variantShader;m.customProgramCacheKey=()=> 'gfx_street_variant_v1';}
  // Emissive colour follows each head's authored vertex colour in the same program.
- for(const m of [opaque,emit])m.onBeforeCompile=sh=>{variantShader(sh);sh.fragmentShader=sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance *= vColor;');};
+ for(const m of [opaque,emit])m.onBeforeCompile=sh=>{variantShader(sh);sh.fragmentShader=sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance *= vColor.rgb;');};
  cached={opaque,emit,depth,distance,wire:wireMaterial()};return cached;
 }

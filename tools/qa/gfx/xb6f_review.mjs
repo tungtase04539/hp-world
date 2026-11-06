@@ -57,10 +57,17 @@ try {
  pg.on('console',m=>{if(m.type()==='error'&&!m.text().includes('404')){report.errors.push(m.text());save();}});
  pg.on('response',r=>{if(r.status()>=400&&/\.(m?js|glb)(\?|$)/.test(r.url())){report.failed.push(r.url());save();}});
  report.compatibilityOnly=compat;
- report.qaShaderOverrides=compat?['leaf_light.js: supply r186 shadowIntensity','street/materials.js: select vColor.rgb for emissive vec3']:[];
+ report.qaShaderOverrides=[];
  if(compat){
-  await pg.route('**/js/gfx/veg/leaf_light.js',route=>route.fulfill({contentType:'text/javascript',body:fs.readFileSync(path.join(root,'js/gfx/veg/leaf_light.js'),'utf8').replace('directionalLightShadows[0].shadowMapSize,','directionalLightShadows[0].shadowMapSize, directionalLightShadows[0].shadowIntensity,')}));
-  await pg.route('**/js/gfx/street/materials.js',route=>route.fulfill({contentType:'text/javascript',body:fs.readFileSync(path.join(root,'js/gfx/street/materials.js'),'utf8').replace('totalEmissiveRadiance *= vColor;','totalEmissiveRadiance *= vColor.rgb;')}));
+  for(const [file,before,after,note] of [
+   ['js/gfx/veg/leaf_light.js','directionalLightShadows[0].shadowMapSize,','directionalLightShadows[0].shadowMapSize, directionalLightShadows[0].shadowIntensity,','leaf_light.js: supply r186 shadowIntensity'],
+   ['js/gfx/street/materials.js','totalEmissiveRadiance *= vColor;','totalEmissiveRadiance *= vColor.rgb;','street/materials.js: select vColor.rgb for emissive vec3']
+  ]){
+   const source=fs.readFileSync(path.join(root,file),'utf8');
+   const body=file.endsWith('leaf_light.js')&&source.includes('directionalLightShadows[0].shadowIntensity')?source:source.replace(before,after);
+   if(body!==source){report.qaShaderOverrides.push(note);await pg.route('**/'+file,route=>route.fulfill({contentType:'text/javascript',body}));}
+  }
+  if(!report.qaShaderOverrides.length)report.qaShaderOverrideNote='Sources already contain the r186 fixes; --compat-preexisting made no replacements.';
  }
  // Freeze simulation dt before boot; retain the real scheduling clock until
  // async loading finishes. This is a QA route override, never product code.
