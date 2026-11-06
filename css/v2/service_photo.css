@@ -5,10 +5,10 @@
 .g6-photo-brief { position:absolute; top:176px; left:24px; width:250px; padding:12px; border:1px solid var(--line); border-radius:16px; background:var(--glass-solid); color:var(--ink); line-height:1.45; }
 .g6-photo-brief p { margin:6px 0; font-size:14px; }
 .g6-photo-brief small { display:block; color:var(--ink-2); }
-.g6-photo-placeholder { position:absolute; left:50%; top:150px; transform:translateX(-50%); margin:0; padding:4px 10px; font-size:11px; background:var(--glass-solid); border-radius:10px; color:var(--ink-2); }
+.g6-photo-placeholder { position:absolute; left:50%; top:150px; transform:translateX(-50%); margin:0; padding:4px 10px; font-size:12px; background:var(--glass-solid); border-radius:10px; color:var(--ink); }
 .g6-photo-viewfinder { position:absolute; top:190px; bottom:280px; left:300px; right:220px; border:2px dashed var(--teal); border-radius:12px; touch-action:none; }
 .g6-photo-viewfinder::after { content:"+"; position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); font:28px var(--font-data); color:var(--ink); }
-.g6-photo-gauge { position:absolute; right:24px; top:260px; width:176px; padding:12px; border:1px solid var(--line); border-radius:14px; background:var(--glass-solid); }
+.g6-photo-gauge { position:absolute; right:24px; top:300px; width:176px; padding:12px; border:1px solid var(--line); border-radius:14px; background:var(--glass-solid); }
 .g6-photo-light { margin:0 0 8px; font-size:13px; }
 .g6-photo-zoom-label { font-size:13px; }
 .g6-photo-zoom { display:block; box-sizing:border-box; width:100%; min-height:44px; margin:0; accent-color:var(--teal); touch-action:pan-y; }
@@ -23,12 +23,12 @@
 .g6-photo-strip > button { min-width:56px; padding:8px; }
 .g6-photo-frame[data-left-handed="true"] .g6-photo-controls,
 .g6-photo-frame[data-left-handed="true"] .g6-photo-poses { flex-direction:row-reverse; }
-.g6-photo-frame[data-left-handed="true"] .g6-photo-gauge { right:auto; left:24px; }
+.g6-photo-frame[data-left-handed="true"] .g6-photo-gauge { right:auto; left:24px; top:300px; }
 @media (max-width:600px) and (orientation:portrait) {
   .g6-photo-brief { top:176px; left:12px; right:12px; width:auto; padding:10px; max-height:88px; overflow:auto; font-size:13px; }
   .g6-photo-brief p { margin:2px 0; font-size:12px; }
   .g6-photo-brief small { font-size:11px; }
-  .g6-photo-placeholder { top:152px; white-space:nowrap; font-size:10px; }
+  .g6-photo-placeholder { top:152px; white-space:nowrap; font-size:12px; }
   .g6-photo-viewfinder { top:276px; bottom:390px; left:38px; right:38px; }
   .g6-photo-gauge { top:470px; left:12px; right:12px; width:auto; padding:8px 12px; min-height:78px; }
   .g6-photo-light { margin:0; font-size:12px; }
