@@ -1,0 +1,3481 @@
+{
+  "note": "Geometry expression oracle. f123/f789/F10-12 authoring generators carry expressions as data and contain no evaluator: their arithmetic is evaluated with the attached D3-K ev whitelist; numeric $param is direct lookup as in f456. No authoring code is imported by product code.",
+  "variables": [
+    {
+      "cageDepth": 1.25,
+      "hangDepth": 1.25,
+      "ch": 1.25,
+      "D": 1.4,
+      "eh": 1.25,
+      "H": 3.9,
+      "y0": 1.25,
+      "sill": 0.9,
+      "wh": 1.4,
+      "sw": 3.2,
+      "W": 3.5,
+      "ww": 1.2,
+      "winW": 1.25,
+      "pd": 1.25,
+      "pw": 1.25,
+      "bayL": 1.25,
+      "eave": 1.25,
+      "plinth": 1.25,
+      "dh": 1.25,
+      "dw": 1.25,
+      "E": 7,
+      "pl": 1.25,
+      "L": 6,
+      "gap": 1.25,
+      "bay": 1.25,
+      "depth": 1.25,
+      "eaveH": 1.25,
+      "rise": 1.25,
+      "floorH": 1.25,
+      "monitorW": 1.25,
+      "rafterL": 1.25,
+      "span": 1.25,
+      "bayW": 1.25,
+      "colH": 1.25,
+      "colR": 1.25,
+      "d": 1.25,
+      "h": 3.9,
+      "w": 3.5,
+      "t": 0.2,
+      "bayWidth": 1.25,
+      "eaveHeight": 1.25,
+      "wallThickness": 1.25,
+      "balcony.depth": 1.25,
+      "frontage": 1.25,
+      "r": 0.15,
+      "i": 1,
+      "n": 4,
+      "pier": 0.2,
+      "Wo": 3.1,
+      "ay": 3.6,
+      "Ho": 3.354,
+      "hs": 0.2,
+      "sy0": 4.05,
+      "sy1": 5.3,
+      "aN": 1.6,
+      "shutterToo": 1,
+      "side": 1,
+      "sn": 0.83,
+      "subLine": 1,
+      "T": 1,
+      "bp": 0.8,
+      "sideW": 3
+    },
+    {
+      "cageDepth": 1.25,
+      "hangDepth": 1.25,
+      "ch": 1.25,
+      "D": 2.4,
+      "eh": 1.25,
+      "H": 4.2,
+      "y0": 1.25,
+      "sill": 1,
+      "wh": 1.6,
+      "sw": 5.2,
+      "W": 5.5,
+      "ww": 1.8,
+      "winW": 1.25,
+      "pd": 1.25,
+      "pw": 1.25,
+      "bayL": 1.25,
+      "eave": 1.25,
+      "plinth": 1.25,
+      "dh": 1.25,
+      "dw": 1.25,
+      "E": 9,
+      "pl": 1.25,
+      "L": 7.5,
+      "gap": 1.25,
+      "bay": 1.25,
+      "depth": 1.25,
+      "eaveH": 1.25,
+      "rise": 1.25,
+      "floorH": 1.25,
+      "monitorW": 1.25,
+      "rafterL": 1.25,
+      "span": 1.25,
+      "bayW": 1.25,
+      "colH": 1.25,
+      "colR": 1.25,
+      "d": 1.25,
+      "h": 4.2,
+      "w": 5.5,
+      "t": 0.22,
+      "bayWidth": 1.25,
+      "eaveHeight": 1.25,
+      "wallThickness": 1.25,
+      "balcony.depth": 1.25,
+      "frontage": 1.25,
+      "r": 0,
+      "i": 2,
+      "n": 5,
+      "pier": 0.25,
+      "Wo": 5,
+      "ay": 3.7,
+      "Ho": 3.612,
+      "hs": 0,
+      "sy0": 4.35,
+      "sy1": 5.95,
+      "aN": 0.6,
+      "shutterToo": 0,
+      "side": -1,
+      "sn": 0.03,
+      "subLine": 0,
+      "T": 3,
+      "bp": 0,
+      "sideW": 1.8
+    }
+  ],
+  "rows": [
+    {
+      "src": "-0.12/2",
+      "families": [
+        "highrise_new"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        -0.06,
+        -0.06
+      ]
+    },
+    {
+      "src": "-0.12+0.01",
+      "families": [
+        "highrise_new"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        -0.11,
+        -0.11
+      ]
+    },
+    {
+      "src": "-0.15/2",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        -0.075,
+        -0.075
+      ]
+    },
+    {
+      "src": "-0.15+0.01",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        -0.13999999999999999,
+        -0.13999999999999999
+      ]
+    },
+    {
+      "src": "-D",
+      "families": [
+        "highrise_new"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        -1.4,
+        -2.4
+      ]
+    },
+    {
+      "src": "-D/2",
+      "families": [
+        "highrise_new"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        -0.7,
+        -1.2
+      ]
+    },
+    {
+      "src": "-r",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        -0.15,
+        0
+      ]
+    },
+    {
+      "src": "-r-0.25",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        -0.4,
+        -0.25
+      ]
+    },
+    {
+      "src": "-r*0.5+0.02",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        -0.05499999999999999,
+        0.02
+      ]
+    },
+    {
+      "src": "-r+0.005",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        -0.145,
+        0.005
+      ]
+    },
+    {
+      "src": "-r+0.01",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        -0.13999999999999999,
+        0.01
+      ]
+    },
+    {
+      "src": "-r+0.02",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        -0.13,
+        0.02
+      ]
+    },
+    {
+      "src": "-r+0.03",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        -0.12,
+        0.03
+      ]
+    },
+    {
+      "src": "-r+0.04",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        -0.10999999999999999,
+        0.04
+      ]
+    },
+    {
+      "src": "-r+0.05",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        -0.09999999999999999,
+        0.05
+      ]
+    },
+    {
+      "src": "-r+0.08",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        -0.06999999999999999,
+        0.08
+      ]
+    },
+    {
+      "src": "-r+0.1",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        -0.04999999999999999,
+        0.1
+      ]
+    },
+    {
+      "src": "-r+0.15",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        0,
+        0.15
+      ]
+    },
+    {
+      "src": "-sw/2-0.01",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        -1.61,
+        -2.61
+      ]
+    },
+    {
+      "src": "-sw/2+0.4+i*(sw-0.8)/(n-1)",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        -0.4,
+        0
+      ]
+    },
+    {
+      "src": "-t/2",
+      "families": [
+        "f10_suburban"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        -0.1,
+        -0.11
+      ]
+    },
+    {
+      "src": "-W/2+pier/2",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        -1.65,
+        -2.625
+      ]
+    },
+    {
+      "src": "-Wo/2",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        -1.55,
+        -2.5
+      ]
+    },
+    {
+      "src": "-Wo/2-0.05",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        -1.6,
+        -2.55
+      ]
+    },
+    {
+      "src": "-Wo/2+0.025+i*(Wo-0.05)/(n-1)",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        -0.5083333333333333,
+        0
+      ]
+    },
+    {
+      "src": "-Wo/2+0.03",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        -1.52,
+        -2.47
+      ]
+    },
+    {
+      "src": "-Wo/2+0.12",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        -1.4300000000000002,
+        -2.38
+      ]
+    },
+    {
+      "src": "-Wo/2+0.15",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        -1.4000000000000001,
+        -2.35
+      ]
+    },
+    {
+      "src": "-Wo/2+0.2+i*(Wo-0.4)/5",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        -0.81,
+        -0.45999999999999996
+      ]
+    },
+    {
+      "src": "-Wo/2+0.3",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        -1.25,
+        -2.2
+      ]
+    },
+    {
+      "src": "-Wo/2+0.4",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        -1.15,
+        -2.1
+      ]
+    },
+    {
+      "src": "-Wo/2+0.5",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        -1.05,
+        -2
+      ]
+    },
+    {
+      "src": "-Wo/4",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        -0.775,
+        -1.25
+      ]
+    },
+    {
+      "src": "(ay-0.2)/2",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        1.7,
+        1.75
+      ]
+    },
+    {
+      "src": "(Ho)/2",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        1.677,
+        1.806
+      ]
+    },
+    {
+      "src": "(Ho+hs)/2",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        1.7770000000000001,
+        1.806
+      ]
+    },
+    {
+      "src": "(sy0+sy1)/2",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        4.675,
+        5.15
+      ]
+    },
+    {
+      "src": "$bayL",
+      "families": [
+        "port_warehouse"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        1.25,
+        1.25
+      ]
+    },
+    {
+      "src": "$cageDepth",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        1.25,
+        1.25
+      ]
+    },
+    {
+      "src": "$eave",
+      "families": [
+        "port_warehouse"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        1.25,
+        1.25
+      ]
+    },
+    {
+      "src": "$hangDepth",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        1.25,
+        1.25
+      ]
+    },
+    {
+      "src": "$plinth",
+      "families": [
+        "port_warehouse"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        1.25,
+        1.25
+      ]
+    },
+    {
+      "src": "$winW",
+      "families": [
+        "highrise_new"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        1.25,
+        1.25
+      ]
+    },
+    {
+      "src": "0",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        0,
+        0
+      ]
+    },
+    {
+      "src": "0.05+hs",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        0.25,
+        0.05
+      ]
+    },
+    {
+      "src": "0.3/2",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        0.15,
+        0.15
+      ]
+    },
+    {
+      "src": "0.4-0.03",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        0.37,
+        0.37
+      ]
+    },
+    {
+      "src": "0.4+0.9/2",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        0.8500000000000001,
+        0.8500000000000001
+      ]
+    },
+    {
+      "src": "0.4+0.9+0.03",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        1.33,
+        1.33
+      ]
+    },
+    {
+      "src": "0.4+1/2",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        0.9,
+        0.9
+      ]
+    },
+    {
+      "src": "0.4+1+0.03",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        1.43,
+        1.43
+      ]
+    },
+    {
+      "src": "0.45-0.03",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        0.42000000000000004,
+        0.42000000000000004
+      ]
+    },
+    {
+      "src": "0.45+0.9/2",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        0.9,
+        0.9
+      ]
+    },
+    {
+      "src": "0.45+0.9+0.03",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        1.3800000000000001,
+        1.3800000000000001
+      ]
+    },
+    {
+      "src": "0.9-0.03",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        0.87,
+        0.87
+      ]
+    },
+    {
+      "src": "0.9+0.12",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        1.02,
+        1.02
+      ]
+    },
+    {
+      "src": "0.9+1.4/2",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        1.6,
+        1.6
+      ]
+    },
+    {
+      "src": "0.9+1.4+0.03",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        2.3299999999999996,
+        2.3299999999999996
+      ]
+    },
+    {
+      "src": "0+2.2/2",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        1.1,
+        1.1
+      ]
+    },
+    {
+      "src": "0+2.2+0.03",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        2.23,
+        2.23
+      ]
+    },
+    {
+      "src": "0+2.3/2",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        1.15,
+        1.15
+      ]
+    },
+    {
+      "src": "0+2.3+0.03",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        2.3299999999999996,
+        2.3299999999999996
+      ]
+    },
+    {
+      "src": "1.1-0.03",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        1.07,
+        1.07
+      ]
+    },
+    {
+      "src": "1.1+1/2",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        1.6,
+        1.6
+      ]
+    },
+    {
+      "src": "1.1+1+0.03",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        2.13,
+        2.13
+      ]
+    },
+    {
+      "src": "1.2+0.12",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        1.3199999999999998,
+        1.3199999999999998
+      ]
+    },
+    {
+      "src": "1.2+0.2",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        1.4,
+        1.4
+      ]
+    },
+    {
+      "src": "1+0.12",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        1.12,
+        1.12
+      ]
+    },
+    {
+      "src": "1+0.2",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        1.2,
+        1.2
+      ]
+    },
+    {
+      "src": "6",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        6,
+        6
+      ]
+    },
+    {
+      "src": "aN",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        1.6,
+        0.6
+      ]
+    },
+    {
+      "src": "aN-0.05",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        1.55,
+        0.5499999999999999
+      ]
+    },
+    {
+      "src": "aN*1.006",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        1.6096000000000001,
+        0.6036
+      ]
+    },
+    {
+      "src": "aN/2",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        0.8,
+        0.3
+      ]
+    },
+    {
+      "src": "aN/2+0.02",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        0.8200000000000001,
+        0.32
+      ]
+    },
+    {
+      "src": "aN/2+0.08",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        0.88,
+        0.38
+      ]
+    },
+    {
+      "src": "aN+0.02",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        1.62,
+        0.62
+      ]
+    },
+    {
+      "src": "aN+0.05",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        1.6500000000000001,
+        0.65
+      ]
+    },
+    {
+      "src": "aN+0.08",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        1.6800000000000002,
+        0.6799999999999999
+      ]
+    },
+    {
+      "src": "aN>=1.8",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        false,
+        false
+      ]
+    },
+    {
+      "src": "ay-0.2",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        3.4,
+        3.5
+      ]
+    },
+    {
+      "src": "ay-0.25",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        3.35,
+        3.45
+      ]
+    },
+    {
+      "src": "ay-aN*0.1",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        3.44,
+        3.64
+      ]
+    },
+    {
+      "src": "ay-aN*0.11",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        3.424,
+        3.6340000000000003
+      ]
+    },
+    {
+      "src": "ay-aN*0.2-0.1",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        3.18,
+        3.48
+      ]
+    },
+    {
+      "src": "ay-aN*0.22-0.125",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        3.123,
+        3.443
+      ]
+    },
+    {
+      "src": "ay-aN*0.22-0.32-0.12*sin(3.1416*i/5)",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        2.857465627084083,
+        3.1338731090771255
+      ]
+    },
+    {
+      "src": "ay+0.05-aN*0.12",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        3.4579999999999997,
+        3.678
+      ]
+    },
+    {
+      "src": "ay+0.05-aN*0.24",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        3.266,
+        3.606
+      ]
+    },
+    {
+      "src": "ay+0.07",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        3.67,
+        3.77
+      ]
+    },
+    {
+      "src": "balcony.depth",
+      "families": [
+        "f11_estate"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        1.25,
+        1.25
+      ]
+    },
+    {
+      "src": "bay",
+      "families": [
+        "market"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        1.25,
+        1.25
+      ]
+    },
+    {
+      "src": "bay/2",
+      "families": [
+        "market"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        0.625,
+        0.625
+      ]
+    },
+    {
+      "src": "bayL",
+      "families": [
+        "market"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        1.25,
+        1.25
+      ]
+    },
+    {
+      "src": "bayL/2",
+      "families": [
+        "market"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        0.625,
+        0.625
+      ]
+    },
+    {
+      "src": "bayW",
+      "families": [
+        "temple"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        1.25,
+        1.25
+      ]
+    },
+    {
+      "src": "bayW/2",
+      "families": [
+        "temple"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        0.625,
+        0.625
+      ]
+    },
+    {
+      "src": "bayWidth",
+      "families": [
+        "f10_suburban"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        1.25,
+        1.25
+      ]
+    },
+    {
+      "src": "ch",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        1.25,
+        1.25
+      ]
+    },
+    {
+      "src": "ch/2+0.08",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        0.705,
+        0.705
+      ]
+    },
+    {
+      "src": "colH",
+      "families": [
+        "temple"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        1.25,
+        1.25
+      ]
+    },
+    {
+      "src": "colH/2",
+      "families": [
+        "temple"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        0.625,
+        0.625
+      ]
+    },
+    {
+      "src": "colH+rise",
+      "families": [
+        "temple"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        2.5,
+        2.5
+      ]
+    },
+    {
+      "src": "colR",
+      "families": [
+        "temple"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        1.25,
+        1.25
+      ]
+    },
+    {
+      "src": "colR*0.9",
+      "families": [
+        "temple"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        1.125,
+        1.125
+      ]
+    },
+    {
+      "src": "d",
+      "families": [
+        "temple",
+        "f11_estate"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        1.25,
+        1.25
+      ]
+    },
+    {
+      "src": "D",
+      "families": [
+        "collective_old",
+        "highrise_new",
+        "temple"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        1.4,
+        2.4
+      ]
+    },
+    {
+      "src": "D-0.03",
+      "families": [
+        "highrise_new"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        1.3699999999999999,
+        2.37
+      ]
+    },
+    {
+      "src": "D-0.05",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        1.3499999999999999,
+        2.35
+      ]
+    },
+    {
+      "src": "D-0.12",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        1.2799999999999998,
+        2.28
+      ]
+    },
+    {
+      "src": "D*1.15",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        1.6099999999999999,
+        2.76
+      ]
+    },
+    {
+      "src": "d/2",
+      "families": [
+        "temple",
+        "f11_estate"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        0.625,
+        0.625
+      ]
+    },
+    {
+      "src": "D/2",
+      "families": [
+        "collective_old",
+        "highrise_new",
+        "temple"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        0.7,
+        1.2
+      ]
+    },
+    {
+      "src": "D/2+0.05",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        0.75,
+        1.25
+      ]
+    },
+    {
+      "src": "D/2+0.1",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        0.7999999999999999,
+        1.3
+      ]
+    },
+    {
+      "src": "D+0.01",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        1.41,
+        2.4099999999999997
+      ]
+    },
+    {
+      "src": "D+0.2",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        1.5999999999999999,
+        2.6
+      ]
+    },
+    {
+      "src": "D+0.3",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        1.7,
+        2.6999999999999997
+      ]
+    },
+    {
+      "src": "D+0.4",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        1.7999999999999998,
+        2.8
+      ]
+    },
+    {
+      "src": "D+1.2",
+      "families": [
+        "temple"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        2.5999999999999996,
+        3.5999999999999996
+      ]
+    },
+    {
+      "src": "depth",
+      "families": [
+        "market",
+        "temple"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        1.25,
+        1.25
+      ]
+    },
+    {
+      "src": "depth/2",
+      "families": [
+        "market",
+        "temple"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        0.625,
+        0.625
+      ]
+    },
+    {
+      "src": "dh",
+      "families": [
+        "port_warehouse"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        1.25,
+        1.25
+      ]
+    },
+    {
+      "src": "dh/2",
+      "families": [
+        "port_warehouse"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        0.625,
+        0.625
+      ]
+    },
+    {
+      "src": "dh+0.25",
+      "families": [
+        "port_warehouse"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        1.5,
+        1.5
+      ]
+    },
+    {
+      "src": "dh+1.2",
+      "families": [
+        "port_warehouse"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        2.45,
+        2.45
+      ]
+    },
+    {
+      "src": "dw",
+      "families": [
+        "port_warehouse"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        1.25,
+        1.25
+      ]
+    },
+    {
+      "src": "dw+0.3",
+      "families": [
+        "port_warehouse"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        1.55,
+        1.55
+      ]
+    },
+    {
+      "src": "E",
+      "families": [
+        "port_warehouse"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        7,
+        9
+      ]
+    },
+    {
+      "src": "E-0.25",
+      "families": [
+        "port_warehouse"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        6.75,
+        8.75
+      ]
+    },
+    {
+      "src": "E-0.3",
+      "families": [
+        "port_warehouse"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        6.7,
+        8.7
+      ]
+    },
+    {
+      "src": "E-0.6",
+      "families": [
+        "port_warehouse"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        6.4,
+        8.4
+      ]
+    },
+    {
+      "src": "E-1.1",
+      "families": [
+        "port_warehouse"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        5.9,
+        7.9
+      ]
+    },
+    {
+      "src": "E-2.2",
+      "families": [
+        "port_warehouse"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        4.8,
+        6.8
+      ]
+    },
+    {
+      "src": "E-pl",
+      "families": [
+        "port_warehouse"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        5.75,
+        7.75
+      ]
+    },
+    {
+      "src": "E*0.55",
+      "families": [
+        "port_warehouse"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        3.8500000000000005,
+        4.95
+      ]
+    },
+    {
+      "src": "E/2",
+      "families": [
+        "port_warehouse"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        3.5,
+        4.5
+      ]
+    },
+    {
+      "src": "eaveH",
+      "families": [
+        "market"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        1.25,
+        1.25
+      ]
+    },
+    {
+      "src": "eaveH/2",
+      "families": [
+        "market"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        0.625,
+        0.625
+      ]
+    },
+    {
+      "src": "eaveH+rise",
+      "families": [
+        "market"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        2.5,
+        2.5
+      ]
+    },
+    {
+      "src": "eaveH+rise/2",
+      "families": [
+        "market"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        1.875,
+        1.875
+      ]
+    },
+    {
+      "src": "eaveHeight",
+      "families": [
+        "f10_suburban"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        1.25,
+        1.25
+      ]
+    },
+    {
+      "src": "eh",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        1.25,
+        1.25
+      ]
+    },
+    {
+      "src": "eh/2",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        0.625,
+        0.625
+      ]
+    },
+    {
+      "src": "eh+0.25",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        1.5,
+        1.5
+      ]
+    },
+    {
+      "src": "floorH",
+      "families": [
+        "market"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        1.25,
+        1.25
+      ]
+    },
+    {
+      "src": "floorH/2",
+      "families": [
+        "market"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        0.625,
+        0.625
+      ]
+    },
+    {
+      "src": "frontage-0.2",
+      "families": [
+        "f11_estate"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        1.05,
+        1.05
+      ]
+    },
+    {
+      "src": "gap",
+      "families": [
+        "civic"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        1.25,
+        1.25
+      ]
+    },
+    {
+      "src": "h",
+      "families": [
+        "temple",
+        "f10_suburban",
+        "f12_roadside"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        3.9,
+        4.2
+      ]
+    },
+    {
+      "src": "H",
+      "families": [
+        "collective_old",
+        "highrise_new"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        3.9,
+        4.2
+      ]
+    },
+    {
+      "src": "H-0.02",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        3.88,
+        4.180000000000001
+      ]
+    },
+    {
+      "src": "H-0.05",
+      "families": [
+        "highrise_new"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        3.85,
+        4.15
+      ]
+    },
+    {
+      "src": "H-0.1",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        3.8,
+        4.1000000000000005
+      ]
+    },
+    {
+      "src": "H-0.15",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        3.75,
+        4.05
+      ]
+    },
+    {
+      "src": "H-0.25",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        3.65,
+        3.95
+      ]
+    },
+    {
+      "src": "H-0.4",
+      "families": [
+        "highrise_new"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        3.5,
+        3.8000000000000003
+      ]
+    },
+    {
+      "src": "H-0.5",
+      "families": [
+        "highrise_new"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        3.4,
+        3.7
+      ]
+    },
+    {
+      "src": "H-0.9",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        3,
+        3.3000000000000003
+      ]
+    },
+    {
+      "src": "H-y0",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        2.65,
+        2.95
+      ]
+    },
+    {
+      "src": "H*0.16",
+      "families": [
+        "highrise_new"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        0.624,
+        0.672
+      ]
+    },
+    {
+      "src": "H*0.32",
+      "families": [
+        "highrise_new"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        1.248,
+        1.344
+      ]
+    },
+    {
+      "src": "H*0.5",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        1.95,
+        2.1
+      ]
+    },
+    {
+      "src": "H*0.62",
+      "families": [
+        "highrise_new"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        2.418,
+        2.604
+      ]
+    },
+    {
+      "src": "h/2",
+      "families": [
+        "f10_suburban",
+        "f12_roadside"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        1.95,
+        2.1
+      ]
+    },
+    {
+      "src": "H/2",
+      "families": [
+        "collective_old",
+        "highrise_new"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        1.95,
+        2.1
+      ]
+    },
+    {
+      "src": "H/2+0.25",
+      "families": [
+        "highrise_new"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        2.2,
+        2.35
+      ]
+    },
+    {
+      "src": "H/2+H*0.25",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        2.925,
+        3.1500000000000004
+      ]
+    },
+    {
+      "src": "H/2+y0/2",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        2.575,
+        2.725
+      ]
+    },
+    {
+      "src": "H+0.02",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        3.92,
+        4.22
+      ]
+    },
+    {
+      "src": "H+0.05",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        3.9499999999999997,
+        4.25
+      ]
+    },
+    {
+      "src": "Ho",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        3.354,
+        3.612
+      ]
+    },
+    {
+      "src": "Ho-0.03",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        3.3240000000000003,
+        3.5820000000000003
+      ]
+    },
+    {
+      "src": "Ho-0.12",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        3.234,
+        3.492
+      ]
+    },
+    {
+      "src": "Ho-0.35",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        3.004,
+        3.262
+      ]
+    },
+    {
+      "src": "Ho-hs",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        3.154,
+        3.612
+      ]
+    },
+    {
+      "src": "Ho/2",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        1.677,
+        1.806
+      ]
+    },
+    {
+      "src": "Ho/2+0.15",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        1.827,
+        1.956
+      ]
+    },
+    {
+      "src": "Ho+0.06",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        3.414,
+        3.672
+      ]
+    },
+    {
+      "src": "Ho+0.15",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        3.504,
+        3.762
+      ]
+    },
+    {
+      "src": "Ho+0.3",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        3.654,
+        3.912
+      ]
+    },
+    {
+      "src": "hs/2",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        0.1,
+        0
+      ]
+    },
+    {
+      "src": "hs>=0.2",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        true,
+        false
+      ]
+    },
+    {
+      "src": "hs>0",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        true,
+        false
+      ]
+    },
+    {
+      "src": "L",
+      "families": [
+        "port_warehouse",
+        "temple"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        6,
+        7.5
+      ]
+    },
+    {
+      "src": "L/2",
+      "families": [
+        "port_warehouse",
+        "temple"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        3,
+        3.75
+      ]
+    },
+    {
+      "src": "L/2-1.5",
+      "families": [
+        "port_warehouse"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        1.5,
+        2.25
+      ]
+    },
+    {
+      "src": "L/2-dw/2-0.4",
+      "families": [
+        "port_warehouse"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        1.975,
+        2.725
+      ]
+    },
+    {
+      "src": "L/2+1.5",
+      "families": [
+        "port_warehouse"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        4.5,
+        5.25
+      ]
+    },
+    {
+      "src": "L/2+dw/2+0.4",
+      "families": [
+        "port_warehouse"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        4.025,
+        4.775
+      ]
+    },
+    {
+      "src": "L+1.2",
+      "families": [
+        "temple"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        7.2,
+        8.7
+      ]
+    },
+    {
+      "src": "max(0.02,-r+0.02)",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        0.02,
+        0.02
+      ]
+    },
+    {
+      "src": "max(2,round(sw/1.6))",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        2,
+        3
+      ]
+    },
+    {
+      "src": "max(2.6,Ho-0.2)+0.8",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        3.9539999999999997,
+        4.212
+      ]
+    },
+    {
+      "src": "max(2.6,Ho-0.2)+1.65",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        4.804,
+        5.061999999999999
+      ]
+    },
+    {
+      "src": "max(hs,0.02)",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        0.2,
+        0.02
+      ]
+    },
+    {
+      "src": "max(hs*0.5,0.02)",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        0.1,
+        0.02
+      ]
+    },
+    {
+      "src": "min(0.9,sy1-sy0)",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        0.9,
+        0.9
+      ]
+    },
+    {
+      "src": "min(1.2,aN*0.7+0.3)",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        1.2,
+        0.72
+      ]
+    },
+    {
+      "src": "min(5.5, E-1.5)",
+      "families": [
+        "port_warehouse"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        5.5,
+        5.5
+      ]
+    },
+    {
+      "src": "min(sw,3.2)",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        3.2,
+        3.2
+      ]
+    },
+    {
+      "src": "min(sw,4.0)",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        3.2,
+        4
+      ]
+    },
+    {
+      "src": "min(sy1-sy0,0.9)",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        0.9,
+        0.9
+      ]
+    },
+    {
+      "src": "min(Wo,3.6)",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        3.1,
+        3.6
+      ]
+    },
+    {
+      "src": "monitorW",
+      "families": [
+        "market"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        1.25,
+        1.25
+      ]
+    },
+    {
+      "src": "pd",
+      "families": [
+        "highrise_new"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        1.25,
+        1.25
+      ]
+    },
+    {
+      "src": "pd/2",
+      "families": [
+        "highrise_new"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        0.625,
+        0.625
+      ]
+    },
+    {
+      "src": "pier+0.04",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        0.24000000000000002,
+        0.29
+      ]
+    },
+    {
+      "src": "pl",
+      "families": [
+        "port_warehouse"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        1.25,
+        1.25
+      ]
+    },
+    {
+      "src": "pl/2",
+      "families": [
+        "port_warehouse"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        0.625,
+        0.625
+      ]
+    },
+    {
+      "src": "pl+(E-pl)/2",
+      "families": [
+        "port_warehouse"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        4.125,
+        5.125
+      ]
+    },
+    {
+      "src": "pw",
+      "families": [
+        "highrise_new"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        1.25,
+        1.25
+      ]
+    },
+    {
+      "src": "r+0.04",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        0.19,
+        0.04
+      ]
+    },
+    {
+      "src": "r>0?0.25:0.25",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        0.25,
+        0.25
+      ]
+    },
+    {
+      "src": "rafterL",
+      "families": [
+        "market"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        1.25,
+        1.25
+      ]
+    },
+    {
+      "src": "rise",
+      "families": [
+        "market",
+        "temple"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        1.25,
+        1.25
+      ]
+    },
+    {
+      "src": "shutterToo",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        1,
+        0
+      ]
+    },
+    {
+      "src": "side*(W/2-0.15)",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        1.6,
+        -2.6
+      ]
+    },
+    {
+      "src": "side*(W/2-0.15)-0.061",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        1.5390000000000001,
+        -2.661
+      ]
+    },
+    {
+      "src": "side*(W/2-0.15)+0.061",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        1.661,
+        -2.539
+      ]
+    },
+    {
+      "src": "side*(Wo/2-0.3)",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        1.25,
+        -2.2
+      ]
+    },
+    {
+      "src": "sill-0.03",
+      "families": [
+        "collective_old",
+        "highrise_new"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        0.87,
+        0.97
+      ]
+    },
+    {
+      "src": "sill+wh/2",
+      "families": [
+        "collective_old",
+        "highrise_new"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        1.6,
+        1.8
+      ]
+    },
+    {
+      "src": "sill+wh+0.03",
+      "families": [
+        "collective_old",
+        "highrise_new"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        2.3299999999999996,
+        2.63
+      ]
+    },
+    {
+      "src": "sill+wh+0.12",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        2.42,
+        2.72
+      ]
+    },
+    {
+      "src": "sn+0.03",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        0.86,
+        0.06
+      ]
+    },
+    {
+      "src": "sn+0.04",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        0.87,
+        0.07
+      ]
+    },
+    {
+      "src": "sn+0.05",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        0.88,
+        0.08
+      ]
+    },
+    {
+      "src": "sn+0.101",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        0.9309999999999999,
+        0.131
+      ]
+    },
+    {
+      "src": "sn+0.11",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        0.94,
+        0.14
+      ]
+    },
+    {
+      "src": "sn+0.13",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        0.96,
+        0.16
+      ]
+    },
+    {
+      "src": "sn+0.25",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        1.08,
+        0.28
+      ]
+    },
+    {
+      "src": "sn+0.256",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        1.0859999999999999,
+        0.28600000000000003
+      ]
+    },
+    {
+      "src": "sn+0.3",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        1.13,
+        0.32999999999999996
+      ]
+    },
+    {
+      "src": "span",
+      "families": [
+        "market"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        1.25,
+        1.25
+      ]
+    },
+    {
+      "src": "span-0.15",
+      "families": [
+        "market"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        1.1,
+        1.1
+      ]
+    },
+    {
+      "src": "span/2",
+      "families": [
+        "market"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        0.625,
+        0.625
+      ]
+    },
+    {
+      "src": "subLine",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        1,
+        0
+      ]
+    },
+    {
+      "src": "sw",
+      "families": [
+        "collective_old",
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        3.2,
+        5.2
+      ]
+    },
+    {
+      "src": "sw-0.06",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        3.14,
+        5.140000000000001
+      ]
+    },
+    {
+      "src": "sw-0.08",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        3.12,
+        5.12
+      ]
+    },
+    {
+      "src": "sw-0.2",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        3,
+        5
+      ]
+    },
+    {
+      "src": "sw/2+0.01",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        1.61,
+        2.61
+      ]
+    },
+    {
+      "src": "sw+0.04",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        3.24,
+        5.24
+      ]
+    },
+    {
+      "src": "sy0-0.01",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        4.04,
+        4.34
+      ]
+    },
+    {
+      "src": "sy0-0.18",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        3.8699999999999997,
+        4.17
+      ]
+    },
+    {
+      "src": "sy1-sy0",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        1.25,
+        1.6000000000000005
+      ]
+    },
+    {
+      "src": "sy1-sy0-0.06",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        1.19,
+        1.5400000000000005
+      ]
+    },
+    {
+      "src": "sy1-sy0-0.08",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        1.17,
+        1.5200000000000005
+      ]
+    },
+    {
+      "src": "sy1+0.01",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        5.31,
+        5.96
+      ]
+    },
+    {
+      "src": "sy1+0.05",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        5.35,
+        6
+      ]
+    },
+    {
+      "src": "t",
+      "families": [
+        "f10_suburban"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        0.2,
+        0.22
+      ]
+    },
+    {
+      "src": "T<=1?2:max(2,round(Wo/1.1)+1)",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        2,
+        6
+      ]
+    },
+    {
+      "src": "w",
+      "families": [
+        "temple",
+        "f10_suburban",
+        "f11_estate"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        3.5,
+        5.5
+      ]
+    },
+    {
+      "src": "W",
+      "families": [
+        "collective_old",
+        "highrise_new"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        3.5,
+        5.5
+      ]
+    },
+    {
+      "src": "W-0.05",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        3.45,
+        5.45
+      ]
+    },
+    {
+      "src": "W-0.1",
+      "families": [
+        "collective_old",
+        "highrise_new"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        3.4,
+        5.4
+      ]
+    },
+    {
+      "src": "W-0.2",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        3.3,
+        5.3
+      ]
+    },
+    {
+      "src": "W-0.25",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        3.25,
+        5.25
+      ]
+    },
+    {
+      "src": "W-0.3",
+      "families": [
+        "highrise_new"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        3.2,
+        5.2
+      ]
+    },
+    {
+      "src": "W-0.4",
+      "families": [
+        "collective_old",
+        "highrise_new"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        3.1,
+        5.1
+      ]
+    },
+    {
+      "src": "W-0.6",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        2.9,
+        4.9
+      ]
+    },
+    {
+      "src": "W-1.5-0.03",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        1.97,
+        3.97
+      ]
+    },
+    {
+      "src": "W-1.5+1/2",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        2.5,
+        4.5
+      ]
+    },
+    {
+      "src": "W-1.5+1+0.03",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        3.03,
+        5.03
+      ]
+    },
+    {
+      "src": "W-1.6-0.03",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        1.8699999999999999,
+        3.87
+      ]
+    },
+    {
+      "src": "W-1.6+1.2/2",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        2.5,
+        4.5
+      ]
+    },
+    {
+      "src": "W-1.6+1.2+0.03",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        3.1299999999999994,
+        5.13
+      ]
+    },
+    {
+      "src": "W-1.65-0.03",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        1.82,
+        3.8200000000000003
+      ]
+    },
+    {
+      "src": "W-1.65+1.2/2",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        2.45,
+        4.45
+      ]
+    },
+    {
+      "src": "W-1.65+1.2+0.03",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        3.0799999999999996,
+        5.08
+      ]
+    },
+    {
+      "src": "W-pw",
+      "families": [
+        "highrise_new"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        2.25,
+        4.25
+      ]
+    },
+    {
+      "src": "w/2",
+      "families": [
+        "temple",
+        "f10_suburban",
+        "f11_estate"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        1.75,
+        2.75
+      ]
+    },
+    {
+      "src": "W/2",
+      "families": [
+        "collective_old",
+        "highrise_new"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        1.75,
+        2.75
+      ]
+    },
+    {
+      "src": "W/2-pier/2",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        1.65,
+        2.625
+      ]
+    },
+    {
+      "src": "W/2-ww/2-0.03",
+      "families": [
+        "collective_old",
+        "highrise_new"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        1.1199999999999999,
+        1.82
+      ]
+    },
+    {
+      "src": "W/2-ww/2+ww/2",
+      "families": [
+        "collective_old",
+        "highrise_new"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        1.75,
+        2.75
+      ]
+    },
+    {
+      "src": "W/2-ww/2+ww+0.03",
+      "families": [
+        "collective_old",
+        "highrise_new"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        2.3799999999999994,
+        3.68
+      ]
+    },
+    {
+      "src": "W+0.1",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        3.6,
+        5.6
+      ]
+    },
+    {
+      "src": "W+0.2",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        3.7,
+        5.7
+      ]
+    },
+    {
+      "src": "wallThickness",
+      "families": [
+        "f10_suburban"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        1.25,
+        1.25
+      ]
+    },
+    {
+      "src": "wh",
+      "families": [
+        "collective_old",
+        "highrise_new"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        1.4,
+        1.6
+      ]
+    },
+    {
+      "src": "Wo",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        3.1,
+        5
+      ]
+    },
+    {
+      "src": "Wo*0.6",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        1.8599999999999999,
+        3
+      ]
+    },
+    {
+      "src": "Wo/2",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        1.55,
+        2.5
+      ]
+    },
+    {
+      "src": "Wo/2-0.03",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        1.52,
+        2.47
+      ]
+    },
+    {
+      "src": "Wo/2-0.12",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        1.4300000000000002,
+        2.38
+      ]
+    },
+    {
+      "src": "Wo/2-0.15",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        1.4000000000000001,
+        2.35
+      ]
+    },
+    {
+      "src": "Wo/2-0.3",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        1.25,
+        2.2
+      ]
+    },
+    {
+      "src": "Wo/2-0.4",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        1.15,
+        2.1
+      ]
+    },
+    {
+      "src": "Wo/2+0.05",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        1.6,
+        2.55
+      ]
+    },
+    {
+      "src": "Wo/4",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        0.775,
+        1.25
+      ]
+    },
+    {
+      "src": "Wo+0.1",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        3.2,
+        5.1
+      ]
+    },
+    {
+      "src": "Wo+0.2",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        3.3000000000000003,
+        5.2
+      ]
+    },
+    {
+      "src": "Wo+0.3",
+      "families": [
+        "D3-K"
+      ],
+      "reference": "D3-K/gen_d3k.mjs:ev",
+      "values": [
+        3.4,
+        5.3
+      ]
+    },
+    {
+      "src": "ww",
+      "families": [
+        "collective_old",
+        "highrise_new"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        1.2,
+        1.8
+      ]
+    },
+    {
+      "src": "ww+0.12",
+      "families": [
+        "collective_old",
+        "highrise_new"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        1.3199999999999998,
+        1.92
+      ]
+    },
+    {
+      "src": "ww+0.2",
+      "families": [
+        "collective_old",
+        "highrise_new"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        1.4,
+        2
+      ]
+    },
+    {
+      "src": "ww+0.4",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        1.6,
+        2.2
+      ]
+    },
+    {
+      "src": "y0",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        1.25,
+        1.25
+      ]
+    },
+    {
+      "src": "y0-0.3",
+      "families": [
+        "collective_old"
+      ],
+      "reference": "XD2-f456/ref_assemble.mjs:evalExpr",
+      "values": [
+        0.95,
+        0.95
+      ]
+    }
+  ]
+}

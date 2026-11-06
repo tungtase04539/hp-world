@@ -1,0 +1,15 @@
+{
+  "source": "D3-K",
+  "files": [
+    {
+      "path": "shopfront_plugins.json",
+      "bytes": 54689,
+      "sha256": "45a64094a7728148042c73d8f38973c252927a4fad423cea3020693232ff4751"
+    },
+    {
+      "path": "shopfront_slot.json",
+      "bytes": 18354,
+      "sha256": "36920b0f209da3d01e82e4eb1d47d0ede8fceddab79718c772c34e6c8f4d93ed"
+    }
+  ]
+}

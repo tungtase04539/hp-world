@@ -1,0 +1,84 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>XB2a probe</title>
+<script type="importmap">{"imports":{"three":"/lib/three.module.js","three/addons/":"/lib/jsm/"}}</script>
+<link rel="icon" href="data:,">
+<style>html,body{margin:0;background:#293039}canvas{display:block}</style>
+<script type="module">
+import * as THREE from 'three';
+import {createMaterialLibrary} from '/js/gfx/materials/library.js';
+import {buildBuildingChunks} from '/js/gfx/kits/lod0.js';
+import {createKitCellBatch,multiDrawSupported} from '/js/gfx/kits/batch.js';
+import {createKitEmitMaterial} from '/js/gfx/materials/kit_emit.js';
+import {budgetFor} from '/js/gfx/budget.js';
+import {KIT_NIGHT_GLSL,windowKey,windowLit} from '/js/gfx/kits/night.js';
+
+const renderer=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});
+renderer.setSize(512,512);renderer.setPixelRatio(1);renderer.toneMapping=THREE.ACESFilmicToneMapping;
+document.body.appendChild(renderer.domElement);
+const shaderErrors=[];renderer.debug.onShaderError=(gl,program,vs,fs)=>shaderErrors.push({program:gl.getProgramInfoLog(program),vertex:gl.getShaderInfoLog(vs),fragment:gl.getShaderInfoLog(fs)});
+function environment(){const w=32,h=16,data=new Uint8Array(w*h*4);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4,t=y/(h-1);data.set([Math.round(80+120*t),Math.round(120+90*t),Math.round(170+45*t),255],i);}const sky=new THREE.DataTexture(data,w,h);sky.mapping=THREE.EquirectangularReflectionMapping;sky.colorSpace=THREE.SRGBColorSpace;sky.needsUpdate=true;const pm=new THREE.PMREMGenerator(renderer),rt=pm.fromEquirectangular(sky);sky.dispose();pm.dispose();return rt;}
+const env=environment(),target=new THREE.WebGLRenderTarget(512,512,{type:THREE.UnsignedByteType});
+function cameraFor(box,mode){const c=box.getCenter(new THREE.Vector3()),size=box.getSize(new THREE.Vector3()),r=Math.max(20,size.x,size.z),camera=new THREE.PerspectiveCamera(60,1,.1,2000);
+ if(mode==='top'){camera.position.set(c.x,c.y+r*1.5,c.z);camera.up.set(0,0,-1);camera.lookAt(c);}
+ else if(mode==='eyeR'){camera.position.set(box.max.x+12,1.6,c.z);camera.lookAt(c.x,3,c.z);}
+ else if(mode==='eyeL'){camera.position.set(box.min.x-12,1.6,c.z);camera.lookAt(c.x,3,c.z);}
+ else{camera.position.set(c.x+r*.65,30,c.z+r*.9);camera.lookAt(c);}
+ camera.updateMatrixWorld();camera.updateProjectionMatrix();return camera;
+}
+function render(scene,camera){renderer.setRenderTarget(target);renderer.info.reset();renderer.render(scene,camera);const info={calls:renderer.info.render.calls,triangles:renderer.info.render.triangles},pixels=new Uint8Array(512*512*4);renderer.readRenderTargetPixels(target,0,0,512,512,pixels);renderer.setRenderTarget(null);return {info,pixels};}
+function imageData(pixels){const flipped=new Uint8ClampedArray(pixels.length);for(let y=0;y<512;y++)flipped.set(pixels.subarray(y*512*4,(y+1)*512*4),(511-y)*512*4);return new ImageData(flipped,512,512);}
+function contact(frames,cols=2){const canvas=document.createElement('canvas');canvas.width=Math.min(1024,512*cols);canvas.height=Math.min(1024,512*Math.ceil(frames.length/cols));const ctx=canvas.getContext('2d');frames.slice(0,cols*2).forEach((f,i)=>ctx.putImageData(imageData(f.pixels),(i%cols)*512,Math.floor(i/cols)*512));return canvas.toDataURL('image/png');}
+function totals(chunks){const groups=new Map();for(const b of chunks)for(const c of [...b.chunks,b.emit].filter(c=>c.tris)){const cell=b.cell||[0,0],key=cell.join(',')+'/'+c.poolKey+'/'+c.kind;const g=groups.get(key)||{cell,poolKey:c.poolKey,kind:c.kind,vertices:0,indices:0,instances:0,items:[]};g.vertices+=c.positions.length/3;g.indices+=c.index.length;g.instances+=c.kind==='emit'?1:c.paramGroups.length;g.items.push({id:b.id,chunk:c});groups.set(key,g);}return [...groups.values()];}
+function nightParity(){
+ const N=10000,W=500,H=480,keys=new Float32Array(N*4);for(let i=0;i<N;i++)keys.set([windowKey('night:'+i),2,3,0],i*4);const texture=new THREE.DataTexture(keys,100,100,THREE.RGBAFormat,THREE.FloatType);texture.needsUpdate=true;texture.minFilter=texture.magFilter=THREE.NearestFilter;
+ const material=new THREE.RawShaderMaterial({glslVersion:THREE.GLSL3,uniforms:{keys:{value:texture}},vertexShader:'precision highp float; in vec3 position; void main(){gl_Position=vec4(position,1.0);}',fragmentShader:`precision highp float;precision highp int;uniform sampler2D keys;out vec4 outPixel;${KIT_NIGHT_GLSL}
+void main(){int q=int(gl_FragCoord.x)+int(gl_FragCoord.y)*500;int h=q/10000;int w=q%10000;vec4 k=texelFetch(keys,ivec2(w%100,w/100),0);vec3 s=kitNightSample(uint(k.x),uint(k.y),uint(k.z),h);float p=h<5?0.08:h<6?0.25:h<18?0.0:h<19?0.45:h<22?0.70:0.40;float colour=s.y<0.02?2.0:s.y<0.57?1.0:0.0;outPixel=vec4(s.x<p?1.0:0.0,colour/2.0,s.z,1.0);}`,depthTest:false,depthWrite:false});
+ const geometry=new THREE.PlaneGeometry(2,2),mesh=new THREE.Mesh(geometry,material),scene=new THREE.Scene(),camera=new THREE.Camera(),rt=new THREE.WebGLRenderTarget(W,H,{type:THREE.UnsignedByteType});scene.add(mesh);renderer.setRenderTarget(rt);renderer.render(scene,camera);const pixels=new Uint8Array(W*H*4);renderer.readRenderTargetPixels(rt,0,0,W,H,pixels);renderer.setRenderTarget(null);let stateMismatches=0,colourMismatches=0,curtainMismatches=0;
+ for(let q=0;q<N*24;q++){const s=windowLit('night:'+(q%N),2,3,Math.floor(q/N),{family:'tube_old'}),colour={warm:0,cool:128,tv:255}[s.colour];stateMismatches+=(pixels[q*4]===255)!==s.lit;colourMismatches+=Math.abs(pixels[q*4+1]-colour)>1;curtainMismatches+=Math.abs(pixels[q*4+2]-Math.round(s.curtain*255))>1;}
+ geometry.dispose();material.dispose();texture.dispose();rt.dispose();return {windows:N,hours:24,comparisons:N*24,stateMismatches,colourMismatches,curtainMismatches};
+}
+async function cell(library,profile,groups,lease,multiDraw,emit){const group=new THREE.Group(),batches=[];for(const g of groups){const b=createKitCellBatch({THREE,library,profile,cell:{tx:g.cell[0],tz:g.cell[1]},poolKey:g.poolKey,kind:g.kind,capacity:{vertices:Math.max(1,g.vertices),indices:Math.max(1,g.indices),buildings:Math.max(1,g.instances)},multiDraw,renderer,emitMaterial:emit});for(const item of g.items)b.add(item.id,item.chunk,lease);b.flush();group.add(b.mesh);batches.push(b);}return {group,batches,dispose(){for(const b of batches)b.dispose();}};}
+window.runProbe=async function({inputs,catalog,residency,profiles,smoke=false,sheet=[]}){
+ const result={renderer:renderer.getContext().getParameter(renderer.getContext().RENDERER),multiDrawSupported:multiDrawSupported(renderer),profiles:[],images:[],shaderErrors,nightParity:nightParity()};
+ for(const profile of profiles){
+  const hour={value:12},library=createMaterialLibrary({renderer,profile,catalog,residency,capacities:128});await library.ready;
+  const scene=new THREE.Scene();scene.background=new THREE.Color('#9baab3');scene.environment=env.texture;scene.fog=new THREE.Fog('#9baab3',200,1500);const sun=new THREE.DirectionalLight(0xffefd2,2);sun.position.set(30,100,20);scene.add(sun,new THREE.HemisphereLight(0xd9eaff,0x554f43,2));
+  const emit=createKitEmitMaterial({profile,hourUniform:hour}),built=inputs.map(input=>({...buildBuildingChunks(input,{profile,catalog,budget:{residency,capacities:128}}),cell:[Math.floor(input.rec.cx/300),Math.floor(input.rec.cz/300)]})),ids=[...new Set(built.flatMap(b=>b.chunks.flatMap(c=>c.uids)))],lease=await library.acquire(ids);while(library.tick(1000));
+  const groups=totals(built),batched=await cell(library,profile,groups,lease,true,emit),merged=await cell(library,profile,groups,lease,false,emit),box=new THREE.Box3().setFromObject(batched.group);if(box.isEmpty())box.set(new THREE.Vector3(-10,0,-10),new THREE.Vector3(10,10,10));const camera=cameraFor(box,'oblique');scene.add(batched.group,merged.group);merged.group.visible=false;
+  let emitWarm=null;
+  if(profile==='T0'){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([0,0,0,.1,0,0,0,.1,0],3));g.setIndex([0,1,2]);for(const [name,size]of [['kitBld',1],['kitWin',1],['kitWinFB',2],['kitNight',4],['kitGlow',4]])g.setAttribute(name,new THREE.BufferAttribute(new Float32Array(3*size),size));library.prepare(g);const m=new THREE.BatchedMesh(1,3,3,emit);m.addInstance(m.addGeometry(g));m.frustumCulled=false;scene.add(m);emitWarm={m,g};}
+  renderer.setRenderTarget(target);await library.warm(renderer,camera,{scene,renderTarget:target});renderer.setRenderTarget(target);await renderer.compileAsync(scene,camera);render(scene,camera);
+  // Warm both geometry variants with the actual scene state before recording a program barrier.
+  batched.group.visible=false;merged.group.visible=true;renderer.setRenderTarget(target);await renderer.compileAsync(scene,camera);render(scene,camera);batched.group.visible=true;merged.group.visible=false;
+  if(emitWarm){scene.remove(emitWarm.m);emitWarm.m.dispose();emitWarm.g.dispose();}
+  const programsWarm=renderer.info.programs.length,frames=[],rows=[];
+  for(const mode of smoke?['oblique']:['eyeL','eyeR','oblique','top','night']){
+   hour.value=mode==='night'?20:12;const cam=cameraFor(box,mode),a=render(scene,cam);batched.group.visible=false;merged.group.visible=true;const b=render(scene,cam);batched.group.visible=true;merged.group.visible=false;
+   let maxDiff=0,changed=0;for(let i=0;i<a.pixels.length;i++){const d=Math.abs(a.pixels[i]-b.pixels[i]);maxDiff=Math.max(maxDiff,d);if(d>1)changed++;}
+   let foregroundPixels=0;for(let p=0;p<a.pixels.length;p+=4)if(a.pixels[p]!==a.pixels[0]||a.pixels[p+1]!==a.pixels[1]||a.pixels[p+2]!==a.pixels[2])foregroundPixels++;
+   rows.push({mode,batched:a.info,merged:b.info,maxDiff,channelsOverOne:changed,foregroundPixels,camera:{position:cam.position.toArray(),quaternion:cam.quaternion.toArray(),fov:cam.fov,aspect:cam.aspect,near:cam.near,far:cam.far}});frames.push(a);
+  }
+  result.images.push({name:profile+'_street',data:contact(frames)});if(!smoke&&frames[4])result.images.push({name:profile+'_night',data:contact([frames[4]],1)});
+  const diagnostics=[];if(rows.some(r=>r.maxDiff>1))for(let i=0;i<groups.length;i++){
+   batched.batches.forEach((b,j)=>b.mesh.visible=j===i);merged.batches.forEach((b,j)=>b.mesh.visible=j===i);const a=render(scene,camera);batched.group.visible=false;merged.group.visible=true;const b=render(scene,camera);batched.group.visible=true;merged.group.visible=false;let max=0,over=0;for(let p=0;p<a.pixels.length;p++){const d=Math.abs(a.pixels[p]-b.pixels[p]);max=Math.max(max,d);over+=d>1;}diagnostics.push({poolKey:groups[i].poolKey,kind:groups[i].kind,max,over});if(max>1){result.images.push({name:profile+'_diff_'+i,data:contact([a,b])});}
+  }
+  const row={profile,diagnostics,programsWarm,programsAfter:renderer.info.programs.length,programDeltaAfterWarm:renderer.info.programs.length-programsWarm,xb3Programs:renderer.info.programs.filter(p=>p.cacheKey.includes('gfx2:xb3:')).length,emitPrograms:renderer.info.programs.filter(p=>p.cacheKey.includes('gfx2:xb2:emit:')).length,xb3ProgramKeys:library.programKeys().length,programsOverBase:budgetFor(profile).programsOverBase,buildings:built.length,triangles:built.reduce((s,b)=>s+b.tris,0),bytes:built.reduce((s,b)=>s+b.bytes,0),instances:batched.batches.reduce((s,b)=>s+b.stats().instances,0),batches:groups.length,frames:rows,library:library.info()};result.profiles.push(row);
+  scene.remove(batched.group,merged.group);batched.dispose();merged.dispose();library.release(lease);emit.dispose();library.dispose();
+ }
+ return result;
+};
+window.probeReady=true;
+window.runKitSheet=async function({inputs,catalog,residency}){
+ const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=1008;const ctx=canvas.getContext('2d'),legend=[],profiles=[],rt=new THREE.WebGLRenderTarget(512,288,{type:THREE.UnsignedByteType});
+ for(const [pi,profile]of ['T3','T1'].entries()){
+  const library=createMaterialLibrary({renderer,profile,catalog,residency,capacities:128});await library.ready;const emit=createKitEmitMaterial({profile}),buildings=inputs.map(input=>buildBuildingChunks(input,{profile,catalog,budget:{residency,capacities:128}})),ids=[...new Set(buildings.flatMap(b=>b.chunks.flatMap(c=>c.uids)))],lease=await library.acquire(ids);while(library.tick(1000));
+  const scene=new THREE.Scene();scene.background=new THREE.Color('#aab5bb');scene.environment=env.texture;scene.fog=new THREE.Fog('#aab5bb',200,1500);const sun=new THREE.DirectionalLight(0xffefd2,2);sun.position.set(-10,30,-20);scene.add(sun,new THREE.HemisphereLight(0xd9eaff,0x554f43,2));const batches=[];
+  for(const built of buildings){const batch=await cell(library,profile,totals([built]),lease,true,emit);batches.push(batch);scene.add(batch.group);}
+  const camera=new THREE.OrthographicCamera(-10,10,10,-10,.1,1000);camera.position.set(0,10,-100);camera.lookAt(0,10,0);camera.updateMatrixWorld();renderer.setRenderTarget(rt);await library.warm(renderer,camera,{scene,renderTarget:rt});renderer.setRenderTarget(rt);await renderer.compileAsync(scene,camera);renderer.render(scene,camera);const programsWarm=renderer.info.programs.length;
+  for(const [i,input]of inputs.entries()){
+   const built=buildings[i],batch=batches[i];batches.forEach((b,j)=>b.group.visible=j===i);const box=new THREE.Box3().setFromObject(batch.group),c=box.getCenter(new THREE.Vector3()),s=box.getSize(new THREE.Vector3()),halfH=Math.max(s.y/2,s.x/(2*16/9))*1.15;camera.left=-halfH*16/9;camera.right=halfH*16/9;camera.top=halfH;camera.bottom=-halfH;camera.position.set(c.x,c.y,box.min.z-100);camera.lookAt(c);camera.updateProjectionMatrix();camera.updateMatrixWorld();renderer.setRenderTarget(rt);renderer.render(scene,camera);const pixels=new Uint8Array(512*288*4);renderer.readRenderTargetPixels(rt,0,0,512,288,pixels);renderer.setRenderTarget(null);
+   const tile=document.createElement('canvas');tile.width=512;tile.height=288;const data=new Uint8ClampedArray(pixels.length);for(let y=0;y<288;y++)data.set(pixels.subarray(y*512*4,(y+1)*512*4),(287-y)*512*4);tile.getContext('2d').putImageData(new ImageData(data,512,288),0,0);const col=(i%2)*2+pi,row=Math.floor(i/2);ctx.drawImage(tile,col*256,row*144,256,144);legend.push({family:input.kitRaw.family,profile,column:col,row,triangles:built.tris,cap:built.cap,missingAtlasCells:built.missingAtlasCells});
+  }
+  profiles.push({profile,programsWarm,programsAfter:renderer.info.programs.length,programDeltaAfterWarm:renderer.info.programs.length-programsWarm});for(const batch of batches)batch.dispose();library.release(lease);emit.dispose();library.dispose();
+ }rt.dispose();return {image:{name:'kit_sheet',data:canvas.toDataURL('image/png')},legend,profiles,shaderErrors};
+};
+</script></html>

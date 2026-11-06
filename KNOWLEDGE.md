@@ -12552,3 +12552,47 @@ Residency toàn 44056 core, 39 standard/d13 + 8 golden; capacity maximum từng 
 - Kết quả XB4aFU: focused 29/29 trong 17,130 s; whole root suite snapshot 2297/2182 pass/9 fail/105 skip/1 todo → final 2301/2186/9/105/1, không lỗi mới, không đổi trạng thái theo tên. Waterbfs 5/5; 25/25 export regex/chữ ký giữ nguyên.
 - Encode 113 lần/32 variant vẫn 9 variant dưới gate34 dB L0/L2; publication 11 row/22 file, 5 cloud authored và 4 cloud fallback. Probe verified T3/T2/T2M/T1/T0 và fallback-only T3/T2 đều đạt bước3–7, 0 lỗi và 0 program mới sau warm. Fallback C8 có7patch, eye S/E/N/W10/6/8/8; mean crossfade max0,024446/s. SwiftShader chỉ kiểm chức năng/observer consistency.
 - Trạng thái PARTIAL vì5cặp row (4 cloud + fx_lightning_bolts) còn quarantine. Report docs/XB4aFU_REPORT.md; bằng chứng /work/evidence/xb4afu/. Chưa publish/repin/tích hợp game.
+
+
+## XB2a (2026-11-06)
+
+- Bộ dựng kit độc lập; chưa game module cũ nào import. Handoff: docs/gfx/XB2_KITS.md; trạng thái PARTIAL và mọi ngoại lệ: docs/XB2a_REPORT.md, evidence /work/evidence/xb2a/. Không bật hook game; XB2b/c chỉ tích hợp sau khi đọc Open.
+- Bốn dialect f123/f456/f789/F10–12 và D3-K về part {shape,centre,size,rot,double,matRef,texRef,cell,colourRef,tierMin,state,night,rep}; giữ source/unknown/invalid rõ ràng. Parser whitelist, không eval. D3-K runtime JSON nguyên byte ở content/gfx/shopfront/, kèm sha index; self-check107520 tổ hợp đúng maxima T1=256/T2M=396/T3=428. Hai numeric-p F10/F11 bị probability ghi đè được phục hồi từ vị trí trong generator, không sửa JSON gốc. Atlas #* và tên cell giữ dưới dạng string.
+- Tier: T1⊆T2M⊆T2⊆T3; MOBILE/T>=2M/D3 >=2 gồm T2M. T1 relief/cards và reveal phẳng; T2M bỏ glass/side railing, cylinder6 và clutter≤3; T1 clutter≤1. T0 không LOD0. Cap không tự nới: combined masses cộng cap hai phần rồi chặn cap kit toàn nhà + allowance mặt tiền; pruning bảo vệ part keys đã giữ ở profile thấp hơn. Kiểm kê nesting toàn lõi có số bên dưới, không chỉ fixture.
+
+| Family | Cap nguồn / cách áp |
+| --- | --- |
+| tube_old | lod0Tris=1400; low tiers: source module sum + shell (DESIGN gap) |
+| tube_90s | lod0Tris=2600; low tiers: source module sum + shell (DESIGN gap) |
+| tube_new | lod0Tris=2600; low tiers: source module sum + shell (DESIGN gap) |
+| fr_shop | lod0Tris=1800 /bay; low tiers: source module sum + shell (DESIGN gap) |
+| fr_villa | lod0Tris=6000; low tiers: source module sum + shell (DESIGN gap) |
+| collective_old | 30000 + yard 0 |
+| highrise_new | 40000 + yard 0 |
+| port_warehouse | 12000 + yard 15000 |
+| civic | {"T3":18000,"T2M":7000,"T1":3500,"note":"reference: 40 m \u00d7 4 floors; scale linearly with facade length, cap \u00d72"}; T2=T3; frontage/40m capped x2 (provisional) |
+| market | {"T3":14000,"T2M":6000,"T1":3000,"note":"shell; stall dressing draws from a shared pool \u2264 6k tris near (T3), 2k (T2M), 0.8k (T1)"}; T2=T3; frontage/40m capped x2 (provisional) |
+| temple | {"T3":22000,"T2M":9000,"T1":4000,"note":"whole compound of a small chua (gate + 2 halls + 2 stupas + props); mieu \u2248 3k/1.2k/0.6k"}; T2=T3; frontage/40m capped x2 (provisional) |
+| f10_suburban | {"T3":3500,"T2":3000,"T2M":1600,"T1":1000} |
+| f11_estate | {"T3":9000,"T2":7500,"T2M":3800,"T1":2400} |
+| f12_roadside | {"petrol":{"T3":6000,"T2":5000,"T2M":2600,"T1":1600},"kiosk":{"T3":900,"T2":800,"T2M":450,"T1":300},"temporary":{"T3":700,"T2":600,"T2M":360,"T1":220},"site":{"T3":8000,"T2":6500,"T2M":3200,"T1":2000}} |
+
+- Tường miter dày, opening strips/reveals, party-edge eave theo plan; mái kín giữ pin RB. Có podium setback/rear step; hip dùng distance-to-finite-edges, chưa straight skeleton. Ornamental/yard/compound prose chưa đầy đủ và module-only cap f123 vẫn là khoảng trống DESIGN; xem danh sách chính xác trong Open. Inventory constants cũng chưa đủ: còn literal selector collective6, highrise3-bay/.5spandrel và3.8m cap divisor, cần source citation hoặc KIT_RENDER provisional trước sign-off.
+- AO canyon Uint8 normalized:1−a(H/W)(1−y/H), ramp H/W0.5→3, max0.38(provisional XB2a/XB10), side/rear/party×0.5, reveal×0.72(provisional); roof/cut/emit trắng. W từ roadHW, rồi2×frontDistance, cuối cùng10m provisional khi không đo được. Shelter0.8 chỉ khi centroid mặt nằm dưới polygon quay thật của balcony/awning/slab, |normal.y|>0.4 và trong một ground-storey; các ngưỡng geometry này provisional. Không dùng shelter hint gần đúng của part; uncovered/emit=0.
+- windowLit dùng hash24bit và lịch refresh24h tuần hoàn15% mỗi giờ, kể cả23→0; colour/curtain ổn định. GLSL thật so240000 window-hour không lệch. Không cộng0.5 trước uint(hash24bit) vì float32 làm tròn số lẻ. Pass timeUniform bằng giây thật cho TV0.3Hz. Warm đúng scene/lights/environment/fog/render target; khác output colour space tạo program mới. Các night prose còn thiếu được liệt kê, không nhận visual night pass: opaque token fallback và chính sách T1 cut-as-opaque có thể che emit phía sau.
+- XB3 USE_BATCHING đọc parameter texture per-instance: tách geometry/identity-instance theo(uid,tint,aux), cùng kitBld. AO riêng từng nhà cũng cấm share module geometry giữa nhà. Main fallback gộp một geometry/cell/pool/kind mỗi flush; emit fallback dùng one-instance merged BatchedMesh để không thêm shader family. Capability WEBGL_multi_draw quyết định, không theo touch. Tên gfx_kit_l0_tx_tz_pool_kind, gfxSys=buildings/gfx2=true, bounds thật; caller giữ/release lease sau khi mọi batch bỏ chunk.
+- gfxMat local Uint16→uid→lease slot→gfxLayer ngay trước upload; prepare bắt buộc. kitBld=4*(core RB index+1)+LOD; index0 reserved giữ mọi fragment cho non-kit. R8 fade L×85, Bayer4×4 complementary, clamp texelFetch; XB2c đăng ký chunk trước warm. CITYX/ring dùng range trên toàn bộ core. Native JSON/module-URL imports có top-level await, XB2c phải chờ module evaluation và cung cấp đúng runtime JSON paths trong handoff.
+- Base thực tế 44056 record, giữ toàn bộ index; plan generated 1101193bytes, all-record mismatches=0, hai lần byte-equal. Sources hash RB_B64, kit index/rules/XB1/xsection và toàn bộ variant JSON (kể cả paints). Regenerate tools/gfx/kit_plan.mjs sau mọi thay đổi nguồn; không hand-edit plan_core_data.js.
+- Cap audit hiện hành (không phải chứng nhận literal module-only cap): T3 128/44056 over (0.29054%); T2 124/44056 over (0.28146%); T2M 13822/44056 over (31.37371%); T1 3129/44056 over (7.10232%). Mọi ngoại lệ có family/reason trong report.
+- Nesting core: T1/T2M: 0/43919 vi phạm; T2M/T2: 0/43919 vi phạm; T2/T3: 0/43919 vi phạm. Các số cũ trước sửa330 cặp lỗi được giữ riêng, không trộn vào final.
+- Main instances/nhà: T3 mean=7.518, p95=20, max=36; T2 mean=7.518, p95=20, max=36; T2M mean=7.491, p95=20, max=36; T1 mean=6.737, p95=19, max=35. Probe counts gồm cả emit; xem raw JSON.
+
+| Profile | Worst calls / kit limit | Worst tris / kit limit | Max chunk bytes |
+| --- | --- | --- | --- |
+| T3 | 59 / 227.5 | 420844 / 2100000 | 19298372 |
+| T2 | 48 / 175.0 | 264100 / 1400000 | 12255952 |
+| T2M | 27 / 91.0 | 59682 / 630000 | 4764904 |
+| T1 | 10 / 63.0 | 10862 / 350000 | 1728697 |
+| T0 | 0 / 120.0 | 0 / 400000 | 0 |
+
+- Cost chỉ LOD0, analytic live/cached shadow và47 views; thiếu heading dùng full-circle upper bound. T0 không có SHARES, so total. Không dùng SwiftShader cho FPS/timing/colour. Probe programs XB3+emit=8/8/8/5/4; T2M cần phối hợp headroom các gói khác. D3 textures67 ảnh, F789 art/atlas crops, missing inherited palette/tint policies cần DESIGN/X0e/XB3; chưa chứng minh X13 nhìn thấy chỉ bằng token fallback. Không clone material để chữa batch.

@@ -1,0 +1,3552 @@
+{
+ "version": 1,
+ "note": "D3-K plug-ins for the XD2 ground-floor shopfront slot. Pick order (seeded by bay seed): plug-in (XD7 street-class mix × family eligibility; player shops forced by lot state) → closure (plug-in weights ∩ family priors) → awning kind + colour pair → sign kind (+ mount from family) → scheme → word → card + crop + flip → age. Interiors unchanged (D3).",
+ "exprVars": {
+  "W": "bay width, structural axis to axis (m)",
+  "H": "ground-storey height, sidewalk to underside of floor-1 slab / balcony (m)",
+  "pier": "pier (column) face width each side; opening Wo = W − 2·pier",
+  "Wo": "clear opening width = W − 2·pier",
+  "Ho": "clear opening height (top of opening = lintel underside)",
+  "r": "opening recess behind facade line (m, ≥ 0)",
+  "hs": "shop floor step above sidewalk (m), 0–0.45",
+  "bp": "floor-1 balcony projection beyond facade line (0 = flush wall)",
+  "sy0": "sign zone bottom y (derived, see signZone)",
+  "sy1": "sign zone top y",
+  "sw": "sign width (derived = min(W − 0.3, 6.0))",
+  "aN": "awning projection (derived = min(awn.n, max(0.6, sidewalkW − 1.4)))",
+  "sideW": "sidewalk width in front of the slot (from the street graph; default 3.0)",
+  "ay": "awning hinge y (derived)",
+  "T": "tier index T0=0 T1=1 T2M/T2=2 T3=3",
+  "side": "+1/-1 blade/standee side by seed"
+ },
+ "partFormat": "{t:'b'|'c'|'p', p:[u,y,n], s:[...], m:class, c:colour token or $var, tex?, rx?/ry? deg, rep?:'n=<expr>' (index i), when?:<expr>, state?:'open'|'closed', tier?:'>=k' (T0=0,T1=1,T2M/T2=2,T3=3), night?:true (emit only at night), note?}",
+ "modules": {
+  "interior": {
+   "parts": [
+    {
+     "t": "p",
+     "p": [
+      "0",
+      "(Ho+hs)/2",
+      "-r-0.25"
+     ],
+     "s": [
+      "Wo",
+      "Ho-hs"
+     ],
+     "m": "card",
+     "c": "$card",
+     "tex": "card",
+     "note": "interior card layer, seeded crop window Wo/5.4 of the 5.4 m card, flipX 50 %; T3/T2: interior-mapping-lite depth 5 m"
+    },
+    {
+     "t": "b",
+     "p": [
+      "0",
+      "hs/2",
+      "-r*0.5+0.02"
+     ],
+     "s": [
+      "Wo",
+      "max(hs,0.02)",
+      "r+0.04"
+     ],
+     "m": "clad",
+     "c": "$step",
+     "when": "hs>0",
+     "note": "step tread; T>=1"
+    },
+    {
+     "t": "b",
+     "p": [
+      "0",
+      "hs/2",
+      "r>0?0.25:0.25"
+     ],
+     "s": [
+      "Wo*0.6",
+      "max(hs*0.5,0.02)",
+      0.5
+     ],
+     "m": "matte",
+     "c": "f.concrete",
+     "when": "hs>=0.2",
+     "note": "kerb-to-shop ramp/step block (scooter ramp)"
+    }
+   ]
+  },
+  "clad_piers": {
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      "-W/2+pier/2",
+      "Ho/2+0.15",
+      0.015
+     ],
+     "s": [
+      "pier+0.04",
+      "Ho+0.3",
+      0.03
+     ],
+     "m": "clad",
+     "c": "$clad",
+     "tex": "$cladTex"
+    },
+    {
+     "t": "b",
+     "p": [
+      "W/2-pier/2",
+      "Ho/2+0.15",
+      0.015
+     ],
+     "s": [
+      "pier+0.04",
+      "Ho+0.3",
+      0.03
+     ],
+     "m": "clad",
+     "c": "$clad",
+     "tex": "$cladTex"
+    }
+   ]
+  },
+  "shutter_alu": {
+   "closure": true,
+   "texClosed": "mat_shutter_alu_new",
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      "0",
+      "Ho+0.15",
+      "-r+0.15"
+     ],
+     "s": [
+      "Wo+0.1",
+      0.3,
+      0.3
+     ],
+     "m": "metal",
+     "c": "m.alu"
+    },
+    {
+     "t": "p",
+     "p": [
+      "0",
+      "(Ho)/2",
+      "-r+0.01"
+     ],
+     "s": [
+      "Wo",
+      "Ho"
+     ],
+     "m": "metal",
+     "c": "m.alu",
+     "tex": "mat_shutter_alu_new",
+     "state": "closed",
+     "texScale": "1 m tile"
+    },
+    {
+     "t": "b",
+     "p": [
+      "-Wo/2+0.03",
+      "Ho/2",
+      "-r+0.03"
+     ],
+     "s": [
+      0.06,
+      "Ho",
+      0.06
+     ],
+     "m": "metal",
+     "c": "m.alu",
+     "note": "guide rail"
+    },
+    {
+     "t": "b",
+     "p": [
+      "Wo/2-0.03",
+      "Ho/2",
+      "-r+0.03"
+     ],
+     "s": [
+      0.06,
+      "Ho",
+      0.06
+     ],
+     "m": "metal",
+     "c": "m.alu"
+    }
+   ]
+  },
+  "shutter_old": {
+   "closure": true,
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      "0",
+      "Ho+0.15",
+      "-r+0.15"
+     ],
+     "s": [
+      "Wo+0.1",
+      0.3,
+      0.3
+     ],
+     "m": "metal",
+     "c": "$paintMetal"
+    },
+    {
+     "t": "p",
+     "p": [
+      "0",
+      "Ho/2",
+      "-r+0.01"
+     ],
+     "s": [
+      "Wo",
+      "Ho"
+     ],
+     "m": "metal",
+     "c": "$paintMetal",
+     "tex": "mat_shutter_painted_old",
+     "state": "closed"
+    },
+    {
+     "t": "b",
+     "p": [
+      "-Wo/2+0.03",
+      "Ho/2",
+      "-r+0.03"
+     ],
+     "s": [
+      0.06,
+      "Ho",
+      0.06
+     ],
+     "m": "metal",
+     "c": "m.steel"
+    },
+    {
+     "t": "b",
+     "p": [
+      "Wo/2-0.03",
+      "Ho/2",
+      "-r+0.03"
+     ],
+     "s": [
+      0.06,
+      "Ho",
+      0.06
+     ],
+     "m": "metal",
+     "c": "m.steel"
+    }
+   ]
+  },
+  "shutter_perf": {
+   "closure": true,
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      "0",
+      "Ho+0.15",
+      "-r+0.15"
+     ],
+     "s": [
+      "Wo+0.1",
+      0.3,
+      0.3
+     ],
+     "m": "metal",
+     "c": "m.alu"
+    },
+    {
+     "t": "p",
+     "p": [
+      "0",
+      "Ho/2",
+      "-r+0.01"
+     ],
+     "s": [
+      "Wo",
+      "Ho"
+     ],
+     "m": "metal",
+     "c": "m.alu",
+     "tex": "mat_shutter_perforated",
+     "state": "closed",
+     "note": "black holes = alpha-test 0.5 → interior card glows through at night when closed-but-lit"
+    }
+   ]
+  },
+  "grille_folding": {
+   "closure": true,
+   "parts": [
+    {
+     "t": "p",
+     "p": [
+      "0",
+      "Ho/2",
+      "-r+0.02"
+     ],
+     "s": [
+      "Wo",
+      "Ho"
+     ],
+     "m": "metal",
+     "c": "$paintMetal",
+     "tex": "mat_grille_folding_mask",
+     "alphaTest": 0.5,
+     "state": "closed"
+    },
+    {
+     "t": "b",
+     "p": [
+      "-Wo/2+0.15",
+      "Ho/2",
+      "-r+0.08"
+     ],
+     "s": [
+      0.28,
+      "Ho",
+      0.12
+     ],
+     "m": "metal",
+     "c": "$paintMetal",
+     "state": "open",
+     "note": "folded bundle left"
+    },
+    {
+     "t": "b",
+     "p": [
+      "Wo/2-0.15",
+      "Ho/2",
+      "-r+0.08"
+     ],
+     "s": [
+      0.28,
+      "Ho",
+      0.12
+     ],
+     "m": "metal",
+     "c": "$paintMetal",
+     "state": "open"
+    },
+    {
+     "t": "b",
+     "p": [
+      "0",
+      "Ho-0.03",
+      "-r+0.05"
+     ],
+     "s": [
+      "Wo",
+      0.06,
+      0.08
+     ],
+     "m": "metal",
+     "c": "m.steel",
+     "note": "top track"
+    }
+   ]
+  },
+  "wood_doors": {
+   "closure": true,
+   "parts": [
+    {
+     "t": "p",
+     "p": [
+      "0",
+      "Ho/2",
+      "-r+0.01"
+     ],
+     "s": [
+      "Wo",
+      "Ho"
+     ],
+     "m": "wood",
+     "c": "$paintWood",
+     "tex": "mat_door_wood_panel",
+     "state": "closed"
+    },
+    {
+     "t": "b",
+     "p": [
+      "-Wo/2+0.12",
+      "Ho/2",
+      "-r+0.1"
+     ],
+     "s": [
+      0.2,
+      "Ho",
+      0.2
+     ],
+     "m": "wood",
+     "c": "$paintWood",
+     "state": "open",
+     "note": "stacked leaves (4–8 boards) left"
+    },
+    {
+     "t": "b",
+     "p": [
+      "Wo/2-0.12",
+      "Ho/2",
+      "-r+0.1"
+     ],
+     "s": [
+      0.2,
+      "Ho",
+      0.2
+     ],
+     "m": "wood",
+     "c": "$paintWood",
+     "state": "open"
+    },
+    {
+     "t": "b",
+     "p": [
+      "0",
+      "Ho+0.06",
+      "-r+0.04"
+     ],
+     "s": [
+      "Wo+0.1",
+      0.12,
+      0.08
+     ],
+     "m": "wood",
+     "c": "$paintWood",
+     "note": "head rail"
+    }
+   ]
+  },
+  "glass_alu": {
+   "closure": true,
+   "glazed": true,
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      "-Wo/2+0.025+i*(Wo-0.05)/(n-1)",
+      "Ho/2",
+      "-r"
+     ],
+     "s": [
+      0.05,
+      "Ho",
+      0.08
+     ],
+     "m": "metal",
+     "c": "$frame",
+     "rep": "n=T<=1?2:max(2,round(Wo/1.1)+1)",
+     "note": "mullions; T<=1 only the 2 jambs, inner mullions come from the glass tint pass"
+    },
+    {
+     "t": "b",
+     "p": [
+      "0",
+      "Ho-0.35",
+      "-r"
+     ],
+     "s": [
+      "Wo",
+      0.05,
+      0.08
+     ],
+     "m": "metal",
+     "c": "$frame",
+     "note": "transom"
+    },
+    {
+     "t": "b",
+     "p": [
+      "0",
+      "0.05+hs",
+      "-r"
+     ],
+     "s": [
+      "Wo",
+      0.1,
+      0.08
+     ],
+     "m": "metal",
+     "c": "$frame"
+    },
+    {
+     "t": "p",
+     "p": [
+      "0",
+      "Ho/2",
+      "-r+0.005"
+     ],
+     "s": [
+      "Wo",
+      "Ho"
+     ],
+     "m": "glass",
+     "c": "g.clear",
+     "note": "T>=2 glass (reflection probe / SSR on T3); T<=1 card shows through an opaque-tinted pass (glass class tierFallback)"
+    },
+    {
+     "t": "b",
+     "p": [
+      "0",
+      "Ho+0.15",
+      "-r+0.15"
+     ],
+     "s": [
+      "Wo+0.1",
+      0.3,
+      0.3
+     ],
+     "m": "metal",
+     "c": "m.alu",
+     "when": "shutterToo",
+     "note": "night shutter over the glass (40 %)"
+    }
+   ]
+  },
+  "open_none": {
+   "closure": true,
+   "parts": []
+  },
+  "awn_canvas": {
+   "parts": [
+    {
+     "t": "p",
+     "p": [
+      "0",
+      "ay-aN*0.11",
+      "aN/2+0.02"
+     ],
+     "s": [
+      "Wo+0.2",
+      "aN*1.006"
+     ],
+     "m": "fabric",
+     "c": "$awn",
+     "rx": -84,
+     "tex": "$awnTex",
+     "stripe": "$stripe",
+     "note": "sloped sheet ~12° (rx −84 from vertical)"
+    },
+    {
+     "t": "p",
+     "p": [
+      "0",
+      "ay-aN*0.22-0.125",
+      "aN+0.02"
+     ],
+     "s": [
+      "Wo+0.2",
+      0.25
+     ],
+     "m": "fabric",
+     "c": "$awn",
+     "tex": "$awnTex",
+     "note": "valance; T>=2 scalloped alpha edge",
+     "tier": ">=1"
+    },
+    {
+     "t": "c",
+     "p": [
+      "-Wo/2-0.05",
+      "ay-aN*0.11",
+      "aN/2"
+     ],
+     "s": [
+      0.015,
+      0.015,
+      "aN"
+     ],
+     "m": "metal",
+     "c": "m.steel",
+     "rx": 90,
+     "tier": ">=2",
+     "note": "side arm"
+    },
+    {
+     "t": "c",
+     "p": [
+      "Wo/2+0.05",
+      "ay-aN*0.11",
+      "aN/2"
+     ],
+     "s": [
+      0.015,
+      0.015,
+      "aN"
+     ],
+     "m": "metal",
+     "c": "m.steel",
+     "rx": 90,
+     "tier": ">=2"
+    }
+   ],
+   "awnN": 1.6
+  },
+  "awn_retract": {
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      "0",
+      "ay+0.07",
+      0.08
+     ],
+     "s": [
+      "Wo+0.1",
+      0.14,
+      0.16
+     ],
+     "m": "metal",
+     "c": "m.alu",
+     "note": "cassette"
+    },
+    {
+     "t": "p",
+     "p": [
+      "0",
+      "ay-aN*0.1",
+      "aN/2+0.08"
+     ],
+     "s": [
+      "Wo",
+      "aN"
+     ],
+     "m": "fabric",
+     "c": "$awn",
+     "rx": -84,
+     "tex": "$awnTex",
+     "stripe": "$stripe"
+    },
+    {
+     "t": "p",
+     "p": [
+      "0",
+      "ay-aN*0.2-0.1",
+      "aN+0.08"
+     ],
+     "s": [
+      "Wo",
+      0.2
+     ],
+     "m": "fabric",
+     "c": "$awn",
+     "tex": "$awnTex",
+     "tier": ">=1"
+    },
+    {
+     "t": "c",
+     "p": [
+      "-Wo/2+0.3",
+      "ay-0.25",
+      "aN/2"
+     ],
+     "s": [
+      0.02,
+      0.02,
+      "aN"
+     ],
+     "m": "metal",
+     "c": "m.alu",
+     "rx": 80,
+     "tier": ">=2",
+     "note": "folding arms"
+    },
+    {
+     "t": "c",
+     "p": [
+      "Wo/2-0.3",
+      "ay-0.25",
+      "aN/2"
+     ],
+     "s": [
+      0.02,
+      0.02,
+      "aN"
+     ],
+     "m": "metal",
+     "c": "m.alu",
+     "rx": 80,
+     "tier": ">=2"
+    }
+   ],
+   "awnN": 2
+  },
+  "awn_ton": {
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      "0",
+      "ay+0.05-aN*0.12",
+      "aN/2"
+     ],
+     "s": [
+      "Wo+0.3",
+      0.03,
+      "aN"
+     ],
+     "m": "metal",
+     "c": "$ton",
+     "rx": 7,
+     "tex": "XD5:roof_ton_corrugated",
+     "note": "corrugated sheet (XD5 tôn material, rusty/new by age)"
+    },
+    {
+     "t": "b",
+     "p": [
+      "-Wo/2",
+      "ay-0.2",
+      "aN/2"
+     ],
+     "s": [
+      0.04,
+      0.04,
+      "aN"
+     ],
+     "m": "metal",
+     "c": "m.steel",
+     "tier": ">=1"
+    },
+    {
+     "t": "b",
+     "p": [
+      "Wo/2",
+      "ay-0.2",
+      "aN/2"
+     ],
+     "s": [
+      0.04,
+      0.04,
+      "aN"
+     ],
+     "m": "metal",
+     "c": "m.steel",
+     "tier": ">=1"
+    },
+    {
+     "t": "b",
+     "p": [
+      "-Wo/2",
+      "(ay-0.2)/2",
+      "aN-0.05"
+     ],
+     "s": [
+      0.05,
+      "ay-0.2",
+      0.05
+     ],
+     "m": "metal",
+     "c": "m.steel",
+     "when": "aN>=1.8",
+     "note": "front post when deep"
+    },
+    {
+     "t": "b",
+     "p": [
+      "Wo/2",
+      "(ay-0.2)/2",
+      "aN-0.05"
+     ],
+     "s": [
+      0.05,
+      "ay-0.2",
+      0.05
+     ],
+     "m": "metal",
+     "c": "m.steel",
+     "when": "aN>=1.8"
+    }
+   ],
+   "awnN": 2.2
+  },
+  "awn_polycarb": {
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      "0",
+      "ay+0.05-aN*0.12",
+      "aN/2"
+     ],
+     "s": [
+      "Wo+0.3",
+      0.02,
+      "aN"
+     ],
+     "m": "glass",
+     "c": "p.white",
+     "rx": 7,
+     "tex": "mat_canopy_polycarb",
+     "note": "translucent; T<=1 opaque matte"
+    },
+    {
+     "t": "b",
+     "p": [
+      "0",
+      "ay+0.05-aN*0.24",
+      "aN"
+     ],
+     "s": [
+      "Wo+0.3",
+      0.05,
+      0.05
+     ],
+     "m": "metal",
+     "c": "m.steel",
+     "tier": ">=1"
+    }
+   ],
+   "awnN": 1.8
+  },
+  "awn_none": {
+   "parts": [],
+   "awnN": 0
+  },
+  "sign_band": {
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      "0",
+      "(sy0+sy1)/2",
+      "sn+0.05"
+     ],
+     "s": [
+      "sw",
+      "sy1-sy0",
+      0.1
+     ],
+     "m": "metal",
+     "c": "$frameSign"
+    },
+    {
+     "t": "p",
+     "p": [
+      "0",
+      "(sy0+sy1)/2",
+      "sn+0.101"
+     ],
+     "s": [
+      "sw-0.08",
+      "sy1-sy0-0.08"
+     ],
+     "m": "sign",
+     "c": "$scheme",
+     "tex": "signAtlas",
+     "backing": "mat_acp_panel"
+    }
+   ]
+  },
+  "sign_lightbox": {
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      "0",
+      "(sy0+sy1)/2",
+      "sn+0.13"
+     ],
+     "s": [
+      "sw",
+      "sy1-sy0",
+      0.25
+     ],
+     "m": "metal",
+     "c": "m.black"
+    },
+    {
+     "t": "p",
+     "p": [
+      "0",
+      "(sy0+sy1)/2",
+      "sn+0.256"
+     ],
+     "s": [
+      "sw-0.06",
+      "sy1-sy0-0.06"
+     ],
+     "m": "sign",
+     "c": "$scheme",
+     "tex": "signAtlas",
+     "backing": "mat_lightbox_blank",
+     "emitNight": "backlit"
+    }
+   ]
+  },
+  "sign_tin": {
+   "parts": [
+    {
+     "t": "p",
+     "p": [
+      "0",
+      "(sy0+sy1)/2",
+      "sn+0.03"
+     ],
+     "s": [
+      "min(sw,4.0)",
+      "min(sy1-sy0,0.9)"
+     ],
+     "m": "sign",
+     "c": "$scheme",
+     "tex": "signAtlas",
+     "backing": "mat_signboard_tin_blank",
+     "note": "old painted tin plate, rivets; age ≥ 0.4"
+    }
+   ]
+  },
+  "sign_painted": {
+   "parts": [
+    {
+     "t": "p",
+     "p": [
+      "0",
+      "Ho+0.3",
+      0.006
+     ],
+     "s": [
+      "min(Wo,3.6)",
+      0.45
+     ],
+     "m": "decal",
+     "c": "$scheme",
+     "tex": "signAtlas",
+     "note": "letters painted directly on the lintel (old shops), no board"
+    }
+   ]
+  },
+  "sign_banner": {
+   "parts": [
+    {
+     "t": "p",
+     "p": [
+      "0",
+      "(sy0+sy1)/2",
+      "sn+0.04"
+     ],
+     "s": [
+      "sw-0.2",
+      "min(0.9,sy1-sy0)"
+     ],
+     "m": "fabric",
+     "c": "$scheme",
+     "tex": "signAtlas",
+     "note": "flex vinyl banner tied at 4 corners; slight sag via vertex wave on T>=2"
+    }
+   ]
+  },
+  "sign_blade": {
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      "side*(W/2-0.15)",
+      "max(2.6,Ho-0.2)+0.8",
+      0.55
+     ],
+     "s": [
+      0.12,
+      1.6,
+      0.5
+     ],
+     "m": "metal",
+     "c": "m.black",
+     "note": "side = +1/−1 by seed"
+    },
+    {
+     "t": "p",
+     "p": [
+      "side*(W/2-0.15)-0.061",
+      "max(2.6,Ho-0.2)+0.8",
+      0.55
+     ],
+     "s": [
+      0.46,
+      1.56
+     ],
+     "m": "sign",
+     "c": "$scheme",
+     "ry": -90,
+     "tex": "signAtlasV",
+     "emitNight": "$bladeLit"
+    },
+    {
+     "t": "p",
+     "p": [
+      "side*(W/2-0.15)+0.061",
+      "max(2.6,Ho-0.2)+0.8",
+      0.55
+     ],
+     "s": [
+      0.46,
+      1.56
+     ],
+     "m": "sign",
+     "c": "$scheme",
+     "ry": 90,
+     "tex": "signAtlasV",
+     "emitNight": "$bladeLit"
+    },
+    {
+     "t": "b",
+     "p": [
+      "side*(W/2-0.15)",
+      "max(2.6,Ho-0.2)+1.65",
+      0.3
+     ],
+     "s": [
+      0.04,
+      0.04,
+      0.6
+     ],
+     "m": "metal",
+     "c": "m.black",
+     "tier": ">=1"
+    }
+   ]
+  },
+  "sign_standee": {
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      "side*(Wo/2-0.3)",
+      0.55,
+      1.5
+     ],
+     "s": [
+      0.6,
+      1.1,
+      0.06
+     ],
+     "m": "plastic",
+     "c": "p.white",
+     "rx": 8,
+     "note": "A-frame / lightbox standee on sidewalk; obeys D3 sidewalk rule (dropped if it fails)"
+    },
+    {
+     "t": "p",
+     "p": [
+      "side*(Wo/2-0.3)",
+      0.6,
+      1.535
+     ],
+     "s": [
+      0.52,
+      0.95
+     ],
+     "m": "sign",
+     "c": "$scheme",
+     "rx": 8,
+     "tex": "signAtlasV",
+     "emitNight": "backlit"
+    }
+   ]
+  },
+  "sign_sub": {
+   "parts": [
+    {
+     "t": "p",
+     "p": [
+      "0",
+      "sy0-0.18",
+      "sn+0.04"
+     ],
+     "s": [
+      "min(sw,3.2)",
+      0.28
+     ],
+     "m": "sign",
+     "c": "$scheme2",
+     "tex": "signAtlas",
+     "when": "subLine",
+     "note": "secondary line (generic service words), only when the lintel band leaves ≥ 0.3 m"
+    }
+   ]
+  },
+  "led_outline": {
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      "0",
+      "sy1+0.01",
+      "sn+0.11"
+     ],
+     "s": [
+      "sw+0.04",
+      0.025,
+      0.025
+     ],
+     "m": "emit",
+     "c": "$led"
+    },
+    {
+     "t": "b",
+     "p": [
+      "0",
+      "sy0-0.01",
+      "sn+0.11"
+     ],
+     "s": [
+      "sw+0.04",
+      0.025,
+      0.025
+     ],
+     "m": "emit",
+     "c": "$led"
+    },
+    {
+     "t": "b",
+     "p": [
+      "-sw/2-0.01",
+      "(sy0+sy1)/2",
+      "sn+0.11"
+     ],
+     "s": [
+      0.025,
+      "sy1-sy0",
+      0.025
+     ],
+     "m": "emit",
+     "c": "$led"
+    },
+    {
+     "t": "b",
+     "p": [
+      "sw/2+0.01",
+      "(sy0+sy1)/2",
+      "sn+0.11"
+     ],
+     "s": [
+      0.025,
+      "sy1-sy0",
+      0.025
+     ],
+     "m": "emit",
+     "c": "$led"
+    }
+   ],
+   "note": "LED strip outline; T>=2 chase animation = uv scroll of a 1D dash mask on the emit class (no extra draw)"
+  },
+  "floods": {
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      "-sw/2+0.4+i*(sw-0.8)/(n-1)",
+      "sy1+0.05",
+      "sn+0.25"
+     ],
+     "s": [
+      0.12,
+      0.08,
+      0.16
+     ],
+     "m": "metal",
+     "c": "m.black",
+     "rep": "n=max(2,round(sw/1.6))",
+     "rx": 30,
+     "tier": ">=2",
+     "note": "lamp head + arm as one box"
+    },
+    {
+     "t": "p",
+     "p": [
+      "-sw/2+0.4+i*(sw-0.8)/(n-1)",
+      "sy1+0.01",
+      "sn+0.3"
+     ],
+     "s": [
+      0.1,
+      0.1
+     ],
+     "m": "emit",
+     "c": "l.warm",
+     "rep": "n=max(2,round(sw/1.6))",
+     "rx": 90,
+     "night": true,
+     "tier": ">=2",
+     "note": "T<=1: no flood geometry, the sign shader gradient alone"
+    }
+   ],
+   "note": "gooseneck floodlights hitting the band; light falls on the sign face as a baked radial gradient in the sign shader (no PointLight)"
+  },
+  "tubes": {
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      "-Wo/2+0.4",
+      "Ho-0.12",
+      0.18
+     ],
+     "s": [
+      0.04,
+      0.04,
+      0.6
+     ],
+     "m": "emit",
+     "c": "$lamp",
+     "ry": 90,
+     "night": true,
+     "note": "under-awning tube pair, or bulbs when lamp=l.warm"
+    },
+    {
+     "t": "b",
+     "p": [
+      "Wo/2-0.4",
+      "Ho-0.12",
+      0.18
+     ],
+     "s": [
+      0.04,
+      0.04,
+      0.6
+     ],
+     "m": "emit",
+     "c": "$lamp",
+     "ry": 90,
+     "night": true
+    }
+   ]
+  },
+  "string_lights": {
+   "parts": [
+    {
+     "t": "p",
+     "p": [
+      "-Wo/2+0.2+i*(Wo-0.4)/5",
+      "ay-aN*0.22-0.32-0.12*sin(3.1416*i/5)",
+      "aN+0.05"
+     ],
+     "s": [
+      0.09,
+      0.09
+     ],
+     "m": "emit",
+     "c": "l.warm",
+     "rep": "n=6",
+     "night": true,
+     "tier": ">=1",
+     "billboard": true,
+     "note": "bulb = camera-facing sprite with radial alpha (2 tris); wire = 1 line segment strip T>=2"
+    }
+   ],
+   "note": "D3 string lights: 6 bulbs on a catenary under the awning edge (needs an awning; without one: hang between blade and pier)"
+  },
+  "pool": {
+   "parts": [
+    {
+     "t": "p",
+     "p": [
+      "-Wo/4",
+      0.005,
+      "min(1.2,aN*0.7+0.3)"
+     ],
+     "s": [
+      1.8,
+      1.8
+     ],
+     "m": "decal",
+     "c": "$lamp",
+     "rx": -90,
+     "tex": "radial",
+     "night": true,
+     "opacity": 0.25
+    },
+    {
+     "t": "p",
+     "p": [
+      "Wo/4",
+      0.005,
+      "min(1.2,aN*0.7+0.3)"
+     ],
+     "s": [
+      1.8,
+      1.8
+     ],
+     "m": "decal",
+     "c": "$lamp",
+     "rx": -90,
+     "tex": "radial",
+     "night": true,
+     "opacity": 0.25
+    }
+   ],
+   "note": "D3 light pools; on T2M+ the XB4c light grid replaces them (spill anchor), T1 keeps the decals"
+  },
+  "plate": {
+   "parts": [
+    {
+     "t": "p",
+     "p": [
+      "-Wo/2+0.5",
+      1.6,
+      "max(0.02,-r+0.02)"
+     ],
+     "s": [
+      0.8,
+      0.25
+     ],
+     "m": "sign",
+     "c": "paper",
+     "tex": "plateAtlas",
+     "note": "D8 \"Góc phố của <tên>\" for player shops; house number for ambient"
+    }
+   ]
+  }
+ },
+ "colours": {
+  "awn.blue": "#2F6FB0",
+  "awn.green": "#2F7D5B",
+  "awn.orange": "#E07A2E",
+  "awn.maroon": "#7E2A2A",
+  "paint.green": "#2F6B5E",
+  "paint.blue": "#3B6E8F",
+  "paint.grey": "#7D8580",
+  "paint.red": "#9A3A2E",
+  "wood.teal": "#3E7F78",
+  "wood.brown": "#6B4A30",
+  "wood.green": "#4E7A4A",
+  "frame.silver": "#BFC4C6",
+  "frame.black": "#2B2B2B",
+  "frame.bronze": "#6E5A44",
+  "clad.cream": "#EDE4D2",
+  "clad.granite": "#3A3A3C",
+  "clad.white": "#F1F0EC",
+  "step.granite": "#5A5452",
+  "step.terrazzo": "#C9BFAF",
+  "step.redtile": "#A9513C",
+  "led.white": "#F2F8FF",
+  "led.red": "#FF4A3D",
+  "led.blue": "#4AA8FF",
+  "led.green": "#4DFF9A",
+  "led.amber": "#FFB347",
+  "led.pink": "#FF6FB5",
+  "l.neutral": "#FFF1DE"
+ },
+ "signSchemes": {
+  "red_yellow": [
+   "#C8241B",
+   "#FFD34A",
+   "#FFFFFF"
+  ],
+  "red_white": [
+   "#C8241B",
+   "#FFFFFF",
+   "#FFD34A"
+  ],
+  "blue_white": [
+   "#1F4E9A",
+   "#FFFFFF",
+   "#E9EEF6"
+  ],
+  "white_red": [
+   "#F6F3EC",
+   "#C8241B",
+   "#C8241B"
+  ],
+  "white_blue": [
+   "#F6F3EC",
+   "#1F4E9A",
+   "#1F4E9A"
+  ],
+  "green_white": [
+   "#1E6B45",
+   "#FFFFFF",
+   "#CFE8D6"
+  ],
+  "yellow_red": [
+   "#F2C230",
+   "#B3261E",
+   "#2A1B17"
+  ],
+  "black_gold": [
+   "#1B1714",
+   "#D8B054",
+   "#D8B054"
+  ],
+  "teal_cream": [
+   "#1B7A80",
+   "#FFF6E6",
+   "#FFF6E6"
+  ],
+  "orange_white": [
+   "#E36A1E",
+   "#FFFFFF",
+   "#FFFFFF"
+  ],
+  "purple_white": [
+   "#5B2A86",
+   "#FFFFFF",
+   "#FF6FB5"
+  ],
+  "pink_white": [
+   "#E06A93",
+   "#FFFFFF",
+   "#FFFFFF"
+  ],
+  "cream_brown": [
+   "#F2E6CC",
+   "#5E3B26",
+   "#5E3B26"
+  ],
+  "navy_yellow": [
+   "#18304F",
+   "#F6B93B",
+   "#F6B93B"
+  ],
+  "maroon_gold": [
+   "#6E1A16",
+   "#E9C46A",
+   "#E9C46A"
+  ],
+  "white_green": [
+   "#F6F3EC",
+   "#1E6B45",
+   "#1E6B45"
+  ]
+ },
+ "awningColours": [
+  "fb.phuong",
+  "fb.teal",
+  "fb.sun",
+  "fb.cream",
+  "fb.indigo",
+  "fb.grey",
+  "fb.petal",
+  "fb.olive",
+  "fb.canvas",
+  "awn.blue",
+  "awn.green",
+  "awn.orange",
+  "awn.maroon"
+ ],
+ "levelRules": {
+  "1": {
+   "signs": [
+    "painted",
+    "banner",
+    "none"
+   ],
+   "awning": "type default, straight flap",
+   "led": false,
+   "plate": true
+  },
+  "2": {
+   "signs": [
+    "band",
+    "tin"
+   ],
+   "awning": "type default",
+   "led": false,
+   "plate": true
+  },
+  "3": {
+   "signs": [
+    "lightbox"
+   ],
+   "awning": "type default, T>=2 scalloped",
+   "led": "p 0.5",
+   "plate": true
+  },
+  "4": {
+   "signs": [
+    "lightbox",
+    "blade"
+   ],
+   "awning": "type default + string lights where listed",
+   "led": true,
+   "plate": true
+  }
+ },
+ "plugins": {
+  "banh_da_cua": {
+   "d3": "banh_da_cua",
+   "words": [
+    "BÁNH ĐA CUA"
+   ],
+   "sub": [
+    "GIA TRUYỀN",
+    "BÚN CÁ"
+   ],
+   "cards": [
+    "int_banh_da_cua_a",
+    "int_banh_da_cua_b"
+   ],
+   "closures": {
+    "shutter_alu": 3,
+    "shutter_old": 3,
+    "grille_folding": 2
+   },
+   "awnings": {
+    "canvas": 6,
+    "ton": 2
+   },
+   "awnCol": [
+    [
+     "fb.phuong",
+     "fb.cream"
+    ],
+    [
+     "fb.phuong",
+     null
+    ],
+    [
+     "awn.orange",
+     null
+    ]
+   ],
+   "signs": {
+    "band": 3,
+    "lightbox": 3,
+    "tin": 1,
+    "banner": 2
+   },
+   "schemes": [
+    "red_yellow",
+    "yellow_red",
+    "red_white"
+   ],
+   "light": "l.warm",
+   "lux": 2,
+   "hours": [
+    [
+     6,
+     10.5
+    ],
+    [
+     16.5,
+     22
+    ]
+   ],
+   "signNight": 0.2,
+   "string": false,
+   "props": "D3"
+  },
+  "nem_hai_san": {
+   "d3": "nem_hai_san",
+   "words": [
+    "HẢI SẢN",
+    "NEM CUA BỂ"
+   ],
+   "sub": [
+    "TƯƠI SỐNG"
+   ],
+   "cards": [
+    "int_nem_hai_san_a",
+    "int_nem_hai_san_b"
+   ],
+   "closures": {
+    "shutter_alu": 4,
+    "glass_alu": 1,
+    "shutter_old": 2
+   },
+   "awnings": {
+    "canvas": 4,
+    "retract": 3,
+    "ton": 2
+   },
+   "awnCol": [
+    [
+     "fb.teal",
+     null
+    ],
+    [
+     "awn.blue",
+     "fb.cream"
+    ],
+    [
+     "fb.teal",
+     "fb.cream"
+    ]
+   ],
+   "signs": {
+    "lightbox": 4,
+    "band": 3,
+    "banner": 1
+   },
+   "schemes": [
+    "blue_white",
+    "teal_cream",
+    "white_blue"
+   ],
+   "light": "l.tube",
+   "lux": 3,
+   "hours": [
+    [
+     10,
+     14
+    ],
+    [
+     16,
+     23.5
+    ]
+   ],
+   "signNight": 0.3,
+   "props": "D3"
+  },
+  "banh_mi": {
+   "d3": "banh_mi",
+   "words": [
+    "BÁNH MÌ"
+   ],
+   "sub": [
+    "PATÊ",
+    "BÁNH MÌ CAY"
+   ],
+   "cards": [
+    "int_banh_mi_a",
+    "int_banh_mi_b"
+   ],
+   "closures": {
+    "shutter_alu": 4,
+    "grille_folding": 2,
+    "glass_alu": 1
+   },
+   "awnings": {
+    "canvas": 5,
+    "retract": 2
+   },
+   "awnCol": [
+    [
+     "fb.sun",
+     null
+    ],
+    [
+     "fb.sun",
+     "fb.cream"
+    ],
+    [
+     "awn.orange",
+     "fb.cream"
+    ]
+   ],
+   "signs": {
+    "band": 3,
+    "lightbox": 3,
+    "painted": 1
+   },
+   "schemes": [
+    "yellow_red",
+    "red_yellow",
+    "orange_white"
+   ],
+   "light": "l.tube",
+   "lux": 2,
+   "hours": [
+    [
+     5.5,
+     10
+    ],
+    [
+     15,
+     23
+    ]
+   ],
+   "signNight": 0.2,
+   "string": true,
+   "props": "D3"
+  },
+  "tra_da": {
+   "d3": "tra_da",
+   "words": [
+    "TRÀ ĐÁ",
+    "TRÀ"
+   ],
+   "sub": [
+    "NƯỚC CHÈ"
+   ],
+   "cards": [
+    "int_tra_da_a",
+    "int_tra_da_b"
+   ],
+   "closures": {
+    "grille_folding": 3,
+    "shutter_old": 3,
+    "wood_doors": 1
+   },
+   "awnings": {
+    "none": 6,
+    "canvas": 1
+   },
+   "awnCol": [
+    [
+     "fb.cream",
+     "fb.teal"
+    ]
+   ],
+   "signs": {
+    "painted": 3,
+    "banner": 2,
+    "tin": 2,
+    "none": 3
+   },
+   "schemes": [
+    "green_white",
+    "cream_brown",
+    "white_green"
+   ],
+   "light": "l.warm",
+   "lux": 1,
+   "hours": [
+    [
+     6.5,
+     23
+    ]
+   ],
+   "signNight": 0,
+   "string": true,
+   "props": "D3"
+  },
+  "ca_phe": {
+   "d3": "ca_phe",
+   "words": [
+    "CÀ PHÊ"
+   ],
+   "sub": [
+    "GIẢI KHÁT",
+    "CÀ PHÊ PHIN"
+   ],
+   "cards": [
+    "int_ca_phe_a",
+    "int_ca_phe_b"
+   ],
+   "closures": {
+    "glass_alu": 3,
+    "wood_doors": 2,
+    "shutter_alu": 3
+   },
+   "awnings": {
+    "canvas": 4,
+    "retract": 4,
+    "none": 1
+   },
+   "awnCol": [
+    [
+     "fb.teal",
+     "fb.cream"
+    ],
+    [
+     "fb.olive",
+     null
+    ],
+    [
+     "fb.canvas",
+     null
+    ],
+    [
+     "awn.maroon",
+     "fb.cream"
+    ]
+   ],
+   "signs": {
+    "band": 3,
+    "lightbox": 2,
+    "blade": 2
+   },
+   "schemes": [
+    "teal_cream",
+    "cream_brown",
+    "black_gold",
+    "white_green"
+   ],
+   "light": "l.warm",
+   "lux": 2,
+   "hours": [
+    [
+     6.5,
+     22.5
+    ]
+   ],
+   "signNight": 0.4,
+   "string": true,
+   "props": "D3"
+  },
+  "tap_hoa": {
+   "d3": "tap_hoa",
+   "words": [
+    "TẠP HOÁ"
+   ],
+   "sub": [
+    "BÁN LẺ",
+    "GẠO - NƯỚC"
+   ],
+   "cards": [
+    "int_tap_hoa_a",
+    "int_tap_hoa_b"
+   ],
+   "closures": {
+    "shutter_alu": 4,
+    "shutter_old": 4,
+    "grille_folding": 3
+   },
+   "awnings": {
+    "canvas": 4,
+    "ton": 3,
+    "polycarb": 2
+   },
+   "awnCol": [
+    [
+     "fb.indigo",
+     null
+    ],
+    [
+     "awn.blue",
+     null
+    ],
+    [
+     "fb.grey",
+     null
+    ]
+   ],
+   "signs": {
+    "band": 4,
+    "tin": 2,
+    "banner": 2,
+    "lightbox": 1
+   },
+   "schemes": [
+    "blue_white",
+    "red_white",
+    "white_blue",
+    "yellow_red"
+   ],
+   "light": "l.tube",
+   "lux": 2,
+   "hours": [
+    [
+     6,
+     22.5
+    ]
+   ],
+   "signNight": 0.1,
+   "props": "D3"
+  },
+  "sua_xe": {
+   "d3": "sua_xe",
+   "words": [
+    "SỬA XE"
+   ],
+   "sub": [
+    "VÁ LỐP",
+    "RỬA XE"
+   ],
+   "cards": [
+    "int_sua_xe_a",
+    "int_sua_xe_b"
+   ],
+   "closures": {
+    "shutter_old": 5,
+    "shutter_alu": 3,
+    "grille_folding": 2
+   },
+   "awnings": {
+    "ton": 6,
+    "none": 2
+   },
+   "awnCol": [
+    [
+     "m.steel",
+     null
+    ]
+   ],
+   "signs": {
+    "tin": 3,
+    "painted": 3,
+    "band": 2,
+    "banner": 1
+   },
+   "schemes": [
+    "white_red",
+    "yellow_red",
+    "blue_white"
+   ],
+   "light": "l.tube",
+   "lux": 2,
+   "hours": [
+    [
+     7,
+     19
+    ]
+   ],
+   "signNight": 0,
+   "props": "D3",
+   "ramp": true
+  },
+  "tiem_anh": {
+   "d3": "tiem_anh",
+   "words": [
+    "ẢNH VIỆN",
+    "CHỤP ẢNH"
+   ],
+   "sub": [
+    "IN ẢNH - LỒNG KHUNG"
+   ],
+   "cards": [
+    "int_tiem_anh_a",
+    "int_tiem_anh_b"
+   ],
+   "closures": {
+    "glass_alu": 6,
+    "shutter_alu": 2
+   },
+   "awnings": {
+    "canvas": 4,
+    "retract": 3,
+    "none": 2
+   },
+   "awnCol": [
+    [
+     "fb.cream",
+     null
+    ],
+    [
+     "fb.canvas",
+     null
+    ]
+   ],
+   "signs": {
+    "lightbox": 3,
+    "band": 3,
+    "blade": 2
+   },
+   "schemes": [
+    "black_gold",
+    "white_blue",
+    "teal_cream"
+   ],
+   "light": "l.neutral",
+   "lux": 2,
+   "hours": [
+    [
+     8,
+     21.5
+    ]
+   ],
+   "signNight": 0.5,
+   "props": "D3"
+  },
+  "sap_cho": {
+   "d3": "sap_cho",
+   "words": [
+    "HÀNG KHÔ",
+    "RAU QUẢ"
+   ],
+   "sub": [
+    "ĐỒ KHÔ - GIA VỊ"
+   ],
+   "cards": [
+    "int_sap_cho_a",
+    "int_sap_cho_b"
+   ],
+   "closures": {
+    "shutter_old": 4,
+    "grille_folding": 3,
+    "shutter_alu": 2
+   },
+   "awnings": {
+    "none": 4,
+    "polycarb": 3,
+    "ton": 2
+   },
+   "awnCol": [
+    [
+     "m.steel",
+     null
+    ]
+   ],
+   "signs": {
+    "tin": 3,
+    "banner": 3,
+    "painted": 2,
+    "none": 2
+   },
+   "schemes": [
+    "green_white",
+    "red_white",
+    "yellow_red"
+   ],
+   "light": "l.warm",
+   "lux": 1,
+   "hours": [
+    [
+     5,
+     18.5
+    ]
+   ],
+   "signNight": 0,
+   "props": "D3"
+  },
+  "quan_ao": {
+   "d3": "quan_ao",
+   "words": [
+    "THỜI TRANG",
+    "QUẦN ÁO"
+   ],
+   "sub": [
+    "HÀNG MỚI VỀ"
+   ],
+   "cards": [
+    "int_quan_ao_a",
+    "int_quan_ao_b"
+   ],
+   "closures": {
+    "glass_alu": 6,
+    "shutter_alu": 3
+   },
+   "awnings": {
+    "retract": 3,
+    "canvas": 3,
+    "none": 3
+   },
+   "awnCol": [
+    [
+     "fb.petal",
+     null
+    ],
+    [
+     "fb.cream",
+     "fb.petal"
+    ],
+    [
+     "fb.indigo",
+     null
+    ]
+   ],
+   "signs": {
+    "lightbox": 4,
+    "band": 3,
+    "blade": 2
+   },
+   "schemes": [
+    "pink_white",
+    "black_gold",
+    "white_red",
+    "purple_white"
+   ],
+   "light": "l.warm",
+   "lux": 3,
+   "hours": [
+    [
+     8.5,
+     22
+    ]
+   ],
+   "signNight": 0.6,
+   "props": "D3"
+  },
+  "pho_bun": {
+   "words": [
+    "PHỞ",
+    "BÚN",
+    "BÚN CÁ",
+    "MIẾN"
+   ],
+   "cards": [
+    "int_pho_bun_a",
+    "int_banh_da_cua_b"
+   ],
+   "closures": {
+    "shutter_alu": 4,
+    "shutter_old": 3,
+    "grille_folding": 2
+   },
+   "awnings": {
+    "canvas": 5,
+    "ton": 2,
+    "none": 2
+   },
+   "awnCol": [
+    [
+     "fb.phuong",
+     null
+    ],
+    [
+     "awn.green",
+     null
+    ],
+    [
+     "fb.sun",
+     null
+    ]
+   ],
+   "signs": {
+    "band": 4,
+    "lightbox": 3,
+    "tin": 1
+   },
+   "schemes": [
+    "red_yellow",
+    "yellow_red",
+    "green_white"
+   ],
+   "light": "l.tube",
+   "lux": 2,
+   "hours": [
+    [
+     6,
+     10.5
+    ],
+    [
+     17,
+     21.5
+    ]
+   ],
+   "signNight": 0.2,
+   "props": [
+    "low4",
+    "low4"
+   ]
+  },
+  "com": {
+   "words": [
+    "CƠM",
+    "QUÁN ĂN",
+    "CƠM BÌNH DÂN"
+   ],
+   "cards": [
+    "int_com_a"
+   ],
+   "closures": {
+    "shutter_alu": 4,
+    "shutter_old": 3
+   },
+   "awnings": {
+    "canvas": 4,
+    "ton": 3
+   },
+   "awnCol": [
+    [
+     "awn.green",
+     null
+    ],
+    [
+     "fb.indigo",
+     null
+    ],
+    [
+     "fb.phuong",
+     null
+    ]
+   ],
+   "signs": {
+    "band": 4,
+    "banner": 3,
+    "lightbox": 1
+   },
+   "schemes": [
+    "red_white",
+    "green_white",
+    "blue_white"
+   ],
+   "light": "l.tube",
+   "lux": 2,
+   "hours": [
+    [
+     10,
+     14
+    ],
+    [
+     16.5,
+     20.5
+    ]
+   ],
+   "signNight": 0.1,
+   "props": [
+    "low4"
+   ]
+  },
+  "lau_nuong": {
+   "words": [
+    "LẨU",
+    "QUÁN NƯỚNG",
+    "LẨU NƯỚNG"
+   ],
+   "cards": [
+    "int_lau_nuong_a"
+   ],
+   "closures": {
+    "shutter_alu": 4,
+    "glass_alu": 2
+   },
+   "awnings": {
+    "retract": 3,
+    "canvas": 3,
+    "none": 2
+   },
+   "awnCol": [
+    [
+     "awn.maroon",
+     null
+    ],
+    [
+     "fb.phuong",
+     null
+    ]
+   ],
+   "signs": {
+    "lightbox": 5,
+    "band": 2,
+    "blade": 2
+   },
+   "schemes": [
+    "red_yellow",
+    "maroon_gold",
+    "orange_white"
+   ],
+   "light": "l.warm",
+   "lux": 3,
+   "hours": [
+    [
+     16,
+     23.5
+    ]
+   ],
+   "signNight": 0.5,
+   "string": true,
+   "props": [
+    "low4",
+    "low4"
+   ]
+  },
+  "bia": {
+   "words": [
+    "BIA HƠI",
+    "BIA RƯỢU",
+    "NHẬU"
+   ],
+   "cards": [
+    "int_bia_a"
+   ],
+   "closures": {
+    "shutter_alu": 4,
+    "shutter_old": 3
+   },
+   "awnings": {
+    "canvas": 3,
+    "ton": 3,
+    "polycarb": 2
+   },
+   "awnCol": [
+    [
+     "awn.green",
+     null
+    ],
+    [
+     "fb.sun",
+     null
+    ]
+   ],
+   "signs": {
+    "band": 3,
+    "lightbox": 3,
+    "banner": 2
+   },
+   "schemes": [
+    "green_white",
+    "yellow_red",
+    "red_white"
+   ],
+   "light": "l.tube",
+   "lux": 2,
+   "hours": [
+    [
+     15,
+     23.5
+    ]
+   ],
+   "signNight": 0.3,
+   "props": [
+    "low4",
+    "low4",
+    "low4"
+   ]
+  },
+  "tra_sua": {
+   "words": [
+    "TRÀ SỮA",
+    "GIẢI KHÁT",
+    "NƯỚC ÉP"
+   ],
+   "cards": [
+    "int_tra_sua_a"
+   ],
+   "closures": {
+    "glass_alu": 5,
+    "shutter_alu": 3
+   },
+   "awnings": {
+    "retract": 4,
+    "none": 3,
+    "canvas": 2
+   },
+   "awnCol": [
+    [
+     "fb.petal",
+     null
+    ],
+    [
+     "fb.teal",
+     "fb.cream"
+    ],
+    [
+     "fb.sun",
+     null
+    ]
+   ],
+   "signs": {
+    "lightbox": 5,
+    "band": 2,
+    "standee": 2
+   },
+   "schemes": [
+    "pink_white",
+    "teal_cream",
+    "purple_white",
+    "orange_white"
+   ],
+   "light": "l.neutral",
+   "lux": 3,
+   "hours": [
+    [
+     8,
+     22.5
+    ]
+   ],
+   "signNight": 0.6,
+   "props": [
+    "bar_stool",
+    "bar_stool"
+   ]
+  },
+  "tiem_banh": {
+   "words": [
+    "TIỆM BÁNH",
+    "BÁNH KEM"
+   ],
+   "cards": [
+    "int_tiem_banh_a"
+   ],
+   "closures": {
+    "glass_alu": 6,
+    "shutter_alu": 2
+   },
+   "awnings": {
+    "canvas": 4,
+    "retract": 3
+   },
+   "awnCol": [
+    [
+     "fb.cream",
+     "awn.maroon"
+    ],
+    [
+     "fb.petal",
+     "fb.cream"
+    ],
+    [
+     "fb.sun",
+     "fb.cream"
+    ]
+   ],
+   "signs": {
+    "lightbox": 3,
+    "band": 3,
+    "blade": 1
+   },
+   "schemes": [
+    "cream_brown",
+    "pink_white",
+    "maroon_gold"
+   ],
+   "light": "l.warm",
+   "lux": 3,
+   "hours": [
+    [
+     7,
+     22
+    ]
+   ],
+   "signNight": 0.5,
+   "props": []
+  },
+  "che": {
+   "words": [
+    "CHÈ",
+    "KEM",
+    "GIẢI KHÁT"
+   ],
+   "cards": [
+    "int_che_a"
+   ],
+   "closures": {
+    "shutter_alu": 4,
+    "grille_folding": 2
+   },
+   "awnings": {
+    "canvas": 4,
+    "none": 3
+   },
+   "awnCol": [
+    [
+     "awn.blue",
+     "fb.cream"
+    ],
+    [
+     "fb.petal",
+     null
+    ]
+   ],
+   "signs": {
+    "band": 3,
+    "banner": 2,
+    "lightbox": 2
+   },
+   "schemes": [
+    "blue_white",
+    "pink_white",
+    "yellow_red"
+   ],
+   "light": "l.tube",
+   "lux": 2,
+   "hours": [
+    [
+     9,
+     22.5
+    ]
+   ],
+   "signNight": 0.2,
+   "props": [
+    "low4"
+   ]
+  },
+  "dien_thoai": {
+   "words": [
+    "ĐIỆN THOẠI",
+    "MÁY TÍNH",
+    "SỬA ĐIỆN THOẠI"
+   ],
+   "cards": [
+    "int_dien_thoai_a"
+   ],
+   "closures": {
+    "glass_alu": 6,
+    "shutter_alu": 4
+   },
+   "awnings": {
+    "none": 6,
+    "retract": 2
+   },
+   "awnCol": [
+    [
+     "fb.grey",
+     null
+    ]
+   ],
+   "signs": {
+    "lightbox": 5,
+    "band": 3,
+    "blade": 2
+   },
+   "schemes": [
+    "blue_white",
+    "orange_white",
+    "white_red",
+    "navy_yellow"
+   ],
+   "light": "l.tube",
+   "lux": 3,
+   "hours": [
+    [
+     8,
+     22
+    ]
+   ],
+   "signNight": 0.6,
+   "props": []
+  },
+  "dien_may": {
+   "words": [
+    "ĐIỆN MÁY",
+    "THIẾT BỊ NHÀ BẾP",
+    "ĐIỆN LẠNH"
+   ],
+   "cards": [
+    "int_dien_may_a"
+   ],
+   "closures": {
+    "glass_alu": 4,
+    "shutter_alu": 5
+   },
+   "awnings": {
+    "none": 5,
+    "ton": 2
+   },
+   "awnCol": [
+    [
+     "fb.grey",
+     null
+    ]
+   ],
+   "signs": {
+    "band": 4,
+    "lightbox": 4
+   },
+   "schemes": [
+    "blue_white",
+    "red_white",
+    "navy_yellow"
+   ],
+   "light": "l.tube",
+   "lux": 3,
+   "hours": [
+    [
+     8,
+     21
+    ]
+   ],
+   "signNight": 0.4,
+   "props": []
+  },
+  "salon_toc": {
+   "words": [
+    "SALON TÓC",
+    "CẮT TÓC",
+    "GỘI ĐẦU"
+   ],
+   "cards": [
+    "int_salon_toc_a"
+   ],
+   "closures": {
+    "glass_alu": 6,
+    "shutter_alu": 3
+   },
+   "awnings": {
+    "none": 4,
+    "retract": 3,
+    "canvas": 2
+   },
+   "awnCol": [
+    [
+     "fb.indigo",
+     null
+    ],
+    [
+     "fb.petal",
+     null
+    ]
+   ],
+   "signs": {
+    "lightbox": 3,
+    "band": 3,
+    "blade": 3
+   },
+   "schemes": [
+    "purple_white",
+    "black_gold",
+    "pink_white",
+    "white_blue"
+   ],
+   "light": "l.neutral",
+   "lux": 2,
+   "hours": [
+    [
+     8,
+     21
+    ]
+   ],
+   "signNight": 0.5,
+   "props": [
+    "plant_spot"
+   ]
+  },
+  "nail_spa": {
+   "words": [
+    "NAIL",
+    "MỸ PHẨM - SPA",
+    "SPA"
+   ],
+   "cards": [
+    "int_nail_spa_a",
+    "int_my_pham_a"
+   ],
+   "closures": {
+    "glass_alu": 7,
+    "shutter_alu": 2
+   },
+   "awnings": {
+    "none": 5,
+    "retract": 2
+   },
+   "awnCol": [
+    [
+     "fb.petal",
+     null
+    ]
+   ],
+   "signs": {
+    "lightbox": 4,
+    "band": 3,
+    "standee": 2
+   },
+   "schemes": [
+    "pink_white",
+    "purple_white",
+    "black_gold"
+   ],
+   "light": "l.neutral",
+   "lux": 3,
+   "hours": [
+    [
+     9,
+     21.5
+    ]
+   ],
+   "signNight": 0.6,
+   "props": [
+    "plant_spot"
+   ]
+  },
+  "nha_thuoc": {
+   "words": [
+    "NHÀ THUỐC",
+    "QUẦY THUỐC"
+   ],
+   "cards": [
+    "int_nha_thuoc_a"
+   ],
+   "closures": {
+    "glass_alu": 5,
+    "shutter_alu": 4
+   },
+   "awnings": {
+    "none": 6,
+    "retract": 1
+   },
+   "awnCol": [
+    [
+     "awn.green",
+     null
+    ]
+   ],
+   "signs": {
+    "lightbox": 6,
+    "band": 2
+   },
+   "schemes": [
+    "green_white",
+    "white_green"
+   ],
+   "light": "l.tube",
+   "lux": 3,
+   "hours": [
+    [
+     6.5,
+     22.5
+    ]
+   ],
+   "signNight": 0.7,
+   "cross": true,
+   "props": []
+  },
+  "phong_kham": {
+   "words": [
+    "PHÒNG KHÁM",
+    "NHA KHOA",
+    "THIẾT BỊ Y TẾ"
+   ],
+   "cards": [
+    "int_phong_kham_a"
+   ],
+   "closures": {
+    "glass_alu": 7,
+    "shutter_alu": 2
+   },
+   "awnings": {
+    "none": 7,
+    "retract": 1
+   },
+   "awnCol": [
+    [
+     "fb.grey",
+     null
+    ]
+   ],
+   "signs": {
+    "lightbox": 4,
+    "band": 4
+   },
+   "schemes": [
+    "white_blue",
+    "blue_white",
+    "green_white"
+   ],
+   "light": "l.tube",
+   "lux": 3,
+   "hours": [
+    [
+     7.5,
+     20
+    ]
+   ],
+   "signNight": 0.6,
+   "props": []
+  },
+  "vang_bac": {
+   "words": [
+    "VÀNG BẠC",
+    "ĐÁ QUÝ"
+   ],
+   "cards": [
+    "int_vang_bac_a"
+   ],
+   "closures": {
+    "glass_alu": 6,
+    "shutter_alu": 3
+   },
+   "awnings": {
+    "none": 6,
+    "retract": 1
+   },
+   "awnCol": [
+    [
+     "awn.maroon",
+     null
+    ]
+   ],
+   "signs": {
+    "lightbox": 4,
+    "band": 4
+   },
+   "schemes": [
+    "maroon_gold",
+    "red_yellow",
+    "black_gold"
+   ],
+   "light": "l.neutral",
+   "lux": 3,
+   "hours": [
+    [
+     8,
+     21
+    ]
+   ],
+   "signNight": 0.5,
+   "props": []
+  },
+  "ngan_hang": {
+   "words": [
+    "NGÂN HÀNG",
+    "BẢO HIỂM",
+    "DỊCH VỤ TÀI CHÍNH"
+   ],
+   "cards": [
+    "int_ngan_hang_a"
+   ],
+   "closures": {
+    "glass_alu": 9
+   },
+   "awnings": {
+    "none": 9
+   },
+   "awnCol": [
+    [
+     "fb.grey",
+     null
+    ]
+   ],
+   "signs": {
+    "lightbox": 6,
+    "band": 3
+   },
+   "schemes": [
+    "navy_yellow",
+    "green_white",
+    "blue_white",
+    "white_blue",
+    "maroon_gold"
+   ],
+   "light": "l.neutral",
+   "lux": 2,
+   "hours": [
+    [
+     8,
+     17
+    ]
+   ],
+   "signNight": 0.9,
+   "families": [
+    "tube_g3",
+    "highrise",
+    "townhouse_new",
+    "french_shophouse"
+   ],
+   "props": []
+  },
+  "van_phong": {
+   "words": [
+    "VĂN PHÒNG CÔNG TY",
+    "VẬN CHUYỂN",
+    "TRUNG TÂM NGOẠI NGỮ"
+   ],
+   "cards": [
+    "int_van_phong_a"
+   ],
+   "closures": {
+    "glass_alu": 7,
+    "shutter_alu": 3
+   },
+   "awnings": {
+    "none": 8,
+    "retract": 1
+   },
+   "awnCol": [
+    [
+     "fb.grey",
+     null
+    ]
+   ],
+   "signs": {
+    "band": 5,
+    "lightbox": 3
+   },
+   "schemes": [
+    "white_blue",
+    "blue_white",
+    "orange_white",
+    "white_green"
+   ],
+   "light": "l.neutral",
+   "lux": 2,
+   "hours": [
+    [
+     8,
+     18
+    ]
+   ],
+   "signNight": 0.3,
+   "props": []
+  },
+  "khach_san": {
+   "words": [
+    "KHÁCH SẠN",
+    "NHÀ NGHỈ"
+   ],
+   "cards": [
+    "int_khach_san_a"
+   ],
+   "closures": {
+    "glass_alu": 8
+   },
+   "awnings": {
+    "retract": 3,
+    "none": 5
+   },
+   "awnCol": [
+    [
+     "awn.maroon",
+     null
+    ],
+    [
+     "fb.indigo",
+     null
+    ]
+   ],
+   "signs": {
+    "lightbox": 3,
+    "blade": 5,
+    "band": 2
+   },
+   "schemes": [
+    "maroon_gold",
+    "navy_yellow",
+    "black_gold",
+    "blue_white"
+   ],
+   "light": "l.warm",
+   "lux": 2,
+   "hours": [
+    [
+     0,
+     24
+    ]
+   ],
+   "signNight": 1,
+   "props": [
+    "plant_spot",
+    "plant_spot"
+   ]
+  },
+  "vat_lieu": {
+   "words": [
+    "VẬT LIỆU XÂY DỰNG",
+    "SƠN",
+    "ĐIỆN NƯỚC"
+   ],
+   "cards": [
+    "int_vat_lieu_a"
+   ],
+   "closures": {
+    "shutter_old": 5,
+    "shutter_alu": 3
+   },
+   "awnings": {
+    "ton": 5,
+    "none": 3
+   },
+   "awnCol": [
+    [
+     "m.steel",
+     null
+    ]
+   ],
+   "signs": {
+    "band": 3,
+    "tin": 3,
+    "banner": 2
+   },
+   "schemes": [
+    "red_white",
+    "yellow_red",
+    "blue_white"
+   ],
+   "light": "l.tube",
+   "lux": 1,
+   "hours": [
+    [
+     7,
+     18
+    ]
+   ],
+   "signNight": 0,
+   "props": [
+    "crates"
+   ]
+  },
+  "noi_that": {
+   "words": [
+    "NỘI THẤT",
+    "CHĂN GA GỐI ĐỆM",
+    "ĐỒ GỖ"
+   ],
+   "cards": [
+    "int_noi_that_a",
+    "int_chan_ga_a"
+   ],
+   "closures": {
+    "glass_alu": 4,
+    "shutter_alu": 4
+   },
+   "awnings": {
+    "none": 5,
+    "retract": 2
+   },
+   "awnCol": [
+    [
+     "fb.canvas",
+     null
+    ]
+   ],
+   "signs": {
+    "band": 4,
+    "lightbox": 3
+   },
+   "schemes": [
+    "cream_brown",
+    "black_gold",
+    "white_blue",
+    "maroon_gold"
+   ],
+   "light": "l.warm",
+   "lux": 2,
+   "hours": [
+    [
+     8,
+     21
+    ]
+   ],
+   "signNight": 0.3,
+   "props": []
+  },
+  "xe_may": {
+   "words": [
+    "XE MÁY",
+    "PHỤ TÙNG",
+    "Ô TÔ"
+   ],
+   "cards": [
+    "int_xe_may_a",
+    "int_sua_xe_a"
+   ],
+   "closures": {
+    "glass_alu": 4,
+    "shutter_alu": 4,
+    "shutter_old": 2
+   },
+   "awnings": {
+    "none": 5,
+    "ton": 3
+   },
+   "awnCol": [
+    [
+     "m.steel",
+     null
+    ]
+   ],
+   "signs": {
+    "band": 4,
+    "lightbox": 3
+   },
+   "schemes": [
+    "red_white",
+    "blue_white",
+    "navy_yellow"
+   ],
+   "light": "l.tube",
+   "lux": 3,
+   "hours": [
+    [
+     7.5,
+     20
+    ]
+   ],
+   "signNight": 0.3,
+   "ramp": true,
+   "props": []
+  },
+  "giay_dep": {
+   "words": [
+    "GIÀY DÉP",
+    "THỂ THAO",
+    "TÚI XÁCH"
+   ],
+   "cards": [
+    "int_giay_dep_a"
+   ],
+   "closures": {
+    "glass_alu": 5,
+    "shutter_alu": 4
+   },
+   "awnings": {
+    "none": 4,
+    "retract": 3,
+    "canvas": 2
+   },
+   "awnCol": [
+    [
+     "fb.indigo",
+     null
+    ],
+    [
+     "fb.phuong",
+     null
+    ]
+   ],
+   "signs": {
+    "lightbox": 4,
+    "band": 3,
+    "blade": 1
+   },
+   "schemes": [
+    "white_red",
+    "black_gold",
+    "orange_white",
+    "blue_white"
+   ],
+   "light": "l.neutral",
+   "lux": 3,
+   "hours": [
+    [
+     8.5,
+     22
+    ]
+   ],
+   "signNight": 0.5,
+   "props": [
+    "clothes_rack"
+   ]
+  },
+  "may_do": {
+   "words": [
+    "MAY ĐO",
+    "ÁO CƯỚI",
+    "ÁO DÀI"
+   ],
+   "cards": [
+    "int_may_do_a"
+   ],
+   "closures": {
+    "glass_alu": 4,
+    "shutter_alu": 3,
+    "wood_doors": 2
+   },
+   "awnings": {
+    "canvas": 4,
+    "none": 3
+   },
+   "awnCol": [
+    [
+     "fb.cream",
+     null
+    ],
+    [
+     "awn.maroon",
+     null
+    ]
+   ],
+   "signs": {
+    "band": 3,
+    "lightbox": 3,
+    "blade": 2
+   },
+   "schemes": [
+    "cream_brown",
+    "maroon_gold",
+    "pink_white"
+   ],
+   "light": "l.warm",
+   "lux": 2,
+   "hours": [
+    [
+     8,
+     20.5
+    ]
+   ],
+   "signNight": 0.3,
+   "props": []
+  },
+  "hoa_tuoi": {
+   "words": [
+    "HOA TƯƠI",
+    "ĐIỆN HOA"
+   ],
+   "cards": [
+    "int_hoa_tuoi_a"
+   ],
+   "closures": {
+    "shutter_alu": 4,
+    "glass_alu": 3,
+    "grille_folding": 2
+   },
+   "awnings": {
+    "canvas": 4,
+    "none": 3
+   },
+   "awnCol": [
+    [
+     "awn.green",
+     null
+    ],
+    [
+     "fb.cream",
+     "awn.green"
+    ]
+   ],
+   "signs": {
+    "band": 3,
+    "banner": 2,
+    "lightbox": 2
+   },
+   "schemes": [
+    "white_green",
+    "green_white",
+    "pink_white"
+   ],
+   "light": "l.neutral",
+   "lux": 2,
+   "hours": [
+    [
+     6.5,
+     21
+    ]
+   ],
+   "signNight": 0.2,
+   "props": [
+    "plant_spot",
+    "plant_spot",
+    "tier_display"
+   ]
+  },
+  "nha_sach": {
+   "words": [
+    "NHÀ SÁCH",
+    "VĂN PHÒNG PHẨM"
+   ],
+   "cards": [
+    "int_nha_sach_a"
+   ],
+   "closures": {
+    "glass_alu": 4,
+    "shutter_alu": 4
+   },
+   "awnings": {
+    "canvas": 3,
+    "none": 4
+   },
+   "awnCol": [
+    [
+     "fb.indigo",
+     null
+    ],
+    [
+     "fb.olive",
+     null
+    ]
+   ],
+   "signs": {
+    "band": 4,
+    "lightbox": 3
+   },
+   "schemes": [
+    "white_blue",
+    "navy_yellow",
+    "cream_brown"
+   ],
+   "light": "l.warm",
+   "lux": 2,
+   "hours": [
+    [
+     8,
+     21
+    ]
+   ],
+   "signNight": 0.3,
+   "props": []
+  },
+  "do_tho": {
+   "words": [
+    "ĐỒ THỜ",
+    "VÀNG MÃ"
+   ],
+   "cards": [
+    "int_do_tho_a"
+   ],
+   "closures": {
+    "shutter_old": 4,
+    "wood_doors": 3,
+    "grille_folding": 2
+   },
+   "awnings": {
+    "canvas": 3,
+    "ton": 2,
+    "none": 3
+   },
+   "awnCol": [
+    [
+     "fb.phuong",
+     null
+    ],
+    [
+     "awn.maroon",
+     null
+    ]
+   ],
+   "signs": {
+    "band": 3,
+    "tin": 3,
+    "painted": 2
+   },
+   "schemes": [
+    "red_yellow",
+    "maroon_gold"
+   ],
+   "light": "l.warm",
+   "lux": 2,
+   "hours": [
+    [
+     7,
+     20
+    ]
+   ],
+   "signNight": 0.1,
+   "props": []
+  },
+  "kinh_mat": {
+   "words": [
+    "KÍNH MẮT"
+   ],
+   "cards": [
+    "int_kinh_mat_a"
+   ],
+   "closures": {
+    "glass_alu": 7,
+    "shutter_alu": 2
+   },
+   "awnings": {
+    "none": 6,
+    "retract": 2
+   },
+   "awnCol": [
+    [
+     "fb.grey",
+     null
+    ]
+   ],
+   "signs": {
+    "lightbox": 4,
+    "band": 3,
+    "blade": 2
+   },
+   "schemes": [
+    "white_blue",
+    "black_gold",
+    "blue_white"
+   ],
+   "light": "l.neutral",
+   "lux": 3,
+   "hours": [
+    [
+     8,
+     21
+    ]
+   ],
+   "signNight": 0.5,
+   "props": []
+  },
+  "do_choi": {
+   "words": [
+    "ĐỒ CHƠI",
+    "MẸ & BÉ"
+   ],
+   "cards": [
+    "int_do_choi_a"
+   ],
+   "closures": {
+    "glass_alu": 4,
+    "shutter_alu": 5
+   },
+   "awnings": {
+    "canvas": 3,
+    "retract": 2,
+    "none": 3
+   },
+   "awnCol": [
+    [
+     "fb.sun",
+     "fb.cream"
+    ],
+    [
+     "awn.blue",
+     "fb.sun"
+    ]
+   ],
+   "signs": {
+    "band": 3,
+    "lightbox": 4
+   },
+   "schemes": [
+    "orange_white",
+    "pink_white",
+    "yellow_red",
+    "blue_white"
+   ],
+   "light": "l.neutral",
+   "lux": 3,
+   "hours": [
+    [
+     8,
+     21.5
+    ]
+   ],
+   "signNight": 0.4,
+   "props": []
+  },
+  "karaoke": {
+   "words": [
+    "KARAOKE",
+    "BI-A"
+   ],
+   "cards": [
+    "int_karaoke_a"
+   ],
+   "closures": {
+    "glass_alu": 7
+   },
+   "awnings": {
+    "none": 7
+   },
+   "awnCol": [
+    [
+     "fb.grey",
+     null
+    ]
+   ],
+   "signs": {
+    "lightbox": 4,
+    "blade": 4
+   },
+   "schemes": [
+    "purple_white",
+    "black_gold",
+    "pink_white"
+   ],
+   "light": "l.warm",
+   "lux": 2,
+   "hours": [
+    [
+     14,
+     24
+    ]
+   ],
+   "signNight": 0.8,
+   "ledAlways": true,
+   "props": []
+  },
+  "cua_hang": {
+   "words": [
+    "CỬA HÀNG",
+    "ĐỒ GIA DỤNG",
+    "SIÊU THỊ MINI"
+   ],
+   "cards": [
+    "int_cua_hang_a",
+    "int_tap_hoa_b"
+   ],
+   "closures": {
+    "shutter_alu": 4,
+    "shutter_old": 4,
+    "grille_folding": 2
+   },
+   "awnings": {
+    "canvas": 3,
+    "ton": 3,
+    "polycarb": 2,
+    "none": 2
+   },
+   "awnCol": [
+    [
+     "fb.indigo",
+     null
+    ],
+    [
+     "awn.green",
+     null
+    ],
+    [
+     "fb.grey",
+     null
+    ]
+   ],
+   "signs": {
+    "band": 4,
+    "banner": 2,
+    "tin": 2
+   },
+   "schemes": [
+    "blue_white",
+    "red_white",
+    "white_red",
+    "green_white"
+   ],
+   "light": "l.tube",
+   "lux": 2,
+   "hours": [
+    [
+     7,
+     21.5
+    ]
+   ],
+   "signNight": 0.1,
+   "props": [
+    "crates"
+   ]
+  },
+  "kho_hang": {
+   "words": [],
+   "cards": [
+    "int_kho_hang_a"
+   ],
+   "closures": {
+    "shutter_old": 6,
+    "shutter_alu": 3
+   },
+   "awnings": {
+    "none": 6,
+    "ton": 2
+   },
+   "awnCol": [
+    [
+     "m.steel",
+     null
+    ]
+   ],
+   "signs": {
+    "none": 7,
+    "painted": 2
+   },
+   "schemes": [
+    "white_red"
+   ],
+   "light": "l.tube",
+   "lux": 1,
+   "hours": [
+    [
+     7.5,
+     17
+    ]
+   ],
+   "signNight": 0,
+   "openP": 0.35,
+   "props": [],
+   "note": "storage / garage bay used as filler between shops: mostly closed shutter, sometimes a parked scooter visible"
+  }
+ },
+ "states": {
+  "open": "closure state open (curtain hidden / leaves folded), awning out, props out (D3 sidewalk rule), interior card lit by day gain, sign as per night rule",
+  "closed": "closure curtain down; awning rolled (canvas/retract scale n 0.2) — tôn/polycarb stay; props hidden; sign lit with p = signNight after close (seeded per shop, stable)",
+  "vacant": "shutter_alu/old closed + D3 \"Cho thuê\" board 1.0×0.6 at y 1.4 (game text); no awning, no sign; sign band zone shows bare mat_acp_panel or wall",
+  "temp_closed": "closed + D3 paper note decal 0.3×0.4 at y 1.5",
+  "shutterHalf": "ambient only: 8 % of open shops show the shutter 1/3 down (early morning / lunch nap 12:00–13:30)"
+ },
+ "night": {
+  "interiorCard": "emissive = card.rgb × light colour × lux gain {1: 0.55, 2: 0.8, 3: 1.1} when open; day = card.rgb × 0.55 (interior darker than street) — one card, two gains, crossfade with XD1 dusk curve 17:40–18:30",
+  "closedGlow": "shutter_perf + glass_alu (no night shutter) closed shops keep 15 % interior glow (security light) — card × 0.15",
+  "signModes": "lightbox/standee = backlit (sign face emit 0.9 × scheme bg); band + floods = front-lit (radial gradient in the sign shader, 0.7); band without floods = unlit, read by street light only; tin/painted/banner = unlit; blade = backlit when $bladeLit (L4 player shops, khach_san, karaoke)",
+  "led": "LED outline (sign band/lightbox) chosen per shop: p 0.35 ambient (karaoke/tra_sua/dien_thoai/nail 0.7), colours led.white/red/blue/green/amber/pink by scheme; T>=2 chase animation (uv-scroll dash mask, 0.6 m/s); off when the shop is closed unless signNight",
+  "lamps": "tubes under the awning: l.tube (6500 K) or l.warm bulbs per plug-in light; string lights (6 bulbs) where plugin.string; pools: decals on T<=1, XB4c light-grid spill quad on T2M+ (spill anchor, intensity = lux × 0.6, colour = light)",
+  "lightGrid": "each open shop splats one quad (spill anchor) + its sign (backlit 0.5 × scheme bg, size sw × 1.5 at n 0.5) into the XB4c light grid; ≤ 3 splats per front, no PointLights",
+  "colourTemps": {
+   "l.warm": "3000 K",
+   "l.neutral": "4000 K",
+   "l.tube": "6500 K"
+  }
+ },
+ "budgets": {
+  "trisPerFront": {
+   "player": {
+    "T0": 250,
+    "T1": 400,
+    "T2M": 600,
+    "T2": 900,
+    "T3": 1500
+   },
+   "ambient": {
+    "T0": 150,
+    "T1": 260,
+    "T2M": 420,
+    "T2": 650,
+    "T3": 1000
+   }
+  },
+  "callsPerCell": "fronts add NO material classes beyond XB3: metal, fabric, glass, emit, decal, clad(array), card(array), sign(atlas) — ≤ 8 calls per 300 m cell for all fronts together (BatchedMesh per class)",
+  "lod": {
+   "LOD0": "parts above within kit LOD0 radius (T3 90 / T2 70 / T2M 40 / T1 25 m)",
+   "LOD1": "baked into the XB2 facade card: opening = card layer + crop (same uv as LOD0), closure/awning/sign baked flat, emissive mask channel = opening + backlit sign + LED; to kit LOD1 radius (450/400/300/250 m)",
+   "LOD2": "night only: emissive mask texel per bay in the HLOD window texture (warm/cool by plug-in light)"
+  }
+ },
+ "textures": {
+  "interiorCardArray": "img/int_*.png 2048×1152 = 5.4 × 3.04 m → KTX2 array via X0e: T3/T2 1024×576, T2M 512×288, T1 256×144, T0 none (flat colour = card mean); resident ≤ 24 layers per streaming set (district mix), ≈ 8 MiB T3 at ASTC/BC7",
+  "cropRule": "opening Wo ≤ 5.4: u-window = Wo/5.4 at seeded offset in [0, 1 − Wo/5.4], flipX by seed bit; Wo > 5.4: stretch ≤ 4 %. v: floor-anchored (v0 = 0), Ho − hs ≤ 3.04 crops the top, > 3.04 stretches ≤ 12 %",
+  "tiling": "img/mat_*.png 2048² → XB3 class arrays (metal: shutter_alu_new, shutter_painted_old, shutter_perforated; clad: clad_ceramic_cream, clad_granite_dark, acp_panel; fabric: awning_canvas, awning_canvas_weathered; glass: canopy_polycarb; sign backing: lightbox_blank, signboard_tin_blank; wood: door_wood_panel; masks: grille_folding_mask, gate_iron_ornament_mask; storefront card: shopfront_alu_glass (LOD1 bake only))",
+  "pbr": "roughness + normal derived by XB3 build_materials from a height estimate = high-pass luminance (σ 8 px); metal class metalness 0.6 (alu) / 0.35 (painted); masks = alpha only; lightbox/tin/acp are sign BACKINGS (the game sign atlas draws text on top)"
+ }
+}
