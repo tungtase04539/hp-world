@@ -1,0 +1,86 @@
+/* G6 composition only. D5 slots; G14 continues to own the shared components. */
+.g6-service-frame { position:relative; box-sizing:border-box; width:100%; height:100%; min-height:360px; overflow:hidden; background:var(--bg); color:var(--ink); font-family:var(--font-ui); }
+.g6-header { position:absolute; inset:0 0 auto; height:124px; z-index:2; pointer-events:none; }
+.g6-job-chip, .g6-timer, .g6-step { position:absolute; box-sizing:border-box; min-height:40px; display:flex; gap:8px; align-items:center; border-radius:20px; padding:8px 14px; background:var(--glass-solid); border:1px solid var(--line); }
+.g6-job-chip { left:24px; top:24px; max-width:38%; font-size:14px; font-weight:700; }
+.g6-job-chip svg { order:-1; flex-shrink:0; }
+.g6-timer { right:24px; top:24px; min-width:132px; font-family:var(--font-data); font-size:20px; justify-content:center; }
+.g6-step { left:50%; top:24px; transform:translateX(-50%); font-family:var(--font-data); font-size:20px; }
+.g6-quality { position:absolute; right:24px; top:80px; width:144px; padding:8px; border-radius:12px; box-sizing:border-box; background:var(--glass-solid); border:1px solid var(--line); font-size:13px; }
+.g6-body { position:absolute; inset:118px 192px 100px 192px; }
+.g6-leave { position:absolute; left:24px; top:72px; z-index:3; }
+.g6-footer { position:absolute; left:24px; right:24px; bottom:16px; z-index:3; }
+.g6-settings { display:flex; justify-content:center; gap:8px; }
+.g6-action, .g6-secondary { box-sizing:border-box; cursor:pointer; border:1px solid var(--line); border-radius:14px; min-height:44px; min-width:44px; padding:10px 14px; font:600 14px var(--font-ui); touch-action:manipulation; background:var(--glass-solid); color:var(--ink); }
+.g6-action { min-height:56px; min-width:120px; background:var(--teal); color:var(--on-accent); font-size:16px; }
+.g6-action:focus-visible, .g6-secondary:focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
+.g6-secondary:disabled, .g6-action:disabled { cursor:default; opacity:.75; border-style:dashed; }
+.g6-feedback { position:absolute; left:50%; top:112px; transform:translateX(-50%); display:flex; align-items:center; gap:8px; padding:6px 16px; border-radius:18px; background:var(--glass-solid); color:var(--ink); z-index:3; }
+.g6-feedback:has(.g6-feedback-word:empty) { display:none; }
+.g6-feedback-word { font:800 24px var(--font-display); }
+.g6-feedback-shape { position:relative; display:inline-block; width:18px; height:18px; border:3px solid currentColor; border-radius:50%; color:var(--g6-feedback-color, var(--ink)); }
+.g6-feedback-shape[data-shape="check-disc"] { background:currentColor; }
+.g6-feedback-shape[data-shape="check-disc"]::after { content:""; display:block; width:8px; height:4px; border-left:2px solid var(--on-accent); border-bottom:2px solid var(--on-accent); transform:translate(4px,5px) rotate(-45deg); }
+.g6-feedback-shape[data-shape="cross"] { border-color:transparent; }
+.g6-feedback-shape[data-shape="cross"]::before, .g6-feedback-shape[data-shape="cross-ring"]::before { content:"×"; display:block; font-size:22px; line-height:16px; text-align:center; }
+.g6-feedback-shape[data-shape="check"] { border-color:transparent; }
+.g6-feedback-shape[data-shape="check"]::after { content:""; display:block; width:12px; height:6px; border-left:3px solid currentColor; border-bottom:3px solid currentColor; transform:translate(1px,3px) rotate(-45deg); }
+.g6-feedback-shape[data-shape="chevrons"] { border:0; }
+.g6-feedback-shape[data-shape="chevrons"]::before, .g6-feedback-shape[data-shape="chevrons"]::after { content:""; position:absolute; top:4px; left:0; width:8px; height:8px; border-top:3px solid currentColor; border-right:3px solid currentColor; transform:rotate(45deg); }
+.g6-feedback-shape[data-shape="chevrons"]::after { left:9px; }
+.g6-feedback-shape[data-shape="dash"] { height:0; border-width:3px 0 0; border-radius:0; }
+.g6-feedback-shape[data-shape="stamp"] { border-style:double; border-width:5px; }
+.g6-musician-stage { height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; }
+.g6-provisional { margin:0; font-size:13px; color:var(--ink-2); }
+.g6-musician-figure { position:relative; flex-shrink:0; width:52px; height:70px; border-radius:50% 50% 12px 12px; background:var(--teal); border:4px solid var(--ink); }
+.g6-musician-figure::after { content:""; position:absolute; left:16px; top:32px; width:54px; height:24px; border-radius:50%; background:var(--sun); border:3px solid var(--ink); transform:rotate(-24deg); }
+.g6-instruction { font-weight:700; margin:0; text-align:center; }
+.g6-tolerances { font-size:13px; margin:0; padding:4px 12px; border-radius:14px; text-align:center; color:var(--ink-2); background:var(--glass-solid); border:1px solid var(--line); }
+.g6-rhythm-lanes { display:flex; flex-direction:column; gap:8px; width:100%; max-width:620px; }
+.g6-rhythm-lane { position:relative; box-sizing:border-box; height:54px; border:2px solid var(--line); border-radius:12px; background:var(--teal-soft); overflow:hidden; }
+.g6-rhythm-lane::after { content:""; position:absolute; left:50%; top:0; bottom:0; border-left:4px dashed var(--ink); }
+.g6-rhythm-lane[data-active="true"] { border-color:var(--teal); }
+.g6-lane-label { position:relative; z-index:1; display:inline-block; padding:4px 8px; border-radius:8px; font-size:13px; color:var(--ink); background:var(--glass-solid); }
+.g6-rhythm-marker { position:absolute; top:16px; width:20px; height:20px; margin-left:-10px; border:3px solid var(--ink); border-radius:50%; background:var(--sun); }
+.g6-rhythm-marker[hidden] { display:none; }
+.g6-controls { display:flex; justify-content:center; gap:16px; width:100%; }
+.g6-service-frame[data-left-handed="true"] .g6-controls { flex-direction:row-reverse; }
+.g6-complete { min-width:180px; }
+.g6-service-frame[data-tier="0"] { --glass:var(--glass-solid); }
+.g6-service-frame[data-motion="reduced"] * { animation:none !important; transition:none !important; }
+@media (max-width:600px) and (orientation:portrait) {
+  .g6-header { height:110px; }
+  .g6-job-chip { left:12px; top:12px; min-height:36px; max-width:58%; font-size:13px; padding:8px; }
+  .g6-timer { right:12px; top:12px; min-width:112px; min-height:36px; padding:6px; }
+  .g6-step { top:62px; min-height:32px; padding:4px 10px; }
+  .g6-quality { top:66px; right:12px; width:112px; padding:4px; font-size:11px; }
+  .g6-leave { top:54px; left:12px; max-width:105px; padding:8px; font-size:12px; }
+  .g6-body { inset:160px 12px 136px; }
+  .g6-footer { left:12px; right:12px; bottom:max(16px, env(safe-area-inset-bottom)); }
+  .g6-settings > .g6-secondary { padding:8px; font-size:12px; }
+  .g6-feedback { top:112px; width:max-content; max-width:calc(100% - 48px); }
+  .g6-musician-stage { gap:14px; }
+  .g6-controls > .g6-action { flex:1; min-width:0; }
+  .g6-musician-figure { height:110px; }
+}
+@media (max-height:500px) and (orientation:landscape) {
+  .g6-service-frame { min-height:320px; }
+  .g6-job-chip { top:10px; left:12px; min-height:36px; max-width:30%; }
+  .g6-timer { top:10px; right:12px; min-height:36px; }
+  .g6-step { top:10px; min-height:36px; }
+  .g6-quality { top:54px; right:12px; width:112px; font-size:11px; }
+  .g6-leave { top:52px; left:12px; }
+  .g6-body { inset:54px 150px 64px; }
+  .g6-footer { bottom:8px; }
+  .g6-settings > .g6-secondary { padding:6px 10px; font-size:12px; }
+  .g6-musician-figure { display:none; }
+  .g6-musician-stage { display:grid; grid-template-columns:minmax(0,1fr) 180px; gap:8px 12px; align-content:center; justify-items:center; }
+  .g6-provisional, .g6-instruction, .g6-tolerances, .g6-rhythm-lanes { grid-column:1 / -1; }
+  .g6-rhythm-lane { height:32px; }
+  .g6-rhythm-marker { top:4px; }
+  .g6-feedback { left:76px; top:112px; max-width:124px; padding:8px; }
+  .g6-feedback-word { font-size:18px; }
+  .g6-provisional { font-size:11px; }
+  .g6-controls > .g6-action { min-height:48px; }
+}
+@media (prefers-reduced-motion:reduce) { .g6-service-frame * { animation:none !important; transition:none !important; } }
