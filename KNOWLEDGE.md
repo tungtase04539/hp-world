@@ -11854,6 +11854,15 @@ STATUS: PARTIAL
   95,65%/100%. Khối kính cận cảnh pano_231 vẫn còn, không phải thân RB đã carve; không sửa world/cellsink/renderer.
   Ảnh chính xác h180 và top-down trong /work/evidence/e3bf/shots-exact/, 0 lỗi JS. Không coi là đã xoá toàn bộ kính
   hay đã đo GPU/perf. Optional S bỏ qua vì không có cờ podium hai tầng/palette riêng trong dữ liệu hiện tại.
+- E3bFFUFU (06/11/2026): polish trong đĩa Trần Phú (690,−245) r110. Bụi không chậu ở (685,067;−318,210)
+  đổi sang chậu đất nung, giữ chân surfaceY=2,25 m; chỉ bụi không chậu trong 16 m quanh pano_231 ngoài claim park.
+  Lô bỏ hotel hero (tâm 658,27;−256,68) dùng FG3 không biển. Mảng trơn giữa sảnh kính và cửa cuốn xanh thực tế
+  thuộc cạnh hông đông nam lô15 (tâm 682,42;−289,30); tách riêng trệt 3,9 m thành cửa cuốn, không nâng cả cạnh
+  FRONT làm đổi tầng trên. Thân hotel nhận diện theo carry OSM, chỉ vá phần hông trệt còn trơn hướng Trần Phú.
+  Biển trệt trong đĩa cùng chọn đèn bật theo hệ số đêm, độc lập đèn phòng; giữ mask kim loại cửa cuốn tối và trần
+  tự sáng. Lô14/15 giữ màu vân tay #e5e4df/#e8dfce theo oi14642/14648 và oi14639. World/cb9, dữ liệu nhà/hero,
+  keep/facade_fp/view_evidence không sửa; keepGone=keepRetired=2, check_herokit721/721, E3b+wave7_data18/18,
+  bộ liên quan40/40. Ảnh h180 ngày/21:00, nguồn, quy tắc và giới hạn CPU: docs/E3bFFUFU_REPORT.md.
 ## G5fFUFU (2026-11-06)
 
 - `g5f_shots.mjs` giữ ảnh `city_bus-T3-night-display-15m.png`800x450 và thêm `-2x.png`1600x900 bằng render WebGL pixelRatio2 trên cùng scene/camera15m/FOV40; trả pixelRatio về1 trong finally. Bản2x chỉ có canvas; ảnh gốc giữ caption. `detail2x` nằm trong cùng case, không tăng ma trận19 view; `display15mPass` kiểm thêm kích thước1600x900. Builder/API, bảng xe và master mắt đò không đổi.
