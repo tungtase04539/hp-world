@@ -1,0 +1,614 @@
+{
+  "version": 1,
+  "weather": {
+    "clear": {
+      "fog": {
+        "densityMul": 1,
+        "riverFog": "dawn only"
+      },
+      "rain": null,
+      "lightning": null
+    },
+    "cloudy": {
+      "fog": {
+        "densityMul": 1,
+        "riverFog": "dawn only"
+      },
+      "rain": null,
+      "lightning": null
+    },
+    "overcast": {
+      "fog": {
+        "densityMul": 1.6
+      },
+      "rain": null,
+      "lightning": null
+    },
+    "drizzle": {
+      "fog": {
+        "densityMul": 2.6
+      },
+      "rain": {
+        "mmh": 0.8,
+        "streakDensity": 0.25,
+        "streakLenM": [
+          0.12,
+          0.25
+        ],
+        "splashPerM2s": 3,
+        "rippleRate": 0.4,
+        "wetTarget": 0.85,
+        "puddleFill": 0.35
+      },
+      "lightning": null
+    },
+    "showers": {
+      "fog": {
+        "densityMul": 3.2
+      },
+      "rain": {
+        "mmh": 18,
+        "streakDensity": 1,
+        "streakLenM": [
+          0.35,
+          0.6
+        ],
+        "splashPerM2s": 60,
+        "rippleRate": 1,
+        "wetTarget": 0.85,
+        "puddleFill": 1
+      },
+      "lightning": null
+    },
+    "thunderstorm": {
+      "fog": {
+        "densityMul": 3.8
+      },
+      "rain": {
+        "mmh": 45,
+        "streakDensity": 1.4,
+        "streakLenM": [
+          0.45,
+          0.8
+        ],
+        "splashPerM2s": 120,
+        "rippleRate": 1,
+        "wetTarget": 1,
+        "puddleFill": 1,
+        "windSlantDeg": [
+          12,
+          25
+        ]
+      },
+      "lightning": true
+    },
+    "fog": {
+      "fog": {
+        "densityMul": 9,
+        "heightFog": true,
+        "riverFog": "full"
+      },
+      "rain": {
+        "mmh": 0,
+        "streakDensity": 0,
+        "splashPerM2s": 0,
+        "wetTarget": 0.25,
+        "puddleFill": 0
+      },
+      "lightning": null
+    },
+    "cold": {
+      "fog": {
+        "densityMul": 1.4
+      },
+      "rain": null,
+      "lightning": null
+    },
+    "humid": {
+      "fog": {
+        "densityMul": 2.2
+      },
+      "rain": {
+        "mmh": 0,
+        "wetTarget": 0.15,
+        "puddleFill": 0,
+        "note": "condensation sheen (nồm): wet 0.15 on tiles/terrazzo/glass only"
+      },
+      "lightning": null
+    }
+  },
+  "wet": {
+    "model": "albedo_lin *= mix(1, albedoWetMul, w * wSurf); sat *= mix(1, satWetMul, w*wSurf); rough = mix(rough, roughWet, w * wSurf); wSurf = exposure (sky visibility from AO/overhang; vertical faces x0.55, windward x1.0 leeward x0.35; under awnings/balconies/trees x0.1-0.3); dry rate per class = base 90 s real (weather.js wetAt) x dryTimeMul",
+    "classes": [
+      {
+        "id": "asphalt_new",
+        "porosity": 0.6,
+        "albedoWetMul": 0.55,
+        "satWetMul": 1.07,
+        "roughDryTypical": 0.85,
+        "roughWet": 0.22,
+        "dryTimeMul": 1.2,
+        "puddles": true,
+        "note": "thin film first; puddles in ruts"
+      },
+      {
+        "id": "asphalt_old_patched",
+        "porosity": 0.7,
+        "albedoWetMul": 0.5,
+        "satWetMul": 1.08,
+        "roughDryTypical": 0.9,
+        "roughWet": 0.28,
+        "dryTimeMul": 1.3,
+        "puddles": true,
+        "note": "patches dry at different rates (+-15 %)"
+      },
+      {
+        "id": "road_paint",
+        "porosity": 0.15,
+        "albedoWetMul": 0.9,
+        "satWetMul": 1.02,
+        "roughDryTypical": 0.6,
+        "roughWet": 0.2,
+        "dryTimeMul": 0.8,
+        "puddles": false,
+        "note": "stays lighter than wet asphalt, reads more"
+      },
+      {
+        "id": "concrete_bare",
+        "porosity": 0.8,
+        "albedoWetMul": 0.6,
+        "satWetMul": 1.1,
+        "roughDryTypical": 0.9,
+        "roughWet": 0.4,
+        "dryTimeMul": 1.5,
+        "puddles": true,
+        "note": ""
+      },
+      {
+        "id": "paver_cement",
+        "porosity": 0.7,
+        "albedoWetMul": 0.6,
+        "satWetMul": 1.08,
+        "roughDryTypical": 0.85,
+        "roughWet": 0.35,
+        "dryTimeMul": 1.3,
+        "puddles": true,
+        "note": "grout lines darker/wetter (+0.1 wet)"
+      },
+      {
+        "id": "paver_terracotta",
+        "porosity": 0.85,
+        "albedoWetMul": 0.55,
+        "satWetMul": 1.1,
+        "roughDryTypical": 0.85,
+        "roughWet": 0.4,
+        "dryTimeMul": 1.6,
+        "puddles": true,
+        "note": ""
+      },
+      {
+        "id": "terrazzo_washed_stone",
+        "porosity": 0.4,
+        "albedoWetMul": 0.75,
+        "satWetMul": 1.05,
+        "roughDryTypical": 0.7,
+        "roughWet": 0.22,
+        "dryTimeMul": 1,
+        "puddles": true,
+        "note": "nồm sheen target in humid"
+      },
+      {
+        "id": "ceramic_tile_glazed",
+        "porosity": 0.05,
+        "albedoWetMul": 0.95,
+        "satWetMul": 1.01,
+        "roughDryTypical": 0.3,
+        "roughWet": 0.05,
+        "dryTimeMul": 0.5,
+        "puddles": false,
+        "note": "beads, no darkening; nồm sheen target"
+      },
+      {
+        "id": "plaster_painted",
+        "porosity": 0.55,
+        "albedoWetMul": 0.72,
+        "satWetMul": 1.07,
+        "roughDryTypical": 0.9,
+        "roughWet": 0.55,
+        "dryTimeMul": 1.2,
+        "puddles": false,
+        "note": "vertical: only rain-exposed side + streaks below sills"
+      },
+      {
+        "id": "plaster_lime_stucco",
+        "porosity": 0.7,
+        "albedoWetMul": 0.62,
+        "satWetMul": 1.08,
+        "roughDryTypical": 0.92,
+        "roughWet": 0.6,
+        "dryTimeMul": 1.4,
+        "puddles": false,
+        "note": "French ochre stucco: strong darkening, patchy"
+      },
+      {
+        "id": "brick_exposed",
+        "porosity": 0.85,
+        "albedoWetMul": 0.55,
+        "satWetMul": 1.1,
+        "roughDryTypical": 0.9,
+        "roughWet": 0.5,
+        "dryTimeMul": 1.6,
+        "puddles": false,
+        "note": ""
+      },
+      {
+        "id": "stone_kerb_embankment",
+        "porosity": 0.5,
+        "albedoWetMul": 0.65,
+        "satWetMul": 1.06,
+        "roughDryTypical": 0.85,
+        "roughWet": 0.3,
+        "dryTimeMul": 1.2,
+        "puddles": true,
+        "note": "kè: lower 0.5 m permanently damp near water"
+      },
+      {
+        "id": "roof_clay_tile",
+        "porosity": 0.6,
+        "albedoWetMul": 0.6,
+        "satWetMul": 1.07,
+        "roughDryTypical": 0.8,
+        "roughWet": 0.35,
+        "dryTimeMul": 0.9,
+        "puddles": false,
+        "note": "roofs dry fastest (sun + slope)"
+      },
+      {
+        "id": "roof_metal_new",
+        "porosity": 0,
+        "albedoWetMul": 1,
+        "satWetMul": 1,
+        "roughDryTypical": 0.4,
+        "roughWet": 0.1,
+        "dryTimeMul": 0.4,
+        "puddles": false,
+        "note": "specular sheet + drip line at eaves"
+      },
+      {
+        "id": "roof_metal_rusty",
+        "porosity": 0.3,
+        "albedoWetMul": 0.75,
+        "satWetMul": 1.04,
+        "roughDryTypical": 0.85,
+        "roughWet": 0.35,
+        "dryTimeMul": 0.7,
+        "puddles": false,
+        "note": "rust saturates (+10 % sat)"
+      },
+      {
+        "id": "roof_flat_waterproofed",
+        "porosity": 0.2,
+        "albedoWetMul": 0.85,
+        "satWetMul": 1.02,
+        "roughDryTypical": 0.75,
+        "roughWet": 0.15,
+        "dryTimeMul": 1.5,
+        "puddles": true,
+        "note": "ponding allowed"
+      },
+      {
+        "id": "metal_painted_shutter",
+        "porosity": 0,
+        "albedoWetMul": 1,
+        "satWetMul": 1,
+        "roughDryTypical": 0.45,
+        "roughWet": 0.12,
+        "dryTimeMul": 0.4,
+        "puddles": false,
+        "note": ""
+      },
+      {
+        "id": "glass_window",
+        "porosity": 0,
+        "albedoWetMul": 1,
+        "satWetMul": 1,
+        "roughDryTypical": 0.05,
+        "roughWet": 0.03,
+        "dryTimeMul": 0.6,
+        "puddles": false,
+        "note": "droplet/streak normal on T3/T2 only"
+      },
+      {
+        "id": "vehicle_paint",
+        "porosity": 0,
+        "albedoWetMul": 1,
+        "satWetMul": 1,
+        "roughDryTypical": 0.3,
+        "roughWet": 0.08,
+        "dryTimeMul": 0.5,
+        "puddles": false,
+        "note": "beads; D7 shares this row"
+      },
+      {
+        "id": "wood",
+        "porosity": 0.7,
+        "albedoWetMul": 0.6,
+        "satWetMul": 1.08,
+        "roughDryTypical": 0.85,
+        "roughWet": 0.45,
+        "dryTimeMul": 1.4,
+        "puddles": false,
+        "note": ""
+      },
+      {
+        "id": "fabric_awning_umbrella",
+        "porosity": 0.8,
+        "albedoWetMul": 0.68,
+        "satWetMul": 1.1,
+        "roughDryTypical": 0.9,
+        "roughWet": 0.7,
+        "dryTimeMul": 1.8,
+        "puddles": false,
+        "note": "drip ring under edges"
+      },
+      {
+        "id": "plastic_stools_crates",
+        "porosity": 0,
+        "albedoWetMul": 1,
+        "satWetMul": 1,
+        "roughDryTypical": 0.5,
+        "roughWet": 0.15,
+        "dryTimeMul": 0.5,
+        "puddles": false,
+        "note": ""
+      },
+      {
+        "id": "soil_bare",
+        "porosity": 0.9,
+        "albedoWetMul": 0.45,
+        "satWetMul": 1.11,
+        "roughDryTypical": 0.95,
+        "roughWet": 0.5,
+        "dryTimeMul": 2,
+        "puddles": true,
+        "note": "turns mud brown; puddles brown-tinted water"
+      },
+      {
+        "id": "gravel",
+        "porosity": 0.6,
+        "albedoWetMul": 0.6,
+        "satWetMul": 1.07,
+        "roughDryTypical": 0.9,
+        "roughWet": 0.4,
+        "dryTimeMul": 1.2,
+        "puddles": false,
+        "note": ""
+      },
+      {
+        "id": "grass",
+        "porosity": 0.5,
+        "albedoWetMul": 0.85,
+        "satWetMul": 1.06,
+        "roughDryTypical": 0.75,
+        "roughWet": 0.35,
+        "dryTimeMul": 1,
+        "puddles": false,
+        "note": "darker + more saturated (+12 % sat)"
+      },
+      {
+        "id": "foliage_tree",
+        "porosity": 0.2,
+        "albedoWetMul": 0.88,
+        "satWetMul": 1.02,
+        "roughDryTypical": 0.65,
+        "roughWet": 0.3,
+        "dryTimeMul": 0.8,
+        "puddles": false,
+        "note": "spec boost, drip after rain stops 10 min"
+      },
+      {
+        "id": "bark",
+        "porosity": 0.7,
+        "albedoWetMul": 0.55,
+        "satWetMul": 1.08,
+        "roughDryTypical": 0.9,
+        "roughWet": 0.5,
+        "dryTimeMul": 1.6,
+        "puddles": false,
+        "note": "windward side wetter"
+      },
+      {
+        "id": "rubber_tyre",
+        "porosity": 0,
+        "albedoWetMul": 0.85,
+        "satWetMul": 1,
+        "roughDryTypical": 0.85,
+        "roughWet": 0.4,
+        "dryTimeMul": 0.6,
+        "puddles": false,
+        "note": ""
+      },
+      {
+        "id": "cloth_actor",
+        "porosity": 0.7,
+        "albedoWetMul": 0.7,
+        "satWetMul": 1.08,
+        "roughDryTypical": 0.9,
+        "roughWet": 0.75,
+        "dryTimeMul": 2,
+        "puddles": false,
+        "note": "actors under rain without umbrella only"
+      }
+    ]
+  },
+  "puddles": {
+    "masks": {
+      "road": "img/puddle_mask_road.png (tile 12 m)",
+      "paver": "img/puddle_mask_paver.png (tile 6 m, align to 0.3 m paver grid)",
+      "scatter": "img/puddle_mask_scatter.png (tile 8 m, damp variation everywhere)"
+    },
+    "combine": "p = mask(world xz) * lowPoint(xsection: gutter 0.0-0.6 m from kerb x1.0, crown x0.3, broken asphalt cells x1.3) * material.puddles * puddleFill(rain history)",
+    "fill": "puddleFill rises 0->1 over 8 min of rain >= showers (25 min drizzle cap 0.35); drains 1->0 over 25 min after rain (puddles shrink from edges: threshold rises)",
+    "look": {
+      "water": "albedo 0.02 (tinted by soil: brown 0.04 on soil_bare), roughness 0.02-0.05, normal flattened to up, rain ripples on top",
+      "rim": "damp darker ring 6-15 cm (wetness 1 just outside threshold)",
+      "reflection": "T3 SSR-lite 16 steps / T2 8; T2M/T1 lamp-streak fallback: vertical stretched lamp sprites length 3-8 m, width 0.3 m, intensity 0.35 x lamp colour, fade by Fresnel"
+    },
+    "ripples": "procedural: per 0.25 m cell one ring at random phase, radius 0..0.12 m over 0.6 s, amplitude fades; rate = rain.rippleRate; packed into a 256^2 animated normal on T3/T2 (computed once per frame, 1 draw), 128^2 on T2M, off on T1",
+    "shapes": "assets/puddle_stencils.svg — 6 hand-drawn outlines for hero decal puddles at golden scenes (kerb-side, pothole, paver-grid, crack-run, wheel-rut pair, splash zone at downpipe)"
+  },
+  "splash": {
+    "sheet": "img/fx_splash_sheet.png 4x4 16 frames, 30 fps -> 0.53 s; play frames 0-9 for small drops (0.33 s)",
+    "sizeM": [
+      0.06,
+      0.15
+    ],
+    "density": "rain.splashPerM2s within 25 m of camera on T3, 18 m T2, 10 m T2M, off T1 (tint only)",
+    "color": "lit by light grid + sky; alpha 0.55",
+    "streaks": "img/fx_rainstreak_sheet.png 4x4 variants; streak brightness x(1 + 3*lightGrid) — rain shows mainly in lamp light at night (key look)",
+    "drips": "awning/eave edges: drip lines every 0.15-0.3 m, 0.25 s period, T3/T2 only"
+  },
+  "riverFog": {
+    "where": "water bodies tagged river (Cấm, Tam Bạc, Lạch Tray) + lakes at 0.5x; shore-distance texture from js/water.js (SHORE_N 512, 8 m)",
+    "layer": {
+      "coreTopM": 4,
+      "fadeTopM": 11,
+      "densityCore": 0.035,
+      "densityPeakFogState": 0.06,
+      "profile": "density(h) = core * (1 - smoothstep(coreTop*0.4, fadeTop, h)) ; h above water level"
+    },
+    "inland": {
+      "fullUntilM": 0,
+      "halfAtM": 25,
+      "zeroAtM": 70,
+      "fogStateZeroAtM": 160,
+      "alongStreetsBoost": "streets perpendicular to the bank (Tam Bạc) carry fog x1.4 further (use road-graph direction)"
+    },
+    "hours": [
+      {
+        "phase": "forms",
+        "from": "03:30",
+        "to": "05:00",
+        "amount": "0 -> 0.8"
+      },
+      {
+        "phase": "peak",
+        "from": "05:00",
+        "to": "sunrise+20 min",
+        "amount": "0.8-1.0"
+      },
+      {
+        "phase": "burn-off",
+        "from": "sun el 8 deg",
+        "to": "sun el 25 deg (~08:30-09:30)",
+        "amount": "1 -> 0; tops lift first (coreTop rises to 9 m as it thins)"
+      },
+      {
+        "phase": "after-rain evening",
+        "from": "showers/thunderstorm end +0..10 min",
+        "to": "+60 min",
+        "amount": "0.35 peak, only if hour 17-22 and humidity >= 0.85"
+      }
+    ],
+    "stateGate": "base amount x (season: winter/spring 1.0, autumn 0.7, summer 0.35) x (clear/cloudy/humid/fog 1, overcast 0.6, rain 0.2, cold 0.8); weather \"fog\" state forces 1.0 and city-wide height fog",
+    "color": {
+      "predawn": "#B9BFCC",
+      "sunriseTopLit": "#F2D9C2",
+      "day": "#DADDE0",
+      "dusk": "#8E97AA",
+      "nightLampLit": "fog takes lamp colour via light grid; HPS halos radius x1.8 inside fog"
+    },
+    "motion": {
+      "driftMs": [
+        0.2,
+        0.6
+      ],
+      "dirFrom": "ENV5 wind direction, bias along the river axis",
+      "noise": "2 octaves world noise, cells 25 m and 70 m, evolve 0.02/s",
+      "wisps": "T3/T2: 6-12 camera-facing soft sheets 30x6 m per 200 m bank, fade near camera (< 8 m) and at grazing angles"
+    },
+    "tiers": {
+      "T3": "height-fog in final pass (analytic integral) + wisps",
+      "T2": "same, 6 wisps",
+      "T2M": "analytic height fog only, no wisps",
+      "T1": "per-vertex fog tint near water (existing fog + shore term), no extra pass"
+    }
+  },
+  "lightning": {
+    "when": "thunderstorm state, intensity >= 0.6; strikes every 20-60 s (seeded from weather revision so all players see the same)",
+    "flash": {
+      "pulses": [
+        2,
+        4
+      ],
+      "pulseMs": [
+        40,
+        90
+      ],
+      "gapMs": [
+        50,
+        160
+      ],
+      "totalMs": [
+        200,
+        650
+      ],
+      "colorHex": "#EBECFF",
+      "skyAdd": "sky dome + cloud base +6.0 (linear) at peak, localised 40 deg around bolt azimuth",
+      "ambientPeak": "hemi x(1+5) peak, shadow-free; no directional shadow on T1/T2M, T3 optional 1-frame shadow from bolt direction",
+      "afterglowMs": 250
+    },
+    "bolt": {
+      "sprites": "img/fx_lightning_bolts.png (2x2, cloud-to-ground), img/fx_lightning_intracloud.png (2x2)",
+      "distanceM": [
+        1500,
+        6000
+      ],
+      "heightM": [
+        900,
+        1500
+      ],
+      "intraCloudShare": 0.6,
+      "display": "additive billboard on the dome behind the city, 1-3 frames visible per pulse, never closer than 1.5 km"
+    },
+    "thunderDelay": "distance / 343 m/s (audio package)",
+    "safety": "Photosensitivity: <= 3 flashes per second, luminance jump capped at 0.6 of frame mean on all profiles; setting \"Giảm chớp sáng\" -> single soft 400 ms glow, no pulses (default ON for players who enabled reduced motion)."
+  },
+  "tiers": {
+    "T3": {
+      "clouds": "raymarch-lite 8 steps 2 layers",
+      "cloudShadow": "1024^2",
+      "riverFog": "height fog + wisps",
+      "rain": "streaks + splashes 25 m + ripples 256^2 + SSR 16",
+      "lightning": "full + 1-frame shadow",
+      "luts": "3 taps"
+    },
+    "T2": {
+      "clouds": "2-layer textured dome with offset self-shadow",
+      "cloudShadow": "1024^2",
+      "riverFog": "height fog + 6 wisps",
+      "rain": "streaks + splashes 18 m + ripples 256^2 + SSR 8",
+      "lightning": "full",
+      "luts": "3 taps"
+    },
+    "T2M": {
+      "clouds": "2-layer textured dome",
+      "cloudShadow": "512^2",
+      "riverFog": "analytic height fog",
+      "rain": "streaks (60 % count) + splashes 10 m + ripples 128^2 + lamp-streak puddles",
+      "lightning": "full (safety cap)",
+      "luts": "1 tap pre-blended"
+    },
+    "T1": {
+      "clouds": "1-layer textured dome",
+      "cloudShadow": "256^2",
+      "riverFog": "vertex shore tint",
+      "rain": "streaks (35 % count) + wet tint + lamp-streak puddles, no splashes/ripples",
+      "lightning": "sky flash + ambient only",
+      "luts": "1 tap pre-blended"
+    },
+    "T0": {
+      "note": "same as T1, clouds static"
+    }
+  }
+}
