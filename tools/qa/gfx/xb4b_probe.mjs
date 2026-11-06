@@ -79,7 +79,7 @@ if(args.includes('--contact-cpu')){
  }
  process.exit(cpuPass?0:1);
 }
-const sourceFiles=['js/gfx/shadow/csm.js','js/gfx/shadow/cache.js','js/gfx/shadow/contact.js','js/gfx/shadow/index.js','tools/qa/gfx/xb4b_probe.html','tools/qa/gfx/xb4b_probe.mjs','lib/three.module.js','lib/three.core.js'];
+const sourceFiles=['js/gfx/shadow/csm.js','js/gfx/shadow/cache.js','js/gfx/shadow/contact.js','js/gfx/shadow/index.js','js/gfx/budget.js','tools/qa/gfx/xb4b_probe.html','tools/qa/gfx/xb4b_probe.mjs','lib/three.module.js','lib/three.core.js'];
 async function hashSources(){return Object.fromEntries(await Promise.all(sourceFiles.map(async name=>[name,createHash('sha256').update(await fs.readFile(path.join(root,name))).digest('hex')])));}
 const sourceHashes=await hashSources();
 const server=http.createServer(async(req,res)=>{try{const url=new URL(req.url,'http://localhost'),file=path.resolve(root,'.'+decodeURIComponent(url.pathname));if(!file.startsWith(root))throw Error('path');const data=await fs.readFile(file);res.setHeader('Content-Type',({'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json'})[path.extname(file)]??'application/octet-stream');res.end(data);}catch{res.writeHead(404).end();}});

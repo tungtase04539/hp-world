@@ -11,6 +11,7 @@ import {contactShadowGeometry,kitShadowMaterial} from '/js/models_kit.js';
 import {cascadeLayout,fitCascade,refreshPolicy} from '/js/gfx/shadow/csm.js';
 import {isDynamicCaster} from '/js/gfx/shadow/cache.js';
 import {subsystemOf} from '/js/gfx/subsys.js';
+import {budgetFor} from '/js/gfx/budget.js';
 
 const args=new URLSearchParams(location.search),smoke=args.has('smoke');
 const renderer=new T.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});
@@ -160,7 +161,7 @@ function pathInput(s,x,seconds,withSun){
  return angle;
 }
 function scriptedPath(s,withSun){
- const dt=.1,segments=[];let x=0,seconds=0;
+ const dt=.1,segments=[],callsTotal=budgetFor(s.api.layout.profile).callsTotal;let x=0,seconds=0;
  pathInput(s,0,0,withSun);s.api.cache.invalidate();update(s);
  for(const segment of route){
   const before=s.api.cache.stats(),frames=[];
@@ -172,7 +173,12 @@ function scriptedPath(s,withSun){
   const after=s.api.cache.stats(),calls=frames.map(f=>f.shadowDrawCalls),cascades=delta(after,before);
   const summary=values=>({total:values.reduce((a,b)=>a+b,0),min:Math.min(...values),max:Math.max(...values)});
   const dynamicDrawCalls={...summary(frames.map(f=>f.dynamicDrawCalls.total)),byGroup:Object.fromEntries(casterGroups.map(g=>[g,summary(frames.map(f=>f.dynamicDrawCalls.byGroup[g]))])),byCascade:s.api.layout.live.map((_r,i)=>({total:summary(frames.map(f=>f.dynamicDrawCalls.byCascade[i].total)),byGroup:Object.fromEntries(casterGroups.map(g=>[g,summary(frames.map(f=>f.dynamicDrawCalls.byCascade[i].byGroup[g]))]))}))};
-  segments.push({name:segment.name,frames:frames.length,static:cascades.map(r=>r.static),dynamic:cascades.map(r=>r.dynamic),shadowDrawCalls:summary(calls),dynamicDrawCalls,raw:frames});
+  // callsTotal is a per-frame, whole-renderer budget. Compare per-frame
+  // shadow-only counts, never the sum of this multi-frame route to that cap.
+  // Passing this lower-bound check cannot certify the full scene budget.
+  const sorted=calls.slice().sort((a,b)=>a-b),shadowP95=sorted[Math.ceil(sorted.length*.95)-1],shadowMax=sorted.at(-1);
+  const callsBudget={callsTotal,scope:'cache shadows only; excludes main/post/contact',shadowP95,shadowMax,p95Fraction:shadowP95/callsTotal,maxFraction:shadowMax/callsTotal,framesOverBudget:calls.filter(n=>n>callsTotal).length};
+  segments.push({name:segment.name,frames:frames.length,static:cascades.map(r=>r.static),dynamic:cascades.map(r=>r.dynamic),shadowDrawCalls:summary(calls),dynamicDrawCalls,callsBudget,raw:frames});
  }
  return {withSun,dt,sunStepDeg:1.1,sunStepEveryS:10,segments,pass:segments.every(seg=>seg.dynamic.every((n,i)=>n===(s.api.layout.dynamicPass&&i<s.api.layout.live.length?seg.frames:0))&&seg.raw.every(f=>f.dynamicDrawCalls.total<=f.shadowDrawCalls&&f.dynamicDrawCalls.total===Object.values(f.dynamicDrawCalls.byGroup).reduce((a,b)=>a+b,0)&&f.dynamicDrawCalls.total===f.dynamicDrawCalls.byCascade.reduce((a,b)=>a+b.total,0)))};
 }

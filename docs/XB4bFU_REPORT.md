@@ -1,12 +1,17 @@
-# XB4bFU — polish, kiểm tra đuôi CPU và chi phí shadow calls (2026-11-06)
+# XB4bFU — vòng sửa phạm vi XB4bFUF (2026-11-06)
 
-Đã giới hạn scan contact ở 32 ứng viên/call, giữ kết quả hội tụ byte-identical, bổ sung culling động theo light-space và bảng đếm theo nhóm, cập nhật checklist XB4H và hợp đồng cut còn thiếu. **Cổng CPU 99,99% chưa đạt: T3/props, T2/props, T1/props.** Cổng nested còn 1 failure thêm theo tên. Không nhận trần 0,3 ms mỗi call đã đạt và không quy toàn bộ đỉnh cho OS/GC.
+**Chưa hoàn thành khôi phục `cache.js`: hộp thiếu bản gốc `noibo`.** Snapshot đầu vào là `aca6b6bc3ee7adb9f4b3ab4ebbf5b5604f118fda` (nội dung XB4bFU); lúc nhận repo, Git chỉ có một commit, không có ref `noibo`, commit `65db57b33b75530bcdcc99b025c5d8d422e62c26` của primer hoặc object không được tham chiếu. Đính kèm chỉ có primer và XD6, không có cache gốc/patch XB4bFU. `git diff noibo -- js/gfx/shadow/cache.js` và `git diff --stat noibo` hiện lỗi ref, không phải diff rỗng. Đã yêu cầu đường dẫn nguồn gốc bất đồng bộ; không dựng lịch sử hoặc đoán nội dung để nhận byte-identical.
 
-Base nội dung là snapshot một commit `f9b9906e93018198fae6b7728f16e17146cb19bf`; không có ref `noibo` hay lịch sử XB4b. Hai precondition được chạy trước thay đổi và đều PASS: `grep -q "export function createContactShadows" js/gfx/shadow/contact.js` và `test -f docs/XB4b_REPORT.md`. Primer đã đọc đầu tiên. Không cài gói, không assets game, không mạng ngoài loopback, không push, không sub-agent. Chromium/SwiftShader chỉ dùng scene tổng hợp và số đếm.
+Đã giữ scan contact **32**, bỏ bảy test chỉ dành cho cull, chuyển thiết kế cull thành **RECOMMENDATION — NOT IMPLEMENTED trong phạm vi được chấp nhận** của XB4H/XB10 và bổ sung đối chiếu `budgetFor(profile).callsTotal` trong probe. Phần cull vượt phạm vi **vẫn còn trong snapshot đầu vào và chưa được gỡ khi thiếu bản gốc**; vòng này chưa sửa `cache.js`. Không coi sửa tài liệu là đã sửa xong runtime. Không còn chấp nhận lập luận của báo cáo trước rằng item 3 cho phép ngoại lệ allowlist.
 
-Bằng chứng nằm tại `/work/evidence/xb4bfu/`, gồm raw gzip, script tái lập, source hashes, ảnh, log, đối chứng suite và ghi chú tiến độ. Phạm vi có mâu thuẫn trong đề: `cache.js` và báo cáo mới không nằm trong câu allowlist, nhưng được nêu đích danh bởi mục 3 và acceptance. Hai yêu cầu cụ thể đó được coi là ngoại lệ; không sửa tệp nào khác ngoài danh sách và hai đích này.
+**Cổng CPU 99,99% vẫn chưa đạt trên T3/props, T2/props, T1/props.** Giữ nguyên số đo CPU XB4bFU ở §1; không đo lại hoặc đổi cách tính để nhận trần 0,3 ms đã đạt. Checklist XB4H và bẫy stale-static giữ trong `docs/gfx/XB4b_SHADOWS.md`.
 
-## 1. Contact: pha, đối chứng và cổng CPU
+Bằng chứng mới ở `/work/evidence/xb4bfuf/`; `input.json` giữ snapshot/hashes, `missing_noibo.json` giữ lỗi đối chiếu gốc. Các đường `/work/evidence/xb4bfu/` trong §1 là bằng chứng lịch sử của lượt XB4bFU, không được đính kèm lại trong hộp này. Đọc primer đầu tiên; không cài gói, không push, không sub-agent. Chỉ dùng loopback và một Chromium/SwiftShader mỗi lúc cho kiểm chức năng/số đếm, không kết luận hiệu năng GPU.
+
+## 1. Contact: giữ nguyên số đo CPU lịch sử của XB4bFU
+
+`contact.js` nguyên byte so snapshot đầu vào, gồm `cursor+32`. Các bảng dưới đây giữ nguyên kết quả đã báo cáo của XB4bFU; từ “base/final” trong phần này chỉ cặp benchmark lịch sử ấy, không phải một phép đo CPU mới của XB4bFUF.
+
 
 Mỗi case dùng một tiến trình Node mới: 10.000 props hoặc 1.000 actor branches, 65.536 warm calls và 32.768 mẫu. V3 dùng actor trong ô ±54 m để lấp cap cả T1/T2M; v1/v2 dùng±90m và có thể chưa lấp cap, nên cột active được giữ rõ và không so trực tiếp mean khác input. Props vẫn trong ô ±90 m. Camera đổi giữa hai origin cách 6 m mỗi 512 calls, đủ cho cả roster 128-slice và 32-slice hội tụ. `world.surfaceY` không được cấp trong micro-benchmark này. Mỗi raw row giữ `call,cpuMs,wallMs,refreshSlice,phase,scanned,active,refreshStarted`; không bỏ, winsorize hay lấy trung bình theo batch. R = lời gọi thật sự scan ít nhất một ứng viên; NR = không scan, gồm follow/noop. `commit+follow` là lời gọi đổi front roster; `scan+follow` chưa commit. Cờ pha lấy từ chênh lệch `stats()` ngoài khoảng đo.
 
@@ -146,109 +151,109 @@ node tools/qa/gfx/xb4b_probe.mjs --contact-cpu --out /work/evidence/xb4bfu/cpu_f
 
 Runner hiện trả exit1 nếu gate p99/coverage của workload FAIL (control được giữ riêng), nhưng vẫn ghi đủ mọi case/control. Các lượt collection ban đầu chạy trước khi bổ sung exit-code này có thể thoát0; `contact_cpu.json.pass` và các cột FAIL vẫn là kết quả đo, không phải PASS ngầm.
 
-## 2. Culling động và số draw calls
+## 2. Dynamic draw calls và nguồn cache
 
-Cache giữ một roster động nội bộ để không duyệt toàn bộ static records cho mỗi cascade. Mỗi update tính world sphere một lần/caster; sphere instance/batch riêng được tính lại khi buffer identity/upload-version/count đổi, skin tính lại theo pose. Không sửa owner sphere, instance buffers hoặc texture XB3. `frustumCulled=false` giữ quyền opt-out của caller. Trước mỗi live draw, proxy được kiểm theo receiver far + margin bảo thủ + caster radius, rồi 6 plane của light camera đã cache. Margin bao toàn bộ light box đã cấp phát, kể cả upstream caster-depth, camera travel và aerial; không cắt ngắn bằng một khoảng cách receiver tùy ý. Candidate fit chưa refresh không được dùng để cull. Static membership/invalidation, dynamic pass count, programs, sampler và API giữ nguyên.
+Item 3 là **MEASURE ONLY**. Frustum/distance cull chỉ là khuyến nghị cho XB4H/XB10 trong mục “Still open” của API docs, gồm retained map fit, margin cho caster upstream/aerial và stale-instance-bounds. Không dùng bảng giảm calls của candidate cull cũ làm baseline đã được chấp nhận.
 
-Probe dùng delta `renderer.info.render.calls` trong before/after draw callbacks của từng proxy, giữ callback gốc/BatchedMesh handler. Raw path frame có `dynamicDrawCalls.byGroup` và `byCascade`; tổng nhóm/cascade được assert bằng tổng dynamic và không vượt tổng cache. Cùng scene/schedule của XB4b: dt0,1s, đứng10s, đi bộ30s, xe máy20s; fixed sun và step1,1°/10s. Đây chỉ là **số đếm**, không phải tốc độ GPU.
+Probe giữ `dynamicDrawCalls.byGroup` cho traffic/npc/actors/marked và `byCascade` trên từng frame, với delta `renderer.info.render.calls` từ callbacks và các kiểm tổng. Lịch tổng hợp giữ dt0,1s, đứng10s, đi bộ30s, xe máy20s, fixed sun và step1,1°/10s. Kiểm `casterGroups` thêm rồi gỡ actor tagged/markDynamic riêng để không coi số0 trên route là phủ đủ hai nhóm này.
 
-| Profile | Sun | Đoạn | Total base → final | Today | Dynamic total base → final | Traffic base → final | NPC base → final | Actors / marked final |
-|---|---|---|---:|---:|---:|---:|---:|---|
-| T3 | fixed | stand | 1000 → 1000 | 891 | 1000 → 1000 | 200 → 200 | 800 → 800 | 0 / 0 |
-| T3 | fixed | walk | 3133 → 3133 | 2840 | 3062 → 3062 | 600 → 600 | 2462 → 2462 | 0 / 0 |
-| T3 | fixed | motorbike | 1285 → 1136 | 600 | 1070 → 921 | 400 → 251 | 670 → 670 | 0 / 0 |
-| T3 | step | stand | 1066 → 1066 | 891 | 1000 → 1000 | 200 → 200 | 800 → 800 | 0 / 0 |
-| T3 | step | walk | 3343 → 3343 | 2858 | 3100 → 3100 | 600 → 600 | 2500 → 2500 | 0 / 0 |
-| T3 | step | motorbike | 1299 → 1137 | 577 | 1054 → 892 | 400 → 238 | 654 → 654 | 0 / 0 |
-| T2 | fixed | stand | 1000 → 1000 | 726 | 1000 → 1000 | 200 → 200 | 800 → 800 | 0 / 0 |
-| T2 | fixed | walk | 3133 → 3133 | 2183 | 3061 → 3061 | 600 → 600 | 2461 → 2461 | 0 / 0 |
-| T2 | fixed | motorbike | 1509 → 1378 | 222 | 1293 → 1162 | 400 → 269 | 893 → 893 | 0 / 0 |
-| T2 | step | stand | 1041 → 1041 | 726 | 1000 → 1000 | 200 → 200 | 800 → 800 | 0 / 0 |
-| T2 | step | walk | 3266 → 3266 | 2171 | 3100 → 3100 | 600 → 600 | 2500 → 2500 | 0 / 0 |
-| T2 | step | motorbike | 1523 → 1386 | 217 | 1300 → 1163 | 400 → 263 | 900 → 900 | 0 / 0 |
-| T2M | fixed | stand | 0 → 0 | 726 | 0 → 0 | 0 → 0 | 0 → 0 | 0 / 0 |
-| T2M | fixed | walk | 49 → 49 | 2183 | 0 → 0 | 0 → 0 | 0 → 0 | 0 / 0 |
-| T2M | fixed | motorbike | 72 → 72 | 222 | 0 → 0 | 0 → 0 | 0 → 0 | 0 / 0 |
-| T2M | step | stand | 16 → 16 | 726 | 0 → 0 | 0 → 0 | 0 → 0 | 0 / 0 |
-| T2M | step | walk | 98 → 98 | 2171 | 0 → 0 | 0 → 0 | 0 → 0 | 0 / 0 |
-| T2M | step | motorbike | 63 → 63 | 217 | 0 → 0 | 0 → 0 | 0 → 0 | 0 / 0 |
+`callsBudget` đọc trực tiếp **`budgetFor(profile).callsTotal`**. Mỗi đoạn giữ p95/max shadow calls mỗi frame, tỷ lệ trên `callsTotal` và số frame vượt trần. Không so tổng calls của cả đoạn nhiều frame với ngân sách một frame. Shadow là phần của ngân sách tổng, chưa gồm main/post/contact: kết quả dưới trần chưa chứng minh toàn scene đạt. Không dùng counts SwiftShader làm số đo FPS/GPU.
 
-Scene này có traffic/NPC; cột actors/marked trên path bằng0 và được giữ công khai. Check `casterGroups` riêng thêm rồi gỡ một actor tagged và một caster qua `cache.markDynamic`: mỗi caster phải tăng đúng1 call/cascade, rồi trở về counts cũ, không refresh static hoặc tạo program mới. T1/T0: mọi path/caster group bằng0. T2M không có dynamic pass nên culling không đổi calls. T3/T2 giảm calls ở đoạn xe máy do instance batch đã ra khỏi light bounds; đứng/đi bộ không giảm vì caster còn phủ. NPC đã có culling trước đó nên counts không đổi. **Tổng T3/T2 vẫn có thể cao hơn today** do actors cập nhật mỗi frame; không nhận gate giảm tổng công so native đã đạt. Clear/bandwidth atlas và bounds của skin/roster thành phố cần host QA.
+<!-- XB4bFUF_DRAW_TABLE -->
+**Phép đo mới này chỉ kiểm công cụ trên cache của snapshot XB4bFU còn cull; không phải phép đo baseline noibo mà task yêu cầu.** SHA256 cache: `22ca5caf36fcdc6fcd3610d4ded413c3e52adaaee2b88e22175a7fd9dd1deefd` (trùng đầu vào). Thiếu nguồn gốc nên chưa thể gỡ cull/xác minh byte-identical; bảng dưới đây không thay thế gate đó và không chứng minh đã giảm calls so base.
 
-## 3. Probe compile và correctness
+Tổng route gồm1200 frame/profile (600 fixed +600 step), không gồm warm/initial-map setup. Cột Native today là lượt native shadow trên cùng scene, mô phỏng lịch main cap0,22s/floor0,1s với _shadowSlow=1 (chuẩn hóa TIER3), không phải số đo toàn game. Cột Dynamic/cascade là tổng call mỗi live cascade, theo thứ tự layout. Actors/marked bằng0 trên route; kiểm thêm/gỡ riêng nằm trong `checks.casterGroups`. P95/max ở bảng ngân sách tính trên1200 frame; `callsTotal` lấy từ module budget được ghi hash cùng nguồn.
 
-Lượt đang dùng: `probe_final/probe.json.gz`; renderer `ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)`; WebGL2, MSAA off,512², một browser, service workers blocked. Baseline ở `probe_base/`; JSON lớn được gzip sau khi thu thập, runner vẫn xuất JSON thường. Source hashes được giữ và phải `sourceUnchanged=true`.
+| Profile | Sun | Đoạn | Shadow total | Native today | Dynamic | Traffic | NPC | Actors | Marked | Dynamic/cascade |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---|
+| T3 | fixed | stand | 1000 | 891 | 1000 | 200 | 800 | 0 | 0 | 400/600 |
+| T3 | fixed | walk | 3133 | 2840 | 3062 | 600 | 2462 | 0 | 0 | 1262/1800 |
+| T3 | fixed | motorbike | 1136 | 600 | 921 | 251 | 670 | 0 | 0 | 157/764 |
+| T3 | step | stand | 1066 | 891 | 1000 | 200 | 800 | 0 | 0 | 400/600 |
+| T3 | step | walk | 3343 | 2858 | 3100 | 600 | 2500 | 0 | 0 | 1300/1800 |
+| T3 | step | motorbike | 1137 | 577 | 892 | 238 | 654 | 0 | 0 | 132/760 |
+| T2 | fixed | stand | 1000 | 726 | 1000 | 200 | 800 | 0 | 0 | 400/600 |
+| T2 | fixed | walk | 3133 | 2183 | 3061 | 600 | 2461 | 0 | 0 | 1261/1800 |
+| T2 | fixed | motorbike | 1378 | 222 | 1162 | 269 | 893 | 0 | 0 | 157/1005 |
+| T2 | step | stand | 1041 | 726 | 1000 | 200 | 800 | 0 | 0 | 400/600 |
+| T2 | step | walk | 3266 | 2171 | 3100 | 600 | 2500 | 0 | 0 | 1300/1800 |
+| T2 | step | motorbike | 1386 | 217 | 1163 | 263 | 900 | 0 | 0 | 132/1031 |
+| T2M | fixed | stand | 0 | 726 | 0 | 0 | 0 | 0 | 0 | 0 |
+| T2M | fixed | walk | 49 | 2183 | 0 | 0 | 0 | 0 | 0 | 0 |
+| T2M | fixed | motorbike | 72 | 222 | 0 | 0 | 0 | 0 | 0 | 0 |
+| T2M | step | stand | 16 | 726 | 0 | 0 | 0 | 0 | 0 | 0 |
+| T2M | step | walk | 98 | 2171 | 0 | 0 | 0 | 0 | 0 | 0 |
+| T2M | step | motorbike | 63 | 217 | 0 | 0 | 0 | 0 | 0 | 0 |
+| T1 | fixed | stand | 0 | 0 | 0 | 0 | 0 | 0 | 0 | — |
+| T1 | fixed | walk | 0 | 0 | 0 | 0 | 0 | 0 | 0 | — |
+| T1 | fixed | motorbike | 0 | 0 | 0 | 0 | 0 | 0 | 0 | — |
+| T1 | step | stand | 0 | 0 | 0 | 0 | 0 | 0 | 0 | — |
+| T1 | step | walk | 0 | 0 | 0 | 0 | 0 | 0 | 0 | — |
+| T1 | step | motorbike | 0 | 0 | 0 | 0 | 0 | 0 | 0 | — |
+| T0 | fixed | stand | 0 | 0 | 0 | 0 | 0 | 0 | 0 | — |
+| T0 | fixed | walk | 0 | 0 | 0 | 0 | 0 | 0 | 0 | — |
+| T0 | fixed | motorbike | 0 | 0 | 0 | 0 | 0 | 0 | 0 | — |
+| T0 | step | stand | 0 | 0 | 0 | 0 | 0 | 0 | 0 | — |
+| T0 | step | walk | 0 | 0 | 0 | 0 | 0 | 0 | 0 | — |
+| T0 | step | motorbike | 0 | 0 | 0 | 0 | 0 | 0 | 0 | — |
 
-| Profile | Programs warm | Late | Page / shader / HTTP / request errors | Shadow samplers / cap | Contact added |
-|---|---:|---:|---|---|---:|
-| T3 | 12 | 0 | 0 / 0 / 0 / 0 | 4 / 4 | 0 |
-| T2 | 12 | 0 | 0 / 0 / 0 / 0 | 3 / 3 | 0 |
-| T2M | 11 | 0 | 0 / 0 / 0 / 0 | 1 / 1 | 0 |
-| T1 | 8 | 0 | 0 / 0 / 0 / 0 | 0 / 0 | 0 |
-| T0 | 8 | 0 | 0 / 0 / 0 / 0 | 0 / 0 | 0 |
+| Profile | Frames | callsTotal | Shadow p95 | Shadow max | p95/cap % | max/cap % | Frames vượt |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| T3 | 1200 | 650 | 11 | 78 | 1.69 | 12.00 | 0 |
+| T2 | 1200 | 500 | 11 | 52 | 2.20 | 10.40 | 0 |
+| T2M | 1200 | 260 | 0 | 17 | 0.00 | 6.54 | 0 |
+| T1 | 1200 | 180 | 0 | 0 | 0.00 | 0.00 | 0 |
+| T0 | 1200 | 120 | 0 | 0 | 0.00 | 0.00 | 0 |
+<!-- /XB4bFUF_DRAW_TABLE -->
 
-| Profile | Depth m | Accepted / excluded | Matched | Agreement % | Pass |
-|---|---:|---|---:|---:|---|
-| T3 | 20 | 116 / 5 | 116 | 100.000 | True |
-| T3 | 80 | 115 / 6 | 114 | 99.130 | True |
-| T3 | 200 | 99 / 22 | 99 | 100.000 | True |
-| T2 | 20 | 116 / 5 | 115 | 99.138 | True |
-| T2 | 80 | 106 / 15 | 103 | 97.170 | True |
-| T2M | 20 | 121 / 0 | 121 | 100.000 | True |
+## 3. Probe năm profile
 
-Các bước rotate/actor move/soft/aerial/ground đều 0 new programs sau warm; contact không thêm chương trình `hp-kit-shadow`. Ray/receiver agreement, seam, 24 bước xoay,0,3 texel shift, actor/contact motion, scripted paths và đối chiếu lịch static/native đều PASS ở profile áp dụng. T2M giữ actor khỏi static map; T1 contact-only, T0 không contact/map mới. Ảnh `probe_final/T*_contact.png` là scene tổng hợp; không dùng để nhận look/assets/GPU thành phố. Dữ liệu điểm/ray/seam/pixel delta và per-frame counts đều có trong JSON, không chỉ bảng rút gọn.
+<!-- XB4bFUF_PROBE_TABLE -->
+Chạy lại đủ5 profile trong một browser, WebGL2/SwiftShader512², MSAA off, service workers blocked. Renderer: `ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)`. Probe exit0, functional pass=True, `sourceUnchanged=true`. Page/shader/HTTP/request errors: **0/0/0/0**. Bảng ghi số **program mới** sau warm; warm vẫn có các program được sử dụng.
 
-```sh
-node tools/qa/gfx/xb4b_probe.mjs --out /work/evidence/xb4bfu/probe_final
-```
+| Profile | Warm programs | Late programs | Samplers/cap | Contact added | Functional pass |
+|---|---:|---:|---|---:|---|
+| T3 | 12 | 0 | 4/4 | 0 | True |
+| T2 | 12 | 0 | 3/3 | 0 | True |
+| T2M | 11 | 0 | 1/1 | 0 | True |
+| T1 | 8 | 0 | 0/0 | 0 | True |
+| T0 | 8 | 0 | 0/0 | 0 | True |
+
+Bằng chứng mới: `probe/probe.json.gz`, `probe/console.json`, năm ảnh `probe/T*_contact.png`, `probe_analysis.json` và `analyze_probe.py` dưới `/work/evidence/xb4bfuf/`. Audit đọc lại raw và kiểm tổng nhóm/cascade, p95/max/tỷ lệ và frame vượt `callsTotal`, không tin riêng các summary đã ghi. Correctness/ray, seams, stability, dynamic/contact motion, group checks và lịch static/native được probe kiểm ở các profile áp dụng. Đây là scene tổng hợp và nguồn cache còn vượt phạm vi; không chứng minh GPU/look/thành phố hoặc đã đạt khôi phục noibo.
+<!-- /XB4bFUF_PROBE_TABLE -->
 
 ## 4. XB3 cut — still open theo contract gate
 
 Không tạo `cut.js`. `docs/gfx/XB3_MATERIALS.md` mô tả low-level `createPool` và layer table8row, nhưng không công bố đường public từ `library,poolKey` tới colour array texture và layer-table texture thực tế của pool đó. `place`/`info().pools` là metadata; `maskArray` chỉ trả mask. Thiếu cả binding identity/lifetime qua acquire/release/dispose và đường warm registration/lifetime của adapter Mesh/InstancedMesh/BatchedMesh; `registerWarm` chỉ là callback được inject vào constructor. Phần “Still open — XB3 cut depth contract” trong API ghi chính xác các thiếu hụt này, không đặt tên getter tưởng tượng hoặc đọc private uniforms. Zero late-program ở trên chỉ kiểm opaque/token path; XB3 cut vẫn cast solid, chưa được nhận alpha-tested depth đúng.
 
-## 5. Tests, exports và phạm vi
+## 5. Kiểm thử và phạm vi
 
 ```sh
 node --import ./tests/net/register.mjs --test tests/gfx_xb4b*.test.mjs
-node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/*.test.mjs
+node --import ./tests/net/register.mjs --test --test-concurrency=1 --test-timeout=90000 <root hoặc nested test files>
 node tools/waterbfs.mjs
+node tools/qa/gfx/xb4b_probe.mjs --out /work/evidence/xb4bfuf/probe
 ```
 
-Shadow:28/28 PASS,0fail, 0.775s (<90s). Chín test mới có scan convergence/tie/front tracking và culling per-cascade/retained fit/upstream/aerial, stale instance/batch bounds + buffer/count changes, skin pose, opt-out/visibility và không tính bounds động vô ích trên T2M. Red-before logs được giữ. Water base/final đều5/5; ảnh cuối ở `water_final/water_debug.png`.
+<!-- XB4bFUF_TEST_TABLE -->
+Shadow **21/21 PASS**,0fail,0.723s (<90s). Water base/final **5/5**,exit0; ảnh giữ tại `water_base/water_debug.png` và `water_final/water_debug.png`.
 
 | Nhóm/tree | Tests | Pass | Fail | Cancel | Skip | TODO | Duration s |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Root/base | 2138 | 2080 | 18 | 0 | 40 | 0 | 574.445 |
-| Root/final | 2147 | 2089 | 18 | 0 | 40 | 0 | 551.382 |
-| Nested/base | 2569 | 2455 | 26 | 1 | 80 | 7 | 1037.356 |
-| Nested/final | 2569 | 2454 | 27 | 1 | 80 | 7 | 1020.544 |
-| Nested/final-initial (giữ cả lỗi) | 2569 | 2454 | 27 | 1 | 80 | 7 | 1048.638 |
+| root/base | 2147 | 2089 | 18 | 0 | 40 | 0 | 558.537 |
+| root/final | 2140 | 2082 | 18 | 0 | 40 | 0 | 458.968 |
+| nested/base | 2569 | 2455 | 26 | 1 | 80 | 7 | 943.241 |
+| nested/final | 2569 | 2455 | 26 | 1 | 80 | 7 | 955.814 |
 
-Root: 0 lỗi mới theo tên, 0 test mất, 9 test mới. Nested: 1 lỗi mới theo tên, 0 test mất. Đối chiếu dùng tên test, kể cả file-level startup failures, không chỉ trừ tổng fail. Các lỗi đã có trên base do thiếu dependency/asset/Git input và assertion có sẵn được giữ trong `suite_comparison.json`; không cài gói để che chúng. Lượt bổ sung đầu bị kẹt trên base trong `tests/net/interior_lifecycle.test.mjs`, được dừng sau hơn4 phút và giữ tại `tests_nested_base_initial_hang.txt`; không sửa mã lifecycle ngoài phạm vi. Nested suite được chạy riêng trên worktree base nội dung và tree final, cùng loader/concurrency1 và `--test-timeout=90000`, để bao hết 361 tệp trong các thư mục con của `tests/` ngoài root.
+Lỗi mới theo tên: root **0**, nested **0**. Root mất đúng7 test cull; nested mất0 test. Không thêm test. Base ở clone `aca6b6b`, final ở `/work/repo`, cùng Node/loader/concurrency1/timeout90s, chạy tuần tự; không chạy suite lại để chọn một lượt đẹp. Log `.tap` của runner này chứa reporter spec mặc định của Node; comparator đọc từng kết quả trước summary và chuẩn hóa đường dẫn hai cây. File-level startup failures và cancel được giữ theo tên, TODO không bị coi là regression.
 
-Lượt nested final đầu có thêm1 failure theo tên: `ROADS_DT thật: dựng lưới ≤150ms` (base134,909ms CPU, final194,990ms). Không sửa hoặc nới test đó. Test, loader, helper CPU, `roadprobe.js`, `xsection.js` và `mapdata.js` giữ cùng SHA256; test này không import shadow. Đối chứng3 cặp được chạy tuần tự và yên sau root suite:
+Lệnh với danh sách test đầy đủ, exit/duration và raw logs có trong `base_suite_meta.json`, `final_suite_meta.json`, `base_{root,nested}.tap`, `final_{root,nested}.tap`; so tên ở `suite_comparison.json`. Gate không có regression so snapshot được đánh giá riêng với gate khôi phục noibo đang bị chặn.
+<!-- /XB4bFUF_TEST_TABLE -->
 
-| Lượt đối chứng | Base CPU build ms / exit | Final CPU build ms / exit |
-|---|---|---|
-| 1 | 121.746 / 0 | 205.730 / 1 |
-| 2 | 122.725 / 0 | 121.830 / 0 |
-| 3 | 122.016 / 0 | 149.743 / 0 |
+Snapshot không có `node_modules/` hoặc `server/node_modules/`; không cài dependency. Các test cần dependency/asset/Git inputs không được nhận đã đạt. `server/test/` không chạy vì thiếu dependency. Lượt XB4bFU trước từng có failure mới nametag/avatar và timing ROADS_DT; những kết quả lịch sử đó không được đổi thành PASS hoặc gán chắc cho OS/GC. Kết quả vòng này phải dựa trên cặp đối chứng mới.
 
-Một retake sau đối chứng bị SIGTERM (tool exit143) sau1006 test records, trước summary; nguồn tín hiệu chưa rõ. Log dở `tests_nested_final_repeat_aborted.txt` và metadata được giữ, không tính là PASS hoặc một suite hoàn tất. Retake được khởi chạy lại và theo dõi tới summary; bảng giữ cả hai lượt final đầy đủ, không thay PASS cho failure trong log đầu. Chi tiết ở `suite_nested_comparison_initial.json`, `road_control/summary.json` và các log đi kèm. Chỉ dùng kết quả đối chiếu thực tế trong `suite_nested_comparison.json` cho cổng lượt cuối; giới hạn timing của test cũ vẫn được công khai. `server/test/` cần dependency không được cấp trong hộp; không cài hoặc nhận đã chạy nhóm đó.
+Vòng sửa chỉ dùng allowlist XB4bFUF; `KNOWLEDGE.md` chỉ đổi section `## XB4bFU`. `contact.js`, `csm.js`, `index.js` giữ byte snapshot; bảy test cull bị xóa, hai test contact convergence/tie/front tracking giữ nguyên. Không sửa shader/vendor/budget/material source, dependency, asset, symlink hoặc cấu hình bị cấm. `docs/XB4b_REPORT.md` ngoài allowlist nên giữ nguyên; dòng giới thiệu cull trong báo cáo lịch sử đó bị thay thế bởi trạng thái của báo cáo này.
 
-Gate nested cuối **chưa đạt**: `0 cấp phát mỗi khung ở vòng nóng (96 người đi trong đám đông dày) — nametags.js và remote_avatars.js` FAIL, đo 333,6 B/frame so ngưỡng 64 (base 31,573; final đầy đủ đầu 34,960 đều PASS). `ROADS_DT` trong lượt cuối PASS 143,576 ms CPU. Hai cặp đối chứng nametag định trước được chạy sau benchmark CPU:
+Chưa có bằng chứng `cache.js` byte-identical noibo hoặc `git diff --stat noibo` đúng scope. Thiếu nguồn gốc là chặn trực tiếp của XB4bFUF, không phải lý do để coi runtime cull được phép. Các việc còn mở của XB4bFU: CPU coverage T3/T2/T1 props; bộ7 PROVIDES nguyên văn không được gửi; XB3 cut contract; QA tích hợp/assets/GPU của XB4H. Checklist XB4H và cảnh báo static transform/compaction còn nguyên.
 
-| Đối chứng nametag | Base B/frame / exit | Final B/frame / exit |
-|---|---|---|
-| 1 | 28.213 / 0 | 30.427 / 0 |
-| 2 | 29.413 / 0 | 333.253 / 1 |
-
-SHA256 của test, helper, loader, hai module nametag/avatar, constants/quant và vendor Three đều trùng base/final; không module shadow nào được nối vào game. Lỗi cấp phát vẫn tái hiện ở một lượt final cô lập, nên không gọi toàn bộ suite đạt hoặc quy chắc cho nhiễu. Giữ `nametags_control/summary.json` cùng mọi log; không sửa test hay runtime nametag ngoài allowlist và không chạy lại cả suite để chọn một lượt đẹp.
-
-`verification.json` kiểm cả9 khai báo export/signature giữ nguyên từng dòng; `csm.js` và `index.js` giữ nguyên byte. `stats()`/`info()` và các method trả về không thêm field public; culling/telemetry dùng state nội bộ hoặc probe. **Bảy regex PROVIDES nguyên văn không có trong snapshot/attachment**: báo cáo cũ chỉ tham chiếu `spec_provides.txt` ngoài repo. Đã yêu cầu các dòng nguyên văn bất đồng bộ; không tự tạo7 regex thay thế rồi nhận là bộ gốc. Giữ9 declaration là kiểm độc lập mạnh về symbol, nhưng lượt chạy đúng literal7 regex còn cần bộ gốc.
-
-`KNOWLEDGE.md` giữ nguyên prefix base, chỉ append một section `## XB4bFU (2026-11-06)` cuối tệp. API docs có checklist XB4H đánh số với symbol chính xác và bẫy stale static shadow. Không sửa shader/vendor/budget/material source, dependency, asset, symlink hoặc các tệp cấu hình bị cấm. Diff chỉ có contact/cache,2 test mới,2 probe files,2 tài liệu XB4b, report mới và KNOWLEDGE; hai ngoại lệ phạm vi được giải thích ở đầu. Commit tiếng Việt với trailer đúng yêu cầu; không push.
-
-Còn mở: coverage CPU T3/props, T2/props, T1/props; gate nested có 1 failure thêm theo tên; bộ7 PROVIDES nguyên văn; hợp đồng XB3 cut (defer hợp lệ theo đề); QA look/GPU/scene thật của XB4H. Không dùng SwiftShader timing làm bằng chứng hiệu năng.
-
-STATUS: PARTIAL
+STATUS: NO-GO
