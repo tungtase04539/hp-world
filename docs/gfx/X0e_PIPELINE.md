@@ -1,0 +1,190 @@
+# X0e — KTX2 texture pipeline
+
+The game does not import these modules. XB3 supplies the opt-in material integration later. Sources stay unchanged; processed PNGs, QC, contacts and KTX2 outputs belong outside the code checkout. The encoder is the unmodified Apache-2.0 basis_universal `v1_50_0_2` release, commit `b76a431c6a39c07fe8bb2edf1cbf44781150ed6b`. Its licences, upstream path map, hashes and used API are in `tools/vendor/basis/VENDOR.json`. Upstream has no NOTICE. Encoder tools are excluded from Pages.
+
+## Policy and processing
+
+`tools/gfx/tex_rules.json` is the policy source. It holds class tokens, explicit XD2 class mappings, XD1 overrides, hero rules, processing radii, encoding parameters, runtime worker/anisotropy policy and quality gates. `js/gfx/budget.js` supplies every resolution and memory allowance. Tools import that table; no second budget table exists.
+
+XD1 overrides matching token keys: `roughness → rough`, `metalness → metal`, `normalStrength → nrm`; its dark/light albedo colours supply the sRGB luminance bounds. Height gain remains XD5 where XD1 supplies no gain. The explicit XD1 hero aliases are `wall.stucco_french → wall.stucco`, `ground.stone_paving → ground.stone`, and `wall.mould_trim → trim.sheet`; these supplement the five XD5 id prefixes. The rule therefore also recognises corresponding XD2 materials. It deliberately promotes more materials than the prefix list alone.
+
+Processing uses Float32 linear RGB planes:
+
+1. Half-offset on the enabled axes; feather the seam cross over 128 px at 2048; blend tangent patches at two scales; remap their histograms. `tiling: true` repeats U/V, `"u"` repeats U only, and false repeats neither. QC compares seam p95 against interior p95 and refuses a ratio above 1.5. A final seam check after de-lighting prevents plane removal from opening an edge again.
+2. Remove a fitted luminance plane on top-view ground. Divide by the Gaussian low-pass at sigma 256 px, retaining 15% of that lighting. Three variance-matched box convolutions approximate the Gaussian in linear light. Apply a single exposure scale where the mean lies outside the class range, then clamp luminance and log the percentage. Designed decals, masks, posters, cut atlases and cards retain their lighting and RGB; their range check is a report only. Dark cutout voids retain their luminance during de-lighting.
+3. Height is luminance minus the Gaussian at sigma 24 px, times `hgt`; invert the classes listed in the rules. Apply Sobel times `nrm`.
+4. Estimate AO with eight height horizons at distances 1, half-radius and radius 16 px; scale all spatial radii with the source resolution. Roughness is `lerp(rough[0], rough[1], 1 − AO)`.
+5. The rust/paint detector uses saturation above 0.25 and hue 10–40 degrees for the specified metal classes. Alpha stores class metalness reduced by that detector.
+6. Detect neutral, low-variance trim separators near nominal strip boundaries, retain measured pixel bounds and normalised inset bounds, and inset 6 px at 2048. Detection failure emits `STRIP_NOMINAL_FALLBACK`; missing authored strip counts emit `NO_NOMINAL_STRIPS` rather than inventing counts.
+
+All spatial numbers above come from the rules. QC records before/after seams, gradient, exposure/clamps, alpha coverage/meaning, measured strips and CPU stage times. `seam_reject` and `quality_reject` rows never enter the output manifest.
+
+## Packing contract for XB3 and XB2
+
+| Map | RGB / RGBA channels | Encoding | Transfer |
+|---|---|---|---|
+| `albedo` | RGB colour; A according to `alphaMeaning` | ETC1S + BasisLZ | sRGB RGB, linear A |
+| `nrao` | R = normal X, G = normal Y, B = roughness, A = AO | UASTC + RDO + Zstandard | linear |
+| `mask` | R copied into RGB; opaque A | ETC1S + BasisLZ | linear |
+
+Normal X/Y are stored as `n * 0.5 + 0.5`. Reconstruct Z as `sqrt(max(0, 1 − x*x − y*y))`. Tangent +X points right; OpenGL tangent +Y points towards image row zero. The encoder's normal-map and renormalisation modes are never used: B/A carry numeric material data. Resizing keeps RGB and AO independent, so AO never acts as alpha coverage during filtering.
+
+`alphaMeaning` is `cutout`, `metalMask`, `coverage` or `none`. PNG alpha takes precedence over a metal mask; `alphaFromDark` uses de-lit luminance below 0.12. A cutout that also requests metal masking retains constant class metalness and logs `CUTOUT_KEEPS_CLASS_METAL`. XB3 must branch on the meaning, never treat metal alpha as opacity. Decals have no `nrao`; their RGB is premultiplied in linear light before sRGB encoding. The DFD premultiplication flag is annotated because this encoder exposes no setter for that metadata. Set the consuming material's premultiplied-alpha blending appropriately.
+
+FULL and LITE are independently encoded from resized processed pixels; LITE is never transcoded from FULL. Colour resizes integrate in linear light; numeric maps use Lanczos with AO separated. Encoder mips use the Lanczos3 filter down to 1×1. Its wrapping setter is global: U-only images use clamped mip filtering after their U boundary has been repaired, preserving the V edge of the sheet.
+
+ETC1S uses compression level 1 for opaque colour, 4 when alpha is present, and 2 for masks; UASTC uses level 2, RDO lambda 0.05 and dictionary 4096. Quality gates at mip 0 and mip 2 use the game's runtime transcoder in Node. Opaque albedo requires luma PSNR ≥32 dB; decals ≥30 dB and alpha-0.5 coverage mismatch ≤1%; masks ≥34 dB. `nrao` requires mean normal angle ≤3°, p99 ≤12°, roughness/AO PSNR ≥36 dB. Cutouts also require coverage mismatch ≤1%. Thresholds are never adjusted automatically. The GPU probe applies the required 45 dB gate to all four RGBA channels and reports RGB and alpha PSNR separately. It additionally checks alpha-0.5 coverage within 1%. ETC1S-to-BC7 alpha interpolation can differ from direct RGBA32 decoding near soft edges; any case below 45 dB remains a failed gate in the evidence and report.
+
+## Resolution and residency
+
+This table is rendered from the owner budget in the report; the values here describe its current policy, not a second implementation source.
+
+| Profile | File | Material long edge | Hero long edge | `gfx2TexMiB` |
+|---|---|---:|---:|---:|
+| T3 | FULL | 1024 | 2048 | 384 |
+| T2 | FULL | 1024 | 1024, drop FULL mip 0 | 256 |
+| T2M | LITE | 512 | 1024 | 96 |
+| T1 | LITE | per-row `lite`: 512 or 256 | treated as normal | 48 |
+| T0 | LITE | 256 | treated as normal | 16 |
+
+No upscale; retain the aspect ratio and drop whole mip levels. A mask uses one smaller size. Decals, posters and cards have no hero promotion. The T2 hero tradeoff downloads the 2048 FULL file and discards its top level before upload; the report measures sample level payloads and estimates the hero-list download cost.
+
+`tex_budget.mjs` reports both desktop BC7 and phone ASTC/ETC2 caps for every profile. Its 40-material + 20-decal/poster worst case is a stress selection, not a claim all textures fit concurrently. It exits non-zero above the owner budget and reports the extra mip reduction that fits. XB3 must test its actual resident cell set with one `fitsBudget(rows, profile, caps, budget)` call.
+
+## Runtime API
+
+```js
+import { BUDGET } from './budget.js';
+import { createTextureSystem } from './textures.js';
+// policy is supplied by XB3 from the sizes/runtime sections of tex_rules.json.
+const budget = { profiles: BUDGET, rules: policy };
+const tex = createTextureSystem({ renderer, profile: 'T2', budget, manifest });
+await tex.ready;
+const colour = await tex.load('XD5/wall_plaster_white_a', 'albedo');
+const array = await tex.loadArray(rowsForOneCompatibleClass, 'nrao');
+tex.stats();
+tex.info();
+// End of cell/system lifetime:
+tex.dispose();
+```
+
+`manifest` may be an object or a same-origin URL; rows can also be passed directly to `load`. Pure helpers accept the same budget context. `pickVariant` also accepts the owner profile table alone for consumers that need no runtime worker policy. Runtime imports are restricted to Three and `js/gfx`; policy is injected, so the browser never reads tooling files. The default transcoder URL is module-relative and retains a Pages base path. Manifest file hashes are appended to texture URLs to keep immutable caches distinct across revisions. Imports are inert. Creation initialises one KTX2Loader; its workers do all transcoding. Worker limits and anisotropy come from policy. Linux capability filtering in the vendored loader can disable software-emulated ASTC/ETC; `info().caps` reports the effective choices.
+
+`loadArray` requires equal map kind, target enum, dimensions, mip count and wrap. It copies each mip into layer order and disposes its temporary individual textures. Independent `load` results stay resident separately. Each worker receives its own copied input buffer, preserving FileLoader cache and network buffer ownership. Residency counts actual mip bytes and validates them against block rounding and depth. Dispose releases owned textures/workers and removes only its own `window.__hp.gfx.tex` diagnostic key.
+
+## Catalogues, output and cache
+
+Adapters cover XD5's object index/material/decal tables, XD2-f123's token/image index, XD2-f456's token references, the array index of xd2-f789, and XD2-F10-12's image index plus textcheck records. Kind mappings follow the task; XD5 material rows with authored strips become trims. Concept images, `img/raw`, `img/rejected` and unindexed images are excluded. Dimensions, alpha presence and source SHA-256 originate in `listing.json`; size disagreement is a refusal. Every listing PNG is represented by an accepted row or a reasoned exclusion, including a refusal with a machine code.
+
+Visual text checks are mandatory. Accepted records are reduced to author/date/result tags. A plain `status: ok` is insufficient. The attached xd2-f789 index has no visual text check record; its texture rows are refused as `NO_VISUAL_CHECK`. The host must supply the original check record, then rerun; no waiver is encoded. The adapter accepts `qc/textcheck.json` keyed by local image id, with `{ "by": "Claude Design", "at": "YYYY-MM-DD", "result": "pass" }` backed by that original record, or the existing per-row/package index check fields. An unrecognised historical QA schema needs an explicit adapter mapping after its original file is available. Some XD2 trim indexes omit authored strip counts and need XB2's bounds before strip-specific use.
+
+The worker pool counts a 286 MiB encoder heap, Float32 working planes, the runtime decoder and headroom. Default jobs are `min(4, cpus−1)` capped by available memory. Cache keys include source hash, all row parameters, rules, the owner budget, tooling source and encoder identity. Each source is hashed and its PNG metadata checked again at run time. Write temporary files and atomically rename; a row cache is committed only after all FULL/LITE maps verify. On resume, validate hashes of all cached outputs. Targeted reruns preserve other rows only when their cache remains valid under the current tools/rules.
+
+Output layout:
+
+```text
+<out>/assets/gfx/tex/<lowercase-pkg>/<id>.<albedo|nrao|mask>.ktx2
+<out>/assets_lite/gfx/tex/<lowercase-pkg>/<id>.<albedo|nrao|mask>.ktx2
+<out>/textures_manifest.json
+<out>/processed/<pkg>/<id>.<map>.png
+<out>/qc/<pkg>/<id>.json
+<out>/contacts/<pkg>_<id>.png
+<out>/.cache/<pkg>/<id>.json
+<out>/samples_table.json
+```
+
+Contacts show source / processed albedo / reconstructed normal on the first row; roughness / AO / decoded colour on the second; a 2×2 repeat below for tiling rows. Metal-mask alpha is data and is displayed as opaque RGB in these previews. Coverage/cutout and premultiplied decals are composed in linear light over the grey contact background; the stored PNG channels are unchanged. Raw PNG viewers may instead treat numeric alpha as opacity. PNGs are evidence only. Never copy them into code or asset-storage publication.
+
+Content manifest version 1:
+
+```json
+{
+  "version": 1,
+  "rulesHash": "sha256-of-canonical-rules",
+  "encoder": { "tag": "v1_50_0_2", "sha256": "encoder-wasm-sha256" },
+  "files": [{ "path": "assets/gfx/tex/xd5/example.albedo.ktx2", "bytes": 123, "sha256": "file-sha256" }],
+  "rows": [{
+    "uid": "XD5/example", "kind": "mat", "class": "wall.plaster",
+    "tiling": true, "tileM": 2, "hero": false, "lite": 512,
+    "alphaMeaning": "none",
+    "maps": { "albedo": {
+      "full": "assets/gfx/tex/xd5/example.albedo.ktx2",
+      "lite": "assets_lite/gfx/tex/xd5/example.albedo.ktx2",
+      "w": 1024, "h": 1024, "levels": 11, "layers": 1
+    } },
+    "provenance": { "source": "ai:gpt-image-2.5-sunburst", "ledgerTag": "bulk:example",
+      "visualTextCheck": { "by": "Claude Design", "at": "2026-11-05", "result": "pass" } }
+  }]
+}
+```
+
+`files` must include both variants. Map dimensions/mip count describe FULL; derive LITE through policy. Optional `strips` retains the measured original pixel boundaries and normalised inset coordinates. `lite` preserves the authored T1 limit; absence falls back to class policy. No `meaning` or `desc` is published.
+
+## Commands and host runbook
+
+Local generated-image tests require only the prebuilt dependencies:
+
+```sh
+node --import ./tests/net/register.mjs --test tests/gfx_ktx2*.test.mjs
+node tools/gfx/texproc.mjs --row example --catalog normalised.json --src-root source --out processed --size 1024
+node tools/gfx/ktx2_pack.mjs --in processed.png --kind albedo --out example.albedo.ktx2
+node tools/gfx/ktx2_pack.mjs --array XD5/a XD5/b --catalog normalised.json --processed-root output/processed --kind nrao --out class.nrao.ktx2
+node tools/gfx/ktx2_verify.mjs --in example.albedo.ktx2 --reference processed.png --kind albedo --out qc.json
+node tools/gfx/tex_budget.mjs --catalog normalised.json --out budget.json
+node tools/qa/gfx/ktx2_probe.mjs --out /work/evidence/x0e/out --evidence /work/evidence/x0e
+```
+
+For an array, all input layers need the same size and map kind; verification accepts a reference per layer through its API. For decal CLI packing, add `--premultiplied` and verify with `--decal`; the reference PNG must already be premultiplied.
+
+On the host, restore the complete original package directories and provide the missing provenance records first. The original token filenames and the attach-safe `tk` aliases are both listed in the report; tooling accepts the original and attach-safe extra-token filename. Keep listing.json with the restored original package directories. Do not modify or resample source PNGs.
+
+```sh
+node tools/gfx/ingest.mjs --plan --design C:/Users/Admin/hp-world-work/gfx/design --measurements C:/Users/Admin/hp-world-work/gfx/x0e-evidence/samples_table.json --out C:/Users/Admin/hp-world-work/gfx/plan.json
+node tools/gfx/ingest.mjs --run --design C:/Users/Admin/hp-world-work/gfx/design --src-root C:/Users/Admin/hp-world-work/gfx/design --out C:/Users/Admin/hp-world-work/gfx/ktx2 --jobs 3 --contacts
+node tools/gfx/tex_budget.mjs --catalog C:/Users/Admin/hp-world-work/gfx/plan.json --out C:/Users/Admin/hp-world-work/gfx/budget.json
+```
+
+Inspect every generated contact sheet with Claude. Check colour/normal strength, designed stains, transparent openings, trim bounds, and the 2×2 repeats. Refused rows or inadequate visual checks require source/QC follow-up, never threshold or budget relaxation. Repeat the same run after interruption; completed valid rows skip. Estimates are sums of measured encode seconds per megapixel; host CPU speed and effective parallelism must be measured separately.
+
+Publish after successful ingestion and visual review:
+
+1. In an `assets-storage` checkout, add only the verified `assets/gfx/**` and `assets_lite/gfx/**` files in one commit. Never publish `.cache`, processed PNGs, contacts or source rasters.
+2. In the serialized repin queue, after A20/A22, copy the matching `textures_manifest.json` to `content/gfx/textures.json` and repin `ASSETS_SHA` together. Never have two repins in flight.
+3. Run `node tools/check_assets.mjs` with the asset-storage commit available locally. The KTX2 add-on validates version, paths, uniqueness, FULL/LITE twins and every row reference, then reads all pinned blobs with one `git cat-file --batch` to check bytes, SHA-256 and KTX2 magic. An absent content manifest returns `{files:0}` today.
+4. REL2/XB11 must add the transcoder WASM row `lib/jsm/libs/basis/*.wasm`, the runtime content row `content/gfx/textures.json`, and paired KTX2 handling for `assets/gfx/**` / `assets_lite/gfx/**` in `tools/build_pages.mjs` and the Pages manifest. Ship the adjacent runtime licence under that owner's policy. JS is already covered by `js/**/*.js` and `lib/**/*.js`. Never publish `tools/vendor/**`.
+
+From the prepared `assets-storage` worktree, after the contacts and quality gates pass, these PowerShell commands stage both variants in one storage commit:
+
+```powershell
+$gfxOutput = "C:/Users/Admin/hp-world-work/gfx/ktx2"
+$textureManifest = Get-Content "$gfxOutput/textures_manifest.json" -Raw | ConvertFrom-Json
+foreach ($file in $textureManifest.files) {
+  $targetFile = Join-Path (Get-Location).Path $file.path
+  New-Item -ItemType Directory -Force (Split-Path $targetFile) | Out-Null
+  Copy-Item -Force (Join-Path $gfxOutput $file.path) -Destination $targetFile
+  git add -- $file.path
+}
+git commit -m "X0e: xuất texture KTX2 bản đủ và lite"
+git rev-parse HEAD
+```
+
+When the serialized repin queue reaches this package after A20/A22, run the following in the code checkout, update `ASSETS_SHA` to that reviewed storage commit through the queue's normal repin procedure, then check and commit the manifest and pin together:
+
+```powershell
+Copy-Item C:/Users/Admin/hp-world-work/gfx/ktx2/textures_manifest.json -Destination content/gfx/textures.json
+node tools/check_assets.mjs
+git add -- content/gfx/textures.json js/assets.js
+git commit -m "X0e: ghim manifest texture KTX2 đã kiểm"
+```
+
+`sw.js` already treats `.ktx2` as a heavy immutable asset. No service-worker cache bump is needed. This package edits neither publication tooling nor the asset pin.
+
+## Blocked: xd2-f789 (host data)
+
+88 of the 102 `xd2-f789` rows are refused with `NO_VISUAL_CHECK` (plan total: 560 rows, 88 ordinary exclusions, 88 refusals, 736 PNGs). The design folder has no `qc/textcheck.json` and its `index.json` has no `visual_text_check` / `textCheck` field. Nothing is invented: the adapter refuses a row without a record.
+
+Host action: Claude visual-checks the 88 PNGs and writes `<design>/xd2-f789/qc/textcheck.json` as `{ "<id>": { "by": "Claude Design", "at": "YYYY-MM-DD", "result": "pass" } }` (the shape `visualRecord()` in `tools/gfx/ingest_adapters.mjs` reads). `tests/gfx_ktx2.test.mjs` covers refuse-without and accept-with such a record.
+
+## sharp on the host
+
+`tools/gfx/texproc.mjs` loads `sharp` from the root `node_modules`, then `server/node_modules` (run `npm ci` in `server/`). Without it the sharp-dependent cases of `tests/gfx_ktx2.test.mjs` skip with a message; the format, adapter, storage and vendor checks still run.
