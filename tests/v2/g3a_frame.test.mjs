@@ -116,3 +116,25 @@ test('G3a a failing input lease still releases recorded holds, camera, DOM and C
   assert.equal(e.counts.listeners, 0); assert.equal(e.host.children.length, 0); assert.equal(e.doc.head.children.length, 0);
   frame.dispose(); assert.equal(notices.length, 1);
 });
+
+test('G3a rotation hint follows portrait layout while an explicit hint survives updates and resizes', () => {
+  for (const [width, height] of [[1280, 720], [390, 844], [844, 390]]) {
+    const e = environment(); e.host.getBoundingClientRect = () => ({ width, height });
+    const f = createPortFrame({ ...e, root: e.host, enabled: true });
+    const hint = f.root.find(n => n.dataset.portSlot === 'hint');
+    assert.equal(hint.textContent, 'Xoay ngang để dễ điều khiển');
+    assert.equal(hint.hidden, f.root.dataset.layout !== 'port', 'initial mount');
+    for (const [w, h] of [[390, 844], [844, 390], [1280, 720], [390, 844]]) {
+      f.resize({ width: w, height: h }); f.update({ title: 'Cảng', remainingS: 42 });
+      assert.equal(hint.hidden, f.root.dataset.layout !== 'port', 'default hint after resize + update');
+    }
+    for (const text of ['Đưa kiện vào ô', 'Xoay ngang để dễ điều khiển']) {
+      f.update({ hint: text });
+      for (const [w, h] of [[1280, 720], [844, 390], [390, 844]]) {
+        f.resize({ width: w, height: h }); f.update({ quality: 1 });
+        assert.equal(hint.textContent, text); assert.equal(hint.hidden, false, 'explicit hint');
+      }
+    }
+    f.dispose();
+  }
+});

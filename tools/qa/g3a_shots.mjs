@@ -3,10 +3,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import net from 'node:net';
+import http from 'node:http';
+import { createHash } from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { gzipSync } from 'node:zlib';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
+import { PW_URL } from './pw.mjs';
+import { acquireGpu, gpuChromeArgs } from './gpulock.mjs';
 // Chromium 156 chooses either pipe or TCP CDP, while installed Playwright 1.48
 // requests a pipe. This QA-only executable bridge forwards that pipe to the SAME
 // Chromium's TCP socket, permitting both game-shot and our observer to attach.
@@ -31,6 +35,87 @@ if(process.argv.includes('--bridge-child')){
 const root=fileURLToPath(new URL('../../',import.meta.url)), args=process.argv.slice(2);
 const option=(key,fallback)=>{const at=args.indexOf(key);return at<0?fallback:args[at+1];};
 const out=path.resolve(option('--out','/work/evidence/g3a'));fs.mkdirSync(out,{recursive:true});
+// Portable prop acceptance without a world boot or heavy assets:
+// node tools/qa/gpulock.mjs run -- node tools/qa/g3a_shots.mjs --stage-only --gpu --out <dir>
+// CPU mode proves layout/function only. --gpu fails closed on software renderers.
+function assertStageAspect(s){
+ assert.ok(s.stage.width>0&&s.stage.height>0);
+ assert.ok(Math.abs(s.canvas.cssWidth-s.stage.width)<.1&&Math.abs(s.canvas.cssHeight-s.stage.height)<.1,'canvas fills the stage');
+ assert.ok(Math.abs(s.canvas.cameraAspect-s.canvas.cssWidth/s.canvas.cssHeight)<1e-6,'camera matches the displayed canvas aspect');
+ assert.equal(s.renderer.calls,s.counts.calls);assert.equal(s.renderer.tris,s.counts.tris);
+ // Renderer memory also includes Three's internal lighting textures. The owned
+ // texture allocation is counted by props.stats(), not the renderer-wide total.
+ assert.ok(s.renderer.textures>=s.counts.textures);
+}
+async function stageOnly(){
+ const gpu=args.includes('--gpu'),report={mode:'g3a-stage',hardwareRequested:gpu,pass:false,shots:[],errors:[],requests:[],sources:{}};
+ for(const name of ['js/jobs4/port/props.js','js/jobs4/port/frame.js','css/v2/port.css','tools/qa/g3a_stage.html','tools/qa/g3a_shots.mjs'])report.sources[name]=createHash('sha256').update(fs.readFileSync(path.join(root,name))).digest('hex');
+ const save=()=>fs.writeFileSync(path.join(out,'stage.json'),JSON.stringify(report,null,2)+'\n');save();
+ const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.ico':'image/x-icon'};
+ const server=http.createServer((req,res)=>{
+  let file;try{file=path.resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname));}catch{res.writeHead(400).end();return;}
+  if(!file.startsWith(path.resolve(root)+path.sep)){res.writeHead(403).end();return;}
+  fs.stat(file,(err,stat)=>{if(err||!stat.isFile()){res.writeHead(404).end();return;}
+   res.writeHead(200,{'Content-Type':mime[path.extname(file)]??'application/octet-stream','Cache-Control':'no-store'});fs.createReadStream(file).on('error',()=>res.destroy()).pipe(res);
+  });
+ });
+ let browser,release=()=>{};
+ try{
+  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(Number(option('--port','0')),'127.0.0.1',resolve);});
+  if(gpu){release=await acquireGpu('G3a prop acceptance');report.gpuLockHeld=true;}
+  const pw=process.env.PW_PATH||(fs.existsSync('/usr/local/lib/node_modules/playwright-core/index.mjs')?'/usr/local/lib/node_modules/playwright-core/index.mjs':PW_URL);
+  const {chromium}=await import(pw);
+  const chrome=process.env.CHROME_PATH||(process.platform==='win32'?'C:/Program Files/Google/Chrome/Application/chrome.exe':'/usr/bin/chromium');
+  const launchArgs=['--no-sandbox','--disable-dev-shm-usage','--headless=new',...(gpu?gpuChromeArgs():['--use-angle=swiftshader','--enable-unsafe-swiftshader'])];
+  report.launch={chrome,args:launchArgs};save();
+  browser=await chromium.launch({executablePath:chrome,headless:true,args:launchArgs});
+  const url='http://127.0.0.1:'+server.address().port+'/tools/qa/g3a_stage.html'+(gpu?'?gpu=1':'');
+  for(const device of [{name:'pc',width:1280,height:720,dpr:1},{name:'phone',width:390,height:844,dpr:3}]){
+   const context=await browser.newContext({viewport:{width:device.width,height:device.height},deviceScaleFactor:device.dpr,isMobile:device.name==='phone',hasTouch:device.name==='phone',serviceWorkers:'block'});
+   try{
+    const page=await context.newPage();page.on('pageerror',e=>report.errors.push(String(e)));
+    page.on('console',m=>{if(m.type()==='error')report.errors.push(m.text());});
+    page.on('response',r=>{if(r.status()>=400)report.requests.push({url:r.url(),status:r.status()});});
+    page.on('requestfailed',r=>{if(!/ERR_ABORTED/.test(r.failure()?.errorText??''))report.requests.push({url:r.url(),error:r.failure()?.errorText});});
+    await page.goto(url,{waitUntil:'networkidle'});
+    await page.waitForFunction(()=>window.g3aTest&&[...document.querySelectorAll('link[data-port-css]')].every(l=>l.sheet));
+    const stable=async()=>{await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));return page.evaluate(()=>g3aTest.snapshot());};
+    const capture=async(name,config,phase)=>{
+     const state=await stable();report.lastState=state;save();assertStageAspect(state);
+     assert.deepEqual(state.viewport,{width:device.width,height:device.height,dpr:device.dpr});
+     assert.equal(state.frame.layout,device.name==='pc'?'pc':'port');
+     assert.ok(state.buttons.every(b=>b.w>=44&&b.h>=44));
+     report.gpu=state.gpu;report.softwareRenderer=/swiftshader|llvmpipe|softpipe|software|microsoft basic|lavapipe/i.test(state.gpu);
+     report.hardwareRenderer=Boolean(state.gpu&&!report.softwareRenderer&&/NVIDIA|AMD|Radeon|Intel|Adreno|Mali|PowerVR|Vivante/i.test(state.gpu));
+     if(gpu)assert.ok(report.hardwareRenderer,'real_gpu_required: '+state.gpu);
+     const file=name+'.png';await page.screenshot({path:path.join(out,file),timeout:60000});
+     const png=fs.readFileSync(path.join(out,file));const image={width:png.readUInt32BE(16),height:png.readUInt32BE(20)};
+     assert.deepEqual(image,{width:device.width*device.dpr,height:device.height*device.dpr});
+     report.shots.push({name,file,config,phase,image,...state});save();
+    };
+    for(const config of [{profile:'T1',view:'overview'},{profile:'T3',view:'containers'},{profile:'T3',view:'quay'}]){
+     await page.evaluate(c=>g3aTest.mount(c),config);await stable();
+     if(config.view==='overview'){
+      await capture(device.name+'-mount',config,'mount');
+      await page.setViewportSize(device.name==='phone'?{width:844,height:390}:{width:1050,height:650});
+      const intermediate=await stable();assertStageAspect(intermediate);
+      assert.equal(intermediate.frame.layout,device.name==='phone'?'land':'pc');
+      await page.setViewportSize({width:device.width,height:device.height});
+     }
+     await page.evaluate(()=>g3aTest.resize());await capture(device.name+'-'+config.view,config,'resize');
+    }
+    await page.evaluate(()=>g3aTest.shutdown());const disposed=await page.evaluate(()=>g3aTest.snapshot());
+    assert.equal(disposed.css,0);assert.equal(disposed.life.inputAcquired,disposed.life.inputReleased);assert.equal(disposed.life.cameraAcquired,disposed.life.cameraReleased);
+   }finally{await context.close();}
+  }
+  assert.deepEqual(report.errors,[]);assert.deepEqual(report.requests,[]);report.pass=true;
+ }catch(error){report.fatal=String(error.stack||error);}
+ finally{await browser?.close();release();await new Promise(resolve=>server.close(resolve));save();}
+ console.log(JSON.stringify({pass:report.pass,gpu:report.gpu,fatal:report.fatal,shots:report.shots.length,out}));
+ return report.pass?0:1;
+}
+if(args.includes('--stage-only'))process.exit(await stageOnly());
+if(args.includes('--gpu'))throw Error('--gpu requires --stage-only; the box world launcher uses software rendering');
 const launcher='/opt/box/game-shot.mjs';
 if(!fs.existsSync(launcher))throw Error('Installed box game-shot required; do not substitute a second shooter');
 const api=fs.readFileSync(launcher,'utf8');
@@ -124,6 +209,7 @@ try{
   await stage.waitForFunction(()=>[...document.querySelectorAll('link[data-port-css]')].every(l=>l.sheet),null,{timeout:120000});
   await stage.evaluate(()=>g3aTest.resize());
   const actual=await stage.evaluate(()=>g3aTest.snapshot());
+  if(!config.empty)assertStageAspect(actual);
   if(!config.empty){assert.ok(actual.renderer.calls>0);assert.equal(actual.renderer.calls,actual.counts.calls);assert.equal(actual.renderer.tris,actual.counts.tris);}
   assert.ok(actual.buttons.every(b=>b.w>=44&&b.h>=44));assert.equal(actual.css,1);
   await stage.screenshot({path:path.join(out,name+'.png'),timeout:60000});

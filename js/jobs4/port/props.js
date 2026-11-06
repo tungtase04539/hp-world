@@ -12,7 +12,8 @@ export const createPortProps = Object.freeze(({ profile = 'T1', design = PORT_DE
   const root = new THREE.Group(); root.name = 'port-common';
   const geometries = new Set(), meshes = new Set(), materials = new Map(), ownedMaterials = new Set(), textures = new Set();
   const cap = design.budgets.classes.outdoor, ceiling = Object.fromEntries(Object.keys(cap).map(k => [k, Math.min(cap[k][profile], remainingBudget?.[k] ?? Infinity)]));
-  let disposed = false, atlas;
+  let disposed = false, atlas, normalAtlas;
+  const normalEnabled = ['T3', 'T2', 'T2M'].includes(profile);
   const used = { calls: 0, tris: 0, texMiB: 0, particles: 0, lights: 0 };
   const ensure = () => { if (disposed) throw Error('disposed'); };
   const afford = (calls, tris, texture = 0) => used.calls + calls <= ceiling.calls && used.tris + tris <= ceiling.tris && used.texMiB + texture <= ceiling.texMiB;
@@ -31,6 +32,8 @@ export const createPortProps = Object.freeze(({ profile = 'T1', design = PORT_DE
     const offered = materialFactory?.({ id, profile, token, vertexColors: true, map });
     if (materialFactory && !offered?.material?.isMaterial) throw TypeError('invalid_material_factory');
     const m = offered?.material ?? new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, map,
+      normalMap: id === 'prop.container_paint' ? normalAtlas ?? null : null,
+      normalScale: new THREE.Vector2(token.normalStrength, token.normalStrength),
       roughness: (token.roughness[0] + token.roughness[1]) / 2, metalness: token.metalness });
     if (!m?.isMaterial) throw TypeError('invalid_material_factory');
     if (!offered || offered.owned === true) ownedMaterials.add(m);
@@ -45,15 +48,57 @@ export const createPortProps = Object.freeze(({ profile = 'T1', design = PORT_DE
     canvas.width = canvas.height = size;
     const ctx = canvas.getContext('2d');
     if (!ctx) return null;
-    ctx.fillStyle = '#eee8dc'; ctx.fillRect(0, 0, size, size);
-    // Original albedo stripes and two small wear patches; no downloaded/reference raster.
-    for (let x = 0; x < size; x += 8) { ctx.fillStyle = x % 16 ? '#d0cbc0' : '#faf5eb'; ctx.fillRect(x, 0, 2, size); }
-    ctx.fillStyle = '#9d8b77'; ctx.fillRect(18, 84, 4, 27); ctx.fillRect(88, 30, 14, 5);
-    ctx.strokeStyle = '#7d7a72'; ctx.lineWidth = 2;
-    for (const x of [12, 44, 82, 114]) { ctx.beginPath(); ctx.moveTo(x, 4); ctx.lineTo(x, 124); ctx.stroke(); }
-    for (const x of [0, size - 8]) for (const y of [0, size - 8]) { ctx.fillStyle = '#5c5c55'; ctx.fillRect(x, y, 8, 8); }
+    // Original 128² atlas: upper half repeats once/metre, lower-left doors,
+    // lower-right closed end. UVs keep locking bars off the long side panels.
+    ctx.save(); ctx.scale(size / 128, size / 128);
+    ctx.fillStyle = '#eee8dc'; ctx.fillRect(0, 0, 128, 128);
+    const ribs = (left, top, width, height, count) => {
+      const pitch = width / count;
+      for (let n = 0; n < count; n++) {
+        const x = left + n * pitch;
+        for (const [offset, span, colour] of [[.2, .15, '#bab8b1'], [.35, .35, '#f7f4ed'], [.7, .15, '#d2cfc6']]) {
+          ctx.fillStyle = colour; ctx.fillRect(x + offset * pitch, top, span * pitch, height);
+        }
+      }
+    };
+    ribs(0, 0, 128, 64, 6); ribs(64, 64, 64, 64, 15);
+    // Two recessed doors, four raised locking rods, three hinges per outer edge,
+    // handles, and four castings on each end. No logos, text or borrowed imagery.
+    ctx.strokeStyle = '#737570'; ctx.lineWidth = 1;
+    ctx.strokeRect(5, 69, 25, 53); ctx.strokeRect(33, 69, 25, 53);
+    ctx.fillStyle = '#585e59'; ctx.fillRect(31, 68, 2, 55);
+    for (const x of [13, 23, 40, 50]) {
+      ctx.fillStyle = '#686d68'; ctx.fillRect(x, 71, 2, 48);
+      ctx.fillStyle = '#c4c9c2'; ctx.fillRect(x + 1, 71, 1, 48);
+      ctx.fillStyle = '#666c67'; ctx.fillRect(x - 2, 105, 7, 2);
+    }
+    ctx.fillStyle = '#7c817b';
+    for (const x of [3, 57]) for (const y of [77, 94, 111]) ctx.fillRect(x, y, 5, 3);
+    ctx.fillStyle = '#515953';
+    for (const left of [0, 64]) for (const x of [1, 59]) for (const y of [65, 123]) ctx.fillRect(left + x, y, 4, 4);
+    ctx.fillStyle = '#a09b89'; ctx.fillRect(17, 27, 3, 19); ctx.fillRect(90, 12, 11, 3);
+    ctx.restore();
     atlas = new THREE.CanvasTexture(canvas); atlas.colorSpace = THREE.SRGBColorSpace;
-    atlas.name = 'port-original-wear'; textures.add(atlas); used.texMiB += textureMiB; return atlas;
+    atlas.wrapS = THREE.RepeatWrapping; atlas.name = 'port-original-iso';
+    textures.add(atlas); used.texMiB += textureMiB;
+    if (normalEnabled) {
+      const pixels = new Uint8Array(size * size * 4);
+      for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+        const side = y < size / 2, back = !side && x >= size / 2;
+        const phase = side ? (x + .5) / size * 6 % 1 : ((x - size / 2 + .5) / (size / 2) * 15) % 1;
+        const slope = side || back ? phase >= .2 && phase < .35 ? -.8 : phase >= .7 && phase < .85 ? .8 : 0 : 0;
+        const norm = Math.sqrt(1 + slope * slope);
+        // DataTexture rows are bottom-up; match CanvasTexture's flipped image.
+        const at = ((size - 1 - y) * size + x) * 4;
+        pixels[at] = Math.round((slope / norm * .5 + .5) * 255); pixels[at + 1] = 128;
+        pixels[at + 2] = Math.round((1 / norm * .5 + .5) * 255); pixels[at + 3] = 255;
+      }
+      normalAtlas = new THREE.DataTexture(pixels, size, size); normalAtlas.name = 'port-original-iso-normal';
+      normalAtlas.wrapS = THREE.RepeatWrapping; normalAtlas.generateMipmaps = true;
+      normalAtlas.minFilter = THREE.LinearMipmapLinearFilter; normalAtlas.magFilter = THREE.LinearFilter;
+      normalAtlas.needsUpdate = true; textures.add(normalAtlas); used.texMiB += textureMiB;
+    }
+    return atlas;
   };
   const dim = size => {
     const dims = design.props.iso[size];
@@ -82,9 +127,15 @@ export const createPortProps = Object.freeze(({ profile = 'T1', design = PORT_DE
     const group = new THREE.Group(); group.name = 'port-container-' + size;
     const row = design.props.props[size === 'c20' ? 'container_20' : 'container_40'];
     if (12 > row.tris[profile]) throw Error('prop_budget');
-    const texture = !atlas && !materialFactory && (canvasFactory || globalThis.document?.createElement) ? textureMiB : 0;
+    const texture = !atlas && !materialFactory && (canvasFactory || globalThis.document?.createElement) ? textureMiB * (normalEnabled ? 2 : 1) : 0;
     if (!afford(1, instances.length * 12, texture)) { group.userData.cut = 'scene_budget'; return group; }
     const geometry = keep(whiteVertices(new THREE.BoxGeometry(d.W, d.H, d.L))); geometry.translate(0, d.H / 2, 0);
+    const uv = geometry.attributes.uv, normals = geometry.attributes.normal;
+    for (let i = 0; i < uv.count; i++) {
+      const u = uv.getX(i), v = uv.getY(i);
+      if (Math.abs(normals.getZ(i)) === 1) uv.setXY(i, u / 2 + (normals.getZ(i) > 0 ? .5 : 0), v / 2);
+      else uv.setXY(i, u * (normals.getX(i) ? d.L : d.W), .5 + v / 2);
+    }
     const points = geometry.attributes.position;
     for (let i = 0; i < points.count; i++) if (Math.abs(points.getY(i)) < 1e-6) points.setY(i, 0);
     const mat = material('prop.container_paint', materialFactory ? null : wearAtlas());
@@ -112,7 +163,7 @@ export const createPortProps = Object.freeze(({ profile = 'T1', design = PORT_DE
     const geometry = keep(whiteVertices(new THREE.CylinderGeometry(0.5, 0.5, 2, seg, 1)));
     const mesh = new THREE.InstancedMesh(geometry, material('veh.rubber'), positions.length), matrix = new THREE.Matrix4();
     meshes.add(mesh);
-    positions.forEach((p, i) => { matrix.makeTranslation(...p); mesh.setMatrixAt(i, matrix); mesh.setColorAt(i, new THREE.Color(design.props.colours['port.fender_black'])); });
+    positions.forEach((p, i) => { matrix.makeTranslation(...p); mesh.setMatrixAt(i, matrix); mesh.setColorAt(i, new THREE.Color(design.props.colours['port.ctr_grey'])); });
     mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor.needsUpdate = true; mesh.computeBoundingSphere(); group.add(mesh);
     return add(group, 1, tris);
   };
@@ -122,7 +173,8 @@ export const createPortProps = Object.freeze(({ profile = 'T1', design = PORT_DE
     const group = new THREE.Group(); group.name = 'port-quay';
     if (alreadyPresent) { group.userData.cut = 'existing_quay'; return group; }
     const positions = [];
-    if (withFenders) for (let x = 6; x < lengthM; x += 12) positions.push([x - lengthM / 2, -0.7, -widthM / 2]);
+    // Ø1 m rubber stands 15 cm clear of the face, with the authored 12 m pitch.
+    if (withFenders) for (let x = 6; x < lengthM; x += 12) positions.push([x - lengthM / 2, -0.7, -widthM / 2 - .65]);
     const tri = 24 + positions.length * 4 * design.tuning.props.fenderSegments[profile];
     if (tri > design.props.props.quay.tris[profile] || !afford(1 + (positions.length ? 1 : 0), tri)) { group.userData.cut = 'scene_budget'; return group; }
     const slab = new THREE.BoxGeometry(lengthM, design.tuning.props.quayDepthM, widthM); slab.translate(0, -design.tuning.props.quayDepthM / 2, 0);

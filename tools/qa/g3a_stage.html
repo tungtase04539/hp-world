@@ -23,7 +23,8 @@ import { createPortProps } from '/js/jobs4/port/props.js';
 import { PORT_DESIGN } from '/js/shared/v2/jobs/port/design.js';
 import { createRecorder, fixedStep, validatePortEvents } from '/js/shared/v2/jobs/port/common.js';
 const host=document.querySelector('#host');
-let frame, props, renderer, scene, camera, start=performance.now(), simulatedMs=null, recorder, driver;
+let frame, props, renderer, scene, camera, stageObserver, view='overview', start=performance.now(), simulatedMs=null, recorder, driver;
+const hardware=new URLSearchParams(location.search).get('gpu')==='1';
 const life={inputAcquired:0,inputReleased:0,cameraAcquired:0,cameraReleased:0,holdsReleased:0,mounts:0,disposals:0,cancel:[],renderCalls:[],raw:[]};
 const now=()=>simulatedMs??performance.now()-start;
 const keys=(p,want)=>{if(Object.keys(p).sort().join(',')!==want.sort().join(','))throw Error('G14 port props mismatch');};
@@ -45,10 +46,11 @@ function accept(raw){life.raw.push(raw);const r=recorder.record(raw);if(r.ok){fr
 function draw(){if(!renderer||!scene||!camera)return;renderer.render(scene,camera);}
 // The stage owns one renderer for the whole session. Frame/props disposal still
 // releases all of their resources; a consumer-owned renderer outlives remounts.
-function dispose(){if(!frame)return;frame.dispose();props.dispose();renderer?.domElement.remove();frame=null;props=null;scene=null;camera=null;life.disposals++;}
+function dispose(){stageObserver?.disconnect();if(!frame)return;frame.dispose();props.dispose();renderer?.domElement.remove();frame=null;props=null;scene=null;camera=null;life.disposals++;}
 function shutdown(){dispose();renderer?.dispose();renderer?.forceContextLoss();renderer=null;window.removeEventListener('resize',resize);}
-function mount({profile='T1',hour=12,reduced=false,empty=false}={}){
+function mount({profile='T1',hour=12,reduced=false,empty=false,view:nextView='overview'}={}){
  dispose();start=performance.now();simulatedMs=null;driver=initDriver();recorder=createRecorder({task:baseTask,onEvent:e=>driver.enqueue([e])});
+ view=nextView;
  frame=createPortFrame({enabled:true,root:host,kit,profile,clock:{nowMs:now},
   input:{acquire(){life.inputAcquired++;return{releaseHolds(){life.holdsReleased++;},release(){life.inputReleased++;}};}},
   camera:{acquire(){life.cameraAcquired++;return{release(){life.cameraReleased++;}};}},
@@ -65,24 +67,44 @@ function mount({profile='T1',hour=12,reduced=false,empty=false}={}){
  stage.addEventListener('pointermove',e=>{if(e.buttons){const r=stage.getBoundingClientRect();accept({atMs:now(),kind:'pt',payload:{x:(e.clientX-r.left)/r.width*400-200,y:(e.clientY-r.top)/r.height*400-200}});}});
  if(!empty){
   scene=new THREE.Scene();scene.background=new THREE.Color(hour>=18?'#243b4b':'#aec4c7');
-  // Existing world ambient illumination is modelled by one fixture-only hemisphere;
-  // job delta lights are zero. No job light/shadow/reflection pipeline is introduced.
+  // Fixture-only world sky/sun, outside props.root and the job delta. The angled
+  // sun reveals corrugation normals; no shadow/reflection pipeline is introduced.
   const ambient=new THREE.HemisphereLight(hour>=18?0xbdd3e8:0xfff0db,0x30424a,hour>=18?2:3);ambient.name='fixture-world-ambient';scene.add(ambient);
-  props.quay({lengthM:36,widthM:12});
+  const sun=new THREE.DirectionalLight(hour>=18?0xbdd3e8:0xffefd5,hour>=18?.9:2.2);sun.position.set(8,14,-12);sun.name='fixture-world-sun';scene.add(sun);
+  props.quay({lengthM:36,widthM:18});
   props.container({size:'c20',instances:[{position:[-4,0,0],colour:'port.ctr_red'},{position:[-4,2.591,0],colour:'port.ctr_green'}]});
   props.container({size:'c40',instances:[{position:[2,0,0],colour:'port.ctr_blue'}]});scene.add(props.root);
-  renderer??=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});renderer.setPixelRatio(1);stage.append(renderer.domElement);
-  camera=new THREE.PerspectiveCamera(45,(stage.clientWidth||640)/(stage.clientHeight||360),.1,200);camera.position.set(26,21,30);camera.lookAt(0,1,0);requestAnimationFrame(()=>resize());
+  renderer??=new THREE.WebGLRenderer({antialias:hardware,preserveDrawingBuffer:true});renderer.setPixelRatio(hardware?devicePixelRatio:1);stage.append(renderer.domElement);
+  // Explicit CSS sizing also covers the interval before the lazy frame CSS loads.
+  renderer.domElement.style.width='100%';renderer.domElement.style.height='100%';
+  camera=new THREE.PerspectiveCamera(45,1,.1,300);
+  stageObserver=new ResizeObserver(()=>resize());stageObserver.observe(stage);
+  resize();
  }
  life.mounts++;return snapshot();
 }
-function resize(){frame?.resize();if(renderer&&frame&&camera){const stage=frame.root.querySelector('[data-port-slot=stage]'),w=stage.clientWidth,h=stage.clientHeight,scale=Math.min(1,640/w,360/h);renderer.setSize(Math.max(1,Math.round(w*scale)),Math.max(1,Math.round(h*scale)),false);camera.aspect=w/h;camera.updateProjectionMatrix();draw();}}
+function resize(){frame?.resize();if(renderer&&frame&&camera){
+ const stage=frame.root.querySelector('[data-port-slot=stage]'),{width:w,height:h}=stage.getBoundingClientRect();if(!w||!h)return;
+ const scale=hardware?1:Math.min(1,640/w,360/h);renderer.setSize(Math.max(1,Math.round(w*scale)),Math.max(1,Math.round(h*scale)),false);
+ camera.aspect=w/h;camera.updateProjectionMatrix();
+ const box=view==='containers'?new THREE.Box3(new THREE.Vector3(-5.3,0,-6.2),new THREE.Vector3(3.3,5.2,6.2)):
+  view==='quay'?new THREE.Box3(new THREE.Vector3(-7,-1.7,-10.2),new THREE.Vector3(7,.3,-8.8)):new THREE.Box3().setFromObject(props.root);
+ const target=box.getCenter(new THREE.Vector3()),direction=new THREE.Vector3(1,.62,-1).normalize();
+ camera.position.copy(target).add(direction);camera.lookAt(target);
+ const right=new THREE.Vector3(1,0,0).applyQuaternion(camera.quaternion),up=new THREE.Vector3(0,1,0).applyQuaternion(camera.quaternion),tan=Math.tan(THREE.MathUtils.degToRad(camera.fov/2));let distance=1;
+ for(const x of [box.min.x,box.max.x])for(const y of [box.min.y,box.max.y])for(const z of [box.min.z,box.max.z]){
+  const p=new THREE.Vector3(x,y,z).sub(target),depth=p.dot(direction);distance=Math.max(distance,depth+Math.abs(p.dot(right))/(tan*camera.aspect),depth+Math.abs(p.dot(up))/tan);
+ }
+ camera.position.copy(target).addScaledVector(direction,distance*1.1);camera.lookAt(target);draw();
+}}
 window.addEventListener('resize',resize);
 function snapshot(){const buttons=frame?[...frame.root.querySelectorAll('button')].map(b=>({label:b.textContent,w:b.getBoundingClientRect().width,h:b.getBoundingClientRect().height})):[];
+ const surface=frame?.root.querySelector('[data-port-slot=stage]')?.getBoundingClientRect(),canvas=renderer?.domElement.getBoundingClientRect();
  return{life:{...life,raw:undefined},frame:frame?{layout:frame.root.dataset.layout,theme:frame.root.dataset.theme,motion:frame.root.dataset.motion,profile:frame.root.dataset.profile,overlay:frame.root.dataset.overlay}:null,
  css:document.querySelectorAll('link[data-port-css]').length,buttons,counts:props?.stats()??null,renderer:renderer&&scene?{calls:renderer.info.render.calls,tris:renderer.info.render.triangles,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures}:null,
- fixtureAmbientLights:scene?1:0,gpu:renderer?renderer.getContext().getParameter(renderer.getContext().getExtension('WEBGL_debug_renderer_info')?.UNMASKED_RENDERER_WEBGL??renderer.getContext().RENDERER):null,
- inputs:recorder?.snapshot(),canvas:renderer?{width:renderer.domElement.width,height:renderer.domElement.height}:null};}
+ fixtureAmbientLights:scene?1:0,fixtureWorldLights:scene?2:0,gpu:renderer?renderer.getContext().getParameter(renderer.getContext().getExtension('WEBGL_debug_renderer_info')?.UNMASKED_RENDERER_WEBGL??renderer.getContext().RENDERER):null,
+ viewport:{width:innerWidth,height:innerHeight,dpr:devicePixelRatio},view,stage:surface?{width:surface.width,height:surface.height}:null,
+ inputs:recorder?.snapshot(),canvas:renderer?{width:renderer.domElement.width,height:renderer.domElement.height,cssWidth:canvas.width,cssHeight:canvas.height,cameraAspect:camera?.aspect??null}:null};}
 async function trace(fixture){
  const rawStart=life.raw.length,recorded=[];driver=initDriver();recorder=createRecorder({task:fixture.task,submit:fixture.submit,onEvent:e=>{recorded.push(e);driver.enqueue([e]);}});
  const controls=frame.root.querySelector('[data-port-slot=controls]');
