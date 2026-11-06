@@ -12835,3 +12835,10 @@ giờ/gió (delta0). Bãi Cấm cả hai đều walkers0/npc4.active0; diag khô
 - Mã TIER≥1 chỉ thu Z phần sau cổ dưới gáy (biên25–63mm, giảm tổng rộng tối đa5.5mm), giữ hàm rộng≥15mm; tăng bậc mõm/tai danh định3.5→3.85mm trong các lát sẵn có. Ratio thực.605688, yaw0, TIER0 và hai literal path ACT1F không đổi. Bậc mỗi bên mõm≥1.917758mm, tai≥1.925mm; tổng tam giác đêm10560/26688/54864/104256, draws6/12/12/12. Fill12góc≤ACT1−.006762 và≤pre-ACT1−.116558. Không thêm geometry/material/draw; mắt/bờm vẫn chiếu lên mặt bên.
 
 - Nghiệm thu E9aF trên330c29c: E9 **49/49**, gộp ACT1F/nhãn/pieces **75/75**,0fail/skip/TODO. Atlas min7.736617, màn hình đủ kích thước min4.546872,28Hán min4.869525,28VI nearest15.439821–15.544645px. G1a/G1d đạt; bốn sheet Mã T1/T3 pitch68/71 có tham chiếu đã chụp/xem. T1 sạch, T3 giữ raw shared-body404 đã giao E13; không dùng CPU kết luận perf. Report E9aF cuối docs/E9a_REPORT.md giữ thất bại thử trước và giới hạn mẫu đỏ sáng; mọi file khóa nguyên byte.
+
+
+## XB2b (2026-11-06)
+
+- Attempt B dừng tại stop rule XB2a; báo cáo: docs/XB2b_REPORT.md, raw: /work/evidence/xb2b/. API REQUIRES đủ và SHA attach đúng không thay thế điều kiện trạng thái dependency. XB2a_REPORT còn PARTIAL với geometry ở mục 3; XB2aFU qua technical gates nhưng vẫn để mở assembler placement/compound/helper roofs/crown/pavilions. Không dùng lỗi cap lịch sử đã sửa làm lý do dừng.
+- Chưa có planner/catalogue/packing, bake/determinism, shader, LOD1/LOD2, số ΔE, memory hay program totals của XB2b; không công bố chúng là đạt. Encode material mẫu X0e đạt 6 row/24 KTX2 FULL+LITE; chỉ là bằng chứng chuẩn bị. Không đổi game, budget, asset hoặc ASSETS_SHA.
+- Cần khép phần assembler hoặc phát lại task với ngoại lệ scope được ghi rõ trước khi tiếp tục. Không sửa nhãn báo cáo lịch sử để vượt gate.
