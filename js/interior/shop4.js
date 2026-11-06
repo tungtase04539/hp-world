@@ -23,13 +23,14 @@ export function createShop4Scene(place,tier=1){
  for(let i=0;i<template.seats;i++){const x=5+(i%4)*4,z=6+Math.floor(i/4)*5;box(x,.4,z,1,.8,1,'#82908e');box(x,1,z-.4,1,.5,.15,'#82908e');if(i%2===0)box(x+1.5,.8,z,1.7,.15,1.4,'#566668');}
  for(let i=0;i<template.shelves;i++){const x=4+i*3;box(x,1.2,14,2.4,2.4,.6,'#82908e');for(const y of [.4,1.1,1.8])box(x,y,13.6,2.2,.12,.8,'#566668');}
  for(let i=0;i<template.display;i++)box(7+i*3,1.45,2,.9,.45,.7,'#d8dcda');
+ box(12,3.2,7.5,.06,.8,.06,wallColor);
  let triangles=0,calls=0;
  for(const [color,list]of batches){const mat=new THREE.MeshStandardMaterial({color,roughness:1}),mesh=new THREE.InstancedMesh(cube,mat,list.length);list.forEach((b,i)=>{dummy.position.set(...b.slice(0,3));dummy.scale.set(...b.slice(3));dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);});mesh.computeBoundingSphere();scene.add(mesh);resources.push(mat,mesh);calls++;triangles+=12*list.length;
-  if(color===floorColor||color===wallColor){mesh.name=color===floorColor?'shop4-floor':'shop4-walls';moodMaterials.push([mat,mat.color.clone(),new THREE.Color(color===floorColor?'#59645d':'#797a6c'),1]);}
+  if(color===floorColor||color===wallColor){mesh.name=color===floorColor?'shop4-floor':'shop4-walls';moodMaterials.push([mat,mat.color.clone(),new THREE.Color(color===floorColor?'#59645d':'#5f6a6a'),1]);}
   else moodMaterials.push([mat,mat.color.clone(),colors.furnitureNight,.5]);
  }
  // A lowered shade and one unshadowed light give nearby tables a warm pool.
- const lampMat=new THREE.MeshStandardMaterial({color:'#d8c3a0',emissive:'#ffd9a8',emissiveIntensity:.15,roughness:.8}),lamp=new THREE.InstancedMesh(cube,lampMat,1);
+ const lampMat=new THREE.MeshStandardMaterial({color:'#8a6a3c',emissive:'#ffd9a8',emissiveIntensity:.15,roughness:.8}),lamp=new THREE.InstancedMesh(cube,lampMat,1);
  lamp.name='shop4-lamp';dummy.position.set(12,2.6,7.5);dummy.scale.set(1.8,.4,1.2);dummy.updateMatrix();lamp.setMatrixAt(0,dummy.matrix);lamp.computeBoundingSphere();scene.add(lamp);resources.push(lampMat,lamp);calls++;triangles+=12;
  const lampLight=new THREE.PointLight(colors.sunNight,0,10,2);lampLight.name='shop4-lamp-light';lampLight.position.set(12,2.32,7.5);scene.add(lampLight);
  const roomText=()=>place.sign??place.name?.[globalThis.document?.documentElement?.lang==='en'?'en':'vi']??place.label??'Cửa hàng';
@@ -47,7 +48,7 @@ export function createShop4Scene(place,tier=1){
   hemisphere.color.lerpColors(colors.skyDay,colors.skyNight,night);hemisphere.groundColor.lerpColors(colors.groundDay,colors.groundNight,night);hemisphere.intensity=1.5-.65*night;
   light.color.lerpColors(colors.sunDay,colors.sunNight,night);light.intensity=2-.7*night;scene.background.lerpColors(colors.backgroundDay,colors.backgroundNight,night);
   for(const [mat,day,dark,weight]of moodMaterials)mat.color.lerpColors(day,dark,night*weight);
-  lampMat.emissiveIntensity=.15+.85*night;lampLight.intensity=18*night;
+  lampMat.emissiveIntensity=.15+.6*night;lampLight.intensity=28*night;
  };
  mood();
  const update=snapshot=>{if(disposed)return;if(snapshot.place){place=snapshot.place;if(roomText()!==sign.userData.text)paintSign();}let n=0;for(const p of snapshot.people??[]){if(n>=48)break;for(const [y,w,h,d]of [[.4,.3,.8,.3],[1.1,.5,.6,.35],[1.65,.35,.4,.35]]){dummy.position.set(p.x,y,p.z);dummy.scale.set(w,h,d);dummy.updateMatrix();actors.setMatrixAt(n++,dummy.matrix);}}actors.count=n;actors.instanceMatrix.needsUpdate=true;actors.computeBoundingSphere();};
