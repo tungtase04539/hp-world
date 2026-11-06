@@ -27,16 +27,19 @@ const kit={ensureCss(){},render:{
 },update(e,p){if(e.dataset.component==='timer')e.textContent=`${Math.ceil(p.remainingS)}s còn lại`;else if(e.dataset.component==='quality'){e.textContent=`${p.label} · ${p.quality.toFixed(2)}`;e.setAttribute('aria-valuenow',p.quality)}else e.querySelector('h2').textContent=p.title}};
 let current, mount, renderer, scene, camera, task, clockMs=200, keys={}, index=0, leaseCounts;
 let lastDisposed=null, results=[], cancels=[], cameraPreset=null;
-let appearanceProps;
+let appearanceProps,stageObserver;
 const key=(type,code)=>window.dispatchEvent(new KeyboardEvent(type,{code,key:code==='Space'?' ':code,bubbles:true,cancelable:true}));
-function render(){if(!renderer)return;renderer.info.reset();renderer.render(scene,camera)}
-function resize(){if(!mount||mount.snapshot().disposed)return;mount.resize({width:hostRoot.clientWidth,height:hostRoot.clientHeight});const stage=hostRoot.querySelector('[data-port-slot=stage]'),w=stage.clientWidth,h=stage.clientHeight,scale=Math.min(1,960/w,540/h);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(Math.round(w*scale),Math.round(h*scale),false);render()}
-function cleanup(){if(mount){mount.dispose();lastDisposed={...mount.snapshot(),state:undefined,recorder:undefined,links:document.querySelectorAll('link[data-port-css]').length,leaseCounts:{...leaseCounts}}}appearanceProps?.dispose();appearanceProps=null;if(renderer){renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove()}mount=renderer=scene=camera=null;hostRoot.replaceChildren()}
+function render(){if(!renderer)return;const stage=hostRoot.querySelector('[data-port-slot=stage]');if(stage){const w=stage.clientWidth,h=stage.clientHeight,scale=Math.min(1,960/w,540/h);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(Math.round(w*scale),Math.round(h*scale),false)}renderer.info.reset();renderer.render(scene,camera)}
+function resize(){if(!mount||mount.snapshot().disposed)return;mount.resize({width:hostRoot.clientWidth,height:hostRoot.clientHeight});cameraPosition(cameraPreset);render()}
+function cleanup(){stageObserver?.disconnect();stageObserver=null;if(mount){mount.dispose();lastDisposed={...mount.snapshot(),state:undefined,recorder:undefined,links:document.querySelectorAll('link[data-port-css]').length,leaseCounts:{...leaseCounts}}}appearanceProps?.dispose();appearanceProps=null;if(renderer){renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove()}mount=renderer=scene=camera=null;hostRoot.replaceChildren()}
 function cameraPosition(preset){
  const s=mount?.snapshot().state, p=s?.pieces.find(p=>p.id===s.carrying), override=task.forklift?PORT_DESIGN.jobs.boc_xep.camera.forklift.override:null;
  const place=preset?.id==='cam.place_top', d=place?PORT_DESIGN.frame.cameras['cam.place_top']:PORT_DESIGN.frame.cameras['cam.follow_work'];
  const target=place&&p?{x:p.slot.x,y:p.slot.y+.3,z:p.slot.z}:{x:s?.actor.x??task.start.x,y:.5,z:s?.actor.z??task.start.z};
- const dist=place?d.distM:override?.distM??d.distM, height=place?dist*Math.sin(42*Math.PI/180):override?.heightM??d.heightM;
+ // The portrait stage narrows the horizontal field of view; pull forklift shots back
+ // so the mast, forks and rack stay visible in the QA frame.
+ const portraitForklift=task.forklift&&hostRoot.clientWidth<hostRoot.clientHeight, framing=portraitForklift?1.85:1;
+ const dist=(place?d.distM:override?.distM??d.distM)*framing, height=place?dist*Math.sin(42*Math.PI/180):(override?.heightM??d.heightM)*framing;
  camera.fov=d.fovV;camera.position.set(target.x+dist*.65,target.y+height,target.z+dist);camera.lookAt(target.x,target.y,target.z);camera.updateProjectionMatrix();
 }
 function setup({rank='hoc_viec',role='to_truong',profile='T1',band='perfect',rain=false,night=false}={}){
@@ -52,7 +55,7 @@ function setup({rank='hoc_viec',role='to_truong',profile='T1',band='perfect',rai
  const input={acquire(){leaseCounts.input++;return{release(){leaseCounts.input--},releaseHolds(){}}}},cameraPort={acquire(){leaseCounts.camera++;return{release(){leaseCounts.camera--},resize(){}}}};
  mount=mountStevedore({enabled:true,root:hostRoot,kit,task,scene,profile,input,camera:cameraPort,clock:{nowMs:()=>clockMs},
  host:{submit:{shiftId:'qa_g3b',taskId:task.id,revision:1,reqId:'stage'},result:r=>results.push(r),cancel:r=>cancels.push(r),camera:{enter(){leaseCounts.hook++;return()=>leaseCounts.hook--},setPreset(p){cameraPreset=p}},actor:{update(){}}}});
- hostRoot.querySelector('[data-port-slot=stage]').prepend(node);cameraPosition(cameraPreset);resize();return snapshot();
+ const stage=hostRoot.querySelector('[data-port-slot=stage]');stage.prepend(node);stageObserver=new ResizeObserver(resize);stageObserver.observe(stage);resize();return snapshot();
 }
 const button=name=>hostRoot.querySelector(`[data-stevedore-action="${name}"]`);
 function driveOne(e){clockMs=e.atMs;mount.update();const p=e.payload,stage=hostRoot.querySelector('[data-port-slot=stage]');
@@ -78,10 +81,16 @@ function drive({mode='carrying',piece=0}={}){
  return snapshot();
 }
 function touchCancel(){const b=button('lift');b.dispatchEvent(new PointerEvent('pointercancel',{pointerId:1,bubbles:true,cancelable:true}));clockMs+=200;mount.update();render();return snapshot()}
+function cameraFraming(){
+ const forklift=scene?.getObjectByName('stevedore-forklift');if(!forklift)return null;
+ const box=new THREE.Box3().setFromObject(forklift),points=[];
+ for(const x of [box.min.x,box.max.x])for(const y of [box.min.y,box.max.y])for(const z of [box.min.z,box.max.z])points.push(new THREE.Vector3(x,y,z).project(camera));
+ return {aspect:camera.aspect,left:Math.min(...points.map(p=>p.x)),right:Math.max(...points.map(p=>p.x)),top:Math.max(...points.map(p=>p.y)),bottom:Math.min(...points.map(p=>p.y))};
+}
 function snapshot(){const s=mount?.snapshot(), gl=renderer?.getContext(), debug=gl?.getExtension('WEBGL_debug_renderer_info');
  return {task:task?{rank:task.rank,role:task.role,route:task.route,gameHour:task.gameHour,profile:hostRoot.querySelector('.pc-port')?.dataset.profile}:null,
  state:s?.state,recorded:s?.recorder.events,held:s?.recorder.held,disposed:s?.disposed,budgets:s?.budgets,caughtUp:s?.caughtUp,
- estimate:results.at(-1)?.estimate,results:results.length,cancels:[...cancels],leaseCounts:{...leaseCounts},cameraPreset:cameraPreset?.id,
+ estimate:results.at(-1)?.estimate,results:results.length,cancels:[...cancels],leaseCounts:{...leaseCounts},cameraPreset:cameraPreset?.id,cameraFraming:cameraFraming(),
  draw:renderer?{...renderer.info.render,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,baseEnvironmentLights:2}:null,
  renderer:gl?{vendor:debug?gl.getParameter(debug.UNMASKED_VENDOR_WEBGL):null,gpu:debug?gl.getParameter(debug.UNMASKED_RENDERER_WEBGL):null}:null,
  layout:hostRoot.querySelector('.pc-port')?.dataset.layout,motion:hostRoot.querySelector('.pc-port')?.dataset.motion,

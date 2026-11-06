@@ -86,7 +86,9 @@ export const mountStevedore = Object.freeze((options = {}) => {
     body.append(status); controls.append(actions);
     const manifest = make('ol', 'pc-stevedore-manifest'); manifest.setAttribute('aria-label', 'Phiếu xếp hàng');
     const manifestRows = task.pieces.map((p, i) => {
-      const row = make('li', '', `${i + 1}. ${design.props.props[p.prop].vi} · ${p.kg} kg`); row.dataset.piece = p.id; manifest.append(row); return row;
+      const name = `${i + 1}. ${design.props.props[p.prop].vi}`, kg = ` · ${p.kg} kg`;
+      const row = make('li'); row.dataset.piece = p.id; row.setAttribute('title', name + kg);
+      row.append(make('span', 'pc-stevedore-manifest-name', name), make('span', 'pc-stevedore-manifest-kg', kg)); manifest.append(row); return row;
     }); body.append(manifest);
     const ghost = make('div', 'pc-stevedore-ghost', 'Khớp ô'); ghost.setAttribute('role', 'status'); status.append(ghost);
     const balance = make('div', 'pc-stevedore-balance');
@@ -95,6 +97,8 @@ export const mountStevedore = Object.freeze((options = {}) => {
     const weight = make('p', 'pc-stevedore-weight'), stack = make('progress', 'pc-stevedore-stack'); stack.max = 100;
     stack.setAttribute('aria-label', 'Độ vững chồng hàng');
     const stackWord = make('p', 'pc-stevedore-stack-label', 'Độ vững chồng hàng'), forkWord = make('p', 'pc-stevedore-fork');
+    const forkStatus = make('span', 'pc-stevedore-fork-status'), forkCapacity = make('span', 'pc-stevedore-fork-capacity');
+    forkWord.append(forkStatus, forkCapacity);
     gauges.append(balance, weight, stackWord, stack, forkWord);
     const helperBox = make('div', 'pc-stevedore-helpers'); helperBox.setAttribute('aria-label', 'Hai người phụ');
     const buttons = new Map();
@@ -229,7 +233,8 @@ export const mountStevedore = Object.freeze((options = {}) => {
       const placed = s.pieces.filter(p => ['placed', 'done'].includes(p.status));
       const coverage = placed.length ? Math.min(...placed.map(p => p.coverage ?? 1)) * 100 : 100;
       stack.value = coverage; stackWord.textContent = `Chồng hàng ${Math.round(coverage)}%`;
-      forkWord.textContent = task.forklift ? `Càng ${s.forkY.toFixed(2)} m · ${s.mastTiltDeg ? 'Nghiêng sau' : 'Thẳng'} · ≤1.500 kg` : 'Xe đẩy tay · Chồng 2 lớp';
+      forkStatus.textContent = task.forklift ? `Càng ${s.forkY.toFixed(2)} m · ${s.mastTiltDeg ? 'Nghiêng sau' : 'Thẳng'}` : 'Xe đẩy tay · Chồng 2 lớp';
+      forkCapacity.textContent = task.forklift ? (root.dataset.layout === 'land' ? ' ≤1.500 kg' : 'tải ≤1.500 kg') : '';
       forkWord.title = task.forklift ? 'Tải trọng tối đa 1.500 kg' : 'Xe đẩy tay, chồng tối đa 2 lớp';
       let placement;
       if (p) placement = stevedorePlacement(s, task, p, { x: s.actor.x + s.aim.x / 100, y: p.slot.y, z: s.actor.z + s.aim.z / 100 }, s.loadYawDeg);

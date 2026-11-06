@@ -144,3 +144,27 @@ STATUS: PARTIAL: G3bFUFU cargo/HUD/contrast đạt17tests và16layout/full18stag
 - 5 static: d5_brand (all shipped VI/EN keys), e10_hermetic_census, e15_vehicle_lamps, gfx_capture_gate (X0aF parity), j11_phone_fit — cùng 5 trên base.
 - 2 migration_220 (public, game) — cùng 2 trên base.
 - Rail manifest landscape nay tự cuộn tới kiện đang cầm (scrollIntoView); hàng đã xong đậm hơn (opacity .8); nhãn càng xe có title "Tải trọng tối đa 1.500 kg".
+
+## G3bFUFUFU — 06/11/2026: polish manifest, camera QA và nhãn tải
+
+Base của lượt này là `e4b9050` (snapshot đã làm phẳng); commit sớm `2ad3d40`. Đọc `/work/attach/primer/PROJECT_PRIMER.md` đầu tiên. Chỉ sửa stevedore UI/CSS, hai công cụ QA, báo cáo này và EOF append `KNOWLEDGE.md`. Không đổi public export/signature, task/replay/scoring; `stevedore_props.js` giữ nguyên byte so với base, gồm cargo geometry, tris và batch/draw contract G3f. Không cài gói, dùng mạng ngoài, tác tử con hoặc push.
+
+- Rail ngang giữ 92px và thuật toán tự cuộn tới kiện đang cầm. Mỗi hàng dùng font 10px, line-height 14px, một dòng có ellipsis và title đầy đủ. Cả năm check rail hẹp đo đúng 18px/hàng, một dòng; không còn hàng hai dòng bị cắt. Không ẩn hàng đã xong.
+- Hàng manifest có backing đặc theo theme, done dùng gạch ngang ở opacity 1. Runner thêm đúng `.pc-stevedore-manifest li` vào check contrast ngày/đêm, ghi rõ piece/state và tính opacity vào màu chữ. 330 mẫu label, trong đó 116 mẫu done, đều đạt; min ngày/done 11,300:1, đêm 12,739:1 (ngưỡng 4,5:1).
+- Nhãn xe nâng tách hai hàng ở portrait/PC: trạng thái càng và `tải ≤1.500 kg`. Landscape giữ `≤1.500 kg` ngắn cùng title `Tải trọng tối đa 1.500 kg`. Runner kiểm text, title và vị trí hàng tải.
+- Chỉ camera sân QA portrait kéo lùi khoảng cách/cao ×1,85. Stage đồng bộ aspect với kích thước thật khi render và qua ResizeObserver sau tải CSS/đổi viewport; cleanup ngắt observer. Check mới chiếu bounding box xe nâng vào camera và đòi toàn bộ nằm trong ±0,95 NDC. Bốn check portrait đạt; biên trái xấu nhất −0,8344. Camera runtime và props không đổi.
+
+Lượt ảnh đầu đủ 18 stage + flag-off/16 check đạt, nhưng xem ảnh phát hiện camera aspect cũ sau reload CSS và xe nâng còn cắt mép trái. Giữ summary/ảnh đầu ở `initial-shots/`, số đo `first-run-metrics.json` và probe `camera-probe.json`; không dùng pass layout cũ thay cho review hình. Log console đầu bị ghi đè khi bắt đầu rerun, summary/ảnh gốc còn đủ. Lượt thứ hai đã hoàn tất, `shots/qa-summary.json` pass và helper exit 0; terminal ngoài báo 143 sau khi ghi kết quả. Lượt chốt chạy cùng candidate trong subprocess session riêng, **exit 0**, ghi ở `final-shots-command.json`; không đổi ngưỡng để né lỗi.
+
+| Kiểm tra lượt G3bFUFUFU | Kết quả | Bằng chứng dưới `/work/evidence/g3bfufufu/` |
+|---|---|---|
+| `node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/v2/g3b_*.test.mjs` |17 pass, 0 fail/skip/cancel/TODO |`tests-final.log` |
+| `node tools/qa/g3b_shots.mjs --out /work/evidence/g3bfufufu/final-shots` |exit 0, 18 ảnh stage + flag-off, 16/16 layout; completion valid 1,25, leases/CSS 0 |`final-shots.log`, `final-shots-command.json`, `final-shots/qa-summary.json`, `final-shots/layout-checks.json` |
+| Bố cục bắt buộc |390×844, 844×390, 1280×720; giữ touch hold/cancel ở cả ba |`metrics.json`, ảnh và raw rectangles trong summary |
+| Syntax JS/MJS/HTML module, diff/scope/hash |đạt; đúng allowlist, KNOWLEDGE append-only; props không đổi |`scope-audit.json`, `syntax.json`, `self_review.md` |
+
+Đã xem ảnh portrait xe nâng/nhãn tải, landscape rail và PC; scene ngang vẫn rộng 55,366% canvas. Cả touchCancel không place ngoài ý muốn, completion một kết quả valid và thả hết input/camera/hook. Default boot 0 request G3b; không lỗi JS, request JS/GLB hỏng hoặc GLB cuối lỗi trong snapshot trước khi rời world. Helper ghi một console 404 `/favicon.ico` và tải Lê Chân bị abort khi rời world; không phải lỗi G3b. World diag vẫn thiếu `audit/herokit_keep_v1.json` trên base (721/721 object matched); không sửa ngoài scope. Không chạy lại full v2/root suites trong lượt polish này; số fail/skip ở các mục lịch sử chỉ thuộc lượt cũ, không nhận là số đo mới.
+
+Chromium 156/SwiftShader T1 chỉ kiểm hành vi và hình, không chứng minh hiệu năng/GPU thật; G14 ở stage vẫn là double đã ghi nhãn. Các handoff H1/G3h/I1 và inherited gates ở trên giữ nguyên phạm vi riêng. Số đo thô, source hashes, giới hạn và review cuối ở `/work/evidence/g3bfufufu/`; không có asset hoặc dependency trong patch.
+
+STATUS: PASS — G3bFUFUFU polish và kiểm thử/ảnh đủ ba viewport; không thay API hay cargo/G3f.
