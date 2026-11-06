@@ -16,13 +16,13 @@ import {effects}from '../../js/shared/v2/needs.js';
 import fs from 'node:fs';
 import * as THREE from 'three';
 export function environment(){
- const life={listeners:0,input:0,camera:0,releasedInput:0,releasedCamera:0,events:[],cancel:[]};let time=200;
+ const life={size:{width:390,height:844},listeners:0,input:0,camera:0,releasedInput:0,releasedCamera:0,events:[],cancel:[]};let time=200;
  class Target extends EventTarget{addEventListener(t,f){life.listeners++;super.addEventListener(t,f);}removeEventListener(t,f){life.listeners--;super.removeEventListener(t,f);}}
  class El extends Target{
   constructor(tag,doc){super();this.tagName=tag;this.ownerDocument=doc;this.children=[];this.dataset={};this.style={setProperty:(k,v)=>this.style[k]=v};this.className='';this.hidden=false;this.classList={add:c=>this.className+=' '+c,remove:c=>this.className=this.className.replace(c,'')};}
   append(...list){for(const e of list){e.remove();this.children.push(e);e.parentNode=this;}}
   remove(){if(this.parentNode){this.parentNode.children=this.parentNode.children.filter(e=>e!==this);this.parentNode=null;}}
-  setAttribute(k,v){this[k]=v;}getBoundingClientRect(){return {left:0,top:0,width:390,height:844};}
+  setAttribute(k,v){this[k]=v;}getBoundingClientRect(){return {left:0,top:0,width:life.size.width,height:life.size.height};}
   find(fn){return fn(this)?this:this.children.map(c=>c.find(fn)).find(Boolean);}
   querySelector(s){const match=s.match(/data-port-slot="([^"]+)/);return this.find(e=>match?e.dataset.portSlot===match[1]:e.tagName===s);}
   focus(){}setPointerCapture(){}releasePointerCapture(){}
@@ -63,6 +63,22 @@ test('G3e whole scene and D5 rig ceilings include shared allocations and dispose
   assert.ok(s.common.calls>0);if(profile==='T0'){assert.equal(s.particles,0);assert.equal(s.lights,0);}p.dispose();p.dispose();assert.equal(p.root.children.length,0);
  }
 });
+test('G3e flat, overhead and pipe fixtures preserve the allocated draw and triangle baseline on every profile',()=>{
+ // Includes the full bead allocation, even before any ribbon is drawn.
+ // T1's idle renderer submits 744 tris; allocated geometry totals 1044.
+ const baseline={T0:[3,630,2,606,0],T1:[4,1044,3,1020,1/1024],
+  T2M:[5,1600,4,1576,17/1024],T2:[5,1600,4,1576,17/1024],T3:[5,1600,4,1576,17/1024]};
+ for(const kind of ['flat','overhead','pipe'])for(const [profile,expected]of Object.entries(baseline)){
+  const task=welderPlugin.makeTask(7,kind==='flat'?'tho':'tho_ca',{jobsTable:loadTables().jobs,gameHour:21});
+  const seamIndex=task.seams.findIndex(s=>s.kind===kind),state={...initialWeldState(task),seamIndex},p=createWelderProps({task,profile});
+  try{
+   p.update(state,{arc:false,gameHour:21});const s=p.stats();
+   assert.deepEqual([s.calls,s.tris,s.rigCalls,s.rigTris,s.texMiB],expected,kind+': '+profile);
+   p.update(state,{arc:true,gameHour:21});p.update(state,{arc:false,gameHour:12});
+   assert.deepEqual(p.stats(),s,kind+': '+profile+' light changes preserve the budget');
+  }finally{p.dispose();}
+ }
+});
 test('G3e warm work fill is local to each rig and borrowed material hooks survive without mutation',()=>{
  const task=welderPlugin.makeTask(7,'tho_ca',{jobsTable:loadTables().jobs}),state=initialWeldState(task);
  const shared=new THREE.MeshStandardMaterial({roughness:.73,vertexColors:true}),compile=shared.onBeforeCompile;
@@ -81,6 +97,13 @@ test('G3e warm work fill is local to each rig and borrowed material hooks surviv
  assert.deepEqual(sa.uniforms.hpWeldTip.value.toArray(),Object.values(weldPoint(task,0,0)));
  const mask=a.root.getObjectByName('rig').geometry.getAttribute('weldWork');
  assert.ok(mask.array.some(v=>v===0));assert.ok(mask.array.some(v=>v>0));
+ const geometry=a.root.getObjectByName('rig').geometry,roof=geometry.getAttribute('weldRoof'),normal=geometry.getAttribute('normal'),position=geometry.getAttribute('position');
+ assert.equal(roof.count,mask.count);let underside=0;
+ for(let i=0;i<roof.count;i++)if(roof.getX(i)){
+  underside++;assert.equal(mask.getX(i),0,'cool fill must not tint work surfaces');
+  assert.ok(Math.abs(position.getY(i)-2.215)<1e-5);assert.ok(normal.getY(i)<-.99,'only the canopy underside gets cool fill');
+ }
+ assert.equal(underside,6,'the two underside triangles share the rig batch');
  a.update(state,{arc:false,gameHour:6});assert.equal(sa.uniforms.hpWeldNight.value,0);assert.equal(sa.uniforms.hpWeldArc.value,0);
  a.update(state,{arc:false,gameHour:-3});assert.equal(sa.uniforms.hpWeldNight.value,1);
  assert.equal(a.stats().lights,0);assert.equal(shared.onBeforeCompile,originalHook);assert.equal(shared.customProgramCacheKey,originalKey);
@@ -140,6 +163,34 @@ test('G3e overhead and pipe camera rays reach the coupon above its bench through
  const before=views.length;e.win.dispatchEvent(e.evt('keydown',{key:'Tab'}));assert.equal(views.length,before+1);check('pipe');
  m.root.find(n=>n.tagName==='button'&&n.textContent==='Toàn tấm · Tab').dispatchEvent(e.evt('click'));check('pipe');
  m.dispose();assert.equal(scene.children.length,0);
+});
+test('G3e overhead camera keeps the coupon central and the canopy below 25 percent in portrait and desktop views',()=>{
+ const e=environment(),views=[],scene=new THREE.Scene();e.opts.task=welderPlugin.makeTask(7,'tho_ca',{jobsTable:loadTables().jobs,gameHour:21});
+ const m=mountWelder({...e.opts,scene,host:{...e.opts.host,camera:v=>views.push(v)}});
+ try{
+  scene.updateMatrixWorld(true);
+  const check=()=>{
+   // Include the canvas bounds after the frame's 12px inset and 64px header.
+   for(const [w,h]of [[390,844],[1280,720],[366,738],[1256,614]]){
+    m.resize({width:w,height:h});
+    const {position,target}=views.at(-1).override;
+    assert.ok(new THREE.Vector3().fromArray(target).distanceTo(new THREE.Vector3(0,1.9,0))<1e-9);
+    const camera=new THREE.PerspectiveCamera(40,w/h,.05,50);camera.position.fromArray(position);camera.lookAt(...target);camera.updateMatrixWorld();
+    const ray=new THREE.Raycaster(),grid=40;let roof=0,coupon=0;
+    for(let y=0;y<grid;y++)for(let x=0;x<grid;x++){
+     ray.setFromCamera(new THREE.Vector2((x+.5)/grid*2-1,1-(y+.5)/grid*2),camera);
+     const hit=ray.intersectObject(scene,true)[0];if(!hit||hit.object.name!=='rig')continue;
+     if(hit.point.y>2.21&&hit.point.y<2.29)roof++;
+     if(Math.abs(hit.point.y-1.9)<.004)coupon++;
+    }
+    assert.ok(roof/(grid*grid)<.25,`${w}x${h}: canopy ${roof/(grid*grid)}`);
+    assert.ok(coupon/(grid*grid)>.3,`${w}x${h}: coupon ${coupon/(grid*grid)}`);
+    assert.ok(coupon/(grid*grid)<.85,`${w}x${h}: coupon fills the frame ${coupon/(grid*grid)}`);
+   }
+  };
+  check();e.win.dispatchEvent(e.evt('keydown',{key:'Tab'}));check();
+  m.root.find(n=>n.tagName==='button'&&n.textContent==='Toàn tấm · Tab').dispatchEvent(e.evt('click'));check();
+ }finally{m.dispose();}
 });
 test('G3e retry status explains the first replay flag in Vietnamese and preserves its host code',()=>{
  const e=environment(),incomplete=[];e.opts.host.incomplete=code=>incomplete.push(code);const m=mountWelder(e.opts);

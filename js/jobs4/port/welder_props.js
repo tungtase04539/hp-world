@@ -17,13 +17,15 @@ export const createWelderProps=Object.freeze(({profile='T1',design=PORT_DESIGN,m
  function colourGeometry(g,colour,trim){const c=new THREE.Color(colour),edge=trim?new THREE.Color('#c9bda5'):c,a=new Float32Array(g.attributes.position.count*3),normal=g.attributes.normal;
   for(let i=0;i<a.length;i+=3){const j=i/3,bevel=trim&&[normal.getX(j),normal.getY(j),normal.getZ(j)].filter(v=>Math.abs(v)>.1).length>1,tint=bevel?edge:c;a[i]=tint.r;a[i+1]=tint.g;a[i+2]=tint.b;}
   g.setAttribute('color',new THREE.BufferAttribute(a,3));return g;}
- function add(g,position,colour,curtain=false,rotation,trim=false,work=false){
+ function add(g,position,colour,curtain=false,rotation,trim=false,work=false,roof=false){
   if(g.index){const flat=g.toNonIndexed();g.dispose();g=flat;}
   if(rotation)g.rotateZ(rotation);g.translate(...position);colourGeometry(g,colours[colour]??colour,trim);
   const mask=new Float32Array(g.attributes.position.count);if(work)mask.fill(1);g.setAttribute('weldWork',new THREE.BufferAttribute(mask,1));
+  const underside=new Float32Array(g.attributes.position.count);if(roof)for(let i=0;i<underside.length;i++)underside[i]=g.attributes.normal.getY(i)<-.99?1:0;
+  g.setAttribute('weldRoof',new THREE.BufferAttribute(underside,1));
   const key=curtain&&!low?'curtain':'rig';if(!batches.has(key))batches.set(key,[]);batches.get(key).push(g);
  }
- const box=(size,p,c='wr.plate',curtain=false,work=false)=>add(new THREE.BoxGeometry(...size),p,c,curtain,undefined,false,work);
+ const box=(size,p,c='wr.plate',curtain=false,work=false,roof=false)=>add(new THREE.BoxGeometry(...size),p,c,curtain,undefined,false,work,roof);
  // One bevel segment keeps the silhouette soft without another material/draw.
  const bevelBox=(size,p,c='wr.plate',radius=.012,work=false)=>{
   const r=Math.min(radius,...size.map(v=>v/4)),x=size[0]/2-r,y=size[1]/2-r,shape=new THREE.Shape();
@@ -51,7 +53,7 @@ export const createWelderProps=Object.freeze(({profile='T1',design=PORT_DESIGN,m
  box([.3,.07,.07],[.35,.94,.2],'wr.cable_black');box([.1,.04,.08],[.65,.91,.25],'wr.cable_black');
  if(!low)for(const x of[-.66,.66])for(const z of[-.33,.33]){box([.09,.025,.09],[x,.89,z],'wr.cyl_grey');cyl(.012,.09,[x,.92,z],'wr.cable_black');}
  bevelBox([.3,.12,.1],[-.5,.93,.2],'wr.machine');box([.3,.03,.03],[-.5,.95,.15],'wr.cyl_grey');
- box([3.5,.07,2.5],[0,2.25,0],'wr.machine');box([1.2,.03,.03],[0,2.16,-.3],'wr.arc');
+ box([3.5,.07,2.5],[0,2.25,0],'wr.machine',false,false,true);box([1.2,.03,.03],[0,2.16,-.3],'wr.arc');
  if(profile!=='T0')for(const z of[.2,.3]){
   const points=Array.from({length:9},(_,i)=>new THREE.Vector3(-1.1+i*.18,.08+.7*(i/8)**2,z));
   const g=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),8,.008,low?3:4,false);add(g,[0,0,0],z===.2?'wr.cable_red':'wr.cable_black');
@@ -64,18 +66,18 @@ export const createWelderProps=Object.freeze(({profile='T1',design=PORT_DESIGN,m
   let m=offered?.material??new THREE.MeshStandardMaterial({vertexColors:true,roughness:(token.roughness[0]+token.roughness[1])/2,metalness:token.metalness,side:THREE.FrontSide,transparent:kind==='curtain',opacity:kind==='curtain'?.55:1});
   if(!offered||offered.owned===true)ownM.add(m);
   if(kind==='rig'){
-   // A vertex mask keeps warm fill on the table/coupons/pipe in the existing
-   // batch. Clone borrowed XB3 materials before adding job-local uniforms.
+   // Vertex masks keep warm work fill and a dim cool roof underside in the
+   // existing batch. Clone borrowed XB3 materials before adding local uniforms.
    const source=m,compile=source.onBeforeCompile,cacheKey=source.customProgramCacheKey();
    if(offered&&offered.owned!==true){m=source.clone();ownM.add(m);}
    m.onBeforeCompile=(shader,renderer)=>{
     compile.call(m,shader,renderer);Object.assign(shader.uniforms,lightUniforms);
-    shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nattribute float weldWork;\nvarying float vWeldWork;\nvarying vec3 vWeldPosition;')
-     .replace('#include <begin_vertex>','#include <begin_vertex>\nvWeldWork = weldWork;\nvWeldPosition = position;');
-    shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nuniform float hpWeldNight;\nuniform float hpWeldArc;\nuniform vec3 hpWeldTip;\nvarying float vWeldWork;\nvarying vec3 vWeldPosition;')
-     .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\nfloat weldPool = 1.0 - smoothstep(0.03, 0.3, distance(vWeldPosition, hpWeldTip));\ntotalEmissiveRadiance += vWeldWork * vec3(1.0, 0.65, 0.32) * (0.12 * hpWeldNight + weldPool * hpWeldArc * (0.06 + 0.22 * hpWeldNight));');
+    shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nattribute float weldWork;\nattribute float weldRoof;\nvarying float vWeldWork;\nvarying float vWeldRoof;\nvarying vec3 vWeldPosition;')
+     .replace('#include <begin_vertex>','#include <begin_vertex>\nvWeldWork = weldWork;\nvWeldRoof = weldRoof;\nvWeldPosition = position;');
+    shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nuniform float hpWeldNight;\nuniform float hpWeldArc;\nuniform vec3 hpWeldTip;\nvarying float vWeldWork;\nvarying float vWeldRoof;\nvarying vec3 vWeldPosition;')
+     .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\nfloat weldPool = 1.0 - smoothstep(0.03, 0.3, distance(vWeldPosition, hpWeldTip));\ntotalEmissiveRadiance += vWeldWork * vec3(1.0, 0.65, 0.32) * (0.2 * hpWeldNight + weldPool * hpWeldArc * (0.06 + 0.22 * hpWeldNight));\ntotalEmissiveRadiance += vWeldRoof * hpWeldNight * vec3(0.003, 0.006, 0.006);');
    };
-   m.customProgramCacheKey=()=>cacheKey+':welder-worklight-v1';
+   m.customProgramCacheKey=()=>cacheKey+':welder-worklight-v2';
   }
   const mesh=new THREE.Mesh(g,m);mesh.name=kind;root.add(mesh);
  }
