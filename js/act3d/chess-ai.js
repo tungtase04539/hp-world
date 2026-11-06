@@ -245,6 +245,8 @@ export function createAI({seed=0x48503344, tier=2, level=2, now=()=>performance.
         while(!done && !cancelled && nodes<nodeCap && now()-start<timeCap && now()-sliceStart<sliceMs) done=iterator.next().done;
         slices.push(now()-sliceStart);
         if(done || cancelled || nodes>=nodeCap || now()-start>=timeCap) { finish(); return; }
+        // Avoid another scheduling gap when less than one slice remains.
+        if(timeCap-(now()-start)<sliceMs) { finish(); return; }
       } catch { failed=true; finish(); return; }
       schedule(pump);
     }
