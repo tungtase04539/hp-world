@@ -197,6 +197,16 @@ test('G15b tap: free exact socket, concurrent/repeated dedupe, conflict and stab
   assert.ok(f.effects.every(e=>e.requestId===body.reqId));
 });
 
+test('G15b tap: dedupe entries expire after the TTL, so the capacity never locks every account out',async t=>{
+  const f=await fixture(t,{tapCap:4}),id=await f.account(0),objectId=f.put(id,'tap');
+  const body=n=>request('tap',objectId,'cap_tap_'+n);
+  for(let n=0;n<4;n++)await f.buy(id,body(n));
+  await refuses(f.buy(id,body(4)),'tap_capacity');
+  assert.equal((await f.buy(id,body(0))).replay,true,'a duplicate inside the TTL still dedupes at capacity');
+  f.setNow(f.now()+11*60*1000);f.put(id,'tap',objectId);
+  for(let n=4;n<12;n++)assert.equal((await f.buy(id,body(n))).replay,false);
+});
+
 test('G15b fuel port: exact class/km/requestId through retries, one downstream purchase, no G15 ledger, refusals and unavailable409',async t=>{
   const calls=[],receipts=new Map();let purchases=0,ambiguous=true;
   const port=async(id,body)=>{calls.push({id,...body});const key=id+':'+body.requestId,prior=receipts.get(key);

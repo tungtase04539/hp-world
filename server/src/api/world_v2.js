@@ -134,6 +134,12 @@ export async function register(app, opts = {}) {
     return committed.result;
   }
 
+  const TAP_CAP = opts.tapCap ?? 20000, TAP_TTL_MS = 10 * 60 * 1000;
+  function sweepTaps() {
+    const cutoff = now() - TAP_TTL_MS;
+    for (const [token, e] of taps) if (e.doneAt && e.doneAt < cutoff) taps.delete(token);
+  }
+
   function tap(id, { request, key, price }) {
     const token = `${id}:${request.reqId}`, signature = JSON.stringify([request.kind, request.objectId, price.itemId]);
     const old = taps.get(token);
@@ -141,9 +147,10 @@ export async function register(app, opts = {}) {
       if (old.signature !== signature) conflict();
       return old.promise.then(result => ({ ...result, replay: true }));
     }
-    // Do not evict a successful request and accidentally authorize it again.
-    if (taps.size >= 20000) throw httpError(409, 'tap_capacity');
-    const entry = { signature };
+    if (taps.size >= TAP_CAP) sweepTaps();
+    // Never evict an in-flight or still-fresh entry: that would let a duplicate through.
+    if (taps.size >= TAP_CAP) throw httpError(409, 'tap_capacity');
+    const entry = { signature, doneAt: 0 };
     entry.promise = (async () => {
       const ctx = await context(id);
       const payload = await db.tx(async q => {
@@ -151,6 +158,7 @@ export async function register(app, opts = {}) {
         return fact(id, request, price); // no zero-amount ledger, no numeric needs write
       });
       emit(payload);
+      entry.doneAt = now();
       return { ok: true, replay: false };
     })().catch(error => { if (taps.get(token) === entry) taps.delete(token); throw error; });
     taps.set(token, entry);
