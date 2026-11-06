@@ -23,6 +23,20 @@ const hasRole = (m, role) => requireThat(m && roles.indexOf(m.role)>=roles.index
 const json = x => JSON.stringify(x);
 export async function clubContributionBudget(q,id){return (await q.one("SELECT COALESCE(SUM(CASE WHEN source IN ('job_wage','quest') AND amount>0 THEN amount WHEN source='club_fund' THEN amount ELSE 0 END),0)::bigint AS available FROM wallet_ledger WHERE account_id=$1",[id])).available;}
 
+export async function clubLedgerEntry(q,c,id,currency,amount,source,key) {
+  let balance;
+  if(currency==='merit') {
+   await q.query('INSERT INTO game.club_merit(account_id) VALUES($1) ON CONFLICT DO NOTHING',[id]);
+   const row = await q.one('UPDATE game.club_merit SET balance=balance+$2 WHERE account_id=$1 AND balance+$2>=0 RETURNING balance',[id,amount]);
+   requireThat(row,'insufficient_merit',409); balance=row.balance;
+  } else {
+   const column=currency==='fund'?'fund':'points';
+   const row=await q.one(`UPDATE game.clubs SET ${column}=${column}+$2 WHERE id=$1 AND ${column}+$2>=0 RETURNING ${column} AS balance`,[c.id,amount]);
+   requireThat(row,'insufficient_fund',409); balance=row.balance;
+  }
+  await q.query('INSERT INTO game.club_ledger(club_id,account_id,currency,amount,balance,source,event_key) VALUES($1,$2,$3,$4,$5,$6,$7)',[c.id,id,currency,amount,balance,source,key]);
+ }
+
 // Every mutation locks the actor account, then a club. Membership changes lock
 // all target accounts in sorted order, preventing leave/invite/transfer races.
 // No DB work runs in the simulation tick. Integration adapters must use q for
@@ -38,19 +52,7 @@ export function createClubs({db, now=Date.now, wallet={entry:ledger}, identity, 
   const a = await q.one('SELECT status,age_band FROM accounts WHERE id=$1 FOR UPDATE',[id]);
   requireThat(a?.status==='active' && ['16-17','18+'].includes(a.age_band),'not_eligible',403);
  }
- async function entry(q,c,id,currency,amount,source,key) {
-  let balance;
-  if(currency==='merit') {
-   await q.query('INSERT INTO game.club_merit(account_id) VALUES($1) ON CONFLICT DO NOTHING',[id]);
-   const row = await q.one('UPDATE game.club_merit SET balance=balance+$2 WHERE account_id=$1 AND balance+$2>=0 RETURNING balance',[id,amount]);
-   requireThat(row,'insufficient_merit',409); balance=row.balance;
-  } else {
-   const column=currency==='fund'?'fund':'points';
-   const row=await q.one(`UPDATE game.clubs SET ${column}=${column}+$2 WHERE id=$1 AND ${column}+$2>=0 RETURNING ${column} AS balance`,[c.id,amount]);
-   requireThat(row,'insufficient_fund',409); balance=row.balance;
-  }
-  await q.query('INSERT INTO game.club_ledger(club_id,account_id,currency,amount,balance,source,event_key) VALUES($1,$2,$3,$4,$5,$6,$7)',[c.id,id,currency,amount,balance,source,key]);
- }
+ const entry=clubLedgerEntry;
  async function roster(q,c) { return (await q.query('SELECT m.account_id,m.role,m.joined_at,GREATEST(m.active_at,a.last_seen) AS active_at,ch.display_name FROM game.club_members m JOIN accounts a ON a.id=m.account_id LEFT JOIN characters ch ON ch.account_id=m.account_id WHERE m.club_id=$1 ORDER BY m.joined_at,m.account_id',[c])).rows; }
  const tournaments=createClubTournaments({now,rankSnapshot,linked,entry});
  async function near(id,target) {
@@ -230,7 +232,7 @@ export function createClubs({db, now=Date.now, wallet={entry:ledger}, identity, 
     } else if(b.kind==='equip') {
      const owned=await q.one('SELECT item_id FROM game.club_items WHERE account_id=$1 AND item_id=$2',[id,b.item]);requireThat(owned,'item_not_owned',403);
      const slots={uniform:'uniform',decal:'vehicle',flag:'vehicle',paint:'vehicle',salute:'salute',frame:'frame',title:'title',season:'vehicle',furniture:'furniture'};
-     const slot=slots[b.item]||(/^(season-|tournament-)/.test(b.item)?'title':null);requireThat(slot,'bad_item');
+     const slot=slots[b.item]||(/^(season-|tournament-|cup-)/.test(b.item)?'title':null);requireThat(slot,'bad_item');
      await q.query('INSERT INTO game.club_loadout(account_id,slot,item_id) VALUES($1,$2,$3) ON CONFLICT(account_id,slot) DO UPDATE SET item_id=$3',[id,slot,b.item]);
     } else if(b.kind==='weekly') {
      // Completed job rows, never client counters; only work after joining counts.

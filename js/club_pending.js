@@ -36,6 +36,8 @@ export function clearClubPending(id,reqId,storage=globalThis.localStorage){
  storage?.removeItem(key(id));memory.delete(id);
 }
 export function clubItemLabel(id,en=false){
+ const cup=/^cup-(job|fishing|chess|delivery_relay)-([1-3])-title$/.exec(id);
+ if(cup){const labels={job:['Thi nghề','Job contest'],fishing:['Câu cá','Fishing'],chess:['Cờ tướng','Xiangqi'],delivery_relay:['Tiếp sức giao hàng','Delivery relay']};return en?`Weekly club cup · ${labels[cup[1]][1]} · Place ${cup[2]}`:`Giải Hội tuần · ${labels[cup[1]][0]} · Hạng ${cup[2]}`;}
  if(/^tournament-[a-f0-9-]+-title$/.test(id))return en?'Club tournament champion':'Vô địch giải Hội';
  const season=/^season-(\d+)-title$/.exec(id);
  return season?(en?`Season ${season[1]} title`:`Danh hiệu mùa ${season[1]}`):id;
