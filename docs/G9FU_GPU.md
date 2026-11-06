@@ -1,6 +1,6 @@
 # G9FU — bàn giao T3 trên GPU thật (G9FUFUFUFU)
 
-Follow-up G9FUFUFUFU, 2026-11-06, base noibo `f7b3cf8`: môi trường hiện tại vẫn chỉ là hp-box; T3, diag và lượt phone trên host chưa chạy. Bằng chứng kiểm lại input ở `/work/evidence/G9FUFUFUFU/environment.json`; summary giữ PARTIAL. Driver dưới đây ghi đúng thư mục `gpu/`, luôn giữ `hardwareProof=false` và trả `AWAITING_VISUAL_REVIEW` sau các cổng tự động. Chỉ bước REVIEW sau xem đủ bốn ảnh và diag mới bật bằng chứng phần cứng.
+Follow-up G9FUFUFUFU, 2026-11-06, base noibo `07d18462`: môi trường hiện tại vẫn chỉ là hp-box; T3, diag và lượt phone trên host chưa chạy. Bằng chứng kiểm lại input ở `/work/evidence/G9FUFUFUFU/environment.json`; summary giữ PARTIAL. Driver dưới đây ghi đúng thư mục `gpu/`, luôn giữ `hardwareProof=false` và trả `AWAITING_VISUAL_REVIEW` sau các cổng tự động. Chỉ bước REVIEW sau xem đủ bốn ảnh và diag mới bật bằng chứng phần cứng.
 
 G9FUFUFU, 2026-11-05: hộp vẫn không có `/dev/dri`, `/dev/nvidia0` hay `/dev/nvidiactl`; thiếu cả `assets/lechan.glb`, `assets_lite/lechan.glb` và `audit/herokit_keep_v1.json`. T3 và diag **PARTIAL**, `jobs-out/G9FU/summary.json.hardwareProof=false`. Không tạo bốn frame phần cứng giả từ SwiftShader. Bằng chứng kiểm môi trường ở `/work/evidence/G9FUFUFU/`. Báo cáo G9FU cũ vẫn là lịch sử riêng.
 
