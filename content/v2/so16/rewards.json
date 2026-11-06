@@ -1,0 +1,581 @@
+{
+  "format": "so16.rewards/1",
+  "freeFrames": [
+    "vien_kem",
+    "vien_trang",
+    "polaroid",
+    "phim"
+  ],
+  "rules": [
+    {
+      "id": "tem",
+      "type": "frame",
+      "metric": "missions",
+      "threshold": 1,
+      "source": "APPROACH_G16 §5.7",
+      "proposal": false
+    },
+    {
+      "id": "tranh_cong_trinh",
+      "type": "frame",
+      "metric": "buildings",
+      "threshold": 1,
+      "source": "APPROACH_G16 §5.7",
+      "proposal": false
+    },
+    {
+      "id": "ca_ky_luc",
+      "type": "frame",
+      "metric": "weightedCatches",
+      "threshold": 1,
+      "source": "APPROACH_G16 §5.7",
+      "proposal": false
+    },
+    {
+      "id": "danh_hieu",
+      "type": "frame",
+      "metric": "activeLandmarks",
+      "threshold": 12,
+      "source": "APPROACH_G16 §5.7",
+      "proposal": true
+    },
+    {
+      "id": "go_cham",
+      "type": "frame",
+      "metric": "buildings",
+      "threshold": 10,
+      "source": "APPROACH_G16 §5.7",
+      "proposal": true
+    },
+    {
+      "id": "hoa_phuong",
+      "type": "frame",
+      "metric": "flowers",
+      "threshold": 10,
+      "source": "APPROACH_G16 §5.7",
+      "proposal": true
+    },
+    {
+      "id": "cang_dem",
+      "type": "frame",
+      "metric": "nightMissions",
+      "threshold": 3,
+      "source": "APPROACH_G16 §5.7",
+      "proposal": true
+    },
+    {
+      "id": "la_bang",
+      "type": "frame",
+      "metric": "missions",
+      "threshold": 30,
+      "source": "APPROACH_G16 §5.7",
+      "proposal": true
+    },
+    {
+      "id": "so_landmarks_8",
+      "type": "title",
+      "metric": "activeLandmarks",
+      "threshold": 8,
+      "source": "APPROACH_G16 §5.7",
+      "proposal": true
+    },
+    {
+      "id": "so_landmarks_16",
+      "type": "title",
+      "metric": "activeLandmarks",
+      "threshold": 16,
+      "source": "APPROACH_G16 §5.7",
+      "proposal": true
+    },
+    {
+      "id": "so_landmarks_24",
+      "type": "title",
+      "metric": "activeLandmarks",
+      "threshold": 24,
+      "source": "APPROACH_G16 §5.7",
+      "proposal": true
+    }
+  ],
+  "prints": [
+    {
+      "id": "print.ct01",
+      "entryId": "so.cong_trinh.ct01",
+      "art": "assets/v2/d6/elev/opera.svg",
+      "frameId": "tranh_cong_trinh",
+      "scaleBarM": 10,
+      "dims": {
+        "w": 29,
+        "h": 21.7,
+        "src": "lm:nhahat"
+      }
+    },
+    {
+      "id": "print.ct02",
+      "entryId": "so.cong_trinh.ct02",
+      "art": "assets/v2/d6/elev/quanhoa.svg",
+      "frameId": "tranh_cong_trinh",
+      "scaleBarM": 10,
+      "dims": {
+        "w": 49.6,
+        "h": 4.4,
+        "src": "lm:quanhoa"
+      }
+    },
+    {
+      "id": "print.ct03",
+      "entryId": "so.cong_trinh.ct03",
+      "art": "assets/v2/d6/elev/lechan_monument.svg",
+      "frameId": "tranh_cong_trinh",
+      "scaleBarM": 5,
+      "dims": {
+        "w": 9.7,
+        "h": 10.55,
+        "src": "lm:lechan"
+      }
+    },
+    {
+      "id": "print.ct04",
+      "entryId": "so.cong_trinh.ct04",
+      "art": "assets/v2/d6/elev/dennghe.svg",
+      "frameId": "tranh_cong_trinh",
+      "scaleBarM": 5,
+      "dims": {
+        "w": 17.2,
+        "h": 9.6,
+        "src": "lm:dennghe"
+      }
+    },
+    {
+      "id": "print.ct05",
+      "entryId": "so.cong_trinh.ct05",
+      "art": "assets/v2/d6/elev/rap78.svg",
+      "frameId": "tranh_cong_trinh",
+      "scaleBarM": 10,
+      "dims": {
+        "w": 26,
+        "h": 21.4,
+        "src": "est"
+      }
+    },
+    {
+      "id": "print.ct06",
+      "entryId": "so.cong_trinh.ct06",
+      "art": "assets/v2/d6/elev/thptnq.svg",
+      "frameId": "tranh_cong_trinh",
+      "scaleBarM": 20,
+      "dims": {
+        "w": 64,
+        "h": 17.3,
+        "src": "est (lm:thptnq gate)"
+      }
+    },
+    {
+      "id": "print.ct07",
+      "entryId": "so.cong_trinh.ct07",
+      "art": "assets/v2/d6/elev/opera_square.svg",
+      "frameId": "tranh_cong_trinh",
+      "scaleBarM": 20,
+      "dims": {
+        "w": 70,
+        "h": 21.7,
+        "src": "lm:nhahat + est"
+      }
+    },
+    {
+      "id": "print.ct08",
+      "entryId": "so.cong_trinh.ct08",
+      "art": "assets/v2/d6/elev/cathedral.svg",
+      "frameId": "tranh_cong_trinh",
+      "scaleBarM": 10,
+      "dims": {
+        "w": 44.9,
+        "h": 29.7,
+        "src": "lm:nhatho"
+      }
+    },
+    {
+      "id": "print.ct09",
+      "entryId": "so.cong_trinh.ct09",
+      "art": "assets/v2/d6/elev/museum.svg",
+      "frameId": "tranh_cong_trinh",
+      "scaleBarM": 10,
+      "dims": {
+        "w": 36,
+        "h": 22.3,
+        "src": "lm:baotang"
+      }
+    },
+    {
+      "id": "print.ct10",
+      "entryId": "so.cong_trinh.ct10",
+      "art": "assets/v2/d6/elev/nhnn.svg",
+      "frameId": "tranh_cong_trinh",
+      "scaleBarM": 10,
+      "dims": {
+        "w": 51,
+        "h": 19,
+        "src": "lm:nhnn"
+      }
+    },
+    {
+      "id": "print.ct11",
+      "entryId": "so.cong_trinh.ct11",
+      "art": "assets/v2/d6/elev/postoffice.svg",
+      "frameId": "tranh_cong_trinh",
+      "scaleBarM": 10,
+      "dims": {
+        "w": 18.4,
+        "h": 18.6,
+        "src": "lm:buudien"
+      }
+    },
+    {
+      "id": "print.ct12",
+      "entryId": "so.cong_trinh.ct12",
+      "art": "assets/v2/d6/elev/ubnd.svg",
+      "frameId": "tranh_cong_trinh",
+      "scaleBarM": 20,
+      "dims": {
+        "w": 64,
+        "h": 19,
+        "src": "est"
+      }
+    },
+    {
+      "id": "print.ct13",
+      "entryId": "so.cong_trinh.ct13",
+      "art": "assets/v2/d6/elev/bridge.svg",
+      "frameId": "tranh_cong_trinh",
+      "scaleBarM": 50,
+      "dims": {
+        "w": 320,
+        "h": 54,
+        "src": "est (main steel arch 200 m, lm sign text)"
+      }
+    },
+    {
+      "id": "print.ct14",
+      "entryId": "so.cong_trinh.ct14",
+      "art": "assets/v2/d6/elev/postoffice_gate.svg",
+      "frameId": "tranh_cong_trinh",
+      "scaleBarM": 10,
+      "dims": {
+        "w": 18.4,
+        "h": 18.6,
+        "src": "lm:buudien"
+      }
+    },
+    {
+      "id": "print.ct15",
+      "entryId": "so.cong_trinh.ct15",
+      "art": "assets/v2/d6/elev/market.svg",
+      "frameId": "tranh_cong_trinh",
+      "scaleBarM": 20,
+      "dims": {
+        "w": 60,
+        "h": 14.6,
+        "src": "est (game look per D3)"
+      }
+    },
+    {
+      "id": "print.ct16",
+      "entryId": "so.cong_trinh.ct16",
+      "art": "assets/v2/d6/elev/lake_embankment.svg",
+      "frameId": "tranh_cong_trinh",
+      "scaleBarM": 5,
+      "dims": {
+        "w": 24,
+        "h": 10,
+        "src": "est"
+      }
+    },
+    {
+      "id": "print.ct17",
+      "entryId": "so.cong_trinh.ct17",
+      "art": "assets/v2/d6/elev/tambac_river.svg",
+      "frameId": "tranh_cong_trinh",
+      "scaleBarM": 10,
+      "dims": {
+        "w": 40,
+        "h": 13,
+        "src": "est"
+      }
+    },
+    {
+      "id": "print.ct18",
+      "entryId": "so.cong_trinh.ct18",
+      "art": "assets/v2/d6/elev/dentamky.svg",
+      "frameId": "tranh_cong_trinh",
+      "scaleBarM": 5,
+      "dims": {
+        "w": 14.4,
+        "h": 9.9,
+        "src": "lm:dentamky"
+      }
+    },
+    {
+      "id": "print.ct19",
+      "entryId": "so.cong_trinh.ct19",
+      "art": "assets/v2/d6/elev/thcstp.svg",
+      "frameId": "tranh_cong_trinh",
+      "scaleBarM": 10,
+      "dims": {
+        "w": 48,
+        "h": 12.4,
+        "src": "est"
+      }
+    },
+    {
+      "id": "print.ct20",
+      "entryId": "so.cong_trinh.ct20",
+      "art": "assets/v2/d6/elev/tambac_bridge.svg",
+      "frameId": "tranh_cong_trinh",
+      "scaleBarM": 20,
+      "dims": {
+        "w": 64,
+        "h": 9.5,
+        "src": "est"
+      }
+    },
+    {
+      "id": "print.ct21",
+      "entryId": "so.cong_trinh.ct21",
+      "art": "assets/v2/d6/elev/benbinh.svg",
+      "frameId": "tranh_cong_trinh",
+      "scaleBarM": 10,
+      "dims": {
+        "w": 44,
+        "h": 13,
+        "src": "est (verify with owner photos)"
+      }
+    },
+    {
+      "id": "print.ct22",
+      "entryId": "so.cong_trinh.ct22",
+      "art": "assets/v2/d6/elev/binhbridge.svg",
+      "frameId": "tranh_cong_trinh",
+      "scaleBarM": 100,
+      "dims": {
+        "w": 460,
+        "h": 78,
+        "src": "est (≈1.3 km cable-stayed, lm sign text)"
+      }
+    },
+    {
+      "id": "print.ct23",
+      "entryId": "so.cong_trinh.ct23",
+      "art": "assets/v2/d6/elev/benbinh_ferry.svg",
+      "frameId": "tranh_cong_trinh",
+      "scaleBarM": 10,
+      "dims": {
+        "w": 46,
+        "h": 5.5,
+        "src": "est"
+      }
+    },
+    {
+      "id": "print.ct24",
+      "entryId": "so.cong_trinh.ct24",
+      "art": "assets/v2/d6/elev/cam_river.svg",
+      "frameId": "tranh_cong_trinh",
+      "scaleBarM": 50,
+      "dims": {
+        "w": 160,
+        "h": 26,
+        "src": "est"
+      }
+    },
+    {
+      "id": "print.ct25",
+      "entryId": "so.cong_trinh.ct25",
+      "art": "assets/v2/d6/elev/station.svg",
+      "frameId": "tranh_cong_trinh",
+      "scaleBarM": 20,
+      "dims": {
+        "w": 117.8,
+        "h": 15.5,
+        "src": "lm:ga"
+      }
+    },
+    {
+      "id": "print.ct26",
+      "entryId": "so.cong_trinh.ct26",
+      "art": "assets/v2/d6/elev/lkt_row.svg",
+      "frameId": "tranh_cong_trinh",
+      "scaleBarM": 10,
+      "dims": {
+        "w": 58.6,
+        "h": 18.1,
+        "src": "est"
+      }
+    },
+    {
+      "id": "print.ct27",
+      "entryId": "so.cong_trinh.ct27",
+      "art": "assets/v2/d6/elev/nhaken.svg",
+      "frameId": "tranh_cong_trinh",
+      "scaleBarM": 5,
+      "dims": {
+        "w": 11,
+        "h": 10.4,
+        "src": "est"
+      }
+    },
+    {
+      "id": "print.ct28",
+      "entryId": "so.cong_trinh.ct28",
+      "art": "assets/v2/d6/elev/station_gate.svg",
+      "frameId": "tranh_cong_trinh",
+      "scaleBarM": 10,
+      "dims": {
+        "w": 25.9,
+        "h": 19.5,
+        "src": "lm:ga"
+      }
+    },
+    {
+      "id": "print.ct29",
+      "entryId": "so.cong_trinh.ct29",
+      "art": "assets/v2/d6/elev/port.svg",
+      "frameId": "tranh_cong_trinh",
+      "scaleBarM": 25,
+      "dims": {
+        "w": 180,
+        "h": 38,
+        "src": "est"
+      }
+    },
+    {
+      "id": "print.ct30",
+      "entryId": "so.cong_trinh.ct30",
+      "art": "assets/v2/d6/elev/port_quay.svg",
+      "frameId": "tranh_cong_trinh",
+      "scaleBarM": 20,
+      "dims": {
+        "w": 70,
+        "h": 32,
+        "src": "est"
+      }
+    },
+    {
+      "id": "print.ct31",
+      "entryId": "so.cong_trinh.ct31",
+      "art": "assets/v2/d6/elev/port_yard.svg",
+      "frameId": "tranh_cong_trinh",
+      "scaleBarM": 25,
+      "dims": {
+        "w": 90,
+        "h": 21,
+        "src": "est"
+      }
+    },
+    {
+      "id": "print.ct32",
+      "entryId": "so.cong_trinh.ct32",
+      "art": "assets/v2/d6/elev/port_gate.svg",
+      "frameId": "tranh_cong_trinh",
+      "scaleBarM": 10,
+      "dims": {
+        "w": 84,
+        "h": 7.2,
+        "src": "est"
+      }
+    },
+    {
+      "id": "print.ct33",
+      "entryId": "so.cong_trinh.ct33",
+      "art": "assets/v2/d6/elev/dinhhk.svg",
+      "frameId": "tranh_cong_trinh",
+      "scaleBarM": 10,
+      "dims": {
+        "w": 35.4,
+        "h": 11.2,
+        "src": "lm:dinhhk"
+      }
+    },
+    {
+      "id": "print.ct34",
+      "entryId": "so.cong_trinh.ct34",
+      "art": "assets/v2/d6/elev/chuahang_hall.svg",
+      "frameId": "tranh_cong_trinh",
+      "scaleBarM": 5,
+      "dims": {
+        "w": 26.8,
+        "h": 9.9,
+        "src": "lm:chuahang"
+      }
+    },
+    {
+      "id": "print.ct35",
+      "entryId": "so.cong_trinh.ct35",
+      "art": "assets/v2/d6/elev/dinhhk_gate.svg",
+      "frameId": "tranh_cong_trinh",
+      "scaleBarM": 5,
+      "dims": {
+        "w": 15.3,
+        "h": 8.6,
+        "src": "est (lm:dinhhk notes: nghi môn outside footprint)"
+      }
+    },
+    {
+      "id": "print.ct36",
+      "entryId": "so.cong_trinh.ct36",
+      "art": "assets/v2/d6/elev/chuahang.svg",
+      "frameId": "tranh_cong_trinh",
+      "scaleBarM": 10,
+      "dims": {
+        "w": 15.6,
+        "h": 12.4,
+        "src": "lm:chuahang"
+      }
+    },
+    {
+      "id": "print.ct37",
+      "entryId": "so.cong_trinh.ct37",
+      "art": "assets/v2/d6/elev/bvviettiep.svg",
+      "frameId": "tranh_cong_trinh",
+      "scaleBarM": 20,
+      "dims": {
+        "w": 61.5,
+        "h": 30.5,
+        "src": "est"
+      }
+    },
+    {
+      "id": "print.ct38",
+      "entryId": "so.cong_trinh.ct38",
+      "art": "assets/v2/d6/elev/bv_gate.svg",
+      "frameId": "tranh_cong_trinh",
+      "scaleBarM": 5,
+      "dims": {
+        "w": 18.3,
+        "h": 5.3,
+        "src": "est"
+      }
+    },
+    {
+      "id": "print.ct39",
+      "entryId": "so.cong_trinh.ct39",
+      "art": "assets/v2/d6/elev/nhathuong_row.svg",
+      "frameId": "tranh_cong_trinh",
+      "scaleBarM": 20,
+      "dims": {
+        "w": 60,
+        "h": 21.6,
+        "src": "est"
+      }
+    },
+    {
+      "id": "print.ct40",
+      "entryId": "so.cong_trinh.ct40",
+      "art": "assets/v2/d6/elev/bv_blocks.svg",
+      "frameId": "tranh_cong_trinh",
+      "scaleBarM": 20,
+      "dims": {
+        "w": 62,
+        "h": 11.2,
+        "src": "est"
+      }
+    }
+  ]
+}
