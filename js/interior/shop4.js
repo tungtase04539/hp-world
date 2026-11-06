@@ -15,7 +15,7 @@ export function createShop4Scene(place,tier=1){
  const hemisphere=new THREE.HemisphereLight('#e7e8e5','#6e777b',1.5),light=new THREE.DirectionalLight('#ffffff',2);
  scene.background=new THREE.Color('#263237');light.position.set(8,15,10);scene.add(hemisphere,light);
  const floorColor='#98a69e',wallColor='#bec4ba',moodMaterials=[];
- const colors=Object.fromEntries(Object.entries({skyDay:'#e7e8e5',skyNight:'#ffd29a',groundDay:'#6e777b',groundNight:'#514136',sunDay:'#ffffff',sunNight:'#ffc27a',backgroundDay:'#263237',backgroundNight:'#151d24'}).map(([key,value])=>[key,new THREE.Color(value)]));
+ const colors=Object.fromEntries(Object.entries({skyDay:'#e7e8e5',skyNight:'#ffe3bd',groundDay:'#6e777b',groundNight:'#737b7d',sunDay:'#ffffff',sunNight:'#ffd9a8',furnitureNight:'#c6b797',actorNight:'#abc0c8',backgroundDay:'#263237',backgroundNight:'#151d24'}).map(([key,value])=>[key,new THREE.Color(value)]));
  const cube=new THREE.BoxGeometry(1,1,1),batches=new Map(),resources=[cube],dummy=new THREE.Object3D();let disposed=false;
  const box=(x,y,z,w,h,d,color)=>{if(!batches.has(color))batches.set(color,[]);batches.get(color).push([x,y,z,w,h,d]);};
  box(11.5,-.15,7.5,24,.3,16,floorColor);box(11.5,1.8,-.5,24,3.6,.2,wallColor);box(-.5,1.8,7.5,.2,3.6,16,wallColor);
@@ -25,29 +25,32 @@ export function createShop4Scene(place,tier=1){
  for(let i=0;i<template.display;i++)box(7+i*3,1.45,2,.9,.45,.7,'#d8dcda');
  let triangles=0,calls=0;
  for(const [color,list]of batches){const mat=new THREE.MeshStandardMaterial({color,roughness:1}),mesh=new THREE.InstancedMesh(cube,mat,list.length);list.forEach((b,i)=>{dummy.position.set(...b.slice(0,3));dummy.scale.set(...b.slice(3));dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);});mesh.computeBoundingSphere();scene.add(mesh);resources.push(mat,mesh);calls++;triangles+=12*list.length;
-  if(color===floorColor||color===wallColor){mesh.name=color===floorColor?'shop4-floor':'shop4-walls';moodMaterials.push([mat,mat.color.clone(),new THREE.Color(color===floorColor?'#59645d':'#797a6c')]);}
+  if(color===floorColor||color===wallColor){mesh.name=color===floorColor?'shop4-floor':'shop4-walls';moodMaterials.push([mat,mat.color.clone(),new THREE.Color(color===floorColor?'#59645d':'#797a6c'),1]);}
+  else moodMaterials.push([mat,mat.color.clone(),colors.furnitureNight,.5]);
  }
- // One emissive instance per room; furniture keeps its material batches.
- const lampMat=new THREE.MeshStandardMaterial({color:'#ffedcb',emissive:'#ffc078',emissiveIntensity:.15,roughness:.8}),lamp=new THREE.InstancedMesh(cube,lampMat,1);
- lamp.name='shop4-lamp';dummy.position.set(12,3.35,7.5);dummy.scale.set(2.4,.12,.8);dummy.updateMatrix();lamp.setMatrixAt(0,dummy.matrix);lamp.computeBoundingSphere();scene.add(lamp);resources.push(lampMat,lamp);calls++;triangles+=12;
+ // A lowered shade and one unshadowed light give nearby tables a warm pool.
+ const lampMat=new THREE.MeshStandardMaterial({color:'#d8c3a0',emissive:'#ffd9a8',emissiveIntensity:.15,roughness:.8}),lamp=new THREE.InstancedMesh(cube,lampMat,1);
+ lamp.name='shop4-lamp';dummy.position.set(12,2.6,7.5);dummy.scale.set(1.8,.4,1.2);dummy.updateMatrix();lamp.setMatrixAt(0,dummy.matrix);lamp.computeBoundingSphere();scene.add(lamp);resources.push(lampMat,lamp);calls++;triangles+=12;
+ const lampLight=new THREE.PointLight(colors.sunNight,0,10,2);lampLight.name='shop4-lamp-light';lampLight.position.set(12,2.32,7.5);scene.add(lampLight);
  const roomText=()=>place.sign??place.name?.[globalThis.document?.documentElement?.lang==='en'?'en':'vi']??place.label??'Cửa hàng';
  const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=128;const ink=canvas.getContext('2d');
  const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
- const signMat=new THREE.MeshBasicMaterial({map:texture}),signGeo=new THREE.PlaneGeometry(9,1.125),sign=new THREE.Mesh(signGeo,signMat);
- sign.name='shop4-sign';sign.position.set(12,2.9,-.35);scene.add(sign);resources.push(texture,signMat,signGeo);calls++;triangles+=2;
- const paintSign=()=>{const text=roomText();ink.fillStyle='#214746';ink.fillRect(0,0,1024,128);ink.fillStyle='#fff0cc';ink.font='bold 64px "Be Vietnam Pro",system-ui,sans-serif';ink.textAlign='center';ink.textBaseline='middle';ink.fillText(text,512,64,990);sign.userData.text=text;texture.needsUpdate=true;};
+ const signMat=new THREE.MeshBasicMaterial({map:texture}),signGeo=new THREE.PlaneGeometry(12,1.5),sign=new THREE.Mesh(signGeo,signMat);
+ sign.name='shop4-sign';sign.position.set(12,2.5,-.35);scene.add(sign);resources.push(texture,signMat,signGeo);calls++;triangles+=2;
+ const paintSign=()=>{const text=roomText();ink.fillStyle='#214746';ink.fillRect(0,0,1024,128);ink.fillStyle='#fff0cc';ink.font='bold 80px "Be Vietnam Pro",system-ui,sans-serif';ink.textAlign='center';ink.textBaseline='middle';ink.fillText(text,512,64,990);sign.userData.text=text;texture.needsUpdate=true;};
  paintSign();
  const actorMat=new THREE.MeshStandardMaterial({color:'#596b70',roughness:1}),actors=new THREE.InstancedMesh(cube,actorMat,48);actors.count=0;scene.add(actors);resources.push(actorMat,actors);
+ moodMaterials.push([actorMat,actorMat.color.clone(),colors.actorNight,.5]);
  if(calls+1>budget.calls||triangles+48*12>budget.triangles)throw Error('shop4_room_budget');
  const mood=()=>{
   const hour=place.gameHour?.()??gameHourFloat(Date.now()),night=1-THREE.MathUtils.smoothstep(hour,5.5,7)+THREE.MathUtils.smoothstep(hour,17.5,19);
   hemisphere.color.lerpColors(colors.skyDay,colors.skyNight,night);hemisphere.groundColor.lerpColors(colors.groundDay,colors.groundNight,night);hemisphere.intensity=1.5-.65*night;
   light.color.lerpColors(colors.sunDay,colors.sunNight,night);light.intensity=2-.7*night;scene.background.lerpColors(colors.backgroundDay,colors.backgroundNight,night);
-  for(const [mat,day,dark]of moodMaterials)mat.color.lerpColors(day,dark,night);
-  lampMat.emissiveIntensity=.15+1.85*night;
+  for(const [mat,day,dark,weight]of moodMaterials)mat.color.lerpColors(day,dark,night*weight);
+  lampMat.emissiveIntensity=.15+.85*night;lampLight.intensity=18*night;
  };
  mood();
  const update=snapshot=>{if(disposed)return;if(snapshot.place){place=snapshot.place;if(roomText()!==sign.userData.text)paintSign();}let n=0;for(const p of snapshot.people??[]){if(n>=48)break;for(const [y,w,h,d]of [[.4,.3,.8,.3],[1.1,.5,.6,.35],[1.65,.35,.4,.35]]){dummy.position.set(p.x,y,p.z);dummy.scale.set(w,h,d);dummy.updateMatrix();actors.setMatrixAt(n++,dummy.matrix);}}actors.count=n;actors.instanceMatrix.needsUpdate=true;actors.computeBoundingSphere();};
- const render=renderer=>{if(disposed)return;mood();const size=renderer.getSize(new THREE.Vector2());camera.aspect=size.x/size.y;const k=Math.max(1,.9/camera.aspect);const wide=camera.aspect>2,kk=wide?k*.8:k;camera.position.set(28*kk,26*kk,32*kk);camera.lookAt(wide?14:11.5,0,wide?5:7.5);camera.updateProjectionMatrix();renderer.setRenderTarget(null);renderer.render(scene,camera);};
+ const render=renderer=>{if(disposed)return;mood();const size=renderer.getSize(new THREE.Vector2());camera.aspect=size.x/size.y;sign.scale.setScalar(camera.aspect<.8?1.4:1);const k=Math.max(1,.9/camera.aspect);const wide=camera.aspect>2,kk=wide?k*.8:k;camera.position.set(28*kk,26*kk,32*kk);camera.lookAt(wide?14:11.5,0,wide?5:7.5);camera.updateProjectionMatrix();renderer.setRenderTarget(null);renderer.render(scene,camera);};
  return {scene,camera,update,render,budget,counts:{calls:calls+1,triangles:triangles+48*12},dispose(){if(disposed)return;disposed=true;for(const resource of resources)resource.dispose();scene.clear();}};
 }
