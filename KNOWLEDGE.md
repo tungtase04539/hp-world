@@ -2193,6 +2193,11 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     `phaseD/box/dropblocks.mjs <lượt> <lượt>-x '<regex bỏ>' ['<regex giữ>']` (chỉ XOÁ khối, in blob id "sau" của từng khối) → `box_codex --reimport`
     → máy chủ thêm đúng các tệp đó từ NGUỒN ĐÃ KIỂM bằng commit plumbing (GIT_INDEX_FILE tạm) sau khi so blob id khối bỏ == blob id nguồn
     (X0eF: 8/8 khớp bản tải basis_universal ghim commit b76a431c). Mã nhúng nhị phân vì thế đi thẳng từ nguồn đã xác minh, không qua relay.
+41. **deadWaits bắt lỗi lần đầu** (06/11 15:22, ~10 phút sau khi G7F gộp): G7FFU chờ `DEPS_OK G7FFU` không luật ⇒ thêm luật `G7FFU: [G7F]`;
+    luật ranh giới gửi của vpssync mở rộng: tag FU mà WAIT_LOG rỗng HOẶC là `^DEPS_OK <chính nó> ` không có khoá deps.json ⇒ đổi sang
+    `^NOIBO_MERGED <cha> ` (thử 2 ca: không luật ⇒ đổi, có luật ⇒ giữ); lời nhắc advreview bắt buộc dòng WAIT_LOG đó cho việc FU.
+    G16dFU: Codex hết giờ (exit 124, `--timeout-min 90` chép từ việc gốc) ⇒ 135 USD không ra commit ⇒ xếp lại 180 phút; có 23 lượt hộp từng
+    kết thúc exit 124 — đáng đo trong buổi rút kinh nghiệm (hết giờ có commit dở không, nên nâng mặc định không).
 
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
