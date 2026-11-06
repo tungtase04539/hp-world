@@ -198,7 +198,10 @@ try {
     page.on('requestfailed',r=>{if(!/ERR_ABORTED/.test(r.failure()?.errorText||''))failedRequests.push({url:r.url(),error:r.failure()?.errorText});});
     page.on('response',r=>{if(r.status()>=400)failedRequests.push({url:r.url(),status:r.status()});});
   };
-  summary.playwright=resolvePlaywright();const {chromium}=await import(summary.playwright);
+  summary.playwright=resolvePlaywright();
+  let chromium;
+  try {({chromium}=await import(summary.playwright));}
+  catch(e) {throw Error('Playwright not found at '+summary.playwright+' - set PW_PATH to playwright-core/index.mjs ('+e.code+')');}
   let context,port,world=null;
   if(mode==='box') {
     port=await freePort();const chromePort=await freePort(),log=fs.openSync(path.join(out,'game-shot.log'),'w');
