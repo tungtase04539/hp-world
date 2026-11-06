@@ -90,13 +90,13 @@ export function initHome(game) {
     else {const p=room.people[0];p.x=Math.max(0,Math.min(11,x));p.z=Math.max(0,Math.min(9,z));p.seat=null;for(const f of room.layout)if(f.x===p.x&&f.z===p.z&&FURNITURE.find(i=>i.id===f.item)?.seat)p.seat=f.item;}
     view?.update(room);refreshPeople();if(v2())refreshFloorControls();
   }catch(e){notice(e);}finally{busy=false;}}
-  let peopleHost,chatHost,floorHost;
+  let peopleHost,chatHost,floorHost,lightsHost;
   function refreshFloorControls(){
-    if(!floorHost||!room)return;floorHost.replaceChildren();
+    if(!floorHost||!room)return;floorHost.replaceChildren();lightsHost.replaceChildren();
     const p=room.people.find(p=>p.account_id===(online?account:'solo'));
     const cell=homeCell(v2Client.tables.furniture,room.houseId,room.cell);
     if(view?.lightSwitch){
-      const point=view.lightSwitch,b=button(floorHost,view.lightsOn?tr('Tắt đèn','Turn lights off'):tr('Bật đèn','Turn lights on'),()=>{view.setLights(!view.lightsOn);refreshFloorControls();});
+      const point=view.lightSwitch,b=button(lightsHost,view.lightsOn?tr('Tắt đèn','Turn lights off'):tr('Bật đèn','Turn lights on'),()=>{view.setLights(!view.lightsOn);refreshFloorControls();});
       b.disabled=!p||Math.hypot(point.x-p.x,point.z-p.z)>1.5;
       b.setAttribute('aria-pressed',String(view.lightsOn));floorHost.append(el('small',tr('Công tắc cạnh cửa / cầu thang','Switch beside the door / stairs')));
     }
@@ -121,10 +121,12 @@ export function initHome(game) {
     const row=el('div',undefined,v2()?'homeRow g7-room-actions':'homeRow');panel.append(row);
     button(row,tr("Ra phố","Back to street"),leave);
     if(v2()){
-      const arrows=el('div',undefined,'homeRow g7-movement');arrows.setAttribute('role','group');arrows.setAttribute('aria-label',tr('Di chuyển','Move'));panel.append(arrows);
+      const navigation=el('div',undefined,'g7-room-navigation');panel.append(navigation);
+      const arrows=el('div',undefined,'homeRow g7-movement');arrows.setAttribute('role','group');arrows.setAttribute('aria-label',tr('Di chuyển','Move'));navigation.append(arrows);
       for(const [icon,dx,dz,label] of [['←',-1,0,tr('Đi trái','Move left')],['↑',0,-1,tr('Đi lên','Move up')],['↓',0,1,tr('Đi xuống','Move down')],['→',1,0,tr('Đi phải','Move right')]]){
         button(arrows,icon,()=>{const p=room?.people.find(p=>p.account_id===(online?account:'solo'));if(p)move(p.x+dx,p.z+dz);}).setAttribute('aria-label',label);
       }
+      lightsHost=el('div',undefined,'homeRow g7-room-light');navigation.append(lightsHost);
     }else{
       button(row,'←',()=>{const p=room?.people.find(p=>p.account_id===(online?account:'solo'));if(p)move(p.x-1,p.z);});
       button(row,'↑',()=>{const p=room?.people.find(p=>p.account_id===(online?account:'solo'));if(p)move(p.x,p.z-1);});

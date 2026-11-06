@@ -27,7 +27,33 @@ test('G7FFU shop: 166 pictograms, all categories covered, legacy SVG strings pre
     if(item.legacy)assert.equal(svg.markup,furnitureArt(item.id,doc).markup);
     else{assert.match(svg.markup,/<path\b/);icons.add(svg.markup);}
   }
-  assert.equal(icons.size,tables.furniture.categories.length);
+  assert.ok(icons.size>tables.furniture.categories.length,'common items have their own silhouettes');
+  const fallbacks=tables.furniture.categories.map(c=>furnitureArt({id:'future_item',category:c.id},doc).markup);
+  assert.equal(new Set(fallbacks).size,tables.furniture.categories.length,'each category keeps its fallback');
+  assert.notEqual(furnitureArt({id:'future_item',category:'unknown'},doc).markup,fallbacks[0]);
+});
+
+test('G7FFUFU shop: common chairs, beds, tables and lamps have recognisable item silhouettes',()=>{
+  const doc=documentStub(),rows=new Map(tables.furniture.rows.map(item=>[item.id,item]));
+  for(const category of ['ghe','giuong','ban','den']){
+    const fallback=furnitureArt({id:'future_item',category},doc).markup;
+    for(const item of tables.furniture.rows.filter(item=>item.category===category&&!item.legacy)){
+      assert.notEqual(furnitureArt(item,doc).markup,fallback,item.id+' must show its item shape');
+    }
+  }
+  for(const ids of [
+    ['ghe_dau_do','ghe_dau_thap','ghe_nhua_tua_trang','ghe_go_tua_sang','sofa_2_kem','sofa_3_cham','ghe_banh','ghe_bang_go','ghe_luoi'],
+    ['chieu_dem','giuong_sat_don','giuong_go_don','giuong_doi_go','giuong_tang','vong_xep'],
+    ['ban_tra_kinh','ban_an_4_go','ban_an_6','ban_gap_inox','ban_thap_quan','ban_hoc','ban_trang_diem','ban_bar_cao'],
+    ['den_ban','den_cay','den_tha_den','den_soi_dot','den_long_do','den_tuyp','den_ngu','den_day_nhay'],
+  ]){
+    const shapes=ids.map(id=>{assert.ok(rows.has(id),id);return furnitureArt(rows.get(id),doc).markup;});
+    assert.equal(new Set(shapes).size,ids.length,ids.join(', '));
+  }
+  // Colour variants keep a shared silhouette; their separate swatches identify the finish.
+  for(const [a,b] of [['ghe_dau_do','ghe_dau_xanh'],['sofa_2_kem','sofa_2_phuong'],['den_long_do','den_long_vang']]){
+    assert.equal(furnitureArt(rows.get(a),doc).markup,furnitureArt(rows.get(b),doc).markup);
+  }
 });
 
 test('G7FFU shop: one category expanded, toggle/filter/purchase rerender preserve selection and active-home badge',async t=>{
@@ -46,7 +72,14 @@ test('G7FFU shop: one category expanded, toggle/filter/purchase rerender preserv
   const filter=all(host).find(e=>e.attributes['aria-label']==='Nhóm đồ');filter.value='giuong';filter.onchange();
   groups=classes(host,'g7-shop-category');assert.equal(groups.length,1);assert.equal(groups[0].open,true);
   const items=all(host).filter(e=>e.tagName==='article');assert.equal(items.length,tables.furniture.rows.filter(i=>i.category==='giuong').length);
-  for(const item of items){assert.equal(all(item).filter(e=>e.tagName==='svg').length,1);assert.equal(classes(item,'g7-swatch').length,1);assert.ok(all(item).some(e=>e.tagName==='label'&&e.textContent==='Số lượng'&&e.children.some(c=>c.tagName==='input')));}
+  for(const item of items){
+    assert.equal(all(item).filter(e=>e.tagName==='svg').length,1);assert.equal(classes(item,'g7-swatch').length,1);
+    const row=tables.furniture.rows.find(row=>row.id===item.dataset.item);
+    assert.equal(classes(item,'g7-swatch')[0].style.backgroundColor,tables.furniture.materials.colours[row.flags.colour??row.parts[0]?.c]??tables.furniture.materials.colours.paper);
+    assert.ok(all(item).some(e=>e.tagName==='label'&&e.textContent==='Số lượng'&&e.children.some(c=>c.tagName==='input')));
+  }
+  const css=fs.readFileSync(new URL('../../css/home.css',import.meta.url),'utf8'),swatch=css.match(/\.g7-swatch\s*\{([^}]+)\}/)?.[1];
+  assert.match(swatch,/(?:^|;)width:12px[;}]/);assert.match(swatch,/(?:^|;)height:12px[;}]/);
 });
 
 test('G7FFU disabled text palette exceeds WCAG 4.5:1 without opacity',()=>{
