@@ -1,11 +1,13 @@
 import { createHomes } from '../game/homes.js';
+import { parseBool } from '../game/v2/registry.js';
 import { createKeyedLimiter } from '../game/ratelimit.js';
 import { httpError } from '../http/router.js';
 import { isUuid } from '../chat/util.js';
 import { CHANNEL } from '../../../js/shared/protocol.js';
 import { presetId } from '../../../js/shared/quickchat.js';
 export function register(app) {
-  const homes=createHomes({db:app.db});app.provide('homes',homes);
+  const enabled=(app.config?.v2?.enabled??parseBool(process.env.V2_ENABLED))===true;
+  const homes=createHomes({db:app.db,enabled});app.provide('homes',homes);
   const rate=createKeyedLimiter({rate:4,burst:12,max:20000}),messages=new Map();
   const erase=homes.erase;
   homes.erase=async(q,id)=>{
@@ -26,6 +28,10 @@ export function register(app) {
   }
   const safe=fn=>async(req,res)=>{try{return res.json(await fn(req),200,{'cache-control':'private, no-store'});}catch(e){throw httpError(e.status||503,e.status?e.message:'service_unavailable');}};
   app.http.get('/v1/homes',safe(async req=>homes.state(await identity(req))));
+  if(enabled){
+    app.http.get('/v1/homes/v2',safe(async req=>homes.v2State(await identity(req))));
+    app.http.post('/v1/homes/v2/act',safe(async req=>homes.v2Act(await identity(req),req.json)),{bodyLimit:32768});
+  }
   app.http.post('/v1/homes/edit',safe(async req=>homes.edit(await identity(req),req.json)),{bodyLimit:8192});
   app.http.post('/v1/homes/room',safe(async req=>{
     const id=await identity(req);if(!session(id))throw httpError(409,'session_required');

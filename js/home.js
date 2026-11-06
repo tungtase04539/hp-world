@@ -8,16 +8,41 @@ import {furnitureArt,roomArt} from './phone/house-view.js';
 import { createHomeScene } from './home_scene.js';
 import { addInteraction } from './gamehooks.js';
 import { rbData } from './rbdata.js';
+import { getV2Enabled } from './v2/registry.js';
+import { homeCell, homeMoveV2 } from './shared/home.js';
+import { gameHourFloat } from './shared/v2/clock.js';
 const KEY='hp3d.home.solo.v1';
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
 const button=(root,text,fn)=>{const b=el('button',text,'pc-btn');b.type='button';b.onclick=async e=>{try{await fn(e);}catch(error){const status=el('p',homeError(error.message));status.setAttribute('role','alert');root.append(status);}};root.append(b);return b;};
-const errors={home_private:'Nhà đang khoá hoặc chưa cấp quyền.',home_full:'Nhà đã đủ khách. Thử lại sau nhé.',host_offline:'Chủ nhà chưa ở nhà.',not_in_home:'Bạn đã rời nhà hoặc được chủ nhà mời ra.',revision_conflict:'Bố trí đã thay đổi. Hãy mở lại để tải bản mới.',bad_layout:'Ô đặt bị trùng, chắn cửa hoặc nằm ngoài lưới.',occupied:'Ô này có đồ đạc.',seat_taken:'Ghế đã có người ngồi.',too_far:'Mỗi bước đi tối đa 3 ô.',network:'Chưa liên lạc được máy chủ. Hãy thử lại.',session_required:'Hãy chờ kết nối vào phố.',preset_only:'Tài khoản đang dùng câu soạn sẵn. Bấm Chào nhanh để gửi lời chào nhé.',rate_limited:'Gửi chậm lại một chút nhé.'};
-const errorEnglish={"home_private": "This home is locked or access has not been granted.", "home_full": "This home is full. Please try later.", "host_offline": "The host is away.", "not_in_home": "You have left the home or the host has asked you to leave.", "revision_conflict": "The layout changed. Reopen to load the latest version.", "bad_layout": "That placement overlaps, blocks the door or is outside the grid.", "occupied": "That tile is occupied.", "seat_taken": "That seat is taken.", "too_far": "Move at most 3 tiles at a time.", "network": "Could not reach the server. Please retry.", "session_required": "Wait for the city connection.", "preset_only": "This account uses preset phrases. Use Quick hello to greet people.", "rate_limited": "Please send a little more slowly."};
+const errors={home_private:'Nhà đang khoá hoặc chưa cấp quyền.',home_full:'Nhà đã đủ khách. Thử lại sau nhé.',host_offline:'Chủ nhà chưa ở nhà.',not_in_home:'Bạn đã rời nhà hoặc được chủ nhà mời ra.',bad_cell:'Hãy tới gần cầu thang để chuyển tầng.',bad_position:'Điểm đi nằm ngoài phòng.',revision_conflict:'Bố trí đã thay đổi. Hãy mở lại để tải bản mới.',bad_layout:'Ô đặt bị trùng, chắn cửa hoặc nằm ngoài lưới.',occupied:'Ô này có đồ đạc.',seat_taken:'Ghế đã có người ngồi.',too_far:'Mỗi bước đi tối đa 3 ô.',network:'Chưa liên lạc được máy chủ. Hãy thử lại.',session_required:'Hãy chờ kết nối vào phố.',preset_only:'Tài khoản đang dùng câu soạn sẵn. Bấm Chào nhanh để gửi lời chào nhé.',rate_limited:'Gửi chậm lại một chút nhé.'};
+const errorEnglish={"bad_cell":"Move close to the stairs to change floors.","bad_position":"That position is outside the room.","home_private": "This home is locked or access has not been granted.", "home_full": "This home is full. Please try later.", "host_offline": "The host is away.", "not_in_home": "You have left the home or the host has asked you to leave.", "revision_conflict": "The layout changed. Reopen to load the latest version.", "bad_layout": "That placement overlaps, blocks the door or is outside the grid.", "occupied": "That tile is occupied.", "seat_taken": "That seat is taken.", "too_far": "Move at most 3 tiles at a time.", "network": "Could not reach the server. Please retry.", "session_required": "Wait for the city connection.", "preset_only": "This account uses preset phrases. Use Quick hello to greet people.", "rate_limited": "Please send a little more slowly."};
 const homeError=code=>(lang==='en'?errorEnglish:errors)[code]||tr("Chưa thực hiện được. Thử lại nhé.","Could not do that. Please retry.");
 export function initHome(game) {
   const link=el('link');link.rel='stylesheet';link.href='css/home.css';document.head.append(link);
   let room=null,view=null,overlay=null,pollTimer=null,busy=false,pending=null,account=null,online=false,solo=null,selected='home_plant',rotation=0,epoch=0,entering=false,appMount=0;
-  const api={get active(){return !!room;},get snapshot(){return room;},render:r=>view?.render(r),hasHome:()=>true,enter,leave};game.home=api;
+  const v2=()=>typeof getV2Enabled==='function'&&getV2Enabled();
+  let v2Client=null,phoneDispose=()=>{};
+  const api={get active(){return !!room;},get snapshot(){return room;},render:r=>{if(v2()&&view)view.update({hour:gameHourFloat(Date.now())});view?.render(r);},hasHome:()=>true,enter,leave,refreshV2};game.home=api;
+  async function clientV2(){
+    const isSolo=!game.net?.online;
+    if(!v2Client||v2Client.solo!==isSolo||!isSolo&&v2Client.account!==game.net.economyAccountId()){
+      const {createHomeClient}=await import('./phone/house.js');v2Client=await createHomeClient({game,solo:isSolo});
+      const {configureHomeScenes}=await import('./interior/home.js');configureHomeScenes(v2Client.tables.furniture);
+    }
+    return v2Client;
+  }
+  function soloV2Room(state,prior){
+    const home=state.activeHome,cell=homeCell(v2Client.tables.furniture,home.houseId,prior?.houseId===home.houseId?prior.cell:undefined);
+    return {owner:'solo',houseId:home.houseId,cell:cell.id,layout:home.layout,revision:home.revision,
+      people:prior?.houseId===home.houseId?prior.people:[{account_id:'solo',display_name:tr('Bạn','You'),x:0,z:0,seat:null,cell:cell.id}],messages:[],guestLimit:0,grid:cell.grid,points:cell.points};
+  }
+  async function refreshV2(state){
+    if(!v2()||!room)return;
+    if(online){if(room.owner===account&&state?.activeHome?.houseId!==undefined&&state.activeHome.houseId!==room.houseId){await leave();return enter();}return poll();}
+    const old=room.houseId;room=soloV2Room(await (await clientV2()).state(),room);
+    if(old!==room.houseId){view?.dispose();view=createHomeScene({tier:game.tier??1,cell:room.cell,houseId:room.houseId});}
+    view?.update(room);refreshPeople();refreshFloorControls();
+  }
   function loadSolo(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&validLayout(s.layout,s.items)&&Array.isArray(s.items)&&s.items.every(i=>FURNITURE.some(f=>f.id===i)))return s;}catch{}
     return {account_id:'solo',layout:[],items:[],revision:0,access:'locked',guest_limit:0};}
   const saveSolo=()=>localStorage.setItem(KEY,JSON.stringify(solo));
@@ -36,12 +61,14 @@ export function initHome(game) {
     online=!!game.net?.online;account=online?game.net.economyAccountId():null;pending=null;
     try{
       const started=performance.now();
+      if(v2())await clientV2();if(token!==epoch)return;
       if(online){const result=await call('/room',{action:'join',...target});if(token!==epoch)return;room=result;}
+      else if(v2()){room=soloV2Room(await v2Client.state());if(token!==epoch)return;}
       else {solo=loadSolo();room={owner:'solo',layout:solo.layout,revision:solo.revision,people:[{account_id:'solo',display_name:tr("Bạn","You"),x:0,z:0,seat:null}],messages:[],guestLimit:0};}
       // main already sees room during the awaited fade and supplies only the
       // indoor position frame. Switch the mixer before yielding to that frame.
       game.audio?.setInterior?.(true);
-      const mount=()=>{if(token!==epoch)return;if(game.pState?.mounted)game.dismountNow?.();game.releaseKeys?.();closePhone();view=createHomeScene();view.update(room);game.interior?.adopt({render:r=>view?.render(r),leave});mountRoom();};if(game.interior)await game.interior.transition(mount);else mount();
+      const mount=()=>{if(token!==epoch)return;if(game.pState?.mounted)game.dismountNow?.();game.releaseKeys?.();closePhone();view=v2()?createHomeScene({tier:game.tier??1,cell:room.cell,houseId:room.houseId}):createHomeScene();view.update(room);game.interior?.adopt({render:r=>api.render(r),leave});mountRoom();};if(game.interior)await game.interior.transition(mount);else mount();
       if(token!==epoch)return;
       api.enterMs=performance.now()-started;
       if(!online||game.net?.economyAccountId?.()===account)game.resident?.signal('home:entered');
@@ -53,13 +80,27 @@ export function initHome(game) {
     if(wasOnline)await game.net?.home('/room',{action:'leave'},oldAccount);
   }
   let polling=false;
-  async function poll(){if(!room||polling)return;polling=true;const token=epoch;try{const r=await call('/room',{action:'poll'});if(!room||token!==epoch)return;room=r;view.update(room);refreshPeople();}catch(e){if(token===epoch){notice(e);await leave();}}finally{polling=false;}}
-  async function move(x,z){if(!room||busy)return;busy=true;const token=epoch;try{
-    if(online){const r=await call('/room',{action:'move',x,z});if(token!==epoch)return;room=r;}
+  async function poll(){if(!room||polling)return;polling=true;const token=epoch;try{const r=await call('/room',{action:'poll'});if(!room||token!==epoch)return;room=r;view.update(room);refreshPeople();if(v2())refreshFloorControls();}catch(e){if(token===epoch){notice(e);await leave();}}finally{polling=false;}}
+  async function move(x,z,cell){if(!room||busy)return;busy=true;const token=epoch;try{
+    if(online){const r=await call('/room',{action:'move',x,z,...(cell?{cell}:{})});if(token!==epoch)return;room=r;}
+    else if(v2()){
+      const p=room.people[0],next=homeMoveV2(v2Client.tables.furniture,room,p,{x,z,...(cell?{cell}:{})});if(next.ok===false)throw Error(next.code);
+      room={...room,cell:next.cell,people:[{...p,x:next.x,z:next.z,seat:next.seat,cell:next.cell}]};
+    }
     else {const p=room.people[0];p.x=Math.max(0,Math.min(11,x));p.z=Math.max(0,Math.min(9,z));p.seat=null;for(const f of room.layout)if(f.x===p.x&&f.z===p.z&&FURNITURE.find(i=>i.id===f.item)?.seat)p.seat=f.item;}
-    view?.update(room);refreshPeople();
+    view?.update(room);refreshPeople();if(v2())refreshFloorControls();
   }catch(e){notice(e);}finally{busy=false;}}
-  let peopleHost,chatHost;
+  let peopleHost,chatHost,floorHost;
+  function refreshFloorControls(){
+    if(!floorHost||!room)return;floorHost.replaceChildren();
+    const p=room.people.find(p=>p.account_id===(online?account:'solo'));
+    const cell=homeCell(v2Client.tables.furniture,room.houseId,room.cell);
+    for(const point of cell.points.filter(p=>['floor_up','floor_down'].includes(p.act))){
+      const b=button(floorHost,point.act==='floor_up'?tr('Lên tầng','Go upstairs'):tr('Xuống tầng','Go downstairs'),()=>move(p.x,p.z,point.o.to));
+      b.disabled=!p||Math.hypot(point.x-p.x,point.z-p.z)>1.5;
+      floorHost.append(el('small',tr('Cầu thang tại ','Stairs at ')+Math.floor(point.x)+', '+Math.floor(point.z)));
+    }
+  }
   function refreshPeople(){if(!peopleHost||!room)return;peopleHost.replaceChildren();
     const me=online?account:'solo';
     for(const p of room.people){const row=el('div',undefined,'homeRow');row.append(el('span',`${p.display_name||tr("Bạn","You")} · ${p.seat?tr("đang ngồi","seated"):tr("đang đứng","standing")}`));peopleHost.append(row);
@@ -71,20 +112,26 @@ export function initHome(game) {
     overlay=el('section',undefined,'homeRoom pc-kit');overlay.setAttribute('aria-label',tr("Trong nhà","Inside home"));
     const panel=el('div',undefined,'homeControls');overlay.append(panel);document.body.append(overlay);
     panel.append(el('h2',room.owner===(online?account:'solo')?tr("Nhà của tôi","My home"):tr("Ghé nhà bạn","Visit a friend")));
-    panel.append(el('p',tr("Lưới 12 × 10 · Đi từng ô, bước lên ghế để ngồi. Cửa ra luôn để trống.","12 × 10 grid · Move tile by tile; step onto a chair to sit. Keep the exit clear.")));
+    panel.append(el('p',v2()?tr('Đi từng ô, bước lên ghế để ngồi. Cầu thang chuyển từng tầng.','Move tile by tile; step onto a chair to sit. Use stairs to change floors.'):tr("Lưới 12 × 10 · Đi từng ô, bước lên ghế để ngồi. Cửa ra luôn để trống.","12 × 10 grid · Move tile by tile; step onto a chair to sit. Keep the exit clear.")));
     const row=el('div',undefined,'homeRow');panel.append(row);
     button(row,tr("Ra phố","Back to street"),leave);button(row,'←',()=>{const p=room?.people.find(p=>p.account_id===(online?account:'solo'));if(p)move(p.x-1,p.z);});
     button(row,'↑',()=>{const p=room?.people.find(p=>p.account_id===(online?account:'solo'));if(p)move(p.x,p.z-1);});
     button(row,'↓',()=>{const p=room?.people.find(p=>p.account_id===(online?account:'solo'));if(p)move(p.x,p.z+1);});
     button(row,'→',()=>{const p=room?.people.find(p=>p.account_id===(online?account:'solo'));if(p)move(p.x+1,p.z);});
     peopleHost=el('div');chatHost=el('div',undefined,'homeChat');chatHost.setAttribute('aria-live','polite');panel.append(peopleHost,chatHost);
+    if(v2()){floorHost=el('div',undefined,'homeRow');panel.append(floorHost);refreshFloorControls();}
     if(online){const form=el('form',undefined,'homeRow'),input=el('input',undefined,'pc-input');input.maxLength=240;input.placeholder=tr("Chat gần trong nhà (6 ô)","Nearby home chat (6 tiles)");input.setAttribute('aria-label',tr("Tin nhắn trong nhà","Home message"));form.append(input);const send=el('button',tr("Gửi","Send"),'pc-btn');send.type='submit';form.append(send);const say=async text=>{try{await call('/chat',{text});input.value='';await poll();}catch(err){notice(err);}};form.onsubmit=e=>{e.preventDefault();say(input.value);};button(form,tr("Chào nhanh","Quick hello"),()=>say(tr("Xin chào!","Hello!")));panel.append(form);}
-    if(room.owner===(online?account:'solo'))button(row,tr("Trang trí","Decorate"),()=>import('./phone/registry.js').then(m=>m.openPhone('home'))).dataset.coach='home.decorate';
+    if(room.owner===(online?account:'solo'))button(row,tr("Trang trí","Decorate"),()=>import('./phone/registry.js').then(m=>m.openPhone(v2()?'house':'home',{page:'layout'}))).dataset.coach='home.decorate';
     for(const type of ['keydown','keyup','pointerdown','pointermove','wheel'])panel.addEventListener(type,e=>e.stopPropagation());refreshPeople();
   }
   game.ui?.registerModal?.({blocking:true,isOpen:()=>!!room,close:leave});
   registerPhoneApp({id:'home',title:{vi:'Nhà',en:'Home'},icon:'home',order:9,solo:true,
-    unmount:()=>{appMount++;},mount:async(target,ctx)=>{
+    unmount:()=>{appMount++;phoneDispose();phoneDispose=()=>{};},mount:async(target,ctx,params)=>{
+      if(v2()){
+        const token=++appMount;phoneDispose();phoneDispose=()=>{};
+        const module=await import('./phone/house.js');if(token!==appMount||!v2())return;
+        phoneDispose=module.mount(target,ctx,params);return;
+      }
       const host=appBody(target,'house');
       const mountId=++appMount;
       online=!ctx.solo;account=online?game.net.economyAccountId():null;solo=online?null:loadSolo();
