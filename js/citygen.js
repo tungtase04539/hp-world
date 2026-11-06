@@ -681,7 +681,7 @@ ${B4 ? '      if (fpU > 0.5) r = mainR;' : ''}
       if (st == 5) m = ${MOD.U_SHED}.0;
     }
     if (hospital) {
-      litP = 0.72; pnl = 0.0;
+      litP = 0.60; pnl = 0.0;
       m = fl >= floors ? ${MOD.P_PLAIN}.0 : fl < 1.5 ? ${MOD.G_LOBBY}.0 : ${MOD.U_CIVIC}.0;
       isG = fl < 0.5 ? 1.0 : 0.0;
     }

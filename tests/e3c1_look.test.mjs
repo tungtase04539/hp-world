@@ -18,7 +18,7 @@ test("E3c1 hospital look only 903/905; general CIVIC rule would hit unrelated ro
   assert.deepEqual([...M.values()].filter((p) => p.look === "hospital").map((p) => p.way), ["1019670903", "1019670905"]);
   assert.equal([...D.style].filter((s, b) => s === 6 && D.floors[b] >= 10).length, 3);
   assert.match(src, /pin\.look === 'hospital'/);
-  assert.match(src, /litP = 0\.65/);
+  assert.match(src, /litP = 0.60/);
 });
 test("E3c1 actual seed8/hash/cell formula upper windows lit share .30-.40", () => {
   const walls = [];

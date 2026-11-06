@@ -161,7 +161,7 @@ function h21(x, y) {
   y = f(y + d);
   return fract(f(x * y));
 }
-function litWindows(walls, threshold = 0.65) {
+function litWindows(walls, threshold = 0.60) {
   let eligible = 0, lit = 0;
   const cells = [];
   for (const w of walls) {
