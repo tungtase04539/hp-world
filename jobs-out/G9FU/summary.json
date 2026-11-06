@@ -7,8 +7,8 @@
     "js/device.js": "30d2824490222e8a17e37357132a77090b31fc12fce3dbcc2854cc8e7763c4db",
     "js/shared/economy.js": "bcec9389fabafdfaa86568518821ebd1a04c3c55abb393ac41a747e536e45fe4"
   },
-  "job": "G9FUFUFU",
-  "recordedAt": "2026-11-05T20:42:50.524Z",
+  "job": "G9FUFUFUFUFU",
+  "recordedAt": "2026-11-06T00:54:59.537Z",
   "status": "PARTIAL",
   "gpu": {
     "status": "PARTIAL",
@@ -33,15 +33,17 @@
     ],
     "diag": {
       "status": "NOT_RUN",
-      "reason": "No GPU, full/lite Le Chan GLB or herokit fixture; host launch.mjs is required."
+      "reason": "GPU devices, full/lite Le Chan GLBs and herokit fixture unavailable; no host execution path in hp-box."
     },
     "hostCommands": "docs/G9FU_GPU.md",
     "driverSyntax": "PASS",
-    "visualReview": null
+    "visualReview": null,
+    "preflight": "/work/evidence/G9FUFUFUFUFU/environment.json",
+    "syntaxEvidence": "/work/evidence/G9FUFUFUFUFU/docs/syntax.json"
   },
   "phone": {
     "status": "PASS",
-    "command": "CHROME_PATH=/usr/bin/chromium G9_PHONE_OUT=/work/evidence/G9FUFUFU/phone node --test --test-reporter=tap --test-concurrency=1 tests/v2/g9_phone.test.mjs",
+    "command": "CHROME_PATH=/usr/bin/chromium G9_PHONE_OUT=/work/evidence/G9FUFUFUFUFU/final/phone node --test --test-reporter=tap tests/v2/g9_phone.test.mjs",
     "browser": "156.0.8078.73",
     "chromePath": "/usr/bin/chromium",
     "tests": {
@@ -51,7 +53,7 @@
     },
     "combinations": 8,
     "contrastThreshold": 4.5,
-    "minContrast": 5.615632711440831,
+    "minContrast": 5.231093864655697,
     "records": [
       {
         "name": "390-vi-day",
@@ -62,8 +64,8 @@
         },
         "lang": "vi",
         "theme": "day",
-        "minContrast": 5.829445571457787,
-        "textSamples": 101,
+        "minContrast": 5.231093864655697,
+        "textSamples": 120,
         "states": [
           "unlicensed",
           "licensed",
@@ -74,8 +76,7 @@
         "pageErrors": 0,
         "consoleErrors": 0,
         "failedRequests": 0,
-        "screenshot": "/work/evidence/G9FUFUFU/phone/390-vi-day.png",
-        "visuallyInspected": true
+        "screenshot": "/work/evidence/G9FUFUFUFUFU/final/phone/390-vi-day.png"
       },
       {
         "name": "390-vi-night",
@@ -87,7 +88,7 @@
         "lang": "vi",
         "theme": "night",
         "minContrast": 5.615632711440831,
-        "textSamples": 101,
+        "textSamples": 120,
         "states": [
           "unlicensed",
           "licensed",
@@ -98,8 +99,7 @@
         "pageErrors": 0,
         "consoleErrors": 0,
         "failedRequests": 0,
-        "screenshot": "/work/evidence/G9FUFUFU/phone/390-vi-night.png",
-        "visuallyInspected": true
+        "screenshot": "/work/evidence/G9FUFUFUFUFU/final/phone/390-vi-night.png"
       },
       {
         "name": "390-en-day",
@@ -110,8 +110,8 @@
         },
         "lang": "en",
         "theme": "day",
-        "minContrast": 5.829445571457787,
-        "textSamples": 101,
+        "minContrast": 5.231093864655697,
+        "textSamples": 120,
         "states": [
           "unlicensed",
           "licensed",
@@ -122,8 +122,7 @@
         "pageErrors": 0,
         "consoleErrors": 0,
         "failedRequests": 0,
-        "screenshot": "/work/evidence/G9FUFUFU/phone/390-en-day.png",
-        "visuallyInspected": true
+        "screenshot": "/work/evidence/G9FUFUFUFUFU/final/phone/390-en-day.png"
       },
       {
         "name": "390-en-night",
@@ -135,7 +134,7 @@
         "lang": "en",
         "theme": "night",
         "minContrast": 5.615632711440831,
-        "textSamples": 101,
+        "textSamples": 120,
         "states": [
           "unlicensed",
           "licensed",
@@ -146,8 +145,7 @@
         "pageErrors": 0,
         "consoleErrors": 0,
         "failedRequests": 0,
-        "screenshot": "/work/evidence/G9FUFUFU/phone/390-en-night.png",
-        "visuallyInspected": true
+        "screenshot": "/work/evidence/G9FUFUFUFUFU/final/phone/390-en-night.png"
       },
       {
         "name": "960-vi-day",
@@ -158,8 +156,8 @@
         },
         "lang": "vi",
         "theme": "day",
-        "minContrast": 5.829445571457787,
-        "textSamples": 101,
+        "minContrast": 5.231093864655697,
+        "textSamples": 120,
         "states": [
           "unlicensed",
           "licensed",
@@ -170,8 +168,7 @@
         "pageErrors": 0,
         "consoleErrors": 0,
         "failedRequests": 0,
-        "screenshot": "/work/evidence/G9FUFUFU/phone/960-vi-day.png",
-        "visuallyInspected": true
+        "screenshot": "/work/evidence/G9FUFUFUFUFU/final/phone/960-vi-day.png"
       },
       {
         "name": "960-vi-night",
@@ -183,7 +180,7 @@
         "lang": "vi",
         "theme": "night",
         "minContrast": 5.615632711440831,
-        "textSamples": 101,
+        "textSamples": 120,
         "states": [
           "unlicensed",
           "licensed",
@@ -194,8 +191,7 @@
         "pageErrors": 0,
         "consoleErrors": 0,
         "failedRequests": 0,
-        "screenshot": "/work/evidence/G9FUFUFU/phone/960-vi-night.png",
-        "visuallyInspected": true
+        "screenshot": "/work/evidence/G9FUFUFUFUFU/final/phone/960-vi-night.png"
       },
       {
         "name": "960-en-day",
@@ -206,8 +202,8 @@
         },
         "lang": "en",
         "theme": "day",
-        "minContrast": 5.829445571457787,
-        "textSamples": 101,
+        "minContrast": 5.231093864655697,
+        "textSamples": 120,
         "states": [
           "unlicensed",
           "licensed",
@@ -218,8 +214,7 @@
         "pageErrors": 0,
         "consoleErrors": 0,
         "failedRequests": 0,
-        "screenshot": "/work/evidence/G9FUFUFU/phone/960-en-day.png",
-        "visuallyInspected": true
+        "screenshot": "/work/evidence/G9FUFUFUFUFU/final/phone/960-en-day.png"
       },
       {
         "name": "960-en-night",
@@ -231,7 +226,7 @@
         "lang": "en",
         "theme": "night",
         "minContrast": 5.615632711440831,
-        "textSamples": 101,
+        "textSamples": 120,
         "states": [
           "unlicensed",
           "licensed",
@@ -242,27 +237,218 @@
         "pageErrors": 0,
         "consoleErrors": 0,
         "failedRequests": 0,
-        "screenshot": "/work/evidence/G9FUFUFU/phone/960-en-night.png",
-        "visuallyInspected": true
+        "screenshot": "/work/evidence/G9FUFUFUFUFU/final/phone/960-en-night.png"
       }
     ],
-    "evidence": "/work/evidence/G9FUFUFU/phone/summary.json",
-    "log": "/work/evidence/G9FUFUFU/phone-test-pass.tap",
-    "scope": "Isolated production Fleet app/CSS with real local SoloStore, wallet and fleet reducer; DOM-only, no world or online claim."
+    "evidence": "/work/evidence/G9FUFUFUFUFU/final/phone/summary.json",
+    "log": "/work/evidence/G9FUFUFUFUFU/final/phone-test.tap",
+    "scope": "Isolated production Fleet app/CSS with real local SoloStore, wallet and fleet reducer; DOM-only, no world or online claim.",
+    "environment": "hp-box (DOM-only)",
+    "exitCode": 0,
+    "minContrastByTheme": {
+      "day": 5.231093864655697,
+      "night": 5.615632711440831
+    },
+    "contrastSamples": 960,
+    "shell": {
+      "ok": true,
+      "combinations": 8,
+      "frames": 24,
+      "minContrast": {
+        "day": 5.231093864655697,
+        "night": 6.711012655280714
+      },
+      "errors": 0,
+      "failedRequests": 0,
+      "evidence": "/work/evidence/G9FUFUFUFUFU/final/phone/summary.json"
+    },
+    "populatedDesktop": {
+      "name": "960x720-vi-day-populated",
+      "viewport": {
+        "width": 960,
+        "height": 720
+      },
+      "lang": "vi",
+      "theme": "day",
+      "status": "PASS",
+      "slots": 4,
+      "contrast": {
+        "checked": 39,
+        "min": 5.231093864655697,
+        "failures": []
+      },
+      "top": {
+        "phone": {
+          "x": 285,
+          "top": 16,
+          "bottom": 704,
+          "width": 390,
+          "height": 688
+        },
+        "shell": {
+          "x": 285,
+          "top": 16,
+          "bottom": 704,
+          "width": 390,
+          "height": 688
+        },
+        "header": {
+          "x": 286,
+          "top": 17,
+          "bottom": 65,
+          "width": 388,
+          "height": 48
+        },
+        "screen": {
+          "x": 286,
+          "top": 65,
+          "bottom": 703,
+          "width": 388,
+          "height": 638
+        },
+        "cards": 8,
+        "owned": 3,
+        "buy": 4,
+        "firstCard": {
+          "x": 302,
+          "top": 291,
+          "bottom": 487,
+          "width": 356,
+          "height": 196
+        },
+        "lastCard": {
+          "x": 302,
+          "top": 1675,
+          "bottom": 1785,
+          "width": 356,
+          "height": 110
+        },
+        "lastButtonHit": false,
+        "overflowY": "auto",
+        "scrollTop": 0,
+        "scrollHeight": 1756,
+        "clientHeight": 638,
+        "shellScrollTop": 0,
+        "documentScroll": {
+          "x": 0,
+          "y": 0,
+          "top": 0,
+          "height": 720
+        }
+      },
+      "bottom": {
+        "phone": {
+          "x": 285,
+          "top": 16,
+          "bottom": 704,
+          "width": 390,
+          "height": 688
+        },
+        "shell": {
+          "x": 285,
+          "top": 16,
+          "bottom": 704,
+          "width": 390,
+          "height": 688
+        },
+        "header": {
+          "x": 286,
+          "top": 17,
+          "bottom": 65,
+          "width": 388,
+          "height": 48
+        },
+        "screen": {
+          "x": 286,
+          "top": 65,
+          "bottom": 703,
+          "width": 388,
+          "height": 638
+        },
+        "cards": 8,
+        "owned": 3,
+        "buy": 4,
+        "firstCard": {
+          "x": 302,
+          "top": -827,
+          "bottom": -631,
+          "width": 356,
+          "height": 196
+        },
+        "lastCard": {
+          "x": 302,
+          "top": 557,
+          "bottom": 667,
+          "width": 356,
+          "height": 110
+        },
+        "lastButtonHit": true,
+        "overflowY": "auto",
+        "scrollTop": 1118,
+        "scrollHeight": 1756,
+        "clientHeight": 638,
+        "shellScrollTop": 0,
+        "documentScroll": {
+          "x": 0,
+          "y": 0,
+          "top": 0,
+          "height": 720
+        }
+      },
+      "screenshot": "/work/evidence/G9FUFUFUFUFU/final/phone/960x720-vi-day-populated.png",
+      "visualReview": {
+        "inspected": true,
+        "phoneBoundsVisible": true,
+        "reviewedAt": "2026-11-06T00:54:59.543Z"
+      }
+    },
+    "byteParity": {
+      "status": "PASS",
+      "frames390": 28,
+      "allExistingFrames": 32,
+      "evidence": "/work/evidence/G9FUFUFUFUFU/390-byte-parity.json",
+      "initialCaptureComparison": "/work/evidence/G9FUFUFUFUFU/390-byte-parity-first.json"
+    },
+    "host": {
+      "status": "PASS",
+      "source": "reviewer-reported",
+      "environment": "host",
+      "executed": true,
+      "executedBy": "reviewer",
+      "executedInThisRun": false,
+      "command": "CHROME_PATH=<host chrome> G9_PHONE_OUT=<dir> node --test tests/v2/g9_phone.test.mjs",
+      "tests": {
+        "pass": 4,
+        "fail": 0,
+        "skip": 0
+      },
+      "minContrast": {
+        "day": 5.231,
+        "night": 5.616
+      },
+      "shell": {
+        "frames": 24
+      },
+      "chromePath": null,
+      "browser": null,
+      "rawEvidence": null,
+      "provenance": "Reviewer result supplied in the task. Host Chrome path, browser version, logs and output directory were not attached.",
+      "scope": "Base phone suite before the added 960x720 populated regression; the new frame is verified by the hp-box run in phone.populatedDesktop."
+    }
   },
   "runner": {
     "path": "tools/qa/g9_phone.mjs",
     "missingChromePath": "exit 1 before Playwright resolution; regression test passed",
     "invalidChromePath": "rejected by absolute-file/executable validation"
   },
-  "evidence": "/work/evidence/G9FUFUFU",
+  "evidence": "/work/evidence/G9FUFUFUFUFU",
   "phoneSourceHashes": {
-    "tools/qa/g9_phone.mjs": "79d6b0e34e08d5d2f498bf1ae4c8fd4e3e5c2adc69c184280807ee87f0cd0a42",
-    "tools/qa/g9_phone.html": "cf50b492825bbc70a238f702b52e1d6869dec4a8842b70c3f705971befb05221",
-    "tests/v2/g9_phone.test.mjs": "74c7cfad0342f537c7f8afa68975bb24a144ecf59c21a23586ea7b49b30eafc7",
-    "docs/G9FU_GPU.md": "f207a80f3a0d86c9cb84b56a68b21056dbad439e92f99da6fba7680185430e98"
+    "tools/qa/g9_phone.mjs": "0cd8b939f96b0b7f7204177f30ed3a3bc173daf709cd7c8333c057dedb02d0f1",
+    "tools/qa/g9_phone.html": "f343c9a01e6a5c6b8b615cf0f712541dff238eee55c1592ccb3b90bba8a071c6",
+    "tests/v2/g9_phone.test.mjs": "cb9d038079bbaf3bdc61ae5ae074f858d20a36a20c168a6a0f671986331a9d6c",
+    "docs/G9FU_GPU.md": "84c0648c766775cd830e72c801cb33000f12e6aad90b309e16ed0cd178a97d13"
   },
-  "baseline": "4f3400c13e426a620382d892b8b2a51e0201b618",
+  "baseline": "20a6afb57f4954c02be622add288cbf779508fa0",
   "softwareRecords": [
     {
       "name": "tier0-v2off",
@@ -408,5 +594,13 @@
     "tier2-v2off: WebGL/fixture initialization failed",
     "tier2-v2on: WebGL/fixture initialization failed",
     "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ [\n+   'tier0-v2off: WebGL/fixture initialization failed',\n+   'tier0-v2on: WebGL/fixture initialization failed',\n+   'tier2-v2off: WebGL/fixture initialization failed',\n+   'tier2-v2on: WebGL/fixture initialization failed'\n+ ]\n- []\n"
-  ]
+  ],
+  "previousRecord": {
+    "job": "G9FUFUFU",
+    "recordedAt": "2026-11-05T20:42:50.524Z",
+    "baseline": "4f3400c13e426a620382d892b8b2a51e0201b618",
+    "evidence": "/work/evidence/G9FUFUFU",
+    "summary": "/work/evidence/G9FUFUFUFUFU/baseline/jobs-out-summary.json"
+  },
+  "historicalAttemptNote": "Existing root records/failures and softwareRecords/softwareFailures are retained from prior GPU/software attempts; this follow-up did not execute GPU or diag. See previousRecord.summary for the unmodified prior summary."
 }

@@ -67,7 +67,7 @@ test('G9 phone QA runner fails loudly without CHROME_PATH before loading Playwri
 
 const chrome = process.env.CHROME_PATH?.trim();
 if (!chrome || !fs.existsSync(chrome)) console.warn('WARNING: G9 phone smoke - no Chrome at ' + (chrome || 'CHROME_PATH (unset)') + '; set CHROME_PATH; contrast audit NOT run');
-test('G9 real Chromium Fleet phone: widths, contrast, shell detents and transaction replay', {
+test('G9 real Chromium Fleet phone: widths, contrast, populated desktop scroll, shell detents and transaction replay', {
   skip: chrome ? false : 'ENV: CHROME_PATH unavailable; node tools/qa/g9_phone.mjs requires it for mandatory QA',
 }, async () => {
   const {runPhoneSmoke} = await import('../../tools/qa/g9_phone.mjs');
@@ -75,4 +75,10 @@ test('G9 real Chromium Fleet phone: widths, contrast, shell detents and transact
   assert.equal(result.status, 'PASS'); assert.equal(result.records.length, 8);
   assert.ok(result.records.every(row => row.status === 'PASS' && row.contrast.every(a => a.checked > 0 && a.min >= 4.5)));
   assert.equal(result.shell.ok, true); assert.equal(result.shell.rows.length, 8);
+  assert.equal(result.shell.frames.length, 24);
+  assert.equal(result.populatedDesktop.status, 'PASS');
+  assert.deepEqual(result.populatedDesktop.viewport, {width: 960, height: 720});
+  assert.equal(result.populatedDesktop.slots, 4);
+  assert.equal(result.populatedDesktop.top.cards, 8);
+  assert.ok(result.populatedDesktop.bottom.scrollTop > 0);
 });
