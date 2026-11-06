@@ -2149,6 +2149,13 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     (`<lượt>-noattr`, chỉ XOÁ khối) → `box_codex --reimport` → Claude tự viết lại tệp một dòng bằng commit máy chủ trên box/OPS1F (plumbing
     GIT_INDEX_FILE tạm, không checkout). Chặn tái diễn: PRIMER + RULES_SPEC liệt kê đủ tên đường dẫn bị cấm và cách đúng (chuẩn hoá CRLF→LF
     trong test trước khi băm).
+34. **Bảo trì nhà cung cấp VPS** (BKNS báo: VPS1 103.161.17.27 khởi động lại 23:30 07/11 → 01:30 08/11 giờ VN): `phaseD/box/maintwatch.mjs`
+    (--lane --drain --start --end) tới giờ xả thì đặt `<queue-vps>/DRAIN` (overflow coi làn là đầy, chuyển việc sẵn sàng đi) + PAUSE "maint"
+    trên VPS; 15 phút trước giờ khởi động lại còn hộp chạy ⇒ STALL maint; sau giờ kết thúc chỉ trả làn khi máy ĐÃ khởi động lại và
+    hp-boxq/docker active (quá hạn 60 phút ⇒ trả làn + STALL). Xả 4 giờ 10 phút trước (TIMEOUT tối đa 240 phút). Dự phòng trên chính VPS:
+    `systemd-run --on-calendar="<ngày giờ> Asia/Ho_Chi_Minh"` đặt PAUSE. BẪY: VPS chạy giờ UTC — lịch systemd không ghi múi giờ là chạy nhầm
+    7 giờ (lần đầu đặt 19:25 UTC = 02:25 VN, SAU bảo trì ⇒ khoá làn không ai mở). Đã thử maintwatch 2 phút trên VPS1 thật. hp-boxq + docker
+    `enabled`, `Restart=always` ⇒ tự lên sau khởi động lại.
 
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
