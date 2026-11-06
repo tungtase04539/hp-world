@@ -224,6 +224,7 @@ export function material(key) {
   return m;
 }
 export const MAT_KEYS = Object.keys(MATDEF);
+export function materialTile(key) { const def=MATDEF[key];if(!def)throw Error('Unknown kit material tile '+key);return def.tile; }
 
 // A10, opt-in only. The one extra vertex channel is [lamp mask, facade wash, coverage].
 // Keep these meshes out of freezeStatic: its tile splitter only preserves p/n/c/uv.

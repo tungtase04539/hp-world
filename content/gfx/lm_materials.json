@@ -1,0 +1,206 @@
+{
+  "schema": "hp.gfx.lm_materials/1",
+  "rows": {},
+  "modules": {
+    "baotang": {
+      "age": {
+        "value": 0.5,
+        "provisional": true
+      },
+      "rows": {
+        "kit:stucco": {
+          "family": "wall_plaster_white",
+          "mode": 2,
+          "why": "tint-row"
+        }
+      }
+    },
+    "dennghe": {
+      "age": {
+        "value": 0.5,
+        "provisional": true
+      },
+      "rows": {
+        "kit:stucco": {
+          "family": "wall_plaster_white",
+          "mode": 2,
+          "why": "tint-row"
+        }
+      }
+    },
+    "dentamky": {
+      "age": {
+        "value": 0.5,
+        "provisional": true
+      },
+      "rows": {
+        "kit:stucco": {
+          "family": "wall_plaster_white",
+          "mode": 2,
+          "why": "tint-row"
+        }
+      }
+    },
+    "dinhhk": {
+      "age": {
+        "value": 0.5,
+        "provisional": true
+      }
+    },
+    "lechan": {
+      "age": {
+        "value": 0.5,
+        "provisional": true
+      }
+    },
+    "quanhoa": {
+      "age": {
+        "value": 0.5,
+        "provisional": true
+      }
+    },
+    "thptnq": {
+      "age": {
+        "value": 0.5,
+        "provisional": true
+      },
+      "rows": {
+        "kit:stucco": {
+          "family": "wall_plaster_white",
+          "mode": 2,
+          "why": "tint-row"
+        }
+      }
+    },
+    "trienlam": {
+      "age": {
+        "value": 0.5,
+        "provisional": true
+      },
+      "rows": {
+        "kit:stucco": {
+          "family": "wall_plaster_white",
+          "mode": 2,
+          "why": "tint-row"
+        }
+      }
+    },
+    "nhatho": {
+      "age": {
+        "value": 0.5,
+        "provisional": true
+      },
+      "rows": {
+        "kit:stucco": {
+          "family": "wall_plaster_white",
+          "mode": 2,
+          "why": "tint-row"
+        }
+      }
+    },
+    "buudien": {
+      "age": {
+        "value": 0.5,
+        "provisional": true
+      },
+      "rows": {
+        "kit:stucco": {
+          "family": "wall_plaster_white",
+          "mode": 2,
+          "why": "tint-row"
+        }
+      }
+    },
+    "ga": {
+      "age": {
+        "value": 0.5,
+        "provisional": true
+      },
+      "rows": {
+        "kit:stucco": {
+          "family": "wall_plaster_white",
+          "mode": 2,
+          "why": "tint-row"
+        }
+      }
+    },
+    "chuahang": {
+      "age": {
+        "value": 0.5,
+        "provisional": true
+      },
+      "rows": {
+        "kit:stucco": {
+          "family": "wall_plaster_white",
+          "mode": 2,
+          "why": "tint-row"
+        }
+      }
+    },
+    "nhnn": {
+      "age": {
+        "value": 0.5,
+        "provisional": true
+      },
+      "rows": {
+        "kit:stucco": {
+          "family": "wall_plaster_white",
+          "mode": 2,
+          "why": "tint-row"
+        }
+      }
+    },
+    "nhahat": {
+      "age": {
+        "value": 0.5,
+        "provisional": true
+      },
+      "rows": {
+        "kit:stucco": {
+          "family": "wall_plaster_white",
+          "mode": 2,
+          "why": "tint-row"
+        }
+      }
+    }
+  },
+  "excluded": {
+    "baotang:sign": "sign",
+    "baotang:zinc": "uv-authored",
+    "buudien:bd_arcsign": "sign",
+    "chuahang:ridgeOrnaments": "instanced",
+    "chuahang:templeDetail": "atlas",
+    "chuahang:tileEnds": "instanced",
+    "dennghe:atlas": "atlas",
+    "dennghe:brick": "tint-unsupported",
+    "dentamky:tk_paint": "atlas",
+    "dinhhk:pave": "paving",
+    "dinhhk:templeDetail": "atlas",
+    "ga:ga_sign": "sign",
+    "kit:brick": "tint-unsupported",
+    "kit:bronze": "bronze-token",
+    "kit:cutout": "cutout-atlas",
+    "kit:flat": "flat-untextured",
+    "kit:glass": "night-glass",
+    "kit:louvre": "tint-unsupported",
+    "kit:slate": "slate-token",
+    "kit:stone": "tint-unsupported",
+    "kit:stucco": "uv-authored",
+    "kit:tileFR": "tint-unsupported",
+    "kit:tileVN": "tint-unsupported",
+    "kit:wood": "tint-unsupported",
+    "lechan:hedge": "hedge",
+    "lechan:lcsign": "sign",
+    "nhahat:nh_banners": "banner",
+    "nhahat:nh_portrait": "portrait",
+    "nhnn:nn_ashlar": "tint-unsupported",
+    "nhnn:nn_detail": "atlas",
+    "quanhoa:qh_flat": "double-sided",
+    "quanhoa:qh_flowers": "double-sided",
+    "quanhoa:qh_pave": "double-sided",
+    "quanhoa:qh_wood": "double-sided",
+    "thptnq:nq_louvres": "atlas",
+    "thptnq:sign_thptnq": "sign",
+    "trienlam:sign_trienlam": "sign"
+  }
+}
