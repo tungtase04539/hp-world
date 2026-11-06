@@ -1,3 +1,4 @@
+import {parseBool} from '../game/v2/registry.js';
 import {createInteriors} from '../game/interiors.js';
 import {createKeyedLimiter} from '../game/ratelimit.js';
 import {httpError} from '../http/router.js';
@@ -10,7 +11,7 @@ export function register(app){
  const session=id=>app.has('social')?app.get('social').sessionOf(id):null;
  const rate=createKeyedLimiter({rate:4,burst:15,max:20000});
  const fronts=new Map(clubFronts(quest3PublicPoints()).map(f=>[f.id,f]));
- const rooms=createInteriors({db:app.db,clubPlace:id=>fronts.get(id)||null,blocked:async(q,a,b)=>!!(b&&app.has('social')&&app.get('social').blocked(a,b)),position:async id=>{const s=session(id),t=app.nowMs();if(!s?.entity||s.state!=='active'||s.v?.pending||!Number.isFinite(s.lastAcceptT))return null;return {x:s.entity.x,z:s.entity.z,at:Date.now()-(t-s.lastAcceptT)};}});app.provide('interiors',rooms);
+ const rooms=createInteriors({db:app.db,v2Enabled:(app.config?.v2?.enabled??parseBool(process.env.V2_ENABLED))===true,lotDoor:id=>app.has('shop4')?app.get('shop4').lotDoor(id):null,specialPlace:(q,id)=>app.has('v2SpecialPlaces')?app.get('v2SpecialPlaces').resolve(q,id):null,clubPlace:id=>fronts.get(id)||null,blocked:async(q,a,b)=>!!(b&&app.has('social')&&app.get('social').blocked(a,b)),position:async id=>{const s=session(id),t=app.nowMs();if(!s?.entity||s.state!=='active'||s.v?.pending||!Number.isFinite(s.lastAcceptT))return null;return {x:s.entity.x,z:s.entity.z,at:Date.now()-(t-s.lastAcceptT)};}});app.provide('interiors',rooms);
  async function identity(req){const token=/^Bearer (.{1,4096})$/.exec(req.headers.authorization||'')?.[1],c=token&&await app.get('auth').verifyAccess(token).catch(()=>null);if(!isUuid(c?.sub))throw httpError(401,'unauthorized');if(!rate.take(c.sub))throw httpError(429,'rate_limited');const a=await app.db.one('SELECT status,age_band FROM accounts WHERE id=$1',[c.sub]);if(['buy','play','use','hq_layout','hq_invite','hq_revoke'].includes(req.json?.action)&&!['16-17','18+'].includes(a?.age_band))throw httpError(403,'not_eligible');if(a?.status!=='active'||!['12-13','14-15','16-17','18+'].includes(a.age_band)||!session(c.sub))throw httpError(403,'not_eligible');if(app.has('quest3Authority')){const p=await app.get('quest3Authority').context(c.sub);if(!p?.canPlay||p.dailyLimitReached)throw httpError(403,'not_eligible');}return c.sub;}
  const safe=fn=>async(req,res)=>{try{return res.json(await fn(req),200,{'cache-control':'private, no-store'});}catch(e){throw httpError(e.status||503,e.status?e.message:'service_unavailable');}};
  const active=id=>{const s=session(id);if(s)s.lastActiveMs=app.nowMs();};

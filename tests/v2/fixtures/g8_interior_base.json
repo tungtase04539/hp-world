@@ -1,0 +1,1378 @@
+[
+  {
+    "location": "rb-3829",
+    "defined": true,
+    "value": {
+      "id": "rb-3829",
+      "building": 3829,
+      "x": 0.039353593356609005,
+      "z": -25.499959902355037,
+      "wallX": 0.04999971389770508,
+      "wallZ": -24.100000381469727,
+      "yaw": -3.13398820848382,
+      "area": 1214.3650243258485,
+      "floors": 2,
+      "type": "NHÀ THUỐC",
+      "label": "NHÀ THUỐC",
+      "kind": "shop",
+      "variant": 1
+    }
+  },
+  {
+    "location": "rb-21735",
+    "defined": true,
+    "value": {
+      "id": "rb-21735",
+      "building": 21735,
+      "x": 1.5262953142019478,
+      "z": 26.761172370849295,
+      "wallX": 1.5151547193527222,
+      "wallZ": 28.161128044128418,
+      "yaw": 3.1336350018552626,
+      "area": 74.54509528361336,
+      "floors": 2,
+      "type": "TRÀ CHANH",
+      "label": "TRÀ CHANH",
+      "kind": "shop",
+      "variant": 0
+    }
+  },
+  {
+    "location": "rb-20832",
+    "defined": true,
+    "value": {
+      "id": "rb-20832",
+      "building": 20832,
+      "x": -22.69653904544685,
+      "z": -36.520835751735994,
+      "wallX": -22.767110347747803,
+      "wallZ": -37.9190559387207,
+      "yaw": 0.05042944511784214,
+      "area": 138.11240565907974,
+      "floors": 2,
+      "type": "BÚN",
+      "label": "BÚN",
+      "kind": "shop",
+      "variant": 0
+    }
+  },
+  {
+    "location": "rb-20835",
+    "defined": true,
+    "value": {
+      "id": "rb-20835",
+      "building": 20835,
+      "x": 1.4609691450587845,
+      "z": -43.110911827284895,
+      "wallX": 0.06109525449573994,
+      "wallZ": -43.09212112426758,
+      "yaw": 1.5842186605437214,
+      "area": 52.29639489912612,
+      "floors": 2,
+      "type": "TRÀ CHANH",
+      "label": "TRÀ CHANH",
+      "kind": "shop",
+      "variant": 0
+    }
+  },
+  {
+    "location": "rb-20834",
+    "defined": true,
+    "value": {
+      "id": "rb-20834",
+      "building": 20834,
+      "x": -11.098457971319156,
+      "z": -42.92554721734889,
+      "wallX": -9.698584079742432,
+      "wallZ": -42.94433784484863,
+      "yaw": -1.5573740469920547,
+      "area": 91.8124999450747,
+      "floors": 2,
+      "type": "CÀ PHÊ",
+      "label": "CÀ PHÊ",
+      "kind": "shop",
+      "variant": 2
+    }
+  },
+  {
+    "location": "rb-20833",
+    "defined": true,
+    "value": {
+      "id": "rb-20833",
+      "building": 20833,
+      "x": -16.50128952451222,
+      "z": -42.8368706738406,
+      "wallX": -15.101415634155273,
+      "wallZ": -42.855661392211914,
+      "yaw": -1.5573739820779442,
+      "area": 79.17909290261196,
+      "floors": 2,
+      "type": "BÁNH ĐA CUA",
+      "label": "BÁNH ĐA CUA",
+      "kind": "shop",
+      "variant": 1
+    }
+  },
+  {
+    "location": "rb-20836",
+    "defined": true,
+    "value": {
+      "id": "rb-20836",
+      "building": 20836,
+      "x": 15.829999126802683,
+      "z": -43.25546598570161,
+      "wallX": 14.43012523651123,
+      "wallZ": -43.23667526245117,
+      "yaw": 1.5842186749972575,
+      "area": 210.50767582140608,
+      "floors": 2,
+      "type": "TẠP HOÁ",
+      "label": "TẠP HOÁ",
+      "kind": "shop",
+      "variant": 1
+    }
+  },
+  {
+    "location": "rb-20840",
+    "defined": true,
+    "value": {
+      "id": "rb-20840",
+      "building": 20840,
+      "x": -3.2165729115866855,
+      "z": -49.08507527023662,
+      "wallX": -3.2871445417404175,
+      "wallZ": -50.48329544067383,
+      "yaw": 0.05042967959649253,
+      "area": 87.5595702621149,
+      "floors": 2,
+      "type": "CƠM",
+      "label": "CƠM",
+      "kind": "shop",
+      "variant": 2
+    }
+  },
+  {
+    "location": "rb-21746",
+    "defined": true,
+    "value": {
+      "id": "rb-21746",
+      "building": 21746,
+      "x": 50.10285061155032,
+      "z": 8.151701633314017,
+      "wallX": 50.3231315612793,
+      "wallZ": 9.534263134002686,
+      "yaw": -2.9835925515252666,
+      "area": 32.79679869402753,
+      "floors": 4,
+      "type": "TẠP HOÁ",
+      "label": "TẠP HOÁ",
+      "kind": "shop",
+      "variant": 2
+    }
+  },
+  {
+    "location": "rb-20825",
+    "defined": true,
+    "value": {
+      "id": "rb-20825",
+      "building": 20825,
+      "x": -23.81299335217776,
+      "z": -45.84835804443501,
+      "wallX": -23.883564949035645,
+      "wallZ": -47.246578216552734,
+      "yaw": 0.05042965578347093,
+      "area": 91.92890888413422,
+      "floors": 1,
+      "type": "TRÀ CHANH",
+      "label": "TRÀ CHANH",
+      "kind": "shop",
+      "variant": 2
+    }
+  },
+  {
+    "location": "rb-3831",
+    "defined": true,
+    "value": {
+      "id": "rb-3831",
+      "building": 3831,
+      "x": 54.91502185105,
+      "z": -3.147418589471684,
+      "wallX": 55,
+      "wallZ": -1.75,
+      "yaw": -3.0808566415154788,
+      "area": 100.78000646352757,
+      "floors": 3,
+      "type": "PHỞ",
+      "label": "PHỞ",
+      "kind": "shop",
+      "variant": 0
+    }
+  },
+  {
+    "location": "rb-21744",
+    "defined": true,
+    "value": {
+      "id": "rb-21744",
+      "building": 21744,
+      "x": 55.3301517109542,
+      "z": -3.0504529551351545,
+      "wallX": 55.30773735046387,
+      "wallZ": -4.450273513793945,
+      "yaw": 0.01601094155246925,
+      "area": 144.84740696785957,
+      "floors": 3,
+      "type": "CÀ PHÊ",
+      "label": "CÀ PHÊ",
+      "kind": "shop",
+      "variant": 0
+    }
+  },
+  {
+    "location": "rb-3825",
+    "defined": true,
+    "value": {
+      "id": "rb-3825",
+      "building": 3825,
+      "x": -54.12357882748246,
+      "z": 12.920705109528425,
+      "wallX": -52.75,
+      "wallZ": 12.650000095367432,
+      "yaw": -1.3762099601074023,
+      "area": 59.76998262882171,
+      "floors": 2,
+      "type": "TRÀ CHANH",
+      "label": "TRÀ CHANH",
+      "kind": "shop",
+      "variant": 0
+    }
+  },
+  {
+    "location": "rb-21733",
+    "defined": true,
+    "value": {
+      "id": "rb-21733",
+      "building": 21733,
+      "x": -52.729329461701866,
+      "z": 18.199528792662083,
+      "wallX": -52.46028518676758,
+      "wallZ": 19.573433876037598,
+      "yaw": -2.9482152031895814,
+      "area": 78.26488363380486,
+      "floors": 3,
+      "type": "BÁNH ĐA CUA",
+      "label": "BÁNH ĐA CUA",
+      "kind": "shop",
+      "variant": 1
+    }
+  },
+  {
+    "location": "rb-3830",
+    "defined": true,
+    "value": {
+      "id": "rb-3830",
+      "building": 3830,
+      "x": 55.05234221699709,
+      "z": 13.407808567042492,
+      "wallX": 55.19999885559082,
+      "wallZ": 14.800000190734863,
+      "yaw": -3.0359271061296385,
+      "area": 122.63999687194882,
+      "floors": 4,
+      "type": "CƠM",
+      "label": "CƠM",
+      "kind": "shop",
+      "variant": 2
+    }
+  },
+  {
+    "location": "rb-3827",
+    "defined": true,
+    "value": {
+      "id": "rb-3827",
+      "building": 3827,
+      "x": -55.73873849485969,
+      "z": -12.61278040219116,
+      "wallX": -55.55000114440918,
+      "wallZ": -14,
+      "yaw": -0.13522412479105497,
+      "area": 50.44499605178862,
+      "floors": 4,
+      "type": "THỜI TRANG",
+      "label": "THỜI TRANG",
+      "kind": "shop",
+      "variant": 2
+    }
+  },
+  {
+    "location": "rb-3826",
+    "defined": true,
+    "value": {
+      "id": "rb-3826",
+      "building": 3826,
+      "x": -55.41251531757626,
+      "z": -15.387389401291815,
+      "wallX": -55.60000038146973,
+      "wallZ": -14,
+      "yaw": 3.007271204795545,
+      "area": 108.64500267982476,
+      "floors": 3,
+      "type": "TẠP HOÁ",
+      "label": "TẠP HOÁ",
+      "kind": "shop",
+      "variant": 1
+    }
+  },
+  {
+    "location": "rb-3824",
+    "defined": true,
+    "value": {
+      "id": "rb-3824",
+      "building": 3824,
+      "x": -56.376800016723415,
+      "z": 13.627380074213868,
+      "wallX": -57.75,
+      "wallZ": 13.90000033378601,
+      "yaw": 1.7667772324916924,
+      "area": 43.57499759197344,
+      "floors": 3,
+      "type": "CÀ PHÊ",
+      "label": "CÀ PHÊ",
+      "kind": "shop",
+      "variant": 2
+    }
+  },
+  {
+    "location": "rb-21729",
+    "defined": true,
+    "value": {
+      "id": "rb-21729",
+      "building": 21729,
+      "x": -51.837906255101494,
+      "z": 27.340203164195692,
+      "wallX": -51.777122497558594,
+      "wallZ": 28.738883018493652,
+      "yaw": -3.098162031927335,
+      "area": 51.689690724069806,
+      "floors": 3,
+      "type": "NHÀ THUỐC",
+      "label": "NHÀ THUỐC",
+      "kind": "shop",
+      "variant": 0
+    }
+  },
+  {
+    "location": "rb-20831",
+    "defined": true,
+    "value": {
+      "id": "rb-20831",
+      "building": 20831,
+      "x": -10.362647895381484,
+      "z": -57.76770360818046,
+      "wallX": -11.760868072509766,
+      "wallZ": -57.6971321105957,
+      "yaw": 1.6212259115787273,
+      "area": 85.40500025871734,
+      "floors": 2,
+      "type": "PHỞ",
+      "label": "PHỞ",
+      "kind": "shop",
+      "variant": 2
+    }
+  },
+  {
+    "location": "rb-20809",
+    "defined": true,
+    "value": {
+      "id": "rb-20809",
+      "building": 20809,
+      "x": -56.84883914534618,
+      "z": -20.781879313337768,
+      "wallX": -56.919410705566406,
+      "wallZ": -22.180099487304688,
+      "yaw": 0.05042962958040066,
+      "area": 70.47181735462436,
+      "floors": 5,
+      "type": "NHÀ THUỐC",
+      "label": "NHÀ THUỐC",
+      "kind": "shop",
+      "variant": 1
+    }
+  },
+  {
+    "location": "rb-3835",
+    "defined": true,
+    "value": {
+      "id": "rb-3835",
+      "building": 3835,
+      "x": 52.384783359513776,
+      "z": 30.65008193040935,
+      "wallX": 52.39999961853027,
+      "wallZ": 32.04999923706055,
+      "yaw": -3.130723683150606,
+      "area": 42.91000579833781,
+      "floors": 3,
+      "type": "TRÀ CHANH",
+      "label": "TRÀ CHANH",
+      "kind": "shop",
+      "variant": 1
+    }
+  },
+  {
+    "location": "rb-21730",
+    "defined": true,
+    "value": {
+      "id": "rb-21730",
+      "building": 21730,
+      "x": -59.116029703607595,
+      "z": 14.014994843492378,
+      "wallX": -57.74287796020508,
+      "wallZ": 13.74213171005249,
+      "yaw": -1.374638550914467,
+      "area": 70.41581293196487,
+      "floors": 3,
+      "type": "CƠM",
+      "label": "CƠM",
+      "kind": "shop",
+      "variant": 1
+    }
+  },
+  {
+    "location": "rb-20808",
+    "defined": true,
+    "value": {
+      "id": "rb-20808",
+      "building": 20808,
+      "x": -56.576511062399355,
+      "z": -23.57517825713778,
+      "wallX": -56.50593948364258,
+      "wallZ": -22.176958084106445,
+      "yaw": -3.0911630107521457,
+      "area": 75.28499154119345,
+      "floors": 6,
+      "type": "ĐIỆN THOẠI",
+      "label": "ĐIỆN THOẠI",
+      "kind": "shop",
+      "variant": 0
+    }
+  },
+  {
+    "location": "rb-21748",
+    "defined": true,
+    "value": {
+      "id": "rb-21748",
+      "building": 21748,
+      "x": 62.29037299570743,
+      "z": 9.10725179425029,
+      "wallX": 60.90305519104004,
+      "wallZ": 9.295265913009644,
+      "yaw": 1.705499116624576,
+      "area": 65.6970892927402,
+      "floors": 3,
+      "type": "ĐIỆN THOẠI",
+      "label": "ĐIỆN THOẠI",
+      "kind": "shop",
+      "variant": 1
+    }
+  },
+  {
+    "location": "rb-20811",
+    "defined": true,
+    "value": {
+      "id": "rb-20811",
+      "building": 20811,
+      "x": -57.52361712683964,
+      "z": -29.173057444599046,
+      "wallX": -57.59418869018555,
+      "wallZ": -30.571277618408203,
+      "yaw": 0.05042963181587232,
+      "area": 66.84929077033303,
+      "floors": 3,
+      "type": "PHỞ",
+      "label": "PHỞ",
+      "kind": "shop",
+      "variant": 0
+    }
+  },
+  {
+    "location": "rb-20826",
+    "defined": true,
+    "value": {
+      "id": "rb-20826",
+      "building": 20826,
+      "x": -25.974823297375572,
+      "z": -60.420946011516854,
+      "wallX": -26.045394897460938,
+      "wallZ": -61.81916618347168,
+      "yaw": 0.05042965809174919,
+      "area": 72.22580657378421,
+      "floors": 3,
+      "type": "TẠP HOÁ",
+      "label": "TẠP HOÁ",
+      "kind": "shop",
+      "variant": 0
+    }
+  },
+  {
+    "location": "rb-20810",
+    "defined": true,
+    "value": {
+      "id": "rb-20810",
+      "building": 20810,
+      "x": -58.122371273080034,
+      "z": -31.87156402624352,
+      "wallX": -58.05179977416992,
+      "wallZ": -30.47334384918213,
+      "yaw": -3.091163067858072,
+      "area": 73.96830424005748,
+      "floors": 4,
+      "type": "CƠM",
+      "label": "CƠM",
+      "kind": "shop",
+      "variant": 2
+    }
+  },
+  {
+    "location": "rb-21743",
+    "defined": true,
+    "value": {
+      "id": "rb-21743",
+      "building": 21743,
+      "x": 66.26007695226807,
+      "z": 5.18366151492658,
+      "wallX": 66.17878341674805,
+      "wallZ": 3.786023736000061,
+      "yaw": 0.05809949186867302,
+      "area": 45.32550423749444,
+      "floors": 2,
+      "type": "BÁNH ĐA CUA",
+      "label": "BÁNH ĐA CUA",
+      "kind": "shop",
+      "variant": 2
+    }
+  },
+  {
+    "location": "rb-20839",
+    "defined": true,
+    "value": {
+      "id": "rb-20839",
+      "building": 20839,
+      "x": -3.564127384109523,
+      "z": -67.44324707575957,
+      "wallX": -3.541713237762451,
+      "wallZ": -66.04342651367188,
+      "yaw": -3.125581865016403,
+      "area": 110.61044694064958,
+      "floors": 3,
+      "type": "NHÀ THUỐC",
+      "label": "NHÀ THUỐC",
+      "kind": "shop",
+      "variant": 1
+    }
+  },
+  {
+    "location": "rb-20803",
+    "defined": true,
+    "value": {
+      "id": "rb-20803",
+      "building": 20803,
+      "x": -55.67405948535906,
+      "z": -39.05071151955931,
+      "wallX": -55.60750961303711,
+      "wallZ": -37.65229415893555,
+      "yaw": -3.094039110077961,
+      "area": 34.966181897762,
+      "floors": 3,
+      "type": "BÁNH ĐA CUA",
+      "label": "BÁNH ĐA CUA",
+      "kind": "shop",
+      "variant": 1
+    }
+  },
+  {
+    "location": "rb-21754",
+    "defined": true,
+    "value": {
+      "id": "rb-21754",
+      "building": 21754,
+      "x": 68.07418655658526,
+      "z": 9.321990375149788,
+      "wallX": 66.67436599731445,
+      "wallZ": 9.344404697418213,
+      "yaw": 1.5868072410425047,
+      "area": 48.400894729215906,
+      "floors": 4,
+      "type": "CÀ PHÊ",
+      "label": "CÀ PHÊ",
+      "kind": "shop",
+      "variant": 1
+    }
+  },
+  {
+    "location": "rb-20805",
+    "defined": true,
+    "value": {
+      "id": "rb-20805",
+      "building": 20805,
+      "x": -65.13918215912261,
+      "z": -21.893403773309654,
+      "wallX": -66.53754806518555,
+      "wallZ": -21.82578134536743,
+      "yaw": 1.6191168625727885,
+      "area": 118.40498107682288,
+      "floors": 3,
+      "type": "TRÀ CHANH",
+      "label": "TRÀ CHANH",
+      "kind": "shop",
+      "variant": 0
+    }
+  },
+  {
+    "location": "rb-20830",
+    "defined": true,
+    "value": {
+      "id": "rb-20830",
+      "building": 20830,
+      "x": -27.24849276102444,
+      "z": -63.11226474965244,
+      "wallX": -27.177921295166016,
+      "wallZ": -61.71404457092285,
+      "yaw": -3.0911630914964747,
+      "area": 106.15922614278315,
+      "floors": 2,
+      "type": "CƠM",
+      "label": "CƠM",
+      "kind": "shop",
+      "variant": 1
+    }
+  },
+  {
+    "location": "rb-21752",
+    "defined": true,
+    "value": {
+      "id": "rb-21752",
+      "building": 21752,
+      "x": 64.20454195920446,
+      "z": 25.85612656486632,
+      "wallX": 65.49335479736328,
+      "wallZ": 25.30935287475586,
+      "yaw": -1.1695644982506153,
+      "area": 60.78674836229766,
+      "floors": 3,
+      "type": "BÚN",
+      "label": "BÚN",
+      "kind": "shop",
+      "variant": 2
+    }
+  },
+  {
+    "location": "rb-21728",
+    "defined": true,
+    "value": {
+      "id": "rb-21728",
+      "building": 21728,
+      "x": -63.433268333125476,
+      "z": 27.85680474270692,
+      "wallX": -63.37248420715332,
+      "wallZ": 29.255484580993652,
+      "yaw": -3.0981617685151885,
+      "area": 112.83570498884,
+      "floors": 3,
+      "type": "ĐIỆN THOẠI",
+      "label": "ĐIỆN THOẠI",
+      "kind": "shop",
+      "variant": 2
+    }
+  },
+  {
+    "location": "rb-3823",
+    "defined": true,
+    "value": {
+      "id": "rb-3823",
+      "building": 3823,
+      "x": -68.70486327605934,
+      "z": 13.502634990057825,
+      "wallX": -67.35000228881836,
+      "wallZ": 13.149999618530273,
+      "yaw": -1.3161714393613118,
+      "area": 35.19502170562555,
+      "floors": 3,
+      "type": "BÁNH ĐA CUA",
+      "label": "BÁNH ĐA CUA",
+      "kind": "shop",
+      "variant": 1
+    }
+  },
+  {
+    "location": "rb-21738",
+    "defined": true,
+    "value": {
+      "id": "rb-21738",
+      "building": 21738,
+      "x": 70.58809603649469,
+      "z": 9.705976556955951,
+      "wallX": 70.43031692504883,
+      "wallZ": 11.097057342529297,
+      "yaw": 3.028653345797194,
+      "area": 42.96078005752497,
+      "floors": 3,
+      "type": "ĐIỆN THOẠI",
+      "label": "ĐIỆN THOẠI",
+      "kind": "shop",
+      "variant": 0
+    }
+  },
+  {
+    "location": "rb-21750",
+    "defined": true,
+    "value": {
+      "id": "rb-21750",
+      "building": 21750,
+      "x": 71.75206863758751,
+      "z": -6.877492198377466,
+      "wallX": 70.36172866821289,
+      "wallZ": -7.041671276092529,
+      "yaw": 1.4532550867250205,
+      "area": 65.36161343023787,
+      "floors": 3,
+      "type": "CƠM",
+      "label": "CƠM",
+      "kind": "shop",
+      "variant": 0
+    }
+  },
+  {
+    "location": "rb-3821",
+    "defined": true,
+    "value": {
+      "id": "rb-3821",
+      "building": 3821,
+      "x": -71.05111560603169,
+      "z": 15.594044364841853,
+      "wallX": -72.44999694824219,
+      "wallZ": 15.649999618530273,
+      "yaw": 1.6107750139181867,
+      "area": 78.7850232505807,
+      "floors": 3,
+      "type": "PHỞ",
+      "label": "PHỞ",
+      "kind": "shop",
+      "variant": 2
+    }
+  },
+  {
+    "location": "rb-20837",
+    "defined": true,
+    "value": {
+      "id": "rb-20837",
+      "building": 20837,
+      "x": -19.886322941426407,
+      "z": -69.98343849216067,
+      "wallX": -18.48632526397705,
+      "wallZ": -69.98598861694336,
+      "yaw": -1.5689748080857007,
+      "area": 115.50000345515764,
+      "floors": 2,
+      "type": "THỜI TRANG",
+      "label": "THỜI TRANG",
+      "kind": "shop",
+      "variant": 2
+    }
+  },
+  {
+    "location": "rb-20815",
+    "defined": true,
+    "value": {
+      "id": "rb-20815",
+      "building": 20815,
+      "x": -54.140174696567065,
+      "z": -48.61679850400771,
+      "wallX": -54.069602966308594,
+      "wallZ": -47.21857833862305,
+      "yaw": -3.091162902398899,
+      "area": 60.96079851855757,
+      "floors": 3,
+      "type": "TRÀ CHANH",
+      "label": "TRÀ CHANH",
+      "kind": "shop",
+      "variant": 1
+    }
+  },
+  {
+    "location": "rb-21751",
+    "defined": true,
+    "value": {
+      "id": "rb-21751",
+      "building": 21751,
+      "x": 68.58306299232821,
+      "z": 25.00932305892309,
+      "wallX": 69.87187576293945,
+      "wallZ": 24.462549209594727,
+      "yaw": -1.1695643747121907,
+      "area": 48.842957588785794,
+      "floors": 3,
+      "type": "PHỞ",
+      "label": "PHỞ",
+      "kind": "shop",
+      "variant": 1
+    }
+  },
+  {
+    "location": "rb-20842",
+    "defined": true,
+    "value": {
+      "id": "rb-20842",
+      "building": 20842,
+      "x": 73.73804718992821,
+      "z": -10.897343114945498,
+      "wallX": 73.67860412597656,
+      "wallZ": -12.296080589294434,
+      "yaw": 0.04247209933196543,
+      "area": 108.45120336499531,
+      "floors": 5,
+      "type": "BÚN",
+      "label": "BÚN",
+      "kind": "shop",
+      "variant": 1
+    }
+  },
+  {
+    "location": "rb-3828",
+    "defined": true,
+    "value": {
+      "id": "rb-3828",
+      "building": 3828,
+      "x": -69.00567752174457,
+      "z": 29.549297866064176,
+      "wallX": -69.04999923706055,
+      "wallZ": 28.149999618530273,
+      "yaw": 0.03166365874789549,
+      "area": 179.47498416900635,
+      "floors": 3,
+      "type": "ĐIỆN THOẠI",
+      "label": "ĐIỆN THOẠI",
+      "kind": "shop",
+      "variant": 0
+    }
+  },
+  {
+    "location": "rb-20828",
+    "defined": true,
+    "value": {
+      "id": "rb-20828",
+      "building": 20828,
+      "x": -30.48502930360002,
+      "z": -69.22736735047653,
+      "wallX": -30.555602073669434,
+      "wallZ": -70.6255874633789,
+      "yaw": 0.05043049485844463,
+      "area": 30.932400649217016,
+      "floors": 3,
+      "type": "ĐIỆN THOẠI",
+      "label": "ĐIỆN THOẠI",
+      "kind": "shop",
+      "variant": 2
+    }
+  },
+  {
+    "location": "rb-21724",
+    "defined": true,
+    "value": {
+      "id": "rb-21724",
+      "building": 21724,
+      "x": -55.61878905540394,
+      "z": 51.30147863799979,
+      "wallX": -55.67058753967285,
+      "wallZ": 49.90243721008301,
+      "yaw": 0.03700736396482244,
+      "area": 163.2799807663323,
+      "floors": 3,
+      "type": "CÀ PHÊ",
+      "label": "CÀ PHÊ",
+      "kind": "shop",
+      "variant": 1
+    }
+  },
+  {
+    "location": "rb-21753",
+    "defined": true,
+    "value": {
+      "id": "rb-21753",
+      "building": 21753,
+      "x": 75.55313792007374,
+      "z": 5.890598766632975,
+      "wallX": 75.53072357177734,
+      "wallZ": 4.490778207778931,
+      "yaw": 0.01601093284140031,
+      "area": 75.63780308124569,
+      "floors": 3,
+      "type": "BÁNH ĐA CUA",
+      "label": "BÁNH ĐA CUA",
+      "kind": "shop",
+      "variant": 0
+    }
+  },
+  {
+    "location": "rb-21745",
+    "defined": true,
+    "value": {
+      "id": "rb-21745",
+      "building": 21745,
+      "x": 75.58538236878114,
+      "z": -9.134028008332384,
+      "wallX": 75.50837707519531,
+      "wallZ": -7.736147403717041,
+      "yaw": 3.08656109974359,
+      "area": 41.29099759557266,
+      "floors": 2,
+      "type": "TRÀ CHANH",
+      "label": "TRÀ CHANH",
+      "kind": "shop",
+      "variant": 1
+    }
+  },
+  {
+    "location": "rb-20820",
+    "defined": true,
+    "value": {
+      "id": "rb-20820",
+      "building": 20820,
+      "x": -18.12338534161541,
+      "z": -74.81223552167543,
+      "wallX": -19.51641845703125,
+      "wallZ": -74.6727409362793,
+      "yaw": 1.6706009254284753,
+      "area": 117.61279877142078,
+      "floors": 3,
+      "type": "CƠM",
+      "label": "CƠM",
+      "kind": "shop",
+      "variant": 0
+    }
+  },
+  {
+    "location": "rb-3833",
+    "defined": true,
+    "value": {
+      "id": "rb-3833",
+      "building": 3833,
+      "x": 74.15257748153414,
+      "z": 22.33492559207874,
+      "wallX": 75.54999923706055,
+      "wallZ": 22.249999523162842,
+      "yaw": -1.5100975834212362,
+      "area": 215.82502603530884,
+      "floors": 3,
+      "type": "BÁNH ĐA CUA",
+      "label": "BÁNH ĐA CUA",
+      "kind": "shop",
+      "variant": 2
+    }
+  },
+  {
+    "location": "rb-22710",
+    "defined": true,
+    "value": {
+      "id": "rb-22710",
+      "building": 22710,
+      "x": -53.06681450189078,
+      "z": 56.542841914251866,
+      "wallX": -51.66977119445801,
+      "wallZ": 56.45190238952637,
+      "yaw": -1.5057937568269602,
+      "area": 53.9549862526037,
+      "floors": 3,
+      "type": "CƠM",
+      "label": "CƠM",
+      "kind": "shop",
+      "variant": 0
+    }
+  },
+  {
+    "location": "rb-20818",
+    "defined": true,
+    "value": {
+      "id": "rb-20818",
+      "building": 20818,
+      "x": -57.74338682399845,
+      "z": -52.13051616693996,
+      "wallX": -57.67281532287598,
+      "wallZ": -50.732295989990234,
+      "yaw": -3.091163066275804,
+      "area": 55.02399863581377,
+      "floors": 3,
+      "type": "ĐIỆN THOẠI",
+      "label": "ĐIỆN THOẠI",
+      "kind": "shop",
+      "variant": 1
+    }
+  },
+  {
+    "location": "rb-21747",
+    "defined": true,
+    "value": {
+      "id": "rb-21747",
+      "building": 21747,
+      "x": 76.82443760667367,
+      "z": -13.437596096431964,
+      "wallX": 76.80967330932617,
+      "wallZ": -12.037673950195312,
+      "yaw": 3.131046531422925,
+      "area": 50.35320865538597,
+      "floors": 3,
+      "type": "THỜI TRANG",
+      "label": "THỜI TRANG",
+      "kind": "shop",
+      "variant": 0
+    }
+  },
+  {
+    "location": "rb-20827",
+    "defined": true,
+    "value": {
+      "id": "rb-20827",
+      "building": 20827,
+      "x": -30.557279470347485,
+      "z": -72.00255594763631,
+      "wallX": -30.48670768737793,
+      "wallZ": -70.60433578491211,
+      "yaw": -3.0911628647001965,
+      "area": 30.673502743506106,
+      "floors": 3,
+      "type": "THỜI TRANG",
+      "label": "THỜI TRANG",
+      "kind": "shop",
+      "variant": 1
+    }
+  },
+  {
+    "location": "rb-22711",
+    "defined": true,
+    "value": {
+      "id": "rb-22711",
+      "building": 22711,
+      "x": -60.313538528056945,
+      "z": 50.73819915301934,
+      "wallX": -60.222599029541016,
+      "wallZ": 52.1352424621582,
+      "yaw": -3.0765901023825997,
+      "area": 161.66880383669195,
+      "floors": 3,
+      "type": "PHỞ",
+      "label": "PHỞ",
+      "kind": "shop",
+      "variant": 1
+    }
+  },
+  {
+    "location": "rb-21725",
+    "defined": true,
+    "value": {
+      "id": "rb-21725",
+      "building": 21725,
+      "x": -78.09668539049768,
+      "z": -12.497389893760982,
+      "wallX": -76.7235336303711,
+      "wallZ": -12.77025294303894,
+      "yaw": -1.3746386122055285,
+      "area": 81.30080522700155,
+      "floors": 3,
+      "type": "TRÀ CHANH",
+      "label": "TRÀ CHANH",
+      "kind": "shop",
+      "variant": 2
+    }
+  },
+  {
+    "location": "rb-3832",
+    "defined": true,
+    "value": {
+      "id": "rb-3832",
+      "building": 3832,
+      "x": 79.44240632358166,
+      "z": 11.099357459450317,
+      "wallX": 79.4000015258789,
+      "wallZ": 9.699999809265137,
+      "yaw": 0.03029377450094894,
+      "area": 257.7699705648429,
+      "floors": 2,
+      "type": "BÚN",
+      "label": "BÚN",
+      "kind": "shop",
+      "variant": 1
+    }
+  },
+  {
+    "location": "rb-21706",
+    "defined": true,
+    "value": {
+      "id": "rb-21706",
+      "building": 21706,
+      "x": -79.11152082825761,
+      "z": -14.05158459317533,
+      "wallX": -80.48467254638672,
+      "wallZ": -13.778721332550049,
+      "yaw": 1.7669541952982968,
+      "area": 69.69008257935548,
+      "floors": 3,
+      "type": "TẠP HOÁ",
+      "label": "TẠP HOÁ",
+      "kind": "shop",
+      "variant": 1
+    }
+  },
+  {
+    "location": "rb-20857",
+    "defined": true,
+    "value": {
+      "id": "rb-20857",
+      "building": 20857,
+      "x": 77.25330970029796,
+      "z": -25.972789500265492,
+      "wallX": 77.22767448425293,
+      "wallZ": -27.372554779052734,
+      "yaw": 0.018311891993482286,
+      "area": 1121.3596678745198,
+      "floors": 4,
+      "type": "THỜI TRANG",
+      "label": "THỜI TRANG",
+      "kind": "shop",
+      "variant": 1
+    }
+  },
+  {
+    "location": "rb-3472",
+    "defined": true,
+    "value": {
+      "id": "rb-3472",
+      "building": 3472,
+      "x": -58.465442493086094,
+      "z": -56.80042733552813,
+      "wallX": -58.5,
+      "wallZ": -58.20000076293945,
+      "yaw": 0.02468644083681125,
+      "area": 74.17998973846261,
+      "floors": 3,
+      "type": "BÚN",
+      "label": "BÚN",
+      "kind": "shop",
+      "variant": 1
+    }
+  },
+  {
+    "location": "rb-3226",
+    "defined": true,
+    "value": {
+      "id": "rb-3226",
+      "building": 3226,
+      "x": -10.599926656285797,
+      "z": -80.93563874275388,
+      "wallX": -9.200000286102295,
+      "wallZ": -80.94999694824219,
+      "yaw": -1.5605402859334758,
+      "area": 85.89501185894005,
+      "floors": 3,
+      "type": "TẠP HOÁ",
+      "label": "TẠP HOÁ",
+      "kind": "shop",
+      "variant": 1
+    }
+  },
+  {
+    "location": "rb-3227",
+    "defined": true,
+    "value": {
+      "id": "rb-3227",
+      "building": 3227,
+      "x": 0.8498343519315381,
+      "z": -81.67153743765606,
+      "wallX": -0.5499999970197678,
+      "wallZ": -81.6500015258789,
+      "yaw": 1.5861797276587144,
+      "area": 82.99500452756865,
+      "floors": 4,
+      "type": "THỜI TRANG",
+      "label": "THỜI TRANG",
+      "kind": "shop",
+      "variant": 2
+    }
+  },
+  {
+    "location": "rb-3483",
+    "defined": true,
+    "value": {
+      "id": "rb-3483",
+      "building": 3483,
+      "x": 54.04946161843764,
+      "z": -61.646385235890044,
+      "wallX": 54.150001525878906,
+      "wallZ": -60.25,
+      "yaw": -3.0697165625926957,
+      "area": 114.32498683929589,
+      "floors": 4,
+      "type": "BÁNH ĐA CUA",
+      "label": "BÁNH ĐA CUA",
+      "kind": "shop",
+      "variant": 0
+    }
+  },
+  {
+    "location": "rb-20802",
+    "defined": true,
+    "value": {
+      "id": "rb-20802",
+      "building": 20802,
+      "x": -68.92956289266914,
+      "z": -44.87313865686399,
+      "wallX": -68.86328125,
+      "wallZ": -43.474708557128906,
+      "yaw": -3.0942309186451333,
+      "area": 56.44469048916653,
+      "floors": 1,
+      "type": "BÚN",
+      "label": "BÚN",
+      "kind": "shop",
+      "variant": 0
+    }
+  },
+  {
+    "location": "rb-20033",
+    "defined": true,
+    "value": {
+      "id": "rb-20033",
+      "building": 20033,
+      "x": -8.038629126356694,
+      "z": -81.87034171978375,
+      "wallX": -9.437467098236084,
+      "wallZ": -81.81331253051758,
+      "yaw": 1.6115427360549939,
+      "area": 57.45600362980986,
+      "floors": 4,
+      "type": "BÁNH ĐA CUA",
+      "label": "BÁNH ĐA CUA",
+      "kind": "shop",
+      "variant": 2
+    }
+  },
+  {
+    "location": "rb-3822",
+    "defined": true,
+    "value": {
+      "id": "rb-3822",
+      "building": 3822,
+      "x": -81.57372226374643,
+      "z": -12.080019953798502,
+      "wallX": -80.20000076293945,
+      "wallZ": -12.350000023841858,
+      "yaw": -1.3767377102724259,
+      "area": 46.95501454591795,
+      "floors": 2,
+      "type": "BÚN",
+      "label": "BÚN",
+      "kind": "shop",
+      "variant": 0
+    }
+  },
+  {
+    "location": "rb-21736",
+    "defined": true,
+    "value": {
+      "id": "rb-21736",
+      "building": 21736,
+      "x": 81.39863698793083,
+      "z": -13.237411533290613,
+      "wallX": 82.79856872558594,
+      "wallZ": -13.223586559295654,
+      "yaw": -1.5806714687204708,
+      "area": 112.0182441709967,
+      "floors": 3,
+      "type": "TẠP HOÁ",
+      "label": "TẠP HOÁ",
+      "kind": "shop",
+      "variant": 1
+    }
+  },
+  {
+    "location": "rb-21705",
+    "defined": true,
+    "value": {
+      "id": "rb-21705",
+      "building": 21705,
+      "x": -81.97023208238541,
+      "z": -10.59697632961637,
+      "wallX": -83.3433837890625,
+      "wallZ": -10.324113011360168,
+      "yaw": 1.7669542372681095,
+      "area": 67.61659110350593,
+      "floors": 3,
+      "type": "TRÀ CHANH",
+      "label": "TRÀ CHANH",
+      "kind": "shop",
+      "variant": 0
+    }
+  },
+  {
+    "location": "rb-22712",
+    "defined": true,
+    "value": {
+      "id": "rb-22712",
+      "building": 22712,
+      "x": -54.01229854753978,
+      "z": 62.95714750183606,
+      "wallX": -53.94172668457031,
+      "wallZ": 64.35536766052246,
+      "yaw": -3.0911628074846647,
+      "area": 97.77602587989531,
+      "floors": 4,
+      "type": "BÁNH ĐA CUA",
+      "label": "BÁNH ĐA CUA",
+      "kind": "shop",
+      "variant": 2,
+      "storyId": "tour_breakfast"
+    }
+  },
+  {
+    "location": "rb-4191",
+    "defined": true,
+    "value": {
+      "id": "rb-4191",
+      "building": 4191,
+      "x": -182.02056648741222,
+      "z": 85.88553822875814,
+      "wallX": -180.64999389648438,
+      "wallZ": 85.60000228881836,
+      "yaw": -1.3654009491455832,
+      "area": 588.569903259282,
+      "floors": 4,
+      "type": "mall",
+      "label": "Trung tâm thương mại",
+      "kind": "mall",
+      "variant": 0,
+      "temporary": true
+    }
+  },
+  {
+    "location": "quan:00000000-0000-4000-8000-000000000001",
+    "defined": true,
+    "value": null
+  },
+  {
+    "location": "club:00000000-0000-4000-8000-000000000001",
+    "defined": true,
+    "value": null
+  },
+  {
+    "location": "mall",
+    "defined": false,
+    "value": null
+  },
+  {
+    "location": "not_a_place",
+    "defined": false,
+    "value": null
+  },
+  {
+    "location": "shop4:lot.k1.g8_a",
+    "defined": false,
+    "value": null
+  }
+]

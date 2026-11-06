@@ -37,3 +37,16 @@ export function clubInteriorPlace(club,front){
 }
 export const ARCADE={basketball:{vi:'Ném bóng rổ',price:1000,chance:60},racing:{vi:'Đua xe mini',price:1000,chance:75},claw:{vi:'Máy gắp thú',price:2000,chance:20}};
 export const GOODS=[{id:'ingredients',vi:'Nguyên liệu quán',price:500},{id:'supplies',vi:'Đồ dùng',price:1000},{id:'medicine',vi:'Túi sơ cứu',price:1500},{id:'phone_case',vi:'Ốp điện thoại',price:2000},{id:'phone_wallpaper',vi:'Hình nền điện thoại',price:1000},...DISHES.map(d=>({id:'food_'+d.id,vi:d.vi,price:d.price})),...SHOP_TYPES.slice(0,6).map((vi,i)=>({id:'meal_'+i,vi,price:2000+i*500}))];
+
+// G8 additive reader: no world coordinates are inferred from a semantic zone.
+export function v2InteriorPlaces(tables,{holders=[],lotDoor=()=>null}={}){
+ if(!Array.isArray(tables?.shops?.lots)||!Array.isArray(holders))return [];
+ return holders.flatMap(holder=>{
+  const row=tables.shops.lots.find(l=>l.id===holder.id),door=row&&lotDoor(row.id);
+  if(!row||!['front','stall'].includes(row.kind)||holder.open!==true||!holder.holder||!door||![door.x,door.z].every(Number.isFinite))return [];
+  const type=tables.shops.types.find(r=>r.id===holder.shopType);
+  return [{id:'shop4:'+row.id,lotId:row.id,kind:'shop4',shopType:holder.shopType,label:type?.name?.vi??'Cửa hàng',name:type?.name,
+   zone:row.zone,zoneName:tables.places?.zones?.find(z=>z.id.toLowerCase()===row.id.split('.')[1])?.name,
+   x:door.x,z:door.z,wallX:door.x,wallZ:door.z,yaw:0,area:24*16,variant:0}];
+ });
+}
