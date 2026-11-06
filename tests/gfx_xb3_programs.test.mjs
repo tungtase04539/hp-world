@@ -1,11 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { BufferGeometry,Float32BufferAttribute,InstancedMesh,MeshStandardMaterial,ShaderLib } from 'three';
+import { BufferGeometry,Float32BufferAttribute,InstancedMesh,MeshStandardMaterial,ShaderLib,CompressedTexture } from 'three';
 import { createMaterialLibrary } from '../js/gfx/materials/library.js';
 import { createChunks } from '../js/gfx/materials/chunks.js';
 import { shaderTargets } from '../js/gfx/materials/city_pbr.js';
 import { budgetFor } from '../js/gfx/budget.js';
+import { rowVariant,poolPlan } from '../js/gfx/materials/tokens.js';
+import { predictFormat,levelBytes } from '../js/gfx/tex_formats.js';
 const catalog=JSON.parse(fs.readFileSync(new URL('../content/gfx/materials.json',import.meta.url)));
 const geometry=()=>new BufferGeometry().setAttribute('position',new Float32BufferAttribute([0,0,0,1,0,0,0,1,0],3));
 test('XB3 fixed programs by profile, prepare explicit defaults and forbidden state',async()=>{
@@ -62,4 +64,25 @@ test('XB3 decal batches preserve host roughness and keep poster cutoffs in one p
  mesh.setDecal(0,{id:row.uid,hostId:'wall.plaster_paint',matrix:new Matrix4(),opacity:.6,flipX:true});
  const t=catalog.tokens.find(t=>t.id==='wall.plaster_paint'),a=mesh.geometry.getAttribute('gfxDecal');assert.ok(Math.abs(a.getX(0)-Math.min(1,(t.roughness[0]+t.roughness[1])/2+row.roughOffset))<1e-6);assert.ok(Math.abs(a.getY(0)-.6)<1e-6);assert.equal(a.getZ(0),1);assert.equal(mesh.material.depthWrite,false);assert.equal(mesh.material.premultipliedAlpha,true);
  assert.throws(()=>mesh.setDecal(0,{id:row.uid,hostId:'wall.plaster_paint',matrix:new Matrix4(),opacity:2}));lib.release(lease);lib.dispose();
+});
+test('XB3 runtime allocates the selected plan and uploads matching reduced mips for every profile/caps',async()=>{
+ const residency=JSON.parse(fs.readFileSync(new URL('../content/gfx/material_residency.json',import.meta.url))),rows=[...catalog.materials,...catalog.decals],sources=[],copies=[];
+ const manifestRows=rows.map(r=>({...r,maps:Object.fromEntries([r.kind==='mask'?'mask':'albedo',...(r.kind==='card'||r.renderClass==='decal'||r.kind==='mask'?[]:['nrao'])].map(map=>[map,{full:r.uid+'.'+map+'.full',lite:r.uid+'.'+map+'.lite'}]))}));
+ const texManifest={rows:manifestRows,files:manifestRows.flatMap(r=>Object.values(r.maps).flatMap(m=>Object.values(m).map(path=>({path}))))};
+ for(const [profile,sets]of Object.entries(residency.profiles))for(const [capName,s]of Object.entries(sets)){
+  const renderer={initTexture(){},copyTextureToTexture(src,dst,region,position,srcLevel,dstLevel){copies.push({dst,srcLevel,dstLevel,sourceValue:src.mipmaps[dstLevel].data[0]});}},textures={ready:Promise.resolve(),info:()=>({caps:s.caps}),async load(row,map){
+   const v=rowVariant(row,profile,catalog),target=predictFormat(map==='albedo'?(row.alphaMeaning==='none'?'albedo':'albedoA'):map,s.caps),mips=Array.from({length:v.levels},(_,i)=>{const width=Math.max(1,v.w>>i),height=Math.max(1,v.h>>i);return {width,height,data:new Uint8Array(levelBytes(width,height,target)).fill(i+17)};});
+   const src=new CompressedTexture(mips,v.w,v.h,target.format);sources.push(src);return src;
+  }};
+  const lib=createMaterialLibrary({renderer,profile,catalog,residency,texManifest,textures});await lib.ready;lib.maskArray();
+  const stats=lib.stats(),label=profile+'/'+capName;
+  assert.equal(lib.info().extraMipSkip,s.extraMipSkip??0,label);assert.equal(stats.allocated,s.allocatedBytes-s.pools.reduce((n,p)=>n+p.fallbackBytes,0),label);assert.ok(stats.allocated<=stats.limit,label);
+  for(const p of stats.pools){const reserved=s.pools.find(r=>r.key===p.key);assert.ok(reserved,label+'/'+p.key);assert.equal(p.capacity,reserved.capacity);assert.equal(p.textureBytes,reserved.textureBytes);assert.equal(p.tableBytes,reserved.tableBytes);}
+  const candidate=rows.find(r=>r.renderClass!=='decal'&&r.kind!=='mask'&&s.pools.some(p=>p.key===poolPlan(r,profile,catalog,s.extraMipSkip??0).key)),mask=rows.find(r=>r.kind==='mask'),ids=[candidate.uid,mask.uid];
+  sources.length=copies.length=0;const lease=await lib.acquire(ids);assert.ok(lib.stats().cpuPendingBytes>0);assert.equal(lib.tick(1),1);while(lib.tick());
+  assert.equal(lib.stats().cpuPendingBytes,0);assert.equal(lib.stats().cpuRetainedBytes,lib.stats().cpuBytes+lib.stats().cpuTableBytes);assert.ok(sources.every(src=>src.mipmaps.length===0),label);
+  for(const c of copies){assert.equal(c.srcLevel,0);assert.ok(c.dstLevel<c.dst.mipmaps.length);assert.equal(c.sourceValue,17+(s.extraMipSkip??0)+c.dstLevel);}
+  for(const id of ids){const p=lib.place(id),allocated=lib.stats().pools.find(r=>r.key===p.poolKey),expected=poolPlan(rows.find(r=>r.uid===id),profile,catalog,s.extraMipSkip??0);assert.equal(allocated.w,expected.w);assert.equal(allocated.h,expected.h);assert.equal(allocated.levels,expected.levels);assert.notEqual(p.layer,null);}
+  lib.release(lease);lib.dispose();
+ }
 });

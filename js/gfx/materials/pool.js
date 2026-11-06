@@ -10,12 +10,13 @@ export function writeLayerTable(table,layer,p){
  const rows=[[tile[0],tile[1],p.roughTyp,p.metal],[p.envMul,p.lumDark,p.lumLight,p.normalStrength],[w.albedoWetMul,w.satWetMul,w.roughWet,+w.puddles],[w.dryTimeMul,w.porosity,p.tiling===true?2:p.tiling==='u'?1:0,+p.noTex],[+p.metalMask,+p.cutout,+p.detail,+p.tint],[...p.typ,+(w.darkPorosity??0)],[+(p.noNrao??false),0,0,0],[0,0,0,0]];
  rows.forEach((r,y)=>a.set(r,(y*width+layer)*4));table.needsUpdate=true;
 }
-export function createPool({key,capacity,profile,renderer,w=4,h=4,levels=1,target=predictFormat('albedo',{}),mapKind='albedo',fallback=false,cpuBacked,flatSlots=0,withTable=true,anisotropy=1}={}){
+export function createPool({key,capacity,profile,renderer,w=4,h=4,levels=1,target=predictFormat('albedo',{}),mapKind='albedo',fallback=false,cpuBacked,releaseCpuAfterUpload=false,flatSlots=0,withTable=true,anisotropy=1}={}){
  if(!key||!Number.isInteger(capacity)||capacity<1||capacity>256||!['T3','T2','T2M','T1','T0'].includes(profile))throw Error('Invalid pool '+key);
  if(fallback){w=h=4;levels=1;target=predictFormat('albedo',{});}
  const copySource=String(renderer?.copyTextureToTexture??''),arrayCopyMissing=!!renderer?.isWebGLRenderer&&!/const isDst3D[^;]*isCompressedArrayTexture/.test(copySource),colourCopyMissing=!!renderer?.isWebGLRenderer&&['albedo','albedoA','decal'].includes(mapKind)&&target.format!==RGBAFormat&&!/convert\(\s*dstTexture\.format\s*,\s*dstTexture\.colorSpace/.test(copySource);
  const uploadFallback=!fallback&&(arrayCopyMissing||colourCopyMissing)?'r186_array_copy_or_srgb_target':null;
- cpuBacked??=!!uploadFallback;
+ // A caller option cannot bypass the vendor's compressed-array/sRGB guard.
+ cpuBacked=!!uploadFallback||!!cpuBacked;
  let texture,disposed=false,clock=0,retained=0;
  const mipmaps=Array.from({length:levels},(_,i)=>({width:Math.max(1,w>>i),height:Math.max(1,h>>i)}));
  if(fallback){texture=new DataArrayTexture(new Uint8Array(w*h*capacity*4),w,h,capacity);retained=texture.image.data.byteLength;}
@@ -54,9 +55,13 @@ export function createPool({key,capacity,profile,renderer,w=4,h=4,levels=1,targe
      if(source!==src)source.dispose();
     }
    }
-   queue.shift();src.dispose();done++;
+   queue.shift();src.dispose();
+   // The source is owned by this upload. Keep destination bytes for layer
+   // updates/token fills; those paths still require the complete CPU array.
+   if(releaseCpuAfterUpload){src.mipmaps=[];if(src.image?.data)src.image.data=null;}
+   done++;
   }return done;}
- function bytes(){const size=chainBytes(w,h,levels,target,capacity),tableBytes=table?textureBytes(table):0,hud=textureBytes(texture);return {key,mapKind,w,h,levels,target:target.name,capacity,used:slots.filter(s=>s.refs>0).length,cached:byId.size,pending:queue.length,textureBytes:size,tableBytes,allocated:size+tableBytes,cpuBytes:retained,cpuTableBytes:tableBytes,hudBytes:hud+tableBytes,hudGap:size-hud,fallback,uploadFallback,uploadPath:fallback?'token_rgba8':cpuBacked?'cpu_layer_updates':'copyTextureToTexture'};}
+ function bytes(){const size=chainBytes(w,h,levels,target,capacity),tableBytes=table?textureBytes(table):0,hud=textureBytes(texture),cpuPendingBytes=[...new Set(queue.map(q=>q.src))].reduce((sum,src)=>sum+src.mipmaps.reduce((n,m)=>n+m.data.byteLength,0),0);return {key,mapKind,w,h,levels,target:target.name,capacity,used:slots.filter(s=>s.refs>0).length,cached:byId.size,pending:queue.length,textureBytes:size,tableBytes,allocated:size+tableBytes,cpuBytes:retained,cpuTableBytes:tableBytes,cpuPendingBytes,cpuRetainedBytes:retained+tableBytes+cpuPendingBytes,releaseCpuAfterUpload,hudBytes:hud+tableBytes,hudGap:size-hud,fallback,uploadFallback,uploadPath:fallback?'token_rgba8':cpuBacked?'cpu_layer_updates':'copyTextureToTexture'};}
  function dispose(){if(disposed)return;disposed=true;queue.splice(0).forEach(q=>q.src.dispose());texture.dispose();table?.dispose();byId.clear();}
  return {key,profile,capacity,w,h,levels,target,fallback,texture,table,slots,acquire,release,slot:id=>byId.get(id)??null,fill,enqueue,tick,bytes,dispose,setParams:(layer,p)=>{if(!table)throw Error('No table '+key);writeLayerTable(table,layer,p);}};
 }

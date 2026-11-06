@@ -1,8 +1,46 @@
 # XB3 — thư viện vật liệu / PBR, attempt B (2026-11-06)
 
-**PARTIAL.** Đã triển khai catalogue, pool/table, PBR/decal, residency, feed BatchedMesh và probe. Thư viện đứng riêng, chưa đổi game. Probe và test riêng đạt. Cổng whole-suite còn một assertion X0e cũ xung đột trực tiếp với yêu cầu XB3 import X0e; không sửa/lách test đó. Ngân sách upper bound T3–T1 vượt trần và vendor không thực hiện được upload mảng không giữ bản sao CPU; hai giới hạn này được đo và bàn giao, không che bằng đổi budget hoặc bỏ mẫu.
+**XB3B follow-up: PASS trong phạm vi bốn mục review.** Residency giảm thêm một mip ở T3–T1 làm mọi tổ hợp profile/capability vừa trần; T0 giữ nguyên. CPU retention có thống kê riêng, guard vendor được giữ, probe có legend/tên ảnh và report có các hand-off DESIGN/XB4. Bộ test yêu cầu đạt 37/37. Tích hợp game và nghiệm thu GPU thật vẫn còn mở; trạng thái PARTIAL lịch sử của XB3 được giữ ở các phần đo cũ dưới đây.
 
 Base archive/root/tag `noibo`: `f2a86ee1038545212b6c8015b8ea3fc1b6352c28`. Mã đã kiểm: `ec3b46a838009fd5c2f44e68f92f661572dda68b`; commit tài liệu kế tiếp chứa báo cáo này. Bằng chứng: `/work/evidence/xb3/`; script sinh số liệu: `make_report.py`, `verify_final.mjs`. Whole-suite cuối đã hoàn tất.
+
+## XB3B follow-up (2026-11-06)
+
+Base follow-up là archive `84975cc`, có đủ các file precondition và exemption `js/gfx/materials/` trong test KTX2. Bằng chứng mới nằm tại `/work/evidence/xb3_followup/`. Các phần preflight/catalogue, probe và whole-suite phía dưới giữ số đo và lỗi lịch sử của XB3; bảng residency đã cập nhật theo lựa chọn mới.
+
+Đã biến bảng “what would fit” thành lựa chọn `--residency reduced` của `tools/gfx/material_budget.mjs`; mặc định CLI vẫn là `--residency default`. Reduced bỏ thêm một mip ở T3, T2, T2M và T1; T0 giữ nguyên và toàn bộ profile JSON byte-identical với bản trước. Runtime đợi capability setup, chọn pool theo kích thước giảm và cắt mip nguồn sau khi X0e load, cho cả albedo/nrao/mask. API thư viện và feed `gfxLayer/gfxTint/gfxAux` giữ nguyên. Tool CLI in capability caps, pool caps và `fits`; bảng chi tiết bên dưới liệt kê mỗi capacity.
+
+Hộp không có `XB1/types_core.json.gz`, nên dùng các maxima từng pool đã ghi trong residency nền, kiểm lại hash các nguồn repo, giữ hash XB1 và ghi `replannedFrom`. Từng pool cực đại vẫn bao trùm mọi view cũ; danh tính worst view được kế thừa, không xếp hạng lại view sau giảm mip. Không tái sinh catalogue.
+
+| Profile | Capability caps | Extra mip skip | Worst view | Allocated bytes | Budget bytes | Fits |
+| --- | --- | ---: | --- | ---: | ---: | --- |
+| T3 / desktop | bptc, s3tc | 1 | street_extra_3 | 402037888 | 402653184 | yes |
+| T3 / phone | astc, etc2 | 1 | street_extra_3 | 391909920 | 402653184 | yes |
+| T2 / desktop | bptc, s3tc | 1 | street_extra_3 | 266064640 | 268435456 | yes |
+| T2 / phone | astc, etc2 | 1 | street_extra_3 | 242949856 | 268435456 | yes |
+| T2M / desktop | bptc, s3tc | 1 | high_1 | 100005696 | 100663296 | yes |
+| T2M / phone | astc, etc2 | 1 | high_1 | 86899872 | 100663296 | yes |
+| T1 / desktop | bptc, s3tc | 1 | pano_014_h180 | 37575040 | 50331648 | yes |
+| T1 / phone | astc, etc2 | 1 | pano_014_h180 | 29714272 | 50331648 | yes |
+| T0 / desktop | bptc, s3tc | 0 | cam_high_center | 3642560 | 16777216 | yes |
+| T0 / phone | astc, etc2 | 0 | cam_high_center | 1825632 | 16777216 | yes |
+
+Pool caps chi tiết ở bảng residency bên dưới; tổng bao gồm toàn chain × capacity, table và reserve fallback, kể cả các mask allocate lười. Test kiểm độc lập cả tổng maxima lẫn view xấu nhất và cấp phát runtime ở 10 tổ hợp. Plan trước có T3/desktop 1519964352, T3/phone 1232254912, T2/desktop 997765312, T2M/desktop 349324864 và T1/desktop 121146496 byte; `--residency default` vẫn tái tạo mức chất lượng đó và báo không vừa trần.
+
+`stats().cpuRetainedBytes` tách khỏi GPU `allocated`, cộng CPU array/table, source đang chờ và batch parameter rows. Giữ các field cũ `cpuBytes`/`cpuTableBytes`, thêm `cpuPendingBytes`. `createPool({releaseCpuAfterUpload:true})` xóa mip của source đã upload và dispose; library bật tùy chọn này. CPU-backed destination vẫn giữ full chain cho layer upload tiếp theo; token array vẫn giữ data cho fill. Guard vendor thắng cả `cpuBacked:false`, nên không nhận nhầm CPU=0 trên r186. Số T3 143219744 CPU texture bytes ở bảng probe cũ vẫn là bằng chứng chi phí thật của mẫu cũ. Budget tool dùng dimensions/levels để đếm full chain cả khi không còn mip data/descriptors.
+
+Lệnh tái sinh đã dùng (exit 0):
+
+```sh
+node tools/gfx/material_budget.mjs --residency reduced --from-residency /work/evidence/xb3_followup/residency-baseline.json --out content/gfx --evidence /work/evidence/xb3_followup
+node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/gfx_ktx2.test.mjs tests/gfx_xb3_*.test.mjs
+node tools/qa/gfx/xb3_probe.mjs --smoke --out /work/evidence/xb3_followup/probe-smoke
+node tools/qa/gfx/xb3_probe.mjs --out /work/evidence/xb3_followup/probe-token
+```
+
+Validation: base 31/31, candidate 37/37, 0 fail/skip. Một regression tạm 35/36 phát hiện remap cell program keys khi đảo plan; đã sửa và chạy lại (11/11 rồi 37/37). Smoke và composition token đều đạt 5 profile, 0 page/shader/GL/request errors, 0 chương trình thêm sau warm. Contact legend JSON gắn nhãn dry high sun, wet high sun, dry low sun, wet low sun với vị trí hàng/cột; ảnh chính mang tên `T3-0-dry-high-sun.png`... và alias `T3-0.png`. Đã mở contact T3/T0, các ô đều hiện scene; black reference `T*-0.png` là dry high sun.
+
+Không có bộ KTX2 mẫu cũ trong hộp, nên probe browser mới dùng token fallback và capacity của mẫu; các số đó không phải city allocation hoặc nghiệm thu compressed GPU upload. Test runtime dùng nguồn mip tổng hợp và fake renderer để kiểm size, thứ tự mip, capacity thật, CPU release và hai guard vendor. Không đo hiệu năng trên SwiftShader. X0a compressed-array/sRGB, X0b HUD và wet-look GPU thật còn mở; whole-suite lịch sử không được chạy lại cho follow-up.
 
 ## Preflight và reproduce-first
 
@@ -190,170 +228,172 @@ Fixed state: opaque FrontSide, cut DoubleSide, decal FrontSide; vertexColors lu�
 
 XB1 typing thực tế: **44056** core buildings (spec count cũ không còn đúng trên archive này); 39 standard/d13 + 8 golden = 47 positions. `typing/report.json` giữ hardFailures và hash; `residency_views.json.gz` giữ từng view/cell. Tool dùng LOD0 radius runtime, mọi texture của family hiện diện, mọi XD5 variant của class generic, trim palette, ground union và façade decals/posters theo profile; masks tính cả capacity dù allocate lười. T0 ground-only cho kit budget riêng.
 
-Capacity là maximum từng pool trên mọi view, không chỉ pool set của view tổng lớn nhất; round-up multiple-of-four, không vượt guaranteed array layer ceiling. Headroom tối đa trong [1,1.25] được tìm theo các điểm capacity đổi bậc. Tổng allocated gồm chain bytes × capacity + layer table + reserve token fallback; used bytes không được dùng để thay budget check. Fallback reserve cộng thêm là bảo thủ, runtime fallback thay texture thực chứ không nhân đôi GPU allocation. `material_budget` viết output đầy đủ và exit 2 vì overshoot; không thay selection hoặc budget.
+Capacity là maximum từng pool trên mọi view, không chỉ pool set của view tổng lớn nhất; round-up multiple-of-four, không vượt guaranteed array layer ceiling. Headroom tối đa trong [1,1.25] được tìm theo các điểm capacity đổi bậc. Tổng allocated gồm chain bytes × capacity + layer table + reserve token fallback; used bytes không được dùng để thay budget check. Fallback reserve cộng thêm là bảo thủ, runtime fallback thay texture thực chứ không nhân đôi GPU allocation. Bảng hiện tại là plan `reduced` của follow-up, exit 0; plan `default` cũ vẫn xuất output và exit 2 khi vượt budget.
 
 | Profile / caps | Worst view | Used bytes view | Allocated bytes | MiB / trần MiB | Over bytes | Headroom | Fits |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| T3/desktop | street_extra_3 | 1455147088 | 1519964352 | 1449.551 / 384.000 | 1117311168 | 1 | False |
-| T3/phone | street_extra_3 | 1179518544 | 1232254912 | 1175.170 / 384.000 | 829601728 | 1 | False |
-| T2/desktop | street_extra_3 | 977869072 | 997765312 | 951.543 / 256.000 | 729329856 | 1 | False |
-| T2/phone | street_extra_3 | 805481840 | 823826688 | 785.662 / 256.000 | 555391232 | 1 | False |
-| T2M/desktop | high_1 | 289004000 | 349324864 | 333.142 / 96.000 | 248661568 | 1 | False |
-| T2M/phone | high_1 | 231540512 | 283684640 | 270.543 / 96.000 | 183021344 | 1 | False |
-| T1/desktop | pano_014_h180 | 116226688 | 121146496 | 115.534 / 48.000 | 70814848 | 1 | False |
-| T1/phone | pano_014_h180 | 91543408 | 96108032 | 91.656 / 48.000 | 45776384 | 1 | False |
-| T0/desktop | cam_high_center | 2712960 | 3642560 | 3.474 / 16.000 | 0 | 1.25 | True |
-| T0/phone | cam_high_center | 1356480 | 1825632 | 1.741 / 16.000 | 0 | 1.25 | True |
+| --- | --- | ---: | ---: | --- | ---: | ---: | --- |
+| T3/desktop (bptc,s3tc) | street_extra_3 | 363808848 | 402037888 | 383.413 / 384.000 | 0 | 1.04950495 | True |
+| T3/phone (astc,etc2) | street_extra_3 | 294897232 | 391909920 | 373.754 / 384.000 | 0 | 1.25 | True |
+| T2/desktop (bptc,s3tc) | street_extra_3 | 244488464 | 266064640 | 253.739 / 256.000 | 0 | 1.07142857 | True |
+| T2/phone (astc,etc2) | street_extra_3 | 201387376 | 242949856 | 231.695 / 256.000 | 0 | 1.25 | True |
+| T2M/desktop (bptc,s3tc) | high_1 | 72268256 | 100005696 | 95.373 / 96.000 | 0 | 1.15942029 | True |
+| T2M/phone (astc,etc2) | high_1 | 57898784 | 86899872 | 82.874 / 96.000 | 0 | 1.25 | True |
+| T1/desktop (bptc,s3tc) | pano_014_h180 | 29072000 | 37575040 | 35.834 / 48.000 | 0 | 1.25 | True |
+| T1/phone (astc,etc2) | pano_014_h180 | 22898544 | 29714272 | 28.338 / 48.000 | 0 | 1.25 | True |
+| T0/desktop (bptc,s3tc) | cam_high_center | 2712960 | 3642560 | 3.474 / 16.000 | 0 | 1.25 | True |
+| T0/phone (astc,etc2) | cam_high_center | 1356480 | 1825632 | 1.741 / 16.000 | 0 | 1.25 | True |
 
 Từng pool: bytes là texture capacity + table + token fallback reserve. Mọi row capacityLimited là false trong lần này; không âm thầm cắt layer. Full metadata/target/levels/worstCountView nằm trong file residency.
 
 | Profile / caps | Pool | Target | Worst layers | Capacity | Texture bytes | Table + fallback bytes | Allocated bytes |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| T3/desktop | albedo:1024x1024 | BC7 | 202 | 204 | 285218112 | 39424 | 285257536 |
-| T3/desktop | albedo:1024x576 | BC7 | 16 | 16 | 12585216 | 3328 | 12588544 |
-| T3/desktop | albedo:2048x1152 | BC7 | 1 | 4 | 12583488 | 1024 | 12584512 |
-| T3/desktop | albedo:2048x2048 | BC7 | 42 | 44 | 246067008 | 8704 | 246075712 |
-| T3/desktop | albedoA:1024x1024 | BC7 | 80 | 80 | 111850240 | 15616 | 111865856 |
-| T3/desktop | albedoA:2048x2048 | BC7 | 7 | 8 | 44739456 | 1792 | 44741248 |
-| T3/desktop | decal:albedo:576x1024 | BC7 | 16 | 16 | 12585216 | 3072 | 12588288 |
-| T3/desktop | decal:albedoA:1024x1024 | BC7 | 38 | 40 | 55925120 | 7680 | 55932800 |
-| T3/desktop | decal:albedoA:1024x576 | BC7 | 10 | 12 | 9438912 | 2304 | 9441216 |
-| T3/desktop | decal:albedoA:576x1024 | BC7 | 10 | 12 | 9438912 | 2304 | 9441216 |
-| T3/desktop | mask:512x288 | BC7 | 2 | 4 | 787008 | 256 | 787264 |
-| T3/desktop | mask:512x512 | BC7 | 15 | 16 | 5592832 | 1024 | 5593856 |
-| T3/desktop | nrao:albedo:1024x1024 | BC7 | 202 | 204 | 285218112 | 13056 | 285231168 |
-| T3/desktop | nrao:albedo:1024x576 | BC7 | 16 | 16 | 12585216 | 1024 | 12586240 |
-| T3/desktop | nrao:albedo:2048x1152 | BC7 | 1 | 4 | 12583488 | 256 | 12583744 |
-| T3/desktop | nrao:albedo:2048x2048 | BC7 | 42 | 44 | 246067008 | 2816 | 246069824 |
-| T3/desktop | nrao:albedoA:1024x1024 | BC7 | 80 | 80 | 111850240 | 5120 | 111855360 |
-| T3/desktop | nrao:albedoA:2048x2048 | BC7 | 7 | 8 | 44739456 | 512 | 44739968 |
-| T3/phone | albedo:1024x1024 | ETC2_RGB | 202 | 204 | 142609056 | 39424 | 142648480 |
-| T3/phone | albedo:1024x576 | ETC2_RGB | 16 | 16 | 6292608 | 3328 | 6295936 |
-| T3/phone | albedo:2048x1152 | ETC2_RGB | 1 | 4 | 6291744 | 1024 | 6292768 |
-| T3/phone | albedo:2048x2048 | ETC2_RGB | 42 | 44 | 123033504 | 8704 | 123042208 |
-| T3/phone | albedoA:1024x1024 | ETC2_RGBA | 80 | 80 | 111850240 | 15616 | 111865856 |
-| T3/phone | albedoA:2048x2048 | ETC2_RGBA | 7 | 8 | 44739456 | 1792 | 44741248 |
-| T3/phone | decal:albedo:576x1024 | ETC2_RGB | 16 | 16 | 6292608 | 3072 | 6295680 |
-| T3/phone | decal:albedoA:1024x1024 | ETC2_RGBA | 38 | 40 | 55925120 | 7680 | 55932800 |
-| T3/phone | decal:albedoA:1024x576 | ETC2_RGBA | 10 | 12 | 9438912 | 2304 | 9441216 |
-| T3/phone | decal:albedoA:576x1024 | ETC2_RGBA | 10 | 12 | 9438912 | 2304 | 9441216 |
-| T3/phone | mask:512x288 | ETC2_RGB | 2 | 4 | 393504 | 256 | 393760 |
-| T3/phone | mask:512x512 | ETC2_RGB | 15 | 16 | 2796416 | 1024 | 2797440 |
-| T3/phone | nrao:albedo:1024x1024 | ASTC_4x4 | 202 | 204 | 285218112 | 13056 | 285231168 |
-| T3/phone | nrao:albedo:1024x576 | ASTC_4x4 | 16 | 16 | 12585216 | 1024 | 12586240 |
-| T3/phone | nrao:albedo:2048x1152 | ASTC_4x4 | 1 | 4 | 12583488 | 256 | 12583744 |
-| T3/phone | nrao:albedo:2048x2048 | ASTC_4x4 | 42 | 44 | 246067008 | 2816 | 246069824 |
-| T3/phone | nrao:albedoA:1024x1024 | ASTC_4x4 | 80 | 80 | 111850240 | 5120 | 111855360 |
-| T3/phone | nrao:albedoA:2048x2048 | ASTC_4x4 | 7 | 8 | 44739456 | 512 | 44739968 |
-| T2/desktop | albedo:1024x1024 | BC7 | 224 | 224 | 313180672 | 43264 | 313223936 |
-| T2/desktop | albedo:1024x576 | BC7 | 17 | 20 | 15731520 | 4096 | 15735616 |
-| T2/desktop | albedoA:1024x1024 | BC7 | 85 | 88 | 123035264 | 17152 | 123052416 |
-| T2/desktop | decal:albedo:576x1024 | BC7 | 16 | 16 | 12585216 | 3072 | 12588288 |
-| T2/desktop | decal:albedoA:1024x1024 | BC7 | 38 | 40 | 55925120 | 7680 | 55932800 |
-| T2/desktop | decal:albedoA:1024x576 | BC7 | 10 | 12 | 9438912 | 2304 | 9441216 |
-| T2/desktop | decal:albedoA:576x1024 | BC7 | 10 | 12 | 9438912 | 2304 | 9441216 |
-| T2/desktop | mask:512x288 | BC7 | 2 | 4 | 787008 | 256 | 787264 |
-| T2/desktop | mask:512x512 | BC7 | 15 | 16 | 5592832 | 1024 | 5593856 |
-| T2/desktop | nrao:albedo:1024x1024 | BC7 | 224 | 224 | 313180672 | 14336 | 313195008 |
-| T2/desktop | nrao:albedo:1024x576 | BC7 | 17 | 20 | 15731520 | 1280 | 15732800 |
-| T2/desktop | nrao:albedoA:1024x1024 | BC7 | 85 | 88 | 123035264 | 5632 | 123040896 |
-| T2/phone | albedo:1024x1024 | ETC2_RGB | 224 | 224 | 156590336 | 43264 | 156633600 |
-| T2/phone | albedo:1024x576 | ETC2_RGB | 17 | 20 | 7865760 | 4096 | 7869856 |
-| T2/phone | albedoA:1024x1024 | ETC2_RGBA | 85 | 88 | 123035264 | 17152 | 123052416 |
-| T2/phone | decal:albedo:576x1024 | ETC2_RGB | 16 | 16 | 6292608 | 3072 | 6295680 |
-| T2/phone | decal:albedoA:1024x1024 | ETC2_RGBA | 38 | 40 | 55925120 | 7680 | 55932800 |
-| T2/phone | decal:albedoA:1024x576 | ETC2_RGBA | 10 | 12 | 9438912 | 2304 | 9441216 |
-| T2/phone | decal:albedoA:576x1024 | ETC2_RGBA | 10 | 12 | 9438912 | 2304 | 9441216 |
-| T2/phone | mask:512x288 | ETC2_RGB | 2 | 4 | 393504 | 256 | 393760 |
-| T2/phone | mask:512x512 | ETC2_RGB | 15 | 16 | 2796416 | 1024 | 2797440 |
-| T2/phone | nrao:albedo:1024x1024 | ASTC_4x4 | 224 | 224 | 313180672 | 14336 | 313195008 |
-| T2/phone | nrao:albedo:1024x576 | ASTC_4x4 | 17 | 20 | 15731520 | 1280 | 15732800 |
-| T2/phone | nrao:albedoA:1024x1024 | ASTC_4x4 | 85 | 88 | 123035264 | 5632 | 123040896 |
-| T2M/desktop | albedo:1024x1024 | BC7 | 42 | 44 | 61517632 | 8704 | 61526336 |
-| T2M/desktop | albedo:1024x576 | BC7 | 1 | 4 | 3146304 | 1024 | 3147328 |
-| T2M/desktop | albedo:512x288 | BC7 | 16 | 16 | 3148032 | 3328 | 3151360 |
-| T2M/desktop | albedo:512x512 | BC7 | 165 | 168 | 58724736 | 32512 | 58757248 |
-| T2M/desktop | albedoA:1024x1024 | BC7 | 5 | 8 | 11185024 | 1792 | 11186816 |
-| T2M/desktop | albedoA:512x512 | BC7 | 69 | 72 | 25167744 | 14080 | 25181824 |
-| T2M/desktop | decal:albedo:288x512 | BC7 | 16 | 16 | 3148032 | 3072 | 3151104 |
-| T2M/desktop | decal:albedoA:288x512 | BC7 | 10 | 12 | 2361024 | 2304 | 2363328 |
-| T2M/desktop | decal:albedoA:512x288 | BC7 | 10 | 12 | 2361024 | 2304 | 2363328 |
-| T2M/desktop | decal:albedoA:512x512 | BC7 | 38 | 40 | 13982080 | 7680 | 13989760 |
-| T2M/desktop | mask:256x144 | BC7 | 2 | 4 | 197184 | 256 | 197440 |
-| T2M/desktop | mask:256x256 | BC7 | 15 | 16 | 1398528 | 1024 | 1399552 |
-| T2M/desktop | nrao:albedo:1024x1024 | BC7 | 42 | 44 | 61517632 | 2816 | 61520448 |
-| T2M/desktop | nrao:albedo:1024x576 | BC7 | 1 | 4 | 3146304 | 256 | 3146560 |
-| T2M/desktop | nrao:albedo:512x288 | BC7 | 16 | 16 | 3148032 | 1024 | 3149056 |
-| T2M/desktop | nrao:albedo:512x512 | BC7 | 165 | 168 | 58724736 | 10752 | 58735488 |
-| T2M/desktop | nrao:albedoA:1024x1024 | BC7 | 5 | 8 | 11185024 | 512 | 11185536 |
-| T2M/desktop | nrao:albedoA:512x512 | BC7 | 69 | 72 | 25167744 | 4608 | 25172352 |
-| T2M/phone | albedo:1024x1024 | ETC2_RGB | 42 | 44 | 30758816 | 8704 | 30767520 |
-| T2M/phone | albedo:1024x576 | ETC2_RGB | 1 | 4 | 1573152 | 1024 | 1574176 |
-| T2M/phone | albedo:512x288 | ETC2_RGB | 16 | 16 | 1574016 | 3328 | 1577344 |
-| T2M/phone | albedo:512x512 | ETC2_RGB | 165 | 168 | 29362368 | 32512 | 29394880 |
-| T2M/phone | albedoA:1024x1024 | ETC2_RGBA | 5 | 8 | 11185024 | 1792 | 11186816 |
-| T2M/phone | albedoA:512x512 | ETC2_RGBA | 69 | 72 | 25167744 | 14080 | 25181824 |
-| T2M/phone | decal:albedo:288x512 | ETC2_RGB | 16 | 16 | 1574016 | 3072 | 1577088 |
-| T2M/phone | decal:albedoA:288x512 | ETC2_RGBA | 10 | 12 | 2361024 | 2304 | 2363328 |
-| T2M/phone | decal:albedoA:512x288 | ETC2_RGBA | 10 | 12 | 2361024 | 2304 | 2363328 |
-| T2M/phone | decal:albedoA:512x512 | ETC2_RGBA | 38 | 40 | 13982080 | 7680 | 13989760 |
-| T2M/phone | mask:256x144 | ETC2_RGB | 2 | 4 | 98592 | 256 | 98848 |
-| T2M/phone | mask:256x256 | ETC2_RGB | 15 | 16 | 699264 | 1024 | 700288 |
-| T2M/phone | nrao:albedo:1024x1024 | ASTC_4x4 | 42 | 44 | 61517632 | 2816 | 61520448 |
-| T2M/phone | nrao:albedo:1024x576 | ASTC_4x4 | 1 | 4 | 3146304 | 256 | 3146560 |
-| T2M/phone | nrao:albedo:512x288 | ASTC_4x4 | 16 | 16 | 3148032 | 1024 | 3149056 |
-| T2M/phone | nrao:albedo:512x512 | ASTC_4x4 | 165 | 168 | 58724736 | 10752 | 58735488 |
-| T2M/phone | nrao:albedoA:1024x1024 | ASTC_4x4 | 5 | 8 | 11185024 | 512 | 11185536 |
-| T2M/phone | nrao:albedoA:512x512 | ASTC_4x4 | 69 | 72 | 25167744 | 4608 | 25172352 |
-| T1/desktop | albedo:256x144 | BC7 | 12 | 12 | 591552 | 2560 | 594112 |
-| T1/desktop | albedo:256x256 | BC7 | 50 | 52 | 4545216 | 10240 | 4555456 |
-| T1/desktop | albedo:512x512 | BC7 | 123 | 124 | 43344448 | 24064 | 43368512 |
-| T1/desktop | albedoA:256x256 | BC7 | 54 | 56 | 4894848 | 11008 | 4905856 |
-| T1/desktop | albedoA:512x512 | BC7 | 9 | 12 | 4194624 | 2560 | 4197184 |
-| T1/desktop | decal:albedoA:144x256 | BC7 | 10 | 12 | 591552 | 2304 | 593856 |
-| T1/desktop | decal:albedoA:256x144 | BC7 | 10 | 12 | 591552 | 2304 | 593856 |
-| T1/desktop | decal:albedoA:256x256 | BC7 | 36 | 36 | 3146688 | 6912 | 3153600 |
-| T1/desktop | mask:256x144 | BC7 | 2 | 4 | 197184 | 256 | 197440 |
-| T1/desktop | mask:256x256 | BC7 | 15 | 16 | 1398528 | 1024 | 1399552 |
-| T1/desktop | nrao:albedo:256x144 | BC7 | 12 | 12 | 591552 | 768 | 592320 |
-| T1/desktop | nrao:albedo:256x256 | BC7 | 50 | 52 | 4545216 | 3328 | 4548544 |
-| T1/desktop | nrao:albedo:512x512 | BC7 | 123 | 124 | 43344448 | 7936 | 43352384 |
-| T1/desktop | nrao:albedoA:256x256 | BC7 | 54 | 56 | 4894848 | 3584 | 4898432 |
-| T1/desktop | nrao:albedoA:512x512 | BC7 | 9 | 12 | 4194624 | 768 | 4195392 |
-| T1/phone | albedo:256x144 | ETC2_RGB | 12 | 12 | 295776 | 2560 | 298336 |
-| T1/phone | albedo:256x256 | ETC2_RGB | 50 | 52 | 2272608 | 10240 | 2282848 |
-| T1/phone | albedo:512x512 | ETC2_RGB | 123 | 124 | 21672224 | 24064 | 21696288 |
-| T1/phone | albedoA:256x256 | ETC2_RGBA | 54 | 56 | 4894848 | 11008 | 4905856 |
-| T1/phone | albedoA:512x512 | ETC2_RGBA | 9 | 12 | 4194624 | 2560 | 4197184 |
-| T1/phone | decal:albedoA:144x256 | ETC2_RGBA | 10 | 12 | 591552 | 2304 | 593856 |
-| T1/phone | decal:albedoA:256x144 | ETC2_RGBA | 10 | 12 | 591552 | 2304 | 593856 |
-| T1/phone | decal:albedoA:256x256 | ETC2_RGBA | 36 | 36 | 3146688 | 6912 | 3153600 |
-| T1/phone | mask:256x144 | ETC2_RGB | 2 | 4 | 98592 | 256 | 98848 |
-| T1/phone | mask:256x256 | ETC2_RGB | 15 | 16 | 699264 | 1024 | 700288 |
-| T1/phone | nrao:albedo:256x144 | ASTC_4x4 | 12 | 12 | 591552 | 768 | 592320 |
-| T1/phone | nrao:albedo:256x256 | ASTC_4x4 | 50 | 52 | 4545216 | 3328 | 4548544 |
-| T1/phone | nrao:albedo:512x512 | ASTC_4x4 | 123 | 124 | 43344448 | 7936 | 43352384 |
-| T1/phone | nrao:albedoA:256x256 | ASTC_4x4 | 54 | 56 | 4894848 | 3584 | 4898432 |
-| T1/phone | nrao:albedoA:512x512 | ASTC_4x4 | 9 | 12 | 4194624 | 768 | 4195392 |
-| T0/desktop | albedo:256x256 | BC7 | 27 | 36 | 3146688 | 7168 | 3153856 |
-| T0/desktop | mask:128x128 | BC7 | 15 | 20 | 437440 | 1280 | 438720 |
-| T0/desktop | mask:128x72 | BC7 | 2 | 4 | 49728 | 256 | 49984 |
-| T0/phone | albedo:256x256 | ETC2_RGB | 27 | 36 | 1573344 | 7168 | 1580512 |
-| T0/phone | mask:128x128 | ETC2_RGB | 15 | 20 | 218720 | 1280 | 220000 |
-| T0/phone | mask:128x72 | ETC2_RGB | 2 | 4 | 24864 | 256 | 25120 |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| T3/desktop (bptc,s3tc) | albedo:512x512 | BC7 | 202 | 212 | 74105024 | 40960 | 74145984 |
+| T3/desktop (bptc,s3tc) | albedo:512x288 | BC7 | 16 | 20 | 3935040 | 4096 | 3939136 |
+| T3/desktop (bptc,s3tc) | albedo:1024x576 | BC7 | 1 | 4 | 3146304 | 1024 | 3147328 |
+| T3/desktop (bptc,s3tc) | albedo:1024x1024 | BC7 | 42 | 48 | 67110144 | 9472 | 67119616 |
+| T3/desktop (bptc,s3tc) | albedoA:512x512 | BC7 | 80 | 84 | 29362368 | 16384 | 29378752 |
+| T3/desktop (bptc,s3tc) | albedoA:1024x1024 | BC7 | 7 | 8 | 11185024 | 1792 | 11186816 |
+| T3/desktop (bptc,s3tc) | decal:albedo:288x512 | BC7 | 16 | 20 | 3935040 | 3840 | 3938880 |
+| T3/desktop (bptc,s3tc) | decal:albedoA:512x512 | BC7 | 38 | 40 | 13982080 | 7680 | 13989760 |
+| T3/desktop (bptc,s3tc) | decal:albedoA:512x288 | BC7 | 10 | 12 | 2361024 | 2304 | 2363328 |
+| T3/desktop (bptc,s3tc) | decal:albedoA:288x512 | BC7 | 10 | 12 | 2361024 | 2304 | 2363328 |
+| T3/desktop (bptc,s3tc) | mask:256x144 | BC7 | 2 | 4 | 197184 | 256 | 197440 |
+| T3/desktop (bptc,s3tc) | mask:256x256 | BC7 | 15 | 16 | 1398528 | 1024 | 1399552 |
+| T3/desktop (bptc,s3tc) | nrao:albedo:512x512 | BC7 | 202 | 212 | 74105024 | 13568 | 74118592 |
+| T3/desktop (bptc,s3tc) | nrao:albedo:512x288 | BC7 | 16 | 20 | 3935040 | 1280 | 3936320 |
+| T3/desktop (bptc,s3tc) | nrao:albedo:1024x576 | BC7 | 1 | 4 | 3146304 | 256 | 3146560 |
+| T3/desktop (bptc,s3tc) | nrao:albedo:1024x1024 | BC7 | 42 | 48 | 67110144 | 3072 | 67113216 |
+| T3/desktop (bptc,s3tc) | nrao:albedoA:512x512 | BC7 | 80 | 84 | 29362368 | 5376 | 29367744 |
+| T3/desktop (bptc,s3tc) | nrao:albedoA:1024x1024 | BC7 | 7 | 8 | 11185024 | 512 | 11185536 |
+| T3/phone (astc,etc2) | albedo:512x512 | ETC2_RGB | 202 | 256 | 44742656 | 49408 | 44792064 |
+| T3/phone (astc,etc2) | albedo:512x288 | ETC2_RGB | 16 | 20 | 1967520 | 4096 | 1971616 |
+| T3/phone (astc,etc2) | albedo:1024x576 | ETC2_RGB | 1 | 4 | 1573152 | 1024 | 1574176 |
+| T3/phone (astc,etc2) | albedo:1024x1024 | ETC2_RGB | 42 | 56 | 39147584 | 11008 | 39158592 |
+| T3/phone (astc,etc2) | albedoA:512x512 | ETC2_RGBA | 80 | 100 | 34955200 | 19456 | 34974656 |
+| T3/phone (astc,etc2) | albedoA:1024x1024 | ETC2_RGBA | 7 | 12 | 16777536 | 2560 | 16780096 |
+| T3/phone (astc,etc2) | decal:albedo:288x512 | ETC2_RGB | 16 | 20 | 1967520 | 3840 | 1971360 |
+| T3/phone (astc,etc2) | decal:albedoA:512x512 | ETC2_RGBA | 38 | 48 | 16778496 | 9216 | 16787712 |
+| T3/phone (astc,etc2) | decal:albedoA:512x288 | ETC2_RGBA | 10 | 16 | 3148032 | 3072 | 3151104 |
+| T3/phone (astc,etc2) | decal:albedoA:288x512 | ETC2_RGBA | 10 | 16 | 3148032 | 3072 | 3151104 |
+| T3/phone (astc,etc2) | mask:256x144 | ETC2_RGB | 2 | 4 | 98592 | 256 | 98848 |
+| T3/phone (astc,etc2) | mask:256x256 | ETC2_RGB | 15 | 20 | 874080 | 1280 | 875360 |
+| T3/phone (astc,etc2) | nrao:albedo:512x512 | ASTC_4x4 | 202 | 256 | 89485312 | 16384 | 89501696 |
+| T3/phone (astc,etc2) | nrao:albedo:512x288 | ASTC_4x4 | 16 | 20 | 3935040 | 1280 | 3936320 |
+| T3/phone (astc,etc2) | nrao:albedo:1024x576 | ASTC_4x4 | 1 | 4 | 3146304 | 256 | 3146560 |
+| T3/phone (astc,etc2) | nrao:albedo:1024x1024 | ASTC_4x4 | 42 | 56 | 78295168 | 3584 | 78298752 |
+| T3/phone (astc,etc2) | nrao:albedoA:512x512 | ASTC_4x4 | 80 | 100 | 34955200 | 6400 | 34961600 |
+| T3/phone (astc,etc2) | nrao:albedoA:1024x1024 | ASTC_4x4 | 7 | 12 | 16777536 | 768 | 16778304 |
+| T2/desktop (bptc,s3tc) | albedo:512x512 | BC7 | 224 | 240 | 83892480 | 46336 | 83938816 |
+| T2/desktop (bptc,s3tc) | albedo:512x288 | BC7 | 17 | 20 | 3935040 | 4096 | 3939136 |
+| T2/desktop (bptc,s3tc) | albedoA:512x512 | BC7 | 85 | 92 | 32158784 | 17920 | 32176704 |
+| T2/desktop (bptc,s3tc) | decal:albedo:288x512 | BC7 | 16 | 20 | 3935040 | 3840 | 3938880 |
+| T2/desktop (bptc,s3tc) | decal:albedoA:512x512 | BC7 | 38 | 44 | 15380288 | 8448 | 15388736 |
+| T2/desktop (bptc,s3tc) | decal:albedoA:512x288 | BC7 | 10 | 12 | 2361024 | 2304 | 2363328 |
+| T2/desktop (bptc,s3tc) | decal:albedoA:288x512 | BC7 | 10 | 12 | 2361024 | 2304 | 2363328 |
+| T2/desktop (bptc,s3tc) | mask:256x144 | BC7 | 2 | 4 | 197184 | 256 | 197440 |
+| T2/desktop (bptc,s3tc) | mask:256x256 | BC7 | 15 | 20 | 1748160 | 1280 | 1749440 |
+| T2/desktop (bptc,s3tc) | nrao:albedo:512x512 | BC7 | 224 | 240 | 83892480 | 15360 | 83907840 |
+| T2/desktop (bptc,s3tc) | nrao:albedo:512x288 | BC7 | 17 | 20 | 3935040 | 1280 | 3936320 |
+| T2/desktop (bptc,s3tc) | nrao:albedoA:512x512 | BC7 | 85 | 92 | 32158784 | 5888 | 32164672 |
+| T2/phone (astc,etc2) | albedo:512x512 | ETC2_RGB | 224 | 256 | 44742656 | 49408 | 44792064 |
+| T2/phone (astc,etc2) | albedo:512x288 | ETC2_RGB | 17 | 24 | 2361024 | 4864 | 2365888 |
+| T2/phone (astc,etc2) | albedoA:512x512 | ETC2_RGBA | 85 | 108 | 37751616 | 20992 | 37772608 |
+| T2/phone (astc,etc2) | decal:albedo:288x512 | ETC2_RGB | 16 | 20 | 1967520 | 3840 | 1971360 |
+| T2/phone (astc,etc2) | decal:albedoA:512x512 | ETC2_RGBA | 38 | 48 | 16778496 | 9216 | 16787712 |
+| T2/phone (astc,etc2) | decal:albedoA:512x288 | ETC2_RGBA | 10 | 16 | 3148032 | 3072 | 3151104 |
+| T2/phone (astc,etc2) | decal:albedoA:288x512 | ETC2_RGBA | 10 | 16 | 3148032 | 3072 | 3151104 |
+| T2/phone (astc,etc2) | mask:256x144 | ETC2_RGB | 2 | 4 | 98592 | 256 | 98848 |
+| T2/phone (astc,etc2) | mask:256x256 | ETC2_RGB | 15 | 20 | 874080 | 1280 | 875360 |
+| T2/phone (astc,etc2) | nrao:albedo:512x512 | ASTC_4x4 | 224 | 256 | 89485312 | 16384 | 89501696 |
+| T2/phone (astc,etc2) | nrao:albedo:512x288 | ASTC_4x4 | 17 | 24 | 4722048 | 1536 | 4723584 |
+| T2/phone (astc,etc2) | nrao:albedoA:512x512 | ASTC_4x4 | 85 | 108 | 37751616 | 6912 | 37758528 |
+| T2M/desktop (bptc,s3tc) | albedo:512x512 | BC7 | 42 | 52 | 18176704 | 10240 | 18186944 |
+| T2M/desktop (bptc,s3tc) | albedo:512x288 | BC7 | 1 | 4 | 787008 | 1024 | 788032 |
+| T2M/desktop (bptc,s3tc) | albedo:256x144 | BC7 | 16 | 20 | 985920 | 4096 | 990016 |
+| T2M/desktop (bptc,s3tc) | albedo:256x256 | BC7 | 165 | 192 | 16782336 | 37120 | 16819456 |
+| T2M/desktop (bptc,s3tc) | albedoA:512x512 | BC7 | 5 | 8 | 2796416 | 1792 | 2798208 |
+| T2M/desktop (bptc,s3tc) | albedoA:256x256 | BC7 | 69 | 80 | 6992640 | 15616 | 7008256 |
+| T2M/desktop (bptc,s3tc) | decal:albedo:144x256 | BC7 | 16 | 20 | 985920 | 3840 | 989760 |
+| T2M/desktop (bptc,s3tc) | decal:albedoA:144x256 | BC7 | 10 | 12 | 591552 | 2304 | 593856 |
+| T2M/desktop (bptc,s3tc) | decal:albedoA:256x144 | BC7 | 10 | 12 | 591552 | 2304 | 593856 |
+| T2M/desktop (bptc,s3tc) | decal:albedoA:256x256 | BC7 | 38 | 48 | 4195584 | 9216 | 4204800 |
+| T2M/desktop (bptc,s3tc) | mask:128x72 | BC7 | 2 | 4 | 49728 | 256 | 49984 |
+| T2M/desktop (bptc,s3tc) | mask:128x128 | BC7 | 15 | 20 | 437440 | 1280 | 438720 |
+| T2M/desktop (bptc,s3tc) | nrao:albedo:512x512 | BC7 | 42 | 52 | 18176704 | 3328 | 18180032 |
+| T2M/desktop (bptc,s3tc) | nrao:albedo:512x288 | BC7 | 1 | 4 | 787008 | 256 | 787264 |
+| T2M/desktop (bptc,s3tc) | nrao:albedo:256x144 | BC7 | 16 | 20 | 985920 | 1280 | 987200 |
+| T2M/desktop (bptc,s3tc) | nrao:albedo:256x256 | BC7 | 165 | 192 | 16782336 | 12288 | 16794624 |
+| T2M/desktop (bptc,s3tc) | nrao:albedoA:512x512 | BC7 | 5 | 8 | 2796416 | 512 | 2796928 |
+| T2M/desktop (bptc,s3tc) | nrao:albedoA:256x256 | BC7 | 69 | 80 | 6992640 | 5120 | 6997760 |
+| T2M/phone (astc,etc2) | albedo:512x512 | ETC2_RGB | 42 | 56 | 9787456 | 11008 | 9798464 |
+| T2M/phone (astc,etc2) | albedo:512x288 | ETC2_RGB | 1 | 4 | 393504 | 1024 | 394528 |
+| T2M/phone (astc,etc2) | albedo:256x144 | ETC2_RGB | 16 | 20 | 492960 | 4096 | 497056 |
+| T2M/phone (astc,etc2) | albedo:256x256 | ETC2_RGB | 165 | 208 | 9090432 | 40192 | 9130624 |
+| T2M/phone (astc,etc2) | albedoA:512x512 | ETC2_RGBA | 5 | 8 | 2796416 | 1792 | 2798208 |
+| T2M/phone (astc,etc2) | albedoA:256x256 | ETC2_RGBA | 69 | 88 | 7691904 | 17152 | 7709056 |
+| T2M/phone (astc,etc2) | decal:albedo:144x256 | ETC2_RGB | 16 | 20 | 492960 | 3840 | 496800 |
+| T2M/phone (astc,etc2) | decal:albedoA:144x256 | ETC2_RGBA | 10 | 16 | 788736 | 3072 | 791808 |
+| T2M/phone (astc,etc2) | decal:albedoA:256x144 | ETC2_RGBA | 10 | 16 | 788736 | 3072 | 791808 |
+| T2M/phone (astc,etc2) | decal:albedoA:256x256 | ETC2_RGBA | 38 | 48 | 4195584 | 9216 | 4204800 |
+| T2M/phone (astc,etc2) | mask:128x72 | ETC2_RGB | 2 | 4 | 24864 | 256 | 25120 |
+| T2M/phone (astc,etc2) | mask:128x128 | ETC2_RGB | 15 | 20 | 218720 | 1280 | 220000 |
+| T2M/phone (astc,etc2) | nrao:albedo:512x512 | ASTC_4x4 | 42 | 56 | 19574912 | 3584 | 19578496 |
+| T2M/phone (astc,etc2) | nrao:albedo:512x288 | ASTC_4x4 | 1 | 4 | 787008 | 256 | 787264 |
+| T2M/phone (astc,etc2) | nrao:albedo:256x144 | ASTC_4x4 | 16 | 20 | 985920 | 1280 | 987200 |
+| T2M/phone (astc,etc2) | nrao:albedo:256x256 | ASTC_4x4 | 165 | 208 | 18180864 | 13312 | 18194176 |
+| T2M/phone (astc,etc2) | nrao:albedoA:512x512 | ASTC_4x4 | 5 | 8 | 2796416 | 512 | 2796928 |
+| T2M/phone (astc,etc2) | nrao:albedoA:256x256 | ASTC_4x4 | 69 | 88 | 7691904 | 5632 | 7697536 |
+| T1/desktop (bptc,s3tc) | albedo:128x72 | BC7 | 12 | 16 | 198912 | 3328 | 202240 |
+| T1/desktop (bptc,s3tc) | albedo:128x128 | BC7 | 50 | 64 | 1399808 | 12544 | 1412352 |
+| T1/desktop (bptc,s3tc) | albedo:256x256 | BC7 | 123 | 156 | 13635648 | 30208 | 13665856 |
+| T1/desktop (bptc,s3tc) | albedoA:128x128 | BC7 | 54 | 68 | 1487296 | 13312 | 1500608 |
+| T1/desktop (bptc,s3tc) | albedoA:256x256 | BC7 | 9 | 12 | 1048896 | 2560 | 1051456 |
+| T1/desktop (bptc,s3tc) | decal:albedoA:72x128 | BC7 | 10 | 16 | 198912 | 3072 | 201984 |
+| T1/desktop (bptc,s3tc) | decal:albedoA:128x72 | BC7 | 10 | 16 | 198912 | 3072 | 201984 |
+| T1/desktop (bptc,s3tc) | decal:albedoA:128x128 | BC7 | 36 | 48 | 1049856 | 9216 | 1059072 |
+| T1/desktop (bptc,s3tc) | mask:128x72 | BC7 | 2 | 4 | 49728 | 256 | 49984 |
+| T1/desktop (bptc,s3tc) | mask:128x128 | BC7 | 15 | 20 | 437440 | 1280 | 438720 |
+| T1/desktop (bptc,s3tc) | nrao:albedo:128x72 | BC7 | 12 | 16 | 198912 | 1024 | 199936 |
+| T1/desktop (bptc,s3tc) | nrao:albedo:128x128 | BC7 | 50 | 64 | 1399808 | 4096 | 1403904 |
+| T1/desktop (bptc,s3tc) | nrao:albedo:256x256 | BC7 | 123 | 156 | 13635648 | 9984 | 13645632 |
+| T1/desktop (bptc,s3tc) | nrao:albedoA:128x128 | BC7 | 54 | 68 | 1487296 | 4352 | 1491648 |
+| T1/desktop (bptc,s3tc) | nrao:albedoA:256x256 | BC7 | 9 | 12 | 1048896 | 768 | 1049664 |
+| T1/phone (astc,etc2) | albedo:128x72 | ETC2_RGB | 12 | 16 | 99456 | 3328 | 102784 |
+| T1/phone (astc,etc2) | albedo:128x128 | ETC2_RGB | 50 | 64 | 699904 | 12544 | 712448 |
+| T1/phone (astc,etc2) | albedo:256x256 | ETC2_RGB | 123 | 156 | 6817824 | 30208 | 6848032 |
+| T1/phone (astc,etc2) | albedoA:128x128 | ETC2_RGBA | 54 | 68 | 1487296 | 13312 | 1500608 |
+| T1/phone (astc,etc2) | albedoA:256x256 | ETC2_RGBA | 9 | 12 | 1048896 | 2560 | 1051456 |
+| T1/phone (astc,etc2) | decal:albedoA:72x128 | ETC2_RGBA | 10 | 16 | 198912 | 3072 | 201984 |
+| T1/phone (astc,etc2) | decal:albedoA:128x72 | ETC2_RGBA | 10 | 16 | 198912 | 3072 | 201984 |
+| T1/phone (astc,etc2) | decal:albedoA:128x128 | ETC2_RGBA | 36 | 48 | 1049856 | 9216 | 1059072 |
+| T1/phone (astc,etc2) | mask:128x72 | ETC2_RGB | 2 | 4 | 24864 | 256 | 25120 |
+| T1/phone (astc,etc2) | mask:128x128 | ETC2_RGB | 15 | 20 | 218720 | 1280 | 220000 |
+| T1/phone (astc,etc2) | nrao:albedo:128x72 | ASTC_4x4 | 12 | 16 | 198912 | 1024 | 199936 |
+| T1/phone (astc,etc2) | nrao:albedo:128x128 | ASTC_4x4 | 50 | 64 | 1399808 | 4096 | 1403904 |
+| T1/phone (astc,etc2) | nrao:albedo:256x256 | ASTC_4x4 | 123 | 156 | 13635648 | 9984 | 13645632 |
+| T1/phone (astc,etc2) | nrao:albedoA:128x128 | ASTC_4x4 | 54 | 68 | 1487296 | 4352 | 1491648 |
+| T1/phone (astc,etc2) | nrao:albedoA:256x256 | ASTC_4x4 | 9 | 12 | 1048896 | 768 | 1049664 |
+| T0/desktop (bptc,s3tc) | albedo:256x256 | BC7 | 27 | 36 | 3146688 | 7168 | 3153856 |
+| T0/desktop (bptc,s3tc) | mask:128x128 | BC7 | 15 | 20 | 437440 | 1280 | 438720 |
+| T0/desktop (bptc,s3tc) | mask:128x72 | BC7 | 2 | 4 | 49728 | 256 | 49984 |
+| T0/phone (astc,etc2) | albedo:256x256 | ETC2_RGB | 27 | 36 | 1573344 | 7168 | 1580512 |
+| T0/phone (astc,etc2) | mask:128x128 | ETC2_RGB | 15 | 20 | 218720 | 1280 | 220000 |
+| T0/phone (astc,etc2) | mask:128x72 | ETC2_RGB | 2 | 4 | 24864 | 256 | 25120 |
 
-Chẩn đoán **what would fit**, không áp vào catalogue/runtime: giữ toàn bộ row, giảm thêm mip đồng loạt rồi tìm headroom theo cùng budget. Đây là quyết định cần owner/XB10, không tự ý đổi look.
+Đây là lựa chọn đã được áp dụng, không còn chỉ là chẩn đoán: `--residency reduced` bỏ thêm một mip đồng loạt ở T3–T1, rồi tìm headroom theo cùng budget; T0 không đổi. Tất cả profile/caps đều có `Fits=True`. Các pool caps cụ thể và `extraMipSkip` được giữ trong JSON để runtime chọn đúng kích thước và cấp phát.
 
 | Profile / caps | Extra mip skip | Allocated bytes | MiB | Headroom | Fits |
-| --- | --- | --- | --- | --- | --- |
-| T3/desktop | 1 | 402037888 | 383.413 | 1.04950495 | True |
-| T3/phone | 1 | 391909920 | 373.754 | 1.25 | True |
-| T2/desktop | 1 | 266064640 | 253.739 | 1.071428571 | True |
-| T2/phone | 1 | 242949856 | 231.695 | 1.25 | True |
-| T2M/desktop | 1 | 100005696 | 95.373 | 1.15942029 | True |
-| T2M/phone | 1 | 86899872 | 82.874 | 1.25 | True |
-| T1/desktop | 1 | 37575040 | 35.834 | 1.25 | True |
-| T1/phone | 1 | 29714272 | 28.338 | 1.25 | True |
+| --- | ---: | ---: | ---: | ---: | --- |
+| T3/desktop (bptc,s3tc) | 1 | 402037888 | 383.413 | 1.04950495 | True |
+| T3/phone (astc,etc2) | 1 | 391909920 | 373.754 | 1.25 | True |
+| T2/desktop (bptc,s3tc) | 1 | 266064640 | 253.739 | 1.07142857 | True |
+| T2/phone (astc,etc2) | 1 | 242949856 | 231.695 | 1.25 | True |
+| T2M/desktop (bptc,s3tc) | 1 | 100005696 | 95.373 | 1.15942029 | True |
+| T2M/phone (astc,etc2) | 1 | 86899872 | 82.874 | 1.25 | True |
+| T1/desktop (bptc,s3tc) | 1 | 37575040 | 35.834 | 1.25 | True |
+| T1/phone (astc,etc2) | 1 | 29714272 | 28.338 | 1.25 | True |
+| T0/desktop (bptc,s3tc) | 0 | 3642560 | 3.474 | 1.25 | True |
+| T0/phone (astc,etc2) | 0 | 1825632 | 1.741 | 1.25 | True |
 
 Material instances per 300 m cell là upper bound pool × program trong cell, không phải draw-call đo từ software renderer. Giới hạn kits lấy SHARES × budget runtime; callsMain chỉ tham chiếu.
 
@@ -365,7 +405,7 @@ Material instances per 300 m cell là upper bound pool × program trong cell, kh
 | T1 | -1,-1 | 8 | 62.99999999999999 | 49 | 4 / 6 |
 | T0 | -1,-1 | 1 | n/a | n/a | 3 / 4 |
 
-## Probe SwiftShader
+## Probe SwiftShader (lịch sử XB3)
 
 Encode 17/17 mẫu, 64 FULL/LITE KTX2, 37863646 byte (`encode.exit=0`). Không mẫu nào thiếu trong probe. Output PNG trung gian đã bỏ sau lưu inventory/hash để giảm bằng chứng; reference lấy decode KTX2 trực tiếp, không dựa PNG đã xoá. Chỉ một Chromium, serviceWorkers blocked, MSAA off; scene nhỏ riêng, không cần game assets.
 
@@ -437,7 +477,7 @@ Chi tiết pool của scene mẫu (capacity override = mẫu của pool + khoả
 
 `?cost=1` / CLI `--cost` chạy thành công: True, không page/shader/GL lỗi; software mode chủ động không xuất thời gian. Mode vẽ full-screen N passes/variant, timer query chỉ cho host phù hợp. `fabricMaterial()` là hàm module-local có game setup phụ thuộc; XH1 phải so reference trong game, không sao chép shader reference để giả lập.
 
-## Tests, isolation và diff
+## Tests, isolation và diff (lịch sử XB3)
 
 Lệnh whole-suite cho cả worktree base/candidate: `node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/*.test.mjs`; so lỗi theo tên, không chỉ tổng số. Bản candidate interim được giữ riêng. Một lần chạy foreground sau đó bị SIGTERM (exit 143) trước tổng kết; log tests_interrupted.txt được giữ, không tính là pass. Final được chạy lại bằng supervisor nền độc lập; bảng dưới dùng final tree.
 
@@ -532,16 +572,21 @@ KNOWLEDGE.md                                       |    27 +
 - Pool không có capacity trong residency reserve zero và acquire báo overflow; optional ground-decal shapes/T0 non-ground cần consumer lập capacity budget riêng. Mask pool allocate khi XB4d gọi.
 - Không tự sửa design/token/provenance, không giảm tập upper bound để “vừa”; không né assertion X0e để whole-suite xanh giả.
 
-## Self-critique và Claude decides
+## Self-critique và Claude decides (lịch sử XB3)
 
 Các con số có thể che chất lượng kém hơn trong game: luminance clamp làm paint bão hòa bị lệch/giảm sắc độ; world-box có seam ở bevel và đổi dominant axis; ETC1S có thể banding trong gradient/texture lớn; T1 mất biến thiên roughness; albedo-only cards giữ baked lighting; global vertical wetness chưa có windward/leeward và dry-time simulation. CPU fallback giữ thêm texture bytes trên heap là rủi ro điện thoại, dù probe scene nhỏ đạt. World residency upper bound rất bảo thủ nhưng vượt trần thật theo hợp đồng đã chọn. Shader cố định chỉ trong cùng session state; đổi fog/light/environment types sau warm có thể tạo engine variants.
 
 Claude quyết định: (1) mapping alias/refinement, các wet mismatch và plastic typ/light; (2) bổ sung visual check cho package bị từ chối, xử lý UID trùng scanner tại nguồn, thống nhất XD5 decal counts và XD2 tint note; (3) chọn phương án residency được phép — ví dụ mip diagnostic — trước tích hợp phố; (4) phối hợp X0a sửa copy-array/sRGB, X0b sửa mip HUD và X0e sửa isolation test. Các quyết định đó chưa được tự áp hoặc coi là đã kiểm trên GPU thật.
 
+## XB3B review notes
+
+- DESIGN — OPEN: XD5 decal classification (data có 82 RGBA / 17 mask / 16 poster khác prose); `prop.plastic_stool` luminance (typ 0.1375 > light 0.1159, dark 0.0663); 88 `xd2-f789` rows missing visual-text check. Giữ nguyên token, provenance và catalogue đến khi DESIGN giải quyết.
+- XB4 — OPEN wet-look check: kiểm trên GPU thật lúc 21:00 và 10:00. Nếu hiệu ứng ướt còn yếu, tăng roughness drop/specular response trong `js/gfx/materials/wet.js` rồi kiểm lại. Follow-up này chỉ ghi hand-off.
+
 ## Still open / handoff
 
 - X0a: compressed-array destination + sRGB target conversion; chạy lại no-copy path và CPU retention trên GPU thật. X0b: HUD full-chain khi mip.data vắng.
-- X0e: assertion isolation cho consumer XB3; full texture publication/quality gates và provenance thiếu.
+- X0e: exemption consumer XB3 đã có trên base và test kết hợp đạt; full texture publication/quality gates và provenance thiếu vẫn mở.
 - XB2/XB4-H: GFX2 wiring, chọn profile, lease theo cell, drain tick trước hiển thị, prepare bắt buộc; truyền WEATHER_WET_U và registerWarm; giữ scene.environment identity. XB2 canyon AO qua color trắng mặc định; emit/window glow thuộc XB2/XB4c.
 - XB4a/c/d: chunk registration trước warm; cloud/direct light và grid/reflectedLight; masks/puddles, dry time, windward/leeward. XB4b: cut shadows hiện solid.
 - REL2/XB11: Pages content/gfx/materials.json + material_residency.json (và provenance theo policy), X0e textures manifest/WASM/KTX2 publication.
@@ -550,4 +595,4 @@ Claude quyết định: (1) mapping alias/refinement, các wet mismatch và plas
 
 Commit order đã thực hiện: test đỏ → catalogue → pure/pool/table → PBR/decal + compile smoke → residency → Batched feed → probe/hardening → report/API/KNOWLEDGE. Không cắt item 8.
 
-STATUS: PARTIAL: đã xong các hạng mục commit 1–8; còn cổng whole-suite X0e, quyết định residency vượt trần và bàn giao vendor upload/host GPU trước tích hợp game
+STATUS: PASS cho bốn mục XB3B follow-up; tích hợp XB3 vẫn PARTIAL vì vendor upload, GPU thật và DESIGN còn mở.

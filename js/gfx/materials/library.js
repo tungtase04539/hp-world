@@ -18,12 +18,11 @@ export function createMaterialLibrary({renderer,profile,catalog,residency,capaci
  function rowOf(id){if(id==='flat:glass'||id==='flat:metal')return flatRows[id.slice(5)];return tokens.resolve(id);}
  function enabled(row){if(row.renderClass==='decal'&&(profile==='T0'||profile==='T1'&&(row.kind==='poster'||row.use?.startsWith('ground'))))return false;return true;}
  const all=[...catalog.materials,...catalog.decals].filter(enabled);
- for(const row of all){const plan=poolPlan(row,profile,catalog);let pair=pairs.get(plan.key);if(!pair){pair={...plan,rows:[],resident:[],loading:new Map(),color:null,normal:null};pairs.set(plan.key,pair);}pair.rows.push(row);rowPairs.set(row.uid,pair);}
- if(![...pairs.values()].some(p=>p.mapKind==='albedo'||p.mapKind==='albedoA'))pairs.set('albedo:4x4',{key:'albedo:4x4',mapKind:'albedo',sourceKind:'albedo',w:4,h:4,levels:1,file:'lite',nrao:profile!=='T0',nraoKey:'nrao:albedo:4x4',rows:[],resident:[],loading:new Map()});
+ function residencySet(){return residency?.profiles?.[profile]?.[(caps.astc||caps.etc2)?'phone':'desktop'];}
  function capacityFor(pair){
   if(Number.isInteger(capacities))return capacities;
   if(capacities?.[pair.key]!=null)return typeof capacities[pair.key]==='object'?capacities[pair.key].capacity:capacities[pair.key];
-  const set=(caps.astc||caps.etc2)?'phone':'desktop',entry=residency?.profiles?.[profile]?.[set]?.pools?.find(p=>p.key===pair.key);
+  const entry=residencySet()?.pools?.find(p=>p.key===pair.key);
   if(entry)return entry.capacity;
   if(residency)return 0;
   throw Error('Missing fixed pool capacity '+profile+':'+pair.key);
@@ -33,8 +32,8 @@ export function createMaterialLibrary({renderer,profile,catalog,residency,capaci
   const capacity=capacityFor(pair);if(!capacity)throw Error('Texture pool overflow (no capacity reserved): '+pair.key);
   const fallback=pair.fallback,flatSlots=['albedo','albedoA'].includes(pair.mapKind)?2:0;
   const aniso=Math.min(policy.runtime.anisotropy[profile],renderer?.capabilities?.getMaxAnisotropy?.()??policy.runtime.anisotropy[profile]);
-  pair.color=createPool({key:pair.key,capacity,profile,renderer,w:pair.w,h:pair.h,levels:pair.levels,target:predictFormat(pair.sourceKind,caps),mapKind:pair.mapKind,fallback,flatSlots,withTable:pair.mapKind!=='mask',anisotropy:aniso});
-  if(pair.nrao)pair.normal=createPool({key:pair.nraoKey,capacity,profile,renderer,w:pair.w,h:pair.h,levels:pair.levels,target:predictFormat('nrao',caps),mapKind:'nrao',fallback,withTable:false,anisotropy:aniso});
+  pair.color=createPool({key:pair.key,capacity,profile,renderer,w:pair.w,h:pair.h,levels:pair.levels,target:predictFormat(pair.sourceKind,caps),mapKind:pair.mapKind,fallback,flatSlots,withTable:pair.mapKind!=='mask',anisotropy:aniso,releaseCpuAfterUpload:true});
+  if(pair.nrao)pair.normal=createPool({key:pair.nraoKey,capacity,profile,renderer,w:pair.w,h:pair.h,levels:pair.levels,target:predictFormat('nrao',caps),mapKind:'nrao',fallback,withTable:false,anisotropy:aniso,releaseCpuAfterUpload:true});
   if(flatSlots)for(const [i,row]of Object.values(flatRows).entries())pair.color.setParams(capacity+i,tokens.layerParams(row,profile));
   renderer?.initTexture?.(pair.color.texture);if(pair.normal)renderer?.initTexture?.(pair.normal.texture);
  }
@@ -43,6 +42,9 @@ export function createMaterialLibrary({renderer,profile,catalog,residency,capaci
   open();const manifestRows=new Map((texManifest?.rows??[]).map(r=>[r.uid,r])),published=new Set((texManifest?.files??[]).map(f=>f.path));
   if(texManifest?.rows?.length&&!textureSystem){if(!renderer)throw Error('Renderer required for KTX2');textureSystem=createTextureSystem({renderer,profile,budget:{profiles:BUDGET,rules:policy},manifest:texManifest});ownsTextures=true;}
   if(textureSystem){await textureSystem.ready;caps=textureSystem.info().caps??{};}open();
+  const extraMipSkip=residencySet()?.extraMipSkip??0;
+  for(const row of all){const plan=poolPlan(row,profile,catalog,extraMipSkip);let pair=pairs.get(plan.key);if(!pair){pair={...plan,rows:[],resident:[],loading:new Map(),color:null,normal:null};pairs.set(plan.key,pair);}pair.rows.push(row);rowPairs.set(row.uid,pair);}
+  if(![...pairs.values()].some(p=>p.mapKind==='albedo'||p.mapKind==='albedoA'))pairs.set('albedo:4x4',{key:'albedo:4x4',mapKind:'albedo',sourceKind:'albedo',w:4,h:4,levels:1,file:'lite',nrao:profile!=='T0',nraoKey:'nrao:albedo:4x4',rows:[],resident:[],loading:new Map()});
   for(const pair of pairs.values()){
    pair.fallback=!texManifest||pair.rows.some(r=>{const m=manifestRows.get(r.uid);return !m||[pair.mapKind==='mask'?'mask':'albedo',...(pair.nrao&&r.kind!=='card'?['nrao']:[])].some(k=>!m.maps?.[k]?.[pair.file]||!published.has(m.maps[k][pair.file]));});
    pair.manifestRows=manifestRows;if(pair.mapKind!=='mask'&&capacityFor(pair)>0)initializePair(pair);
@@ -50,6 +52,13 @@ export function createMaterialLibrary({renderer,profile,catalog,residency,capaci
   flatPair=[...pairs.values()].find(p=>['albedo','albedoA'].includes(p.mapKind)&&p.color);
   if([...pairs.values()].some(p=>p.fallback))console.info('XB3: unpublished texture pools use token colours');
  })();
+ function selectMips(source,pair){
+  const skip=pair.extraMipSkip??0;if(!skip)return;
+  if(source.mipmaps?.length!==pair.levels+skip)throw Error('Residency source mip mismatch: '+pair.key);
+  source.mipmaps=source.mipmaps.slice(skip);const top=source.mipmaps[0];
+  if(top.width!==pair.w||top.height!==pair.h)throw Error('Residency source size mismatch: '+pair.key);
+  source.image.width=top.width;source.image.height=top.height;source.needsUpdate=true;
+ }
  function place(id){open();const row=rowOf(id);if(row.noTex){if(!flatPair)throw Error('Await material library.ready');return {poolKey:flatPair.key,kind:'opaque',layer:flatPair.color.capacity+(row.renderClass==='glass'?0:1)};}
   const pair=rowPairs.get(row.uid);if(!pair)throw Error('Material unavailable '+profile+':'+row.uid);const slot=pair.color?.slot(row.uid),layer=slot!=null&&pair.color.slots[slot].refs>0?slot:null;
   return {poolKey:pair.key,kind:row.renderClass==='cut'&&!['T1','T0'].includes(profile)?'cut':row.renderClass==='decal'?'decal':row.kind==='mask'?'mask':'opaque',layer};
@@ -68,7 +77,7 @@ export function createMaterialLibrary({renderer,profile,catalog,residency,capaci
       if(pair.fallback){const t=tokens.token(row.tok),rgba=row.kind==='mask'?[0,0,0,255]:[...t.albedo_srgb.typ.map(c=>Math.round(c*255)),row.alphaMeaning==='metalMask'?Math.round(params.metal*255):255];pair.color.fill(e.layer,rgba);if(pair.normal)pair.normal.fill(e.layer,[128,128,Math.round(params.roughTyp*255),255]);}
       else{
        const manifestRow=pair.manifestRows.get(e.uid),src=await textureSystem.load(manifestRow,row.kind==='mask'?'mask':'albedo');let nrao;
-       try{if(pair.nrao&&row.kind!=='card')nrao=await textureSystem.load(manifestRow,'nrao');open();pair.color.enqueue(e.layer,src);if(nrao)pair.normal.enqueue(e.layer,nrao);uploads.push({pair,normal:!!nrao});}catch(error){src.dispose();nrao?.dispose();throw error;}
+       try{if(pair.nrao&&row.kind!=='card')nrao=await textureSystem.load(manifestRow,'nrao');open();selectMips(src,pair);if(nrao)selectMips(nrao,pair);pair.color.enqueue(e.layer,src);if(nrao)pair.normal.enqueue(e.layer,nrao);uploads.push({pair,normal:!!nrao});}catch(error){src.dispose();nrao?.dispose();throw error;}
       }
       pair.resident[e.layer]=e.uid;
      })().finally(()=>pair.loading.delete(e.uid));pair.loading.set(e.uid,pending);
@@ -141,8 +150,8 @@ export function createMaterialLibrary({renderer,profile,catalog,residency,capaci
   }finally{scene.remove(group);for(const {object,g}of warmObjects.splice(0)){object.dispose?.();g.dispose();}}
   return programKeys();
  }
- function stats(){const pools=[...pairs.values()].flatMap(p=>[p.color,p.normal].filter(Boolean).map(x=>x.bytes())),batchParamBytes=[...batchTables.values()].reduce((s,b)=>s+b.extraBytes,0),allocated=pools.reduce((s,p)=>s+p.allocated,0)+batchParamBytes,limit=budget.gfx2TexMiB*1048576;return {profile,pools,batchParamBytes,batchTables:[...batchTables.values()].map(({width,height,capacity,extraBytes})=>({width,height,capacity,extraBytes})),allocated,MiB:allocated/1048576,limit,fits:allocated<=limit,cpuBytes:pools.reduce((s,p)=>s+p.cpuBytes,0),cpuTableBytes:pools.reduce((s,p)=>s+p.cpuTableBytes,0),hudGap:pools.reduce((s,p)=>s+p.hudGap,0),pendingUploads:uploads.length};}
- function info(){return {profile,caps:{...caps},warmed,pools:[...pairs.values()].map(p=>({key:p.key,capacity:p.color?.capacity??capacityFor(p),target:p.color?.target.name??predictFormat(p.sourceKind,caps).name,nrao:p.nrao,allocated:!!p.color,fallback:!!p.fallback,uploadPath:p.color?.bytes().uploadPath??null})),fallbackPools:[...pairs.values()].filter(p=>p.fallback).map(p=>p.key),programKeys:programKeys()};}
+ function stats(){const pools=[...pairs.values()].flatMap(p=>[p.color,p.normal].filter(Boolean).map(x=>x.bytes())),batchParamBytes=[...batchTables.values()].reduce((s,b)=>s+b.extraBytes,0),allocated=pools.reduce((s,p)=>s+p.allocated,0)+batchParamBytes,limit=budget.gfx2TexMiB*1048576;return {profile,pools,batchParamBytes,batchTables:[...batchTables.values()].map(({width,height,capacity,extraBytes})=>({width,height,capacity,extraBytes})),allocated,MiB:allocated/1048576,limit,fits:allocated<=limit,cpuBytes:pools.reduce((s,p)=>s+p.cpuBytes,0),cpuTableBytes:pools.reduce((s,p)=>s+p.cpuTableBytes,0),cpuPendingBytes:pools.reduce((s,p)=>s+p.cpuPendingBytes,0),cpuRetainedBytes:pools.reduce((s,p)=>s+p.cpuRetainedBytes,0)+batchParamBytes,hudGap:pools.reduce((s,p)=>s+p.hudGap,0),pendingUploads:uploads.length};}
+ function info(){return {profile,caps:{...caps},extraMipSkip:residencySet()?.extraMipSkip??0,warmed,pools:[...pairs.values()].map(p=>({key:p.key,capacity:p.color?.capacity??capacityFor(p),target:p.color?.target.name??predictFormat(p.sourceKind,caps).name,nrao:p.nrao,allocated:!!p.color,fallback:!!p.fallback,uploadPath:p.color?.bytes().uploadPath??null})),fallbackPools:[...pairs.values()].filter(p=>p.fallback).map(p=>p.key),programKeys:programKeys()};}
  function registerChunk(slot,def){chunks.register(slot,def);for(const m of materials.values())m.needsUpdate=true;}
  function maskArray(){open();return [...pairs.values()].filter(p=>p.mapKind==='mask'&&capacityFor(p)>0).map(p=>{initializePair(p);return {poolKey:p.key,texture:p.color.texture};});}
  const library={ready,profile,catalog,place,acquire,release,tick,material,prepare,setInstance,batchParams,registerChunk,programKeys,warm,stats,info,maskArray,wet:{uniform:wetUniform,set(w){if(!Number.isFinite(w))throw Error('Invalid wetness');wetUniform.value=Math.max(0,Math.min(1,w));}},decalBatch(kind,capacity){const mesh=createDecalBatch({library,tokens,kind,capacity,profile});if(mesh)decalMeshes.add(mesh);return mesh;},dispose(){if(disposed)return;disposed=true;for(const m of decalMeshes){m.geometry.dispose();m.dispose();}for(const p of pairs.values()){p.color?.dispose();p.normal?.dispose();}materials.forEach(m=>m.dispose());for(const b of batchTables.values())b.api.texture.dispose();batchTables.clear();if(ownsTextures)textureSystem.dispose();if(typeof window!=='undefined'&&window.__hp?.gfx?.mat===diagnostic)delete window.__hp.gfx.mat;}};

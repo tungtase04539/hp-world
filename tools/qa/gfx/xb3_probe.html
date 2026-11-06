@@ -15,6 +15,7 @@ const query=new URLSearchParams(location.search),smoke=query.has('smoke'),cost=q
 const fullCatalog=await fetch('/content/gfx/materials.json').then(r=>r.json());
 const config=smoke?null:await fetch('/__xb3_evidence/probe_inputs.json').then(r=>r.json());
 const catalog=smoke?fullCatalog:config.catalog;
+const CONDITIONS=[{id:'dry-high-sun',label:'dry high sun',sunY:12,wet:0},{id:'wet-high-sun',label:'wet high sun',sunY:12,wet:1},{id:'dry-low-sun',label:'dry low sun',sunY:2,wet:0},{id:'wet-low-sun',label:'wet low sun',sunY:2,wet:1}];
 const shaderErrors=[],glErrors=[];
 const renderer=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});renderer.setSize(smoke?128:512,smoke?128:512);renderer.setPixelRatio(1);renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);
 renderer.debug.onShaderError=(gl,program,vs,fs)=>shaderErrors.push({program:gl.getProgramInfoLog(program),vertex:gl.getShaderInfoLog(vs),fragment:gl.getShaderInfoLog(fs)});
@@ -129,7 +130,7 @@ async function runCost(){
  const result={mode:'cost',profile,gpu,software,timerQuery:!!ext,checks,reference:{available:false,reason:'fabricMaterial is module-local in citygen.js; XH1 compares in-game'},programsAfterWarm:renderer.info.programs.length-afterWarm,shaderErrors,glErrors};checkGL('cost');result.pass=!shaderErrors.length&&!glErrors.length&&!result.programsAfterWarm;lib.release(lease);lib.dispose();disposal(scene);return result;
 }
 async function run(){
- const result={mode:smoke?'smoke':cost?'cost':'composition',renderer:gl.getParameter(gl.RENDERER),profiles:[],shaderErrors,glErrors,legend:['high sun dry','high sun wet','low sun dry','low sun wet']};
+ const result={mode:smoke?'smoke':cost?'cost':'composition',renderer:gl.getParameter(gl.RENDERER),profiles:[],shaderErrors,glErrors,legend:CONDITIONS.map((c,i)=>({...c,index:i,row:Math.floor(i/2),column:i%2,blackReference:i===0}))};
  for(const profile of (query.get('profile')?[query.get('profile')]:['T3','T2','T2M','T1','T0'])){
   console.info('XB3 probe start '+profile);renderer.setSize(smoke?128:512,smoke?128:512);const scene=new THREE.Scene();scene.background=new THREE.Color('#8797a0');scene.fog=new THREE.Fog('#8797a0',25,80);
   const camera=new THREE.PerspectiveCamera(smoke?45:45,1,.1,100);camera.position.set(smoke?5:13,smoke?3:8,smoke?6:19);camera.lookAt(0,1,0);
@@ -141,7 +142,7 @@ async function run(){
   if(smoke){for(const [i,id]of ids.slice(0,3).entries()){const m=meshFor(lib,new THREE.BoxGeometry(1,2,.4),id);m.position.x=(i-1)*1.4;m.castShadow=true;m.receiveShadow=true;scene.add(m);}const p=lib.place('flat:metal'),b=new THREE.InstancedMesh(new THREE.BoxGeometry(.2,.7,.2),lib.material(p.poolKey,'opaque'),1);lib.prepare(b);b.setMatrixAt(0,new THREE.Matrix4().makeTranslation(0,0,1));scene.add(b);const d=lib.decalBatch('rgba',1);if(d){d.setDecal(0,{id:'dec_streak_dark',hostId:'wall_plaster_white_a',matrix:new THREE.Matrix4().makeTranslation(-1.4,0,.21)});scene.add(d);}}
   else buildCorner(lib,scene);
   await lib.warm(renderer,camera,scene);const afterWarm=renderer.info.programs.length,conditions=[];
-  for(const [sunY,wet]of [[12,0],[12,1],[2,0],[2,1]]){sun.position.y=sunY;lib.wet.set(wet);renderer.render(scene,camera);conditions.push({sunY,wet,programs:renderer.info.programs.length,...(!smoke?{image:image()}: {})});}
+  for(const [index,condition]of CONDITIONS.entries()){sun.position.y=condition.sunY;lib.wet.set(condition.wet);renderer.render(scene,camera);conditions.push({...condition,index,evidenceName:profile+'-'+index+'-'+condition.id+'.png',blackReference:index===0,programs:renderer.info.programs.length,...(!smoke?{image:image()}: {})});}
   const afterConditions=renderer.info.programs.length,stats=lib.stats(),record={profile,before,afterWarm,delta:afterWarm-before,programsAfterWarm:afterConditions-afterWarm,keys:lib.programKeys(),registered,conditions,stats,info:lib.info(),diagnosticPreserved:window.__hp.gfx.sentinel==='preserved'&&typeof window.__hp.gfx.mat.stats==='function'};
   if(!smoke){
    lib.wet.set(0);renderer.shadowMap.enabled=false;renderer.setSize(64,64);const layers=await layerChecks(lib,profile);record.layers=layers.checks;record.poolSheets=layers.sheets;record.layerPass=layers.pass;

@@ -42,7 +42,7 @@ library.dispose();
 
 `capacities` is an optional numeric capacity or `{[poolKey]:capacity}` override for QA and small scenes. Production uses the residency profile and effective capability set. Pools not present in the measured residency set have zero reserved capacity: `ready` leaves them unallocated and `acquire` throws instead of inventing a capacity. Consumers needing these optional ground-decal shapes or T0 non-ground rows must supply an explicitly budgeted capacity plan. Mask pools are allocated on `maskArray()` or mask acquisition, not during ordinary material setup.
 
-`info()` returns profile, effective transcode caps, pool keys/targets/capacities, allocation state, fallback pools and program keys. `stats()` returns allocated/used/cached layers, actual format, texture/table bytes, retained CPU bytes, pending uploads, HUD gap and the owner `gfx2TexMiB` comparison. The only diagnostic key directly assigned by XB3 is `window.__hp.gfx.mat={info,stats}`. Its texture-system dependency owns its separate X0e `.tex` diagnostic. Neither replaces the `gfx` object.
+`info()` returns profile, effective transcode caps, selected `extraMipSkip`, pool keys/targets/capacities, allocation state, fallback pools and program keys. `stats()` reports GPU `allocated` separately from `cpuRetainedBytes`. The CPU total includes destination copies (`cpuBytes`), layer tables (`cpuTableBytes`), queued source mips (`cpuPendingBytes`) and the extra batch parameter rows (`batchParamBytes`). Existing counters retain their meanings. The only diagnostic key directly assigned by XB3 is `window.__hp.gfx.mat={info,stats}`. Its texture-system dependency owns its separate X0e `.tex` diagnostic. Neither replaces the `gfx` object.
 
 ## Attribute feed and mapping
 
@@ -130,9 +130,13 @@ The target, size and mip chain must match exactly. All maps use X0e `pickVariant
 
 If the manifest or any required file in a pool is unpublished, that entire pool is a 4×4 RGBA8 DataArrayTexture with the same program. Token albedo stores sRGB typ; metal-mask alpha stores token metalness; nrao stores neutral XY, roughTyp and AO=1. The library logs once per construction and lists these pools. Empty mask fallback is black (no puddle coverage). Flat slots are additional table columns, not array layers, so they do not add texture capacity.
 
-**Observed r186 limitation:** the requested no-copy destination allocates with `source.dataReady=false`, and Node tests verify the per-mip `copyTextureToTexture(src,dst,null,Vector3(0,0,layer),0,level)` contract. Actual Chromium testing found that the vendored renderer binds compressed arrays but omits `isCompressedArrayTexture` from its later `isDst3D` check. The copy issues a 2D upload and fails. Its format conversion also omits destination colour space. XB3 does not change the vendor: the pool detects these source contracts and uses the specified CPU-backed `addLayerUpdate` fallback on this build. `uploadFallback`, `uploadPath`, and `cpuBytes` expose this cost. X0a must fix and verify both branches before a host accepts no-copy memory claims. CPU-backed arrays retain allocated chain bytes; token arrays retain only their small RGBA8 layers. Tables report their separate `cpuTableBytes`.
+**Observed r186 limitation:** the requested no-copy destination allocates with `source.dataReady=false`, and Node tests verify the per-mip `copyTextureToTexture(src,dst,null,Vector3(0,0,layer),0,level)` contract. Actual Chromium testing found that the vendored renderer binds compressed arrays but omits `isCompressedArrayTexture` from its later `isDst3D` check. The copy issues a 2D upload and fails. Its format conversion also omits destination colour space. XB3 does not change the vendor: the pool detects these source contracts and uses the specified CPU-backed `addLayerUpdate` fallback on this build. `uploadFallback`, `uploadPath`, `cpuBytes` and `cpuRetainedBytes` expose this cost. Pools accept `releaseCpuAfterUpload`; when the selected upload path has copied the layer, the source texture releases its mip data immediately. This option cannot bypass the r186 guard: X0a must fix and verify both branches before a host accepts no-copy memory claims. CPU-backed destination arrays retain their allocated chain bytes; token arrays retain only their small RGBA8 layers. Tables report their separate `cpuTableBytes`.
 
-The HUD `stats.textureBytes` agrees for token arrays, float tables and CPU-backed compressed arrays. For a no-copy compressed array it counts mip 0 × capacity only. XB3's `hudGap` is the missing lower mip chain, exposed per pool. X0b needs an explicit allocated-mip descriptor/count in its counter; it must not rely on nonexistent CPU mip data.
+`createPool({releaseCpuAfterUpload:true})` clears the owned source mip buffers after the entire layer uploads; the library enables this option. Direct pool users default to retaining source data. The CPU layer-update path keeps the destination's full chain for later uploads, and token arrays keep their data for later fills. Neither `cpuBacked:false` nor the release option can override a detected vendor limitation. Upload failure retains the queued source for retry.
+
+X0a hand-off: include `dstTexture.isCompressedArrayTexture` in `copyTextureToTexture`'s `isDst3D` branch and pass `dstTexture.colorSpace` to `utils.convert(dstTexture.format, dstTexture.colorSpace)`, including sRGB colour/decal destinations. Verify compressed and RGBA targets, every mip/layer and source disposal on a real GPU before accepting the copy path. `lib/**` is unchanged by this follow-up.
+
+The HUD `stats.textureBytes` agrees for token arrays, float tables and CPU-backed compressed arrays. For a no-copy compressed array it counts mip 0 × capacity only. XB3's `hudGap` is the missing lower mip chain, exposed per pool. The budget tool counts the full mip chain from the declared dimensions/levels even when mip data is absent. X0b needs an explicit allocated-mip descriptor/count in its counter; it must not rely on nonexistent CPU mip data.
 
 Each colour pair owns an RGBA32F DataTexture, nearest filtered, width `capacity+2` for material pairs (the two flat slots), width `capacity` for decals, height 8. Masks have no layer table. VERTEX-stage `texelFetch` supplies flat varyings; no per-fragment table fetch occurs.
 
@@ -197,8 +201,8 @@ A batch is one InstancedMesh unit quad and one decal-size/target pool. Its first
 ```sh
 node tools/gfx/build_materials.mjs --design <X0e-design> --xd6 <XD6> --out content/gfx
 node tools/gfx/type_buildings.mjs --core --out <evidence>/typing
-node tools/gfx/material_budget.mjs --types <evidence>/typing/types_core.json.gz --out content/gfx --evidence <evidence>
-node --import ./tests/net/register.mjs --test tests/gfx_xb3_*.test.mjs
+node tools/gfx/material_budget.mjs --types <evidence>/typing/types_core.json.gz --residency reduced --out content/gfx --evidence <evidence>
+node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/gfx_ktx2.test.mjs tests/gfx_xb3_*.test.mjs
 node tools/qa/gfx/xb3_probe.mjs --smoke
 node tools/qa/gfx/xb3_probe.mjs --ktx2 <encoded-samples> --out <evidence>
 node tools/qa/gfx/xb3_probe.mjs --cost --ktx2 <encoded-samples> --out <evidence>
@@ -206,62 +210,62 @@ node tools/qa/gfx/xb3_probe.mjs --cost --ktx2 <encoded-samples> --out <evidence>
 
 The builder imports X0e normalized rows and retains its UIDs. It rejects missing visual checks and records every exclusion. The catalogue retains numeric tokens, identifiers and machine-readable decisions only; there are no desc/meaning/label/note fields. A natural-material ID that matches the existing brand scanner is excluded with a hash reference instead of changing its UID or editing the scanner. Exact accepted/refused counts, hashes and all DESIGN review mappings are in `docs/XB3_REPORT.md` and the catalogue's `unmapped`, `ambiguities`, `exclusions`, `wetMapping`, and `paletteFamilies` fields.
 
-Residency uses all standard/d13 views plus golden positions, XB1's actual core types joined back to its core centroids, family texture upper bounds, all referenced XD5 class variants, matching trims and facade decals, the union of XD5 street ground classes, and every mask pool. Capacity is the per-pool maximum across views, times the largest fitting headroom from 1 to 1.25, rounded up to four and limited to 256 layers. The sum of independent pool maxima is intentionally stricter than the single worst view. If 1.0 fails, the tool writes its unchanged capacities and exits 2. The `whatWouldFit` table is diagnostic only; no smaller textures or selection are applied. Current T3–T1 upper bounds exceed the owner budget; see the report before production integration. T0 counts the ground set, leaving kit cards to XB2's own budget.
+Residency uses all standard/d13 views plus golden positions, XB1's actual core types joined back to its core centroids, family texture upper bounds, all referenced XD5 class variants, matching trims and facade decals, the union of XD5 street ground classes, and every mask pool. Capacity is the per-pool maximum across views, times the largest fitting headroom from 1 to 1.25, rounded up to four and limited to 256 layers. `--residency default` preserves the original plan; `--residency reduced` applies one extra mip skip at T3–T1 and leaves T0 unchanged. The generated JSON records the selected option, per-pool caps and `fits`; the runtime reads the same `extraMipSkip` and selects the matching source mip. The sum of independent pool maxima is intentionally stricter than the single worst view. T0 counts the ground set, leaving kit cards to XB2's own budget.
 
-The QA tool serves only local repo/evidence files, creates its own sample-size capacities, and uses one Chromium. Images have no drawn text; legends are JSON. It tests centre texels against X0e's Node decode, all token colours, signed world-axis slope symmetry plus slope response, batch/mesh equality and allocated bytes. Its `?cost=1&passes=N&profile=T3` page path uses full-screen variants and optional timer queries on a host GPU. Software runs only prove the mode executes and omit timing numbers. `fabricMaterial()` is module-local and depends on citygen/game setup; XH1 must compare it in-game. CPU SwiftShader proves composition, not performance or colour accuracy.
+When the original XB1 typing evidence is unavailable, `--from-residency <recorded-plan.json>` reprices its recorded pool maxima. It verifies the available source hashes, preserves the XB1 source hash and labels the inherited view ranking in `replannedFrom`. It does not rerun spatial selection. Every reduced pool retains its original dimensions in `source`, so `--residency default` can restore the original texture sizes. The CLI emits both capability caps and all per-pool capacities, allocated bytes and `fits`.
+
+The QA tool serves only local repo/evidence files, creates its own sample-size capacities, and uses one Chromium. Images have no drawn text; legends are JSON. Contact legends label dry high sun, wet high sun, dry low sun and wet low sun; the black reference is `T*-0.png` (dry high sun). It tests centre texels against X0e's Node decode, all token colours, signed world-axis slope symmetry plus slope response, batch/mesh equality and allocated bytes. Its `?cost=1&passes=N&profile=T3` page path uses full-screen variants and optional timer queries on a host GPU. Software runs only prove the mode executes and omit timing numbers. `fabricMaterial()` is module-local and depends on citygen/game setup; XH1 must compare it in-game. CPU SwiftShader proves composition, not performance or colour accuracy.
 
 REL2/XB11 must add a Pages row covering at least `content/gfx/{materials,material_residency}.json` (and provenance when publishing the ground-rule file). X0e separately requires `content/gfx/textures.json`, decoder WASM and paired KTX2 asset publication. Existing `js/**/*.js` already ships the code. XB3 does not edit the Pages manifest or publish any raster/KTX2.
 
-Open owner items: X0a compressed-array CPU-copy fallback and sRGB target conversion; X0b no-copy HUD chain gap; XB4b cut shadows; XB2/XB4c emit/glow cards; XB4d puddle placement/masks/ripples and windward/leeward wetness; X0d hook supplied by XB2/XB4-H; DESIGN's XD2 HSV tint note conflicts with binding XD5 linear tint; all wet/alias/provenance mismatches; owner choice for the measured residency overshoot. Texture/file identity, release hooks and scene environment must be established before integration. No source art, generated raster or KTX2 is committed by XB3.
+Open owner items: X0a compressed-array destination plus `sRGBColorSpace` in `convert(dstTexture.format, dstTexture.colorSpace)`; X0b no-copy HUD chain gap; XB4b cut shadows; XB2/XB4c emit/glow cards; XB4d puddle placement/masks/ripples and windward/leeward wetness; X0d hook supplied by XB2/XB4-H; DESIGN's XD2 HSV tint note conflicts with binding XD5 linear tint; all wet/alias/provenance mismatches. Texture/file identity, release hooks and scene environment must be established before integration. No source art, generated raster or KTX2 is committed by XB3.
 
 ## Measured capacity plan
 
-The committed plan reserves these layers. Desktop and phone have the same capacities in this run; actual formats/bytes differ. T3–T1 use headroom 1 and exceed the owner byte budget; T0 uses 1.25 and fits. See the report for every pool byte count and the diagnostic mip reduction. No production budget is silently expanded.
+The committed `reduced` plan fits all ten profile/capability combinations. Desktop and phone capacities differ where their format costs allow different headroom. Each table cell below is desktop / phone capacity. Pool keys use the selected mip dimensions; T0 sizes and capacities are unchanged. The report lists allocated bytes, capability caps and `Fits` for every profile.
 
 | Pool | T3 | T2 | T2M | T1 | T0 |
 |---|---|---|---|---|---|
-| albedo:1024x1024 | 204 | 224 | 44 | 0 | 0 |
-| albedo:1024x576 | 16 | 20 | 4 | 0 | 0 |
-| albedo:2048x1152 | 4 | 0 | 0 | 0 | 0 |
-| albedo:2048x2048 | 44 | 0 | 0 | 0 | 0 |
-| albedo:256x144 | 0 | 0 | 0 | 12 | 0 |
-| albedo:256x256 | 0 | 0 | 0 | 52 | 36 |
-| albedo:512x288 | 0 | 0 | 16 | 0 | 0 |
-| albedo:512x512 | 0 | 0 | 168 | 124 | 0 |
-| albedoA:1024x1024 | 80 | 88 | 8 | 0 | 0 |
-| albedoA:2048x2048 | 8 | 0 | 0 | 0 | 0 |
-| albedoA:256x256 | 0 | 0 | 0 | 56 | 0 |
-| albedoA:512x512 | 0 | 0 | 72 | 12 | 0 |
-| decal:albedo:288x512 | 0 | 0 | 16 | 0 | 0 |
-| decal:albedo:576x1024 | 16 | 16 | 0 | 0 | 0 |
-| decal:albedoA:1024x1024 | 40 | 40 | 0 | 0 | 0 |
-| decal:albedoA:1024x576 | 12 | 12 | 0 | 0 | 0 |
-| decal:albedoA:144x256 | 0 | 0 | 0 | 12 | 0 |
-| decal:albedoA:256x144 | 0 | 0 | 0 | 12 | 0 |
-| decal:albedoA:256x256 | 0 | 0 | 0 | 36 | 0 |
-| decal:albedoA:288x512 | 0 | 0 | 12 | 0 | 0 |
-| decal:albedoA:512x288 | 0 | 0 | 12 | 0 | 0 |
-| decal:albedoA:512x512 | 0 | 0 | 40 | 0 | 0 |
-| decal:albedoA:576x1024 | 12 | 12 | 0 | 0 | 0 |
-| mask:128x128 | 0 | 0 | 0 | 0 | 20 |
-| mask:128x72 | 0 | 0 | 0 | 0 | 4 |
-| mask:256x144 | 0 | 0 | 4 | 4 | 0 |
-| mask:256x256 | 0 | 0 | 16 | 16 | 0 |
-| mask:512x288 | 4 | 4 | 0 | 0 | 0 |
-| mask:512x512 | 16 | 16 | 0 | 0 | 0 |
-| nrao:albedo:1024x1024 | 204 | 224 | 44 | 0 | 0 |
-| nrao:albedo:1024x576 | 16 | 20 | 4 | 0 | 0 |
-| nrao:albedo:2048x1152 | 4 | 0 | 0 | 0 | 0 |
-| nrao:albedo:2048x2048 | 44 | 0 | 0 | 0 | 0 |
-| nrao:albedo:256x144 | 0 | 0 | 0 | 12 | 0 |
-| nrao:albedo:256x256 | 0 | 0 | 0 | 52 | 0 |
-| nrao:albedo:512x288 | 0 | 0 | 16 | 0 | 0 |
-| nrao:albedo:512x512 | 0 | 0 | 168 | 124 | 0 |
-| nrao:albedoA:1024x1024 | 80 | 88 | 8 | 0 | 0 |
-| nrao:albedoA:2048x2048 | 8 | 0 | 0 | 0 | 0 |
-| nrao:albedoA:256x256 | 0 | 0 | 0 | 56 | 0 |
-| nrao:albedoA:512x512 | 0 | 0 | 72 | 12 | 0 |
+| albedo:1024x1024 | 48 / 56 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| albedo:1024x576 | 4 / 4 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| albedo:128x128 | 0 / 0 | 0 / 0 | 0 / 0 | 64 / 64 | 0 / 0 |
+| albedo:128x72 | 0 / 0 | 0 / 0 | 0 / 0 | 16 / 16 | 0 / 0 |
+| albedo:256x144 | 0 / 0 | 0 / 0 | 20 / 20 | 0 / 0 | 0 / 0 |
+| albedo:256x256 | 0 / 0 | 0 / 0 | 192 / 208 | 156 / 156 | 36 / 36 |
+| albedo:512x288 | 20 / 20 | 20 / 24 | 4 / 4 | 0 / 0 | 0 / 0 |
+| albedo:512x512 | 212 / 256 | 240 / 256 | 52 / 56 | 0 / 0 | 0 / 0 |
+| albedoA:1024x1024 | 8 / 12 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| albedoA:128x128 | 0 / 0 | 0 / 0 | 0 / 0 | 68 / 68 | 0 / 0 |
+| albedoA:256x256 | 0 / 0 | 0 / 0 | 80 / 88 | 12 / 12 | 0 / 0 |
+| albedoA:512x512 | 84 / 100 | 92 / 108 | 8 / 8 | 0 / 0 | 0 / 0 |
+| decal:albedo:144x256 | 0 / 0 | 0 / 0 | 20 / 20 | 0 / 0 | 0 / 0 |
+| decal:albedo:288x512 | 20 / 20 | 20 / 20 | 0 / 0 | 0 / 0 | 0 / 0 |
+| decal:albedoA:128x128 | 0 / 0 | 0 / 0 | 0 / 0 | 48 / 48 | 0 / 0 |
+| decal:albedoA:128x72 | 0 / 0 | 0 / 0 | 0 / 0 | 16 / 16 | 0 / 0 |
+| decal:albedoA:144x256 | 0 / 0 | 0 / 0 | 12 / 16 | 0 / 0 | 0 / 0 |
+| decal:albedoA:256x144 | 0 / 0 | 0 / 0 | 12 / 16 | 0 / 0 | 0 / 0 |
+| decal:albedoA:256x256 | 0 / 0 | 0 / 0 | 48 / 48 | 0 / 0 | 0 / 0 |
+| decal:albedoA:288x512 | 12 / 16 | 12 / 16 | 0 / 0 | 0 / 0 | 0 / 0 |
+| decal:albedoA:512x288 | 12 / 16 | 12 / 16 | 0 / 0 | 0 / 0 | 0 / 0 |
+| decal:albedoA:512x512 | 40 / 48 | 44 / 48 | 0 / 0 | 0 / 0 | 0 / 0 |
+| decal:albedoA:72x128 | 0 / 0 | 0 / 0 | 0 / 0 | 16 / 16 | 0 / 0 |
+| mask:128x128 | 0 / 0 | 0 / 0 | 20 / 20 | 20 / 20 | 20 / 20 |
+| mask:128x72 | 0 / 0 | 0 / 0 | 4 / 4 | 4 / 4 | 4 / 4 |
+| mask:256x144 | 4 / 4 | 4 / 4 | 0 / 0 | 0 / 0 | 0 / 0 |
+| mask:256x256 | 16 / 20 | 20 / 20 | 0 / 0 | 0 / 0 | 0 / 0 |
+| nrao:albedo:1024x1024 | 48 / 56 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| nrao:albedo:1024x576 | 4 / 4 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| nrao:albedo:128x128 | 0 / 0 | 0 / 0 | 0 / 0 | 64 / 64 | 0 / 0 |
+| nrao:albedo:128x72 | 0 / 0 | 0 / 0 | 0 / 0 | 16 / 16 | 0 / 0 |
+| nrao:albedo:256x144 | 0 / 0 | 0 / 0 | 20 / 20 | 0 / 0 | 0 / 0 |
+| nrao:albedo:256x256 | 0 / 0 | 0 / 0 | 192 / 208 | 156 / 156 | 0 / 0 |
+| nrao:albedo:512x288 | 20 / 20 | 20 / 24 | 4 / 4 | 0 / 0 | 0 / 0 |
+| nrao:albedo:512x512 | 212 / 256 | 240 / 256 | 52 / 56 | 0 / 0 | 0 / 0 |
+| nrao:albedoA:1024x1024 | 8 / 12 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| nrao:albedoA:128x128 | 0 / 0 | 0 / 0 | 0 / 0 | 68 / 68 | 0 / 0 |
+| nrao:albedoA:256x256 | 0 / 0 | 0 / 0 | 80 / 88 | 12 / 12 | 0 / 0 |
+| nrao:albedoA:512x512 | 84 / 100 | 92 / 108 | 8 / 8 | 0 / 0 | 0 / 0 |
 
 The shader clamps non-tiling coordinates to texel centres even though the array sampler repeats. `setInstance` rejects a material/pool/program mismatch when passed a mesh; merged BufferGeometry consumers must enforce that grouping before drawing.
 
-The existing X0e isolation test currently prohibits all consumers of textures/tex_formats; it needs its owner to permit this authorized GFX2 library. XB3 retains direct imports and does not bypass that assertion. The final suite therefore has this explicitly reported new failure.
+The supplied XB3B base already exempts `js/gfx/materials/` from the X0e isolation scan. The required combined KTX2/XB3 command passes on this follow-up; the earlier failure remains recorded as historical evidence in `docs/XB3_REPORT.md`.
