@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import {startServer,FEATURES} from '../../server/src/main.js';
 import {testConfig} from '../../server/test/helpers/client.mjs';
 import {nullLogger} from '../../server/src/log.js';
+import {createBus} from '../../server/src/app.js';
 import * as registry from '../../server/src/game/v2/registry.js';
 import {v2bus} from '../../server/src/game/v2/bus.js';
 import * as npc80 from '../../server/src/game/v2/features/npc80.js';
@@ -12,7 +13,7 @@ const here=new URL('../../server/src/game/v2/features/',import.meta.url);
 function host(){
  const services=new Map(),routes=[],stops=[],timers=new Set();
  const add=(method,p)=>{assert.ok(!routes.some(r=>r[0]===method&&r[1]===p),'duplicate '+p);routes.push([method,p]);};
- return {config:{v2:{enabled:true}},db:{tx(){throw Error('registration_DB_IO');},one(){throw Error('registration_DB_IO');},query(){throw Error('registration_DB_IO');}},log:nullLogger,nowMs:()=>Date.UTC(2026,10,6),bus:{emit(){}},
+ return {config:{v2:{enabled:true}},db:{tx(){throw Error('registration_DB_IO');},one(){throw Error('registration_DB_IO');},query(){throw Error('registration_DB_IO');}},log:nullLogger,nowMs:()=>Date.UTC(2026,10,6),bus:createBus(nullLogger),
   get:n=>{if(!services.has(n))throw Error('missing_service:'+n);return services.get(n);},has:n=>services.has(n),provide:(n,s)=>{assert.ok(!services.has(n));services.set(n,s);},
   onStop:f=>stops.push(f),http:{get:p=>add('GET',p),post:p=>add('POST',p)},
   timers:{every(_ms,name){timers.add(name);let done=false;return ()=>{if(done)return;done=true;timers.delete(name);};}},

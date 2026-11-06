@@ -91,10 +91,60 @@ owns the only additive modifier cap. I1a does not bind server weather.
 
 B1 and downstream gaps: I1b owns eat/ride providers, observers, job families and
 weather/event binding. Only the G7F home daily-cost source exists; no supported
-place/helper/driver sources are invented. The required limit of two additional
-queries per request is not met by the current G11 passive API (see query_budget
-evidence and the I1a report); optimizing that seam needs an owner follow-up.
-R1 allows only the shop_sim wage constant edit in its flag-off consumer graph,
-with the real interior behavior projection checked against BASE. R2 belongs to
+place/helper/driver sources are invented. R2 belongs to
 the client integration. R3 preserves pre-I1 producer effects; V2GATE remains a
 separate prerequisite before a public build may honor `?v2=1`.
+
+### I1aFU (2026-11-06)
+
+G11's optional `readSnapshot(q,id,day)` seam batches the registered G8/G9 cap
+fields, daily earned, both tills and wallet in one SQL statement. G11 still
+merges registered sources and runs `passiveCap`; other source names use their
+original callbacks. The snapshot is read afresh at mutation boundaries, with
+the caller's q. Without injection, all existing G11 reads remain in use.
+`withAccount(q,id,work)` takes the real active-account lock and shares it only
+while work runs on that q; finally removes the marker even after an exception.
+Fleet uses this scope instead of locking the account repeatedly. Receipts,
+ledger, earned/till writes, wallet limits and cap rules retain their owners.
+
+The integrated fleet read batches fleet row, cursor and ordered vehicles into
+one statement. Save compares the persisted fields loaded in that transaction
+and skips unchanged fleet/vehicle/cursor writes. The path without a passive
+port keeps its existing reads/writes and results. No schema or pure-rule edit.
+
+Same query fixture as I1a: one owned car, assigned slot, active driver, real G8
+capacity source with no shops, fixed time, then one hour accrual and collection.
+Counts include every q.one/query/exec and deferred economy write, excluding
+setup and BEGIN/COMMIT:
+
+| Request | Direct G9 | I1a before | I1aFU | Added vs direct |
+| --- | ---: | ---: | ---: | ---: |
+| idle state | 9 | 15 | 5 | -4 |
+| accrue state | 9 | 25 | 11 | +2 |
+| collect | 13 | 26 | 15 | +2 |
+
+Evidence: `/work/evidence/i1afu/{measure_queries.mjs,query_before.json,query_after.json}`.
+The budget regression also checks zero writes on idle polling, rollback-scope
+cleanup and an additional future cap source. G11 tests and pure fleet/services/
+ownership rules remain byte-identical. These are query counts for this fixture;
+they do not certify host throughput or arbitrary multi-day catch-up costs.
+
+R1 pins only non-cap exported definitions in the owned `shop_sim.js`, normalized
+to LF: SHA256 `784e766f543c04b1f58b9f8f16463de0878ef0c090d6edf98cb32dc9bce8679c`.
+`JOB_DAILY_CAP_SOURCES` and `JOB_DAILY_CAP_QUEST_KEY` are excluded. The actual
+SHOP_TYPE_META consumer checks template coverage, counts/budgets, update,
+render-once and disposal across all types/fallbacks, tiers and day/night hours.
+SHOP4_TEMPLATES and scene geometry are not pinned: their owner may change them
+independently. The obsolete whole-scene hash is retired.
+
+Inventory fixtures assert every I1_FEATURES row and discover future rows without
+a file count. G12 uses the real app bus including on/disposal; coordinator safety
+is unchanged. G16's enabled full-FEATURES fixture uses only discovery to register
+Sổ, preserving the 107052B/107053B/JPEG/delete HTTP assertions. V2 unset/0 off
+comparison retains identical route/timer/subscription inventories and HTTP/WS
+bytes; only PONG serverTime bytes [5,13) vary between two BASE controls.
+
+Follow-up acceptance: client 8/8; server 91/93, with only the pre-existing G11FUFU
+ride amount=0 case and its parent failing, reproduced on BASE. No skips or
+cancellations; all 13 I1a server tests pass. The report retains the raw commands,
+query counts, off comparisons and separately classified historical failures.

@@ -22,15 +22,21 @@ test('I1a real registry links every order before listen, inventories legacy owne
    assert.equal(run.app.get('shop4').passive,c.ports.passive);
    assert.ok(I1_FEATURES.every(r=>Object.isFrozen(r)&&Object.isFrozen(r.provides)));
    assert.deepEqual(I1_FEATURES.find(r=>r.name==='origin'),{name:'origin',owner:'G18 via game/quest3_world',provides:['v2origin'],links:false,preWired:true});
-   assert.ok(!rows.some(([name])=>name==='origin'));assert.equal(c.inventory.length,I1_FEATURES.length);
+   assert.ok(!rows.some(([name])=>name==='origin'));
+   const inventory=c.inventory,known=new Set(I1_FEATURES.map(r=>r.name));
+   for(const row of I1_FEATURES)assert.deepEqual(inventory.find(r=>r.name===row.name),row);
+   const future=rows.map(([name])=>name).filter(name=>!known.has(name)).sort();
+   assert.deepEqual(inventory.filter(r=>!known.has(r.name)),future.map(name=>({name,owner:'future feature',provides:[],links:false})));
   }finally{await run.app.stop('i1a');}
   break; // Actual explicit order permutations are exercised below with a fresh real app.
  }
  for(const [index,order]of orders.entries()){
   const {FEATURES}=await import('../src/main.js');const {register}=await import('../src/game/v2/registry.js');
-  const selected=FEATURES.map(([n,m])=>n==='game/v2'?[n,{register:app=>register(app,{features:[...order,['future_i1a',{register(){}}]]})}]:[n,m]);
+  const selected=FEATURES.map(([n,m])=>n==='game/v2'?[n,{register:app=>register(app,{features:[...order,['future_i1a',{register:app=>i1Server(app).ready('future_i1a')}]]})}]:[n,m]);
   const run=await bootTestServer({}, {config:{...testConfig({TRANSPORT:'ws'}),v2:{enabled:true}},features:selected});
-  try{await whenI1Ready(run.app);assert.equal((await fetch(run.game+'/v1/fleet')).status,401);assert.equal((await fetch(run.game+'/v1/services')).status,401);assert.equal(i1Server(run.app).linked,true);}finally{await run.app.stop('i1a-order-'+index);}
+  try{await whenI1Ready(run.app);assert.equal((await fetch(run.game+'/v1/fleet')).status,401);assert.equal((await fetch(run.game+'/v1/services')).status,401);assert.equal(i1Server(run.app).linked,true);
+   assert.deepEqual(i1Server(run.app).inventory.find(r=>r.name==='future_i1a'),{name:'future_i1a',owner:'future feature',provides:[],links:false});
+  }finally{await run.app.stop('i1a-order-'+index);}
  }
 });
 test('I1a coordinator links exactly once before start and inventories future participants without waiting for them',async()=>{

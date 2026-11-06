@@ -434,8 +434,9 @@ test('G16c full FEATURES tuple off: same routes/subscribers/timers, GET404, no p
 });
 
 test('G16c full FEATURES enabled HTTP:107052B accepted,107053B rejected, real JPEG res.send and delete',async()=>{
-  const feature=await api();const config={...testConfig({TRANSPORT:'ws',INVITE_REQUIRED:'false'}),v2:{enabled:true}};
-  const app=await startServer({config,log:nullLogger,ports:{game:0,admin:0},features:[...FEATURES,['api/so',feature]]});
+  const config={...testConfig({TRANSPORT:'ws',INVITE_REQUIRED:'false'}),v2:{enabled:true}};
+  // game/v2 in FEATURES discovers the so adapter and owns registration.
+  const app=await startServer({config,log:nullLogger,ports:{game:0,admin:0},features:FEATURES});
   let id;
   try{
     id=(await app.db.one("INSERT INTO accounts(age_band) VALUES('18+') RETURNING id")).id;

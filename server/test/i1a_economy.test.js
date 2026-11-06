@@ -79,6 +79,48 @@ test('I1a integrated startup refuses nonzero legacy till, and full wallet collec
  assert.equal((await f.db.one("SELECT count(*)::int AS n FROM v2_fleet_receipts WHERE request_id='full_collect'")).n,0);
 });
 
+test('I1a query budget: shared snapshot adds at most two queries and idle state has no writes',async t=>{
+ const f=await fixture(t),start=f.now();
+ createShop4({db:f.db,passive:f.ports.passive,now:f.now}); // Real G8 capacity source, including empty shops.
+ let trace=null;
+ const db={...f.db,tx:work=>f.db.tx(q=>work({...q,...Object.fromEntries(['one','query','exec'].map(method=>[method,async(sql,args)=>{
+  trace?.push(sql);return q[method](sql,args);
+ }]))}))};
+ const measured={};
+ let integratedId;
+ for(const integrated of [false,true]){
+  f.setNow(start);const id=await owner(f);if(integrated)integratedId=id;
+  const fleet=createFleet({db,now:f.now,...(integrated?{passive:f.ports.passive}:{})});
+  for(const [i,body]of [{action:'licence'},{action:'buy',kind:'car'},{action:'assign',vehicleId:'vehicle.1',slot:1},{action:'driver_hire',vehicleId:'vehicle.1'}].entries())await fleet.transact(id,{...body,requestId:'budget_setup_'+i});
+  const rows={};
+  for(const name of ['idle','accrue','collect']){
+   if(name==='accrue')f.setNow(f.now()+3600000);
+   trace=[];const result=name==='collect'?await fleet.transact(id,{action:'collect',requestId:'budget_collect'}):await fleet.state(id);
+   rows[name]={queries:trace.length,till:name==='collect'?result.amount:result.till};
+   if(integrated&&name==='idle')assert.ok(trace.every(sql=>!/^\s*(INSERT|UPDATE|DELETE)/i.test(sql)),'idle poll must not write unchanged fleet/cursor');
+   trace=null;
+  }
+  measured[integrated?'integrated':'legacy']=rows;
+ }
+ for(const name of ['idle','accrue','collect']){
+  assert.ok(measured.integrated[name].queries<=measured.legacy[name].queries+2,name+': '+JSON.stringify(measured));
+  assert.equal(measured.integrated[name].till,measured.legacy[name].till);
+ }
+ t.diagnostic(JSON.stringify(measured));
+ // A thrown scope must release its lock marker, even within the same q.
+ const p=f.ports.passive;
+ await f.db.tx(async q=>{
+  await assert.rejects(p.withAccount(q,integratedId,async()=>{throw Error('scope_failure');}),/scope_failure/);
+  await q.query("UPDATE accounts SET status='banned' WHERE id=$1",[integratedId]);
+  await assert.rejects(p.load(q,integratedId),/account_unavailable/);
+  await q.query("UPDATE accounts SET status='active' WHERE id=$1",[integratedId]);
+ });
+ const before=await f.db.tx(q=>p.load(q,integratedId));
+ // Even names inherited from Object.prototype remain ordinary source names.
+ p.registerCapSource('toString',async()=>({fleet:[{kind:'motorbike',active:true,npcDriver:true}]}));
+ assert.equal((await f.db.tx(q=>p.load(q,integratedId))).cap,before.cap+loadFleetTables().fleet.rows.find(r=>r.id==='motorbike').passivePerDay);
+});
+
 test('I1a fleet rental uses real G11 quote, lease, passive cap and transactional rollback',async t=>{
  const f=await fixture(t),seller=await owner(f),buyer=await owner(f),other=await owner(f),tables=loadTables(),p=f.ports.passive;
  for(const id of [seller,buyer,other])await f.db.query("INSERT INTO identities(account_id,provider,subject) VALUES($1,'device',$2)",[id,'i1:'+id]);
