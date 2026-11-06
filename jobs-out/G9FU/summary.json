@@ -7,8 +7,8 @@
     "js/device.js": "30d2824490222e8a17e37357132a77090b31fc12fce3dbcc2854cc8e7763c4db",
     "js/shared/economy.js": "bcec9389fabafdfaa86568518821ebd1a04c3c55abb393ac41a747e536e45fe4"
   },
-  "job": "G9FUFUFUFUFUFU",
-  "recordedAt": "2026-11-06T01:08:54.582307+00:00",
+  "job": "G9FUFUFUFUFUFUFU",
+  "recordedAt": "2026-11-06T01:31:01.524843+00:00",
   "status": "PARTIAL",
   "gpu": {
     "status": "PARTIAL",
@@ -21,32 +21,24 @@
       "gpu/tier2-v2off.png",
       "gpu/tier2-v2on.png"
     ],
-    "missingDevices": [
-      "/dev/dri",
-      "/dev/nvidia0",
-      "/dev/nvidiactl"
-    ],
-    "missingInputs": [
-      "assets/lechan.glb",
-      "assets_lite/lechan.glb",
-      "audit/herokit_keep_v1.json"
-    ],
+    "reason": "HOST-ONLY per task; GPU proof is for Claude/owner on the host, with assets/lechan.glb from assets-storage and the other documented host inputs. No input check, gpulock, GPU/software driver or diag attempted in this box job.",
+    "preflight": {
+      "status": "NOT_RUN",
+      "reason": "HOST-ONLY; not attempted in hp-box"
+    },
     "diag": {
       "status": "NOT_RUN",
-      "reason": "GPU devices, full/lite Le Chan GLBs and herokit fixture unavailable; no host execution path in hp-box."
+      "reason": "HOST-ONLY; not attempted in hp-box"
     },
     "hostCommands": "docs/G9FU_GPU.md",
-    "driverSyntax": "PASS",
-    "visualReview": null,
-    "preflight": "/work/evidence/G9FUFUFUFUFUFU/gpu/preflight-result.json",
-    "syntaxEvidence": "/work/evidence/G9FUFUFUFUFUFU/gpu/syntax.json",
-    "preflightCommand": "node tools/qa/gpulock.mjs run --gpu dgpu -- node /work/evidence/G9FUFUFUFUFUFU/gpu/host-inputs.mjs",
-    "preflightExitCode": 1,
-    "preflightLog": "/work/evidence/G9FUFUFUFUFUFU/gpu/preflight.log"
+    "visualReview": null
   },
   "phone": {
     "status": "PASS",
-    "command": "CHROME_PATH=/usr/bin/chromium G9_PHONE_OUT=/work/evidence/G9FUFUFUFUFUFU/candidate/phone node --test --test-reporter=tap tests/v2/g9_phone.test.mjs",
+    "source": "box-run",
+    "executed": true,
+    "environment": "hp-box (DOM-only)",
+    "command": "CHROME_PATH=/usr/bin/chromium PW_PATH=/usr/local/lib/node_modules/playwright-core/index.mjs G9_PHONE_OUT=/work/evidence/G9FUFUFUFUFUFUFU/candidate/phone node --test --test-reporter=tap tests/v2/g9_phone.test.mjs",
     "browser": "156.0.8078.73",
     "chromePath": "/usr/bin/chromium",
     "tests": {
@@ -54,9 +46,15 @@
       "fail": 0,
       "skip": 0
     },
+    "exitCode": 0,
     "combinations": 8,
     "contrastThreshold": 4.5,
     "minContrast": 5.231093864655697,
+    "minContrastByTheme": {
+      "day": 5.231093864655697,
+      "night": 5.615632711440831
+    },
+    "contrastSamples": 960,
     "records": [
       {
         "name": "390-vi-day",
@@ -79,7 +77,7 @@
         "pageErrors": 0,
         "consoleErrors": 0,
         "failedRequests": 0,
-        "screenshot": "/work/evidence/G9FUFUFUFUFUFU/candidate/phone/390-vi-day.png"
+        "screenshot": "/work/evidence/G9FUFUFUFUFUFUFU/candidate/phone/390-vi-day.png"
       },
       {
         "name": "390-vi-night",
@@ -102,7 +100,7 @@
         "pageErrors": 0,
         "consoleErrors": 0,
         "failedRequests": 0,
-        "screenshot": "/work/evidence/G9FUFUFUFUFUFU/candidate/phone/390-vi-night.png"
+        "screenshot": "/work/evidence/G9FUFUFUFUFUFUFU/candidate/phone/390-vi-night.png"
       },
       {
         "name": "390-en-day",
@@ -125,7 +123,7 @@
         "pageErrors": 0,
         "consoleErrors": 0,
         "failedRequests": 0,
-        "screenshot": "/work/evidence/G9FUFUFUFUFUFU/candidate/phone/390-en-day.png"
+        "screenshot": "/work/evidence/G9FUFUFUFUFUFUFU/candidate/phone/390-en-day.png"
       },
       {
         "name": "390-en-night",
@@ -148,7 +146,7 @@
         "pageErrors": 0,
         "consoleErrors": 0,
         "failedRequests": 0,
-        "screenshot": "/work/evidence/G9FUFUFUFUFUFU/candidate/phone/390-en-night.png"
+        "screenshot": "/work/evidence/G9FUFUFUFUFUFUFU/candidate/phone/390-en-night.png"
       },
       {
         "name": "960-vi-day",
@@ -171,7 +169,7 @@
         "pageErrors": 0,
         "consoleErrors": 0,
         "failedRequests": 0,
-        "screenshot": "/work/evidence/G9FUFUFUFUFUFU/candidate/phone/960-vi-day.png"
+        "screenshot": "/work/evidence/G9FUFUFUFUFUFUFU/candidate/phone/960-vi-day.png"
       },
       {
         "name": "960-vi-night",
@@ -194,7 +192,7 @@
         "pageErrors": 0,
         "consoleErrors": 0,
         "failedRequests": 0,
-        "screenshot": "/work/evidence/G9FUFUFUFUFUFU/candidate/phone/960-vi-night.png"
+        "screenshot": "/work/evidence/G9FUFUFUFUFUFUFU/candidate/phone/960-vi-night.png"
       },
       {
         "name": "960-en-day",
@@ -217,7 +215,7 @@
         "pageErrors": 0,
         "consoleErrors": 0,
         "failedRequests": 0,
-        "screenshot": "/work/evidence/G9FUFUFUFUFUFU/candidate/phone/960-en-day.png"
+        "screenshot": "/work/evidence/G9FUFUFUFUFUFUFU/candidate/phone/960-en-day.png"
       },
       {
         "name": "960-en-night",
@@ -240,19 +238,12 @@
         "pageErrors": 0,
         "consoleErrors": 0,
         "failedRequests": 0,
-        "screenshot": "/work/evidence/G9FUFUFUFUFUFU/candidate/phone/960-en-night.png"
+        "screenshot": "/work/evidence/G9FUFUFUFUFUFUFU/candidate/phone/960-en-night.png"
       }
     ],
-    "evidence": "/work/evidence/G9FUFUFUFUFUFU/candidate/phone/summary.json",
-    "log": "/work/evidence/G9FUFUFUFUFUFU/candidate/phone-test.tap",
-    "scope": "Isolated production Fleet app/CSS with real local SoloStore, wallet and fleet reducer; DOM-only, no world or online claim.",
-    "environment": "hp-box (DOM-only)",
-    "exitCode": 0,
-    "minContrastByTheme": {
-      "day": 5.231093864655697,
-      "night": 5.615632711440831
-    },
-    "contrastSamples": 960,
+    "evidence": "/work/evidence/G9FUFUFUFUFUFUFU/candidate/phone/summary.json",
+    "log": "/work/evidence/G9FUFUFUFUFUFUFU/candidate/phone-test.tap",
+    "scope": "Isolated production Fleet app/CSS with real SoloStore, wallet and fleet reducer; DOM-only, no world, online or hardware claim.",
     "shell": {
       "ok": true,
       "combinations": 8,
@@ -263,7 +254,7 @@
       },
       "errors": 0,
       "failedRequests": 0,
-      "evidence": "/work/evidence/G9FUFUFUFUFUFU/candidate/phone/summary.json"
+      "evidence": "/work/evidence/G9FUFUFUFUFUFUFU/candidate/phone/summary.json"
     },
     "populatedDesktop": {
       "name": "960x720-vi-day-populated",
@@ -278,7 +269,204 @@
       "contrast": {
         "checked": 39,
         "min": 5.231093864655697,
-        "failures": []
+        "failures": [],
+        "samples": [
+          {
+            "text": "Đội xe",
+            "disabled": false,
+            "ratio": 15.444177061727276
+          },
+          {
+            "text": "Đã lưu.",
+            "disabled": false,
+            "ratio": 14.07301917557626
+          },
+          {
+            "text": "Tải lại",
+            "disabled": false,
+            "ratio": 15.709742357334402
+          },
+          {
+            "text": "Tiền trong ví",
+            "disabled": false,
+            "ratio": 6.111180444226753
+          },
+          {
+            "text": "43.780.000 đ",
+            "disabled": false,
+            "ratio": 15.444177061727276
+          },
+          {
+            "text": "Đã có giấy phép đội xe",
+            "disabled": false,
+            "ratio": 6.111180444226753
+          },
+          {
+            "text": "Ô đội xe: 2 / 4",
+            "disabled": false,
+            "ratio": 15.444177061727276
+          },
+          {
+            "text": "Tiền trong két",
+            "disabled": false,
+            "ratio": 6.55540560121883
+          },
+          {
+            "text": "0 đ",
+            "disabled": false,
+            "ratio": 16.56682301245199
+          },
+          {
+            "text": "Trần thụ động mỗi ngày",
+            "disabled": false,
+            "ratio": 6.55540560121883
+          },
+          {
+            "text": "20.000 đ",
+            "disabled": false,
+            "ratio": 16.56682301245199
+          },
+          {
+            "text": "Đã vào két hôm nay",
+            "disabled": false,
+            "ratio": 6.55540560121883
+          },
+          {
+            "text": "10.000 đ",
+            "disabled": false,
+            "ratio": 16.56682301245199
+          },
+          {
+            "text": "Thu tiền",
+            "disabled": true,
+            "ratio": 5.829445571457787
+          },
+          {
+            "text": "Xe của bạn",
+            "disabled": false,
+            "ratio": 15.444177061727276
+          },
+          {
+            "text": "Thuê lái trả trước 24 giờ. Hết hạn có thể thuê tiếp.",
+            "disabled": false,
+            "ratio": 6.111180444226753
+          },
+          {
+            "text": "Xe máy · Khá",
+            "disabled": false,
+            "ratio": 16.56682301245199
+          },
+          {
+            "text": "Ô đội xe 1 · Lái xe đến: 17:00 6/11",
+            "disabled": false,
+            "ratio": 6.55540560121883
+          },
+          {
+            "text": "Cho lái nghỉ",
+            "disabled": false,
+            "ratio": 15.709742357334402
+          },
+          {
+            "text": "Nâng tầng · VIP · 1.500.000 đ",
+            "disabled": false,
+            "ratio": 5.231093864655697
+          },
+          {
+            "text": "Ô tô · Thường",
+            "disabled": false,
+            "ratio": 16.56682301245199
+          },
+          {
+            "text": "Ô đội xe 2",
+            "disabled": false,
+            "ratio": 6.55540560121883
+          },
+          {
+            "text": "Thuê lái 24 giờ · 30.000 đ",
+            "disabled": false,
+            "ratio": 15.709742357334402
+          },
+          {
+            "text": "Cất xe",
+            "disabled": false,
+            "ratio": 15.709742357334402
+          },
+          {
+            "text": "Nâng tầng · Khá · 900.000 đ",
+            "disabled": false,
+            "ratio": 5.231093864655697
+          },
+          {
+            "text": "Xe tải nhỏ · Thường",
+            "disabled": false,
+            "ratio": 16.56682301245199
+          },
+          {
+            "text": "Trong kho",
+            "disabled": false,
+            "ratio": 6.55540560121883
+          },
+          {
+            "text": "Xếp vào ô",
+            "disabled": false,
+            "ratio": 16.56682301245199
+          },
+          {
+            "text": "Xếp vào ô",
+            "disabled": false,
+            "ratio": 15.709742357334402
+          },
+          {
+            "text": "Nâng tầng · Khá · 900.000 đ",
+            "disabled": false,
+            "ratio": 5.231093864655697
+          },
+          {
+            "text": "Mua xe",
+            "disabled": false,
+            "ratio": 15.444177061727276
+          },
+          {
+            "text": "Xe máy",
+            "disabled": false,
+            "ratio": 16.56682301245199
+          },
+          {
+            "text": "Mua xe · 400.000 đ",
+            "disabled": false,
+            "ratio": 5.231093864655697
+          },
+          {
+            "text": "Ô tô",
+            "disabled": false,
+            "ratio": 16.56682301245199
+          },
+          {
+            "text": "Mua xe · 400.000 đ",
+            "disabled": false,
+            "ratio": 5.231093864655697
+          },
+          {
+            "text": "Xe ba gác",
+            "disabled": false,
+            "ratio": 16.56682301245199
+          },
+          {
+            "text": "Mua xe · 600.000 đ",
+            "disabled": false,
+            "ratio": 5.231093864655697
+          },
+          {
+            "text": "Xe tải nhỏ",
+            "disabled": false,
+            "ratio": 16.56682301245199
+          },
+          {
+            "text": "Mua xe · 3.500.000 đ",
+            "disabled": false,
+            "ratio": 5.231093864655697
+          }
+        ]
       },
       "top": {
         "phone": {
@@ -398,29 +586,100 @@
           "height": 720
         }
       },
-      "screenshot": "/work/evidence/G9FUFUFUFUFUFU/candidate/phone/960x720-vi-day-populated.png",
+      "screenshot": "/work/evidence/G9FUFUFUFUFUFUFU/candidate/phone/960x720-vi-day-populated.png",
       "visualReview": {
         "inspected": true,
         "phoneBoundsVisible": true,
         "disabledCollectNeutralBorder": true,
         "disabledCollectGlow": false,
-        "reviewedAt": "2026-11-06T01:08:54.582307+00:00"
+        "reviewedAt": "2026-11-06T01:31:01.524843+00:00"
+      }
+    },
+    "computedStyles": {
+      "status": "PASS",
+      "combinations": 8,
+      "widths": [
+        390,
+        600,
+        601,
+        960
+      ],
+      "themes": [
+        "day",
+        "night"
+      ],
+      "neutralDisabledTill": true,
+      "unchangedEnabledCollect": true,
+      "unchangedPrimaryUpgrade": true,
+      "evidence": "/work/evidence/G9FUFUFUFUFUFUFU/computed-styles.json"
+    },
+    "baselines": {
+      "mobile": {
+        "status": "AWAITING_OWNER_APPROVAL",
+        "journeyFrames": 4,
+        "shellFrames": 24,
+        "manifest": "/work/evidence/G9FUFUFUFUFUFUFU/new-baselines-390.json",
+        "report": "docs/G9FUFUFUFUFUFUFU_REPORT.md"
+      },
+      "desktop": {
+        "status": "RETAINED",
+        "frames": 5,
+        "replacementProposed": false,
+        "manifest": "/work/evidence/G9FUFUFUFUFUFUFU/retained-baselines-960.json"
       }
     },
     "byteParity": {
-      "status": "PASS",
+      "status": "RECORDED",
       "frames390": 28,
-      "identical390": 28,
+      "identical390": 24,
+      "changed390": [
+        "390-en-day.png",
+        "390-en-night.png",
+        "390-vi-day.png",
+        "390-vi-night.png"
+      ],
+      "frames960": 5,
+      "identical960": 4,
       "allFrames": 33,
       "allIdentical": 28,
       "changedDesktopFrames": [
-        "960-en-day.png",
-        "960-en-night.png",
-        "960-vi-day.png",
-        "960-vi-night.png",
-        "960x720-vi-day-populated.png"
+        "960-en-day.png"
       ],
-      "evidence": "/work/evidence/G9FUFUFUFUFUFU/390-byte-parity.json"
+      "desktopDifference": {
+        "pixels": 26,
+        "maxChannelDelta": 2,
+        "bounds": {
+          "x0": 314,
+          "y0": 77,
+          "x1": 645,
+          "y1": 79
+        },
+        "location": "Saved status border, outside the till",
+        "cause": "Undetermined between independent runs; all original/repeated images retained"
+      },
+      "evidence": "/work/evidence/G9FUFUFUFUFUFUFU/frame-parity.json",
+      "pixelEvidence": "/work/evidence/G9FUFUFUFUFUFUFU/pixel-diff.json",
+      "repeatEvidence": [
+        "/work/evidence/G9FUFUFUFUFUFUFU/frame-parity-repeat.json",
+        "/work/evidence/G9FUFUFUFUFUFUFU/frame-parity-baseline-repeat.json"
+      ]
+    },
+    "controlledDesktop": {
+      "status": "PASS",
+      "source": "box-run",
+      "method": "Same frozen page/state/viewport; baseline stylesheet replaced in place with candidate CSS. Original independent-run captures remain intact.",
+      "viewport": {
+        "width": 960,
+        "height": 540
+      },
+      "lang": "en",
+      "theme": "day",
+      "identical": true,
+      "baselineSha256": "9421dee5e8764ed3599e6dad5a5f5785544eb9cbbcba3ecba8726a0942b62c5e",
+      "candidateSha256": "9421dee5e8764ed3599e6dad5a5f5785544eb9cbbcba3ecba8726a0942b62c5e",
+      "errors": [],
+      "requests": [],
+      "evidence": "/work/evidence/G9FUFUFUFUFUFUFU/controlled-desktop/summary.json"
     },
     "host": {
       "status": "NOT_RUN",
@@ -433,27 +692,26 @@
       "chromePath": null,
       "browser": null,
       "rawEvidence": null,
-      "reason": "No host execution path in the isolated hp-box; /usr/bin/chromium is the box browser. The 4/4 local run is recorded in phone with source box-run.",
-      "previousResult": "/work/evidence/G9FUFUFUFUFUFU/baseline/jobs-out-summary.json",
+      "reason": "HOST-ONLY per task: Claude/owner must run g9_phone on the host and record source host-run. This job runs only box DOM QA; no host attempt is authorized in hp-box.",
+      "previousResult": "/work/evidence/G9FUFUFUFUFUFUFU/baseline/jobs-out-summary.json",
       "hostCommands": "docs/G9FU_GPU.md"
-    },
-    "executed": true,
-    "source": "box-run"
+    }
   },
   "runner": {
     "path": "tools/qa/g9_phone.mjs",
     "missingChromePath": "exit 1 before Playwright resolution; regression test passed",
     "invalidChromePath": "rejected by absolute-file/executable validation"
   },
-  "evidence": "/work/evidence/G9FUFUFUFUFUFU",
+  "evidence": "/work/evidence/G9FUFUFUFUFUFUFU",
   "phoneSourceHashes": {
-    "css/ui3/apps4.css": "dd92de0fc9d757ce8598ce17dd394ece923fbbcc4ea676df34d1ab423f5b8cd5",
+    "css/ui3/apps4.css": "e0a9e0d32f16ae2927ce5672f672dc674c5f3b4609353b6d5a60a3059d043e85",
     "tools/qa/g9_phone.mjs": "0cd8b939f96b0b7f7204177f30ed3a3bc173daf709cd7c8333c057dedb02d0f1",
     "tools/qa/g9_phone.html": "f343c9a01e6a5c6b8b615cf0f712541dff238eee55c1592ccb3b90bba8a071c6",
     "tests/v2/g9_phone.test.mjs": "cb9d038079bbaf3bdc61ae5ae074f858d20a36a20c168a6a0f671986331a9d6c",
-    "docs/G9FU_GPU.md": "3674eb30bbbbc67cf581c85229ad0f2b48ee28ecb772552cd5280f9c092bc79f"
+    "tests/v2/fixtures/g9_phone.html": "6e1da1643d104379d4c487e6c784f96d81b509ca7783c4bb8f47beffdf15e3c9",
+    "docs/G9FU_GPU.md": "a3343996c216346264a77a4b4fb0dec6e629821d1cbd2462698fefa9ac6d3ac7"
   },
-  "baseline": "51a0aac84144db714254747e044a62f3bebb06bb",
+  "baseline": "14d8490a821aaaf34d58302c8da87b39a10e450c",
   "softwareRecords": [
     {
       "name": "tier0-v2off",
@@ -601,11 +859,11 @@
     "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ [\n+   'tier0-v2off: WebGL/fixture initialization failed',\n+   'tier0-v2on: WebGL/fixture initialization failed',\n+   'tier2-v2off: WebGL/fixture initialization failed',\n+   'tier2-v2on: WebGL/fixture initialization failed'\n+ ]\n- []\n"
   ],
   "previousRecord": {
-    "job": "G9FUFUFUFUFU",
-    "recordedAt": "2026-11-06T00:54:59.537Z",
-    "baseline": "20a6afb57f4954c02be622add288cbf779508fa0",
-    "evidence": "/work/evidence/G9FUFUFUFUFU",
-    "summary": "/work/evidence/G9FUFUFUFUFUFU/baseline/jobs-out-summary.json"
+    "job": "G9FUFUFUFUFUFU",
+    "recordedAt": "2026-11-06T01:08:54.582307+00:00",
+    "baseline": "51a0aac84144db714254747e044a62f3bebb06bb",
+    "evidence": "/work/evidence/G9FUFUFUFUFUFU",
+    "summary": "/work/evidence/G9FUFUFUFUFUFUFU/baseline/jobs-out-summary.json"
   },
-  "historicalAttemptNote": "Existing root records/failures and softwareRecords/softwareFailures are retained from earlier GPU/software attempts. This follow-up ran the documented input check under gpulock (exit 1: missing GLBs) and the phone suite in hp-box; GPU driver, diag and host phone were not run. The previous reviewer-reported host result is preserved in previousRecord.summary."
+  "historicalAttemptNote": "Root records/failures and softwareRecords/softwareFailures are retained from earlier attempts, and previousRecord.summary preserves the previous preflight and reviewer history. This follow-up attempted no host/GPU/preflight/diag/software-driver work: all such work is HOST-ONLY. Current phone results come from hp-box with source box-run; phone.host remains NOT_RUN/source not-run."
 }

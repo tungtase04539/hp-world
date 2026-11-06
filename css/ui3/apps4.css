@@ -20,8 +20,8 @@
 .u3-apps4-fleet .a4-fleet-stat dd{margin:0 0 0 auto;color:var(--ink);font:var(--data-m-weight) var(--data-m-size)/var(--data-m-line) var(--font-data);font-variant-numeric:tabular-nums;white-space:nowrap}
 #phone .u3-apps4-fleet h4{margin:0 0 var(--space-1);font:600 var(--body-s-size)/var(--body-s-line) var(--font-ui);color:var(--ink)}
 #phone .u3-apps4-fleet .a4-fleet-meta{color:var(--ink-2);font-size:var(--label-size);line-height:var(--label-line);overflow-wrap:anywhere}
-/* Quiet the desktop empty till while preserving the approved mobile frames. */
-@media(min-width:601px){#phone .u3-apps4-fleet .a4-fleet-till .a4-primary:disabled{border-color:var(--line);box-shadow:none}}
+/* Quiet the empty till at every viewport width. */
+#phone .u3-apps4-fleet .a4-fleet-till .a4-primary:disabled{border-color:var(--line);box-shadow:none}
 #phone .u3-apps4 .pc-field{display:flex;flex-direction:column;gap:var(--space-2);margin:var(--space-3) 0;color:var(--ink);font-size:var(--body-s-size)}
 #phone .u3-apps4 .pc-input,#phone .u3-apps4 select,#phone .u3-apps4 input:not([type=radio]):not([type=checkbox]):not([type=range]){display:block;min-height:44px;width:100%;max-width:100%;padding:var(--space-2) var(--space-3);border:1px solid var(--ink-2);border-radius:var(--radius-key);background:var(--bg);color:var(--ink);font:inherit}
 .a4-section{display:flex;flex-direction:column;gap:var(--space-2);margin-top:var(--space-2)}
