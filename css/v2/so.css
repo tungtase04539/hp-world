@@ -29,7 +29,7 @@
 .so16-entry-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;align-items:start}
 .so16-grid-space{grid-column:1/-1;min-height:0;pointer-events:none}.so16-grid-space:empty{line-height:0;margin:0}
 .so16 button.so16-entry{padding:0;min-width:0;width:100%;border:0;border-radius:16px;background:transparent;text-align:left;cursor:pointer;color:inherit;font:inherit}
-.so16-entry strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;line-height:16px;min-height:32px;margin-top:4px}
+.so16-entry strong{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;line-height:16px;min-height:32px;margin-top:4px}
 .so16-entry small{display:block;font-size:11px;line-height:16px;padding-top:2px;margin-top:3px}
 .so16-art,.so16-silhouette{position:relative;aspect-ratio:1;border-radius:16px;overflow:hidden;width:100%;background:var(--fill-quiet,#eee8dc)}
 .so16-silhouette{display:flex;align-items:center;justify-content:center;color:var(--ink-2,#665b50)}

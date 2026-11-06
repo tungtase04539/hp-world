@@ -47,12 +47,22 @@ const checkinSites = {
   binh_bridge: ['binhbridge', 'K4'],
 };
 const expectedKites = {
+  // D2 icons.json names kite-canh-cop exactly this way; D5 adds no alternate name.
   canh_cop: ['Diều cánh cốp', 'Classic wing kite', 'kite-canh-cop'],
   buom: ['Diều bướm', 'Butterfly kite', 'kite-buom'],
   ca_chep: ['Diều cá chép', 'Carp kite', 'kite-ca-chep'],
   sao: ['Diều sáo', 'Flute kite', 'kite-sao'],
   con_cua: ['Diều con cua', 'Crab kite', 'kite-con-cua'],
   hai_au: ['Diều hải âu', 'Seagull kite', 'kite-hai-au'],
+};
+// Visible details from D2 glyphs; crab/seagull tails and colours come from D5.
+const kiteDetails = {
+  canh_cop: [/đuôi ngắn/u, /short.*tail/u],
+  buom: [/cánh trên.*cánh dưới/u, /upper wings.*lower pair/u],
+  ca_chep: [/mắt tròn.*đuôi chẻ/iu, /round eye.*forked tail/iu],
+  sao: [/ống sáo.*ba lỗ/iu, /flute.*three.*holes/u],
+  con_cua: [/hai dải đuôi đỏ/iu, /two red tails/iu],
+  hai_au: [/đuôi.*xám.*trắng ngà/iu, /gray and ivory.*tail/iu],
 };
 const keysAre = (object, keys) => {
   assert.ok(object && typeof object === 'object' && !Array.isArray(object));
@@ -174,10 +184,12 @@ test('G16b bilingual briefs disclose every declared scoring condition', () => {
   };
   const weather = { any: ['mọi thời tiết', 'any weather'], mua: ['trời mưa', 'rain'], kho: ['trời khô', 'dry weather'] };
   for (const mission of missions) {
-    assert.ok([...mission.brief.vi].length <= 140, `${mission.id}: VI brief too long`);
     for (const [index, language] of ['vi', 'en'].entries()) {
       const brief = mission.brief[language];
+      assert.ok([...brief].length <= 140, `${mission.id}: ${language} brief too long`);
       assert.ok(brief.includes(sizes[mission.size]), `${mission.id}: ${language} size`);
+      assert.match(brief, language === 'vi' ? /(?:cao \d+-\d+% khung|\d+-\d+% chiều cao khung)/u : /\d+-\d+% (?:of )?frame height/u, `${mission.id}: ${language} frame height`);
+      assert.match(brief, language === 'vi' ? /(?:thử|gợi ý) .+/iu : /try .+/iu, `${mission.id}: ${language} optional scene cue`);
       assert.ok(brief.includes(hours[mission.hours][index]), `${mission.id}: ${language} hours`);
       assert.ok(brief.includes(weather[mission.weather][index]), `${mission.id}: ${language} weather`);
       const level = mission.level
@@ -186,6 +198,42 @@ test('G16b bilingual briefs disclose every declared scoring condition', () => {
       assert.ok(brief.includes(level), `${mission.id}: ${language} level`);
     }
   }
+});
+
+test('G16b mission titles identify framing and previously vague subjects in both languages', () => {
+  const { missions } = readAuthored('missions_src');
+  const framing = {
+    small: [/khung xa|từ xa|toàn cảnh/u, /distant|from afar|wide view/u],
+    medium: [/khung vừa|trung cảnh/u, /medium|midrange/u],
+    large: [/cận cảnh|khung gần/u, /close|tight view/u],
+  };
+  for (const mission of missions) {
+    for (const [index, language] of ['vi', 'en'].entries()) {
+      assert.match(mission.title[language], framing[mission.size][index], `${mission.id}: ${language} title framing`);
+    }
+  }
+  for (const [id, subject] of Object.entries({
+    rap_thang_tam: 'Rạp Tháng Tám', cang_rong: 'Cảng Hoàng Diệu', ga_khoanh_troi: 'Ga Hải Phòng',
+    ben_do_goc_xa: 'Bến Bính', dinh_hang_kenh_xa: 'Đình Hàng Kênh',
+  })) {
+    const mission = missions.find((row) => row.id === `so.photos.m_${id}`);
+    for (const language of ['vi', 'en']) assert.ok(mission.title[language].includes(subject), `${id}: ${language} title subject`);
+  }
+});
+
+test('G16b hall and lake briefs explain a plausible viewpoint for the fixed frame bands', () => {
+  const { missions } = readAuthored('missions_src');
+  const hall = missions.find((row) => row.id === 'so.photos.m_chua_du_hang_mua');
+  assert.deepEqual(hall.subject, { kind: 'cong_trinh', ref: 'ct34' });
+  assert.equal(hall.size, 'small');
+  assert.match(hall.brief.vi, /lùi ra sân.*chính điện Chùa Dư Hàng/u);
+  assert.match(hall.brief.en, /back into the courtyard.*Chùa Dư Hàng main hall/u);
+  const lake = missions.find((row) => row.id === 'so.photos.m_tam_bac_night');
+  assert.deepEqual(lake.subject, { kind: 'checkin', ref: 'tam_bac_night' });
+  assert.equal(lake.size, 'large');
+  assert.equal(lake.level, true);
+  assert.match(lake.brief.vi, /hồ Tam Bạc.*chếch từ bờ xuống nước/iu);
+  assert.match(lake.brief.en, /Hồ Tam Bạc.*downward shore view/u);
 });
 
 test('G16b adds the six exact D2 kite identities without changing the base quota', () => {
@@ -203,6 +251,9 @@ test('G16b adds the six exact D2 kite identities without changing the base quota
     assert.equal(row.title.vi, identity[0]);
     assert.equal(row.title.en, identity[1]);
     assert.match(identity[2], /^kite-/);
+    for (const [index, language] of ['vi', 'en'].entries()) {
+      assert.match(row.body[language], kiteDetails[row.id.slice('so.dieu.dkx_'.length)][index], `${row.id}: ${language} visual detail`);
+    }
   }
   const flute = data.rows.find((row) => row.id === 'so.dieu.dkx_sao');
   assert.match(flute.body.vi, /sáo/);
@@ -229,4 +280,16 @@ test('G16b titles supply exactly three bilingual place-milestone names and bodie
   }
   assert.equal(new Set(data.rows.map((row) => row.title.vi)).size, 3);
   assert.equal(new Set(data.rows.map((row) => row.title.en)).size, 3);
+});
+
+test('G16b mission titles stay short enough for the three-column Sổ tile', () => {
+  const { missions } = readAuthored('missions_src');
+  const titles = new Set();
+  for (const mission of missions) {
+    for (const language of ['vi', 'en']) {
+      assert.ok(mission.title[language].length <= 40, `${mission.id}: ${language} title ${mission.title[language].length} chars`);
+    }
+    assert.ok(!titles.has(mission.title.vi), `${mission.id}: duplicate title`);
+    titles.add(mission.title.vi);
+  }
 });
