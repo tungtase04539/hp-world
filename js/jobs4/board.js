@@ -21,10 +21,18 @@ export function renderBoard(root, model, {lang = 'vi', onAccept = () => {}} = {}
   for (const row of model) {
     const card = document.createElement('section'), title = document.createElement('h3'), info = document.createElement('p');
     title.textContent = row.name[lang] ?? row.name.vi;
+    info.className = 'jobs4-progress';
     info.textContent = `${TEXT[row.rank]?.[lang] ?? row.rank} · ${row.level} · ${row.xp} XP`;
     const button = document.createElement('button'); button.type = 'button';
-    button.textContent = row.active ? TEXT.active[lang] : row.available ? TEXT.accept[lang] : (TEXT[row.reason]?.[lang] ?? TEXT.plugin_unavailable[lang]);
+    button.className = 'u3-button u3-button-primary jobs4-primary';
+    button.textContent = row.active ? TEXT.active[lang] : TEXT.accept[lang];
     button.disabled = !row.available; button.onclick = () => onAccept(row.taskId);
-    card.append(title, info, button); root.append(card);
+    card.append(title, info, button);
+    if (!row.available) {
+      const reason = document.createElement('p'); reason.className = 'jobs4-reason';
+      reason.textContent = TEXT[row.reason]?.[lang] ?? TEXT.plugin_unavailable[lang];
+      card.append(reason);
+    }
+    root.append(card);
   }
 }

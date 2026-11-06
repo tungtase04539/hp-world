@@ -182,6 +182,31 @@ test('G11 engine and HTTP: transactional providers, caps, identity, safety, repl
  await t.test('rental lease spans sellers and VN midnight; allows after 24h',async()=>{
   await clear();time=Date.parse('2026-11-05T16:50:00Z');const r=await done('fleet_rental');time+=20*60000;assert.notEqual(vnDay(time),'2026-11-05');await assert.rejects(start('fleet_rental',A,C),/rental_active/);time+=24*3600000;const o=await start('fleet_rental',A,C);await svc.cancel(A,{orderId:o.id});assert.equal(r.buyerEffect,true);
  });
+ await t.test('G2cFU jobs4 active seconds share service decay by job, seller and Vietnamese completion day',async()=>{
+  await clear();const savedTime=time,taskIds=[];
+  time=Date.parse('2026-11-05T17:01:00Z'); // 00:01 on November 6 in Vietnam.
+  const seed=async({account=B,job=jobIds.photo,status='done',finished='2026-11-05T17:00:00Z',seconds=7185}={})=>{
+   const row=await db.one(`INSERT INTO v2_jobs4_task(account_id,task_id,job_id,rank,seed,task,status,
+     accepted_at,finished_at,expires_at,min_duration_s,active_seconds)
+     VALUES($1,$2,$3,'hoc_viec','fixture','{}',$4,'2026-11-01T00:00:00Z',$5,'2026-11-07T00:00:00Z',0,$6) RETURNING id`,
+     [account,'j4:'+rid(),job,status,finished,seconds]);taskIds.push(row.id);
+  };
+  try{
+   await seed();await seed({finished:'2026-11-05T17:00:00.001Z'}); // 239.5 minutes, just below the next decay step.
+   for(const ignored of [{finished:'2026-11-05T16:59:59.999Z'},{finished:'2026-11-06T17:00:00Z'},
+    {finished:null},{status:'cancelled'},{status:'accepted'},{account:C},{job:jobIds.repair}])await seed({...ignored,seconds:86400});
+   const seller=await db.one('SELECT created_at FROM accounts WHERE id=$1',[B]);
+   for(const minutesWorkedToday of [239.5,244.5]){
+    const receipt=await done('photo');assert.equal(receipt.counted,true);
+    const args={rank:'hoc_viec',seconds:300,quality:1.25,earnedToday:receipt.earnedToday,
+     dailyCap:dailyCap(tables.economy,Math.max(0,time-new Date(seller.created_at).getTime()))};
+    const expected=shiftPay(tables.economy,{...args,minutesWorkedToday});
+    assert.ok(expected<shiftPay(tables.economy,args),'completed jobs4 active time must reduce the service wage');
+    assert.equal(receipt.sellerGets,expected);
+    const wage=await db.one('SELECT amount FROM wallet_ledger WHERE idempotency_key=$1',['svc_wage:'+receipt.orderId]);assert.equal(wage.amount,expected);
+   }
+  }finally{await db.query('DELETE FROM v2_jobs4_task WHERE id=ANY($1::uuid[])',[taskIds]);time=savedTime;refresh();}
+ });
  await t.test('shared job wage cap, injected timestamps, 30 minute expiry persists and next start succeeds',async()=>{
   await clear();await db.query("INSERT INTO wallet_ledger(account_id,idempotency_key,source,amount,balance,balance_version,created_at) SELECT $1,'fixture:jobcap','job_wage',1500000,1000000,100,$2",[B,new Date(time)]);
   const o=await start('repair');time+=300000;const r=await svc.complete(A,{orderId:o.id,requestId:rid()});assert.ok(r.sellerGets>0);assert.equal(r.earnedToday>=1500000,true);
