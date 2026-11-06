@@ -2,13 +2,14 @@
 import {normalizeKit,expandModule,resolveMaterial,profileAllows} from './dialects.js';
 import {hash32} from './variant.js';
 import {layout as footprintLayout} from './grammar.js';
-import {assemble as assembleFront,shopfrontSlots,slotFamily,chooseFront,shopfrontData} from './shopfront.js';
+import {assemble as assembleFront,shopfrontSlots,slotFamily,chooseFront,shopfrontData,shopLightGrid} from './shopfront.js';
 import {KIT_RENDER} from './render_consts.js';
-import {nightRuleIndex,windowKey,windowSpec,NIGHT_RULES} from './night.js';
+import {convexSkeleton} from './skeleton.js';
+import {nightRuleIndex,windowKey,windowSpec,NIGHT_RULES,nightBrightness} from './night.js';
 const EPS=1e-8,UP=[0,1,0],TAU=2*Math.PI;
 const add=(a,b)=>a.map((x,i)=>x+b[i]),sub=(a,b)=>a.map((x,i)=>x-b[i]),mul=(a,k)=>a.map(x=>x*k),dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 const unit=a=>mul(a,1/(Math.hypot(...a)||1)),lerp=(a,b,t)=>a.map((x,i)=>x+(b[i]-x)*t);
-const area=P=>P.reduce((s,a,i)=>s+a[0]*P[(i+1)%P.length][1]-P[(i+1)%P.length][0]*a[1],0)/2;
+const area=P=>P.reduce((s,a,i)=>{const b=P[(i+1)%P.length],o=P[0];return s+(a[0]-o[0])*(b[1]-o[1])-(b[0]-o[0])*(a[1]-o[1]);},0)/2;
 const stream=(id,purpose)=>hash32(id+':'+purpose)/4294967296;
 function orient(vertices,normal){if(vertices.length>=3&&dot(cross(sub(vertices[1],vertices[0]),sub(vertices[2],vertices[0])),normal)<0)return [...vertices].reverse();return vertices;}
 function face(vertices,normal,meta={}){return {vertices:orient(vertices,normal),normal,...meta};}
@@ -22,7 +23,7 @@ function rotate(p,rot){let [x,y,z]=p;const [rx,ry,rz]=rot.map(d=>d*Math.PI/180);
 function partTransform(p,q){const r=rotate(q,p.rot||[0,0,0]),f=p.frame;return f?add(p.centre,add(mul(f.u,r[0]),add(mul(UP,r[1]),mul(f.out,r[2])))):add(p.centre,r);}
 export function primitiveFaces(p){
  const s=p.size,meta={part:p,key:p.key,matRef:p.matRef,texRef:p.texRef,colourRef:p.colourRef,cell:p.cell,mode:p.mode,role:p.role,reveal:!!p.reveal,shelter:p.shelter||0},out=[];
- const push=(verts,n)=>{const wanted=unit(sub(partTransform(p,n),p.centre));out.push(face(verts.map(q=>partTransform(p,q)),wanted,meta));};
+ const push=(verts,n)=>{if(p.omitBack&&n[0]===0&&n[1]===0&&n[2]===-1)return;const wanted=unit(sub(partTransform(p,n),p.centre));out.push(face(verts.map(q=>partTransform(p,q)),wanted,meta));};
  if(p.shape==='plane'){const [w,h]=s;push([[-w/2,-h/2,0],[w/2,-h/2,0],[w/2,h/2,0],[-w/2,h/2,0]],[0,0,1]);}
  else if(p.shape==='box'){
   const [w,h,d]=s,[x,y,z]=[w/2,h/2,d/2];
@@ -39,6 +40,9 @@ export function primitiveFaces(p){
 }
 export function triangulate(P){
  const sign=area(P)>0?1:-1,ids=P.map((_,i)=>i),out=[],side=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);let guard=P.length*P.length;
+ // Clipping introduces points in the middle of straight edges. Removing those
+ // before ear clipping preserves area and avoids charging redundant triangles.
+ for(let changed=true;changed&&ids.length>3;){changed=false;for(let i=0;i<ids.length;i++){const a=P[ids[(i+ids.length-1)%ids.length]],b=P[ids[i]],c=P[ids[(i+1)%ids.length]];if(Math.abs(side(a,b,c))<=EPS&&(a[0]-b[0])*(c[0]-b[0])+(a[1]-b[1])*(c[1]-b[1])<=EPS){ids.splice(i,1);changed=true;break;}}}
  while(ids.length>3&&guard-->0){let found=false;for(let i=0;i<ids.length;i++){const a=ids[(i+ids.length-1)%ids.length],b=ids[i],c=ids[(i+1)%ids.length];if(sign*side(P[a],P[b],P[c])<=EPS)continue;const inside=ids.some(q=>q!==a&&q!==b&&q!==c&&sign*side(P[a],P[b],P[q])>EPS&&sign*side(P[b],P[c],P[q])>EPS&&sign*side(P[c],P[a],P[q])>EPS);if(inside)continue;out.push([a,b,c]);ids.splice(i,1);found=true;break;}if(!found){const i=ids.findIndex((b,i)=>Math.abs(side(P[ids[(i+ids.length-1)%ids.length]],P[b],P[ids[(i+1)%ids.length]]))<=EPS);if(i<0)throw Error('Footprint cannot be triangulated');ids.splice(i,1);}}
  if(ids.length===3)out.push([...ids]);return out;
 }
@@ -66,20 +70,20 @@ function splitBy(poly,axis,breaks){let polys=[poly];for(const value of breaks){p
 function distanceEdge(p,a,b){const d=[b[0]-a[0],b[1]-a[1]],l=d[0]*d[0]+d[1]*d[1],t=l?Math.max(0,Math.min(1,((p[0]-a[0])*d[0]+(p[1]-a[1])*d[1])/l)):0;return Math.hypot(p[0]-a[0]-d[0]*t,p[1]-a[1]-d[1]*t);}
 export function roofGeometry(rec,lay,frame,params,profile){
  const P=rec.footprint.map(p=>{const d=[p[0]-frame.origin[0],0,p[1]-frame.origin[2]];return [dot(d,frame.u),dot(d,frame.out)];}),xs=P.map(p=>p[0]),zs=P.map(p=>p[1]),lo=[Math.min(...xs),Math.min(...zs)],hi=[Math.max(...xs),Math.max(...zs)],span=hi.map((x,i)=>x-lo[i]),axis=span[0]<=span[1]?0:1,along=1-axis,middle=(lo[axis]+hi[axis])/2,half=span[axis]/2;
- const form=canonicalRoof(lay.roof.form),pitch=(form==='mansard'?params['mansard.pitch']??KIT_RENDER.mansardPitch:lay.roof.pitch??params.roofPitch??params.pitch??KIT_RENDER.roofPitch)*Math.PI/180,slope=Math.tan(pitch),base=lay.eave,thick=KIT_RENDER.roofThickness,breaks=[[],[]];
+ const form=canonicalRoof(lay.roof.form),skeleton=form==='hip_tile'?convexSkeleton(P):null,pitch=(form==='mansard'?params['mansard.pitch']??KIT_RENDER.mansardPitch:lay.roof.pitch??params.roofPitch??params.pitch??KIT_RENDER.roofPitch)*Math.PI/180,slope=Math.tan(pitch),base=lay.eave,thick=KIT_RENDER.roofThickness,breaks=[[],[]];
  if(['gable','hip_tile','mansard','monitor'].includes(form))breaks[axis].push(middle);
- if(form==='hip_tile'){breaks[along].push((lo[along]+hi[along])/2);for(let i=1;i<KIT_RENDER.hipSubdivisions;i++)for(let a=0;a<2;a++)breaks[a].push(lo[a]+span[a]*i/KIT_RENDER.hipSubdivisions);}
+ if(form==='hip_tile'&&!skeleton){breaks[along].push((lo[along]+hi[along])/2);for(let i=1;i<KIT_RENDER.hipSubdivisions;i++)for(let a=0;a<2;a++)breaks[a].push(lo[a]+span[a]*i/KIT_RENDER.hipSubdivisions);}
  if(form==='mansard'){const run=Math.min(half,(params.upperH||lay.storeys.upper[0]||lay.storeys.ground)/slope);breaks[axis].push(lo[axis]+run,hi[axis]-run);}
- if(form==='sawtooth'){for(let x=lo[axis]+8;x<hi[axis]-EPS;x+=8)breaks[axis].push(x);for(let x=lo[axis]+KIT_RENDER.sawtoothSpan*Math.tan(KIT_RENDER.sawtoothSteep*Math.PI/180)/(Math.tan(KIT_RENDER.sawtoothShallow*Math.PI/180)+Math.tan(KIT_RENDER.sawtoothSteep*Math.PI/180));x<hi[axis]-EPS;x+=8)breaks[axis].push(x);}
- if(form==='monitor')breaks[axis].push(middle-half*.3,middle+half*.3);
+ if(form==='sawtooth'){for(let x=lo[axis]+KIT_RENDER.sawtoothSpan;x<hi[axis]-EPS;x+=KIT_RENDER.sawtoothSpan)breaks[axis].push(x);for(let x=lo[axis]+KIT_RENDER.sawtoothSpan*Math.tan(KIT_RENDER.sawtoothSteep*Math.PI/180)/(Math.tan(KIT_RENDER.sawtoothShallow*Math.PI/180)+Math.tan(KIT_RENDER.sawtoothSteep*Math.PI/180));x<hi[axis]-EPS;x+=KIT_RENDER.sawtoothSpan)breaks[axis].push(x);}
+ if(form==='monitor')breaks[axis].push(middle-half*KIT_RENDER.monitorWidthFraction,middle+half*KIT_RENDER.monitorWidthFraction);
  if(form==='vnRoof'){const [ns,nt]=KIT_RENDER.roofSegments[profile];for(let j=1;j<ns;j++)breaks[along].push(lo[along]+span[along]*j/ns);for(let j=1;j<nt;j++)breaks[axis].push(lo[axis]+span[axis]*j/nt);}
- const polygons=[];for(const t of triangulate(P)){for(const q of splitBy(t.map(i=>P[i]),0,[...new Set(breaks[0])].sort((a,b)=>a-b)))for(const r of splitBy(q,1,[...new Set(breaks[1])].sort((a,b)=>a-b)))polygons.push(r);}
+ const polygons=skeleton?skeleton.polygons:[];if(!skeleton)for(const t of triangulate(P)){for(const q of splitBy(t.map(i=>P[i]),0,[...new Set(breaks[0])].sort((a,b)=>a-b)))for(const r of splitBy(q,1,[...new Set(breaks[1])].sort((a,b)=>a-b)))polygons.push(r);}
  const height=(p,region)=>{const a=p[axis],edgeDistance=Math.max(0,Math.min(a-lo[axis],hi[axis]-a));
   if(form==='flat')return 0;if(form==='shed')return (a-lo[axis])*slope;if(form==='gable')return edgeDistance*slope;
-  if(form==='hip_tile')return Math.min(...P.map((a,i)=>distanceEdge(p,a,P[(i+1)%P.length])))*slope;
+  if(form==='hip_tile')return (skeleton?skeleton.height(p):Math.min(...P.map((a,i)=>distanceEdge(p,a,P[(i+1)%P.length]))))*slope;
   if(form==='mansard')return Math.min(params.upperH||lay.storeys.upper[0]||lay.storeys.ground,edgeDistance*slope);
-  if(form==='sawtooth'){const start=lo[axis]+Math.floor((region[axis]-lo[axis])/8)*8,t=a-start,peak=KIT_RENDER.sawtoothSpan*Math.tan(KIT_RENDER.sawtoothSteep*Math.PI/180)/(Math.tan(KIT_RENDER.sawtoothShallow*Math.PI/180)+Math.tan(KIT_RENDER.sawtoothSteep*Math.PI/180));return t<=peak?t*Math.tan(KIT_RENDER.sawtoothShallow*Math.PI/180):(8-t)*Math.tan(KIT_RENDER.sawtoothSteep*Math.PI/180);}
-  if(form==='monitor'){if(Math.abs(region[axis]-middle)<half*.3-EPS)return edgeDistance*slope+1.8;return edgeDistance*slope;}
+  if(form==='sawtooth'){const start=lo[axis]+Math.floor((region[axis]-lo[axis])/KIT_RENDER.sawtoothSpan)*KIT_RENDER.sawtoothSpan,t=a-start,peak=KIT_RENDER.sawtoothSpan*Math.tan(KIT_RENDER.sawtoothSteep*Math.PI/180)/(Math.tan(KIT_RENDER.sawtoothShallow*Math.PI/180)+Math.tan(KIT_RENDER.sawtoothSteep*Math.PI/180));return t<=peak?t*Math.tan(KIT_RENDER.sawtoothShallow*Math.PI/180):(KIT_RENDER.sawtoothSpan-t)*Math.tan(KIT_RENDER.sawtoothSteep*Math.PI/180);}
+  if(form==='monitor'){if(Math.abs(region[axis]-middle)<half*KIT_RENDER.monitorWidthFraction-EPS)return edgeDistance*slope+KIT_RENDER.monitorRise;return edgeDistance*slope;}
   const q=Math.abs(a-middle)/Math.max(EPS,half),rise=params['roofParams.rise']??params.rise??span[axis]*KIT_RENDER.templeRise,lift=params['roofParams.lift']??params.lift??KIT_RENDER.roofLift,flare=params['roofParams.flare']??params.flare??KIT_RENDER.roofFlare,sag=params['roofParams.sag']??params.sag??KIT_RENDER.roofSag,c=Math.abs(p[along]-(lo[along]+hi[along])/2)/Math.max(EPS,span[along]/2);
   return rise*(1-q)*(1-flare*q)-sag*rise*q*(1-q)+lift*q*q*c*c;
  };
@@ -95,7 +99,7 @@ export function roofGeometry(rec,lay,frame,params,profile){
  }
  const levels=new Map();for(const f of faces)for(const p of f.vertices){const k=p[0].toFixed(6)+','+p[2].toFixed(6);if(!levels.has(k))levels.set(k,new Set());levels.get(k).add(p[1]);}
  for(const f of faces){const vs=[];for(let i=0;i<f.vertices.length;i++){const a=f.vertices[i],b=f.vertices[(i+1)%f.vertices.length];vs.push(a);if(Math.hypot(a[0]-b[0],a[2]-b[2])<EPS&&Math.abs(a[1]-b[1])>EPS){const ys=[...levels.get(a[0].toFixed(6)+','+a[2].toFixed(6))].filter(y=>y>Math.min(a[1],b[1])+EPS&&y<Math.max(a[1],b[1])-EPS).sort((x,y)=>(b[1]>a[1]?1:-1)*(x-y));for(const y of ys)vs.push([a[0],y,a[2]]);}}f.vertices=vs;}
- return {form,faces,surfaces};
+ return {form,faces,surfaces,...(form==='hip_tile'?{method:skeleton?.method||'finite-edge-distance-fallback',...(skeleton?{}:{open:'reflex wavefront split events require a general straight skeleton'})}:{})};
 }
 function moduleFor(family,params,edge,bay,floor,index){
  const front=edge.role==='front';
@@ -104,8 +108,8 @@ function moduleFor(family,params,edge,bay,floor,index){
  if(family==='tube_new')return !floor&&front?'shopfront':'glazing_bay';
  if(family==='fr_shop')return !floor&&front?'shopfront':'tall_window';
  if(family==='fr_villa')return !floor&&front&&index===0?'entry_door':'arch_window';
- if(family==='collective_old'){if(bay.kind==='stair')return 'STAIR';const flats=params.flatStates||[],cols=Math.max(1,Math.round((params.flats_top||6)));return flats[(floor*cols+Math.floor(index/2))%Math.max(1,flats.length)]||(!floor?'GF_ROOM':'ORIG_WIN');}
- if(family==='highrise_new'){if(floor<(params.podium||0))return 'PODIUM_BAY';if(!front)return 'CORE_WALL';if(params.facade==='CW')return 'CW';if(params.facade==='RIBBON')return 'RIBBON';if(params.facade==='FRAME_GRID')return 'GRID';if(params.facade==='APT_LOGGIA')return 'APT_LOGGIA';return bay.kind==='window'?'APT_WIN':index%3===2?'APT_AC':'APT_BALC';}
+ if(family==='collective_old'){if(bay.kind==='stair')return 'STAIR';const flats=params.flatStates||[],cols=Math.max(1,Math.round((params.flats_top||KIT_RENDER.collectiveFallbackColumns)));return flats[(floor*cols+Math.floor(index/2))%Math.max(1,flats.length)]||(!floor?'GF_ROOM':'ORIG_WIN');}
+ if(family==='highrise_new'){if(floor<(params.podium||0))return 'PODIUM_BAY';if(!front)return 'CORE_WALL';if(params.facade==='CW')return 'CW';if(params.facade==='RIBBON')return 'RIBBON';if(params.facade==='FRAME_GRID')return 'GRID';if(params.facade==='APT_LOGGIA')return 'APT_LOGGIA';return bay.kind==='window'?'APT_WIN':index%KIT_RENDER.highrisePatternBays===KIT_RENDER.highriseACBay?'APT_AC':'APT_BALC';}
  if(family==='port_warehouse')return bay.kind==='door'?'DOOR_BAY':params.subtype==='open_shed'?'OPEN_BAY':params.subtype==='brick_store'?'BRICK_BAY':'WALL_BAY';
  if(family==='civic')return params.style==='fr'?params.winKind==='fr_arch'?'win_fr_arch':'win_fr_tall':params.style==='moi'?'win_moi_alu':params.winKind==='soc_hood'?'win_soc_hood':params.gallery?'gallery_bay':'win_soc_grille';
  if(family==='market')return params.style==='shed'?'kiosk_bay':'vent_wall';
@@ -117,10 +121,14 @@ function moduleFor(family,params,edge,bay,floor,index){
 const PREVIOUS_PROFILE={T2M:'T1',T2:'T2M',T3:'T2'};
 // A cap may remove additional detail, but must preserve every part kept below this profile.
 function capProtected(input,tris,cap){const previous=PREVIOUS_PROFILE[input.profile];return tris>cap&&previous?new Set(assembleBuilding({...input,profile:previous}).parts.map(p=>p.key)):null;}
-function partTris(p){if(p.shape==='plane')return 2;if(p.shape==='cyl')return (p.segments||12)*4;return p.wedge?8:12;}
-function capFor(raw,profile,frontage,used,params,shell=0){
+function partTris(p){if(p.shape==='plane')return 2;if(p.shape==='cyl')return (p.segments||12)*4;return p.wedge?8:p.omitBack?10:12;}
+function capCounts(raw,faces,parts,emit){
+ const shellTris=faces.reduce((s,f)=>s+f.vertices.length-2,0),moduleTris=parts.reduce((s,p)=>s+partTris(p),0)+emit.length*2;
+ return {shellTris,moduleTris,tris:shellTris+moduleTris,capTris:raw.budget?moduleTris:shellTris+moduleTris,capScope:raw.budget?'modules':'building'};
+}
+function capFor(raw,profile,frontage,used,params){
  if(profile==='T0')return 0;let cap;
- if(raw.budget){cap=raw.budget.lod0Tris;if(raw.budget.perBay)cap*=Math.max(1,Math.ceil(frontage/(params.bayW||3.8)));if(profile==='T2M'||profile==='T1')cap=Math.min(cap,shell+used.reduce((s,m)=>s+(m.tris?.[profile]??m.tris?.T3??0),0)||cap);}
+ if(raw.budget){cap=raw.budget.lod0Tris;if(raw.budget.perBay)cap*=Math.max(1,Math.ceil(frontage/(params.bayW||KIT_RENDER.capBayWidth)));if(profile==='T2M'||profile==='T1')cap=Math.min(cap,used.reduce((s,m)=>s+(m.tris?.[profile]??m.tris?.T3??0),0)||cap);}
  else if(raw.lod?.lod0_tris_cap)cap=raw.lod.lod0_tris_cap+(raw.lod.yard_tris_cap||0);
  else if(raw.budgets?.LOD0trisPerBuilding){const b=raw.budgets.LOD0trisPerBuilding;cap=b[profile==='T2'?'T3':profile]*Math.min(2,frontage/KIT_RENDER.capReferenceFrontageM);}
  else cap=(raw.lod||raw.subkits?.[params.subkit]?.lod)?.LOD0_budget_tris?.[profile]??Infinity;
@@ -133,20 +141,20 @@ function splitMassing(input,polygon,splitFloor,label){
  if(!upperH.length)return null;
  const lowerParams={...params,roofClutter:{},clutterTank:'none',clutterSolar:false,clutterPots:false,clutterAntenna:false},upperParams={...params,podium:0};
  const lowerLay={...lay,eave:splitY,storeys:{ground:lowerH[0],upper:lowerH.slice(1),parapet:0},roof:{form:'flat'},rearStep:null};
- const oldFrames=edgeFrames(rec,lay),front=oldFrames[rec.frontEdge??0],upperEdges=polygon.map((a,i)=>{const b=polygon[(i+1)%polygon.length],mid=[(a[0]+b[0])/2,(a[1]+b[1])/2],d=[b[0]-a[0],b[1]-a[1]],L=Math.hypot(...d);return oldFrames.map((f,j)=>({j,score:Math.abs(dot([d[0]/L,0,d[1]/L],f.u))<.999?Infinity:Math.abs(dot([mid[0]-f.origin[0],0,mid[1]-f.origin[2]],f.out))})).sort((a,b)=>a.score-b.score||a.j-b.j)[0];}),newFront=upperEdges.findIndex(e=>e.j===(rec.frontEdge??0));
- const upperRec={...rec,_massing:true,footprint:polygon,frontEdge:newFront>=0?newFront:0,edgeRoles:upperEdges.map(e=>Number.isFinite(e.score)?rec.edgeRoles[e.j]:'back'),partyEaves:Object.fromEntries(upperEdges.map((e,i)=>[i,Math.max(0,(rec.partyEaves?.[e.j]??0)-splitY)])),floors:upperH.length,groundHeight:(rec.groundHeight??0)+splitY};
+ const oldFrames=edgeFrames(rec,lay),front=oldFrames[rec.frontEdge??0],upperEdges=polygon.map((a,i)=>{const b=polygon[(i+1)%polygon.length],mid=[(a[0]+b[0])/2,(a[1]+b[1])/2],d=[b[0]-a[0],b[1]-a[1]],L=Math.hypot(...d);return oldFrames.map((f,j)=>({j,score:Math.abs(dot([d[0]/L,0,d[1]/L],f.u))<KIT_RENDER.frameAlignment?Infinity:Math.abs(dot([mid[0]-f.origin[0],0,mid[1]-f.origin[2]],f.out))})).sort((a,b)=>a.score-b.score||a.j-b.j)[0];}),newFront=upperEdges.findIndex(e=>e.j===(rec.frontEdge??0));
+ const upperRec={...rec,_massing:true,_floorOffset:(rec._floorOffset||0)+splitFloor,_totalFloors:rec._totalFloors||rec.floors,footprint:polygon,frontEdge:newFront>=0?newFront:0,edgeRoles:upperEdges.map(e=>Number.isFinite(e.score)?rec.edgeRoles[e.j]:'back'),partyEaves:Object.fromEntries(upperEdges.map((e,i)=>[i,Math.max(0,(rec.partyEaves?.[e.j]??0)-splitY)])),floors:upperH.length,groundHeight:(rec.groundHeight??0)+splitY};
  const upperLay=footprintLayout(upperRec,kitRaw,upperParams);upperLay.storeys={ground:upperH[0],upper:upperH.slice(1),parapet:lay.storeys.parapet};upperLay.eave=upperH.reduce((a,b)=>a+b,0);upperLay.roof=lay.roof;upperLay.shopfront=null;upperLay.rearStep=null;
- const lo=assembleBuilding({...input,rec:{...rec,_massing:true,floors:lowerH.length},params:lowerParams,lay:lowerLay}),hi=assembleBuilding({...input,rec:upperRec,params:upperParams,lay:upperLay,neighbours:{}});
- for(const [name,a]of [['base',lo],['upper',hi]]){for(const p of [...a.parts,...a.emit]){p.key=label+':'+name+':'+p.key;if(name==='upper'){p.floor=(p.floor??0)+splitFloor;if(p.window)p.window.floor+=splitFloor;}}for(const f of a.faces)f.key=label+':'+name+':'+f.key;}
+ const lo=assembleBuilding({...input,rec:{...rec,_massing:true,_secondaryBase:true,_totalFloors:rec._totalFloors||rec.floors,floors:lowerH.length},params:lowerParams,lay:lowerLay}),hi=assembleBuilding({...input,rec:upperRec,params:upperParams,lay:upperLay,neighbours:{}});
+ for(const [name,a]of [['base',lo],['upper',hi]]){for(const p of [...a.parts,...a.emit]){p.key=label+':'+name+':'+p.key;if(p.openingKey)p.openingKey=label+':'+name+':'+p.openingKey;if(name==='upper')p.floor=(p.floor??0)+splitFloor;}for(const f of a.faces)f.key=label+':'+name+':'+f.key;}
  const parts=[...lo.parts,...hi.parts],faces=[...lo.faces,...hi.faces],emit=[...lo.emit,...hi.emit],cap=Math.min(capFor(kitRaw,profile,rec.frontage,[],params)+lo.slots.length*shopfrontData.budgets.trisPerFront.ambient[profile],lo.cap+hi.cap);
- let tris=faces.reduce((s,f)=>s+f.vertices.length-2,0)+parts.reduce((s,p)=>s+partTris(p),0)+emit.length*2;const dropped=[...lo.dropped,...hi.dropped],protectedKeys=capProtected(input,tris,cap);
- for(const p of [...parts].sort((a,b)=>b.priority-a.priority||b.key.localeCompare(a.key))){if(tris<=cap)break;if(p.priority===0||protectedKeys?.has(p.key))continue;parts.splice(parts.indexOf(p),1);tris-=partTris(p);dropped.push({key:p.key,reason:'combined massing cap'});}
+ let capTris=capCounts(kitRaw,faces,parts,emit).capTris;const dropped=[...lo.dropped,...hi.dropped],protectedKeys=capProtected(input,capTris,cap);
+ for(const p of [...parts].sort((a,b)=>b.priority-a.priority||b.key.localeCompare(a.key))){if(capTris<=cap)break;if(p.priority===0||protectedKeys?.has(p.key))continue;parts.splice(parts.indexOf(p),1);capTris-=partTris(p);dropped.push({key:p.key,reason:'combined massing cap'});}
  const partsByTier={};for(const p of parts)partsByTier[p.tierMin||'T1']=(partsByTier[p.tierMin||'T1']||0)+1;
- return {...lo,parts,faces,emit,walls:[...lo.walls,...hi.walls],roof:hi.roof,params,tris,cap,partsByTier,dropped,decisions:[...new Set([...lo.decisions,...hi.decisions])],massing:{kind:label,splitFloor,splitY,upperFootprint:polygon}};
+ return {...lo,parts,faces,emit,lightGrid:[...(lo.lightGrid||[]),...(hi.lightGrid||[])],walls:[...lo.walls,...hi.walls],roof:hi.roof,params,...capCounts(kitRaw,faces,parts,emit),cap,partsByTier,dropped,decisions:[...new Set([...lo.decisions,...hi.decisions])],massing:{kind:label,splitFloor,splitY,upperFootprint:polygon}};
 }
-function roadsideBuilding({rec,kitRaw,kitNorm,params:p,lay,profile,state}){
+function roadsideBuilding({rec,kitRaw,kitNorm,params:p,lay,profile,state,hour}){
  const norm=kitNorm,frames=edgeFrames(rec,lay),front=frames[rec.frontEdge??0],P=rec.footprint,local=P.map(v=>[dot([v[0]-front.origin[0],0,v[1]-front.origin[2]],front.u),dot([v[0]-front.origin[0],0,v[1]-front.origin[2]],front.out)]),lo=[Math.min(...local.map(v=>v[0])),Math.min(...local.map(v=>v[1]))],hi=[Math.max(...local.map(v=>v[0])),Math.max(...local.map(v=>v[1]))],W=hi[0]-lo[0],D=hi[1]-lo[1],frame={...front,origin:transform(front,[(lo[0]+hi[0])/2,0,(lo[1]+hi[1])/2])},parts=[],faces=[],walls=[],emit=[],decisions=[...norm.invalidFields],dropped=[];
- const centre=(u,y,n)=>transform(frame,[u,y,n]);
+ const centre=(u,y,n)=>transform(frame,[u,y,n]),lightGrid=[];
  function box(key,at,size,matRef,extra={}){if(size.some(v=>!(v>0)))return;parts.push({key:'roadside:'+key,shape:'box',centre:centre(...at),size,rot:[0,0,0],matRef,texRef:null,colourRef:extra.colourRef??null,tierMin:'T1',frame,role:'front',priority:0,mode:0,module:key,...extra});}
  function card(key,at,size,matRef,extra={}){if(size.some(v=>!(v>0)))return;parts.push({key:'roadside:'+key,shape:'plane',centre:centre(...at),size,rot:[0,0,0],matRef,texRef:null,colourRef:null,tierMin:'T1',frame,role:'front',priority:0,mode:3,module:key,...extra});}
  let roof={form:'flat',faces:[],surfaces:[]};
@@ -162,7 +170,10 @@ function roadsideBuilding({rec,kitRaw,kitNorm,params:p,lay,profile,state}){
   if(p.shop){const size=[p['shop.size.0'],p['shop.size.1'],p['shop.size.2']];box('shop',[0,size[1]/2,-d*KIT_RENDER.f12Placement.shopDepth],size,p['shop.wall']);}
   if(p.totem)box('totem',[w*KIT_RENDER.f12Placement.totemSide,p['totem.size.1']/2,d/2],[p['totem.size.0'],p['totem.size.1'],p['totem.size.2']],'f12.petrol_equip',{cell:4});
   const world=[[-w/2,-d/2],[w/2,-d/2],[w/2,d/2],[-w/2,d/2]].map(([u,n])=>{const q=centre(u,0,n);return [q[0],q[2]];}),r={...rec,footprint:world};roof=roofGeometry(r,{...lay,eave:h+slab,roof:{form:'flat'}},edgeFrames(r,{edges:world.map((a,i)=>({edge:i,length:Math.hypot(world[(i+1)%4][0]-a[0],world[(i+1)%4][1]-a[1])}))})[0],p,profile);faces.push(...roof.faces);
-  decisions.push('F12 petrol light-grid area light, price/display glow, forecourt and props await XB4/XB5; panels are blank');
+  const allNight=stream(rec.id,'petrol:24h')<KIT_RENDER.petrol24hShare,open=allNight||hour>=KIT_RENDER.petrolOpen&&hour<KIT_RENDER.petrolClose;
+  if(open&&nightBrightness(hour)&&['T3','T2','T2M'].includes(profile))lightGrid.push({kind:'area',at:centre(0,h,0),size:[w,d],radius:KIT_RENDER.petrolRadiusDiagonal*Math.hypot(w,d),intensity:nightBrightness(hour),intensityClass:'forecourt',colour:'l.led_cool'});
+  emit.push({key:'roadside:soffit:emit',shape:'plane',centre:centre(0,h-KIT_RENDER.secondaryInset,0),size:[w,d],rot:[90,0,0],frame,matRef:'emit',mode:3,window:windowSpec(rec.id,0,0,{family:'f12_roadside',unit:'soffit',allNight}),secondary:true});
+  decisions.push('F12 petrol: area-light grid record only; forecourt dressing belongs to XB5; panels are blank');
  }else if(p.subkit==='site'){
   const stage=p.stages,target=rec.floors,ns=stage==='cleared_plot'||stage==='foundation'?0:stage==='frame_rising'?Math.max(1,target-1):target,h=p['building.storeyH'],spacing=p['building.gridSpacing'],col=p['building.column'],beam=[p['building.beam.0'],p['building.beam.1']],slab=p['building.slab'],nx=Math.max(1,Math.floor(W/spacing)),nz=Math.max(1,Math.floor(D/spacing));
   const nodes=new Map();for(let ix=0;ix<=nx;ix++)for(let iz=0;iz<=nz;iz++){const x=(ix/nx-.5)*(W-2*col),z=(iz/nz-.5)*(D-2*col),q=centre(x,0,z);if(pointInside([q[0],q[2]],P))nodes.set(ix+','+iz,[x,z]);}
@@ -174,7 +185,7 @@ function roadsideBuilding({rec,kitRaw,kitNorm,params:p,lay,profile,state}){
   const inner=insetRing(P,frames,KIT_RENDER.panelThickness);for(const e of lay.edges){const g=wallGeometry(rec,lay,frames,inner,e.edge,0,p['hoarding.h'],[],KIT_RENDER.panelThickness);for(const f of g.faces){f.matRef=p['hoarding.mat'];f.colourRef=p['hoarding.tint'];}faces.push(...g.faces);walls.push(g.wall);}
   decisions.push('F12 site: deterministic static frame/infill/hoarding built; foundation excavation, scaffold/net, crane and yard equipment remain open');
  }else{
-  const thickness=KIT_RENDER.wallThickness,inner=insetRing(P,frames,thickness),frontEdge=rec.frontEdge??0,H=lay.eave,opening={x0:thickness,x1:lay.edges[frontEdge].length-thickness,y0:0,y1:H-thickness,inset:KIT_RENDER.kioskFrontInset};
+  const thickness=KIT_RENDER.wallThickness,inner=insetRing(P,frames,thickness),frontEdge=rec.frontEdge??0,H=lay.eave,opening={x0:thickness,x1:lay.edges[frontEdge].length-thickness,y0:0,y1:H-thickness,inset:profile==='T1'?0:KIT_RENDER.kioskFrontInset};
   for(const e of lay.edges){const g=wallGeometry(rec,lay,frames,inner,e.edge,0,H,e.edge===frontEdge?[opening]:[],thickness);for(const f of g.faces){f.matRef=typeof p.wall==='string'?p.wall.split(/[ +]/)[0]:'f12.container';f.colourRef=p.tint;}faces.push(...g.faces);walls.push(g.wall);}
   if(p.wall?.includes(' '))decisions.push('F12 composite wall '+p.wall+' uses its first class; separate glass infill is the opening card');
   const f=frames[frontEdge],L=lay.edges[frontEdge].length,match=/^(\S+) cell (\d+)/.exec(p.front||''),closed=state==='closed',frontPart={key:'roadside:front',shape:'plane',centre:transform(f,[L/2,(H-thickness)/2,-KIT_RENDER.kioskFrontInset]),size:[Math.max(EPS,L-2*thickness),H-thickness],rot:[0,0,0],frame:f,matRef:closed?'f12.shutter':match?.[1]||'f12.kiosks',cell:closed?null:Number(match?.[2]||0),role:'front',priority:0,tierMin:'T1',mode:3};parts.push(frontPart);
@@ -184,13 +195,13 @@ function roadsideBuilding({rec,kitRaw,kitNorm,params:p,lay,profile,state}){
  }
  for(const f of faces){f.matRef??='roof';if(f.role==='roof'){f.texRef=p.roof||null;f.mode=2;}}
  let tris=faces.reduce((s,f)=>s+f.vertices.length-2,0)+parts.reduce((s,p)=>s+partTris(p),0)+emit.length*2;const cap=capFor(kitRaw,profile,W,[],p),partsByTier={T1:parts.length};
- return {id:rec.id,recIndex:rec.index,parts,faces,walls,roof,emit,tris,cap,partsByTier,decisions,dropped,slots:[],params:p};
+ return {id:rec.id,recIndex:rec.index,parts,faces,walls,roof,emit,...capCounts(kitRaw,faces,parts,emit),cap,partsByTier,decisions,dropped,slots:[],lightGrid,params:p};
 }
 export function assembleBuilding({rec,kitRaw,kitNorm,params,lay,profile='T3',catalog,neighbours={},hour=12,state='closed'}){
  if(!rec?.footprint?.length||!lay||!catalog)throw Error('assembleBuilding requires footprint, layout and catalogue');
  const norm=kitNorm||normalizeKit(kitRaw),family=kitRaw.family,source=roofSource(kitRaw,params,rec,lay);params=source.params;lay=source.lay;
  if(profile==='T0')return {id:rec.id,parts:[],faces:[],walls:[],roof:{form:canonicalRoof(lay.roof.form),faces:[]},emit:[],tris:0,cap:0,partsByTier:{},decisions:[],dropped:[]};
- if(family==='f12_roadside')return roadsideBuilding({rec,kitRaw,kitNorm:norm,params,lay,profile,state});
+ if(family==='f12_roadside')return roadsideBuilding({rec,kitRaw,kitNorm:norm,params,lay,profile,state,hour});
  if(!rec._massing){
   const input={rec,kitRaw,kitNorm:norm,params,lay,profile,catalog,neighbours,hour,state};
   if(family==='highrise_new'&&(rec.area??Math.abs(area(rec.footprint)))>=KIT_RENDER.podium.area&&rec.floors>=KIT_RENDER.podium.floors&&stream(rec.id,'podium:setback')<KIT_RENDER.podium.probability){
@@ -203,9 +214,9 @@ export function assembleBuilding({rec,kitRaw,kitNorm,params,lay,profile='T3',cat
  }
  const frames=edgeFrames(rec,lay),thickness=params.wallThickness||kitRaw.modules?.wall_panel?.size?.[2]||kitRaw.modules?.bay_wall?.size?.[2]||KIT_RENDER.wallThickness,inner=insetRing(rec.footprint,frames,thickness),parts=[],faces=[],walls=[],emit=[],decisions=[...norm.invalidFields],dropped=[],used=[],openings=lay.edges.map(()=>[]);
  const heights=[lay.storeys.ground,...lay.storeys.upper],floorStarts=[];let y=0;for(const H of heights){floorStarts.push(y);y+=H;}
- const contextBase={...params,id:rec.id,W:params.bayW||KIT_RENDER.moduleDefaults.bay,H:lay.storeys.ground,D:params.balconyDepth||params['balcony.depth']||KIT_RENDER.moduleDefaults.depth,L:params.bayL||KIT_RENDER.moduleDefaults.length,E:lay.eave,eaveHeight:lay.eave,eaveH:lay.eave,eave:lay.eave,wallThickness:thickness,bayWidth:params.bayWidth||params.bayW||KIT_RENDER.moduleDefaults.bay,frontage:rec.frontage||lay.edges[rec.frontEdge||0].length,ch:params.canopyH||KIT_RENDER.moduleDefaults.canopyH,colH:params['hall.colH']||lay.storeys.ground,colR:params.colR||KIT_RENDER.moduleDefaults.columnR,span:params.span||rec.width||KIT_RENDER.moduleDefaults.span,depth:params.depth||rec.width||KIT_RENDER.moduleDefaults.span,bayW:params.bayW||KIT_RENDER.moduleDefaults.bay,bayL:params.bayL||KIT_RENDER.moduleDefaults.length,rise:params.rise||KIT_RENDER.moduleDefaults.rise,rafterL:params.span||rec.width||KIT_RENDER.moduleDefaults.span,monitorW:params.monitorW||KIT_RENDER.moduleDefaults.monitorW,plinthH:params.plinthH||params.plinth||0,hood:!!params.hood,parapet_solid:params.parapetType==='solid',parapet_rail:params.parapetType==='rail_orig',parapet_breeze:params.parapetType==='breeze',encl_not_glass:params.enclMat!=='glass_alu',cage_ton_flat:params.cageRoof==='ton_flat',cage_ton_slope:params.cageRoof==='ton_slope',gfExtMat:'f4.patchwork',mullionMat:'f5.metal',frameMat:params.wallMat||'f5.render',spandrelMat:stream(rec.id,'spandrel')<.5?'f5.acp':'f5.granite',brick_door:!!params.brick_door,brick_window:!!params.brick_window,door_roller:/roller/.test(params.doorType||''),skylight_ridge_band:params.skylights==='ridge_band',aptDoorCell:params.aptDoorCell??1,aptWinCell:params.aptWinCell??0,acCell:params.acCell??3,railCell:params.railCell??(params.balcony==='glass'?1:params.balcony==='perforated'?2:3),winW:params.winW||KIT_RENDER.moduleDefaults.windowW,glassMat:params.glassMat||'f5.glass_neutral',flatRepaint:!!params.flatRepaint,stair_breeze:true,vent_wall_louvre:params.vents==='wall_louvre',vent_turbines:params.vents==='turbines'};
+ const contextBase={...params,id:rec.id,W:params.bayW||KIT_RENDER.moduleDefaults.bay,H:lay.storeys.ground,D:params.balconyDepth||params['balcony.depth']||KIT_RENDER.moduleDefaults.depth,L:params.bayL||KIT_RENDER.moduleDefaults.length,E:lay.eave,eaveHeight:lay.eave,eaveH:lay.eave,eave:lay.eave,wallThickness:thickness,bayWidth:params.bayWidth||params.bayW||KIT_RENDER.moduleDefaults.bay,frontage:rec.frontage||lay.edges[rec.frontEdge||0].length,ch:params.canopyH||KIT_RENDER.moduleDefaults.canopyH,colH:params['hall.colH']||lay.storeys.ground,colR:params.colR||KIT_RENDER.moduleDefaults.columnR,span:params.span||rec.width||KIT_RENDER.moduleDefaults.span,depth:params.depth||rec.width||KIT_RENDER.moduleDefaults.span,bayW:params.bayW||KIT_RENDER.moduleDefaults.bay,bayL:params.bayL||KIT_RENDER.moduleDefaults.length,rise:params.rise||KIT_RENDER.moduleDefaults.rise,rafterL:params.span||rec.width||KIT_RENDER.moduleDefaults.span,monitorW:params.monitorW||KIT_RENDER.moduleDefaults.monitorW,plinthH:params.plinthH||params.plinth||0,hood:!!params.hood,parapet_solid:params.parapetType==='solid',parapet_rail:params.parapetType==='rail_orig',parapet_breeze:params.parapetType==='breeze',encl_not_glass:params.enclMat!=='glass_alu',cage_ton_flat:params.cageRoof==='ton_flat',cage_ton_slope:params.cageRoof==='ton_slope',gfExtMat:'f4.patchwork',mullionMat:'f5.metal',frameMat:params.wallMat||'f5.render',spandrelMat:stream(rec.id,'spandrel')<KIT_RENDER.spandrelACPShare?'f5.acp':'f5.granite',brick_door:!!params.brick_door,brick_window:!!params.brick_window,door_roller:/roller/.test(params.doorType||''),skylight_ridge_band:params.skylights==='ridge_band',aptDoorCell:params.aptDoorCell??1,aptWinCell:params.aptWinCell??0,acCell:params.acCell??3,railCell:params.railCell??(params.balcony==='glass'?1:params.balcony==='perforated'?2:3),winW:params.winW||KIT_RENDER.moduleDefaults.windowW,glassMat:params.glassMat||'f5.glass_neutral',flatRepaint:!!params.flatRepaint,stair_breeze:true,vent_wall_louvre:params.vents==='wall_louvre',vent_turbines:params.vents==='turbines'};
  function emitFor(part,floor,bay,glass){
-  if(profile==='T0')return;const rules={...NIGHT_RULES[nightRuleIndex({family,...params})],family,...params},normal=part.frame?.out||[0,0,1];emit.push({...part,key:part.key+':emit',shape:'plane',size:glass||part.size.slice(0,2),centre:add(part.centre,mul(normal,-KIT_RENDER.emitInset)),matRef:'emit',mode:3,window:windowSpec(rec.id,floor,bay,{...rules,floors:rec.floors,plugin:part.plugin,state,unit:part.module==='STAIR'?'stair':undefined}),hour});
+  if(profile==='T0')return;const rules={...NIGHT_RULES[nightRuleIndex({family,...params})],family,...params},normal=part.frame?.out||[0,0,1];emit.push({...part,key:part.key+':emit',openingKey:part.key,tokenCentre:[...part.centre],shape:'plane',size:glass||part.size.slice(0,2),centre:add(part.centre,mul(normal,-KIT_RENDER.emitInset)),matRef:'emit',mode:3,window:windowSpec(rec.id,floor+(rec._floorOffset||0),bay,{...rules,floors:rec._totalFloors||rec.floors,plugin:part.plugin,state,unit:part.module==='STAIR'?'stair':family==='temple'?'hall':undefined}),hour});
  }
  function place(id,edgeIndex,x0,y0,W,H,options={}){
   const m=norm.modules[id];if(!m)return [];const frame=frames[edgeIndex],ctx={...contextBase,W,H,bayWidth:W,frontage:W,...options.vars,...(KIT_RENDER.positionRepairs[family]?{_partPurpose:edgeIndex+':'+options.floor+':'+options.bay}:{})},local=expandModule(norm,id,ctx,profile,state),result=[];used.push(m.source);
@@ -217,7 +228,7 @@ export function assembleBuilding({rec,kitRaw,kitNorm,params,lay,profile='T3',cat
     part.shape='plane';part.size=part.size.slice(0,2);if(profile==='T1'||profile==='T2M'){part.matRef='facadeCard';part.texRef=m.source.atlasCell?.split('#')[0]||null;}
    }else if((profile==='T1'||profile==='T2M')&&part.matRef==='glass')continue;
    if(profile==='T1'&&/console|capital|pilaster|vent_band|pergola/.test(id))continue;
-   if(profile==='T1'&&part.shape==='box'&&/window|door|cornice|eave|hood|frame|WIN|CW|GRID|RIBBON/.test(id)){
+   if(profile==='T1'&&part.shape==='box'&&(options.opening||/window|door|shopfront|parapet|balustrade|sill|architrave|coping|trim|cornice|eave|hood|frame|WIN|CW|GRID|RIBBON/.test(id))){
     part.centre[2]+=(part.size[2]||0)/2;part.size=part.size.slice(0,2);part.shape='plane';part.rot=[0,0,0];
    }
    if(profile==='T1'&&family==='collective_old'&&(lay.edges[edgeIndex].role!=='front'||part.shape!=='plane'&&!/GF_EXT|HANGING/.test(id)))continue;
@@ -226,8 +237,11 @@ export function assembleBuilding({rec,kitRaw,kitNorm,params,lay,profile='T3',cat
    if(part.source.opt&&params[part.source.opt]===false)continue;
    // The shell owns reveal quads, preventing the authored reveal and the wall reveal sharing a plane.
    if(part.shape==='plane'&&/wall/.test(part.matRef)&&part.centre[2]<0&&(Math.abs(part.rot[0])===90||Math.abs(part.rot[1])===90))continue;
-   const localCentre=add(part.centre,[x0,y0,0]);if(profile==='T1'&&options.opening&&part.shape==='plane')localCentre[2]=0;
+   const localCentre=add(part.centre,[x0,y0,options.n||0]);if(profile==='T1'&&options.opening&&part.shape==='plane')localCentre[2]=0;
    const out={...part,key:edgeIndex+':'+options.floor+':'+options.bay+':'+id+':'+part.key,centre:transform(frame,localCentre),frame,segments:KIT_RENDER.cylinderSegments[profile],role:lay.edges[edgeIndex].role,mode:options.opening?3:undefined,priority:options.opening?0:options.priority??2,module:id,floor:options.floor,bay:options.bay};
+   // These jamb/sill backs lie inside the opaque wall, outside the opening.
+   // Keeping them creates needless coplanar fragments between adjoining trims.
+   if(norm.dialect==='f123'&&options.opening&&part.matRef==='trim'&&part.shape==='box'&&part.rot.every(v=>v===0)&&localCentre[2]-part.size[2]/2<=0)out.omitBack=true;
    if(out.size.some(x=>!(x>0)))continue;
    result.push(out);parts.push(out);
   }
@@ -240,26 +254,27 @@ export function assembleBuilding({rec,kitRaw,kitNorm,params,lay,profile='T3',cat
   return result;
  }
  function partLocalCentre(p,frame){const d=sub(p.centre,frame.origin);return [dot(d,frame.u),d[1],dot(d,frame.out)];}
- const slots=shopfrontSlots(rec,lay),previous=[],sfFamily=slotFamily(family);
+ const slots=shopfrontSlots(rec,lay),lightGrid=[],previous=[],sfFamily=slotFamily(family);
  for(const slot of slots){if(!sfFamily)continue;const chosen=chooseFront(rec.id,slot.index,sfFamily,previous);previous.push(chosen);const a=assembleFront(slot.vars,chosen.plugin,{profile,state,pick:chosen.pick,family:sfFamily}),frame={...slot.frame,origin:[slot.frame.origin[0],rec.groundHeight??0,slot.frame.origin[2]]},edge=slot.edge,ef=frames[edge],centre=dot(sub(frame.origin,ef.origin),ef.u);
   Object.assign(slot,{plugin:chosen.plugin,pick:chosen.pick,signature:chosen.signature});
-  openings[edge].push({x0:centre-a.vars.Wo/2,x1:centre+a.vars.Wo/2,y0:a.vars.hs,y1:a.vars.Ho,inset:a.vars.r,module:'D3-K'});
+  lightGrid.push(...shopLightGrid({...slot,vars:a.vars},chosen.plugin,{profile,state,hour,pick:a.pick,signNight:stream(rec.id,'shop-sign-night:'+slot.index)<shopfrontData.plugins[chosen.plugin].signNight}).map(light=>({...light,slot:slot.index})));
+  openings[edge].push({x0:centre-a.vars.Wo/2,x1:centre+a.vars.Wo/2,y0:a.vars.hs,y1:a.vars.Ho,inset:profile==='T1'?0:a.vars.r,module:'D3-K'});
   if(profile!=='T1'){const low=assembleFront(slot.vars,chosen.plugin,{profile:'T1',state,pick:chosen.pick,family:sfFamily});for(const p of low.parts.filter(p=>p.mod==='pool'))a.parts.push({...p,emitDisabled:true});}
-  for(const p of a.parts){const out={...p,key:'shop:'+slot.index+':'+p.key,centre:transform(frame,p.centre),frame,role:'front',priority:1,mode:p.shape==='plane'?3:0,plugin:chosen.plugin,frontState:state,closure:a.pick.closure,shopLux:shopfrontData.plugins[chosen.plugin].lux,shopSignNight:stream(rec.id,'shop-sign-night:'+slot.index)<shopfrontData.plugins[chosen.plugin].signNight,module:'D3-K',floor:0,bay:slot.index};parts.push(out);if(p.mod==='interior'&&p.t==='p')emitFor(out,0,slot.index,p.size);}
+  for(const p of a.parts){const out={...p,key:'shop:'+slot.index+':'+p.key,centre:transform(frame,p.centre),frame,role:'front',priority:1,mode:p.shape==='plane'?3:0,plugin:chosen.plugin,frontState:state,closure:a.pick.closure,shopLux:shopfrontData.plugins[chosen.plugin].lux,shopFloods:!!chosen.pick.floods,shopBladeLit:!!chosen.pick.blade||/^(khach_san|karaoke)$/.test(chosen.plugin),shopSignNight:stream(rec.id,'shop-sign-night:'+slot.index)<shopfrontData.plugins[chosen.plugin].signNight,module:'D3-K',floor:0,bay:slot.index};parts.push(out);if(p.mod==='interior'&&p.t==='p')emitFor(out,0,slot.index,p.size);}
  }
  for(const edge of lay.edges){if(edge.role==='party')continue;let offset=0;
   for(const [bi,bay]of edge.bays.entries()){
    if(bay.kind.startsWith('filler')){offset+=bay.w;continue;}
    for(let floor=0;floor<heights.length;floor++){
-    const H=heights[floor],bottom=floorStarts[floor];if(!floor&&lay.shopfront?.edge===edge.edge)continue;if(family==='highrise_new'&&bottom>=45)continue;
+    const H=heights[floor],bottom=floorStarts[floor];if(!floor&&lay.shopfront?.edge===edge.edge)continue;if(family==='highrise_new'&&bottom>=KIT_RENDER.obstacleHeight)continue;
     if((family.startsWith('tube_')||family==='fr_shop')&&edge.role!=='front'){
      // XD2-f123: rear block is plain; a side has at most one small window per storey, P .3.
-     if(family==='fr_shop'||edge.role==='back'||edge.role==='rear'||bi!==Math.floor(edge.bays.length/2)||stream(rec.id,'side-window:'+edge.edge+':'+floor)>=.3)continue;
+     if(family==='fr_shop'||edge.role==='back'||edge.role==='rear'||bi!==Math.floor(edge.bays.length/2)||stream(rec.id,'side-window:'+edge.edge+':'+floor)>=KIT_RENDER.sideWindowChance)continue;
     }
     if(family==='f10_suburban'&&bi>0&&params.windowsPerBay===0)continue;
     const id=moduleFor(family,params,edge,bay,floor,bi);if(!id||!norm.modules[id])continue;
     const src=norm.modules[id].source,dims=src.size||src.dims,nominal=Array.isArray(dims)&&typeof dims[0]==='number'?dims[0]:bay.w,opening=/^win_|window|door|glazing|shopfront|WIN|BALC|CAGE|ENCLOSED|HANGING|STAIR|CW|RIBBON|GRID|CORE|PODIUM|kiosk|vent|panels|lattice|gallery/.test(id),width=norm.dialect==='f123'?Math.min(nominal,bay.w-2*thickness):bay.w;
-    const sill=norm.dialect==='f123'&&/window/.test(id)?KIT_RENDER.windowSill:family==='f10_suburban'&&id==='window'?params.sillHeight??KIT_RENDER.windowSill:family==='f11_estate'&&id==='window'?Math.max(0,(H-1.8)/2):0;
+    const sill=norm.dialect==='f123'&&/window/.test(id)?KIT_RENDER.windowSill:family==='f10_suburban'&&id==='window'?params.sillHeight??KIT_RENDER.windowSill:family==='f11_estate'&&id==='window'?Math.max(0,(H-KIT_RENDER.estateWindowH)/2):0;
     const localVars={};if(family==='collective_old'){
      const flat=Math.floor(bi/2),key='flat:'+edge.edge+':'+floor+':'+flat;for(const name of ['cageCell','cageDepth','cageRoof','enclMat','hangDepth','winCell','doorCell']){const spec=kitRaw.params[name];if(!spec)continue;if(spec.dist==='uniform_int')localVars[name]=spec.min+Math.floor(stream(rec.id,key+':'+name)*(spec.max-spec.min+1));else if(spec.dist==='uniform')localVars[name]=spec.min+stream(rec.id,key+':'+name)*(spec.max-spec.min);else if(spec.values){let u=stream(rec.id,key+':'+name),sum=Object.values(spec.values).reduce((s,v)=>s+v,0);for(const [value,w]of Object.entries(spec.values)){u-=w/sum;if(u<=0){localVars[name]=Number.isFinite(+value)?+value:value;break;}}}}
      localVars.encl_not_glass=(localVars.enclMat??params.enclMat)!=='glass_alu';localVars.cage_ton_flat=(localVars.cageRoof??params.cageRoof)==='ton_flat';localVars.cage_ton_slope=(localVars.cageRoof??params.cageRoof)==='ton_slope';
@@ -267,7 +282,7 @@ export function assembleBuilding({rec,kitRaw,kitNorm,params,lay,profile='T3',cat
     place(id,edge.edge,offset+(bay.w-width)/2,bottom+sill,width,H,{opening,floor,bay:bi,vars:localVars});
     if(edge.role==='front'&&floor>0){
      if(family.startsWith('tube_')&&params.balcony!=='none'&&params.balcony!==false){const balcony=family==='tube_old'?'balcony_slab':family==='tube_90s'?'balcony_full':'balcony_glass';place(balcony,edge.edge,offset,bottom,bay.w,H,{floor,bay:bi});}
-     if(family==='f11_estate'&&stream(rec.id,'balcony:'+floor)<.85)place('balcony',edge.edge,offset,bottom,bay.w,H,{floor,bay:bi,vars:{d:params['balcony.depth']||KIT_RENDER.moduleDefaults.depth}});
+     if(family==='f11_estate'&&stream(rec.id,'balcony:'+floor)<KIT_RENDER.estateBalconyChance)place('balcony',edge.edge,offset,bottom,bay.w,H,{floor,bay:bi,vars:{d:params['balcony.depth']||KIT_RENDER.moduleDefaults.depth}});
      if(family==='tube_new'&&profileAllows('T2',profile))place('glass_pane',edge.edge,offset,bottom,bay.w,H,{floor,bay:bi});
     }
    }
@@ -277,11 +292,74 @@ export function assembleBuilding({rec,kitRaw,kitNorm,params,lay,profile='T3',cat
    offset+=bay.w;
   }
  }
+ // Authored ornaments use the same module/tier/cap path as openings. Independent
+ // keys keep a newly selected ornament from disturbing facade or clutter seeds.
+ for(const edge of lay.edges){if(edge.role==='party')continue;let offset=0;
+  for(const [bi,bay]of edge.bays.entries()){
+   if(edge.role==='front'&&family==='fr_shop'){
+    for(let floor=1;floor<heights.length;floor++){
+     const bottom=floorStarts[floor],H=heights[floor],o={floor,bay:bi};
+     const balcony={continuous:'balcony_continuous',per_bay:'balcony_bay',balconette:'balconette',centre_only:'balcony_bay'}[params.balcony];
+     if(balcony&&(params.balcony!=='centre_only'||bi===Math.floor(edge.bays.length/2)))place(balcony,edge.edge,offset,bottom,bay.w,H,o);
+     if(params.consoles&&balcony&&profile!=='T1')place('console',edge.edge,offset,bottom,bay.w,H,o);
+     if(params.pilasters!=='none')place('pilaster',edge.edge,offset,bottom,bay.w,H,o);
+     place('string_course',edge.edge,offset,bottom,bay.w,H,o);
+     if(params.winCell!=='plain')place('keystone',edge.edge,offset+(bay.w-KIT_RENDER.ornament.pilasterWidth)/2,bottom+KIT_RENDER.windowSill+KIT_RENDER.ornament.windowH,bay.w,H,o);
+    }
+    if(norm.modules[params.parapet])place(params.parapet,edge.edge,offset,lay.eave,bay.w,KIT_RENDER.ornament.parapetH,{floor:heights.length,bay:bi});
+   }
+   if(family==='fr_villa'&&params.quoins&&bi===0)for(let floor=0;floor<heights.length;floor++)place('quoin_strip',edge.edge,0,floorStarts[floor],KIT_RENDER.ornament.quoinWidth,heights[floor],{floor,bay:bi});
+   if(edge.role==='front'&&family==='civic'){
+    if(params.style==='fr'){place('cornice_fr',edge.edge,offset,lay.eave,bay.w,1,{floor:heights.length,bay:bi});for(let floor=1;floor<heights.length;floor++)place('string_course',edge.edge,offset,floorStarts[floor],bay.w,1,{floor,bay:bi});}
+    if(params.fins&&profile!=='T1')place('fin_soc',edge.edge,offset,0,bay.w,lay.eave,{floor:0,bay:bi});
+   }
+   offset+=bay.w;
+  }
+ }
+ const frontEdge=rec.frontEdge??0,frontLength=lay.edges[frontEdge].length;
+ if(family==='fr_villa'&&params.veranda&&params.veranda!=='none')place(params.veranda.startsWith('arcade')?'arcade_bay':'porch',frontEdge,frontLength/2,0,frontLength,lay.storeys.ground,{floor:0,bay:'veranda'});
+ if(family==='civic'&&params.stairTower)place('stair_tower',frontEdge,0,0,params.bay||contextBase.W,lay.eave,{floor:0,bay:'stair'});
+ if(family==='temple'){
+  const yard=params.yard||KIT_RENDER.moduleDefaults.depth,n=yard*KIT_RENDER.compound.yardFraction;
+  place('incense_burner',frontEdge,frontLength/2,0,1,1,{floor:0,bay:'incense',n});
+  for(const i of [0,1])place('stone_lantern',frontEdge,frontLength*(i?1-KIT_RENDER.compound.sideFraction:KIT_RENDER.compound.sideFraction),0,1,1,{floor:0,bay:'lantern:'+i,n});
+  if(params.gate){const id=params.gate==='tamquan'?'gate_tamquan':'gate_pillars';place(id,frontEdge,Math.max(0,(frontLength-KIT_RENDER.compound.gateWidth)/2),0,frontLength,lay.storeys.ground,{floor:0,bay:'gate',n:yard});}
+ }
  for(const edge of lay.edges){const neighbour=neighbours[edge.edge]??rec.partyEaves?.[edge.edge]??0,cover=typeof neighbour==='number'?neighbour:neighbour?.eave??0;
   for(let floor=0;floor<heights.length;floor++){const bottom=Math.max(floorStarts[floor],edge.role==='party'?cover:0),top=floorStarts[floor]+heights[floor];if(top<=bottom+EPS)continue;const g=wallGeometry(rec,lay,frames,inner,edge.edge,bottom,top,openings[edge.edge],thickness);walls.push(g.wall);faces.push(...g.faces);}
   if(lay.storeys.parapet>0&&canonicalRoof(lay.roof.form)==='flat'){const bottom=Math.max(lay.eave,edge.role==='party'?cover:0),top=lay.eave+lay.storeys.parapet;if(top>bottom+EPS){const g=wallGeometry(rec,lay,frames,inner,edge.edge,bottom,top,[],thickness);walls.push(g.wall);faces.push(...g.faces);}}
  }
  const frontFrame=frames[rec.frontEdge??0],roof=roofGeometry(rec,lay,frontFrame,params,profile);faces.push(...roof.faces);
+ if(family==='highrise_new'&&!rec._secondaryBase){
+  const h=params.crownH||KIT_RENDER.moduleDefaults.rise,t=KIT_RENDER.compound.crownRailThickness;
+  for(const e of lay.edges){const frame=frames[e.edge],n=params.crown==='fins'?Math.max(1,Math.floor(e.length/KIT_RENDER.compound.crownFinSpacing)):1;
+   for(let i=0;i<n;i++){const fin=params.crown==='fins',size=fin?[t,h,t]:[e.length,params.crown==='open_frame'?t:h,t],centre=transform(frame,[e.length*(i+.5)/n,lay.eave+(params.crown==='open_frame'?h:h/2),0]);parts.push({key:'crown:'+e.edge+':'+i,shape:profile==='T1'?'plane':'box',centre,size:profile==='T1'?size.slice(0,2):size,rot:[0,0,0],frame,matRef:'f5.metal',role:e.role,priority:2,tierMin:'T1',module:'crown'});}
+  }
+ }
+ if(family==='temple'&&params['ridge.ornament']&&params['ridge.ornament']!=='none'){
+  const peak=roof.surfaces.flatMap(f=>f.vertices).reduce((a,b)=>b[1]>a[1]?b:a),r=KIT_RENDER.compound.ridgeSize;
+  parts.push({key:'roof-ornament:'+params['ridge.ornament'],shape:'cyl',centre:[peak[0],peak[1]+r,peak[2]],size:[r,r,r*2],rot:[0,0,0],matRef:'x.matte',role:'roof',priority:2,tierMin:'T1',segments:KIT_RENDER.cylinderSegments[profile],module:'ridge-ornament'});
+ }
+ function secondary(unit,at,index=0,{size,colourRef,frame=frontFrame,...rules}={}){
+  emit.push({key:'light:'+unit+':'+index,shape:'plane',centre:at,size:size||[KIT_RENDER.secondarySize,KIT_RENDER.secondarySize],rot:[0,0,0],frame,matRef:'emit',mode:3,role:'front',colourRef,window:windowSpec(rec.id+':'+unit,0,index,{family,...params,unit,...rules}),secondary:true});
+ }
+ if(family==='highrise_new'&&!rec._secondaryBase){
+  for(const e of lay.edges){const f=frames[e.edge];secondary('crown',transform(f,[e.length/2,lay.eave+KIT_RENDER.secondarySize,KIT_RENDER.secondaryInset]),e.edge,{size:[e.length,KIT_RENDER.secondarySize],frame:f});}
+  if(lay.eave>=KIT_RENDER.obstacleHeight)for(const [i,p]of rec.footprint.entries())secondary('obstacle',[p[0],(rec.groundHeight??0)+lay.eave+params.crownH,p[1]],i,{colourRef:'#FF3020'});
+  if(params.crown==='rooftop_bar')secondary('bar',transform(frontFrame,[lay.edges[frontFrame.edge].length/2,lay.eave+KIT_RENDER.secondarySize,0]),0,{size:[lay.edges[frontFrame.edge].length/2,KIT_RENDER.secondarySize]});
+ }
+ if(family==='temple'){
+  const L=lay.edges[frontFrame.edge].length,yard=params.yard||KIT_RENDER.moduleDefaults.depth;
+  for(const i of [0,1])secondary('lantern',transform(frontFrame,[L*(i?1-KIT_RENDER.secondarySideFraction:KIT_RENDER.secondarySideFraction),KIT_RENDER.lanternHeight,yard/2]),i);
+  if(params.style==='mieu')secondary('candle',transform(frontFrame,[L/2,KIT_RENDER.candleHeight,KIT_RENDER.secondaryInset]));
+  secondary('flood',transform(frontFrame,[L/2,KIT_RENDER.lanternHeight,yard]),0,{colourRef:KIT_RENDER.nightColours.warm});
+ }
+ if(family==='civic'){
+  const L=lay.edges[frontFrame.edge].length;
+  secondary('flood',transform(frontFrame,[L/2,KIT_RENDER.secondarySize,KIT_RENDER.secondaryInset]),0,{size:[L,KIT_RENDER.secondarySize]});
+  if(params.programme==='hospital')secondary('canopy',transform(frontFrame,[L/2,lay.storeys.ground,KIT_RENDER.secondaryInset]));
+ }
+ if(family==='fr_villa'){const L=lay.edges[frontFrame.edge].length;for(const i of [0,1])secondary('gate',transform(frontFrame,[L*(i?1-KIT_RENDER.secondarySideFraction:KIT_RENDER.secondarySideFraction),KIT_RENDER.lanternHeight,KIT_RENDER.secondaryInset]),i);secondary('veranda',transform(frontFrame,[L/2,lay.storeys.ground,KIT_RENDER.secondaryInset]));}
  // Roof clutter is sampled from separate named streams, so inserting one item cannot move another.
  const isFlat=roof.form==='flat',clutterCandidates=[];
  if(isFlat){
@@ -290,7 +368,7 @@ export function assembleBuilding({rec,kitRaw,kitNorm,params,lay,profile='T3',cat
   for(const name of ['tank_h','tank_v','solar','antenna','pots','laundry'])if(norm.modules[name]&&(params[name]===true||typeof params[name]==='number'&&params[name]>0||params.roofClutter?.includes?.(name)))picks.push(name);
   for(const name of [...new Set(picks)]){if(profile==='T1'&&/^f1[01]_/.test(family)&&!/tank/.test(name))continue;
    const src=norm.modules[name]||kitRaw.roofClutter?.[name]&&{source:kitRaw.roofClutter[name]};if(!src)continue;const P=rec.footprint,xx=P.map(p=>p[0]),zz=P.map(p=>p[1]),minX=Math.min(...xx),maxX=Math.max(...xx),minZ=Math.min(...zz),maxZ=Math.max(...zz);let x,z,placed=false;
-   for(let tryN=0;tryN<32;tryN++){x=minX+(maxX-minX)*stream(rec.id,'clutter:'+name+':x:'+tryN);z=minZ+(maxZ-minZ)*stream(rec.id,'clutter:'+name+':z:'+tryN);const distFront=Math.abs(dot([x-frontFrame.origin[0],0,z-frontFrame.origin[2]],frontFrame.out));if(distFront<KIT_RENDER.roofClearance||!pointInside([x,z],P))continue;if(/tank/.test(name)&&stream(rec.id,'tank-rear:'+name)<KIT_RENDER.roofTankRearProbability){const depths=P.map(p=>-dot([p[0]-frontFrame.origin[0],0,p[1]-frontFrame.origin[2]],frontFrame.out));if(distFront<Math.max(...depths)*2/3)continue;}placed=true;break;}
+   for(let tryN=0;tryN<KIT_RENDER.clutterTries;tryN++){x=minX+(maxX-minX)*stream(rec.id,'clutter:'+name+':x:'+tryN);z=minZ+(maxZ-minZ)*stream(rec.id,'clutter:'+name+':z:'+tryN);const distFront=Math.abs(dot([x-frontFrame.origin[0],0,z-frontFrame.origin[2]],frontFrame.out));if(distFront<KIT_RENDER.roofClearance||!pointInside([x,z],P))continue;if(/tank/.test(name)&&stream(rec.id,'tank-rear:'+name)<KIT_RENDER.roofTankRearProbability){const depths=P.map(p=>-dot([p[0]-frontFrame.origin[0],0,p[1]-frontFrame.origin[2]],frontFrame.out));if(distFront<Math.max(...depths)*KIT_RENDER.tankRearFraction)continue;}placed=true;break;}
    if(!placed)continue;
    const n=norm.modules[name]?norm:normalizeKit({...kitRaw,modules:{[name]:src.source}}),local=expandModule(n,name,{...contextBase,W:src.source.size?.[0]||1,H:src.source.size?.[1]||1},profile,state),frame={origin:[x,(rec.groundHeight??0)+lay.eave+KIT_RENDER.roofThickness,z],u:/solar/.test(name)?[1,0,0]:frontFrame.u,out:/solar/.test(name)?[0,0,1]:frontFrame.out};
    clutterCandidates.push({name,order:stream(rec.id,'clutter-order:'+name),parts:local.filter(p=>!p.helper).map(p=>({...p,key:'roof:'+name+':'+p.key,centre:transform(frame,p.centre),frame,segments:KIT_RENDER.cylinderSegments[profile],role:'roof',clutter:name,priority:3,module:name}))});used.push(src.source);
@@ -301,9 +379,9 @@ export function assembleBuilding({rec,kitRaw,kitNorm,params,lay,profile='T3',cat
  // Quantities and refs are resolved before geometry upload; keep explicit substitution reasons.
  for(const p of parts){const r=resolveMaterial(p,p.plugin?shopfrontData:kitRaw,{...params,...p.vars},catalog);p.material=r;p.shelter=0;if(r.reason)decisions.push(r.reason);}
 
- let structural=faces.reduce((s,f)=>s+f.vertices.length-2,0),cap=capFor(kitRaw,profile,rec.frontage||lay.edges[rec.frontEdge||0].length,used,params,structural+emit.length*2)+slots.length*shopfrontData.budgets.trisPerFront.ambient[profile],tri=structural+parts.reduce((s,p)=>s+partTris(p),0)+emit.length*2;
+ let cap=capFor(kitRaw,profile,rec.frontage||lay.edges[rec.frontEdge||0].length,used,params)+slots.length*shopfrontData.budgets.trisPerFront.ambient[profile],tri=capCounts(kitRaw,faces,parts,emit).capTris;
  if(tri>cap){const protectedKeys=capProtected({rec,kitRaw,kitNorm:norm,params,lay,profile,catalog,neighbours,hour,state},tri,cap);for(const p of [...parts].sort((a,b)=>b.priority-a.priority||b.key.localeCompare(a.key))){if(tri<=cap)break;if(p.priority===0||protectedKeys?.has(p.key))continue;const i=parts.indexOf(p);parts.splice(i,1);tri-=partTris(p);dropped.push({key:p.key,reason:'kit cap'});}}
  const partsByTier={};for(const p of parts)partsByTier[p.tierMin||'T1']=(partsByTier[p.tierMin||'T1']||0)+1;
- return {id:rec.id,recIndex:rec.index,parts,faces,walls,roof,emit,tris:tri,cap,partsByTier,decisions:[...new Set(decisions)],dropped,slots,params};
+ return {id:rec.id,recIndex:rec.index,parts,faces,walls,roof,emit,...capCounts(kitRaw,faces,parts,emit),cap,partsByTier,decisions:[...new Set(decisions)],dropped,slots,lightGrid,params};
 }
 export function pointInside(p,P){let yes=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>p[1])!==(b[1]>p[1])&&p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0])yes=!yes;}return yes;}

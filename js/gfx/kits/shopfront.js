@@ -4,9 +4,10 @@ import DATA from '../../../content/gfx/shopfront/shopfront_plugins.json' with {t
 import {evalExpr} from './expr.js';
 import {hash32} from './variant.js';
 import {KIT_RENDER} from './render_consts.js';
+import {shopIsOpen,nightBrightness} from './night.js';
 export const shopfrontData=DATA;
 export const slotData=SLOT;
-const TIER={T0:0,T1:1,T2M:2,T2:2,T3:3},SEG={T0:6,T1:6,T2M:8,T2:10,T3:12};
+const TIER=KIT_RENDER.shopTier,SEG=KIT_RENDER.shopCylinderSegments;
 export function makeSlotVars(W,H,family,options={}){
  const fam=typeof family==='string'?SLOT.families[family]:family;if(!fam)throw Error('D3-K: unknown family '+family);
  const pier=options.pier??fam.pier[1],Wo=W-2*pier,Ho=Math.min(H-.45,H*.86,fam===SLOT.families.highrise?3.4:99),r=options.r??fam.r[1],hs=options.hs??fam.hs[1],bp=options.bp??fam.bp[1],sideW=options.sideW??3;
@@ -17,13 +18,13 @@ export function makeSlotVars(W,H,family,options={}){
 function weighted(weights,seed){const entries=Object.entries(weights),total=entries.reduce((s,[,w])=>s+w,0);if(!(total>0))throw Error('D3-K: empty weighted choice');let r=(hash32(seed)/4294967296)*total;for(const [key,w]of entries)if((r-=w)<0)return key;return entries.at(-1)[0];}
 export function chooseFront(buildingId,bay,family,previous=[]){
  const fam=SLOT.families[family];if(!fam)throw Error('D3-K: unknown family '+family);const stem=buildingId+':shop:'+bay;
- const allowed=fam.plugins.filter(id=>previous.slice(-4).filter(p=>p.plugin===id).length<2);if(!allowed.length)throw Error('D3-K: repetition has no eligible plug-in');
- for(let k=0;k<64;k++){
-  const s=stem+':'+k,plugin=weighted(Object.fromEntries(allowed.map(id=>[id,id==='kho_hang'?.08:1])),s+':plugin'),p=DATA.plugins[plugin];
+ const allowed=fam.plugins.filter(id=>previous.slice(-KIT_RENDER.shopPicks.repeatPrevious).filter(p=>p.plugin===id).length<KIT_RENDER.shopPicks.repeatMax);if(!allowed.length)throw Error('D3-K: repetition has no eligible plug-in');
+ for(let k=0;k<KIT_RENDER.shopPicks.attempts;k++){
+  const s=stem+':'+k,plugin=weighted(Object.fromEntries(allowed.map(id=>[id,id==='kho_hang'?KIT_RENDER.shopPicks.storageWeight:1])),s+':plugin'),p=DATA.plugins[plugin];
   const intersection=Object.fromEntries(Object.entries(p.closures).filter(([c])=>fam.closures?.[c]).map(([c,w])=>[c,w*fam.closures[c]]));
   const closure=weighted(Object.keys(intersection).length?intersection:p.closures,s+':closure'),awning=weighted(p.awnings,s+':awning'),sign=weighted(p.signs,s+':sign');
   const pickArray=(a,purpose)=>a[hash32(s+':'+purpose)%a.length],scheme=pickArray(p.schemes,'scheme'),awnCol=pickArray(p.awnCol,'awnCol'),card=pickArray(p.cards,'card'),word=pickArray(p.words,'word');
-  const pick={closure,awning,sign,mount:weighted(fam.signMount||{lintel:1},s+':mount'),scheme,awnCol,card,word,crop:hash32(s+':crop')%4,flip:!!(hash32(s+':flip')&1),side:hash32(s+':side')&1?1:-1,clad:hash32(s+':clad')/4294967296<.5,led:hash32(s+':led')/4294967296<(/karaoke|tra_sua|dien_thoai|nail/.test(plugin)?.7:.35),floods:sign==='band',blade:!!p.d3&&sign==='lightbox',sub:hash32(s+':sub')/4294967296<.35,shutterToo:hash32(s+':shutter')/4294967296<.4,age:hash32(s+':age')/4294967296};
+  const pick={closure,awning,sign,mount:weighted(fam.signMount||{lintel:1},s+':mount'),scheme,awnCol,card,word,crop:hash32(s+':crop')%KIT_RENDER.shopPicks.crops,flip:!!(hash32(s+':flip')&1),side:hash32(s+':side')&1?1:-1,clad:hash32(s+':clad')/4294967296<KIT_RENDER.shopPicks.clad,led:hash32(s+':led')/4294967296<(/karaoke|tra_sua|dien_thoai|nail/.test(plugin)?KIT_RENDER.shopPicks.ledBusy:KIT_RENDER.shopPicks.led),floods:sign==='band',blade:!!p.d3&&sign==='lightbox',sub:hash32(s+':sub')/4294967296<KIT_RENDER.shopPicks.subLine,shutterToo:hash32(s+':shutter')/4294967296<KIT_RENDER.shopPicks.shutter,age:hash32(s+':age')/4294967296};
   const signature=[plugin,closure,awning,awnCol.join(','),sign,scheme,word,card,pick.crop,pick.flip].join('|');if(signature!==previous.at(-1)?.signature)return {plugin,pick,signature};
  }
  throw Error('D3-K: adjacent signature retries exhausted');
@@ -62,6 +63,17 @@ export function dropProps(props,vars,state='open'){
 const familyMap={tube_old:'tube_g1',tube_90s:'tube_g2',tube_new:'tube_g3',fr_shop:'french_shophouse',fr_villa:'french_villa',collective_old:'collective',highrise_new:'highrise',port_warehouse:'warehouse',market:'market_hall',f10_suburban:'suburban_single',f11_estate:'townhouse_new',f12_roadside:'kiosk_temp'};
 export function slotFamily(family){return familyMap[family]||null;}
 const world=(frame,p,ground=0)=>[frame.origin[0]+frame.u[0]*p[0]+frame.out[0]*p[2],ground+p[1]+frame.origin[1],frame.origin[2]+frame.u[2]*p[0]+frame.out[2]*p[2]];
+/** Inert XB4c splats; the caller owns the grid. Never allocates scene lights. */
+export function shopLightGrid(slot,plugin,{profile='T3',state='closed',hour=12,pick={},signNight=false}={}){
+ if(!['T3','T2','T2M'].includes(profile))return [];
+ const p=typeof plugin==='string'?DATA.plugins[plugin]:plugin;if(!p)throw Error('Unknown shop light-grid plug-in');
+ const scale=nightBrightness(hour),open=shopIsOpen(hour,{shop:p,state});if(!scale)return [];
+ const v=slot.vars,f=slot.frame,scheme=DATA.signSchemes[pick.scheme||p.schemes[0]],colour=p.light,rows=[];
+ if(open){const a=SLOT.anchors.spill,number=x=>typeof x==='string'?evalExpr(x,v):x;rows.push({kind:'spill',at:world(f,a.at.map(number),slot.groundHeight||0),size:a.size.map(number),normal:[0,1,0],intensity:p.lux*KIT_RENDER.shopSpillGain*scale,colour});}
+ const backlit=['lightbox','standee','blade'].includes(pick.sign);
+ if(backlit&&(open||signNight))rows.push({kind:'sign',at:world(f,[0,(v.sy0+v.sy1)/2,KIT_RENDER.shopGridSignOffset],slot.groundHeight||0),size:[v.sw,KIT_RENDER.shopGridSignHeight],normal:[...f.out],intensity:KIT_RENDER.shopGridSignGain*scale,colour:scheme[0]});
+ return rows.slice(0,KIT_RENDER.shopGridMax);
+}
 export function shopfrontSlots(rec,lay){
  if(!lay.shopfront)return [];const ground=rec.groundHeight??0;
  return lay.shopfront.bays.map((bay,index)=>{
@@ -73,7 +85,7 @@ export function shopfrontSlots(rec,lay){
    else{const u=value(a.u),n=value(a.n);anchors[name]={u,n,doorSpan:value(a.doorSpan),corners:[[u[0],0,n[0]],[u[1],0,n[0]],[u[1],0,n[1]],[u[0],0,n[1]]].map(p=>world(frame,p,ground))};}
   }
   const left=SLOT.anchors.bladeL,at=left.at.map(e=>typeof e==='string'?evalExpr(e,vars):e);at[0]*=-1;anchors.bladeR={at:world(frame,at,ground),size:left.size};
-  return {index,edge:lay.shopfront.edge,frame,vars,anchors};
+  return {index,edge:lay.shopfront.edge,frame,vars,anchors,groundHeight:ground};
  });
 }
 export function selfCheck(){

@@ -8,13 +8,13 @@ export function createKitEmitMaterial({profile,hourUniform={value:12},rules,fade
  if(!['T3','T2','T2M','T1','T0'].includes(profile))throw Error('Kit emit profile required');
  const fallback=fadeTexture?null:new DataTexture(new Uint8Array([0]),1,1,RedFormat,UnsignedByteType),fade=fadeTexture||fallback,table=rulesTexture(rules);if(fallback){fallback.minFilter=fallback.magFilter=NearestFilter;fallback.generateMipmaps=false;fallback.needsUpdate=true;}
  const uniforms={kitHour:hourUniform,kitTime:timeUniform||{get value(){return hourUniform.value*3600;}},kitFade:{value:fade},kitFadeWidth:{value:fade.image?.width??1},kitNightTable:{value:table},kitWarm:{value:paintLinear(KIT_RENDER.nightColours.warm)},kitCool:{value:paintLinear(KIT_RENDER.nightColours.cool)},kitTV:{value:paintLinear(KIT_RENDER.nightColours.tv)},kitInterior:{value:paintLinear(KIT_RENDER.interiorDark)}};
- const material=new MeshBasicMaterial({name:'gfx_kit_emit_'+profile,color:0xffffff,fog:true,toneMapped:true,side:DoubleSide,depthWrite:false});
- material.customProgramCacheKey=()=> 'gfx2:xb2:emit:v1:'+profile;
+ const material=new MeshBasicMaterial({name:'gfx_kit_emit_'+profile,color:0xffffff,fog:true,toneMapped:true,side:DoubleSide,depthWrite:true});
+ material.customProgramCacheKey=()=> 'gfx2:xb2:emit:v2:'+profile;
  material.userData={gfx2:true,kitEmit:true,uniforms};
  material.onBeforeCompile=shader=>{
   Object.assign(shader.uniforms,uniforms);
-  shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nattribute float kitBld;\nattribute float kitWin;\nattribute vec2 kitWinFB;\nattribute vec4 kitNight;\nattribute vec4 kitGlow;\nattribute vec3 gfxTint;\nflat varying float vKitBld;\nflat varying float vKitWin;\nflat varying vec2 vKitWinFB;\nflat varying vec4 vKitNight;\nflat varying vec4 vKitGlow;\nflat varying vec3 vKitTint;');
-  shader.vertexShader=shader.vertexShader.replace('#include <fog_vertex>','#include <fog_vertex>\nvKitBld=kitBld;vKitWin=kitWin;vKitWinFB=kitWinFB;vKitNight=kitNight;vKitGlow=kitGlow;vKitTint=gfxTint;');
+  shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nattribute float kitBld;\nattribute float kitWin;\nattribute vec2 kitWinFB;\nattribute vec4 kitNight;\nattribute vec4 kitGlow;\nattribute vec4 kitFX;\nattribute vec3 gfxTint;\nflat varying float vKitBld;\nflat varying float vKitWin;\nflat varying vec2 vKitWinFB;\nflat varying vec4 vKitNight;\nflat varying vec4 vKitGlow;\nflat varying vec3 vKitTint;\nflat varying vec4 vKitFX;\nvarying vec2 vKitUV;');
+  shader.vertexShader=shader.vertexShader.replace('#include <fog_vertex>','#include <fog_vertex>\nvKitBld=kitBld;vKitWin=kitWin;vKitWinFB=kitWinFB;vKitNight=kitNight;vKitGlow=kitGlow;vKitTint=gfxTint;vKitFX=kitFX;vKitUV=uv;');
   shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>
 flat varying float vKitBld;
 flat varying float vKitWin;
@@ -22,6 +22,8 @@ flat varying vec2 vKitWinFB;
 flat varying vec4 vKitNight;
 flat varying vec4 vKitGlow;
 flat varying vec3 vKitTint;
+flat varying vec4 vKitFX;
+varying vec2 vKitUV;
 uniform float kitHour;
 uniform float kitTime;
 uniform sampler2D kitNightTable;
@@ -42,13 +44,18 @@ vec3 randomN=kitNightSample(uint(vKitWin),uint(vKitWinFB.x+0.5),uint(vKitWinFB.y
 float dusk=smoothstep(${KIT_RENDER.duskStart},${KIT_RENDER.duskEnd},clockH);
 float dawn=1.0-smoothstep(${KIT_RENDER.dawnStart},${KIT_RENDER.dawnEnd},clockH);
 float nightScale=clockH<12.0?dawn:dusk;
-if(vKitGlow.x>0.5&&vKitGlow.x<1.5&&(vKitWinFB.x==0.0||vKitGlow.w>0.5&&clockH>=20.0&&clockH<22.0))probability=1.0;
+if(vKitGlow.x>0.5&&vKitGlow.x<1.5&&(vKitWinFB.x==0.0||vKitGlow.w>0.5&&clockH>=20.0&&clockH<22.0))probability=vKitNight.y;
 if(vKitGlow.x>1.5)probability=vKitGlow.z;
 float lit=randomN.x<probability?nightScale:0.0;
 vec3 colourN=randomN.y<vKitNight.w?kitTV:randomN.y<vKitNight.w+vKitNight.z?kitCool:kitWarm;
 if(dot(vKitTint,vKitTint)>0.0)colourN=vKitTint;
-float flicker=randomN.y<vKitNight.w?0.9+0.1*sin(kitTime*6.28318530718*0.3+vKitWin):1.0;
-diffuseColor.rgb=mix(kitInterior,colourN*randomN.z*vKitGlow.y*flicker,lit);`);
+float flicker=randomN.y<vKitNight.w?0.9+0.1*sin(kitTime*6.28318530718*vKitFX.y+vKitWin):1.0;
+if(vKitFX.x>1.5&&vKitFX.x<2.5)flicker=fract(kitTime*vKitFX.y+vKitFX.w)<${KIT_RENDER.obstacleDuty}?1.0:0.0;
+if(vKitFX.x>2.5&&vKitFX.x<3.5)flicker=fract((vKitUV.x*vKitFX.z-kitTime*${KIT_RENDER.shopChaseMps})/${KIT_RENDER.shopChasePeriodM}+vKitFX.w)<${KIT_RENDER.shopChaseDuty}?1.0:${KIT_RENDER.shopChaseDim};
+if(vKitFX.x>3.5&&vKitFX.x<4.5)flicker=0.8+0.2*sin(kitTime*9.0+vKitFX.w*6.28318530718);
+if(vKitFX.x>4.5)flicker=clamp(1.0-length(vKitUV-vec2(0.5,0.8)),0.25,1.0);
+float curtain=vKitGlow.x< -0.5?1.0:randomN.z;
+diffuseColor.rgb=mix(kitInterior,colourN*curtain*vKitGlow.y*flicker,lit);`);
  };
  material.addEventListener('dispose',()=>{table.dispose();fallback?.dispose();});return material;
 }

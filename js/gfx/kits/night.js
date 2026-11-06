@@ -33,38 +33,57 @@ const HOUSE_RULES=[
 ];
 const pluginIds=Object.keys(SHOP.plugins).sort();
 const SHOP_START=HOUSE_RULES.length,STAIR=SHOP_START+pluginIds.length*2,SCHOOL_GALLERY=STAIR+1;
-export const NIGHT_RULES=Object.freeze([...HOUSE_RULES,...pluginIds.flatMap(id=>['closed','open'].map(state=>({family:'D3-K',plugin:id,state,coolShare:SHOP.plugins[id].light==='l.warm'?0:1,tvShare:0}))),{family:'collective_old',unit:'stair',coolShare:0,tvShare:0},{family:'civic',programme:'school',gallery:true,coolShare:.55,tvShare:0}]);
-export function nightRuleIndex(rules={}){if(rules.plugin){const i=pluginIds.indexOf(rules.plugin);if(i<0)throw Error('Unknown shop night rule '+rules.plugin);return SHOP_START+i*2+(rules.state==='open'?1:0);}const f=rules.family||'tube_old';if(f==='collective_old'&&rules.unit==='stair')return STAIR;if(f==='highrise_new')return rules.subtype==='office'?7:rules.subtype==='hotel'?8:6;if(f==='civic')return rules.programme==='school'?rules.gallery?SCHOOL_GALLERY:11:rules.programme==='hospital'?12:10;const i=HOUSE_RULES.findIndex(r=>r.family===f);return i<0?0:i;}
+const extra=(family,unit,name,rest={})=>({family,unit,...KIT_RENDER.secondaryNight[name],coolShare:0,tvShare:0,...rest});
+const EXTRA_RULES=[
+ {family:'fr_villa',use:'office',coolShare:.3},extra('fr_villa','gate','gate',{use:'office',bands:[[18,KIT_RENDER.villaOfficeCutoff,.8]]}),extra('fr_villa','veranda','veranda',{use:'office',bands:[[18,KIT_RENDER.villaOfficeCutoff,.5]]}),extra('fr_villa','gate','gate'),extra('fr_villa','veranda','veranda'),
+ ...['crown','bar','obstacle'].map(unit=>extra('highrise_new',unit,unit)),
+ extra('temple','hall','hall'),extra('temple','lantern','lantern'),extra('temple','hall','festivalHall',{festival:true}),extra('temple','lantern','festivalLantern',{festival:true}),extra('temple','candle','candle'),
+ ...Object.entries(KIT_RENDER.templeFlood).map(([style,p])=>extra('temple','flood','flood',{style,bands:[[18,24,p],[0,6,p]]})),
+ ...Object.entries(KIT_RENDER.civicFlood).map(([style,p])=>extra('civic','flood','flood',{style,bands:[[18.5,23,p]]})),
+ extra('civic','canopy','crown',{coolShare:1}),extra('civic','stair','crown',{coolShare:1}),
+ extra('f10_suburban','porch','porch'),extra('f11_estate','gate','estateGate'),extra('f11_estate','cove','cove'),
+ {family:'f12_roadside',unit:'soffit',allNight:false,bands:[[KIT_RENDER.petrolOpen,6,1],[18,KIT_RENDER.petrolClose,1]],coolShare:1,tvShare:0},
+ {family:'f12_roadside',unit:'soffit',allNight:true,bands:[[0,6,1],[18,24,1]],coolShare:1,tvShare:0},
+];
+export const NIGHT_RULES=Object.freeze([...HOUSE_RULES,...pluginIds.flatMap(id=>['closed','open'].map(state=>({family:'D3-K',plugin:id,state,coolShare:SHOP.plugins[id].light==='l.warm'?0:1,tvShare:0}))),{family:'collective_old',unit:'stair',coolShare:0,tvShare:0},{family:'civic',programme:'school',gallery:true,coolShare:.55,tvShare:0},...EXTRA_RULES]);
+const EXTRA_START=SCHOOL_GALLERY+1;
+export function nightRuleIndex(rules={}){
+ if(rules.plugin){const i=pluginIds.indexOf(rules.plugin);if(i<0)throw Error('Unknown shop night rule '+rules.plugin);return SHOP_START+i*2+(rules.state==='open'?1:0);}
+ const f=rules.family||'tube_old',festival=rules.festival??(rules.tetWindow===true||Number.isInteger(rules.gameDay)&&rules.gameDay%15===0);
+ const extraIndex=EXTRA_RULES.findIndex(r=>r.family===f&&(r.unit?r.unit===rules.unit:!rules.unit&&r.use===rules.use)&&(r.use===undefined||r.use===rules.use)&&(!r.style||r.style===(rules.style||'mieu'))&&(r.allNight===undefined||r.allNight===!!rules.allNight)&&(!['hall','lantern'].includes(r.unit)||!!r.festival===!!festival));
+ if(extraIndex>=0)return EXTRA_START+extraIndex;
+ if(f==='collective_old'&&rules.unit==='stair')return STAIR;if(f==='highrise_new')return rules.subtype==='office'?7:rules.subtype==='hotel'?8:6;if(f==='civic')return rules.programme==='school'?rules.gallery?SCHOOL_GALLERY:11:rules.programme==='hospital'?12:10;const i=HOUSE_RULES.findIndex(r=>r.family===f);return i<0?0:i;
+}
+const clockHour=h=>((h%24)+24)%24;
+const bandsAt=(bands,h)=>bands.find(([a,b])=>a<=h&&h<b)?.[2]??0;
+export function shopIsOpen(hour,rules={}){const shop=rules.shop||SHOP.plugins[rules.plugin],h=clockHour(hour-(rules.hoursJitter??0));return rules.state==='open'&&(shop?.hours||[]).some(([a,b])=>a<b?h>=a&&h<b:h>=a||h<b);}
+export function nightBrightness(hour){const h=clockHour(hour),smooth=(a,b)=>{const t=Math.max(0,Math.min(1,(h-a)/(b-a)));return t*t*(3-2*t);};return h<12?1-smooth(KIT_RENDER.dawnStart,KIT_RENDER.dawnEnd):smooth(KIT_RENDER.duskStart,KIT_RENDER.duskEnd);}
+export function shopSignAnimation(profile,metres,time,phase=0){if(!['T3','T2','T2M'].includes(profile))return 1;const u=(metres-time*KIT_RENDER.shopChaseMps)/KIT_RENDER.shopChasePeriodM+phase;return u-Math.floor(u)<KIT_RENDER.shopChaseDuty?1:KIT_RENDER.shopChaseDim;}
 function bandProbability(bands,h){
  let previous=0,start=-1;for(const [band,p]of Object.entries(bands)){const [a,b]=band.split('-').map(Number);if(a<b?h>=a&&h<b:h>=a||h<b)return p;if(a<=h&&a>start){start=a;previous=p;}}return previous;
 }
 export function nightProbability(hour,rules={}){
- const h=((hour%24)+24)%24,f=rules.family||'tube_old';let p=0;
+ rules={...NIGHT_RULES[nightRuleIndex(rules)],...rules};const h=clockHour(hour),f=rules.family||'tube_old';let p=0;
  if(Array.isArray(rules.probabilities))return rules.probabilities[Math.floor(h)]*(rules.nightOccupancy??1);
  if(rules.shell||rules.archetype==='SHELL_unfinished')return 0;
- if(rules.plugin||rules.shop){const shop=rules.shop||SHOP.plugins[rules.plugin],hours=shop.hours||[],jitter=rules.hoursJitter??0,open=rules.state==='open'&&hours.some(([a,b])=>a<b?h>=a+jitter&&h<b+jitter:h>=a+jitter||h<b+jitter);return h>=18||h<6?open||rules.securityLight?1:0:0;}
+ if(f==='fr_villa'&&rules.use==='office'&&(h>=KIT_RENDER.villaOfficeCutoff||h<6))return 0;
+ if(rules.bands)return bandsAt(rules.bands,h)*(rules.nightOccupancy??1);
+ if(rules.plugin||rules.shop)return h>=18||h<6?shopIsOpen(h,rules)||rules.securityLight?1:0:0;
  if(f==='collective_old')p=rules.unit==='stair'?(h>=18&&h<23?.6:0):bandProbability(F4.night.occupancy,h);
  else if(f==='highrise_new'){
   p=bandProbability((F5.night[rules.subtype]||F5.night.apartment).occupancy,h);
- }else if(f==='civic')p=rules.programme==='hospital'?(h>=22?.5:h>=18?.65:.45):rules.programme==='school'?(h>=18&&h<21.5?rules.gallery?0.7:.25:h>=21.5?.02:0):h>=18&&h<20?.18:h>=20&&h<22?.08:h>=22?.03:0;
- else if(f==='market')p=rules.style==='trade'?(h>=18&&h<22?1:0):rules.nightMarket?(h>=17.5&&h<22?1:0):h>=18&&h<18.5?.6:0;
- else if(f==='temple')p=h>=17.5&&h<21.5?1:0;
- else if(f==='port_warehouse')p=h>=18||h<6?1:0;
- else if(f==='f10_suburban')p=h>=19&&h<22?.75:h>=22&&h<23?.35:h>=23||h<5?.08:h<6?.4:0;
- else if(f==='f11_estate')p=h>=18.5&&h<22?.85:h>=22&&h<23.5?.5:h>=23.5||h<5?.1:0;
- else if(f==='f12_roadside')p=h>=18&&h<20?1:h>=20?.45:h<6?.08:0;
- else p=h>=18&&h<19?.45:h>=19&&h<22?.7:h>=22?.4:h<5?.08:h<6?.25:0;
+ }else {const b=KIT_RENDER.nightBands,key=f==='civic'?rules.programme==='hospital'?'civicHospital':rules.programme==='school'?rules.gallery?'civicGallery':'civicSchool':'civicOffice':f==='market'?rules.style==='trade'?'marketTrade':rules.nightMarket?'marketNight':'marketDay':({temple:'temple',port_warehouse:'warehouse',f10_suburban:'suburban',f11_estate:'estate',f12_roadside:'roadside'})[f]||'house';p=bandsAt(b[key],h);}
  return p*(rules.nightOccupancy??1);
 }
 /** Shared logical window identity; two bays of an authored flat intentionally share occupancy. */
 export function windowSpec(buildingId,floor,bay,rules={}){
  const r={...NIGHT_RULES[nightRuleIndex(rules)],...rules},group=(r.family==='collective_old'&&r.unit!=='stair'||r.family==='highrise_new'&&!['office','hotel'].includes(r.subtype))?Math.floor(bay/2):bay;
  const count=Math.max(1,r.floors||1),cleanA=hash32(buildingId+':office-cleaning:0')%count,cleanB=hash32(buildingId+':office-cleaning:1')%count,two=(hash32(buildingId+':office-cleaning:count')&1)===1;
- return {hash:windowKey(buildingId),floor,bay:group,rule:nightRuleIndex(r),occupancy:r.shell||r.archetype==='SHELL_unfinished'?0:r.nightOccupancy??1,coolShare:r.coolShare??.55,tvShare:r.tvShare??KIT_RENDER.nightTV,office:r.family==='highrise_new'&&r.subtype==='office',cleaning:floor===cleanA||two&&floor===cleanB};
+ return {hash:windowKey(buildingId),floor,bay:group,rule:nightRuleIndex(r),occupancy:r.shell||r.archetype==='SHELL_unfinished'?0:r.nightOccupancy??1,coolShare:r.coolShare??.55,tvShare:r.tvShare??KIT_RENDER.nightTV,office:!r.unit&&r.family==='highrise_new'&&r.subtype==='office',cleaning:floor===cleanA||two&&floor===cleanB,gain:r.gain??1,animation:r.animation||null};
 }
 export function windowLit(buildingId,floor,bay,hour,rules={}){
  const r={...NIGHT_RULES[nightRuleIndex(rules)],...rules},w=windowSpec(buildingId,floor,bay,r),s=nightSample(w.hash,w.floor,w.bay,hour),tv=w.tvShare,cool=w.coolShare,h=((hour%24)+24)%24;
- const probability=w.office&&(floor===0||w.cleaning&&h>=20&&h<22)?1:nightProbability(hour,r);
+ const probability=w.office&&(floor===0||w.cleaning&&h>=20&&h<22)?w.occupancy:nightProbability(hour,r);
  return {lit:s.draw<probability,colour:s.colour<tv?'tv':s.colour<tv+cool?'cool':'warm',curtain:s.curtain};
 }
 export const KIT_NIGHT_GLSL=/* glsl */`

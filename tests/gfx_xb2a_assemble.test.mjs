@@ -30,7 +30,7 @@ test('XB2a roof forms close over arbitrary footprints; surface normals point up'
 });
 test('XB2a nested profile part sets, 14 kits x 5 seeds caps, and roof clutter bounds',()=>{
  for(const family of families)for(let seed=1;seed<=5;seed++){
-  const input=fixture(family,seed);let prev=new Set();for(const profile of profiles){const a=assembleBuilding({...input,profile});const ids=new Set(a.parts.map(p=>p.key));for(const id of prev)assert.ok(ids.has(id),family+' removed '+id+' at '+profile);prev=ids;assert.ok(a.tris<=a.cap+1e-6,family+' '+profile+':'+a.tris+'>'+a.cap);for(const p of a.parts.filter(p=>p.clutter))assert.ok(p.centre[1]>=input.lay.eave);}
+  const input=fixture(family,seed);let prev=new Set();for(const profile of profiles){const a=assembleBuilding({...input,profile});const ids=new Set(a.parts.map(p=>p.key));for(const id of prev)assert.ok(ids.has(id),family+' removed '+id+' at '+profile);prev=ids;assert.ok(a.capTris<=a.cap+1e-6,family+' '+profile+':'+a.capTris+'>'+a.cap);for(const p of a.parts.filter(p=>p.clutter))assert.ok(p.centre[1]>=input.lay.eave);}
  }
 });
 test('XB2a material resolution covers every normalized module and every D3-K module',()=>{
