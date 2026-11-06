@@ -37,6 +37,20 @@ export function createMaterialLibrary({renderer,profile,catalog,residency,capaci
   if(flatSlots)for(const [i,row]of Object.values(flatRows).entries())pair.color.setParams(capacity+i,tokens.layerParams(row,profile));
   renderer?.initTexture?.(pair.color.texture);if(pair.normal)renderer?.initTexture?.(pair.normal.texture);
  }
+ function tokenFill(pair,row,layer){
+  const params=tokens.layerParams(row,profile),t=tokens.token(row.tok),rgba=row.kind==='mask'?[0,0,0,255]:[...t.albedo_srgb.typ.map(c=>Math.round(c*255)),row.alphaMeaning==='metalMask'?Math.round(params.metal*255):255];
+  pair.color.fill(layer,rgba);if(pair.normal)pair.normal.fill(layer,[128,128,Math.round(params.roughTyp*255),255]);
+ }
+ function replaceWithTokenPool(pair,reason){
+  if(pair.fallback)return;
+  pair.fallback=true;console.warn('XB3: '+pair.key+' '+reason+'; using token colours');
+  for(let i=uploads.length-1;i>=0;i--)if(uploads[i].pair===pair)uploads.splice(i,1);
+  // Keep slot/refcount/LRU and table identities; only the array storage changes.
+  pair.color.useTokens();pair.normal?.useTokens();
+  pair.color.slots.forEach((slot,layer)=>{if(slot.id!==null)tokenFill(pair,rowOf(slot.id),layer);});
+  for(const material of materials.values())if(material.userData.gfx?.poolKey===pair.key){const u=material.userData.gfx.uniforms;u.gfxAlbedo.value=pair.color.texture;u.gfxNrao.value=pair.normal?.texture??null;}
+ }
+ function residencyMismatch(error){return /^(?:Residency source (?:mip|size) mismatch:|KTX2 (?:missing selected mip:|selected size mismatch ))/.test(error?.message??'');}
  const ready=(async()=>{
   if(typeof texManifest==='string'){const root=new URL('../../../',import.meta.url),url=new URL(texManifest,root);if(url.origin!==root.origin)throw Error('Texture manifest must have the module origin');const response=await fetch(url);if(response.ok)texManifest=await response.json();else if(response.status===404)texManifest=null;else throw Error('Texture manifest HTTP '+response.status);}
   open();const manifestRows=new Map((texManifest?.rows??[]).map(r=>[r.uid,r])),published=new Set((texManifest?.files??[]).map(f=>f.path));
@@ -68,22 +82,35 @@ export function createMaterialLibrary({renderer,profile,catalog,residency,capaci
    // Reserve the whole lease before starting I/O: overflow rolls back every reference.
    if(!Array.isArray(ids))throw Error('acquire requires an id array');
    for(const id of ids){const row=rowOf(id);if(row.noTex){entries.push({uid:row.uid,...place(row.uid),flat:true});continue;}
-    const pair=rowPairs.get(row.uid);if(!pair)throw Error('Material unavailable '+profile+':'+row.uid);initializePair(pair);const layer=pair.color.acquire(row.uid),entry={uid:row.uid,poolKey:pair.key,layer,kind:place(row.uid).kind,normal:false};entries.push(entry);if(pair.normal){pair.normal.acquire(row.uid,layer);entry.normal=true;}defaultId??=row.uid;
+    const pair=rowPairs.get(row.uid);if(!pair)throw Error('Material unavailable '+profile+':'+row.uid);initializePair(pair);const layer=pair.color.acquire(row.uid),entry={uid:row.uid,poolKey:pair.key,layer,kind:place(row.uid).kind,normal:false};entries.push(entry);if(pair.normal){pair.normal.acquire(row.uid,layer);entry.normal=true;}
    }
    for(const e of entries){if(e.flat)continue;const pair=pairs.get(e.poolKey),row=rowOf(e.uid);if(pair.resident[e.layer]===e.uid)continue;
     if(!pair.loading.has(e.uid)){
      const pending=(async()=>{
       const params=tokens.layerParams(row,profile);if(pair.color.table)pair.color.setParams(e.layer,params);
-      if(pair.fallback){const t=tokens.token(row.tok),rgba=row.kind==='mask'?[0,0,0,255]:[...t.albedo_srgb.typ.map(c=>Math.round(c*255)),row.alphaMeaning==='metalMask'?Math.round(params.metal*255):255];pair.color.fill(e.layer,rgba);if(pair.normal)pair.normal.fill(e.layer,[128,128,Math.round(params.roughTyp*255),255]);}
+      if(pair.fallback)tokenFill(pair,row,e.layer);
       else{
-       const manifestRow=pair.manifestRows.get(e.uid),src=await textureSystem.load(manifestRow,row.kind==='mask'?'mask':'albedo');let nrao;
-       try{if(pair.nrao&&row.kind!=='card')nrao=await textureSystem.load(manifestRow,'nrao');open();selectMips(src,pair);if(nrao)selectMips(nrao,pair);pair.color.enqueue(e.layer,src);if(nrao)pair.normal.enqueue(e.layer,nrao);uploads.push({pair,normal:!!nrao});}catch(error){src.dispose();nrao?.dispose();throw error;}
+       const manifestRow=pair.manifestRows.get(e.uid);let src,nrao;
+       try{
+        src=await textureSystem.load(manifestRow,row.kind==='mask'?'mask':'albedo');
+        if(pair.nrao&&row.kind!=='card')nrao=await textureSystem.load(manifestRow,'nrao');open();selectMips(src,pair);if(nrao)selectMips(nrao,pair);
+        if(pair.fallback){src.dispose();nrao?.dispose();tokenFill(pair,row,e.layer);}else{
+         // Validate both twins before enqueue: a bad numeric mip must not pin
+         // the otherwise valid colour source in a queue with no upload ticket.
+         pair.color.validate(e.layer,src);if(nrao)pair.normal.validate(e.layer,nrao);
+         pair.color.enqueue(e.layer,src);if(nrao)pair.normal.enqueue(e.layer,nrao);uploads.push({pair,normal:!!nrao});
+        }
+       }catch(error){
+        src?.dispose();nrao?.dispose();
+        if(residencyMismatch(error)){replaceWithTokenPool(pair,error.message);tokenFill(pair,row,e.layer);}else throw error;
+       }
       }
       pair.resident[e.layer]=e.uid;
      })().finally(()=>pair.loading.delete(e.uid));pair.loading.set(e.uid,pending);
     }
     await pair.loading.get(e.uid);
    }
+   for(const e of entries)if(!e.flat)defaultId??=e.uid;
    const lease={slots:entries};leases.add(lease);return lease;
   }catch(error){for(const e of entries)if(!e.flat){const p=pairs.get(e.poolKey);p.color.release(e.uid);if(e.normal)p.normal.release(e.uid);}throw error;}
  }
