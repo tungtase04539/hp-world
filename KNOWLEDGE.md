@@ -11971,3 +11971,13 @@ STATUS: PARTIAL
 - tools/qa/e4/report.mjs --evidence /work/evidence/e4 --out docs/E4_REPORT.md: sinh số liệu từ evidence; --knowledge KNOWLEDGE.md chỉ nối mục mới một lần.
 - BASE đạt toàn bộ cổng G1–G3 của lô quyết định. Giữ nguyên toàn bộ js/; không mở bước profile hoặc cắt chi phí trình bày. Các phép chứng minh hash/instance và lô final bổ sung không áp dụng cho nhánh 3a.
 - tools/qa/traffic_cd9_* stay flat; index in tools/qa/cd9/README.md.
+
+## G16d (2026-11-06)
+
+- Sổ/Album là hai module mount đồng bộ, tự gọi startSo theo game/tài khoản; đóng điện thoại chỉ tháo view. Registry G0 giữ một facade ổn định, backend cũ đóng khi đổi tài khoản/teardown; I1 cần gọi sớm và truyền signal vòng đời. Chưa có hook boot mới trong main, nên ảnh trước lần mở app đầu tiên chưa được G16d nghe.
+- Dùng đúng catalog/scorer/rewards/validators G16a và copy G13/G16b. Không sửa camera/net/G0; net chưa có token accessor công khai nên online cần cổng HTTP/identity được I1 tiêm, thiếu cổng thì unavailable. Không đọc khoá/token hoặc tự rơi từ online sang solo.
+- SoloStore.tx đồng bộ lưu entry, bằng chứng cân cá/mission và receipt; ảnh cùng upload/delete receipt ở một giao dịch IndexedDB hp3d-v2-album, kiểm cap100 giữa kết nối. Badge mission suy từ bằng chứng Sổ, không nhận là atomic giữa hai kho. Fallback lưu bền nằm riêng trong solo/so.js; quota/denied không báo đã lưu.
+- Q7 chỉ đọc bốn save cũ và logical Sổ từ store tiêm; marker theo tài khoản/hash nội dung chỉ ghi sau thành công. Không chuyển tiền/đồ, không tạo dấu món ăn từ boolean food, giữ đúng thời điểm tim/nem/hoc, seen không tự nâng confirmed. Vị trí hoa chỉ nhận số đo runtime có provenance.
+- UI3 hiện thiếu glyph trang Sổ riêng: tạm dùng opera/museum/guide/bowl/fishing/kite/box/camera. Design còn nợ 13 hình rare theo G16a; milestone/khung/radius/giới hạn ảnh theo policy của a là đề xuất, không phải số chủ dự án mới chốt. G7/G8/I1 sở hữu treo ảnh/print và producer rare/feat.
+- G16d đo đủ 10 flowerPickups ở dispatch c4cabbf8; content/v2/so16/flowers.json giữ thứ tự index, x/z thật, baseY không bob và provenance. Tách metadata/JPEG/receipt trong cùng một giao dịch IDB để list/cap không preload ảnh; Q7 Thử lại phục hồi import và hash cả places.
+- Bàn giao PARTIAL: 50 test mới đỏ base/xanh final; full v2 682 đạt/4 lỗi/9 skip, có test G16a quét nhầm import hợp lệ của module mới. Một phiên game/shutter thật đạt chức năng nhưng onboarding che 10/12 ảnh Sổ/Album; không mở phiên khác, không nhận visual/Safari/GPU đã đạt. Chi tiết và log ở docs/G16d_REPORT.md và /work/evidence/g16d/self_review.md.
