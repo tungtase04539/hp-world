@@ -116,6 +116,10 @@ AFK max(authority idle, log gap), own XP/rank, age, played minutes đầu vòng,
 thu nhập VN-day của G2 và số phút done của own job. History thật gồm job_wage/job4_wage
 và các nguồn G0/G2 đã bổ sung; ngưỡng thu nhập ngày của G0 hiện là soft cap, không tự
 biến thành hard cap. Group bonus nằm trong cùng hàm G0; u18 chỉ tăng XP. Không debit xe.
+G3gFU dùng `clampQuality(tables.economy, proof.quality)` của G0 trước planner, cùng
+biên đánh giá của G2: mean sáu grade0,8 có thể thành0,7999999999999999 do số thực.
+Replay valid ở biên này vẫn nhận thưởng chất lượng tối thiểu; receipt scorer gốc,
+log và điều kiện valid/AFK/eligibility được giữ nguyên.
 
 Cùng transaction: ledger `job4:<taskId>` khi money>0, seedLegacyXpSql thật
 `(q,accountId,jobId,tables,nowMs)`, cộng v2_job_xp/recompute level, ghi task role-job
@@ -135,9 +139,16 @@ action bằng events. Unknown key/query bị từ chối. Nested action theo red
 account/seed/rank/quality/device/money không nhận từ client. Auth Bearer theo jobs3;
 error `{error:code}` với 400/401/403/404/409/413/503, không trả snapshot trong lỗi.
 
-Giới hạn upstream phải giữ ở handoff: G3b chang_buoc yêu cầu chốt sau placed, trái
-UNLOAD cần tháo trước crane_locked. Replay thật đánh invalid, zero tiền/XP, không thể
-chứng minh hai boc_xep live payout trên base này. Test planner hai khoản tách biệt chỉ
-chứng minh hợp đồng planner; không thay cho luồng UNLOAD. G3f cũng ghi nhận cue ra hiệu
-và cửa sổ chuyển động chưa cùng chuẩn perfect. G3b/G3f phải sửa trong gói của chủ sở hữu.
+UNLOAD theo G3fFU dùng task chang_buoc có
+`unloadPins:{version:1,support:'source'}` cùng corners/cues chấm trên support nguồn.
+`port.js` giữ toàn bộ projection trong JSONB và taskJson; đối chiếu canonical DATA
+vẫn nhận task này. Service gọi `scoreShipShift`/`shipRolePlugin`; consumer replay
+G3b trực tiếp phải truyền `shipStevedoreReplayTask(task)` cho `scoreStevedoreRole`.
+Giữ nguyên craneTrack vật lý và mọi event/timestamp: pin1–4 được tháo trước pickup.
+Test service G3gFU bao phủ UNLOAD thật và hai payout boc_xep cùng vòng, đúng một
+ledger/XP/task/event mỗi người kể cả retry, restart và finalizeDue.
+
+Grade ra hiệu là mean của các cặp quan sát chuyển động [t−1500,t], dùng đúng một lần;
+không lấy mean thêm với grade cue dự báo G3b. Grade cẩu giữ mean của quality vật lý
+và grade follow. Mọi công thức tiền/XP vẫn thuộc G0/G2.
 H1 nhận N/A cho mọi profile renderer của G3g; không đo GPU/Chromium trong gói máy chủ.
