@@ -1,4 +1,5 @@
-// XB9 functional/composition capture. SwiftShader numbers are NOT GPU performance.
+// XB9 functional/composition capture; --gpu uses the host GPU lock for visual review.
+// SwiftShader numbers are NOT GPU performance.
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
@@ -6,8 +7,25 @@ import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { setupView, measure } from './diet_lib.mjs';
+import { PW_URL } from '../pw.mjs';
+import { acquireGpu, gpuChromeArgs } from '../gpulock.mjs';
+import { isHardwareGpu } from './x0dfu_gpu.mjs';
 const here=fileURLToPath(new URL('../../../',import.meta.url));
-const arg=(name,def)=>{const i=process.argv.indexOf('--'+name);return i<0?def:process.argv[i+1];};
+const arg=(name,def,argv=process.argv.slice(2))=>{const i=argv.indexOf('--'+name);return i<0?def:argv[i+1];};
+export function parseCaptureArgs(argv=process.argv.slice(2)){
+ const positive=(name,fallback,integer=false)=>{
+  const value=Number(arg(name,String(fallback),argv));
+  if(!Number.isFinite(value)||value<=0||(integer&&!Number.isSafeInteger(value)))throw Error(`--${name} must be a positive ${integer?'integer':'finite number'}`);
+  return value;
+ };
+ return {width:positive('width',640,true),height:positive('height',360,true),dpr:positive('dpr',1),gpu:argv.includes('--gpu'),phone:argv.includes('--phone')};
+}
+export function captureOptions({width=640,height=360,dpr=1,gpu=false,phone=false}={}){
+ return {
+  context:{viewport:{width,height},deviceScaleFactor:dpr,isMobile:phone,hasTouch:phone,serviceWorkers:'block'},
+  rendererArgs:gpu?['--enable-gpu','--ignore-gpu-blocklist','--enable-unsafe-swiftshader=false',...(process.platform==='win32'?['--use-angle=d3d11']:[]),...gpuChromeArgs()]:['--use-angle=swiftshader','--enable-unsafe-swiftshader']
+ };
+}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const hash=file=>createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 async function measureTarget(pg){
@@ -15,8 +33,9 @@ async function measureTarget(pg){
  try{return await measure(pg,true);}
  finally{await pg.evaluate(()=>{__hp.renderer.setRenderTarget(__xb9QA.previousTarget);delete __xb9QA.previousTarget;});}
 }
-export async function boot({root,tier,flag='',out,viewsFile,limit=15,repeat=false}){
- fs.mkdirSync(out,{recursive:true});const report={root,tierRequested:tier,flag,errors:[],consoleErrors:[],failedRequests:[],httpErrors:[],assetFallbacks:[],views:[],phase:'server',note:'CPU SwiftShader; no performance or colour acceptance.'};
+export async function boot({root,tier,flag='',out,viewsFile,limit=15,repeat=false,width=640,height=360,dpr=1,gpu=false,phone=false}){
+ const capture=captureOptions({width,height,dpr,gpu,phone});
+ fs.mkdirSync(out,{recursive:true});const report={root,tierRequested:tier,flag,capture:{...capture.context,gpuRequested:gpu},hardwareProof:false,errors:[],consoleErrors:[],failedRequests:[],httpErrors:[],assetFallbacks:[],views:[],phase:'server',note:gpu?'Hardware capture for material review; no performance acceptance.':'CPU SwiftShader; no performance or colour acceptance.'};
  const save=()=>fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify(report,null,2));
  const mimes={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.css':'text/css','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.woff2':'font/woff2','.glb':'model/gltf-binary','.wasm':'application/wasm','.ogg':'audio/ogg','.mp3':'audio/mpeg'};
  const fallbacks=new Set(),missing=new Set();
@@ -31,15 +50,16 @@ export async function boot({root,tier,flag='',out,viewsFile,limit=15,repeat=fals
   res.writeHead(200,{'Content-Type':mimes[path.extname(file)]||'application/octet-stream','Cache-Control':'no-store'});fs.createReadStream(file).on('error',()=>res.destroy()).pipe(res);
  });
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin=`http://127.0.0.1:${server.address().port}`;
- let browser,progress;const timer=setTimeout(()=>{report.fatal='boot watchdog';save();process.exit(3);},45*60*1000);
+ let browser,progress,releaseGpu;const timer=setTimeout(()=>{report.fatal='boot watchdog';save();process.exit(3);},45*60*1000);
  try{
-  const {chromium}=await import(process.env.PW_PATH||'/usr/local/lib/node_modules/playwright-core/index.mjs');
-  browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/chromium',headless:true,timeout:180000,args:['--no-sandbox','--disable-dev-shm-usage','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-background-networking','--disable-component-update','--no-first-run','--disable-sync','--disable-features=Translate,MediaRouter,OptimizationHints','--mute-audio','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']});
-  report.chromium=browser.version();const context=await browser.newContext({viewport:{width:640,height:360},deviceScaleFactor:1,serviceWorkers:'block'});
-  await context.addInitScript(()=>{
-   // Same fixed seed, AA policy and frame control in every checkout.
+  const {chromium}=await import(process.env.PW_PATH||(process.platform==='win32'?PW_URL:'/usr/local/lib/node_modules/playwright-core/index.mjs'));
+  if(gpu)releaseGpu=await acquireGpu('XB9 landmark material capture');
+  browser=await chromium.launch({executablePath:process.env.CHROME_PATH||(process.platform==='win32'?'C:/Program Files/Google/Chrome/Application/chrome.exe':'/usr/bin/chromium'),headless:true,timeout:180000,args:['--no-sandbox','--disable-dev-shm-usage',...capture.rendererArgs,'--disable-background-networking','--disable-component-update','--no-first-run','--disable-sync','--disable-features=Translate,MediaRouter,OptimizationHints','--mute-audio','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']});
+  report.chromium=browser.version();const context=await browser.newContext(capture.context);
+  await context.addInitScript(hardware=>{
+   // Same fixed seed/frame control in every checkout; disable MSAA only on software.
    let seed=314159;Math.random=()=>{seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296;};
-   const get=WebGL2RenderingContext.prototype.getParameter;WebGL2RenderingContext.prototype.getParameter=function(p){return p===this.MAX_SAMPLES?0:get.call(this,p);};
+   if(!hardware){const get=WebGL2RenderingContext.prototype.getParameter;WebGL2RenderingContext.prototype.getParameter=function(p){return p===this.MAX_SAMPLES?0:get.call(this,p);};}
    const nativeRAF=window.requestAnimationFrame.bind(window),cancel=window.cancelAnimationFrame.bind(window),pending=new Map();let paused=false,serial=0;
    window.requestAnimationFrame=fn=>{const id=++serial,entry={fn,handle:null};pending.set(id,entry);if(!paused)entry.handle=nativeRAF(t=>{if(paused){entry.handle=null;return;}pending.delete(id);fn(t);});return id;};
    window.cancelAnimationFrame=id=>{const e=pending.get(id);if(e?.handle)cancel(e.handle);pending.delete(id);};
@@ -47,7 +67,7 @@ export async function boot({root,tier,flag='',out,viewsFile,limit=15,repeat=fals
    window.__xb9QA={requested:[],snapshots:{}};
    window.addEventListener('hp3d:boot-ready',()=>{const hp=window.__hp;window.__xb9QA.snapshots.bootReady=hp?.gfx?.warmup?.snapshot()??{cacheKeys:hp?.renderer.info.programs.map(p=>p.cacheKey)??[]};});
    for(const id of ['startBtn','mpSolo'])document.addEventListener('click',event=>{if(event.target?.closest?.('#'+id))window.__xb9QA.snapshots.click=window.__hp?.gfx?.warmup?.snapshot()??{cacheKeys:window.__hp?.renderer.info.programs.map(p=>p.cacheKey)??[]};},true);
-  });
+  },gpu);
   await context.route('**/*',route=>route.request().url().startsWith(origin)||/^(data|blob):/.test(route.request().url())?route.continue():route.abort());
   const pg=await context.newPage();pg.setDefaultTimeout(300000);
   pg.on('pageerror',e=>report.errors.push(e.stack??e.message));
@@ -59,6 +79,9 @@ export async function boot({root,tier,flag='',out,viewsFile,limit=15,repeat=fals
   report.phase='boot';save();progress=setInterval(save,30000);
   await pg.goto(report.url,{waitUntil:'domcontentloaded',timeout:300000});
   await pg.waitForFunction(()=>!!window.__hp?.teleport,{},{timeout:900000,polling:1000});report.phase='world';save();
+  report.renderer=await pg.evaluate(()=>({gpu:__hp.gpu,width:innerWidth,height:innerHeight,dpr:devicePixelRatio,rendererDpr:__hp.renderer.getPixelRatio(),bufferWidth:__hp.renderer.domElement.width,bufferHeight:__hp.renderer.domElement.height}));
+  report.hardwareProof=gpu&&isHardwareGpu(report.renderer.gpu);
+  if(gpu&&!report.hardwareProof)throw Error('Hardware capture rejected renderer: '+report.renderer.gpu);
   await pg.waitForFunction(()=>!document.getElementById('startBtn')?.classList.contains('loading'),{},{timeout:900000,polling:1000});
   report.beforeStart=await pg.evaluate(()=>({profile:__hp.gfx?.profile,lm:__hp.gfx?.lm,boot:window.__xb9QA.snapshots.bootReady}));
   report.phase='start';save();
@@ -95,16 +118,18 @@ export async function boot({root,tier,flag='',out,viewsFile,limit=15,repeat=fals
   report.afterViews=await pg.evaluate(()=>({latePrograms:__hp.gfx?.warmup?.since(window.__xb9QA.snapshots.click??window.__xb9QA.snapshots.bootReady??{cacheKeys:[]}),lm:__hp.gfx?.lm}));
   report.pass=!report.errors.length&&!report.runtime.error;report.phase='complete';
  }catch(error){report.fatal=String(error.stack||error);report.pass=false;report.phase='failed';}
- finally {clearInterval(progress);clearTimeout(timer);report.assetFallbacks=[...fallbacks];report.missing=[...missing];save();await browser?.close();await new Promise(r=>server.close(r));}
+ finally {clearInterval(progress);clearTimeout(timer);report.assetFallbacks=[...fallbacks];report.missing=[...missing];save();try{await browser?.close();}finally{releaseGpu?.();await new Promise(r=>server.close(r));}}
  return report;
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
+ let capture;try{capture=parseCaptureArgs();}catch(error){console.error(error.message);process.exit(2);}
  if(process.argv.includes('--matrix')){
   const out=path.resolve(arg('out','/work/evidence/xb9/boots')),views=path.join(out,'views.json'),runs=[['base-T3','/work/base',3,''],['off-T3',here,3,''],['on-T3',here,3,'gfx2=materials'],['on-T1',here,1,'gfx2=materials']];
   if(process.argv.includes('--t2m'))runs.push(['on-T2M',here,2,'gfx2=materials&qaProfile=T2M']);
-  for(const [name,root,tier,flag]of runs){const run=spawnSync(process.execPath,[fileURLToPath(import.meta.url),'--root',root,'--tier',String(tier),'--flag',flag,'--out',path.join(out,name),'--views',views,...(name==='base-T3'?['--repeat']:[])],{stdio:'inherit',timeout:45*60*1000});if(run.status!==0)process.exitCode=1;}
+  const captureArgs=['--width',String(capture.width),'--height',String(capture.height),'--dpr',String(capture.dpr),...(capture.gpu?['--gpu']:[]),...(capture.phone?['--phone']:[])];
+  for(const [name,root,tier,flag]of runs){const run=spawnSync(process.execPath,[fileURLToPath(import.meta.url),'--root',root,'--tier',String(tier),'--flag',flag,'--out',path.join(out,name),'--views',views,...captureArgs,...(name==='base-T3'?['--repeat']:[])],{stdio:'inherit',timeout:45*60*1000});if(run.status!==0)process.exitCode=1;}
  }else{
-  const report=await boot({root:path.resolve(arg('root',here)),tier:Number(arg('tier','3')),flag:arg('flag',''),out:path.resolve(arg('out','/work/evidence/xb9/boot-smoke')),viewsFile:path.resolve(arg('views','/work/evidence/xb9/boots/views.json')),limit:Number(arg('limit','15')),repeat:process.argv.includes('--repeat')});
+  const report=await boot({root:path.resolve(arg('root',here)),tier:Number(arg('tier','3')),flag:arg('flag',''),out:path.resolve(arg('out','/work/evidence/xb9/boot-smoke')),viewsFile:path.resolve(arg('views','/work/evidence/xb9/boots/views.json')),limit:Number(arg('limit','15')),repeat:process.argv.includes('--repeat'),...capture});
   console.log(JSON.stringify({phase:report.phase,pass:report.pass,fatal:report.fatal,views:report.views.length,errors:report.errors.length,complete:report.runtime?.complete}));if(!report.pass)process.exitCode=1;
  }
 }
