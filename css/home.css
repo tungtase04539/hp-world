@@ -5,7 +5,7 @@
 .g7-house {padding:12px;display:grid;gap:12px;width:100%;max-width:760px;min-width:0;margin-inline:auto;box-sizing:border-box}
 .g7-house .phoneCard {display:block;min-width:0;padding:12px;border:1px solid var(--line);border-radius:12px}
 .g7-house .homeRow,.g7-home-choice {display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0}
-.g7-house .g7-hero {display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.g7-house .g7-hero {display:flex;flex-direction:row;flex-wrap:wrap;align-items:flex-start;gap:8px}.g7-hero>h2,.g7-hero>p:not([class]){flex:0 0 100%}
 .g7-hero p,.g7-hero h2 {margin:0}
 .g7-hold,.g7-wallet,.g7-active-home {display:block;max-width:100%;box-sizing:border-box;padding:6px 10px;border-radius:8px;background:var(--teal-soft,#e0eeea);color:var(--ink,#193632);font-weight:600;overflow-wrap:anywhere}
 .g7-shop-category {min-width:0;border-top:1px solid var(--line);margin-top:8px}
@@ -17,8 +17,10 @@
 .g7-house .g7-item label {display:flex;flex-direction:column;gap:4px;margin:4px 0;font-size:.875em;min-width:0}
 .g7-house .g7-item input {width:100%;min-width:0;max-width:100%;box-sizing:border-box}
 .g7-house .g7-item .pc-btn {width:100%;min-width:0;margin:0;margin-top:auto;box-sizing:border-box}
+.g7-house input,.g7-house select {background:var(--card,#fff);color:var(--ink,#193632);border:1px solid var(--line)}.g7-house .g7-shop-category label {display:flex;flex-direction:column;gap:4px}
 .g7-house summary {cursor:pointer;min-height:44px;align-content:center}
 #phone .g7-house button:disabled,.g7-house button:disabled,.g7-home-room button:disabled,.g7-home-room button:disabled:hover {opacity:1;background:#e4e8e3;color:#344744;border:1px solid #89958e;box-shadow:none;cursor:default}
+.homeRoom.g7-home-room button:disabled,.homeRoom.g7-home-room button:disabled:hover {opacity:1;background:#173f42;color:#c9d6d3;border:1px solid #5d8886;box-shadow:none}
 .g7-house [role=alert] {border-left:3px solid var(--accent);padding:8px}
 .g7-home-room .g7-room-actions {display:flex;flex-wrap:nowrap;justify-content:space-between;gap:8px}
 .g7-home-room .g7-room-actions .pc-btn {margin:0;white-space:nowrap;padding-inline:12px}

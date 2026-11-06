@@ -105,3 +105,12 @@ test('G7FFU door switch controls only room lamps/pools and TIER-capped PointLigh
     scene.setLights(true);assert.ok(pools.every(m=>m.visible));assert.ok(lamps.every(m=>m.material.color.r===1));assert.deepEqual(scene.resources(),resources);
   }
 });
+
+test('G7FFU dark interior disabled buttons override the kit opacity and keep 4.5:1 contrast',()=>{
+  const css=fs.readFileSync(new URL('../../css/home.css',import.meta.url),'utf8');
+  const rule=css.match(/\.homeRoom\.g7-home-room button:disabled[^{]*\{([^}]*)\}/)?.[1]??'';
+  assert.match(rule,/opacity:1/);
+  const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+  const bg=rule.match(/background:(#[0-9a-f]{6})/)[1],fg=rule.match(/[^-]color:(#[0-9a-f]{6})/)[1];
+  const [a,b]=[lum(bg),lum(fg)].sort((x,y)=>y-x);assert.ok((a+.05)/(b+.05)>=4.5);
+});
