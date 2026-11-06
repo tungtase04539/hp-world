@@ -78,8 +78,10 @@ const LAWN_OLIVE = 0x6a7b48;
 import { makeRoadMaterial } from './roadtex.js';
 import { ROAD_MARK_EVIDENCE, ROAD_MARK_LABELS, ROAD_MARK_DEFAULT, OSM_SIGNALS, OSM_CROSSINGS, ROAD_PAVE_EVIDENCE } from './roadmarks.js';
 import { ROAD_W as XS_ROAD_W, roadHW as XS_HW, facadeLine as XS_FL, sidewalkW as XS_SW, SIDEWALK_W, SIDEWALK_TOP } from './xsection.js';   // W3-A: XS_HW(way) = nửa lòng RIÊNG từng phố
-import { CB_WALLS, cbFitFence } from './anchorwalls.js';   // W3-A r2: tường mỏ neo Hải quân dùng chung với process_buildings
+import { CB_WALLS, cbFitFence, cbWallPieces } from './anchorwalls.js';   // E3b: mở khe hình học, collider vẫn kín
 import { dietOn, applyDiet, dietTick } from './gfx/diet/index.js';
+import { clearedZone, hdAcross, HD_A, HD_U, HD_N, HD_L, hdScatterBox } from './hdzone.js';
+import * as RB_PARCEL_DATA from './buildings_real.js';   // thiếu RB_PARCELS ở bản cũ ⇒ không có khe
 
 // Thế giới dựng từ dữ liệu OpenStreetMap thật của Hải Phòng (tỉ lệ 1:10,
 // trung tâm phóng đại 2.2x). Mọi con phố trung tâm là phố thật.
@@ -1870,21 +1872,6 @@ export async function buildWorld(scene, prog = () => {}) {
   // Thực địa 10/2024: BẮC đường = bãi GIẢI TỎA trống trải đầy gạch vụn nhìn ra cần cẩu cảng
   // (game từng lấp nhà kín); NAM đường = dãy showroom/gara ô tô thấp mái tôn xanh, biển lớn.
   // Trục Hoàng Diệu đoạn ven cảng (từ polyline OSM 'p'): A=(315,-809.5) → hướng (0.9795,-0.2012), dài 360m
-  const HD_A = [315, -809.5], HD_U = [0.9795, -0.2012], HD_N = [-0.2012, -0.9795], HD_L = 360;
-  const hdAcross = (x, z) => {
-    const dx = x - HD_A[0], dz = z - HD_A[1];
-    return { along: dx * HD_U[0] + dz * HD_U[1], across: dx * HD_N[0] + dz * HD_N[1] };
-  };
-  // vùng giải tỏa: phía BẮC đường 7..140m, chừa khuôn viên Cảng vụ (công trình thật còn lại)
-  const clearedZone = (x, z) => {
-    const { along, across } = hdAcross(x, z);
-    if (along < -10 || along > HD_L || across < 7 || across > 140) return false;
-    // khuôn viên Cảng vụ giữ nguyên = HỘP sân ô compound(326,−826, 38×13, −135°) +1 m (W3-B: trước là vòng r45 → giữ cả
-    // dãy footprint cũ phía bắc Hoàng Diệu trước pano_019; generator process_buildings.mjs nay không chừa gì: Cảng vụ = ô dựng tay)
-    // (Đ3-W5-D: bỏ chừa khuôn viên "Cảng vụ" (326, −826) — ô đó là bãi giải toả thật, xem chỗ compound() bị bỏ)
-    if ((x - 636.5) ** 2 + (z + 894.7) ** 2 < 400) return false;   // nhà hàng bo cong (lm_drafts) đứng trong bãi
-    return true;
-  };
   // hành lang cây Hoàng Diệu (cả 2 phía ±30m): thực địa là xà cừ/bàng CẮT TRỤI, không phượng đỏ
   const hdTreeBelt = (x, z) => {
     const { along, across } = hdAcross(x, z);
@@ -1929,7 +1916,8 @@ export async function buildWorld(scene, prog = () => {}) {
       const al = hr() * HD_L, ac = 10 + hr() * 120;
       const x = HD_A[0] + HD_U[0] * al + HD_N[0] * ac, z = HD_A[1] + HD_U[1] * al + HD_N[1] * ac;
       if (!clearedZone(x, z) || Math.abs(groundHeightNoDeck(x, z) - LAND_H) > 0.4) continue;
-      slotsR.push([x, z, hr() * Math.PI, 0.6 + hr() * 1.8, (hr() * rubbleCols.length) | 0]);
+      const ry=hr()*Math.PI, scale=0.6+hr()*1.8, ci=(hr()*rubbleCols.length)|0;
+      if (hdScatterBox(x,z,scale,0.8*scale,ry)) slotsR.push([x,z,ry,scale,ci]);
     }
     if (slotsR.length) {
       const inst = new THREE.InstancedMesh(rubbleGeo, mat(0xcccccc), slotsR.length);
@@ -1944,7 +1932,7 @@ export async function buildWorld(scene, prog = () => {}) {
     // 2-3 mảng tường dở dang (nhà phá dở — pano_019 "nhà dở dang, tường lộ bê tông")
     for (const [al, ac, wl] of [[95, 55, 14], [210, 40, 10], [300, 70, 16]]) {
       const x = HD_A[0] + HD_U[0] * al + HD_N[0] * ac, z = HD_A[1] + HD_U[1] * al + HD_N[1] * ac;
-      if (!clearedZone(x, z)) continue;
+      if (!hdScatterBox(x,z,wl,0.35,ang+(al%2?0.35:-0.2))) continue;
       const wall = new THREE.Mesh(new THREE.BoxGeometry(wl, 3.2 + (al % 3), 0.35), mat(0xaaa295));
       wall.position.set(x, LAND_H + 1.6, z); wall.rotation.y = ang + (al % 2 ? 0.35 : -0.2);
       wall.castShadow = true; wall.name = 'hd_ruin'; scene.add(wall);
@@ -1979,7 +1967,7 @@ export async function buildWorld(scene, prog = () => {}) {
       const W = 18 + (k % 3) * 6, D = 14, H = k % 3 === 1 ? 7.4 : 5.2;   // 1-2 tầng thấp
       const off = -(6.5 + 2.3 + D / 2);                                  // phía NAM (ngược pháp tuyến bắc)
       const x = HD_A[0] + HD_U[0] * al + HD_N[0] * off, z = HD_A[1] + HD_U[1] * al + HD_N[1] * off;
-      if (Math.abs(groundHeightNoDeck(x, z) - LAND_H) > 0.4 || isWater(x, z)) continue;
+      if (Math.abs(groundHeightNoDeck(x, z) - LAND_H) > 0.4 || isWater(x, z) || !hdScatterBox(x,z,W,D,ang+Math.PI/2,false)) continue;
       const g = new THREE.Group(); g.position.set(x, LAND_H, z); g.rotation.y = ang + Math.PI / 2;
       const body = new THREE.Mesh(new THREE.BoxGeometry(W, H, D), mat(k % 2 ? 0xe8e4da : 0xd8d4c8));
       body.position.y = H / 2; g.add(body);
@@ -9919,9 +9907,9 @@ const cbWallRun = (pts0, tex, name) => {
   const H = 2.6, TH = 0.4;
   const pts = cbFitFence(pts0, ROADS_DT);
   const pillarG = [];
-  for (let i = 0; i < pts.length - 1; i++) {
-    const [ax, az] = pts[i], [bx, bz] = pts[i + 1];
-    const dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz); if (L < 1) continue;
+  for (const piece of cbWallPieces(ROADS_DT, RB_PARCEL_DATA.RB_PARCELS?.gates || []).filter(p => p.name === name)) {
+    const { ax, az, bx, bz, L } = piece;
+    const dx = bx - ax, dz = bz - az;
     const mx = (ax + bx) / 2, mz = (az + bz) / 2;
     if (!cbOK(mx, mz)) continue;
     const ang = Math.atan2(-dz, dx);                                        // local X dọc đoạn
@@ -9933,13 +9921,21 @@ const cbWallRun = (pts0, tex, name) => {
     plinth.position.set(mx, y0 + 0.27, mz); plinth.rotation.y = ang; scene.add(plinth);
     const cap = new THREE.Mesh(new THREE.BoxGeometry(L, 0.16, TH + 0.18), mat(0xc9a860));
     cap.position.set(mx, y0 + H + 0.08, mz); cap.rotation.y = ang; scene.add(cap);
-    // trụ + collider + FEATURED_CLEAR rải dọc đoạn
+    // Trụ kết thúc lùi nửa bề rộng vào phần tường: mép ngoài sát trụ cổng, không lọt khe.
     const nx = dx / L, nz = dz / L;
-    for (let d = 0; d <= L; d += 12) {
+    const pillars = [];
+    for (let d = 0; d <= L; d += 12) if ((!piece.gateStart || d >= 0.55) && (!piece.gateEnd || d <= L-0.55)) pillars.push(d);
+    if (piece.gateStart) pillars.push(0.275); if (piece.gateEnd) pillars.push(L-0.275);
+    for (const d of pillars) {
       const px = ax + nx * d, pz = az + nz * d;
       const pil = new THREE.BoxGeometry(0.55, H + 0.5, TH + 0.35); pil.translate(px, y0 + (H + 0.5) / 2, pz); pillarG.push(pil);
     }
-    for (let d = 6; d < L; d += 14) { const px = ax + nx * d, pz = az + nz * d; addCollider(px, pz, 3.2); FEATURED_CLEAR.push([px, pz, 8]); }
+  }
+  // Giữ nguyên va chạm/FEATURED_CLEAR trên toàn bộ đường tường, kể cả khe cổng đóng.
+  for (let i=0; i+1<pts.length; i++) {
+    const [ax,az]=pts[i], [bx,bz]=pts[i+1], L=Math.hypot(bx-ax,bz-az);
+    if (L<1 || !cbOK((ax+bx)/2,(az+bz)/2)) continue;
+    for (let d=6; d<L; d+=14) { const px=ax+(bx-ax)*d/L, pz=az+(bz-az)*d/L; addCollider(px,pz,3.2); FEATURED_CLEAR.push([px,pz,8]); }
   }
   if (pillarG.length) { const pm = new THREE.Mesh(mergeGeometries(pillarG), mat(0xcdb06a)); pm.castShadow = true; pm.name = name + '_pillar'; scene.add(pm); pillarG.forEach((x) => x.dispose()); }
 };

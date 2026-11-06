@@ -11792,3 +11792,63 @@ STATUS: PARTIAL
 - Water BFS qua gpulock đạt5/5, exit0 trên snapshot hộp `e343a441`. Stock `tools/diag.mjs` trên noibo sau gộp là **host-only**: hộp không có thiết bị GPU thật và không có ref noibo sau gộp để đối chứng. Giữ kết quả full client/server cũ là lịch sử; FU chỉ chạy bộ test G5f. Chi tiết lệnh host và giới hạn ở báo cáo, bằng chứng `/work/evidence/g5ffu/`.
 - Chuyển G5b/I1 bổ sung `l.warm=#FFD9A0`; hiện vẫn fallback `v.lamp_head=#F2F0E6`. FU không sửa builder/API, dữ liệu màu hay master `ferry_bow_eye.svg`; hash builder và SVG được đối chiếu nguyên byte với BASE.
 - Sau khi helper đã đóng, chạy launcher cục bộ thật qua gpulock với `--launcher local --software` cũng exit0/pass=true,19 view,0JS/shader/request/GLB lỗi, entry startBtn (fallback khi mpSolo không hiện). Nhánh này không gọi helper hộp; hardwareProof=false. Bằng chứng `local_shots/summary.json` và `local_shooter.log/.exit`; chưa coi đó là lượt phần cứng trên host.
+
+## E3b (2026-11-05)
+
+- Base thực tế hộp: snapshot `2db3ee0`, không có ref noibo/lịch sử trước đó. Chuỗi 5 bước chạy hai lần trùng byte.
+  Base sinh lại 44.032 nhà: chỉ 2 drift thuộc tính, không đổi hình học/parcel/carry: pano_533 (−609,5;−290,4)
+  tầng 2→1 qua collectFP/FP_PIN_V2/applyFP; pano_331 (−519,4;−902,2) palette 16→8 qua trọng số J5. Không quy
+  các stats cũ thiếu dump về E3 khi không có lịch sử. Công cụ, số đo và giới hạn ở `docs/E3b_REPORT.md`.
+- Chủ dự án duyệt 04/11: FLOORS_OWNER theo OSM 1019670903=16, 1019670902=7, 1019670905=10; áp cuối mọi luật
+  tầng trong process_buildings, mái flat-parapet, giữ footprint/style, bỏ thuộc tính biển cửa hàng gán nhầm.
+  1019670904 giữ nguyên 4 tầng; dấu helipad thuộc renderer vẫn mở. Tâm diện tích 1019670902 là (−944,632;523,379),
+  khác trung bình đỉnh (−949,303;528,654); dùng cùng tâm diện tích với RB khi đối sánh.
+- Cổng kind4 pano_153 snap lên đường cbWallSegments; cbWallPieces mở khe w/2+1,02 m mỗi phía để ôm trụ 1 m
+  và tránh cap trùng mặt. world dựng các piece/trụ kết thúc, giữ collider toàn polyline và lá cổng đóng.
+- `js/hdzone.js` dùng chung generator/runtime, lỗ theo đúng footprint Float32 +1,5 m. Giữ 10 footprint có
+  ≥1 near hoặc ≥2 mid pano_016–019; tầng trung vị floorsSure (1/0,35), kẹp 1–4. Không nới vùng cho nhà sinh.
+  Scatter kiểm cả footprint xoay. Lượt 13 nhà đã revert: c4f47ac2, 50cf7d58, 8f1252b0 có ảnh nhưng bị clip_road,
+  ngoại lệ sát kerb làm đổi view_evidence (generator này dùng rbGrid để tính che). 504611d2/4072fe1a chỉ một mid;
+  cd296670 ở pano_071 ngoài HD không có hỗ trợ 016–019. Không phục hồi cả bãi hay sửa output ảnh bằng tay.
+- Trần Phú hotel block, OSM 737465374: A3d bỏ trước rec.skip vì widthM=60 đặt ngưỡng cạnh 120 m, cạnh dài nhất
+  chỉ 103,381 m. Thử carve 15 m, 16 dải rộng 5,819871 m, 14 lô có ảnh 3–4 tầng, thân 7866,47 m²/6 tầng.
+  Đã revert vì keepGone tăng 2→3 và xoá cổng thường; view_evidence thực tế không đổi. Không giả carry hotel thành
+  store, không retired nhà còn bằng chứng. C vẫn mở; giữ miễn trừ các khối có tên khác.
+- Hero giữ: 429 dòng =293 kept +102 thay bằng ảnh +13 trùng nhà +19 carried +2 retired; unexplained=0.
+  Bank (499,3;−266,8): PHOTO_VETO_HAND pano_338_h000 bỏ khối sinh 57 m² không được ảnh ủng hộ.
+  Office (582,4;−235,9): không nền nguồn chứa điểm, mép park OSM 242184456 cách 5,252 m chặn nhà sinh;
+  pano_195 thấy tháp xa, không có sightline195 trong input. Lý do trong HERO_KEEP_RETIRED, không sửa file keep.
+- Thành phần giữ có 44.042 RB: +10 nhà HD, đổi 3 bệnh viện, ngoài vùng 0, r>1600 thay đổi 0; parcel chỉ cổng kind4.
+  world diff +21/−25 dòng. Hai lượt cuối trùng hash; facade_fp và view_evidence bất biến. Chi tiết runtime,
+  ảnh CPU và test toàn bộ phải đọc báo cáo cuối; không dùng số thời gian SwiftShader để kết luận hiệu năng.
+- RB01 ghi đa giác trước chữ nhật: thêm nhà HD làm dịch ID nội thất trong lượt đầu, test discover bắt được.
+  Đưa nhà mới xuống đuôi từng mục và bù đúng bốn chữ nhật cũ trong vùng HD: toàn bộ 71 mục nội thất trùng base,
+  cả chuỗi 4785 footprint và thuộc tính vùng CITYX trùng byte (identity.mjs); geometry/seed nhà không đổi.
+- SHA-256 chuỗi cuối: facade_fp `58ddc3f9ea321d51af1c114dc04db129432394ce8a3266c16a698e4d04dd2314`;
+  buildings_real `ca8a037e13bc03c28fced594c7fc5060ba576ddeea934fb2075d7252931f5770`;
+  herokit_data `6daf400c421e0705bfd064a6cb5f91e8e387cf74b8fa985565f825fc48e5675d`;
+  view_evidence `723ba8aae2b2ee2ef7f8c84a6f01b4764b8c798e9e83fe2f28963d7bdc69fa04`.
+  RB_B64 sha256 cho E6 `bafd1586771a7ce672c917e1f64fe6214c2975f011da2bafd96c6ebc033a1749`;
+  không sửa CITYX. J5 331/533 assertion đạt sau sinh lại nhưng giữ TODO; J5 355 vẫn TODO trượt fence như base.
+- Chốt runtime: HD 10/10 sống ở T1/T3 ngày/đêm, không đá vụn giao lỗ; cổng có khe thật. Hospital 16/7 sống,
+  footprint 1019670905 vẫn dead vì claim overlap 32,4723% >20% (hull cell civic kế cận một mình phủ 30,9963%).
+  Dữ liệu 10 tầng giữ, chưa coi là đã dựng đúng; sửa claim ngoài hai hunk world được phép nên để việc riêng.
+  Whole cuối 1595 test:1558 pass/20 fail/13 skip/4 TODO, so base1590:1555/19/13/3 thêm một lần lỗi timeCap
+  self-play cờ; chạy lại cùng test trên base nguyên vẹn cũng lỗi, final đạt. Không sửa test/mã cờ, giữ mọi log.
+  Verdict PARTIAL; xem báo cáo về C đã revert, ba HD còn mở, giới hạn asset/ảnh CPU và kiểm GPU host.
+- E3bF (06/11/2026), vòng cuối riêng C: giữ carve Trần Phú hotel block / OSM 737465374, sâu 15 m sau facadeLine,
+  16 dải → 14 lô có ảnh, 3–5 tầng (hai lô chỉ có far); thân 7866,47 m²/6 tầng, fingerprint hotel_tower → RS.HOTEL.
+  Dùng helper hình học còn ở base; hộp chỉ có snapshot 7fd3c5f, thiếu pieces/commit 350f4ef. Số tầng cuối theo phiếu
+  hiện tại, không chép bảng 3–4 tầng cũ. Test C bỏ TODO và xanh; số đo/nguồn ở docs/E3bF_REPORT.md.
+- E3bF sửa keep bằng RB_HERO_CARRY_OSM['737465374:hotel']: [6895,-2306] → [6937,-2282] dm. Chỉ áp chương trình
+  hotel của OSM này, không dùng RB index, không đổi carry store/tệp keep/retired khác. keepGone=2, keepRetired=2,
+  unexplained=0, check_herokit 722/722. Cổng thường mất ở bước 13b: h090 pano_230 trúng lô12, h180 trúng thân,
+  mỗi nhóm chỉ một view. Gộp theo khu đất gốc + span cha, vẫn xét buildingAt thật: toàn bộ 212 cổng (173 kind1)
+  và 473 tường giữ nguyên, kể cả cổng (651,26;−263,68); không cần cắt ngắn dãy.
+- E3bF cuối 44056 RB (+14), chỉ thay footprint cha trong đĩa (690,−245) r110. Giữ 71 nội thất bằng thứ tự xuất và
+  14 chữ nhật bù trong chính đĩa; D không đổi. Toàn bộ 4807 footprint r>1600 giữ cả chuỗi/thuộc tính, facade_fp và
+  view_evidence byte-identical; hai lượt chuỗi trùng 4 output/13 dump. E3b+wave7_data 16/16, kiểm liên quan15/15.
+- E3bF GO theo hợp đồng C, nhưng CPU runtime chỉ hiện 12/14 lô: lô14/15 bị claim cell tower (704,8;−290,1) che
+  95,65%/100%. Khối kính cận cảnh pano_231 vẫn còn, không phải thân RB đã carve; không sửa world/cellsink/renderer.
+  Ảnh chính xác h180 và top-down trong /work/evidence/e3bf/shots-exact/, 0 lỗi JS. Không coi là đã xoá toàn bộ kính
+  hay đã đo GPU/perf. Optional S bỏ qua vì không có cờ podium hai tầng/palette riêng trong dữ liệu hiện tại.

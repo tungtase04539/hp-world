@@ -39,6 +39,8 @@ import { waterSD } from '../js/terrain.js';
 import { roadHW, facadeLine } from '../js/xsection.js';
 import { LM_POLY } from '../js/landmark_polys.js';
 import { cbWallSegments, CB_WALL_TH } from '../js/anchorwalls.js';
+import { clearedZone, HD_A, HD_U, HD_N, HD_KEEP } from '../js/hdzone.js';
+const HD_BY_ID = new Map(HD_KEEP.map(k => [k.id, k]));
 import { PANO_CAM } from '../js/panoclear.js';
 import { PANO_SIDES } from '../js/panosides.js';
 import { encodeRB, decodeRB, rectOf, EDGE, STYLE, ROOF, FLAG, INFO, ROADC } from '../js/buildings_data.js';
@@ -49,6 +51,7 @@ import {
 import { LU, luAt, LU_VETO, LU_WALL, WALL, RX_FUEL, classifyObs, makeEvidence, makeNameIndex, zoneAt, ZONES, WallSet } from './parcels_ev.mjs';
 import { collectFP, loadFacadeFP, mapFacadeFP, photoContra, photoVetoReal, obsV2, obsHalfFov, makeCaster, FP_ENUMS, OPEN_KINDS } from './gen_facade_fp.mjs';
 import { planRowCuts, splitPolyAtCuts } from './row_split.mjs';   // W7-A A1 (F4 DeepSeek, Opus đọc diff)
+import { tranPhuCarve } from './qa/e3b/tranphu_carve.mjs';
 import { heroVotes, heroPick, heroFocus, PROG as HERO_PROG } from './hero_prog.mjs';   // W7 FIXER: dãy có hero KHÔNG tách (bước 10c)
 import { parseHeroKeep } from './check_herokit.mjs';
 import { WALL_PALETTE } from '../js/buildings_data.js';
@@ -65,9 +68,27 @@ const LON0 = 106.68182, LAT0 = 20.85750;
 const UX = 111320 * Math.cos((LAT0 * Math.PI) / 180), UZ = 110574;
 const SHIFT = { 'Microsoft ML Buildings': [-1, -1], 'Google Open Buildings': [-1, -2.5], OpenStreetMap: [0, 0] };
 const SRC = { 'Microsoft ML Buildings': 'MS', 'Google Open Buildings': 'GG', OpenStreetMap: 'OSM' };
+// E3b #8, chủ dự án duyệt 2026-11-04: cụm bệnh viện tư nhân đông Nhà Thương.
+// Không có pano gần để đếm tầng; quyết định này thắng mọi luật OSM/ảnh/làm trơn/ki-ốt.
+const FLOORS_OWNER = { 1019670903: 16, 1019670902: 7, 1019670905: 10 };
+// Overture dùng UUID, không phải way id: nhận diện đúng nguồn OSM bằng hình học gốc,
+// không đọc/sao chép thẻ name hay brand. So tâm diện tích ≤ 3 m và diện tích ±10%.
+const OWNER_OSM = JSON.parse(fs.readFileSync(new URL('./osm_buildings.json', import.meta.url), 'utf8')).elements
+  .filter(e => FLOORS_OWNER[e.id] && e.geometry)
+  .map(e => { const pts = e.geometry.slice(0, -1).map(p => [(p.lon - LON0) * UX, -(p.lat - LAT0) * UZ]); return { id: e.id, c: centroid(pts), area: absArea(pts) }; });
+// E3bF: nhận diện Trần Phú hotel block bằng OSM geometry; không dùng name/brand.
+const TRAN_PHU_OSM = (() => {
+  const e = JSON.parse(fs.readFileSync(new URL('./osm_buildings.json', import.meta.url), 'utf8')).elements.find(e => e.id === 737465374);
+  if (!e?.geometry) throw new Error('E3bF: thiếu geometry OSM 737465374');
+  const pts = e.geometry.slice(0, -1).map(p => [(p.lon - LON0) * UX, -(p.lat - LAT0) * UZ]);
+  return { c: centroid(pts), area: absArea(pts) };
+})();
 const ST = {};   // thống kê
 const stat = (k, v = 1) => { ST[k] = (ST[k] || 0) + v; };
-const lap = (name) => { console.log(`  [${((Date.now() - T0) / 1000).toFixed(1)}s] ${name}`); };
+const lap = (name) => {
+  console.log(`  [${((Date.now() - T0) / 1000).toFixed(1)}s] ${name}`);
+  if (process.env.E3B_TRACE) console.log('[E3b trace] '+JSON.stringify({step:name,hd:B.filter(b=>b.hdRestore).map(b=>({id:b.id,c:centroid(b.pts),area:absArea(b.pts),dead:b.dead||false})),heroes:[[499.3,-266.8],[582.4,-235.9]].map(c=>({c,containing:B.filter(b=>pointInPoly(b.pts,...c)).map(b=>({id:b.id,dead:b.dead||false}))}))}));
+};
 
 // ======================================================================================================
 // 0. ĐẦU VÀO PHỤ: phố (lưới đoạn), vùng cấm (nước/công viên/địa danh/bãi giải toả), pano
@@ -185,24 +206,12 @@ function despike(P) {
   }
   return Q;
 }
-// Bãi giải toả Hoàng Diệu (thực địa 10/2024: nhà cũ đã phá — world.js clearedZone): bỏ cả nhà thật lẫn nhà sinh
-const HD_A = [315, -809.5], HD_U = [0.9795, -0.2012], HD_N = [-0.2012, -0.9795];
-// W3-B: KHÔNG còn chừa khuôn viên Cảng vụ ở đây. Trước: VÒNG r45 quanh (326, −826) giữ cả dãy footprint Google cũ + lô
-// sinh phía BẮC Hoàng Diệu (pano_019 h0/h45: thật là bãi giải toả, game là dãy shophouse) và 1 footprint 3 T "NHÀ THUỐC"
-// nằm TRONG thân Cảng vụ. Cảng vụ (thân + sân + rào) là ô DỰNG TAY world.js compound(326, −826, 38×13, −135°) → mọi
-// footprint ở đây là bản trùng/nhà đã phá. world.js clearedZone vẫn chừa HỘP sân ô đó (không rải gạch vụn vào sân).
-function clearedZone(x, z) {
-  const dx = x - HD_A[0], dz = z - HD_A[1], along = dx * HD_U[0] + dz * HD_U[1], across = dx * HD_N[0] + dz * HD_N[1];
-  if (along < -10 || along > 360 || across < 7 || across > 140) return false;
-  if ((x - 636.5) ** 2 + (z + 894.7) ** 2 < 400) return false;
-  return true;
-}
 // Siêu khối Hải quân/Cảng + nút giao cầu HVT: CHỈ cấm nhà SINH (nhà thật để WP2 claim quyết định)
 // Đợt 3 W3-A: mép TÂY tới sát lòng Lý Tự Trọng (x 480): tim mới cách tường mỏ neo ~8 m → dải 2-3 m trước tường từng mọc lô SINH;
 // mép ĐÔNG x 655-656: tường mỏ neo Trần Hưng Đạo nay đặt sau mặt tiền theo phố (world.js cbFitFence, x ≈ 650-654) → lô SINH
 // (shophouse biển BÁNH ĐA CUA) từng mọc NGAY sau tường, trong khuôn viên Hải quân (pano_225 h270)
 const CB1 = [[480, -468], [655, -468], [656, -800], [560, -800], [560, -682], [480, -672]];
-const noSynZone = (x, z) => clearedZone(x, z) || pointInPoly(CB1, x, z) || (x > -300 && x < 120 && z > -1045 && z < -845);
+const noSynZone = (x, z) => clearedZone(x, z, false) || pointInPoly(CB1, x, z) || (x > -300 && x < 120 && z > -1045 && z < -845);
 // camera pano: lưới 8 m
 const camGrid = new Grid(8); PANO_CAM.forEach(([x, z], i) => camGrid.insert(i, [x, z, x, z]));
 function nearCam(x, z, r) { let h = false; camGrid.query([x - r, z - r, x + r, z + r], (i) => { if (!h && Math.hypot(PANO_CAM[i][0] - x, PANO_CAM[i][1] - z) < r) h = true; }); return h; }
@@ -303,8 +312,10 @@ for (let li = 1; li < csvTxt.length; li++) {
   const pts = rings[0].map(([x, z]) => [x + sh[0], z + sh[1]]);
   const [cx, cz] = centroid(pts);
   if (Math.hypot(cx, cz) > R_MAX) { stat('far'); continue; }
+  const owner = srcName === 'OpenStreetMap' && OWNER_OSM.find(o => Math.hypot(cx-o.c[0], cz-o.c[1]) <= 3 && Math.abs(absArea(pts)/o.area-1) <= 0.1);
+  const tranPhu = srcName === 'OpenStreetMap' && Math.hypot(cx-TRAN_PHU_OSM.c[0], cz-TRAN_PHU_OSM.c[1]) <= 3 && Math.abs(absArea(pts)/TRAN_PHU_OSM.area-1) <= 0.1;
   B.push({ id: F[C_ID], src: SRC[srcName] || 'MS', cls: F[C_CLS] || '', sub: F[C_SUB] || '', name: F[C_NAME] || '',
-    nfl: +F[C_NF] || 0, hgt: +F[C_H] || 0, pts: outward(cleanPoly(pts)) });
+    nfl: +F[C_NF] || 0, hgt: +F[C_H] || 0, pts: outward(cleanPoly(pts)), ...(owner ? { osmWayId: owner.id } : {}), ...(tranPhu ? { osmWayId: 737465374, name: '' } : {}), ...(HD_BY_ID.has(F[C_ID]) ? { hdRestore: HD_BY_ID.get(F[C_ID]) } : {}) });
 }
 ST.read = B.length;
 lap(`đọc ${B.length} footprint trong R${R_MAX}`);
@@ -380,7 +391,7 @@ B = B.filter((b) => {
   if (waterSD(cx, cz) < 0 || waterFrac(b.pts) > 0.5) { stat('drop_water'); return false; }
   if (bankStrip(b.pts)) { stat('drop_bank'); if (process.env.BANK_DBG) console.log('drop_bank', b.src || '', cx.toFixed(1), cz.toFixed(1), absArea(b.pts).toFixed(0)); return false; }
   if (narrowBankStrip(b)) { stat('drop_bank_narrow'); if (process.env.BANK_DBG) console.log('drop_bank_narrow', b.src || '', cx.toFixed(1), cz.toFixed(1), absArea(b.pts).toFixed(0)); return false; }
-  if (clearedZone(cx, cz)) { stat('drop_cleared'); return false; }
+  if (clearedZone(cx, cz, false) && !b.hdRestore) { stat('drop_cleared'); return false; }
   return true;
 });
 lap(`sau lọc nước/nhỏ: ${B.length}`);
@@ -435,6 +446,7 @@ lap(`sau khử trùng lặp: ${B.length}`);
 // 3. CẮT phần lấn hành lang phố (tới facadeLine). Ngõ h / phố đi bộ w: chỉ cắt nếu mất ≤ 35% (hình học ROADS_DT
 //    của ngõ lệch tới 5 m sau simplify — không xén nhà thật vì một ngõ vẽ sai)
 // ======================================================================================================
+const realFacade = (b, s) => b.hdRestore?.curb && ROADS_DT[s.ri].name === 'Phố Hoàng Diệu' ? s.hw + 0.15 : s.flR;
 function corridorClip(b, opts = {}) {
   const minKeep = opts.minKeep ?? 0.35;
   let P = b.pts; const A0 = absArea(P); const bb = bbox(P);
@@ -447,7 +459,7 @@ function corridorClip(b, opts = {}) {
     if (opts.skipRi !== undefined && s.ri === opts.skipRi) continue;
     // đỉnh nào lấn (trong dải t∈[0,1] của đoạn, |v| < fl)?
     let intr = false, sv = 0;
-    for (const [x, z] of P) { const [t, v] = segLocal(s, x, z); if (t >= 0 && t <= 1 && Math.abs(v) < s.flR - 0.05) intr = true; }   // chỉ nhà thật đi qua đây
+    for (const [x, z] of P) { const [t, v] = segLocal(s, x, z); if (t >= 0 && t <= 1 && Math.abs(v) < realFacade(b, s) - 0.05) intr = true; }   // chỉ nhà thật đi qua đây
     // đoạn đâm xuyên nhà mà không đỉnh nào lấn: kiểm tâm đoạn ∩ đa giác
     if (!intr) {
       for (const t of [0.25, 0.5, 0.75]) { const x = s.ax + (s.bx - s.ax) * t, z = s.az + (s.bz - s.az) * t; if (pointInPoly(P, x, z)) intr = true; }
@@ -455,7 +467,7 @@ function corridorClip(b, opts = {}) {
     }
     const [cx, cz] = centroid(P); sv = segLocal(s, cx, cz)[1];
     const sg = sv >= 0 ? 1 : -1;
-    const c0 = sg * (s.ax * s.nx + s.az * s.nz) + s.flR;
+    const c0 = sg * (s.ax * s.nx + s.az * s.nz) + realFacade(b, s);
     const parts = clipHalf(P, sg * s.nx, sg * s.nz, c0).map((q) => outward(cleanPoly(q))).filter((q) => q.length >= 3);
     parts.sort((p, q) => absArea(q) - absArea(p));
     const keep = parts.length ? absArea(parts[0]) : 0;
@@ -628,7 +640,7 @@ const dbgNear = (b) => DBG && b.bb && b.bb[0] < DBG[0] + 12 && b.bb[2] > DBG[0] 
 function snapFront(bi) {
   const b = B[bi];
   const dbg = dbgNear(b) ? (...a) => console.log('   [dbg snap]', b.id.slice(0, 12), b.src, Math.round(b.area), ...a) : null;
-  if (b.civic || b.big) { if (dbg) dbg('civic/big', b.civic, b.big); return; }
+  if (b.hdRestore || b.civic || b.big) { if (dbg) dbg('civic/big', b.civic, b.big); return; }
   // W3-B: nhà trong KHUÔN VIÊN (biệt thự/công sở có tường rào — pano) giữ khoảng lùi thật; tường rào dựng ở bước 7
   if (b.pk && b.pk.kind === 'compound') { stat('snap_skip_compound'); if (dbg) dbg('compound'); return; }
   const P = b.pts; const n = P.length;
@@ -730,7 +742,7 @@ const LOT_MIN = 3.8, LOT_MAX = 6.0;
 const newB = [];
 let nLotSrc = 0, nLots = 0, nRear = 0;
 for (let bi = 0; bi < B.length; bi++) {
-  const b = B[bi]; if (b.dead || b.civic || b.big || b.tallObs) continue;
+  const b = B[bi]; if (b.hdRestore || b.dead || b.civic || b.big || b.tallObs) continue;
   if (b.pk && b.pk.kind === 'compound') continue;   // W3-B: nhà khuôn viên (biệt thự/công sở) không chia lô nhà ống
   if (!b.mass && b.area > 400 && b.src !== 'OSM') continue;   // khối gọn lớn (không phải dãy dính): giữ nguyên
   if (b.src === 'OSM' && b.cls && b.cls !== 'house' && b.cls !== 'terrace' && b.cls !== 'residential') continue;
@@ -830,7 +842,7 @@ const rectPts = (r) => { const ca = Math.cos(r.ang), sa = Math.sin(r.ang); retur
 function setRectOrPoly(b, Q) { const r = rectOf(Q, 0.5, 0.03, 0.03); if (r) { b.rect = r; b.pts = rectPts(r); } else { b.rect = null; b.pts = Q; } b.area = absArea(b.pts); }
 let nDeep = 0, deepGain = 0, nSquare = 0;
 for (let bi = 0; bi < B.length; bi++) {
-  const b = B[bi]; if (b.civic || b.big || b.rear || (b.pk && b.pk.kind === 'compound')) continue;   // W3-B: khuôn viên không kéo sâu
+  const b = B[bi]; if (b.hdRestore || b.civic || b.big || b.rear || (b.pk && b.pk.kind === 'compound')) continue;   // W3-B: khuôn viên không kéo sâu
   if (b.src === 'OSM' && !b.lot) continue;   // footprint OSM vẽ tay từ ảnh: giữ nguyên (trừ khi đã chia lô)
   const f = mainFront(bi); if (!f) continue;
   const F = frontFrame(f), P = b.pts, n = P.length;
@@ -1496,7 +1508,7 @@ let nInterior = 0;
     const R = rng(7654321);
     const ids = [];
     for (let bi = 0; bi < B.length; bi++) {
-      const b = B[bi]; if (b.dead || b.synth || b.civic || b.big || b.pts.length !== 4) continue;
+      const b = B[bi]; if (b.hdRestore || b.dead || b.synth || b.civic || b.big || b.pts.length !== 4) continue;
       if (b.lot || mainFront(bi, 2)) continue;   // nhà mặt phố đã xử lý ở bước 4-6
       ids.push(bi);
     }
@@ -1746,7 +1758,7 @@ function edgeReach(bi, k, maxE) {
 {
   let nGrowE = 0, growE = 0;
   const cap = (b) => (b.synth ? 2.5 : 1.5);
-  const ids = []; B.forEach((b, i) => { if (b.rect && !b.civic && !b.big && !b.tallObs && b.area < 600) { ids.push(i); b.ext = [0, 0, 0, 0]; } });
+  const ids = []; B.forEach((b, i) => { if (!b.hdRestore && b.rect && !b.civic && !b.big && !b.tallObs && b.area < 600) { ids.push(i); b.ext = [0, 0, 0, 0]; } });
   for (let round = 0; round < 5; round++) {
     for (const bi of ids) {
       const b = B[bi];
@@ -1780,7 +1792,7 @@ let nClose = 0;
   const soft = (b) => (b.synth ? 3 : b.grown || b.squared || b.lot || b.cell ? 2 : 1);
   for (let bi = 0; bi < B.length; bi++) {
     const b = B[bi], P = b.pts, n = P.length;
-    if (b.civic || b.big) continue;
+    if (b.hdRestore || b.civic || b.big) continue;
     for (let k = 0; k < n; k++) {
       const a = P[k], c = P[(k + 1) % n], L = Math.hypot(c[0] - a[0], c[1] - a[1]); if (L < 1.5) continue;
       const ex = (c[0] - a[0]) / L, ez = (c[1] - a[1]) / L, nx = -ez, nz = ex;
@@ -1879,7 +1891,7 @@ function capDist(s, x, z) {
   if (t < 0) return s.k > 0 || ENDCAP[s.ri][0] ? Math.hypot(x - s.ax, z - s.az) : Infinity;
   return s.k + 2 < nPts || ENDCAP[s.ri][1] ? Math.hypot(x - s.bx, z - s.bz) : Infinity;
 }
-function streetIntrusion(P, real = false) {
+function streetIntrusion(P, real = false, owner = null) {
   const bb = bbox(P); let worst = null;
   const S = [];
   for (let k = 0; k < P.length; k++) {
@@ -1888,7 +1900,7 @@ function streetIntrusion(P, real = false) {
   }
   segGrid.query([bb[0] - 1, bb[1] - 1, bb[2] + 1, bb[3] + 1], (i) => {
     const s = SEGS[i]; if (!'pstr'.includes(s.c)) return;
-    for (const [x, z] of S) { const pen = (real ? s.flR : s.fl) - capDist(s, x, z); if (pen > 0.2 && (!worst || pen > worst.pen)) worst = { s, x, z, pen }; }   // 0,2: chừa 0,1 m cho làm tròn
+    for (const [x, z] of S) { const pen = (real ? realFacade(owner || {}, s) : s.fl) - capDist(s, x, z); if (pen > 0.2 && (!worst || pen > worst.pen)) worst = { s, x, z, pen }; }   // 0,2: chừa 0,1 m cho làm tròn
     // phố đâm xuyên giữa nhà (không mẫu biên nào gần): kiểm điểm giữa đoạn
     if (!worst && pointInPoly(P, (s.ax + s.bx) / 2, (s.az + s.bz) / 2)) worst = { s, x: (s.ax + s.bx) / 2, z: (s.az + s.bz) / 2, pen: s.fl };
   });
@@ -1897,7 +1909,7 @@ function streetIntrusion(P, real = false) {
 function streetGuard(b) {
   const A0 = b.area;
   for (let pass = 0; pass < 4; pass++) {
-    const w = streetIntrusion(b.pts, !b.synth); if (!w) return true;
+    const w = streetIntrusion(b.pts, !b.synth, b); if (!w) return true;
     const s = w.s, P = b.pts, [cx, cz] = centroid(P);
     const t = (w.x - s.ax) * s.ux + (w.z - s.az) * s.uz;
     let nx, nz, qx, qz;
@@ -1908,12 +1920,12 @@ function streetGuard(b) {
       if (L < 0.3) { dx = cx - qx; dz = cz - qz; L = Math.hypot(dx, dz) || 1; }
       nx = dx / L; nz = dz / L;
     }
-    const parts = clipHalf(P, nx, nz, nx * qx + nz * qz + (b.synth ? s.fl : s.flR)).map((q) => outward(cleanPoly(q))).filter((q) => q.length >= 3);
+    const parts = clipHalf(P, nx, nz, nx * qx + nz * qz + (b.synth ? s.fl : realFacade(b, s))).map((q) => outward(cleanPoly(q))).filter((q) => q.length >= 3);
     parts.sort((p, q) => absArea(q) - absArea(p));
     if (!parts.length || absArea(parts[0]) < Math.max(8, 0.5 * A0)) return false;
     setRectOrPoly(b, parts[0]); b.guard = 1;
   }
-  return !streetIntrusion(b.pts, !b.synth);
+  return !streetIntrusion(b.pts, !b.synth, b);
 }
 // Camera pano: nhà SINH cách ≥ 3 m (SPEC), nhà thật ≥ 1 m (nới/kéo/nở không được trùm lên camera; nhà thật GỐC chứa
 // camera mà cắt mất > 50% thì giữ nguyên — WP2 deadPano xử lý). Cắt nửa mặt phẳng vuông góc hướng camera → nhà.
@@ -2312,6 +2324,9 @@ const SPLITDBG = [];   // W7-A A1: --dump → x_split.json (mỗi dãy: id, cắ
 // W7 FIXER: đầu vào luật 'dãy có hero không tách' (bước 10c) — hero GIỮ đã cam kết + GHI CHÚ ảnh (như gen_herokit: audit/pano_read_v1
 // --collect, cùng thứ tự obs với audit/facade_fp.json — lệch thì chỉ dùng hero giữ và ghi ST.hero_guard_notes = 0)
 const HERO_CARRY = [];   // [tâm lô ·10, chương trình, (hero giữ: x·10, z·10 gốc)] → buildings_real RB_HERO_CARRY → gen_herokit
+const HERO_CARRY_OSM = {};   // E3bF: ngoại lệ một keep theo OSM id + program, không nới carry store.
+let TRAN_PHU_PARCEL = null;
+const TRAN_PHU_PARCEL_TRACE = [];
 const HERO_G = (() => {
   const keep = parseHeroKeep(fs.readFileSync(new URL('../audit/herokit_keep_v1.json', import.meta.url), 'utf8'));
   let notes = null, v2 = false, F = null;
@@ -2326,7 +2341,9 @@ if (FPD) {
   const R = mapFacadeFP(B.map((b) => b.pts), FPD, { keepPts: true });
   for (const [bi, r] of R.fp) if (r.w >= FP_MIN_W) B[bi].fpr = r;
   ST.fp = { ...R.stats, kept: B.filter((b) => b.fpr).length };
+  const tranPhuPer = R.per.get(B.findIndex(b => b.osmWayId === 737465374)) || [];
   splitRows(R);
+  carveTranPhu(tranPhuPer);
 } else { ST.fp = { missing: 1 }; console.log('  (không có audit/facade_fp.json — bỏ vân tay mặt tiền)'); }
 lap(`vân tay mặt tiền: ${ST.fp.kept || 0} nhà, tách ${ST.fp_split_rows || 0} dãy gộp → ${ST.fp_split_lots || 0} lô`);
 // ------------------------------------------------------------------------------------------------------
@@ -2354,6 +2371,57 @@ function normPiece(Q, asRect) {
   const mr = P.length >= 3 ? minRect(P) : null;
   if (P.length < 3 || !strictSimple(P) || signedArea(P) >= 0 || absArea(P) < 6 || !mr || mr.d < 1.2) return null;
   return { rect: null, pts: P, area: absArea(P) };
+}
+// E3bF: chỉ tách dải 15 m theo facadeLine của OSM 737465374. Các khối khác
+// giữ nguyên luật 10c. Ánh xạ lại ảnh trên từng lô, chỉ giữ lô có tia nhà ống 2–5 tầng.
+function carveTranPhu(per) {
+  const parents = B.filter(b => b.osmWayId === 737465374);
+  if (parents.length !== 1) throw new Error('E3bF: OSM 737465374 phải có đúng một thân');
+  const parent = parents[0], bi = B.indexOf(parent), original = parent.pts;
+  const plan = tranPhuCarve(original, ROADS_DT, FPD, per), bodyGeo = normPiece(plan.body, false);
+  const geo = plan.lots.map(p => normPiece(p, false));
+  if (!bodyGeo || geo.some(g => !g)) throw new Error('E3bF: carve lượng tử không hợp lệ');
+  const C = Object.fromEntries(FPD.cols.map((k, i) => [k, i]));
+  // Kích thước dải dùng near/mid trong helper. Màu/tầng mỗi lô dùng mọi tia
+  // nhà ống 2–5 tầng ở hai pano này, kể cả far theo cửa sổ/trọng số gốc của mapper.
+  const lowReadings = FPD.obs.flatMap((o,oi) =>
+    ['pano_230','pano_231'].includes(FPD.panos[o[C.pano]][0]) &&
+    ['tube','tube_old','colonial'].includes(FP_ENUMS.style[o[C.style]]) &&
+    o[C.floors] >= 2 && o[C.floors] <= 5 ? [oi] : []);
+  const lowFP = { ...FPD, obs: lowReadings.map(oi => FPD.obs[oi]) };
+  const polys = B.map((b, i) => i === bi ? bodyGeo.pts : b.pts).concat(geo.map(g => g.pts));
+  const mapped = mapFacadeFP(polys, lowFP, { keepPts: true });
+  const lots = [];
+  geo.forEach((g, j) => {
+    const fpr = mapped.fp.get(B.length+j);
+    if (!fpr || fpr.w < FP_MIN_W || fpr.floors < 2 || fpr.floors > 5) return;
+    lots.push({ ...parent, ...g, id: 'osm:737465374~lot:' + j, bb: bbox(g.pts),
+      name: '', cls: '', sub: '', nfl: fpr.floors, hgt: 0, tallObs: 0, obs: null, obsRow: null,
+      mr: null, fpr, fp: null, cut: 1, tranPhuLot: j,
+      tranPhuObs: (mapped.per.get(B.length+j) || []).map(e => lowReadings[e.oi]) });
+  });
+  if (lots.length < 5) throw new Error('E3bF: thiếu năm lô có ảnh');
+  // Tia tháp được nhìn qua riêng dải thấp mới; mọi footprint lân cận vẫn chắn tia.
+  const towerFP = { ...FPD, obs: FPD.obs.filter(o => o[C.style] === FP_ENUMS.style.indexOf('hotel_tower') && o[C.floors] >= 5) };
+  const tower = mapFacadeFP(polys.slice(0, B.length), towerFP, { keepPts: true });
+  const fpr = tower.fp.get(bi);
+  if (!fpr || fpr.floors < 5) throw new Error('E3bF: thiếu bằng chứng thân hotel_tower');
+  const body = { ...parent, ...bodyGeo, bb: bbox(bodyGeo.pts), mr: null, cut: 1, fpr, fp: null,
+    nfl: Math.max(5, parent.nfl, fpr.floors), hgt: 0, tallObs: 0, obs: null, obsRow: null };
+  const keep = HERO_G.keep.find(k => HERO_PROG[k[2]] === 'hotel' && Math.hypot(k[0]/10-TRAN_PHU_OSM.c[0], k[1]/10-TRAN_PHU_OSM.c[1]) <= 1);
+  if (!keep || !pointInPoly(body.pts, keep[0]/10, keep[1]/10)) throw new Error('E3bF: thân phải chứa điểm keep hotel');
+  HERO_CARRY_OSM['737465374:hotel'] = { from: keep.slice(0, 2), to: centroid(body.pts).map(v => Math.round(v*10)) };
+  TRAN_PHU_PARCEL = { original, body, lots };
+  B[bi] = body; B.push(...lots); grid = rebuildGrid();
+  for (const b of [body, ...lots]) {
+    b.fronts = [];
+    for (let k = 0; k < b.pts.length; k++) { const f = frontOfAny(b.pts, k, B.indexOf(b)); if (f) b.fronts.push({ k, ...f }); }
+    b.fronts.sort((a, c) => 'pstrwh'.indexOf(a.s.c)-'pstrwh'.indexOf(c.s.c) ||
+      Math.hypot(...b.pts[(c.k+1)%b.pts.length].map((v,i)=>v-b.pts[c.k][i]))-Math.hypot(...b.pts[(a.k+1)%b.pts.length].map((v,i)=>v-b.pts[a.k][i])));
+  }
+  ST.tranphu_carve = { osmWayId: 737465374, road: plan.road, depth: plan.depth, span: plan.span,
+    planned: geo.length, lots: lots.length, bodyArea: body.area, bodyFloors: body.nfl,
+    lotFloors: lots.map(b => b.nfl), lotObservations: lots.map(b => b.tranPhuObs) };
 }
 function splitRows(R) {
   const CF = Object.fromEntries(FPD.cols.map((k, i) => [k, i]));
@@ -2394,7 +2462,7 @@ function splitRows(R) {
     ST.fp_noise_single = { n, multiColour: +(mc / Math.max(1, n)).toFixed(3), multiFloors: +(mf / Math.max(1, n)).toFixed(3) }; }
   for (let bi = 0; bi < nB0; bi++) {
     const b = B[bi], fr = b.fpr, P = b.pts, n = P.length;
-    if (!fr) continue;
+    if (!fr || b.hdRestore) continue;
     const L0 = (R.per.get(bi) || []).filter((e) => e.w >= FP_MIN_W);
     // trục tách = cạnh mặt phố dài nhất; nhà KHÔNG có cạnh mặt phố (620/815 dãy partial: lùi > 1,5 m sau facadeLine, khối ôm góc —
     // applyFP dùng cạnh dài nhất) → cạnh nhận NHIỀU điểm chạm tia ảnh nhất (≤ 2,5 m), hoà thì cạnh dài hơn
@@ -2917,7 +2985,7 @@ const KIOSK_DBG = [];
     let touch = false, gap = Infinity;
     grid.query([b.bb[0] - 3, b.bb[1] - 3, b.bb[2] + 3, b.bb[3] + 3], (j) => { if (j !== bi) gap = Math.min(gap, polyDist(b.pts, B[j].pts)); });
     touch = gap < (photoShed || (b.fpr && SHEDLIKE.has(b.fpr.style)) ? 0.3 : 1.5);
-    if (DUMP) KIOSK_DBG.push({ id: b.id, src: b.src, synth: b.synth ? 1 : 0, name: b.name || '', c: centroid(b.pts).map((v) => +v.toFixed(1)), area: +b.area.toFixed(1), fl0: b.floors, photo: photoShed ? 1 : 0, fpr: b.fpr ? 1 : 0, sf: streetFront ? 1 : 0, gap: +Math.min(gap, 9).toFixed(2), touch: touch ? 1 : 0 });
+    if (DUMP) KIOSK_DBG.push({ id: b.id, src: b.src, synth: b.synth ? 1 : 0, hasName: !!b.name, c: centroid(b.pts).map((v) => +v.toFixed(1)), area: +b.area.toFixed(1), fl0: b.floors, photo: photoShed ? 1 : 0, fpr: b.fpr ? 1 : 0, sf: streetFront ? 1 : 0, gap: +Math.min(gap, 9).toFixed(2), touch: touch ? 1 : 0 });
     if (touch) continue;
     b.floors = 1; b.fixed = true;
     const mr = b.mr || minRect(b.pts);
@@ -2925,6 +2993,24 @@ const KIOSK_DBG = [];
     b.roofColor = pickPair(rng(hash32(b.id + 'kiosk'))(), ROOFC[b.roofType]);
     stat(photoShed ? 'kiosk_photo' : 'kiosk_tiny');
   }
+}
+// E3b D: tầng/kiểu của footprint giữ lấy từ quan sát 016–019 đủ điều kiện.
+// Veto nhà thật vẫn đánh giá bình thường; báo cáo trace ghi nếu có ứng viên bị loại.
+for (const b of B) if (b.hdRestore) {
+  b.floors=b.hdRestore.floors; b.fixed=true;
+  const kind=b.hdRestore.style;
+  b.style=kind==='tube_old'||kind==='colonial'?STYLE.OLD:kind==='villa'?STYLE.VILLA:STYLE.TUBE;
+  if (b.fp) b.fp={...b.fp,floors:b.floors,style:FP_ENUMS.style.indexOf(kind)};
+  if (b.floors>2 && b.roofType===ROOF.SHED_TON) b.roofType=ROOF.FLAT_PARAPET;
+  stat('hd_restored');
+}
+// E3b #8: áp CUỐI mọi luật tầng (kể cả applyFP và 11d), trước edgeCover/encode.
+// Giữ hình học, kiểu và màu; bỏ biển cửa hàng/ngân hàng bị tia xa gán lên khu bệnh viện.
+for (const b of B) if (FLOORS_OWNER[b.osmWayId]) {
+  b.floors = FLOORS_OWNER[b.osmWayId]; b.fixed = true; b.roofType = ROOF.FLAT_PARAPET;
+  b.info = (b.info & ~(INFO.USE_MASK | INFO.PK_MASK)) | (INFO.PK_COMPOUND << INFO.PK_SHIFT);
+  if (b.fp) b.fp = { ...b.fp, floors: b.floors, ground: FPG('home'), size: 0, span: 0, gsub: 0 };
+  stat('owner_hospital_floors');
 }
 // 11e. W7-A (A2) DÃY RỘNG không màu ảnh (citygen wideF: mặt phố ≥ 3 bay ≈ 10,5 m, ≤ 5 tầng, nhà ống/cũ): màu nền b.wall = MODE có
 //      trọng số khoảng cách (1 − d/80, ≤ 80 m, CÙNG phố–cùng phía) của tường ĐO TRÊN ẢNH (b.fp.wall) thay cho bảng màu theo kiểu
@@ -3010,6 +3096,7 @@ if (FPD) {
   const KIND = FPD.enums.openKind || OPEN_KINDS;
   const T = Math.tan(((FPD.halfFov || 49.4) * Math.PI) / 180);
   const caster = makeCaster(B.map((b) => b.pts));
+  const tranPhuOwner = TRAN_PHU_PARCEL ? B.indexOf(TRAN_PHU_PARCEL.body) : -1;
   // đoạn phố camera đứng: |lệch ngang| nhỏ nhất trong hành lang (t 0..1)
   const camSeg = new Map();
   const segOfCam = (pi) => {
@@ -3044,8 +3131,14 @@ if (FPD) {
       if (buildingAt(c.x, c.z) >= 0) continue;                                  // tường rơi vào nhà: nhà sát vỉa — không phải sân
       const hit = caster.cast(c.x, c.z, c.dx, c.dz, null, 30); if (!hit || hit.t < 2) continue;   // sân sâu > 30 m: chỉ gợi ý cổng (dưới)
       const b = B[hit.bi]; if (b.synth || b.cbIn || inLMc(b)) continue;
-      const key = hit.bi + '|' + SEGS.indexOf(c.s) + '|' + c.sg;
-      let e = ev.get(key); if (!e) ev.set(key, (e = { bi: hit.bi, s: c.s, sg: c.sg, views: new Set(), kinds: {}, gates: [], setback: [] }));
+      if (DUMP && b.osmWayId === 737465374) TRAN_PHU_PARCEL_TRACE.push({
+        view: FPD.panos[g[OC.pano]][0] + '_h' + g[OC.heading], kind,
+        part: b.tranPhuLot === undefined ? 'body' : 'lot:' + b.tranPhuLot,
+        point: [c.x, c.z], setback: hit.t, road: c.s.ri, side: c.sg });
+      // Hai view của cùng khu đất không được mất ngưỡng 2 view khi trúng hai lô mới.
+      const owner = b.osmWayId === 737465374 ? tranPhuOwner : hit.bi;
+      const key = owner + '|' + SEGS.indexOf(c.s) + '|' + c.sg;
+      let e = ev.get(key); if (!e) ev.set(key, (e = { bi: owner, s: c.s, sg: c.sg, views: new Set(), kinds: {}, gates: [], setback: [] }));
       e.views.add(g[OC.pano] * 1000 + g[OC.heading]); e.kinds[kind] = (e.kinds[kind] || 0) + 1; e.setback.push(hit.t);
       // W7 FIXER: mỗi điểm cổng giữ VIEW + cờ trang trọng của nó (cụm cổng tách riêng, trang trọng cần ≥ 2 view — dưới)
       if (kind === 'gate') { const mf = OC.mono !== undefined ? g[OC.mono] : 0; e.gates.push([c.x, c.z, g[OC.pano] * 1000 + g[OC.heading], mf === 1 || (mf === 2 && (b.civic || (b.fpr && CIVIC_ST.has(b.fpr.style)))) ? 1 : 0]); }
@@ -3081,7 +3174,8 @@ if (FPD) {
     const sb = e.setback.slice().sort((p, q) => p - q)[e.setback.length >> 1];
     if (sb < 2 || sb > 25) continue;
     const F = frontFrame({ s: e.s, sg: e.sg });
-    const P = B[e.bi].pts, us = P.map((p) => F.loc(p[0], p[1])[0]);
+    // Span khu đất cũ giữ tường/cổng; phép thử buildingAt bên dưới vẫn dùng lô thật.
+    const P = e.bi === tranPhuOwner ? TRAN_PHU_PARCEL.original : B[e.bi].pts, us = P.map((p) => F.loc(p[0], p[1])[0]);
     const u0s = e.s.ax * e.s.ux + e.s.az * e.s.uz;
     const ua = Math.max(Math.min(...us), u0s), ub = Math.min(Math.max(...us), u0s + e.s.L);
     if (ub - ua < 3) continue;
@@ -3193,7 +3287,33 @@ for (const b of B) {
 // ổn định thứ tự: theo ô 64 m rồi id → nhà gần nhau nằm gần nhau trong mảng (WP2 dựng theo ô)
 const key = (b) => { const [cx, cz] = centroid(b.pts); return (Math.floor((cz + 2000) / 64) * 100 + Math.floor((cx + 2000) / 64)); };
 const order2 = out.map((o, i) => [key(o), B[i].id, i]).sort((p, q) => p[0] - q[0] || (p[1] < q[1] ? -1 : p[1] > q[1] ? 1 : 0)).map((p) => p[2]);
-const outS = order2.map((i) => out[i]);
+// E3b: RB01 ghi đa giác trước chữ nhật. Chèn bốn đa giác HD vào thứ tự ô làm
+// dịch các ID nội thất trung tâm đang được content dùng. Đưa nhà phục hồi xuống
+// cuối mỗi mục; chuyển đúng số chữ nhật bù từ vùng HD xuống đuôi để chỉ số các
+// nhà từ sau vùng này trở đi giữ nguyên. Chỉ đổi thứ tự, không đổi geometry/seed.
+const hdOutput = new Set(B.flatMap((b,i) => b.hdRestore ? [out[i]] : []));
+const ordered = order2.map(i => out[i]), addedHD = ordered.filter(o => hdOutput.has(o));
+const ordinary = ordered.filter(o => !hdOutput.has(o)), polyHD = addedHD.filter(o => !o.rect).length;
+const balanceHD = ordinary.filter(o => {
+  if (!o.rect) return false;
+  const [x,z]=centroid(o.pts), dx=x-HD_A[0], dz=z-HD_A[1];
+  const along=dx*HD_U[0]+dz*HD_U[1], across=dx*HD_N[0]+dz*HD_N[1];
+  return along>=-20&&along<=380&&across>=-10&&across<=150;
+}).slice(0,polyHD);
+if (balanceHD.length !== polyHD) throw new Error('E3b: thiếu chữ nhật HD để giữ ID nội thất');
+const balanceSet = new Set(balanceHD);
+let outS = [...ordinary.filter(o=>!balanceSet.has(o)), ...balanceHD, ...addedHD];
+// E3bF: cùng ràng buộc RB01 như D, nhưng chỉ chuyển chữ nhật trong đĩa Trần Phú.
+// Giữ thứ tự các đa giác cũ và ID nội thất trung tâm khi thêm đa giác lô mặt phố.
+if (TRAN_PHU_PARCEL) {
+  const lotOutputs = new Set(B.flatMap((b,i) => b.tranPhuLot !== undefined ? [out[i]] : []));
+  const added = outS.filter(o => lotOutputs.has(o)), old = outS.filter(o => !lotOutputs.has(o));
+  const nPoly = added.filter(o => !o.rect).length;
+  const balance = old.filter(o => o.rect && o.pts.every(([x,z]) => Math.hypot(x-690,z+245)<110)).slice(0,nPoly);
+  if (balance.length !== nPoly) throw new Error('E3bF: thiếu chữ nhật trong đĩa để giữ ID nội thất');
+  const moved = new Set(balance);
+  outS = [...old.filter(o => !moved.has(o)), ...balance, ...added];
+}
 const bytes = encodeRB(outS);
 const b64 = Buffer.from(bytes).toString('base64');
 // KIỂM SAU ENCODE: giải mã lại đúng byte sẽ ghi → mọi nhà phải đơn chặt, tường-ra-ngoài, ≥ 5,9 m²; hỏng thì DỪNG, không ghi file
@@ -3217,6 +3337,22 @@ ST.by_use = cnt((o) => ['home', 'shop', 'office', 'gate'][(o.info >> 4) & 3]);
 ST.pano_tagged = outS.filter((o) => o.flags & FLAG.PANO).length;
 ST.mean_floors = +(outS.reduce((a, o) => a + o.floors, 0) / outS.length).toFixed(2);
 const PB = PWALLS.build(PEV.gateOn);
+// E3b 13b: cổng trang trọng gần tường neo phải nằm đúng đường tường đã fit.
+// Chỉ đổi cổng loại 4 cách <=1 m; giữ hướng pháp tuyến cũ để cánh cổng không đảo mặt.
+for (const g of PB.gates) if (g.kind === 4) {
+  let best = null;
+  for (const s of cbWallSegments(ROADS_DT)) {
+    const t = Math.max(0, Math.min(s.L, (g.x-s.ax)*s.ux+(g.z-s.az)*s.uz));
+    const x = s.ax+s.ux*t, z = s.az+s.uz*t, d = Math.hypot(g.x-x,g.z-z);
+    if (d <= 1 && (!best || d < best.d)) best = { x, z, d, angle:Math.atan2(s.uz,s.ux) };
+  }
+  if (best) {
+    g.x=best.x; g.z=best.z;
+    g.ang=best.angle+(Math.cos(g.ang-best.angle)<0?Math.PI:0);
+    g.ang=Math.atan2(Math.sin(g.ang),Math.cos(g.ang)); stat('anchor_gate_snap');
+  }
+}
+
 const r2 = (v) => Math.round(v * 100) / 100;
 const RB_PARCELS = { v: 1, walls: PB.runs.map((r) => [r.kind, r.col, ...r.pts.flat().map(r2)]), gates: PB.gates.map((g) => [r2(g.x), r2(g.z), +g.ang.toFixed(4), r2(g.w), g.kind, g.booth ? 1 : 0, g.ev ? 1 : 0, g.col]) };
 {
@@ -3233,7 +3369,9 @@ fs.writeFileSync(new URL('../js/buildings_real.js', import.meta.url),
   `export const RB_PARCELS = ${JSON.stringify(RB_PARCELS)};\n` +
   `export const RB_PARK_KEEP = ${JSON.stringify(PARK_KEEP)};\n` +
   '// W7 FIXER: hero CỬA HÀNG của dãy gộp đã tách → lô chứa điểm tiêu [tâm lô x·10, z·10, chương trình HERO_PROG, (hero giữ: tâm cũ x·10, z·10)] — tools/gen_herokit.mjs\n' +
-  `export const RB_HERO_CARRY = ${JSON.stringify(HERO_CARRY)};\n`);
+  `export const RB_HERO_CARRY = ${JSON.stringify(HERO_CARRY)};\n` +
+  '// E3bF: carry hotel theo OSM id + program; from/to là tâm dm, không phải RB index.\n' +
+  `export const RB_HERO_CARRY_OSM = ${JSON.stringify(HERO_CARRY_OSM)};\n`);
 if (DUMP) fs.writeFileSync(DUMP.replace(/\.json$/, '_gap.json'), JSON.stringify(GAPDBG));
 if (DUMP) fs.writeFileSync(DUMP.replace(/\.json$/, '_front.json'), JSON.stringify(FRONTDBG));
 if (DUMP) fs.writeFileSync(DUMP.replace(/\.json$/, '_panoveto.json'), JSON.stringify(PANOVETO));
@@ -3242,6 +3380,11 @@ if (DUMP) fs.writeFileSync(DUMP.replace(/\.json$/, '_realveto.json'), JSON.strin
 if (DUMP) fs.writeFileSync(DUMP.replace(/\.json$/, '_realveto_all.json'), JSON.stringify(REALVETO_ALL));
 if (DUMP) fs.writeFileSync(DUMP.replace(/\.json$/, '_split.json'), JSON.stringify(SPLITDBG));                // W7-A A1
 if (DUMP) fs.writeFileSync(DUMP.replace(/\.json$/, '_compound.json'), JSON.stringify(COMPOUND_DBG, null, 1)); // W7-A A4
+if (DUMP) fs.writeFileSync(DUMP.replace(/\.json$/, '_tranphu.json'), JSON.stringify({
+  carve: ST.tranphu_carve, parcelHits: TRAN_PHU_PARCEL_TRACE, carry: HERO_CARRY_OSM,
+  lots: TRAN_PHU_PARCEL?.lots.map(b => ({ lot: b.tranPhuLot, pts: b.pts, floors: b.floors, fp: b.fp })),
+  body: TRAN_PHU_PARCEL && { pts: TRAN_PHU_PARCEL.body.pts, floors: TRAN_PHU_PARCEL.body.floors, fp: TRAN_PHU_PARCEL.body.fp }
+}, null, 1));
 if (DUMP) fs.writeFileSync(DUMP.replace(/\.json$/, '_kiosk.json'), JSON.stringify(KIOSK_DBG));                 // W7 FIXER 11d
 if (DUMP) fs.writeFileSync(DUMP.replace(/\.json$/, '_intdbg.json'), JSON.stringify(INTDBG));
 if (DUMP) fs.writeFileSync(DUMP.replace(/\.json$/, '_inv.json'), JSON.stringify(INVDBG));

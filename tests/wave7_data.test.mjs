@@ -121,7 +121,7 @@ test('W7D-13 RB_PARCELS: kiểu cổng 0..4, cổng trang trọng rộng 5,5–7
 
 test('W7D-15 (FIXER) tách dãy không làm mất hero: hero giữ còn chỗ bám, hero cửa hàng chuyển sang lô', () => {
   // dot3: keepGone 2; w7int (lỗi): 34 — 11 hero giữ (trường/khách sạn/ngân hàng…) mất hẳn vì dãy cha bị cắt
-  assert.ok(HERO_META.keepGone <= 5, 'keepGone ' + HERO_META.keepGone);
+  assert.equal(HERO_META.keepGone, 2, 'keepGone đúng hai dòng nghỉ có lý do E3b');
   assert.ok((S.fp_split_skip_hero_keep || 0) + (S.fp_split_skip_hero_photo || 0) > 0, 'luật hero 10c không chạy');
   assert.equal(S.hero_guard_notes, 1, 'ghi chú ảnh không khớp audit/facade_fp.json');
   assert.ok(Array.isArray(RB_HERO_CARRY));

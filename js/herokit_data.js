@@ -4,7 +4,7 @@
 //            điểm tiêu x·10, z·10 (nơi tia quan sát chạm mặt nhà: sảnh/mái che/biển đặt ở đoạn mặt tiền đó),
 //            [tuỳ chọn] mặt nạ mặt WP7-D: bit cung 22,5° pháp tuyến ngoài ĐỒNG Ý (0-15) + CHỐNG ×65536 (js/herokit.js heroFaceOK)]
 export const HERO_PROG = ["none","pagoda","petrol","market","school","bank","hotel","store","office","colonnade","site"];
-export const HERO_META = {"v":2,"generator":"tools/gen_herokit.mjs","rb":44032,"rbHash":"7883dcf1","obs":33422,"sameObsAsFacadeFP":true,"hits":41449,"n":718,"prog":{"hotel":46,"colonnade":32,"school":41,"petrol":4,"bank":101,"office":119,"market":5,"store":336,"pagoda":24,"site":10},"dropped":{"weak":66,"minority":610,"small":113,"far":21},"keepGone":2,"parkPavilion":1,"carryHad":17,"carryPhoto":2,"replacedOld":89,"keepDupBuilding":8,"carryKeep":6,"siteWeak":37,"keep":"herokit_keep_v1.json","keepHash":"aac29fa2","keepN":429,"kept":81,"faceMask":{"masked":548,"contraFaces":153,"noAgree":50,"contraOnly":50}};
+export const HERO_META = {"v":2,"generator":"tools/gen_herokit.mjs","rb":44056,"rbHash":"a101a2dc","obs":33422,"sameObsAsFacadeFP":true,"hits":41570,"n":722,"prog":{"hotel":48,"colonnade":32,"school":41,"petrol":4,"bank":101,"office":119,"market":5,"store":338,"pagoda":24,"site":10},"dropped":{"weak":66,"minority":611,"small":113,"far":22},"keepGone":2,"keepRetired":2,"keepUnexplained":0,"parkPavilion":1,"carryHad":17,"carryPhoto":2,"replacedOld":89,"keepDupBuilding":9,"carryKeep":6,"siteWeak":40,"keep":"herokit_keep_v1.json","keepHash":"aac29fa2","keepN":429,"kept":81,"faceMask":{"masked":552,"contraFaces":153,"noAgree":50,"contraOnly":50}};
 export const HERO = [
 [-10283,-327,10,14341579,-1,0,-10258,-267],
 [-9828,4029,8,14474971,1919373,64,-9909,3855,4097],
@@ -656,21 +656,25 @@ export const HERO = [
 [6356,7869,7,3053651,3053651,512,6379,7844],
 [6391,-6224,8,4022651,-1,0,6498,-6271,17],
 [6400,-3786,8,13358815,11549230,0,6432,-3839,8192],
+[6479,-2426,8,9146777,2830131,64,6465,-2468,16388],
 [6488,-8121,2,15720638,12920365,36,6512,-8097],
 [6488,-8071,2,15786173,12856108,36,6532,-8079],
 [6505,-4060,8,9081758,-1,34,6508,-4080],
 [6508,-8972,1,15131348,-1,3,6526,-8929],
 [6520,-5972,8,9081496,-1,0,6519,-5938],
 [6542,-6504,8,7044760,-1,0,6561,-6546],
+[6583,-2567,6,14145490,-1,96,6532,-2532,1024],
 [6593,7543,9,15197145,-1,64,6614,7606],
+[6617,-2614,7,15526628,-1,0,6581,-2661,16384],
 [6647,-3368,8,11847639,2110506,0,6680,-3416,16777232],
+[6652,-2660,7,15526628,-1,0,6617,-2679,16384],
 [6664,-4294,8,7177899,-1,34,6663,-4299],
 [6786,8211,7,3289650,1644825,512,6811,8251,524416],
 [6865,-3616,8,14869992,-1,32,6846,-3634,32],
 [6872,-4858,8,7904181,-1,98,6951,-4831,4112],
 [6888,8263,7,3487029,1513239,512,6905,8224,524288],
-[6895,-2306,8,9212827,2830131,96,6468,-2502,16384],
 [6907,-9001,5,15790057,2053795,0,6837,-8990,4096],
+[6937,-2282,6,4871262,-1,96,6595,-2499,16384],
 [6977,-3231,8,3823720,15790320,0,6932,-3251],
 [6986,2781,4,14802079,16777215,102,6982,2863,64],
 [7013,-308,9,13751503,-1,66,7032,-401,278528],
