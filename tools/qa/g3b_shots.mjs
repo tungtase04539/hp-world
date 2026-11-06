@@ -90,7 +90,7 @@ async function checkLayout(name) {
   const heldRow = layout.manifest.rows.find(row => row.state === 'held');
   if (heldRow && (heldRow.bounds.y < layout.manifest.bounds.y || heldRow.bounds.bottom > layout.manifest.bounds.bottom)) problems.push('held_manifest_clipped');
   const f = layout.forkLabel;
-  if (f.forklift && (f.title !== 'Tải trọng tối đa 1.500 kg' || f.capacity !== (f.layout === 'land' ? '≤1.500 kg' : 'tải ≤1.500 kg') ||
+  if (f.forklift && (f.title !== 'Tải trọng tối đa 1.500 kg' || f.capacity !== (f.layout === 'land' ? ' ≤1.500 kg' : 'tải ≤1.500 kg') ||
       (f.layout !== 'land' && f.capacityBounds.y < f.statusBounds.bottom))) problems.push('fork_capacity_label');
   const framing = layout.cameraFraming;
   if (f.forklift && f.layout === 'port' && (!framing || framing.left < -.95 || framing.right > .95 || framing.top > .95 || framing.bottom < -.95)) problems.push('forklift_cropped');

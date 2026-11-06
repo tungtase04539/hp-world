@@ -100,8 +100,10 @@
   contain:size; padding:4px; font-size:11px;
 }
 .pc-port.pc-stevedore[data-layout="land"] .pc-stevedore-manifest li {
-  font-size:10px; line-height:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  font-size:10px; line-height:14px; white-space:nowrap; display:flex; overflow:hidden;
 }
+.pc-port.pc-stevedore[data-layout="land"] .pc-stevedore-manifest-name { flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; }
+.pc-port.pc-stevedore[data-layout="land"] .pc-stevedore-manifest-kg { flex:none; }
 .pc-port.pc-stevedore[data-layout="land"] .pc-port-gauges {
   grid-column:2/-1; grid-row:1; display:flex; align-items:center; gap:6px;
   width:auto; min-height:0; height:36px; padding:4px 6px; font-size:11px; white-space:nowrap;
