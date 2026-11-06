@@ -37,7 +37,7 @@ try {
       if(window.__hp.gfx.sentinel!=='preserved')throw Error('gfx object replaced');
       for(const row of config.manifest.rows)for(const map of Object.keys(row.maps)) {
         const variant=pickVariant(profile,row,{profiles:config.budget,rules:config.rules}),before=system.stats(),texture=await system.load(row,map),prediction=predictFormat(mapKind(row,map),system.info().caps),expectedBytes=chainBytes(variant.w,variant.h,variant.levels,prediction,row.maps[map].layers),after=system.stats();
-        const measured=await compare(texture,{uid:row.uid,map,variant:variant.file,level:variant.skipLevels});
+        const measured=await compare(texture,{uid:row.uid,map,variant:variant.file,level:variant.skipLevels,profile,target:prediction.name});
         const check={uid:row.uid,map,profile,variant,format:texture.format,predictedFormat:prediction.format,target:prediction.name,levels:texture.mipmaps.length,w:texture.image.width,h:texture.image.height,bytes:after.bytes-before.bytes,expectedBytes,...measured};
         check.pass=check.format===prediction.format&&check.levels===variant.levels&&check.w===variant.w&&check.h===variant.h&&check.bytes===expectedBytes&&measured.pass;result.cases.push(check);
         console.log('KTX2',profile,row.uid,map,check.pass?'PASS':'FAIL',measured.scoredPsnr);
@@ -48,7 +48,7 @@ try {
         if(rows.every(Boolean)){
           const before=system.stats(),texture=await system.loadArray(rows,'albedo'),expected=chainBytes(texture.image.width,texture.image.height,texture.mipmaps.length,predictFormat('albedo',system.info().caps),2),after=system.stats();
           for(let layer=0;layer<rows.length;layer++){
-            const variant=pickVariant(profile,rows[layer],{profiles:config.budget,rules:config.rules}),measured=await compare(texture,{uid:rows[layer].uid,map:'albedo',variant:variant.file,level:variant.skipLevels},layer);
+            const variant=pickVariant(profile,rows[layer],{profiles:config.budget,rules:config.rules}),measured=await compare(texture,{uid:rows[layer].uid,map:'albedo',variant:variant.file,level:variant.skipLevels,profile,target:predictFormat('albedo',system.info().caps).name},layer);
             result.arrays.push({uid:rows[layer].uid,class:rows[layer].class,layer,layers:texture.image.depth,bytes:after.bytes-before.bytes,expectedBytes:expected,...measured,pass:measured.pass&&texture.image.depth===2&&after.bytes-before.bytes===expected});
           }
           let refused=false;try{await system.loadArray([rows[0],config.manifest.rows.find(r=>r.kind==='mask')],'albedo');}catch{refused=true;}result.arrayMismatchRefused=refused;

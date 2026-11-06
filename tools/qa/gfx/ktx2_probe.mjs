@@ -3,10 +3,13 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import http from 'node:http';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { gzipSync } from 'node:zlib';
+import { createHash } from 'node:crypto';
 import { BUDGET } from '../../../js/gfx/budget.js';
 import { decodeKtx2 } from '../../gfx/ktx2_verify.mjs';
 import { encodeKtx2 } from '../../gfx/ktx2_pack.mjs';
 import { readRules } from '../../gfx/texproc.mjs';
+import { comparePixels, analyseAlpha, alphaTolerance } from './ktx2_probe_review.mjs';
 const args=process.argv.slice(2),get=(k,f)=>args.includes(k)?args[args.indexOf(k)+1]:f;
 const root=path.resolve(get('--root',fileURLToPath(new URL('../../../',import.meta.url)))),out=path.resolve(get('--out','/work/evidence/x0e/out')),evidence=path.resolve(get('--evidence',path.dirname(out))),manifest=JSON.parse(await fs.readFile(path.join(out,'textures_manifest.json'),'utf8')),rules=await readRules(),consoleLines=[],pageErrors=[],requests=[],comparisons=[];
 const publicManifest=structuredClone(manifest);for(const file of publicManifest.files)file.path='/__x0e/'+file.path;for(const row of publicManifest.rows)for(const map of Object.values(row.maps))for(const variant of ['full','lite'])map[variant]='/__x0e/'+map[variant];
@@ -22,18 +25,28 @@ for(let layer=0;layer<2;layer++){
 }
 const publicArrayRows=structuredClone(arrayRows);for(const row of publicArrayRows)for(const map of Object.values(row.maps))for(const variant of ['full','lite'])map[variant]='/__x0e/'+map[variant];
 const mime={'.html':'text/html','.mjs':'text/javascript','.js':'text/javascript','.json':'application/json','.wasm':'application/wasm','.ktx2':'application/octet-stream','.png':'image/png'};
-const psnr=(sum,n)=>sum===0?Infinity:10*Math.log10(255*255/(sum/n));
+const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const server=http.createServer(async(req,res)=>{
   try {
     const url=new URL(req.url,'http://localhost');
     if(url.pathname==='/__probe/config'){res.setHeader('Content-Type','application/json');res.end(JSON.stringify({manifest:publicManifest,arrayRows:publicArrayRows,budget:BUDGET,rules}));return;}
     if(url.pathname==='/__probe/compare'&&req.method==='POST') {
-      const uid=url.searchParams.get('uid'),map=url.searchParams.get('map'),variant=url.searchParams.get('variant'),level=Number(url.searchParams.get('level')),row=[...manifest.rows,...arrayRows].find(r=>r.uid===uid),entry=row?.maps?.[map];
+      const uid=url.searchParams.get('uid'),map=url.searchParams.get('map'),variant=url.searchParams.get('variant'),level=Number(url.searchParams.get('level')),profile=url.searchParams.get('profile'),target=url.searchParams.get('target'),row=[...manifest.rows,...arrayRows].find(r=>r.uid===uid),entry=row?.maps?.[map];
       if(!entry||!['full','lite'].includes(variant)||!Number.isInteger(level)||level<0)throw Error('Invalid reference request');
       const parts=[];let size=0;for await(const chunk of req){size+=chunk.length;if(size>32*1024*1024)throw Error('Readback too large');parts.push(chunk);}const actual=Buffer.concat(parts),bytes=new Uint8Array(await fs.readFile(path.join(out,entry[variant]))),[ref]=await decodeKtx2(bytes,[level]);
       if(!ref||actual.length!==ref.data.length)throw Error('Readback size mismatch');
-      let rgb=0,alpha=0,all=0,maxDelta=0,coverage=0;for(let i=0;i<actual.length;i++){const d=actual[i]-ref.data[i];if(i%4===3){alpha+=d*d;if((actual[i]>=128)!==(ref.data[i]>=128))coverage++;}else rgb+=d*d;all+=d*d;maxDelta=Math.max(maxDelta,Math.abs(d));}
-      const n=actual.length/4,result={rgbPsnr:psnr(rgb,n*3),alphaPsnr:psnr(alpha,n),rgbaPsnr:psnr(all,n*4),maxDelta,coverageMismatch:coverage/n,w:ref.w,h:ref.h};result.scoredPsnr=result.rgbaPsnr;result.pass=result.scoredPsnr>=45&&(!['cutout','coverage'].includes(row.alphaMeaning)||result.coverageMismatch<=.01);comparisons.push({uid,map,variant,level,...result});
+      const result=comparePixels(actual,ref.data,ref.w,ref.h);result.scoredPsnr=result.rgbaPsnr;result.pass=result.scoredPsnr>=45&&(!['cutout','coverage'].includes(row.alphaMeaning)||result.coverageMismatch<=.01);
+      const stem=`readbacks/${String(comparisons.length).padStart(3,'0')}_${uid.replace(/[^a-z0-9_-]/gi,'_')}_${map}_${variant}_L${level}`,readback={};
+      const save=async(key,data)=>{const relative=stem+'.'+key+'.gz';await fs.mkdir(path.dirname(path.join(evidence,relative)),{recursive:true});await fs.writeFile(path.join(evidence,relative),gzipSync(data));readback[key]={path:relative,sha256:hash(data)};};
+      await save('gpu',actual);await save('rgba32',ref.data);
+      // This is diagnostic evidence, not a replacement for the RGBA32/45 dB gate.
+      const descriptor={uid,map,variant,level,profile,target,alphaMeaning:row.alphaMeaning,sourceKtx2Sha256:hash(bytes)};
+      if(target==='BC7'&&map==='albedo'){
+        const [bc7]=await decodeKtx2(bytes,[level],0,7);await save('bc7',bc7.data);
+        result.alphaDiagnostic=analyseAlpha(actual,ref.data,ref.w,ref.h,bc7.data);
+        result.alphaTolerance=alphaTolerance(descriptor,result,result.alphaDiagnostic);
+      }
+      comparisons.push({...descriptor,readback,...result});
       res.setHeader('Content-Type','application/json');res.end(JSON.stringify(result,(_k,v)=>v===Infinity?'Infinity':v));return;
     }
     if(req.method!=='GET'){res.writeHead(405);res.end();return;}

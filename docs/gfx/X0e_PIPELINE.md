@@ -35,6 +35,30 @@ FULL and LITE are independently encoded from resized processed pixels; LITE is n
 
 ETC1S uses compression level 1 for opaque colour, 4 when alpha is present, and 2 for masks; UASTC uses level 2, RDO lambda 0.05 and dictionary 4096. Quality gates at mip 0 and mip 2 use the game's runtime transcoder in Node. Opaque albedo requires luma PSNR ≥32 dB; decals ≥30 dB and alpha-0.5 coverage mismatch ≤1%; masks ≥34 dB. `nrao` requires mean normal angle ≤3°, p99 ≤12°, roughness/AO PSNR ≥36 dB. Cutouts also require coverage mismatch ≤1%. Thresholds are never adjusted automatically. The GPU probe applies the required 45 dB gate to all four RGBA channels and reports RGB and alpha PSNR separately. It additionally checks alpha-0.5 coverage within 1%. ETC1S-to-BC7 alpha interpolation can differ from direct RGBA32 decoding near soft edges; any case below 45 dB remains a failed gate in the evidence and report.
 
+## RGBA probe follow-up (X0eFFU)
+
+The probe now stores gzip-compressed GPU RGBA8, Node RGBA32 and (for BC7 albedo) Node BC7 blocks beside `probe.json`, with SHA-256 for each uncompressed buffer and the source KTX2. `ktx2_probe_review.mjs` reads those files, verifies their hashes and replays every RGBA verdict. Aggregate PSNR alone cannot establish the cause; an old probe without raw readbacks is refused by the reviewer. The historical X0eF raw evidence was not attached to X0eFFU, so its two cutout sources were reprocessed with unchanged tools/rules. All seven failing RGBA measurements reproduce the historical report.
+
+For those seven cases, GPU alpha matches independent decoding of the exact BC7 mode-5 blocks byte for byte. The error is ETC1S-to-BC7 alpha palette approximation relative to direct RGBA32 decoding, including soft edges and neighbouring hard alpha texels in the same block. In each case 100% of alpha squared error lies in 4×4 blocks with soft or mixed alpha; constant all-zero/all-255 blocks contribute none. It is not premultiplied FBO readback: the probe uses `NoBlending`, and alpha association cannot change alpha. No unpremultiplication correction is applied.
+
+`nodeComparisons[].alphaTolerance` records the measured bounds below, a reason, `withinBounds`, `diagnosticOnly:true` and `waivesRgbaGate:false`. They apply only to the recorded UID/map/variant/mip, BC7 cutout target and exact source KTX2 SHA-256. They also require RGB ≥45 dB and zero GPU-versus-BC7 alpha delta. These diagnostic bounds never change `pass` or `scoredPsnr`; all seven cases still **FAIL RGBA ≥45 dB**. New inputs or targets require new measurements.
+
+| UID (XD5/) | Profiles | Variant/mip | Alpha PSNR minimum dB | Max alpha delta | Coverage mismatch maximum |
+|---|---|---|---:|---:|---:|
+| door_grille_folding_a | T3, T2 | full/0 | 38.75 | 39 | 0.318% |
+| door_grille_folding_a | T2M | lite/0 | 39.49 | 39 | 0.131% |
+| door_grille_folding_a | T1, T0 | lite/1 | 39.52 | 39 | 0.058% |
+| trim_civic | T1 | lite/1 | 38.34 | 39 | 0.169% |
+| trim_civic | T0 | lite/2 | 36.64 | 39 | 0.120% |
+
+```sh
+node tools/qa/gfx/ktx2_probe_review.mjs --probe /work/evidence/x0effu/final/probe.json --out /work/evidence/x0effu/final/review.json
+```
+
+Exit 1 preserves the measured gate failures. `--annotated-probe <file>` writes a copy with per-case diagnostics/tolerances when reviewing a capture made before annotations were added. Raw captures and their original verdicts remain available.
+
+`XD5/door_grille_folding_a` is `mat / door.shutter` with `alphaFromDark`, not a class that disables derivation. Its FULL processed normal X/Y ranges are 111–145 / 114–142, roughness 86–108, AO 160–255 (8-bit). Only 18.54% of normal pairs are exactly (128,128). The contact sheet has subtle derived relief, not uniform normal/roughness; no flat-cutout rule or height-derivation bug was found. The rule's height/normal strengths remain unchanged.
+
 ## Resolution and residency
 
 This table is rendered from the owner budget in the report; the values here describe its current policy, not a second implementation source.
@@ -179,12 +203,14 @@ git commit -m "X0e: ghim manifest texture KTX2 đã kiểm"
 
 `sw.js` already treats `.ktx2` as a heavy immutable asset. No service-worker cache bump is needed. This package edits neither publication tooling nor the asset pin.
 
-## Blocked: xd2-f789 (host data)
+## Blocked: xd2-f789
 
 88 of the 102 `xd2-f789` rows are refused with `NO_VISUAL_CHECK` (plan total: 560 rows, 88 ordinary exclusions, 88 refusals, 736 PNGs). The design folder has no `qc/textcheck.json` and its `index.json` has no `visual_text_check` / `textCheck` field. Nothing is invented: the adapter refuses a row without a record.
 
-Host action: Claude visual-checks the 88 PNGs and writes `<design>/xd2-f789/qc/textcheck.json` as `{ "<id>": { "by": "Claude Design", "at": "YYYY-MM-DD", "result": "pass" } }` (the shape `visualRecord()` in `tools/gfx/ingest_adapters.mjs` reads). `tests/gfx_ktx2.test.mjs` covers refuse-without and accept-with such a record.
+Host action: Claude visual-checks the 88 PNGs and writes `<design>/xd2-f789/qc/textcheck.json` as `{ "<id>": { "by": "Claude Design", "at": "YYYY-MM-DD", "result": "pass" } }` (the shape `visualRecord()` in `tools/gfx/ingest_adapters.mjs` reads). Record each actual reviewer/date/result, then rerun the plan and ingest; do not mark unchecked or failed PNGs as passing. `tests/gfx_ktx2.test.mjs` uses the real array-index shape: the same row with `status:ok` is refused without a record and accepted with a matching passing record; a different ID, failed result, missing reviewer or missing date remains refused. X0eFFU remeasured 88 refusals and 14 ordinary exclusions across the 102 listing entries; no approval record was created.
 
 ## sharp on the host
 
-`tools/gfx/texproc.mjs` loads `sharp` from the root `node_modules`, then `server/node_modules` (run `npm ci` in `server/`). Without it the sharp-dependent cases of `tests/gfx_ktx2.test.mjs` skip with a message; the format, adapter, storage and vendor checks still run.
+`sharp` is the pinned `0.35.5` dependency in `server/package.json` and `server/package-lock.json`. The host's normal `npm ci` in `server/` provides `server/node_modules/sharp`; `tools/gfx/texproc.mjs` first tries root `node_modules`, then resolves through `server/package.json`. Do not install dependencies in the offline box; use supplied dependencies when present.
+
+Without sharp, the six image/ingest cases of `tests/gfx_ktx2.test.mjs` skip with an explicit dependency message. Format, adapter, storage, encoder/vendor and offline readback checks still run. Only `MODULE_NOT_FOUND` naming `sharp` from loading texproc triggers that skip; failures while importing the other processing modules remain failures. A missing-sharp simulation in X0eFFU confirms that static/vendor checks execute.

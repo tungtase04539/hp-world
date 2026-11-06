@@ -13,17 +13,20 @@ import { normalisePackage } from '../tools/gfx/ingest_adapters.mjs';
 import { checkKtx2Assets } from '../tools/gfx/ktx2_assets.mjs';
 import { createTextureSystem } from '../js/gfx/textures.js';
 
-// tools/gfx/texproc.mjs requires sharp at load (server/node_modules/sharp on the host). Without it the sharp-dependent cases skip with a message; static and vendor checks still run.
+// Only texproc's missing optional image dependency may skip image/ingest cases.
+// Failures in the other modules must still fail this file; static/vendor cases run.
 let processPixels,seamMetric,normalFromHeight,detectStrips,resizeImage,writeImage,encodeKtx2,parseHeader,decodeKtx2,qualityMetrics,verifyKtx2,cacheKey,workerLimit,runIngest,contactPreview;
 let needSharp=false;
 try {
   ({ processPixels, seamMetric, normalFromHeight, detectStrips, resizeImage, writeImage } = await import('../tools/gfx/texproc.mjs'));
+} catch (e) {
+  if (e.code !== 'MODULE_NOT_FOUND' || !/^Cannot find module ['"]sharp['"]/.test(e.message)) throw e;
+  needSharp = 'sharp is missing from root/server node_modules; host dependency: server/package.json (sharp 0.35.5). Image/ingest case skipped; static/vendor checks remain enabled';
+}
+if (!needSharp) {
   ({ encodeKtx2 } = await import('../tools/gfx/ktx2_pack.mjs'));
   ({ parseHeader, decodeKtx2, qualityMetrics, verifyKtx2 } = await import('../tools/gfx/ktx2_verify.mjs'));
   ({ cacheKey, workerLimit, runIngest, contactPreview } = await import('../tools/gfx/ingest.mjs'));
-} catch (e) {
-  if (e.code !== 'MODULE_NOT_FOUND' || !/sharp/.test(e.message)) throw e;
-  needSharp = 'sharp is not installed (expected at server/node_modules/sharp); run npm ci in server/ to enable this case';
 }
 const S = { skip: needSharp };
 const root = new URL('../', import.meta.url);
@@ -126,14 +129,18 @@ test('encoder factory also runs inside a worker thread',async()=>{
 });
 
 test('xd2-f789 style package: the row is refused without a qc/textcheck.json record and accepted with one',()=>{
-  const pkg='xd2-f789',index={items:{paint:{file:'img/paint.png',kind:'tileable',size:'64x64',tokens:['f4.wall']}}};
+  // The real index uses an array and status:ok, which is not a visual approval.
+  const pkg='xd2-f789',index={ok:true,items:[{id:'paint',file:'img/paint.png',kind:'tile',class:'stucco',size:'64x64',status:'ok'}]};
   const listing={files:[{file:'img/paint.png',w:64,h:64,colorType:2,bytes:1,sha256:'a'.repeat(64)}]};
   const refused=normalisePackage({pkg,index,listing,materials:{},rules});
-  assert.equal(refused.rows.length,0);assert.ok(refused.errors.some(e=>e.code==='NO_VISUAL_CHECK'));
-  const ok=normalisePackage({pkg,index,listing,materials:{},textcheck:{paint:{by:'Claude Design 2026-11-06',at:'2026-11-06',result:'pass'}},rules});
-  assert.equal(ok.rows.length,1);assert.equal(ok.rows[0].provenance.visualTextCheck.result,'pass');
-  const bad=normalisePackage({pkg,index,listing,materials:{},textcheck:{paint:{by:'Claude Design',at:'2026-11-06',result:'fail'}},rules});
-  assert.equal(bad.rows.length,0);
+  assert.equal(refused.rows.length,0);assert.deepEqual(refused.errors,[{uid:'xd2-f789/paint',file:'img/paint.png',code:'NO_VISUAL_CHECK'}]);
+  const record={by:'fixture reviewer',at:'2026-11-06',result:'pass'};
+  const ok=normalisePackage({pkg,index,listing,materials:{},textcheck:{paint:record},rules});
+  assert.equal(ok.rows.length,1);assert.deepEqual(ok.errors,[]);assert.deepEqual(ok.rows[0].provenance.visualTextCheck,record);
+  for (const textcheck of [{other:record},{paint:{...record,result:'fail'}},{paint:{...record,by:''}},{paint:{...record,at:''}}]) {
+    const bad=normalisePackage({pkg,index,listing,materials:{},textcheck,rules});
+    assert.equal(bad.rows.length,0);assert.equal(bad.errors[0].code,'NO_VISUAL_CHECK');
+  }
 });
 
 test('adapters cover listing entries, exclude look references and refuse missing visual provenance',()=>{
