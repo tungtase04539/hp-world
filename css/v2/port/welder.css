@@ -66,3 +66,5 @@
 .pc-port.pc-welder[data-pipe=yes][data-layout=land] .pc-port-controls { left:auto; right:0; top:60px; bottom:4px; width:136px; }
 .pc-port.pc-welder[data-pipe=yes][data-layout=land] .pc-weld-buttons { width:100%; flex-direction:column; flex-wrap:nowrap; }
 .pc-port.pc-welder[data-pipe=yes][data-layout=land] .pc-weld-buttons button:last-child { display:none; }
+.pc-port.pc-welder[data-layout=port] .pc-weld-segments,.pc-port.pc-welder[data-layout=land] .pc-weld-segments { -webkit-mask-image:linear-gradient(to right,#000 88%,transparent); mask-image:linear-gradient(to right,#000 88%,transparent); }
+.pc-port.pc-welder[data-theme=night] .pc-port-step,.pc-port.pc-welder[data-theme=night] .pc-weld-readout { border:1px solid #6d8278; }
