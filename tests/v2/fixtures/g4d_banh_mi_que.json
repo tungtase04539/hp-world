@@ -1,0 +1,415 @@
+{
+  "version": 1,
+  "cases": {
+    "perfect": {
+      "seed": "mount-clock",
+      "rank": "tho",
+      "ctx": {
+        "mode": "lesson"
+      },
+      "events": [
+        {
+          "atMs": 1200,
+          "reactionMs": 600,
+          "kind": "place",
+          "payload": {
+            "cueId": "c0",
+            "orderId": "o0",
+            "stationId": "nuong_que",
+            "value": 0
+          }
+        },
+        {
+          "atMs": 2550,
+          "reactionMs": 600,
+          "kind": "move",
+          "payload": {
+            "cueId": "c1",
+            "orderId": "o0",
+            "stationId": "nuong_que",
+            "value": 1
+          }
+        },
+        {
+          "atMs": 49159,
+          "reactionMs": 47959,
+          "kind": "flip",
+          "payload": {
+            "cueId": "c2",
+            "orderId": "o0",
+            "stationId": "nuong_que",
+            "value": 0
+          }
+        },
+        {
+          "atMs": 97000,
+          "reactionMs": 47841,
+          "kind": "flip",
+          "payload": {
+            "cueId": "c3",
+            "orderId": "o0",
+            "stationId": "nuong_que",
+            "value": 1
+          }
+        },
+        {
+          "atMs": 97600,
+          "reactionMs": 600,
+          "kind": "slit",
+          "payload": {
+            "cueId": "c4",
+            "orderId": "o0",
+            "stationId": "quet_pate"
+          }
+        },
+        {
+          "atMs": 98200,
+          "reactionMs": 600,
+          "kind": "pate",
+          "payload": {
+            "cueId": "c5",
+            "orderId": "o0",
+            "stationId": "quet_pate",
+            "value": {
+              "phase": "start",
+              "x": 0.02,
+              "y": 0.5
+            }
+          }
+        },
+        {
+          "atMs": 99400,
+          "reactionMs": 1800,
+          "kind": "pate",
+          "payload": {
+            "cueId": "c5",
+            "orderId": "o0",
+            "stationId": "quet_pate",
+            "value": {
+              "phase": "end",
+              "x": 0.98,
+              "y": 0.5
+            }
+          }
+        },
+        {
+          "atMs": 100000,
+          "reactionMs": 600,
+          "kind": "sauce",
+          "payload": {
+            "cueId": "c6",
+            "orderId": "o0",
+            "stationId": "quet_pate"
+          }
+        },
+        {
+          "atMs": 100600,
+          "reactionMs": 600,
+          "kind": "wrap",
+          "payload": {
+            "cueId": "c7",
+            "orderId": "o0",
+            "stationId": "quet_pate"
+          }
+        },
+        {
+          "atMs": 101200,
+          "reactionMs": 600,
+          "kind": "serve",
+          "payload": {
+            "cueId": "c8",
+            "orderId": "o0",
+            "stationId": "quet_pate"
+          }
+        }
+      ]
+    },
+    "average": {
+      "seed": "mount-clock",
+      "rank": "tho",
+      "ctx": {
+        "mode": "lesson"
+      },
+      "events": [
+        {
+          "atMs": 1800,
+          "reactionMs": 1200,
+          "kind": "place",
+          "payload": {
+            "cueId": "c0",
+            "orderId": "o0",
+            "stationId": "nuong_que",
+            "value": 0
+          }
+        },
+        {
+          "atMs": 3150,
+          "reactionMs": 1200,
+          "kind": "move",
+          "payload": {
+            "cueId": "c1",
+            "orderId": "o0",
+            "stationId": "nuong_que",
+            "value": 1
+          }
+        },
+        {
+          "atMs": 49759,
+          "reactionMs": 48559,
+          "kind": "flip",
+          "payload": {
+            "cueId": "c2",
+            "orderId": "o0",
+            "stationId": "nuong_que",
+            "value": 0
+          }
+        },
+        {
+          "atMs": 97600,
+          "reactionMs": 48441,
+          "kind": "flip",
+          "payload": {
+            "cueId": "c3",
+            "orderId": "o0",
+            "stationId": "nuong_que",
+            "value": 1
+          }
+        },
+        {
+          "atMs": 98200,
+          "reactionMs": 1200,
+          "kind": "slit",
+          "payload": {
+            "cueId": "c4",
+            "orderId": "o0",
+            "stationId": "quet_pate"
+          }
+        },
+        {
+          "atMs": 98800,
+          "reactionMs": 1200,
+          "kind": "pate",
+          "payload": {
+            "cueId": "c5",
+            "orderId": "o0",
+            "stationId": "quet_pate",
+            "value": {
+              "phase": "start",
+              "x": 0.02,
+              "y": 0.5
+            }
+          }
+        },
+        {
+          "atMs": 100000,
+          "reactionMs": 2400,
+          "kind": "pate",
+          "payload": {
+            "cueId": "c5",
+            "orderId": "o0",
+            "stationId": "quet_pate",
+            "value": {
+              "phase": "end",
+              "x": 0.6,
+              "y": 0.5
+            }
+          }
+        },
+        {
+          "atMs": 100600,
+          "reactionMs": 1200,
+          "kind": "sauce",
+          "payload": {
+            "cueId": "c6",
+            "orderId": "o0",
+            "stationId": "quet_pate"
+          }
+        },
+        {
+          "atMs": 101200,
+          "reactionMs": 1200,
+          "kind": "wrap",
+          "payload": {
+            "cueId": "c7",
+            "orderId": "o0",
+            "stationId": "quet_pate"
+          }
+        },
+        {
+          "atMs": 101800,
+          "reactionMs": 1200,
+          "kind": "serve",
+          "payload": {
+            "cueId": "c8",
+            "orderId": "o0",
+            "stationId": "quet_pate"
+          }
+        }
+      ]
+    },
+    "sloppy": {
+      "seed": "mount-clock",
+      "rank": "tho",
+      "ctx": {
+        "mode": "lesson"
+      },
+      "events": [
+        {
+          "atMs": 2400,
+          "reactionMs": 1800,
+          "kind": "place",
+          "payload": {
+            "cueId": "c0",
+            "orderId": "o0",
+            "stationId": "nuong_que",
+            "value": 0
+          }
+        },
+        {
+          "atMs": 3750,
+          "reactionMs": 1800,
+          "kind": "move",
+          "payload": {
+            "cueId": "c1",
+            "orderId": "o0",
+            "stationId": "nuong_que",
+            "value": 1
+          }
+        },
+        {
+          "atMs": 101200,
+          "reactionMs": 52041,
+          "kind": "discard",
+          "payload": {
+            "cueId": "c3",
+            "orderId": "o0",
+            "stationId": "nuong_que"
+          }
+        }
+      ]
+    },
+    "bot": {
+      "seed": "mount-clock",
+      "rank": "tho",
+      "ctx": {
+        "mode": "lesson"
+      },
+      "events": [
+        {
+          "atMs": 1200,
+          "reactionMs": 0,
+          "kind": "place",
+          "payload": {
+            "cueId": "c0",
+            "orderId": "o0",
+            "stationId": "nuong_que",
+            "value": 0
+          }
+        },
+        {
+          "atMs": 2550,
+          "reactionMs": 0,
+          "kind": "move",
+          "payload": {
+            "cueId": "c1",
+            "orderId": "o0",
+            "stationId": "nuong_que",
+            "value": 1
+          }
+        },
+        {
+          "atMs": 49159,
+          "reactionMs": 0,
+          "kind": "flip",
+          "payload": {
+            "cueId": "c2",
+            "orderId": "o0",
+            "stationId": "nuong_que",
+            "value": 0
+          }
+        },
+        {
+          "atMs": 97000,
+          "reactionMs": 0,
+          "kind": "flip",
+          "payload": {
+            "cueId": "c3",
+            "orderId": "o0",
+            "stationId": "nuong_que",
+            "value": 1
+          }
+        },
+        {
+          "atMs": 97600,
+          "reactionMs": 0,
+          "kind": "slit",
+          "payload": {
+            "cueId": "c4",
+            "orderId": "o0",
+            "stationId": "quet_pate"
+          }
+        },
+        {
+          "atMs": 98200,
+          "reactionMs": 0,
+          "kind": "pate",
+          "payload": {
+            "cueId": "c5",
+            "orderId": "o0",
+            "stationId": "quet_pate",
+            "value": {
+              "phase": "start",
+              "x": 0.02,
+              "y": 0.5
+            }
+          }
+        },
+        {
+          "atMs": 99400,
+          "reactionMs": 0,
+          "kind": "pate",
+          "payload": {
+            "cueId": "c5",
+            "orderId": "o0",
+            "stationId": "quet_pate",
+            "value": {
+              "phase": "end",
+              "x": 0.98,
+              "y": 0.5
+            }
+          }
+        },
+        {
+          "atMs": 100000,
+          "reactionMs": 0,
+          "kind": "sauce",
+          "payload": {
+            "cueId": "c6",
+            "orderId": "o0",
+            "stationId": "quet_pate"
+          }
+        },
+        {
+          "atMs": 100600,
+          "reactionMs": 0,
+          "kind": "wrap",
+          "payload": {
+            "cueId": "c7",
+            "orderId": "o0",
+            "stationId": "quet_pate"
+          }
+        },
+        {
+          "atMs": 101200,
+          "reactionMs": 0,
+          "kind": "serve",
+          "payload": {
+            "cueId": "c8",
+            "orderId": "o0",
+            "stationId": "quet_pate"
+          }
+        }
+      ]
+    }
+  }
+}
