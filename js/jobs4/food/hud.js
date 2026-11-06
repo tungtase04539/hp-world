@@ -61,6 +61,13 @@ export function foodLayout({width,height,leftHanded=false,look,jobId}={}) {
     if(mode==='pc')result.controls[key]=resolve([1040+(['R1','R2','R3'].indexOf(key)%2)*76,548+Math.floor(['R1','R2','R3'].indexOf(key)/2)*68,64,56]);
     else {const [cx,cy,r]=definitions[key][mode];result.controls[key]=rect((cx-r)*sx,(cy-r)*sy,Math.max(44,r*2*sx),Math.max(44,r*2*sy));}
   }
+  if(mode==='port'&&jobId==='banh_mi_que'&&
+      result.leave.y+Math.max(44,result.leave.h)>result.rail.y)
+    result.leave.y=result.controls.R1.y;
+  if(jobId==='banh_mi_que'){
+    result.leave.w=Math.max(64,result.leave.w);
+    result.tabs.h=Math.max(44,result.tabs.h);
+  }
   if(leftHanded){for(const [key,r] of Object.entries(result))if(key!=='rail'&&r&&typeof r.x==='number')r.x=width-r.x-r.w;for(const r of Object.values(result.controls))r.x=width-r.x-r.w;}
   return result;
 }
@@ -124,6 +131,7 @@ export function createFoodHud({root,look,profile,kit,clock,onAction,feedback}={}
     layout=foodLayout({width:bounds.width,height:bounds.height,leftHanded:state.accessibility.leftHanded,look,jobId:state.jobId});
     if(!layout)return;
     frame.dataset.layout=layout.mode;frame.dataset.hand=state.accessibility.leftHanded?'left':'right';
+    frame.dataset.job=state.jobId||'';frame.dataset.compact=String(layout.mode==='port'&&layout.gauges.h<44);
     for(const [e,key] of [[rail,'rail'],[gauges,'gauges'],[work,'work'],[tabs,'tabs'],[hint,'hint'],[job,'job'],[quality,'quality'],[timer,'timer'],[leave,'leave']])position(e,layout[key]);
     for(const [id,record] of buttons)position(record.el,layout.controls[id]);
   }

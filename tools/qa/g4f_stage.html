@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bàn bếp G4f</title><link rel="icon" href="data:,">
+<link rel="stylesheet" href="/css/ui3/fonts.css"><link rel="stylesheet" href="/css/ui3/tokens.css"><link rel="stylesheet" href="/css/ui3/components.css">
+<link rel="stylesheet" href="/css/v2/kit.css" data-v2kit><link rel="stylesheet" href="/css/v2/food.css" data-food-css>
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#f7f0e2;color:#2a1b17;font-family:'Be Vietnam Pro',sans-serif}
+#app,#render,#hud{position:absolute;inset:0;width:100%;height:100%}#hud{pointer-events:none}#hud .food-frame{pointer-events:none}
+#outcome{position:absolute;left:10%;top:32%;width:80%;box-sizing:border-box;padding:20px;background:#fff8ee;border:2px solid #6c442f;border-radius:12px;font-size:20px;text-align:center;line-height:1.5}
+#outcome[hidden]{display:none}
+</style>
+<script type="importmap">{"imports":{"three":"/lib/three.module.js","three/addons/":"/lib/jsm/"}}</script>
+</head><body><main id="app"><canvas id="render"></canvas><div id="hud"></div><output id="outcome" aria-live="polite" hidden></output></main>
+<script type="module">
+import * as THREE from 'three';
+import {createRunner} from '/js/jobs4/runner.js';
+import {createV2Kit} from '/js/ui/v2kit.js';
+import {createFoodPresentation} from '/js/jobs4/food/presentation.js';
+import {mountFoodJob} from '/js/jobs4/food/index.js';
+import {foodLayout} from '/js/jobs4/food/hud.js';
+import {createFoodCatalog} from '/js/shared/v2/jobs/food/catalog.js';
+import {createFoodPlugins} from '/js/shared/v2/jobs/food/index.js';
+import {createJobHost} from '/js/shared/v2/jobs/host.js';
+
+// Isolated QA composition: the production boot never imports this page.
+// The only fabricated ports are transport and clock; runner, kit, rules,
+// presentation and mount are the dispatched implementations.
+const need=(ok,message)=>{if(!ok)throw Error(message);};
+const read=async name=>{const response=await fetch('/content/v2/'+name+'.json');need(response.ok,'table '+name);return response.json();};
+const tables=Object.fromEntries(await Promise.all(['economy','ranks','jobs','shops','foods','recipes','jobs_food'].map(async name=>[name,await read(name)])));
+const [talk,soFood,look]=await Promise.all([read('jobs_food_talk'),read('so/am_thuc'),read('jobs_food_look')]);
+const tuning={...tables.jobs_food,talk},catalog=createFoodCatalog({...tables,details:tuning,soFood});
+const plugins=createFoodPlugins({tables,catalog,tuning}),host=createJobHost({tables,plugins});
+need(Array.isArray(plugins)&&plugins.length===6,'six plugins');
+const root=document.getElementById('hud'),outcome=document.getElementById('outcome'),canvas=document.getElementById('render');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:false,preserveDrawingBuffer:true});
+renderer.setPixelRatio(1);renderer.setClearColor('#f7f0e2');renderer.outputColorSpace=THREE.SRGBColorSpace;
+const gl=renderer.getContext(),debug=gl.getExtension('WEBGL_debug_renderer_info');
+const gpu=String(debug?gl.getParameter(debug.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER));
+window.__hp={tier:/SwiftShader|llvmpipe|software/i.test(gpu)?0:null,gpu,renderer,isolatedStage:'G4f',weather:'clear',time:21};
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(40,1,.01,100);
+scene.add(new THREE.HemisphereLight(0xffffff,0x826643,2));
+const sun=new THREE.DirectionalLight(0xffffff,2);sun.position.set(2,5,4);scene.add(sun);
+const tiers={T3:3,T2:2,T2M:2,T1:1,T0:0};
+let runner=null,mount=null,presentation=null,task=null,offer=null,profile='T1',now=0,cursor=0,reference=[],outgoing=[],emitted=[],result=null,options={};
+let maxDelta={},maxActual={calls:0,triangles:0},maxLive=0,originalTask=null;
+function draw(){renderer.setScissorTest(false);renderer.setViewport(0,0,innerWidth,innerHeight);renderer.render(scene,camera);}
+function resources(){return {children:root.childElementCount,owned:scene.children.filter(o=>o.name==='food-presentation').length,memory:{...renderer.info.memory},programs:renderer.info.programs.length};}
+function cleanup(){runner?.dispose();runner?.dispose();mount?.dispose();presentation?.dispose();runner=null;mount=null;presentation=null;root.replaceChildren();draw();return resources();}
+function solution(){
+ const events=[],put=(c,atMs,kind,value)=>events.push({atMs,reactionMs:atMs-c.visibleAtMs,kind,payload:{cueId:c.id,orderId:c.orderId,stationId:c.stationId,...(value===undefined?{}:{value})}});
+ for(const c of task.cues){const a=task.params.actions[c.id],end=c.targetAtMs;
+  if(a.input==='stroke'){put(c,end-a.gestureMs,a.kind,{phase:'start',x:.02,y:.5});put(c,end,a.kind,{phase:'end',x:.98,y:.5});}
+  else put(c,end,a.kind,a.value);
+ }
+ return events.sort((a,b)=>a.atMs-b.atMs);
+}
+function collect(drawChanged=false){
+ const delta=presentation.budget.delta;let changed=false;
+ for(const [key,value]of Object.entries(delta))if(value>(maxDelta[key]??0)){maxDelta[key]=value;changed=true;}
+ maxLive=Math.max(maxLive,presentation.liveCount);
+ if(drawChanged&&changed){draw();maxActual.calls=Math.max(maxActual.calls,renderer.info.render.calls);maxActual.triangles=Math.max(maxActual.triangles,renderer.info.render.triangles);}
+}
+function apply(event){
+ now=event.atMs;mount.update(now);
+ root.dispatchEvent(new CustomEvent('food-action',{detail:{kind:event.kind,...event.payload}}));cursor++;
+ collect(true);
+ need(emitted.length===cursor,'mount did not emit canonical action '+cursor);
+ need(JSON.stringify(emitted.at(-1))===JSON.stringify(event),'canonical envelope changed');
+}
+async function begin(requestedProfile='T1',preferences={}){
+ cleanup();profile=requestedProfile;options=preferences;now=0;cursor=0;outgoing=[];emitted=[];result=null;maxDelta={};maxActual={calls:0,triangles:0};maxLive=0;
+ outcome.hidden=true;outcome.textContent='';
+ root.dataset.reducedMotion=String(!!preferences.reducedMotion);root.dataset.leftHanded=String(!!preferences.leftHanded);
+ root.dataset.tapToHold='false';document.documentElement.dataset.theme='day';
+ renderer.setSize(innerWidth,innerHeight,false);renderer.info.reset();camera.clearViewOffset();camera.position.set(5,6,7);camera.lookAt(0,.85,0);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
+ const made=host.makeOffer({jobId:'banh_mi_que',rank:'tho',seed:'g4f:runner',ctx:{mode:'shift',role:null,foodIds:['banh_mi_que']}});
+ need(made.task,'real host makeOffer '+JSON.stringify(made));task=made.task;originalTask=JSON.stringify(task);reference=solution();
+ offer={...made,taskId:'g4f-isolated-'+profile,status:'offered'};
+ const transport={
+  async accept(body){outgoing.push({method:'accept',body:structuredClone(body)});return {accepted:true,taskId:body.taskId,acceptedAt:0};},
+  async finish(body){
+   need(JSON.stringify(Object.keys(body).sort())===JSON.stringify(['events','reqId','taskId']),'finish request must carry events only');
+   need(body.taskId===offer.taskId&&Number.isSafeInteger(body.reqId),'finish identity');
+   for(const e of body.events)need(JSON.stringify(Object.keys(e).sort())===JSON.stringify(['atMs','kind','payload','reactionMs']),'event envelope');
+   outgoing.push({method:'finish',body:structuredClone(body)});
+   const evaluation=host.evaluate({jobId:task.jobId,task,events:body.events,elapsedS:now/1000,afkMs:0});
+   need(evaluation.valid===true,'real host rejected runner log '+JSON.stringify(evaluation));
+   return {finished:true,taskId:offer.taskId,...evaluation};
+  }
+ };
+ const ui={mount({root,task,record,clock}){
+  const kit=createV2Kit({doc:document,tables,lang:'vi',tier:tiers[profile]}),mountClock={now:()=>clock.nowMs()};
+  presentation=createFoodPresentation({root,scene,camera,renderer,look,profile,kit,clock:mountClock,onAction:intent=>root.dispatchEvent(new CustomEvent('food-action',{detail:intent}))});
+  need(presentation.ok,'presentation '+JSON.stringify(presentation));
+  mount=mountFoodJob('banh_mi_que',{root,task,catalog,presentation,clock:mountClock,emit:event=>{need(record(event),'real runner record rejected');emitted.push(event);},onExit:()=>runner.dispose()});
+  need(typeof mount.update==='function','real mount unavailable');return mount;
+ }};
+ runner=createRunner({host,plugin:ui,transport,clock:{nowMs:()=>now},onResult:value=>{
+  result=value;outcome.textContent='Hoàn thành · Chất lượng '+value.quality.toFixed(2)+' · Nhật ký đã được kiểm tra';outcome.hidden=false;
+ }});
+ await runner.start(offer,{root});
+ const firstFlip=reference.findIndex(e=>e.kind==='flip');need(firstFlip>0,'preview plan');
+ while(cursor<firstFlip)apply(reference[cursor]);
+ now=Math.max(now,reference[cursor].atMs-200);mount.update(now);draw();collect();return snapshot();
+}
+function boxes(){
+ const selectors=['.food-work','.food-control','.food-tab','.food-leave','.food-rail','.food-gauges','.food-quality','.food-timer','.food-job','.food-hint','.food-tabs'];
+ const colour=s=>(s.match(/[0-9.]+/g)||[]).map(Number),lum=c=>c.slice(0,3).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;}).reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);
+ return selectors.flatMap(selector=>[...root.querySelectorAll(selector)].filter(e=>!e.hidden&&getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().width>0).map(e=>{
+  const b=e.getBoundingClientRect(),s=getComputedStyle(e),ink=colour(s.color),paper=colour(s.backgroundColor),a=lum(ink),c=lum(paper);
+  return {selector,id:e.dataset.foodControl||e.dataset.stationId||null,x:b.x,y:b.y,w:b.width,h:b.height,text:e.textContent,opaque:(paper[3]??1)>=.99,contrast:(Math.max(a,c)+.05)/(Math.min(a,c)+.05),disabled:e.disabled===true};
+ }));
+}
+function snapshot(){
+ const projectedWork=[],station=look.stations[presentation?.state.stationId];
+ if(station)for(const x of [-1,1])for(const z of [-1,1]){const point=new THREE.Vector3(x*station.workRect[0]/2,station.surfaceH,z*station.workRect[1]/2).project(camera);projectedWork.push({x:(point.x+1)*innerWidth/2,y:(1-point.y)*innerHeight/2});}
+ const region=presentation?.layout.work;let workPixels=null;
+ if(region){const probe=document.createElement('canvas');probe.width=96;probe.height=96;const ctx=probe.getContext('2d');ctx.drawImage(canvas,region.x,region.y,region.w,region.h,0,0,96,96);const pixels=ctx.getImageData(0,0,96,96).data;let sum=0,sum2=0;for(let i=0;i<pixels.length;i+=4){const y=.299*pixels[i]+.587*pixels[i+1]+.114*pixels[i+2];sum+=y;sum2+=y*y;}const samples=pixels.length/4;workPixels={std:Math.sqrt(Math.max(0,sum2/samples-(sum/samples)**2))};}
+ return {jobId:'banh_mi_que',profile,width:innerWidth,height:innerHeight,boxes:boxes(),projectedWork,projectedDishes:[],budget:presentation?.budget,state:presentation?.state,workPixels,
+  expectedLayout:foodLayout({width:innerWidth,height:innerHeight,leftHanded:!!options.leftHanded,look,jobId:'banh_mi_que'}),
+  diagnostics:{tier:__hp.tier,gpu:__hp.gpu,weather:__hp.weather,time:__hp.time,profile,webgl2:gl instanceof WebGL2RenderingContext,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,memory:{...renderer.info.memory}},
+  workload:{maximum:{...maxDelta},actual:{...maxActual},maxLive},reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,
+  runner:runner?.snapshot(),outgoing:structuredClone(outgoing),eventCount:emitted.length,result:structuredClone(result),outcome:outcome.textContent};
+}
+async function finish(){
+ while(cursor<reference.length)apply(reference[cursor]);mount.update(now);draw();collect();
+ need(JSON.stringify(task)===originalTask,'stored task mutated');need(JSON.stringify(emitted)===JSON.stringify(reference),'UI log differs from stored plan');
+ const lastBudget=presentation.budget,lastState=presentation.state,workload={maximum:{...maxDelta},actual:{...maxActual},maxLive};
+ const value=await runner.finish();need(value.finished&&value.valid,'runner finish result');
+ const disposal=resources();runner.dispose();runner.dispose();
+ root.dispatchEvent(new CustomEvent('food-action',{detail:{kind:'leave'}}));
+ need(emitted.length===reference.length,'disposed listener emitted');draw();
+ return {result:value,events:structuredClone(emitted),outgoing:structuredClone(outgoing),runner:runner.snapshot(),outcome:outcome.textContent,task:structuredClone(task),budget:lastBudget,state:lastState,workload,disposal,afterDispose:resources(),taskUnchanged:JSON.stringify(task)===originalTask};
+}
+// Warm the renderer-owned DFG cache before measuring presentation disposal.
+const warm=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial());scene.add(warm);camera.position.set(0,0,5);draw();warm.removeFromParent();warm.geometry.dispose();warm.material.dispose();draw();
+const baseline=resources();
+window.g4fStage=Object.freeze({begin,finish,snapshot,draw,cleanup,baseline,look,publish(){__hp.teleport=()=>{};}});
+</script></body></html>
