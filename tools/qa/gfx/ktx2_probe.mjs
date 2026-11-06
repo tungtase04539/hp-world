@@ -6,7 +6,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
 import { BUDGET } from '../../../js/gfx/budget.js';
-import { decodeKtx2 } from '../../gfx/ktx2_verify.mjs';
+import { decodeKtx2, parseHeader } from '../../gfx/ktx2_verify.mjs';
 import { encodeKtx2 } from '../../gfx/ktx2_pack.mjs';
 import { readRules } from '../../gfx/texproc.mjs';
 import { comparePixels, analyseAlpha, alphaTolerance } from './ktx2_probe_review.mjs';
@@ -41,7 +41,9 @@ const server=http.createServer(async(req,res)=>{
       await save('gpu',actual);await save('rgba32',ref.data);
       // This is diagnostic evidence, not a replacement for the RGBA32/45 dB gate.
       const descriptor={uid,map,variant,level,profile,target,alphaMeaning:row.alphaMeaning,sourceKtx2Sha256:hash(bytes)};
-      if(target==='BC7'&&map==='albedo'){
+      // The independent alpha decoder supports ETC1S -> BC7 mode 5 only.
+      // Research UASTC inputs still get the identical RGBA32/45 dB comparison.
+      if(target==='BC7'&&map==='albedo'&&parseHeader(bytes).colorModel===163){
         const [bc7]=await decodeKtx2(bytes,[level],0,7);await save('bc7',bc7.data);
         result.alphaDiagnostic=analyseAlpha(actual,ref.data,ref.w,ref.h,bc7.data);
         result.alphaTolerance=alphaTolerance(descriptor,result,result.alphaDiagnostic);
@@ -64,10 +66,27 @@ try {
   page.on('console',m=>consoleLines.push(m.type()+': '+m.text()));page.on('pageerror',e=>pageErrors.push(e.message));page.on('requestfailed',r=>requests.push({url:r.url(),failure:r.failure()}));page.on('response',r=>{if(r.status()>=400)requests.push({url:r.url(),status:r.status()});});
   await page.addInitScript(()=>{
     window.__ktxProbe={wasmMain:0,workers:0,transcodes:0};
+    // FileLoader fetches Request objects, then wraps the response reader in a
+    // second stream. Drain the network body first so its lifetime is independent
+    // of that wrapper/GC and profile disposal. Keep real failures/aborts visible.
+    const fetch=window.fetch.bind(window),transport={started:0,completed:0,failed:0};
+    window.__ktxProbe.fileLoaderTransport=transport;
+    window.fetch=async function(input,...args){
+      if(!(input instanceof Request))return fetch(input,...args);
+      transport.started++;
+      try{
+        const response=await fetch(input,...args),body=await response.arrayBuffer();
+        transport.completed++;
+        return new Response(body,{status:response.status,statusText:response.statusText,headers:response.headers});
+      }catch(error){transport.failed++;throw error;}
+    };
     for(const key of ['instantiate','instantiateStreaming','compile','compileStreaming'])if(WebAssembly[key]){const fn=WebAssembly[key];WebAssembly[key]=function(...args){window.__ktxProbe.wasmMain++;return fn.apply(WebAssembly,args);};}
     const NativeWorker=window.Worker;window.Worker=class extends NativeWorker{constructor(...args){super(...args);window.__ktxProbe.workers++;this.addEventListener('message',e=>{if(e.data?.type==='transcode')window.__ktxProbe.transcodes++;});}};
   });
-  await page.goto(`http://127.0.0.1:${server.address().port}/tools/qa/gfx/ktx2_probe.html`);await page.waitForFunction(()=>window.__ktxResult?.done,{},{timeout:Number(get('--timeout-ms','1200000'))});result=await page.evaluate(()=>window.__ktxResult);
+  await page.goto(`http://127.0.0.1:${server.address().port}/tools/qa/gfx/ktx2_probe.html`);await page.waitForFunction(()=>window.__ktxResult?.done,{},{timeout:Number(get('--timeout-ms','1200000'))});
+  await page.waitForLoadState('networkidle',{timeout:30000});result=await page.evaluate(()=>window.__ktxResult);
+  const transport=result.workerEvidence?.fileLoaderTransport;
+  if(!transport?.started||transport.failed||transport.started!==transport.completed)throw Error('FileLoader requests did not complete');
   // Infinity is represented explicitly in persisted JSON.
   result={...result,pageErrors,requests,nodeComparisons:comparisons,pass:!!result.pass&&!pageErrors.length&&!requests.length};
   await fs.mkdir(evidence,{recursive:true});await page.screenshot({path:path.join(evidence,'probe.png')});

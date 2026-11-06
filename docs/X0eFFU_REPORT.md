@@ -76,3 +76,96 @@ Kiểm phạm vi/API: **PROVIDES X0eF 14/14**, [provides.txt](/work/evidence/x0e
 STATUS: PARTIAL — hoàn tất phân tích/tolerance và kiểm thử trong phạm vi; 7 gate RGBA45 vẫn FAIL, 88 visual-check nguồn và trace request cần host xử lý trước nghiệm thu/publish.
 
 **Kết luận nghệ thuật (duyệt X0eFFU):** đạo hàm đúng, nhưng độ nổi quá yếu ở strength 0.8 cho `door.shutter`. Việc nâng strength normal và dải roughness cho `door.shutter` và trim cutout chuyển cho XB3 (không sửa `tex_rules.json` ở đây). Chưa đo std normal theo lớp cho `trim_civic`/stucco (thiếu PNG stucco trong tệp đính kèm) — giao X0eFFUFU.
+
+## X0eFFUFU — encoder, normal theo lớp và vòng kiểm probe (2026-11-06)
+
+Đọc primer đầu tiên; ba tiền điều kiện **nội dung** đều đạt: báo cáo có “Kết luận nghệ thuật (duyệt X0eFFU)”, `tools/qa/gfx/ktx2_probe_review.mjs` và `tests/gfx_ktx2_probe.test.mjs` tồn tại. Giữ toàn bộ kết quả X0eFFU phía trên làm lịch sử. Không dùng lịch sử Git, mạng, cài gói, tác tử con, sửa asset hoặc phê duyệt thay host. Bằng chứng lượt này ở `/work/evidence/x0effufu/`; bằng chứng cũ `/work/evidence/x0effu/` không có trong hộp mới.
+
+`reproduce.mjs` trong bằng chứng gọi ingest không đổi cho grille/trim: **2 rows / 8 files**, quality gate ingest đạt; Ba hash albedo gắn bảy ca lỗi (grille FULL/LITE, trim LITE) khớp các hash X0eFFU còn lưu trong probe review; hash trim FULL được ghi mới, không có hash cũ trong snapshot để đối chiếu. Cả bảy lỗi RGBA45 được tái lập đúng từng số đo; không thay gate hoặc tolerance. Stucco nay có PNG đính kèm tại `/work/attach/X0e-in/samples/XD5/gfx_xd5_wall_stucco_ochre_a.png`, SHA-256 `31affdc25207b39a2d5da52ebd3747dea09815f4e8122496964f048668375c65`; dùng texproc không đổi để lưu PNG nrao/albedo lossless, không xuất KTX2 stucco mới. `rows.json`, `source-plan.json`, `stucco-process.json`, manifest và log ghi nguồn/processing. Đây là dữ liệu dựng lại, không nhận là readback lịch sử được đính kèm.
+
+### RGBA45 và nghiên cứu encoder cutout
+
+**Khuyến nghị XB3/owner: giữ gate RGBA ≥45 dB.** Lỗi alpha là sai khác thật của ETC1S→BC7, không có cơ sở coi riêng lớp cutout mặc nhiên PASS. Có một hướng encoder vượt gate trong tập này, nhưng cần đổi hợp đồng và đánh giá chi phí trước khi dùng. Lượt này không đổi gate, runtime, encoder sản xuất, rules hay vendor.
+
+[ktx2_encoder_research.mjs](/work/repo/tools/qa/gfx/ktx2_encoder_research.mjs) dùng đúng PNG/processing/size/wrapping/mip Lanczos3/sRGB và alpha không premultiply của baseline. Chỉ thử **ETC1S compression 4→5** hoặc **UASTC level 2, RDO off, Zstd, sRGB** cho albedo cutout; không threshold/binarize alpha hoặc bỏ mip mềm để đạt điểm. API thực từ vendor pin được lưu ở `encoder-api.json`: có `setForceAlpha`/`setCheckForAlpha`, không có setter quality alpha độc lập. Baseline đã quality **255**, endpoint/selector codebooks **16128**, cả hai RDO ETC1S **off**; tăng quality/codebook theo cùng cấu hình không còn là nút cứu alpha. `setForceAlpha` chỉ bắt giữ kênh, không cấp thêm mức nội suy alpha BC7.
+
+Bảng dưới chấm **GPU BC7 RGBA8 so với RGBA32 direct từ cùng KTX2 của từng cấu hình**. Các cặp số là **RGBA / alpha PSNR, dB**; không dùng RGB thay RGBA. Baseline và level 5 đều có max alpha delta **39** ở cả bảy ca; UASTC giảm còn **5–6**.
+
+| UID (XD5/) | Profile | Variant/L | Baseline ETC1S4 RGBA / A | ETC1S5 RGBA / A | UASTC2 no-RDO RGBA / A | UASTC max ΔA | UASTC coverage lệch % |
+|---|---|---|---:|---:|---:|---:|---:|
+| door_grille_folding_a | T3 | full/0 | 44.185 / 38.753 | 44.300 / 38.886 | 51.940 / 50.366 | 5 | 0.179577 |
+| door_grille_folding_a | T2 | full/0 | 44.185 / 38.753 | 44.300 / 38.886 | 51.940 / 50.366 | 5 | 0.179577 |
+| door_grille_folding_a | T2M | lite/0 | 44.646 / 39.491 | 44.373 / 39.160 | 51.181 / 49.425 | 5 | 0.037384 |
+| door_grille_folding_a | T1 | lite/1 | 44.302 / 39.527 | 43.955 / 39.066 | 50.055 / 48.211 | 5 | 0.028992 |
+| trim_civic | T1 | lite/1 | 43.796 / 38.341 | 43.931 / 38.496 | 52.123 / 51.101 | 6 | 0.052261 |
+| door_grille_folding_a | T0 | lite/1 | 44.302 / 39.527 | 43.955 / 39.066 | 50.055 / 48.211 | 5 | 0.028992 |
+| trim_civic | T0 | lite/2 | 42.152 / 36.650 | 42.305 / 36.827 | 51.576 / 49.836 | 6 | 0.009155 |
+
+**ETC1S level 5: không khuyến nghị.** Vẫn **7 FAIL**, min **42.304939 dB**, có ca còn giảm điểm. Nó còn làm grille FULL sai coverage so với PNG đã xử lý **1.142216%**, vượt cổng nguồn **≤1%** (baseline **0.927830%**). Tệp này giữ `sourceQualityPass:false` trong bằng chứng; không phát hành dù luma **40.180872 dB** đủ tốt. Tăng effort không bảo đảm alpha tốt hơn.
+
+**UASTC2 no-RDO: ứng viên để owner đánh giá.** Cả **10/10** ca albedo/profile UASTC và **2/2** array QA ETC1S cũ PASS trong probe BC7, min **50.054588 dB**; 0 pageerror/requestfailed, 22/22 fetch FileLoader hoàn tất, 5 workers / 12 transcodes / 0 WASM main thread. Cả **8/8 phép kiểm nguồn L0/L2** (4 file × 2 mức) đạt luma ≥32 dB và coverage ≤1%; `encoder-source-review.mjs`/`encoder/source-quality-review.json` kiểm lại **24** phép cho baseline/ETC1S5/UASTC, chỉ grille FULL L0 ETC1S5 trượt. Không gọi source-PSNR là gate GPU45, cũng không chỉ so giữa hai bản decode rồi bỏ chất lượng nguồn.
+
+| File albedo | Baseline bytes | ETC1S5 bytes | UASTC2 no-RDO bytes | UASTC / baseline |
+|---|---:|---:|---:|---:|
+| grille FULL | 259394 | 259486 | 1200061 | 4.626× |
+| grille LITE | 101244 | 100867 | 305197 | 3.014× |
+| trim FULL | 575593 | 578216 | 4466897 | 7.761× |
+| trim LITE | 208027 | 208075 | 1170215 | 5.625× |
+| Tổng hai mẫu FULL+LITE | 1144258 | 1146644 | 7142370 | 6.242× |
+
+Chỉ đo chi phí byte và chức năng; không kết luận tốc độ encode/GPU/FPS từ hộp. Trên BC7, format/kích thước/mip/byte resident khớp dự đoán; UASTC chủ yếu đổi byte tải của tập này. **Không phải thay encoder trực tiếp để publish:** hợp đồng hiện hành `verifyKtx2` đòi albedo ETC1S/BasisLZ (colorModel163/scheme1), còn UASTC là colorModel166/scheme2. UASTC còn có thứ tự chọn ASTC/ETC2/BC3 khác ETC1S; chủ sở hữu phải đồng bộ prediction/verify và đo đủ target/thiết bị cùng budget trước khi đổi chính sách riêng cho cutout. Không sửa các hợp đồng ấy ở đây. Giữ cả bảy baseline FAIL tới khi có giải pháp được owner chốt; không nới alpha/RGBA45 theo con số thấp nhất hiện có.
+
+Bằng chứng từng ca và gzip buffers ở `encoder/etc1s-level5-probe/`, `encoder/uastc-level2-no-rdo-probe/`; offline review đều tái hiện score/verdict. Decoder alpha QA mode5 chỉ chạy khi DFD là ETC1S; không diễn giải block UASTC/BC7 bằng decoder mode5. Gate RGBA và kiểm hash GPU/RGBA32 của UASTC vẫn chạy đầy đủ. Toàn bộ KTX2/PNG/manifest thử nghiệm chỉ nằm ngoài repo; không đưa vào catalog phát hành.
+
+### Std normal XY từ dữ liệu lưu
+
+[ktx2_normal_review.mjs](/work/repo/tools/qa/gfx/ktx2_normal_review.mjs) đọc PNG nrao đã lưu và KTX2 đã lưu, không chạy lại height/Sobel trong phép đo. `normal-review.json` giữ hash tệp, kích thước, min/max/mean/std, số pixel và tokens có hiệu lực. Std là **population std**, tính độc lập R=X/G=Y trên toàn ảnh; đơn vị normal giải mã là `byte/127.5−1` nên std normal = std byte / 127.5. AO trong alpha là dữ liệu, không dùng để premultiply hay lọc pixel normal.
+
+| Mẫu / lớp | PNG lưu FULL | Std X / Y (byte) | Std X / Y (normal −1..1) | Normal strength / height | Thấy dưới ánh sáng xiên? |
+|---|---|---:|---:|---:|---|
+| grille / door.shutter | 1024² | 3.419494 / 1.366605 | 0.026820 / 0.010718 | 0.8 / 0.8 | Có, nhẹ; chưa đủ độ nổi nghệ thuật |
+| trim_civic / trim.sheet cutout | 2048² | 1.497040 / 2.053029 | 0.011741 / 0.016102 | 0.5 / 0.8 | Có, nhẹ ở crop 1:1 |
+| wall_stucco_ochre_a / wall.stucco | 2048² | 0.915223 / 1.185701 | 0.007178 / 0.009300 | 0.7 / 0.5 | Có, rất nhẹ ở crop 1:1 |
+
+Kiểm riêng pixel nhìn thấy (albedo alpha ≥128) của PNG FULL: grille **1.028.166** pixel, std X/Y **3.416189 / 1.367219 byte**; trim **3.799.644** pixel, **1.562305 / 2.140674 byte**. Kết quả yếu không do chỉ tính cả vùng thủng. Roughness PNG grille **86–108**, std **2.897339**; trim **179–211**, std **3.524112**; stucco **204–220**, std **1.574769** byte.
+
+Sau giải KTX2 nrao bằng transcoder runtime → RGBA32, std X/Y toàn ảnh:
+
+| Mẫu | FULL L0 | LITE L0 | LITE L1 | LITE L2 |
+|---|---:|---:|---:|---:|
+| grille | 3.177027 / 1.475698 (1024²) | 1.813434 / 1.104745 (512²) | 1.196922 / 1.056029 (256²) | 1.018600 / 0.988666 (128²) |
+| trim_civic | 1.501356 / 1.869011 (2048²) | 1.216443 / 1.558466 (1024²) | 1.013060 / 1.143138 (512²) | 0.970438 / 1.013908 (256²) |
+
+Stucco đo từ PNG lossless lưu, **chưa có KTX2 stucco** trong tập dựng lại này. Không gán số sau encode/mip giả cho stucco. Các mẫu trên không đại diện thống kê cho toàn bộ lớp.
+
+Đã xem trực tiếp `normals/normal-grazing.png` và `normals/normal-grazing-native.png`: Lambert trung tính, đèn lệch **80°** so với pháp tuyến, không AO/albedo/roughness hay gain normal. Hàng lần lượt stucco → grille → trim. Overview có cột normal/flat/+X/+Y; crop giữa ảnh 256² có cột flat/+X/+Y, **1 pixel ảnh = 1 texel**, không phóng strength. Relief có ở crop native; khi thu cả texture xuống swatch 192² thì gần mất, nhất là stucco. Đây là kiểm tín hiệu normal bằng CPU, không nghiệm thu ánh sáng game/GPU hay độ nổi ở khoảng cách chơi. Kết luận nghệ thuật đã duyệt ở trên vẫn giữ.
+
+**Handoff XB3:** tăng normal strength và mở rộng dải roughness cho `door.shutter` và trim cutout; A/B dưới ánh sáng xiên ở FULL lẫn các mip LITE thực dùng trước khi chốt. Kiểm precedence của `classTokens()`: XD1 primary overrides đứng sau `row.tokens`, khiến normal/rough hiệu lực của grille là **0.8 / 0.35–0.55**, trim **0.5 / 0.70–0.88**. Chỉ đổi token nguồn có thể bị override mất. Không phát hiện Sobel/height bị tắt; không sửa Sobel, strength hay `tex_rules.json` trong lượt này.
+
+### Request FileLoader — đã khép trong QA
+
+[ktx2_probe.mjs](/work/repo/tools/qa/gfx/ktx2_probe.mjs) chỉ trong trang QA chờ toàn bộ body của các fetch dùng `Request` (FileLoader), rồi mới giao Response có cùng bytes/headers/status cho stream wrapper của Three; lỗi/abort thật được đếm và ném tiếp. Chờ `networkidle` trước thu kết quả, yêu cầu started=completed và failed=0. Không lọc bỏ `requestfailed`, không sửa loader runtime/vendor.
+
+Capture trước sửa trong lượt này có **4 KTX2 `net::ERR_ABORTED` / 0 pageerror** (số trace thay đổi so với 2 của lượt cũ); sau sửa **0 requestfailed / 0 pageerror**, **32/32 FileLoader fetch hoàn tất / 0 lỗi**, vẫn **20 map/profile + 2 array**, 8/8 files được phủ, 5 workers / 22 transcodes / 0 WASM main thread. `transport-comparison.json` xác nhận toàn bộ **22** bộ số đo/verdict và hash GPU/RGBA32/BC7 **giống hệt** trước/sau. `probe-before/` và `probe-after/` giữ đủ gzip buffers, hash, console, screenshot, probe và offline review. Bảy ca RGBA vẫn FAIL, 15 ca còn lại PASS. Exit 1 của probe/review phản ánh gate RGBA đang trượt, không phải thiếu ca tải.
+
+### Host xd2-f789 — giữ chặn
+
+Plan đọc lại vẫn có **88 `NO_VISUAL_CHECK`** của xd2-f789, không có `xd2-f789/qc/textcheck.json` trong đính kèm. Giữ nguyên trạng thái tới khi **host Claude** xem ảnh và ghi `{ "<id>": { "by": "<reviewer thật>", "at": "<ngày thật>", "result": "pass" } }`. Hộp không tạo record, không nhận `status:ok` của index làm duyệt và không xuất/publish nguồn bị chặn.
+
+### Lệnh và tự kiểm X0eFFUFU
+
+```sh
+node /work/evidence/x0effufu/reproduce.mjs
+node tools/qa/gfx/ktx2_encoder_research.mjs --rows /work/evidence/x0effufu/rows.json --baseline /work/evidence/x0effufu/out --evidence /work/evidence/x0effufu/encoder
+node /work/evidence/x0effufu/encoder-source-review.mjs
+node tools/qa/gfx/ktx2_normal_review.mjs --rows /work/evidence/x0effufu/rows.json --out /work/evidence/x0effufu/out --evidence /work/evidence/x0effufu/normals
+node tools/qa/gfx/ktx2_probe.mjs --out /work/evidence/x0effufu/out --evidence /work/evidence/x0effufu/probe-after
+node tools/qa/gfx/ktx2_probe.mjs --out /work/evidence/x0effufu/encoder/etc1s-level5 --evidence /work/evidence/x0effufu/encoder/etc1s-level5-probe
+node tools/qa/gfx/ktx2_probe.mjs --out /work/evidence/x0effufu/encoder/uastc-level2-no-rdo --evidence /work/evidence/x0effufu/encoder/uastc-level2-no-rdo-probe
+node tools/qa/gfx/ktx2_probe_review.mjs --probe /work/evidence/x0effufu/probe-after/probe.json --out /work/evidence/x0effufu/probe-after/review.json
+node --test tests/gfx_ktx2*.test.mjs
+```
+
+Lệnh unit đúng yêu cầu đạt **18 PASS / 0 FAIL / 0 skip** (`tests-final.tap`). Ban đầu chạy trực tiếp thất bại vì bare import `three`; test nay tự đăng ký resolver có sẵn `tests/net/loader.mjs` trước dynamic import runtime, dùng đúng Three vendored, không cài package hay sửa runtime. Hai tool mới và probe qua `node --check`; `git diff --check` đạt. So hash **12 tệp frozen** với đầu lượt: không đổi `js/gfx/textures.js`, `js/gfx/tex_formats.js`, `tools/gfx/tex_rules.json` hoặc bất kỳ tệp nào trong `tools/vendor/basis/`. Prefix byte lịch sử của báo cáo giữ nguyên; tất cả nguồn PNG khớp SHA listing. `audit.json`, `transport-comparison.json` và các log nằm trong bằng chứng.
+
+STATUS X0eFFUFU: PARTIAL — hoàn tất nghiên cứu/đo/report trong phạm vi, khép trace request của probe; giữ 7 baseline FAIL RGBA45 và 88 NO_VISUAL_CHECK cho owner/host. Hướng UASTC có bằng chứng BC7 tốt hơn nhưng chưa được nhập hợp đồng/publish; đề xuất nghệ thuật chuyển XB3.

@@ -6,12 +6,15 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { Worker } from 'node:worker_threads';
+import { register } from 'node:module';
 import { predictFormat, levelBytes, chainBytes, pickVariant, residentBytes, fitsBudget } from '../js/gfx/tex_formats.js';
 import { BUDGET } from '../js/gfx/budget.js';
 import { textureBytes } from '../js/gfx/stats.js';
 import { normalisePackage } from '../tools/gfx/ingest_adapters.mjs';
 import { checkKtx2Assets } from '../tools/gfx/ktx2_assets.mjs';
-import { createTextureSystem } from '../js/gfx/textures.js';
+// Match the browser import map even when this suite is run without --import.
+register('./net/loader.mjs', import.meta.url);
+const { createTextureSystem } = await import('../js/gfx/textures.js');
 
 // Only texproc's missing optional image dependency may skip image/ingest cases.
 // Failures in the other modules must still fail this file; static/vendor cases run.
