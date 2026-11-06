@@ -19,7 +19,7 @@ export function createTreeSeason({THREE,recs,season,groups=[],hash=treeHash,sche
     // At peak bloom keep 70% red with 25% fresh green on both LOD paths.
     // Follow the existing flower curve into/out of summer; winter stays sparse.
     const red=phuong?Math.min(.7,c.flower):c.red;
-    const flush=Math.max(0,Math.min(1-red,phuong?Math.max(c.flush,.25*c.flower/.8):c.flush));
+    const flush=phuong?Math.max(0,Math.min(1-red,Math.max(c.flush,.25*c.flower/.8))):c.flush;
     const turn=Math.max(0,Math.min(c.turn,1-flush-red));
     values.set([c.foliage,flush,turn,red],i*4);
   }

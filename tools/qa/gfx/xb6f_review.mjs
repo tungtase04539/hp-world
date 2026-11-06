@@ -7,10 +7,15 @@ import path from 'node:path';
 import http from 'node:http';
 import { gzipSync, gunzipSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
+import { PW_URL } from '../pw.mjs';
+import { roadSightlines, runFollowup } from './xb6ffufu_review.mjs';
 const args=process.argv.slice(2),arg=(k,d)=>{const i=args.indexOf('--'+k);return i<0?d:args[i+1];};
 const root=path.resolve(arg('root',process.cwd())),out=arg('out','/work/evidence/xb6f'),mode=arg('mode','review'),review=mode==='review';
 const baseRoot=path.resolve(arg('base-root','/work/xb6ffu-base')),assetRoot=path.resolve(arg('asset-root','/work/repo'));
-const only=arg('only','all'),width=+arg('w',review?'640':'480'),height=+arg('h',review?'360':'270');
+const followup=args.includes('--followup'),hardware=args.includes('--hardware');
+const compat=args.includes('--compat-preexisting');
+if(compat&&(!followup||!review))throw Error('compat diagnostics require --followup --mode review');
+const only=arg('only','all'),width=+arg('w',hardware?'1280':review?'640':'480'),height=+arg('h',hardware?'720':review?'360':'270');
 const revertPaths={road:'js/gfx/surfaces/road.js',grass:'js/gfx/veg/grass.js',tree_season:'js/gfx/veg/tree_season.js'};
 const reverts=arg('revert','').split(',').filter(Boolean);
 const syncPose=args.includes('--sync-pose');
@@ -26,6 +31,8 @@ const server=http.createServer((req,res)=>{
  if(!f.startsWith(root+'/')){res.writeHead(403).end();return;}
  if(rel==='/js/gfx/surfaces/xb6f_base_road.js')f=path.join(baseRoot,'js/gfx/surfaces/road.js');
  if(rel==='/js/gfx/surfaces/xb6f_base_data.js')f=path.join(baseRoot,'js/gfx/surfaces/surface_data.js');
+ if(rel==='/js/gfx/veg/xb6f_base_grass.js')f=path.join(baseRoot,'js/gfx/veg/grass.js');
+ if(rel==='/js/xb6f_base_petals.js')f=path.join(baseRoot,'js/petals.js');
  for(const key of reverts)if(rel==='/'+revertPaths[key])f=path.join(baseRoot,revertPaths[key]);
  if(rel.startsWith('/assets_lite/'))f=path.resolve(assetRoot,'.'+rel);
  if(rel.startsWith('/assets/'))f=path.resolve(assetRoot,'.'+rel);
@@ -40,21 +47,28 @@ const server=http.createServer((req,res)=>{
  }catch{res.writeHead(404).end();}
 });
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
-const {chromium}=await import('/usr/local/lib/node_modules/playwright-core/index.mjs');
+const {chromium}=await import(PW_URL);
 let browser;
 try {
- browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage','--use-angle=swiftshader','--enable-unsafe-swiftshader','--mute-audio']});
+ browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage',...hardware?[]:['--use-angle=swiftshader','--enable-unsafe-swiftshader'],'--mute-audio']});
  const context=await browser.newContext({viewport:{width,height},deviceScaleFactor:1,serviceWorkers:'block',reducedMotion:'reduce'}),pg=await context.newPage();
  pg.setDefaultTimeout(180000);
  pg.on('pageerror',e=>{report.errors.push(e.message);save();});
  pg.on('console',m=>{if(m.type()==='error'&&!m.text().includes('404')){report.errors.push(m.text());save();}});
  pg.on('response',r=>{if(r.status()>=400&&/\.(m?js|glb)(\?|$)/.test(r.url())){report.failed.push(r.url());save();}});
+ report.compatibilityOnly=compat;
+ report.qaShaderOverrides=compat?['leaf_light.js: supply r186 shadowIntensity','street/materials.js: select vColor.rgb for emissive vec3']:[];
+ if(compat){
+  await pg.route('**/js/gfx/veg/leaf_light.js',route=>route.fulfill({contentType:'text/javascript',body:fs.readFileSync(path.join(root,'js/gfx/veg/leaf_light.js'),'utf8').replace('directionalLightShadows[0].shadowMapSize,','directionalLightShadows[0].shadowMapSize, directionalLightShadows[0].shadowIntensity,')}));
+  await pg.route('**/js/gfx/street/materials.js',route=>route.fulfill({contentType:'text/javascript',body:fs.readFileSync(path.join(root,'js/gfx/street/materials.js'),'utf8').replace('totalEmissiveRadiance *= vColor;','totalEmissiveRadiance *= vColor.rgb;')}));
+ }
  // Freeze simulation dt before boot; retain the real scheduling clock until
  // async loading finishes. This is a QA route override, never product code.
  await pg.route('**/js/main.js',async route=>{
   const s=fs.readFileSync(path.join(root,'js/main.js'),'utf8');
   if(!s.includes('const rawDt = Math.min(clock.getDelta(), 0.25);'))throw Error('main dt anchor');
   let body=s.replace('const rawDt = Math.min(clock.getDelta(), 0.25);','const rawDt = 0;');
+  if(followup&&(only.split(',').includes('far')||only==='all'))body='import {ROADS_DT as __xbRoads} from "./mapdata.js";\n'+body.replace('world.freezeStatic(!WEAK_GPU);',`window.__xbSightlines=(${roadSightlines.toString()})(THREE,scene,world,__xbRoads,groundHeightNoDeck);\nworld.freezeStatic(!WEAK_GPU);`);
   body=body.replace('world.freezeStatic(!WEAK_GPU);',`
     scene.updateMatrixWorld(true);
     window.__xb6fPavingOracle=[[-280,150],[-280,166],[-278,180],[-272,184],[-100,137],[-90,135],[-120,141]].map(([x,z])=>{
@@ -91,6 +105,9 @@ try {
  report.assetsReady=await pg.evaluate(async()=>{const a=await import('/js/assets.js');return {load:a.assetLoadStats(),lod:a.assetLodStats()};});
  await pg.waitForTimeout(12000);
  report.actual=await pg.evaluate(()=>({tier:__hp.tier,gpu:__hp.gpu,trees:__hp.world.trees.recs.length,diag:__hp.diag(),horizon:__hp.horizonCity?.stats(),pavingOracle:window.__xb6fPavingOracle}));save();
+ report.hardwareProof=!/SwiftShader|llvmpipe|software|Subzero/i.test(report.actual.gpu);
+ report.note=report.hardwareProof?'Hardware renderer; functional/visual evidence only. Asset fallbacks are logged.':'SwiftShader functional evidence only; no real-GPU or performance claim. Asset fallbacks are logged.';
+ if(hardware&&!report.hardwareProof)throw Error('Hardware requested but renderer is software: '+report.actual.gpu);
  await pg.evaluate(()=>{
   __xb6f.pause();for(const animation of document.getAnimations())animation.pause();
   const style=document.createElement('style');style.textContent='body>*:not(canvas){visibility:hidden!important}canvas{visibility:visible!important}';document.head.append(style);
@@ -104,6 +121,7 @@ try {
   if(v.time!==undefined){hp.setTime(v.time/24);hp.weather.force(v.weather||'clear',true);hp.weather.update();hp.weather.visuals(hp.camera);const sky=hp.dayNight.update(0,hp.pState.pos,hp.camera);hp.world.lechanLighting?.update(sky.night,hp.weather.current.precipitation);hp.world.updateDynMatrices();}
   if(v.preview){hp.gfx.veg.preview(v.preview);hp.world.trees.gfx2.state.flush();}
   let camera=hp.camera;
+  if(v.fov!==undefined)camera.fov=v.fov;
   // Horizon readiness may change the main camera's far plane asynchronously.
   // Pin the entire projection as well as the pose for byte comparisons.
   camera.near=.3;camera.far=2600;camera.updateProjectionMatrix();
@@ -121,7 +139,7 @@ try {
   let b='';for(let i=0;i<a.length;i+=8192)b+=String.fromCharCode(...a.subarray(i,i+8192));
   return {rgba:btoa(b),camera:{position:camera.position.toArray(),quaternion:camera.quaternion.toArray(),projection:camera.projectionMatrix.toArray()},veg:hp.world.trees.gfx2?.stats()};
  },{...v,review});}
- async function shot(v){await render(v);const r=await render(v);const png=await pg.evaluate(()=>document.getElementById('scene').toDataURL('image/png').split(',')[1]);fs.writeFileSync(path.join(out,v.id+'.png'),Buffer.from(png,'base64'));report.shots.push({...v,camera:r.camera,veg:r.veg});save();}
+ async function shot(v){await render(v);const r=await render(v);const png=await pg.evaluate(()=>document.getElementById('scene').toDataURL('image/png').split(',')[1]);fs.writeFileSync(path.join(out,v.id+'.png'),Buffer.from(png,'base64'));if(followup)fs.writeFileSync(path.join(out,v.id+'.rgba.gz'),gzipSync(Buffer.from(r.rgba,'base64')));report.shots.push({...v,camera:r.camera,veg:r.veg});save();return r;}
  if(!review){
   const requested=arg('views','').split(',').filter(Boolean),allViews=JSON.parse(fs.readFileSync(path.join(root,'tools/qa/views_std.json')));
   if(requested.some(id=>!allViews.some(v=>v.id===id)))throw Error('unknown --views name');
@@ -145,6 +163,8 @@ try {
    report.mismatching=report.comparison.filter(v=>v.delta.pixels).map(v=>v.id);
    report.identity=report.mismatching.length===0;
   }
+ }else if(followup){
+  await runFollowup({pg,shot,render,out,report,save,only});
  }else{
   const tree=await pg.evaluate(()=>__hp.world.trees.recs.filter(r=>r.sp===2).sort((a,b)=>Math.hypot(a.x+234,a.z-166)-Math.hypot(b.x+234,b.z-166))[0]);
   report.phuong=tree;save();
@@ -200,6 +220,7 @@ try {
  });
  report.assetErrors=await pg.evaluate(()=>{const m=new Map();for(const r of __hp.assetFetchLog?.()||[])m.set(r.url,r);return [...m.values()].filter(r=>r.error);});
  report.pass=!report.errors.length&&!report.failed.length&&!report.assetErrors.length&&(report.identity??true);save();if(!report.pass)process.exitCode=1;
+ if(followup){report.acceptancePass=report.pass&&report.hardwareProof&&!compat;save();}
 }catch(e){report.fatal=e.stack;save();process.exitCode=1;}
 finally{await browser?.close();server.close();}
 function compare(a,b){let pixels=0;const max=[0,0,0,0];for(let i=0;i<a.length;i+=4){let diff=false;for(let k=0;k<4;k++){const d=Math.abs(a[i+k]-b[i+k]);max[k]=Math.max(max[k],d);diff||=d>0;}pixels+=+diff;}return {pixels,max};}

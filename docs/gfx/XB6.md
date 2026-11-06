@@ -71,6 +71,8 @@ Grass is capped at 108,000 / 48,000 submitted triangles. With the 12,000-triangl
 
 XB6FFU uses linear vertex colours from the lawn token's typical dark green `#58743A` at each blade root to its lighter yellow-green `#7A9452` at the tip. The material stays white to preserve those token albedos; seasonal dry-tip shading still applies.
 
+XB6FFUFU gives both crossed cards upward normals `(0,1,0)` and undoes the DoubleSide fragment normal flip for this tuft volume. The paired 2 m crop removes the dark back-facing blades without changing the token colours, sampler or card topology. Airborne phượng petals use the original procedural alpha silhouette in `veg/petals.js`, a `#D9442A` → `#E2623E` gradient and a 9 × 5.5 cm card with deterministic size/aspect variation. They retain the existing calendar, falling motion and three matrix buffers.
+
 Litter uses one five-cell procedural atlas, `round(litter*6)` placements within .9 crown radius, and a 60% kerb bias where a kerb exists. Street litter fades by 40% at 05:00–06:00 game time, then recovers visually through the day; park records keep their litter. Bàng red leaves, both flower petals, leaflets and pods share the same mesh.
 
 ## Water and surface seams
@@ -81,7 +83,7 @@ Litter uses one five-cell procedural atlas, `round(litter*6)` placements within 
 
 Puddles use procedural world noise, class eligibility, gutter weight 1 within .6 m tapering to .3 at 3 m, and accumulated fill. On this base E3 overloads ribbon-road `aSurf.w` with lane count; gutter distance there is recovered from half-width minus lateral UV. Soil puddles use a brown tint. The original cell structure and draw calls remain.
 
-The owner-requested `xd6_wet.json` override `xb6fT3Asphalt` now uses wet albedo multiplier .88, specular .08, puddle contrast .9 and wider noise edges [.46, .70]. Only T3 asphalt uses these edges; the shared one-argument mask keeps [.54, .78] for other surfaces/profiles. Its generated runtime data comes exclusively from `tools/gfx/xb6_data.mjs`.
+The owner-requested `xd6_wet.json` override `xb6fT3Asphalt` now uses wet albedo multiplier .88, specular .13, puddle albedo .03, contrast 1.0 and noise edges [.40, .62] at a 5 m scale. Wider low points, a puddle-only .32 Phong coat approximation, stronger sky/lamp terms and a dim blue night-sky reflection make the pools visible at night. Paint exclusion and eligibility/fill masks still gate the coat. Only T3 asphalt uses these overrides; the shared one-argument mask keeps [.54, .78] for other surfaces/profiles. Its generated runtime data comes exclusively from `tools/gfx/xb6_data.mjs`.
 
 `createWetInput()` / singleton `wetInput()` provide `update(realSeconds, optionalInputs)`, `stepAt(seconds)` and `state() → {wetness, rain, puddleFill}`. The read-only weather uniforms supply current wetness/rain. Showers fill over 480 s, drizzle approaches .35 over 1,500 s, and dry weather drains over 1,500 s. Class drying multipliers are exposed as data; the shared weather source still controls wetness. XB4d replaces this provisional source later.
 
@@ -98,3 +100,5 @@ Measured in this container: paired T3 main calls +1…+2, T1 +0, shadow calls +0
 XB6F validation: 27 targeted tests pass, including three new regressions that fail on the supplied XB6 snapshot. Six flag-off shader hashes remain unchanged. Controlled 24-view RGBA comparison matches 22 views; cam_high_center and game_6 still differ. Full results, exact design-row conflicts, missing upstream history, and NO-GO status are in the XB6F sections of docs/XB6_REPORT.md.
 
 The subsequent XB6FFU work, supplied baseline limits and fresh evidence are recorded in [XB6FFU_REPORT.md](../XB6FFU_REPORT.md). XB6F's squashed history and the noibo shader re-archive are retained.
+
+XB6FFUFU visual cases run via `xb6f_review.mjs --mode review --followup --base-root DIR --out DIR`. `--hardware` requests 1280×720 and rejects a software renderer. The default 640×360 run is explicitly software QA. `--only wet,far,canopy` selects cases; `--compat-preexisting` is a labelled diagnostic response override, not a product shader fix. Known unmodified shader errors are recorded in [XB6FFUFU_SHADER_NOTES.md](XB6FFUFU_SHADER_NOTES.md). The far case uses road cameras 7 m high and rejects a frame unless temporarily hiding the exact tree changes red crown pixels within bounds computed from its actual `lift`/`cs` fields.

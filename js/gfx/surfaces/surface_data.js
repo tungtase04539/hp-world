@@ -709,12 +709,24 @@ export const SURFACE_DATA = freeze({
   },
   "xb6fT3Asphalt": {
     "wetAlbedoMul": 0.88,
-    "wetSpecular": 0.08,
-    "puddleAlbedo": 0.008,
-    "puddleContrast": 0.9,
+    "wetSpecular": 0.13,
+    "puddleAlbedo": 0.03,
+    "puddleContrast": 1,
     "puddleMaskEdges": [
-      0.46,
-      0.7
-    ]
+      0.4,
+      0.62
+    ],
+    "puddleScale": 5,
+    "lowPointSpread": 1.6,
+    "lowPointFloor": 0.2,
+    "puddleClearcoat": 0.32,
+    "skyReflection": 0.82,
+    "skyGain": 1.35,
+    "nightSkyReflection": [
+      0.045,
+      0.06,
+      0.085
+    ],
+    "lampReflection": 0.44
   }
 });
