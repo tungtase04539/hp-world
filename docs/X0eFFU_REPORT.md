@@ -52,7 +52,7 @@ Host Claude phải xem 88 PNG và viết `{ "<id>": { "by": "Claude Design", "at
 
 Không có rule làm phẳng cutout. Grille là `kind:mat`, `class:door.shutter`, `alphaFromDark:true`, height strength 0.8, normal strength 0.8, roughness range 0.35–0.55. Nó đi qua high-pass height → Sobel normal → AO → roughness như material thường.
 
-Ảnh contact tái lập đã được xem trực tiếp: relief của normal/roughness nhẹ, không phẳng. [grille_channels.json](/work/evidence/x0effu/grille_channels.json) đo FULL 1024²: normal X **111–145 (35 giá trị)**, Y **114–142 (29)**, roughness **86–108 (23)**, AO **160–255 (96)**. Chỉ **18.5439%** normal XY đúng (128,128); 75.5069% nằm trong ±1 byte quanh (128,128). Kết quả không xác nhận giả thiết đồng nhất (128,128,255)/roughness phẳng; không tìm thấy lỗi height derivation. Không sửa texproc hoặc rules. Contact: [grille](/work/evidence/x0effu/out/contacts/xd5_door_grille_folding_a.png).
+Ảnh contact tái lập đã được xem trực tiếp: relief của normal/roughness có nhưng quá yếu để đọc được (swatch normal gần như xanh phẳng, roughness xám phẳng); đạo hàm đúng, không lỗi. [grille_channels.json](/work/evidence/x0effu/grille_channels.json) đo FULL 1024²: normal X **111–145 (35 giá trị)**, Y **114–142 (29)**, roughness **86–108 (23)**, AO **160–255 (96)**. Chỉ **18.5439%** normal XY đúng (128,128); 75.5069% nằm trong ±1 byte quanh (128,128). Kết quả không xác nhận giả thiết đồng nhất (128,128,255)/roughness phẳng; không tìm thấy lỗi height derivation. Không sửa texproc hoặc rules. Contact: [grille](/work/evidence/x0effu/out/contacts/xd5_door_grille_folding_a.png).
 
 ## sharp và kiểm thử
 
@@ -74,3 +74,5 @@ Mã cuối khi mô phỏng thiếu sharp: **12 PASS / 0 FAIL / 6 skip**, log `te
 Kiểm phạm vi/API: **PROVIDES X0eF 14/14**, [provides.txt](/work/evidence/x0effu/provides.txt). [audit.json](/work/evidence/x0effu/audit.json) kiểm hash runtime/rules/vendor pin không đổi, KNOWLEDGE giữ toàn bộ prefix gốc và chỉ nối một mục `## X0eFFU`, 20/20 ca đúng format/size/mip/bytes. Diff chỉ có **8 tệp** thuộc allowlist (QA, hai test, hai docs, KNOWLEDGE); không đổi ingest adapter vì hợp đồng đã đúng. `git diff --check` đạt; diff stat được lưu ngoài repo trong `diff-stat.txt`. Không sửa/xuất asset, không thêm dependency hay symlink.
 
 STATUS: PARTIAL — hoàn tất phân tích/tolerance và kiểm thử trong phạm vi; 7 gate RGBA45 vẫn FAIL, 88 visual-check nguồn và trace request cần host xử lý trước nghiệm thu/publish.
+
+**Kết luận nghệ thuật (duyệt X0eFFU):** đạo hàm đúng, nhưng độ nổi quá yếu ở strength 0.8 cho `door.shutter`. Việc nâng strength normal và dải roughness cho `door.shutter` và trim cutout chuyển cho XB3 (không sửa `tex_rules.json` ở đây). Chưa đo std normal theo lớp cho `trim_civic`/stucco (thiếu PNG stucco trong tệp đính kèm) — giao X0eFFUFU.
