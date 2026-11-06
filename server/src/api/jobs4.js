@@ -11,7 +11,7 @@ export async function register(app, opts = {}) {
   const service = name => app.has(name) ? app.get(name) : null;
   const tables = opts.tables ?? Object.fromEntries(['economy','ranks','jobs'].map(name =>
     [name, JSON.parse(fs.readFileSync(new URL(`../../../content/v2/${name}.json`, import.meta.url), 'utf8'))]));
-  const jobs = createJobs4({db: app.db, tables, plugins: opts.plugins ?? [], bus: opts.bus ?? v2bus,
+  const jobs = createJobs4({db: app.db, tables, plugins: opts.plugins ?? [], policies: opts.policies ?? {}, bus: opts.bus ?? v2bus,
     flags: opts.flags ?? {}, now: () => app.nowMs?.() ?? Date.now(),
     authority: {context: id => service('quest3Authority')?.context(id), sessionOf: id => service('social')?.sessionOf(id)},
     playtime: {usedTodayS: id => service('playtime')?.usedTodayS(id)}});

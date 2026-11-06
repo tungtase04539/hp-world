@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
-import { roleShares, groupOutcome } from '../../../../js/shared/v2/jobs/host.js';
+import { roleShares, groupOutcome, trustedContext } from '../../../../js/shared/v2/jobs/host.js';
 import { jobRankState } from '../../../../js/shared/v2/jobs/rank.js';
-import { lockAccounts, expireTasks, assertWorkSlot, seedLegacyXp, eligibleContext, allowedNow, fail, validateIntent } from './task.js';
+import { lockAccounts, expireTasks, assertWorkSlot, applyAcceptPolicy, seedLegacyXp, eligibleContext, allowedNow, fail, validateIntent } from './task.js';
 import { serverSeed, issueTask, offerView } from './offers.js';
 import { verifyTask } from './verify.js';
 import { settlementContext, payTask, emitCompletion } from './pay.js';
@@ -113,6 +113,8 @@ export function createGroups(engine) {
         await q.query("UPDATE v2_jobs4_task SET status='cancelled',revision=revision+1 WHERE account_id=$1 AND job_id=$2 AND status='offered'", [id, group.job_id]);
         const offer = await issueTask(engine, q, id, group.job_id, rank, ctx, at, {id: group.id, role: member.role, seed: Number(group.seed)});
         if (offer.ok === false) fail(offer.code ?? 'not_eligible');
+        await applyAcceptPolicy(engine, q, {account: id, taskId: offer.taskId, jobId: group.job_id, rank, role: member.role,
+          groupId: group.id, reqId: body.reqId, acceptedAt: at, expiresAt: at + 20 * 60000, task: offer.task, ctx: trustedContext(ctx)});
         await q.query("UPDATE v2_jobs4_task SET status='accepted',accepted_at=$3,expires_at=$4,played_minutes_start=$5,revision=revision+1 WHERE account_id=$1 AND task_id=$2", [id, offer.taskId, new Date(at), new Date(at + 20 * 60000), ctx.playedMinutesToday]);
         await q.query('UPDATE v2_jobs4_group_member SET task_id=$3 WHERE group_id=$1 AND account_id=$2', [group.id, id, offer.taskId]);
         tasks.push({accountId: id, ...offer, status: 'accepted', acceptedAt: at, expiresAt: at + 20 * 60000});

@@ -1,5 +1,5 @@
 import { assertSoloStore } from '../../shared/v2/index.js';
-import { createJobHost, settle } from '../../shared/v2/jobs/host.js';
+import { createJobHost, settle, trustedContext } from '../../shared/v2/jobs/host.js';
 import { jobRankState, jobOfferable, shiftWindowOpen, shiftModifiers } from '../../shared/v2/jobs/rank.js';
 import { normalizeLog, logLimits, eventsHash, idleGapMs } from '../../shared/v2/jobs/score_util.js';
 import { gameTime, vnDay } from '../../shared/v2/clock.js';
@@ -13,9 +13,25 @@ const request = (body, keys) => {
 };
 const ageMs = (ctx, at) => { const created = new Date(ctx.accountCreatedAt ?? at).getTime(); return Number.isFinite(created) ? Math.max(0, at - created) : 0; };
 
-export const createSoloJobs4 = Object.freeze(({store, tables, plugins = [], now, rng, onEvent, flags = {}} = {}) => {
+export const createSoloJobs4 = Object.freeze(({store, tables, plugins = [], policies = {}, now, rng, onEvent, flags = {}} = {}) => {
   if (assertSoloStore(store) !== true || typeof now !== 'function' || typeof rng !== 'function') throw TypeError('jobs4_solo_dependencies');
   const host = createJobHost({tables, plugins});
+  const plain = value => value !== null && typeof value === 'object' && [Object.prototype, null].includes(Object.getPrototypeOf(value));
+  if (!plain(policies)) throw TypeError('jobs4_policy_unknown');
+  const copy = Object.create(null);
+  for (const id of Reflect.ownKeys(policies)) {
+    const policy = policies[id];
+    if (!host.jobIds.includes(id) || !plain(policy) || Reflect.ownKeys(policy).some(key => !['offerContext','accept'].includes(key))) throw TypeError('jobs4_policy_unknown');
+    const hooks = Object.fromEntries(Reflect.ownKeys(policy).map(key => [key, policy[key]]));
+    if (Object.values(hooks).some(hook => typeof hook !== 'function')) throw TypeError('jobs4_policy_invalid');
+    copy[id] = Object.freeze(hooks);
+  }
+  for (const id of host.jobIds) if (host.requiresAcceptPolicy(id) && !copy[id]?.accept) throw TypeError('jobs4_policy_missing');
+  policies = Object.freeze(copy);
+  const synchronous = result => {
+    if (typeof result?.then === 'function') { Promise.resolve(result).catch(() => {}); fail('policy_async', 500); }
+    return result;
+  };
   const clock = () => Math.floor(now());
   const key = account => {
     if (typeof account !== 'string' || !/^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$/.test(account)) fail('bad_request', 400);
@@ -45,7 +61,26 @@ export const createSoloJobs4 = Object.freeze(({store, tables, plugins = [], now,
         if (!existing) {
           const random = rng(); if (!Number.isFinite(random) || random < 0 || random >= 1) fail('invalid_rng', 503);
           const time = gameTime(at), seed = Math.floor(random * 0x100000000);
-          const offer = host.makeOffer({jobId: job.id, seed, rank: rank.rank, ctx: {...ctx, gameHour: time.hour + time.minute / 60}});
+          const hook = policies[job.id]?.offerContext;
+          let extra = {};
+          if (hook) {
+            try {
+              extra = hook(q, freezeData({account, jobId: job.id, rank: rank.rank, role: null, groupId: null, at, ctx: trustedContext(ctx)}));
+            } catch (error) {
+              if (typeof error?.status !== 'number') throw error;
+              result.push({jobId: job.id, name: job.name, ...rank, available: false,
+                reason: typeof error.message === 'string' && /^[a-z][a-z0-9_]{0,47}$/.test(error.message) ? error.message : 'offer_context_unavailable'});
+              continue;
+            }
+            synchronous(extra);
+            try {
+              if (!plain(extra)) throw Error('offer_context_invalid');
+              if (new TextEncoder().encode(JSON.stringify(extra)).length > 8192) throw Error('offer_context_invalid');
+              extra = structuredClone(extra);
+            } catch { result.push({jobId: job.id, name: job.name, ...rank, available: false, reason: 'offer_context_invalid'}); continue; }
+          }
+          const {gameHour: ignoredHour, role: ignoredRole, groupId: ignoredGroup, ...rest} = extra;
+          const offer = host.makeOffer({jobId: job.id, seed, rank: rank.rank, ctx: {...ctx, ...rest, gameHour: time.hour + time.minute / 60}});
           if (offer.ok === false) { result.push({jobId: job.id, name: job.name, ...rank, available: false, reason: offer.code}); continue; }
           const serial = (++state.serial).toString(16).padStart(12, '0'), prefix = seed.toString(16).padStart(8, '0');
           existing = {...offer, taskId: `j4:${prefix}-0000-4000-8000-${serial}`, status: 'offered', revision: 0,
@@ -67,6 +102,10 @@ export const createSoloJobs4 = Object.freeze(({store, tables, plugins = [], now,
       if (!task || !open(task.jobId, task.rank, at) || task.expiresAt <= at) fail('not_eligible');
       if (task.status === 'accepted') return freezeData({taskId: task.taskId, accepted: true, revision: task.revision, acceptedAt: task.acceptedAt});
       if (task.status !== 'offered' || state.tasks.some(t => t.status === 'accepted') || ctx.legacyJobAccepted === true) fail('not_eligible');
+      const hook = policies[task.jobId]?.accept;
+      if (hook) synchronous(hook(q, freezeData(structuredClone({account, taskId: task.taskId, jobId: task.jobId, rank: task.rank,
+        role: host.plugin(task.jobId).roles[0], groupId: null, reqId: body.reqId ?? null, acceptedAt: at, expiresAt: at + 20 * 60000,
+        task: task.task, ctx: trustedContext(ctx)}))));
       task.status = 'accepted'; task.acceptedAt = at; task.expiresAt = at + 20 * 60000; task.revision++;
       task.playedMinutesAtStart = ctx.playedMinutesToday ?? 0;
       const time = gameTime(at);

@@ -2,6 +2,8 @@ import { randomUUID, randomBytes } from 'node:crypto';
 import { jobRankState, jobOfferable, shiftModifiers } from '../../../../js/shared/v2/jobs/rank.js';
 import { gameTime } from '../../../../js/shared/v2/clock.js';
 import { lockAccounts, expireTasks, seedLegacyXp, allowedNow } from './task.js';
+import { freezeData } from '../../../../js/shared/v2/econ.js';
+import { trustedContext } from '../../../../js/shared/v2/jobs/host.js';
 
 export const serverSeed = () => randomBytes(4).readUInt32LE(0);
 export function offerView(row, extra = {}) {
@@ -13,7 +15,23 @@ export function offerView(row, extra = {}) {
 export async function issueTask(engine, q, account, jobId, rank, ctx, at, group = null) {
   const seed = group?.seed ?? serverSeed();
   const time = gameTime(at);
-  const offer = engine.host.makeOffer({jobId, seed, rank, ctx: {...ctx, gameHour: time.hour + time.minute / 60,
+  const hook = engine.policies?.[jobId]?.offerContext;
+  let extra = {};
+  if (hook) {
+    try {
+      extra = await hook(q, freezeData({account, jobId, rank, role: group?.role ?? null, groupId: group?.id ?? null, at, ctx: trustedContext(ctx)}));
+    } catch (error) {
+      if (typeof error?.status !== 'number') throw error;
+      return {ok: false, code: typeof error.message === 'string' && /^[a-z][a-z0-9_]{0,47}$/.test(error.message) ? error.message : 'offer_context_unavailable'};
+    }
+    try {
+      if (!extra || typeof extra !== 'object' || ![Object.prototype, null].includes(Object.getPrototypeOf(extra))) return {ok: false, code: 'offer_context_invalid'};
+      if (new TextEncoder().encode(JSON.stringify(extra)).length > 8192) return {ok: false, code: 'offer_context_invalid'};
+      extra = structuredClone(extra);
+    } catch { return {ok: false, code: 'offer_context_invalid'}; }
+  }
+  const {gameHour: ignoredHour, role: ignoredRole, groupId: ignoredGroup, ...rest} = extra;
+  const offer = engine.host.makeOffer({jobId, seed, rank, ctx: {...ctx, ...rest, gameHour: time.hour + time.minute / 60,
     ...(group ? {role: group.role, groupId: group.id} : {})}});
   if (offer.ok === false) return offer;
   const modifiers = shiftModifiers(engine.tables, {jobId, gameHour: time.hour + time.minute / 60, weather: ctx.weather});
