@@ -5,7 +5,7 @@ export function leafLightGLSL(profile) {
   const shadow=['T3','T2'].includes(profile)?`
     #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0
       xbShadow = getShadow(directionalShadowMap[0], directionalLightShadows[0].shadowMapSize,
-        directionalLightShadows[0].shadowBias, directionalLightShadows[0].shadowRadius, vDirectionalShadowCoord[0]);
+        directionalLightShadows[0].shadowIntensity, directionalLightShadows[0].shadowBias, directionalLightShadows[0].shadowRadius, vDirectionalShadowCoord[0]);
     #endif` : '';
   const vec=a=>'vec3('+a.map(x=>Number(x).toFixed(3)).join(',')+')';
   return `#include <lights_fragment_end>

@@ -12596,3 +12596,9 @@ Residency toàn 44056 core, 39 standard/d13 + 8 golden; capacity maximum từng 
 | T0 | 0 / 120.0 | 0 / 400000 | 0 |
 
 - Cost chỉ LOD0, analytic live/cached shadow và47 views; thiếu heading dùng full-circle upper bound. T0 không có SHARES, so total. Không dùng SwiftShader cho FPS/timing/colour. Probe programs XB3+emit=8/8/8/5/4; T2M cần phối hợp headroom các gói khác. D3 textures67 ảnh, F789 art/atlas crops, missing inherited palette/tint policies cần DESIGN/X0e/XB3; chưa chứng minh X13 nhìn thấy chỉ bằng token fallback. Không clone material để chữa batch.
+
+
+## FIX1 (2026-11-06)
+
+- Three r186: mọi overload `getShadow` nhận sáu đối số, `shadowIntensity` thứ ba, trước bias/radius/coord. `vColor` là vec4; chunk emissive vec3 phải chọn `.rgb`. Guard `tests/gfx_r186_glsl.test.mjs` đọc chữ ký vendored, đếm đối số có ngoặc lồng qua T3/T2/T2M/T1/T0 và kiểm shader street sau `onBeforeCompile`. Compatibility override của xb6f chỉ áp dụng khi nguồn chưa có bản sửa; nguồn FIX1 giữ `qaShaderOverrides: []`.
+- QA xe nâng G3b: `tools/qa/g3b_framing.mjs` thu canvas/HUD thành work rect px+NDC, xử lý thanh phủ trọn một trục trước rồi theo thứ tự trên/xuống, phân loại theo mép gần tâm overlay nhất trong NDC của vùng còn lại; controls đã bị hint loại khỏi vùng không cắt thêm cạnh thứ hai. Fit camera giải trực tiếp các bất đẳng thức perspective của tám góc Box3 để tìm khoảng cách và offset điểm nhìn, giữ hướng follow/place và FOV; margin fit 0,04 và check 0,02. Chỉ sân QA dùng kỹ thuật này; camera game thuộc host/G14. Node guard `tests/v2/g3b_framing.test.mjs` đối chiếu phép chiếu Three độc lập, đủ ba aspect/slot, overlay nằm giữa canvas, margin và góc sau camera.
