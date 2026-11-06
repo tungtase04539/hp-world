@@ -533,6 +533,6 @@ stall queue zone, front/cart zones k1–k8 matching their ID prefix, per-zone fr
 counts and total stalls within table limits, and a valid ownership state.
 The `{id, kind, zone}` lot schema and G8/R1 row ownership remain unchanged.
 
-JOB_DAILY_CAP_SOURCES: job_wage, job4_wage, shop4_counter
+JOB_DAILY_CAP_SOURCES: job_wage, job4_wage, shop4_counter, svc_wage, talent_role_wage
 JOB_DAILY_CAP_QUEST_KEY: quest:<accountId>:v2vp.%
 earnedToday for shiftPay/counterShiftPay/taskPay = sum of today's (VN day, G0 vnDay, [00:00 +07:00, +24 h)) wallet_ledger rows of the account with amount > 0 and (source in JOB_DAILY_CAP_SOURCES, or source = 'quest' and idempotency_key LIKE JOB_DAILY_CAP_QUEST_KEY with the account id substituted). job_wage = jobs3, job4_wage = G2, shop4_counter = G8 counter shifts, v2vp quest receipts = G18a street tasks. Each package keeps a frozen copy and a test comparing it with these lines.

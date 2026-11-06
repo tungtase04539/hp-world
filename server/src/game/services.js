@@ -135,8 +135,8 @@ export function createServices({db,tables,now=Date.now,passive,ledger,sessions,s
     return job?.legacyId?(await q.one('SELECT level FROM job_levels WHERE account_id=$1 AND job_id=$2',[order.seller_id,job.legacyId]))?.level||1:1;
   }
   async function counters(q,order,at){
-    const day=vnDay(at),start=new Date(`${day}T00:00:00+07:00`);
-    const earnedToday=Number((await q.one("SELECT COALESCE(sum(amount),0) AS n FROM wallet_ledger WHERE account_id=$1 AND source IN ('job_wage','job4_wage','svc_wage') AND amount>0 AND created_at>=$2 AND created_at<=$3",[order.seller_id,start,new Date(at)])).n);
+    const day=vnDay(at),start=new Date(`${day}T00:00:00+07:00`),end=new Date(start.getTime()+86400000);
+    const earnedToday=Number((await q.one("SELECT COALESCE(sum(amount),0) AS n FROM wallet_ledger WHERE account_id=$1 AND (source IN ('job_wage','job4_wage','shop4_counter','svc_wage','talent_role_wage') OR source='quest' AND idempotency_key LIKE $4) AND amount>0 AND created_at>=$2 AND created_at<$3",[order.seller_id,start,end,`quest:${order.seller_id}:v2vp.%`])).n);
     let minutesWorkedToday=Number((await q.one('SELECT COALESCE(sum(l.seconds),0)/60.0 AS n FROM v2_service_log l JOIN v2_service_order o ON o.id=l.order_id WHERE l.seller_id=$1 AND l.vn_day=$2 AND l.counted AND o.job_id=$3',[order.seller_id,day,order.job_id])).n);
     // G2 active time only; finished_at assigns the shift to its Vietnamese day.
     if((await q.one("SELECT to_regclass('v2_jobs4_task') AS name")).name){

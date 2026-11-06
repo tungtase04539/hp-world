@@ -6,7 +6,7 @@ import { jobRankState } from '../../../../js/shared/v2/jobs/rank.js';
 import { isMinor } from '../../../../js/shared/safety.js';
 import { seedLegacyXp } from './task.js';
 
-export const JOB_DAILY_CAP_SOURCES = Object.freeze(['job_wage', 'job4_wage', 'shop4_counter']);
+export const JOB_DAILY_CAP_SOURCES = Object.freeze(['job_wage', 'job4_wage', 'shop4_counter', 'svc_wage', 'talent_role_wage']);
 export const JOB_DAILY_CAP_QUEST_KEY = 'quest:<accountId>:v2vp.%';
 export const JOB_DAILY_CAP_CONTRACT = Object.freeze([
   'JOB_DAILY_CAP_SOURCES: ' + JOB_DAILY_CAP_SOURCES.join(', '),

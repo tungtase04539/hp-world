@@ -97,7 +97,7 @@ import {claimLot,queueJoin,queueOffer,queueRespond,queuePosition,releaseLot,cart
 import {vnDay} from './clock.js';
 import {validId} from './ids.js';
 import {pairAllowed,servicePay} from './services.js';
-export const JOB_DAILY_CAP_SOURCES = freezeData(['job_wage','job4_wage','shop4_counter']);
+export const JOB_DAILY_CAP_SOURCES = freezeData(['job_wage','job4_wage','shop4_counter','svc_wage','talent_role_wage']);
 export const JOB_DAILY_CAP_QUEST_KEY = 'quest:<accountId>:v2vp.%';
 export const jobEarnedToday = ruleFunction((rows,accountId,now)=>{
  if(!Array.isArray(rows)||typeof vnDay(now)!=='string')return 0;

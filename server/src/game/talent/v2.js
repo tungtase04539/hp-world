@@ -153,10 +153,8 @@ export function createRoleWage({economy,ledger,authority,now=Date.now,tables}={}
   const xp=await q.one('SELECT xp,level FROM v2_job_xp WHERE account_id=$1 AND job_id=$2',[id,jobId])??await seedLegacyXpSql(q,id,jobId,tables,at);
   const rank=rankOf(Number(xp.level),{hasVenue:context.venues?.includes(jobId)===true,rankCap:job.rankCap});
   const h=await history(q,id,jobId,at);
-  const start=new Date(vnDay(at)+'T00:00:00+07:00'),end=new Date(start.getTime()+86400000);
-  const own=await q.one("SELECT COALESCE(sum(amount),0) AS amount FROM wallet_ledger WHERE account_id=$1 AND source='talent_role_wage' AND amount>0 AND created_at>=$2 AND created_at<$3",[id,start,end]);
   const money=shiftPay(economy,{rank,seconds:Math.min((slot.to_ms-slot.from_ms)/1000,job.shiftMinutes[1]*60),quality:1,
-   modifiers:[],groupRealPlayers:1,minutesWorkedToday:h.minutesWorkedToday,earnedToday:h.earnedToday+Number(own.amount),
+   modifiers:[],groupRealPlayers:1,minutesWorkedToday:h.minutesWorkedToday,earnedToday:h.earnedToday,
    dailyCap:dailyCap(economy,Math.max(0,at-timeOf(account.created_at))),afkMs:context.jobIdleMs??0});
   if(!(money>0))return zero;
   await ledger(q,id,key,'talent_role_wage',money,jobId,'income');
