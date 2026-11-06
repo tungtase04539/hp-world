@@ -12820,3 +12820,9 @@ giờ/gió (delta0). Bãi Cấm cả hai đều walkers0/npc4.active0; diag khô
 - Fixture E1b thật cho max heading 0,066418 rad/update 50 ms qua reversal, không xác nhận giả thuyết heading giật >0,5 rad. Giữ assertion không được xác nhận dưới TODO/skip, không coi đây là red/green sửa P. Các release dẫn tới reversal có cửa sổ đứng yên <=0,25 s; toàn bộ 106 release sau >60 s đã có crossing/mouthCross, không đủ I-P2.
 - P-y proof-only: y=undefined là sentinel cũ, không clamp. Test đi qua retirement/update/instance thật, bộ lọc + cleanup NPC4 thật, producer STATE và encode/decode thật; cap recycle tạo identity mới với y hữu hạn. Dormant không vẽ, không vào NPC4 hay payload vị trí gameplay.
 - NPC4 dùng cùng agent.x/z cho eligibility và render; riderSkin bỏ instance walker. Không nhận một thay đổi chỉ ở instance fallback là cải thiện render mặc định; authoritative seam phải được chứng minh trước. Chi tiết, lỗi chẩn đoán giữ nguyên và giới hạn gate: docs/CD12Rb_REPORT.md; không release/push/deploy.
+
+## CD12Rc (2026-11-06)
+
+- R NO_CANDIDATE: attachment prior chỉ có README, thiếu index/source manifests/provenance J/P bắt buộc. Validator trả INTEGRATION_INCOMPLETE; không chứng nhận combined-input, không sửa/revert runtime của J/P và không mở candidate R. Hai marker J/P đều NO_CANDIDATE; P-y proof-only.
+- Đo mới local mouth độc lập: (-52.615391918,169.580874878), mouthS145.108116048; stopS133.809213257, stripe(-63.620920783,172.138919994), gap11.298902792m. Khoảng30.841865882m tới compound centre là metric khác. Một stripe4đỉnh/2tamgiác khớp c.stop; other75 và mọi stop khác giữ hash.
+- Test mouth mới đỏ đúng assertion trên BASE, giữ skip có lý do integration và CD12RC_REQUIRE_FIX=1 để chạy nguyên assertion; không nhận green repair. TODO140.21 của E3 và test passing other-stops giữ nguyên byte. Safe interval/predicate/probe/full/safety/CPU không được chứng nhận sau prerequisite FAIL. Xem docs/CD12Rc_REPORT.md và evidence cd12rc; không tự retry NO-GO.
