@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bàn bếp G4b</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/css/ui3/fonts.css"><link rel="stylesheet" href="/css/ui3/tokens.css"><link rel="stylesheet" href="/css/ui3/components.css">
+<link rel="stylesheet" href="/css/v2/kit.css" data-v2kit><link rel="stylesheet" href="/css/v2/food.css" data-food-css>
+<style>
+  html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#f7f0e2;color:#2a1b17;font-family:'Be Vietnam Pro',sans-serif}
+  #app,#hud,#labels,#render{position:absolute;inset:0;width:100%;height:100%}#hud,#labels{pointer-events:none}#hud .food-frame{pointer-events:none}
+  .g4b-caption{position:absolute;font-size:12px;line-height:17px;text-align:center;box-sizing:border-box;padding:2px 4px;overflow:hidden}
+  .g4b-heading{position:absolute;left:12px;top:6px;font-size:14px;font-weight:700}
+  .g4b-phin{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font-size:16px}
+  .g4b-phin .food-phin{width:96px;height:90px;border-width:3px}
+  .g4b-phin .food-phin[data-stage="giot"]::after{width:8px;height:16px}
+  .g4b-phin .food-glyph{width:24px;height:24px}
+  #app[data-grey="true"]{filter:grayscale(1)}
+</style>
+<script type="importmap">{"imports":{"three":"/lib/three.module.js","three/addons/":"/lib/jsm/"}}</script>
+</head><body><main id="app"><canvas id="render"></canvas><div id="hud"></div><div id="labels"></div></main>
+<script type="module">
+import * as THREE from 'three';
+import {createV2Kit} from '/js/ui/v2kit.js';
+import {buildFoodServing} from '/js/jobs4/food/servings.js';
+import {buildKitchenLine,checkFoodBudget} from '/js/jobs4/food/kitchen_line.js';
+import {buildRieuSurface,stageModel,rampState} from '/js/jobs4/food/stages.js';
+import {createFoodPresentation} from '/js/jobs4/food/presentation.js';
+
+// This QA page owns its scene. It is never imported by the game. Paired
+// shooters can reuse this API without editing the page or the production boot.
+const profiles=['T3','T2','T2M','T1','T0'],indices={T3:3,T2:2,T2M:2,T1:1,T0:0};
+const look=await fetch('/content/v2/jobs_food_look.json').then(r=>r.json());
+const economy=await fetch('/content/v2/economy.json').then(r=>r.json());
+const app=document.getElementById('app'),root=document.getElementById('hud'),labels=document.getElementById('labels');
+const renderer=new THREE.WebGLRenderer({canvas:document.getElementById('render'),antialias:false,preserveDrawingBuffer:true});
+renderer.setPixelRatio(1);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.setClearColor('#F7F0E2');
+const gl=renderer.getContext(),debug=gl.getExtension('WEBGL_debug_renderer_info');
+const gpu=String(debug?gl.getParameter(debug.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER));
+const actualTier=/SwiftShader|llvmpipe|software/i.test(gpu)?0:null;
+window.__hp={tier:actualTier,gpu,renderer,isolatedStage:'G4b',weather:'clear',time:21};
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(40,1,0.01,100);
+scene.add(new THREE.HemisphereLight(0xffffff,0x826643,2.0));const sun=new THREE.DirectionalLight(0xffffff,2);sun.position.set(2,5,4);scene.add(sun);
+const owned=[],intents=[];let presentation=null,view=null,now=1000,activeProfile='T1';
+const kitFor=profile=>createV2Kit({doc:document,tables:{economy},lang:'vi',tier:indices[profile]});
+const own=b=>{owned.push(b);scene.add(b.object);return b;};
+const node=(tag,cls,word)=>{const e=document.createElement(tag);e.className=cls;if(word!==undefined)e.textContent=word;return e;};
+const heading=word=>labels.append(node('div','g4b-heading',word));
+function reset(profile){
+  if(!profiles.includes(profile))throw Error('unknown profile');activeProfile=profile;
+  presentation?.dispose();presentation=null;for(const b of owned)b.dispose();owned.length=0;root.replaceChildren();labels.replaceChildren();intents.length=0;
+  renderer.setScissorTest(false);renderer.setViewport(0,0,innerWidth,innerHeight);renderer.setSize(innerWidth,innerHeight,false);renderer.info.autoReset=true;renderer.info.reset();
+  camera.clearViewOffset();camera.aspect=innerWidth/innerHeight;camera.fov=40;camera.updateProjectionMatrix();app.dataset.grey='false';delete scene.userData.foodRoomBudget;
+  document.documentElement.dataset.theme='day';
+}
+function draw(){renderer.setScissorTest(false);renderer.setViewport(0,0,innerWidth,innerHeight);renderer.render(scene,camera);}
+function frameObject(object){
+  const box=new THREE.Box3().setFromObject(object),sphere=box.getBoundingSphere(new THREE.Sphere()),centre=box.getCenter(new THREE.Vector3());
+  const halfAngle=Math.atan(Math.tan(20*Math.PI/180)*Math.min(1,camera.aspect));
+  const distance=sphere.radius/Math.sin(halfAngle)*1.15;
+  camera.position.copy(centre).add(new THREE.Vector3(0,distance*.68,distance*.74));camera.lookAt(centre);camera.updateMatrixWorld();
+}
+function gallery(profile,page=0){
+  reset(profile);view={kind:'gallery',profile,page};const names=Object.keys(look.looks),all=[];
+  for(const food of look.foods)for(const name of names){const serving=own(buildFoodServing({foodId:food.id,look:name,lookTable:look,profile}));serving.object.visible=false;all.push(serving);}
+  renderer.setScissorTest(true);renderer.setViewport(0,0,innerWidth,innerHeight);renderer.setScissor(0,0,innerWidth,innerHeight);renderer.clear();
+  const count=12,cols=4,rows=3,top=30,cw=innerWidth/cols,ch=(innerHeight-top)/rows,shown=all.slice(page*count,(page+1)*count),draws=[];
+  heading(`30 món · ${profile} · ${page+1}/10`);
+  for(const [i,serving] of shown.entries()){
+    serving.object.visible=true;
+    const col=i%cols,row=Math.floor(i/cols),x=col*cw,y=top+row*ch;
+    camera.aspect=cw/(ch-22);camera.updateProjectionMatrix();frameObject(serving.object);
+    renderer.setViewport(x,innerHeight-y-ch+22,cw,ch-22);renderer.setScissor(x,innerHeight-y-ch+22,cw,ch-22);renderer.render(scene,camera);
+    draws.push({foodId:serving.foodId,look:serving.look,box:{x,y,w:cw,h:ch},calls:renderer.info.render.calls,triangles:renderer.info.render.triangles});serving.object.visible=false;
+    const food=look.foods.find(f=>f.id===serving.foodId),caption=node('div','g4b-caption',food.vi+' · '+look.looks[serving.look].word);
+    Object.assign(caption.style,{left:x+'px',top:(y+ch-22)+'px',width:cw+'px',height:'22px'});labels.append(caption);
+  }
+  renderer.setScissorTest(false);
+  return {kind:'gallery',profile,page,independentServings:all.length,shown:draws,totals:all.reduce((s,b)=>({calls:s.calls+b.stats.calls,triangles:s.triangles+b.stats.triangles}),{calls:0,triangles:0}),diagnostics:diagnostics()};
+}
+function kitchen(profile){reset(profile);view={kind:'kitchen',profile};const b=own(buildKitchenLine({profile,anchor:{x:-2.4,y:0,z:0,yaw:0}}));frameObject(b.object);camera.position.x+=1;camera.lookAt(0,0.8,0.3);draw();heading('Rửa · Nhặt · Thái · Nấu · Bày · khoảng trước bếp ≥ 1,2 m');return {stats:b.stats,segments:b.segments,clearFront:b.clearFront,diagnostics:diagnostics()};}
+function stages(profile,kind){
+  reset(profile);view={kind:'stages',profile,stages:kind};heading(kind==='rieu'?'Năm mặt riêu':'Sáu giai đoạn phin');
+  if(kind==='rieu'){
+    renderer.setScissorTest(true);renderer.setScissor(0,0,innerWidth,innerHeight);renderer.clear();
+    for(const [i,s] of look.rieu.stages.entries()){
+      const b=own(buildRieuSurface({look,profile,canvasFactory:(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;}}));
+      b.setStage(s.id,now,true);b.update(now);b.object.visible=false;
+    }
+    for(const [i,b] of owned.entries()){
+      b.object.visible=true;const cw=innerWidth/5;camera.aspect=cw/(innerHeight-100);camera.updateProjectionMatrix();frameObject(b.object);
+      renderer.setViewport(i*cw,70,cw,innerHeight-100);renderer.setScissor(i*cw,70,cw,innerHeight-100);renderer.render(scene,camera);b.object.visible=false;
+      const caption=node('div','g4b-caption',look.rieu.stages[i].vi);Object.assign(caption.style,{left:i*cw+'px',top:(innerHeight-55)+'px',width:cw+'px',height:'30px'});labels.append(caption);
+    }
+    renderer.setScissorTest(false);
+  }else{
+    draw();for(const [i,s] of look.phin.stages.entries()){
+      const model=stageModel({kind:'phin',stageId:s[0],look}),cell=node('div','g4b-phin'),cup=node('span','food-phin');cup.dataset.stage=s[0];cell.append(cup,node('span','g4b-stage-word',model.word));
+      Object.assign(cell.style,{left:i*innerWidth/6+'px',top:'90px',width:innerWidth/6+'px',height:(innerHeight-140)+'px'});labels.append(cell);
+    }
+  }
+  return {kind,stages:kind==='rieu'?look.rieu.stages.map(s=>s.id):look.phin.stages.map(s=>s[0]),diagnostics:diagnostics()};
+}
+function ramps(profile,kind='FRY'){
+  reset(profile);view={kind:'ramp',profile,ramp:kind};heading(kind==='FRY'?'Trắng · Vàng nhạt · Vàng ruộm · Sẫm · Cháy':'Sống · Vàng · Giòn · Cháy');
+  const keys=look.ramps[kind].keys,foodId=kind==='FRY'?'nem_cua_be':'banh_mi_que';renderer.setScissorTest(true);renderer.setScissor(0,0,innerWidth,innerHeight);renderer.clear();
+  for(const [i,key] of keys.entries()){
+    const b=own(buildFoodServing({foodId,look:'on',lookTable:look,profile})),r=rampState({ramp:kind,progress:key[0],look});
+    b.setState({state:'cooking',colour:r.colour});b.object.visible=false;
+  }
+  for(const [i,b] of owned.entries()){
+    b.object.visible=true;const cw=innerWidth/keys.length;camera.aspect=cw/(innerHeight-100);camera.updateProjectionMatrix();frameObject(b.object);
+    renderer.setViewport(i*cw,70,cw,innerHeight-100);renderer.setScissor(i*cw,70,cw,innerHeight-100);renderer.render(scene,camera);b.object.visible=false;
+    const caption=node('div','g4b-caption',keys[i][2]);Object.assign(caption.style,{left:i*cw+'px',top:(innerHeight-55)+'px',width:cw+'px',height:'30px'});labels.append(caption);
+  }
+  renderer.setScissorTest(false);return {kind,keys,diagnostics:diagnostics()};
+}
+function hudModel(jobId,options={}){
+  const job=look.jobs[jobId],stationId=options.stationId||(jobId==='banh_da_cua'?'noi_rieu':jobId==='phu_bep'?'bay_mon':job.stations[0]);
+  const words={heat:'Vừa',doneness:'Vừa chín',rieu:'Nổi tảng',fry:'Vàng ruộm',drip:'Đều',foam:'Bông',coverage:'Phủ đều',square:'Vuông',fill:'Vừa',layers:'Đủ lớp',cutlane:'Đúng nhịp',plate:'Đủ phần'};
+  return {jobId,stationId,orderId:'order-1',cueId:'cue-1',stageId:stationId==='noi_rieu'?'noi_tang':jobId==='ca_phe'?'giot':null,quality:1.12,remainingMs:61234,
+    gauges:job.gauges.filter(g=>g.kind!=='step').map(g=>({id:g.id,kind:g.kind,value:g.id==='heat'||g.id==='drip'?2:0.8,min:0,max:g.id==='heat'||g.id==='drip'?3:1,target:g.id==='heat'||g.id==='drip'?2:0.8,word:words[g.id]||'Đúng bước'})),
+    controls:Object.entries(job.controls.touch.elements).map(([id,c])=>({id,kind:c.kind,label:c.action||job.controls.touch.map[id],enabled:true})),
+    accessibility:{leftHanded:!!options.leftHanded,tapToHold:!!options.tapToHold,reducedMotion:!!options.reducedMotion},feedback:'perfect',detail:{}};
+}
+root.addEventListener('food-action',e=>intents.push(e.detail));
+function hud(profile,jobId='banh_da_cua',options={}){
+  reset(profile);view={kind:'hud',profile,jobId,options};const model=hudModel(jobId,options);
+  document.documentElement.dataset.theme=options.theme==='night'?'night':'day';
+  presentation=createFoodPresentation({root,scene,camera,renderer,look,profile,kit:kitFor(profile),clock:{now:()=>now},onAction:intent=>root.dispatchEvent(new CustomEvent('food-action',{detail:intent}))});
+  if(!presentation.ok)throw Error(presentation.code);
+  presentation.setState(model);const selected=presentation.setStation(model.stationId,{x:0,y:0,z:0,yaw:0});if(!selected.ok)throw Error(selected.code);
+  presentation.setOrders(Array.from({length:8},(_,i)=>({id:'order-'+(i+1),foodId:look.foods[i].id,seat:'B'+(i+1),wait:0.85-i*.08})));
+  if(!options.empty&&model.stationId!=='noi_rieu'){const food=look.foods.find(f=>f.job===jobId)||look.foods[0];const h=presentation.addServing(food.id,'rat_kheo');if(h.ok===false)throw Error(h.code);}
+  presentation.update(now+500);draw();app.dataset.grey=String(!!options.greyscale);return snapshot();
+}
+function diagnostics(){return {profile:activeProfile,profileTier:indices[activeProfile],tier:window.__hp.tier,gpu:window.__hp.gpu,weather:'clear',time:21,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,memory:{...renderer.info.memory},webgl2:gl instanceof WebGL2RenderingContext};}
+function boxes(){
+  const selectors=['.food-work','.food-control','.food-tab','.food-leave','.food-rail','.food-gauges','.food-quality','.food-timer','.food-job','.food-hint','.food-tabs'];
+  const colour=s=>(s.match(/[\d.]+/g)||[]).map(Number),luminance=c=>c.slice(0,3).map(v=>{v/=255;return v<=0.04045?v/12.92:((v+0.055)/1.055)**2.4;}).reduce((s,v,i)=>s+v*[0.2126,0.7152,0.0722][i],0);
+  return selectors.flatMap(selector=>[...root.querySelectorAll(selector)].filter(e=>!e.hidden&&getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().width>0).map(e=>{
+    const r=e.getBoundingClientRect(),style=getComputedStyle(e),ink=colour(style.color),paper=colour(style.backgroundColor),a=luminance(ink),b=luminance(paper);
+    return {selector,id:e.dataset.foodControl||e.dataset.stationId||null,x:r.x,y:r.y,w:r.width,h:r.height,text:e.textContent,scrollW:e.scrollWidth,scrollH:e.scrollHeight,clientW:e.clientWidth,clientH:e.clientHeight,
+      ink:style.color,paper:style.backgroundColor,opaque:(paper[3]??1)>=0.99,contrast:(Math.max(a,b)+0.05)/(Math.min(a,b)+0.05)};
+  }));
+}
+function snapshot(){
+  const station=look.stations[presentation?.state?.stationId],projected=[];
+  if(station)for(const x of [-1,1])for(const z of [-1,1]){const v=new THREE.Vector3(x*station.workRect[0]/2,station.surfaceH,z*station.workRect[1]/2).project(camera);projected.push({x:(v.x+1)*innerWidth/2,y:(1-v.y)*innerHeight/2});}
+  const dishes=[];
+  presentation?.object.traverse(o=>{
+    if(!o.isMesh||!o.name.startsWith('food:'))return;
+    const b=new THREE.Box3().setFromObject(o),points=[];
+    for(const x of [b.min.x,b.max.x])for(const y of [b.min.y,b.max.y])for(const z of [b.min.z,b.max.z]){
+      const p=new THREE.Vector3(x,y,z).project(camera);points.push({x:(p.x+1)*innerWidth/2,y:(1-p.y)*innerHeight/2});
+    }
+    const centre=b.getCenter(new THREE.Vector3()),ray=new THREE.Raycaster(camera.position,centre.sub(camera.position).normalize());
+    const first=ray.intersectObjects(presentation.object.children,true).find(hit=>hit.object.isMesh);
+    dishes.push({name:o.name,points,visible:first?.object===o,firstMesh:first?.object?.name||null});
+  });
+  return {view,diagnostics:diagnostics(),boxes:boxes(),projectedWork:projected,projectedDishes:dishes,budget:presentation?.budget||null,state:presentation?.state||null,intents:[...intents]};
+}
+function workload(profile){
+  const samples=[];let worst={id:null,triangles:0},hot={id:null,triangles:0};
+  for(const food of look.foods){
+    const b=buildFoodServing({foodId:food.id,look:'rat_kheo',lookTable:look,profile});
+    if(b.stats.triangles>worst.triangles)worst={id:food.id,triangles:b.stats.triangles};
+    if(b.hot&&b.stats.triangles>hot.triangles)hot={id:food.id,triangles:b.stats.triangles};b.dispose();
+  }
+  const scenarios=[{name:'maximum-geometry',food:worst},{name:'maximum-hot',food:hot}];
+  for(const stationId of Object.keys(look.stations))for(const scenario of scenarios){
+    const jobId=look.stations[stationId].job;hud(profile,jobId,{stationId,empty:true});
+    const room=look.budgets.room[profile],delta=look.budgets.interior;
+    const reserved={base:{calls:Math.floor(room.calls*look.budgets.roomDesignTarget)-delta.calls[profile],triangles:Math.floor(room.triangles*look.budgets.roomDesignTarget)-delta.tris[profile]},actors:{calls:room.calls-Math.floor(room.calls*look.budgets.roomDesignTarget),triangles:room.triangles-Math.floor(room.triangles*look.budgets.roomDesignTarget)}};
+    for(let i=0;i<presentation.maxLiveServings;i++){const handle=presentation.addServing(scenario.food.id,'rat_kheo');if(handle.ok===false)throw Error(profile+'/'+stationId+'/'+handle.code);}
+    presentation.update(now+600);presentation.object.traverse(o=>{if(o.isMesh||o.isPoints)o.frustumCulled=false;});frameObject(presentation.object);camera.clearViewOffset();camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();draw();
+    const budget=presentation.budget;if(!budget.ok)throw Error('budget');
+    const reservedVerdict=checkFoodBudget({look,profile,delta:budget.delta,...reserved});if(!reservedVerdict.ok)throw Error('reserved room budget');
+    samples.push({stationId,scenario:scenario.name,live:presentation.liveCount,maxLive:presentation.maxLiveServings,worstFood:scenario.food.id,actual:{calls:renderer.info.render.calls,triangles:renderer.info.render.triangles},budget,reservedVerdict,reservedRoomUsage:reserved,
+      reservedTotal:{calls:reserved.base.calls+reserved.actors.calls+budget.delta.calls,triangles:reserved.base.triangles+reserved.actors.triangles+budget.delta.triangles}});
+  }
+  const current=snapshot();return {profile,samples,diagnostics:current.diagnostics,maximum:{calls:Math.max(...samples.map(s=>s.actual.calls)),triangles:Math.max(...samples.map(s=>s.actual.triangles)),textureBytes:Math.max(...samples.map(s=>s.budget.delta.textureBytes)),particles:Math.max(...samples.map(s=>s.budget.delta.particles))}};
+}
+function cleanupProof(){
+  const resources=()=>({...renderer.info.memory,programs:renderer.info.programs.length});
+  reset('T0');draw();const baseline=resources(),results=[];
+  for(let i=0;i<12;i++){hud('T1','banh_da_cua',{reducedMotion:true});reset('T0');draw();results.push(resources());}
+  return {baseline,after:results,ok:results.every(r=>r.geometries===baseline.geometries&&r.textures===baseline.textures&&r.programs===baseline.programs)};
+}
+window.g4bStage={look,profiles,gallery,kitchen,stages,ramps,hud,snapshot,workload,cleanupProof,diagnostics,
+  publish(){window.__hp.teleport=(x,z)=>{camera.position.x=x;camera.position.z=z;draw();};},
+  shutdown(){reset('T0');renderer.dispose();}};
+kitchen('T1');
+</script></body></html>

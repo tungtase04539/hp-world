@@ -1,0 +1,4852 @@
+{
+  "version": 1,
+  "source": {
+    "package": "D5 / G4b revision 2",
+    "hashes": {
+      "D5/data/kitchen.json": "995bddbb1ddd5c6e5bf3dd11928610c5871087560ca5e0147ad41512c11ad31b",
+      "D5/data/minigames.json": "eb38acc4fe7ecda9651ceba09f7b3d20e0ca3a19ea2da9b9ee651a784d942787",
+      "D5/data/budgets.json": "bb9b86c484efdf02977f9d86b6dc476e68fc2b0d2f9cefdfe72cfa469b45261e",
+      "g4_id_map.json": "c3528e8d236da514be951a8c73537629bb90c0b3d5633d37735e595b7dd82f80",
+      "D3/data/layouts.json": "2eb49e4eac5f0abd5cda85a566f585f4ce22a4974ad0e19ce3d577378d37c89a",
+      "D3/data/materials.json": "68e1532ebc690fe1932fc90c928a9d286cb23bd2b027a4a7b689270b3a75bf34",
+      "D5/data/icons_d5.json": "86e33060b27ca8762b39d9482225169cab3eb66589319ac2b75262ff26d2b50d",
+      "D1/counter-excerpt.md": "102036ab923289e5233dbc845dad50161eaae0dfba11533fb5b48f2998a6caca",
+      "D5/assets/icons/rieu-duc.svg": "88dbf7b535879991fcf03c10116d67fdcd5177fbd765fb5389f7ab2ae69b08b5",
+      "D5/assets/icons/rieu-sui.svg": "bb528a5779d12443479c5fc134f77cca87e6ab4a247f04114498ef949d6a2b3e",
+      "D5/assets/icons/rieu-ket.svg": "663575343f94d11863074bf1ba9507f5c27075aad2a0bb777eb90d0c41f03457",
+      "D5/assets/icons/rieu-noi-tang.svg": "ea3a57fe4059e15dfb84c0cdc51ea1fd62c35d28674d746bcc83c5b27bb7bc78",
+      "D5/assets/icons/rieu-vo-tang.svg": "e560d020671ed8ad1e1669a2036c6aefd6eee8ad676dc476f38e90cb20780590",
+      "D5/assets/icons/light-xuoi.svg": "7a43e8d3e5785313d309578000b85d81bd308d7c7247355c8fb322b3193983c8",
+      "D5/assets/icons/light-nghieng.svg": "ead6fd6bdc263fa12278508ce09e84b0c55b9dd572ebd5e4344573818c6ad200",
+      "D5/assets/icons/light-nguoc.svg": "f67edf288b5d18fc30a2b67d2a1cdb2b111ac2fc68138e18079e1a9c597de403",
+      "D5/assets/icons/heat-flame.svg": "baa8b479313f24cf7d671f3c72bbd45433d4a57ae1889c6b042a5160c0eda66b",
+      "D5/assets/icons/drip-drop.svg": "77f8e22629bffe1fa4626d14b96d6b04ccb2e86dcd29bc856d2f33cab5132773"
+    },
+    "roomSourceHash": "ec7afee010fd4a691f85c9f68f55fac3bb3ec4600b6c1c2c50f648557b1a5bb4",
+    "dishSpriteHash": "9eae7386ba0614dbdb0a058a83cecf451ff605cd5b67cd525f8419107b65ea59"
+  },
+  "tokens": {
+    "fd.banh_da_do": "#9E4A2E",
+    "fd.rieu": "#C0884A",
+    "fd.rieu_dark": "#8E5A2E",
+    "fd.nuoc_cua": "#C9A26A",
+    "fd.rau_muong": "#4E8A3A",
+    "fd.hanh_la": "#6FAF4E",
+    "fd.hanh_phi": "#B8742A",
+    "fd.cha_la_lot": "#4A5E32",
+    "fd.gia": "#E8E2C8",
+    "fd.ot": "#C8321F",
+    "fd.chanh": "#9BC24A",
+    "fd.toi": "#F1EAD8",
+    "fd.nem_song": "#E6D8B6",
+    "fd.nem_vang": "#D69A3A",
+    "fd.nem_sam": "#A8622A",
+    "fd.nem_chay": "#4E2E16",
+    "fd.bun": "#F1EEE4",
+    "fd.rau_song": "#5E9A44",
+    "fd.nuoc_cham": "#C98A4A",
+    "fd.cua_be": "#D8783A",
+    "fd.bm_song": "#E8D2A2",
+    "fd.bm_vang": "#C98A3E",
+    "fd.bm_chay": "#3E2616",
+    "fd.pate": "#8A5A3E",
+    "fd.tuong_ot": "#B8321E",
+    "fd.tra": "#B36A22",
+    "fd.da": "#E4EEF0",
+    "fd.cf_den": "#2A1A12",
+    "fd.cf_bot": "#3E2A1E",
+    "fd.sua_dac": "#F1E2C2",
+    "fd.sua_tuoi": "#F4EFE4",
+    "fd.bac_xiu": "#C9A27A",
+    "fd.kem_muoi": "#EFE0C4",
+    "fd.com": "#F2EEE2",
+    "fd.xoi": "#F0E6C8",
+    "fd.do_xanh": "#D9C25A",
+    "fd.thit_kho": "#7A3E22",
+    "fd.ca_kho": "#8A5A2A",
+    "fd.trung": "#F2C14E",
+    "fd.trung_trang": "#F6F1E6",
+    "fd.rau_luoc": "#4E8A3A",
+    "fd.rau_xao": "#5A8E3E",
+    "fd.canh": "#C9B88A",
+    "fd.dau_sot": "#C8582E",
+    "fd.banh_pho": "#F1EDE2",
+    "fd.bo_tai": "#B8605A",
+    "fd.ga": "#E8D2A8",
+    "fd.nuoc_pho": "#D9B87A",
+    "fd.nuoc_ga": "#E3C98E",
+    "fd.hanh_tay": "#F2EEE6",
+    "fd.nuoc_bun_ca": "#C8642E",
+    "fd.cha_ca": "#D9B47A",
+    "fd.ca_ran": "#B8803E",
+    "fd.rau_can": "#7AAE4E",
+    "fd.nuoc_rieu": "#D8783A",
+    "fd.ca_chua": "#D8452E",
+    "fd.dau_phu": "#E8B65A",
+    "fd.nuoc_oc": "#D9A06A",
+    "fd.oc": "#A88A6A",
+    "fd.mien": "#E6E2D8",
+    "fd.thit": "#B07A5A",
+    "fd.lac": "#C99A5A",
+    "fd.nuoc_mam": "#A8642E",
+    "fd.cha_nuong": "#7A3E22",
+    "fd.nuoc_cham_chua": "#E0B070",
+    "fd.bun_la": "#F1EEE4",
+    "fd.dau_ran": "#E0A84A",
+    "fd.mam_tom": "#8A6E8A",
+    "fd.banh_cuon": "#EEEAE0",
+    "fd.cha_que": "#C99A6A",
+    "fd.banh_beo": "#F2EEE4",
+    "fd.tom_chay": "#E0703A",
+    "fd.sui_din": "#F2EEE6",
+    "fd.nuoc_gung": "#D9A050",
+    "fd.vung": "#F0E4C0",
+    "fd.do_den": "#3A2A2A",
+    "fd.nuoc_che": "#5A3A2E",
+    "fd.nuoc_dua": "#F4F0E6",
+    "fd.banh_duc": "#E8E4D6",
+    "fd.tuong": "#A8783A",
+    "fd.banh_ran": "#C98A3E",
+    "fd.chao": "#EFE9DA",
+    "fd.ca_thit": "#F2E8D8",
+    "fd.tieu": "#3A3430",
+    "fd.quay": "#C98A3E",
+    "fd.suon": "#9A5A3A",
+    "fd.ruoc": "#C8925A",
+    "fd.banh_goi": "#C99040",
+    "fd.du_du": "#E8B86A",
+    "fd.smoke": "#5E5A55",
+    "fd.steam": "#F4F4F2"
+  },
+  "vessels": {
+    "vs.to": {
+      "vi": "Tô sứ",
+      "dims": {
+        "dia": 0.18,
+        "h": 0.085
+      },
+      "colours": [
+        "#F1EDE4",
+        "rim #2E68B0 2 lines"
+      ],
+      "tris": {
+        "T3": 220,
+        "T2": 220,
+        "T2M": 120,
+        "T1": 64,
+        "T0": 32
+      },
+      "note": "lathe 16/12/10/8 segments T3…T0"
+    },
+    "vs.to_lon": {
+      "vi": "Tô lớn",
+      "dims": {
+        "dia": 0.21,
+        "h": 0.095
+      },
+      "colours": [
+        "#F1EDE4",
+        "rim #2E68B0"
+      ],
+      "tris": {
+        "T3": 240,
+        "T2": 240,
+        "T2M": 130,
+        "T1": 70,
+        "T0": 36
+      }
+    },
+    "vs.bat_con": {
+      "vi": "Bát con",
+      "dims": {
+        "dia": 0.12,
+        "h": 0.06
+      },
+      "colours": [
+        "#F1EDE4"
+      ],
+      "tris": {
+        "T3": 160,
+        "T2": 160,
+        "T2M": 90,
+        "T1": 48,
+        "T0": 24
+      }
+    },
+    "vs.dia": {
+      "vi": "Đĩa tròn",
+      "dims": {
+        "dia": 0.24,
+        "h": 0.02
+      },
+      "colours": [
+        "#F1EDE4"
+      ],
+      "tris": {
+        "T3": 96,
+        "T2": 96,
+        "T2M": 64,
+        "T1": 32,
+        "T0": 16
+      }
+    },
+    "vs.dia_oval": {
+      "vi": "Đĩa bầu dục",
+      "dims": {
+        "w": 0.3,
+        "d": 0.2,
+        "h": 0.02
+      },
+      "colours": [
+        "#F1EDE4",
+        "rim #1B7A80"
+      ],
+      "tris": {
+        "T3": 110,
+        "T2": 110,
+        "T2M": 70,
+        "T1": 36,
+        "T0": 18
+      }
+    },
+    "vs.khay_inox": {
+      "vi": "Khay cơm inox 4 ngăn",
+      "dims": {
+        "w": 0.32,
+        "d": 0.24,
+        "h": 0.03
+      },
+      "colours": [
+        "m.inox"
+      ],
+      "tris": {
+        "T3": 160,
+        "T2": 160,
+        "T2M": 90,
+        "T1": 40,
+        "T0": 20
+      }
+    },
+    "vs.ly_tra": {
+      "vi": "Cốc trà đá",
+      "dims": {
+        "dia": 0.068,
+        "h": 0.1
+      },
+      "colours": [
+        "glass, opaque tinted at T≤1"
+      ],
+      "tris": {
+        "T3": 96,
+        "T2": 96,
+        "T2M": 64,
+        "T1": 32,
+        "T0": 16
+      }
+    },
+    "vs.ly_thap": {
+      "vi": "Cốc thấp",
+      "dims": {
+        "dia": 0.07,
+        "h": 0.09
+      },
+      "colours": [
+        "glass"
+      ],
+      "tris": {
+        "T3": 96,
+        "T2": 96,
+        "T2M": 64,
+        "T1": 32,
+        "T0": 16
+      }
+    },
+    "vs.ly_cao": {
+      "vi": "Cốc cao",
+      "dims": {
+        "dia": 0.075,
+        "h": 0.15
+      },
+      "colours": [
+        "glass"
+      ],
+      "tris": {
+        "T3": 96,
+        "T2": 96,
+        "T2M": 64,
+        "T1": 32,
+        "T0": 16
+      }
+    },
+    "vs.giay_kraft": {
+      "vi": "Giấy gói",
+      "dims": {
+        "w": 0.24,
+        "d": 0.1
+      },
+      "colours": [
+        "#C9A46A"
+      ],
+      "tris": {
+        "T3": 24,
+        "T2": 24,
+        "T2M": 16,
+        "T1": 8,
+        "T0": 4
+      },
+      "note": "folded sleeve around the stick, plain"
+    },
+    "vs.la_chuoi": {
+      "vi": "Lá chuối + giấy",
+      "dims": {
+        "w": 0.22,
+        "d": 0.18
+      },
+      "colours": [
+        "#4E8A3A",
+        "#E3D3B4"
+      ],
+      "tris": {
+        "T3": 40,
+        "T2": 40,
+        "T2M": 24,
+        "T1": 12,
+        "T0": 6
+      }
+    },
+    "vs.met": {
+      "vi": "Mẹt tre lót lá",
+      "dims": {
+        "dia": 0.34,
+        "h": 0.03
+      },
+      "colours": [
+        "#D2B072",
+        "#4E8A3A leaf"
+      ],
+      "tris": {
+        "T3": 140,
+        "T2": 140,
+        "T2M": 80,
+        "T1": 40,
+        "T0": 20
+      }
+    },
+    "vs.set_bun_cha": {
+      "vi": "Bộ bún chả (bát nước + đĩa bún + rổ rau)",
+      "parts": [
+        "vs.bat_con",
+        "vs.dia",
+        "rổ rau Ø0.2"
+      ],
+      "tris": {
+        "T3": 380,
+        "T2": 380,
+        "T2M": 220,
+        "T1": 110,
+        "T0": 50
+      }
+    }
+  },
+  "cookware": {
+    "stone_mortar": {
+      "vi": "Cối đá",
+      "dims": {
+        "dia": 0.34,
+        "h": 0.24
+      },
+      "colour": "#8E8B84",
+      "mat": "matte",
+      "tris": {
+        "T3": 260,
+        "T2": 260,
+        "T2M": 140,
+        "T1": 72,
+        "T0": 36
+      }
+    },
+    "pestle": {
+      "vi": "Chày",
+      "ref": "D4 prop pestle"
+    },
+    "filter_basket": {
+      "vi": "Rổ lọc",
+      "dims": {
+        "dia": 0.3,
+        "h": 0.1
+      },
+      "colour": "#D2B072",
+      "tris": {
+        "T3": 180,
+        "T2": 180,
+        "T2M": 100,
+        "T1": 48,
+        "T0": 24
+      }
+    },
+    "crab_pot": {
+      "vi": "Nồi riêu",
+      "dims": {
+        "dia": 0.5,
+        "h": 0.42,
+        "big": {
+          "dia": 0.6,
+          "h": 0.5
+        }
+      },
+      "colour": "m.alu",
+      "surface": "separate disc mesh with the riêu state material (see RIEU)",
+      "tris": {
+        "T3": 320,
+        "T2": 320,
+        "T2M": 180,
+        "T1": 96,
+        "T0": 48
+      }
+    },
+    "brick_stove": {
+      "vi": "Bếp gạch",
+      "ref": "D3 pot_station@1.6x1.6"
+    },
+    "blanch_basket": {
+      "vi": "Rổ trụng",
+      "dims": {
+        "dia": 0.14,
+        "h": 0.12,
+        "handle": 0.5
+      },
+      "colour": "m.inox",
+      "tris": {
+        "T3": 160,
+        "T2": 160,
+        "T2M": 90,
+        "T1": 48,
+        "T0": 24
+      }
+    },
+    "ladle": {
+      "vi": "Muôi",
+      "ref": "D4 prop ladle"
+    },
+    "topping_trays": {
+      "vi": "Khay topping",
+      "dims": {
+        "w": 0.3,
+        "d": 0.2,
+        "h": 0.04,
+        "count": 4
+      },
+      "colour": "m.inox",
+      "tris": {
+        "T3": 48,
+        "T2": 48,
+        "T2M": 48,
+        "T1": 48,
+        "T0": 24
+      }
+    },
+    "seafood_tank": {
+      "vi": "Bể hải sản",
+      "ref": "D3 tanks@1x3",
+      "live": "crabs: shell 0.12 × 0.09 procedural, legs anim 2 Hz (T2+), bubbles sprite"
+    },
+    "mixing_bowl": {
+      "vi": "Âu trộn",
+      "dims": {
+        "dia": 0.36,
+        "h": 0.14
+      },
+      "colour": "m.inox",
+      "tris": {
+        "T3": 200,
+        "T2": 200,
+        "T2M": 110,
+        "T1": 60,
+        "T0": 30
+      }
+    },
+    "nem_paper_sheet": {
+      "vi": "Bánh đa nem lưới (vuông)",
+      "dims": {
+        "w": 0.22,
+        "d": 0.22
+      },
+      "colour": "fd.nem_song",
+      "texture": "net-weave alpha 128 px (square holes 3 mm)",
+      "tris": {
+        "T3": 32,
+        "T2": 32,
+        "T2M": 18,
+        "T1": 2,
+        "T0": 2
+      },
+      "note": "fold animation = 4 hinged quads (T2+), cross-fade on T≤1"
+    },
+    "filling_tray": {
+      "vi": "Khay nhân",
+      "dims": {
+        "w": 0.3,
+        "d": 0.22
+      },
+      "colour": "m.inox"
+    },
+    "roll_board": {
+      "vi": "Thớt cuốn",
+      "dims": {
+        "w": 0.45,
+        "d": 0.35,
+        "h": 0.03
+      },
+      "colour": "wd.light"
+    },
+    "wok_fry": {
+      "vi": "Chảo rán",
+      "dims": {
+        "dia": 0.42,
+        "h": 0.12
+      },
+      "colour": "m.black",
+      "oil": "oil disc fd.nem_vang α 0.35 + sizzle bubbles sprite",
+      "tris": {
+        "T3": 220,
+        "T2": 220,
+        "T2M": 120,
+        "T1": 64,
+        "T0": 32
+      }
+    },
+    "wok": {
+      "vi": "Chảo",
+      "dims": {
+        "dia": 0.36,
+        "h": 0.1
+      },
+      "colour": "m.black",
+      "tris": {
+        "T3": 200,
+        "T2": 200,
+        "T2M": 110,
+        "T1": 60,
+        "T0": 30
+      }
+    },
+    "stock_pot": {
+      "vi": "Nồi nước dùng",
+      "dims": {
+        "dia": 0.4,
+        "h": 0.36
+      },
+      "colour": "m.alu",
+      "tris": {
+        "T3": 260,
+        "T2": 260,
+        "T2M": 140,
+        "T1": 72,
+        "T0": 36
+      }
+    },
+    "burner_2": {
+      "vi": "Bếp ga 2 họng",
+      "dims": {
+        "w": 0.7,
+        "d": 0.4,
+        "h": 0.12
+      },
+      "colour": "m.black",
+      "flame": "blue ring sprite, 3 sizes = Nhỏ/Vừa/To (emissive, L1)"
+    },
+    "tongs": {
+      "vi": "Kẹp gắp",
+      "dims": {
+        "l": 0.3
+      },
+      "colour": "m.inox"
+    },
+    "drain_rack": {
+      "vi": "Giá để ráo",
+      "dims": {
+        "w": 0.4,
+        "d": 0.25
+      },
+      "colour": "m.inox"
+    },
+    "herb_basket": {
+      "vi": "Rổ rau",
+      "dims": {
+        "dia": 0.25,
+        "h": 0.08
+      },
+      "colour": "#D2B072"
+    },
+    "charcoal_trough": {
+      "vi": "Máng than nướng que",
+      "dims": {
+        "w": 1.2,
+        "d": 0.25,
+        "h": 0.2,
+        "slots": 8
+      },
+      "colour": "m.black",
+      "embers": "emissive ember bed fd.ot→l.amber by zone heat; 8 slots = heat zones 0–7 (D3 index along z)",
+      "cart": "cart variant 0.6 × 0.22 with 4 slots on the XD3 cart_glass side shelf",
+      "tris": {
+        "T3": 420,
+        "T2": 420,
+        "T2M": 220,
+        "T1": 110,
+        "T0": 60
+      }
+    },
+    "bread_stick": {
+      "vi": "Bánh mì que",
+      "dims": {
+        "l": 0.2,
+        "dia": 0.025
+      },
+      "colourRamp": "GRILL",
+      "tris": {
+        "T3": 64,
+        "T2": 64,
+        "T2M": 32,
+        "T1": 16,
+        "T0": 8
+      },
+      "note": "two halves (top/bottom side) use separate colour attributes so each side ramps on its own"
+    },
+    "pate_tub": {
+      "vi": "Hộp pa-tê",
+      "dims": {
+        "dia": 0.12,
+        "h": 0.08
+      },
+      "colour": "m.alu",
+      "fill": "fd.pate"
+    },
+    "pate_brush": {
+      "vi": "Chổi quét",
+      "dims": {
+        "l": 0.18
+      },
+      "colour": "wd.light"
+    },
+    "chili_bottle": {
+      "vi": "Chai tương ớt bóp",
+      "dims": {
+        "dia": 0.05,
+        "h": 0.18
+      },
+      "colour": "fd.tuong_ot",
+      "note": "plain squeeze bottle, no label"
+    },
+    "paper_wrap": {
+      "vi": "Giấy gói",
+      "ref": "vs.giay_kraft"
+    },
+    "hand_fan": {
+      "vi": "Quạt nan",
+      "ref": "D4 prop hand_fan"
+    },
+    "tea_box": {
+      "vi": "Hộp trà kính",
+      "ref": "D3 tea_box@0.8x1.2"
+    },
+    "tea_urn": {
+      "vi": "Bình trà to",
+      "ref": "D3 urn@0.5x0.5"
+    },
+    "kettle": {
+      "vi": "Ấm nhôm",
+      "dims": {
+        "dia": 0.16,
+        "h": 0.18
+      },
+      "colour": "m.alu",
+      "tris": {
+        "T3": 240,
+        "T2": 240,
+        "T2M": 130,
+        "T1": 70,
+        "T0": 36
+      }
+    },
+    "tea_glass": {
+      "vi": "Cốc trà đá",
+      "ref": "vs.ly_tra"
+    },
+    "ice_box": {
+      "vi": "Thùng đá",
+      "ref": "XD3 ice_box"
+    },
+    "ice_scoop": {
+      "vi": "Xẻng đá",
+      "dims": {
+        "l": 0.22
+      },
+      "colour": "m.alu"
+    },
+    "snack_jars": {
+      "vi": "Lọ lạc, kẹo",
+      "dims": {
+        "dia": 0.1,
+        "h": 0.16,
+        "count": 3
+      },
+      "colour": "glass + fd.lac",
+      "note": "unlabelled"
+    },
+    "phin_set": {
+      "vi": "Phin nhôm",
+      "dims": {
+        "dia": 0.085,
+        "h": 0.07
+      },
+      "parts": "cup + press disc + lid + saucer plate",
+      "colour": "m.alu",
+      "tris": {
+        "T3": 180,
+        "T2": 180,
+        "T2M": 100,
+        "T1": 52,
+        "T0": 26
+      },
+      "cutaway": "HUD inset only (2D canvas), not a 3D cut"
+    },
+    "kettle_gooseneck": {
+      "vi": "Ấm rót cổ ngỗng",
+      "dims": {
+        "dia": 0.13,
+        "h": 0.2
+      },
+      "colour": "m.inox"
+    },
+    "coffee_tin": {
+      "vi": "Hộp cà phê bột",
+      "dims": {
+        "dia": 0.11,
+        "h": 0.13
+      },
+      "colour": "fb.teal",
+      "note": "plain tin, no label"
+    },
+    "milk_tin": {
+      "vi": "Lon sữa đặc",
+      "dims": {
+        "dia": 0.075,
+        "h": 0.08
+      },
+      "colour": "fb.cream",
+      "note": "plain cream tin with a blank band (no brand)"
+    },
+    "fresh_milk_jug": {
+      "vi": "Ca sữa tươi",
+      "dims": {
+        "dia": 0.09,
+        "h": 0.14
+      },
+      "colour": "m.inox"
+    },
+    "whisk_bowl": {
+      "vi": "Bát đánh kem",
+      "dims": {
+        "dia": 0.14,
+        "h": 0.07
+      },
+      "colour": "m.inox"
+    },
+    "spoon": {
+      "vi": "Thìa",
+      "dims": {
+        "l": 0.14
+      },
+      "colour": "m.inox"
+    },
+    "knife": {
+      "vi": "Dao thái",
+      "dims": {
+        "l": 0.3
+      },
+      "colour": "m.inox"
+    },
+    "cutting_board": {
+      "vi": "Thớt",
+      "dims": {
+        "dia": 0.36,
+        "h": 0.05
+      },
+      "colour": "wd.light",
+      "note": "round tree-section board"
+    },
+    "sink_basin": {
+      "vi": "Chậu rửa",
+      "dims": {
+        "w": 0.6,
+        "d": 0.45,
+        "h": 0.25
+      },
+      "colour": "m.inox"
+    },
+    "pass_shelf": {
+      "vi": "Kệ ra món",
+      "dims": {
+        "w": 1,
+        "d": 0.3
+      },
+      "colour": "m.inox",
+      "lamp": "warm heat lamp strip (emissive)"
+    },
+    "order_bell": {
+      "vi": "Chuông gọi món",
+      "dims": {
+        "dia": 0.08
+      },
+      "colour": "m.inox"
+    },
+    "topping_slice": {
+      "note": "all small food parts are merged per vessel into one \"food\" vertex-colour mesh (D3 matte class) → 0 extra calls"
+    }
+  },
+  "bepLine": {
+    "vi": "Bếp line quán NPC (module D5)",
+    "use": "phu_bep at NPC eateries; placed against a back wall of the generic interior room (js/interior/scene.js) with ≥ 1.2 m clear in front",
+    "dims": {
+      "w": 4.8,
+      "d": 0.7,
+      "h": 0.85,
+      "splash": 0.6,
+      "shelfAt": 1.6
+    },
+    "segments": [
+      {
+        "id": "rua",
+        "x": [
+          0,
+          0.8
+        ],
+        "props": [
+          "sink_basin"
+        ],
+        "stand": [
+          0.4,
+          1.15
+        ],
+        "cam": "cam.station"
+      },
+      {
+        "id": "nhat_rau",
+        "x": [
+          0.8,
+          1.4
+        ],
+        "props": [
+          "herb_basket"
+        ],
+        "stand": [
+          1.1,
+          1.15
+        ],
+        "cam": "cam.station"
+      },
+      {
+        "id": "so_che",
+        "x": [
+          1.4,
+          2.6
+        ],
+        "props": [
+          "cutting_board",
+          "knife",
+          "topping_trays"
+        ],
+        "stand": [
+          2,
+          1.15
+        ],
+        "cam": "cam.station"
+      },
+      {
+        "id": "bep_nau",
+        "x": [
+          2.6,
+          3.8
+        ],
+        "props": [
+          "burner_2",
+          "wok",
+          "stock_pot"
+        ],
+        "stand": [
+          3.2,
+          1.15
+        ],
+        "cam": "cam.station"
+      },
+      {
+        "id": "bay_mon",
+        "x": [
+          3.8,
+          4.8
+        ],
+        "props": [
+          "pass_shelf",
+          "order_bell",
+          "vessels"
+        ],
+        "stand": [
+          4.3,
+          1.15
+        ],
+        "cam": "cam.station"
+      }
+    ],
+    "finishes": {
+      "counter": "m.inox top, wd.mid doors",
+      "splash": "white tile 0.1 m (D3 men 60)",
+      "shelf": "m.inox"
+    },
+    "frame": "x along the wall from its left end, z out of the wall; stand points are [x, z] in metres; yaw faces the wall",
+    "light": "D3 rig tube_day_warm_night",
+    "tris": {
+      "T3": 3500,
+      "T2": 3500,
+      "T2M": 2000,
+      "T1": 1400,
+      "T0": 700
+    },
+    "calls": "D3 classes: metal, wood, matte, emit (4)"
+  },
+  "stations": {
+    "gia_cua": {
+      "d3": "gia_cua (mortar + filter basin)",
+      "job": "banh_da_cua",
+      "dynamic": [
+        "stone_mortar",
+        "pestle",
+        "filter_basket",
+        "mixing_bowl"
+      ],
+      "workRect": [
+        0.9,
+        0.6
+      ],
+      "surfaceH": 0.8,
+      "camera": {
+        "type": "station",
+        "target": "station.surface",
+        "backM": 0.55,
+        "upM": 0.75,
+        "pitchDeg": -55,
+        "fovV": 40,
+        "slideMs": 300,
+        "fit": "station.workRect",
+        "note": "Fixed close-up over a work surface. Switching station slides along the line."
+      },
+      "name": "Giã"
+    },
+    "noi_rieu": {
+      "d3": "noi_rieu pot_station@1.6x1.6",
+      "job": "banh_da_cua",
+      "dynamic": [
+        "crab_pot",
+        "ladle"
+      ],
+      "workRect": [
+        0.8,
+        0.8
+      ],
+      "surfaceH": 0.75,
+      "note": "camera looks into the pot (pitch −62°) so the riêu surface fills ~45 % of the frame",
+      "camera": {
+        "type": "station",
+        "target": "station.surface",
+        "backM": 0.55,
+        "upM": 0.75,
+        "pitchDeg": -55,
+        "fovV": 40,
+        "slideMs": 300,
+        "fit": "station.workRect",
+        "note": "Fixed close-up over a work surface. Switching station slides along the line."
+      },
+      "name": "Nồi riêu"
+    },
+    "chan_bat": {
+      "d3": "chan_bat serve_table@1.6x1.2",
+      "job": "banh_da_cua",
+      "dynamic": [
+        "blanch_basket",
+        "topping_trays",
+        "vs.to",
+        "ladle"
+      ],
+      "workRect": [
+        1.2,
+        0.7
+      ],
+      "surfaceH": 0.8,
+      "camera": {
+        "type": "station",
+        "target": "station.surface",
+        "backM": 0.55,
+        "upM": 0.75,
+        "pitchDeg": -55,
+        "fovV": 40,
+        "slideMs": 300,
+        "fit": "station.workRect",
+        "note": "Fixed close-up over a work surface. Switching station slides along the line."
+      },
+      "name": "Chan bát"
+    },
+    "chon_hai_san": {
+      "d3": "chon_hai_san tanks@1x3",
+      "job": "nem_cua_be",
+      "dynamic": [
+        "seafood_tank"
+      ],
+      "workRect": [
+        1,
+        0.6
+      ],
+      "surfaceH": 0.9,
+      "camera": {
+        "type": "station",
+        "target": "station.surface",
+        "backM": 0.55,
+        "upM": 0.75,
+        "pitchDeg": -55,
+        "fovV": 40,
+        "slideMs": 300,
+        "fit": "station.workRect",
+        "note": "Fixed close-up over a work surface. Switching station slides along the line."
+      },
+      "name": "Chọn cua"
+    },
+    "cuon_nem": {
+      "d3": "cuon_nem roll_table@1.4x1",
+      "job": "nem_cua_be",
+      "dynamic": [
+        "mixing_bowl",
+        "nem_paper_sheet",
+        "filling_tray",
+        "roll_board"
+      ],
+      "workRect": [
+        0.9,
+        0.6
+      ],
+      "surfaceH": 0.8,
+      "camera": {
+        "type": "station",
+        "target": "station.surface",
+        "backM": 0.55,
+        "upM": 0.75,
+        "pitchDeg": -55,
+        "fovV": 40,
+        "slideMs": 300,
+        "fit": "station.workRect",
+        "note": "Fixed close-up over a work surface. Switching station slides along the line."
+      },
+      "name": "Cuốn"
+    },
+    "ran_nem": {
+      "d3": "ran_nem fry_station@1.2x1.6",
+      "job": "nem_cua_be",
+      "dynamic": [
+        "wok_fry",
+        "tongs",
+        "drain_rack"
+      ],
+      "workRect": [
+        1,
+        0.6
+      ],
+      "surfaceH": 0.85,
+      "camera": {
+        "type": "station",
+        "target": "station.surface",
+        "backM": 0.55,
+        "upM": 0.75,
+        "pitchDeg": -55,
+        "fovV": 40,
+        "slideMs": 300,
+        "fit": "station.workRect",
+        "note": "Fixed close-up over a work surface. Switching station slides along the line."
+      },
+      "name": "Rán"
+    },
+    "nuong_que": {
+      "d3": "nuong_que grill_counter@0.8x1.8 (8 sticks, heat zones 0–7)",
+      "job": "banh_mi_que",
+      "dynamic": [
+        "charcoal_trough",
+        "bread_stick",
+        "hand_fan"
+      ],
+      "workRect": [
+        1.3,
+        0.45
+      ],
+      "surfaceH": 0.85,
+      "camera": {
+        "type": "station",
+        "target": "station.surface",
+        "backM": 0.55,
+        "upM": 0.75,
+        "pitchDeg": -55,
+        "fovV": 40,
+        "slideMs": 300,
+        "fit": "station.workRect",
+        "note": "Fixed close-up over a work surface. Switching station slides along the line."
+      },
+      "name": "Nướng"
+    },
+    "quet_pate": {
+      "d3": "quet_pate glass_case@0.8x0.9",
+      "job": "banh_mi_que",
+      "dynamic": [
+        "pate_tub",
+        "pate_brush",
+        "chili_bottle",
+        "paper_wrap"
+      ],
+      "workRect": [
+        0.7,
+        0.45
+      ],
+      "surfaceH": 0.9,
+      "camera": {
+        "type": "station",
+        "target": "station.surface",
+        "backM": 0.55,
+        "upM": 0.75,
+        "pitchDeg": -55,
+        "fovV": 40,
+        "slideMs": 300,
+        "fit": "station.workRect",
+        "note": "Fixed close-up over a work surface. Switching station slides along the line."
+      },
+      "name": "Pa-tê"
+    },
+    "rot_tra": {
+      "d3": "rot_tra tea_box@0.8x1.2 (seller seated, y 0.3)",
+      "job": "tra_da",
+      "dynamic": [
+        "kettle",
+        "tea_glass",
+        "ice_scoop",
+        "snack_jars"
+      ],
+      "workRect": [
+        0.8,
+        0.5
+      ],
+      "surfaceH": 0.45,
+      "camera": {
+        "type": "station",
+        "target": "station.customers",
+        "eyeM": 1.05,
+        "backM": 0.3,
+        "pitchDeg": -14,
+        "fovV": 52,
+        "inset": "pour close-up circle 160 px",
+        "note": "Seated seller (tea box y 0.3)."
+      },
+      "name": "rot tra"
+    },
+    "pha_tra": {
+      "d3": "pha_tra urn@0.5x0.5",
+      "job": "tra_da",
+      "dynamic": [
+        "tea_urn"
+      ],
+      "workRect": [
+        0.5,
+        0.5
+      ],
+      "surfaceH": 0.45,
+      "camera": {
+        "type": "station",
+        "target": "station.customers",
+        "eyeM": 1.05,
+        "backM": 0.3,
+        "pitchDeg": -14,
+        "fovV": 52,
+        "inset": "pour close-up circle 160 px",
+        "note": "Seated seller (tea box y 0.3)."
+      },
+      "name": "pha tra"
+    },
+    "pha_phin": {
+      "d3": "pha_phin bar_counter@3.6x0.6 + back_shelf",
+      "job": "ca_phe",
+      "dynamic": [
+        "phin_set",
+        "kettle_gooseneck",
+        "coffee_tin",
+        "milk_tin",
+        "fresh_milk_jug",
+        "whisk_bowl",
+        "vs.ly_thap",
+        "vs.ly_cao",
+        "ice_box"
+      ],
+      "workRect": [
+        1.2,
+        0.5
+      ],
+      "surfaceH": 0.95,
+      "camera": {
+        "type": "station",
+        "target": "station.surface",
+        "backM": 0.55,
+        "upM": 0.75,
+        "pitchDeg": -55,
+        "fovV": 40,
+        "slideMs": 300,
+        "fit": "station.workRect",
+        "note": "Fixed close-up over a work surface. Switching station slides along the line."
+      },
+      "name": "Phin 1"
+    },
+    "rua": {
+      "d3": null,
+      "module": "bep_line",
+      "job": "phu_bep",
+      "dynamic": [
+        "sink_basin"
+      ],
+      "workRect": [
+        0.9,
+        0.6
+      ],
+      "surfaceH": 0.85,
+      "camera": {
+        "type": "station",
+        "target": "station.surface",
+        "backM": 0.55,
+        "upM": 0.75,
+        "pitchDeg": -55,
+        "fovV": 40,
+        "slideMs": 300,
+        "fit": "station.workRect",
+        "note": "Fixed close-up over a work surface. Switching station slides along the line."
+      },
+      "name": "Rửa"
+    },
+    "nhat_rau": {
+      "d3": null,
+      "module": "bep_line",
+      "job": "phu_bep",
+      "dynamic": [
+        "herb_basket"
+      ],
+      "workRect": [
+        0.6999999999999998,
+        0.6
+      ],
+      "surfaceH": 0.85,
+      "camera": {
+        "type": "station",
+        "target": "station.surface",
+        "backM": 0.55,
+        "upM": 0.75,
+        "pitchDeg": -55,
+        "fovV": 40,
+        "slideMs": 300,
+        "fit": "station.workRect",
+        "note": "Fixed close-up over a work surface. Switching station slides along the line."
+      },
+      "name": "Nhặt"
+    },
+    "so_che": {
+      "d3": null,
+      "module": "bep_line",
+      "job": "phu_bep",
+      "dynamic": [
+        "cutting_board",
+        "knife",
+        "topping_trays"
+      ],
+      "workRect": [
+        1.3000000000000003,
+        0.6
+      ],
+      "surfaceH": 0.85,
+      "camera": {
+        "type": "station",
+        "target": "station.surface",
+        "backM": 0.55,
+        "upM": 0.75,
+        "pitchDeg": -55,
+        "fovV": 40,
+        "slideMs": 300,
+        "fit": "station.workRect",
+        "note": "Fixed close-up over a work surface. Switching station slides along the line."
+      },
+      "name": "Thái"
+    },
+    "bep_nau": {
+      "d3": null,
+      "module": "bep_line",
+      "job": "phu_bep",
+      "dynamic": [
+        "burner_2",
+        "wok",
+        "stock_pot"
+      ],
+      "workRect": [
+        1.2999999999999998,
+        0.6
+      ],
+      "surfaceH": 0.85,
+      "camera": {
+        "type": "station",
+        "target": "station.surface",
+        "backM": 0.55,
+        "upM": 0.75,
+        "pitchDeg": -55,
+        "fovV": 40,
+        "slideMs": 300,
+        "fit": "station.workRect",
+        "note": "Fixed close-up over a work surface. Switching station slides along the line."
+      },
+      "name": "Nấu"
+    },
+    "bay_mon": {
+      "d3": null,
+      "module": "bep_line",
+      "job": "phu_bep",
+      "dynamic": [
+        "pass_shelf",
+        "order_bell",
+        "vs.to",
+        "vs.dia"
+      ],
+      "workRect": [
+        1.1,
+        0.6
+      ],
+      "surfaceH": 0.85,
+      "camera": {
+        "type": "station",
+        "target": "station.surface",
+        "backM": 0.55,
+        "upM": 0.75,
+        "pitchDeg": -55,
+        "fovV": 40,
+        "slideMs": 300,
+        "fit": "station.workRect",
+        "note": "Fixed close-up over a work surface. Switching station slides along the line."
+      },
+      "name": "Bày"
+    }
+  },
+  "anchors": {
+    "noi_rieu": {
+      "shopId": "banh_da_cua",
+      "fixtureId": "pot",
+      "fixture": "pot_station@1.6x1.6",
+      "x": 1.3,
+      "y": 0,
+      "z": 1.1,
+      "yaw": 0,
+      "footprint": [
+        1.6,
+        1.6
+      ]
+    },
+    "chan_bat": {
+      "shopId": "banh_da_cua",
+      "fixtureId": "serve",
+      "fixture": "serve_table@1.6x1.2",
+      "x": 1.3,
+      "y": 0,
+      "z": 2.7,
+      "yaw": 0,
+      "footprint": [
+        1.6,
+        1.2
+      ]
+    },
+    "gia_cua": {
+      "shopId": "banh_da_cua",
+      "fixtureId": "prep",
+      "fixture": "prep_table@1.4x0.7",
+      "x": 3.7,
+      "y": 0,
+      "z": 0.55,
+      "yaw": 0,
+      "footprint": [
+        1.4,
+        0.7
+      ]
+    },
+    "chon_hai_san": {
+      "shopId": "nem_hai_san",
+      "fixtureId": "tanks",
+      "fixture": "tanks@1x3",
+      "x": 0.9,
+      "y": 0,
+      "z": 1.8,
+      "yaw": 0,
+      "footprint": [
+        1,
+        3
+      ]
+    },
+    "cuon_nem": {
+      "shopId": "nem_hai_san",
+      "fixtureId": "roll",
+      "fixture": "roll_table@1.4x1",
+      "x": 11.7,
+      "y": 0,
+      "z": 0.8,
+      "yaw": 0,
+      "footprint": [
+        1.4,
+        1
+      ]
+    },
+    "ran_nem": {
+      "shopId": "nem_hai_san",
+      "fixtureId": "fry",
+      "fixture": "fry_station@1.2x1.6",
+      "x": 13.2,
+      "y": 0,
+      "z": 1.1,
+      "yaw": 0,
+      "footprint": [
+        1.2,
+        1.6
+      ]
+    },
+    "nuong_que": {
+      "shopId": "banh_mi",
+      "fixtureId": "grill",
+      "fixture": "grill_counter@0.8x1.8",
+      "x": 2,
+      "y": 0,
+      "z": 1.2,
+      "yaw": 1.5707963267948966,
+      "footprint": [
+        0.8,
+        1.8
+      ]
+    },
+    "quet_pate": {
+      "shopId": "banh_mi",
+      "fixtureId": "case",
+      "fixture": "glass_case@0.8x0.9",
+      "x": 2,
+      "y": 0,
+      "z": 2.5500000000000003,
+      "yaw": 0,
+      "footprint": [
+        0.8,
+        0.9
+      ]
+    },
+    "rot_tra": {
+      "shopId": "tra_da",
+      "fixtureId": "box",
+      "fixture": "tea_box@0.8x1.2",
+      "x": 0.9,
+      "y": 0,
+      "z": 1,
+      "yaw": 0,
+      "footprint": [
+        0.8,
+        1.2
+      ]
+    },
+    "pha_tra": {
+      "shopId": "tra_da",
+      "fixtureId": "urn",
+      "fixture": "urn@0.5x0.5",
+      "x": 0.75,
+      "y": 0,
+      "z": 1.95,
+      "yaw": 0,
+      "footprint": [
+        0.5,
+        0.5
+      ]
+    },
+    "pha_phin": {
+      "shopId": "ca_phe",
+      "fixtureId": "bar",
+      "fixture": "bar_counter@3.6x0.6",
+      "x": 3.8,
+      "y": 0,
+      "z": 1.3,
+      "yaw": 0,
+      "footprint": [
+        3.6,
+        0.6
+      ]
+    }
+  },
+  "materials": {
+    "classes": {
+      "matte": {
+        "three": "MeshLambertMaterial",
+        "vertexColors": true,
+        "map": null,
+        "merge": "flat",
+        "note": "default; merges with room batch"
+      },
+      "wood": {
+        "three": "MeshStandardMaterial",
+        "vertexColors": true,
+        "roughness": 0.72,
+        "map": "canvas:grain 256px (T<=1 128px), tile 1.0 m, grey ~#d8d8d8 so vertex colour tints it"
+      },
+      "fabric": {
+        "three": "MeshStandardMaterial",
+        "vertexColors": true,
+        "roughness": 0.95,
+        "map": "canvas:weave 128px, tile 0.5 m"
+      },
+      "plastic": {
+        "three": "MeshStandardMaterial",
+        "vertexColors": true,
+        "roughness": 0.45,
+        "metalness": 0
+      },
+      "metal": {
+        "three": "MeshStandardMaterial",
+        "vertexColors": true,
+        "roughness": 0.42,
+        "metalness": 0.55,
+        "envMapIntensity": 0.35
+      },
+      "glass": {
+        "three": "MeshStandardMaterial",
+        "vertexColors": true,
+        "roughness": 0.08,
+        "transparent": true,
+        "opacity": 0.32,
+        "depthWrite": false,
+        "tierFallback": "T<=1: matte opaque colour g.tint"
+      },
+      "emit": {
+        "three": "MeshBasicMaterial",
+        "vertexColors": true,
+        "toneMapped": false,
+        "note": "bulbs, screens, sign glow, stage lamps; colour = token × state intensity"
+      },
+      "decal": {
+        "three": "MeshBasicMaterial",
+        "transparent": true,
+        "depthWrite": false,
+        "polygonOffset": true,
+        "note": "shadow blobs, light pools, posters, photo atlas, signs (canvas text — never SVG text)"
+      },
+      "finish": {
+        "three": "MeshStandardMaterial",
+        "roughness": 0.6,
+        "map": "canvas pattern per wall/floor finish id (one call each)",
+        "note": "room walls + floor only"
+      }
+    },
+    "colours": {
+      "wd.light": "#C99A66",
+      "wd.mid": "#9A6A42",
+      "wd.dark": "#5E3B26",
+      "m.steel": "#A7AEB2",
+      "m.inox": "#C9CED1",
+      "m.black": "#2B2B2B",
+      "m.alu": "#BFC4C6",
+      "fb.teal": "#1B7A80",
+      "fb.cream": "#FFF6E6",
+      "g.tint": "#9FC3C8",
+      "g.clear": "#DDEFF2",
+      "l.warm": "#FFD9A0",
+      "l.tube": "#E8F4FF",
+      "l.amber": "#FFB347"
+    }
+  },
+  "ramps": {
+    "FRY": {
+      "keys": [
+        [
+          0,
+          "fd.nem_song",
+          "Trắng"
+        ],
+        [
+          0.35,
+          "#E6C58A",
+          "Vàng nhạt"
+        ],
+        [
+          0.8,
+          "fd.nem_vang",
+          "Vàng ruộm"
+        ],
+        [
+          1,
+          "fd.nem_sam",
+          "Sẫm"
+        ],
+        [
+          1.15,
+          "fd.nem_chay",
+          "Cháy"
+        ]
+      ],
+      "target": [
+        0.7,
+        0.92
+      ],
+      "rough": [
+        0.6,
+        0.35,
+        0.8
+      ],
+      "smokeFrom": 1.05
+    },
+    "GRILL": {
+      "keys": [
+        [
+          0,
+          "fd.bm_song",
+          "Sống"
+        ],
+        [
+          0.5,
+          "#DDB070",
+          "Vàng"
+        ],
+        [
+          0.85,
+          "fd.bm_vang",
+          "Giòn"
+        ],
+        [
+          1.1,
+          "fd.bm_chay",
+          "Cháy"
+        ]
+      ],
+      "target": [
+        0.75,
+        0.92
+      ],
+      "rough": [
+        0.75,
+        0.5,
+        0.85
+      ],
+      "smokeFrom": 1
+    },
+    "BLANCH": {
+      "kind": "timer",
+      "target": "dish window (bánh đa 10–15 s, bún 5–8 s, phở 6–10 s)",
+      "look": "dry → soft: albedo +10 % lightness, roughness 0.75 → 0.45, nest mesh droops (morph target 2 states)",
+      "over": "mushy: clumps (scale y 0.85), dull"
+    },
+    "SIMMER": {
+      "kind": "timer",
+      "look": "liquid → creamy (cháo): surface roughness 0.3 → 0.6, bubbles slow",
+      "over": "darker 8 %, skin decal"
+    },
+    "STEAM": {
+      "kind": "timer",
+      "look": "opaque white → translucent sheen (bánh cuốn, bánh bèo), +gloss",
+      "over": "tear decals (rách)"
+    }
+  },
+  "rieu": {
+    "stages": [
+      {
+        "id": "duc",
+        "vi": "Đục",
+        "look": "opaque fd.nuoc_cua, no particles, faint foam ring at the wall",
+        "bubbles": 0,
+        "glyph": "fd-rieu-duc"
+      },
+      {
+        "id": "sui",
+        "vi": "Sủi",
+        "look": "small bubble sprites rising along the wall, surface shimmer",
+        "bubbles": 12,
+        "glyph": "fd-rieu-sui"
+      },
+      {
+        "id": "ket",
+        "vi": "Kết",
+        "look": "speckle of fd.rieu curds 20 % coverage, size 5–10 mm",
+        "bubbles": 8,
+        "glyph": "fd-rieu-ket"
+      },
+      {
+        "id": "noi_tang",
+        "vi": "Nổi tảng",
+        "look": "3–5 rafts 0.06–0.12 m, fd.rieu with fd.rieu_dark rim, 45 % coverage, broth clears",
+        "bubbles": 4,
+        "target": true,
+        "glyph": "fd-rieu-noi-tang"
+      },
+      {
+        "id": "vo_tang",
+        "vi": "Vỡ tảng",
+        "look": "many small bits 30 %, broth cloudy and 6 % darker",
+        "bubbles": 14,
+        "glyph": "fd-rieu-vo-tang"
+      }
+    ],
+    "method": "one 256 px canvas per stage (T≤1: 128) cross-faded on the pot surface disc; rafts are 4–6 low-poly blobs (T2+) on top of the decal"
+  },
+  "phin": {
+    "stages": [
+      [
+        "kho",
+        "Khô",
+        "dry grounds fd.cf_bot"
+      ],
+      [
+        "u",
+        "Ủ",
+        "wet dark grounds, 6 bubbles"
+      ],
+      [
+        "no",
+        "Nở",
+        "grounds dome +4 mm"
+      ],
+      [
+        "che",
+        "Chế đầy",
+        "water line at top"
+      ],
+      [
+        "giot",
+        "Nhỏ giọt",
+        "drop sprite every 1–2 s (Đều)"
+      ],
+      [
+        "xong",
+        "Xong",
+        "grounds sunk, no drops"
+      ]
+    ]
+  },
+  "states": {
+    "order": [
+      "raw",
+      "prepped",
+      "cooking",
+      "done",
+      "overdone",
+      "burnt",
+      "plated",
+      "served",
+      "eaten"
+    ],
+    "look": {
+      "raw": "ingredient props in trays (cut lines absent)",
+      "prepped": "cut pieces (slice decal lines / separated chunks)",
+      "cooking": "ramp colour by doneness; steam (boil/simmer) or sizzle ring (fry); smoke from the ramp smokeFrom value",
+      "done": "target colour, glossy highlight",
+      "overdone": "one band past target (Sẫm / mushy)",
+      "burnt": "Cháy colour, smoke puff 6 sprites, then soft_fail",
+      "plated": "vessel + components per plating; hot dishes steam (T3 8 sprites, T2 6, T2M 4, T1 2, T0 0)",
+      "served": "on the customer table (D3 seat group), steam continues 20 s",
+      "eaten": "vessel with residue: broth level 20 %, a few bits, chopsticks across the rim; glass with melted ice"
+    },
+    "plating": {
+      "tam_duoc": "components offset up to 15 % from slots, 1–2 drip decals on the rim, garnish missing",
+      "on": "components in their slots, clean rim",
+      "kheo": "as on + garnish placed + components rotated neatly (pieces fanned)",
+      "rat_kheo": "as kheo + glossy highlight + a steam wisp sprite + symmetric garnish"
+    },
+    "merge": "all food parts of one serving = one vertex-colour mesh in the D3 matte class (0 extra calls); liquids = one disc with the token colour and roughness 0.15"
+  },
+  "looks": {
+    "tam_duoc": {
+      "word": "Tạm được",
+      "shape": "dash",
+      "description": "components offset up to 15 % from slots, 1–2 drip decals on the rim, garnish missing"
+    },
+    "on": {
+      "word": "Ổn",
+      "shape": "ring",
+      "description": "components in their slots, clean rim"
+    },
+    "kheo": {
+      "word": "Khéo",
+      "shape": "check",
+      "description": "as on + garnish placed + components rotated neatly (pieces fanned)"
+    },
+    "rat_kheo": {
+      "word": "Rất khéo",
+      "shape": "check-disc",
+      "description": "as kheo + glossy highlight + a steam wisp sprite + symmetric garnish"
+    }
+  },
+  "partShapes": [
+    "balls",
+    "blocks",
+    "cubes",
+    "discs",
+    "drizzle",
+    "ice",
+    "layer",
+    "line",
+    "liquid",
+    "nest",
+    "phin",
+    "pile",
+    "pillows",
+    "rafts",
+    "rings",
+    "rolls",
+    "side",
+    "slices",
+    "sprinkle",
+    "squares",
+    "stick",
+    "strips"
+  ],
+  "foods": [
+    {
+      "slot": 1,
+      "id": "banh_da_cua",
+      "vi": "Bánh đa cua",
+      "job": "banh_da_cua",
+      "vessel": "vs.to",
+      "hot": true,
+      "cook": "BLANCH+RIEU",
+      "parts": [
+        {
+          "shape": "liquid",
+          "token": "fd.nuoc_cua",
+          "n": 0.7,
+          "note": null
+        },
+        {
+          "shape": "nest",
+          "token": "fd.banh_da_do",
+          "n": 1,
+          "note": null
+        },
+        {
+          "shape": "rafts",
+          "token": "fd.rieu",
+          "n": 3,
+          "note": null
+        },
+        {
+          "shape": "rolls",
+          "token": "fd.cha_la_lot",
+          "n": 2,
+          "note": null
+        },
+        {
+          "shape": "strips",
+          "token": "fd.rau_muong",
+          "n": 1,
+          "note": null
+        },
+        {
+          "shape": "sprinkle",
+          "token": "fd.hanh_phi",
+          "n": 1,
+          "note": null
+        },
+        {
+          "shape": "sprinkle",
+          "token": "fd.hanh_la",
+          "n": 1,
+          "note": null
+        }
+      ],
+      "steps": [
+        "gia_cua",
+        "noi_rieu",
+        "chan_bat"
+      ],
+      "icon": "dish-banh-da-cua",
+      "iconHref": "assets/v2/d2-icons.svg#d2-dish-banh-da-cua",
+      "looks": {
+        "tam_duoc": "tam_duoc",
+        "on": "on",
+        "kheo": "kheo",
+        "rat_kheo": "rat_kheo"
+      }
+    },
+    {
+      "slot": 2,
+      "id": "nem_cua_be",
+      "vi": "Nem cua bể",
+      "job": "nem_cua_be",
+      "vessel": "vs.dia_oval",
+      "hot": true,
+      "cook": "FRY",
+      "parts": [
+        {
+          "shape": "squares",
+          "token": "fd.nem_vang",
+          "n": 4,
+          "note": "each cut in 4, cut faces show fd.cua_be + fd.mien"
+        },
+        {
+          "shape": "nest",
+          "token": "fd.bun",
+          "n": 1,
+          "note": null
+        },
+        {
+          "shape": "pile",
+          "token": "fd.rau_song",
+          "n": 1,
+          "note": null
+        },
+        {
+          "shape": "side",
+          "token": "vs.bat_con fd.nuoc_cham + fd.ot + fd.toi",
+          "n": 1,
+          "note": null
+        }
+      ],
+      "steps": [
+        "chon_hai_san",
+        "cuon_nem",
+        "ran_nem"
+      ],
+      "icon": "dish-nem-cua-be",
+      "iconHref": "assets/v2/d2-icons.svg#d2-dish-nem-cua-be",
+      "looks": {
+        "tam_duoc": "tam_duoc",
+        "on": "on",
+        "kheo": "kheo",
+        "rat_kheo": "rat_kheo"
+      }
+    },
+    {
+      "slot": 3,
+      "id": "banh_mi_que",
+      "vi": "Bánh mì que",
+      "job": "banh_mi_que",
+      "vessel": "vs.giay_kraft",
+      "hot": true,
+      "cook": "GRILL",
+      "parts": [
+        {
+          "shape": "stick",
+          "token": "GRILL ramp",
+          "n": 1,
+          "note": null
+        },
+        {
+          "shape": "line",
+          "token": "fd.pate",
+          "n": 1,
+          "note": null
+        },
+        {
+          "shape": "line",
+          "token": "fd.tuong_ot",
+          "n": 1,
+          "note": null
+        }
+      ],
+      "steps": [
+        "nuong_que",
+        "quet_pate"
+      ],
+      "icon": "dish-banh-mi-que",
+      "iconHref": "assets/v2/d2-icons.svg#d2-dish-banh-mi-que",
+      "looks": {
+        "tam_duoc": "tam_duoc",
+        "on": "on",
+        "kheo": "kheo",
+        "rat_kheo": "rat_kheo"
+      }
+    },
+    {
+      "slot": 4,
+      "id": "bun_ca_cay",
+      "vi": "Bún cá cay",
+      "job": "phu_bep",
+      "vessel": "vs.to_lon",
+      "hot": true,
+      "cook": "BLANCH",
+      "parts": [
+        {
+          "shape": "liquid",
+          "token": "fd.nuoc_bun_ca",
+          "n": 0.7,
+          "note": null
+        },
+        {
+          "shape": "nest",
+          "token": "fd.bun",
+          "n": 1,
+          "note": null
+        },
+        {
+          "shape": "slices",
+          "token": "fd.cha_ca",
+          "n": 4,
+          "note": null
+        },
+        {
+          "shape": "slices",
+          "token": "fd.ca_ran",
+          "n": 3,
+          "note": null
+        },
+        {
+          "shape": "strips",
+          "token": "fd.rau_can",
+          "n": 1,
+          "note": null
+        },
+        {
+          "shape": "sprinkle",
+          "token": "fd.ot",
+          "n": 1,
+          "note": null
+        }
+      ],
+      "steps": [
+        "so_che",
+        "bep_nau",
+        "bay_mon"
+      ],
+      "icon": "dish-bun-ca-cay",
+      "iconHref": "assets/v2/d2-icons.svg#d2-dish-bun-ca-cay",
+      "looks": {
+        "tam_duoc": "tam_duoc",
+        "on": "on",
+        "kheo": "kheo",
+        "rat_kheo": "rat_kheo"
+      }
+    },
+    {
+      "slot": 5,
+      "id": "tra_da",
+      "vi": "Trà đá",
+      "job": "tra_da",
+      "vessel": "vs.ly_tra",
+      "hot": false,
+      "cook": "POUR",
+      "parts": [
+        {
+          "shape": "layer",
+          "token": "fd.tra",
+          "n": 0.8,
+          "note": null
+        },
+        {
+          "shape": "ice",
+          "token": "fd.da",
+          "n": 3,
+          "note": null
+        }
+      ],
+      "steps": [
+        "rot_tra"
+      ],
+      "icon": "dish-tra-da",
+      "iconHref": "assets/v2/d2-icons.svg#d2-dish-tra-da",
+      "looks": {
+        "tam_duoc": "tam_duoc",
+        "on": "on",
+        "kheo": "kheo",
+        "rat_kheo": "rat_kheo"
+      }
+    },
+    {
+      "slot": 6,
+      "id": "ca_phe",
+      "vi": "Cà phê phin",
+      "job": "ca_phe",
+      "vessel": "vs.ly_thap",
+      "hot": false,
+      "cook": "PHIN",
+      "parts": [
+        {
+          "shape": "layer",
+          "token": "fd.cf_den",
+          "n": 0.35,
+          "note": null
+        },
+        {
+          "shape": "ice",
+          "token": "fd.da",
+          "n": 3,
+          "note": null
+        },
+        {
+          "shape": "phin",
+          "token": "phin_set on top while dripping",
+          "n": 1,
+          "note": null
+        }
+      ],
+      "steps": [
+        "pha_phin"
+      ],
+      "icon": "dish-ca-phe-den",
+      "iconHref": "assets/v2/d2-icons.svg#d2-dish-ca-phe-den",
+      "looks": {
+        "tam_duoc": "tam_duoc",
+        "on": "on",
+        "kheo": "kheo",
+        "rat_kheo": "rat_kheo"
+      }
+    },
+    {
+      "slot": 7,
+      "id": "bac_xiu",
+      "vi": "Bạc xỉu",
+      "job": "ca_phe",
+      "vessel": "vs.ly_cao",
+      "hot": false,
+      "cook": "PHIN",
+      "parts": [
+        {
+          "shape": "layer",
+          "token": "fd.sua_dac",
+          "n": 0.12,
+          "note": null
+        },
+        {
+          "shape": "layer",
+          "token": "fd.sua_tuoi",
+          "n": 0.45,
+          "note": null
+        },
+        {
+          "shape": "layer",
+          "token": "fd.bac_xiu",
+          "n": 0.18,
+          "note": "top gradient"
+        },
+        {
+          "shape": "ice",
+          "token": "fd.da",
+          "n": 4,
+          "note": null
+        }
+      ],
+      "steps": [
+        "pha_phin"
+      ],
+      "icon": "dish-bac-xiu",
+      "iconHref": "assets/v2/d2-icons.svg#d2-dish-bac-xiu",
+      "looks": {
+        "tam_duoc": "tam_duoc",
+        "on": "on",
+        "kheo": "kheo",
+        "rat_kheo": "rat_kheo"
+      }
+    },
+    {
+      "slot": 8,
+      "id": "ca_phe_muoi",
+      "vi": "Cà phê muối",
+      "job": "ca_phe",
+      "vessel": "vs.ly_cao",
+      "hot": false,
+      "cook": "PHIN",
+      "parts": [
+        {
+          "shape": "layer",
+          "token": "fd.sua_dac",
+          "n": 0.08,
+          "note": null
+        },
+        {
+          "shape": "layer",
+          "token": "fd.cf_den",
+          "n": 0.45,
+          "note": null
+        },
+        {
+          "shape": "layer",
+          "token": "fd.kem_muoi",
+          "n": 0.2,
+          "note": "foam, roughness 0.9"
+        },
+        {
+          "shape": "ice",
+          "token": "fd.da",
+          "n": 3,
+          "note": null
+        }
+      ],
+      "steps": [
+        "pha_phin"
+      ],
+      "icon": "dish-ca-phe-muoi",
+      "iconHref": "assets/v2/d2-icons.svg#d2-dish-ca-phe-muoi",
+      "looks": {
+        "tam_duoc": "tam_duoc",
+        "on": "on",
+        "kheo": "kheo",
+        "rat_kheo": "rat_kheo"
+      }
+    },
+    {
+      "slot": 9,
+      "id": "xoi",
+      "vi": "Xôi sáng",
+      "job": "phu_bep",
+      "vessel": "vs.la_chuoi",
+      "hot": true,
+      "cook": "STEAM",
+      "parts": [
+        {
+          "shape": "pile",
+          "token": "fd.xoi",
+          "n": 1,
+          "note": null
+        },
+        {
+          "shape": "pile",
+          "token": "fd.do_xanh",
+          "n": 1,
+          "note": "small scoop on top"
+        },
+        {
+          "shape": "sprinkle",
+          "token": "fd.hanh_phi",
+          "n": 1,
+          "note": null
+        }
+      ],
+      "steps": [
+        "bep_nau",
+        "bay_mon"
+      ],
+      "icon": "dish-xoi",
+      "iconHref": "assets/v2/d2-icons.svg#d2-dish-xoi",
+      "looks": {
+        "tam_duoc": "tam_duoc",
+        "on": "on",
+        "kheo": "kheo",
+        "rat_kheo": "rat_kheo"
+      }
+    },
+    {
+      "slot": 10,
+      "id": "com_ben",
+      "vi": "Cơm bến sông",
+      "job": "phu_bep",
+      "vessel": "vs.dia",
+      "hot": true,
+      "cook": "SIMMER",
+      "parts": [
+        {
+          "shape": "pile",
+          "token": "fd.com",
+          "n": 1,
+          "note": null
+        },
+        {
+          "shape": "slices",
+          "token": "fd.ca_kho",
+          "n": 2,
+          "note": null
+        },
+        {
+          "shape": "pile",
+          "token": "fd.rau_luoc",
+          "n": 1,
+          "note": null
+        },
+        {
+          "shape": "side",
+          "token": "vs.bat_con fd.canh",
+          "n": 1,
+          "note": null
+        }
+      ],
+      "steps": [
+        "so_che",
+        "bep_nau",
+        "bay_mon"
+      ],
+      "icon": "dish-com-ben",
+      "iconHref": "assets/v2/d2-icons.svg#d2-dish-com-ben",
+      "looks": {
+        "tam_duoc": "tam_duoc",
+        "on": "on",
+        "kheo": "kheo",
+        "rat_kheo": "rat_kheo"
+      }
+    },
+    {
+      "slot": 11,
+      "id": "com_ca",
+      "vi": "Cơm ca cảng",
+      "job": "phu_bep",
+      "vessel": "vs.khay_inox",
+      "hot": true,
+      "cook": "SIMMER",
+      "parts": [
+        {
+          "shape": "pile",
+          "token": "fd.com",
+          "n": 1,
+          "note": "big compartment"
+        },
+        {
+          "shape": "cubes",
+          "token": "fd.thit_kho",
+          "n": 5,
+          "note": null
+        },
+        {
+          "shape": "pile",
+          "token": "fd.rau_xao",
+          "n": 1,
+          "note": null
+        },
+        {
+          "shape": "discs",
+          "token": "fd.trung",
+          "n": 1,
+          "note": "half boiled egg"
+        }
+      ],
+      "steps": [
+        "so_che",
+        "bep_nau",
+        "bay_mon"
+      ],
+      "icon": "dish-com-ca",
+      "iconHref": "assets/v2/d2-icons.svg#d2-dish-com-ca",
+      "looks": {
+        "tam_duoc": "tam_duoc",
+        "on": "on",
+        "kheo": "kheo",
+        "rat_kheo": "rat_kheo"
+      }
+    },
+    {
+      "slot": 12,
+      "id": "com_phuong",
+      "vi": "Cơm bình dân",
+      "job": "phu_bep",
+      "vessel": "vs.dia",
+      "hot": true,
+      "cook": "FRY",
+      "parts": [
+        {
+          "shape": "pile",
+          "token": "fd.com",
+          "n": 1,
+          "note": null
+        },
+        {
+          "shape": "cubes",
+          "token": "fd.dau_sot",
+          "n": 4,
+          "note": null
+        },
+        {
+          "shape": "discs",
+          "token": "fd.trung",
+          "n": 1,
+          "note": "fried egg: fd.trung_trang + yolk"
+        },
+        {
+          "shape": "pile",
+          "token": "fd.rau_luoc",
+          "n": 1,
+          "note": null
+        }
+      ],
+      "steps": [
+        "so_che",
+        "bep_nau",
+        "bay_mon"
+      ],
+      "icon": "dish-com-binh-dan",
+      "iconHref": "assets/v2/d2-icons.svg#d2-dish-com-binh-dan",
+      "looks": {
+        "tam_duoc": "tam_duoc",
+        "on": "on",
+        "kheo": "kheo",
+        "rat_kheo": "rat_kheo"
+      }
+    },
+    {
+      "slot": 13,
+      "id": "banh_cuon",
+      "vi": "Bánh cuốn",
+      "job": "phu_bep",
+      "vessel": "vs.dia",
+      "hot": true,
+      "cook": "STEAM",
+      "parts": [
+        {
+          "shape": "rolls",
+          "token": "fd.banh_cuon",
+          "n": 6,
+          "note": null
+        },
+        {
+          "shape": "slices",
+          "token": "fd.cha_que",
+          "n": 3,
+          "note": null
+        },
+        {
+          "shape": "sprinkle",
+          "token": "fd.hanh_phi",
+          "n": 1,
+          "note": null
+        },
+        {
+          "shape": "side",
+          "token": "vs.bat_con fd.nuoc_cham",
+          "n": 1,
+          "note": null
+        }
+      ],
+      "steps": [
+        "bep_nau",
+        "bay_mon"
+      ],
+      "icon": "dish-banh-cuon",
+      "iconHref": "assets/v2/d2-icons.svg#d2-dish-banh-cuon",
+      "looks": {
+        "tam_duoc": "tam_duoc",
+        "on": "on",
+        "kheo": "kheo",
+        "rat_kheo": "rat_kheo"
+      }
+    },
+    {
+      "slot": 14,
+      "id": "bun_rieu",
+      "vi": "Bún riêu",
+      "job": "phu_bep",
+      "vessel": "vs.to_lon",
+      "hot": true,
+      "cook": "BLANCH",
+      "parts": [
+        {
+          "shape": "liquid",
+          "token": "fd.nuoc_rieu",
+          "n": 0.7,
+          "note": null
+        },
+        {
+          "shape": "nest",
+          "token": "fd.bun",
+          "n": 1,
+          "note": null
+        },
+        {
+          "shape": "rafts",
+          "token": "fd.rieu",
+          "n": 3,
+          "note": null
+        },
+        {
+          "shape": "cubes",
+          "token": "fd.dau_phu",
+          "n": 3,
+          "note": null
+        },
+        {
+          "shape": "slices",
+          "token": "fd.ca_chua",
+          "n": 3,
+          "note": null
+        },
+        {
+          "shape": "sprinkle",
+          "token": "fd.hanh_la",
+          "n": 1,
+          "note": null
+        }
+      ],
+      "steps": [
+        "so_che",
+        "bep_nau",
+        "bay_mon"
+      ],
+      "icon": "dish-bun-rieu",
+      "iconHref": "assets/v2/d2-icons.svg#d2-dish-bun-rieu",
+      "looks": {
+        "tam_duoc": "tam_duoc",
+        "on": "on",
+        "kheo": "kheo",
+        "rat_kheo": "rat_kheo"
+      }
+    },
+    {
+      "slot": 15,
+      "id": "bun_oc",
+      "vi": "Bún ốc",
+      "job": "phu_bep",
+      "vessel": "vs.to_lon",
+      "hot": true,
+      "cook": "BLANCH",
+      "parts": [
+        {
+          "shape": "liquid",
+          "token": "fd.nuoc_oc",
+          "n": 0.7,
+          "note": null
+        },
+        {
+          "shape": "nest",
+          "token": "fd.bun",
+          "n": 1,
+          "note": null
+        },
+        {
+          "shape": "balls",
+          "token": "fd.oc",
+          "n": 8,
+          "note": null
+        },
+        {
+          "shape": "slices",
+          "token": "fd.ca_chua",
+          "n": 3,
+          "note": null
+        },
+        {
+          "shape": "cubes",
+          "token": "fd.dau_phu",
+          "n": 2,
+          "note": null
+        },
+        {
+          "shape": "sprinkle",
+          "token": "fd.hanh_la",
+          "n": 1,
+          "note": null
+        }
+      ],
+      "steps": [
+        "so_che",
+        "bep_nau",
+        "bay_mon"
+      ],
+      "icon": "dish-bun-oc",
+      "iconHref": "assets/v2/d2-icons.svg#d2-dish-bun-oc",
+      "looks": {
+        "tam_duoc": "tam_duoc",
+        "on": "on",
+        "kheo": "kheo",
+        "rat_kheo": "rat_kheo"
+      }
+    },
+    {
+      "slot": 16,
+      "id": "pho_bo",
+      "vi": "Phở bò",
+      "job": "phu_bep",
+      "vessel": "vs.to_lon",
+      "hot": true,
+      "cook": "BLANCH",
+      "parts": [
+        {
+          "shape": "liquid",
+          "token": "fd.nuoc_pho",
+          "n": 0.72,
+          "note": null
+        },
+        {
+          "shape": "nest",
+          "token": "fd.banh_pho",
+          "n": 1,
+          "note": null
+        },
+        {
+          "shape": "slices",
+          "token": "fd.bo_tai",
+          "n": 5,
+          "note": null
+        },
+        {
+          "shape": "rings",
+          "token": "fd.hanh_tay",
+          "n": 4,
+          "note": null
+        },
+        {
+          "shape": "sprinkle",
+          "token": "fd.hanh_la",
+          "n": 1,
+          "note": null
+        }
+      ],
+      "steps": [
+        "so_che",
+        "bep_nau",
+        "bay_mon"
+      ],
+      "icon": "dish-pho",
+      "iconHref": "assets/v2/d2-icons.svg#d2-dish-pho",
+      "looks": {
+        "tam_duoc": "tam_duoc",
+        "on": "on",
+        "kheo": "kheo",
+        "rat_kheo": "rat_kheo"
+      }
+    },
+    {
+      "slot": 17,
+      "id": "pho_ga",
+      "vi": "Phở gà",
+      "job": "phu_bep",
+      "vessel": "vs.to_lon",
+      "hot": true,
+      "cook": "BLANCH",
+      "parts": [
+        {
+          "shape": "liquid",
+          "token": "fd.nuoc_ga",
+          "n": 0.72,
+          "note": null
+        },
+        {
+          "shape": "nest",
+          "token": "fd.banh_pho",
+          "n": 1,
+          "note": null
+        },
+        {
+          "shape": "strips",
+          "token": "fd.ga",
+          "n": 6,
+          "note": null
+        },
+        {
+          "shape": "sprinkle",
+          "token": "fd.hanh_la",
+          "n": 1,
+          "note": null
+        },
+        {
+          "shape": "sprinkle",
+          "token": "fd.chanh",
+          "n": 1,
+          "note": "lime-leaf shreds"
+        }
+      ],
+      "steps": [
+        "so_che",
+        "bep_nau",
+        "bay_mon"
+      ],
+      "icon": "dish-pho",
+      "iconHref": "assets/v2/d2-icons.svg#d2-dish-pho",
+      "looks": {
+        "tam_duoc": "tam_duoc",
+        "on": "on",
+        "kheo": "kheo",
+        "rat_kheo": "rat_kheo"
+      }
+    },
+    {
+      "slot": 18,
+      "id": "banh_da_tron",
+      "vi": "Bánh đa trộn",
+      "job": "phu_bep",
+      "vessel": "vs.dia",
+      "hot": false,
+      "cook": "BLANCH",
+      "parts": [
+        {
+          "shape": "nest",
+          "token": "fd.banh_da_do",
+          "n": 1,
+          "note": "glossy, no broth"
+        },
+        {
+          "shape": "strips",
+          "token": "fd.thit",
+          "n": 5,
+          "note": null
+        },
+        {
+          "shape": "pile",
+          "token": "fd.gia",
+          "n": 1,
+          "note": null
+        },
+        {
+          "shape": "sprinkle",
+          "token": "fd.lac",
+          "n": 1,
+          "note": null
+        },
+        {
+          "shape": "sprinkle",
+          "token": "fd.hanh_phi",
+          "n": 1,
+          "note": null
+        },
+        {
+          "shape": "drizzle",
+          "token": "fd.nuoc_mam",
+          "n": 1,
+          "note": null
+        }
+      ],
+      "steps": [
+        "so_che",
+        "bep_nau",
+        "bay_mon"
+      ],
+      "icon": "dish-banh-da-tron",
+      "iconHref": "assets/v2/d2-icons.svg#d2-dish-banh-da-tron",
+      "looks": {
+        "tam_duoc": "tam_duoc",
+        "on": "on",
+        "kheo": "kheo",
+        "rat_kheo": "rat_kheo"
+      }
+    },
+    {
+      "slot": 19,
+      "id": "bun_cha",
+      "vi": "Bún chả",
+      "job": "phu_bep",
+      "vessel": "vs.set_bun_cha",
+      "hot": true,
+      "cook": "GRILL",
+      "parts": [
+        {
+          "shape": "liquid",
+          "token": "fd.nuoc_cham_chua",
+          "n": 0.7,
+          "note": "in bát con"
+        },
+        {
+          "shape": "discs",
+          "token": "fd.cha_nuong",
+          "n": 4,
+          "note": "patties in the broth"
+        },
+        {
+          "shape": "nest",
+          "token": "fd.bun",
+          "n": 1,
+          "note": "on the plate"
+        },
+        {
+          "shape": "pile",
+          "token": "fd.rau_song",
+          "n": 1,
+          "note": "in the basket"
+        }
+      ],
+      "steps": [
+        "so_che",
+        "bep_nau",
+        "bay_mon"
+      ],
+      "icon": "dish-bun-cha",
+      "iconHref": "assets/v2/d2-icons.svg#d2-dish-bun-cha",
+      "looks": {
+        "tam_duoc": "tam_duoc",
+        "on": "on",
+        "kheo": "kheo",
+        "rat_kheo": "rat_kheo"
+      }
+    },
+    {
+      "slot": 20,
+      "id": "bun_dau",
+      "vi": "Bún đậu",
+      "job": "phu_bep",
+      "vessel": "vs.met",
+      "hot": false,
+      "cook": "FRY",
+      "parts": [
+        {
+          "shape": "blocks",
+          "token": "fd.bun_la",
+          "n": 4,
+          "note": null
+        },
+        {
+          "shape": "cubes",
+          "token": "fd.dau_ran",
+          "n": 6,
+          "note": null
+        },
+        {
+          "shape": "pile",
+          "token": "fd.rau_song",
+          "n": 1,
+          "note": null
+        },
+        {
+          "shape": "side",
+          "token": "vs.bat_con fd.mam_tom",
+          "n": 1,
+          "note": null
+        }
+      ],
+      "steps": [
+        "so_che",
+        "bep_nau",
+        "bay_mon"
+      ],
+      "icon": "dish-bun-dau",
+      "iconHref": "assets/v2/d2-icons.svg#d2-dish-bun-dau",
+      "looks": {
+        "tam_duoc": "tam_duoc",
+        "on": "on",
+        "kheo": "kheo",
+        "rat_kheo": "rat_kheo"
+      }
+    },
+    {
+      "slot": 21,
+      "id": "banh_beo",
+      "vi": "Bánh bèo Hải Phòng",
+      "job": "phu_bep",
+      "vessel": "vs.dia",
+      "hot": true,
+      "cook": "STEAM",
+      "parts": [
+        {
+          "shape": "discs",
+          "token": "fd.banh_beo",
+          "n": 8,
+          "note": "small saucers 0.05 m"
+        },
+        {
+          "shape": "sprinkle",
+          "token": "fd.tom_chay",
+          "n": 1,
+          "note": null
+        },
+        {
+          "shape": "sprinkle",
+          "token": "fd.hanh_la",
+          "n": 1,
+          "note": null
+        },
+        {
+          "shape": "sprinkle",
+          "token": "fd.hanh_phi",
+          "n": 1,
+          "note": null
+        }
+      ],
+      "steps": [
+        "bep_nau",
+        "bay_mon"
+      ],
+      "icon": "dish-banh-beo",
+      "iconHref": "assets/v2/d2-icons.svg#d2-dish-banh-beo",
+      "looks": {
+        "tam_duoc": "tam_duoc",
+        "on": "on",
+        "kheo": "kheo",
+        "rat_kheo": "rat_kheo"
+      }
+    },
+    {
+      "slot": 22,
+      "id": "sui_din",
+      "vi": "Sủi dìn",
+      "job": "phu_bep",
+      "vessel": "vs.bat_con",
+      "hot": true,
+      "cook": "SIMMER",
+      "parts": [
+        {
+          "shape": "liquid",
+          "token": "fd.nuoc_gung",
+          "n": 0.7,
+          "note": null
+        },
+        {
+          "shape": "balls",
+          "token": "fd.sui_din",
+          "n": 4,
+          "note": null
+        },
+        {
+          "shape": "sprinkle",
+          "token": "fd.vung",
+          "n": 1,
+          "note": null
+        },
+        {
+          "shape": "sprinkle",
+          "token": "fd.lac",
+          "n": 1,
+          "note": null
+        }
+      ],
+      "steps": [
+        "bep_nau",
+        "bay_mon"
+      ],
+      "icon": "dish-sui-din",
+      "iconHref": "assets/v2/d2-icons.svg#d2-dish-sui-din",
+      "looks": {
+        "tam_duoc": "tam_duoc",
+        "on": "on",
+        "kheo": "kheo",
+        "rat_kheo": "rat_kheo"
+      }
+    },
+    {
+      "slot": 23,
+      "id": "che_do_den",
+      "vi": "Chè đỗ đen",
+      "job": "phu_bep",
+      "vessel": "vs.ly_cao",
+      "hot": false,
+      "cook": "SIMMER",
+      "parts": [
+        {
+          "shape": "layer",
+          "token": "fd.do_den",
+          "n": 0.4,
+          "note": null
+        },
+        {
+          "shape": "layer",
+          "token": "fd.nuoc_che",
+          "n": 0.3,
+          "note": null
+        },
+        {
+          "shape": "ice",
+          "token": "fd.da",
+          "n": 3,
+          "note": null
+        }
+      ],
+      "steps": [
+        "bep_nau",
+        "bay_mon"
+      ],
+      "icon": "dish-che",
+      "iconHref": "assets/v2/d2-icons.svg#d2-dish-che",
+      "looks": {
+        "tam_duoc": "tam_duoc",
+        "on": "on",
+        "kheo": "kheo",
+        "rat_kheo": "rat_kheo"
+      }
+    },
+    {
+      "slot": 24,
+      "id": "che_do_xanh",
+      "vi": "Chè đỗ xanh",
+      "job": "phu_bep",
+      "vessel": "vs.ly_cao",
+      "hot": false,
+      "cook": "SIMMER",
+      "parts": [
+        {
+          "shape": "layer",
+          "token": "fd.do_xanh",
+          "n": 0.4,
+          "note": null
+        },
+        {
+          "shape": "layer",
+          "token": "fd.nuoc_dua",
+          "n": 0.3,
+          "note": null
+        },
+        {
+          "shape": "ice",
+          "token": "fd.da",
+          "n": 3,
+          "note": null
+        }
+      ],
+      "steps": [
+        "bep_nau",
+        "bay_mon"
+      ],
+      "icon": "dish-che",
+      "iconHref": "assets/v2/d2-icons.svg#d2-dish-che",
+      "looks": {
+        "tam_duoc": "tam_duoc",
+        "on": "on",
+        "kheo": "kheo",
+        "rat_kheo": "rat_kheo"
+      }
+    },
+    {
+      "slot": 25,
+      "id": "banh_duc_lac",
+      "vi": "Bánh đúc lạc",
+      "job": "phu_bep",
+      "vessel": "vs.dia",
+      "hot": false,
+      "cook": "STEAM",
+      "parts": [
+        {
+          "shape": "blocks",
+          "token": "fd.banh_duc",
+          "n": 4,
+          "note": "fd.lac dots inside"
+        },
+        {
+          "shape": "side",
+          "token": "vs.bat_con fd.tuong",
+          "n": 1,
+          "note": null
+        }
+      ],
+      "steps": [
+        "so_che",
+        "bay_mon"
+      ],
+      "icon": "dish-banh-duc-lac",
+      "iconHref": "assets/v2/d2-icons.svg#d2-dish-banh-duc-lac",
+      "looks": {
+        "tam_duoc": "tam_duoc",
+        "on": "on",
+        "kheo": "kheo",
+        "rat_kheo": "rat_kheo"
+      }
+    },
+    {
+      "slot": 26,
+      "id": "banh_ran",
+      "vi": "Bánh rán nhân đỗ",
+      "job": "phu_bep",
+      "vessel": "vs.dia",
+      "hot": true,
+      "cook": "FRY",
+      "parts": [
+        {
+          "shape": "balls",
+          "token": "fd.banh_ran",
+          "n": 3,
+          "note": "fd.vung dots; one cut open showing fd.do_xanh"
+        }
+      ],
+      "steps": [
+        "bep_nau",
+        "bay_mon"
+      ],
+      "icon": "dish-banh-ran",
+      "iconHref": "assets/v2/d2-icons.svg#d2-dish-banh-ran",
+      "looks": {
+        "tam_duoc": "tam_duoc",
+        "on": "on",
+        "kheo": "kheo",
+        "rat_kheo": "rat_kheo"
+      }
+    },
+    {
+      "slot": 27,
+      "id": "chao_ca",
+      "vi": "Cháo cá",
+      "job": "phu_bep",
+      "vessel": "vs.to",
+      "hot": true,
+      "cook": "SIMMER",
+      "parts": [
+        {
+          "shape": "liquid",
+          "token": "fd.chao",
+          "n": 0.78,
+          "note": "thick, roughness 0.6"
+        },
+        {
+          "shape": "slices",
+          "token": "fd.ca_thit",
+          "n": 4,
+          "note": null
+        },
+        {
+          "shape": "sprinkle",
+          "token": "fd.hanh_la",
+          "n": 1,
+          "note": null
+        },
+        {
+          "shape": "sprinkle",
+          "token": "fd.tieu",
+          "n": 1,
+          "note": null
+        },
+        {
+          "shape": "side",
+          "token": "fd.quay 2 sticks on the rim",
+          "n": 1,
+          "note": null
+        }
+      ],
+      "steps": [
+        "so_che",
+        "bep_nau",
+        "bay_mon"
+      ],
+      "icon": "dish-chao",
+      "iconHref": "assets/v2/d2-icons.svg#d2-dish-chao",
+      "looks": {
+        "tam_duoc": "tam_duoc",
+        "on": "on",
+        "kheo": "kheo",
+        "rat_kheo": "rat_kheo"
+      }
+    },
+    {
+      "slot": 28,
+      "id": "chao_suon",
+      "vi": "Cháo sườn",
+      "job": "phu_bep",
+      "vessel": "vs.to",
+      "hot": true,
+      "cook": "SIMMER",
+      "parts": [
+        {
+          "shape": "liquid",
+          "token": "fd.chao",
+          "n": 0.78,
+          "note": null
+        },
+        {
+          "shape": "cubes",
+          "token": "fd.suon",
+          "n": 4,
+          "note": null
+        },
+        {
+          "shape": "sprinkle",
+          "token": "fd.ruoc",
+          "n": 1,
+          "note": null
+        },
+        {
+          "shape": "side",
+          "token": "fd.quay 2 sticks on the rim",
+          "n": 1,
+          "note": null
+        }
+      ],
+      "steps": [
+        "bep_nau",
+        "bay_mon"
+      ],
+      "icon": "dish-chao",
+      "iconHref": "assets/v2/d2-icons.svg#d2-dish-chao",
+      "looks": {
+        "tam_duoc": "tam_duoc",
+        "on": "on",
+        "kheo": "kheo",
+        "rat_kheo": "rat_kheo"
+      }
+    },
+    {
+      "slot": 29,
+      "id": "banh_goi",
+      "vi": "Bánh gối",
+      "job": "phu_bep",
+      "vessel": "vs.dia",
+      "hot": true,
+      "cook": "FRY",
+      "parts": [
+        {
+          "shape": "pillows",
+          "token": "fd.banh_goi",
+          "n": 3,
+          "note": "half-moon pastries"
+        },
+        {
+          "shape": "pile",
+          "token": "fd.rau_song",
+          "n": 1,
+          "note": null
+        },
+        {
+          "shape": "side",
+          "token": "vs.bat_con fd.nuoc_cham + fd.du_du slices",
+          "n": 1,
+          "note": null
+        }
+      ],
+      "steps": [
+        "so_che",
+        "bep_nau",
+        "bay_mon"
+      ],
+      "icon": "dish-banh-goi",
+      "iconHref": "assets/v2/d2-icons.svg#d2-dish-banh-goi",
+      "looks": {
+        "tam_duoc": "tam_duoc",
+        "on": "on",
+        "kheo": "kheo",
+        "rat_kheo": "rat_kheo"
+      }
+    },
+    {
+      "slot": 30,
+      "id": "mien_ga",
+      "vi": "Miến gà",
+      "job": "phu_bep",
+      "vessel": "vs.to_lon",
+      "hot": true,
+      "cook": "BLANCH",
+      "parts": [
+        {
+          "shape": "liquid",
+          "token": "fd.nuoc_ga",
+          "n": 0.72,
+          "note": null
+        },
+        {
+          "shape": "nest",
+          "token": "fd.mien",
+          "n": 1,
+          "note": null
+        },
+        {
+          "shape": "strips",
+          "token": "fd.ga",
+          "n": 6,
+          "note": null
+        },
+        {
+          "shape": "sprinkle",
+          "token": "fd.hanh_la",
+          "n": 1,
+          "note": null
+        }
+      ],
+      "steps": [
+        "so_che",
+        "bep_nau",
+        "bay_mon"
+      ],
+      "icon": "dish-mien-ga",
+      "iconHref": "assets/v2/d2-icons.svg#d2-dish-mien-ga",
+      "looks": {
+        "tam_duoc": "tam_duoc",
+        "on": "on",
+        "kheo": "kheo",
+        "rat_kheo": "rat_kheo"
+      }
+    }
+  ],
+  "jobs": {
+    "phu_bep": {
+      "name": "Phụ bếp",
+      "iconHref": "assets/v2/d2-icons.svg#d2-job-dau-bep",
+      "stations": [
+        "rua",
+        "nhat_rau",
+        "so_che",
+        "bep_nau",
+        "bay_mon"
+      ],
+      "loop": [
+        {
+          "id": "phieu",
+          "vi": "Phiếu món vào ray",
+          "what": "D1 ticket rail: 1–5 tickets, wait ring drains."
+        },
+        {
+          "id": "rua",
+          "vi": "Rửa (Học việc)",
+          "what": "Scrub drag on the item until clean sparkle."
+        },
+        {
+          "id": "nhat",
+          "vi": "Nhặt rau",
+          "what": "Swipe each leaf: up = keep, down = throw (yellow/torn leaves)."
+        },
+        {
+          "id": "thai",
+          "vi": "Thái theo nhịp",
+          "what": "A marker sweeps across the ingredient; cut on each guide line."
+        },
+        {
+          "id": "nau",
+          "vi": "Nấu",
+          "what": "Heat 3 steps; doneness bar above each pan; stir/flip prompt."
+        },
+        {
+          "id": "bay",
+          "vi": "Bày món",
+          "what": "Drag components into vessel slots in order."
+        },
+        {
+          "id": "ra",
+          "vi": "Ra món",
+          "what": "Ring the bell; the ticket flies off the rail."
+        }
+      ],
+      "gauges": [
+        {
+          "id": "rail",
+          "kind": "step",
+          "what": "D1 §2.5 ticket rail (reuse component), ticket = dish glyph (D2) + seat Saira + wait ring."
+        },
+        {
+          "id": "cutlane",
+          "kind": "G1",
+          "what": "Thin marker sweeping over the ingredient; guide lines at the cut pitch of the dish (rau 10 mm, hành 2 mm shown wider on screen ×3)."
+        },
+        {
+          "id": "doneness",
+          "kind": "G3",
+          "what": "Bar 80 × 8 px world-anchored over each pan: Sống · Gần chín · Vừa chín (target band) · Quá lửa · Khét. Colour + word + notch."
+        },
+        {
+          "id": "heat",
+          "kind": "G2",
+          "what": "Segmented Nhỏ · Vừa · To with flame-count glyph (1/2/3 flames)."
+        },
+        {
+          "id": "plate",
+          "kind": "G3",
+          "what": "Vessel slots as ghost outlines numbered 1–4 in order."
+        }
+      ],
+      "controls": {
+        "pc": [
+          {
+            "key": "1 – 5  (hoặc A / D)",
+            "action": "Chọn trạm"
+          },
+          {
+            "key": "Chuột",
+            "action": "Bấm, kéo"
+          },
+          {
+            "key": "Space",
+            "action": "Nhát dao theo nhịp"
+          },
+          {
+            "key": "Q / E",
+            "action": "Vặn lửa nhỏ / to"
+          },
+          {
+            "key": "Enter",
+            "action": "Ra món"
+          }
+        ],
+        "touch": {
+          "layout": "T-WORK",
+          "map": {
+            "work": "Chạm / kéo / vuốt trên mặt bếp",
+            "tabs": "Rửa · Nhặt · Thái · Nấu · Bày",
+            "R1": "Ra món",
+            "R2": "Lửa to",
+            "R3": "Lửa nhỏ"
+          },
+          "elements": {
+            "work": {
+              "kind": "work",
+              "port": [
+                12,
+                254,
+                366,
+                410
+              ],
+              "land": [
+                150,
+                84,
+                544,
+                238
+              ],
+              "note": "Gesture area: tap, hold, drag, swipe. Nothing else may sit on top of it.",
+              "action": "Chạm / kéo / vuốt trên mặt bếp"
+            },
+            "tabs": {
+              "kind": "tabs",
+              "port": [
+                12,
+                772,
+                366,
+                56
+              ],
+              "land": [
+                150,
+                330,
+                544,
+                52
+              ],
+              "note": "Station tabs (≤ 5), 56 px each with glyph + 2-word label under it (HTML).",
+              "action": "Rửa · Nhặt · Thái · Nấu · Bày"
+            },
+            "R1": {
+              "kind": "btn",
+              "port": [
+                350,
+                700,
+                28
+              ],
+              "land": [
+                790,
+                120,
+                28
+              ],
+              "action": "Ra món"
+            },
+            "R2": {
+              "kind": "btn",
+              "port": [
+                286,
+                700,
+                28
+              ],
+              "land": [
+                790,
+                200,
+                28
+              ],
+              "action": "Lửa to"
+            },
+            "R3": {
+              "kind": "btn",
+              "port": [
+                222,
+                700,
+                28
+              ],
+              "land": [
+                790,
+                280,
+                28
+              ],
+              "action": "Lửa nhỏ"
+            }
+          }
+        }
+      },
+      "sfx": [
+        "sfx-knife-chop",
+        "sfx-water-run-loop",
+        "sfx-wok-sizzle-loop",
+        "sfx-pot-simmer-loop",
+        "sfx-plate-set",
+        "sfx-order-bell",
+        "sfx-ticket-in"
+      ]
+    },
+    "banh_da_cua": {
+      "name": "Bánh đa cua",
+      "iconHref": "assets/v2/d2-icons.svg#d2-job-banh-da-cua",
+      "stations": [
+        "gia_cua",
+        "noi_rieu",
+        "chan_bat"
+      ],
+      "loop": [
+        {
+          "id": "gia",
+          "vi": "Giã cua theo nhịp",
+          "what": "8–16 strokes on the beat; paste goes from chunky to smooth."
+        },
+        {
+          "id": "loc",
+          "vi": "Lọc lấy nước",
+          "what": "Circle-drag in the basin, then tip the bowl through the strainer."
+        },
+        {
+          "id": "dun",
+          "vi": "Đun nồi riêu",
+          "what": "Watch the surface: murky → simmer → curds → nổi tảng."
+        },
+        {
+          "id": "ha_lua",
+          "vi": "Canh lúc riêu nổi tảng",
+          "what": "Lower the heat inside the \"Nổi tảng\" window; lift rafts gently with the ladle."
+        },
+        {
+          "id": "trung",
+          "vi": "Trụng bánh đa đỏ",
+          "what": "Dip the basket: 10–15 s ring."
+        },
+        {
+          "id": "bay",
+          "vi": "Xếp rau, chả, hành",
+          "what": "Drag toppings into the bowl."
+        },
+        {
+          "id": "chan",
+          "vi": "Chan nước dùng",
+          "what": "Hold to pour to the \"Vừa\" line, add a riêu raft."
+        }
+      ],
+      "gauges": [
+        {
+          "id": "pestle",
+          "kind": "G1",
+          "what": "Beat lane over the mortar (marker drops onto a ring). Smoothness meter \"Còn mảnh → Mịn\" (G2, 5 pips)."
+        },
+        {
+          "id": "rieu",
+          "kind": "G2",
+          "what": "5-step strip with mini pictograms: Đục · Sủi · Kết · Nổi tảng (target) · Vỡ tảng. The pot surface in 3D shows the same stage (kitchen.json rieu states)."
+        },
+        {
+          "id": "blanch",
+          "kind": "G1",
+          "what": "Ring around the basket handle, fills in 15 s; band 10–15 s."
+        },
+        {
+          "id": "pour",
+          "kind": "G3",
+          "what": "Fill line inside the bowl: Ít · Vừa · Đầy."
+        }
+      ],
+      "controls": {
+        "pc": [
+          {
+            "key": "Space / chuột trái",
+            "action": "Nhát giã"
+          },
+          {
+            "key": "Kéo chuột vòng tròn",
+            "action": "Lọc"
+          },
+          {
+            "key": "Q / E",
+            "action": "Lửa nhỏ / to"
+          },
+          {
+            "key": "Chuột trái",
+            "action": "Vớt riêu, nhấc rổ, rót (giữ)"
+          },
+          {
+            "key": "1 – 3",
+            "action": "Chọn trạm"
+          }
+        ],
+        "touch": {
+          "layout": "T-WORK",
+          "map": {
+            "work": "Chạm giã · kéo vòng lọc · giữ để rót",
+            "tabs": "Giã · Nồi riêu · Chan bát",
+            "R1": "Ra bát",
+            "R2": "Lửa to",
+            "R3": "Lửa nhỏ"
+          },
+          "elements": {
+            "work": {
+              "kind": "work",
+              "port": [
+                12,
+                254,
+                366,
+                410
+              ],
+              "land": [
+                150,
+                84,
+                544,
+                238
+              ],
+              "note": "Gesture area: tap, hold, drag, swipe. Nothing else may sit on top of it.",
+              "action": "Chạm giã · kéo vòng lọc · giữ để rót"
+            },
+            "tabs": {
+              "kind": "tabs",
+              "port": [
+                12,
+                772,
+                366,
+                56
+              ],
+              "land": [
+                150,
+                330,
+                544,
+                52
+              ],
+              "note": "Station tabs (≤ 5), 56 px each with glyph + 2-word label under it (HTML).",
+              "action": "Giã · Nồi riêu · Chan bát"
+            },
+            "R1": {
+              "kind": "btn",
+              "port": [
+                350,
+                700,
+                28
+              ],
+              "land": [
+                790,
+                120,
+                28
+              ],
+              "action": "Ra bát"
+            },
+            "R2": {
+              "kind": "btn",
+              "port": [
+                286,
+                700,
+                28
+              ],
+              "land": [
+                790,
+                200,
+                28
+              ],
+              "action": "Lửa to"
+            },
+            "R3": {
+              "kind": "btn",
+              "port": [
+                222,
+                700,
+                28
+              ],
+              "land": [
+                790,
+                280,
+                28
+              ],
+              "action": "Lửa nhỏ"
+            }
+          }
+        }
+      },
+      "sfx": [
+        "sfx-pestle-thud",
+        "sfx-filter-squeeze",
+        "sfx-broth-simmer-loop",
+        "sfx-ladle-pour",
+        "sfx-bowl-set"
+      ]
+    },
+    "nem_cua_be": {
+      "name": "Nem cua bể",
+      "iconHref": "assets/v2/d2-icons.svg#d2-job-nem-cua-be",
+      "stations": [
+        "chon_hai_san",
+        "cuon_nem",
+        "ran_nem"
+      ],
+      "loop": [
+        {
+          "id": "chon",
+          "vi": "Chọn cua bể (Thợ cả)",
+          "what": "Tap the lively crab in the tank (leg movement + glossy shell)."
+        },
+        {
+          "id": "tron",
+          "vi": "Trộn nhân theo tỉ lệ",
+          "what": "5 sliders: cua · thịt · miến · mộc nhĩ · trứng, each with a target band."
+        },
+        {
+          "id": "trai",
+          "vi": "Trải bánh đa nem",
+          "what": "Square net-weave rice paper, dabbed with water."
+        },
+        {
+          "id": "cuon",
+          "vi": "Cuộn vuông",
+          "what": "Swipe order: gấp dưới ↑, gấp trái →, gấp phải ←, cuộn ↑ ×2."
+        },
+        {
+          "id": "ran1",
+          "vi": "Rán lửa nhỏ",
+          "what": "Cook through; colour stays pale-gold."
+        },
+        {
+          "id": "nghi",
+          "vi": "Vớt ra nghỉ",
+          "what": "Rest on the rack 20 s."
+        },
+        {
+          "id": "ran2",
+          "vi": "Rán lửa to",
+          "what": "Crisp to golden; flip once."
+        },
+        {
+          "id": "bay",
+          "vi": "Bày đĩa",
+          "what": "Cut each square in 4, plate with herbs, bún, dipping bowl."
+        }
+      ],
+      "gauges": [
+        {
+          "id": "ratio",
+          "kind": "G2",
+          "what": "5 horizontal sliders 140 px with target band (green fill + bracket shape)."
+        },
+        {
+          "id": "swipe",
+          "kind": "G3",
+          "what": "Arrow on the paper showing the next fold; completed folds leave a crease line."
+        },
+        {
+          "id": "square",
+          "kind": "G2",
+          "what": "After rolling: \"Vuông\" (check) / \"Hơi méo\" (dash) / \"Méo\" (cross) from the corner angles."
+        },
+        {
+          "id": "fry",
+          "kind": "G2",
+          "what": "Colour strip with words: Trắng · Vàng nhạt · Vàng ruộm (target) · Sẫm · Cháy, needle per roll. kitchen.json fry ramp."
+        }
+      ],
+      "controls": {
+        "pc": [
+          {
+            "key": "Chuột kéo",
+            "action": "Thanh trộn, vuốt cuộn"
+          },
+          {
+            "key": "W A S D / mũi tên",
+            "action": "Vuốt cuộn bằng phím"
+          },
+          {
+            "key": "Q / E",
+            "action": "Lửa nhỏ / to"
+          },
+          {
+            "key": "Space",
+            "action": "Lật / vớt"
+          },
+          {
+            "key": "1 – 3",
+            "action": "Chọn trạm"
+          }
+        ],
+        "touch": {
+          "layout": "T-WORK",
+          "map": {
+            "work": "Vuốt cuộn, kéo thanh trộn, chạm lật",
+            "tabs": "Chọn cua · Cuốn · Rán",
+            "R1": "Ra đĩa",
+            "R2": "Lửa to",
+            "R3": "Lửa nhỏ"
+          },
+          "elements": {
+            "work": {
+              "kind": "work",
+              "port": [
+                12,
+                254,
+                366,
+                410
+              ],
+              "land": [
+                150,
+                84,
+                544,
+                238
+              ],
+              "note": "Gesture area: tap, hold, drag, swipe. Nothing else may sit on top of it.",
+              "action": "Vuốt cuộn, kéo thanh trộn, chạm lật"
+            },
+            "tabs": {
+              "kind": "tabs",
+              "port": [
+                12,
+                772,
+                366,
+                56
+              ],
+              "land": [
+                150,
+                330,
+                544,
+                52
+              ],
+              "note": "Station tabs (≤ 5), 56 px each with glyph + 2-word label under it (HTML).",
+              "action": "Chọn cua · Cuốn · Rán"
+            },
+            "R1": {
+              "kind": "btn",
+              "port": [
+                350,
+                700,
+                28
+              ],
+              "land": [
+                790,
+                120,
+                28
+              ],
+              "action": "Ra đĩa"
+            },
+            "R2": {
+              "kind": "btn",
+              "port": [
+                286,
+                700,
+                28
+              ],
+              "land": [
+                790,
+                200,
+                28
+              ],
+              "action": "Lửa to"
+            },
+            "R3": {
+              "kind": "btn",
+              "port": [
+                222,
+                700,
+                28
+              ],
+              "land": [
+                790,
+                280,
+                28
+              ],
+              "action": "Lửa nhỏ"
+            }
+          }
+        }
+      },
+      "sfx": [
+        "sfx-mix-bowl",
+        "sfx-paper-rustle",
+        "sfx-oil-sizzle-loop",
+        "sfx-tongs-click",
+        "sfx-crab-tank-bubble"
+      ]
+    },
+    "banh_mi_que": {
+      "name": "Bánh mì que",
+      "iconHref": "assets/v2/d2-icons.svg#d2-job-banh-mi-que",
+      "stations": [
+        "nuong_que",
+        "quet_pate"
+      ],
+      "loop": [
+        {
+          "id": "xep",
+          "vi": "Xếp que lên than",
+          "what": "Drag sticks from the tray onto the grill bars (4–8 slots = heat zones 0–7)."
+        },
+        {
+          "id": "lat",
+          "vi": "Lật đúng lúc",
+          "what": "Each stick has 2 sides; flip when the side is golden."
+        },
+        {
+          "id": "doi",
+          "vi": "Dời que",
+          "what": "Move sticks between hot and cool zones."
+        },
+        {
+          "id": "quat",
+          "vi": "Quạt than (Thợ cả)",
+          "what": "Fan a zone to heat it; embers brighten."
+        },
+        {
+          "id": "ret",
+          "vi": "Rạch, quét pa-tê",
+          "what": "Swipe along the slit; coverage meter."
+        },
+        {
+          "id": "goi",
+          "vi": "Gói giấy, đưa khách",
+          "what": "Drag onto the paper; hand over."
+        }
+      ],
+      "gauges": [
+        {
+          "id": "pips",
+          "kind": "G3",
+          "what": "Above each stick: 2 small bars (one per side) 28 × 5 px. Colour ramp + notch at the target; tap-and-hold shows the word (Sống / Vàng / Giòn / Cháy)."
+        },
+        {
+          "id": "zones",
+          "kind": "G3",
+          "what": "Ember glow under each slot (emissive l.amber strength = heat), 3 tick marks on the trough rim per zone heat level."
+        },
+        {
+          "id": "coverage",
+          "kind": "G2",
+          "what": "Pa-tê coverage bar \"Phủ đều\" 0–100 %."
+        }
+      ],
+      "controls": {
+        "pc": [
+          {
+            "key": "Chuột trái vào que",
+            "action": "Lật"
+          },
+          {
+            "key": "Kéo que",
+            "action": "Dời sang vùng khác"
+          },
+          {
+            "key": "Space",
+            "action": "Quạt than (Thợ cả)"
+          },
+          {
+            "key": "Kéo chuột dọc que",
+            "action": "Quét pa-tê"
+          },
+          {
+            "key": "E",
+            "action": "Đưa khách"
+          }
+        ],
+        "touch": {
+          "layout": "T-WORK",
+          "map": {
+            "work": "Chạm que = lật, kéo que = dời, vuốt dọc = quét pa-tê",
+            "tabs": "Nướng · Pa-tê",
+            "R1": "Đưa khách",
+            "R2": "Quạt (Thợ cả)"
+          },
+          "elements": {
+            "work": {
+              "kind": "work",
+              "port": [
+                12,
+                254,
+                366,
+                410
+              ],
+              "land": [
+                150,
+                84,
+                544,
+                238
+              ],
+              "note": "Gesture area: tap, hold, drag, swipe. Nothing else may sit on top of it.",
+              "action": "Chạm que = lật, kéo que = dời, vuốt dọc = quét pa-tê"
+            },
+            "tabs": {
+              "kind": "tabs",
+              "port": [
+                12,
+                772,
+                366,
+                56
+              ],
+              "land": [
+                150,
+                330,
+                544,
+                52
+              ],
+              "note": "Station tabs (≤ 5), 56 px each with glyph + 2-word label under it (HTML).",
+              "action": "Nướng · Pa-tê"
+            },
+            "R1": {
+              "kind": "btn",
+              "port": [
+                350,
+                700,
+                28
+              ],
+              "land": [
+                790,
+                120,
+                28
+              ],
+              "action": "Đưa khách"
+            },
+            "R2": {
+              "kind": "btn",
+              "port": [
+                286,
+                700,
+                28
+              ],
+              "land": [
+                790,
+                200,
+                28
+              ],
+              "action": "Quạt (Thợ cả)"
+            }
+          }
+        }
+      },
+      "sfx": [
+        "sfx-charcoal-crackle-loop",
+        "sfx-stick-turn",
+        "sfx-knife-slit",
+        "sfx-paper-wrap",
+        "sfx-fan-whoosh"
+      ]
+    },
+    "tra_da": {
+      "name": "Trà đá",
+      "iconHref": "assets/v2/d2-icons.svg#d2-job-tra-da",
+      "stations": [
+        "rot_tra",
+        "pha_tra"
+      ],
+      "loop": [
+        {
+          "id": "khach",
+          "vi": "Khách ngồi",
+          "what": "1–4 customers on stools/bench."
+        },
+        {
+          "id": "rot",
+          "vi": "Rót trà",
+          "what": "Hold over the glass; release at the line."
+        },
+        {
+          "id": "da",
+          "vi": "Thêm đá",
+          "what": "Tap the scoop 2–3 times."
+        },
+        {
+          "id": "dua",
+          "vi": "Đưa ly",
+          "what": "Swipe the glass toward the customer."
+        },
+        {
+          "id": "chuyen",
+          "vi": "Nghe chuyện",
+          "what": "Speech bubble; choose 1 of 3 reply cards → \"tin phố\" or a regular."
+        },
+        {
+          "id": "thu",
+          "vi": "Thu tiền",
+          "what": "Coins on the box lid; tap to collect."
+        }
+      ],
+      "gauges": [
+        {
+          "id": "fill",
+          "kind": "G3",
+          "what": "Close-up inset circle 160 px (top-right of the work area) showing the glass with a line at 80 %."
+        },
+        {
+          "id": "ice",
+          "kind": "G3",
+          "what": "2–3 dot target under the glass; dots fill as ice drops in."
+        },
+        {
+          "id": "talk",
+          "kind": "G2",
+          "what": "3 reply cards (HTML, 112 × 72 phone / 160 × 80 PC). Chosen card → RelationMeter pip flash (D1)."
+        }
+      ],
+      "controls": {
+        "pc": [
+          {
+            "key": "Giữ chuột trái trên ấm",
+            "action": "Rót"
+          },
+          {
+            "key": "Chuột trái vào xẻng",
+            "action": "Thêm đá"
+          },
+          {
+            "key": "Kéo ly / E",
+            "action": "Đưa ly"
+          },
+          {
+            "key": "1 – 3",
+            "action": "Chọn câu đáp"
+          }
+        ],
+        "touch": {
+          "layout": "T-WORK",
+          "map": {
+            "work": "Giữ ấm để rót · chạm đá · vuốt ly",
+            "R1": "Đưa",
+            "R2": "Thu tiền"
+          },
+          "elements": {
+            "work": {
+              "kind": "work",
+              "port": [
+                12,
+                254,
+                366,
+                410
+              ],
+              "land": [
+                150,
+                84,
+                544,
+                238
+              ],
+              "note": "Gesture area: tap, hold, drag, swipe. Nothing else may sit on top of it.",
+              "action": "Giữ ấm để rót · chạm đá · vuốt ly"
+            },
+            "R1": {
+              "kind": "btn",
+              "port": [
+                350,
+                700,
+                28
+              ],
+              "land": [
+                790,
+                120,
+                28
+              ],
+              "action": "Đưa"
+            },
+            "R2": {
+              "kind": "btn",
+              "port": [
+                286,
+                700,
+                28
+              ],
+              "land": [
+                790,
+                200,
+                28
+              ],
+              "action": "Thu tiền"
+            }
+          }
+        }
+      },
+      "sfx": [
+        "sfx-tea-pour",
+        "sfx-ice-clink",
+        "sfx-glass-set",
+        "sfx-crowd-chat-low",
+        "sfx-coin"
+      ]
+    },
+    "ca_phe": {
+      "name": "Cà phê phin",
+      "iconHref": "assets/v2/d2-icons.svg#d2-job-ca-phe",
+      "stations": [
+        "pha_phin"
+      ],
+      "loop": [
+        {
+          "id": "bot",
+          "vi": "Cho cà phê, nén",
+          "what": "Spoon grounds, hold to tamp the press disc."
+        },
+        {
+          "id": "u",
+          "vi": "Chế nước ủ",
+          "what": "Pour a little water to the bloom line."
+        },
+        {
+          "id": "cho_no",
+          "vi": "Chờ nở",
+          "what": "Ring 20–30 s; grounds swell."
+        },
+        {
+          "id": "che",
+          "vi": "Chế đầy",
+          "what": "Pour to the top line; lid on."
+        },
+        {
+          "id": "giot",
+          "vi": "Canh giọt",
+          "what": "Drip rate: Nhanh / Đều / Chậm; tap the lid to adjust (Thợ+)."
+        },
+        {
+          "id": "pha",
+          "vi": "Pha theo món",
+          "what": "Đen đá, nâu, bạc xỉu (ratio bar), cà phê muối (whisk cream + layer)."
+        },
+        {
+          "id": "dua",
+          "vi": "Thêm đá, đưa ly",
+          "what": ""
+        }
+      ],
+      "gauges": [
+        {
+          "id": "phin",
+          "kind": "G3",
+          "what": "Cut-away inset of the phin (160 px circle): grounds level, water line, bloom bubbles."
+        },
+        {
+          "id": "drip",
+          "kind": "G2",
+          "what": "\"Giọt: Nhanh · Đều · Chậm\" with drop pictogram count (3/2/1 drops)."
+        },
+        {
+          "id": "layers",
+          "kind": "G2",
+          "what": "Stacked bar with target bands per layer (cà phê / sữa đặc / sữa tươi / kem muối)."
+        },
+        {
+          "id": "foam",
+          "kind": "G2",
+          "what": "Whisk meter: Lỏng · Bông (target) · Quá bông."
+        }
+      ],
+      "controls": {
+        "pc": [
+          {
+            "key": "Giữ chuột trái trên ấm",
+            "action": "Rót"
+          },
+          {
+            "key": "Space",
+            "action": "Nén / đánh kem"
+          },
+          {
+            "key": "Kéo chuột",
+            "action": "Thanh tỉ lệ"
+          },
+          {
+            "key": "Q / E",
+            "action": "Đổi phin"
+          },
+          {
+            "key": "E",
+            "action": "Đưa ly"
+          }
+        ],
+        "touch": {
+          "layout": "T-WORK",
+          "map": {
+            "work": "Giữ ấm để rót · giữ để nén · kéo tỉ lệ",
+            "tabs": "Phin 1 · Phin 2 · Phin 3 · Phin 4",
+            "R1": "Đưa",
+            "R2": "Đánh kem"
+          },
+          "elements": {
+            "work": {
+              "kind": "work",
+              "port": [
+                12,
+                254,
+                366,
+                410
+              ],
+              "land": [
+                150,
+                84,
+                544,
+                238
+              ],
+              "note": "Gesture area: tap, hold, drag, swipe. Nothing else may sit on top of it.",
+              "action": "Giữ ấm để rót · giữ để nén · kéo tỉ lệ"
+            },
+            "tabs": {
+              "kind": "tabs",
+              "port": [
+                12,
+                772,
+                366,
+                56
+              ],
+              "land": [
+                150,
+                330,
+                544,
+                52
+              ],
+              "note": "Station tabs (≤ 5), 56 px each with glyph + 2-word label under it (HTML).",
+              "action": "Phin 1 · Phin 2 · Phin 3 · Phin 4"
+            },
+            "R1": {
+              "kind": "btn",
+              "port": [
+                350,
+                700,
+                28
+              ],
+              "land": [
+                790,
+                120,
+                28
+              ],
+              "action": "Đưa"
+            },
+            "R2": {
+              "kind": "btn",
+              "port": [
+                286,
+                700,
+                28
+              ],
+              "land": [
+                790,
+                200,
+                28
+              ],
+              "action": "Đánh kem"
+            }
+          }
+        }
+      },
+      "sfx": [
+        "sfx-kettle-pour",
+        "sfx-phin-drip",
+        "sfx-spoon-stir",
+        "sfx-whisk-foam",
+        "sfx-ice-clink"
+      ]
+    }
+  },
+  "frame": {
+    "cameras": {
+      "cam.station": {
+        "type": "station",
+        "target": "station.surface",
+        "backM": 0.55,
+        "upM": 0.75,
+        "pitchDeg": -55,
+        "fovV": 40,
+        "slideMs": 300,
+        "fit": "station.workRect",
+        "note": "Fixed close-up over a work surface. Switching station slides along the line."
+      },
+      "cam.station_seated": {
+        "type": "station",
+        "target": "station.customers",
+        "eyeM": 1.05,
+        "backM": 0.3,
+        "pitchDeg": -14,
+        "fovV": 52,
+        "inset": "pour close-up circle 160 px",
+        "note": "Seated seller (tea box y 0.3)."
+      }
+    },
+    "cameraRules": [
+      "fit: when a preset has fit [wM, hM] (or a station workRect), the camera distance is max(h/2/tan(fovV/2), w/2/tan(fovH/2)) × 1.08, so the work area stays fully framed at any aspect ratio (PC 16:9, phone landscape, phone portrait).",
+      "Blends: 300–400 ms ease-in-out (cubic-bezier(.45,0,.2,1)). Reduced motion: cut instantly.",
+      "No camera shake when reduced motion is on. Otherwise shake only for hard impacts, ≤ 0.04 m amplitude, ≤ 250 ms.",
+      "Tab (PC) or the camera button (touch, 44 px) cycles between the default and alt cameras of a job. The choice is remembered per job in localStorage (try/catch).",
+      "The player model stays visible in every third-person view (no clipping into walls: pull the camera in along the ray and fade occluders to 25 % like D3 partitions)."
+    ],
+    "hud": {
+      "ref": {
+        "pc": [
+          1280,
+          720
+        ],
+        "land": [
+          844,
+          390
+        ],
+        "port": [
+          390,
+          844
+        ]
+      },
+      "slots": {
+        "jobChip": {
+          "pc": [
+            24,
+            24,
+            "auto",
+            40
+          ],
+          "land": [
+            12,
+            10,
+            "auto",
+            36
+          ],
+          "port": [
+            12,
+            12,
+            "auto",
+            36
+          ],
+          "comp": "HudPill",
+          "content": "D2 job glyph 20 + job name (label 13/16 600) + RankBadge small 24",
+          "note": "Group jobs add a role word after the name: \"Lái cẩu · Vai ra hiệu\"."
+        },
+        "leave": {
+          "pc": [
+            24,
+            72,
+            "auto",
+            44
+          ],
+          "land": [
+            12,
+            52,
+            44,
+            44
+          ],
+          "port": [
+            12,
+            54,
+            44,
+            44
+          ],
+          "comp": "Button quiet",
+          "content": "chevron-left glyph + \"Bỏ ca\" (PC key cap Esc). Touch landscape/portrait: glyph only, aria-label \"Bỏ ca\".",
+          "confirm": "Bỏ ca này? Không mất tiền, nhưng không được trả ca."
+        },
+        "timer": {
+          "pc": [
+            -24,
+            24,
+            132,
+            40
+          ],
+          "land": [
+            -12,
+            10,
+            112,
+            36
+          ],
+          "port": [
+            -12,
+            12,
+            112,
+            36
+          ],
+          "comp": "HudPill",
+          "content": "Saira 20 \"04:12\" + label \"còn lại\". Last 60 s: sun ring + word \"Sắp hết giờ\"."
+        },
+        "quality": {
+          "pc": [
+            -24,
+            76,
+            12,
+            150
+          ],
+          "land": [
+            -12,
+            52,
+            112,
+            10
+          ],
+          "port": [
+            -12,
+            54,
+            112,
+            10
+          ],
+          "comp": "QualityMeter (new)",
+          "content": "Live estimate 0,80–1,25 in 4 bands (Tạm được < 0,90 · Ổn 0,90–1,04 · Khéo 1,05–1,14 · Rất khéo ≥ 1,15, same as D1 result). Needle + band word under it (label 13). Micro label \"Ước tính\". The server number on the result screen wins."
+        },
+        "step": {
+          "pc": [
+            "center",
+            24,
+            "auto",
+            40
+          ],
+          "land": [
+            "center",
+            10,
+            "auto",
+            36
+          ],
+          "port": [
+            "center",
+            58,
+            "auto",
+            32
+          ],
+          "comp": "HudPill",
+          "content": "Step glyph + Saira counter \"Kiện 3/8\". Food jobs use the D1 §2.5 ticket rail here instead: PC centre 560 × 56 at y 24; phone = layout T-WORK hud.stepFood (portrait full width 366 × 48 at y 104, landscape 420 × 40 centred)."
+        },
+        "gaugeSide": {
+          "pc": [
+            -24,
+            260,
+            176,
+            260
+          ],
+          "land": [
+            -12,
+            70,
+            132,
+            90
+          ],
+          "port": [
+            12,
+            470,
+            366,
+            52
+          ],
+          "comp": "glass panel",
+          "content": "Job gauges (per job: G2). Portrait = one horizontal band above the touch controls."
+        },
+        "hint": {
+          "pc": [
+            "center",
+            -92,
+            "auto",
+            40
+          ],
+          "land": [
+            "center",
+            -78,
+            260,
+            32
+          ],
+          "port": [
+            "center",
+            -380,
+            300,
+            32
+          ],
+          "comp": "glass pill",
+          "content": "One line ≤ 40 characters, body-s 14/20. Fades after 6 s; reappears after a miss or 10 s idle."
+        },
+        "keycaps": {
+          "pc": [
+            "center",
+            -44,
+            "auto",
+            28
+          ],
+          "comp": "KeyCap row",
+          "content": "PC only: key caps (Saira 13 on fill-quiet, radius 6) + action word. Hidden after the 3rd shift of that job (setting \"Luôn hiện phím\" keeps them)."
+        }
+      },
+      "gaugeKinds": {
+        "G1": "centre/anchored ring or arc drawn around the action point (screen-space, follows a 3D anchor)",
+        "G2": "side panel (PC right column) or portrait band above the controls",
+        "G3": "diegetic 3D overlay in the scene (ghost slots, guide lines, landing ellipses). One merged transparent mesh per job, depthTest on, renderOrder after opaque."
+      },
+      "rules": [
+        "Never colour only: every band has a word and a shape (D1 §0.2 colour-vision rule). Bands use the feedback shapes below.",
+        "Safe areas: all slots inset by max(env(safe-area-inset-*), 12px).",
+        "Night theme swaps tokens (UI v3 night). Gauges over the 3D world use glass / glass-solid grounds; TIER ≤ 1 = glass-solid, no blur.",
+        "Hit targets ≥ 48 px for in-shift actions (touch), ≥ 44 for secondary; gap ≥ 8.",
+        "Street-event toasts and chat are muted during a shift (D1 §14) and queued until the result screen.",
+        "The phone stays closed during a mini-game; the D1 §1.3 running task card is the phone mirror for driving jobs only."
+      ]
+    },
+    "feedback": {
+      "beats": {
+        "perfect": {
+          "word": "Chuẩn!",
+          "token": "green",
+          "shape": "check-disc",
+          "sfx": "sfx-mg-perfect",
+          "hapticMs": [
+            18
+          ],
+          "world": "ring_sparkle",
+          "rise": 24
+        },
+        "good": {
+          "word": "Khá",
+          "token": "teal",
+          "shape": "ring",
+          "sfx": "sfx-mg-good",
+          "hapticMs": [
+            10
+          ],
+          "world": "ring_soft",
+          "rise": 20
+        },
+        "ok": {
+          "word": "Được",
+          "token": "ink-2",
+          "shape": "dash",
+          "sfx": null,
+          "hapticMs": [],
+          "world": null,
+          "rise": 16
+        },
+        "miss": {
+          "word": "Lệch",
+          "token": "alert",
+          "shape": "cross",
+          "sfx": "sfx-mg-miss",
+          "hapticMs": [
+            30,
+            40,
+            30
+          ],
+          "world": "puff_grey",
+          "rise": 16
+        },
+        "soft_fail": {
+          "word": "Hỏng một chút",
+          "token": "alert",
+          "shape": "cross-ring",
+          "sfx": "sfx-mg-oops",
+          "hapticMs": [
+            40
+          ],
+          "world": "job specific",
+          "rise": 16,
+          "note": "Task continues; costs time only (GDD: làm ẩu vẫn có tiền)."
+        },
+        "streak": {
+          "word": "Liền tay ×{n}",
+          "token": "sun",
+          "ground": "sun-soft",
+          "shape": "chevrons",
+          "sfx": "sfx-mg-streak",
+          "hapticMs": [
+            12,
+            30,
+            12
+          ],
+          "from": 3,
+          "note": "Chip under the step pill after 3 perfect beats in a row; resets on miss."
+        },
+        "step_done": {
+          "word": "Xong {step}",
+          "token": "green",
+          "shape": "check",
+          "sfx": "sfx-mg-step",
+          "hapticMs": [
+            14
+          ]
+        },
+        "task_done": {
+          "word": "Xong ca!",
+          "token": "sun",
+          "shape": "stamp",
+          "sfx": "sfx-mg-stamp",
+          "hapticMs": [
+            20,
+            60,
+            40
+          ],
+          "note": "800 ms freeze-frame + stamp, then the D1 §1.4 result screen."
+        }
+      },
+      "beatWord": {
+        "font": "Baloo 2 800, slanted −8° (activities3d decision #5)",
+        "sizePx": {
+          "pc": 28,
+          "phone": 24
+        },
+        "durationMs": 600,
+        "motion": "rise {rise} px + fade, ease cubic-bezier(.2,1.4,.4,1)",
+        "anchor": "the 3D action point projected to screen, clamped 24 px inside the safe area",
+        "maxOnScreen": 2,
+        "reducedMotion": "fade only, no rise, no scale"
+      },
+      "shapes": {
+        "check-disc": "filled disc 20 + check glyph (on-accent)",
+        "ring": "ring 20, stroke 3",
+        "dash": "bar 16 × 3",
+        "cross": "cross 16, stroke 3",
+        "cross-ring": "ring 20 + cross 10",
+        "chevrons": "two chevrons",
+        "check": "check glyph 16",
+        "stamp": "round stamp 72 (D1 result header)"
+      },
+      "worldFx": {
+        "ring_sparkle": "ground/surface ring decal 0.6 → 1.4 m (scaled to the object) + 6–12 soft sparkles, 500 ms, additive, colour l.amber at night / fb.sun by day",
+        "ring_soft": "ring decal only, 400 ms",
+        "puff_grey": "dust puff, 6 sprites, 450 ms (port/market); steam puff for food; water splash for river"
+      },
+      "maskView": {
+        "use": "tho_han while the arc burns",
+        "look": "scene × 0.18 multiplied by #2E5E3A (green filter), arc point and molten pool stay full bright (rendered after the overlay)",
+        "inMs": 60,
+        "outMs": 250,
+        "tier": "all tiers: one full-screen multiply quad (1 call). T0: DOM overlay with mix-blend-mode multiply."
+      },
+      "sound": "Cue ids are briefs for the audio team (data/sound_cues.json); self-recorded or self-synthesised only. Loudness as activities3d (SFX −18 LUFS).",
+      "haptics": "navigator.vibrate where supported (Android); iOS has none, so never carry information by haptics alone. Setting \"Rung\" off disables.",
+      "accessibility": [
+        "Every timing beat has a visual approach cue (closing ring, moving marker) — never sound only.",
+        "Hold actions have a \"Chạm để giữ\" toggle in Cài đặt (tap once to hold, tap again to release). The event log records the same start/end events, so scoring is unchanged.",
+        "Left-handed touch: setting \"Tay trái\" mirrors every touch layout horizontally (stick right, buttons left).",
+        "Reduced motion: no shake, no beat rise, particles ≤ 8 per burst, camera cuts instead of blends."
+      ]
+    },
+    "layouts": {
+      "T-WORK": {
+        "use": "hands-on work surface (food, welding, repair, stall)",
+        "hud": {
+          "stepFood": {
+            "port": [
+              12,
+              104,
+              366,
+              48
+            ],
+            "land": [
+              "center",
+              10,
+              420,
+              40
+            ]
+          },
+          "gaugeSide": {
+            "port": [
+              12,
+              158,
+              366,
+              52
+            ],
+            "land": [
+              12,
+              104,
+              128,
+              200
+            ]
+          },
+          "hint": {
+            "port": [
+              "center",
+              216,
+              300,
+              32
+            ],
+            "land": [
+              "center",
+              54,
+              300,
+              26
+            ]
+          }
+        },
+        "elements": {
+          "work": {
+            "kind": "work",
+            "port": [
+              12,
+              254,
+              366,
+              410
+            ],
+            "land": [
+              150,
+              84,
+              544,
+              238
+            ],
+            "note": "Gesture area: tap, hold, drag, swipe. Nothing else may sit on top of it."
+          },
+          "tabs": {
+            "kind": "tabs",
+            "port": [
+              12,
+              772,
+              366,
+              56
+            ],
+            "land": [
+              150,
+              330,
+              544,
+              52
+            ],
+            "note": "Station tabs (≤ 5), 56 px each with glyph + 2-word label under it (HTML)."
+          },
+          "R1": {
+            "kind": "btn",
+            "port": [
+              350,
+              700,
+              28
+            ],
+            "land": [
+              790,
+              120,
+              28
+            ]
+          },
+          "R2": {
+            "kind": "btn",
+            "port": [
+              286,
+              700,
+              28
+            ],
+            "land": [
+              790,
+              200,
+              28
+            ]
+          },
+          "R3": {
+            "kind": "btn",
+            "port": [
+              222,
+              700,
+              28
+            ],
+            "land": [
+              790,
+              280,
+              28
+            ]
+          }
+        }
+      }
+    }
+  },
+  "budgets": {
+    "profiles": [
+      "T3",
+      "T2",
+      "T2M",
+      "T1",
+      "T0"
+    ],
+    "interior": {
+      "calls": {
+        "T3": 22,
+        "T2": 18,
+        "T2M": 14,
+        "T1": 12,
+        "T0": 8
+      },
+      "tris": {
+        "T3": 12000,
+        "T2": 9000,
+        "T2M": 6500,
+        "T1": 5000,
+        "T0": 3000
+      },
+      "texMiB": {
+        "T3": 8,
+        "T2": 6,
+        "T2M": 4,
+        "T1": 2,
+        "T0": 1
+      },
+      "particles": {
+        "T3": 160,
+        "T2": 100,
+        "T2M": 60,
+        "T1": 30,
+        "T0": 0
+      },
+      "lights": {
+        "T3": 1,
+        "T2": 1,
+        "T2M": 0,
+        "T1": 0,
+        "T0": 0
+      }
+    },
+    "room": {
+      "T3": {
+        "calls": 90,
+        "triangles": 50000
+      },
+      "T2": {
+        "calls": 70,
+        "triangles": 35000
+      },
+      "T2M": {
+        "calls": 70,
+        "triangles": 35000
+      },
+      "T1": {
+        "calls": 55,
+        "triangles": 20000
+      },
+      "T0": {
+        "calls": 40,
+        "triangles": 12000
+      }
+    },
+    "roomProfileIndex": {
+      "T3": 3,
+      "T2": 2,
+      "T2M": 2,
+      "T1": 1,
+      "T0": 0
+    },
+    "roomDesignTarget": 0.75,
+    "tier0Drop": "TIER0_DROP: on T0 every job drops the G3 overlay mesh (DOM fallback for brackets/guides), particles, wires/ropes as meshes, and merges all props of one class into one mesh."
+  }
+}
