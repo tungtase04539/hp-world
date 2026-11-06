@@ -44,13 +44,13 @@ export const mountWelder=Object.freeze((options={})=>{
   if(seam){
    const s=driver.snapshot().state,torch=recorder.snapshot().events.findLast(e=>e.kind==='pt')?.payload??s.torch;
    const p=weldPoint(task,index,close?torch.x:seam.lengthCm/2,close?torch.y:0,s.rotationRad);
-   // Stay below the canopy. A lower, nearer eye presents the overhead coupon's
-   // underside instead of filling the upper view with the workshop roof.
+   // Stay below the canopy and ease the overview angle to reveal the coupon's
+   // perimeter and rig. The mask still follows the torch at its original distance.
    const target=seam.kind==='pipe'&&!close?[.1,1.05,.9]:[p.x,p.y,p.z];
    // A portrait frame sees a narrow horizontal span: back off with 1/aspect so the coupon keeps its edges in view.
    const aspect=viewAspect>0?viewAspect:win?.innerWidth>0&&win?.innerHeight>0?win.innerWidth/win.innerHeight:1.6,
-    k=seam.kind==='overhead'&&!close?Math.min(2.4,Math.max(1,.7/aspect)):1;
-   const position=seam.kind==='overhead'?[target[0]+(close?.12:.2*k),target[1]-(close?.45:.85),target[2]+(close?.28:.8*k)]:
+    k=seam.kind==='overhead'&&!close?Math.min(2.4,Math.max(1,.53/aspect)):1;
+   const position=seam.kind==='overhead'?[target[0]+(close?.12:.2*k),target[1]-(close?.45:.75),target[2]+(close?.28:1.05*k)]:
     [target[0]+(close?.2:.55),Math.min(2.08,target[1]+(close?.28:.75)),target[2]+(close?.45:1.2)];
    const dx=position[0]-target[0],dy=position[1]-target[1],dz=position[2]-target[2];
    override={...(seam.kind==='overhead'?design.jobs.tho_han.camera.overhead.override:{}),position,target,

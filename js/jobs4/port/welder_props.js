@@ -44,7 +44,9 @@ export const createWelderProps=Object.freeze(({profile='T1',design=PORT_DESIGN,m
  for(const x of[-1.35,-.85])cyl(.09,.05,[x,.1,.3],'wr.cable_black');
  cyl(.115,1.4,[-1.1,.7,.75]);box([.6,.04,.04],[-1.1,1,.5]);
  bevelBox([1.5,.012,1],[0,.856,0],'wr.plate',.003,true);bevelBox([1.5,.012,1],[0,1.906,0],'wr.plate',.003,true);
- for(const x of[-.85,.85])box([.06,1.9,.06],[x,.95,0]);box([1.8,.06,.06],[0,1.96,0]);
+ // Support the underside near the rear, leaving an 8 cm coupon overhang.
+ // The existing crossbar remains visible in the narrow portrait overview.
+ for(const x of[-.85,.85])box([.06,1.9,.06],[x,.95,-.42],'wr.cyl_grey');box([1.8,.06,.06],[0,1.87,-.42],'wr.cyl_grey');
  const pipe=new THREE.CylinderGeometry(.15,.15,1.2,profile==='T0'?8:low?12:16,1,true);pipe.rotateZ(Math.PI/2);add(pipe,[.1,1.05,.9],'wr.plate',false,undefined,false,true);
  for(const x of[-.4,.6]){box([.5,.025,.4],[x,.875,.9],'wr.cyl_grey',false,true);box([.05,.05,.1],[x,.9,.9],'wr.cyl_grey',false,true);}
  for(const [x,z,rot]of[[0,-1.2,0],[-1.7,0,Math.PI/2],[1.7,0,Math.PI/2]]){
