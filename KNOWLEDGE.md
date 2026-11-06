@@ -11713,3 +11713,9 @@ node --test --test-concurrency=1 --test-reporter=tap "tests/pages/*.test.mjs" "t
 - `createStevedoreProps` là facade geometry/state `{root,common,update,stats,dispose}`, không renderer/camera/input/frame. Common containers/quay dùng import G3a, cùng ngân sách scene; seam materialFactory giữ ownership. T0 bỏ ghost/strap mesh.
 - Mount cần clock/input/camera/kit được inject; hủy giữ/blur/disconnect giải phóng recorder/lease/CSS. G3h giữ G14 thật; I1 giữ wiring/anchor/material, H1 giữ GPU thật; G6g nhận settlement từ G3f/G3g.
 - Báo cáo `docs/G3b_REPORT.md` là PARTIAL: 16/16 kiểm thử riêng đạt; lỗi suite/brand kế thừa và thiếu herokit audit được đối chiếu trên base; mobile còn chồng lớp. Không coi ảnh SwiftShader là nghiệm thu hiệu năng.
+
+## G5d (2026-11-05)
+
+- 26/26 REQUIRES có thật trên base hộp `cbefd31`, nhưng G5d dừng NO-GO trước triển khai: helper G5a chỉ nhận `drop:{stopId,frontId}` và `tie:{strapId,action}`, từ chối dữ liệu hoán vị stop bắt buộc ở G5d §3 bằng `invalid_payload`. Lọc bỏ hoán vị cũng trái trusted finish (`request_log_mismatch`); không sửa upstream hoặc giấu dữ liệu trong ID.
+- Cần G5a công bố/merge schema hoán vị hữu hạn và kiểm chung trước khi chạy lại. Hiệu chỉnh cổng 06/11 02:00 vẫn giữ: G5d chỉ dựng gate_booth/gate_barrier; G3a giữ ISO/casting/quay/fender và không nợ gate accessor. Lỗi payload là lý do dừng, không phải hold cổng cũ.
+- Chỉ bàn giao tài liệu/bằng chứng, chưa có plugin/planner/mount/gate geometry. Xem `docs/G5d_REPORT.md` và `/work/evidence/g5d/self_review.md`; không nhận D1–D3 hoặc Provides đạt.
