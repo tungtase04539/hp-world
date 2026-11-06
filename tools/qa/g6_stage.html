@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="vi" data-theme="day" data-motion="full">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>G6 · sân kiểm chức năng</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../css/ui3/tokens.css">
+<link rel="stylesheet" href="../../css/ui3/fonts.css">
+<link rel="stylesheet" href="../../css/v2/service.css">
+<style>
+  html, body, #stage { margin:0; width:100%; height:100%; overflow:hidden; }
+  #stage { background:var(--bg); }
+  .g6-qa-scene { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; opacity:.22; }
+  .g6-musician-stage { position:relative; z-index:1; }
+  .g6-qa-meter-track { display:block; height:8px; background:var(--fill-quiet); border:1px solid var(--line); border-radius:5px; }
+  .g6-qa-meter-fill { display:block; height:100%; width:var(--g6-qa-fill); background:var(--teal); border-radius:5px; }
+  @media (min-width:961px) and (min-height:501px) {
+    .g6-quality { display:flex; flex-direction:column; align-items:flex-end; gap:8px; background:transparent; padding:0; }
+    .g6-quality .g6-qa-meter-track { height:150px; width:12px; display:flex; align-items:flex-end; }
+    .g6-quality .g6-qa-meter-fill { width:100%; height:var(--g6-qa-fill); }
+  }
+  .g6-qa-error { padding:24px; font:16px var(--font-ui); color:var(--alert); }
+  .g6-qa-hold-probe { position:fixed; right:12px; bottom:78px; z-index:8; }
+</style>
+<main id="stage" aria-label="Sân kiểm nghề dịch vụ"></main>
+<script type="module">
+// G6_SERVICE_CONTRACT_V1. This page is QA only, never a default game entry point.
+import * as THREE from '../../lib/three.module.js';
+import { scoreLog } from '../../js/shared/v2/jobs_api.js';
+import { SERVICE_DESIGN } from '../../js/shared/v2/jobs/service/design.js';
+import { createServiceFrame } from '../../js/jobs4/service/frame.js';
+
+const params = new URLSearchParams(location.search), root = document.getElementById('stage');
+const catalog = {
+  musician: { rule: 'musician', symbol: 'musicianPlugin', rank: 'tho' },
+  photo: { rule: 'photo', symbol: 'photoPlugin', rank: 'tho' },
+  guide: { rule: 'guide', symbol: 'guidePlugin', rank: 'tho' },
+  mechanic: { rule: 'mechanic', symbol: 'mechanicPlugin', rank: 'tho' },
+  market: { rule: 'market', symbol: 'marketPlugin', rank: 'tho' },
+  fishing: { rule: 'fishing', symbol: 'fisherPlugin', rank: 'tho' },
+};
+const selected = [...new Set((params.get('jobs') || 'musician').split(','))];
+const loaded = new Map(), sessions = [], inputTrace = [], resourceTrace = [], errors = [];
+const manual = params.get('clock') === 'manual';
+let current = null, elapsedMs = 0, origin = performance.now(), epochOrigin = Date.now(), profile = 'T1', renderer = null, animation = 0;
+let liveScene = 0, liveCamera = 0, liveAssets = 0, liveInputs = 0;
+const now = () => manual ? elapsedMs : performance.now() - origin;
+const clock = Object.freeze({ now, captureToElapsedMs: epochMs => Number.isFinite(epochMs) ? epochMs - epochOrigin : NaN });
+const tables = {}, proseRows = new Map();
+const trace = (kind, detail = {}) => resourceTrace.push({ kind, atMs: now(), ...detail });
+window.addEventListener('error', e => errors.push(e.message));
+window.addEventListener('unhandledrejection', e => errors.push(String(e.reason)));
+for (const type of ['keydown', 'keyup', 'pointerdown', 'pointerup', 'touchstart', 'touchend', 'click', 'input', 'change']) {
+  document.addEventListener(type, e => {
+    if (inputTrace.length >= 4000) return;
+    inputTrace.push({ type, code: e.code || null, pointerType: e.pointerType || null, trusted: e.isTrusted, action: e.target?.closest?.('[data-service-action]')?.dataset.serviceAction || null, atMs: now() });
+  }, true);
+}
+
+// Exactly the public createV2Kit shape; grey-box renderers, not a second kit.
+function createKitDouble({ doc = document, tables: _tables } = {}) {
+  function paint(el, props) {
+    const name = el.dataset.kitComponent;
+    if (name === 'ShiftTimer') {
+      const s = props.remainingS; el.textContent = `${Math.floor(s / 60).toString().padStart(2, '0')}:${(s % 60).toString().padStart(2, '0')} còn lại`;
+    } else if (name === 'QualityMeter') {
+      el.replaceChildren();
+      const label = doc.createElement('span'); label.textContent = `Ước tính ${props.quality.toFixed(2)}`;
+      const track = doc.createElement('span'), fill = doc.createElement('span'); track.className = 'g6-qa-meter-track'; fill.className = 'g6-qa-meter-fill';
+      fill.style.setProperty('--g6-qa-fill', `${100 * Math.max(0, Math.min(1, (props.quality - props.min) / (props.max - props.min)))}%`);
+      track.append(fill); el.append(track, label); el.setAttribute('role', 'progressbar'); el.setAttribute('aria-label', 'Chất lượng ước tính'); el.setAttribute('aria-valuemin', props.min); el.setAttribute('aria-valuemax', props.max); el.setAttribute('aria-valuenow', props.quality);
+    }
+  }
+  const render = Object.fromEntries(['MiniGameFrame', 'ShiftTimer', 'QualityMeter'].map(name => [name, props => {
+    const el = doc.createElement('section'); el.dataset.kitComponent = name;
+    if (name === 'MiniGameFrame') el.append(props.header, props.body, props.footer); else paint(el, props);
+    return el;
+  }]));
+  return Object.freeze({ render: Object.freeze(render), update: paint,
+    glyph(_id, { label } = {}) { const el = doc.createElement('span'); el.textContent = '◇'; el.setAttribute('aria-hidden', 'true'); el.title = label || 'Biểu tượng tạm'; return el; }, ensureCss() {} });
+}
+
+function makeScenePort(job, readCamera) {
+  let model = { origin: { x: 0, y: 0, z: 0 }, actors: null }, handle = null, closed = false;
+  const finiteXYZ = p => p && ['x', 'y', 'z'].every(k => Number.isFinite(p[k]));
+  const actorKinds = ['player', 'npc', 'prop', 'boat', 'bowEye'];
+  const defaults = () => [
+    { id: 'player', kind: 'player', position: { x: 0, y: 1, z: -2 }, size: { x: .6, y: 1.8, z: .5 } },
+    ...[-3, 3].map((x, i) => ({ id: `npc_${i}`, kind: 'npc', position: { x, y: .8, z: -3 }, size: { x: .5, y: 1.6, z: .5 } })),
+    ...[-2, 2].map((x, i) => ({ id: `prop_${i}`, kind: 'prop', position: { x, y: .25, z: -1 }, size: { x: 1.4, y: .5, z: .8 } })),
+    ...(job === 'fishing' ? [
+      { id: 'boat', kind: 'boat', position: { x: 0, y: .1, z: 1 }, size: { x: 5.8, y: .55, z: 1.4 } },
+      { id: 'bowEye', kind: 'bowEye', position: { x: 2.8, y: .6, z: 1 }, size: { x: .12, y: .16, z: 1 } },
+    ] : []),
+  ];
+  return { mount({ root: host, task }) {
+    liveScene++; trace('scene.mount', { job });
+    if (!renderer) {
+      renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true }); renderer.setPixelRatio(1);
+      renderer.domElement.className = 'g6-qa-scene'; renderer.domElement.setAttribute('aria-label', 'Hình khối tạm: người và đạo cụ');
+    }
+    const canvas = renderer.domElement; host.append(canvas);
+    const world = new THREE.Scene(), camera = new THREE.PerspectiveCamera(48, 1, .1, 100);
+    const materials = [], geometries = [];
+    let disposed = false, counts = null, actors = [], rendered = [];
+    function syncCamera() {
+      const pose = readCamera().camera, o = model.origin;
+      camera.position.set(pose.x - o.x, pose.y - o.y, pose.z - o.z); camera.quaternion.set(pose.qx, pose.qy, pose.qz, pose.qw); camera.fov = pose.fov;
+      const rect = host.getBoundingClientRect(); renderer.setSize(Math.max(1, rect.width), Math.max(1, rect.height), false); camera.aspect = Math.max(1, rect.width) / Math.max(1, rect.height); camera.updateProjectionMatrix();
+    }
+    function build() {
+      if (disposed) return;
+      for (const g of geometries.splice(0)) g.dispose(); for (const m of materials.splice(0)) m.dispose(); world.clear();
+      const palette = [0x1b7a80, 0xf6b93b, 0x6b5a50];
+      const box = new THREE.BoxGeometry(1, 1, 1); geometries.push(box);
+      actors = model.actors || defaults(); rendered = [];
+      const components = { player: actors.filter(a => a.kind === 'player').length, npcs: actors.filter(a => a.kind === 'npc').length, props: actors.filter(a => a.kind === 'prop').length, boat: actors.filter(a => a.kind === 'boat').length, bowEyePlaceholder: actors.filter(a => a.kind === 'bowEye').length };
+      const groups = [actors.filter(a => a.kind === 'player'), actors.filter(a => a.kind === 'npc'), actors.filter(a => ['prop', 'boat'].includes(a.kind))];
+      for (const [i, group] of groups.entries()) {
+        if (!group.length) continue;
+        const material = new THREE.MeshBasicMaterial({ color: palette[i] }); materials.push(material);
+        const mesh = new THREE.InstancedMesh(box, material, group.length), dummy = new THREE.Object3D();
+        group.forEach((a, n) => { dummy.position.set(a.position.x - model.origin.x, a.position.y - model.origin.y, a.position.z - model.origin.z); dummy.scale.set(a.size.x, a.size.y, a.size.z); dummy.updateMatrix(); mesh.setMatrixAt(n, dummy.matrix); rendered.push({ actor: a, mesh, index: n }); });
+        world.add(mesh);
+      }
+      for (const actor of actors.filter(a => a.kind === 'bowEye')) {
+        const geometry = new THREE.PlaneGeometry(actor.size.x, actor.size.y), material = new THREE.MeshBasicMaterial({ color: 0x6b5a50, side: THREE.DoubleSide }); geometries.push(geometry); materials.push(material);
+        const mesh = new THREE.Mesh(geometry, material); mesh.position.set(actor.position.x - model.origin.x, actor.position.y - model.origin.y, actor.position.z - model.origin.z); mesh.rotation.y = Math.PI / 2; world.add(mesh); rendered.push({ actor, mesh, index: null });
+      }
+      const limit = SERVICE_DESIGN.budgets.classes[SERVICE_DESIGN.rows.find(r => r.id === task.jobId)?.budget || 'outdoor'];
+      syncCamera();
+      renderer.render(world, camera);
+      counts = { profile, calls: renderer.info.render.calls, tris: renderer.info.render.triangles, texMiB: 0, particles: 0, lights: 0, components,
+        limits: Object.fromEntries(['calls', 'tris', 'texMiB', 'particles', 'lights'].map(k => [k, limit[k][profile]])),
+        placeholder: true, includesWorld: false, includesNPCsAndProps: true, tier0Drop: profile === 'T0', note: 'Complete QA scene only: instanced boxes, no authored actors/textures/particles/lights; no world or GPU performance claim.' };
+      counts.withinBudget = ['calls', 'tris', 'texMiB', 'particles', 'lights'].every(k => counts[k] <= counts.limits[k]);
+    }
+    build();
+    handle = { update() { if (!disposed) { syncCamera(); renderer.render(world, camera); } }, rebuild: build, stats: () => counts,
+      inspect() {
+        const matrix = new THREE.Matrix4(), vector = new THREE.Vector3();
+        const rows = rendered.map(({ actor, mesh, index }) => {
+          if (index === null) vector.copy(mesh.position); else { mesh.getMatrixAt(index, matrix); vector.setFromMatrixPosition(matrix); }
+          return { id: actor.id, kind: actor.kind, position: { x: vector.x + model.origin.x, y: vector.y + model.origin.y, z: vector.z + model.origin.z } };
+        });
+        return { origin: structuredClone(model.origin), actors: rows, camera: { x: camera.position.x + model.origin.x, y: camera.position.y + model.origin.y, z: camera.position.z + model.origin.z, qx: camera.quaternion.x, qy: camera.quaternion.y, qz: camera.quaternion.z, qw: camera.quaternion.w, fov: camera.fov } };
+      },
+      dispose() { if (disposed) return; disposed = true; closed = true; liveScene--; for (const g of geometries) g.dispose(); for (const m of materials) m.dispose(); world.clear(); canvas.remove(); trace('scene.dispose', { job }); },
+    };
+    return handle;
+  },
+    set(patch) {
+      if (closed) throw Error('disposed_scene_port');
+      const next = { ...model, ...structuredClone(patch) };
+      if (!finiteXYZ(next.origin) || !Array.isArray(next.actors) || next.actors.length > 64 || new Set(next.actors.map(a => a.id)).size !== next.actors.length || next.actors.some(a => typeof a.id !== 'string' || !actorKinds.includes(a.kind) || !finiteXYZ(a.position) || !finiteXYZ(a.size) || Object.values(a.size).some(n => n <= 0))) throw Error('invalid_stage_scene_model');
+      model = next; handle?.rebuild();
+    },
+    inspect: () => handle?.inspect() || null,
+  };
+}
+
+function makePorts(job) {
+  const initialView = new THREE.PerspectiveCamera(48, 1, .1, 100); initialView.position.set(0, 4, 12); initialView.lookAt(0, 1, 0);
+  let cameraState = { position: { x: 0, y: 0, z: -2 }, camera: { x: 0, y: 4, z: 12, qx: initialView.quaternion.x, qy: initialView.quaternion.y, qz: initialView.quaternion.z, qw: initialView.quaternion.w, fov: 48 }, landmarkId: null, tags: ['stage-placeholder'] };
+  const scenePort = makeScenePort(job, () => cameraState); let sceneHandle = null, captureSeq = 0, cameraClosed = false;
+  return { kit: createKitDouble({ doc: document, tables }), clock, tier: profile === 'T0' ? 0 : profile === 'T1' ? 1 : profile === 'T3' ? 3 : 2,
+    scene: { mount(args) { sceneHandle = scenePort.mount(args); return sceneHandle; }, set: scenePort.set, inspect: scenePort.inspect },
+    camera: { enter() { liveCamera++; trace('camera.enter'); const before = structuredClone(cameraState); let dead = false; return { update() {}, dispose() { if (!dead) { dead = true; liveCamera--; cameraState = before; cameraClosed = true; trace('camera.restore'); } } }; },
+      read: () => structuredClone(cameraState),
+      setPose(patch) {
+        if (cameraClosed) throw Error('disposed_camera_port');
+        const next = { ...cameraState, ...structuredClone(patch), position: { ...cameraState.position, ...patch.position }, camera: { ...cameraState.camera, ...patch.camera } };
+        if (!Object.values(next.position).every(Number.isFinite) || !Object.values(next.camera).every(Number.isFinite) || next.camera.fov <= 0 || next.camera.fov >= 180 || ![null, 'string'].includes(next.landmarkId === null ? null : typeof next.landmarkId) || !Array.isArray(next.tags) || next.tags.some(t => typeof t !== 'string')) throw Error('invalid_stage_camera_pose');
+        const q = new THREE.Quaternion(next.camera.qx, next.camera.qy, next.camera.qz, next.camera.qw); if (!q.lengthSq()) throw Error('invalid_stage_camera_quaternion'); q.normalize();
+        Object.assign(next.camera, { qx: q.x, qy: q.y, qz: q.z, qw: q.w }); cameraState = next; sceneHandle?.update(now());
+      },
+      async capture() {
+        if (cameraClosed) return null;
+        sceneHandle?.update(now());
+        const canvas = renderer?.domElement;
+        const snapshot = structuredClone(cameraState), capturedAtMs = epochOrigin + now(), photoId = `stage-${sessions.length}-${++captureSeq}`, width = canvas?.width || 390, height = canvas?.height || 844;
+        const blob = canvas ? await new Promise(resolve => canvas.toBlob(resolve, 'image/png')) : new Blob([], { type: 'image/png' });
+        const detail = Object.freeze({ version: 1, capturedAtMs, width, height, photoId, position: Object.freeze(snapshot.position), camera: Object.freeze(snapshot.camera), landmarkId: snapshot.landmarkId, tags: Object.freeze(snapshot.tags), blob });
+        if (!cameraClosed && blob) window.dispatchEvent(new CustomEvent('hp-photo-shot', { detail })); return detail;
+      } },
+    assets: { resolve: id => ({ id, status: 'placeholder', shape: 'box', sourceOwner: 'external', url: null }), acquire(id) { liveAssets++; trace('asset.acquire', { id }); let dead = false; return { id, placeholder: true, dispose() { if (!dead) { dead = true; liveAssets--; trace('asset.release', { id }); } } }; } },
+    bowEye: Object.freeze({ placeholder: true, kind: 'plain-plane', owner: 'D7/G5f', texture: null }),
+    sfx: { play(id) { trace('sfx.placeholder', { id }); }, stopAll() { trace('sfx.stopAll'); } },
+    prose: { get: id => structuredClone(proseRows.get(id) || null) },
+    input: { target: { addEventListener(type, fn, opts) { document.addEventListener(type, fn, opts); liveInputs++; }, removeEventListener(type, fn, opts) { document.removeEventListener(type, fn, opts); liveInputs--; } } },
+    sceneHandle: () => sceneHandle,
+  };
+}
+
+function dispose() {
+  cancelAnimationFrame(animation); animation = 0;
+  current?.mounted?.dispose();
+  if (current) current.session.disposed = true;
+  if (root.children.length) throw Error('mount did not remove owned DOM');
+  if (liveScene || liveCamera || liveAssets || liveInputs) throw Error(`leaked ports: ${JSON.stringify({ liveScene, liveCamera, liveAssets, liveInputs })}`);
+  return { domChildren: root.children.length, liveScene, liveCamera, liveAssets, liveInputs };
+}
+
+async function mountJob(job, options = {}) {
+  dispose();
+  if (!loaded.has(job)) throw Error(`unselected job: ${job}`);
+  elapsedMs = 0; origin = performance.now(); epochOrigin = Date.now();
+  const { plugin, client } = loaded.get(job), rank = options.rank || catalog[job].rank;
+  const task = options.task || plugin.makeTask(options.seed ?? `g6-stage:${job}:reference`, rank, { position: { x: -441.9, z: -58.8 }, soUnlocked: SERVICE_DESIGN.tourStops.map(s => s.id), gameHour: 6.5, hour: 6.5, weather: { state: 'clear', wind: .7 }, weatherState: 'clear', wind: .7 });
+  if (task?.ok === false) throw Error(`${job} task failed: ${task.code}`);
+  const session = { job, rank, task, mode: options.mode || 'manual', log: [], inputs: [], finished: false, cancelled: false, disposed: false, score: null };
+  sessions.push(session);
+  const ports = makePorts(job);
+  const runner = {
+    record(event) {
+      const bytes = new TextEncoder().encode(JSON.stringify(event)).length;
+      if (bytes > 256) throw Error(`event exceeds G2 promised byte limit: ${bytes}`);
+      const source = inputTrace.at(-1); if (!source?.trusted) throw Error('record without trusted UI input');
+      session.log.push(structuredClone(event)); session.inputs.push({ eventIndex: session.log.length - 1, source: structuredClone(source), bytes });
+    },
+    finish() {
+      if (session.finished) throw Error('duplicate finish');
+      session.finished = true; session.score = scoreLog(tables.jobs, plugin, session.log, task);
+      if (!Number.isFinite(session.score.quality) || session.score.valid !== true) throw Error(`invalid mounted outcome: ${JSON.stringify(session.score)}`);
+      session.replay = scoreLog(tables.jobs, plugin, structuredClone(session.log), structuredClone(task));
+      if (JSON.stringify(session.score) !== JSON.stringify(session.replay)) throw Error('mount replay mismatch');
+      session.logBytes = new TextEncoder().encode(JSON.stringify(session.log)).length;
+    },
+    cancel() { session.cancelled = true; trace('runner.cancel'); },
+  };
+  const mounted = client.mount({ root, task, runner, ...ports, settings: options.settings || {} });
+  if (!mounted || typeof mounted.update !== 'function' || typeof mounted.dispose !== 'function') throw Error('mount must return update/dispose');
+  current = { job, task, plugin, mounted, runner, session, ports };
+  const loop = () => { if (!current || current.mounted !== mounted) return; mounted.update(); animation = requestAnimationFrame(loop); };
+  if (!manual) animation = requestAnimationFrame(loop);
+  return { job, task, inspect: mounted.inspect?.() || null };
+}
+
+function advanceTo(atMs) {
+  if (!manual || !Number.isFinite(atMs) || atMs < elapsedMs) throw Error('manual clock must advance monotonically');
+  elapsedMs = atMs; current.mounted.update(); return elapsedMs;
+}
+function budgetSnapshot() {
+  if (!current) throw Error('no mounted job');
+  const saved = profile, snapshots = [];
+  for (const p of SERVICE_DESIGN.budgets.classes.profiles) { profile = p; const h = current.ports.sceneHandle(); h.rebuild(); snapshots.push(structuredClone(h.stats())); }
+  profile = saved; current.ports.sceneHandle().rebuild(); return snapshots;
+}
+function exportEvidence() {
+  return { contract: 'G6_SERVICE_CONTRACT_V1', selected, clock: manual ? 'injected task-relative monotonic milliseconds' : 'monotonic real clock',
+    sessions: structuredClone(sessions), inputs: structuredClone(inputTrace), resources: structuredClone(resourceTrace), errors: [...errors],
+    live: { liveScene, liveCamera, liveAssets, liveInputs }, placeholders: ['G14 kit double', 'box actors/props', 'silent SFX briefs', 'bowEye plain plane for fishing'],
+    renderer: renderer ? { revision: THREE.REVISION, gpu: renderer.getContext().getParameter(renderer.getContext().RENDERER) } : null };
+}
+async function holdProbe() {
+  dispose(); elapsedMs = 0;
+  const task = sessions.find(s => s.job === selected[0])?.task, records = [];
+  if (!task) throw Error('hold probe requires a previously valid selected task');
+  const frame = createServiceFrame({ root, task, kit: createKitDouble({ doc: document, tables }), clock, runner: { record() {}, finish() {}, cancel() {} } });
+  const button = document.createElement('button'); button.type = 'button'; button.className = 'g6-action g6-qa-hold-probe'; button.dataset.serviceAction = 'hold-probe'; button.textContent = 'Thử giữ'; frame.body.append(button);
+  frame.bindHold(button, { onPress: atMs => records.push({ kind: 'press', atMs }), onRelease: atMs => records.push({ kind: 'release', atMs }) });
+  current = { mounted: { update: frame.update, dispose: frame.dispose }, session: { job: 'hold-probe', disposed: false }, holdRecords: records, frame };
+  return true;
+}
+
+try {
+  for (const name of ['jobs', 'economy', 'ranks']) { const r = await fetch(`../../content/v2/${name}.json`); if (!r.ok) throw Error(`table ${name}: ${r.status}`); tables[name] = await r.json(); }
+  if (selected.some(name => ['photo', 'guide', 'fishing'].includes(name))) {
+    const indexResponse = await fetch('../../content/v2/so_index.json'); if (!indexResponse.ok) throw Error('missing original Sổ index');
+    const index = await indexResponse.json();
+    for (const page of ['cong_trinh', 'chuyen_cu', 'ca']) {
+      const file = `content/v2/so/${page}.json`, response = await fetch(`../../${file}`); if (!response.ok) throw Error(`missing original prose ${file}`);
+      const table = await response.json();
+      for (const row of table.entries) { const mapped = index.rows.find(r => r.interimFile === file && r.interimId === row.id); if (!mapped) throw Error(`Sổ prose namespace mismatch ${page}/${row.id}`); proseRows.set(mapped.id, row); }
+    }
+  }
+  for (const name of selected) {
+    if (!catalog[name]) throw Error(`unknown job ${name}`);
+    // Only selected clients and their corresponding pure plugins are imported.
+    const client = await import(`../../js/jobs4/service/${name}.js`);
+    const rules = await import(`../../js/shared/v2/jobs/service/${catalog[name].rule}.js`);
+    if (typeof client.mount !== 'function' || !rules[catalog[name].symbol]) throw Error(`missing ${name} contract`);
+    loaded.set(name, { client, plugin: rules[catalog[name].symbol] });
+  }
+  window.__g6Stage = Object.freeze({ contract: 'G6_SERVICE_CONTRACT_V1', ready: true, selected, mountJob, advanceTo, dispose, budgetSnapshot, exportEvidence, createKitDouble, makePorts,
+    getState: () => ({ job: current?.job, task: current?.task, session: current?.session, inspect: current?.mounted?.inspect?.(), nowMs: now() }),
+    getPorts: () => current?.ports,
+    plan: input => { if (typeof current?.mounted?.qaPlan !== 'function') throw Error('selected mount needs qaPlan UI instructions'); return current.mounted.qaPlan({ input }); },
+    setSettings: settings => current.mounted.setSettings?.(settings),
+    holdProbe, holdRecords: () => structuredClone(current.holdRecords),
+    releaseBoxHarness() {
+      // Minimal, explicitly labelled adapter for game-shot's readiness/screenshot
+      // protocol. This is NOT a game boot or a world renderer diagnostic.
+      window.__hp = { stageAdapter: true, teleport() {}, tier: 1, gpu: 'G6 QA placeholder scene / SwiftShader', renderer, assetFetchLog: () => [] };
+    },
+    getTables: () => structuredClone(tables),
+    async mountWithKit(job, { kit, task, runner, ...ports }) {
+      dispose(); const client = loaded.get(job)?.client; if (!client) throw Error('unselected real-kit job');
+      elapsedMs = 0; origin = performance.now(); epochOrigin = Date.now();
+      const supplied = { ...makePorts(job), ...ports, kit }, session = { job, mode: 'real-kit', task, disposed: false };
+      const mounted = client.mount({ root, task, runner, ...supplied });
+      current = { job, task, runner, ports: supplied, session, mounted }; return mounted;
+    },
+  });
+  await mountJob(selected[0]);
+  if (!params.has('box')) window.__g6Stage.releaseBoxHarness();
+} catch (error) {
+  errors.push(String(error.stack || error)); root.textContent = String(error.message || error); root.className = 'g6-qa-error'; window.__g6Stage = { ready: false, error: String(error.stack || error), exportEvidence };
+}
+</script>
+</html>
