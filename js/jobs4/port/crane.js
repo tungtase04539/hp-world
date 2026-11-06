@@ -17,17 +17,22 @@ export const formatCraneNumber=Object.freeze((value,digits=0)=>{
 const intersects=(a,b,gap=6)=>a.left<b.right+gap&&a.right>b.left-gap&&a.top<b.bottom+gap&&a.bottom>b.top-gap;
 // Prefer the projected point; move only far enough to clear HUD, other labels and
 // the stage edge. Measurements include borders and wrapping, not guessed widths.
-function placeGuide(node,anchor,area,occupied){
+function placeGuide(node,anchor,area,occupied,soft=[]){
   const {width,height}=node.getBoundingClientRect(),clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
   const xs=[anchor.x-width/2,area.left,area.right-width],ys=[anchor.y-height/2,area.top,area.bottom-height];
   for(const r of occupied){xs.push(r.left-width-8,r.right+8);ys.push(r.top-height-8,r.bottom+8);}
-  let best=null;
-  for(const x of xs)for(const y of ys){
-    const left=clamp(x,area.left,area.right-width),top=clamp(y,area.top,area.bottom-height),r={left,top,right:left+width,bottom:top+height};
-    if(r.right>area.right||r.bottom>area.bottom||occupied.some(b=>intersects(r,b)))continue;
-    const distance=(left+width/2-anchor.x)**2+(top+height/2-anchor.y)**2;
-    if(!best||distance<best.distance)best={...r,distance};
-  }
+  // `soft` rects (the container) are avoided when a free spot exists, else ignored.
+  const search=blocked=>{
+    let best=null;
+    for(const x of xs)for(const y of ys){
+      const left=clamp(x,area.left,area.right-width),top=clamp(y,area.top,area.bottom-height),r={left,top,right:left+width,bottom:top+height};
+      if(r.right>area.right||r.bottom>area.bottom||blocked.some(b=>intersects(r,b)))continue;
+      const distance=(left+width/2-anchor.x)**2+(top+height/2-anchor.y)**2;
+      if(!best||distance<best.distance)best={...r,distance};
+    }
+    return best;
+  };
+  const best=(soft.length&&search([...occupied,...soft]))||search(occupied);
   node.dataset.layoutBlocked=String(!best);
   const r=best??{left:area.left,top:area.top,right:area.left+width,bottom:area.top+height};
   node.style.setProperty('left',r.left+'px');node.style.setProperty('top',r.top+'px');
@@ -40,7 +45,7 @@ export const mountCrane = Object.freeze((options={})=>{
   const {task,host={},root:mountRoot,kit,scene,camera,input,clock,profile='T1',design=PORT_DESIGN,needsEffects={},signal,materialFactory,canvasFactory}=options;
   if(task?.jobId!=='lai_cau'||typeof clock?.nowMs!=='function')throw TypeError('invalid_crane_mount');
   let driver=createCraneReplay(task),frame=options.frame,props,disposed=false,cancelled=false,weatherPaused=false,pausedState=null,
-    dropCss,finishing=false,resultSent=false,signalUntil=0,lastMilestone=0,view='cab',cameraChosen=false,lastNow=0,authoritativeResult=null;
+    dropCss,finishing=false,resultSent=false,signalUntil=0,lastMilestone=0,lastLayoutAt=-Infinity,lastLayoutKey='',layoutBounds=null,view='cab',cameraChosen=false,lastNow=0,authoritativeResult=null;
   const disposers=[],pressed=new Set(),touches=new Map();
   const state=()=>pausedState??driver.snapshot().state;
   const doc=frame?.root?.ownerDocument??mountRoot?.ownerDocument,win=doc?.defaultView;
@@ -180,11 +185,11 @@ export const mountCrane = Object.freeze((options={})=>{
       touchdown.textContent=Math.abs(s.vy)<=.25?'Đặt êm':Math.abs(s.vy)<=.5?'Hơi mạnh':'Chạm mạnh';touchdown.dataset.grade=Math.abs(s.vy)<=.25?'perfect':Math.abs(s.vy)<=.5?'good':'miss';touchdown.hidden=h>1.5;
       const offsets=craneCastingOffsets(s,task,s.locked),band=s.locked?task.rules.beats.place:task.rules.beats.lock;
       cornerNodes.forEach((n,i)=>{const cm=offsets.corners[i]??0;n.textContent=formatCraneNumber(i+1);n.setAttribute('aria-label','Góc '+formatCraneNumber(i+1)+' · '+formatCraneNumber(cm,1)+' cm');n.dataset.grade=cm<=band.bands.perfect.max.offsetCm?'perfect':cm<=band.bands.good.max.offsetCm?'good':'miss';});
-      offset.textContent='Lệch góc lớn nhất · '+formatCraneNumber(offsets.offsetCm,1)+' cm';
+      offset.textContent='Lệch góc lớn nhất · '+(offsets.offsetCm>=100?formatCraneNumber(offsets.offsetCm/100,1)+' m':formatCraneNumber(offsets.offsetCm,1)+' cm');
       const gust=task.windTrack.find(w=>s.atMs>=w.atMs&&s.atMs<w.atMs+w.durationMs);wind.textContent=gust?'Gió giật · '+formatCraneNumber(Math.hypot(gust.x,gust.z)*15/design.tuning.crane.maxWindAccelerationMs2,1)+' m/s':'Không gió';
       prediction.hidden=!task.predictorSeconds||weatherPaused;
       let future=s;
-      if(task.predictorSeconds){for(let i=0;i<Math.round(task.predictorSeconds/task.rules.simulation.stepSeconds);i++)future=stepCrane(future,future.input,task.rules.simulation.stepSeconds,task);prediction.textContent='Dự đoán '+formatCraneNumber(task.predictorSeconds,1)+' s · '+formatCraneNumber(future.x,2)+'; '+formatCraneNumber(future.z,2)+' m';}
+      if(task.predictorSeconds){for(let i=0;i<Math.round(task.predictorSeconds/task.rules.simulation.stepSeconds);i++)future=stepCrane(future,future.input,task.rules.simulation.stepSeconds,task);prediction.textContent='Dự đoán '+formatCraneNumber(task.predictorSeconds,1)+' s · lệch '+formatCraneNumber(future.x,2)+' m ngang · '+formatCraneNumber(future.z,2)+' m dọc';}
       if(signalUntil&&at>=signalUntil)signalChip.hidden=true;
       if(!snap.caughtUp||snap.queued)status.textContent='Đang dựng lại chuyển động · chờ trước khi gửi';else if(!weatherPaused)status.textContent=s.rejections.at(-1)?.code==='lock_misaligned'?'Căn đủ bốn góc rồi khoá':s.phase==='complete'&&at<task.minimumDurationS*1000?'Đã xong lệnh · chờ hết thời gian tối thiểu':'';
       props.update(s);
@@ -198,9 +203,13 @@ export const mountCrane = Object.freeze((options={})=>{
         if(!c?.isCamera)return null;const v=new Vector3(...position).project(c);return {x:(v.x+1)/2,y:(1-v.y)/2,visible:v.z>=-1&&v.z<=1};
       };
       const placed=s.locked||['clear','complete'].includes(s.phase),targetFloor=placed?o.to:o.from,targetYaw=placed?o.targetYaw:o.yaw,sockets=props.castingSockets(o.size,{floor:targetFloor}),points=placed?sockets.bottom:sockets.top;
-      const top=project([s.x,s.y,s.z]),bottom=project([s.x,task.groundY,s.z]),bounds=stage.getBoundingClientRect();
+      const top=project([s.x,s.y,s.z]),bottom=project([s.x,task.groundY,s.z]),
+        // getBoundingClientRect forces layout: re-measure at 10 Hz or when the phase/layout changes.
+        layoutKey=s.phase+'|'+s.orderIndex+'|'+frame.root.dataset.layout,relayout=!layoutBounds||at<lastLayoutAt||at-lastLayoutAt>=100||layoutKey!==lastLayoutKey;
+      if(relayout){layoutBounds=stage.getBoundingClientRect();lastLayoutAt=at;lastLayoutKey=layoutKey;}
+      const bounds=layoutBounds;
       if(top&&bottom){const dx=(bottom.x-top.x)*bounds.width,dy=(bottom.y-top.y)*bounds.height;drop.style.setProperty('left',top.x*100+'%');drop.style.setProperty('top',top.y*100+'%');drop.style.setProperty('height',Math.hypot(dx,dy)+'px');drop.style.setProperty('transform','rotate('+(-Math.atan2(dx,dy))+'rad)');drop.style.setProperty('transform-origin','50% 0');}
-      if(top&&bounds.width>0&&bounds.height>0){
+      if(relayout&&top&&bounds.width>0&&bounds.height>0){
         const area={left:8,top:8,right:bounds.width-8,bottom:bounds.height-8},occupied=[];
         for(const el of [gauges,controls,hint,feedback,signalChip,status]){
           if(!el||el.hidden||!el.textContent)continue;const r=el.getBoundingClientRect();
@@ -212,9 +221,10 @@ export const mountCrane = Object.freeze((options={})=>{
           const q=project([box.position[0]+x*Math.cos(box.yaw)+z*Math.sin(box.yaw),box.position[1]+y,box.position[2]-x*Math.sin(box.yaw)+z*Math.cos(box.yaw)]);
           if(q?.visible!==false&&q)boxPoints.push({x:q.x*bounds.width,y:q.y*bounds.height});
         }
+        const boxRect=boxPoints.length?{left:Math.min(...boxPoints.map(p=>p.x)),right:Math.max(...boxPoints.map(p=>p.x)),top:Math.min(...boxPoints.map(p=>p.y)),bottom:Math.max(...boxPoints.map(p=>p.y))}:null;
         if(!prediction.hidden){
           const blockers=[...occupied];
-          if(boxPoints.length)blockers.push({left:Math.min(...boxPoints.map(p=>p.x)),right:Math.max(...boxPoints.map(p=>p.x)),top:Math.min(...boxPoints.map(p=>p.y)),bottom:Math.max(...boxPoints.map(p=>p.y))});
+          if(boxRect)blockers.push(boxRect);
           const p=project([future.x,o.to[1],future.z]);
           const r=placeGuide(prediction,{x:(p?.x??.5)*bounds.width,y:bounds.height-8},area,blockers);occupied.push(r);
         }
@@ -222,7 +232,7 @@ export const mountCrane = Object.freeze((options={})=>{
         cornerNodes.forEach((n,i)=>{
           const p=points[i],dx=p[0]-targetFloor[0],dz=p[2]-targetFloor[2],q=project([targetFloor[0]+dx*Math.cos(targetYaw)+dz*Math.sin(targetYaw),p[1],targetFloor[2]-dx*Math.sin(targetYaw)+dz*Math.cos(targetYaw)]);
           n.hidden=q?.visible===false;
-          if(q&&!n.hidden)placeGuide(n,{x:q.x*bounds.width,y:q.y*bounds.height},area,occupied);
+          if(q&&!n.hidden)placeGuide(n,{x:q.x*bounds.width,y:q.y*bounds.height},area,occupied,boxRect?[boxRect]:[]);
         });
       }
       host.actor?.update?.({jobId:'lai_cau',phase:s.phase,heavyTaskMul:needsEffects.heavyTaskMul??1});
