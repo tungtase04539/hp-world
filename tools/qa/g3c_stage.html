@@ -11,12 +11,14 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:Arial,sans
 [data-component="MiniGameFrame"]{display:flex;flex-direction:column;gap:4px}[data-component="MiniGameFrame"]>h2{margin:0;font-size:20px}
 .qa-header{display:flex;gap:16px;min-height:30px;font-size:13px;justify-content:flex-end}.qa-body{flex:1;min-height:0}.qa-footer{display:flex;justify-content:flex-end;height:44px;gap:12px;font-size:12px;align-items:center}
 .qa-footer button{min-height:44px;min-width:64px} [data-component="QualityMeter"]{font-variant-numeric:tabular-nums}
+.pc-port[data-layout="port"] .qa-keys{display:none}
+@media(max-width:600px){#stage-label{font-size:11px;line-height:16px;padding:0 12px}}
 </style>
 <div id="stage-label">SÂN KIỂM THỬ G3c · cổng render G14 giả lập · chưa nối game / trả công</div>
 <main id="app"></main>
 <script type="module">
 import * as THREE from 'three';
-import {mountCrane} from '/js/jobs4/port/crane.js';
+import {mountCrane,formatCraneNumber} from '/js/jobs4/port/crane.js';
 import {cranePlugin} from '/js/shared/v2/jobs/port/crane.js';
 import {PORT_DESIGN as design} from '/js/shared/v2/jobs/port/design.js';
 const jobsTable=await fetch('/content/v2/jobs.json').then(r=>r.json());
@@ -30,14 +32,14 @@ const life={input:0,released:0,camera:0,restored:0,cancel:[],warehouse:0}, clock
 const renderElement=(component,tag='div')=>{const e=document.createElement(tag);e.dataset.component=component;return e;};
 function update(el,p){
  if(el.dataset.component==='MiniGameFrame')el.querySelector('h2').textContent=p.title;
- if(el.dataset.component==='ShiftTimer')el.textContent='Còn '+Math.ceil(p.remainingS)+' s';
- if(el.dataset.component==='QualityMeter'){el.textContent=p.label+' · '+p.quality.toFixed(3);el.setAttribute('role','progressbar');el.setAttribute('aria-valuenow',p.quality);}
+ if(el.dataset.component==='ShiftTimer')el.textContent='Còn '+formatCraneNumber(Math.ceil(p.remainingS))+' s';
+ if(el.dataset.component==='QualityMeter'){el.textContent=p.label+' · '+formatCraneNumber(p.quality,3);el.setAttribute('role','progressbar');el.setAttribute('aria-valuenow',p.quality);}
 }
 const kit={ensureCss(){},update,render:{
  ShiftTimer(p){const e=renderElement('ShiftTimer','span');update(e,p);return e;},
  QualityMeter(p){const e=renderElement('QualityMeter','span');update(e,p);return e;},
  MiniGameFrame({title,header,body}){const e=renderElement('MiniGameFrame','section'),h=document.createElement('h2'),footer=document.createElement('footer'),leave=document.createElement('button');
- h.textContent=title;header.classList.add('qa-header');body.classList.add('qa-body');footer.className='qa-footer';leave.dataset.action='leave';leave.textContent='Bỏ ca';footer.append('W/S xe con · A/D ray · R/F nâng/hạ · Shift tinh · Space khoá · Tab góc nhìn',leave);e.append(h,header,body,footer);return e;}
+ h.textContent=title;header.classList.add('qa-header');body.classList.add('qa-body');footer.className='qa-footer';leave.dataset.action='leave';leave.textContent='Bỏ ca';const keys=document.createElement('span');keys.className='qa-keys';keys.textContent='W/S xe con · A/D ray · R/F nâng/hạ · Shift tinh · Space khoá · Tab góc nhìn';footer.append(keys,leave);e.append(h,header,body,footer);return e;}
 }};
 const input={acquire(){life.input++;return {release(){life.released++;}};}};
 const camera={camera:camera3D,acquire(){life.camera++;const p=camera3D.position.clone(),q=camera3D.quaternion.clone();return {release(){life.restored++;camera3D.position.copy(p);camera3D.quaternion.copy(q);}};},
@@ -62,6 +64,19 @@ function feed(mode,until=480000){
  pump(until);return snapshot();
 }
 function control(raw){now=raw.atMs;const r=mount.record(raw);if(!r.ok)throw Error(r.code+' '+JSON.stringify(raw));return r;}
+function layoutSnapshot(){
+ const rect=el=>{if(!el)return null;const r=el.getBoundingClientRect();return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height,text:el.textContent,visible:!!(r.width&&r.height)&&getComputedStyle(el).visibility!=='hidden',blocked:el.dataset.layoutBlocked==='true'};};
+ const get=name=>rect(app.querySelector('[data-port-slot="'+name+'"]')),crane=name=>rect(app.querySelector('[data-crane="'+name+'"]'));
+ const stage=get('stage'),s=mount.snapshot().state,o=task.orders[Math.min(s.orderIndex,task.orders.length-1)],box=s.boxes.find(b=>b.id===o.id),d=task.rules.iso[o.size],corners=[];
+ // Independent projection for the test: use the authoritative box pose, not the
+ // label placer or its bounds, and include the entire container silhouette.
+ for(const x of [-d.W/2,d.W/2])for(const y of [0,d.H])for(const z of [-d.L/2,d.L/2]){
+  const p=new THREE.Vector3(box.position[0]+x*Math.cos(box.yaw)+z*Math.sin(box.yaw),box.position[1]+y,box.position[2]-x*Math.sin(box.yaw)+z*Math.cos(box.yaw)).project(camera3D);
+  corners.push({x:stage.left+(p.x+1)*stage.width/2,y:stage.top+(1-p.y)*stage.height/2});
+ }
+ return {layout:mount.root.dataset.layout,stage,gauges:get('gauges'),controls:get('controls'),hint:get('hint'),finish:crane('finish'),offset:crane('offset'),predictor:crane('predictor'),feedback:get('feedback'),
+  brackets:[...app.querySelectorAll('[data-crane="corner"]')].map(rect),box:{left:Math.min(...corners.map(p=>p.x)),top:Math.min(...corners.map(p=>p.y)),right:Math.max(...corners.map(p=>p.x)),bottom:Math.max(...corners.map(p=>p.y))}};
+}
 function snapshot(){
  const m=mount?.snapshot();const buttons=[...app.querySelectorAll('button,input')].filter(e=>getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().width>0&&e.getBoundingClientRect().height>0).map(e=>{const r=e.getBoundingClientRect();return {id:e.dataset.crane??e.dataset.action,text:e.textContent,w:r.width,h:r.height,left:r.left,top:r.top};});
  const gl=renderer.getContext(),debug=gl.getExtension('WEBGL_debug_renderer_info'),gpu=debug?gl.getParameter(debug.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER);
@@ -71,7 +86,7 @@ function snapshot(){
  lastSnapshot=out;return out;
 }
 window.addEventListener('resize',resize);
-window.g3cQA={setup,feed,control,pump,snapshot,resize,task:()=>task,signal:kind=>mount.showSignal({kind,atMs:now}),weather:()=>mount.setWeather({kind:'thunderstorm'}),
+window.g3cQA={setup,feed,control,pump,snapshot,resize,layoutSnapshot,task:()=>task,signal:kind=>mount.showSignal({kind,atMs:now}),weather:()=>mount.setWeather({kind:'thunderstorm'}),
  dispose(){mount?.dispose();return snapshot();},disabled(){const before=app.childElementCount;mountCrane({enabled:false,root:app,kit});return {before,after:app.childElementCount};},
  frame(){draw();return snapshot();},shutdown(){mount?.dispose();renderer.dispose();renderer.forceContextLoss();return lastSnapshot;},events:()=>mount.snapshot().recorder.events};
 setup({profile:'T1',rank:'hoc_viec',outside:true});

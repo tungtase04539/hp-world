@@ -5,7 +5,6 @@ import path from 'node:path';
 import net from 'node:net';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { gzipSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 if(process.argv.includes('--bridge-child')){
@@ -16,85 +15,117 @@ if(process.argv.includes('--bridge-child')){
  if(!endpoint){chrome.kill('SIGTERM');throw Error('CDP unavailable');}
  const ws=new WebSocket(endpoint);await new Promise((r,j)=>{ws.onopen=r;ws.onerror=j;});
  const input=fs.createReadStream(null,{fd:3,autoClose:false}),output=fs.createWriteStream(null,{fd:4,autoClose:false});let buffer='';
- input.setEncoding('utf8');input.on('data',chunk=>{buffer+=chunk;let at;while((at=buffer.indexOf('\0'))>=0){const m=buffer.slice(0,at);buffer=buffer.slice(at+1);if(m)ws.send(m);}});ws.onmessage=e=>output.write(e.data+'\0');
+ input.setEncoding('utf8');input.on('data',chunk=>{buffer+=chunk;let at;while((at=buffer.indexOf('\0'))>=0){const m=buffer.slice(0,at);buffer=buffer.slice(at+1);if(m)ws.send(m);}});ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.method==='Network.requestWillBeSent'&&process.env.G3C_NETWORK_LOG)fs.appendFileSync(process.env.G3C_NETWORK_LOG,JSON.stringify({url:m.params.request.url,type:m.params.type,sessionId:m.sessionId})+'\n');output.write(e.data+'\0');};
  const close=()=>{try{ws.close();}finally{chrome.kill('SIGTERM');}};input.on('close',close);input.on('error',close);output.on('error',close);ws.onclose=()=>chrome.kill('SIGTERM');process.on('SIGTERM',close);process.on('SIGINT',close);await new Promise(()=>{});
 }
-const root=fileURLToPath(new URL('../../',import.meta.url)),args=process.argv.slice(2),arg=(k,d)=>{const i=args.indexOf(k);return i<0?d:args[i+1];},out=path.resolve(arg('--out','/work/evidence/g3c'));
-fs.mkdirSync(out,{recursive:true});fs.rmSync(path.join(out,'flag-off'),{recursive:true,force:true});
-const api=fs.readFileSync('/opt/box/game-shot.mjs','utf8');assert.ok(api.includes("args('chrome-arg')")&&api.includes("arg('settle-s'"),'game-shot API changed');
-const {chromium}=await import(process.env.PW_PATH||'/usr/local/lib/node_modules/playwright-core/index.mjs');
-const reserve=net.createServer();await new Promise(r=>reserve.listen(0,'127.0.0.1',r));const port=reserve.address().port;await new Promise(r=>reserve.close(r));
-const quote=s=>"'"+s.replaceAll("'","'\\''")+"'",bridge=path.join(out,'chrome-bridge.sh');
-fs.writeFileSync(bridge,'#!/bin/sh\nexec '+quote(process.execPath)+' '+quote(fileURLToPath(import.meta.url))+' --bridge-child "$@"\n',{mode:0o700});
-const command=['/opt/box/game-shot.mjs','--root',root,'--name','flag-off','--out',out,'--path','/index.html','--qa','off','--w','640','--h','360','--title-shot','off','--shots','1','--frames','0','--settle-s','600','--ready-timeout-s','600','--timeout-s','1500','--chrome-arg','--remote-debugging-port='+port];
-const log=fs.openSync(path.join(out,'box-shot.log'),'w'),child=spawn(process.execPath,command,{cwd:root,stdio:['ignore',log,log],env:{...process.env,CHROME_PATH:bridge,PLAYWRIGHT_CHROMIUM_USE_HEADLESS_NEW:'1'}}),exit=new Promise(r=>child.on('exit',(code,signal)=>r({code,signal})));
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const files=['js/shared/v2/jobs/port/crane.js','js/shared/v2/jobs/port/crane_physics.js','js/jobs4/port/crane.js','js/jobs4/port/crane_props.js','css/v2/port/crane.css','tools/qa/g3c_stage.html','tests/v2/fixtures/g3c_controls.json','tests/v2/fixtures/g3c_night_controls.json'];
-const hashes=()=>Object.fromEntries(files.map(f=>[f,createHash('sha256').update(fs.readFileSync(path.join(root,f))).digest('hex')]));
-const result={command:['node',...command],browserSessions:1,stageIsG14PortDouble:true,startedAt:new Date().toISOString(),sourceBefore:hashes(),shots:[],stageErrors:[],stageConsoleErrors:[],stageDenied:[],flagRequests:[],pass:false};
-let browser,world,stage,cdp;const save=()=>fs.writeFileSync(path.join(out,'shots.json'),JSON.stringify(result,null,2)+'\n');
-async function landing(){
- const pages=await fetch(`http://127.0.0.1:${port}/json/list`).then(r=>r.json()),p=pages.find(p=>p.type==='page'&&p.url.includes('/index.html'));if(!p)return false;
- const ws=new WebSocket(p.webSocketDebuggerUrl);await new Promise((r,j)=>{ws.onopen=r;ws.onerror=j;});
- const reply=new Promise((r,j)=>{const timer=setTimeout(()=>{ws.close();j(Error('landing timeout'));},10000);ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.id===1){clearTimeout(timer);ws.close();r(m);}};});
- ws.send(JSON.stringify({id:1,method:'Runtime.evaluate',params:{userGesture:true,expression:'(()=>{if(window.__hp||!document.getElementById("brandPlay")?.onclick)return false;document.getElementById("brandPlay").click();document.getElementById("brandYear").value="2000";document.getElementById("brandAgeForm").requestSubmit();return true;})()'}}));
- return(await reply).result?.result?.value===true;
+export const visualCases=Object.freeze([
+ {name:'rtg-day-mid-lift',viewport:{width:1280,height:720},config:{profile:'T1',rank:'hoc_viec',hour:12,outside:true,trace:'perfect',until:18000}},
+ {name:'aligned-touchdown',viewport:{width:1280,height:720},config:{profile:'T1',rank:'hoc_viec',hour:12,outside:true,trace:'perfect',until:252671}},
+ {name:'sts-night-gust',viewport:{width:1280,height:720},config:{profile:'T1',rank:'tho_ca',hour:21,size:'c40',outside:true,trace:'night',until:5100}},
+ {name:'portrait-controls',viewport:{width:390,height:844},config:{profile:'T1',rank:'hoc_viec',hour:12,outside:true}}
+]);
+export async function prepareCase(page,c){
+ await page.setViewportSize(c.viewport);
+ await page.evaluate(config=>g3cQA.setup(config),c.config);
+ await page.evaluate(()=>document.fonts.ready);
+ await page.waitForFunction(()=>[...document.querySelectorAll('link[data-port-css]')].every(l=>l.sheet));
+ // Resizing after lazy CSS is ready also updates the projection aspect ratio.
+ await page.evaluate(()=>g3cQA.resize());
+ if(c.config.trace)await page.evaluate(config=>g3cQA.feed(config.trace,config.until),c.config);
+ await page.evaluate(()=>{
+  if(g3cQA.snapshot().camera!=='outside'){
+   const atMs=g3cQA.snapshot().state.atMs+1;g3cQA.control({atMs,kind:'tap',payload:{c:'camera',id:'toggle'}});g3cQA.pump(atMs+10);
+  }
+  g3cQA.frame();
+ });
+ return page.evaluate(()=>({snapshot:g3cQA.snapshot(),layout:g3cQA.layoutSnapshot()}));
 }
-try{
- const summaryFile=path.join(out,'flag-off/summary.json');let ready=false,entered=false;
- for(const deadline=Date.now()+650000;Date.now()<deadline;){
-  if(child.exitCode!==null)throw Error('game-shot exited before readiness');
-  if(fs.existsSync(summaryFile)){const s=JSON.parse(fs.readFileSync(summaryFile,'utf8'));if(s.phase==='settle'){ready=true;break;}if(s.fatal)throw Error(s.fatal);}
-  if(!entered)try{entered=await landing();}catch{}await sleep(500);
+export function assertCraneLayout(l,name='stage'){
+ const overlap=(a,b)=>a.left<b.right-.5&&a.right>b.left+.5&&a.top<b.bottom-.5&&a.bottom>b.top+.5;
+ const inside=(a,b)=>a.left>=b.left-.5&&a.top>=b.top-.5&&a.right<=b.right+.5&&a.bottom<=b.bottom+.5;
+ const labels=[...l.brackets.map((r,i)=>['corner-'+(i+1),r]),['offset',l.offset],['predictor',l.predictor]].filter(([,r])=>r.visible);
+ assert.equal(l.brackets.filter(r=>r.visible).length,4,name+' has all four brackets');
+ for(const [id,r] of labels){
+  assert.equal(r.blocked,false,name+' '+id+' has a free placement');
+  assert.ok(inside(r,l.stage),name+' '+id+' clipped outside stage');
  }
- if(!ready)throw Error('world readiness timeout');
- browser=await chromium.connectOverCDP(`http://127.0.0.1:${port}`,{timeout:30000});world=browser.contexts().flatMap(c=>c.pages()).find(p=>p.url().includes('/index.html'));assert.ok(world);
- world.on('request',r=>result.flagRequests.push(new URL(r.url()).pathname));
- // game-shot already entered the game before the settle marker; keep its single page.
- const origin=new URL(world.url()).origin;
- result.world=await world.evaluate(()=>({tier:__hp.tier,gpu:__hp.gpu,entered:document.querySelector('#titleScreen')?.classList.contains('hidden')}));
- // Reuse the supported diag.mjs checks in this page; the CLI would launch another browser.
- result.diag=await world.evaluate(()=>{const h=window.__hp;return {status:'RUN in installed game-shot session',diag:h.diag?.(),traffic:h.traffic?.check?.(),stats:h.traffic?.stats?.(),npc4:h.npc4?.check?.(),vehicles:(h.vehicles??[]).map(v=>({type:v.type,x:v.pos.x,z:v.pos.z,height:h.gh?.(v.pos.x,v.pos.z),land:v.land})),questText:[...document.querySelectorAll('#questList .qprog')].map(e=>e.textContent)};}).catch(e=>({status:'NOT RUN',limitation:String(e)}));
- try{const {checkHerokit}=await import('../check_herokit.mjs');result.herokit=await checkHerokit();}catch(e){result.herokit={status:'NOT RUN',limitation:String(e)};}
- fs.writeFileSync(path.join(out,'diag.json'),JSON.stringify({world:result.world,diag:result.diag,herokit:result.herokit},null,2)+'\n');save();
- cdp=await world.context().newCDPSession(world);
- stage=await world.context().newPage();stage.on('pageerror',e=>result.stageErrors.push(String(e)));stage.on('console',m=>{if(m.type()==='error')result.stageConsoleErrors.push(m.text());});
- stage.on('response',r=>{if(r.status()>=400)result.stageDenied.push({url:r.url(),status:r.status()});});stage.on('requestfailed',r=>{if(!/ERR_ABORTED/.test(r.failure()?.errorText??''))result.stageDenied.push({url:r.url(),error:r.failure()?.errorText});});
- await stage.setViewportSize({width:1280,height:720});await stage.goto(origin+'/tools/qa/g3c_stage.html',{waitUntil:'networkidle',timeout:120000});await stage.waitForFunction(()=>!!window.g3cQA,null,{timeout:60000});
- assert.deepEqual(await stage.evaluate(()=>g3cQA.disabled()),{before:1,after:1});
- const shot=async(name,c)=>{
-  await stage.evaluate(c=>g3cQA.setup(c),c);await stage.evaluate(()=>document.fonts.ready);await stage.waitForFunction(()=>[...document.querySelectorAll('link[data-port-css]')].every(l=>l.sheet),null,{timeout:60000});
-  if(c.trace)await stage.evaluate(c=>g3cQA.feed(c.trace,c.until),c);
-  if(c.outside&&await stage.evaluate(()=>g3cQA.snapshot().camera)!=='outside')await stage.locator('[data-crane="camera"]').click();
-  await stage.evaluate(()=>g3cQA.frame());const s=await stage.evaluate(()=>g3cQA.snapshot());
-  assert.ok(s.renderer.calls>0&&s.renderer.calls<=s.counts.calls);assert.ok(s.renderer.tris>0&&s.renderer.tris<=s.counts.tris);assert.ok(s.buttons.every(b=>b.w>=44&&b.h>=44),JSON.stringify(s.buttons));
-  await stage.screenshot({path:path.join(out,name+'.png'),timeout:60000});result.shots.push({name,config:c,...s});save();return s;
- };
- await shot('rtg-day',{profile:'T1',rank:'hoc_viec',hour:12,outside:true});
- // Real DOM interaction: order button, keyboard motor, focus loss and Tab camera.
- await stage.locator('[data-crane="command"]').click();await stage.keyboard.down('w');assert.ok((await stage.evaluate(()=>g3cQA.snapshot().recorder.held)).length);
- await stage.evaluate(()=>window.dispatchEvent(new Event('blur')));await stage.keyboard.up('w');assert.equal((await stage.evaluate(()=>g3cQA.snapshot().recorder.held)).length,0);
- const firstView=await stage.evaluate(()=>g3cQA.snapshot().camera);await stage.keyboard.press('Tab');assert.notEqual(await stage.evaluate(()=>g3cQA.snapshot().camera),firstView);
- result.realInteraction={order:true,keyMotor:true,blurStops:true,tabCamera:true};
- const fixture=JSON.parse(fs.readFileSync(path.join(root,'tests/v2/fixtures/g3c_controls.json'),'utf8')),unlock=fixture.perfect.filter(e=>e.kind==='tap'&&e.payload.c==='lock').at(-1).atMs;
- await shot('aligned-touchdown',{profile:'T1',rank:'hoc_viec',hour:12,trace:'perfect',until:unlock-200});
- await stage.setViewportSize({width:390,height:844});await shot('portrait-controls',{profile:'T1',rank:'hoc_viec',hour:12});
- await stage.setViewportSize({width:844,height:390});await stage.emulateMedia({reducedMotion:'reduce'});await shot('landscape-T0-reduced',{profile:'T0',rank:'hoc_viec',hour:12,reduced:true});
- await stage.setViewportSize({width:1280,height:720});await stage.emulateMedia({reducedMotion:'no-preference'});
- await shot('sts-night-gust',{profile:'T1',rank:'tho_ca',hour:21,size:'c40',outside:true,trace:'night',until:5100});
- await stage.evaluate(()=>g3cQA.signal('dung'));await stage.screenshot({path:path.join(out,'signal-stop.png'),timeout:60000});
- await stage.evaluate(()=>g3cQA.weather());assert.equal(await stage.evaluate(()=>g3cQA.snapshot().state.paused),true);await stage.screenshot({path:path.join(out,'thunderstorm.png'),timeout:60000});
- await stage.locator('[data-crane="warehouse"]').click();const cancelled=await stage.evaluate(()=>g3cQA.snapshot());assert.equal(cancelled.css,0);assert.equal(cancelled.life.warehouse,1);result.weatherCancel=cancelled.life;
- await shot('sts-T0-night',{profile:'T0',rank:'tho_ca',hour:21,size:'c20',outside:true,reduced:true,trace:'night',until:5100});
- await stage.keyboard.press('Escape');const disposed=await stage.evaluate(()=>g3cQA.snapshot());assert.equal(disposed.css,0);assert.equal(disposed.life.input,disposed.life.released);assert.equal(disposed.life.camera,disposed.life.restored);result.disposed=disposed.life;
- await stage.evaluate(()=>g3cQA.shutdown());await stage.close();stage=null;cdp=null;
- result.noPortRequests=result.flagRequests.every(p=>!/^\/(?:js\/jobs4\/port\/|css\/v2\/port)/.test(p));assert.ok(result.noPortRequests);save();
- result.launcherExit=await exit;result.flagOffSummary=JSON.parse(fs.readFileSync(summaryFile,'utf8'));result.sourceAfter=hashes();assert.deepEqual(result.sourceAfter,result.sourceBefore);
- result.pass=result.launcherExit.code===0&&result.flagOffSummary.pass&&result.noPortRequests&&result.stageErrors.length===0&&result.stageConsoleErrors.length===0&&result.stageDenied.length===0;
-}catch(error){result.fatal=String(error.stack??error);}
-finally{
- if(stage)await stage.close().catch(()=>{});
- if(child.exitCode===null){child.kill('SIGTERM');await Promise.race([exit,sleep(10000)]);if(child.exitCode===null){child.kill('SIGKILL');await exit;}}
- await browser?.close().catch(()=>{});fs.closeSync(log);result.finishedAt=new Date().toISOString();save();
+ const rects=[['gauges',l.gauges],['controls',l.controls],...labels];
+ for(let i=0;i<rects.length;i++)for(let j=i+1;j<rects.length;j++){
+  const [a,ar]=rects[i],[b,br]=rects[j];assert.ok(!overlap(ar,br),name+' overlaps: '+a+' / '+b+' '+JSON.stringify({ar,br}));
+ }
+ if(l.predictor.visible)assert.ok(!overlap(l.predictor,l.box),name+' predictor covers container');
+ if(l.hint.visible){assert.ok(inside(l.hint,l.controls),name+' hint has its own control row');assert.ok(!overlap(l.hint,l.finish),name+' hint covers finish');}
+ assert.ok(inside(l.box,l.stage),name+' whole container must be in stage');
 }
-console.log(JSON.stringify({pass:result.pass,fatal:result.fatal,shots:result.shots.length,out}));process.exitCode=result.pass?0:1;
+
+async function main(){
+ const root=fileURLToPath(new URL('../../',import.meta.url)),args=process.argv.slice(2),arg=(k,d)=>{const i=args.indexOf(k);return i<0?d:args[i+1];},out=path.resolve(arg('--out','/work/evidence/g3cf'));
+ fs.mkdirSync(out,{recursive:true});
+ const api=fs.readFileSync('/opt/box/game-shot.mjs','utf8');assert.ok(api.includes("args('chrome-arg')"),'game-shot API changed');
+ const {chromium}=await import(process.env.PW_PATH||'/usr/local/lib/node_modules/playwright-core/index.mjs');
+ const reserve=net.createServer();await new Promise(r=>reserve.listen(0,'127.0.0.1',r));const port=reserve.address().port;await new Promise(r=>reserve.close(r));
+ const quote=s=>"'"+s.replaceAll("'","'\\''")+"'",bridge=path.join(out,'chrome-bridge.sh');
+ fs.writeFileSync(bridge,'#!/bin/sh\nexec '+quote(process.execPath)+' '+quote(fileURLToPath(import.meta.url))+' --bridge-child "$@"\n',{mode:0o700});
+ const networkFile=path.join(out,'network.jsonl');fs.writeFileSync(networkFile,'');
+ const command=['/opt/box/game-shot.mjs','--root',root,'--name','flag-off','--out',out,'--path','/index.html','--qa','off','--w','640','--h','360','--title-shot','off','--shots','0','--frames','0','--settle-s','120','--ready-timeout-s','600','--timeout-s','1500','--chrome-arg','--remote-debugging-port='+port];
+ const log=fs.openSync(path.join(out,'box-shot.log'),'w'),child=spawn(process.execPath,command,{cwd:root,stdio:['ignore',log,log],env:{...process.env,CHROME_PATH:bridge,G3C_NETWORK_LOG:networkFile,PLAYWRIGHT_CHROMIUM_USE_HEADLESS_NEW:'1'}}),exit=new Promise(r=>child.on('exit',(code,signal)=>r({code,signal})));
+ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+ const files=['js/shared/v2/jobs/port/crane.js','js/shared/v2/jobs/port/crane_physics.js','js/jobs4/port/crane.js','js/jobs4/port/crane_props.js','css/v2/port/crane.css','tools/qa/g3c_stage.html','tools/qa/g3c_shots.mjs','tests/v2/fixtures/g3c_controls.json','tests/v2/fixtures/g3c_night_controls.json'];
+ const hashes=()=>Object.fromEntries(files.map(f=>[f,createHash('sha256').update(fs.readFileSync(path.join(root,f))).digest('hex')]));
+ const result={command:['node',...command],browserSessions:1,stageIsG14PortDouble:true,startedAt:new Date().toISOString(),shots:[],stageErrors:[],stageConsoleErrors:[],stageDenied:[],pass:false};
+ let browser,world,stage;const save=()=>fs.writeFileSync(path.join(out,'shots.json'),JSON.stringify(result,null,2)+'\n');
+ async function landing(){
+  const pages=await fetch(`http://127.0.0.1:${port}/json/list`).then(r=>r.json()),p=pages.find(p=>p.type==='page'&&p.url.includes('/index.html'));if(!p)return false;
+  const ws=new WebSocket(p.webSocketDebuggerUrl);await new Promise((r,j)=>{ws.onopen=r;ws.onerror=j;});
+  const reply=new Promise((r,j)=>{const timer=setTimeout(()=>{ws.close();j(Error('landing timeout'));},10000);ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.id===1){clearTimeout(timer);ws.close();r(m);}};});
+  ws.send(JSON.stringify({id:1,method:'Runtime.evaluate',params:{userGesture:true,expression:'(()=>{if(window.__hp||!document.getElementById("brandPlay")?.onclick)return false;document.getElementById("brandPlay").click();document.getElementById("brandYear").value="2000";document.getElementById("brandAgeForm").requestSubmit();return true;})()'}}));
+  return(await reply).result?.result?.value===true;
+ }
+ try{
+  const summaryFile=path.join(out,'flag-off/summary.json');let ready=false,entered=false;
+  for(const deadline=Date.now()+650000;Date.now()<deadline;){
+   if(child.exitCode!==null)throw Error('game-shot exited before readiness');
+   if(fs.existsSync(summaryFile)){const s=JSON.parse(fs.readFileSync(summaryFile,'utf8'));if(s.phase==='settle'){ready=true;break;}if(s.fatal)throw Error(s.fatal);}
+   if(!entered)try{entered=await landing();}catch{}await sleep(500);
+  }
+  if(!ready)throw Error('world readiness timeout');
+  browser=await chromium.connectOverCDP(`http://127.0.0.1:${port}`,{timeout:30000});world=browser.contexts().flatMap(c=>c.pages()).find(p=>p.url().includes('/index.html'));assert.ok(world);
+  const origin=new URL(world.url()).origin;
+  result.world=await world.evaluate(()=>({tier:__hp.tier,gpu:__hp.gpu,entered:document.querySelector('#titleScreen')?.classList.contains('hidden'),assets:__hp.assetFetchLog?.()}));
+  result.flagRequests=fs.readFileSync(networkFile,'utf8').trim().split('\n').filter(Boolean).map(line=>JSON.parse(line).url);
+  result.noPortRequests=result.flagRequests.length>100&&result.flagRequests.every(u=>!/^\/(?:js\/jobs4\/port\/|css\/v2\/port)/.test(new URL(u).pathname));assert.ok(result.noPortRequests);
+  // Record default boot before releasing its renderer. Two live WebGL scenes
+  // can stall the shared software renderer even when the world tab is frozen.
+  assert.equal(result.world.entered,true);
+  const latest=new Map((result.world.assets??[]).map(a=>[a.url,a]));assert.ok([...latest.values()].every(a=>!a.error));
+  result.worldReleasedForStage=true;await world.goto('about:blank');
+  fs.writeFileSync(path.join(out,'session.json'),JSON.stringify({cdpURL:`http://127.0.0.1:${port}`,stageURL:origin+'/tools/qa/g3c_stage.html'},null,2)+'\n');
+  save();console.log('Single Chromium ready; session.json contains the stage connection.');
+  if(args.includes('--prepare')){
+   const gate=path.join(out,'capture.ready');
+   for(const deadline=Date.now()+500000;!fs.existsSync(gate);){if(Date.now()>deadline)throw Error('capture gate timeout');await sleep(500);}
+  }
+  result.sourceBefore=hashes();
+  stage=await world.context().newPage();stage.on('pageerror',e=>result.stageErrors.push(String(e)));stage.on('console',m=>{if(m.type()==='error')result.stageConsoleErrors.push(m.text());});
+  stage.on('response',r=>{if(r.status()>=400)result.stageDenied.push({url:r.url(),status:r.status()});});stage.on('requestfailed',r=>{if(!/ERR_ABORTED/.test(r.failure()?.errorText??''))result.stageDenied.push({url:r.url(),error:r.failure()?.errorText});});
+  await stage.goto(origin+'/tools/qa/g3c_stage.html',{waitUntil:'networkidle',timeout:120000});await stage.waitForFunction(()=>!!window.g3cQA);
+  for(const c of visualCases){
+   const checked=await prepareCase(stage,c);assertCraneLayout(checked.layout,c.name);
+   if(c.name==='aligned-touchdown')assert.equal(checked.snapshot.state.landed,true);
+   else if(c.config.trace){assert.equal(checked.snapshot.state.locked,true);assert.equal(checked.snapshot.state.landed,false);}
+   const s=checked.snapshot;assert.ok(s.buttons.every(b=>b.w>=44&&b.h>=44));assert.ok(s.renderer.calls>0&&s.renderer.calls<=s.counts.calls);
+   await stage.screenshot({path:path.join(out,c.name+'.png'),timeout:60000});result.shots.push({name:c.name,filename:c.name+'.png',...c,...checked});save();
+  }
+  await stage.evaluate(()=>g3cQA.shutdown());await stage.close();stage=null;
+  result.sourceAfter=hashes();assert.deepEqual(result.sourceAfter,result.sourceBefore);
+  result.launcherExit=await exit;result.flagOffSummary=JSON.parse(fs.readFileSync(summaryFile,'utf8'));
+  result.pass=result.launcherExit.code===0&&result.flagOffSummary.pass&&result.shots.length===4&&result.stageErrors.length===0&&result.stageConsoleErrors.length===0&&result.stageDenied.length===0;
+ }catch(error){result.fatal=String(error.stack??error);}
+ finally{
+  if(stage)await stage.close().catch(()=>{});
+  if(child.exitCode===null){child.kill('SIGTERM');await Promise.race([exit,sleep(10000)]);if(child.exitCode===null){child.kill('SIGKILL');await exit;}}
+  await browser?.close().catch(()=>{});fs.closeSync(log);result.finishedAt=new Date().toISOString();save();
+ }
+ console.log(JSON.stringify({pass:result.pass,fatal:result.fatal,shots:result.shots.length,out}));process.exitCode=result.pass?0:1;
+}
+if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url))await main();

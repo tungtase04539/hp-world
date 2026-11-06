@@ -1,6 +1,6 @@
 import { Vector3 } from 'three';
 import { PORT_DESIGN } from '../../shared/v2/jobs/port/design.js';
-import { createRecorder, qualityFromBeats } from '../../shared/v2/jobs/port/common.js';
+import { createRecorder, gradeBeat, qualityFromBeats } from '../../shared/v2/jobs/port/common.js';
 import { cranePlugin } from '../../shared/v2/jobs/port/crane.js';
 import { createCraneReplay, createCraneCueProvider, craneCastingOffsets, stepCrane, pauseCrane } from '../../shared/v2/jobs/port/crane_physics.js';
 import { createPortFrame } from './frame.js';
@@ -9,6 +9,30 @@ import { createCraneProps } from './crane_props.js';
 const cssByDocument=new WeakMap(),noop=Object.freeze(()=>{}),finite=Number.isFinite;
 const labels={command:'Nhận lệnh cẩu',lower:'Hạ khung chụp',locked:'Nâng container',travel:'Di chuyển tới ô đích',landed:'Mở chốt',clear:'Nâng khung trống 1 m',complete:'Đã xong lệnh cẩu'};
 const signals={nang:'Nâng',ha:'Hạ',dung:'Dừng',sang_trai:'Sang trái',sang_phai:'Sang phải'};
+const numberFormats=new Map();
+export const formatCraneNumber=Object.freeze((value,digits=0)=>{
+  if(!numberFormats.has(digits))numberFormats.set(digits,new Intl.NumberFormat('vi-VN',{minimumFractionDigits:digits,maximumFractionDigits:digits,useGrouping:false}));
+  return numberFormats.get(digits).format(value);
+});
+const intersects=(a,b,gap=6)=>a.left<b.right+gap&&a.right>b.left-gap&&a.top<b.bottom+gap&&a.bottom>b.top-gap;
+// Prefer the projected point; move only far enough to clear HUD, other labels and
+// the stage edge. Measurements include borders and wrapping, not guessed widths.
+function placeGuide(node,anchor,area,occupied){
+  const {width,height}=node.getBoundingClientRect(),clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+  const xs=[anchor.x-width/2,area.left,area.right-width],ys=[anchor.y-height/2,area.top,area.bottom-height];
+  for(const r of occupied){xs.push(r.left-width-8,r.right+8);ys.push(r.top-height-8,r.bottom+8);}
+  let best=null;
+  for(const x of xs)for(const y of ys){
+    const left=clamp(x,area.left,area.right-width),top=clamp(y,area.top,area.bottom-height),r={left,top,right:left+width,bottom:top+height};
+    if(r.right>area.right||r.bottom>area.bottom||occupied.some(b=>intersects(r,b)))continue;
+    const distance=(left+width/2-anchor.x)**2+(top+height/2-anchor.y)**2;
+    if(!best||distance<best.distance)best={...r,distance};
+  }
+  node.dataset.layoutBlocked=String(!best);
+  const r=best??{left:area.left,top:area.top,right:area.left+width,bottom:area.top+height};
+  node.style.setProperty('left',r.left+'px');node.style.setProperty('top',r.top+'px');
+  occupied.push(r);return r;
+}
 function css(doc){let item=cssByDocument.get(doc);if(!item){const link=doc.createElement('link');link.rel='stylesheet';link.href=new URL('../../../css/v2/port/crane.css',import.meta.url).href;link.dataset.portCss='crane';doc.head.append(link);item={link,count:0};cssByDocument.set(doc,item);}item.count++;return ()=>{if(--item.count===0){item.link.remove();cssByDocument.delete(doc);}};}
 
 export const mountCrane = Object.freeze((options={})=>{
@@ -16,7 +40,7 @@ export const mountCrane = Object.freeze((options={})=>{
   const {task,host={},root:mountRoot,kit,scene,camera,input,clock,profile='T1',design=PORT_DESIGN,needsEffects={},signal,materialFactory,canvasFactory}=options;
   if(task?.jobId!=='lai_cau'||typeof clock?.nowMs!=='function')throw TypeError('invalid_crane_mount');
   let driver=createCraneReplay(task),frame=options.frame,props,disposed=false,cancelled=false,weatherPaused=false,pausedState=null,
-    dropCss,finishing=false,resultSent=false,signalUntil=0,lastBeat=0,view='cab',cameraChosen=false,lastNow=0,authoritativeResult=null;
+    dropCss,finishing=false,resultSent=false,signalUntil=0,lastMilestone=0,view='cab',cameraChosen=false,lastNow=0,authoritativeResult=null;
   const disposers=[],pressed=new Set(),touches=new Map();
   const state=()=>pausedState??driver.snapshot().state;
   const doc=frame?.root?.ownerDocument??mountRoot?.ownerDocument,win=doc?.defaultView;
@@ -57,15 +81,16 @@ export const mountCrane = Object.freeze((options={})=>{
       onEvent:n=>{if(n.type==='release_holds')release(n.reason,n.atMs);},onCancel:r=>cancel(r)});
     if(!frame.root)throw TypeError('enabled_frame_required');
     dropCss=css(doc);frame.root.dataset.job='lai_cau';frame.root.dataset.camera='cab';
-    const slot=name=>frame.root.querySelector(`[data-port-slot="${name}"]`),stage=slot('stage'),gauges=slot('gauges'),controls=slot('controls');
+    const slot=name=>frame.root.querySelector(`[data-port-slot="${name}"]`),stage=slot('stage'),gauges=slot('gauges'),controls=slot('controls'),hint=slot('hint'),feedback=slot('feedback');
     if(!stage||!gauges||!controls)throw TypeError('port_frame_slots_required');
+    if(hint)controls.append(hint);
     const make=(tag,id,text,parent)=>{const el=doc.createElement(tag);el.dataset.crane=id;el.className='pc-crane-'+id;if(text!==undefined)el.textContent=text;parent?.append(el);return el;};
     const listen=(target,type,fn)=>{target?.addEventListener(type,fn);disposers.push(()=>target?.removeEventListener(type,fn));};
     const button=(id,text,parent=controls)=>{const b=make('button',id,text,parent);b.setAttribute('type','button');return b;};
     const panel=make('div','readouts',undefined,gauges),sway=make('div','sway','Êm · 0,0°',panel),arc=make('div','arc',undefined,panel),needle=make('span','needle','│',arc),
       height=make('div','height','Cao 1,0 m',panel),speed=make('div','speed','Hạ 0,0 m/s',panel),touchdown=make('div','touchdown','Đặt êm',panel),wind=make('div','wind','Không gió',panel);
     const overlay=make('div','overlay',undefined,stage),brackets=make('div','brackets',undefined,overlay),drop=make('div','dropline','│',overlay),
-      prediction=make('div','predictor','Dự đoán 0,8 s',overlay),signalChip=make('div','signal','',overlay),status=make('div','status','',overlay);
+      prediction=make('div','predictor','Dự đoán 0,8 s',overlay),offset=make('div','offset','',overlay),signalChip=make('div','signal','',overlay),status=make('div','status','',overlay);
     overlay.setAttribute('aria-label','Dẫn hướng cẩu');signalChip.setAttribute('role','status');status.setAttribute('aria-live','polite');signalChip.hidden=true;
     const cornerNodes=Array.from({length:4},(_,i)=>{const n=make('span','corner','',brackets);n.dataset.index=String(i+1);return n;});
     const command=button('command','Nhận lệnh'),lock=button('lock','Khoá chốt'),fine=button('fine','Giữ: Tinh ×0,35'),cameraButton=button('camera','Góc nhìn'),guideButton=button('guides','Đường thả'),finish=button('finish','Hoàn tất');
@@ -134,22 +159,32 @@ export const mountCrane = Object.freeze((options={})=>{
       const at=finite(arg.nowMs)?Math.max(lastNow,arg.nowMs):now();lastNow=at;
       if(!weatherPaused){const current=driver.snapshot();if(at>=current.targetMs)driver.drainTo(at);else driver.advance(0);}
       const s=state(),snap=driver.snapshot(),o=task.orders[s.orderIndex]??task.orders.at(-1),estimate=qualityFromBeats(s.beats,{jobId:'lai_cau'});
-      if(s.beats.length>lastBeat){frame.showFeedback(s.beats.at(-1).grade,{atMs:at});lastBeat=s.beats.length;}
+      // Sway recovery is a scoring beat, not a successful placement. Feedback uses
+      // the event's simulation timestamp, so draining a backlog cannot replay it.
+      const contactEvent=s.milestones.slice(lastMilestone).filter(m=>m.kind==='crane_locked'||m.kind==='crane_placed').at(-1);
+      lastMilestone=s.milestones.length;
+      if(contactEvent&&at-contactEvent.atMs<design.tuning.frame.feedbackMs){
+        const grade=contactEvent.kind==='crane_locked'?s.beats.find(b=>b.id===contactEvent.containerId+'_lock')?.grade:
+          s.contact&&gradeBeat('lai_cau','place',{...s.contact.metrics,speedMs:s.contact.speedMs},{design}).grade;
+        if(grade)frame.showFeedback(grade,{atMs:contactEvent.atMs});
+      }
       frame.update({title:task.crane.kind==='rtg_trainer'?'Lái cẩu · Bãi tập RTG':'Lái cẩu · Cầu tàu STS',remainingS:Math.max(0,(task.durationMs-at)/1000),
-        ...(authoritativeResult?{quality:authoritativeResult.quality,authoritative:true}:s.beats.length?{quality:estimate.quality}:{}),gameHour:task.gameHour,reducedMotion:arg.reducedMotion,step:(s.orderIndex+1)+'/'+task.orders.length+' · '+labels[s.phase],nowMs:at});
+        ...(authoritativeResult?{quality:authoritativeResult.quality,authoritative:true}:s.beats.length?{quality:Math.max(.8,Math.min(1.25,estimate.quality))}:{}),gameHour:task.gameHour,reducedMotion:arg.reducedMotion,step:formatCraneNumber(Math.min(s.orderIndex+1,task.orders.length))+'/'+formatCraneNumber(task.orders.length)+' · '+labels[s.phase],nowMs:at});
+      if(feedback&&s.phase==='travel')feedback.hidden=true;
       command.disabled=s.phase!=='command'||weatherPaused;lock.textContent=s.locked?'Mở chốt':'Khoá chốt';lock.disabled=!['lower','locked','travel','landed'].includes(s.phase)||weatherPaused;
       finish.disabled=s.phase!=='complete'||at<task.minimumDurationS*1000||!snap.caughtUp||snap.queued>0||weatherPaused;
       const swayDeg=Math.hypot(s.thetaX,s.thetaZ)*180/Math.PI;
-      sway.textContent=(swayDeg<=1.5?'Êm':swayDeg<=4?'Hơi lắc':'Lắc')+' · '+swayDeg.toFixed(1).replace('.',',')+'°';needle.style.setProperty('--pc-crane-angle',Math.max(-12,Math.min(12,s.thetaZ*180/Math.PI))+'deg');
+      sway.textContent=(swayDeg<=1.5?'Êm':swayDeg<=4?'Hơi lắc':'Lắc')+' · '+formatCraneNumber(swayDeg,1)+'°';needle.style.setProperty('--pc-crane-angle',Math.max(-12,Math.min(12,s.thetaZ*180/Math.PI))+'deg');
       const h=s.y-(s.locked?task.rules.iso[o.size].H:0)-(s.locked?o.to[1]:o.from[1]+task.rules.iso[o.size].H);
-      height.textContent='Cao '+Math.max(0,h).toFixed(2).replace('.',',')+' m';speed.textContent=(s.vy<=0?'Hạ ':'Nâng ')+Math.abs(s.vy).toFixed(2).replace('.',',')+' m/s';
+      height.textContent='Cao '+formatCraneNumber(Math.max(0,h),2)+' m';speed.textContent=(s.vy<=0?'Hạ ':'Nâng ')+formatCraneNumber(Math.abs(s.vy),2)+' m/s';
       touchdown.textContent=Math.abs(s.vy)<=.25?'Đặt êm':Math.abs(s.vy)<=.5?'Hơi mạnh':'Chạm mạnh';touchdown.dataset.grade=Math.abs(s.vy)<=.25?'perfect':Math.abs(s.vy)<=.5?'good':'miss';touchdown.hidden=h>1.5;
       const offsets=craneCastingOffsets(s,task,s.locked),band=s.locked?task.rules.beats.place:task.rules.beats.lock;
-      cornerNodes.forEach((n,i)=>{const cm=offsets.corners[i]??0;n.textContent=(i+1)+' · '+cm.toFixed(1)+' cm';n.dataset.grade=cm<=band.bands.perfect.max.offsetCm?'perfect':cm<=band.bands.good.max.offsetCm?'good':'miss';});
-      const gust=task.windTrack.find(w=>s.atMs>=w.atMs&&s.atMs<w.atMs+w.durationMs);wind.textContent=gust?'Gió giật · '+(Math.hypot(gust.x,gust.z)*15/design.tuning.crane.maxWindAccelerationMs2).toFixed(1)+' m/s':'Không gió';
+      cornerNodes.forEach((n,i)=>{const cm=offsets.corners[i]??0;n.textContent=formatCraneNumber(i+1);n.setAttribute('aria-label','Góc '+formatCraneNumber(i+1)+' · '+formatCraneNumber(cm,1)+' cm');n.dataset.grade=cm<=band.bands.perfect.max.offsetCm?'perfect':cm<=band.bands.good.max.offsetCm?'good':'miss';});
+      offset.textContent='Lệch góc lớn nhất · '+formatCraneNumber(offsets.offsetCm,1)+' cm';
+      const gust=task.windTrack.find(w=>s.atMs>=w.atMs&&s.atMs<w.atMs+w.durationMs);wind.textContent=gust?'Gió giật · '+formatCraneNumber(Math.hypot(gust.x,gust.z)*15/design.tuning.crane.maxWindAccelerationMs2,1)+' m/s':'Không gió';
       prediction.hidden=!task.predictorSeconds||weatherPaused;
       let future=s;
-      if(task.predictorSeconds){for(let i=0;i<Math.round(task.predictorSeconds/task.rules.simulation.stepSeconds);i++)future=stepCrane(future,future.input,task.rules.simulation.stepSeconds,task);prediction.textContent='Dự đoán 0,8 s · '+future.x.toFixed(2)+', '+future.z.toFixed(2)+' m';}
+      if(task.predictorSeconds){for(let i=0;i<Math.round(task.predictorSeconds/task.rules.simulation.stepSeconds);i++)future=stepCrane(future,future.input,task.rules.simulation.stepSeconds,task);prediction.textContent='Dự đoán '+formatCraneNumber(task.predictorSeconds,1)+' s · '+formatCraneNumber(future.x,2)+'; '+formatCraneNumber(future.z,2)+' m';}
       if(signalUntil&&at>=signalUntil)signalChip.hidden=true;
       if(!snap.caughtUp||snap.queued)status.textContent='Đang dựng lại chuyển động · chờ trước khi gửi';else if(!weatherPaused)status.textContent=s.rejections.at(-1)?.code==='lock_misaligned'?'Căn đủ bốn góc rồi khoá':s.phase==='complete'&&at<task.minimumDurationS*1000?'Đã xong lệnh · chờ hết thời gian tối thiểu':'';
       props.update(s);
@@ -162,13 +197,34 @@ export const mountCrane = Object.freeze((options={})=>{
         const c=camera?.isCamera?camera:camera?.camera;
         if(!c?.isCamera)return null;const v=new Vector3(...position).project(c);return {x:(v.x+1)/2,y:(1-v.y)/2,visible:v.z>=-1&&v.z<=1};
       };
-      const targetFloor=s.locked?o.to:o.from,targetYaw=s.locked?o.targetYaw:o.yaw,sockets=props.castingSockets(o.size,{floor:targetFloor}),points=s.locked?sockets.bottom:sockets.top;
-      cornerNodes.forEach((n,i)=>{const p=points[i],dx=p[0]-targetFloor[0],dz=p[2]-targetFloor[2],q=project([targetFloor[0]+dx*Math.cos(targetYaw)+dz*Math.sin(targetYaw),p[1],targetFloor[2]-dx*Math.sin(targetYaw)+dz*Math.cos(targetYaw)]);
-        if(q){brackets.dataset.projected='true';n.style.setProperty('left',q.x*100+'%');n.style.setProperty('top',q.y*100+'%');n.style.setProperty('right','auto');n.style.setProperty('bottom','auto');n.hidden=q.visible===false;}
-      });
+      const placed=s.locked||['clear','complete'].includes(s.phase),targetFloor=placed?o.to:o.from,targetYaw=placed?o.targetYaw:o.yaw,sockets=props.castingSockets(o.size,{floor:targetFloor}),points=placed?sockets.bottom:sockets.top;
       const top=project([s.x,s.y,s.z]),bottom=project([s.x,task.groundY,s.z]),bounds=stage.getBoundingClientRect();
       if(top&&bottom){const dx=(bottom.x-top.x)*bounds.width,dy=(bottom.y-top.y)*bounds.height;drop.style.setProperty('left',top.x*100+'%');drop.style.setProperty('top',top.y*100+'%');drop.style.setProperty('height',Math.hypot(dx,dy)+'px');drop.style.setProperty('transform','rotate('+(-Math.atan2(dx,dy))+'rad)');drop.style.setProperty('transform-origin','50% 0');}
-      if(task.predictorSeconds){const p=project([future.x,o.to[1],future.z]);if(p){prediction.style.setProperty('left',p.x*100+'%');prediction.style.setProperty('top',p.y*100+'%');}}
+      if(top&&bounds.width>0&&bounds.height>0){
+        const area={left:8,top:8,right:bounds.width-8,bottom:bounds.height-8},occupied=[];
+        for(const el of [gauges,controls,hint,feedback,signalChip,status]){
+          if(!el||el.hidden||!el.textContent)continue;const r=el.getBoundingClientRect();
+          if(r.width&&r.height)occupied.push({left:r.left-bounds.left,top:r.top-bounds.top,right:r.right-bounds.left,bottom:r.bottom-bounds.top});
+        }
+        placeGuide(offset,{x:8+offset.getBoundingClientRect().width/2,y:8},area,occupied);
+        const box=s.boxes.find(b=>b.id===o.id),d=task.rules.iso[o.size],boxPoints=[];
+        if(box)for(const x of [-d.W/2,d.W/2])for(const y of [0,d.H])for(const z of [-d.L/2,d.L/2]){
+          const q=project([box.position[0]+x*Math.cos(box.yaw)+z*Math.sin(box.yaw),box.position[1]+y,box.position[2]-x*Math.sin(box.yaw)+z*Math.cos(box.yaw)]);
+          if(q?.visible!==false&&q)boxPoints.push({x:q.x*bounds.width,y:q.y*bounds.height});
+        }
+        if(!prediction.hidden){
+          const blockers=[...occupied];
+          if(boxPoints.length)blockers.push({left:Math.min(...boxPoints.map(p=>p.x)),right:Math.max(...boxPoints.map(p=>p.x)),top:Math.min(...boxPoints.map(p=>p.y)),bottom:Math.max(...boxPoints.map(p=>p.y))});
+          const p=project([future.x,o.to[1],future.z]);
+          const r=placeGuide(prediction,{x:(p?.x??.5)*bounds.width,y:bounds.height-8},area,blockers);occupied.push(r);
+        }
+        brackets.dataset.projected='true';
+        cornerNodes.forEach((n,i)=>{
+          const p=points[i],dx=p[0]-targetFloor[0],dz=p[2]-targetFloor[2],q=project([targetFloor[0]+dx*Math.cos(targetYaw)+dz*Math.sin(targetYaw),p[1],targetFloor[2]-dx*Math.sin(targetYaw)+dz*Math.cos(targetYaw)]);
+          n.hidden=q?.visible===false;
+          if(q&&!n.hidden)placeGuide(n,{x:q.x*bounds.width,y:q.y*bounds.height},area,occupied);
+        });
+      }
       host.actor?.update?.({jobId:'lai_cau',phase:s.phase,heavyTaskMul:needsEffects.heavyTaskMul??1});
       if(finishing&&!resultSent&&snap.caughtUp&&snap.queued===0){const body=recorder.body();if(body.ok){resultSent=true;const score=cranePlugin.score(body.body.events,task);host.result?.({...score,body:body.body,task});}}
     };

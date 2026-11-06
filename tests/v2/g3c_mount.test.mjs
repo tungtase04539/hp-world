@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mountCrane } from '../../js/jobs4/port/crane.js';
+import fs from 'node:fs';
 import { cranePlugin } from '../../js/shared/v2/jobs/port/crane.js';
-import { createPortFrame } from '../../js/jobs4/port/frame.js';
 import { loadTables } from './harness.mjs';
+await import('../net/register.mjs');
+const { mountCrane, formatCraneNumber }=await import('../../js/jobs4/port/crane.js');
 const jobsTable=loadTables().jobs;
 function env(){
  const counts={listeners:0,input:0,camera:0,released:0,restored:0,cancel:[],warehouse:[]};
@@ -50,4 +51,33 @@ test('G3c authoritative result replaces the estimate and survives later render u
  e.now(1000);m.update({nowMs:1000});const meter=updates.filter(p=>'estimate' in p).at(-1);
  assert.equal(meter.quality,1.1);assert.equal(meter.estimate,false);assert.deepEqual(m.snapshot().authoritativeResult,{quality:1.1,valid:true});
  assert.throws(()=>m.setResult({quality:NaN,valid:true}),/invalid_crane_result/);m.dispose();assert.equal(m.setResult({quality:1,valid:true}),false);
+});
+
+test('G3c vi-VN number formatting is shared by gauges, offsets and predictor',()=>{
+ assert.equal(formatCraneNumber(899.2,1),'899,2');assert.equal(formatCraneNumber(1.4,1),'1,4');
+ const e=env(),task=cranePlugin.makeTask(731,'hoc_viec',{jobsTable}),m=mountCrane({...e,task,enabled:true});
+ for(const id of ['height','speed','offset','predictor']){
+  const text=m.root.querySelector('[data-crane="'+id+'"]').textContent;
+  assert.match(text,/\d,\d/,id);assert.doesNotMatch(text,/\d\.\d/,id);
+ }
+ m.dispose();
+});
+
+test('G3c success feedback needs a recent real lock or touchdown and is hidden in travel',()=>{
+ const fixture=JSON.parse(fs.readFileSync(new URL('./fixtures/g3c_controls.json',import.meta.url)));
+ const run=(until,raw=fixture.perfect)=>{
+  const e=env(),task=cranePlugin.makeTask(731,'hoc_viec',{jobsTable,...fixture.context}),m=mountCrane({...e,task,enabled:true});
+  for(const event of raw){if(event.atMs>until)break;assert.equal(m.record(event).ok,true);}
+  // Include the tick containing an input exactly at the requested boundary.
+  e.now(until+20);let budget=2000;
+  do{m.update({nowMs:until+20});}while((!m.snapshot().replay.caughtUp||m.snapshot().replay.queued)&&--budget);
+  assert.ok(budget,'fixture replay drains');
+  return {m,feedback:m.root.querySelector('[data-port-slot="feedback"]')};
+ };
+ const rejected=run(3000,fixture.sloppy);assert.equal(rejected.m.snapshot().state.locked,false);assert.equal(rejected.feedback.hidden,true);rejected.m.dispose();
+ const locked=run(6800);assert.equal(locked.m.snapshot().state.locked,true);assert.equal(locked.feedback.hidden,false);assert.match(locked.feedback.textContent,/Chuẩn/);locked.m.dispose();
+ const moving=run(80000);assert.equal(moving.m.snapshot().state.phase,'travel');assert.equal(moving.feedback.hidden,true);moving.m.dispose();
+ const landed=run(252671);assert.equal(landed.m.snapshot().state.landed,true);assert.equal(landed.feedback.hidden,false);assert.match(landed.feedback.textContent,/Chuẩn/);landed.m.dispose();
+ // Jumping far beyond the event must not restart the banner at render time.
+ const stale=run(253000);assert.equal(stale.feedback.hidden,true);stale.m.dispose();
 });

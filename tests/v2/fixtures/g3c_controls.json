@@ -312,6 +312,14 @@
       }
     },
     {
+      "atMs": 202,
+      "kind": "ax",
+      "payload": {
+        "c": "gantry",
+        "v": 0.25
+      }
+    },
+    {
       "atMs": 500,
       "kind": "tap",
       "payload": {
@@ -357,6 +365,14 @@
       "payload": {
         "c": "lock",
         "id": "box_1"
+      }
+    },
+    {
+      "atMs": 3202,
+      "kind": "ax",
+      "payload": {
+        "c": "gantry",
+        "v": 0
       }
     },
     {

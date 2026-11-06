@@ -1,13 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createCraneProps } from '../../js/jobs4/port/crane_props.js';
 import { cranePlugin } from '../../js/shared/v2/jobs/port/crane.js';
 import { createCraneState, replayCraneTrack, createCraneCueProvider } from '../../js/shared/v2/jobs/port/crane_physics.js';
 import { createRecorder } from '../../js/shared/v2/jobs/port/common.js';
 import fs from 'node:fs';
 import { PORT_DESIGN as design } from '../../js/shared/v2/jobs/port/design.js';
 import { loadTables } from './harness.mjs';
-import * as THREE from 'three';
+await import('../net/register.mjs');
+const { createCraneProps }=await import('../../js/jobs4/port/crane_props.js');
+const THREE=await import('three');
 const jobsTable=loadTables().jobs;
 
 test('G3c full owned scene and D5 per-prop budgets, T0 has no rope/overlay, remote props use no lease', () => {

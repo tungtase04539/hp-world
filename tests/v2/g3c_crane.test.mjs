@@ -33,7 +33,7 @@ test('G3c full-duration honest perfect/average/sloppy controls grade via own rep
     const task=taskFor(f.context), events=record(task,f[name]);
     const own=replayCraneTrack(events,task), scored=cranePlugin.score(events,task), via=replayLog(tables,cranePlugin,task,events);
     assert.equal(own.valid,true,`${name} ${own.flags}`); assert.equal(scored.valid,true,`${name} ${scored.flags}`); assert.deepEqual(scored,via);
-    close(scored.quality,target,.03); assert.ok(events.length<=2000); assert.ok(events.at(-1).atMs>=task.durationMs-1);
+    close(scored.quality,target,.02); assert.ok(events.length<=2000); assert.ok(events.at(-1).atMs>=task.durationMs-1);
     assert.equal(own.state.phase,'complete'); assert.deepEqual(own.flags,[]); assert.ok(own.milestones.some(m=>m.kind==='crane_placed'));
     for (const b of own.beats) assert.ok(!('clientError' in b));
   }
