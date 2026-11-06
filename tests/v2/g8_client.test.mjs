@@ -9,9 +9,10 @@ const {createShop4Scene,SHOP4_TEMPLATES}=await import('../../js/interior/shop4.j
 const {init}=await import('../../js/v2/registry.js');
 const {v2InteriorPlaces,interiorPlaces,ROOM_BUDGETS}=await import('../../js/shared/interior.js');
 const {SHOP_TYPE_META}=await import('../../js/shared/v2/shop_sim.js');
+const {Matrix4,Vector3}=await import('three');
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 const tables={...loadTables(),...loadTables(undefined,['places'])};
-function dom(){globalThis.document=makeDocument();const create=document.createElement;document.createElement=tag=>{if(tag!=='canvas')return create(tag);const drawnText=[],context={fillRect(){},fillText(text){drawnText.push(text);}};return {width:0,height:0,drawnText,getContext:()=>context};};globalThis.sessionStorage={getItem:()=>null,setItem(){},removeItem(){}};const host=document.createElement('div');document.body.append(host);return host;}
+function dom(){globalThis.document=makeDocument();const create=document.createElement;document.createElement=tag=>{if(tag!=='canvas')return create(tag);const drawnText=[],drawnLabels=[],context={fillRect(){},fillText(text,x,y,maxWidth){drawnText.push(text);drawnLabels.push({text,font:this.font,x,y,maxWidth});}};return {width:0,height:0,drawnText,drawnLabels,getContext:()=>context};};globalThis.sessionStorage={getItem:()=>null,setItem(){},removeItem(){}};const host=document.createElement('div');document.body.append(host);return host;}
 function state(){return {ok:true,solo:true,wallet:500000,level:1,places:[],available:tables.shops.lots.slice(0,2),queues:{k1:0},offers:[],notices:[],catalog:tables.shops,serverNow:Date.now()};}
 const buttons=host=>host.querySelectorAll('button');
 test('G8 phone: flag guard, VI/EN management actions, no late mount or account change command',async()=>{
@@ -68,7 +69,7 @@ test('G8 ten grey-box templates obey every tier budget and dispose owned resourc
 test('G8 room follows the live game clock with tungsten light, darker surfaces and one lamp',()=>{
  dom();let hour=12;const view=createShop4Scene({shopType:'tra_da',gameHour:()=>hour});
  const renderer={getSize:target=>target.set(844,390),setRenderTarget(){},render(){}};
- const lights=view.scene.children.filter(child=>child.isLight),floor=view.scene.getObjectByName('shop4-floor'),walls=view.scene.getObjectByName('shop4-walls'),lamp=view.scene.getObjectByName('shop4-lamp');
+ const lights=view.scene.children.filter(child=>child.isHemisphereLight||child.isDirectionalLight),floor=view.scene.getObjectByName('shop4-floor'),walls=view.scene.getObjectByName('shop4-walls'),lamp=view.scene.getObjectByName('shop4-lamp');
  view.render(renderer);const day={lights:lights.map(light=>({color:light.color.clone(),intensity:light.intensity})),floor:floor.material.color.clone(),walls:walls.material.color.clone(),lamp:lamp.material.emissiveIntensity};
  hour=21;view.render(renderer);
  for(const [i,light]of lights.entries()){assert.ok(light.color.r/light.color.b>day.lights[i].color.r/day.lights[i].color.b);assert.ok(light.intensity<day.lights[i].intensity);}
@@ -76,6 +77,49 @@ test('G8 room follows the live game clock with tungsten light, darker surfaces a
  assert.ok(luminance(floor.material.color)<luminance(day.floor));assert.ok(luminance(walls.material.color)<luminance(day.walls));assert.ok(lamp.material.emissiveIntensity>day.lamp);
  hour=12;view.render(renderer);assert.ok(floor.material.color.equals(day.floor));assert.ok(walls.material.color.equals(day.walls));
  view.dispose();
+});
+test('G8 night tables contrast with the floor and the lowered shade lights nearby furniture',()=>{
+ dom();let hour=12;const view=createShop4Scene({shopType:'tra_da',gameHour:()=>hour});
+ try{
+  const renderer={getSize:target=>target.set(1280,720),setRenderTarget(){},render(){}};
+  const floor=view.scene.getObjectByName('shop4-floor'),lamp=view.scene.getObjectByName('shop4-lamp'),matrix=new Matrix4(),scale=new Vector3();
+  const table=view.scene.children.find(mesh=>{if(!mesh.isInstancedMesh)return false;for(let i=0;i<mesh.count;i++){mesh.getMatrixAt(i,matrix);scale.setFromMatrixScale(matrix);if(Math.abs(scale.x-1.7)<.001&&Math.abs(scale.y-.15)<.001&&Math.abs(scale.z-1.4)<.001)return true;}return false;});
+  assert.ok(table,'measure a real table instance, not a separate swatch');
+  const actors=view.scene.children.filter(child=>child.isInstancedMesh).at(-1),dayTable=table.material.color.clone(),dayActors=actors.material.color.clone();
+  const luminance=color=>color.r*.2126+color.g*.7152+color.b*.0722; // Three material colors are linear sRGB.
+  hour=21;view.render(renderer);
+  const tableY=luminance(table.material.color),floorY=luminance(floor.material.color);
+  assert.ok(tableY/floorY>=1.3,`21:00 table/floor luminance ${tableY/floorY}:1`);
+  assert.ok((tableY+.05)/(floorY+.05)>=1.3,'contrast also clears 1.3:1 with the .05 offset');
+  assert.ok(luminance(actors.material.color)/floorY>=1.3,'occupants remain distinct from the floor');
+  assert.ok(lamp.material.emissiveIntensity<=1.05,'shade must not become an overbright panel');
+  lamp.getMatrixAt(0,matrix);assert.ok(Math.abs(matrix.elements[13]-2.6)<.1);
+  const localLights=view.scene.children.filter(child=>child.isPointLight);assert.equal(localLights.length,1);
+  const local=localLights[0];assert.equal(local.decay,2);assert.equal(local.distance,10);assert.ok(local.intensity>0);assert.equal(local.castShadow,false);
+  assert.ok(local.position.y<matrix.elements[13]&&local.position.y>2);
+  assert.ok(local.color.r>local.color.b,'local night light is warm');
+  hour=12;view.render(renderer);assert.equal(local.intensity,0);assert.ok(table.material.color.equals(dayTable));assert.ok(actors.material.color.equals(dayActors));
+ }finally{view.dispose();}
+});
+test('G8 canvas shop title stays readable on portrait phones and inside the 24 m wall',()=>{
+ dom();const title=shop4Sign('Trà đá','Bạn'),view=createShop4Scene({shopType:'tra_da',sign:title,gameHour:()=>21});
+ try{
+  const sign=view.scene.getObjectByName('shop4-sign'),canvas=sign.material.map.image,label=canvas.drawnLabels.at(-1);
+  assert.equal(title,'Trà đá · Bạn');assert.deepEqual(canvas.drawnText,[title]);assert.equal(label.text,title);
+  const fontPx=Number(label.font.match(/(\d+)px/)[1]);assert.ok(fontPx>=80);assert.ok(label.maxWidth<=990);
+  assert.ok(sign.geometry.parameters.width>=12);assert.ok(sign.geometry.parameters.height>=1.5);
+  sign.geometry.computeBoundingBox();const bounds=sign.geometry.boundingBox;
+  for(const [width,height]of [[1280,720],[390,844],[844,390],[1280,720]]){
+   view.render({getSize:target=>target.set(width,height),setRenderTarget(){},render(){}});view.scene.updateMatrixWorld(true);view.camera.updateMatrixWorld(true);
+   for(const x of [bounds.min.x,bounds.max.x])for(const y of [bounds.min.y,bounds.max.y]){
+    const world=sign.localToWorld(new Vector3(x,y,0));assert.ok(world.x>=-.5&&world.x<=23.5&&world.y>=0&&world.y<=3.6,'sign fits wall');
+    const projected=world.project(view.camera);assert.ok(Math.abs(projected.x)<1&&Math.abs(projected.y)<1,'sign stays in camera frame');
+   }
+   const top=sign.localToWorld(new Vector3(0,bounds.max.y,0)).project(view.camera),bottom=sign.localToWorld(new Vector3(0,bounds.min.y,0)).project(view.camera);
+   const projectedFontPx=Math.abs(top.y-bottom.y)*height/2*fontPx/canvas.height;
+   if(width===390)assert.ok(projectedFontPx>=12,`portrait phone: projected font ${projectedFontPx} CSS px`);
+  }
+ }finally{view.dispose();}
 });
 test('G8 tea stall tag and door match the VI/EN phone card title, with counter actions grouped',async()=>{
  for(const lang of ['vi','en']){
