@@ -54,7 +54,7 @@ export function foodLayout({width,height,leftHanded=false,look,jobId}={}) {
     hint:mode==='pc'?resolve(['center',-92,300,40]):resolve(work.hud.hint[mode]),
     job:mode==='pc'?resolve([24,24,240,40]):resolve([12,mode==='port'?12:10,mode==='port'?240:180,36]),
     timer:resolve(slots.timer[mode]),
-    quality:mode==='pc'?resolve([-24,76,176,150]):resolve([-12,mode==='port'?54:52,112,mode==='port'?42:36]),
+    quality:mode==='pc'?resolve([-24,76,176,64]):resolve([-12,mode==='port'?54:52,112,mode==='port'?44:38]),
     leave:resolve(slots.leave[mode],mode==='pc'?132:44),controls:{}};
   const definitions=look.jobs[jobId]?.controls.touch.elements||work.elements;
   for(const key of ['R1','R2','R3'])if(definitions[key]){
