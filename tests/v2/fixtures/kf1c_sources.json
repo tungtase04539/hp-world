@@ -1,0 +1,253 @@
+{
+  "format": "kf1c.sources/1",
+  "rare": [
+    {
+      "id": "so.rare.r01_thu_cu_that_lac",
+      "authoredId": "r01_thu_cu_that_lac",
+      "unlock": {
+        "how": "side_story",
+        "id": "s_n11_bac_nghiem"
+      }
+    },
+    {
+      "id": "so.rare.r02_tem_buu_dien_cu",
+      "authoredId": "r02_tem_buu_dien_cu",
+      "unlock": {
+        "how": "job",
+        "job": "giao_hang"
+      }
+    },
+    {
+      "id": "so.rare.r03_dong_ho_qua_quyt",
+      "authoredId": "r03_dong_ho_qua_quyt",
+      "unlock": {
+        "how": "side_story",
+        "id": "s_n15_ong_son"
+      }
+    },
+    {
+      "id": "so.rare.r04_hai_do_cu",
+      "authoredId": "r04_hai_do_cu",
+      "unlock": {
+        "how": "side_story",
+        "id": "s_n37_ong_khai"
+      }
+    },
+    {
+      "id": "so.rare.r05_chia_khoa_co",
+      "authoredId": "r05_chia_khoa_co",
+      "unlock": {
+        "how": "side_story",
+        "id": "s_n49_ong_luan"
+      }
+    },
+    {
+      "id": "so.rare.r06_ve_tau_cu",
+      "authoredId": "r06_ve_tau_cu",
+      "unlock": {
+        "how": "side_story",
+        "id": "s_n50_xuan"
+      }
+    },
+    {
+      "id": "so.rare.r07_quan_co_sut",
+      "authoredId": "r07_quan_co_sut",
+      "unlock": {
+        "how": "side_story",
+        "id": "s_n29_ong_mui"
+      }
+    },
+    {
+      "id": "so.rare.r08_anh_cuoi_den_trang",
+      "authoredId": "r08_anh_cuoi_den_trang",
+      "unlock": {
+        "how": "side_story",
+        "id": "s_n19_vy"
+      }
+    },
+    {
+      "id": "so.rare.r09_canh_hoa_ep",
+      "authoredId": "r09_canh_hoa_ep",
+      "unlock": {
+        "how": "side_story",
+        "id": "s_n02_chi_thao"
+      }
+    },
+    {
+      "id": "so.rare.r10_mo_neo_nho",
+      "authoredId": "r10_mo_neo_nho",
+      "unlock": {
+        "how": "job",
+        "job": "hoa_tieu"
+      }
+    },
+    {
+      "id": "so.rare.r11_phao_luoi_go",
+      "authoredId": "r11_phao_luoi_go",
+      "unlock": {
+        "how": "side_story",
+        "id": "s_n33_co_hoa"
+      }
+    },
+    {
+      "id": "so.rare.r12_bua_dong_thuyen",
+      "authoredId": "r12_bua_dong_thuyen",
+      "unlock": {
+        "how": "side_story",
+        "id": "s_n36_chu_phong"
+      }
+    },
+    {
+      "id": "so.rare.r13_the_cong_cang_cu",
+      "authoredId": "r13_the_cong_cang_cu",
+      "unlock": {
+        "how": "side_story",
+        "id": "s_n52_bac_bay"
+      }
+    },
+    {
+      "id": "so.rare.r14_moc_cau_mo_hinh",
+      "authoredId": "r14_moc_cau_mo_hinh",
+      "unlock": {
+        "how": "job",
+        "job": "lai_cau"
+      }
+    },
+    {
+      "id": "so.rare.r15_kinh_han_cu",
+      "authoredId": "r15_kinh_han_cu",
+      "unlock": {
+        "how": "job",
+        "job": "tho_han"
+      }
+    },
+    {
+      "id": "so.rare.r16_cap_long_com_ca",
+      "authoredId": "r16_cap_long_com_ca",
+      "unlock": {
+        "how": "side_story",
+        "id": "s_n56_chi_duyen"
+      }
+    },
+    {
+      "id": "so.rare.r17_den_bao_cau_cang",
+      "authoredId": "r17_den_bao_cau_cang",
+      "unlock": {
+        "how": "side_story",
+        "id": "s_n59_ong_long"
+      }
+    },
+    {
+      "id": "so.rare.r18_khung_dieu_tre",
+      "authoredId": "r18_khung_dieu_tre",
+      "unlock": {
+        "how": "side_story",
+        "id": "s_n63_ha"
+      }
+    },
+    {
+      "id": "so.rare.r19_dui_trong_le",
+      "authoredId": "r19_dui_trong_le",
+      "unlock": {
+        "how": "side_story",
+        "id": "s_n62_ong_nam_dinh"
+      }
+    },
+    {
+      "id": "so.rare.r20_qua_cau_long_ga",
+      "authoredId": "r20_qua_cau_long_ga",
+      "unlock": {
+        "how": "event",
+        "event": "cho_phien"
+      }
+    },
+    {
+      "id": "so.rare.r21_so_chep_tay_bep",
+      "authoredId": "r21_so_chep_tay_bep",
+      "unlock": {
+        "how": "side_story",
+        "id": "s_n61_co_kim"
+      }
+    },
+    {
+      "id": "so.rare.r22_mam_go_ban_xoi",
+      "authoredId": "r22_mam_go_ban_xoi",
+      "unlock": {
+        "how": "side_story",
+        "id": "s_n69_ba_sen"
+      }
+    },
+    {
+      "id": "so.rare.r23_long_chim_tre",
+      "authoredId": "r23_long_chim_tre",
+      "unlock": {
+        "how": "side_story",
+        "id": "s_n79_ong_bon"
+      }
+    },
+    {
+      "id": "so.rare.r24_dia_than_cu",
+      "authoredId": "r24_dia_than_cu",
+      "unlock": {
+        "how": "side_story",
+        "id": "s_n47_kien"
+      }
+    },
+    {
+      "id": "so.rare.r25_chuong_xich_lo",
+      "authoredId": "r25_chuong_xich_lo",
+      "unlock": {
+        "how": "side_story",
+        "id": "s_n10_bac_tu"
+      }
+    },
+    {
+      "id": "so.rare.r26_ve_xem_hat_cu",
+      "authoredId": "r26_ve_xem_hat_cu",
+      "unlock": {
+        "how": "side_story",
+        "id": "s_n07_bac_toan"
+      }
+    },
+    {
+      "id": "so.rare.r27_ban_do_ve_tay",
+      "authoredId": "r27_ban_do_ve_tay",
+      "unlock": {
+        "how": "so"
+      }
+    },
+    {
+      "id": "so.rare.r28_bien_go_quan_cu",
+      "authoredId": "r28_bien_go_quan_cu",
+      "unlock": {
+        "how": "side_story",
+        "id": "s_n30_thu"
+      }
+    },
+    {
+      "id": "so.rare.r29_noi_dat_bep_phuong",
+      "authoredId": "r29_noi_dat_bep_phuong",
+      "unlock": {
+        "how": "side_story",
+        "id": "s_n71_chi_phuong"
+      }
+    },
+    {
+      "id": "so.rare.r30_ngoi_mai_cu",
+      "authoredId": "r30_ngoi_mai_cu",
+      "unlock": {
+        "how": "side_story",
+        "id": "s_n20_ba_quynh"
+      }
+    }
+  ],
+  "landmarkKeys": [
+    "passport_opera",
+    "passport_quanhoa",
+    "passport_lechan",
+    "passport_dennghe",
+    "lm_thptnq",
+    "lm_thcsnq",
+    "lm_rap78"
+  ]
+}
