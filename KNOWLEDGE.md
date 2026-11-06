@@ -2228,6 +2228,13 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     trên VPS2 ghi `BOXQ_BAD` rồi đổi thành `.bad`, nhưng waker không bắt `BOXQ_BAD` và stallwatch vẫn đếm việc là "sẵn sàng mà không mở hộp" (báo
     sai hướng: PAUSE/RAM). Sửa: `vpssync.sh`/`vpssync2.sh` kiểm `NEED_MB=`, `CPUS=`, `ARGS=(` TRƯỚC khi gửi — thiếu ⇒ đổi `.invalid` + `STALL jobinvalid`;
     waker bắt `^BOXQ_BAD ` và `STALL jobinvalid`. Việc G3aFU bổ sung tay (`NEED_MB=6656`, `CPUS=4`, `WAIT_LOG='^NOIBO_MERGED G3a '`) và chạy lại.
+47. **VPS2 "trống RAM" + việc hỏng mồ côi** (06/11 21:xx): (a) boxq cộng TRẦN `--memory` của mỗi hộp (6–6,6 GB) vào BUDGET_MB, không phải RAM thật
+    (~1,5–2 GB/hộp) ⇒ ngân sách đầy ở 14–15 hộp trong khi còn ~45 GB trống. Nâng `BUDGET_MB=113664`, `RESERVE=8000` (cổng `MemAvailable ≥ NEED_MB+RESERVE`
+    vẫn giữ), thêm swap 16 GB (`/swapfile`, swappiness 10) làm đệm khi nhiều hộp cùng chạy Chromium; overflow.mjs vps2 budget 113664, stallwatch max 17.
+    (b) Việc hỏng rc≠0 không ai xếp lại: 216-G6e (rc=2 thiếu RAM 09:14) nằm 10 giờ chặn G6f/G6g — stallwatch chỉ báo rc=1. Sửa: `depsweep.orphanFails()`
+    (selfcheck gọi) báo mọi `BOXQ_DONE/HOSTQ_DONE rc≠0` chưa có START/REQUEUED/NOIBO_MERGED/ADV_SKIP/`ABANDON <tag>` sau đó; đóng hẳn bằng dòng ABANDON.
+    Đợt quét đầu: 31 việc → 21 đã thay thế, 9 ghi ABANDON, F4F chờ quyết định. (c) REQUIRES `export[^\n]*\bX\b` sai khi X là phương thức của đối tượng
+    trả về (tokens.js `createTokens().variantForAge`) ⇒ XB9 kẹt "thiếu hợp đồng"; viết REQUIRES theo cách dùng thật (`\bvariantForAge\b`).
 
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
