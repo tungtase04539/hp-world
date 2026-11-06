@@ -280,6 +280,7 @@ function buildLampPools(scene, world) {
 }
 
 export function createDayNight(scene, world) {
+  let xb4 = null; // Installed only by the opt-in serialized XB4-H bridge.
   // Two local uplights reveal the Lê Chân monument after dusk; only light nearby geometry.
   const monumentY = groundHeight(LM.lechan[0], LM.lechan[1]);
   const monumentLights = [-1, 1].map(side => {
@@ -409,13 +410,15 @@ export function createDayNight(scene, world) {
   function applySky() {
     const hours = dayT * 24;
     sunDirection(hours, sA);
+    if (xb4?.sky) xb4.sunDirection(hours, sA);
     const el = elevDeg(sA[1]);
     sunIrradiance(sA[1], E);
     skyIrradiance(sA, Esky);
     const wx = weatherSky(weather.cloud);
-    const deck = smooth(.65, .9, weather.cloud);
+    const deck = xb4?.sky ? 0 : smooth(.65, .9, weather.cloud);
     const fogShade = 1 - .96 * smooth(.01, .2, weather.fog);
     wx.sun *= fogShade;
+    if (xb4?.sky) Object.assign(wx, xb4.weatherLight(weather, hours));
     if (directVisibility <= .025 && wx.sun > .025 && _renderer) _renderer.shadowMap.needsUpdate = true;
     directVisibility = wx.sun;
     for (let i = 0; i < 3; i++) E[i] *= wx.sun;
@@ -438,6 +441,7 @@ export function createDayNight(scene, world) {
     const skyDim = 1 - .52 * deck;
     const skyLum = lum(Esky);
     for (let c = 0; c < 3; c++) Esky[c] = (skyLum + (Esky[c] - skyLum) * (1 - .85 * deck)) * skyDim * (1 + ([-.06,-.02,.04][c]) * deck);
+    if (xb4?.sky) { skyIrradiance(sA, Esky); xb4.ambient(Esky, wx); }
     const ls = lum(Esky);
     for (let c = 0; c < 3; c++) Esky[c] = (ls + L_.hemiSat * (Esky[c] - ls)) * L_.hemiScale;
     const MA = L_.moonAmb, GA = L_.groundAlbedo, CA = L_.cityAmb;
@@ -451,6 +455,7 @@ export function createDayNight(scene, world) {
     const adapt = lum(Esky) + lum(E) * sh + lum(MA) * mA;
     if (_renderer) _renderer.toneMappingExposure = L_.exposure * (aerial ? L_.aerialExposure : 1)
       * Math.min(L_.maxGain, Math.max(1, Math.sqrt(NOON_ADAPT / Math.max(adapt, 1e-4)) * (1 - .32 * deck)));
+    if (_renderer && xb4?.sky) _renderer.toneMappingExposure *= xb4.exposureMul();
     // vòm hiển thị: ngày mù ẩm (sáng + nhạt), chạng vạng/đêm giữ màu đậm (xem LIGHT.skyViewGain)
     const dayW = smooth(L_.skyDayEl[0], L_.skyDayEl[1], el);
     viewGain = L_.skyViewGainLow + (L_.skyViewGain - L_.skyViewGainLow) * dayW;
@@ -471,12 +476,14 @@ export function createDayNight(scene, world) {
       u.uSunUp.value = sunUp; u.uMoonUp.value = moonUp;
     }
     envMat.uniforms.uGround.value.copy(_ground).multiplyScalar(1 / Math.PI);
+    if (xb4?.sky) xb4.syncSky(out, weather);
     return night;
   }
 
-  const fogDensity = () => (aerial ? 0 : (LIGHT.fogDensity + weather.fog * .007 + weather.precipitation * .00065) * (nearView ? LIGHT.fogNearView : 1));
+  const fogDensity = () => xb4?.sky ? (aerial ? 0 : LIGHT.fogDensity * xb4.fogMul() * (nearView ? LIGHT.fogNearView : 1)) : (aerial ? 0 : (LIGHT.fogDensity + weather.fog * .007 + weather.precipitation * .00065) * (nearView ? LIGHT.fogNearView : 1));
 
   function fitShadow(playerPos) {
+    if (xb4?.shadows) { sun.position.copy(playerPos).addScaledVector(_key, SUN_DIST); sun.target.position.copy(playerPos); return; }
     let SBx = SB;
     if (aerial) {
       _shCenter.set(aerial.cx, 2, aerial.cz);
@@ -532,6 +539,12 @@ export function createDayNight(scene, world) {
 
   const api = {
     sun, hemi, skyDome,
+    setXb4(hooks) {
+      xb4 = hooks;
+      xb4?.bindLegacySky([skyMat, envMat]);
+      if (xb4?.sky) { skyDome.visible = false; envScene.children[0].material = xb4.sky.sky2.envMaterial; _envT = -1; }
+      applySky(); updateFog(0);
+    },
     setWeather(w) { weather = w; },
     get t() { return dayT; },
     set t(v) { manualTime = true; dayT = ((v % 1) + 1) % 1; applySky(); updateFog(0); _envT = -1; },
@@ -578,11 +591,16 @@ export function createDayNight(scene, world) {
     },
     // bóng đã lệch so với lần làm mới cuối? (đi > 6 m hoặc quay > 0.3 rad — SH_MOVE2/COS_TURN)
     shadowMoved() {
+      if (xb4?.shadows) return false;
       return _shPos.distanceToSquared(_plPos) > SH_MOVE2 || _shDir.dot(_lookDir) < COS_TURN;
     },
     markShadow() { _shPos.copy(_plPos); _shDir.copy(_lookDir); },
     // CHẾ ĐỘ VỆ TINH: a = {cx, cz, half, asp} → hộp bóng phủ khung ảnh (map 4096), tắt sương; null → trả lại.
     setAerial(a) {
+      if (xb4?.shadows) {
+        aerial = a ? { ...a, R: Math.hypot(a.half * (a.asp || 1), a.half) + 30 } : null;
+        xb4.shadows.cache.setAerial(a); scene.fog.density = fogDensity(); return;
+      }
       const sm = sun.shadow;
       if (a) {
         aerial = { ...a, R: Math.hypot(a.half * (a.asp || 1), a.half) + 30 };
@@ -654,6 +672,7 @@ export function createDayNight(scene, world) {
       if (world.signMats) for (const m of world.signMats) m.emissiveIntensity = glow * LIGHT.signGlow;
       if (lampPools) { lampPools.mesh.visible = glow > 0.03; lampPools.mat.opacity = Math.min(1, glow) * LIGHT.poolOpacity; }
       if (world.nightParks) world.nightParks.update(glow, weather.precipitation > 0.05, camera, now);
+      xb4?.hidePools();
       if (world.lighthouseLamp) {
         world.lighthouseLamp.emissiveIntensity = 0.2 + glow * (1.2 + Math.sin(now * 0.004) * 0.8);
       }

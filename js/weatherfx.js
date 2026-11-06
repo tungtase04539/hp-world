@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { LIGHTGRID_GLSL } from './gfx/light/lightgrid.js';
 import { TIER } from './device.js';
 import { waterSD, groundHeight, groundHeightNoDeck } from './terrain.js';
 import { qaAllowed } from './qagate.js';
@@ -53,6 +54,7 @@ export function createWeather(scene, world, dayNight, net, footprints) {
   const u={ uTime:{value:0}, uRain:{value:0}, uWind:{value:0}, uRoof:{value:tex}, uCenter:{value:new THREE.Vector3()}, uGround:{value:2}, uFloorBase:{value:-30} };
   u.uLightColor={value:new THREE.Color(.5,.5,.5)}; u.uNight={value:0}; u.uLamps=WEATHER_SURFACE_U.lamps;
   const mat=new THREE.ShaderMaterial({uniforms:u,transparent:true,depthWrite:false,vertexShader:spec.vertexShader,fragmentShader:spec.fragmentShader});
+  let xb4=null;
   const rain=new THREE.Points(geo,mat); rain.name='weather_rain'; rain.frustumCulled=false; rain.visible=false; scene.add(rain);
   const initialOptions=weatherScheduleOptions(net?.online,dayNight.mode);
   let schedule=createWeatherSchedule(initialOptions), clockKey=`${initialOptions.timeMode}:solo`, pendingClock=null, correction=null, lastClockOffset=null, forced=null, forceAt=0, forceFrom=null, current=null, rendered=null, lastState=null, roofAt=-Infinity, waterAt=-Infinity, nearWater=0, maskRow=9, lampAt=-Infinity;
@@ -67,6 +69,14 @@ export function createWeather(scene, world, dayNight, net, footprints) {
   const flags={ vehicleGrip:false, npcUmbrella:false, npcShelter:false };
   let visualEffects = true;
   const api={ flags, get current(){return current;}, get rendered(){return rendered;}, get enabled(){return enabled;},
+    setXb4(hooks){
+      xb4=hooks;
+      if(hooks?.grid&&hooks?.wet){
+        Object.assign(mat.uniforms,hooks.grid.uniforms);mat.defines.GFX4C_SPEC=0;
+        mat.vertexShader=LIGHTGRID_GLSL+'\n'+mat.vertexShader.replace('vRainLight=uLightColor+vec3(.24,.19,.12)*lamp*uNight;', 'vRainLight=(uLightColor+vec3(.24,.19,.12)*lamp*uNight)*(1.+3.*gfx4c_grid(p,vec3(0.,1.,0.)));');
+        mat.name='XB4H.rain.lightgrid';mat.needsUpdate=true;
+      }
+    },
     setVisualEffects(v){ visualEffects=!!v; rain.visible=visualEffects && (rendered?.precipitation||0)>.005; },
     setEnabled(v){if(qa)enabled=!!v;},
     releaseSoloClock(){soloClock=false;if(!net?.online)dayNight.syncTo(null);},
@@ -132,6 +142,7 @@ export function createWeather(scene, world, dayNight, net, footprints) {
         if(a>=1)correction=null;
       }
       w.windVector={x:w.wind,z:w.wind*.3};
+      if(xb4){w.now=ms;xb4.wet?.setSample(w);}
       rendered=w; WEATHER_WET_U.value=visualEffects?w.wetness:0;
       WEATHER_SURFACE_U.time.value=(ms%3600000)/1000;
       WEATHER_SURFACE_U.rain.value=visualEffects?w.precipitation:0;
