@@ -1,0 +1,172 @@
+<!doctype html><meta charset="utf-8"><title>XB4d composition probe</title>
+<link rel="icon" href="data:,"><style>html,body{margin:0;background:#000}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/lib/three.module.js","three/addons/":"/lib/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { Pass, FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
+import { createMaterialLibrary } from '/js/gfx/materials/library.js';
+import { collectLamps, createLampIndex } from '/js/gfx/light/lamps.js';
+import { createLightGrid } from '/js/gfx/light/lightgrid.js';
+import { registerWarm as registerCoreWarm, warmAll } from '/js/gfx/warmup.js';
+import { installWeather2 } from '/js/gfx/weather/index.js';
+import { sampleMaskTexture, puddleWeight } from '/js/gfx/weather/puddles.js';
+import { fogIntegral, inlandFalloff } from '/js/gfx/weather/fog2.js';
+import { lightningSchedule } from '/js/gfx/weather/lightning.js';
+
+window.__hp={gfx:{sentinel:1}};
+const renderer=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});renderer.setPixelRatio(1);renderer.setSize(512,512);document.body.appendChild(renderer.domElement);
+renderer.info.autoReset=false;
+const shaderErrors=[],glErrors=[],gl=renderer.getContext();
+renderer.debug.onShaderError=(g,p,vs,fs)=>shaderErrors.push({program:g.getProgramInfoLog(p),vertex:g.getShaderInfoLog(vs),fragment:g.getShaderInfoLog(fs),vertexSource:g.getShaderSource(vs),fragmentSource:g.getShaderSource(fs)});
+function checkGL(stage){for(let i=0;i<16;i++){const error=gl.getError();if(!error)break;glErrors.push({stage,error});}}
+function programs(){return new Set(renderer.info.programs.map(p=>p.id));}
+function read(target){const bytes=new Uint8Array(target.width*target.height*4);renderer.readRenderTargetPixels(target,0,0,target.width,target.height,bytes);return bytes;}
+function measure(fn){renderer.info.reset();fn();return renderer.info.render.calls;}
+function center(bytes,w,h){return Array.from(bytes.slice(((Math.floor(h/2)*w+Math.floor(w/2))*4),((Math.floor(h/2)*w+Math.floor(w/2))*4)+4));}
+function maxDifference(a,b){let n=0;for(let i=0;i<a.length;i++)n=Math.max(n,Math.abs(a[i]-b[i]));return n;}
+function applyPatch(material,patch){const old=material.onBeforeCompile,key=material.customProgramCacheKey();material.onBeforeCompile=function(shader,r){old.call(this,shader,r);patch.transform(shader,r);};material.customProgramCacheKey=()=>key+':'+patch.cacheKey;}
+function shoreTexture(){const n=512,data=new Uint8Array(n*n*4);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const wx=((x+.5)/n-.5)*4096,sd=Math.abs(wx+36)-12;data.set([Math.max(0,Math.min(255,Math.round(128-sd*127/40))),0,0,255],(y*n+x)*4);}const t=new THREE.DataTexture(data,n,n);t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;return t;}
+function groundMesh(library,id){const p=library.place(id),m=new THREE.Mesh(new THREE.PlaneGeometry(160,160,40,40),library.material(p.poolKey,p.kind));m.geometry.rotateX(-Math.PI/2);library.prepare(m);for(let i=0;i<m.geometry.attributes.position.count;i++)library.setInstance(m.geometry,i,id,{mode:1});return m;}
+function teardown(scene){scene.traverse(o=>{o.geometry?.dispose();if(o.material&&!o.material.userData?.gfx){for(const m of Array.isArray(o.material)?o.material:[o.material])m.dispose();}if(o.isInstancedMesh)o.dispose();});}
+
+class ScenePass extends Pass{
+ constructor(scene,camera,target,fx){super();this.scene=scene;this.camera=camera;this.target=target;this.fx=fx;this.copy=new THREE.ShaderMaterial({uniforms:{gfx4d_copy:{value:target.texture},gfx4d_scale:{value:new THREE.Vector2(1,1)}},vertexShader:'varying vec2 gfx4d_uv;void main(){gfx4d_uv=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'uniform sampler2D gfx4d_copy;uniform vec2 gfx4d_scale;varying vec2 gfx4d_uv;void main(){gl_FragColor=texture2D(gfx4d_copy,gfx4d_uv*gfx4d_scale);}',depthTest:false,depthWrite:false,toneMapped:false});this.quad=new FullScreenQuad(this.copy);}
+ render(r,write){r.setRenderTarget(this.target);r.clear();r.render(this.scene,this.camera);if(this.fx.ssr.enabled)this.fx.ssr.capture(this.target.texture,this.target.depthTexture,this.camera,this.copy.uniforms.gfx4d_scale.value);r.setRenderTarget(this.renderToScreen?null:write);this.quad.render(r);}
+ dispose(){this.copy.dispose();this.quad.dispose();}
+}
+class FinalPass extends Pass{
+ constructor(){super();this.material=new THREE.ShaderMaterial({uniforms:{gfx4d_source:{value:null}},vertexShader:'varying vec2 gfx4d_uv;void main(){gfx4d_uv=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'uniform sampler2D gfx4d_source;varying vec2 gfx4d_uv;void main(){gl_FragColor=texture2D(gfx4d_source,gfx4d_uv);\n#include <colorspace_fragment>\n}',depthTest:false,depthWrite:false,toneMapped:false});this.quad=new FullScreenQuad(this.material);}
+ render(r,write,read){this.material.uniforms.gfx4d_source.value=read.texture;r.setRenderTarget(this.renderToScreen?null:write);this.quad.render(r);}
+ dispose(){this.material.dispose();this.quad.dispose();}
+}
+
+async function build(catalog,profile,smoke){
+ const size=smoke?128:512;renderer.setSize(size,size);
+ const scene=new THREE.Scene();scene.background=new THREE.Color(.018,.025,.035);
+ const camera=new THREE.PerspectiveCamera(60,1,.1,12000);camera.position.set(0,5,12);camera.lookAt(0,0,0);camera.updateMatrixWorld();
+ const hemi=new THREE.HemisphereLight(0xcbd5ed,0x35302a,1);scene.add(hemi);const sun=new THREE.DirectionalLight(0xffeee0,1);sun.position.set(-8,12,5);scene.add(sun);
+ const ids=['XD5/road_asphalt_a'],mini={...catalog,materials:catalog.materials.filter(r=>ids.includes(r.uid)),decals:[]};
+ const library=createMaterialLibrary({renderer,profile,catalog:mini,capacities:4,msaa:false});await library.ready;const lease=await library.acquire(ids);while(library.tick());
+ const shore=shoreTexture(),lamps=collectLamps({extra:Array.from({length:6},(_,i)=>({id:'probe-lamp-'+i,type:i%2?'L_LED_COBRA':'L_HPS_COBRA',x:i*4-10,y:9.4,z:-3,seed:i*400000000+400000000}))}),lampIndex=createLampIndex(lamps);
+ const grid=createLightGrid({renderer,profile,caps:{forceRGBA8:true}});grid?.setSources({lamps});grid?.update({playerPos:{x:0,y:0,z:0},groundY:0,night:1,realDt:1});
+ if(grid)for(const entry of grid.patch.xb3Chunks)library.registerChunk(entry.slot,entry);
+ const warms=[],fx=installWeather2({renderer,scene,camera,profile,library,lightGrid:grid,lampIndex,shoreTexture:shore,uvScale:new THREE.Vector2(1,1),registerWarm:entry=>{warms.push(entry);return registerCoreWarm(entry);},seed:19});await fx.ready;fx.lightning.setReducedFlash(false);
+ const ground=groundMesh(library,ids[0]);scene.add(ground);const owned=[];
+ for(const [x,z]of [[-5,-4],[5,-6]]){const m=new THREE.Mesh(new THREE.BoxGeometry(2,5,1),new THREE.MeshStandardMaterial({color:0x8a7560,roughness:.7}));m.position.set(x,2.5,z);scene.add(m);owned.push(m);}
+ const bright=new THREE.Mesh(new THREE.BoxGeometry(2,2,1),new THREE.MeshBasicMaterial({color:0xff4040}));bright.position.set(0,1,-3);scene.add(bright);owned.push(bright);
+ const tintMeshes=[];for(const [i,C]of [THREE.MeshLambertMaterial,THREE.MeshStandardMaterial].entries()){const m=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),new C({color:0x707070}));m.position.set(i*2-1,.5,3);for(const patch of fx.patches)applyPatch(m.material,patch);scene.add(m);owned.push(m);tintMeshes.push(m);}
+ if(fx.lightning.object)scene.add(fx.lightning.object);if(fx.fog2Pass?.wisps)scene.add(fx.fog2Pass.wisps.object);
+ const target=new THREE.WebGLRenderTarget(size,size,{depthTexture:new THREE.DepthTexture(size,size),samples:0}),composer=new EffectComposer(renderer,new THREE.WebGLRenderTarget(size,size));composer.setSize(size,size);
+ const scenePass=new ScenePass(scene,camera,target,fx),final=new FinalPass();composer.addPass(scenePass);if(fx.fog2Pass){fx.fog2Pass.setSceneInputs({depthTexture:target.depthTexture,camera});composer.addPass(fx.fog2Pass);}composer.addPass(final);
+ const weather={state:'showers',wetness:1,precipitation:.85,humidity:.9,season:'autumn',wind:.5,windVector:{x:1,z:0},revision:37,transitionStart:0};
+ function update(extra={}){return fx.update({nowMs:0,dt:0,realDt:0,hours:20.5,sunEl:-20,rising:false,night:1,weather,camera,...extra});}
+ const calibrationScene=new THREE.Scene(),calibrationCamera=new THREE.OrthographicCamera(-1,1,1,-1,.1,10);calibrationCamera.position.z=2;calibrationCamera.updateMatrixWorld();
+ const calibrationHemi=new THREE.HemisphereLight(0xffffff,0xffffff,.05);calibrationScene.add(calibrationHemi);
+ const skyMaterial=new THREE.ShaderMaterial({uniforms:{gfx4d_skyAdd:{value:0}},vertexShader:'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform float gfx4d_skyAdd;void main(){gl_FragColor=vec4(vec3(gfx4d_skyAdd/6.0),1.);}',toneMapped:false}),sky=new THREE.Mesh(new THREE.PlaneGeometry(1,2),skyMaterial);sky.position.x=-.5;calibrationScene.add(sky);
+ const hemiMaterial=new THREE.MeshLambertMaterial({color:0xffffff}),hemiCard=new THREE.Mesh(new THREE.PlaneGeometry(1,2),hemiMaterial);hemiCard.position.x=.5;calibrationScene.add(hemiCard);
+ const calibrationTarget=new THREE.WebGLRenderTarget(8,4);
+ update();
+ async function warm(){renderer.setRenderTarget(target);await library.warm(renderer,camera,{scene,renderTarget:target});if(fx.lightning.object)fx.lightning.object.visible=true;await renderer.compileAsync(scene,camera);composer.render(0);if(fx.lightning.object)fx.lightning.object.visible=false;composer.render(0);renderer.setRenderTarget(calibrationTarget);await renderer.compileAsync(calibrationScene,calibrationCamera);renderer.render(calibrationScene,calibrationCamera);await warmAll(renderer,camera,{sceneRT:target,postRT:composer.writeBuffer,profile,lightingScene:scene});renderer.setRenderTarget(null);checkGL(profile+' warm');}
+ function dispose(){renderer.setRenderTarget(null);fx.dispose();scenePass.dispose();final.dispose();composer.dispose();target.dispose();calibrationTarget.dispose();teardown(calibrationScene);library.release(lease);library.dispose();grid?.dispose();shore.dispose();teardown(scene);}
+ return {profile,size,scene,camera,hemi,library,fx,grid,lamps,ground,bright,tintMeshes,owned,target,composer,scenePass,final,update,warm,dispose,warms,calibrationScene,calibrationCamera,calibrationTarget,calibrationHemi,skyMaterial,images:[]};
+}
+
+function only(state,objects){const allow=new Set(objects);state.scene.traverse(o=>{if(o.isMesh)o.visible=allow.has(o);});}
+function draw(state){renderer.setRenderTarget(state.target);renderer.clear();renderer.render(state.scene,state.camera);return read(state.target);}
+function photograph(state){state.final.renderToScreen=true;state.final.render(renderer,null,{texture:state.target.texture});const image=renderer.domElement.toDataURL('image/png');state.images.push(image);return image;}
+function restoreCamera(state){state.camera.position.set(0,5,12);state.camera.lookAt(0,0,0);state.camera.updateMatrixWorld();state.fx.ssr.setCamera(state.camera);}
+function puddleChecks(state){
+ const {fx,size,camera,ground}=state;only(state,[ground]);fx.puddles.uniforms.gfx4d_rippleDensity.value=0;fx.puddles.uniforms.gfx4d_debugPuddle.value=2;
+ const ray=new THREE.Vector3(),eye=camera.position,valid=[],mask=fx.puddles.maskTexture;
+ for(let y=0;y<size;y+=2)for(let x=0;x<size;x+=2){ray.set((x+.5)/size*2-1,(y+.5)/size*2-1,.5).unproject(camera).sub(eye);if(ray.y>=0)continue;const t=-eye.y/ray.y,wx=eye.x+ray.x*t,wz=eye.z+ray.z*t;if(Math.abs(wx)>80||Math.abs(wz)>80)continue;valid.push({i:(y*size+x)*4,mask:sampleMaskTexture(mask,wx,wz,0)});}
+ const rows=[];for(const fill of [1,.8,.6,.4,.3,.2,0]){
+  state.update(fill===1?{}:{hours:10,sunEl:45,rising:true,night:0,weather:{state:'clear',wetness:.3,precipitation:0,humidity:.7,season:'autumn',revision:37,transitionStart:0}});
+  fx.puddles.uniforms.gfx4d_puddleFill.value=fill;const pixels=draw(state);let cpu=0,gpu=0;for(const p of valid){cpu+=+(puddleWeight(p.mask,fill)>1/255);gpu+=+(pixels[p.i]>127);}
+  rows.push({fill,cpuPixels:cpu,gpuPixels:gpu,validPixels:valid.length,relativeError:cpu?Math.abs(gpu-cpu)/cpu:gpu?1:0});
+ }
+ only(state,[ground,...state.owned]);state.update();fx.puddles.uniforms.gfx4d_puddleFill.value=1;fx.puddles.uniforms.gfx4d_debugPuddle.value=0;draw(state);photograph(state);
+ state.update({hours:10,sunEl:45,rising:true,night:0,weather:{state:'clear',wetness:.3,precipitation:0,humidity:.7,season:'autumn',revision:37,transitionStart:0}});fx.puddles.uniforms.gfx4d_puddleFill.value=.3;draw(state);photograph(state);fx.puddles.uniforms.gfx4d_puddleFill.value=1;
+ return {pass:rows.every(r=>r.relativeError<=.25)&&rows.every((r,i)=>!i||r.gpuPixels<=rows[i-1].gpuPixels)&&rows.find(r=>r.fill===.3).gpuPixels<rows[0].gpuPixels,rows,clockFull:20.5,clockDraining:10};
+}
+function roi(bytes,size,uv,radius=12){const cx=Math.floor(uv.x*size),cy=Math.floor(uv.y*size),out=[];for(let y=Math.max(0,cy-radius);y<=Math.min(size-1,cy+radius);y++)for(let x=Math.max(0,cx-radius);x<=Math.min(size-1,cx+radius);x++)out.push((y*size+x)*4);return out;}
+function reflectionChecks(state){
+ const {fx,camera,target,size,ground,bright}=state;restoreCamera(state);state.update();only(state,[ground,bright]);const u=fx.puddles.uniforms;u.gfx4d_puddleFill.value=1;u.gfx4d_rippleDensity.value=0;u.gfx4d_debugPuddle.value=0;state.scene.background.setRGB(0,0,0);
+ if(!fx.ssr.enabled){
+  if(state.profile==='T0')return {pass:true,mode:'none'};
+  only(state,[ground]);u.gfx4d_debugPuddle.value=3;u.gfx4d_night.value=1;const pixels=draw(state),rows=[];
+  for(let i=0;i<4;i++){const a=u.gfx4d_lamps.value,origin=new THREE.Vector3(a[i*4],0,a[i*4+2]),dx=camera.position.x-origin.x,dz=camera.position.z-origin.z,n=Math.hypot(dx,dz)||1,positions=[];
+   let seen=0;for(let t=.25;t<a[i*4+3];t+=.25){const p=origin.clone().add(new THREE.Vector3(dx/n*t,0,dz/n*t)).project(camera),x=Math.floor((p.x*.5+.5)*size),y=Math.floor((p.y*.5+.5)*size);if(x<0||x>=size||y<0||y>=size)continue;const j=(y*size+x)*4,value=Math.max(pixels[j],pixels[j+1],pixels[j+2]);seen+=+(value>0);positions.push({t,value});}
+   rows.push({lamp:i,length:a[i*4+3],width:.3,visibleSamples:seen,samples:positions});
+  }u.gfx4d_debugPuddle.value=0;return {pass:rows.every(r=>r.length>=3&&r.length<=8&&r.visibleSamples>0),mode:'lamp-streak',rows};
+ }
+ let chosen;for(let x=-6;x<=6&&!chosen;x+=.5)for(let z=-7;z<=-1;z+=.5){const t=5/6,wx=x*t,wz=12+(z-12)*t;if(puddleWeight(sampleMaskTexture(fx.puddles.maskTexture,wx,wz,0),1)>.2){chosen={x,z,wx,wz};break;}}
+ bright.position.set(chosen.x,1,chosen.z);const mirror=new THREE.Vector3(chosen.x,-1,chosen.z).project(camera),uv=new THREE.Vector2(mirror.x*.5+.5,mirror.y*.5+.5),region=roi(new Uint8Array(),size,uv);
+ draw(state);const captureDraws=measure(()=>fx.ssr.capture(target.texture,target.depthTexture,camera,[1,1]));
+ u.gfx4d_debugPuddle.value=4;let pixels=draw(state),redPixels=0;for(const i of region)redPixels+=+(pixels[i]>40&&pixels[i]>pixels[i+1]+20&&pixels[i]>pixels[i+2]+20);
+ u.gfx4d_debugPuddle.value=0;for(let i=0;i<4;i++){draw(state);fx.ssr.capture(target.texture,target.depthTexture,camera,[1,1]);}
+ const base=draw(state),frameDifferences=[];for(let frame=1;frame<=600;frame++){fx.puddles.update({timeS:frame/60,camera,night:1});const current=draw(state);frameDifferences.push(maxDifference(base,current));fx.ssr.capture(target.texture,target.depthTexture,camera,[1,1]);}
+ const withReflection=draw(state);fx.ssr.uniforms.gfx4d_historyValid.value=0;const without=draw(state);fx.ssr.uniforms.gfx4d_historyValid.value=1;let reflectionDelta=0;for(const i of region)reflectionDelta=Math.max(reflectionDelta,withReflection[i]-without[i]);
+ only(state,[ground]);u.gfx4d_debugPuddle.value=5;pixels=draw(state);let borderMax=0;for(let y=0;y<size;y++)for(let x=0;x<size;x++)if(Math.min((x+.5)/size,(y+.5)/size,1-(x+.5)/size,1-(y+.5)/size)<=.08)borderMax=Math.max(borderMax,pixels[(y*size+x)*4]);
+ u.gfx4d_debugPuddle.value=0;
+ // Poison the unused dynres rectangle. The capture must never ingest its magenta sentinel.
+ const savedBackground=state.scene.background.clone();target.viewport.set(0,0,size,size);target.scissorTest=false;renderer.setRenderTarget(target);renderer.setClearColor(0xff00ff,1);renderer.clear();const valid=Math.floor(size*.6);target.viewport.set(0,0,valid,valid);target.scissor.copy(target.viewport);target.scissorTest=true;state.scene.background.setRGB(0,0,0);renderer.setRenderTarget(target);renderer.render(state.scene,camera);fx.ssr.capture(target.texture,target.depthTexture,camera,[.6,.6]);
+ const copy=state.scenePass.copy,oldCopy=copy.uniforms.gfx4d_copy.value,oldScale=copy.uniforms.gfx4d_scale.value.clone();target.viewport.set(0,0,size,size);target.scissorTest=false;copy.uniforms.gfx4d_copy.value=fx.ssr.historyTexture;copy.uniforms.gfx4d_scale.value.copy(fx.ssr.uniforms.gfx4d_historyScale.value);renderer.setRenderTarget(target);state.scenePass.quad.render(renderer);const sampled=read(target);let magenta=0;for(let i=0;i<sampled.length;i+=4)magenta+=+(sampled[i]>200&&sampled[i+2]>200&&sampled[i+1]<40);copy.uniforms.gfx4d_copy.value=oldCopy;copy.uniforms.gfx4d_scale.value.copy(oldScale);state.scene.background.copy(savedBackground);fx.ssr.capture(target.texture,target.depthTexture,camera,[1,1]);
+ return {pass:redPixels>0&&reflectionDelta>0&&Math.max(...frameDifferences)<=1&&borderMax===0&&captureDraws===1&&magenta===0,mode:'ssr-lite',steps:fx.ssr.info().steps,mirroredUv:uv.toArray(),puddleAtMirror:puddleWeight(sampleMaskTexture(fx.puddles.maskTexture,chosen.wx,chosen.wz,0),1),redPixels,reflectionDelta,staticFrames:600,simulatedSeconds:10,maxFrameDifference:Math.max(...frameDifferences),frameDifferences,borderMax,captureDraws,dynres:{scale:.6,magentaPixels:magenta}};
+}
+function fogChecks(state){
+ const {fx,camera}=state,pass=fx.fog2Pass;
+ if(state.profile==='T0'){only(state,[state.ground]);restoreCamera(state);draw(state);photograph(state);return {pass:true,mode:'none'};}
+ if(!pass){
+  const mesh=state.tintMeshes[0],patch=fx.patches[0],rows=[];only(state,[mesh]);const oldPosition=mesh.position.clone();
+  for(const x of [-29,100]){mesh.position.set(x,.5,0);camera.position.set(x,.5,40);camera.lookAt(mesh.position);camera.updateMatrixWorld();state.update({hours:6,sunEl:1,rising:true,night:0,weather:{state:'clear',humidity:.9,season:'spring',wetness:0,precipitation:0}});const amount=patch.uniforms.gfx4d_fogAmount.value;patch.uniforms.gfx4d_fogAmount.value=0;const baseline=center(draw(state),state.size,state.size);patch.uniforms.gfx4d_fogAmount.value=amount;const tinted=center(draw(state),state.size,state.size);rows.push({x,baseline,tinted,maxDifference:maxDifference(baseline,tinted)});if(x===-29){mesh.scale.setScalar(20);draw(state);photograph(state);mesh.scale.setScalar(1);}}
+  mesh.position.set(-14,.5,0);camera.position.set(-14,.5,40);camera.lookAt(mesh.position);camera.updateMatrixWorld();state.update({hours:6,sunEl:1,rising:true,night:1,weather:{state:'clear',humidity:.9,season:'spring',wetness:0,precipitation:0}});
+  const gridNight=state.grid.uniforms.gfx4c_night,oldNight=gridNight.value;gridNight.value=0;const dark=center(draw(state),state.size,state.size);gridNight.value=1;const lit=center(draw(state),state.size,state.size);gridNight.value=oldNight;
+  const night={dark,lit,maxDifference:maxDifference(dark,lit)};
+  mesh.position.copy(oldPosition);restoreCamera(state);return {pass:rows[0].maxDifference>1&&rows[1].maxDifference===0&&night.maxDifference>1,mode:'vertex tint',rows,night};
+ }
+ const out=new THREE.WebGLRenderTarget(1,1),color=new THREE.DataTexture(new Uint8Array([0,0,0,255]),1,1),depth=new THREE.DataTexture(new Float32Array([.5,0,0,1]),1,1,THREE.RGBAFormat,THREE.FloatType);color.needsUpdate=true;depth.needsUpdate=true;
+ const oldDepth=pass.uniforms.gfx4d_sceneDepth.value,oldNoise=pass.uniforms.gfx4d_fogNoise.value,rows=[];pass.uniforms.gfx4d_fogNoise.value=0;pass.uniforms.gfx4d_debugFog.value=1;pass.renderToScreen=false;
+ const samples=[[0,0,12],[0,4,25],[1,3,50],[3,1,50],[0,11,75],[10,0,100],[15,2,80],[2,15,80],[-1,8,30],[20,25,60],[1.6,11,25],[4,9,100]];
+ function sample(h0,h1,length,x=-36,inlandState='clear',lake=false,city=false){
+  camera.position.set(x,h0,0);camera.lookAt(x,h1,-length);camera.updateMatrixWorld();const point=new THREE.Vector3(x,h1,-length),z=point.clone().project(camera).z*.5+.5;depth.image.data[0]=z;depth.needsUpdate=true;
+  state.update({hours:6.5,sunEl:8,rising:true,night:0,weather:{state:inlandState,season:'spring',humidity:1,precipitation:0,wetness:0}});if(!city)pass.uniforms.gfx4d_cityCore.value=0;pass.uniforms.gfx4d_fogNoise.value=0;pass.uniforms.gfx4d_debugFog.value=1;
+  pass.setSceneInputs({depthTexture:depth,camera});const calls=measure(()=>pass.render(renderer,out,{texture:color})),gpu=read(out)[0]/255,core=pass.uniforms.gfx4d_fogCore.value,top=pass.uniforms.gfx4d_coreTop.value,amount=pass.uniforms.gfx4d_fogAmount.value,world=new THREE.Vector3(0,0,depth.image.data[0]*2-1).unproject(camera),sd=Math.abs(x+36)-12;
+  let attenuation=inlandFalloff(sd,{state:inlandState,lake});const cpu=1-Math.exp(-fogIntegral(h0,world.y,world.distanceTo(camera.position),{core,coreTop:top})*amount*attenuation-fogIntegral(h0,world.y,world.distanceTo(camera.position),{core:pass.uniforms.gfx4d_cityCore.value,coreTop:top}));
+  return {h0,h1,length,x,state:inlandState,lake,city,cpu,gpu,error:Math.abs(cpu-gpu),calls,attenuation};
+ }
+ for(const [a,b,d]of samples)rows.push(sample(a,b,d));
+ const inland=[sample(0,0,50,1),sample(0,0,50,46),sample(0,0,50,136,'fog')];
+ const field=pass.uniforms.gfx4d_shore.value,bytes=field.image.data;for(let i=1;i<bytes.length;i+=4)bytes[i]=255;field.needsUpdate=true;const lake=sample(0,0,25,-36,'clear',true);for(let i=1;i<bytes.length;i+=4)bytes[i]=0;field.needsUpdate=true;
+ const city=sample(0,0,120,150,'fog',false,true);
+ // Filtered depth outside a dynres rect is poisoned. A 1x1 output still samples
+ // the centre of the valid source; changing unused texels cannot change fog.
+ const subDepth=new THREE.DataTexture(new Float32Array(8*8*4),8,8,THREE.RGBAFormat,THREE.FloatType),subOut=new THREE.WebGLRenderTarget(8,8);subDepth.minFilter=subDepth.magFilter=THREE.LinearFilter;
+ camera.position.set(-36,0,0);camera.lookAt(-36,0,-12);camera.updateMatrixWorld();const deviceDepth=new THREE.Vector3(-36,0,-12).project(camera).z*.5+.5;for(let y=0;y<8;y++)for(let x=0;x<8;x++)subDepth.image.data[(y*8+x)*4]=x<4&&y<4?deviceDepth:0;subDepth.needsUpdate=true;state.update({hours:6.5,sunEl:8,rising:true,night:0,weather:{state:'clear',season:'spring',humidity:1}});pass.uniforms.gfx4d_fogNoise.value=0;pass.uniforms.gfx4d_debugFog.value=1;pass.uniforms.gfx4d_depthScale.value.set(.5,.5);pass.setSceneInputs({depthTexture:subDepth,camera});pass.render(renderer,subOut,{texture:color});const subBefore=read(subOut);for(let y=0;y<8;y++)for(let x=0;x<8;x++)if(x>=4||y>=4)subDepth.image.data[(y*8+x)*4]=1;subDepth.needsUpdate=true;pass.render(renderer,subOut,{texture:color});const subAfter=read(subOut),subDifference=maxDifference(subBefore,subAfter);pass.uniforms.gfx4d_depthScale.value.set(1,1);subDepth.dispose();subOut.dispose();
+ const wisps=pass.wisps;let wispDraws=0;if(wisps){only(state,[wisps.object]);camera.position.set(0,5,50);camera.lookAt(-36,3,0);camera.updateMatrixWorld();state.update({hours:6,sunEl:0,rising:true,night:0,weather:{state:'clear',season:'spring',humidity:1}});wispDraws=measure(()=>draw(state));photograph(state);}
+ else{only(state,[state.ground]);restoreCamera(state);state.update({hours:6,sunEl:0,rising:true,night:0,weather:{state:'fog',season:'spring',humidity:1}});draw(state);pass.uniforms.gfx4d_debugFog.value=0;pass.setSceneInputs({depthTexture:state.target.depthTexture,camera});pass.render(renderer,state.composer.writeBuffer,{texture:state.target.texture});state.final.renderToScreen=true;state.final.render(renderer,null,{texture:state.composer.writeBuffer.texture});state.images.push(renderer.domElement.toDataURL('image/png'));}
+ pass.uniforms.gfx4d_sceneDepth.value=oldDepth;pass.uniforms.gfx4d_fogNoise.value=oldNoise;pass.uniforms.gfx4d_debugFog.value=0;out.dispose();color.dispose();depth.dispose();restoreCamera(state);
+ return {pass:[...rows,...inland,lake,city].every(r=>r.error<=2/255&&r.calls===1)&&inland[1].gpu<=2/255&&inland[2].gpu<=2/255&&wispDraws<=1&&subDifference===0&&subBefore.some((v,i)=>i%4<3&&v>0),mode:'analytic pass',samples:rows,inland,lake,city,dynres:{maxDifference:subDifference,before:[...subBefore],after:[...subAfter]},wispDraws,wispCount:wisps?.object.count??0};
+}
+function lightningChecks(state){
+ const weather={state:'thunderstorm',precipitation:1,revision:37,transitionStart:0},schedule=lightningSchedule({seed:19,revision:37,durationS:100}),strike=schedule[0],trace=[];let skyError=0,hemiChanges=0,boltPixels=0,boltDraws=0,baselineHemi;
+ only(state,state.fx.lightning.object?[state.fx.lightning.object]:[]);state.scene.background.setRGB(0,0,0);state.camera.position.set(0,0,0);state.camera.lookAt(Math.sin(strike.azimuth)*strike.distanceM,strike.heightM*.5,-Math.cos(strike.azimuth)*strike.distanceM);state.camera.updateMatrixWorld();
+ for(let i=-3;i<=50;i++){const nowMs=(strike.timeS+i/60)*1000,result=state.update({nowMs,weather,night:1,realDt:1/60});trace.push({nowMs,...result});state.skyMaterial.uniforms.gfx4d_skyAdd.value=result.skyAdd;state.calibrationHemi.intensity=.05*result.hemiMul;renderer.setRenderTarget(state.calibrationTarget);renderer.clear();renderer.render(state.calibrationScene,state.calibrationCamera);const p=read(state.calibrationTarget),sky=p[(2*8+2)*4]/255,hemi=p[(2*8+6)*4];if(i<0)baselineHemi=hemi;skyError=Math.max(skyError,Math.abs(sky-result.skyAdd/6));if(result.flash>.1&&hemi>baselineHemi)hemiChanges++;
+  if(result.boltVisible&&boltPixels===0){boltDraws=measure(()=>draw(state));const pixels=read(state.target);for(let j=0;j<pixels.length;j+=4)boltPixels+=+(pixels[j]+pixels[j+1]+pixels[j+2]>0);photograph(state);}
+ }
+ if(!state.fx.lightning.object){draw(state);photograph(state);}
+ restoreCamera(state);return {pass:skyError<=1/255&&hemiChanges>0&&(['T1','T0'].includes(state.profile)?boltDraws===0&&boltPixels===0:boltDraws===1&&boltPixels>0),skyError,skyReadback:'R=skyAdd/6',hemiReadback:'native Lambert with HemisphereLight intensity=.05*hemiMul',hemiChangedFrames:hemiChanges,boltPixels,boltDraws,trace};
+}
+async function contact(images){const canvas=document.createElement('canvas');canvas.width=canvas.height=512;const ctx=canvas.getContext('2d');for(let i=0;i<Math.min(4,images.length);i++){const image=new Image();image.src=images[i];await image.decode();ctx.drawImage(image,i%2*256,Math.floor(i/2)*256,256,256);}return canvas.toDataURL('image/png');}
+
+window.xb4dRun=async(catalog,mode)=>{
+ const profiles=[];for(const profile of ['T3','T2','T2M','T1','T0']){let state;const row={profile,pass:false};try{
+  state=await build(catalog,profile,mode==='smoke');await state.warm();const snapshot=programs();row.warmPrograms=snapshot.size;
+  row.ownerProgramDetails=state.warms.map(w=>({id:w.id,programs:[...(renderer.properties.get(w.material).programs?.values()??[])].map(p=>p.id)}));row.ownerPrograms=[...new Set(row.ownerProgramDetails.flatMap(w=>w.programs))];row.vertexPatchPrograms=state.fx.patches.length?[...new Set(state.tintMeshes.flatMap(m=>[...(renderer.properties.get(m.material).programs?.values()??[])].map(p=>p.id)))]:[];row.puddlePrograms=renderer.info.programs.filter(p=>p.cacheKey.includes('gfx2:xb3:v1:')).map(p=>p.id);
+  row.checks={};for(let step=0;step<3;step++){state.update({realDt:1/60});state.composer.render(0);}
+  if(mode!=='smoke')for(const [name,fn]of [['puddles',puddleChecks],['reflections',reflectionChecks],['fog',fogChecks],['lightning',lightningChecks]]){row.checks[name]=fn(state);row.checks[name].newPrograms=[...programs()].filter(id=>!snapshot.has(id));console.log(JSON.stringify({profile,step:name,pass:row.checks[name].pass,result:row.checks[name]}));checkGL(profile+' '+name);}
+  checkGL(profile+' steps');row.newPrograms=[...programs()].filter(id=>!snapshot.has(id));row.info=state.fx.info();row.pass=row.newPrograms.length===0&&row.ownerPrograms.length+row.vertexPatchPrograms.length<=4&&Object.values(row.checks).every(c=>c.pass);if(mode!=='smoke')row.image=await contact(state.images);
+ }catch(error){row.error=error.stack;}finally{state?.dispose();}profiles.push(row);console.log(JSON.stringify({profile,pass:row.pass,error:row.error}));}
+ const ext=gl.getExtension('WEBGL_debug_renderer_info');return {mode,pass:profiles.every(r=>r.pass)&&shaderErrors.length===0&&glErrors.length===0,profiles,shaderErrors,glErrors,renderer:gl.getParameter(gl.RENDERER),realRenderer:ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):null,compositionOnly:true,contactPanels:['puddles 20:30 showers fill=1','puddles 10:00 clear fill=.3','fog or profile without fog','lightning or ambient only']};
+};window.xb4dReady=true;
+</script>
