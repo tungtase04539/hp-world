@@ -11931,3 +11931,10 @@ STATUS: PARTIAL
   buildings_real, cổng kind1 (651,26;−263,68), file keep, facade_fp và view_evidence giữ nguyên. Hai lượt chuỗi trùng
   4 output/13 dump; E3b+wave7_data 18/18 (hai test mới đã đỏ trên base), nhóm liên quan 15/15, waterbfs 5/5.
   Ảnh pano/top-down, nguồn/hash, so claim và giới hạn SwiftShader: docs/E3bFFU_REPORT.md; bằng chứng /work/evidence/e3bffu/.
+
+## G6c (2026-11-06)
+
+- Thêm photo/guide thuần và hai mount theo G6_SERVICE_CONTRACT_V1, không nối boot/scene/phone. G6f/I1 cấp G14 kit, đồng hồ offer/elapsed, prose Sổ gốc, openCamera/captureTarget, scene/assets/SFX; G6g giữ mixed tour_photo ngoài ordinary G2. Chủ dùng nội dung Thợ cả; offer cần gameHour hoặc nowMs, không đoán giờ máy.
+- Photo dùng duy nhất G16a shotGeometry cho fill/roll/off-axis/distance. Ánh sáng so bearing camera BACKWARD +Z hướng về người chụp với sunDirection: mặt trời sau người chụp là xuôi, sau chủ thể là ngược; biên60/120 là nghiêng. Capture qua hp-photo-shot được đổi capturedAtMs bằng captureToElapsedMs, codec cm/quaternion1e-5/FOV centidegree, mỗi envelope <=256 byte. Blob/tags/photoId chỉ cục bộ; pending capture, pose revision, dedup, năm ảnh và cleanup được kiểm. Metadata vẫn là lời khai client, không là chứng thực pixel/vị trí.
+- Guide chốt <=3 thẻ từ soUnlocked ở makeTask; rỗng thì bỏ cả chuyện/câu hỏi và trọng số. Câu hỏi và đáp án cùng entry/guideFact được lưu, không lấy prose từ TOUR_ENTRIES. TourSim dùng cùng lịch khách/cue/pace và leader actions cho render/scorer, kiểm vòng6m/8s, lạc >25m trong20s, thứ tự và cận dưới di chuyển; tuyến quá8 phút bị từ chối. Tuyến đường thẳng chưa chứng minh navigation/vỉa hè thực.
+- Kiểm G6c dùng tests/v2/g6c_*.test.mjs và shooter G6a không sửa; red trên base, golden G16, codec cực trị/biên, replay/anti-bot/invalid-card và mount lifecycle. Cổng G2 thật/tổng body, real kit/boot và GPU thuộc G6f/I1; hình khối/SFX im lặng là grey-box công khai. Chi tiết kết quả, lỗi kế thừa và wiring ở docs/G6c_REPORT.md; bằng chứng /work/evidence/g6c/ và self_review.md.
