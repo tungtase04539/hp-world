@@ -86,13 +86,50 @@ comparison; it is not a display colour measurement. Compressed source records
 are `*-sources.json.gz`. Base PNGs are retained only until their final comparison;
 passing pairs are removed, failure pairs remain under `parity/failures/`.
 
+Parity pages also isolate the synchronous cell-atlas lazy paint batch with seed
+314159. `xb10_probe.mjs` serves that page a response replacing exactly one
+`sink.settleTextures(dead)` call in `js/cellsink.js` with the seed wrapper. This
+is a page-only QA injection; the runtime file on disk is unchanged. The wrapper
+restores `Math.random` in `finally`, including failed paint, so unrelated boot
+work keeps its original RNG stream. Each parity session records the original and
+injected module SHA256, the single observed injection, paint RNG/call audit and
+CPU atlas-page RGBA hashes. The injected response is retained as
+`*-cellsink.js.gz`. A changed/missing callsite or failed audit stops the probe.
+This addresses the random specks in `world.js`'s `s1FacadeTex`/`s1Speck` and
+`khoTex`; waiting longer cannot fix their already-painted canvas contents.
+
+The root `summary.json` parity object separates three results for **XB10b step 2**
+(the same fields are at the root of `parity/comparison.json`):
+
+| Field | Meaning and required handling |
+| --- | --- |
+| `parity.pass` | Strict: all 48 T1/T3 pairs settle, have identical linked shader sources and exact decoded RGBA, with no unstable control. The CLI still exits 1 when any requested mode fails. |
+| `parity.nondeterministicViews` | Array of `{profile,view}` proven unstable by settled, independent final/final boots. Their comparison rows say `NONDETERMINISTIC-CONTROL`; raw pixel differences and individual pair pass flags remain unchanged. |
+| `parity.deterministicPass` | All deterministic views pass exact parity, with the full unique 48-view matrix present. `false` is NO-GO for deterministic parity; `null`/missing, fatal or incomplete runs provide no passing evidence. |
+
+XB10b must inspect both new fields rather than infer a deterministic regression
+from the process exit alone. If `deterministicPass:true` accompanies a nonempty
+`nondeterministicViews`, report the unresolved control separately and keep the
+strict parity gate open. This does not grant technical acceptance or permit a
+tolerance. If a deterministic view fails, `deterministicPass` is false even when
+other views have unstable controls. Preserve the JSON and failure PNGs.
+
+With `--base` and `--final` resolving to the same root, their two boots are the
+self-control. With distinct roots and a failed parity pair, the probe makes one
+additional final control boot for that profile, revisits all 24 views in the
+same order and retains `controlComparisons`. This diagnostic exception to one
+boot per tree/profile/flag uses the same Chromium process and sequential
+contexts. It never labels a base/final difference nondeterministic without a
+measured same-source control.
+
 Only parity uses frozen visual phases. Before a reused off session provides count
 baselines, the image hook is released, native clocks/rAF restored and stats
 restarted. Parity temporarily freezes `Timer.getDelta` and `Clock.getDelta` at
 zero; streaming time still advances through the existing golden clock. Every
 touched timer is reset on the native clock before reuse; the immutable boot
 `perfstatic` flag is never enabled. The VM regression exercises both clock APIs
-and the actual image-to-count reset. On sessions warm the matching standard-view shader history when the
+and the actual image-to-count reset. The cell-paint wrapper is removed before
+reuse. On sessions warm the matching standard-view shader history when the
 baseline came from parity. Counts and performance use real clocks throughout.
 
 Counts default to 16 main walk/high cells × T3/T2M/T1. `--cells all` selects 48;
@@ -127,13 +164,27 @@ flag/module state: pre-X0d builds do not establish combined integration.
 Both golden performance and the probe accept optional `--catalog <json>`
 (`runProbe({catalog})` also accepts the parsed object). This is explicit input,
 never a guessed repair. Schema `hp-xb10-allocation-catalog/1` contains `source`,
-`allocations[{uuid,kind,rawBytes,bytes,gfx2}]`, `unknownTexturesAccounted` and four
-corrected MiB totals. Kind is texture, geometry or renderTarget. Every unknown or
-compressed-array UUID must be accounted for; corrections must equal raw totals
+`allocations[{name|reference|uuid,kind,rawBytes,bytes,gfx2}]`,
+`unknownTexturesAccounted` and four corrected MiB totals. Kind is texture,
+geometry or renderTarget. Every unknown or compressed-array allocation must
+match exactly one entry by its observed reference, name or usable UUID;
+ambiguous names and all-zero UUID keys cannot establish identity. New audits
+retain `unknownTextureReferences` as well as legacy `unknownTextureIds`, and a
+named texture's reference is `texture:<name>`. Corrections must equal raw totals
 plus the recorded allocation differences. Full-profile lite fallback additionally
 needs `fullResidency:true`, the same `assetsSha` and nonempty allocations.
 Exact input bytes are retained as `allocation_catalog.json`, hash referenced from
 each affected record, with no replacement of a retained different catalog.
+
+In particular, XB10b must supply the **`hp-tree-leaves` catalog entry keyed by
+name or texture reference**, not UUID: use `name:"hp-tree-leaves"` or
+`reference:"texture:hp-tree-leaves"`. Its UUID in the reviewed diagnostic is an
+all-zero placeholder, not a persistent allocation identifier. The canvas image
+is cleared after upload (`js/trees.js:2450`), so the missing dimensions are not
+zero allocated bytes. Derive bytes/mips/format from the authored atlas and live
+material/texture reference, record that source and keep raw estimates intact.
+Without that supplied allocation evidence the memory rows remain `UNMEASURED`;
+the probe never invents the tree atlas size.
 
 Combined mode uses T1 and a 60-second real-clock mounted drive. Optional
 `--checks tests/fixtures/gfx_xb10b/probe_checks.mjs` loads a repository module

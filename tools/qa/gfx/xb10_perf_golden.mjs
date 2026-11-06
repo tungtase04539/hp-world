@@ -13,6 +13,10 @@ import {abba,CSV_HEADER,csvRow,validRow,pairedSummary,compareD13,enterSolo} from
 export const COUNT_KEYS=['callsTotal','callsMain','trisTotal','programsOverBase','gfx2TexMiB','gpuMemMiB'];
 export const TIMING_KEYS=['frameMs','cpuFrameMs','cpuRenderMs','gpuMs'];
 const finite=v=>typeof v==='number'&&Number.isFinite(v);
+const nonempty=v=>typeof v==='string'&&v.trim().length>0;
+const usableUuid=v=>nonempty(v)&&!/^0+(?:-0+)*$/.test(v);
+const allocationKey=a=>nonempty(a?.reference)?'reference:'+a.reference:nonempty(a?.name)?'name:'+a.name:usableUuid(a?.uuid)?'uuid:'+a.uuid:null;
+const matchesAllocation=(a,t)=>nonempty(a.reference)?a.reference===t.reference:nonempty(a.name)?a.name===t.name:usableUuid(t.uuid)&&a.uuid===t.uuid;
 export const sha256=b=>createHash('sha256').update(b).digest('hex');
 export function loadAllocationCatalog(input,out) {
   if(!input)return null;
@@ -123,11 +127,11 @@ export async function collectWindow(page,{frames=60,deadlineMs=1200000}={}) {
       Object.assign(w,bytes); // The raw count window includes the completed memory scan.
       // Bounded, cooperative audit of compressed array allocations; raw bytes stay intact.
       const {textureBytes}=await import('/js/gfx/stats.js');
-      const seen=new Set(),stack=[h.scene,h.post?.composer?.readBuffer,h.post?.composer?.writeBuffer,h.post?.scenePass],compressedArrayTextures=[],unknownTextureIds=[];
+      const seen=new Set(),stack=[h.scene,h.post?.composer?.readBuffer,h.post?.composer?.writeBuffer,h.post?.scenePass],compressedArrayTextures=[],unknownTextureIds=[],unknownTextureReferences=[];
       let steps=0;while(stack.length){
         if(performance.now()>=until)throw Error('Texture audit deadline exceeded');
         const o=stack.pop();if(!o||typeof o!=='object'||seen.has(o))continue;seen.add(o);
-        if(o.isTexture){const rawBytes=textureBytes(o);if(!rawBytes)unknownTextureIds.push(o.uuid);if(o.isCompressedArrayTexture)compressedArrayTextures.push({uuid:o.uuid,name:o.name,width:o.image?.width,height:o.image?.height,depth:o.image?.depth,rawBytes,mipBytes:(o.mipmaps||[]).map(m=>m.data?.byteLength??0),gfx2:!!o.userData?.gfx2});continue;}
+        if(o.isTexture){const rawBytes=textureBytes(o),identity={uuid:o.uuid,name:o.name||null,reference:o.name?'texture:'+o.name:null};if(!rawBytes){unknownTextureIds.push(o.uuid);unknownTextureReferences.push(identity);}if(o.isCompressedArrayTexture)compressedArrayTextures.push({...identity,width:o.image?.width,height:o.image?.height,depth:o.image?.depth,rawBytes,mipBytes:(o.mipmaps||[]).map(m=>m.data?.byteLength??0),gfx2:!!o.userData?.gfx2});continue;}
         if(o.isWebGLRenderTarget||o.isRenderTarget)continue;
         if(o.isBufferGeometry||o.isBufferAttribute||ArrayBuffer.isView(o)||o instanceof ArrayBuffer)continue;
         if(o.isObject3D)stack.push(o.children,o.material,o.skeleton?.boneTexture,o.shadow?.map,o.background,o.environment);
@@ -136,7 +140,7 @@ export async function collectWindow(page,{frames=60,deadlineMs=1200000}={}) {
         if(++steps%64===0)await new Promise(r=>setTimeout(r,0));
       }
       const {resolveProfile}=await import('/js/gfx/bench.js');
-      return {w,bytes,completed,elapsedMs,tier:h.tier,gpu:h.gpu,...resolveProfile(h,new URLSearchParams(location.search).get('qaProfile')),memoryAudit:{bytesAtWindowCutoff,compressedArrayTextures,unknownTextureIds,unknownTextures:bytes.unknownTextures},programs:h.renderer.info.programs?.length??null};
+      return {w,bytes,completed,elapsedMs,tier:h.tier,gpu:h.gpu,...resolveProfile(h,new URLSearchParams(location.search).get('qaProfile')),memoryAudit:{bytesAtWindowCutoff,compressedArrayTextures,unknownTextureIds,unknownTextureReferences,unknownTextures:bytes.unknownTextures},programs:h.renderer.info.programs?.length??null};
     }finally{off();clearTimeout(timer);clearInterval(tick);}
   },{frames,deadlineMs});
 }
@@ -146,8 +150,10 @@ export function evaluateWindow(profile,window,bytes,baseline,{software=false,tar
   const uncertain=(bytes?.unknownTextures??1)>0||(memoryAudit.compressedArrayTextures?.length??0)>0||memoryAudit.fullAssetsRequired&&memoryAudit.assetFallback?.count>0;
   if(uncertain){
     // A catalog must explicitly account for EVERY uncertain allocation and identify its source.
-    const ids=[...(memoryAudit.compressedArrayTextures||[]).map(t=>t.uuid),...(memoryAudit.unknownTextureIds||[])],alloc=catalog?.allocations;
-    const accounted=catalog?.schema==='hp-xb10-allocation-catalog/1'&&Array.isArray(alloc)&&new Set(alloc.map(a=>a.uuid)).size===alloc.length&&alloc.length>=(bytes?.unknownTextures??0)&&alloc.every(a=>typeof a.uuid==='string'&&a.uuid&&finite(a.rawBytes)&&a.rawBytes>=0&&finite(a.bytes)&&a.bytes>0&&['texture','geometry','renderTarget'].includes(a.kind))&&typeof catalog.source==='string'&&catalog.source.length>0&&catalog.unknownTexturesAccounted===(bytes?.unknownTextures??0)&&(!(memoryAudit.fullAssetsRequired&&memoryAudit.assetFallback?.count>0)||catalog.fullResidency===true&&catalog.assetsSha===memoryAudit.assetsSha&&alloc.length>0)&&ids.every(id=>alloc.some(a=>a.uuid===id))&&(memoryAudit.compressedArrayTextures||[]).every(t=>alloc.some(a=>a.uuid===t.uuid&&a.rawBytes===t.rawBytes))&&(memoryAudit.unknownTextureIds||[]).every(id=>alloc.some(a=>a.uuid===id&&a.rawBytes===0))&&['texMiB','geoMiB','rtMiB','gfx2TexMiB'].every(k=>finite(catalog[k])&&catalog[k]>=0)&&['texMiB','geoMiB','rtMiB','gfx2TexMiB'].every(k=>{
+    const compressed=memoryAudit.compressedArrayTextures||[],unknown=memoryAudit.unknownTextureReferences??(memoryAudit.unknownTextureIds||[]).map(uuid=>({uuid})),alloc=catalog?.allocations;
+    const covered=(t,rawBytes)=>{const entries=alloc.filter(a=>matchesAllocation(a,t));return entries.length===1&&entries[0].kind==='texture'&&entries[0].rawBytes===rawBytes;};
+    const uniqueNames=items=>items.every(t=>alloc.filter(a=>matchesAllocation(a,t)).every(a=>items.filter(other=>matchesAllocation(a,other)).length===1));
+    const accounted=catalog?.schema==='hp-xb10-allocation-catalog/1'&&Array.isArray(alloc)&&new Set(alloc.map(allocationKey)).size===alloc.length&&alloc.length>=(bytes?.unknownTextures??0)&&alloc.every(a=>allocationKey(a)&&finite(a.rawBytes)&&a.rawBytes>=0&&finite(a.bytes)&&a.bytes>0&&['texture','geometry','renderTarget'].includes(a.kind))&&typeof catalog.source==='string'&&catalog.source.length>0&&catalog.unknownTexturesAccounted===(bytes?.unknownTextures??0)&&unknown.length===(bytes?.unknownTextures??0)&&(!(memoryAudit.fullAssetsRequired&&memoryAudit.assetFallback?.count>0)||catalog.fullResidency===true&&catalog.assetsSha===memoryAudit.assetsSha&&alloc.length>0)&&compressed.every(t=>covered(t,t.rawBytes))&&unknown.every(t=>covered(t,0))&&uniqueNames(compressed)&&uniqueNames(unknown)&&['texMiB','geoMiB','rtMiB','gfx2TexMiB'].every(k=>finite(catalog[k])&&catalog[k]>=0)&&['texMiB','geoMiB','rtMiB','gfx2TexMiB'].every(k=>{
       const delta=alloc.filter(a=>k==='gfx2TexMiB'?a.kind==='texture'&&a.gfx2:a.kind===({texMiB:'texture',geoMiB:'geometry',rtMiB:'renderTarget'})[k]).reduce((n,a)=>n+a.bytes-a.rawBytes,0)/1048576;return Math.abs(catalog[k]-(bytes[k]+delta))<1e-6;
     });
     if(accounted){for(const k of ['texMiB','geoMiB','rtMiB','gfx2TexMiB'])corrected[k]=catalog[k];sources.memory=catalog.source;}else measured=false;

@@ -1,6 +1,42 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
+test('XB10a strict parity and deterministic parity have separate synthetic-data verdicts',async()=>{
+  const {classifyParity,probePlan}=await import('../tools/qa/gfx/xb10_probe.mjs');
+  const comparisons=probePlan({mode:'parity'}).parity.profiles.flatMap(profile=>probePlan().parity.views.map(({id:view})=>({profile,view,pass:true})));
+  const failed={...comparisons[0],pass:false,rgba:{identical:false,diffPixels:495},settle:{settled:true},base:{settle:{settled:true}}};
+  comparisons[0]=failed;
+  const strict=classifyParity(comparisons);assert.equal(strict.pass,false);assert.equal(strict.deterministicPass,false);assert.deepEqual(strict.nondeterministicViews,[]);
+  const controlled=classifyParity(comparisons,[{...failed,control:true}]);
+  assert.equal(controlled.pass,false);assert.equal(controlled.deterministicPass,true);assert.deepEqual(controlled.nondeterministicViews,[{profile:failed.profile,view:failed.view}]);
+  assert.equal(controlled.comparisons[0].classification,'NONDETERMINISTIC-CONTROL');assert.equal(controlled.comparisons[0].pass,false,'a control never rewrites strict pixel equality');
+  assert.equal(comparisons[0].classification,undefined,'raw comparisons remain intact');
+  const regression=comparisons.map((r,i)=>i===1?{...r,pass:false}:r);
+  assert.equal(classifyParity(regression,[failed]).deterministicPass,false,'a deterministic regression remains NO-GO');
+  assert.equal(classifyParity(comparisons,[{...failed,settle:{settled:false}}]).deterministicPass,false,'an unsettled control cannot excuse a failure');
+  assert.equal(classifyParity(comparisons.slice(1),[failed]).deterministicPass,false,'missing coverage cannot pass');
+  assert.equal(classifyParity([...comparisons.slice(1),comparisons[1]],[failed]).deterministicPass,false,'duplicate views cannot replace coverage');
+  const exact=comparisons.map(r=>({...r,pass:true}));assert.equal(classifyParity(exact).pass,true);assert.equal(classifyParity(exact).deterministicPass,true);
+});
+test('XB10a cell atlas paint has an isolated seed and restores RNG even when drawing throws',async()=>{
+  const {cellAtlasPaintInit,seedCellAtlasSource}=await import('../tools/qa/gfx/xb10_probe.mjs');
+  function boot(consumed){
+    const context=vm.createContext({});
+    vm.runInContext(`window=globalThis; let rng=314159; Math.random=()=>{rng=(Math.imul(rng,1664525)+1013904223)>>>0;return rng/4294967296};
+      __goldenClock={state:()=>({rng})}; const nativeRandom=Math.random;
+      for(let i=0;i<${consumed};i++)Math.random();`,context);
+    vm.runInContext(`(${cellAtlasPaintInit.toString()})({seed:314159});`,context);
+    const value=vm.runInContext(`__xb10CellAtlasPaint(()=>Array.from({length:1200},()=>Math.random()))`,context);
+    assert.equal(vm.runInContext('Math.random===nativeRandom',context),true);
+    const audit=vm.runInContext('__xb10CellAtlasPaintAudit',context);assert.equal(audit.runs[0].calls,1200);assert.equal(audit.runs[0].completed,true);assert.equal(audit.runs[0].incomingRng,audit.runs[0].outgoingRng);
+    assert.throws(()=>vm.runInContext(`__xb10CellAtlasPaint(()=>{Math.random();throw Error('paint failed')})`,context),/paint failed/);
+    assert.equal(vm.runInContext('Math.random===nativeRandom',context),true);assert.equal(audit.runs[1].completed,false);
+    return JSON.stringify(value);
+  }
+  assert.equal(boot(0),boot(1007),'unrelated boot RNG consumption cannot change canvas paint');
+  assert.equal(seedCellAtlasSource('before; sink.settleTextures(dead); after;'),'before; window.__xb10CellAtlasPaint(() => sink.settleTextures(dead)); after;');
+  assert.throws(()=>seedCellAtlasSource(''),/exactly once/);assert.throws(()=>seedCellAtlasSource('sink.settleTextures(dead); sink.settleTextures(dead);'),/exactly once/);
+});
 test('XB10a standard orbit warmup keeps the player anchor and actual projection',async()=>{
   const {standardView}=await import('../tools/qa/gfx/xb10_probe.mjs');
   class V{constructor(x=0,y=0,z=0){Object.assign(this,{x,y,z});}clone(){return new V(this.x,this.y,this.z);}toArray(){return [this.x,this.y,this.z];}}
@@ -17,7 +53,7 @@ test('XB10a standard orbit warmup keeps the player anchor and actual projection'
   assert.equal(h.teleport,originalTeleport);assert.equal(h.cityx.update,originalUpdate);
 });
 test('XB10a parity clock restores real timing and scene dt before count reuse',async()=>{
-  const {parityClockInit,restoreParityClockInPage}=await import('../tools/qa/gfx/xb10_probe.mjs');
+  const {parityClockInit,restoreParityClockInPage,cellAtlasPaintInit}=await import('../tools/qa/gfx/xb10_probe.mjs');
   const {virtualClockInit}=await import('../tools/qa/gfx/golden.mjs');
   const context=vm.createContext({});
   vm.runInContext(`window=globalThis; performance={now:()=>12345}; Date.now=()=>67890;
@@ -28,12 +64,15 @@ test('XB10a parity clock restores real timing and scene dt before count reuse',a
     hp={THREE:{Clock,Timer},perfStatic:false,gfx:{stats:{stop(){}}},traffic:{setEnabled(v){this.enabled=v}},aerialOff(){}};
   `,context);
   vm.runInContext(`(${parityClockInit.toString()})(${JSON.stringify({seed:314159,virtualSource:virtualClockInit.toString()})});
+    (${cellAtlasPaintInit.toString()})({seed:314159});
     __hp=hp; hp.golden={release(){delete hp.golden}};
   `,context);
+  assert.equal(vm.runInContext('typeof __xb10CellAtlasPaint',context),'function');
   assert.equal(vm.runInContext('clocks[0].getDelta()',context),0);
   assert.equal(vm.runInContext('clocks[1].getDelta()',context),0);
   const reset=vm.runInContext(`(${restoreParityClockInPage.toString()})()`,context);
   assert.equal(reset.perfStatic,false);assert.equal(reset.clockFrozen,false);assert.equal(reset.imageClock,false);assert.equal(reset.goldenHook,false);
+  assert.equal(vm.runInContext('typeof __xb10CellAtlasPaint',context),'undefined');
   assert.equal(vm.runInContext('clocks[0].getDelta()',context),.02);
   assert.equal(vm.runInContext('clocks[1].getDelta()',context),.03);
   assert.equal(vm.runInContext('hp.THREE.Clock.prototype.getDelta===nativeDelta',context),true);
@@ -58,6 +97,21 @@ test('XB10a explicit allocation accounting preserves raw estimates and checks co
   assert.equal(evaluateWindow('T1',w,b,{programs:4},{...opts,catalog:{...catalog,texMiB:0}}).countMeasured,false);
   assert.equal(evaluateWindow('T1',w,b,{programs:4},{...opts,catalog:{...catalog,allocations:[]}}).countMeasured,false);
   assert.equal(evaluateWindow('T1',w,b,null,opts).rows.find(r=>r.key==='programsOverBase').status,'UNMEASURED');
+});
+test('XB10a uploaded tree atlas catalog uses its name/reference rather than a placeholder UUID',async()=>{
+  const {evaluateWindow}=await import('../tools/qa/gfx/xb10_perf_golden.mjs');
+  const uuid='00000000-0000-0000-0000-000000000000',texture={uuid,name:'hp-tree-leaves',reference:'texture:hp-tree-leaves'};
+  const w={n:60,callsP95:{main:10,total:15},trisP95:{total:500},programs:4,renderMP:.2},bytes={texMiB:1,geoMiB:1,rtMiB:0,gfx2TexMiB:0,pending:false,measuredAt:1,unknownTextures:1};
+  const memoryAudit={unknownTextureIds:[uuid],unknownTextureReferences:[texture]},entry={kind:'texture',rawBytes:0,bytes:2097152,gfx2:false};
+  const catalog={schema:'hp-xb10-allocation-catalog/1',source:'synthetic authored tree allocation',unknownTexturesAccounted:1,allocations:[{...entry,name:'hp-tree-leaves'}],texMiB:3,geoMiB:1,rtMiB:0,gfx2TexMiB:0};
+  const check=(c=catalog,a=memoryAudit,b=bytes)=>evaluateWindow('T1',w,b,{programs:4,profile:'T1'},{software:true,memoryAudit:a,catalog:c});
+  assert.equal(check().countMeasured,true);assert.equal(check().corrected.texMiB,3);assert.equal(bytes.texMiB,1);
+  assert.equal(check({...catalog,allocations:[{...entry,reference:texture.reference}]}).countMeasured,true);
+  assert.equal(check({...catalog,allocations:[{...entry,uuid}]}).countMeasured,false,'all-zero UUID cannot establish allocation identity');
+  assert.equal(check({...catalog,allocations:[{...entry,name:'another-texture'}]}).countMeasured,false);
+  assert.equal(check(catalog,{unknownTextureIds:[uuid]}).countMeasured,false,'legacy UUID-only audit cannot prove the named allocation');
+  const ambiguous={...catalog,unknownTexturesAccounted:2,texMiB:5,allocations:[{...entry,name:'hp-tree-leaves'},{...entry,name:'other-texture'}]};
+  assert.equal(check(ambiguous,{unknownTextureIds:[uuid,uuid],unknownTextureReferences:[texture,{...texture}]},{...bytes,unknownTextures:2}).countMeasured,false,'a repeated name cannot cover two allocations even with enough catalog entries and consistent totals');
 });
 test('XB10a memory cannot pass as initialized zero, unknown textures or compressed-array undercount',async()=>{
   const {evaluateWindow}=await import('../tools/qa/gfx/xb10_perf_golden.mjs');

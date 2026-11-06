@@ -30,6 +30,32 @@ export function validateProbeChecks(result) {
   for(const id of required){const c=checks.find(c=>c?.id===id);if(!c||c.pass!==true||!c.evidence||typeof c.evidence!=='object'||!Object.keys(c.evidence).length)issues.push('Missing/failed required check: '+id);}
   return {valid:issues.length===0,issues,checks};
 }
+export function classifyParity(comparisons,controls=[]) {
+  const key=r=>`${r.profile}|${r.view}`,expected=new Set(['T1','T3'].flatMap(profile=>standard.map(view=>`${profile}|${view.id}`)));
+  const complete=comparisons.length===expected.size&&new Set(comparisons.map(key)).size===expected.size&&comparisons.every(r=>expected.has(key(r)));
+  const unstable=new Set(controls.filter(c=>c.pass===false&&c.settle?.settled===true&&c.base?.settle?.settled===true&&typeof c.rgba?.identical==='boolean').map(key));
+  const rows=comparisons.map(r=>({...r,classification:unstable.has(key(r))?'NONDETERMINISTIC-CONTROL':r.pass===true?'PASS':'FAIL'}));
+  const nondeterministicViews=rows.filter(r=>unstable.has(key(r))).map(({profile,view})=>({profile,view}));
+  const deterministic=rows.filter(r=>!unstable.has(key(r)));
+  return {comparisons:rows,nondeterministicViews,deterministicPass:complete&&deterministic.length>0&&deterministic.every(r=>r.pass===true),pass:complete&&!nondeterministicViews.length&&rows.every(r=>r.pass===true)};
+}
+// The runtime's lazy canvas painters share Math.random with asynchronous boot work.
+// Give this synchronous paint batch its own stream, only in parity pages.
+export function cellAtlasPaintInit({seed=314159}={}) {
+  const audit=window.__xb10CellAtlasPaintAudit={seed,runs:[]};
+  window.__xb10CellAtlasPaint=paint=>{
+    const random=Math.random,run={incomingRng:window.__goldenClock?.state?.().rng??null,calls:0,completed:false};
+    let state=seed>>>0;audit.runs.push(run);
+    Math.random=()=>{run.calls++;state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296;};
+    try{const result=paint();if(result?.then)throw Error('Cell atlas paint must be synchronous');run.completed=true;return result;}
+    finally{Math.random=random;run.finalRng=state;run.outgoingRng=window.__goldenClock?.state?.().rng??null;}
+  };
+}
+export function seedCellAtlasSource(source) {
+  const anchor='sink.settleTextures(dead);';
+  if(source.split(anchor).length!==2)throw Error('Cell atlas paint seed anchor must occur exactly once in js/cellsink.js');
+  return source.replace(anchor,'window.__xb10CellAtlasPaint(() => sink.settleTextures(dead));');
+}
 export function parityClockInit({seed=314159,virtualSource}) {
   const native=window.__xb10NativeClock={now:performance.now.bind(performance),date:Date.now.bind(Date),raf:requestAnimationFrame.bind(window),cancel:cancelAnimationFrame.bind(window),parityActive:true,clockFrozen:false,clocks:new Set(),clockPatches:[]};
   (0,eval)('('+virtualSource+')')({seed});
@@ -52,6 +78,7 @@ export function restoreParityClockInPage() {
   for(const patch of native.clockPatches)patch.proto.getDelta=patch.getDelta;
   for(const instance of native.clocks){if(typeof instance.reset==='function')instance.reset();else instance.start();}
   native.parityActive=false;native.clockFrozen=false;delete window.__goldenClock;
+  delete window.__xb10CellAtlasPaint;
   __hp.gfx?.stats?.stop();__hp.traffic?.setEnabled?.(true);__hp.aerialOff();
   return {perfStatic:!!__hp.perfStatic,clockFrozen:native.clockFrozen,imageClock:!!window.__goldenClock,goldenHook:!!__hp.golden};
 }
@@ -119,19 +146,25 @@ export async function runProbe(options={}) {
   for(const dir of ['parity','counts','combined'])fs.mkdirSync(path.join(out,dir),{recursive:true});
   const catalog=loadAllocationCatalog(options.catalog,path.join(out,'counts'));
   const roots={base,final},identities={base:treeIdentity(base),final:treeIdentity(final)},servers={},sessions=[],baselines=new Map();
-  const result={schema:'hp-xb10-probe/1',plan,identities,software:true,browserProcesses:0,sessions,parity:{schema:'hp-xb10-parity/1',comparisons:[],pass:null},counts:{schema:'hp-xb10-counts/1',smoke:plan.counts.smoke,acceptanceEligible:!plan.counts.smoke,records:[],pass:null},combined:{schema:'hp-xb10-combined/1',pass:null},fatal:null};
+  const result={schema:'hp-xb10-probe/1',plan,identities,software:true,browserProcesses:0,sessions,parity:{schema:'hp-xb10-parity/1',comparisons:[],controlComparisons:[],nondeterministicViews:[],deterministicPass:null,pass:null},counts:{schema:'hp-xb10-counts/1',smoke:plan.counts.smoke,acceptanceEligible:!plan.counts.smoke,records:[],pass:null},combined:{schema:'hp-xb10-combined/1',pass:null},fatal:null};
   let browser;
   const save=()=>{
     for(const mode of ['parity','counts','combined'])fs.writeFileSync(path.join(out,mode,'comparison.json'),JSON.stringify(result[mode],null,2)+'\n');
     fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify(result,null,2)+'\n');
   };
   const profileTier={T3:3,T2:2,T2M:1,T1:1,T0:0};
-  async function boot(tree,profile,flags,{parity=false}={}) {
-    const key=`${tree}|${profile}|${flags}`;if(sessions.some(s=>s.key===key))throw Error('Duplicate boot '+key);
-    const session={key,tree,profile,flags,parity,sourceIdentity:identities[tree],errors:[],consoleErrors:[],httpErrors:[],requestFailures:[],bootStartedAt:new Date().toISOString(),closed:false};sessions.push(session);save();
+  async function boot(tree,profile,flags,{parity=false,control=false}={}) {
+    const key=`${tree}|${profile}|${flags}${control?'|control':''}`;if(sessions.some(s=>s.key===key))throw Error('Duplicate boot '+key);
+    const session={key,tree,profile,flags,parity,control,sourceIdentity:identities[tree],errors:[],consoleErrors:[],httpErrors:[],requestFailures:[],bootStartedAt:new Date().toISOString(),closed:false};sessions.push(session);save();
     const ctx=await browser.newContext({viewport:{width:320,height:180},deviceScaleFactor:1,serviceWorkers:'block'});let page;
     try{
-      if(parity){await ctx.addInitScript(parityClockInit,{seed:314159,virtualSource:virtualClockInit.toString()});await ctx.addInitScript(programSourcesInit);}
+      if(parity){
+        await ctx.addInitScript(parityClockInit,{seed:plan.seed,virtualSource:virtualClockInit.toString()});await ctx.addInitScript(programSourcesInit);await ctx.addInitScript(cellAtlasPaintInit,{seed:plan.seed});
+        const source=fs.readFileSync(path.join(roots[tree],'js/cellsink.js'),'utf8'),injected=seedCellAtlasSource(source);
+        session.cellAtlasSeed={module:'js/cellsink.js',pageOnly:true,seed:plan.seed,sourceSha256:sha256(source),injectedSha256:sha256(injected),requests:0};
+        await ctx.route(/\/js\/cellsink\.js(?:\?.*)?$/,async route=>{session.cellAtlasSeed.requests++;await route.fulfill({status:200,contentType:'text/javascript; charset=utf-8',body:injected});});
+        fs.writeFileSync(path.join(out,'parity',`${tree}-${profile}${control?'-control':''}-cellsink.js.gz`),gzipSync(injected));
+      }
       else await ctx.addInitScript(seed=>{let state=seed>>>0;Math.random=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296;};try{localStorage.setItem('hp3d.coach.enabled','false');}catch{}},314159);
       page=await ctx.newPage();page.setDefaultTimeout(180000);
       page.on('pageerror',e=>session.errors.push(e.message));page.on('console',m=>{if(m.type()==='error'&&session.consoleErrors.length<200)session.consoleErrors.push(m.text().slice(0,500));});
@@ -139,6 +172,16 @@ export async function runProbe(options={}) {
       const params=new URLSearchParams({qa:'1',server:'off',aq:'0',qaTier:String(profileTier[profile]),qaProfile:profile,time:'17:20',timefreeze:'1',weather:'clear',cityx:'1',assetsrc:'local'});
       const url=`http://127.0.0.1:${servers[tree].port}/index.html?${params}${flagsSuffix(flags)}`;session.url=url;console.log('Boot '+key);save();
       await page.goto(url,{waitUntil:'domcontentloaded',timeout:300000});await enterSolo(page);
+      if(parity){
+        session.cellAtlasSeed.audit=await page.evaluate(()=>window.__xb10CellAtlasPaintAudit);
+        if(session.cellAtlasSeed.requests!==1||session.cellAtlasSeed.audit?.runs.length!==1||!session.cellAtlasSeed.audit.runs.every(r=>r.completed&&r.calls>0&&r.incomingRng===r.outgoingRng))throw Error('Cell atlas paint seed was not applied exactly once and restored');
+        session.cellAtlasSeed.pages=await page.evaluate(async()=>{
+          const textures=new Set();__hp.scene.traverse(o=>{for(const m of Array.isArray(o.material)?o.material:[o.material])if(m?.map?.name?.startsWith('cellAtlas'))textures.add(m.map);});
+          const pages=[];for(const t of textures){const c=t.image,data=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+            const rgbaSha256=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),v=>v.toString(16).padStart(2,'0')).join('');pages.push({name:t.name,width:c.width,height:c.height,rgbaSha256});}
+          return pages.sort((a,b)=>a.name.localeCompare(b.name));
+        });
+      }
       await page.evaluate(async()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();(await import('/js/ui3/activity-overlay.js')).closeActivity();(await import('/js/phone/registry.js')).closePhone();(await import('/js/ui.js')).closeDialogue();document.querySelector('[data-coach="resident.later"]')?.click();for(const id of ['hud','dialogue','prompt','toast','banner','touchControls','gpuWarn','minimap','demoToolbar']){const el=document.getElementById(id);if(el)el.style.display='none';}const rt=__hp.post?.scenePass?.sceneRT;if(rt?.samples){rt.samples=0;rt.dispose();}window.__xb10StandardLens={fov:__hp.camera.fov,near:__hp.camera.near,far:__hp.camera.far};__hp.pinQuality(true);});
       await page.addStyleTag({content:'body>*:not(#scene),body>*:not(#scene) *{visibility:hidden!important} #minimap{display:none!important}'});
       Object.assign(session,await page.evaluate(async profile=>{const h=__hp,{resolveProfile}=await import('/js/gfx/bench.js');return {tier:h.tier,gpu:h.gpu,...resolveProfile(h,profile),gfxKeys:Object.keys(h.gfx||{}),street:h.gfx?.street?.stats?.()??null};},profile));
@@ -170,7 +213,7 @@ export async function runProbe(options={}) {
       }catch(e){record.error=String(e.stack||e);save();}
     }
   }
-  async function paritySession(g,profile,tree) {
+  async function paritySession(g,profile,tree,{control=false}={}) {
     const allSources=new Map();
     for(const [index,view]of plan.parity.views.entries()){
       const dir=path.join(out,'parity'),file=`${profile}-${view.id}.png`,basePath=path.join(dir,'.base-'+file);
@@ -179,16 +222,24 @@ export async function runProbe(options={}) {
       const png=await canvasScreenshot(g.page),decoded=decodePng(png),hashes=programs.map(p=>p.sha256);
       const row={profile,view:view.id,tree,sourceSet:hashes,rgbaSha256:sha256(decoded.data),width:decoded.width,height:decoded.height,settle,pixelStats:pixelStats(decoded),pass:false};
       const meta=path.join(dir,'.base-'+file+'.json');
-      if(tree==='base'){fs.writeFileSync(basePath,png);fs.writeFileSync(meta,JSON.stringify(row));}
+      if(control){
+        const first=result.parity.comparisons.find(r=>r.profile===profile&&r.view===view.id),before=Object.fromEntries(['profile','view','sourceSet','rgbaSha256','width','height','settle','pixelStats'].map(k=>[k,first[k]]));
+        const reference=path.join(dir,'.control-'+file),comparison=comparePng(fs.readFileSync(reference),png),programsEqual=JSON.stringify(before.sourceSet)===JSON.stringify(hashes);
+        Object.assign(row,{control:true,base:before,rgba:comparison,programSourcesEqual:programsEqual,deltaE:comparison.identical?0:null,pass:comparison.identical&&programsEqual&&settle.settled===true&&before.settle.settled===true});
+        if(!row.pass){fs.mkdirSync(path.join(dir,'failures'),{recursive:true});fs.renameSync(reference,path.join(dir,'failures','control-reference-'+file));fs.writeFileSync(path.join(dir,'failures','control-'+file),png);}else fs.unlinkSync(reference);
+        result.parity.controlComparisons.push(row);save();
+      }
+      else if(tree==='base'){fs.writeFileSync(basePath,png);fs.writeFileSync(meta,JSON.stringify(row));}
       else{
         const before=JSON.parse(fs.readFileSync(meta)),comparison=comparePng(fs.readFileSync(basePath),png),programsEqual=JSON.stringify(before.sourceSet)===JSON.stringify(hashes);
         Object.assign(row,{base:before,rgba:comparison,programSourcesEqual:programsEqual,deltaE:comparison.identical?0:null,pass:comparison.identical&&programsEqual&&settle.settled===true&&before.settle.settled===true});
         if(!row.pass){fs.mkdirSync(path.join(dir,'failures'),{recursive:true});fs.renameSync(basePath,path.join(dir,'failures','base-'+file));fs.writeFileSync(path.join(dir,'failures','final-'+file),png);}else fs.unlinkSync(basePath);
+        if(base!==final)fs.writeFileSync(path.join(dir,'.control-'+file),png);
         fs.unlinkSync(meta);result.parity.comparisons.push(row);save();
       }
-      console.log(JSON.stringify({parity:profile,tree,view:view.id,settled:settle.settled,programs:hashes.length,...(tree==='final'?{pass:row.pass,diffPixels:row.rgba.diffPixels}:{})}));
+      console.log(JSON.stringify({parity:profile,tree,control,view:view.id,settled:settle.settled,programs:hashes.length,...(tree==='final'?{pass:row.pass,diffPixels:row.rgba.diffPixels}:{})}));
     }
-    fs.writeFileSync(path.join(out,'parity',`${tree}-${profile}-sources.json.gz`),gzipSync(JSON.stringify({schema:'hp-xb10-program-sources/1',tree,profile,programs:[...allSources.values()]})));
+    fs.writeFileSync(path.join(out,'parity',`${tree}-${profile}${control?'-control':''}-sources.json.gz`),gzipSync(JSON.stringify({schema:'hp-xb10-program-sources/1',tree,profile,control,programs:[...allSources.values()]})));
   }
   async function combined(g) {
     let start=Date.now();const drive={startedAt:null,requestedMs:60000,samples:[],frames:0};result.combined.drive=drive;save();
@@ -207,10 +258,18 @@ export async function runProbe(options={}) {
     const {chromium}=await import(process.env.PW_PATH||'/usr/local/lib/node_modules/playwright-core/index.mjs');
     for(const [tree,root]of Object.entries(roots)){const port=tree==='base'?18270:18271;servers[tree]={...await startServer(root,port,{env:'box'}),port};}
     browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/chromium',headless:true,timeout:180000,args:['--no-sandbox','--disable-dev-shm-usage','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-background-networking','--disable-component-update','--disable-sync','--mute-audio','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']});result.browserProcesses=1;result.chromium=browser.version();save();
-    if(plan.modes.includes('parity'))for(const profile of plan.parity.profiles)for(const tree of ['base','final']){
-      const g=await boot(tree,profile,'gfx2=0',{parity:true});try{await paritySession(g,profile,tree);if(tree==='final'&&plan.modes.includes('counts')&&plan.counts.profiles.includes(profile)){g.session.countClockReset=await releaseParityClock(g.page);await configureSession(g.page,{profile,software:true});await countSession(g,profile,{baselineOnly:true});}}finally{await g.close();}
+    if(plan.modes.includes('parity'))for(const profile of plan.parity.profiles){
+      for(const tree of ['base','final']){
+        const g=await boot(tree,profile,'gfx2=0',{parity:true});try{await paritySession(g,profile,tree);if(tree==='final'&&plan.modes.includes('counts')&&plan.counts.profiles.includes(profile)){g.session.countClockReset=await releaseParityClock(g.page);await configureSession(g.page,{profile,software:true});await countSession(g,profile,{baselineOnly:true});}}finally{await g.close();}
+      }
+      if(base===final){result.parity.controlComparisons.push(...result.parity.comparisons.filter(r=>r.profile===profile).map(r=>({...r,control:true,controlMethod:'same-root base/final, two independent boots'})));}
+      else if(result.parity.comparisons.some(r=>r.profile===profile&&!r.pass)){
+        // Revisit the complete history in a fresh final boot. Only measured
+        // final/final instability can receive NONDETERMINISTIC-CONTROL.
+        const g=await boot('final',profile,'gfx2=0',{parity:true,control:true});try{await paritySession(g,profile,'final',{control:true});}finally{await g.close();}
+      }else for(const view of plan.parity.views)fs.unlinkSync(path.join(out,'parity',`.control-${profile}-${view.id}.png`));
     }
-    if(plan.modes.includes('parity'))result.parity.pass=result.parity.comparisons.length===48&&result.parity.comparisons.every(r=>r.pass);
+    if(plan.modes.includes('parity'))Object.assign(result.parity,classifyParity(result.parity.comparisons,result.parity.controlComparisons));
     if(plan.modes.includes('counts'))for(const profile of plan.counts.profiles){
       if(!countCells(profile).every(c=>baselines.has(`${profile}|${c.id}`))){const g=await boot('final',profile,'gfx2=0');try{await countSession(g,profile,{baselineOnly:true});}finally{await g.close();}}
       const g=await boot('final',profile,plan.counts.flags);try{
