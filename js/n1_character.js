@@ -1,3 +1,4 @@
+import { actorLook } from './gfx/actors/look.js';
 import { createPlayerHold } from './player_hold.js';
 import { actorMaterial } from './actor_material.js';
 import * as THREE from 'three';
@@ -110,8 +111,8 @@ function loadTemplate(gender, lite, costume = null, split = false, worn = false)
         if (!o.isMesh) return;
         const convert = (m) => {
           if (mats.has(m)) return mats.get(m);
-          const out = TIER <= 1 ? new THREE.MeshLambertMaterial({ color: m.color, map: m.map,
-            alphaTest: m.alphaTest, side: m.side, transparent: m.transparent, depthWrite: m.depthWrite }) : m;
+          const out = TIER <= 1 && !actorLook() ? new THREE.MeshLambertMaterial({ color: m.color, map: m.map,
+            alphaTest: m.alphaTest, side: m.side, transparent: m.transparent, depthWrite: m.depthWrite }) : TIER <= 1 ? actorLook().cheap(m) : m;
           actorMaterial(out);
           mats.set(m, out); return out;
         };
