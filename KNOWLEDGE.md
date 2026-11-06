@@ -2152,7 +2152,7 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
 34. **Bảo trì nhà cung cấp VPS** (BKNS báo: VPS1 103.161.17.27 khởi động lại 23:30 07/11 → 01:30 08/11 giờ VN): `phaseD/box/maintwatch.mjs`
     (--lane --drain --start --end) tới giờ xả thì đặt `<queue-vps>/DRAIN` (overflow coi làn là đầy, chuyển việc sẵn sàng đi) + PAUSE "maint"
     trên VPS; 15 phút trước giờ khởi động lại còn hộp chạy ⇒ STALL maint; sau giờ kết thúc chỉ trả làn khi máy ĐÃ khởi động lại và
-    hp-boxq/docker active (quá hạn 60 phút ⇒ trả làn + STALL). Xả 4 giờ 10 phút trước (TIMEOUT tối đa 240 phút). Dự phòng trên chính VPS:
+    hp-boxq/docker active (quá hạn 60 phút ⇒ trả làn + STALL). Xả 5 giờ 30 phút trước (18:00; TIMEOUT thực tới 300 phút, #36). Dự phòng trên chính VPS:
     `systemd-run --on-calendar="<ngày giờ> Asia/Ho_Chi_Minh"` đặt PAUSE. BẪY: VPS chạy giờ UTC — lịch systemd không ghi múi giờ là chạy nhầm
     7 giờ (lần đầu đặt 19:25 UTC = 02:25 VN, SAU bảo trì ⇒ khoá làn không ai mở). Đã thử maintwatch 2 phút trên VPS1 thật. hp-boxq + docker
     `enabled`, `Restart=always` ⇒ tự lên sau khởi động lại.
@@ -2161,6 +2161,13 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     G3e còn BLOCKED vì đặc tả FU đòi lịch sử git (hộp là ảnh chụp MỘT commit, không có noibo — E15FUFUF dừng y hệt). Sửa `advreview/advreview.mjs`:
     `waiting` chỉ gồm việc chưa có `DEPS_OK`; độ sâu FU ≥ 2 ⇒ không mở FU mới, việc vừa còn lại ghi `phaseD/jobs/BACKLOG_FU.md` (Opus gom thành gói
     khi đáng); ghi chú BOX SNAPSHOT RULE cho mọi đặc tả sửa/FU (điều kiện nền bằng nội dung tệp, không bằng lịch sử). Thử trên deps thật.
+36. **Ba lỗ nhỏ lúc 12:40** (06/11): (a) test G0c `v2_features.test.js:106-119` ghim thư mục `features/` RỖNG — đúng lúc G0c, nhưng mọi gói
+    tính năng (G2c, G8c, G12c) sẽ đỏ; SPEC_G12c NO-GO bắt được. Sửa: gói host G0cT (x20) thay bằng "khám phá == danh sách tệp tính năng đã
+    giao"; G12c phụ thuộc G0cT; ghi chú cho người soát G2c/G8c. Bài học cho hợp đồng nền: test bảo đảm "không thêm gì" phải viết theo DANH SÁCH
+    thực có, không theo trạng thái rỗng hôm nay. (b) `approach_ok.sh` chạy tay theo ID rồi thoát ⇒ đặc tả mới không bao giờ qua cổng; nay không
+    đối số thì chạy MÃI, lấy ID từ việc SPECCHK còn chờ (`AFTER='^APPROACH_OK <ID> '`); selfcheck canh nó + balwatch + maintwatch.
+    (c) giả định "TIMEOUT tối đa 240 phút" sai — 36 việc dùng 300 phút (box_codex cho tới 720) ⇒ giờ xả VPS1 trước bảo trì dời 19:20 → 18:00
+    (cả timer dự phòng trên VPS). Nguyên tắc 5: số liệu tự đặt cũng phải đối chiếu dữ liệu thật trước khi dùng.
 
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
