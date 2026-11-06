@@ -15,7 +15,7 @@
 .g6-action { min-height:56px; min-width:120px; background:var(--teal); color:var(--on-accent); font-size:16px; }
 .g6-action:focus-visible, .g6-secondary:focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
 .g6-secondary:disabled, .g6-action:disabled { cursor:default; opacity:.75; border-style:dashed; }
-.g6-feedback { position:absolute; left:50%; top:112px; transform:translateX(-50%); display:flex; align-items:center; gap:8px; padding:6px 16px; border-radius:18px; background:var(--glass-solid); color:var(--ink); z-index:3; }
+.g6-feedback { position:absolute; left:50%; top:72px; transform:translateX(-50%); display:flex; align-items:center; gap:8px; padding:6px 16px; border-radius:18px; background:var(--glass-solid); color:var(--ink); z-index:3; }
 .g6-feedback:has(.g6-feedback-word:empty) { display:none; }
 .g6-feedback-word { font:800 24px var(--font-display); }
 .g6-feedback-shape { position:relative; display:inline-block; width:18px; height:18px; border:3px solid currentColor; border-radius:50%; color:var(--g6-feedback-color, var(--ink)); }
@@ -116,4 +116,7 @@
 @media (prefers-reduced-motion:reduce) {
   .g6-service-frame * { animation:none !important; transition:none !important; }
   .g6-service-frame .g6-musician-figure :is(.g6-musician-body, .g6-musician-head, .g6-musician-arm-left, .g6-musician-arm-right) { transform:none; }
+}
+@media (min-width:961px) and (min-height:600px) {
+  .g6-musician-figure { min-height:160px; }
 }
