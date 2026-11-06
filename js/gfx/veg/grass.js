@@ -7,12 +7,46 @@ import {waterSD,groundHeightNoDeck} from '../../terrain.js';
 import {footprintIndex} from '../../footprints.js';
 import {rbData,rbGrid} from '../../rbdata.js';
 import {SURFACE_DATA} from '../surfaces/surface_data.js';
+import {claimAt} from '../../claims.js';
 const profiles={T3:{radius:30,grid:17,cap:27000,fade:6},T2:{radius:22,grid:13,cap:12000,fade:5}};
 export function grassBudget(profile){const p=profiles[profile];return {instances:p?.cap||0,triangles:(p?.cap||0)*4,radius:p?.radius||0,density:p?p.grid*p.grid/64:0};}
 const hash=(x,z,s=0)=>{let h=Math.imul(x,374761393)^Math.imul(z,668265263)^Math.imul(s+1,1274126177);h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)/4294967296;};
-// Read-only decode of the published LU raster. Road/sidewalk and footprint tests
-// use the real map, including the retained world footprints when supplied.
-export async function createLawnSampler({world={}}={}) {
+// Keep the original raster read-only; claims and the actual raised paving take
+// precedence. Snapshot triangles before freezeStatic releases their CPU buffers.
+function pavingIndex(scene, recs) {
+ const cells=new Map(),C=8,margin=.2;
+ const key=(x,z)=>Math.floor(x/C)+','+Math.floor(z/C);
+ const insert=(row,x0,z0,x1,z1)=>{for(let x=Math.floor(x0/C);x<=Math.floor(x1/C);x++)for(let z=Math.floor(z0/C);z<=Math.floor(z1/C);z++){
+  const k=x+','+z;let list=cells.get(k);if(!list)cells.set(k,list=[]);list.push(row);
+ }};
+ scene?.updateMatrixWorld(true);
+ scene?.traverse(o=>{
+  if(!o.isMesh||o.isInstancedMesh||!(o.name==='garden_paths'||/plaza|paving|ribbon/.test(o.name)))return;
+  const p=o.geometry?.attributes.position,ix=o.geometry?.index;if(!p)return;
+  for(let i=0;i<(ix?.count??p.count);i+=3){
+   const v=[0,1,2].map(j=>new THREE.Vector3().fromBufferAttribute(p,ix?ix.getX(i+j):i+j).applyMatrix4(o.matrixWorld));
+   const normal=new THREE.Vector3().subVectors(v[1],v[0]).cross(new THREE.Vector3().subVectors(v[2],v[0])).normalize();
+   if(normal.y<.9||v.some(q=>Math.abs(q.y-groundHeightNoDeck(q.x,q.z))>.7))continue;
+   const tri=v.map(q=>[q.x,q.z]);insert({tri},Math.min(...v.map(q=>q.x))-margin,Math.min(...v.map(q=>q.z))-margin,Math.max(...v.map(q=>q.x))+margin,Math.max(...v.map(q=>q.z))+margin);
+  }
+ });
+ for(const r of recs||[])if(r.pit)insert({pit:r},r.x-1.2,r.z-1.2,r.x+1.2,r.z+1.2);
+ return (x,z)=>{
+  if(claimAt(x,z,['plaza','parking']))return true;
+  for(const row of cells.get(key(x,z))||[]){
+   if(row.pit){const r=row.pit,dx=x-r.x,dz=z-r.z,c=Math.cos(r.yaw||0),s=Math.sin(r.yaw||0);if(Math.abs(dx*c-dz*s)<=.62+margin&&Math.abs(dx*s+dz*c)<=.62+margin)return true;continue;}
+   let pos=false,neg=false;
+   for(let j=0;j<3;j++){const [ax,az]=row.tri[j],[bx,bz]=row.tri[(j+1)%3],dx=bx-ax,dz=bz-az,cross=dx*(z-az)-dz*(x-ax);pos||=cross>0;neg||=cross<0;
+    const t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz||1)));
+    if((x-ax-t*dx)**2+(z-az-t*dz)**2<=margin*margin)return true;
+   }
+   if(!(pos&&neg))return true;
+  }
+  return false;
+ };
+}
+export async function createLawnSampler({world={},scene,recs=world.trees?.recs}={}) {
+ const paved=pavingIndex(scene,recs);
  const bytes=Uint8Array.from(atob(LU_CLS),c=>c.charCodeAt(0));
  const buf=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();
  const cls=luUnfilter(new Uint8Array(buf),LU_META.n),roads=new Map(),fp=footprintIndex({...world,rbData:world.rbData||world.fpData||rbData(),rbGrid:world.rbGrid||world.fpGrid||rbGrid()}),C=16;
@@ -24,9 +58,9 @@ export async function createLawnSampler({world={}}={}) {
  }
  const lawn=(x,z)=>{const i=Math.floor((x-LU_META.x0)/LU_META.res),j=Math.floor((z-LU_META.z0)/LU_META.res);return i>=0&&j>=0&&i<LU_META.n&&j<LU_META.n&&cls[j*LU_META.n+i]===LU_META.classes.GRASS;};
  const road=(x,z)=>{for(const s of roads.get(key(x,z))||[]){const t=Math.max(0,Math.min(1,((x-s.ax)*s.dx+(z-s.az)*s.dz)/s.l2));if((x-s.ax-t*s.dx)**2+(z-s.az-t*s.dz)**2<=s.width*s.width)return true;}return false;};
- const sample=(x,z)=>lawn(x,z)&&!road(x,z)&&waterSD(x,z)>0.35&&!fp.blocked(x,z);
+ const sample=(x,z)=>lawn(x,z)&&!paved(x,z)&&!road(x,z)&&waterSD(x,z)>0.35&&!fp.blocked(x,z);
  sample.cellHasLawn=(x,z)=>{const i=Math.floor((x-LU_META.x0)/2),j=Math.floor((z-LU_META.z0)/2);for(let dz=0;dz<4;dz++)for(let dx=0;dx<4;dx++)if(i+dx>=0&&j+dz>=0&&i+dx<LU_META.n&&j+dz<LU_META.n&&cls[(j+dz)*LU_META.n+i+dx]===LU_META.classes.GRASS)return true;return false;};
- sample.inspect=(x,z)=>({lawn:lawn(x,z),road:road(x,z),water:waterSD(x,z)<=.35,footprint:fp.blocked(x,z)});
+ sample.inspect=(x,z)=>({lawn:lawn(x,z),paved:paved(x,z),road:road(x,z),water:waterSD(x,z)<=.35,footprint:fp.blocked(x,z)});
  sample.kerb=(x,z)=>{let best=null;for(const s of roads.get(key(x,z))||[]){const t=Math.max(0,Math.min(1,((x-s.ax)*s.dx+(z-s.az)*s.dz)/s.l2)),dx=s.ax+t*s.dx-x,dz=s.az+t*s.dz-z,d=Math.hypot(dx,dz);if(!best||d<best.d)best={dx:dx/(d||1),dz:dz/(d||1),d};}return best;};
  return sample;
 }

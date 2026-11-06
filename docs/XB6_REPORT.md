@@ -1,5 +1,7 @@
 # XB6 — mùa cây, ánh sáng lá, nước và bề mặt
 
+> Kết quả XB6F mới nhất ở cuối báo cáo. Các số và STATUS XB6 bên dưới được giữ làm lịch sử.
+
 Triển khai đủ các mô-đun mục 1–8 và bốn hook riêng; **chưa đạt cổng GO**. 24 kiểm thử mới đạt, sáu shader khi tắt cờ khớp base và không có lỗi suite mới theo tên test. Tuy nhiên, bộ RGBA 24 view vượt noise floor; bảng màu tháng của XD4 không thể đồng thời thỏa giới hạn tổng trọng số; smoke T3 còn thiếu bằng chứng sạch. Giữ cờ tắt mặc định và chuyển kết quả cho vòng xử lý tiếp, không phát hành như một gói đã nghiệm thu.
 
 ## Môi trường, base và phạm vi
@@ -515,3 +517,71 @@ Hai hồi quy thực đã sửa trước chốt: A15 strip-import Function thi�
 Mục1–8 đã có code, unit/contract tests và seam bàn giao. Bốn hook ở đúng commit/line limit; không có lỗi suite mới. Shader-off identity đạt; **pixel-off identity chưa đạt**, monthly bounded API không thể khớp dữ liệu được giao, và smoke/bằng chứng warmup/scheduler trình duyệt chưa đầy đủ. Do điều kiện identity bắt buộc cả với PARTIAL, không dùng nhãn PARTIAL cho lượt này.
 
 STATUS: NO-GO: flag-off RGBA vượt noise floor; monthly colour constraints mâu thuẫn; smoke T3 và warmup/slice browser chưa đủ bằng chứng
+
+## XB6F 3 — đo lại identity với animation cố định (06/11/2026)
+
+Đối chứng là root snapshot `a4aa65f` được cấp, chứa kết quả XB6. Harness `tools/qa/gfx/xb6f_review.mjs` chạy một Chromium SwiftShader mỗi lần, viewport480×270, service workers block, MSAA off; URL không có gfx2. Date cố định2026-06-10T03:00Z, Math.random seed123456789; rawDt=0 bằng route override chỉ trong QA; reduced-motion và uTime cây=0; rAF/CSS animation dừng khi chụp, performance.now=100000. Cả24 tên từ views_std.json được giữ; aerial dùng __hp.aerial, projection perspective ghim near=.3/far=2600. Không sửa main/world/trees để phục vụ QA.
+
+Lượt đầu còn sai projection do horizon readiness (far90000/2600); giữ tại identity-initial. Lượt khóa projection còn3 view lệch; giữ tại identity-projection. Lượt cuối thêm fence assetsBusy=false và mọi preload done/failed trước dừng animation; camera matrix bằng nhau, cả48 cặp lặp trong hai boot đều noise0. Raw RGBA gzip và thông số ở `/work/evidence/xb6f/identity/`.
+
+**22/24 view khớp byte; pixel identity vẫn KHÔNG ĐẠT.** Hai tên lệch cuối cùng:
+
+| View | Pixel khác /129600 | Max delta RGBA | Repeat noise |
+| --- | --- | --- | --- |
+| cam_high_center | 69 | 151/138/125/0 | 0 |
+| game_6 | 125 | 110/117/145/0 | 0 |
+
+Diff tập trung ở vài mảng công trình xa. Chưa chứng minh nguyên nhân còn lại; không quy hết cho gió hay asset. Đã kiểm toàn bộ js/lib/content: chỉ sáu tệp runtime/data của lượt sửa khác snapshot; các consumer đều được chặn bởi flag. Không tìm được hồi quy sản phẩm khi tắt cờ, nhưng bằng chứng ảnh chưa đủ để tuyên bố identity. Không nới noise, bỏ view hoặc sửa renderer ngoài allowlist.
+
+Sáu shader-off (tree/depth/impostor/water/road/ground), tên uniform và cache key khớp pin gốc `tools/qa/gfx/xb6_base_sha.json`; ghi `shader-final-off.json`.
+
+## XB6F 4 — lịch sử commit được cấp
+
+Hộp chỉ có `main` tại root archive `a4aa65f`, không có ref box/XB6/noibo, parent hoặc các object 4afdd98,76501d2,58ad37f. Vì vậy **không thể re-split lại tám commit gốc và H1..H4** từ lịch sử thật; không dựng parent giả hoặc commit hook rỗng. Đặc tả gốc XB6.md không có trong repo/attach; đã đọc docs/gfx/XB6.md, docs/XB6_REPORT.md và primer. Hai ảnh owner trên C: không được đính kèm; không nhận đã xem chúng.
+
+Bốn file hook js/trees.js,js/water.js,js/roadtex.js,js/landuse.js giữ nguyên byte (unchanged-contracts.json); các sửa XB6F tách theo mục. Yêu cầu git log có tám commit chức năng và bốn hook cuối **chưa đạt do thiếu lịch sử đầu vào**, dù báo cáo XB6 cũ ghi các hash gốc.
+
+## XB6F 5 — nhựa ướt T3
+
+`xd6_wet.json` thêm override `xb6fT3Asphalt` có chú thích yêu cầu owner; các hàng XD6 gốc giữ nguyên. `road.js` chỉ áp khi profile T3 và lớp asphalt: albedo ướt ×.94, specular .04→.055, puddle albedo .02→.008 và contrast .65→.75. Lớp khác, dry và vạch giữ công thức cũ. `surface_data.js` được sinh lại bằng `node tools/gfx/xb6_data.mjs`.
+
+Cặp ảnh `/work/evidence/xb6f/acceptance/C5_showers_2030_before.png` và `after.png`: (220.7,-456.5),20:30,showers,T3, cùng camera/scene. Harness thay riêng callback road bằng bản XB6 rồi khôi phục; mưa/wetness=.85, puddleFill=1 sau bước QA480s (không nói đã chờ8phút). Đã xem ảnh: nhựa tối hơn nhẹ, phản sáng đèn rõ hơn; không thêm mesh/pass. Shader compile trong game không có lỗi; surface/generator/shader-off6/6 test đạt. Không đo hoặc suy hiệu năng GPU bằng SwiftShader.
+
+## XB6F 1–2 — kết quả phượng và cỏ
+
+Lỗi phượng được tái hiện: `flower` có.8 nhưng trước đây không đi vào aSeason. Nay sp2 dùng w=flower, ramp `veg.flower_phuong` theo cùng đường shader với bàng đỏ; cả near/impostor và atlas mùa được xử lý. Không sửa species/placement/LOD/card count. Test colour có R/G linear trung bình9.159 ngày10/06 và1.217 ngày12/01 (vàng lá chuyển mùa, không đỏ trội). `flower-before.tap` fail; sau sửa pass.
+
+Đã xem ảnh cận thực tế `/work/evidence/xb6f/acceptance/phuong_close_ha.png` và `phuong_close_01-12.png`: cùng cây sp2 tại(-328.2508,203.2447),H10.796m,hero=-1; hạ đỏ rõ, tháng1 vàng. Attribute đọc trực tiếp trong world lần lượt[1,0,0,.8] và[.4483,0,.5714,.02]. Ảnh cận đầu từ phía nam bị bàng che, không dùng nó làm bằng chứng phượng. Ảnh300m phía nam bị nhà che; ảnh300m phía tây trong acceptance bị tán gần che. Giữ tất cả ảnh và không gọi góc bị che là đã thấy hoa xa. Bổ sung `/work/evidence/xb6f/far/phuong_300m_high_ha.png`: camera cao hơn điểm ngắm70m, khoảng cách3D đúng300m; thấy các tán đỏ trong toàn cảnh, gồm vùng cây mục tiêu giữa khung. Góc cao không thay bằng chứng góc ngang bị che.
+
+Cỏ dùng staticLU làm ứng viên rồi loại claim plaza/parking, tam giác lát thực và hố cây. Bộ oracle độc lập dùng ray THREE trên **world XB6 gốc** trước freezeStatic; các điểm(-100,137),(-90,135),(-120,141) chạm garden_paths y2.15 trước garden_lawn y2.12 trong vùng vườn trung tâm C7. Triangle fixture trong tests/fixtures/xb6f_paving.json; raw ray hits trong paving-ray-oracle.json. Kỳ vọng không lấy từ sample.inspect hoặc thuật toán sample. Kiểm riêng claim qt_lechan quanh pose(-234,166), vị trí tuft phát ra, nền lát và hố cây xoay. Hai test mới fail trênbase, bộcỏfinal5/5pass; grass-oracle-before.tap và grass-final.tap giữ đầy đủ.
+
+## XB6F 6 — quyết định dữ liệu mùa và kiểm cuối
+
+**Không sửa seasons.json:** SHA256 `edfd3567dda7ffb63bc3657a363f1f9e6e432b26e6091a49a19392e3c4381f87` khớp snapshot; payload JSON (bỏ _source) khớp attach. Các hàng xung đột chính xác trong `monthly15th`:
+
+| Species / ngày | flush | turn | red | Tổng | Vượt1 | channels hiện trả turn |
+| --- | --- | --- | --- | --- | --- | --- |
+| bang /01-15 | 0 | .124 | .950 | 1.074 | .074 | .050 |
+| bang /12-15 | 0 | .314 | .725 | 1.039 | .039 | .275 |
+
+**Claude Design/owner cần quyết định:** Jan không có nghiệm vừa giữ mọi ô trong±.03 vừa tổng≤1: tổng tối thiểu vẫn1.014. Dec có thể phân bổ lại trong tolerance (tổng tối thiểu.979), nhưng runtime hiện ưu tiên red nên turn lệch.039; không tự chọn dữ liệu mới. `design-conflicts.json` liệt kê đủ hai hàng; không coi rawChannels là đã đạt acceptance bounded channels.
+
+Kiểm mục tiêu: **24 test XB6 hiện có +3 test hồi quy mới =27/27pass**,0skip; lệnh `node --import ./tests/net/register.mjs --test --test-reporter=tap --test-concurrency=1 tests/gfx_veg_season.test.mjs tests/gfx_veg_flag.test.mjs tests/gfx_veg_trees.test.mjs tests/gfx_veg_grass.test.mjs tests/gfx_water2.test.mjs tests/gfx_surfaces.test.mjs tests/gfx_xb6_identity.test.mjs tests/gfx_xb6f_trees.test.mjs tests/gfx_xb6f_grass.test.mjs`. Sau bổ sung fixture ray thật, bộcỏ5/5pass; không sửa runtime sau lượt full suite. Expectation regroup cũ được cập nhật cho w=flower của sp2.
+
+So toàn bộ suite theo **tên test**, giữ log thô và cả lỗi/skip (suite-comparison.json, isolated-checks.json):
+
+| Suite / lệnh | Base pass/fail/skip/todo | Final pass/fail/skip/todo |
+| --- | --- | --- |
+| root+net: node --import ./tests/net/register.mjs --test --test-reporter=tap --test-concurrency=1 'tests/*.test.mjs' 'tests/net/*.test.mjs' | 2198/29/25/6 (2258) | 2205/25/25/6 (2261) |
+| 49 file nested còn lại, danh sách nested-files.txt, cùng loader/concurrency | 495/40/15/0 (550) | 498/37/15/0 (550) |
+| server: node --test --test-reporter=tap --test-concurrency=1 'test/*.test.js' | 732/234/4/0 (970) | 731/235/4/0 (970) |
+
+Hai tên mới trượt root là `200 legal self-play plies per level from varied legal positions` và `20 L3 middlegame searches: slice p95 <=8ms and max <=16ms`, trong lượt chạy cùng Chromium. Chạy riêng toàn file tests/j13b_ai.test.mjs khi không có Chrome: **base11/11,final11/11pass**. Không coi đây là sửa AI bởi XB6F.
+
+Server còn một tên mới trượt: `speed: < 1 ms per message (p99), deterministic`. Kiểm riêng final vẫn trượt p99=1.002ms,base8/8pass; giữ đây là **gate timing chưa đạt**. Mã textfilter và test giữ nguyên hash; không sửa server/ngưỡng ngoài scope. Có23 lỗi root,37nested và234server kế thừa theo tên; thiếu dependencies (không được cấp node_modules), fixture/Git objects được giữ nguyên là lỗi/skip, không tự cài packages. Baseline là archive không có.git;6 lỗi root và3nested chuyển pass có khác biệt môi trường/Git/timing, không nhận là thành quả XB6F. Log preliminary suite chạy nhầm trên candidate được giữ dưới suite-base.tap nhưng **không dùng đối chứng**; đối chứng đúng là immutable-base.tap.
+
+Smoke T3 đã vào game,0pageerror/0shader error, hp.diag=[]; còn404 assets/n2s/N1_body_male.glb. Full GLB được phục vụ bằng lite twin có ghi URL fallback; audio/horizon full thiếu. Không chứng nhận full-asset/GPU, warmup compiler events hoặc performance. Không gọi launcher Windows tools/qa/launch.mjs/diag.mjs/tour.mjs theo luật hộp; lấy hp.diag trong harness, không nhận đã chạy nguyên hai tool đó. Waterbfs base/final5/5.
+
+Bằng chứng ngoài Git: `/work/evidence/xb6f/` (raw RGBA gzip, PNG, TAP, manifest hashes, script/ghi chú); game-shot đầu ở `/work/evidence/shots/xb6f-initial/`. Không cài gói, không push, không thêm asset. Bản sửa chỉ trong các module/data/docs/tools XB6 và tests.
+
+**STATUS: NO-GO** — flag-off RGBA còn2view lệch sau khi khóa clock/camera; thiếu lịch sử thật để re-split items1–8/H1..H4; hai hàng mùa cần Claude Design/owner quyết định; T3 full-asset/warmup chưa đủ và safety p99 còn trượt. Phượng cận, oracle cỏ, điều chỉnh ướt và shader-off đã được kiểm; đây là kết quả duy nhất của vòng XB6F, không tuyên bố gói đã nghiệm thu.

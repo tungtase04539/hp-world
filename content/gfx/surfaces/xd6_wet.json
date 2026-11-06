@@ -1,5 +1,12 @@
 {
  "_source": "XD6 2026-11-05",
+ "xb6fT3Asphalt": {
+  "note": "Owner-requested XB6F wet-look adjustment; T3 asphalt only. Original XD6 class rows remain unchanged.",
+  "wetAlbedoMul": 0.94,
+  "wetSpecular": 0.055,
+  "puddleAlbedo": 0.008,
+  "puddleContrast": 0.75
+ },
  "wet": {
   "model": "albedo_lin *= mix(1, albedoWetMul, w * wSurf); sat *= mix(1, satWetMul, w*wSurf); rough = mix(rough, roughWet, w * wSurf); wSurf = exposure (sky visibility from AO/overhang; vertical faces x0.55, windward x1.0 leeward x0.35; under awnings/balconies/trees x0.1-0.3); dry rate per class = base 90 s real (weather.js wetAt) x dryTimeMul",
   "classes": [

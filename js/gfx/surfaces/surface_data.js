@@ -706,5 +706,11 @@ export const SURFACE_DATA = freeze({
         "puddle": false
       }
     }
+  },
+  "xb6fT3Asphalt": {
+    "wetAlbedoMul": 0.94,
+    "wetSpecular": 0.055,
+    "puddleAlbedo": 0.008,
+    "puddleContrast": 0.75
   }
 });

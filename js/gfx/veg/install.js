@@ -29,7 +29,7 @@ export function installVegGfx2({scene,ctx,trees,groups,mat,depthMat,impMat,atlas
       const hp=globalThis.window?.__hp;if(hp&&hp!==published){hp.gfx=hp.gfx||{};hp.gfx.veg={season,preview:api.preview,stats:api.stats};published=hp;}
     },
     attachUnderstory(g,l){grass=g;litter=l;},state};
-  api.ready = ['T3','T2','T2M'].includes(profile) ? createLawnSampler({world:ctx}).then(sample=>{
+  api.ready = ['T3','T2','T2M'].includes(profile) ? createLawnSampler({world:ctx,scene,recs}).then(sample=>{
     grass=createGrass({profile,season,sample,groundHeight:ctx.groundHeight});
     litter=createLitter({profile,recs,season,sample,groundHeight:(x,z)=>{const hp=globalThis.window?.__hp;return (ctx.groundHeight?.(x,z)??2)+(hp?.world?.roadNet?.surfaceAt?.(x,z)||0);}});
     for(const system of [grass,litter])if(system.mesh)scene.add(system.mesh);
