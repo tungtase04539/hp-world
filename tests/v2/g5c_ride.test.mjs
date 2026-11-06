@@ -34,7 +34,7 @@ test('G5c ride regression: actual init event notifies applied state once, before
 
 test('G5c ride: DECLINED/EXPIRED notify, throwing listener isolated, and no-listener BASE behavior deep-equal', { skip: baseSkip }, async () => {
   const now = await import('../../js/ride.js?g5c-parity');
-  const base = await import(pathToFileURL(baseRoot + '/js/ride.js').href + '?g5c-parity');
+  const base = await import(pathToFileURL(baseRoot + '/js/ride.js').href + '?g5c-parity-base');
   assert.equal(typeof now.onRideChange, 'function');
   const a = await boot(now), b = await boot(base), calls = [];
   const badOff = now.onRideChange(() => { throw Error('observer must not interrupt consent'); });
@@ -60,7 +60,12 @@ test('G5c ride: DECLINED/EXPIRED notify, throwing listener isolated, and no-list
   const source = fs.readFileSync(new URL('../../js/ride.js', import.meta.url), 'utf8');
   const untouched = source.replace(/const RIDE_LISTENERS = new Set\(\);\nexport function onRideChange\(fn\) \{[\s\S]*?\n\}\n\n/, '')
     .replace('    for (const f of RIDE_LISTENERS) try { f(S,e); } catch {}\n', '');
-  assert.equal(untouched, fs.readFileSync(baseRoot + '/js/ride.js', 'utf8'), 'only the authorized observer seam changes');
+  const baseSource = fs.readFileSync(baseRoot + '/js/ride.js', 'utf8');
+  // Original G5c compares against pre-seam BASE; G5cF's archive already has it.
+  // Keep exact byte parity in a fix round, and isolate both module instances
+  // even when this test itself is run from the baseline checkout.
+  assert.equal(baseSource.includes('export function onRideChange(') ? source : untouched, baseSource,
+    'only the original authorized observer seam may differ; a fix round changes no ride bytes');
 });
 
 test('G5c flag-off regression: legacy vehicle constants, built geometry and one driving step deep-equal BASE', { skip: baseSkip }, async () => {

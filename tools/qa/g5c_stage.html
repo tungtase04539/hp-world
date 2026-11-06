@@ -31,8 +31,6 @@ import * as THREE from 'three';
 import { createVehicles, setVehicleEnv } from '../../js/vehicles.js';
 import { makeN1Player, waitForN1 } from '../../js/n1_character.js';
 import { configureN1Assets } from '../../js/n1_assets.js';
-import { helmetGeometry } from '../../js/helmet.js';
-import { kitMaterial } from '../../js/models_kit.js';
 import { SEAT_POS } from '../../js/vehseats.js';
 import { icon } from '../../js/ui3/icon.js';
 import { makeXeOmPlugin } from '../../js/shared/v2/jobs/transport/xe_om.js';
@@ -68,6 +66,13 @@ const passenger = makeN1Player({ gender: 'female' }); scene.add(passenger.group)
 await waitForN1(passenger, 60000);
 if (!passenger.n1Status().loaded) throw Error('canonical_passenger_not_loaded');
 passenger.group.visible = false;
+// D5 job_props.helmet_spare references js/helmet.js, with no numeric dims.
+// Borrow the canonical N1 fit (including centimetre bone scale), not a new size.
+const passengerHead = passenger.group.getObjectByName('Head');
+const headAnchor = passengerHead?.getObjectByName('traffic-helmet-socket');
+const fittedHelmet = headAnchor?.getObjectByName('traffic-helmet');
+if (!fittedHelmet) throw Error('canonical_passenger_head_anchor_missing');
+let spareHelmet = null, ponchoMesh = null;
 
 // QA-only directed planner: cuts are original vertices and exact anchor access.
 // The production plugin verifies every returned road segment independently.
@@ -147,9 +152,20 @@ function sceneAcquire(id,spec){ownership.scene++;propsGroup=new THREE.Group();sc
   const routeLine=new THREE.Line(routeGeo,routeMat);routeLine.name='g5c-route-line';routeLine.visible=false;propsGroup.add(routeLine);leases.push(()=>routeGeo.dispose(),()=>routeMat.dispose());
   function ownMesh(g,m){const mesh=new THREE.Mesh(g,m);leases.push(()=>g.dispose());propsGroup.add(mesh);return mesh;}
   if(id==='xe_om') {
-    // Original bat-wing silhouette following the supplied D4 O07 reference.
-    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([-.75,.3,0,0,.65,.18,.75,.3,0,-.75,.3,0,.75,.3,0,0,-.3,-.3],3));g.computeVertexNormals();poncho=ownMesh(g,material);
-    spare=new THREE.InstancedMesh(helmetGeometry(1),kitMaterial(),1);spare.setMatrixAt(0,new THREE.Matrix4().makeScale(.13,.13,.13));propsGroup.add(spare);leases.push(()=>spare.dispose());
+    // QA-only D4 O07 drape: shoulders curve down to front/back and side hems.
+    // One 32-triangle mesh, no texture or extra material. Dimensions are fixture art.
+    const g=new THREE.PlaneGeometry(.9,1,4,4),vertices=g.attributes.position;
+    for(let i=0;i<vertices.count;i++){const x=vertices.getX(i),z=vertices.getY(i);
+      vertices.setXYZ(i,x,1.37-.3*Math.pow(Math.abs(x)/.45,1.6)-.52*Math.pow(Math.abs(z)/.5,1.5),z);}
+    g.computeVertexNormals();poncho=ownMesh(g,material);poncho.name='g5c-poncho';ponchoMesh=poncho;
+    passenger.group.add(poncho);leases.push(()=>{poncho.removeFromParent();ponchoMesh=null;});
+    // This spare uses the geometry, material and measured fit named by D5.
+    // Suppress the actor's automatic copy while this scene lease owns the prop.
+    const wasVisible=fittedHelmet.visible;fittedHelmet.visible=false;
+    spare=new THREE.InstancedMesh(fittedHelmet.geometry,fittedHelmet.material,1);spare.name='g5c-spare-helmet';
+    spare.setMatrixAt(0,new THREE.Matrix4());if(fittedHelmet.instanceColor){const c=new THREE.Color();fittedHelmet.getColorAt(0,c);spare.setColorAt(0,c);}
+    spareHelmet=spare;propsGroup.add(spare);
+    leases.push(()=>{spare.removeFromParent();spare.dispose();spareHelmet=null;headAnchor.visible=false;fittedHelmet.visible=wasVisible;});
     for(const hole of task.potholes){const h=ownMesh(new THREE.CircleGeometry(hole.radiusM,12),material);h.material=material;h.rotation.x=-Math.PI/2;h.position.set(hole.x,2.04,hole.z);h.visible=false;holes.push({hole,mesh:h});}
   } else {
     const dims=spec.props.taxi_meter.dims,caseMaterial=new THREE.MeshLambertMaterial({color:0x16272b});leases.push(()=>caseMaterial.dispose());
@@ -165,8 +181,14 @@ function sceneAcquire(id,spec){ownership.scene++;propsGroup=new THREE.Group();sc
     if(model.boarded){vehicle.mesh.add(passenger.group);const seat=SEAT_POS[id==='taxi'?'car':'motorbike'].seats[id==='taxi'?1:0];
       passenger.group.position.set(seat[0],seat[1]-.86,seat[2]);passenger.group.rotation.set(0,0,0);passenger.ride(true,{type:id==='taxi'?'car':'scooter',passenger:true});}
     else {scene.add(passenger.group);passenger.ride(false);passenger.group.position.set(task.pickup.x+1,2,task.pickup.z);passenger.group.rotation.set(0,0,0);}
-    if(poncho){poncho.visible=model.poncho;const p=passenger.group.getWorldPosition(new THREE.Vector3());poncho.position.copy(p).add(new THREE.Vector3(0,1.1,0));}
-    if(spare){spare.visible=!model.boarded;spare.position.set(model.pose.x+.4,3.1,model.pose.z);}
+    if(poncho)poncho.visible=model.poncho;
+    if(spare){
+      headAnchor.visible=model.helmet;spare.visible=model.phase!=='complete';
+      if(model.helmet){headAnchor.add(spare);spare.position.set(0,0,0);spare.quaternion.identity();spare.scale.set(1,1,1);}
+      else {propsGroup.add(spare);const seat=SEAT_POS.motorbike.seats[0];
+        spare.position.copy(vehicle.mesh.localToWorld(new THREE.Vector3(...seat)));spare.rotation.set(0,vehicle.heading,0);
+        spare.scale.copy(headAnchor.getWorldScale(new THREE.Vector3()));}
+    }
     for(const h of holes)h.mesh.visible=model.potholes.some(p=>p.id===h.hole.id);
     if(meter){const p=vehicle.mesh.localToWorld(new THREE.Vector3(-.25,.95,.7));meter.position.copy(p);meter.rotation.y=vehicle.heading;
       const faceKey=model.quote+':'+model.meterOn;if(faceKey!==quoted){quoted=faceKey;meterContext.fillStyle='#16272b';meterContext.fillRect(0,0,256,80);
@@ -221,6 +243,8 @@ function setBotInput(forward,turn){
     for(const k of ['w','s','a','d'])if(want.has(k)!==held.has(k))document.dispatchEvent(new KeyboardEvent(want.has(k)?'keydown':'keyup',{key:k,bubbles:true}));}
 }
 function cameraUpdate(){if(!vehicle)return;const p=vehicle.pos;
+  if(options.artCloseup){const target=passenger.group.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0,1.15,0));
+    camera.position.copy(target).add(new THREE.Vector3(2.4,1.05,-3.1));camera.lookAt(target);return;}
   if(cameraDesc?.type==='attached'){const q=vehicle.mesh.localToWorld(new THREE.Vector3(-.3,1.05,.25));camera.position.copy(q);camera.lookAt(p.x+Math.sin(vehicle.heading)*20,p.y+1,p.z+Math.cos(vehicle.heading)*20);}
   else {const back=options.jobId==='xe_om'?6.5:8,up=options.jobId==='xe_om'?3.3:4;camera.position.set(p.x-Math.sin(vehicle.heading)*back,p.y+up,p.z-Math.cos(vehicle.heading)*back);camera.lookAt(p.x,p.y+1,p.z);}}
 function animate(now){requestAnimationFrame(animate);if(!api)return;
@@ -231,7 +255,20 @@ function animate(now){requestAnimationFrame(animate);if(!api)return;
 }
 function inspect(){const layout=api.frame.layout,root=api.frame.element,rectangles=[];
   for(const e of root.querySelectorAll('[data-slot],[data-action]'))if(!e.hidden){const r=e.getBoundingClientRect();rectangles.push({id:e.dataset.slot||e.dataset.action,x:r.x,y:r.y,width:r.width,height:r.height,overflow:e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1});}
-  const glass=root.querySelector('.g5c-glass');return {visible:!root.hidden,layout,rectangles,glass:glass?{width:glass.offsetWidth,height:glass.offsetHeight}:null,
+  const glass=root.querySelector('.g5c-glass');
+  const helmetWorld=spareHelmet?.getWorldPosition(new THREE.Vector3()),anchorWorld=headAnchor.getWorldPosition(new THREE.Vector3());
+  const helmet=spareHelmet?{given:sceneModel.helmet,visible:spareHelmet.visible&&passenger.group.visible&&(!sceneModel.helmet||headAnchor.visible),
+    parentIsHeadAnchor:spareHelmet.parent===headAnchor&&headAnchor.parent===passengerHead,distanceM:helmetWorld.distanceTo(anchorWorld),
+    headBoneDistanceM:helmetWorld.distanceTo(passengerHead.getWorldPosition(new THREE.Vector3())),world:helmetWorld.toArray(),headAnchor:anchorWorld.toArray(),
+    fitScale:headAnchor.getWorldScale(new THREE.Vector3()).toArray(),source:table.transportDetails.xe_om.props.helmet_spare.ref}:null;
+  const readStyle=(selector,keys,pseudo)=>{const el=root.querySelector(selector);if(!el)return null;const s=getComputedStyle(el,pseudo);return Object.fromEntries(keys.map(k=>[k,s[k]]));};
+  const meter=root.querySelector('.g5c-meter');
+  const styles={water:readStyle('.g5c-water',['transitionProperty','transitionDuration']),surface:readStyle('.g5c-surface',['transitionProperty','transitionDuration']),
+    drops:readStyle('.g5c-drops',['fontSize','lineHeight','textShadow','color']),meter:readStyle('.g5c-meter',['paddingLeft','backgroundColor']),
+    dot:readStyle('.g5c-meter',['width','height','left','top','transform','backgroundColor','borderWidth','borderColor'],'::before'),
+    running:meter?.dataset.running,meterHeight:meter?.offsetHeight,fillQuiet:getComputedStyle(root).getPropertyValue('--fill-quiet').trim(),alert:getComputedStyle(root).getPropertyValue('--alert').trim()};
+  return {visible:!root.hidden,layout,rectangles,styles,primaryLabel:root.querySelector('[data-action="C1"]').textContent,helmet,poncho:ponchoMesh?{visible:ponchoMesh.visible,parentIsPassenger:ponchoMesh.parent===passenger.group,
+      triangles:ponchoMesh.geometry.index.count/3,vertices:Array.from(ponchoMesh.geometry.attributes.position.array)}:null,glass:glass?{width:glass.offsetWidth,height:glass.offsetHeight}:null,
     font:getComputedStyle(root.querySelector('.g5c-meter')||root).fontFamily,ownership:{...ownership},passenger:passenger.n1Status(),state:api.state,
     camera:cameraDesc,passengerLocal:passenger.group.position.toArray(),passengerOnVehicle:passenger.group.parent===vehicle.mesh,
     routeRendered:!!propsGroup?.getObjectByName('g5c-route-line')?.visible,meterDimensions:propsGroup?.getObjectByName('g5c-taxi-meter')?.geometry.parameters};}

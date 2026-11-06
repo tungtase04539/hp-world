@@ -114,3 +114,62 @@ Stock diagnostic dùng loader CDP trong evidence để tái sử dụng duy nh�
 Checkpoint đã commit `58ade66` lúc00:04UTC (~110phút); fix helper `36089ad` lúc00:14UTC (<125phút). Cả hai có Co-Authored-By đúng yêu cầu. Commit review cuối chỉ gồm tệp allowlisted.
 
 STATUS: NO-GO: seam ride bắt buộc gây lỗi mới ở G5a byte-parity; stock diagnostic thiếu audit, brand toàn repo kế thừa lỗi và browser nguồn cuối chưa được chạy lại
+
+
+## G5cF — vòng sửa cuối (2026-11-06)
+
+BASE của hộp này: `5a71e75938c0853124c949429a4ad4bfe546f5cd` (snapshot G5c). Primer được đọc trước. `jobs/G5c.md` không có trong repo hoặc attachment; dùng yêu cầu G5cF, bản APPROACH/COMMON/D5 đã cung cấp và hợp đồng G5c ở trên, không dựng lại spec thiếu. `SHA256SUMS` đạt; hash từng nguồn ở `/work/evidence/g5cf/input_hashes.json`. Bảng G5a vẫn SHA256 `9cf7f839d1b645f6b4671464f522fc7e26de494b7b4482d0c896fc36c7d41fa6`.
+
+### Thay đổi
+
+1. Stage QA gắn mũ dự phòng vào socket đầu đã fit của N1, socket là con của bone `Head`. Khi `helmet=true`, mũ giữ trên đầu cả trước boarding và khi ngồi đúng `SEAT_POS`; bỏ cách đặt rời giữa xe và khách. `job_props.json` không có `dims` cho `helmet_spare`, mà tham chiếu `D4 helmet_hand (js/helmet.js geometry)`: dùng lại geometry/material và fit N1 của chính nguồn đó, bỏ scale đồng nhất `.13`. Geometry/material dùng chung không bị dispose; mesh riêng được tháo khỏi đầu khi trả scene lease. Không đưa tọa độ/placement của fixture vào product.
+2. Meter taxi có padding trái 18 px; dot 6×6 px, trái 6 px, giữa chiều cao, dịch Y −50%. Khi chạy màu xanh; khi nghỉ nền sáng dịu và viền 1 px tối hơn, không còn đọc liền với số tiền như dấu độ.
+3. Dấu nước tràn dùng 22 px, line-height 1, bóng `0 0 2px var(--fill-quiet)`, giữ `var(--alert)`.
+4. `taxi.css` import `xe_om.css`; glass/water/surface/drops chỉ có một bộ rule. Cả hai mount nhận transition height .3s và transform .2s, tắt theo setting hoặc media reduced-motion. Không tạo stylesheet mới ngoài allowlist.
+5. Nhãn thành “Bật đồng hồ” / “Tắt đồng hồ”. Nút vẫn 56×56 px, cả hai nhãn vừa ở viewport điện thoại 390 px; không sửa frame G5a.
+6. Áo mưa fixture dùng một mesh 32 tam giác, đỉnh uốn qua vai rồi rủ xuống hai bên và trước/sau; theo transform của hành khách. Kích thước `.9×1 m`, cao đỉnh local `1.37 m`, độ rủ `.3/.52 m` là art fixture, không phải thông số gameplay/D5 mới. Không thêm texture/material/draw call so với mesh áo mưa cũ.
+
+Bổ sung regression cho quyền sở hữu chung CSS, nhãn đầy đủ và vòng đời hàm RAF của QA. Test `g5c_ride` đọc đúng BASE vòng sửa (đã có observer), yêu cầu nguyên byte `ride.js` bằng BASE trong trường hợp này; BASE trước observer vẫn chỉ cho phép seam cũ. Hai import dùng query khác nhau để không chia sẻ singleton khi chạy test ngay trong BASE. Không sửa/strip nội dung BASE để làm xanh; không sửa test G5a.
+
+### Kiểm chứng và ảnh
+
+```sh
+node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/v2/g5c_*.test.mjs
+node /work/attach/G5c-in/check_contracts.mjs requires /work/repo
+node /work/attach/G5c-in/check_contracts.mjs provides /work/repo
+HPW_GPU_SLOTS=1 node tools/qa/gpulock.mjs run -- node tools/qa/g5c_shots.mjs --fix-round --out /work/evidence/g5cf/shots
+node tools/ci_brand_grep.mjs
+node tools/waterbfs.mjs
+python3 /work/evidence/g5cf/check_scope.py
+git diff --check
+git diff --name-status 5a71e75938c0853124c949429a4ad4bfe546f5cd
+```
+
+Focused cuối **43/43**, 0 fail/skip/TODO: giữ đủ 41 tên test G5c và thêm hai test. Bộ test cuối trên source BASE: 40 pass/3 fail, đúng shared CSS, nhãn cũ và callback RAF cũ; không thiếu tên test. Log `focused_base_final.txt`, `focused_final.txt`, đối chiếu `focused_compare.json`. Lượt đầu thiếu archive có 3 skip, cùng các lượt setup thất bại, được giữ riêng; không tính chúng là đạt. Provides 5/5, REQUIRES 15/15; waterbfs đủ 5 đích; diff-check và scope đạt. Không chạy lại full client/server cho vòng art/CSS/nhãn này; số full-suite G5c phía trên là lịch sử, không phải kết quả G5cF.
+
+Một Chromium do game-shot sở hữu, qua gpulock; bốn ảnh đã xem, không thêm phiên/ảnh. `shots/shots.json` giữ đo DOM/CSS, các assertion và trace riêng gzip. Viewport portrait vẫn 390×844 để đo thật; bitmap lưu thu về 250×540. Các ảnh còn lại 960×540 và 844×390.
+
+| Ảnh trong `shots/images/` | Nội dung | Mũ → socket đầu | Overlap / gap nhỏ nhất |
+|---|---|---:|---:|
+| `xe-pc-helmet-poncho.png` | Đã đưa mũ/áo mưa, trước boarding, ngày | 0 m | 0 / 8 px |
+| `xe-phone-boarded.png` | Mũ/áo mưa sau boarding, đêm, reduced motion | 0 m | 0 / 8 px |
+| `taxi-phone-idle.png` | Dot nghỉ và nhãn “Bật đồng hồ” | — | 0 / 8 px |
+| `taxi-landscape-running.png` | Dot xanh đang chạy, tay trái, đêm | — | 0 / 8 px |
+
+Assertion chạy ngay sau bước **Đưa mũ**: `given`, `visible`, parent đúng socket thuộc `Head`, khoảng cách world ≤0.15 m. Cả hai lần đo là **0 m**; sau boarding vẫn 0 m. Neo dùng để chấm là socket fit trên đầu của `js/helmet.js`, không phải gốc bone tại chân đầu. Để đối chiếu rõ ràng, JSON cũng ghi `headBoneDistanceM≈0.155539 m` tới gốc bone và scale fit thế giới `[0.111599, 0.112000, 0.140808]`. Caption che một phần đầu ở ảnh PC; ảnh portrait cho thấy mũ đội trên đầu. Quy tắc fitting không bị dịch chỉ để đạt assertion.
+
+Browser xác nhận glass 40×64, font drops 22 px/line-height 22 px, bóng và màu alert của từng theme; transition .3/.2s, cả setting và media reduced-motion đều về 0s. Cả hai nhãn đầy đủ có probe typography tạm trong nút thật 56×56, fits=true; “Bật đồng hồ” xuất hiện sau boarding thật, “Tắt đồng hồ” được test qua arrival trong Node. Probe clone tháo đồng bộ, không đổi state/ảnh chuyến. Mười rendered mount/dispose cycles: mọi lease/DOM/style/owned resource về 0, scene 8 node, vehicle pool 2; memory geometry11/texture4 ổn định. Stage: 0 pageerror, 0 console error, 0 request lỗi; `functionalPass=true`. Đây là art/layout và partial logs, không phải chạy lại bốn chuyến hoàn chỉnh hoặc chứng minh G2 payment/G14 thật.
+
+**Lỗi lượt browser được giữ nguyên:** shooter tổng exit1 / `pass=false`, dù stage đạt. Sau khi resume world, hai callback đang giữ hàm RAF tạm gọi lại global state đã bị xóa, gây `Cannot read properties of undefined (reading 'callbacks')` trong helper. Đã sửa shooter bằng closure còn sống sau resume, chuyển tiếp về RAF gốc và cleanup idempotent. `raf_baseline_reproduction.json` tái hiện lỗi từ đúng source BASE; regression cuối thực thi đúng callback browser, gồm tham chiếu giữ lại và cleanup lần hai, đạt. Sửa cleanup này thực hiện sau khi phiên duy nhất đã đóng: **chưa có browser rerun cho cleanup mới**. Giữ nguyên JSON lỗi, không đổi cờ pass thành xanh. Hash art runtime/CSS/stage trùng thời điểm chụp; `scope.json` ghi riêng delta shooter/test sau ảnh.
+
+World vào game TIER1/SwiftShader, Chromium156, không HTTP404, không request JS/GLB lỗi ở lần cuối; một N1 fetch hủy rồi tải lại thành công được giữ trong log. Stock diag dùng cùng world, nguyên assertions, exit1 do thiếu committed `audit/herokit_keep_v1.json`; subset live không thay cổng này. Không có chứng nhận GPU/perf. Brand gate BASE/cuối cùng một hit kế thừa `js/gfx/profile.js:4`, 77 allowed/0 stale; scan file thay đổi 0 hit. Raw gate logs, source hashes, name-status, scope và self-review nằm trong `/work/evidence/g5cf/`.
+
+### FOLLOWUP / giới hạn còn lại
+
+- **FOLLOWUP — ngoài allowlist:** G5a flag-off parity ở `tests/v2/g5a_frame.test.mjs:127` ghim nguyên byte `js/ride.js` với archive trước seam. Giữ nguyên frame/test/ride; kiểm tra G5cF với BASE đã có seam không giải quyết gate lịch sử này.
+- **FOLLOWUP — ngoài allowlist:** key-hint “E Đưa mũ” của frame G5a vẫn cũ, thấy trong ảnh PC; chủ frame cần cập nhật theo action.
+- Host cần kiểm lại cleanup RAF đã sửa, stock diagnostic khi có audit, brand gate kế thừa và các cổng tích hợp G5g/I1 đã nêu ở báo cáo gốc. Không có yêu cầu thêm vòng hộp.
+
+Sáu mục sửa art/CSS/nhãn đạt kiểm chứng trong phạm vi; chưa nâng kết quả tổng thành GO vì lượt helper thực tế đỏ và các gate kế thừa còn mở. Mọi tệp thay đổi thuộc allowlist G5c; KNOWLEDGE chỉ nối thêm một section.
+
+STATUS: PARTIAL

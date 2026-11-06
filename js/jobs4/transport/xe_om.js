@@ -30,7 +30,7 @@ function styleLease(doc, id) {
 }
 
 const labels = {
-  vi: { 'helmet.give': 'Đưa mũ', 'poncho.give': 'Áo mưa', 'passenger.board': 'Mời lên', 'passenger.alight': 'Trả khách', 'meter.on': 'Bật ĐH', 'meter.off': 'Tắt ĐH' },
+  vi: { 'helmet.give': 'Đưa mũ', 'poncho.give': 'Áo mưa', 'passenger.board': 'Mời lên', 'passenger.alight': 'Trả khách', 'meter.on': 'Bật đồng hồ', 'meter.off': 'Tắt đồng hồ' },
   en: { 'helmet.give': 'Helmet', 'poncho.give': 'Poncho', 'passenger.board': 'Board', 'passenger.alight': 'Alight', 'meter.on': 'Start', 'meter.off': 'Stop' },
 };
 

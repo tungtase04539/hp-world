@@ -98,11 +98,32 @@ test('G5c CSS/stage/shooter regression: scoped D5 words, Saira meter, real trans
   const xe = fs.readFileSync(new URL('css/v2/transport/xe_om.css', root), 'utf8');
   const taxi = fs.readFileSync(new URL('css/v2/transport/taxi.css', root), 'utf8');
   assert.match(xe, /40px/); assert.match(xe, /64px/); assert.match(xe, /reduced/); assert.match(taxi, /font-data/);
+  assert.match(taxi, /^@import "\.\/xe_om\.css";/, 'both mounts load the same glass rules');
+  assert.doesNotMatch(taxi, /\.g5c-(?:glass|water|surface|drops)[^{]*\{/, 'taxi must not fork the shared glass rules');
   assert.doesNotMatch(xe + taxi, /@font-face|https?:|url\(/);
   const frame = fs.readFileSync(new URL('js/jobs4/transport/xe_om.js', root), 'utf8'); assert.match(frame, /createTransportFrame/);
   const shooter = fs.readFileSync(new URL('tools/qa/g5c_shots.mjs', root), 'utf8');
   assert.match(shooter, /\/opt\/box\/game-shot\.mjs/); assert.doesNotMatch(shooter, /chromium\.launch/);
   const stage = fs.readFileSync(new URL('tools/qa/g5c_stage.html', root), 'utf8'); assert.match(stage, /mountXeOm/); assert.match(stage, /mountTaxi/);
+});
+
+test('G5cF QA pause: a retained requestAnimationFrame reference survives world resume and repeated cleanup', () => {
+  const source = fs.readFileSync(new URL('../../tools/qa/g5c_shots.mjs', import.meta.url), 'utf8');
+  // Execute the exact self-contained browser callbacks used by the shooter.
+  const pause = source.match(/function pauseWorldRAF\(\) \{[\s\S]*?\n\}/)?.[0];
+  const resume = source.match(/function resumeWorldRAF\(\) \{[\s\S]*?\n\}/)?.[0];
+  assert.ok(pause && resume, 'reusable pause/resume callbacks required');
+  const callbacks = [], window = { requestAnimationFrame(fn) { assert.equal(this, window); callbacks.push(fn); return callbacks.length; } };
+  const original = window.requestAnimationFrame;
+  const api = new Function('window', pause + '\n' + resume + '\nreturn {pauseWorldRAF, resumeWorldRAF};')(window);
+  api.pauseWorldRAF(); const retained = window.requestAnimationFrame;
+  const second = () => {}, first = () => retained(second);
+  assert.equal(retained(first), 0); assert.equal(callbacks.length, 0);
+  api.resumeWorldRAF();
+  assert.equal(window.requestAnimationFrame, original); assert.equal(window.__g5cPausedRAF, undefined);
+  assert.deepEqual(callbacks, [first]);
+  assert.doesNotThrow(() => callbacks[0]()); assert.deepEqual(callbacks, [first, second]);
+  api.resumeWorldRAF(); assert.equal(callbacks.length, 2, 'cleanup does not schedule a callback twice');
 });
 
  test('G5c capture regression: 2000-event bound and emitter failure stop completion without silently trimming evidence', async () => {
@@ -184,6 +205,23 @@ test('G5c booking HUD regression: pre-booked taxi keeps customer want and mood w
     } finally { api.dispose(); }
     assert.deepEqual(s.ownership, { controls: 0, camera: 0, scene: 0, bounds: 0 });
   }
+});
+
+test('G5cF taxi labels: full Vietnamese meter actions survive boarding and arrival on the phone frame', async () => {
+  const s = setup('taxi'), api = await mount(s, 'taxi');
+  const label = () => api.frame.element.children.flatMap(function walk(e) { return [e, ...e.children.flatMap(walk)]; }).find(e => e.dataset.action === 'C1').textContent;
+  try {
+    s.clock(503); api.update(); s.clock(1203); s.action();
+    assert.equal(label(), 'Bật đồng hồ');
+    s.clock(2101); s.action();
+    // Realistic test observations along the stored 2 km route, ending stopped.
+    for (let i = 1; i <= 400; i++) { s.clock(2101 + i * 1003); s.move({ z: i * 5, v: i === 400 ? 0 : 5 / 1.003 }); api.update(); }
+    s.clock(405001); api.update();
+    assert.equal(label(), 'Tắt đồng hồ');
+    const l = api.resize({ width: 390, height: 844 });
+    assert.ok(l.actions.C1.width >= 48 && l.actions.C1.height >= 48);
+    assert.equal(api.state.error, null);
+  } finally { api.dispose(); }
 });
 
 test('G5c finish-context regression: mount forwards explicit trusted context to the real three-argument validator', async () => {
