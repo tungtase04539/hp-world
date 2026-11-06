@@ -1,0 +1,5 @@
+{
+  "token": {"id":"wall.plaster_paint","class":"wall","albedo_srgb":{"dark":"#808080","typ":"#C0C0C0","light":"#E0E0E0"},"albedo_lum_linear":{"dark":0.21586,"typ":0.52712,"light":0.74540},"roughness":[0.78,0.92],"metalness":0,"normalStrength":0.6,"wet":{"dark":0.72,"rough":0.55,"puddle":false,"porous":0.7},"texelsPerMetre_T3":256,"tileMetres":2},
+  "wet": {"id":"plaster_painted","porosity":0.55,"albedoWetMul":0.72,"satWetMul":1.07,"roughDryTypical":0.9,"roughWet":0.55,"dryTimeMul":1.2,"puddles":false},
+  "material": {"id":"wall_plaster_fixture_a","class":"wall.plaster","family":"wall_plaster_fixture","variant":"a","tileM":2,"tiling":true,"tint":true,"tokens":{"metal":0},"lite":256}
+}
