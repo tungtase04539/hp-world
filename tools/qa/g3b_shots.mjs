@@ -20,6 +20,34 @@ let helperExit = null; child.on('exit', (code, signal) => { helperExit = { code,
 const report = { command: ['node', ...helperArgs], browserSessions: 1, shots: [], budgets: {}, errors: [], httpErrors: [], failedRequests: [],
   limitations: ['CPU SwiftShader proves behavior and counts; H1 owns real GPU timing.', 'G14 kit-port double in a labelled test stage; real G14 integration belongs to G3h.'] };
 let browser, page, cdp, attached = false;
+async function checkLayout(name) {
+  const layout = await page.evaluate(() => {
+    const frame = document.querySelector('.pc-stevedore'), bounds = frame.getBoundingClientRect();
+    const selectors = ['.pc-stevedore-manifest', '.pc-port-gauges', '.pc-port-hint', '.pc-stevedore-ghost',
+      '.pc-stevedore-stick', '.pc-stevedore-fork-slider', '.pc-port-step', '.pc-port-feedback', 'button'];
+    const boxes = [...frame.querySelectorAll(selectors.join(','))].filter(e => e.getClientRects().length).map(e => {
+      const r = e.getBoundingClientRect();
+      return { name: e.dataset.stevedoreAction ?? e.className ?? e.textContent, x: r.x, y: r.y, width: r.width, height: r.height,
+        target: e.matches('button,input,.pc-stevedore-stick'), panel: e.matches('.pc-port-gauges'),
+        overflow: e.matches('.pc-port-gauges') && (e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1) };
+    });
+    return { bounds: { x: bounds.x, y: bounds.y, width: bounds.width, height: bounds.height }, boxes };
+  });
+  const problems = [], epsilon = .5, b = layout.bounds;
+  for (const a of layout.boxes) {
+    if (a.target && (a.width < 44 || a.height < 44)) problems.push('small_target:' + a.name);
+    if (a.x < b.x - epsilon || a.y < b.y - epsilon || a.x + a.width > b.x + b.width + epsilon || a.y + a.height > b.y + b.height + epsilon || a.overflow) problems.push('clipped:' + a.name);
+  }
+  for (let i = 0; i < layout.boxes.length; i++) for (let j = i + 1; j < layout.boxes.length; j++) {
+    const a = layout.boxes[i], b = layout.boxes[j];
+    if (Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x) > epsilon &&
+        Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y) > epsilon) problems.push('overlap:' + a.name + ':' + b.name);
+  }
+  const result = { name, ...layout, problems, pass: problems.length === 0 };
+  report.layouts ??= []; report.layouts.push(result); save('layout-checks.json', report.layouts);
+  if (problems.length) throw Error(name + ': ' + problems.join(', '));
+  return result;
+}
 function compact(s) {
   return { ...s, recorded: undefined, state: s.state ? { actor: s.state.actor, carrying: s.state.carrying, forkY: s.state.forkY, phiDeg: s.state.phiDeg,
     drops: s.state.drops, pieces: s.state.pieces.map(p => ({ id: p.id, status: p.status, position: p.position, owner: p.owner, coverage: p.coverage })),
@@ -76,7 +104,8 @@ try {
     { name: 'foreman', width: 1280, height: 720, rank: 'tho_ca', profile: 'T1', mode: 'before_finish' },
     { name: 'chu-active', width: 1280, height: 720, rank: 'chu', profile: 'T1', night: true, mode: 'before_finish' },
     { name: 't0-landscape', width: 844, height: 390, rank: 'tho', profile: 'T0', rain: true, night: true, reduced: true, mode: 'aligned', piece: 0 },
-    { name: 't0-foreman-portrait', width: 390, height: 844, rank: 'tho_ca', profile: 'T0', rain: true, mode: 'before_finish' }
+    { name: 't0-foreman-portrait', width: 390, height: 844, rank: 'tho_ca', profile: 'T0', rain: true, mode: 'before_finish' },
+    { name: 't0-foreman-landscape', width: 844, height: 390, rank: 'tho_ca', profile: 'T0', mode: 'before_finish' }
   ];
   for (const c of cases) {
     await page.setViewportSize({ width: c.width, height: c.height }); await page.emulateMedia({ reducedMotion: c.reduced ? 'reduce' : 'no-preference' });
@@ -84,22 +113,28 @@ try {
     const s = await page.evaluate(c => window.g3bQA.drive(c), c);
     await page.screenshot({ path: path.join(out, c.name + '.png'), timeout: 60000 });
     report.shots.push({ name: c.name, viewport: [c.width, c.height], ...compact(s) });
+    await checkLayout(c.name);
     if (s.state?.flags.length) throw Error(c.name + ': state flags ' + s.state.flags);
   }
   // A trusted browser touch sequence, including OS-style touchCancel → pointercancel.
-  await page.setViewportSize({ width: 390, height: 844 }); await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.evaluate(() => window.g3bQA.setup({ rank: 'hoc_viec', profile: 'T1' }));
+  for (const [width, height, suffix] of [[390, 844, 'portrait'], [844, 390, 'landscape'], [1280, 720, 'pc']]) {
+  await page.setViewportSize({ width, height }); await page.emulateMedia({ reducedMotion: 'reduce' });
+  // Foreman includes all action buttons, helper assignments and the fork slider.
+  await page.evaluate(() => window.g3bQA.setup({ rank: 'tho_ca', profile: 'T1' }));
   await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 });
   const rect = await page.locator('[data-stevedore-action=lift]').boundingBox();
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 }] });
   const holding = await page.evaluate(() => window.g3bQA.advance(1000));
-  await page.screenshot({ path: path.join(out, 'touch-hold.png'), timeout: 60000 });
+  await page.screenshot({ path: path.join(out, 'touch-hold-' + suffix + '.png'), timeout: 60000 });
+  await checkLayout('touch-hold-' + suffix);
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });
   const cancelled = await page.evaluate(() => window.g3bQA.advance(250));
-  await page.screenshot({ path: path.join(out, 'touch-cancel.png'), timeout: 60000 });
-  report.shots.push({ name: 'touch-hold', viewport: [390, 844], ...compact(holding) }, { name: 'touch-cancel', viewport: [390, 844], ...compact(cancelled) });
+  await page.screenshot({ path: path.join(out, 'touch-cancel-' + suffix + '.png'), timeout: 60000 });
+  await checkLayout('touch-cancel-' + suffix);
+  report.shots.push({ name: 'touch-hold-' + suffix, viewport: [width, height], ...compact(holding) }, { name: 'touch-cancel-' + suffix, viewport: [width, height], ...compact(cancelled) });
   if (!holding.state.carrying || cancelled.state.carrying || cancelled.held.length || cancelled.state.pieces.some(p => p.status === 'placed')) throw Error('touch cancellation failed');
   await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: false });
+  }
   for (const profile of ['T3', 'T2', 'T2M', 'T1', 'T0']) {
     await page.setViewportSize({ width: 844, height: 390 });
     await page.evaluate(profile => window.g3bQA.setup({ rank: 'tho_ca', profile }), profile);
@@ -109,9 +144,15 @@ try {
   await page.evaluate(() => window.g3bQA.setup({ rank: 'hoc_viec', profile: 'T0' }));
   const completed = await page.evaluate(() => window.g3bQA.drive({ mode: 'complete' })); report.completion = compact(completed);
   if (!completed.disposed || completed.results !== 1 || !completed.estimate.valid || Object.values(completed.leaseCounts).some(n => n !== 0)) throw Error('completion cleanup failed');
+  for (const profile of ['T2', 'T3']) {
+    await page.setViewportSize({ width: 960, height: 540 });
+    const appearance = await page.evaluate(profile => window.g3bQA.appearance(profile), profile);
+    await page.screenshot({ path: path.join(out, 'cargo-' + profile.toLowerCase() + '.png'), timeout: 60000 });
+    report.shots.push({ name: 'cargo-' + profile.toLowerCase(), viewport: [960, 540], ...appearance });
+  }
   await page.evaluate(() => window.g3bQA.cleanup());
   report.finalCssLinks = await page.locator('link[data-port-css]').count();
-  for (const shot of report.shots) for (const target of shot.targets) if (target.width < 44 || target.height < 44) throw Error('small target: ' + shot.name + ':' + target.label);
+  for (const shot of report.shots) for (const target of shot.targets ?? []) if (target.width < 44 || target.height < 44) throw Error('small target: ' + shot.name + ':' + target.label);
   // Let the installed helper finish in this same page/session. Its world tier/entry
   // were captured before navigation; complete world resource/diag data is saved above.
   save('qa-summary.json', report);
