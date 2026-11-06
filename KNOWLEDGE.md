@@ -2182,6 +2182,12 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     Chrome chụp ảnh của bước soát nghệ thuật (Playwright ~2 GB) + Edge của chủ dự án (~3,3 GB) làm laptop còn 2,9 GB ⇒ G0cT/P0_G15a chờ 70 phút.
     NEED_MB việc Codex nhỏ (không chạy test nặng) đặt 2000–3000, đừng ước dư. (c) SPEC_R1 NO-GO hợp lệ (chờ XB8/XB2 sau X0eF, Gate C, vị trí
     D10/XD7) ⇒ ghi `SPEC_PARKED R1`, R1a–e .job.hold giữ, chưa viết APPROACH để đỡ token.
+39. **Việc host xong mà thiếu STATUS ⇒ việc tiếp nối nhầm** (06/11 14:13): hostq chỉ đọc STATUS ở `jobs-out/<ID>/<ID>_REPORT.md`; đặc tả P0_G15a
+    (Claude viết) bảo đặt STATUS ở tin nhắn cuối ⇒ `HOSTQ_DONE P0_G15a rc=0` không STATUS ⇒ advwatch coi là bị ngắt, mở P0_G15ac (chạy lại P0
+    trên thư mục đính kèm đã gửi đi) rồi P0_G15acc. Đã dừng đúng PID sau ~1 phút (SHA256SUMS của G15a-in vẫn khớp), huỷ acc, gỡ worktree.
+    Sửa gốc: hostq lấy STATUS thêm từ `wt/<ID>/docs/<ID>_REPORT.md` rồi dòng STATUS cuối của log việc (thử trên log P0 thật ⇒ GO). Đặc tả việc
+    host Claude tự viết: luôn ghi báo cáo `jobs-out/<ID>/<ID>_REPORT.md` có dòng STATUS (như SPEC_COMMON). Khởi động lại hostq: chỉ giết vòng
+    chính (PID cha), giữ các vỏ con đang chạy việc.
 
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
