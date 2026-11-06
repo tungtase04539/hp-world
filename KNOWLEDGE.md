@@ -2135,6 +2135,8 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     `MEM_FLOOR_MB = 6656` trong `phaseD/specq.mjs` (chừa ~500 MB cho repo lớn dần) + test; `phaseD/box/memfloor.mjs` (laptop) và
     `memfloor_vps.sh` (hai VPS) nâng mọi việc chưa chạy; RULES_SPEC ghi 6656m. Quét cả loại: việc chỉ lite (cần ≈ /work + 4 GB) và chỉ deps
     (≈ /work + 3 GB) đều còn dư. Khi repo vượt ~1,5 GB /work: nâng sàn lần nữa (box_codex báo rõ số MB cần trong log rc=2).
+    09:50 lại một việc FU 6g (bộ soát LLM tự viết việc FU, không qua specq) ⇒ chốt sàn ở RANH GIỚI GỬI: vpssync*.sh sed --memory/NEED_MB
+    ngay trước khi gửi, phủ mọi nguồn sinh việc (specq, bộ soát, thao tác tay, overflow).
 
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
