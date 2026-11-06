@@ -1,6 +1,6 @@
 # G15a — dữ liệu phố và lịch dùng chung
 
-Trạng thái 06/11/2026: **PARTIAL, chưa được nối G15b/c/d vào dữ liệu thật**. API và bộ sinh đã có; cổng đặt vật dừng trước mọi lần ghi vì `obj.bench.k6.02` chạm nhà hiện tại và `stop.k3.ho_tam_bac` cách nút đồ thị bậc 3 chỉ 9,825747 m. Host phải chạy lại P0 trên E3b, giữ 23 điểm dừng / 151 object, cập nhật input/pin rồi chạy lại. Không dời tọa độ trong hộp. Báo cáo: [G15a_REPORT.md](../G15a_REPORT.md).
+Trạng thái 06/11/2026 sau **G15aFU: GO cho dữ liệu và API thuần G15a**. Host đã sửa hai ID trong P0: `obj.bench.k6.02` ở (483.91,-852.11), yaw .22; halt `stop.k3.ho_tam_bac` ở (-748.71,220.59). Bộ sinh kiểm lại hình học hiện tại, đạt 0 vi phạm rồi xuất đủ 23 điểm dừng / 151 object và BENCHES_V2. Hai lần sinh cùng `--check` giữ nguyên byte của cả bảy output. G15b/c/d có thể dùng các bảng đã commit qua hợp đồng dưới đây; wiring sản phẩm vẫn thuộc I1. Bằng chứng PARTIAL của G15a ban đầu và kết quả follow-up nằm trong [G15a_REPORT.md](../G15a_REPORT.md).
 
 ## Ranh giới API
 
@@ -25,9 +25,9 @@ Các helper lịch `busPlan`, `ferryPlan` trả bản phân tích `{ok:true,…}
 
 `geo.js` có `pathMeasure(path) -> {path,cumM,lengthM}`, `pathPoint(measure,arcM,closed=true) -> {x,z,yaw}`, `projectPath(measure,x,z) -> {x,z,distanceM,arcM,segmentIndex}`, `offsetDrivePath(path,halfWidths,miterLimitM=2)`, `normalizeDrivePath(path,stops)`, `insideBox(box,x,z)`, `localPoint(pose,dx,dz)`, `frozenCopy`, `validNow`, `mod`. Path dùng cặp `[x,z]`, box dùng `{c:[x,z],u:[ux,uz],hu,hn,n?}`; u được chuẩn hóa khi thử điểm trong box.
 
-## Schema dữ liệu được sinh sau khi P0 đạt
+## Schema dữ liệu đã xuất qua G15aFU
 
-Các file dưới đây **chưa được xuất ở lượt bị chặn này**. Đây là schema bộ sinh triển khai để host tái chạy; không dùng bảng trống của G0 làm dữ liệu đã đạt.
+Các file dưới đây đã được xuất từ gói P0 sửa bởi host và kiểm lại trên map/graph của dispatch. Giữ nguyên metadata, tên, fare, target và quy tắc G0; chỉ thay các trường tọa độ/route/variants được giao.
 
 `transit.json`: chỉ thay `routes[].stops`, `positions`, `ferry.route`, `ferry.pos`. Giữ G0 version/owner/schema/rowOwners, tên tuyến, fare, headway 30, stopTarget 24 xấp xỉ và ownerReview. Positions là đúng 23 bus_stop +2 ferry_pier, lấy nguyên `transit_rows.json`. Route/pos đò chỉ lấy A. Các tên hành trình đã sửa của D7 nằm ở `transit_geo.routes[].name`, gồm Ga – Sân Lạch Tray.
 
@@ -84,7 +84,7 @@ Request key `w15:<kind>:<objectId>:<reqId>`: proof audit tính mọi target mua 
 
 ## Ghế, tái sinh và điểm dừng bắt buộc
 
-`generatedBenches` chỉ thêm block `// <g15:benches>` … `// </g15:benches>`: BENCHES_V2 =16 gốc +44 stone +22 tea, giữ indices 0..15, STONE/TEA và frozen row/seat identities. Chỉ benchSeatWorld/nearestBench đổi đọc sang activeBenches. setBenchesV2 dùng `on===true`, mặc định false. Block thật đang bị chặn; test dùng fixture độc lập chứng minh 82, idempotence, 200 điểm và malformed/boundary mà không đưa tọa độ vi phạm vào runtime. Không sửa `js/benches.js` hay đường legacy client sitAt.
+`generatedBenches` chỉ thêm block `// <g15:benches>` … `// </g15:benches>`: BENCHES_V2 =16 gốc +44 stone +22 tea, giữ indices 0..15, STONE/TEA và frozen row/seat identities. Chỉ benchSeatWorld/nearestBench đổi đọc sang activeBenches. setBenchesV2 dùng `on===true`, mặc định false. Block thật đã commit; 16 hàng gốc giữ nguyên byte. `tests/v2/g15a_published.test.mjs` đọc output đã commit, đối chiếu cả 66 site mới với objects.positions, kiểm bật/tắt và deep-equal 200 mẫu BASE trong fixture JSON. Fixture sinh từ BASE trước khi publish; test không cần attachment hay lịch sử Git. Các test G15a cũ vẫn kiểm idempotence, malformed/boundary và frozen identities. Không sửa `js/benches.js` hay đường legacy client sitAt.
 
 ```bash
 node tools/v2/gen_world_rows.mjs --input /work/attach/G15a-in/d7
@@ -93,8 +93,12 @@ node tools/v2/gen_world_rows.mjs --input /work/attach/G15a-in/d7 --check
 node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/v2/g15a_*.test.mjs
 ```
 
-Input mặc định đúng `/work/attach/G15a-in/d7`; --input cho phép thay gói đã pin. `--report /work/evidence/g15a/<name>.json` ghi audit riêng; lệnh --check thông thường chỉ đọc và byte-compare. Bộ sinh nạp module repo hiện tại qua local adapter, chỉ nhập các rule D7 thuần; không chạy host noibo.mjs/gen_d7.mjs, không đọc cache làm hình học dispatch. Mọi validation chạy trước lần ghi đầu; phát hiện vi phạm xuất IDs + STOP, không xuất từng phần. Chỉ khi đạt mới sửa đúng fields/files được giao và đúng năm placeholder assertions. Hai lần chạy thường trên input hiện tại dừng giống hệt nhau; đó là bằng chứng tái lập lỗi, **không phải** chứng nhận sinh dữ liệu thành công.
+Input mặc định đúng `/work/attach/G15a-in/d7`; --input cho phép thay gói đã pin. `--report /work/evidence/g15afu/<name>.json` ghi audit riêng; lệnh --check thông thường chỉ đọc và byte-compare. Bộ sinh nạp module repo hiện tại qua local adapter, chỉ nhập các rule D7 thuần; không chạy host noibo.mjs/gen_d7.mjs, không đọc cache làm hình học dispatch. Mọi validation chạy trước lần ghi đầu; phát hiện vi phạm xuất IDs + STOP, không xuất từng phần. Chỉ khi đạt mới sửa đúng fields/files được giao và đúng năm placeholder assertions. G15aFU chạy hai lần PASS với 0 vi phạm; lần hai không ghi thay đổi, --check sạch. SHA-256 cả bảy output giữ nguyên qua hai lần sinh và check; audit phạm vi trường nằm tại `/work/evidence/g15afu/publication_audit.json`.
+
+Test output thật kiểm đủ 151 hàng theo kind 52/30/20/10/8/4/2/1/23/1, 23 stop duy nhất, 25 transit positions và memberships 9/8/7. Halt lệch drivePath tối đa 0,005602572 m; khoảng cách nhỏ nhất của halt nguồn tới node degree>=3 là 22,005129267 m, của vị trí dwell thực là 22,005806487 m. Cruise tuyến 01/02/03 lần lượt 7,497899547 / 6,905009949 / 6,391216202 m/s. Diagnostic 24 giờ game đọc output thật kiểm 24.412 mẫu, mọi cửa departure, wrap và đò A; không phải phép đo hiệu năng.
 
 STOP gồm sai pin/count/kind/legacy row; khác path/way hiện tại hoặc chiều trái phép/U-turn; halt >1 m; halt cách node degree>=3 dưới22 m; cruise sai/segment không đủ ramp; footprint trong nhà/landmark/nước/lòng đường+0.25, lối đi <1.2 m, overlap/front/stop/ferry/hotspot và spacing 25/60/70/140/300 m sai; movement/disc/water không hợp lệ. Legacy 16 không bị áp lại phép chọn mới; water deck/gangway/bay decal giữ đúng loại bề mặt riêng. Không dùng việc fail làm lý do xóa hàng hay dời vật.
 
-Owner/I1 còn cần: P0 sửa hai ID nêu trên trên map E3b; duyệt split/default tương tác nếu muốn đổi; nối các port b/c và flag seating sau khi data gate xanh. Sự khác nhau giữa headline target và số legacy phải giữ nguyên. Không có wiring boot/network, migration230, geometry bus/đò, art, map hay copy UI thuộc gói này.
+P0 đã đóng hai lỗi đặt vật bằng sửa nguồn từ host, không dời hàng trong hộp. Owner/I1 còn cần duyệt split/default tương tác nếu muốn đổi; nối các port b/c và flag seating. Sự khác nhau giữa headline target và số legacy phải giữ nguyên. Không có wiring boot/network, migration230, geometry bus/đò, art, map hay copy UI thuộc gói này.
+
+STATUS: GO
