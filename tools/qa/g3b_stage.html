@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>G3b · Sân kiểm thử bốc xếp</title>
+<style>
+  html,body{margin:0;width:100%;height:100%;font-family:sans-serif;background:#e8dfcb;color:#243b40;overflow:hidden}
+  #qa-label{height:36px;box-sizing:border-box;padding:8px 12px;font-size:12px;background:#243b40;color:#fff6e6}
+  #host{height:calc(100% - 36px);width:100%}.qa-frame{display:flex;flex-direction:column}.qa-title{font-size:16px;margin:0 0 4px}
+  .qa-frame>footer{height:44px;flex-shrink:0}.qa-frame>footer button{background:transparent;color:inherit;border:1px solid currentColor;border-radius:6px}
+  .qa-frame header{display:flex;gap:12px;justify-content:space-between;font-size:12px}.qa-frame .pc-port-body{height:auto}
+  .qa-frame .pc-port-header{font-size:12px}.qa-frame .pc-port-header span{padding:4px}.qa-frame .pc-port-header [role=progressbar]{min-width:120px}
+</style>
+<script type="importmap">{"imports":{"three":"/lib/three.module.js","three/addons/":"/lib/jsm/"}}</script>
+<div id="qa-label">SÂN KIỂM THỬ G3b · D5 · cổng G14 giả lập cho QA · không nối game</div><main id="host"></main>
+<script type="module">
+import * as THREE from 'three';
+import { mountStevedore } from '/js/jobs4/port/stevedore.js';
+import { stevedorePlugin } from '/js/shared/v2/jobs/port/stevedore.js';
+import { PORT_DESIGN } from '/js/shared/v2/jobs/port/design.js';
+const [jobs, fixtures] = await Promise.all([fetch('/content/v2/jobs.json').then(r=>r.json()),fetch('/tests/v2/fixtures/g3b_traces.json').then(r=>r.json())]);
+const hostRoot=document.getElementById('host');
+const el=(tag,text='')=>{const e=document.createElement(tag);e.textContent=text;return e};
+const kit={ensureCss(){},render:{
+ ShiftTimer(p){const e=el('span');e.dataset.component='timer';kit.update(e,p);return e},
+ QualityMeter(p){const e=el('span');e.dataset.component='quality';e.setAttribute('role','progressbar');kit.update(e,p);return e},
+ MiniGameFrame({title,header,body}){const e=el('section');e.className='qa-frame';e.dataset.component='frame';const h=el('h2',title);h.className='qa-title';const foot=el('footer'),leave=el('button','Bỏ ca · Esc');leave.dataset.action='leave';foot.append(leave);e.append(h,header,body,foot);return e}
+},update(e,p){if(e.dataset.component==='timer')e.textContent=`${Math.ceil(p.remainingS)}s còn lại`;else if(e.dataset.component==='quality'){e.textContent=`${p.label} · ${p.quality.toFixed(2)}`;e.setAttribute('aria-valuenow',p.quality)}else e.querySelector('h2').textContent=p.title}};
+let current, mount, renderer, scene, camera, task, clockMs=200, keys={}, index=0, leaseCounts;
+let lastDisposed=null, results=[], cancels=[], cameraPreset=null;
+const key=(type,code)=>window.dispatchEvent(new KeyboardEvent(type,{code,key:code==='Space'?' ':code,bubbles:true,cancelable:true}));
+function render(){if(!renderer)return;renderer.info.reset();renderer.render(scene,camera)}
+function resize(){if(!mount||mount.snapshot().disposed)return;mount.resize({width:hostRoot.clientWidth,height:hostRoot.clientHeight});camera.aspect=hostRoot.clientWidth/hostRoot.clientHeight;camera.updateProjectionMatrix();renderer.setSize(Math.min(960,hostRoot.clientWidth),Math.min(540,hostRoot.clientHeight),false);render()}
+function cleanup(){if(mount){mount.dispose();lastDisposed={...mount.snapshot(),state:undefined,recorder:undefined,links:document.querySelectorAll('link[data-port-css]').length,leaseCounts:{...leaseCounts}}}if(renderer){renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove()}mount=renderer=scene=camera=null;hostRoot.replaceChildren()}
+function cameraPosition(preset){
+ const s=mount?.snapshot().state, p=s?.pieces.find(p=>p.id===s.carrying), override=task.forklift?PORT_DESIGN.jobs.boc_xep.camera.forklift.override:null;
+ const place=preset?.id==='cam.place_top', d=place?PORT_DESIGN.frame.cameras['cam.place_top']:PORT_DESIGN.frame.cameras['cam.follow_work'];
+ const target=place&&p?{x:p.slot.x,y:p.slot.y+.3,z:p.slot.z}:{x:s?.actor.x??task.start.x,y:.5,z:s?.actor.z??task.start.z};
+ const dist=place?d.distM:override?.distM??d.distM, height=place?dist*Math.sin(42*Math.PI/180):override?.heightM??d.heightM;
+ camera.fov=d.fovV;camera.position.set(target.x+dist*.65,target.y+height,target.z+dist);camera.lookAt(target.x,target.y,target.z);camera.updateProjectionMatrix();
+}
+function setup({rank='hoc_viec',role='to_truong',profile='T1',band='perfect',rain=false,night=false}={}){
+ cleanup();current=fixtures.ordinary.find(f=>f.rank===rank&&f.ctx.role===role&&f.name.includes('_'+band+'_')&&!f.drop);
+ if(!current)throw Error('fixture_not_found');clockMs=200;index=0;keys={};results=[];cancels=[];cameraPreset=null;
+ task=stevedorePlugin.makeTask(current.seed,rank,{jobsTable:jobs,...current.ctx,weather:rain?{rain:1}:{},gameHour:night?21:12});
+ leaseCounts={input:0,camera:0,hook:0};
+ scene=new THREE.Scene();scene.background=new THREE.Color(night?'#182b32':'#d7d1bf');scene.add(new THREE.HemisphereLight(0xfff1d2,0x4d6664,night?1.8:2.4));
+ const sun=new THREE.DirectionalLight(0xfff2dc,night?.8:2);sun.position.set(4,9,3);scene.add(sun);
+ camera=new THREE.PerspectiveCamera(50,1,.05,200);
+ renderer=new THREE.WebGLRenderer({antialias:false,alpha:false});renderer.setPixelRatio(1);renderer.outputColorSpace=THREE.SRGBColorSpace;
+ const node=renderer.domElement;
+ const input={acquire(){leaseCounts.input++;return{release(){leaseCounts.input--},releaseHolds(){}}}},cameraPort={acquire(){leaseCounts.camera++;return{release(){leaseCounts.camera--},resize(){}}}};
+ mount=mountStevedore({enabled:true,root:hostRoot,kit,task,scene,profile,input,camera:cameraPort,clock:{nowMs:()=>clockMs},
+ host:{submit:{shiftId:'qa_g3b',taskId:task.id,revision:1,reqId:'stage'},result:r=>results.push(r),cancel:r=>cancels.push(r),camera:{enter(){leaseCounts.hook++;return()=>leaseCounts.hook--},setPreset(p){cameraPreset=p}},actor:{update(){}}}});
+ hostRoot.querySelector('[data-port-slot=stage]').prepend(node);cameraPosition(cameraPreset);resize();return snapshot();
+}
+const button=name=>hostRoot.querySelector(`[data-stevedore-action="${name}"]`);
+function driveOne(e){clockMs=e.atMs;mount.update();const p=e.payload,stage=hostRoot.querySelector('[data-port-slot=stage]');
+ if(e.kind==='kd')button('lift').dispatchEvent(new PointerEvent('pointerdown',{pointerId:1,bubbles:true,cancelable:true}));
+ else if(e.kind==='ku')button('lift').dispatchEvent(new PointerEvent('pointerup',{pointerId:1,bubbles:true,cancelable:true}));
+ else if(e.kind==='ax'){
+  if(!p.v){key('keyup',keys[p.c]);delete keys[p.c]}else{const code=p.c==='move_x'?p.v>0?'KeyD':'KeyA':p.c==='move_z'?p.v>0?'KeyS':'KeyW':p.c==='fork'?p.v>0?'KeyR':'KeyF':p.v>0?'ArrowRight':'ArrowLeft';keys[p.c]=code;key('keydown',code)}
+ }else if(e.kind==='pt'){
+  const r=stage.getBoundingClientRect(),x=r.left+r.width*.75,y=r.top+r.height*.5;
+  for(const [type,dx,dy] of [['pointerdown',0,0],['pointermove',p.x,p.y],['pointerup',p.x,p.y]])stage.dispatchEvent(new PointerEvent(type,{pointerId:2,clientX:x+dx,clientY:y+dy,bubbles:true,cancelable:true}));
+ }else if(e.kind==='tap')button(p.c==='assign'?'assign_'+p.id[0]:p.c==='rotate'?'rotate_'+p.id:p.c).click();
+ if(!mount.snapshot().disposed){mount.update();cameraPosition(cameraPreset);render()}
+}
+function drive({mode='carrying',piece=0}={}){
+ const target=task.pieces.filter(p=>p.owner==='self')[piece];
+ while(index<current.events.length){const e=current.events[index];
+  if(mode==='aligned'&&e.kind==='ku'&&mount.snapshot().state.carrying===target.id){clockMs=e.atMs;mount.update();cameraPosition(cameraPreset);render();return snapshot()}
+  if(mode==='before_finish'&&e.kind==='tap'&&e.payload.c==='finish'){clockMs=e.atMs;mount.update();cameraPosition(cameraPreset);render();return snapshot()}
+  driveOne(e);index++;const s=mount.snapshot().state;
+  if(mode==='carrying'&&s.carrying===target.id){cameraPosition(cameraPreset);render();return snapshot()}
+  if(mode==='placed'&&s.pieces.find(p=>p.id===target.id).status==='placed'){cameraPosition(cameraPreset);render();return snapshot()}
+ }
+ return snapshot();
+}
+function touchCancel(){const b=button('lift');b.dispatchEvent(new PointerEvent('pointercancel',{pointerId:1,bubbles:true,cancelable:true}));clockMs+=200;mount.update();render();return snapshot()}
+function snapshot(){const s=mount?.snapshot(), gl=renderer?.getContext(), debug=gl?.getExtension('WEBGL_debug_renderer_info');
+ return {task:task?{rank:task.rank,role:task.role,route:task.route,gameHour:task.gameHour,profile:hostRoot.querySelector('.pc-port')?.dataset.profile}:null,
+ state:s?.state,recorded:s?.recorder.events,held:s?.recorder.held,disposed:s?.disposed,budgets:s?.budgets,caughtUp:s?.caughtUp,
+ estimate:results.at(-1)?.estimate,results:results.length,cancels:[...cancels],leaseCounts:{...leaseCounts},cameraPreset:cameraPreset?.id,
+ draw:renderer?{...renderer.info.render,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,baseEnvironmentLights:2}:null,
+ renderer:gl?{vendor:debug?gl.getParameter(debug.UNMASKED_VENDOR_WEBGL):null,gpu:debug?gl.getParameter(debug.UNMASKED_RENDERER_WEBGL):null}:null,
+ layout:hostRoot.querySelector('.pc-port')?.dataset.layout,motion:hostRoot.querySelector('.pc-port')?.dataset.motion,
+ targets:[...hostRoot.querySelectorAll('button')].filter(b=>!b.hidden&&b.getClientRects().length).map(b=>{const r=b.getBoundingClientRect();return{label:b.textContent,width:r.width,height:r.height,x:r.x,y:r.y}}),lastDisposed};
+}
+window.g3bQA={setup,drive,touchCancel,snapshot,cleanup,resize,advance(ms){clockMs+=ms;mount.update();cameraPosition(cameraPreset);render();return snapshot()},fixtures:fixtures.ordinary.map(f=>f.name)};
+window.addEventListener('resize',resize);window.addEventListener('pagehide',cleanup);setup();
+</script></html>

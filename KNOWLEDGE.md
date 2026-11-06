@@ -11613,3 +11613,12 @@ node --test --test-concurrency=1 --test-reporter=tap "tests/pages/*.test.mjs" "t
 - fixedStep dùng 1/120s, tối đa30 bước/lượt và accumulator0,25s; timeline/event chờ được giữ ngoài accumulator. Khoảng tick nửa mở: input đúng biên vào tick kế. Submit chờ cả caughtUp và queued===0, kể cả release cuối đúng biên ca.
 - Frame chỉ thêm slot D5 quanh cổng render/update G14; kit-port double có props chặt được ghi rõ, không coi là kit thật. CSS lazy/refcount, lease input/camera được giải phóng kể cả lỗi. Props chung chỉ ISO/casting/quay/fender, không cẩu/tàu/xe kéo. Sàn box trên trailer y=1,39m, deck1,33m; socket dùng ISO chính xác. Material factory giữ seam cho I1/XB3, dispose chỉ tài nguyên sở hữu.
 - Budget common được TRỪ trong budget toàn scene của consumer; không cấp thêm quota. H1 kiểm GPU thật; CPU SwiftShader chỉ chứng minh hành vi/số lượng. G6g chờ settlement G3f và mixed tables G3g; G3a không có trả tiền/migration. Kết quả và giới hạn nghiệm thu ở `docs/G3a_REPORT.md`.
+
+## G3b (2026-11-06)
+
+- Plugin bốc xếp ở `js/shared/v2/jobs/port/stevedore.js`; `makeRoleTask` cho ba vai trò thường; `makeStevedoreRoleTask`/`scoreStevedoreRole` chỉ nhận ca tàu. G2 giữ thành viên, tiền và XP. Active chủ dùng cơ chế thợ cả; mưa vào kho.
+- Replay 120 Hz dùng G3a fixedStep và cueProvider; luôn đọc input đã ghi. `createStevedoreReplay`, `replayStevedore`, `stevedorePlacement` phục vụ preview/replay; drop chỉ giảm chất lượng và nhấc lại, không tiền sửa. Đề gắn basis và được sinh lại trước chấm.
+- Ca tàu cần context tin cậy `{shiftId,round,containerIds,craneTrack:{track,milestones}}`; milestone `pickup`/`placed`, pin bốn góc theo thứ tự; track do G3c/G3f dựng, không lấy từ body người chơi. Bốc xếp thường chặn `ca_tau_round` bằng `group_round_task`.
+- `createStevedoreProps` là facade geometry/state `{root,common,update,stats,dispose}`, không renderer/camera/input/frame. Common containers/quay dùng import G3a, cùng ngân sách scene; seam materialFactory giữ ownership. T0 bỏ ghost/strap mesh.
+- Mount cần clock/input/camera/kit được inject; hủy giữ/blur/disconnect giải phóng recorder/lease/CSS. G3h giữ G14 thật; I1 giữ wiring/anchor/material, H1 giữ GPU thật; G6g nhận settlement từ G3f/G3g.
+- Báo cáo `docs/G3b_REPORT.md` là PARTIAL: 16/16 kiểm thử riêng đạt; lỗi suite/brand kế thừa và thiếu herokit audit được đối chiếu trên base; mobile còn chồng lớp. Không coi ảnh SwiftShader là nghiệm thu hiệu năng.
