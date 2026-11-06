@@ -12111,3 +12111,11 @@ STATUS: PARTIAL
 
 - Test discovery v2 so sánh với danh sách module đã giao, chỉ lấy tệp thường khớp `V2_FEATURE_FILE`, sắp thứ tự chuỗi thuần. Gói feature thêm adapter riêng, không sửa test này.
 - Kiểm riêng `explicitEmpty` so với `features: []`, giữ snapshot routes/adminRoutes/timers, probe 404 và bus rỗng sau stop. Tập trung 10/10 đạt; bản sao tạm có `zz_probe.js` thêm một route: test cũ đỏ, test mới xanh. Bằng chứng và số liệu full suite ở `docs/G0cT_REPORT.md`.
+
+## G16dFU (2026-11-06)
+
+- G16a guard giữ ngoại lệ reviewer đã gộp, dùng cùng bộ lọc cho scan thật và tệp giả không thuộc feature; import so16/d2-icons bị chặn, clock được phép. Mutation miễn toàn bộ js làm test âm đỏ, khôi phục làm xanh; không coi bản reviewer trên base là lỗi.
+- Hai wrapper Sổ/Album bỏ heading lặp khi nằm trong phone chrome; nhãn khu lấy tên địa danh từ catalog VI/EN, giữ nguyên ID filter/evidence và tháo observer khi unmount. Shared view/CSS không đổi.
+- Shooter G16dFU đóng origin/story/rotate bằng UI chủ sở hữu, kiểm hit-test/control và native objectStoreNames sau shutter đầu; không ghi lại content hoa. Bằng chứng tiếp nối ở /work/evidence/g16dfu, báo cáo docs/G16dFU_REPORT.md; phiên CPU không chứng minh GPU/perf/Safari/online.
+- Bản mã a6b9560: caption giữ đúng36px dưới art (20px title+16px hint), bỏ5px margin/padding thừa trong wrapper, không đổi font11/16px/CSS hay virtual row. Shooter cuộn một hàng PC và hit-test tâm pending; 12 PNG cuối đã xem, helper exit0/68 assertion, 0 JS/console/request lỗi,73 warnings. Native sau một shutter xác nhận đủ images/photos/receipts; cap100/replay/abort/denied đều đạt. Nhãn EN và lọc K5 native đúng, URL leases sau kiểm bổ sung6/6/active0. Ở390px Đang treo vẫn xuống hai dòng an toàn, ghi nhận trong review; không coi CPU là GPU/Safari/online.
+- Đối chiếu cuối đủ957 tên v2 cũ không đổi/mất; chỉ thêm1test âm đạt. Baseline957=943pass/1G3c fail/13skip; candidate958=944pass/cùng1fail/13skip. Focused53/53. Báo cáo cũ chỉ nối một đoạn đính chính trong phần CPU Chromium; phạm vi tổng7tệp, không sửa CSS/G0/net/asset. Log và tests_by_name.tsv giữ lỗi/skip kế thừa.
