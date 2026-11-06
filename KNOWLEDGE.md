@@ -12621,3 +12621,10 @@ Residency toàn 44056 core, 39 standard/d13 + 8 golden; capacity maximum từng 
 | T0 | wet/fill, no reflection/ripples | none | 0 | sky/hemi |
 
 - Bẫy: đợi ready (mask/sprite route), drain library.tick tới pendingUploads0 và warm đúng sceneRT/lighting/environment trước snapshot; không đổi shader family sau Start. Mỗi rendered frame chỉ update lightning một lần. SSR có thể ghost khi quay nhanh, mask thủ tục còn chờ XD6 KTX2, shore/RT có banding và inland chỉ lấy ở receiver; T1 tint không có volume. Wisps/bolt đều tối đa một InstancedMesh draw, dùng RawShaderMaterial GLSL3 để Mesh của X0d warmAll không sinh variant thứ hai. Probe gọi warmer thật; ShaderMaterial cho hai object này từng làm owner programs4→6. SwiftShader chỉ chứng minh composition/toán học, không màu/look/60fps. XB4H còn nối sky2.setFlash/hemi, rain brightness×(1+3×grid), streak shares1/1/.6/.35/.35, HPS fog halos×1.8 và sceneRT depth; không có wiring trong XB4d.
+## POL1 (2026-11-06)
+
+- Home v2: một hint `g7-home-light-hint`, luôn được button describedby; native disabled giữ ranh 1,5 m. Jobs4 chọn Locked trước active/accept; ship-shift dùng ink/surface opaque và viền dashed.
+- Shop lamp: CylinderGeometry(.32,.5,1,16,1,false), một InstancedMesh/material, scale(1.8,.4,1.2), 64 triangles thay12 (+52/tier); emission .15+.2*night, cord/PointLight28 giữ nguyên, đăng ký shadeGeo để dispose đúng một lần.
+- Gate B owner images phải mang SHA-256 của chính module đã render, cùng PNG hash; bốn ảnh G8cFUFU được tạo trước89bd75bc chỉ là lịch sử.
+- Bằng chứng POL1 dùng một helper Chromium: world flag-off → diag-reuse thật → about:blank → fixture production; BASE-byte routes từ git show, context/cache/storage riêng, không checkout hoặc đổi code khi dựng đối chứng.
+- Kite provenance băm raw bytes của4PNG +6SVG live HUD, gồm root cuon-day, không gồm lai; không chuẩn hóa EOL hoặc sửa art. Chi tiết kiểm và H1–H6: docs/POL1_REPORT.md.

@@ -98,7 +98,9 @@ export function initHome(game) {
     if(view?.lightSwitch){
       const point=view.lightSwitch,b=button(lightsHost,view.lightsOn?tr('Tắt đèn','Turn lights off'):tr('Bật đèn','Turn lights on'),()=>{view.setLights(!view.lightsOn);refreshFloorControls();});
       b.disabled=!p||Math.hypot(point.x-p.x,point.z-p.z)>1.5;
-      b.setAttribute('aria-pressed',String(view.lightsOn));floorHost.append(el('small',tr('Công tắc cạnh cửa / cầu thang','Switch beside the door / stairs')));
+      b.setAttribute('aria-pressed',String(view.lightsOn));b.setAttribute('aria-describedby','g7-home-light-hint');
+      const hint=el('small',b.disabled?tr('Đứng gần công tắc (cạnh cửa / cầu thang) để bật/tắt đèn','Stand next to the switch (by the door / stairs) to turn the lights on or off'):tr('Công tắc cạnh cửa / cầu thang','Switch beside the door / stairs'));
+      hint.id='g7-home-light-hint';floorHost.append(hint);
     }
     for(const point of cell.points.filter(p=>['floor_up','floor_down'].includes(p.act))){
       const b=button(floorHost,point.act==='floor_up'?tr('Lên tầng','Go upstairs'):tr('Xuống tầng','Go downstairs'),()=>move(p.x,p.z,point.o.to));

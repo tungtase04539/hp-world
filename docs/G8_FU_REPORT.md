@@ -61,3 +61,18 @@ Evidence is under `/work/evidence/g8-fu/`; the initial tool smoke is under `/wor
 - `comparison.json`, `source-checks.json`: failure-name comparison, allowlist and protected-file checks, changed-source brand results.
 
 STATUS: PARTIAL — tasks 1–4 pass; complete client/server comparison has no new failures; task 5's post-G0cT green pin is unavailable on this base.
+
+## G8cFUFU
+
+The G8cFUFU box stopped **PARTIAL** after API errors, without its own report or night evidence. Host fix `89bd75bc`, included in merge `981c523c`, changed the shade colour #d8c3a0 → #8a6a3c, added a cord, raised the PointLight 18 → 28, reduced shade emission .15+.85n → .15+.6n, and changed the night wall #797a6c → #5f6a6a.
+
+The four owner frames were **made before 89bd75bc**: capture 18:13 versus host fix 18:21:48 +0700 on 06/11/2026. Their “after” shows the pre-fix box state; it shows neither the merged lamp nor POL1. They are historical references, with the original paths and attachment SHA-256 below. New POL1 lamp evidence is described separately in `docs/POL1_REPORT.md`.
+
+| Original path | SHA-256 |
+|---|---|
+| `jobs-out/G8cFUFU/owner/after-pc-night.png` | `3f6a900d411fc97e90f6bb28b7b08d7b44f566f32f9509c414245d01870dfe07` |
+| `jobs-out/G8cFUFU/owner/after-phone-night.png` | `bf1cd3fcfaa7ba728d75a1b4c57abf767ee912068b71cf6998acf3cfef0fcb8b` |
+| `jobs-out/G8cFUFU/owner/before-pc-night.png` | `f51ffef0c5525f7a9a9d4ff6bb2a5906c213b18a7753cc735e89e63c89906f05` |
+| `jobs-out/G8cFUFU/owner/before-phone-night.png` | `f492de0cc52fe6f2fce55839de04a16257112fa0a14e9da362199b77ab9d6098` |
+
+The G8cFUFU `v2_features` rerun was not done. The earlier G8cFU results above remain historical and do not establish that follow-up feature-pin pass.
