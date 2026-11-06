@@ -14,7 +14,7 @@ export function createPool({key,capacity,profile,renderer,w=4,h=4,levels=1,targe
  if(!key||!Number.isInteger(capacity)||capacity<1||capacity>256||!['T3','T2','T2M','T1','T0'].includes(profile))throw Error('Invalid pool '+key);
  if(fallback){w=h=4;levels=1;target=predictFormat('albedo',{});}
  const copySource=String(renderer?.copyTextureToTexture??''),arrayCopyMissing=!!renderer?.isWebGLRenderer&&!/const isDst3D[^;]*isCompressedArrayTexture/.test(copySource),colourCopyMissing=!!renderer?.isWebGLRenderer&&['albedo','albedoA','decal'].includes(mapKind)&&target.format!==RGBAFormat&&!/convert\(\s*dstTexture\.format\s*,\s*dstTexture\.colorSpace/.test(copySource);
- const uploadFallback=!fallback&&(arrayCopyMissing||colourCopyMissing)?'r186_array_copy_or_srgb_target':null;
+ let uploadFallback=!fallback&&(arrayCopyMissing||colourCopyMissing)?'r186_array_copy_or_srgb_target':null;
  // A caller option cannot bypass the vendor's compressed-array/sRGB guard.
  cpuBacked=!!uploadFallback||!!cpuBacked;
  let texture,disposed=false,clock=0,retained=0;
@@ -24,9 +24,12 @@ export function createPool({key,capacity,profile,renderer,w=4,h=4,levels=1,targe
   if(cpuBacked)for(const m of mipmaps){m.data=new Uint8Array(levelBytes(m.width,m.height,target)*capacity);retained+=m.data.byteLength;}
   texture=new CompressedArrayTexture(mipmaps,w,h,capacity,target.format,UnsignedByteType);texture.source.dataReady=cpuBacked;
  }
- texture.colorSpace=['albedo','albedoA','decal'].includes(mapKind)?SRGBColorSpace:NoColorSpace;
- texture.wrapS=texture.wrapT=RepeatWrapping;texture.generateMipmaps=false;texture.flipY=false;texture.premultiplyAlpha=false;
- texture.magFilter=LinearFilter;texture.minFilter=levels>1?LinearMipmapLinearFilter:LinearFilter;texture.anisotropy=anisotropy;texture.userData.gfx2=true;texture.needsUpdate=true;
+ function configureTexture(){
+  texture.colorSpace=['albedo','albedoA','decal'].includes(mapKind)?SRGBColorSpace:NoColorSpace;
+  texture.wrapS=texture.wrapT=RepeatWrapping;texture.generateMipmaps=false;texture.flipY=false;texture.premultiplyAlpha=false;
+  texture.magFilter=LinearFilter;texture.minFilter=levels>1?LinearMipmapLinearFilter:LinearFilter;texture.anisotropy=anisotropy;texture.userData.gfx2=true;texture.needsUpdate=true;
+ }
+ configureTexture();
  const table=withTable?new DataTexture(new Float32Array((capacity+flatSlots)*TABLE_ROWS*4),capacity+flatSlots,TABLE_ROWS,RGBAFormat,FloatType):null;
  if(table){table.magFilter=table.minFilter=NearestFilter;table.generateMipmaps=false;table.userData.gfx2=true;table.needsUpdate=true;}
  const slots=Array.from({length:capacity},()=>({id:null,refs:0,last:0})),byId=new Map(),queue=[];
@@ -37,10 +40,16 @@ export function createPool({key,capacity,profile,renderer,w=4,h=4,levels=1,targe
  }
  function release(id){open();const i=byId.get(id);if(i===undefined||slots[i].refs===0)throw Error('Unbalanced release '+key+':'+id);slots[i].refs--;slots[i].last=++clock;}
  function fill(layer,rgba){open();if(!fallback)throw Error('Only token pools accept fill');if(layer<0||layer>=capacity)throw Error('Layer out of range');const a=texture.image.data;for(let p=0;p<w*h;p++)a.set(rgba,(layer*w*h+p)*4);texture.addLayerUpdate(layer);texture.needsUpdate=true;}
- function enqueue(layer,src){open();if(layer<0||layer>=capacity)throw Error('Layer out of range');if(fallback)throw Error('Token fallback cannot accept compressed source');
+ function validate(layer,src){open();if(layer<0||layer>=capacity)throw Error('Layer out of range');if(fallback)throw Error('Token fallback cannot accept compressed source');
   if(src.format!==texture.format||src.image.width!==w||src.image.height!==h||src.mipmaps?.length!==levels||src.image.depth>1)throw Error('Texture pool format/size/level mismatch: '+key);
   for(let i=0;i<levels;i++){const m=src.mipmaps[i];if(m.width!==mipmaps[i].width||m.height!==mipmaps[i].height||m.data.byteLength!==levelBytes(m.width,m.height,target))throw Error('Texture pool mip mismatch: '+key);}
-  queue.push({layer,src});
+ }
+ function enqueue(layer,src){validate(layer,src);queue.push({layer,src});}
+ function useTokens(){
+  open();if(fallback)return;
+  queue.splice(0).forEach(q=>q.src.dispose());texture.dispose();
+  fallback=true;w=h=4;levels=1;target=predictFormat('albedo',{});uploadFallback=null;
+  texture=new DataArrayTexture(new Uint8Array(w*h*capacity*4),w,h,capacity);retained=texture.image.data.byteLength;configureTexture();
  }
  function tick(n=1){open();let done=0;while(queue.length&&done<n){const {layer,src}=queue[0];
    if(cpuBacked){for(let i=0;i<levels;i++)texture.mipmaps[i].data.set(src.mipmaps[i].data,layer*src.mipmaps[i].data.byteLength);texture.addLayerUpdate(layer);texture.needsUpdate=true;renderer?.initTexture(texture);}
@@ -63,5 +72,5 @@ export function createPool({key,capacity,profile,renderer,w=4,h=4,levels=1,targe
   }return done;}
  function bytes(){const size=chainBytes(w,h,levels,target,capacity),tableBytes=table?textureBytes(table):0,hud=textureBytes(texture),cpuPendingBytes=[...new Set(queue.map(q=>q.src))].reduce((sum,src)=>sum+src.mipmaps.reduce((n,m)=>n+m.data.byteLength,0),0);return {key,mapKind,w,h,levels,target:target.name,capacity,used:slots.filter(s=>s.refs>0).length,cached:byId.size,pending:queue.length,textureBytes:size,tableBytes,allocated:size+tableBytes,cpuBytes:retained,cpuTableBytes:tableBytes,cpuPendingBytes,cpuRetainedBytes:retained+tableBytes+cpuPendingBytes,releaseCpuAfterUpload,hudBytes:hud+tableBytes,hudGap:size-hud,fallback,uploadFallback,uploadPath:fallback?'token_rgba8':cpuBacked?'cpu_layer_updates':'copyTextureToTexture'};}
  function dispose(){if(disposed)return;disposed=true;queue.splice(0).forEach(q=>q.src.dispose());texture.dispose();table?.dispose();byId.clear();}
- return {key,profile,capacity,w,h,levels,target,fallback,texture,table,slots,acquire,release,slot:id=>byId.get(id)??null,fill,enqueue,tick,bytes,dispose,setParams:(layer,p)=>{if(!table)throw Error('No table '+key);writeLayerTable(table,layer,p);}};
+ return {key,profile,capacity,get w(){return w;},get h(){return h;},get levels(){return levels;},get target(){return target;},get fallback(){return fallback;},get texture(){return texture;},table,slots,acquire,release,slot:id=>byId.get(id)??null,fill,validate,enqueue,useTokens,tick,bytes,dispose,setParams:(layer,p)=>{if(!table)throw Error('No table '+key);writeLayerTable(table,layer,p);}};
 }

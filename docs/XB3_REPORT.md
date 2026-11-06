@@ -596,3 +596,9 @@ Claude quyết định: (1) mapping alias/refinement, các wet mismatch và plas
 Commit order đã thực hiện: test đỏ → catalogue → pure/pool/table → PBR/decal + compile smoke → residency → Batched feed → probe/hardening → report/API/KNOWLEDGE. Không cắt item 8.
 
 STATUS: PASS cho bốn mục XB3B follow-up; tích hợp XB3 vẫn PARTIAL vì vendor upload, GPU thật và DESIGN còn mở.
+
+## XB3BFU follow-up hand-off (2026-11-06)
+
+The reduced-residency numbers inherit the prior worst-view ranking. The box did not contain the XB1 typing data, so this follow-up did not create a new XB1 typing or spatial ranking. XB4 must re-measure the T3 and T2 cases on a real GPU with `--residency reduced` before these budgets are called final.
+
+Temporary real KTX2 samples encoded with the vendored Basis encoder and loaded through `createTextureSystem` cover the available profile/capability matrix, decals, masks, one-level rows and unpublished 4x4 fallback rows. A residency source mip/size mismatch degrades that pool to token RGBA8 with one warning per pool; a malformed selected mip byte length remains a hard row-acquire failure, and the rollback test confirms its paired layers are released while another row remains usable. Evidence: `/work/evidence/xb3bfu_followup/ktx2-attempt3.tap`.
