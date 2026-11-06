@@ -97,10 +97,19 @@ async function fixtureMain() {
   const hemi=new THREE.HemisphereLight(0xc9e7ff,0x4c4941,2),sun=new THREE.DirectionalLight(0xffffff,3);sun.position.set(-8,15,10);
   scene.add(hemi,sun);let group=null,owned=[],body=null,overlay=null,ground=null,markers=[];
   // Procedural stage dressing only; production sky, roads and lights are untouched.
-  const skies=[['#8fb5d1','#dce9e7'],['#080f1b','#354956']].map(([top,bottom])=>{
-    const image=document.createElement('canvas');image.width=2;image.height=256;
-    const ctx=image.getContext('2d'),gradient=ctx.createLinearGradient(0,0,0,256);
-    gradient.addColorStop(0,top);gradient.addColorStop(1,bottom);ctx.fillStyle=gradient;ctx.fillRect(0,0,2,256);
+  const skies=[['#8fb5d1','#dce9e7'],['#080f1b','#354956']].map(([top,bottom],night)=>{
+    const image=document.createElement('canvas');image.width=night?1024:2;image.height=night?512:256;
+    const ctx=image.getContext('2d'),gradient=ctx.createLinearGradient(0,0,0,image.height);
+    gradient.addColorStop(0,top);gradient.addColorStop(1,bottom);ctx.fillStyle=gradient;ctx.fillRect(0,0,image.width,image.height);
+    if(night) {
+      const stars=[[.1,.19],[.19,.35],[.28,.12],[.36,.29],[.44,.08],[.53,.21],[.61,.38],[.68,.13],[.73,.31],[.89,.36],[.94,.09],[.08,.44]];
+      ctx.fillStyle='rgba(210,226,238,.9)';
+      stars.forEach(([x,y],i)=>{ctx.beginPath();ctx.arc(x*image.width,y*image.height,i%3===0?1.8:1.4,0,Math.PI*2);ctx.fill();});
+      const x=image.width*.82,y=image.height*.15,halo=ctx.createRadialGradient(x,y,5,x,y,28);
+      halo.addColorStop(0,'rgba(205,221,230,.15)');halo.addColorStop(1,'rgba(205,221,230,0)');
+      ctx.fillStyle=halo;ctx.fillRect(x-28,y-28,56,56);
+      ctx.fillStyle='#c1d2db';ctx.beginPath();ctx.arc(x,y,7,0,Math.PI*2);ctx.fill();
+    }
     const texture=new THREE.CanvasTexture(image);texture.colorSpace=THREE.SRGBColorSpace;
     texture.generateMipmaps=false;texture.minFilter=THREE.LinearFilter;return texture;
   });
@@ -123,8 +132,10 @@ async function fixtureMain() {
     const matrices=count===2?[new THREE.Matrix4().makeTranslation(-4,0,0),new THREE.Matrix4().makeTranslation(4,0,0)]:[new THREE.Matrix4()];
     matrices.forEach((matrix,i)=>{mesh.setMatrixAt(i,matrix);mesh.setColorAt(i,bus?r.routeColor(i===0&&count===2?'01':'03'):r.instanceColor);});
     mesh.instanceMatrix.needsUpdate=true;mesh.frustumCulled=false;group.add(mesh);body=mesh;owned.push(()=>g.dispose());
+    let displayRoutes=null;
     if(bus) {
       const entries=matrices.map((matrix,i)=>({matrix,routeNumber:i===0&&count===2?'01':'03',destination:i===0&&count===2?'Bến Bính':'Sân Lạch Tray'}));
+      displayRoutes=entries.map(({routeNumber,destination})=>({routeNumber,destination}));
       overlay=r.createDisplayBatch({doc:document,entries});group.add(new THREE.Mesh(overlay.geometry,overlay.material));owned.push(()=>overlay.dispose());
       point(g.userData.doors.boardPoint,0x28c8d6);point(g.userData.doors.alightPoint,0xf7ad4b);
     } else {
@@ -176,11 +187,11 @@ async function fixtureMain() {
       canopyTop:bus?null:g.userData.dimensions.canopyH,waterlineY:g.userData.waterlineY??null,draft:g.userData.draft??null,
       sockets:g.userData.sockets,doors:g.userData.doors||null,overlays:{triangles:overlay.triangles,calls:overlay.calls,textureBytes:overlay.textureBytes},
       bodyCalls:1,bodyInstances:count,materialTextureBytes:r.materialTextureBytes,actualFixtureCalls:renderer.info.render.calls,
-      eyeShared:bus?null:overlay.texture===anchor.texture,eyeDisposals,displayImage:bus?[overlay.texture.image.width,overlay.texture.image.height]:null,
+      eyeShared:bus?null:overlay.texture===anchor.texture,eyeDisposals,displayRoutes,displayImage:bus?[overlay.texture.image.width,overlay.texture.image.height]:null,
       displaySampling:bus?{generateMipmaps:overlay.texture.generateMipmaps,minFilter:overlay.texture.minFilter,
         mipmapFilter:overlay.texture.minFilter===THREE.LinearMipmapLinearFilter,magFilter:overlay.texture.magFilter,anisotropy:overlay.texture.anisotropy}:null,
       lighting:{hemisphere:hemi.intensity,directional:sun.intensity,exposure:renderer.toneMappingExposure},
-      yard:{sky:'gradient',roadMarkings:bus},
+      yard:{sky:night?'gradient-stars-moon':'gradient',roadMarkings:bus,roadMarkingLengthM:bus?60:null},
       pixelStats,camera:{position:camera.position.toArray(),target,fov,distanceM:camera.position.distanceTo(new THREE.Vector3(...target))},
       gpu:renderer.getContext().getParameter(renderer.getContext().RENDERER)};
   }
@@ -189,7 +200,19 @@ async function fixtureMain() {
     try {
       // Rerender the same scene/camera at native 2x resolution; never upscale the original PNG.
       renderer.setPixelRatio(2);renderer.render(scene,camera);
-      return {width:canvas.width,height:canvas.height,pixelRatio:2,png:canvas.toDataURL('image/png').split(',')[1]};
+      const bounds=new THREE.Box3().setFromObject(body),projected=new THREE.Box2();
+      for(const x of [bounds.min.x,bounds.max.x])for(const y of [bounds.min.y,bounds.max.y])for(const z of [bounds.min.z,bounds.max.z]) {
+        const p=new THREE.Vector3(x,y,z).project(camera);
+        projected.expandByPoint(new THREE.Vector2((p.x+1)*canvas.width/2,(1-p.y)*canvas.height/2));
+      }
+      const centre=projected.getCenter(new THREE.Vector2()),crop=document.createElement('canvas');crop.width=640;crop.height=360;
+      const sourceRect={x:Math.max(0,Math.min(canvas.width-crop.width,Math.round(centre.x-crop.width/2))),
+        y:Math.max(0,Math.min(canvas.height-crop.height,Math.round(centre.y-crop.height/2))),width:crop.width,height:crop.height};
+      // Copy source pixels around the projected vehicle bounds; camera, FOV and pixel scale stay fixed.
+      crop.getContext('2d').drawImage(canvas,sourceRect.x,sourceRect.y,crop.width,crop.height,0,0,crop.width,crop.height);
+      return {width:canvas.width,height:canvas.height,pixelRatio:2,png:canvas.toDataURL('image/png').split(',')[1],
+        crop:{width:crop.width,height:crop.height,pixelRatio:2,sourceRect,bodyBounds:{min:projected.min.toArray(),max:projected.max.toArray()},
+          png:crop.toDataURL('image/png').split(',')[1]}};
     } finally {renderer.setPixelRatio(previous);renderer.render(scene,camera);}
   }
   const gl=renderer.getContext(),ext=gl.getExtension('WEBGL_debug_renderer_info');
@@ -285,9 +308,14 @@ try {
     const file=record.kind+'-'+record.profile+'-'+(record.night?'night':'day')+'-'+record.view+'.png';
     await stage.screenshot({path:path.join(out,file),timeout:120000});
     if(record.view==='display-15m') {
-      const {png,...detail}=await stage.evaluate(()=>window.g5f.capture2x());
+      const {png,crop,...detail}=await stage.evaluate(()=>window.g5f.capture2x());
+      const label=record.displayRoutes.map(r=>'Tuyến '+r.routeNumber+' / '+r.destination).join('; ')+' / '+record.profile+' / '+
+        (record.night?'21:00':'10:00')+' / '+record.view+' / '+record.camera.distanceM+' m / FOV '+record.camera.fov+'°';
       detail.file=file.replace(/\.png$/,'-2x.png');fs.writeFileSync(path.join(out,detail.file),Buffer.from(png,'base64'));
-      record.detail2x=detail;
+      record.detail2x={...detail,label};
+      const {png:cropPng,...cropDetail}=crop;cropDetail.file=file.replace(/\.png$/,'-2x-crop.png');
+      fs.writeFileSync(path.join(out,cropDetail.file),Buffer.from(cropPng,'base64'));
+      record.crop2x={...cropDetail,source:detail.file,label,note:'Unscaled crop of the native 2x canvas; same scene and camera.'};
     }
     cases.push({...record,file});save();
   };
@@ -330,7 +358,8 @@ try {
     !t.outside&&!!s.bikes&&!!s.cars&&!!(s.walkers||n?.active)&&!(n&&(n.invalid.length||n.overCap));
   const display=cases.find(c=>c.view==='display-15m');
   summary.display15mPass=!!display&&Math.abs(display.camera.distanceM-15)<1e-5&&display.displaySampling.generateMipmaps&&display.displaySampling.mipmapFilter&&
-    display.detail2x?.pixelRatio===2&&display.detail2x.width===1600&&display.detail2x.height===900;
+    display.detail2x?.pixelRatio===2&&display.detail2x.width===1600&&display.detail2x.height===900&&
+    display.crop2x?.pixelRatio===2&&display.crop2x.width===640&&display.crop2x.height===360&&display.crop2x.source===display.detail2x.file;
   summary.pass=summary.launcherPass&&summary.liveDiagPass&&summary.display15mPass&&!(summary.assetFetch?.failed.length)&&
     errors.length===0&&shaderErrors.length===0&&failedRequests.length===0&&cases.length===19&&
     cases.every(c=>c.bodyTriangles<=c.bodyBudget&&c.pixelStats.std>4&&c.pixelStats.colours>=16&&(c.eyeShared===null||c.eyeShared))&&summary.disposal.eyeDisposals===1;
