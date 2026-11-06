@@ -1,0 +1,2862 @@
+{
+  "schema": 1,
+  "set": "D2",
+  "version": "2026-11-05",
+  "grid": 24,
+  "stroke": 1.75,
+  "color": "currentColor",
+  "sprite": "assets/v2/d2-icons.svg",
+  "symbolPrefix": "d2-",
+  "files": "assets/v2/d2-icons.svg#d2-<id>",
+  "counts": {
+    "job": 20,
+    "tier": 4,
+    "need": 8,
+    "event": 12,
+    "transit": 15,
+    "service": 10,
+    "object": 8,
+    "dish": 42,
+    "fish": 22,
+    "kite": 14,
+    "rare": 30,
+    "total": 185,
+    "drawn": 183
+  },
+  "icons": [
+    {
+      "id": "job-boc-xep",
+      "file": "assets/v2/d2-icons.svg#d2-job-boc-xep",
+      "symbol": "d2-job-boc-xep",
+      "group": "job",
+      "vi": "Bốc xếp",
+      "meaning": "Stevedore",
+      "usedBy": [
+        "G3",
+        "G2"
+      ],
+      "tint": "teal",
+      "jobGroup": "cang",
+      "sourceFile": "assets/icons/job-boc-xep.svg"
+    },
+    {
+      "id": "job-lai-cau",
+      "file": "assets/v2/d2-icons.svg#d2-job-lai-cau",
+      "symbol": "d2-job-lai-cau",
+      "group": "job",
+      "vi": "Lái cẩu container",
+      "meaning": "Container crane operator",
+      "usedBy": [
+        "G3",
+        "G2"
+      ],
+      "tint": "teal",
+      "jobGroup": "cang",
+      "sourceFile": "assets/icons/job-lai-cau.svg"
+    },
+    {
+      "id": "job-hoa-tieu",
+      "file": "assets/v2/d2-icons.svg#d2-job-hoa-tieu",
+      "symbol": "d2-job-hoa-tieu",
+      "group": "job",
+      "vi": "Hoa tiêu",
+      "meaning": "River pilot",
+      "usedBy": [
+        "G3",
+        "G2"
+      ],
+      "tint": "teal",
+      "jobGroup": "cang",
+      "sourceFile": "assets/icons/job-hoa-tieu.svg"
+    },
+    {
+      "id": "job-tho-han",
+      "file": "assets/v2/d2-icons.svg#d2-job-tho-han",
+      "symbol": "d2-job-tho-han",
+      "group": "job",
+      "vi": "Thợ hàn tàu",
+      "meaning": "Ship welder",
+      "usedBy": [
+        "G3",
+        "G2"
+      ],
+      "tint": "teal",
+      "jobGroup": "cang",
+      "sourceFile": "assets/icons/job-tho-han.svg"
+    },
+    {
+      "id": "job-dau-bep",
+      "file": "assets/v2/d2-icons.svg#d2-job-dau-bep",
+      "symbol": "d2-job-dau-bep",
+      "group": "job",
+      "vi": "Phụ bếp, Đầu bếp",
+      "meaning": "Kitchen hand, Cook",
+      "usedBy": [
+        "G4",
+        "G2"
+      ],
+      "tint": "accent",
+      "jobGroup": "am-thuc",
+      "sourceFile": "assets/icons/job-dau-bep.svg"
+    },
+    {
+      "id": "job-banh-da-cua",
+      "file": "assets/v2/d2-icons.svg#d2-job-banh-da-cua",
+      "symbol": "d2-job-banh-da-cua",
+      "group": "job",
+      "vi": "Nấu bánh đa cua",
+      "meaning": "Crab noodle cook",
+      "usedBy": [
+        "G4",
+        "G2"
+      ],
+      "tint": "accent",
+      "jobGroup": "am-thuc",
+      "sourceFile": "assets/icons/job-banh-da-cua.svg"
+    },
+    {
+      "id": "job-nem-cua-be",
+      "file": "assets/v2/d2-icons.svg#d2-job-nem-cua-be",
+      "symbol": "d2-job-nem-cua-be",
+      "group": "job",
+      "vi": "Làm nem cua bể",
+      "meaning": "Square crab roll maker",
+      "usedBy": [
+        "G4",
+        "G2"
+      ],
+      "tint": "accent",
+      "jobGroup": "am-thuc",
+      "sourceFile": "assets/icons/job-nem-cua-be.svg"
+    },
+    {
+      "id": "job-banh-mi-que",
+      "file": "assets/v2/d2-icons.svg#d2-job-banh-mi-que",
+      "symbol": "d2-job-banh-mi-que",
+      "group": "job",
+      "vi": "Bánh mì que",
+      "meaning": "Stick bread griller",
+      "usedBy": [
+        "G4",
+        "G2"
+      ],
+      "tint": "accent",
+      "jobGroup": "am-thuc",
+      "sourceFile": "assets/icons/job-banh-mi-que.svg"
+    },
+    {
+      "id": "job-tra-da",
+      "file": "assets/v2/d2-icons.svg#d2-job-tra-da",
+      "symbol": "d2-job-tra-da",
+      "group": "job",
+      "vi": "Quầy trà đá",
+      "meaning": "Iced tea stall",
+      "usedBy": [
+        "G4",
+        "G2"
+      ],
+      "tint": "accent",
+      "jobGroup": "am-thuc",
+      "sourceFile": "assets/icons/job-tra-da.svg"
+    },
+    {
+      "id": "job-ca-phe",
+      "file": "assets/v2/d2-icons.svg#d2-job-ca-phe",
+      "symbol": "d2-job-ca-phe",
+      "group": "job",
+      "vi": "Pha cà phê",
+      "meaning": "Coffee maker",
+      "usedBy": [
+        "G4",
+        "G2"
+      ],
+      "tint": "accent",
+      "jobGroup": "am-thuc",
+      "sourceFile": "assets/icons/job-ca-phe.svg"
+    },
+    {
+      "id": "job-xe-om",
+      "file": "assets/v2/d2-icons.svg#d2-job-xe-om",
+      "symbol": "d2-job-xe-om",
+      "group": "job",
+      "vi": "Xe ôm",
+      "meaning": "Motorbike taxi",
+      "usedBy": [
+        "G5",
+        "G2"
+      ],
+      "tint": "sun",
+      "jobGroup": "van-tai",
+      "sourceFile": "assets/icons/job-xe-om.svg"
+    },
+    {
+      "id": "job-giao-hang",
+      "file": "assets/v2/d2-icons.svg#d2-job-giao-hang",
+      "symbol": "d2-job-giao-hang",
+      "group": "job",
+      "vi": "Giao hàng",
+      "meaning": "Courier",
+      "usedBy": [
+        "G5",
+        "G2"
+      ],
+      "tint": "sun",
+      "jobGroup": "van-tai",
+      "sourceFile": "assets/icons/job-giao-hang.svg"
+    },
+    {
+      "id": "job-taxi",
+      "file": "assets/v2/d2-icons.svg#d2-job-taxi",
+      "symbol": "d2-job-taxi",
+      "group": "job",
+      "vi": "Taxi",
+      "meaning": "Taxi driver",
+      "usedBy": [
+        "G5",
+        "G2"
+      ],
+      "tint": "sun",
+      "jobGroup": "van-tai",
+      "sourceFile": "assets/icons/job-taxi.svg"
+    },
+    {
+      "id": "job-xe-tai",
+      "file": "assets/v2/d2-icons.svg#d2-job-xe-tai",
+      "symbol": "d2-job-xe-tai",
+      "group": "job",
+      "vi": "Xe tải cảng",
+      "meaning": "Port truck driver",
+      "usedBy": [
+        "G5",
+        "G3",
+        "G2"
+      ],
+      "tint": "sun",
+      "jobGroup": "van-tai",
+      "sourceFile": "assets/icons/job-xe-tai.svg"
+    },
+    {
+      "id": "job-chup-anh",
+      "file": "assets/v2/d2-icons.svg#d2-job-chup-anh",
+      "symbol": "d2-job-chup-anh",
+      "group": "job",
+      "vi": "Chụp ảnh",
+      "meaning": "Photographer",
+      "usedBy": [
+        "G6",
+        "G2",
+        "G16"
+      ],
+      "tint": "green",
+      "jobGroup": "dich-vu",
+      "sourceFile": "assets/icons/job-chup-anh.svg"
+    },
+    {
+      "id": "job-huong-dan-vien",
+      "file": "assets/v2/d2-icons.svg#d2-job-huong-dan-vien",
+      "symbol": "d2-job-huong-dan-vien",
+      "group": "job",
+      "vi": "Hướng dẫn viên phố cổ",
+      "meaning": "Old-quarter guide",
+      "usedBy": [
+        "G6",
+        "G2"
+      ],
+      "tint": "green",
+      "jobGroup": "dich-vu",
+      "sourceFile": "assets/icons/job-huong-dan-vien.svg"
+    },
+    {
+      "id": "job-sua-xe",
+      "file": "assets/v2/d2-icons.svg#d2-job-sua-xe",
+      "symbol": "d2-job-sua-xe",
+      "group": "job",
+      "vi": "Sửa xe",
+      "meaning": "Mechanic",
+      "usedBy": [
+        "G6",
+        "G2",
+        "G15"
+      ],
+      "tint": "green",
+      "jobGroup": "dich-vu",
+      "sourceFile": "assets/icons/job-sua-xe.svg"
+    },
+    {
+      "id": "job-ban-hang-cho",
+      "file": "assets/v2/d2-icons.svg#d2-job-ban-hang-cho",
+      "symbol": "d2-job-ban-hang-cho",
+      "group": "job",
+      "vi": "Bán hàng chợ",
+      "meaning": "Market seller",
+      "usedBy": [
+        "G6",
+        "G2"
+      ],
+      "tint": "green",
+      "jobGroup": "dich-vu",
+      "sourceFile": "assets/icons/job-ban-hang-cho.svg"
+    },
+    {
+      "id": "job-ngu-dan",
+      "file": "assets/v2/d2-icons.svg#d2-job-ngu-dan",
+      "symbol": "d2-job-ngu-dan",
+      "group": "job",
+      "vi": "Ngư dân sông",
+      "meaning": "River fisher",
+      "usedBy": [
+        "G6",
+        "G6b",
+        "G2"
+      ],
+      "tint": "green",
+      "jobGroup": "dich-vu",
+      "sourceFile": "assets/icons/job-ngu-dan.svg"
+    },
+    {
+      "id": "job-nghe-si",
+      "file": "assets/v2/d2-icons.svg#d2-job-nghe-si",
+      "symbol": "d2-job-nghe-si",
+      "group": "job",
+      "vi": "Nghệ sĩ đường phố",
+      "meaning": "Street musician (free job)",
+      "usedBy": [
+        "G6",
+        "G2"
+      ],
+      "tint": "green",
+      "jobGroup": "tu-do",
+      "sourceFile": "assets/icons/job-nghe-si.svg"
+    },
+    {
+      "id": "tier-hoc-viec",
+      "file": "assets/v2/d2-icons.svg#d2-tier-hoc-viec",
+      "symbol": "d2-tier-hoc-viec",
+      "group": "tier",
+      "vi": "Học việc",
+      "meaning": "Apprentice (lv 1–3)",
+      "usedBy": [
+        "G2"
+      ],
+      "tint": "ink-2",
+      "sourceFile": "assets/icons/tier-hoc-viec.svg"
+    },
+    {
+      "id": "tier-tho",
+      "file": "assets/v2/d2-icons.svg#d2-tier-tho",
+      "symbol": "d2-tier-tho",
+      "group": "tier",
+      "vi": "Thợ",
+      "meaning": "Worker (lv 4–6)",
+      "usedBy": [
+        "G2"
+      ],
+      "tint": "teal",
+      "sourceFile": "assets/icons/tier-tho.svg"
+    },
+    {
+      "id": "tier-tho-ca",
+      "file": "assets/v2/d2-icons.svg#d2-tier-tho-ca",
+      "symbol": "d2-tier-tho-ca",
+      "group": "tier",
+      "vi": "Thợ cả",
+      "meaning": "Master (lv 7–9)",
+      "usedBy": [
+        "G2"
+      ],
+      "tint": "green",
+      "sourceFile": "assets/icons/tier-tho-ca.svg"
+    },
+    {
+      "id": "tier-chu",
+      "file": "assets/v2/d2-icons.svg#d2-tier-chu",
+      "symbol": "d2-tier-chu",
+      "group": "tier",
+      "vi": "Chủ",
+      "meaning": "Owner (lv 10 + premises)",
+      "usedBy": [
+        "G2",
+        "G8",
+        "G9"
+      ],
+      "tint": "sun",
+      "sourceFile": "assets/icons/tier-chu.svg"
+    },
+    {
+      "id": "need-bung-no",
+      "file": "assets/v2/d2-icons.svg#d2-need-bung-no",
+      "symbol": "d2-need-bung-no",
+      "group": "need",
+      "vi": "Bụng no",
+      "meaning": "Fullness (0–100)",
+      "usedBy": [
+        "G1",
+        "G4"
+      ],
+      "tint": "sun",
+      "sourceFile": "assets/icons/need-bung-no.svg"
+    },
+    {
+      "id": "need-suc",
+      "file": "assets/v2/d2-icons.svg#d2-need-suc",
+      "symbol": "d2-need-suc",
+      "group": "need",
+      "vi": "Sức",
+      "meaning": "Stamina (0–100)",
+      "usedBy": [
+        "G1"
+      ],
+      "tint": "green",
+      "sourceFile": "assets/icons/need-suc.svg"
+    },
+    {
+      "id": "buff-sang-khoai",
+      "file": "assets/v2/d2-icons.svg#d2-buff-sang-khoai",
+      "symbol": "d2-buff-sang-khoai",
+      "group": "need",
+      "vi": "Sảng khoái",
+      "meaning": "Refreshed buff (+5 % quality, 1 game-hour)",
+      "usedBy": [
+        "G1",
+        "G4"
+      ],
+      "tint": "sun",
+      "sourceFile": "assets/icons/buff-sang-khoai.svg"
+    },
+    {
+      "id": "need-ngu",
+      "file": "assets/v2/d2-icons.svg#d2-need-ngu",
+      "symbol": "d2-need-ngu",
+      "group": "need",
+      "vi": "Ngủ",
+      "meaning": "Sleep (refill stamina at home)",
+      "usedBy": [
+        "G1",
+        "G7"
+      ],
+      "tint": "teal",
+      "sourceFile": "assets/icons/need-ngu.svg"
+    },
+    {
+      "id": "need-nghi",
+      "file": "assets/v2/d2-icons.svg#d2-need-nghi",
+      "symbol": "d2-need-nghi",
+      "group": "need",
+      "vi": "Nghỉ chân",
+      "meaning": "Rest on a seat",
+      "usedBy": [
+        "G1",
+        "G15"
+      ],
+      "tint": "green",
+      "sourceFile": "assets/icons/need-nghi.svg"
+    },
+    {
+      "id": "status-uot",
+      "file": "assets/v2/d2-icons.svg#d2-status-uot",
+      "symbol": "d2-status-uot",
+      "group": "need",
+      "vi": "Ướt mưa",
+      "meaning": "Wet (no raincoat, slower stamina refill)",
+      "usedBy": [
+        "G1"
+      ],
+      "tint": "teal",
+      "sourceFile": "assets/icons/status-uot.svg"
+    },
+    {
+      "id": "status-nang",
+      "file": "assets/v2/d2-icons.svg#d2-status-nang",
+      "symbol": "d2-status-nang",
+      "group": "need",
+      "vi": "Nắng gắt",
+      "meaning": "Hot sun (stamina drains faster)",
+      "usedBy": [
+        "G1",
+        "G3"
+      ],
+      "tint": "alert",
+      "sourceFile": "assets/icons/status-nang.svg"
+    },
+    {
+      "id": "status-ao-mua",
+      "file": "assets/v2/d2-icons.svg#d2-status-ao-mua",
+      "symbol": "d2-status-ao-mua",
+      "group": "need",
+      "vi": "Có áo mưa",
+      "meaning": "Wearing raincoat",
+      "usedBy": [
+        "G1",
+        "G5"
+      ],
+      "tint": "teal",
+      "sourceFile": "assets/icons/status-ao-mua.svg"
+    },
+    {
+      "id": "evt-mua-rao",
+      "file": "assets/v2/d2-icons.svg#d2-evt-mua-rao",
+      "symbol": "d2-evt-mua-rao",
+      "group": "event",
+      "vi": "Mưa rào bất chợt",
+      "meaning": "Sudden shower",
+      "usedBy": [
+        "G15"
+      ],
+      "tint": "teal",
+      "sourceFile": "assets/icons/evt-mua-rao.svg"
+    },
+    {
+      "id": "evt-tau-vao-cang",
+      "file": "assets/v2/d2-icons.svg#d2-evt-tau-vao-cang",
+      "symbol": "d2-evt-tau-vao-cang",
+      "group": "event",
+      "vi": "Tàu vào cảng",
+      "meaning": "Ship arriving",
+      "usedBy": [
+        "G15",
+        "G3"
+      ],
+      "tint": "teal",
+      "sourceFile": "assets/icons/evt-tau-vao-cang.svg"
+    },
+    {
+      "id": "evt-xe-chet-may",
+      "file": "assets/v2/d2-icons.svg#d2-evt-xe-chet-may",
+      "symbol": "d2-evt-xe-chet-may",
+      "group": "event",
+      "vi": "Xe chết máy",
+      "meaning": "Vehicle breakdown",
+      "usedBy": [
+        "G15",
+        "G6"
+      ],
+      "tint": "alert",
+      "sourceFile": "assets/icons/evt-xe-chet-may.svg"
+    },
+    {
+      "id": "evt-khach-lac",
+      "file": "assets/v2/d2-icons.svg#d2-evt-khach-lac",
+      "symbol": "d2-evt-khach-lac",
+      "group": "event",
+      "vi": "Khách du lịch lạc đường",
+      "meaning": "Lost tourist",
+      "usedBy": [
+        "G15",
+        "G6"
+      ],
+      "tint": "sun",
+      "sourceFile": "assets/icons/evt-khach-lac.svg"
+    },
+    {
+      "id": "evt-dam-cuoi",
+      "file": "assets/v2/d2-icons.svg#d2-evt-dam-cuoi",
+      "symbol": "d2-evt-dam-cuoi",
+      "group": "event",
+      "vi": "Đám cưới đi qua",
+      "meaning": "Wedding procession",
+      "usedBy": [
+        "G15",
+        "G6",
+        "G4"
+      ],
+      "tint": "accent",
+      "sourceFile": "assets/icons/evt-dam-cuoi.svg"
+    },
+    {
+      "id": "evt-cho-phien",
+      "file": "assets/v2/d2-icons.svg#d2-evt-cho-phien",
+      "symbol": "d2-evt-cho-phien",
+      "group": "event",
+      "vi": "Chợ phiên sáng",
+      "meaning": "Morning market fair",
+      "usedBy": [
+        "G15",
+        "G6"
+      ],
+      "tint": "sun",
+      "sourceFile": "assets/icons/evt-cho-phien.svg"
+    },
+    {
+      "id": "evt-ca-ve-ben",
+      "file": "assets/v2/d2-icons.svg#d2-evt-ca-ve-ben",
+      "symbol": "d2-evt-ca-ve-ben",
+      "group": "event",
+      "vi": "Cá về bến",
+      "meaning": "Catch landing at the pier",
+      "usedBy": [
+        "G15",
+        "G6"
+      ],
+      "tint": "teal",
+      "sourceFile": "assets/icons/evt-ca-ve-ben.svg"
+    },
+    {
+      "id": "evt-ket-xe",
+      "file": "assets/v2/d2-icons.svg#d2-evt-ket-xe",
+      "symbol": "d2-evt-ket-xe",
+      "group": "event",
+      "vi": "Kẹt xe giờ tan tầm",
+      "meaning": "Rush-hour jam",
+      "usedBy": [
+        "G15",
+        "G5"
+      ],
+      "tint": "alert",
+      "sourceFile": "assets/icons/evt-ket-xe.svg"
+    },
+    {
+      "id": "evt-mat-dien",
+      "file": "assets/v2/d2-icons.svg#d2-evt-mat-dien",
+      "symbol": "d2-evt-mat-dien",
+      "group": "event",
+      "vi": "Mất điện khu phố",
+      "meaning": "Power cut",
+      "usedBy": [
+        "G15"
+      ],
+      "tint": "ink-2",
+      "sourceFile": "assets/icons/evt-mat-dien.svg"
+    },
+    {
+      "id": "evt-le-den-dinh",
+      "file": "assets/v2/d2-icons.svg#d2-evt-le-den-dinh",
+      "symbol": "d2-evt-le-den-dinh",
+      "group": "event",
+      "vi": "Lễ ở đền, đình",
+      "meaning": "Temple festival",
+      "usedBy": [
+        "G15",
+        "G6"
+      ],
+      "tint": "accent",
+      "sourceFile": "assets/icons/evt-le-den-dinh.svg"
+    },
+    {
+      "id": "evt-chim-meo",
+      "file": "assets/v2/d2-icons.svg#d2-evt-chim-meo",
+      "symbol": "d2-evt-chim-meo",
+      "group": "event",
+      "vi": "Chim sổng lồng, mèo trèo cây",
+      "meaning": "Escaped bird, cat up a tree",
+      "usedBy": [
+        "G15",
+        "G12"
+      ],
+      "tint": "green",
+      "sourceFile": "assets/icons/evt-chim-meo.svg"
+    },
+    {
+      "id": "evt-dem-nhac",
+      "file": "assets/v2/d2-icons.svg#d2-evt-dem-nhac",
+      "symbol": "d2-evt-dem-nhac",
+      "group": "event",
+      "vi": "Đêm nhạc Nhà hát",
+      "meaning": "Theatre music night",
+      "usedBy": [
+        "G15",
+        "G6"
+      ],
+      "tint": "sun",
+      "sourceFile": "assets/icons/evt-dem-nhac.svg"
+    },
+    {
+      "id": "tr-xe-buyt",
+      "file": "assets/v2/d2-icons.svg#d2-tr-xe-buyt",
+      "symbol": "d2-tr-xe-buyt",
+      "group": "transit",
+      "vi": "Xe buýt",
+      "meaning": "Bus (routes 01, 02, 03)",
+      "usedBy": [
+        "G15"
+      ],
+      "tint": "teal",
+      "sourceFile": "assets/icons/tr-xe-buyt.svg"
+    },
+    {
+      "id": "tr-tram-buyt",
+      "file": "assets/v2/d2-icons.svg#d2-tr-tram-buyt",
+      "symbol": "d2-tr-tram-buyt",
+      "group": "transit",
+      "vi": "Trạm xe buýt",
+      "meaning": "Bus stop",
+      "usedBy": [
+        "G15"
+      ],
+      "tint": "teal",
+      "sourceFile": "assets/icons/tr-tram-buyt.svg"
+    },
+    {
+      "id": "tr-pha",
+      "file": "assets/v2/d2-icons.svg#d2-tr-pha",
+      "symbol": "d2-tr-pha",
+      "group": "transit",
+      "vi": "Phà",
+      "meaning": "Car ferry",
+      "usedBy": [
+        "G15"
+      ],
+      "tint": "teal",
+      "sourceFile": "assets/icons/tr-pha.svg"
+    },
+    {
+      "id": "tr-do",
+      "file": "assets/v2/d2-icons.svg#d2-tr-do",
+      "symbol": "d2-tr-do",
+      "group": "transit",
+      "vi": "Đò",
+      "meaning": "Rowing ferry boat (bến Bính)",
+      "usedBy": [
+        "G15"
+      ],
+      "tint": "teal",
+      "sourceFile": "assets/icons/tr-do.svg"
+    },
+    {
+      "id": "tr-ben",
+      "file": "assets/v2/d2-icons.svg#d2-tr-ben",
+      "symbol": "d2-tr-ben",
+      "group": "transit",
+      "vi": "Bến đò, bến phà",
+      "meaning": "Pier",
+      "usedBy": [
+        "G15"
+      ],
+      "tint": "teal",
+      "sourceFile": "assets/icons/tr-ben.svg"
+    },
+    {
+      "id": "tr-cay-xang",
+      "file": "assets/v2/d2-icons.svg#d2-tr-cay-xang",
+      "symbol": "d2-tr-cay-xang",
+      "group": "transit",
+      "vi": "Cây xăng",
+      "meaning": "Fuel station",
+      "usedBy": [
+        "G15",
+        "G5"
+      ],
+      "tint": "sun",
+      "sourceFile": "assets/icons/tr-cay-xang.svg"
+    },
+    {
+      "id": "tr-binh-xang",
+      "file": "assets/v2/d2-icons.svg#d2-tr-binh-xang",
+      "symbol": "d2-tr-binh-xang",
+      "group": "transit",
+      "vi": "Xăng trong bình",
+      "meaning": "Fuel gauge",
+      "usedBy": [
+        "G5"
+      ],
+      "tint": "sun",
+      "sourceFile": "assets/icons/tr-binh-xang.svg"
+    },
+    {
+      "id": "tr-di-bo",
+      "file": "assets/v2/d2-icons.svg#d2-tr-di-bo",
+      "symbol": "d2-tr-di-bo",
+      "group": "transit",
+      "vi": "Đi bộ",
+      "meaning": "Walk",
+      "usedBy": [
+        "G15"
+      ],
+      "tint": "ink-2",
+      "sourceFile": "assets/icons/tr-di-bo.svg"
+    },
+    {
+      "id": "tr-xe-dap",
+      "file": "assets/v2/d2-icons.svg#d2-tr-xe-dap",
+      "symbol": "d2-tr-xe-dap",
+      "group": "transit",
+      "vi": "Xe đạp",
+      "meaning": "Bicycle",
+      "usedBy": [
+        "G5",
+        "G15"
+      ],
+      "tint": "ink-2",
+      "sourceFile": "assets/icons/tr-xe-dap.svg"
+    },
+    {
+      "id": "tr-xe-may",
+      "file": "assets/v2/d2-icons.svg#d2-tr-xe-may",
+      "symbol": "d2-tr-xe-may",
+      "group": "transit",
+      "vi": "Xe máy",
+      "meaning": "Motorbike",
+      "usedBy": [
+        "G5",
+        "G15"
+      ],
+      "tint": "ink-2",
+      "sourceFile": "assets/icons/tr-xe-may.svg"
+    },
+    {
+      "id": "tr-o-to",
+      "file": "assets/v2/d2-icons.svg#d2-tr-o-to",
+      "symbol": "d2-tr-o-to",
+      "group": "transit",
+      "vi": "Ô tô",
+      "meaning": "Car",
+      "usedBy": [
+        "G5",
+        "G15"
+      ],
+      "tint": "ink-2",
+      "sourceFile": "assets/icons/tr-o-to.svg"
+    },
+    {
+      "id": "tr-ba-gac",
+      "file": "assets/v2/d2-icons.svg#d2-tr-ba-gac",
+      "symbol": "d2-tr-ba-gac",
+      "group": "transit",
+      "vi": "Xe ba gác",
+      "meaning": "Cargo tricycle",
+      "usedBy": [
+        "G5",
+        "G15"
+      ],
+      "tint": "ink-2",
+      "sourceFile": "assets/icons/tr-ba-gac.svg"
+    },
+    {
+      "id": "tr-ve",
+      "file": "assets/v2/d2-icons.svg#d2-tr-ve",
+      "symbol": "d2-tr-ve",
+      "group": "transit",
+      "vi": "Vé",
+      "meaning": "Ticket (bus 7.000 đ, ferry 5.000 đ)",
+      "usedBy": [
+        "G15"
+      ],
+      "tint": "sun",
+      "sourceFile": "assets/icons/tr-ve.svg"
+    },
+    {
+      "id": "tr-tuyen-vong",
+      "file": "assets/v2/d2-icons.svg#d2-tr-tuyen-vong",
+      "symbol": "d2-tr-tuyen-vong",
+      "group": "transit",
+      "vi": "Tuyến vòng",
+      "meaning": "Loop route",
+      "usedBy": [
+        "G15"
+      ],
+      "tint": "teal",
+      "sourceFile": "assets/icons/tr-tuyen-vong.svg"
+    },
+    {
+      "id": "tr-lich-gio",
+      "file": "assets/v2/d2-icons.svg#d2-tr-lich-gio",
+      "symbol": "d2-tr-lich-gio",
+      "group": "transit",
+      "vi": "Lịch giờ chạy",
+      "meaning": "Timetable",
+      "usedBy": [
+        "G15"
+      ],
+      "tint": "teal",
+      "sourceFile": "assets/icons/tr-lich-gio.svg"
+    },
+    {
+      "id": "svc-an-quan",
+      "file": "assets/v2/d2-icons.svg#d2-svc-an-quan",
+      "symbol": "d2-svc-an-quan",
+      "group": "service",
+      "vi": "Ăn ở quán người chơi",
+      "meaning": "Eat at a player shop",
+      "usedBy": [
+        "G8",
+        "G4",
+        "G14"
+      ],
+      "tint": "accent",
+      "sourceFile": "assets/icons/svc-an-quan.svg"
+    },
+    {
+      "id": "svc-cho-khach",
+      "file": "assets/v2/d2-icons.svg#d2-svc-cho-khach",
+      "symbol": "d2-svc-cho-khach",
+      "group": "service",
+      "vi": "Đi xe ôm, taxi",
+      "meaning": "Ride with a player driver",
+      "usedBy": [
+        "G5",
+        "G14"
+      ],
+      "tint": "sun",
+      "sourceFile": "assets/icons/svc-cho-khach.svg"
+    },
+    {
+      "id": "svc-sua-xe",
+      "file": "assets/v2/d2-icons.svg#d2-job-sua-xe",
+      "symbol": "d2-job-sua-xe",
+      "group": "service",
+      "vi": "Sửa xe",
+      "meaning": "Vehicle repair service",
+      "usedBy": [
+        "G6",
+        "G14"
+      ],
+      "tint": "green",
+      "aliasOf": "job-sua-xe",
+      "sourceFile": "assets/icons/job-sua-xe.svg"
+    },
+    {
+      "id": "svc-chup-anh-rieng",
+      "file": "assets/v2/d2-icons.svg#d2-svc-chup-anh-rieng",
+      "symbol": "d2-svc-chup-anh-rieng",
+      "group": "service",
+      "vi": "Chụp ảnh đặt riêng",
+      "meaning": "Private photo booking",
+      "usedBy": [
+        "G6",
+        "G14"
+      ],
+      "tint": "green",
+      "sourceFile": "assets/icons/svc-chup-anh-rieng.svg"
+    },
+    {
+      "id": "svc-thue-xe",
+      "file": "assets/v2/d2-icons.svg#d2-svc-thue-xe",
+      "symbol": "d2-svc-thue-xe",
+      "group": "service",
+      "vi": "Thuê xe",
+      "meaning": "Rent a fleet vehicle",
+      "usedBy": [
+        "G9",
+        "G14"
+      ],
+      "tint": "sun",
+      "sourceFile": "assets/icons/svc-thue-xe.svg"
+    },
+    {
+      "id": "svc-dan-tour",
+      "file": "assets/v2/d2-icons.svg#d2-svc-dan-tour",
+      "symbol": "d2-svc-dan-tour",
+      "group": "service",
+      "vi": "Dẫn tour cho người chơi",
+      "meaning": "Guided tour for a player",
+      "usedBy": [
+        "G6",
+        "G14"
+      ],
+      "tint": "green",
+      "sourceFile": "assets/icons/svc-dan-tour.svg"
+    },
+    {
+      "id": "svc-khach-that",
+      "file": "assets/v2/d2-icons.svg#d2-svc-khach-that",
+      "symbol": "d2-svc-khach-that",
+      "group": "service",
+      "vi": "Khách thật",
+      "meaning": "Real-player customer badge",
+      "usedBy": [
+        "G8",
+        "G14"
+      ],
+      "tint": "teal",
+      "sourceFile": "assets/icons/svc-khach-that.svg"
+    },
+    {
+      "id": "svc-cua-hang",
+      "file": "assets/v2/d2-icons.svg#d2-svc-cua-hang",
+      "symbol": "d2-svc-cua-hang",
+      "group": "service",
+      "vi": "Cửa hàng",
+      "meaning": "Player shop",
+      "usedBy": [
+        "G8"
+      ],
+      "tint": "accent",
+      "sourceFile": "assets/icons/svc-cua-hang.svg"
+    },
+    {
+      "id": "svc-doi-xe",
+      "file": "assets/v2/d2-icons.svg#d2-svc-doi-xe",
+      "symbol": "d2-svc-doi-xe",
+      "group": "service",
+      "vi": "Đội xe",
+      "meaning": "Vehicle fleet / garage",
+      "usedBy": [
+        "G9"
+      ],
+      "tint": "sun",
+      "sourceFile": "assets/icons/svc-doi-xe.svg"
+    },
+    {
+      "id": "svc-xuong",
+      "file": "assets/v2/d2-icons.svg#d2-svc-xuong",
+      "symbol": "d2-svc-xuong",
+      "group": "service",
+      "vi": "Xưởng",
+      "meaning": "Workshop / yard (owner tier)",
+      "usedBy": [
+        "G3",
+        "G9"
+      ],
+      "tint": "teal",
+      "sourceFile": "assets/icons/svc-xuong.svg"
+    },
+    {
+      "id": "obj-ghe-da",
+      "file": "assets/v2/d2-icons.svg#d2-need-nghi",
+      "symbol": "d2-need-nghi",
+      "group": "object",
+      "vi": "Ghế đá",
+      "meaning": "Stone bench (sit, refill stamina)",
+      "usedBy": [
+        "G15",
+        "G1"
+      ],
+      "tint": "green",
+      "aliasOf": "need-nghi",
+      "sourceFile": "assets/icons/need-nghi.svg"
+    },
+    {
+      "id": "obj-tra-da-via-he",
+      "file": "assets/v2/d2-icons.svg#d2-obj-tra-da-via-he",
+      "symbol": "d2-obj-tra-da-via-he",
+      "group": "object",
+      "vi": "Quán trà đá vỉa hè",
+      "meaning": "Sidewalk tea stall (3.000 đ)",
+      "usedBy": [
+        "G15",
+        "G4"
+      ],
+      "tint": "accent",
+      "sourceFile": "assets/icons/obj-tra-da-via-he.svg"
+    },
+    {
+      "id": "obj-xe-day",
+      "file": "assets/v2/d2-icons.svg#d2-obj-xe-day",
+      "symbol": "d2-obj-xe-day",
+      "group": "object",
+      "vi": "Xe đẩy",
+      "meaning": "Push cart",
+      "usedBy": [
+        "G15",
+        "G4",
+        "G8"
+      ],
+      "tint": "accent",
+      "sourceFile": "assets/icons/obj-xe-day.svg"
+    },
+    {
+      "id": "obj-may-ban-nuoc",
+      "file": "assets/v2/d2-icons.svg#d2-obj-may-ban-nuoc",
+      "symbol": "d2-obj-may-ban-nuoc",
+      "group": "object",
+      "vi": "Máy bán nước",
+      "meaning": "Vending machine (no brand)",
+      "usedBy": [
+        "G15",
+        "G1"
+      ],
+      "tint": "teal",
+      "sourceFile": "assets/icons/obj-may-ban-nuoc.svg"
+    },
+    {
+      "id": "obj-voi-nuoc",
+      "file": "assets/v2/d2-icons.svg#d2-obj-voi-nuoc",
+      "symbol": "d2-obj-voi-nuoc",
+      "group": "object",
+      "vi": "Vòi nước công cộng",
+      "meaning": "Public tap (free)",
+      "usedBy": [
+        "G15",
+        "G1"
+      ],
+      "tint": "teal",
+      "sourceFile": "assets/icons/obj-voi-nuoc.svg"
+    },
+    {
+      "id": "obj-bang-tin",
+      "file": "assets/v2/d2-icons.svg#d2-obj-bang-tin",
+      "symbol": "d2-obj-bang-tin",
+      "group": "object",
+      "vi": "Bảng tin phường",
+      "meaning": "Ward notice board",
+      "usedBy": [
+        "G15",
+        "G13a"
+      ],
+      "tint": "sun",
+      "sourceFile": "assets/icons/obj-bang-tin.svg"
+    },
+    {
+      "id": "obj-cua",
+      "file": "assets/v2/d2-icons.svg#d2-obj-cua",
+      "symbol": "d2-obj-cua",
+      "group": "object",
+      "vi": "Cửa vào",
+      "meaning": "Enterable door",
+      "usedBy": [
+        "G7",
+        "G8",
+        "G15"
+      ],
+      "tint": "ink-2",
+      "sourceFile": "assets/icons/obj-cua.svg"
+    },
+    {
+      "id": "obj-da-cau",
+      "file": "assets/v2/d2-icons.svg#d2-obj-da-cau",
+      "symbol": "d2-obj-da-cau",
+      "group": "object",
+      "vi": "Sân đá cầu",
+      "meaning": "Shuttlecock court",
+      "usedBy": [
+        "G15"
+      ],
+      "tint": "green",
+      "sourceFile": "assets/icons/obj-da-cau.svg"
+    },
+    {
+      "id": "dish-banh-da-cua",
+      "file": "assets/v2/d2-icons.svg#d2-dish-banh-da-cua",
+      "symbol": "d2-dish-banh-da-cua",
+      "group": "dish",
+      "vi": "Bánh đa cua",
+      "meaning": "Red rice noodle crab soup",
+      "usedBy": [
+        "G4",
+        "G8",
+        "G16"
+      ],
+      "tint": "accent",
+      "sourceFile": "assets/icons/dish-banh-da-cua.svg"
+    },
+    {
+      "id": "dish-nem-cua-be",
+      "file": "assets/v2/d2-icons.svg#d2-dish-nem-cua-be",
+      "symbol": "d2-dish-nem-cua-be",
+      "group": "dish",
+      "vi": "Nem cua bể",
+      "meaning": "Square crab spring roll",
+      "usedBy": [
+        "G4",
+        "G8",
+        "G16"
+      ],
+      "tint": "accent",
+      "sourceFile": "assets/icons/dish-nem-cua-be.svg"
+    },
+    {
+      "id": "dish-banh-mi-que",
+      "file": "assets/v2/d2-icons.svg#d2-dish-banh-mi-que",
+      "symbol": "d2-dish-banh-mi-que",
+      "group": "dish",
+      "vi": "Bánh mì que",
+      "meaning": "Stick bread",
+      "usedBy": [
+        "G4",
+        "G8",
+        "G16"
+      ],
+      "tint": "accent",
+      "sourceFile": "assets/icons/dish-banh-mi-que.svg"
+    },
+    {
+      "id": "dish-tra-da",
+      "file": "assets/v2/d2-icons.svg#d2-dish-tra-da",
+      "symbol": "d2-dish-tra-da",
+      "group": "dish",
+      "vi": "Trà đá",
+      "meaning": "Iced tea",
+      "usedBy": [
+        "G4",
+        "G8",
+        "G16"
+      ],
+      "tint": "accent",
+      "sourceFile": "assets/icons/dish-tra-da.svg"
+    },
+    {
+      "id": "dish-ca-phe-den",
+      "file": "assets/v2/d2-icons.svg#d2-dish-ca-phe-den",
+      "symbol": "d2-dish-ca-phe-den",
+      "group": "dish",
+      "vi": "Cà phê đen",
+      "meaning": "Black coffee",
+      "usedBy": [
+        "G4",
+        "G8",
+        "G16"
+      ],
+      "tint": "accent",
+      "sourceFile": "assets/icons/dish-ca-phe-den.svg"
+    },
+    {
+      "id": "dish-bac-xiu",
+      "file": "assets/v2/d2-icons.svg#d2-dish-bac-xiu",
+      "symbol": "d2-dish-bac-xiu",
+      "group": "dish",
+      "vi": "Bạc xỉu",
+      "meaning": "Milky coffee",
+      "usedBy": [
+        "G4",
+        "G8",
+        "G16"
+      ],
+      "tint": "accent",
+      "sourceFile": "assets/icons/dish-bac-xiu.svg"
+    },
+    {
+      "id": "dish-ca-phe-muoi",
+      "file": "assets/v2/d2-icons.svg#d2-dish-ca-phe-muoi",
+      "symbol": "d2-dish-ca-phe-muoi",
+      "group": "dish",
+      "vi": "Cà phê muối",
+      "meaning": "Salt-cream coffee",
+      "usedBy": [
+        "G4",
+        "G8",
+        "G16"
+      ],
+      "tint": "accent",
+      "sourceFile": "assets/icons/dish-ca-phe-muoi.svg"
+    },
+    {
+      "id": "dish-bun-ca-cay",
+      "file": "assets/v2/d2-icons.svg#d2-dish-bun-ca-cay",
+      "symbol": "d2-dish-bun-ca-cay",
+      "group": "dish",
+      "vi": "Bún cá cay",
+      "meaning": "Spicy fish noodle soup",
+      "usedBy": [
+        "G4",
+        "G8",
+        "G16"
+      ],
+      "tint": "accent",
+      "sourceFile": "assets/icons/dish-bun-ca-cay.svg"
+    },
+    {
+      "id": "dish-com-ben",
+      "file": "assets/v2/d2-icons.svg#d2-dish-com-ben",
+      "symbol": "d2-dish-com-ben",
+      "group": "dish",
+      "vi": "Cơm bến sông",
+      "meaning": "Riverside rice plate",
+      "usedBy": [
+        "G4",
+        "G8",
+        "G16"
+      ],
+      "tint": "accent",
+      "sourceFile": "assets/icons/dish-com-ben.svg"
+    },
+    {
+      "id": "dish-banh-duc-tau",
+      "file": "assets/v2/d2-icons.svg#d2-dish-banh-duc-tau",
+      "symbol": "d2-dish-banh-duc-tau",
+      "group": "dish",
+      "vi": "Bánh đúc tàu",
+      "meaning": "Rice-cake broth",
+      "usedBy": [
+        "G4",
+        "G8",
+        "G16"
+      ],
+      "tint": "accent",
+      "sourceFile": "assets/icons/dish-banh-duc-tau.svg"
+    },
+    {
+      "id": "dish-banh-beo",
+      "file": "assets/v2/d2-icons.svg#d2-dish-banh-beo",
+      "symbol": "d2-dish-banh-beo",
+      "group": "dish",
+      "vi": "Bánh bèo",
+      "meaning": "Steamed rice saucers",
+      "usedBy": [
+        "G4",
+        "G8",
+        "G16"
+      ],
+      "tint": "accent",
+      "sourceFile": "assets/icons/dish-banh-beo.svg"
+    },
+    {
+      "id": "dish-lau-cua-dong",
+      "file": "assets/v2/d2-icons.svg#d2-dish-lau-cua-dong",
+      "symbol": "d2-dish-lau-cua-dong",
+      "group": "dish",
+      "vi": "Lẩu cua đồng",
+      "meaning": "Field-crab hotpot",
+      "usedBy": [
+        "G4",
+        "G8",
+        "G16"
+      ],
+      "tint": "accent",
+      "sourceFile": "assets/icons/dish-lau-cua-dong.svg"
+    },
+    {
+      "id": "dish-bun-tom",
+      "file": "assets/v2/d2-icons.svg#d2-dish-bun-tom",
+      "symbol": "d2-dish-bun-tom",
+      "group": "dish",
+      "vi": "Bún tôm",
+      "meaning": "Shrimp noodle soup",
+      "usedBy": [
+        "G4",
+        "G8",
+        "G16"
+      ],
+      "tint": "accent",
+      "sourceFile": "assets/icons/dish-bun-tom.svg"
+    },
+    {
+      "id": "dish-banh-gio",
+      "file": "assets/v2/d2-icons.svg#d2-dish-banh-gio",
+      "symbol": "d2-dish-banh-gio",
+      "group": "dish",
+      "vi": "Bánh giò",
+      "meaning": "Pyramid pork dumpling",
+      "usedBy": [
+        "G4",
+        "G8",
+        "G16"
+      ],
+      "tint": "accent",
+      "sourceFile": "assets/icons/dish-banh-gio.svg"
+    },
+    {
+      "id": "dish-che",
+      "file": "assets/v2/d2-icons.svg#d2-dish-che",
+      "symbol": "d2-dish-che",
+      "group": "dish",
+      "vi": "Chè",
+      "meaning": "Sweet bean soup",
+      "usedBy": [
+        "G4",
+        "G8",
+        "G16"
+      ],
+      "tint": "accent",
+      "sourceFile": "assets/icons/dish-che.svg"
+    },
+    {
+      "id": "dish-oc-luoc",
+      "file": "assets/v2/d2-icons.svg#d2-dish-oc-luoc",
+      "symbol": "d2-dish-oc-luoc",
+      "group": "dish",
+      "vi": "Ốc luộc",
+      "meaning": "Boiled river snails",
+      "usedBy": [
+        "G4",
+        "G8",
+        "G16"
+      ],
+      "tint": "accent",
+      "sourceFile": "assets/icons/dish-oc-luoc.svg"
+    },
+    {
+      "id": "dish-ca-thu-mot-nang",
+      "file": "assets/v2/d2-icons.svg#d2-dish-ca-thu-mot-nang",
+      "symbol": "d2-dish-ca-thu-mot-nang",
+      "group": "dish",
+      "vi": "Cá thu một nắng",
+      "meaning": "Sun-dried mackerel",
+      "usedBy": [
+        "G4",
+        "G8",
+        "G16"
+      ],
+      "tint": "accent",
+      "sourceFile": "assets/icons/dish-ca-thu-mot-nang.svg"
+    },
+    {
+      "id": "dish-banh-cuon",
+      "file": "assets/v2/d2-icons.svg#d2-dish-banh-cuon",
+      "symbol": "d2-dish-banh-cuon",
+      "group": "dish",
+      "vi": "Bánh cuốn",
+      "meaning": "Steamed rice rolls",
+      "usedBy": [
+        "G4",
+        "G8",
+        "G16"
+      ],
+      "tint": "accent",
+      "sourceFile": "assets/icons/dish-banh-cuon.svg"
+    },
+    {
+      "id": "dish-mien-luon",
+      "file": "assets/v2/d2-icons.svg#d2-dish-mien-luon",
+      "symbol": "d2-dish-mien-luon",
+      "group": "dish",
+      "vi": "Miến lươn",
+      "meaning": "Eel glass noodle soup",
+      "usedBy": [
+        "G4",
+        "G8",
+        "G16"
+      ],
+      "tint": "accent",
+      "sourceFile": "assets/icons/dish-mien-luon.svg"
+    },
+    {
+      "id": "dish-pho",
+      "file": "assets/v2/d2-icons.svg#d2-dish-pho",
+      "symbol": "d2-dish-pho",
+      "group": "dish",
+      "vi": "Phở",
+      "meaning": "Rice noodle soup",
+      "usedBy": [
+        "G4",
+        "G8",
+        "G16"
+      ],
+      "tint": "accent",
+      "sourceFile": "assets/icons/dish-pho.svg"
+    },
+    {
+      "id": "dish-com-rang",
+      "file": "assets/v2/d2-icons.svg#d2-dish-com-rang",
+      "symbol": "d2-dish-com-rang",
+      "group": "dish",
+      "vi": "Cơm rang",
+      "meaning": "Fried rice",
+      "usedBy": [
+        "G4",
+        "G8",
+        "G16"
+      ],
+      "tint": "accent",
+      "sourceFile": "assets/icons/dish-com-rang.svg"
+    },
+    {
+      "id": "dish-nuoc-mia",
+      "file": "assets/v2/d2-icons.svg#d2-dish-nuoc-mia",
+      "symbol": "d2-dish-nuoc-mia",
+      "group": "dish",
+      "vi": "Nước mía",
+      "meaning": "Sugarcane juice",
+      "usedBy": [
+        "G4",
+        "G8",
+        "G16"
+      ],
+      "tint": "accent",
+      "sourceFile": "assets/icons/dish-nuoc-mia.svg"
+    },
+    {
+      "id": "dish-banh-bao",
+      "file": "assets/v2/d2-icons.svg#d2-dish-banh-bao",
+      "symbol": "d2-dish-banh-bao",
+      "group": "dish",
+      "vi": "Bánh bao",
+      "meaning": "Steamed bun",
+      "usedBy": [
+        "G4",
+        "G8",
+        "G16"
+      ],
+      "tint": "accent",
+      "sourceFile": "assets/icons/dish-banh-bao.svg"
+    },
+    {
+      "id": "dish-xoi",
+      "file": "assets/v2/d2-icons.svg#d2-dish-xoi",
+      "symbol": "d2-dish-xoi",
+      "group": "dish",
+      "vi": "Xôi",
+      "meaning": "Sticky rice on leaf",
+      "usedBy": [
+        "G4",
+        "G8",
+        "G16"
+      ],
+      "tint": "accent",
+      "sourceFile": "assets/icons/dish-xoi.svg"
+    },
+    {
+      "id": "dish-ghe-hap",
+      "file": "assets/v2/d2-icons.svg#d2-dish-ghe-hap",
+      "symbol": "d2-dish-ghe-hap",
+      "group": "dish",
+      "vi": "Ghẹ hấp",
+      "meaning": "Steamed swimming crab",
+      "usedBy": [
+        "G4",
+        "G8",
+        "G16"
+      ],
+      "tint": "accent",
+      "sourceFile": "assets/icons/dish-ghe-hap.svg"
+    },
+    {
+      "id": "dish-muc-nuong",
+      "file": "assets/v2/d2-icons.svg#d2-dish-muc-nuong",
+      "symbol": "d2-dish-muc-nuong",
+      "group": "dish",
+      "vi": "Mực nướng",
+      "meaning": "Grilled squid",
+      "usedBy": [
+        "G4",
+        "G8",
+        "G16"
+      ],
+      "tint": "accent",
+      "sourceFile": "assets/icons/dish-muc-nuong.svg"
+    },
+    {
+      "id": "dish-cha-ca",
+      "file": "assets/v2/d2-icons.svg#d2-dish-cha-ca",
+      "symbol": "d2-dish-cha-ca",
+      "group": "dish",
+      "vi": "Chả cá",
+      "meaning": "Fish cakes",
+      "usedBy": [
+        "G4",
+        "G8",
+        "G16"
+      ],
+      "tint": "accent",
+      "sourceFile": "assets/icons/dish-cha-ca.svg"
+    },
+    {
+      "id": "dish-kem-que",
+      "file": "assets/v2/d2-icons.svg#d2-dish-kem-que",
+      "symbol": "d2-dish-kem-que",
+      "group": "dish",
+      "vi": "Kem que",
+      "meaning": "Ice lolly",
+      "usedBy": [
+        "G4",
+        "G8",
+        "G16"
+      ],
+      "tint": "accent",
+      "sourceFile": "assets/icons/dish-kem-que.svg"
+    },
+    {
+      "id": "dish-nuoc-dua",
+      "file": "assets/v2/d2-icons.svg#d2-dish-nuoc-dua",
+      "symbol": "d2-dish-nuoc-dua",
+      "group": "dish",
+      "vi": "Nước dừa",
+      "meaning": "Coconut water",
+      "usedBy": [
+        "G4",
+        "G8",
+        "G16"
+      ],
+      "tint": "accent",
+      "sourceFile": "assets/icons/dish-nuoc-dua.svg"
+    },
+    {
+      "id": "dish-bun-dau",
+      "file": "assets/v2/d2-icons.svg#d2-dish-bun-dau",
+      "symbol": "d2-dish-bun-dau",
+      "group": "dish",
+      "vi": "Bún đậu",
+      "meaning": "Noodles with fried tofu",
+      "usedBy": [
+        "G4",
+        "G8",
+        "G16"
+      ],
+      "tint": "accent",
+      "sourceFile": "assets/icons/dish-bun-dau.svg"
+    },
+    {
+      "id": "fish-ca-ro",
+      "file": "assets/v2/d2-icons.svg#d2-fish-ca-ro",
+      "symbol": "d2-fish-ca-ro",
+      "group": "fish",
+      "vi": "Cá rô",
+      "meaning": "Climbing perch",
+      "usedBy": [
+        "G6",
+        "G6b",
+        "G16"
+      ],
+      "tint": "ink-2",
+      "rarity": "thuong",
+      "matchesExisting": true,
+      "sourceFile": "assets/icons/fish-ca-ro.svg"
+    },
+    {
+      "id": "fish-ca-chep",
+      "file": "assets/v2/d2-icons.svg#d2-fish-ca-chep",
+      "symbol": "d2-fish-ca-chep",
+      "group": "fish",
+      "vi": "Cá chép",
+      "meaning": "Common carp",
+      "usedBy": [
+        "G6",
+        "G6b",
+        "G16"
+      ],
+      "tint": "ink-2",
+      "rarity": "thuong",
+      "matchesExisting": true,
+      "sourceFile": "assets/icons/fish-ca-chep.svg"
+    },
+    {
+      "id": "fish-ca-diec",
+      "file": "assets/v2/d2-icons.svg#d2-fish-ca-diec",
+      "symbol": "d2-fish-ca-diec",
+      "group": "fish",
+      "vi": "Cá diếc",
+      "meaning": "Crucian carp",
+      "usedBy": [
+        "G6",
+        "G6b",
+        "G16"
+      ],
+      "tint": "ink-2",
+      "rarity": "thuong",
+      "matchesExisting": true,
+      "sourceFile": "assets/icons/fish-ca-diec.svg"
+    },
+    {
+      "id": "fish-ca-tram",
+      "file": "assets/v2/d2-icons.svg#d2-fish-ca-tram",
+      "symbol": "d2-fish-ca-tram",
+      "group": "fish",
+      "vi": "Cá trắm",
+      "meaning": "Grass carp",
+      "usedBy": [
+        "G6",
+        "G6b",
+        "G16"
+      ],
+      "tint": "sun",
+      "rarity": "hiem",
+      "matchesExisting": true,
+      "sourceFile": "assets/icons/fish-ca-tram.svg"
+    },
+    {
+      "id": "fish-ca-doi",
+      "file": "assets/v2/d2-icons.svg#d2-fish-ca-doi",
+      "symbol": "d2-fish-ca-doi",
+      "group": "fish",
+      "vi": "Cá đối",
+      "meaning": "Mullet",
+      "usedBy": [
+        "G6",
+        "G6b",
+        "G16"
+      ],
+      "tint": "ink-2",
+      "rarity": "thuong",
+      "matchesExisting": true,
+      "sourceFile": "assets/icons/fish-ca-doi.svg"
+    },
+    {
+      "id": "fish-ca-bong",
+      "file": "assets/v2/d2-icons.svg#d2-fish-ca-bong",
+      "symbol": "d2-fish-ca-bong",
+      "group": "fish",
+      "vi": "Cá bống",
+      "meaning": "River goby",
+      "usedBy": [
+        "G6",
+        "G6b",
+        "G16"
+      ],
+      "tint": "ink-2",
+      "rarity": "thuong",
+      "matchesExisting": true,
+      "sourceFile": "assets/icons/fish-ca-bong.svg"
+    },
+    {
+      "id": "fish-ca-tre",
+      "file": "assets/v2/d2-icons.svg#d2-fish-ca-tre",
+      "symbol": "d2-fish-ca-tre",
+      "group": "fish",
+      "vi": "Cá trê",
+      "meaning": "Walking catfish",
+      "usedBy": [
+        "G6",
+        "G6b",
+        "G16"
+      ],
+      "tint": "teal",
+      "rarity": "it-gap",
+      "matchesExisting": true,
+      "sourceFile": "assets/icons/fish-ca-tre.svg"
+    },
+    {
+      "id": "fish-ca-me",
+      "file": "assets/v2/d2-icons.svg#d2-fish-ca-me",
+      "symbol": "d2-fish-ca-me",
+      "group": "fish",
+      "vi": "Cá mè",
+      "meaning": "Silver carp",
+      "usedBy": [
+        "G6",
+        "G6b",
+        "G16"
+      ],
+      "tint": "sun",
+      "rarity": "hiem",
+      "matchesExisting": true,
+      "sourceFile": "assets/icons/fish-ca-me.svg"
+    },
+    {
+      "id": "fish-ca-ro-phi",
+      "file": "assets/v2/d2-icons.svg#d2-fish-ca-ro-phi",
+      "symbol": "d2-fish-ca-ro-phi",
+      "group": "fish",
+      "vi": "Cá rô phi",
+      "meaning": "Tilapia",
+      "usedBy": [
+        "G6",
+        "G6b",
+        "G16"
+      ],
+      "tint": "ink-2",
+      "rarity": "thuong",
+      "matchesExisting": true,
+      "sourceFile": "assets/icons/fish-ca-ro-phi.svg"
+    },
+    {
+      "id": "fish-ca-qua",
+      "file": "assets/v2/d2-icons.svg#d2-fish-ca-qua",
+      "symbol": "d2-fish-ca-qua",
+      "group": "fish",
+      "vi": "Cá quả",
+      "meaning": "Snakehead",
+      "usedBy": [
+        "G6",
+        "G6b",
+        "G16"
+      ],
+      "tint": "teal",
+      "rarity": "it-gap",
+      "matchesExisting": true,
+      "sourceFile": "assets/icons/fish-ca-qua.svg"
+    },
+    {
+      "id": "fish-ca-vuoc",
+      "file": "assets/v2/d2-icons.svg#d2-fish-ca-vuoc",
+      "symbol": "d2-fish-ca-vuoc",
+      "group": "fish",
+      "vi": "Cá vược",
+      "meaning": "Barramundi (estuary)",
+      "usedBy": [
+        "G6",
+        "G6b",
+        "G16"
+      ],
+      "tint": "teal",
+      "rarity": "it-gap",
+      "sourceFile": "assets/icons/fish-ca-vuoc.svg"
+    },
+    {
+      "id": "fish-ca-chinh",
+      "file": "assets/v2/d2-icons.svg#d2-fish-ca-chinh",
+      "symbol": "d2-fish-ca-chinh",
+      "group": "fish",
+      "vi": "Cá chình",
+      "meaning": "River eel",
+      "usedBy": [
+        "G6",
+        "G6b",
+        "G16"
+      ],
+      "tint": "sun",
+      "rarity": "hiem",
+      "sourceFile": "assets/icons/fish-ca-chinh.svg"
+    },
+    {
+      "id": "fish-ca-lang",
+      "file": "assets/v2/d2-icons.svg#d2-fish-ca-lang",
+      "symbol": "d2-fish-ca-lang",
+      "group": "fish",
+      "vi": "Cá lăng",
+      "meaning": "Long-whisker catfish",
+      "usedBy": [
+        "G6",
+        "G6b",
+        "G16"
+      ],
+      "tint": "sun",
+      "rarity": "hiem",
+      "sourceFile": "assets/icons/fish-ca-lang.svg"
+    },
+    {
+      "id": "fish-ca-thoi-loi",
+      "file": "assets/v2/d2-icons.svg#d2-fish-ca-thoi-loi",
+      "symbol": "d2-fish-ca-thoi-loi",
+      "group": "fish",
+      "vi": "Cá thòi lòi",
+      "meaning": "Mudskipper",
+      "usedBy": [
+        "G6",
+        "G6b",
+        "G16"
+      ],
+      "tint": "teal",
+      "rarity": "it-gap",
+      "sourceFile": "assets/icons/fish-ca-thoi-loi.svg"
+    },
+    {
+      "id": "fish-ca-keo",
+      "file": "assets/v2/d2-icons.svg#d2-fish-ca-keo",
+      "symbol": "d2-fish-ca-keo",
+      "group": "fish",
+      "vi": "Cá kèo",
+      "meaning": "Slim goby",
+      "usedBy": [
+        "G6",
+        "G6b",
+        "G16"
+      ],
+      "tint": "ink-2",
+      "rarity": "thuong",
+      "sourceFile": "assets/icons/fish-ca-keo.svg"
+    },
+    {
+      "id": "fish-ca-he",
+      "file": "assets/v2/d2-icons.svg#d2-fish-ca-he",
+      "symbol": "d2-fish-ca-he",
+      "group": "fish",
+      "vi": "Cá he",
+      "meaning": "Spotted barb",
+      "usedBy": [
+        "G6",
+        "G6b",
+        "G16"
+      ],
+      "tint": "ink-2",
+      "rarity": "thuong",
+      "sourceFile": "assets/icons/fish-ca-he.svg"
+    },
+    {
+      "id": "kite-canh-cop",
+      "file": "assets/v2/d2-icons.svg#d2-kite-canh-cop",
+      "symbol": "d2-kite-canh-cop",
+      "group": "kite",
+      "vi": "Diều cánh cốp",
+      "meaning": "Classic wing kite",
+      "usedBy": [
+        "G16",
+        "G13d"
+      ],
+      "tint": "accent",
+      "matchesExisting": true,
+      "sourceFile": "assets/icons/kite-canh-cop.svg"
+    },
+    {
+      "id": "kite-canh-en",
+      "file": "assets/v2/d2-icons.svg#d2-kite-canh-en",
+      "symbol": "d2-kite-canh-en",
+      "group": "kite",
+      "vi": "Diều cánh én",
+      "meaning": "Swallow kite",
+      "usedBy": [
+        "G16",
+        "G13d"
+      ],
+      "tint": "teal",
+      "matchesExisting": true,
+      "sourceFile": "assets/icons/kite-canh-en.svg"
+    },
+    {
+      "id": "kite-buom",
+      "file": "assets/v2/d2-icons.svg#d2-kite-buom",
+      "symbol": "d2-kite-buom",
+      "group": "kite",
+      "vi": "Diều bướm",
+      "meaning": "Butterfly kite",
+      "usedBy": [
+        "G16",
+        "G13d"
+      ],
+      "tint": "sun",
+      "matchesExisting": true,
+      "sourceFile": "assets/icons/kite-buom.svg"
+    },
+    {
+      "id": "kite-ca-chep",
+      "file": "assets/v2/d2-icons.svg#d2-kite-ca-chep",
+      "symbol": "d2-kite-ca-chep",
+      "group": "kite",
+      "vi": "Diều cá chép",
+      "meaning": "Carp kite",
+      "usedBy": [
+        "G16",
+        "G13d"
+      ],
+      "tint": "accent",
+      "matchesExisting": true,
+      "sourceFile": "assets/icons/kite-ca-chep.svg"
+    },
+    {
+      "id": "kite-sao",
+      "file": "assets/v2/d2-icons.svg#d2-kite-sao",
+      "symbol": "d2-kite-sao",
+      "group": "kite",
+      "vi": "Diều sáo",
+      "meaning": "Flute kite",
+      "usedBy": [
+        "G16",
+        "G13d"
+      ],
+      "tint": "teal",
+      "matchesExisting": true,
+      "sourceFile": "assets/icons/kite-sao.svg"
+    },
+    {
+      "id": "kite-canh-phuong",
+      "file": "assets/v2/d2-icons.svg#d2-kite-canh-phuong",
+      "symbol": "d2-kite-canh-phuong",
+      "group": "kite",
+      "vi": "Diều cánh phượng",
+      "meaning": "Flame-tree flower kite",
+      "usedBy": [
+        "G16",
+        "G13d"
+      ],
+      "tint": "accent",
+      "matchesExisting": true,
+      "sourceFile": "assets/icons/kite-canh-phuong.svg"
+    },
+    {
+      "id": "kite-con-cua",
+      "file": "assets/v2/d2-icons.svg#d2-kite-con-cua",
+      "symbol": "d2-kite-con-cua",
+      "group": "kite",
+      "vi": "Diều con cua",
+      "meaning": "Crab kite (new, look by D5)",
+      "usedBy": [
+        "G16",
+        "G13d"
+      ],
+      "tint": "accent",
+      "proposal": true,
+      "sourceFile": "assets/icons/kite-con-cua.svg"
+    },
+    {
+      "id": "kite-hai-au",
+      "file": "assets/v2/d2-icons.svg#d2-kite-hai-au",
+      "symbol": "d2-kite-hai-au",
+      "group": "kite",
+      "vi": "Diều hải âu",
+      "meaning": "Seagull kite (new, look by D5)",
+      "usedBy": [
+        "G16",
+        "G13d"
+      ],
+      "tint": "teal",
+      "proposal": true,
+      "sourceFile": "assets/icons/kite-hai-au.svg"
+    },
+    {
+      "id": "rare-tem-cu",
+      "file": "assets/v2/d2-icons.svg#d2-rare-tem-cu",
+      "symbol": "d2-rare-tem-cu",
+      "group": "rare",
+      "vi": "Tem cũ",
+      "meaning": "Old postage stamp",
+      "usedBy": [
+        "G16",
+        "G7",
+        "G18"
+      ],
+      "tint": "sun",
+      "sourceFile": "assets/icons/rare-tem-cu.svg"
+    },
+    {
+      "id": "rare-ve-tau-cu",
+      "file": "assets/v2/d2-icons.svg#d2-rare-ve-tau-cu",
+      "symbol": "d2-rare-ve-tau-cu",
+      "group": "rare",
+      "vi": "Vé tàu cũ",
+      "meaning": "Old ship ticket",
+      "usedBy": [
+        "G16",
+        "G7",
+        "G18"
+      ],
+      "tint": "sun",
+      "sourceFile": "assets/icons/rare-ve-tau-cu.svg"
+    },
+    {
+      "id": "rare-hai-do",
+      "file": "assets/v2/d2-icons.svg#d2-rare-hai-do",
+      "symbol": "d2-rare-hai-do",
+      "group": "rare",
+      "vi": "Hải đồ",
+      "meaning": "Sea chart",
+      "usedBy": [
+        "G16",
+        "G7",
+        "G18"
+      ],
+      "tint": "sun",
+      "sourceFile": "assets/icons/rare-hai-do.svg"
+    },
+    {
+      "id": "rare-chia-khoa-co",
+      "file": "assets/v2/d2-icons.svg#d2-rare-chia-khoa-co",
+      "symbol": "d2-rare-chia-khoa-co",
+      "group": "rare",
+      "vi": "Chìa khoá cổ",
+      "meaning": "Antique key",
+      "usedBy": [
+        "G16",
+        "G7",
+        "G18"
+      ],
+      "tint": "sun",
+      "sourceFile": "assets/icons/rare-chia-khoa-co.svg"
+    },
+    {
+      "id": "rare-thu-cu",
+      "file": "assets/v2/d2-icons.svg#d2-rare-thu-cu",
+      "symbol": "d2-rare-thu-cu",
+      "group": "rare",
+      "vi": "Thư cũ thất lạc",
+      "meaning": "Lost old letter",
+      "usedBy": [
+        "G16",
+        "G7",
+        "G18"
+      ],
+      "tint": "sun",
+      "sourceFile": "assets/icons/rare-thu-cu.svg"
+    },
+    {
+      "id": "rare-la-ban",
+      "file": "assets/v2/d2-icons.svg#d2-rare-la-ban",
+      "symbol": "d2-rare-la-ban",
+      "group": "rare",
+      "vi": "La bàn",
+      "meaning": "Compass",
+      "usedBy": [
+        "G16",
+        "G7",
+        "G18"
+      ],
+      "tint": "sun",
+      "sourceFile": "assets/icons/rare-la-ban.svg"
+    },
+    {
+      "id": "rare-dong-ho-quyt",
+      "file": "assets/v2/d2-icons.svg#d2-rare-dong-ho-quyt",
+      "symbol": "d2-rare-dong-ho-quyt",
+      "group": "rare",
+      "vi": "Đồng hồ quả quýt",
+      "meaning": "Pocket watch",
+      "usedBy": [
+        "G16",
+        "G7",
+        "G18"
+      ],
+      "tint": "sun",
+      "sourceFile": "assets/icons/rare-dong-ho-quyt.svg"
+    },
+    {
+      "id": "rare-den-bao",
+      "file": "assets/v2/d2-icons.svg#d2-rare-den-bao",
+      "symbol": "d2-rare-den-bao",
+      "group": "rare",
+      "vi": "Đèn bão",
+      "meaning": "Hurricane lamp",
+      "usedBy": [
+        "G16",
+        "G7",
+        "G18"
+      ],
+      "tint": "sun",
+      "sourceFile": "assets/icons/rare-den-bao.svg"
+    },
+    {
+      "id": "rare-ong-nhom",
+      "file": "assets/v2/d2-icons.svg#d2-rare-ong-nhom",
+      "symbol": "d2-rare-ong-nhom",
+      "group": "rare",
+      "vi": "Ống nhòm",
+      "meaning": "Binoculars",
+      "usedBy": [
+        "G16",
+        "G7",
+        "G18"
+      ],
+      "tint": "sun",
+      "sourceFile": "assets/icons/rare-ong-nhom.svg"
+    },
+    {
+      "id": "rare-mo-neo",
+      "file": "assets/v2/d2-icons.svg#d2-rare-mo-neo",
+      "symbol": "d2-rare-mo-neo",
+      "group": "rare",
+      "vi": "Mỏ neo nhỏ",
+      "meaning": "Small anchor",
+      "usedBy": [
+        "G16",
+        "G7",
+        "G18"
+      ],
+      "tint": "sun",
+      "sourceFile": "assets/icons/rare-mo-neo.svg"
+    },
+    {
+      "id": "rare-tu-va",
+      "file": "assets/v2/d2-icons.svg#d2-rare-tu-va",
+      "symbol": "d2-rare-tu-va",
+      "group": "rare",
+      "vi": "Tù và vỏ ốc",
+      "meaning": "Conch horn",
+      "usedBy": [
+        "G16",
+        "G7",
+        "G18"
+      ],
+      "tint": "sun",
+      "sourceFile": "assets/icons/rare-tu-va.svg"
+    },
+    {
+      "id": "rare-dong-xu-co",
+      "file": "assets/v2/d2-icons.svg#d2-rare-dong-xu-co",
+      "symbol": "d2-rare-dong-xu-co",
+      "group": "rare",
+      "vi": "Đồng xu cổ",
+      "meaning": "Old square-hole coin",
+      "usedBy": [
+        "G16",
+        "G7",
+        "G18"
+      ],
+      "tint": "sun",
+      "sourceFile": "assets/icons/rare-dong-xu-co.svg"
+    },
+    {
+      "id": "rare-anh-den-trang",
+      "file": "assets/v2/d2-icons.svg#d2-rare-anh-den-trang",
+      "symbol": "d2-rare-anh-den-trang",
+      "group": "rare",
+      "vi": "Ảnh đen trắng",
+      "meaning": "Black-and-white photo",
+      "usedBy": [
+        "G16",
+        "G7",
+        "G18"
+      ],
+      "tint": "sun",
+      "sourceFile": "assets/icons/rare-anh-den-trang.svg"
+    },
+    {
+      "id": "rare-ban-do-pho-co",
+      "file": "assets/v2/d2-icons.svg#d2-rare-ban-do-pho-co",
+      "symbol": "d2-rare-ban-do-pho-co",
+      "group": "rare",
+      "vi": "Bản đồ phố cổ",
+      "meaning": "Old-quarter map",
+      "usedBy": [
+        "G16",
+        "G7",
+        "G18"
+      ],
+      "tint": "sun",
+      "sourceFile": "assets/icons/rare-ban-do-pho-co.svg"
+    },
+    {
+      "id": "rare-ve-xem-hat",
+      "file": "assets/v2/d2-icons.svg#d2-rare-ve-xem-hat",
+      "symbol": "d2-rare-ve-xem-hat",
+      "group": "rare",
+      "vi": "Vé xem hát cũ",
+      "meaning": "Old theatre ticket",
+      "usedBy": [
+        "G16",
+        "G7",
+        "G18"
+      ],
+      "tint": "sun",
+      "sourceFile": "assets/icons/rare-ve-xem-hat.svg"
+    },
+    {
+      "id": "rare-quat-giay",
+      "file": "assets/v2/d2-icons.svg#d2-rare-quat-giay",
+      "symbol": "d2-rare-quat-giay",
+      "group": "rare",
+      "vi": "Quạt giấy",
+      "meaning": "Paper fan",
+      "usedBy": [
+        "G16",
+        "G7",
+        "G18"
+      ],
+      "tint": "sun",
+      "sourceFile": "assets/icons/rare-quat-giay.svg"
+    },
+    {
+      "id": "rare-non-la",
+      "file": "assets/v2/d2-icons.svg#d2-rare-non-la",
+      "symbol": "d2-rare-non-la",
+      "group": "rare",
+      "vi": "Nón lá cũ",
+      "meaning": "Old conical hat",
+      "usedBy": [
+        "G16",
+        "G7",
+        "G18"
+      ],
+      "tint": "sun",
+      "sourceFile": "assets/icons/rare-non-la.svg"
+    },
+    {
+      "id": "rare-am-tra-co",
+      "file": "assets/v2/d2-icons.svg#d2-rare-am-tra-co",
+      "symbol": "d2-rare-am-tra-co",
+      "group": "rare",
+      "vi": "Ấm trà cổ",
+      "meaning": "Antique teapot",
+      "usedBy": [
+        "G16",
+        "G7",
+        "G18"
+      ],
+      "tint": "sun",
+      "sourceFile": "assets/icons/rare-am-tra-co.svg"
+    },
+    {
+      "id": "rare-chuong-xe-dap",
+      "file": "assets/v2/d2-icons.svg#d2-rare-chuong-xe-dap",
+      "symbol": "d2-rare-chuong-xe-dap",
+      "group": "rare",
+      "vi": "Chuông xe đạp cổ",
+      "meaning": "Old bicycle bell",
+      "usedBy": [
+        "G16",
+        "G7",
+        "G18"
+      ],
+      "tint": "sun",
+      "sourceFile": "assets/icons/rare-chuong-xe-dap.svg"
+    },
+    {
+      "id": "rare-buu-thiep",
+      "file": "assets/v2/d2-icons.svg#d2-rare-buu-thiep",
+      "symbol": "d2-rare-buu-thiep",
+      "group": "rare",
+      "vi": "Bưu thiếp cũ",
+      "meaning": "Old postcard",
+      "usedBy": [
+        "G16",
+        "G7",
+        "G18"
+      ],
+      "tint": "sun",
+      "sourceFile": "assets/icons/rare-buu-thiep.svg"
+    },
+    {
+      "id": "rare-mo-hinh-tau",
+      "file": "assets/v2/d2-icons.svg#d2-rare-mo-hinh-tau",
+      "symbol": "d2-rare-mo-hinh-tau",
+      "group": "rare",
+      "vi": "Mô hình tàu",
+      "meaning": "Model ship",
+      "usedBy": [
+        "G16",
+        "G7",
+        "G18"
+      ],
+      "tint": "sun",
+      "sourceFile": "assets/icons/rare-mo-hinh-tau.svg"
+    },
+    {
+      "id": "rare-binh-gom",
+      "file": "assets/v2/d2-icons.svg#d2-rare-binh-gom",
+      "symbol": "d2-rare-binh-gom",
+      "group": "rare",
+      "vi": "Bình gốm",
+      "meaning": "Ceramic vase",
+      "usedBy": [
+        "G16",
+        "G7",
+        "G18"
+      ],
+      "tint": "sun",
+      "sourceFile": "assets/icons/rare-binh-gom.svg"
+    },
+    {
+      "id": "rare-hoa-phuong-ep",
+      "file": "assets/v2/d2-icons.svg#d2-rare-hoa-phuong-ep",
+      "symbol": "d2-rare-hoa-phuong-ep",
+      "group": "rare",
+      "vi": "Hoa phượng ép",
+      "meaning": "Pressed flame-tree flower",
+      "usedBy": [
+        "G16",
+        "G7",
+        "G18"
+      ],
+      "tint": "sun",
+      "sourceFile": "assets/icons/rare-hoa-phuong-ep.svg"
+    },
+    {
+      "id": "rare-dia-than",
+      "file": "assets/v2/d2-icons.svg#d2-rare-dia-than",
+      "symbol": "d2-rare-dia-than",
+      "group": "rare",
+      "vi": "Đĩa hát than",
+      "meaning": "Vinyl record",
+      "usedBy": [
+        "G16",
+        "G7",
+        "G18"
+      ],
+      "tint": "sun",
+      "sourceFile": "assets/icons/rare-dia-than.svg"
+    },
+    {
+      "id": "rare-radio-cu",
+      "file": "assets/v2/d2-icons.svg#d2-rare-radio-cu",
+      "symbol": "d2-rare-radio-cu",
+      "group": "rare",
+      "vi": "Đài cũ",
+      "meaning": "Old radio",
+      "usedBy": [
+        "G16",
+        "G7",
+        "G18"
+      ],
+      "tint": "sun",
+      "sourceFile": "assets/icons/rare-radio-cu.svg"
+    },
+    {
+      "id": "rare-may-anh-phim",
+      "file": "assets/v2/d2-icons.svg#d2-rare-may-anh-phim",
+      "symbol": "d2-rare-may-anh-phim",
+      "group": "rare",
+      "vi": "Máy ảnh phim",
+      "meaning": "Film camera",
+      "usedBy": [
+        "G16",
+        "G7",
+        "G18"
+      ],
+      "tint": "sun",
+      "sourceFile": "assets/icons/rare-may-anh-phim.svg"
+    },
+    {
+      "id": "rare-coi-tau",
+      "file": "assets/v2/d2-icons.svg#d2-rare-coi-tau",
+      "symbol": "d2-rare-coi-tau",
+      "group": "rare",
+      "vi": "Còi tàu hơi",
+      "meaning": "Steam ship whistle",
+      "usedBy": [
+        "G16",
+        "G7",
+        "G18"
+      ],
+      "tint": "sun",
+      "sourceFile": "assets/icons/rare-coi-tau.svg"
+    },
+    {
+      "id": "rare-phao-cuu-sinh",
+      "file": "assets/v2/d2-icons.svg#d2-rare-phao-cuu-sinh",
+      "symbol": "d2-rare-phao-cuu-sinh",
+      "group": "rare",
+      "vi": "Phao cứu sinh cũ",
+      "meaning": "Old life ring",
+      "usedBy": [
+        "G16",
+        "G7",
+        "G18"
+      ],
+      "tint": "sun",
+      "sourceFile": "assets/icons/rare-phao-cuu-sinh.svg"
+    },
+    {
+      "id": "rare-den-long",
+      "file": "assets/v2/d2-icons.svg#d2-rare-den-long",
+      "symbol": "d2-rare-den-long",
+      "group": "rare",
+      "vi": "Đèn lồng",
+      "meaning": "Paper lantern",
+      "usedBy": [
+        "G16",
+        "G7",
+        "G18"
+      ],
+      "tint": "sun",
+      "sourceFile": "assets/icons/rare-den-long.svg"
+    },
+    {
+      "id": "rare-so-thuyen-truong",
+      "file": "assets/v2/d2-icons.svg#d2-rare-so-thuyen-truong",
+      "symbol": "d2-rare-so-thuyen-truong",
+      "group": "rare",
+      "vi": "Sổ tay thuyền trưởng",
+      "meaning": "Captain’s logbook",
+      "usedBy": [
+        "G16",
+        "G7",
+        "G18"
+      ],
+      "tint": "sun",
+      "sourceFile": "assets/icons/rare-so-thuyen-truong.svg"
+    },
+    {
+      "id": "fish-ca-me-hoa",
+      "file": "assets/v2/d2-icons.svg#d2-fish-ca-me-hoa",
+      "symbol": "d2-fish-ca-me-hoa",
+      "group": "fish",
+      "vi": "Cá mè hoa",
+      "meaning": "Bighead carp",
+      "usedBy": [
+        "G6",
+        "G16"
+      ],
+      "tint": "sun",
+      "rarity": "hiem",
+      "row": "river_08",
+      "source": "D5",
+      "sourceSrcFile": "assets/icons_d2_gap/fish-ca-me-hoa.svg",
+      "sourceFile": "assets/icons/fish-ca-me-hoa.svg"
+    },
+    {
+      "id": "fish-ca-troi",
+      "file": "assets/v2/d2-icons.svg#d2-fish-ca-troi",
+      "symbol": "d2-fish-ca-troi",
+      "group": "fish",
+      "vi": "Cá trôi",
+      "meaning": "Mud carp",
+      "usedBy": [
+        "G6",
+        "G16"
+      ],
+      "tint": "ink-2",
+      "rarity": "thuong",
+      "row": "river_09",
+      "source": "D5",
+      "sourceSrcFile": "assets/icons_d2_gap/fish-ca-troi.svg",
+      "sourceFile": "assets/icons/fish-ca-troi.svg"
+    },
+    {
+      "id": "fish-ca-chim-trang",
+      "file": "assets/v2/d2-icons.svg#d2-fish-ca-chim-trang",
+      "symbol": "d2-fish-ca-chim-trang",
+      "group": "fish",
+      "vi": "Cá chim trắng nước ngọt",
+      "meaning": "Freshwater pacu",
+      "usedBy": [
+        "G6",
+        "G16"
+      ],
+      "tint": "ink-2",
+      "rarity": "thuong",
+      "row": "river_13",
+      "source": "D5",
+      "sourceSrcFile": "assets/icons_d2_gap/fish-ca-chim-trang.svg",
+      "sourceFile": "assets/icons/fish-ca-chim-trang.svg"
+    },
+    {
+      "id": "fish-ca-muong",
+      "file": "assets/v2/d2-icons.svg#d2-fish-ca-muong",
+      "symbol": "d2-fish-ca-muong",
+      "group": "fish",
+      "vi": "Cá mương",
+      "meaning": "Sharpbelly",
+      "usedBy": [
+        "G6",
+        "G16"
+      ],
+      "tint": "ink-2",
+      "rarity": "thuong",
+      "row": "river_14",
+      "source": "D5",
+      "sourceSrcFile": "assets/icons_d2_gap/fish-ca-muong.svg",
+      "sourceFile": "assets/icons/fish-ca-muong.svg"
+    },
+    {
+      "id": "fish-ca-chach",
+      "file": "assets/v2/d2-icons.svg#d2-fish-ca-chach",
+      "symbol": "d2-fish-ca-chach",
+      "group": "fish",
+      "vi": "Cá chạch đồng",
+      "meaning": "Pond loach",
+      "usedBy": [
+        "G6",
+        "G16"
+      ],
+      "tint": "sun",
+      "rarity": "hiem",
+      "row": "river_15",
+      "source": "D5",
+      "sourceSrcFile": "assets/icons_d2_gap/fish-ca-chach.svg",
+      "sourceFile": "assets/icons/fish-ca-chach.svg"
+    },
+    {
+      "id": "fish-ca-sac-ran",
+      "file": "assets/v2/d2-icons.svg#d2-fish-ca-sac-ran",
+      "symbol": "d2-fish-ca-sac-ran",
+      "group": "fish",
+      "vi": "Cá sặc rằn",
+      "meaning": "Snakeskin gourami",
+      "usedBy": [
+        "G6",
+        "G16"
+      ],
+      "tint": "ink-2",
+      "rarity": "thuong",
+      "row": "river_16",
+      "source": "D5",
+      "sourceSrcFile": "assets/icons_d2_gap/fish-ca-sac-ran.svg",
+      "sourceFile": "assets/icons/fish-ca-sac-ran.svg"
+    },
+    {
+      "id": "kite-sao-cang",
+      "file": "assets/v2/d2-icons.svg#d2-kite-sao-cang",
+      "symbol": "d2-kite-sao-cang",
+      "group": "kite",
+      "vi": "Diều sao cảng",
+      "meaning": "Harbour star kite",
+      "usedBy": [
+        "G16",
+        "G6"
+      ],
+      "tint": "sun",
+      "so": "dk03",
+      "source": "D5",
+      "sourceSrcFile": "assets/icons_d2_gap/kite-sao-cang.svg",
+      "sourceFile": "assets/icons/kite-sao-cang.svg"
+    },
+    {
+      "id": "kite-nep-song",
+      "file": "assets/v2/d2-icons.svg#d2-kite-nep-song",
+      "symbol": "d2-kite-nep-song",
+      "group": "kite",
+      "vi": "Diều nếp sông",
+      "meaning": "River-fold kite",
+      "usedBy": [
+        "G16",
+        "G6"
+      ],
+      "tint": "teal",
+      "so": "dk04",
+      "source": "D5",
+      "sourceSrcFile": "assets/icons_d2_gap/kite-nep-song.svg",
+      "sourceFile": "assets/icons/kite-nep-song.svg"
+    },
+    {
+      "id": "kite-canh-hoa",
+      "file": "assets/v2/d2-icons.svg#d2-kite-canh-hoa",
+      "symbol": "d2-kite-canh-hoa",
+      "group": "kite",
+      "vi": "Diều cánh hoa",
+      "meaning": "Blossom kite",
+      "usedBy": [
+        "G16",
+        "G6"
+      ],
+      "tint": "accent",
+      "so": "dk05",
+      "source": "D5",
+      "sourceSrcFile": "assets/icons_d2_gap/kite-canh-hoa.svg",
+      "sourceFile": "assets/icons/kite-canh-hoa.svg"
+    },
+    {
+      "id": "kite-la-bang",
+      "file": "assets/v2/d2-icons.svg#d2-kite-la-bang",
+      "symbol": "d2-kite-la-bang",
+      "group": "kite",
+      "vi": "Diều lá bàng",
+      "meaning": "Sea almond leaf kite",
+      "usedBy": [
+        "G16",
+        "G6"
+      ],
+      "tint": "green",
+      "so": "dk06",
+      "source": "D5",
+      "sourceSrcFile": "assets/icons_d2_gap/kite-la-bang.svg",
+      "sourceFile": "assets/icons/kite-la-bang.svg"
+    },
+    {
+      "id": "kite-may-ngang",
+      "file": "assets/v2/d2-icons.svg#d2-kite-may-ngang",
+      "symbol": "d2-kite-may-ngang",
+      "group": "kite",
+      "vi": "Diều mây ngang",
+      "meaning": "Crosswise cloud kite",
+      "usedBy": [
+        "G16",
+        "G6"
+      ],
+      "tint": "teal",
+      "so": "dk07",
+      "source": "D5",
+      "sourceSrcFile": "assets/icons_d2_gap/kite-may-ngang.svg",
+      "sourceFile": "assets/icons/kite-may-ngang.svg"
+    },
+    {
+      "id": "kite-thuyen-giay",
+      "file": "assets/v2/d2-icons.svg#d2-kite-thuyen-giay",
+      "symbol": "d2-kite-thuyen-giay",
+      "group": "kite",
+      "vi": "Diều thuyền giấy",
+      "meaning": "Paper boat kite",
+      "usedBy": [
+        "G16",
+        "G6"
+      ],
+      "tint": "teal",
+      "so": "dk08",
+      "source": "D5",
+      "sourceSrcFile": "assets/icons_d2_gap/kite-thuyen-giay.svg",
+      "sourceFile": "assets/icons/kite-thuyen-giay.svg"
+    },
+    {
+      "id": "dish-com-ca",
+      "file": "assets/v2/d2-icons.svg#d2-dish-com-ca",
+      "symbol": "d2-dish-com-ca",
+      "group": "dish",
+      "vi": "Cơm ca cảng",
+      "meaning": "Port canteen tray",
+      "usedBy": [
+        "G4",
+        "G8",
+        "G16"
+      ],
+      "tint": "accent",
+      "food": "com_ca",
+      "source": "D5",
+      "sourceSrcFile": "assets/icons_d2_gap/dish-com-ca.svg",
+      "sourceFile": "assets/icons/dish-com-ca.svg"
+    },
+    {
+      "id": "dish-com-binh-dan",
+      "file": "assets/v2/d2-icons.svg#d2-dish-com-binh-dan",
+      "symbol": "d2-dish-com-binh-dan",
+      "group": "dish",
+      "vi": "Cơm bình dân",
+      "meaning": "Everyday rice plate",
+      "usedBy": [
+        "G4",
+        "G8",
+        "G16"
+      ],
+      "tint": "accent",
+      "food": "com_phuong",
+      "source": "D5",
+      "sourceSrcFile": "assets/icons_d2_gap/dish-com-binh-dan.svg",
+      "sourceFile": "assets/icons/dish-com-binh-dan.svg"
+    },
+    {
+      "id": "dish-bun-rieu",
+      "file": "assets/v2/d2-icons.svg#d2-dish-bun-rieu",
+      "symbol": "d2-dish-bun-rieu",
+      "group": "dish",
+      "vi": "Bún riêu",
+      "meaning": "Crab-paste noodle soup",
+      "usedBy": [
+        "G4",
+        "G8",
+        "G16"
+      ],
+      "tint": "accent",
+      "food": "dish_slot_14",
+      "source": "D5",
+      "sourceSrcFile": "assets/icons_d2_gap/dish-bun-rieu.svg",
+      "sourceFile": "assets/icons/dish-bun-rieu.svg"
+    },
+    {
+      "id": "dish-bun-oc",
+      "file": "assets/v2/d2-icons.svg#d2-dish-bun-oc",
+      "symbol": "d2-dish-bun-oc",
+      "group": "dish",
+      "vi": "Bún ốc",
+      "meaning": "Snail noodle soup",
+      "usedBy": [
+        "G4",
+        "G8",
+        "G16"
+      ],
+      "tint": "accent",
+      "food": "dish_slot_15",
+      "source": "D5",
+      "sourceSrcFile": "assets/icons_d2_gap/dish-bun-oc.svg",
+      "sourceFile": "assets/icons/dish-bun-oc.svg"
+    },
+    {
+      "id": "dish-banh-da-tron",
+      "file": "assets/v2/d2-icons.svg#d2-dish-banh-da-tron",
+      "symbol": "d2-dish-banh-da-tron",
+      "group": "dish",
+      "vi": "Bánh đa trộn",
+      "meaning": "Dry mixed red noodles",
+      "usedBy": [
+        "G4",
+        "G8",
+        "G16"
+      ],
+      "tint": "accent",
+      "food": "dish_slot_18",
+      "source": "D5",
+      "sourceSrcFile": "assets/icons_d2_gap/dish-banh-da-tron.svg",
+      "sourceFile": "assets/icons/dish-banh-da-tron.svg"
+    },
+    {
+      "id": "dish-bun-cha",
+      "file": "assets/v2/d2-icons.svg#d2-dish-bun-cha",
+      "symbol": "d2-dish-bun-cha",
+      "group": "dish",
+      "vi": "Bún chả",
+      "meaning": "Grilled pork with noodles",
+      "usedBy": [
+        "G4",
+        "G8",
+        "G16"
+      ],
+      "tint": "accent",
+      "food": "dish_slot_19",
+      "source": "D5",
+      "sourceSrcFile": "assets/icons_d2_gap/dish-bun-cha.svg",
+      "sourceFile": "assets/icons/dish-bun-cha.svg"
+    },
+    {
+      "id": "dish-sui-din",
+      "file": "assets/v2/d2-icons.svg#d2-dish-sui-din",
+      "symbol": "d2-dish-sui-din",
+      "group": "dish",
+      "vi": "Sủi dìn",
+      "meaning": "Rice balls in ginger syrup",
+      "usedBy": [
+        "G4",
+        "G8",
+        "G16"
+      ],
+      "tint": "accent",
+      "food": "dish_slot_22",
+      "source": "D5",
+      "sourceSrcFile": "assets/icons_d2_gap/dish-sui-din.svg",
+      "sourceFile": "assets/icons/dish-sui-din.svg"
+    },
+    {
+      "id": "dish-banh-duc-lac",
+      "file": "assets/v2/d2-icons.svg#d2-dish-banh-duc-lac",
+      "symbol": "d2-dish-banh-duc-lac",
+      "group": "dish",
+      "vi": "Bánh đúc lạc",
+      "meaning": "Rice cake with peanuts",
+      "usedBy": [
+        "G4",
+        "G8",
+        "G16"
+      ],
+      "tint": "accent",
+      "food": "dish_slot_25",
+      "source": "D5",
+      "sourceSrcFile": "assets/icons_d2_gap/dish-banh-duc-lac.svg",
+      "sourceFile": "assets/icons/dish-banh-duc-lac.svg"
+    },
+    {
+      "id": "dish-banh-ran",
+      "file": "assets/v2/d2-icons.svg#d2-dish-banh-ran",
+      "symbol": "d2-dish-banh-ran",
+      "group": "dish",
+      "vi": "Bánh rán nhân đỗ",
+      "meaning": "Sesame bean doughnut",
+      "usedBy": [
+        "G4",
+        "G8",
+        "G16"
+      ],
+      "tint": "accent",
+      "food": "dish_slot_26",
+      "source": "D5",
+      "sourceSrcFile": "assets/icons_d2_gap/dish-banh-ran.svg",
+      "sourceFile": "assets/icons/dish-banh-ran.svg"
+    },
+    {
+      "id": "dish-chao",
+      "file": "assets/v2/d2-icons.svg#d2-dish-chao",
+      "symbol": "d2-dish-chao",
+      "group": "dish",
+      "vi": "Cháo",
+      "meaning": "Rice porridge",
+      "usedBy": [
+        "G4",
+        "G8",
+        "G16"
+      ],
+      "tint": "accent",
+      "food": "dish_slot_27 + dish_slot_28",
+      "source": "D5",
+      "sourceSrcFile": "assets/icons_d2_gap/dish-chao.svg",
+      "sourceFile": "assets/icons/dish-chao.svg"
+    },
+    {
+      "id": "dish-banh-goi",
+      "file": "assets/v2/d2-icons.svg#d2-dish-banh-goi",
+      "symbol": "d2-dish-banh-goi",
+      "group": "dish",
+      "vi": "Bánh gối",
+      "meaning": "Fried pillow pastry",
+      "usedBy": [
+        "G4",
+        "G8",
+        "G16"
+      ],
+      "tint": "accent",
+      "food": "dish_slot_29",
+      "source": "D5",
+      "sourceSrcFile": "assets/icons_d2_gap/dish-banh-goi.svg",
+      "sourceFile": "assets/icons/dish-banh-goi.svg"
+    },
+    {
+      "id": "dish-mien-ga",
+      "file": "assets/v2/d2-icons.svg#d2-dish-mien-ga",
+      "symbol": "d2-dish-mien-ga",
+      "group": "dish",
+      "vi": "Miến gà",
+      "meaning": "Chicken glass noodle soup",
+      "usedBy": [
+        "G4",
+        "G8",
+        "G16"
+      ],
+      "tint": "accent",
+      "food": "dish_slot_30",
+      "source": "D5",
+      "sourceSrcFile": "assets/icons_d2_gap/dish-mien-ga.svg",
+      "sourceFile": "assets/icons/dish-mien-ga.svg"
+    }
+  ],
+  "ingestion": {
+    "symbols": 183,
+    "ids": 185,
+    "sourceHashes": {
+      "D2/icons.json": "fc625ec7fb6c2af8f40436bea996fdcb5a3f5c3b046ec43cb372cfee955a877c",
+      "D5/data/d2_icons_add.json": "fdbed89eb5535a1453fa61bb223813717f55c5914a10119d2238c3b49edba437",
+      "D2/assets/d2-icons.svg": "a4858cfceb63bf361ee6c1ec4e8e57c858cec5b2f78284a049b6453b3d333a64",
+      "D5/assets/icons_d2_gap/dish-banh-da-tron.svg": "0a2687c1b314a46476407fd76aeee680cb9442295385b08fe0ecd5ccc01dd2f6",
+      "D5/assets/icons_d2_gap/dish-banh-duc-lac.svg": "b9e50c9cc1058a63a092e55d728d38b9ecfb8760c6b919f9016fc0d1bffbdfea",
+      "D5/assets/icons_d2_gap/dish-banh-goi.svg": "3fd0018b0829cca789a561ba6f2e6dff3fcd76cdee1442c904adbf3993400b55",
+      "D5/assets/icons_d2_gap/dish-banh-ran.svg": "966bc078bed4c486b1c6933cd6b45b70f035ed8e6a90d0a105dd98f8c0807015",
+      "D5/assets/icons_d2_gap/dish-bun-cha.svg": "c835f0cae5022ab6f8c9146461913f3626bec59d8b223413f16998914d6ff0d2",
+      "D5/assets/icons_d2_gap/dish-bun-oc.svg": "bd2f8f8c45cc82ae965dac6886bd7c9587ee00a39c4b2c3434a5026eb66208ee",
+      "D5/assets/icons_d2_gap/dish-bun-rieu.svg": "755c455f9486b141f0586b8c5e13c1d9f80df4ee97cdd85f07727358010158d5",
+      "D5/assets/icons_d2_gap/dish-chao.svg": "f343b73b41831304e8ee9ca815645d6c238a8990db6acc302d2cd3fc268b39f8",
+      "D5/assets/icons_d2_gap/dish-com-binh-dan.svg": "348f351393c67ffffcacdc947935334556de5211f4e63ecca25fff5380d4b6b2",
+      "D5/assets/icons_d2_gap/dish-com-ca.svg": "ddc59b785e4a6d77bcb9886391f676f37f229d31f7fd3c5a08ab224ce3a907c3",
+      "D5/assets/icons_d2_gap/dish-mien-ga.svg": "a248b592ea828837f2c44aa1243e142758ced57c536a95905df0738baebf0a7d",
+      "D5/assets/icons_d2_gap/dish-sui-din.svg": "6101940abe8543d31ded31cb73824fd113762ef63f05796e927d965aeaeb24dc",
+      "D5/assets/icons_d2_gap/fish-ca-chach.svg": "6291ebcb616d00e67548816abebe4f9fca06c027aa6133959942eb00a3423a72",
+      "D5/assets/icons_d2_gap/fish-ca-chim-trang.svg": "f9a71d169b3dbdccc2ed996df9bd918e2cd22f19511b4942a0d0d9f49709d0b2",
+      "D5/assets/icons_d2_gap/fish-ca-me-hoa.svg": "be97aff1970e0935c8b8b11b2c53f6c17b1099bb65681534679a767bc664d5a0",
+      "D5/assets/icons_d2_gap/fish-ca-muong.svg": "b6ed8f432cdfcde19084c6f458ee3863c1a9993bdbdb39462c74a6576a9387d0",
+      "D5/assets/icons_d2_gap/fish-ca-sac-ran.svg": "58b3487ce25508753ef74bc15fab6aa5942b1aa251df722eebac9eba0b5f14c0",
+      "D5/assets/icons_d2_gap/fish-ca-troi.svg": "d65588a0032fd69f1ceb0ec1931e4e2e07effff790b3da406cd4a153922fbd04",
+      "D5/assets/icons_d2_gap/kite-canh-hoa.svg": "125da0a6ffbf6eeec051dee4b85174d1a299304b1e4283319666ca712462ed29",
+      "D5/assets/icons_d2_gap/kite-la-bang.svg": "5d720fcb90c6412692fe777d7d082c73103766969f347298002d773f3d288c24",
+      "D5/assets/icons_d2_gap/kite-may-ngang.svg": "f3b0ae2917494885d46182a943a8bee6da4a3b95ac4018b0a2e87e55062f88bb",
+      "D5/assets/icons_d2_gap/kite-nep-song.svg": "9823d107a1a88836462630ccbd0e82ddce71a42247bcf2076d2a5381963ab06f",
+      "D5/assets/icons_d2_gap/kite-sao-cang.svg": "4e4252cca21c26b2d4686252e257b75589ae5e7096d0ff1b24dd013c229eb284",
+      "D5/assets/icons_d2_gap/kite-thuyen-giay.svg": "b990c12b733d3ff3fc30f51caac6c98b480f50bb079083fa0ed62c0af94d35a1"
+    }
+  }
+}
