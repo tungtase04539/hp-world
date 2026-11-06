@@ -103,8 +103,8 @@ async function fixtureMain() {
     gradient.addColorStop(0,top);gradient.addColorStop(1,bottom);ctx.fillStyle=gradient;ctx.fillRect(0,0,image.width,image.height);
     if(night) {
       const stars=[[.1,.19],[.19,.35],[.28,.12],[.36,.29],[.44,.08],[.53,.21],[.61,.38],[.68,.13],[.73,.31],[.89,.36],[.94,.09],[.08,.44]];
-      ctx.fillStyle='rgba(200,218,230,.65)';
-      stars.forEach(([x,y],i)=>{ctx.beginPath();ctx.arc(x*image.width,y*image.height,i%3===0?1.2:.8,0,Math.PI*2);ctx.fill();});
+      ctx.fillStyle='rgba(210,226,238,.9)';
+      stars.forEach(([x,y],i)=>{ctx.beginPath();ctx.arc(x*image.width,y*image.height,i%3===0?1.8:1.4,0,Math.PI*2);ctx.fill();});
       const x=image.width*.82,y=image.height*.15,halo=ctx.createRadialGradient(x,y,5,x,y,28);
       halo.addColorStop(0,'rgba(205,221,230,.15)');halo.addColorStop(1,'rgba(205,221,230,0)');
       ctx.fillStyle=halo;ctx.fillRect(x-28,y-28,56,56);
