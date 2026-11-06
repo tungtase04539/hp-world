@@ -2328,7 +2328,7 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
-- **G4fF (06/11/2026):** Bánh mì que portrait chuyển nút Bỏ ca xuống hàng R1 khi đáy nút (tối thiểu44px) vượt y của rail; tính trước mirror tay trái. Nút rộng tối thiểu64px, tab cao tối thiểu44px; CSS theo job giữ chữ gauge hai dòng và mọi nội dung trong panel khi cao540px, không đổi rect D5 nghề khác.
+- **G4fF (06/11/2026):** Bánh mì que portrait chuyển nút Bỏ ca xuống hàng R1 khi đáy nút (tối thiểu 44px) vượt y của rail; tính trước mirror tay trái. Nút rộng tối thiểu 64px, tab cao tối thiểu 44px; CSS theo job giữ chữ gauge hai dòng và mọi nội dung trong panel khi cao 540px, không đổi rect D5 nghề khác.
 
 - **2026-11-06 G7FFUFU:** pictogram theo ID cho 51 món v2 ghế/giường/bàn/đèn, giữ 15 fallback và chip12px. HUD DOM ở `js/home.js`: dưới800px công tắc cùng hàng mũi tên, panel390×700 từ314 xuống250,36px, nút≥44px. G7+migration40/40, server31/31, hồi quy21/21; Chromium19ca không tràn390px, disabled panel7,690:1. Chi tiết ở mục G7FFUFU cuối tệp và `docs/G7FFU_REPORT.md`.
 - **2026-11-06 X0eFFUFU:** giữ RGBA45; ETC1S effort5 vẫn 7 lỗi, UASTC2/no-RDO đạt BC7 nhưng tăng byte 6,242× và chưa hợp đồng albedo. Đo std XY trim/stucco từ dữ liệu lưu; QA FileLoader drain body hết trước stream wrapper: 0 requestfailed, 22 buffer/score giữ nguyên. Unit trực tiếp 18/18; xem mục X0eFFUFU cuối tệp và docs/X0eFFU_REPORT.md.
