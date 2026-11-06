@@ -1,12 +1,19 @@
-import { createRequire } from 'node:module';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 let sharpMod;
-function loadSharp(){if(sharpMod)return sharpMod;try{sharpMod=createRequire(import.meta.url)('sharp');}catch{sharpMod=createRequire(new URL('../../../server/package.json',import.meta.url))('sharp');}return sharpMod;}
-export async function pngPixels(input){const sharp=loadSharp();const {data,info}=await sharp(input).ensureAlpha().raw().toBuffer({resolveWithObject:true});return {data,width:info.width,height:info.height};}
+// Only the PNG helpers need the optional native dependency. Pure colour,
+// raw-RGBA and shader tests can import this module in a dependency-free tree.
+async function loadSharp(){
+  if(sharpMod)return sharpMod;
+  const {createRequire}=await import('node:module');
+  try{sharpMod=createRequire(import.meta.url)('sharp');}
+  catch{sharpMod=createRequire(new URL('../../../server/package.json',import.meta.url))('sharp');}
+  return sharpMod;
+}
+export async function pngPixels(input){const sharp=await loadSharp();const {data,info}=await sharp(input).ensureAlpha().raw().toBuffer({resolveWithObject:true});return {data,width:info.width,height:info.height};}
 export async function edgeCrop(A,B,file,size=128){
   const cell=16,cols=Math.ceil(A.width/cell),energy=new Float64Array(cols*Math.ceil(A.height/cell));
   for(let y=0;y<A.height;y++)for(let x=0;x<A.width;x++){
@@ -14,7 +21,7 @@ export async function edgeCrop(A,B,file,size=128){
   }
   let best=0;for(let i=1;i<energy.length;i++)if(energy[i]>energy[best])best=i;
   const width=Math.min(size,A.width),height=Math.min(size,A.height),left=Math.max(0,Math.min(A.width-width,(best%cols)*cell-width/2)),top=Math.max(0,Math.min(A.height-height,Math.floor(best/cols)*cell-height/2));
-  const sharp=loadSharp();
+  const sharp=await loadSharp();
   const inputs=[];for(const [i,image] of [A,B].entries())inputs.push({input:await sharp(image.data,{raw:{width:image.width,height:image.height,channels:4}}).extract({left,top,width,height}).png().toBuffer(),left:i*width,top:0});
   await sharp({create:{width:width*2,height,channels:4,background:{r:0,g:0,b:0,alpha:1}}}).composite(inputs).png().toFile(file);
   return {left,top,width,height,leftPanel:'FXAA on',rightPanel:'FXAA off'};
@@ -59,16 +66,26 @@ export function compareRuns(a,b,{kind='identity'}={}){
   // Each tree has its own A/A pair. Use only measured noise, taking the
   // larger value in each metric; a quieter baseline cannot erase its peer's A/A.
   const floor=Object.fromEntries(['diffPixels','maxDelta','meanAbs','p95'].map(k=>[k,Math.max(A.aa?.[k]??0,B.aa?.[k]??0)])),rows=[];
-  for(const row of B.shots.filter(x=>['day','night'].includes(x.kind))){
+  const shots=run=>run.shots.filter(x=>['day','night'].includes(x.kind)),key=row=>`${row.kind}/${row.id}`;
+  const aShots=shots(A),bShots=shots(B),aKeys=new Set(aShots.map(key)),bKeys=new Set(bShots.map(key));
+  const duplicates=list=>list.map(key).filter((k,i,all)=>all.indexOf(k)!==i);
+  const coverage={missingInA:[...bKeys].filter(k=>!aKeys.has(k)),missingInB:kind==='identity'?[...aKeys].filter(k=>!bKeys.has(k)):[],
+    duplicatesInA:duplicates(aShots),duplicatesInB:duplicates(bShots)};
+  const complete=Object.values(coverage).every(list=>list.length===0);
+  for(const row of bShots){
     const ref=A.shots.find(x=>x.id===row.id&&x.kind===row.kind);if(!ref)continue;
     const result=comparePixels(capture(a,ref),capture(b,row));
     const pass=kind==='identity'?result.diffPixels<=floor.diffPixels&&result.maxDelta<=floor.maxDelta&&result.meanAbs<=floor.meanAbs+1e-12:
       result.mean<=(kind==='t3'?.5:1)&&result.p95<=(kind==='t3'?1.5:3);
     rows.push({id:row.id,kind:row.kind,...result,pass});
   }
-  const sha=x=>[...new Set((x.programsAfterStart??[]).map(p=>p.sha256))].sort();
+  // Deterministic runs must compare the same provider-idle boundary. Mixing
+  // one idle snapshot with an old +3 s snapshot is not identity evidence.
+  const programStage=A.deterministic||B.deterministic?'programsAtIdle':'programsAfterStart';
+  const stageComplete=Array.isArray(A[programStage])&&Array.isArray(B[programStage]);
+  const sha=x=>[...new Set((x[programStage]??[]).map(p=>p.sha256))].sort();
   const programIdentical=JSON.stringify(sha(A))===JSON.stringify(sha(B));
-  return {a,b,kind,aaFloor:floor,programIdentical,views:rows.length,pass:rows.length>0&&rows.every(x=>x.pass)&&(kind!=='identity'||programIdentical),rows,
+  return {a,b,kind,aaFloor:floor,programIdentical,programStage,coverage,views:rows.length,pass:complete&&rows.length>0&&rows.every(x=>x.pass)&&(kind!=='identity'||(stageComplete&&programIdentical)),rows,
     worst:rows.slice().sort((x,y)=>y.mean-x.mean).slice(0,3)};
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){

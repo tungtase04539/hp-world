@@ -33,7 +33,11 @@ export function microbenchMaterials() {
 export function runMicrobench({ renderer, gpu='', screen='', storage, now=()=>performance.now(), at=Date.now,
   software=false, maxMs=400 } = {}) {
   const cached=readBenchCache(storage,{gpu});
-  if(cached) return { ...cached, cached:true, elapsedMs:0 };
+  if(cached) {
+    const before=benchCounts(renderer),after=benchCounts(renderer);
+    return { ...cached, cached:true, elapsedMs:0, before, after,
+      clean:Object.keys(before).every(k=>before[k]===after[k]) };
+  }
   const start=now(), before=benchCounts(renderer);
   let reps=0, aborted=null, target, geometry, fillGeometry, mats, previous, fillScene, cityScene, boxes;
   const expired=()=>now()-start>=maxMs;
