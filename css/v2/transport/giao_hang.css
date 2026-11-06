@@ -4,7 +4,7 @@
 .g5d-sheet p { margin:8px 0; }
 .g5d-sheet button { min-width:44px; min-height:44px; border:1px solid var(--line,#a9b9ae); border-radius:12px; padding:8px 12px; background:var(--fill-quiet,#e4ece4); color:inherit; font:600 14px var(--font-ui,sans-serif); cursor:pointer; touch-action:manipulation; }
 .g5d-sheet button:focus-visible { outline:3px solid var(--teal,#1b7a80); outline-offset:2px; }
-.g5d-sheet button:disabled { opacity:.45; cursor:default; }
+.g5d-sheet button:disabled { opacity:.65; cursor:default; }
 .g5d-sheet button[aria-pressed=true],.g5d-sheet .g5d-primary { background:var(--teal,#1b7a80); color:#fff; }
 .g5d-sheet .g5d-primary { min-height:48px; }
 .g5d-sheet-footer { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:12px; position:sticky; bottom:0; z-index:1; background:var(--glass-solid,#fbf5e9); padding-top:8px; }

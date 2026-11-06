@@ -12155,3 +12155,9 @@ STATUS: PARTIAL
 - Gate_props chỉ dựng booth/barrier; D5 booth2×2×2.6m, arm6m,80°/1.2s valid stamp; local48/16tri,2/1calls đạt các profile. ISO/casting/quay dùng createPortProps; xe/solver/predictor dùng G5b, không rescale. fb.phuong fallback và visual proportions là proposal chưa chốt.
 - Focused13/13, Requires26/26,Provides5/5; base red13/13. Full client3843→3856 tests,15→14 inherited fails, không fail mới; server1687→1697 tests,3→2 inherited fails, không fail mới. Cả full suite exit1; thay trạng thái môi trường không phải sửa bởi G5dB.
 - Kết quả PARTIAL ở docs/G5dB_REPORT.md; còn delivery average/sloppy calibration, physical rack fit, boundary/clearance anchors và browser whole-task/resource proof, owner content defaults/I1/G5g thật. Không nhận fixture là G2 authority/GPU proof hoặc full port shift. Bằng chứng /work/evidence/g5dB/self_review.md.
+
+## G5dBF (2026-11-07)
+- Neo cổng/bãi xe tải (D2.19) phải nằm trên thành phần đường chính (đường 174626770 'Lê Thánh Tông', X 889–1311, Z −930…−1072) mới có tuyến tới cổng, 6 bay, 2 bến và bãi nạp; test g5d_acceptance dựng lại tuyến cho tho/tho_ca.
+- `deliveryRules.physicalRackFit(value, layout, cargoM)` (D5 rộng/sâu/cao vs ô = cargo/3): kiểm kích thước thật, chưa nối vào luật; task sinh ra đang lộ khoảng trống 0,90 m vào ô 0,62 m. Xe máy chưa có envelope D7.
+- Xe đầu kéo: kiểm đỗ dùng mỏ neo yên số 5 rơ-moóc, không dùng tư thế đầu kéo.
+- Bằng chứng ảnh cổng: dùng `tools/qa/g5d_gate_supplement.mjs` (bản ảnh `shots/*-gate-open` cũ là khung móc xe). Một lượt hộp hết giờ (exit 124) có thể để lại test chưa chạy lại: luôn chạy lại bộ test trước khi tin báo cáo.

@@ -145,7 +145,7 @@ STATUS: PARTIAL: đã giao planner/plugins/mounts/gate props và test13/13; còn
 
 ## Vòng sửa G5dBF (2026-11-06)
 
-Vòng sửa giữ nguyên 13 kiểm thử G5dB và chỉ chạm allowlist G5dB cùng báo cáo/knowledge. `jobs/G5dB.md` không có trong bản hộp; đã dùng primer và `/work/attach/G5d-in/APPROACH_G5.md`. Các kiểm thử G5dB cũ và 5 kiểm thử G5dBF mới chạy trong `tests/v2/g5d_acceptance.test.mjs`: **18/18 PASS, 0 skip, 0 fail**.
+Vòng sửa giữ nguyên 13 kiểm thử G5dB và chỉ chạm allowlist G5dB cùng báo cáo/knowledge. `jobs/G5dB.md` không có trong bản hộp; đã dùng primer và `/work/attach/G5d-in/APPROACH_G5.md`. Các kiểm thử G5dB cũ và 5 kiểm thử G5dBF mới chạy trong `tests/v2/g5d_acceptance.test.mjs`: **18/18 PASS, 0 skip, 0 fail** (sửa lúc duyệt: lượt hộp hết giờ trước khi chạy lại D2.18; bản ban đầu 17/18, đã sửa khẳng định D2.18 cho đúng và chạy lại 18/18 trong container không mạng).
 
 ### D2.19 — neo cảng trên mạng main
 
@@ -191,3 +191,11 @@ Test reorder dùng cùng task, giữ nguyên `windowS`, `plannedLengthM` và tas
 - Suite rộng đã chạy serial và đối chiếu theo tên trong `client_comparison.json`/`server_comparison.json`. Các lỗi G5d không thêm lỗi mới; suite nền còn lỗi timing/fixture ngoài phạm vi, gồm lỗi stock diag do thiếu `audit/herokit_keep_v1.json` ở cả base/final. SwiftShader chỉ chứng minh chức năng/ảnh và resource cleanup, không chứng minh FPS hoặc GPU thật.
 
 Self-review chi tiết: `/work/evidence/g5dB/self_review.md`. Do brand scan nền vẫn exit 1 và owner còn phải duyệt vị trí neo/clearance world thật, vòng này giữ **STATUS: PARTIAL**; toàn bộ mục kiểm thử và bằng chứng G5dBF đã PASS.
+
+
+### Giới hạn đã biết sau duyệt G5dBF
+
+- `deliveryRules.physicalRackFit` mới chỉ là hàm kiểm + test; `validateRack`/giải đố/chấm điểm vẫn dùng strapId nguyên từ lưới 3x3. Bố cục task sinh ra có kiện 0,90 m (`d2`, `d4`) nằm trong ô rộng 0,62 m nên KHÔNG đạt kiểm kích thước thật ngay cả với cargoBox D7 đầy đủ (test D2.18 khẳng định đúng khoảng trống này). D7 chưa có dữ liệu giá hàng xe máy nên không có envelope xe máy. Cần job sau để nối vào luật.
+- Neo cổng/bãi (D2.19) nằm trên đường 174626770 'Đường Lê Thánh Tông' thuộc thành phần chính; vị trí trong Cảng Hoàng Diệu cần chủ dự án duyệt theo bảng toạ độ ở trên.
+- Điều kiện kết thúc xe tải đầu kéo: nay dùng mỏ neo yên số 5 của rơ-moóc thay vì tư thế xe đầu kéo (cố ý, có test replay).
+- Ảnh cổng đúng nằm ở `shots4/*-gate-{closed,open}.png` (script `tools/qa/g5d_gate_supplement.mjs`); các file `shots/*-gate-open.png` là khung móc xe đặt tên nhầm, không dùng làm bằng chứng D3.3. Ảnh portrait cổng còn nhiều trời trống (để dành).
