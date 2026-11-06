@@ -12042,3 +12042,8 @@ STATUS: PARTIAL
 - Một mesh màu đỉnh/một material matte mỗi suất; geometry cập nhật tại chỗ cho state/ramp. Riêu có 5 canvas, phin có 6 cut-away HUD; camera fit 1.08 và frustum T-WORK không thêm pass. Kit G14 được tiêm, tái dùng đúng cặp QualityMeter/ShiftTimer của MiniGameFrame.
 - Delta D5 và tổng ROOM_BUDGETS được kiểm cùng nhau; T2M dùng index 2 nhưng delta riêng. Static + food giữ mục tiêu D3 75% để dành chỗ actor; host truyền usage qua scene.userData.foodRoomBudget khi có. Gallery 120 suất là bằng chứng, không phải ngân sách sống.
 - QA stage riêng tools/qa/g4b_stage.html; các cặp sau tái dùng API g4bStage hoặc trang harness trong evidence, không sửa stage. Shooter dùng CLI game-shot + CDP và chỉ một Chromium; có --resume để sửa/rerun trong cùng phiên. Bằng chứng và đối chứng: /work/evidence/g4b, báo cáo docs/G4b_REPORT.md. Focused24/24 và60 ảnh trong một Chromium G4b đạt. V2 cuối657 đạt/3 lỗi kế thừa/9 skip; server1497 đạt/2 lỗi/16 skip. Trạng thái PARTIAL: p99 safety_filter1.290ms khác BASE1.097ms, comparator không bỏ số đo;22 tệp S3 liên quan bất biến và control riêng1.235ms vẫn lỗi. B1–B4 đạt; B5 bàn giao S3/CI. Kệ bày giữ mặt0,85m để không che suất ăn; HUD đêm cần nền glass-solid. Không coi SwiftShader là chứng nhận H1 GPU.
+
+## G0cT
+
+- Test discovery v2 so sánh với danh sách module đã giao, chỉ lấy tệp thường khớp `V2_FEATURE_FILE`, sắp thứ tự chuỗi thuần. Gói feature thêm adapter riêng, không sửa test này.
+- Kiểm riêng `explicitEmpty` so với `features: []`, giữ snapshot routes/adminRoutes/timers, probe 404 và bus rỗng sau stop. Tập trung 10/10 đạt; bản sao tạm có `zz_probe.js` thêm một route: test cũ đỏ, test mới xanh. Bằng chứng và số liệu full suite ở `docs/G0cT_REPORT.md`.
