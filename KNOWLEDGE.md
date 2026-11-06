@@ -2029,6 +2029,9 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
    G5 1,2× slack). Đề cho tác tử phải phân biệt "đã có trên noibo" với "gói phía trên đã hứa" (SPECFIX_G5d).
 6. **Mọi tên/định dạng đi qua ranh giới giữa hai thành phần phải được kiểm ở ranh giới** (specq kiểm bản nháp, depsweep kiểm tên phụ thuộc,
    overflow đọc WAIT_LOG bản chuẩn trên VPS) — không tin rằng bên kia viết đúng.
+7. **Im lặng không phải thành công: MỌI trạng thái kết thúc của một việc phải dẫn tới bước kế tiếp HOẶC một dòng đánh thức** (06/11, #28 #30:
+   bị từ chối lúc nhập, hộp chết vì thiếu nhánh nền, xong mà không có nhánh, hậu tố "(vps2)" không khớp — đều bị bỏ qua lặng lẽ 5–21 giờ).
+   Thêm loại kết thúc mới ⇒ thêm luôn dòng STALL + mẫu của bộ đánh thức; khởi động lại bộ canh không được làm nó quên việc cũ.
 
 Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phương án sửa để sau không bị lặp lại, có note lại vào kiến thức". Quy tắc: mỗi lỗi vận hành
 ⇒ (1) sửa gốc, (2) lỗi IM LẶNG thì thêm cơ chế tự phát hiện, (3) ghi một mục ở đây trong CÙNG commit. Bộ canh nền: `hp-world-work/phaseD/stallwatch.mjs`
@@ -2117,6 +2120,16 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     `lowsent` chỉ đặt lại khi đã PAUSE ⇒ sau lần nạp 02:10 và gói `openai-vip-30d-5000` lúc 08:00 sẽ KHÔNG báo lại. Sửa `phaseD/box/balwatch.sh`:
     APINEW_LOW khi số dư / tốc độ 2 giờ gần nhất < 8 giờ (hoặc < 150 USD); số dư tăng ≥ 100 USD giữa hai lần đọc = nạp ⇒ APINEW_TOPUP + đặt lại.
     Thử trên chuỗi số dư thật 06:02→07:45 (114 USD/giờ, còn 5,5 giờ ⇒ báo). Đo tốc độ tiêu: số dư dòng 1 log việc hộp × giờ BOXQ_START (nguyên tắc 4).
+30. **Năm đường kẹt lặng lẽ làm máy chạy 3/17 hộp sáng 06/11** (phát hiện 09:10 khi chủ dự án hỏi "đã triển khai tối đa chưa"):
+    (a) vòng sửa F của việc hộp có `--base box/<X>`, mà vpssync KHÔNG đẩy box/* ⇒ khi overflow chuyển F sang VPS khác thì box_codex chết ngay
+    "Needed a single revision" (E3bF, XB6F nằm 12 giờ). Sửa: vpssync*.sh đẩy đúng nhánh nền box/<X> (không --force) trước khi gửi; thiếu ⇒
+    `VPS_BASE_MISSING`, khác nội dung ⇒ `VPS_BASE_CONFLICT` (giữ việc lại). (b) stallwatch khớp hậu tố `( \(vps\))?$` ⇒ mọi dòng "(vps2)" chưa
+    từng được canh. (c) mốc đọc log của stallwatch = độ dài log lúc khởi động ⇒ khởi động lại là quên việc kẹt cũ; nay lưu ở `phaseD/stallwatch.off`
+    (bỏ việc cũ có chủ đích: ghi `ADV_SKIP <tag> <lý do>`). (d) rc=1 không reject (`box_codex: Error`/`"ok": false`) ⇒ `STALL boxfail`; rc=0 mà
+    `"branch": null` ⇒ `STALL nobranch`; bộ đánh thức bắt reject/boxfail/nobranch/VPS_BASE_. (e) depsweep: tên "ô dù" G21 ← "G16" lọt vì hậu tố
+    tiếp nối "c" làm G16c trông như biến thể ⇒ G16c gộp một mình là mở G21; nay báo, deps.json ghi rõ G16a–d. Xếp lại việc hộp:
+    `phaseD/box/requeue.sh <vps|vps2> <jobbase…>` (đổi .done/.rc/.log hai phía thành .failed-*, .sent → .job, ghi REQUEUED). Phần chặn thật còn
+    lại (hợp đồng nền G0 cho G2/G8, sổ cái nội thất G7, bộ mã hoá basis X0e, đi bộ E1a) giao workflow viết hướng giải quyết.
 
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
