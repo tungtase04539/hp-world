@@ -159,4 +159,6 @@ importing these commits. The remaining T3 strict failure and this missing
 ancestry proof keep the overall status PARTIAL. No GPU timing, display colour
 or Gate B claim is made.
 
+Host note (reviewer): host merge-base of this branch and noibo is 46496108; merged onto noibo 7182c6a4. The box-local base ba10fd68 above is not a host ref.
+
 STATUS: PARTIAL
