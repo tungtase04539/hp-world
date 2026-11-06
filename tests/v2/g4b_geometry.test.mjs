@@ -186,3 +186,11 @@ test('G4b cooking states mutate the owned batch, preserve vessels and expose res
   }
   assert.ok(signatures.size>=5);assert.equal(serving.setState({state:'forged'}).ok,false);serving.dispose();serving.dispose();
 });
+
+test('G4b phin: an extra valid prop without a tray place is rejected, not thrown', () => {
+  const extra = JSON.parse(JSON.stringify(look));
+  extra.stations.pha_phin.dynamic.push(Object.keys(extra.cookware).find(id => !extra.stations.pha_phin.dynamic.includes(id)));
+  let r;
+  assert.doesNotThrow(() => { r = buildStationDressing({ stationId:'pha_phin', lookTable:extra, profile:'T2', anchor:{} }); });
+  assert.equal(r.ok, false);
+});

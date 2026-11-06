@@ -68,6 +68,7 @@ export function buildKitchenLine(input) {
   return finishClasses(b,profile,anchor,{segments,clearFront:Object.freeze({x:0,z:0.7,width:4.8,depth:1.2}),dims:Object.freeze({w:4.8,d:0.7,h:0.85,splash:0.6,shelfAt:1.6})});
 }
 
+const PHIN_PLACES={phin_set:[-0.24,0.12],kettle_gooseneck:[-0.43,-0.05],coffee_tin:[-0.23,-0.14],milk_tin:[-0.085,-0.14],fresh_milk_jug:[0.43,-0.14],whisk_bowl:[0.20,-0.14],'vs.ly_thap':[0.18,0.125],'vs.ly_cao':[0.30,0.125],ice_box:[0.49,0.12]};
 function phinDressing(b,station,look,n) {
   const trayH=0.008,y=station.surfaceH+trayH,[w,d]=station.workRect;
   // The removable tray rests on the host counter; props and the live serving
@@ -85,7 +86,7 @@ function phinDressing(b,station,look,n) {
     const rotation=new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),delta.clone().normalize()));
     b.metal.add(new THREE.CylinderGeometry(r,r,delta.length(),6,1,true),'#C9CED1',from.add(to).multiplyScalar(0.5).toArray(),[1,1,1],[rotation.x,rotation.y,rotation.z]);
   };
-  const places={phin_set:[-0.24,0.12],kettle_gooseneck:[-0.43,-0.05],coffee_tin:[-0.23,-0.14],milk_tin:[-0.085,-0.14],fresh_milk_jug:[0.43,-0.14],whisk_bowl:[0.20,-0.14],'vs.ly_thap':[0.18,0.125],'vs.ly_cao':[0.30,0.125],ice_box:[0.49,0.12]};
+  const places=PHIN_PLACES;
   for(const id of station.dynamic){
     const prop=look.cookware[id]||look.vessels[id],dims=prop.dims||{},[x,z]=places[id],r=(dims.dia||0.14)/2,h=dims.h||0.025;
     const colour=foodColour(prop.colour||prop.colours?.[0],look);
@@ -126,7 +127,7 @@ function phinDressing(b,station,look,n) {
 export function buildStationDressing(input) {
   const {stationId,lookTable,profile,anchor={}}=input||{};
   const station=lookTable?.stations?.[stationId];
-  if(!station||!Array.isArray(station.workRect)||station.workRect.length!==2||!station.workRect.every(n=>Number.isFinite(n)&&n>0)||!Number.isFinite(station.surfaceH)||!Array.isArray(station.dynamic)||!lookTable.cookware||!lookTable.vessels||!lookTable.materials?.colours||!lookTable.tokens||!FOOD_PROFILES.includes(profile)||!anchor||!['x','y','z','yaw'].every(k=>anchor[k]===undefined||Number.isFinite(anchor[k]))||station.dynamic.some(id=>!lookTable.cookware[id]&&!lookTable.vessels[id]))return foodError('invalid_station_dressing');
+  if(!station||!Array.isArray(station.workRect)||station.workRect.length!==2||!station.workRect.every(n=>Number.isFinite(n)&&n>0)||!Number.isFinite(station.surfaceH)||!Array.isArray(station.dynamic)||!lookTable.cookware||!lookTable.vessels||!lookTable.materials?.colours||!lookTable.tokens||!FOOD_PROFILES.includes(profile)||!anchor||!['x','y','z','yaw'].every(k=>anchor[k]===undefined||Number.isFinite(anchor[k]))||station.dynamic.some(id=>!lookTable.cookware[id]&&!lookTable.vessels[id])||(stationId==='pha_phin'&&station.dynamic.some(id=>!Object.hasOwn(PHIN_PLACES,id))))return foodError('invalid_station_dressing');
   const b={metal:foodBatch(),matte:foodBatch()},n=foodSegments(profile);
   if(stationId==='pha_phin'){
     const surfaceOffset=phinDressing(b,station,lookTable,n);
