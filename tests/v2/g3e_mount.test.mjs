@@ -115,6 +115,36 @@ test('G3e pointercancel and blur extinguish a genuinely active arc immediately',
   assert.ok(audio.some(v=>v.id==='sfx-weld-arc-loop'&&v.playing===false));m.dispose();
  }
 });
+test('G3e DOM bead preserves partial coverage and distinguishes even from offset travel',()=>{
+ const fixtures=JSON.parse(fs.readFileSync(new URL('./fixtures/g3e_traces.json',import.meta.url)));
+ for(const [name,grade,word]of [['tho-1.25','good','✓ Đều'],['tho-1','warn','↗ Lệch']]){
+  const f=fixtures.main.find(f=>f.name===name),strike=f.events.find(v=>v.kind==='kd'&&v.payload.c==='arc').atMs;
+  const until=f.events.find(v=>v.atMs>strike&&v.kind==='pt'&&v.payload.x>=15).atMs;
+  const e=environment(),m=mountWelder(e.opts),s=drive(e,m,{events:f.events.filter(v=>v.atMs<=until)});
+  const chips=m.root.find(n=>n.className==='pc-weld-segments'),bead=m.root.find(n=>n.className==='pc-weld-bead');
+  assert.equal(chips.children[0].dataset.grade,grade);assert.equal(chips.children[0].textContent,word);
+  assert.equal(bead.children[0].dataset.grade,grade);
+  const ranges=s.simulation.state.seams[0].segments[1].ranges;assert.ok(ranges.length);
+  assert.ok(ranges[0][1]>10&&ranges[0][1]<20);
+  const paint=bead.children[1].style['--weld-deposit'];
+  assert.ok(paint.includes('var(--weld-bead-color)'));assert.ok(paint.endsWith('transparent 100%)'));
+  assert.equal(chips.children[2].dataset.grade,'pending');
+  assert.equal(bead.children[2].dataset.covered,'no');assert.ok(!bead.children[2].style['--weld-deposit'].includes('var(--weld-bead-color)'));
+  m.dispose();
+ }
+});
+test('G3e DOM overheat recovers after release while a stationary burn never paints welded length',()=>{
+ const f=JSON.parse(fs.readFileSync(new URL('./fixtures/g3e_traces.json',import.meta.url))).main[0],strike=f.events.find(v=>v.kind==='kd'&&v.payload.c==='arc').atMs;
+ const e=environment(),m=mountWelder(e.opts);drive(e,m,{events:f.events.filter(v=>v.atMs<=strike)});
+ const heat=m.root.find(n=>n.className==='pc-weld-heat'),bead=m.root.find(n=>n.className==='pc-weld-bead'),chips=m.root.find(n=>n.className==='pc-weld-segments');
+ let time=strike+500;const advance=end=>{while(time<end){time=Math.min(end,time+200);e.setTime(200+time);m.update();}};
+ assert.equal(heat.dataset.heat,'normal');advance(strike+7000);
+ assert.ok(m.snapshot().simulation.state.heat>.9);assert.equal(heat.dataset.heat,'over');assert.match(heat.textContent,/Quá nhiệt/);
+ assert.equal(chips.children[0].dataset.grade,'burn');assert.equal(bead.children[0].dataset.covered,'no');
+ assert.ok(!bead.children[0].style['--weld-deposit'].includes('var(--weld-bead-color)'));
+ e.win.dispatchEvent(e.evt('blur'));assert.equal(m.root.dataset.arc,'off');advance(strike+15000);
+ assert.equal(heat.dataset.heat,'normal');assert.equal(chips.children[0].dataset.grade,'burn');m.dispose();
+});
 test('G3e full helper handlers submit their own verified endpoint',()=>{
  const trace=JSON.parse(fs.readFileSync(new URL('./fixtures/g3e_traces.json',import.meta.url))).helper[0],e=environment(),tables=loadTables();
  e.opts.task=welderPlugin.makeTask(trace.seed,trace.rank,{jobsTable:tables.jobs,role:'tho_phu'});
