@@ -48,13 +48,31 @@ const countsOf = root => {
   for (const texture of textures) { const image = texture.image; out.texMiB += (image?.width ?? 0) * (image?.height ?? 0) * 4 * 4 / 3 / 1048576; }
   return out;
 };
+// G3c batches the near rail's legs, bogies and sills into the crane frame.
+// A working-view cutaway reuses its owned index buffer, without another mesh,
+// material or draw call. Restore the full support for the tall overview.
+function craneSupportView(root, dims) {
+  const geometry = root.getObjectByName('crane-frame')?.geometry, index = geometry?.index;
+  if (!index || !dims.railGaugeM) return noop;
+  const full = index.array.slice(), working = [], position = geometry.attributes.position;
+  for (let i = 0; i < full.length; i += 3) {
+    const triangle = [full[i], full[i + 1], full[i + 2]];
+    if (!triangle.every(v => position.getX(v) < dims.railGaugeM / 2 && position.getY(v) <= dims.legClearanceM + 1)) working.push(...triangle);
+  }
+  let cut = false;
+  return active => {
+    if (active === cut) return; cut = active;
+    index.array.set(active ? working : full); index.needsUpdate = true;
+    geometry.setDrawRange(0, active ? working.length : full.length);
+  };
+}
 
 export const mountShipShift = Object.freeze((options = {}) => {
   if (!options.enabled || options.signal?.aborted) return disabled;
   const { transport, accountId, clock, scene, camera, host = {}, profile = 'T1' } = options;
   let state = options.state, disposed = false, cancelled = false, local, frame, dropCss, unsubscribe, pendingPoll = false, nextPollMs = 0, serial = 0;
   let crane, truck, markings, helpers, helperBatch, recorder, seenMilestones = 0, lastRemoteKey = '', lastSignalKey = '', failedRequest, errorText = '';
-  let queue = Promise.resolve(), pendingMutations = 0, epoch = 0, remotePose, remoteAnimation;
+  let queue = Promise.resolve(), pendingMutations = 0, epoch = 0, remotePose, remoteAnimation, supportView = noop;
   const ownedRoot = new THREE.Group(); ownedRoot.name = 'ca-tau-scene';
   const removers = [], ownNodes = [];
   if (!state || state.kind !== 'ca_tau' || !state.task || typeof clock?.nowMs !== 'function' ||
@@ -175,6 +193,7 @@ export const mountShipShift = Object.freeze((options = {}) => {
     } else {
       const renderTask = { ...state.scene, crane: state.scene.crane, cellGuides: true, windTrack: [], orders: state.scene.containers.map(c => ({ id: c.id, size: c.size, from: c.from, to: c.to, yaw: 0, targetYaw: 0 })) };
       crane = createCraneProps({ profile, task: renderTask, materialFactory: options.materialFactory, canvasFactory: options.canvasFactory }); ownedRoot.add(crane.root);
+      if (role === 'xe_tai' || role === 'chang_buoc') supportView = craneSupportView(crane.root, D.props.props[state.scene.crane.kind].dims);
       if (role === 'xe_tai') local = mountPortTruck({ enabled: true, frame, task, recorder: facade, clock, props: truck, onEvent: host.onEvent, onMilestone: milestone, onSubmit: submit, onCancel: cancel });
       else {
         const controls = slot('controls'), buttons = [];
@@ -271,10 +290,11 @@ export const mountShipShift = Object.freeze((options = {}) => {
         // overview; derive the blend from the STAGE, not the viewport/layout.
         const wide = Math.max(0, Math.min(1, (aspect - 1.2) / .6));
         const blend = (a, b) => a + (b - a) * wide, z = container.bay.z;
+        supportView(establish.hidden && wide === 1);
         camera?.setView?.({ mode: establish.hidden ? role : 'establish',
-          position: establish.hidden ? [blend(24, 20), blend(22, 13), z + blend(36, 18)] : [56, 42, z + 64],
-          target: establish.hidden ? [blend(-2, -3), blend(10, 2.5), z + blend(5, -5)] : [-2, 18, z + 5],
-          fov: establish.hidden ? blend(48, 36) : 48, reducedMotion });
+          position: establish.hidden ? [blend(24, 24), blend(22, 15), z + blend(36, 22)] : [56, 42, z + 64],
+          target: establish.hidden ? [blend(-2, -4), blend(10, 3), z + blend(5, -2)] : [-2, 18, z + 5],
+          fov: establish.hidden ? blend(48, 32) : 48, reducedMotion });
       }
       const roundDurationMs = state.deadlines.playUntilMs - state.deadlines.roundStartedAtMs;
       frame.update({ title: `Ca tàu · ${labels[role]}`, remainingS: Math.max(0, (roundDurationMs - nowMs) / 1000), quality: state.qualityEstimate,
