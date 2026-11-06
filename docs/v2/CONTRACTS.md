@@ -536,3 +536,61 @@ The `{id, kind, zone}` lot schema and G8/R1 row ownership remain unchanged.
 JOB_DAILY_CAP_SOURCES: job_wage, job4_wage, shop4_counter
 JOB_DAILY_CAP_QUEST_KEY: quest:<accountId>:v2vp.%
 earnedToday for shiftPay/counterShiftPay/taskPay = sum of today's (VN day, G0 vnDay, [00:00 +07:00, +24 h)) wallet_ledger rows of the account with amount > 0 and (source in JOB_DAILY_CAP_SOURCES, or source = 'quest' and idempotency_key LIKE JOB_DAILY_CAP_QUEST_KEY with the account id substituted). job_wage = jobs3, job4_wage = G2, shop4_counter = G8 counter shifts, v2vp quest receipts = G18a street tasks. Each package keeps a frozen copy and a test comparing it with these lines.
+
+## KF1a collectible evidence (2026-11-06)
+
+This contract formats evidence already verified by the owning producer. It adds
+no acquisition rule. Generated membership comes only from `content/v2/so/dieu.json`,
+`content/v2/so/do_hiem.json` and `content/v2/so16/kites_extra.json`, in authored
+order. There are 10 feats, 14 models (8 original followed by 6 supplemental) and
+30 rare items; catalog total 362, kite quota 18 and overall quota 281 stay intact.
+`RARE_ITEM_SOURCES` copies each authored unlock exactly: 24 side stories, 4 jobs,
+1 `cho_phien` event and 1 Sổ source. `r18_khung_dieu_tre` belongs to `s_n63_ha`.
+
+`collectibleProof(entryId, {lane, atMs} = {})` returns a deeply frozen DTO:
+
+| ID membership | lane server | lane solo |
+|---|---|---|
+| `KITE_FEAT_IDS` | `{kind:'flight_feat'}` | `{kind:'flight_feat',serverConfirmed:true,atMs}` |
+| `RARE_ITEM_IDS` | `{kind:'find'}` | `{kind:'find',serverConfirmed:true,atMs}` |
+
+Solo requires a safe integer `atMs >= 0`; server forbids `atMs`. Invalid options,
+lane, time or membership return `ruleError('invalid_collectible_proof')` without
+throwing. Aliases, models, legacy flowers and photo missions are outside this
+helper. The server DTO deliberately differs from the G0 solo confirmation DTO.
+
+| Kind | Exact G0 scalar fields | push | source | sample entryId |
+|---|---|---|---|---|
+| `v2.kite.feat` | `accountId:account, entryId:so, flightId:id` | `null` | KF1b: server/src/game/kite_feats.js after commit | `so.dieu.dt01` |
+| `v2.rare.found` | `accountId:account, entryId:so, sourceId:id, receiptId:id` | `null` | KF1c: server/src/game/rare_items.js after commit | `so.rare.r01_thu_cu_that_lac` |
+
+Each new fact requires membership in its corresponding generated array and an
+exact plain payload with own scalar fields. No names, chat, client content or
+extra fields are accepted. `sourceId` is the authored story/job key, the event
+occurrence key, or `so`. `receiptId` / `flightId` is the producer's durable key.
+These facts add no push codes: `PUSH_KINDS`, wire rows, EVENT and CAPS are unchanged;
+`toV2Push` returns `null` for both.
+
+Generate and verify the committed plain ESM module (no runtime JSON loading):
+
+```sh
+node tools/v2/gen_collectible_ids.mjs
+node tools/v2/gen_collectible_ids.mjs --out /tmp/collectible_ids.js
+node tools/v2/gen_collectible_ids.mjs --check
+```
+
+The generator validates every input before writing its sole requested output;
+`--check` compares expected bytes without writing and exits 1 on drift. Duplicate
+IDs, wrong counts, unknown kinds/methods and missing/extra unlock keys fail closed.
+
+Producer pattern for KF1b/KF1c:
+
+- Verify durable same-account source truth; neither client booleans nor bus payloads are evidence.
+- ONE transaction: lock the accounts row `FOR UPDATE` first (G16 order); insert producer evidence/receipt unique per account+entry; then call `app.get('so').confirm(accountId,entryId,collectibleProof(entryId,{lane:'server'}),q)` for newly earned entries.
+- After commit call G16 `afterCommit()` first, then `ctx.bus.emit` of the KF1 fact once per newly stored row. Rollback discards both. Replays/duplicates write and emit nothing new. No separate consumer confirms from these facts.
+- If `app.has('so')` is false, store evidence with `so_pending=true`; producer reconciliation later confirms pending rows using the same transaction rules. Do not fake confirmation or call G16 HTTP. Reconciliation does not re-emit an already emitted KF1 fact; G16 still emits its first actual confirmation.
+- Facts are informational: subscribers must not confirm/pay/grant from them; consumers needing truth reread producer tables.
+- Solo has no server bus. Producer calls the active G16 solo backend with `collectibleProof(id,{lane:'solo',atMs})` inside its synchronous G20 store transaction; no facts. Q7 solo-to-online import stays `seen_unconfirmed`.
+- No money, XP or inventory; only G16's existing reward rules. Never create an album image, frame or cabinet entry.
+
+Supersedes the kite clause of 'Catalog boundary' for these two kinds; fishing, meal, arcade and spin still emit no facts.

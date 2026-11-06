@@ -12531,3 +12531,9 @@ Residency toàn 44056 core, 39 standard/d13 + 8 golden; capacity maximum từng 
 - `server/src/game/jobs4/port.js` dùng `clampQuality` G0 trước `planShipSettlement`: mean sáu grade `0.8` thành `0.7999999999999999`, thấp hơn minimum G0 `0.8`, từng gây `invalid_evaluation` dù replay valid và không trả tiền/XP/event. Regression kiểm khoản trả ở minimum.
 - UNLOAD live payout đã được bao phủ cho một hoặc hai bốc xếp, kể cả hai ledger/XP/event thật và retry/restart/finalize không trả trùng; kỳ vọng invalid cũ đã bỏ.
 - `tests/v2/g3g_contract.test.mjs` kiểm nội dung tệp (boot không import port, port không có timer), không phụ thuộc Git history/tag/ancestor. Chi tiết tại `docs/G3gFU_REPORT.md`.
+
+## KF1a (2026-11-06)
+
+- Hợp đồng collectibles ở `js/shared/v2/collectibles/`: generator chỉ đọc ba JSON authored, sinh 10 feat/14 model/30 rare cùng unlock nguyên vẹn, đóng băng sâu; `--check` không ghi. Catalog362, quota diều18 và tổng281 giữ nguyên; sáu model dkx không tính tiến độ. r18 thuộc s_n63_ha, rare có nguồn24side/4job/1event/1so; không đặt policy nhận mới.
+- `collectibleProof(id,{lane:'server'})` chỉ trả kind flight_feat/find; solo cần atMs safe integer>=0 và thêm serverConfirmed:true. Alias/model/hoa/mission và options sai trả invalid_collectible_proof. Đây là định dạng bằng chứng đã được producer xác minh, không phải bằng chứng từ client/bus.
+- Hai fact v2.kite.feat/v2.rare.found là thông tin sau commit, push=null; 23 row cũ và push/protocol giữ nguyên. KF1b/KF1c khóa accounts trước, receipt unique account+entry rồi G16 confirm cùng q; sau commit gọi G16 afterCommit trước fact. Thiếu so giữ so_pending để reconcile, không phát lại fact đã phát; không consumer confirm/pay/grant. Solo dùng active G16 backend trong tx G20 đồng bộ, không bus; Q7 online vẫn seen_unconfirmed. Chi tiết và kết quả kiểm: docs/KF1a_REPORT.md, /work/evidence/kf1a/.

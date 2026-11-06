@@ -1,8 +1,9 @@
 import { freezeData, ruleError, ruleFunction } from './econ.js';
 import { validId } from './ids.js';
+import { KITE_FEAT_IDS, RARE_ITEM_IDS } from './collectibles/ids.js';
 
 const samples={account:'account-a',id:'receipt-1',job:'giao_hang',npc:'npc.n01_linh',so:'so.landmarks.passport_opera',lot:'lot.k1.a',zone:'K1',amount:1000,integer:1,game_day:0,quality:1,boolean:true,day:'2026-11-05',level:'quen',state:'confirmed',board:'job_skill',cup:'job',buff:'sang_khoai'};
-const row=(fields,push=null,source=null)=>({fields,sample:Object.fromEntries(Object.entries(fields).map(([k,type])=>[k,k==='endHour'?2:samples[type]])),push,source});
+const row=(fields,push=null,source=null,sample={})=>({fields,sample:{...Object.fromEntries(Object.entries(fields).map(([k,type])=>[k,k==='endHour'?2:samples[type]])),...sample},push,source});
 /** Exact payload keys; opaque game IDs and numeric facts only. Legacy hooks run after commit, once per receipt. */
 export const BUS_EVENTS = freezeData({
   'v2.legacy.life.drink':row({accountId:'account',pointId:'id',itemId:'id',amount:'amount',requestId:'id'},null,'server/src/game/life.js: command drink'),
@@ -28,6 +29,8 @@ export const BUS_EVENTS = freezeData({
   'v2.fleet.changed':row({accountId:'account',vehicleId:'id',revision:'integer'},'account'),
   'v2.home.changed':row({accountId:'account',homeId:'id',revision:'integer'},'account'),
   'v2.story.progress':row({accountId:'account',chapterId:'id',stepId:'id'},'account'),
+  'v2.kite.feat':row({accountId:'account',entryId:'so',flightId:'id'},null,'KF1b: server/src/game/kite_feats.js after commit',{entryId:'so.dieu.dt01'}),
+  'v2.rare.found':row({accountId:'account',entryId:'so',sourceId:'id',receiptId:'id'},null,'KF1c: server/src/game/rare_items.js after commit',{entryId:'so.rare.r01_thu_cu_that_lac'}),
 });
 const opaque=v=>typeof v==='string'&&/^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,159}$/.test(v);
 function field(type,v){
@@ -41,10 +44,22 @@ function field(type,v){
   if(type==='day')return typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&new Date(`${v}T00:00:00Z`).toISOString().slice(0,10)===v;
   return ({level:['la','biet_mat','quen','than','tri_ky'],state:['seen_unconfirmed','confirmed'],board:['job_skill','busy_shop','nice_home','collector','strongest_club'],cup:['job','fishing','chess','delivery_relay'],buff:['sang_khoai']}[type]||[]).includes(v);
 }
+const collectiblePayload=payload=>{
+  if(![Object.prototype,null].includes(Object.getPrototypeOf(payload))||Reflect.ownKeys(payload).length!==Object.keys(payload).length)return false;
+  for(const key in payload)if(!Object.hasOwn(payload,key))return false;
+  return Object.values(Object.getOwnPropertyDescriptors(payload)).every(d=>Object.hasOwn(d,'value'));
+};
 export const validateBusEvent = ruleFunction((kind,payload) => {
+ try{
   if(typeof kind!=='string'||!/^[a-z0-9]+(\.[a-z0-9_]+)+$/.test(kind)||!Object.hasOwn(BUS_EVENTS,kind))return ruleError('unknown_bus_event');
   const fields=BUS_EVENTS[kind].fields;
   if(!payload||typeof payload!=='object'||Array.isArray(payload)||Object.keys(payload).length!==Object.keys(fields).length||Object.keys(payload).some(k=>!Object.hasOwn(fields,k))||Object.entries(fields).some(([key,type])=>!Object.hasOwn(payload,key)||!field(type,payload[key])))return ruleError('invalid_bus_payload');
+  if(kind==='v2.kite.feat'&&(!collectiblePayload(payload)||!KITE_FEAT_IDS.includes(payload.entryId)))return ruleError('invalid_bus_payload');
+  if(kind==='v2.rare.found'&&(!collectiblePayload(payload)||!RARE_ITEM_IDS.includes(payload.entryId)))return ruleError('invalid_bus_payload');
   if(kind==='v2.street.start'&&(payload.startHour>=24||payload.endHour>24||payload.endHour<=payload.startHour||payload.endHour-payload.startHour>3))return ruleError('invalid_event_hours');
   return true;
+ }catch(error){
+  if(kind==='v2.kite.feat'||kind==='v2.rare.found')return ruleError('invalid_bus_payload');
+  throw error;
+ }
 });
