@@ -523,3 +523,375 @@ on real GPUs; run the memory/thermal soak before changing
 No Android device or true phone/GPU timing evidence exists in this box.
 
 STATUS: PARTIAL: Items 1–9 implemented, 31 new tests pass and no new whole-suite failures; strict off identity, late-program/slice bounds, base T3 drive and phone T1 proof remain open.
+
+
+## X0dFU follow-up (2026-11-06) — item 6
+
+- Supplied base: `0097e72` (flattened noibo after X0d). Original X0d refs
+  `fb94130` and `163135f` and the previous raw browser evidence are absent.
+  This follow-up preserves all historical findings above.
+- The supplied comparator already deferred the `sharp` require. Moved its
+  resolver itself into the asynchronous PNG helpers, retaining server fallback;
+  pure shader, CIEDE2000 and raw-RGBA imports need no native package.
+- New regression imports an isolated comparator copy outside either dependency
+  tree, checks pure comparisons, and proves PNG decoding alone reports missing
+  sharp. Existing `gfx_finalpass` assertions are unchanged.
+- `node --import ./tests/net/register.mjs --test tests/gfx_finalpass.test.mjs
+  tests/gfx_x0dfu_compare.test.mjs`: **5/5**, no skips.
+  Evidence: `/work/evidence/x0dfu/item6-tests.txt`.
+
+
+### X0dFU item 2 — one-tap LUT slice bound
+
+- The supplied baker already had an absolute `firstZ + 4` stop. The historical
+  smoke failure was **22.1 ms CPU elapsed**, not evidence of >4 written layers.
+  These are different bounds; JavaScript cannot cap a synchronous operation's
+  wall time under OS/driver scheduling.
+- Kept the absolute layer boundary and corrected `layers` to count **touched**
+  layers, including a partially written first/last layer. Previously a partial
+  slice falsely reported zero. No slice can touch a fifth layer on resumption.
+- New test fails before the change (`0 !== 1`), forces an 8-voxel deadline yield,
+  resumes at most four layers per slice, accounts for all 32³ voxels exactly
+  once, and compares the completed bytes to `bakeLut` with the authored grade.
+  Exported `createLutDriver` signature, `bakeLut`/evBias and existing tests are
+  unchanged; no XB4a/default key-selection changes.
+- `node --import ./tests/net/register.mjs --test tests/gfx_lut.test.mjs
+  tests/gfx_x0dfu_lut.test.mjs`: **7/7**, no skips. Evidence:
+  `/work/evidence/x0dfu/item2-before.txt`, `item2-tests.txt`.
+
+
+### X0dFU item 4 — hardware-phone policy fixture
+
+- New integrated `initGfx2` fixture uses Android mobile UA, 390×844 DPR 3,
+  fake device `SOFTWARE_GL:false`, no QA profile, and exercises the real
+  microbench/warm/cache policy with a resource-accounting renderer double.
+- Initial profile **T1/phone-default**, warmed profile **T1/phone-bench**.
+  Low-score run: 8 fill/city repetitions, **208 ms** on the injected clock.
+  A separate deadline case aborts instead of promoting. The cached second
+  boot submits zero additional renders and reports elapsed 0.
+- All benchmark-owned RTs, geometries and materials are disposed; before/after
+  counts match, previous RT is restored. Cached results now expose the same
+  `before/after/clean` evidence (new regression failed before this fix).
+- Auto **60**, battery **30**, explicit 30 **30**, request 120 **60**;
+  install appends no 120 option. Separate software case remains **T0/software**
+  and aborts before submission. No device detection or real GPU name is spoofed.
+- `node --import ./tests/net/register.mjs --test tests/gfx_profile.test.mjs
+  tests/gfx_framecap.test.mjs tests/gfx_x0dfu_phone.test.mjs`: **9/9**, no skips.
+  Evidence: `/work/evidence/x0dfu/item4-before.txt`, `item4-tests.txt`.
+  This fixture proves policy/lifetime logic, not real-phone GPU calibration.
+
+
+### X0dFU item 1 — deterministic measurement and off-path audit
+
+- Added `--deterministic` to `x0d_check.mjs`. It uses `gfx2=core` for core
+  measurements and **omits gfx2 entirely** for off measurements. It records the
+  shared absolute asset root. Both receive the same frozen clock/random seed.
+- Readiness now requires warm-up, `assetsBusy() === false`, zero procedural
+  landmark pending/fades, zero sign-atlas/horizon jobs, and three stable samples
+  of provider/program/resource state. Every pose freezes camera quaternion and
+  position plus player position through the frame hook; waits have deadlines.
+  Legacy Start/+3 s snapshots remain, with a separate asset-idle snapshot.
+- `--paired-ref <ref>` adds a matched-state **post-branch** probe after the drive:
+  supplied Git post.js vs current pipeline, raw lossless RGBA, A/A, poses, and
+  canonical SHA-256(vertex + newline + fragment) of actually bound programs.
+  It explicitly does not substitute for a separate historical world/main boot.
+- `main.js`, `post.js`, `graphics_settings.js` are byte-identical to supplied
+  `0097e72`; SHA-256 values are in `/work/evidence/x0dfu/off-source-audit.json`.
+  All 12 distinct `_gfx.*` hook names are covered by the audit test; absent/zero
+  flags access no storage/device/recovery and leave every base argument intact.
+  The HTML FPS selector remains auto/30/60; runtime PC120 remains core-only.
+  Saved120 parsing and legacy off frame-cap behaviour are unchanged.
+- Existing base shader/uniform pins plus new absent-flag/inventory/idle/freeze
+  tests: **7/7**, no skips (`item1-tests.txt`).
+- Boot 1 T1/core entered with 0 page/console errors, then the QA probe failed
+  because `shopSignAtlas.stats` is an object, not a function. This is retained
+  as `on-t1/summary.json`; the corrected API-shape regression passes. The boot
+  counts against the limit of three. No pixel/late-program pass is claimed
+  for that incomplete run. Later results are appended below.
+- Original 23/30, 16/30, six landmark variants and the 189,881-pixel lake
+  mismatch cannot be individually classified from the supplied inputs: their
+  raw captures/program dictionaries and original pre-X0d Git ancestor are
+  absent. Pending landmark publication/fades and unrecorded poses are plausible
+  timing causes, not a proved per-difference diagnosis. Historical identity
+  acceptance therefore remains open even if the supplied-snapshot probe passes.
+
+
+### X0dFU item 5 — hardware lane / XH0 handoff
+
+- This lane has no `/dev/dri` or NVIDIA device; only CPU SwiftShader is
+  supplied. **Real-GPU pin CPU time and the T3 24-view colour comparison remain
+  XH0 work.** No software result is labelled hardware or used as FPS/GPU time.
+- Added explicit `--gpu` support to the same driver: it acquires/releases
+  `gpulock`, uses its adapter selection, rejects software/unknown GPU strings,
+  retains real MSAA, and records `hardwareRequested`/`hardwareProof`.
+  The T3 smoke records the synchronous `dynres.pin(.6)` API CPU duration and
+  allocation/disposal counts, then restores scale; this is not GPU duration.
+- Hardware guard and pin spy/restore tests: **2/2**, no skips
+  (`/work/evidence/x0dfu/item5-tests.txt`). No extra Chromium probe was used.
+- Host, with real assets and CHROME_PATH/PW_PATH configured, run sequentially:
+
+```sh
+node tools/qa/gfx/x0d_check.mjs --gpu --deterministic --mode off --tier 3 --name xh0-off-t3 --out <off-output>
+node tools/qa/gfx/x0d_check.mjs --gpu --deterministic --mode on --tier 3 --name xh0-on-t3 --out <on-output>
+node tools/qa/gfx/x0d_compare.mjs --a <off-output> --b <on-output> --kind t3 --out <colour-output.json>
+```
+
+- Require actual hardwareProof, zero shader/asset errors, complete bounded
+  drives, 24 daytime comparisons with mean≤0.5/p95≤1.5 per view, pin `.6`
+  CPU duration and zero reallocations. Preserve raw RGBA, source sets, tier,
+  GPU, asset root/pin and all limits. Original pre-X0d off identity additionally
+  needs the missing historical checkout/evidence; the matched post probe is
+  a separate control.
+
+
+### X0dFU item 3 — core-owned night programs
+
+- Registered bloom high-pass, all five `KERNEL_PAIRS`=3/5/7/9/11 blur variants,
+  composite and blend in `js/gfx/warmup.js`. Core registers its actual caller-
+  owned materials during warm-up, restricted to T3/T2 and the real post target.
+  This covers night-only work independently of the 1.5 s world warm-up deadline.
+  No landmark/asset/gameplay code or flag-off warm-up was changed.
+- Test fails before the implementation (missing registration export), then
+  verifies all eight actual materials, every blur define, T1 exclusion, target
+  binding, previous-target restoration and idempotent unregister. Existing
+  warm/final/frame-cap tests stay unchanged: **11/11**, no skips
+  (`/work/evidence/x0dfu/item3-before.txt`, `item3-tests.txt`).
+- Browser late-program results and full cache-key naming are appended after
+  the bounded T3 runs. The aborted T1 boot has no completed drive; it is not
+  counted as a late-program pass.
+- The first two follow-up boots selected `core` alone, hence the active
+  identity LUT has one tap by design. The old smoke's hardcoded T3 `lut3`
+  predicate is inappropriate for that flag set. The future deterministic
+  driver selects `core,grade` to exercise the authored profile's three taps
+  while keeping XB packages off. Original captures/summary are preserved;
+  they are not retroactively relabelled as grade-enabled boots.
+
+
+### X0dFU comparison completeness guard
+
+The comparator now rejects missing/duplicate identity views and missing idle
+program snapshots. Deterministic runs compare `programsAtIdle` on both sides;
+legacy fixtures keep `programsAfterStart`. A new negative-control test proves
+that differing early sets can converge at idle, and that missing views or
+missing idle evidence cannot silently produce PASS. Existing four final-pass
+assertions remain unchanged; comparator/final-pass **6/6**, no skips
+(`/work/evidence/x0dfu/comparator-final-tests.txt`). This guard adds no runtime
+rendering behaviour.
+
+
+### X0dFU QA clock correction and preserved T3 attempt
+
+- Boot 2 T3/core reached the recorded all-provider idle state: 14/14 landmarks,
+  no asset/fade/atlas/horizon jobs, 196 programs. Start→idle added precisely
+  `lm_sign` (`75304f779564`), `lm_museum_zinc` (`93f2960bd36d`) and
+  `Material_0.003` (`9e35faaa7c16`), where suffixes are cache-key SHA-256 prefixes.
+  Full keys are in `on-t3-idle-additions.json.gz`. This proves asynchronous
+  delivery in this follow-up; it does not classify the missing historical sets.
+- It captured 11 daytime views plus one A/A repeat; A/A was exactly zero.
+  At the next pose, readiness hit its bounded 180 s deadline with
+  `atlasPending:3`; all other providers were idle. Zero page/console errors.
+  The drive and late-program acceptance were **not measured**. Its T3/core
+  one-tap identity configuration also does not satisfy the old `lut3` smoke
+  predicate; the run is kept failed, not relabelled PASS.
+- Reviewing the QA source found an old wrapper that ran provider callbacks
+  under a fixed performance clock and then pumped the atlas a second time under
+  the native clock. Removed both behaviours. Game/wall time remain frozen;
+  `performance.now` remains monotonic and the scene's original callback runs
+  normally. A new VM clock regression verifies this boundary. Matched post
+  pairs also use the native provider clock and are captured without RAF between
+  their A/B/A renders. This removes an invalid QA condition; it is not a claim
+  that the precise old atlas timeout/deltas have been reproduced in isolation.
+- Clock/state/off/base shader tests: **8/8**, no skips (`item1-clock-tests.txt`).
+  Boot 3 is reserved for the complete off T3 drive and matched post pairs.
+  That run uses a bounded 360 s idle wait and a one-hour total watchdog for
+  the extra paired captures. There will be no fourth Chromium boot.
+- The paired driver records served-source hashes and rejects incomplete pairs,
+  nonzero A/A or unequal pixels/program sets. Baseline roots can reuse the
+  current QA modules without adding rendering code to the old checkout.
+
+
+### X0dFU moving-foliage negative control
+
+With the provider clock corrected, the first off T3 A/A pair still differs at
+**71,135 pixels** (mean ΔE .908884), despite exactly equal recorded camera,
+quaternion, player and exposure. The inspected side-by-side image is
+`preview/off-t3-aa.png`; leaves/shadows move. `trees.js:2811` reads native
+performance time unless reduced motion is enabled. This is measurement
+nondeterminism in the new run, not evidence of a core-off shader change.
+
+The deterministic driver now requests reduced motion from context creation,
+keeping the provider clock monotonic. For the already running third/final
+browser, reduced motion was applied through its owning Node process's local
+inspector; this is a runtime QA control, not a fourth browser/game boot.
+`motion-control.json` records success/failure and time; the initial A/A/raw
+captures are preserved. Matched post pairs record actual reduced-motion state
+and require exact pixels/program sets and exact A/A; the large moving A/A floor
+is **not** used to approve those pairs. No `js/trees.js`/world/XB code changed.
+
+
+The driver now makes a bounded (10 s) attempt to retain full program/source
+snapshots when a run fails, including cache-key differences from Start. Earlier
+failed attempts remain unchanged and have no such post-failure dictionary;
+program counts alone are not presented as lists/counts of unique late keys.
+
+
+Matched framebuffer readbacks also reject blank images before any equality
+check; each stored pair records its sampled image range. Raw A/B/A equality
+therefore cannot pass merely by reading three empty buffers.
+
+
+### X0dFU atlas residency readiness correction
+
+A read-only diagnostic of boot 3 found `pending:0` but only **4/10 required
+boards resident** (`atlas-diag.json`). A batch may finish before the next batch
+starts, so pending alone is not a completeness signal. The deterministic
+sampler now requires `resident >= required`; prefetch beyond the 250m shader
+fade radius may continue. Matched post capture independently rechecks visible
+residency, waits three stable samples and 400ms for the 350ms sign fade, then
+runs A/B/A without RAF. Each pair records required/resident/pending.
+
+The running driver had loaded the earlier readiness function, so its ordinary
+shot set retains this limitation; the pair module loads the corrected residency
+helper before its first use. New negative-control tests cover pending-zero /
+resident-incomplete and complete-visible / pending-prefetch cases: **5/5**
+state tests, no skips (`residency-tests.txt`). No atlas/product source changed.
+
+
+### X0dFU final verification (2026-11-06)
+
+Implementation is committed through `5472698`; the supplied flattened base is
+`0097e72`. The original pre-X0d ancestors `fb94130` / `163135f` and the original
+raw comparison evidence are unavailable in this lane. This follow-up preserves
+all earlier results above; the following is its final disposition.
+
+Focused render suite: **46/46 pass, 0 failures, 0 skips**, including all
+**31 original X0d tests unchanged**. Log: `focused-final.txt` under
+`/work/evidence/x0dfu/`. Commands:
+
+```sh
+node --import ./tests/net/register.mjs --test tests/gfx_flags.test.mjs tests/gfx_profile.test.mjs tests/gfx_framecap.test.mjs tests/gfx_governor.test.mjs tests/gfx_dynres.test.mjs tests/gfx_finalpass.test.mjs tests/gfx_lut.test.mjs tests/gfx_warmup.test.mjs tests/gfx_post_identity.test.mjs tests/gfx_x0dfu_*.test.mjs
+node tools/waterbfs.mjs
+```
+
+Water reachability: **5/5 pass**, log `waterbfs.txt` and retained debug image.
+Unrelated full client/server suites were not run. Exactly **three** SwiftShader
+game/Chromium boots were used, sequentially; all are closed. No hardware
+performance conclusion is drawn from them. The captures used the same recorded
+asset root/pin and lite fallback.
+
+| Boot | Captures / drive | Result and limit |
+|---|---|---|
+| 1: core, requested T1 | 0 captures; no drive | Entered game, 0 page/console errors; QA called atlas `stats` as a function. Fixed and regression-tested. Full tier/GPU metadata and late keys were not collected. |
+| 2: core, T3 | 11 daytime + 1 A/A; no drive | A/A zero; reached 14/14 landmarks and 196 programs at initial idle, then hit a bounded 180 s per-pose deadline with atlas pending=3. 0 page/console errors. |
+| 3: gfx2 absent, T3 | 24 daytime + 6 nighttime + 1 A/A; **8/8 drive in 262.319 s** | 0 page/console errors; **36 late cacheKeys from Start** (35 from idle). Post-pair setup failed before the first paired capture. |
+
+Both T3 runs record SwiftShader explicitly. Their asset logs also contain the
+missing `assets/n2s/N1_body_male.glb`; asset smoke is therefore not PASS.
+The first off A/A has 71,135 changed pixels from moving foliage, as documented
+above. Reduced motion was enabled within boot 3 without another launch. The
+ordinary shot sampler had already loaded the earlier residency logic, so
+these captures are retained as diagnostics and do not establish strict off
+identity. **Zero matched post pairs were captured.**
+
+The boot-3 pair failure was an API mistake in the QA helper: the actual post
+export is `AO`, not `AO_CFG`. Commit `5472698` corrects it. A regression imports
+the real post/composer modules with a fake renderer and proves construction,
+disposal and the flag-off guard; it fails before the fix and passes after it
+(`pair-api-before.txt`, `pair-api-tests.txt`). This tests API compatibility,
+not GL framebuffer readback. No fourth browser retest was performed.
+
+### X0dFU complete off-T3 late-program inventory
+
+Start held **174** programs, asset-idle **177**, and the completed drive **210**.
+The following **36 distinct keys** are the end-of-drive cache-set difference
+against Start, following the original report's method. They are not a count of
+all compile events: programs can also leave the cache. Against the idle set the
+difference is **35**, rather than the net count increase of 33.
+
+Each row names a key by shader/material family and its SHA-256 prefix. Exact
+unabridged `cacheKey` strings, full key/source hashes and the source dictionaries
+are retained in `late-program-labels.json.gz`, `late_programs.json.gz` and
+`off-t3/programs-drive.json.gz` under `/work/evidence/x0dfu/`.
+
+| Family / variant | cacheKey SHA-256 prefix | Exact key in core before Start |
+|---|---|---|
+| `bloom.highpass` | `c45d796be731` | yes |
+| `bloom.blur.KERNEL_PAIRS=11` | `438a485d1ffd` | yes |
+| `bloom.blur.KERNEL_PAIRS=3` | `dc6a526c48fa` | yes |
+| `bloom.blur.KERNEL_PAIRS=5` | `84e279a24182` | yes |
+| `bloom.blur.KERNEL_PAIRS=7` | `30dad04e1f66` | yes |
+| `bloom.blur.KERNEL_PAIRS=9` | `659a18d4709f` | yes |
+| `bloom.composite` | `16808ce99dc8` | yes |
+| `bloom.blend` | `7cc19b3b2cac` | yes |
+| `rain (raw shader 7)` | `0aa8360e6f4b` | no |
+| `basic` | `8caf6765adae` | no |
+| `basic` | `3ad43d5fa634` | no |
+| `basic` | `5003e29ea727` | no |
+| `basic` | `50c99004aa6a` | no |
+| `basic` | `2f11a9ab71a7` | no |
+| `basic` | `d234a1d4b927` | no |
+| `basic` | `e4f86cd6de09` | no |
+| `basic` | `db383da9f69c` | no |
+| `basic` | `df7a437e83ea` | no |
+| `basic` | `5b38690a9454` | no |
+| `depth` | `356bbb1e45c6` | no |
+| `depth` | `b102f94f81d3` | no |
+| `depth` | `cec276cb6c41` | no |
+| `depth` | `3aa071580668` | no |
+| `lambert` | `ae7ab1887767` | no |
+| `lambert` | `85a757b78cea` | no |
+| `lambert` | `494bba86b7cd` | no |
+| `lambert` | `248bc4f23819` | no |
+| `qh_wood` | `a2227bb838fc` | no |
+| `lm_bronze` | `746f555f7e2e` | no |
+| `physical` | `4a1a8eab3b38` | no |
+| `physical` | `5bc4bae9d401` | no |
+| `physical` | `183977676212` | no |
+| `physical` | `272d9592e3af` | no |
+| `physical` | `873839a29ca8` | no |
+| `sprite` | `1f13ac57da4e` | no |
+| `sprite` | `205ab01ba596` | no |
+
+The raw shader `7` is identified by its retained rain source
+(`vRainLight`, `uRoof`, `vSplash`). The eight bloom rows are owned by the core
+post path and now have registrations in `js/gfx/warmup.js`. All eight exact
+late-off keys already occur before Start in the core-T3 source snapshot;
+`bloom-before-start.json` records eight families / 16 warmed keys and
+`off-late-already-core-warm.json` records those eight exact matches. Other
+rows belong to scene, landmark, horizon or activity materials; no changes
+were made to those packages.
+
+This establishes early compilation of the registered core bloom variants.
+The total core late count is **unknown at both T1 and T3** because neither core
+drive completed. Counts from failed runs are stored as null, never zero.
+The requested total flag-on <= flag-off proof remains open at both tiers.
+
+### X0dFU acceptance disposition and host handoff
+
+| Item | Disposition |
+|---|---|
+| 1: flag-off identity | **Open.** All `_gfx.*` hooks, post opt-in and FPS options were audited; `js/main.js`, `js/post.js` and `js/graphics_settings.js` are byte-identical to supplied `0097e72`. Readiness/pose/clock/motion/residency controls and failure guards have tests. Historical per-difference classification and deterministic base-vs-final T1/T3 pixel/program equality remain unproved. |
+| 2: one-tap slice bound | **Fixed and tested.** The existing absolute four-Z-layer boundary is retained; the reported layer count now includes a partially touched layer. A regression fails before the fix, checks resumed slices <=4, and compares final bytes with `bakeLut`. Exported driver signature, evBias, default key selection and existing tests are unchanged. A 1 ms target cannot preempt a stalled synchronous call. |
+| 3: late programs | **Partial.** All 36 measured off-T3 late keys are named; eight core-owned bloom variants are registered and present before Start. The off-T3 drive is complete with a bounded wait. Both total core-vs-off tier comparisons remain unproved. |
+| 4: phone T1 policy | **Fixture passed.** SOFTWARE_GL=false, mobile UA, 390x844 DPR3 proves phone-default / phone-bench T1, a <=400 ms or aborted bench, cache reuse, restored counts, cap60/battery30 and no120. Actual software GL keeps T0. This is policy evidence, not real-phone GPU calibration. |
+| 5: real GPU | **XH0 work.** No GPU device is available here. Host must record hardware proof under gpulock, the CPU time of `dynres.pin(.6)` plus allocation counts, and the T3 24-view dE comparison using the sequential commands above. |
+| 6: optional sharp | **Fixed and tested.** Sharp is resolved lazily inside PNG comparator functions; pure shader/variant/RGBA assertions run without it. |
+
+The original T1 23/30 and T3 16/30 identity results, the named landmark shader
+set differences, and the 189,881-pixel lake delta cannot be individually
+classified without their missing raw evidence and historical baseline. This
+follow-up directly observes asynchronous landmark publication and motion/atlas
+measurement hazards; it does not infer that every historical delta was noise.
+The host needs the historical checkout, complete matched T1/T3 drives and
+strict A/A-controlled captures to close items 1 and 3. The fixed paired-post
+probe is an additional control and cannot replace those whole-game runs.
+
+`scope-audit.json` verifies that the original report is an unchanged prefix,
+original X0d tests remain unchanged, and no prohibited gameplay/world/lm/XB or
+configuration paths were edited. `off-source-audit.json` pins the protected
+runtime bytes. `qa-sources/manifest.json` preserves sources actually used by
+boot 3 separately from the later fixed helper, which has no browser validation.
+`browser-results.json`, `verification.json`, raw captures, failures and complete
+late-key/source dictionaries are retained in `/work/evidence/x0dfu/`.
+
+STATUS: PARTIAL

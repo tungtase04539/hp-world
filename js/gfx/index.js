@@ -9,7 +9,7 @@ import { createRTPool } from './rtpool.js';
 import { createFinalPass2 } from './finalpass.js';
 import { createLutDriver } from './lut.js';
 import { LUT_DATA } from './lut_data.js';
-import { registerWarm, warmAll, warmupAPI } from './warmup.js';
+import { registerWarm, registerBloomWarm, warmAll, warmupAPI } from './warmup.js';
 
 /** Owner GQ4/GQ5. refreshHz affects scheduling in frameDue, not this policy. */
 export function frameCap(graphics={}, {isMobile=false,profile='T1',refreshHz=60}={}) {
@@ -117,6 +117,7 @@ export function initGfx2({params=new URLSearchParams(),device={},graphics={},boo
   }
   async function warm(renderer,camera,rt) {
     if(warmed)return;warmed=true;
+    unregister.push(registerBloomWarm({id:`x0d.${id}.bloom`,bloomPass:ctx?.bloomPass}));
     if(isMobile&&!lite) {
       benchResult=runMicrobench({renderer,gpu,screen:`${globalThis.screen?.width??window.innerWidth}x${globalThis.screen?.height??window.innerHeight}@${window.devicePixelRatio||1}`,
         storage,software:!!device.SOFTWARE_GL});

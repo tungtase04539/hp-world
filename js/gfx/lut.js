@@ -50,14 +50,16 @@ export function gradeColor(rgb,grade){return prepareGrade(grade)(...rgb);}
 function baker(grade,size) {
   const data=new Uint8Array(size*size*size*4),transform=prepareGrade(grade),levels=Float64Array.from({length:size},(_,i)=>linear(i/(size-1)));let x=0,y=0,z=0;
   function slice({now=()=>performance.now(),budgetMs=1,maxLayers=4}={}) {
-    const started=now(),stop=Math.min(size,z+maxLayers),firstZ=z;let voxels=0;
+    // The first, possibly partial, layer consumes one of this slice's slots.
+    // An absolute boundary prevents a resumed slice from touching a fifth one.
+    const started=now(),firstZ=z,stop=Math.min(size,firstZ+maxLayers);let voxels=0,layers=0;
     while(z<stop) {
       if(voxels%8===0&&now()-started>=budgetMs)break;
       const i=((z*size+y)*size+x)*4;
-      transform(levels[x],levels[y],levels[z],data,i);voxels++;
+      transform(levels[x],levels[y],levels[z],data,i);voxels++;layers=z-firstZ+1;
       if(++x===size){x=0;if(++y===size){y=0;z++;}}
     }
-    return {layers:z-firstZ,voxels,elapsedMs:now()-started,done:z===size};
+    return {layers,voxels,elapsedMs:now()-started,done:z===size};
   }
   return {data,slice,get done(){return z===size;}};
 }

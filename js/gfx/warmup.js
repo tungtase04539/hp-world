@@ -12,6 +12,20 @@ export function registerWarm({id,material,factory,targets=['scene'],profiles}={}
   return ()=>{if(registry.get(id)!==entry)return;if(entry.owned)entry.material?.dispose();registry.delete(id);};
 }
 export function listWarm(){return [...registry.values()].map(({id,material,targets,profiles})=>({id,material,targets:[...targets],profiles}));}
+/** The core's night-only bloom does not execute during the daylight loading
+ * render. Register its actual materials, including every blur define variant,
+ * rather than relying on the separately bounded world warm-up finishing it. */
+export function registerBloomWarm({id,bloomPass,profiles=['T3','T2']}={}) {
+  if(!bloomPass)return ()=>{};
+  const materials=[['highpass',bloomPass.materialHighPassFilter],
+    ...(bloomPass.separableBlurMaterials??[]).map((material,i)=>[`blur${i}`,material]),
+    ['composite',bloomPass.compositeMaterial],['blend',bloomPass.blendMaterial]];
+  const remove=[];
+  try {
+    for(const [key,material] of materials)if(material)remove.push(registerWarm({id:`${id}.${key}`,material,targets:['post'],profiles}));
+  } catch(error) { for(const dispose of remove)dispose();throw error; }
+  return ()=>{for(const dispose of remove)dispose();};
+}
 export async function warmAll(renderer,camera,{sceneRT=null,postRT=null,profile,lightingScene=null}={}) {
   const previous=renderer.getRenderTarget(),target={scene:sceneRT,post:postRT,screen:null},done=[];
   try {
