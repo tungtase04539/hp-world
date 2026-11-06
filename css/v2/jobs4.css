@@ -1,0 +1,14 @@
+.v2-jobs4 { color: var(--ink, #222); background: var(--card, #fff); padding: 12px; display: grid; gap: 12px; border-radius: var(--radius-card, 12px); }
+.v2-jobs4 section { border: 1px solid var(--line, #aaa); border-radius: var(--radius-card, 12px); box-shadow: var(--shadow-1, 0 8px 24px #0002); padding: 12px; margin-block: 8px; }
+.v2-jobs4 h2 { font: var(--title-weight, 700) var(--title-size, 20px)/var(--title-line, 26px) var(--font-display, sans-serif); margin: 0; }
+.v2-jobs4 h3 { font-weight: 600; margin-block: var(--space-1, 4px) var(--space-2, 8px); }
+.v2-jobs4 button, .v2-jobs4 select, .v2-jobs4 input { min-width: 44px; min-height: 44px; font: inherit; color: inherit; background: var(--card, #fff); border: 1px solid var(--line, #aaa); border-radius: var(--radius-key, 8px); padding: 8px; }
+.v2-jobs4 .jobs4-primary { background: var(--accent, #CF2B1B); color: var(--on-accent, #fff); border: 0; font-weight: 700; box-shadow: var(--glow-accent, 0 6px 16px #cf2b1b4d); cursor: pointer; }
+.v2-jobs4 button:disabled { color: var(--ink-2, #595959); background: var(--fill-quiet, #eee); box-shadow: none; cursor: not-allowed; }
+.v2-jobs4 .jobs4-reason { color: var(--ink-2, #595959); margin-block: var(--space-2, 8px) 0; }
+.v2-jobs4 .jobs4-progress { display: table; max-width: 100%; padding: 2px 10px; margin-block: var(--space-2, 8px); border-radius: var(--radius-pill, 999px); font-family: var(--font-data, sans-serif); font-variant-numeric: tabular-nums; color: var(--accent-ink, #A82012); background: var(--accent-soft, #FFE1D6); }
+.v2-jobs4 :focus-visible { outline: 2px solid var(--accent, #167); outline-offset: 2px; }
+.v2-jobs4 span { display: inline-block; margin-inline-end: 12px; }
+.v2-jobs4 label { display: grid; gap: 4px; }
+.v2-jobs4 .hud-timer { font-variant-numeric: tabular-nums; min-width: 4ch; }
+.v2-jobs4 .hud-chip { padding: 2px 10px; border-radius: var(--radius-pill, 999px); color: var(--accent-ink, #144); background: var(--accent-soft, #dde8f0); margin-inline-end: 8px; }

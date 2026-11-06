@@ -1,0 +1,12 @@
+/* G8 grey-box phone screens; D3/D8 own the final visual design. */
+.shop4{box-sizing:border-box;max-width:100%;padding:8px;overflow-x:hidden;color:var(--pc-ink,#193f46);font:inherit}
+.shop4 *{box-sizing:border-box;min-width:0}
+.shop4 h3,.shop4 h4{margin:6px 0;line-height:1.35;overflow-wrap:anywhere}
+.shop4 p{margin:6px 0;line-height:1.5;overflow-wrap:anywhere}
+.shop4 .shop4-card{margin:8px 0;padding:10px;border:1px solid var(--pc-line,#adbdb9);border-radius:8px;background:var(--pc-surface,#f2f4ee)}
+.shop4 .shop4-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.shop4 .pc-btn{min-height:44px;margin:3px 0;max-width:100%;white-space:normal;line-height:1.35;overflow-wrap:anywhere}
+.shop4 details{margin:8px 0}.shop4 summary{cursor:pointer;min-height:44px;padding:6px 0}
+.shop4 select,.shop4 input{font:inherit;color:inherit;max-width:100%;min-height:44px;margin:4px 0;padding:6px;border:1px solid var(--pc-line,#adbdb9);border-radius:4px;background:#fff}
+.shop4 select,.shop4 input[type=range]{width:100%}.shop4 input[type=number]{width:72px}
+.shop4 output{display:block;font-variant-numeric:tabular-nums}.shop4-status{min-height:24px}

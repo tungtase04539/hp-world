@@ -86,7 +86,9 @@ export const mountStevedore = Object.freeze((options = {}) => {
     body.append(status); controls.append(actions);
     const manifest = make('ol', 'pc-stevedore-manifest'); manifest.setAttribute('aria-label', 'Phiếu xếp hàng');
     const manifestRows = task.pieces.map((p, i) => {
-      const row = make('li', '', `${i + 1}. ${design.props.props[p.prop].vi} · ${p.kg} kg`); row.dataset.piece = p.id; manifest.append(row); return row;
+      const name = `${i + 1}. ${design.props.props[p.prop].vi}`, kg = ` · ${p.kg} kg`;
+      const row = make('li'); row.dataset.piece = p.id; row.setAttribute('title', name + kg);
+      row.append(make('span', 'pc-stevedore-manifest-name', name), make('span', 'pc-stevedore-manifest-kg', kg)); manifest.append(row); return row;
     }); body.append(manifest);
     const ghost = make('div', 'pc-stevedore-ghost', 'Khớp ô'); ghost.setAttribute('role', 'status'); status.append(ghost);
     const balance = make('div', 'pc-stevedore-balance');
@@ -94,7 +96,9 @@ export const mountStevedore = Object.freeze((options = {}) => {
     const balanceWord = make('span', '', 'Vững'), angle = make('span', '', '0° · an toàn ±5°'); balance.append(arc, balanceWord, angle);
     const weight = make('p', 'pc-stevedore-weight'), stack = make('progress', 'pc-stevedore-stack'); stack.max = 100;
     stack.setAttribute('aria-label', 'Độ vững chồng hàng');
-    const stackWord = make('p', '', 'Độ vững chồng hàng'), forkWord = make('p', 'pc-stevedore-fork');
+    const stackWord = make('p', 'pc-stevedore-stack-label', 'Độ vững chồng hàng'), forkWord = make('p', 'pc-stevedore-fork');
+    const forkStatus = make('span', 'pc-stevedore-fork-status'), forkCapacity = make('span', 'pc-stevedore-fork-capacity');
+    forkWord.append(forkStatus, forkCapacity);
     gauges.append(balance, weight, stackWord, stack, forkWord);
     const helperBox = make('div', 'pc-stevedore-helpers'); helperBox.setAttribute('aria-label', 'Hai người phụ');
     const buttons = new Map();
@@ -228,14 +232,18 @@ export const mountStevedore = Object.freeze((options = {}) => {
       weight.textContent = p ? `${p.kg} kg` : 'Chưa mang kiện';
       const placed = s.pieces.filter(p => ['placed', 'done'].includes(p.status));
       const coverage = placed.length ? Math.min(...placed.map(p => p.coverage ?? 1)) * 100 : 100;
-      stack.value = coverage; stackWord.textContent = `Độ vững chồng hàng ${Math.round(coverage)}%`;
-      forkWord.textContent = task.forklift ? `Càng ${s.forkY.toFixed(2)} m · ${s.mastTiltDeg ? 'Nghiêng sau' : 'Thẳng'} · tải ≤1.500 kg` : 'Xe đẩy tay · Chồng 2 lớp';
+      stack.value = coverage; stackWord.textContent = `Chồng hàng ${Math.round(coverage)}%`;
+      forkStatus.textContent = task.forklift ? `Càng ${s.forkY.toFixed(2)} m · ${s.mastTiltDeg ? 'Nghiêng sau' : 'Thẳng'}` : 'Xe đẩy tay · Chồng 2 lớp';
+      forkCapacity.textContent = task.forklift ? (root.dataset.layout === 'land' ? ' ≤1.500 kg' : 'tải ≤1.500 kg') : '';
+      forkWord.title = task.forklift ? 'Tải trọng tối đa 1.500 kg' : 'Xe đẩy tay, chồng tối đa 2 lớp';
       let placement;
       if (p) placement = stevedorePlacement(s, task, p, { x: s.actor.x + s.aim.x / 100, y: p.slot.y, z: s.actor.z + s.aim.z / 100 }, s.loadYawDeg);
       const aligned = placement?.ok && placement.offsetCm <= 3 && placement.yawDeg <= 4;
       ghost.hidden = !p; ghost.dataset.state = !placement?.ok ? 'clash' : aligned ? 'aligned' : 'near';
       ghost.textContent = !placement?.ok ? '× Chạm kiện / thiếu đỡ' : aligned ? '✓ Khớp ô' : '○ Gần khớp';
       manifestRows.forEach((row, i) => { row.dataset.state = s.pieces[i].status; });
+      const activeRow = manifestRows.find(row => row.dataset.state === 'held') ?? manifestRows.find(row => row.dataset.state !== 'done' && row.dataset.state !== 'placed');
+      if (activeRow && manifest.scrollHeight > manifest.clientHeight) manifest.scrollTop = Math.max(0, activeRow.offsetTop - manifest.clientHeight / 2);
       for (const helper of s.helpers) {
         const b = buttons.get(`assign_${helper.slot}`); b.disabled = helper.assignedAtMs !== null;
         b.textContent = `${helper.slot} · NPC · ${helper.completed ? 'Đã xong' : helper.assignedAtMs !== null ? 'Đang xếp' : 'Chưa giao'}`;

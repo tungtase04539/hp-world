@@ -36,6 +36,15 @@ export function mountMechanic(options) {
   work.append(note, ring, tolerance, partLabel, order, controls);
   const auxiliary = make('div', 'g6-mech-aux'); frame.body.append(auxiliary);
   const test = button('engine', 'Đề máy', auxiliary), symptomButton = button('symptoms', 'Dấu hiệu', auxiliary), rotate = button('rotate', 'Xoay', auxiliary);
+  const symptomCard = make('section', 'g6-mech-symptom-card'), symptomList = make('ul', 'g6-mech-symptom-list');
+  symptomCard.setAttribute('aria-hidden', 'true');
+  for (const symptom of task.symptoms) symptomList.append(make('li', '', symptom));
+  symptomCard.append(make('strong', '', 'Triệu chứng cần kiểm tra'), symptomList); frame.body.append(symptomCard);
+  symptomButton.setAttribute('aria-expanded', String(!symptoms.hidden)); symptomCard.hidden = symptoms.hidden;
+  const toggleSymptoms = () => {
+    symptoms.hidden = !symptoms.hidden; symptomCard.hidden = symptoms.hidden;
+    symptomButton.setAttribute('aria-expanded', String(!symptoms.hidden));
+  };
   const log = []; let finished = false, yaw = 0, lastCue = null, localHold = null, feedbackAtMs = -Infinity;
   const progress = () => mechanicPlugin.score(log, task);
   const current = () => task.steps[progress().state?.stepIndex ?? 0];
@@ -79,7 +88,7 @@ export function mountMechanic(options) {
   frame.listen(keyboard, 'blur', blur);
   if (doc.defaultView && doc.defaultView !== keyboard) frame.listen(doc.defaultView, 'blur', blur);
   if (doc.addEventListener) frame.listen(doc, 'visibilitychange', () => { if (doc.hidden) blur(); });
-  frame.listen(symptomButton, 'click', () => { symptoms.hidden = !symptoms.hidden; });
+  frame.listen(symptomButton, 'click', toggleSymptoms);
   function orbit(delta) {
     if (frame.disposed) return;
     yaw += delta; camera?.setPose?.({ camera: { x: Math.sin(yaw) * 5, y: 2.6, z: Math.cos(yaw) * 5, qx: 0, qy: Math.sin(yaw / 2), qz: 0, qw: Math.cos(yaw / 2) } });
@@ -97,7 +106,7 @@ export function mountMechanic(options) {
     else if (e.code === 'Enter') { e.preventDefault(); perform(); }
     else if (e.code === 'Space') { e.preventDefault(); const step = current(); if (step?.action === 'test_engine') record('test_engine', step, step.partId); }
     else if (e.code === 'KeyR') { e.preventDefault(); orbit(Math.PI / 8); }
-    else if (e.code === 'KeyS') { e.preventDefault(); symptoms.hidden = !symptoms.hidden; }
+    else if (e.code === 'KeyS') { e.preventDefault(); toggleSymptoms(); }
   });
   function update() {
     if (frame.disposed) return;

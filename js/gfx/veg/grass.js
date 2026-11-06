@@ -69,19 +69,25 @@ function bladeTexture(){const n=128,a=new Uint8Array(n*n*4);for(let y=0;y<n;y++)
  for(let b=0;b<7;b++){const base=.2+b*.1,top=.45+hash(b,3)*.55,t=h/top;if(t>1)continue;const centre=base+(hash(b,5)-.5)*.3*t*t,width=.026*(1-t);if(Math.abs(u-centre)<width)alpha=255;}
  const k=(y*n+x)*4;a[k]=a[k+1]=a[k+2]=255;a[k+3]=alpha;}
  const t=new THREE.DataTexture(a,n,n);t.flipY=true;t.needsUpdate=true;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;return t;}
-function tuftGeometry(){const g=new THREE.BufferGeometry(),p=[],uv=[],norm=[],idx=[];for(let q=0;q<2;q++){const b=p.length/3;for(const [x,y] of [[-.18,0],[.18,0],[-.18,.32],[.18,.32]]){p.push(q?0:x,y,q?x:0);uv.push((x+.18)/.36,y/.32);norm.push(0,.8,q?.6:0);}idx.push(b,b+1,b+2,b+2,b+1,b+3);}g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(norm,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);return g;}
+function tuftGeometry(token){const g=new THREE.BufferGeometry(),p=[],uv=[],norm=[],col=[],idx=[],root=new THREE.Color(token.albedo_srgb.typ),tip=new THREE.Color(token.albedo_srgb.light);
+ for(let q=0;q<2;q++){const b=p.length/3;for(const [x,y] of [[-.18,0],[.18,0],[-.18,.32],[.18,.32]]){p.push(q?0:x,y,q?x:0);uv.push((x+.18)/.36,y/.32);norm.push(0,1,0);col.push(...(y?tip:root).toArray());}idx.push(b,b+1,b+2,b+2,b+1,b+3);}
+ // Match the lawn at the roots, interpolating to its lighter yellow-green token.
+ g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(norm,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);return g;}
 export function createGrass({profile='T3',sample=()=>false,groundHeight=groundHeightNoDeck,season}={}) {
  const cfg=profiles[profile];if(!cfg)return {mesh:null,update(){},stats:()=>({instances:0,triangles:0,rebuilds:0})};
- const token=SURFACE_DATA.materials.find(m=>m.id==='ground.grass'),mat=new THREE.MeshLambertMaterial({map:bladeTexture(),color:token.albedo_srgb.typ,side:THREE.DoubleSide,alphaTest:.4});
+ const token=SURFACE_DATA.materials.find(m=>m.id==='ground.grass'),mat=new THREE.MeshLambertMaterial({map:bladeTexture(),vertexColors:true,side:THREE.DoubleSide,alphaTest:.4});
  const dry={value:0};const seasonUpdate=()=>{const m=season?.date().month;dry.value=m===12||m<=3?.15:0;};seasonUpdate();const off=season?.onChange(seasonUpdate);
  mat.onBeforeCompile=sh=>{sh.uniforms.uGrassDry=dry;sh.vertexShader='varying vec3 vGrassRoot;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvGrassRoot=(modelMatrix*instanceMatrix*vec4(0.0,0.0,0.0,1.0)).xyz;');
- sh.fragmentShader='varying vec3 vGrassRoot;uniform float uGrassDry;\n'+sh.fragmentShader.replace('#include <alphatest_fragment>',`#include <alphatest_fragment>
+ // Crossed cards represent a tuft volume: both faces receive the same upward
+ // lighting. Undo DoubleSide's fragment flip of the authored up normal.
+ sh.fragmentShader='varying vec3 vGrassRoot;uniform float uGrassDry;\n'+sh.fragmentShader.replace('#include <normal_fragment_begin>',`#include <normal_fragment_begin>
+ normal *= faceDirection; nonPerturbedNormal = normal;`).replace('#include <alphatest_fragment>',`#include <alphatest_fragment>
  float d=distance(vGrassRoot.xz,cameraPosition.xz);float rank=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(0.06711056,0.00583715))));
  if(rank>1.0-smoothstep(${(cfg.radius-cfg.fade).toFixed(1)},${cfg.radius.toFixed(1)},d))discard;
  float tuftRank=fract(sin(dot(vGrassRoot.xz,vec2(12.9898,78.233)))*43758.5453);
  if(tuftRank<uGrassDry)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.23,0.18,0.055),smoothstep(0.55,0.95,vMapUv.y));`);};
  mat.customProgramCacheKey=()=>`xb6-grass-${profile}`;
- const mesh=new THREE.InstancedMesh(tuftGeometry(),mat,cfg.cap);mesh.name='gfx2_grass';mesh.userData.gfxSys='veg';mesh.userData.noCull=true;mesh.userData.noMerge=true;mesh.castShadow=false;mesh.receiveShadow=false;mesh.count=0;mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);mesh.boundingSphere=new THREE.Sphere(new THREE.Vector3(),cfg.radius+20);mesh.frustumCulled=true;
+ const mesh=new THREE.InstancedMesh(tuftGeometry(token),mat,cfg.cap);mesh.name='gfx2_grass';mesh.userData.gfxSys='veg';mesh.userData.noCull=true;mesh.userData.noMerge=true;mesh.castShadow=false;mesh.receiveShadow=false;mesh.count=0;mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);mesh.boundingSphere=new THREE.Sphere(new THREE.Vector3(),cfg.radius+20);mesh.frustumCulled=true;
  const cache=new Map();let lastX=Infinity,lastZ=Infinity,rebuilds=0;
  function cell(cx,cz){const key=cx*100003+cz;if(cache.has(key))return cache.get(key);if(sample.cellHasLawn&&!sample.cellHasLawn(cx*8,cz*8)){const c={cx,cz,a:new Float32Array(0),n:0};cache.set(key,c);return c;}const a=new Float32Array(cfg.grid*cfg.grid*16);let n=0;
  for(let j=0;j<cfg.grid;j++)for(let i=0;i<cfg.grid;i++){const ix=cx*cfg.grid+i,iz=cz*cfg.grid+j,h=hash(ix,iz),x=cx*8+(i+.2+h*.6)*8/cfg.grid,z=cz*8+(j+.2+hash(ix,iz,3)*.6)*8/cfg.grid;

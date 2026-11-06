@@ -1,0 +1,120 @@
+import { assertSoloStore } from '../../shared/v2/index.js';
+import { createJobHost, settle } from '../../shared/v2/jobs/host.js';
+import { jobRankState, jobOfferable, shiftWindowOpen, shiftModifiers } from '../../shared/v2/jobs/rank.js';
+import { normalizeLog, logLimits, eventsHash, idleGapMs } from '../../shared/v2/jobs/score_util.js';
+import { gameTime, vnDay } from '../../shared/v2/clock.js';
+import { dailyCap, freezeData } from '../../shared/v2/econ.js';
+import { isMinor } from '../../shared/safety.js';
+
+const fail = (message, status = 403) => { throw Object.assign(new Error(message), {status}); };
+const request = (body, keys) => {
+  if (!body || typeof body !== 'object' || Array.isArray(body) || Object.keys(body).sort().join(',') !== keys.sort().join(',') ||
+      !Number.isSafeInteger(body.reqId) || body.reqId < 0 || body.reqId > 65535 || typeof body.taskId !== 'string') fail('bad_request', 400);
+};
+const ageMs = (ctx, at) => { const created = new Date(ctx.accountCreatedAt ?? at).getTime(); return Number.isFinite(created) ? Math.max(0, at - created) : 0; };
+
+export const createSoloJobs4 = Object.freeze(({store, tables, plugins = [], now, rng, onEvent, flags = {}} = {}) => {
+  if (assertSoloStore(store) !== true || typeof now !== 'function' || typeof rng !== 'function') throw TypeError('jobs4_solo_dependencies');
+  const host = createJobHost({tables, plugins});
+  const clock = () => Math.floor(now());
+  const key = account => {
+    if (typeof account !== 'string' || !/^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$/.test(account)) fail('bad_request', 400);
+    return 'v2.jobs4.account.' + account;
+  };
+  const load = (q, account) => q.get(key(account)) ?? {tasks: [], xp: {}, serial: 0};
+  const save = (q, account, state) => q.set(key(account), state);
+  const eligible = ctx => {
+    if (ctx.canPlay !== true || ctx.dailyLimitReached === true || ctx.age === 'u12') fail('not_eligible');
+    if (isMinor(ctx.age) && (!Number.isFinite(ctx.playedMinutesToday) || ctx.playedMinutesToday < 0 || ctx.playedMinutesToday >= tables.economy.u18.dailyLimitMinutes)) fail('not_eligible');
+  };
+  const expire = (state, at) => { for (const task of state.tasks) if (['offered','accepted'].includes(task.status) && task.expiresAt <= at) { task.status = 'expired'; task.revision++; } };
+  const open = (jobId, rank, at) => {
+    const time = gameTime(at);
+    return jobOfferable(tables, {jobId, flags}) && shiftWindowOpen(tables, {jobId, rank, gameHour: time.hour + time.minute / 60});
+  };
+  function offers(account = 'solo', ctx = {}) {
+    const at = clock();
+    return store.tx(q => {
+      const state = load(q, account); expire(state, at);
+      const result = [];
+      for (const job of tables.jobs.rows) {
+        const rank = jobRankState(tables, {jobId: job.id, xp: state.xp[job.id] ?? 0, hasVenue: ctx.venues?.includes(job.id) === true});
+        let existing = state.tasks.find(t => t.jobId === job.id && ['offered','accepted'].includes(t.status));
+        const reason = !jobOfferable(tables, {jobId: job.id, flags}) ? 'sea_closed' : !open(job.id, rank.rank, at) ? 'shift_closed' : !host.plugin(job.id) ? 'plugin_unavailable' : null;
+        if (reason && existing?.status !== 'accepted') { result.push({jobId: job.id, name: job.name, ...rank, available: false, reason}); continue; }
+        if (!existing) {
+          const random = rng(); if (!Number.isFinite(random) || random < 0 || random >= 1) fail('invalid_rng', 503);
+          const time = gameTime(at), seed = Math.floor(random * 0x100000000);
+          const offer = host.makeOffer({jobId: job.id, seed, rank: rank.rank, ctx: {...ctx, gameHour: time.hour + time.minute / 60}});
+          if (offer.ok === false) { result.push({jobId: job.id, name: job.name, ...rank, available: false, reason: offer.code}); continue; }
+          const serial = (++state.serial).toString(16).padStart(12, '0'), prefix = seed.toString(16).padStart(8, '0');
+          existing = {...offer, taskId: `j4:${prefix}-0000-4000-8000-${serial}`, status: 'offered', revision: 0,
+            expiresAt: at + 10 * 60000, acceptedAt: null, groupId: null,
+            modifiers: shiftModifiers(tables, {jobId: job.id, gameHour: time.hour + time.minute / 60, weather: ctx.weather}),
+            npcRoles: offer.roles.slice(1).map(role => ({role, npc: true}))};
+          state.tasks.push(existing);
+        }
+        result.push({...existing, name: job.name, ...rank, available: true});
+      }
+      save(q, account, state); return freezeData(structuredClone(result));
+    });
+  }
+  function accept(account, body, ctx = {}) {
+    request(body, ['taskId','reqId']); eligible(ctx); const at = clock();
+    return store.tx(q => {
+      const state = load(q, account); expire(state, at);
+      const task = state.tasks.find(t => t.taskId === body.taskId);
+      if (!task || !open(task.jobId, task.rank, at) || task.expiresAt <= at) fail('not_eligible');
+      if (task.status === 'accepted') return freezeData({taskId: task.taskId, accepted: true, revision: task.revision, acceptedAt: task.acceptedAt});
+      if (task.status !== 'offered' || state.tasks.some(t => t.status === 'accepted') || ctx.legacyJobAccepted === true) fail('not_eligible');
+      task.status = 'accepted'; task.acceptedAt = at; task.expiresAt = at + 20 * 60000; task.revision++;
+      task.playedMinutesAtStart = ctx.playedMinutesToday ?? 0;
+      const time = gameTime(at);
+      task.modifiers = shiftModifiers(tables, {jobId: task.jobId, gameHour: time.hour + time.minute / 60, weather: ctx.weather});
+      save(q, account, state);
+      return freezeData({taskId: task.taskId, accepted: true, revision: task.revision, acceptedAt: at});
+    });
+  }
+  const history = (state, jobId, at) => {
+    const done = state.tasks.filter(t => t.status === 'done' && vnDay(t.finishedAt) === vnDay(at));
+    return {earnedToday: done.reduce((n, t) => n + t.result.money, 0),
+      minutesWorkedToday: done.filter(t => t.jobId === jobId).reduce((n, t) => n + t.result.verifiedMinutes, 0)};
+  };
+  function finish(account, body, ctx = {}) {
+    request(body, ['taskId','reqId','events']); eligible(ctx); const at = clock();
+    const result = store.tx(q => {
+      const state = load(q, account); expire(state, at);
+      const task = state.tasks.find(t => t.taskId === body.taskId);
+      if (task?.status === 'done') return freezeData({...task.result, replay: true});
+      if (task?.status !== 'accepted') fail('not_eligible');
+      const elapsedS = (at - task.acceptedAt) / 1000;
+      if (elapsedS < task.minDurationS) fail('not_eligible');
+      const normalized = normalizeLog(body.events, logLimits(tables.jobs));
+      if (!Array.isArray(normalized)) fail('bad_request', 400);
+      const afkMs = Math.max(Number.isFinite(ctx.jobIdleMs) && ctx.jobIdleMs >= 0 ? ctx.jobIdleMs : 0, idleGapMs(normalized, elapsedS));
+      const evaluation = host.evaluate({jobId: task.jobId, task: task.task, events: body.events, elapsedS, afkMs, ctx});
+      const h = history(state, task.jobId, at), accountAgeMs = ageMs(ctx, at);
+      const paid = settle(tables, {evaluation, rank: task.rank, jobId: task.jobId, modifiers: task.modifiers, ...h,
+        accountAgeMs, afkMs, playedMinutesToday: task.playedMinutesAtStart, fromMs: task.acceptedAt, toMs: at,
+        isMinor: isMinor(ctx.age), groupRealPlayers: 1});
+      const xp = (state.xp[task.jobId] ?? 0) + paid.jobXp;
+      const pending = q.get('v2.jobs4.pendingWallet') ?? 0;
+      if (!Number.isSafeInteger(pending) || pending < 0 || pending + paid.money > tables.economy.walletCap) fail('wallet_full', 409);
+      q.set('v2.jobs4.pendingWallet', pending + paid.money); state.xp[task.jobId] = xp;
+      task.status = 'done'; task.finishedAt = at; task.revision++; task.eventsHash = eventsHash(body.events);
+      task.fromMs = task.acceptedAt; task.toMs = at; task.activeSeconds = evaluation.verifiedMinutes * 60;
+      task.result = {taskId: task.taskId, jobId: task.jobId, finished: true, revision: task.revision, ...evaluation, ...paid,
+        level: jobRankState(tables, {jobId: task.jobId, xp}).level, groupId: null, dailyCap: dailyCap(tables.economy, accountAgeMs), replay: false};
+      save(q, account, state); return freezeData(structuredClone(task.result));
+    });
+    if (result.valid && !result.replay) try { onEvent?.('v2.shift.done', {accountId: account, shiftId: result.taskId, jobId: result.jobId, quality: result.quality, valid: true, amount: result.money}); } catch {}
+    return result;
+  }
+  function state(account = 'solo', ctx = {}) {
+    const data = load(store, account), at = clock();
+    return freezeData({jobs: tables.jobs.rows.map(r => ({jobId: r.id, ...jobRankState(tables, {jobId: r.id, xp: data.xp[r.id] ?? 0})})),
+      tasks: data.tasks, earnedToday: history(data, null, at).earnedToday, dailyCap: dailyCap(tables.economy, ageMs(ctx, at)),
+      pendingWallet: store.get('v2.jobs4.pendingWallet') ?? 0});
+  }
+  return Object.freeze({store, offers, accept, finish, state});
+});

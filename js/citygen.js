@@ -46,6 +46,14 @@ import { ROAD_HW, roadHW, sidewalkW, SIDEWALK_TOP } from './xsection.js';   // W
 import { PANO_CAM } from './panoclear.js';
 import { heroAt, heroTall, heroProg, heroWall, heroAccent, heroFlags, heroFocus, buildHero, HP, HF, linRGB, liftHex, hexLum } from './herokit.js';   // W5-A HERO-KIT
 
+// E3bFFUFU: tọa độ mét, ghim với tâm diện tích RB trong tests/e3b_polish.test.mjs.
+// Không dùng RB index: thứ tự footprint có thể đổi khi sinh lại dữ liệu.
+export const TRAN_PHU_POLISH = Object.freeze({
+  hotel: Object.freeze({ x: 658.27, z: -256.68, radius: 0.6 }),
+  corner15: Object.freeze({ x: 682.42, z: -289.30, radius: 0.6 }),
+  signs: Object.freeze({ x: 690, z: -245, radius: 110, coreRadius: 90 }),
+});
+
 // Ô CHÍNH 450 m (tường + mái + đồ mái; ~57 ô cho R1750): đo cùng phiên 300/450/600 m — 450 giảm MỘT NỬA draw call của
 // phố (pano_007 58→26, cam_spawn 38→21, kể cả lượt bóng) mà tam giác vẽ chỉ +0,01-0,05 M; 600 không lợi thêm.
 // Ô CHI TIẾT 300 m (ban công, mái hiên, hộp biển, điều hoà, cột) — nhỏ hơn để LOD theo DET_R mịn.
@@ -318,7 +326,7 @@ const fpPanelOK = (D, e, rs) => fpPanel(D, e) && (D.fp.style[e] === FPV.st.tube 
   && (rs === STYLE.TUBE || rs === STYLE.OLD || rs === RS.MODERN);
 const FG_TXT = [[255, 255, 255], [30, 30, 30], [190, 30, 30], [240, 190, 40]];   // màu chữ lượng tử 2 bit (khớp fpFg shader)
 // 4 byte aFp + thông tin chi tiết 3D cho nhà b (kiểu dựng rs đã chốt). Trả null nếu không có vân tay.
-function fpBuild(D, b, rs) {
+function fpBuild(D, b, rs, cx, cz) {
   const e = D.fpE ? D.fpE[b] : -1; if (e < 0) return null;
   const F = D.fp, size = F.size[e], gnd = F.ground[e], win = F.windows[e], bal = F.balcony[e];
   const known = (r, g, bl) => !(r === 255 && g === 255 && bl === 255);
@@ -347,6 +355,10 @@ function fpBuild(D, b, rs) {
     else if (gnd === FPV.gnd.restaurant) gs = 11;
     const gf = GSUB_FG(F.gsub ? F.gsub[e] : 255, gs); if (gf > 0) gs = gf;
   }
+  // E3bFFUFU: lô bỏ hotel hero (tâm footprint, không RB index) dùng cửa cuốn.
+  // Giữ mode "không biển" của vân tay, không suy diễn một store hero từ mảng tường.
+  const hotel = TRAN_PHU_POLISH.hotel;
+  if (Math.hypot(cx - hotel.x, cz - hotel.z) <= hotel.radius) gs = 3;
   let us = 0;
   if (rs === STYLE.TUBE || rs === STYLE.OLD || rs === RS.MODERN || rs === STYLE.KTT || rs === RS.TEN) {
     if (bal === FPV.bal.cage) us = 4;
@@ -521,11 +533,11 @@ ${pickChainFP('pickFGi', 'FG', 'uint h', (s) => `pidx(h, ${ni(s)})`, N_FG)}`;
     const X = (s) => s;
     sh.uniforms.uGlassMap = _glassUniform;
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute vec4 aFac;\nattribute vec4 aFp;\nvarying vec4 vFac;\nvarying vec4 vFp;\nvarying vec2 vFUv;')
-      .replace('#include <uv_vertex>', '#include <uv_vertex>\nvFac = aFac; vFp = aFp; vFUv = uv;');
+      .replace('#include <common>', '#include <common>\nattribute vec4 aFac;\nattribute vec4 aFp;\nvarying vec4 vFac;\nvarying vec4 vFp;\nvarying vec2 vFUv;\nvarying vec2 vFabXZ;')
+      .replace('#include <uv_vertex>', '#include <uv_vertex>\nvFac = aFac; vFp = aFp; vFUv = uv; vFabXZ = (modelMatrix * vec4(position, 1.0)).xz;');
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', X(`#include <common>
-varying vec4 vFac; varying vec4 vFp; varying vec2 vFUv;
+varying vec4 vFac; varying vec4 vFp; varying vec2 vFUv; varying vec2 vFabXZ;
 uniform sampler2D uGlassMap;
 float fabGlass = 0.0;
 ${setsGlsl}
@@ -565,6 +577,14 @@ vec3 fabDay = vec3(0.0);
 float fabAO = 1.0;
 {
   float seed = vFac.x / 255.0;
+  // E3bFFUFUFU: lõi giữ nguyên; xác suất bật biển giảm mềm trong vành 90–110 m.
+  // Tâm bay (mét) suy từ đạo hàm vFUv.x -> vFabXZ: cả biển cùng một xác suất, không bị cắt giữa chừng.
+  vec2 tpGx = dFdx(vFabXZ), tpGy = dFdy(vFabXZ);
+  float tpQx = dFdx(vFUv.x), tpQy = dFdy(vFUv.x);
+  vec2 tpPerQ = abs(tpQx) > abs(tpQy) ? tpGx / (abs(tpQx) > 1e-5 ? tpQx : 1.0) : tpGy / (abs(tpQy) > 1e-5 ? tpQy : 1.0);
+  vec2 tranPhuDelta = vFabXZ + (floor(vFUv.x) + 0.5 - vFUv.x) * tpPerQ - vec2(${TRAN_PHU_POLISH.signs.x.toFixed(1)}, ${TRAN_PHU_POLISH.signs.z.toFixed(1)});
+  float tranPhuSignChance = 1.0 - smoothstep(${TRAN_PHU_POLISH.signs.coreRadius.toFixed(1)}, ${TRAN_PHU_POLISH.signs.radius.toFixed(1)}, length(tranPhuDelta));
+  float rowSign = 0.0;
   float kf = vFac.y;
   float rc = floor(kf / 64.0); kf -= rc * 64.0;      // cấp đường trước mặt: 0 phố chính, 1 phố nhỏ, 2 ngõ
   float pitched = step(31.5, kf); kf -= pitched * 32.0;
@@ -718,6 +738,9 @@ ${B5 ? '    ' + MOD_WORD_GLSL : ''}
     // W6-C dải KHÔNG chữ: tô phẳng màu biển + viền tối 5 cm (lấy mẫu ô chữ để lại bóng chữ khử răng cưa + dòng SĐT màu giữ)
     if (fpNoTxt) sc = (fvS < 0.05 || fvS > 0.95 || su < 0.0125 || su > 0.9875) ? vec3(0.04) : signCol * 0.9;
     float ss = sW + tW;
+    // Băm cố định theo biển, không theo thời gian: vành đĩa không nhấp nháy.
+    // Lõi luôn bật như trước; ngoài r110 giữ lựa chọn đèn phòng hiện có.
+    if (h21(vec2(signSeed * 31.7, 9.3)) < tranPhuSignChance) rowSign = ss;
     tx.rgb = mix(tx.rgb, sc, ss); sW = 0.0; tW = 0.0; kW += ss;
     // ĐÊM: biển tự sáng nhưng TRẦN độ chói (W2-F): nền trắng/vàng nhạt × 0,45 từng loá qua bloom, chữ không đọc được;
     // nay độ chói phát sáng ≤ 0,45 × 0,24 — nền đậm (đỏ/xanh/lục, chói < 0,24) giữ nguyên, nền sáng giảm tới ~4×.
@@ -784,6 +807,7 @@ ${B5 ? '    ' + MOD_WORD_GLSL : ''}
   // ĐÊM: kính sáng ngẫu nhiên theo ô cửa; cửa hàng trệt sáng gần hết
   // ánh đèn nhân với chính texture (rèm/nội thất/hàng hoá vẫn đọc được, không thành ô trắng loá)
   float lit = step(litP, h21(vec2(seed * 31.7 + cellKey, 4.1)));
+  lit = mix(lit, 1.0, rowSign);
   // Closed metal stays dark; preserve the sign band and the open foot gap.
   lit *= (isG < 0.5 ? 1.0 : abs(m - ${MOD.G_WARE}.0) < 0.5 ? 0.0 : abs(m - ${MOD.G_SHUT0}.0) < 0.5 ? step(${SIGN_Y[0].toFixed(2)} / ${GROUND_H.toFixed(2)}, f.y) : abs(m - ${MOD.G_SHUT1}.0) < 0.5 ? 1.0 - step(${SHUTTER_FOOT_GAP.toFixed(2)} / ${GROUND_H.toFixed(2)}, f.y) + step(${SIGN_Y[0].toFixed(2)} / ${GROUND_H.toFixed(2)}, f.y) : 1.0);
   // Detail WALL/KEEP edges can interpolate to GLASS. Use the same filtered
@@ -816,7 +840,7 @@ ${B5 ? '    ' + MOD_WORD_GLSL : ''}
 #endif`)
       .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse *= fabAO; reflectedLight.directDiffuse *= mix(1.0, fabAO, 0.35);');
   };
-  m.customProgramCacheKey = () => (FABV6 ? 'fabric_v5fy_' : 'fabric_v7b_') + size + '_nightfix2' + (W7R ? '_r' + W7R + '_' + Object.values(B3P).join('_') : '');   // WP7-B rest: + mặt nạ gói   // WP7-B: bộ màu COL_V7 (?fabv=6 = khoá cũ)   // 2026-10-15 FG5 bỏ G_HOME1 (trước 'fabric_v5fx_'); sửa hồi quy W5 (phong hoá + sáng cửa mở) — trước 'fabric_v5ab_'; tích hợp W5: A (fabric_v5a_) + B (fabric_v5b2_) cùng đổi shader → khoá MỚI
+  m.customProgramCacheKey = () => (FABV6 ? 'fabric_v5fy_' : 'fabric_v7b_') + size + '_nightfix2_tranphu_fade2' + (W7R ? '_r' + W7R + '_' + Object.values(B3P).join('_') : '');   // WP7-B rest: + mặt nạ gói   // WP7-B: bộ màu COL_V7 (?fabv=6 = khoá cũ)   // 2026-10-15 FG5 bỏ G_HOME1 (trước 'fabric_v5fx_'); sửa hồi quy W5 (phong hoá + sáng cửa mở) — trước 'fabric_v5ab_'; tích hợp W5: A (fabric_v5a_) + B (fabric_v5b2_) cùng đổi shader → khoá MỚI
   _mat = m;
   return m;
 }
@@ -1615,7 +1639,7 @@ export function buildRealFabric(scene, ctx) {
     // styF = aFac.z tường (kiểu | tuổi<<4 | biển lớn<<6); rs = kiểu dựng; ev = cờ bằng chứng trực tiếp
     const styF = RSZ[b], rs = styF & 15, ev = EVB[b];
     // W4-A: vân tay → aFp mọi đỉnh của nhà này (M/DT dùng chung giữa các nhà: đặt lại MỖI nhà), màu tường thật
-    const FPB = fpBuild(D, b, rs);
+    const FPB = fpBuild(D, b, rs, CX[b], CZ[b]);
     let fpG = FPB ? FPB.gs : 0, fpMode = FPB ? FPB.mode : 0;
     M.fpv = FPB ? FPB.bytes : FP_NONE; if (DT) DT.fpv = M.fpv; if (NT) NT.fpv = M.fpv;
     if (FPB && FPB.wall) wcol = FPB.wall;
@@ -1642,6 +1666,13 @@ export function buildRealFabric(scene, ctx) {
       || rs === RS.NEO || rs === RS.CONS || rs === RS.TOWER || rs === RS.TEN || rs === RS.HOTEL) ? 8 : 0;
     const tubeLike = rs === STYLE.TUBE || rs === STYLE.OLD || rs === RS.COL || rs === RS.MODERN;
     const detOK = !HPg && !(rs === STYLE.GLASS || rs === STYLE.SHED || rs === RS.CONS || rs === RS.NEO || rs === RS.TOWER || rs === RS.HOTEL);   // W5-A: hero tự dựng chi tiết
+    // E3bFFUFU: trệt lô bỏ hero, lô cuối (15) và thân hotel. Chỉ vá mặt hông
+    // hướng Trần Phú còn trơn; không nâng cả mặt thành FRONT làm đổi các tầng trên.
+    const carryHotel = RBM.RB_HERO_CARRY_OSM?.['737465374:hotel']?.to;
+    const { hotel, corner15 } = TRAN_PHU_POLISH;
+    const tranPhuCorner = Math.hypot(CX[b] - corner15.x, CZ[b] - corner15.z) <= corner15.radius;
+    const tranPhuShutter = Math.hypot(CX[b] - hotel.x, CZ[b] - hotel.z) <= hotel.radius
+      || (HPg === HP.HOTEL && carryHotel && Math.hypot(CX[b] - carryHotel[0] / 10, CZ[b] - carryHotel[1] / 10) <= 0.6);
     // W4-C BỘ CHI TIẾT THUỘC ĐỊA / TÂN CỔ ĐIỂN / BIỆT THỰ: gờ phào mái (ô chính, thấy từ xa) + gờ tầng + trụ áp (ô gần)
     const classic = rs === RS.COL || rs === RS.NEO || rs === STYLE.VILLA;
     // ---- TƯỜNG ----
@@ -1685,6 +1716,15 @@ export function buildRealFabric(scene, ctx) {
       const hasBalc = kind === EDGE.FRONT && !!DT && L >= 2.8 && L <= 18 && detOK && fl >= 2 && (fpBalK >= 0 ? fpBalK !== FPV.bal.none && hh(seed, 11 + i) < 0.92 : hh(seed, 11 + i) < balcP);
       const zE = styF | (hasBalc ? 128 : 0);
       const ta = Y[i], tb = Y[j];
+      if (kind === EDGE.SIDE && cover === 0 && ((tranPhuCorner && nx > 0.3 && nz < -0.7)
+        || (tranPhuShutter && rc === 0 && nx < -0.4 && nz < -0.1))) {
+        const fpv = M.fpv, shutter = fpv.slice();
+        shutter[2] = (shutter[2] & 0x78) | 1; shutter[3] = (shutter[3] & 0xf0) | 3;
+        M.fpv = shutter;   // FG3 + không biển; không thêm hero/biển cửa hàng suy đoán.
+        M.quad([ax, y0 - 0.3, az, bx, y0 - 0.3, bz, bx, y0 + GROUND_H, bz, ax, y0 + GROUND_H, az], nx, 0, nz,
+          [0, -0.3, nb, -0.3, nb, GROUND_H, 0, GROUND_H], wcol, s8, EDGE.FRONT | bigFlag | pitchFlag, zE, fl);
+        M.fpv = fpv; ys = GROUND_H; st.tris += 2; st.tWall += 2;
+      }
       const a0 = M.v(ax, y0 + ys, az, nx, 0, nz, 0, ys, wcol, s8, kb, zE, fl);
       M.v(bx, y0 + ys, bz, nx, 0, nz, nb, ys, wcol, s8, kb, zE, fl);
       M.v(bx, y0 + tb, bz, nx, 0, nz, nb, tb, wcol, s8, kb, zE, fl);

@@ -241,12 +241,12 @@ export const SURFACE_DATA = freeze({
       "albedo_srgb": {
         "dark": "#8E1A12",
         "typ": "#C7281A",
-        "light": "#E2452C"
+        "light": "#E65C3E"
       },
       "albedo_lum_linear": {
         "dark": 0.0653,
         "typ": 0.1373,
-        "light": 0.2061
+        "light": 0.2483
       },
       "roughness": [
         0.55,
@@ -708,9 +708,25 @@ export const SURFACE_DATA = freeze({
     }
   },
   "xb6fT3Asphalt": {
-    "wetAlbedoMul": 0.94,
-    "wetSpecular": 0.055,
-    "puddleAlbedo": 0.008,
-    "puddleContrast": 0.75
+    "wetAlbedoMul": 0.88,
+    "wetSpecular": 0.13,
+    "puddleAlbedo": 0.03,
+    "puddleContrast": 1,
+    "puddleMaskEdges": [
+      0.4,
+      0.62
+    ],
+    "puddleScale": 5,
+    "lowPointSpread": 1.6,
+    "lowPointFloor": 0.2,
+    "puddleClearcoat": 0.32,
+    "skyReflection": 0.82,
+    "skyGain": 1.35,
+    "nightSkyReflection": [
+      0.045,
+      0.06,
+      0.085
+    ],
+    "lampReflection": 0.44
   }
 });

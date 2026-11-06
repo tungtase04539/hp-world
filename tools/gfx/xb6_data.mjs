@@ -12,6 +12,6 @@ export function generate(root=path.resolve(new URL('../../',import.meta.url).pat
  for(const s of Object.values(data.seasons.species))if(s.flower&&!Array.isArray(s.flower))delete s.flower;
  const materials=read('surfaces/xd1_ground_water.json').materials.map(m=>pick(m,['id','albedo_srgb','albedo_lum_linear','roughness','normalStrength']));
  const wetSource=read('surfaces/xd6_wet.json'),wet=wetSource.wet.classes.map(c=>pick(c,['id','albedoWetMul','satWetMul','roughWet','puddles','dryTimeMul']));
- return {'js/gfx/veg/veg_data.js':emit('VEG_DATA',data),'js/gfx/surfaces/surface_data.js':emit('SURFACE_DATA',{materials,wet,ground:read('surfaces/xd5_ground.json').classes,xb6fT3Asphalt:pick(wetSource.xb6fT3Asphalt,['wetAlbedoMul','wetSpecular','puddleAlbedo','puddleContrast'])})};
+ return {'js/gfx/veg/veg_data.js':emit('VEG_DATA',data),'js/gfx/surfaces/surface_data.js':emit('SURFACE_DATA',{materials,wet,ground:read('surfaces/xd5_ground.json').classes,xb6fT3Asphalt:pick(wetSource.xb6fT3Asphalt,['wetAlbedoMul','wetSpecular','puddleAlbedo','puddleContrast','puddleMaskEdges','puddleScale','lowPointSpread','lowPointFloor','puddleClearcoat','skyReflection','skyGain','nightSkyReflection','lampReflection'])})};
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href)for(const [file,bytes] of Object.entries(generate()))fs.writeFileSync(file,bytes);

@@ -15,6 +15,7 @@ test('G16a purity and flag off: frozen exports, parsed-only data and unchanged e
  const names=['catalog','missions','legacy','rewards','api','places'];for(const name of names){const src=fs.readFileSync(new URL(`js/shared/v2/so16/${name}.js`,root),'utf8');assert.doesNotMatch(src,/\b(?:fetch|localStorage|sessionStorage|document|window)\b|node:|Date\s*\.|Math\s*\.\s*random|readFile/);const mod=await import(new URL(`js/shared/v2/so16/${name}.js`,root));for(const v of Object.values(mod))assert.ok(Object.isFrozen(v));}
  const walk=(d,o=[])=>{for(const e of fs.readdirSync(new URL(d,root),{withFileTypes:true})){if(e.name==='node_modules'||e.name==='.git')continue;const q=d+e.name;e.isDirectory()?walk(q+'/',o):o.push(q);}return o;};
  let all;try{all=execFileSync('git',['ls-files','-z'],{cwd:root,encoding:'utf8',stdio:['ignore','pipe','ignore']}).split('\0');}catch{all=walk('./');}
- const tracked=all.filter(p=>p.endsWith('.js')&&!p.startsWith('js/shared/v2/so16/')&&p.replace(/^\.\//,'')!=='js/shared/v2/jobs/service/photo_geom.js');
+ const g16Feature=p=>(p=p.replace(/^\.\//,''))==='js/phone/so.js'||p==='js/phone/album.js'||p==='js/v2/solo/so.js'||/^js\/v2\/so_[^/]*\.js$/.test(p)||/^server\/(?:src\/game\/so(?:_album)?|test\/so_v2\.test)\.js$/.test(p);
+ const tracked=all.filter(p=>p.endsWith('.js')&&!p.startsWith('js/shared/v2/so16/')&&!g16Feature(p)&&p.replace(/^\.\//,'')!=='js/shared/v2/jobs/service/photo_geom.js');
  for(const p of tracked){const src=fs.readFileSync(new URL(p,root),'utf8');assert.doesNotMatch(src,/(?:from\s*|import\s*\()\s*['"][^'"]*(?:so16\/|d2-icons\.svg)/,p);}
 });

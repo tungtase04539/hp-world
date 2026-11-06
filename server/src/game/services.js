@@ -138,12 +138,12 @@ export function createServices({db,tables,now=Date.now,passive,ledger,sessions,s
     const day=vnDay(at),start=new Date(`${day}T00:00:00+07:00`);
     const earnedToday=Number((await q.one("SELECT COALESCE(sum(amount),0) AS n FROM wallet_ledger WHERE account_id=$1 AND source IN ('job_wage','job4_wage','svc_wage') AND amount>0 AND created_at>=$2 AND created_at<=$3",[order.seller_id,start,new Date(at)])).n);
     let minutesWorkedToday=Number((await q.one('SELECT COALESCE(sum(l.seconds),0)/60.0 AS n FROM v2_service_log l JOIN v2_service_order o ON o.id=l.order_id WHERE l.seller_id=$1 AND l.vn_day=$2 AND l.counted AND o.job_id=$3',[order.seller_id,day,order.job_id])).n);
-    // Optional G2 compatibility: only verified minutes, never wall-clock task age.
+    // G2 active time only; finished_at assigns the shift to its Vietnamese day.
     if((await q.one("SELECT to_regclass('v2_jobs4_task') AS name")).name){
-      const extra=await q.one(`SELECT COALESCE(sum(COALESCE((to_jsonb(t)->>'verified_minutes')::numeric,
-        (to_jsonb(t)->>'verified_seconds')::numeric/60,0)),0) AS n FROM v2_jobs4_task t
-        WHERE to_jsonb(t)->>'account_id'=$1 AND to_jsonb(t)->>'job_id'=$2 AND to_jsonb(t)->>'status'='done'
-        AND (to_jsonb(t)->>'vn_day')=$3`,[order.seller_id,order.job_id,day]);minutesWorkedToday+=Number(extra.n);
+      const extra=await q.one(`SELECT COALESCE(sum(active_seconds),0)/60.0 AS n FROM v2_jobs4_task
+        WHERE account_id=$1 AND job_id=$2 AND status='done'
+        AND (finished_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::date=$3::date`,
+        [order.seller_id,order.job_id,day]);minutesWorkedToday+=Number(extra.n);
     }
     return {earnedToday,minutesWorkedToday};
   }

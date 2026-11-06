@@ -1,12 +1,21 @@
 # G16b - Nội dung đề ảnh, diều và danh hiệu
 
-## Nguồn và phạm vi
+## ART follow-up (2026-11-06)
+
+- Base hiện tại: `27e4746fa4a326c5857a427f87e26e8338e96b75`. Đã đọc `/work/attach/primer/PROJECT_PRIMER.md` trước khi tra mã; lượt này chỉ sửa `content/v2/so16/missions_src.json`, `content/v2/so16/kites_extra.json`, `tests/v2/g16b_content.test.mjs` và báo cáo này. Các kết quả G16b ban đầu bên dưới là lịch sử, không phải kết quả chạy lại toàn suite ở base hiện tại.
+- Viết lại 60 tiêu đề VI/EN để nêu đúng chủ thể và cỡ khung; giờ/mưa được nêu khi phù hợp. Cả 60 brief có một gợi ý cảnh được đánh dấu `thử`/`gợi ý` và `try`, với cách dẫn và diễn đạt tỷ lệ khác nhau. Giữ rõ tỷ lệ chiều cao, cân máy, giờ và thời tiết của từng đề. Không thay ID, schema, enum, tham chiếu, vùng hay bất kỳ điều kiện chấm nào; đối chiếu dữ liệu đã loại bỏ các trường copy với base xác nhận trùng hoàn toàn.
+- `m_chua_du_hang_mua`: vẫn là chính điện `ct34`, dải 15-35%; gợi ý lùi ra sân để chụp toàn tòa điện từ xa. `m_tam_bac_night`: gọi rõ hồ Tam Bạc, dải 55-90%; gợi ý nhìn chếch từ bờ xuống nước. Cân máy giữ đường ngang, vẫn cho phép chúc máy xuống; không đòi toàn bộ mặt hồ nằm trong một dải trời ngang. Đây là sửa chỉ dẫn góc chụp, chưa phải bằng chứng chụp đạt trong game.
+- D2 `design/D2/icons.json:1714` ghi nguyên văn `Diều cánh cốp` / `Classic wing kite` cho `kite-canh-cop`; D5 không có tên thay thế cho mẫu này. Vì vậy giữ đúng tên D2 và ID `so.dieu.dkx_canh_cop`. Không có nguồn trong hộp để xác nhận “cốp” là thuật ngữ phổ biến; không tự đổi thành một tên suy đoán. Tên/glyph được kiểm độc lập với D2/D5 tại `/work/evidence/g16b-art/d2_kite_identities.json` và `verification.json`.
+- Sáu body VI/EN nay mô tả dấu hiệu phân biệt nhìn thấy ở nguồn: đỉnh nhọn/đuôi ngắn cong; cặp cánh trên/dưới và râu bướm; mắt tròn/đuôi cá chẻ; ống sáo ngang có ba lỗ; mai cua và hai đuôi đỏ; cánh hải âu cùng đuôi xám/trắng ngà. Bốn mẫu đầu đối chiếu glyph D2 trong `assets/v2/d2-icons.svg`; màu và đuôi hai mẫu sau đối chiếu D5. Không thêm màu hoặc cấu tạo ngoài căn cứ nguồn.
+- Giữ 60 = 10 + 50 đề, 6 diều thêm, 3 danh hiệu; file `titles.json` nguyên vẹn. Đã đọc lại toàn bộ VI/EN và lưu bảng copy tại `/work/evidence/g16b-art/copy-review.txt`. Phân bố và giới hạn chiều dài hiện tại nằm trong bảng Đề ảnh bên dưới; độ dài tính bằng code point NFC.
+
+## Nguồn và phạm vi G16b ban đầu
 
 - Dispatch `c3034a8581c1280d32ec572e8071cee5fdd8102d` là commit gốc của hộp, không có parent. Tài liệu baseline tham chiếu noibo `5c52f6cc29cff6f8cf96bfaa4c4f88c8c0e6accc`; metadata D6 ghi `e7838a4d`; primer tham chiếu `65db57b33b75530bcdcc99b025c5d8d422e62c26`. Không coi các SHA tham chiếu là tổ tiên đã được xác minh của dispatch.
 - Giờ bắt đầu trong hộp: `2026-11-05T19:24:01Z`. Primer và baseline đính kèm ghi ngày kiểm `2026-11-06`, sau ngày UTC của hộp; kết quả ở đây được kiểm lại tại dispatch, không dựa vào ngày đó.
 - Toàn bộ 17 tệp đính kèm qua `sha256sum -c SHA256SUMS`; manifest có SHA-256 `1c6c5c1eb9c3f317c2d75acb7ebb4e9a42c457af7987d3a6ba1550790909aeb5`. Primer có SHA-256 `f7bfdb73ebbb5b0907f83f40970c1238f56a178df825c869aec7ec9d6140a956`.
 - Nội dung tự viết, không lấy văn bản từ web/sách. Giữ tên địa danh tiếng Việt trong bản tiếng Anh; không thêm truyện lịch sử, giá, tiền, vật phẩm hay điều kiện mở. Không sửa văn bản G13.
-- Chỉ thêm ba JSON, một test và báo cáo này; `KNOWLEDGE.md` chỉ nối một mục cuối. Không thêm asset, nguồn runtime hoặc móc đăng ký.
+- Lượt G16b ban đầu chỉ thêm ba JSON, một test và báo cáo này; `KNOWLEDGE.md` chỉ nối một mục cuối. Không thêm asset, nguồn runtime hoặc móc đăng ký.
 
 SHA-256 đầy đủ của input (`/work/evidence/g16b/input_SHA256SUMS.txt`):
 
@@ -34,19 +43,19 @@ fc1d86c4721d9e8f3c967d32ff9bba15aa12a282775efe4a1f8d6e9544ac4bb7  plans/GDD.md
 
 60 ID đầy đủ, gồm đúng một đề cho từng CHECKINS và 50 đề mới; 52 cặp loại/chủ thể khác nhau. Phân bố theo vùng và điều kiện (một đề có thể thuộc nhiều cột):
 
-| Vùng | Tổng | Đêm | Giờ vàng | Mưa |
-|---|---:|---:|---:|---:|
-| K1 | 8 | 1 | 2 | 1 |
-| K2 | 8 | 2 | 3 | 1 |
-| K3 | 7 | 2 | 2 | 2 |
-| K4 | 8 | 1 | 2 | 1 |
-| K5 | 7 | 1 | 2 | 1 |
-| K6 | 7 | 1 | 2 | 2 |
-| K7 | 7 | 1 | 2 | 1 |
-| K8 | 8 | 1 | 2 | 2 |
-| Tổng | 60 | 10 | 17 | 11 |
+| Vùng | Tổng | Small | Medium | Large | Đêm | Giờ vàng | Mưa | VI max | EN max |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| K1 | 8 | 3 | 4 | 1 | 1 | 2 | 1 | 124 | 134 |
+| K2 | 8 | 3 | 4 | 1 | 2 | 3 | 1 | 117 | 131 |
+| K3 | 7 | 1 | 2 | 4 | 2 | 2 | 2 | 127 | 127 |
+| K4 | 8 | 4 | 2 | 2 | 1 | 2 | 1 | 116 | 129 |
+| K5 | 7 | 2 | 3 | 2 | 1 | 2 | 1 | 116 | 127 |
+| K6 | 7 | 2 | 3 | 2 | 1 | 2 | 2 | 123 | 131 |
+| K7 | 7 | 2 | 3 | 2 | 1 | 2 | 1 | 118 | 133 |
+| K8 | 8 | 3 | 2 | 3 | 1 | 2 | 2 | 121 | 134 |
+| Tổng | 60 | 20 | 23 | 17 | 10 | 17 | 11 | 127 | 134 |
 
-Kích thước small/medium/large lần lượt 20/23/17; 38 yêu cầu cân máy, 22 không yêu cầu. Khung thời gian any/day/night/golden_am/golden_pm: 14/19/10/9/8; thời tiết any/kho/mua: 33/16/11. Chuỗi VI dài nhất 131 code point NFC. Các chỉ dẫn đặt hơi lệch là gợi ý bố cục, không tạo điều kiện chấm mới. Không yêu cầu mùa lịch hoặc địa danh chờ mở.
+Kích thước small/medium/large lần lượt 20/23/17; 38 yêu cầu cân máy, 22 không yêu cầu. Khung thời gian any/day/night/golden_am/golden_pm: 14/19/10/9/8; thời tiết any/kho/mua: 33/16/11. Ở lượt ART, brief dài nhất VI/EN lần lượt 127/134 code point NFC, cả hai đều ≤140. Mỗi brief có một gợi ý cảnh tùy chọn, không tạo điều kiện chấm mới. Không yêu cầu mùa lịch hoặc địa danh chờ mở.
 
 Ánh xạ CHECKINS sang site D6 và vùng:
 
@@ -75,7 +84,7 @@ Giữ nguyên `dk01..dk08` và `dt01..dt10`. Sáu bản ghi mới cùng tám m�
 
 Ba ID `so_landmarks_8`, `so_landmarks_16`, `so_landmarks_24` có tên và mô tả VI/EN riêng. Mốc 8/16/24 là mặc định đề xuất trong approach cho địa danh hoạt động, không phải số do chủ dự án chốt. Không nhúng mốc hoặc thưởng mới vào mã.
 
-## Kiểm chứng
+## Kiểm chứng G16b ban đầu (lịch sử)
 
 - Cổng trước chỉnh sửa: 17/17 input hash và 11/11 REQUIRES đạt; phase `all` đạt 14/14, trong đó ba Provides đúng định dạng. `contracts_requires.txt`, `contracts_all.txt` và `anchor_hashes.txt` lưu trong `/work/evidence/g16b/`.
 - Red với đúng test cuối cùng phủ lên base sạch, không có ba JSON: 2/7 pass, 5/7 fail. Các dòng lỗi là `AssertionError: missing authored G16b content: missions_src.json`, `kites_extra.json`, `titles.json`; `red_status.txt` chỉ liệt kê test mới. Không dùng lệnh trỏ tới test chưa tồn tại.
@@ -86,6 +95,25 @@ Ba ID `so_landmarks_8`, `so_landmarks_16`, `so_landmarks_24` có tên và mô t�
 - Lần chạy nguyên bản scanner tệp thay đổi gặp `ENOBUFS` vì `git show` trả KNOWLEDGE lớn hơn giới hạn buffer mặc định của Node; log gốc là `changed_preliminary.txt`. Chạy lại chính checker không sửa với `NODE_OPTIONS=--import=/work/evidence/g16b/raise_git_buffer.mjs`; shim chỉ tăng `maxBuffer` cho `execFileSync('git', ...)` lên 16 MiB, không bỏ kiểm tra hay đổi kết quả Git. Lệnh, shim và kết quả cuối lưu cùng self-review. Đối chiếu hash trong báo cáo cũng phát hiện một lỗi chép ở bản nháp, đã sửa và đối chiếu khớp đủ 17 dòng; lưu cả lần lỗi và lần đạt.
 - Đã đọc từng brief 60 đề và 6+3 mô tả ở cả hai ngôn ngữ, đối chiếu điều kiện và chỉnh bản dịch; danh sách cuối và thay đổi khi rà nằm ở `manual_copy_review.txt`, `manual_copy_changes.diff`, `manual_title_changes.diff`. `source_crosscheck.mjs` đối chiếu độc lập mỗi ID/site/vùng với input D6; kết quả ở `source_crosscheck.json`.
 - Cờ tắt: bằng chứng tĩnh là diff chỉ có JSON mới, test, báo cáo và phần nối KNOWLEDGE, không có import, hook hoặc module runtime. Không tuyên bố đã đo runtime. Không chạy browser, `tools/diag.mjs` hoặc `tools/waterbfs.mjs`: không đổi thế giới hay render và nhiệm vụ không yêu cầu các bước này.
+
+## Kiểm chứng ART follow-up
+
+| Kiểm tra | Kết quả hiện tại | Bằng chứng trong `/work/evidence/g16b-art/` |
+|---|---|---|
+| G16b trước/sau | Base 7/7; cuối 9/9, 0 fail, 0 skip | `baseline-test-with-loader.tap`, `final-test.tap` |
+| ID/schema/enum/điều kiện/số lượng | Trùng base; 60 = 10 + 50, 6 diều, 3 danh hiệu | `verification.json`, `verify.mjs` |
+| Tiêu đề và gợi ý cảnh VI/EN | 60/60 đề nêu cỡ khung; 60/60 brief có gợi ý tùy chọn | `final-test.tap`, `copy-review.txt` |
+| Brief ≤140 code point | 60/60 đạt ở cả VI và EN; max 127/134 | `verification.json`, `coverage.md` |
+| Brand/emoji trong copy | 276 chuỗi của đề/diều/danh hiệu: 0 hit, 0 emoji | `verification.json` |
+| NFC | Toàn bộ 11 JSON, 6.395 chuỗi đã parse: 0 lỗi | `verification.json` |
+| Brand grep toàn repo | Exit 1: 1 hit có sẵn, 77 allow, 0 stale; 0 hit thêm | `brand-cli.txt`, `brand-baseline.json` |
+| Phạm vi/diff | Đúng 4 tệp; `git diff --check` và kiểm cú pháp đạt | `scope.txt`, `self_review.md` |
+
+Lệnh G16b: `node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/v2/g16b_content.test.mjs`. Lần thử thiếu loader ban đầu lỗi import `three`; lưu tại `baseline-test.tap`, sau đó dùng đúng lệnh của repo và đạt 7/7. Hai test mới kiểm tiêu đề/cỡ khung và góc nhìn hồ/chính điện; test hiện có tăng kiểm độ dài EN, đơn vị chiều cao, gợi ý tùy chọn và dấu hiệu riêng của sáu diều.
+
+`node tools/ci_brand_grep.mjs` hiện báo `js/gfx/profile.js:4: iPhone`, nằm trong comment của base. `brand-baseline.mjs` đối chiếu hit với `git show HEAD:js/gfx/profile.js`, đồng thời xác nhận toàn bộ nguồn `js/`, scanner và bảng brand không có diff. Kết quả này khác số 0 hit của lượt G16b lịch sử; không ghi nhận thành pass toàn repo. Kiểm độc lập `node /work/evidence/g16b-art/verify.mjs` quét copy JSON bằng `brandHits`, kiểm NFC, độ dài, đối chiếu D2/D5 và bất biến dữ liệu đều đạt.
+
+Không chạy lại toàn suite v2 hoặc browser trong lượt sửa copy này; các số full-suite lịch sử ở trên không phải chứng nhận cho base hiện tại. Không có thay đổi thế giới/render/runtime nên diag, tour và waterbfs không thuộc kiểm chứng lượt này. Khả năng chụp đạt thực tế vẫn cần kiểm sau tích hợp; không suy ra từ kiểm tra văn bản. Commit chỉ chứa bốn tệp đã nêu.
 
 ## Bàn giao
 

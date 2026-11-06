@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { checkAudioAssets } from './audio_assets.mjs';
 import { checkHorizonAssets } from './horizon_assets.mjs';
+import { checkKtx2Assets } from './gfx/ktx2_assets.mjs';
 import { execFileSync } from 'node:child_process';
 import { collectGlbUrls, releaseBanReasons, releaseBanReason, releaseBanErrors, parseAssetsSha, liteOf } from './asset_urls.mjs';
 import { DEFAULT_OUT } from './build_pages.mjs';
@@ -50,6 +51,7 @@ try {
   for (const [label, check] of [
     ['Audio storage', () => checkAudioAssets(root)],
     ['Horizon storage', () => checkHorizonAssets(root, sha)],
+    ['KTX2 storage', () => checkKtx2Assets(root, sha)],
   ]) {
     try { console.log(label + ':', check()); } catch (e) { console.error(e.message); bad++; }
   }

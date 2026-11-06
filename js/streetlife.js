@@ -20,6 +20,9 @@ import * as THREE from 'three';
 import { CLEAR, panosNear } from './clearance.js';
 import { evShrub, evShrubGroups } from './viewev.js';   // Đợt 7 phần còn lại: bụi/chậu cây theo ảnh đọc từng view
 
+// Vá tạm chậu pano_231; FEATURED_CLEAR/scatter là việc riêng chưa sửa.
+export const TRAN_PHU_POTS = Object.freeze({ x: 685.4, z: -323.9, radius: 16 });
+
 // ---------------------------------------------------------------------------------------------------------------------
 // MÔ HÌNH (local: +Z = hướng ra LÒNG ĐƯỜNG, X = dọc phố, y = 0 mặt vỉa). G = bộ dựng hình của props.js.
 // aPaint: 0 cố định · (0,1] pha màu instance · 2 bảng A (hàng hoá) · 3 bảng B (múi ô/bạt thứ 2)
@@ -670,6 +673,9 @@ export function placeStreetLife(P) {
   const greenI = [];   // Đợt 7: bụi/chậu/hàng rào cây {x,z,heading,col (màu chậu),g:[ô lá, kiểu chậu, cao, rộng],sc}
   const POTC = [0xa8552e, 0xa8552e, 0xb4633a, 0x9a4e2c, 0xe6e2d8, 0x2f5d7a, 0x3d6b4e, 0x8d8a82, 0x7d7a74];
   const addGreen = (x, z, heading, cell, pot, h, w, col, sc = 1) => {
+    // E3bFFUFU: bụi trên vỉa pano_231 cần chậu đỡ tán; chân instance vẫn theo surfaceY.
+    // Chỉ 16 m quanh camera, ngoài claim vườn; không đổi bụi đất trong công viên.
+    if (!pot && Math.hypot(x - TRAN_PHU_POTS.x, z - TRAN_PHU_POTS.z) <= TRAN_PHU_POTS.radius && !P.claimAt(x, z, ['park'])) { pot = 1; col = 0xa8552e; }
     greenI.push({ x, z, heading, col, g: [cell, pot, h, w], sc: [sc, sc, sc] });
     st.green = (st.green || 0) + 1;
   };

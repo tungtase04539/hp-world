@@ -1,0 +1,69 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>KTX2 WebGL2 functional probe</title>
+<script type="importmap">{"imports":{"three":"../../../lib/three.module.js","three/addons/":"../../../lib/jsm/"}}</script>
+<canvas id="probe" width="256" height="256"></canvas>
+<pre id="result">Running</pre>
+<script type="module">
+import * as THREE from 'three';
+import {createTextureSystem} from '../../../js/gfx/textures.js';
+import {pickVariant,predictFormat,chainBytes,mapKind} from '../../../js/gfx/tex_formats.js';
+const log=window.__ktxProbe,result={cases:[],arrays:[],errors:[],workerEvidence:log};
+window.__ktxResult=result;
+try {
+  const config=await (await fetch('/__probe/config')).json();
+  const context=document.querySelector('canvas').getContext('webgl2',{antialias:false,preserveDrawingBuffer:true});
+  if(!context)throw Error('WebGL2 context unavailable');
+  const renderer=new THREE.WebGLRenderer({canvas:document.querySelector('canvas'),context,antialias:false});renderer.setSize(256,256,false);renderer.setPixelRatio(1);renderer.toneMapping=THREE.NoToneMapping;
+  result.extensions=Object.fromEntries(['WEBGL_compressed_texture_etc','WEBGL_compressed_texture_etc1','WEBGL_compressed_texture_astc','WEBGL_compressed_texture_s3tc','EXT_texture_compression_bptc'].map(n=>[n,!!context.getExtension(n)]));
+  result.renderer=context.getParameter(context.getExtension('WEBGL_debug_renderer_info')?.UNMASKED_RENDERER_WEBGL??context.RENDERER);
+  window.__hp={gfx:{sentinel:'preserved'}};
+  const geometry=new THREE.PlaneGeometry(2,2),scene=new THREE.Scene(),camera=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
+  const vertexShader='precision highp float;in vec3 position;in vec2 uv;out vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.0,1.0);}';
+  const material=new THREE.RawShaderMaterial({glslVersion:THREE.GLSL3,uniforms:{map:{value:null}},vertexShader,fragmentShader:'precision highp float;uniform sampler2D map;in vec2 vUv;out vec4 outColor;void main(){outColor=textureLod(map,vUv,0.0);}',depthTest:false,depthWrite:false,blending:THREE.NoBlending});
+  const mesh=new THREE.Mesh(geometry,material);mesh.frustumCulled=false;scene.add(mesh);
+  const arrayMaterial=new THREE.RawShaderMaterial({glslVersion:THREE.GLSL3,uniforms:{map:{value:null},layer:{value:0}},vertexShader,fragmentShader:'precision highp float;precision highp sampler2DArray;uniform sampler2DArray map;uniform float layer;in vec2 vUv;out vec4 outColor;void main(){outColor=textureLod(map,vec3(vUv,layer),0.0);}',depthTest:false,depthWrite:false,blending:THREE.NoBlending});
+  async function compare(texture,descriptor,layer) {
+    const w=texture.image.width,h=texture.image.height,target=new THREE.WebGLRenderTarget(w,h,{depthBuffer:false,stencilBuffer:false,minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter});
+    target.texture.colorSpace=texture.colorSpace;
+    mesh.material=layer==null?material:arrayMaterial;mesh.material.uniforms.map.value=texture;if(layer!=null)mesh.material.uniforms.layer.value=layer;
+    renderer.setRenderTarget(target);renderer.render(scene,camera);const data=new Uint8Array(w*h*4);renderer.readRenderTargetPixels(target,0,0,w,h,data);renderer.setRenderTarget(null);renderer.render(scene,camera);target.dispose();
+    const response=await fetch('/__probe/compare?'+new URLSearchParams(descriptor),{method:'POST',body:data});const measured=await response.json();if(!response.ok)throw Error(measured.error??'Node comparison failed');return measured;
+  }
+  for(const profile of ['T3','T2','T2M','T1','T0']) {
+    const system=createTextureSystem({renderer,profile,budget:{profiles:config.budget,rules:config.rules},manifest:config.manifest});
+    try {
+      await system.ready;const initial=system.info();result.caps??=initial.caps;result.profiles??={};result.profiles[profile]=initial;
+      if(window.__hp.gfx.sentinel!=='preserved')throw Error('gfx object replaced');
+      for(const row of config.manifest.rows)for(const map of Object.keys(row.maps)) {
+        const variant=pickVariant(profile,row,{profiles:config.budget,rules:config.rules}),before=system.stats(),texture=await system.load(row,map),prediction=predictFormat(mapKind(row,map),system.info().caps),expectedBytes=chainBytes(variant.w,variant.h,variant.levels,prediction,row.maps[map].layers),after=system.stats();
+        const measured=await compare(texture,{uid:row.uid,map,variant:variant.file,level:variant.skipLevels});
+        const check={uid:row.uid,map,profile,variant,format:texture.format,predictedFormat:prediction.format,target:prediction.name,levels:texture.mipmaps.length,w:texture.image.width,h:texture.image.height,bytes:after.bytes-before.bytes,expectedBytes,...measured};
+        check.pass=check.format===prediction.format&&check.levels===variant.levels&&check.w===variant.w&&check.h===variant.h&&check.bytes===expectedBytes&&measured.pass;result.cases.push(check);
+        console.log('KTX2',profile,row.uid,map,check.pass?'PASS':'FAIL',measured.scoredPsnr);
+      }
+      result.profiles[profile]=system.info();
+      if(profile==='T2') {
+        const rows=config.arrayRows;
+        if(rows.every(Boolean)){
+          const before=system.stats(),texture=await system.loadArray(rows,'albedo'),expected=chainBytes(texture.image.width,texture.image.height,texture.mipmaps.length,predictFormat('albedo',system.info().caps),2),after=system.stats();
+          for(let layer=0;layer<rows.length;layer++){
+            const variant=pickVariant(profile,rows[layer],{profiles:config.budget,rules:config.rules}),measured=await compare(texture,{uid:rows[layer].uid,map:'albedo',variant:variant.file,level:variant.skipLevels},layer);
+            result.arrays.push({uid:rows[layer].uid,class:rows[layer].class,layer,layers:texture.image.depth,bytes:after.bytes-before.bytes,expectedBytes:expected,...measured,pass:measured.pass&&texture.image.depth===2&&after.bytes-before.bytes===expected});
+          }
+          let refused=false;try{await system.loadArray([rows[0],config.manifest.rows.find(r=>r.kind==='mask')],'albedo');}catch{refused=true;}result.arrayMismatchRefused=refused;
+        }
+      }
+      if(system.info().activeWorkers<1)throw Error('No transcoder worker created');
+    }finally{system.dispose();}
+  }
+  result.expectedCases=config.manifest.rows.reduce((s,r)=>s+Object.keys(r.maps).length,0)*5;
+  result.filesCovered=[...new Set(result.cases.map(c=>config.manifest.rows.find(r=>r.uid===c.uid).maps[c.map][c.variant.file]))];
+  result.allFilesCovered=config.manifest.files.every(f=>result.filesCovered.includes(f.path));
+  result.offMainThread=log.wasmMain===0&&log.workers>0&&log.transcodes>0;
+  result.gfxObjectPreserved=window.__hp.gfx.sentinel==='preserved';result.noLingeringStats=!window.__hp.gfx.tex;
+  result.pass=result.cases.length===result.expectedCases&&result.cases.length>0&&result.allFilesCovered&&result.cases.every(c=>c.pass)&&result.arrays.length===2&&result.arrays.every(c=>c.pass)&&result.offMainThread&&result.arrayMismatchRefused&&result.gfxObjectPreserved;
+  geometry.dispose();material.dispose();arrayMaterial.dispose();renderer.dispose();
+}catch(e){result.errors.push(e.stack??e.message);result.pass=false;console.error(e);}
+result.done=true;document.querySelector('#result').textContent=JSON.stringify({pass:result.pass,cases:result.cases.length,errors:result.errors});
+</script>

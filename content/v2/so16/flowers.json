@@ -1,0 +1,149 @@
+{
+  "format": "so16.flowers/1",
+  "source": {
+    "base": "c4cabbf8c5ca763d6fcfaf2f408462bfa5d119a9",
+    "method": "Measured in the single G16d Chromium game session; runtime world.flowerPickups index order. See flower_spots.json; y uses baseY, excluding bob animation."
+  },
+  "spots": [
+    {
+      "id": "so.rare.flower_0",
+      "x": -630.022404085283,
+      "y": 3.3,
+      "z": 207.85300688921285,
+      "visitRadiusM": 6,
+      "subjectRadiusM": 0.55,
+      "src": {
+        "center": "measured:world.flowerPickups[0].position x/z at c4cabbf8c5ca763d6fcfaf2f408462bfa5d119a9",
+        "y": "measured:world.flowerPickups[0].userData.baseY",
+        "subjectRadiusM": "measured:OctahedronGeometry.parameters.radius",
+        "visitRadiusM": "APPROACH_G16 section5.5 proposal6m"
+      }
+    },
+    {
+      "id": "so.rare.flower_1",
+      "x": 420.8103469830105,
+      "y": 3.3,
+      "z": -43.20239100277179,
+      "visitRadiusM": 6,
+      "subjectRadiusM": 0.55,
+      "src": {
+        "center": "measured:world.flowerPickups[1].position x/z at c4cabbf8c5ca763d6fcfaf2f408462bfa5d119a9",
+        "y": "measured:world.flowerPickups[1].userData.baseY",
+        "subjectRadiusM": "measured:OctahedronGeometry.parameters.radius",
+        "visitRadiusM": "APPROACH_G16 section5.5 proposal6m"
+      }
+    },
+    {
+      "id": "so.rare.flower_2",
+      "x": -607.4849705942067,
+      "y": 3.3,
+      "z": 278.64847891016143,
+      "visitRadiusM": 6,
+      "subjectRadiusM": 0.55,
+      "src": {
+        "center": "measured:world.flowerPickups[2].position x/z at c4cabbf8c5ca763d6fcfaf2f408462bfa5d119a9",
+        "y": "measured:world.flowerPickups[2].userData.baseY",
+        "subjectRadiusM": "measured:OctahedronGeometry.parameters.radius",
+        "visitRadiusM": "APPROACH_G16 section5.5 proposal6m"
+      }
+    },
+    {
+      "id": "so.rare.flower_3",
+      "x": -114.19797999212814,
+      "y": 3.3,
+      "z": 176.19473724316964,
+      "visitRadiusM": 6,
+      "subjectRadiusM": 0.55,
+      "src": {
+        "center": "measured:world.flowerPickups[3].position x/z at c4cabbf8c5ca763d6fcfaf2f408462bfa5d119a9",
+        "y": "measured:world.flowerPickups[3].userData.baseY",
+        "subjectRadiusM": "measured:OctahedronGeometry.parameters.radius",
+        "visitRadiusM": "APPROACH_G16 section5.5 proposal6m"
+      }
+    },
+    {
+      "id": "so.rare.flower_4",
+      "x": 751.988281758972,
+      "y": 3.3,
+      "z": -455.1102324066316,
+      "visitRadiusM": 6,
+      "subjectRadiusM": 0.55,
+      "src": {
+        "center": "measured:world.flowerPickups[4].position x/z at c4cabbf8c5ca763d6fcfaf2f408462bfa5d119a9",
+        "y": "measured:world.flowerPickups[4].userData.baseY",
+        "subjectRadiusM": "measured:OctahedronGeometry.parameters.radius",
+        "visitRadiusM": "APPROACH_G16 section5.5 proposal6m"
+      }
+    },
+    {
+      "id": "so.rare.flower_5",
+      "x": 58.65179860409137,
+      "y": 3.3,
+      "z": -442.3510609185212,
+      "visitRadiusM": 6,
+      "subjectRadiusM": 0.55,
+      "src": {
+        "center": "measured:world.flowerPickups[5].position x/z at c4cabbf8c5ca763d6fcfaf2f408462bfa5d119a9",
+        "y": "measured:world.flowerPickups[5].userData.baseY",
+        "subjectRadiusM": "measured:OctahedronGeometry.parameters.radius",
+        "visitRadiusM": "APPROACH_G16 section5.5 proposal6m"
+      }
+    },
+    {
+      "id": "so.rare.flower_6",
+      "x": 52.81108113006372,
+      "y": 3.3,
+      "z": -387.03693488442525,
+      "visitRadiusM": 6,
+      "subjectRadiusM": 0.55,
+      "src": {
+        "center": "measured:world.flowerPickups[6].position x/z at c4cabbf8c5ca763d6fcfaf2f408462bfa5d119a9",
+        "y": "measured:world.flowerPickups[6].userData.baseY",
+        "subjectRadiusM": "measured:OctahedronGeometry.parameters.radius",
+        "visitRadiusM": "APPROACH_G16 section5.5 proposal6m"
+      }
+    },
+    {
+      "id": "so.rare.flower_7",
+      "x": 47.12422286414473,
+      "y": 3.3,
+      "z": -327.72871699114165,
+      "visitRadiusM": 6,
+      "subjectRadiusM": 0.55,
+      "src": {
+        "center": "measured:world.flowerPickups[7].position x/z at c4cabbf8c5ca763d6fcfaf2f408462bfa5d119a9",
+        "y": "measured:world.flowerPickups[7].userData.baseY",
+        "subjectRadiusM": "measured:OctahedronGeometry.parameters.radius",
+        "visitRadiusM": "APPROACH_G16 section5.5 proposal6m"
+      }
+    },
+    {
+      "id": "so.rare.flower_8",
+      "x": 42.073492256250134,
+      "y": 3.3,
+      "z": -277.0314670237216,
+      "visitRadiusM": 6,
+      "subjectRadiusM": 0.55,
+      "src": {
+        "center": "measured:world.flowerPickups[8].position x/z at c4cabbf8c5ca763d6fcfaf2f408462bfa5d119a9",
+        "y": "measured:world.flowerPickups[8].userData.baseY",
+        "subjectRadiusM": "measured:OctahedronGeometry.parameters.radius",
+        "visitRadiusM": "APPROACH_G16 section5.5 proposal6m"
+      }
+    },
+    {
+      "id": "so.rare.flower_9",
+      "x": 42.04958276728729,
+      "y": 3.3,
+      "z": -221.6791095228617,
+      "visitRadiusM": 6,
+      "subjectRadiusM": 0.55,
+      "src": {
+        "center": "measured:world.flowerPickups[9].position x/z at c4cabbf8c5ca763d6fcfaf2f408462bfa5d119a9",
+        "y": "measured:world.flowerPickups[9].userData.baseY",
+        "subjectRadiusM": "measured:OctahedronGeometry.parameters.radius",
+        "visitRadiusM": "APPROACH_G16 section5.5 proposal6m"
+      }
+    }
+  ]
+}

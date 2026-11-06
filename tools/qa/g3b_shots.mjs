@@ -4,6 +4,7 @@ import path from 'node:path';
 import net from 'node:net';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const arg = name => { const i = process.argv.indexOf('--' + name); return i < 0 ? null : process.argv[i + 1]; };
 const out = path.resolve(arg('out') ?? '/work/evidence/g3b'); fs.mkdirSync(out, { recursive: true });
@@ -17,7 +18,9 @@ const helperArgs = ['/opt/box/game-shot.mjs', '--root', root, '--path', '/index.
   '--ready-timeout-s', '600', '--timeout-s', '900', '--chrome-arg', '--remote-debugging-port=' + cdpPort];
 const child = spawn(process.execPath, helperArgs, { cwd: root, stdio: ['ignore', log, log] });
 let helperExit = null; child.on('exit', (code, signal) => { helperExit = { code, signal }; });
-const report = { command: ['node', ...helperArgs], browserSessions: 1, shots: [], budgets: {}, errors: [], httpErrors: [], failedRequests: [],
+const report = { command: ['node', ...helperArgs], browserSessions: 1, shots: [], budgets: {}, errors: [], httpErrors: [], failedRequests: [], failures: [],
+  sources: Object.fromEntries(['js/jobs4/port/stevedore.js', 'js/jobs4/port/stevedore_props.js', 'css/v2/port/stevedore.css', 'tools/qa/g3b_stage.html', 'tools/qa/g3b_shots.mjs']
+    .map(file => [file, createHash('sha256').update(fs.readFileSync(path.join(root, file))).digest('hex')])),
   limitations: ['CPU SwiftShader proves behavior and counts; H1 owns real GPU timing.', 'G14 kit-port double in a labelled test stage; real G14 integration belongs to G3h.'] };
 let browser, page, cdp, attached = false;
 async function checkLayout(name) {
@@ -31,13 +34,67 @@ async function checkLayout(name) {
         target: e.matches('button,input,.pc-stevedore-stick'), panel: e.matches('.pc-port-gauges'),
         overflow: e.matches('.pc-port-gauges') && (e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1) };
     });
-    return { bounds: { x: bounds.x, y: bounds.y, width: bounds.width, height: bounds.height }, boxes };
+    const rect = e => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height, right: r.right, bottom: r.bottom }; };
+    const plates = [], canvas = document.createElement('canvas'); canvas.width = canvas.height = 1;
+    const ctx = canvas.getContext('2d');
+    const rgba = colour => { ctx.clearRect(0, 0, 1, 1); ctx.fillStyle = colour; ctx.fillRect(0, 0, 1, 1); return [...ctx.getImageData(0, 0, 1, 1).data]; };
+    const luminance = rgb => rgb.slice(0, 3).map(v => v / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)
+      .reduce((n, v, i) => n + v * [.2126, .7152, .0722][i], 0);
+    const previousTheme = frame.dataset.theme;
+    for (const theme of ['day', 'night']) {
+      frame.dataset.theme = theme;
+      for (const plate of frame.querySelectorAll('.pc-port-step,.pc-stevedore-ghost,.pc-stevedore-manifest li')) {
+        if (!plate.getClientRects().length) continue;
+        const style = getComputedStyle(plate), ink = rgba(style.color), backing = rgba(style.backgroundColor);
+        const opacity = Number(style.opacity), alpha = ink[3] / 255 * opacity;
+        const effectiveInk = ink.slice(0, 3).map((v, i) => v * alpha + backing[i] * (1 - alpha));
+        const a = luminance(effectiveInk), b = luminance(backing);
+        plates.push({ name: plate.matches('li') ? 'manifest:' + plate.dataset.piece : plate.className, state: plate.dataset.state,
+          text: plate.textContent, theme, ink, backing, opacity, contrast: (Math.max(a, b) + .05) / (Math.min(a, b) + .05) });
+      }
+    }
+    frame.dataset.theme = previousTheme;
+    const manifest = frame.querySelector('.pc-stevedore-manifest'), manifestBounds = rect(manifest);
+    const manifestRows = [...manifest.querySelectorAll('li')].map(row => {
+      const style = getComputedStyle(row), range = document.createRange(); range.selectNodeContents(row);
+      return { piece: row.dataset.piece, state: row.dataset.state, text: row.textContent, title: row.title, bounds: rect(row),
+        lineCount: new Set([...range.getClientRects()].map(r => r.y)).size, whiteSpace: style.whiteSpace, textOverflow: style.textOverflow, overflowX: style.overflowX };
+    });
+    const fork = frame.querySelector('.pc-stevedore-fork'), capacity = frame.querySelector('.pc-stevedore-fork-capacity');
+    const forkLabel = { forklift: frame.dataset.forklift === 'true', layout: frame.dataset.layout, title: fork.title,
+      capacity: capacity.textContent, capacityBounds: rect(capacity), statusBounds: rect(frame.querySelector('.pc-stevedore-fork-status')) };
+    let sceneWindow = null;
+    if (frame.dataset.layout === 'land') {
+      const r = selector => rect(frame.querySelector(selector));
+      const stage = r('.pc-port-stage'), manifest = r('.pc-stevedore-manifest'), stick = r('.pc-stevedore-stick'), actions = r('.pc-stevedore-actions');
+      const left = Math.max(manifest.right, stick.right), right = actions.x;
+      const top = Math.max(r('.pc-port-gauges').bottom, ...boxes.filter(b => /pc-port-step|pc-port-feedback|pc-stevedore-ghost/.test(b.name)).map(b => b.y + b.height));
+      const bottom = r('.pc-port-hint').y;
+      sceneWindow = { x: left, y: top, width: right - left, height: bottom - top, canvas: stage, widthFraction: (right - left) / stage.width,
+        manifestWidth: manifest.width, joystickBottomGap: stage.bottom - stick.bottom,
+        panelBackground: getComputedStyle(frame.querySelector('.pc-stevedore-manifest')).backgroundColor };
+    }
+    return { bounds: { x: bounds.x, y: bounds.y, width: bounds.width, height: bounds.height }, boxes, plates, sceneWindow,
+      cameraFraming: window.g3bQA.snapshot().cameraFraming,
+      manifest: { bounds: manifestBounds, scrollTop: manifest.scrollTop, rows: manifestRows }, forkLabel };
   });
   const problems = [], epsilon = .5, b = layout.bounds;
   for (const a of layout.boxes) {
     if (a.target && (a.width < 44 || a.height < 44)) problems.push('small_target:' + a.name);
     if (a.x < b.x - epsilon || a.y < b.y - epsilon || a.x + a.width > b.x + b.width + epsilon || a.y + a.height > b.y + b.height + epsilon || a.overflow) problems.push('clipped:' + a.name);
   }
+  for (const p of layout.plates) if (p.contrast < 4.5 || p.backing[3] !== 255) problems.push('label_contrast:' + p.name + ':' + p.theme);
+  if (layout.manifest.bounds.width <= 132) for (const row of layout.manifest.rows) {
+    if (row.whiteSpace !== 'nowrap' || row.textOverflow !== 'ellipsis' || row.overflowX !== 'hidden' || row.bounds.height > 19 || row.title !== row.text) problems.push('manifest_wrap:' + row.piece);
+  }
+  const heldRow = layout.manifest.rows.find(row => row.state === 'held');
+  if (heldRow && (heldRow.bounds.y < layout.manifest.bounds.y || heldRow.bounds.bottom > layout.manifest.bounds.bottom)) problems.push('held_manifest_clipped');
+  const f = layout.forkLabel;
+  if (f.forklift && (f.title !== 'Tải trọng tối đa 1.500 kg' || f.capacity !== (f.layout === 'land' ? ' ≤1.500 kg' : 'tải ≤1.500 kg') ||
+      (f.layout !== 'land' && f.capacityBounds.y < f.statusBounds.bottom))) problems.push('fork_capacity_label');
+  const framing = layout.cameraFraming;
+  if (f.forklift && f.layout === 'port' && (!framing || framing.left < -.95 || framing.right > .95 || framing.top > .95 || framing.bottom < -.95)) problems.push('forklift_cropped');
+  if (layout.sceneWindow && (layout.sceneWindow.widthFraction < .5 || layout.sceneWindow.height < 44)) problems.push('scene_obscured');
   for (let i = 0; i < layout.boxes.length; i++) for (let j = i + 1; j < layout.boxes.length; j++) {
     const a = layout.boxes[i], b = layout.boxes[j];
     if (Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x) > epsilon &&
@@ -45,7 +102,9 @@ async function checkLayout(name) {
   }
   const result = { name, ...layout, problems, pass: problems.length === 0 };
   report.layouts ??= []; report.layouts.push(result); save('layout-checks.json', report.layouts);
-  if (problems.length) throw Error(name + ': ' + problems.join(', '));
+  if (problems.length) report.failures.push(name + ': ' + problems.join(', '));
+  save('qa-summary.json', report);
+  console.log(JSON.stringify({ layout: name, pass: result.pass, problems, sceneWidthFraction: layout.sceneWindow?.widthFraction }));
   return result;
 }
 function compact(s) {
@@ -105,7 +164,9 @@ try {
     { name: 'chu-active', width: 1280, height: 720, rank: 'chu', profile: 'T1', night: true, mode: 'before_finish' },
     { name: 't0-landscape', width: 844, height: 390, rank: 'tho', profile: 'T0', rain: true, night: true, reduced: true, mode: 'aligned', piece: 0 },
     { name: 't0-foreman-portrait', width: 390, height: 844, rank: 'tho_ca', profile: 'T0', rain: true, mode: 'before_finish' },
-    { name: 't0-foreman-landscape', width: 844, height: 390, rank: 'tho_ca', profile: 'T0', mode: 'before_finish' }
+    { name: 't0-foreman-landscape', width: 844, height: 390, rank: 'tho_ca', profile: 'T0', mode: 'before_finish' },
+    { name: 'foreman-portrait', width: 390, height: 844, rank: 'tho_ca', profile: 'T1', mode: 'before_finish' },
+    { name: 'foreman-landscape', width: 844, height: 390, rank: 'tho_ca', profile: 'T1', mode: 'before_finish' }
   ];
   for (const c of cases) {
     await page.setViewportSize({ width: c.width, height: c.height }); await page.emulateMedia({ reducedMotion: c.reduced ? 'reduce' : 'no-preference' });
@@ -114,7 +175,7 @@ try {
     await page.screenshot({ path: path.join(out, c.name + '.png'), timeout: 60000 });
     report.shots.push({ name: c.name, viewport: [c.width, c.height], ...compact(s) });
     await checkLayout(c.name);
-    if (s.state?.flags.length) throw Error(c.name + ': state flags ' + s.state.flags);
+    if (s.state?.flags.length) report.failures.push(c.name + ': state flags ' + s.state.flags);
   }
   // A trusted browser touch sequence, including OS-style touchCancel → pointercancel.
   for (const [width, height, suffix] of [[390, 844, 'portrait'], [844, 390, 'landscape'], [1280, 720, 'pc']]) {
@@ -132,7 +193,7 @@ try {
   await page.screenshot({ path: path.join(out, 'touch-cancel-' + suffix + '.png'), timeout: 60000 });
   await checkLayout('touch-cancel-' + suffix);
   report.shots.push({ name: 'touch-hold-' + suffix, viewport: [width, height], ...compact(holding) }, { name: 'touch-cancel-' + suffix, viewport: [width, height], ...compact(cancelled) });
-  if (!holding.state.carrying || cancelled.state.carrying || cancelled.held.length || cancelled.state.pieces.some(p => p.status === 'placed')) throw Error('touch cancellation failed');
+  if (!holding.state.carrying || cancelled.state.carrying || cancelled.held.length || cancelled.state.pieces.some(p => p.status === 'placed')) report.failures.push('touch cancellation failed:' + suffix);
   await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: false });
   }
   for (const profile of ['T3', 'T2', 'T2M', 'T1', 'T0']) {
@@ -149,6 +210,7 @@ try {
     const appearance = await page.evaluate(profile => window.g3bQA.appearance(profile), profile);
     await page.screenshot({ path: path.join(out, 'cargo-' + profile.toLowerCase() + '.png'), timeout: 60000 });
     report.shots.push({ name: 'cargo-' + profile.toLowerCase(), viewport: [960, 540], ...appearance });
+    if (appearance.cargo.count !== 6 || appearance.cargo.trisPerInstance !== 12 || appearance.cargo.texture) report.failures.push('cargo contract:' + profile);
   }
   await page.evaluate(() => window.g3bQA.cleanup());
   report.finalCssLinks = await page.locator('link[data-port-css]').count();
@@ -158,7 +220,7 @@ try {
   save('qa-summary.json', report);
   while (!helperExit) await pause(500);
   const helperFinal = JSON.parse(fs.readFileSync(helperSummary)); report.helper = { ...helperExit, pass: helperFinal.pass, pageerrors: helperFinal.pageerrors, sameOriginFailed: helperFinal.sameOriginFailed };
-  report.pass = report.flagOff && helperExit.code === 0 && helperFinal.pass && !report.errors.length && !report.httpErrors.some(e => /g3b|stevedore/.test(e.url)) && report.finalCssLinks === 0;
+  report.pass = report.flagOff && helperExit.code === 0 && helperFinal.pass && !report.errors.length && !report.httpErrors.some(e => /g3b|stevedore/.test(e.url)) && report.finalCssLinks === 0 && !report.failures.length;
 } catch (e) { report.fatal = e.stack; report.pass = false; }
 finally {
   if (attached && browser) await browser.close().catch(() => {});

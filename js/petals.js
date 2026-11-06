@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { createPhuongPetalTexture } from './gfx/veg/petals.js';
 
 // Cánh phượng đỏ 3D rơi trong gió DƯỚI TÁN CÂY PHƯỢNG ĐANG NỞ gần người chơi (instanced để nhẹ).
 // Đợt 3 WP4: trước đây đám cánh hoa bám người chơi nhưng chỉ bật quanh một điểm cố định tính từ thời bản đồ 1:10
@@ -11,13 +12,15 @@ const COUNT = 170;
 const RANGE = 6.5, TOP = 9;
 
 export function createPetals(scene) {
-  // cánh hoa thật ~5-7 cm; 18×11 cm để còn thấy được trong khung hình (trước 40×24 cm — như tờ giấy A4 bay)
-  const geo = new THREE.PlaneGeometry(0.18, 0.11);
+  // ~6–11 cm with an elongated, rounded alpha silhouette.
+  const geo = new THREE.PlaneGeometry(0.09, 0.055);
   const mat = new THREE.MeshLambertMaterial({
-    color: 0xff5238, side: THREE.DoubleSide, transparent: true, opacity: 0,
-    emissive: 0xaa2210, emissiveIntensity: 0.55,
+    color: 0xffffff, map: createPhuongPetalTexture(), alphaTest: 0.2,
+    side: THREE.DoubleSide, transparent: true, depthWrite: false, opacity: 0,
+    emissive: 0xd9442a, emissiveIntensity: 0.05,
   });
   const mesh = new THREE.InstancedMesh(geo, mat, COUNT);
+  mesh.name = 'phuong_falling_petals';
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   // 3 bộ đệm ma trận XOAY VÒNG (Đợt 3 WP8, đo trên 890M/ANGLE d3d11): ghi đè mỗi khung vào bộ đệm GPU khung trước còn
   // đang đọc bắt CPU chờ GPU (đồng bộ) → mất vài fps ở khu trung tâm. Ghi bản của khung N−2 thì không phải chờ.
@@ -40,6 +43,8 @@ export function createPetals(scene) {
       x: (rnd() - 0.5) * RANGE * 2, y: rnd() * TOP, z: (rnd() - 0.5) * RANGE * 2,
       fall: 0.7 + rnd() * 0.9, phase: rnd() * Math.PI * 2, sway: 0.6 + rnd() * 1.1, spin: 2 + rnd() * 3,
       gy: 2,   // cao độ đất cache — cập nhật so le (groundHeight từng bị gọi 200 lần/khung)
+      size: 0.65 + ((i * 73 + 19) % 101) / 100 * 0.6,
+      aspect: 0.8 + ((i * 37 + 11) % 101) / 100 * 0.4,
     });
   }
   let frameNo = 0, cx = 0, cz = 0, cy = 2, topY = TOP, targetS = 0, findT = -1e9;
@@ -81,6 +86,7 @@ export function createPetals(scene) {
         if (Math.abs(p.z) > RANGE * 1.6) p.z = -Math.sign(p.z) * RANGE * 0.9;
         dummy.position.set(cx + p.x, cy + p.y, cz + p.z);
         dummy.rotation.set(time * p.spin + p.phase, p.phase + time * 0.8, Math.sin(time * p.sway + p.phase) * 0.8);
+        dummy.scale.set(p.size, p.size * p.aspect, 1);
         dummy.updateMatrix();
         mesh.setMatrixAt(i, dummy.matrix);
       }

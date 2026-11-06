@@ -3,362 +3,362 @@
   "missions": [
     {
       "id": "so.photos.m_opera", "legacyVenue": "opera", "subject": {"kind": "checkin", "ref": "opera"},
-      "title": {"vi": "Hẹn trước Nhà hát", "en": "Meeting at Nhà hát lớn"},
-      "brief": {"vi": "Chụp điểm Nhà hát lớn chiếm 30-60% chiều cao khung; cân ngang máy; ban ngày (06:00-18:00); mọi thời tiết.", "en": "Frame the Nhà hát lớn check-in at 30-60% of the frame height; keep the camera level; daytime (06:00-18:00); any weather."},
+      "title": {"vi": "Nhà hát lớn, khung vừa, ngày", "en": "Nhà hát lớn, medium, day"},
+      "brief": {"vi": "Nhà hát lớn chiếm 30-60% chiều cao khung; thử lấy thêm sân rộng; cân ngang máy; ban ngày (06:00-18:00); mọi thời tiết.", "en": "Nhà hát lớn fills 30-60% of frame height; try including the square; keep the camera level; daytime (06:00-18:00); any weather."},
       "size": "medium", "level": true, "hours": "day", "weather": "any", "zone": "K1"
     },
     {
       "id": "so.photos.m_phuong", "legacyVenue": "phuong", "subject": {"kind": "checkin", "ref": "phuong"},
-      "title": {"vi": "Góc vườn hoa buổi sớm", "en": "An early garden view"},
-      "brief": {"vi": "Đặt điểm hoa phượng ở vườn hoa chiếm 15-35% chiều cao khung; không cần cân ngang máy; 06:00-07:00; trời khô.", "en": "Frame the garden's hoa phượng check-in at 15-35% of the frame height; leveling is optional; 06:00-07:00; dry weather."},
+      "title": {"vi": "Vườn hoa phượng, khung xa, sớm", "en": "Phượng garden, distant, morning"},
+      "brief": {"vi": "Hoa phượng vườn hoa chiếm 15-35% chiều cao khung; thử lấy tán lá làm nền; không cần cân ngang máy; 06:00-07:00; trời khô.", "en": "Garden hoa phượng fills 15-35% of frame height; try a leafy backdrop; leveling is optional; 06:00-07:00; dry weather."},
       "size": "small", "level": false, "hours": "golden_am", "weather": "kho", "zone": "K1"
     },
     {
       "id": "so.photos.m_hvt", "legacyVenue": "hvt", "subject": {"kind": "checkin", "ref": "hvt"},
-      "title": {"vi": "Điểm cầu cuối chiều", "en": "A late view of Cầu Hoàng Văn Thụ"},
-      "brief": {"vi": "Chụp điểm Cầu Hoàng Văn Thụ chiếm 30-60% chiều cao khung; cân ngang máy; 17:00-18:00; mọi thời tiết.", "en": "Frame the Cầu Hoàng Văn Thụ check-in at 30-60% of the frame height; keep the camera level; 17:00-18:00; any weather."},
+      "title": {"vi": "Cầu Hoàng Văn Thụ, khung vừa, chiều", "en": "Cầu Hoàng Văn Thụ, medium, dusk"},
+      "brief": {"vi": "Thử men theo bờ: Cầu Hoàng Văn Thụ cao 30-60% khung; cân ngang máy; 17:00-18:00; mọi thời tiết.", "en": "Try a view along the bank: Cầu Hoàng Văn Thụ at 30-60% frame height; keep the camera level; 17:00-18:00; any weather."},
       "size": "medium", "level": true, "hours": "golden_pm", "weather": "any", "zone": "K2"
     },
     {
       "id": "so.photos.m_tam_bac_night", "legacyVenue": "tam_bac_night", "subject": {"kind": "checkin", "ref": "tam_bac_night"},
-      "title": {"vi": "Tam Bạc về đêm", "en": "Tam Bạc at night"},
-      "brief": {"vi": "Chụp điểm Tam Bạc chiếm 55-90% chiều cao khung; cân ngang máy; ban đêm (18:00-06:00); mọi thời tiết.", "en": "Frame the Tam Bạc check-in at 55-90% of the frame height; keep the camera level; night (18:00-06:00); any weather."},
+      "title": {"vi": "Hồ Tam Bạc, cận cảnh, đêm", "en": "Hồ Tam Bạc, close, night"},
+      "brief": {"vi": "Hồ Tam Bạc chiếm 55-90% chiều cao khung; thử ngắm chếch từ bờ xuống nước; cân ngang máy; ban đêm (18:00-06:00); mọi thời tiết.", "en": "Hồ Tam Bạc fills 55-90% of frame height; try a downward shore view; keep the camera level; night (18:00-06:00); any weather."},
       "size": "large", "level": true, "hours": "night", "weather": "any", "zone": "K3"
     },
     {
       "id": "so.photos.m_river_port", "legacyVenue": "river_port", "subject": {"kind": "checkin", "ref": "river_port"},
-      "title": {"vi": "Bến sông ngày mưa", "en": "Rain at the sông Cấm landing"},
-      "brief": {"vi": "Chụp điểm bến sông Cấm chiếm 30-60% chiều cao khung; cân ngang máy; ban ngày (06:00-18:00); trời mưa.", "en": "Frame the Sông Cấm landing check-in at 30-60% of the frame height; keep the camera level; daytime (06:00-18:00); rain."},
+      "title": {"vi": "Bến sông Cấm, khung vừa, mưa", "en": "Sông Cấm landing, medium, rain"},
+      "brief": {"vi": "Bến sông Cấm cao 30-60% khung; thử lấy mép nước làm nền; cân ngang máy; ban ngày (06:00-18:00); trời mưa.", "en": "Sông Cấm landing at 30-60% frame height; try a waterside backdrop; keep the camera level; daytime (06:00-18:00); rain."},
       "size": "medium", "level": true, "hours": "day", "weather": "mua", "zone": "K6"
     },
     {
       "id": "so.photos.m_lechan", "legacyVenue": "lechan", "subject": {"kind": "checkin", "ref": "lechan"},
-      "title": {"vi": "Gặp Lê Chân", "en": "At the Lê Chân monument"},
-      "brief": {"vi": "Đặt điểm tượng đài Lê Chân chiếm 30-60% chiều cao khung; cân ngang máy; ban ngày (06:00-18:00); mọi thời tiết.", "en": "Frame the Lê Chân monument check-in at 30-60% of the frame height; keep the camera level; daytime (06:00-18:00); any weather."},
+      "title": {"vi": "Tượng đài Lê Chân, khung vừa, ngày", "en": "Lê Chân monument, medium, day"},
+      "brief": {"vi": "Thử ngắm từ sân: tượng đài Lê Chân cao 30-60% khung; cân ngang máy; ban ngày (06:00-18:00); mọi thời tiết.", "en": "Try a view from the square: Lê Chân monument at 30-60% frame height; keep the camera level; daytime (06:00-18:00); any weather."},
       "size": "medium", "level": true, "hours": "day", "weather": "any", "zone": "K1"
     },
     {
       "id": "so.photos.m_market", "legacyVenue": "market", "subject": {"kind": "checkin", "ref": "market"},
-      "title": {"vi": "Góc chợ dưới mưa", "en": "Chợ Sắt in the rain"},
-      "brief": {"vi": "Chụp điểm Chợ Sắt chiếm 55-90% chiều cao khung; không cần cân ngang máy; ban ngày (06:00-18:00); trời mưa.", "en": "Frame the Chợ Sắt check-in at 55-90% of the frame height; leveling is optional; daytime (06:00-18:00); rain."},
+      "title": {"vi": "Chợ Sắt, cận cảnh, mưa", "en": "Chợ Sắt, close, rain"},
+      "brief": {"vi": "Chợ Sắt chiếm 55-90% chiều cao khung; gợi ý nhìn dọc mái chợ; không cần cân ngang máy; ban ngày (06:00-18:00); trời mưa.", "en": "Chợ Sắt fills 55-90% of frame height; try looking along the market roof; leveling is optional; daytime (06:00-18:00); rain."},
       "size": "large", "level": false, "hours": "day", "weather": "mua", "zone": "K3"
     },
     {
       "id": "so.photos.m_postoffice", "legacyVenue": "postoffice", "subject": {"kind": "checkin", "ref": "postoffice"},
-      "title": {"vi": "Bưu điện trong đêm", "en": "Bưu điện at night"},
-      "brief": {"vi": "Chụp điểm Bưu điện chiếm 15-35% chiều cao khung; cân ngang máy; ban đêm (18:00-06:00); mọi thời tiết.", "en": "Frame the Bưu điện check-in at 15-35% of the frame height; keep the camera level; night (18:00-06:00); any weather."},
+      "title": {"vi": "Bưu điện, khung xa, đêm", "en": "Bưu điện, distant, night"},
+      "brief": {"vi": "Thử lấy khoảng phố làm nền: Bưu điện cao 15-35% khung; cân ngang máy; ban đêm (18:00-06:00); mọi thời tiết.", "en": "Try a street backdrop: Bưu điện at 15-35% frame height; keep the camera level; night (18:00-06:00); any weather."},
       "size": "small", "level": true, "hours": "night", "weather": "any", "zone": "K2"
     },
     {
       "id": "so.photos.m_museum", "legacyVenue": "museum", "subject": {"kind": "checkin", "ref": "museum"},
-      "title": {"vi": "Trước Bảo tàng", "en": "A view of Bảo tàng Hải Phòng"},
-      "brief": {"vi": "Chụp điểm Bảo tàng Hải Phòng chiếm 30-60% chiều cao khung; không cần cân ngang máy; mọi giờ; trời khô.", "en": "Frame the Bảo tàng Hải Phòng check-in at 30-60% of the frame height; leveling is optional; any time; dry weather."},
+      "title": {"vi": "Bảo tàng Hải Phòng, khung vừa, trời khô", "en": "Bảo tàng Hải Phòng, medium, dry"},
+      "brief": {"vi": "Bảo tàng Hải Phòng cao 30-60% khung; thử nhìn từ sân; không cần cân ngang máy; mọi giờ; trời khô.", "en": "Bảo tàng Hải Phòng at 30-60% frame height; try a courtyard view; leveling is optional; any time; dry weather."},
       "size": "medium", "level": false, "hours": "any", "weather": "kho", "zone": "K2"
     },
     {
       "id": "so.photos.m_binh_bridge", "legacyVenue": "binh_bridge", "subject": {"kind": "checkin", "ref": "binh_bridge"},
-      "title": {"vi": "Điểm Cầu Bính chiều muộn", "en": "Cầu Bính in late afternoon"},
-      "brief": {"vi": "Chụp điểm Cầu Bính chiếm 15-35% chiều cao khung; cân ngang máy; 17:00-18:00; mọi thời tiết.", "en": "Frame the Cầu Bính check-in at 15-35% of the frame height; keep the camera level; 17:00-18:00; any weather."},
+      "title": {"vi": "Cầu Bính, khung xa, chiều", "en": "Cầu Bính, distant, dusk"},
+      "brief": {"vi": "Cầu Bính cao 15-35% khung; gợi ý lấy dòng sông làm nền; cân ngang máy; 17:00-18:00; mọi thời tiết.", "en": "Cầu Bính at 15-35% frame height; try a river backdrop; keep the camera level; 17:00-18:00; any weather."},
       "size": "small", "level": true, "hours": "golden_pm", "weather": "any", "zone": "K4"
     },
     {
       "id": "so.photos.m_nha_hat_dem", "legacyVenue": null, "subject": {"kind": "cong_trinh", "ref": "ct01"},
-      "title": {"vi": "Nhà hát trong khung xa", "en": "Nhà hát lớn from farther back"},
-      "brief": {"vi": "Lùi khung để Nhà hát lớn chiếm 15-35% chiều cao khung; cân ngang máy; ban đêm (18:00-06:00); trời khô.", "en": "Leave space around Nhà hát lớn at 15-35% of the frame height; keep the camera level; night (18:00-06:00); dry weather."},
+      "title": {"vi": "Nhà hát lớn, khung xa, đêm", "en": "Nhà hát lớn, distant, night"},
+      "brief": {"vi": "Lùi ra sân, thử ngắm mái: Nhà hát lớn cao 15-35% khung; cân ngang máy; ban đêm (18:00-06:00); trời khô.", "en": "Step into the square and try a roof view: Nhà hát lớn at 15-35% frame height; keep the camera level; night (18:00-06:00); dry weather."},
       "size": "small", "level": true, "hours": "night", "weather": "kho", "zone": "K1"
     },
     {
       "id": "so.photos.m_quan_hoa_sang", "legacyVenue": null, "subject": {"kind": "cong_trinh", "ref": "ct02"},
-      "title": {"vi": "Quán hoa đầu ngày", "en": "Quán hoa in the morning"},
-      "brief": {"vi": "Đặt Quán hoa ở giữa, chiếm 30-60% chiều cao khung; cân ngang máy; 06:00-07:00; mọi thời tiết.", "en": "Center Quán hoa at 30-60% of the frame height; keep the camera level; 06:00-07:00; any weather."},
+      "title": {"vi": "Quán hoa, khung vừa, sớm", "en": "Quán hoa, medium, morning"},
+      "brief": {"vi": "Quán hoa chiếm 30-60% chiều cao khung; gợi ý ngắm dọc mái quán; cân ngang máy; 06:00-07:00; mọi thời tiết.", "en": "Quán hoa fills 30-60% of frame height; try a view along the roofs; keep the camera level; 06:00-07:00; any weather."},
       "size": "medium", "level": true, "hours": "golden_am", "weather": "any", "zone": "K1"
     },
     {
       "id": "so.photos.m_den_nghe_mua", "legacyVenue": null, "subject": {"kind": "cong_trinh", "ref": "ct04"},
-      "title": {"vi": "Đền Nghè gần hơn", "en": "A closer view of Đền Nghè"},
-      "brief": {"vi": "Đưa Đền Nghè chiếm 55-90% chiều cao khung; không cần cân ngang máy; ban ngày (06:00-18:00); trời mưa.", "en": "Bring Đền Nghè to 55-90% of the frame height; leveling is optional; daytime (06:00-18:00); rain."},
+      "title": {"vi": "Đền Nghè, cận cảnh, mưa", "en": "Đền Nghè, close, rain"},
+      "brief": {"vi": "Thử lấy mái làm điểm nhấn: Đền Nghè cao 55-90% khung; không cần cân ngang máy; ban ngày (06:00-18:00); trời mưa.", "en": "Try emphasizing the roof: Đền Nghè at 55-90% frame height; leveling is optional; daytime (06:00-18:00); rain."},
       "size": "large", "level": false, "hours": "day", "weather": "mua", "zone": "K1"
     },
     {
       "id": "so.photos.m_rap_thang_tam", "legacyVenue": null, "subject": {"kind": "landmark", "ref": "rap78"},
-      "title": {"vi": "Một khoảng quanh rạp", "en": "Space around Rạp Tháng Tám"},
-      "brief": {"vi": "Chừa khoảng quanh Rạp Tháng Tám, chiếm 15-35% chiều cao khung; không cần cân ngang máy; mọi giờ; mọi thời tiết.", "en": "Leave space around Rạp Tháng Tám at 15-35% of the frame height; leveling is optional; any time; any weather."},
+      "title": {"vi": "Rạp Tháng Tám, khung xa", "en": "Rạp Tháng Tám, distant"},
+      "brief": {"vi": "Rạp Tháng Tám chiếm 15-35% chiều cao khung; thử chừa khoảng phố phía trước; không cần cân ngang máy; mọi giờ; mọi thời tiết.", "en": "Rạp Tháng Tám fills 15-35% of frame height; try including the street in front; leveling is optional; any time; any weather."},
       "size": "small", "level": false, "hours": "any", "weather": "any", "zone": "K1"
     },
     {
       "id": "so.photos.m_ngo_quyen", "legacyVenue": null, "subject": {"kind": "cong_trinh", "ref": "ct06"},
-      "title": {"vi": "Trường Ngô Quyền", "en": "Trường Ngô Quyền"},
-      "brief": {"vi": "Ngắm trường Ngô Quyền chiếm 30-60% chiều cao khung; cân ngang máy; ban ngày (06:00-18:00); trời khô.", "en": "Frame Trường Ngô Quyền at 30-60% of the frame height; keep the camera level; daytime (06:00-18:00); dry weather."},
+      "title": {"vi": "Trường Ngô Quyền, khung vừa, ngày", "en": "Trường Ngô Quyền, medium, day"},
+      "brief": {"vi": "Trường Ngô Quyền cao 30-60% khung; thử nhìn dọc dãy lớp; cân ngang máy; ban ngày (06:00-18:00); trời khô.", "en": "Trường Ngô Quyền at 30-60% frame height; try a view along the classrooms; keep the camera level; daytime (06:00-18:00); dry weather."},
       "size": "medium", "level": true, "hours": "day", "weather": "kho", "zone": "K1"
     },
     {
       "id": "so.photos.m_nha_tho_sang", "legacyVenue": null, "subject": {"kind": "cong_trinh", "ref": "ct08"},
-      "title": {"vi": "Nhà thờ đầu sáng", "en": "Nhà thờ chính tòa in the morning"},
-      "brief": {"vi": "Đặt Nhà thờ chính tòa hơi lệch trái, chiếm 30-60% chiều cao khung; cân ngang máy; 06:00-07:00; mọi thời tiết.", "en": "Place Nhà thờ chính tòa slightly left at 30-60% of the frame height; keep the camera level; 06:00-07:00; any weather."},
+      "title": {"vi": "Nhà thờ chính tòa, khung vừa, sớm", "en": "Nhà thờ chính tòa, medium, morning"},
+      "brief": {"vi": "Thử lấy tháp trên nền trời: Nhà thờ chính tòa cao 30-60% khung; cân ngang máy; 06:00-07:00; mọi thời tiết.", "en": "Try the tower against the sky: Nhà thờ chính tòa at 30-60% frame height; keep the camera level; 06:00-07:00; any weather."},
       "size": "medium", "level": true, "hours": "golden_am", "weather": "any", "zone": "K2"
     },
     {
       "id": "so.photos.m_ngan_hang_goc_rong", "legacyVenue": null, "subject": {"kind": "cong_trinh", "ref": "ct10"},
-      "title": {"vi": "Khoảng phố trước Ngân hàng", "en": "Space around Ngân hàng Nhà nước"},
-      "brief": {"vi": "Chừa khoảng quanh Ngân hàng Nhà nước, chiếm 15-35% chiều cao khung; không cần cân ngang máy; ban ngày (06:00-18:00); mọi thời tiết.", "en": "Leave space around Ngân hàng Nhà nước at 15-35% of the frame height; leveling is optional; daytime (06:00-18:00); any weather."},
+      "title": {"vi": "Ngân hàng Nhà nước, khung xa, ngày", "en": "State Bank, distant, day"},
+      "brief": {"vi": "Ngân hàng Nhà nước cao 15-35% khung; thử lấy nền phố; không cần cân ngang máy; ban ngày (06:00-18:00); mọi thời tiết.", "en": "Ngân hàng Nhà nước at 15-35% frame height; try a street backdrop; leveling is optional; daytime (06:00-18:00); any weather."},
       "size": "small", "level": false, "hours": "day", "weather": "any", "zone": "K2"
     },
     {
       "id": "so.photos.m_uy_ban_chieu", "legacyVenue": null, "subject": {"kind": "cong_trinh", "ref": "ct12"},
-      "title": {"vi": "UBND cuối chiều", "en": "UBND in late afternoon"},
-      "brief": {"vi": "Đưa UBND thành phố chiếm 55-90% chiều cao khung; cân ngang máy; 17:00-18:00; trời khô.", "en": "Bring UBND thành phố to 55-90% of the frame height; keep the camera level; 17:00-18:00; dry weather."},
+      "title": {"vi": "UBND thành phố, cận cảnh, chiều", "en": "UBND thành phố, close, dusk"},
+      "brief": {"vi": "UBND thành phố cao 55-90% khung; gợi ý ngắm hàng cửa; cân ngang máy; 17:00-18:00; trời khô.", "en": "UBND thành phố at 55-90% frame height; try following the row of windows; keep the camera level; 17:00-18:00; dry weather."},
       "size": "large", "level": true, "hours": "golden_pm", "weather": "kho", "zone": "K2"
     },
     {
       "id": "so.photos.m_cong_buu_dien_mua", "legacyVenue": null, "subject": {"kind": "cong_trinh", "ref": "ct14"},
-      "title": {"vi": "Cổng Bưu điện ngày mưa", "en": "The Bưu điện gate in the rain"},
-      "brief": {"vi": "Lấy Cổng Bưu điện chiếm 30-60% chiều cao khung; không cần cân ngang máy; mọi giờ; trời mưa.", "en": "Frame the Bưu điện gate at 30-60% of the frame height; leveling is optional; any time; rain."},
+      "title": {"vi": "Cổng Bưu điện, khung vừa, mưa", "en": "Bưu điện gate, medium, rain"},
+      "brief": {"vi": "Cổng Bưu điện cao 30-60% khung; thử nhìn từ lối vào; không cần cân ngang máy; mọi giờ; trời mưa.", "en": "Bưu điện gate at 30-60% frame height; try a view from the approach; leveling is optional; any time; rain."},
       "size": "medium", "level": false, "hours": "any", "weather": "mua", "zone": "K2"
     },
     {
       "id": "so.photos.m_hoang_van_thu_dem", "legacyVenue": null, "subject": {"kind": "landmark", "ref": "bridge"},
-      "title": {"vi": "Cầu Hoàng Văn Thụ trong đêm", "en": "Cầu Hoàng Văn Thụ at night"},
-      "brief": {"vi": "Chụp Cầu Hoàng Văn Thụ chiếm 15-35% chiều cao khung; cân ngang máy; ban đêm (18:00-06:00); mọi thời tiết.", "en": "Frame Cầu Hoàng Văn Thụ at 15-35% of the frame height; keep the camera level; night (18:00-06:00); any weather."},
+      "title": {"vi": "Cầu Hoàng Văn Thụ, khung xa, đêm", "en": "Cầu Hoàng Văn Thụ, distant, night"},
+      "brief": {"vi": "Cầu Hoàng Văn Thụ cao 15-35% khung; thử lấy trời đêm làm nền; cân ngang máy; ban đêm (18:00-06:00); mọi thời tiết.", "en": "Cầu Hoàng Văn Thụ at 15-35% frame height; try the night sky as a backdrop; keep the camera level; night (18:00-06:00); any weather."},
       "size": "small", "level": true, "hours": "night", "weather": "any", "zone": "K2"
     },
     {
       "id": "so.photos.m_bo_ho_nhin_rong", "legacyVenue": null, "subject": {"kind": "cong_trinh", "ref": "ct16"},
-      "title": {"vi": "Dọc bờ hồ Tam Bạc", "en": "Along the Hồ Tam Bạc embankment"},
-      "brief": {"vi": "Lấy bờ kè hồ Tam Bạc chiếm 30-60% chiều cao khung; cân ngang máy; mọi giờ; trời khô.", "en": "Frame the Hồ Tam Bạc embankment at 30-60% of the frame height; keep the camera level; any time; dry weather."},
+      "title": {"vi": "Kè hồ Tam Bạc, khung vừa, trời khô", "en": "Tam Bạc lake bank, medium, dry"},
+      "brief": {"vi": "Thử nhìn dọc mép nước: bờ kè hồ Tam Bạc cao 30-60% khung; cân ngang máy; mọi giờ; trời khô.", "en": "Try looking along the waterline: Hồ Tam Bạc embankment at 30-60% frame height; keep the camera level; any time; dry weather."},
       "size": "medium", "level": true, "hours": "any", "weather": "kho", "zone": "K3"
     },
     {
       "id": "so.photos.m_ke_song_dem", "legacyVenue": null, "subject": {"kind": "cong_trinh", "ref": "ct17"},
-      "title": {"vi": "Bờ kè trong đêm", "en": "The Sông Tam Bạc embankment at night"},
-      "brief": {"vi": "Chụp bờ kè sông Tam Bạc chiếm 15-35% chiều cao khung; cân ngang máy; ban đêm (18:00-06:00); mọi thời tiết.", "en": "Frame the Sông Tam Bạc embankment at 15-35% of the frame height; keep the camera level; night (18:00-06:00); any weather."},
+      "title": {"vi": "Kè sông Tam Bạc, khung xa, đêm", "en": "Tam Bạc river bank, distant, night"},
+      "brief": {"vi": "Bờ kè sông Tam Bạc cao 15-35% khung; thử lấy mặt nước làm nền; cân ngang máy; ban đêm (18:00-06:00); mọi thời tiết.", "en": "Sông Tam Bạc embankment at 15-35% frame height; try a water backdrop; keep the camera level; night (18:00-06:00); any weather."},
       "size": "small", "level": true, "hours": "night", "weather": "any", "zone": "K3"
     },
     {
       "id": "so.photos.m_den_tam_ky_sang", "legacyVenue": null, "subject": {"kind": "cong_trinh", "ref": "ct18"},
-      "title": {"vi": "Đền Tam Kỳ đầu ngày", "en": "Đền Tam Kỳ in the morning"},
-      "brief": {"vi": "Đặt Đền Tam Kỳ hơi lệch phải, chiếm 55-90% chiều cao khung; không cần cân ngang máy; 06:00-07:00; mọi thời tiết.", "en": "Place Đền Tam Kỳ slightly right at 55-90% of the frame height; leveling is optional; 06:00-07:00; any weather."},
+      "title": {"vi": "Đền Tam Kỳ, cận cảnh, sớm", "en": "Đền Tam Kỳ, close, morning"},
+      "brief": {"vi": "Đền Tam Kỳ chiếm 55-90% chiều cao khung; thử ngắm đường mái trên nền trời; không cần cân ngang máy; 06:00-07:00; mọi thời tiết.", "en": "Đền Tam Kỳ fills 55-90% of frame height; try the roofline against the sky; leveling is optional; 06:00-07:00; any weather."},
       "size": "large", "level": false, "hours": "golden_am", "weather": "any", "zone": "K3"
     },
     {
       "id": "so.photos.m_tran_phu_mua", "legacyVenue": null, "subject": {"kind": "cong_trinh", "ref": "ct19"},
-      "title": {"vi": "Trường Trần Phú ngày mưa", "en": "Trường Trần Phú in the rain"},
-      "brief": {"vi": "Chụp trường Trần Phú chiếm 30-60% chiều cao khung; cân ngang máy; ban ngày (06:00-18:00); trời mưa.", "en": "Frame Trường Trần Phú at 30-60% of the frame height; keep the camera level; daytime (06:00-18:00); rain."},
+      "title": {"vi": "Trường Trần Phú, khung vừa, mưa", "en": "Trường Trần Phú, medium, rain"},
+      "brief": {"vi": "Trường Trần Phú cao 30-60% khung; thử lấy dãy cửa làm điểm nhấn; cân ngang máy; ban ngày (06:00-18:00); trời mưa.", "en": "Trường Trần Phú at 30-60% frame height; try emphasizing the row of windows; keep the camera level; daytime (06:00-18:00); rain."},
       "size": "medium", "level": true, "hours": "day", "weather": "mua", "zone": "K3"
     },
     {
       "id": "so.photos.m_cau_tam_bac_chieu", "legacyVenue": null, "subject": {"kind": "cong_trinh", "ref": "ct20"},
-      "title": {"vi": "Cầu Tam Bạc cuối chiều", "en": "Cầu Tam Bạc in late afternoon"},
-      "brief": {"vi": "Đưa cầu Tam Bạc chiếm 55-90% chiều cao khung; cân ngang máy; 17:00-18:00; trời khô.", "en": "Bring Cầu Tam Bạc to 55-90% of the frame height; keep the camera level; 17:00-18:00; dry weather."},
+      "title": {"vi": "Cầu Tam Bạc, cận cảnh, chiều", "en": "Cầu Tam Bạc, close, dusk"},
+      "brief": {"vi": "Thử ngắm nhịp cầu trên sông: cầu Tam Bạc cao 55-90% khung; cân ngang máy; 17:00-18:00; trời khô.", "en": "Try the bridge spans above the river: Cầu Tam Bạc at 55-90% frame height; keep the camera level; 17:00-18:00; dry weather."},
       "size": "large", "level": true, "hours": "golden_pm", "weather": "kho", "zone": "K3"
     },
     {
       "id": "so.photos.m_ben_binh_rong", "legacyVenue": null, "subject": {"kind": "cong_trinh", "ref": "ct21"},
-      "title": {"vi": "Khoảng rộng ở bến Bính", "en": "Space around bến Bính"},
-      "brief": {"vi": "Chừa khoảng quanh bến Bính, chiếm 15-35% chiều cao khung; không cần cân ngang máy; ban ngày (06:00-18:00); mọi thời tiết.", "en": "Leave space around bến Bính at 15-35% of the frame height; leveling is optional; daytime (06:00-18:00); any weather."},
+      "title": {"vi": "Bến Bính, khung xa, ngày", "en": "Bến Bính, distant, day"},
+      "brief": {"vi": "Bến Bính cao 15-35% khung; thử lấy bờ sông làm nền; không cần cân ngang máy; ban ngày (06:00-18:00); mọi thời tiết.", "en": "Bến Bính at 15-35% frame height; try a riverbank backdrop; leveling is optional; daytime (06:00-18:00); any weather."},
       "size": "small", "level": false, "hours": "day", "weather": "any", "zone": "K4"
     },
     {
       "id": "so.photos.m_cau_binh_ngay", "legacyVenue": null, "subject": {"kind": "cong_trinh", "ref": "ct22"},
-      "title": {"vi": "Cầu Bính ban ngày", "en": "Cầu Bính by day"},
-      "brief": {"vi": "Lấy cầu Bính chiếm 30-60% chiều cao khung; cân ngang máy; ban ngày (06:00-18:00); trời khô.", "en": "Frame Cầu Bính at 30-60% of the frame height; keep the camera level; daytime (06:00-18:00); dry weather."},
+      "title": {"vi": "Cầu Bính, khung vừa, ngày", "en": "Cầu Bính, medium, day"},
+      "brief": {"vi": "Cầu Bính chiếm 30-60% chiều cao khung; gợi ý nhìn theo dây văng; cân ngang máy; ban ngày (06:00-18:00); trời khô.", "en": "Cầu Bính fills 30-60% of frame height; try following the stay cables; keep the camera level; daytime (06:00-18:00); dry weather."},
       "size": "medium", "level": true, "hours": "day", "weather": "kho", "zone": "K4"
     },
     {
       "id": "so.photos.m_ben_do_dem", "legacyVenue": null, "subject": {"kind": "cong_trinh", "ref": "ct23"},
-      "title": {"vi": "Bến đò bến Bính về đêm", "en": "The Bến Bính ferry landing at night"},
-      "brief": {"vi": "Chụp bến đò bến Bính chiếm 30-60% chiều cao khung; cân ngang máy; ban đêm (18:00-06:00); mọi thời tiết.", "en": "Frame the Bến Bính ferry landing at 30-60% of the frame height; keep the camera level; night (18:00-06:00); any weather."},
+      "title": {"vi": "Bến đò Bến Bính, khung vừa, đêm", "en": "Bến Bính ferry, medium, night"},
+      "brief": {"vi": "Thử nhìn từ mép bến: bến đò Bến Bính cao 30-60% khung; cân ngang máy; ban đêm (18:00-06:00); mọi thời tiết.", "en": "Try a view from the bank: Bến Bính ferry landing at 30-60% frame height; keep the camera level; night (18:00-06:00); any weather."},
       "size": "medium", "level": true, "hours": "night", "weather": "any", "zone": "K4"
     },
     {
       "id": "so.photos.m_ben_song_cam_mua", "legacyVenue": null, "subject": {"kind": "cong_trinh", "ref": "ct24"},
-      "title": {"vi": "Bến Bính bên sông Cấm", "en": "Bến Bính beside sông Cấm"},
-      "brief": {"vi": "Đưa Bến Bính bên sông Cấm chiếm 55-90% chiều cao khung; không cần cân ngang máy; ban ngày (06:00-18:00); trời mưa.", "en": "Frame Bến Bính beside Sông Cấm at 55-90% of the frame height; leveling is optional; daytime (06:00-18:00); rain."},
+      "title": {"vi": "Bến Bính bên sông Cấm, cận cảnh, mưa", "en": "Bến Bính by Sông Cấm, close, rain"},
+      "brief": {"vi": "Bến Bính bên sông Cấm cao 55-90% khung; thử lấy mép nước; không cần cân ngang máy; ban ngày (06:00-18:00); trời mưa.", "en": "Bến Bính beside Sông Cấm at 55-90% frame height; try including the waterline; leveling is optional; daytime (06:00-18:00); rain."},
       "size": "large", "level": false, "hours": "day", "weather": "mua", "zone": "K4"
     },
     {
       "id": "so.photos.m_cau_binh_rong", "legacyVenue": null, "subject": {"kind": "landmark", "ref": "binhbridge"},
-      "title": {"vi": "Cầu Bính trong khoảng rộng", "en": "Space around Cầu Bính"},
-      "brief": {"vi": "Chừa khoảng quanh Cầu Bính, chiếm 15-35% chiều cao khung; cân ngang máy; mọi giờ; mọi thời tiết.", "en": "Leave space around Cầu Bính at 15-35% of the frame height; keep the camera level; any time; any weather."},
+      "title": {"vi": "Cầu Bính, khung xa", "en": "Cầu Bính, distant"},
+      "brief": {"vi": "Thử lùi dọc bờ sông: Cầu Bính cao 15-35% khung; cân ngang máy; mọi giờ; mọi thời tiết.", "en": "Try stepping back along the riverbank: Cầu Bính at 15-35% frame height; keep the camera level; any time; any weather."},
       "size": "small", "level": true, "hours": "any", "weather": "any", "zone": "K4"
     },
     {
       "id": "so.photos.m_ben_binh_sang", "legacyVenue": null, "subject": {"kind": "cong_trinh", "ref": "ct21"},
-      "title": {"vi": "Bến Bính đầu ngày", "en": "Bến Bính in the morning"},
-      "brief": {"vi": "Đặt bến Bính chiếm 55-90% chiều cao khung; không cần cân ngang máy; 06:00-07:00; mọi thời tiết.", "en": "Bring bến Bính to 55-90% of the frame height; leveling is optional; 06:00-07:00; any weather."},
+      "title": {"vi": "Bến Bính, cận cảnh, sớm", "en": "Bến Bính, close, morning"},
+      "brief": {"vi": "Bến Bính chiếm 55-90% chiều cao khung; gợi ý nhìn dọc bờ bến; không cần cân ngang máy; 06:00-07:00; mọi thời tiết.", "en": "Bến Bính fills 55-90% of frame height; try looking along the landing; leveling is optional; 06:00-07:00; any weather."},
       "size": "large", "level": false, "hours": "golden_am", "weather": "any", "zone": "K4"
     },
     {
       "id": "so.photos.m_ben_do_goc_xa", "legacyVenue": null, "subject": {"kind": "cong_trinh", "ref": "ct23"},
-      "title": {"vi": "Một khoảng quanh bến đò", "en": "Bến Bính ferry landing"},
-      "brief": {"vi": "Đặt bến đò bến Bính hơi lệch trái, chiếm 15-35% chiều cao khung; cân ngang máy; mọi giờ; trời khô.", "en": "Place the Bến Bính ferry landing slightly left at 15-35% of the frame height; keep the camera level; any time; dry weather."},
+      "title": {"vi": "Bến đò Bến Bính, khung xa, trời khô", "en": "Bến Bính ferry, distant, dry"},
+      "brief": {"vi": "Bến đò Bến Bính cao 15-35% khung; thử lấy khoảng sông làm nền; cân ngang máy; mọi giờ; trời khô.", "en": "Bến Bính ferry landing at 15-35% frame height; try a river backdrop; keep the camera level; any time; dry weather."},
       "size": "small", "level": true, "hours": "any", "weather": "kho", "zone": "K4"
     },
     {
       "id": "so.photos.m_ga_dem", "legacyVenue": null, "subject": {"kind": "cong_trinh", "ref": "ct25"},
-      "title": {"vi": "Ga Hải Phòng trong đêm", "en": "Ga Hải Phòng at night"},
-      "brief": {"vi": "Chừa khoảng quanh Ga Hải Phòng, chiếm 15-35% chiều cao khung; cân ngang máy; ban đêm (18:00-06:00); mọi thời tiết.", "en": "Leave space around Ga Hải Phòng at 15-35% of the frame height; keep the camera level; night (18:00-06:00); any weather."},
+      "title": {"vi": "Ga Hải Phòng, khung xa, đêm", "en": "Ga Hải Phòng, distant, night"},
+      "brief": {"vi": "Ga Hải Phòng cao 15-35% khung; thử lấy sân trước làm nền; cân ngang máy; ban đêm (18:00-06:00); mọi thời tiết.", "en": "Ga Hải Phòng at 15-35% frame height; try a station forecourt backdrop; keep the camera level; night (18:00-06:00); any weather."},
       "size": "small", "level": true, "hours": "night", "weather": "any", "zone": "K5"
     },
     {
       "id": "so.photos.m_luong_khanh_thien_mua", "legacyVenue": null, "subject": {"kind": "cong_trinh", "ref": "ct26"},
-      "title": {"vi": "Dãy phố ngày mưa", "en": "Lương Khánh Thiện in the rain"},
-      "brief": {"vi": "Chụp dãy phố Lương Khánh Thiện chiếm 30-60% chiều cao khung; cân ngang máy; ban ngày (06:00-18:00); trời mưa.", "en": "Frame the Lương Khánh Thiện street row at 30-60% of the frame height; keep the camera level; daytime (06:00-18:00); rain."},
+      "title": {"vi": "Phố Lương Khánh Thiện, khung vừa, mưa", "en": "Lương Khánh Thiện row, medium, rain"},
+      "brief": {"vi": "Dãy phố Lương Khánh Thiện cao 30-60% khung; thử ngắm mái nhà; cân ngang máy; ban ngày (06:00-18:00); trời mưa.", "en": "Lương Khánh Thiện street row at 30-60% frame height; try a roofline view; keep the camera level; daytime (06:00-18:00); rain."},
       "size": "medium", "level": true, "hours": "day", "weather": "mua", "zone": "K5"
     },
     {
       "id": "so.photos.m_nha_ken_chieu", "legacyVenue": null, "subject": {"kind": "cong_trinh", "ref": "ct27"},
-      "title": {"vi": "Nhà Kèn cuối chiều", "en": "Nhà Kèn in late afternoon"},
-      "brief": {"vi": "Đưa Nhà Kèn chiếm 55-90% chiều cao khung; không cần cân ngang máy; 17:00-18:00; trời khô.", "en": "Bring Nhà Kèn to 55-90% of the frame height; leveling is optional; 17:00-18:00; dry weather."},
+      "title": {"vi": "Nhà Kèn, cận cảnh, chiều", "en": "Nhà Kèn, close, dusk"},
+      "brief": {"vi": "Thử ngắm vành mái: Nhà Kèn chiếm 55-90% chiều cao khung; không cần cân ngang máy; 17:00-18:00; trời khô.", "en": "Try following the roof edge: Nhà Kèn fills 55-90% of frame height; leveling is optional; 17:00-18:00; dry weather."},
       "size": "large", "level": false, "hours": "golden_pm", "weather": "kho", "zone": "K5"
     },
     {
       "id": "so.photos.m_cong_ga_ngay", "legacyVenue": null, "subject": {"kind": "cong_trinh", "ref": "ct28"},
-      "title": {"vi": "Trước cổng Ga", "en": "At the gate of Ga Hải Phòng"},
-      "brief": {"vi": "Lấy Cổng Ga Hải Phòng chiếm 30-60% chiều cao khung; cân ngang máy; ban ngày (06:00-18:00); mọi thời tiết.", "en": "Frame the gate of Ga Hải Phòng at 30-60% of the frame height; keep the camera level; daytime (06:00-18:00); any weather."},
+      "title": {"vi": "Cổng Ga Hải Phòng, khung vừa, ngày", "en": "Ga Hải Phòng gate, medium, day"},
+      "brief": {"vi": "Cổng Ga Hải Phòng cao 30-60% khung; thử nhìn từ sân; cân ngang máy; ban ngày (06:00-18:00); mọi thời tiết.", "en": "Ga Hải Phòng gate at 30-60% frame height; try a forecourt view; keep the camera level; daytime (06:00-18:00); any weather."},
       "size": "medium", "level": true, "hours": "day", "weather": "any", "zone": "K5"
     },
     {
       "id": "so.photos.m_ga_khoanh_troi", "legacyVenue": null, "subject": {"kind": "landmark", "ref": "station"},
-      "title": {"vi": "Một khoảng quanh Ga", "en": "Space around Ga Hải Phòng"},
-      "brief": {"vi": "Chụp Ga Hải Phòng chiếm 15-35% chiều cao khung; không cần cân ngang máy; mọi giờ; trời khô.", "en": "Frame Ga Hải Phòng at 15-35% of the frame height; leveling is optional; any time; dry weather."},
+      "title": {"vi": "Ga Hải Phòng, khung xa, trời khô", "en": "Ga Hải Phòng, distant, dry"},
+      "brief": {"vi": "Ga Hải Phòng chiếm 15-35% chiều cao khung; thử chừa trời trên mái; không cần cân ngang máy; mọi giờ; trời khô.", "en": "Ga Hải Phòng fills 15-35% of frame height; try leaving sky above the roof; leveling is optional; any time; dry weather."},
       "size": "small", "level": false, "hours": "any", "weather": "kho", "zone": "K5"
     },
     {
       "id": "so.photos.m_nha_ken_sang", "legacyVenue": null, "subject": {"kind": "landmark", "ref": "nhaken"},
-      "title": {"vi": "Nhà Kèn đầu ngày", "en": "Nhà Kèn in the morning"},
-      "brief": {"vi": "Đặt Nhà Kèn ở giữa, chiếm 30-60% chiều cao khung; cân ngang máy; 06:00-07:00; mọi thời tiết.", "en": "Center Nhà Kèn at 30-60% of the frame height; keep the camera level; 06:00-07:00; any weather."},
+      "title": {"vi": "Nhà Kèn, khung vừa, sớm", "en": "Nhà Kèn, medium, morning"},
+      "brief": {"vi": "Nhà Kèn cao 30-60% khung; gợi ý nhìn qua hàng cột; cân ngang máy; 06:00-07:00; mọi thời tiết.", "en": "Nhà Kèn at 30-60% frame height; try a view through the columns; keep the camera level; 06:00-07:00; any weather."},
       "size": "medium", "level": true, "hours": "golden_am", "weather": "any", "zone": "K5"
     },
     {
       "id": "so.photos.m_luong_khanh_thien_rong", "legacyVenue": null, "subject": {"kind": "cong_trinh", "ref": "ct26"},
-      "title": {"vi": "Dãy phố trong khung gần", "en": "Lương Khánh Thiện up close"},
-      "brief": {"vi": "Đưa dãy phố Lương Khánh Thiện chiếm 55-90% chiều cao khung; không cần cân ngang máy; mọi giờ; mọi thời tiết.", "en": "Bring the Lương Khánh Thiện street row to 55-90% of the frame height; leveling is optional; any time; any weather."},
+      "title": {"vi": "Phố Lương Khánh Thiện, cận cảnh", "en": "Lương Khánh Thiện row, close"},
+      "brief": {"vi": "Thử nhìn theo hàng cửa: dãy phố Lương Khánh Thiện cao 55-90% khung; không cần cân ngang máy; mọi giờ; mọi thời tiết.", "en": "Try following the windows: Lương Khánh Thiện street row at 55-90% frame height; leveling is optional; any time; any weather."},
       "size": "large", "level": false, "hours": "any", "weather": "any", "zone": "K5"
     },
     {
       "id": "so.photos.m_hoang_dieu_ngay", "legacyVenue": null, "subject": {"kind": "cong_trinh", "ref": "ct29"},
-      "title": {"vi": "Cảng Hoàng Diệu ban ngày", "en": "Cảng Hoàng Diệu by day"},
-      "brief": {"vi": "Lấy Cảng Hoàng Diệu chiếm 30-60% chiều cao khung; cân ngang máy; ban ngày (06:00-18:00); mọi thời tiết.", "en": "Frame Cảng Hoàng Diệu at 30-60% of the frame height; keep the camera level; daytime (06:00-18:00); any weather."},
+      "title": {"vi": "Cảng Hoàng Diệu, khung vừa, ngày", "en": "Cảng Hoàng Diệu, medium, day"},
+      "brief": {"vi": "Cảng Hoàng Diệu cao 30-60% khung; thử ngắm dọc bờ cảng; cân ngang máy; ban ngày (06:00-18:00); mọi thời tiết.", "en": "Cảng Hoàng Diệu at 30-60% frame height; try a view along the waterfront; keep the camera level; daytime (06:00-18:00); any weather."},
       "size": "medium", "level": true, "hours": "day", "weather": "any", "zone": "K6"
     },
     {
       "id": "so.photos.m_cau_cang_dem", "legacyVenue": null, "subject": {"kind": "cong_trinh", "ref": "ct30"},
-      "title": {"vi": "Cầu cảng trong đêm", "en": "The Cảng Hoàng Diệu quay at night"},
-      "brief": {"vi": "Chụp cầu cảng Hoàng Diệu chiếm 15-35% chiều cao khung; cân ngang máy; ban đêm (18:00-06:00); mọi thời tiết.", "en": "Frame the Cảng Hoàng Diệu quay at 15-35% of the frame height; keep the camera level; night (18:00-06:00); any weather."},
+      "title": {"vi": "Cầu cảng Hoàng Diệu, khung xa, đêm", "en": "Hoàng Diệu quay, distant, night"},
+      "brief": {"vi": "Cầu cảng Hoàng Diệu cao 15-35% khung; thử lấy nền nước tối; cân ngang máy; ban đêm (18:00-06:00); mọi thời tiết.", "en": "Cảng Hoàng Diệu quay at 15-35% frame height; try a dark-water backdrop; keep the camera level; night (18:00-06:00); any weather."},
       "size": "small", "level": true, "hours": "night", "weather": "any", "zone": "K6"
     },
     {
       "id": "so.photos.m_kho_bai_mua", "legacyVenue": null, "subject": {"kind": "cong_trinh", "ref": "ct31"},
-      "title": {"vi": "Kho bãi ngày mưa", "en": "Cảng Hoàng Diệu warehouses"},
-      "brief": {"vi": "Lấy kho bãi Cảng Hoàng Diệu chiếm 30-60% chiều cao khung; không cần cân ngang máy; mọi giờ; trời mưa.", "en": "Frame the Cảng Hoàng Diệu warehouses at 30-60% of the frame height; leveling is optional; any time; rain."},
+      "title": {"vi": "Kho Cảng Hoàng Diệu, khung vừa, mưa", "en": "Hoàng Diệu warehouses, medium, rain"},
+      "brief": {"vi": "Kho bãi Cảng Hoàng Diệu cao 30-60% khung; thử ngắm dãy mái; không cần cân ngang máy; mọi giờ; trời mưa.", "en": "Cảng Hoàng Diệu warehouses at 30-60% frame height; try a roofline view; leveling is optional; any time; rain."},
       "size": "medium", "level": false, "hours": "any", "weather": "mua", "zone": "K6"
     },
     {
       "id": "so.photos.m_cong_cang_sang", "legacyVenue": null, "subject": {"kind": "cong_trinh", "ref": "ct32"},
-      "title": {"vi": "Cổng cảng đầu ngày", "en": "Cảng Hoàng Diệu gate early"},
-      "brief": {"vi": "Đưa cổng cảng Hoàng Diệu chiếm 55-90% chiều cao khung; cân ngang máy; 06:00-07:00; trời khô.", "en": "Bring the Cảng Hoàng Diệu gate to 55-90% of the frame height; keep the camera level; 06:00-07:00; dry weather."},
+      "title": {"vi": "Cổng Cảng Hoàng Diệu, cận cảnh, sớm", "en": "Hoàng Diệu gate, close, morning"},
+      "brief": {"vi": "Thử nhìn theo lối vào: cổng cảng Hoàng Diệu cao 55-90% khung; cân ngang máy; 06:00-07:00; trời khô.", "en": "Try a view along the approach: Cảng Hoàng Diệu gate at 55-90% frame height; keep the camera level; 06:00-07:00; dry weather."},
       "size": "large", "level": true, "hours": "golden_am", "weather": "kho", "zone": "K6"
     },
     {
       "id": "so.photos.m_cang_rong", "legacyVenue": null, "subject": {"kind": "landmark", "ref": "port"},
-      "title": {"vi": "Một khoảng quanh cảng", "en": "Space around Cảng Hoàng Diệu"},
-      "brief": {"vi": "Đặt Cảng Hoàng Diệu hơi lệch phải, chiếm 15-35% chiều cao khung; không cần cân ngang máy; mọi giờ; mọi thời tiết.", "en": "Place Cảng Hoàng Diệu slightly right at 15-35% of the frame height; leveling is optional; any time; any weather."},
+      "title": {"vi": "Cảng Hoàng Diệu, khung xa", "en": "Cảng Hoàng Diệu, distant"},
+      "brief": {"vi": "Cảng Hoàng Diệu chiếm 15-35% chiều cao khung; thử lấy khoảng sông làm nền; không cần cân ngang máy; mọi giờ; mọi thời tiết.", "en": "Cảng Hoàng Diệu fills 15-35% of frame height; try a river backdrop; leveling is optional; any time; any weather."},
       "size": "small", "level": false, "hours": "any", "weather": "any", "zone": "K6"
     },
     {
       "id": "so.photos.m_cau_cang_chieu", "legacyVenue": null, "subject": {"kind": "cong_trinh", "ref": "ct30"},
-      "title": {"vi": "Cầu cảng cuối chiều", "en": "Cảng Hoàng Diệu quay late"},
-      "brief": {"vi": "Đưa cầu cảng Hoàng Diệu chiếm 55-90% chiều cao khung; cân ngang máy; 17:00-18:00; mọi thời tiết.", "en": "Bring the Cảng Hoàng Diệu quay to 55-90% of the frame height; keep the camera level; 17:00-18:00; any weather."},
+      "title": {"vi": "Cầu cảng Hoàng Diệu, cận cảnh, chiều", "en": "Hoàng Diệu quay, close, dusk"},
+      "brief": {"vi": "Cầu cảng Hoàng Diệu cao 55-90% khung; gợi ý nhìn dọc mép bến; cân ngang máy; 17:00-18:00; mọi thời tiết.", "en": "Cảng Hoàng Diệu quay at 55-90% frame height; try following the quay edge; keep the camera level; 17:00-18:00; any weather."},
       "size": "large", "level": true, "hours": "golden_pm", "weather": "any", "zone": "K6"
     },
     {
       "id": "so.photos.m_hang_kenh_ngay", "legacyVenue": null, "subject": {"kind": "cong_trinh", "ref": "ct33"},
-      "title": {"vi": "Đình Hàng Kênh ban ngày", "en": "Đình Hàng Kênh by day"},
-      "brief": {"vi": "Chụp Đình Hàng Kênh chiếm 30-60% chiều cao khung; cân ngang máy; ban ngày (06:00-18:00); mọi thời tiết.", "en": "Frame Đình Hàng Kênh at 30-60% of the frame height; keep the camera level; daytime (06:00-18:00); any weather."},
+      "title": {"vi": "Đình Hàng Kênh, khung vừa, ngày", "en": "Đình Hàng Kênh, medium, day"},
+      "brief": {"vi": "Thử ngắm mái từ sân: Đình Hàng Kênh cao 30-60% khung; cân ngang máy; ban ngày (06:00-18:00); mọi thời tiết.", "en": "Try a roof view from the courtyard: Đình Hàng Kênh at 30-60% frame height; keep the camera level; daytime (06:00-18:00); any weather."},
       "size": "medium", "level": true, "hours": "day", "weather": "any", "zone": "K7"
     },
     {
       "id": "so.photos.m_chua_du_hang_mua", "legacyVenue": null, "subject": {"kind": "cong_trinh", "ref": "ct34"},
-      "title": {"vi": "Chùa Dư Hàng ngày mưa", "en": "Chùa Dư Hàng in the rain"},
-      "brief": {"vi": "Chụp chính điện Chùa Dư Hàng chiếm 15-35% chiều cao khung; không cần cân ngang máy; mọi giờ; trời mưa.", "en": "Frame the main hall of Chùa Dư Hàng at 15-35% of the frame height; leveling is optional; any time; rain."},
+      "title": {"vi": "Chính điện Dư Hàng, khung xa, mưa", "en": "Dư Hàng main hall, distant, rain"},
+      "brief": {"vi": "Thử lùi ra sân: chính điện Chùa Dư Hàng chiếm 15-35% chiều cao khung; không cần cân ngang máy; mọi giờ; trời mưa.", "en": "Try stepping back into the courtyard: Chùa Dư Hàng main hall fills 15-35% of frame height; leveling is optional; any time; rain."},
       "size": "small", "level": false, "hours": "any", "weather": "mua", "zone": "K7"
     },
     {
       "id": "so.photos.m_cong_dinh_dem", "legacyVenue": null, "subject": {"kind": "cong_trinh", "ref": "ct35"},
-      "title": {"vi": "Cổng đình trong đêm", "en": "The Đình Hàng Kênh gate at night"},
-      "brief": {"vi": "Lấy Cổng Đình Hàng Kênh chiếm 30-60% chiều cao khung; cân ngang máy; ban đêm (18:00-06:00); mọi thời tiết.", "en": "Frame the Đình Hàng Kênh gate at 30-60% of the frame height; keep the camera level; night (18:00-06:00); any weather."},
+      "title": {"vi": "Cổng Đình Hàng Kênh, khung vừa, đêm", "en": "Hàng Kênh gate, medium, night"},
+      "brief": {"vi": "Cổng Đình Hàng Kênh cao 30-60% khung; thử lấy nền trời đêm; cân ngang máy; ban đêm (18:00-06:00); mọi thời tiết.", "en": "Đình Hàng Kênh gate at 30-60% frame height; try a night-sky backdrop; keep the camera level; night (18:00-06:00); any weather."},
       "size": "medium", "level": true, "hours": "night", "weather": "any", "zone": "K7"
     },
     {
       "id": "so.photos.m_cong_chua_sang", "legacyVenue": null, "subject": {"kind": "cong_trinh", "ref": "ct36"},
-      "title": {"vi": "Cổng chùa đầu ngày", "en": "The Chùa Dư Hàng gate in the morning"},
-      "brief": {"vi": "Đưa Cổng Chùa Dư Hàng chiếm 55-90% chiều cao khung; cân ngang máy; 06:00-07:00; trời khô.", "en": "Bring the Chùa Dư Hàng gate to 55-90% of the frame height; keep the camera level; 06:00-07:00; dry weather."},
+      "title": {"vi": "Cổng Chùa Dư Hàng, cận cảnh, sớm", "en": "Dư Hàng gate, close, morning"},
+      "brief": {"vi": "Cổng Chùa Dư Hàng cao 55-90% khung; gợi ý ngắm vòm cổng; cân ngang máy; 06:00-07:00; trời khô.", "en": "Chùa Dư Hàng gate at 55-90% frame height; try following the gateway arch; keep the camera level; 06:00-07:00; dry weather."},
       "size": "large", "level": true, "hours": "golden_am", "weather": "kho", "zone": "K7"
     },
     {
       "id": "so.photos.m_dinh_hang_kenh_xa", "legacyVenue": null, "subject": {"kind": "landmark", "ref": "dinhhk"},
-      "title": {"vi": "Khoảng rộng quanh đình", "en": "Space around Đình Hàng Kênh"},
-      "brief": {"vi": "Chừa khoảng quanh Đình Hàng Kênh, chiếm 15-35% chiều cao khung; không cần cân ngang máy; ban ngày (06:00-18:00); trời khô.", "en": "Leave space around Đình Hàng Kênh at 15-35% of the frame height; leveling is optional; daytime (06:00-18:00); dry weather."},
+      "title": {"vi": "Đình Hàng Kênh, khung xa, ngày", "en": "Đình Hàng Kênh, distant, day"},
+      "brief": {"vi": "Đình Hàng Kênh cao 15-35% khung; thử lấy sân làm nền; không cần cân ngang máy; ban ngày (06:00-18:00); trời khô.", "en": "Đình Hàng Kênh at 15-35% frame height; try a courtyard backdrop; leveling is optional; daytime (06:00-18:00); dry weather."},
       "size": "small", "level": false, "hours": "day", "weather": "kho", "zone": "K7"
     },
     {
       "id": "so.photos.m_chua_du_hang_chieu", "legacyVenue": null, "subject": {"kind": "landmark", "ref": "chuahang"},
-      "title": {"vi": "Chùa Dư Hàng cuối chiều", "en": "Chùa Dư Hàng in late afternoon"},
-      "brief": {"vi": "Đặt Chùa Dư Hàng hơi lệch phải, chiếm 30-60% chiều cao khung; cân ngang máy; 17:00-18:00; mọi thời tiết.", "en": "Place Chùa Dư Hàng slightly right at 30-60% of the frame height; keep the camera level; 17:00-18:00; any weather."},
+      "title": {"vi": "Chùa Dư Hàng, khung vừa, chiều", "en": "Chùa Dư Hàng, medium, dusk"},
+      "brief": {"vi": "Thử ngắm mái qua sân: Chùa Dư Hàng cao 30-60% khung; cân ngang máy; 17:00-18:00; mọi thời tiết.", "en": "Try a roof view across the courtyard: Chùa Dư Hàng at 30-60% frame height; keep the camera level; 17:00-18:00; any weather."},
       "size": "medium", "level": true, "hours": "golden_pm", "weather": "any", "zone": "K7"
     },
     {
       "id": "so.photos.m_cong_dinh_rong", "legacyVenue": null, "subject": {"kind": "cong_trinh", "ref": "ct35"},
-      "title": {"vi": "Cổng đình trong khung gần", "en": "Đình Hàng Kênh gate up close"},
-      "brief": {"vi": "Đưa Cổng Đình Hàng Kênh chiếm 55-90% chiều cao khung; không cần cân ngang máy; mọi giờ; mọi thời tiết.", "en": "Bring the Đình Hàng Kênh gate to 55-90% of the frame height; leveling is optional; any time; any weather."},
+      "title": {"vi": "Cổng Đình Hàng Kênh, cận cảnh", "en": "Hàng Kênh gate, close"},
+      "brief": {"vi": "Cổng Đình Hàng Kênh chiếm 55-90% chiều cao khung; thử ngắm đường mái; không cần cân ngang máy; mọi giờ; mọi thời tiết.", "en": "Đình Hàng Kênh gate fills 55-90% of frame height; try following the roofline; leveling is optional; any time; any weather."},
       "size": "large", "level": false, "hours": "any", "weather": "any", "zone": "K7"
     },
     {
       "id": "so.photos.m_viet_tiep_ngay", "legacyVenue": null, "subject": {"kind": "cong_trinh", "ref": "ct37"},
-      "title": {"vi": "Việt Tiệp ban ngày", "en": "Bệnh viện Việt Tiệp by day"},
-      "brief": {"vi": "Chụp bệnh viện Việt Tiệp chiếm 30-60% chiều cao khung; cân ngang máy; ban ngày (06:00-18:00); mọi thời tiết.", "en": "Frame Bệnh viện Việt Tiệp at 30-60% of the frame height; keep the camera level; daytime (06:00-18:00); any weather."},
+      "title": {"vi": "BV Việt Tiệp, khung vừa, ngày", "en": "Việt Tiệp hospital, medium, day"},
+      "brief": {"vi": "Bệnh viện Việt Tiệp cao 30-60% khung; thử nhìn dọc dãy nhà; cân ngang máy; ban ngày (06:00-18:00); mọi thời tiết.", "en": "Bệnh viện Việt Tiệp at 30-60% frame height; try a view along the buildings; keep the camera level; daytime (06:00-18:00); any weather."},
       "size": "medium", "level": true, "hours": "day", "weather": "any", "zone": "K8"
     },
     {
       "id": "so.photos.m_cong_benh_vien_mua", "legacyVenue": null, "subject": {"kind": "cong_trinh", "ref": "ct38"},
-      "title": {"vi": "Cổng bệnh viện ngày mưa", "en": "Bệnh viện Việt Tiệp gate in rain"},
-      "brief": {"vi": "Đặt cổng bệnh viện Việt Tiệp hơi lệch trái, chiếm 15-35% chiều cao khung; cân ngang máy; mọi giờ; trời mưa.", "en": "Place the Bệnh viện Việt Tiệp gate slightly left at 15-35% of the frame height; keep the camera level; any time; rain."},
+      "title": {"vi": "Cổng BV Việt Tiệp, khung xa, mưa", "en": "Việt Tiệp gate, distant, rain"},
+      "brief": {"vi": "Cổng bệnh viện Việt Tiệp cao 15-35% khung; thử lấy lối vào; cân ngang máy; mọi giờ; trời mưa.", "en": "Bệnh viện Việt Tiệp gate at 15-35% frame height; try including the approach; keep the camera level; any time; rain."},
       "size": "small", "level": true, "hours": "any", "weather": "mua", "zone": "K8"
     },
     {
       "id": "so.photos.m_pho_nha_thuong_dem", "legacyVenue": null, "subject": {"kind": "cong_trinh", "ref": "ct39"},
-      "title": {"vi": "Dãy phố Nhà Thương trong đêm", "en": "The Nhà Thương street row at night"},
-      "brief": {"vi": "Chụp dãy phố Nhà Thương chiếm 30-60% chiều cao khung; không cần cân ngang máy; ban đêm (18:00-06:00); mọi thời tiết.", "en": "Frame the Nhà Thương street row at 30-60% of the frame height; leveling is optional; night (18:00-06:00); any weather."},
+      "title": {"vi": "Phố Nhà Thương, khung vừa, đêm", "en": "Nhà Thương row, medium, night"},
+      "brief": {"vi": "Dãy phố Nhà Thương cao 30-60% khung; thử lấy nền trời đêm; không cần cân ngang máy; ban đêm (18:00-06:00); mọi thời tiết.", "en": "Nhà Thương street row at 30-60% frame height; try a night-sky backdrop; leveling is optional; night (18:00-06:00); any weather."},
       "size": "medium", "level": false, "hours": "night", "weather": "any", "zone": "K8"
     },
     {
       "id": "so.photos.m_day_nha_benh_vien_sang", "legacyVenue": null, "subject": {"kind": "cong_trinh", "ref": "ct40"},
-      "title": {"vi": "Dãy nhà Việt Tiệp đầu ngày", "en": "Bệnh viện Việt Tiệp buildings"},
-      "brief": {"vi": "Đưa dãy nhà bệnh viện Việt Tiệp chiếm 55-90% chiều cao khung; cân ngang máy; 06:00-07:00; trời khô.", "en": "Bring the Bệnh viện Việt Tiệp building row to 55-90% of the frame height; keep the camera level; 06:00-07:00; dry weather."},
+      "title": {"vi": "Dãy nhà BV Việt Tiệp, cận cảnh, sớm", "en": "Việt Tiệp wards, close, morning"},
+      "brief": {"vi": "Dãy nhà bệnh viện Việt Tiệp cao 55-90% khung; thử ngắm hàng cửa; cân ngang máy; 06:00-07:00; trời khô.", "en": "Bệnh viện Việt Tiệp buildings at 55-90% frame height; try following the windows; keep the camera level; 06:00-07:00; dry weather."},
       "size": "large", "level": true, "hours": "golden_am", "weather": "kho", "zone": "K8"
     },
     {
       "id": "so.photos.m_viet_tiep_chieu", "legacyVenue": null, "subject": {"kind": "landmark", "ref": "bvviettiep"},
-      "title": {"vi": "Việt Tiệp cuối chiều", "en": "Bệnh viện Việt Tiệp in late afternoon"},
-      "brief": {"vi": "Chụp bệnh viện Việt Tiệp chiếm 15-35% chiều cao khung; cân ngang máy; 17:00-18:00; mọi thời tiết.", "en": "Frame Bệnh viện Việt Tiệp at 15-35% of the frame height; keep the camera level; 17:00-18:00; any weather."},
+      "title": {"vi": "BV Việt Tiệp, khung xa, chiều", "en": "Việt Tiệp hospital, distant, dusk"},
+      "brief": {"vi": "Thử lùi để thấy dãy mái: bệnh viện Việt Tiệp cao 15-35% khung; cân ngang máy; 17:00-18:00; mọi thời tiết.", "en": "Try stepping back for the roofline: Bệnh viện Việt Tiệp at 15-35% frame height; keep the camera level; 17:00-18:00; any weather."},
       "size": "small", "level": true, "hours": "golden_pm", "weather": "any", "zone": "K8"
     },
     {
       "id": "so.photos.m_pho_nha_thuong_rong", "legacyVenue": null, "subject": {"kind": "cong_trinh", "ref": "ct39"},
-      "title": {"vi": "Dãy phố Nhà Thương gần hơn", "en": "Nhà Thương street row up close"},
-      "brief": {"vi": "Đưa dãy phố Nhà Thương chiếm 55-90% chiều cao khung; không cần cân ngang máy; ban ngày (06:00-18:00); mọi thời tiết.", "en": "Bring the Nhà Thương street row to 55-90% of the frame height; leveling is optional; daytime (06:00-18:00); any weather."},
+      "title": {"vi": "Phố Nhà Thương, cận cảnh, ngày", "en": "Nhà Thương row, close, day"},
+      "brief": {"vi": "Dãy phố Nhà Thương cao 55-90% khung; thử ngắm hàng cửa; không cần cân ngang máy; ban ngày (06:00-18:00); mọi thời tiết.", "en": "Nhà Thương street row at 55-90% frame height; try following the windows; leveling is optional; daytime (06:00-18:00); any weather."},
       "size": "large", "level": false, "hours": "day", "weather": "any", "zone": "K8"
     },
     {
       "id": "so.photos.m_viet_tiep_mua", "legacyVenue": null, "subject": {"kind": "cong_trinh", "ref": "ct37"},
-      "title": {"vi": "Việt Tiệp ngày mưa", "en": "Bệnh viện Việt Tiệp in the rain"},
-      "brief": {"vi": "Chừa khoảng quanh bệnh viện Việt Tiệp, chiếm 15-35% chiều cao khung; cân ngang máy; ban ngày (06:00-18:00); trời mưa.", "en": "Leave space around Bệnh viện Việt Tiệp at 15-35% of the frame height; keep the camera level; daytime (06:00-18:00); rain."},
+      "title": {"vi": "BV Việt Tiệp, khung xa, mưa", "en": "Việt Tiệp hospital, distant, rain"},
+      "brief": {"vi": "Bệnh viện Việt Tiệp chiếm 15-35% chiều cao khung; thử lấy dãy mái; cân ngang máy; ban ngày (06:00-18:00); trời mưa.", "en": "Bệnh viện Việt Tiệp fills 15-35% of frame height; try a roofline view; keep the camera level; daytime (06:00-18:00); rain."},
       "size": "small", "level": true, "hours": "day", "weather": "mua", "zone": "K8"
     },
     {
       "id": "so.photos.m_cong_benh_vien_rong", "legacyVenue": null, "subject": {"kind": "cong_trinh", "ref": "ct38"},
-      "title": {"vi": "Cổng Việt Tiệp trong khung gần", "en": "Bệnh viện Việt Tiệp gate up close"},
-      "brief": {"vi": "Đưa cổng bệnh viện Việt Tiệp chiếm 55-90% chiều cao khung; không cần cân ngang máy; mọi giờ; trời khô.", "en": "Bring the Bệnh viện Việt Tiệp gate to 55-90% of the frame height; leveling is optional; any time; dry weather."},
+      "title": {"vi": "Cổng BV Việt Tiệp, cận cảnh, trời khô", "en": "Việt Tiệp gate, close, dry"},
+      "brief": {"vi": "Cổng bệnh viện Việt Tiệp cao 55-90% khung; thử nhìn từ lối vào; không cần cân ngang máy; mọi giờ; trời khô.", "en": "Bệnh viện Việt Tiệp gate at 55-90% frame height; try a view from the approach; leveling is optional; any time; dry weather."},
       "size": "large", "level": false, "hours": "any", "weather": "kho", "zone": "K8"
     }
   ]

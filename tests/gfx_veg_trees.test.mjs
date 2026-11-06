@@ -52,6 +52,6 @@ test('XB6 visible regroup data matches records, phase packing fits minimum WebGL
  const warn=console.warn;console.warn=()=>{};try{scene.onBeforeRender({capabilities:{isWebGL2:true},getRenderTarget:()=>null,getContext:()=>({getContextAttributes:()=>({antialias:false})})},scene,camera,null);}finally{console.warn=warn;}
  let sampled=0;for(const mesh of scene.children.filter(o=>o.name.startsWith('trees_'))){assert.ok(Object.keys(mesh.geometry.attributes).length+5<=16);
  const a=mesh.geometry.attributes.aSeason,inst=mesh.geometry.attributes.aInst;
- for(let k=0;k<mesh.count;k++){const x=mesh.instanceMatrix.array[k*16+12],r=handle.recs.find(r=>Math.abs(r.x-x)<.001);assert.ok(r);const c=handle.gfx2.season.channels(r.sp,handle.gfx2.state.hash(r));assert.ok(Math.abs(a.getX(k)-c.foliage)<1e-6);assert.ok(Math.abs(a.getW(k)-(r.sp===2?c.flower:c.red))<1e-6);assert.equal(Math.floor(inst.getZ(k)/8),r.sp);sampled++;}}
+ for(let k=0;k<mesh.count;k++){const x=mesh.instanceMatrix.array[k*16+12],r=handle.recs.find(r=>Math.abs(r.x-x)<.001);assert.ok(r);const c=handle.gfx2.season.channels(r.sp,handle.gfx2.state.hash(r));assert.ok(Math.abs(a.getX(k)-c.foliage)<1e-6);assert.ok(Math.abs(a.getW(k)-(r.sp===2?Math.min(.7,c.flower):c.red))<1e-6);assert.equal(Math.floor(inst.getZ(k)/8),r.sp);sampled++;}}
  assert.ok(sampled>5);
 });

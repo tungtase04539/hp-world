@@ -26,9 +26,9 @@ test('foods, recipe reference costs, fish slots, ownership and empty placements'
  for(const row of t.fish.rows){assert.ok(t.fish.waterKinds.includes(row.water),row.water);assert.ok(t.so_index.rows.some(r=>r.id===row.soId));if(row.legacy)assert.equal(row.price,FISH.find(r=>r.id===row.legacy).price);else assert.equal(row.catchRules,null);}
  assert.deepEqual(t.places.zones.map(z=>z.id),['K1','K2','K3','K4','K5','K6','K7','K8']);assert.equal(t.places.special[0].stallTarget,150);assert.equal(t.places.cartHotspotTarget,40);
  for(const row of [...t.places.zones,...t.places.special])assert.equal(row.pos,null);
- assert.deepEqual(t.places.cartHotspots,[]);assert.deepEqual(t.places.interiors,[]);assert.deepEqual(t.objects.positions,[]);assert.deepEqual(t.events.positions,[]);assert.deepEqual(t.events.variants,[]);
+ assert.deepEqual(t.places.cartHotspots,[]);assert.deepEqual(t.places.interiors,[]);
  assert.equal(t.events.rows.length,12);for(const r of t.events.rows)assert.equal(validateStreetEvent(r),true);
- assert.deepEqual(t.transit.routes.map(r=>r.id),['01','02','03']);for(const route of t.transit.routes){assert.equal(route.fare,7000);assert.equal(route.loop,true);assert.deepEqual(route.stops,[]);}assert.equal(t.transit.stopTarget,24);assert.equal(t.transit.ferry.fare,5000);assert.equal(t.transit.ferry.ownerReview,true);assert.deepEqual(t.transit.ferry.route,[]);
+ assert.deepEqual(t.transit.routes.map(r=>r.id),['01','02','03']);for(const route of t.transit.routes){assert.equal(route.fare,7000);assert.equal(route.loop,true);assert.ok(route.stops.length>0);}assert.equal(t.transit.stopTarget,24);assert.equal(t.transit.ferry.fare,5000);assert.equal(t.transit.ferry.ownerReview,true);assert.ok(t.transit.ferry.route.length>=2);
  const kinds=Object.fromEntries(t.objects.rows.map(r=>[r.id,r]));assert.equal(kinds.bench.targetCount,60);assert.equal(kinds.tea_stall.targetCount,30);assert.equal(kinds.vending.targetCount,20);assert.equal(kinds.fuel.targetCount,4);assert.equal(kinds.public_tap.targetCount,10);assert.equal(kinds.ward_board.targetCount,8);assert.equal(kinds.chess_table.additionalCount,2);assert.equal(kinds.court.additionalCount,1);
  for(const r of t.objects.rows)for(const ref of r.effects){let value=t;for(const p of ref.split('.'))value=value[p];assert.notEqual(value,undefined,ref);}
 });
