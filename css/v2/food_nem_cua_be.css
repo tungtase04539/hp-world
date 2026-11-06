@@ -1,0 +1,9 @@
+.food-nem-cua-be .food-hint {
+  display:flex;
+  background-image:linear-gradient(to right,currentColor calc(var(--food-cue-progress,0)*100%),transparent 0);
+  background-size:100% 3px; background-position:left bottom; background-repeat:no-repeat;
+}
+.food-nem-cua-be .food-hint:empty::after {
+  content:attr(data-food-instruction); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.food-nem-cua-be .food-work:focus-visible { outline-offset:-4px; }
