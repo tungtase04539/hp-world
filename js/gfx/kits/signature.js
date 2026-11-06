@@ -53,12 +53,13 @@ function frontagePairs(buildings){
 }
 export function relationships(buildings){
  const near=buildings.map(()=>new Set()),adj=buildings.map(()=>new Set());
- for(const [i,j]of candidatePairs(buildings,60,true)){const a=buildings[i],b=buildings[j],distance=Math.hypot(a.front[0]-b.front[0],a.front[1]-b.front[1]);if(a.streetKey!==b.streetKey)continue;
-  if(distance<=60){near[i].add(j);near[j].add(i);}
+ const wide=buildings.some(b=>b.strictNeighbour)?buildings.map(()=>new Set()):null;
+ for(const [i,j]of candidatePairs(buildings,60,true)){const a=buildings[i],b=buildings[j],distance=Math.hypot(a.front[0]-b.front[0],a.front[1]-b.front[1]);
+  if(distance<=60){if(wide){wide[i].add(j);wide[j].add(i);}if(a.streetKey===b.streetKey){near[i].add(j);near[j].add(i);}}
  }
  for(const [i,j]of frontagePairs(buildings)){const a=buildings[i],b=buildings[j];if(Math.hypot(a.front[0]-b.front[0],a.front[1]-b.front[1])<=(a.frontage+b.frontage)/2+2){adj[i].add(j);adj[j].add(i);}}
  for(const [i,j]of candidatePairs(buildings,.3)){if(adj[i].has(j))continue;const a=buildings[i],b=buildings[j];if(sharing(a.footprint,b.footprint)||sharing(b.footprint,a.footprint)){adj[i].add(j);adj[j].add(i);}}
- return {near,adj};
+ return {near,adj,...(wide?{wide}:{})};
 }
 const emptyResult=b=>({family:b.type.family,kit:b.type.kit,k:null,sig:null,forced:false,dist:99});
 export function assignPass1(buildings,kits,rel=relationships(buildings)){
@@ -87,11 +88,40 @@ export function assignPass1(buildings,kits,rel=relationships(buildings)){
  }return out;
 }
 export function finishAssignment(buildings,kits,initial,rel=relationships(buildings)){
- const out=initial.map(x=>({...x})),params=new Array(buildings.length),order=buildings.map((_,i)=>i).sort((i,j)=>compareId(buildings[i].id,buildings[j].id)),done=new Set();
+ const out=initial.map(x=>({...x})),params=new Array(buildings.length),tuples=rel.wide?new Array(buildings.length):null,order=buildings.map((_,i)=>i).sort((i,j)=>compareId(buildings[i].id,buildings[j].id)),done=new Set();
  const getP=i=>params[i]||(params[i]=variantOf(kits[out[i].kit],buildings[i].variantSeed,out[i].k,buildings[i].ctx));
  for(const i of order){const b=buildings[i];if(!b.type.kitted)continue;const kit=kits[out[i].kit],prev=[...new Set([...rel.near[i],...rel.adj[i]])].filter(j=>done.has(j));let k=typeof out[i].k==='number'?out[i].k+1:(kit.neighbour?.tries||12),p=getP(i),sig=out[i].sig;
-  while(prev.some(j=>out[j].sig===sig)){if(k>10000)throw Error('Variant space exhausted: '+b.id);p=variantOf(kit,b.variantSeed,k,b.ctx);sig=signature(kit,p);out[i].k=k++;out[i].forced=true;params[i]=p;}
-  out[i].sig=sig;const neighbours=[...rel.adj[i]].filter(j=>done.has(j));out[i].dist=neighbours.length?Math.min(...neighbours.map(j=>visualDistance(kit,p,getP(j)))):99;done.add(i);
+  // Keep the original pass when no strict building is present (notably core RB).
+  if(!rel.wide){
+   while(prev.some(j=>out[j].sig===sig)){if(k>10000)throw Error('Variant space exhausted: '+b.id);p=variantOf(kit,b.variantSeed,k,b.ctx);sig=signature(kit,p);out[i].k=k++;out[i].forced=true;params[i]=p;}
+   out[i].sig=sig;const neighbours=[...rel.adj[i]].filter(j=>done.has(j));out[i].dist=neighbours.length?Math.min(...neighbours.map(j=>visualDistance(kit,p,getP(j)))):99;done.add(i);continue;
+  }
+  // Strict path priority per house: (1) sig/G and tuple (W1) conflicts are always rerolled;
+  // (2) W2 (min visual distance to strict same-kit adjacent houses) is best-effort within kit.neighbour.tries.
+  // `best` keeps the largest distance to ALL same-kit adjacent houses (not only strict ones) when the budget runs out;
+  // `forced` is set only if the final k differs from the pass-1 k (initial).
+  const strictPair=j=>b.strictNeighbour||buildings[j].strictNeighbour;
+  const wide=[...rel.wide[i]].filter(j=>done.has(j)&&strictPair(j)&&out[j].kit===out[i].kit);
+  const neighbours=[...rel.adj[i]].filter(j=>done.has(j)),sameKit=neighbours.filter(j=>out[j].kit===out[i].kit),strictAdj=sameKit.filter(strictPair);
+  const tuple=p=>JSON.stringify(kit.neighbour.keys.map(key=>p[key]));
+  const conflict=(p,sig)=>{if(prev.some(j=>out[j].sig===sig))return true;if(!wide.length)return false;const key=tuple(p);return wide.some(j=>tuples[j]===key);};
+  while(conflict(p,sig)){if(k>10000)throw Error('Variant space exhausted: '+b.id);p=variantOf(kit,b.variantSeed,k,b.ctx);sig=signature(kit,p);out[i].k=k++;}
+  const distance=(p,ids)=>ids.length?Math.min(...ids.map(j=>visualDistance(kit,p,getP(j)))):99;
+  if(strictAdj.length&&distance(p,strictAdj)<kit.neighbour.minDistance){
+   let best={p,sig,k:out[i].k,d:distance(p,sameKit)};
+   // The mandatory rules always win. Optional draws have a finite budget;
+   // only clear draws compete, including the first clear draw above.
+   for(let tries=0;tries<kit.neighbour.tries&&k<=10000;tries++){
+    const nextK=k++,draw=variantOf(kit,b.variantSeed,nextK,b.ctx),nextSig=signature(kit,draw);if(conflict(draw,nextSig))continue;
+    const d=distance(draw,sameKit),candidate={p:draw,sig:nextSig,k:nextK,d};
+    if(distance(draw,strictAdj)>=kit.neighbour.minDistance){best=candidate;break;}
+    if(d>best.d||(d===best.d&&nextK<(typeof best.k==='number'?best.k:Infinity)))best=candidate;
+   }
+   p=best.p;sig=best.sig;out[i].k=best.k;
+  }
+  if(out[i].k!==initial[i].k)out[i].forced=true;
+  params[i]=p;tuples[i]=tuple(p);
+  out[i].sig=sig;out[i].dist=neighbours.length?Math.min(...neighbours.map(j=>visualDistance(kit,p,getP(j)))):99;done.add(i);
  }return out;
 }
 export function assign(buildings,kits){const rel=relationships(buildings);return finishAssignment(buildings,kits,assignPass1(buildings,kits,rel),rel);}
