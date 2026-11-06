@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "owner": "G9",
+  "status": "GDD §6.4/§7 + APPROACH_G5 §5.9 defaults; owner may change",
+  "tankKm": {
+    "motorbike": 120,
+    "ba_gac": 120,
+    "car": 300,
+    "small_truck": 300
+  },
+  "fuelRateKind": {
+    "motorbike": "motorbike",
+    "ba_gac": "motorbike",
+    "car": "car",
+    "small_truck": "small_truck"
+  },
+  "wearPerKm": 0.5,
+  "wearPerBump": 2,
+  "bumpMinSpeedMs": 4,
+  "repairPerPoint": 600,
+  "weakBelow": 30,
+  "stallBelow": 10,
+  "speedKey": {
+    "motorbike": "moto",
+    "ba_gac": "ba_gac",
+    "car": "car",
+    "small_truck": "small_truck"
+  },
+  "speedSlack": 1.2,
+  "firstReportWindowS": 600,
+  "maxReportWindowS": 3600,
+  "maxReportKm": 100,
+  "maxReportBumps": 50
+}

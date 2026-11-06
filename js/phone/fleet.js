@@ -40,11 +40,11 @@ async function client(ctx, params) {
       state: () => net.fleet(undefined, account), transact: body => net.fleet(body, account)};
   }
   if (!soloByGame.has(game)) soloByGame.set(game, (async () => {
-    const names = ['economy', 'fleet', 'shops', 'jobs'];
+    const names = ['economy', 'fleet', 'shops', 'jobs', 'fleet_running'];
     const entries = await Promise.all(names.map(async name => {
       const response = await fetch(new URL(`../../content/v2/${name}.json`, import.meta.url));
       if (!response.ok) throw Error('unavailable');
-      return [name, await response.json()];
+      return [name === 'fleet_running' ? 'running' : name, await response.json()];
     }));
     const tables = Object.fromEntries(entries);
     const {initSolo} = await import('../v2/solo/index.js');

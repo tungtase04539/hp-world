@@ -42,7 +42,8 @@ export function createSoloFleet({store, wallet, tables, now = Date.now, transpor
     }
     store.set('fleet.state', transition.state);
     const result = freezeData({ok: true, action: intent.action, requestId: intent.requestId, vehicleId: transition.vehicleId,
-      amount: transition.amount, state: fleetView(transition.state, tables, wallet.balance(), rank)});
+      amount: transition.amount, state: fleetView(transition.state, tables, wallet.balance(), rank),
+      ...Object.fromEntries(['use', 'fuel', 'repair'].filter(key => Object.hasOwn(transition, key)).map(key => [key, transition[key]]))});
     store.set(key, {intent, result});
     return result;
   });
