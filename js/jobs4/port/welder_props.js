@@ -21,6 +21,7 @@ export const createWelderProps=Object.freeze(({profile='T1',design=PORT_DESIGN,m
   if(g.index){const flat=g.toNonIndexed();g.dispose();g=flat;}
   if(rotation)g.rotateZ(rotation);g.translate(...position);colourGeometry(g,colours[colour]??colour,trim);
   const mask=new Float32Array(g.attributes.position.count);if(work)mask.fill(1);g.setAttribute('weldWork',new THREE.BufferAttribute(mask,1));
+  const plate=new Float32Array(g.attributes.position.count);if(colour==='wr.plate')plate.fill(1);g.setAttribute('weldPlate',new THREE.BufferAttribute(plate,1));
   const underside=new Float32Array(g.attributes.position.count);if(roof)for(let i=0;i<underside.length;i++)underside[i]=g.attributes.normal.getY(i)<-.99?1:0;
   g.setAttribute('weldRoof',new THREE.BufferAttribute(underside,1));
   const key=curtain&&!low?'curtain':'rig';if(!batches.has(key))batches.set(key,[]);batches.get(key).push(g);
@@ -74,12 +75,38 @@ export const createWelderProps=Object.freeze(({profile='T1',design=PORT_DESIGN,m
    if(offered&&offered.owned!==true){m=source.clone();ownM.add(m);}
    m.onBeforeCompile=(shader,renderer)=>{
     compile.call(m,shader,renderer);Object.assign(shader.uniforms,lightUniforms);
-    shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nattribute float weldWork;\nattribute float weldRoof;\nvarying float vWeldWork;\nvarying float vWeldRoof;\nvarying vec3 vWeldPosition;')
-     .replace('#include <begin_vertex>','#include <begin_vertex>\nvWeldWork = weldWork;\nvWeldRoof = weldRoof;\nvWeldPosition = position;');
-    shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nuniform float hpWeldNight;\nuniform float hpWeldArc;\nuniform vec3 hpWeldTip;\nvarying float vWeldWork;\nvarying float vWeldRoof;\nvarying vec3 vWeldPosition;')
-     .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\nfloat weldPool = 1.0 - smoothstep(0.03, 0.3, distance(vWeldPosition, hpWeldTip));\ntotalEmissiveRadiance += vWeldWork * vec3(1.0, 0.65, 0.32) * (0.2 * hpWeldNight + weldPool * hpWeldArc * (0.06 + 0.22 * hpWeldNight));\ntotalEmissiveRadiance += vWeldRoof * hpWeldNight * vec3(0.003, 0.006, 0.006);');
+    shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nattribute float weldWork;\nattribute float weldRoof;\nattribute float weldPlate;\nvarying float vWeldWork;\nvarying float vWeldRoof;\nvarying float vWeldPlate;\nvarying vec3 vWeldPosition;')
+     .replace('#include <begin_vertex>','#include <begin_vertex>\nvWeldWork = weldWork;\nvWeldRoof = weldRoof;\nvWeldPlate = weldPlate;\nvWeldPosition = position;');
+    shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>
+uniform float hpWeldNight;
+uniform float hpWeldArc;
+uniform vec3 hpWeldTip;
+varying float vWeldWork;
+varying float vWeldRoof;
+varying float vWeldPlate;
+varying vec3 vWeldPosition;
+// Original mill grain and short scratches in metres; no map or extra batch.
+float weldHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float weldGrain(vec2 p) {
+ vec2 cell = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+ return mix(mix(weldHash(cell), weldHash(cell + vec2(1.0, 0.0)), f.x),
+  mix(weldHash(cell + vec2(0.0, 1.0)), weldHash(cell + vec2(1.0)), f.x), f.y);
+}`)
+     .replace('#include <color_fragment>',`#include <color_fragment>
+vec2 steelUv = vWeldPosition.xz;
+float mill = weldGrain(steelUv * vec2(8.0, 72.0));
+float mottling = weldGrain(steelUv * 17.0);
+vec2 scratchUv = steelUv * vec2(5.0, 95.0);
+vec2 scratchCell = floor(scratchUv), scratchAt = fract(scratchUv);
+float scratchSeed = weldHash(scratchCell);
+float scratchAA = max(fwidth(scratchUv.y), 0.015);
+float scratch = (1.0 - smoothstep(0.035, 0.035 + scratchAA, abs(scratchAt.y - 0.5)))
+ * smoothstep(0.06, 0.16, scratchAt.x) * (1.0 - smoothstep(0.5, 0.92, scratchAt.x)) * step(0.7, scratchSeed);
+float steelFinish = mix(1.0, 0.68 + 0.28 * mill + 0.14 * mottling + 0.24 * scratch, vWeldPlate);
+diffuseColor.rgb *= steelFinish;`)
+     .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\nfloat weldPool = 1.0 - smoothstep(0.03, 0.3, distance(vWeldPosition, hpWeldTip));\ntotalEmissiveRadiance += vWeldWork * steelFinish * vec3(1.0, 0.65, 0.32) * (0.2 * hpWeldNight + weldPool * hpWeldArc * (0.06 + 0.22 * hpWeldNight));\ntotalEmissiveRadiance += vWeldRoof * hpWeldNight * vec3(0.003, 0.006, 0.006);');
    };
-   m.customProgramCacheKey=()=>cacheKey+':welder-worklight-v2';
+   m.customProgramCacheKey=()=>cacheKey+':welder-worklight-steel-v3';
   }
   const mesh=new THREE.Mesh(g,m);mesh.name=kind;root.add(mesh);
  }
