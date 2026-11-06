@@ -48,7 +48,7 @@ export const createRouteSheet = Object.freeze((host, { task, table, lang = 'vi',
   return Object.freeze({ root, reorder, suggest, get order() { return [...order]; }, lock() { locked = true; render(); }, dispose() { if (disposed) return; disposed = true; cleanups.splice(0).forEach(f => f()); root.remove(); } });
 });
 
-export const createRackPuzzle = Object.freeze((host, { task, validate, onLoad, lang = 'vi' } = {}) => {
+export const createRackPuzzle = Object.freeze((host, { task, validate, onLoad, onClose, lang = 'vi' } = {}) => {
   const doc = host.ownerDocument, root = doc.createElement('section'), en = lang === 'en', cleanups = [], layout = new Map();
   root.className = 'g5d-sheet g5d-rack';
   const add = (tag, text, parent = root) => { const el = doc.createElement(tag); el.textContent = text; parent.appendChild(el); return el; };
@@ -64,8 +64,10 @@ export const createRackPuzzle = Object.freeze((host, { task, validate, onLoad, l
     const b = add('button', '', grid); cells.push(b);
     listen(b, 'click', () => { layout.set(selected, { id: selected, row, col, rotated }); render(); });
   }
-  const load = add('button', en ? 'Tie the load' : 'Buộc hàng'); load.className = 'g5d-primary';
+  const footer = add('div', ''); footer.className = 'g5d-sheet-footer';
+  const load = add('button', en ? 'Tie the load' : 'Buộc hàng', footer); load.className = 'g5d-primary';
   listen(load, 'click', () => { const ordered = task.rack.pieces.map(p => layout.get(p.id)).filter(Boolean), result = validate(task.rack, ordered); if (result.ok) onLoad?.(result.strapId); else feedback.textContent = en ? 'Parcels overlap or extend past the rack' : 'Kiện chồng nhau hoặc tràn khỏi giá'; });
+  if (onClose) { const close = add('button', en ? 'Close' : 'Đóng', footer); listen(close, 'click', onClose); }
   function render() {
     cells.forEach((c, i) => { c.textContent = String(i + 1); });
     for (const [id, item] of layout) {

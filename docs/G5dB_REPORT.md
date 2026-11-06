@@ -142,3 +142,52 @@ I1 giữ production boot/runner/manifest/input arbitration/scene binding. G5g gi
 Self-review chi tiết64 mục tại `/work/evidence/g5dB/self_review.md`/json, mỗi mục PASS/FAIL kèm command và evidence. Giữ nguyên các FAIL, không gọi unresolved acceptance là PASS. Mã đã commit; không push.
 
 STATUS: PARTIAL: đã giao planner/plugins/mounts/gate props và test13/13; còn delivery calibration, physical cargo/port clearance, owner defaults, đầy đủ browser D3 và host integration; full brand gate còn lỗi nền.
+
+## Vòng sửa G5dBF (2026-11-06)
+
+Vòng sửa giữ nguyên 13 kiểm thử G5dB và chỉ chạm allowlist G5dB cùng báo cáo/knowledge. `jobs/G5dB.md` không có trong bản hộp; đã dùng primer và `/work/attach/G5d-in/APPROACH_G5.md`. Các kiểm thử G5dB cũ và 5 kiểm thử G5dBF mới chạy trong `tests/v2/g5d_acceptance.test.mjs`: **18/18 PASS, 0 skip, 0 fail**.
+
+### D2.19 — neo cảng trên mạng main
+
+`portAnchors()` chuyển từ road `885773483`/component `c18` sang road `174626770`, `Đường Lê Thánh Tông`, component `main`, nối tại đầu `[745,-894]`. Test chạy từ `pickup.cang_hoang_dieu` và `pickup.nha_hat_lon`, cho cả `tho` (`small_truck`) và `tho_ca` (`container_tractor`) tới gate, sáu bay, hai dock và loading; mọi route đều `ok:true`. Tọa độ task anchor để chủ dự án duyệt:
+
+| anchor | X | Z | road segment / t | component |
+| --- | ---: | ---: | --- | --- |
+| gate | 888.880 | -929.700 | 2 / 0.100000 | main |
+| bay1 | 921.700 | -941.250 | 2 / 0.250000 | main |
+| bay2 | 947.956 | -950.490 | 2 / 0.370000 | main |
+| bay3 | 974.212 | -959.730 | 2 / 0.490000 | main |
+| bay4 | 1000.468 | -968.970 | 2 / 0.610000 | main |
+| bay5 | 1026.724 | -978.210 | 2 / 0.730000 | main |
+| bay6 | 1052.980 | -987.450 | 2 / 0.850000 | main |
+| dock1 | 1169.800 | -1025.325 | 5 / 0.250000 | main |
+| dock2 | 1200.000 | -1035.975 | 5 / 0.750000 | main |
+| loading | 1311.000 | -1071.500 | 8 / 0.500000 | main |
+
+Đây là vị trí trên cạnh road hiện có, chỉ là task pose; chưa coi đây là khảo sát biên cảng, vật cản hoặc swept clearance trong world thật. JSON gốc ở `/work/evidence/g5dB/anchors.json`.
+
+### D1.6 và D2.21 — log cố định, baseline khóa
+
+Seed `42` tạo log `average` và `sloppy` qua `scoreLog` cho `giao_hang` ở cả ba hạng `hoc_viec`, `tho`, `tho_ca` và ba vai trò `tai_xe`, `chang_1`, `chang_2`; `xe_tai` có vai trò duy nhất `tai_xe` và cũng có đủ ba hạng. Tất cả log hợp lệ, replay lại bằng cùng task. Average là `1.010000`, `0.972500`, `0.995000` theo hạng giao hàng và `1.000000` ở cả ba hạng xe tải; sloppy là `0.800000` (sai số tối đa so với band `.8` dưới `0.001`). Các log gzip nằm trong `/work/evidence/g5dB/calibration/`.
+
+Test reorder dùng cùng task, giữ nguyên `windowS`, `plannedLengthM` và task JSON; `committedOrder` lấy từ log đảo thứ tự, efficiency giảm theo quãng đường thực và baseline đầu-cuối không bị tính lại. Đây là kiểm D2.21.
+
+### D2.18 — kích thước vật lý giá hàng
+
+`deliveryRules.physicalRackFit()` kiểm kích thước `[width, depth, height]` của D5 parcel với ô 3×3 và envelope D7, gồm parcel vừa, bulky, bao nặng 25 kg, thùng xe `small_truck`, xoay kiện, chiều cao vượt, envelope quá nhỏ và layout tràn ô. Test chứng minh `strapId` số nguyên một mình không đủ chứng nhận fit. D7 snapshot không có envelope rack authoritative cho `motorbike`; trường hợp đó trả `cargo_dimensions_required` khi thiếu kích thước, không đoán từ xe tải.
+
+### D2.20 và D3 — Chromium, ảnh cổng, bố cục
+
+`tools/qa/g5d_shots.mjs` dùng một phiên `/opt/box/game-shot.mjs` và một Chromium SwiftShader CPU. `/work/evidence/g5dB/shots_final/summary.json` có 36 case, 0 lỗi, 6 ca hoàn chỉnh (PC/portrait/landscape × giao hàng/xe tải), `valid:true`, `completed:true`, chất lượng `1.25`, camera được khôi phục. Lifecycle chạy 10 chu kỳ mount/dispose/remount cho mỗi job; `renderer.info.memory` baseline là `geometries:0, textures:1`, tài nguyên baseline gồm `geometries:0, materials:0, textures:0, ownedObjects:0`; mọi chu kỳ trả đúng baseline, `lifecycle.pass:true`, không có teleport trong summary. Fixture bắt đầu pose trước khi mount, không dùng teleport.
+
+Ảnh `pc|portrait|landscape-gate-{closed,open}.png` đều có booth, xe D7 kích thước `5.4 × 1.95 m`, barrier và cung quét; trạng thái đóng là `0°`, mở là `80°`. `layout_audit.json` ghi cho cả 36 case `buttonRectOverlaps:[]`, `buttonGapViolations:[]`, `buttonViewportClipping:[]`, `overflow:false`. Khi sheet mở, cụm T-DRIVE bị ẩn; sheet xếp hàng có nút Đóng; layout landscape 844×390 đặt hành động chính trong viewport. Bằng chứng phím/chạm và camera của cả sáu ca nằm trong `pc-*`, `portrait-*`, `landscape-*` và các `*-shift.json`.
+
+### Kiểm cuối và giới hạn
+
+- `node /work/attach/G5d-in/check_contracts.mjs requires|provides /work/repo`: 26/26 PASS.
+- `node tools/waterbfs.mjs`: 5/5 bến tới được, exit 0.
+- `git diff --check`: PASS.
+- Brand scan toàn repo vẫn exit 1 vì đúng finding nền `js/gfx/profile.js:4` (`iPhone`) ở base và candidate; không có changed hit hoặc stale allowlist. Đây là giới hạn ngoài allowlist.
+- Suite rộng đã chạy serial và đối chiếu theo tên trong `client_comparison.json`/`server_comparison.json`. Các lỗi G5d không thêm lỗi mới; suite nền còn lỗi timing/fixture ngoài phạm vi, gồm lỗi stock diag do thiếu `audit/herokit_keep_v1.json` ở cả base/final. SwiftShader chỉ chứng minh chức năng/ảnh và resource cleanup, không chứng minh FPS hoặc GPU thật.
+
+Self-review chi tiết: `/work/evidence/g5dB/self_review.md`. Do brand scan nền vẫn exit 1 và owner còn phải duyệt vị trí neo/clearance world thật, vòng này giữ **STATUS: PARTIAL**; toàn bộ mục kiểm thử và bằng chứng G5dBF đã PASS.

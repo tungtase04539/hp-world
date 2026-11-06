@@ -72,14 +72,14 @@ export const mountGiaoHang = Object.freeze((host, ports) => {
   const task = freezeData(structuredClone(ports.task)), table = freezeData(structuredClone(ports.table)), plugin = makeGiaoHangPlugin(table), capture = createTransportCapture({ ...ports, table }, task, plugin);
   const doc = host.ownerDocument, en = ports.lang === 'en', cleanups = [], gauge = doc.createElement('div'); gauge.className = 'g5d-parcels';
   let disposed = false, frame, scene, sheet, puzzle, order = task.stops.map(s => s.id), committed = false, count = 0, stimulus, visibleId = null, sheetOpen = false, tied = !task.bulky, settings = { ...ports.settings };
-  const closeSheet = () => { sheet?.dispose(); sheet = null; puzzle?.dispose(); puzzle = null; sheetOpen = false; };
+  const closeSheet = () => { sheet?.dispose(); sheet = null; puzzle?.dispose(); puzzle = null; sheetOpen = false; if (frame) frame.element.dataset.g5dSheet = 'false'; };
   function load(strapId) {
     const atMs = ports.clock.now(); if (capture.beat('tie', { strapId, action: 'tighten', order: [...order] }, stimulus ?? atMs)) { tied = true; committed = true; closeSheet(); stimulus = null; display(atMs); return true; } return false;
   }
-  function showRack() { closeSheet(); sheetOpen = true; stimulus = ports.clock.now(); puzzle = createRackPuzzle(host, { task, lang: ports.lang, validate: deliveryRules.validateRack, onLoad: load }); }
+  function showRack() { closeSheet(); sheetOpen = true; frame.element.dataset.g5dSheet = 'true'; stimulus = ports.clock.now(); puzzle = createRackPuzzle(host, { task, lang: ports.lang, validate: deliveryRules.validateRack, onLoad: load, onClose: closeSheet }); }
   function route() {
     if (sheetOpen) { closeSheet(); return; }
-    sheetOpen = true; sheet = createRouteSheet(host, { task, table, lang: ports.lang, onChange: next => { order = next; },
+    sheetOpen = true; frame.element.dataset.g5dSheet = 'true'; sheet = createRouteSheet(host, { task, table, lang: ports.lang, onChange: next => { order = next; },
       onStart: next => { order = next; closeSheet(); if (!tied) showRack(); }, onClose: closeSheet }); if (committed) sheet.lock();
   }
   function next(atMs) {

@@ -38,6 +38,27 @@ function validateRack(value, layout) {
   }
   return { ok: true, strapId: encodeRack(layout) };
 }
+// Dimensions are width/depth/height (D5); the caller supplies the actual
+// carrier's usable envelope in the same axes. Missing D7 motorbike rack data
+// must stay unknown, rather than certifying it from an unrelated truck bed.
+function physicalRackFit(value, layout, cargoM) {
+  if (!Array.isArray(cargoM) || cargoM.length !== 3 || !cargoM.every(n => finite(n) && n > 0)) return freezeData({ ok: false, code: 'cargo_dimensions_required' });
+  if (!validateRack(value, layout).ok) return freezeData({ ok: false, code: 'cargo_fit' });
+  const cellM = [cargoM[0] / 3, cargoM[1] / 3, cargoM[2]], parcels = [];
+  for (const item of layout) {
+    const p = value.pieces.find(p => p.id === item.id), dims = p.dims;
+    if (!Array.isArray(dims) || dims.length !== 3 || !dims.every(n => finite(n) && n > 0)) return freezeData({ ok: false, code: 'parcel_dimensions_required' });
+    const [width, depth, height] = item.rotated ? [dims[1], dims[0], dims[2]] : dims;
+    const rows = Math.ceil(depth / cellM[1] - 1e-9), cols = Math.ceil(width / cellM[0] - 1e-9);
+    const allocated = { rows: item.rotated ? p.cols : p.rows, cols: item.rotated ? p.rows : p.cols };
+    const availableM = [allocated.cols * cellM[0], allocated.rows * cellM[1], cellM[2]];
+    // A parcel must fit its own puzzle cells, even if adjacent cells are empty.
+    const fits = rows <= allocated.rows && cols <= allocated.cols &&
+      [width, depth, height].every((n, i) => n <= availableM[i] + 1e-9);
+    parcels.push({ id: p.id, sizeM: [width, depth, height], required: { rows, cols }, allocated, availableM, fits });
+  }
+  return freezeData({ ok: parcels.every(p => p.fits), cellM, cargoM: [...cargoM], parcels });
+}
 function decodeRack(id, task) {
   if (typeof id !== 'string' || !/^rack(?:\.[0-2][0-2][01]){3,6}$/.test(id)) return null;
   return id.split('.').slice(1).map((s, i) => ({ id: task.rack.pieces[i]?.id, row: +s[0], col: +s[1], rotated: s[2] === '1' }));
@@ -136,4 +157,5 @@ export const makeGiaoHangPlugin = ruleFunction(supplied => {
 
 export const deliveryRules = Object.freeze({ hotWord: Object.freeze(hotWord), windowGrade: Object.freeze(windowGrade),
   cracks: Object.freeze(cracks), efficiencyGrade: Object.freeze(efficiencyGrade),
+  physicalRackFit: Object.freeze(physicalRackFit),
   rack: Object.freeze((stops, table) => freezeData(rack(stops, table))), validateRack: Object.freeze((value, layout) => freezeData(validateRack(value, layout))) });

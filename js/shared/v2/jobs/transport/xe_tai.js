@@ -22,16 +22,18 @@ function accessAt(table, p) {
 // Exact source-edge placements, not a new port or road kit. The six bays and
 // two docks are task poses; the host displays overlays on existing geometry.
 function portAnchors(table, durationS) {
-  const road = table.roads.segments.find(r => r.id === 885773483);
+  // The Hoàng Diệu access corridor joins the main network at [745,-894].
+  // The former internal road 885773483 belonged to the isolated c18 component.
+  const road = table.roads.segments.find(r => r.id === 174626770);
   if (!road || !finite(durationS) || durationS <= 0) return null;
   const on = (id, segmentIndex, t, width) => {
     const a = road.points[segmentIndex], b = road.points[segmentIndex + 1], x = a[0] + (b[0] - a[0]) * t, z = a[1] + (b[1] - a[1]) * t;
     return { id, x, z, h: Math.atan2(b[0] - a[0], b[1] - a[1]), width,
       access: { roadId: road.id, segmentIndex, t, x, z, componentId: road.componentIds[segmentIndex], distanceM: 0 } };
   };
-  return { gate: on('gate', 2, .85, 6), bays: Array.from({ length: 6 }, (_, i) => on('bay' + (i + 1), 3, (i + 1) / 7, 3.2)),
-    docks: [on('dock1', 2, .25, 2.6), on('dock2', 2, .55, 2.6)], loading: { ...on('loading', 1, .5, 3.5), durationS },
-    placementSource: 'G5a roads 885773483; task anchors only; owner review required' };
+  return { gate: on('gate', 2, .1, 6), bays: Array.from({ length: 6 }, (_, i) => on('bay' + (i + 1), 2, .25 + i * .12, 3.2)),
+    docks: [on('dock1', 5, .25, 2.6), on('dock2', 5, .75, 2.6)], loading: { ...on('loading', 8, .5, 3.5), durationS },
+    placementSource: 'G5a road 174626770 / main; Hoang Dieu access corridor; task anchors only; owner review required' };
 }
 function replayTrailer(observations, task) {
   const initial = observations[0], hitch = PORT_DESIGN.vehicles.vehicles.container_tractor.hitch.fifthWheel;

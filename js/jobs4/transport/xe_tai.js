@@ -28,11 +28,11 @@ export const mountXeTai = Object.freeze((host, ports) => {
   function stamp() {
     if (phase !== 'gate' || !near(task.port.gate) || task.slip && Object.keys(task.slip.truth).some(f => answers.get(f) !== (task.slip.truth[f] === task.slip.shown[f]))) { errorWord = en ? 'Review the five fields' : 'Kiểm lại năm trường'; return false; }
     if (!capture.beat('stamp', {}, stimulus)) return false;
-    gateStampMs = ports.clock.now(); phase = 'hitch'; stimulus = gateStampMs; slip?.dispose(); slip = null; errorWord = ''; return true;
+    gateStampMs = ports.clock.now(); phase = 'hitch'; stimulus = gateStampMs; slip?.dispose(); slip = null; frame.element.dataset.g5dSheet = 'false'; errorWord = ''; return true;
   }
   function openSlip() {
     if (slip || phase !== 'gate' || !near(task.port.gate)) return false;
-    stimulus = ports.clock.now(); slip = createGateSlip(host, { task, lang: ports.lang, onAnswer: answer, onStamp: stamp, onClose: () => { slip?.dispose(); slip = null; } }); return true;
+    frame.element.dataset.g5dSheet = 'true'; stimulus = ports.clock.now(); slip = createGateSlip(host, { task, lang: ports.lang, onAnswer: answer, onStamp: stamp, onClose: () => { slip?.dispose(); slip = null; frame.element.dataset.g5dSheet = 'false'; } }); return true;
   }
   function primary() {
     if (disposed || capture.state.error || capture.state.completed || settings.chatOpen || settings.modalOpen || settings.focused === false || ports.isInputBlocked?.()) return false;
@@ -46,7 +46,9 @@ export const mountXeTai = Object.freeze((host, ports) => {
       const strapId = task.straps.find(s => !ties.has(s)); if (!strapId || !near(task.initialObservation) || !capture.beat('tie', { strapId, action: 'tighten' }, stimulus)) return false;
       ties.add(strapId); if (ties.size === task.straps.length) phase = 'drive'; stimulus = r.atMs; return true;
     }
-    if (phase === 'drive' && distance(capture.pose, task.parking) <= table.transportDetails.xe_tai.tolerances.craneStopM) return capture.finish();
+    const pose = capture.pose, hitchZ = PORT_DESIGN.vehicles.vehicles.container_tractor.hitch.fifthWheel[2];
+    const parkingPose = task.trailer ? { x: pose.x + hitchZ * Math.sin(pose.h), z: pose.z + hitchZ * Math.cos(pose.h) } : pose;
+    if (phase === 'drive' && distance(parkingPose, task.parking) <= table.transportDetails.xe_tai.tolerances.craneStopM) return capture.finish();
     return false;
   }
   function models() {

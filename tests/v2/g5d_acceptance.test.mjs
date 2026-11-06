@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
+import { gzipSync } from 'node:zlib';
 import { loadTables, replayLog, runTask, seededRandom } from './harness.mjs';
 import { scoreLog } from '../../js/shared/v2/jobs_api.js';
 import { telemetryMetrics, validateTransportEvents } from '../../js/shared/v2/jobs/transport/common.js';
@@ -373,4 +374,175 @@ test('G5d delivery rank calibration through scoreLog uses actual late/damaged/de
     const other = p.makeTask(42, rank, { ...ctx, role: 'chang_1' });
     assert.equal(p.score(sloppy, other).valid, false);
   }
+});
+
+test('G5dBF D2.19: main-network starts reach gate, six bays and docks for both truck ranks', async () => {
+  const m = await modules(), port = m.truckRules.portAnchors(detail, 8), plugin = m.makeXeTaiPlugin(detail);
+  const starts = detail.anchors.pickups.filter(p => ['pickup.cang_hoang_dieu', 'pickup.nha_hat_lon'].includes(p.id));
+  assert.equal(starts.length, 2);
+  for (const rank of ['tho', 'tho_ca']) for (const start of starts) {
+    const kind = rank === 'tho' ? 'small_truck' : 'container_tractor';
+    for (const target of [port.gate, ...port.bays, ...port.docks, port.loading]) {
+      assert.equal(target.access.componentId, 'main');
+      const route = m.planRoute(detail, start.access, target.access, { vehicleKind: kind });
+      assert.equal(route.ok, true, `${rank}:${start.id}:${target.id}:${route.code}`);
+      assert.deepEqual(route.points.at(-1), [target.x, target.z]);
+    }
+    const task = plugin.makeTask(42, rank, { jobs: tables.jobs, weather: { rain: false }, vehicle: { kind },
+      initialObservation: { atMs: 0, x: start.access.x, z: start.access.z, h: 0, v: 0 }, startAccess: start.access, loadingDurationS: 8 });
+    assert.equal(task.jobId, 'xe_tai', JSON.stringify(task)); assert.equal(task.route.ok, true);
+  }
+});
+
+// Fixed driving behaviour: one/two bumps, a wrong turn adding 60% of the
+// original route, and half/all handovers late. No score or task edits.
+function calibratedDeliveryLog(task, profile) {
+  const r = recorder(task), order = task.stops.map(s => s.id), speed = Math.min(task.vmax * .65, 8);
+  r.rest(2000);
+  if (task.bulky) { r.beat('tie', { strapId: task.rack.solutionId, action: 'tighten', order }); r.tel(); }
+  for (let n = 0; n < (profile === 'average' ? 1 : 2); n++) { r.beat('bump', { impactMps: 1 }); r.tel(); }
+  const firstLate = profile === 'average' ? Math.ceil(task.stops.length / 2) : 0;
+  for (const [i, s] of task.stops.entries()) {
+    if (i === firstLate) { const origin = r.z; r.drive(origin + task.plannedLengthM * .3, speed); r.drive(origin, speed); }
+    r.drive(s.door.z, speed);
+    r.rest((s.windowS[i >= firstLate ? 1 : 0] + (i >= firstLate ? 2 : 1)) * 1000);
+    r.beat('drop', { stopId: s.id, frontId: s.frontId, ...(!task.bulky && i === 0 ? { order } : {}) }); r.tel();
+  }
+  r.rest(task.minDurationS * 1000 + 2000);
+  return r.events;
+}
+
+test('G5dBF D1.6: fixed seed average/sloppy delivery logs calibrate all ranks and roles through scoreLog', async reporter => {
+  const m = await modules();
+  for (const rank of ['hoc_viec', 'tho', 'tho_ca']) for (const role of ['tai_xe', 'chang_1', 'chang_2']) {
+    const { t, ctx } = fixture(); ctx.role = role; ctx.vehicle.kind = rank === 'hoc_viec' ? 'bike' : 'motorbike';
+    const plugin = m.makeGiaoHangPlugin(t), task = plugin.makeTask(42, rank, ctx), original = JSON.stringify(task);
+    for (const [profile, expected] of [['average', 1], ['sloppy', .8]]) {
+      const log = calibratedDeliveryLog(task, profile), result = scoreLog(tables.jobs, plugin, log, task);
+      assert.equal(result.valid, true, `${rank}/${role}/${profile}: ${JSON.stringify(result)}`);
+      assert.ok(Math.abs(result.quality - expected) <= .03, `${rank}/${role}/${profile}: ${JSON.stringify(plugin.score(log, task))}`);
+      assert.deepEqual(result, replayLog(tables, plugin, task, log));
+      assert.deepEqual(log, calibratedDeliveryLog(task, profile));
+      assert.equal(JSON.stringify(task), original);
+      reporter.diagnostic(`${rank}/${role}/${profile}: quality=${result.quality.toFixed(6)}`);
+      if (process.env.G5D_EVIDENCE_DIR) {
+        fs.mkdirSync(process.env.G5D_EVIDENCE_DIR, { recursive: true });
+        fs.writeFileSync(`${process.env.G5D_EVIDENCE_DIR}/${rank}_${role}_${profile}.json.gz`,
+          gzipSync(JSON.stringify({ seed: 42, rank, role, profile, task, log, result, components: plugin.score(log, task).components })));
+      }
+    }
+  }
+  // xe_tai has one authoritative role (tai_xe); keep its rank profiles in
+  // the same fixed-seed evidence set instead of silently treating the truck
+  // scorer as covered by the delivery relay roles.
+  for (const rank of ['hoc_viec', 'tho', 'tho_ca']) {
+    const setup = await truckSetup(rank);
+    for (const [profile, expected] of [['average', 1], ['sloppy', .8]]) {
+      const fixtureTask = { ...clone(setup.task), parking: { ...setup.task.parking, x: profile === 'average' ? .5 : 2 } };
+      const log = stationaryTruck(fixtureTask, m, { corrections: rank === 'tho_ca' ? profile === 'average' ? 1 : 2 : 0, bump: profile === 'average' ? 1 : 2 });
+      const result = scoreLog(tables.jobs, setup.plugin, log, fixtureTask);
+      assert.equal(result.valid, true, `xe_tai/${rank}/${profile}: ${JSON.stringify(result)}`);
+      assert.ok(Math.abs(result.quality - expected) <= .03, `xe_tai/${rank}/${profile}: ${JSON.stringify(result)}`);
+      reporter.diagnostic(`xe_tai/${rank}/tai_xe/${profile}: quality=${result.quality.toFixed(6)}`);
+      if (process.env.G5D_EVIDENCE_DIR) fs.writeFileSync(`${process.env.G5D_EVIDENCE_DIR}/xe_tai_${rank}_tai_xe_${profile}.json.gz`,
+        gzipSync(JSON.stringify({ seed: 42, rank, role: 'tai_xe', profile, task: fixtureTask, log, result, components: setup.plugin.score(log, fixtureTask).components })));
+    }
+  }
+});
+
+test('G5dBF D3: truck finish uses the trailer parking anchor, with a complete mounted replay', async () => {
+  const { m, t, task } = await truckSetup('tho_ca'), s = dom();
+  const ui = m.mountXeTai(s.host, { ...s.ports, table: t, jobs: tables.jobs, task });
+  for (const e of stationaryTruck(task, m)) {
+    s.setTime(e.atMs);
+    if (e.kind === 'tel') { s.setPose(e.payload); ui.update(); }
+    else if (e.kind === 'slip') assert.equal(ui.answer(e.payload.field, e.payload.match), true);
+    else if (e.kind === 'stamp') assert.equal(ui.stamp(), true);
+    else if (e.kind === 'hitch') assert.equal(ui.primary(), true);
+  }
+  assert.equal(ui.state.phase, 'drive');
+  assert.equal(ui.primary(), true, 'tractor centre is 1.5m from the trailer parking anchor');
+  assert.equal(ui.state.completed, true); assert.equal(ui.score.valid, true);
+  ui.dispose(); assert.deepEqual(s.ownership, { camera: 0, controls: 0, scene: 0 });
+});
+
+test('G5dBF D2.21: reordered driving log retains locked windows and start-to-finish baseline', async () => {
+  const m = await modules();
+  for (const rank of ['hoc_viec', 'tho_ca']) {
+    const { t, ctx } = fixture(); ctx.vehicle.kind = rank === 'hoc_viec' ? 'bike' : 'motorbike';
+    const plugin = m.makeGiaoHangPlugin(t), task = plugin.makeTask(42, rank, ctx), before = JSON.stringify(task);
+    const order = task.stops.map(s => s.id).reverse(), r = recorder(task), windows = task.stops.map(s => [...s.windowS]);
+    const route = m.planRoute(t, { start: task.start, stops: task.stops, order, vehicleKind: task.vehicleKind });
+    assert.ok(route.distanceM > task.plannedLengthM);
+    r.rest(2000);
+    if (task.bulky) { r.beat('tie', { strapId: task.rack.solutionId, action: 'tighten', order }); r.tel(); }
+    for (const [i, id] of order.entries()) {
+      const s = task.stops.find(s => s.id === id); r.drive(s.door.z, Math.min(task.vmax * .65, 8));
+      r.rest((s.windowS[0] + 1) * 1000);
+      r.beat('drop', { stopId: id, frontId: s.frontId, ...(!task.bulky && i === 0 ? { order } : {}) }); r.tel();
+    }
+    r.rest(task.minDurationS * 1000 + 2000);
+    const result = plugin.score(r.events, task), metrics = telemetryMetrics(r.events, task, t).metrics;
+    assert.equal(scoreLog(tables.jobs, plugin, r.events, task).valid, true, JSON.stringify(result));
+    assert.deepEqual(result.committedOrder, order);
+    assert.equal(result.components.time, result.receipts.reduce((sum, e) => {
+      const s = task.stops.find(s => s.id === e.stopId); return sum + m.deliveryRules.windowGrade(e.atMs / 1000, s.windowS);
+    }, 0) / task.stops.length);
+    assert.equal(result.components.efficiency, m.deliveryRules.efficiencyGrade(metrics.distanceM / task.plannedLengthM, t));
+    assert.ok(result.components.efficiency < 1.25);
+    assert.deepEqual(task.stops.map(s => s.windowS), windows); assert.equal(JSON.stringify(task), before);
+    assert.deepEqual(metrics.finalPosition, task.stops[0].door);
+    const changed = clone(r.events); changed.findLast(e => e.kind === 'drop').payload.order = task.route.order;
+    assert.equal(plugin.score(changed, task).flags[0], 'order_inconsistent');
+  }
+});
+
+test('G5dBF D2.18: physical rack fit uses D5 parcels and D7 cargo envelopes, including oversize rejection', async () => {
+  const m = await modules(), { VEHICLE_KIT_DATA: d7 } = await import('../../js/v2/vehicle_kit_data.js');
+  const props = detail.transportDetails.giao_hang.props;
+  // D7 slot [X width, Y height, Z depth], reordered to D5 width/depth/height.
+  const slotXYZ = d7.vehicles.small_truck.sockets.cargoSlots[0].size, slot = [slotXYZ[0], slotXYZ[2], slotXYZ[1]];
+  const boxXYZ = d7.vehicles.small_truck.dims.cargoBox;
+  assert.ok(slotXYZ[0] * 2 <= boxXYZ[0] && slotXYZ[1] <= boxXYZ[1] && slotXYZ[2] <= boxXYZ[2]);
+  const cargo = [...slot];
+  const pieces = [{ id: 'bulky', rows: 3, cols: 2, dims: props.parcel_l.dims },
+    { id: 'heavy', rows: 3, cols: 3, dims: PORT_DESIGN.props.props.sack_25.dims },
+    { id: 'medium', rows: 2, cols: 2, dims: props.parcel_m.dims }];
+  const fit = m.deliveryRules.physicalRackFit({ pieces: [pieces[0]] }, [{ id: 'bulky', row: 0, col: 0, rotated: false }], cargo);
+  assert.equal(fit.ok, true); assert.deepEqual(fit.cellM, [slot[0] / 3, slot[1] / 3, slot[2]]);
+  assert.deepEqual(fit.parcels[0].required, { rows: 3, cols: 2 }); assert.ok(Object.isFrozen(fit.parcels));
+  const heavyFit = m.deliveryRules.physicalRackFit({ pieces: [pieces[1]] }, [{ id: 'heavy', row: 0, col: 0, rotated: false }], cargo);
+  assert.equal(heavyFit.ok, true); assert.deepEqual(heavyFit.parcels[0].required, { rows: 3, cols: 3 });
+  const mediumFit = m.deliveryRules.physicalRackFit({ pieces: [pieces[2]] }, [{ id: 'medium', row: 0, col: 0, rotated: false }], cargo);
+  assert.equal(mediumFit.ok, true); assert.deepEqual(mediumFit.parcels[0].required, { rows: 2, cols: 2 });
+  const underallocated = { ...pieces[0], rows: 2 };
+  assert.equal(m.deliveryRules.physicalRackFit({ pieces: [underallocated] }, [{ id: 'bulky', row: 0, col: 0, rotated: false }], cargo).ok, false,
+    'a 2x2 claim cannot borrow an unallocated third row');
+  const rotated = m.deliveryRules.physicalRackFit({ pieces: [pieces[0]] }, [{ id: 'bulky', row: 0, col: 0, rotated: true }], cargo);
+  assert.equal(rotated.ok, false, 'rotation also rotates dimensions and cannot exceed cargo depth');
+  const tooSmall = [0.6, 0.8, 0.58];
+  assert.equal(m.deliveryRules.physicalRackFit({ pieces: [pieces[1]] }, [{ id: 'heavy', row: 0, col: 0, rotated: false }], tooSmall).ok, false,
+    'integer strapId alone must not certify a 0.90m sack in a 0.20m cell');
+  const box = props.delivery_box.dims;
+  assert.equal(m.deliveryRules.physicalRackFit({ pieces: [pieces[0]] }, [{ id: 'bulky', row: 0, col: 0, rotated: false }], box).ok, false);
+  const tall = clone(pieces); tall[2].dims = [.4, .3, slot[2] + .01];
+  assert.equal(m.deliveryRules.physicalRackFit({ pieces: [tall[2]] }, [{ id: 'medium', row: 0, col: 0, rotated: false }], cargo).ok, false);
+  const cargoBox = [boxXYZ[0], boxXYZ[2], boxXYZ[1]], combined = clone(pieces);
+  Object.assign(combined[0], { rows: 2, cols: 2 });
+  Object.assign(combined[1], { rows: 1, cols: 2 });
+  Object.assign(combined[2], { rows: 1, cols: 1 });
+  const packed = [{ id: 'bulky', row: 0, col: 0, rotated: false },
+    { id: 'heavy', row: 2, col: 0, rotated: false }, { id: 'medium', row: 0, col: 2, rotated: false }];
+  assert.equal(m.deliveryRules.physicalRackFit({ pieces: combined }, packed, cargoBox).ok, true,
+    'bulky, heavy sack and medium parcel coexist within the D7 cargoBox');
+  const { t, ctx } = fixture(); ctx.vehicle.kind = 'motorbike';
+  const task = m.makeGiaoHangPlugin(t).makeTask(42, 'tho_ca', ctx);
+  assert.equal(m.deliveryRules.physicalRackFit(task.rack, task.rack.solution, cargoBox).ok, true,
+    'the generated 3x3 task layout fits the full D7 small-truck cargoBox at real parcel dimensions');
+  const outside = clone(task.rack.solution); outside[0].col = 3;
+  assert.equal(m.deliveryRules.physicalRackFit(task.rack, outside, cargoBox).code, 'cargo_fit');
+  assert.equal(m.deliveryRules.physicalRackFit(task.rack, task.rack.solution, cargo).ok, false,
+    'logical puzzle occupancy exposes a real physical-fit gap even in a D7 truck');
+  assert.equal(m.deliveryRules.physicalRackFit(task.rack, task.rack.solution, undefined).code, 'cargo_dimensions_required');
+  assert.equal(d7.vehicles.motorbike, undefined, 'D7 has no authoritative motorbike rack envelope in this snapshot');
 });
