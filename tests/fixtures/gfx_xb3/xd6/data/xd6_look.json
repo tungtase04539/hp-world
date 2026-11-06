@@ -1,0 +1,36 @@
+{
+  "wet": {
+    "classes": [
+      {
+        "id": "asphalt_new",
+        "porosity": 0.6,
+        "albedoWetMul": 0.55,
+        "satWetMul": 1.07,
+        "roughDryTypical": 0.85,
+        "roughWet": 0.22,
+        "dryTimeMul": 1.2,
+        "puddles": true
+      },
+      {
+        "id": "ceramic_tile_glazed",
+        "porosity": 0.05,
+        "albedoWetMul": 0.95,
+        "satWetMul": 1.01,
+        "roughDryTypical": 0.3,
+        "roughWet": 0.05,
+        "dryTimeMul": 0.5,
+        "puddles": false
+      },
+      {
+        "id": "plaster_painted",
+        "porosity": 0.55,
+        "albedoWetMul": 0.72,
+        "satWetMul": 1.07,
+        "roughDryTypical": 0.9,
+        "roughWet": 0.55,
+        "dryTimeMul": 1.2,
+        "puddles": false
+      }
+    ]
+  }
+}

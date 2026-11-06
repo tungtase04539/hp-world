@@ -1,0 +1,15 @@
+{
+  "generated": "2026-11-05",
+  "items": {
+    "wall_plaster_white_a": {
+      "file": "img/mat.png",
+      "kind": "material",
+      "qc": "pass"
+    },
+    "dec_test": {
+      "file": "img/dec.png",
+      "kind": "decal:rgba",
+      "qc": "pass"
+    }
+  }
+}

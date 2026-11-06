@@ -1,0 +1,14 @@
+{
+  "decals": [
+    {
+      "id": "dec_test",
+      "kind": "rgba",
+      "use": "facade.vertical",
+      "anchor": "top",
+      "worldSizeM": [
+        1,
+        2
+      ]
+    }
+  ]
+}

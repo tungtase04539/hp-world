@@ -1,0 +1,267 @@
+# XB3 material API and integration contract
+
+This library is inert until constructed. No game module imports it. The integration owner enables it behind GFX2 and supplies a profile ID from X0d; touch input never selects quality. The generated catalogue is `content/gfx/materials.json`, provenance is `content/gfx/provenance.json`, and fixed capacities are in `content/gfx/material_residency.json`.
+
+## Construction and cell lifetime
+
+```js
+import { createMaterialLibrary } from './materials/library.js';
+const library = createMaterialLibrary({
+  renderer, profile, catalog, residency,
+  texManifest,                 // object, same-origin URL, or absent
+  wetUniform: WEATHER_WET_U,    // passed by XB2 / XB4-H; XB3 never imports weather.js
+  msaa: sceneTarget.samples > 0,
+  registerWarm,                // optional X0d registerWarm, passed by the hook owner
+});
+await library.ready;
+const lease = await library.acquire(cellMaterialIds);
+// acquire reserves slots and transcodes; tick uploads complete colour/nrao pairs.
+// Keep a cell hidden until its queued uploads have drained.
+function frame() { library.tick(); }
+const placement = library.place('XD5/wall_plaster_white_a');
+const material = library.material(placement.poolKey, placement.kind);
+const mesh = new THREE.Mesh(geometry, material);
+geometry.userData.gfxMaterialId = 'XD5/wall_plaster_white_a';
+library.prepare(geometry); // mandatory, also for geometry subsequently added to BatchedMesh
+for (let v = 0; v < geometry.attributes.position.count; v++) {
+  library.setInstance(geometry, v, 'XD5/wall_plaster_white_a', {
+    paintHex: '#A9CBB8', shelter: 0.8, mode: 0, offset: [0.21, 0.13],
+  });
+}
+// Before Start: supply the actual scene, lights, fog, environment and shadow policy.
+await library.warm(renderer, camera, scene);
+// Unload this cell only after its meshes stop rendering:
+library.release(lease);
+// At the library's end of life: remove/dispose consumer meshes, then:
+library.dispose();
+```
+
+`ready` completes manifest/capability setup and pool allocation. `acquire(ids)` returns `{slots:[{uid,poolKey,kind,layer,...}]}`; IDs can be a catalogue UID or an unambiguous local ID. The promise completes transcoding/queueing, not the frame-sliced GPU uploads. `tick(n?)` uploads at most `n` layer pairs; the default comes from catalogue `render.uploadSlice`. `stats().pendingUploads` is the drain signal for the integration's loading barrier. The application must call `tick` while loading as well as every active frame. `release` is refcounted, rejects a repeated release, and leaves data cached until LRU reuse. Overflow throws with the pool key; a failed reservation rolls back the whole lease.
+
+`place(id)` returns `{poolKey,kind,layer}`. A texture row has `layer:null` until acquired, and again after its last lease is released. Flat slots (`flat:glass`, `flat:metal`) need no texture lease. `material(poolKey,program,opts?)` caches exactly one material per pair/program. Only `name` and values equal to the fixed state are accepted in `opts`; maps, envMap, defines, opacity, skin, morph and instance/batch colour options are refused.
+
+`capacities` is an optional numeric capacity or `{[poolKey]:capacity}` override for QA and small scenes. Production uses the residency profile and effective capability set. Pools not present in the measured residency set have zero reserved capacity: `ready` leaves them unallocated and `acquire` throws instead of inventing a capacity. Consumers needing these optional ground-decal shapes or T0 non-ground rows must supply an explicitly budgeted capacity plan. Mask pools are allocated on `maskArray()` or mask acquisition, not during ordinary material setup.
+
+`info()` returns profile, effective transcode caps, pool keys/targets/capacities, allocation state, fallback pools and program keys. `stats()` returns allocated/used/cached layers, actual format, texture/table bytes, retained CPU bytes, pending uploads, HUD gap and the owner `gfx2TexMiB` comparison. The only diagnostic key directly assigned by XB3 is `window.__hp.gfx.mat={info,stats}`. Its texture-system dependency owns its separate X0e `.tex` diagnostic. Neither replaces the `gfx` object.
+
+## Attribute feed and mapping
+
+`prepare(BufferGeometry | InstancedMesh | Mesh)` creates missing attributes explicitly. Never rely on WebGL generic attribute defaults. Existing compatible attributes are preserved; incompatible instance/vertex layouts throw. `prepare` supplies UV and computes normals only if absent. Set `geometry.userData.gfxMaterialId` when a geometry has no material yet; otherwise prepare can choose the first live row in its material's pool. A plain geometry without a row hint uses the library's first acquired row. Always write all intended vertex/instance values before displaying a multi-material selection.
+
+| Attribute | BufferGeometry / merged mesh | InstancedMesh | Default |
+|---|---|---|---|
+| `gfxLayer` | vertex float | instance float | `place(row).layer` |
+| `gfxTint` | vertex vec3 | instance vec3 | `(0,0,0)` sentinel |
+| `gfxAux` | vertex vec4 | instance vec4 | `(0,0,0,1)` |
+| `color` | normalized Uint8 RGB per vertex | normalized Uint8 RGB per vertex | white |
+
+`color` is canyon AO from XB2, independent of paint tint. `vertexColors` is always enabled for opaque/cut. `instanceColor`, `BatchedMesh.setColorAt`, RGBA vertex colours, morph targets and skinned meshes are forbidden in this family. XB7 needs its own explicitly budgeted actor programs for skin/morph.
+
+`gfxAux=(shelter,mode,offsetU,offsetV)`. Shelter zero is exposed; an awning typically supplies 0.7–0.9. `setInstance(target,index,id,{paintHex?,shelter?,mode?,offset?})` writes one vertex on a plain geometry or one instance on InstancedMesh. Validate acquired placement against the mesh's pool before combining geometry. Its default offset is `[0,0]`; prepare's explicit missing-attribute default remains the specified `(0,0,0,1)`.
+
+| Mode | Coordinates |
+|---:|---|
+| 0 | dominant world-normal box axes, metres divided by tileM |
+| 1 | world top XZ, metres divided by tileM |
+| 2 | authored UV in metres divided by tileM; XB2 aligns roof UVs to slope |
+| 3 | authored unit UV for atlas cells/cards |
+| 4 | trim U in metres divided by tileM; V already inside its strip |
+
+Non-tiling layers clamp U/V in the shader; U-only layers clamp V. Samplers themselves repeat. World box tangent frames choose an orientation for each signed normal axis. Authored modes use derivatives; their bitangent points toward image row zero, matching X0e's OpenGL normal convention. Bevels can reveal dominant-axis seams. Per-building UV offsets must be world anchored and seeded by the consumer.
+
+## BatchedMesh
+
+```js
+library.prepare(sourceGeometry);
+const batch = new THREE.BatchedMesh(maxInstances, maxVertices, maxIndices, material);
+const geometryId = batch.addGeometry(sourceGeometry);
+const instanceId = batch.addInstance(geometryId);
+batch.setMatrixAt(instanceId, matrix);
+const feed = library.batchParams(batch);
+feed.set(instanceId, materialId, {paintHex, shelter, mode, offset});
+// feed.texture is an RGBA32F DataTexture, also batch._matricesTexture in r186.
+```
+
+The r186 vertex ID is `getIndirectIndex(gl_DrawID)`; its own fallback maps gl_DrawID to `_gl_DrawID` without ANGLE multi-draw. XB3 preserves the square matrix region and its width, then appends two RGBA texels per maximum instance: `(layer,tint.r,tint.g,tint.b)` and `(shelter,mode,u,v)`. The original square occupies `width*width` texels; parameters start there. Three binds `batchingTexture` per draw even when multiple batches share a material, so this avoids stale per-material sampler bindings. No extra program key or custom per-material texture is introduced. The extra rows are counted separately in `stats().batchParamBytes`; normal BatchedMesh matrix bytes remain the engine's responsibility.
+
+Do not resize or copy a prepared batch. Rebuild it and call `batchParams` again; `.set` rejects changed capacity/texture identity. Bounds, instance transforms, visibility and sorting remain Three's own mechanisms. One batch must contain one acquired pool/program. The probe compares three differently textured/tinted walls with the vertex-attribute feed.
+
+## Tokens, wet response and trim helpers
+
+```js
+import {createTokens,clampLum,paintLinear} from './materials/tokens.js';
+const tokens=createTokens(catalog);
+tokens.token(tokenId);
+tokens.resolve(idOrUid);
+tokens.variantForAge(family, age);
+tokens.tintFor(paintHex, row);
+tokens.layerParams(row, profile);
+import {wetParams,wetApply} from './materials/wet.js';
+wetApply({albedoLin,rough}, wetness, shelter, vertical, wetParams(tok));
+import {stripUV,remapGeometryV} from './materials/trim.js';
+stripUV(row, stripIndex, v);
+remapGeometryV(geometry,row,stripIndex);
+```
+
+These helpers have no Three, DOM, worker, network or game dependency. Class values are XD1 over XD5; an authored XD5 row metal override remains effective. The builder finds overrides by comparing row `tokens.metal` with XD5 `tk.json`, not a nonexistent `metalOverride` source field. Tint is paint sRGB converted to linear divided by token typical linear RGB. Only tint-enabled textures receive that multiplier. The resulting luminance is clamped back into XD1 dark..light. Flat slots use linear paint directly, or token typ for the zero sentinel. Age never enters GLSL: two-state XD5 families switch at 0.45; four-state plaster uses quartiles.
+
+XD6 wet rows override XD1 wet values. The common surface exposure is `(1-shelter)`, multiplied by 0.55 on vertical faces. Slopes interpolate that factor with `abs(worldNormal.y)`. Albedo is multiplied by `mix(1,albedoWetMul,w*exposure)`, then its saturation relative to linear luminance by `mix(1,satWetMul,w*exposure)`; roughness mixes toward `roughWet` at the same exposure. Porosity is metadata for XD6, not an extra wet multiplier. XD1 fallback keeps its original porous darkening and roughness target, with neutral saturation and provisional dryTimeMul=1. T0 applies darkening only. `wet.uniform` is the supplied object; `wet.set(w)` clamps a finite value to 0..1. XB2/XB4-H must pass the existing `WEATHER_WET_U` exported by `js/weather.js`.
+
+Use `row.measuredStrips=textureManifestRow.strips` and `row.loadedH=selectedHeight` when available. X0e measured `rawPx/px/v0/v1` already includes its inset and is not inset twice. Nominal strips use 6 px at 2048, scaled with loaded height, so their normalized inset stays 6/2048. `remapGeometryV` updates only the existing UV V component.
+
+## Pool and layer table
+
+```js
+import {createPool,writeLayerTable,TABLE_ROWS} from './materials/pool.js';
+const pool=createPool({key,capacity,profile,renderer,w,h,levels,target,
+  mapKind,flatSlots,withTable,anisotropy,fallback,cpuBacked});
+const layer=pool.acquire(uid); // optional second argument pins a twin to this layer
+pool.setParams(layer, params);
+pool.enqueue(layer, neverUploadedSourceTexture);
+pool.tick(n);
+pool.release(uid);
+pool.bytes();
+pool.dispose();
+```
+
+Colour pool keys are `albedo:WxH`, `albedoA:WxH`, `decal:albedo:WxH`, `decal:albedoA:WxH`, and `mask:WxH`, shared across all render classes. Decal opaque and alpha payloads need distinct arrays because X0e's ETC2 transcode targets differ. Each material colour pool has its own paired `nrao:<colour-key>` with identical slots; T0 has none. The primary colour allocator chooses the LRU slot and pins its nrao twin to that slot. Live or pending-upload slots cannot be evicted. No array grows after creation.
+
+The target, size and mip chain must match exactly. All maps use X0e `pickVariant`, effective `predictFormat`, and runtime anisotropy policy copied by the builder from `tex_rules.json`. Colour/decal pools are sRGB; nrao/masks have no colour space. Actual chain bytes use block rounding and allocated depth, never just occupied layers. The residency tool additionally reserves token-fallback storage and layer tables. Card rows have albedo only by X0e contract: their nrao twin slot is reserved but never sampled/uploaded, using neutral normal/AO and token roughness. This prevents an intentionally absent card nrao from forcing the entire shared pool into token fallback.
+
+If the manifest or any required file in a pool is unpublished, that entire pool is a 4×4 RGBA8 DataArrayTexture with the same program. Token albedo stores sRGB typ; metal-mask alpha stores token metalness; nrao stores neutral XY, roughTyp and AO=1. The library logs once per construction and lists these pools. Empty mask fallback is black (no puddle coverage). Flat slots are additional table columns, not array layers, so they do not add texture capacity.
+
+**Observed r186 limitation:** the requested no-copy destination allocates with `source.dataReady=false`, and Node tests verify the per-mip `copyTextureToTexture(src,dst,null,Vector3(0,0,layer),0,level)` contract. Actual Chromium testing found that the vendored renderer binds compressed arrays but omits `isCompressedArrayTexture` from its later `isDst3D` check. The copy issues a 2D upload and fails. Its format conversion also omits destination colour space. XB3 does not change the vendor: the pool detects these source contracts and uses the specified CPU-backed `addLayerUpdate` fallback on this build. `uploadFallback`, `uploadPath`, and `cpuBytes` expose this cost. X0a must fix and verify both branches before a host accepts no-copy memory claims. CPU-backed arrays retain allocated chain bytes; token arrays retain only their small RGBA8 layers. Tables report their separate `cpuTableBytes`.
+
+The HUD `stats.textureBytes` agrees for token arrays, float tables and CPU-backed compressed arrays. For a no-copy compressed array it counts mip 0 × capacity only. XB3's `hudGap` is the missing lower mip chain, exposed per pool. X0b needs an explicit allocated-mip descriptor/count in its counter; it must not rely on nonexistent CPU mip data.
+
+Each colour pair owns an RGBA32F DataTexture, nearest filtered, width `capacity+2` for material pairs (the two flat slots), width `capacity` for decals, height 8. Masks have no layer table. VERTEX-stage `texelFetch` supplies flat varyings; no per-fragment table fetch occurs.
+
+| Row | R | G | B | A |
+|---:|---|---|---|---|
+| 0 | tile metres U | tile metres V | token rough midpoint | metal / row override |
+| 1 | environment multiplier | linear luminance dark | linear luminance light | token normalStrength metadata |
+| 2 | wet albedo multiplier | wet saturation multiplier | wet roughness | puddle flag |
+| 3 | dryTimeMul | porosity | tiling: 0 none, 1 U, 2 UV | noTex |
+| 4 | metal-mask flag | cutout flag | detail flag | tint-enabled flag |
+| 5 | typical linear R | typical linear G | typical linear B | XD1 porous-darkening flag |
+| 6 | noNrao (X0e cards) | reserved | reserved | reserved |
+| 7 | reserved | reserved | reserved | reserved |
+
+Vertex code folds row 6's flag into the flat cutout value's second bit to save a varying. Normal strength is already applied by X0e processing, so XB3 does not multiply it a second time. Flat glass env=0.6 is the XD2 proposal where XD1 has no env value; other layers use 1. Flat metal/glass PBR values use their XD1 tokens ahead of XD2's proposal constants.
+
+## Program family and extensions
+
+```js
+library.registerChunk('light_end', {
+  id:'xb4-cloud', code:'reflectedLight.directDiffuse *= cloudFactor;',
+  uniforms:{cloudFactor:{value:1}},
+});
+// In standalone use:
+import {createChunks} from './materials/chunks.js';
+const chunks=createChunks();
+chunks.register(slot,{id,code,uniforms});
+chunks.hash(); chunks.code(slot); chunks.uniforms(); chunks.lock();
+```
+
+Slots: `vertex_pars` after vertex `common`; `vertex_end` after `fog_vertex`; `frag_pars` after fragment `common`; `light_end` after `lights_fragment_end`; and `fog`, which replaces `fog_fragment` only when registered. `light_end` has `reflectedLight`: cloud shadow scales direct diffuse/specular; a light-grid contribution must add to reflected light or evaluate its BRDF there, not merely change already-consumed irradiance. Puddle application is XB4d's responsibility; `maskArray()` returns the allocated `{poolKey,texture}` objects to sample with that owner's chunk code. Uniform objects stay live. Duplicate IDs, conflicting uniforms, multiple fog replacements, and registration after `warm` throw.
+
+The stable FNV hash includes sorted slot/ID/code. `customProgramCacheKey` is exactly `gfx2:xb3:v1:<kind>:<profile>:<chunkHash>`; only Three adds the geometry variant. The named exported GLSL blocks in `city_pbr.js` are the future TSL-port boundary. Every include replacement checks its target, and tests inspect the vendored ShaderLib. Standard fog remains by default. No per-material envMap is set: keep `scene.environment`'s texture identity stable, including across time/weather updates.
+
+| Profile | Material programs warmed | Detail / numeric maps |
+|---|---|---|
+| T3 | opaque × 3, cut × 3, decal InstancedMesh | full + separate hero size; detail on |
+| T2 | same | hero top mip skipped by X0e; detail on |
+| T2M | same | LITE, detail off |
+| T1 | opaque × 3, decal InstancedMesh | numeric normal/AO only inside 25 m; token roughness |
+| T0 | opaque × 3 | albedo only, no nrao allocation or decals |
+
+The three geometry variants are Mesh, InstancedMesh and BatchedMesh. `programKeys()` lists these logical keys with a final geometry-variant suffix. Counts are 7/7/7/4/3. The current owner caps and half-budget flags are read from `budget.js` and included in the residency report; they are not copied into implementation. Depth/PMREM programs are engine programs in addition to this family. Warm uses the actual target scene, compiles all family variants, then renders once to initialize actual shadow programs. Dummy casters use the plain Mesh variant; batch/instance shadow variants are warmed when the target scene uses those casters. Changing light counts, fog type, environment type, clipping, MSAA, shadows or renderer output configuration after warm can create engine variants; the integration must keep those session states fixed and rewarm before switching them.
+
+Opaque is FrontSide, cut is DoubleSide, decal is FrontSide. Both opaque/cut use DoubleSide for the solid shadow pass. On T3/T2/T2M the opaque program has an inert alphaTest=0.5 (its diffuse alpha stays 1) so the cut and opaque depth passes share a key. T1/T0 alphaTest is zero and cut alpha is ignored. Cut alphaToCoverage is enabled only when the caller explicitly says MSAA is on and the profile is T3/T2. The box used MSAA off. `transparent`, `premultipliedAlpha`, `fog`, `toneMapped`, `flatShading`, and vertex-colour state are fixed per kind. No custom depth material exists; cut layers cast solid shadows until XB4b addresses them.
+
+Detail normal uses the same nrao layer at ×4, strength 0.35 fading over 2–10 m. Allowed tokens are plaster paint, French stucco, bare concrete, concrete yard, both asphalts and soil, including XD2 rows mapped to those wall tokens. Trims, cuts, cards, tiles, pavers, brick and clay roofs are excluded. T1 computes gradients before its distance branch and samples with textureGrad; its roughness stays the token midpoint before wet response. Upload slices, detail constants, side choices and other provisional values are in catalogue `render` with their sources for XB10.
+
+## Decals
+
+```js
+const batch=library.decalBatch('rgba', capacity); // or 'poster'; nullable by profile
+await library.acquire(decalIds); // keep the returned lease and release it with the cell
+// Drain tick before showing the batch.
+batch?.setDecal(i,{id,matrix,hostId,opacity:1,flipX:false});
+```
+
+A batch is one InstancedMesh unit quad and one decal-size/target pool. Its first `setDecal` chooses the pool; subsequent mixed-size/target entries throw. `gfxDecal=(absoluteRoughness,opacity,flipX,posterFlag)`, with roughness `clamp(host token midpoint + row.roughOffset,0.04,1)`. `hostId` accepts a token ID or material ID. X0e stores premultiplied linear RGB: XB3 unpremultiplies before lighting and lets Three premultiply the final colour once. Decals use geometric normals, depthWrite=false and polygon offset. Posters discard below alpha 0.5 and force output alpha to one; they share the fixed decal blend/depth state, so caller ordering still matters. T1 posters return null; facade decals remain allowed, with the consumer responsible for at most one per building. T1 ground decals are unavailable. T0 returns null for every decal kind. `emit`/glow cards belong to XB2/XB4c, not this shader.
+
+## Generation, residency and publishing handoff
+
+```sh
+node tools/gfx/build_materials.mjs --design <X0e-design> --xd6 <XD6> --out content/gfx
+node tools/gfx/type_buildings.mjs --core --out <evidence>/typing
+node tools/gfx/material_budget.mjs --types <evidence>/typing/types_core.json.gz --out content/gfx --evidence <evidence>
+node --import ./tests/net/register.mjs --test tests/gfx_xb3_*.test.mjs
+node tools/qa/gfx/xb3_probe.mjs --smoke
+node tools/qa/gfx/xb3_probe.mjs --ktx2 <encoded-samples> --out <evidence>
+node tools/qa/gfx/xb3_probe.mjs --cost --ktx2 <encoded-samples> --out <evidence>
+```
+
+The builder imports X0e normalized rows and retains its UIDs. It rejects missing visual checks and records every exclusion. The catalogue retains numeric tokens, identifiers and machine-readable decisions only; there are no desc/meaning/label/note fields. A natural-material ID that matches the existing brand scanner is excluded with a hash reference instead of changing its UID or editing the scanner. Exact accepted/refused counts, hashes and all DESIGN review mappings are in `docs/XB3_REPORT.md` and the catalogue's `unmapped`, `ambiguities`, `exclusions`, `wetMapping`, and `paletteFamilies` fields.
+
+Residency uses all standard/d13 views plus golden positions, XB1's actual core types joined back to its core centroids, family texture upper bounds, all referenced XD5 class variants, matching trims and facade decals, the union of XD5 street ground classes, and every mask pool. Capacity is the per-pool maximum across views, times the largest fitting headroom from 1 to 1.25, rounded up to four and limited to 256 layers. The sum of independent pool maxima is intentionally stricter than the single worst view. If 1.0 fails, the tool writes its unchanged capacities and exits 2. The `whatWouldFit` table is diagnostic only; no smaller textures or selection are applied. Current T3–T1 upper bounds exceed the owner budget; see the report before production integration. T0 counts the ground set, leaving kit cards to XB2's own budget.
+
+The QA tool serves only local repo/evidence files, creates its own sample-size capacities, and uses one Chromium. Images have no drawn text; legends are JSON. It tests centre texels against X0e's Node decode, all token colours, signed world-axis slope symmetry plus slope response, batch/mesh equality and allocated bytes. Its `?cost=1&passes=N&profile=T3` page path uses full-screen variants and optional timer queries on a host GPU. Software runs only prove the mode executes and omit timing numbers. `fabricMaterial()` is module-local and depends on citygen/game setup; XH1 must compare it in-game. CPU SwiftShader proves composition, not performance or colour accuracy.
+
+REL2/XB11 must add a Pages row covering at least `content/gfx/{materials,material_residency}.json` (and provenance when publishing the ground-rule file). X0e separately requires `content/gfx/textures.json`, decoder WASM and paired KTX2 asset publication. Existing `js/**/*.js` already ships the code. XB3 does not edit the Pages manifest or publish any raster/KTX2.
+
+Open owner items: X0a compressed-array CPU-copy fallback and sRGB target conversion; X0b no-copy HUD chain gap; XB4b cut shadows; XB2/XB4c emit/glow cards; XB4d puddle placement/masks/ripples and windward/leeward wetness; X0d hook supplied by XB2/XB4-H; DESIGN's XD2 HSV tint note conflicts with binding XD5 linear tint; all wet/alias/provenance mismatches; owner choice for the measured residency overshoot. Texture/file identity, release hooks and scene environment must be established before integration. No source art, generated raster or KTX2 is committed by XB3.
+
+## Measured capacity plan
+
+The committed plan reserves these layers. Desktop and phone have the same capacities in this run; actual formats/bytes differ. T3–T1 use headroom 1 and exceed the owner byte budget; T0 uses 1.25 and fits. See the report for every pool byte count and the diagnostic mip reduction. No production budget is silently expanded.
+
+| Pool | T3 | T2 | T2M | T1 | T0 |
+|---|---|---|---|---|---|
+| albedo:1024x1024 | 204 | 224 | 44 | 0 | 0 |
+| albedo:1024x576 | 16 | 20 | 4 | 0 | 0 |
+| albedo:2048x1152 | 4 | 0 | 0 | 0 | 0 |
+| albedo:2048x2048 | 44 | 0 | 0 | 0 | 0 |
+| albedo:256x144 | 0 | 0 | 0 | 12 | 0 |
+| albedo:256x256 | 0 | 0 | 0 | 52 | 36 |
+| albedo:512x288 | 0 | 0 | 16 | 0 | 0 |
+| albedo:512x512 | 0 | 0 | 168 | 124 | 0 |
+| albedoA:1024x1024 | 80 | 88 | 8 | 0 | 0 |
+| albedoA:2048x2048 | 8 | 0 | 0 | 0 | 0 |
+| albedoA:256x256 | 0 | 0 | 0 | 56 | 0 |
+| albedoA:512x512 | 0 | 0 | 72 | 12 | 0 |
+| decal:albedo:288x512 | 0 | 0 | 16 | 0 | 0 |
+| decal:albedo:576x1024 | 16 | 16 | 0 | 0 | 0 |
+| decal:albedoA:1024x1024 | 40 | 40 | 0 | 0 | 0 |
+| decal:albedoA:1024x576 | 12 | 12 | 0 | 0 | 0 |
+| decal:albedoA:144x256 | 0 | 0 | 0 | 12 | 0 |
+| decal:albedoA:256x144 | 0 | 0 | 0 | 12 | 0 |
+| decal:albedoA:256x256 | 0 | 0 | 0 | 36 | 0 |
+| decal:albedoA:288x512 | 0 | 0 | 12 | 0 | 0 |
+| decal:albedoA:512x288 | 0 | 0 | 12 | 0 | 0 |
+| decal:albedoA:512x512 | 0 | 0 | 40 | 0 | 0 |
+| decal:albedoA:576x1024 | 12 | 12 | 0 | 0 | 0 |
+| mask:128x128 | 0 | 0 | 0 | 0 | 20 |
+| mask:128x72 | 0 | 0 | 0 | 0 | 4 |
+| mask:256x144 | 0 | 0 | 4 | 4 | 0 |
+| mask:256x256 | 0 | 0 | 16 | 16 | 0 |
+| mask:512x288 | 4 | 4 | 0 | 0 | 0 |
+| mask:512x512 | 16 | 16 | 0 | 0 | 0 |
+| nrao:albedo:1024x1024 | 204 | 224 | 44 | 0 | 0 |
+| nrao:albedo:1024x576 | 16 | 20 | 4 | 0 | 0 |
+| nrao:albedo:2048x1152 | 4 | 0 | 0 | 0 | 0 |
+| nrao:albedo:2048x2048 | 44 | 0 | 0 | 0 | 0 |
+| nrao:albedo:256x144 | 0 | 0 | 0 | 12 | 0 |
+| nrao:albedo:256x256 | 0 | 0 | 0 | 52 | 0 |
+| nrao:albedo:512x288 | 0 | 0 | 16 | 0 | 0 |
+| nrao:albedo:512x512 | 0 | 0 | 168 | 124 | 0 |
+| nrao:albedoA:1024x1024 | 80 | 88 | 8 | 0 | 0 |
+| nrao:albedoA:2048x2048 | 8 | 0 | 0 | 0 | 0 |
+| nrao:albedoA:256x256 | 0 | 0 | 0 | 56 | 0 |
+| nrao:albedoA:512x512 | 0 | 0 | 72 | 12 | 0 |
+
+The shader clamps non-tiling coordinates to texel centres even though the array sampler repeats. `setInstance` rejects a material/pool/program mismatch when passed a mesh; merged BufferGeometry consumers must enforce that grouping before drawing.
+
+The existing X0e isolation test currently prohibits all consumers of textures/tex_formats; it needs its owner to permit this authorized GFX2 library. XB3 retains direct imports and does not bypass that assertion. The final suite therefore has this explicitly reported new failure.
