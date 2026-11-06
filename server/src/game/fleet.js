@@ -10,7 +10,7 @@ const fail = (code, status = 409) => { throw Object.assign(new Error(code), {sta
 const ms = value => value === null ? null : new Date(value).getTime();
 export const fleetEnabled = app => (app.config?.v2?.enabled ?? parseBool(process.env.V2_ENABLED)) === true;
 export function loadFleetTables() {
-  return freezeData(Object.fromEntries(['economy', 'fleet', 'shops', 'jobs'].map(name => [name,
+  return freezeData(Object.fromEntries(['economy', 'fleet', 'shops', 'jobs', 'fleet_running'].map(name => [name === 'fleet_running' ? 'running' : name,
     JSON.parse(fs.readFileSync(new URL(`../../../content/v2/${name}.json`, import.meta.url), 'utf8'))])));
 }
 // Keep case in the durable receipt; encode it for the lowercase-only ledger.
@@ -33,21 +33,25 @@ export function createFleet({db, tables = loadFleetTables(), now = Date.now, bus
     const vehicles = (await q.query('SELECT * FROM v2_fleet_vehicles WHERE account_id=$1 ORDER BY length(vehicle_id),vehicle_id', [account])).rows;
     return {
       licensedAt: ms(row.licensed_at), level: row.level, nextVehicleId: row.next_vehicle_id, revision: Number(row.revision),
+      freeRepairDay: row.free_repair_day == null ? null : new Date(row.free_repair_day).toISOString().slice(0, 10),
       vehicles: vehicles.map(v => ({id: v.vehicle_id, kind: v.kind, slot: v.slot, tier: v.tier,
-        condition: v.condition, fuel: Number(v.fuel), driverUntil: ms(v.driver_until)})),
+        condition: v.condition, fuel: Number(v.fuel), driverUntil: ms(v.driver_until),
+        odometerM: Number(v.odometer_m ?? 0), wearCarry: Number(v.wear_carry ?? 0), usedAt: ms(v.used_at ?? null)})),
       till: Number(till.balance), earnedDay: new Date(till.earned_day).toISOString().slice(0, 10),
       earnedPassive: Number(till.earned_passive), accruedAt: ms(till.accrued_at), remainder: Number(till.remainder),
     };
   }
   async function save(q, account, s) {
-    await q.query(`INSERT INTO v2_fleet(account_id,licensed_at,level,next_vehicle_id,revision) VALUES($1,$2,$3,$4,$5)
+    await q.query(`INSERT INTO v2_fleet(account_id,licensed_at,level,next_vehicle_id,revision,free_repair_day) VALUES($1,$2,$3,$4,$5,$6)
       ON CONFLICT(account_id) DO UPDATE SET licensed_at=EXCLUDED.licensed_at,level=EXCLUDED.level,
-      next_vehicle_id=EXCLUDED.next_vehicle_id,revision=EXCLUDED.revision`,
-    [account, s.licensedAt === null ? null : new Date(s.licensedAt), s.level, s.nextVehicleId, s.revision]);
-    for (const v of s.vehicles) await q.query(`INSERT INTO v2_fleet_vehicles(account_id,vehicle_id,kind,slot,tier,condition,fuel,driver_until)
-      VALUES($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT(account_id,vehicle_id) DO UPDATE SET
-      slot=EXCLUDED.slot,tier=EXCLUDED.tier,condition=EXCLUDED.condition,fuel=EXCLUDED.fuel,driver_until=EXCLUDED.driver_until`,
-    [account, v.id, v.kind, v.slot, v.tier, v.condition, v.fuel, v.driverUntil === null ? null : new Date(v.driverUntil)]);
+      next_vehicle_id=EXCLUDED.next_vehicle_id,revision=EXCLUDED.revision,free_repair_day=EXCLUDED.free_repair_day`,
+    [account, s.licensedAt === null ? null : new Date(s.licensedAt), s.level, s.nextVehicleId, s.revision, s.freeRepairDay ?? null]);
+    for (const v of s.vehicles) await q.query(`INSERT INTO v2_fleet_vehicles(account_id,vehicle_id,kind,slot,tier,condition,fuel,driver_until,odometer_m,wear_carry,used_at)
+      VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) ON CONFLICT(account_id,vehicle_id) DO UPDATE SET
+      slot=EXCLUDED.slot,tier=EXCLUDED.tier,condition=EXCLUDED.condition,fuel=EXCLUDED.fuel,driver_until=EXCLUDED.driver_until,
+      odometer_m=EXCLUDED.odometer_m,wear_carry=EXCLUDED.wear_carry,used_at=EXCLUDED.used_at`,
+    [account, v.id, v.kind, v.slot, v.tier, v.condition, v.fuel, v.driverUntil === null ? null : new Date(v.driverUntil),
+      v.odometerM ?? 0, v.wearCarry ?? 0, v.usedAt == null ? null : new Date(v.usedAt)]);
     await q.query(`INSERT INTO v2_fleet_till(account_id,balance,earned_day,earned_passive,accrued_at,remainder) VALUES($1,$2,$3,$4,$5,$6)
       ON CONFLICT(account_id) DO UPDATE SET balance=EXCLUDED.balance,earned_day=EXCLUDED.earned_day,
       earned_passive=EXCLUDED.earned_passive,accrued_at=EXCLUDED.accrued_at,remainder=EXCLUDED.remainder`,
@@ -89,7 +93,8 @@ export function createFleet({db, tables = loadFleetTables(), now = Date.now, bus
       }
       await save(q, account, transition.state);
       const result = {ok: true, action: intent.action, requestId: intent.requestId, vehicleId: transition.vehicleId,
-        amount: transition.amount, state: fleetView(transition.state, tables, await balance(q, account), rank)};
+        amount: transition.amount, state: fleetView(transition.state, tables, await balance(q, account), rank),
+        ...Object.fromEntries(['use', 'fuel', 'repair'].filter(key => Object.hasOwn(transition, key)).map(key => [key, transition[key]]))};
       await q.query('INSERT INTO v2_fleet_receipts(account_id,request_id,intent,result) VALUES($1,$2,$3,$4)',
         [account, intent.requestId, JSON.stringify(intent), JSON.stringify(result)]);
       fact = {accountId: account, vehicleId: transition.vehicleId, revision: transition.state.revision};

@@ -59,7 +59,8 @@ test('licence uses trusted transport level >=10; rejects non-transport, bad inte
   const receipt = await fleet.transact(account, req('licence'));
   assert.equal(receipt.state.balance, 4000000); assert.equal(receipt.state.slots, 2);
   for (const action of ['fuel', 'repair', 'report_use']) await assert.rejects(
-    fleet.transact(account, req(action, {vehicleId: 'vehicle.1'})), {message: 'not_available', status: 501});
+    createFleet({db, tables: {...tables, running: undefined}}).transact(account,
+      req(action, {vehicleId: 'vehicle.1', ...(action === 'report_use' ? {km: 0, bumps: 0} : {})})), {message: 'not_available', status: 501});
   await assert.rejects(fleet.transact(account, {...req('buy', {kind: 'car'}), price: 0}), /bad_request/);
   for (const requestId of ['short', 'x'.repeat(81), 'request_A\n', 'request_A:', 'request_à']) {
     await assert.rejects(fleet.transact(account, req('buy', {kind: 'car'}, requestId)), /bad_request/);
