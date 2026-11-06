@@ -539,3 +539,69 @@ G3b byte-identical. Kết quả/bằng chứng mới được tách khỏi bản
 STATUS: PARTIAL toàn gói G3f; G3fFU đã xử lý replay UNLOAD bốn vai, grade ra hiệu ghép
 và camera aspect. Còn containersPerRound=2, chip36×36, remote/N1, estimate liên tục,
 material/token integration và nghiệm thu world/GPU thuộc G3h/G3g/I1/H1 như đã ghi.
+
+## G3fFUFU: camera, occlusion và bằng chứng (06/11/2026)
+
+Baseline hộp `8acb72e` (`base`, lịch sử đã làm phẳng). Đã kiểm đúng precondition:
+camera có `blend(24, 20)` / `blend(-2, -3)`, shared export có
+`shipStevedoreReplayTask`. Bằng chứng lượt này: `/work/evidence/g3ffufu/`.
+
+- Wide dùng aspect **stage** ≥1,8, camera `[24,15,bay.z+22]`, target
+  `[-4,3,bay.z-2]`, FOV32. Hai container nguồn, kể cả hộp xanh bên trái, nằm trọn
+  trong frustum. Truck/bay chiếm8,81% AABB chiếu ở đầu vòng; không dùng diện tích
+  AABB làm bằng chứng vật thể không bị che.
+- Chỉ `xe_tai` / `chang_buoc` ở working view wide có cutaway support thấp của rail
+  phía truck x=0 (chân, sill, bogie). G3c batch chúng trong `crane-frame`; G3f lọc
+  tam giác vào prefix của **cùng index buffer sở hữu riêng**, đổi drawRange, giữ
+  phần trên và rail còn lại. Không thêm mesh/material/draw call; budget vẫn đếm
+  bảo thủ toàn geometry. Establishing view và portrait khôi phục index đầy đủ.
+- `framing()` trong stage raycast truck/frame thật tại tâm từng pixel drawing
+  buffer, kiểm cả tractor lẫn trailer và thứ tự depth; `checkFraming` trong
+  `g3f_shots.mjs` làm capture FAIL khi frame che xe, thiếu xe, truck/bay ra ngoài
+  khung hoặc container cắt mép. Thêm case `truck-desktop`, `chang-night-desktop`;
+  các case parked/lift sẵn có cũng chạy assertion, để bắt gantry di chuyển.
+- Portrait390×844 giữ overview FOV48 và support đầy đủ. Stage truck thực tế
+  366×394, aspect0,929; nhánh gợi ý aspect<0,8 không áp dụng. Không thêm zoom
+  portrait tùy chọn; ảnh đối chiếu giữ cùng framing6,85% cho truck,7,75% cho binding.
+- `KNOWLEDGE.md` chỉ thêm kỹ thuật cutaway index có khôi phục và kiểm occlusion;
+  không thay G3b, Activities, chess host v1, shared replay hoặc `G3_PORT_WIRE_V1`.
+
+| Stage1280×720 | Baseline: điểm xe bị frame che (tractor / trailer) | Candidate |
+|---|---|---|
+| `truck-desktop` | 772 / 519; hộp xanh cắt trái/dưới | 0 / 0 trên3083 / 1638 điểm xe; container trọn khung |
+| `chang-night-desktop` | 772 / 519; hộp xanh cắt trái/dưới | 0 / 0 trên3083 / 1638 điểm xe; container trọn khung |
+| `truck-local-bay` / `bindings-handoff` | không chụp lại baseline hai case này | 0 / 0 cả hai case, kể cả khi gantry đã di chuyển |
+
+Đã xem PNG trước/sau hai desktop trên, portrait và các góc camera thử. Giữ nguyên
+hai lần candidate FAIL trong `attempt1/`, `attempt2/`: lần đầu còn far-leg che
+trailer khi gantry chạy, lần sau còn118 điểm trailer bị che ở đầu vòng. Các probe
+và `tune.log` giữ số đo thô; không bỏ ngưỡng occlusion để làm đạt.
+
+| Kiểm chứng | Kết quả / log |
+|---|---|
+| `node --test --test-reporter=tap --test-concurrency=1 tests/v2/g3f_replay.test.mjs tests/v2/g3f_mount.test.mjs` | Base và candidate:9 PASS,1 file FAIL do dependency; `baseline-plain.tap`, `final-plain.tap` |
+| Cùng hai file, thêm `--import ./tests/net/register.mjs` | Base và candidate:17 PASS /0 FAIL /0 SKIP; `baseline-loader.tap`, `final-loader.tap` |
+| `node /work/evidence/g3ffufu/capture.mjs final` |12 stage PASS,0 layout/framing problem,0 pageerror/console error/request fail; `final.json`, `final-shots.log`, `final-*.png` |
+| `node /work/evidence/g3ffufu/resize.mjs resize` |6/6 vòng wide→portrait→wide, hai vai ×T0/T1/T3; index portrait khớp từng phần tử với bản đầy đủ, cutaway áp lại,0 occlusion wide; `resize.json`, `resize.log` |
+
+`tests/v2/g3f_mount.test.mjs` **cần `node_modules/three` khi chạy Node trực tiếp**.
+Hộp này không có root node_modules; lỗi `ERR_MODULE_NOT_FOUND: Cannot find package
+'three'` cũng xảy ra trên base, trước mọi sửa đổi. Không install dependency. Loader
+test có sẵn ánh xạ Three sang `lib/` và stub world/device; kết quả17/17 không chứng
+nhận scene thế giới. Replay thuần vẫn9/9 khi chạy trực tiếp.
+
+Đã thử `/opt/box/game-shot.mjs` trước: stage standalone không tạo `__hp`, helper
+exit1 sau5s,0pageerror (`stage-helper/summary.json`, `stage-helper.log`). Driver
+stage dùng Playwright/Chromium cài sẵn, cache tắt, service workers block và chỉ một
+Chrome mỗi lúc; import chính `checkLayout` / `checkFraming` từ shooter của repo.
+Cleanup final trả13/13 lease input/camera,0root/CSS còn sót, scene chỉ còn hai đèn
+preview. Đây là QA stage riêng, không chạy lại default-world boot hoặc suite rộng.
+
+**CPU stage shots không phải quality baseline:** SwiftShader, pixelRatio1, không
+AA, buffer≤960×540, G14 double và ánh sáng/vật liệu preview. Ảnh và raycast chỉ
+chứng minh framing/chức năng ở các case đã ghi, không chứng minh chất lượng hình
+hay performance. **G3h/G3g phải chụp lại trên GPU thật trong scene thế giới thật**,
+với G14/material/ánh sáng tích hợp; H1 vẫn giữ nghiệm thu GPU/anchor/clearance.
+
+STATUS: PASS phạm vi polish G3fFUFU; toàn gói G3f vẫn PARTIAL theo các bàn giao
+G3h/G3g/I1/H1 ở trên. Portrait zoom tùy chọn giữ nguyên overview.

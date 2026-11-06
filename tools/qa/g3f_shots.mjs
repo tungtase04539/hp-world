@@ -27,6 +27,8 @@ export const visualCases = Object.freeze([
   { name: 'bindings-handoff', role: 'chang_buoc', profile: 'T1', hour: 12, w: 1280, h: 720 },
   { name: 'crane-local-lift', role: 'lai_cau', profile: 'T1', hour: 12, w: 1280, h: 720 },
   { name: 'truck-local-bay', role: 'xe_tai', profile: 'T1', hour: 12, w: 1280, h: 720 },
+  { name: 'truck-desktop', role: 'xe_tai', profile: 'T1', hour: 12, w: 1280, h: 720 },
+  { name: 'chang-night-desktop', role: 'chang_buoc', profile: 'T1', hour: 21, w: 1280, h: 720 },
   { name: 'signals-portrait', role: 'ra_hieu', profile: 'T1', hour: 12, w: 390, h: 844 },
   { name: 'bindings-portrait', role: 'chang_buoc', profile: 'T1', hour: 12, w: 390, h: 844 },
   { name: 'crane-portrait', role: 'lai_cau', profile: 'T1', hour: 12, w: 390, h: 844 },
@@ -44,6 +46,18 @@ export function checkLayout(s, c) {
   if (s.localRecorders !== 1 || s.life.input - s.life.released !== 1 || s.life.camera - s.life.restored !== 1) errors.push('local_lease_count');
   if (s.error) errors.push(s.error);
   if (!s.renderer.calls || s.renderer.calls > s.counts.calls) errors.push('render_counts');
+  return errors;
+}
+export function checkFraming(f, s) {
+  if (!['xe_tai', 'chang_buoc'].includes(s.role) || s.camera.aspect < 1.8) return [];
+  const errors = [];
+  if (!f.inside) errors.push('truck_bay_out_of_frame');
+  if (f.occlusion.length !== 2) errors.push('missing_truck_geometry');
+  for (const p of f.occlusion) {
+    if (!p.inside || !p.samples) errors.push('truck_not_visible:' + p.part);
+    if (p.blocked) errors.push('crane_occludes:' + p.part + ':' + p.blocked);
+  }
+  if (!f.containers.length || f.containers.some(p => !p.inside)) errors.push('container_cropped');
   return errors;
 }
 async function main() {
@@ -127,6 +141,7 @@ async function main() {
         if (c.name === 'truck-local-bay' && !snapshot.milestones.some(m => m.kind === 'truck_parked' && !m.npc)) problems.push('local_truck_not_parked');
         const filename = `${attempt > 1 ? 'attempt' + attempt + '-' : ''}${c.name}.png`;
         const framing = await stage.evaluate(() => g3fQA.framing());
+        problems.push(...checkFraming(framing, snapshot));
         await stage.screenshot({ path: path.join(out, filename), timeout: 60000 }); record.shots.push({ ...c, filename, snapshot, framing, problems }); record.problems.push(...problems.map(p => c.name + ':' + p));
         result.shots = record.shots; save(); console.log(JSON.stringify({ shot: c.name, counts: snapshot.counts, problems }));
       }
