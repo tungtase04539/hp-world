@@ -11919,3 +11919,15 @@ STATUS: PARTIAL
 - Windows `core.autocrlf=true` có thể đổi byte fixture văn bản, khiến hash script legacy/manifest/ảnh rollback giả sai dù nội dung không đổi. `server/test/fixtures/ops1/.gitattributes` đặt `* -text` cho cả cây fixture (ngoại lệ được TASK OPS1F yêu cầu rõ); không sửa attributes nơi khác.
 - Test source legacy băm sau khi chỉ chuẩn hóa CRLF→LF. Readiness test tạo bản sao fixture tạm rồi chuẩn hóa văn bản UTF-8, kể cả placeholder archive dạng text; giữ BOM của `release-state.json` và giữ nguyên binary. Không tính lại hash receipt theo dữ liệu mới để ép pass. Hash/ciphertext/GCM production vẫn so byte chính xác.
 - Bằng chứng bắt buộc gồm base tái hiện lỗi CRLF, cây LF và bản sao toàn bộ text fixture + script legacy đã đổi CRLF; có hồi quy giữ BOM, không đổi binary và vẫn bắt sửa nội dung. Kết quả suite đầy đủ và đối chiếu tên test tại `docs/OPS1F_REPORT.md`, log `/work/evidence/ops1f/`.
+- E3bFFU (06/11/2026), chỉ đĩa (690,−245) r110: gen_herokit chỉ cho chương trình hotel ở thân mang khóa
+  RB_HERO_CARRY_OSM của Trần Phú hotel block / OSM 737465374, áp cả luồng ảnh/carry/keep. Bỏ hotel ảnh gán nhầm
+  lô 3 tầng (658,3;−256,7), không bịa công năng cửa hàng thay thế. Snap 7 focus lên cạnh gần nhất của chính footprint
+  rồi lượng tử dm; cả 8 hero trong đĩa cách mép ≤0,036871 m. Focus hotel giữ (659,5;−249,9) → (659,6;−249,8):
+  điểm cũ cách tâm thân khoảng 40 m nhưng chỉ cách mép 0,103698 m, không phải cần dịch 40 m tới mép.
+- E3bFFU thu riêng đế cb9 60→28 m, góc cong bán kính 10→4 m về chân tháp; chỉnh collider/FEATURED_CLEAR cùng hình.
+  Tháp 24 tầng giữ; sink tự lấy claim mới 877,829 m² thay 2186,045 m². CPU pano_231 h180 hết tường kính sát camera,
+  14/14 lô sống, hai lô cuối overlap=0. Toàn bộ 635 claim khác và 248 cell giữ khác bằng base; không sửa cellsink/claims.
+- E3bFFU: HERO 722→721, check_herokit 721/721, keepGone=keepRetired=2, unexplained=0; 713 hero ngoài đĩa giống byte.
+  buildings_real, cổng kind1 (651,26;−263,68), file keep, facade_fp và view_evidence giữ nguyên. Hai lượt chuỗi trùng
+  4 output/13 dump; E3b+wave7_data 18/18 (hai test mới đã đỏ trên base), nhóm liên quan 15/15, waterbfs 5/5.
+  Ảnh pano/top-down, nguồn/hash, so claim và giới hạn SwiftShader: docs/E3bFFU_REPORT.md; bằng chứng /work/evidence/e3bffu/.
