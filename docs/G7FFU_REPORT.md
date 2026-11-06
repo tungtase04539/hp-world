@@ -39,4 +39,39 @@ Bằng chứng thô được ghi dần trong `/work/evidence/g7ffu/`: log baseli
 
 Theo giới hạn QA của tác vụ, **không cung cấp được ảnh màn Nhà > Mua nội thất 390×844 trong lượt hộp**; host kiểm trực quan sau khi nhập patch. Các kiểm DOM/graph không thay cho kiểm bố cục thật, độ sáng/chuyển động bằng mắt hoặc chống shimmer trên GPU. Không chạy diag/tour hay kết luận hiệu năng trong hộp.
 
-STATUS: DONE
+## G7FFUFU — follow-up polish/tests (06/11/2026)
+
+Baseline của lượt follow-up là `961d6ff0e8a81a61454028912e001e6fb0c2c93a` (`base`, bản sao noibo đã chứa G7FFU và các sửa contrast/input/hero). Candidate là commit chứa mục này. Primer được đọc trước; hai tiền điều kiện đạt: selector `.homeRoom.g7-home-room button:disabled` có một lần trong CSS và `tests/v2/g7_polish.test.mjs` tồn tại. Kết quả ở các mục phía trên thuộc lượt G7FFU trước; số liệu dưới đây là chạy mới trong hộp.
+
+- `house-view.js` thêm silhouette theo ID cho **51 món v2** trong bốn nhóm ghế, giường, bàn, đèn; cùng ba món legacy trong các nhóm này tạo **54 món phổ biến**. Ghế đẩu/tựa/bành/sofa, giường đơn/đôi/tầng/võng, bàn ăn/học/gương/gấp, đèn bàn/cây/thả/tuýp/dây có hình khác nhau. Chín biến thể chỉ đổi màu dùng chung hình. Cả 15 fallback theo nhóm và chip màu 12×12 px vẫn hoạt động; sáu SVG legacy khớp SHA-256 trước/sau. Không thêm asset/phụ thuộc. `g7_shop` mở rộng kiểm hình theo món, fallback, biến thể màu và chip lấy đúng màu catalog.
+- Điều khiển DOM thực tế thuộc **`js/home.js`**, còn `js/interior/home.js` chỉ dựng cảnh. Vì vậy follow-up sửa host và CSS: gom mũi tên/công tắc vào khung điều hướng, dùng cùng hàng ở `max-height:799px`, giảm padding/chữ hướng dẫn/khoảng trạng thái. Ở 390×700, cả VI/EN giảm panel **314 → 250,36 px**; mọi nút đo được ≥44×44 px. Đã kiểm ngưỡng 799/800 px và townhouse có nút cầu thang. Renderer không cần sửa.
+- Server chạy hết một lượt tuần tự, **không timeout, không khác biệt flag-off cần sửa**. `resolveV2Enabled` vẫn dùng chung giữa registry/API homes; cả hai tệp khớp hash baseline. Kiểm HTTP legacy, 404 v2 khi tắt, full FEATURES env unset/0, ledger khi bật/tắt/stop đều đạt.
+
+Phụ thuộc có sẵn: **Node v24.21.0, PGlite 0.5.10** tại `server/node_modules/@electric-sql/pglite`; không cài/sửa dependency. Lệnh và kết quả mới:
+
+```sh
+# Từ gốc repo: cả bảy tệp g7_*, kèm migration_220
+G7_EVIDENCE=/work/evidence/g7ffufu node --test --test-concurrency=1 tests/v2/g7_*.test.mjs tests/v2/migration_220.test.mjs
+# Từ server/: chạy đúng một lượt các suite được yêu cầu, thêm G0b hooks
+node --test --test-concurrency=1 test/homes_v2.test.js test/homes_v2_http.test.js test/homes.test.js test/homes_http.test.js test/v2_g0d_furniture_kind.test.js test/v2_g0b_hooks.test.js
+# Từ gốc repo: hồi quy host/audio và resolver/registry
+node --test --test-concurrency=1 tests/home_audio_transition.test.mjs tests/v2/server_registry.test.mjs tests/v2/g0c_features.test.mjs tests/v2/g0c_bindings.test.mjs
+```
+
+| Bộ kiểm | Đạt / lỗi / skip | Ghi nhận |
+| --- | --- | --- |
+| `tests/v2/g7_*.test.mjs` | **38 / 0 / 0** | Bao gồm shop 4/4, polish 7/7, schema 2/2 và mọi luật/solo/phone/scene. |
+| `migration_220.test.mjs` | **2 / 0 / 0** | Chạy thật với PGlite, cả public/game; full runner tới migration **232**, chạy lần hai không áp lại; giữ isolation/origin/constraint/CASCADE/RLS/policy. |
+| Server homes/homes_v2/v2_g0d | **24 / 0 / 0** | Đủ năm tệp được yêu cầu. |
+| Server G0b hooks | **7 / 0 / 0** | Cùng lệnh server, tổng **31/31**, khoảng 178,37 s. |
+| Hồi quy bổ sung | **21 / 0 / 0** | Home audio transition, cờ, registry, feature discovery và bus. |
+
+Tổng kiểm Node **92/92 đạt**, 0 lỗi/skip. `g7_schema` xác nhận bảy bảng nhà đều ở `game` qua cả hai search_path: chế độ game có FORCE RLS và `server_only TO hp_game`; chế độ public vẫn là ngoại lệ ENABLE RLS không policy đã ghi nhận trước. Migration 220 và 222 giữ nguyên hash.
+
+Chromium/SwiftShader kiểm **19 trường hợp**, 0 pageerror/console error/request hỏng/HTTP lỗi, dùng host/cảnh nhà và điện thoại native thật, chỉ thay việc tìm cửa trên bản đồ bằng danh sách rỗng. Đã xem ảnh VI/EN và bảng hình 54 món. Bốn nhóm shop được lọc lần lượt ở 390×844, cả VI/ngày và EN/đêm: page rộng **390 px**, phoneScreen **388/388 px** client/scroll, lưới **148 + 148 px**, mọi card không tràn, mỗi món có một SVG và chip computed **12×12 px**. Các viewport nhà 390×700/799/800/844, 844×390 và 960×540 không tràn ngang. Nút công tắc disabled trên panel tối có tương phản computed **7,690:1**, opacity **1**, vượt 4,5:1. Di chuyển tới gần bật được nút, click đổi `aria-pressed`/đèn, rời/vào lại hoạt động; flag-off khớp baseline cả HTML, kích thước panel, snapshot di chuyển và teardown.
+
+Bằng chứng mới nằm trong **`/work/evidence/g7ffufu/`**: `dependencies.json`, `invariants.json`, ba log suite kèm exit code; `browser.mjs`, `browser.log`, `browser/summary.json`, năm PNG đã xem. Hai lần chỉnh harness ban đầu được giữ ở `browser/attempt-01.json` và `attempt-02.{json,log}`: lần đầu so mép trên thay vì tâm của nút cao 44/46 px, lần hai selector nấc khay trùng section/button; sửa script QA rồi lượt cuối đạt đủ 19 ca, không đổi sản phẩm để làm qua harness.
+
+Giới hạn: hộp không có `assets_lite/` hay GLB, nên đây là kiểm UI/cảnh nhà biệt lập, không phải full-world/GPU/performance QA. Không chạy toàn suite dự án. `node --check` các JS/test thay đổi và `git diff --check` đạt. `js/mapdata.js`, Activities tabs, Board host API v1, fishing/kite hold và mã server không đổi.
+
+STATUS: PASS (G7FFUFU)
