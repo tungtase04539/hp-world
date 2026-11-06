@@ -15,7 +15,11 @@ import {createProductionGroupAdapters} from '../game/talent/group/production.js'
 import {createGroupTalentAdapter} from '../game/talent/group/talents.js';
 import {verifyGroupFact} from '../game/talent/group/authority.js';
 import {lockCommandAccounts} from '../game/talent/command-locks.js';
+import {v2Enabled,loadTalentV2Config,createTalentV2,createRoleWage,subscribeJobs4} from '../game/talent/v2.js';
+import {talentParams} from '../../../js/shared/talent/v2.js';
 export async function register(app){
+ const enabled=v2Enabled(app),v2=enabled?loadTalentV2Config():null;
+ let talentV2;
  // Explicit, constant import targets supplied by the six package manifests. Missing
  // packages are recorded and affected commands fail closed during parallel development.
  const optional=async (name,load)=>{try{return await load();}catch(e){if(e.code!=='ERR_MODULE_NOT_FOUND')throw e;app.log?.warn('talent package unavailable',{package:name});return null;}};
@@ -38,9 +42,10 @@ export async function register(app){
  };
  const read=createKeyedLimiter({rate:2,burst:10,max:20000}),write=createKeyedLimiter({rate:2,burst:8,max:20000}),profiles=createKeyedLimiter({rate:1,burst:5,max:20000});
  // Static modules are explicitly injected by the integration bootstrap; never scan disk.
- const talents=createTalents({db:app.db,ledger,modules,authority:{
-  async activeSession(q,id){return !!await q.one("SELECT 1 FROM job_contracts WHERE account_id=$1 AND status='accepted' AND expires_at>now() UNION ALL SELECT 1 FROM game.talent_members WHERE account_id=$1 AND left_at IS NULL LIMIT 1",[id]);},
+ const talents=createTalents({db:app.db,ledger,modules,...(enabled?{v2}:{}),authority:{
+  async activeSession(q,id){if(enabled&&await q.one("SELECT 1 FROM v2_jobs4_task WHERE account_id=$1 AND status='accepted' AND expires_at>now()",[id]))return true;return !!await q.one("SELECT 1 FROM job_contracts WHERE account_id=$1 AND status='accepted' AND expires_at>now() UNION ALL SELECT 1 FROM game.talent_members WHERE account_id=$1 AND left_at IS NULL LIMIT 1",[id]);},
   async verifyFact(q,f){
+   if(enabled&&['jobs4','talent_v2'].includes(f.evidence.service))return talentV2.verifyFact(q,f);
    if(f.evidence.service==='life')return lifeEvidence.verify(q,f);
    if(f.evidence.service==='jobs3'){
     const row=await q.one("SELECT accepted_at,finished_at FROM job_contracts WHERE account_id=$1 AND offer_id=$2 AND status='done' AND revision=$3",[f.accountId,f.evidence.entityId,f.evidence.revision]);
@@ -62,7 +67,26 @@ export async function register(app){
    fail('service_unavailable');
   }
  },identity:{async canView(viewer,id){return uuid(id)&&!await app.db.one('SELECT 1 FROM social_blocks WHERE (account_id=$1 AND target_id=$2) OR (account_id=$2 AND target_id=$1)',[viewer,id]);}}});
- const bridge=createTalentBridge({db:app.db,talents,publish:event=>app.bus.emit(event.name,event)});
+ const bridge=createTalentBridge({db:app.db,talents,publish:event=>app.bus.emit(event.name,event),...(enabled?{
+  v2,payWork:createRoleWage({economy:v2.economy,tables:v2.tables,ledger,authority:{context:id=>app.has('quest3Authority')?app.get('quest3Authority').context(id):null}}),
+  afterAppend:(...args)=>talentV2.afterAppend(...args)
+ }:{})});
+ if(enabled){
+  talentV2=createTalentV2({economy:v2.economy,bridge});
+  const legacyReconcile=modules.reconcile;
+  modules.reconcile=async(q,id)=>{
+   await legacyReconcile(q,id);
+   const claimed=(await q.query("SELECT quest_id,cycle FROM quest_progress WHERE account_id=$1 AND status='claimed' AND quest_id=ANY($2::text[])",[id,v2.claims.map(row=>row.lastQuestId)])).rows;
+   for(const row of claimed)await bridge.questClaimed(q,id,row.quest_id,row.cycle);
+   await talentV2.reconcile(q,id);
+  };
+  app.provide('talentV2',Object.freeze({params:async(q,id,target)=>talentParams((await talents.stateInTransaction(q,id)).nodes,target)}));
+  app.bus.on('start',()=>{
+   const off=subscribeJobs4({bus:app.get('v2bus'),db:app.db,jobs4Finished:talentV2.jobs4Finished,u18AtShiftStart:talentV2.u18AtShiftStart,
+    log:error=>app.log?.warn('talent v2 completion failed',{error:error.message})});
+   app.onStop(off);
+  });
+ }
  const lifeEvidence=createLifeEvidence({append:bridge.append});
  bridge.lifeAction=lifeEvidence.action;
  const effectsA=createEffectsA({authority:{snapshot:talents.stateInTransaction,
