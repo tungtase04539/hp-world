@@ -12537,3 +12537,11 @@ Residency toàn 44056 core, 39 standard/d13 + 8 golden; capacity maximum từng 
 - Hợp đồng collectibles ở `js/shared/v2/collectibles/`: generator chỉ đọc ba JSON authored, sinh 10 feat/14 model/30 rare cùng unlock nguyên vẹn, đóng băng sâu; `--check` không ghi. Catalog362, quota diều18 và tổng281 giữ nguyên; sáu model dkx không tính tiến độ. r18 thuộc s_n63_ha, rare có nguồn24side/4job/1event/1so; không đặt policy nhận mới.
 - `collectibleProof(id,{lane:'server'})` chỉ trả kind flight_feat/find; solo cần atMs safe integer>=0 và thêm serverConfirmed:true. Alias/model/hoa/mission và options sai trả invalid_collectible_proof. Đây là định dạng bằng chứng đã được producer xác minh, không phải bằng chứng từ client/bus.
 - Hai fact v2.kite.feat/v2.rare.found là thông tin sau commit, push=null; 23 row cũ và push/protocol giữ nguyên. KF1b/KF1c khóa accounts trước, receipt unique account+entry rồi G16 confirm cùng q; sau commit gọi G16 afterCommit trước fact. Thiếu so giữ so_pending để reconcile, không phát lại fact đã phát; không consumer confirm/pay/grant. Solo dùng active G16 backend trong tx G20 đồng bộ, không bus; Q7 online vẫn seen_unconfirmed. Chi tiết và kết quả kiểm: docs/KF1a_REPORT.md, /work/evidence/kf1a/.
+
+
+## E5a (2026-11-06)
+
+- Bộ sinh Node `tools/gen_cityx_traffic.mjs` và test cho `hp.cityx.traffic/1` nằm trong phạm vi offline; không sửa runtime, ô CITYX hay luật phát hành.
+- PARTIAL: cổng phải phủ cả cạnh lõi chạm dải 1588–1849 m. Way OSM 203717132, ri=68, cạnh lõi 140 có đuôi 451.27981449248637–451.8864440917969 m không ánh xạ được trong 0,5 m; đầu (1856,2.11,649) lệch 0.6078613874490706 m so với graph mở rộng có overlay cầu thật.
+- Generator dừng trước khi ghi; không có `content/cityx/traffic.json.gz` được nghiệm thu hoặc commit. Không nối đường giả, không cắt đuôi cổng và không nới ngưỡng. E5b chờ xử lý nguồn hình học trong công việc có quyền sửa dữ liệu đường, rồi sinh/kiểm lại.
+- Báo cáo `docs/E5a_REPORT.md`; bằng chứng `/work/evidence/e5a/strict_oracle.json` và `self_review.md`. 104 ô, manifest và giấy phép giữ nguyên byte; hồi quy CITYX/J9 hiện có 16/16. Sơn vạch dừng/zebra vẫn thuộc lần tái sinh XB8; không có kết luận render/perf trong hộp.
