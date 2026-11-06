@@ -1,7 +1,8 @@
+import './net/register.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { sharedMaterialLibrary, landmarkCapacities } from '../js/gfx/materials/shared.js';
+const { sharedMaterialLibrary, landmarkCapacities } = await import('../js/gfx/materials/shared.js');
 const read=p=>JSON.parse(fs.readFileSync(new URL(p,import.meta.url)));
 const catalog=read('../content/gfx/materials.json'),residency=read('../content/gfx/material_residency.json');
 test('XB9 session library returns the same promise and rejects another profile synchronously',async()=>{

@@ -2328,6 +2328,7 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-11-06 XB9FU:** `xb9_boot.mjs` nhận `--width`, `--height`, `--dpr`, `--phone`, `--gpu`; lane GPU giữ khóa `gpulock` và từ chối renderer phần mềm. Bộ XB9 chạy trực tiếp 24/24, không skip; hai test dùng loader/DOM có sẵn để ánh xạ `three`, sáu test mới kiểm tra cấu hình chụp/tham số không mở Chrome. Hai lệnh chụp GPU thật 390×844 DPR3 và 1280×720 DPR1 ở mục XB9; chưa chụp GPU trong hộp.
 - **2026-11-06 X0eU — NO-GO:** tier split UASTC FULL cần hook tách target/pool trong `gfx/materials/library.js` đang khóa. Ép vào pool ETC2/BC3 chỉ đạt34–42dB; BC7/ASTC đạt nhưng không được đổi format một layer của array hiện có. Candidate +4.831.971byte PC/+0 lite được giữ ngoài repo, toàn bộ runtime/tools/policy/test khôi phục; commit chỉ báo cáo/kiến thức. Diff library tối thiểu, raw readbacks và giới hạn gate điện thoại/pin ở docs/X0eU_REPORT.md.
 - **2026-11-06 X0dFUFU:** probe atlas.stats đúng dạng object đã có; thêm ngân sách boot/render/wall và sửa drive-only đọc smoke chưa chạy. Test yêu cầu **22/22**, framecap giữ nguyên. T1 deterministic drive 8/8: off **12 late**, core **18 late**, nên core≤off trượt; T3 bị giới hạn atlas residency (không suy late=0). Paired post T1 17 cặp exact và T3 cam_high_lake 1 cặp exact; không đủ full 30 cặp. Không sửa runtime; xem `docs/X0d_REPORT.md` và `/work/evidence/x0dfufu`.
 - **G4fF (06/11/2026):** Bánh mì que portrait chuyển nút Bỏ ca xuống hàng R1 khi đáy nút (tối thiểu 44px) vượt y của rail; tính trước mirror tay trái. Nút rộng tối thiểu 64px, tab cao tối thiểu 44px; CSS theo job giữ chữ gauge hai dòng và mọi nội dung trong panel khi cao 540px, không đổi rect D5 nghề khác.
@@ -12703,6 +12704,19 @@ Residency toàn 44056 core, 39 standard/d13 + 8 golden; capacity maximum từng 
 - Worker `CACHE_VERSION=2`, descriptor hash gồm profile/catalogue/slot map; không dùng packet plan-cache khác descriptor. `enableGfx()` mới fetch/hash/import converter; off không gửi descriptor. `gfx[]` gồm p/n/u/t Float32, l/a Uint8, i Uint16/32; hydrate giữ view, explicit prepare, trắng Uint8 color. Converter thuần dùng chung worker/fallback; PBR không fade-clone, near tách theo farHide tuple. Fallback converted không có A10 wash, worker base vốn không có.
 - X0d warm factory đồng bộ, không await async bootstrap. XB9 compile trên target thật trước publish và expose `world.lmProc.gfxReady`; main owner cần thêm `await world.lmProc.gfxReady;` sau `_gfx.warm` trước Start. Quan sát SwiftShader không thay thế barrier này. Decal chưa làm vì damp/streak khác pool mà đề chỉ cho một batch; không sửa XB3/manifest ngoài scope.
 - Audit/boot: `tools/qa/gfx/xb9_audit.mjs`, `xb9_boot.mjs`; bảng paint/DeltaE/clamp/UV và bytes trong báo cáo. `lm_check` T3/T1 vẫn 273296/118327, per-module tris/geometryTris/calls/byMat bằng base. Boot 4 cấu hình ×15 view, 0 pageerror, 0 late XB3 program trong lượt cuối; absolute off program/tris/pixel parity còn mở do raw chưa bằng. Không dùng SwiftShader đo màu/perf. REL2/XB11 còn đưa lm_materials.json và module động vào Pages. Chi tiết/handoff tại `docs/gfx/XB9_LANDMARKS.md`, `docs/XB9_REPORT.md`; evidence `/work/evidence/xb9/`; STATUS PARTIAL.
+
+**XB9FU (2026-11-06) — bàn giao ảnh GPU thật:** hộp không có GPU thật, chưa thực hiện/chưa duyệt màu vật liệu. Trên máy có GPU thật và asset, chạy lần lượt từ gốc repo (dùng `PW_PATH`/`CHROME_PATH` của máy nếu cần). Mỗi lệnh chụp một ảnh, dùng chung view địa danh đầu tiên trong tệp tự sinh `../xb9fu-gpu/views.json`; đầu ra nằm ngoài repo. Đây là giả lập viewport điện thoại trên GPU máy chủ, chưa thay thế kiểm tra trên thiết bị điện thoại thật.
+
+```sh
+# Điện thoại: 390×844 CSS px, DPR 3, cảm ứng, T1, vật liệu bật.
+node tools/qa/gpulock.mjs run -- node tools/qa/gfx/xb9_boot.mjs --gpu --phone --width 390 --height 844 --dpr 3 --tier 1 --flag gfx2=materials --limit 1 --out ../xb9fu-gpu/phone --views ../xb9fu-gpu/views.json
+# PC: 1280×720 CSS px, DPR 1, T3, vật liệu bật.
+node tools/qa/gpulock.mjs run -- node tools/qa/gfx/xb9_boot.mjs --gpu --width 1280 --height 720 --dpr 1 --tier 3 --flag gfx2=materials --limit 1 --out ../xb9fu-gpu/pc --views ../xb9fu-gpu/views.json
+```
+
+`--gpu` xin khóa con khi chạy dưới `gpulock run`, chọn GPU theo `HPW_GPU`, giữ MSAA của máy và từ chối SwiftShader/renderer phần mềm. Không có cờ này vẫn là lane SwiftShader 640×360 DPR1. `summary.json` ghi `capture`, `renderer` (GPU, viewport, DPR trình duyệt, DPR/buffer render thực), `hardwareProof` và `runtime` (tier/GPU). Chỉ nhận là ảnh GPU thật khi `hardwareProof=true`; xem PNG ở cả hai thư mục để đánh giá vật liệu, không dùng làm nghiệm thu hiệu năng. DPR 3 là DPR context, độ phân giải render vẫn theo chính sách tier của game.
+
+`node --test tests/gfx_xb9_*.test.mjs`: 24/24 đạt, 0 fail/skip; sáu test mới kiểm tra mặc định, phone/PC, DPR lẻ, tham số lỗi và CLI thoát trước khi nạp Playwright. Hai tệp convert/shared tự nạp harness `tests/net/register.mjs`, giữ nguyên assertion; không cần cài `three`. Raw và báo cáo follow-up: `/work/evidence/xb9fu/`. Gate GPU thật của XB9 vẫn mở; STATUS PARTIAL cho nghiệm thu hình ảnh.
 
 ## CD12Ra (2026-11-06)
 

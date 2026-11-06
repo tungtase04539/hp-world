@@ -1,3 +1,4 @@
+import './net/register.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { convertLandmarkBuffers } from '../js/gfx/lm/convert.js';
