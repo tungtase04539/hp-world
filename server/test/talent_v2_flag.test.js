@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
-import {bootTestServer,getJson} from './helpers/client.mjs';
+import {bootTestServer,getJson,testConfig} from './helpers/client.mjs';
 import {guest,connectPlayer,post} from './core_util.mjs';
 import {v2Enabled,loadTalentV2Config} from '../src/game/talent/v2.js';
 import {V2_EFFECTS} from '../../js/shared/talent/v2.js';
@@ -13,6 +13,22 @@ const fixtureTask=async(db,id,{valid=true,afk=false}={})=>{
   VALUES($1,$2,'phu_bep','hoc_viec','1','{}','done',$3,$4,$5,$6,$6,2,0,240)`,[id,taskId,valid,JSON.stringify(afk?['afk']:[]),new Date(from),new Date(to)]);
  return taskId;
 };
+test('G19 explicit app.config.v2.enabled matches registry despite conflicting V2_ENABLED',async()=>{
+ const old=process.env.V2_ENABLED;
+ try{
+  for(const enabled of [false,true]){
+   process.env.V2_ENABLED=enabled?'0':'1';
+   const config={...testConfig({TRANSPORT:'ws'}),v2:{enabled}};
+   const s=await bootTestServer({}, {config});
+   try{
+    assert.equal(s.app.config.v2.enabled,enabled);
+    assert.equal(s.app.has('v2bus'),enabled);
+    assert.equal(v2Enabled(s.app),s.app.has('v2bus'));
+    assert.equal(s.app.has('talentV2'),enabled);
+   }finally{await s.app.stop();}
+  }
+ }finally{if(old===undefined)delete process.env.V2_ENABLED;else process.env.V2_ENABLED=old;}
+});
 test('G19 full HTTP flag off/on, legacy shapes, late bus delivery, chapter reconciliation and q-local provider',async()=>{
  const old=process.env.V2_ENABLED,config=loadTalentV2Config();
  try{
@@ -21,6 +37,8 @@ test('G19 full HTTP flag off/on, legacy shapes, late bus delivery, chapter recon
    const s=await bootTestServer({INVITE_REQUIRED:'false',QUEST3_ENABLED:'true',TRANSPORT:'ws'});
    let client;
    try{
+    assert.equal(s.app.config.v2?.enabled,undefined);
+    assert.equal(v2Enabled(s.app),s.app.has('v2bus'));
     const a=await guest(s,'NguoiThu');client=(await connectPlayer(s,'NguoiThu',{auth:a})).c;
     const id=a.account.id,headers={authorization:'Bearer '+a.accessToken},db=s.app.db;
     const read=await getJson(s.game+'/v1/talents',{headers}),catalog=await getJson(s.game+'/v1/talents/catalog',{headers});

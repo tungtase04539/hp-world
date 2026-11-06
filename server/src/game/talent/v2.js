@@ -13,7 +13,7 @@ import {history} from '../jobs4/pay.js';
 import {roleDefinitions} from './roles/definitions.js';
 import {fail} from './core.js';
 
-// No shared accessor is exported by G0. Keep its exact decision in this one helper.
+// Match register(app)'s decision in ../v2/registry.js (no opts override here).
 export const v2Enabled=app=>(app.config?.v2?.enabled??parseBool(process.env.V2_ENABLED))===true;
 export function loadTalentV2Config(){
  const read=name=>JSON.parse(fs.readFileSync(new URL(`../../../../content/v2/${name}.json`,import.meta.url),'utf8'));
