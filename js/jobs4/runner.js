@@ -9,7 +9,10 @@ export function createRunner({host, plugin, transport, clock, limits = logLimits
   const active = () => !disposed && offer && started !== null && !completed && !submission;
   function record(event) {
     if (!active() || !event || typeof event !== 'object') return false;
-    const atMs = Math.floor(now() - started);
+    // G3 records monotonic timestamps with sub-millisecond precision. Keep the
+    // complete evidence envelope lossless; normalizeLog accepts finite
+    // fractional milliseconds and still enforces strict ordering below.
+    const atMs = now() - started;
     if (!Number.isFinite(atMs) || atMs < 0 || events.length && atMs <= events.at(-1).atMs) return false;
     let next;
     try { next = {...structuredClone(event), atMs}; } catch { return false; }

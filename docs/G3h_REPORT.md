@@ -1,40 +1,33 @@
-# G3h report — port indexes, solo adapter, lobby, and G2/G14 integration
+# G3hF report — port client composition and lossless G2 runner
 
-Baseline is the dispatch snapshot tagged `g3-base` at `00f2017ee91f81c9855968f495ebfe8ec6ba9f26`. Inputs were read from `/work/attach/G3h-in/`; `inputs-sha256.log` records the supplied SHA256 verification. No dependency was installed and no asset was copied or committed.
+Baseline is `g3-base` / `4c9e15f`. The original G3h report is retained in Git history as the pre-fix NO-GO record. This fix round was allowed to make the minimal upstream runner change required by the task. No dependency, asset, control file, symlink, generated file, Activities code, chess host, or fishing/kite code was changed.
 
-G3h stopped at the mandatory G2 envelope gate in APPROACH_G3.md §8.3. The shared G3 recorder accepts finite fractional timestamps, and `normalizeLog` preserves them. The real G2 runner in `js/jobs4/runner.js:12` computes `Math.floor(now() - started)`. A real runner round trip therefore changes the recorded envelope:
+The runner contract is now lossless. `js/jobs4/runner.js` keeps `now() - started` as a finite fractional millisecond value, while retaining the non-negative and strictly increasing checks. `tests/v2/g2_client.test.mjs` checks the full event envelope plus equal, backward, negative, NaN and Infinity timestamps. The original G3h client and PGlite round-trip assertions remain unchanged and pass.
+
+The delivered client composition contains the frozen four-plugin `portMiniGames` map, real G2 `createRunner`/`createJobHost` ordinary mounts, real G14 kit adaptation, reference-counted CSS, the six-round synchronous solo ca_tau adapter, and the authenticated lobby transport. `ca_tau` is excluded from `portPlugins`. Lobby polling is single-flight at 3 seconds while open and 1 second while running, uses generation/revision guards, exact retry bodies, abort disposal and nonleader cancel-to-leave. The stage exercises all four ordinary jobs and ca_tau.
+
+The client-focused final command was:
 
 ```text
-200.375  -> 200
-1101.875 -> 1101
+node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/v2/g3h_contract.test.mjs tests/v2/g3h_acceptance.test.mjs tests/v2/g3h_solo.test.mjs tests/v2/g3h_ui.test.mjs
 ```
 
-`reactionMs` remains fractional while `atMs` changes, so the complete `{atMs,reactionMs,kind,payload}` envelope is no longer the recorded evidence. The failure is reproduced through both the real G2 solo service and the real G2 PGlite service. G3_RULES/APPROACH_G3 requires stopping and reporting this mismatch; G3h cannot edit the upstream runner, rewrite timestamps, or substitute a mock.
+It passed 18/18. The G2 regression passed 6/6. The server focused command was:
 
-The work completed before the stop is deliberately limited:
+```text
+cd server && node --test --test-concurrency=1 test/g3h_roundtrip.test.js test/g3h_acceptance.test.js
+```
 
-- `js/shared/v2/jobs/port/index.js` exports a frozen `portPlugins` mapping for exactly `boc_xep`, `lai_cau`, `hoa_tieu`, and `tho_han`, with no `ca_tau` plugin. It also provides the small table-context adapter required by the four existing real plugins.
-- `tests/v2/g3h_contract.test.mjs` proves the frozen mapping and exercises the real G2 solo runner until the lossless-envelope stop gate.
-- `server/test/g3h_roundtrip.test.js` reaches real G2 offers, accept, finish, migration 221, task settlement, wallet and XP reads through PGlite, then proves the same runner loss. The diagnostic log is incomplete and pays zero money/XP.
-- `tests/v2/fixtures/g3h_envelope.json` contains the finite fractional recorder inputs used by both paths.
+It passed 3/3: the original PGlite envelope gate and positive PGlite `lai_cau`/`hoa_tieu` runs through the real runner, wallet and per-job XP. The solo acceptance passed all four ordinary jobs through the real runner with positive money/XP, replay idempotence and the shared G2 wallet. The six-round solo ca_tau test passed with real settlement, durable receipts, slot reservation/release, reload replay and positive wallet/XP.
 
-The solo ca_tau adapter, ordinary mount index, lobby, lobby CSS, G14 frame composition, stage shooter, and client composition document were not created after the hard stop. This avoids claiming an integration that cannot preserve the required evidence.
+Two positive online jobs remain blocked by an upstream persistence contract. After PGlite JSONB round-trips, G3b `boc_xep` and G3e `tho_han` compare regenerated tasks with order-sensitive `JSON.stringify` and return `task_substitution`; this is reproducible in `/work/evidence/g3h/acceptance-online.log` and the order probe. The probe also shows the behavior on the base implementation, so G3h does not rewrite task evidence or edit the owning scorer. The focused online attempt and all red diagnostics are retained; no red acceptance test is left in the repository.
 
-Contract verification passed all 55 REQUIRES. The final Provides check passed only `portPlugins`; `portMiniGames`, `mountPortJob`, `mountShipLobby`, and `createSoloPortJobs4` are absent because their feature files were not safely implementable after the gate. See `requires-final.log` and `provides-final.log`.
+The final CPU Chromium run used `/opt/box/game-shot.mjs` through `tools/qa/g3h_shots.mjs`, with the installed utility owning the default game boot and the same browser carrying the labelled stage. `stage-summary.json` reports 11 captures, no page errors, no failed requests, one real G14 frame/timer/meter per mount, in-bounds controls, and `pass: true`. It covers portrait 390×844 DPR3, desktop 1280×720, and landscape/reduced motion, plus T3/T2/T2M/T1/T0 scene count snapshots. The installed game-shot default page entered the game with zero JS errors and zero same-origin JS/GLB failures. The final run took about 476 seconds on SwiftShader. This is functional evidence only; no FPS or frame-time claim is made. There were earlier custom shooter attempts that failed before this final run (context-close race and an illegal timer invocation); those logs remain and are not counted as a second PASS.
 
-The own behavioral base-red proof is in `base-red.json` and the two per-file logs. Both new tests are red on `g3-base` because the G3h index is absent. On the candidate, the mapping test passes, while the solo and online round-trip tests fail at the required fractional timestamp assertion. Candidate logs are `final-focused-v2-final.log` and `final-focused-server-final.log`.
+The full shared suites were not completed after feature work before the hard cutoff. An earlier full-v2 run recorded inherited G3c layout and other base failures, and the later attempt was stopped while the unchanged root suite was still running. The required `run_base_red.mjs` helper could not run because this box has no root `node_modules`; manual base-red copies of the new tests show the expected missing-feature/import failures. The full brand command retains its pre-existing `js/gfx/profile.js:4: iPhone` hit; changed-file brand scanning is clean. `tools/waterbfs.mjs` passed 5/5. `tools/diag.mjs` was not run because it requires the unsupported GPU/launch path; this is recorded for H1.
 
-Other verification results (the mandatory `cd server && npm test` ran serially for 32 minutes and was interrupted at the stop boundary before its 239-file runner produced a final summary; its raw partial log is retained as `shared-server.log`, so no full-server PASS is claimed):
+The final self-review is `/work/evidence/g3h/self_review.md`. Raw focused logs, browser provenance, stage summary, screenshots, task-order probe, isolation report and base-red diagnostics are under `/work/evidence/g3h/`.
 
-- `node --check` passed for all three changed JavaScript test/index files.
-- `git diff --check g3-base` passed.
-- `node tools/waterbfs.mjs` passed all five reachability checks; this is independent of the unbuilt G3h UI.
-- The v2 and client runners each used test concurrency 1 but accidentally overlapped with one another; this deviates from the requested serial suite order and is recorded as an unfulfilled gate, with no timing/performance claim. The full v2 suite reported 1085 tests / 1071 pass / 2 fail / 12 skip. Its inherited failure is `G3c stage rectangles: portrait gauges, four bracket labels, predictor and controls never overlap`; its second failure is the new G3h runner gate. The full client suite reported 2186 tests / 2074 pass / 9 fail / 102 skip. All nine client failures reproduced on base by name: `J5 corridor sites...`, `all shipped VI/EN keys...`, `E10 every pinned Git...`, `E15 allowed shader statements...`, `E3b A...`, `X0aF parity...`, `X0a all static shader targets exist`, `every J11 CSS rule excludes the desktop HUD`, and `two generator runs produce byte-identical checked-in outputs`. Raw output is in `shared-v2.log` and `shared-client.log`; the matching base reproductions are `base-g3c_layout.log`, `base-a9_trees.log`, `base-d5_brand.log`, `base-e10_hermetic_census.log`, `base-e15_vehicle_lamps.log`, `base-e3b_buildings.log`, `base-gfx_capture_gate.log`, `base-gfx_patch_audit.log`, `base-j11_phone_fit.log`, and `base-j12b_spots-final.log`.
-- `tools/ci_brand_grep.mjs` retained its pre-existing `js/gfx/profile.js:4: iPhone` hit and added no exception. The changed G3h files contain no brand hit.
-- `tools/qa/g3h_shots.mjs` was not present because the stage and mounts were not created. No custom G3h Chromium session, G3h game shot, or performance claim was made. The inherited G3c layout test launched Chromium within its suite and again for the baseline comparison; those sessions are not G3h/G14 integration evidence. `node tools/diag.mjs` was not run because there is no G3h runtime to diagnose. Per-profile scene budgets are `N/A — no renderer was built` for T3, T2, T2M, T1, and T0.
+Handoffs: I1 must connect the dormant modules, authenticated online transport, phone/FEATURES and Pages manifest, and provide surveyed port anchors/event modifiers. G3g remains the online authority owner. G6g consumes `planMixedSettlement` for human groups. H1 must review real-GPU budgets and clearance. G3f's documented `chang_buoc` UNLOAD ordering mismatch remains intentionally untouched. Full rank/role and same-job group acceptance, ordinary→ca_tau same-wallet positive flow, lost-submit UI proof, and minor midnight planner parity remain open.
 
-The follow-up handoff is explicit. I1 must wait for a lossless G2 runner before passing `portPlugins` into the ordinary path; no global loader, phone, or boot wiring was changed. G14 frame/kit integration and H1 GPU/budget review remain unstarted. G6g's shared ship planner and G3g's server authority were not edited or substituted. G20's wallet remains the real G2 wallet path; no parallel wallet was introduced.
-
-The changed-file scope is limited to the four new allowlisted files plus the required EOF handbook section and this report. No upstream, G3g, migration, loader, generated file, asset, dependency, or forbidden project-control file was changed.
-
-STATUS: NO-GO: G2 runner floors fractional G3 event timestamps
+STATUS: PARTIAL: lossless runner, client composition, focused G2 gates, solo acceptance and final CPU stage are delivered; full shared suites, all online ordinary jobs, all ranks/roles/groups and the upstream JSON task canonicalization issue remain open.

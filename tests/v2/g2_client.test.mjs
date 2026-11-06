@@ -21,6 +21,24 @@ test('runner submits only taskId/reqId/events, monotonic relative times and plug
  assert.equal('quality'in body,false);assert.equal('money'in body,false);assert.equal(disposed,1);assert.equal(runner.record({reactionMs:180}),false);
  assert.deepEqual(await runner.finish(3),result);assert.equal(calls.length,2);runner.dispose();assert.equal(disposed,1);
 });
+test('runner preserves fractional monotonic timestamps in the complete event envelope', async () => {
+ let now = 1000.125, submitted;
+ const runner = createRunner({ host, clock: () => now, transport: {
+  accept: async () => ({ accepted: true }),
+  finish: async body => { submitted = structuredClone(body); return { finished: true }; }
+ } });
+ await runner.start({ ...offer, minDurationS: 0 });
+ const first = { kind: 'hit', reactionMs: 180.125, value: offer.task.target, payload: { c: 'lift', point: 0.375 } };
+ const second = { kind: 'hit', reactionMs: 181.875, value: offer.task.target, payload: { c: 'release' } };
+ now = 1200.5; assert.equal(runner.record(first), true);
+ for (const invalid of [1200.5, 1200.375, 999.875, NaN, Infinity]) {
+  now = invalid; assert.equal(runner.record(second), false, 'strict order, finite and nonnegative checks remain');
+ }
+ now = 2101.875; assert.equal(runner.record(second), true);
+ await runner.finish(9);
+ assert.deepEqual(submitted.events, [{ ...first, atMs: 200.375 }, { ...second, atMs: 1101.75 }]);
+ runner.dispose();
+});
 test('runner enforces finite log bytes/count/order, freezes request for network retry',async()=>{
  let now=0,attempt=0;const submitted=[];
  const runner=createRunner({host,transport:{accept:async()=>({accepted:true}),finish:async body=>{submitted.push(body);if(++attempt===1)throw Error('network');return {finished:true};}},clock:()=>now,limits:{maxEvents:2}});
