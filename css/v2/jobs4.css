@@ -1,0 +1,7 @@
+.v2-jobs4 { color: var(--u3-ink, #222); background: var(--u3-card, #fff); padding: 12px; display: grid; gap: 12px; }
+.v2-jobs4 section { border: 1px solid var(--u3-line, #aaa); padding: 12px; margin-block: 8px; }
+.v2-jobs4 button, .v2-jobs4 select, .v2-jobs4 input { min-width: 44px; min-height: 44px; font: inherit; color: inherit; background: var(--u3-card, #fff); border: 1px solid var(--u3-line, #aaa); padding: 8px; }
+.v2-jobs4 button:disabled { opacity: .6; }
+.v2-jobs4 :focus-visible { outline: 2px solid var(--u3-accent, #167); outline-offset: 2px; }
+.v2-jobs4 span { display: inline-block; margin-inline-end: 12px; }
+.v2-jobs4 label { display: grid; gap: 4px; }
