@@ -25,6 +25,10 @@ const task0 = arg('task-file') ? fs.readFileSync(arg('task-file'), 'utf8') : arg
 if (!task0) { console.error('oa_codex: thiếu --task / --task-file'); process.exit(2); }
 let task;
 try { task = guardText(task0, 'oa_codex'); } catch (e) { console.error(`oa_codex: ${e.message}`); process.exit(3); }
+// 06/11 (KNOWLEDGE §8e #48): tác tử host từng chạy `find / -maxdepth 6 …` (tìm playwright-core/three) bằng find của Git trên Windows — quét cả ổ
+// không bao giờ xong, mồ côi khi lệnh hết giờ (10 bản, 7–14 giờ, 77 % CPU). Luật chung đặt đầu mọi đề.
+const HOST_RULES ='HOST RULES (Windows host, Git Bash): never scan the filesystem root or whole drives (no `find /`, `find C:/`, `dir /s C:\\`, `Get-ChildItem C:\\ -Recurse`). Locate packages with `node -e "console.log(require.resolve(\'<pkg>/package.json\'))"`, `npm ls <pkg>`, or search only inside the worktree / C:/Users/Admin/hp-world-work with -maxdepth ≤ 4. Every long command must have a timeout.\n\n';
+task = HOST_RULES + task;
 const tag = arg('tag', 'codex').replace(/[^\w.-]/g, '_');
 const out = path.join(WORK, 'codex', `${new Date().toISOString().replace(/[:.]/g, '-')}-${tag}`);
 fs.mkdirSync(path.dirname(out), { recursive: true });
