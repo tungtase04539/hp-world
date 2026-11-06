@@ -1,0 +1,76 @@
+/* D5 green steel stall / T-WORK, task-owned tolerances and DOM-only gauges. */
+[data-service-job="ban_hang_cho"] .g6-body { inset:0; }
+[data-service-job="ban_hang_cho"] .g6-market-work { position:absolute; left:24%; right:24%; top:170px; bottom:150px; z-index:1; border:3px solid var(--green); border-radius:12px; background:var(--glass-solid); padding:12px; box-sizing:border-box; }
+[data-service-job="ban_hang_cho"] .g6-market-note { margin:0 0 8px; font-size:11px; text-align:center; }
+[data-service-job="ban_hang_cho"] .g6-market-display, [data-service-job="ban_hang_cho"] .g6-market-sell, [data-service-job="ban_hang_cho"] .g6-market-weigh { display:flex; flex-direction:column; align-items:stretch; gap:8px; }
+[data-service-job="ban_hang_cho"] .g6-market-picker { display:flex; align-items:center; gap:8px; font-size:13px; }
+[data-service-job="ban_hang_cho"] select { min-height:48px; flex:1; min-width:0; padding:8px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--ink); font:inherit; }
+[data-service-job="ban_hang_cho"] .g6-market-slots { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+[data-service-job="ban_hang_cho"] .g6-market-slots button { min-width:0; min-height:56px; padding:4px; font-size:12px; border:2px dashed var(--ink); }
+[data-service-job="ban_hang_cho"] .g6-market-fresh { display:block; font-size:11px; font-weight:400; }
+[data-service-job="ban_hang_cho"] .g6-market-cards { display:flex; flex-wrap:wrap; gap:8px; }
+[data-service-job="ban_hang_cho"] .g6-market-card { display:grid; place-items:center; min-width:48px; min-height:48px; padding:2px 5px; font-size:12px; border:1px solid var(--line); border-radius:8px; background:var(--bg); touch-action:none; }
+[data-service-job="ban_hang_cho"] .g6-market-gauge { position:absolute; right:24px; top:260px; width:176px; padding:12px; box-sizing:border-box; border-radius:12px; border:1px solid var(--line); background:var(--glass-solid); font-size:13px; z-index:1; }
+[data-service-job="ban_hang_cho"] .g6-market-tolerances { margin-top:8px; font-size:12px; }
+[data-service-job="ban_hang_cho"] .g6-market-hint { position:absolute; left:25%; right:25%; top:128px; text-align:center; font-size:14px; z-index:1; }
+[data-service-job="ban_hang_cho"] .g6-market-mood { display:flex; align-items:center; justify-content:center; gap:6px; font-size:14px; }
+[data-service-job="ban_hang_cho"] .g6-market-mood-segment { display:block; width:12px; height:16px; border:2px solid var(--ink); border-radius:7px 7px 0 0; }
+[data-service-job="ban_hang_cho"] .g6-market-mood-segment[data-filled="true"] { background:var(--green); border-style:solid; }
+[data-service-job="ban_hang_cho"] .g6-market-mood-segment[data-filled="false"] { border-style:dashed; }
+[data-service-job="ban_hang_cho"] .g6-market-price { display:grid; grid-template-columns:minmax(0,1fr) 80px; align-items:center; gap:8px; font-size:12px; }
+[data-service-job="ban_hang_cho"] .g6-market-slider { grid-column:1; width:100%; min-height:48px; accent-color:var(--teal); }
+[data-service-job="ban_hang_cho"] .g6-market-price-input { grid-column:2; grid-row:2; width:80px; min-height:48px; box-sizing:border-box; border:1px solid var(--line); border-radius:8px; padding:4px; background:var(--bg); color:var(--ink); font:inherit; }
+[data-service-job="ban_hang_cho"] .g6-market-price-word { grid-column:1 / -1; }
+[data-service-job="ban_hang_cho"] .g6-market-aux { position:absolute; right:24px; bottom:100px; display:flex; gap:8px; z-index:1; }
+[data-service-job="ban_hang_cho"] .g6-market-aux button { min-width:56px; width:72px; min-height:56px; padding:6px; font-size:12px; }
+[data-service-job="ban_hang_cho"] .g6-market-tabs { position:absolute; bottom:76px; left:30%; right:30%; display:flex; gap:8px; z-index:1; }
+[data-service-job="ban_hang_cho"] .g6-market-tabs button { flex:1; min-width:0; min-height:48px; }
+[data-service-job="ban_hang_cho"] .g6-market-tabs button[aria-pressed="true"] { border:2px solid var(--teal); }
+[data-service-job="ban_hang_cho"] .g6-market-scale-actions { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
+[data-service-job="ban_hang_cho"] .g6-market-scale-actions button { min-width:0; min-height:48px; padding:4px; font-size:13px; }
+[data-service-job="ban_hang_cho"] .g6-market-dial { position:relative; display:grid; place-items:center; align-self:center; width:110px; height:70px; border-radius:60px 60px 0 0; border:2px dashed var(--ink); border-bottom-style:solid; background:conic-gradient(from 270deg at 50% 100%,var(--bg) 0deg var(--scale-low),var(--green) var(--scale-low) var(--scale-high),var(--bg) var(--scale-high) 360deg); font-size:10px; }
+[data-service-job="ban_hang_cho"] .g6-market-dial-needle { position:absolute; width:3px; height:44px; bottom:2px; left:calc(50% - 1px); background:var(--ink); transform-origin:50% 100%; }
+[data-service-job="ban_hang_cho"] .g6-market-dial span { position:absolute; bottom:2px; background:var(--glass-solid); }
+[data-service-job="ban_hang_cho"][data-left-handed="true"] .g6-market-aux, [data-service-job="ban_hang_cho"][data-left-handed="true"] .g6-market-tabs { flex-direction:row-reverse; }
+[data-service-job="ban_hang_cho"][data-left-handed="true"] .g6-market-scale-actions { direction:rtl; }
+[data-service-job="ban_hang_cho"] [hidden] { display:none !important; }
+@media (max-width:600px) {
+  [data-service-job="ban_hang_cho"] .g6-footer { top:108px; left:12px; right:12px; bottom:auto; }
+  [data-service-job="ban_hang_cho"] .g6-feedback { top:216px; padding:2px 8px; }
+  [data-service-job="ban_hang_cho"] .g6-feedback-word { font-size:16px; }
+  [data-service-job="ban_hang_cho"] .g6-market-gauge { left:12px; right:12px; top:160px; width:auto; height:52px; padding:4px 8px; font-size:12px; }
+  [data-service-job="ban_hang_cho"] .g6-market-tolerances { margin:0; }
+  [data-service-job="ban_hang_cho"] .g6-market-hint { top:216px; left:12px; right:12px; line-height:32px; }
+  [data-service-job="ban_hang_cho"] .g6-market-work { top:254px; left:12px; right:12px; bottom:auto; height:410px; padding:8px; }
+  [data-service-job="ban_hang_cho"] .g6-market-aux { top:672px; right:12px; bottom:auto; }
+  [data-service-job="ban_hang_cho"] .g6-market-aux button { width:56px; border-radius:50%; }
+  [data-service-job="ban_hang_cho"] .g6-market-tabs { left:12px; right:12px; top:772px; bottom:auto; height:56px; }
+  [data-service-job="ban_hang_cho"] .g6-market-tabs button { min-height:56px; }
+  [data-service-job="ban_hang_cho"] .g6-market-scale-actions { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (max-height:500px) and (orientation:landscape) {
+  [data-service-job="ban_hang_cho"] .g6-footer { left:12px; right:auto; top:220px; bottom:auto; width:126px; }
+  [data-service-job="ban_hang_cho"] .g6-settings { flex-direction:column; }
+  [data-service-job="ban_hang_cho"] .g6-market-work { left:150px; right:150px; top:84px; bottom:auto; height:238px; padding:8px; }
+  [data-service-job="ban_hang_cho"] .g6-market-gauge { top:104px; left:12px; right:auto; width:126px; min-height:90px; font-size:12px; padding:8px; }
+  [data-service-job="ban_hang_cho"] .g6-market-hint { top:54px; left:150px; right:150px; }
+  [data-service-job="ban_hang_cho"] .g6-market-display { display:grid; grid-template-columns:120px minmax(0,1fr); gap:8px; }
+  [data-service-job="ban_hang_cho"] .g6-market-picker { flex-direction:column; }
+  [data-service-job="ban_hang_cho"] .g6-market-picker select { width:120px; }
+  [data-service-job="ban_hang_cho"] .g6-market-display .g6-market-note { display:none; }
+  [data-service-job="ban_hang_cho"] .g6-market-cards { grid-column:1 / -1; justify-content:center; }
+  [data-service-job="ban_hang_cho"] .g6-market-card { min-height:44px; }
+  [data-service-job="ban_hang_cho"] .g6-market-aux { top:92px; right:26px; bottom:auto; flex-direction:column; gap:24px; }
+  [data-service-job="ban_hang_cho"][data-left-handed="true"] .g6-market-aux { flex-direction:column-reverse; }
+  [data-service-job="ban_hang_cho"] .g6-market-aux button { width:56px; border-radius:50%; }
+  [data-service-job="ban_hang_cho"] .g6-market-tabs { left:150px; right:150px; top:330px; bottom:auto; height:52px; }
+  [data-service-job="ban_hang_cho"] .g6-market-tabs button { min-height:52px; }
+  [data-service-job="ban_hang_cho"] .g6-feedback { top:330px; left:76px; max-width:124px; padding:4px; }
+  [data-service-job="ban_hang_cho"] .g6-market-sell { display:grid; grid-template-columns:140px minmax(0,1fr); gap:8px; }
+  [data-service-job="ban_hang_cho"] .g6-market-sell .g6-market-price { grid-column:2; grid-row:1 / 4; }
+  [data-service-job="ban_hang_cho"] .g6-market-mood { flex-wrap:wrap; }
+  [data-service-job="ban_hang_cho"] .g6-market-weigh { display:grid; grid-template-columns:140px minmax(0,1fr); align-items:center; }
+  [data-service-job="ban_hang_cho"] .g6-market-dial { grid-column:1; }
+  [data-service-job="ban_hang_cho"] .g6-market-scale-actions { grid-column:2; grid-row:2; }
+}
+[data-service-job="ban_hang_cho"][data-motion="reduced"] * { transition:none; animation:none; }

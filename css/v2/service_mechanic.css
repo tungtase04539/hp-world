@@ -1,0 +1,46 @@
+/* D5 T-WORK; all overrides stay under the mechanic root. Gauges are DOM. */
+[data-service-job="sua_xe"] .g6-body { inset:0; }
+[data-service-job="sua_xe"] .g6-mech-work { position:absolute; left:24%; right:24%; top:170px; bottom:142px; display:flex; flex-direction:column; align-items:center; gap:8px; z-index:1; }
+[data-service-job="sua_xe"] .g6-mech-note { font-size:12px; margin:0; }
+[data-service-job="sua_xe"] .g6-mech-torque { position:relative; flex-shrink:0; width:128px; height:128px; border-radius:50%; background:conic-gradient(var(--line) 0deg var(--arc-start),var(--green) var(--arc-start) var(--arc-end),var(--line) var(--arc-end) 360deg); border:3px dashed var(--ink); display:grid; place-items:center; }
+[data-service-job="sua_xe"] .g6-mech-torque::before { content:""; position:absolute; inset:12px; border-radius:50%; background:var(--glass-solid); }
+[data-service-job="sua_xe"] .g6-mech-needle { position:absolute; left:calc(50% - 2px); top:4px; width:4px; height:60px; transform-origin:50% 60px; background:var(--ink); z-index:1; }
+[data-service-job="sua_xe"] .g6-mech-ring-word { position:relative; padding:7px; font-size:13px; background:var(--glass-solid); border-radius:8px; z-index:2; }
+[data-service-job="sua_xe"] .g6-mech-tolerances { margin:0; font-size:13px; background:var(--glass-solid); padding:4px 8px; border-radius:8px; }
+[data-service-job="sua_xe"] .g6-mech-picker { display:flex; align-items:center; gap:8px; width:100%; font-size:13px; }
+[data-service-job="sua_xe"] select { min-height:48px; flex:1; min-width:0; font:inherit; border:1px solid var(--line); border-radius:10px; background:var(--glass-solid); color:var(--ink); padding:8px; }
+[data-service-job="sua_xe"] .g6-mech-controls { display:flex; gap:8px; }
+[data-service-job="sua_xe"] .g6-mech-order { font-size:12px; line-height:1.4; margin:0; max-height:50px; overflow:auto; background:var(--glass-solid); padding:4px; }
+[data-service-job="sua_xe"] .g6-mech-gauge { position:absolute; top:260px; right:24px; width:176px; min-height:180px; padding:12px; box-sizing:border-box; border:1px solid var(--line); border-radius:12px; background:var(--glass-solid); font-size:14px; z-index:1; }
+[data-service-job="sua_xe"] .g6-mech-engine { margin-top:8px; font-weight:700; }
+[data-service-job="sua_xe"] .g6-mech-hint { position:absolute; top:128px; left:25%; right:25%; text-align:center; font-size:14px; z-index:2; }
+[data-service-job="sua_xe"] .g6-mech-aux { position:absolute; right:24px; bottom:100px; display:flex; flex-direction:row-reverse; gap:8px; z-index:1; }
+[data-service-job="sua_xe"] .g6-mech-aux button { min-width:56px; width:72px; min-height:56px; padding:6px; font-size:12px; }
+[data-service-job="sua_xe"][data-left-handed="true"] .g6-mech-aux { flex-direction:row; }
+[data-service-job="sua_xe"] [hidden] { display:none !important; }
+@media (max-width:600px) {
+  [data-service-job="sua_xe"] .g6-footer { top:108px; left:12px; right:12px; bottom:auto; }
+  [data-service-job="sua_xe"] .g6-feedback { top:216px; padding:2px 8px; }
+  [data-service-job="sua_xe"] .g6-feedback-word { font-size:16px; }
+  [data-service-job="sua_xe"] .g6-mech-gauge { left:12px; right:12px; top:160px; width:auto; height:52px; min-height:0; padding:4px 8px; font-size:12px; overflow:auto; }
+  [data-service-job="sua_xe"] .g6-mech-engine { margin:0; }
+  [data-service-job="sua_xe"] .g6-mech-hint { top:216px; left:12px; right:12px; line-height:32px; }
+  [data-service-job="sua_xe"] .g6-mech-work { top:254px; left:12px; right:12px; bottom:auto; height:410px; gap:8px; }
+  [data-service-job="sua_xe"] .g6-mech-aux { top:672px; right:12px; bottom:auto; }
+  [data-service-job="sua_xe"] .g6-mech-aux button { width:56px; border-radius:50%; }
+}
+@media (max-height:500px) and (orientation:landscape) {
+  [data-service-job="sua_xe"] .g6-footer { left:12px; right:auto; top:220px; bottom:auto; width:126px; }
+  [data-service-job="sua_xe"] .g6-settings { flex-direction:column; }
+  [data-service-job="sua_xe"] .g6-mech-work { left:150px; right:150px; top:84px; bottom:68px; display:grid; grid-template-columns:132px minmax(0,1fr); align-content:center; justify-items:center; gap:8px; }
+  [data-service-job="sua_xe"] .g6-mech-torque { grid-row:1 / 4; width:112px; height:112px; }
+  [data-service-job="sua_xe"] .g6-mech-needle { height:52px; transform-origin:50% 52px; }
+  [data-service-job="sua_xe"] .g6-mech-note, [data-service-job="sua_xe"] .g6-mech-order { display:none; }
+  [data-service-job="sua_xe"] .g6-mech-gauge { top:104px; left:12px; right:auto; width:126px; min-height:90px; font-size:12px; padding:8px; }
+  [data-service-job="sua_xe"] .g6-mech-hint { top:54px; left:150px; right:150px; }
+  [data-service-job="sua_xe"] .g6-mech-aux { top:92px; right:26px; bottom:auto; flex-direction:column; gap:24px; }
+  [data-service-job="sua_xe"][data-left-handed="true"] .g6-mech-aux { flex-direction:column-reverse; }
+  [data-service-job="sua_xe"] .g6-mech-aux button { width:56px; border-radius:50%; }
+  [data-service-job="sua_xe"] .g6-feedback { top:330px; left:50%; max-width:320px; padding:4px 10px; }
+}
+[data-service-job="sua_xe"][data-motion="reduced"] * { transition:none; animation:none; }
