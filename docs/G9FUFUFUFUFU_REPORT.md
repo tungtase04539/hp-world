@@ -1,6 +1,6 @@
 # G9FUFUFUFUFU — Fleet desktop, bằng chứng phone và T3
 
-Ngày 2026-11-06, base `20a6afb57f4954c02be622add288cbf779508fa0` (`base`, bản noibo được gửi), checkout sạch. Đọc `/work/attach/primer/PROJECT_PRIMER.md` trước mọi thao tác. Phạm vi thay đổi: QA, test, tài liệu và summary; không cài dependency.
+Ngày 2026-11-06, base `46496108` (noibo được gửi), checkout sạch. Đọc `/work/attach/primer/PROJECT_PRIMER.md` trước mọi thao tác. Phạm vi thay đổi: QA, test, tài liệu và summary; không cài dependency.
 
 `tools/qa/g9_phone.mjs` thêm đúng một ảnh `960x720-vi-day-populated.png` vào journey VI/ngày đã mua giấy phép, mở 4 ô, mua/xếp xe, thuê lái và thu tiền. Runner mua thêm ô tô (xếp ô 2) và xe tải nhỏ (trong kho) qua control thật, kiểm đủ 8 card: két + 3 xe sở hữu + 4 loại mua. Ảnh và audit ở `/work/evidence/G9FUFUFUFUFU/final/phone/`, đã mở xem PNG populated.
 
