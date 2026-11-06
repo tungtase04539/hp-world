@@ -12111,3 +12111,8 @@ STATUS: PARTIAL
 
 - Test discovery v2 so sánh với danh sách module đã giao, chỉ lấy tệp thường khớp `V2_FEATURE_FILE`, sắp thứ tự chuỗi thuần. Gói feature thêm adapter riêng, không sửa test này.
 - Kiểm riêng `explicitEmpty` so với `features: []`, giữ snapshot routes/adminRoutes/timers, probe 404 và bus rỗng sau stop. Tập trung 10/10 đạt; bản sao tạm có `zz_probe.js` thêm một route: test cũ đỏ, test mới xanh. Bằng chứng và số liệu full suite ở `docs/G0cT_REPORT.md`.
+## X0eFFU
+
+- Probe lưu GPU RGBA8/Node RGBA32/BC7 gzip + hash; `tools/qa/gfx/ktx2_probe_review.mjs` đọc lại và kiểm từng verdict. Tái lập đúng 7 lỗi RGBA45: alpha GPU khớp BC7 mode5 từng byte, sai số do ETC1S→BC7 so với RGBA32; 100% alpha SSE ở block có biên. Tolerance riêng theo hash/mip chỉ chẩn đoán, không đổi PASS/FAIL hay gate45. Không sửa API runtime/rules/vendor.
+- Grille không phẳng: FULL normal XY111–145/114–142, roughness86–108, AO160–255; không có rule bỏ height cho cutout, không thấy bug derive. xd2-f789 vẫn88/102 NO_VISUAL_CHECK, thiếu qc/textcheck.json; host Claude phải xem88 PNG rồi ghi `{id:{by,at,result}}`, không bịa approval.
+- Sharp0.35.5 từ server/package.json/lock; thiếu sharp thì6 ca image/ingest skip rõ, static/vendor vẫn chạy. Self-check18/18; mô phỏng thiếu sharp12 pass/6 skip. Báo cáo docs/X0eFFU_REPORT.md, bằng chứng /work/evidence/x0effu/; 7 gate RGBA và trace ERR_ABORTED vẫn mở.
