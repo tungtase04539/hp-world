@@ -16,6 +16,7 @@ export function boardModel(offers = [], ranks = {}) {
       available: offer.available === true, reason: offer.reason ?? null, active: offer.status === 'accepted'};
   }));
 }
+let nextReasonId = 0;
 export function renderBoard(root, model, {lang = 'vi', onAccept = () => {}} = {}) {
   root.replaceChildren();
   for (const row of model) {
@@ -30,6 +31,8 @@ export function renderBoard(root, model, {lang = 'vi', onAccept = () => {}} = {}
     card.append(title, info, button);
     if (!row.available) {
       const reason = document.createElement('p'); reason.className = 'jobs4-reason';
+      reason.id = `jobs4-reason-${++nextReasonId}`;
+      button.setAttribute('aria-describedby', reason.id);
       reason.textContent = TEXT[row.reason]?.[lang] ?? TEXT.plugin_unavailable[lang];
       card.append(reason);
     }
