@@ -11,6 +11,40 @@ const installations=new WeakMap();
 const fail=code=>({ok:false,code});
 let activeFuelTank=null;
 
+/** G15 low-tier concrete/metal/soft/glass use the identical aSurface shader.
+ * Sign/emit can also share: the sign's black emissive colour keeps it unlit.
+ * Keep their material ownership/uniforms; share only the compiled program.
+ * childadded covers streamed cells before rendering, without another frame hook.
+ */
+export function shareI1StreetPrograms(meshes,tier){
+  if(tier>1)return meshes;
+  const share=object=>{
+    const material=object?.material;
+    if(material&&/^g15-surface-(concrete|metal|soft|glass)$/.test(material.customProgramCacheKey())&&
+      !material.transparent&&!material.map){
+      material.customProgramCacheKey=()=> 'g15-surface-opaque';
+      material.needsUpdate=true;
+    }
+    if(material&&/^g15-surface-(sign|emit)$/.test(material.customProgramCacheKey())&&material.map){
+      if(material.customProgramCacheKey()==='g15-surface-sign'){
+        material.emissiveMap=material.map;
+        const compile=material.onBeforeCompile;
+        material.onBeforeCompile=shader=>{
+          compile(shader);
+          shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>',
+            '#include <emissivemap_fragment>\ntotalEmissiveRadiance*=vColor.rgb;');
+        };
+      }
+      material.customProgramCacheKey=()=> 'g15-surface-atlas';
+      material.needsUpdate=true;
+    }
+  };
+  meshes.root.traverse(share);
+  const added=event=>share(event.child);
+  meshes.root.addEventListener('childadded',added);
+  return {...meshes,dispose(){meshes.root.removeEventListener('childadded',added);meshes.dispose();}};
+}
+
 /** Adapt the actual safe-spawn API. This port deliberately exposes approved
  * spawning only; arbitrary requested poses never reach the private engine. */
 export function installI1Vehicles(game){
@@ -72,6 +106,8 @@ export async function startI1World(game,{content,solo,ports,now,signal,uiState,n
       loadModules:loadModules??(async()=>{
         const modules=await Promise.all([import('../world_objects.js'),import('../street_events.js'),import('../world_meshes.js'),
           import('../solo/world.js'),import('../../gamehooks.js'),import('../../map2/index.js'),import('../../phone/registry.js')]);
+        const meshModule=modules[2];
+        modules[2]={...meshModule,startWorldMeshes:(ctx,host)=>shareI1StreetPrograms(meshModule.startWorldMeshes(ctx,host),ctx.tier)};
         if(solo)modules[3]={createSoloWorld:()=>solo.adapters.world};
         return modules;
       })});

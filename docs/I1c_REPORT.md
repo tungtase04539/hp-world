@@ -1,3 +1,81 @@
+# I1cF — vòng sửa I1c (06/11/2026)
+
+**PARTIAL; chưa đủ điều kiện GO.** F1, F2, F3, F5 và F7 đã xử lý; F6 được ghi thành BLOCKER. F4 đã đo đủ hai tour BASE và một tour ứng viên nhưng **chưa chứng minh được tương đương trong dải nhiễu**. Không bật v2 public. Phần I1c cũ bên dưới được giữ làm lịch sử; các kết quả I1cF ở đây thay thế kết luận cũ về running/idle, offgraph, ngân sách chương trình và browser trên nguồn cuối, không xóa các cổng còn mở.
+
+BASE được cấp là `457532e14be2b4a676f194c87546a7bf7dcb4802` (root snapshot đã chứa I1c). Runtime cuối ở `92bf15c`; sau đó chỉ sửa QA/tài liệu. Hộp không có Git ancestor trước I1c, các SHA lịch sử trong báo cáo cũ hoặc bộ bằng chứng I1c cũ; không dựng lại chúng và không nhận phép so I1cF là cumulative I1 parity. Không tìm thấy `I1c.md` trong repo/attachments. Đã dùng yêu cầu I1cF cùng primer, APPROACH_I1.md và allowlist được cấp, không sửa spec/approach.
+
+Bằng chứng mới: `/work/evidence/i1cf/`. `browser-final-source-proof.json` đối chiếu SHA response của boot/solo/world/registry với file cuối, tất cả bằng nhau. `immutable-producers.json` chứng minh main/npcs/dot3q/world/so_boot/vehicles/vehspots và Hoạt động không đổi so BASE. Tab “Đời sống phố / Câu cá & diều / Bàn cờ”, Board host API v1 và split fishing/kite giữ nguyên. Không thêm dependency, asset, subagent hoặc push.
+
+## Kết quả F1–F7
+
+**F1 — PASS.** `integration/solo.js` lấy bản sao tọa độ x/z giữa hai lần needs đọc state, suy m/s bằng chênh lệch thời gian; `lastActiveMs` cập nhật khi vị trí đổi hoặc có keydown/keyup/pointerdown/pointermove/wheel. Cùng context đưa cả hai vào G10. Di chuyển trên xe không tính là chạy bộ. Giữ mẫu nếu cùng timestamp; tọa độ không hợp lệ/đồng hồ lùi đặt lại mẫu. Lấy mẫu qua refresh 1 Hz có sẵn; không thêm timer, rAF hoặc frame callback. Dispose tháo input listeners. Hai test dùng needs/G20 thật chứng minh hao sức khi chạy, đứng yên chuyển idle, input đánh thức và teardown; cùng hai test đỏ trên BASE (`tests-red-base.log`), xanh trên nguồn cuối.
+
+**F2 — PASS cho ngân sách chương trình khởi đầu TIER0/1.** `programOwners` của browser xác định phần tăng thuộc G15 street và bus/display; G23 lazy interior không tạo chương trình khởi đầu. Qua seam `loadModules` của world, TIER0/1 dùng chung compiled program cho concrete/metal/soft/glass có cùng shader `aSurface`; sign/emit dùng chung chương trình atlas, sign giữ emissive đen nên vẫn không phát sáng. Material/uniform/ownership vẫn riêng. Sự kiện Three `childadded` áp dụng cho cell được stream trước render; dispose tháo listener. Không bỏ đối tượng, không giảm bus/NPC, không sửa graphics producer. Test gọi onBeforeCompile của material thật để so nguồn shader, kiểm cells stream, uniforms và dispose.
+
+| TIER | Programs off → on | Delta / allowance | Bus / NPC records | HTTP lỗi off / on |
+|---|---:|---:|---:|---:|
+| 0 | 98 → 101 | **+3 / 4** | 9 / 80 | 0 / 0 |
+| 1 | 99 → 103 | **+4 / 6** | 9 / 80 | 0 / 0 |
+| 2 | 170 → 176 | +6 / 12 | 17 / 80 | 19 / 15 |
+| 3 | 169 → 176 | +7 / 12 | 17 / 80 | 19 / 15 |
+
+T1 đủ 27 warm viewpoints: 4 điểm delta4, 17 điểm delta3, 6 điểm delta2; không điểm nào vượt6 (`t1-view-programs.json`). Mỗi mode v2 thành công tải173 JSON, mỗi URL đúng1 lần. TIER2/3 thiếu full assets; không gọi các lượt đó resource-clean. Số calls/triangles của hai tier cao là pass postprocess cuối (1/1), không đại diện toàn scene. T1 initial vẫn459 calls/1.248.121 triangles, vượt BUDGET tổng180/1.000.000; T0 là425/1.209.133. Đây là inventory, không phải kết luận hiệu năng CPU/GPU. Chưa có phân bổ calls/triangles từng SHARES subsystem; H1/I1h phải đo trên GPU thật. Bảng và raw owners ở `tier-results-final.json`, `browser-final/*/result.json`.
+
+**F3 — PASS trong snapshot được cấp.** Bộ chứng minh AST nhận guard ngoài async IIFE gọi ngay, early return và helper home chỉ khi mọi tham chiếu đều là call được guard. Callback deferred/helper thoát ra ngoài vẫn bị từ chối. 15 literal guards được chứng minh. Bốn computed imports có ngoại lệ hữu hạn, frozen với SHA file và dependency xác định tập target: phone app module; landmark `./file`; worker moduleURL; Three worker URL. Nguồn/biểu thức đổi hoặc import opaque mới làm graph fail closed, không dùng whitelist cả thư mục. Graph cuối518 file,1524 edges,0 unknown,0 guard chưa chứng minh,0 missing; tất cả518 file giữ byte BASE. Registry vẫn reachable qua static import của home; dòng CDP ghi rõ nó phải hiện diện thay vì đòi target biến mất. Cả Playwright và CDP của mọi mode off xác nhận các target chỉ-v2 khác vắng. `OFF_GRAPH_ALLOWED_EDITS` không được mở rộng. Bằng chứng: `offgraph-final.json`, `off-source-proof.json`, `off-js-response-proof.json`, các `gates`/`cdpGates` trong result.
+
+**F4 — FAIL còn mở.** Hai BASE tour (`base-off`, `base-off-control`) và ứng viên (`final-off`) cùng27 điểm, cùng camera/time/weather/profile, chạy trong cùng Chromium. Gate strict vẫn giữ; phép đối chiếu thêm dùng đúng mỗi trường/mỗi điểm: `abs(candidate-base1) <= abs(base2-base1)`. Không cộng epsilon và không đổi số thô. Chỉ UUID của URL blob được phân loại riêng sau khi hai BASE xác nhận chúng đổi; không bỏ HTTP URL. Raw heap vẫn chỉ để tham khảo.
+
+| Phép đo | BASE1 / BASE2 / ứng viên | Kết quả |
+|---|---|---|
+| Initial projection, live | rAF3/2; ứng viên trong dải | Trong dải |
+| Fetched count Playwright, live | 640 / 635 / 639 | Trong dải5 |
+| Fetched count CDP, live | 725 / 730 / 718 | Ngoài dải5 |
+| Live tour projections | 27/27 điểm có ít nhất một trường ngoài dải | FAIL |
+| Fetched count Playwright, `perfstatic=1` | 632 / 638 / 640 | Ngoài dải6 |
+| Fetched count CDP, `perfstatic=1` | 665 / 663 / 664 | Trong dải2 |
+| Static tour projections | 19/27 điểm có trường ngoài dải | FAIL |
+
+rAF stacks là `main.animate`, probe refresh rate lúc đầu và rAF một lần từ HUD `MutationObserver.queueOccluders`; không có rAF integration. Tất cả ba lượt live có cùng432 URL JS và cùng bytes; các HTTP response chung có hash đều không đổi. Solo0 POST/0 WS không chứng minh wire online. Live vẫn thiếu hai font URL và thêm voice004 ngoài tập BASE; static thiếu một/thêm ba horizon tiles. Static initial triangles1249621/1249625/1249635 cũng ngoài dải4. Các sai khác scene/memory/programs/calls/triangles/timer tại tour và CDP body-read errors được giữ trong dữ liệu. Không suy source off giống byte thành gate browser đạt. Đối chứng `perfstatic` dùng flag host có sẵn, không patch producer; không chạy lại chọn mẫu may mắn. Chi tiết: `off-analysis.json`, `off-static-analysis.json` và các snapshot viewpoint.
+
+Public-like `?v2=1` không content/v2: BASE/ứng viên cùng cố tải **21 URL đúng1 lần** (17 preflight tables + npc index/anchors/paths + story_files). Cùng readiness reject `i1_content_unavailable:content/v2/economy.json:HTTP 404`, đúng một `[v2] unavailable`, cùng `NPC80_CONTENT_UNAVAILABLE`. Có9/8 HTTP404: request `ranks.json` đều được CDP ghi nhận và đều `ERR_ABORTED`; BASE nhận header404 trước abort, ứng viên chưa nhận header. `public-request-proof.json` giữ initiator từ ports.preflight và failure theo requestId. Đây là phần dò nội dung khi khởi động, không phải9 world objects hay loop retry. Giữ cơ chế abort; không sửa số404 bằng cách xóa lỗi khỏi capture.
+
+Public census/window/HP keys/storage/DOM/scene/memory597 geometries,179 textures/programs99 đều bằng nhau. Render triangles lệch16 (1249453 →1249469), nên vẫn không nhận full R3 parity. Thiếu pre-I1c source/evidence khiến chưa thể chứng minh hay sửa chính xác chênh lệch lịch sử “thêm9” so nền trước I1c. V2GATE synchronous content gate vẫn là việc release của orchestrator/I1e; public activation tiếp tục bị chặn.
+
+**F5 — PASS theo phép thay GPU bằng Chromium hộp mà yêu cầu cho phép.** Một Chromium156 PID1451 cho toàn lượt I1cF, CPU SwiftShader,640×360, service workers blocked. Hai handoff nối lại cùng PID,0 launch mới; browser đã đóng trước lệnh test cuối. Pilot ghi khi landmark/GLB chưa upload xong được giữ riêng ở `browser/`; lượt cuối chờ `lmProc.complete && !assetsBusy()` cho cả BASE/candidate. Không nhận số pilot87/105 là tier budget cuối.
+
+Ảnh `browser-final/final-v2-solo/hud-final.png` trên nguồn cuối đã xem: HUD “Bụng no / Sức” y128,h84.16; khung nhiệm vụ y76,h44, khoảng hở8px, overlap=false. `boot.js` đặt HUD theo đáy khung nhiệm vụ tại refresh/resize có sẵn. `hud-final.json` và `browser-final-source-proof.json` lưu bounds/SHA. Start/Đóng xuất thân được bấm qua UI thật, không ẩn overlay để làm ảnh đạt. Bảy tour exit0, mỗi tour27 ảnh đã xem qua21 contact sheets; không còn picker che tour v2. Cây, biển và container vẫn che một số góc có sẵn; camera selector/cleanUI của tour không sửa. Ảnh CPU không chứng nhận chất lượng hay hiệu năng GPU.
+
+**Xe đạp trước Nhà hát không bị I1cF chủ ý xóa, và không tái hiện mất xe.** Xe ref4610 tại x32,z10.8 vẫn `visible=true`, `inScene=true`, mesh children visible trong27/27 điểm final-off và27/27 điểm final-v2-solo; mỗi lượt có10 xe đạp. Census không bảo đảm từng xe nhìn thấy rõ trong pixel ảnh; góc tour/occlusion vẫn ảnh hưởng khung hình. `bike-final-proof.json` lưu census từng điểm. Integration chỉ thu hồi xe do chính nó spawn; vehicles/vehspots giữ byte. Không có bằng chứng để kết luận ảnh lịch sử thiếu xe là lỗi xóa xe của I1c.
+
+**F6 — BLOCKER I1d, không sửa mã.** Host chưa công bố `game.shop4Geometry`; fallback hiện là `sidewalk=false`, `frontDoors=[]`. Fixture shop accrual/placement không chứng nhận luồng đặt/mở cửa hàng trên host. **Chủ G8/I1d/I1e phải công bố provider hình học thật trước khi nhận luồng cửa hàng I1d đạt.** Ghi cùng giới hạn trong `docs/v2/I1_CLIENT.md`; không giấu bằng default permissive hoặc dữ liệu giả.
+
+**F7 — PASS.** Vẫn dùng `process.binding('natives')` để lấy Acorn tích hợp; lỗi ngay, nêu rõ Node24 cần dùng và version hiện tại khi major khác24. Không cài hay vendor parser.
+
+## Kiểm tra và bàn giao I1cF
+
+```sh
+timeout 1200 node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/v2/i1c_*.test.mjs
+node tools/qa/i1_offgraph.mjs /work/repo
+node /work/evidence/i1cf/off-analysis.mjs
+node /work/evidence/i1cf/off-static-analysis.mjs
+timeout 120 node tools/waterbfs.mjs
+timeout 2700 node /work/attach/I1c-in/suites.mjs /work/base-I1cf /work/evidence/i1cf/suites-base
+timeout 2700 node /work/attach/I1c-in/suites.mjs /work/repo /work/evidence/i1cf/suites
+```
+
+- Test bắt buộc cuối **27/27 PASS**,0 fail/skip/cancel (21 cũ +6 mới), `tests-final-source.log`; trước sửa21/21, hai test F1 đỏ BASE0/2. Ba test hành vi mới còn lại cũng đỏ BASE (guard assertion/thiếu implementation); test an toàn fail-closed đã xanh trên BASE, không nhận cả6 test đều đỏ (`tests-red-base-remaining.log`). Producer G10/G15c **39/39 ở cả BASE/final**, cùng tên, `producers-base.log`/`producers.log`. Waterbfs **5/5**. Không chạy suite cùng browser.
+- Full runner đính kèm lỗi trước inventory ở **cả BASE/final**: `test directory exceeds authorized depth: tests/fixtures/gfx_xb3/design/XD1/data`. Không sửa attachment; không có full-suite PASS trong I1cF. Các số full suite ở phần lịch sử không được tái sử dụng làm chứng cứ lượt này.
+- Diag/tour thật qua CDP adapter, không sửa script/selector. Cả7 tour exit0; cả7 diag exit1 do thiếu committed `audit/herokit_keep_v1.json` ở cả hai cây. Logs ở `browser-final/<mode>/diag.log`, `tour.log`; thiếu keep blob phải do owner bổ sung.
+- Requires/Provides/scope đạt; changed-file brand scan sạch. Brand toàn cây exit1 vì một hit không đổi ở `js/gfx/profile.js`, không nằm trong diff. Inputs vẫn FAIL duy nhất checksum PREFLIGHT_GAPS (attachment được append nhưng index SHA cũ); không sửa nguồn đầu vào. `final-gates.json`, `brands-changed.json`, `self_review.md` lưu lệnh/exit và cổng còn mở.
+- `createSession` thiếu disposer/cancellation công khai, registry template xe thiếu unregister, G23 occupancy của chủ khác và G15 movement boarding chưa có authority là các gap lịch sử chưa đổi. Online boot/reconnect/soak vẫn cần I1e/host, không có chứng cứ online giả.
+
+Bằng chứng giữ cả lần lỗi, logs, raw fetched/CDP, projection, ảnh và SHA; JSON lớn có thể nằm dạng `.json.gz` theo `compression.json` để giữ giới hạn100MiB của attachment. Giải nén riêng bằng `gzip -dk <file>.gz` trước khi chạy lại script phân tích nếu cần. Không coi phân tích chạy exit0 là parity PASS; xem trường `ok`/`pass` trong kết quả. I1d dùng readiness/solo đã công bố nhưng bị chặn ở geometry; I1e/orchestrator cần khép F4/R3 trên baseline lịch sử thật và cập nhật input/keep blob; H1/I1h đo GPU/SHARES đầy đủ.
+
+## Hồ sơ I1c trước vòng sửa (giữ nguyên, không phải kết quả I1cF)
+
+<details>
+<summary>Báo cáo I1c lịch sử</summary>
+
 # I1c — client v2 nội bộ
 
 Đã ghép phần lõi registry vào boot thật, một G20 store/wallet và các producer/ports v2. **Chưa đủ điều kiện GO**: host shop geometry, context running/idle, lifecycle và các cổng strict off/graph/R3, full suites, browser, inputs, budget chưa hoàn tất. Không cho phép bật v2 trên bản public.
@@ -107,3 +185,7 @@ I1d lấy adapters sau `whenV2Ready`; I1f nối jobs qua cùng instances và sta
 Requires ở cả BASE/candidate, Provides và scope đạt ở lượt cuối (`final-gates.json`, `*-final.txt`); changed-file brand scan0 hits/0 waiting (`brands-changed.json`), all-tree hit duy nhất ở file ngoài diff. Inputs FAIL duy nhất PREFLIGHT_GAPS: SHA thực `91cf4626…`, SHA attachment index `280bdae8…`, sau phần Opus appended resolution. Attachment không đổi. `diff-stat-final.txt`, `final-source-manifest.json` và `self_review.md` lưu diff17 file, SHA source/commit cuối và PASS/FAIL từng acceptance. Chỉ tài liệu được hoàn tất sau implementation stop; không có browser hoặc runtime patch mới để làm yếu các cổng còn FAIL.
 
 STATUS: NO-GO: host shop geometry/needs observations/lifecycle còn thiếu; strict off/graph/R3, full suites, ONE Chromium toàn lượt, exact final-source browser, inputs checksum và program budget chưa đạt.
+
+</details>
+
+STATUS: PARTIAL: F4 off-parity/R3 chưa đạt; full suites, diag/input còn bị chặn; F6 shop geometry là BLOCKER cho I1d.

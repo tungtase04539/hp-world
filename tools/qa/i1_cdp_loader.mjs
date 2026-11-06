@@ -81,6 +81,12 @@ export async function openGame(options={},provided=config()){
   const info=await pg.evaluate(()=>({tier:window.__hp.tier,gpu:window.__hp.gpu}));
   const screenshot=pg.screenshot.bind(pg);
   if(provided.snapshotDir)pg.screenshot=async options=>{
+    if(url.searchParams.get('perfstatic')==='1'){
+      // Existing host QA flag freezes actors; wait for its streaming work at
+      // each unchanged tour camera as well. Keep ordinary/live tours untouched.
+      await pg.evaluate(async()=>{const assets=await import('/js/assets.js');window.__i1QAAssetsBusy=assets.assetsBusy;await document.fonts.ready;});
+      await pg.waitForFunction(()=>!window.__i1QAAssetsBusy(),null,{timeout:180000});
+    }
     const result=await screenshot(options);
     const snapshot=await captureI1Projection(pg);
     fs.mkdirSync(provided.snapshotDir,{recursive:true});

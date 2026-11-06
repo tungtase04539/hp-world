@@ -3,9 +3,43 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import {offGraph,checkOffIsolation,moduleEdges,V2_GATED_EDGES} from '../../tools/qa/i1_offgraph.mjs';
+import {offGraph,checkOffIsolation,moduleEdges,V2_GATED_EDGES,verifyGatedEdges} from '../../tools/qa/i1_offgraph.mjs';
 import {openGame,args,defaultOut} from '../../tools/qa/i1_cdp_loader.mjs';
-import {compareI1Off} from '../../tools/qa/i1_offparity.mjs';
+import {compareI1Off,corroborateI1Gates,compareI1ProjectionNoise} from '../../tools/qa/i1_offparity.mjs';
+
+test('I1c measured BASE spread cannot excuse a deterministic or excessive candidate delta',()=>{
+  const a={raf:2,scene:10,programs:99},b={raf:3,scene:12,programs:99};
+  assert.equal(compareI1ProjectionNoise(a,b,{raf:3,scene:11,programs:99}).ok,true);
+  assert.equal(compareI1ProjectionNoise(a,b,{raf:4,scene:11,programs:99}).ok,false);
+  assert.equal(compareI1ProjectionNoise(a,b,{raf:3,scene:11,programs:100}).ok,false);
+});
+
+test('I1c actual off graph proves helper/IIFE guards and all four pinned computed closures',()=>{
+  const graph=offGraph();
+  assert.deepEqual(graph.gated.filter(row=>!row.ok),[]);
+  assert.deepEqual(graph.unknown,[]);assert.deepEqual(graph.missing,[]);
+  assert.equal(graph.frozen.length,4);
+  assert.equal(graph.has('js/v2/integration/boot.js'),false);
+  assert.equal(graph.has('js/v2/solo/fleet.js'),false);
+  assert.equal(graph.has('js/v2/registry.js'),true);
+  assert.equal(graph.has('js/shared/v2/shop_sim.js'),true);
+  assert.ok(corroborateI1Gates(['/js/v2/registry.js']).every(row=>row.ok));
+  assert.equal(corroborateI1Gates(['/js/v2/registry.js','/js/phone/fleet.js']).every(row=>row.ok),false);
+});
+test('I1c proof rejects an escaped helper, a deferred IIFE, a removed guard and changed computed source',()=>{
+  const root=new URL('../../',import.meta.url),read=file=>fs.readFileSync(new URL(file,root),'utf8');
+  for(const [file,change] of [
+    ['js/home.js',s=>s.replace('async function clientV2(){','game.escape=clientV2; async function clientV2(){')],
+    ['js/dot3q.js',s=>s.replace('return v2Loading ??= (async () => {','return v2Loading ??= deferred(async () => {').replace('})().catch(error => { v2Loading','}).catch(error => { v2Loading')],
+    ['js/dot3q.js',s=>s.replace('if (!v2Enabled) return null;','if (destroyed) return null;')],
+  ]){
+    const proof=verifyGatedEdges(undefined,{readFile:p=>p===file?change(read(p)):read(p)});
+    assert.ok(proof.some(row=>row.file===file&&!row.ok),file);
+  }
+  const changed=offGraph(undefined,{readFile:file=>read(file)+(file==='js/phone/v2_apps.js'?'\n// new catalog\n':'')});
+  assert.ok(changed.unknown.some(row=>row.file==='js/phone/apps.js'));
+  assert.equal(changed.has('js/v2/integration/boot.js'),true);
+});
 
 test('I1c isolation follows eager imports and fails closed for computed imports',t=>{
   const root=fs.mkdtempSync(path.join(os.tmpdir(),'i1c-graph-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));

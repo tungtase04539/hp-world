@@ -14,6 +14,30 @@ export const I1_SOLO_FEATURES=Object.freeze(['wallet','home','fleet','shop4','pa
 const instances=new WeakMap();
 const unavailable=()=>({ok:false,code:'session_unavailable'});
 
+// Sampled by needs.state() from boot's existing 1 Hz refresh. Copy coordinates:
+// main mutates the same Vector3 and publishes neither speed nor input time.
+function needsObservation(game,now,events){
+  let previous=null,speed=0,lastActiveMs=now();
+  const input=()=>{lastActiveMs=now();};
+  const types=['keydown','keyup','pointerdown','pointermove','wheel'];
+  for(const type of types)events?.addEventListener?.(type,input,{passive:true});
+  return {
+    sample(){
+      const at=now(),p=game.pState?.pos;
+      if(!p||![p.x,p.z,at].every(Number.isFinite)){previous=null;speed=0;}
+      else if(!previous||at<previous.at){previous={x:p.x,z:p.z,at};speed=0;}
+      else if(at>previous.at){
+        const distance=Math.hypot(p.x-previous.x,p.z-previous.z);
+        speed=game.pState?.mounted?0:distance*1000/(at-previous.at);
+        if(distance>0)lastActiveMs=at;
+        previous={x:p.x,z:p.z,at};
+      }
+      return {speed,lastActiveMs};
+    },
+    dispose(){for(const type of types)events?.removeEventListener?.(type,input);},
+  };
+}
+
 export function createI1Solo(options={}){
   const {registry,game=registry,tables,now=Date.now,storage,transportLevel=()=>{
     const ranks=game.v2Origin?.facts?.().ranks??{};
@@ -57,8 +81,9 @@ export function createI1Solo(options={}){
     };
     register('shop4',{...shop,state(){if(!current())return unavailable();const result=shop.state();publish(result);return result;},
       command,transact:command,subscribe(fn){shopListeners.add(fn);return ()=>shopListeners.delete(fn);}});
+    const observation=needsObservation(game,now,options.eventTarget??globalThis.window);
     const needs=register('needs',createSoloNeeds({store,wallet,tables,now,context:()=>({
-      online:current(),bench:game.pState?.sit===true,speed:game.pState?.speed??0,
+      online:current(),bench:game.pState?.sit===true,...observation.sample(),
       ...(options.needsContext?.()??{}),
     })}));
     const releaseHome=needs.registerSource('home',createSoloHomeCostSource({tables}));
@@ -81,7 +106,7 @@ export function createI1Solo(options={}){
     register('world',{store,wallet,...createSoloWorld({tables,store,wallet,nowMs:now,
       player:{pos:()=>game.pState?.pos,vehicleClass:()=>game.pState?.mounted?.type},fuel,emit})});
     const result=Object.freeze({store,wallet,bridge,adapters:Object.freeze(adapters),fuel,emit,current,
-      status:shared.status,dispose(){if(disposed)return;needs.close();releaseHome();shopListeners.clear();disposed=true;
+      status:shared.status,dispose(){if(disposed)return;observation.dispose();needs.close();releaseHome();shopListeners.clear();disposed=true;
         if(shared.attached){attachSoloFunds(null);attachSoloLifeWallet(null);}
       }});
     return result;

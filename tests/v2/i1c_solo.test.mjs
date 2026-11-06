@@ -10,6 +10,7 @@ import {basePrice} from '../../js/shared/v2/shop_sim.js';
 import {applyInternal} from '../../js/v2/solo/wallet.js';
 import {initialFleet} from '../../js/shared/v2/fleet.js';
 import {vnDay} from '../../js/shared/v2/clock.js';
+import {MODE,MODE_VMAX} from '../../js/shared/constants.js';
 
 const START=Date.UTC(2026,10,6,0), DAY=86400000;
 const read=async url=>{
@@ -55,6 +56,40 @@ test('I1c needs uses the real pState.sit bench observation to recover energy',as
     f.game.pState.sit=true;needs.state();
     f.setAt(START+120000);assert.ok(needs.state().suc>spent,'the existing sit flag must enter the authored bench recovery mode');
   }finally{f.solo.dispose();}
+});
+test('I1c needs observes running from the mutable position and spends authored energy',async()=>{
+  const f=await fixture(),needs=f.solo.adapters.needs,p=f.game.pState.pos;
+  try{
+    const metresPerSecond=MODE_VMAX[MODE.WALK]+1;
+    for(let second=1;second<=61;second++){
+      f.setAt(START+second*1000);p.x=second*metresPerSecond;needs.state();
+    }
+    const running=needs.state();
+    assert.ok(Math.abs(running.suc-(content.tables.needs.max+content.tables.needs.energyPerMinute.running))<1e-8);
+    assert.equal(f.solo.store.get('v2needs:solo:state').mode,'running');
+    f.setAt(START+62000);needs.state(); // one observation switches to active
+    const stopped=needs.state().suc;
+    f.setAt(START+63000);assert.equal(needs.state().suc,stopped);
+    f.game.pState.mounted={type:'bike'};p.x+=metresPerSecond*10;
+    f.setAt(START+64000);needs.state();assert.equal(needs.state().suc,stopped);
+  }finally{f.solo.dispose();}
+});
+test('I1c stationary needs enter idle, input wakes them, and dispose removes input listeners',async()=>{
+  const events=new EventTarget(),added=new Set();
+  const add=events.addEventListener.bind(events),remove=events.removeEventListener.bind(events);
+  events.addEventListener=(type,fn,opts)=>{added.add(type);add(type,fn,opts);};
+  events.removeEventListener=(type,fn)=>{added.delete(type);remove(type,fn);};
+  const f=await fixture({eventTarget:events}),needs=f.solo.adapters.needs;
+  try{
+    f.setAt(START+60000);const start=needs.state().bungNo;
+    assert.equal(f.solo.store.get('v2needs:solo:state').mode,'idle');
+    f.setAt(START+120000);const idleLoss=start-needs.state().bungNo;
+    events.dispatchEvent(new Event('keydown'));needs.state();
+    assert.equal(f.solo.store.get('v2needs:solo:state').mode,'active');
+    f.setAt(START+180000);const activeLoss=(start-idleLoss)-needs.state().bungNo;
+    assert.ok(Math.abs(idleLoss-activeLoss*content.tables.needs.idleHungerMul)<1e-8);
+  }finally{f.solo.dispose();}
+  assert.equal(added.size,0);
 });
 test('I1c shop and fleet share passive cap/collect, reload receipts, midnight and no legacy till fold',async()=>{
   const saved=storage(),f=await fixture({storage:saved}),{solo}=f;

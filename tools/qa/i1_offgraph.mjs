@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {createHash} from 'node:crypto';
 
 const repo=fileURLToPath(new URL('../../',import.meta.url));
 const row=(file,specifier,guard,owner,occurrence=0)=>Object.freeze({file,specifier,guard,owner,occurrence});
@@ -24,9 +25,33 @@ export const V2_GATED_EDGES=Object.freeze([
 ]);
 export const OFF_GRAPH_ALLOWED_EDITS=Object.freeze(['js/v2/registry.js','js/shared/v2/shop_sim.js']);
 
+// Reviewed finite exceptions, frozen against source AND source-of-target changes.
+// A changed hash/expression falls back to the unknown/all-JS rule, never a guess.
+const pins=Object.freeze({
+  'js/phone/apps.js':'108af0ff701bd6ea88769324a11249621621ee6d318c8a2e155ed3cf559e8aed',
+  'js/phone/v2_apps.js':'95bcd8a8b4df912eeb09f26d0904f473d173124f2e9fbcb6f32fbf1cbfa9d3b9',
+  'js/lm/index.js':'4ec4bd759df04ab4b4fd28f2dc3afe6dc76b26d9b63ce9a5e3d34f2f58472d35',
+  'js/lm/registry.js':'a6a23d6031edad76ecb07b0739239fc51a19dd0c86d98045a52c6638acc31363',
+  'js/lm/idle_build.js':'f658a0598f7fb6dee5f28df43211efc75c8abf40dae1851f088d489d8345fcbb',
+});
+const landmarks=Object.freeze(['baotang','dennghe','dentamky','dinhhk','lechan','quanhoa','thptnq','trienlam',
+  'nhatho','buudien','ga','chuahang','nhnn','nhahat','_dummy','_dummy2'].map(name=>'js/lm/'+name+'.js'));
+const exception=(file,expression,targets,dependencies,guard=null)=>Object.freeze({file,expression,
+  targets:Object.freeze(targets),pins:Object.freeze(Object.fromEntries([file,...dependencies].map(p=>[p,pins[p]]))),guard});
+export const FROZEN_COMPUTED_EDGES=Object.freeze([
+  exception('js/phone/apps.js',"new URL('../../'+app.module,import.meta.url).href",
+    ['jobs4','shop4','fleet','house','so','album','rep','origin','npc_contacts'].map(name=>'js/phone/'+name+'.js'),
+    ['js/phone/v2_apps.js'],'!v2.getV2Enabled()'),
+  exception('js/lm/index.js',"'./' + file",[...landmarks],['js/lm/registry.js']),
+  exception('js/lm/idle_build.js','await moduleURL(new URL(relative,import.meta.url).href)',
+    [...landmarks,'js/lm/index.js','js/lm/kit.js','js/terrain.js'],['js/lm/index.js','js/lm/registry.js']),
+  exception('js/lm/idle_build.js',"new URL('../lib/three.module.js',base)",['lib/three.module.js'],[]),
+]);
+
 // Node 24 already embeds Acorn for its own JavaScript tooling. Use that parser
 // in memory; no dependency install, vendored copy, eval of project code or
 // regex-based import discovery. Refuse an unsupported Node runtime explicitly.
+if(process.versions.node.split('.')[0]!=='24')throw Error(`i1_offgraph requires Node 24 (builtin Acorn); found ${process.version}`);
 const nativeParser=process.binding('natives')['internal/deps/acorn/acorn/dist/acorn'];
 if(!nativeParser)throw Error('i1_qa_parser_unavailable:Node_builtin_acorn');
 const parserModule={exports:{}};
@@ -49,7 +74,7 @@ export function moduleEdges(source){
     }else if(['ImportDeclaration','ExportNamedDeclaration','ExportAllDeclaration'].includes(node.type)&&node.source){
       edge={kind:'static',specifier:node.source.value,at:node.start,end:node.end};
     }
-    if(edge){edges.push(edge);edgeNodes.set(edge,{node,ancestors});}
+    if(edge){edges.push(edge);edgeNodes.set(edge,{node,ancestors,ast});}
     for(const [key,value]of Object.entries(node)){
       if(key==='parent')continue;
       if(Array.isArray(value)){for(const child of value)if(child?.type)visit(child,[...ancestors,node]);}
@@ -59,31 +84,59 @@ export function moduleEdges(source){
   visit(ast);return edges.sort((a,b)=>a.at-b.at);
 }
 const compact=s=>s.replace(/\s+/g,'');
-function guardProof(source,edge,rule){
+function guardProof(source,edge,rule,helper=true){
   const owner=source.lastIndexOf(rule.owner,edge.at);
   if(owner<0)return {ok:false,reason:'owner_missing'};
-  const {ancestors}=edgeNodes.get(edge),guard=compact(rule.guard);
-  const nearestFunction=[...ancestors].reverse().find(node=>/Function/.test(node.type));
+  const {ancestors,ast}=edgeNodes.get(edge),guard=compact(rule.guard);
+  const functions=ancestors.filter(node=>/Function/.test(node.type));
+  // A synchronous call of an async IIFE cannot escape its caller's guard.
+  // An arbitrary nested callback can escape, and must still fail closed.
+  const boundary=[...functions].reverse().find(node=>{
+    const parent=ancestors[ancestors.indexOf(node)-1];
+    return parent?.type!=='CallExpression'||parent.callee!==node;
+  });
   for(const node of ancestors){
+    if(boundary&&node.start<boundary.body.start)continue;
     if(node.type==='IfStatement'){
       const expression=compact(source.slice(node.test.start,node.test.end));
       if(expression===guard||(guard==='v2Enabled'&&expression.startsWith('v2Enabled&&'))){
-        const branch=rule.file==='js/npc80/index.js'?node.alternate:node.consequent;
+        const branch=rule.file==='js/npc80/index.js'||guard.startsWith('!')?node.alternate:node.consequent;
         if(branch&&branch.start<=edge.at&&edge.end<=branch.end)return {ok:true,reason:'enclosing_conditional'};
       }
     }
     const block=node.type==='BlockStatement'?node:/Function/.test(node.type)&&node.body?.type==='BlockStatement'?node.body:null;
-    if(block&&(!nearestFunction||block.start>=nearestFunction.body.start)){
+    if(block){
       for(const statement of block.body){
         if(statement.start>=edge.at)break;
-        if(statement.type!=='IfStatement'||compact(source.slice(statement.test.start,statement.test.end))!==guard)continue;
+        if(statement.end>edge.at)continue;
+        if(statement.type!=='IfStatement')continue;
+        const earlyGuard=guard==='v2()'?'!v2()':guard==='v2Enabled'?'!v2Enabled':guard;
+        const deny=test=>compact(source.slice(test.start,test.end))===earlyGuard||
+          rule.file==='js/home.js'&&(compact(source.slice(test.start,test.end))==='!v2()'||
+            test.type==='LogicalExpression'&&test.operator==='||'&&(deny(test.left)||deny(test.right)));
+        if(!deny(statement.test))continue;
         const body=statement.consequent;
         if(body.type==='ReturnStatement'||body.type==='BlockStatement'&&body.body.at(-1)?.type==='ReturnStatement')return {ok:true,reason:'preceding_early_return_in_function'};
       }
     }
   }
-  return {ok:false,reason:rule.file==='js/home.js'&&rule.occurrence===0?
-    'clientV2_has_gated_callers_but_no_guard_in_same_function':'guard_does_not_dominate_import'};
+  if(helper&&rule.file==='js/home.js'&&rule.occurrence===0&&boundary?.id?.name==='clientV2'){
+    const refs=[];
+    const visit=(node,parents=[])=>{
+      if(!node?.type)return;
+      if(node.type==='Identifier'&&node.name==='clientV2'&&node!==boundary.id){
+        const parent=parents.at(-1);
+        if(parent?.type!=='CallExpression'||parent.callee!==node){refs.push(false);return;}
+        const call={at:parent.start,end:parent.end};
+        edgeNodes.set(call,{ancestors:parents.slice(0,-1),ast});
+        refs.push(guardProof(source,call,{...rule,owner:'export function initHome'},false).ok);
+      }
+      for(const value of Object.values(node))if(Array.isArray(value))value.forEach(child=>visit(child,[...parents,node]));else if(value?.type)visit(value,[...parents,node]);
+    };
+    visit(ast);
+    if(refs.length&&refs.every(Boolean))return {ok:true,reason:'local_helper_all_references_are_guarded_calls',callers:refs.length};
+  }
+  return {ok:false,reason:'guard_does_not_dominate_import'};
 }
 function allJS(root){
   const walk=dir=>fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>{
@@ -112,7 +165,7 @@ export function offGraph(root=repo,options={}){
   const read=options.readFile??(file=>fs.readFileSync(path.join(root,file),'utf8'));
   const html=read('index.html'),imports=importMap(html),proofs=verifyGatedEdges(root,{readFile:read});
   const proofsByKey=new Map(proofs.filter(p=>p.ok).map(p=>[p.file+':'+p.at,p]));
-  const files=new Set(['index.html']),queued=new Set(),edges=[],unknown=[],missing=[],queue=[];
+  const files=new Set(['index.html']),queued=new Set(),edges=[],unknown=[],frozen=[],missing=[],queue=[];
   const enqueue=file=>{files.add(file);if(!queued.has(file)){queued.add(file);queue.push(file);}};
   const resolve=(from,specifier)=>{
     let spec=specifier;
@@ -137,6 +190,19 @@ export function offGraph(root=repo,options={}){
       const proof=proofsByKey.get(file+':'+edge.at);
       if(proof){edges.push({...edge,file,gated:true,guard:proof.guard});continue;}
       if(edge.kind==='unknown'){
+        const rule=FROZEN_COMPUTED_EDGES.find(row=>row.file===file&&row.expression===edge.expression);
+        const pinned=rule&&Object.entries(rule.pins).every(([p,hash])=>{
+          try{return createHash('sha256').update(read(p)).digest('hex')===hash;}catch{return false;}
+        });
+        if(pinned){
+          const proof=rule.guard?guardProof(source,edge,{...rule,owner:'export function installPhoneApps'}):null;
+          if(!rule.guard||proof.ok){
+            frozen.push({...rule,at:edge.at,gated:!!rule.guard,proof:proof?.reason??'finite_targets_source_pinned'});
+            edges.push({...edge,file,targets:rule.targets,gated:!!rule.guard,frozen:true});
+            if(!rule.guard)for(const target of rule.targets)enqueue(target);
+            continue;
+          }
+        }
         unknown.push({file,expression:edge.expression,at:edge.at,reachable:true});
         candidates??=allJS(root);for(const target of candidates)files.add(target);
         edges.push({...edge,file,gated:false});continue;
@@ -145,7 +211,7 @@ export function offGraph(root=repo,options={}){
     }
   }
   return Object.freeze({root,files:Object.freeze([...files].sort()),edges:Object.freeze(edges),gated:Object.freeze(proofs),
-    unknown:Object.freeze(unknown),missing:Object.freeze(missing.sort()),has:file=>files.has(file),
+    unknown:Object.freeze(unknown),frozen:Object.freeze(frozen),missing:Object.freeze(missing.sort()),has:file=>files.has(file),
     changedIntersection:changed=>changed.filter(file=>files.has(file)),
   });
 }

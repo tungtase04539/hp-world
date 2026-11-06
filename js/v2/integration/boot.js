@@ -66,7 +66,7 @@ export function startI1Client(game,deps={}){
       const prepared=await content.preflight();check();
       const now=deps.now??createWorldClock(game);
       ports=createI1ClientPorts(game,{...deps.ports,fetch:deps.fetch,signal:controller.signal});check();
-      if(!online){solo=await createI1Solo({game,registry,tables:prepared.tables,now,storage:deps.storage,current:()=>!disposed&&sameIdentity()});check();npcOptions.store=solo.store;}
+      if(!online){solo=await createI1Solo({game,registry,tables:prepared.tables,now,storage:deps.storage,eventTarget:events,current:()=>!disposed&&sameIdentity()});check();npcOptions.store=solo.store;}
       else npcOptions.http=ports;
       own('soOptions',{...game.soOptions,registry,http:ports,content:prepared.soContent,signal:controller.signal,
         ...(solo?{store:solo.store}:{}),now,identity:ports.identity,eventTarget:events,
@@ -91,10 +91,20 @@ export function startI1Client(game,deps={}){
       hud=(deps.mountNeeds??mountNeedsHud)({tables:prepared.tables,enabled:true,viewerId:account??'solo',tier:game.tier,lite:game.tier<=1,
         solo:solo?.adapters.needs,language:globalThis.document?.documentElement?.lang??'vi',
         ...(deps.storage===undefined?{}:{storage:deps.storage})});
+      // Reserve the space below the existing objective, whose position differs
+      // on PC/touch. This runs on the existing refresh and resize, never a frame.
+      const placeNeeds=()=>{
+        if(!hud?.element?.style)return;
+        const objective=globalThis.document?.getElementById('hud-objective');
+        const rect=objective?.getBoundingClientRect();
+        hud.element.style.top=rect?.height?`${Math.max(112,rect.bottom+8)}px`:'';
+      };
+      listen(events,'resize',placeNeeds);placeNeeds();
       async function refresh(){
         if(disposed)return;
         if(!sameIdentity()||!ports.current()){dispose();return;}
         world.sample?.();
+        placeNeeds();
         if(solo){hud?.refresh();return;}
         if(refreshing)return;refreshing=true;
         try{const result=await ports.needs();if(!disposed&&sameIdentity()&&result.ok)hud?.update(result.data);}

@@ -3,9 +3,11 @@ import path from 'node:path';
 import http from 'node:http';
 import {spawn,execFileSync} from 'node:child_process';
 import {fileURLToPath,pathToFileURL} from 'node:url';
-import {installI1Census,captureI1Network,captureI1Projection,compareI1Off,corroborateI1Gates} from './i1_offparity.mjs';
+import {installI1Census,captureI1Network,captureI1Projection,compareI1Off,corroborateI1Gates,
+  captureI1CDP,compareI1OffNoise,compareI1ProjectionNoise} from './i1_offparity.mjs';
 import {offGraph,checkOffIsolation} from './i1_offgraph.mjs';
 import {BUDGET,SHARES} from '../../js/gfx/budget.js';
+import {openGame} from './i1_cdp_loader.mjs';
 
 const root=path.resolve(fileURLToPath(new URL('../../',import.meta.url)));
 const get=(argv,key,fallback)=>{const i=argv.indexOf('--'+key);return i<0?fallback:argv[i+1];};
@@ -82,7 +84,7 @@ export async function runI1Boot(argv=process.argv.slice(2)){
       ],{stdio:['ignore',chromeLog,chromeLog],detached:true});fs.closeSync(chromeLog);
     }
     summary.chromiumPid=chrome.pid;
-    watchdog=setTimeout(()=>{try{process.kill(-chrome.pid,'SIGTERM');}catch{}},3500000);
+    watchdog=setTimeout(()=>{try{process.kill(-chrome.pid,'SIGTERM');}catch{}},Number(get(argv,'timeout-ms','7000000')));
     for(let attempt=0;!endpoint&&attempt<200;attempt++){
       try{const [devPort,devPath]=fs.readFileSync(path.join(profile,'DevToolsActivePort'),'utf8').trim().split('\n');endpoint='ws://127.0.0.1:'+devPort+devPath;break;}catch{}
       await new Promise(resolve=>setTimeout(resolve,100));
@@ -95,7 +97,7 @@ export async function runI1Boot(argv=process.argv.slice(2)){
       {name:'base-off',root:base,v2:false,tour:true},
       {name:'final-off',root,v2:false,tour:true},
       {name:'final-v2-solo',root,v2:true,tour:true},
-      {name:'base-off-control',root:base,v2:false},
+      {name:'base-off-control',root:base,v2:false,tour:true},
       {name:'base-public-v2',root:base,v2:true,publicLike:true},
       {name:'final-public-v2',root,v2:true,publicLike:true},
       ...[0,2,3].flatMap(tier=>[
@@ -103,6 +105,8 @@ export async function runI1Boot(argv=process.argv.slice(2)){
         {name:'final-v2-tier'+tier,root,v2:true,tier},
       ]),
     ];
+    const modeFile=get(argv,'modes',null);
+    if(modeFile)modes.splice(0,modes.length,...JSON.parse(fs.readFileSync(modeFile,'utf8')).map(mode=>({...mode,root:mode.base?base:root})));
     if(previous){
       // Retry requests are retained as evidence when consumed. Recover a
       // pending request across an ownership handoff, before optional tiers;
@@ -125,14 +129,14 @@ export async function runI1Boot(argv=process.argv.slice(2)){
       summary.modes.push(row);console.log('I1c browser start '+mode.name);flush();
       const context=await browser.newContext({viewport:{width:640,height:360},deviceScaleFactor:1,serviceWorkers:'block'});
       await installI1Census(context);
-      const page=await context.newPage(),network=captureI1Network(page,baseURL);
+      const page=await context.newPage(),network=captureI1Network(page,baseURL),cdpNetwork=await captureI1CDP(page,baseURL);
       page.setDefaultTimeout(180000);
       page.on('pageerror',error=>row.errors.push(error.message));
       page.on('console',message=>{if(message.type()==='error')row.errors.push(message.text().slice(0,350));if(message.type()==='warning')row.warnings.push(message.text().slice(0,350));});
       page.on('response',response=>{if(response.status()>=400)row.httpErrors.push({path:new URL(response.url()).pathname,status:response.status()});});
       try{
         const query='index.html?quality=lite&qa=1&aq=0&labels=0&time=10:00&timefreeze=1&weather=clear'+
-          (mode.v2?'&v2=1':'')+(mode.tier===undefined?'':'&qaTier='+mode.tier);
+          (mode.v2?'&v2=1':'')+(mode.tier===undefined?'':'&qaTier='+mode.tier)+(mode.static?'&perfstatic=1':'');
         await page.goto(baseURL+query,{waitUntil:'domcontentloaded',timeout:300000});
         await page.waitForFunction(()=>!!window.__hp?.teleport,null,{timeout:600000});
         await page.waitForFunction(()=>!document.getElementById('startBtn')?.classList.contains('loading'),null,{timeout:600000});
@@ -161,6 +165,13 @@ export async function runI1Boot(argv=process.argv.slice(2)){
           });
         }
         await page.waitForTimeout(20000);
+        // Equal readiness for off/on: world workers and queued texture reveals
+        // continue well after Start on SwiftShader. Retain that transient sample
+        // too; do not compare a half-uploaded off world with a settled on world.
+        row.beforeSettle=await page.evaluate(()=>({programs:window.__hp.renderer.info.programs.length,
+          frame:window.__hp.renderer.info.render.frame,lmComplete:!!window.__hp.world.lmProc?.complete}));
+        await page.evaluate(async()=>{const assets=await import('/js/assets.js');window.__i1QAAssetsBusy=assets.assetsBusy;});
+        await page.waitForFunction(()=>window.__hp.world.lmProc?.complete&&!window.__i1QAAssetsBusy(),null,{timeout:600000});
         row.producers=await page.evaluate(()=>{
           const game=window.__i1QAGame,hp=window.__hp;
           return {tier:hp.tier,gpu:hp.gpu,npc80:game.npc80?.snapshot?.().stats,npcStatus:game.npc80?.snapshot?.().status,
@@ -179,6 +190,35 @@ export async function runI1Boot(argv=process.argv.slice(2)){
         });
         if(row.later)await page.screenshot({path:path.join(modeOut,'after-later.png'),timeout:180000});
         row.snapshot=await captureI1Projection(page);
+        row.rafSources=await page.evaluate(()=>window.__i1QARafSources?.());
+        row.programOwners=await page.evaluate(()=>{
+          const hp=window.__hp,programs=new Map();
+          hp.scene.traverse(object=>{
+            for(const material of [object.material].flat().filter(Boolean)){
+              const state=hp.renderer.properties.get(material);
+              for(const program of state.programs?.values?.()??[]){
+                if(!programs.has(program.id))programs.set(program.id,{id:program.id,key:program.cacheKey,materials:new Set(),objects:new Set()});
+                const row=programs.get(program.id);row.materials.add(material.name||material.type);row.objects.add(object.name||object.type);
+              }
+            }
+          });
+          return [...programs.values()].map(row=>({...row,materials:[...row.materials],objects:[...row.objects]}));
+        });
+        if(mode.inspect){
+          const inspection=await openGame({quality:'lite'},{root:mode.root,endpoint,baseURL,out:modeOut,viewport:{width:640,height:360}});
+          await page.waitForTimeout(3000);
+          row.hudCheck=await page.evaluate(()=>{
+            const rect=selector=>{const node=document.querySelector(selector),r=node?.getBoundingClientRect();return r?{x:r.x,y:r.y,width:r.width,height:r.height,text:node.textContent}:null;};
+            const needs=rect('.v2-needs'),objective=rect('#hud-objective');
+            const overlap=!!needs&&!!objective&&needs.x<objective.x+objective.width&&needs.x+needs.width>objective.x&&
+              needs.y<objective.y+objective.height&&needs.y+needs.height>objective.y;
+            const g=window.__i1QAGame;
+            return {needs,objective,overlap,position:{x:g.pState.pos.x,z:g.pState.pos.z},
+              bikes:(g.world?.vehicleSpawns??[]).filter(v=>v.type==='bike'),geometryProvider:!!g.shop4Geometry};
+          });
+          await page.screenshot({path:path.join(modeOut,'hud-final.png'),timeout:180000});
+          await inspection.close();
+        }
         save(path.join(modeOut,'result.json'),row);flush();
         if(mode.tour){
           const configuration={root:mode.root,endpoint,baseURL,out:modeOut,snapshotDir:path.join(modeOut,'viewpoints'),viewport:{width:640,height:360}};
@@ -193,6 +233,7 @@ export async function runI1Boot(argv=process.argv.slice(2)){
           console.log('I1c tour '+mode.name+' '+row.tourResult.code);flush();
         }
         row.network=await network.snapshot();row.gates=corroborateI1Gates(row.network.fetched);
+        row.cdpNetwork=cdpNetwork.snapshot();row.cdpGates=corroborateI1Gates(row.cdpNetwork.fetched);
         row.tableFetches=Object.fromEntries(row.network.requests.filter(request=>request.url.startsWith('/content/v2/')&&request.url.endsWith('.json'))
           .reduce((map,request)=>map.set(request.url,(map.get(request.url)??0)+1),new Map()));
         const profileName=({0:'T0',1:'T1',2:'T2',3:'T3'})[row.producers.tier];
@@ -224,18 +265,21 @@ export async function runI1Boot(argv=process.argv.slice(2)){
         }
       }
     }
-    const [baseOff,finalOff]=summary.modes;
-    if(baseOff.network&&finalOff.network)summary.off=compareI1Off(baseOff,finalOff);
+    const baseOff=summary.modes.find(mode=>mode.name==='base-off'),finalOff=summary.modes.find(mode=>mode.name==='final-off');
+    if(baseOff?.network&&finalOff?.network)summary.off=compareI1Off(baseOff,finalOff);
     const control=summary.modes.find(mode=>mode.name==='base-off-control');
-    if(baseOff.network&&control?.network)summary.baseControl=compareI1Off(baseOff,control);
+    if(baseOff?.network&&control?.network)summary.baseControl=compareI1Off(baseOff,control);
+    if(baseOff?.network&&control?.network&&finalOff?.network)summary.offNoise=compareI1OffNoise(baseOff,control,finalOff);
     const publicBase=summary.modes.find(mode=>mode.name==='base-public-v2'),publicFinal=summary.modes.find(mode=>mode.name==='final-public-v2');
     if(publicBase?.network&&publicFinal?.network)summary.publicMissingContent=compareI1Off(publicBase,publicFinal);
     const viewpoints=mode=>Object.fromEntries(fs.existsSync(path.join(out,mode,'viewpoints'))?fs.readdirSync(path.join(out,mode,'viewpoints')).map(file=>[file,JSON.parse(fs.readFileSync(path.join(out,mode,'viewpoints',file)))]):[]);
     const baseViews=viewpoints('base-off'),finalViews=viewpoints('final-off');
     summary.viewpoints=Object.keys(baseViews).map(name=>({name,ok:JSON.stringify(baseViews[name]?.projection)===JSON.stringify(finalViews[name]?.projection)}));
     const controlViews=viewpoints('base-off-control');
+    summary.viewpointNoise=Object.keys(baseViews).map(name=>({name,...compareI1ProjectionNoise(baseViews[name]?.projection,
+      controlViews[name]?.projection,finalViews[name]?.projection)}));
     summary.baseViewControl=Object.keys(baseViews).map(name=>({name,ok:JSON.stringify(baseViews[name]?.projection)===JSON.stringify(controlViews[name]?.projection)}));
-    summary.gates=finalOff.gates;
+    summary.gates=finalOff?.cdpGates;
     const git=(...args)=>execFileSync('git',args,{cwd:root,encoding:'utf8',timeout:20000});
     const baseline=git('rev-list','--max-parents=0','HEAD').trim();
     const changed=[...new Set((git('diff','--name-only',baseline)+'\n'+git('ls-files','--others','--exclude-standard')).trim().split('\n').filter(Boolean))];
