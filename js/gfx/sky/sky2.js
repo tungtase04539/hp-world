@@ -3,7 +3,7 @@ import { ATM, airMass, skyK, skyRadiance, skyIrradiance, sunIrradiance, sunTrans
 import { registerWarm as coreRegisterWarm } from '../warmup.js';
 import { SKY_DATA } from './sky_data.js';
 import { sunDirectionAt } from './tod.js';
-import { cloudUniformGLSL } from './clouds.js';
+import { cloudUniformGLSL, cloudViewAt } from './clouds.js';
 
 // Read-only port of HPSky's LIGHT coefficients. Keeping these here avoids
 // importing daynight's gameplay graph; the probe copies live legacy uniforms.
@@ -38,7 +38,7 @@ uniform vec3 uSunDir, uMoonDir, uFog, uGround;
 uniform vec3 uSkyK, uSunT, uSkyUp, uCloudSun;
 uniform float uSunUp, uMoonUp, uNight, uGain, uEnv, uSat, uHaze;
 uniform float gfx4a_lowSunEnabled, gfx4a_skyMul, gfx4a_flash, gfx4a_flashAz;
-uniform float gfx4a_rawLayer;
+uniform float gfx4a_rawLayer, gfx4a_rawNext, gfx4a_rawMix;
 uniform float gfx4a_cloudDebug;
 uniform vec2 gfx4a_rawSize;
 varying vec3 vDir;
@@ -59,7 +59,8 @@ float hash13(vec3 p3) { p3 = fract(p3 * 0.1031); p3 += dot(p3, p3.zyx + 31.32); 
 void main() {
   // Loader readback uses this already-warmed env program, not a third program.
   if(gfx4a_rawLayer>=0.0) {
-    float gfx4a_raw = textureLod(gfx4a_cloudArray,vec3(gl_FragCoord.xy/gfx4a_rawSize,gfx4a_rawLayer),0.0).r;
+    float gfx4a_raw = textureLod(gfx4a_decodeArray,vec3(gl_FragCoord.xy/gfx4a_rawSize,gfx4a_rawLayer),0.0).r;
+    if(gfx4a_rawNext>=0.0) gfx4a_raw=mix(gfx4a_raw,textureLod(gfx4a_decodeArray,vec3(gl_FragCoord.xy/gfx4a_rawSize,gfx4a_rawNext),0.0).r,gfx4a_rawMix);
     gl_FragColor = vec4(vec3(gfx4a_raw),1.0);return;
   }
   vec3 v = normalize(vDir), s = uSunDir;
@@ -78,27 +79,31 @@ void main() {
     }
   }
   float gfx4a_bearing = dot(v.xz,vec2(sin(gfx4a_flashAz),-cos(gfx4a_flashAz)))/max(length(v.xz),1e-8);
-  float gfx4a_bolt = gfx4a_flash*6.0*step(cos(radians(40.0)),gfx4a_bearing); // XD6 §5.4.
+  float gfx4a_radial = pow(smoothstep(cos(radians(40.0)),1.0,gfx4a_bearing),2.0);
+  float gfx4a_vertical = exp(-12.0*(v.y-0.5)*(v.y-0.5));
+  float gfx4a_bolt = gfx4a_flash*6.0*gfx4a_radial*gfx4a_vertical; // XD6 §5.4 peak.
   col += vec3(gfx4a_bolt);
   if(v.y>0.0 && gfx4a_cloudEnabled>0.5) {
     vec2 gfx4a_world = v.xz/max(v.y,0.03)*gfx4a_cloudProjection.x+cameraPosition.xz+gfx4a_cloudProjection.zw;
     vec2 gfx4a_uv = gfx4a_world/gfx4a_cloudProjection.y;
-    float gfx4a_density = gfx4a_skyMask(gfx4a_uv,0.0),gfx4a_thickness=gfx4a_density;
+    float gfx4a_lod = clamp(log2(1.0/max(v.y,0.05))*1.25,0.0,log2(float(gfx4a_CLOUD_RES)));
+    float gfx4a_horizonFade = skySmooth(0.025,0.20,v.y);
+    float gfx4a_density = gfx4a_skyMask(gfx4a_uv,gfx4a_lod)*gfx4a_horizonFade,gfx4a_thickness=gfx4a_density;
     if(gfx4a_cloudDebug>0.5) { gl_FragColor=vec4(vec3(gfx4a_density),1.0);return; }
     #if gfx4a_CLOUD_STEPS > 0
       gfx4a_thickness=0.0;
       for(int gfx4a_i=0;gfx4a_i<gfx4a_CLOUD_STEPS;gfx4a_i++) {
-        gfx4a_thickness+=gfx4a_skyMask(gfx4a_uv+s.xz*float(gfx4a_i+1)/float(gfx4a_CLOUD_RES),0.0)/float(gfx4a_CLOUD_STEPS);
+        gfx4a_thickness+=gfx4a_skyMask(gfx4a_uv+s.xz*float(gfx4a_i+1)/float(gfx4a_CLOUD_RES),gfx4a_lod)*gfx4a_horizonFade/float(gfx4a_CLOUD_STEPS);
       }
     #elif gfx4a_SELF_SHADOW > 0
-      gfx4a_thickness=gfx4a_skyMask(gfx4a_uv+s.xz/float(gfx4a_CLOUD_RES),0.0);
+      gfx4a_thickness=gfx4a_skyMask(gfx4a_uv+s.xz/float(gfx4a_CLOUD_RES),gfx4a_lod)*gfx4a_horizonFade;
     #endif
     vec3 gfx4a_base = uCloudSun*(1.0-gfx4a_cloudShape.x*gfx4a_thickness)+uSkyUp+vec3(gfx4a_bolt);
     gfx4a_base += uCloudSun*gfx4a_cloudShape.y*pow(max(mu,0.0),8.0)*(1.0-gfx4a_density);
-    col=mix(col,gfx4a_base,gfx4a_density*skySmooth(0.0,0.16,v.y));
+    col=mix(col,gfx4a_base,gfx4a_density);
     #if gfx4a_CLOUD_LAYERS > 1
-      float gfx4a_veil = gfx4a_skyMask(gfx4a_world/${glsl(SKY_DATA.cloudShadow.tileM.cirrus)},1.0)*gfx4a_cloudShape.z;
-      col=mix(col,uCloudSun+uSkyUp+vec3(gfx4a_bolt),gfx4a_veil*skySmooth(0.0,0.16,v.y));
+      float gfx4a_veil = gfx4a_skyMask(gfx4a_world/${glsl(SKY_DATA.cloudShadow.tileM.cirrus)},max(1.0,gfx4a_lod))*gfx4a_cloudShape.z*gfx4a_horizonFade;
+      col=mix(col,uCloudSun+uSkyUp+vec3(gfx4a_bolt),gfx4a_veil);
     #endif
   }
   col*=uGain;
@@ -128,6 +133,7 @@ function frameState(frame,clouds){
 export function createSky2({profile='T0',clouds,registerWarm=coreRegisterWarm}={}){
   if(!clouds)throw Error('Sky2 requires clouds');const id=typeof profile==='string'?profile:profile.id,settings=SKY_DATA.profiles[id];if(!settings)throw new RangeError('Unknown sky profile: '+id);
   const uniforms={...clouds.uniforms,uSunDir:{value:new Vector3()},uMoonDir:{value:new Vector3()},uFog:{value:new Color()},uGround:{value:new Color()},uSkyK:{value:new Vector3()},uSunT:{value:new Vector3()},uSkyUp:{value:new Vector3()},uCloudSun:{value:new Vector3()},uSunUp:{value:1},uMoonUp:{value:0},uNight:{value:0},uGain:{value:1},uEnv:{value:0},uSat:{value:1},uHaze:{value:1},gfx4a_lowSunEnabled:{value:1},gfx4a_skyMul:{value:1},gfx4a_flash:{value:0},gfx4a_flashAz:{value:0},gfx4a_rawLayer:{value:-1},gfx4a_rawSize:{value:new Vector2(1,1)},gfx4a_cloudDebug:{value:0}};
+  Object.assign(uniforms,{gfx4a_rawNext:{value:-1},gfx4a_rawMix:{value:0}});
   const envUniforms={...uniforms,uEnv:{value:1},uGain:{value:LEGACY.hemiScale},uSat:{value:.45},uHaze:{value:0}};
   const defines={gfx4a_CLOUD_RES:settings.resolution,gfx4a_CLOUD_LAYERS:settings.layers,gfx4a_CLOUD_STEPS:settings.steps,gfx4a_SELF_SHADOW:settings.selfShadow?1:0},fragmentShader=shaderSource();
   const material=new ShaderMaterial({name:'GFX2Sky',uniforms,defines:{...defines},vertexShader,fragmentShader,side:BackSide,depthWrite:false,depthTest:true,fog:false});
@@ -149,7 +155,7 @@ export function createSky2({profile='T0',clouds,registerWarm=coreRegisterWarm}={
   }
   async function prepare(renderer){
     await clouds.ready;if(disposed||clouds.info().cpuReady)return;if(!renderer)throw Error('Decoded cloud mirror requires renderer');
-    const texture=clouds.uniforms.gfx4a_cloudArray.value,w=texture.image.width,h=texture.image.height,target=new WebGLRenderTarget(w,h,{format:RGBAFormat,type:UnsignedByteType,minFilter:LinearFilter,magFilter:LinearFilter,depthBuffer:false}),scene=new Scene(),camera=new PerspectiveCamera(90,1,1,100),quad=new Mesh(mesh.geometry,envMaterial);
+    const texture=clouds.uniforms.gfx4a_decodeArray.value,w=texture.image.width,h=texture.image.height,target=new WebGLRenderTarget(w,h,{format:RGBAFormat,type:UnsignedByteType,minFilter:LinearFilter,magFilter:LinearFilter,depthBuffer:false}),scene=new Scene(),camera=new PerspectiveCamera(90,1,1,100),quad=new Mesh(mesh.geometry,envMaterial);
     quad.frustumCulled=false;scene.add(quad);const previous=renderer.getRenderTarget(),viewport=renderer.getViewport(new Vector4()),scissor=renderer.getScissor(new Vector4()),scissorTest=renderer.getScissorTest(),autoClear=renderer.autoClear,layers=[];
     try{renderer.autoClear=true;renderer.setScissorTest(false);uniforms.gfx4a_rawSize.value.set(w,h);for(let layer=0;layer<texture.image.depth;layer++){uniforms.gfx4a_rawLayer.value=layer;renderer.setRenderTarget(target);renderer.render(scene,camera);const pixels=new Uint8Array(w*h*4);renderer.readRenderTargetPixels(target,0,0,w,h,pixels);const grey=new Uint8Array(w*h);for(let i=0;i<grey.length;i++)grey[i]=pixels[i*4];layers.push(grey);}clouds.setDecodedLayers(layers,w,h);}
     finally{uniforms.gfx4a_rawLayer.value=-1;renderer.autoClear=autoClear;renderer.setRenderTarget(previous);renderer.setViewport(viewport);renderer.setScissor(scissor);renderer.setScissorTest(scissorTest);target.dispose();scene.remove(quad);}
@@ -170,14 +176,14 @@ export function skyColorJS(direction,state={}){
   const f=frameState({...state,sunDir:s},state.clouds),env=get('uEnv',state.env?1:0),sunUp=get('uSunUp',smooth(-1,1,f.el)),moon=from('uMoonDir',f.moon),moonUp=get('uMoonUp',smooth(-2,3,elevDeg(moon[1]))),night=get('uNight',f.night),Ts=from('uSunT',sunTransmittance(s[1])),mu=dot(v,s),muM=dot(v,moon),skyMul=get('gfx4a_skyMul',1);
   col=col.map((c,i)=>c*skyMul+ATM.E0[i]*Ts[i]*sunUp*((env<.5?smooth(.99995,.999972,mu)*38:0)+.02*Math.max(mu,0)**400)+night*moonUp*[.62,.64,.68][i]*(smooth(.99993,.99996,muM)*1.6+.0035*Math.max(muM,0)**40));
   if(env<.5&&night>.02&&v[1]>0){const sp=v.map(x=>x*170),cell=sp.map(Math.floor),h=hash13(cell);if(h>.972){const c=cell.map((x,i)=>x+.5+(hash13(cell.map(v=>v+[1.7,3.1,5.3][i]))-.5)*.6),star=night*smooth(.24,0,Math.hypot(...sp.map((x,i)=>x-c[i])))*(h-.972)*2.2*smooth(.03,.3,v[1]);col=col.map((x,i)=>x+star*[.85,.9,1][i]);}}
-  const flash=get('gfx4a_flash',state.flash??0),az=get('gfx4a_flashAz',state.flashAz??0),bearing=(v[0]*Math.sin(az)-v[2]*Math.cos(az))/Math.max(Math.hypot(v[0],v[2]),1e-8),bolt=bearing>=Math.cos(40*Math.PI/180)?flash*6:0;col=col.map(x=>x+bolt);
+  const flash=get('gfx4a_flash',state.flash??0),az=get('gfx4a_flashAz',state.flashAz??0),bearing=(v[0]*Math.sin(az)-v[2]*Math.cos(az))/Math.max(Math.hypot(v[0],v[2]),1e-8),bolt=flash*6*smooth(Math.cos(40*Math.PI/180),1,bearing)**2*Math.exp(-12*(v[1]-.5)**2);col=col.map(x=>x+bolt);
   const clouds=state.clouds;
   if(clouds&&v[1]>0&&get('gfx4a_cloudEnabled',1)>.5){
     const c=clouds.state(),p=clouds.uniforms.gfx4a_cloudProjection.value,camera=state.cameraPosition??[0,0,0],world=[v[0]/Math.max(v[1],.03)*p.x+camera[0]+p.z,v[2]/Math.max(v[1],.03)*p.x+camera[2]+p.w],uv=world.map(x=>x/p.y),a=SKY_DATA.weather[c.a].cloud,b=SKY_DATA.weather[c.b].cloud;
-    const remap=(raw,row)=>smooth(1-row.coverage-row.soft,1-row.coverage+row.soft,raw),mask=(uv,lod=0)=>mix(remap(clouds.raw(...uv,SKY_DATA.states.indexOf(c.a),lod),a),remap(clouds.raw(...uv,SKY_DATA.states.indexOf(c.b),lod),b),c.t),density=mask(uv);let thickness=density;
+    const view=cloudViewAt(v[1],clouds.settings.resolution),remap=(raw,row)=>smooth(1-row.coverage-row.soft,1-row.coverage+row.soft,raw),mask=(uv,lod=view.lod)=>mix(remap(clouds.raw(...uv,SKY_DATA.states.indexOf(c.a),lod),a),remap(clouds.raw(...uv,SKY_DATA.states.indexOf(c.b),lod),b),c.t)*view.densityFade,density=mask(uv);let thickness=density;
     if(clouds.settings.steps){thickness=0;for(let i=0;i<clouds.settings.steps;i++)thickness+=mask(uv.map((x,j)=>x+s[j===0?0:2]*(i+1)/clouds.settings.resolution))/clouds.settings.steps;}else if(clouds.settings.selfShadow)thickness=mask(uv.map((x,j)=>x+s[j===0?0:2]/clouds.settings.resolution));
-    const sunC=from('uCloudSun',cloudSun(s[1])),up=from('uSkyUp',skyRadiance([0,1,0],s)),cc=sunC.map((value,i)=>value*(1-c.cloud.baseDark*thickness)+up[i]+bolt+value*c.cloud.silver*Math.max(mu,0)**8*(1-density));col=col.map((value,i)=>mix(value,cc[i],density*smooth(0,.16,v[1])));
-    if(clouds.settings.layers>1){const veil=mask(world.map(x=>x/SKY_DATA.cloudShadow.tileM.cirrus),1)*c.cloud.highVeil;col=col.map((value,i)=>mix(value,sunC[i]+up[i]+bolt,veil*smooth(0,.16,v[1])));}
+    const sunC=from('uCloudSun',cloudSun(s[1])),up=from('uSkyUp',skyRadiance([0,1,0],s)),cc=sunC.map((value,i)=>value*(1-c.cloud.baseDark*thickness)+up[i]+bolt+value*c.cloud.silver*Math.max(mu,0)**8*(1-density));col=col.map((value,i)=>mix(value,cc[i],density));
+    if(clouds.settings.layers>1){const veil=mask(world.map(x=>x/SKY_DATA.cloudShadow.tileM.cirrus),Math.max(1,view.lod))*c.cloud.highVeil;col=col.map((value,i)=>mix(value,sunC[i]+up[i]+bolt,veil));}
   }
   const gain=get('uGain',env?LEGACY.hemiScale:f.gain),sat=get('uSat',env?.45:f.sat);col=col.map(v=>v*gain);const l=lum(col);col=col.map(v=>mix(l,v,sat));
   if(env<.5){const dw=clamp((1-sat)/.55),fog=from('uFog',state.fog??[0,0,0]),haze=get('uHaze',state.haze??0);col=col.map((x,i)=>x*mix(1,mix(LEGACY.gradeLo[i],LEGACY.gradeHi[i],smooth(.12,.6,v[1])),dw));col=col.map((x,i)=>mix(mix(x,fog[i],Math.exp(-Math.max(v[1],0)*10)*haze),fog[i],smooth(0,-.05,v[1])));}else{const ground=from('uGround',state.ground??[0,0,0]);col=col.map((x,i)=>mix(x,ground[i],smooth(.03,-.10,v[1])));}return col;

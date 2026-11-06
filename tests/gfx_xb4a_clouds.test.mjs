@@ -47,7 +47,7 @@ test('XB4aFU a failed partial array load retains all deterministic fallback laye
   const rows=[{uid:'XD6/cloud_clear',maps:{mask:{full:'f',lite:'l'}}}],c=createClouds({profile:'T0',texManifest:{rows},textures:{loadArray:async()=>{throw Error('decode failed');}}});
   try{await c.ready;assert.equal(c.info().fallback,true);assert.equal(c.info().loadError,'decode failed');assert.equal(c.info().cpuReady,true);assert.ok(Number.isFinite(c.samplePair(.2,.3).mask));}finally{c.dispose();}
 });
-test('XB4aFU fallback C8 has at least five connected patches in the 600m T3/T2 probe grid',()=>{
+test('XB4aFU fallback C8 has at least five connected patches in the 600m T3/T2 probe grid',t=>{
   const size=512,sun=sunDirectionAt(15.5,278);
   for(const profile of ['T3','T2'])for(const seed of [0x58423441,19]){
     const c=createClouds({profile,seed});try{
@@ -58,6 +58,7 @@ test('XB4aFU fallback C8 has at least five connected patches in the 600m T3/T2 p
         while(front<back){const at=queue[front++],x=at%size,y=Math.floor(at/size);for(const next of [x?at-1:-1,x<size-1?at+1:-1,y?at-size:-1,y<size-1?at+size:-1])if(next>=0&&!seen[next]&&mask[next]){seen[next]=1;queue[back++]=next;}}
         if(back>=4)count++;
       }
+      t.diagnostic(JSON.stringify({profile,seed,connectedPatches:count}));
       assert.ok(count>=5,`${profile}, seed=${seed}: ${count} patches (minimum area 4 pixels)`);
     }finally{c.dispose();}
   }

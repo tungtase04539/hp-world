@@ -18,7 +18,8 @@ async function atomic(file,bytes){await fs.mkdir(path.dirname(file),{recursive:t
 // there is no higher-bit-depth mask path. Quality 255 is already the maximum.
 function encodingPlan(rules){
   const p=rules.encoder,base={effort:p.etc1s.maskCompression??p.etc1s.compression,quality:p.etc1s.quality,mipFilter:p.mipFilter,bitDepth:8};
-  return [base,...[3,4,5].filter(e=>e>base.effort).map(effort=>({...base,effort})),...['box','tent','mitchell','kaiser','lanczos4'].filter(f=>f!==base.mipFilter).map(mipFilter=>({...base,effort:5,mipFilter})),{...base,effort:5,quality:240}];
+  return [base,...[3,4,5].filter(e=>e>base.effort).map(effort=>({...base,effort})),...['box','tent','mitchell','kaiser','lanczos4'].filter(f=>f!==base.mipFilter).map(mipFilter=>({...base,effort:5,mipFilter})),{...base,effort:5,quality:240},
+    ...[0,1].map(effort=>({...base,effort})),...['catmullrom','lanczos6','lanczos12','blackman','gaussian','bell','b-spline'].map(mipFilter=>({...base,effort:5,mipFilter}))];
 }
 async function encodeVariant(image,row,rules,out,variant){
   const attempts=[];let chosen,chosenBytes,best=-Infinity;
