@@ -118,7 +118,7 @@ STATUS: NO-GO: seam ride bắt buộc gây lỗi mới ở G5a byte-parity; stoc
 
 ## G5cF — vòng sửa cuối (2026-11-06)
 
-BASE của hộp này: `5a71e75938c0853124c949429a4ad4bfe546f5cd` (snapshot G5c). Primer được đọc trước. `jobs/G5c.md` không có trong repo hoặc attachment; dùng yêu cầu G5cF, bản APPROACH/COMMON/D5 đã cung cấp và hợp đồng G5c ở trên, không dựng lại spec thiếu. `SHA256SUMS` đạt; hash từng nguồn ở `/work/evidence/g5cf/input_hashes.json`. Bảng G5a vẫn SHA256 `9cf7f839d1b645f6b4671464f522fc7e26de494b7b4482d0c896fc36c7d41fa6`.
+BASE của hộp này: `db995f48` (rv/G5c; hộp ghi nhầm 5a71e759, đã đối chiếu merge-base). Primer được đọc trước. `jobs/G5c.md` không có trong repo hoặc attachment; dùng yêu cầu G5cF, bản APPROACH/COMMON/D5 đã cung cấp và hợp đồng G5c ở trên, không dựng lại spec thiếu. `SHA256SUMS` đạt; hash từng nguồn ở `/work/evidence/g5cf/input_hashes.json`. Bảng G5a vẫn SHA256 `9cf7f839d1b645f6b4671464f522fc7e26de494b7b4482d0c896fc36c7d41fa6`.
 
 ### Thay đổi
 
@@ -173,3 +173,8 @@ World vào game TIER1/SwiftShader, Chromium156, không HTTP404, không request J
 Sáu mục sửa art/CSS/nhãn đạt kiểm chứng trong phạm vi; chưa nâng kết quả tổng thành GO vì lượt helper thực tế đỏ và các gate kế thừa còn mở. Mọi tệp thay đổi thuộc allowlist G5c; KNOWLEDGE chỉ nối thêm một section.
 
 STATUS: PARTIAL
+
+### Ghi chú sau duyệt G5cF
+- Áo mưa fixture thu nhỏ 0,55×0,7 m, tâm vai y≈1,45, gấu ≈0,9 m (vẫn 32 tam giác).
+- `headBoneDistanceM` ≈ 0,1555 m tới gốc xương Head (>0,15 m); `distanceM`=0 là so với ổ cắm đầu, chấp nhận theo spec 'head anchor'.
+- g5c_shots.mjs --fix-round chưa chạy lại trên trình duyệt sau sửa RAF: FOLLOWUP chạy dưới gpulock.

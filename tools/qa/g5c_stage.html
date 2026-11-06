@@ -154,9 +154,9 @@ function sceneAcquire(id,spec){ownership.scene++;propsGroup=new THREE.Group();sc
   if(id==='xe_om') {
     // QA-only D4 O07 drape: shoulders curve down to front/back and side hems.
     // One 32-triangle mesh, no texture or extra material. Dimensions are fixture art.
-    const g=new THREE.PlaneGeometry(.9,1,4,4),vertices=g.attributes.position;
+    const g=new THREE.PlaneGeometry(.55,.7,4,4),vertices=g.attributes.position;
     for(let i=0;i<vertices.count;i++){const x=vertices.getX(i),z=vertices.getY(i);
-      vertices.setXYZ(i,x,1.37-.3*Math.pow(Math.abs(x)/.45,1.6)-.52*Math.pow(Math.abs(z)/.5,1.5),z);}
+      vertices.setXYZ(i,x,1.45-.25*Math.pow(Math.abs(x)/.275,1.6)-.3*Math.pow(Math.abs(z)/.35,1.5),z);}
     g.computeVertexNormals();poncho=ownMesh(g,material);poncho.name='g5c-poncho';ponchoMesh=poncho;
     passenger.group.add(poncho);leases.push(()=>{poncho.removeFromParent();ponchoMesh=null;});
     // This spare uses the geometry, material and measured fit named by D5.
