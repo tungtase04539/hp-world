@@ -32,7 +32,7 @@ export async function register(app,opts={}){
   if(enabled!==true)return;
   const now=()=>opts.now?.()??app.nowMs?.()??Date.now();
   const tables=Object.fromEntries(['economy','shops','fleet','jobs'].map(name=>[name,JSON.parse(fs.readFileSync(new URL(`../../../content/v2/${name}.json`,import.meta.url),'utf8'))]));
-  const passive=createPassive({tables,now}),get=name=>app.has(name)?app.get(name):null;
+  const passive=opts.passive??createPassive({tables,now}),get=name=>app.has(name)?app.get(name):null;
   async function trustLevel(id){
     const live=get('sessions')?.get?.(id)?.trust;
     if(live&&Number.isFinite(Number(live.level))&&live.say)return Number(live.level);

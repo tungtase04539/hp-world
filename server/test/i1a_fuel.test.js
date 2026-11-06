@@ -1,0 +1,71 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {bootTestServer,testConfig} from './helpers/client.mjs';
+import {guest,connectPlayer,post} from './core_util.mjs';
+import {loadWorldTables} from '../src/api/world_v2.js';
+import {loadFleetTables,fleetLedgerKey} from '../src/game/fleet.js';
+import {fuelQuote} from '../../js/shared/v2/fleet.js';
+import {S2C} from '../../js/shared/protocol.js';
+
+test('I1a real world HTTP delegates once to G9 fuel receipts and refuses invalid authorities',async t=>{
+ const s=await bootTestServer({}, {config:{...testConfig({TRANSPORT:'ws',INVITE_REQUIRED:'false',QUEST3_ENABLED:'true'}),v2:{enabled:true}}});
+ t.after(()=>s.app.stop('i1a-fuel'));
+ const auth=await guest(s,'TaiXe'),other=await guest(s,'ChuXe');
+ const connected=await connectPlayer(s,'TaiXe',{auth});t.after(()=>connected.c.terminate());
+ const id=auth.account.id,foreign=other.account.id,db=s.app.db,fleet=s.app.get('fleet');
+ let at=s.app.nowMs();s.app.nowMs=()=>at;
+ for(const account of [id,foreign]){
+  await db.query("INSERT INTO wallet_ledger(account_id,idempotency_key,source,amount,balance,balance_version) VALUES($1,$2,'fixture',1,10000000,1)",[account,'fuel-seed:'+account]);
+  await db.query("INSERT INTO job_levels(account_id,job_id,xp,level) VALUES($1,'taxi',10000,10)",[account]);
+  await fleet.transact(account,{action:'licence',requestId:'fuel_licence'});
+ }
+ await fleet.transact(id,{action:'buy',kind:'motorbike',requestId:'fuel_buybike'});
+ await fleet.transact(foreign,{action:'buy',kind:'car',requestId:'fuel_buycar'});
+ await db.query('UPDATE v2_fleet_vehicles SET fuel=100 WHERE account_id=$1',[id]);
+ const tables=loadWorldTables(),station=tables.transit_geo.objects.find(o=>o.kind==='fuel')??tables.transit_geo.objects.find(o=>tables.objects.positions.some(p=>p.id===o.id&&p.kind==='fuel'));
+ assert.ok(station?.interaction);
+ const session=s.app.get('sessions').byAccount.get(id);
+ const position=(state=4)=>{session.state='active';session.lastAcceptT=at;session.v.pending=false;Object.assign(session.entity,{x:station.interaction.x,z:station.interaction.z,state,mode:state&7});};
+ const body={kind:'fuel',objectId:station.id,reqId:'i1_fuel_first',vehicleClass:'motorbike',km:10};
+ const call=async (b=body)=>{at+=1000;position();return post(s,'/v1/world/buy',b,{authorization:'Bearer '+auth.accessToken});};
+ const before=(await fleet.state(id)).balance,firstWave=await Promise.all(Array.from({length:8},()=>call())),first=firstWave[0];
+ assert.equal(first.status,200,JSON.stringify(first.body));for(const reply of firstWave)assert.deepEqual(reply,first);
+ assert.equal(first.body.amount,-10000);assert.deepEqual(first.body.fuel,{km:10,amount:10000});assert.equal(first.body.state.balance,before-10000);
+ const replay=await call();assert.deepEqual(replay.body,first.body);
+ const replies=await Promise.all(Array.from({length:8},()=>call()));assert.ok(replies.every(r=>r.status===200));
+ for(const result of replies)assert.deepEqual(result.body,first.body);
+ assert.equal((await db.one("SELECT count(*)::int AS n FROM v2_fleet_receipts WHERE account_id=$1 AND request_id='i1_fuel_first'",[id])).n,1);
+ assert.equal((await db.one('SELECT count(*)::int AS n FROM wallet_ledger WHERE account_id=$1 AND idempotency_key=$2 AND amount=-10000',[id,fleetLedgerKey(id,body.reqId)])).n,1);
+ assert.equal((await db.one("SELECT count(*)::int AS n FROM wallet_ledger WHERE idempotency_key LIKE 'w15:fuel:%'")).n,0);
+ const conflict=await call({...body,km:11});assert.equal(conflict.status,409);assert.match(JSON.stringify(conflict.body),/idempotency_conflict/);
+ at+=10000;position();session.entity.x+=10000;
+ const far=await post(s,'/v1/world/buy',{...body,reqId:'i1_fuel_far'},{authorization:'Bearer '+auth.accessToken});assert.equal(far.status,409);assert.match(JSON.stringify(far.body),/invalid_actor/);
+ const wrong=await call({...body,reqId:'i1_fuel_wrong',vehicleClass:'car'});assert.equal(wrong.status,409);
+ const container=await call({...body,reqId:'i1_fuel_container',vehicleClass:'container_tractor'});assert.equal(container.status,409);assert.match(JSON.stringify(container.body),/fuel_exempt/);
+ await db.query('UPDATE v2_fleet_vehicles SET fuel=$2 WHERE account_id=$1',[id,loadFleetTables().running.tankKm.motorbike]);
+ const full=await call({...body,reqId:'i1_fuel_full'});assert.equal(full.status,409);assert.match(JSON.stringify(full.body),/tank_full/);
+ await db.query('UPDATE v2_fleet_vehicles SET fuel=100 WHERE account_id=$1',[id]);
+ await db.query("INSERT INTO wallet_ledger(account_id,idempotency_key,source,amount,balance,balance_version) VALUES($1,'fuel-empty','fixture',-1,0,900)",[id]);
+ const short=await call({...body,reqId:'i1_fuel_short'});assert.equal(short.status,409);assert.match(JSON.stringify(short.body),/insufficient_funds/);
+ assert.equal(Number((await db.one('SELECT fuel FROM v2_fleet_vehicles WHERE account_id=$1',[id])).fuel),100);
+ assert.equal((await db.one("SELECT count(*)::int AS n FROM v2_fleet_receipts WHERE request_id='i1_fuel_short'")).n,0);
+ await db.query("INSERT INTO wallet_ledger(account_id,idempotency_key,source,amount,balance,balance_version) VALUES($1,'fuel-restore','fixture',1,10000000,901)",[id]);
+ await fleet.transact(id,{action:'buy',kind:'motorbike',requestId:'fuel_second_bike'});
+ const ambiguous=await call({...body,reqId:'i1_fuel_ambiguous'});assert.equal(ambiguous.status,409);assert.match(JSON.stringify(ambiguous.body),/vehicle_ambiguous/);
+ await db.query("DELETE FROM v2_fleet_vehicles WHERE account_id=$1 AND vehicle_id='vehicle.2'",[id]);
+ const bridge=(await import('../src/game/v2/integration/fuel.js')).createI1WorldFuel(s.app);
+ at+=1000;position(4|64);
+ const foreignFill=await post(s,'/v1/world/buy',{...body,vehicleClass:'car',reqId:'i1_foreign_car'},{authorization:'Bearer '+auth.accessToken});
+ assert.equal(foreignFill.status,409);assert.match(JSON.stringify(foreignFill.body),/vehicle_not_owned/);
+ assert.equal((await db.one("SELECT count(*)::int AS n FROM v2_fleet_receipts WHERE request_id='i1_foreign_car'")).n,0);
+ position();session.vehicleRef={owner:foreign};await assert.rejects(bridge(id,{vehicleClass:'motorbike',km:1,requestId:'i1_rental_bike'}),/vehicle_not_owned/);delete session.vehicleRef;
+ const renter=await connectPlayer(s,'ChuXe',{auth:other});t.after(()=>renter.c.terminate());await renter.c.op(S2C.SNAPSHOT);
+ // The real social boundary remains closed until both admission block lists
+ // have loaded; wait for that producer readiness without replacing safety.
+ for(let i=0;i<100&&s.app.get('social').blocked(foreign,id);i++)await new Promise(resolve=>setTimeout(resolve,20));
+ assert.equal(s.app.get('social').blocked(foreign,id),false);
+ const services=s.app.get('v2services'),rental=await services.start(foreign,{kind:'fleet_rental',sellerId:id,target:{vehicle_id:'vehicle.1'},requestId:'fuel_real_rental'});
+ await services.complete(foreign,{orderId:rental.id});
+ const rented=await call({...body,reqId:'i1_fuel_leased'});assert.equal(rented.status,409);assert.match(JSON.stringify(rented.body),/rental_active/);
+ const rates=loadFleetTables();assert.deepEqual(fuelQuote({kind:'ba_gac',fuel:0},1,rates),{km:1,amount:1000});assert.equal(tables.world_v2.fuel.classMap.container_tractor,null);
+});

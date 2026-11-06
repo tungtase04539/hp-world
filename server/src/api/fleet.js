@@ -3,9 +3,9 @@ import {httpError} from '../http/router.js';
 import {isUuid} from '../chat/util.js';
 
 // I1 adds this module to FEATURES. No registration API is assumed here.
-export function register(app) {
-  if (!fleetEnabled(app)) return;
-  registerFleet(app);
+export function register(app, opts = {}) {
+  if ((opts.enabled ?? fleetEnabled(app)) !== true) return;
+  registerFleet(app, opts);
   async function identity(req) {
     const h = req.headers?.authorization ?? '';
     const token = h.startsWith('Bearer ') ? h.slice(7).trim() : '';
