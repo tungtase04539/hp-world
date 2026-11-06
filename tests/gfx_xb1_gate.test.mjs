@@ -27,8 +27,20 @@ test('XB1 40 equal footprints with all real-data pins fixed',()=>{
  const b=prepare(rows,kits);for(const r of b)r.ctx={...r.ctx,floors:3,groundUse:'home',roof:'flat',paint:'p.cream'};
  const g=gate(b,assign(b,kits.variants),kits.variants);assert.equal(g.G1,0);assert.equal(g.G2,0);
 });
-test('XB1 CITYX gate full joined records',{skip:!process.env.XB1_CSV},()=>{
- const cx=loadCityx(process.env.XB1_CSV,core),b=prepare(cx.records,kits),g=gate(b,assign(b,kits.variants),kits.variants);assert.equal(g.G1,0);assert.equal(g.G2,0);
+test('XB1 CITYX gate full joined records',{skip:!process.env.XB1_CSV},async()=>{
+ // Exercise the runner's actual coverage and scoped audit on one copy of CITYX.
+ const {run}=await import('../tools/gfx/type_buildings.mjs');
+ const {default:fs}=await import('node:fs'),{default:os}=await import('node:os'),{default:path}=await import('node:path');
+ const out=fs.mkdtempSync(path.join(os.tmpdir(),'xb1r-gate-'));
+ try{
+  const report=await run({core:false,csv:process.env.XB1_CSV,out}),r=report.sets.cityx;
+  assert.equal(r.gate.G1,0);assert.equal(r.gate.G2,0);
+  const keys=new Set(r.cellMix.waived.map(c=>c.cell)),audit=r.cellMix.audit;
+  for(const key of ['G1','G2','W1','W2SS'])assert.equal(audit[key],0,key+': '+JSON.stringify(audit.pairs));
+  for(const c of r.coverage.cellOver85)assert.equal(keys.has(c.cell),false,c.cell);
+  assert.equal(r.coverage.waivedNeighbour,0);
+ }
+ finally{fs.rmSync(out,{recursive:true,force:true});}
 });
 test('XB1 adjacency is symmetric and finds shared edges across streets',async()=>{
  const {relationships,adjacent}=await import('../js/gfx/kits/signature.js');

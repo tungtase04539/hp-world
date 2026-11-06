@@ -12,6 +12,7 @@ import {classify,rules} from '../../../js/gfx/kits/types.js';
 import {stableId,variantSeed,roadIndex,frontage,compareId} from '../../../js/gfx/kits/signature.js';
 import {shape,centroid,landmarkTest,inside} from './geometry.mjs';
 import {nearestPaint} from './colour.mjs';
+import {smallHouse} from './cellmix.mjs';
 export {LM};
 const names=obj=>Object.fromEntries(Object.entries(obj).map(([k,v])=>[v,k]));
 const styles=names(STYLE),roofs=names(ROOF),edges=names(EDGE),heroes=names(HP);
@@ -82,7 +83,7 @@ export function prepare(records,kits){return records.map(rec=>{
   // Weighted conditional selection excludes the geographically forbidden brick subtype.
   const s=kit.params.subtype,allowed=s.values.map((v,i)=>({v,w:s.weights[i]})).filter(x=>x.v!=='brick_store'),total=allowed.reduce((a,b)=>a+b.w,0);let draw=(variantSeed('port-subtype:'+rec.id)/4294967296)*total;ctx.subtype=allowed.at(-1).v;for(const a of allowed){draw-=a.w;if(draw<=0){ctx.subtype=a.v;break;}}
  }
- return {...rec,type,ctx,variantSeed:variantSeed(rec.id)};
+ return {...rec,type,ctx,variantSeed:variantSeed(rec.id),...(rec.src!=='rb'&&smallHouse({...rec,type})?{strictNeighbour:true}:{})};
  });}
 
 /** Compute estate row geometry for future ring sources; caller still supplies landuse/era. */
