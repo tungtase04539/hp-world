@@ -670,6 +670,9 @@ export function placeStreetLife(P) {
   const greenI = [];   // Đợt 7: bụi/chậu/hàng rào cây {x,z,heading,col (màu chậu),g:[ô lá, kiểu chậu, cao, rộng],sc}
   const POTC = [0xa8552e, 0xa8552e, 0xb4633a, 0x9a4e2c, 0xe6e2d8, 0x2f5d7a, 0x3d6b4e, 0x8d8a82, 0x7d7a74];
   const addGreen = (x, z, heading, cell, pot, h, w, col, sc = 1) => {
+    // E3bFFUFU: bụi trên vỉa pano_231 cần chậu đỡ tán; chân instance vẫn theo surfaceY.
+    // Chỉ 16 m quanh camera, ngoài claim vườn; không đổi bụi đất trong công viên.
+    if (!pot && Math.hypot(x - 685.4, z + 323.9) <= 16 && !P.claimAt(x, z, ['park'])) { pot = 1; col = 0xa8552e; }
     greenI.push({ x, z, heading, col, g: [cell, pot, h, w], sc: [sc, sc, sc] });
     st.green = (st.green || 0) + 1;
   };
