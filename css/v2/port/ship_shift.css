@@ -29,6 +29,8 @@
 .pc-port.pc-ship-shift[data-ship-role][data-layout="port"] .pc-ship-role-chip { padding:0 5px; font-size:11px; }
 .pc-port.pc-ship-shift[data-ship-role][data-layout="port"] .pc-ship-progress { flex-basis:100%; text-align:center; line-height:24px; padding:0; }
 .pc-port.pc-ship-shift[data-ship-role][data-layout="port"] .pc-port-gauges { top:120px; left:8px; right:8px; max-width:none; }
+/* Phone portrait: the full-width gauges pill sits at top:120px; keep the notice below it so its text stays readable. */
+.pc-port.pc-ship-shift[data-ship-role][data-layout="port"] .pc-ship-notice { top:176px; z-index:7; }
 .pc-port.pc-ship-shift[data-ship-role][data-layout="port"] .pc-port-controls { justify-content:center; }
 .pc-port.pc-ship-shift[data-ship-role][data-layout="port"][data-ship-role="lai_cau"] .pc-port-controls { display:grid; grid-template-columns:88px minmax(0,1fr) 56px; grid-template-rows:auto 44px 48px 48px 44px; }
 .pc-port.pc-ship-shift[data-ship-role][data-layout="port"] .pc-crane-stick { grid-column:1; grid-row:3/5; width:88px; min-width:0; min-height:0; height:100%; }
