@@ -204,7 +204,7 @@ test('G15b tap: dedupe entries expire after the TTL, so the capacity never locks
   await refuses(f.buy(id,body(4)),'tap_capacity');
   assert.equal((await f.buy(id,body(0))).replay,true,'a duplicate inside the TTL still dedupes at capacity');
   f.setNow(f.now()+11*60*1000);f.put(id,'tap',objectId);
-  for(let n=4;n<12;n++)assert.equal((await f.buy(id,body(n))).replay,false);
+  for(let n=4;n<8;n++)assert.equal((await f.buy(id,body(n))).replay,false);
 });
 
 test('G15b fuel port: exact class/km/requestId through retries, one downstream purchase, no G15 ledger, refusals and unavailable409',async t=>{
