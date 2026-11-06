@@ -1,0 +1,58 @@
+{
+  "tube_old": {
+    "T3": "2fe1273f80fd18e6e3f8b364b6c1e8eb4dfe2abc6db9ad588b1d51f8288c52b7",
+    "T1": "086856a589e809624c3b7021c20f21b00fb661770f480250e707d764efb9f9dd"
+  },
+  "tube_90s": {
+    "T3": "912ab6b77771cbadb766347002e1de1fc77ec5706bc878790baa41f353f5973b",
+    "T1": "ca13e325f91e1b0066b04b15b2430311d646f07e6f742bc47b4eb7418cc5cfb9"
+  },
+  "tube_new": {
+    "T3": "a2d98b8718caea2c6533b20631c68d9b758c7969ced48de319312e14abf1c8bb",
+    "T1": "b99c6de201a8b92f3497cf5e925791a82b74cfc3acfd9b94355afd1658f773ff"
+  },
+  "fr_shop": {
+    "T3": "ba87eb280b473cb17e8ea958ccf6fac6eec736981487126fba9d93b76d6a0f73",
+    "T1": "c41fb317d4a6ad7d3b6606feba31bd0f03894852edb8d4313b54e17c5ad65777"
+  },
+  "fr_villa": {
+    "T3": "173589ff32affcb2e14b6cebd6bfad129a665065a2ad08bceab6eb74b59f6442",
+    "T1": "80756b4c2723c9af078d82bd9c4d32226fa6104b3a35655c41843aefe7baa6ad"
+  },
+  "collective_old": {
+    "T3": "1697b9f0d42f58442d1ba4ed9751137639decf747d29b32c31513ffbd682396e",
+    "T1": "731808abb9c9ca4e0dfbfd9a044e1edf5b8a0af81fb6638319ac05cf16f471d7"
+  },
+  "highrise_new": {
+    "T3": "8ba0e51671b1842665545ddf4f492ff7f273d5e8daeb03a8cc8616d0f5783f42",
+    "T1": "982cc2703c2b9d4adf7fe7a99a454ac9283014d4a7f5a9cf66ef60706b53218d"
+  },
+  "port_warehouse": {
+    "T3": "139f6e428a35faa5dd3851cfc2eb18903fbab0c2631da7d6e1daf2eea657eeab",
+    "T1": "133469052c1ca4903fb6545f766b864a3be14c17291bb4f3d23f887125ef0221"
+  },
+  "civic": {
+    "T3": "5bd1376b1e1fc0419f342db7ecbcdcabe77438aef0d125f98c4fd38f00d20a94",
+    "T1": "e412a8664547842daa8335d0d725b6266574ca75b4d4e9a658598710774e0a08"
+  },
+  "market": {
+    "T3": "ed0ee3f6a3732dbde0a37c8915eda1cf6b865fa371fec809525fc933b2779e9b",
+    "T1": "a527246baa883e5585db520fd2331b51cd9c2113e458cebb195d3e9180d2696e"
+  },
+  "temple": {
+    "T3": "144c31ede1aadae5f1c46f3572ba6d7b67319176ce61bae86e94f77e5d2af11b",
+    "T1": "fe5bffab63a9faf509e35170bc63989b5f876e37b6de78f4c36a39ba0aad46fb"
+  },
+  "f10_suburban": {
+    "T3": "27d27ce5b574ff4c3d2a5e48741185ed17def5c2f514f547cd399508206eeecf",
+    "T1": "750dc73096806ace36bd0b64d5562121f500e04c9a15e88d2f78562af5c4483e"
+  },
+  "f11_estate": {
+    "T3": "4487f9cbbfef49ee9f9313138c1b04b8ce3acb36c74f3f84497d4df0b1eb383c",
+    "T1": "f9a4912110f0c11cb7cfdb1b268d64e5f8b0452840937e8e1343dc6dc8f75610"
+  },
+  "f12_roadside": {
+    "T3": "0c045d54b30c5e0cd3ed2d0c569c0ed157d127a85d51ebe05b21d808a110b3e9",
+    "T1": "f3f19059073b049bff133ec6351dd30c840635d4b77bcd5250df10f660907f5f"
+  }
+}
