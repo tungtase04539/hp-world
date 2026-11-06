@@ -2218,6 +2218,12 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     ⇒ khởi động lại chỉ giết vòng chính, hộp đang chạy sống tiếp và tự ghi .rc (đo: 11→12 .running, 13→14 container). Laptop overflow: vps2
     max 18 / budget 98304. VPS1 (8 lõi Xeon cũ) tải 11/8 ⇒ giữ nguyên. Hộp apinew BẮT BUỘC chạy trong Docker cách ly (bên trung gian có thể chèn
     lệnh); đường không-Docker là làn host x20/9Router (tài khoản của chủ dự án), bị giới hạn bởi hạn mức tuần chứ không phải Docker.
+45. **Nhánh mồ côi chặn lượt chạy lại + chụp Street View chỉ pano thiếu** (06/11 16:3x): (a) XB10aFU×4F lượt 09:47 ghi rc=2 nhưng VẪN nhập
+    `box/XB10aFUFUFUFFU` (10:46) ⇒ lượt xếp lại chết "nhánh box/<tag> đã có". `requeue.sh` nay đổi tên `box/<tag>` cũ thành `box/<tag>-failed-<giờ>`
+    ở cả VPS lẫn laptop trước khi xếp lại. (b) Ảnh vành A (Downloads/hp-streetview, pano_421–800): 248 pano đủ 8 hướng, 112 mất hẳn theo khối 12
+    (lỗi chụp khi tab bị ẩn), 20 thiếu hướng. Extension (`tools/streetview-capture/page.js`) nay đọc `window.HP_OFFSET` (ô "đánh số từ") và
+    `window.HP_SKIP_PANOS` (panoId đã đủ ⇒ bỏ qua) từ coords.js; coords.js = 137 waypoint chụp lại, OFFSET 1000; bản đầy đủ coords_ringA385.js.
+    Còn: vành B 586 điểm (coords_ring10_B.js, chưa chụp) và khoảng trống hướng Đông Bắc 30–90° (Thủy Nguyên / cửa Bạch Đằng) ở cả hai vành.
 
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,

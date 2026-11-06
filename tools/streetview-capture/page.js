@@ -47,7 +47,7 @@
       <div><label>Bán kính pano (m)</label><input id="hp-rad" type="number" value="70"></div>
     </div>
     <div class="row">
-      <div><label>Đánh số pano tiếp từ</label><input id="hp-off" type="number" min="0" value="420"></div>
+      <div><label>Đánh số pano tiếp từ</label><input id="hp-off" type="number" min="0" value="${window.HP_OFFSET ?? 420}"></div>
       <div><label>Bỏ qua N pano đầu (đã chụp)</label><input id="hp-skip" type="number" min="0" value="0"></div>
     </div>
     <div class="muted" style="margin-top:2px">Chụp tiếp sau khi gián đoạn: giữ "đánh số từ" = 420; điền "bỏ qua" = số pano đã xong (vd đã tới pano_464 → bỏ qua 44 → chụp tiếp pano_465).</div>
@@ -89,7 +89,9 @@
     log('Đang dò vùng có Street View (StreetViewService)…');
     if (!await waitMaps()) { log('❌ Trang chưa nạp Google Maps — chờ ảnh street view hiện rồi bấm lại.'); reset(); return; }
     const svc = new google.maps.StreetViewService();
-    const seen = new Set(); const panos = [];
+    // 06/11: coords.js có thể kèm HP_SKIP_PANOS (panoId đã chụp đủ góc) ⇒ chỉ chụp pano còn thiếu
+    const seen = new Set(window.HP_SKIP_PANOS || []); const panos = [];
+    if (seen.size) log(`Bỏ qua ${seen.size} pano đã chụp đủ (HP_SKIP_PANOS).`);
     for (let i = 0; i < WAYPOINTS.length && !stopFlag; i++) {
       let d; try { d = await getPano(svc, { location: WAYPOINTS[i], radius, source: 'outdoor', preference: 'nearest' }); } catch (e) { continue; }
       const id = d.location.pano; if (seen.has(id)) continue; seen.add(id);
