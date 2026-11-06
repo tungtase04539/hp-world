@@ -2328,6 +2328,8 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-11-06 G9FUFUFUFUFUFUFU:** bỏ gate 601px của nút Thu tiền disabled trong két Fleet; mọi chiều rộng dùng viền `--line`, không glow, Nâng tầng vẫn primary. Chụp lại 4 baseline 390px VI/EN × ngày/đêm, chờ chủ dự án duyệt; 24 frame shell giống byte, baseline 960px giữ nguyên. Phone 4/4, UI3apps4 3/3, không fail/skip; computed style đạt 390/600/601/960px × ngày/đêm. So độc lập 960px giống 4/5, ảnh EN/ngày lệch 26 pixel ở viền Saved (max 2/255); cặp giữ nguyên trang và thay CSS giống byte. GPU/diag/phone host là HOST-ONLY, không thử trong hộp; `hardwareProof=false`, `phone.host=NOT_RUN`, local `source=box-run`. Báo cáo `docs/G9FUFUFUFUFUFUFU_REPORT.md`, bằng chứng `/work/evidence/G9FUFUFUFUFUFUFU/`.
+
 - **2026-11-06 G9FUFUFUFUFUFU:** chỉ nút Thu tiền disabled trong két Fleet desktop (>600px) dùng viền `--line` và `box-shadow:none`; giữ nguyên28PNG390px theo so byte baseline/candidate. Đã xem lại960×720 populated; phone4/4, UI3apps4 3/3, không fail/skip; contrast ngày5,231/đêm5,616 và shell24frame. INPUTS từ tài liệu qua gpulock exit1 vì thiếu GLB Lê Chân; thiếu cả full/lite/herokit và thiết bị GPU, không chạy driver/diag. Không có đường chạy host: `phone.host=NOT_RUN/source=not-run`, kết quả hộp ở `phone.source=box-run`, báo cáo reviewer cũ giữ trong summary lịch sử. `hardwareProof=false`, STATUS PARTIAL. Báo cáo `docs/G9FUFUFUFUFUFU_REPORT.md`, bằng chứng `/work/evidence/G9FUFUFUFUFUFU/`.
 
 - **2026-11-06 G9FUFUFUFUFU:** runner Fleet thêm1PNG populated960×720 sau journey mở4ô, đủ8card; fixture desktop bỏ dịch dọc, bound16px/cao tối đa844px. Audit shell/header cố định, document scroll0, screen cuộn1118px và hit-test nút mua cuối đạt. Phone4/4,960mẫu, min ngày5,231/đêm5,616, shell24frame;28PNG390px và4PNG960×540 giống nguyên byte so với base lặp (giữ1frame bất định lần baseline đầu trong bằng chứng). `phone.host` ghi kết quả reviewer cung cấp, không nhận lượt hộp là host. GPU/GLB/herokit vẫn thiếu, T3/diag PARTIAL/hardwareProof=false. Chi tiết `docs/G9FUFUFUFUFU_REPORT.md`, bằng chứng `/work/evidence/G9FUFUFUFUFU/`.
@@ -11699,6 +11701,12 @@ node --test --test-concurrency=1 --test-reporter=tap "tests/pages/*.test.mjs" "t
 - Lock kiểm bốn casting/yaw; landing kiểm offset/yaw/contact speed; replay bắt buried source, occupied target, swept collision, mid-air release, forged log và group-round guard. `replayCraneTrack` cung cấp track/milestone/interlock cho G3f.
 - Mount và props giữ frame/lease/material boundary của G3a: CSS lazy/refcount, blur/cancel/dispose release, camera cab/outside, touch/fine/reduced motion, thunderstorm cancellation trước warehouse offer. T0 bỏ rope/overlay mesh; stage chứng minh D5 counts, không phải GPU performance.
 - G3c targeted 19/19; V2 cuối 280 pass/2 fail kế thừa/2 skip. Root suite một lượt có 5 fail kế thừa và 1 TODO lỗi, đã đối chiếu từng tên trên base. Sửa cuối milestone floor/cab opening/source stack có regression test; ảnh trước sửa còn overlap và thiếu network trace đầu boot, các lần thử shooter trước phiên hoàn thành khiến gate một session chưa đạt. STATUS PARTIAL, không nhận visual cuối là GO; xem `docs/G3c_REPORT.md` và `/work/evidence/g3c/`.
+
+## G9FUFUFUFUFUFUFU (2026-11-06)
+
+- Rule Thu tiền disabled trong `.a4-fleet-till` áp dụng ở mọi chiều rộng; bỏ riêng media gate 601px. Nâng tầng và Thu tiền enabled giữ style base, xác nhận computed style tại 390/600/601/960px × ngày/đêm. Không sửa JS, Activities tabs, chess Board host API v1, fishing/kite hold split hoặc runner/fixture/test.
+- Bốn ảnh 390px mới chờ chủ dự án duyệt, liệt kê trong `docs/G9FUFUFUFUFUFUFU_REPORT.md` và `/work/evidence/G9FUFUFUFUFUFUFU/new-baselines-390.json`; 24 shell PNG không đổi byte. Baseline 960px giữ nguyên. So lượt độc lập có 26 pixel max 2/255 khác ở viền Saved của EN/ngày, được giữ lại cùng các lần lặp; cặp giữ nguyên trang/thay CSS giống byte. Phone 4/4, UI3apps4 3/3, không fail/skip, min contrast ngày 5,231 / đêm 5,616.
+- GPU proof/diag và phone `source:'host-run'` do Claude/chủ dự án chạy trên host, cần GLB Lê Chân từ assets-storage và các input trong `docs/G9FU_GPU.md`. Lượt hộp không thử các bước host, giữ `hardwareProof=false`, `phone.host=NOT_RUN/source=not-run`, chỉ ghi phone local `source=box-run`.
 
 ## G9FUFUFUFUFU (2026-11-06)
 

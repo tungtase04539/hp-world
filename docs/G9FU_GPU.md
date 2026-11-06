@@ -1,4 +1,10 @@
-# G9FU — bàn giao T3 trên GPU thật (G9FUFUFUFUFUFU)
+# G9FU — bàn giao T3 trên GPU thật (G9FUFUFUFUFUFUFU)
+
+G9FUFUFUFUFUFUFU, 2026-11-06, base hộp `14d8490`: GPU proof, diag và lượt `g9_phone` có `source: 'host-run'` là **HOST-ONLY**, do Claude/chủ dự án chạy trên host. Lượt này không chạy INPUTS, gpulock, GPU driver, software driver, diag hoặc recorder PHONE trong hộp. Giữ `hardwareProof=false`, `phone.host.status='NOT_RUN'`, `phone.host.source='not-run'`, `executed=false`.
+
+Trên host, chuẩn bị `assets/lechan.glb` từ `assets-storage`, bản lite, herokit fixture và Chrome/GPU thật theo kiểm INPUTS bên dưới. Chỉ recorder PHONE sau một lượt host thực tế mới ghi `source: 'host-run'`; chỉ REVIEW sau bốn ảnh GPU đã xem và diag đạt mới bật `hardwareProof`. Các kết quả hộp tiếp tục mang `source: 'box-run'`.
+
+Polish hiện tại bỏ gate 601px của nút Thu tiền disabled: viền `--line`, không glow ở mọi chiều rộng; Nâng tầng vẫn primary. Bốn ảnh 390px VI/EN × ngày/đêm là baseline mới **chờ chủ dự án duyệt**, liệt kê trong [báo cáo G9FUFUFUFUFUFUFU](G9FUFUFUFUFUFUFU_REPORT.md). Bộ baseline 960px cũ được giữ nguyên; báo cáo ghi cả sai khác raster nhỏ giữa hai lượt độc lập và cặp desktop giữ nguyên trang giống byte. Các đoạn bên dưới ghi lại lịch sử trước lượt này và lệnh bàn giao host.
 
 G9FUFUFUFUFUFU, 2026-11-06, base hộp `51a0aac`: đã chạy chính đoạn INPUTS dưới đây qua `node tools/qa/gpulock.mjs run --gpu dgpu --`; exit1 vì thiếu `assets/lechan.glb`. Kiểm kê cũng xác nhận thiếu bản lite, herokit fixture và cả ba đường thiết bị GPU. Driver bốn ảnh và diag chưa chạy, không có ảnh GPU mới; `hardwareProof=false`, STATUS PARTIAL. Log/preflight/syntax driver ở `/work/evidence/G9FUFUFUFUFUFU/gpu/`.
 
