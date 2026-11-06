@@ -2137,6 +2137,13 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     (≈ /work + 3 GB) đều còn dư. Khi repo vượt ~1,5 GB /work: nâng sàn lần nữa (box_codex báo rõ số MB cần trong log rc=2).
     09:50 lại một việc FU 6g (bộ soát LLM tự viết việc FU, không qua specq) ⇒ chốt sàn ở RANH GIỚI GỬI: vpssync*.sh sed --memory/NEED_MB
     ngay trước khi gửi, phủ mọi nguồn sinh việc (specq, bộ soát, thao tác tay, overflow).
+32. **Gỡ chặn bằng hợp đồng nền + chạy lại dưới TAG MỚI** (06/11 10:17, workflow wf_6d4fb4a5: 4 tác tử Opus viết + 4 tác tử Opus kiểm độc lập,
+    sửa tại chỗ, đúng một lượt): G0c (móc nạp tính năng `server/src/game/v2/features/<name>.js` trong registry.js) → G2c, G8c; G0d (loại sổ
+    cái `furniture_buy`, trần 2 triệu/lần trừ) → G7F; E4 ← E1c (E1a đóng, thay bằng E1c đã gộp); X0eF chờ duyệt tải bộ mã hoá basis.
+    BẪY bên kiểm bắt được: chạy lại dưới tag CŨ (G2, G8) hỏng ba đường — depsd bỏ qua việc đã có `DEPS_OK <tag>` (phụ thuộc mới G0c bị lờ, mở
+    khoá ngay), box_codex từ chối khi `box/<tag>` đã có, specq coi tag là "đã xếp". ⇒ chạy lại luôn dùng tag mới; hậu tố c/F/B vẫn thoả các
+    phụ thuộc cũ ("G2" được G2c thoả). Đường thả mới: dòng `SPECCHK_OPUS <id> <ghi chú>` = đã qua một lượt kiểm Opus độc lập, specq coi như
+    SPECCHK GO (không chờ thêm lượt x20). Phụ thuộc đã có khoá trong deps.json thì specq KHÔNG ghi đè — sửa tay (E4).
 
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
