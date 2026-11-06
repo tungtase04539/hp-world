@@ -8,7 +8,7 @@ const root=path.resolve(fileURLToPath(new URL('../../../',import.meta.url)));
 const out='/work/evidence/g8/shots';fs.mkdirSync(out,{recursive:true});
 const mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.css':'text/css','.glb':'model/gltf-binary','.svg':'image/svg+xml','.png':'image/png','.woff2':'font/woff2','.wasm':'application/wasm','.mp3':'audio/mpeg','.ogg':'audio/ogg'};
 const server=http.createServer((req,res)=>{
- let target;try{target=path.resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://local').pathname));}catch{res.writeHead(400).end();return;}
+ let target;try{target=path.resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://127.0.0.1').pathname));}catch{res.writeHead(400).end();return;}
  if(target!==root&&!target.startsWith(root+path.sep)){res.writeHead(403).end();return;}
  if(target===root)target=path.join(root,'index.html');
  fs.stat(target,(error,stat)=>{if(error||!stat.isFile()){res.writeHead(404).end();return;}res.writeHead(200,{'content-type':(mime[path.extname(target)]??'application/octet-stream')+'; charset=utf-8','content-length':stat.size,'cache-control':'no-store'});fs.createReadStream(target).pipe(res);});
