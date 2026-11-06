@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { brandHits } from '../../tools/ci_brand_grep.mjs';
+import { brandHits, scanBrandText } from '../../tools/ci_brand_grep.mjs';
 import { parseTolerance, verifyOutputs, assertRiverIcon } from '../../tools/v2/gen_g6_design.mjs';
 import { SERVICE_DESIGN, RIVER_FISH, TOUR_ENTRIES } from '../../js/shared/v2/jobs/service/design.js';
 
@@ -180,8 +180,25 @@ test('G6a serialized source material references pass the raw audit without chang
   for (const file of ['content/v2/jobs_service.json', 'content/v2/fish_river.json']) {
     const raw = fs.readFileSync(new URL(file, root), 'utf8');
     assert.deepEqual(brandHits(raw), [], file);
+    assert.doesNotMatch(raw, /"s\.\\u[0-9a-f]{4}/i, file);
   }
   const table = read('content/v2/jobs_service.json');
-  assert.equal(table.props.fish_basket.colour, 's.\u0062amboo');
-  assert.equal(table.props.river_boat_ghe.parts.find(p => p[0] === 'canopy')[2], 's.\u0062amboo');
+  assert.equal(table.props.fish_basket.colour, 's.bamboo');
+  assert.equal(table.props.river_boat_ghe.parts.find(p => p[0] === 'canopy')[2], 's.bamboo');
+  assert.ok(fs.readFileSync(new URL('content/v2/jobs_service.json', root), 'utf8').includes('"s.bamboo"'));
+});
+
+test('G6a D5 palette exemption covers only the exact quoted ID and keeps brand names blocked', () => {
+  for (const text of ['{"colour":"s.bamboo"}', '["s.bamboo"]']) assert.deepEqual(brandHits(text), [], text);
+  for (const text of ['bamboo', 's.bamboo', '"Bamboo Airways"', '"s.Bamboo"', '"s.bamboo Airways"', '"prefix s.bamboo"', '"s.bamboo.extra"', '"x.s.bamboo"', '"s.bamboo_suffix"']) {
+    assert.ok(brandHits(text).length, text);
+  }
+  const mixed = '{"colour":"s.bamboo","sign":"Bamboo Airways"}';
+  assert.ok(brandHits(mixed).length);
+  assert.ok(brandHits(mixed).every(h => h.index > mixed.indexOf('"sign"')));
+  for (const file of ['js/shared/v2/jobs/service/design.js', 'js/sign.js']) {
+    const scan = scanBrandText(file, 'const palette = "s.bamboo";\nconst sign = "Bamboo Airways";');
+    assert.deepEqual(scan.hits.map(h => h.line), [2], file);
+    assert.ok(scan.hits[0].matches.some(token => /bamboo/i.test(token)), file);
+  }
 });

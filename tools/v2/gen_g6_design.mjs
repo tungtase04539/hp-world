@@ -10,11 +10,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '../..');
 const HEADER = '// SINH TỰ ĐỘNG bởi tools/v2/gen_g6_design.mjs — ĐỪNG SỬA TAY.\n';
 const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
-// Escape the first letter of namespaced palette IDs in serialized JSON. Their
-// decoded D5 values stay exact; raw text audits cannot mistake a material token
-// for a shop name. This changes representation only, never the source model.
-const json = value => JSON.stringify(value, null, 2).replace(/"(s\.)([a-z])([a-z0-9_-]*)"/g,
-  (_match, prefix, first, rest) => `"${prefix}\\u${first.charCodeAt(0).toString(16).padStart(4, '0')}${rest}"`) + '\n';
+const json = value => JSON.stringify(value, null, 2) + '\n';
 const clone = value => JSON.parse(JSON.stringify(value));
 const NUM = '(\\d+(?:[.,]\\d+)?)';
 const has = (value, key) => Object.hasOwn(value, key);
