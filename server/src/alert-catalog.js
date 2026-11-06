@@ -35,6 +35,10 @@ export const ALERT_CATALOG = Object.freeze({
   restart: ['warning', 'Đã có thông báo khởi động lại máy chủ.', 'Kiểm tra lịch bảo trì và máy chủ sau khi khởi động lại.'],
   ops: ['warning', 'Có sự kiện vận hành cần kiểm tra.', 'Xem nhật ký vận hành trên máy chủ.'],
   info: ['info', 'Có thông tin vận hành mới.', 'Xem nhật ký vận hành nếu cần.'],
+  v2_plausibility: ['warning', 'Ca làm việc v2 có dấu hiệu thao tác không giống người thật.', 'Mở Nghi gian lận, xem bằng chứng v2 của tài khoản; đây chỉ là dấu hiệu, không tự kết luận hay xử phạt.'],
+  v2_service_abuse: ['warning', 'Dịch vụ giữa người chơi có dấu hiệu lạm dụng theo cặp.', 'Xem bằng chứng v2 của các tài khoản liên quan; trần theo cặp vẫn chặn tiền vượt mức.'],
+  v2_vote_abuse: ['warning', 'Bình chọn Nhà đẹp có dấu hiệu bầu chéo hoặc dồn phiếu.', 'Xem bằng chứng v2; phiếu chỉ bị loại khi quản trị quyết định.'],
+  v2_group_abuse: ['warning', 'Việc nhóm có dấu hiệu nhiều tài khoản do một người điều khiển.', 'Xem bằng chứng v2 của các thành viên; thưởng nhóm không tự bị thu hồi.'],
 });
 export function alertDefinition(kind) { return Object.hasOwn(ALERT_CATALOG, kind) ? ALERT_CATALOG[kind] : ALERT_CATALOG.ops; }
 export const safeNote = value => String(value ?? '').normalize('NFC').replace(/\s+/g, ' ').trim()
