@@ -116,3 +116,12 @@ test('G6d mechanic: malformed tolerance/limits and repeated completed operations
  assert.equal(plugin.score(log,t).valid,false);
  const first=plugin.makeTask(0,'tho'), second=plugin.makeTask('not-zero','tho');assert.notDeepEqual(first,second);
 });
+
+test('G6d mechanic: repair event during a non-repair step is not an invalid_chain', () => {
+  const t=plugin.makeTask(7,'tho'), log=mechanicLog(t), i=log.findIndex(e=>e.kind==='remove');
+  const early=structuredClone(log[i]); early.atMs=log[0].atMs-1; early.reactionMs=log[0].reactionMs;
+  log.splice(0,0,early);
+  const result=plugin.score(log,t);
+  // Timing of the injected event is synthetic, so only the chain verdict is asserted: it must no longer be invalid_chain.
+  assert.ok(!result.flags.includes('invalid_chain'),JSON.stringify(result));
+});

@@ -118,7 +118,7 @@ const score = Object.freeze((events, task) => {
       torqueGrade = gradeBeat({ torqueErrorDeg, insideArc: Math.abs(torqueErrorDeg) <= task.torque.arcWidthDeg / 2 }, task.tolerances.torque);
       holding = null;
     } else if (['remove', 'patch', 'pump', 'replace', 'assemble'].includes(event.kind)) {
-      if (!['remove', 'patch', 'pump', 'replace', 'assemble'].includes(step.action)) return invalid('invalid_chain');
+      if (!['remove', 'patch', 'pump', 'replace', 'assemble'].includes(step.action)) { failedOrder = true; continue; }
       if (!rightStep || event.kind !== step.action) { failedOrder = true; continue; }
     } else if (event.kind === 'test_engine') {
       if (!rightStep || step.action !== 'test_engine' || event.atMs < task.durationMs) return invalid('early_engine_test');

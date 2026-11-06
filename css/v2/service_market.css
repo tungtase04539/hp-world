@@ -10,7 +10,7 @@
 [data-service-job="ban_hang_cho"] .g6-market-fresh { display:block; font-size:11px; font-weight:400; }
 [data-service-job="ban_hang_cho"] .g6-market-cards { display:flex; flex-wrap:wrap; gap:8px; }
 [data-service-job="ban_hang_cho"] .g6-market-card { display:grid; place-items:center; min-width:48px; min-height:48px; padding:2px 5px; font-size:12px; border:1px solid var(--line); border-radius:8px; background:var(--bg); touch-action:none; }
-[data-service-job="ban_hang_cho"] .g6-market-gauge { position:absolute; right:24px; top:260px; width:176px; padding:12px; box-sizing:border-box; border-radius:12px; border:1px solid var(--line); background:var(--glass-solid); font-size:13px; z-index:1; }
+[data-service-job="ban_hang_cho"] .g6-market-gauge { position:absolute; right:24px; top:296px; width:176px; padding:12px; box-sizing:border-box; border-radius:12px; border:1px solid var(--line); background:var(--glass-solid); font-size:13px; z-index:1; }
 [data-service-job="ban_hang_cho"] .g6-market-tolerances { margin-top:8px; font-size:12px; }
 [data-service-job="ban_hang_cho"] .g6-market-hint { position:absolute; left:25%; right:25%; top:128px; text-align:center; font-size:14px; z-index:1; }
 [data-service-job="ban_hang_cho"] .g6-market-mood { display:flex; align-items:center; justify-content:center; gap:6px; font-size:14px; }
