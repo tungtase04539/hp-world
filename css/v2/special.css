@@ -1,9 +1,27 @@
-/* G23 special-place controls: touch targets are UI only and never change TIER. */
-body.interiorInside:has(.g23SpecialPanel) .experienceSign{display:none!important}
-.g23SpecialPanel{position:fixed;inset:auto auto max(.5rem,env(safe-area-inset-bottom)) .5rem;z-index:40;display:block;pointer-events:none;box-sizing:border-box;width:min(24rem,calc(100vw - 1rem));max-width:none;padding:0;background:none;border:0;box-shadow:none;color:#fff6e6}
-.g23SpecialPanel .interiorControls{pointer-events:auto;box-sizing:border-box;background:rgba(24,42,46,.94);color:#fff6e6;border:1px solid #cf2b1b;border-radius:.7rem;padding:.55rem;max-height:45vh;overflow:auto;width:100%;font:500 12px "Be Vietnam Pro",sans-serif}
-.g23SpecialPanel .interiorControls button{min-height:48px;min-width:48px}.g23SpecialPanel .g23Help{font-size:11px;margin:.2rem 0}.g23SpecialPanel .g23Actions{display:flex;flex-wrap:wrap;gap:.2rem}.g23SpecialPanel .g23Actions:empty{display:none}
-.g23SpecialPanel h2{margin:.1rem 0 .6rem;font:600 1.2rem "Baloo 2","Be Vietnam Pro",sans-serif}
-.g23MoveButtons{display:grid;grid-template-columns:repeat(3,48px);gap:.3rem;justify-content:center;margin:.55rem 0}.g23Move{min-width:48px;min-height:48px;padding:0}.g23Move:nth-child(1){grid-column:1}.g23Move:nth-child(2){grid-column:2}.g23Move:nth-child(3){grid-column:2;grid-row:2}.g23Move:nth-child(4){grid-column:3;grid-row:2}.g23Schedule{margin-top:.5rem;line-height:1.35}
-@media(min-width:700px){.g23SpecialPanel .g23MoveButtons{display:none}.g23SpecialPanel .interiorControls{max-height:38vh}}
-@media(max-height:440px){.g23SpecialPanel{width:min(20rem,46vw)}.g23SpecialPanel .g23MoveButtons{display:flex;gap:.1rem;margin:.15rem 0}.g23SpecialPanel .interiorControls{max-height:67vh}.g23SpecialPanel .g23MoveButtons button{font-size:10px}.g23SpecialPanel h2{font-size:1rem;margin:0}}
+/* G23 only: removing the panel restores the stock mobile controls verbatim. */
+body.interiorInside:has(.g23SpecialPanel) :is(.experienceSign,#touchControls){display:none!important}
+.g23SpecialPanel{position:fixed;inset:0;z-index:40;display:block;pointer-events:none;box-sizing:border-box;width:auto;max-width:none;padding:0;background:none;border:0;box-shadow:none;color:#fff6e6;font:500 12px/1.4 "Be Vietnam Pro",sans-serif}
+.g23SpecialPanel .g23TopChip{position:absolute;left:max(8px,env(safe-area-inset-left));top:max(8px,env(safe-area-inset-top));box-sizing:border-box;max-width:min(320px,calc(100% - 16px));padding:6px 12px;background:#182a2e;border:1px solid #64766e;border-radius:12px}
+.g23SpecialPanel h2{font:600 16px/24px "Baloo 2","Be Vietnam Pro",sans-serif;white-space:nowrap;margin:0}
+.g23SpecialPanel .g23Help{max-width:280px;white-space:normal;overflow-wrap:anywhere;margin:2px 0 0;font-size:12px;line-height:1.5}
+.g23SpecialPanel .g23CommandBar{position:absolute;right:max(8px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));width:min(240px,calc(100vw - 184px));display:flex;flex-direction:column;gap:4px;pointer-events:auto}
+.g23SpecialPanel .pc-btn,.g23SpecialPanel .g23MoreToggle{box-sizing:border-box;min-width:48px;min-height:48px;margin:0;padding:8px 10px;height:auto;white-space:normal;overflow-wrap:anywhere;line-height:1.4;font:600 12px/1.4 "Be Vietnam Pro",sans-serif;color:#fff6e6;background:#182a2e;border:1px solid #8b9d91;border-radius:12px;box-shadow:none;touch-action:none}
+.g23SpecialPanel .pc-btn:disabled{color:#c2c4b7;opacity:1;background:#26383a}
+.g23SpecialPanel .g23Primary{flex:1;min-width:0;background:#245559}
+.g23SpecialPanel :is(.pc-btn,.g23MoreToggle):focus-visible{outline:3px solid #ffb347;outline-offset:2px}
+.g23SpecialPanel .g23Actions{display:flex;gap:4px;align-items:stretch}
+.g23SpecialPanel .g23More{position:relative;flex:0 0 48px}
+.g23SpecialPanel .g23MoreToggle{display:flex;align-items:center;justify-content:center;list-style:none;cursor:pointer;font-size:24px;padding:0}
+.g23SpecialPanel .g23MoreToggle::-webkit-details-marker{display:none}
+.g23SpecialPanel .g23MoreMenu{position:absolute;bottom:calc(100% + 6px);right:0;width:min(240px,calc(100vw - 24px));max-height:40vh;overflow:auto;display:grid;gap:4px;padding:4px;background:#182a2e;border-radius:12px}
+.g23SpecialPanel .g23MoveButtons{position:absolute;left:max(8px,env(safe-area-inset-left));bottom:max(8px,env(safe-area-inset-bottom));display:none;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(3,48px);gap:2px;pointer-events:auto}
+.g23SpecialPanel .g23Move{width:48px;height:48px;padding:0;font-size:24px}
+.g23SpecialPanel .g23Move[data-direction="ArrowLeft"]{grid-column:1;grid-row:2}
+.g23SpecialPanel .g23Move[data-direction="ArrowUp"]{grid-column:2;grid-row:1}
+.g23SpecialPanel .g23Move[data-direction="ArrowDown"]{grid-column:2;grid-row:3}
+.g23SpecialPanel .g23Move[data-direction="ArrowRight"]{grid-column:3;grid-row:2}
+.g23SpecialPanel[data-touch="1"] .g23MoveButtons{display:grid}
+.g23SpecialPanel[data-touch="1"] .g23Help{display:none}
+.g23SpecialPanel .g23Schedule{position:absolute;pointer-events:auto;top:88px;left:max(8px,env(safe-area-inset-left));max-width:min(360px,calc(100vw - 32px));max-height:calc(100vh - 260px);overflow:auto;padding:8px;background:#182a2e;border:1px solid #8b9d91;border-radius:12px}
+.g23SpecialPanel .g23Schedule strong{display:block;margin:6px 0}
+.g23SpecialPanel[data-touch="1"] .g23Schedule{top:56px}

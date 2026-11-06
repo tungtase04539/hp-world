@@ -93,3 +93,16 @@ test('one lazy same-origin event load, failure becomes idle, and leaving during 
     await c.leave();let release;h.game.interior.transition=fn=>new Promise(r=>release=()=>r(fn()));const entering=c.enter('cho_sat_hall');await new Promise(resolve=>setImmediate(resolve));await c.leave();release();assert.equal(await entering,false);assert.equal(c.active,false);assert.equal(h.body.children.length,0);
   }finally{await h.restore();}
 });
+test('compact touch HUD keeps primary E action and releases held movement on pointer cancellation',async()=>{
+  const h=host(),descend=n=>[n,...n.children.flatMap(descend)];h.win.navigator={maxTouchPoints:1};
+  try{const c=h.install();await c.enter('cho_sat_hall');const panel=h.body.children[0];assert.equal(panel.dataset.touch,'1');
+    const nodes=()=>descend(panel),moves=nodes().filter(n=>n.className.includes('g23Move ')||n.className.endsWith('g23Move'));assert.equal(moves.length,4);
+    c.setPosition(stallSlots()[0].customer);assert.equal(nodes().find(n=>n.className.includes('g23Primary')).textContent,'E · Thuê sạp');
+    const right=moves.find(n=>n.dataset.direction==='ArrowRight');h.render();right.dispatchEvent({type:'pointerdown',pointerId:1,preventDefault(){}});const x=c.snapshot.player.x;h.advance(100);h.render();assert.ok(c.snapshot.player.x>x);
+    right.dispatchEvent({type:'pointercancel'});const stopped=c.snapshot.player.x;h.advance(100);h.render();assert.equal(c.snapshot.player.x,stopped);
+    c.setLotStates({'lot.k3.chosat_001':{holder:'me',open:true}});c.setPosition(stallSlots()[0].owner);
+    assert.equal(nodes().find(n=>n.className.includes('g23Primary')).textContent,'E · Bán hàng');assert.ok(nodes().some(n=>n.textContent==='E · Quản lý sạp'));
+    h.win.dispatchEvent({type:'keydown',key:'e',preventDefault(){},stopImmediatePropagation(){}});assert.equal(h.stations.at(-1).station,'ban_hang_cho');
+    await c.leave();assert.equal(h.body.children.length,0);assert.equal(h.win.listenerCount(),1);
+  }finally{await h.restore();}
+});

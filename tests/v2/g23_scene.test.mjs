@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const {createChosatScene,stallPlate}=await import('../../js/interior/special/chosat.js');
-const {createNhahatScene}=await import('../../js/interior/special/nhahat.js');
+const {createNhahatScene,HALL_READABILITY}=await import('../../js/interior/special/nhahat.js');
 const {DATA:MARKET}=await import('../../js/interior/special/data_chosat.js');
 const {DATA:THEATRE}=await import('../../js/interior/special/data_nhahat.js');
 const {brandWatchHit}=await import('../../js/brands.js');
@@ -13,7 +13,7 @@ const day=V2_CLOCK_EPOCH_MS+GAME_DAY_S*1000/3;
 const levels=[0,1,2,3];
 const budgets=(place,t)=>place==='market'?MARKET.budgets.market[`T${t}`]:THEATRE.budgets.theatre[`T${t}`];
 function resources(scene){const out=new Set();scene.traverse(o=>{for(const r of [o.geometry,o.material,o.customDepthMaterial,o.material?.map])if(r)out.add(r);});return out;}
-function metrics(view){let calls=0,triangles=0,lights=0;view.scene.traverseVisible(o=>{if(o.isMesh){calls++;triangles+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3*(o.isInstancedMesh?o.count:1);}if(o.isPointLight)lights++;});return {calls,triangles,lights};}
+function metrics(view){let calls=0,triangles=0,lights=0;view.scene.traverseVisible(o=>{if(o.isMesh){calls++;triangles+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3*(o.isInstancedMesh?o.count:1);}if(o.isPointLight||o.isSpotLight)lights++;});return {calls,triangles,lights};}
 test('all six market cells and both theatre cells stay inside D3 budgets at every TIER',()=>{
   const table=[];
   for(const tier of levels){for(const cell of MARKET.market.cells){const lots=new Map(stallSlots().map(s=>[s.slotId,{holder:'me',open:true,tempClosed:false,level:3}]));const v=createChosatScene({tier,cell:cell.id,lots,now:day});const m=metrics(v),b=budgets('market',tier),stat=v.stats();assert.ok(Object.values(stat.stalls).every(s=>s==='open'));
@@ -37,7 +37,7 @@ test('D3 show levels, 2.5 second curtain movement and restrained 120-second colo
   let previous=v.stats().battenColour,last=0;
   for(let now=0;now<=120000;now+=125){v.update({now,dt:.125});const s=v.stats();if(s.battenColour!==previous){assert.ok(now-last>=8000);last=now;previous=s.battenColour;}}assert.equal(v.stats().colourChanges,15);
   for(const [state,expected]of Object.entries(THEATRE.theatre.hall.showStates)){v.setShowState(state);v.update({dt:2.5});assert.equal(v.stats().house,expected.house);assert.equal(v.stats().stage,expected.stage);assert.equal(v.stats().curtain,expected.curtain==='open'?1:0);
-    assert.equal(v.hemi.intensity,THEATRE.lights.day.hemi[2]*expected.house);assert.equal(v.scene.getObjectByName('d3:b:emit').material.color.r,expected.house);
+    assert.equal(v.hemi.intensity,Math.max(HALL_READABILITY.hemi,THEATRE.lights.day.hemi[2]*expected.house));assert.equal(v.scene.getObjectByName('d3:b:emit').material.color.r,expected.house);
     const backdrop=v.scene.getObjectByName('special-harbour-backdrop').material.color;assert.equal(backdrop.r,expected.stage);assert.equal(backdrop.g,expected.stage);assert.equal(backdrop.b,expected.stage);
   }v.dispose();
   const c=createChosatScene({tier:0});const cylinderCalls=[];c.scene.traverse(o=>{if(o.isMesh&&o.geometry?.parameters?.radialSegments)cylinderCalls.push(o.geometry.parameters.radialSegments);});assert.ok(cylinderCalls.every(n=>n===6));c.dispose();

@@ -1,5 +1,7 @@
 # G23 — Chợ Sắt và Nhà hát lớn
 
+**G23F 06/11/2026: PASS phạm vi lượt sửa**, xem phần G23F cuối báo cáo. Nội dung G23 gốc bên dưới được giữ làm lịch sử, gồm các cổng đỏ kế thừa ngoài phạm vi G23F.
+
 Ngày 06/11/2026. Base thực trong hộp: `2c90d0f7ff914a95c8d2a0a3e5ef56b21add8565` (`noibo`, snapshot nhập thành một commit `base`). Mã G23 hoàn tất theo allowlist; bộ test riêng và ảnh đạt. Root suite cuối đạt 2.056/2.168 test, còn 9 lỗi đều kế thừa base; v2 plain còn 22 lỗi trong 21 tệp đều kế thừa; brand gate cũng lỗi giống base, nên báo cáo chốt `NO-GO` theo cổng tổng. Không push/deploy. Bằng chứng gốc ở `/work/evidence/g23/`.
 
 ## Phạm vi đã dựng
@@ -466,3 +468,89 @@ Provides: 13/13 PASS
 Báo cáo đã chốt sau lượt root đơn độc và đối chiếu base. G23 riêng đạt đầy đủ, nhưng acceptance toàn bộ vẫn bị chặn bởi các failure kế thừa ở v2/root và brand gate; không sửa tệp owner để che lỗi nền.
 
 STATUS: NO-GO: inherited base failures in v2/client/brand gates
+
+## G23F — lượt sửa theo review GPU 06/11/2026
+
+Phần G23 phía trên là lịch sử, giữ nguyên cả các cổng đỏ kế thừa. Lượt G23F dùng snapshot `f25cde777d6d78f201887ebc5001c66b6c457e0d` trong hộp (base được giao: `rv/G23`, `box/G23 9938cdb7`; các ancestor đó không có trong Git của hộp). Đã đọc primer, báo cáo, BUILD_PLAN G23 và D3 §1/2/7–12; đầu vào D3 giữ nguyên. Không có tệp riêng chứa toàn bộ prompt G23 cũ trong attachment; contract/build plan và báo cáo G23 là nguồn đối chiếu khả dụng. Bằng chứng mới: `/work/evidence/g23f/`.
+
+### Mục 1 — độ rõ khán phòng
+
+Tách dimmer house/stage D3 khỏi mức sáng tối thiểu cho điều hướng. Hemisphere không xuống dưới 1.3; thêm key ấm 2.8 + rim 1.4, không shadow. Màu sàn/ghế/thảm có tương phản rõ, viền tự sáng nhẹ trên đủ 216 lưng ghế; thêm runner giữa hai khối ghế. Năm pool và chùm sáng biểu diễn đọc được cả T0/1; T2/3 đổi một PointLight thành SpotLight thực, giữ tổng đèn cục bộ 0/0/2/4. Lịch, dimmer 1/.6/.1/.6 và .2/.5/1/.3, rèm 2.5s, cadence màu ≥8s không đổi.
+
+`g23_luminance.test.mjs` kiểm số độ chói tuyến tính/tương phản ≥3:1 của vật liệu lắp trong cảnh và các mức sáng tối thiểu qua 4 trạng thái × 4 tier. QA bổ sung render mẫu vật liệu thật với map, normal mặt lưng ghế, đúng rig/ACES/.92 rồi đọc pixel sRGB → luminance tuyến tính; dùng tỷ số có hướng `(L_bề_mặt+.05)/(L_sàn+.05)`: buộc bề mặt sáng hơn sàn ≥3:1. Không coi tương phản hex đơn thuần là bằng chứng pixel. Các lượt thử chưa đạt được giữ trong `luminance-item1*`; kết quả chốt ở `item1-final/summary.json`.
+
+Ảnh trước dùng mã base qua `git show`, cùng fixture/camera/clock/tier; ảnh sau dùng cây làm việc. Fixture gọi controller/cảnh/CSS thật, dùng markup stock touch của index và host transition/adopt tối thiểu; không giả là full-world hay GPU thật. Trước đó `/opt/box/game-shot.mjs` đã boot game thật trên SwiftShader, phone 390×844: PASS, 0 lỗi JS/GLB (`boot-before/summary.json`). QA trước/sau dành cho hall show/HUD: 1280×720, 390×844 và 640×360. Hai lượt fixture đầu thiếu URL icon/khung rèm chưa mở được giữ riêng; bộ `before/` chốt đã sửa readiness/icon và 0 lỗi.
+
+Mục1: test G23 + content_tables đạt22/22, ma trận32/32. Pixel T3 show: ghế/sàn3.632:1, thảm/sàn6.379:1; idle4.436:1 và6.165:1. Ảnh `item1-final/pc_hall_show.png`, `pc_hall_idle.png`, `pc_stage_show.png` đã xem trực tiếp.
+
+### Mục 2 — HUD gọn, đúng loại input
+
+Thay card cuộn bằng chip tên một dòng phía trên; hint bàn phím tự xuống dòng, ẩn khi có touch. D-pad4nút48×48 thành hình chữ thập148×148 ở trái dưới; hành động chính và Ra ngoài ở phải dưới. Hành động phụ vẫn dùng được qua menu Thêm (ví dụ Quản lý sạp), phím E khớp hành động chính gần nhất. Các vùng tương tác đánh dấu data-hud để listener chạm stock không mở joystick; CSS chỉ ẩn #touchControls khi body.interiorInside có .g23SpecialPanel, không ghi đè trạng thái hidden/style của stock nên rời/dispose tự khôi phục. D-pad theo khả năng touch, không theo chiều rộng hay tier.
+
+Browser `hud-checked/summary.json`: PC1280×720, phone390×844,640×360, PC hẹp390×844 và tablet touch1280×720 đều PASS: nút≥48px, không tràn/cuộn/chồng nhau, hint không cắt, primary tap mở đúng shop4, giữ/thả d-pad dừng đúng, stock ẩn/về đúng trạng thái. Vùng HUD chiếm dưới25% diện tích ở cả5viewport (tính cả ô trống trong hình chữ thập). `g23_client`6/6; có kiểm pointercancel, E/Bán hàng, menu Quản lý, teardown. Ảnh tiếng Việt đã xem trực tiếp ở phone và PC; font tự host, dấu giữ nguyên.
+
+### Wiring for I1 — mục 3
+
+I1 phải chặn/đưa vào hàng đợi các quest popup hiện hữu, ví dụ “Máy ảnh cũ”, trong toàn bộ thời gian `game.interior.active === true`, gồm cả đổi cell và các nội thất khác. Không mở popup mới đè lên scene/HUD; popup đã mở khi vào phải được đóng phần trình bày và giữ lại nội dung chưa đọc. Khi `active` trở về false sau leave/dispose, phát lại thông báo còn hợp lệ đúng một lần, tôn trọng trạng thái quest hiện tại và thứ tự; không mất hoặc nhân đôi thông báo qua vào/ra nhanh. Chỉ trì hoãn trình bày, không trì hoãn quest facts/progress/reward.
+
+Đây là yêu cầu wiring cho I1, chưa phải hook đã được nối trong G23F. Không sửa/import/wrap quest code hay nuốt event bằng G23. Kiểm tích hợp I1 cần: nhận popup khi đang trong chợ/hall → không che HUD; chuyển cell vẫn giữ queue; rời phòng phát một lần; vào/ra nhanh không trùng, bỏ popup đã không còn hợp lệ. Phần này chỉ thay tài liệu đúng yêu cầu mục3.
+
+### Mục 4 — chi tiết và độ rõ Chợ Sắt
+
+Cột portal và toàn bộ truss/lattice dùng batch có opacity riêng từng instance. Đo đoạn camera→đầu nhân vật với bounding box cộng khoảng hở .45m: phần chắn nhìn giảm còn .25, phần khác giữ1; di chuyển/đổi tỉ lệ khung sẽ cập nhật và phục hồi. Kerb/partition hiện có vẫn ở25%. Không làm mờ cả nhà chợ và không tạo một draw call cho mỗi cột. Vật liệu fade không ghi depth để hàng hóa/nhân vật phía sau còn thấy được.
+
+Hai stringer liên tục chạy đúng rise/run dưới các tread D3; ExtrudeGeometry bo mép15mm thay các tấm bên răng cưa. Không thay vị trí bậc/collision/floor link. Bổ sung3màu dùng chung giữa các family hàng trong mỗi wing (mỗi wing thực render thêm2–3màu, T0/1 vẫn≤6hộp/sạp); màu instance chung batch. Mỗi sạp open/NPC có bóng ấm và2radial pool 25% (mặt quầy và chân quầy), T0 cũng có; closed/vacant không có pool. PointLight vẫn0/0/2/4, không shadow.
+
+`g23_market_readability` kiểm cột/truss .25→1, vật thể khác không mờ, cả camera portrait thật; đủ25sạp mở→50pool, đóng→0 qua6cell×4tier; màu mới hiện trong instance buffers, hình học bevel hữu hạn. Tất cả `g23_*` + `content_tables` đạt25/25; ảnh game thật và kiểm cuối đạt như bảng dưới.
+
+### Ngân sách G23F — 32/32 xanh
+
+Mỗi ô là worst calls / triangles; chợ gồm25sạp held/open L3 + player + dự phòng25NPC (như cổng G23 cũ). Tĩnh ở mọi ô≤75% cả calls và tris; số dưới là đếm scene Node, không phải thời gian hay FPS GPU.
+
+| Cell | T0 | T1 | T2 | T3 | % tĩnh lớn nhất (calls hoặc tris) |
+|---|---:|---:|---:|---:|---:|
+| chosat_1A | 21 / 10,621 | 21 / 10,829 | 22 / 16,141 | 22 / 16,949 | 56.1% |
+| chosat_1B | 20 / 10,313 | 20 / 10,521 | 21 / 14,737 | 21 / 15,153 | 54.2% |
+| chosat_1C | 20 / 10,743 | 20 / 10,951 | 21 / 12,463 | 21 / 12,871 | 56.9% |
+| chosat_2A | 21 / 10,597 | 21 / 10,805 | 24 / 31,517 | 24 / 36,125 | 66.4% |
+| chosat_2B | 20 / 10,313 | 20 / 10,521 | 21 / 13,625 | 21 / 14,145 | 54.2% |
+| chosat_2C | 20 / 10,311 | 20 / 10,519 | 21 / 18,223 | 21 / 19,519 | 54.2% |
+| nhahat_sanh | 16 / 3,149 | 16 / 3,485 | 16 / 3,845 | 16 / 4,181 | 28.9% |
+| nhahat_khan_phong | 23 / 10,117 | 23 / 10,385 | 23 / 13,245 | 23 / 16,105 | 58.6% |
+
+T3 hall23calls/16,105tris dưới100/80,000; trần chợ T0–T3=45/16k,60/26k,80/45k,100/70k; theatre=45/16k,60/28k,80/50k,100/80k. Chi tiết và static từng ô: `budgets.json`, `budgets.csv`; log gốc `tests_final.txt`.
+
+### Kiểm cuối và ảnh trước/sau G23F
+
+```sh
+node --test tests/v2/g23_*.test.mjs tests/v2/content_tables.test.mjs
+# 25 tests / 25 pass / 0 fail / 0 skipped
+node tools/qa/g23/fix_shots.mjs --phase before
+node tools/qa/g23/fix_shots.mjs --phase after --market-tour
+node tools/qa/g23/fix_shots.mjs --phase after --tier 0 --devices pc --out /work/evidence/g23f/tier0
+node tools/qa/g23/fix_shots.mjs --phase after --tier 1 --devices pc --out /work/evidence/g23f/tier1
+G23_OUT=/work/evidence/g23f/live node tools/qa/g23/special_shots.mjs --fix-round
+```
+
+Mọi dữ liệu trong bảng dưới nằm dưới `/work/evidence/g23f/`. Bộ `before/` phục vụ mã `f25cde7` bằng git show; `after/` phục vụ bản cuối. Cùng camera/position, clock, tier3 và bộ font; before8ảnh, after16ảnh (thêm tour6wing và2góc fade). PASS của capture trước chỉ là render/no-error, không phải hình ảnh G23 cũ đạt yêu cầu.
+
+| Bằng chứng | Nội dung và kết quả |
+|---|---|
+| `before/pc_hall_show.png` ↔ `after/pc_hall_show.png` | 1280×720, show/rèm mở: dãy ghế/runner/player rõ; đèn sân khấu/pool hiện rõ. |
+| `before/phone_hall_show.png` ↔ `after/phone_hall_show.png` | 390×844, show; dấu tiếng Việt nguyên vẹn, d-pad48px, không chồng stock. |
+| `before/{pc,phone,compact}_market_hud.png` ↔ `after/{pc,phone,compact}_market_hud.png` | HUD trước/sau1280×720,390×844,640×360. Sau không cuộn/tràn/chồng nút; primary + Ra ngoài luôn thấy. |
+| `after/pc_chosat_{1A,1B,1C,2A,2B,2C}.png` | Đã xem trực tiếp đủ6wing; hàng thêm2–3màu/wing, vệt đèn ấm ở chân/quầy sạp. |
+| `after/pc_truss_fade.png`, `pc_column_fade.png` | Đã xem opacity25% đúng phần chắn nhìn; phần còn lại giữ đặc. Stair stringer liền/bo cạnh thấy trong ảnh1A và phone HUD. |
+| `hud-checked/summary.json` |5kiểu viewport/input, pointer hold/release + primary tap; stock restore PASS. Diện tích HUD PC4.03%, phone14.13%,640×36021.66% (đã tính cả ô trống d-pad). |
+| `after/summary.json`, `tier0/summary.json`, `tier1/summary.json` | T3/T0/T1:0pageerror,0consoleerror,0HTTP≥400. Pixel show T3 ghế/sàn3.632 và thảm/sàn6.379; idle4.436/6.165. T0/T1 show+idle4.158/5.860. |
+| `live/01_live_market_hud.png`, `live/02_nhahat_hall_show.png` | Boot game thật, nhập giới tính/chơi solo/đóng origin-story-menu, enter/leave bằng interior thật, phone390×844;0pageerror/consoleerror sau boot. |
+| `live/stock-controls.json` | Stock `display:block` trước → `none` trong cả2cảnh → `block` khi rời. |
+| `tests_final.txt`, `budgets.json`, `budgets.csv`, `scope.json` |25/25 tests;32/32 budgets; allowlist và byte identity đạt. |
+
+Live boot dùng `__hp.tier=1` cho thế giới lite; riêng controller G23 được truyền tier3 (`snapshot.stats.tier=3`). Fixture before/after cũng dựng G23 tier3. Tất cả renderer là Chromium156/ANGLE SwiftShader CPU; **không đo hoặc kết luận FPS/performance trên AMD890M**, chưa chạy lại GPU thật. QA live bổ sung chọn nút Start/solo đang hiện và đóng nhắc xoay màn hình, tránh chờ nút mpSolo không tồn tại. Ảnh live cũng được xem trực tiếp, không có lỗi mới trong G23.
+
+`scope.json`: mọi thay đổi nằm trong allowlist; mã game hiện có ngoài special giữ nguyên byte; hai data files sinh giữ nguyên; phần KNOWLEDGE ngoài G23 giữ nguyên. Không sửa quest, content tables, server, boot, asset, dependency hoặc tệp cấu hình cấm. Flag-off vẫn không cài provider/DOM/listener, được kiểm trong g23_client. Không chạy lại các suite root/v2 rộng ngoài nghiệm thu G23F; kết quả lỗi kế thừa của G23 gốc vẫn giữ phía trên. I1 vẫn sở hữu việc nối queue quest popup được ghi ở mục3.
+
+Bốn commit tách theo mục1–4, thông điệp tiếng Việt; không push. Commit4 chứa mục4 và phần tổng hợp bằng chứng/kiểm cuối của lượt sửa.
+
+STATUS: PASS — G23F 4/4 mục; 25/25 tests; 32/32 ngân sách; ảnh CPU trước/sau đạt; wiring quest bàn giao I1

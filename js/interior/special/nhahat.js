@@ -2,6 +2,8 @@
 import * as THREE from 'three';
 import {DATA} from './data_nhahat.js';
 import {createKit,createView,shell,measure,rectMatrix} from './kit.js?d3=20261105-g23-r2';
+// G23F: the show dimmer controls fixtures, never the navigation/readability floor.
+export const HALL_READABILITY=Object.freeze({hemi:1.3,key:2.8,rim:1.4,floor:'#191615',seat:'#e8a18a',carpet:'#e69374',seatRim:'#936d50'});
 const COLOURS=['l.stage','l.stage_teal','l.stage_red','l.amber'];
 const nameOf=s=>typeof s==='string'?s:s?.state??'idle';
 export function createNhahatScene({tier=1,cell='nhahat_sanh',now=0,showState='idle',seating=true}={}){
@@ -12,15 +14,24 @@ export function createNhahatScene({tier=1,cell='nhahat_sanh',now=0,showState='id
     const c=Object.values(DATA.theatre).find(c=>c.id===id);if(!c)throw TypeError('unknown_theatre_cell');
     const hall=id==='nhahat_khan_phong',kit=createKit(DATA,t),group=new THREE.Group(),curtains=[],stageLights=[],houseLights=[];
     let curtainOpen=state==='show'?1:0,curtainTarget=curtainOpen,elapsed=0;
-    shell(kit,c);group.add(kit.floor(c,hall?'f.wood':'#ffffff',hall?'grain':'marble'));
+    shell(kit,c);
+    const floor=kit.floor(c,hall?HALL_READABILITY.floor:'#ffffff',hall?'grain':'marble');floor.name='special-floor';group.add(floor);
+    const fillLights=[];
+    if(hall){
+      // A warm key and opposing rim follow the actor's target; no shadow maps.
+      for(const [name,intensity,offset] of [['key',HALL_READABILITY.key,[3,6,5]],['rim',HALL_READABILITY.rim,[-4,4,-5]]]){
+        const light=new THREE.DirectionalLight(kit.colour('l.warm'),intensity);light.name='special-player-'+name;group.add(light,light.target);fillLights.push({light,offset});
+      }
+    }
     for(const r of c.rects)if(r.key&&r.prop!=='decal')kit.prop(r);
     if(hall){
       // Seat parts and exact 216 D3 positions/rake. Balcony boxes remain decor.
       if(seating)for(const seat of c.seatsOut){
         const parent=new THREE.Matrix4().makeTranslation(seat.x,seat.y-c.seating.seat.seatY,seat.z).multiply(new THREE.Matrix4().makeRotationY(Math.PI)).multiply(new THREE.Matrix4().makeTranslation(-.3,0,-.3));
-        const parts=t<=1?[{t:'b',p:[.3,.45,.3],s:[.5,.9,.5],m:'fabric',c:'fb.velvet'},{t:'b',p:[.3,.92,.3],s:[.5,.04,.5],m:'metal',c:'m.brass'}]
-          :c.seating.seat.parts.slice(0,t===2?3:4).map(([,type,p,s,m,col])=>({t:type,p,s,m,c:col}));
+        const parts=t<=1?[{t:'b',p:[.3,.45,.3],s:[.5,.9,.5],m:'fabric',c:HALL_READABILITY.seat},{t:'b',p:[.3,.92,.3],s:[.5,.04,.5],m:'metal',c:'m.brass'}]
+          :c.seating.seat.parts.slice(0,t===2?3:4).map(([,type,p,s,m,col])=>({t:type,p,s,m,c:col==='fb.velvet'?HALL_READABILITY.seat:col}));
         for(const p of parts)kit.add(p,parent);
+        kit.box([.3,t<=1?.94:1.06,t<=1?.3:.06],[.5,.025,t<=1?.5:.085],'emitSeat',HALL_READABILITY.seatRim,parent);
       }
       // D3 row-end letters, not a seat at every sign.
       for(let i=0;i<c.seating.rows;i++)for(const x of [4,17.8])kit.sign(String.fromCharCode(65+i),[x,.45+i*c.seating.rake,c.seating.z0+i*c.seating.rowPitch],[.22,.22]);
@@ -50,7 +61,9 @@ export function createNhahatScene({tier=1,cell='nhahat_sanh',now=0,showState='id
       const dummy=new THREE.Object3D();let n=0;for(const [z,y]of c.battens)for(let i=0;i<6;i++){dummy.position.set(4.5+i*2.6,y-.34,z+.13);dummy.rotation.x=-.8;dummy.updateMatrix();lamps.setMatrixAt(n++,dummy.matrix);}lamps.computeBoundingSphere();group.add(lamps);stageLights.push({material:lampMat});
       for(const p of c.pointsOut.filter(p=>p.act==='perform')){kit.add({t:'c',p:[p.x,1.9,p.z],s:[.025,.025,1.6],m:'metal',c:'m.black'});kit.box([p.x,2.7,p.z],[.2,.06,.06],'metal','m.black');kit.add({t:'p',p:[p.x,1.12,p.z],s:[.35,.35],rx:-90,m:'emit',c:'l.amber'});}
       for(let z=9;z<=24;z+=3){kit.box([.2,4,z],[.22,.3,.22],'emit','l.warm');kit.box([.15,3.8,z],[.12,.4,.25],'metal','m.brass');}
-      kit.box([11,.012,9.2],[22,.02,2],'fabric','fb.velvet');
+      kit.box([11,.012,9.2],[22,.02,2],'fabric',HALL_READABILITY.carpet);
+      // A visible central runner connects the standing strip to the rear aisle.
+      kit.box([11,.012,17.6],[1.2,.02,14.8],'fabric',HALL_READABILITY.carpet);
       kit.sign('NHÀ HÁT LỚN',[11,9.3,.18],[9,.45],{},{bg:'w.cream',ink:'wd.lacquer'});
     }else{
       // D3 lobby red doors, brass panel insets, poster boards, cornice/pilasters.
@@ -72,8 +85,21 @@ export function createNhahatScene({tier=1,cell='nhahat_sanh',now=0,showState='id
     kit.build(group);
     if(hall)for(const mesh of group.children)if(mesh.name==='d3:b:emit'||mesh.name==='d3:c:emit')houseLights.push({material:mesh.material});
     const cap=DATA.lights.points['T'+t];
+    if(hall){
+      // Soft stage pools also read on T0/1, which have no local lights.
+      const pools=kit.lightPools(c.pointsOut.filter(p=>p.act==='perform').map(p=>[p.x,1.135,p.z,2.4]),{colour:'l.stage',opacity:.3});
+      pools.name='special-stage-pools';group.add(pools);stageLights.push({pool:pools});
+      const beamGeo=kit.own(new THREE.CylinderGeometry(.08,1.2,6.8,DATA.budgets.cyl['T'+t],1,true));
+      const beamMat=kit.own(new THREE.MeshBasicMaterial({color:kit.colour('l.stage'),transparent:true,opacity:.055,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,toneMapped:false}));
+      const beams=kit.own(new THREE.InstancedMesh(beamGeo,beamMat,5));beams.name='special-stage-beams';
+      c.pointsOut.filter(p=>p.act==='perform').forEach((p,i)=>beams.setMatrixAt(i,new THREE.Matrix4().makeTranslation(p.x,4.55,p.z)));beams.computeBoundingSphere();group.add(beams);stageLights.push({beam:beams});
+    }
     const positions=hall?[[11,8,3],[11,5,16],[5,5,20],[17,5,20]]:[[6.5,5.7,5.5],[11,5.7,5.5],[4.5,4,1],[17,5,6]];
-    for(let i=0;i<cap;i++){const light=new THREE.PointLight(kit.colour(hall&&i===0?'l.stage':'l.warm'),1.2,7,2);light.position.set(...positions[i]);group.add(light);(hall&&i===0?stageLights:houseLights).push({light});}
+    for(let i=0;i<cap;i++){
+      const stage=hall&&i===0,light=stage?new THREE.SpotLight(kit.colour('l.stage'),240,18,Math.PI/3,.65,2):new THREE.PointLight(kit.colour('l.warm'),hall?30:1.2,hall?12:7,2);
+      light.position.set(...positions[i]);if(stage){light.name='special-stage-key';light.target.position.set(11,1.1,3.7);group.add(light.target);}group.add(light);
+      (stage?stageLights:houseLights).push({light,base:stage?240:hall?30:1.2});
+    }
     const fade=[];for(const [p,s]of [[[c.W,.15,c.D/2],[.18,.3,c.D]],[[c.W/2,.15,c.D],[c.W,.3,.18]]]){const geo=kit.own(new THREE.BoxGeometry(...s)),mat=kit.own(new THREE.MeshLambertMaterial({color:kit.colour('w.cream'),transparent:true,opacity:.25})),m=new THREE.Mesh(geo,mat);m.position.set(...p);group.add(m);fade.push(m);}
     const staticStats=measure(group);
     const lightState=()=>hall?DATA.theatre.hall.showStates[state]:{house:1,stage:1};
@@ -81,8 +107,12 @@ export function createNhahatScene({tier=1,cell='nhahat_sanh',now=0,showState='id
       const dt=Number.isFinite(s.dt)?Math.max(0,Math.min(s.dt,10)):0;elapsed+=dt;
       curtainTarget=state==='show'?1:0;curtainOpen+=Math.sign(curtainTarget-curtainOpen)*Math.min(Math.abs(curtainTarget-curtainOpen),dt/2.5);
       for(const c of curtains){c.mesh.scale.x=1-.82*curtainOpen;c.mesh.position.x=c.edge+c.side*c.width*c.mesh.scale.x/2;}
-      const lights=lightState();for(const o of houseLights){if(o.light)o.light.intensity=1.2*lights.house;if(o.material)o.material.color.setScalar(lights.house);}
-      for(const o of stageLights){if(o.light){o.light.intensity=1.2*lights.stage;o.light.color.set(kit.colour(COLOURS[colourIndex]));}if(o.material){if(o.painted)o.material.color.setScalar(lights.stage);else o.material.color.set(kit.colour(COLOURS[colourIndex])).multiplyScalar(lights.stage);}}
+      const p=s.player??{x:11,z:9.2,y:0};for(const {light,offset} of fillLights){light.target.position.set(p.x,(p.y??0)+1,p.z);light.position.set(p.x+offset[0],(p.y??0)+1+offset[1],p.z+offset[2]);}
+      const lights=lightState();for(const o of houseLights){if(o.light)o.light.intensity=o.base*lights.house;if(o.material)o.material.color.setScalar(lights.house);}
+      for(const o of stageLights){
+        if(o.pool){o.pool.material.opacity=.3*lights.stage;o.pool.material.color.set(kit.colour(COLOURS[colourIndex]));}
+        if(o.beam){o.beam.material.opacity=.055*lights.stage;o.beam.material.color.set(kit.colour(COLOURS[colourIndex]));}
+        if(o.light){o.light.intensity=o.base*lights.stage;o.light.color.set(kit.colour(COLOURS[colourIndex]));}if(o.material){if(o.painted)o.material.color.setScalar(lights.stage);else o.material.color.set(kit.colour(COLOURS[colourIndex])).multiplyScalar(lights.stage);}}
     }
     update();return {cell:c,group,fade,labels:kit.labels,staticStats,update,stats:()=>({showState:state,house:lightState().house,stage:lightState().stage,curtain:curtainOpen,battenColour:COLOURS[colourIndex],colourChanges:changes}),dispose(){kit.dispose();group.clear();}};
   }
@@ -91,7 +121,7 @@ export function createNhahatScene({tier=1,cell='nhahat_sanh',now=0,showState='id
   view.update=s=>{
     if(Number.isFinite(s?.now))clock=s.now;
     if(state==='show'&&clock-colourChangedAt>=8000){colourChangedAt=clock;colourIndex=(colourIndex+1)%COLOURS.length;changes++;}
-    const rig=DATA.theatre.hall.showStates[state];view.hemi.intensity=view.cell?.id==='nhahat_khan_phong'?DATA.lights.day.hemi[2]*rig.house:.9;view.sun.intensity=view.cell?.id==='nhahat_khan_phong'?rig.stage*.65:1;
+    const rig=DATA.theatre.hall.showStates[state];view.hemi.intensity=view.cell?.id==='nhahat_khan_phong'?Math.max(HALL_READABILITY.hemi,DATA.lights.day.hemi[2]*rig.house):.9;view.sun.intensity=view.cell?.id==='nhahat_khan_phong'?.25:1;
     baseUpdate(s);
   };
   view.update({now});return view;

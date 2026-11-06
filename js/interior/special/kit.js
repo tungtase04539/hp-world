@@ -30,7 +30,7 @@ function recipe(name,tier) {
   return c;
 }
 export function createKit(data,tier) {
-  checkTier(tier);const resources=new Set(),batches=new Map(),materials=new Map(),labels=[];
+  checkTier(tier);const resources=new Set(),batches=new Map(),materials=new Map(),labels=[],occluders=[];
   const colour=token=>data.materials.colours[token]??token;
   const own=r=>{resources.add(r);return r;};
   const texture=(c,repeat=false)=>{const t=own(new THREE.CanvasTexture(c));t.colorSpace=THREE.SRGBColorSpace;t.minFilter=THREE.LinearFilter;t.generateMipmaps=false;if(repeat)t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;};
@@ -50,7 +50,7 @@ export function createKit(data,tier) {
     const def=data.materials.classes[cls]??{},args={vertexColors:true,roughness:def.roughness??.6,metalness:def.metalness??0};
     let mat;
     if(cls==='matte')mat=new THREE.MeshLambertMaterial({vertexColors:true});
-    else if(cls==='emit')mat=new THREE.MeshBasicMaterial({vertexColors:true,toneMapped:false});
+    else if(cls==='emit'||cls==='emitSeat')mat=new THREE.MeshBasicMaterial({vertexColors:true,toneMapped:false});
     else if(cls==='decal')mat=new THREE.MeshBasicMaterial({vertexColors:true,map:atlasTex,side:THREE.DoubleSide,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1});
     else if(cls==='glass'&&tier<=1)mat=new THREE.MeshLambertMaterial({vertexColors:true});
     else mat=new THREE.MeshStandardMaterial({...args,...(cls==='glass'?{transparent:true,opacity:.32,depthWrite:false,side:THREE.DoubleSide}:{})});
@@ -66,17 +66,17 @@ export function createKit(data,tier) {
     if(!part||!['b','c','p'].includes(part.t)||!Array.isArray(part.p)||!Array.isArray(part.s)||[...part.p,...part.s].some(n=>!Number.isFinite(n)))throw TypeError('invalid_d3_part');
     if(tier<=1&&part.note?.includes('T>=2'))return;
     let cls=part.m??'matte',c=part.c??'paper';if(cls==='glass'&&tier<=1)c='g.tint';
-    const key=part.t+':'+cls;if(!batches.has(key))batches.set(key,[]);
+    const key=part.t+':'+cls+(part.fade?':fade':'');if(!batches.has(key))batches.set(key,[]);
     const [a,b,h]=part.s,scale=part.t==='c'?[b,h,b]:part.t==='p'?[a,b,1]:part.s;
     const m=new THREE.Matrix4().compose(new THREE.Vector3(...part.p),new THREE.Quaternion().setFromEuler(new THREE.Euler((part.rx??0)*DEG,(part.ry??0)*DEG,(part.rz??0)*DEG)),new THREE.Vector3(...scale));
-    batches.get(key).push({matrix:parent.clone().multiply(m),colour:colour(c),taper:part.t==='c'?a/b:1,uv});
+    batches.get(key).push({matrix:parent.clone().multiply(m),colour:colour(c),taper:part.t==='c'?a/b:1,uv,fade:part.fade});
   }
   const box=(p,s,m,c,parent)=>add({t:'b',p,s,m,c},parent);
-  function prop(record){const parts=data.props.parts[record.key];if(!parts)throw Error('missing_d3_prop:'+record.key);const parent=rectMatrix(record);for(const p of parts){
+  function prop(record,{fade=false}={}){const parts=data.props.parts[record.key];if(!parts)throw Error('missing_d3_prop:'+record.key);const parent=rectMatrix(record);for(const p of parts){
     if(p.m==='decal')continue; // text-bearing faces are drawn into the shared atlas below.
     if(record.prop==='grand_stair'&&p.note?.startsWith('carpet:')){
       for(const step of parts.filter(s=>s.t==='b'&&s.m==='matte'&&!s.note&&s.p[0]<5))add({t:'b',p:[step.p[0],step.s[1]+.012,2],s:[step.s[0],.012,2.6],m:'fabric',c:'fb.phuong'},parent);
-    }else add(p,parent);
+    }else add(fade?{...p,fade}:p,parent);
   }}
   function sign(text,p,s,rotation={},options={}){const uv=label(text,options);add({t:'p',p,s,m:'decal',c:'#ffffff',...rotation},undefined,uv);}
   function floor(cell,token,kind){
@@ -85,19 +85,51 @@ export function createKit(data,tier) {
     const tile=kind==='marble'?2.4:kind==='cement_tile'?.8:1;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*cell.W/tile,uv.getY(i)*cell.D/tile);
     const mesh=new THREE.Mesh(geo,mat);mesh.rotation.x=-Math.PI/2;mesh.position.set(cell.W/2,0,cell.D/2);return mesh;
   }
+  function lightPools(points,{colour:token='l.warm',opacity=.25}={}){
+    const [c,g]=canvas(64,64),grad=g.createRadialGradient(32,32,0,32,32,32);
+    grad.addColorStop(0,'rgba(255,255,255,1)');grad.addColorStop(.35,'rgba(255,255,255,.55)');grad.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=grad;g.fillRect(0,0,64,64);
+    const mat=own(new THREE.MeshBasicMaterial({map:texture(c),color:colour(token),transparent:true,opacity,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}));
+    const geo=own(new THREE.PlaneGeometry(1,1)),mesh=own(new THREE.InstancedMesh(geo,mat,points.length)),dummy=new THREE.Object3D();
+    points.forEach(([x,y,z,diameter=2],i)=>{dummy.position.set(x,y,z);dummy.rotation.x=-Math.PI/2;dummy.scale.set(diameter,diameter,1);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);});mesh.computeBoundingSphere();return mesh;
+  }
   function build(root){
     for(const [key,items]of batches){
-      const [primitive,cls]=key.split(':'),geo=own(primitive==='b'?new THREE.BoxGeometry(1,1,1):primitive==='c'?new THREE.CylinderGeometry(1,1,1,data.budgets.cyl['T'+tier]):new THREE.PlaneGeometry(1,1));
+      const [primitive,cls,fading]=key.split(':'),geo=own(primitive==='b'?new THREE.BoxGeometry(1,1,1):primitive==='c'?new THREE.CylinderGeometry(1,1,1,data.budgets.cyl['T'+tier]):new THREE.PlaneGeometry(1,1));
       geo.setAttribute('color',new THREE.Float32BufferAttribute(new Float32Array(geo.attributes.position.count*3).fill(1),3));
       geo.setAttribute('g23Taper',new THREE.InstancedBufferAttribute(new Float32Array(items.map(i=>i.taper)),1));
       geo.setAttribute('g23Uv',new THREE.InstancedBufferAttribute(new Float32Array(items.flatMap(i=>i.uv)),4));
-      const mesh=own(new THREE.InstancedMesh(geo,material(cls),items.length));mesh.name='d3:'+key;
+      let mat=material(cls);
+      if(fading){
+        const source=mat;mat=own(source.clone());mat.transparent=true;mat.depthWrite=false;
+        mat.onBeforeCompile=shader=>{
+          source.onBeforeCompile(shader);
+          shader.vertexShader='attribute float g23Opacity;\nvarying float vG23Opacity;\n'+shader.vertexShader;
+          shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','vG23Opacity = g23Opacity;\n#include <begin_vertex>');
+          shader.fragmentShader='varying float vG23Opacity;\n'+shader.fragmentShader;
+          shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.a *= vG23Opacity;');
+        };
+        mat.customProgramCacheKey=()=>source.customProgramCacheKey()+'-occlusion';
+        geo.computeBoundingBox();
+        const opacity=new THREE.InstancedBufferAttribute(new Float32Array(items.length).fill(1),1);geo.setAttribute('g23Opacity',opacity);
+        occluders.push({opacity,bounds:items.map(i=>geo.boundingBox.clone().applyMatrix4(i.matrix).expandByScalar(.45)),kinds:items.map(i=>i.fade)});
+      }
+      const mesh=own(new THREE.InstancedMesh(geo,mat,items.length));mesh.name='d3:'+key;
       items.forEach((item,i)=>{mesh.setMatrixAt(i,item.matrix);mesh.setColorAt(i,new THREE.Color(item.colour));});mesh.computeBoundingSphere();root.add(mesh);
     }
     return root;
   }
+  const sight=new THREE.Ray(),direction=new THREE.Vector3(),hit=new THREE.Vector3();
+  function occlude(camera,player){
+    direction.subVectors(camera.position,player);const distance=direction.length();if(!distance)return;
+    sight.set(player,direction.multiplyScalar(1/distance));
+    for(const {opacity,bounds} of occluders){let changed=false;
+      bounds.forEach((box,i)=>{const blocked=sight.intersectBox(box,hit)&&hit.distanceTo(player)<distance;
+        const value=blocked ? .25 : 1;if(opacity.getX(i)!==value){opacity.setX(i,value);changed=true;}});
+      if(changed)opacity.needsUpdate=true;
+    }
+  }
   const dispose=()=>{for(const r of resources)r.dispose?.();resources.clear();};
-  return {add,box,prop,sign,label,floor,build,own,colour,texture,labels,material,dispose};
+  return {add,box,prop,sign,label,floor,lightPools,build,own,colour,texture,labels,material,occlude,occluders,dispose};
 }
 
 export function createView(data,{tier=1,cell,now=0},buildCell){
@@ -110,7 +142,7 @@ export function createView(data,{tier=1,cell,now=0},buildCell){
   const cloned=new Map();actor.group.traverse(o=>{if(o.isSkinnedMesh&&o.material){if(!cloned.has(o.material))cloned.set(o.material,o.material.clone());o.material=cloned.get(o.material);}if(o.customDepthMaterial)o.customDepthMaterial=o.customDepthMaterial.clone();});
   scene.add(actor.group);actor.group.name='special-player';
   let current=null,disposed=false,portrait=false,player={x:.8,z:16.5,y:0,yaw:90},time=typeof now==='number'?now:0;
-  const size=new THREE.Vector2(640,360),target=new THREE.Vector3(),offset=new THREE.Vector3();
+  const size=new THREE.Vector2(640,360),target=new THREE.Vector3(),offset=new THREE.Vector3(),sightTarget=new THREE.Vector3();
   const resources=new Set(),skeletons=new Set();
   const ringGeo=new THREE.RingGeometry(.4,.45,20),ringMat=new THREE.MeshBasicMaterial({color:'#cf2b1b',side:THREE.DoubleSide,transparent:true,opacity:.8,depthWrite:false}),rings=new THREE.InstancedMesh(ringGeo,ringMat,24);
   rings.count=0;rings.name='special-interaction-rings';scene.add(rings);resources.add(ringGeo);resources.add(ringMat);resources.add(rings);
@@ -119,6 +151,7 @@ export function createView(data,{tier=1,cell,now=0},buildCell){
   function cameraUpdate(){if(!current)return;const c=current.cell,dist=portrait?22:18,pitch=42*DEG,yaw=35*DEG;
     target.set(Math.max(3,Math.min(c.W-3,player.x)),(player.y??0)+1,Math.max(3,Math.min(c.D-3,player.z)));
     offset.set(Math.sin(yaw)*Math.cos(pitch)*dist,Math.sin(pitch)*dist,Math.cos(yaw)*Math.cos(pitch)*dist);camera.position.copy(target).add(offset);camera.lookAt(target);camera.updateProjectionMatrix();
+    sightTarget.set(player.x,(player.y??0)+1,player.z);current.occlude?.(camera,sightTarget);
     for(const m of current.fade??[]){m.material.opacity=.25;m.material.transparent=true;}
   }
   function setCell(id){if(disposed)return;if(current?.cell.id===id)return;

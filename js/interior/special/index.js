@@ -77,16 +77,23 @@ export function installSpecialPlaces(game,{enabled,lotStates={},openPhone,events
   }
   function mountPanel(){
     offPanel();css();panel=node('section',undefined,'interiorRoom pc-kit g23SpecialPanel');panel.setAttribute('aria-label',place.label[doc.documentElement?.lang==='en'?'en':'vi']);
-    const controls=node('div',undefined,'interiorControls');panel.append(controls);
-    cellTitle=node('h2');controls.append(cellTitle);controls.append(node('p',tr('WASD / phím mũi tên · E tương tác','WASD / arrows · E to interact'),'g23Help'));
-    button(controls,tr('Ra ngoài','Leave'),leave);
-    const directions=node('div',undefined,'g23MoveButtons');
-    for(const [key,text]of [['ArrowLeft',tr('Trái','Left')],['ArrowUp',tr('Tiến','Forward')],['ArrowDown',tr('Lùi','Back')],['ArrowRight',tr('Phải','Right')]]){
-      const b=node('button',text,'pc-btn g23Move');b.type='button';b.setAttribute('aria-label',text);directions.append(b);
+    const touchQuery=win?.matchMedia?.('(any-pointer: coarse)');
+    const touch=()=>{if(panel)panel.dataset.touch=(win?.navigator?.maxTouchPoints??globalThis.navigator?.maxTouchPoints??0)>0||touchQuery?.matches?'1':'0';};
+    touch();listen(touchQuery,'change',touch,false,panelListeners);
+    listen(win,'pointerdown',e=>{if(panel&&e.pointerType==='touch')panel.dataset.touch='1';},true,panelListeners);
+    const chip=node('div',undefined,'g23TopChip');chip.setAttribute('data-hud','');cellTitle=node('h2');chip.append(cellTitle);
+    chip.append(node('p',tr('WASD / phím mũi tên · E tương tác','WASD / arrows · E to interact'),'g23Help'));panel.append(chip);
+    const directions=node('div',undefined,'g23MoveButtons');directions.setAttribute('data-hud','');directions.setAttribute('aria-label',tr('Di chuyển','Move'));
+    for(const [key,arrow,vi,en]of [['ArrowLeft','←','Trái','Left'],['ArrowUp','↑','Tiến','Forward'],['ArrowDown','↓','Lùi','Back'],['ArrowRight','→','Phải','Right']]){
+      const b=node('button',arrow,'pc-btn g23Move');b.type='button';b.dataset.direction=key;b.setAttribute('aria-label',tr(vi,en));directions.append(b);
       listen(b,'pointerdown',e=>{e.preventDefault();b.setPointerCapture?.(e.pointerId);keys.add(key);},false,panelListeners);
       for(const event of ['pointerup','pointercancel','lostpointercapture'])listen(b,event,()=>keys.delete(key),false,panelListeners);
     }
-    controls.append(directions);actionHost=node('div',undefined,'g23Actions');actionHost.setAttribute('aria-live','polite');controls.append(actionHost);
+    panel.append(directions);
+    const commands=node('div',undefined,'g23CommandBar');commands.setAttribute('data-hud','');actionHost=node('div',undefined,'g23Actions');actionHost.setAttribute('aria-live','polite');commands.append(actionHost);
+    const exit=button(commands,tr('Ra ngoài','Leave'),leave);exit.className+=' g23Leave';panel.append(commands);
+    // HUD gestures belong to the interior; stock controls reappear on teardown.
+    for(const type of ['pointerdown','pointerup','pointermove','wheel'])listen(panel,type,e=>e.stopPropagation?.(),false,panelListeners);
     doc.body.append(panel);paintActions();
   }
   const enCell=id=>({chosat_1A:'Floor 1 · Seafood',chosat_1B:'Floor 1 · Vegetables and meat',chosat_1C:'Floor 1 · Food court',chosat_2A:'Floor 2 · Dry goods',chosat_2B:'Floor 2 · Fabric and clothing',chosat_2C:'Floor 2 · Household goods',nhahat_sanh:'Theatre lobby',nhahat_khan_phong:'Theatre hall and stage'})[id]??id;
@@ -130,11 +137,23 @@ export function installSpecialPlaces(game,{enabled,lotStates={},openPhone,events
   let actionOff=[];
   function paintActions(){
     if(!panel||!view||!player)return;
-    const all=actions(),near=all.filter(a=>a.d<=1.2),sig=cell+':'+near.map(a=>a.id).join(',');
-    cellTitle.textContent=cellName(cell);
+    const all=actions(),near=all.filter(a=>a.d<=1.2).sort((a,b)=>a.d-b.d),sig=cell+':'+near.map(a=>a.id).join(',');
+    cellTitle.textContent=cell.startsWith('chosat_')?tr('Chợ Sắt · ','Chợ Sắt · ')+cell.slice(7):cell==='nhahat_sanh'?tr('Nhà hát · Sảnh','Theatre · Lobby'):tr('Nhà hát · Khán phòng','Theatre · Hall');
     if(actionSignature!==sig){actionSignature=sig;for(const off of actionOff.splice(0))off();actionHost.replaceChildren();
-      for(const a of near){const b=node('button',tr('E · ','E · ')+a.text,'pc-btn');b.type='button';const run=()=>act(a.id);b.addEventListener('click',run);actionOff.push(()=>b.removeEventListener('click',run));actionHost.append(b);}
-      if(!near.length)actionHost.append(node('small',tr('Đến gần cửa, sạp hoặc điểm đánh dấu.','Approach a door, stall or marker.')));
+      const addAction=(a,parent,primary=false)=>{
+        const b=node('button','E · '+a.text,'pc-btn'+(primary?' g23Primary':''));b.type='button';
+        const run=()=>act(a.id);b.addEventListener('click',run);actionOff.push(()=>b.removeEventListener('click',run));parent.append(b);
+      };
+      if(near.length){
+        addAction(near[0],actionHost,true);
+        if(near.length>1){
+          const more=node('details',undefined,'g23More'),toggle=node('summary','⋯','g23MoreToggle');toggle.setAttribute('aria-label',tr('Thêm hành động','More actions'));more.append(toggle);
+          const menu=node('div',undefined,'g23MoreMenu');for(const a of near.slice(1))addAction(a,menu);more.append(menu);actionHost.append(more);
+        }
+      }else{
+        const b=node('button',tr('E · Tương tác','E · Interact'),'pc-btn g23Primary');b.type='button';b.disabled=true;
+        b.setAttribute('title',tr('Đến gần cửa, sạp hoặc điểm đánh dấu.','Approach a door, stall or marker.'));actionHost.append(b);
+      }
     }
     const unique=new Map();for(const a of all.filter(a=>a.d<=3)){const p=a.point;unique.set(`${p.x}:${p.z}`,{x:p.x,z:p.z,y:p.o?.y??layout.stageHeight(cell,p.x,p.z)});}
     view.setMarkers([...unique.values()],gameHourFloat(time())<6||gameHourFloat(time())>=18);
@@ -165,8 +184,9 @@ export function installSpecialPlaces(game,{enabled,lotStates={},openPhone,events
   async function act(id){const available=actions().filter(a=>a.d<=1.2);const target=id?available.find(a=>a.id===id):available.sort((a,b)=>a.d-b.d)[0];if(target&&!changing)await target.run();}
   async function showSchedule(){
     const token=epoch,table=await events();if(token!==epoch||!panel)return;
-    schedulePanel?.remove();schedulePanel=node('div',undefined,'g23Schedule');schedulePanel.setAttribute('role','status');panel.append(schedulePanel);
-    if(!table){schedulePanel.textContent=tr('Chưa tải được lịch diễn.','The schedule is unavailable.');return;}
+    schedulePanel?.remove();schedulePanel=node('div',undefined,'g23Schedule');schedulePanel.setAttribute('role','status');schedulePanel.setAttribute('data-hud','');panel.append(schedulePanel);
+    button(schedulePanel,tr('Đóng lịch','Close schedule'),()=>{schedulePanel?.remove();schedulePanel=null;});
+    if(!table){schedulePanel.append(node('p',tr('Chưa tải được lịch diễn.','The schedule is unavailable.')));return;}
     schedulePanel.append(node('strong',tr('Lịch diễn · giờ game','Show schedule · game hours')));
     const today=gameTime(time()).day;
     for(const day of [today,today+1]){
@@ -181,7 +201,7 @@ export function installSpecialPlaces(game,{enabled,lotStates={},openPhone,events
   }
   async function changeCell(id){
     if(dead||changing||!view||!layout.cellById(id))return;const token=epoch,source=cell;changing=true;
-    try{await game.interior.transition(()=>{if(token!==epoch||!view)return;cell=id;view.setCell(id);keys.clear();occupied.clear();setPlayer({...entryFor(id,source),y:0});refreshShow();});}finally{if(token===epoch)changing=false;}
+    try{await game.interior.transition(()=>{if(token!==epoch||!view)return;schedulePanel?.remove();schedulePanel=null;cell=id;view.setCell(id);keys.clear();occupied.clear();setPlayer({...entryFor(id,source),y:0});refreshShow();});}finally{if(token===epoch)changing=false;}
   }
   async function enter(id){
     if(dead||busy||place||game.interior.active)return false;const target=specialPlaceById(id);if(!target)return false;
