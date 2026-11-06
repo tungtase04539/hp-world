@@ -34,14 +34,17 @@ export function createKit(data,tier) {
   const colour=token=>data.materials.colours[token]??token;
   const own=r=>{resources.add(r);return r;};
   const texture=(c,repeat=false)=>{const t=own(new THREE.CanvasTexture(c));t.colorSpace=THREE.SRGBColorSpace;t.minFilter=THREE.LinearFilter;t.generateMipmaps=false;if(repeat)t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;};
-  const [atlas,ctx]=canvas(tier<=1?1024:2048,2048),cols=4,rows=16,aw=atlas.width/cols,ah=atlas.height/rows;
+  const [atlas,ctx]=canvas(2048,2048),cols=4,rows=16,aw=atlas.width/cols,ah=atlas.height/rows;
   const atlasTex=texture(atlas);
-  function label(text,{bg='paper',ink='ink',font='Saira Condensed'}={}){
+  function label(text,{bg='paper',ink='ink',font='Saira Condensed',aspect=aw/ah}={}){
     if(labels.length>=cols*rows)throw Error('g23_sign_atlas_full');
-    const id=labels.length,x=id%cols*aw,y=Math.floor(id/cols)*ah;
+    const id=labels.length,x=id%cols*aw,y=Math.floor(id/cols)*ah,sx=Math.min(1,aw/ah/aspect);
     ctx.fillStyle=colour(bg);ctx.fillRect(x,y,aw,ah);ctx.fillStyle=colour(ink);ctx.textAlign='center';ctx.textBaseline='middle';
+    // A plane wider than the cell is stretched on screen: pre-squeeze the glyphs so they keep their proportions.
     const lines=String(text).split('\n');ctx.font=`600 ${Math.floor(ah/(lines.length+1))}px "${font}", "Be Vietnam Pro", sans-serif`;
-    lines.forEach((line,i)=>ctx.fillText(line,x+aw/2,y+(i+.5)*ah/lines.length,aw-12));
+    ctx.save();ctx.translate(x+aw/2,0);ctx.scale(sx,1);
+    lines.forEach((line,i)=>ctx.fillText(line,0,y+(i+.5)*ah/lines.length,(aw-12)/sx));
+    ctx.restore();
     labels.push(String(text));atlasTex.needsUpdate=true;
     return [id%cols/cols,1-(Math.floor(id/cols)+1)/rows,1/cols,1/rows];
   }
@@ -78,7 +81,9 @@ export function createKit(data,tier) {
       for(const step of parts.filter(s=>s.t==='b'&&s.m==='matte'&&!s.note&&s.p[0]<5))add({t:'b',p:[step.p[0],step.s[1]+.012,2],s:[step.s[0],.012,2.6],m:'fabric',c:'fb.phuong'},parent);
     }else add(fade?{...p,fade}:p,parent);
   }}
-  function sign(text,p,s,rotation={},options={}){const uv=label(text,options);add({t:'p',p,s,m:'decal',c:'#ffffff',...rotation},undefined,uv);}
+  function sign(text,p,s,rotation={},options={}){
+    // Size the plane to the text instead of stretching one atlas cell over a wall-long strip.
+    const lines=String(text).split('\n'),len=Math.max(...lines.map(l=>l.length)),w=Math.min(s[0],s[1]*(len*.5+.6)),uv=label(text,{...options,aspect:w/s[1]});add({t:'p',p,s:[w,s[1]],m:'decal',c:'#ffffff',...rotation},undefined,uv);}
   function floor(cell,token,kind){
     const mat=own(new THREE.MeshStandardMaterial({map:texture(recipe(kind,tier),true),color:colour(token),roughness:.6}));
     const geo=own(new THREE.PlaneGeometry(cell.W,cell.D));const uv=geo.attributes.uv;
@@ -111,7 +116,7 @@ export function createKit(data,tier) {
         mat.customProgramCacheKey=()=>source.customProgramCacheKey()+'-occlusion';
         geo.computeBoundingBox();
         const opacity=new THREE.InstancedBufferAttribute(new Float32Array(items.length).fill(1),1);geo.setAttribute('g23Opacity',opacity);
-        occluders.push({opacity,bounds:items.map(i=>geo.boundingBox.clone().applyMatrix4(i.matrix).expandByScalar(.45)),kinds:items.map(i=>i.fade)});
+        occluders.push({opacity,bounds:items.map(i=>geo.boundingBox.clone().applyMatrix4(i.matrix).expandByScalar(2)),kinds:items.map(i=>i.fade)});
       }
       const mesh=own(new THREE.InstancedMesh(geo,mat,items.length));mesh.name='d3:'+key;
       items.forEach((item,i)=>{mesh.setMatrixAt(i,item.matrix);mesh.setColorAt(i,new THREE.Color(item.colour));});mesh.computeBoundingSphere();root.add(mesh);
@@ -123,7 +128,7 @@ export function createKit(data,tier) {
     direction.subVectors(camera.position,player);const distance=direction.length();if(!distance)return;
     sight.set(player,direction.multiplyScalar(1/distance));
     for(const {opacity,bounds} of occluders){let changed=false;
-      bounds.forEach((box,i)=>{const blocked=sight.intersectBox(box,hit)&&hit.distanceTo(player)<distance;
+      bounds.forEach((box,i)=>{const blocked=(sight.intersectBox(box,hit)&&hit.distanceTo(player)<distance)||box.distanceToPoint(camera.position)<8;
         const value=blocked ? .25 : 1;if(opacity.getX(i)!==value){opacity.setX(i,value);changed=true;}});
       if(changed)opacity.needsUpdate=true;
     }

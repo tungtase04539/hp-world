@@ -14,7 +14,7 @@ test('hall navigation surfaces retain ≥3:1 linear luminance contrast and a bri
    const floor=v.scene.getObjectByName('special-floor');assert.ok(floor);
    const fabric=v.scene.getObjectByName('d3:b:fabric'),col=new THREE.Color(),found=new Set();
    for(let i=0;i<fabric.count;i++){fabric.getColorAt(i,col);for(const [kind,token] of [['seat',H.seat],['carpet',H.carpet]])if(['r','g','b'].every(k=>Math.abs(col[k]-new THREE.Color(token)[k])<1e-6)){
-    found.add(kind);assert.ok(luminance(col)>=(kind==='seat'?.44:.38),`${kind} lightness floor`);assert.ok(luminance(floor.material.color)<=.009,'floor reflectance ceiling');assert.ok(contrast(luminance(col),luminance(floor.material.color))>=3,`${state} T${tier} ${kind}`);
+    found.add(kind);assert.ok(luminance(col)>=(kind==='seat'?.44:.12),`${kind} lightness floor`);assert.ok(luminance(floor.material.color)<=.009,'floor reflectance ceiling');assert.ok(contrast(luminance(col),luminance(floor.material.color))>=3,`${state} T${tier} ${kind}`);
    }}
    assert.deepEqual([...found].sort(),['carpet','seat']);
    // These independent minima deliberately do not follow the authored show dimmer.

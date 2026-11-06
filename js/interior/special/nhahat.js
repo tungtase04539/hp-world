@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import {DATA} from './data_nhahat.js';
 import {createKit,createView,shell,measure,rectMatrix} from './kit.js?d3=20261105-g23-r2';
 // G23F: the show dimmer controls fixtures, never the navigation/readability floor.
-export const HALL_READABILITY=Object.freeze({hemi:1.3,key:2.8,rim:1.4,floor:'#191615',seat:'#e8a18a',carpet:'#e69374',seatRim:'#936d50'});
+export const HALL_READABILITY=Object.freeze({hemi:1.3,key:2.8,rim:1.4,floor:'#191615',seat:'#e8a18a',carpet:'#c0403a',seatRim:'#936d50'});
 const COLOURS=['l.stage','l.stage_teal','l.stage_red','l.amber'];
 const nameOf=s=>typeof s==='string'?s:s?.state??'idle';
 export function createNhahatScene({tier=1,cell='nhahat_sanh',now=0,showState='idle',seating=true}={}){

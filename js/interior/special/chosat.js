@@ -72,7 +72,7 @@ export function createChosatScene({tier=1,cell='chosat_1A',lots={},now=0,npcFill
         kit.box([1.2,1.62,2.43],[2.4,1.25,.02],'fabric','fb.indigo',parent);
         if(state==='temp_closed')kit.add({t:'p',p:[1.2,1.55,2.45],s:[.55,.32],m:'decal',c:'#ffffff'},parent,kit.label('Tạm đóng'));
       }
-      if(active)for(const [y,z,diameter] of [[.975,1.9,2],[.022,2.65,1.6]]){const p=new THREE.Vector3(1.2,y,z).applyMatrix4(parent);pools.push([p.x,p.y,p.z,diameter]);}
+      if(active)for(const [y,z,diameter] of [[.975,1.9,2.4],[.022,2.65,2.2]]){const p=new THREE.Vector3(1.2,y,z).applyMatrix4(parent);pools.push([p.x,p.y,p.z,diameter]);}
     }
     for(const wall of c.walls??[])if(wall[0].startsWith('sign'))kit.sign(c.vi,[14.8,3.5,.16],[21.6,.6],{},{bg:'m.iron_green',ink:'paper',font:'Baloo 2'});
     kit.sign('CHỢ SẮT',[1.8,2.2,.15],[2.8,.6],{},{bg:'m.iron_green',ink:'paper'});
@@ -80,7 +80,7 @@ export function createChosatScene({tier=1,cell='chosat_1A',lots={},now=0,npcFill
     // Sellers share the fixture's primitive/material batch; no draw per NPC.
     for(const s of sellers){const p=s.owner;for(const [y,w,h,d,colour]of [[.4,.3,.8,.28,'fb.indigo'],[1.06,.48,.56,.3,'fb.teal'],[1.53,.3,.36,.3,'wd.light']])kit.box([p.x,y,p.z],[w,h,d],'matte',colour);}
     kit.build(group);
-    if(pools.length){const lights=kit.lightPools(pools,{opacity:hours.state==='early'?.3:.25});lights.name='special-stall-pools';group.add(lights);}
+    if(pools.length){const lights=kit.lightPools(pools,{opacity:hours.state==='early'?.6:.5});lights.name='special-stall-pools';group.add(lights);}
     const fade=[];for(const [p,s]of [[[c.W,.15,c.D/2],[.18,.3,c.D]],[[c.W/2,.15,c.D],[c.W,.3,.18]]]){
       const mat=kit.own(new THREE.MeshLambertMaterial({color:kit.colour('w.mint'),transparent:true,opacity:.25})),geo=kit.own(new THREE.BoxGeometry(...s)),m=new THREE.Mesh(geo,mat);m.position.set(...p);group.add(m);fade.push(m);
     }

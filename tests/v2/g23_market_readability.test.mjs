@@ -10,10 +10,10 @@ test('camera obstruction fades columns and trusses to 25% then restores them; un
  try{
   for(const kind of ['column','truss']){
    const batch=v.current.occluders.find(o=>o.kinds.includes(kind)),i=batch.kinds.indexOf(kind),centre=batch.bounds[i].getCenter(new THREE.Vector3());
-   const target=centre.clone().add(new THREE.Vector3(0,0,-8)),camera={position:centre.clone().add(new THREE.Vector3(0,0,8))};
+   const target=centre.clone().add(new THREE.Vector3(0,0,-12)),camera={position:centre.clone().add(new THREE.Vector3(0,0,8))};
    v.current.occlude(camera,target);assert.equal(batch.opacity.getX(i),.25);
    assert.ok(v.current.occluders.some(o=>[...o.opacity.array].includes(1)));
-   camera.position.copy(target).add(new THREE.Vector3(0,0,-4));v.current.occlude(camera,target);assert.equal(batch.opacity.getX(i),1);
+   camera.position.copy(target).add(new THREE.Vector3(0,0,-40));v.current.occlude(camera,target);assert.equal(batch.opacity.getX(i),1);
   }
   v.resize(390,844);v.update({player:{x:6.8,z:2.85,y:0}});assert.ok(v.stats().occlusion.truss>0);
   v.update({player:{x:13,z:10.65,y:0}});assert.ok(v.stats().occlusion.column>0);
@@ -24,7 +24,7 @@ test('each open stall has a warm pool on all tiers; every wing adds 2–3 render
  for(const tier of [0,1,2,3])for(const cell of [...new Set(stallSlots().map(s=>s.cell))]){
   const v=createChosatScene({tier,cell,lots,now});
   try{
-   const pools=v.scene.getObjectByName('special-stall-pools');assert.equal(pools.count,50);assert.equal(v.stats().poolStalls,25);assert.equal(pools.material.opacity,.25);assert.equal(pools.material.color.getHexString(),'ffd9a0');assert.equal(pools.material.depthWrite,false);
+   const pools=v.scene.getObjectByName('special-stall-pools');assert.equal(pools.count,50);assert.equal(v.stats().poolStalls,25);assert.equal(pools.material.opacity,.5);assert.equal(pools.material.color.getHexString(),'ffd9a0');assert.equal(pools.material.depthWrite,false);
    const actual=new Set(),c=new THREE.Color();v.scene.traverse(o=>{if(o.instanceColor)for(let i=0;i<o.count;i++){o.getColorAt(i,c);if(additions.has(c.getHexString()))actual.add(c.getHexString());}});
    assert.ok(actual.size>=2&&actual.size<=3,`${cell} T${tier}: only ${actual.size} new goods colours`);
    if(cell.endsWith('A')){const stairs=v.scene.getObjectByName('special-stair-stringers');assert.equal(stairs.count,2);assert.ok(stairs.geometry.parameters.options.bevelEnabled);assert.ok(stairs.geometry.parameters.options.bevelSize>0);assert.ok([...stairs.geometry.attributes.normal.array].every(Number.isFinite));}
