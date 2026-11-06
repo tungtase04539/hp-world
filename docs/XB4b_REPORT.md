@@ -1,5 +1,7 @@
 # XB4b — shadows (2026-11-06)
 
+> Follow-up XB4bFU: xem [XB4bFU_REPORT.md](XB4bFU_REPORT.md) cho phép đo có nhãn pha/đối chứng rỗng, scan 32 ứng viên, culling động và suite đối chiếu mới. Các bảng, scan 128 và STATUS dưới đây giữ nguyên như bằng chứng lịch sử của XB4b. Hợp đồng đang dùng và phần XB3 cut còn mở: [XB4b_SHADOWS.md](gfx/XB4b_SHADOWS.md).
+
 Đã triển khai các mô-đun và đầu dò của items 1–6: layout/fit/policy, cache tĩnh, shader cascade, dynamic atlas T3/T2, tiếp đất và đầu dò độc lập. Game chưa import mô-đun mới. Cổng CPU tiếp đất **chưa đạt nếu 0,3 ms là trần của từng lời gọi**: mean/p99 thấp hơn ngưỡng nhưng vẫn có đỉnh vượt. Không đổi cách tính để coi batch trung bình là trần frame.
 
 Base là root phẳng `0fffa04edcdd9ebcb1480095697743c3a03adbee`, tag cục bộ `noibo`; worktree đối chứng `/work/base`. Làm một mình, không cài gói, không mạng ngoài loopback của đầu dò, không push/deploy. Bằng chứng: `/work/evidence/xb4b/`; công cụ tái lập và raw mẫu được giữ cùng kết quả. Đầu dò dùng Chromium CPU/SwiftShader, WebGL2, MSAA tắt, 512². Các kết luận trình duyệt dưới đây chỉ về composition và số đếm, không về màu, thẩm mỹ, FPS hoặc thời gian GPU.

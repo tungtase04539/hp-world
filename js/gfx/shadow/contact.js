@@ -70,12 +70,13 @@ export function collectContactCasters({scene,propsLists={},world}={}) {
   return {audit,sources,records};
 }
 
-/** One hp-kit-shadow mesh; selection scans a fixed slice only after >5 m of
+/** One hp-kit-shadow mesh; selection scans at most 32 candidates after >5 m of
  * camera movement. Selected dynamic transforms follow every frame without
  * rebuilding the list. update() uses only retained arrays and scalar scratch. */
 export function createContactShadows({profile,casters={records:[],audit:[],sources:[]},maxInstances}={}) {
   const layout=cascadeLayout(profile),id=layout.profile;
-  // PROVISIONAL (XB10/XH1): owner-proposed radius/caps, 128 candidates per slice.
+  // PROVISIONAL (XB10/XH1): owner-proposed radius/caps. Scan work is capped at
+  // 32 candidates per call; the retained heap/scan order is unchanged.
   const limits={T3:[60,256],T2:[50,192],T2M:[35,128],T1:[25,96],T0:[0,0]},[radius,cap]=limits[id];
   const capacity=Math.min(cap,maxInstances??cap);
   if(!Number.isInteger(capacity)||capacity<0)throw new RangeError('xb4b: maxInstances');
@@ -117,7 +118,7 @@ export function createContactShadows({profile,casters={records:[],audit:[],sourc
       initialized=true;busy=true;cursor=0;selected=0;origin[0]=c.x;origin[1]=c.z;refreshes++;
     }
     if(busy){
-      const end=Math.min(records.length,cursor+128);
+      const end=Math.min(records.length,cursor+32);
       for(;cursor<end;cursor++){
         read(records[cursor]);visited++;const x=sample[0],z=sample[2],alpha=sample[7],d=(x-origin[0])**2+(z-origin[1])**2;
         if(d>radius*radius||alpha===0)continue;
