@@ -2130,6 +2130,11 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     tiếp nối "c" làm G16c trông như biến thể ⇒ G16c gộp một mình là mở G21; nay báo, deps.json ghi rõ G16a–d. Xếp lại việc hộp:
     `phaseD/box/requeue.sh <vps|vps2> <jobbase…>` (đổi .done/.rc/.log hai phía thành .failed-*, .sent → .job, ghi REQUEUED). Phần chặn thật còn
     lại (hợp đồng nền G0 cho G2/G8, sổ cái nội thất G7, bộ mã hoá basis X0e, đi bộ E1a) giao workflow viết hướng giải quyết.
+31. **Sàn bộ nhớ 6g hết đủ khi repo lớn lên** (06/11 09:20): G16a/G6a/G14 gộp thêm `assets/v2/` ⇒ /work của hộp 1026 MB ⇒ `--assets lite --deps`
+    cần 6146 MB > 6144 ⇒ G4b, G6c, G16c, G16d, G5fFU rc=2 ngay khi mở hộp (không tốn tiền, bộ đánh thức bắt rc=2 sau 10 phút). Sửa: sàn
+    `MEM_FLOOR_MB = 6656` trong `phaseD/specq.mjs` (chừa ~500 MB cho repo lớn dần) + test; `phaseD/box/memfloor.mjs` (laptop) và
+    `memfloor_vps.sh` (hai VPS) nâng mọi việc chưa chạy; RULES_SPEC ghi 6656m. Quét cả loại: việc chỉ lite (cần ≈ /work + 4 GB) và chỉ deps
+    (≈ /work + 3 GB) đều còn dư. Khi repo vượt ~1,5 GB /work: nâng sàn lần nữa (box_codex báo rõ số MB cần trong log rc=2).
 
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
