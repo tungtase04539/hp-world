@@ -11963,3 +11963,11 @@ STATUS: PARTIAL
 - Test có thể tiêm `features` (kể cả [] để bỏ discovery) hoặc `featuresDir` (path/file URL). Lỗi register bọc cause, nhả bus để lần đăng ký sau hoạt động.
 - `assertShopLots` thay ghim lots rỗng bằng schema/ID/kind/zone/count/ownership; schema vẫn chỉ id/kind/zone. Nguồn trần tiền nghề chung và mẫu quest phố ở hai dòng JOB_DAILY_CAP trong docs/v2/CONTRACTS.md; quest3 chỉ thêm shop4_counter vào SQL.
 - Kiểm: `node --test tests/v2/g0c_features.test.mjs tests/v2/g0c_shop_lots.test.mjs`; `cd server && node --test --test-concurrency=1 test/v2_features.test.js test/v2_g0b_hooks.test.js test/g18_story.test.js`. Báo cáo: docs/G0c_REPORT.md.
+## E4 (2026-11-06)
+
+- Tham chiếu CPU: CD8 86a1055e qua /work/attach/E4-in/cd8, so với BASE snapshot trong hộp. Lô BASE↔CD8 pooled: TIER1 -13.10096 %; TIER2 -28.78738 %; giữ mọi cặp AB/BA. Xem docs/E4_REPORT.md và evidence e4.
+- tools/qa/e4/cpu_pairs.mjs --before <root> --after <root> --tiers 1,2 --pairs 8,8 --frames 24000 --out <dir>: chạy nối tiếp, tiếp tục cặp đã đủ raw hợp lệ; từ chối khi có traffic runner hoặc node --test khác.
+- tools/qa/e4/state_hash.mjs --a <root> --b <root> --tiers 1,2 --seeds 1,2,3 --frames 3600 --out <file>: so hash vật lý bằng runner CD9 nguyên trạng.
+- tools/qa/e4/report.mjs --evidence /work/evidence/e4 --out docs/E4_REPORT.md: sinh số liệu từ evidence; --knowledge KNOWLEDGE.md chỉ nối mục mới một lần.
+- BASE đạt toàn bộ cổng G1–G3 của lô quyết định. Giữ nguyên toàn bộ js/; không mở bước profile hoặc cắt chi phí trình bày. Các phép chứng minh hash/instance và lô final bổ sung không áp dụng cho nhánh 3a.
+- tools/qa/traffic_cd9_* stay flat; index in tools/qa/cd9/README.md.
