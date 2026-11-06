@@ -2198,6 +2198,15 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     `^NOIBO_MERGED <cha> ` (thử 2 ca: không luật ⇒ đổi, có luật ⇒ giữ); lời nhắc advreview bắt buộc dòng WAIT_LOG đó cho việc FU.
     G16dFU: Codex hết giờ (exit 124, `--timeout-min 90` chép từ việc gốc) ⇒ 135 USD không ra commit ⇒ xếp lại 180 phút; có 23 lượt hộp từng
     kết thúc exit 124 — đáng đo trong buổi rút kinh nghiệm (hết giờ có commit dở không, nên nâng mặc định không).
+42. **Ba chỗ kẹt lộ ra khi gỡ G5g** (06/11 15:40): (a) KHOÁ CHẾT do chính Claude: luật `X0dFU ← X0d`, `G7FFU ← G7F` (#37, #41) gặp cổng FU
+    của depsd — cổng giữ việc phụ thuộc X0d tới khi X0dFU gộp, mà việc đó CHÍNH LÀ X0dFU ⇒ "DEPS_WAIT_FU X0dFU: chờ X0dFU gộp" 1,5 giờ. Sửa
+    depsd: bỏ chính việc đang xét (và chuỗi FU của nó) khỏi cổng FU; cả hai mở khoá ngay. Bài học: thêm luật deps cho việc FU phải nghĩ tới cổng
+    FU (nguyên tắc 3: thử luật mới trên dữ liệu thật — đọc DEPS_WAIT_FU sau khi thêm). (b) G5d chỉ gộp BÁO CÁO NO-GO (thiếu trường `order`
+    ở drop/tie của G5a), bộ soát ghi FU_NONBLOCKING + FOLLOWUP "cần G5a-FU rồi giao lại G5d" nhưng không ai xếp ⇒ G5g không bao giờ có mã G5d.
+    Gỡ: việc host G5aO (x20) + G5dB (chạy lại G5d dưới tag mới, đặc tả tự đủ — hộp chỉ nhận tệp task của nó) ; G5g phụ thuộc G5dB. Chặn: luật
+    REPORT-ONLY trong advreview (gói không giao mã ⇒ không FU_NONBLOCKING, ghi `REDO_NEEDED <tag> <điều kiện>`; bộ đánh thức bắt). (c) XB10aFU×4F
+    chết rc=2 lúc 09:45 (sàn bộ nhớ) mà không ai xếp lại, dù XB10b chờ nó (không FU_NONBLOCKING) ⇒ xếp lại. Gói G2d (móc chính sách nhận việc
+    trong giao dịch + ctx tin cậy) và G9r (chi phí vận hành đội xe) từ workflow wf_f64cdf44 đã xếp: G2d, G9r → G5e → G5g; G5aO → G5dB → G5g.
 
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
