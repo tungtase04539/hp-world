@@ -30,7 +30,7 @@
 .so16-grid-space{grid-column:1/-1;min-height:0;pointer-events:none}.so16-grid-space:empty{line-height:0;margin:0}
 .so16 button.so16-entry{padding:0;min-width:0;width:100%;border:0;border-radius:16px;background:transparent;text-align:left;cursor:pointer;color:inherit;font:inherit}
 .so16-entry strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;line-height:16px;min-height:32px;margin-top:4px}
-.so16-entry small{display:block;font-size:10px;line-height:13px;margin-top:3px}
+.so16-entry small{display:block;font-size:11px;line-height:16px;padding-top:2px;margin-top:3px}
 .so16-art,.so16-silhouette{position:relative;aspect-ratio:1;border-radius:16px;overflow:hidden;width:100%;background:var(--fill-quiet,#eee8dc)}
 .so16-silhouette{display:flex;align-items:center;justify-content:center;color:var(--ink-2,#665b50)}
 .so16-art>img{width:100%;height:100%;object-fit:cover;display:block}
@@ -49,7 +49,7 @@
 .so16-scale{font:600 16px/1.5 var(--font-numeric,"Saira Condensed",sans-serif)}
 .so16-reward{padding:10px 12px;border-radius:12px;background:var(--teal-soft,#e1efea);color:var(--ink,#352f29)}
 .so16-welcome,.so16-empty{padding:24px 16px;border:1px dashed var(--line,#d9d1bf);border-radius:16px;min-height:120px}
-.so16-album-tabs{display:flex;gap:6px}.so16-album-tabs button{flex:1;min-width:0;min-height:44px;padding:8px;font-size:13px}
+.so16-album-tabs{display:flex;gap:6px}.so16-album-tabs button{flex:1;min-width:0;min-height:44px;padding:8px;font-size:13px;white-space:nowrap}
 .so16-capacity{font-variant-numeric:tabular-nums}.so16-album-body{min-width:0}
 .so16-album-tile{position:relative;display:block;padding:0;min-width:0;width:100%;aspect-ratio:1;border:0;background:transparent;color:inherit}
 .so16-photo-frame{width:100%;height:100%;min-width:0;aspect-ratio:1;background:transparent}
