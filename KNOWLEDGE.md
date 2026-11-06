@@ -11792,3 +11792,12 @@ STATUS: PARTIAL
 - Water BFS qua gpulock đạt5/5, exit0 trên snapshot hộp `e343a441`. Stock `tools/diag.mjs` trên noibo sau gộp là **host-only**: hộp không có thiết bị GPU thật và không có ref noibo sau gộp để đối chứng. Giữ kết quả full client/server cũ là lịch sử; FU chỉ chạy bộ test G5f. Chi tiết lệnh host và giới hạn ở báo cáo, bằng chứng `/work/evidence/g5ffu/`.
 - Chuyển G5b/I1 bổ sung `l.warm=#FFD9A0`; hiện vẫn fallback `v.lamp_head=#F2F0E6`. FU không sửa builder/API, dữ liệu màu hay master `ferry_bow_eye.svg`; hash builder và SVG được đối chiếu nguyên byte với BASE.
 - Sau khi helper đã đóng, chạy launcher cục bộ thật qua gpulock với `--launcher local --software` cũng exit0/pass=true,19 view,0JS/shader/request/GLB lỗi, entry startBtn (fallback khi mpSolo không hiện). Nhánh này không gọi helper hộp; hardwareProof=false. Bằng chứng `local_shots/summary.json` và `local_shooter.log/.exit`; chưa coi đó là lượt phần cứng trên host.
+
+## E4 (2026-11-06)
+
+- Tham chiếu CPU: CD8 86a1055e qua /work/attach/E4-in/cd8, so với BASE snapshot trong hộp. Lô BASE↔CD8 pooled: TIER1 -13.10096 %; TIER2 -28.78738 %; giữ mọi cặp AB/BA. Xem docs/E4_REPORT.md và evidence e4.
+- tools/qa/e4/cpu_pairs.mjs --before <root> --after <root> --tiers 1,2 --pairs 8,8 --frames 24000 --out <dir>: chạy nối tiếp, tiếp tục cặp đã đủ raw hợp lệ; từ chối khi có traffic runner hoặc node --test khác.
+- tools/qa/e4/state_hash.mjs --a <root> --b <root> --tiers 1,2 --seeds 1,2,3 --frames 3600 --out <file>: so hash vật lý bằng runner CD9 nguyên trạng.
+- tools/qa/e4/report.mjs --evidence /work/evidence/e4 --out docs/E4_REPORT.md: sinh số liệu từ evidence; --knowledge KNOWLEDGE.md chỉ nối mục mới một lần.
+- BASE đạt toàn bộ cổng G1–G3 của lô quyết định. Giữ nguyên toàn bộ js/; không mở bước profile hoặc cắt chi phí trình bày. Các phép chứng minh hash/instance và lô final bổ sung không áp dụng cho nhánh 3a.
+- tools/qa/traffic_cd9_* stay flat; index in tools/qa/cd9/README.md.
