@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import http from 'node:http';
 import {fileURLToPath} from 'node:url';
+import {execFileSync} from 'node:child_process';
 import {PW_URL} from '../../tools/qa/pw.mjs';
 import {envSkip} from '../helpers/env_gate.mjs';
 import {cupsViewModel,strongestViewModel,cupsFetcher} from '../../js/v2/cups_tab.js';
@@ -12,6 +13,7 @@ import {cupWeek} from '../../js/shared/v2/cups/rules.js';
 import {clubItemLabel} from '../../js/club_pending.js';
 const at=Date.parse('2026-11-02T11:00:00Z');
 function response(){const w=cupWeek(WEEKLY_CUPS,at);return {...w,serverAt:at,current:{...w.current,jobId:'banh_da_cua',available:true},
+  days:w.days.map(d=>d.kind==='job'?{...d,jobId:'banh_da_cua'}:d),
   me:{googleLinked:false,club:{id:'club-a',name:'Bến Sông'},entries:[{kind:'job',division:'skilled',score:1.21,place:null}],team:null,chessDivision:'skilled'},
   standings:{job:{skilled:[]}},clubPos:{job:{rank:4,count:37}},chess:[{division:'skilled',tournamentId:'8e889d46-00c2-48c0-b2ce-f25dc6ea9115',state:'registration'}],
   lastWeek:[{kind:'fishing',club:{name:'Bến Sông'},rank:1,value:18400}],rewards:{kinds:['decoration','title','club_points']},
@@ -22,12 +24,110 @@ test('cup and strongest models are pure, localized, data-led and contain no fina
  const api=response(),before=JSON.stringify(api),vm=cupsViewModel(api,{lang:'vi',nowMs:at});scan(vm);scan(strongestViewModel(api,{lang:'vi'}));
  assert.equal(vm.current.title,'Thi nghề: Bánh đa cua');assert.equal(vm.current.best,'1,21');assert.equal(vm.current.division,'Bảng Thạo nghề');
  assert.equal(vm.current.position,'Hội bạn đang thứ 4 / 37');assert.equal(vm.days.filter(d=>d.today).length,1);assert.match(vm.lastWeek[0],/18,4 kg/);
+ assert.deepEqual(vm.days.map(d=>d.short),['Nấu','Nấu','Cá','Cá','Cờ','Cờ','Giao']);assert.equal(vm.days[6].title,'Tiếp sức giao hàng');
  assert.equal(strongestViewModel(api,{lang:'vi'}).formTitle,`Phong độ ${BOARDS.find(r=>r.id==='strongest_club').formWeeks} tuần`);
  assert.equal(cupsViewModel(api,{lang:'en',nowMs:at}).current.best,'1.21');assert.equal(JSON.stringify(api),before);
  assert.ok(Object.isFrozen(vm.current));assert.ok(Object.isFrozen(vm.days));scan(cupsViewModel({}));
  for(const kind of ['job','fishing','chess','delivery_relay'])for(const n of [1,2,3]){
   assert.match(clubItemLabel(`cup-${kind}-${n}-title`),new RegExp('Hạng '+n));assert.match(clubItemLabel(`cup-${kind}-${n}-title`,true),new RegExp('Place '+n));
  }
+});
+
+test('G17bF DOM: 390/1280 px, readable controls, named relay teams and flag-off parity',async t=>{
+ const chrome=process.env.CHROME_PATH||(process.platform==='win32'?'C:/Program Files/Google/Chrome/Application/chrome.exe':'/usr/bin/chromium');
+ const reason=envSkip('G17bF DOM',{missing:fs.existsSync(chrome)?[]:['Chromium executable'],owner:'I1',hint:'Set CHROME_PATH to an installed Chromium browser.'});if(reason){t.skip(reason);return;}
+ const root=fileURLToPath(new URL('../../',import.meta.url)),evidence=process.env.G17BF_EVIDENCE,baseRef=process.env.G17BF_BASE;
+ const baseline=baseRef?execFileSync('git',['show',`${baseRef}:js/club_app.js`],{cwd:root,encoding:'utf8'}):null;
+ if(baseline){
+  const candidate=fs.readFileSync(path.join(root,'js/club_app.js'),'utf8');
+  assert.equal(candidate.replace(/\n if\(cupsEnabled\)\{\n[^]*?\n \}/,''),baseline,'only the enabled branch changes the legacy app source');
+  assert.equal(fs.readFileSync(path.join(root,'css/club.css'),'utf8'),execFileSync('git',['show',`${baseRef}:css/club.css`],{cwd:root,encoding:'utf8'}));
+ }
+ const errors=[],failed=[],requests=[],metrics=[];
+ const types={'.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.woff2':'font/woff2'};
+ const server=http.createServer((req,res)=>{
+  const pathname=new URL(req.url,'http://localhost').pathname;
+  if(pathname==='/'){res.writeHead(200,{'content-type':'text/html; charset=utf-8'}).end(`<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/css/ui3/tokens.css"><link rel="stylesheet" href="/css/ui3/fonts.css"><style>body{margin:0;background:var(--bg)}#phone{width:min(100%,680px);margin:auto}#app{max-height:none}</style><script type="importmap">{"imports":{"three":"/lib/three.module.js","three/addons/":"/lib/jsm/"}}</script><main id="phone"><section id="app"></section></main></html>`);return;}
+  if(pathname==='/js/g17bf_base_club_app.js'&&baseline){res.writeHead(200,{'content-type':'text/javascript'}).end(baseline);return;}
+  if(pathname==='/favicon.ico'){res.writeHead(204).end();return;}
+  try{const file=path.join(root,pathname);res.writeHead(200,{'content-type':types[path.extname(file)]||'application/octet-stream'}).end(fs.readFileSync(file));}catch{res.writeHead(404).end();}
+ });
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));let browser;
+ if(evidence)fs.mkdirSync(evidence,{recursive:true});
+ try{
+  const {chromium}=await import(PW_URL);browser=await chromium.launch({executablePath:chrome,headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--disable-webgl']});
+  const context=await browser.newContext({serviceWorkers:'block'}),page=await context.newPage();
+  page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>requests.push(new URL(r.url()).pathname));page.on('requestfailed',r=>failed.push(r.url()));page.on('response',r=>{if(r.status()>=400)failed.push(`${r.status()} ${r.url()}`);});
+  await page.goto(`http://127.0.0.1:${server.address().port}`);
+  await page.evaluate(async hasBaseline=>{
+   window.mountCandidate=(await import('/js/club_app.js')).mountClub;
+   if(hasBaseline)window.mountBase=(await import('/js/g17bf_base_club_app.js')).mountClub;
+   const badge={part:'flower',color:'#168b88'};
+   window.clubState={ok:true,accountId:'a',member:{club_id:'club-a',account_id:'a',role:'member'},clubs:[{id:'club-a',name:'Bến Sông',level:1,badge}],members:[],headquarters:[],invitations:[],loadout:[],items:[],events:[],requests:[],log:[],trophies:[],tournaments:[],ranking:[{name:'Mùa cũ',badge,score:12}],season:1,weekly:{progress:0,target:20},serverAt:0};
+   window.calls=[];window.ctx={lang:'vi',shell:{},game:{v2:{getV2Enabled:()=>false}},openApp(){},net:{club:async()=>structuredClone(clubState),cups:async(path='',body)=>{calls.push({path,body});return body?{ok:true}:structuredClone(window.api);}}};
+   window.show=({api,on=true,tab='cups',base=false})=>{window.dispose?.();window.api=api;clubState.serverAt=api.serverAt;ctx.game.v2.getV2Enabled=()=>on;window.dispose=(base?mountBase:mountCandidate)(document.getElementById('app'),ctx,{tab});};
+  },!!baseline);
+  const render=async(api,{on=true,tab='cups',base=false}={})=>{
+   await page.evaluate(options=>show(options),{api,on,tab,base});
+   await page.waitForSelector(on?(tab==='ranking'?'.v2-cups-ranking':'.v2-cups-current'):'[data-app-tabs=club]');
+   await page.locator('.club-more').evaluate(e=>{e.open=true;});await page.evaluate(()=>document.fonts.ready);
+   await page.waitForFunction(()=>getComputedStyle(document.querySelector('.club-identity')).display==='flex');
+  };
+  const snapshot=()=>page.locator('#app').evaluate(root=>({html:root.outerHTML,styles:[root,...root.querySelectorAll('*')].map(e=>{const s=getComputedStyle(e),r=e.getBoundingClientRect();return {tag:e.tagName,x:r.x,y:r.y,width:r.width,height:r.height,color:s.color,background:s.backgroundColor,display:s.display,font:s.font,padding:s.padding,margin:s.margin,wrap:s.overflowWrap};})}));
+  const shot=async name=>{if(evidence){await page.evaluate(()=>window.scrollTo(0,0));await page.screenshot({path:path.join(evidence,name+'.png'),fullPage:true,animations:'disabled'});}};
+  const measure=()=>page.evaluate(()=>{
+   const rect=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,right:r.right,bottom:r.bottom,width:r.width,height:r.height};};
+   const rgb=s=>{const values=s.match(/[\d.]+/g)?.map(Number)||[0,0,0,0];return [...values.slice(0,3),values[3]??1];};
+   const over=(a,b)=>a.slice(0,3).map((c,i)=>c*a[3]+b[i]*(1-a[3]));
+   const luminance=a=>a.map(v=>v/255).map(v=>v<=0.04045?v/12.92:((v+0.055)/1.055)**2.4).reduce((sum,v,i)=>sum+v*[0.2126,0.7152,0.0722][i],0);
+   const contrast=e=>{let bg=[255,255,255],ancestors=[];for(let n=e;n;n=n.parentElement)ancestors.push(n);for(const n of ancestors.reverse())bg=over(rgb(getComputedStyle(n).backgroundColor),bg);const a=luminance(over(rgb(getComputedStyle(e).color),bg)),b=luminance(bg);return (Math.max(a,b)+0.05)/(Math.min(a,b)+0.05);};
+   const line=e=>{const range=document.createRange();range.selectNodeContents(e);const s=getComputedStyle(e);return {text:e.textContent,client:e.clientWidth,scroll:e.scrollWidth,wrap:s.overflowWrap,whiteSpace:s.whiteSpace,lines:new Set([...range.getClientRects()].map(r=>r.y)).size};};
+   const gate=document.querySelector('.v2-cups-gate'),cta=document.querySelector('.v2-cups-current .primary');
+   return {pills:[...document.querySelectorAll('.club-actions button,.u3-app-tabs button')].map(line),
+    primary:[...document.querySelectorAll('.v2-cups .primary')].map(e=>{const s=getComputedStyle(e),p=getComputedStyle(e.parentElement);return {text:e.textContent,classes:e.className,...rect(e),innerWidth:e.parentElement.clientWidth-parseFloat(p.paddingLeft)-parseFloat(p.paddingRight)};}),
+    disabled:[...document.querySelectorAll('.v2-cups button:disabled')].map(e=>({text:e.textContent,contrast:contrast(e),opacity:getComputedStyle(e).opacity})),
+    week:[...document.querySelectorAll('.v2-cups-week li')].map(e=>({label:e.getAttribute('aria-label'),today:e.getAttribute('aria-current')==='date',background:getComputedStyle(e).backgroundColor,border:getComputedStyle(e).borderBottomWidth,lines:[...e.children].map(line)})),
+    rankings:[...document.querySelectorAll('.v2-cups-ranking li')].map(e=>({text:e.textContent,display:getComputedStyle(e).display,marker:getComputedStyle(e).listStyleType,rank:e.querySelector('.v2-cups-rank').textContent,name:e.querySelector('.v2-cups-name').textContent,value:rect(e.querySelector('.v2-cups-value')),numerals:getComputedStyle(e.querySelector('.v2-cups-value')).fontVariantNumeric,row:rect(e)})),
+    gateAbove:!!(gate&&cta&&gate.getBoundingClientRect().bottom<=cta.getBoundingClientRect().top),
+    sizes:Object.fromEntries(['best','position','countdown'].map(key=>{const e=document.querySelector('.v2-cups-'+key);return [key,e?parseFloat(getComputedStyle(e).fontSize):null];})),
+    chips:[...document.querySelectorAll('.v2-cups-chip')].map(e=>({tag:e.tagName,background:getComputedStyle(e).backgroundColor,border:getComputedStyle(e).borderWidth,height:rect(e).height})),
+    overflow:document.documentElement.scrollWidth>innerWidth,cards:[...document.querySelectorAll('.v2-cups article')].map(e=>e.textContent)};
+  });
+  const record=async(name)=>{const data=await measure();metrics.push({name,...data});if(evidence)fs.writeFileSync(path.join(evidence,'dom-metrics.json'),JSON.stringify(metrics,null,2));return data;};
+  const checkPills=m=>{assert.equal(m.overflow,false);for(const p of m.pills){assert.ok(p.client>0);assert.ok(p.scroll<=p.client,`${p.text}: ${p.scroll}>${p.client}`);assert.notEqual(p.wrap,'anywhere');assert.equal(p.whiteSpace,'nowrap');assert.equal(p.lines,1,p.text);}};
+  const checkControls=m=>{assert.ok(m.primary.length);for(const c of m.primary){assert.match(c.classes,/pc-btn/);assert.ok(c.height>=44,c.text);assert.ok(Math.abs(c.width-c.innerWidth)<=1,c.text);}for(const c of m.disabled){assert.ok(c.contrast>=4.5,`${c.text}: ${c.contrast}`);assert.equal(c.opacity,'1');}for(const text of m.cards)assert.doesNotMatch(text,/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/i);};
+  for(const width of [390,1280])for(const theme of ['day','night'])await t.test(`${width} px ${theme}`,async()=>{
+   await page.setViewportSize({width,height:800});await page.evaluate(theme=>document.documentElement.dataset.theme=theme,theme);
+   const suffix=`${width===390?'phone':'desktop'}-${theme}`,api=response();
+   const named=(id,name,clubId='club-a')=>({id,clubId,creatorId:name,creatorName:name,members:[{accountId:name,ord:0,name}]});
+   api.openTeams=[named('8e889d46-00c2-48c0-b2ce-f25dc6ea9115','Lan'),named('8e889d46-00c2-48c0-b2ce-f25dc6ea9116','Bình'),named('8e889d46-00c2-48c0-b2ce-f25dc6ea9117','Hội khác','club-b')];
+   await render(api,{on:false,tab:'home',base:!!baseline});const off=await snapshot();
+   if(!metrics.length){assert.equal(requests.some(p=>p.endsWith('/cups.css')||p.endsWith('/cups_tab.js')),false,'flag off never loads cups');}
+   await render(api,{on:false,tab:'home'});assert.deepEqual(await snapshot(),off);assert.equal(await page.locator('.club-cups-enabled').count(),0);
+   await render(api);let m=await record(`weekly-${suffix}`);checkPills(m);checkControls(m);assert.ok(m.disabled.length);assert.ok(m.gateAbove);assert.ok(m.sizes.best>=28);assert.ok(m.sizes.position>=22);assert.ok(m.sizes.countdown>=18);
+   assert.deepEqual(m.week.map(d=>d.lines[1].text),['Nấu','Nấu','Cá','Cá','Cờ','Cờ','Giao']);assert.match(m.week[6].label,/Tiếp sức giao hàng/);
+   for(const day of m.week)for(const part of day.lines){assert.equal(part.lines,1);assert.ok(part.scroll<=part.client,part.text);}
+   const today=m.week.find(d=>d.today);assert.notEqual(today.background,'rgba(0, 0, 0, 0)');assert.equal(today.border,'0px');assert.equal(today.lines[2].text,'Hôm nay');
+   assert.ok(m.chips.every(c=>c.tag==='SPAN'&&c.border==='0px'&&c.height<44&&c.background!=='rgba(0, 0, 0, 0)'));
+   await page.locator('.v2-cups-current button').hover({force:true});checkControls(await record(`disabled-hover-${suffix}`));await shot(`weekly-${suffix}`);
+   api.strongest.allTime.push({rank:2,clubId:'club-b',name:'Cầu Cảng',value:65},{rank:12,clubId:'club-c',name:'Hội Phố Biển',value:9});
+   await render(api,{tab:'ranking'});m=await record(`ranking-${suffix}`);checkPills(m);assert.equal(m.rankings.length,4);
+   for(const r of m.rankings){assert.equal(r.marker,'none');assert.equal(r.display,'flex');assert.ok(!r.rank.includes('.'));assert.doesNotMatch(r.text,/^\d+\.\s*\d+\./);assert.match(r.numerals,/tabular-nums/);assert.ok(Math.abs(r.value.right-r.row.right)<=1);}
+   await shot(`ranking-${suffix}`);
+   api.me.googleLinked=true;await render(api);await page.waitForSelector('.v2-cups-teams');
+   assert.deepEqual(await page.locator('.v2-cups-teams button').allTextContents(),['Vào đội của Lan','Vào đội của Bình']);assert.equal(await page.locator('.v2-cups-relay input').count(),0);
+   checkControls(await record(`teams-${suffix}`));await shot(`teams-${suffix}`);
+   await page.getByRole('button',{name:'Vào đội của Lan',exact:true}).click();await page.waitForFunction(()=>calls.some(c=>c.path==='/relay/join'&&c.body.teamId==='8e889d46-00c2-48c0-b2ce-f25dc6ea9115'));
+   const sunday=at+6*86400000,week=cupWeek(WEEKLY_CUPS,sunday);Object.assign(api,week,{serverAt:sunday,current:{...week.current,available:true}});
+   api.me.team={...api.openTeams[0],isCreator:true,startedAt:null,members:[{accountId:'Lan',ord:0,name:'Lan'},{accountId:'a',ord:1,name:'An'}]};
+   await render(api);m=await record(`relay-${suffix}`);checkPills(m);checkControls(m);assert.equal(m.primary.some(c=>c.text==='Bắt đầu tiếp sức'),true);
+   assert.equal(await page.locator('.v2-cups-relay h3').innerText(),'Đội của Lan');assert.deepEqual(await page.locator('.v2-cups-roster li').allTextContents(),['Lan','An']);
+   assert.match(await page.locator('.v2-cups-current h3').innerText(),/Tiếp sức giao hàng/);await shot(`relay-${suffix}`);
+   api.me.googleLinked=false;await render(api);checkControls(await record(`relay-disabled-${suffix}`));assert.equal(await page.getByRole('button',{name:'Bắt đầu tiếp sức',exact:true}).isDisabled(),true);
+   await render(response(),{on:false,tab:'home'});assert.deepEqual(await snapshot(),off,'flag off stays identical after cups CSS has loaded');await shot(`flag-off-${suffix}`);
+  });
+  assert.deepEqual(errors,[]);assert.deepEqual(failed,[]);t.diagnostic(`flag-off baseline: ${baseRef||'same session'}; ${metrics.length} DOM measurements; no WebGL`);
+ }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));if(evidence)fs.writeFileSync(path.join(evidence,'browser-errors.json'),JSON.stringify({errors,failed},null,2));}
 });
 
 test('authenticated cup fetch follows the G2 injected-session boundary and refuses stale accounts',async()=>{
@@ -92,10 +192,13 @@ test('one DOM-only page: flag off stays identical; enabled cups, ranking, gates,
   await page.waitForFunction(()=>calls.some(c=>c.club?.kind==='tournament_register'));
   await page.waitForSelector('button[data-page=cups]');await page.click('button[data-page=cups]');
   await page.getByRole('button',{name:'Lập đội',exact:true}).click();await page.waitForFunction(()=>calls.some(c=>c.path==='/relay/create'));
-  const team=page.getByRole('textbox',{name:'Mã đội tiếp sức'});await team.fill('8e889d46-00c2-48c0-b2ce-f25dc6ea9115');
-  await page.evaluate(async()=>{for(const fn of polls)fn();await new Promise(r=>setTimeout(r,40));});assert.equal(await page.getByRole('textbox',{name:'Mã đội tiếp sức'}).inputValue(),'8e889d46-00c2-48c0-b2ce-f25dc6ea9115');
-  await page.getByRole('button',{name:'Vào đội',exact:true}).click();await page.waitForFunction(()=>calls.some(c=>c.path==='/relay/join'));
-  await page.evaluate(async()=>{api.current={kind:'delivery_relay',windowStartMs:api.serverAt-1000,windowEndMs:api.serverAt+3600000,available:true};api.me.team={id:'8e889d46-00c2-48c0-b2ce-f25dc6ea9115',creatorId:'a',isCreator:true,startedAt:null,members:[{accountId:'a',ord:0},{accountId:'b',ord:1}]};for(const fn of polls)fn();await new Promise(r=>setTimeout(r,40));});
+  await page.evaluate(async()=>{api.openTeams=[{id:'8e889d46-00c2-48c0-b2ce-f25dc6ea9115',clubId:'club-a',creatorId:'b',creatorName:'Lan',members:[{accountId:'b',ord:0,name:'Lan'}]}];for(const fn of polls)fn();await new Promise(r=>setTimeout(r,40));});
+  const team=page.getByRole('button',{name:'Vào đội của Lan',exact:true});await team.waitFor();
+  await page.evaluate(async()=>{for(const fn of polls)fn();await new Promise(r=>setTimeout(r,40));});assert.equal(await team.count(),1,'open team survives polling without an ID draft');
+  await team.click();await page.waitForFunction(()=>calls.some(c=>c.path==='/relay/join'));
+  assert.equal((await page.evaluate(()=>calls.find(c=>c.path==='/relay/join'))).body.teamId,'8e889d46-00c2-48c0-b2ce-f25dc6ea9115');
+  await page.evaluate(async()=>{api.current={kind:'delivery_relay',windowStartMs:api.serverAt-1000,windowEndMs:api.serverAt+3600000,available:true};api.me.team={id:'8e889d46-00c2-48c0-b2ce-f25dc6ea9115',creatorId:'a',creatorName:'An',isCreator:true,startedAt:null,members:[{accountId:'a',ord:0,name:'An'},{accountId:'b',ord:1,name:'Lan'}]};for(const fn of polls)fn();await new Promise(r=>setTimeout(r,40));});
+  assert.match(await page.locator('.v2-cups-relay').innerText(),/Đội của An/);assert.doesNotMatch(await page.locator('.v2-cups-relay').innerText(),/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}|Thành viên/i);
   await page.getByRole('button',{name:'Bắt đầu tiếp sức',exact:true}).click();await page.waitForFunction(()=>calls.some(c=>c.path==='/relay/start'));await page.waitForFunction(()=>opened.filter(a=>a[0]==='jobs4').length>=2);
   await page.evaluate(async()=>{api.current={kind:'fishing',windowEndMs:api.serverAt+3600000,available:false};for(const fn of polls)fn();await new Promise(r=>setTimeout(r,40));});
   assert.match(await page.locator('.v2-cups-current').innerText(),/Sắp mở/);assert.equal(await page.locator('.v2-cups-current button').count(),0);

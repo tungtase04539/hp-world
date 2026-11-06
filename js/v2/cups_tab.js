@@ -4,6 +4,7 @@ import {vnWeekday} from '../shared/v2/clock.js';
 
 const KINDS = freezeData({job:{vi:'Thi nghề',en:'Job contest'},fishing:{vi:'Câu cá',en:'Fishing'},chess:{vi:'Cờ tướng',en:'Xiangqi'},delivery_relay:{vi:'Tiếp sức giao hàng',en:'Delivery relay'}});
 const JOBS = freezeData({banh_da_cua:{vi:'Bánh đa cua',en:'Crab noodle soup'},giao_hang:{vi:'Giao hàng',en:'Delivery'},chup_anh:{vi:'Chụp ảnh',en:'Photography'},lai_cau:{vi:'Lái cẩu',en:'Crane operation'}});
+const SHORT = freezeData({job:{vi:'Nghề',en:'Job'},banh_da_cua:{vi:'Nấu',en:'Cook'},giao_hang:{vi:'Giao',en:'Run'},chup_anh:{vi:'Ảnh',en:'Photo'},lai_cau:{vi:'Cẩu',en:'Crane'},fishing:{vi:'Cá',en:'Fish'},chess:{vi:'Cờ',en:'Chess'},delivery_relay:{vi:'Giao',en:'Relay'}});
 const TEXT = freezeData({
   weekly:{vi:'Giải tuần',en:'Weekly cups'},today:{vi:'Hôm nay',en:'Today'},
   unavailable:{vi:'Sắp mở',en:'Coming soon'},load:{vi:'Đang tải giải tuần…',en:'Loading weekly cups…'},
@@ -19,7 +20,8 @@ const TEXT = freezeData({
   onlineTitle:{vi:'Chơi cùng bạn bè ở bản online',en:'Play with friends online'},
   onlineBody:{vi:'Bảng này chỉ có khi chơi trực tuyến. Tiến độ của bạn ở bản này vẫn được giữ trên máy.',en:'This board is online only. Your progress in this version stays on this device.'},
   strongest:{vi:'Hội mạnh nhất',en:'Strongest clubs'},neverReset:{vi:'Không bao giờ xoá điểm',en:'Points never reset'},
-  create:{vi:'Lập đội',en:'Create team'},join:{vi:'Vào đội',en:'Join team'},start:{vi:'Bắt đầu tiếp sức',en:'Start relay'},teamId:{vi:'Mã đội tiếp sức',en:'Relay team ID'},
+  create:{vi:'Lập đội',en:'Create team'},start:{vi:'Bắt đầu tiếp sức',en:'Start relay'},
+  noTeams:{vi:'Chưa có đội đang mở trong Hội.',en:'There are no open teams in your club.'},namesPending:{vi:'Chưa tải được tên người chơi.',en:'Player names are not available yet.'},
   team:{vi:'Đội tiếp sức',en:'Relay team'},started:{vi:'Đã bắt đầu',en:'Started'},waiting:{vi:'Chờ bắt đầu',en:'Waiting to start'},
 });
 const text = (key,lang)=>TEXT[key]?.[lang] ?? key;
@@ -39,13 +41,14 @@ export const cupsViewModel = Object.freeze((api = {},{lang='vi',nowMs}={})=>{
   const end=numeric(current.windowEndMs),hours=end===null?0:Math.max(0,Math.ceil((end-at)/3600000)),days=Math.floor(hours/24),remainder=hours%24;
   const remaining=end===null?'':hours===0?text('closed',lang):lang==='en'?`${days} days ${remainder} real hours left`:`Còn ${days} ngày ${remainder} giờ thật`;
   const pos=api.clubPos?.[kind],chess=api.chess?.find(c=>c.division===me.chessDivision),chessEnd=numeric(api.windows?.chess?.startMs);
-  const daysModel=(api.days ?? []).map(d=>({day:d.vnWeekday,kind:d.kind,label:lang==='en'?['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.vnWeekday]:d.vnWeekday===0?'CN':`T${d.vnWeekday+1}`,today:d.vnWeekday===vnWeekday(at),title:label(d.kind,lang)}));
-  const team=me.team ? {id:me.team.id,creatorId:me.team.creatorId,isCreator:me.team.isCreator===true,division:me.team.division,started:!!me.team.startedAt,members:(me.team.members ?? []).map(m=>({accountId:m.accountId,ord:m.ord,name:m.name ?? ''})),score:scoreLabel('delivery_relay',numeric(me.team.score),lang)} : null;
+  const daysModel=(api.days ?? []).map(d=>({day:d.vnWeekday,kind:d.kind,label:lang==='en'?['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.vnWeekday]:d.vnWeekday===0?'CN':`T${d.vnWeekday+1}`,today:d.vnWeekday===vnWeekday(at),short:(SHORT[d.jobId] ?? SHORT[d.kind])?.[lang] ?? '',title:d.kind==='job'?`${label(d.kind,lang)}: ${JOBS[d.jobId]?.[lang] ?? ''}`:label(d.kind,lang)}));
+  const team=me.team ? {id:me.team.id,creatorId:me.team.creatorId,creatorName:me.team.creatorName || me.team.members?.find(m=>m.accountId===me.team.creatorId)?.name || '',isCreator:me.team.isCreator===true,division:me.team.division,started:!!me.team.startedAt,members:(me.team.members ?? []).map(m=>({accountId:m.accountId,ord:m.ord,name:m.name ?? ''})),score:scoreLabel('delivery_relay',numeric(me.team.score),lang)} : null;
+  const openTeams=(api.openTeams ?? []).filter(t=>me.club && t.clubId===me.club.id && !t.startedAt && t.members?.length<4).map(t=>({id:t.id,creatorName:t.creatorName ?? '',members:t.members.map(m=>({name:m.name ?? ''}))}));
   return freezeData({weekKey:api.weekKey ?? '',days:daysModel,current:{kind:KINDS[kind]?kind:null,jobId:current.jobId ?? null,
     eyebrow:`${text('weekly',lang)} · ${periods[kind]?.[lang] ?? ''}`,title:kind==='job'?`${label(kind,lang)}: ${JOBS[current.jobId]?.[lang] ?? ''}`:label(kind,lang),rule:rules[kind]?.[lang] ?? '',
     division:division ? `${lang==='en'?'Division':'Bảng'} ${division.title[lang]}` : '',remaining,best:scoreLabel(kind,numeric(own?.score),lang),
     position:pos?.rank ? lang==='en'?`Your club is ${pos.rank} / ${pos.count}`:`Hội bạn đang thứ ${pos.rank} / ${pos.count}` : '',available:current.available!==false,
-    registered:!!own,closed:end!==null&&at>=end},googleLinked:me.googleLinked===true,hasClub:!!me.club,team,
+    registered:!!own,closed:end!==null&&at>=end},googleLinked:me.googleLinked===true,hasClub:!!me.club,team,openTeams,
     chess:chess?{tournamentId:chess.tournamentId,state:chess.state,registered:!!me.entries?.some(e=>e.kind==='chess'),registrationOpen:chess.state==='registration'&&chessEnd!==null&&at<chessEnd}:null,
     rewards:(api.rewards?.kinds ?? ['decoration','title','club_points']).filter(k=>['decoration','title','club_points'].includes(k)).map(k=>text(k,lang)),
     lastWeek:(api.lastWeek ?? []).map(r=>`${label(r.kind,lang)} · ${lang==='en'?'Club':'Hội'} ${r.club?.name ?? ''} ${lang==='en'?'place':'hạng'} ${r.rank ?? 1} · ${scoreLabel(r.kind,numeric(r.value),lang)}`),
@@ -74,9 +77,9 @@ export function cupsFetcher(ctx) {
 
 /** One controller per mounted club app; it owns no timer. The legacy 15-s poll drives refresh. */
 export function createCupsTab(ctx = {},{showTournaments=()=>ctx.openApp?.('club',{tab:'tournaments'})}={}) {
-  const lang=cleanLang(ctx.lang),call=cupsFetcher(ctx);let api,loading,currentHost=null,mode,alive=true,pending=null,offset=0,teamDraft='';
+  const lang=cleanLang(ctx.lang),call=cupsFetcher(ctx);let api,loading,currentHost=null,mode,alive=true,pending=null,offset=0;
   const node=(parent,tag,value)=>{const e=document.createElement(tag);if(value!==undefined)e.textContent=value;parent.append(e);return e;};
-  const button=(parent,key,action,disabled=false)=>{const b=node(parent,'button',text(key,lang));b.type='button';b.disabled=disabled;b.onclick=action;return b;};
+  const button=(parent,key,action,disabled=false)=>{const b=node(parent,'button',text(key,lang));b.type='button';b.className='pc-btn'+(['enter','start'].includes(key)?' primary':'');b.disabled=disabled;b.onclick=action;return b;};
   function css() {if(document.querySelector('link[data-cups-css]'))return;const l=node(document.head,'link');l.rel='stylesheet';l.href=new URL('../../css/v2/cups.css',import.meta.url).href;l.dataset.cupsCss='';}
   function onlineOnly(host) {const card=node(host,'article');node(card,'h3',text('onlineTitle',lang));node(card,'p',text('onlineBody',lang));}
   function error(message) {if(!currentHost?.isConnected)return;let e=currentHost.querySelector('[role=status]');if(!e){e=node(currentHost,'p');e.setAttribute('role','status');}e.textContent=message;}
@@ -98,34 +101,37 @@ export function createCupsTab(ctx = {},{showTournaments=()=>ctx.openApp?.('club'
     } catch(e) {if(e.status>=400&&e.status<500)pending=null;error(e.message==='link_required'?text('google',lang):text('failed',lang));if(pending&&currentHost)button(currentHost,'retry',transmit);}
   }
   function render() {
-    const host=currentHost;if(!host?.isConnected||!alive)return;const editing=host.contains(document.activeElement)&&document.activeElement.tagName==='INPUT';host.replaceChildren();host.className='v2-cups';
+    const host=currentHost;if(!host?.isConnected||!alive)return;host.replaceChildren();host.className='v2-cups';
     if(ctx.solo||mode==='offline'){onlineOnly(host);return;}
     if(!api){node(host,'p',text('load',lang));return;}
     if(pending){node(host,'p',text('retry',lang));button(host,'retry',transmit);}
     if(mode==='ranking'){
       const vm=strongestViewModel(api,{lang}),card=node(host,'article');node(card,'h3',vm.title);node(card,'p',vm.note);
-      const list=(parent,rows)=>{const ol=node(parent,'ol');for(const r of rows)node(ol,'li',`${r.rank}. ${r.name} · ${r.value}`);};
+      const list=(parent,rows)=>{const ol=node(parent,'ol');ol.className='v2-cups-ranking';for(const r of rows){const row=node(ol,'li');node(row,'span',String(r.rank)).className='v2-cups-rank';node(row,'span',r.name).className='v2-cups-name';node(row,'strong',r.value).className='v2-cups-value';}};
       list(card,vm.allTime);const form=node(host,'article');node(form,'h3',vm.formTitle);list(form,vm.form);return;
     }
     const vm=cupsViewModel(api,{lang,nowMs:Date.now()+offset}),strip=node(host,'ol');strip.className='v2-cups-week';strip.setAttribute('aria-label',text('weekly',lang));
-    for(const d of vm.days){const item=node(strip,'li');node(item,'strong',d.label);node(item,'span',d.title);if(d.today){item.setAttribute('aria-current','date');node(item,'small',text('today',lang));}}
+    for(const d of vm.days){const item=node(strip,'li');item.setAttribute('aria-label',`${d.label} · ${d.title}${d.today?' · '+text('today',lang):''}`);node(item,'strong',d.label);node(item,'span',d.short);if(d.today){item.setAttribute('aria-current','date');node(item,'small',text('today',lang));}}
+    if(!vm.googleLinked){const gate=node(host,'article');gate.className='v2-cups-gate';node(gate,'p',text('google',lang));button(gate,'link',()=>{const account=document.getElementById('accountBtn');if(account)account.click();else ctx.openApp?.('settings');});}
+    if(!vm.hasClub)node(host,'p',text('clubRequired',lang));
     const card=node(host,'article');card.className='v2-cups-current';node(card,'p',vm.current.eyebrow);node(card,'h3',vm.current.title);node(card,'p',vm.current.rule);
-    if(vm.current.division)node(card,'span',vm.current.division).className='v2-cups-chip';node(card,'p',vm.current.remaining);node(card,'p',`${text('best',lang)} · ${vm.current.best}`);if(vm.current.position)node(card,'p',vm.current.position);
+    if(vm.current.division)node(card,'span',vm.current.division).className='v2-cups-chip';node(card,'p',vm.current.remaining).className='v2-cups-countdown';
+    const best=node(card,'p',text('best',lang));node(best,'strong',vm.current.best).className='v2-cups-best';if(vm.current.position)node(card,'p',vm.current.position).className='v2-cups-position';
     if(!vm.current.available)node(card,'p',text('unavailable',lang));
     else if(vm.current.kind==='job'||vm.current.kind==='fishing')button(card,'enter',async()=>{const open=()=>ctx.openApp?.('jobs4');if(vm.current.registered)open();else await act('/register',{kind:vm.current.kind},open);},!vm.googleLinked||!vm.hasClub||vm.current.closed);
     const rewards=node(host,'article');rewards.className='v2-cups-rewards';node(rewards,'h3',text('rewards',lang));for(const chip of vm.rewards)node(rewards,'span',chip).className='v2-cups-chip';node(rewards,'p',text('noReward',lang));
-    if(!vm.googleLinked){const gate=node(host,'article');gate.className='v2-cups-gate';node(gate,'p',text('google',lang));button(gate,'link',()=>{const account=document.getElementById('accountBtn');if(account)account.click();else ctx.openApp?.('settings');});}
-    if(!vm.hasClub)node(host,'p',text('clubRequired',lang));
     if(vm.chess){const chess=node(host,'article');node(chess,'h3',label('chess',lang));const band=WEEKLY_CUPS.divisions.find(d=>d.id===api.me?.chessDivision);if(band)node(chess,'p',band.title[lang]);
       if(vm.chess.registrationOpen&&!vm.chess.registered)button(chess,'enter',()=>act('chess',{tournamentId:vm.chess.tournamentId},showTournaments),!vm.googleLinked||!vm.hasClub);
       else button(chess,'tournaments',showTournaments);
     }
-    const relay=node(host,'article');node(relay,'h3',text('team',lang));
-    if(vm.team){node(relay,'p',vm.team.id);node(relay,'p',`${vm.team.members.length} · ${text(vm.team.started?'started':'waiting',lang)}`);for(const m of vm.team.members)node(relay,'p',`${m.ord+1}. ${m.name|| (lang==='en'?'Member':'Thành viên')}`);
-      if(!vm.team.started&&vm.team.isCreator)button(relay,'start',()=>act('/relay/start',{teamId:vm.team.id},()=>ctx.openApp?.('jobs4')),vm.team.members.length<2||vm.current.kind!=='delivery_relay');
-      if(vm.team.started)button(relay,'enter',()=>ctx.openApp?.('jobs4'),vm.current.kind!=='delivery_relay'||vm.current.closed);
-    }else{button(relay,'create',()=>act('/relay/create',{}),!vm.googleLinked||!vm.hasClub);const l=node(relay,'label',text('teamId',lang)),input=node(l,'input');input.type='text';input.maxLength=36;input.value=teamDraft;input.oninput=()=>{teamDraft=input.value;};if(editing)input.focus();
-      button(relay,'join',()=>act('/relay/join',{teamId:input.value.trim()}),!vm.googleLinked||!vm.hasClub);}
+    const relay=node(host,'article');relay.className='v2-cups-relay';node(relay,'h3',vm.team?.creatorName?(lang==='en'?`Team led by ${vm.team.creatorName}`:`Đội của ${vm.team.creatorName}`):text('team',lang));
+    const roster=(parent,members)=>{const list=node(parent,'ul');list.className='v2-cups-roster';for(const m of members)if(m.name)node(list,'li',m.name);if(members.some(m=>!m.name))node(parent,'p',text('namesPending',lang));};
+    if(vm.team){node(relay,'p',`${vm.team.members.length} · ${text(vm.team.started?'started':'waiting',lang)}`);roster(relay,vm.team.members);
+      if(!vm.team.started&&vm.team.isCreator)button(relay,'start',()=>act('/relay/start',{teamId:vm.team.id},()=>ctx.openApp?.('jobs4')),!vm.googleLinked||!vm.hasClub||vm.team.members.length<2||vm.current.kind!=='delivery_relay'||vm.current.closed);
+      if(vm.team.started)button(relay,'enter',()=>ctx.openApp?.('jobs4'),!vm.googleLinked||!vm.hasClub||vm.current.kind!=='delivery_relay'||vm.current.closed);
+    }else{button(relay,'create',()=>act('/relay/create',{}),!vm.googleLinked||!vm.hasClub);const teams=node(relay,'ul');teams.className='v2-cups-teams';
+      for(const team of vm.openTeams){const row=node(teams,'li'),join=button(row,team.creatorName?(lang==='en'?`Join ${team.creatorName}’s team`:`Vào đội của ${team.creatorName}`):'namesPending',()=>act('/relay/join',{teamId:team.id}),!vm.googleLinked||!vm.hasClub||!team.creatorName);join.dataset.teamId=team.id;roster(row,team.members);}
+      if(!vm.openTeams.length)node(relay,'p',text('noTeams',lang));}
     if(vm.lastWeek.length){const previous=node(host,'article');node(previous,'h3',text('lastWeek',lang));for(const row of vm.lastWeek)node(previous,'p',row);}
     node(host,'footer',text('separate',lang));
   }

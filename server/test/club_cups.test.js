@@ -9,6 +9,28 @@ import {WEEKLY_CUPS, BOARDS} from '../../js/shared/v2/rep.js';
 import {WEEK,seasonAt} from '../../js/shared/club.js';
 const request = extra=>({reqId:randomUUID(),...extra});
 
+test('relay state: creator/member names and open teams are scoped to the current club and week',async t=>{
+  const f=await setup(t,{factory:createClubCups}),{cups,db}=f,c=await f.club(),foreign=await f.club('Hội khác');
+  const named=async(name,clubId=c)=>{const id=await f.actor({clubId});await db.query('INSERT INTO characters(account_id,nickname,discriminator,display_name) VALUES($1,$2,1,$2)',[id,name]);return id;};
+  const viewer=await named('An'),creator=await named('Lan'),mate=await named('Minh'),other=await named('Hà',foreign),noClub=await f.actor();
+  const open=await cups.relay.create(creator,request());await cups.relay.join(mate,request({teamId:open.teamId}));
+  await cups.relay.create(other,request());
+  const startedCreator=await named('Bình'),startedMate=await named('Mai'),started=await cups.relay.create(startedCreator,request());
+  await cups.relay.join(startedMate,request({teamId:started.teamId}));
+  const fullCreator=await named('Đức'),full=await cups.relay.create(fullCreator,request());
+  for(const name of ['Chi','Nam','Ngọc'])await cups.relay.join(await named(name),request({teamId:full.teamId}));
+  const departed=await named('Lâm');await cups.relay.create(departed,request());await db.query('DELETE FROM game.club_members WHERE account_id=$1',[departed]);
+  f.set(MONDAY+6*DAY);await cups.relay.start(startedCreator,request({teamId:started.teamId}));
+  const state=await cups.state(viewer);
+  assert.deepEqual(state.openTeams,[{id:open.teamId,clubId:c,creatorId:creator,creatorName:'Lan',members:[{accountId:creator,ord:0,name:'Lan'},{accountId:mate,ord:1,name:'Minh'}]}]);
+  assert.deepEqual((await cups.state(noClub)).openTeams,[]);
+  const own=await cups.state(mate);assert.equal(own.me.team.creatorName,'Lan');assert.deepEqual(own.me.team.members,state.openTeams[0].members);assert.deepEqual(own.openTeams,[]);
+  await db.query('UPDATE characters SET display_name=$2 WHERE account_id=$1',[creator,'Lan mới']);
+  assert.equal((await cups.state(viewer)).openTeams[0].creatorName,'Lan mới');assert.equal((await cups.state(mate)).me.team.creatorName,'Lan mới');
+  await cups.relay.join(viewer,request({teamId:open.teamId}));assert.deepEqual((await cups.state(viewer)).me.team.members.map(m=>m.name),['Lan mới','Minh','An']);
+  f.set(MONDAY+7*DAY);assert.deepEqual((await cups.state(viewer)).openTeams,[]);
+});
+
 test('weekly cups: migration, gates, authoritative job/fish scores and exactly-once nonfinancial awards',async t=>{
   const f=await setup(t,{factory:createClubCups}),{db,cups}=f;
   await t.test('migration 237 and cascade/RLS guard apply; second migrate is no-op',async()=>{

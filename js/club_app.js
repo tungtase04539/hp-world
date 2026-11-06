@@ -70,6 +70,10 @@ export function mountClub(container,ctx={},params={}) {
  const placeName=id=>({station:'Ga Hải Phòng',opera:tr('Nhà hát','Nhà hát lớn'),quanhoa:tr('Quán Hoa','Quán hoa'),market:tr('Chợ Sắt','Chợ Sắt market')}[id]||id);
  let disposed=false,state,tab=['home','members','tournaments','headquarters','shop','events','ranking','chat'].includes(params.tab)?params.tab:'home',pending=null,timer,confirmTimer,generation=0,receivedAt=0,expandedManagement=false,expandedMore=false,formDirty=false;
  const cupsEnabled=(ctx.game??ctx).v2?.getV2Enabled?.()===true;if(cupsEnabled&&params.tab==='cups')tab='cups';let cupsTab,cupsLoad;
+ if(cupsEnabled){
+  if(!container.classList.contains('club-cups-enabled')){container.classList.add('club-cups-enabled');addedClasses.push('club-cups-enabled');}
+  if(!document.querySelector('link[data-cups-css]')){const l=document.createElement('link');l.rel='stylesheet';l.href=new URL('../css/v2/cups.css',import.meta.url);l.dataset.cupsCss='';document.head.append(l);}
+ }
  function renderCups(mode=tab){if(!cupsEnabled)return;const host=make('section');host.dataset.cupsHost=mode;(cupsLoad??=import('./v2/cups_tab.js')).then(module=>{if(disposed||!host.isConnected||mode!=='offline'&&tab!==mode)return;cupsTab??=module.createCupsTab(ctx,{showTournaments:()=>{tab='tournaments';render();}});cupsTab.show(host,mode);}).catch(()=>{if(host.isConnected)host.textContent=tr('Sắp mở','Coming soon');});}
  const make=(tag,text,parent=container)=>{const e=document.createElement(tag);if(text)e.textContent=text;parent.append(e);return e;};
  const request=async body=>{try{return await ctx.net?.club?.(body)??{ok:false,error:'offline'};}catch{return {ok:false,error:'network'};}};

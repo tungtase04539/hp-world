@@ -269,7 +269,14 @@ export function createClubCups({db, now = Date.now, tables = {}, identityKey, ra
       const chessOwn = await q.one('SELECT c.division FROM v2_cup_chess c JOIN game.club_tournament_entries e ON e.tournament_id=c.tournament_id WHERE c.week_key=$1 AND e.account_id=$2',[week.weekKey,id]);
       if (chessOwn) own.push({kind:'chess',division:chessOwn.division,score:all.find(e=>e.kind === 'chess' && e.accountId === id)?.score ?? null,place:all.find(e=>e.kind === 'chess' && e.accountId === id)?.place ?? null});
       const team = await q.one('SELECT t.* FROM v2_cup_team t JOIN v2_cup_team_member m ON m.team_id=t.id WHERE m.account_id=$1 AND m.week_key=$2',[id,week.weekKey]);
-      const meTeam = team ? {id:team.id,creatorId:team.creator_id,isCreator:team.creator_id===id,division:team.division,startedAt:stamp(team.started_at),members:(await teamMembers(q,team.id)).map(r=>({accountId:r.account_id,ord:r.ord,name:r.name ?? ''})),score:own.find(e=>e.kind==='delivery_relay')?.score === null ? null : Number(own.find(e=>e.kind==='delivery_relay')?.score) || null} : null;
+      const members = team ? (await teamMembers(q,team.id)).map(r=>({accountId:r.account_id,ord:r.ord,name:r.name ?? ''})) : [];
+      const meTeam = team ? {id:team.id,creatorId:team.creator_id,creatorName:members.find(r=>r.accountId===team.creator_id)?.name ?? '',isCreator:team.creator_id===id,division:team.division,startedAt:stamp(team.started_at),members,score:own.find(e=>e.kind==='delivery_relay')?.score === null ? null : Number(own.find(e=>e.kind==='delivery_relay')?.score) || null} : null;
+      // Match the club roster's display-name source; list only joinable teams in this club/week.
+      const openTeams = [];
+      if(m && !team){
+        const open = (await q.query('SELECT t.id,t.club_id,t.creator_id,ch.display_name AS creator_name FROM v2_cup_team t JOIN game.club_members cm ON cm.account_id=t.creator_id AND cm.club_id=t.club_id LEFT JOIN characters ch ON ch.account_id=cm.account_id WHERE t.club_id=$1 AND t.week_key=$2 AND t.started_at IS NULL AND (SELECT count(*) FROM v2_cup_team_member tm WHERE tm.team_id=t.id)<4 ORDER BY t.created_at,t.id',[m.club_id,week.weekKey])).rows;
+        for(const row of open)openTeams.push({id:row.id,clubId:row.club_id,creatorId:row.creator_id,creatorName:row.creator_name ?? '',members:(await teamMembers(q,row.id)).map(r=>({accountId:r.account_id,ord:r.ord,name:r.name ?? ''}))});
+      }
       const previous = cupWeek(table,at-WEEK), lastWeek = [];
       for (const row of table.rows) {
         const entries = row.kind === 'chess' ? await chessEntries(q,previous.weekKey,true) : ranked(await readEntries(q,previous.weekKey,row.kind,true),row.kind);
@@ -280,7 +287,7 @@ export function createClubCups({db, now = Date.now, tables = {}, identityKey, ra
       const chessDivision = chessOwn?.division ?? (m && googleLinked ? await division(q,id,CUP_DISCIPLINE.chess) : null);
       return {weekKey:week.weekKey,serverAt:at,days:week.days,current:{...week.current,available:available(week.current.kind)},windows:Object.fromEntries(Object.entries(week.windows).map(([k,v])=>[k,{...v,available:available(k)}])),
         me:{googleLinked,club:m ? {id:m.club_id,name:m.name} : null,entries:own.map(e=>({kind:e.kind,division:e.division,score:e.score === null ? null : Number(e.score),place:e.place ?? all.find(p=>p.kind === e.kind && (p.accountId === id || p.teamId && p.teamId === e.team_id))?.place ?? null})),team:meTeam,chessDivision},
-        standings:board,clubPos,lastWeek,chess,strongest:{allTime:strength.allTime.slice(0,50),form:strength.form.slice(0,50),mine:m ? {allTime:strength.allTime.find(r=>r.clubId===m.club_id),form:strength.form.find(r=>r.clubId===m.club_id)} : null},rewards:{kinds:['decoration','title','club_points']}};
+        openTeams,standings:board,clubPos,lastWeek,chess,strongest:{allTime:strength.allTime.slice(0,50),form:strength.form.slice(0,50),mine:m ? {allTime:strength.allTime.find(r=>r.clubId===m.club_id),form:strength.form.find(r=>r.clubId===m.club_id)} : null},rewards:{kinds:['decoration','title','club_points']}};
     });
   }
   return Object.freeze({state,register,relay,tick,strongest});
