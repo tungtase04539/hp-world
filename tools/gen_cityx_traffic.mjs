@@ -171,37 +171,84 @@ function sampleInterval(e,dir,from,to,f,fd,a,b) {
   const n=Math.max(1,Math.ceil((to-from)/2));for(let k=1;k<n;k++)ts.add(k/n);
   return [...ts].sort((a,b)=>a-b).map(t=>{const coreS=from+t*(to-from),s=a+t*(b-a),core=position(e,dir,coreS),extended=position(f,fd,s);return {coreS,s,core,extended,distance:dist3(core,extended)};});
 }
+function sourceAt(e,dir,s) {
+  const u=dir?e.L-s:s;let k=0;
+  while(k<e.cum.length-2&&e.cum[k+1]<u)k++;
+  const t=(u-e.cum[k])/(e.cum[k+1]-e.cum[k]);
+  return e.sourceArclength[k]+t*(e.sourceArclength[k+1]-e.sourceArclength[k]);
+}
+function portKey(e,dir,from,to) {
+  return `${wayKey(e)}dir:${dir}:arc:${arcKey(sourceAt(e,dir,from))}..${arcKey(sourceAt(e,dir,to))}`;
+}
+function sameWay(e,f,dir) {
+  return legal(f,dir)&&f.ri===e.ri&&f.osmId===e.osmId&&f.osmPart===e.osmPart&&f.oneway===e.oneway&&
+    f.c===e.c&&f.hw===e.hw&&f.sw===e.sw&&f.kind===e.kind;
+}
+function seamCandidates(e,extended,group,dir) {
+  const candidates=[];
+  for(const [f,edge]of group??[]) {
+    if(!sameWay(e,f,dir))continue;
+    if(Math.min(e.sourceInterval[1],f.sourceInterval[1])<Math.max(e.sourceInterval[0],f.sourceInterval[0])-1e-4)continue;
+    const a=projectEdge(e,f.xs[0],f.zs[0]),b=projectEdge(e,f.xs.at(-1),f.zs.at(-1));
+    if(b.s<a.s)continue;
+    const ea=f.sourceInterval[0]<e.sourceInterval[0]-1e-4?0:a.s;
+    const eb=f.sourceInterval[1]>e.sourceInterval[1]+1e-4?e.L:b.s;
+    candidates.push({edge,dir,start:dir?e.L-eb:ea,end:dir?e.L-ea:eb});
+  }
+  return candidates.sort((a,b)=>a.start-b.start||a.end-b.end||cmp(extended.edges[a.edge].key,extended.edges[b.edge].key));
+}
+function sharedBreakpoints(e,extended,candidates,dir) {
+  const points=[];
+  function add(coreS,f,s,kind,node,coreVertex,extendedVertex) {
+    const core=position(e,dir,coreS),other=position(f,dir,s),distance=dist3(core,other);
+    if(distance<=.5+1e-9)points.push({kind,coreS,edge:f.id,dir,s,node,coreVertex,extendedVertex,core,extended:other,distance});
+  }
+  for(const m of candidates) {
+    const f=extended.edges[m.edge];
+    for(let k=0;k<f.cum.length;k++) {
+      const q=projectEdge(e,f.xs[k],f.zs[k]),coreS=dir?e.L-q.s:q.s;
+      const coreVertex=e.cum.findIndex(s=>Math.abs(s-q.s)<1e-5),node=k===0?f.a:k===f.cum.length-1?f.b:null;
+      if(node!==null||coreVertex>=0)add(coreS,f,dir?f.L-f.cum[k]:f.cum[k],node===null?'sharedBreakpoint':'extendedNode',node,coreVertex<0?null:coreVertex,k);
+    }
+    // A retained core endpoint is also a source-interval breakpoint on the
+    // extended polyline, even if that graph no longer splits at this point.
+    for(const k of [0,e.cum.length-1]) {
+      const q=projectEdge(f,e.xs[k],e.zs[k]);
+      add(dir?e.L-e.cum[k]:e.cum[k],f,dir?f.L-q.s:q.s,'sharedBreakpoint',null,k,null);
+    }
+  }
+  return points.sort((a,b)=>a.coreS-b.coreS||cmp(a.kind,b.kind)||cmp(extended.edges[a.edge].key,extended.edges[b.edge].key)||a.s-b.s);
+}
 function seamPorts(core,extended,p) {
   const groups=new Map();extended.edges.forEach((e,i)=>{if(!groups.has(e.ri))groups.set(e.ri,[]);groups.get(e.ri).push([e,i]);});
   const ports=[];
   core.edges.forEach((e,coreEdge)=>{
-    // The band selects edges. The port covers the entire retained edge,
-    // including a tail beyond roadSeam; truncating that tail would hide drift.
-    if(!bandIntervals(e,p).length)return;
-    for(const [lo,hi]of [[0,e.L]])for(const dir of [0,1]) {
+    const band=bandIntervals(e,p);if(!band.length)return;
+    for(const dir of [0,1]) {
       if(!legal(e,dir))continue;
-      const from=dir?e.L-hi:lo,to=dir?e.L-lo:hi;
-      const candidates=[];
-      for(const [f,edge]of groups.get(e.ri)??[]) {
-        if(!legal(f,dir)||f.osmId!==e.osmId||f.oneway!==e.oneway||f.c!==e.c||f.hw!==e.hw||f.sw!==e.sw||f.kind!==e.kind)continue;
-        if(e.sourceInterval[1]>=e.sourceInterval[0]&&f.sourceInterval[1]>=f.sourceInterval[0]&&
-          Math.min(e.sourceInterval[1],f.sourceInterval[1])<Math.max(e.sourceInterval[0],f.sourceInterval[0])-1e-4)continue;
-        const a=projectEdge(e,f.xs[0],f.zs[0]),b=projectEdge(e,f.xs.at(-1),f.zs.at(-1));
-        if(b.s<a.s)continue;
-        const ea=f.sourceInterval[0]<e.sourceInterval[0]-1e-4?0:a.s;
-        const eb=f.sourceInterval[1]>e.sourceInterval[1]+1e-4?e.L:b.s;
-        const start=dir?e.L-eb:ea,end=dir?e.L-ea:eb;
-        let ca=Math.max(from,start),cb=Math.min(to,end);
+      const candidates=seamCandidates(e,extended,groups.get(e.ri),dir),points=sharedBreakpoints(e,extended,candidates,dir);
+      const directedBand=(dir?band.toReversed():band).map(([a,b])=>({from:dir?e.L-b:a,to:dir?e.L-a:b}));
+      const handoffs=directedBand.map(range=>{
+        const before=points.filter(q=>q.coreS<=range.from+1e-7).at(-1),after=points.find(q=>q.coreS>=range.to-1e-7);
+        check(before&&after,`missing shared seam breakpoint ${wayKey(e)}dir:${dir} core arc ${range.from}..${range.to}`);
+        return {bandFrom:range.from,bandTo:range.to,entry:before,exit:after};
+      });
+      // Continue through the extended edge that contains each band boundary.
+      // The remaining r>roadSeam geometry is measured in tailBeyondSeam, never
+      // silently discarded or treated as a <=0.5 m legacy-mesh obligation.
+      const from=handoffs[0].entry.coreS,to=handoffs.at(-1).exit.coreS,clipped=[];
+      for(const m of candidates) {
+        const {start,end}=m;let ca=Math.max(from,start),cb=Math.min(to,end);
         // Endpoint contraction in the upstream graph can leave a short source
         // interval residue. Include it only with the same 0.5 m geometric
         // proof below; graph coordinates and legal connectivity stay intact.
         if(Math.abs(start-from)<=.5)ca=from;if(Math.abs(end-to)<=.5)cb=to;
         if(cb<ca-1e-9||cb-ca<1e-8&&to-from>1e-8)continue;
-        candidates.push({edge,dir,coreFrom:ca,coreTo:cb,start,end});
+        clipped.push({...m,coreFrom:ca,coreTo:cb});
       }
-      candidates.sort((a,b)=>a.coreFrom-b.coreFrom||a.coreTo-b.coreTo||cmp(extended.edges[a.edge].key,extended.edges[b.edge].key));
+      clipped.sort((a,b)=>a.coreFrom-b.coreFrom||a.coreTo-b.coreTo||cmp(extended.edges[a.edge].key,extended.edges[b.edge].key));
       const intervals=[];let cursor=from;
-      for(const m of candidates) {
+      for(const m of clipped) {
         if(m.coreTo<cursor+1e-7&&to>from+1e-7)continue;
         check(m.coreFrom<=cursor+1e-5,`unmatched seam ${wayKey(e)}dir:${dir} core arc ${cursor}..${m.coreFrom}`);
         if(m.coreFrom<cursor-1e-4) {
@@ -211,7 +258,9 @@ function seamPorts(core,extended,p) {
         m.coreFrom=cursor;
         const f=extended.edges[m.edge],a=position(e,dir,m.coreFrom),b=position(e,dir,m.coreTo);
         const pa=projectEdge(f,a[0],a[2]),pb=projectEdge(f,b[0],b[2]);
-        const fa=dir?f.L-pa.s:pa.s,fb=dir?f.L-pb.s:pb.s;
+        let fa=dir?f.L-pa.s:pa.s,fb=dir?f.L-pb.s:pb.s;
+        if(Math.abs(m.coreFrom-m.start)<1e-7&&dist3(a,position(f,dir,0))<=.5)fa=0;
+        if(Math.abs(m.coreTo-m.end)<1e-7&&dist3(b,position(f,dir,f.L))<=.5)fb=f.L;
         check(fb>=fa-1e-5,`reversed seam projection ${wayKey(e)}`);
         const samples=sampleInterval(e,dir,m.coreFrom,m.coreTo,f,dir,fa,fb);
         const maxError=Math.max(...samples.map(s=>s.distance));
@@ -219,13 +268,69 @@ function seamPorts(core,extended,p) {
         intervals.push({edge:m.edge,dir,from:fa,to:fb,coreFrom:m.coreFrom,coreTo:m.coreTo,maxError,samples});cursor=m.coreTo;
       }
       check(intervals.length&&Math.abs(cursor-to)<=1e-5,`missing seam ${wayKey(e)}dir:${dir} core arc ${cursor}..${to}`);
-      const sourceAt=s=>{const u=dir?e.L-s:s;let k=0;while(k<e.cum.length-2&&e.cum[k+1]<u)k++;const t=(u-e.cum[k])/(e.cum[k+1]-e.cum[k]);return e.sourceArclength[k]+t*(e.sourceArclength[k+1]-e.sourceArclength[k]);};
-      const sourceInterval=[sourceAt(from),sourceAt(to)];
-      ports.push({key:`${wayKey(e)}dir:${dir}:arc:${arcKey(sourceInterval[0])}..${arcKey(sourceInterval[1])}`,
+      const breakpoints=intervals.slice(1).map((m,i)=>{
+        const prev=intervals[i],a=extended.edges[prev.edge],b=extended.edges[m.edge],node=dir?a.a:a.b;
+        check(node===(dir?b.b:b.a),`disconnected seam intervals ${wayKey(e)}dir:${dir} core arc ${m.coreFrom}`);
+        const left=position(a,dir,prev.to),right=position(b,dir,m.from),distance=dist3(left,right);
+        check(distance<=.5+1e-9,`seam breakpoint >0.5 m ${wayKey(e)}dir:${dir} core arc ${m.coreFrom}: ${distance}`);
+        return {coreS:m.coreFrom,node,left:{edge:prev.edge,dir,s:prev.to,position:left},right:{edge:m.edge,dir,s:m.from,position:right},distance};
+      });
+      const sourceInterval=[sourceAt(e,dir,0),sourceAt(e,dir,e.L)];
+      ports.push({key:portKey(e,dir,0,e.L),
         coreEdge,osmId:e.osmId,ri:e.ri,dir,from,to,sourceInterval,oneway:e.oneway,kind:e.kind,
-        intervals,continuation:continuation(extended,intervals.at(-1),p)});
+        band:directedBand,handoffs,intervals,breakpoints,continuation:continuation(extended,intervals.at(-1),p)});
     }
   });return ports;
+}
+function beyondSeamRanges(e,dir,p) {
+  const ranges=[];
+  for(let k=0;k<e.cum.length-1;k++) {
+    const x=e.xs[k],z=e.zs[k],dx=e.xs[k+1]-x,dz=e.zs[k+1]-z;
+    const cuts=[0,...discCuts(x,z,dx,dz,p.roadSeam),1].sort((a,b)=>a-b);
+    for(let i=1;i<cuts.length;i++) {
+      const a=cuts[i-1],b=cuts[i],t=(a+b)/2;
+      if(b-a<1e-12||Math.hypot(x+t*dx,z+t*dz)<=p.roadSeam+1e-8)continue;
+      const from=e.cum[k]+a*(e.cum[k+1]-e.cum[k]),to=e.cum[k]+b*(e.cum[k+1]-e.cum[k]);
+      if(ranges.length&&Math.abs(ranges.at(-1)[1]-from)<1e-6)ranges.at(-1)[1]=to;else ranges.push([from,to]);
+    }
+  }
+  return (dir?ranges.toReversed():ranges).map(([a,b])=>({from:dir?e.L-b:a,to:dir?e.L-a:b}));
+}
+function tailBeyondSeam(core,extended,ports,p) {
+  const rows=[];
+  for(const port of ports) {
+    const e=core.edges[port.coreEdge],dir=port.dir,ranges=beyondSeamRanges(e,dir,p);if(!ranges.length)continue;
+    const way=extended.edges.filter(f=>sameWay(e,f,dir));check(way.length,`no extended way for tail ${port.key}`);
+    const segments=[];
+    for(const range of ranges) {
+      const cuts=[range.from,range.to,...e.cum.map(s=>dir?e.L-s:s)];
+      for(const f of way)for(let k=0;k<f.cum.length;k++) {
+        const q=projectEdge(e,f.xs[k],f.zs[k]);cuts.push(dir?e.L-q.s:q.s);
+      }
+      const ordered=cuts.filter(s=>s>=range.from&&s<=range.to).sort((a,b)=>a-b).filter((s,i,a)=>!i||s-a[i-1]>1e-7);
+      for(let i=1;i<ordered.length;i++) {
+        const coreFrom=ordered[i-1],coreTo=ordered[i],samples=[],n=Math.max(1,Math.ceil((coreTo-coreFrom)/2));
+        for(let k=0;k<=n;k++) {
+          const coreS=coreFrom+(coreTo-coreFrom)*k/n,point=position(e,dir,coreS);let best=null;
+          for(const f of way) {
+            const q=projectEdge(f,point[0],point[2]),s=dir?f.L-q.s:q.s,extendedPoint=position(f,dir,s),distance=dist3(point,extendedPoint);
+            if(!best||distance<best.distance-1e-10||Math.abs(distance-best.distance)<=1e-10&&cmp(f.key,extended.edges[best.edge].key)<0)
+              best={coreS,core:point,edge:f.id,dir,s,extended:extendedPoint,distance};
+          }
+          samples.push(best);
+        }
+        segments.push({key:portKey(e,dir,coreFrom,coreTo),coreFrom,coreTo,sourceInterval:[sourceAt(e,dir,coreFrom),sourceAt(e,dir,coreTo)],
+          maxDeviation:Math.max(...samples.map(s=>s.distance)),samples});
+      }
+    }
+    // One counted row per eligible directed port. The row identifies the worst
+    // measured sub-interval; ranges/segments account for its ENTIRE outer tail.
+    const worst=segments.reduce((a,b)=>b.maxDeviation>a.maxDeviation?b:a);
+    rows.push({kind:'tailBeyondSeam',key:worst.key,port:port.key,coreEdge:port.coreEdge,osmId:e.osmId,ri:e.ri,dir,
+      coreFrom:worst.coreFrom,coreTo:worst.coreTo,sourceInterval:worst.sourceInterval,maxDeviation:worst.maxDeviation,ranges,segments,
+      note:'r > roadSeam belongs to the extended graph; measured against the same legal extended way, without a legacy 0.5 m limit. All outer ranges are recorded; coreFrom/coreTo identify the maximum-deviation sub-interval.'});
+  }
+  return rows.sort((a,b)=>cmp(a.key,b.key));
 }
 function continuation(graph,m,p) {
   const e=graph.edges[m.edge],end=m.dir?e.a:e.b,node=graph.nodes[end],s=e.L-m.to;
@@ -313,6 +418,13 @@ function associateArms(junctions,roads,deps) {
     if(disposition!=='matched')audit.push({junction:j.key,arm:a.id,...a.association});
   }
   return audit;
+}
+function unresolvedArms(junctions) {
+  return junctions.flatMap(j=>j.arms.filter(a=>a.association&&['unmatched','ambiguous'].includes(a.association.disposition)).map(a=>{
+    const along=Math.max(8,Math.min(16,a.trim+5));
+    return {kind:'unresolvedArm',key:`${j.key}:arm:${a.id}`,sourceId:`arm:${a.id}`,junction:j.key,arm:a.id,
+      source:[a.ox,a.oz],probe:[a.ox+a.dx*along,a.oz+a.dz*along],disposition:a.association.disposition,reason:a.association.reason};
+  })).sort((a,b)=>cmp(a.key,b.key));
 }
 function planExtension(junctions,roads,evidence) {
   const ext=junctions.filter(j=>j.region!=='core'),authorizations=new Map();
@@ -424,7 +536,7 @@ function parameters(manifest) {
   return {playRadius:1588,graphMargin:60,groundLevel:2.11,roadTop:.11,coreRadius:manifest.coreRadius,roadSeam:manifest.roadAudit.roadSeam,
     bounds:manifest.bounds,tileSize:manifest.tileSize,quantisation:Number(q[1]),levelTolerance:1,signalMatchMarginM:3,
     extendedRadius:Math.hypot(Math.max(Math.abs(manifest.bounds.minX),Math.abs(manifest.bounds.maxX)),Math.max(Math.abs(manifest.bounds.minZ),Math.abs(manifest.bounds.maxZ))),
-    seamCoverage:'entire retained core edge in every legal direction when any polyline segment intersects the closed playRadius..roadSeam band',
+    seamCoverage:'closed playRadius..roadSeam sub-intervals in every legal direction, continued to the first shared breakpoint or extended node on both sides; outer tails explicitly audited by directed port',
     cellOwnership:'complete directed arclength partition; cityx outside coreRadius and inside bounds; coreOnly inside coreRadius; outOfBounds otherwise'};
 }
 function surfaceAudit(coreNet,junctions,manifest) {
@@ -461,7 +573,8 @@ function surfaceAudit(coreNet,junctions,manifest) {
     hits.sort((a,b)=>cmp(a.source,b.source)||a.y-b.y);
     samples.push({junction:j.key,arm:a.id,x,z,hits,disposition:hits.length?'onExistingSurface':'unmatched'});
   }
-  return {triangles,samples,unmatched:samples.filter(s=>!s.hits.length)};
+  return {triangles,samples,unmatched:samples.filter(s=>!s.hits.length).map(s=>({kind:'unmatchedSurfaceProbe',key:`${s.junction}:arm:${s.arm}`,
+    sourceId:`arm:${s.arm}`,junction:s.junction,arm:s.arm,source:[s.x,s.z],reason:'probe has no containing triangle in the existing core roads or manifest-listed cell roads/roadsBand'})).sort((a,b)=>cmp(a.key,b.key))};
 }
 
 async function buildData() {
@@ -492,6 +605,7 @@ async function buildData() {
   const evidence=matchSignals(junctions,p);planExtension(junctions,extension.roads,evidence);
   const eg=buildRoadGraph(roads,{radius:p.extendedRadius,margin:p.graphMargin,groundLevel:p.groundLevel,junctions});separateCarriageways(eg);
   const graph=serialGraph(eg,roads),ports=seamPorts(coreGraph,graph,p),cells=cellIndex(graph,p),crossings=matchCrossings(graph,p);
+  const tails=tailBeyondSeam(coreGraph,graph,ports,p),unresolved=unresolvedArms(junctions);
   const renderers=renderRecords(typedGraph(graph),junctions),surface=surfaceAudit(net,junctions,manifest);
   const data={schema:CITYX_TRAFFIC_SCHEMA,
     provenance:{license:'ODbL 1.0',attribution:'OpenStreetMap contributors; https://www.openstreetmap.org/copyright',licenseReference:'content/cityx/LICENSE.txt',
@@ -503,9 +617,10 @@ async function buildData() {
       plannedJunctions:junctions.filter(j=>j.region!=='core'&&j.plan).length,renderers:renderers.length,crossings:crossings.length,
       matchedCrossings:crossings.filter(c=>c.disposition==='matched').length,ambiguousCrossings:crossings.filter(c=>c.disposition==='ambiguous').length,
       unmatchedCrossings:crossings.filter(c=>c.disposition==='unmatched').length,seamEdges:new Set(ports.map(p=>p.coreEdge)).size,seamPorts:ports.length,
+      tailBeyondSeam:tails.length,unresolvedArms:unresolved.length,unmatchedSurfaceProbes:surface.unmatched.length,
       splitPorts:ports.filter(p=>p.intervals.length>1).length,cellKeys:Object.keys(cells).length,cellIntervals:Object.values(cells).reduce((n,a)=>n+a.length,0),originalCells:manifest.tiles.length},
       unmatchedSignals:evidence.filter(s=>s.scope==='cityx'&&s.disposition==='unmatched'),unresolvedCrossings:crossings.filter(c=>c.disposition!=='matched'),
-      armAssociations:armAudit,terminals:ports.filter(p=>p.continuation.disposition==='terminal').map(p=>({key:p.key,...p.continuation})),
+      armAssociations:armAudit,unresolvedArms:unresolved,tailBeyondSeam:tails,terminals:ports.filter(p=>p.continuation.disposition==='terminal').map(p=>({key:p.key,...p.continuation})),
       suppressedExtendedJunctions:suppressed.map(j=>({key:junctionKey(j),x:j.x,z:j.z,rad:j.rad,reason:'legacy geometry owns every junction disc intersecting roadSeam'})),
       surface, corridors:corridors(graph,p),seamMaxError:Math.max(...ports.flatMap(p=>p.intervals.map(m=>m.maxError))),
       graphSha256:jsonSha(graph),cellEdgesSha256:jsonSha(cells)}};
@@ -615,6 +730,12 @@ export function validateCityxTraffic(data) {
   const expectedPorts=seamPorts(core.graph,data.graph,p);
   same(data.seamPorts,expectedPorts,'seam ports incomplete, ambiguous, or geometrically displaced');
   check(data.seamPorts.length>=100&&new Set(data.seamPorts.map(p=>p.coreEdge)).size>=80,'insufficient seam evidence');
+  const expectedTails=tailBeyondSeam(core.graph,data.graph,expectedPorts,p);
+  same(data.audit.tailBeyondSeam,expectedTails,'tailBeyondSeam missing, unkeyed, unsorted, or incorrect measurement');
+  const tailCount=expectedPorts.filter(port=>beyondSeamRanges(core.graph.edges[port.coreEdge],port.dir,p).length).length;
+  check(data.audit.counts.tailBeyondSeam===tailCount&&expectedTails.length===tailCount,'tailBeyondSeam count must account for every eligible port with an outer tail');
+  check(data.audit.counts.seamPorts===expectedPorts.length&&data.audit.counts.seamEdges===new Set(expectedPorts.map(q=>q.coreEdge)).size,'seam port audit counts');
+  check(data.audit.seamMaxError===Math.max(...expectedPorts.flatMap(q=>q.intervals.map(m=>m.maxError))),'seam maximum audit');
   same(data.cellEdges,cellIndex(data.graph,p),'cell intervals do not cover full edge arclength');
   check(data.audit.cellEdgesSha256===jsonSha(data.cellEdges),'cell index hash mismatch');
   same(data.signals.evidence,matchSignals(data.junctions,p),'OSM signal authorization/nearest-junction evidence mismatch');
@@ -631,7 +752,10 @@ export function validateCityxTraffic(data) {
     }
   }
   const original=roadDeps(true),projected=structuredClone(data.junctions);
-  associateArms(projected.filter(j=>j.region!=='core'),original.roads,original.deps);
+  const armAudit=associateArms(projected.filter(j=>j.region!=='core'),original.roads,original.deps);
+  same(data.audit.armAssociations,armAudit,'source arm association audit');
+  same(data.audit.unresolvedArms,unresolvedArms(projected),'unresolvedArm missing, unkeyed, unsorted, or incorrect source/coordinate/reason');
+  check(data.audit.counts.unresolvedArms===data.audit.unresolvedArms.length,'unresolvedArm count');
   for(let n=0;n<projected.length;n++)if(projected[n].region!=='core')projected[n].arms.forEach((a,i)=>{
     const stored=data.junctions[n].arms[i];same([stored.ri,stored.dir,stored.association],[a.ri,a.dir,a.association],`signal/source arm projection mismatch ${a.id}`);
   });
@@ -657,6 +781,12 @@ export function validateCityxTraffic(data) {
   same(data.audit.unmatchedSignals,data.signals.evidence.filter(s=>s.scope==='cityx'&&s.disposition==='unmatched'),'unmatched signal audit');
   same(data.audit.unresolvedCrossings,data.crossings.filter(c=>c.disposition!=='matched'),'unresolved crossing audit');
   same(data.audit.terminals,data.seamPorts.filter(p=>p.continuation.disposition==='terminal').map(p=>({key:p.key,...p.continuation})),'terminal evidence audit');
+  // Re-read the actual legacy triangles and cells. An unmatched probe is valid
+  // evidence, but deleting it or inventing a surface hit is not.
+  const base=roadDeps(),trafficRoads=deckRoads(base.roads,BRIDGE_WAYS,{roadTop:p.roadTop});
+  const net=buildRoadNet(base.roads,{...cloneDeps(base.deps),trafficRoads});
+  same(data.audit.surface,surfaceAudit(net,data.junctions,manifest),'unmatchedSurfaceProbe or existing surface evidence mismatch');
+  check(data.audit.counts.unmatchedSurfaceProbes===data.audit.surface.unmatched.length,'unmatchedSurfaceProbe count');
   validateCorridors(data);
   const json=JSON.stringify(data);
   check(!/"(?:name|operator|brand|timestamp|ms|rss|elapsed)"\s*:/.test(json),'raw source names or machine/clock field in artifact');

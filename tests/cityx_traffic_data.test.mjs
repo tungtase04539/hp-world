@@ -57,12 +57,40 @@ function bandRanges(e, inner=1588, outer=1849) {
       if(ranges.length&&Math.abs(ranges.at(-1)[1]-from)<1e-6)ranges.at(-1)[1]=to;
       else ranges.push([from,to]);
     }
+    for(const t of cuts) {
+      const r=Math.hypot(x+t*dx,z+t*dz),s=e.cum[k]+t*(e.cum[k+1]-e.cum[k]);
+      if(r>=inner-1e-8&&r<=outer+1e-8&&!ranges.some(([a,b])=>s>=a-1e-6&&s<=b+1e-6))ranges.push([s,s]);
+    }
   }
-  return ranges;
+  return ranges.sort((a,b)=>a[0]-b[0]);
 }
 function pos(e,dir,s) { const p=edgePoint(e,dir,s,{}); return [p.x,edgeY(e,dir,s)??2.11,p.z]; }
 const distance=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
 const inside=(p,b)=>p[0]>=b.minX&&p[0]<b.maxX&&p[1]>=b.minZ&&p[1]<b.maxZ;
+function projectXZ(e,x,z) {
+  const choices=[];
+  for(let k=1;k<e.cum.length;k++) {
+    const ax=e.xs[k-1],az=e.zs[k-1],dx=e.xs[k]-ax,dz=e.zs[k]-az;
+    const t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz)));
+    choices.push({s:e.cum[k-1]+t*(e.cum[k]-e.cum[k-1]),d:Math.hypot(x-ax-t*dx,z-az-t*dz)});
+  }
+  return choices.sort((a,b)=>a.d-b.d||a.s-b.s)[0].s;
+}
+function independentBreakpoints(e,extended,dir) {
+  const points=[];
+  for(const f of extended.edges)if(f.ri===e.ri&&f.osmId===e.osmId&&directionAllowed(f,dir)&&f.kind===e.kind&&f.oneway===e.oneway&&f.hw===e.hw&&f.sw===e.sw&&f.c===e.c) {
+    for(let k=0;k<f.cum.length;k++) {
+      const forward=projectXZ(e,f.xs[k],f.zs[k]),s=dir?e.L-forward:forward;
+      if(k!==0&&k!==f.cum.length-1&&!Array.from(e.cum).some(v=>Math.abs(v-forward)<1e-5))continue;
+      if(distance(pos(e,dir,s),pos(f,0,f.cum[k]))<=.5+1e-9)points.push(s);
+    }
+    for(const s of [0,e.L]) {
+      const p=pos(e,dir,s),forward=projectXZ(f,p[0],p[2]);
+      if(distance(p,pos(f,0,forward))<=.5+1e-9)points.push(s);
+    }
+  }
+  return points;
+}
 
 test('E5a ships the import-safe generator and the real gzip sidecar', async () => {
   assert.ok(fs.existsSync(generator) && fs.existsSync(artifact),
@@ -76,6 +104,10 @@ test('E5a ships the import-safe generator and the real gzip sidecar', async () =
   assert.equal(mod.validateCityxTraffic(data), data);
   assert.ok(fs.statSync(artifact).size > 10000);
   assert.equal(sha(fs.readFileSync(artifact)).length, 64);
+  const gzip=fs.readFileSync(artifact);
+  assert.equal(gzip.readUInt32LE(4),0,'gzip MTIME=0');
+  assert.equal(gzip[8],2,'gzip maximum compression');
+  assert.equal(gzip[9],255,'gzip portable OS=255');
 });
 
 test('generator requires an explicit output and keeps scratch files outside the repository', async()=>{
@@ -140,20 +172,47 @@ test('real deck-aware core, Float32 round trip and ordered extension retain upst
   });
 });
 
-test('every eligible real core edge has complete legal directed ports and continuous <=0.5 m correspondence', async () => {
+test('every independently enumerated in-band port has continuous <=0.5 m coverage through the first shared breakpoint', async () => {
   const d=read(), {graph}=await oracle(), extended=typed(d.graph), expected=[];
   graph.edges.forEach((e,edge)=>{
-    if(bandRanges(e).length)for(const dir of [0,1])if(directionAllowed(e,dir))expected.push({edge,dir,from:0,to:e.L});
+    const band=bandRanges(e);
+    if(band.length)for(const dir of [0,1])if(directionAllowed(e,dir))
+      expected.push({edge,dir,band:(dir?band.toReversed():band).map(([a,b])=>({from:dir?e.L-b:a,to:dir?e.L-a:b}))});
   });
   assert.equal(new Set(d.seamPorts.map(p=>p.key)).size,d.seamPorts.length);
   assert.equal(d.seamPorts.length,expected.length);
   assert.ok(new Set(expected.map(p=>p.edge)).size>=80);
   let split=0,midpointMiss=0;
   for(const q of expected) {
-    const p=d.seamPorts.find(p=>p.coreEdge===q.edge&&p.dir===q.dir&&Math.abs(p.from-q.from)<1e-5&&Math.abs(p.to-q.to)<1e-5);
-    assert.ok(p,`missing band interval: core edge ${q.edge} dir ${q.dir} ${q.from}..${q.to}`);
+    const p=d.seamPorts.find(p=>p.coreEdge===q.edge&&p.dir===q.dir);
+    assert.ok(p,`missing band interval: core edge ${q.edge} dir ${q.dir}`);
     const e=graph.edges[q.edge]; assert.equal(p.ri,e.ri);assert.equal(p.osmId,e.osmId??null);
     assert.ok(p.key.includes(`ri:${e.ri}:`));
+    assert.equal(p.band.length,q.band.length);
+    q.band.forEach((r,i)=>{
+      assert.ok(Math.abs(p.band[i].from-r.from)<1e-6&&Math.abs(p.band[i].to-r.to)<1e-6);
+      assert.ok(p.from<=r.from+1e-7&&p.to>=r.to-1e-7,'entire analytic band range is covered');
+    });
+    const points=independentBreakpoints(e,extended,q.dir);
+    assert.equal(p.handoffs.length,q.band.length);
+    for(let i=0;i<q.band.length;i++) {
+      const r=q.band[i],h=p.handoffs[i];
+      for(const [end,s]of [['entry',Math.max(...points.filter(v=>v<=r.from+1e-7))],['exit',Math.min(...points.filter(v=>v>=r.to-1e-7))]]) {
+        const b=h[end],f=extended.edges[b.edge];
+        assert.ok(Math.abs(b.coreS-s)<1e-6,`${p.key}: first shared ${end} breakpoint`);
+        assert.ok(distance(b.core,pos(e,q.dir,s))<1e-7);
+        assert.ok(distance(b.extended,pos(f,q.dir,b.s))<1e-7);
+        assert.ok(distance(b.core,b.extended)<=.5+1e-7);
+        if(b.kind==='extendedNode') {
+          assert.ok(b.node===f.a||b.node===f.b);
+          assert.equal(b.s,b.node===(q.dir?f.b:f.a)?0:f.L);
+        } else {
+          assert.equal(b.kind,'sharedBreakpoint');
+          assert.ok(Math.abs((q.dir?e.L-e.cum[b.coreVertex]:e.cum[b.coreVertex])-b.coreS)<1e-5);
+        }
+      }
+    }
+    assert.equal(p.from,p.handoffs[0].entry.coreS);assert.equal(p.to,p.handoffs.at(-1).exit.coreS);
     const mid=pos(e,0,e.L/2),r=Math.hypot(mid[0],mid[2]);if(r<1588||r>1849)midpointMiss++;
     let cursor=p.from;
     if(p.intervals.length>1)split++;
@@ -163,9 +222,13 @@ test('every eligible real core edge has complete legal directed ports and contin
       for(const k of ['c','hw','sw','kind'])assert.equal(f[k],e[k]);
       assert.deepEqual(f.traffic,JSON.parse(JSON.stringify(e.traffic??null)));
       assert.ok(Math.abs(m.coreFrom-cursor)<1e-5);cursor=m.coreTo;
-      const n=Math.max(1,Math.ceil((m.coreTo-m.coreFrom)/1.7));
-      for(let k=0;k<=n;k++) {
-        const t=k/n,a=pos(e,q.dir,m.coreFrom+t*(m.coreTo-m.coreFrom)),b=pos(f,m.dir,m.from+t*(m.to-m.from));
+      const n=Math.max(1,Math.ceil((m.coreTo-m.coreFrom)/1.7)),ts=new Set(Array.from({length:n+1},(_,k)=>k/n));
+      // On each piece between a breakpoint in either polyline, the 3D
+      // difference is affine; its norm cannot exceed both endpoint norms.
+      for(const v of e.cum){const s=q.dir?e.L-v:v;if(s>m.coreFrom&&s<m.coreTo)ts.add((s-m.coreFrom)/(m.coreTo-m.coreFrom));}
+      for(const v of f.cum){const s=m.dir?f.L-v:v;if(s>m.from&&s<m.to)ts.add((s-m.from)/(m.to-m.from));}
+      for(const t of ts) {
+        const a=pos(e,q.dir,m.coreFrom+t*(m.coreTo-m.coreFrom)),b=pos(f,m.dir,m.from+t*(m.to-m.from));
         assert.ok(distance(a,b)<=.5+1e-7,`${p.key}: independent geometric error ${distance(a,b)}`);
       }
       for(const s of m.samples) {
@@ -175,6 +238,15 @@ test('every eligible real core edge has complete legal directed ports and contin
       }
     }
     assert.ok(Math.abs(cursor-p.to)<1e-5);
+    assert.equal(p.breakpoints.length,p.intervals.length-1);
+    p.breakpoints.forEach((b,i)=>{
+      const l=p.intervals[i],r=p.intervals[i+1],a=extended.edges[l.edge],f=extended.edges[r.edge];
+      assert.equal(q.dir?a.a:a.b,q.dir?f.b:f.a);assert.equal(b.node,q.dir?a.a:a.b);
+      assert.equal(b.coreS,r.coreFrom);assert.equal(b.coreS,l.coreTo);
+      assert.ok(distance(b.left.position,pos(a,q.dir,l.to))<1e-7);
+      assert.ok(distance(b.right.position,pos(f,q.dir,r.from))<1e-7);
+      assert.ok(distance(b.left.position,b.right.position)<=.5+1e-7);
+    });
   }
   assert.ok(midpointMiss>0,'include long edges missed by midpoint-only seam selection');
   assert.ok(split>0,'exercise the split-edge continuation contract');
@@ -189,6 +261,84 @@ test('every eligible real core edge has complete legal directed ports and contin
     assert.ok(Math.min(Math.hypot(start[0],start[2]),Math.hypot(end[0],end[2]))<1600);
     assert.ok(Math.max(Math.hypot(start[0],start[2]),Math.hypot(end[0],end[2]))>1849);
   }
+});
+
+test('tailBeyondSeam accounts for every outer tail and documents OSM 203717132 at 0.607861 m',async()=>{
+  const d=read(),{graph}=await oracle(),extended=typed(d.graph),expected=[];
+  graph.edges.forEach((e,edge)=>{
+    if(!bandRanges(e).length)return;
+    const outside=bandRanges(e,1849,Infinity).filter(([a,b])=>b-a>1e-7);
+    if(outside.length)for(const dir of [0,1])if(directionAllowed(e,dir))expected.push({edge,dir,outside});
+  });
+  const rows=d.audit.tailBeyondSeam;
+  assert.equal(rows.length,expected.length);assert.equal(rows.length,20);
+  assert.equal(d.audit.counts.tailBeyondSeam,rows.length);
+  assert.deepEqual(rows.map(r=>r.key),rows.map(r=>r.key).toSorted());
+  assert.equal(new Set(rows.map(r=>r.key)).size,rows.length);
+  for(const q of expected) {
+    const e=graph.edges[q.edge],r=rows.find(r=>r.coreEdge===q.edge&&r.dir===q.dir);
+    assert.ok(r);assert.equal(r.kind,'tailBeyondSeam');assert.ok(r.note);
+    assert.equal(r.osmId,e.osmId);assert.equal(r.ri,e.ri);
+    assert.equal(r.port,d.seamPorts.find(p=>p.coreEdge===q.edge&&p.dir===q.dir).key);
+    const ranges=(q.dir?q.outside.toReversed():q.outside).map(([a,b])=>({from:q.dir?e.L-b:a,to:q.dir?e.L-a:b}));
+    assert.equal(r.ranges.length,ranges.length);
+    let used=0;
+    for(const [i,range]of ranges.entries()) {
+      assert.ok(Math.abs(r.ranges[i].from-range.from)<1e-6&&Math.abs(r.ranges[i].to-range.to)<1e-6);
+      const segments=r.segments.filter(s=>s.coreFrom>=range.from-1e-6&&s.coreTo<=range.to+1e-6);let cursor=range.from;
+      for(const m of segments) {
+        used++;assert.ok(Math.abs(m.coreFrom-cursor)<1e-6);cursor=m.coreTo;
+        assert.ok(m.samples.length>=2);assert.ok(Math.abs(m.samples[0].coreS-m.coreFrom)<1e-7);assert.ok(Math.abs(m.samples.at(-1).coreS-m.coreTo)<1e-7);
+        for(const s of m.samples) {
+          const core=pos(e,q.dir,s.coreS),f=extended.edges[s.edge];
+          assert.ok(Math.hypot(core[0],core[2])>=1849-1e-6,'tail may not excuse in-band geometry');
+          assert.ok(distance(s.core,core)<1e-7);assert.equal(f.ri,e.ri);assert.equal(f.osmId,e.osmId);assert.ok(directionAllowed(f,s.dir));
+          assert.equal(s.dir,q.dir);assert.ok(distance(s.extended,pos(f,s.dir,s.s))<1e-7);
+          const nearest=Math.min(...extended.edges.filter(f=>f.ri===e.ri&&f.osmId===e.osmId&&directionAllowed(f,q.dir))
+            .map(f=>distance(core,pos(f,0,projectXZ(f,core[0],core[2])))));
+          assert.ok(Math.abs(nearest-s.distance)<1e-7);
+        }
+        assert.equal(m.maxDeviation,Math.max(...m.samples.map(s=>s.distance)));
+      }
+      assert.ok(Math.abs(cursor-range.to)<1e-6,'the entire outer tail is accounted');
+    }
+    assert.equal(used,r.segments.length);
+    assert.equal(r.maxDeviation,Math.max(...r.segments.map(s=>s.maxDeviation)));
+    assert.ok(r.segments.some(s=>s.key===r.key&&s.coreFrom===r.coreFrom&&s.coreTo===r.coreTo&&s.maxDeviation===r.maxDeviation));
+  }
+  const tail=rows.find(r=>r.osmId===203717132&&r.ri===68&&r.dir===0);
+  assert.ok(tail);assert.ok(Math.abs(tail.coreFrom-451.27981449248637)<1e-9);
+  assert.ok(Math.abs(tail.coreTo-451.8864440917969)<1e-9);
+  assert.ok(Math.abs(tail.maxDeviation-.6078613874490706)<1e-9);assert.ok(tail.maxDeviation>.5);
+  const port=d.seamPorts.find(p=>p.key===tail.port);
+  assert.equal(port.handoffs.at(-1).exit.kind,'extendedNode');
+  assert.ok(port.to>port.band.at(-1).to+90,'continue past the band edge to the real shared node');
+  assert.equal(port.continuation.node,199);assert.equal(port.continuation.disposition,'continuesAtNode');
+  assert.equal(d.seamPorts.filter(p=>p.coreEdge===tail.coreEdge).length,1,'one-way has no fabricated reverse port');
+});
+
+test('unresolved arms and unmatched surface probes are explicit, sourced and counted without invented matches',()=>{
+  const d=read(),arms=d.audit.unresolvedArms,probes=d.audit.surface.unmatched;
+  assert.equal(arms.length,5);assert.equal(d.audit.counts.unresolvedArms,arms.length);
+  assert.equal(probes.length,2);assert.equal(d.audit.counts.unmatchedSurfaceProbes,probes.length);
+  for(const [rows,kind]of [[arms,'unresolvedArm'],[probes,'unmatchedSurfaceProbe']]) {
+    assert.deepEqual(rows.map(r=>r.key),rows.map(r=>r.key).toSorted());
+    for(const r of rows) {
+      assert.equal(r.kind,kind);assert.equal(r.sourceId,`arm:${r.arm}`);assert.ok(r.reason);
+      assert.ok(r.source.length===2&&r.source.every(Number.isFinite));
+      const j=d.junctions.find(j=>j.key===r.junction),a=j.arms.find(a=>a.id===r.arm);assert.ok(a);
+      if(kind==='unresolvedArm') {
+        assert.equal(a.ri,-1);assert.equal(a.association.disposition,'unmatched');assert.equal(j.plan,null);
+        assert.deepEqual(r.source,[a.ox,a.oz]);
+        const along=Math.max(8,Math.min(16,a.trim+5));assert.deepEqual(r.probe,[a.ox+a.dx*along,a.oz+a.dz*along]);
+      } else {
+        const s=d.audit.surface.samples.find(s=>s.junction===j.key&&s.arm===a.id);
+        assert.deepEqual(s.hits,[]);assert.equal(s.disposition,'unmatched');assert.deepEqual(r.source,[s.x,s.z]);
+        assert.deepEqual(r.source,[a.ox+a.dx*(a.trim+2.3),a.oz+a.dz*(a.trim+2.3)]);
+      }
+    }
+  }
+  assert.equal(d.audit.surface.samples.filter(s=>s.disposition==='unmatched').length,probes.length);
 });
 
 test('cell ownership splits full arclength at each grid/radius boundary, including negative cells',()=>{
@@ -276,15 +426,34 @@ test('provenance hashes actual LF sources and original raw cells; release select
   assert.doesNotMatch(json,/\/work\/|\/home\/|[A-Z]:\\\\/);
 });
 
-test('validator rejects missing ports, displaced geometry, forged evidence, corrupt hashes and midpoint-only residency',async()=>{
+test('validator rejects missing ports, displaced geometry, forged evidence, corrupt hashes and midpoint-only residency',async t=>{
   const {validateCityxTraffic}=await tool(),source=read();
-  const reject=(mutate,label)=>{const d=structuredClone(source);mutate(d);assert.throws(()=>validateCityxTraffic(d),undefined,label);};
+  const reject=(mutate,label)=>{
+    const d=structuredClone(source);mutate(d);
+    assert.throws(()=>validateCityxTraffic(d),error=>{assert.match(error.message,/^CITYX traffic:/);t.diagnostic(`${label}: ${error.message}`);return true;},label);
+  };
   reject(d=>d.seamPorts.splice(0,1),'required port deletion');
+  reject(d=>d.seamPorts.find(p=>p.intervals.length>1).intervals.splice(0,1),'required interval deletion');
+  reject(d=>d.seamPorts.find(p=>p.breakpoints.length).breakpoints[0].coreS+=.75,'shift shared breakpoint >0.5 m');
+  reject(d=>d.seamPorts.find(p=>p.coreEdge===140).handoffs[0].exit.extended[0]+=.75,'shift ownership breakpoint >0.5 m');
   reject(d=>d.seamPorts[0].intervals[0].samples[0].extended[0]+=2,'port mismatch >0.5 m');
+  reject(d=>d.audit.tailBeyondSeam.splice(0,1),'required tailBeyondSeam row deletion');
+  reject(d=>d.audit.tailBeyondSeam.reverse(),'tail rows must be sorted deterministically');
+  reject(d=>d.audit.tailBeyondSeam[0].segments.splice(0,1),'required tail measurement deletion');
+  reject(d=>d.audit.counts.tailBeyondSeam--,'every eligible outer tail must be counted');
+  reject(d=>d.signals.evidence[0].sourceIndex=OSM_SIGNALS.length,'signal source index out of range');
+  reject(d=>d.signals.renderers[0].edge=d.graph.edges.length,'signal renderer edge index out of range');
+  reject(d=>d.crossings.find(c=>c.locations.length).locations[0].edge=d.graph.edges.length,'crossing edge index out of range');
+  reject(d=>d.crossings[0].sourceIndex=OSM_CROSSINGS.length,'crossing source index out of range');
+  reject(d=>d.schema='hp.cityx.traffic/2','wrong schema string on otherwise valid data');
+  reject(d=>d.graph.edges[0].xs[0]=NaN,'NaN in a coordinate array');
   reject(d=>d.signals.evidence.find(s=>s.disposition==='matched').source[0]+=300,'forged OSM source');
   reject(d=>d.provenance.sources[0].sha256='0'.repeat(64),'corrupt source SHA');
   reject(d=>{for(const key of Object.keys(d.cellEdges))d.cellEdges[key]=d.cellEdges[key].filter(r=>{const e=d.graph.edges[r.edge],p=pos(e,r.dir,e.L/2);return key===`${Math.floor(p[0]/450)},${Math.floor(p[2]/450)}`;});},'midpoint-only cell index');
   reject(d=>d.graph.edges[0].xs[0]=Infinity,'nonfinite coordinate');
   reject(d=>d.graph.nodes[0].out.push(d.graph.edges.length*2),'invalid adjacency');
   reject(d=>{const j=d.junctions.find(j=>j.region!=='core'&&!j.signal);j.signal=true;},'unauthorized signal');
+  reject(d=>d.audit.unresolvedArms.pop(),'unresolvedArm row deletion');
+  reject(d=>d.audit.surface.unmatched.pop(),'unmatchedSurfaceProbe row deletion');
+  reject(d=>d.audit.surface.samples.find(s=>s.disposition==='unmatched').hits.push({source:'core:0,0',y:2.11}),'invented legacy surface match');
 });
