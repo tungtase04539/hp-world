@@ -36,6 +36,60 @@ export function classifyParity(comparison,control) {
   const label=!control?'UNMEASURED-CONTROL':control.rgba?.identical===false||control.programSourcesEqual===false?'NONDETERMINISTIC-CONTROL':!controlPass?'UNSETTLED-CONTROL':baseVsFinalPass?'PASS':'FAIL';
   return {label,baseVsFinalPass,baseVsFinalStatus:baseVsFinalPass?'PASS':'FAIL',controlPass,pass:baseVsFinalPass&&controlPass};
 }
+// A supplementary XB10b verdict; only measured, settled nondeterminism may be
+// excluded. Missing/duplicate views and unmeasured/unsettled controls fail closed.
+export function deterministicParityPass(comparisons) {
+  const expected=new Set(['T1','T3'].flatMap(profile=>standard.map(view=>`${profile}|${view.id}`)));
+  if(!Array.isArray(comparisons)||comparisons.length!==expected.size)return false;
+  for(const row of comparisons){
+    if(!row||!expected.delete(`${row.profile}|${row.view}`)||row.selfControl?.settled!==true)return false;
+    if(row.label==='NONDETERMINISTIC-CONTROL')continue;
+    if(row.label!=='PASS'||row.baseVsFinalPass!==true||row.controlPass!==true||row.rgba?.identical!==true||row.programSourcesEqual!==true)return false;
+  }
+  return expected.size===0;
+}
+// Serve these bytes only to parity pages. Lazy canvas paint must not depend on
+// how many random draws unrelated boot/worker scheduling consumed beforehand.
+export function patchCellAtlasSource(source,seed=314159) {
+  const anchor='sink.settleTextures(dead);',count=source.split(anchor).length-1;
+  if(count!==1)throw Error(`Cell atlas probe injection: expected exactly one ${anchor} in js/cellsink.js; found ${count}`);
+  if(!Number.isInteger(seed)||seed<0||seed>0xffffffff)throw Error('Invalid cell atlas seed');
+  return source.replace(anchor,`{
+    const xb10PreviousRandom = Math.random;
+    let xb10CellSeed = ${seed};
+    try {
+      Math.random = () => { xb10CellSeed = (Math.imul(xb10CellSeed, 1664525) + 1013904223) >>> 0; return xb10CellSeed / 4294967296; };
+      ${anchor}
+    } finally { Math.random = xb10PreviousRandom; }
+  }`);
+}
+// Read CPU canvas RGBA while the parity clock is held. Object identity, not a
+// possibly placeholder UUID, deduplicates pages shared by many merged meshes.
+export async function auditCellAtlasInPage() {
+  const textures=new Map(),pages=[];
+  __hp.scene.traverse(object=>{
+    const materials=Array.isArray(object.material)?object.material:[object.material];
+    materials.forEach((material,index)=>{
+      if(!material)return;
+      for(const [slot,texture]of Object.entries(material))if(texture?.isTexture&&(/^cellAtlas\d+$/.test(texture.name)||material.name==='cellAtlas')){
+        if(!textures.has(texture))textures.set(texture,`${object.name||object.type||'object'}.material[${index}].${slot}`);
+      }
+    });
+  });
+  for(const [texture,reference]of textures){
+    const row={name:texture.name||null,uuid:texture.uuid||null,reference,width:null,height:null,rgbaSha256:null};
+    try{
+      const canvas=texture.image;row.width=canvas?.width??null;row.height=canvas?.height??null;
+      if(!canvas?.getContext||!(row.width>0&&row.height>0))throw Error('Cell atlas canvas unavailable');
+      const rgba=canvas.getContext('2d').getImageData(0,0,row.width,row.height).data;
+      const digest=await crypto.subtle.digest('SHA-256',rgba);
+      row.rgbaSha256=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
+    }catch(error){row.error=String(error);}
+    pages.push(row);
+  }
+  pages.sort((a,b)=>String(a.name).localeCompare(String(b.name))||a.reference.localeCompare(b.reference));
+  return {schema:'hp-xb10-cell-atlas/1',source:'canvas-2d.getImageData RGBA',complete:pages.length>0&&pages.every(p=>p.rgbaSha256!==null),pages};
+}
 // Runs only in the parity page. Observe actual rendered frames, including idle
 // gaps between worker jobs; an empty in-flight queue alone is not sufficient.
 export async function settleParityInPage({stepSource,fabricAtlasInfo,stableFrames=8,timeoutMs=90000}) {
@@ -190,7 +244,7 @@ export async function runProbe(options={}) {
   for(const dir of ['parity','counts','combined'])fs.mkdirSync(path.join(out,dir),{recursive:true});
   const catalog=loadAllocationCatalog(options.catalog,path.join(out,'counts'));
   const roots={base,final},identities={base:treeIdentity(base),final:treeIdentity(final)},servers={},sessions=[],baselines=new Map();
-  const result={schema:'hp-xb10-probe/1',plan,identities,software:true,browserProcesses:0,sessions,parity:{schema:'hp-xb10-parity/1',comparisons:[],selfControl:{schema:'hp-xb10-self-parity/1',tree:'final',identity:identities.final,boots:['control','final'],comparisons:[],pass:null},pass:null},counts:{schema:'hp-xb10-counts/1',smoke:plan.counts.smoke,acceptanceEligible:!plan.counts.smoke,records:[],pass:null},combined:{schema:'hp-xb10-combined/1',pass:null},fatal:null};
+  const result={schema:'hp-xb10-probe/1',plan,identities,software:true,browserProcesses:0,sessions,parity:{schema:'hp-xb10-parity/1',comparisons:[],selfControl:{schema:'hp-xb10-self-parity/1',tree:'final',identity:identities.final,boots:['control','final'],comparisons:[],pass:null},nondeterministicViews:[],deterministicPass:false,pass:null},counts:{schema:'hp-xb10-counts/1',smoke:plan.counts.smoke,acceptanceEligible:!plan.counts.smoke,records:[],pass:null},combined:{schema:'hp-xb10-combined/1',pass:null},fatal:null};
   let browser;
   const save=()=>{
     for(const mode of ['parity','counts','combined'])fs.writeFileSync(path.join(out,mode,'comparison.json'),JSON.stringify(result[mode],null,2)+'\n');
@@ -205,11 +259,17 @@ export async function runProbe(options={}) {
       if(parity){await ctx.addInitScript(parityClockInit,{seed:314159,virtualSource:virtualClockInit.toString()});await ctx.addInitScript(programSourcesInit);}
       else await ctx.addInitScript(seed=>{let state=seed>>>0;Math.random=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296;};try{localStorage.setItem('hp3d.coach.enabled','false');}catch{}},314159);
       page=await ctx.newPage();page.setDefaultTimeout(180000);
+      if(parity){
+        const file='js/cellsink.js',source=fs.readFileSync(path.join(roots[tree],file),'utf8'),body=patchCellAtlasSource(source,plan.seed);
+        session.cellAtlasInjection={file,anchor:'sink.settleTextures(dead);',anchorCount:1,seed:plan.seed,sourceSha256:sha256(source),injectedSha256:sha256(body),requests:0};
+        await page.route(/\/js\/cellsink\.js(?:\?.*)?$/,async route=>{session.cellAtlasInjection.requests++;await route.fulfill({status:200,contentType:'text/javascript; charset=utf-8',body});});
+      }
       page.on('pageerror',e=>session.errors.push(e.message));page.on('console',m=>{if(m.type()==='error'&&session.consoleErrors.length<200)session.consoleErrors.push(m.text().slice(0,500));});
       page.on('response',r=>{if(r.status()>=400)session.httpErrors.push({path:new URL(r.url()).pathname,status:r.status()});});page.on('requestfailed',r=>session.requestFailures.push({path:new URL(r.url()).pathname,error:r.failure()?.errorText}));
       const params=new URLSearchParams({qa:'1',server:'off',aq:'0',qaTier:String(profileTier[profile]),qaProfile:profile,time:'17:20',timefreeze:'1',weather:'clear',cityx:'1',assetsrc:'local'});
       const url=`http://127.0.0.1:${servers[tree].port}/index.html?${params}${flagsSuffix(flags)}`;session.url=url;console.log('Boot '+key);save();
       await page.goto(url,{waitUntil:'domcontentloaded',timeout:300000});await enterSolo(page);
+      if(parity&&!session.cellAtlasInjection.requests)throw Error('Cell atlas probe injection route was not used');
       await page.evaluate(async()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();(await import('/js/ui3/activity-overlay.js')).closeActivity();(await import('/js/phone/registry.js')).closePhone();(await import('/js/ui.js')).closeDialogue();document.querySelector('[data-coach="resident.later"]')?.click();for(const id of ['hud','dialogue','prompt','toast','banner','touchControls','gpuWarn','minimap','demoToolbar']){const el=document.getElementById(id);if(el)el.style.display='none';}const rt=__hp.post?.scenePass?.sceneRT;if(rt?.samples){rt.samples=0;rt.dispose();}window.__xb10StandardLens={fov:__hp.camera.fov,near:__hp.camera.near,far:__hp.camera.far};__hp.pinQuality(true);});
       await page.addStyleTag({content:'body>*:not(#scene),body>*:not(#scene) *{visibility:hidden!important} #minimap{display:none!important}'});
       Object.assign(session,await page.evaluate(async profile=>{const h=__hp,{resolveProfile}=await import('/js/gfx/bench.js');return {tier:h.tier,gpu:h.gpu,...resolveProfile(h,profile),gfxKeys:Object.keys(h.gfx||{}),street:h.gfx?.street?.stats?.()??null};},profile));
@@ -246,9 +306,10 @@ export async function runProbe(options={}) {
     for(const [index,view]of plan.parity.views.entries()){
       const dir=path.join(out,'parity'),file=`${profile}-${view.id}.png`,basePath=path.join(dir,'.base-'+file),controlPath=path.join(dir,'.control-'+file);
       const settle=await standardView(g.page,view,index,{parity:true});
+      const cellAtlas=await g.page.evaluate(auditCellAtlasInPage);
       const programs=await sources(g.page);for(const p of programs)allSources.set(p.sha256,p);
       const png=await canvasScreenshot(g.page),decoded=decodePng(png),hashes=programs.map(p=>p.sha256);
-      const row={profile,view:view.id,tree:g.session.tree,bootRole:role,sourceSet:hashes,rgbaSha256:sha256(decoded.data),width:decoded.width,height:decoded.height,settle,pixelStats:pixelStats(decoded),pass:false};
+      const row={profile,view:view.id,tree:g.session.tree,bootRole:role,sourceSet:hashes,rgbaSha256:sha256(decoded.data),width:decoded.width,height:decoded.height,settle,cellAtlas,pixelStats:pixelStats(decoded),pass:false};
       const meta=path.join(dir,'.base-'+file+'.json');
       if(role!=='final'){const ref=role==='base'?basePath:controlPath;fs.writeFileSync(ref,png);fs.writeFileSync(ref+'.json',JSON.stringify(row));}
       else{
@@ -294,6 +355,7 @@ export async function runProbe(options={}) {
     if(plan.modes.includes('parity')){
       result.parity.selfControl.pass=result.parity.selfControl.comparisons.length===48&&result.parity.selfControl.comparisons.every(r=>r.pass);
       result.parity.nondeterministicViews=result.parity.comparisons.filter(r=>r.label==='NONDETERMINISTIC-CONTROL').map(r=>({profile:r.profile,view:r.view,baseVsFinalStatus:r.baseVsFinalStatus}));
+      result.parity.deterministicPass=deterministicParityPass(result.parity.comparisons);
       result.parity.pass=result.parity.selfControl.pass&&result.parity.comparisons.length===48&&result.parity.comparisons.every(r=>r.pass);
     }
     if(plan.modes.includes('counts'))for(const profile of plan.counts.profiles){

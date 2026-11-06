@@ -139,7 +139,7 @@ export async function collectWindow(page,{frames=60,deadlineMs=1200000}={}) {
       let steps=0;while(stack.length){
         if(performance.now()>=until)throw Error('Texture audit deadline exceeded');
         const {value:o,reference}=stack.pop();if(!o||typeof o!=='object'||seen.has(o))continue;seen.add(o);
-        if(o.isTexture){const rawBytes=textureBytes(o);if(!rawBytes){unknownTextureIds.push(o.uuid);unknownTextureDetails.push(describe(o,reference));}if(o.isCompressedArrayTexture)compressedArrayTextures.push({uuid:o.uuid,name:o.name,width:o.image?.width,height:o.image?.height,depth:o.image?.depth,rawBytes,mipBytes:(o.mipmaps||[]).map(m=>m.data?.byteLength??0),gfx2:!!o.userData?.gfx2});continue;}
+        if(o.isTexture){const rawBytes=textureBytes(o);if(!rawBytes){unknownTextureIds.push(o.uuid);unknownTextureDetails.push(describe(o,reference));}if(o.isCompressedArrayTexture)compressedArrayTextures.push({uuid:o.uuid,name:o.name,reference,width:o.image?.width,height:o.image?.height,depth:o.image?.depth,rawBytes,mipBytes:(o.mipmaps||[]).map(m=>m.data?.byteLength??0),gfx2:!!o.userData?.gfx2});continue;}
         if(o.isWebGLRenderTarget||o.isRenderTarget)continue;
         if(o.isBufferGeometry||o.isBufferAttribute||ArrayBuffer.isView(o)||o instanceof ArrayBuffer)continue;
         const push=(value,key)=>{if(value&&typeof value==='object')stack.push({value,reference:reference+key});};
@@ -154,14 +154,52 @@ export async function collectWindow(page,{frames=60,deadlineMs=1200000}={}) {
     }finally{off();clearTimeout(timer);clearInterval(tick);}
   },{frames,deadlineMs,describeSource:describeUnknownTexture.toString()});
 }
+const nonempty=v=>typeof v==='string'&&v.trim().length>0;
+const usableUuid=v=>nonempty(v)&&!/^0+(?:-0+)*$/.test(v.trim());
+function catalogAllocationsMatch(alloc,memoryAudit,unknownCount) {
+  if(!Array.isArray(alloc))return false;
+  // A name/reference selector is preferred for released images such as tree
+  // leaves. Keep meaningful UUID selectors for older measured-run catalogs.
+  const selectors=new Set();
+  for(const a of alloc){
+    if(!a||!finite(a.rawBytes)||a.rawBytes<0||!finite(a.bytes)||a.bytes<=0||!['texture','geometry','renderTarget'].includes(a.kind))return false;
+    if(['name','reference','uuid'].some(k=>a[k]!==undefined&&!nonempty(a[k]))||a.uuid!==undefined&&!usableUuid(a.uuid))return false;
+    const key=a.reference?['reference',a.reference]:a.name?['name',a.name]:a.uuid?['uuid',a.uuid]:null;
+    if(!key)return false;
+    const encoded=JSON.stringify([a.kind,...key]);if(selectors.has(encoded))return false;selectors.add(encoded);
+  }
+  const ids=memoryAudit.unknownTextureIds||[],details=memoryAudit.unknownTextureDetails;
+  const unknown=Array.isArray(details)?details:ids.map(uuid=>({uuid,rawBytes:0}));
+  if(unknown.length!==unknownCount||memoryAudit.unknownTextureCountMatches===false)return false;
+  if(Array.isArray(details)&&memoryAudit.unknownTextureIds&&JSON.stringify(details.map(t=>t?.uuid).sort())!==JSON.stringify(ids.slice().sort()))return false;
+  if(unknown.some(t=>!t||t.rawBytes!==0))return false;
+  const textures=unknown.slice();
+  for(const t of memoryAudit.compressedArrayTextures||[]){
+    if(!t||!finite(t.rawBytes)||t.rawBytes<0)return false;
+    // An unreadable compressed array occurs in both audits. Merge only that
+    // overlap; two distinct textures sharing a placeholder UUID stay distinct.
+    const overlap=unknown.filter(u=>t.reference?u.reference===t.reference:usableUuid(t.uuid)&&u.uuid===t.uuid);
+    if(overlap.length>1)return false;
+    if(overlap.length){if(t.rawBytes!==0||t.name!==undefined&&overlap[0].name!==t.name)return false;}
+    else textures.push(t);
+  }
+  const matches=(a,t)=>a.kind==='texture'&&['name','reference','uuid'].every(k=>a[k]===undefined||a[k]===t[k]);
+  // Every selector must be unambiguous in the observed uncertain textures.
+  // Extra legacy UUID allocations can still describe explicit full residency.
+  for(const a of alloc){const found=textures.filter(t=>matches(a,t));if(found.length>1||(a.name||a.reference)&&found.length!==1)return false;}
+  return textures.every(t=>{
+    const found=alloc.filter(a=>matches(a,t));
+    return found.length===1&&found[0].rawBytes===t.rawBytes&&(typeof t.gfx2!=='boolean'||!!found[0].gfx2===t.gfx2);
+  });
+}
 export function evaluateWindow(profile,window,bytes,baseline,{software=false,targetFps=60,memoryAudit={},catalog=null,profileSource}={}) {
   const raw={...window},corrected={...window,...bytes,programsBase:baseline?.programs},sources={counts:'__hp.gfx.stats.window p95, all passes',memory:'cooperative stats.bytes estimate',baseline:baseline?.source??'same-profile gfx2=0'};
   let measured=bytes?.pending===false&&finite(bytes?.measuredAt)&&bytes.measuredAt>0&&['texMiB','geoMiB','rtMiB','gfx2TexMiB'].every(k=>finite(bytes?.[k])&&bytes[k]>=0)&&bytes.texMiB+bytes.geoMiB+bytes.rtMiB>0;
   const uncertain=(bytes?.unknownTextures??1)>0||(memoryAudit.compressedArrayTextures?.length??0)>0||memoryAudit.fullAssetsRequired&&memoryAudit.assetFallback?.count>0;
   if(uncertain){
     // A catalog must explicitly account for EVERY uncertain allocation and identify its source.
-    const ids=[...(memoryAudit.compressedArrayTextures||[]).map(t=>t.uuid),...(memoryAudit.unknownTextureIds||[])],alloc=catalog?.allocations;
-    const accounted=catalog?.schema==='hp-xb10-allocation-catalog/1'&&Array.isArray(alloc)&&new Set(alloc.map(a=>a.uuid)).size===alloc.length&&alloc.length>=(bytes?.unknownTextures??0)&&alloc.every(a=>typeof a.uuid==='string'&&a.uuid&&finite(a.rawBytes)&&a.rawBytes>=0&&finite(a.bytes)&&a.bytes>0&&['texture','geometry','renderTarget'].includes(a.kind))&&typeof catalog.source==='string'&&catalog.source.length>0&&catalog.unknownTexturesAccounted===(bytes?.unknownTextures??0)&&(!(memoryAudit.fullAssetsRequired&&memoryAudit.assetFallback?.count>0)||catalog.fullResidency===true&&catalog.assetsSha===memoryAudit.assetsSha&&alloc.length>0)&&ids.every(id=>alloc.some(a=>a.uuid===id))&&(memoryAudit.compressedArrayTextures||[]).every(t=>alloc.some(a=>a.uuid===t.uuid&&a.rawBytes===t.rawBytes))&&(memoryAudit.unknownTextureIds||[]).every(id=>alloc.some(a=>a.uuid===id&&a.rawBytes===0))&&['texMiB','geoMiB','rtMiB','gfx2TexMiB'].every(k=>finite(catalog[k])&&catalog[k]>=0)&&['texMiB','geoMiB','rtMiB','gfx2TexMiB'].every(k=>{
+    const alloc=catalog?.allocations;
+    const accounted=catalog?.schema==='hp-xb10-allocation-catalog/1'&&catalogAllocationsMatch(alloc,memoryAudit,bytes?.unknownTextures??0)&&nonempty(catalog.source)&&catalog.unknownTexturesAccounted===(bytes?.unknownTextures??0)&&(!(memoryAudit.fullAssetsRequired&&memoryAudit.assetFallback?.count>0)||catalog.fullResidency===true&&catalog.assetsSha===memoryAudit.assetsSha&&alloc.length>0)&&['texMiB','geoMiB','rtMiB','gfx2TexMiB'].every(k=>finite(catalog[k])&&catalog[k]>=0)&&['texMiB','geoMiB','rtMiB','gfx2TexMiB'].every(k=>{
       const delta=alloc.filter(a=>k==='gfx2TexMiB'?a.kind==='texture'&&a.gfx2:a.kind===({texMiB:'texture',geoMiB:'geometry',rtMiB:'renderTarget'})[k]).reduce((n,a)=>n+a.bytes-a.rawBytes,0)/1048576;return Math.abs(catalog[k]-(bytes[k]+delta))<1e-6;
     });
     if(accounted){for(const k of ['texMiB','geoMiB','rtMiB','gfx2TexMiB'])corrected[k]=catalog[k];sources.memory=catalog.source;}else measured=false;

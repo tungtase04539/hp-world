@@ -103,6 +103,41 @@ Any pixel or program-source mismatch between final-tree boots receives
 even if base versus final happened to agree. A deterministic control leaves the
 base/final comparison labelled `PASS` or `FAIL`. No tolerance is applied.
 
+XB10b reads `parity.deterministicPass` next to `nondeterministicViews` as a
+supplementary regression result. It requires exactly one comparison for each of
+the 24 standard views at both T1 and T3, and settled self-controls throughout.
+Every deterministic view must have label `PASS` and exact base/final RGBA and
+GLSL equality. Only views labelled `NONDETERMINISTIC-CONTROL` are excluded from
+that regression verdict. Missing, duplicate, extra or unrecognised views, and
+missing/unsettled controls, make it false; an empty or interrupted run cannot
+pass. XB10b must retain the excluded list and independent `baseVsFinalStatus`
+for follow-up. `parity.pass` remains the strict acceptance result: it requires
+all 48 exact base/final comparisons **and** all 48 passing self-controls.
+`deterministicPass:true` never waives a failed strict parity result. The existing
+`classifyParity(comparison, control)` signature and `selfControl` flow are kept.
+A complete matrix of 47 deterministic `PASS` rows and one settled
+`NONDETERMINISTIC-CONTROL` row can therefore have `deterministicPass:true` and
+`parity.pass:false`; XB10b must retain that strict failure.
+
+Parity pages alone intercept `/js/cellsink.js` and wrap the exact
+`sink.settleTextures(dead);` anchor with a private LCG seeded at 314159. The
+source must contain that anchor exactly once; otherwise the probe fails before
+navigation. `Math.random` is saved/restored with `try/finally`, including paint
+errors. This isolates lazy cell-atlas paint from earlier boot RNG consumption.
+The repository's runtime source is unchanged, and the same injection applies to
+base, control and final parity boots. `sessions[].cellAtlasInjection` records the
+source/injected SHA256, seed, anchor count and route requests; an unused route
+also fails the probe. Standalone count/performance pages do not install it.
+
+Each parity capture (including `base`, `selfControl.reference` and
+`selfControl.repeat`) retains `cellAtlas` (`hp-xb10-cell-atlas/1`). Its `pages[]`
+contain texture name, scene/material reference, observed dimensions and SHA256
+of CPU canvas RGBA read with `getImageData` while the clock is held. Shared pages
+are deduplicated by object identity. Unreadable pages retain a null hash and
+error with `complete:false`; no pixel data is invented. These hashes diagnose
+paint reproducibility, including `cellAtlas0`; they do not replace exact image
+comparison or constitute GPU readback, display colour or timing evidence.
+
 The parity settle gate combines the existing stream/sign-fade/final-shadow gate
 with **8 consecutive completed rendered frames** of unchanged atlas and stream
 state. It checks atlas drawn count, pending and still-schedulable jobs, resident
@@ -170,24 +205,34 @@ unknown sentinel, never a claim of zero allocation or an inferred replacement
 size. `unknownTextureCountMatches` compares the audit's unique texture count
 against the completed raw scan; a mismatch remains visible for follow-up.
 These fields are retained in probe `counts/comparison.json` and golden
-`windows.json`. XB10b must supply allocation provenance and sizes through the
-catalog below, using the UUIDs of the measured run; UUIDs need not persist across
-boots. Naming an unknown texture does not make its memory rows measured.
+`windows.json`. XB10b supplies allocation provenance and sizes through the
+catalog below, selecting measured textures by `name` and/or the exact observed
+`reference`. Naming an unknown texture does not make its memory rows measured.
 
 The XB10aFUFU box audit identified `hp-tree-leaves`, referenced by
 `tree_pits.material.map`. The tree atlas deliberately clears `texture.image`
-after upload (`js/trees.js`); its readable dimensions are consequently null in
-the audit. XB10b must attach the allocation provenance/catalog entry for the
-measured tier and source, rather than interpreting the unknown sentinel as an
-empty allocation.
+after upload (`js/trees.js:2450`); its readable dimensions are consequently null
+in the audit. Its observed UUID `00000000-0000-0000-0000-000000000000` is a
+placeholder and cannot select an allocation. XB10b must attach the allocation
+provenance/catalog entry for the measured tier and source using
+`name:"hp-tree-leaves"` and/or the exact reference copied from the audit, with
+no placeholder `uuid` field. The unknown sentinel is not an empty allocation.
 
 Both golden performance and the probe accept optional `--catalog <json>`
 (`runProbe({catalog})` also accepts the parsed object). This is explicit input,
 never a guessed repair. Schema `hp-xb10-allocation-catalog/1` contains `source`,
-`allocations[{uuid,kind,rawBytes,bytes,gfx2}]`, `unknownTexturesAccounted` and four
-corrected MiB totals. Kind is texture, geometry or renderTarget. Every unknown or
-compressed-array UUID must be accounted for; corrections must equal raw totals
-plus the recorded allocation differences. Full-profile lite fallback additionally
+`allocations[{name?,reference?,uuid?,kind,rawBytes,bytes,gfx2}]`,
+`unknownTexturesAccounted` and four corrected MiB totals. Kind is texture,
+geometry or renderTarget. Observed unknown/compressed textures are matched by
+name/reference; all supplied selector fields must match. A name alone is allowed
+only when it identifies one observed texture. Ambiguous names require a unique
+exact reference. Duplicate/overlapping allocations, missing texture coverage,
+an audit count mismatch or any all-zero UUID selector leave memory unmeasured.
+Meaningful UUID selectors remain supported for older measured-run catalogs and
+additional explicit full-residency allocations; UUIDs need not survive a reboot.
+Each unknown's `rawBytes` must be 0 and each compressed array's must equal its
+raw audited estimate. Corrections must equal raw totals plus the recorded
+allocation differences. Full-profile lite fallback additionally
 needs `fullResidency:true`, the same `assetsSha` and nonempty allocations.
 Exact input bytes are retained as `allocation_catalog.json`, hash referenced from
 each affected record, with no replacement of a retained different catalog.
