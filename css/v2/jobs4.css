@@ -1,5 +1,6 @@
 .v2-jobs4 { color: var(--ink, #222); background: var(--card, #fff); padding: 12px; display: grid; gap: 12px; border-radius: var(--radius-card, 12px); }
 .v2-jobs4 section { border: 1px solid var(--line, #aaa); border-radius: var(--radius-card, 12px); box-shadow: var(--shadow-1, 0 8px 24px #0002); padding: 12px; margin-block: 8px; }
+[data-theme="night"] .v2-jobs4 section { border: 1px solid var(--line-soft, var(--line, #ffffff24)); box-shadow: none; }
 .v2-jobs4 h2 { font: var(--title-weight, 700) var(--title-size, 20px)/var(--title-line, 26px) var(--font-display, sans-serif); margin: 0; }
 .v2-jobs4 h3 { font-weight: 600; margin-block: var(--space-1, 4px) var(--space-2, 8px); }
 .v2-jobs4 button, .v2-jobs4 select, .v2-jobs4 input { min-width: 44px; min-height: 44px; font: inherit; color: inherit; background: var(--card, #fff); border: 1px solid var(--line, #aaa); border-radius: var(--radius-key, 8px); padding: 8px; }
