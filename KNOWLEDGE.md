@@ -12750,3 +12750,53 @@ Residency toàn 44056 core, 39 standard/d13 + 8 golden; capacity maximum từng 
 - Rà cuối XB2aFU: crown emit dùng frame riêng từng mặt; soffit không nhân curtain. 79 công trình lõi bị ảnh hưởng ×4 profile giữ nguyên counts/cap/part keys. Skeleton gộp collinear planes để diện tích không lặp (regression80m² thay vì96m²); không có candidate đổi facet ở footprint lõi. Suite cuối45/45 đạt, không skip; kit_cost --all và probe --sheet exit0; plan/hash byte-equal, raw tại evidence/final. T1=79/44056(0,17932%), T2M=110/44056(0,24968%) đã chốt; T2/T3 tiếp tục trong cùng audit và sẽ bổ sung dưới đây.
 - Chốt toàn lõi XB2aFU: T3=20/44056(0,04540%), T2=23/44056(0,05221%), T2M=110/44056(0,24968%), T1=79/44056(0,17932%); cả4≤0,5%,0lỗi nesting/43919nhà qua3cặp tier. Report có đủ232dòng ngoại lệ (lặp theo profile), không bỏ/ẩn cap cá biệt; F123 modules-only, các family khác toàn nhà, scene vẫn tính tổng. Không nới budget.
 - QA cuối XB2aFU:45/45test không skip; kit_cost --all/--core-caps và probe --sheet exit0;480000so JS/GLSL không mismatch;28/28elevation range>.03; T3/T1 eyeR12m emit bật179,4046/tắt51,0722. Plan/hash hai lượt byte-equal;30chữ ký export giữ nguyên. Source commit2f33abb; docs/XB2aFU_REPORT.md và /work/evidence/xb2afu/final/ có raw/checks, cost JSON lớn nén gzip. Phần mở còn mái lõm574footprint, full compound/dressing/ornament prose, atlas/art và review GPU thật; không nhận full XD2 visual sign-off hay nối game.
+
+## KF1b (2026-11-06)
+
+KF1b thêm mười kỳ tích diều bằng replay20Hz quyền uy, policy released nguyên byte tại
+content/v2/collectibles/kite_policy.json. Shared tracker/replay/partner dùng physics
+cũ read-only; server đóng dấu anchor/session/model/environment từ lịch v2, không
+nhận weather/pose/peer/verdict client. Giữ14 model; chỉ song/phuong/sao cũ bay được,
+model mapping qua G16 catalog legacy. Không cấp tiền/XP/items/photos/frames.
+
+Migration241 sở hữu flight/feat/model, khóa account trước producer/G16, cùng q;
+afterCommit G16 trước fact KF1, retry không lặp timestamp/reward/fact. Thiếu G16
+lưu so_pending, GET reconcile nguyên tử. Solo dùng CÙNG store/account/backend
+startSo, gọi async confirm trong outer G20 tx đồng bộ và kiểm output staged trước
+receipt/model; disk denial không công bố thành công. Q7 online chỉ seen_unconfirmed.
+
+Hook chỉ ở kite_install/kite_session, import lazy sau flag. Recorder Int8Array cap
+12000 không wrap, subframe tích lũy50ms, gap abort. Partner vô danh một slot remote,
+làm mới3.5s tránh expiry12s; peer server quan sát accepted STATE freshness2500ms
+vì thả diều đứng yên không tạo movement activity, clamp theo session/flight lifetime.
+
+Handoff startup/auth/identity/ports: docs/v2/KF1_KITE.md. I1 production chưa nối;
+test dùng provider thật qua injected ports, không fallback online sang solo.
+Báo cáo docs/KF1b_REPORT.md; evidence /work/evidence/kf1b. New tests30 client/14
+server đạt; regression92 client/38 server giữ nguyên từng tên. Mọi test FILE mới
+đỏ trên BASE khi chỉ chồng tests/fixtures. Album JPEG/metadata, frame và inventory
+có sẵn được kiểm giữ nguyên qua flight/replay/reconcile.
+
+STATUS PARTIAL ở B5: một Chromium,18 kiểm chức năng đạt,6 PNG đã kiểm,0 lỗi JS/
+request; ảnh mobile bay không thấy nhân vật/diều và diag final bãi Cấm thiếu walker
+trong khi BASE ở quảng trường. Chưa kết luận lỗi KF1 hoặc kế thừa từ so sánh khác
+vị trí. Thiếu audit herokit là kế thừa; không sửa camera/world/audit ngoài scope.
+Shooter đã gate new diag failures bằng raw cùng phiên, chưa rerun browser đầy đủ.
+Scripted inputs và tangle client giấu vẫn là giới hạn replay đã duyệt.
+
+Kiểm scope packet toàn bộ còn lỗi lexer inherited ở KNOWLEDGE BASE: Unterminated
+string at2050572, trước đoạn append. Prefix/protected hashes/policy/append đã
+kiểm riêng; checker nguyên vẹn đạt mọi đường dẫn khác khi tạm dùng KNOWLEDGE BASE,
+sau đó phục hồi exact append. Không sửa checker hoặc lịch sử KNOWLEDGE để né lỗi.
+
+KF1bF (2026-11-06): observer chỉ nhận remote khi feature current hoặc có practice;
+cleanup bỏ world trước dispose, end xoá backing rows sau khi bỏ partner. Open không
+chờ ready; begin tự chờ, epoch chặn import về sau end. Bốn ca mới đỏ trên KF1b,
+xanh sau sửa; tổng34 client/14 server, hồi quy92/38 không đổi từng tên.
+QA sau control batch phải chờ >=2 rAF + tick VÀ camera hội tụ: hai ảnh solo cần13
+callback mới đủ nhân vật/diều, không phải lỗi mesh/composition. Giữ raw diag cùng
+vị trí; so thiếu walkers/npc4 theo predicate, không theo chuỗi dump có CPU ms.
+Broker QA chạy lâu cần refresh auth trong bộ nhớ; xem bổ sung docs/KF1b_REPORT.md
+và /work/evidence/kf1bf (giữ các lần thử trước, không sửa camera/hold/kite_world).
+B5 KF1bF cuối PASS:34 assertion/8 ảnh/exit0,0 lỗi JS/tải; ảnh BASE/nhánh cùng pose,
+giờ/gió (delta0). Bãi Cấm cả hai đều walkers0/npc4.active0; diag không có lỗi mới.

@@ -1,0 +1,14 @@
+{
+  "format": "kf1b.controls/1",
+  "provenance": "Self-authored control runs; each run is [completed samples, int8 steer, int8 lineInput]. No copied physics or client verdicts.",
+  "cases": {
+    "steady": {"t0": 0, "hour": 10, "wind": 0.1, "expectedSamples": {"dt01":367,"dt02":1161,"dt05":407,"dt06":607,"dt07":507}, "runs": [[300,0,100],[1200,0,0]]},
+    "turn": {"t0": 0, "hour": 10, "wind": 0.1, "expectedSamples": {"dt03":546}, "runs": [[300,0,100],[180,0,0],[10,100,0],[610,0,0]]},
+    "recovery": {"t0": 0, "hour": 10, "wind": 0.03, "expectedSamples": {"dt04":493}, "runs": [[300,0,100],[180,0,0],[10,100,0],[291,0,0],[419,0,-100]]},
+    "stop": {"t0": 0, "hour": 10, "wind": 0.1, "runs": [[300,0,100],[481,0,0],[336,0,-100]]},
+    "light_reset": {"t0": 0, "hour": 10, "wind": 0.1, "runs": [[300,0,100],[260,0,-100],[280,0,100],[100,0,0]]},
+    "heading_reset": {"t0": 0, "hour": 10, "wind": 0.1, "runs": [[300,0,100],[500,0,0],[260,0,-100],[280,0,100],[100,0,0]]},
+    "stable_reset": {"t0": 0, "hour": 10, "wind": 0.1, "runs": [[220,0,100],[20,100,0],[160,0,100]]},
+    "pair_reset": {"t0": 0, "hour": 10, "wind": 0.1, "runs": [[220,0,100],[20,100,0],[200,0,100]]}
+  }
+}

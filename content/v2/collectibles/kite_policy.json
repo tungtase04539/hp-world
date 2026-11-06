@@ -1,0 +1,115 @@
+{
+  "format": "kf1.kite-policy/1",
+  "version": 1,
+  "provenance": {
+    "source": "APPROACH_KF1.md sections 6-8; OWNER_DECISIONS_GAMEPLAY.md KF1 approval",
+    "approvedOn": "2026-11-06",
+    "recordedTime": "approximately 22:55 Asia/Bangkok",
+    "ownerQuote": "Đồng ý hết",
+    "status": "released"
+  },
+  "replay": {
+    "hz": 20,
+    "stepMs": 50,
+    "maxSamples": 12000,
+    "maxDurationMs": 600000,
+    "maxBodyBytes": 40960,
+    "controlScale": 100,
+    "encoding": "base64 of interleaved signed int8 steer,lineInput",
+    "elapsedToleranceRatio": 0.05,
+    "elapsedToleranceFloorMs": 2000,
+    "elapsedTolerance": "max(floorMs,ratio*serverElapsed)",
+    "ground": "flat at anchor",
+    "obstacles": "none; client tangle truncates trace"
+  },
+  "stable": {
+    "mode": "flying",
+    "minAltitudeM": 10
+  },
+  "feats": {
+    "dt01": {
+      "stableS": 8
+    },
+    "dt02": {
+      "headingDeltaDeg": 10,
+      "reference": "start of one continuous S window"
+    },
+    "dt03": {
+      "steerSign": "one sign",
+      "minDeltaPhiRad": 0.35,
+      "turnMaxS": 4,
+      "stableAfterS": 3,
+      "stableDuring": true
+    },
+    "dt04": {
+      "afterStableReached": true,
+      "disturbance": [
+        "windWarning",
+        "stall",
+        "falling"
+      ],
+      "recoveryStableS": 5,
+      "forbiddenBetween": [
+        "landed",
+        "tangled"
+      ]
+    },
+    "dt05": {
+      "stableS": 10,
+      "minAnchorDistanceM": 4,
+      "maxAnchorDistanceM": 40,
+      "peer": "same-spot other online flight or practice partner"
+    },
+    "dt06": {
+      "stableS": 20,
+      "maxBaseWindMps": 4.5,
+      "baseWind": "KITE_WIND_BASE + 10*wind + 1.8*kiteSeaBreeze(hour) + 0.8*waterside; no gust terms"
+    },
+    "dt07": {
+      "stableS": 15,
+      "maxAbsPhiRateRadS": 0.3,
+      "windWarning": false
+    },
+    "dt08": {
+      "distinctModels": 3,
+      "qualifies": "dt01",
+      "mapping": "G16 catalog.rows[].legacy",
+      "acrossFlights": true
+    },
+    "dt09": {
+      "terminalReason": "stop",
+      "maxLineM": 8,
+      "flyingLastS": 5,
+      "afterStableReached": true
+    },
+    "dt10": {
+      "qualifies": "dt01",
+      "minSpotInsetM": 10
+    }
+  },
+  "partner": {
+    "spots": [
+      "square",
+      "bai_ven_song_cam_1",
+      "bai_ven_song_cam_2",
+      "bai_ven_song_cam_3",
+      "bai_ven_song_cam_4"
+    ],
+    "hours": [
+      8,
+      18
+    ],
+    "hoursConvention": "start inclusive, end exclusive",
+    "weather": "kiteSkyOk",
+    "anchorOffsetM": 10,
+    "direction": "across base wind",
+    "remoteSlots": 1,
+    "tiers": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "identity": "anonymous practice flyer"
+  }
+}
