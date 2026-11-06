@@ -480,8 +480,8 @@ function atlasFor(doc) {
   const slots=Object.keys(DATA.liveries.bus.routeBand).length*RENDER.atlasSlotsPerRoute;
   const canvas=doc.createElement('canvas');canvas.width=RENDER.atlasFrontPx+RENDER.atlasNumberPx;canvas.height=slots*RENDER.atlasRowPx;
   const ctx=canvas.getContext('2d');if(!ctx)throw Error('Display 2D canvas unavailable');
-  const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.generateMipmaps=false;
-  texture.minFilter=texture.magFilter=THREE.LinearFilter;texture.name='g5f_bus_display_atlas';
+  const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.generateMipmaps=true;
+  texture.minFilter=THREE.LinearMipmapLinearFilter;texture.magFilter=THREE.LinearFilter;texture.anisotropy=4;texture.name='g5f_bus_display_atlas';
   const material=new THREE.MeshBasicMaterial({map:texture,toneMapped:false});material.name='g5f_bus_display';
   const colours=DATA.liveries.bus.display.front.match(/#[\da-f]{6}/gi);
   a={doc,canvas,ctx,texture,material,slots:Array(slots).fill(null),entries:new Map(),refs:0,foreground:colours[0],background:colours[1]};
