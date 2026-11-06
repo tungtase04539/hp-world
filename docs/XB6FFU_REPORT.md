@@ -25,4 +25,4 @@ Toàn bộ log, manifest, raw RGBA gzip và ảnh đặt `/work/evidence/xb6ffu/
 
 Không có `/dev/dri`: Chromium 156 dùng SwiftShader, chỉ kiểm chức năng/hình ảnh. Không có ảnh GPU thật 1280×720; ảnh hộp giữ 480×270 identity / 640×360 review. Không suy FPS/thời gian khung/draw-call từ hộp. Có 92 GLB lite (302,549,236 bytes), không GLB full; T3 dùng lite twins từ cùng asset root có ghi fallback. Không có node_modules gốc/server; không cài gói. Không chạy launcher Windows/GPU `tools/diag.mjs`/`tools/tour.mjs` trong hộp theo chỉ dẫn; lấy `__hp.diag()` trong harness, không nhận đã chạy hai tool đó.
 
-STATUS: IN PROGRESS — còn chờ identity, xem ảnh T3 và full gate.
+STATUS: HOÀN TẤT PHẦN DỮ LIỆU/TEST — identity flag-off 24/24 khớp byte (identity-sync/final.json). Còn mở (xem jobs/XB6FFU-FOLLOWUP.md): ảnh GPU thật cho phượng/nhựa ướt/cỏ, ảnh 300 m có cây, full gate (j13b_ai, textfilter p99).
