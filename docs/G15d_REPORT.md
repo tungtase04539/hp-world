@@ -92,3 +92,64 @@ Geometry gồm cả các source overlay G5f batch giữ nội bộ, không chỉ
 Self-review đầy đủ từng Work/D1–D5, commands/evidence và giới hạn ở `/work/evidence/g15d/self_review.md`. Không push/deploy.
 
 STATUS: PARTIAL: thiếu passenger authority hợp lệ; D4 ảnh và flag-off chưa đạt; stock diag và brand toàn repo chưa xanh.
+
+
+**G15dF — lượt sửa ngày 2026-11-06**
+
+STATUS: PARTIAL. CTA, bố cục điện thoại và bộ ảnh cuối đã sửa/kiểm; flag-off vẫn FAIL do import tĩnh ngoài allowlist, stock diag còn thiếu input herokit, và lượt QA đã vi phạm giới hạn ONE session do lỗi import của shooter (chi tiết dưới). Giữ nguyên STOP-riding; không cấp mode, mua vé, pose hay nới kiểm tra máy chủ.
+
+Đề bài xác nhận `rv/G15d = box/G15d c1e02903`; archive của lượt này chỉ có root `cc49cb4`. Đã đọc primer trước. Hai tệp `jobs/G15d.md`, `jobs/APPROACH_G15.md` không có trong repo hoặc attachment đã gửi; dùng task G15dF, báo cáo lịch sử phía trên, COMMON/CONTRACT, SOURCE_NOTES, OWNER_DEFAULTS, D1 §§15–16, D7 và GFX_WORLD. Không dựng lại nội dung thiếu. Mọi bằng chứng lượt này: `/work/evidence/g15df/`.
+
+**Thay đổi và giới hạn**
+
+- Khi gate khóa, không đăng ký prompt lên xe/đò, phím E hoặc callback mua. Thẻ chỉ thông tin, bỏ giá và câu hứa xuống trạm; đò cập bến ghi “Đò đã tới”. `boardingPrompt` chỉ trả CTA đầy đủ khi gate, eligibility và card cùng cho phép, đồng thời có callback boarding thật. Test cả bus/ferry, VI/EN, gate đóng/mở và thiếu callback. Gate mở chỉ là fixture trình bày; `startTransit` không có port bỏ qua STOP-riding, gate runtime vẫn false.
+- Trên 390×844 với cảm ứng và joystick thật, thẻ cũ bottom132 chồng joystick/nút xe/chat; nút xuống bottom24 chồng nút hành động. Đã dùng token HUD: thẻ bottom=`--lean-bottom+236` (300px); nút xuống bottom=`--lean-bottom+158` (222px), right12, max-width294. Nút thường48px cao; khi đã chọn là294×64px, x84/y558. Cả hai trạng thái không chồng joystick, action, jump, vehicle hoặc chat. PC vẫn right12/bottom24. Xem `phone_requested_layout.json`, `shots/phone-queued.png`, log và layout trong summary.
+- S04: tâm xe (-179.489817,-943.188281) khớp halt nguồn (-179.49,-943.19). Bốn điểm bánh trước/sau đều có groundHeight2m; raycast mặt nhựa cả bốn là2.127500057m (`axle_road_probe.json`). Nâng origin bus theo `xsection.ROAD_TOP` chuẩn0.11m, không nghiêng vì không có chênh cao hai trục. Chênh17.5mm còn lại thuộc lớp rank/segment mặt nhựa, không phải slope. Không đổi đường chạy, yaw/halt hoặc bộ hình học G5f.
+- Giữ17 canonical/9 lite, split5/6/6, chỉ số0/2/4 không rephase,23 trạm và quota map25+35. Trần batch4 call bus/3 call đò, LOD, receipt/replay/cancel, dispose và quyền sở hữu resource giữ nguyên.
+
+**D4: ảnh đã xem, và lỗi giới hạn phiên**
+
+Shooter bấm nút xác nhận origin và đợi đóng; đóng panel “Máy ảnh cũ / Bắt đầu cảnh” bằng “Đóng”; bấm “Vẫn chơi màn hình dọc” khi xuất hiện. Không force-click hoặc ẩn modal bằng CSS. Các hành động đóng được ghi ở round1/round2; round cuối giữ trạng thái đã đóng. Mỗi capture kiểm blocker; phone bật cảm ứng, giữ joystick để đo vùng chồng. Bản đồ dùng lớp thật, Locate, drag và nấc “Đầy”; không sửa map2. Phải Locate mỗi lần vì app đang mở giữ tâm cũ, và không teleport giữa sông để căn map.
+
+Đã mở xem riêng đủ10 PNG cuối tại `shots/round-4/`: bus S04, dải trên xe có nút xuống, đò bến nam, lớp bus và lớp đò, mỗi cảnh ở1280×720 và390×844. Không còn origin/story/portrait che ảnh. Bus/ferry nhìn thấy trọn thân; map bus có số và ba kiểu tuyến, map đò có đủ hai bến và tuyến nối. Dải onboard ghi rõ fake-ctx UI fixture, không chứng minh hành khách/ghế/camera online. G15c vắng: pontoon chỉ là khung QA có nhãn, không là bề mặt runtime mới. Ảnh các round chưa đạt được giữ nguyên; xem `visual_review_round*.md`, `visual_review_final.md`.
+
+**ONE-session toàn lượt: FAIL.** Khi nạp lại shooter bằng URL có query, guard CLI cũ dùng `fileURLToPath(import.meta.url)` làm mất query, vô tình chạy CLI và mở thêm hai browser. Đã phát hiện bằng process audit, đóng các browser dư2042/2687 và sửa guard so full file URL, thêm regression import có query không chạy CLI/ghi evidence. Giữ browser ban đầu1251, CDP35175/server39387; bộ10 ảnh cuối và navigation flag-off đều chạy trong browser này. Lượt hoàn tất dùng `node tools/qa/g15d_shots.mjs --out /work/evidence/g15df --reuse --keep-world --review`. Điều đó **không xóa vi phạm đã xảy ra**. `session_violation.md`, `shooter_attempts.log`, `failure-*.json` giữ lỗi; không tuyên bố toàn lượt chỉ mở một browser. Các browser chụp đã đóng trước stock diag.
+
+Chromium156.0.8078.73, tier1, SwiftShader. Final capture không pageerror/console error/request hỏng/GLB lỗi; buyCalls/poseCalls/modeCalls đều0. Đối chứng ẩn group transit rồi bật lại trong cùng camera/cảnh, fixture pontoon có ở cả hai phía. Số submit chức năng, không dùng để kết luận FPS/CPU/GPU:
+
+| Ảnh | Kích thước | Calls baseline → transit | Delta |
+|---|---|---|---|
+| 01-s04-pc | 1280×720 | 122 → 128 | +6 |
+| 02-s04-phone | 390×844 | 68 → 74 | +6 |
+| 03-onboard-fixture-pc | 1280×720 | 122 → 128 | +6 |
+| 04-onboard-fixture-phone | 390×844 | 68 → 74 | +6 |
+| 05-ferry-south-pc | 1280×720 | 668 → 672 | +4 |
+| 06-ferry-south-phone | 390×844 | 269 → 273 | +4 |
+| 07-map-bus-pc | 1280×720 | 407 → 411 | +4 |
+| 08-map-bus-phone | 390×844 | 236 → 237 | +1 |
+| 09-map-ferry-pc | 1280×720 | 68 → 69 | +1 |
+| 10-map-ferry-phone | 390×844 | 58 → 62 | +4 |
+
+`profiles.json`: T0/T1/T2M/T2/T3 tại cảnh này đều3 bus+3 ferry; Node kiểm cấu hình worst-case vẫn4+3. Không lặp lại đo phần cứng hoặc tuyên bố hiệu năng. Summary `sessions:1` mô tả lần reconnect cuối, **không** là số browser toàn lượt; audit vi phạm ở trên là kết luận chung.
+
+**Flag-off navigation: FAIL thật, không loại trừ registry**
+
+Đã navigate cùng browser ban đầu tới URL không có `v2=1`, tắt HTTP cache, block service workers, vào game rồi quan sát thêm2 giây và chụp.614 request, có1 `/js/v2/registry.js`; debug transit vắng. `flag_off_proof.md` ghi **FAIL** và toàn bộ danh sách path/type; shooter exit1. Không có request tới ba module transit của d.
+
+Nguồn kế thừa đã đối chiếu byte với `cc49cb4`: `js/home.js:11`, `js/interior/index.js:2`, `js/net/remote_avatars.js:45` import tĩnh registry. Cả ba ngoài allowlist; `flag_off_sources.md` lưu dòng/hash. Cần owner/I1 sửa import boundary để đạt zero. Không chặn request ở QA, không bỏ registry khỏi assertion, không sửa các file này trong G15dF.
+
+**Kiểm chứng cuối**
+
+| Lệnh | Kết quả / evidence |
+|---|---|
+| `node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/v2/g15d_*.test.mjs` | Final26/26,0 skip/TODO; `g15d_final.log`. BASE trước sửa22/22; cùng test mới trên sparse BASE21 pass/5 fail đúng hồi quy, `g15d_regression_base_final.log`. |
+| Cùng loader/test flags với `tests/v2/g15a_*.test.mjs tests/v2/g5f_*.test.mjs` |34/34 trước/sau; `tests_base.log`, `upstream_final.log`. |
+| `python3 -m http.server 8177 --bind 127.0.0.1` rồi `PW_PATH=/usr/local/lib/node_modules/playwright-core/index.mjs CHROME_PATH=/usr/bin/chromium node tools/diag.mjs --port 8177 --quality lite --software` | Đã chạy đến kiểm thực thể; không ERR_CONNECTION_REFUSED.74 xe/10 walker, mọi bộ đếm vi phạm0; không báo JS error. **FAIL** do thiếu `audit/herokit_keep_v1.json` trong HEAD; `diag.log`, `served_build.md`, `static_server.log`, `herokit_base_file.log`. Không tạo input giả. Shell wrapper kết thúc0 sau bước in log, không dùng mã đó làm diag PASS. |
+| `HPW_DEBUG_DIR=/work/evidence/g15df node tools/waterbfs.mjs` | Exit0,5/5 tới được; `water_final.log`, `water_debug.png`. Server8177 đang phục vụ; BFS bản thân là Node query địa hình, không dùng HTTP. |
+| Attachment `inputs`, `requires`, `provides` | PASS; requires28/provides2. |
+| `node tools/ci_brand_grep.mjs` BASE/final | Cùng1 hit kế thừa tại `js/gfx/profile.js:4`,77 allowed/0 stale; hai log giống byte. Changed-file brand PASS. |
+| `git diff --check` và allowlist | PASS; chỉ9 file allowlist, KNOWLEDGE giữ nguyên prefix và append riêng G15dF. |
+
+Lệnh/exit đầy đủ trong `checks_summary.json`. Self-review Work/D1–D5 và sáu fix ở `self_review.md`. Không push/deploy. Các giới hạn ride/I1/GPU từ G15d vẫn còn.
+
+STATUS: PARTIAL: sửa sản phẩm và10 ảnh cuối đã kiểm; flag-off còn import registry ngoài allowlist, stock diag thiếu input herokit, và toàn lượt QA vi phạm ONE session đã được ghi nhận.

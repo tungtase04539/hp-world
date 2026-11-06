@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { buildBusGeometry, buildFerryGeometry, loadBowEyeTexture } from './vehicle_kit_transit.js';
 import { VEHICLE_KIT_DATA } from './vehicle_kit_data.js';
 import { groundHeight, waterLevelAt } from '../terrain.js';
+import { ROAD_TOP } from '../xsection.js';
 
 export const transitGeometryPort = Object.freeze({ buildBusGeometry, buildFerryGeometry, loadBowEyeTexture });
 const profiles = ['T0', 'T1', 'T2', 'T3'];
@@ -11,6 +12,8 @@ const ferryLod = VEHICLE_KIT_DATA.vehicles.do_ben_binh.budgets.lodM;
 const zero = new THREE.Matrix4().makeScale(0, 0, 0);
 const geometryBytes = g => Object.values(g.attributes).reduce((n, a) => n + a.array.byteLength, g.index?.array.byteLength || 0);
 const triangles = g => (g.index?.count || g.attributes.position.count) / 3;
+// G5f puts wheel bottoms at local Y=0. The road slab sits above terrain.
+const roadHeight = (x, z) => groundHeight(x, z) + ROAD_TOP;
 
 function checkedBody(g, kind) {
   const d = g?.userData, r = d?.resources;
@@ -28,7 +31,7 @@ function checkedBody(g, kind) {
  * G5f materials/templates are borrowed; only returned geometry and overlay leases are owned.
  */
 export function createTransitMeshes({ scene, camera, tier, profile = profiles[tier], buses, tables,
-  doc = globalThis.document, roadY = groundHeight, waterY = waterLevelAt, onError = () => {} }) {
+  doc = globalThis.document, roadY = roadHeight, waterY = waterLevelAt, onError = () => {} }) {
   if (!scene?.add || !profiles.includes(profiles[tier]) ||
       !['T0', 'T1', 'T2M', 'T2', 'T3'].includes(profile) || !Array.isArray(buses) || !buses.length || buses.length > 17) {
     throw new TypeError('Invalid G15d scene/profile/pool');

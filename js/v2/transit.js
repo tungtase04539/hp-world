@@ -7,7 +7,7 @@ import { on } from '../gamehooks.js';
 import { qaAllowed } from '../qagate.js';
 import { lang } from '../i18n.js';
 import { createTransitMeshes } from './transit_meshes.js';
-import { createTransitUI, transitText } from './transit_ui.js';
+import { createTransitUI, transitText, boardingPrompt } from './transit_ui.js';
 
 // The 120 s real Validator/vehicleAllowed probe failed before boarding implementation.
 // Neither a local pose hook nor a paid receipt creates session.ride.driver.
@@ -76,9 +76,8 @@ export function ferryBoard(tables, pier, nowMs, language = 'vi') {
   const rows = arrivalMs === null ? [] : [Object.freeze({
     name: transitText(tables, language, 'ferry', 'destination', { pier_b: local(destination, language) }),
     arrivalMs, departureMs: docked?.departureMs ?? null, waitMs: Math.max(0, arrivalMs - nowMs),
-    gameClock: clock(arrivalMs), waitText: docked ? transitText(tables, language, 'ferry', 'board', {
-      price: fare.price.toLocaleString(language === 'en' ? 'en-GB' : 'vi-VN'),
-    }) : waitText(tables, language, arrivalMs - nowMs),
+    gameClock: clock(arrivalMs), waitText: docked ? transitText(tables, language, 'ferry', 'arrive')
+      : waitText(tables, language, arrivalMs - nowMs),
   })];
   return Object.freeze({ kind: 'ferry', pier, objectId, title: local(tables.transit_geo.ferry.pierNames[pier], language),
     rows: Object.freeze(rows), closed, dwelling: !!docked, boatIndex: docked?.boatIndex ?? null,
@@ -160,14 +159,10 @@ async function boot(ctx, record) {
     if (!Number.isSafeInteger(value) || value < 0 || value >= 8e15) throw new TypeError('Invalid G15d nowMs');
     return value;
   };
-  const use = () => {
-    // Refuse BEFORE buy, setPose, setRiding, camera changes, or tracker hiding.
-    ctx.toast(transitText(tables, language(), 'errors', 'unavailable'));
-    return TRANSIT_RIDING;
-  };
-  const showPrompt = text => {
-    if (promptSignature === text) return;
-    hidePrompt(); ctx.prompt.show('v2transit', text, 'E', use); promptSignature = text;
+  const showPrompt = action => {
+    if (!action) { hidePrompt(); return; }
+    if (promptSignature === action.text) return;
+    hidePrompt(); ctx.prompt.show('v2transit', action.text, action.key, action.use); promptSignature = action.text;
   };
   const snapshots = () => models.map(s => Object.freeze({ ...s, rendered: selected.some(b => keyOf(b) === keyOf(s)) }));
   const debug = Object.freeze({
@@ -219,12 +214,9 @@ async function boot(ctx, record) {
         ? { kind: 'bus', objectId: stop.id, routeId: row.routeId, busIndex: row.busIndex, reqId: 'g15d_prompt' }
         : card.kind === 'ferry' && row ? { kind: 'ferry', objectId: card.objectId, pier, reqId: 'g15d_prompt' } : null;
       const eligible = request ? purchaseEligibility(tables, request, { x: p.x, z: p.z }, time).ok === true : false;
-      const group = card.kind === 'bus' ? 'stopCard' : 'ferry';
-      const text = card.closed ? transitText(tables, language(), 'ferry', 'closed')
-        : eligible ? transitText(tables, language(), group, 'board', {
-          price: card.price.toLocaleString(language() === 'en' ? 'en-GB' : 'vi-VN'),
-        }) : transitText(tables, language(), group, 'wait');
-      showPrompt(text);
+      // No boarding action exists until I1 supplies authorized passenger movement.
+      // In particular, a paid label/E interaction must never point at an unavailable toast.
+      showPrompt(boardingPrompt({ tables, language: language(), card, riding: TRANSIT_RIDING, eligible }));
       if (card.kind === 'bus' && row?.occurrence && lastArrival !== row.occurrence) {
         lastArrival = row.occurrence;
         ctx.toast(transitText(tables, language(), 'stopCard', 'arrive', { route: row.routeId }));

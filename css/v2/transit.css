@@ -23,6 +23,9 @@
 .v2-transit-alight{pointer-events:auto;position:absolute;right:12px;bottom:calc(24px + env(safe-area-inset-bottom,0px));min-height:48px;min-width:44px;max-width:calc(100vw - 24px);padding:10px 16px;border:1px solid var(--teal,#1b7a80);border-radius:12px;background:var(--glass-solid,#fff8ee);color:var(--ink,#2a1b17);font:600 14px/20px var(--font-body,"Be Vietnam Pro",sans-serif);touch-action:manipulation}
 .v2-transit-alight:focus-visible{outline:3px solid var(--sun,#f6b93b);outline-offset:3px}
 .v2-transit-alight[aria-pressed=true]{border-width:2px}
-.v2-transit-preview{position:absolute;top:calc(80px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);max-width:calc(100vw - 24px);padding:4px 12px;border-radius:8px;background:var(--glass-solid,#fff8ee);text-align:center}
+.v2-transit-preview{position:absolute;top:calc(80px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:max-content;box-sizing:border-box;max-width:calc(100vw - 24px);padding:4px 12px;border-radius:8px;background:var(--glass-solid,#fff8ee);text-align:center}
 @media(max-width:480px){.v2-transit-card{width:calc(100vw - 24px);bottom:calc(132px + env(safe-area-inset-bottom,0px))}.v2-transit-strip{gap:8px}.v2-transit-strip-body strong{font-size:13px}.v2-transit-strip-body>span{font-size:12px}}
+/* The phone HUD reaches up to the chat button (lean-bottom + 224px).
+   Leave 12px above that control; alight also clears the vehicle button and joystick. */
+@media(max-width:480px){body.touch:not(.touch-pc) .v2-transit-card{bottom:calc(var(--lean-bottom,64px) + 236px)}body.touch:not(.touch-pc) .v2-transit-alight{bottom:calc(var(--lean-bottom,64px) + 158px);max-width:calc(100vw - 96px)}}
 @media(prefers-reduced-motion:reduce){.v2-transit *{animation:none;transition:none}}

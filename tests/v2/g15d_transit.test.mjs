@@ -6,6 +6,7 @@ import { startTransit, stopBoard, ferryBoard, createTransitLayers, TRANSIT_RIDIN
 import { busStateAt, busesFor, nextArrivals, ferryStateAt, busPlan } from '../../js/shared/v2/world/schedule.js';
 import { V2_CLOCK_EPOCH_MS as epoch, GAME_DAY_S } from '../../js/shared/v2/clock.js';
 import { emit } from '../../js/gamehooks.js';
+import * as transitUI from '../../js/v2/transit_ui.js';
 
 const tables = Object.fromEntries(['transit', 'transit_geo', 'world_v2', 'objects'].map(k =>
   [k, JSON.parse(readFileSync(new URL('../../content/v2/' + k + '.json', import.meta.url)))]));
@@ -120,22 +121,45 @@ test('G15d ferry uses A, dock and closing/day boundaries, source pier names and 
 test('G15d failed real riding gate refuses BEFORE fare/pose/mode/camera ports, suppresses prompts in host modals and outside pontoons', async () => {
   assert.equal(TRANSIT_RIDING.ok, false);
   const f = fixture(), stop = await startTransit(f.ctx); await stop.ready;
-  assert.match(f.prompts.get('v2transit').text, /7.000/);
+  assert.equal(f.prompts.size, 0, 'closed gate registers no E key, fare or boarding action');
+  assert.equal(stop.inspect().card.blocked, true);
   const cameraState = () => ({ position: f.ctx.camera.position.toArray(), rotation: f.ctx.camera.quaternion.toArray(),
     fov: f.ctx.camera.fov, near: f.ctx.camera.near, far: f.ctx.camera.far });
   const cameraBefore = cameraState();
-  assert.equal(f.prompts.get('v2transit').use().code, 'riding_unavailable');
   assert.deepEqual(f.effects, []); assert.deepEqual(cameraState(), cameraBefore);
   f.host({ mounted: true }); assert.equal(f.prompts.size, 0);
   f.host({ modal: true }); assert.equal(stop.inspect().card, null);
   f.host({});
   const open = Math.ceil(epoch + GAME_DAY_S * 1000 * 5 / 24);
   Object.assign(f.pos, { x: -262, z: -973.5 }); f.at(open + 90000);
-  assert.equal(stop.inspect().card.kind, 'ferry'); assert.match(f.prompts.get('v2transit').text, /5.000/);
-  f.prompts.get('v2transit').use(); assert.deepEqual(f.effects, []);
+  assert.equal(stop.inspect().card.kind, 'ferry'); assert.equal(f.prompts.size, 0);
+  assert.doesNotMatch(stop.inspect().card.rows[0].waitText, /Lên đò|5.000|Board/);
+  assert.deepEqual(f.effects, []);
   Object.assign(f.pos, { x: -262, z: -980 }); f.at(open + 90001);
   assert.equal(f.prompts.size, 0); assert.equal(stop.inspect().card, null);
   stop();
+});
+
+test('G15d boarding copy and action agree in both gate states for bus/ferry and VI/EN; UI fixture cannot unlock runtime', () => {
+  for (const kind of ['bus', 'ferry']) for (const language of ['vi', 'en']) {
+    const calls = [], card = { kind, price: kind === 'bus' ? 7000 : 5000, blocked: false, canBuy: true };
+    const onBoard = () => { calls.push(kind); return 'board:' + kind; };
+    const input = { tables, language, card, eligible: true, onBoard };
+    assert.equal(transitUI.boardingPrompt({ ...input, riding: TRANSIT_RIDING }), null);
+    assert.deepEqual(calls, []);
+    const riding = { ok: true }; // Presentation fixture only; startTransit has no gate override.
+    const prompt = transitUI.boardingPrompt({ ...input, riding });
+    assert.equal(prompt.key, 'E');
+    assert.equal(prompt.text, transitUI.transitText(tables, language, kind === 'bus' ? 'stopCard' : 'ferry', 'board', {
+      price: card.price.toLocaleString(language === 'en' ? 'en-GB' : 'vi-VN'),
+    }));
+    assert.equal(prompt.use(), 'board:' + kind); assert.deepEqual(calls, [kind]);
+    assert.equal(transitUI.boardingPrompt({ ...input, riding, onBoard: undefined }), null);
+    assert.equal(transitUI.boardingPrompt({ ...input, riding, eligible: false }), null);
+    assert.equal(transitUI.boardingPrompt({ ...input, riding, card: { ...card, closed: true } }), null);
+    assert.equal(transitUI.boardingPrompt({ ...input, riding, card: { ...card, blocked: true } }), null);
+    assert.equal(TRANSIT_RIDING.ok, false);
+  }
 });
 
 test('G15d map layers draw numbered square stops, different line patterns and source pier names within the 25+35 LITE quota', () => {

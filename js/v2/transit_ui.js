@@ -17,6 +17,7 @@ const fallback = Object.freeze({
   },
   ferry: {
     title: ['Đò Bến Bính', 'Bến Bính ferry'], wait: ['Chờ đò', 'Wait for the ferry'],
+    arrive: ['Đò đã tới', 'Ferry is here'],
     board: ['Lên đò · {price} đ', 'Board ferry · {price} đ'],
     fare: ['{price} đ / lượt', '{price} đ / ride'],
     closed: ['Đò nghỉ · mở lại 05:00', 'Ferry closed · reopens at 05:00'],
@@ -37,6 +38,17 @@ export function transitText(tables, language, group, key, values = {}) {
   const text = typeof leaf?.[lang] === 'string' ? leaf[lang] : fallback[group]?.[key]?.[lang === 'en' ? 1 : 0];
   if (typeof text !== 'string') throw new TypeError('Missing transit copy: ' + group + '.' + key);
   return text.replace(/\{([a-z_]+)\}/g, (_, token) => String(values[token] ?? '{' + token + '}'));
+}
+
+/** Presentation only: an actionable label must have both permission and an actual boarding action.
+ * This does not open the runtime's fixed STOP-riding gate or grant a passenger mode.
+ */
+export function boardingPrompt({ tables, language = 'vi', card, riding, eligible, onBoard }) {
+  if (riding?.ok !== true || eligible !== true || card?.blocked || card?.canBuy !== true ||
+      card.closed || typeof onBoard !== 'function') return null;
+  return Object.freeze({ text: transitText(tables, language, card.kind === 'ferry' ? 'ferry' : 'stopCard', 'board', {
+    price: card.price.toLocaleString(language === 'en' ? 'en-GB' : 'vi-VN'),
+  }), key: 'E', use: onBoard });
 }
 
 const intentKey = (kind, body) => JSON.stringify([kind, body.objectId, body.routeId ?? null, body.busIndex ?? null, body.pier ?? null]);
@@ -196,8 +208,10 @@ export function createTransitUI({ tables, doc = globalThis.document, language = 
       line.append(capsule, name, times); card.append(line);
     }
     const group = model.kind === 'ferry' ? 'ferry' : 'stopCard';
-    card.append(el('p', 'v2-transit-fare', text(group, 'fare', { price: money(model.price) })));
-    if (model.kind === 'bus') card.append(el('p', 'v2-transit-fine', text('stopCard', 'anyStop')));
+    if (!model.blocked) {
+      card.append(el('p', 'v2-transit-fare', text(group, 'fare', { price: money(model.price) })));
+      if (model.kind === 'bus') card.append(el('p', 'v2-transit-fine', text('stopCard', 'anyStop')));
+    }
     if (model.code === 'insufficient_funds') {
       card.append(el('p', 'v2-transit-error', text('stopCard', 'insufficient', { price: money(model.price) })),
         el('p', 'v2-transit-fine', text('stopCard', 'insufficientTip')));
