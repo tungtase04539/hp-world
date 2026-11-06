@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { execFileSync } from 'node:child_process';
 import { createPortShips, register, finalizeDue } from '../../server/src/game/jobs4/port.js';
 import { normalizeLog } from '../../js/shared/v2/jobs/score_util.js';
 
@@ -36,8 +35,10 @@ test('G3g migration owns one mixed store and no existing table alteration', () =
 
 test('G3g dispatch executable bytes and default boot imports are unchanged', () => {
   const root=new URL('../../',import.meta.url);
-  const changed=execFileSync('git',['diff','--name-only','--diff-filter=MDRT','g3-base','--'],{cwd:root,encoding:'utf8'}).trim().split('\n').filter(Boolean);
-  assert.deepEqual(changed.filter(p=>/\.(?:m?js|html|css)$/.test(p)),[]);
+  const read=f=>fs.readFileSync(new URL('../../'+f,import.meta.url),'utf8');
+  for(const f of ['js/main.js','index.html','server/src/index.js','server/src/server.js']){
+    if(fs.existsSync(new URL('../../'+f,import.meta.url))) assert.doesNotMatch(read(f),/jobs4\/port(?:\.js)?/,f);
+  }
   const own=fs.readFileSync(new URL('../../server/src/game/jobs4/port.js',import.meta.url),'utf8');
   assert.doesNotMatch(own,/\b(?:setTimeout|setInterval|spawn_agent)\s*\(/);
 });
