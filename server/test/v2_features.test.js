@@ -8,6 +8,7 @@ import {testConfig} from './helpers/client.mjs';
 import {nullLogger} from '../src/log.js';
 import * as v2registry from '../src/game/v2/registry.js';
 import {v2bus} from '../src/game/v2/bus.js';
+import * as jobs4 from '../src/game/v2/features/jobs4.js';
 
 async function temporaryProbe(run) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hp-g0c-server-'));
@@ -25,7 +26,7 @@ export function register(app, ctx) {
   finally { fs.rmSync(dir, {recursive: true, force: true}); }
 }
 
-async function boot({enabled, omit = false, featuresDir, explicitEmpty = false} = {}) {
+async function boot({enabled, omit = false, featuresDir, features, explicitEmpty = false} = {}) {
   const config = {...testConfig({TRANSPORT: 'ws'}), ...(enabled === undefined ? {} : {v2: {enabled}})};
   const observed = {probeTimers: []};
   const inspect = {register(app) {
@@ -39,9 +40,9 @@ async function boot({enabled, omit = false, featuresDir, explicitEmpty = false} 
     };
   }};
   const rows = FEATURES.filter(([name]) => !omit || name !== 'game/v2').map(([name, mod]) => {
-    if (name !== 'game/v2' || featuresDir === undefined && !explicitEmpty) return [name, mod];
+    if (name !== 'game/v2' || featuresDir === undefined && features === undefined && !explicitEmpty) return [name, mod];
     return ['game/v2', {register: app => v2registry.register(app,
-      explicitEmpty ? {features: []} : {featuresDir})}];
+      explicitEmpty ? {features: []} : features !== undefined ? {features} : {featuresDir})}];
   });
   const app = await startServer({config, log: nullLogger, ports: {game: 0, admin: 0},
     features: [['g0c-inspect', inspect], ...rows]});
@@ -103,16 +104,20 @@ test('G0c flag on installs probe route and one timer, then cancels it before rel
   });
 });
 
-test('G0c shipped feature directory adds no routes to the full enabled server', async t => {
+test('G0c discovery matches the explicit shipped feature list in the full enabled server', async t => {
+  const shipped = [['jobs4', jobs4]];
+  const files = fs.readdirSync(new URL('../src/game/v2/features/', import.meta.url), {withFileTypes: true})
+    .filter(entry => entry.isFile() && v2registry.V2_FEATURE_FILE.test(entry.name)).map(entry => entry.name).sort();
+  assert.deepEqual(files, shipped.map(([name]) => `${name}.js`));
   let baseline;
-  const empty = await boot({enabled: true, explicitEmpty: true});
-  try { baseline = empty.snapshot(); }
-  finally { await empty.app.stop('g0c-empty-directory'); }
+  const explicit = await boot({enabled: true, features: shipped});
+  try { baseline = explicit.snapshot(); }
+  finally { await explicit.app.stop('g0c-explicit-shipped'); }
   const real = await boot({enabled: true});
   try {
     assert.deepEqual(real.snapshot(), baseline);
     assert.equal((await probe(real.app)).status, 404);
-    t.diagnostic(`shipped directory vs features:[]: snapshots deepEqual; routes=${baseline.routes.length}, adminRoutes=${baseline.adminRoutes.length}, timerCount=${baseline.timerCount}`);
+    t.diagnostic(`discovery vs explicit ${files.join(',')}: snapshots deepEqual; routes=${baseline.routes.length}, adminRoutes=${baseline.adminRoutes.length}, timerCount=${baseline.timerCount}`);
   } finally { await real.app.stop('g0c-real-directory'); }
   assert.equal(v2bus.size(), 0);
 });
