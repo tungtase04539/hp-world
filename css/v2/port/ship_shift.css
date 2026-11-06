@@ -12,7 +12,7 @@
 .pc-port .pc-ship-role[aria-pressed="true"] { outline:2px solid var(--pc-port-line); outline-offset:-2px; border-radius:24px; }
 .pc-port .pc-ship-progress { font-size:13px; font-variant-numeric:tabular-nums; padding:4px 8px; background:var(--pc-port-surface); border-radius:8px; }
 .pc-port.pc-ship-shift[data-ship-role] button { color:inherit; font:inherit; min-height:44px; border:1px solid var(--pc-port-line); border-radius:10px; background:var(--pc-port-surface); padding:8px; }
-.pc-port.pc-ship-shift[data-ship-role] button:disabled { opacity:.5; cursor:default; }
+.pc-port.pc-ship-shift[data-ship-role] button:disabled { opacity:1; color:var(--pc-port-ink); background:var(--pc-port-surface); border-style:dashed; cursor:default; }
 .pc-port.pc-ship-shift[data-ship-role] button:focus-visible { outline:3px solid currentColor; outline-offset:2px; }
 .pc-port.pc-ship-shift[data-ship-role] .pc-ship-role { padding:4px; min-height:44px; border:0; }
 .pc-port .pc-ship-signal { display:flex; align-items:center; justify-content:center; gap:4px; min-width:72px; }

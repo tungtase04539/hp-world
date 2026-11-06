@@ -2,6 +2,7 @@ import { freezeData } from '../shared/v2/econ.js';
 
 export const TEXT = freezeData({
   accept: {vi: 'Nhận ca', en: 'Accept shift'}, active: {vi: 'Tiếp tục ca', en: 'Continue shift'},
+  locked: {vi: 'Chưa mở', en: 'Locked'},
   sea_closed: {vi: 'Vùng biển chưa mở', en: 'Sea area is not open'},
   shift_closed: {vi: 'Chưa đúng giờ hoặc bậc nghề', en: 'Outside your shift hours or rank'},
   plugin_unavailable: {vi: 'Nghề này sắp mở', en: 'This job is coming soon'},
@@ -26,7 +27,7 @@ export function renderBoard(root, model, {lang = 'vi', onAccept = () => {}} = {}
     info.textContent = `${TEXT[row.rank]?.[lang] ?? row.rank} · ${row.level} · ${row.xp} XP`;
     const button = document.createElement('button'); button.type = 'button';
     button.className = 'u3-button u3-button-primary jobs4-primary';
-    button.textContent = row.active ? TEXT.active[lang] : TEXT.accept[lang];
+    button.textContent = !row.available ? TEXT.locked[lang] : row.active ? TEXT.active[lang] : TEXT.accept[lang];
     button.disabled = !row.available; button.onclick = () => onAccept(row.taskId);
     card.append(title, info, button);
     if (!row.available) {

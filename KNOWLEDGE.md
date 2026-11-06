@@ -12537,3 +12537,11 @@ Residency toàn 44056 core, 39 standard/d13 + 8 golden; capacity maximum từng 
 - Hợp đồng collectibles ở `js/shared/v2/collectibles/`: generator chỉ đọc ba JSON authored, sinh 10 feat/14 model/30 rare cùng unlock nguyên vẹn, đóng băng sâu; `--check` không ghi. Catalog362, quota diều18 và tổng281 giữ nguyên; sáu model dkx không tính tiến độ. r18 thuộc s_n63_ha, rare có nguồn24side/4job/1event/1so; không đặt policy nhận mới.
 - `collectibleProof(id,{lane:'server'})` chỉ trả kind flight_feat/find; solo cần atMs safe integer>=0 và thêm serverConfirmed:true. Alias/model/hoa/mission và options sai trả invalid_collectible_proof. Đây là định dạng bằng chứng đã được producer xác minh, không phải bằng chứng từ client/bus.
 - Hai fact v2.kite.feat/v2.rare.found là thông tin sau commit, push=null; 23 row cũ và push/protocol giữ nguyên. KF1b/KF1c khóa accounts trước, receipt unique account+entry rồi G16 confirm cùng q; sau commit gọi G16 afterCommit trước fact. Thiếu so giữ so_pending để reconcile, không phát lại fact đã phát; không consumer confirm/pay/grant. Solo dùng active G16 backend trong tx G20 đồng bộ, không bus; Q7 online vẫn seen_unconfirmed. Chi tiết và kết quả kiểm: docs/KF1a_REPORT.md, /work/evidence/kf1a/.
+
+## POL1 (2026-11-06)
+
+- Home v2: một hint `g7-home-light-hint`, luôn được button describedby; native disabled giữ ranh 1,5 m. Jobs4 chọn Locked trước active/accept; ship-shift dùng ink/surface opaque và viền dashed.
+- Shop lamp: CylinderGeometry(.32,.5,1,16,1,false), một InstancedMesh/material, scale(1.8,.4,1.2), 64 triangles thay12 (+52/tier); emission .15+.2*night, cord/PointLight28 giữ nguyên, đăng ký shadeGeo để dispose đúng một lần.
+- Gate B owner images phải mang SHA-256 của chính module đã render, cùng PNG hash; bốn ảnh G8cFUFU được tạo trước89bd75bc chỉ là lịch sử.
+- Bằng chứng POL1 dùng một helper Chromium: world flag-off → diag-reuse thật → about:blank → fixture production; BASE-byte routes từ git show, context/cache/storage riêng, không checkout hoặc đổi code khi dựng đối chứng.
+- Kite provenance băm raw bytes của4PNG +6SVG live HUD, gồm root cuon-day, không gồm lai; không chuẩn hóa EOL hoặc sửa art. Chi tiết kiểm và H1–H6: docs/POL1_REPORT.md.

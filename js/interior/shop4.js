@@ -30,8 +30,9 @@ export function createShop4Scene(place,tier=1){
   else moodMaterials.push([mat,mat.color.clone(),colors.furnitureNight,.5]);
  }
  // A lowered shade and one unshadowed light give nearby tables a warm pool.
- const lampMat=new THREE.MeshStandardMaterial({color:'#8a6a3c',emissive:'#ffd9a8',emissiveIntensity:.15,roughness:.8}),lamp=new THREE.InstancedMesh(cube,lampMat,1);
- lamp.name='shop4-lamp';dummy.position.set(12,2.6,7.5);dummy.scale.set(1.8,.4,1.2);dummy.updateMatrix();lamp.setMatrixAt(0,dummy.matrix);lamp.computeBoundingSphere();scene.add(lamp);resources.push(lampMat,lamp);calls++;triangles+=12;
+ const shadeGeo = new THREE.CylinderGeometry(.32,.5,1,16,1,false);
+ const lampMat=new THREE.MeshStandardMaterial({color:'#8a6a3c',emissive:'#ffd9a8',emissiveIntensity:.15,roughness:.8}),lamp=new THREE.InstancedMesh(shadeGeo,lampMat,1);
+ lamp.name='shop4-lamp';dummy.position.set(12,2.6,7.5);dummy.scale.set(1.8,.4,1.2);dummy.updateMatrix();lamp.setMatrixAt(0,dummy.matrix);lamp.computeBoundingSphere();scene.add(lamp);resources.push(shadeGeo,lampMat,lamp);calls++;triangles+=shadeGeo.index.count/3;
  const lampLight=new THREE.PointLight(colors.sunNight,0,10,2);lampLight.name='shop4-lamp-light';lampLight.position.set(12,2.32,7.5);scene.add(lampLight);
  const roomText=()=>place.sign??place.name?.[globalThis.document?.documentElement?.lang==='en'?'en':'vi']??place.label??'Cửa hàng';
  const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=128;const ink=canvas.getContext('2d');
@@ -48,7 +49,7 @@ export function createShop4Scene(place,tier=1){
   hemisphere.color.lerpColors(colors.skyDay,colors.skyNight,night);hemisphere.groundColor.lerpColors(colors.groundDay,colors.groundNight,night);hemisphere.intensity=1.5-.65*night;
   light.color.lerpColors(colors.sunDay,colors.sunNight,night);light.intensity=2-.7*night;scene.background.lerpColors(colors.backgroundDay,colors.backgroundNight,night);
   for(const [mat,day,dark,weight]of moodMaterials)mat.color.lerpColors(day,dark,night*weight);
-  lampMat.emissiveIntensity=.15+.6*night;lampLight.intensity=28*night;
+  lampMat.emissiveIntensity=.15+.2*night;lampLight.intensity=28*night;
  };
  mood();
  const update=snapshot=>{if(disposed)return;if(snapshot.place){place=snapshot.place;if(roomText()!==sign.userData.text)paintSign();}let n=0;for(const p of snapshot.people??[]){if(n>=48)break;for(const [y,w,h,d]of [[.4,.3,.8,.3],[1.1,.5,.6,.35],[1.65,.35,.4,.35]]){dummy.position.set(p.x,y,p.z);dummy.scale.set(w,h,d);dummy.updateMatrix();actors.setMatrixAt(n++,dummy.matrix);}}actors.count=n;actors.instanceMatrix.needsUpdate=true;actors.computeBoundingSphere();};
