@@ -10,7 +10,8 @@ test('G3e disabled mount does no DOM, listeners, props or host work',()=>{
 });
 import {welderPlugin}from '../../js/shared/v2/jobs/port/welder.js';
 import {loadTables,replayLog}from './harness.mjs';
-import {replayWeld}from '../../js/shared/v2/jobs/port/weld_physics.js';
+import {initialWeldState,replayWeld,weldPoint}from '../../js/shared/v2/jobs/port/weld_physics.js';
+import {PORT_DESIGN}from '../../js/shared/v2/jobs/port/design.js';
 import {effects}from '../../js/shared/v2/needs.js';
 import fs from 'node:fs';
 import * as THREE from 'three';
@@ -55,9 +56,47 @@ test('G3e mount leases, CSS, touch calibration, blur, pointercancel, Esc and rem
 test('G3e whole scene and D5 rig ceilings include shared allocations and dispose idempotently',()=>{
  const task=welderPlugin.makeTask(7,'tho_ca',{jobsTable:loadTables().jobs});
  for(const profile of ['T3','T2','T2M','T1','T0']){
-  const p=createWelderProps({profile,task}),s=p.stats();assert.ok(s.rigCalls<=4);assert.ok(s.rigTris<=(profile==='T0'?700:profile==='T1'?1600:profile==='T2M'?2800:5200));
+  const p=createWelderProps({profile,task});p.update(initialWeldState(task),{arc:true,gameHour:21});
+  const s=p.stats(),cap=PORT_DESIGN.budgets.classes.outdoor;assert.ok(s.rigCalls<=4);assert.ok(s.rigTris<=(profile==='T0'?700:profile==='T1'?1600:profile==='T2M'?2800:5200));
+  for(const key of Object.keys(cap))assert.ok(s[key]<=cap[key][profile],profile+': '+key);
+  assert.equal(s.lights,['T0','T1'].includes(profile)?0:1);
   assert.ok(s.common.calls>0);if(profile==='T0'){assert.equal(s.particles,0);assert.equal(s.lights,0);}p.dispose();p.dispose();assert.equal(p.root.children.length,0);
  }
+});
+test('G3e warm work fill is local to each rig and borrowed material hooks survive without mutation',()=>{
+ const task=welderPlugin.makeTask(7,'tho_ca',{jobsTable:loadTables().jobs}),state=initialWeldState(task);
+ const shared=new THREE.MeshStandardMaterial({roughness:.73,vertexColors:true}),compile=shared.onBeforeCompile;
+ let baseCompiles=0,disposed=0;shared.addEventListener('dispose',()=>disposed++);
+ shared.onBeforeCompile=function(shader){baseCompiles++;shader.uniforms.baseRoughness={value:this.roughness};};
+ shared.customProgramCacheKey=()=> 'shared-xb3';
+ const originalHook=shared.onBeforeCompile,originalKey=shared.customProgramCacheKey;
+ const make=()=>createWelderProps({profile:'T1',task,materialFactory:()=>({material:shared,owned:false})});
+ const a=make(),b=make();
+ const shader=p=>{const m=p.root.getObjectByName('rig').material,s={uniforms:{},vertexShader:THREE.ShaderLib.standard.vertexShader,fragmentShader:THREE.ShaderLib.standard.fragmentShader};
+  assert.notEqual(m,shared);assert.equal(m.roughness,.73);m.onBeforeCompile(s);return s;};
+ const sa=shader(a),sb=shader(b);assert.equal(baseCompiles,2);assert.equal(sa.uniforms.baseRoughness.value,.73);
+ a.update(state,{arc:true,gameHour:21});b.update(state,{arc:false,gameHour:12});
+ assert.equal(sa.uniforms.hpWeldNight.value,1);assert.equal(sa.uniforms.hpWeldArc.value,1);
+ assert.equal(sb.uniforms.hpWeldNight.value,0);assert.equal(sb.uniforms.hpWeldArc.value,0);
+ assert.deepEqual(sa.uniforms.hpWeldTip.value.toArray(),Object.values(weldPoint(task,0,0)));
+ const mask=a.root.getObjectByName('rig').geometry.getAttribute('weldWork');
+ assert.ok(mask.array.some(v=>v===0));assert.ok(mask.array.some(v=>v>0));
+ a.update(state,{arc:false,gameHour:6});assert.equal(sa.uniforms.hpWeldNight.value,0);assert.equal(sa.uniforms.hpWeldArc.value,0);
+ a.update(state,{arc:false,gameHour:-3});assert.equal(sa.uniforms.hpWeldNight.value,1);
+ assert.equal(a.stats().lights,0);assert.equal(shared.onBeforeCompile,originalHook);assert.equal(shared.customProgramCacheKey,originalKey);
+ a.dispose();b.dispose();assert.equal(disposed,0);assert.equal(shared.onBeforeCompile,originalHook);
+ shared.onBeforeCompile=compile;shared.dispose();assert.equal(disposed,1);
+});
+test('G3e night arc lights the working side of overhead and pipe coupons and stops without removing the fill',()=>{
+ const task=welderPlugin.makeTask(7,'tho_ca',{jobsTable:loadTables().jobs}),p=createWelderProps({profile:'T2M',task}),s=initialWeldState(task);
+ const lamp=p.root.getObjectByName('job-arc-only');p.update(s,{arc:true,gameHour:21});
+ assert.ok(lamp.intensity>0);assert.ok(lamp.color.r>lamp.color.b);assert.ok(lamp.distance<=1.5);assert.ok(lamp.position.y<1.9);
+ const pipe={...s,seamIndex:1,torch:{x:task.seams[1].lengthCm/4,y:0}};
+ p.update(pipe,{arc:true,gameHour:21});assert.ok(lamp.position.z>1.05);
+ p.update(pipe,{arc:false,gameHour:21});assert.equal(lamp.intensity,0);
+ assert.ok(p.root.getObjectByName('cooling-bead').material.emissiveIntensity>0);
+ p.update(pipe,{arc:true,gameHour:12});assert.equal(lamp.color.getHexString(),new THREE.Color(PORT_DESIGN.props.colours['wr.arc']).getHexString());
+ assert.equal(p.root.getObjectByName('cooling-bead').material.emissiveIntensity,0);p.dispose();
 });
 test('G3e injected shared materials survive disposal; T0/T1 curtains stay opaque',()=>{
  const task=welderPlugin.makeTask(7,'tho',{jobsTable:loadTables().jobs}),material=new THREE.MeshStandardMaterial();let disposed=0;
@@ -80,6 +119,50 @@ function drive(e,m,trace){
  }
  update(trace.events.at(-1).atMs+500);return m.snapshot();
 }
+test('G3e overhead and pipe camera rays reach the coupon above its bench through both overview controls',()=>{
+ const trace=JSON.parse(fs.readFileSync(new URL('./fixtures/g3e_traces.json',import.meta.url))).main.find(f=>f.name==='tho_ca-1.25');
+ const e=environment(),views=[],scene=new THREE.Scene();e.opts.task=welderPlugin.makeTask(7,'tho_ca',{jobsTable:loadTables().jobs,gameHour:21});
+ e.opts.host.camera=view=>views.push(view);const m=mountWelder({...e.opts,scene});
+ function check(mode){
+  const view=views.at(-1),{position,target}=view.override;assert.equal(view.workMode,mode);assert.ok(position[1]<2.215);
+  const camera=new THREE.PerspectiveCamera(40,16/9,.01,10);camera.position.fromArray(position);camera.lookAt(...target);camera.updateMatrixWorld();scene.updateMatrixWorld(true);
+  const ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2(),camera);
+  const hits=ray.intersectObject(scene,true);assert.ok(hits.length);assert.equal(hits[0].object.name,'rig');
+  if(mode==='overhead'){assert.ok(Math.abs(hits[0].point.y-1.9)<.004);assert.ok(view.override.pitchDeg>0);}
+  else{
+   assert.ok(view.override.pitchDeg<0);assert.ok(hits[0].point.y>=.9&&hits[0].point.y<=1.2);assert.ok(hits[0].point.z>=.75&&hits[0].point.z<=1.05);
+   const down=new THREE.Raycaster(new THREE.Vector3(.1,.895,.9),new THREE.Vector3(0,-1,0));
+   assert.ok(Math.abs(down.intersectObject(scene,true)[0].point.y-.85)<.002);
+  }
+ }
+ check('overhead');const inspect=trace.events.find(v=>v.kind==='tap'&&v.payload.id==='inspect');
+ drive(e,m,{events:trace.events.filter(v=>v.atMs<=inspect.atMs)});check('pipe');
+ const before=views.length;e.win.dispatchEvent(e.evt('keydown',{key:'Tab'}));assert.equal(views.length,before+1);check('pipe');
+ m.root.find(n=>n.tagName==='button'&&n.textContent==='Toàn tấm · Tab').dispatchEvent(e.evt('click'));check('pipe');
+ m.dispose();assert.equal(scene.children.length,0);
+});
+test('G3e retry status explains the first replay flag in Vietnamese and preserves its host code',()=>{
+ const e=environment(),incomplete=[];e.opts.host.incomplete=code=>incomplete.push(code);const m=mountWelder(e.opts);
+ const action=m.root.find(n=>n.className==='pc-weld-action');
+ e.setTime(500);action.dispatchEvent(e.evt('click'));e.setTime(900);action.dispatchEvent(e.evt('click'));
+ e.setTime(1800);do{m.update();}while(!m.snapshot().simulation.caughtUp);
+ assert.deepEqual(m.snapshot().simulation.state.flags,['incomplete','operation_order']);
+ const status=m.root.find(n=>n.className==='pc-weld-status');assert.match(status.textContent,/Cần làm lại: chưa làm đủ/);
+ assert.ok(!status.textContent.includes('operation_order'));assert.equal(incomplete.at(-1),'incomplete');
+ m.dispose();
+});
+test('G3e mask camera follows recorded torch movement without inheriting the last cleaning endpoint',()=>{
+ const trace=JSON.parse(fs.readFileSync(new URL('./fixtures/g3e_traces.json',import.meta.url))).main[0];
+ const strike=trace.events.find(v=>v.kind==='kd'&&v.payload.c==='arc').atMs,e=environment(),views=[];
+ e.opts.host.camera=v=>views.push(v);const m=mountWelder(e.opts);drive(e,m,{events:trace.events.filter(v=>v.atMs<=strike)});
+ let view=views.at(-1);assert.equal(view.preset,'cam.weld_mask');assert.deepEqual(view.override.target,Object.values(weldPoint(e.opts.task,0,0)));
+ const work=m.root.find(n=>n.className==='pc-weld-work');e.setTime(200+strike+700);
+ work.dispatchEvent(e.evt('pointermove',{pointerId:1,pointerType:'mouse',clientX:20+5/150*350,clientY:422}));m.update();
+ view=views.at(-1);assert.ok(Math.abs(view.override.target[0]-weldPoint(e.opts.task,0,5).x)<1e-8);
+ e.win.dispatchEvent(e.evt('keydown',{key:'Tab'}));assert.equal(views.at(-1).preset,'cam.weld_overview');
+ m.root.find(n=>n.tagName==='button'&&n.textContent==='Toàn tấm · Tab').dispatchEvent(e.evt('click'));
+ assert.equal(views.at(-1).preset,'cam.weld_mask');assert.deepEqual(views.at(-1).override.target,view.override.target);m.dispose();
+});
 test('G3e full production handlers resume stationary strokes and keep cold/low-needs scoring range',()=>{
  const fixtures=JSON.parse(fs.readFileSync(new URL('./fixtures/g3e_traces.json',import.meta.url))),tables=loadTables();
  for(const weather of [{kind:'clear'},{kind:'cold',rain:true}])for(const trace of fixtures.main.filter(f=>f.rank==='tho'&&f.seed===7)){
@@ -107,11 +190,13 @@ test('G3e live update pumps at most 30 substeps after a stall and retains backlo
 test('G3e pointercancel and blur extinguish a genuinely active arc immediately',()=>{
  const f=JSON.parse(fs.readFileSync(new URL('./fixtures/g3e_traces.json',import.meta.url))).main[0],strike=f.events.find(v=>v.kind==='kd'&&v.payload.c==='arc').atMs;
  for(const why of ['pointercancel','blur']){
-  const e=environment(),audio=[];e.opts.host.audio=v=>audio.push(v);const m=mountWelder(e.opts);
+  const e=environment(),audio=[],scene=new THREE.Scene();e.opts.host.audio=v=>audio.push(v);const m=mountWelder({...e.opts,scene,profile:'T2M'});
   const s=drive(e,m,{events:f.events.filter(v=>v.atMs<=strike+200)});
+  m.update({gameHour:21});const lamp=scene.getObjectByName('job-arc-only');assert.ok(lamp.intensity>0);
   assert.ok(s.recorder.held.some(v=>v.payload.c==='arc'));assert.equal(m.root.dataset.arc,'on');
   const target=why==='blur'?e.win:m.root.find(n=>n.className==='pc-weld-work');target.dispatchEvent(e.evt(why));
   assert.equal(m.snapshot().recorder.held.length,0);assert.equal(m.root.dataset.arc,'off');
+  assert.equal(lamp.intensity,0);assert.ok(scene.getObjectByName('cooling-bead').material.emissiveIntensity>0);
   assert.ok(audio.some(v=>v.id==='sfx-weld-arc-loop'&&v.playing===false));m.dispose();
  }
 });
