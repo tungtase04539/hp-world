@@ -12537,3 +12537,42 @@ Residency toàn 44056 core, 39 standard/d13 + 8 golden; capacity maximum từng 
 - Hợp đồng collectibles ở `js/shared/v2/collectibles/`: generator chỉ đọc ba JSON authored, sinh 10 feat/14 model/30 rare cùng unlock nguyên vẹn, đóng băng sâu; `--check` không ghi. Catalog362, quota diều18 và tổng281 giữ nguyên; sáu model dkx không tính tiến độ. r18 thuộc s_n63_ha, rare có nguồn24side/4job/1event/1so; không đặt policy nhận mới.
 - `collectibleProof(id,{lane:'server'})` chỉ trả kind flight_feat/find; solo cần atMs safe integer>=0 và thêm serverConfirmed:true. Alias/model/hoa/mission và options sai trả invalid_collectible_proof. Đây là định dạng bằng chứng đã được producer xác minh, không phải bằng chứng từ client/bus.
 - Hai fact v2.kite.feat/v2.rare.found là thông tin sau commit, push=null; 23 row cũ và push/protocol giữ nguyên. KF1b/KF1c khóa accounts trước, receipt unique account+entry rồi G16 confirm cùng q; sau commit gọi G16 afterCommit trước fact. Thiếu so giữ so_pending để reconcile, không phát lại fact đã phát; không consumer confirm/pay/grant. Solo dùng active G16 backend trong tx G20 đồng bộ, không bus; Q7 online vẫn seen_unconfirmed. Chi tiết và kết quả kiểm: docs/KF1a_REPORT.md, /work/evidence/kf1a/.
+
+
+## KF1b (2026-11-06)
+
+KF1b thêm mười kỳ tích diều bằng replay20Hz quyền uy, policy released nguyên byte tại
+content/v2/collectibles/kite_policy.json. Shared tracker/replay/partner dùng physics
+cũ read-only; server đóng dấu anchor/session/model/environment từ lịch v2, không
+nhận weather/pose/peer/verdict client. Giữ14 model; chỉ song/phuong/sao cũ bay được,
+model mapping qua G16 catalog legacy. Không cấp tiền/XP/items/photos/frames.
+
+Migration241 sở hữu flight/feat/model, khóa account trước producer/G16, cùng q;
+afterCommit G16 trước fact KF1, retry không lặp timestamp/reward/fact. Thiếu G16
+lưu so_pending, GET reconcile nguyên tử. Solo dùng CÙNG store/account/backend
+startSo, gọi async confirm trong outer G20 tx đồng bộ và kiểm output staged trước
+receipt/model; disk denial không công bố thành công. Q7 online chỉ seen_unconfirmed.
+
+Hook chỉ ở kite_install/kite_session, import lazy sau flag. Recorder Int8Array cap
+12000 không wrap, subframe tích lũy50ms, gap abort. Partner vô danh một slot remote,
+làm mới3.5s tránh expiry12s; peer server quan sát accepted STATE freshness2500ms
+vì thả diều đứng yên không tạo movement activity, clamp theo session/flight lifetime.
+
+Handoff startup/auth/identity/ports: docs/v2/KF1_KITE.md. I1 production chưa nối;
+test dùng provider thật qua injected ports, không fallback online sang solo.
+Báo cáo docs/KF1b_REPORT.md; evidence /work/evidence/kf1b. New tests30 client/14
+server đạt; regression92 client/38 server giữ nguyên từng tên. Mọi test FILE mới
+đỏ trên BASE khi chỉ chồng tests/fixtures. Album JPEG/metadata, frame và inventory
+có sẵn được kiểm giữ nguyên qua flight/replay/reconcile.
+
+STATUS PARTIAL ở B5: một Chromium,18 kiểm chức năng đạt,6 PNG đã kiểm,0 lỗi JS/
+request; ảnh mobile bay không thấy nhân vật/diều và diag final bãi Cấm thiếu walker
+trong khi BASE ở quảng trường. Chưa kết luận lỗi KF1 hoặc kế thừa từ so sánh khác
+vị trí. Thiếu audit herokit là kế thừa; không sửa camera/world/audit ngoài scope.
+Shooter đã gate new diag failures bằng raw cùng phiên, chưa rerun browser đầy đủ.
+Scripted inputs và tangle client giấu vẫn là giới hạn replay đã duyệt.
+
+Kiểm scope packet toàn bộ còn lỗi lexer inherited ở KNOWLEDGE BASE: Unterminated
+string at2050572, trước đoạn append. Prefix/protected hashes/policy/append đã
+kiểm riêng; checker nguyên vẹn đạt mọi đường dẫn khác khi tạm dùng KNOWLEDGE BASE,
+sau đó phục hồi exact append. Không sửa checker hoặc lịch sử KNOWLEDGE để né lỗi.

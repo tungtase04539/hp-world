@@ -2,7 +2,7 @@
 import {kiteWind,kiteSkyOk} from '../shared/kite.js';
 import {createKiteState,launchKite,stepKite,kitePosition,resolveKite} from './kite_sim.js';
 import {createKitePose,updateKitePose} from './kite_pose.js';
-export function createKiteSession(game,io,{linked=false,memory={best:0,flights:0,lastKite:null}}={}){
+export function createKiteSession(game,io,{linked=false,memory={best:0,flights:0,lastKite:null},featObserver=null}={}){
   const hold=createKitePose(),state=createKiteState(),wind={ms:0,dx:1,dz:.3},hand=io.handVector||{x:0,y:0,z:0};
   const anchor={x:0,y:0,z:0,yaw:0,sit:false},camera={yaw:0,pitch:0,dist:0};
   const returnFrom={x:0,y:0,z:0},restoreFrom={yaw:0,pitch:0,dist:0};
@@ -24,6 +24,7 @@ export function createKiteSession(game,io,{linked=false,memory={best:0,flights:0
     const immediate=reason==='destroy'||reason==='teleport'||reason==='mount'||reason==='interior'||reason==='photo'||reason==='phone'||reason==='activity';
     if(!flying){if((returning||restoring)&&immediate){returning=false;restoring=false;io.cancelCamera?.();restoreCamera(1);io.hide();}return false;}
     flying=false;epoch++;clearInterval(timer);timer=null;
+    try{featObserver?.end?.(reason);}catch{}
     saveProgress();game.pState.yaw=anchor.yaw;game.player.setHold?.(null);game.releaseKeys?.();io.releasePose?.();
     io.removeHud();io.ended?.(reason);returnFrom.x=state.x;returnFrom.y=state.y;returnFrom.z=state.z;
     returnSeconds=reason==='tangled'||reason==='landed'?2:1;returnAge=0;returning=true;holdSeconds=reason==='tangled'?.8:0;
@@ -55,7 +56,10 @@ export function createKiteSession(game,io,{linked=false,memory={best:0,flights:0
       if(!r?.ok){io.message('lease',r?.error);endFlight('lease');return;}
       if(!linked){
         const remote=await game.net.life2();
-        if(token===epoch&&remote?.ok)io.setRemote?.(remote.data?.nearbyKites||[]);
+        if(token===epoch&&remote?.ok){
+          if(featObserver?.setRemote)featObserver.setRemote(remote.data?.nearbyKites||[]);
+          else io.setRemote?.(remote.data?.nearbyKites||[]);
+        }
       }
     }catch{if(token===epoch){io.message('lease');endFlight('lease');}}
     finally{leasePending=null;}
@@ -96,6 +100,7 @@ export function createKiteSession(game,io,{linked=false,memory={best:0,flights:0
     flying=true;epoch++;leaseSent=false;stopSent=false;awarded=false;io.show(id);io.addPose?.(pose);io.showHud(spot,id);
     state.altitude=state.y-io.ground(state.x,state.z);state.best=state.altitude;io.draw(state,wind,hand,0,1);io.updateHud(state,wind,1,0,0);
     if(game.net?.online){void poll();timer=setInterval(poll,3500);timer.unref?.();}
+    try{featObserver?.begin?.(spot.id,kiteId);}catch{}
     return true;
   }
   function award(){
@@ -126,6 +131,7 @@ export function createKiteSession(game,io,{linked=false,memory={best:0,flights:0
     }
     if(!flying)return;
     const reason=check();if(reason){if(reason==='weather')io.message('weather');endFlight(reason);return;}
+    try{featObserver?.update?.(dt,steer,lineInput);}catch{}
     game.player.animate(dt,0,time);io.hand(hand);
     kiteWind(now(),game.weather?.current,game.dayNight?.hours??12,spot.kind==='riverbank'||spot.kind==='beach',wind);io.adjustWind?.(wind);
     stepKite(state,dt,wind.ms,steer,lineInput);kitePosition(state,wind,hand);
@@ -148,6 +154,7 @@ export function createKiteSession(game,io,{linked=false,memory={best:0,flights:0
   // @endframe
   function destroy(){
     endFlight('destroy');returning=false;io.hide();clearInterval(timer);disposed=true;
+    try{featObserver?.cleanup?.();}catch{}
   }
   return {state,wind,hand,anchor,camera,hold,start,endFlight,update,pose,poll,destroy,progress,
     active:()=>flying,returning:()=>returning,restoring:()=>restoring,spot:()=>spot,kiteId:()=>kiteId,canLaunch:()=>!disposed&&!flying&&!returning&&!restoring&&!leasePending&&Date.now()>=cooldown,
