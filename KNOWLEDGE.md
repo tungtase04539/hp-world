@@ -12476,3 +12476,7 @@ Residency toàn 44056 core, 39 standard/d13 + 8 golden; capacity maximum từng 
 - Fixture chuyển 63 entry từ passport/tour/check-in/hai nguồn title, liệt kê life2_stamps:g21_unmapped và tour_stamps:stamp.g21_unmapped. Lý do partial còn lại trên fixture chỉ là `no_target:ingredients` (G8); ingredient storage và pin migration_220 latest232 vẫn ngoài phạm vi, integration cập nhật pin.
 - Hộp chỉ có commit đầu vào `e173bec1379f617c07f6e01c208e802143e167b9`, không có ref rv/G21; đối chiếu allowlist bằng commit này và ghi thiếu ref, không dựng lại lịch sử. Bằng chứng G21F ở `/work/evidence/g21f/`; kết quả cuối trong `docs/G21_REPORT.md`.
 - Nghiệm thu G21F đạt74/74,0fail/cancel/skip:34 migration chính+4 CLI+3 schema+2 option mới+31 test Sổ cũ nguyên byte. CLI độc lập87/87/0/0 data rows,0/8/0/0 receipts; Sổ63/63/0/0, reward0 giữ hash;185/195 bảng không đổi (8 target+2 bookkeeping đổi). Rollback xóa87 hàng/8 biên nhận, dump khớp trước apply trừ lịch sử run. Fixture chỉ partial vì3 follow-up no_target:ingredients. Bằng chứng /work/evidence/g21f/acceptance.txt và cli/summary.json; bản sửa commit226fb1a, kết quả nghiệm thu commit tiếp. STATUS: DONE cho vòng G21F.
+
+## G5eFU (2026-11-06)
+- Flag-off G5e checks compare source content and import direction without Git; fuel chip label, status and buttons share inline `padding-left:0` while G9r remains the authority.
+- Full-suite raw TAP, name comparison, gitless chip proof and stock-diag herokit preflight are recorded in `/work/evidence/g5e_fu/`; SwiftShader evidence is functional only.

@@ -5,9 +5,9 @@ export function mountFuelChip(host,ports={}){
  const refill=doc.createElement('button'),repair=doc.createElement('button');
  root.className='u3-chip-row';root.setAttribute('aria-label','Nhiên liệu và tình trạng xe');
  root.style.cssText='display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px;border-radius:var(--radius-card,16px);background:var(--glass-solid);color:var(--ink);border:1px solid var(--line);max-width:100%;box-sizing:border-box';
- label.className='u3-chip';label.style.cssText='white-space:normal;height:auto;min-height:32px;max-width:100%;line-height:1.5;padding:6px 0;background:none;border:0;box-shadow:none';status.setAttribute('role','status');status.setAttribute('aria-live','polite');
- status.style.cssText='flex-basis:100%;font-size:14px;color:var(--ink-2)';const setStatus=(text,bad)=>{status.textContent=text;status.style.color=bad?'var(--alert)':'var(--ink-2)';status.style.fontWeight=bad?'600':'400';};
- for(const button of [refill,repair]){button.type='button';button.className='u3-button u3-button-secondary';button.style.cssText='min-width:48px;min-height:48px';}
+ label.className='u3-chip';label.style.cssText='white-space:normal;height:auto;min-height:32px;max-width:100%;line-height:1.5;padding:6px 0;background:none;border:0;box-shadow:none;padding-left:0';status.setAttribute('role','status');status.setAttribute('aria-live','polite');
+ status.style.cssText='flex-basis:100%;font-size:14px;color:var(--ink-2);padding-left:0';const setStatus=(text,bad)=>{status.textContent=text;status.style.color=bad?'var(--alert)':'var(--ink-2)';status.style.fontWeight=bad?'600':'400';};
+ for(const button of [refill,repair]){button.type='button';button.className='u3-button u3-button-secondary';button.style.cssText='min-width:48px;min-height:48px;padding-left:0';}
  root.append(label,status,refill,repair);host.append(root);
  let state={},disposed=false,busy=false;
  const en=()=>state.lang==='en'||ports.lang==='en';
