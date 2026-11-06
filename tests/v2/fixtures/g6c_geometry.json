@@ -1,0 +1,104 @@
+{
+  "task": {
+    "subject": {
+      "id": "subject-1",
+      "x": 0,
+      "y": 1,
+      "z": 0,
+      "subjectRadiusM": 1.2
+    },
+    "subjects": [
+      {
+        "id": "subject-1",
+        "x": 0,
+        "y": 1,
+        "z": 0,
+        "subjectRadiusM": 1.2
+      }
+    ],
+    "background": {
+      "x": 0,
+      "y": 1,
+      "z": -10,
+      "subjectRadiusM": 1
+    },
+    "geometry": {
+      "frameHalfFovFraction": 0.9,
+      "sensorHeightMm": 24,
+      "maxRollDeg": 1.5,
+      "sizeMin": 0.3,
+      "sizeMax": 0.6,
+      "lightFrontDeg": 60,
+      "lightBackDeg": 120
+    },
+    "zoom": {
+      "minMm": 24,
+      "maxMm": 85
+    },
+    "gameHour": 7,
+    "brief": {
+      "poseIndex": 0,
+      "light": null,
+      "backgroundRequired": false,
+      "tripod": false
+    }
+  },
+  "shot": {
+    "camera": {
+      "x": 0,
+      "y": 1,
+      "z": 5,
+      "qx": 0,
+      "qy": 0,
+      "qz": 0,
+      "qw": 1,
+      "fov": 60
+    },
+    "position": {
+      "x": 0,
+      "y": 0,
+      "z": 5
+    },
+    "width": 1600,
+    "height": 900
+  },
+  "cases": [
+    {
+      "id": "center-fill",
+      "camera": {},
+      "subjectRow": true,
+      "fill": 0.4498577760265271,
+      "rollDeg": 0
+    },
+    {
+      "id": "roll30",
+      "camera": {
+        "qz": 0.25881904510252074,
+        "qw": 0.9659258262890683
+      },
+      "subjectRow": true,
+      "rollDeg": 30
+    },
+    {
+      "id": "behind",
+      "camera": {
+        "z": -5
+      },
+      "subjectRow": false
+    },
+    {
+      "id": "outside-horizontal",
+      "camera": {
+        "x": 20
+      },
+      "subjectRow": false
+    },
+    {
+      "id": "outside-vertical",
+      "camera": {
+        "y": 20
+      },
+      "subjectRow": false
+    }
+  ]
+}

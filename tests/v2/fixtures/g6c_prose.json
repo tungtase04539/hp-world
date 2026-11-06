@@ -1,0 +1,1729 @@
+{
+  "source": [
+    "content/v2/so/chuyen_cu.json",
+    "content/v2/so/cong_trinh.json",
+    "content/v2/so/am_thuc.json"
+  ],
+  "rows": {
+    "so.stories.cc01": {
+      "title": {
+        "vi": "Dấu xưa bên Nhà hát",
+        "en": "Old traces near the theater"
+      },
+      "body": {
+        "vi": "Theo truyền thuyết địa phương, nữ tướng Lê Chân có công khai mở vùng đất gắn với Hải Phòng ngày nay. Tượng đài Lê Chân và Đền Nghè là những nơi gắn với việc tưởng nhớ bà. Nhà hát lớn nằm ở khu trung tâm của thành phố. Chuyện này là truyền thuyết thôi nhé. Đi qua khoảng sân trung tâm, thử tìm tên bà ở tượng đài rồi nhớ lại tên Đền Nghè. Đi từng chỗ một thôi.",
+        "en": "In local legend, the female general Lê Chân helped establish the land associated with present-day Hải Phòng. The Lê Chân monument and Đền Nghè are places associated with remembering her. Nhà hát lớn stands in the city center. The story remains a legend. Crossing the open space in the center, look for her name at the monument and recall the name Đền Nghè. Take in one place at a time."
+      },
+      "guideFact": {
+        "vi": "Truyền thuyết về Lê Chân còn được nhắc ở những nơi tưởng nhớ bà.",
+        "en": "The legend of Lê Chân is still recalled at sites dedicated to her memory."
+      }
+    },
+    "so.stories.cc02": {
+      "title": {
+        "vi": "Mùa hoa đỏ",
+        "en": "The season of red flowers"
+      },
+      "body": {
+        "vi": "Hoa phượng đỏ là một biểu tượng quen thuộc của Hải Phòng. Phượng thường nở vào mùa hè. Quán hoa nằm ở khu trung tâm thành phố. Nếu đi đúng mùa hoa, thử ngẩng lên nhìn sắc đỏ giữa tán lá rồi hãy cúi xuống xem bản đồ. Có hôm chỉ nhớ một cánh hoa cũng đủ nhận ra buổi đi phố ấy. Còn lúc cây chưa nở, cứ ghé Quán hoa ngắm những bó đang bày; màu của phố đâu chỉ có trên cành.",
+        "en": "Red flamboyant blossoms are a familiar symbol of Hải Phòng. Flamboyant trees usually bloom in summer. Quán hoa stands in the city center. If you visit during the flowering season, look up at the red among the leaves before checking your map. A single petal may be what you remember of that walk. When the trees are not in bloom, browse the bouquets at Quán hoa; the branches are not the only place to find color."
+      },
+      "guideFact": {
+        "vi": "Sắc phượng đỏ là một cách nhiều người nhận ra Hải Phòng.",
+        "en": "Many people recognize Hải Phòng by the red of its flamboyant flowers."
+      }
+    },
+    "so.stories.cc03": {
+      "title": {
+        "vi": "Dấu trang gấp vội",
+        "en": "The hastily folded bookmark"
+      },
+      "body": {
+        "vi": "Ở sạp sách khu trung tâm, một người đọc quên mang dấu trang. Người bán lấy mảnh bìa sạch, gấp thành góc nhỏ rồi kẹp đúng chỗ đang đọc dở. Hôm sau khách quay lại, vừa mở sách đã nhận ra nếp gấp ấy. Khách đặt thêm mấy mảnh bìa lên bàn: ai đọc dở thì dùng nhé. Bác Trực chỉ góc bìa: bé thế mà đỡ phải lật tìm mãi.",
+        "en": "At a bookstall in the center, a reader had forgotten a bookmark. The seller folded a clean scrap of card and slipped it into the right place. The next day the reader opened the book and recognized the fold. They left more scraps on the table for anyone who needed one. Bác Trực points to the little corner: it saves all that searching."
+      },
+      "guideFact": {
+        "vi": "Một chuyện bịa về dấu trang làm sạp sách thêm thân thuộc.",
+        "en": "An imagined bookmark story gives a bookstall a welcoming touch."
+      }
+    },
+    "so.stories.cc04": {
+      "title": {
+        "vi": "Chiếc ô ở mái hiên",
+        "en": "The umbrella under the awning"
+      },
+      "body": {
+        "vi": "Mưa tạnh, dưới mái hiên gần Nhà hát lớn còn một chiếc ô chưa ai cầm về. Người trông xe dựng nó sát tường, kê tờ giấy báo đồ để quên cạnh cán, không ghi tên ai. Nước từ đầu ô nhỏ xuống, khách qua hiên vẫn có chỗ đi. Đến lúc chủ ô quay lại, vải đã ráo bớt. Người ấy đọc giấy, nhấc ô rồi ngoái lại cảm ơn.",
+        "en": "After the rain, an umbrella remained under an awning near Nhà hát lớn. The parking attendant leaned it against the wall with an unsigned lost-property note by the handle. Water dripped from its tip, leaving room for people to pass. When its owner returned, the fabric was almost dry. They read the note, lifted the umbrella and called back a thank-you."
+      },
+      "guideFact": {
+        "vi": "Chuyện tưởng tượng về chiếc ô nhắc người nghe chừa lối đi.",
+        "en": "An imagined umbrella story reminds visitors to keep the path clear."
+      }
+    },
+    "so.stories.cc05": {
+      "title": {
+        "vi": "Vòng xe nhường đường",
+        "en": "The ride that made room"
+      },
+      "body": {
+        "vi": "Khách đang ngắm phố bỗng nhờ Bác Tư dừng xe ngay trước lối sang đường. Bác chỉ chỗ đỗ an toàn phía trước: ra kia đã, rồi đi bộ lại có xa đâu. Xe vừa gọn vào chỗ, hai người mới thong thả quay về nhìn hàng cây. Khách đứng ngắm tán lá, bác đứng bên cạnh, ai qua cũng còn lối. Lúc trở lại xe, khách tự nhắc điểm dừng vừa nãy, lần này chẳng phải chỉ nữa.",
+        "en": "A passenger admiring the street asked Bác Tư to stop at a crossing. He pointed to a safe stopping place ahead; they could walk back from there. Once the vehicle was parked, the two returned to look at the trees, leaving space for people to pass. Back at the vehicle, the passenger named that same stopping place without needing another reminder."
+      },
+      "guideFact": {
+        "vi": "Một chuyến xe tưởng tượng chọn chỗ dừng an toàn để ngắm phố.",
+        "en": "An imagined ride chooses a safe stopping place to view the street."
+      }
+    },
+    "so.stories.cc06": {
+      "title": {
+        "vi": "Bó hoa chờ nắng",
+        "en": "Flowers waiting for sun"
+      },
+      "body": {
+        "vi": "Ở Quán hoa, một người chọn được bó hoa rồi lại ngần ngừ, chưa biết cầm thế nào cho khỏi ép cánh. Người bán gom phần gốc, gói vừa tay và chừa khoảng thoáng phía trên. Chị Thảo nhắc cầm dưới này thôi nhá, đừng ôm cả bó. Khách đi mấy bước giữa dòng người, nhìn xuống thấy hoa vẫn nguyên dáng bèn quay lại cảm ơn. Phần giấy ở gốc vừa đủ nằm gọn trong lòng bàn tay.",
+        "en": "At Quán hoa, a customer chose a bouquet but hesitated over how to carry it without crushing the petals. The seller gathered the stems and wrapped them with room left above. Chị Thảo suggested holding only the bottom. After a few steps through the crowd, the customer saw that the flowers still held their shape and turned back to thank her. The wrapped stems fitted neatly in one hand."
+      },
+      "guideFact": {
+        "vi": "Chuyện bó hoa được tưởng tượng từ một lần gói hàng cẩn thận.",
+        "en": "An imagined flower bundle begins with careful wrapping."
+      }
+    },
+    "so.stories.cc07": {
+      "title": {
+        "vi": "Ghế trống cạnh bát nóng",
+        "en": "An empty stool beside a hot bowl"
+      },
+      "body": {
+        "vi": "Quán sáng của Cô Ba đông khách, bên bàn chỉ còn một chiếc ghế nhỏ. Người đang ăn nhìn người mới tới rồi nhích vào, lấy khăn lau chỗ bàn còn trống. Ngồi đây em, bát vẫn nóng lắm. Hai người chưa quen nhau, cùng chờ hơi nóng dịu xuống mới cầm đũa. Đến khi khách sau cần đặt bát, người ngồi trước lại kéo chiếc ghế sát vào một chút; cả hai đã đủ chỗ.",
+        "en": "Cô Ba's breakfast stall was busy, with just one small chair left by the table. A diner moved over and wiped the empty space for a newcomer. Sit here; the bowl is still very hot. They had never met, but both waited for the steam to ease before picking up their chopsticks. When the new bowl arrived, the first diner tucked the chair in a little further so both had room."
+      },
+      "guideFact": {
+        "vi": "Một chỗ ngồi được chia sẻ là chuyện bịa nhỏ của khu trung tâm.",
+        "en": "A shared seat is a small imagined tale from the center."
+      }
+    },
+    "so.stories.cc08": {
+      "title": {
+        "vi": "Tờ chỉ đường không tên",
+        "en": "The unsigned directions"
+      },
+      "body": {
+        "vi": "Ở khu trung tâm, một người mới tới cứ xoay tờ giấy giữa hai lối rẽ. Linh ghé lại xem tên điểm hẹn rồi lật mặt sau, vẽ mũi tên chỉ hướng. Chưa đi ngay đâu, cả hai còn ngẩng lên đối chiếu biển phố. Khách dò mũi tên, gấp giấy để tên phố nằm ngoài. Linh thấy thế mới yên tâm chỉ tiếp lối rẽ; giấy không có tên người vẽ mà đường thì đã rõ hơn.",
+        "en": "In the center, a newcomer kept turning a sheet of paper at a fork in the street. Linh checked the destination and drew an arrow on the back. Before setting off, they looked up together at the street sign. The visitor traced the arrow with a finger, then folded the paper with the street name facing out. Linh could now point out the turn; the sketch was unsigned, but the route was clearer."
+      },
+      "guideFact": {
+        "vi": "Chuyện hư cấu về tờ giấy nhắc cách chỉ đường rõ ràng.",
+        "en": "An imagined note illustrates the value of clear directions."
+      }
+    },
+    "so.stories.cc09": {
+      "title": {
+        "vi": "Dãy phố nhiều lớp",
+        "en": "A street of many layers"
+      },
+      "body": {
+        "vi": "Một số công trình trung tâm Hải Phòng mang dấu ấn kiến trúc thời Pháp. Khu phố cổ có Bưu điện và Bảo tàng. Những công trình trong khu vẫn phục vụ các mục đích khác nhau. Đi ngang Bưu điện rồi tới Bảo tàng, bạn thử nhìn đường mái và các ô cửa, xem mắt mình dừng ở đâu trước. Chỗ chưa biết thì để dành hỏi sau. Cầm bản đồ đi chậm một đoạn, đôi khi nhớ được một nhịp cửa còn rõ hơn nhớ một mốc năm.",
+        "en": "Some buildings in central Hải Phòng bear traces of French-period architecture. The old quarter includes the post office and the museum. Buildings in the area still serve different purposes. Walking past the post office and museum, compare the rooflines and windows and notice what catches your eye first. Save what you do not know for a later question. With the map in hand, a slower walk may leave a clearer memory of the windows than of a date."
+      },
+      "guideFact": {
+        "vi": "Phố trung tâm giữ những công trình mang dấu ấn của nhiều thời kỳ.",
+        "en": "The central streets retain buildings marked by different periods."
+      }
+    },
+    "so.stories.cc10": {
+      "title": {
+        "vi": "Đường đi của lá thư",
+        "en": "The journey of a letter"
+      },
+      "body": {
+        "vi": "Bưu điện phục vụ việc gửi và nhận thư, bưu phẩm. Địa chỉ trên phong bì giúp phân biệt nơi thư cần đến. Bưu điện trung tâm Hải Phòng nằm trong khu phố cổ. Thử cầm một phong bì chưa dán, nhìn chỗ viết địa chỉ rồi chỗ đặt tem. Viết xong còn phải đọc lại cho rõ, nhất là dòng nơi nhận. Qua Bưu điện, nhớ thao tác nhỏ ấy cũng thấy lá thư có cả một quãng đường phía trước, còn lời bên trong cứ để người nhận tự mở.",
+        "en": "A post office serves people sending and receiving letters and parcels. An address on an envelope helps identify where a letter should go. Hải Phòng’s central post office is in the old quarter. Picture an unsealed envelope, with its space for an address and stamp. Once it is written, read it back carefully, especially the destination. Passing the post office, that small action brings the letter's journey to mind. The words inside are for its recipient to open."
+      },
+      "guideFact": {
+        "vi": "Ở Bưu điện, người gửi và người nhận gặp nhau qua những địa chỉ.",
+        "en": "At the post office, senders and recipients meet through their addresses."
+      }
+    },
+    "so.stories.cc11": {
+      "title": {
+        "vi": "Phong bì để trống",
+        "en": "The blank envelope"
+      },
+      "body": {
+        "vi": "Tại quầy Bưu điện, một khách cầm phong bì mà phần địa chỉ vẫn trắng, sợ đặt bút rồi viết sai. Người đứng quầy đưa bút lại, chừa một góc bàn cho khách dò từng dòng. Bác Nghiêm bảo cứ kiểm tra cho rõ đã. Khách viết xong còn đọc lại một lượt, ngón tay dừng ở dòng cuối. Phong bì đủ thông tin mới được nhận; cây bút trở về mặt bàn, thư vẫn kín.",
+        "en": "At the post office counter, a customer held an envelope with the address still blank, afraid of making a mistake. The clerk returned the pen and cleared a corner of the desk. Bác Nghiêm told them to check carefully first. After writing, the customer read it back, pausing at the final line. Only then was the envelope accepted. The pen returned to the desk; the letter stayed sealed."
+      },
+      "guideFact": {
+        "vi": "Một chuyện bịa ở Bưu điện nhắc sự cẩn thận với địa chỉ.",
+        "en": "An imagined post office tale is about checking an address carefully."
+      }
+    },
+    "so.stories.cc12": {
+      "title": {
+        "vi": "Chiếc kim đứng yên",
+        "en": "The motionless hand"
+      },
+      "body": {
+        "vi": "Sắp ra khỏi nhà thì thấy đồng hồ bàn đứng kim, người chủ mang tới nhờ Ông Sơn xem. Ông trải miếng vải, đặt đồng hồ xuống rồi hỏi nó ngừng từ lúc nào. Khách sốt ruột nhìn mặt số, ông vẫn bảo phải kiểm tra đã cháu ạ. Hai người hẹn khách quay lại sau. Trước khi đi, khách còn nhìn miếng vải được vuốt phẳng dưới chân đồng hồ; ít nhất nó đã có chỗ nằm ngay ngắn để chờ thợ.",
+        "en": "A clock stopped just as its owner was about to leave home, so they took it to Ông Sơn. He spread a cloth, set the clock down and asked when it had stopped. The customer watched the dial impatiently, but he said it needed checking first. They agreed on a later visit. Before leaving, the customer noticed the cloth smoothed beneath the clock, now resting neatly while it waited for repair."
+      },
+      "guideFact": {
+        "vi": "Người thợ trong chuyện tưởng tượng chọn kiểm tra trước khi đoán.",
+        "en": "The repairer in this imagined story examines before guessing."
+      }
+    },
+    "so.stories.cc13": {
+      "title": {
+        "vi": "Bóng mái qua ô cửa",
+        "en": "A roofline through an opening"
+      },
+      "body": {
+        "vi": "Một nhóm khách mải cúi nhìn bản đồ, đi qua dãy nhà phố cổ mà chẳng ai để ý mái. Cô Diệu tìm khoảng vỉa hè rộng, mời cả nhóm dừng rồi ngẩng lên một chút. Có người lấy tay giữ tờ bản đồ đang cuộn lại, người khác nhìn từ mái xuống ô cửa. Mỗi người nói một nét mình vừa thấy. Khi có người đi tới, nhóm thu gọn vào rồi mới bước tiếp; bản đồ cầm thấp xuống.",
+        "en": "A group studied their map so closely that they missed the rooflines of the old quarter. Cô Diệu found a wide part of the pavement and invited them to look up. One held the curling map flat while another followed a roofline down to a window. Each named something they had noticed. They gathered aside for a passerby, then continued with the map held lower."
+      },
+      "guideFact": {
+        "vi": "Một đoàn khách tưởng tượng học cách nhìn phố mà không chắn đường.",
+        "en": "An imagined group learns to observe the street without blocking it."
+      }
+    },
+    "so.stories.cc14": {
+      "title": {
+        "vi": "Khung cửa mở hé",
+        "en": "The partly open window"
+      },
+      "body": {
+        "vi": "Người tới xem nhà thử mở cửa sổ, thấy cánh cửa mắc lại ở một đoạn. Bà Quỳnh không đẩy mạnh cho qua, chỉ thử chốt rồi ghi chỗ cần sửa để hẹn thợ. Vị khách đứng nép bên cửa, nhìn ánh sáng lọt vào phòng và hỏi lại chỗ vừa kẹt. Bà chỉ đúng dòng mới ghi. Khách chưa quyết định quay lại, nhưng khi khép cửa đã biết phải nhẹ tay ở đâu, không còn cố kéo như lúc mới vào.",
+        "en": "A visitor viewing a home found that a window caught partway open. Bà Quỳnh did not force it; she checked the latch and noted the repair for a tradesperson. The visitor watched the light entering the room and asked about the sticking point. She pointed to her note. The visitor had not decided whether to return, but now knew where to ease the window gently when closing it."
+      },
+      "guideFact": {
+        "vi": "Chuyện tưởng tượng về cửa sổ đề cao việc nói rõ điều cần sửa.",
+        "en": "An imagined window story values being clear about a needed repair."
+      }
+    },
+    "so.stories.cc15": {
+      "title": {
+        "vi": "Bàn sát cửa sổ",
+        "en": "The window table"
+      },
+      "body": {
+        "vi": "Khách ghé quán Chị Hồng muốn đọc giấy tờ dưới ánh sáng cửa sổ, nhưng bàn ấy đang có người uống dở. Chị hỏi người ngồi trước có muốn chuyển bàn sau khi xong không rồi mời khách mới chờ. Đến lúc đổi chỗ, cốc được nhấc đi trước, giấy tờ mới trải xuống. Khách kéo tờ cuối vào vùng sáng, cúi đọc thong thả. Người nhường bàn nhìn lại rồi gật đầu.",
+        "en": "A customer at Chị Hồng's café wanted window light for some paperwork, but someone was still finishing a drink at that table. She asked whether they would move afterwards and invited the newcomer to wait. The cup was cleared before the papers were spread out. The new reader drew the final sheet into the light. The person who had moved looked back and nodded."
+      },
+      "guideFact": {
+        "vi": "Một chiếc bàn trong chuyện bịa được nhường bằng lời hỏi lịch sự.",
+        "en": "A table changes hands politely in this imagined café story."
+      }
+    },
+    "so.stories.cc16": {
+      "title": {
+        "vi": "Chỗ rẽ có biển",
+        "en": "The sign at the turn"
+      },
+      "body": {
+        "vi": "Người đi xe vừa định rẽ vội thì hỏi Chú Tám đường tới điểm hẹn. Chú ra hiệu dừng ở chỗ an toàn trước, rồi mới cùng đọc biển phố. Khách nhắc lại tên đường, chú chỉ hướng bằng mấy lời ngắn gọn. Đã rõ lối, khách cất điện thoại vào túi và chỉnh lại mũ. Chú còn chờ nhìn chiếc mũ cài xong mới lùi khỏi xe; tới chỗ rẽ, người khách không phải vừa lái vừa cúi tìm màn hình nữa.",
+        "en": "A rider about to turn in a hurry asked Chú Tám for directions. He first signaled a safe place to stop, then read the street sign with them. The rider repeated the name and received a brief explanation. With the route clear, they put away the phone and adjusted their helmet. Chú Tám waited until it was fastened before stepping back; the rider could now approach the turn without looking down at a screen."
+      },
+      "guideFact": {
+        "vi": "Chuyện chỉ đường tưởng tượng bắt đầu bằng một chỗ dừng an toàn.",
+        "en": "An imagined directions story begins with a safe place to stop."
+      }
+    },
+    "so.stories.cc17": {
+      "title": {
+        "vi": "Dòng Tam Bạc và chợ",
+        "en": "The Tam Bạc and its market"
+      },
+      "body": {
+        "vi": "Sông Tam Bạc gắn với đời sống và giao thương của Hải Phòng. Chợ Sắt là một địa danh chợ quen thuộc của thành phố. Hồ Tam Bạc nằm trong khu trung tâm. Mở bản đồ ra, bạn thử chỉ riêng tên sông rồi tên hồ, kẻo mới tới lại gọi lẫn. Đến đoạn gần chợ thì gấp bản đồ gọn vào tay cho dễ tránh người mang hàng. Cứ lần từng cái tên như vậy, chuyến đi quanh Tam Bạc sẽ có những chỗ dừng rõ ràng hơn.",
+        "en": "The Tam Bạc River is connected with daily life and trade in Hải Phòng. Chợ Sắt is a familiar market landmark in the city. Tam Bạc Lake lies in the central area. Open the map and find the river and lake separately so their names do not get mixed up. Near the market, fold it into your hand to make room for people carrying goods. Following one name at a time gives a walk around Tam Bạc clearer stopping points."
+      },
+      "guideFact": {
+        "vi": "Khu Tam Bạc có dòng sông, mặt hồ và Chợ Sắt gần nhịp phố.",
+        "en": "The Tam Bạc area brings river, lake and Chợ Sắt into the rhythm of the streets."
+      }
+    },
+    "so.stories.cc18": {
+      "title": {
+        "vi": "Một buổi đi chợ",
+        "en": "A trip to market"
+      },
+      "body": {
+        "vi": "Chợ là nơi người mua và người bán gặp nhau để trao đổi hàng hóa. Chợ Sắt là tên một khu chợ ở Hải Phòng. Hàng thực phẩm và hàng dùng hằng ngày là những loại hàng thường thấy ở chợ. Đi chợ, có khi mới nhìn chiếc túi trên tay đã nhớ ra món còn thiếu. Bạn cứ hỏi người bán rõ món cần tìm; sạp nào có thì ghé, chưa có thì đi tiếp. Nếu gặp người chuyển hàng, nép túi vào người một chút để họ đưa hàng qua đã.",
+        "en": "A market is a place where buyers and sellers meet to exchange goods. Chợ Sắt is the name of a market in Hải Phòng. Food and everyday goods are common categories of market wares. At the market, the bag in your hand may remind you of something you forgot. Ask for the item you need, stop where it is available and keep going if it is not. When someone is moving goods through the aisle, tuck your bag close and let them pass."
+      },
+      "guideFact": {
+        "vi": "Chợ Sắt gợi câu chuyện trao đổi và sinh hoạt thường ngày.",
+        "en": "Chợ Sắt evokes everyday trade and neighborhood life."
+      }
+    },
+    "so.stories.cc19": {
+      "title": {
+        "vi": "Tấm lót cốc ven hồ",
+        "en": "The lakeside coaster"
+      },
+      "body": {
+        "vi": "Sau mưa, khách ở quầy Chị Yến đặt cốc trà xuống bàn ven hồ Tam Bạc, thấy đáy cốc dính nước. Chị xé miếng bìa sạch làm lót, còn khách lấy khăn giấy thấm chỗ nước gần mép. Miếng bìa vừa luồn xuống, cốc đã có chỗ khô để đặt. Khách kéo phần khăn ướt về phía mình cho khỏi rơi, rồi mới quay ra nhìn hồ. Khi khách sau tới, khoảng bàn cạnh đó cũng đã được lau ráo.",
+        "en": "After rain, a customer at Chị Yến's stall by Tam Bạc Lake set a tea glass on a wet table. She tore a clean piece of card for a coaster while the customer blotted the water near the edge. The card gave the glass a dry place to stand. The customer gathered the wet tissue before turning to the lake. By the time the next person arrived, the space beside them was dry too."
+      },
+      "guideFact": {
+        "vi": "Chuyện tưởng tượng ven hồ bắt đầu từ một miếng lót cốc.",
+        "en": "A lakeside fiction begins with a simple coaster."
+      }
+    },
+    "so.stories.cc20": {
+      "title": {
+        "vi": "Đoạn dây được cuộn",
+        "en": "The line wound up"
+      },
+      "body": {
+        "vi": "Bên bờ Tam Bạc, một người mới câu kéo cần lên, nhìn đoạn dây rối rồi định bỏ lại. Chú Lộc chỉ chiếc túi đựng đồ: dây cũng mang về cùng chứ. Người ấy ngồi xuống, gỡ chỗ xoắn và cuộn từng vòng vào tay. Chú chờ tới lúc đoạn cuối vào túi mới nhấc đồ của mình. Hai người nhìn lại chỗ ngồi, thấy lối đi không còn sợi dây vắt ngang, rồi mới rời bờ.",
+        "en": "By the Tam Bạc bank, a new angler lifted the rod and was about to leave a tangled line behind. Chú Lộc pointed to the gear bag: the line goes home too. The angler sat down, untwisted it and wound it into loops. Chú Lộc waited until the final length was inside before picking up his own gear. They checked that no line crossed the path, then left the bank."
+      },
+      "guideFact": {
+        "vi": "Một người câu trong chuyện bịa thu dây trước khi rời bờ.",
+        "en": "In this imagined tale, an angler winds up the line before leaving."
+      }
+    },
+    "so.stories.cc21": {
+      "title": {
+        "vi": "Bánh xe bên chợ",
+        "en": "The wheel by the market"
+      },
+      "body": {
+        "vi": "Ở lối chợ, bánh trước chiếc xe đẩy lệch đi làm hàng phía trên nghiêng hẳn. Cô Thoa giữ người phụ lại, nhờ chuyển đồ xuống chỗ gọn để xem bánh, đừng cố đẩy thêm. Lối đang đông, hai người đặt hàng sát nhau cho khách còn đi qua. Khi xe đã đứng vững mới xếp từng món trở lên. Người phụ thử nhìn mặt xe cho ngay rồi kéo tay về, chờ cô kiểm tra xong mới đưa xe đi.",
+        "en": "At the market entrance, a cart's front wheel tilted and its load leaned with it. Cô Thoa stopped her helper and asked them to unload neatly before checking the wheel. In the busy aisle they kept the goods together so customers could pass. Only when the cart was steady did they reload it. The helper checked the level of the load and waited for her final check before moving off."
+      },
+      "guideFact": {
+        "vi": "Chuyện xe đẩy hư cấu chọn sửa bánh trước khi đi tiếp.",
+        "en": "A fictional cart story puts checking the wheel before moving on."
+      }
+    },
+    "so.stories.cc22": {
+      "title": {
+        "vi": "Túi hàng khô",
+        "en": "The dry-goods bag"
+      },
+      "body": {
+        "vi": "Khách mua hàng khô ở chợ đưa chiếc túi vừa dính mưa, định cho đồ vào luôn. Cô Ngân sờ thấy ướt bèn lấy túi sạch thay, giữ phần dễ vụn ở trên. Khách đứng chờ, vừa nhìn cô xếp vừa kéo rộng miệng túi giúp. Đến lúc nhận hàng, người ấy đổi cách cầm để đáy túi đỡ đều. Ra khỏi mái che còn mở nhìn một lượt: mấy món vẫn tách gọn, không bị ép vụn vào nhau.",
+        "en": "A shopper handed over a bag wet from the rain for some dry goods. Cô Ngân noticed the dampness and replaced it with a clean bag, keeping fragile items on top. The customer waited and held the opening wide as she packed. On taking the bag, they supported its base evenly. Beyond the awning they checked once more: the items remained separate and uncrushed."
+      },
+      "guideFact": {
+        "vi": "Ở sạp hàng trong chuyện bịa, túi sạch giữ đồ khô ráo.",
+        "en": "At an imagined stall, a clean bag keeps dry goods dry."
+      }
+    },
+    "so.stories.cc23": {
+      "title": {
+        "vi": "Rổ cá không chồng",
+        "en": "The fish baskets kept apart"
+      },
+      "body": {
+        "vi": "Dọn sạp cá, một người phụ định chồng hai rổ còn đầy cho nhanh hết vướng. Bảo gọi lại, chỉ chỗ được phép đặt rổ cạnh nhau. Hai người hạ rổ xuống, thấy nước còn loang trên nền thì lấy khăn lau trước. Người phụ giữ quai để rổ khỏi xê dịch, Bảo lau nốt phần mép lối. Đợi nền ráo, họ mới đứng dậy dọn tiếp; lần này chiếc rổ thứ hai được đặt xuống bên cạnh ngay từ đầu.",
+        "en": "While clearing a fish stall, a helper tried stacking two full baskets to make space quickly. Bảo called them back and pointed to a place where the baskets could stand side by side. They set them down, then wiped up the water on the floor. The helper held a handle steady while Bảo finished the edge of the aisle. Once it was dry, they continued, placing the next basket alongside from the start."
+      },
+      "guideFact": {
+        "vi": "Chuyện sạp cá tưởng tượng nhắc giữ nền chợ khô ráo.",
+        "en": "An imagined fish-stall story keeps the market floor dry."
+      }
+    },
+    "so.stories.cc24": {
+      "title": {
+        "vi": "Nước cờ chờ bạn",
+        "en": "A move waiting for a friend"
+      },
+      "body": {
+        "vi": "Đang ngồi đánh cờ bên hồ, một người chợt nhớ phải về lấy đồ. Ông Mùi tìm mảnh giấy, ghi bên nào sắp đi rồi đặt cạnh bàn, úp hộp quân lại cho gọn. Bạn quay về còn chưa ngồi đã hỏi tới lượt ai. Ông đưa mảnh giấy ra, cả hai nhìn lại thế cờ rồi cười vì suýt nhớ ngược. Tờ giấy được giữ dưới tay tới hết ván; quân cờ đặt xuống nghe gọn một tiếng, cuộc chơi lại tiếp.",
+        "en": "During a game by the lake, a player remembered something they had to fetch from home. Ông Mùi wrote down whose turn was next and put the piece box away neatly. On returning, the friend asked about the turn before even sitting down. They checked the note and laughed at almost remembering it backwards. The paper stayed close until the game ended, and a piece clicked down as play resumed."
+      },
+      "guideFact": {
+        "vi": "Một ván cờ tưởng tượng được nối lại nhờ mẩu giấy ghi lượt.",
+        "en": "An imagined board game resumes thanks to a note about the next turn."
+      }
+    },
+    "so.stories.cc25": {
+      "title": {
+        "vi": "Sông Cấm và bến",
+        "en": "The Cấm River and its landing"
+      },
+      "body": {
+        "vi": "Sông Cấm chảy qua khu vực Hải Phòng và gắn với hoạt động cảng. Bến Bính là một khu bến ở Hải Phòng. Cầu Bính bắc qua sông Cấm. Đứng ở chỗ công cộng an toàn, bạn thử tìm dáng cầu trước rồi nhìn về khu bến. Hai cái tên cùng gắn với sông nhưng chỉ hai nơi khác nhau, đừng vội gọi lẫn. Cứ giữ bản đồ trong tay và nhìn từ xa, chẳng cần bước sát mép nước để nhận ra đường mình đi.",
+        "en": "The Cấm River runs through the Hải Phòng area and is connected with port activity. Bính is a landing area in Hải Phòng. Bính Bridge crosses the Cấm River. From a safe public spot, find the bridge first, then look toward the landing area. Both names belong with the river but identify different places. Keep the map in hand and view them from a distance; there is no need to approach the water's edge to find your way."
+      },
+      "guideFact": {
+        "vi": "Bến Bính và cầu Bính cùng gắn với dòng sông Cấm.",
+        "en": "Bính landing and Bính Bridge are both connected to the Cấm River."
+      }
+    },
+    "so.stories.cc26": {
+      "title": {
+        "vi": "Qua sông an toàn",
+        "en": "Crossing the river safely"
+      },
+      "body": {
+        "vi": "Bến đò là nơi hành khách lên xuống phương tiện đường thủy. Sông Cấm có cầu bắc qua và có các khu bến. Hành khách cần làm theo hướng dẫn của người vận hành phương tiện. Đến bến, việc đầu tiên là tìm chỗ chờ rồi hỏi người phụ trách, chưa phải bước ngay xuống đò. Túi xách thu gọn bên chân để lối lên xuống còn rộng. Có đi chuyến nào thì nghe hướng dẫn chuyến ấy; chuyện qua sông bắt đầu từ lúc đứng đợi như thế.",
+        "en": "A ferry landing is where passengers board and leave water transport. The Cấm River has bridges and landing areas. Passengers need to follow the vessel operator’s instructions. At a landing, first find the waiting area and ask the person in charge. Keep your bag close so the boarding path stays clear. Follow the instructions for the actual crossing you take; a river journey begins while you are still waiting on shore."
+      },
+      "guideFact": {
+        "vi": "Đi qua bến, hãy để ý lối chờ và hướng dẫn của người phụ trách.",
+        "en": "At a landing, look for the waiting area and the operator’s instructions."
+      }
+    },
+    "so.stories.cc27": {
+      "title": {
+        "vi": "Áo phao vừa tay",
+        "en": "A life jacket within reach"
+      },
+      "body": {
+        "vi": "Khách tới bến còn vội, vừa thấy đò đã định bước lên. Bác Hải mời đứng lại ở chỗ chờ, đưa áo phao và chỉ cách mặc theo hướng dẫn. Khách luồn tay xong vẫn nhìn bác, nghe hết lời dặn mới theo lối được chỉ. Ngồi ổn rồi, người ấy kéo túi về sát chân để khỏi vướng. Bác nhìn lượt khách đã yên chỗ, nhắc lại điều cần nghe rõ trước khi chuyến qua sông bắt đầu.",
+        "en": "A hurried visitor reached the landing and immediately moved toward the ferry. Bác Hải asked them to wait and showed them how to put on a life jacket. The visitor listened to the instructions before following the arranged boarding route. Once seated, they drew their bag close. Bác Hải checked that the passengers were settled and repeated what they needed to hear before the crossing began."
+      },
+      "guideFact": {
+        "vi": "Một chuyến đò tưởng tượng bắt đầu bằng việc mặc áo phao.",
+        "en": "An imagined ferry trip starts with putting on a life jacket."
+      }
+    },
+    "so.stories.cc28": {
+      "title": {
+        "vi": "Mắt lưới lệch",
+        "en": "The uneven mesh"
+      },
+      "body": {
+        "vi": "Ngồi vá lưới ở bến, người học kéo mạnh quá làm mắt bên cạnh dúm lại. Cô Hoà chạm vào chỗ lệch rồi gỡ nút, trải lưới lên mặt phẳng cho dễ nhìn. Kéo đều tay thôi em. Người học thử lại, lần này vừa kéo vừa so hai mắt sát nhau. Tới nút sau, họ tự dừng, nới sợi ra trước khi cô nhắc. Phần lưới trên bàn đã phẳng hơn, đầu dây còn nằm giữa hai ngón tay.",
+        "en": "At the landing, a learner pulled a net thread too hard and puckered the neighboring mesh. Cô Hoà pointed out the uneven part, undid the knot and spread the net flat. Keep the pull even, she said. The learner tried again, comparing adjacent openings. At the next knot they paused without a reminder and eased the thread. The net lay flatter, its loose end still held between two fingers."
+      },
+      "guideFact": {
+        "vi": "Chuyện vá lưới hư cấu chú ý đến một nút buộc vừa tay.",
+        "en": "An imagined net-mending story pays attention to a comfortably tied knot."
+      }
+    },
+    "so.stories.cc29": {
+      "title": {
+        "vi": "Chỗ đặt cặp lồng",
+        "en": "A place for the lunch carrier"
+      },
+      "body": {
+        "vi": "Người ghé ăn cơm ở bến mang theo cặp lồng, cứ giữ trên tay vì chưa biết đặt đâu sạch. Bà Liễu chỉ bàn trống, lau lại mặt bàn rồi mới múc thức ăn. Khách đặt cặp lồng xuống, giữ nắp gọn bên cạnh cho bà làm. Đậy xong, người ấy thử lại quai rồi ngồi nghỉ một lát. Cặp lồng nằm sát phía mình, chừa lối bến cho người qua; lúc đứng lên cũng không phải nhờ ai tránh hộ.",
+        "en": "A diner at the landing kept holding a food carrier, unsure where to set it down. Bà Liễu pointed to an empty table and wiped it before serving. The customer held the lid aside while she filled the carrier, then checked the handle and sat for a moment. The carrier stayed close, leaving the path clear. When it was time to leave, nobody needed to move out of the way."
+      },
+      "guideFact": {
+        "vi": "Một bàn cơm bến tưởng tượng bắt đầu bằng chỗ đặt cặp lồng sạch.",
+        "en": "An imagined landing meal begins with a clean place for a carrier."
+      }
+    },
+    "so.stories.cc30": {
+      "title": {
+        "vi": "Miếng gỗ chờ khô",
+        "en": "The plank left to dry"
+      },
+      "body": {
+        "vi": "Tấm gỗ vừa làm sạch còn phải chờ khô, người tập sửa thuyền đã muốn đem ghép ngay. Chú Phong giữ lại, nhờ đặt ở chỗ phù hợp để xem kỹ trước. Người học đành cất dụng cụ khỏi lối đi rồi quay sang nhìn mép gỗ cùng chú. Chỗ chưa rõ thì hỏi, chưa ghép thì cứ để yên. Tới cuối buổi, tấm ván vẫn nằm chờ, nhưng quanh chân đã hết vướng dụng cụ và người học cũng thôi giục.",
+        "en": "A cleaned plank still needed to dry, but a trainee boat repairer wanted to fit it immediately. Chú Phong stopped them and asked for it to be placed where it could be checked. The learner cleared tools from the path, then examined its edge with him. Questions could be asked while the plank waited. By the end of the session it was still resting, but the floor was clear and the learner had stopped rushing."
+      },
+      "guideFact": {
+        "vi": "Một tấm ván trong chuyện bịa dạy người học đừng vội.",
+        "en": "A plank in an imagined story teaches a learner not to rush."
+      }
+    },
+    "so.stories.cc31": {
+      "title": {
+        "vi": "Tấm giấy có đường kẻ",
+        "en": "The sheet with lines"
+      },
+      "body": {
+        "vi": "Thấy tấm giấy có đường kẻ của Ông Khải, một người trẻ tưởng cầm theo là có thể tìm đường sông ngay. Ông giữ mép giấy, giải thích đây là kỷ vật để ngắm; đi sông phải có chỉ dẫn phù hợp và người chịu trách nhiệm. Người trẻ thôi dò đường, chuyển sang nhìn nếp gấp đã cũ. Lúc cất, cả hai cuộn thật nhẹ, tới chỗ mép yếu thì chậm tay để giấy không rách thêm.",
+        "en": "A young visitor saw lines on Ông Khải's old chart and thought it was ready to use for a river journey. He held its edge and explained that it was a keepsake; navigation needed suitable guidance and someone responsible. The visitor stopped tracing routes and studied the old folds instead. Together they rolled it gently, slowing at a fragile edge to avoid tearing it."
+      },
+      "guideFact": {
+        "vi": "Chuyện tấm giấy hư cấu phân biệt kỷ vật và chỉ dẫn đi sông.",
+        "en": "An imagined paper chart distinguishes a keepsake from river guidance."
+      }
+    },
+    "so.stories.cc32": {
+      "title": {
+        "vi": "Chậu cây sát mép",
+        "en": "The pot by the edge"
+      },
+      "body": {
+        "vi": "Chậu cây ven sông bị đặt lấn sát mép lối, khách đi qua phải nghiêng người tránh. Có người nhắc, Bà Năm liền dịch chậu vào trong rồi xoay mặt lá về phía sáng. Bà thử bước qua chỗ vừa đứng xem đã rộng chưa. Người khách sau đi thẳng được, không còn phải né. Từ ngoài đường vẫn thấy lá, còn miệng chậu đã gọn hẳn về phía trong như bà muốn.",
+        "en": "A riverside plant pot stood so close to the path that people had to turn sideways. After a reminder, Bà Năm moved it inward and turned the leaves toward the light. She checked the space and tried walking through it herself. The next passerby could walk straight past. The leaves were still visible from the path, while the pot now stood neatly out of the way."
+      },
+      "guideFact": {
+        "vi": "Một chậu cây trong chuyện tưởng tượng được đặt lại cho gọn lối.",
+        "en": "A pot in an imagined story is moved to keep the path clear."
+      }
+    },
+    "so.stories.cc33": {
+      "title": {
+        "vi": "Đường ray tới thành phố",
+        "en": "Rails into the city"
+      },
+      "body": {
+        "vi": "Ga Hải Phòng là một ga đường sắt của thành phố. Đường sắt kết nối Hải Phòng với Hà Nội. Nhà Kèn cũng nằm trong khu trung tâm Hải Phòng. Nhìn tên ga trên bản đồ, người mới tới dễ mải nghĩ chuyện tàu chạy mà quên tìm lối khách vào. Cứ xem biển chỉ dẫn rồi thu gọn hành lý trước đã. Ra khỏi khu ga, bạn có thể tìm tiếp tên Nhà Kèn trên trang Sổ, để nhớ mình vừa đi qua những đâu.",
+        "en": "Ga Hải Phòng is a railway station in the city. The railway connects Hải Phòng with Hà Nội. Nhà Kèn also stands in central Hải Phòng. Seeing the station name on a map, a newcomer may think ahead to the train and forget to find the passenger entrance. Check the signs and gather your luggage first. After leaving the station area, you can look up Nhà Kèn in the notebook to recall the places along your walk."
+      },
+      "guideFact": {
+        "vi": "Ga Hải Phòng nối thành phố với tuyến đường sắt đi Hà Nội.",
+        "en": "Ga Hải Phòng connects the city to the railway toward Hà Nội."
+      }
+    },
+    "so.stories.cc34": {
+      "title": {
+        "vi": "Túi hành lý có quai",
+        "en": "The bag with a handle"
+      },
+      "body": {
+        "vi": "Vừa tới ga, khách làm tuột quai túi khỏi tay, phải ôm cả túi vào người. Cô Mận chỉ mặt bàn thấp, giúp luồn phần quai lại cho gọn rồi chỉ lối nhà chờ. Khách nhấc thử, đặt xuống, lại nhìn nút buộc một lượt mới yên tâm mang đi. Được vài bước còn ngoái về phía quầy, giơ tay cảm ơn. Túi giờ sát bên hông, khỏi phải ôm trước ngực nữa.",
+        "en": "Arriving at the station, a traveler lost their grip on a bag strap and had to hug the bag to their chest. Cô Mận offered a low table, helped thread the strap back through and pointed toward the waiting room. The traveler tested the grip, checked the knot and set off. A few steps later they waved thanks. The bag now rested at their hip instead of being clutched against their chest."
+      },
+      "guideFact": {
+        "vi": "Ở ga trong chuyện bịa, một chiếc quai được luồn lại cẩn thận.",
+        "en": "In an imagined station tale, a bag handle is carefully rethreaded."
+      }
+    },
+    "so.stories.cc35": {
+      "title": {
+        "vi": "Con đường tránh vội",
+        "en": "A route without rushing"
+      },
+      "body": {
+        "vi": "Một hành khách tìm Chú Lâm gần ga, nói tên điểm hẹn chưa hết đã giục vì đang muộn. Chú hỏi lại cho rõ, chọn chỗ dừng rồi chờ khách cài mũ chắc mới đi. Người khách ban đầu cứ nhìn đồng hồ, sau nghe chú nhắc bèn thôi, để chú tập trung đường. Tên nơi đến được nói lại rành rọt giữa hai người. Xe đi tiếp, khách thôi nhìn giờ, giữ đồ gọn bên mình.",
+        "en": "A passenger near the station urged Chú Lâm to hurry before even finishing the destination name. He checked it, stopped safely and waited for the helmet to be fastened before setting off. At first the passenger kept looking at the time, then stopped so the driver could concentrate. They repeated the destination clearly. As they continued, the passenger's hand left the watch and held their belongings close."
+      },
+      "guideFact": {
+        "vi": "Một chuyến xe tưởng tượng ưu tiên mũ bảo hộ và đường đi rõ.",
+        "en": "An imagined ride puts helmets and a clear route first."
+      }
+    },
+    "so.stories.cc36": {
+      "title": {
+        "vi": "Chìa khoá trên quầy",
+        "en": "The key on the counter"
+      },
+      "body": {
+        "vi": "Về phòng trọ rồi mà tìm mãi không thấy chìa, khách xuống quầy hỏi Chị Huệ. Chị nhắc xem từng ngăn túi và chỗ vừa đặt đồ, chìa dự phòng thì chị vẫn giữ riêng an toàn. Khách lật cuốn sổ lên, nghe một tiếng chạm nhỏ: chiếc chìa nằm ngay dưới bìa. Người ấy bật cười, cất vào ngăn riêng rồi kéo kín lại. Đặt sổ xuống, còn kiểm tra ngăn chìa một lượt.",
+        "en": "Unable to find a room key, a guest asked Chị Huệ at the desk. She suggested checking each pocket and the places where belongings had just been set down, keeping the spare key secure. The guest lifted a notebook and heard a little tap: the key had been under its cover. Laughing, they put it in a separate pocket and closed it. After setting down the book, they checked the pocket again."
+      },
+      "guideFact": {
+        "vi": "Chuyện tìm chìa hư cấu kết thúc khi chiếc chìa có chỗ riêng.",
+        "en": "An imagined key search ends with a pocket set aside for it."
+      }
+    },
+    "so.stories.cc37": {
+      "title": {
+        "vi": "Khoảng nghỉ của người nghe",
+        "en": "A pause for listeners"
+      },
+      "body": {
+        "vi": "Gần Nhà Kèn, một nhóm người đứng nghe Kiên chơi nhạc, đồ để hơi lan ra khoảng đi bộ. Thấy người cần đi qua, Kiên hạ âm lượng rồi nhờ mọi người dịch vào cùng mình. Khán giả đứng gọn lại, chừa một lối bên cạnh. Người qua đã đi khỏi, tiếng nhạc mới tiếp tục trong khoảng nghe ấy. Cuối buổi, mấy bàn tay vỗ nhịp rồi dừng; Kiên cúi xuống gom đồ đúng chỗ vừa thu gọn.",
+        "en": "Near Nhà Kèn, a group listening to Kiên had spread into the walking space. Seeing someone approach, he lowered the volume and asked the group to move closer. They left a path at one side. Once the passerby had gone through, the music continued within that smaller circle. At the end, the applause faded and Kiên gathered the gear where it had been neatly moved."
+      },
+      "guideFact": {
+        "vi": "Một buổi nghe nhạc tưởng tượng vẫn chừa lối cho người qua.",
+        "en": "An imagined listening session leaves room for passersby."
+      }
+    },
+    "so.stories.cc38": {
+      "title": {
+        "vi": "Giọt cuối trong phin",
+        "en": "The last drip"
+      },
+      "body": {
+        "vi": "Khách vừa ngồi ở quầy gần ga đã định nhấc phin lên xem, trong khi cà phê vẫn nhỏ. Cô Oanh nhắc chờ giọt cuối, đặt chiếc đĩa nhỏ bên cốc để lát nữa đỡ phin. Khách rút tay lại, nhìn giọt nâu chậm rơi rồi mới khuấy theo ý mình. Khi phin được đặt sang đĩa, đáy không còn làm ướt mặt bàn. Người ấy đưa cốc lên, trước hết còn hít mùi cà phê vừa chờ nãy giờ.",
+        "en": "At a stall near the station, a customer reached to lift a filter while coffee was still dripping. Cô Oanh asked them to wait for the final drop and placed a small saucer beside the cup. The customer watched the brown drops fall before stirring to taste. When the filter moved onto the saucer, it left the tabletop dry. Before taking a sip, the customer breathed in the coffee they had waited for."
+      },
+      "guideFact": {
+        "vi": "Một giọt cà phê trong chuyện bịa cho khách thêm phút nghỉ.",
+        "en": "A coffee drip gives an imagined guest another moment of rest."
+      }
+    },
+    "so.stories.cc39": {
+      "title": {
+        "vi": "Ổ khoá và mảnh vải",
+        "en": "The lock and the cloth"
+      },
+      "body": {
+        "vi": "Chìa xoay không trơn, khách mang cả ổ khoá tới bàn Ông Luận. Ông trải vải, hỏi lúc nào bị mắc rồi đặt ổ xuống xem từng phần. Khách còn định cầm chìa vặn thử thật mạnh, ông nhắc để bác xem đã. Người ấy đứng chờ ngoài bàn, tránh chỗ dụng cụ. Từ đó chỉ đưa tay chỉ chỗ mình thấy kẹt, còn chiếc chìa nằm yên trên vải, không bị cố bẻ thêm lần nào.",
+        "en": "A customer brought Ông Luận a lock whose key would not turn smoothly. He spread a cloth, asked when it caught and examined each part. When the customer reached to force the key, he asked them to let him check first. They waited outside the work area, clear of the tools, and simply pointed to where it had caught. The key stayed on the cloth without being forced again."
+      },
+      "guideFact": {
+        "vi": "Người thợ trong chuyện tưởng tượng xem ổ khoá trước khi tác động.",
+        "en": "In the imagined tale, a repairer examines a lock before working on it."
+      }
+    },
+    "so.stories.cc40": {
+      "title": {
+        "vi": "Thành phố và cảng",
+        "en": "The city and its port"
+      },
+      "body": {
+        "vi": "Hải Phòng là một thành phố cảng ở miền Bắc Việt Nam. Cảng Hoàng Diệu là một khu cảng của thành phố. Công việc cảng liên quan đến việc đưa hàng giữa tàu và bờ. Đi qua phía ngoài cổng, bạn cứ nhìn về hướng sông rồi đọc lại tên Cảng Hoàng Diệu trên trang này. Đặt cạnh nhau, tàu, bờ, hàng hoá dễ hình dung hơn. Còn lối phía trong là chỗ làm việc; muốn hỏi đường thì dừng ở nơi được phép trước đã.",
+        "en": "Hải Phòng is a port city in northern Vietnam. Cảng Hoàng Diệu is one of the city’s port areas. Port work includes moving cargo between ships and shore. Passing outside the entrance, look toward the river and read the name Cảng Hoàng Diệu here again. Ship, shore and cargo become easier to picture together. The area inside is a workplace, so stop in a permitted place before asking for directions."
+      },
+      "guideFact": {
+        "vi": "Dòng sông và khu cảng cùng tạo nên một phần nhịp sống Hải Phòng.",
+        "en": "The river and port contribute to the rhythm of life in Hải Phòng."
+      }
+    },
+    "so.stories.cc41": {
+      "title": {
+        "vi": "Đôi găng vừa vặn",
+        "en": "Gloves that fit"
+      },
+      "body": {
+        "vi": "Người mới tới ca làm xỏ găng, đầu ngón còn thừa một đoạn mà đã định nhận hàng. Chú Thắng gọi lại, yêu cầu đổi đôi vừa tay rồi kiểm tra mũ trước khi nghe phân công. Người ấy co duỗi ngón trong găng mới, chờ ngoài vùng làm việc. Có người hỏi đã vào được chưa, chú nhắc chờ báo. Cả nhóm cứ ở đúng chỗ, đôi găng mới được giữ gọn trong lúc nghe dặn.",
+        "en": "A newcomer put on gloves with loose fingertips and was about to start handling cargo. Chú Thắng called them back to change to a fitting pair and check their helmet before the briefing. They flexed their fingers in the new gloves and waited with the others outside the work zone. When someone asked whether they could enter, he told them to wait for the signal. The group stayed in place for the instructions."
+      },
+      "guideFact": {
+        "vi": "Một ca cảng tưởng tượng bắt đầu bằng kiểm tra đồ bảo hộ.",
+        "en": "An imagined port shift starts with checking protective equipment."
+      }
+    },
+    "so.stories.cc42": {
+      "title": {
+        "vi": "Lối đi cạnh cổng",
+        "en": "The path beside the gate"
+      },
+      "body": {
+        "vi": "Chờ người quen ở cổng cảng, một khách chọn ngay lối xe vào vì thấy thoáng. Bác Bảy chỉ chỗ đợi bên ngoài, nhắc đừng băng qua đường xe đang chạy. Khách mang túi ra đúng chỗ bác chỉ, báo lại nơi hẹn cho người quen. Khi người ấy tới, họ nhìn thấy nhau từ đó, chẳng ai phải len ra tìm giữa lối xe. Bác vẫn ở cổng, nghe một tiếng cảm ơn vọng lại.",
+        "en": "A visitor waiting for a friend at the port stood in the vehicle entrance because it looked open. Bác Bảy pointed out an outside waiting place and told them not to cross moving traffic. The visitor took their bag over and told the friend where to meet. When the friend arrived, they spotted each other without searching in the vehicle lane. Bác Bảy stayed at the gate as a thank-you reached him."
+      },
+      "guideFact": {
+        "vi": "Chuyện cổng cảng hư cấu giữ khách chờ ngoài lối xe chạy.",
+        "en": "An imagined port-gate story keeps a visitor out of vehicle lanes."
+      }
+    },
+    "so.stories.cc43": {
+      "title": {
+        "vi": "Tín hiệu trước khi nâng",
+        "en": "A signal before lifting"
+      },
+      "body": {
+        "vi": "Trong buổi tập vận hành cẩu, Anh Mạnh chưa nhìn rõ tín hiệu của người phối hợp nên dừng thao tác. Cả nhóm xem lại chỗ đứng, thống nhất nơi quan sát rồi xác nhận lại theo hướng dẫn. Người mới còn định đoán ý từ bàn tay phía xa, anh nhắc chưa rõ thì cứ hỏi. Đợi khu vực đã rõ và tín hiệu được xác nhận, hàng mới được nâng. Lần này mắt người học giữ ở đúng hướng vừa thống nhất.",
+        "en": "During crane training, Anh Mạnh stopped because he could not clearly see his partner's signal. The group reviewed positions and confirmed the viewing point under guidance. A learner was about to guess from a distant hand movement; he told them to ask whenever it was unclear. The load was raised only once the area and signal were confirmed. The learner now watched the agreed direction."
+      },
+      "guideFact": {
+        "vi": "Một lần tập cẩu hư cấu coi tín hiệu rõ là điều kiện làm tiếp.",
+        "en": "An imagined crane practice continues only after a clear signal."
+      }
+    },
+    "so.stories.cc44": {
+      "title": {
+        "vi": "Nắp hộp cơm",
+        "en": "The lunchbox lid"
+      },
+      "body": {
+        "vi": "Bếp ca cảng chia xong cơm, một hộp bị đặt nắp lệch, mép còn hở. Chị Duyên giữ hộp lại, nhắc đậy ngay ngắn rồi chuyển về khu sạch trước khi đưa người nhận. Khách nhìn phần rau, hỏi xin thêm và đứng chờ chị chuẩn bị. Nắp được nhấc lên rồi đậy lại cho khít, tay xách quay về phía khách. Người ấy nhận bằng tay đang rảnh, thôi phải vừa ôm đồ vừa lo giữ cái nắp.",
+        "en": "At the port canteen, a meal box had been filled but its lid sat crooked. Chị Duyên held it back, straightened the lid and kept it in the clean area before handing it over. The diner asked for more vegetables and waited while she prepared them. She opened and closed the lid properly, turning the handle toward the free hand waiting for it. The diner no longer had to juggle belongings and a loose lid."
+      },
+      "guideFact": {
+        "vi": "Chuyện bếp ca tưởng tượng bắt đầu bằng một chiếc nắp đậy kín.",
+        "en": "An imagined shift-kitchen story starts with a properly closed lid."
+      }
+    },
+    "so.stories.cc45": {
+      "title": {
+        "vi": "Bảng việc đã xoá",
+        "en": "The wiped work board"
+      },
+      "body": {
+        "vi": "Cuối buổi ở khu cảng, bảng việc còn nét phấn của lượt trước, nhìn vội dễ đọc lẫn. Cô Bích kiểm tra phần đã bàn giao rồi lau sạch, viết thông tin mới ở chỗ dễ nhìn. Người nhận việc chỉ vào một dòng chưa rõ và hỏi lại. Cô đọc cùng, chờ người ấy hiểu mới chuyển sang phần sau. Miếng lau được đặt xuống, trên bảng chỉ còn lượt chữ đang cần dùng, không phải đoán từ vệt cũ nữa.",
+        "en": "At the end of a port shift, old chalk marks on the work board could be mistaken for current instructions. Cô Bích checked the handover, wiped the board and wrote the new information clearly. The next worker pointed to a line they did not understand. She read it with them before moving on. The cloth was put down; only the current instructions remained to be read."
+      },
+      "guideFact": {
+        "vi": "Bảng việc trong chuyện bịa được làm rõ trước lượt tiếp theo.",
+        "en": "A board in an imagined story is cleared before the next handover."
+      }
+    },
+    "so.stories.cc46": {
+      "title": {
+        "vi": "Bóng cần cẩu cuối buổi",
+        "en": "A crane shadow at day’s end"
+      },
+      "body": {
+        "vi": "Ngồi ở ghế công cộng phía ngoài khu cảng, một người nhìn bóng cần cẩu dài dần trong ánh chiều. Ông Long ngồi cạnh kể cảm giác lúc hết ca, bàn tay đặt xuống đầu gối như vừa được nghỉ. Người kia nghe, thỉnh thoảng lại nhìn bóng cẩu, không hỏi chuyện riêng của ai đang làm việc. Khi trời dịu hơn, hai người đứng dậy. Ghế trống lại, còn bóng cẩu vẫn ở phía xa cho người tới sau nhìn tiếp.",
+        "en": "From a public seat outside the port, someone watched a crane's shadow lengthen in the afternoon. Ông Long described how it felt to finish a shift, resting his hands on his knees. The listener glanced back at the shadow without asking about anyone currently at work. When the air grew milder, they stood up. The seat was free again, with the distant crane still there for the next visitor."
+      },
+      "guideFact": {
+        "vi": "Một cuộc ngồi ngắm bến tưởng tượng diễn ra ngoài khu làm việc.",
+        "en": "An imagined harbor rest takes place outside the work area."
+      }
+    },
+    "so.stories.cc47": {
+      "title": {
+        "vi": "Đình và chùa trong phố",
+        "en": "A communal house and pagoda"
+      },
+      "body": {
+        "vi": "Đình Hàng Kênh là một công trình tín ngưỡng ở Hải Phòng. Chùa Dư Hàng là một ngôi chùa của thành phố. Đình và chùa có những chức năng tín ngưỡng khác nhau. Đi tới cổng nào thì đọc đúng tên nơi ấy, rồi nhìn phần mái từ chỗ được phép đứng. Có bạn đồng hành, cứ hạ giọng để nói vừa đủ nghe bên nhau. Gấp bản đồ lại trước lối vào cũng tiện hơn: tay gọn, mắt thấy rõ người đang đi ra để nhường bước.",
+        "en": "Đình Hàng Kênh is a religious heritage building in Hải Phòng. Chùa Dư Hàng is a pagoda in the city. Communal houses and pagodas have different religious functions. At each entrance, read its own name and view the roof from a permitted spot. With a companion, keep your voice low enough for the two of you. Folding the map before the entrance frees your hands and lets you see someone coming out in time to make room."
+      },
+      "guideFact": {
+        "vi": "Đình Hàng Kênh và Chùa Dư Hàng là hai địa điểm thờ tự khác nhau.",
+        "en": "Đình Hàng Kênh and Chùa Dư Hàng are distinct places of worship."
+      }
+    },
+    "so.stories.cc48": {
+      "title": {
+        "vi": "Góc nem chưa kín",
+        "en": "The roll with an open corner"
+      },
+      "body": {
+        "vi": "Tập gói nem ở quán Cô Kim, người học vừa đặt miếng xuống đã thấy góc bung, nhân lộ ra. Cô nhấc lên chỉ nếp cần gấp, rồi đưa lại để người học tự làm. Lần này ngón tay miết nhẹ theo góc, nhân nằm gọn hơn. Hai người dọn mặt bàn sạch trước khi rán những miếng đã kín và nấu chín. Người học nhìn hàng nem, nhận ngay miếng mình vừa sửa nhờ nếp gấp còn hơi vụng.",
+        "en": "At Cô Kim's stall, a learner set down a spring roll whose corner opened and exposed the filling. She lifted it, showed the fold and handed it back for another try. Gentle pressure along the corner kept the filling in place. They cleaned the table before frying the sealed rolls thoroughly. The learner could still recognize the repaired one by its slightly clumsy fold."
+      },
+      "guideFact": {
+        "vi": "Một buổi tập gói nem tưởng tượng chú ý tới góc bánh.",
+        "en": "An imagined crab-roll lesson pays attention to the corners."
+      }
+    },
+    "so.stories.cc49": {
+      "title": {
+        "vi": "Bậc cửa cần thông",
+        "en": "Keeping the entrance clear"
+      },
+      "body": {
+        "vi": "Một nhóm khách mở bản đồ ngay lối cổng đình, mải nhìn nên đứng kín chỗ vào. Ông Năm Đình gọi nhẹ, chỉ khoảng trống bên ngoài để cả nhóm cùng xem. Người cầm bản đồ gấp bớt một mép rồi dẫn bạn dịch sang. Khách tới sau đi qua được, nhóm mới đứng ngắm mặt ngoài trong yên lặng. Lúc cần chỉ hướng, họ dùng ngón tay trên giấy, không còn giơ cả tờ chắn trước cổng.",
+        "en": "A group unfolded a map at the temple entrance and blocked the way without noticing. Ông Năm Đình gently pointed them toward an open space outside. The person holding the map folded back one edge and led the group over. Other visitors could pass while they quietly viewed the exterior. To indicate the route, they now used a finger on the paper instead of holding the whole sheet across the gateway."
+      },
+      "guideFact": {
+        "vi": "Chuyện bịa ở cổng đình nhắc khách giữ lối vào thông thoáng.",
+        "en": "An imagined gate story reminds visitors to leave the entrance clear."
+      }
+    },
+    "so.stories.cc50": {
+      "title": {
+        "vi": "Nút buộc trên cánh",
+        "en": "A knot on the wing"
+      },
+      "body": {
+        "vi": "Ở chỗ làm diều Hàng Kênh, người học buộc mép cánh xong mà nút vẫn lỏng. Hà tháo ra, đặt khung lại vào tay bạn để thử lần nữa. Bạn giữ cánh, kéo đầu dây vừa tay rồi nhìn xem hai phía đã đều chưa. Khi cánh giữ được dáng, cả hai mới mang diều tới khoảng trống an toàn, xa dây điện và đường xe. Trước khi đi, bạn còn nhìn lại nút vừa buộc.",
+        "en": "At the kite workshop in Hàng Kênh, a learner's wing-edge knot was still loose. Hà undid it and returned the frame for another try. The learner held the wing, drew the thread snug and checked both sides. Once the shape held, they took the kite to a safe open space away from roads and power lines. Before leaving, the learner bent down for another look at that repaired knot."
+      },
+      "guideFact": {
+        "vi": "Nút buộc trong chuyện tưởng tượng dẫn tới một buổi thả diều an toàn.",
+        "en": "A knot in an imagined tale leads to safe kite flying."
+      }
+    },
+    "so.stories.cc51": {
+      "title": {
+        "vi": "Tờ giấy thiếu góc",
+        "en": "The note missing a corner"
+      },
+      "body": {
+        "vi": "Tờ danh sách mua đồ rách mất góc, khách đứng ở quầy Bác Bằng đọc mãi không ra dòng cuối. Bác đưa giấy nháp, bảo nhớ được thì viết thêm, đừng đoán rồi lấy nhầm. Trong lúc chờ, hai người xếp món đã chọn về một phía. Khách đặt mảnh rách cạnh giấy mới, lấy tay giữ khỏi xê dịch. Dòng cuối còn bỏ trống, nhưng phần đã rõ nằm ngay ngắn trên quầy, không lẫn với món đang phải nhớ lại.",
+        "en": "A shopping list had lost a corner, and its owner could not read the final line at Bác Bằng's counter. He offered scrap paper so they could write it when remembered instead of guessing. They set the confirmed items to one side. The customer held the torn piece beside the fresh paper. The last line stayed blank, while the known purchases remained neatly separate from the forgotten item."
+      },
+      "guideFact": {
+        "vi": "Chuyện ở quầy tạp hoá tưởng tượng không đoán phần giấy bị rách.",
+        "en": "An imagined neighborhood shop does not guess the torn part of a note."
+      }
+    },
+    "so.stories.cc52": {
+      "title": {
+        "vi": "Gói xôi còn ấm",
+        "en": "A warm sticky-rice parcel"
+      },
+      "body": {
+        "vi": "Mới nhận gói xôi ở mâm Bà Sen, khách đã đổi tay vì lớp giấy ngoài còn nóng. Bà đặt gói xuống mâm, thêm lớp bọc sạch rồi mời cầm thử. Khách đỡ từ phía dưới, không bóp chặt nữa, thấy vừa tay mới nhấc lên. Bà vuốt mép giấy cho gọn để dễ mang đi. Ra khỏi quầy, người ấy vẫn giữ nguyên cách đỡ, phần xôi bên trong không bị ép nát như lúc đầu vội nắm.",
+        "en": "At Bà Sen's tray, a customer shifted a sticky-rice parcel between hands because the wrapping was hot. She set it down, added a clean outer layer and invited another try. This time the customer supported it from underneath without squeezing. She smoothed the paper edges for carrying. Leaving the stall, the customer kept that gentler grip so the rice inside was not crushed."
+      },
+      "guideFact": {
+        "vi": "Gói xôi hư cấu được bọc thêm để người mua cầm thoải mái.",
+        "en": "An imagined sticky-rice parcel gets an extra wrapper for comfort."
+      }
+    },
+    "so.stories.cc53": {
+      "title": {
+        "vi": "Nhịp bước dưới hàng cây",
+        "en": "Steps beneath the trees"
+      },
+      "body": {
+        "vi": "Hai người đi bộ dưới hàng cây, một người chợt dừng vì dây giày lỏng. Cụ Thịnh đứng chờ ở chỗ rộng, nhắc cứ buộc chắc đã rồi hãy đi. Người kia cúi xuống, kéo hai đầu dây và giấu phần thừa cho gọn. Cụ nhìn tán lá trong lúc đợi, không giục thêm câu nào. Đứng dậy thử bước thấy ổn, họ đi tiếp cùng nhau, gặp người ngược chiều gật đầu chào, không phải nhìn xuống giày nữa.",
+        "en": "Two people were walking under the trees when one stopped over a loose shoelace. Cụ Thịnh waited in a wide spot and said to fasten it properly first. The companion pulled both ends and tucked away the extra length. He watched the leaves without hurrying them. After a few test steps they continued, greeting a passerby without looking down at the shoe again."
+      },
+      "guideFact": {
+        "vi": "Một đoạn đi bộ tưởng tượng chậm lại để chờ người bạn.",
+        "en": "An imagined walk slows down to wait for a companion."
+      }
+    },
+    "so.stories.cc54": {
+      "title": {
+        "vi": "Một khu phố quanh bệnh viện",
+        "en": "A neighborhood around a hospital"
+      },
+      "body": {
+        "vi": "Bệnh viện Việt Tiệp là một cơ sở chăm sóc sức khỏe ở Hải Phòng. Quanh bệnh viện có khu dân cư và những lối đi của người dân. Lối tiếp cận bệnh viện cần được giữ thông thoáng. Đi qua đây, bạn thử gấp bản đồ vào tay, nhìn lối trước mặt để nhường người đang cần đi gấp. Muốn dừng đọc Sổ thì tìm chỗ ngoài luồng ra vào. Nhớ tên bệnh viện và con phố mình vừa đi qua là đủ cho trang này; chuyện riêng của người đến khám cứ để họ giữ.",
+        "en": "Việt Tiệp Hospital is a health care facility in Hải Phòng. The hospital is surrounded by a residential area and local routes. Access to a hospital needs to be kept clear. Passing here, fold the map into your hand and watch the path so someone in a hurry can get through. Find a place clear of the entrances before stopping to read. The hospital and street names are enough for this notebook page; visitors' private matters remain their own."
+      },
+      "guideFact": {
+        "vi": "Khu Việt Tiệp có đời sống khu dân cư quanh một bệnh viện.",
+        "en": "The Việt Tiệp area has a residential neighborhood around a hospital."
+      }
+    },
+    "so.stories.cc55": {
+      "title": {
+        "vi": "Bát canh được san",
+        "en": "The soup shared out"
+      },
+      "body": {
+        "vi": "Một nhóm ăn cơm ở quán Chị Phương muốn san bát canh, nhưng trên bàn chưa có bát riêng. Chị lấy thêm bát sạch, đặt muôi cạnh đó rồi dịch sang cho khách tự chia. Người ngồi gần múc trước, chuyền bát dọc mép bàn chứ không với ngang qua bạn. Đến người cuối, ai cũng có canh trước mặt. Chiếc muôi được đặt lại gọn cạnh bát lớn, chỗ giữa bàn bớt vướng hẳn.",
+        "en": "A group at Chị Phương's rice stall wanted to share soup but had no separate bowls. She brought clean ones and a serving ladle, then gave them room. The nearest diner filled a bowl and passed it along the table edge instead of reaching across someone. Soon everyone had soup in front of them. The ladle returned beside the main bowl, leaving the middle of the table clear."
+      },
+      "guideFact": {
+        "vi": "Chuyện quán cơm bịa ra một cách chia canh gọn gàng.",
+        "en": "An imagined rice-stall story shares soup neatly."
+      }
+    },
+    "so.stories.cc56": {
+      "title": {
+        "vi": "Ly nước sau ca",
+        "en": "Water after a shift"
+      },
+      "body": {
+        "vi": "Tan ca đêm, Hoàng ghé quầy nước đã mở, ngồi xuống mà chưa muốn nói gì. Người bán đưa cốc, để yên một lúc rồi mới hỏi có cần thêm gì không. Hoàng uống chậm, nhìn trời sớm, mãi sau mới hỏi đường về có thuận không. Hai người chỉ nói chuyện buổi sáng và quãng đường ấy. Lúc đứng lên, Hoàng đẩy chiếc ghế vào gọn, đặt cốc lại trong tầm tay người bán rồi chào.",
+        "en": "After a night shift, Hoàng sat at an open drink stall without feeling like talking. The seller brought a glass and waited before asking if anything else was needed. Hoàng drank slowly, looked at the early sky and eventually asked about the route home. They talked only of the morning and that journey. On leaving, Hoàng tucked in the chair, placed the glass within the seller's reach and said goodbye."
+      },
+      "guideFact": {
+        "vi": "Một phút nghỉ sau ca trong chuyện bịa không kể chuyện người bệnh.",
+        "en": "An imagined break after a shift shares no patient information."
+      }
+    },
+    "so.stories.cc57": {
+      "title": {
+        "vi": "Bảng tin ngay ngắn",
+        "en": "A tidy notice board"
+      },
+      "body": {
+        "vi": "Gió làm bong góc một thông báo, mép giấy phủ lên dòng chữ của tờ bên cạnh. Ông Trung tháo xuống, hỏi lại nội dung cần giữ rồi tìm chỗ trống ghim cho ngay. Người phụ giữ góc giấy, đợi ông chỉnh thẳng mới rút tay. Hai người lùi ra đọc thử, dòng nào cũng hiện đủ. Khách đi qua dừng nhìn được luôn, không phải vén tờ này lên mới xem được tờ kia.",
+        "en": "Wind lifted a notice so that its edge covered the text on the next sheet. Ông Trung took it down, checked what needed to remain and found a clear space to pin it straight. A helper held the corners while he adjusted it. They stepped back and could read every line. Passersby could now view both notices without lifting one sheet to see the other."
+      },
+      "guideFact": {
+        "vi": "Bảng tin tưởng tượng dễ đọc hơn khi mỗi tờ có chỗ riêng.",
+        "en": "An imagined notice board is easier to read when each sheet has room."
+      }
+    },
+    "so.stories.cc58": {
+      "title": {
+        "vi": "Bóng đèn chưa sáng",
+        "en": "The light that stayed dark"
+      },
+      "body": {
+        "vi": "Đèn hành lang không sáng, một người gần đó định tự tháo xem vì tưởng chỉ mắc nhẹ. Hậu nhắc đừng chạm, để thợ có chuyên môn kiểm tra sau khi ngắt nguồn an toàn. Người ấy rút tay, tránh chỗ đèn rồi nhắc khách giữ lối thông. Mọi người chờ thông báo, không ai thử bật hay tháo thêm. Đồ để dưới hành lang được thu gọn để thợ tới còn có chỗ làm.",
+        "en": "A corridor light failed, and someone nearby was about to remove it, assuming the fault was minor. Hậu told them not to touch it and to leave checks to a qualified electrician after safe isolation. They stepped back and asked others to keep the route clear. Everyone waited for word without trying switches or removing parts. Belongings in the corridor were gathered to give the electrician room."
+      },
+      "guideFact": {
+        "vi": "Chuyện mất sáng tưởng tượng nhường việc kiểm tra cho thợ điện.",
+        "en": "An imagined failed light is left to a qualified electrician."
+      }
+    },
+    "so.stories.cc59": {
+      "title": {
+        "vi": "Bó rau được buộc lại",
+        "en": "The retied greens"
+      },
+      "body": {
+        "vi": "Khách vừa chọn xong bó rau trên gánh thì dây tuột, mấy lá xoè ra khỏi tay. Cô Đào đặt rau lên mặt sạch, nhặt lá cho gọn rồi lấy dây khác buộc lại. Người mua đứng dưới mái che, giữ túi mở chờ cô. Cô đưa bó rau ngang tay, phần gốc đã chụm vừa miệng túi. Khách đỡ vào rồi mới xách đi; chiếc dây hỏng được gom lại, không để lẫn dưới chân gánh.",
+        "en": "A customer had just chosen a bunch of greens when the tie slipped and leaves spread loose. Cô Đào placed them on a clean surface and retied them with fresh cord. The customer waited under cover with the bag open. She handed over the bunch with its stems gathered to fit the opening. The customer supported it before carrying it away, and the broken tie was collected from beside the carrying baskets."
+      },
+      "guideFact": {
+        "vi": "Một bó rau trong chuyện bịa được buộc lại trước khi qua tay.",
+        "en": "A bundle of greens is retied before changing hands in this imagined tale."
+      }
+    },
+    "so.stories.cc60": {
+      "title": {
+        "vi": "Cánh cửa lồng để hé",
+        "en": "The open cage door"
+      },
+      "body": {
+        "vi": "Dọn lồng xong, người chăm chim mới thấy cửa chưa cài, còn con chim đang đậu yên gần đó. Ông Bổn nhắc mọi người đứng lùi, đừng đuổi, để trống chỗ cho chim tự trở lại. Bàn tay vừa định đưa ra cũng thu về. Đợi chim đã an toàn, người chăm mới kiểm tra lại cửa lồng và nhìn kỹ chốt. Lần này trước khi quay đi, họ còn dừng một nhịp ở chính cái chốt vừa quên.",
+        "en": "After cleaning a cage, its keeper noticed the door was unlatched and the bird was perched nearby. Ông Bổn asked everyone to step back and leave room for it to return without chasing it. An outstretched hand withdrew. Once the bird was safe, the keeper checked the door and inspected the latch. Before turning away, they paused again at the very fastening they had forgotten."
+      },
+      "guideFact": {
+        "vi": "Chuyện chim sổng tưởng tượng chọn bình tĩnh thay vì đuổi bắt.",
+        "en": "An imagined escaped-bird tale chooses calm rather than pursuit."
+      }
+    },
+    "so.cong_trinh.ct01": {
+      "title": {
+        "vi": "Nhà hát lớn",
+        "en": "Hải Phòng Opera House"
+      },
+      "body": {
+        "vi": "Nhà hát lớn là công trình biểu diễn ở trung tâm Hải Phòng. Nếu hẹn bạn phía trước Nhà hát, chọn một chỗ đứng gọn rồi nhìn mặt nhà trong lúc chờ. Bạn tới thì chỉ tay một lần là thấy nhau. Chụp tấm ảnh chung cũng nhớ chừa cả khoảng phố phía trước, nơi mình vừa đi bộ tới.",
+        "en": "Nhà hát lớn is a performance building in central Hải Phòng. If meeting a friend in front of the theater, choose a clear spot and take in the facade while waiting. A wave can help them find you. Leave some of the street in your photograph too, remembering the walk that brought you here."
+      }
+    },
+    "so.cong_trinh.ct02": {
+      "title": {
+        "vi": "Quán hoa",
+        "en": "Quán hoa flower kiosks"
+      },
+      "body": {
+        "vi": "Quán hoa là cụm quầy hoa quen thuộc ở trung tâm thành phố. Đi ngang, nhìn những bó hoa dưới mái quầy trước đã, màu nào vừa mắt thì hỏi người bán. Tay giữ ở gốc để cánh khỏi ép vào túi. Đứng nép một bên cũng tiện: vừa xem hoa, vừa để khách sau đưa bó đã chọn ra.",
+        "en": "Quán hoa is a familiar group of flower stalls in the city center. Passing by, first look at the bouquets beneath the stall roofs and ask about a color you like. Hold the stems so the petals are not pressed against your bag. Standing to one side leaves room for the next customer to bring out their choice."
+      }
+    },
+    "so.cong_trinh.ct03": {
+      "title": {
+        "vi": "tượng đài Lê Chân",
+        "en": "Lê Chân monument"
+      },
+      "body": {
+        "vi": "Tượng đài Lê Chân ở trung tâm Hải Phòng tưởng nhớ nữ tướng Lê Chân. Từ khoảng sân phía ngoài, bạn thử nhìn toàn dáng tượng rồi đọc lại tên bà. Đi cùng người mới tới, chỉ cho họ tên Đền Nghè trên bản đồ để nhớ thêm nơi tưởng niệm. Trước tượng, một lời nhỏ vừa đủ nghe bên nhau là được.",
+        "en": "The Lê Chân monument in central Hải Phòng commemorates the female general Lê Chân. From the open space outside, take in the statue's outline and read her name again. Show a newcomer Đền Nghè on the map as another place of remembrance. A few quiet words between companions are enough here."
+      }
+    },
+    "so.cong_trinh.ct04": {
+      "title": {
+        "vi": "Đền Nghè",
+        "en": "The place of worship at Đền Nghè"
+      },
+      "body": {
+        "vi": "Đền Nghè là một địa điểm thờ tự gắn với nữ tướng Lê Chân ở Hải Phòng. Đến cổng, người đang nói chuyện cũng nên hạ giọng một chút. Bạn ngắm từ chỗ được phép, mắt lần theo phần mái rồi trở lại lối vào. Thấy người tới thăm thì khép bản đồ nhường bước; đứng gọn bên ngoài vẫn nhìn được cổng.",
+        "en": "Đền Nghè is a place of worship in Hải Phòng associated with the female general Lê Chân. At the gate, lower your conversation a little. From a permitted spot, follow the roofline and then return your gaze to the entrance. Fold the map to let arriving visitors pass; the gate is still visible from a clear place outside."
+      }
+    },
+    "so.cong_trinh.ct05": {
+      "title": {
+        "vi": "Rạp Tháng Tám",
+        "en": "The Rạp Tháng Tám theater"
+      },
+      "body": {
+        "vi": "Rạp Tháng Tám là tên một công trình sinh hoạt văn hóa ở Hải Phòng. Biển tên là chỗ dễ bắt đầu khi đi ngang rạp. Đọc hết tên rồi nhìn toàn mặt nhà, bạn có thể nhớ điểm hẹn bằng chính cái biển ấy. Muốn biết bên trong đang có gì thì xem thông tin tại chỗ, đừng đoán qua cánh cửa.",
+        "en": "Rạp Tháng Tám is the name of a cultural venue in Hải Phòng. The name sign is a good starting point when passing the theater. Read it and take in the front, using the sign itself to remember a meeting place. Check information on site for anything happening inside rather than guessing through the doorway."
+      }
+    },
+    "so.cong_trinh.ct06": {
+      "title": {
+        "vi": "trường Ngô Quyền",
+        "en": "Ngô Quyền school"
+      },
+      "body": {
+        "vi": "Trường Ngô Quyền là một trường học mang tên vị danh nhân Ngô Quyền. Có lúc đi ngang, chỉ đọc tên cổng trường cũng gợi nhớ chiếc cặp trên vai mình ngày trước. Đứng trên vỉa hè thôi nhé, giờ học là việc riêng của các em. Nếu gặp lúc học sinh ra vào, thu gọn túi để nhường phần lối trước cổng.",
+        "en": "Ngô Quyền school is named after the historical figure Ngô Quyền. Sometimes a school name recalls the bag you once carried on your own shoulder. Stay on the pavement; the school day belongs to its pupils. When they enter or leave, tuck your belongings close to give them room at the gate."
+      }
+    },
+    "so.cong_trinh.ct07": {
+      "title": {
+        "vi": "Quảng trường Nhà hát lớn",
+        "en": "Public square by Nhà hát lớn"
+      },
+      "body": {
+        "vi": "Khoảng quảng trường phía trước Nhà hát lớn là không gian công cộng của khu trung tâm. Bạn đứng ở một mép nhìn về Nhà hát, rồi thử sang chỗ khác trong phần đi bộ. Dáng nhà vẫn ấy mà khoảng mở trước mắt đổi theo chỗ đứng. Có người đi cùng, nhờ họ chỉ lại nơi vừa dừng để so hai góc nhìn.",
+        "en": "The square in front of Nhà hát lớn is a public space in the city center. Look toward the theater from one edge, then try another pedestrian spot. The building is the same while the open space before you changes. Ask a companion to point back to the first stop and compare the two views."
+      }
+    },
+    "so.cong_trinh.ct08": {
+      "title": {
+        "vi": "Nhà thờ chính tòa",
+        "en": "Hải Phòng Cathedral"
+      },
+      "body": {
+        "vi": "Nhà thờ chính tòa là một công trình tôn giáo tại trung tâm Hải Phòng. Đứng ngoài, mắt có thể theo mặt nhà lên tới đường mái rồi mới trở về lối cổng. Người tới sinh hoạt cần đi qua, mình nép sang bên là được. Câu chuyện với bạn cũng nói nhỏ thôi, vừa đủ nghe trong lúc cùng ngẩng nhìn.",
+        "en": "Hải Phòng Cathedral is a religious building in the city center. From outside, follow the facade up to the roofline and back to the gate. Step aside for those attending worship. Keep conversation low enough for your companion as you look up together."
+      }
+    },
+    "so.cong_trinh.ct09": {
+      "title": {
+        "vi": "Bảo tàng",
+        "en": "Hải Phòng Museum"
+      },
+      "body": {
+        "vi": "Bảo tàng Hải Phòng là nơi giới thiệu các bộ sưu tập về địa phương. Đến nơi, bạn có thể dừng trước khoảng sân rồi nhìn mặt nhà từ chỗ được phép. Bên ngoài mới là phần đầu của chuyến ghé; bộ sưu tập bên trong thì vào xem theo hướng dẫn. Có điều muốn biết, cứ hỏi người phụ trách để nghe cho rõ nhé.",
+        "en": "Hải Phòng Museum presents collections connected with the locality. On arrival, pause by the courtyard and view the building from a permitted spot. The exterior is only the beginning of a visit; follow the museum's guidance for the collections inside. Ask the staff about anything you would like to understand."
+      }
+    },
+    "so.cong_trinh.ct10": {
+      "title": {
+        "vi": "Ngân hàng Nhà nước",
+        "en": "State Bank building"
+      },
+      "body": {
+        "vi": "Ngân hàng Nhà nước có công trình làm việc ở khu phố trung tâm Hải Phòng. Từ đường công cộng, nhìn khối nhà làm việc rồi để ý phần lối vào. Người tới đây có việc riêng, mình đứng ngắm ở ngoài cho gọn. Muốn nhớ dáng nhà, cứ nhìn từ mép này sang mép kia một lượt; không cần tiến vào khu hạn chế.",
+        "en": "The State Bank has a workplace building in central Hải Phòng. From the public street, take in the workplace building and notice its entrance. People arriving have their own business, so stand clear outside. Follow the outline from one edge to the other to remember it without entering restricted space."
+      }
+    },
+    "so.cong_trinh.ct11": {
+      "title": {
+        "vi": "Bưu điện",
+        "en": "Central post office"
+      },
+      "body": {
+        "vi": "Bưu điện ở khu trung tâm là nơi phục vụ việc gửi và nhận bưu phẩm. Đi ngang đây, có thể nghĩ tới phong bì đã ghi xong địa chỉ đang nằm gọn trong túi. Đến lúc gửi còn phải đọc lại dòng nơi nhận một lượt. Người mang bưu phẩm cần chỗ xoay trở, cứ chừa lối vào cho họ rồi mình nhìn tiếp mặt nhà.",
+        "en": "The central post office serves people sending and receiving mail. Passing here may bring to mind an addressed envelope tucked in a bag, its destination still to be checked before sending. People carrying parcels need room to turn. Leave them the entrance, then continue looking at the facade."
+      }
+    },
+    "so.cong_trinh.ct12": {
+      "title": {
+        "vi": "UBND",
+        "en": "People’s Committee building"
+      },
+      "body": {
+        "vi": "UBND là công trình làm việc của chính quyền tại khu trung tâm. Tìm thấy tên trên bản đồ rồi, bạn nhìn lại mặt nhà để nhận đúng chỗ. Ở vỉa hè công cộng có thể đứng gọn, chỉ cho bạn cùng đi mà không chắn lối vào. Gấp giấy trước khi bước tiếp, để mắt còn thấy người đang ra cổng.",
+        "en": "The People’s Committee building is a government workplace in the center. Once you find the name on the map, look back at the building to locate it. From a clear public-pavement spot, point it out without blocking the entrance. Fold the paper before walking on so you can see people coming out."
+      }
+    },
+    "so.cong_trinh.ct13": {
+      "title": {
+        "vi": "cầu Hoàng Văn Thụ",
+        "en": "The Hoàng Văn Thụ Bridge"
+      },
+      "body": {
+        "vi": "Cầu Hoàng Văn Thụ là cây cầu bắc qua sông Cấm ở Hải Phòng. Cái tên Hoàng Văn Thụ hơi dài, người mới tới cứ đọc chậm một lượt rồi nhìn nhịp cầu bắc qua sông. Mắt theo từ phía bờ mình đứng sang phía bên kia là đã có một đường để nhớ. Ngắm ở chỗ an toàn ngoài làn xe, đừng dừng giữa đường nhé.",
+        "en": "Hoàng Văn Thụ Bridge crosses the Cấm River in Hải Phòng. The name Hoàng Văn Thụ takes a moment for a newcomer to read. Then follow the span across the river from your bank to the other side. That line helps you remember it. View it from a safe place outside traffic, never stopped in the roadway."
+      }
+    },
+    "so.cong_trinh.ct14": {
+      "title": {
+        "vi": "Cổng Bưu điện",
+        "en": "Entrance to the central post office"
+      },
+      "body": {
+        "vi": "Cổng Bưu điện đánh dấu lối vào công trình bưu điện khu trung tâm. Nhìn biển tên và khoảng lùi trước cổng, bạn sẽ nhận ra lối cần tìm. Nếu đem thư tới, cứ giữ phong bì gọn trong tay chờ tới lượt mình. Gặp người mang bưu phẩm đi ra thì nhường trước; họ còn phải giữ cả kiện đồ mới qua được cổng.",
+        "en": "The post office entrance marks the way into the central post office. The sign and space before the gate help you find the entrance. If bringing a letter, hold the envelope neatly while waiting. Give way to someone carrying a parcel out; they need room for the package as well as themselves."
+      }
+    },
+    "so.cong_trinh.ct15": {
+      "title": {
+        "vi": "Chợ Sắt",
+        "en": "The market at Chợ Sắt"
+      },
+      "body": {
+        "vi": "Chợ Sắt là một khu chợ quen thuộc gắn với sinh hoạt thương mại của Hải Phòng. Đến lối chợ, túi cầm gọn bên người thì dễ nhường nhau hơn. Có món cần tìm, hỏi rõ với người bán; tên chợ trên bản đồ chưa chỉ được đúng sạp đâu. Gặp người đang chuyển hàng, dừng chân một nhịp để họ đưa đồ qua đã.",
+        "en": "Chợ Sắt is a familiar market associated with trade in Hải Phòng. At the market approach, hold your bag close to make room. Ask a seller for the item you need; the market name on a map cannot identify the stall. Pause when someone is moving goods through the aisle."
+      }
+    },
+    "so.cong_trinh.ct16": {
+      "title": {
+        "vi": "Bờ kè hồ Tam Bạc",
+        "en": "Embankment at Tam Bạc Lake"
+      },
+      "body": {
+        "vi": "Hồ Tam Bạc là mặt nước trong khu trung tâm Hải Phòng. Đi dọc phần bờ được phép, mắt theo chỗ kè gặp nước rồi mới nhìn xa ra hồ. Tay cầm cốc thì giữ gọn, đừng mải ngắm mà quên người ngược chiều. Tới chỗ nghỉ ngoài lối đi, đặt cốc xuống rồi thử phác đường bờ vừa thấy.",
+        "en": "Tam Bạc Lake is a body of water in central Hải Phòng. On the permitted bank, follow where the embankment meets water before looking across the lake. Hold your drink close and watch for people coming the other way. At a resting spot, set it down and sketch that shoreline."
+      }
+    },
+    "so.cong_trinh.ct17": {
+      "title": {
+        "vi": "Bờ kè sông Tam Bạc",
+        "en": "Embankment on the Tam Bạc River"
+      },
+      "body": {
+        "vi": "Sông Tam Bạc đi qua khu vực trung tâm Hải Phòng. Nhìn dọc đường kè từ chỗ được phép, bạn sẽ có một nét để nhớ sông. Gặp người câu thì để khoảng riêng cho họ xoay cần, đứng xa mép trơn. Muốn vẽ đường bờ vào Sổ, cứ ở phần chắc chân mà phác, đừng tiến thêm chỉ để nhìn rõ hơn.",
+        "en": "The Tam Bạc River runs through the central area of Hải Phòng. View the embankment from a permitted spot to remember the river's line. Give anglers room for their rods and avoid slippery edges. Sketch the shore from firm ground instead of stepping closer for a better view."
+      }
+    },
+    "so.cong_trinh.ct18": {
+      "title": {
+        "vi": "Đền Tam Kỳ",
+        "en": "The place of worship at Đền Tam Kỳ"
+      },
+      "body": {
+        "vi": "Đền Tam Kỳ là một địa điểm thờ tự trong khu vực Tam Bạc. Đi ngang cổng, khách tới thăm còn đang ra vào, mình đứng bên ngoài phần được phép để ngắm. Đọc đúng tên Đền Tam Kỳ rồi gọi bạn lại xem cùng, nói vừa đủ nghe thôi. Mặt ngoài ở ngay trước mắt, chưa cần kể thêm một nghi thức nào.",
+        "en": "Đền Tam Kỳ is a place of worship in the Tam Bạc area. At the gate, stand outside in a permitted place while visitors come and go. Read Đền Tam Kỳ and quietly invite your companion to look with you. The exterior is there to see without adding an invented ritual to the visit."
+      }
+    },
+    "so.cong_trinh.ct19": {
+      "title": {
+        "vi": "trường Trần Phú",
+        "en": "The school named Trần Phú"
+      },
+      "body": {
+        "vi": "Trường Trần Phú là một trường học ở Hải Phòng. Tên trường và dáng cổng nằm ngay trong tầm nhìn từ phần đường đi bộ. Ghi Trần Phú xong thì cất bút, đỡ vừa bước vừa cúi viết. Gặp lúc học sinh ra vào, mình đứng gọn trên vỉa hè; chiếc cặp qua trước mặt cũng cần một khoảng không vướng.",
+        "en": "Trần Phú school is a school in Hải Phòng. The school name and gate are visible from the pedestrian area. Put the pen away after writing Trần Phú instead of walking while writing. Give pupils room on the pavement; a passing schoolbag needs space too."
+      }
+    },
+    "so.cong_trinh.ct20": {
+      "title": {
+        "vi": "cầu Tam Bạc",
+        "en": "Tam Bạc Bridge"
+      },
+      "body": {
+        "vi": "Cầu Tam Bạc là cầu trong khu vực sông Tam Bạc. Chọn chỗ an toàn dọc sông rồi nhìn phần cầu nối sang bờ kia. Đi thêm trên lối được phép, ngoái lại xem góc nhìn đổi ra sao. Nếu phác vào giấy, giữ một nét cầu cạnh đường sông là được; dừng ở chỗ gọn rồi hãy sửa nét.",
+        "en": "Tam Bạc Bridge is a bridge in the Tam Bạc River area. From a safe riverside spot, look at the bridge reaching the other bank. Farther along the permitted path, turn back to compare the view. A line beside the river can mark the bridge in a sketch; step aside before correcting it."
+      }
+    },
+    "so.cong_trinh.ct21": {
+      "title": {
+        "vi": "bến Bính",
+        "en": "Bính landing"
+      },
+      "body": {
+        "vi": "Bến Bính là khu bến gắn với giao thông đường sông ở Hải Phòng. Đến bến, người xách túi tìm chỗ chờ trước rồi mới hỏi chuyến. Qua lại có cả khách lên lẫn khách xuống, mình thu quai túi sát người cho dễ nhường nhau. Muốn ngắm khu bến thì đứng nơi được phép, nghe người phụ trách chỉ rồi hãy bước tiếp.",
+        "en": "Bính landing is associated with river transport in Hải Phòng. Arriving with a bag, first find the waiting place and ask about crossings. People are both boarding and leaving, so gather straps close. Observe the landing from a permitted spot and hear the staff's directions before moving on."
+      }
+    },
+    "so.cong_trinh.ct22": {
+      "title": {
+        "vi": "cầu Bính",
+        "en": "Bính Bridge"
+      },
+      "body": {
+        "vi": "Cầu Bính là một cây cầu bắc qua sông Cấm. Từ chỗ công cộng an toàn bên bờ, bạn nhìn dáng cầu rồi đối chiếu tên. Cầu Bính với bến Bính cùng một tiếng quen mà là hai nơi, mới tới dễ gọi lẫn lắm. Chỉ rõ từng chỗ trên bản đồ, xong rồi đứng ngoài đường xe ngắm tiếp nhịp cầu.",
+        "en": "Bính Bridge crosses the Cấm River. From a safe public place on the bank, view the bridge and check its name. Cầu Bính and bến Bính share a word but are different places. Point to each on the map, then keep outside traffic for another look at the span."
+      }
+    },
+    "so.cong_trinh.ct23": {
+      "title": {
+        "vi": "bến đò bến Bính",
+        "en": "Ferry landing at bến Bính"
+      },
+      "body": {
+        "vi": "Bến đò là nơi gắn với việc khách lên xuống phương tiện qua sông. Đến nơi, tìm phần chờ và hỏi người phụ trách trước đã. Túi xách để sát chân, người khác còn lên xuống bên cạnh. Chưa được hướng dẫn thì chưa bước lên phương tiện; nhìn kỹ lối từ chỗ đợi ra đò cũng là chuẩn bị cho chuyến qua sông.",
+        "en": "A ferry landing is a place where passengers board and leave river transport. Find the waiting area and ask the person in charge first. Keep bags close for others to pass. Board only when directed; studying the route from the waiting place is part of preparing for the crossing."
+      }
+    },
+    "so.cong_trinh.ct24": {
+      "title": {
+        "vi": "Bến Bính bên sông Cấm",
+        "en": "Bính landing on the Cấm River"
+      },
+      "body": {
+        "vi": "Sông Cấm là con sông gắn với khu bến Bính của Hải Phòng. Từ phía ngoài khu bến, mắt theo đường bờ rồi nhìn ra mặt sông. Cùng tên sông Cấm mà ở đây có thêm khu bến để người mới nhớ vị trí. Nếu bạn đi cùng chưa nhận ra, chỉ đường bờ cho họ xem, đứng gọn để người làm việc vẫn qua lại được.",
+        "en": "The Cấm River is connected with the bến Bính landing area in Hải Phòng. From outside the landing area, follow the bank with your eyes before looking across the water. This stretch of the Cấm has the landing as a point to remember. Point out the shoreline to a companion while leaving room for workers to pass."
+      }
+    },
+    "so.cong_trinh.ct25": {
+      "title": {
+        "vi": "Ga Hải Phòng",
+        "en": "Hải Phòng railway station"
+      },
+      "body": {
+        "vi": "Ga Hải Phòng là nhà ga đường sắt của thành phố. Tới khu công cộng trước ga, nhìn mặt nhà rồi tìm lối hành khách. Tay còn xách đồ, đọc biển chỉ dẫn cho rõ đã rồi mới đi. Nếu muốn ghi vào Sổ, đặt hành lý gọn ở chỗ được phép dừng, chừa đường người khác; đường tàu thì không bước vào.",
+        "en": "Ga Hải Phòng is the city’s railway station. In the public area before the station, find the passenger entrance. Read the signs before moving with your luggage. Stop only where permitted to write, keeping bags clear of others and staying off the tracks."
+      }
+    },
+    "so.cong_trinh.ct26": {
+      "title": {
+        "vi": "Dãy phố Lương Khánh Thiện",
+        "en": "The street row on Lương Khánh Thiện"
+      },
+      "body": {
+        "vi": "Phố Lương Khánh Thiện là một tuyến phố ở khu trung tâm Hải Phòng. Đi bộ qua đây, bạn thử nhìn các mặt tiền nối nhau rồi chọn một dáng nhà mình dễ nhớ. Tên Lương Khánh Thiện giúp gọi đúng con phố ấy khi hỏi đường. Cứ nhìn dãy nhà từ phần đi bộ, không cần đọc tên từng cửa hàng mới biết mình vừa qua đâu.",
+        "en": "Lương Khánh Thiện is a street in central Hải Phòng. Walking here, look at the sequence of building fronts and remember a shape that catches your eye. Lương Khánh Thiện gives you the street name to use when asking directions. View the row from the pedestrian space without needing every shop's name."
+      }
+    },
+    "so.cong_trinh.ct27": {
+      "title": {
+        "vi": "Nhà Kèn",
+        "en": "Nhà Kèn bandstand"
+      },
+      "body": {
+        "vi": "Nhà Kèn là một công trình quen thuộc trong không gian trung tâm Hải Phòng. Từ lối đi, nhìn mái rồi khoảng trống quanh nhà; hai phần ấy cùng làm nên góc nhìn ở đây. Bạn phác vào giấy thì chừa cả khoảng trắng quanh nét mái. Có người đi cùng, nhờ giữ trang cho gọn để tay mình không choán lối người qua.",
+        "en": "Nhà Kèn is a familiar structure in central Hải Phòng. From the path, view the roof together with the open space around it. Leave blank paper around the roofline in a sketch. Ask a companion to hold the page neatly so your arms do not obstruct passersby."
+      }
+    },
+    "so.cong_trinh.ct28": {
+      "title": {
+        "vi": "Cổng Ga Hải Phòng",
+        "en": "Entrance to Ga Hải Phòng"
+      },
+      "body": {
+        "vi": "Cổng Ga Hải Phòng dẫn vào khu phục vụ hành khách đường sắt. Ở ngoài cổng, nhìn hướng người mang hành lý để biết nên đứng nép bên nào. Chờ bạn thì chọn đúng khu được phép, túi sát chân cho gọn. Bạn vừa tới, giơ tay chào rồi đợi họ kéo đồ qua khỏi lối đông đã, lúc ấy nói chuyện sẽ thong thả hơn.",
+        "en": "The entrance to Ga Hải Phòng leads to the rail passenger area. Outside the gate, watch travelers with luggage before choosing where to stand aside. Wait only in a permitted area, keeping your bag close. Wave to your arriving friend and let them get clear of the busy path before settling into conversation."
+      }
+    },
+    "so.cong_trinh.ct29": {
+      "title": {
+        "vi": "Cảng Hoàng Diệu",
+        "en": "The port of Cảng Hoàng Diệu"
+      },
+      "body": {
+        "vi": "Cảng Hoàng Diệu là khu cảng gắn với hoạt động bốc xếp hàng ở Hải Phòng. Đứng ngoài ranh giới ở phần công cộng, bạn thử nghĩ tới quãng hàng đi từ tàu sang bờ. Tên cảng nhờ thế có cả một việc làm để nhớ cùng. Xe có việc đi vào thì cứ để xe qua; mình tìm chỗ ngoài luồng chạy mà nhìn, không theo qua cổng.",
+        "en": "Cảng Hoàng Diệu is a port area associated with cargo handling in Hải Phòng. From public space outside the boundary, picture cargo traveling from ship to shore. That gives the port name a task to remember alongside it. Let working vehicles pass and observe from outside their route without following through the gate."
+      }
+    },
+    "so.cong_trinh.ct30": {
+      "title": {
+        "vi": "cầu cảng Hoàng Diệu",
+        "en": "The quay at Hoàng Diệu"
+      },
+      "body": {
+        "vi": "Cầu cảng là công trình cho tàu tiếp cận và bốc dỡ hàng. Từ xa nhìn về phía cầu cảng, cứ nhớ chỗ tàu tiếp cận bờ để chuyển hàng là hiểu tên trang này. Bên trong còn công việc đang vận hành, khách chỉ đứng ở phần công cộng được phép. Có bạn chưa nhìn ra hướng thì chỉ từ đây, đừng rủ tới mép nước.",
+        "en": "A quay is a structure where vessels can come alongside for cargo handling. Looking toward the quay from a distance, connect the name with vessels coming alongside to move cargo. It remains an operating workplace, so stay in permitted public space. Point out the direction to a companion from there without approaching the water."
+      }
+    },
+    "so.cong_trinh.ct31": {
+      "title": {
+        "vi": "kho bãi Cảng Hoàng Diệu",
+        "en": "Warehouses at Hoàng Diệu Port"
+      },
+      "body": {
+        "vi": "Khu kho bãi phục vụ việc tập kết hàng trong hoạt động cảng. Những khối nhà phục vụ hàng hoá ở đây nhìn từ ngoài ranh giới đã thành một cụm. Bạn thử nhìn phần nào che phần nào để nhớ dáng chung của kho bãi. Xe ra vào còn cần đường, đứng ngoài luồng chạy mà xem, không theo xe vào lối nội bộ.",
+        "en": "Warehouse and storage areas support cargo staging in port operations. From outside the boundary, the cargo buildings form a group. Notice which shapes overlap to remember the storage area's outline. Vehicles need their routes, so view from clear of traffic without following them onto internal roads."
+      }
+    },
+    "so.cong_trinh.ct32": {
+      "title": {
+        "vi": "cổng cảng Hoàng Diệu",
+        "en": "Hoàng Diệu Port gate"
+      },
+      "body": {
+        "vi": "Cổng cảng là lối kiểm soát người và phương tiện ra vào khu làm việc. Cổng có người và xe tới vì công việc, nhìn luồng xe trước rồi mình mới chọn chỗ ngoài lối chạy để đứng. Hẹn ai, nói rõ chỗ chờ được phép cho họ tìm. Khi người quen tới, đợi họ ra tới nơi mình đứng rồi hãy chào, đừng bước ngang lối kiểm soát.",
+        "en": "The port gate controls people and vehicles entering and leaving the workplace. People and vehicles arrive here for work. Watch traffic before choosing a place clear of its lane. Tell a friend which permitted spot you are waiting in. Let them reach you before greeting them instead of crossing the access-control route."
+      }
+    },
+    "so.cong_trinh.ct33": {
+      "title": {
+        "vi": "Đình Hàng Kênh",
+        "en": "The communal house of Đình Hàng Kênh"
+      },
+      "body": {
+        "vi": "Ở Hải Phòng, Đình Hàng Kênh là công trình tín ngưỡng. Nhìn từ nơi được phép phía ngoài, phần mái rồi phần cổng nối nhau thành dáng đình. Bạn có thể nhớ tên Hàng Kênh cùng cái dáng vừa ngẩng lên thấy. Khách tới thăm còn qua lại, mình đứng gọn và nói nhỏ với người cùng đi, chưa cần hỏi tới nghi thức.",
+        "en": "Đình Hàng Kênh is a religious and community heritage building in Hải Phòng. From a permitted outside place, roof and gate together form the communal house's outline. Pair Hàng Kênh with that shape you have just looked up at. Stand clear and speak quietly with your companion as visitors pass."
+      }
+    },
+    "so.cong_trinh.ct34": {
+      "title": {
+        "vi": "Chùa Dư Hàng",
+        "en": "The pagoda of Chùa Dư Hàng"
+      },
+      "body": {
+        "vi": "Chùa Dư Hàng là một ngôi chùa ở Hải Phòng. Tới gần chùa, người đang nói chuyện cũng nên hạ tiếng xuống một chút. Nhìn mặt ngoài từ nơi được phép rồi để ý lối khách tới thăm. Đang đứng ngắm mà có người đi qua, mình nép sang bên là được; tên Dư Hàng vẫn dễ nhớ sau lần ghé yên tĩnh ấy.",
+        "en": "Chùa Dư Hàng is a Buddhist pagoda in Hải Phòng. Lower your conversation as you approach the pagoda. View the exterior from a permitted place and watch for arriving visitors. Step aside when someone passes; the name Dư Hàng can stay with you after that quiet visit."
+      }
+    },
+    "so.cong_trinh.ct35": {
+      "title": {
+        "vi": "Cổng Đình Hàng Kênh",
+        "en": "The entrance gate of Đình Hàng Kênh"
+      },
+      "body": {
+        "vi": "Cổng Đình Hàng Kênh là phần tiếp cận công trình đình. Từ phía ngoài, mắt theo nét cổng từ bên này sang bên kia để lấy trọn dáng. Bạn đi cùng còn mải nhìn thì nhắc khẽ khi có khách cần vào. Chờ người ấy qua rồi hãy chỉ tiếp phần vừa thấy; đứng ngoài luồng khách vẫn ngắm được cổng đình.",
+        "en": "The gate of Đình Hàng Kênh is part of the approach to the communal house. From outside, follow the gateway from side to side. Quietly alert a companion absorbed in looking when a visitor needs to enter. Let them pass before pointing out another detail; the gate remains visible from clear of the entrance."
+      }
+    },
+    "so.cong_trinh.ct36": {
+      "title": {
+        "vi": "Cổng Chùa Dư Hàng",
+        "en": "The entrance gate of Chùa Dư Hàng"
+      },
+      "body": {
+        "vi": "Cổng Chùa Dư Hàng đánh dấu lối vào khuôn viên chùa. Đứng ngoài nhìn tổng thể, cổng giúp người tới nhận đúng lối vào chùa. Bạn ghé cùng ai thì đợi họ ở chỗ được phép, không choán khoảng cửa để gọi với. Gặp nhau rồi hạ giọng, xem hướng dẫn tại chỗ trước khi đi tiếp vào phần dành cho khách.",
+        "en": "The gate of Chùa Dư Hàng marks the entrance to the pagoda grounds. From outside, the whole gateway helps a visitor identify the pagoda entrance. Wait for a companion only where permitted, without calling across the doorway. Once together, lower your voices and follow local guidance toward areas open to visitors."
+      }
+    },
+    "so.cong_trinh.ct37": {
+      "title": {
+        "vi": "bệnh viện Việt Tiệp",
+        "en": "Việt Tiệp Friendship Hospital"
+      },
+      "body": {
+        "vi": "Việt Tiệp là bệnh viện tại thành phố Hải Phòng. Đi qua vỉa hè ngoài viện, nhìn tên rồi để mắt tới người cần ra vào. Muốn xem bản đồ thì đứng chỗ không vướng lối trước đã. Cất máy ảnh, ghi tên vào Sổ là đủ cho lần đi qua này; người tới khám cần khoảng riêng của họ.",
+        "en": "Việt Tiệp is a hospital in the city of Hải Phòng. On the pavement outside, read the name and watch for people entering or leaving. Step clear before checking the map. Put the camera away and record the name; patients need their private space."
+      }
+    },
+    "so.cong_trinh.ct38": {
+      "title": {
+        "vi": "Cổng bệnh viện Việt Tiệp",
+        "en": "Entrance to Việt Tiệp Hospital"
+      },
+      "body": {
+        "vi": "Cổng bệnh viện Việt Tiệp là lối tiếp cận khu bệnh viện. Tới gần đây, thu gọn túi và nhìn lối trước mặt là đã giúp người khác đi dễ hơn. Chờ bạn thì chọn chỗ được phép ngoài đường xe, báo rõ mình đứng đâu. Cất Sổ xong nhìn lại một lượt, đừng để túi vướng phần cổng đang cần thông.",
+        "en": "The entrance to Việt Tiệp Hospital provides access to the hospital grounds. Gather your bag close and watch the way so others can pass easily. Wait only in a permitted place outside vehicle access and tell your friend where you are. Check again after putting the notebook away that your bag leaves the gate clear."
+      }
+    },
+    "so.cong_trinh.ct39": {
+      "title": {
+        "vi": "Dãy phố Nhà Thương",
+        "en": "Street row along Nhà Thương"
+      },
+      "body": {
+        "vi": "Phố Nhà Thương là một tuyến phố ở Hải Phòng, gần bệnh viện Việt Tiệp. Người mới tìm đường quanh viện có thể nhớ tên Nhà Thương cùng dãy mặt tiền vừa đi qua. Nhìn từ vỉa hè thôi, cửa phòng riêng để người trong nhà sinh hoạt. Tới chỗ rẽ thì dừng gọn để hỏi đường; thấy người cần đi viện, mình nhường bước trước đã.",
+        "en": "Nhà Thương is a street in Hải Phòng near Việt Tiệp Hospital. A newcomer navigating near the hospital can pair Nhà Thương with the fronts just passed. View them from the pavement and leave private rooms alone. Stop clear at a turn to ask directions and make room for people heading to the hospital."
+      }
+    },
+    "so.cong_trinh.ct40": {
+      "title": {
+        "vi": "Dãy nhà bệnh viện Việt Tiệp",
+        "en": "Hospital buildings at Việt Tiệp"
+      },
+      "body": {
+        "vi": "Bệnh viện Việt Tiệp có các khu nhà phục vụ việc khám chữa bệnh. Nhìn bố cục các khối nhà từ đường công cộng là đủ thấy cả một khu phục vụ người bệnh. Muốn đọc Sổ thì tìm chỗ nghỉ phù hợp, lối xe cấp cứu phải để thông. Gấp trang giấy lại khi đi tiếp, mắt còn chú ý người đang cần qua trước mặt.",
+        "en": "Việt Tiệp Hospital has buildings for providing medical care. The arrangement seen from the public street shows an area serving patients. Read the notebook at a suitable resting spot and keep ambulance access clear. Fold the page before walking on so you can watch for people needing to pass."
+      }
+    },
+    "so.am_thuc.mon01": {
+      "id": "mon01",
+      "zone": "K1",
+      "title": {
+        "vi": "Món phố: Bánh đa cua",
+        "en": "Street food: Crab rice-noodle soup"
+      },
+      "body": {
+        "vi": "Ghé Cô Nụ gần Nhà hát lớn buổi sáng, nhìn bát bánh đa đỏ vừa chan: riêu nổi thành tảng, rau xanh nằm bên sợi bánh mềm dai. Nếm thìa nước trước đã, vị cua rõ rồi hãy gắp. Cô giữ nhẹ tay khi chan để phần riêu còn nguyên.",
+        "en": "At Cô Nụ's morning stall near Nhà hát lớn, crab curds sit above red noodles and greens in the freshly filled bowl. Taste the crab broth before lifting the tender, springy noodles. She ladles gently to keep the curds whole."
+      },
+      "taste": {
+        "vi": "Nước dùng đậm vị cua, sợi bánh mềm dai và rau giữ chút tươi. Nếm chậm để nhận ra từng phần trong món.",
+        "en": "The broth tastes deeply of crab, the noodles are tender and springy, and the greens stay fresh. Taste slowly to notice each part of the dish."
+      }
+    },
+    "so.am_thuc.mon02": {
+      "id": "mon02",
+      "zone": "K7",
+      "title": {
+        "vi": "Món phố: Nem cua bể",
+        "en": "Street food: Crab spring rolls"
+      },
+      "body": {
+        "vi": "Miếng nem cua bể ở quán Cô Kim gói vuông, góc nào cũng giữ nhân gọn bên trong. Bẻ lớp vỏ vàng sẽ thấy phần nhân mềm, thơm cua và rau. Ăn lúc còn nóng thì từ từ thôi, vỏ vừa giòn mà nhân bên trong vẫn giữ hơi nóng đấy.",
+        "en": "Cô Kim's square crab rolls hold their filling neatly at every corner. Break the golden crust to find a soft filling scented with crab and vegetables. Take your time with a hot roll; the crisp shell still holds heat inside."
+      },
+      "taste": {
+        "vi": "Vỏ giòn tách khỏi phần nhân mềm, thơm vị cua và rau. Cảm nhận thay đổi khi các thành phần gặp nhau.",
+        "en": "The crisp wrapper gives way to a soft filling fragrant with crab and vegetables. Notice how the flavors change when the ingredients meet."
+      }
+    },
+    "so.am_thuc.mon03": {
+      "id": "mon03",
+      "zone": "K3",
+      "title": {
+        "vi": "Món phố: Bánh mì que",
+        "en": "Street food: Slender filled breadsticks"
+      },
+      "body": {
+        "vi": "Chiều quanh Chợ Sắt, hỏi xe Chị Nga chiếc bánh mì que vừa trở nóng. Vỏ thon giòn, nhân pa tê mềm béo nằm gọn bên trong. Muốn cay thì thêm tương ớt vừa miệng; cầm bánh lên, bẻ một đầu là nghe lớp vỏ tách nhẹ.",
+        "en": "In the afternoon around Chợ Sắt, ask Chị Nga for a freshly warmed bread stick. The slim, crisp crust holds soft, rich pâté. Add chili sauce to taste; breaking off an end gives a little crackle."
+      },
+      "taste": {
+        "vi": "Vỏ nóng giòn đi cùng vị béo của nhân và chút cay tùy chọn. Ăn lúc vừa phục vụ sẽ cảm nhận rõ kết cấu.",
+        "en": "A hot crisp crust meets a rich filling and optional heat. Enjoy it freshly served to appreciate its texture."
+      }
+    },
+    "so.am_thuc.mon04": {
+      "id": "mon04",
+      "zone": "K1",
+      "title": {
+        "vi": "Món phố: Bún cá cay",
+        "en": "Street food: Spicy fish noodle soup"
+      },
+      "body": {
+        "vi": "Bát bún cá cay của Cô Ba có rau cần, cá và cà chua trong nước dùng chua nhẹ. Chưa quen cay thì cứ nói trước để thêm ớt vừa miệng. Hơi bát còn nóng, mùi rau thơm lên cùng nước; ăn một miếng cá rồi hẵng húp tiếp.",
+        "en": "Cô Ba's spicy fish noodle soup has water celery, fish and tomato in a lightly sour broth. Ask for a comfortable amount of chili. While the bowl steams, the greens scent the broth; taste a piece of fish before another spoonful."
+      },
+      "taste": {
+        "vi": "Cá đậm đà, nước dùng có vị chua nhẹ và ớt làm đầu lưỡi ấm lên. Mỗi người có thể chọn vị đậm nhạt phù hợp.",
+        "en": "Savory fish and gently sour broth meet a warming hint of chili. Each diner can choose a stronger or milder taste."
+      }
+    },
+    "so.am_thuc.mon05": {
+      "id": "mon05",
+      "zone": "K3",
+      "title": {
+        "vi": "Món phố: Trà đá",
+        "en": "Street food: Iced tea"
+      },
+      "body": {
+        "vi": "Ngồi ghế thấp ở quầy Chị Yến ven hồ Tam Bạc, cầm cốc trà đá là thấy tay mát ngay. Đá chạm thành cốc lách cách khi nhấc lên. Trà hơi chát lúc đầu rồi dịu xuống; đặt cốc gọn bên bàn, còn chỗ để ngồi nhìn mặt hồ.",
+        "en": "At Chị Yến's low seats by Tam Bạc Lake, iced tea cools your hand around the glass. Ice clinks as you lift it. The first mild astringency softens; set the glass neatly aside and settle in to watch the lake."
+      },
+      "taste": {
+        "vi": "Vị trà hơi chát rồi dịu, đá làm ngụm nước mát hơn. Hương thơm còn lại dễ khiến người ta nhớ món.",
+        "en": "The tea starts slightly astringent, then softens as the ice cools each sip. The lingering aroma can make the dish memorable."
+      }
+    },
+    "so.am_thuc.mon06": {
+      "id": "mon06",
+      "zone": "K5",
+      "title": {
+        "vi": "Món phố: Cà phê phin",
+        "en": "Street food: Filter-drip coffee"
+      },
+      "body": {
+        "vi": "Ở quầy Cô Oanh gần ga, giọt cà phê cứ chậm rơi qua phin xuống cốc. Mùi rang lên trước cả ngụm đầu. Đợi phin nhỏ xong hãy nhấc sang đĩa; muốn vị đắng dịu hơn thì khuấy thêm sữa, nhìn màu nâu đổi dần theo vòng thìa.",
+        "en": "At Cô Oanh's stall near the station, coffee drips slowly through the filter. Its roasted scent arrives before the first sip. Move the filter to its saucer when it finishes; milk softens the bitterness and changes the brown with each stir."
+      },
+      "taste": {
+        "vi": "Mùi rang rõ, vị đắng có thể dịu đi khi thêm sữa. Một lần nếm giúp người mới hiểu món hơn.",
+        "en": "The roasted aroma is distinct, and milk can soften the bitter taste. A taste helps newcomers get to know the dish."
+      }
+    },
+    "so.am_thuc.mon07": {
+      "id": "mon07",
+      "zone": "K2",
+      "title": {
+        "vi": "Món phố: Bạc xỉu",
+        "en": "Street food: Milk-forward coffee"
+      },
+      "body": {
+        "vi": "Bạc xỉu ở quán Chị Hồng nhiều sữa béo ngọt nên màu cà phê nhạt. Dùng nóng hay thêm đá đều được, cứ nói chị lúc gọi. Khuấy nhẹ cho sữa đều rồi nếm, vị cà phê vẫn có mà không đậm như ly phin.",
+        "en": "Chị Hồng's bạc xỉu has plenty of sweet, rich milk, giving the coffee a pale color. Ask for it hot or with ice. Stir the milk through gently; the coffee is still there, with a lighter taste than a cup from the filter."
+      },
+      "taste": {
+        "vi": "Sữa béo ngọt làm vị cà phê trở nên nhẹ nhàng. Nếm chậm để nhận ra từng phần trong món.",
+        "en": "Sweet creamy milk makes the coffee taste gentle. Taste slowly to notice each part of the dish."
+      }
+    },
+    "so.am_thuc.mon08": {
+      "id": "mon08",
+      "zone": "K2",
+      "title": {
+        "vi": "Món phố: Cà phê muối",
+        "en": "Street food: Salted cream coffee"
+      },
+      "body": {
+        "vi": "Ly cà phê muối ở quán Chị Hồng có lớp kem sữa mặn nhẹ phủ phía trên. Chị nếm kem trước khi dọn để muối không lấn vị. Nhấp qua lớp kem rồi tới cà phê đậm bên dưới, bạn sẽ thấy hai vị gặp nhau ngay ở ngụm đầu.",
+        "en": "Chị Hồng's salted coffee has a lightly salted milk cream on top. She tastes the cream first so the salt stays gentle. Sip through it into the strong coffee below and the two flavors meet in the first mouthful."
+      },
+      "taste": {
+        "vi": "Vị mặn thoảng qua giúp lớp sữa nổi bật cạnh vị cà phê đậm. Cảm nhận thay đổi khi các thành phần gặp nhau.",
+        "en": "A touch of salt brings out the creamy layer beside strong coffee. Notice how the flavors change when the ingredients meet."
+      }
+    },
+    "so.am_thuc.mon09": {
+      "id": "mon09",
+      "zone": "K7",
+      "title": {
+        "vi": "Món phố: Xôi sáng",
+        "en": "Street food: Morning sticky rice"
+      },
+      "body": {
+        "vi": "Mâm xôi của Bà Sen dọn sớm ở Hàng Kênh, gói vừa mở đã thơm nếp và hành phi. Hạt xôi dẻo, phần đỗ xanh thêm vị bùi. Bà gói gọn nhưng không ép chặt tay, để khi khách mở giấy ra vẫn xắn được miếng xôi mềm còn ấm.",
+        "en": "Bà Sen sets out her sticky-rice tray early in Hàng Kênh. Opening a parcel releases the scent of rice and fried shallots; mung beans add a mellow richness. She wraps it neatly without squeezing, leaving the warm rice soft enough to spoon apart."
+      },
+      "taste": {
+        "vi": "Hạt nếp dẻo thơm, phần ăn kèm thêm vị mặn hoặc bùi. Ăn lúc vừa phục vụ sẽ cảm nhận rõ kết cấu.",
+        "en": "Fragrant sticky rice is chewy, with savory or nutty accompaniments. Enjoy it freshly served to appreciate its texture."
+      }
+    },
+    "so.am_thuc.mon10": {
+      "id": "mon10",
+      "zone": "K4",
+      "title": {
+        "vi": "Món phố: Cơm bến sông",
+        "en": "Street food: Riverside meal"
+      },
+      "body": {
+        "vi": "Trưa quanh bến Bính, đĩa cơm Bà Liễu có cá nấu chín và rau theo mùa. Cơm mềm, món mặn vừa vị, rau ăn vào thanh miệng. Bà để phần nóng riêng lúc sắp đĩa; khách đặt đồ xuống gọn rồi mới ngồi ăn cho thong thả.",
+        "en": "Around noon at bến Bính, Bà Liễu serves soft rice with cooked fish and seasonal greens. The savory dish is balanced by the mild vegetables. She keeps the hot portion separate while arranging the plate so a diner can settle their belongings and eat comfortably."
+      },
+      "taste": {
+        "vi": "Cơm mềm đi cùng rau thanh và món mặn nêm vừa. Mỗi người có thể chọn vị đậm nhạt phù hợp.",
+        "en": "Soft rice accompanies mild vegetables and a gently seasoned savory dish. Each diner can choose a stronger or milder taste."
+      }
+    },
+    "so.am_thuc.mon11": {
+      "id": "mon11",
+      "zone": "K6",
+      "title": {
+        "vi": "Món phố: Cơm ca cảng",
+        "en": "Street food: Port shift meal"
+      },
+      "body": {
+        "vi": "Bếp ca cảng của Chị Duyên chia cơm, thịt lợn, rau luộc và canh rau thành suất gọn. Món mặn chắc vị đi cùng rau dịu. Chị nhìn lại phần ăn trước khi đậy nắp, để lúc nghỉ giữa việc người nhận mở ra là có đủ cơm canh.",
+        "en": "Chị Duyên's port canteen portions rice, pork, boiled greens and vegetable soup into tidy meals. The vegetables balance the savory dish. She checks each portion before closing it so everything is ready when the worker opens it during a break."
+      },
+      "taste": {
+        "vi": "Món mặn chắc vị, rau giúp bữa cơm nhẹ và cân bằng hơn. Hương thơm còn lại dễ khiến người ta nhớ món.",
+        "en": "A well-seasoned main dish and vegetables make a satisfying balanced meal. The lingering aroma can make the dish memorable."
+      }
+    },
+    "so.am_thuc.mon12": {
+      "id": "mon12",
+      "zone": "K8",
+      "title": {
+        "vi": "Món phố: Cơm bình dân",
+        "en": "Street food: Everyday rice plate"
+      },
+      "body": {
+        "vi": "Quán Chị Phương ở khu Việt Tiệp dọn khay cơm có đậu phụ, rau và canh, món thay theo bữa. Cơm ấm, canh dịu, ăn vào thấy gần gũi như ở nhà. Đặt bát canh sát phía mình rồi hãy gắp, cả bàn còn chỗ chuyền khay cho nhau.",
+        "en": "At Chị Phương's stall in the Việt Tiệp area, a rice tray comes with tofu, vegetables and soup, varying by meal. Warm rice and mild broth feel familiar. Bring the soup bowl closer before eating and leave room to pass the tray along."
+      },
+      "taste": {
+        "vi": "Cơm ấm, canh dịu và món mặn gợi cảm giác như bữa ở nhà. Một lần nếm giúp người mới hiểu món hơn.",
+        "en": "Warm rice, mild soup and a savory dish feel like a meal at home. A taste helps newcomers get to know the dish."
+      }
+    },
+    "so.am_thuc.mon13": {
+      "id": "mon13",
+      "zone": "K3",
+      "title": {
+        "vi": "Món phố: Bánh cuốn",
+        "en": "Street food: Steamed rice rolls"
+      },
+      "body": {
+        "vi": "Nhìn Cô Thoa tráng bánh ở khu chợ, lớp bột mỏng vừa lấy ra đã được cuộn nhân khi còn ấm. Bánh mềm, có thịt băm và mộc nhĩ, hành rắc thơm mặt đĩa. Chấm một miếng vừa thôi để còn nhận ra lớp bánh mịn dưới đũa.",
+        "en": "At the market, Cô Thoa lifts a thin rice sheet and rolls it while warm around minced pork and wood ear mushrooms. Shallots scent the soft rolls. Dip a small bite so the smooth rice wrapper still comes through."
+      },
+      "taste": {
+        "vi": "Bánh mềm mịn, nhân thơm và nước chấm làm vị thêm đậm. Nếm chậm để nhận ra từng phần trong món.",
+        "en": "The rolls are soft and smooth; a fragrant filling and dipping sauce deepen the flavor. Taste slowly to notice each part of the dish."
+      }
+    },
+    "so.am_thuc.mon14": {
+      "id": "mon14",
+      "zone": "K1",
+      "title": {
+        "vi": "Món phố: Bún riêu",
+        "en": "Street food: Crab and tomato noodle soup"
+      },
+      "body": {
+        "vi": "Bún riêu dọn nóng ở trung tâm có cà chua đỏ cạnh phần riêu cua. Cô Nụ nhẹ tay với nồi để cua không vụn. Đũa nhấc sợi bún trắng, thìa đỡ chút nước chua dịu; rau thêm vào làm bát có vị tươi, ăn chậm mới rõ từng phần.",
+        "en": "A hot bowl of crab noodle soup in the center pairs red tomato with crab curds. Cô Nụ handles the pot gently to keep them intact. Lift the white noodles and spoon up the lightly sour broth; greens add a fresh note to taste slowly."
+      },
+      "taste": {
+        "vi": "Vị cua hòa cùng chút chua của cà chua, rau làm bát thêm tươi. Cảm nhận thay đổi khi các thành phần gặp nhau.",
+        "en": "Crab and a little tomato tang meet fresh greens in the bowl. Notice how the flavors change when the ingredients meet."
+      }
+    },
+    "so.am_thuc.mon15": {
+      "id": "mon15",
+      "zone": "K1",
+      "title": {
+        "vi": "Món phố: Bún ốc",
+        "en": "Street food: Snail noodle soup"
+      },
+      "body": {
+        "vi": "Bát bún ốc có nước dùng cà chua thanh chua, rau thơm và những miếng ốc dai nhẹ. Cô Ba làm sạch, nấu ốc chín kỹ rồi mới xếp vào bát. Gắp một miếng lên cùng ít bún, mùi rau vẫn theo hơi nóng tới tận lúc ăn.",
+        "en": "Snail noodles come in a light, sour tomato broth with herbs and gently chewy snails. Cô Ba cleans and cooks the snails thoroughly before serving. Lift a piece with a few noodles and the herbs' scent rises with the steam."
+      },
+      "taste": {
+        "vi": "Ốc dai nhẹ, nước thanh chua và rau thơm tạo mùi dễ chịu. Ăn lúc vừa phục vụ sẽ cảm nhận rõ kết cấu.",
+        "en": "The snails have a gentle chew, while tart broth and herbs give a fresh aroma. Enjoy it freshly served to appreciate its texture."
+      }
+    },
+    "so.am_thuc.mon16": {
+      "id": "mon16",
+      "zone": "K5",
+      "title": {
+        "vi": "Món phố: Phở bò",
+        "en": "Street food: Beef noodle soup"
+      },
+      "body": {
+        "vi": "Gần ga, bát phở bò nóng có bánh phở mềm, thịt bò và hành nổi trên nước dùng thơm. Gắp sợi bánh lên, để phần nước rơi lại bát rồi mới ăn. Vị thịt đậm vừa, hành dậy mùi; người đi đường có thể ngồi xuống chờ hơi nóng dịu bớt.",
+        "en": "Near the station, hot beef phở brings soft noodles, beef and scallions in fragrant broth. Lift some noodles and let the broth drip back before eating. The beef has a rounded savory flavor and the scallions add their scent; let the steam ease as you settle in."
+      },
+      "taste": {
+        "vi": "Nước dùng thơm, bánh mềm và thịt tạo vị đậm vừa. Mỗi người có thể chọn vị đậm nhạt phù hợp.",
+        "en": "Fragrant broth, soft noodles and beef make a gently savory bowl. Each diner can choose a stronger or milder taste."
+      }
+    },
+    "so.am_thuc.mon17": {
+      "id": "mon17",
+      "zone": "K5",
+      "title": {
+        "vi": "Món phố: Phở gà",
+        "en": "Street food: Chicken noodle soup"
+      },
+      "body": {
+        "vi": "Hỏi quầy sáng gần Ga Hải Phòng món phở gà, bạn có thể gặp bát sợi trắng với thịt gà xé và hành xanh. Thịt mềm, nước thơm thanh. Đũa gắp gọn miếng gà cùng ít bánh, phần hành vẫn còn xanh trên mặt bát nóng.",
+        "en": "Ask a breakfast stall near Ga Hải Phòng for chicken phở and you may find white noodles with shredded chicken and green scallions. The meat is tender and the broth light. Lift a little chicken with the noodles while the scallions brighten the steaming bowl."
+      },
+      "taste": {
+        "vi": "Thịt gà mềm, nước dùng thơm thanh và hành làm bát dậy mùi. Hương thơm còn lại dễ khiến người ta nhớ món.",
+        "en": "Tender chicken and light fragrant broth are lifted by scallions. The lingering aroma can make the dish memorable."
+      }
+    },
+    "so.am_thuc.mon18": {
+      "id": "mon18",
+      "zone": "K1",
+      "title": {
+        "vi": "Món phố: Bánh đa trộn",
+        "en": "Street food: Mixed rice noodles"
+      },
+      "body": {
+        "vi": "Bánh đa trộn của Cô Nụ để sợi ráo rồi mới đảo nhẹ với rau, thịt chín và hành phi. Bát không chan đầy nước, từng sợi dai thấm phần nước trộn. Đưa đũa từ dưới lên cho đều, gắp thêm lá xà lách là miếng ăn nhẹ hẳn.",
+        "en": "Cô Nụ drains the rice noodles before gently tossing them with greens, cooked meat and fried shallots. Dressing coats the springy strands without filling the bowl. Lift from underneath to mix, adding lettuce for a lighter bite."
+      },
+      "taste": {
+        "vi": "Sợi dai thấm nước trộn, rau tươi làm từng đũa nhẹ hơn. Một lần nếm giúp người mới hiểu món hơn.",
+        "en": "Chewy noodles take up the dressing while fresh greens lighten each bite. A taste helps newcomers get to know the dish."
+      }
+    },
+    "so.am_thuc.mon19": {
+      "id": "mon19",
+      "zone": "K3",
+      "title": {
+        "vi": "Món phố: Bún chả",
+        "en": "Street food: Grilled pork with rice noodles"
+      },
+      "body": {
+        "vi": "Giữa ngày gần chợ, mùi thịt nướng dễ làm người đi ngang nhớ tới bún chả. Bún và rau đặt cạnh bát nước chấm chua ngọt nhẹ. Thịt cần chín đều, không cháy; gắp kèm ít rau rồi chấm, mùi nướng vẫn rõ trong miếng ăn.",
+        "en": "Around midday near the market, grilled meat may bring bún chả to mind. Noodles and herbs sit beside a lightly sweet and sour dipping sauce. The meat is cooked evenly without charring; a little herb and sauce still leave its grilled scent clear."
+      },
+      "taste": {
+        "vi": "Mùi thịt nướng gặp vị chua ngọt nhẹ và rau thơm. Nếm chậm để nhận ra từng phần trong món.",
+        "en": "The aroma of grilled pork meets a gently sweet-sour sauce and herbs. Taste slowly to notice each part of the dish."
+      }
+    },
+    "so.am_thuc.mon20": {
+      "id": "mon20",
+      "zone": "K3",
+      "title": {
+        "vi": "Món phố: Bún đậu",
+        "en": "Street food: Rice noodles with tofu"
+      },
+      "body": {
+        "vi": "Mẹt bún đậu quanh Chợ Sắt bày bún lá, đậu rán vàng và rau đã để ráo. Miếng đậu ngoài vàng mà ruột vẫn mềm. Nước chấm chọn theo miệng mình, cứ hỏi quầy trước; nhấc một miếng đậu lên ăn lúc còn ấm là thấy rõ phần ruột.",
+        "en": "A bún đậu tray around Chợ Sắt holds pressed rice noodles, golden fried tofu and drained greens. The tofu stays soft inside its golden surface. Ask for a dipping sauce you like and taste a piece while it is warm."
+      },
+      "taste": {
+        "vi": "Đậu vàng mềm bên trong, bún dịu và rau tạo độ tươi. Cảm nhận thay đổi khi các thành phần gặp nhau.",
+        "en": "Golden tofu is soft inside; mild noodles and greens add freshness. Notice how the flavors change when the ingredients meet."
+      }
+    },
+    "so.am_thuc.mon21": {
+      "id": "mon21",
+      "zone": "K3",
+      "title": {
+        "vi": "Món phố: Bánh bèo Hải Phòng",
+        "en": "Street food: Hải Phòng steamed rice cakes"
+      },
+      "body": {
+        "vi": "Bánh bèo Hải Phòng hấp trong lớp lá, mở ra thấy bột mềm ôm phần nhân mặn. Thịt băm và mộc nhĩ thơm trong bánh còn nóng. Ở xe quà gần Chợ Sắt, cứ mở lớp lá gọn sang bên rồi xắn từng miếng, thêm nước chấm dịu vừa miệng.",
+        "en": "Hải Phòng's steamed rice cake opens from its leaf wrapper to reveal soft batter around a savory pork and wood ear mushroom filling. At a snack cart near Chợ Sắt, fold the leaf aside, spoon off a piece and add mild dipping sauce to taste."
+      },
+      "taste": {
+        "vi": "Bột mềm quyện nhân thơm, dùng nóng với nước chấm dịu. Ăn lúc vừa phục vụ sẽ cảm nhận rõ kết cấu.",
+        "en": "Soft rice cake meets a fragrant filling, served warm with mild dipping sauce. Enjoy it freshly served to appreciate its texture."
+      }
+    },
+    "so.am_thuc.mon22": {
+      "id": "mon22",
+      "zone": "K3",
+      "title": {
+        "vi": "Món phố: Sủi dìn",
+        "en": "Street food: Ginger syrup rice balls"
+      },
+      "body": {
+        "vi": "Tối quanh chợ, bát sủi dìn nóng thơm gừng, những viên bột nếp bọc kín nhân vừng đen. Vỏ mềm, cắn tới nhân thì bùi. Múc một viên lên thìa, chờ nguội bớt đã; nước gừng còn nóng làm miệng ấm thêm sau miếng bánh.",
+        "en": "In the evening around the market, sủi dìn arrives scented with ginger, its sticky-rice dumplings sealed around black sesame filling. The wrapper is soft and the center nutty. Let one cool on the spoon before tasting it with the warming ginger syrup."
+      },
+      "taste": {
+        "vi": "Vỏ mềm, nhân thơm bùi và nước gừng làm ấm miệng. Mỗi người có thể chọn vị đậm nhạt phù hợp.",
+        "en": "Soft wrappers and nutty filling meet ginger syrup that warms the mouth. Each diner can choose a stronger or milder taste."
+      }
+    },
+    "so.am_thuc.mon23": {
+      "id": "mon23",
+      "zone": "K3",
+      "title": {
+        "vi": "Món phố: Chè đỗ đen",
+        "en": "Street food: Black bean sweet soup"
+      },
+      "body": {
+        "vi": "Chè đỗ đen ở quầy Chị Yến nấu hạt mềm trước rồi mới thêm ngọt. Đưa thìa xuống đáy cốc để lấy cả hạt bùi lẫn nước thanh. Nếu thích mát thì thêm đá; chiều ngồi ven hồ, chỉ cần nghe thìa chạm cốc cũng thấy muốn nếm tiếp.",
+        "en": "Chị Yến cooks black beans until soft before sweetening them. Reach the spoon to the bottom for both mellow beans and light syrup. Add ice if you like; an afternoon by the lake comes with the small clink of spoon against glass."
+      },
+      "taste": {
+        "vi": "Hạt đỗ bùi, nước chè thanh và có thể thêm đá mát. Hương thơm còn lại dễ khiến người ta nhớ món.",
+        "en": "The beans are nutty, the syrup mild, and ice can make the dessert refreshing. The lingering aroma can make the dish memorable."
+      }
+    },
+    "so.am_thuc.mon24": {
+      "id": "mon24",
+      "zone": "K7",
+      "title": {
+        "vi": "Món phố: Chè đỗ xanh",
+        "en": "Street food: Mung bean sweet soup"
+      },
+      "body": {
+        "vi": "Bát chè đỗ xanh ở Hàng Kênh vàng nhạt, đỗ mềm bùi trong phần nước sánh ngọt dịu. Bà Sen canh nồi, khuấy để không bén đáy. Ăn ấm hay để mát đều được; kéo thìa qua mặt chè là thấy phần sánh khép lại chậm quanh thìa.",
+        "en": "A pale yellow mung-bean dessert in Hàng Kênh has soft beans in a gently sweet, thick soup. Bà Sen watches and stirs the pot to keep it from catching. Enjoy it warm or cool; draw a spoon through and the surface closes slowly behind it."
+      },
+      "taste": {
+        "vi": "Đỗ bùi, vị ngọt dịu và kết cấu sánh tạo cảm giác nhẹ nhàng. Một lần nếm giúp người mới hiểu món hơn.",
+        "en": "Nutty beans, gentle sweetness and a soft texture make a mild dessert. A taste helps newcomers get to know the dish."
+      }
+    },
+    "so.am_thuc.mon25": {
+      "id": "mon25",
+      "zone": "K3",
+      "title": {
+        "vi": "Món phố: Bánh đúc lạc",
+        "en": "Street food: Peanut rice-flour cake"
+      },
+      "body": {
+        "vi": "Miếng bánh đúc lạc mềm, cắt vừa miệng, nhìn thấy hạt lạc trong phần bột gạo. Cô Thoa khuấy đều tay rồi chờ bánh nguội bớt. Bánh vị dịu, lạc bùi; chấm một góc vào tương thôi cũng đủ thêm vị mặn cho miếng quà chiều.",
+        "en": "Soft peanut rice cake is cut into small pieces with peanuts visible in the rice batter. Cô Thoa stirs it steadily and lets it cool a little. Its mild base and nutty peanuts need only a corner dipped in sauce for a savory afternoon bite."
+      },
+      "taste": {
+        "vi": "Bánh dịu, lạc bùi và nước chấm tạo thêm vị mặn. Nếm chậm để nhận ra từng phần trong món.",
+        "en": "The cake is mild, the peanuts nutty, and dipping sauce adds savoriness. Taste slowly to notice each part of the dish."
+      }
+    },
+    "so.am_thuc.mon26": {
+      "id": "mon26",
+      "zone": "K3",
+      "title": {
+        "vi": "Món phố: Bánh rán nhân đỗ",
+        "en": "Street food: Fried mung bean cakes"
+      },
+      "body": {
+        "vi": "Bánh rán nhân đỗ ở xe quà chiều có vỏ vàng giòn nhẹ, bên trong còn dẻo. Cô Thoa bọc kín nhân rồi rán từ tốn cho chín. Bẻ chiếc bánh tròn làm đôi, mùi đỗ ngọt lên trước; cầm nhẹ tay kẻo phần nhân mềm rơi ra ngoài.",
+        "en": "The afternoon cart's bean-filled doughnuts have a lightly crisp golden shell and a chewy inner layer. Cô Thoa seals the filling and fries them steadily until cooked. Split one and the sweet bean aroma rises; hold it gently to keep the soft filling inside."
+      },
+      "taste": {
+        "vi": "Vỏ giòn nhẹ, bên trong dẻo và thơm mùi đỗ. Cảm nhận thay đổi khi các thành phần gặp nhau.",
+        "en": "The outside is lightly crisp, with a chewy, bean-scented center. Notice how the flavors change when the ingredients meet."
+      }
+    },
+    "so.am_thuc.mon27": {
+      "id": "mon27",
+      "zone": "K4",
+      "title": {
+        "vi": "Món phố: Cháo cá",
+        "en": "Street food: Fish rice porridge"
+      },
+      "body": {
+        "vi": "Cháo cá quanh bến sông múc nóng, cá đã gỡ xương và nấu chín, hành rắc lên thơm mặt bát. Bà Liễu chú ý phần xương trước khi chia. Khuấy nhẹ một thìa cháo mềm cùng cá, thổi cho dịu rồi ăn, vị ngọt nhẹ còn ở đầu lưỡi.",
+        "en": "Fish porridge near the landing is served hot with boned, thoroughly cooked fish and scallions. Bà Liễu checks for bones before serving. Stir a spoonful of soft porridge with the fish and let it cool; the gentle savory sweetness lingers."
+      },
+      "taste": {
+        "vi": "Cháo mềm ấm, cá ngọt nhẹ và hành thêm mùi thơm. Ăn lúc vừa phục vụ sẽ cảm nhận rõ kết cấu.",
+        "en": "Warm soft porridge meets mildly sweet fish and aromatic scallions. Enjoy it freshly served to appreciate its texture."
+      }
+    },
+    "so.am_thuc.mon28": {
+      "id": "mon28",
+      "zone": "K5",
+      "title": {
+        "vi": "Món phố: Cháo sườn",
+        "en": "Street food: Pork rib rice porridge"
+      },
+      "body": {
+        "vi": "Bát cháo sườn gần ga có gạo nấu mịn, sườn mềm và nước dùng ngọt tự nhiên. Muôi đi qua nồi cháo sánh, hành phi rắc sau dậy mùi. Bát còn nóng, cứ múc từ mép vào rồi chờ một chút; miếng thịt mềm ăn cùng cháo rất vừa.",
+        "en": "A bowl of rib porridge near the station combines finely cooked rice, tender pork ribs and naturally sweet broth. A ladle moves through the thick porridge before fried shallots are added. Spoon from the edge and wait a moment for a warm bite of meat and rice."
+      },
+      "taste": {
+        "vi": "Cháo sánh dịu, thịt mềm và nước nấu mang vị ngọt tự nhiên. Mỗi người có thể chọn vị đậm nhạt phù hợp.",
+        "en": "The mild thick porridge and tender pork have a naturally savory sweetness. Each diner can choose a stronger or milder taste."
+      }
+    },
+    "so.am_thuc.mon29": {
+      "id": "mon29",
+      "zone": "K3",
+      "title": {
+        "vi": "Món phố: Bánh gối",
+        "en": "Street food: Fried savory pastries"
+      },
+      "body": {
+        "vi": "Bánh gối gấp nửa vầng, mép được Cô Thoa miết kín trước khi rán cho nhân chín. Cắn vỏ vàng giòn gặp phần thịt, miến mềm bên trong. Xe quà gần Chợ Sắt có thể dọn kèm rau và nước chấm; gắp rau ăn cùng cho miếng bánh đỡ ngấy.",
+        "en": "Cô Thoa seals the crescent-shaped pastry edge before frying the filling through. Its golden crust gives way to soft meat and glass noodles. A cart near Chợ Sắt may serve herbs and dipping sauce alongside to balance the rich bite."
+      },
+      "taste": {
+        "vi": "Vỏ giòn bao lấy nhân mềm, nước chấm và rau làm món đỡ ngấy. Hương thơm còn lại dễ khiến người ta nhớ món.",
+        "en": "Crisp pastry surrounds a soft filling; dipping sauce and greens cut the richness. The lingering aroma can make the dish memorable."
+      }
+    },
+    "so.am_thuc.mon30": {
+      "id": "mon30",
+      "zone": "K5",
+      "title": {
+        "vi": "Món phố: Miến gà",
+        "en": "Street food: Chicken glass noodle soup"
+      },
+      "body": {
+        "vi": "Hỏi miến gà buổi trưa gần ga, nhìn sợi miến trong dưới thịt gà và hành tươi trong bát nóng. Chị Duyên canh miến vừa mềm, thịt gà chín kỹ. Nhấc đũa lên chậm để sợi không trượt hết xuống bát, nếm thêm thìa nước luộc gà thơm dịu.",
+        "en": "Ask for chicken glass noodles near the station at midday. Clear strands sit beneath chicken and fresh scallions in hot broth. Chị Duyên watches for tender noodles and fully cooked meat. Lift slowly so the strands stay on the chopsticks, then taste the gentle chicken broth."
+      },
+      "taste": {
+        "vi": "Miến mềm dai, nước thơm và thịt gà làm bát có vị ngọt dịu. Một lần nếm giúp người mới hiểu món hơn.",
+        "en": "Springy glass noodles, fragrant broth and chicken give the bowl a mild savory sweetness. A taste helps newcomers get to know the dish."
+      }
+    }
+  }
+}

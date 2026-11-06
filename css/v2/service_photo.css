@@ -1,0 +1,60 @@
+/* D5 T-CAMERA; scoped to the optional photographer mount. */
+.g6-photo-frame .g6-body { inset:0; }
+.g6-photo-overlay { position:absolute; inset:0; pointer-events:none; }
+.g6-photo-overlay > * { pointer-events:auto; box-sizing:border-box; }
+.g6-photo-brief { position:absolute; top:176px; left:24px; width:250px; padding:12px; border:1px solid var(--line); border-radius:16px; background:var(--glass-solid); color:var(--ink); line-height:1.45; }
+.g6-photo-brief p { margin:6px 0; font-size:14px; }
+.g6-photo-brief small { display:block; color:var(--ink-2); }
+.g6-photo-placeholder { position:absolute; left:50%; top:150px; transform:translateX(-50%); margin:0; padding:4px 10px; font-size:11px; background:var(--glass-solid); border-radius:10px; color:var(--ink-2); }
+.g6-photo-viewfinder { position:absolute; top:190px; bottom:280px; left:300px; right:220px; border:2px dashed var(--teal); border-radius:12px; touch-action:none; }
+.g6-photo-viewfinder::after { content:"+"; position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); font:28px var(--font-data); color:var(--ink); }
+.g6-photo-gauge { position:absolute; right:24px; top:260px; width:176px; padding:12px; border:1px solid var(--line); border-radius:14px; background:var(--glass-solid); }
+.g6-photo-light { margin:0 0 8px; font-size:13px; }
+.g6-photo-zoom-label { font-size:13px; }
+.g6-photo-zoom { display:block; box-sizing:border-box; width:100%; min-height:44px; margin:0; accent-color:var(--teal); touch-action:pan-y; }
+.g6-photo-gauge button { margin-top:8px; width:100%; }
+.g6-photo-poses { position:absolute; display:flex; gap:8px; left:50%; bottom:152px; width:360px; height:96px; transform:translateX(-50%); }
+.g6-photo-pose { position:relative; flex:1; min-width:0; height:100%; display:flex; align-items:center; justify-content:center; flex-direction:column-reverse; gap:4px; padding:8px 4px; font-size:12px; }
+.g6-photo-pose[aria-pressed="true"] { border:3px solid var(--teal); background:var(--teal-soft); }
+.g6-photo-pose-icon { width:42px; height:42px; object-fit:contain; }
+.g6-photo-controls { position:absolute; display:flex; justify-content:center; gap:8px; left:50%; bottom:84px; width:360px; height:56px; transform:translateX(-50%); }
+.g6-photo-controls > button { flex:1; min-width:0; }
+.g6-photo-strip { position:absolute; display:flex; gap:8px; bottom:260px; left:50%; transform:translateX(-50%); }
+.g6-photo-strip > button { min-width:56px; padding:8px; }
+.g6-photo-frame[data-left-handed="true"] .g6-photo-controls,
+.g6-photo-frame[data-left-handed="true"] .g6-photo-poses { flex-direction:row-reverse; }
+.g6-photo-frame[data-left-handed="true"] .g6-photo-gauge { right:auto; left:24px; }
+@media (max-width:600px) and (orientation:portrait) {
+  .g6-photo-brief { top:176px; left:12px; right:12px; width:auto; padding:10px; max-height:88px; overflow:auto; font-size:13px; }
+  .g6-photo-brief p { margin:2px 0; font-size:12px; }
+  .g6-photo-brief small { font-size:11px; }
+  .g6-photo-placeholder { top:152px; white-space:nowrap; font-size:10px; }
+  .g6-photo-viewfinder { top:276px; bottom:390px; left:38px; right:38px; }
+  .g6-photo-gauge { top:470px; left:12px; right:12px; width:auto; padding:8px 12px; min-height:78px; }
+  .g6-photo-light { margin:0; font-size:12px; }
+  .g6-photo-zoom-label { display:grid; grid-template-columns:120px 1fr; align-items:center; gap:8px; }
+  .g6-photo-gauge button { position:absolute; right:0; top:-58px; width:150px; margin:0; }
+  .g6-photo-frame[data-left-handed="true"] .g6-photo-gauge { left:12px; right:12px; }
+  .g6-photo-frame[data-left-handed="true"] .g6-photo-gauge button { left:0; right:auto; }
+  .g6-photo-poses { top:600px; left:12px; right:12px; bottom:auto; width:auto; transform:none; }
+  .g6-photo-controls { top:716px; left:12px; right:12px; bottom:auto; width:auto; transform:none; }
+  .g6-photo-strip { top:552px; bottom:auto; }
+}
+@media (max-height:500px) and (orientation:landscape) {
+  .g6-photo-brief { top:62px; left:150px; right:150px; width:auto; max-height:76px; padding:8px 12px; overflow:auto; font-size:12px; }
+  .g6-photo-brief p { display:inline; margin-left:8px; font-size:12px; }
+  .g6-photo-brief small { font-size:11px; }
+  .g6-photo-placeholder { top:142px; font-size:10px; }
+  .g6-photo-viewfinder { top:166px; bottom:176px; left:180px; right:180px; }
+  .g6-photo-gauge { right:12px; top:100px; width:128px; padding:8px; }
+  .g6-photo-light { font-size:11px; }
+  .g6-photo-poses { top:220px; left:150px; right:150px; bottom:auto; width:auto; height:88px; transform:none; }
+  .g6-photo-controls { top:318px; left:150px; right:150px; bottom:auto; width:auto; height:56px; transform:none; }
+  .g6-photo-strip { top:168px; bottom:auto; }
+  .g6-photo-frame .g6-footer { left:12px; right:auto; top:112px; bottom:auto; width:126px; }
+  .g6-photo-frame .g6-settings { flex-direction:column; }
+  .g6-photo-frame .g6-feedback { top:264px; right:12px; left:auto; transform:none; max-width:126px; }
+  .g6-photo-frame[data-left-handed="true"] .g6-photo-gauge { left:12px; right:auto; }
+  .g6-photo-frame[data-left-handed="true"] .g6-footer { left:auto; right:12px; }
+  .g6-photo-frame[data-left-handed="true"] .g6-feedback { left:12px; right:auto; }
+}
