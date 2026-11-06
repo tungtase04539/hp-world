@@ -17,6 +17,7 @@
 //    vai→khuỷu→tay nắm ghi-đông) khi dựng — chi là ống elip nối khớp, nên dáng ngồi khớp từng loại xe.
 // Tỉ lệ người: cao 1,70 m (instance scale 0,9-1,06), đầu 0,227 m = 1/7,5 chiều cao (KHÔNG chibi), vai 0,37-0,40 m.
 import * as THREE from 'three';
+import { actorLook } from './gfx/actors/look.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -1339,7 +1340,9 @@ const GL_LAMP = /* glsl */`
 const _mats = new Map();
 // opts: { walk: 'none'|'cpu'|'path', shirts: bool, std: bool, name } — cùng tham số → CÙNG vật liệu (cache)
 export function kitMaterial({ walk = 'none', shirts = false, std = true, name = 'kit' } = {}) {
-  const key = [walk, shirts, std, name].join('|');
+  const look = actorLook();
+  if (look) std = true;
+  const key = [walk, shirts, std, name].join('|') + (look ? '|xb7' : '');
   if (_mats.has(key)) return _mats.get(key);
   const m = std ? new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, metalness: 0, envMapIntensity: 0.85 })
     : new THREE.MeshLambertMaterial({ vertexColors: true });
@@ -1372,6 +1375,7 @@ export function kitMaterial({ walk = 'none', shirts = false, std = true, name = 
   };
   d.customProgramCacheKey = () => 'hp_kit_depth_v1|' + key;
   m.userData.depth = d;
+  if (look) look.applyKit(m, { walk, shirts });
   _mats.set(key, m);
   return m;
 }
