@@ -1,0 +1,136 @@
+import {freezeData} from '../shared/v2/econ.js';
+import {WEEKLY_CUPS, BOARDS} from '../shared/v2/rep.js';
+import {vnWeekday} from '../shared/v2/clock.js';
+
+const KINDS = freezeData({job:{vi:'Thi nghề',en:'Job contest'},fishing:{vi:'Câu cá',en:'Fishing'},chess:{vi:'Cờ tướng',en:'Xiangqi'},delivery_relay:{vi:'Tiếp sức giao hàng',en:'Delivery relay'}});
+const JOBS = freezeData({banh_da_cua:{vi:'Bánh đa cua',en:'Crab noodle soup'},giao_hang:{vi:'Giao hàng',en:'Delivery'},chup_anh:{vi:'Chụp ảnh',en:'Photography'},lai_cau:{vi:'Lái cẩu',en:'Crane operation'}});
+const TEXT = freezeData({
+  weekly:{vi:'Giải tuần',en:'Weekly cups'},today:{vi:'Hôm nay',en:'Today'},
+  unavailable:{vi:'Sắp mở',en:'Coming soon'},load:{vi:'Đang tải giải tuần…',en:'Loading weekly cups…'},
+  failed:{vi:'Chưa tải được. Bạn thử lại nhé.',en:'Could not load. Please retry.'},retry:{vi:'Thử lại',en:'Retry'},
+  rewards:{vi:'Phần thưởng',en:'Rewards'},decoration:{vi:'Trang trí',en:'Decoration'},title:{vi:'Danh hiệu',en:'Title'},club_points:{vi:'Điểm Hội',en:'Club points'},
+  noReward:{vi:'Giải tuần không thưởng tiền.',en:'Weekly cups award no money.'},
+  google:{vi:'Thi xếp hạng cần liên kết Google.',en:'Ranked cups require a Google link.'},link:{vi:'Liên kết',en:'Link account'},
+  enter:{vi:'Vào thi',en:'Enter cup'},closed:{vi:'Đã đóng đăng ký',en:'Registration closed'},
+  tournaments:{vi:'Xem Giải đấu',en:'View tournaments'},best:{vi:'Kết quả của bạn',en:'Your best'},
+  clubRequired:{vi:'Tham gia Hội để vào giải tuần.',en:'Join a club to enter weekly cups.'},
+  lastWeek:{vi:'Tuần trước',en:'Last week'},
+  separate:{vi:'Đua xe khép kín của Hội giữ như cũ, không thuộc giải tuần.',en:'The existing closed-circuit club race stays separate from weekly cups.'},
+  onlineTitle:{vi:'Chơi cùng bạn bè ở bản online',en:'Play with friends online'},
+  onlineBody:{vi:'Bảng này chỉ có khi chơi trực tuyến. Tiến độ của bạn ở bản này vẫn được giữ trên máy.',en:'This board is online only. Your progress in this version stays on this device.'},
+  strongest:{vi:'Hội mạnh nhất',en:'Strongest clubs'},neverReset:{vi:'Không bao giờ xoá điểm',en:'Points never reset'},
+  create:{vi:'Lập đội',en:'Create team'},join:{vi:'Vào đội',en:'Join team'},start:{vi:'Bắt đầu tiếp sức',en:'Start relay'},teamId:{vi:'Mã đội tiếp sức',en:'Relay team ID'},
+  team:{vi:'Đội tiếp sức',en:'Relay team'},started:{vi:'Đã bắt đầu',en:'Started'},waiting:{vi:'Chờ bắt đầu',en:'Waiting to start'},
+});
+const text = (key,lang)=>TEXT[key]?.[lang] ?? key;
+const label = (kind,lang)=>KINDS[kind]?.[lang] ?? '';
+const numeric = n=>typeof n === 'number' && Number.isFinite(n) ? n : null;
+const format = (value,lang,digits=2)=>numeric(value) === null ? '—' : new Intl.NumberFormat(lang==='en'?'en-GB':'vi-VN',{maximumFractionDigits:digits}).format(value);
+const scoreLabel = (kind,value,lang)=>numeric(value) === null ? '—' : kind==='fishing' ? `${format(value/1000,lang,2)} kg` : format(value,lang);
+const cleanLang = lang=>lang==='en'?'en':'vi';
+
+/** Presentation math only: the API's score/division/places remain authoritative. */
+export const cupsViewModel = Object.freeze((api = {},{lang='vi',nowMs}={})=>{
+  lang=cleanLang(lang);const at=numeric(nowMs) ?? numeric(api.serverAt) ?? 0,kind=api.current?.kind,current=api.current ?? {},me=api.me ?? {};
+  const own=me.entries?.find(e=>e.kind===kind),band=own?.division ?? (kind==='chess' ? me.chessDivision : me.team?.division),division=WEEKLY_CUPS.divisions.find(d=>d.id===band);
+  const periods={job:{vi:'Thứ Hai–Ba',en:'Mon–Tue'},fishing:{vi:'Thứ Tư–Năm',en:'Wed–Thu'},chess:{vi:'Thứ Sáu–Bảy',en:'Fri–Sat'},delivery_relay:{vi:'Chủ nhật',en:'Sunday'}};
+  const fishCount=WEEKLY_CUPS.rows.find(r=>r.kind==='fishing').fishCount,legs=WEEKLY_CUPS.rows.find(r=>r.kind==='delivery_relay').legs;
+  const rules={job:{vi:'Điểm chất lượng tốt nhất trong ca thi',en:'Best quality in a contest shift'},fishing:{vi:`Tổng cân nặng ${fishCount} con nặng nhất`,en:`Total mass of the ${fishCount} heaviest fish`},chess:{vi:'Đấu loại theo bảng',en:'Knockout by division'},delivery_relay:{vi:`Tổng thời gian + chất lượng ${legs} chặng`,en:`Total time + quality over ${legs} legs`}};
+  const end=numeric(current.windowEndMs),hours=end===null?0:Math.max(0,Math.ceil((end-at)/3600000)),days=Math.floor(hours/24),remainder=hours%24;
+  const remaining=end===null?'':hours===0?text('closed',lang):lang==='en'?`${days} days ${remainder} real hours left`:`Còn ${days} ngày ${remainder} giờ thật`;
+  const pos=api.clubPos?.[kind],chess=api.chess?.find(c=>c.division===me.chessDivision),chessEnd=numeric(api.windows?.chess?.startMs);
+  const daysModel=(api.days ?? []).map(d=>({day:d.vnWeekday,kind:d.kind,label:lang==='en'?['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.vnWeekday]:d.vnWeekday===0?'CN':`T${d.vnWeekday+1}`,today:d.vnWeekday===vnWeekday(at),title:label(d.kind,lang)}));
+  const team=me.team ? {id:me.team.id,creatorId:me.team.creatorId,isCreator:me.team.isCreator===true,division:me.team.division,started:!!me.team.startedAt,members:(me.team.members ?? []).map(m=>({accountId:m.accountId,ord:m.ord,name:m.name ?? ''})),score:scoreLabel('delivery_relay',numeric(me.team.score),lang)} : null;
+  return freezeData({weekKey:api.weekKey ?? '',days:daysModel,current:{kind:KINDS[kind]?kind:null,jobId:current.jobId ?? null,
+    eyebrow:`${text('weekly',lang)} · ${periods[kind]?.[lang] ?? ''}`,title:kind==='job'?`${label(kind,lang)}: ${JOBS[current.jobId]?.[lang] ?? ''}`:label(kind,lang),rule:rules[kind]?.[lang] ?? '',
+    division:division ? `${lang==='en'?'Division':'Bảng'} ${division.title[lang]}` : '',remaining,best:scoreLabel(kind,numeric(own?.score),lang),
+    position:pos?.rank ? lang==='en'?`Your club is ${pos.rank} / ${pos.count}`:`Hội bạn đang thứ ${pos.rank} / ${pos.count}` : '',available:current.available!==false,
+    registered:!!own,closed:end!==null&&at>=end},googleLinked:me.googleLinked===true,hasClub:!!me.club,team,
+    chess:chess?{tournamentId:chess.tournamentId,state:chess.state,registered:!!me.entries?.some(e=>e.kind==='chess'),registrationOpen:chess.state==='registration'&&chessEnd!==null&&at<chessEnd}:null,
+    rewards:(api.rewards?.kinds ?? ['decoration','title','club_points']).filter(k=>['decoration','title','club_points'].includes(k)).map(k=>text(k,lang)),
+    lastWeek:(api.lastWeek ?? []).map(r=>`${label(r.kind,lang)} · ${lang==='en'?'Club':'Hội'} ${r.club?.name ?? ''} ${lang==='en'?'place':'hạng'} ${r.rank ?? 1} · ${scoreLabel(r.kind,numeric(r.value),lang)}`),
+    online:{title:text('onlineTitle',lang),body:text('onlineBody',lang)}});
+});
+
+export const strongestViewModel = Object.freeze((api = {},{lang='vi'}={})=>{
+  lang=cleanLang(lang);const row=r=>({rank:r.rank,name:r.name ?? '',value:format(numeric(r.value),lang,0)}),weeks=BOARDS.find(b=>b.id==='strongest_club').formWeeks;
+  return freezeData({title:text('strongest',lang),note:text('neverReset',lang),formTitle:lang==='en'?`${weeks}-week form`:`Phong độ ${weeks} tuần`,
+    allTime:(api.strongest?.allTime ?? []).map(row),form:(api.strongest?.form ?? []).map(row),mine:api.strongest?.mine ? {allTime:api.strongest.mine.allTime ? row(api.strongest.mine.allTime) : null,form:api.strongest.mine.form ? row(api.strongest.mine.form) : null} : null});
+});
+
+// The same injected authenticated-session contract as G2's createHttpTransport.
+// I1 provides net.cups or these dependencies; this module never reads token storage.
+export function cupsFetcher(ctx) {
+  if (typeof ctx.net?.cups === 'function') return (path='',body)=>ctx.net.cups(path,body);
+  const deps=ctx.cups ?? ctx.game?.cups ?? {},{baseUrl,authHeaders,fetch:request=globalThis.fetch,current=()=>true}=deps;
+  return async(path='',body)=>{
+    if(typeof baseUrl!=='string'||typeof authHeaders!=='function'||typeof request!=='function')throw Error('cup_unavailable');
+    if(!current())throw Error('account_changed');const headers=await authHeaders();
+    if(!current())throw Error('account_changed');if(!(headers?.authorization ?? headers?.Authorization))throw Error('unauthorized');
+    const response=await request(baseUrl.replace(/\/$/,'')+'/v1/cups'+path,{method:body===undefined?'GET':'POST',headers:{...headers,'content-type':'application/json'},...(body===undefined?{}:{body:JSON.stringify(body)})});
+    const data=await response.json();if(!current())throw Error('account_changed');if(!response.ok)throw Object.assign(Error(data?.error ?? 'cup_unavailable'),{status:response.status});return data;
+  };
+}
+
+/** One controller per mounted club app; it owns no timer. The legacy 15-s poll drives refresh. */
+export function createCupsTab(ctx = {},{showTournaments=()=>ctx.openApp?.('club',{tab:'tournaments'})}={}) {
+  const lang=cleanLang(ctx.lang),call=cupsFetcher(ctx);let api,loading,currentHost=null,mode,alive=true,pending=null,offset=0,teamDraft='';
+  const node=(parent,tag,value)=>{const e=document.createElement(tag);if(value!==undefined)e.textContent=value;parent.append(e);return e;};
+  const button=(parent,key,action,disabled=false)=>{const b=node(parent,'button',text(key,lang));b.type='button';b.disabled=disabled;b.onclick=action;return b;};
+  function css() {if(document.querySelector('link[data-cups-css]'))return;const l=node(document.head,'link');l.rel='stylesheet';l.href=new URL('../../css/v2/cups.css',import.meta.url).href;l.dataset.cupsCss='';}
+  function onlineOnly(host) {const card=node(host,'article');node(card,'h3',text('onlineTitle',lang));node(card,'p',text('onlineBody',lang));}
+  function error(message) {if(!currentHost?.isConnected)return;let e=currentHost.querySelector('[role=status]');if(!e){e=node(currentHost,'p');e.setAttribute('role','status');}e.textContent=message;}
+  async function refresh() {
+    if(!alive||!currentHost||mode==='offline'||ctx.solo)return;
+    if(loading)return loading;
+    loading=(async()=>{try{const data=await call();if(data?.ok===false)throw Error(data.error ?? data.code);if(!alive)return;api=data;offset=(numeric(api.serverAt) ?? Date.now())-Date.now();render();}
+      catch{error(text('failed',lang));}finally{loading=null;}})();return loading;
+  }
+  async function act(path,body,after) {
+    if(pending){error(text('retry',lang));return;}
+    pending={path,body:{...body,reqId:crypto.randomUUID()},after};await transmit();
+  }
+  async function transmit() {
+    const intent=pending;if(!intent)return;
+    try {const data=intent.path==='chess'?await ctx.net.club({kind:'tournament_register',...intent.body}):await call(intent.path,intent.body);
+      if(data?.ok===false) {pending=null;throw Error(data.error ?? data.code);}
+      pending=null;if(loading)await loading;await refresh();if(alive&&currentHost?.isConnected)intent.after?.();
+    } catch(e) {if(e.status>=400&&e.status<500)pending=null;error(e.message==='link_required'?text('google',lang):text('failed',lang));if(pending&&currentHost)button(currentHost,'retry',transmit);}
+  }
+  function render() {
+    const host=currentHost;if(!host?.isConnected||!alive)return;const editing=host.contains(document.activeElement)&&document.activeElement.tagName==='INPUT';host.replaceChildren();host.className='v2-cups';
+    if(ctx.solo||mode==='offline'){onlineOnly(host);return;}
+    if(!api){node(host,'p',text('load',lang));return;}
+    if(pending){node(host,'p',text('retry',lang));button(host,'retry',transmit);}
+    if(mode==='ranking'){
+      const vm=strongestViewModel(api,{lang}),card=node(host,'article');node(card,'h3',vm.title);node(card,'p',vm.note);
+      const list=(parent,rows)=>{const ol=node(parent,'ol');for(const r of rows)node(ol,'li',`${r.rank}. ${r.name} · ${r.value}`);};
+      list(card,vm.allTime);const form=node(host,'article');node(form,'h3',vm.formTitle);list(form,vm.form);return;
+    }
+    const vm=cupsViewModel(api,{lang,nowMs:Date.now()+offset}),strip=node(host,'ol');strip.className='v2-cups-week';strip.setAttribute('aria-label',text('weekly',lang));
+    for(const d of vm.days){const item=node(strip,'li');node(item,'strong',d.label);node(item,'span',d.title);if(d.today){item.setAttribute('aria-current','date');node(item,'small',text('today',lang));}}
+    const card=node(host,'article');card.className='v2-cups-current';node(card,'p',vm.current.eyebrow);node(card,'h3',vm.current.title);node(card,'p',vm.current.rule);
+    if(vm.current.division)node(card,'span',vm.current.division).className='v2-cups-chip';node(card,'p',vm.current.remaining);node(card,'p',`${text('best',lang)} · ${vm.current.best}`);if(vm.current.position)node(card,'p',vm.current.position);
+    if(!vm.current.available)node(card,'p',text('unavailable',lang));
+    else if(vm.current.kind==='job'||vm.current.kind==='fishing')button(card,'enter',async()=>{const open=()=>ctx.openApp?.('jobs4');if(vm.current.registered)open();else await act('/register',{kind:vm.current.kind},open);},!vm.googleLinked||!vm.hasClub||vm.current.closed);
+    const rewards=node(host,'article');rewards.className='v2-cups-rewards';node(rewards,'h3',text('rewards',lang));for(const chip of vm.rewards)node(rewards,'span',chip).className='v2-cups-chip';node(rewards,'p',text('noReward',lang));
+    if(!vm.googleLinked){const gate=node(host,'article');gate.className='v2-cups-gate';node(gate,'p',text('google',lang));button(gate,'link',()=>{const account=document.getElementById('accountBtn');if(account)account.click();else ctx.openApp?.('settings');});}
+    if(!vm.hasClub)node(host,'p',text('clubRequired',lang));
+    if(vm.chess){const chess=node(host,'article');node(chess,'h3',label('chess',lang));const band=WEEKLY_CUPS.divisions.find(d=>d.id===api.me?.chessDivision);if(band)node(chess,'p',band.title[lang]);
+      if(vm.chess.registrationOpen&&!vm.chess.registered)button(chess,'enter',()=>act('chess',{tournamentId:vm.chess.tournamentId},showTournaments),!vm.googleLinked||!vm.hasClub);
+      else button(chess,'tournaments',showTournaments);
+    }
+    const relay=node(host,'article');node(relay,'h3',text('team',lang));
+    if(vm.team){node(relay,'p',vm.team.id);node(relay,'p',`${vm.team.members.length} · ${text(vm.team.started?'started':'waiting',lang)}`);for(const m of vm.team.members)node(relay,'p',`${m.ord+1}. ${m.name|| (lang==='en'?'Member':'Thành viên')}`);
+      if(!vm.team.started&&vm.team.isCreator)button(relay,'start',()=>act('/relay/start',{teamId:vm.team.id},()=>ctx.openApp?.('jobs4')),vm.team.members.length<2||vm.current.kind!=='delivery_relay');
+      if(vm.team.started)button(relay,'enter',()=>ctx.openApp?.('jobs4'),vm.current.kind!=='delivery_relay'||vm.current.closed);
+    }else{button(relay,'create',()=>act('/relay/create',{}),!vm.googleLinked||!vm.hasClub);const l=node(relay,'label',text('teamId',lang)),input=node(l,'input');input.type='text';input.maxLength=36;input.value=teamDraft;input.oninput=()=>{teamDraft=input.value;};if(editing)input.focus();
+      button(relay,'join',()=>act('/relay/join',{teamId:input.value.trim()}),!vm.googleLinked||!vm.hasClub);}
+    if(vm.lastWeek.length){const previous=node(host,'article');node(previous,'h3',text('lastWeek',lang));for(const row of vm.lastWeek)node(previous,'p',row);}
+    node(host,'footer',text('separate',lang));
+  }
+  return Object.freeze({refresh,
+    show(host,tab,{fetch=true}={}){css();alive=true;currentHost=host;mode=tab;render();if(fetch||!api)void refresh();return ()=>{if(currentHost===host)currentHost=null;};},
+    dispose(){alive=false;currentHost=null;pending=null;},
+  });
+}
