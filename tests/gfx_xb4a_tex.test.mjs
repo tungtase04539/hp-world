@@ -1,0 +1,22 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { sharp } from '../tools/gfx/texproc.mjs';
+import { convertTextures, selectSources } from '../tools/gfx/xd6_tex.mjs';
+import { parseHeader } from '../tools/gfx/ktx2_verify.mjs';
+const fixture=new URL('./fixtures/gfx_xb4a/',import.meta.url);
+test('XB4a XD6 texture selection rejects non-tile cloud and puddle sources',async()=>{
+  const index=JSON.parse(await fs.readFile(new URL('index.json',fixture),'utf8')),design=JSON.parse(await fs.readFile(new URL('xd6.json',fixture),'utf8'));
+  const rows=selectSources(index,design);assert.equal(rows.length,16);assert.equal(rows.filter(r=>r.tiling).length,12);assert.ok(rows.filter(r=>r.id.startsWith('cloud_')).every(r=>r.source.endsWith('_tile.png')));
+  const bad=structuredClone(index);delete bad.items[0].tileFile;assert.throws(()=>selectSources(bad,design),/tileFile/);
+});
+test('XB4a synthetic 64-square texture encodes deterministically and verifies both single-layer variants',{timeout:45000},async()=>{
+  const tmp=await fs.mkdtemp(path.join(os.tmpdir(),'xb4a-'));try{const designDir=path.join(tmp,'design'),img=path.join(tmp,'img');await fs.mkdir(path.join(designDir,'data'),{recursive:true});await fs.mkdir(img);
+    await fs.copyFile(new URL('xd6.json',fixture),path.join(designDir,'data/xd6_look.json'));await fs.copyFile(new URL('index.json',fixture),path.join(designDir,'index.json'));
+    const data=new Uint8Array(64*64*3);for(let y=0;y<64;y++)for(let x=0;x<64;x++)for(let c=0;c<3;c++)data[(y*64+x)*3+c]=Math.round(128+20*Math.sin(x*Math.PI/32)*Math.cos(y*Math.PI/32));await sharp(data,{raw:{width:64,height:64,channels:3}}).png().toFile(path.join(img,'cloud_cloudy_tile.png'));
+    const a=await convertTextures({design:designDir,img,out:path.join(tmp,'a'),only:['cloud_cloudy'],fullSize:64,liteSize:32,jobs:1}),b=await convertTextures({design:designDir,img,out:path.join(tmp,'b'),only:['cloud_cloudy'],fullSize:64,liteSize:32,jobs:1});assert.deepEqual(a.manifest,b.manifest);
+    for(const f of a.manifest.files){const aa=await fs.readFile(path.join(tmp,'a',f.path)),bb=await fs.readFile(path.join(tmp,'b',f.path));assert.deepEqual(aa,bb);assert.equal(Math.max(1,parseHeader(aa).layerCount),1);}assert.equal(a.results.every(r=>r.variants.every(v=>v.verification.pass)),true);assert.equal(a.manifest.rows[0].uid,'XD6/cloud_cloudy');assert.equal(a.manifest.rows[0].tileM,6000);
+  }finally{await fs.rm(tmp,{recursive:true,force:true});}
+});

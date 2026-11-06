@@ -108,6 +108,7 @@ export function selectKeys(data,{hours=12,sunEl=0,eMax}={}) {
 }
 
 export function createLutDriver({data,taps=1,identity=false,now=()=>performance.now()}={}) {
+  const pickKeys=arguments[0]?.pickKeys;if(pickKeys!=null&&typeof pickKeys!=='function')throw new TypeError('pickKeys must be a function');
   const size=32,neutral=bakeLut(identityGrade(),size),owned=new Set();
   const make=bytes=>{const t=texture(bytes,size);owned.add(t);return t;};
   let front=make(neutral),back=make(neutral.slice()),a=front,b=front,weatherTexture=front;
@@ -117,6 +118,7 @@ export function createLutDriver({data,taps=1,identity=false,now=()=>performance.
   let maxSliceMs=0,totalSlices=0,lastSlice=null,provisional=false;
   const gaps=new Set(identity?[]:['seasonal eMax: default date pin until XB4a supplies live season','normalised blackbody observer: explicit Planck RGB bands pending design review',
     ...(taps===3?['weather LUT base grade held until key-pair/weather change']:[])]);
+  if(pickKeys)gaps.delete('seasonal eMax: default date pin until XB4a supplies live season');
   function schedule(grade,commit) { pendingJob={baker:baker(grade,size),commit}; }
   function replace(which,grade) {
     const bytes=bakeLut(grade,size),next=make(bytes),old=which==='a'?a:which==='b'?b:weatherTexture;
@@ -127,6 +129,11 @@ export function createLutDriver({data,taps=1,identity=false,now=()=>performance.
     if(identity)return;
     lastUpdate=input;elapsedGame+=Math.max(0,input.gameDtHours??0)*3600;
     const pair=selectKeys(data,input);selection={a:pair.a.id,b:pair.b.id,t:pair.t};mix=pair.t;
+    if(pickKeys){
+      const chosen=pickKeys(input,data),resolve=value=>typeof value==='string'?data.keys.find(k=>k.id===value):value;
+      const a=resolve(chosen?.a),b=resolve(chosen?.b);if(!a?.grade||!b?.grade||!Number.isFinite(chosen?.t))throw Error('Invalid pickKeys selection');
+      Object.assign(pair,{a,b,t:clamp(chosen.t),provisional:false});selection={a:a.id,b:b.id,t:pair.t};mix=pair.t;
+    }
     if(pair.provisional){provisional=true;for(const gap of pair.gaps??[])gaps.add(gap);}
     const nextWeather=data.weather[input.weather]?input.weather:'clear',intensity=nextWeather==='clear'?0:clamp(input.weatherIntensity??1),at=now();
     const oldWeight=weight,delta=data.weather[nextWeather]?.grade??{},changing=nextWeather!==weatherId;
