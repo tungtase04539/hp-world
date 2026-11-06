@@ -99,7 +99,11 @@ export function drawWorldMarkers(rows, draw, { shape = 'circle', limit = Infinit
     else {
       const glyph=icons?.image?.(p.icon,shape==='diamond'?'#243233':'#FFF6E6');
       if(glyph)o.drawImage(glyph,p.sx-9,p.sy-9,18,18);
-      if (draw.large) { o.fillStyle = '#243233'; o.fillText(p.label || '', p.sx, p.sy + 26); }
+      if (draw.large) {
+        const label=p.label||'', maxWidth=Math.max(1,draw.width-12), width=Math.min(maxWidth,o.measureText?.(label)?.width??label.length*7);
+        const x=Math.max(6+width/2,Math.min(draw.width-6-width/2,p.sx));
+        o.fillStyle = '#243233'; o.fillText(label,x,Math.min(draw.height-8,p.sy+26),maxWidth);
+      }
     }
     if (pulse && p.count === 1) { o.beginPath(); o.arc(p.sx, p.sy, 20 + (realNow % 1000) / 1000 * 5, 0, Math.PI * 2); o.strokeStyle = '#F6B93B'; o.stroke(); }
   }
@@ -159,7 +163,7 @@ export function startStreetEvents(ctx, { hooks = { on }, document: doc = globalT
   const reduced = () => ctx.tier <= 1 || globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
   ctx.map.registerLayer('v2events', { label: copyText(ctx.tables, 'layers', 'events'), enabled: true, draw(draw) {
     const active = controller.active(), quota = markerQuota(ctx.tables, active.length, ctx.tier);
-    return drawWorldMarkers(active.filter(e => e.position).map(e => ({ ...e.position, id: e.id, icon:e.icon, label:[e.lead,e.tail].filter(Boolean).join(' · ') })), draw, { shape: 'diamond', limit: quota.events, pulse: !reduced(), realNow: realNow(), icons:ctx.icons });
+    return drawWorldMarkers(active.filter(e => e.position).map(e => ({ ...e.position, id: e.id, icon:e.icon, label:e.lead })), draw, { shape: 'diamond', limit: quota.events, pulse: !reduced(), realNow: realNow(), icons:ctx.icons });
   } });
   const off = hooks.on('frame', () => controller.tick());
   controller.tick();

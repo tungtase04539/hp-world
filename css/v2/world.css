@@ -9,5 +9,5 @@
 .v2-world-panel .v2-world-error{color:var(--ink-2,#52615d)}
 /* map2 owns the layer controls; its public registration adds our two rows. */
 #map2Layers .map2LayerChip{min-width:44px;min-height:44px}
-@media(max-width:480px){.v2-event-toast{left:12px;right:12px;transform:none;width:auto;gap:6px}.v2-event-toast button{max-width:92px;white-space:normal}.v2-world-panel{max-height:calc(100dvh - 120px)}}
+@media(max-width:480px){.v2-event-toast{top:calc(env(safe-area-inset-top,0px) + 212px);left:12px;right:12px;transform:none;width:auto;gap:6px}.v2-event-toast button{max-width:92px;white-space:normal}.v2-world-panel{max-height:calc(100dvh - 120px)}}
 @media(prefers-reduced-motion:reduce){.v2-event-toast,.v2-world-panel{animation:none;transition:none}}

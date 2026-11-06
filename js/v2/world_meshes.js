@@ -108,6 +108,12 @@ export function streetModelParts(tables, placement, tier) {
     if (p.id === 'price_pylon') { p.atlas = 'fuel'; p.c = 'p.white'; p.emissiveNight = true; }
     if (p.id === 'notices') p.atlas = 'notices';
     if (p.atlas) { p.m = p.emissiveNight === true ? 'emit' : 'sign'; if (p.t === 'b') { const d = p.s; p.t = 'p'; if(p.id==='route_panel'){p.s=[d[2],d[1]];p.ry=90;p.p[0]+=d[0]/2+.002;}else{p.s = [d[0], d[1]]; p.p[2] += d[2] / 2 + .002;} } }
+    // The authored notices are inset behind the solid case's front. Keep the
+    // atlas on that surface (under the T3 glass), including the T1 plane LOD.
+    if (id === 'ward_board' && p.id === 'notices') {
+      const boardCase = model.parts.find(part => part.id === 'case');
+      p.p[2] = boardCase.p[2] + boardCase.s[2] / 2 + .002;
+    }
   }
   const count = partsTriangles(parts), ceiling = model.budget.tris[profile];
   if (count > ceiling) throw new Error(`street_triangle_budget:${id}:${profile}:${count}>${ceiling}`);

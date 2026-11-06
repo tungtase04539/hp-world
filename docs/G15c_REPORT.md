@@ -1,5 +1,7 @@
 # G15c — đồ vật phố, tin biến cố và chế độ solo
 
+**G15cF (06/11/2026): C4 FAIL, C5 FAIL.** Đã đủ 15 ảnh sạch overlay và bảng render calls; còn lỗi hình nguồn/N1 và diag thiếu keep đã cam kết. Xem phần tiếp nối cuối báo cáo cho bằng chứng của snapshot `0ac31a8`. Phần G15c bên dưới giữ nguyên lịch sử và giới hạn của lượt trước.
+
 Ngày 06/11/2026. Đã triển khai các module thuộc phạm vi c, kiểm thử mới đạt 19/19 và giữ 56/56 kiểm thử G15a/G20/ghế cũ. Bàn giao **PARTIAL** vì bộ ảnh C4 chưa hoàn tất, lệnh diag chưa chạy trọn, còn giới hạn cờ tắt kế thừa và xung đột bố trí bên trong bộ trà nguồn. Không có chứng nhận hiệu năng GPU hoặc 60 fps.
 
 Base trong hộp là snapshot `0f421ec` (tag `base`); mã dispatch do đề bài xác nhận là noibo `4ab4609f`. Commit checkpoint `00a0aef` lưu triển khai trước bước rà soát. Chỉ sửa các tệp trong allowlist và nối mục G15c ở cuối KNOWLEDGE. Không sửa main/net/map2/shared/data/controller ghế cũ, G20, G16a, G15b hoặc G15d. Không push/deploy. Inputs, COMMON/CONTRACT, SOURCE_NOTES, OWNER_DEFAULTS, D1 §§14–16, D7/GFX, kit/XD3/D2 và hợp đồng G15_WORLD đã được đọc; inputs và đủ 37 REQUIRES đạt trước triển khai và được kiểm lại. Bằng chứng nằm tại `/work/evidence/g15c/`; `evidence-summary.json` tổng hợp từ log thô, `self_review.md` là tự kiểm cuối.
@@ -94,4 +96,88 @@ Live snapshot `browser/review/diag-live.json` có diag rỗng,39 xe/10 walker, c
 
 Flag-off dùng cùng browser, không gọi/import G15c trên hai trang đó. Cả base và final request đúng một `/js/v2/registry.js`; không request module G15c mới, delta rỗng. `flag-off-proof.json` ghi strictZeroV2Pass=false, newG15cRequestsPass=true. Đây là FAIL kế thừa của yêu cầu “zero js/v2 requests”, không phải PASS tuyệt đối; source main/map2/phone/net/shared đều không có thay đổi mới. Owner I1 cần xử lý boot/import cũ nếu muốn đóng gate tuyệt đối.
 
-STATUS: PARTIAL: C4 và diag CLI chưa hoàn tất trong một phiên CPU; cờ tắt còn request registry kế thừa; bố trí trà nguồn cần D7/G15a xử lý; boot/auth/fuel/needs/expanded server seats/passenger mode thuộc I1 và H1 chưa được nghiệm thu.
+Trạng thái lịch sử G15c: PARTIAL — C4 và diag CLI chưa hoàn tất trong một phiên CPU; cờ tắt còn request registry kế thừa; bố trí trà nguồn cần D7/G15a xử lý; boot/auth/fuel/needs/expanded server seats/passenger mode thuộc I1 và H1 chưa được nghiệm thu.
+
+
+## G15cF — tiếp nối bằng chứng ngày 06/11/2026
+
+Base hộp `0ac31a8df8fc92db8d4504fe720e7d4d19baa554`, đề bài xác nhận rv/G15c. `jobs/G15c.md` và `APPROACH_G15.md` không có trong cây hoặc gói đính kèm; đã đọc primer và `/work/attach/G15c-in/{CONTRACT,COMMON,INPUTS}.md`, cùng báo cáo/KNOWLEDGE liên quan. Bằng chứng mới ở `/work/evidence/g15cf/`; các đường dẫn `/work/evidence/g15c/` phía trên thuộc lượt lịch sử, không phải kết quả chạy lại này.
+
+Sửa production chỉ ở phần hình ảnh G15c: atlas giấy thông báo của bảng phường từng nằm sau hộp đặc: z=.050 m ở T1 và .0545 m ở T3, trong khi mặt hộp ở .060 m. `world_meshes.js` đưa mặt giấy tới .062 m, vẫn dưới mặt kính .070 m. Không đổi placement, số tam giác hoặc số material; bổ sung assertion hình học vào test C3 hiện có. Ảnh trước sửa: `before-decal-fix/pc-ward-board-world.png`; phép tính và SHA ở `decal-fix.json`. Ảnh sau sửa đã thấy đủ sáu tờ giấy. Toast mobile được đưa xuống dưới minimap (top212px); nhãn marker dùng lead ngắn, giới hạn tâm chữ trong canvas để không cắt ở mép. Thời hạn toast, lịch, quota và giao dịch không đổi.
+
+Shooter dùng runner `/opt/box/game-shot.mjs`, chờ readiness thật, chọn xuất thân và đóng “Máy ảnh cũ” bằng các nút thật, kiểm tra overlay cả trước lẫn sau screenshot. Không xóa/ẩn DOM để làm sạch ảnh. Có ảnh thế giới riêng và ảnh menu riêng, PC1280×720/mobile390×844. Fuel lấy xe máy có sẵn hoặc `spawnApproved` ở anchor xe cạn hợp lệ rồi mount thật; boundary G9 chỉ ghi nhận request, không chứng nhận ví/tank online. Event lấy occurrence thật từ seed `v2-street-events`, chọn thời điểm giữa start/end bằng epoch/GAME_DAY_S, xác nhận occurrence nằm trong `streetEventsAt`, rồi tiêm đồng hồ vào riêng presentation. Đồng hồ toast được giữ để chụp trên CPU; quy tắc6s/120s vẫn do test C2 kiểm.
+
+Lượt thử đầu có lỗi shooter gọi `dismountNow` khi đang đi bộ, đã sửa guard. Runner cũ hết cửa sổ review20phút và tự đóng ở wall1450s; giữ toàn bộ log/ảnh dở. Bộ ảnh cuối chạy lại trong **một phiên Chromium khác**, không chạy hai browser đồng thời. Vì vậy **không nhận đã đạt điều kiện duy nhất một launch cho toàn bộ lượt G15cF**. Helper review tiến hoạt ảnh Stand/SitDown bằng API thật `tickN1(.05)` tối đa120 bước mỗi lượt kiểm, rồi kiểm lại clip ở lượt kế tiếp; shooter cuối cho phép240 bước. Không thay pose/trạng thái gameplay. Phương pháp và log nằm ở `avatar-settle-method.json`; không dùng thời gian khung CPU làm số đo hiệu năng.
+
+Kết luận nút **Việc làm**: dòng “Nội dung tạm chưa có” trong ảnh G15c cũ thuộc lỗi consumer `jobs` sai ID đã được sửa thành `jobs4` trước lượt này. Bản hiện tại hiển thị nút bật “Việc làm”; bấm thật từ `mobile-tea` mở `.v2-jobs4`, màn ghi “Việc làm chưa mở trong phiên này.” Runtime xác nhận `game.jobs4` và `game.v2.solo('jobs4')` đều vắng; đây là fallback đúng của module nghề G2 khi I1 chưa tiêm adapter/tables, không phải nội dung của một nghề khác. Không sửa phone, registry, main hay shared. Bằng chứng: `final-session/browser/mobile-tea.png`, `mobile-jobs-destination.png` và case `mobile tea` trong `g15.json`.
+
+Các lỗi nguồn còn mở: `obj.fuel.k3.01` vướng công trình/cây cũ (world.isFree tâm/bán kính4m=false); cùng phép thử ở K6/K5/K4=true. Ảnh nghiệm thu trạm dùng `obj.fuel.k6.01`, giữ nguyên tọa độ dữ liệu. Trà mới K3.01 bị xe đỗ cũ che; ảnh chọn dùng `obj.tambac-tea` hiện hữu để thấy bàn .60m. Xung đột tủ/seat0 của kit trà được báo ở G15c vẫn còn. Nhân vật N1 đã hết clip SitDown nhưng vẫn chìm vào ghế: offset hông .86m dùng chung với controller ghế cũ chưa khớp clip Sit; ảnh ngồi lỗi giữ nguyên, ảnh đồ vật bổ sung ở tư thế đứng. Đây là các hunk nguồn/nhân vật/exclusion của D7/G15a/N1/XB5/I1; không đổi C1 protocol/pose contract để né ảnh.
+
+Bộ chọn cuối có **15 ảnh** dưới `/work/evidence/g15cf/`, mỗi ảnh được mở xem; `accepted-evidence.json` lưu SHA256, kích thước và kiểm pixel. Bộ đầy đủ của shooter còn có ảnh menu và nút nghề, trong `final-session/browser/`. Không tính ảnh xăng mobile bị tán cây che hoặc ảnh đặt nhân vật ở tâm bàn/bảng làm ảnh thế giới đạt.
+
+| Cảnh | PC1280×720 | Mobile390×844 |
+|---|---|---|
+| Ghế K3 | `review/pc-bench-clear.png` | `review/mobile-bench-clear.png` |
+| Bàn trà K3 cũ | `review/pc-tea_stall-clear.png` | `review/mobile-tea_stall-clear.png` |
+| Máy bán hàng | `review/pc-vending-clear.png` | `review/mobile-vending-clear.png` |
+| Trạm xăng K6 | `review/pc-fuel-clear.png` | `review/mobile-fuel-clear.png` |
+| Bảng phường | `review/pc-ward_board-clear.png` | `review/mobile-ward_board-clear.png` |
+| Marker + toast | `events-final/pc-event-toast.png` | `events-final/mobile-event-toast.png` |
+| Lớp đồ vật + chỉ đường | `events-final/pc-objects-layer.png` | `events-final/mobile-objects-layer.png` |
+
+Ảnh đêm: `night-final/pc-night-vending.png`, đồng hồ HUD, bầu trời và clock G15 đều21:00; display phát sáng, emitIntensity=1. Các fixture/log gốc ở `review/summary.json`, `events-final/summary.json`, `night-final/summary.json`. Seed event bộ chính là `k3.57.0/cho_phien`; khi chụp lại sau sửa nhãn đã sang ngày58, chọn occurrence thật `k3.58.0/ca_ve_ben` ở giữa03:00–04:00. Cả hai đều được shared `streetEventsAt` xác nhận active. Ảnh event cuối đứng tại vị trí bảng K3 cùng zone để không đặt camera trong công trình ở marker; không đổi vị trí event.
+
+`contrast-audit.json` kiểm màu CSS của text/control G15, compositing nền kính trên hai cực đen/trắng; thấp nhất4,574:1, không có tràn ngang hoặc active button dưới44px ở các panel đã chụp. Đây không phải chứng nhận toàn HUD/map2 hoặc tương phản mọi pixel của thành phố. Toast mobile cuối có box y=212, không giao box minimap. Nhãn event ngắn hiện đầy đủ trên bản đồ. Mobile là viewport responsive trong cùng context desktop, không phải thiết bị cảm ứng/GPU thật.
+
+Số render sau các sửa muộn (seller, bàn .60m, route side panel, jobs4, lightbox/display/pylon, shader vColor.rgb) và sửa mặt giấy: mỗi hàng ẩn/hiện đúng root G15, hai `renderer.render` đồng bộ, giữ scene/camera. Root chứa cả các prop G15 thấy được trong góc đó. Actual device tier1/SwiftShader ở mọi hàng; T3 chỉ là geometry profile tiêm vào cùng renderer. Các số này không xác nhận FPS, GPU hay ngân sách toàn street.
+
+| Cảnh / viewport / geometry | Baseline → G15 calls | Δ calls | Δ triangles |
+|---|---:|---:|---:|
+|pc bench|256→257|1|24|
+|pc tea_stall|232→237|5|188|
+|pc ward_board|378→384|6|216|
+|pc vending|302→309|7|258|
+|pc fuel|165→168|3|170|
+|mobile bench|146→147|1|24|
+|mobile tea_stall|135→139|4|164|
+|mobile ward_board|181→187|6|216|
+|mobile vending|160→163|3|76|
+|mobile fuel|70→73|3|170|
+|pc tea T3 (góc bộ chính)|228→233|5|428|
+|pc fuel T3 (góc bộ chính)|205→208|3|172|
+|PC night vending|309→316|7|258|
+
+Các hàng T3 giữ góc riêng của bộ chính, không so trực tiếp tổng calls với góc `review`. Peak toàn frame ở đây vẫn vượt mục tiêu T1 của nguồn; không sửa mật độ hoặc kết luận hiệu năng theo CPU. Raw row có tọa độ, quaternion, viewport và triangles; `render-calls.md` chỉ tổng hợp.
+
+Sau review, đã đóng Chromium chụp ảnh rồi chạy tuần tự diagnostic thật:
+
+```sh
+PW_PATH=/work/evidence/g15cf/pw-diag.mjs CHROME_PATH=/usr/bin/chromium node tools/diag.mjs --port 8177 --quality lite --software
+```
+
+**Diag FAIL, exit1:** `audit/herokit_keep_v1.json` không có cả trong cây lẫn `HEAD`; `git show HEAD:audit/herokit_keep_v1.json` thất bại. Không dựng lại keep từ suy đoán hoặc bỏ check. Wrapper ngoài repo chỉ thêm cờ Chromium Linux, chặn service worker và dùng viewport640×360; không thay kiểm tra của diag. Lệnh đã đến kết quả cuối, có74 xe/10 walker và tất cả bất biến giao thông bằng0, không lỗi JS hoặc lỗi boat/land khác trong kết quả. Không gặp `G15C_ONE_BROWSER_LIMIT` hay OOM; `memory.events` giữ các bộ đếm oom/oom_kill bằng0. Browser diag và máy chủ tĩnh đã đóng.
+
+| Kiểm tra | Kết quả cuối | Bằng chứng dưới `/work/evidence/g15cf/` |
+|---|---|---|
+| `node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/v2/g15c_*.test.mjs tests/net/bench_ui.test.mjs` | **PASS24/24**, exit0; baseline cũng24/24. Giữ C1–C3, thêm assertion giấy bảng không nằm sau hộp | `tests-baseline.log`, `tests-final.log`, `tests-final-exit.txt` |
+| Shooter cuối và các review cùng Chromium |16/16 ca đạt,24 ảnh bộ chính; chọn15 ảnh đủ cảnh/viewport và đêm, không origin/story overlay, không mất WebGL | `final-session/browser/summary.json`, `accepted-evidence.json`, `review/summary.json`, `events-final/summary.json`, `night-final/summary.json` |
+| Lỗi trình duyệt bộ chính |0 pageerror,0 GLB hỏng; một404 `/js/v2/transit.js` đúng nhánh G15d tùy chọn đang vắng, giữ log thô | `final-session/browser/summary.json` |
+| Cleanup shooter |16 ghế gốc,0 root G15,0 panel; summary `phase=done,pass=true`. Exec wrapper trả143 sau finish JSON, **không nhận exit0** | `final-session.log`, `final-session-process.json` |
+| `node tools/diag.mjs …` như trên |**FAIL exit1**, thiếu keep đã cam kết | `diag.log`, `diag-exit.txt`, `pw-diag.mjs` |
+| Inputs / requires / provides |PASS inputs,37 REQUIRES,3 Provides | `inputs.log`, `requires.log`, `provides.log` |
+| Brand phần thay đổi / toàn repo |PASS phần thay đổi; toàn repo FAIL kế thừa tại `js/gfx/profile.js:4` cùng encoded literals có sẵn, không sửa các tệp đó | `brand-changed.log`, `brand-final.log` |
+| Syntax / `git diff --check` / phạm vi |PASS; đúng7 tệp, KNOWLEDGE chỉ nối thêm, không sửa đường dẫn cấm | `final-checks.json`, `scope-audit.json`, `self_review.md` |
+
+Lượt gọi thừa không có `--import ./tests/net/register.mjs` trả17pass/2fail vì Node không resolve được `three`; giữ `tests-final2.log` và exit1 để phân biệt lỗi lệnh với bộ kiểm đúng24/24. Không cài thêm dependency. Warning DOM giả của fixture bench cũng có trong lệnh baseline, không là lỗi mới của C1.
+
+Provenance phân biệt SHA shooter lúc launch (`final-session/harness-provenance.json`), SHA tại lúc chọn ảnh (`accepted-evidence.json`) và SHA mã cuối (`scope-audit.json`). Các chỉnh QA cuối về vị trí camera, chờ clip và đồng hồ đêm đã được thực hiện qua helper CDP trong cùng phiên; **không chạy lại toàn shooter sau lần sửa QA cuối**. Mã production đã sửa được reload và chụp lại đúng cảnh; render được đếm lại sau sửa mặt giấy. CSS toast/nhãn map không thêm WebGL geometry. Hai client review từng chồng thời gian đã dừng; ảnh đang chụp khi chồng không được chọn, các review còn lại chạy tuần tự (log `progress.md`).
+
+| Cổng nghiệm thu G15cF | Kết luận |
+|---|---|
+| C1–C3 | **PASS** bộ kiểm tập trung24/24; giữ nguyên hành vi ghế/giao dịch/lịch/quota |
+| C4 | **FAIL** nghiệm thu hình đầy đủ: bộ15 ảnh và bảng render đạt yêu cầu bằng chứng, nhưng còn chìm nhân vật N1, tủ/seat0 và placement K3 nêu trên. Bộ cuối cùng một Chromium; toàn lượt có hai launch chụp ảnh tuần tự nên không nhận strict-one-launch cho toàn lượt |
+| C5 | **FAIL**: diag đã chạy trọn nhưng thiếu `audit/herokit_keep_v1.json` trong base; không thay bằng live snapshot hay bỏ kiểm |
+
+Handoff: owner nguồn D7/G15a/XB5 xử lý các điểm giao đồ vật; N1/I1 xử lý clip/offset ngồi và các binding cũ; owner herokit cung cấp keep đã cam kết để chạy lại diag. Chỉ sửa shooter, ba tệp hình ảnh G15c, một test hiện hữu, báo cáo và nối KNOWLEDGE; không đổi Activities/Board/fishing/kite/main/map2/phone/shared. Không push/deploy.
+
+STATUS: PARTIAL: đã bổ sung bằng chứng Chromium và kết quả diag thật; C4 FAIL do lỗi hình nguồn/N1 và giới hạn hai launch, C5 FAIL do keep vắng; C1–C3 và24/24 kiểm tập trung vẫn đạt.
