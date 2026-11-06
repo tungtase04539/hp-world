@@ -1,17 +1,19 @@
 import {PORT_DESIGN}from '../../shared/v2/jobs/port/design.js';
 import {createRecorder,gradeBeat}from '../../shared/v2/jobs/port/common.js';
-import {createWeldReplay}from '../../shared/v2/jobs/port/weld_physics.js';
+import {createWeldReplay,weldPoint}from '../../shared/v2/jobs/port/weld_physics.js';
 import {welderPlugin,weldCues}from '../../shared/v2/jobs/port/welder.js';
 import {createPortFrame}from './frame.js';
 import {createWelderProps}from './welder_props.js';
 const styles=new WeakMap(),noop=Object.freeze(()=>{});
+const flagWords=Object.freeze({incomplete:'chưa làm đủ',operation_order:'sai thứ tự thao tác',strike_missed:'mồi lệch điểm đầu',
+ teleported_path:'rê mỏ quá xa',path_gap:'đường rê bị ngắt',too_short:'chưa đủ thời gian',duplicate_operation:'lặp thao tác',invalid_id:'sai nhịp giữ tấm',after_finish:'ca đã kết thúc'});
 function css(doc){let v=styles.get(doc);if(!v){const link=doc.createElement('link');link.rel='stylesheet';link.href=new URL('../../../css/v2/port/welder.css',import.meta.url).href;link.dataset.portCss='welder';doc.head.append(link);v={link,n:0};styles.set(doc,v);}v.n++;return()=>{if(!--v.n){v.link.remove();styles.delete(doc);}};}
 export const mountWelder=Object.freeze((options={})=>{
  if(!options.enabled||options.signal?.aborted)return Object.freeze({root:null,update:noop,resize:noop,dispose:noop});
  const {task,host={},profile='T1',design=PORT_DESIGN,clock,scene,input,camera,kit,signal}=options;
  if(task?.jobId!=='tho_han'||typeof clock?.nowMs!=='function')throw TypeError('invalid_welder_mount');
  const started=clock.nowMs(),at=()=>Math.max(0,clock.nowMs()-started);
- let disposed=false,cancelled=false,frame=options.frame,ownFrame=!frame,props,dropCss,pointerId=null,heldPointer=false,lastCameraMode=null,reported=false;
+ let disposed=false,cancelled=false,frame=options.frame,ownFrame=!frame,props,dropCss,pointerId=null,heldPointer=false,lastCameraMode=null,reported=false,lastGameHour=task.source.gameHour;
  const driver=createWeldReplay(task),removers=[];
  const recorder=host.recorder??createRecorder({task,submit:host.submit??{},cueProvider:weldCues,
   isCaughtUp:()=>{const s=driver.snapshot();return s.caughtUp&&s.queued===0;}});
@@ -23,7 +25,7 @@ export const mountWelder=Object.freeze((options={})=>{
   if(r.ok)feed(r.event);else if(r.code==='overflow'){release('overflow');host.incomplete?.('overflow');}
   return r;
  }
- function release(reason){heldPointer=false;pointerId=null;const r=recorder.releaseAll(at());for(const e of r.events)feed(e);host.actor?.({action:'stop',reason});for(const id of ['sfx-weld-arc-loop','sfx-grinder-loop','sfx-wire-brush'])host.audio?.({id,playing:false});if(root)root.dataset.arc='off';props?.update(driver.snapshot().state,{arc:false});}
+ function release(reason){heldPointer=false;pointerId=null;const r=recorder.releaseAll(at());for(const e of r.events)feed(e);host.actor?.({action:'stop',reason});for(const id of ['sfx-weld-arc-loop','sfx-grinder-loop','sfx-wire-brush'])host.audio?.({id,playing:false});if(root)root.dataset.arc='off';props?.update(driver.snapshot().state,{arc:false,gameHour:lastGameHour});}
  function cancel(reason){if(cancelled||disposed)return;cancelled=true;try{release(reason);host.cancel?.(reason);}finally{dispose();}}
  let doc,win,root,work,gauge,readout,speedGauge,status,segmentsEl,beadEl,cursor,finger,connector,action,steady,overview=false,toggleMode=!!options.holdToggle;
  const uiState=()=>{let phase=task.role==='tho_phu'?'helper':'grind',index=0,slag=0,coolAt=0;
@@ -36,6 +38,26 @@ export const mountWelder=Object.freeze((options={})=>{
   if(phase==='cool'&&at()-coolAt>=6000)phase='slag';return {phase,index};
  };
  const part=()=>uiState().phase;
+ function setCamera(arc,cut,force=false){
+  const index=Math.min(uiState().index,task.seams.length-1),seam=task.seams[index],close=arc&&!overview;
+  let override;
+  if(seam){
+   const s=driver.snapshot().state,torch=recorder.snapshot().events.findLast(e=>e.kind==='pt')?.payload??s.torch;
+   const p=weldPoint(task,index,close?torch.x:seam.lengthCm/2,close?torch.y:0,s.rotationRad);
+   // The pipe sits above the bench. Keep the eye below the canopy and aim at
+   // the work, including when Tab or the overview button changes the preset.
+   const target=seam.kind==='pipe'&&!close?[.1,1.05,.9]:[p.x,p.y,p.z];
+   const position=seam.kind==='overhead'?[target[0]+(close?.2:.55),target[1]-(close?.28:.75),target[2]+(close?.45:1.2)]:
+    [target[0]+(close?.2:.55),Math.min(2.08,target[1]+(close?.28:.75)),target[2]+(close?.45:1.2)];
+   const dx=position[0]-target[0],dy=position[1]-target[1],dz=position[2]-target[2];
+   override={...(seam.kind==='overhead'?design.jobs.tho_han.camera.overhead.override:{}),position,target,
+    distM:Math.hypot(dx,dy,dz),pitchDeg:-Math.atan2(dy,Math.hypot(dx,dz))*180/Math.PI};
+  }
+  const mode=JSON.stringify([close,index,override?.target,cut]);
+  if(!force&&mode===lastCameraMode)return;lastCameraMode=mode;
+  host.camera?.({preset:close?'cam.weld_mask':'cam.weld_overview',workMode:seam?.kind,override,cut});
+ }
+ function toggleOverview(){overview=!overview;setCamera(root.dataset.arc==='on',root.dataset.motion==='reduced',true);}
  const phaseWord={grind:'Mài sạch',brush:'Chải gỉ',ready:'Mồi tại chấm đầu',travel:'Kéo mỏ · giữ đều tay',cool:'Chờ nguội · 6 giây',slag:'Gõ xỉ',inspect:'Soi đường hàn',helper:'Giữ tấm theo nhịp',done:'Xong ca'};
  const phaseShort={grind:'Mài',brush:'Chải',ready:'Mồi',travel:'Kéo mỏ',cool:'Chờ nguội',slag:'Gõ xỉ',inspect:'Soi mối',helper:'Giữ nhịp',done:'Xong ca'};
  function point(e){const b=work.getBoundingClientRect(),touch=e.pointerType==='touch',tipY=e.clientY-(touch?56:0);
@@ -68,7 +90,7 @@ export const mountWelder=Object.freeze((options={})=>{
   const result=welderPlugin.score(body.body.events,task);if(!reported){reported=true;host.result?.({...result,events:body.body.events});}return result;
  }
  function update({nowMs=clock.nowMs(),reducedMotion,gameHour=task.source.gameHour,result}={}){
-  if(disposed)return;const t=Math.max(0,nowMs-started),target=Math.max(driver.snapshot().targetMs,t-design.tuning.recorder.throttledMinMs);
+  if(disposed)return;lastGameHour=gameHour;const t=Math.max(0,nowMs-started),target=Math.max(driver.snapshot().targetMs,t-design.tuning.recorder.throttledMinMs);
   // One live frame pumps at most G3a's 30 substeps. Backlogged time remains in
   // the replay driver; finish separately drains it before admitting a body.
   const snap=driver.advanceTo(target);
@@ -84,8 +106,7 @@ export const mountWelder=Object.freeze((options={})=>{
   const r=s.seams[Math.min(s.seamIndex,s.seams.length-1)];
   const speed=s.speedMs/design.tuning.weld.targetSpeedMs;speedGauge.textContent='Tốc độ · '+(speed<.8?'← Chậm':speed>1.2?'→ Nhanh':'○ Vừa');
   const ui=uiState(),seam=task.seams[Math.min(ui.index,task.seams.length-1)],bounds=work.getBoundingClientRect();
-  const cameraMode=(overview?'overview':arc?'mask':'overview')+':'+seam?.kind;
-  if(cameraMode!==lastCameraMode){lastCameraMode=cameraMode;host.camera?.({preset:overview||!arc?'cam.weld_overview':'cam.weld_mask',workMode:seam?.kind,override:seam?.kind==='overhead'?design.jobs.tho_han.camera.overhead.override:undefined,cut:reducedMotion??root.dataset.motion==='reduced'});}
+  setCamera(arc,reducedMotion??root.dataset.motion==='reduced');
   work.style.setProperty('--weld-band-px',((task.rank==='hoc_viec'?design.tuning.weld.design.apprenticeBandMm:design.tuning.weld.design.bandMm)/10/(seam?.lengthCm??150)*Math.max(1,bounds.width-40))+'px');
   const cleanPart=s.phase==='grind'?'grind':s.phase==='brush'?'brush':null;
   const clean=cleanPart&&seam?r[cleanPart].reduce((n,[a,b])=>n+b-a,0)/seam.lengthCm:1;
@@ -117,8 +138,8 @@ export const mountWelder=Object.freeze((options={})=>{
     part.style.setProperty('--weld-deposit','linear-gradient(to right,'+stops.join(',')+')');
    });
   }
-  props?.update(s,{arc,reduced:reducedMotion??root.dataset.motion==='reduced'});
-  if(s.flags.length){status.textContent+=' · Cần làm lại';host.incomplete?.(s.flags[0]);}
+  props?.update(s,{arc,reduced:reducedMotion??root.dataset.motion==='reduced',gameHour});
+  if(s.flags.length){status.textContent+=' · Cần làm lại: '+(flagWords[s.flags[0]]??'thao tác chưa hợp lệ');host.incomplete?.(s.flags[0]);}
  }
  function resize(size){if(disposed)return;frame.resize(size);if(work)work.dataset.calibrated='yes';}
  function dispose(){if(disposed)return;try{release('dispose');}finally{disposed=true;for(const f of removers.splice(0).reverse())f();props?.dispose();work?.remove();gauge?.remove();readout?.remove();action?.parentNode?.remove();dropCss?.();root?.classList.remove('pc-welder');if(root)for(const key of ['role','phase','arc','overview','steady','holdToggle','hand','pipe'])delete root.dataset[key];if(ownFrame)frame?.dispose();}}
@@ -147,14 +168,14 @@ export const mountWelder=Object.freeze((options={})=>{
    listen(b,'pointerup',()=>release('rotate_up'));listen(b,'pointercancel',()=>release('pointercancel'));
   }
   if(!task.seams.some(s=>s.kind==='pipe'))left.hidden=right.hidden=true;
-  button('Toàn tấm · Tab',()=>{overview=!overview;host.camera?.({preset:overview?'cam.weld_overview':'cam.weld_mask',cut:root.dataset.motion==='reduced'});});
+  button('Toàn tấm · Tab',toggleOverview);
   button('Chạm để giữ',()=>{release('toggle_setting');toggleMode=!toggleMode;root.dataset.holdToggle=String(toggleMode);});controls.append(row);
   listen(action,'click',act);listen(work,'pointerdown',down);listen(work,'pointermove',move);listen(work,'pointerup',up);
   for(const target of[work,root])listen(target,'pointercancel',()=>release('pointercancel'));
   listen(win,'blur',()=>release('blur'));listen(win,'disconnect',()=>cancel('disconnect'));listen(signal,'abort',()=>cancel('abort'));
   listen(win,'keydown',e=>{
    if(e.key==='Escape'){e.preventDefault();cancel('escape');}
-   else if(e.key==='Tab'){e.preventDefault();overview=!overview;host.camera?.({preset:'cam.weld_overview',cut:true});}
+   else if(e.key==='Tab'){e.preventDefault();toggleOverview();}
    else if(!e.repeat&&e.code==='Space'){e.preventDefault();act();}
    else if(!e.repeat&&['q','e'].includes(e.key.toLowerCase())&&task.seams[driver.snapshot().state.seamIndex]?.kind==='pipe')record('kd',{c:e.key.toLowerCase()==='q'?'rotate_l':'rotate_r'});
   });

@@ -34,7 +34,7 @@
 .pc-port .pc-weld-heat { --weld-heat-fill:#305941; padding:10px 12px; border:1px solid #aabeb1; border-radius:8px; background:linear-gradient(to right,var(--weld-heat-fill) var(--weld-heat,0%),#23332d 0); font-weight:700; color:#f9fae8; }
 .pc-port .pc-weld-heat[data-heat=over] { --weld-heat-fill:#792e28; border-color:#ff8977; }
 .pc-port .pc-weld-readout { margin-top:8px; border-radius:8px; background:#1e3029; color:#f1f5e9; }
-.pc-port .pc-weld-status { padding:8px 12px; margin:0; }
+.pc-port .pc-weld-status { padding:8px 12px; margin:0; min-width:0; line-height:1.35; overflow-wrap:anywhere; }
 .pc-port .pc-weld-speed { padding:8px 12px 0; }
 .pc-port .pc-weld-buttons { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
 .pc-port .pc-weld-buttons button { min-width:48px; min-height:48px; border:1px solid #b7c9bc; border-radius:10px; padding:8px 12px; background:#263e32; color:#f4f7e9; font:600 14px/1.25 sans-serif; cursor:pointer; }
@@ -68,3 +68,5 @@
 .pc-port.pc-welder[data-pipe=yes][data-layout=land] .pc-weld-buttons button:last-child { display:none; }
 .pc-port.pc-welder[data-layout=port] .pc-weld-segments,.pc-port.pc-welder[data-layout=land] .pc-weld-segments { -webkit-mask-image:linear-gradient(to right,#000 88%,transparent); mask-image:linear-gradient(to right,#000 88%,transparent); }
 .pc-port.pc-welder[data-theme=night] .pc-port-step,.pc-port.pc-welder[data-theme=night] .pc-weld-readout { border:1px solid #6d8278; }
+.pc-port.pc-welder[data-theme=night] .pc-weld-work { background:rgb(21 40 38 / .08); border-color:#d3c3a4; }
+.pc-port.pc-welder[data-theme=night] .pc-weld-tip::after { background:radial-gradient(circle,#fff6e2 0 10%,#ffe0a6 12% 24%,#ffba6799 30%,#f5b65e33 50%,transparent 72%); }
