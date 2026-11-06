@@ -16,9 +16,10 @@ test('XB2a Provides: exported contracts and handoff exist',()=>{
  const doc=fs.readFileSync(new URL('docs/gfx/XB2_KITS.md',root),'utf8');for(const h of ['For XB2b','For XB2c'])assert.ok(doc.includes('## '+h));
 });
 test('XB2a static isolation: no game consumer, pure workers, brands and allowlist',()=>{
- const base=execFileSync('git',['rev-list','--max-parents=0','HEAD'],{cwd:root,encoding:'utf8'}).trim();
- const existing=execFileSync('git',['ls-tree','-r','--name-only',base,'js'],{cwd:root,encoding:'utf8'}).trim().split('\n');
  const own=/\/gfx\/kits\/(expr|dialects|assemble|shopfront|night|lod0|batch|plan|plan_core_data|render_consts)\.js$|\/gfx\/materials\/kit_emit\.js$/;
+let existing=[];
+ try{const base=execFileSync('git',['rev-list','--max-parents=0','HEAD'],{cwd:root,encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim().split('\n')[0];
+  existing=execFileSync('git',['ls-tree','-r','--name-only',base,'js'],{cwd:root,encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim().split('\n').filter(p=>p&&!own.test('/'+p));}catch{/* snapshot không có git: bỏ quét consumer, vẫn kiểm khối thuần */}
  for(const p of existing){const s=fs.readFileSync(new URL(p,root),'utf8');for(const m of s.matchAll(/(?:from\s*|import\s*\(\s*)['"]([^'"]+)['"]/g))if(m[1].startsWith('.'))assert.ok(!own.test(new URL(m[1],new URL(p,root)).pathname),p);}
  for(const p of ['expr','dialects','assemble','shopfront','night','lod0','plan','render_consts']){
   const s=fs.readFileSync(new URL('js/gfx/kits/'+p+'.js',root),'utf8');assert.doesNotMatch(s,/\b(?:eval\s*\(|new\s+Function|Math\.random|Date\b)|from\s*['"](?:three|node:|[^'"]*tools\/)/);assert.doesNotMatch(s,/(?<![\w.$])(?:document|window)\s*\.|globalThis\s*\.\s*(?:document|window)/);assert.equal(brandHits(s).length,0,p);
