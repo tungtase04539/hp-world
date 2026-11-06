@@ -90,6 +90,136 @@ export async function auditCellAtlasInPage() {
   pages.sort((a,b)=>String(a.name).localeCompare(String(b.name))||a.reference.localeCompare(b.reference));
   return {schema:'hp-xb10-cell-atlas/1',source:'canvas-2d.getImageData RGBA',complete:pages.length>0&&pages.every(p=>p.rgbaSha256!==null),pages};
 }
+// Conservative projected bounds, in canvas pixels (top-left origin). A box
+// crossing the near plane stays a candidate; this is diagnostic, never a gate.
+export function parityBoundsOverlap(points,bbox,width,height) {
+  if(!points.length||points.some(p=>!p.every(Number.isFinite)||p[3]<=0))return true;
+  const xs=points.map(p=>(p[0]/p[3]+1)*width/2),ys=points.map(p=>(1-p[1]/p[3])*height/2);
+  return Math.min(...xs)<bbox.x+bbox.width&&Math.max(...xs)>=bbox.x&&Math.min(...ys)<bbox.y+bbox.height&&Math.max(...ys)>=bbox.y;
+}
+// Capture the submitted draw, after Three has uploaded its uniforms. Keep only
+// the last completed game frame; no extra render or scene mutation is needed.
+export function installParityDrawAuditInPage({overlapSource,bbox={x:287,y:79,width:33,height:37}}) {
+  const h=__hp,r=h.renderer,gl=r.getContext(),overlap=(0,eval)('('+overlapSource+')');
+  const audit=window.__xb10DrawAudit={bbox,enabled:false,draws:[],errors:[],uniforms:new WeakMap()};
+  const original=r.renderBufferDirect;
+  const off=h.hooks.on('frame',()=>{if(audit.enabled)audit.draws=[];});
+  r.renderBufferDirect=function(camera,scene,geometry,material,object,group){
+    const value=original.apply(this,arguments);if(!audit.enabled)return value;
+    try{
+    const target=r.getRenderTarget(),world=camera===(h._aerialCam||h.camera),instances=[];
+    if(world){
+      if(!geometry.boundingBox)geometry.computeBoundingBox();
+      const box=geometry.boundingBox;
+      if(box){
+        const n=object.isInstancedMesh?object.count:1,local=new h.THREE.Matrix4(),m=new h.THREE.Matrix4(),v=new h.THREE.Vector4();
+        for(let i=0;i<n;i++){
+          if(object.isInstancedMesh){object.getMatrixAt(i,local);m.multiplyMatrices(object.matrixWorld,local);}else m.copy(object.matrixWorld);
+          m.premultiply(camera.matrixWorldInverse).premultiply(camera.projectionMatrix);
+          const points=[];for(const x of [box.min.x,box.max.x])for(const y of [box.min.y,box.max.y])for(const z of [box.min.z,box.max.z])points.push(v.set(x,y,z,1).applyMatrix4(m).toArray());
+          if(overlap(points,bbox,r.domElement.width,r.domElement.height))instances.push(i);
+        }
+        if(!instances.length)return value;
+      }
+    }else if(scene===h.scene)return value; // Shadow cameras have a different pixel space.
+    const program=gl.getParameter(gl.CURRENT_PROGRAM),uniforms={};
+    if(program){
+      let names=audit.uniforms.get(program);
+      if(!names){names=Array.from({length:gl.getProgramParameter(program,gl.ACTIVE_UNIFORMS)},(_,i)=>gl.getActiveUniform(program,i).name);audit.uniforms.set(program,names);}
+      for(const name of names){const v=gl.getUniform(program,gl.getUniformLocation(program,name));uniforms[name]=ArrayBuffer.isView(v)?Array.from(v):v;}
+    }
+    audit.draws.push({object,geometry,material,target,program,world,instances,group:group?{start:group.start,count:group.count,materialIndex:group.materialIndex}:null,uniforms,
+      state:{blend:gl.isEnabled(gl.BLEND),depthTest:gl.isEnabled(gl.DEPTH_TEST),depthWrite:gl.getParameter(gl.DEPTH_WRITEMASK),depthFunc:gl.getParameter(gl.DEPTH_FUNC),viewport:Array.from(gl.getParameter(gl.VIEWPORT)),scissor:Array.from(gl.getParameter(gl.SCISSOR_BOX)),scissorTest:gl.isEnabled(gl.SCISSOR_TEST)}});
+    }catch(error){if(audit.errors.length<100)audit.errors.push(String(error));}
+    return value;
+  };
+  const observed=r.renderBufferDirect;
+  audit.release=()=>{audit.enabled=false;audit.draws=[];off();if(r.renderBufferDirect===observed)r.renderBufferDirect=original;delete window.__xb10DrawAudit;};
+}
+// Read held-frame GPU storage, including the half-float values BEFORE tone
+// mapping/dither. Restore raw GL bindings so Three's cached state stays valid.
+export async function auditParityDrawsInPage() {
+  const h=__hp,r=h.renderer,gl=r.getContext(),a=window.__xb10DrawAudit;
+  if(!a?.enabled)return null;
+  const hash=async data=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),b=>b.toString(16).padStart(2,'0')).join('');
+  const serial=v=>v?.isTexture?{texture:v.name||null}:v?.toArray?v.toArray():ArrayBuffer.isView(v)?Array.from(v):v;
+  const uniforms=material=>Object.fromEntries(Object.entries(material?.uniforms||{}).map(([k,v])=>[k,serial(v.value)]));
+  const reference=o=>{const parts=[];for(let p=o;p;p=p.parent)parts.push(`${p.name||p.type}[${p.parent?.children.indexOf(p)??0}]`);return parts.reverse().join('/');};
+  const textures=new Map(),geometries=new Map(),draws=[];
+  const gpuRead=(texture,level,rect=null)=>{
+    const image=texture.image,w=Math.max(1,image.width>>level),ht=Math.max(1,image.height>>level),box=rect||{x:0,y:0,width:w,height:ht};
+    const handle=r.properties.get(texture).__webglTexture;if(!handle)throw Error('Texture not uploaded');
+    const prev=gl.getParameter(gl.READ_FRAMEBUFFER_BINDING),pack=gl.getParameter(gl.PIXEL_PACK_BUFFER_BINDING),fbo=gl.createFramebuffer();
+    try{
+      gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);gl.bindFramebuffer(gl.READ_FRAMEBUFFER,fbo);
+      gl.framebufferTexture2D(gl.READ_FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,handle,level);
+      if(gl.checkFramebufferStatus(gl.READ_FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('Texture level not color-readable');
+      const type=gl.getParameter(gl.IMPLEMENTATION_COLOR_READ_TYPE),format=gl.getParameter(gl.IMPLEMENTATION_COLOR_READ_FORMAT);
+      if(format!==gl.RGBA)throw Error('Unsupported GPU read format '+format);
+      const Type=type===gl.FLOAT?Float32Array:type===gl.HALF_FLOAT?Uint16Array:type===gl.UNSIGNED_BYTE?Uint8Array:null;
+      if(!Type)throw Error('Unsupported GPU read type '+type);
+      const data=new Type(box.width*box.height*4);gl.readPixels(box.x,box.y,box.width,box.height,format,type,data);
+      const error=gl.getError();if(error!==gl.NO_ERROR)throw Error('GPU read error '+error);
+      return {data,type,format,width:box.width,height:box.height,x:box.x,y:box.y,origin:'bottom-left'};
+    }finally{gl.bindFramebuffer(gl.READ_FRAMEBUFFER,prev);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,pack);gl.deleteFramebuffer(fbo);}
+  };
+  async function textureAudit(texture){
+    if(textures.has(texture))return textures.get(texture).id;
+    const row={id:textures.size,name:texture.name||null,width:texture.image?.width??null,height:texture.image?.height??null,version:texture.version,
+      colorSpace:texture.colorSpace,minFilter:texture.minFilter,magFilter:texture.magFilter,anisotropy:texture.anisotropy,flipY:texture.flipY,generateMipmaps:texture.generateMipmaps,matrix:texture.matrix?.toArray(),levels:[]};textures.set(texture,row);
+    if(!texture.isTexture||texture.isCubeTexture||texture.isDataArrayTexture||texture.isCompressedTexture){row.error='Unsupported texture target';return row.id;}
+    if(!(row.width>0&&row.height>0)){row.error='Texture dimensions unavailable';return row.id;}
+    const levels=texture.generateMipmaps?Math.floor(Math.log2(Math.max(row.width,row.height)))+1:Math.max(1,texture.mipmaps?.length??0);
+    for(let level=0;level<levels;level++)try{const {data,...meta}=gpuRead(texture,level);row.levels.push({level,...meta,sha256:await hash(data)});}catch(e){row.levels.push({level,error:String(e)});break;}
+    return row.id;
+  }
+  async function attributeAudit(attr){
+    const row={itemSize:attr.itemSize,count:attr.count,sha256:null};
+    try{const data=attr.isInterleavedBufferAttribute?attr.data.array:attr.array;if(!ArrayBuffer.isView(data))throw Error('CPU attribute bytes unavailable');row.sha256=await hash(new Uint8Array(data.buffer,data.byteOffset,data.byteLength).slice());}catch(error){row.error=String(error);}
+    return row;
+  }
+  for(const d of a.draws){
+    if(!geometries.has(d.geometry)){
+      const g=d.geometry,attributes={};
+      for(const [key,attr]of Object.entries(g.attributes))attributes[key]=await attributeAudit(attr);
+      geometries.set(g,{id:geometries.size,attributes,index:g.index?await attributeAudit(g.index):null});
+    }
+    const maps={};for(const [slot,texture]of Object.entries(d.material))if(texture?.isTexture)maps[slot]=await textureAudit(texture);
+    for(const [key,u]of Object.entries(d.material.uniforms||{}))if(u.value?.isTexture)maps['uniforms.'+key]=await textureAudit(u.value);
+    draws.push({reference:reference(d.object),world:d.world,instances:d.instances,group:d.group,geometry:geometries.get(d.geometry).id,
+      matrix:d.object.matrixWorld.toArray(),target:d.target?.texture?.name||(!d.target?'screen':'unnamed-RT'),
+      material:{name:d.material.name,type:d.material.type,color:d.material.color?.toArray(),opacity:d.material.opacity,transparent:d.material.transparent,depthWrite:d.material.depthWrite,side:d.material.side,alphaTest:d.material.alphaTest,polygonOffset:d.material.polygonOffset,polygonOffsetFactor:d.material.polygonOffsetFactor,polygonOffsetUnits:d.material.polygonOffsetUnits,maps},
+      state:d.state,uniforms:d.uniforms});
+  }
+  const lighting=[];
+  if(h.scene.environment?.isTexture)lighting.push({reference:'scene.environment',texture:await textureAudit(h.scene.environment)});
+  const lights=[];h.scene.traverse?.(o=>{if(o.isLight)lights.push(o);});
+  for(const light of lights){const row={reference:reference(light),type:light.type,intensity:light.intensity,color:light.color?.toArray(),matrix:light.matrixWorld.toArray()};
+    if(light.shadow){row.shadow={matrix:light.shadow.matrix.toArray(),bias:light.shadow.bias,normalBias:light.shadow.normalBias,radius:light.shadow.radius,mapSize:light.shadow.mapSize.toArray()};if(light.shadow.map)row.shadow.texture=await textureAudit(light.shadow.map.texture);}
+    lighting.push(row);
+  }
+  const post=h.post,sp=post?.scenePass,targets=[];
+  for(const [name,target]of [['scene',sp?.sceneRT],['ao',sp?.aoRT],['blur',sp?.blurRT],['composer.read',post?.composer?.readBuffer],['composer.write',post?.composer?.writeBuffer]]){
+    if(!target)continue;
+    const sx=target.width/r.domElement.width,sy=target.height/r.domElement.height,x=Math.floor(a.bbox.x*sx),right=Math.ceil((a.bbox.x+a.bbox.width)*sx),top=Math.floor(a.bbox.y*sy),bottom=Math.ceil((a.bbox.y+a.bbox.height)*sy);
+    const rect={x,y:target.height-bottom,width:right-x,height:bottom-top};
+    try{const {data,...meta}=gpuRead(target.texture,0,rect);targets.push({name,...meta,sha256:await hash(data),values:Array.from(data)});}catch(e){targets.push({name,error:String(e)});}
+  }
+  const atlas=h.world.shopSignAtlas,slots=[];
+  if(atlas){const ready=atlas.mesh.geometry.getAttribute('aSignReady').array,born=atlas.mesh.geometry.getAttribute('aSignBorn').array;
+    for(let cell=0;cell<atlas.lru.owner.length;cell++){const id=atlas.lru.owner[cell];slots.push({cell,id,wanted:id<0?0:atlas.residency.wanted[id],submitted:cell<atlas.mesh.count,ready:ready[cell],born:born[cell],matrix:Array.from(atlas.mesh.instanceMatrix.array.subarray(cell*16,cell*16+16))});}}
+  const hits=[],ray=new h.THREE.Raycaster(),camera=h._aerialCam||h.camera;
+  for(const [x,y]of [[a.bbox.x+a.bbox.width/2,a.bbox.y+a.bbox.height/2],[a.bbox.x,a.bbox.y],[a.bbox.x+a.bbox.width-1,a.bbox.y+a.bbox.height-1]]){
+    ray.setFromCamera(new h.THREE.Vector2(x/r.domElement.width*2-1,1-y/r.domElement.height*2),camera);
+    const objects=[...new Set(a.draws.filter(d=>d.world).map(d=>d.object))];
+    const errors=[],found=[];
+    for(const object of objects)try{found.push(...ray.intersectObject(object,false));}catch(error){errors.push({reference:reference(object),error:String(error)});}
+    hits.push({pixel:[x,y],errors,hits:found.sort((a,b)=>a.distance-b.distance).slice(0,8).map(hit=>({reference:reference(hit.object),distance:hit.distance,point:hit.point.toArray(),uv:hit.uv?.toArray(),faceIndex:hit.faceIndex,materialIndex:hit.face?.materialIndex,instanceId:hit.instanceId}))});
+  }
+  return {schema:'hp-xb10-draw-audit/1',observerErrors:a.errors,bbox:a.bbox,viewport:{width:r.domElement.width,height:r.domElement.height},draws,geometries:[...geometries.values()],textures:[...textures.values()],hits,lighting,
+    signs:atlas?{drawn:atlas.stats.drawn,instances:atlas.mesh.count,slots}:null,
+    post:{toneMapping:r.toneMapping,exposure:r.toneMappingExposure,outputColorSpace:r.outputColorSpace,aoEnabled:sp?.aoEnabled??null,ao:uniforms(sp?.aoMat),blur:uniforms(sp?.blurMat),composite:uniforms(sp?.compMat),final:uniforms(post?.finalPass?.material),passes:post?.composer?.passes?.map(p=>({type:p.constructor.name,enabled:p.enabled,renderToScreen:p.renderToScreen})),targets}};
+}
 // Runs only in the parity page. Observe actual rendered frames, including idle
 // gaps between worker jobs; an empty in-flight queue alone is not sufficient.
 export async function settleParityInPage({stepSource,fabricAtlasInfo,stableFrames=8,timeoutMs=90000}) {
@@ -153,6 +283,7 @@ export function parityClockInit({seed=314159,virtualSource}) {
   }});
 }
 export function restoreParityClockInPage() {
+  window.__xb10DrawAudit?.release();
   __hp.golden?.release();const native=window.__xb10NativeClock,clock=window.__goldenClock;
   clock?.resume();Object.defineProperty(performance,'now',{configurable:true,value:native.now});Date.now=native.date;
   window.requestAnimationFrame=native.raf;window.cancelAnimationFrame=native.cancel;
@@ -184,6 +315,7 @@ async function sources(page) {
 export async function standardView(page,view,index,{parity=false}={}) {
   return page.evaluate(async({view,index,parity,settleSource,stepSource})=>{
     const h=__hp;if(parity)__goldenClock.beginShot(60000+index*10000);
+    if(window.__xb10DrawAudit)window.__xb10DrawAudit.enabled=parity&&view.id==='game_8';
     h.setTime(view.time??.55);h.weather.force('clear',true);h.world.trees.setDate(10,4);h.camOcclusion(false);
     if(view.kind==='aerial')h.aerial(view.x,view.z,view.half||400);
     else{h.aerialOff();if(parity){Object.assign(h.camera,window.__xb10StandardLens);h.camera.updateProjectionMatrix();}h.teleport(view.X??view.x,view.Z??view.z,view.kind==='pano'?-view.h*Math.PI/180:view.yaw??0,view.pitch??.02,view.dist??.1);}
@@ -276,6 +408,7 @@ export async function runProbe(options={}) {
       session.flagsModulePresent=fs.existsSync(path.join(roots[tree],'js/gfx/flags.js'));session.softwareOverrides={viewport:{width:320,height:180},dpr:1,msaa:0};
       if(parity){
         const json=await loadScenes(path.join(roots[tree],'tools/qa/gfx/golden_scenes.json'));
+        await page.evaluate(installParityDrawAuditInPage,{overlapSource:parityBoundsOverlap.toString()});
         // Reuse the golden plan, clock and runtime image hook, with the existing screenshot helper.
         const p=makePlan(json,{...parseArgs(['--tree',roots[tree],'--render','pc','--label','before','--flags','gfx2=0','--plan']),port:servers[tree].port});
         await page.evaluate(async data=>{await import('/js/gfx/golden_hook.js');__hp.golden.load(data);__goldenClock.beginShot(60000);await __hp.golden.apply('C1','main','walk');return __hp.golden.settle();},p.data);
@@ -310,6 +443,10 @@ export async function runProbe(options={}) {
       const programs=await sources(g.page);for(const p of programs)allSources.set(p.sha256,p);
       const png=await canvasScreenshot(g.page),decoded=decodePng(png),hashes=programs.map(p=>p.sha256);
       const row={profile,view:view.id,tree:g.session.tree,bootRole:role,sourceSet:hashes,rgbaSha256:sha256(decoded.data),width:decoded.width,height:decoded.height,settle,cellAtlas,pixelStats:pixelStats(decoded),pass:false};
+      if(view.id==='game_8'){
+        const audit=await g.page.evaluate(auditParityDrawsInPage).catch(error=>({schema:'hp-xb10-draw-audit/1',error:String(error)}));
+        if(audit){const file=`${role}-${profile}-${view.id}-draws.json.gz`,bytes=gzipSync(JSON.stringify(audit));fs.writeFileSync(path.join(dir,file),bytes);row.drawAudit={file,sha256:sha256(bytes),schema:audit.schema};}
+      }
       const meta=path.join(dir,'.base-'+file+'.json');
       if(role!=='final'){const ref=role==='base'?basePath:controlPath;fs.writeFileSync(ref,png);fs.writeFileSync(ref+'.json',JSON.stringify(row));}
       else{
