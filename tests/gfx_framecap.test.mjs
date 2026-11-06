@@ -25,9 +25,10 @@ test('off entry returns caller base objects untouched and saved 120 behaves like
 });
 
 test('core install preserves X0b object/keys, output size and numeric scale', async t => {
-  const saved={document:globalThis.document,innerWidth:globalThis.innerWidth,innerHeight:globalThis.innerHeight,devicePixelRatio:globalThis.devicePixelRatio};
+  const saved={window:globalThis.window,document:globalThis.document,innerWidth:globalThis.innerWidth,innerHeight:globalThis.innerHeight,devicePixelRatio:globalThis.devicePixelRatio};
   Object.assign(globalThis,{document:{querySelector:()=>null},innerWidth:640,innerHeight:360,devicePixelRatio:2});
-  t.after(()=>Object.assign(globalThis,saved));
+  globalThis.window={innerWidth:640,innerHeight:360,devicePixelRatio:2};
+  t.after(()=>{Object.assign(globalThis,saved);if(saved.window===undefined)delete globalThis.window;});
   const device=Object.freeze({TIER:1,IS_MOBILE:false,IS_IOS:false,SOFTWARE_GL:false,GPU_NAME:'synthetic',GFX:{ao:false,aoSamples:8}});
   const g=initGfx2({params:new URLSearchParams('gfx2=core&qaProfile=T1&aq=0'),device,graphics:{fps:'auto'}});
   const scene=new Scene(),camera=new PerspectiveCamera(),scenePass=new SceneAOPass(scene,camera,g.sceneOpts()),finalPass=g.createFinalPass();
