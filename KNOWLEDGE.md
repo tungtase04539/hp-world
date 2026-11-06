@@ -12576,3 +12576,15 @@ Kiểm scope packet toàn bộ còn lỗi lexer inherited ở KNOWLEDGE BASE: Un
 string at2050572, trước đoạn append. Prefix/protected hashes/policy/append đã
 kiểm riêng; checker nguyên vẹn đạt mọi đường dẫn khác khi tạm dùng KNOWLEDGE BASE,
 sau đó phục hồi exact append. Không sửa checker hoặc lịch sử KNOWLEDGE để né lỗi.
+
+KF1bF (2026-11-06): observer chỉ nhận remote khi feature current hoặc có practice;
+cleanup bỏ world trước dispose, end xoá backing rows sau khi bỏ partner. Open không
+chờ ready; begin tự chờ, epoch chặn import về sau end. Bốn ca mới đỏ trên KF1b,
+xanh sau sửa; tổng34 client/14 server, hồi quy92/38 không đổi từng tên.
+QA sau control batch phải chờ >=2 rAF + tick VÀ camera hội tụ: hai ảnh solo cần13
+callback mới đủ nhân vật/diều, không phải lỗi mesh/composition. Giữ raw diag cùng
+vị trí; so thiếu walkers/npc4 theo predicate, không theo chuỗi dump có CPU ms.
+Broker QA chạy lâu cần refresh auth trong bộ nhớ; xem bổ sung docs/KF1b_REPORT.md
+và /work/evidence/kf1bf (giữ các lần thử trước, không sửa camera/hold/kite_world).
+B5 KF1bF cuối PASS:34 assertion/8 ảnh/exit0,0 lỗi JS/tải; ảnh BASE/nhánh cùng pose,
+giờ/gió (delta0). Bãi Cấm cả hai đều walkers0/npc4.active0; diag không có lỗi mới.

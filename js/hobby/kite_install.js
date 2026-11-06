@@ -13,7 +13,7 @@ export function init(game,options={}){
   const memory={best:0,flights:0,lastKite:null},labels=KITE_SPOTS.map(s=>['<b>E</b> — Thả diều: '+s.vi,'<b>E</b> — Fly a kite: '+s.en]);
   const cityx=new URLSearchParams(globalThis.location?.search||'').get('cityx')==='1';
   let world=null,loading=null,pending=false,disposed=false,epoch=0,remote=[],items=[];
-  let feats=null,featLoading=null,practice=null;
+  let feats=null,featLoading=null,practice=null,featEpoch=0;
   const featEnabled=()=>game.v2?.getV2Enabled?.()===true;
   // The flag is resolved before the dynamic feature import or its port I/O.
   async function feature(){
@@ -23,18 +23,24 @@ export function init(game,options={}){
     featLoading=(async()=>{
       const module=await import('../v2/kite_feats.js');if(disposed||!featEnabled())return null;
       feats=module.startKiteFeats(game,{...game.kiteFeatPorts,partner(row){practice=row;composeRemote();game.kiteFeatPorts?.partner?.(row);}});
-      await feats.ready;return feats;
+      return feats;
     })();
     try{return await featLoading;}catch{return null;}finally{featLoading=null;}
   }
   const featObserver={
-    begin(spotId,kiteId){if(feats?.current())void feats.begin(spotId,kiteId);},
+    // begin owns the ready wait; a late import cannot start an ended flight.
+    begin(spotId,kiteId){
+      const token=++featEpoch;
+      void feature().then(f=>{if(!disposed&&token===featEpoch&&f?.current())void f.begin(spotId,kiteId);});
+    },
     update(dt,steer,lineInput){feats?.update(dt,steer,lineInput);},
-    end(reason){void feats?.end(reason);},
-    cleanup(){practice=null;composeRemote();return feats?.dispose();},
-    setRemote,
+    // Removing practice restores live peers before discarding this flight's rows.
+    end(reason){featEpoch++;void feats?.end(reason);remote=[];},
+    cleanup(){featEpoch++;world=null;practice=null;return feats?.dispose();},
+    get setRemote(){return feats?.current()||practice?setRemote:null;},
   };
   function composeRemote(){
+    if(disposed)return;
     if(!practice){world?.setRemote(remote);return;}
     const p=game.pState.pos,cap=[2,4,6,8][Math.max(0,Math.min(3,game.tier??0))];
     const visible=remote.filter(r=>Number.isFinite(Number(r.x))&&Number.isFinite(Number(r.z))&&Number.isFinite(Number(r.line)))
@@ -90,7 +96,7 @@ export function init(game,options={}){
       const kiteId=list.includes(params.kiteId)?params.kiteId:list.includes(last)?last:list[0];
       loading??=load().catch(e=>{loading=null;throw e;});const module=await loading;
       if(disposed||token!==epoch)return false;
-      if(featEnabled())await feature();
+      if(featEnabled())void feature();
       if(disposed||token!==epoch)return false;
       world??=await module.createKiteWorld(game,{linked,memory,featObserver});
       if(disposed||token!==epoch){world.destroy();world=null;return false;}
@@ -144,7 +150,7 @@ export function init(game,options={}){
   }
   // @endframe
   const off=addInteraction(interaction);
-  provider.destroy=()=>{disposed=true;stop('destroy');off();world?.destroy();return featObserver.cleanup();};
+  provider.destroy=()=>{disposed=true;stop('destroy');off();world?.destroy();world=null;return featObserver.cleanup();};
   game.kite=provider;
   return provider;
 }

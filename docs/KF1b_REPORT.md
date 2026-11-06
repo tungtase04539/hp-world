@@ -246,3 +246,179 @@ Các phần còn lại là QA khung mobile/diag cùng vị trí, audit herokit t
 input và lỗi lexer BASE của checker. Không thêm gate I1 hoặc yêu cầu duyệt mới.
 
 STATUS: PARTIAL: B5 còn khung bay mobile/diag khác vị trí; B6 checker lỗi lexer KNOWLEDGE BASE
+
+## KF1bF — vòng sửa F1/F2/F3 (2026-11-06)
+
+Phần này là kiểm chứng tiếp theo, không xoá kết quả PARTIAL của lượt KF1b ở trên.
+Base sửa lỗi: `d0ddc141dafdb78fae52c5e1ad9079f8b093b593` (snapshot nhập từ
+rv/KF1b = box/KF1b). Bằng chứng lượt này: `/work/evidence/kf1bf/`.
+`jobs/KF1b.md` và `APPROACH_KF1.md` không có riêng trong hộp; README của packet
+xác nhận JOB.md chép đủ job và các phần approach ràng buộc. SHA256 packet đạt,
+38/38 REQUIRES/Provides đạt trước và sau sửa.
+
+F1 chỉ sửa bridge `kite_install.js`: getter observer.setRemote trả handler khi
+feature còn current hoặc có practice; session còn lại dùng io.setRemote như base.
+Cleanup bỏ tham chiếu world trước dispose, provider.destroy bỏ tham chiếu sau
+world.destroy, composeRemote bỏ qua provider đã dispose. End loại practice (khôi
+phục hàng peer thật theo hợp đồng cũ) rồi xoá backing remote của chuyến vừa kết
+thúc. Mở lại không lấy hàng cũ trước lần poll mới.
+
+F2: open khởi tạo feature không await; feature() trả service ngay, begin() của
+service tự chờ ready như trước. Epoch của observer ngăn import về muộn mở lại
+một attempt đã kết thúc. Test dùng so.ready không bao giờ resolve vẫn mở/dừng
+được chuyến legacy. Không sửa service, physics, lease, camera, hold, kite_world,
+Activities hoặc Board host API v1.
+
+Bốn ca mới trong `tests/v2/kf1b_followup.test.mjs` đều FAIL trên base chưa sửa:
+lease đi qua world thay vì io; destroy gọi world.setRemote hai lần; mở lại có
+hàng cũ; open bị treo bởi ready. Cả bốn PASS sau sửa. Test sử dụng session thật
+và world/io port có bộ ghi, không chỉ kiểm chuỗi source.
+
+| Kiểm thử | Base sửa lỗi | Sau sửa | Bằng chứng |
+|---|---:|---:|---|
+| Bốn ca F1/F2 mới |0 pass /4 fail |4/4 pass |red-followup.tap; client-final.tap |
+| KF1b client cũ + mới |lượt cũ30/30 |34/34,0 skip |client-final.tap |
+| KF1b server cũ |lượt cũ14/14 |14/14,0 skip |server-final.tap |
+| Hồi quy client theo job |92/92 |92/92 |base-client-regressions.tap; final-client-regressions.tap |
+| Hồi quy server theo job |38/38 |38/38 |base-server-regressions.tap; final-server-regressions.tap |
+
+`regression-comparison.json` so đúng từng tên/status/order: không đổi kết quả,
+không thêm/bớt ca hồi quy. Các tệp test cũ không sửa. Các lệnh giống mục kiểm thử
+KF1b, thêm `--test-reporter=tap`; các tệp `.command` ghi đầy đủ argv/cwd.
+
+Đối chứng ảnh dùng hai hook noibo qua route read-only như shooter trước. Hộp
+không có Git ancestor noibo: bỏ đúng phần hook KF1b trong bản sao NGOÀI repo rồi
+kiểm digest độc lập từ SOURCE_HASHES.json. Chỉ dùng khi CẢ HAI khớp nguyên byte:
+
+- kite_install.js: `17a8abaa279b64f38446ee198c2394399f35b55af1d920e2519eb1f0ff8b7a10`.
+- kite_session.js: `32c947b851e1fc13cd4f362b3d49e35dc4b420a6ce3b12f22b049238f2eaade8`.
+
+`noibo-hooks.json`, `noibo-hook-hashes.json`, `browser-base-source.json` giữ source
+và provenance; năm module hobby được packet ghim và bảo vệ đều khớp digest.
+Đây là đối chứng hook noibo trên cùng cây world/renderer của snapshot được giao,
+không nhận là đã checkout được toàn bộ ancestor Git không có trong hộp.
+Shooter không còn âm thầm lấy HEAD làm BASE: buộc ref noibo hoặc JSON kèm digest.
+
+Lệnh lượt B5 đầu:
+
+```sh
+timeout 1800s node tools/qa/kf1b_shots.mjs --runner /opt/box/game-shot.mjs \
+  --out /work/evidence/kf1bf --base-hooks /work/evidence/kf1bf/noibo-hooks.json \
+  --base-hashes /work/attach/KF1b-in/SOURCE_HASHES.json
+```
+
+Bốn context tuần tự BASE-solo/solo/BASE-online/online trong một Chromium. Mỗi
+cặp cùng viewport, toạ độ/giờ/gió và input; cùng bãi Cấm cho diag. Sau setup và
+control batch, chờ >=2 requestAnimationFrame và một tick. Riêng ảnh flight còn
+chờ tâm nhân vật và diều nằm trong view liên tiếp3 frame (giới hạn90); frame
+counter trước/sau chỉ chứng minh thứ tự render, không là số đo hiệu năng.
+Ảnh baseline chỉ flight; nhánh có flight/Sổ/Album: tổng tối đa8 PNG.
+
+Lần chụp hai-frame đầu tái hiện thiếu nhân vật/diều ở CẢ hai ảnh mobile.
+`browser-attempt-1.json` và `attempt-1-*.png.gz` giữ nguyên bằng chứng. Projection
+của tâm nhân vật/diều nằm ngoài view dù mesh visible/attached. Sau khi đợi camera
+hội tụ, hai ảnh solo đều cần13 callback rAF; nhân vật, dây, diều rõ trong cả hai,
+nhánh có thêm đúng partner. Không sửa observer composition để chữa hiện tượng
+này: đây là lỗi thời điểm chụp QA sau control batch, không phải thiếu mesh.
+
+Một lần tiếp tục online bị lease kết thúc; broker cũ trả401 (`online-auth-diagnostic.json`)
+sau lượt QA dài. Đã giữ `browser-attempt-2.json`, nén PNG trước khi chạy lại phần
+online trên CHÍNH Chromium đó, giữ nguyên cặp solo đã đạt. Shooter bổ sung refresh
+qua `/v1/auth/refresh`, cùng account, tuần tự hoá refresh đang chạy và retry401 một
+lần. Credential chỉ ở bộ nhớ Node broker, không chuyển ra browser/log/evidence.
+`qa-auth-refresh.json` ghi một lần refresh thật thành công, không chứa token.
+Helper resume giữ các mode đã đạt để không cần chụp lại chúng. Cây runtime auth
+và mọi API production không đổi. Summary giữ lỗi dừng/tiếp tục lịch sử; xem
+browser-review.json để phân biệt kết quả kiểm cuối với các lần trước.
+
+Diag vẫn chạy đúng predicate của tools/diag.mjs. Riêng thông báo thiếu thực thể
+chứa cả dump stats (có CPU ms biến thiên), nên so riêng ba điều kiện thiếu bike,
+car, hoặc đồng thời walkers/npc4; không coi đổi CPU ms là predicate mới. Cả chuỗi
+lỗi nguyên gốc, stats/npc4 đầy đủ, các key và lỗi mới đều nằm trong diag-comparison.json.
+Vị trí/giờ/state/gió/precipitation của từng cặp được kiểm bằng số, sai số tối đa1e-9.
+
+Hậu kiểm lượt đầu: đủ8 ảnh rõ và34/34 assertion, nhưng summary cuối FAIL. Launcher
+còn `--shots6`, và script resume đóng authority trước phần thống kê ảnh làm một
+request qua port thất bại (`online: fetch failed`). Process ngoài trả143; không
+đổi kết quả raw này thành PASS. `attempt1-final-notes.json` ghi riêng hai nguyên
+nhân QA. Đã sửa launcher thành8 ảnh và chạy lại TRỌN BỘ bằng entrypoint chuẩn;
+authority của entrypoint chỉ dừng sau khi browser child kết thúc. Không cần sửa
+runtime để xử lý cleanup riêng của script resume.
+
+Lệnh kiểm cuối (một Chromium mới cho lượt kiểm đầy đủ, sau khi lượt trước đã
+đóng hết; không có browser chạy đồng thời, không gọi CLI diag hoặc boot khảo sát):
+
+```sh
+timeout 1800s node tools/qa/kf1b_shots.mjs --runner /opt/box/game-shot.mjs \
+  --out /work/evidence/kf1bf/final --base-hooks /work/evidence/kf1bf/noibo-hooks.json \
+  --base-hashes /work/attach/KF1b-in/SOURCE_HASHES.json
+```
+
+Phạm vi cuối chỉ5 tệp: installer, một tệp test mới, shooter, báo cáo này và append
+ngắn tại phần KF1b của KNOWLEDGE. Giữ nguyên mọi test cũ, policy/migration và các
+đường dẫn được bảo vệ. Quét cục bộ `secscan.py` kiểm path/file thường/append và
+các mẫu secret trên phần thêm:0 phát hiện. Hộp không cung cấp binary secscan của
+máy chủ nhập patch; không nhận quét cục bộ là đã chạy binary đó. Script/rule/result
+được giữ nguyên tại `secscan.py` và `secscan.json` để kiểm lại.
+
+Brand CLI base/final cùng exit1, cùng một hit kế thừa ở js/gfx/profile.js:4;
+so multiset dòng vì hai cách gom stdout/stderr khác thứ tự. Changed-file scan và
+raw append KNOWLEDGE không có hit mới. Lần đầu helper changed-brand vượt buffer
+stdout mặc định khi đọc KNOWLEDGE; đã tăng buffer và kiểm tồn tại Git riêng, lưu
+kết quả sai của helper tại changed-brand-buffer-attempt.json, rồi quét lại đạt.
+Không sửa lexer/brand checker của repo để né lỗi.
+
+Checker packet nguyên bản vẫn báo lỗi lexer KNOWLEDGE tại2050572; chạy trên
+KNOWLEDGE BASE tái hiện đúng lỗi (`knowledge-base-lexer.json`). Trước append,
+checker còn báo CREATE path existed cho shooter/report vì đây là vòng SỬA trên
+KF1b, trong khi packet viết cho tạo mới trên noibo. Yêu cầu KF1bF cho phép sửa
+đúng các tệp đó; kiểm phạm vi theo5 đường dẫn và prefix append được ghi riêng.
+Không báo checker cũ là xanh. `git diff --check` đạt.
+
+Kết quả lượt cuối: **B5 PASS**, browser exit0, summary.pass=true,34/34 assertion,
+0 pageerror/console error/request JS-GLB hỏng/GLB lỗi cuối. Không dùng script
+resume ở lượt cuối. Shooter SHA256 đúng với source đã chạy được giữ tại
+`final/shooter.sha256`. `browser-review.json` ghi PASS, hash/kích thước/nhận xét
+của đủ8 ảnh đã xem trực tiếp; ảnh cuối nằm trong `final/session/`.
+
+| PNG cuối | Kiểm trực quan |
+|---|---|
+| base-solo-flight.png |390×844: đầy đủ nhân vật, dây và diều |
+| solo-flight.png |390×844: đầy đủ nhân vật, dây, diều và một partner |
+| solo-so.png |Sổ solo7/18; Thu dây gọn nhẹ/Chọn khoảng trời thoáng đã mở |
+| solo-album.png |Album solo0/100 giữ nguyên |
+| base-online-flight.png |1366×768: đầy đủ nhân vật, dây và diều |
+| online-flight.png |1366×768: đầy đủ nhân vật, dây, diều và một partner |
+| online-so.png |Sổ online10/18, pending0, các tile feat mở; toast legacy còn hiện |
+| online-album.png |Album online0/100 giữ nguyên |
+
+Hai cặp ảnh có chênh toạ độ/giờ/gió đo được **0**. Solo cần13 callback rAF ở cả
+BASE và nhánh; online cần3 ở cả hai, đều thêm tick trước ảnh. Không dùng số này
+để kết luận hiệu năng. Player-stop dt09 và dt01 xác nhận qua G16 thật, partner
+được bỏ sau stop; Album/frames không đổi.
+
+Diag cuối đều tại `(498,2,-1440)`, giờ9.014634146341466, trời clear/gió0.1:
+
+| Context | bikes | cars | walkers | npc4.active |
+|---|---:|---:|---:|---:|
+| BASE solo |12 |1 |0 |0 |
+| Nhánh solo |12 |1 |0 |0 |
+| BASE online |12 |0 |0 |0 |
+| Nhánh online |12 |1 |0 |0 |
+
+Cả hai cặp có `newProblems:[]`. Predicate thiếu walkers/npc4 tồn tại ngay trong
+đối chứng noibo tại bãi này; không suy nguyên nhân từ BASE ở quảng trường như
+lượt cũ. Audit herokit thiếu vẫn được ghi nguyên, không dựng lại. Không sửa
+traffic/NPC/world, không claim GPU thật, FPS hay Safari; waterbfs N/A.
+
+F1/F2 xanh với bốn ca đỏ→xanh; F3 đóng lỗi ảnh B5 bằng sửa đồng bộ QA. B1/B2/B3/B4
+đạt như số liệu trên. B6 kiểm phạm vi/quét cục bộ đạt, giữ nguyên các giới hạn
+checker kế thừa và secscan máy chủ không có trong hộp đã nêu rõ.
+
+
+Manifest bảo vệ:5.924 tệp khớp blob nguyên byte;8 tệp CMD khớp sau chuyển EOL
+theo thuộc tính CRLF có sẵn. Không sửa thuộc tính hoặc các tệp này. Prefix
+KNOWLEDGE giữ nguyên2.528.470 byte, chỉ một heading KF1b; policy khớp packet.
+Chi tiết: final-integrity.json và protected-manifest.json.gz.
+
+STATUS: GO
