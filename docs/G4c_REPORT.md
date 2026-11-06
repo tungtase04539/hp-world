@@ -96,3 +96,87 @@ Brand CLI trả 1 vì token đã tồn tại tại js/gfx/profile.js:4; các dò
 - P1–P4 và red-on-base đạt trong phạm vi hai plugin/mount; P5 cuối và P6 không-regression chưa đạt vì hai gap ghi trên. `diag.mjs`/`waterbfs.mjs` N/A do không đổi entrypoint/render/world; G4c không nhận N/A cho browser bắt buộc của mình.
 
 STATUS: PARTIAL: lỗi mới boundary isolation G4a cần review của G4a/I1; helper ảnh cuối trống và thiếu QA giao diện cuối.
+
+## Fix round
+
+G4cF, 06/11/2026, Rule B một vòng. BASE hộp: `2e30fb84db01c335532735eb7561405fe7e954af` (bản phẳng rv/G4c). Checkpoint `080dc6c` lưu mã, ghi chú G4c và báo cáo nháp. Các kết quả phía trên là lịch sử; kết quả mới nằm trong `/work/evidence/g4cf/`.
+
+### Thay đổi và phạm vi
+
+1. Áp dụng đúng **một dòng** `p.startsWith('js/jobs4/food/')` cạnh `p.startsWith(g4)` trong G4a isolation. Giữ nguyên g4c_isolation và scan cấm entry/client/server nhập hai mount.
+2. `createTraDaPresentation(input)` trong `js/jobs4/food/tra_da.js` dùng cùng ports với G4b. Adapter tạo bản look riêng cho hai trạm pha/rót, giữ JSON nguồn bất biến; thêm mặt inox, thân gỗ, tường gạch, kệ, ấm bên trái và thùng đá mở bên phải với **chín viên rời**. Ly chuẩn đứng độc lập ở giữa trên đĩa lót. Camera nhìn xuống 48°, fit mặt thao tác 0,82 × 0,62 m. Ba batch dùng đúng palette/material của bếp; budget cộng toàn bộ mesh và giữ room/actor reserve, cleanup sở hữu cả quầy. I1 dùng factory này rồi tiêm presentation vào `mountTraDa` qua cổng cũ.
+3. Nút trà active và Bỏ ca dùng `#13263a` / `#f2f6fa`: **14,156:1**; disabled xám là trạng thái disabled thật, 4,849:1. PC đặt Đáp sát rail trả lời. Đáp đưa focus tới lựa chọn đầu tiên, không tự chọn hoặc phát log. Mount giữ câu đang focus qua lần HUD dựng lại và trả focus về root sau khi chọn, để tiếp tục bằng phím.
+4. Bếp dùng **2×2 cố định**: Lửa nhỏ / Lửa to, hàng sau Nhấc bếp, cả thứ tự nhìn và DOM. Nút 56×48 px, cách nhau 8 px; giữ thứ tự khi chuyển bên cho tay trái. Nhãn Lửa nhỏ/vừa/to (có tiếng Anh) đi cùng glyph, gồm portrait.
+5. Shooter chờ stylesheet và transition UI3 hữu hạn, kiểm contrast, thứ tự cụm, D5 rectangles/overlap, vùng 3D không trống, greyscale/reduced-motion, và click Đáp qua DOM thật. Chụp từng lượt trước cleanup; giữ mount cuối sống cho helper. `--review-file` tùy chọn cho tác tử xem PNG trong chính phiên đang mở; mặc định CLI chạy thẳng, không hỏi người dùng.
+
+Chỉ sửa 9 tệp trong scope G4cF; không sửa G4b, shared rules/fixtures/tuning, G0/G2/G14, boot/client/server, Activities tabs, chess API hoặc fishing/kite hold split. KNOWLEDGE chỉ nối thêm ghi chú trong mục G4c hiện có. `scope-final.json` kiểm cả tệp mới, dòng ngoại lệ G4a và các nguồn bất biến. Checker allowlist gốc báo EXISTING/OUTSIDE vì chỉ biết vòng tạo tệp G4c; giữ nguyên log đó, dùng scope G4cF do đề bài mới cấp, không sửa checker/ALLOWLIST.
+
+### Kiểm thử
+
+Đã đọc primer trước. Spec gốc có ở `/work/attach/G4c-in/{JOB,APPROACH_G4,CONTRACT}.md`; không có `jobs/G4c.md` hoặc `APPROACH_G4.md` tại gốc repo. Verify attach **78/78**, REQUIRES **21/21**, final REQUIRES + Provides **26/26** đạt. Ref `noibo` không có: lưu exit128 và dùng BASE hộp cho đối chiếu, không nhận lỗi ref là PASS.
+
+| Kiểm tra | BASE | Candidate |
+|---|---|---|
+| G4a/G4b/G4c tập trung | G4a isolation đỏ đã xác nhận | **94/94 đạt**, exit0 |
+| Full v2 | 921: 904 đạt / 4 lỗi / 13 skip | **933: 917 đạt / 3 lỗi / 13 skip**, exit1 |
+| Full server, serial-Wasm | 1600: 1582 đạt / 2 lỗi / 16 skip, exit1 | **1600: 1581 đạt / 3 lỗi / 16 skip**, exit1 |
+
+Lệnh và stdout/stderr + exit nằm trong `focused-final.*`, `baseline-v2.*`, `final-v2.*`, `baseline-server.*`, `final-server.*`. Lệnh v2 dùng `node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/v2/*.test.mjs`; tập trung thay glob bằng `g4a_*`, `g4b_*`, `g4c_*`. Server dùng `npm --prefix server test` với `NODE_OPTIONS=--import=/work/evidence/g4cf/wasm-serial.mjs` cho cả hai lượt đối chiếu.
+
+`suite-comparison.json` so tên và toàn assertion (chỉ bỏ thời lượng ở tiêu đề): G4a isolation được giải quyết; đúng ba lỗi v2 còn lại **inherited_identical**, không có new_failure hoặc changed_assertion:
+
+- G3c stage rectangles: portrait gauges, four bracket labels, predictor and controls never overlap.
+- migration 220: public, twice, prefix isolation, origins, constraints, cascade and RLS.
+- migration 220: game, twice, prefix isolation, origins, constraints, cascade and RLS.
+
+Native server lần đầu bị khóa `mutex.cc` trong core_session; log và việc SIGTERM giữ ở `baseline-server-native.*`. Retry chỉ dùng preload QA Wasm tuần tự/eager/giữ code đã ghi trong KNOWLEDGE, không sửa test, ngưỡng hoặc production flags. Đã so 1.073 nguồn server/shared/content/harness: không khác ngoài CRLF của tám script ops vốn có, git diff bằng rỗng (`server-baseline-source-check.json`). Hai lỗi nền server khớp cả tên và assertion:
+
+- `F2: OPS1 catalog stays byte-identical and unknown kinds fold to ops`.
+- `/probe answers PING, closes on anything else, enforces the per-socket limits`.
+
+Candidate có thêm `LD-LIFE2 HTTP with two connected clients: authenticated market, nearby kite and private stamps`: tại `server/test/life2_http.test.js:26`, lệnh thả diều trả **409 thay vì 200**; BASE full suite đạt bài này. Chạy riêng lại đúng test, giữ nguyên mã và preload: `cd server && NODE_OPTIONS=--import=/work/evidence/g4cf/wasm-serial.mjs node --test --test-concurrency=1 test/life2_http.test.js` → **1/1 đạt, exit0** (`life2-focused-candidate.*`). Chưa xác định nguyên nhân 409 từ log hiện có. Giữ chênh lệch trong `suite-comparison.json.server.newFailures`; rerun riêng được báo riêng, không thay kết quả full suite. Cổng server không-regression vì vậy còn **PARTIAL**; không sửa LIFE2/fishing/kite ngoài phạm vi.
+
+Tệp regression mới có **ba test**; chín test G4b được đăng ký thêm khi dùng helper DOM có sẵn. Đối chứng đúng tệp test cuối overlay lên snapshot BASE 17.498.594 byte: 9 đạt / **3 assertion lỗi đúng đích**, exit1 (`red-final.*`, `red-final-manifest.json`). Không nhận lần snapshot thiếu jobs3.js là đỏ hợp lệ; giữ riêng `red-snapshot-incomplete.*`. Sau sửa, test mới và toàn bộ tập trung xanh. Có thêm đỏ/xanh cho room reserve và focus qua update/chọn đáp án; fixture, task, scoring không đổi.
+
+### P5 — một phiên Chromium
+
+Lệnh mở phiên: `node tools/qa/g4c_shots.mjs --out /work/evidence/g4cf --helper /opt/box/game-shot.mjs --review-file /work/evidence/g4cf/capture-review`. Lần đầu dừng do lấy contrast giữa transition màu UI3 600 ms; `attempts/01/transition.json` tái hiện ngày→đêm, rồi xác nhận 14,156:1 khi kết thúc. Không sửa G4b hoặc nới ngưỡng. Tiếp tục bằng cùng lệnh thêm `--resume /work/evidence/g4cf/browser-session.json`; **CLI resume exit0, helper exit0**, `browser.json.pass=true`, **browserSessions=1**. Chromium 156.0.8078.73; WebGL2, GPU thực SwiftShader, `__hp.tier=0`, clear/time21. Full suites và phiên G4c chạy tuần tự.
+
+**10 PNG trực tiếp + 2 contact sheets**, cả hai nghề ở 1280×720, 390×844, 844×390; thêm portrait greyscale/reduced và landscape tay trái/reduced. Đã xem contact sheets và các ảnh gốc ở ba kích thước (`visual-review.md`). Mọi ảnh đều sau sửa production cuối. Vùng trống màu nền của quầy trà hiện khoảng 29,4% PC / 38,7% portrait / 45,0% landscape; đây là số hiện tại trong hộp, không so pixel/perf với ảnh GPU cũ không có ở đây.
+
+**18/18** lượt D5 rail/gauge/work projection + rectangle/overlap + target + contrast + budget đạt; 18 log UI đúng fixture, score G0 **1,25**, replay bằng nhau, task bất biến. Đáp thật đưa focus tới reply, qua update vẫn giữ focus và không tự sinh event. **18/18 cleanup**: HUD/object/geometry/program bằng 0, texture1 đúng cache DFG của renderer đã warm, không phải leak mount. Không dùng timing/FPS SwiftShader để chứng nhận GPU/perf.
+
+| Nghề | Calls T3/T2/T2M/T1/T0 | Triangles T3/T2/T2M/T1/T0 |
+|---|---|---|
+| phu_bep | 6/6/6/6/5 | 2660/2660/2520/1900/1138 |
+| tra_da | 4/4/4/4/4 | 1684/1684/1332/1012/864 |
+
+Danh sách PNG cuối, tương đối với `/work/evidence/g4cf/`:
+
+```text
+shots/phu_bep-T1-1280x720.png
+shots/phu_bep-T1-390x844.png
+shots/phu_bep-T1-844x390.png
+shots/phu_bep-T0-390x844-grey-reduced.png
+shots/phu_bep-T1-844x390-left-reduced.png
+shots/tra_da-T1-1280x720.png
+shots/tra_da-T1-390x844.png
+shots/tra_da-T1-844x390.png
+shots/tra_da-T0-390x844-grey-reduced.png
+shots/tra_da-T1-844x390-left-reduced.png
+shots/contact-phu_bep.png
+shots/contact-tra_da.png
+helper/g4c/01.png
+```
+
+Các JSON rectangle/diagnostic, 18 log canonical, helper summary và danh sách tệp đầy đủ ở `browser-file-list.txt`, `browser.json`, `shots/*.json`, `log-*.json`, `helper/g4c/summary.json`. Helper chụp khi stage còn sống, PNG **không trống** (std79,7;442 màu), không pageerror/console error/request hỏng.
+
+**Giới hạn PNG phụ của helper:** client Playwright mở helper giữ viewport960×540 trong khi client CDP chốt preview390×844, làm riêng ảnh phụ cuối giãn canvas; mười ảnh ma trận trực tiếp đúng tỷ lệ và là bằng chứng hình ảnh. Đã giữ ảnh thô, ghi `helper-viewport-note.json`, và chỉnh cuối **chỉ trong shooter** để launch/final preview dùng chung `helperViewport=960×540`. Chỉnh này qua syntax/diff check, dùng kích thước 960×540 vốn đã được render/layout/replay trong ma trận profile; chưa có ảnh helper mới sau chỉnh này vì phiên Chromium duy nhất đã đóng. Không sửa ảnh thô hoặc mở phiên thứ hai. Không có sửa production nào sau bộ ảnh đạt.
+
+### Bàn giao và cổng cuối
+
+G4a hunk đã áp dụng; G4b và external-import scan G4c giữ nguyên. I1 nhận factory presentation trà cùng hai mount/clock/emit/task cũ; không có wiring game/G2 mới trong vòng này. Global brand CLI vẫn exit1 vì `js/gfx/profile.js:4` vốn có; scan toàn bộ bảy tệp mã thay đổi và dòng tài liệu nối thêm không có brand/emoji/SVG text (`source-scan-final.json`). Audit scope chín tệp và `git diff --check` đạt. Không cài phụ thuộc, thêm asset, gọi tác tử con, sửa tệp cấm, push hoặc deploy.
+
+P1–P4 và P5 ma trận production đạt; v2 không regression đạt. Full server có một chênh lệch LIFE2 như trên; cần chủ sở hữu server xác định lỗi HTTP 409 trước khi đóng cổng P6. Ảnh helper phụ cần kiểm lại sau chỉnh đồng bộ viewport ở lần QA được cấp tiếp theo. Bằng chứng ngoài repo ở `/work/evidence/g4cf/`, có snapshot đỏ giới hạn, log mọi lần lỗi, `self_review.md` và `final-manifest.json`; không dùng skip làm PASS. Mã production giữ nguyên từ mười ảnh ma trận đã đạt.
+
+STATUS: PARTIAL: full server thêm lỗi LIFE2 HTTP 409 (rerun riêng đạt); chưa có ảnh helper mới sau chỉnh tỷ lệ viewport.

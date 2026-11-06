@@ -65,6 +65,7 @@ export function mountFoodControls({root,task,catalog,presentation,clock,emit,onE
  function button(id){
   const s=current();if(!s)return;
   const st=state.runtime.orders[s.orderId];
+  if(jobId==='tra_da'&&id==='R1'&&s.op==='reply'){root.querySelector?.('[data-food-reply]')?.focus?.();return;}
   if(id==='R1'){primary(s,s.op==='cook'?'lift':s.op==='ice'?'finish':'primary');return;}
   if(jobId==='phu_bep'){
    if(p.npcHelpers&&st.index===0&&(s.op==='scrub'||s.op==='prepare'))send(s,'assign',id==='R2'?1:2);
@@ -141,10 +142,11 @@ export function mountFoodControls({root,task,catalog,presentation,clock,emit,onE
  }
  function render(){
   if(dead)return;const time=clock.now();if(!Number.isFinite(time)||time<now)return;now=time;advanceSelection();
+  const replyFocus=root.contains?.(doc.activeElement)?doc.activeElement?.dataset?.foodReply:null;
   const s=current(),o=byOrder.get(selected),st=state.runtime.orders[selected];station=station||s?.stationId||o.stationIds.at(-1);
   const enabled=!!s&&station===s.stationId&&time>=s.visibleAtMs+p.reactionFloorMs&&time>=st.readyAtMs&&time<=s.deadlineMs+st.delayMs;
   const title=s?labels[s.op]?.[lang==='en'?1:0]||s.op:lang==='en'?'Finished':'Xong';
-  const controls=[{id:'work',kind:'work',label:title,enabled:enabled&&s?.op!=='reply'},{id:'R1',kind:'btn',label:s?.op==='cook'?(st.burnt?'Làm lại':'Nhấc bếp'):({scrub:'Rửa',prepare:'Sơ chế',leaf:'Nhặt',ingredient:'Thêm',cut:st.cutAtMs===null?'Thái':'Thái lại',plate:'Bày',bell:'Chuông',tray:'Khay',table:'Bàn '+o.seat,serve:'Đưa',prep_done:'Xong',brew:'Ủ trà',pour:st.spilled?'Làm lại':'Rót',ice:'Chốt đá',collect:'Thu',reply:'Đáp'})[s?.op]||title,enabled:enabled&&s?.op!=='reply'}];
+  const controls=[{id:'work',kind:'work',label:title,enabled:enabled&&s?.op!=='reply'},{id:'R1',kind:'btn',label:s?.op==='cook'?(st.burnt?'Làm lại':'Nhấc bếp'):({scrub:'Rửa',prepare:'Sơ chế',leaf:'Nhặt',ingredient:'Thêm',cut:st.cutAtMs===null?'Thái':'Thái lại',plate:'Bày',bell:'Chuông',tray:'Khay',table:'Bàn '+o.seat,serve:'Đưa',prep_done:'Xong',brew:'Ủ trà',pour:st.spilled?'Làm lại':'Rót',ice:'Chốt đá',collect:'Thu',reply:'Đáp'})[s?.op]||title,enabled}];
   if(jobId==='phu_bep'){
    controls.push({id:'tabs',kind:'tabs',label:'Trạm bếp',enabled:true});
    if(p.npcHelpers&&st.index===0){controls.push({id:'R2',kind:'btn',label:'Phụ 1',enabled:enabled&&!(state.runtime.helpers?.[1]>time)},{id:'R3',kind:'btn',label:'Phụ 2',enabled:enabled&&!(state.runtime.helpers?.[2]>time)});}
@@ -182,8 +184,13 @@ export function mountFoodControls({root,task,catalog,presentation,clock,emit,onE
   hintText=hint;paintHint();
   for(const ticket of root.querySelectorAll?.('[data-order-id]')||[]){ticket.setAttribute('tabindex','0');ticket.setAttribute('role','button');ticket.setAttribute('aria-label','Bàn '+byOrder.get(ticket.dataset.orderId)?.seat);}
   if(jobId==='tra_da'&&s?.op==='reply'){
-   const box=root.querySelector?.('.food-gauges');if(box){box.classList.add('food-tea-replies');box.replaceChildren();for(const [index,r]of s.replies.entries()){const b=doc.createElement('button');b.type='button';b.className='food-reply';b.dataset.foodReply=r.id;b.textContent=(index+1)+'. '+word(r.text);b.disabled=!enabled;b.setAttribute('aria-label',word(r.text));box.append(b);}}
+   const box=root.querySelector?.('.food-gauges');if(box){box.classList.add('food-tea-replies');box.replaceChildren();for(const [index,r]of s.replies.entries()){const b=doc.createElement('button');b.type='button';b.className='food-reply';b.dataset.foodReply=r.id;b.textContent=(index+1)+'. '+word(r.text);b.disabled=!enabled;b.setAttribute('aria-label',word(r.text));box.append(b);if(r.id===replyFocus&&!b.disabled)b.focus?.();}}
   }else root.querySelector?.('.food-gauges')?.classList.remove('food-tea-replies');
+  if(jobId==='phu_bep'&&station==='bep_nau'){
+   const icons=root.querySelector?.('.food-gauge-icons');if(icons){const label=doc.createElement('span');label.className='food-heat-label';label.textContent=(lang==='en'?['Low heat','Medium heat','High heat']:['Lửa nhỏ','Lửa vừa','Lửa to'])[Math.max(0,p.heatLevels.indexOf(st.heat||p.heatLevels[1]))];icons.append(label);}
+   const order=['R3','R2','R1'].map(id=>root.querySelector?.('[data-food-control="'+id+'"]')),current=[...root.querySelectorAll?.('.food-control')||[]];
+   if(order.every(Boolean)&&order.some((node,i)=>node!==current[i])){const focus=doc.activeElement;for(const node of order)node.parentNode.append(node);if(order.includes(focus))focus.focus?.();}
+  }
   if(jobId==='phu_bep'&&station==='bep_nau'&&p.burners>1){const group=root.querySelector?.('[data-gauge-id="doneness"]');if(group){const hobs=doc.createElement('span');hobs.className='food-hobs';for(const c of task.orders.map(o=>liveCook(o.id,time)).filter(c=>c?.active)){const row=doc.createElement('span');row.className='food-hob';row.textContent='Bếp '+c.hob+' · '+c.word;hobs.append(row);}group.append(hobs);}}
  }
  function paintHint(){const hintNode=root.querySelector?.('.food-hint');if(hintNode){hintNode.textContent=hintText.slice(0,40);hintNode.setAttribute('aria-label',hintText);}}
@@ -195,7 +202,7 @@ export function mountFoodControls({root,task,catalog,presentation,clock,emit,onE
   if(restoreFocus&&oldFocus&&oldFocus!==root)oldFocus.focus?.({preventScroll:true});
  }
  listen(root,'food-action',onIntent);listen(root,'keydown',onKeyDown);listen(root,'keyup',onKeyUp);listen(win,'blur',cancelAll);
- listen(root,'click',e=>{if(dead)return;const reply=e.target?.closest?.('[data-food-reply]');if(reply){const s=current();if(s?.op==='reply')send(s,'reply',reply.dataset.foodReply);return;}const ticket=e.target?.closest?.('[data-order-id]');if(ticket)select(ticket.dataset.orderId);});
+ listen(root,'click',e=>{if(dead)return;const reply=e.target?.closest?.('[data-food-reply]');if(reply){const s=current();if(s?.op==='reply'&&send(s,'reply',reply.dataset.foodReply))root.focus?.({preventScroll:true});return;}const ticket=e.target?.closest?.('[data-order-id]');if(ticket)select(ticket.dataset.orderId);});
  advanceSelection();render();root.focus?.({preventScroll:true});return Object.freeze({update,dispose});
 }
 Object.freeze(mountFoodControls);

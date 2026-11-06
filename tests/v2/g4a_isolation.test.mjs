@@ -8,7 +8,7 @@ function files(dir){return readdirSync(new URL(dir,root),{withFileTypes:true}).f
 
 test('G4a flag-off has no imports from existing client/server/entry paths',()=>{
  for(const p of [...files('js/'),...files('server/src/'),'index.html']){
-  if(p.startsWith(g4)||!/\.(?:js|mjs|html)$/.test(p))continue;
+  if(p.startsWith(g4)||p.startsWith('js/jobs4/food/')||!/\.(?:js|mjs|html)$/.test(p))continue;
   const text=readFileSync(new URL(p,root),'utf8');
   assert.doesNotMatch(text,/(?:import\s*(?:\([^)]*|[^;\n]*)|export[^;\n]*from\s*)['"][^'"]*(?:jobs\/food\/|jobs_food\.json|G4_FOOD_CONTRACTS)/,p);
  }

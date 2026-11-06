@@ -18,6 +18,23 @@
   outline:3px solid currentColor; outline-offset:-4px;
 }
 .food-frame[data-food-job="tra_da"] .food-reply:disabled { opacity:.65; cursor:default; }
+.food-frame[data-food-job="tra_da"] .food-control,
+.food-frame[data-food-job="tra_da"] .food-leave {
+  background:#13263a; color:#f2f6fa; border-color:#f2f6fa;
+  border-radius:12px;
+}
+.food-frame[data-food-job="tra_da"] .food-control:disabled,
+.food-frame[data-food-job="tra_da"] .food-leave:disabled {
+  background:#d2d5d8; color:#505960; border-color:#87919a; opacity:1; cursor:default;
+}
+/* Beside the reply rail, in the gap between the work and gauge columns. */
+.food-frame[data-layout="pc"][data-food-job="tra_da"][data-food-phase="reply"] .food-control {
+  left:auto !important; right:calc(15.625% + 8px); top:36.1111% !important;
+  width:44px !important; height:56px !important;
+}
+.food-frame[data-layout="pc"][data-hand="left"][data-food-job="tra_da"][data-food-phase="reply"] .food-control {
+  left:calc(15.625% + 8px) !important; right:auto;
+}
 .food-frame[data-food-job="tra_da"] .food-hint { overflow:hidden; white-space:nowrap; }
 .food-frame[data-food-job="tra_da"][data-food-phase="collect"] .food-control {
   box-shadow:inset 0 -4px 0 currentColor;

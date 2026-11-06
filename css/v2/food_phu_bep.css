@@ -12,8 +12,40 @@
 .food-frame[data-layout="port"][data-food-job="phu_bep"] .food-gauge {
   flex:1 1 0; gap:2px 4px;
 }
-.food-frame[data-layout="port"][data-food-job="phu_bep"] .food-gauge-icons { display:none; }
+.food-frame[data-food-job="phu_bep"] .food-gauge-icons { align-items:center; }
+.food-frame[data-food-job="phu_bep"] .food-heat-label { font-size:11px; white-space:nowrap; }
+.food-frame[data-layout="port"][data-food-job="phu_bep"] .food-gauge-icons { gap:1px; }
+.food-frame[data-layout="port"][data-food-job="phu_bep"] .food-gauge-icons .food-glyph {
+  width:12px; height:12px; flex-basis:12px;
+}
+.food-frame[data-layout="port"][data-food-job="phu_bep"] .food-heat-label { font-size:10px; line-height:12px; }
 .food-frame[data-layout="port"][data-food-job="phu_bep"] .food-hobs { flex-direction:row; gap:6px; }
 .food-frame[data-layout="port"][data-food-job="phu_bep"] .food-hob {
   font-size:10px; line-height:12px; border:0; padding:0; white-space:nowrap;
+}
+/* Fixed 2 by 2: low / high, then lift. Same order for both hands and all layouts. */
+.food-frame[data-food-job="phu_bep"][data-food-phase="cook"] {
+  --food-heat-x:calc(100% - 152px); --food-heat-y:76.1111%;
+}
+.food-frame[data-layout="pc"][data-hand="left"][data-food-job="phu_bep"][data-food-phase="cook"] {
+  --food-heat-x:32px;
+}
+.food-frame[data-layout="port"][data-food-job="phu_bep"][data-food-phase="cook"] {
+  --food-heat-x:calc(50% - 60px); --food-heat-y:78.90995%;
+}
+.food-frame[data-layout="land"][data-food-job="phu_bep"][data-food-phase="cook"] {
+  --food-heat-x:calc(100% - 132px); --food-heat-y:25.641%;
+}
+.food-frame[data-layout="land"][data-hand="left"][data-food-job="phu_bep"][data-food-phase="cook"] {
+  --food-heat-x:12px;
+}
+.food-frame[data-food-job="phu_bep"][data-food-phase="cook"] .food-control {
+  left:var(--food-heat-x) !important; top:var(--food-heat-y) !important;
+  width:56px !important; height:48px !important; border-radius:12px;
+}
+.food-frame[data-food-job="phu_bep"][data-food-phase="cook"] [data-food-control="R2"] {
+  left:calc(var(--food-heat-x) + 64px) !important;
+}
+.food-frame[data-food-job="phu_bep"][data-food-phase="cook"] [data-food-control="R1"] {
+  top:calc(var(--food-heat-y) + 56px) !important;
 }
