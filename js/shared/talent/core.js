@@ -26,12 +26,14 @@ export const chapterTitles={
  5:{vi:'Bát hàng đầu tiên',en:'Your first sale'},
  6:{vi:'Một vòng phố Cảng',en:'A loop around Phố Cảng'}
 };
-export function unlocked(milestones){return BRANCHES.filter(b=>milestones.includes('talent.trial.chosen:'+b)||Object.entries(STORY_BRANCHES).some(([m,bs])=>milestones.includes(m)&&bs.includes(b)));}
+export const v2ChapterMilestone=n=>Number.isInteger(n)&&n>=0&&n<=6?`v2.chapter.${n}.done`:null;
+export const chapterDone=(milestones,n)=>Array.isArray(milestones)&&Number.isInteger(n)&&n>=0&&n<=6&&(milestones.includes(`story.${n}.3.claimed`)||milestones.includes(v2ChapterMilestone(n)));
+export function unlocked(milestones){return BRANCHES.filter(b=>milestones.includes('talent.trial.chosen:'+b)||chapterDone(milestones,branchChapter(b)));}
 export function validateAllocation(nodes,owned,snapshot){
  if(!Array.isArray(owned)||owned.length>40||new Set(owned).size!==owned.length)throw Error('bad_payload');
  let spent=0;
  for(const id of owned){const n=nodes.find(n=>n.id===id);if(!n)throw Error('bad_payload');
-  if(!snapshot.unlockedBranches.includes(n.branchId)||n.tier>1&&!snapshot.milestones.includes(`story.${[0,2,3,4,6][n.tier-1]}.3.claimed`))throw Error('story_required');
+  if(!snapshot.unlockedBranches.includes(n.branchId)||n.tier>1&&!chapterDone(snapshot.milestones,[0,2,3,4,6][n.tier-1]))throw Error('story_required');
   if(snapshot.level<n.minLevel||n.requires.some(r=>!owned.includes(r)))throw Error('not_eligible');spent+=n.cost;
  }
  if(spent>snapshot.earnedPoints)throw Error('insufficient_points');return spent;
@@ -42,11 +44,11 @@ export function splitDays(from,to){const out=[];while(from<to){const day=vnDay(f
 export function baseXp(seconds){return seconds/12;}
 export function xpUnits(milliseconds){return milliseconds*5;}
 export const masteryFor=xp=>Math.max(0,Math.floor((xp-17200)/3000));
-export function groupBonusPct(members,accountId,{fullRoles=false,startedAt=0}={}){
+export function groupBonusPct(members,accountId,{fullRoles=false,startedAt=0,roles=BRANCHES}={}){
  const real=[...new Map(members.filter(m=>!m.npc&&m.verified===true).map(m=>[m.accountId,m])).values()];
  const self=real.find(m=>m.accountId===accountId);if(!self||real.length<2)return 0;
  const guild=real.some(m=>m.accountId!==accountId&&self.clubId&&m.clubId===self.clubId&&m.clubJoinedAt<=startedAt&&self.clubJoinedAt<=startedAt);
- const complete=fullRoles&&real.length===4&&new Set(real.map(m=>m.roleId)).size===4&&real.every(m=>BRANCHES.includes(m.roleId));
+ const complete=fullRoles&&real.length===4&&new Set(real.map(m=>m.roleId)).size===4&&real.every(m=>roles.includes(m.roleId));
  return Math.min(100,([0,0,20,35,50][Math.min(4,real.length)])+(guild?25:0)+(complete?25:0));
 }
 
