@@ -1,0 +1,31 @@
+## I1c
+
+Ghép client nội bộ qua singleton của registry; factory `createV2Registry()` vẫn thuần. `init(gameCtx)` trả đồng bộ và chỉ import boot khi bật v2, scene/camera là Three thật và có renderer. `whenV2Ready(gameCtx)` đợi cài ports/modules, không đợi người chơi chọn xuất thân. Mỗi ctx có một promise; lỗi nêu tên input, ctx đã dispose từ chối readiness. Bản public chưa được phép bật v2.
+
+`createI1Content()` giữ một promise cho mỗi JSON trong phiên, kể cả lỗi. Mỗi request catalog có hạn30 giây và bị abort cùng phiên; hạn này tách khỏi hạn5 giây của request lệnh/token. Preflight dùng validator G0/G9, kế hoạch bus/ferry G15, schedule NPC G12, catalog Sổ G16 và converter story G18 trước khi I1 tạo wallet/world/DOM. Các seam fetch của NPC, story, Sổ và loadTables của world dùng cùng cache. R2 dùng `createWorldBootstrap({loadTables})`, wrapper tương đương world.js:188–189; world.js không đổi.
+
+`createI1Solo({game,registry,tables,storage,now})` giữ nguyên instance G20 khi storage bị chặn. `I1_SOLO_FEATURES` đóng băng các tên views nhận: wallet, home, fleet, shop4, passive, needs, npc, origin, world. Sổ tự đăng ký `so` qua registry được truyền vào; I1f mới thêm jobs/tour. Các adapter trả về chính facade đã được registry đăng ký và đóng băng.
+
+Shop và fleet nhận cùng G11 passive. Adapter credit đổi `credit(amount,key)` thành G20 `credit(key,amount,'till_collect')`, kiểm tra kết quả và ném lỗi trong tx đồng bộ để rollback. Home đăng ký nguồn chi phí `home` thật của G7F vào needs. Migration/pending-wallet bridge G20 được giữ nguyên. Fleet không có passive port giữ hành vi cũ; với port, G9 tính delta và G11 giữ till/earned chung. Save fleet cũ có till hoặc earnedPassive khác 0 bị từ chối bằng `fleet_legacy_till_reset_required`; không chuyển tiền cũ vào hệ mới.
+
+Nếu gặp lỗi save fleet này, giữ bản sao localStorage trước khi thử nghiệm; save G20 là hp3d.v2.solo.v1. Reset thử nội bộ bằng hồ sơ trình duyệt mới có storage trống rồi tải lại trang để G20 khởi tạo phiên mới. Hồ sơ mới bắt đầu lại tiến độ solo; không tự động reset hoặc sửa số dư của hồ sơ cũ.
+
+`createI1ClientPorts(game,options)` theo pattern createSession/resolveServer có thật của origin. Mỗi request lấy access token mới, giữ account ban đầu, abort khi đổi account/dispose và có timeout 5 giây bao gồm token refresh. DTO là `{ok,data,error,status}`; không có kho auth thứ hai hay private net.qFetch. `needs()` dùng POST /v1/v2/needs với action state. `worldBuy(kind,body)` giữ toàn bộ G9 reply để G5e reconcile; không dùng DTO trình bày G15 đã bỏ trường vehicle/fuel.
+
+World nhận đúng các ports buy, solo:{store,wallet}, fuel, emit, uiState, notify, view. Pump/HUD dùng một fuelTank G5e; tìm station thật qua purchaseEligibility và vehicle hiện đang được chọn. Chỉ world buy gọi fuel transaction; không cấp nhiên liệu lạc quan hoặc trừ thêm tiền. Kit G5b đăng ký qua registerVehicleTemplate và spawnApproved thật; giữ hook bump/disposer. Transit do G15 tạo một lần. Chưa có movement authority cho hành khách bus/ferry: producer vẫn từ chối chế độ đó.
+
+NPC80 do npcs.js tạo sau render đầu qua npc80Options; boot không gọi startNpc80. Registry công bố options đồng bộ trong nhánh đã bật, trước khi import boot hoàn tất; fetch chờ boot và boot cập nhật cùng object đó để producer nhận đúng cache/store. Dispose/lỗi trả descriptor options ban đầu. Dot3q giữ lifecycle origin/picker. Sổ nhận store/content/http/signal hiện có và giữ một đường hp-photo-shot. G23 nhận state lot thật của shop và phát station qua hp3d:v2:station; `client.subscribeStations(fn)` và `client.updateShopState(state)` là điểm nối cho I1d/I1f. Public occupancy feed của các chủ khác chưa có ở producer; không suy diễn chủ khác từ dữ liệu thiếu.
+
+Needs HUD dùng state solo hoặc phản hồi HTTP thật. I1 polling 1 Hz, có chặn request chồng nhau; G16 giữ nguyên vòng proximity 500 ms của producer. Pagehide, hp-game-teardown hoặc thay account dừng các producer và request; reconnect cùng account refresh qua net.social enabled. Sau đổi mode/account cần tải lại trang để có context và registry mới; context cũ từ chối readiness. Không nối lại bằng một hook start hay patch fetch/net toàn cục.
+
+Các context chưa nối đủ: needs lấy cờ bench `pState.sit` thật, nhưng chưa có quan sát speed/lastActive cho running/idle. Shop dùng seam `game.shop4Geometry` mà view G8 đã tiêu thụ, song host chưa công bố provider; sidewalk=false/frontDoors=[] giữ flow placement từ chối an toàn. Đây là các mục còn lại, không được suy từ test fixture thành flow host đã hoàn tất.
+
+QA: `tools/qa/i1_offgraph.mjs` duyệt import bằng AST từ index.html, chỉ bỏ exact gated edges được chứng minh; import tính toán không biết được coi là reachable. Guard clientV2 của home chưa nằm cùng function với import; các import động apps/landmark chưa phân giải được làm proof fail closed. Không loại cả thư mục v2 hoặc chuỗi static shop_sim.
+
+`tools/qa/i1c_boot.mjs --base /work/base-I1c --out /work/evidence/i1c/browser` sở hữu một CPU Chromium, context tuần tự. Diag/tour không sửa; loader chỉ thay launch.mjs bằng adapter CDP, close chỉ gỡ hook của adapter. Lưu response hash, request/WS bytes, listener/timer/rAF census, projection, heap thô và sidecar cho ảnh tour. Heap là thông tin; không chứng nhận GPU/FPS.
+
+Adapter QA bấm Start của picker xuất thân và Đóng của `#v2-story-scene` qua UI thật trước tour, giữ ảnh trước/sau. Owner đo readiness trước bước này để chứng minh readiness không đợi hội thoại. Tour exit0 khi ảnh còn overlay không đủ chứng nhận world; phải xem ảnh thực tế. Các lượt thử lỗi và ownership handoff `--attach`/`--resume` được giữ trong evidence, dùng cùng Chromium PID.
+
+Các cổng chưa thể xóa bằng thay đổi I1c: createSession có listener storage ẩn không có disposer; registry template xe không có unregister; strict off proof gặp guard home, import động và target registry vốn đã được fetch qua import static của home. I1a chưa có trong BASE nên test online fuel ở I1c là contract bridge có authority solo thật; full online boot thuộc I1e.
+
+R3 áp dụng: không sửa npcs.js/main.js/dot3q.js; missing-content cần đối chiếu tác động producer với BASE, không gọi toàn trang là bất động. Hạng mục phát hành V2GATE phải được orchestrator ghi vào BACKLOG và release checklist: không public build nào được honour ?v2=1 trước khi synchronous content gate qua các producer được merge.

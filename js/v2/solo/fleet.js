@@ -1,10 +1,11 @@
 import {assertSoloStore} from '../../shared/v2/index.js';
 import {freezeData} from '../../shared/v2/econ.js';
 import {initialFleet, accrueFleet, applyFleet, fleetView, validateFleetIntent} from '../../shared/v2/fleet.js';
+import {vnDay} from '../../shared/v2/clock.js';
 
 // G20/G11: all feature keys use fleet.; wallet mutations use the injected G20
 // wallet in this SAME SoloStore transaction. No legacy or economy_* save fork.
-export function createSoloFleet({store, wallet, tables, now = Date.now, transportLevel = () => 0}) {
+export function createSoloFleet({store, wallet, tables, now = Date.now, transportLevel = () => 0, passive = null}) {
   if (assertSoloStore(store) !== true || !wallet?.debit || !wallet?.credit || !wallet?.balance) throw new TypeError('invalid_solo_fleet');
   tables = freezeData(structuredClone(tables));
   const abort = result => { throw Object.assign(new Error(result.code), {result}); };
@@ -13,10 +14,41 @@ export function createSoloFleet({store, wallet, tables, now = Date.now, transpor
     catch (error) { if (error.result) return error.result; throw error; }
   };
   const read = at => store.get('fleet.state') ?? initialFleet(at);
+  // Optional I1 port: G9 still computes every accrual delta and owns vehicle
+  // transitions; G11 alone owns the shared till and earned-day budget.
+  const capSource = () => ({fleet: read(Math.floor(now())).vehicles.map(v => ({
+    kind: v.kind, npcDriver: v.driverUntil !== null, active: v.slot !== null,
+  }))});
+  if (passive) passive.registerCapSource('fleet', capSource);
+  const advance = (input, at) => {
+    if (!passive) return accrueFleet(input, tables, at);
+    if (input.till !== 0 || input.earnedPassive !== 0) abort({ok: false, code: 'fleet_legacy_till_reset_required', status: 409});
+    let s = input;
+    const end = Math.max(s.accruedAt, at);
+    while (s.accruedAt < end) {
+      const from = s.accruedAt, day = vnDay(from);
+      const midnight = Date.parse(day + 'T00:00:00+07:00');
+      const nextDay = new Date(midnight); nextDay.setUTCDate(nextDay.getUTCDate() + 1);
+      const until = Math.min(end, nextDay.getTime());
+      const next = accrueFleet(s, tables, until);
+      // Publish this interval's holdings while capOf evaluates its sources.
+      store.set('fleet.state', s);
+      if (next.till) passive.credit({bucket: 'fleet', source: 'fleet_passive', amount: next.till,
+        vnDay: day, key: `fleet_passive:${from}:${until}`});
+      s = {...next, till: 0, earnedPassive: 0};
+    }
+    return {...accrueFleet(s, tables, end), till: 0, earnedPassive: 0};
+  };
+  const view = (s, rank = transportLevel()) => {
+    const result = fleetView(s, tables, wallet.balance(), rank);
+    if (!passive) return result;
+    const shared = passive.load();
+    return freezeData({...result, till: shared.till.fleet, earnedPassive: shared.earned, passiveCap: shared.cap});
+  };
   const state = () => transaction(() => {
-    const at = Math.floor(now()), s = accrueFleet(read(at), tables, at);
+    const at = Math.floor(now()), s = advance(read(at), at);
     store.set('fleet.state', s);
-    return fleetView(s, tables, wallet.balance(), transportLevel());
+    return view(s);
   });
   const transact = body => transaction(() => {
     const intent = validateFleetIntent(body);
@@ -27,8 +59,15 @@ export function createSoloFleet({store, wallet, tables, now = Date.now, transpor
       return freezeData(prior.result);
     }
     const at = Math.floor(now()), rank = transportLevel();
-    const transition = applyFleet(read(at), intent, {tables, now: at, transportLevel: rank});
+    const input = passive ? advance(read(at), at) : read(at);
+    let transition = applyFleet(input, intent, {tables, now: at, transportLevel: rank});
     if (!transition.ok) abort(transition);
+    let collected = null;
+    if (passive && intent.action === 'collect') {
+      collected = passive.collect({bucket: 'fleet', requestId: intent.requestId});
+      // G11's checked wallet port has already credited within this outer tx.
+      transition = {...transition, amount: 0};
+    }
     // Match online: a full wallet leaves the collectible entitlement in till.
     if (transition.amount > 0 && wallet.balance() + transition.amount > tables.economy.walletCap) {
       abort({ok: false, code: 'insufficient_funds', status: 409});
@@ -42,10 +81,10 @@ export function createSoloFleet({store, wallet, tables, now = Date.now, transpor
     }
     store.set('fleet.state', transition.state);
     const result = freezeData({ok: true, action: intent.action, requestId: intent.requestId, vehicleId: transition.vehicleId,
-      amount: transition.amount, state: fleetView(transition.state, tables, wallet.balance(), rank),
+      amount: collected?.amount ?? transition.amount, state: view(transition.state, rank),
       ...Object.fromEntries(['use', 'fuel', 'repair'].filter(key => Object.hasOwn(transition, key)).map(key => [key, transition[key]]))});
     store.set(key, {intent, result});
     return result;
   });
-  return Object.freeze({store, state, transact});
+  return Object.freeze({store, state, transact, ...(passive ? {passive, capSource} : {})});
 }
