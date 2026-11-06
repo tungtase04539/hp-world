@@ -118,5 +118,7 @@
   .g6-service-frame .g6-musician-figure :is(.g6-musician-body, .g6-musician-head, .g6-musician-arm-left, .g6-musician-arm-right) { transform:none; }
 }
 @media (min-width:961px) and (min-height:600px) {
-  .g6-musician-figure { min-height:160px; }
+  /* The SVG includes head/foot margins: 180px leaves the artist over 160px. */
+  .g6-musician-figure { min-height:180px; }
+  .g6-service-frame[data-service-job="nghe_si"] .g6-feedback-word { line-height:1; }
 }

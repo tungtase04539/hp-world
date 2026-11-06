@@ -50,4 +50,35 @@ node tools/qa/gpulock.mjs run -- node <evidence>/G6aFUFU/capture.mjs --root . --
 
 Runner `capture.mjs` mang theo trong evidence dùng một Chrome, chụp bốn ảnh đúng kích thước/ngày/đêm, kiểm hai tư thế/reduced motion và kit thật. Nhánh `--gpu` dùng cờ chọn GPU của gpulock và từ chối renderer phần mềm; chỉ ghi hardwareProof=true khi kiểm renderer đạt. Host cần xem ảnh mới rồi bổ sung kết quả reviewer. Chưa chạy nhánh GPU trong hộp.
 
-STATUS: PARTIAL — mục 1–3 hoàn tất; secscan và ảnh GPU thật chờ host.
+Kết quả lượt G6aFUFU trước: PARTIAL — mục 1–3 hoàn tất; secscan và ảnh GPU thật chờ host.
+
+## Follow-up polish + GPU proof (06/11/2026)
+
+BASE thực tế: `fe0f847` (snapshot noibo đã gộp G6aFUFU và rev/G6aFUFU). Bằng chứng mới: `/work/evidence/G6aFUFU-followup/`; các phần phía trên là lịch sử lượt trước.
+
+Đo **thân nghệ sĩ trong SVG**, thay vì chỉ đo khung: PC 1280×720 trước sửa chỉ cao **158,48px** (`software-attempt-02/summary.json`). Tăng min-height khung PC 160→180px cho thân cao **162,08px** khi nghỉ, **169,67/170,04px** khi F/J. Riêng toast nghề nghệ sĩ trên PC có line-height 1, giữ top 72px: đáy toast 108px, nhãn “Bản thử…” bắt đầu 116px, cách **8px** ở cả hai theme. Phone giữ thân cao 194,50px khi nghỉ. Không sửa SVG, plugin, mount, frame JS, scoring, Activities hoặc Board API v1.
+
+`tools/qa/g6_shots.mjs --review` thay driver riêng chỉ có trong evidence cũ: tự phục vụ repo ở loopback, dùng PW_PATH/CHROME_PATH, giữ gpulock, chỉ một Chrome, chặn service worker, nhận diện renderer WebGL2 thật, chụp đủ phone/PC × ngày/đêm × rest/KeyF/KeyJ qua input trusted và clock tiêm. Mặc định yêu cầu GPU thật; `--software` là lựa chọn CPU tường minh. Luôn tạo thư mục mới, từ chối tái sử dụng thư mục cũ và xoá summary cũ tại `jobs-out/G6aFUFU/owner/summary.json` trước lượt mới (clone này không có tệp cũ). Summary ghi hardwareRequested/hardwareProof, nguồn SHA256, renderer, input, hình học và lỗi, kể cả khi probe thất bại.
+
+| Kiểm follow-up | Kết quả mới | Bằng chứng trong thư mục follow-up |
+|---|---|---|
+| 12 ảnh và kiểm bố cục | PASS trên CPU; 0 pageerror/console error/HTTP/request fail, control đạt kích thước; đã mở xem đủ 12 ảnh | `software-final-review/{phone,pc}-{day,night}-{rest,KeyF,KeyJ}.png`, `summary.json` cùng thư mục |
+| GPU qua gpulock | Exit 1 trước khi chụp; renderer ANGLE/SwiftShader, hardwareProof=false, 0 ảnh GPU | `gpu-final-review/summary.json`, `gpu-final-review.log/.exit` |
+| Chống dùng lại bằng chứng cũ | Từ chối thư mục đã có, exit 1; SHA256 summary trước/sau trùng | `fresh-directory-guard.json` |
+| Shooter chức năng cũ | PASS; keyboard/touch đều 49 input trusted, 240500ms, quality/replay 1,25, cleanup đạt | `functional/summary.json`, `functional/actual-inputs.json` |
+| G6/G14 và legacy life2/fish/hobby | 177/177, 0 fail/skip | `targeted.log`, `targeted-command.json` |
+| Brand CLI | Exit 1: hit iPhone ở profile.js và cảnh báo encoded literal có sẵn; cả 5 tệp nguồn bị báo giữ nguyên byte từ BASE | `brand.log`, `brand-inherited-sources.json` |
+
+Không gom reduced-motion trong lượt này. Kiểm raster nghiêm ngặt bổ sung có lượt lệch **2 pixel, max channel delta 3** trên SwiftShader, mặc dù các transform động đều none; giữ `software-attempt-04/reduced-pixel-diff.json` và PNG lỗi, không nới tolerance hoặc nhận kiểm pixel đã đạt. Các lượt thử trước và `software-final/` bị trượt cũng được giữ nguyên. Runner cung cấp `--motion-check` để yêu cầu gate exact-pixel riêng; lượt kiểm 12 ảnh chính ghi motionCheckRequested=false. Kết quả pixel-perfect reduced-motion ở phần lịch sử không phải kết quả được xác nhận lại trong follow-up này.
+
+Lệnh host để hoàn tất phần còn thiếu (PW_PATH/CHROME_PATH trỏ tới bản cài đủ trên máy có GPU):
+
+```sh
+node tools/qa/gpulock.mjs run -- node tools/qa/g6_shots.mjs --review --gpu
+```
+
+Mặc định xuất vào `jobs-out/G6aFUFU/owner-<UTC mới>/`; có thể truyền `--out <thư mục chưa tồn tại>`. Chỉ nhận gate GPU khi exit 0, pass=true, hardwareProof=true và đủ 12 ảnh; host mở xem ảnh mới. Hộp không có thiết bị `/dev/dri` hoặc NVIDIA nên không thể cung cấp bằng chứng này. Không suy ra hiệu năng từ ảnh CPU hoặc sân kit double.
+
+Secscan vẫn bàn giao host, không sửa quy tắc/marker trong hộp. Follow-up không đổi đường dựng world nên diag/tour thế giới không áp dụng. Chỉ chạy lại nhóm hồi quy liên quan, không nhận kết quả full v2/server cũ là lượt kiểm mới. `node --check tools/qa/g6_shots.mjs` và `git diff --check` đạt.
+
+STATUS: PARTIAL — polish và 12 ảnh chức năng đạt; ảnh GPU thật và secscan vẫn chờ host.

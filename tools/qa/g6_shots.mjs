@@ -2,15 +2,21 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import net from 'node:net';
-import { spawn } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { createServer } from 'node:http';
+import { createHash } from 'node:crypto';
+import { spawn, execFileSync } from 'node:child_process';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import assert from 'node:assert/strict';
+import { acquireGpu, gpuChromeArgs } from './gpulock.mjs';
+import { PW_URL } from './pw.mjs';
 
 const args = process.argv.slice(2), arg = (key, fallback) => { const i = args.indexOf(`--${key}`); return i < 0 ? fallback : args[i + 1]; };
 const jobs = [...new Set(arg('jobs', 'musician').split(','))];
 if (jobs.some(j => !['musician', 'photo', 'guide', 'mechanic', 'market', 'fishing'].includes(j))) throw Error('--jobs musician|photo,guide|mechanic,market|fishing');
-const out = path.resolve(arg('out', '/work/evidence/g6a/shots'));
+const review = args.includes('--review');
+const out = path.resolve(arg('out', review ? `jobs-out/G6aFUFU/owner-${new Date().toISOString().replace(/[:.]/g, '-')}` : '/work/evidence/g6a/shots'));
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+if (review) { await reviewMusician(); process.exit(process.exitCode || 0); }
 fs.mkdirSync(out, { recursive: true });
 const save = (name, data) => fs.writeFileSync(path.join(out, name), JSON.stringify(data, null, 2) + '\n');
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -220,3 +226,179 @@ try {
 }
 console.log(JSON.stringify({ pass: result.pass, jobs, sessions: result.sessions, errors: result.errors, out }, null, 2));
 process.exitCode = result.pass ? 0 : 1;
+
+// Fresh, portable owner review. Defaults to real hardware and never silently
+// falls back to software. The existing helper-driven functional run stays above.
+// node tools/qa/gpulock.mjs run -- node tools/qa/g6_shots.mjs --review --gpu --out <NEW-directory>
+async function reviewMusician() {
+  fs.mkdirSync(path.dirname(out), { recursive: true });
+  fs.mkdirSync(out); // Refuse reuse, including a directory containing old PNGs.
+  const legacySummary = path.join(root, 'jobs-out/G6aFUFU/owner/summary.json');
+  const summary = { job: 'G6aFUFU follow-up', baseline: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim(),
+    startedAt: new Date().toISOString(), scope: 'isolated G6 QA stage with G14 kit double; no world or performance claim',
+    hardwareRequested: !args.includes('--software'), hardwareProof: false, motionCheckRequested: args.includes('--motion-check'), pass: false, status: 'running',
+    legacyOwnerSummaryRemoved: fs.existsSync(legacySummary), sourceHashes: {}, shots: [], reducedMotion: [], errors: [] };
+  fs.rmSync(legacySummary, { force: true });
+  const hash = bytes => createHash('sha256').update(bytes).digest('hex');
+  for (const file of ['tools/qa/g6_shots.mjs', 'tools/qa/g6_stage.html', 'css/v2/service.css', 'js/jobs4/service/musician.js', 'js/jobs4/service/frame.js', 'js/shared/v2/jobs/service/musician.js']) {
+    summary.sourceHashes[file] = hash(fs.readFileSync(path.join(root, file)));
+  }
+  const save = () => fs.writeFileSync(path.join(out, 'summary.json'), JSON.stringify(summary, null, 2) + '\n');
+  const hardware = info => Boolean(info.available && info.unmasked &&
+    !/swiftshader|llvmpipe|lavapipe|software|basic render|\bwarp\b|virgl|virtualbox|vmware|parallels/i.test(info.renderer) &&
+    /nvidia|geforce|radeon|\bamd\b|\bati\b|intel|apple|adreno|mali|powervr/i.test(info.renderer));
+  const rendererInfo = () => {
+    const canvas = document.querySelector('canvas') || document.createElement('canvas');
+    const gl = canvas.getContext('webgl2');
+    if (!gl) return { available: false, unmasked: false, renderer: 'WebGL2 unavailable' };
+    const debug = gl.getExtension('WEBGL_debug_renderer_info');
+    return { available: true, unmasked: Boolean(debug), renderer: gl.getParameter(debug ? debug.UNMASKED_RENDERER_WEBGL : gl.RENDERER),
+      vendor: gl.getParameter(debug ? debug.UNMASKED_VENDOR_WEBGL : gl.VENDOR), version: gl.getParameter(gl.VERSION) };
+  };
+  const mime = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.webp': 'image/webp' };
+  let browser, server, release, phase = 'hardware-probe';
+  save();
+  try {
+    assert.deepEqual(jobs, ['musician'], '--review is for musician only');
+    assert.ok(!(args.includes('--gpu') && args.includes('--software')), 'choose --gpu or --software');
+    release = await acquireGpu('G6aFUFU owner review');
+    const moduleURL = PW_URL.startsWith('file:') ? PW_URL : pathToFileURL(path.resolve(PW_URL)).href;
+    const { chromium } = await import(moduleURL);
+    const chromeArgs = ['--no-sandbox', '--disable-dev-shm-usage', ...gpuChromeArgs()];
+    if (!summary.hardwareRequested) chromeArgs.push('--use-angle=swiftshader', '--enable-unsafe-swiftshader');
+    else if (process.platform === 'win32') chromeArgs.push('--use-angle=d3d11');
+    browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, headless: true, args: chromeArgs });
+    summary.chromium = browser.version(); summary.chromeArgs = chromeArgs;
+    const probeContext = await browser.newContext({ serviceWorkers: 'block' });
+    const probe = await probeContext.newPage();
+    summary.probe = await probe.evaluate(rendererInfo);
+    summary.hardwareProof = hardware(summary.probe); save();
+    await probeContext.close();
+    assert.ok(!summary.hardwareRequested || summary.hardwareProof, `Real GPU not verified: ${summary.probe.renderer}`);
+
+    server = createServer(async (req, res) => {
+      try {
+        const file = path.resolve(root, '.' + decodeURIComponent(new URL(req.url, 'http://localhost').pathname));
+        if (!file.startsWith(root + path.sep)) { res.writeHead(403).end(); return; }
+        const bytes = await fs.promises.readFile(file);
+        res.writeHead(200, { 'Content-Type': mime[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' }).end(bytes);
+      } catch { res.writeHead(404).end(); }
+    });
+    await new Promise((resolve, reject) => { server.once('error', reject); server.listen(0, '127.0.0.1', resolve); });
+    const url = `http://127.0.0.1:${server.address().port}/tools/qa/g6_stage.html?jobs=musician&clock=manual`;
+    for (const [device, width, height] of [['phone', 390, 844], ['pc', 1280, 720]]) {
+      for (const theme of ['day', 'night']) {
+        phase = `${device}-${theme}`;
+        const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, hasTouch: device === 'phone', isMobile: device === 'phone', serviceWorkers: 'block', reducedMotion: 'no-preference' });
+        try {
+          const page = await context.newPage();
+          page.on('pageerror', error => summary.errors.push({ phase, type: 'pageerror', message: error.message }));
+          page.on('console', message => { if (message.type() === 'error') summary.errors.push({ phase, type: 'console', message: message.text() }); });
+          page.on('requestfailed', request => summary.errors.push({ phase, type: 'requestfailed', url: request.url(), message: request.failure()?.errorText }));
+          page.on('response', response => { if (response.status() >= 400) summary.errors.push({ phase, type: 'http', status: response.status(), url: response.url() }); });
+          await page.goto(url, { waitUntil: 'networkidle' });
+          await page.waitForFunction(() => window.__g6Stage, null, { timeout: 60000 });
+          assert.equal(await page.evaluate(() => __g6Stage.ready), true, await page.evaluate(() => __g6Stage.error));
+          await page.evaluate(async theme => { document.documentElement.dataset.theme = theme; await document.fonts.ready; }, theme);
+          const gpu = await page.evaluate(rendererInfo);
+          summary.hardwareProof = summary.hardwareProof && hardware(gpu);
+          assert.ok(!summary.hardwareRequested || hardware(gpu), `Stage GPU not verified: ${gpu.renderer}`);
+          const settle = () => page.evaluate(async () => {
+            // Let styles create their transitions before awaiting their finish,
+            // then allow the completed pose to reach the compositor.
+            await new Promise(resolve => requestAnimationFrame(resolve));
+            await Promise.all(document.getAnimations().map(a => a.finished.catch(() => {})));
+            await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+          });
+          async function show(state, settings = {}) {
+            await page.evaluate(settings => __g6Stage.mountJob('musician', { mode: 'owner-review', settings }), settings);
+            let input = null;
+            if (state !== 'rest') {
+              const action = await page.evaluate(code => __g6Stage.plan('keyboard').find(a => a.code === code), state);
+              assert.ok(action, `missing ${state} cue`);
+              await page.evaluate(action => { __g6Stage.advanceTo(action.cueAtMs); __g6Stage.advanceTo(action.atMs); }, action);
+              await page.keyboard.press(state);
+              input = await page.evaluate(() => __g6Stage.getState().session.inputs[0]);
+              assert.equal(input?.source.trusted, true, 'pose needs real browser input');
+              assert.equal(input.source.code, state);
+              assert.equal(await page.locator('.g6-feedback-word').textContent(), 'Chuẩn!');
+            }
+            await settle();
+            return input;
+          }
+          let normalRest;
+          for (const state of ['rest', 'KeyF', 'KeyJ']) {
+            const input = await show(state);
+            const geometry = await page.evaluate(() => {
+              const rect = selector => { const r = document.querySelector(selector).getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height, right: r.right, bottom: r.bottom }; };
+              const figure = rect('.g6-musician-figure'), artist = rect('.g6-musician-body'), label = rect('.g6-provisional'), toast = rect('.g6-feedback');
+              const overlaps = (a, b) => Math.min(a.right, b.right) > Math.max(a.x, b.x) && Math.min(a.bottom, b.bottom) > Math.max(a.y, b.y);
+              return { figure, artist, label, toast, toastTop: getComputedStyle(document.querySelector('.g6-feedback')).top,
+                toastText: document.querySelector('.g6-feedback-word').textContent, toastOverlapsLabel: overlaps(toast, label),
+                pose: document.querySelector('.g6-musician-figure').dataset.pose, horizontalOverflow: document.documentElement.scrollWidth > innerWidth,
+                targets: [...document.querySelectorAll('#stage button')].filter(el => getComputedStyle(el).display !== 'none').map(el => ({ action: el.dataset.serviceAction, primary: el.classList.contains('g6-action'), ...rect(`[data-service-action="${el.dataset.serviceAction}"]`) })) };
+            });
+            const name = `${phase}-${state}.png`;
+            await page.screenshot({ path: path.join(out, name), timeout: 60000 });
+            const crop = await page.locator('.g6-musician-figure').screenshot({ timeout: 60000 });
+            summary.shots.push({ name, device, theme, state, gpu, input, geometry, artistPngSha256: hash(crop) }); save();
+            if (state === 'rest') { normalRest = crop; fs.writeFileSync(path.join(out, `${phase}-artist-rest.png`), crop); }
+            assert.equal(geometry.pose, state === 'rest' ? 'rest' : state === 'KeyF' ? 'left' : 'right');
+            assert.ok(geometry.artist.height >= 160, `${phase}/${state}: artist ${geometry.artist.height}px < 160px`);
+            assert.equal(geometry.horizontalOverflow, false);
+            if (state !== 'rest') {
+              assert.equal(geometry.toastOverlapsLabel, false, `${phase}/${state}: toast overlaps provisional label`);
+              if (device === 'pc') assert.equal(geometry.toastTop, '72px');
+              assert.notEqual(hash(crop), hash(normalRest), 'input pose must visibly change the artist');
+            }
+            for (const target of geometry.targets) {
+              const minimum = target.primary ? 48 : 44;
+              assert.ok(target.width >= minimum && target.height >= minimum, `small target: ${target.action}`);
+              assert.ok(target.x >= 0 && target.y >= 0 && target.right <= width && target.bottom <= height, `offscreen target: ${target.action}`);
+            }
+            if (state !== 'rest') {
+              await page.evaluate(() => __g6Stage.advanceTo(__g6Stage.getState().nowMs + 321)); await settle();
+              assert.equal(await page.locator('.g6-musician-figure').getAttribute('data-pose'), 'rest');
+              const restored = await page.locator('.g6-musician-figure').screenshot();
+              Object.assign(summary.shots.at(-1), { restoredPngSha256: hash(restored), restoredPixelsEqual: hash(restored) === hash(normalRest) }); save();
+              if (hash(restored) !== hash(normalRest)) fs.writeFileSync(path.join(out, `${phase}-${state}-restore-difference.png`), restored);
+              if (summary.motionCheckRequested) assert.equal(hash(restored), hash(normalRest), 'artist must return to identical rest pixels');
+            }
+          }
+          for (const source of summary.motionCheckRequested ? ['setting', 'os', 'both'] : []) {
+            await page.emulateMedia({ reducedMotion: source === 'setting' ? 'no-preference' : 'reduce' });
+            const hashes = {};
+            for (const state of ['rest', 'KeyF', 'KeyJ']) {
+              await show(state, { reducedMotion: source !== 'os' });
+              const crop = await page.locator('.g6-musician-figure').screenshot({ timeout: 60000 });
+              hashes[state] = hash(crop);
+              if (source === 'both' && state === 'rest') fs.writeFileSync(path.join(out, `${phase}-reduced.png`), crop);
+              if (hashes[state] !== hash(normalRest)) {
+                fs.writeFileSync(path.join(out, `${phase}-${source}-${state}-reduced-failed.png`), crop);
+                summary.reducedFailure = await page.evaluate(() => [...document.querySelectorAll('.g6-musician-figure, .g6-musician-figure g')].map(el => ({ class: el.getAttribute('class'), transform: getComputedStyle(el).transform, rect: el.getBoundingClientRect().toJSON() })));
+                save();
+              }
+              assert.equal(hashes[state], hash(normalRest), `${phase}/${source}/${state}: reduced motion changed rest pixels`);
+            }
+            summary.reducedMotion.push({ device, theme, source, hashes, identicalToRest: true });
+          }
+          const stageErrors = await page.evaluate(() => __g6Stage.exportEvidence().errors);
+          assert.deepEqual(stageErrors, []);
+          await page.evaluate(() => __g6Stage.dispose()); save();
+        } finally { await context.close(); }
+      }
+    }
+    assert.equal(summary.shots.length, 12);
+    assert.deepEqual(summary.errors, []);
+    summary.pass = true; summary.status = 'complete';
+  } catch (error) {
+    summary.errors.push({ phase, type: 'review', message: String(error.stack || error) });
+    summary.status = phase === 'hardware-probe' && summary.hardwareRequested && !summary.hardwareProof ? 'blocked' : 'failed';
+  } finally {
+    try { await browser?.close(); } catch (error) { summary.errors.push({ phase: 'cleanup', message: String(error) }); summary.pass = false; }
+    if (server?.listening) await new Promise(resolve => server.close(resolve));
+    release?.(); summary.finishedAt = new Date().toISOString(); save();
+  }
+  console.log(JSON.stringify({ out, pass: summary.pass, hardwareProof: summary.hardwareProof, shots: summary.shots.length, errors: summary.errors }, null, 2));
+  process.exitCode = summary.pass ? 0 : 1;
+}
