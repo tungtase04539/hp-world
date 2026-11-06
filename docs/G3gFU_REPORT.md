@@ -63,8 +63,11 @@ KNOWLEDGE chỉ nối section G3gFU; không sửa nội dung lịch sử.
 | Cùng lệnh, candidate đầu | 25 đạt / 2 lỗi assertion mới, đã sửa | `server-candidate-1.log` |
 | Server `--test-name-pattern='real log →'`, trước vá port | 0 đạt / 1 lỗi, valid proof nhưng payout invalid | `quality-floor-red.log` |
 | Server `--test-name-pattern='real log →\|real UNLOAD'`, sau vá | 2 đạt / 0 lỗi / 0 skip | `quality-floor-unload-green.log` |
-| Lệnh server đầy đủ, cuối | Đang kiểm | `server-final.log` |
-| `node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/v2/g3g_*.test.mjs` | Đang kiểm cuối | `contract-final.log` |
+| Lệnh server đầy đủ, cuối | 27/27 đạt / 0 lỗi / 0 skip | `server-final.log` |
+| `node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/v2/g3g_*.test.mjs` | 4/4 đạt / 0 lỗi / 0 skip | `contract-final.log` |
+
+G3gFUFU chạy lại đúng hai lệnh ngày 06/11/2026, cùng kết quả trên, đều exit0 và
+0 cancelled; log xác nhận ở `/work/evidence/g3gfufu/{server-final.log,contract-final.log}`.
 
 T4 thuộc G0: `tests/v2/migration_220.test.mjs` còn `first.current===232`, trong khi
 snapshot noibo có `240_fleet_running.sql`. Hai ca public/game đã lỗi trước lượt này;
@@ -80,4 +83,4 @@ hai tài liệu cập nhật, báo cáo này, KNOWLEDGE append-only, và vá qua
 `server/src/game/jobs4/port.js`. Không đổi migration238, exports
 createPortShips/register/finalizeDue, kind-filter ca_tau, store G6g hoặc boot.
 
-STATUS: ĐANG KIỂM CUỐI.
+STATUS: XONG
