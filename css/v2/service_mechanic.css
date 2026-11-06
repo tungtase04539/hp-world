@@ -16,6 +16,8 @@
 [data-service-job="sua_xe"] .g6-mech-hint { position:absolute; top:128px; left:25%; right:25%; text-align:center; font-size:14px; z-index:2; }
 [data-service-job="sua_xe"] .g6-mech-aux { position:absolute; right:24px; bottom:100px; display:flex; flex-direction:row-reverse; gap:8px; z-index:1; }
 [data-service-job="sua_xe"] .g6-mech-aux button { min-width:56px; width:72px; min-height:56px; padding:6px; font-size:12px; }
+[data-service-job="sua_xe"] button:disabled { opacity:1; color:var(--ink); background:var(--glass-solid); border:2px dashed var(--ink); }
+[data-service-job="sua_xe"] .g6-mech-symptom-card { display:none; }
 [data-service-job="sua_xe"][data-left-handed="true"] .g6-mech-aux { flex-direction:row; }
 [data-service-job="sua_xe"] [hidden] { display:none !important; }
 @media (max-width:600px) {
@@ -28,6 +30,11 @@
   [data-service-job="sua_xe"] .g6-mech-work { top:254px; left:12px; right:12px; bottom:auto; height:410px; gap:8px; }
   [data-service-job="sua_xe"] .g6-mech-aux { top:672px; right:12px; bottom:auto; }
   [data-service-job="sua_xe"] .g6-mech-aux button { width:56px; border-radius:50%; }
+}
+@media (max-width:600px) and (orientation:portrait) {
+  [data-service-job="sua_xe"] .g6-body { overflow-y:auto; }
+  [data-service-job="sua_xe"] .g6-mech-symptom-card { display:block; position:absolute; top:736px; left:12px; right:12px; padding:8px 12px; box-sizing:border-box; border:1px solid var(--line); border-radius:12px; background:var(--glass-solid); font-size:13px; line-height:20px; z-index:1; }
+  [data-service-job="sua_xe"] .g6-mech-symptom-list { margin:4px 0 0; padding-left:20px; }
 }
 @media (max-height:500px) and (orientation:landscape) {
   [data-service-job="sua_xe"] .g6-footer { left:12px; right:auto; top:220px; bottom:auto; width:126px; }

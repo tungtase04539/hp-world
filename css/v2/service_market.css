@@ -1,6 +1,6 @@
 /* D5 green steel stall / T-WORK, task-owned tolerances and DOM-only gauges. */
 [data-service-job="ban_hang_cho"] .g6-body { inset:0; }
-[data-service-job="ban_hang_cho"] .g6-market-work { position:absolute; left:24%; right:24%; top:170px; bottom:150px; z-index:1; border:3px solid var(--green); border-radius:12px; background:var(--glass-solid); padding:12px; box-sizing:border-box; }
+[data-service-job="ban_hang_cho"] .g6-market-work { position:absolute; left:24%; right:24%; top:170px; bottom:auto; z-index:1; border:3px solid var(--green); border-radius:12px; background:var(--glass-solid); padding:12px; box-sizing:border-box; }
 [data-service-job="ban_hang_cho"] .g6-market-note { margin:0 0 8px; font-size:11px; text-align:center; }
 [data-service-job="ban_hang_cho"] .g6-market-display, [data-service-job="ban_hang_cho"] .g6-market-sell, [data-service-job="ban_hang_cho"] .g6-market-weigh { display:flex; flex-direction:column; align-items:stretch; gap:8px; }
 [data-service-job="ban_hang_cho"] .g6-market-picker { display:flex; align-items:center; gap:8px; font-size:13px; }
@@ -23,6 +23,7 @@
 [data-service-job="ban_hang_cho"] .g6-market-price-word { grid-column:1 / -1; }
 [data-service-job="ban_hang_cho"] .g6-market-aux { position:absolute; right:24px; bottom:100px; display:flex; gap:8px; z-index:1; }
 [data-service-job="ban_hang_cho"] .g6-market-aux button { min-width:56px; width:72px; min-height:56px; padding:6px; font-size:12px; }
+[data-service-job="ban_hang_cho"] button:disabled { opacity:1; color:var(--ink); background:var(--glass-solid); border:2px dashed var(--ink); }
 [data-service-job="ban_hang_cho"] .g6-market-tabs { position:absolute; bottom:76px; left:30%; right:30%; display:flex; gap:8px; z-index:1; }
 [data-service-job="ban_hang_cho"] .g6-market-tabs button { flex:1; min-width:0; min-height:48px; }
 [data-service-job="ban_hang_cho"] .g6-market-tabs button[aria-pressed="true"] { border:2px solid var(--teal); }
