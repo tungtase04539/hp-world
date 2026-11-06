@@ -281,3 +281,15 @@ test('G16b titles supply exactly three bilingual place-milestone names and bodie
   assert.equal(new Set(data.rows.map((row) => row.title.vi)).size, 3);
   assert.equal(new Set(data.rows.map((row) => row.title.en)).size, 3);
 });
+
+test('G16b mission titles stay short enough for the three-column Sổ tile', () => {
+  const { missions } = readAuthored('missions_src');
+  const titles = new Set();
+  for (const mission of missions) {
+    for (const language of ['vi', 'en']) {
+      assert.ok(mission.title[language].length <= 40, `${mission.id}: ${language} title ${mission.title[language].length} chars`);
+    }
+    assert.ok(!titles.has(mission.title.vi), `${mission.id}: duplicate title`);
+    titles.add(mission.title.vi);
+  }
+});
