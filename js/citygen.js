@@ -31,6 +31,7 @@
 //  * Xác định: mọi ngẫu nhiên = hash(seed nhà) — A/B chụp ảnh so được.
 import * as THREE from 'three';
 import { rbData, rbGrid } from './rbdata.js';
+import { matchOwnerPins } from './ownerpins.js';
 import {
   EDGE, STYLE, ROOF, WALL_PALETTE, ROOF_PALETTE, GROUND_H, FLOOR_H, PARAPET_H, heightOf,
   refreshPartyEdges, INFO, FP_ENUMS, FG_WORD, SIGN_WORD_BY_MOD,
@@ -610,7 +611,9 @@ float fabAO = 1.0;
   float wSeed = 0.0;   // WP7-B B5: hạt giống chữ biển = nhà (dãy gộp: bay-nhà bs)
   float isG = 0.0, signSeed = 0.0, litP = 0.58, hh = 0.0, fu = 0.0, cellKey = 0.0, roofVar = 1.0, pnl = 0.0, wallTop = 0.0, glassK = 0.0;
   if (kind <= 3) {
-    float floors = max(vFac.w, 1.0);
+    // E3c1: aFac.w bit 7 is free on walls (RB floors 1..25); detail bytes retain their full range.
+    bool hospital = vFac.w >= 128.0;
+    float floors = max(mod(vFac.w, 128.0), 1.0);
     hh = max(q.y, 0.0);
     float Htop = ${GROUND_H.toFixed(2)} + (floors - 1.0) * ${FLOOR_H.toFixed(2)};
     wallTop = Htop + (pitched > 0.5 ? 0.0 : ${PARAPET_H.toFixed(2)});
@@ -676,6 +679,11 @@ ${B4 ? '      if (fpU > 0.5) r = mainR;' : ''}
       float r = h21(vec2(seed * 31.3 + bay * 0.5, fl * 0.13 + 0.1));
       m = (h21(vec2(seed, 9.0)) < 0.45) ? SD[0] : SD[int(r * ${n('SD')})];
       if (st == 5) m = ${MOD.U_SHED}.0;
+    }
+    if (hospital) {
+      litP = 0.60; pnl = 0.0;
+      m = fl >= floors ? ${MOD.P_PLAIN}.0 : fl < 1.5 ? ${MOD.G_LOBBY}.0 : ${MOD.U_CIVIC}.0;
+      isG = fl < 0.5 ? 1.0 : 0.0;
     }
     f = vec2(fu, fv);
     if (pnl > 0.5) { f = vec2(fu, (mod(pIdx, 2.0) + fv) * 0.5); dq.y *= 0.5; }
@@ -800,6 +808,13 @@ ${B5 ? '    ' + MOD_WORD_GLSL : ''}
   float sum = max(wW + gW + kW + sW + tW, 1e-3);
   vec3 col = (wW * tx.rgb * mix(tint * (kind <= 3 ? ${cf('wallGain')} : 1.25), peelC, peel) * weather + gW * tx.rgb + kW * tx.rgb * mix(1.0, weather, 0.4) + sW * tx.rgb * signCol * 1.15 + tW * textCol) / sum;
   col *= dirt;
+  if (kind <= 3 && vFac.w >= 128.0) {
+    float podium = 1.0 - step(${(GROUND_H + FLOOR_H).toFixed(2)}, hh);
+    vec3 wall = mix(vec3(0.70, 0.74, 0.76), vec3(0.84, 0.87, 0.88), podium);
+    vec3 glass = mix(vec3(0.16, 0.28, 0.34), vec3(0.40, 0.57, 0.62), podium);
+    float txL = mix(1.0, dot(tx.rgb, vec3(0.333)), 0.35);   // giữ biến thiên texture + thời tiết + sắc tường, không phẳng
+    col = (wW * wall * txL * mix(vec3(1.0), tint, 0.35) * weather + gW * glass + kW * glass * 0.65) / sum;
+  }
   diffuseColor.rgb *= col * roofVar;
   // W3-C: KÍNH PHẢN CHIẾU TRỜI (cộng vào ánh sáng gián tiếp sau khi tính đèn — xem lights_fragment_end): mặt khuất nắng
   // không còn "ô đen"; kiểu kính/hiện đại phản mạnh hơn cửa sổ thường.
@@ -1480,6 +1495,8 @@ function heroGs(p, rs) {
 export function buildRealFabric(scene, ctx) {
   const T0 = performance.now();
   const D = fabricData();
+  const ownerPins = matchOwnerPins(D);
+  const hospitalRows = new Set(ownerPins instanceof Map ? [...ownerPins].filter(([, pin]) => pin.look === 'hospital').map(([b]) => b) : []);
   const gh = ctx.groundHeightNoDeck, LAND_H = ctx.landH ?? 2;
   const tDecode = performance.now() - T0;
   // ---------- 1) LOẠI NHÀ dưới vùng giữ chỗ (claims) + zone hàm của world.js ----------
@@ -1589,7 +1606,7 @@ export function buildRealFabric(scene, ctx) {
     const fl = HP0 === HP.MARKET && !hTall ? Math.min(2, Math.max(1, D.floors[b])) : HP0 === HP.PETROL && !hTall ? 1 : Math.max(1, D.floors[b]), H = heightOf(fl);
     if (HP0 && fl !== D.floors[b] && D.floors[b] > 0) D.floors[b] = fl;   // phản biện W5-A: chiều cao VẼ = D.floors (footprints.topAt, cây, minimap đọc chung rbdata)
     const sty = Math.min(6, D.style[b]), roofT = D.roof[b] & 15, roofC = (D.roof[b] >> 4) % ROOF_LIN.length;
-    const seed = D.seed[b], s8 = seed & 255;
+    const seed = D.seed[b], s8 = seed & 255, hospitalFlag = hospitalRows.has(b) ? 128 : 0;
     let wcol = WALL_LIN[D.wall[b] % WALL_LIN.length]; const rcol = ROOF_LIN[roofC];
     let y0 = 1e9; for (let i = 0; i < n; i++) { const g = gh(X[i], Z[i]); if (g < y0) y0 = g; }
     if (!(y0 > LAND_H - 1.2)) y0 = LAND_H;     // (chân tường chôn 0,3 m dưới y0 — ys = −0,3 bên dưới: không hở khe trên dốc nhẹ)
@@ -1722,20 +1739,20 @@ export function buildRealFabric(scene, ctx) {
         shutter[2] = (shutter[2] & 0x78) | 1; shutter[3] = (shutter[3] & 0xf0) | 3;
         M.fpv = shutter;   // FG3 + không biển; không thêm hero/biển cửa hàng suy đoán.
         M.quad([ax, y0 - 0.3, az, bx, y0 - 0.3, bz, bx, y0 + GROUND_H, bz, ax, y0 + GROUND_H, az], nx, 0, nz,
-          [0, -0.3, nb, -0.3, nb, GROUND_H, 0, GROUND_H], wcol, s8, EDGE.FRONT | bigFlag | pitchFlag, zE, fl);
+          [0, -0.3, nb, -0.3, nb, GROUND_H, 0, GROUND_H], wcol, s8, EDGE.FRONT | bigFlag | pitchFlag, zE, fl + hospitalFlag);
         M.fpv = fpv; ys = GROUND_H; st.tris += 2; st.tWall += 2;
       }
-      const a0 = M.v(ax, y0 + ys, az, nx, 0, nz, 0, ys, wcol, s8, kb, zE, fl);
-      M.v(bx, y0 + ys, bz, nx, 0, nz, nb, ys, wcol, s8, kb, zE, fl);
-      M.v(bx, y0 + tb, bz, nx, 0, nz, nb, tb, wcol, s8, kb, zE, fl);
+      const a0 = M.v(ax, y0 + ys, az, nx, 0, nz, 0, ys, wcol, s8, kb, zE, fl + hospitalFlag);
+      M.v(bx, y0 + ys, bz, nx, 0, nz, nb, ys, wcol, s8, kb, zE, fl + hospitalFlag);
+      M.v(bx, y0 + tb, bz, nx, 0, nz, nb, tb, wcol, s8, kb, zE, fl + hospitalFlag);
       if (rt === ROOF.GABLE_TON && TD[i] * TD[j] < 0) {   // cạnh cắt đường nóc → đỉnh hồi
         const tt = TD[i] / (TD[i] - TD[j]);
-        M.v(ax + dx * tt, y0 + H + rise, az + dz * tt, nx, 0, nz, nb * tt, H + rise, wcol, s8, kb, zE, fl);
-        M.v(ax, y0 + ta, az, nx, 0, nz, 0, ta, wcol, s8, kb, zE, fl);
+        M.v(ax + dx * tt, y0 + H + rise, az + dz * tt, nx, 0, nz, nb * tt, H + rise, wcol, s8, kb, zE, fl + hospitalFlag);
+        M.v(ax, y0 + ta, az, nx, 0, nz, 0, ta, wcol, s8, kb, zE, fl + hospitalFlag);
         M.t(a0, a0 + 1, a0 + 2); M.t(a0, a0 + 2, a0 + 3); M.t(a0, a0 + 3, a0 + 4);
         st.tris += 3; st.tWall += 3;
       } else {
-        M.v(ax, y0 + ta, az, nx, 0, nz, 0, ta, wcol, s8, kb, zE, fl);
+        M.v(ax, y0 + ta, az, nx, 0, nz, 0, ta, wcol, s8, kb, zE, fl + hospitalFlag);
         M.t(a0, a0 + 1, a0 + 2); M.t(a0, a0 + 2, a0 + 3);
         st.tris += 2; st.tWall += 2;
       }
@@ -1760,7 +1777,7 @@ export function buildRealFabric(scene, ctx) {
             const fa = runA, fb = runB, sA = fa * bw, sB = fb * bw;
             const p0x = ax + ex * sA, p0z = az + ez * sA, p1x = ax + ex * sB, p1z = az + ez * sB;
             const q0x = p0x + nx * BD, q0z = p0z + nz * BD, q1x = p1x + nx * BD, q1z = p1z + nz * BD, d4 = BD / 4;
-            DT.quad([q0x, yb, q0z, q1x, yb, q1z, q1x, yt, q1z, q0x, yt, q0z], nx, 0, nz, [fa, SIGN_Y[0], fb, SIGN_Y[0], fb, SIGN_Y[1], fa, SIGN_Y[1]], wcol, s8, kbBox, zE, fl);
+            DT.quad([q0x, yb, q0z, q1x, yb, q1z, q1x, yt, q1z, q0x, yt, q0z], nx, 0, nz, [fa, SIGN_Y[0], fb, SIGN_Y[0], fb, SIGN_Y[1], fa, SIGN_Y[1]], wcol, s8, kbBox, zE, fl + hospitalFlag);
             DT.quad([p0x, yb, p0z, q0x, yb, q0z, q0x, yt, q0z, p0x, yt, p0z], -ex, 0, -ez, [0, 0, d4, 0, d4, h1, 0, h1], WHITE, s8, K_DET, MOD.D_SIGNF, 0);
             DT.quad([q1x, yb, q1z, p1x, yb, p1z, p1x, yt, p1z, q1x, yt, q1z], ex, 0, ez, [0, 0, d4, 0, d4, h1, 0, h1], WHITE, s8, K_DET, MOD.D_SIGNF, 0);
             st.detTris += 6; st.signBox++;
@@ -2000,6 +2017,12 @@ export function buildRealFabric(scene, ctx) {
           const ya = roofY, yt2 = y0 + H + PARAPET_H;
           M.quad([X[j], ya, Z[j], X[i], ya, Z[i], X[i], yt2, Z[i], X[j], yt2, Z[j]], nx, 0, nz, [0, 0, L / 4, 0, L / 4, PARAPET_H / 4, 0, PARAPET_H / 4], wcol, s8, K_DET, C_PLAIN, 0);
           st.tris += 2; st.tPar += 2;
+          if (hospitalFlag) {   // Contrasting coping, within the existing parapet height and footprint.
+            const coping = lin(0x526775), xi = X[i] + nx * 0.22, zi = Z[i] + nz * 0.22, xj = X[j] + nx * 0.22, zj = Z[j] + nz * 0.22;
+            M.quad([X[i], yt2, Z[i], X[j], yt2, Z[j], xj, yt2, zj, xi, yt2, zi], 0, 1, 0, [0, 0, L / 4, 0, L / 4, 0.055, 0, 0.055], coping, s8, K_DET, C_PLAIN, 0);
+            M.quad([X[i], yt2 - 0.12, Z[i], X[j], yt2 - 0.12, Z[j], X[j], yt2, Z[j], X[i], yt2, Z[i]], -nx, 0, -nz, [0, 0, L / 4, 0, L / 4, 0.03, 0, 0.03], coping, s8, K_DET, C_PLAIN, 0);
+            st.tris += 4; st.tPar += 4;
+          }
         }
       }
     } else if (rt === ROOF.GABLE_TON || rt === ROOF.SHED_TON) {
