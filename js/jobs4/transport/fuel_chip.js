@@ -5,8 +5,8 @@ export function mountFuelChip(host,ports={}){
  const refill=doc.createElement('button'),repair=doc.createElement('button');
  root.className='u3-chip-row';root.setAttribute('aria-label','Nhiên liệu và tình trạng xe');
  root.style.cssText='display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px;border-radius:var(--radius-card,16px);background:var(--glass-solid);color:var(--ink);border:1px solid var(--line);max-width:100%;box-sizing:border-box';
- label.className='u3-chip';label.style.cssText='white-space:normal;height:auto;min-height:32px;max-width:100%;line-height:1.5;padding-block:6px';status.setAttribute('role','status');status.setAttribute('aria-live','polite');
- status.style.cssText='flex-basis:100%;font-size:14px;color:var(--ink-2)';
+ label.className='u3-chip';label.style.cssText='white-space:normal;height:auto;min-height:32px;max-width:100%;line-height:1.5;padding:6px 0;background:none;border:0;box-shadow:none';status.setAttribute('role','status');status.setAttribute('aria-live','polite');
+ status.style.cssText='flex-basis:100%;font-size:14px;color:var(--ink-2)';const setStatus=(text,bad)=>{status.textContent=text;status.style.color=bad?'var(--alert)':'var(--ink-2)';status.style.fontWeight=bad?'600':'400';};
  for(const button of [refill,repair]){button.type='button';button.className='u3-button u3-button-secondary';button.style.cssText='min-width:48px;min-height:48px';}
  root.append(label,status,refill,repair);host.append(root);
  let state={},disposed=false,busy=false;
@@ -15,7 +15,9 @@ export function mountFuelChip(host,ports={}){
   const eng=en(),v=state.vehicle??state,range=v.range??state.effects??state;
   const fuel=Number.isFinite(v.fuel)?Math.max(0,v.fuel).toFixed(1):'—',condition=Number.isFinite(v.condition)?Math.max(0,v.condition):'—';
   const word=range.stalled?(eng?'Stalled':'Chết máy'):range.weak?(eng?'Weak':'Yếu'):(eng?'Normal':'Bình thường');
-  label.textContent=`${eng?'Fuel':'Nhiên liệu'} ${fuel} km · ${eng?'Condition':'Tình trạng'} ${condition}/100 · ${word}${v.fuel===0?' · '+(eng?'Empty':'Hết nhiên liệu'):''}`;
+  const bad=Boolean(range.stalled||range.weak),empty=v.fuel===0?' · '+(eng?'Empty':'Hết nhiên liệu'):'';
+  label.textContent=`${eng?'Fuel':'Nhiên liệu'} ${fuel} km · ${eng?'Condition':'Tình trạng'} ${condition}/100 · ${word}${empty}`;
+  label.style.color=bad?'var(--alert)':'var(--ink)';label.style.fontWeight=bad?'700':'600';
   refill.textContent=eng?'Refill':'Đổ xăng';repair.textContent=eng?'Repair':'Sửa xe';
   refill.setAttribute('aria-label',eng?'Refill vehicle fuel':'Đổ xăng cho xe');repair.setAttribute('aria-label',eng?'Repair vehicle':'Sửa chữa xe');
   root.setAttribute('aria-label',eng?'Vehicle fuel and condition':'Nhiên liệu và tình trạng xe');
@@ -24,11 +26,11 @@ export function mountFuelChip(host,ports={}){
  }
  const action=callback=>async()=>{
   if(disposed||busy||typeof callback!=='function')return;
-  busy=true;status.textContent=en()?'Working…':'Đang xử lý…';render();
+  busy=true;setStatus(en()?'Working…':'Đang xử lý…');render();
   try{
    const result=await callback();if(disposed)return;
-   status.textContent=result?.ok===false?(result.code==='insufficient_funds'?(en()?'Insufficient funds':'Không đủ tiền'):(en()?'Unable to complete. Retry.':'Chưa thực hiện được. Thử lại.')):(en()?'Done':'Đã xong');
-  }catch{if(!disposed)status.textContent=en()?'Connection failed. Retry.':'Mất kết nối. Thử lại.';}
+   if(result?.ok===false)setStatus(result.code==='insufficient_funds'?(en()?'Insufficient funds':'Không đủ tiền'):(en()?'Unable to complete. Retry.':'Chưa thực hiện được. Thử lại.'),true);else setStatus(en()?'Done':'Đã xong');
+  }catch{if(!disposed)setStatus(en()?'Connection failed. Retry.':'Mất kết nối. Thử lại.',true);}
   finally{busy=false;if(!disposed)render();}
  };
  const fuelClick=action(ports.onRefill),repairClick=action(ports.onRepair);
@@ -36,7 +38,7 @@ export function mountFuelChip(host,ports={}){
  const update=(next={})=>{
   if(disposed)return;
   state={...state,...next};
-  if(!busy)status.textContent='';
+  if(!busy)setStatus('');
   render();
  };
  const dispose=()=>{if(disposed)return;disposed=true;refill.removeEventListener('click',fuelClick);repair.removeEventListener('click',repairClick);root.remove();};
