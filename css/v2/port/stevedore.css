@@ -13,7 +13,7 @@
   background:var(--pc-stevedore-panel); border:1px solid var(--pc-port-line); border-radius:8px;
 }
 .pc-port.pc-stevedore .pc-stevedore-manifest li { padding:2px; list-style:none; }
-.pc-port.pc-stevedore .pc-stevedore-manifest [data-state="done"] { text-decoration:line-through; opacity:.65; }
+.pc-port.pc-stevedore .pc-stevedore-manifest [data-state="done"] { text-decoration:line-through; opacity:.8; }
 .pc-port.pc-stevedore .pc-stevedore-manifest [data-state="held"] { font-weight:800; border-left:3px solid currentColor; }
 .pc-port.pc-stevedore .pc-stevedore-status {
   grid-column:2; grid-row:1; display:flex; flex-direction:column; gap:8px;

@@ -138,3 +138,9 @@ TODO riêng vẫn là `facade texture memory acceptance: actual runtime TIER 2-3
 Final self-review: `/work/evidence/g3bfufu/self_review.md`; đã xem đủ19ảnh cuối (`visual-review.json`). Toàn bộ evidence hiện dưới6MiB, gồm cả lượt đầu fail được giữ lại; không có dump chưa commit, không push. Cả4mục follow-up đã xử lý/QA trong phạm vi có nguồn: cargo ngân sách, bố cục đủ3viewport, backing contrast, tests/shots hoàn chỉnh. Đối chiếu byte noibo vẫn không thể chứng minh do thiếu ref/object; không nhận exact restore là đã xác minh.
 
 STATUS: PARTIAL: G3bFUFU cargo/HUD/contrast đạt17tests và16layout/full18stage shots+flag-off; shared suites có12fail kế thừa,0fail mới; H1 cargo appearance/GPU và đối chiếu byte noibo còn mở.
+
+
+## Lỗi kế thừa từ base (theo tên, merge G3bFUFU)
+- 5 static: d5_brand (all shipped VI/EN keys), e10_hermetic_census, e15_vehicle_lamps, gfx_capture_gate (X0aF parity), j11_phone_fit — cùng 5 trên base.
+- 2 migration_220 (public, game) — cùng 2 trên base.
+- Rail manifest landscape nay tự cuộn tới kiện đang cầm (scrollIntoView); hàng đã xong đậm hơn (opacity .8); nhãn càng xe có title "Tải trọng tối đa 1.500 kg".

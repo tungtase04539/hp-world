@@ -18,7 +18,7 @@ export const createStevedoreProps = Object.freeze(({ profile = 'T1', design = PO
   const used = { calls: 0, tris: 0, texMiB: 0, particles: 0, lights: 0 };
   const ensure = () => { if (disposed) throw Error('disposed'); };
   const commonUsed = () => { const s = common.stats(); return Object.fromEntries(Object.keys(used).map(k => [k, s[k]])); };
-  const afford = (calls, tris, texMiB = 0) => { const c = commonUsed(); return used.calls + c.calls + calls <= ceiling.calls && used.tris + c.tris + tris <= ceiling.tris && used.texMiB + c.texMiB + texMiB <= ceiling.texMiB; };
+  const afford = (calls, tris) => { const c = commonUsed(); return used.calls + c.calls + calls <= ceiling.calls && used.tris + c.tris + tris <= ceiling.tris && used.texMiB + c.texMiB <= ceiling.texMiB; };
   const material = id => {
     // T0 shares the two material classes across all kit objects; colours stay per vertex.
     if (profile === 'T0') id = id === 'veh.rubber' ? id : 'metal.steel_painted';
@@ -84,6 +84,7 @@ export const createStevedoreProps = Object.freeze(({ profile = 'T1', design = PO
   const pallets = batch('stevedore-pallets', palletGeometry(), palletPositions, 'fabric.canvas_awning');
   const cargoGeometry = box([1, 1, 1], [0, .5, 0], '#ffffff');
   for (const prop of new Set(pieces.map(p => p.prop))) {
+    if (12 > rows[prop].tris[profile]) { cargoGeometry.dispose(); throw Error('prop_budget:' + prop); }
     perProp.push({ id: prop, trisPerInstance: 12, ceiling: rows[prop].tris[profile] });
   }
   let cargo = null;
