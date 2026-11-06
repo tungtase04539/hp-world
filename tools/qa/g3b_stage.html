@@ -30,7 +30,7 @@ let lastDisposed=null, results=[], cancels=[], cameraPreset=null;
 let appearanceProps;
 const key=(type,code)=>window.dispatchEvent(new KeyboardEvent(type,{code,key:code==='Space'?' ':code,bubbles:true,cancelable:true}));
 function render(){if(!renderer)return;renderer.info.reset();renderer.render(scene,camera)}
-function resize(){if(!mount||mount.snapshot().disposed)return;mount.resize({width:hostRoot.clientWidth,height:hostRoot.clientHeight});camera.aspect=hostRoot.clientWidth/hostRoot.clientHeight;camera.updateProjectionMatrix();renderer.setSize(Math.min(960,hostRoot.clientWidth),Math.min(540,hostRoot.clientHeight),false);render()}
+function resize(){if(!mount||mount.snapshot().disposed)return;mount.resize({width:hostRoot.clientWidth,height:hostRoot.clientHeight});const stage=hostRoot.querySelector('[data-port-slot=stage]'),w=stage.clientWidth,h=stage.clientHeight,scale=Math.min(1,960/w,540/h);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(Math.round(w*scale),Math.round(h*scale),false);render()}
 function cleanup(){if(mount){mount.dispose();lastDisposed={...mount.snapshot(),state:undefined,recorder:undefined,links:document.querySelectorAll('link[data-port-css]').length,leaseCounts:{...leaseCounts}}}appearanceProps?.dispose();appearanceProps=null;if(renderer){renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove()}mount=renderer=scene=camera=null;hostRoot.replaceChildren()}
 function cameraPosition(preset){
  const s=mount?.snapshot().state, p=s?.pieces.find(p=>p.id===s.carrying), override=task.forklift?PORT_DESIGN.jobs.boc_xep.camera.forklift.override:null;
@@ -98,8 +98,9 @@ function appearance(profile){
  camera=new THREE.PerspectiveCamera(40,hostRoot.clientWidth/hostRoot.clientHeight,.05,200);camera.position.set(6,5.8,8);camera.lookAt(1.8,.2,1);
  renderer=new THREE.WebGLRenderer({antialias:false});renderer.setPixelRatio(1);renderer.outputColorSpace=THREE.SRGBColorSpace;
  renderer.setSize(Math.min(960,hostRoot.clientWidth),Math.min(540,hostRoot.clientHeight),false);hostRoot.append(renderer.domElement);
- const label=el('p',profile+' · Bao 25 / Bao 50 / Thùng nhỏ · Thùng vừa / Thùng gỗ / Kiện vải');label.style.cssText='position:absolute;bottom:4px;left:12px;background:#f4efdf;padding:8px';hostRoot.append(label);render();
- return {budgets:appearanceProps.stats(),draw:{...renderer.info.render,baseEnvironmentLights:2}};
+ const label=el('p',profile+' · Bao 25 / Bao 50 / Thùng nhỏ · Thùng vừa / Thùng gỗ / Kiện vải · LOD hộp; hình thức: H1');label.style.cssText='position:absolute;bottom:4px;left:12px;background:#f4efdf;padding:8px';hostRoot.append(label);render();
+ const cargo=appearanceProps.root.getObjectByName('stevedore-cargo');
+ return {budgets:appearanceProps.stats(),cargo:{name:cargo.name,count:cargo.count,trisPerInstance:cargo.geometry.index.count/3,texture:Boolean(cargo.material.map)},draw:{...renderer.info.render,baseEnvironmentLights:2}};
 }
 window.g3bQA={setup,drive,touchCancel,snapshot,cleanup,resize,appearance,advance(ms){clockMs+=ms;mount.update();cameraPosition(cameraPreset);render();return snapshot()},fixtures:fixtures.ordinary.map(f=>f.name)};
 window.addEventListener('resize',resize);window.addEventListener('pagehide',cleanup);setup();
