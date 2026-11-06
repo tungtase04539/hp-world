@@ -2176,6 +2176,12 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     đính kèm đã sửa trước khi chạy (send_paths chỉ gửi lúc gửi việc). Chặn tái diễn: `depsweep.deadWaits()` (selfcheck gọi, stallwatch đẩy thành
     STALL selfcheck) báo mọi việc chưa chạy chờ DEPS_OK không luật / NOIBO_MERGED tag chưa từng xếp / APPROACH_OK không SPEC / dấu tay chưa đăng
     ký trong `phaseD/manual_markers.json`.
+38. **Bộ đánh thức mất sự kiện khi đặt lại + hàng host nghẽn RAM** (06/11 13:50): (a) Monitor 30 phút, mỗi lần đặt lại đếm từ dòng HIỆN TẠI ⇒
+    các dòng ghi trong ≤ 10 phút cuối lần trước bị mất (SPEC_R1 NO-GO 12:42 bị bỏ sót 70 phút). Nay `phaseD/waker.sh` lưu vị trí ở
+    `phaseD/waker.off`, đặt lại là đọc tiếp đúng chỗ (Monitor chạy `bash waker.sh`). (b) hostq cần RAM trống ≥ NEED_MB + 3000 và không nhảy cóc;
+    Chrome chụp ảnh của bước soát nghệ thuật (Playwright ~2 GB) + Edge của chủ dự án (~3,3 GB) làm laptop còn 2,9 GB ⇒ G0cT/P0_G15a chờ 70 phút.
+    NEED_MB việc Codex nhỏ (không chạy test nặng) đặt 2000–3000, đừng ước dư. (c) SPEC_R1 NO-GO hợp lệ (chờ XB8/XB2 sau X0eF, Gate C, vị trí
+    D10/XD7) ⇒ ghi `SPEC_PARKED R1`, R1a–e .job.hold giữ, chưa viết APPROACH để đỡ token.
 
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
