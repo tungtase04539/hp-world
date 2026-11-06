@@ -1,5 +1,7 @@
 # G9FUFU — Fleet phone, kiểm thử và T3
 
+Follow-up G9FUFUFUFU: runner `tools/qa/g9_phone_smoke.mjs` đã chuyển vào `tools/qa/g9_phone.mjs`; CLI và test hiện chạy cả state journey lẫn shell/replay, cùng yêu cầu `CHROME_PATH`. Các lệnh/kết quả bên dưới là lịch sử G9FUFU; lệnh host hiện hành ở `docs/G9FU_GPU.md`.
+
 Base hộp: `52d951f` (`base`), snapshot noibo được giao, sạch khi bắt đầu. Đọc `/work/attach/primer/PROJECT_PRIMER.md` trước các tệp khác. Phụ thuộc PGlite có sẵn ở `server/node_modules`; Playwright/Chromium có sẵn toàn cục. Không cài gói, không push.
 
 ## Thay đổi

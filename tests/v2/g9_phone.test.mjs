@@ -54,27 +54,25 @@ test('G9FU fleet phone entry mounts the real localized fleet app in the phone sh
 });
 
 test('G9 phone QA runner fails loudly without CHROME_PATH before loading Playwright', () => {
-  const env = {...process.env, PW_PATH: '/missing-g9-playwright/index.mjs'};
-  delete env.CHROME_PATH;
-  const result = spawnSync(process.execPath, [fileURLToPath(new URL('../../tools/qa/g9_phone.mjs', import.meta.url))], {env, encoding: 'utf8'});
-  assert.equal(result.status, 1);
-  assert.match(result.stderr, /requires CHROME_PATH/);
-  assert.doesNotMatch(result.stdout + result.stderr, /SKIP|ERR_MODULE_NOT_FOUND/);
+  for (const chrome of [undefined, '', 'chrome', '/missing-g9-chrome']) {
+    const env = {...process.env, PW_PATH: '/missing-g9-playwright/index.mjs'};
+    if (chrome === undefined) delete env.CHROME_PATH;
+    else env.CHROME_PATH = chrome;
+    const result = spawnSync(process.execPath, [fileURLToPath(new URL('../../tools/qa/g9_phone.mjs', import.meta.url))], {env, encoding: 'utf8'});
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, chrome ? /CHROME_PATH must be an absolute path/ : /requires CHROME_PATH/);
+    assert.doesNotMatch(result.stdout + result.stderr, /SKIP|ERR_MODULE_NOT_FOUND/);
+  }
 });
 
-test('G9 real Chromium phone smoke: 8 VI/EN, day/night, width combinations keep contrast >= 4.5', {
-  skip: process.env.CHROME_PATH ? false : 'ENV: CHROME_PATH unavailable; node tools/qa/g9_phone.mjs requires it for mandatory QA',
+const chrome = process.env.CHROME_PATH?.trim();
+if (!chrome || !fs.existsSync(chrome)) console.warn('WARNING: G9 phone smoke - no Chrome at ' + (chrome || 'CHROME_PATH (unset)') + '; set CHROME_PATH; contrast audit NOT run');
+test('G9 real Chromium Fleet phone: widths, contrast, shell detents and transaction replay', {
+  skip: chrome ? false : 'ENV: CHROME_PATH unavailable; node tools/qa/g9_phone.mjs requires it for mandatory QA',
 }, async () => {
   const {runPhoneSmoke} = await import('../../tools/qa/g9_phone.mjs');
   const result = await runPhoneSmoke();
   assert.equal(result.status, 'PASS'); assert.equal(result.records.length, 8);
   assert.ok(result.records.every(row => row.status === 'PASS' && row.contrast.every(a => a.checked > 0 && a.min >= 4.5)));
-});
-
-const chrome = process.env.CHROME_PATH ?? (process.platform === 'win32' ? 'C:/Program Files/Google/Chrome/Application/chrome.exe' : '/usr/bin/chromium');
-if (!fs.existsSync(chrome)) console.warn('WARNING: G9FUFU phone smoke SKIPPED - no Chrome at ' + chrome + ' (set CHROME_PATH); contrast audit NOT run');
-test('G9FUFU licensed Fleet phone smoke: real shell contrast, themes, detents and transaction replay', {skip: !fs.existsSync(chrome)}, async () => {
-  const {runFleetPhoneSmoke} = await import('../../tools/qa/g9_phone_smoke.mjs');
-  const report = await runFleetPhoneSmoke({out:process.env.G9_PHONE_OUT});
-  assert.equal(report.ok, true); assert.equal(report.rows.length, 8);
+  assert.equal(result.shell.ok, true); assert.equal(result.shell.rows.length, 8);
 });
