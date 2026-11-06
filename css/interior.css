@@ -3,6 +3,7 @@ body.interiorInside #hud,body.interiorInside #joy,body.interiorInside #actBtn,bo
 .interiorRoom{position:fixed;inset:0;z-index:35;pointer-events:none;display:flex;align-items:flex-end;padding:12px;box-sizing:border-box}.interiorControls{pointer-events:auto;background:#f9efddeF;color:#173d43;border:1px solid #c6b17a;border-radius:14px;padding:14px;max-width:600px;max-height:38vh;overflow:auto;box-shadow:0 5px 30px #142c4655}.interiorControls h2{margin:0 0 6px}.interiorControls p{margin:6px 0}.interiorControls button{margin:3px;min-height:40px}.interiorChat:empty{display:none}.interiorChat{max-height:80px;overflow:auto}.interiorControls input{min-height:36px;max-width:65%}@media(max-width:600px){.interiorRoom{padding:5px}.interiorControls{max-height:32vh;width:100%;padding:9px;font-size:13px}}
 
 body.interiorInside #dialogue{display:none!important}
+body.interiorInside #experienceSigns,body.interiorInside #experienceHelp{display:none!important}
 body.interiorInside #toast{z-index:10001}
 .interiorRoom.clubHqRoom .interiorControls{font-size:16px;max-width:min(600px,100%);padding-bottom:max(12px,env(safe-area-inset-bottom))}
 .clubHqRoom .interiorControls .pc-btn{min-width:44px;min-height:44px}
@@ -12,3 +13,11 @@ body.interiorInside #toast{z-index:10001}
 .clubInteriorBulletin{border-left:3px solid #168b88;padding-left:12px;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
 body.interiorInside:has(.clubHqRoom) #touchControls{display:none!important}
 body.interiorInside:has(.clubHqRoom) #phoneLauncher{top:max(12px,env(safe-area-inset-top));bottom:auto}
+
+@media(max-height:450px) and (orientation:landscape){
+ .interiorRoom:not(.clubHqRoom) .interiorControls{display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px;width:600px;max-width:calc(100vw - 24px);padding:6px 8px}
+ .interiorRoom:not(.clubHqRoom) .interiorControls>h2{flex:1 1 100px;min-width:0;max-width:160px;margin:0;font-size:16px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .interiorRoom:not(.clubHqRoom) .interiorControls>button{min-width:44px;min-height:44px;margin:0;padding:6px 10px;font-size:13px}
+ .interiorRoom:not(.clubHqRoom) .interiorControls>p{order:1;flex:0 1 100%;min-width:0;margin:0;font-size:12px;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .interiorRoom:not(.clubHqRoom) .interiorControls>p~p,.interiorRoom:not(.clubHqRoom) .interiorControls>div:empty{display:none}
+}

@@ -5,6 +5,7 @@ import {v2InteriorPlaces} from '../shared/interior.js';
 import {cleanQuanName} from '../shared/quan.js';
 import {isBrand,brandWatchHit} from '../brands.js';
 import {mountQueue} from './shop4_queue.js';
+import {gameHourFloat} from '../shared/v2/clock.js';
 const clients=new WeakMap();
 export const SHOP4_TEXT=Object.freeze({
  vi:{title:'Cửa hàng của bạn',loading:'Đang tải cửa hàng…',queue:'Hàng chờ',wallet:'Ví',till:'Két',collect:'Thu két',buyCart:'Mua xe đẩy',rent:'Thuê',buy:'Mua',open:'Mở cửa',close:'Đóng cửa',menu:'Mặt hàng và giá',hours:'Giờ mở cửa',save:'Lưu',helper:'Người phụ việc',upgrade:'Nâng cấp',level:'Cấp cửa hàng',available:'Chỗ còn trống',empty:'Bạn chưa có chỗ bán. Thuê một sạp chợ hoặc mua xe đẩy để bắt đầu.',counter:'Tự đứng quầy',enter:'Vào cửa hàng',restock:'Nhập 10 phần nguyên liệu',decor:'Đặt đồ từ kho',notices:'Thông báo',refresh:'Tải lại',retry:'Thử lại giao dịch đang chờ',next:'Xem thêm',fee:'Chi phí mỗi ngày mở',unavailable:'Chưa tải được cửa hàng. Bạn thử lại nhé.',saved:'Đã lưu.',counter_unavailable:'Ca đứng quầy đang được chuẩn bị.',insufficient_funds:'Ví chưa đủ tiền.',price_out_of_band:'Giá cần nằm trong khoảng cho phép.',helper_limit:'Số người phụ việc vượt giới hạn cấp cửa hàng.',play_day_required:'Chơi đủ 10 phút hôm nay để mở lại cửa hàng.',place_invalid:'Chọn vỉa hè trống, cách xe khác ít nhất 15 m và không chắn cửa.',pending:'Hãy thử lại giao dịch đang chờ trước.',notice7:'Cửa hàng đã lâu chưa hoạt động. Hãy trở lại mở bán để giữ chỗ.',notice12:'Chỗ bán sắp được thu hồi. Hãy trở lại mở bán để giữ chỗ.',soloQueue:'Chơi một mình: các mặt tiền còn trống và không có hàng chờ.'},
@@ -68,7 +69,9 @@ export function mount(host,ctx,params={}){
   }catch(error){if(current()&&!['network','timeout','unavailable','service_unavailable'].includes(error.message)){pending=null;remember();}message(error.message);}
   finally{busy=false;if(current()&&state)render();}
  }
- async function reload(){if(!current())return;try{const result=await api.state();if(!current())return;if(result?.ok===false)throw Error(result.code);state=result.data??result;game.interior?.setShop4Places?.(v2InteriorPlaces(api.tables,{holders:state.places,lotDoor:id=>game.shop4Geometry?.lotDoor?.(id)??null}));render();}catch(error){message(error.message);}}
+ const titleFor=place=>shop4Sign(api.tables.shops.types.find(type=>type.id===place.shopType)?.name?.[lang]??(place.kind==='cart'?(lang==='en'?'Cart':'Xe đẩy'):place.kind==='stall'?'Chợ Sắt':(lang==='en'?'Front':'Mặt tiền')),game.net?.hudIdentity?.().playerName??(lang==='en'?'You':'Bạn'));
+ const roomPlaces=holders=>v2InteriorPlaces(api.tables,{holders,lotDoor:id=>game.shop4Geometry?.lotDoor?.(id)??null}).map(place=>{const label=titleFor(place);return {...place,label,sign:label,gameHour:()=>game.dayNight?.frozen?game.dayNight.hours:gameHourFloat(game.net?.weatherClock?.()?.now??Date.now())};});
+ async function reload(){if(!current())return;try{const result=await api.state();if(!current())return;if(result?.ok===false)throw Error(result.code);state=result.data??result;game.interior?.setShop4Places?.(roomPlaces(state.places));render();}catch(error){message(error.message);}}
  const money=amount=>new Intl.NumberFormat(lang==='en'?'en-US':'vi-VN').format(amount??0)+' đ';
  function render(){
   if(!current())return;queueOff?.();queueOff=null;content.replaceChildren();
@@ -80,8 +83,8 @@ export function mount(host,ctx,params={}){
   const upgrade=api.tables.shops.upgrades.find(u=>u.level===state.level+1);if(upgrade)button(content,`${copy('upgrade')} · ${money(upgrade.price)}`,()=>send('upgrade'));
   if(!state.places.length)node(content,'p',copy('empty'));
   for(const place of state.places){
-   const card=node(content,'article',null,'shop4-card'),type=api.tables.shops.types.find(r=>r.id===place.shopType),kind=place.kind==='cart'?(lang==='en'?'Cart':'Xe đẩy'):place.kind==='stall'?'Chợ Sắt':(lang==='en'?'Front':'Mặt tiền');
-   node(card,'h3',shop4Sign(type?.name?.[lang]??kind,game.net?.hudIdentity?.().playerName??(lang==='en'?'You':'Bạn')));
+   const card=node(content,'article',null,'shop4-card'),kind=place.kind==='cart'?(lang==='en'?'Cart':'Xe đẩy'):place.kind==='stall'?'Chợ Sắt':(lang==='en'?'Front':'Mặt tiền');
+   node(card,'h3',titleFor(place));
    node(card,'p',`${kind} · ${copy('till')}: ${money(place.till)}`);
    const actions=node(card,'div',null,'shop4-actions');button(actions,copy(place.open?'close':'open'),()=>send(place.open?'close':'open',{lotId:place.id}));button(actions,copy('collect'),()=>send('collect',{lotId:place.id}));
    const detail=node(card,'details'),summary=node(detail,'summary',copy('menu'));
@@ -94,8 +97,8 @@ export function mount(host,ctx,params={}){
    const helpers=node(detail,'select');helpers.setAttribute('aria-label',copy('helper'));for(let i=0;i<=helperLimit(api.tables,usableLevel(api.tables,state.level,place.kind));i++){const o=node(helpers,'option',`${i} ${copy('helper')}`);o.value=i;}helpers.value=place.helpers??0;button(detail,copy('save'),()=>send('helpers',{lotId:place.id,count:Number(helpers.value)}));
    button(detail,copy('restock'),()=>send('restock',{lotId:place.id,quantity:10}),!place.shopType);
    const items=(state.storage??[]).filter(item=>item.kind==='decor');for(const item of items)button(detail,copy('decor')+': '+item.id,()=>send('decor',{lotId:place.id,item:item.id}));
-   if(place.kind!=='cart'&&place.open){const door=game.shop4Geometry?.lotDoor?.(place.id);if(door)button(card,copy('enter'),()=>game.interior.enter(v2InteriorPlaces(api.tables,{holders:[place],lotDoor:()=>door})[0]));}
-   button(card,copy('counter'),async()=>{
+   if(place.kind!=='cart'&&place.open){const door=game.shop4Geometry?.lotDoor?.(place.id);if(door)button(actions,copy('enter'),()=>game.interior.enter(roomPlaces([place])[0]));}
+   button(actions,copy('counter'),async()=>{
     if(typeof game.startShop4Counter!=='function'){message('counter_unavailable');return;}
     const shift=await send('counter_start',{lotId:place.id});if(!shift)return;
     heartbeat=setInterval(()=>send('counter_heartbeat',{shiftId:shift.shiftId}),15000);
