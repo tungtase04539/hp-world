@@ -14,6 +14,7 @@
 <script type="module">
 import * as THREE from 'three';
 import { mountStevedore } from '/js/jobs4/port/stevedore.js';
+import { createStevedoreProps } from '/js/jobs4/port/stevedore_props.js';
 import { stevedorePlugin } from '/js/shared/v2/jobs/port/stevedore.js';
 import { PORT_DESIGN } from '/js/shared/v2/jobs/port/design.js';
 const [jobs, fixtures] = await Promise.all([fetch('/content/v2/jobs.json').then(r=>r.json()),fetch('/tests/v2/fixtures/g3b_traces.json').then(r=>r.json())]);
@@ -26,10 +27,11 @@ const kit={ensureCss(){},render:{
 },update(e,p){if(e.dataset.component==='timer')e.textContent=`${Math.ceil(p.remainingS)}s còn lại`;else if(e.dataset.component==='quality'){e.textContent=`${p.label} · ${p.quality.toFixed(2)}`;e.setAttribute('aria-valuenow',p.quality)}else e.querySelector('h2').textContent=p.title}};
 let current, mount, renderer, scene, camera, task, clockMs=200, keys={}, index=0, leaseCounts;
 let lastDisposed=null, results=[], cancels=[], cameraPreset=null;
+let appearanceProps;
 const key=(type,code)=>window.dispatchEvent(new KeyboardEvent(type,{code,key:code==='Space'?' ':code,bubbles:true,cancelable:true}));
 function render(){if(!renderer)return;renderer.info.reset();renderer.render(scene,camera)}
 function resize(){if(!mount||mount.snapshot().disposed)return;mount.resize({width:hostRoot.clientWidth,height:hostRoot.clientHeight});camera.aspect=hostRoot.clientWidth/hostRoot.clientHeight;camera.updateProjectionMatrix();renderer.setSize(Math.min(960,hostRoot.clientWidth),Math.min(540,hostRoot.clientHeight),false);render()}
-function cleanup(){if(mount){mount.dispose();lastDisposed={...mount.snapshot(),state:undefined,recorder:undefined,links:document.querySelectorAll('link[data-port-css]').length,leaseCounts:{...leaseCounts}}}if(renderer){renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove()}mount=renderer=scene=camera=null;hostRoot.replaceChildren()}
+function cleanup(){if(mount){mount.dispose();lastDisposed={...mount.snapshot(),state:undefined,recorder:undefined,links:document.querySelectorAll('link[data-port-css]').length,leaseCounts:{...leaseCounts}}}appearanceProps?.dispose();appearanceProps=null;if(renderer){renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove()}mount=renderer=scene=camera=null;hostRoot.replaceChildren()}
 function cameraPosition(preset){
  const s=mount?.snapshot().state, p=s?.pieces.find(p=>p.id===s.carrying), override=task.forklift?PORT_DESIGN.jobs.boc_xep.camera.forklift.override:null;
  const place=preset?.id==='cam.place_top', d=place?PORT_DESIGN.frame.cameras['cam.place_top']:PORT_DESIGN.frame.cameras['cam.follow_work'];
@@ -85,6 +87,20 @@ function snapshot(){const s=mount?.snapshot(), gl=renderer?.getContext(), debug=
  layout:hostRoot.querySelector('.pc-port')?.dataset.layout,motion:hostRoot.querySelector('.pc-port')?.dataset.motion,
  targets:[...hostRoot.querySelectorAll('button')].filter(b=>!b.hidden&&b.getClientRects().length).map(b=>{const r=b.getBoundingClientRect();return{label:b.textContent,width:r.width,height:r.height,x:r.x,y:r.y}}),lastDisposed};
 }
-window.g3bQA={setup,drive,touchCancel,snapshot,cleanup,resize,advance(ms){clockMs+=ms;mount.update();cameraPosition(cameraPreset);render();return snapshot()},fixtures:fixtures.ordinary.map(f=>f.name)};
+function appearance(profile){
+ cleanup();scene=new THREE.Scene();scene.background=new THREE.Color('#d7d1bf');
+ scene.add(new THREE.HemisphereLight(0xfff1d2,0x4d6664,2.4));const sun=new THREE.DirectionalLight(0xfff2dc,2);sun.position.set(4,9,3);scene.add(sun);
+ const pieces=Object.entries(PORT_DESIGN.props.props).filter(([id])=>['sack_25','sack_50','carton_s','carton_m','crate_wood','bale_cloth'].includes(id)).map(([prop,row],i)=>({
+  id:'catalog_'+i,prop,dims:[row.dims[0],row.dims[2],row.dims[1]],from:{x:i%3*1.8,y:0,z:Math.floor(i/3)*2},slot:{x:0,y:0,z:0},owner:'self',bay:0}));
+ appearanceProps=createStevedoreProps({profile,withContainers:false,task:{pieces,forklift:false,bounds:[-2,-2,7,5],pallet:{x:6,z:0}}});scene.add(appearanceProps.root);
+ // Keep the catalogue focused on the six cargo props, with the common floor.
+ scene.getObjectByName('stevedore-hand-truck').visible=false;
+ camera=new THREE.PerspectiveCamera(40,hostRoot.clientWidth/hostRoot.clientHeight,.05,200);camera.position.set(6,5.8,8);camera.lookAt(1.8,.2,1);
+ renderer=new THREE.WebGLRenderer({antialias:false});renderer.setPixelRatio(1);renderer.outputColorSpace=THREE.SRGBColorSpace;
+ renderer.setSize(Math.min(960,hostRoot.clientWidth),Math.min(540,hostRoot.clientHeight),false);hostRoot.append(renderer.domElement);
+ const label=el('p',profile+' · Bao 25 / Bao 50 / Thùng nhỏ · Thùng vừa / Thùng gỗ / Kiện vải');label.style.cssText='position:absolute;bottom:4px;left:12px;background:#f4efdf;padding:8px';hostRoot.append(label);render();
+ return {budgets:appearanceProps.stats(),draw:{...renderer.info.render,baseEnvironmentLights:2}};
+}
+window.g3bQA={setup,drive,touchCancel,snapshot,cleanup,resize,appearance,advance(ms){clockMs+=ms;mount.update();cameraPosition(cameraPreset);render();return snapshot()},fixtures:fixtures.ordinary.map(f=>f.name)};
 window.addEventListener('resize',resize);window.addEventListener('pagehide',cleanup);setup();
 </script></html>

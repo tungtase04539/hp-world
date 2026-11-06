@@ -74,17 +74,21 @@ export const mountStevedore = Object.freeze((options = {}) => {
     const root = frame.root;
     if (!root?.ownerDocument) throw TypeError('frame_required');
     const doc = root.ownerDocument, win = doc.defaultView;
-    root.classList.add('pc-stevedore'); root.dataset.role = task.role;
+    root.classList.add('pc-stevedore'); root.dataset.role = task.role; root.dataset.forklift = String(task.forklift);
     const slot = name => root.querySelector(`[data-port-slot="${name}"]`);
     const stage = slot('stage'), controls = slot('controls'), gauges = slot('gauges');
     if (!stage || !controls || !gauges) throw TypeError('frame_slots');
     const make = (tag, cls, text = '') => { const el = doc.createElement(tag); el.className = cls; el.textContent = text; return el; };
     dropCss = css(doc);
+    // Reserve independent HUD cells; only the scene canvas spans underneath them.
+    const body = slot('body'), status = make('div', 'pc-stevedore-status'), actions = make('div', 'pc-stevedore-actions');
+    for (const name of ['step', 'feedback']) { const el = slot(name); if (el) status.append(el); }
+    body.append(status); controls.append(actions);
     const manifest = make('ol', 'pc-stevedore-manifest'); manifest.setAttribute('aria-label', 'Phiếu xếp hàng');
     const manifestRows = task.pieces.map((p, i) => {
       const row = make('li', '', `${i + 1}. ${design.props.props[p.prop].vi} · ${p.kg} kg`); row.dataset.piece = p.id; manifest.append(row); return row;
-    }); stage.append(manifest);
-    const ghost = make('div', 'pc-stevedore-ghost', 'Khớp ô'); ghost.setAttribute('role', 'status'); stage.append(ghost);
+    }); body.append(manifest);
+    const ghost = make('div', 'pc-stevedore-ghost', 'Khớp ô'); ghost.setAttribute('role', 'status'); status.append(ghost);
     const balance = make('div', 'pc-stevedore-balance');
     const arc = make('div', 'pc-stevedore-arc'), needle = make('div', 'pc-stevedore-needle'); arc.append(needle);
     const balanceWord = make('span', '', 'Vững'), angle = make('span', '', '0° · an toàn ±5°'); balance.append(arc, balanceWord, angle);
@@ -96,7 +100,7 @@ export const mountStevedore = Object.freeze((options = {}) => {
     const buttons = new Map();
     const button = (label, action, key) => {
       const b = make('button', '', label); b.type = 'button'; b.dataset.stevedoreAction = key; b.setAttribute('aria-label', label);
-      controls.append(b); if (action) listen(b, 'click', action); buttons.set(key, b); return b;
+      actions.append(b); if (action) listen(b, 'click', action); buttons.set(key, b); return b;
     };
     const axis = (c, v) => {
       const snap = recorder.snapshot(); const current = snap.held.find(h => h.kind === 'ax' && h.payload.c === c);
@@ -162,7 +166,7 @@ export const mountStevedore = Object.freeze((options = {}) => {
       const b = button(`Giao ${assignment.slot} · NPC`, () => record('tap', { c: 'assign', id: assignment.id }), `assign_${assignment.slot}`);
       helperBox.append(b);
     }
-    if (task.assignments.length) controls.append(helperBox);
+    if (task.assignments.length) actions.append(helperBox);
     const movement = () => {
       axis('move_x', (keyHeld.has('KeyD') ? 1 : 0) - (keyHeld.has('KeyA') ? 1 : 0));
       axis('move_z', (keyHeld.has('KeyS') ? 1 : 0) - (keyHeld.has('KeyW') ? 1 : 0));
