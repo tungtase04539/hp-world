@@ -14,7 +14,7 @@
 .pc-port .pc-weld-band,.pc-port .pc-weld-seam,.pc-port .pc-weld-start,.pc-port .pc-weld-segments,.pc-port .pc-weld-rhythm { z-index:2; }
 .pc-port.pc-welder[data-arc=on] .pc-weld-mask { opacity:.82; transition-duration:60ms; }
 .pc-port .pc-weld-segments { position:absolute; bottom:12px; left:12px; right:12px; display:flex; flex-wrap:wrap; gap:3px; }
-.pc-port .pc-weld-segment { font-size:10px; background:#20352f; padding:2px 4px; color:#e6f7e8; border-radius:3px; }
+.pc-port .pc-weld-segment { font-size:12px; background:#20352f; padding:6px 8px; color:#e6f7e8; border-radius:3px; }
 .pc-port .pc-weld-heat { padding:10px 12px; border:1px solid #aabeb1; border-radius:8px; background:linear-gradient(to right,#305941 var(--weld-heat,0%),#23332d 0); font-weight:700; color:#f9fae8; }
 .pc-port .pc-weld-status { padding:8px 12px; border-radius:8px; background:#1e3029; color:#f1f5e9; margin:8px 0; }
 .pc-port .pc-weld-speed { padding:6px 12px; border-radius:8px; background:#1e3029; color:#f1f5e9; margin-top:8px; }
