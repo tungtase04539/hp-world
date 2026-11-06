@@ -34,5 +34,5 @@ test('XB2a cell add/remove/visibility and merged fallback retain building vertex
  assert.equal(multiDrawSupported(fakeRenderer),false);library.release(lease);library.dispose();
 });
 test('XB2a emit program key fixed, fog/tone mapping and always compiled dither',()=>{
- for(const profile of [...profiles,'T0']){const m=createKitEmitMaterial({profile,hourUniform:{value:20}});assert.equal(m.customProgramCacheKey(),'gfx2:xb2:emit:v1:'+profile);assert.equal(m.fog,true);assert.equal(m.toneMapped,true);const shader={uniforms:{},vertexShader:THREE.ShaderLib.basic.vertexShader,fragmentShader:THREE.ShaderLib.basic.fragmentShader};m.onBeforeCompile(shader);assert.match(shader.fragmentShader,/kitDitherKeep/);assert.ok(shader.uniforms.kitFade);m.dispose();}
+ for(const profile of [...profiles,'T0']){const m=createKitEmitMaterial({profile,hourUniform:{value:20}});assert.equal(m.customProgramCacheKey(),'gfx2:xb2:emit:v2:'+profile);assert.equal(m.fog,true);assert.equal(m.depthWrite,true);assert.equal(m.toneMapped,true);const shader={uniforms:{},vertexShader:THREE.ShaderLib.basic.vertexShader,fragmentShader:THREE.ShaderLib.basic.fragmentShader};m.onBeforeCompile(shader);assert.match(shader.fragmentShader,/kitDitherKeep/);assert.ok(shader.uniforms.kitFade);m.dispose();}
 });

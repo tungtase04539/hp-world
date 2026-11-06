@@ -19,17 +19,56 @@ export const KIT_RENDER=Object.freeze({
  revealAO:.72, // provisional (XB2a): fixed reveal factor, pending XB10.
  shelter:.8, // XD6 §5.1 range .7-.9; balcony/awning/slab coverage uses its midpoint.
  shelterNormalMin:.4,shelterStoreys:1, // provisional (XB2a): a face within one ground-storey under a cover with |normal.y|>.4 receives shelter.
- hipSubdivisions:4, // provisional (XB2a): finite-edge-distance roof sampling; pending a straight-skeleton replacement.
+ hipSubdivisions:4, // provisional fallback for footprints the exact wavefront cannot resolve.
+ capBayWidth:3.8, // provisional (XB2a): French bay fallback; sampled bayW takes precedence.
  capReferenceFrontageM:40, // provisional (XB2a): F789 frontage scaling reference until DESIGN supplies a separate reference span per family.
  roofSegments:{T3:[14,6],T2:[14,6],T2M:[10,4],T1:[7,3]}, // provisional (XB2a): subdivision reduction of js/lm/kit.js vnRoof's authored 14x6 reference.
  emitInset:.05, // XD2-f123 §6.
- interiorDark:'#172126', // provisional (XB2a): unlit interior token in token-only previews, pending XB10.
+ interiorDark:'#7B7C7D', // XB2aFU: linear albedo luminance .201; existing opening card doubles as a dim, lit back plane.
+ materialTokenFallbacks:{
+  'f12.container':{uid:'XD2-F10-12/f10_wall_render_raw',paint:'#82999C'},
+  'f12.hoarding':{uid:'XD2-F10-12/f10_wall_render_raw',paint:'#7B927D'},
+  'f12.shutter':{uid:'XD2-F10-12/f10_wall_render_raw',paint:'#A0A5AA'},
+  'x.matte':{uid:'XD2-F10-12/f10_roof_fibrocement',paint:'#A7A398'},
+ }, // provisional XB2aFU preview: painted panels are dielectric, unlike the catalogue's bare galvanised-metal token. Disable with budget.tokenFallbacks=false when authored art is available.
  duskStart:17+40/60,duskEnd:18.5, // D3-K §7 / XD1 dusk curve.
  dawnStart:5.5,dawnEnd:6.5, // provisional (XB2a): mirrored one-hour dawn transition; XB4 supplies the final curve.
  nightChurn:.15, // XD2-f123 §6: fraction re-sampled, not fraction of boolean states flipped.
  nightCurtain:[.4,1],nightTV:.02, // XD2-f123 §6.
  nightColours:{warm:'#FFD9A0',cool:'#E8F4FF',tv:'#BFE6FF'}, // XD2-f123 §6.
- shopLuxGain:[0,.55,.8,1.1],shopSecurityGain:.15,shopSignGain:.9, // D3-K §7 interior/sign gain, closed perforated/glass security glow.
+ nightTVHz:.3, // XD2-f123 night.common.
+ nightBands:{
+  house:[[0,5,.08],[5,6,.25],[18,19,.45],[19,22,.7],[22,24,.4]],
+  civicOffice:[[18,20,.18],[20,22,.08],[22,24,.03]],
+  civicSchool:[[18,21.5,.25],[21.5,24,.02]],civicGallery:[[18,21.5,.7]],
+  civicHospital:[[0,18,.45],[18,22,.65],[22,24,.5]],
+  marketTrade:[[18,22,1]],marketNight:[[17.5,22,1]],marketDay:[[18,18.5,.6]],
+  temple:[[17.5,21.5,1]],warehouse:[[0,6,1],[18,24,1]],
+  suburban:[[0,5,.08],[5,6,.4],[19,22,.75],[22,23,.35],[23,24,.08]],
+  estate:[[0,5,.1],[18.5,22,.85],[22,23.5,.5],[23.5,24,.1]],
+  roadside:[[0,6,.08],[18,20,1],[20,24,.45]],
+ }, // XD2 family night prose; F4/F5 numeric JSON remains authoritative.
+ secondaryNight:{
+  gate:{bands:[[0,5,.8],[18,24,.8]],gain:1},veranda:{bands:[[18,24,.5]],gain:1}, // f123 villa.night
+  crown:{bands:[[18,24,1]],gain:.7},bar:{bands:[[18,23,.9]],gain:.9},obstacle:{bands:[[0,6,1],[18,24,1]],gain:1,animation:'blink'}, // XD2-f456 crown/hotel
+  hall:{bands:[[17.5,21.5,1]],gain:.35},lantern:{bands:[[18,22,1]],gain:1},festivalHall:{bands:[[0,6,1],[17.5,24,1]],gain:.6},festivalLantern:{bands:[[0,6,1],[18,24,1]],gain:1},
+  flood:{bands:[[18.5,23,1]],gain:1},candle:{bands:[[0,6,1],[18,24,1]],gain:1,animation:'candle'}, // XD2-f789 night
+  porch:{bands:[[0,6,.55],[18,24,.55]],gain:1},estateGate:{bands:[[0,6,.7],[18,24,.7]],gain:1},cove:{bands:[[18,24,.35]],gain:1}, // XD2-F10-12 §9
+ },
+ villaOfficeCutoff:19,templeFlood:{modern:.8,chua:.2,dinh:.15,mieu:0},civicFlood:{fr:.45,xhcn:.1,moi:.3}, // authored family night prose
+ secondarySize:.16,secondaryInset:.01, // provisional XB2aFU: tiny emit fixtures, metres; no PointLights.
+ lanternHeight:2.2,candleHeight:.8,secondarySideFraction:.25, // provisional XB2aFU fixture positions, not light-grid radii.
+ obstacleHeight:45,obstacleHz:1,obstacleDuty:.5, // XD2-f456 crown; T1 steady.
+ shopChaseMps:.6,shopChasePeriodM:.5,shopChaseDuty:.6,shopChaseDim:.2, // D3-K §7; period/duty are provisional XB2aFU dash shape.
+ shopPicks:{attempts:64,repeatPrevious:4,repeatMax:2,storageWeight:.08,clad:.5,led:.35,ledBusy:.7,subLine:.35,shutter:.4,crops:4}, // D3-K §5 probabilities; attempts/storage/clad are named XB2a provisional selectors.
+ shopTier:{T0:0,T1:1,T2M:2,T2:2,T3:3},shopCylinderSegments:{T0:6,T1:6,T2M:8,T2:10,T3:12}, // D3-K reference self-check; T2 is the existing XB2a interpolation.
+ suburbanTVHz:[.5,2], // XD2-F10-12 F10 night.tvFlicker.
+ shopSpillGain:.6,shopGridSignGain:.5,shopGridSignHeight:1.5,shopGridSignOffset:.5,shopGridMax:3, // D3-K §7.
+ collectiveFallbackColumns:6,highrisePatternBays:3,highriseACBay:2,spandrelACPShare:.5,sideWindowChance:.3,estateBalconyChance:.85,estateWindowH:1.8, // XB2a selector fallbacks; provisional except XD2-f123 side P=.3.
+ monitorWidthFraction:.3,monitorRise:1.8,clutterTries:32,tankRearFraction:2/3,frameAlignment:.999, // provisional XB2a geometry choices.
+ ornament:{quoinWidth:.5,pilasterWidth:.45,hoodH:.5,windowH:2.6,parapetH:1,centreTolerance:.5}, // XD2-f123 module dimensions; centreTolerance provisional XB2aFU.
+ compound:{yardFraction:.5,sideFraction:.2,gateWidth:9,ridgeSize:.24,crownRailThickness:.18,crownFinSpacing:3}, // provisional XB2aFU placement; source modules retain their own dimensions.
+ shopFrontLitGain:.7,shopLuxGain:[0,.55,.8,1.1],shopSecurityGain:.15,shopSignGain:.9, // D3-K §7 interior/sign gain, closed perforated/glass security glow.
  cylinderSegments:{T3:12,T2:10,T2M:6,T1:6}, // XD2-f123 §7, temple column 12/8/6; T2 provisional (XB2a) interpolation.
  clutterLimit:{T3:Infinity,T2:Infinity,T2M:3,T1:1,T0:0}, // XD2-f123 §7.
  fragmentation:.3, // XB2 batch contract.
@@ -42,6 +81,7 @@ export const KIT_RENDER=Object.freeze({
  podium:{area:900,floors:12,probability:.6,min:3,max:6}, // XD2-f456 §3, tower setback above podium.
  siteInfill:.65, // provisional (XB2a): midpoint of F12 brick-infill .3-1.0, until an occupancy draw is supplied.
  f12ForecourtMargin:3, // XD2-F10-12 petrol ground margin.
+ petrol24hShare:.3,petrolOpen:5.5,petrolClose:22.5,petrolRadiusDiagonal:.9, // F12 petrol.night, XD2-F10-12 §9.
  kioskFrontInset:.02, // provisional (XB2a): separate front card from shell; opening replaces that shell region.
  panelThickness:.06, // F12 hoarding module size, reused for blank fascia side panels.
  f12Placement:{columnRun:.35,islandRun:.3,shopDepth:.75,totemSide:.45}, // provisional (XB2a): symmetric distribution of authored free-standing modules on the surveyed lot.
