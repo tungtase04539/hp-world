@@ -12531,3 +12531,10 @@ Residency toàn 44056 core, 39 standard/d13 + 8 golden; capacity maximum từng 
 - `server/src/game/jobs4/port.js` dùng `clampQuality` G0 trước `planShipSettlement`: mean sáu grade `0.8` thành `0.7999999999999999`, thấp hơn minimum G0 `0.8`, từng gây `invalid_evaluation` dù replay valid và không trả tiền/XP/event. Regression kiểm khoản trả ở minimum.
 - UNLOAD live payout đã được bao phủ cho một hoặc hai bốc xếp, kể cả hai ledger/XP/event thật và retry/restart/finalize không trả trùng; kỳ vọng invalid cũ đã bỏ.
 - `tests/v2/g3g_contract.test.mjs` kiểm nội dung tệp (boot không import port, port không có timer), không phụ thuộc Git history/tag/ancestor. Chi tiết tại `docs/G3gFU_REPORT.md`.
+
+
+## G6f (2026-11-06)
+
+- Semantic preflight G6f NO-GO trên base 0dca080535a822e5f245014b45896a241f271d02 dù REQUIRES71/71. G2 groups lấy toàn bộ fisherPlugin.roles gồm ngu_dan +4vai kéo lưới: PGlite thật cho người thứ5 join ngu_dan, start mới lỗi invalid_pullers; offerContext/accept không chạy ở create/join. Không có port chọn tập vai/capacity theo mode/rank.
+- Với groupTask=night_net/pullers4, task.slots của nhóm1–3người đều npc:false; G2 group.roles gắn NPC sau khi tạo task nên metadata không khớp. Solo npcRoles=roles.slice(1) còn chứa chính vai người chơi keo_luoi_1. Cần G2/G6e thống nhất roster và NPC trước khi tích hợp, không shim nhóm/settlement hoặc sửa upstream ngoài allowlist.
+- Bản bàn giao chỉ có docs/G6f_REPORT.md, docs/v2/G6_INTEGRATION.md và mục này. Đã loại module/test nháp chưa commit sau khi gate fail, giữ red/probe/source hashes trong /work/evidence/g6f/. Chưa có migration239, recorder/state/solo/client indices hoặc real-kit/browser smoke; không nhận DEPS_OK/Provides/runtime acceptance. Full server baseline bị ngắt khi chốt gate, không coi các pending test do ngắt là lỗi nền.
