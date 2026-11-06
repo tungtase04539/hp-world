@@ -237,7 +237,7 @@ export const mountFoodRecipe=Object.freeze((input,jobId)=>{
       const elapsed=op&&held?Math.max(0,at-(s.startedAt??at)):0;
       const fryProgress=op?.kind==='high'?elapsed/op.fullHeatMs:op?.kind==='low'?elapsed/op.durationMs*limits.lowColourTarget:progress;
       const operationWord=s?.broken?'Giấy rách · Space / Ra đĩa để thay':stage?.vi??'Xong ca';
-      const measurement=op?.kind==='crab'?`Cua khỏe: ${op.target+1}`:op?.kind==='paper'?'Khô · Ẩm · Ướt':op?.metric==='ratio'?`${Math.round((inputs.get(op.cueId)??0)*100)}% / ${Math.round(op.target*100)}%`:op?.metric==='gesture'?`${op.target} · ${limits.minSwipePx} px`:`${Math.max(0,Math.round((expectedAt(op??{})-at)/1000)||0)} s`;
+      const measurement=op?.kind==='crab'?`Cua khỏe: ${op.target+1}`:op?.kind==='paper'?'Khô · Ẩm · Ướt':op?.metric==='ratio'?`${Math.round((inputs.get(op.cueId)??0)*100)}% / ${Math.round(op.target*100)}%`:op?.metric==='gesture'?({up:'Vuốt lên',down:'Vuốt xuống',left:'Vuốt trái',right:'Vuốt phải'}[op.target]??'Vuốt'):`${Math.max(0,Math.round((expectedAt(op??{})-at)/1000)||0)} s`;
       const workLabel=operationWord+' · '+measurement;
       const controls=Object.entries(limits.controls.touch.elements).map(([id,d])=>({id,kind:d.kind,label:id==='work'?workLabel:id==='R1'&&s?.broken?'Thay giấy':id==='R1'&&jobId==='ca_phe'&&op?.kind!=='serve'?`Phin ${(phin+1)%limits.phins+1}`:d.action||limits.controls.touch.map[id],enabled:id==='tabs'||active}));
       const dripOp=ops.find(o=>o.kind==='drip'),dripMs=op?.kind==='drip'?(inputs.get(op.cueId)??s?.drip??limits.dripTargetMs):s?.drip??limits.dripTargetMs;
