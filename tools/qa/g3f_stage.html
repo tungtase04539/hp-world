@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>G3f — sân kiểm thử ca tàu, chưa tích hợp game</title>
+<script type="importmap">{"imports":{"three":"/lib/three.module.js","three/addons/":"/lib/jsm/"}}</script>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:Arial,sans-serif;background:#182b32;color:#f4efdf}#label{height:28px;padding:6px 12px;font-size:12px}#app{height:calc(100% - 28px)}
+[data-component="MiniGameFrame"]{display:flex;flex-direction:column;gap:4px}[data-component="MiniGameFrame"]>h2{font-size:17px;margin:0}.qa-header{min-height:24px;display:flex;justify-content:space-between;gap:12px;font-size:12px}.qa-footer{height:44px;display:flex;justify-content:flex-end;flex-shrink:0}.qa-footer button{min-height:44px;min-width:64px}.qa-body{flex:1;min-height:0}@media(max-width:500px){#label{font-size:10px;padding:7px 4px}}
+</style>
+<div id="label">SÂN KIỂM THỬ G3f · G14 render double · transport local · chưa trả công</div>
+<main id="app"></main>
+<script type="module">
+import * as THREE from 'three';
+import { mountShipShift } from '/js/jobs4/port/ship_shift.js';
+import { makeShipShift, applyShipShiftAction, publicShipState } from '/js/shared/v2/jobs/port/ship_shift.js';
+import { PORT_DESIGN } from '/js/shared/v2/jobs/port/design.js';
+const names=['economy','jobs','ranks'],tables=Object.fromEntries(await Promise.all(names.map(async n=>[n,await fetch('/content/v2/'+n+'.json').then(r=>r.json())])));
+const app=document.getElementById('app'),scene=new THREE.Scene(),camera3D=new THREE.PerspectiveCamera(48,1,.1,300);
+const renderer=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});renderer.setPixelRatio(1);renderer.outputColorSpace=THREE.SRGBColorSpace;
+// Stand-in for existing world illumination. G3f allocates no job light or particle.
+const ambient=new THREE.AmbientLight(0xffffff,2),sun=new THREE.DirectionalLight(0xffffff,2);sun.position.set(18,36,24);scene.add(ambient,sun);
+let mount,privateState,nowMs=200,config={},sequence=0,subscriber,lastSnapshot;
+const life={input:0,camera:0,released:0,restored:0,cancel:0,errors:[],requests:[]};
+const make=(component,tag='div')=>{const e=document.createElement(tag);e.dataset.component=component;return e;};
+const kit={ensureCss(){},update(el,p){if(el.dataset.component==='MiniGameFrame')el.querySelector('h2').textContent=p.title;
+ else if(el.dataset.component==='ShiftTimer')el.textContent='Còn '+Math.ceil(p.remainingS)+' s';else if(el.dataset.component==='QualityMeter')el.textContent=p.label+' · '+p.quality.toFixed(2);},
+ render:{ShiftTimer(p){const e=make('ShiftTimer','span');kit.update(e,p);return e;},QualityMeter(p){const e=make('QualityMeter','span');kit.update(e,p);return e;},
+ MiniGameFrame({title,header,body}){const e=make('MiniGameFrame','section'),h=document.createElement('h2'),footer=document.createElement('footer'),leave=document.createElement('button');h.textContent=title;header.className='qa-header';body.classList.add('qa-body');footer.className='qa-footer';leave.dataset.action='leave';leave.textContent='Bỏ ca';footer.append(leave);e.append(h,header,body,footer);return e;}}};
+const input={acquire(){life.input++;return {release(){life.released++;}};}},camera={camera:camera3D,acquire(){life.camera++;return {release(){life.restored++;}};},
+ setView({mode,position,target,fov,pitchDeg,yawDeg}){camera3D.position.fromArray(position);camera3D.fov=fov??48;if(mode==='cab')camera3D.rotation.set((pitchDeg??-10)*Math.PI/180,(yawDeg??0)*Math.PI/180,0,'YXZ');else camera3D.lookAt(...target);camera3D.updateProjectionMatrix();camera3D.updateMatrixWorld();}};
+const pub=()=>publicShipState(privateState,'local');
+const reduce=(op,body)=>{
+ life.requests.push({op,body:structuredClone(body)});
+ const r=applyShipShiftAction(privateState,{op,...body},{accountId:'local',nowMs});if(r.ok===false)return {error:r.code};privateState=r.state;return {state:pub(),...(op==='state'?{}:{replay:r.replay})};
+};
+const transport={action:body=>reduce('action',body),submit:body=>reduce('submit',body),cancel:body=>{life.cancel++;return reduce('cancel',body);},state:body=>reduce('state',body),subscribe(fn){subscriber=fn;return()=>{subscriber=null;};}};
+function draw(){if(mount&&!mount.snapshot().disposed){let guard=100000;do{mount.update({nowMs,reducedMotion:config.reduced});}while(mount.snapshot().local?.replay&&!mount.snapshot().local.replay.caughtUp&&--guard);if(!guard)throw Error('replay backlog');renderer.render(scene,camera3D);}}
+function resize(){mount?.resize({width:innerWidth,height:innerHeight-28});const b=(mount?.root.querySelector('[data-port-slot="stage"]')??app).getBoundingClientRect(),scale=Math.min(1,960/b.width,540/b.height);renderer.setSize(Math.max(1,Math.round(b.width*scale)),Math.max(1,Math.round(b.height*scale)),false);camera3D.aspect=b.width/b.height;camera3D.updateProjectionMatrix();draw();}
+function setup(c={}){
+ mount?.dispose();renderer.domElement.remove();config=c;nowMs=200;const role=c.role??'ra_hieu',rank=role==='lai_cau'?'tho':role==='xe_tai'?'tho_ca':'hoc_viec';
+ privateState=makeShipShift(73,{tables,shiftId:'qa_ship',members:[{accountId:'local',role,rank}],gameHour:c.hour??12,weather:{kind:'clear'}});
+ const start=applyShipShiftAction(privateState,{op:'start',shiftId:privateState.shiftId,revision:0,reqId:'start_'+(++sequence)},{accountId:'local',nowMs:0});if(start.ok===false)throw Error(start.code);privateState=start.state;
+ scene.background=new THREE.Color(c.hour>=18?'#132730':'#99b3bb');ambient.intensity=c.hour>=18?1.5:2;sun.intensity=c.hour>=18?.4:2;
+ mount=mountShipShift({enabled:true,root:app,kit,scene,camera,input,clock:{nowMs:()=>nowMs},accountId:'local',state:pub(),transport,requestId:()=>`qa_${++sequence}`,profile:c.profile??'T1',host:{onError:e=>life.errors.push(String(e.message??e.error??e)),onRound:()=>{}}});
+ mount.root.querySelector('[data-port-slot="stage"]').prepend(renderer.domElement);resize();draw();return snapshot();
+}
+async function advance(target){
+ while(nowMs<target){nowMs=Math.min(target,nowMs+20000);draw();await mount.idle();const response=reduce('state',{shiftId:privateState.shiftId});subscriber?.(response);draw();await mount.idle();}
+ return snapshot();
+}
+async function flush(){nowMs=Math.max(nowMs,(mount.snapshot().recorder.events.at(-1)?.atMs??0)+1000/120);draw();await mount.idle();draw();return snapshot();}
+function snapshot(){
+ const s=mount?.snapshot();if(!s)return null;
+ const controls=[...mount.root.querySelectorAll('button,input')].filter(e=>e.getClientRects().length).map(e=>{const b=e.getBoundingClientRect();return {name:e.dataset.signal??e.dataset.corner??e.dataset.crane??e.dataset.truck??e.textContent,width:b.width,height:b.height,left:b.left,top:b.top,right:b.right,bottom:b.bottom,disabled:e.disabled};});
+ const boxes={};for(const name of ['body','stage','step','controls','gauges']){const e=mount.root.querySelector('[data-port-slot="'+name+'"]'),b=e.getBoundingClientRect();boxes[name]={left:b.left,top:b.top,right:b.right,bottom:b.bottom,width:b.width,height:b.height};}
+ const gpu=renderer.getContext().getExtension('WEBGL_debug_renderer_info');
+ return {role:s.role,counts:s.counts,localRecorders:s.activeLocalRecorders,disposed:s.disposed,nowMs,revision:s.state.revision,round:s.state.round,containers:s.state.containers,milestones:s.state.milestones,
+  events:s.recorder.events,held:s.recorder.held,bytes:s.recorder.bytes,error:s.error,life:structuredClone(life),controls,boxes,layout:mount.root.dataset.layout,motion:mount.root.dataset.motion,
+  renderer:{calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,tier:config.profile??'T1',gpu:gpu?renderer.getContext().getParameter(gpu.UNMASKED_RENDERER_WEBGL):'unknown'},
+  public:pub(),cranePhase:s.local?.state?.phase??null};
+}
+function shutdown(){lastSnapshot=snapshot();mount?.dispose();renderer.domElement.remove();return {before:lastSnapshot,after:{...life,sceneChildren:scene.children.length,cssLinks:document.querySelectorAll('link[data-port-css]').length,rootChildren:app.children.length}};}
+window.g3fQA={setup,advance,flush,resize,snapshot,shutdown,task:()=>pub().task,setClock(ms){nowMs=ms;}};
+window.addEventListener('resize',resize);
+setup();
+</script>
+</html>

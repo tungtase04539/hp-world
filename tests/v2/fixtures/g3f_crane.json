@@ -1,0 +1,1734 @@
+{
+  "seed": 73,
+  "ctx": {
+    "shiftId": "crane_fixture",
+    "standardMinutes": 8,
+    "members": [
+      {
+        "accountId": "operator",
+        "role": "lai_cau",
+        "rank": "tho"
+      }
+    ]
+  },
+  "fixtures": [
+    {
+      "name": "perfect",
+      "expected": 1.25,
+      "raw": [
+        {
+          "atMs": 200,
+          "kind": "tap",
+          "payload": {
+            "c": "command",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 451,
+          "kind": "kd",
+          "payload": {
+            "c": "fine"
+          }
+        },
+        {
+          "atMs": 460,
+          "kind": "ax",
+          "payload": {
+            "c": "hoist",
+            "v": 0.5
+          }
+        },
+        {
+          "atMs": 3660,
+          "kind": "ax",
+          "payload": {
+            "c": "hoist",
+            "v": 0
+          }
+        },
+        {
+          "atMs": 37331,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 37335,
+          "kind": "ax",
+          "payload": {
+            "c": "hoist",
+            "v": -0.5
+          }
+        },
+        {
+          "atMs": 51335,
+          "kind": "ax",
+          "payload": {
+            "c": "hoist",
+            "v": 0
+          }
+        },
+        {
+          "atMs": 51943,
+          "kind": "ax",
+          "payload": {
+            "c": "trolley",
+            "v": 0.25
+          }
+        },
+        {
+          "atMs": 57295,
+          "kind": "ax",
+          "payload": {
+            "c": "trolley",
+            "v": 0.5
+          }
+        },
+        {
+          "atMs": 70229,
+          "kind": "ax",
+          "payload": {
+            "c": "trolley",
+            "v": 0.25
+          }
+        },
+        {
+          "atMs": 75581,
+          "kind": "ax",
+          "payload": {
+            "c": "trolley",
+            "v": 0
+          }
+        },
+        {
+          "atMs": 77085,
+          "kind": "ax",
+          "payload": {
+            "c": "hoist",
+            "v": 0.5
+          }
+        },
+        {
+          "atMs": 84885,
+          "kind": "ax",
+          "payload": {
+            "c": "hoist",
+            "v": 0
+          }
+        },
+        {
+          "atMs": 85823,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 85826,
+          "kind": "ax",
+          "payload": {
+            "c": "hoist",
+            "v": -0.5
+          }
+        },
+        {
+          "atMs": 87826,
+          "kind": "ax",
+          "payload": {
+            "c": "hoist",
+            "v": 0
+          }
+        },
+        {
+          "atMs": 88585,
+          "kind": "ku",
+          "payload": {
+            "c": "fine"
+          }
+        },
+        {
+          "atMs": 88944,
+          "kind": "kd",
+          "payload": {
+            "c": "fine"
+          }
+        },
+        {
+          "atMs": 88951,
+          "kind": "ax",
+          "payload": {
+            "c": "trolley",
+            "v": -0.25
+          }
+        },
+        {
+          "atMs": 88960,
+          "kind": "ax",
+          "payload": {
+            "c": "gantry",
+            "v": 0.5
+          }
+        },
+        {
+          "atMs": 94284,
+          "kind": "ax",
+          "payload": {
+            "c": "trolley",
+            "v": -0.5
+          }
+        },
+        {
+          "atMs": 94293,
+          "kind": "ax",
+          "payload": {
+            "c": "gantry",
+            "v": 1
+          }
+        },
+        {
+          "atMs": 107235,
+          "kind": "ax",
+          "payload": {
+            "c": "trolley",
+            "v": -0.25
+          }
+        },
+        {
+          "atMs": 112567,
+          "kind": "ax",
+          "payload": {
+            "c": "trolley",
+            "v": 0
+          }
+        },
+        {
+          "atMs": 167047,
+          "kind": "ax",
+          "payload": {
+            "c": "gantry",
+            "v": 0.5
+          }
+        },
+        {
+          "atMs": 172379,
+          "kind": "ax",
+          "payload": {
+            "c": "gantry",
+            "v": 0
+          }
+        },
+        {
+          "atMs": 174215,
+          "kind": "tap",
+          "payload": {
+            "c": "command",
+            "id": "r1_c2"
+          }
+        },
+        {
+          "atMs": 174218,
+          "kind": "ax",
+          "payload": {
+            "c": "hoist",
+            "v": 0.5
+          }
+        },
+        {
+          "atMs": 204018,
+          "kind": "ax",
+          "payload": {
+            "c": "hoist",
+            "v": 0
+          }
+        },
+        {
+          "atMs": 337331,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c2"
+          }
+        },
+        {
+          "atMs": 337335,
+          "kind": "ax",
+          "payload": {
+            "c": "hoist",
+            "v": -0.5
+          }
+        },
+        {
+          "atMs": 351335,
+          "kind": "ax",
+          "payload": {
+            "c": "hoist",
+            "v": 0
+          }
+        },
+        {
+          "atMs": 351943,
+          "kind": "ax",
+          "payload": {
+            "c": "trolley",
+            "v": 0.25
+          }
+        },
+        {
+          "atMs": 357295,
+          "kind": "ax",
+          "payload": {
+            "c": "trolley",
+            "v": 0.5
+          }
+        },
+        {
+          "atMs": 370229,
+          "kind": "ax",
+          "payload": {
+            "c": "trolley",
+            "v": 0.25
+          }
+        },
+        {
+          "atMs": 375581,
+          "kind": "ax",
+          "payload": {
+            "c": "trolley",
+            "v": 0
+          }
+        },
+        {
+          "atMs": 377085,
+          "kind": "ax",
+          "payload": {
+            "c": "hoist",
+            "v": 0.5
+          }
+        },
+        {
+          "atMs": 384885,
+          "kind": "ax",
+          "payload": {
+            "c": "hoist",
+            "v": 0
+          }
+        },
+        {
+          "atMs": 385823,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c2"
+          }
+        },
+        {
+          "atMs": 385826,
+          "kind": "ax",
+          "payload": {
+            "c": "hoist",
+            "v": -0.5
+          }
+        },
+        {
+          "atMs": 415626,
+          "kind": "ax",
+          "payload": {
+            "c": "hoist",
+            "v": 0
+          }
+        },
+        {
+          "atMs": 416565,
+          "kind": "ku",
+          "payload": {
+            "c": "fine"
+          }
+        },
+        {
+          "atMs": 479999,
+          "kind": "tap",
+          "payload": {
+            "c": "finish",
+            "id": "shift"
+          }
+        }
+      ]
+    },
+    {
+      "name": "average",
+      "expected": 1,
+      "raw": [
+        {
+          "atMs": 200,
+          "kind": "tap",
+          "payload": {
+            "c": "command",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 451,
+          "kind": "kd",
+          "payload": {
+            "c": "fine"
+          }
+        },
+        {
+          "atMs": 696,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 937,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 1179,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 1421,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 1662,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 1668,
+          "kind": "ax",
+          "payload": {
+            "c": "hoist",
+            "v": 0.5
+          }
+        },
+        {
+          "atMs": 4868,
+          "kind": "ax",
+          "payload": {
+            "c": "hoist",
+            "v": 0
+          }
+        },
+        {
+          "atMs": 37331,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 37335,
+          "kind": "ax",
+          "payload": {
+            "c": "hoist",
+            "v": -0.5
+          }
+        },
+        {
+          "atMs": 51335,
+          "kind": "ax",
+          "payload": {
+            "c": "hoist",
+            "v": 0
+          }
+        },
+        {
+          "atMs": 51943,
+          "kind": "ax",
+          "payload": {
+            "c": "trolley",
+            "v": 0.25
+          }
+        },
+        {
+          "atMs": 57295,
+          "kind": "ax",
+          "payload": {
+            "c": "trolley",
+            "v": 0.5
+          }
+        },
+        {
+          "atMs": 70229,
+          "kind": "ax",
+          "payload": {
+            "c": "trolley",
+            "v": 0.25
+          }
+        },
+        {
+          "atMs": 75581,
+          "kind": "ax",
+          "payload": {
+            "c": "trolley",
+            "v": 0
+          }
+        },
+        {
+          "atMs": 77085,
+          "kind": "ax",
+          "payload": {
+            "c": "hoist",
+            "v": 0.5
+          }
+        },
+        {
+          "atMs": 84885,
+          "kind": "ax",
+          "payload": {
+            "c": "hoist",
+            "v": 0
+          }
+        },
+        {
+          "atMs": 85823,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 85826,
+          "kind": "ax",
+          "payload": {
+            "c": "hoist",
+            "v": -0.5
+          }
+        },
+        {
+          "atMs": 87826,
+          "kind": "ax",
+          "payload": {
+            "c": "hoist",
+            "v": 0
+          }
+        },
+        {
+          "atMs": 88585,
+          "kind": "ku",
+          "payload": {
+            "c": "fine"
+          }
+        },
+        {
+          "atMs": 88944,
+          "kind": "kd",
+          "payload": {
+            "c": "fine"
+          }
+        },
+        {
+          "atMs": 88951,
+          "kind": "ax",
+          "payload": {
+            "c": "trolley",
+            "v": -0.25
+          }
+        },
+        {
+          "atMs": 88960,
+          "kind": "ax",
+          "payload": {
+            "c": "gantry",
+            "v": 0.5
+          }
+        },
+        {
+          "atMs": 94284,
+          "kind": "ax",
+          "payload": {
+            "c": "trolley",
+            "v": -0.5
+          }
+        },
+        {
+          "atMs": 94293,
+          "kind": "ax",
+          "payload": {
+            "c": "gantry",
+            "v": 1
+          }
+        },
+        {
+          "atMs": 107235,
+          "kind": "ax",
+          "payload": {
+            "c": "trolley",
+            "v": -0.25
+          }
+        },
+        {
+          "atMs": 112567,
+          "kind": "ax",
+          "payload": {
+            "c": "trolley",
+            "v": 0
+          }
+        },
+        {
+          "atMs": 167047,
+          "kind": "ax",
+          "payload": {
+            "c": "gantry",
+            "v": 0.5
+          }
+        },
+        {
+          "atMs": 172379,
+          "kind": "ax",
+          "payload": {
+            "c": "gantry",
+            "v": 0
+          }
+        },
+        {
+          "atMs": 174215,
+          "kind": "tap",
+          "payload": {
+            "c": "command",
+            "id": "r1_c2"
+          }
+        },
+        {
+          "atMs": 174218,
+          "kind": "ax",
+          "payload": {
+            "c": "hoist",
+            "v": 0.5
+          }
+        },
+        {
+          "atMs": 204018,
+          "kind": "ax",
+          "payload": {
+            "c": "hoist",
+            "v": 0
+          }
+        },
+        {
+          "atMs": 337331,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c2"
+          }
+        },
+        {
+          "atMs": 337335,
+          "kind": "ax",
+          "payload": {
+            "c": "hoist",
+            "v": -0.5
+          }
+        },
+        {
+          "atMs": 351335,
+          "kind": "ax",
+          "payload": {
+            "c": "hoist",
+            "v": 0
+          }
+        },
+        {
+          "atMs": 351943,
+          "kind": "ax",
+          "payload": {
+            "c": "trolley",
+            "v": 0.25
+          }
+        },
+        {
+          "atMs": 357295,
+          "kind": "ax",
+          "payload": {
+            "c": "trolley",
+            "v": 0.5
+          }
+        },
+        {
+          "atMs": 370229,
+          "kind": "ax",
+          "payload": {
+            "c": "trolley",
+            "v": 0.25
+          }
+        },
+        {
+          "atMs": 375581,
+          "kind": "ax",
+          "payload": {
+            "c": "trolley",
+            "v": 0
+          }
+        },
+        {
+          "atMs": 377085,
+          "kind": "ax",
+          "payload": {
+            "c": "hoist",
+            "v": 0.5
+          }
+        },
+        {
+          "atMs": 384885,
+          "kind": "ax",
+          "payload": {
+            "c": "hoist",
+            "v": 0
+          }
+        },
+        {
+          "atMs": 385823,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c2"
+          }
+        },
+        {
+          "atMs": 385826,
+          "kind": "ax",
+          "payload": {
+            "c": "hoist",
+            "v": -0.5
+          }
+        },
+        {
+          "atMs": 415626,
+          "kind": "ax",
+          "payload": {
+            "c": "hoist",
+            "v": 0
+          }
+        },
+        {
+          "atMs": 416565,
+          "kind": "ku",
+          "payload": {
+            "c": "fine"
+          }
+        },
+        {
+          "atMs": 479999,
+          "kind": "tap",
+          "payload": {
+            "c": "finish",
+            "id": "shift"
+          }
+        }
+      ]
+    },
+    {
+      "name": "sloppy",
+      "expected": 0.8,
+      "raw": [
+        {
+          "atMs": 200,
+          "kind": "tap",
+          "payload": {
+            "c": "command",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 451,
+          "kind": "kd",
+          "payload": {
+            "c": "fine"
+          }
+        },
+        {
+          "atMs": 696,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 937,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 1179,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 1421,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 1662,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 1904,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 2146,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 2387,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 2629,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 2871,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 3112,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 3354,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 3596,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 3837,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 4079,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 4321,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 4562,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 4804,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 5046,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 5287,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 5529,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 5771,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 6012,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 6254,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 6496,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 6737,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 6979,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 7221,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 7462,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 7704,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 7946,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 8187,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 8429,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 8671,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 8912,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 9154,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 9396,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 9637,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 9879,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 10121,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 10362,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 10604,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 10846,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 11087,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 11329,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 11571,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 11812,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 12054,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 12296,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 12537,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 12779,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 13021,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 13262,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 13504,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 13746,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 13987,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 14229,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 14471,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 14712,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 14954,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 15196,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 15437,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 15679,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 15921,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 16162,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 16404,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 16646,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 16887,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 17129,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 17371,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 17612,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 17854,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 18096,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 18337,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 18579,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 18821,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 19062,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 19304,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 19546,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 19787,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 19793,
+          "kind": "ax",
+          "payload": {
+            "c": "hoist",
+            "v": 0.5
+          }
+        },
+        {
+          "atMs": 22993,
+          "kind": "ax",
+          "payload": {
+            "c": "hoist",
+            "v": 0
+          }
+        },
+        {
+          "atMs": 37331,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 37335,
+          "kind": "ax",
+          "payload": {
+            "c": "hoist",
+            "v": -0.5
+          }
+        },
+        {
+          "atMs": 51335,
+          "kind": "ax",
+          "payload": {
+            "c": "hoist",
+            "v": 0
+          }
+        },
+        {
+          "atMs": 51943,
+          "kind": "ax",
+          "payload": {
+            "c": "trolley",
+            "v": 0.25
+          }
+        },
+        {
+          "atMs": 57295,
+          "kind": "ax",
+          "payload": {
+            "c": "trolley",
+            "v": 0.5
+          }
+        },
+        {
+          "atMs": 70229,
+          "kind": "ax",
+          "payload": {
+            "c": "trolley",
+            "v": 0.25
+          }
+        },
+        {
+          "atMs": 75581,
+          "kind": "ax",
+          "payload": {
+            "c": "trolley",
+            "v": 0
+          }
+        },
+        {
+          "atMs": 77085,
+          "kind": "ax",
+          "payload": {
+            "c": "hoist",
+            "v": 0.5
+          }
+        },
+        {
+          "atMs": 84885,
+          "kind": "ax",
+          "payload": {
+            "c": "hoist",
+            "v": 0
+          }
+        },
+        {
+          "atMs": 85823,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 85826,
+          "kind": "ax",
+          "payload": {
+            "c": "hoist",
+            "v": -0.5
+          }
+        },
+        {
+          "atMs": 87826,
+          "kind": "ax",
+          "payload": {
+            "c": "hoist",
+            "v": 0
+          }
+        },
+        {
+          "atMs": 88585,
+          "kind": "ku",
+          "payload": {
+            "c": "fine"
+          }
+        },
+        {
+          "atMs": 88944,
+          "kind": "kd",
+          "payload": {
+            "c": "fine"
+          }
+        },
+        {
+          "atMs": 88951,
+          "kind": "ax",
+          "payload": {
+            "c": "trolley",
+            "v": -0.25
+          }
+        },
+        {
+          "atMs": 88960,
+          "kind": "ax",
+          "payload": {
+            "c": "gantry",
+            "v": 0.5
+          }
+        },
+        {
+          "atMs": 94284,
+          "kind": "ax",
+          "payload": {
+            "c": "trolley",
+            "v": -0.5
+          }
+        },
+        {
+          "atMs": 94293,
+          "kind": "ax",
+          "payload": {
+            "c": "gantry",
+            "v": 1
+          }
+        },
+        {
+          "atMs": 107235,
+          "kind": "ax",
+          "payload": {
+            "c": "trolley",
+            "v": -0.25
+          }
+        },
+        {
+          "atMs": 112567,
+          "kind": "ax",
+          "payload": {
+            "c": "trolley",
+            "v": 0
+          }
+        },
+        {
+          "atMs": 167047,
+          "kind": "ax",
+          "payload": {
+            "c": "gantry",
+            "v": 0.5
+          }
+        },
+        {
+          "atMs": 172379,
+          "kind": "ax",
+          "payload": {
+            "c": "gantry",
+            "v": 0
+          }
+        },
+        {
+          "atMs": 174215,
+          "kind": "tap",
+          "payload": {
+            "c": "command",
+            "id": "r1_c2"
+          }
+        },
+        {
+          "atMs": 174218,
+          "kind": "ax",
+          "payload": {
+            "c": "hoist",
+            "v": 0.5
+          }
+        },
+        {
+          "atMs": 204018,
+          "kind": "ax",
+          "payload": {
+            "c": "hoist",
+            "v": 0
+          }
+        },
+        {
+          "atMs": 337331,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c2"
+          }
+        },
+        {
+          "atMs": 337335,
+          "kind": "ax",
+          "payload": {
+            "c": "hoist",
+            "v": -0.5
+          }
+        },
+        {
+          "atMs": 351335,
+          "kind": "ax",
+          "payload": {
+            "c": "hoist",
+            "v": 0
+          }
+        },
+        {
+          "atMs": 351943,
+          "kind": "ax",
+          "payload": {
+            "c": "trolley",
+            "v": 0.25
+          }
+        },
+        {
+          "atMs": 357295,
+          "kind": "ax",
+          "payload": {
+            "c": "trolley",
+            "v": 0.5
+          }
+        },
+        {
+          "atMs": 370229,
+          "kind": "ax",
+          "payload": {
+            "c": "trolley",
+            "v": 0.25
+          }
+        },
+        {
+          "atMs": 375581,
+          "kind": "ax",
+          "payload": {
+            "c": "trolley",
+            "v": 0
+          }
+        },
+        {
+          "atMs": 377085,
+          "kind": "ax",
+          "payload": {
+            "c": "hoist",
+            "v": 0.5
+          }
+        },
+        {
+          "atMs": 384885,
+          "kind": "ax",
+          "payload": {
+            "c": "hoist",
+            "v": 0
+          }
+        },
+        {
+          "atMs": 385823,
+          "kind": "tap",
+          "payload": {
+            "c": "lock",
+            "id": "r1_c2"
+          }
+        },
+        {
+          "atMs": 385826,
+          "kind": "ax",
+          "payload": {
+            "c": "hoist",
+            "v": -0.5
+          }
+        },
+        {
+          "atMs": 415626,
+          "kind": "ax",
+          "payload": {
+            "c": "hoist",
+            "v": 0
+          }
+        },
+        {
+          "atMs": 416565,
+          "kind": "ku",
+          "payload": {
+            "c": "fine"
+          }
+        },
+        {
+          "atMs": 479999,
+          "kind": "tap",
+          "payload": {
+            "c": "finish",
+            "id": "shift"
+          }
+        }
+      ]
+    }
+  ]
+}

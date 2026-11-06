@@ -1,0 +1,349 @@
+{
+  "seed": 3,
+  "ctx": {
+    "shiftId": "truck_fixture",
+    "standardMinutes": 8,
+    "members": [
+      {
+        "accountId": "driver",
+        "role": "xe_tai",
+        "rank": "tho_ca"
+      }
+    ]
+  },
+  "fixtures": [
+    {
+      "name": "perfect",
+      "offset": 0,
+      "expected": 1.25,
+      "raw": [
+        {
+          "atMs": 147,
+          "kind": "ax",
+          "payload": {
+            "c": "drive",
+            "v": 0.25
+          }
+        },
+        {
+          "atMs": 2241.666666666667,
+          "kind": "ax",
+          "payload": {
+            "c": "drive",
+            "v": 0
+          }
+        },
+        {
+          "atMs": 2430.666666666667,
+          "kind": "tap",
+          "payload": {
+            "c": "park",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 70013,
+          "kind": "tap",
+          "payload": {
+            "c": "depart",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 70331,
+          "kind": "ax",
+          "payload": {
+            "c": "drive",
+            "v": 0.25
+          }
+        },
+        {
+          "atMs": 73361,
+          "kind": "tap",
+          "payload": {
+            "c": "left",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 75675,
+          "kind": "ax",
+          "payload": {
+            "c": "drive",
+            "v": 0
+          }
+        },
+        {
+          "atMs": 241331,
+          "kind": "tap",
+          "payload": {
+            "c": "park",
+            "id": "r1_c2"
+          }
+        },
+        {
+          "atMs": 360117,
+          "kind": "tap",
+          "payload": {
+            "c": "depart",
+            "id": "r1_c2"
+          }
+        },
+        {
+          "atMs": 360497,
+          "kind": "ax",
+          "payload": {
+            "c": "drive",
+            "v": 0.25
+          }
+        },
+        {
+          "atMs": 363551,
+          "kind": "tap",
+          "payload": {
+            "c": "left",
+            "id": "r1_c2"
+          }
+        },
+        {
+          "atMs": 363791,
+          "kind": "ax",
+          "payload": {
+            "c": "drive",
+            "v": 0
+          }
+        },
+        {
+          "atMs": 479999,
+          "kind": "tap",
+          "payload": {
+            "c": "finish",
+            "id": "truck_1_kdcid2"
+          }
+        }
+      ]
+    },
+    {
+      "name": "average",
+      "offset": 0.4,
+      "expected": 1,
+      "raw": [
+        {
+          "atMs": 147,
+          "kind": "ax",
+          "payload": {
+            "c": "drive",
+            "v": 0.25
+          }
+        },
+        {
+          "atMs": 2341.666666666667,
+          "kind": "ax",
+          "payload": {
+            "c": "drive",
+            "v": 0
+          }
+        },
+        {
+          "atMs": 2530.666666666667,
+          "kind": "tap",
+          "payload": {
+            "c": "park",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 70013,
+          "kind": "tap",
+          "payload": {
+            "c": "depart",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 70331,
+          "kind": "ax",
+          "payload": {
+            "c": "drive",
+            "v": 0.25
+          }
+        },
+        {
+          "atMs": 73361,
+          "kind": "tap",
+          "payload": {
+            "c": "left",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 75683.33333333334,
+          "kind": "ax",
+          "payload": {
+            "c": "drive",
+            "v": 0
+          }
+        },
+        {
+          "atMs": 241331,
+          "kind": "tap",
+          "payload": {
+            "c": "park",
+            "id": "r1_c2"
+          }
+        },
+        {
+          "atMs": 360117,
+          "kind": "tap",
+          "payload": {
+            "c": "depart",
+            "id": "r1_c2"
+          }
+        },
+        {
+          "atMs": 360497,
+          "kind": "ax",
+          "payload": {
+            "c": "drive",
+            "v": 0.25
+          }
+        },
+        {
+          "atMs": 363551,
+          "kind": "tap",
+          "payload": {
+            "c": "left",
+            "id": "r1_c2"
+          }
+        },
+        {
+          "atMs": 363791,
+          "kind": "ax",
+          "payload": {
+            "c": "drive",
+            "v": 0
+          }
+        },
+        {
+          "atMs": 479999,
+          "kind": "tap",
+          "payload": {
+            "c": "finish",
+            "id": "truck_1_kdcid2"
+          }
+        }
+      ]
+    },
+    {
+      "name": "sloppy",
+      "offset": 0.8,
+      "expected": 0.8,
+      "raw": [
+        {
+          "atMs": 147,
+          "kind": "ax",
+          "payload": {
+            "c": "drive",
+            "v": 0.25
+          }
+        },
+        {
+          "atMs": 2450,
+          "kind": "ax",
+          "payload": {
+            "c": "drive",
+            "v": 0
+          }
+        },
+        {
+          "atMs": 2639,
+          "kind": "tap",
+          "payload": {
+            "c": "park",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 70013,
+          "kind": "tap",
+          "payload": {
+            "c": "depart",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 70331,
+          "kind": "ax",
+          "payload": {
+            "c": "drive",
+            "v": 0.25
+          }
+        },
+        {
+          "atMs": 73361,
+          "kind": "tap",
+          "payload": {
+            "c": "left",
+            "id": "r1_c1"
+          }
+        },
+        {
+          "atMs": 75675,
+          "kind": "ax",
+          "payload": {
+            "c": "drive",
+            "v": 0
+          }
+        },
+        {
+          "atMs": 241331,
+          "kind": "tap",
+          "payload": {
+            "c": "park",
+            "id": "r1_c2"
+          }
+        },
+        {
+          "atMs": 360117,
+          "kind": "tap",
+          "payload": {
+            "c": "depart",
+            "id": "r1_c2"
+          }
+        },
+        {
+          "atMs": 360497,
+          "kind": "ax",
+          "payload": {
+            "c": "drive",
+            "v": 0.25
+          }
+        },
+        {
+          "atMs": 363551,
+          "kind": "tap",
+          "payload": {
+            "c": "left",
+            "id": "r1_c2"
+          }
+        },
+        {
+          "atMs": 363791,
+          "kind": "ax",
+          "payload": {
+            "c": "drive",
+            "v": 0
+          }
+        },
+        {
+          "atMs": 479999,
+          "kind": "tap",
+          "payload": {
+            "c": "finish",
+            "id": "truck_1_kdcid2"
+          }
+        }
+      ]
+    }
+  ]
+}
