@@ -17,13 +17,15 @@ export const chromium={async launch(){
   let boots=0;
   return {version:()=> 'synthetic',close:async()=>{},async newContext(options){
     const role=['base','control','final'][boots++%3],entry={role,options,views:[],closed:false};trace.push(entry);
-    let view,profile;
+    let view,profile,cellRoute;
     const page={on(){},setDefaultTimeout(){},waitForFunction:async()=>{},addStyleTag:async()=>{},
-      goto:async url=>{entry.url=url;profile=new URL(url).searchParams.get('qaProfile');},
+      route:async(pattern,handler)=>{cellRoute=handler;entry.routePattern=String(pattern);},
+      goto:async url=>{entry.url=url;profile=new URL(url).searchParams.get('qaProfile');await cellRoute?.({fulfill:async response=>{entry.injectedSource=response.body;}});},
       async evaluate(fn,arg){
         if(arg?.view){view=arg.view;entry.views.push(view.id);return {settled:true,atlasStream:{stable:8,stableFrames:8}};}
         if(fn.toString().includes('gfxKeys'))return {tier:profile==='T3'?3:1,gpu:'synthetic',profile};
         if(fn.toString().includes('__xb10LinkedSources'))return [{vertex:['synthetic vertex'],fragment:['synthetic fragment']}];
+        if(fn.name==='auditCellAtlasInPage')return {schema:'hp-xb10-cell-atlas/1',source:'synthetic fixture',complete:true,pages:[{name:'cellAtlas0',width:1,height:1,rgbaSha256:'synthetic'}]};
       },locator:()=>({boundingBox:async()=>({x:0,y:0,width:1,height:1})}),
       screenshot:async()=>{
         let red=20;
