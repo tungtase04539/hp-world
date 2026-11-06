@@ -314,15 +314,17 @@ function lightboxSign(mesh, txt, fg, px, inset, world, scene) {
   const map = mesh.material.map, uv = mesh.geometry.attributes.uv;
   const us = [], vs = [];
   for (let i = 0; i < uv.count; i++) { us.push(uv.getX(i)); vs.push(uv.getY(i)); }
-  const c = document.createElement('canvas'); c.width = map.image.width; c.height = map.image.height;
+  // Mặt nạ chỉ lớn bằng biển (1024×168), không phải cả trang atlas 2048² (~110 MB cho 3 biển); offset/repeat ánh xạ lại UV atlas.
+  const u0 = Math.min(...us), u1 = Math.max(...us), v0 = Math.min(...vs), v1 = Math.max(...vs);
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 168;
   const g = c.getContext('2d');
   g.fillStyle = '#000000'; g.fillRect(0, 0, c.width, c.height);
-  g.translate(Math.min(...us) * c.width, (1 - Math.max(...vs)) * c.height);
-  g.scale((Math.max(...us) - Math.min(...us)) * c.width / 512, (Math.max(...vs) - Math.min(...vs)) * c.height / 84);
+  g.scale(2, 2);
   g.fillStyle = '#ffffff'; g.font = `bold ${px}px system-ui, sans-serif`;
   g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 256, 44, 512 - inset);
   const mask = new THREE.CanvasTexture(c);
   mask.colorSpace = map.colorSpace; mask.anisotropy = map.anisotropy;
+  mask.repeat.set(1 / (u1 - u0), 1 / (v1 - v0)); mask.offset.set(-u0 / (u1 - u0), -v0 / (v1 - v0));
   const m = mesh.material.clone();
   m.name = 'signLightbox'; m.emissiveMap = mask;
   m.emissive = new THREE.Color(fg).multiplyScalar(2); m.emissiveIntensity = 0;

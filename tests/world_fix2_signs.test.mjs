@@ -15,7 +15,7 @@ function fixture() {
     commands.push({ op, args, fillStyle: this.fillStyle, font: this.font, textAlign: this.textAlign, textBaseline: this.textBaseline });
   };
   const document = { createElement: tag => { assert.equal(tag, 'canvas'); return { getContext: () => ctx }; } };
-  class CanvasTexture { constructor(image) { this.image = image; } dispose() { this.disposed = true; } }
+  class CanvasTexture { constructor(image) { this.image = image; this.repeat = { set: (x, y) => { this.rep = [x, y]; } }; this.offset = { set: (x, y) => { this.off = [x, y]; } }; } dispose() { this.disposed = true; } }
   class Color { constructor(css) { this.css = css; } multiplyScalar(scale) { this.scale = scale; return this; } }
   const build = vm.runInNewContext('(' + helper + ')', { document, THREE: { CanvasTexture, Color } });
   const scene = {}, parent = { parent: scene }, world = {};
@@ -37,10 +37,10 @@ test('FIX2 masks paint black background and white text in the existing atlas lay
   ]) {
     const f = fixture(), mesh = f.mesh();
     f.build(mesh, text, fg, px, inset, f.world, f.scene);
-    const [bg, translate, scale, letters] = f.commands;
-    assert.deepEqual([bg.op, bg.fillStyle, ...bg.args], ['fillRect', '#000000', 0, 0, 2048, 1024]);
-    assert.deepEqual(translate.args, [256, 512]);
-    assert.deepEqual(scale.args, [1, 256 / 84]);
+    const [bg, scale, letters] = f.commands;
+    assert.deepEqual([bg.op, bg.fillStyle, ...bg.args], ['fillRect', '#000000', 0, 0, 1024, 168]);
+    assert.deepEqual(scale.args, [2, 2]);
+    assert.deepEqual([mesh.material.emissiveMap.rep, mesh.material.emissiveMap.off], [[4, 4], [-.5, -1]], 'mask UV maps the sign rect of the atlas');
     assert.equal(letters.fillStyle, '#ffffff');
     // Compare the actual original callback's text command, not a second layout formula.
     const definition = source.match(new RegExp('const ' + name + ' = _cells.memo\\([\\s\\S]*?\\n\\}\\)\\);'))[0];
