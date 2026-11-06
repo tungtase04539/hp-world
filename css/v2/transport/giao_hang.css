@@ -1,0 +1,47 @@
+.g5d-sheet { box-sizing:border-box; position:absolute; z-index:12; top:max(12px,env(safe-area-inset-top)); bottom:max(12px,env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); width:min(760px,calc(100% - 24px)); overflow:auto; padding:20px; background:var(--glass-solid,#fbf5e9); color:var(--ink,#243532); border:1px solid var(--line,#b8c5bd); border-radius:20px; font:14px/1.5 var(--font-ui,sans-serif); pointer-events:auto; box-shadow:0 12px 40px #102b2833; }
+.g5d-sheet * { box-sizing:border-box; }
+.g5d-sheet h2 { margin:0 0 8px; font:700 24px/1.2 var(--font-display,sans-serif); }
+.g5d-sheet p { margin:8px 0; }
+.g5d-sheet button { min-width:44px; min-height:44px; border:1px solid var(--line,#a9b9ae); border-radius:12px; padding:8px 12px; background:var(--fill-quiet,#e4ece4); color:inherit; font:600 14px var(--font-ui,sans-serif); cursor:pointer; touch-action:manipulation; }
+.g5d-sheet button:focus-visible { outline:3px solid var(--teal,#1b7a80); outline-offset:2px; }
+.g5d-sheet button:disabled { opacity:.65; cursor:default; }
+.g5d-sheet button[aria-pressed=true],.g5d-sheet .g5d-primary { background:var(--teal,#1b7a80); color:#fff; }
+.g5d-sheet .g5d-primary { min-height:48px; }
+.g5d-sheet-footer { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:12px; position:sticky; bottom:0; z-index:1; background:var(--glass-solid,#fbf5e9); padding-top:8px; }
+.g5d-route canvas { width:100%; height:clamp(120px,26vh,260px); border-radius:12px; display:block; margin-top:12px; }
+.g5d-stops { padding:0; margin:12px 0; list-style:none; display:flex; flex-direction:column; gap:8px; }
+.g5d-stops li { display:grid; grid-template-columns:32px 1fr auto auto; align-items:center; min-height:68px; padding:8px; gap:8px; border:1px solid var(--line,#cad2c9); border-radius:12px; }
+.g5d-stops li div { min-width:0; }
+.g5d-stops strong,.g5d-stops small { display:block; }
+.g5d-stops li div strong { color:var(--teal,#1b7a80); }
+.g5d-pin { display:grid!important; width:32px; height:32px; place-items:center; background:var(--teal,#1b7a80); color:#fff; border-radius:50%; }
+.g5d-parcels { display:flex; flex-wrap:wrap; gap:4px 8px; font:600 12px/1.4 var(--font-ui,sans-serif); }
+.g5d-parcel-chip { border-left:3px solid var(--teal,#1b7a80); padding-left:5px; }
+.g5d-rack-choices { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
+.g5d-rack-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; max-width:320px; margin:12px auto; }
+.g5d-rack-grid button { min-height:64px; }
+@media(max-width:480px) { .g5d-sheet { padding:12px; } .g5d-sheet h2 { font-size:20px; } .g5d-stops li { grid-template-columns:24px 1fr 44px 44px; padding:8px 4px; } .g5d-stops li button { padding:4px; font-size:12px; } .g5d-pin { width:24px;height:24px; } }
+@media(prefers-reduced-motion:reduce) { .g5d-sheet * { transition:none; animation:none; } }
+/* Sheets own input while open. Hide the blocked frame controls as well, so
+   they cannot sit over answers or appear in the keyboard focus order. */
+.g5t-frame[data-g5d-sheet="true"] .g5t-action,
+.g5t-frame[data-g5d-sheet="true"] .g5t-leave { display:none; }
+@media (max-height:480px) and (min-width:600px) {
+  .g5d-sheet { padding:12px; }
+  .g5d-sheet h2 { font-size:20px; margin:0 0 8px; }
+  .g5d-route canvas { display:none; }
+  .g5d-stops { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); margin:8px 0; }
+  .g5d-stops li { min-height:60px; padding:4px; grid-template-columns:24px 1fr 44px 44px; }
+  .g5d-stops li button { padding:4px; font-size:12px; }
+  .g5d-pin { width:24px; height:24px; }
+  .g5d-route > p { margin:4px 0; font-size:12px; }
+  .g5d-sheet-footer { margin-top:8px; padding-top:0; }
+  .g5d-rack { display:grid; grid-template-columns:minmax(0,1fr) 240px; grid-template-rows:auto auto 1fr auto auto; gap:8px 16px; }
+  .g5d-rack > h2,.g5d-rack > p { grid-column:1; margin:0; }
+  .g5d-rack-choices { grid-column:1; grid-row:3; align-content:start; margin:0; }
+  .g5d-rack > button:not(.g5d-primary) { grid-column:1; grid-row:4; justify-self:start; }
+  .g5d-rack-grid { grid-column:2; grid-row:1 / 5; width:240px; margin:0; align-self:start; }
+  .g5d-rack-grid button { min-height:64px; }
+  .g5d-rack > p[role=status] { grid-column:1; grid-row:5; align-self:end; }
+  .g5d-rack .g5d-sheet-footer { grid-column:2; grid-row:5; align-self:end; margin:0; }
+}
