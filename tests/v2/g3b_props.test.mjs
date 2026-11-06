@@ -19,6 +19,22 @@ test('G3b whole active stevedore scene fits every shared and per-prop ceiling', 
   }
 });
 
+test('G3b mixed cargo preserves the shared outdoor budget: one box batch and no cargo texture at every profile', () => {
+  for (const profile of ['T3', 'T2', 'T2M', 'T1', 'T0']) {
+    const props = createStevedoreProps({ profile, withContainers: false });
+    const cargo = props.root.getObjectByName('stevedore-cargo');
+    assert.ok(cargo?.isInstancedMesh, profile);
+    assert.equal(cargo.count, 6, profile + ': all six cargo types stay in one batch');
+    assert.equal(cargo.geometry.index.count / 3, 12, profile + ': box LOD');
+    assert.equal(cargo.material.map, null, profile + ': no cargo atlas');
+    assert.equal(props.root.children.filter(m => m.name.startsWith('stevedore-cargo')).length, 1);
+    const cargoRows = props.stats().perProp.filter(p => /^(sack_|carton_|crate_|bale_)/.test(p.id));
+    assert.equal(cargoRows.length, 6);
+    assert.ok(cargoRows.every(p => p.trisPerInstance === 12));
+    props.dispose();
+  }
+});
+
 test('G3b remote facade owns no camera/input/frame; resource release respects external materials', () => {
   const external = new THREE.MeshStandardMaterial(); let released = 0;
   external.addEventListener('dispose', () => released++);

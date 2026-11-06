@@ -1,5 +1,9 @@
 # G3b — bốc xếp và bộ đạo cụ D5
 
+**Kết quả hiện tại G3bFUFU (06/11/2026):** 17/17 G3b tests và lượt `g3b_shots` hoàn chỉnh đạt (18 ảnh stage + flag-off, 16/16 layout checks, gồm touch PC 1280×720). Cargo trở lại một batch hộp 12 tris/kiện; H1 giữ hình thức cargo. Mobile overlap đã sửa; STATUS tổng vẫn PARTIAL vì inherited gates, H1/GPU và thiếu ref noibo để đối chiếu byte. Bằng chứng lượt mới: `/work/evidence/g3bfufu/`; mục cuối cập nhật chi tiết.
+
+Phần G3b dưới đây là lịch sử nghiệm thu ban đầu; các số suite/evidence cũ không phải kết quả chạy lại G3bFUFU.
+
 Base: `b50a542 (g3-base, dispatch container; flattened history)`. Gói đầu vào `/work/attach/G3b-in` khớp SHA256SUMS. Primer đã đọc trước; task và G3_RULES được ưu tiên. Chạy một tác tử, không mạng/cài gói/push, không chỉnh API chủ khác. Tính năng đã khóa trước mốc 180 phút; phần sau chỉ nghiệm thu/báo cáo/commit.
 
 Đã triển khai plugin `boc_xep`, vai trò thường `to_truong/phu_a/phu_b`, adapter `ra_hieu/chang_buoc`, replay 120Hz, cân bằng tải, drop/retry, mount PC/touch và đạo cụ D5. 18/18 REQUIRES và 5/5 Provides đạt. Toàn bộ 16 kiểm thử G3b đạt; không có lỗi suite mới. Trạng thái PARTIAL vì các gate toàn cục còn lỗi nền và UI mobile còn chồng lớp được ghi dưới đây.
@@ -60,7 +64,7 @@ Trace fixture gồm19 trace thường (4bậc×3 band,phụA/B×3 band,drop/retr
 
 Hai lượt hình nối tiếp: lượt đầu trong initial-visual để phát hiện/kiểm bản trước polish; lượt nghiệm thu cuối là một Chromium duy nhất do /opt/box/game-shot.mjs mở, CDP tái dùng page cho game+mọi shot, không Chrome đồng thời. 1280×720,390×844,844×390; T1/T0,day/night,rain,dry,reduced motion; carrying/aligned/forklift-rack/foreman/chu-active/touch-hold/touch-cancel. Camera follow/place và assignments/completion hiện trong snapshot. Tất cả button có ít nhất44px. Đã xem ảnh cuối; touchCancel không tự place, completion1,25 và0CSS/lease. Stage ghi rõ test kit-port double, không giả G14 thật. View canvas giới hạn960×540 dù viewport lớn.
 
-FAIL còn lại: ảnh landscape/portrait cho thấy controls/ghost/manifest/hint còn chồng nhau ở vài trạng thái; cần sửa bố cục D5 mobile trong lượt tiếp. Cargo higher profiles hiện dùng conservative box LOD, chưa hoàn thiện pillow/seam/slat appearance. Không nâng claim hình thức thành GO. Chỉ props/DOM nguyên gốc theo design; không dùng art tham khảo. Phần này là lý do PARTIAL riêng ngoài inherited gates.
+FAIL lịch sử (đã sửa và kiểm lại ở G3bFUFU bên dưới): ảnh landscape/portrait từng có controls/ghost/manifest/hint chồng nhau. Cargo higher profiles hiện dùng conservative box LOD, chưa hoàn thiện pillow/seam/slat appearance. Không nâng claim hình thức thành GO. Chỉ props/DOM nguyên gốc theo design; không dùng art tham khảo. Phần này là lý do PARTIAL riêng ngoài inherited gates.
 
 | Profile | Calls phân bổ | Tris | Tex MiB | Particles | Lights thêm | Render calls/tris | g |
 |---|---:|---:|---:|---:|---:|---|---|
@@ -80,6 +84,57 @@ Chỉ11 tệp mới allowlisted và1 EOF append KNOWLEDGE.md. Không sửa gener
 
 I1: nối plugin/mount qua flag rõ ràng, trusted tasks/complete submit metadata, G0 needsEffects, input/camera/N1 hooks, anchors surveyed, materialFactory XB3 và manifest Pages; module dormant. H1: GPU thật/camera/contrast/hình thức D5 và trừ base-world budget, ưu tiên kiểm mobile. G3f: chuyển G3c replay track/milestones sang adapter nêu trên, giữ5 hướng signals và4pins/container; không dùng role task làm economy job. G3g: auth/membership/revision/replay persistence,migration238 và settlement; G3h: indices,realG2/G14,solo/lobby. G6g: dùng generic mixed settlement G3f và mixed tables G3g lọc kind; G3b không có handoff tiền trực tiếp. Chủ dữ liệu G3a giữ mọi tuning cần thay sau này.
 
-Cần hoàn tất ở follow-up: bố cục mobile không chồng lớp và hình thức cargo ở profile cao; owner nền xử lý7test fail/brand hit/herokit thiếu. Remote helper không hỗ trợ trong lượt này: đã chọn phương án2NPC mà task cho phép. G3f/G3h/I1/H1 vẫn là handoff của đúng chủ, không thay mock cho integration bắt buộc.
+Bàn giao hiện tại: bố cục mobile đã qua G3bFUFU; H1 giữ hình thức cargo ở profile cao, owner nền xử lý các fail/brand hit/herokit thiếu nêu ở mục G3bFUFU. Remote helper không hỗ trợ trong lượt này: đã chọn phương án2NPC mà task cho phép. G3f/G3h/I1/H1 vẫn là handoff của đúng chủ, không thay mock cho integration bắt buộc.
 
-STATUS: PARTIAL: lõi/rules/roles/props/mount và16tests đạt; mobile/appearance còn dở, shared suite/brand/diag còn lỗi nền được chứng minh.
+## G3bFUFU — 06/11/2026
+
+Base follow-up: `c9cea3e` (lịch sử đã làm phẳng). Commit sớm `33723e7` hoàn nguyên cargo, `bf1f128` sửa HUD và runner. Chỉ sửa 8 đường dẫn allowlisted, gồm EOF append KNOWLEDGE.md; không đổi export/signature hoặc rule/scoring. Primer đọc đầu tiên, không mạng/cài gói/push/tác tử con.
+
+Cargo: bỏ atlas, pillow/slat geometry, mesh `stevedore-cargo-<kind>` và quota/cắt theo loại. Một `stevedore-cargo` InstancedMesh chứa mọi loại/profile, hộp 12 tris/kiện, không texture cargo. Geometry đạo cụ khác giữ nguyên. `appearance()` tiếp tục dựng đủ sáu loại T2/T3, trả batch/count/tris/map và ảnh ghi rõ LOD hộp. **Hình thức cargo profile cao vẫn là conservative box LOD, không có pillow/seam/slat hoàn thiện; H1 sở hữu việc đó.** G3f tiếp tục đo outdoor budget có cargo.
+
+Giới hạn nguồn: hộp không có ref `noibo`, object primer `65db57b3` hay object unreachable; không thể chạy `git checkout noibo` hoặc chứng minh byte-identical với noibo. Đã hoàn nguyên các thay đổi cargo ART chỉ rõ, không dựng lại tổ tiên Git. `baseline.json` và nguồn đầu vào `.base.gz` lưu bằng chứng. Regression test mới thất bại đúng assertion batch T3 trên base c9cea3e, đạt trên candidate; không phải lỗi thiếu module/dependency (`cargo-base-red.log`, `tests-final.log`).
+
+Layout 844×390 dùng manifest rail 92px có scroll, gauges một hàng 36px, joystick 64px neo mép dưới trái, actions và fork slider ở mép phải. Panel nền alpha .86; step/ghost có backing đặc. Khi foreman, touch-hold và touch-cancel, phần giữa sạch HUD rộng454/820px =55,366% canvas, cao ít nhất152px. Gauges không overflow; không overlap/clipping, không ẩn feedback để qua check. Gauge text rút gọn vẫn giữ cân bằng, kg, coverage, fork height/tilt và giới hạn tải. Chỉnh aspect của QA camera theo stage thật để ảnh không bị kéo theo kích thước host.
+
+“Kiện N/N” là slot `.pc-port-step`, đã có plate đặc và border ở mọi viewport. Runner đo computed foreground/background của cả step và load ghost, ép day/night ở từng trạng thái: contrast thấp nhất11,300:1 ngày và12,739:1 đêm (yêu cầu4,5:1). Min nút thấy được70,656×44px; joystick/slider đều≥44px. CSS giữ scope `.pc-port.pc-stevedore`.
+
+Runner giữ nguyên check overlap/target/bounds, bổ sung scene-width/contrast/source hashes và hai shot foreman T1 portrait/landscape. Lỗi layout được tích lũy thành FAIL tới cuối lượt, không abort giữa ma trận. Lượt đầu đã chạy hết18ảnh/16checks nhưng fail3gauge overflow khi không mang kiện (`initial-shots/`, `initial-shots.log`); không xóa bằng chứng đó. Lượt cuối đã chạy lại trọn vẹn trong một session Chromium mới, không đồng thời hai Chrome.
+
+| Lệnh / kiểm tra lượt G3bFUFU | Kết quả | Bằng chứng tại `/work/evidence/g3bfufu/` |
+|---|---|---|
+| `node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/v2/g3b_*.test.mjs` |17 pass,0fail/skip/cancel |tests-final.log |
+| `node tools/qa/g3b_shots.mjs --out /work/evidence/g3bfufu/shots` |exit0,18ảnh stage + flag-off,16/16layout; cả touch1280×720 |shots.log,shots/qa-summary.json,shots/layout-checks.json |
+| full v2: `node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/v2/*.test.mjs` |721tests:705pass,3fail kế thừa,13skip,0cancel |v2-final.tap,v2-command.json |
+| full root: `node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/*.test.mjs` |2158tests:2046pass,9fail kế thừa,102skip,1TODO,0cancel |client-final.tap,client-command.json |
+| requires / provides packet G3b |18/18,5/5 |requires.log,provides.log |
+| regression cargo trên base c9cea3e |đỏ đúng batch assertion T3 |cargo-base-red.log |
+| inherited static checks: candidate rồi base, cùng5tên |cùng5fail |inherited-static.json, inherited-static-{candidate,base}.tap |
+| migration220: candidate rồi base, cùng deps/loader |cùng2fail |inherited-migration.json, inherited-migration-{candidate,base}.tap |
+| `node tools/ci_brand_grep.mjs`, candidate/base |cùng1hit `js/gfx/profile.js:4`; không phải hit mới |brand.log,brand-base.log |
+| `node tools/waterbfs.mjs` |5đích tới được |waterbfs.log |
+| syntax/diff/scope/source hashes |đạt; API nguyên signature; KNOWLEDGE append-only |syntax.log,scope-audit.json,final-qa-verification.json |
+
+Whole active task budget trong lượt cuối khớp bảng lịch sử ở trên: T3/T2=11calls/1358tris; T2M=11/1294; T1=11/778; T0=9/590; tất cả0,083333MiB (common texture, không cargo atlas),0particle/đèn thêm. Draw lần lượt10/1346,10/1346,10/1282,10/766,9/590. `appearance()` T2/T3 đều sáu instance,12tris/instance,texture=false. `metrics.json` ghi raw rectangles, contrast, counts và cancellation/completion.
+
+Lượt cuối: 0pageerror,0HTTP/requestfailed,0GLB cuối lỗi, default boot0request G3b. Helper `/opt/box/game-shot.mjs` exit0/pass; cả completion valid1,25 và input/camera/hook leases0, CSS links0. Diag dùng lại checks trong session: herokit thiếu `audit/herokit_keep_v1.json` ở HEAD (722/722 object matched); không sửa/fake pass, không chạy GPU Windows launcher. SwiftShader T1 chỉ chứng minh hành vi/counts, không chứng minh hiệu năng. Stage dùng G14 double ghi rõ; G3h/I1/H1 integration và GPU vẫn bàn giao đúng chủ.
+
+Cả12 shared failures đã chạy lại nguyên tệp lỗi trên worktree base `c9cea3e`, cùng loader và bộ deps server cài sẵn (liên kết ngoài patch), serial sau khi client suite kết thúc. So sánh theo tên: **0fail mới**. `suite-comparison.json` ghi command/exit/counts và từng `base-*.tap`; không sửa test/threshold hay file ngoài allowlist. Danh sách đầy đủ theo lượt full hiện tại:
+
+1. `G3c stage rectangles: portrait gauges, four bracket labels, predictor and controls never overlap`
+2. `migration 220: public, twice, prefix isolation, origins, constraints, cascade and RLS`
+3. `migration 220: game, twice, prefix isolation, origins, constraints, cascade and RLS`
+4. `J5 corridor sites, all placement records and total TIER 1 triangles retain the base contract`
+5. `all shipped VI/EN keys and text are complete and intact`
+6. `E10 every pinned Git, host or box input declares its environment contract`
+7. `E15 allowed shader statements are pinned; interfaces and texture reads equal base`
+8. `E3b A: toàn bộ hero keep có số phận, không còn mất không giải thích`
+9. `X0aF parity refuses mismatched noise tier, MSAA, state and incomplete captures`
+10. `X0a all static shader targets exist`
+11. `every J11 CSS rule excludes the desktop HUD`
+12. `two generator runs produce byte-identical checked-in outputs`
+
+TODO riêng vẫn là `facade texture memory acceptance: actual runtime TIER 2-3 must fit 22 MiB` (A16a2 thiếu citygen); không tính vào9fail và không mô tả là PASS. Skips giữ đúng số ENV/history của lượt full; không coi skip là đạt. Những số277/1975 và7fail ở phần lịch sử không được dùng thay cho số full mới705/2046 và12fail.
+
+Final self-review: `/work/evidence/g3bfufu/self_review.md`; đã xem đủ19ảnh cuối (`visual-review.json`). Toàn bộ evidence hiện dưới6MiB, gồm cả lượt đầu fail được giữ lại; không có dump chưa commit, không push. Cả4mục follow-up đã xử lý/QA trong phạm vi có nguồn: cargo ngân sách, bố cục đủ3viewport, backing contrast, tests/shots hoàn chỉnh. Đối chiếu byte noibo vẫn không thể chứng minh do thiếu ref/object; không nhận exact restore là đã xác minh.
+
+STATUS: PARTIAL: G3bFUFU cargo/HUD/contrast đạt17tests và16layout/full18stage shots+flag-off; shared suites có12fail kế thừa,0fail mới; H1 cargo appearance/GPU và đối chiếu byte noibo còn mở.

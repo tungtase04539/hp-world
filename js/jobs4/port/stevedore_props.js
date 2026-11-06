@@ -13,22 +13,21 @@ export const createStevedoreProps = Object.freeze(({ profile = 'T1', design = PO
   const rows = design.props.props, colours = design.props.colours, caps = design.budgets.classes.outdoor;
   const ceiling = Object.fromEntries(Object.keys(caps).map(k => [k, Math.max(0, Math.min(caps[k][profile], remainingBudget?.[k] ?? Infinity))]));
   const common = createPortProps({ profile, design, materialFactory, canvasFactory, remainingBudget: ceiling }); root.add(common.root);
-  const geometries = new Set(), meshes = new Set(), owned = new Set(), textures = new Set(), materials = new Map(), perProp = [], cuts = [];
+  const geometries = new Set(), meshes = new Set(), owned = new Set(), materials = new Map(), perProp = [], cuts = [];
   let disposed = false;
   const used = { calls: 0, tris: 0, texMiB: 0, particles: 0, lights: 0 };
   const ensure = () => { if (disposed) throw Error('disposed'); };
   const commonUsed = () => { const s = common.stats(); return Object.fromEntries(Object.keys(used).map(k => [k, s[k]])); };
   const afford = (calls, tris, texMiB = 0) => { const c = commonUsed(); return used.calls + c.calls + calls <= ceiling.calls && used.tris + c.tris + tris <= ceiling.tris && used.texMiB + c.texMiB + texMiB <= ceiling.texMiB; };
-  const material = (id, map = null) => {
+  const material = id => {
     // T0 shares the two material classes across all kit objects; colours stay per vertex.
     if (profile === 'T0') id = id === 'veh.rubber' ? id : 'metal.steel_painted';
-    const key = map ? id + ':' + map.uuid : id;
-    if (materials.has(key)) return materials.get(key);
-    const token = design.materials[id], offered = materialFactory?.({ id, profile, token, vertexColors: true, map });
+    if (materials.has(id)) return materials.get(id);
+    const token = design.materials[id], offered = materialFactory?.({ id, profile, token, vertexColors: true });
     if (materialFactory && !offered?.material?.isMaterial) throw TypeError('invalid_material_factory');
     const m = offered?.material ?? new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true,
-      roughness: (token.roughness[0] + token.roughness[1]) / 2, metalness: token.metalness, map });
-    if (!offered || offered.owned === true) owned.add(m); materials.set(key, m); return m;
+      roughness: (token.roughness[0] + token.roughness[1]) / 2, metalness: token.metalness });
+    if (!offered || offered.owned === true) owned.add(m); materials.set(id, m); return m;
   };
   const colourGeometry = (g, colour) => {
     const c = new THREE.Color(colours[colour] ?? colour), a = new Float32Array(g.attributes.position.count * 3);
@@ -64,8 +63,8 @@ export const createStevedoreProps = Object.freeze(({ profile = 'T1', design = PO
   };
   const dispose = () => {
     if (disposed) return; disposed = true;
-    common.dispose(); for (const m of meshes) m.dispose?.(); for (const g of geometries) g.dispose(); for (const m of owned) m.dispose(); for (const t of textures) t.dispose();
-    meshes.clear(); geometries.clear(); owned.clear(); textures.clear(); materials.clear();
+    common.dispose(); for (const m of meshes) m.dispose?.(); for (const g of geometries) g.dispose(); for (const m of owned) m.dispose();
+    meshes.clear(); geometries.clear(); owned.clear(); materials.clear();
     root.removeFromParent(); root.clear(); for (const k of Object.keys(used)) used[k] = 0;
   };
   try {
@@ -83,90 +82,17 @@ export const createStevedoreProps = Object.freeze(({ profile = 'T1', design = PO
       ...[-1, 0, 1].map(i => box([pd[0], pd[2] * 2 / 3, pd[1] / 8], [0, pd[2] / 3, i * pd[1] / 3], 'port.pallet_wood'))]));
   const palletPositions = task?.forklift ? pieces.map(p => [p.from.x, 0, p.from.z]) : [[task?.pallet.x ?? 4, 0, task?.pallet.z ?? 0]];
   const pallets = batch('stevedore-pallets', palletGeometry(), palletPositions, 'fabric.canvas_awning');
-  const detailedCargo = profile === 'T2' || profile === 'T3';
-  // Four original albedo tiles: woven/sewn sack, plain taped kraft, wood grain,
-  // and woven wrapping with two bands. No lettering or borrowed image assets.
-  const atlasSide = design.tuning.props.atlasSizePx * 2, tileSide = atlasSide / 2;
-  const atlasMiB = atlasSide ** 2 * 4 * 4 / 3 / 1048576;
-  let atlas;
-  const cargoAtlas = () => {
-    if (atlas) return atlas;
-    if (!afford(0, 0, atlasMiB)) { cuts.push('cargo-texture'); return null; }
-    const canvas = canvasFactory ? canvasFactory() : globalThis.document?.createElement?.('canvas');
-    const ctx = canvas?.getContext?.('2d'); if (!ctx) return null;
-    canvas.width = canvas.height = atlasSide;
-    for (let tile = 0; tile < 4; tile++) {
-      const x = tile % 2 * tileSide, y = Math.floor(tile / 2) * tileSide, s = tileSide;
-      ctx.save(); ctx.translate(x, y); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, s, s);
-      if (tile === 0 || tile === 3) {
-        ctx.fillStyle = '#e8e5dc';
-        for (let n = 4; n < s; n += 8) { ctx.fillRect(n, 0, 1, s); ctx.fillRect(0, n, s, 1); }
-        ctx.strokeStyle = '#756d59'; ctx.lineWidth = 2; ctx.strokeRect(7, 7, s - 14, s - 14);
-        ctx.fillStyle = '#756d59';
-        for (let n = 12; n < s - 10; n += 6) { ctx.fillRect(n, 4, 2, 6); ctx.fillRect(n, s - 10, 2, 6); }
-      }
-      if (tile === 1) {
-        ctx.fillStyle = '#e2c995'; ctx.fillRect(s * .42, 0, s * .16, s);
-        ctx.fillStyle = '#b0a38c'; ctx.fillRect(s * .49, 0, 2, s);
-        ctx.strokeStyle = '#c6b9a3'; ctx.lineWidth = 2; ctx.strokeRect(2, 2, s - 4, s - 4);
-      }
-      if (tile === 2) {
-        ctx.strokeStyle = '#d1bfa4'; ctx.lineWidth = 2;
-        for (let n = 5; n < s; n += 9) { ctx.beginPath(); ctx.moveTo(0, n); ctx.lineTo(s * .45, n + 3); ctx.lineTo(s, n); ctx.stroke(); }
-      }
-      if (tile === 3) { ctx.fillStyle = colours['port.strap_teal']; for (const n of [.22, .72]) ctx.fillRect(s * n, 0, s * .08, s); }
-      ctx.restore();
-    }
-    atlas = new THREE.CanvasTexture(canvas); atlas.name = 'stevedore-original-cargo'; atlas.colorSpace = THREE.SRGBColorSpace;
-    textures.add(atlas); used.texMiB += atlasMiB; return atlas;
-  };
-  const pillow = (segments, radius) => {
-    const g = colourGeometry(new THREE.BoxGeometry(1, 1, 1, ...segments), '#ffffff');
-    const p = g.attributes.position, n = g.attributes.normal, v = new THREE.Vector3(), inner = new THREE.Vector3();
-    for (let i = 0; i < p.count; i++) {
-      v.fromBufferAttribute(p, i); inner.copy(v).clampScalar(-.5 + radius, .5 - radius); v.sub(inner).normalize();
-      n.setXYZ(i, v.x, v.y, v.z); v.multiplyScalar(radius).add(inner); p.setXYZ(i, v.x, v.y + .5, v.z);
-    }
-    return g;
-  };
-  const cargoShape = kind => {
-    if (kind === 'sack') return pillow([4, 3, 3], .22);
-    if (kind === 'bale') return pillow([2, 2, 2], .1);
-    if (kind === 'crate') {
-      const parts = [], h = 1 / 3 - .02;
-      for (const y of [h / 2, .5, 1 - h / 2]) for (const side of [-1, 1]) {
-        parts.push(box([1, h, .08], [0, y, side * .46], '#ffffff'));
-        parts.push(box([.08, h, .84], [side * .46, y, 0], '#ffffff'));
-      }
-      parts.push(box([1, .04, 1], [0, .98, 0], '#ffffff')); return join(parts);
-    }
-    return box([1, 1, 1], [0, .5, 0], '#ffffff');
-  };
-  const cargoGroups = new Map(), cargoSlots = [];
-  pieces.forEach((p, i) => {
-    const kind = !detailedCargo ? 'box' : p.prop.startsWith('sack_') ? 'sack' : p.prop.startsWith('carton_') ? 'carton' : p.prop === 'crate_wood' ? 'crate' : 'bale';
-    if (!cargoGroups.has(kind)) cargoGroups.set(kind, []); cargoGroups.get(kind).push({ p, i });
-  });
-  const cargoMeshes = [];
-  for (const [kind, entries] of cargoGroups) {
-    const g = cargoShape(kind), tris = triangles(g);
-    for (const { p } of entries) if (!perProp.some(r => r.id === p.prop)) {
-      if (tris > rows[p.prop].tris[profile]) { g.dispose(); throw Error('prop_budget:' + p.prop); }
-      perProp.push({ id: p.prop, trisPerInstance: tris, ceiling: rows[p.prop].tris[profile] });
-    }
-    if (!afford(1, entries.length * tris)) { g.dispose(); cuts.push('cargo-' + kind); continue; }
-    const map = detailedCargo ? cargoAtlas() : null;
-    if (map) {
-      const tile = ['sack', 'carton', 'crate', 'bale'].indexOf(kind), uv = g.attributes.uv;
-      // Inset UVs keeps mip-filtered edges within their own tile.
-      for (let i = 0; i < uv.count; i++) uv.setXY(i, (tile % 2 + .02 + uv.getX(i) * .96) / 2, (1 - Math.floor(tile / 2) + .02 + uv.getY(i) * .96) / 2);
-    }
-    // Force instancing even for one piece: state changes its transform and colour.
-    geometries.add(g); const cargo = new THREE.InstancedMesh(g, material('fabric.canvas_awning', map), entries.length);
-    cargo.name = detailedCargo ? 'stevedore-cargo-' + kind : 'stevedore-cargo'; cargo.frustumCulled = false;
-    meshes.add(cargo); root.add(cargo); cargoMeshes.push(cargo); used.calls++; used.tris += entries.length * tris;
-    entries.forEach(({ i }, index) => { cargoSlots[i] = { cargo, index }; });
+  const cargoGeometry = box([1, 1, 1], [0, .5, 0], '#ffffff');
+  for (const prop of new Set(pieces.map(p => p.prop))) {
+    perProp.push({ id: prop, trisPerInstance: 12, ceiling: rows[prop].tris[profile] });
   }
+  let cargo = null;
+  if (afford(1, pieces.length * 12)) {
+    geometries.add(cargoGeometry);
+    cargo = new THREE.InstancedMesh(cargoGeometry, material('fabric.canvas_awning'), pieces.length);
+    cargo.name = 'stevedore-cargo'; cargo.frustumCulled = false;
+    meshes.add(cargo); root.add(cargo); used.calls++; used.tris += pieces.length * 12;
+  } else { cuts.push('stevedore-cargo'); cargoGeometry.dispose(); }
   const rack = rows.pallet_rack.dims;
   if (task?.forklift) {
     const parts = [], thin = rack.depth / 10;
@@ -245,10 +171,10 @@ export const createStevedoreProps = Object.freeze(({ profile = 'T1', design = PO
       if (p.id === state?.carrying) { at = { x: state.actor.x + state.aim.x / 100, y: task.forklift ? state.forkY : pd[2], z: state.actor.z + state.aim.z / 100 }; yaw = state.loadYawDeg; }
       const d = rows[p.prop].dims, palletY = task?.forklift ? pd[2] : 0;
       position.set(at.x, at.y + palletY, at.z); rotation.setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw * Math.PI / 180); scale.set(d[0], d[2], d[1]); matrix.compose(position, rotation, scale);
-      const slot = cargoSlots[i]; slot?.cargo.setMatrixAt(slot.index, matrix); slot?.cargo.setColorAt(slot.index, new THREE.Color(colours[rows[p.prop].colour] ?? colours['port.ctr_blue']));
+      cargo?.setMatrixAt(i, matrix); cargo?.setColorAt(i, new THREE.Color(colours[rows[p.prop].colour] ?? colours['port.ctr_blue']));
       if (task?.forklift && pallets?.isInstancedMesh) { position.set(at.x, at.y, at.z); matrix.compose(position, rotation, new THREE.Vector3(1, 1, 1)); pallets.setMatrixAt(i, matrix); }
     });
-    for (const cargo of cargoMeshes) { cargo.instanceMatrix.needsUpdate = true; if (cargo.instanceColor) cargo.instanceColor.needsUpdate = true; }
+    if (cargo) { cargo.instanceMatrix.needsUpdate = true; if (cargo.instanceColor) cargo.instanceColor.needsUpdate = true; }
     if (pallets?.isInstancedMesh) pallets.instanceMatrix.needsUpdate = true;
     if (state?.actor) { vehicle.position.set(state.actor.x, 0, state.actor.z); vehicle.rotation.y = state.actor.yawDeg * Math.PI / 180; }
     if (forks) { forks.position.y = state?.forkY ?? 0; forks.rotation.x = (state?.mastTiltDeg ?? 0) * Math.PI / 180; }

@@ -94,7 +94,7 @@ export const mountStevedore = Object.freeze((options = {}) => {
     const balanceWord = make('span', '', 'Vững'), angle = make('span', '', '0° · an toàn ±5°'); balance.append(arc, balanceWord, angle);
     const weight = make('p', 'pc-stevedore-weight'), stack = make('progress', 'pc-stevedore-stack'); stack.max = 100;
     stack.setAttribute('aria-label', 'Độ vững chồng hàng');
-    const stackWord = make('p', '', 'Độ vững chồng hàng'), forkWord = make('p', 'pc-stevedore-fork');
+    const stackWord = make('p', 'pc-stevedore-stack-label', 'Độ vững chồng hàng'), forkWord = make('p', 'pc-stevedore-fork');
     gauges.append(balance, weight, stackWord, stack, forkWord);
     const helperBox = make('div', 'pc-stevedore-helpers'); helperBox.setAttribute('aria-label', 'Hai người phụ');
     const buttons = new Map();
@@ -228,8 +228,8 @@ export const mountStevedore = Object.freeze((options = {}) => {
       weight.textContent = p ? `${p.kg} kg` : 'Chưa mang kiện';
       const placed = s.pieces.filter(p => ['placed', 'done'].includes(p.status));
       const coverage = placed.length ? Math.min(...placed.map(p => p.coverage ?? 1)) * 100 : 100;
-      stack.value = coverage; stackWord.textContent = `Độ vững chồng hàng ${Math.round(coverage)}%`;
-      forkWord.textContent = task.forklift ? `Càng ${s.forkY.toFixed(2)} m · ${s.mastTiltDeg ? 'Nghiêng sau' : 'Thẳng'} · tải ≤1.500 kg` : 'Xe đẩy tay · Chồng 2 lớp';
+      stack.value = coverage; stackWord.textContent = `Chồng hàng ${Math.round(coverage)}%`;
+      forkWord.textContent = task.forklift ? `Càng ${s.forkY.toFixed(2)} m · ${s.mastTiltDeg ? 'Nghiêng sau' : 'Thẳng'} · ≤1.500 kg` : 'Xe đẩy tay · Chồng 2 lớp';
       let placement;
       if (p) placement = stevedorePlacement(s, task, p, { x: s.actor.x + s.aim.x / 100, y: p.slot.y, z: s.actor.z + s.aim.z / 100 }, s.loadYawDeg);
       const aligned = placement?.ok && placement.offsetCm <= 3 && placement.yawDeg <= 4;
