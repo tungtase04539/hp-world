@@ -475,6 +475,8 @@ Rent/utilities stay on G10's `v2_daily_cost` source.
 
 ## G0c feature registration (2026-11-06)
 
+The discovery test compares discovery with the explicit list of shipped feature files (G0cT); feature packages never edit it.
+
 `server/src/game/v2/registry.js` exports `V2_FEATURE_FILE`,
 `v2FeatureDir(app)`, `loadV2Features(app, {features, dir} = {})`, and the
 unchanged `register(app, opts = {})` entry point. `v2FeatureDir` joins a string

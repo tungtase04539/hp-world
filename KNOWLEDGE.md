@@ -12095,3 +12095,8 @@ STATUS: PARTIAL
 - `tests/v2/g15a_published.test.mjs` kiểm output đã commit, dựng lại graph hiện tại với cùng phép loại span/ramp, kiểm cả halt nguồn lẫn vị trí dwell thực. Clearance nhỏ nhất tương ứng22,005129267m/22,005806487m; halt lệch drivePath tối đa0,005602572m. Cruise01/02/03=7,497899547/6,905009949/6,391216202m/s. Giữ các cổng >=22m, <=1m và cruise[5,9.5], không nới khi nguồn/graph đổi.
 - G15a focused17/17, Provides15/15, purity và waterbfs5/5 đạt. Diagnostic24 giờ game từ output thật giữ24.412 mẫu bus và proof departure/đò/wrap trong /work/evidence/g15afu/; không claim perf/browser/online. Schema và handoff: docs/v2/G15_WORLD.md; báo cáo tiếp nối: docs/G15a_REPORT.md; tự kiểm: self_review.md. I1/b/c/d tiếp tục sở hữu wiring và runtime sản phẩm.
 - Full-v2 cuối894=878pass/3lỗi/13skip so BASE889=873pass/cùng3lỗi/13skip; cả5 test mới đạt, không tên cũ đổi/mất. Brand toàn repo vẫn exit1 và output trùng byte BASE; changed-file brand đạt. Ba lỗi kế thừa là G3c portrait-controls và migration220 public/game, giữ nguyên để owner xử lý.
+
+## G0cT
+
+- Test discovery v2 so sánh với danh sách module đã giao, chỉ lấy tệp thường khớp `V2_FEATURE_FILE`, sắp thứ tự chuỗi thuần. Gói feature thêm adapter riêng, không sửa test này.
+- Kiểm riêng `explicitEmpty` so với `features: []`, giữ snapshot routes/adminRoutes/timers, probe 404 và bus rỗng sau stop. Tập trung 10/10 đạt; bản sao tạm có `zz_probe.js` thêm một route: test cũ đỏ, test mới xanh. Bằng chứng và số liệu full suite ở `docs/G0cT_REPORT.md`.

@@ -8,8 +8,6 @@ import {testConfig} from './helpers/client.mjs';
 import {nullLogger} from '../src/log.js';
 import * as v2registry from '../src/game/v2/registry.js';
 import {v2bus} from '../src/game/v2/bus.js';
-import * as jobs4 from '../src/game/v2/features/jobs4.js';
-import * as shop4 from '../src/game/v2/features/shop4.js';
 
 async function temporaryProbe(run) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hp-g0c-server-'));
@@ -27,7 +25,7 @@ export function register(app, ctx) {
   finally { fs.rmSync(dir, {recursive: true, force: true}); }
 }
 
-async function boot({enabled, omit = false, featuresDir, features, explicitEmpty = false} = {}) {
+async function boot({enabled, omit = false, featuresDir, explicitEmpty = false} = {}) {
   const config = {...testConfig({TRANSPORT: 'ws'}), ...(enabled === undefined ? {} : {v2: {enabled}})};
   const observed = {probeTimers: []};
   const inspect = {register(app) {
@@ -41,9 +39,9 @@ async function boot({enabled, omit = false, featuresDir, features, explicitEmpty
     };
   }};
   const rows = FEATURES.filter(([name]) => !omit || name !== 'game/v2').map(([name, mod]) => {
-    if (name !== 'game/v2' || featuresDir === undefined && features === undefined && !explicitEmpty) return [name, mod];
+    if (name !== 'game/v2' || featuresDir === undefined && !explicitEmpty) return [name, mod];
     return ['game/v2', {register: app => v2registry.register(app,
-      explicitEmpty ? {features: []} : features !== undefined ? {features} : {featuresDir})}];
+      explicitEmpty ? {features: []} : {featuresDir})}];
   });
   const app = await startServer({config, log: nullLogger, ports: {game: 0, admin: 0},
     features: [['g0c-inspect', inspect], ...rows]});
@@ -105,20 +103,43 @@ test('G0c flag on installs probe route and one timer, then cancels it before rel
   });
 });
 
-test('G0c discovery matches the explicit shipped feature list in the full enabled server', async t => {
-  const shipped = [['jobs4', jobs4], ['shop4', shop4]];
-  const files = fs.readdirSync(new URL('../src/game/v2/features/', import.meta.url), {withFileTypes: true})
-    .filter(entry => entry.isFile() && v2registry.V2_FEATURE_FILE.test(entry.name)).map(entry => entry.name).sort();
-  assert.deepEqual(files, shipped.map(([name]) => `${name}.js`));
+test('G0c shipped feature discovery matches the explicit shipped list and empty hook stays inert', async t => {
+  const dir = new URL('../src/game/v2/features/', import.meta.url);
+  const files = fs.readdirSync(dir, {withFileTypes: true})
+    .filter(entry => entry.isFile() && v2registry.V2_FEATURE_FILE.test(entry.name))
+    .map(entry => entry.name).sort((a, b) => a < b ? -1 : a > b ? 1 : 0);
+  const features = await Promise.all(files.map(async file =>
+    [file.slice(0, -3), await import(new URL(file, dir).href)]));
+  async function bootExplicit(features) {
+    const rows = FEATURES.map(([name, mod]) => name !== 'game/v2' ? [name, mod]
+      : [name, {register: app => v2registry.register(app, {features})}]);
+    const app = await startServer({config: {...testConfig({TRANSPORT: 'ws'}), v2: {enabled: true}},
+      log: nullLogger, ports: {game: 0, admin: 0}, features: rows});
+    // Settle existing startup after(0) callbacks before comparing live timers.
+    await new Promise(resolve => setTimeout(resolve, 0));
+    return {app, snapshot: () => structuredClone({routes: app.http.routes,
+      adminRoutes: app.admin.routes, timerCount: app.timers.count})};
+  }
   let baseline;
-  const explicit = await boot({enabled: true, features: shipped});
+  const explicit = await bootExplicit(features);
   try { baseline = explicit.snapshot(); }
-  finally { await explicit.app.stop('g0c-explicit-shipped'); }
+  finally { await explicit.app.stop('g0c-explicit-directory'); }
+  assert.equal(v2bus.size(), 0);
   const real = await boot({enabled: true});
   try {
-    assert.deepEqual(real.snapshot(), baseline);
-    assert.equal((await probe(real.app)).status, 404);
-    t.diagnostic(`discovery vs explicit ${files.join(',')}: snapshots deepEqual; routes=${baseline.routes.length}, adminRoutes=${baseline.adminRoutes.length}, timerCount=${baseline.timerCount}`);
+    assert.deepEqual(real.snapshot(), baseline, `discovery vs explicit shipped files:[${files.join(',')}]`);
+    t.diagnostic(`shipped directory vs explicit features:[${features.map(([name]) => name).join(',')}]: snapshots deepEqual; routes=${baseline.routes.length}, adminRoutes=${baseline.adminRoutes.length}, timerCount=${baseline.timerCount}`);
   } finally { await real.app.stop('g0c-real-directory'); }
+  assert.equal(v2bus.size(), 0);
+  const explicitEmpty = await bootExplicit([]);
+  try { baseline = explicitEmpty.snapshot(); }
+  finally { await explicitEmpty.app.stop('g0c-explicit-empty'); }
+  assert.equal(v2bus.size(), 0);
+  const empty = await boot({enabled: true, explicitEmpty: true});
+  try {
+    assert.deepEqual(empty.snapshot(), baseline);
+    assert.equal((await probe(empty.app)).status, 404);
+    t.diagnostic(`empty hook vs features:[]: snapshots deepEqual; routes=${baseline.routes.length}, adminRoutes=${baseline.adminRoutes.length}, timerCount=${baseline.timerCount}; probe=404`);
+  } finally { await empty.app.stop('g0c-empty-directory'); }
   assert.equal(v2bus.size(), 0);
 });
