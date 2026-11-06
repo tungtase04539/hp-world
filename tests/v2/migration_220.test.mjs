@@ -8,8 +8,10 @@ import {createDb} from '../../server/src/db/db.js';
 import {migrate,MIGRATIONS_DIR} from '../../server/src/db/migrate.js';
 import {loadTables} from './harness.mjs';
 // Feature migrations merged after 220; retain all core isolation/RLS checks.
-const v2Tables=['v2_account','v2_day','v2_fleet','v2_fleet_receipts','v2_fleet_till','v2_fleet_vehicles','v2_job_xp','v2_jobs4_group','v2_jobs4_group_member','v2_jobs4_task','v2_needs','v2_needs_cost_days','v2_needs_receipts','v2_origin','v2_origin_days','v2_passive_credit','v2_passive_day','v2_service_log','v2_service_order','v2_shop4_accounts','v2_shop4_commands','v2_shop4_holders','v2_shop4_lots','v2_shop4_notices','v2_shop4_offers','v2_shop4_open_days','v2_shop4_passive_days','v2_shop4_queue','v2_shop4_reclaim_runs','v2_shop4_settlements','v2_shop4_shifts','v2_shop4_storage','v2_so_album','v2_so_claim','v2_so_entry','v2_so_evidence','v2_so_receipt','v2_so_reward','v2_so_told_story','v2_till'];
+const homeTables=['v2_home_active','v2_home_furniture','v2_home_layout','v2_home_owned','v2_home_presence','v2_home_receipts','v2_home_starters'];
+const v2TablesBase=['v2_account','v2_day','v2_fleet','v2_fleet_receipts','v2_fleet_till','v2_fleet_vehicles','v2_job_xp','v2_jobs4_group','v2_jobs4_group_member','v2_jobs4_task','v2_needs','v2_needs_cost_days','v2_needs_receipts','v2_origin','v2_origin_days','v2_passive_credit','v2_passive_day','v2_service_log','v2_service_order','v2_shop4_accounts','v2_shop4_commands','v2_shop4_holders','v2_shop4_lots','v2_shop4_notices','v2_shop4_offers','v2_shop4_open_days','v2_shop4_passive_days','v2_shop4_queue','v2_shop4_reclaim_runs','v2_shop4_settlements','v2_shop4_shifts','v2_shop4_storage','v2_so_album','v2_so_claim','v2_so_entry','v2_so_evidence','v2_so_receipt','v2_so_reward','v2_so_told_story','v2_till'];
 for(const schema of ['public','game'])test(`migration 220: ${schema}, twice, prefix isolation, origins, constraints, cascade and RLS`,async t=>{
+ const v2Tables=schema==='game'?[...v2TablesBase,...homeTables].sort():v2TablesBase;
  const db=await createDb({driver:'pglite',pgliteDir:'memory'});t.after(()=>db.close());
  if(schema==='game'){await db.exec('CREATE SCHEMA game; CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE hp_game; SET search_path=game,pg_catalog,pg_temp;');db.schema='game';}
  const baseline=fs.mkdtempSync(path.join(os.tmpdir(),'g0a2-migrations-'));
@@ -23,7 +25,7 @@ for(const schema of ['public','game'])test(`migration 220: ${schema}, twice, pre
  const v2=(await db.query("SELECT tablename FROM pg_tables WHERE schemaname=$1 AND tablename LIKE 'v2_%' ORDER BY tablename",[schema])).rows;assert.deepEqual(v2.map(r=>r.tablename),v2Tables);
  assert.equal((await db.one("SELECT count(*)::int AS n FROM pg_tables WHERE schemaname=$1 AND tablename LIKE 'economy_%'",[schema])).n,8);
  assert.equal((await db.one("SELECT count(*)::int AS n FROM pg_tables WHERE schemaname=$1 AND (tablename LIKE 'economy_v2%' OR tablename LIKE 'talent_v2%')",[schema])).n,0);
- assert.equal((await db.one("SELECT count(*)::int AS n FROM pg_tables WHERE schemaname=$1 AND tablename LIKE 'v2_%'",[schema==='game'?'public':'game'])).n,0);
+ assert.equal((await db.one("SELECT count(*)::int AS n FROM pg_tables WHERE schemaname=$1 AND tablename LIKE 'v2_%' AND tablename NOT LIKE 'v2_home_%'",[schema==='game'?'public':'game'])).n,0);
  const id=(await db.one('INSERT INTO accounts DEFAULT VALUES RETURNING id')).id;
  await db.query('INSERT INTO v2_account(account_id) VALUES($1)',[id]);await db.query("INSERT INTO v2_day(account_id,vn_day) VALUES($1,'2026-11-05')",[id]);
  const row=await db.one('SELECT * FROM v2_account WHERE account_id=$1',[id]);assert.equal(row.origin,null);assert.equal(row.v2_started_at,null);assert.deepEqual(row.flags,{});

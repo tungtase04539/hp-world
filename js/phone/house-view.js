@@ -11,7 +11,7 @@ const parts={
 export function furnitureArt(item){
   const svg=document.createElementNS(NS,'svg');
   for(const [key,value]of Object.entries({viewBox:'0 0 48 48',width:56,height:56,fill:'none',stroke:'var(--ink)','stroke-width':1.75,'stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'}))svg.setAttribute(key,String(value));
-  svg.innerHTML=parts[item]||parts.home_chair;return svg;
+  svg.innerHTML=parts[item]||'<rect x="10" y="10" width="28" height="28" rx="3" fill="var(--card)"/>';return svg;
 }
 export function roomArt(layout){
   const svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox','0 0 358 168');svg.setAttribute('aria-hidden','true');svg.classList.add('a4-house-room-art');

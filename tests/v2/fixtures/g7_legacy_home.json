@@ -1,0 +1,65 @@
+{
+  "state": {
+    "account_id": "<account>",
+    "access": "public",
+    "guest_limit": 8,
+    "layout": [
+      {
+        "x": 1,
+        "z": 1,
+        "item": "home_chair",
+        "rotation": 0
+      }
+    ],
+    "revision": 2,
+    "items": [
+      "home_chair"
+    ],
+    "blocks": [],
+    "invites": []
+  },
+  "joined": {
+    "owner": "<account>",
+    "layout": [
+      {
+        "x": 1,
+        "z": 1,
+        "item": "home_chair",
+        "rotation": 0
+      }
+    ],
+    "revision": 2,
+    "people": [
+      {
+        "account_id": "<account>",
+        "x": 0,
+        "z": 0,
+        "seat": null,
+        "display_name": "<name>"
+      }
+    ],
+    "guestLimit": 8
+  },
+  "moved": {
+    "owner": "<account>",
+    "layout": [
+      {
+        "x": 1,
+        "z": 1,
+        "item": "home_chair",
+        "rotation": 0
+      }
+    ],
+    "revision": 2,
+    "people": [
+      {
+        "account_id": "<account>",
+        "x": 1,
+        "z": 1,
+        "seat": "home_chair",
+        "display_name": "<name>"
+      }
+    ],
+    "guestLimit": 8
+  }
+}
