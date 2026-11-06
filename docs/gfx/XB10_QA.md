@@ -138,6 +138,51 @@ error with `complete:false`; no pixel data is invented. These hashes diagnose
 paint reproducibility, including `cellAtlas0`; they do not replace exact image
 comparison or constitute GPU readback, display colour or timing evidence.
 
+The XB10aFUFUFUFFU residual diagnostic also observes `renderBufferDirect` on
+the last completed `game_8` frame in every base/control/final parity boot. It
+keeps world draws whose projected geometry bounds overlap the previously observed
+320×180 bbox `{x:287,y:79,width:33,height:37}`, plus observations from other
+cameras, including fullscreen post draws and shadow submissions with no scene.
+Bounds are conservative (including uncertain boxes crossing the near plane);
+they identify candidates, not exact fragment coverage. Instanced bounds retain
+the candidate instance indices. Only `world:true` draws use this bbox filter;
+other cameras use a different pixel space and have `world:false`.
+
+Each `*-game_8-draws.json.gz` (`hp-xb10-draw-audit/1`) records ordered draws,
+scene references, geometry/index byte hashes, world matrices, material state,
+actual linked-program uniform values after submission, depth/blend/viewport
+state and GPU texture mip hashes, including implicit environment and shadow
+textures. GPU-only geometry attributes retain null hashes and explicit errors.
+The observer forwards every original draw
+and never renders another image. After the ordinary PNG capture, it reads
+color texture storage through a temporary read framebuffer, restoring the
+previous read framebuffer and pixel-pack-buffer bindings in `finally`.
+Unsupported/unreadable texture levels retain errors, without invented hashes.
+Observer failures, unavailable CPU raycasts and diagnostic exceptions remain
+in the compressed evidence; they cannot interrupt an original draw or change
+the independent RGBA/GLSL and control verdicts.
+Scene/AO/blur/composer targets retain the bbox values in their readable GPU
+type, including floating point intermediates before tone mapping and dither;
+type 5131 (`HALF_FLOAT`) retains raw uint16 IEEE binary16 words, while type 5126
+(`FLOAT`) retains float32 values. Coordinates in these readbacks use a bottom-left
+origin. Each capture's
+`drawAudit` links and hashes its compressed diagnostic. Ray hits at the bbox
+center and two corners help identify the candidate geometry.
+
+The same file retains all sign slot owners, wanted/ready/born values, submitted
+instance range and instance matrices. `stats.drawn` increments only after a
+generation-valid packet is installed (`js/shopsign_atlas.js:268–290`); worker
+completion and prefetch history affect this cumulative counter. The existing
+per-view reset (`js/gfx/golden_hook.js:32–37`) clears owners and ready values and
+sets `mesh.count=0`, while historical born/matrix storage remains. Consequently
+an inactive born difference alone does not establish a rendered difference.
+The `cellsink.js:958` interception concerns lazy facade paint, a separate path.
+Both final boots still traverse all 24 standard views in order, retaining the
+settled per-view atlas snapshots for history comparison. The observer is
+removed when the parity clock is released for a count session. These diagnostics
+do not alter image thresholds, classification, supplementary verdict semantics
+or the bundle schema.
+
 The parity settle gate combines the existing stream/sign-fade/final-shadow gate
 with **8 consecutive completed rendered frames** of unchanged atlas and stream
 state. It checks atlas drawn count, pending and still-schedulable jobs, resident
@@ -371,3 +416,136 @@ full/lite pinned assets, exact merged candidate and look identity, native viewpo
 real GPU runs with the existing GPU lock, OLED Care owner action, complete images
 and clips, diagnostics/tour, strict counts, raw bundle, paired galleries and owner
 input. Unmeasured rows stay unmeasured.
+
+## XB10aFUFUFUFFU investigation (2026-11-06)
+
+The 320×180 `game_8` bbox `{x:287,y:79,width:33,height:37}` is a cleared
+ground plot at Hoàng Diệu port, rather than upper-floor windows. The center ray
+hits world `(335.11,2.06,-894.67)`, on `mrgm0_1,-5` after static merging. Its
+map transform is exactly 22×9, matching `hd_cleared_dirt` in
+`js/world.js:1894–1909`. This canvas is painted before the cell-sink block and
+is not one of the audited `cellAtlas` pages. Its five `Math.random()` sites
+(`js/world.js:1897,1899`, 900 speckles) consume the shared boot RNG.
+
+The new T1 capture reproduced the old bbox: 628 changed pixels, max channel
+delta 2, with base/control exact and both comparisons against final failing.
+All submitted draw uniforms, material/depth/blend state, readable geometry byte
+hashes and lighting matched. The dirt texture's GPU mip levels 0–6 differed; its
+1×1 mip matched. One additional anonymous map also differed; the other eight
+observed textures matched. The extra map belongs to the Hội nghị body's
+66×11.5×18 box (`world.js:2035–2041`), verified by matching its position/normal/UV
+and index byte hashes. Its opaque 68×1.1×20 roof covers it in this strictly
+top-down view. Bbox crops and ray hits identify the visible dirt
+surface. No sign draw intersects this bbox. Its left edge is already about
+480m horizontally from the aerial camera, beyond the sign shader's 250m cutoff.
+
+Across the full 24-view T1 final/control history, the drawn counter offset was
+−89 throughout, and all corresponding per-view installation deltas matched.
+At `game_8`, owners/ready values matched and born differences were in inactive
+slots 128 and 133–135. This is historical storage from earlier views. The
+counter path is `shopsign_atlas.js:268–290` (valid packet → CPU/GPU upload →
+instance transform/born/ready → `drawn++`). The texture count at
+`cellsink.js:1007` is `stats.texDrawn`; the sign count observed
+here is `world.shopSignAtlas.stats.drawn`. The existing
+reset at `golden_hook.js:32–37` does not reset the cumulative counter or erase
+inactive born/matrix storage. Neither resetting these counters nor relaxing a
+pixel threshold fixes the changed ground texture.
+
+Minimal runtime fix for the owning package: inside the existing dirt canvas
+callback at `js/world.js:1894`, give only its speckle painter a local RNG:
+
+```js
+let dirtSeed = 15021;
+const dirtRandom = () => {
+  dirtSeed = (Math.imul(dirtSeed, 1664525) + 1013904223) >>> 0;
+  return dirtSeed / 4294967296;
+};
+```
+
+Replace the five calls to `Math.random()` in that callback with `dirtRandom()`.
+Keep its colors, 900 iterations, rectangle sizes, canvas dimensions and sampler
+settings. Do not reseed global RNG, change sign slots, exposure, AO or tolerance.
+The actual extracted callback generated different draw-command hashes after
+five different parent-RNG prefixes; the proposed local RNG made all five
+hashes identical. This experiment records commands, not a GPU render after the
+fix. `world-dirt-proposed-fix.patch` passes `git apply --check` and remains
+outside the repo under `/work/evidence/xb10afufufuffu/`. The runtime source is
+unchanged because `js/world.js` is outside this task's allowlist. The owner must
+apply the minimal fix and rerun strict T1/T3 plus both fresh final boots before
+claiming fixed-runtime parity.
+
+Evidence and incremental notes are under `/work/evidence/xb10afufufuffu/`:
+the normal full probe in `candidate/`, raw compressed draw audits, `history.csv`,
+`history.json`, state diffs, original failure PNGs, crop strips, source snapshots,
+the proposed patch and `dirt-experiment.json`. The normal probe uses one
+Chromium and six sequential contexts with all 24 views at T1/T3. Earlier audit
+development failures are retained separately in `diagnostic/` and `restart/`.
+Tests: `node --import ./tests/net/register.mjs --test --test-concurrency=1
+tests/gfx_xb10a_*.test.mjs` passed 52/52, zero failures/skips/TODOs. Ten new
+tests cover projection bounds, GPU hashes and floating point readbacks, binding
+restoration, unreadable GPU attributes/images, observer cleanup and failures,
+binary16 words, raycast failures, and preservation of exact/failing comparisons
+when an audit throws. These synthetic tests are distinct from browser evidence.
+
+The completed normal CLI run was:
+
+```sh
+node tools/qa/gfx/xb10_probe.mjs --mode parity --base . --final . \
+  --out /work/evidence/xb10afufufuffu/candidate
+```
+
+It used probe implementation `14587df`, Chromium 156.0.8078.73/SwiftShader,
+320×180 DPR1, MSAA0, and supplied lite assets. Both roots point to the same
+unchanged supplied runtime; this is a reproducibility control. Subsequent
+commits only add documentation and the binary16 test. All six contexts and the
+browser/servers closed; CLI exit **1**, `fatal:null`.
+
+| Profile | Exact base/final RGBA | Exact final/final RGBA | Settled controls | Equal GLSL sets |
+| --- | --- | --- | --- | --- |
+| T1 | 23/24 | 23/24 | 24/24 | 24/24 in both pairs |
+| T3 | 23/24 | 24/24 | 24/24 | 24/24 in both pairs |
+
+Strict `parity.pass=false`, `selfControl.pass=false` and
+`parity.deterministicPass=false`. `nondeterministicViews` contains only T1
+`game_8` with `baseVsFinalStatus:"FAIL"`. The supplementary result also fails
+because T3 `cam_spawn` is a deterministic-control `FAIL`: the two final boots
+are exact, while base/final differ by 14 pixels/max4 at
+`{x:129,y:50,width:7,height:4}` on the Opera banner. Base/control differ there
+too, but that independent observation does not change the existing
+classification contract or waive the failure. Its source is not established by
+the `game_8` draw audit and requires a separate investigation.
+
+T3 `game_8` is exact in all three pairings in this run, so the historical T3
+419-pixel failure was not reproduced. The two fresh final boots have matching
+draw uniforms, lighting, readable geometry hashes and readable color texture
+mip hashes at its bbox, plus identical scene/AO/blur/composer-write half-float
+storage. The AO radius is 7, strength 0.7, exposure 0.7859347361910061; bloom is disabled. No
+postprocessing adjustment is proposed. The unused composer-read buffer remains
+not uploaded, depth is not color-readable, and `hp-tree-leaves` has released its
+image/dimensions; their missing hashes remain unknown.
+
+The full 24-view T3 final/control history has a constant −92 drawn offset,
+identical per-view install deltas and identical owners/ready values. At
+`game_8`, inactive born slots 54,55,133–135 differ without any image difference;
+both boots installed 20 additional signs since `game_6`. This independently
+rules out the counter offset and inactive born storage as an image-parity gate.
+
+All 144 captures retain complete CPU cell-atlas audits. T1's two pages match
+across all 72 captures. T3 has seven pages, stable within each boot; six pages
+match all boots, but `cellAtlas1` differs in base versus both identical final
+boots. The hashes are retained in `T3-atlas-by-boot.json`; this is an additional
+observation, not proof of the Opera banner's cause. The changed T1 dirt map is
+outside these atlases, and the T3 atlas difference does not affect `game_8`.
+
+There are zero page/console errors in all six sessions. Each T3 boot retains
+one `/assets/n2s/N1_body_male.glb` 404, software full-to-lite fallback and aborted
+requests; these are not full-residency or real-GPU acceptance evidence. No
+count/timing, colour-display or Gate B result is claimed. Large native JSON is
+preserved byte-exact in `candidate/summary.json.gz` and
+`candidate/parity/comparison.json.gz`; `compression.json` records both hashes.
+`verification.json` records the unchanged verdict functions/assignments, bundle
+schema/file, original tests and runtime, with exactly the three allowlisted
+changed paths. No threshold, source view, budget or bundle schema was relaxed.
+
+STATUS: PARTIAL — localized dirt-paint fix documented for its runtime owner;
+strict parity remains failed, including the separate `cam_spawn` observation.
