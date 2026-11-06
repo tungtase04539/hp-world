@@ -2188,6 +2188,11 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     Sửa gốc: hostq lấy STATUS thêm từ `wt/<ID>/docs/<ID>_REPORT.md` rồi dòng STATUS cuối của log việc (thử trên log P0 thật ⇒ GO). Đặc tả việc
     host Claude tự viết: luôn ghi báo cáo `jobs-out/<ID>/<ID>_REPORT.md` có dòng STATUS (như SPEC_COMMON). Khởi động lại hostq: chỉ giết vòng
     chính (PID cha), giữ các vỏ con đang chạy việc.
+40. **X0eF bị từ chối: LICENSE Apache-2.0 nhúng trùng blob một LICENSE trong node_modules** (06/11 14:4x): luật `depOids` của box_codex (chặn
+    chép node_modules vào repo) bắt cả văn bản giấy phép chuẩn. Cách xử lý chung cho "bản vá đúng nhưng vài tệp bị luật nhập chặn":
+    `phaseD/box/dropblocks.mjs <lượt> <lượt>-x '<regex bỏ>' ['<regex giữ>']` (chỉ XOÁ khối, in blob id "sau" của từng khối) → `box_codex --reimport`
+    → máy chủ thêm đúng các tệp đó từ NGUỒN ĐÃ KIỂM bằng commit plumbing (GIT_INDEX_FILE tạm) sau khi so blob id khối bỏ == blob id nguồn
+    (X0eF: 8/8 khớp bản tải basis_universal ghim commit b76a431c). Mã nhúng nhị phân vì thế đi thẳng từ nguồn đã xác minh, không qua relay.
 
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
