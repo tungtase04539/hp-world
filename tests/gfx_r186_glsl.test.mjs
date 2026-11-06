@@ -2,7 +2,6 @@ import './net/register.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { execFileSync } from 'node:child_process';
 
 const root = new URL('../', import.meta.url);
 const THREE = await import('three');
@@ -57,10 +56,16 @@ for (const profile of ['T3', 'T2', 'T2M', 'T1', 'T0']) {
 test('all js getShadow emitters are covered, including nested argument expressions', () => {
   assert.deepEqual(argumentsOf('getShadow(a, vec2(b, c), d, e, f,\n vec4(g, h, i, j))')[0],
     ['a', 'vec2(b, c)', 'd', 'e', 'f', 'vec4(g, h, i, j)']);
-  // --no-index lets the unchanged dispatch copy run without a Git directory.
-  const hits = execFileSync('git', ['grep', '--no-index', '-n', '-F', 'getShadow(', '--', 'js/'],
-    { cwd: root, encoding: 'utf8' }).trim().split('\n');
-  const files = [...new Set(hits.map(line => line.split(':')[0]))];
+  // Walk js/ directly: no Git directory needed (detached worktrees, containers).
+  const files = [];
+  const walk = dir => {
+    for (const e of fs.readdirSync(new URL(dir, root), { withFileTypes: true })) {
+      const rel = dir + e.name;
+      if (e.isDirectory()) walk(rel + '/');
+      else if (fs.readFileSync(new URL(rel, root), 'utf8').includes('getShadow(')) files.push(rel);
+    }
+  };
+  walk('js/');
   assert.ok(files.includes('js/gfx/veg/leaf_light.js'));
   for (const file of files) {
     const source = fs.readFileSync(new URL(file, root), 'utf8');
