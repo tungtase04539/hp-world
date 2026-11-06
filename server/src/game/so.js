@@ -66,7 +66,7 @@ function reduceConfirmed(store,id,proof,atMs){
 /** G21 primitive: caller transaction only, no bus, no source writes. `now` is
  * deliberately sampled as a function (the administrative runner's signature).
  */
-export async function importLegacySo(q,accountId,{now=Date.now}={}){
+export async function importLegacySo(q,accountId,{now=Date.now,noRewards=false}={}){
  if(typeof now!=='function')throw new TypeError('now must be a function');
  const catalog=loadSoCatalog();await lockAccount(q,accountId);const atMs=now();
  if(!Number.isSafeInteger(atMs)||atMs<0)soError('unavailable',503);
@@ -83,7 +83,7 @@ export async function importLegacySo(q,accountId,{now=Date.now}={}){
  }
  const added=[...mapped].filter(id=>before.entries[id]?.state!=='confirmed').sort(),kept=[...mapped].filter(id=>before.entries[id]?.state==='confirmed').sort();
  await writeEntries(q,accountId,before,next);
- if(added.length)await writeRewards(q,accountId,stateDto({...before,entries:next.entries},catalog).rewards);
+ if(added.length&&!noRewards)await writeRewards(q,accountId,stateDto({...before,entries:next.entries},catalog).rewards);
  unmapped.sort((a,b)=>a.source<b.source?-1:a.source>b.source?1:a.id<b.id?-1:a.id>b.id?1:0);
  return {added,kept,unmapped};
 }
