@@ -262,3 +262,37 @@ node tools/qa/gpulock.mjs run -- node tools/qa/g5f_shots.mjs --launcher local --
 ```
 
 STATUS: PARTIAL — G5fFUFU box QA PASS (native2x image with original retained, QA sky/road dressing, focused17/17, clean local shooter19/19, supplemental water BFS5/5). The three requested checks on merged noibo remain host-only.
+
+**G5fFUFUFU — crop and QA sky follow-up, 2026-11-06**
+
+BASE: `fbcc5ff779baa51f1b36c17acb5c69e138642818`, the supplied clean private snapshot. Primer read first. Changes are limited to the shooter, this report and an append to KNOWLEDGE; the existing G5f tests are retained. Vehicle builders, their public APIs, generated data and the master eye SVG match BASE. Evidence for this follow-up is under `/work/evidence/g5ffufufu/`; earlier run directories referenced above were not supplied here.
+
+The shooter additionally saves `city_bus-T3-night-display-15m-2x-crop.png` at640x360. It projects the vehicle bounds into the existing1600x900 canvas and copies a rectangle around their centre without rescaling. The original800x450 screenshot and full1600x900 `-2x.png` keep their filenames and the same15m/FOV40 camera. `crop2x` records the source filename, pixel rectangle and projected body bounds; both `crop2x.label` and `detail2x.label` identify “Tuyến 03 / Sân Lạch Tray / T3 / 21:00 / display-15m / 15 m / FOV 40°”. Labels are summary metadata, leaving the canvas pixels intact. Route/destination metadata comes from the actual display entries. The matrix remains19 views; `display15mPass` now also requires the crop.
+
+The night fixture adds12 fixed dim stars and a small moon/halo to its procedural sky texture. Day sky and lighting presets are retained. The road-paint block is byte-identical to BASE: solid lines remain60m long, with3m dashes every6m fromZ=-27 to+27. The existing sky texture disposal also owns the new decoration. All8 night cases record `gradient-stars-moon`; all12 bus cases record60m paint, while ferry cases retain water. No production sky/road code or assets are changed.
+
+Focused checks before/after: **17/17 pass, exit0, no failures/skips/TODO**:
+
+```sh
+node --import ./tests/net/register.mjs --test --test-reporter=tap --test-concurrency=1 tests/v2/g5f_*.test.mjs
+node --check tools/qa/g5f_shots.mjs
+git diff --check
+```
+
+The first baseline attempt without the existing loader failed three test files with `ERR_MODULE_NOT_FOUND: three` because root `node_modules` is absent; the four shooter tests passed. That environment failure is preserved in `focused_before.tap/.exit`. The loader maps Three.js to the vendored library, requiring no installation. Passing runs are `focused_loader_before.tap/.exit` and `focused_after.tap/.exit`; syntax/whitespace logs also pass. No full client/server suite was rerun for this fixture change.
+
+One box-helper browser session completed:
+
+```sh
+node tools/qa/g5f_shots.mjs --launcher box --quality lite --out /work/evidence/g5ffufufu/shots
+```
+
+**Shooter exit0/pass=true; helper exit0/pass=true;19/19 views**, liveDiagPass=true, display15mPass=true and final eye disposal count1. There are zero JS/shader/request errors and zero failed final GLB loads. World `__hp.tier=1`; both `__hp.gpu` and the fixture renderer are `ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)`, hardwareProof=false. Raw outputs: `shooter.log/.exit`, `shooter_run.json`, `shots/game-shot.log`, `shots/summary.json`, `shots/measurements.json` and `shots/world/summary.json`. Browser cleanup leaves no Chrome processes (`cleanup.json`).
+
+Actual image inspection covered the contact sheet, original/2x/crop15m images and night bus/ferry exteriors. The crop contains the whole vehicle with margin and readable upright03 / SÂN LẠCH TRAY. The night decoration is visible, and the finite lane boundaries/divider still supply perspective in the bus yard. A separate standard-library PNG decoder confirms640x360 source rectangle `(480,353)` and **zero differing RGBA channels** against that exact region of the native2x PNG; the projected body bounds fit inside. All19 regular fixture PNGs remain800x450. Measurements/hashes and observations: `artifact_validation.json`, `validate_artifacts.py` and `visual_review.md`. These are static CPU observations, with no GPU/performance acceptance claim.
+
+Historical exit143 investigation remains inconclusive: the original shooter/helper logs, interruption metadata and resource/orchestrator logs are absent. A shell-style143 means SIGTERM, without identifying its sender or cause. The currently supplied helper watchdog reports exit3 at1200s; shooter error cleanup can separately send SIGTERM to its helper. Neither establishes the old timeout-versus-memory cause. The new run completes in274.9s with no runner timeout, cgroup peak3,399,901,184bytes against limit6,979,321,856bytes and zero `max`/`oom`/`oom_kill` events. Those counters belong to this container, not the historical run. The ten-second resource/process trace is `browser_resources.jsonl`; the bounded conclusion and helper source hash are in `sigterm_review.json`.
+
+Stock diag, water BFS and real-GPU captures on merged `noibo` remain assigned to the host under gpulock. None of those host commands was run in this follow-up; the box has only `main` and no physical GPU. Their earlier open gates are unchanged.
+
+STATUS: PASS (G5fFUFUFU box scope) — crop/labels, night fixture details and60m road review verified; focused17/17 and clean helper19/19. Host-only checks remain open; the historical SIGTERM cause is unverified.
