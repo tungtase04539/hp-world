@@ -415,7 +415,7 @@ export const scoreShipShift = Object.freeze(({ task, logsByRole = {}, members = 
         // G3b validates signal controls/IDs/order; its predictive cue grade cannot
         // also grade a response to actual past motion. Use the observed pair once.
         if (byRole[role].valid && grades.length) {
-          const observed = grades.reduce((a, b) => a + b, 0) / grades.length;
+          const observed = Math.round(grades.reduce((a, b) => a + b, 0) / grades.length * 1e9) / 1e9; // sai số float không được kéo điểm sàn 0,8 xuống dưới sàn
           byRole[role].quality = role === 'ra_hieu' ? observed : (byRole[role].quality + observed) / 2;
         }
       }
