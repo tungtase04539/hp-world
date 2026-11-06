@@ -496,8 +496,778 @@
       "pos": null
     }
   ],
-  "variants": [],
-  "positions": [],
+  "variants": [
+    {
+      "id": "mua_rao.1",
+      "typeId": "mua_rao",
+      "lead": {
+        "vi": "Mưa rào bất chợt",
+        "en": "Sudden shower"
+      },
+      "tail": {
+        "vi": "{zone} · còn {hours} giờ phố",
+        "en": "{zone} · {hours}h left (game time)"
+      },
+      "benefit": {
+        "vi": "Xe ôm, giao hàng và quán phố",
+        "en": "Motorbike rides, deliveries and local stalls"
+      }
+    },
+    {
+      "id": "mua_rao.2",
+      "typeId": "mua_rao",
+      "lead": {
+        "vi": "Mưa rào ghé phố",
+        "en": "A shower sweeps in"
+      },
+      "tail": {
+        "vi": "{zone} · còn {hours} giờ phố",
+        "en": "{zone} · {hours}h left (game time)"
+      },
+      "benefit": {
+        "vi": "Xe ôm, giao hàng có lợi",
+        "en": "A boost for motorbike rides and deliveries"
+      }
+    },
+    {
+      "id": "tau_vao.1",
+      "typeId": "tau_vao",
+      "lead": {
+        "vi": "Tàu vào cảng",
+        "en": "Ship arriving at port"
+      },
+      "tail": {
+        "vi": "{zone} · còn {hours} giờ phố",
+        "en": "{zone} · {hours}h left (game time)"
+      },
+      "benefit": {
+        "vi": "Bốc xếp, cẩu, tải: được thưởng thêm",
+        "en": "Cargo, crane, truck: pay bonus"
+      }
+    },
+    {
+      "id": "tau_vao.2",
+      "typeId": "tau_vao",
+      "lead": {
+        "vi": "Cảng đón tàu",
+        "en": "A ship reaches the port"
+      },
+      "tail": {
+        "vi": "{zone} · còn {hours} giờ phố",
+        "en": "{zone} · {hours}h left (game time)"
+      },
+      "benefit": {
+        "vi": "Thưởng thêm: cẩu, tải, bốc xếp",
+        "en": "Pay bonus: crane, truck, cargo"
+      }
+    },
+    {
+      "id": "xe_chet_may.1",
+      "typeId": "xe_chet_may",
+      "lead": {
+        "vi": "Xe chết máy giữa đường",
+        "en": "Vehicle stalled on the road"
+      },
+      "tail": {
+        "vi": "{zone} · còn {hours} giờ phố",
+        "en": "{zone} · {hours}h left (game time)"
+      },
+      "benefit": {
+        "vi": "Sửa xe, giúp đẩy xe",
+        "en": "Repairs and a helping push"
+      }
+    },
+    {
+      "id": "xe_chet_may.2",
+      "typeId": "xe_chet_may",
+      "lead": {
+        "vi": "Có xe cần giúp đẩy",
+        "en": "A stalled vehicle needs a push"
+      },
+      "tail": {
+        "vi": "{zone} · còn {hours} giờ phố",
+        "en": "{zone} · {hours}h left (game time)"
+      },
+      "benefit": {
+        "vi": "Sửa xe, gắn kết xóm phố",
+        "en": "Repairs and neighbourly bonds"
+      }
+    },
+    {
+      "id": "khach_lac.1",
+      "typeId": "khach_lac",
+      "lead": {
+        "vi": "Khách du lịch lạc đường",
+        "en": "A visitor has lost their way"
+      },
+      "tail": {
+        "vi": "{zone} · còn {hours} giờ phố",
+        "en": "{zone} · {hours}h left (game time)"
+      },
+      "benefit": {
+        "vi": "Hướng dẫn viên, xe ôm",
+        "en": "Guides and motorbike rides"
+      }
+    },
+    {
+      "id": "khach_lac.2",
+      "typeId": "khach_lac",
+      "lead": {
+        "vi": "Khách cần chỉ đường",
+        "en": "A visitor needs directions"
+      },
+      "tail": {
+        "vi": "{zone} · còn {hours} giờ phố",
+        "en": "{zone} · {hours}h left (game time)"
+      },
+      "benefit": {
+        "vi": "Việc hướng dẫn và xe ôm",
+        "en": "Guiding and motorbike taxi work"
+      }
+    },
+    {
+      "id": "dam_cuoi.1",
+      "typeId": "dam_cuoi",
+      "lead": {
+        "vi": "Đám cưới đi qua",
+        "en": "Wedding procession passing"
+      },
+      "tail": {
+        "vi": "{zone} · còn {hours} giờ phố",
+        "en": "{zone} · {hours}h left (game time)"
+      },
+      "benefit": {
+        "vi": "Ảnh, nem cua bể, quán gần đó",
+        "en": "Photos, crab spring rolls and nearby stalls"
+      }
+    },
+    {
+      "id": "dam_cuoi.2",
+      "typeId": "dam_cuoi",
+      "lead": {
+        "vi": "Phố đón đoàn cưới",
+        "en": "A wedding procession arrives"
+      },
+      "tail": {
+        "vi": "{zone} · còn {hours} giờ phố",
+        "en": "{zone} · {hours}h left (game time)"
+      },
+      "benefit": {
+        "vi": "Chụp ảnh, nem cua bể, quán phố",
+        "en": "Photography, crab spring rolls and local stalls"
+      }
+    },
+    {
+      "id": "cho_phien.1",
+      "typeId": "cho_phien",
+      "lead": {
+        "vi": "Chợ phiên sáng",
+        "en": "Morning market"
+      },
+      "tail": {
+        "vi": "{zone} · còn {hours} giờ phố",
+        "en": "{zone} · {hours}h left (game time)"
+      },
+      "benefit": {
+        "vi": "Bán hàng chợ, việc ẩm thực",
+        "en": "Market sales and food work"
+      }
+    },
+    {
+      "id": "cho_phien.2",
+      "typeId": "cho_phien",
+      "lead": {
+        "vi": "Chợ sáng vào phiên",
+        "en": "The morning market is on"
+      },
+      "tail": {
+        "vi": "{zone} · còn {hours} giờ phố",
+        "en": "{zone} · {hours}h left (game time)"
+      },
+      "benefit": {
+        "vi": "Hàng chợ và các món phố",
+        "en": "Market stalls and street food"
+      }
+    },
+    {
+      "id": "ca_ve_ben.1",
+      "typeId": "ca_ve_ben",
+      "lead": {
+        "vi": "Cá về bến",
+        "en": "Fish arrive at the landing"
+      },
+      "tail": {
+        "vi": "{zone} · còn {hours} giờ phố",
+        "en": "{zone} · {hours}h left (game time)"
+      },
+      "benefit": {
+        "vi": "Ngư dân sông, quán hải sản",
+        "en": "River fishers and seafood stalls"
+      }
+    },
+    {
+      "id": "ca_ve_ben.2",
+      "typeId": "ca_ve_ben",
+      "lead": {
+        "vi": "Bến đón mẻ cá",
+        "en": "The catch reaches the landing"
+      },
+      "tail": {
+        "vi": "{zone} · còn {hours} giờ phố",
+        "en": "{zone} · {hours}h left (game time)"
+      },
+      "benefit": {
+        "vi": "Ngư dân sông, hàng quán",
+        "en": "River fishers and local stalls"
+      }
+    },
+    {
+      "id": "ket_xe.1",
+      "typeId": "ket_xe",
+      "lead": {
+        "vi": "Kẹt xe giờ tan tầm",
+        "en": "Rush-hour traffic"
+      },
+      "tail": {
+        "vi": "{zone} · còn {hours} giờ phố",
+        "en": "{zone} · {hours}h left (game time)"
+      },
+      "benefit": {
+        "vi": "Xe ôm có lợi, taxi đi chậm",
+        "en": "Motorbike rides get a boost; taxis slow down"
+      }
+    },
+    {
+      "id": "ket_xe.2",
+      "typeId": "ket_xe",
+      "lead": {
+        "vi": "Phố đông giờ tan tầm",
+        "en": "Rush-hour streets are busy"
+      },
+      "tail": {
+        "vi": "{zone} · còn {hours} giờ phố",
+        "en": "{zone} · {hours}h left (game time)"
+      },
+      "benefit": {
+        "vi": "Xe ôm có lợi, taxi đi chậm",
+        "en": "A boost for motorbike rides; slower taxis"
+      }
+    },
+    {
+      "id": "mat_dien.1",
+      "typeId": "mat_dien",
+      "lead": {
+        "vi": "Mất điện khu phố",
+        "en": "Neighbourhood power cut"
+      },
+      "tail": {
+        "vi": "{zone} · còn {hours} giờ phố",
+        "en": "{zone} · {hours}h left (game time)"
+      },
+      "benefit": {
+        "vi": "Cà phê vỉa hè, quán thắp nến",
+        "en": "Sidewalk coffee and candlelit stalls"
+      }
+    },
+    {
+      "id": "mat_dien.2",
+      "typeId": "mat_dien",
+      "lead": {
+        "vi": "Phố tạm mất điện",
+        "en": "Power cut on the street"
+      },
+      "tail": {
+        "vi": "{zone} · còn {hours} giờ phố",
+        "en": "{zone} · {hours}h left (game time)"
+      },
+      "benefit": {
+        "vi": "Cà phê phố, ánh nến nơi quán",
+        "en": "Street coffee and candles at local stalls"
+      }
+    },
+    {
+      "id": "le_den_dinh.1",
+      "typeId": "le_den_dinh",
+      "lead": {
+        "vi": "Lễ ở đền, đình",
+        "en": "Temple or communal festival"
+      },
+      "tail": {
+        "vi": "{zone} · còn {hours} giờ phố",
+        "en": "{zone} · {hours}h left (game time)"
+      },
+      "benefit": {
+        "vi": "Hướng dẫn, ẩm thực, ảnh",
+        "en": "Guides, food and photography"
+      }
+    },
+    {
+      "id": "le_den_dinh.2",
+      "typeId": "le_den_dinh",
+      "lead": {
+        "vi": "Ngày lễ đền, đình",
+        "en": "Communal-house festival"
+      },
+      "tail": {
+        "vi": "{zone} · còn {hours} giờ phố",
+        "en": "{zone} · {hours}h left (game time)"
+      },
+      "benefit": {
+        "vi": "Dẫn khách, món phố, chụp ảnh",
+        "en": "Guiding, street food and photography"
+      }
+    },
+    {
+      "id": "chim_song_long.1",
+      "typeId": "chim_song_long",
+      "lead": {
+        "vi": "Chim sổng lồng",
+        "en": "A bird has escaped"
+      },
+      "tail": {
+        "vi": "{zone} · còn {hours} giờ phố",
+        "en": "{zone} · {hours}h left (game time)"
+      },
+      "benefit": {
+        "vi": "Giúp đỡ, thêm tình thân",
+        "en": "A helping hand builds bonds"
+      }
+    },
+    {
+      "id": "chim_song_long.2",
+      "typeId": "chim_song_long",
+      "lead": {
+        "vi": "Mèo trèo cây",
+        "en": "A cat is up a tree"
+      },
+      "tail": {
+        "vi": "{zone} · còn {hours} giờ phố",
+        "en": "{zone} · {hours}h left (game time)"
+      },
+      "benefit": {
+        "vi": "Việc nhờ, tình thân xóm phố",
+        "en": "A favour for a neighbour"
+      }
+    },
+    {
+      "id": "dem_nhac.1",
+      "typeId": "dem_nhac",
+      "lead": {
+        "vi": "Đêm nhạc Nhà hát",
+        "en": "Opera House music night"
+      },
+      "tail": {
+        "vi": "{zone} · còn {hours} giờ phố",
+        "en": "{zone} · {hours}h left (game time)"
+      },
+      "benefit": {
+        "vi": "Nghệ sĩ, quán quanh quảng trường",
+        "en": "Performers and stalls around the square"
+      }
+    },
+    {
+      "id": "dem_nhac.2",
+      "typeId": "dem_nhac",
+      "lead": {
+        "vi": "Đêm nhạc ở Nhà hát",
+        "en": "Opera House music night"
+      },
+      "tail": {
+        "vi": "{zone} · còn {hours} giờ phố",
+        "en": "{zone} · {hours}h left (game time)"
+      },
+      "benefit": {
+        "vi": "Nghệ sĩ và hàng quán gần đó",
+        "en": "Performers and nearby stalls"
+      }
+    }
+  ],
+  "positions": [
+    {
+      "id": "event.mua_rao.k1",
+      "typeId": "mua_rao",
+      "zone": "K1",
+      "x": 0,
+      "z": 9,
+      "source": {
+        "file": "d7/data/zones.json",
+        "id": "K1",
+        "seedIndex": 0
+      }
+    },
+    {
+      "id": "event.mua_rao.k2",
+      "typeId": "mua_rao",
+      "zone": "K2",
+      "x": -123,
+      "z": -351,
+      "source": {
+        "file": "d7/data/zones.json",
+        "id": "K2",
+        "seedIndex": 0
+      }
+    },
+    {
+      "id": "event.mua_rao.k3",
+      "typeId": "mua_rao",
+      "zone": "K3",
+      "x": -1141,
+      "z": 210,
+      "source": {
+        "file": "d7/data/zones.json",
+        "id": "K3",
+        "seedIndex": 0
+      }
+    },
+    {
+      "id": "event.mua_rao.k4",
+      "typeId": "mua_rao",
+      "zone": "K4",
+      "x": -230,
+      "z": -940,
+      "source": {
+        "file": "d7/data/zones.json",
+        "id": "K4",
+        "seedIndex": 0
+      }
+    },
+    {
+      "id": "event.mua_rao.k5",
+      "typeId": "mua_rao",
+      "zone": "K5",
+      "x": 593,
+      "z": 164,
+      "source": {
+        "file": "d7/data/zones.json",
+        "id": "K5",
+        "seedIndex": 0
+      }
+    },
+    {
+      "id": "event.mua_rao.k6",
+      "typeId": "mua_rao",
+      "zone": "K6",
+      "x": 700,
+      "z": -880,
+      "source": {
+        "file": "d7/data/zones.json",
+        "id": "K6",
+        "seedIndex": 0
+      }
+    },
+    {
+      "id": "event.mua_rao.k7",
+      "typeId": "mua_rao",
+      "zone": "K7",
+      "x": 273,
+      "z": 1242,
+      "source": {
+        "file": "d7/data/zones.json",
+        "id": "K7",
+        "seedIndex": 0
+      }
+    },
+    {
+      "id": "event.mua_rao.k8",
+      "typeId": "mua_rao",
+      "zone": "K8",
+      "x": 1054,
+      "z": 1032,
+      "source": {
+        "file": "d7/data/zones.json",
+        "id": "K8",
+        "seedIndex": 0
+      }
+    },
+    {
+      "id": "event.tau_vao.k6",
+      "typeId": "tau_vao",
+      "zone": "K6",
+      "x": 700,
+      "z": -880,
+      "source": {
+        "file": "d7/data/zones.json",
+        "id": "K6",
+        "seedIndex": 0
+      }
+    },
+    {
+      "id": "event.xe_chet_may.k1",
+      "typeId": "xe_chet_may",
+      "zone": "K1",
+      "x": 0,
+      "z": 9,
+      "source": {
+        "file": "d7/data/zones.json",
+        "id": "K1",
+        "seedIndex": 0
+      }
+    },
+    {
+      "id": "event.xe_chet_may.k2",
+      "typeId": "xe_chet_may",
+      "zone": "K2",
+      "x": -123,
+      "z": -351,
+      "source": {
+        "file": "d7/data/zones.json",
+        "id": "K2",
+        "seedIndex": 0
+      }
+    },
+    {
+      "id": "event.xe_chet_may.k3",
+      "typeId": "xe_chet_may",
+      "zone": "K3",
+      "x": -1141,
+      "z": 210,
+      "source": {
+        "file": "d7/data/zones.json",
+        "id": "K3",
+        "seedIndex": 0
+      }
+    },
+    {
+      "id": "event.xe_chet_may.k4",
+      "typeId": "xe_chet_may",
+      "zone": "K4",
+      "x": -230,
+      "z": -940,
+      "source": {
+        "file": "d7/data/zones.json",
+        "id": "K4",
+        "seedIndex": 0
+      }
+    },
+    {
+      "id": "event.xe_chet_may.k5",
+      "typeId": "xe_chet_may",
+      "zone": "K5",
+      "x": 593,
+      "z": 164,
+      "source": {
+        "file": "d7/data/zones.json",
+        "id": "K5",
+        "seedIndex": 0
+      }
+    },
+    {
+      "id": "event.xe_chet_may.k6",
+      "typeId": "xe_chet_may",
+      "zone": "K6",
+      "x": 700,
+      "z": -880,
+      "source": {
+        "file": "d7/data/zones.json",
+        "id": "K6",
+        "seedIndex": 0
+      }
+    },
+    {
+      "id": "event.xe_chet_may.k7",
+      "typeId": "xe_chet_may",
+      "zone": "K7",
+      "x": 273,
+      "z": 1242,
+      "source": {
+        "file": "d7/data/zones.json",
+        "id": "K7",
+        "seedIndex": 0
+      }
+    },
+    {
+      "id": "event.xe_chet_may.k8",
+      "typeId": "xe_chet_may",
+      "zone": "K8",
+      "x": 1054,
+      "z": 1032,
+      "source": {
+        "file": "d7/data/zones.json",
+        "id": "K8",
+        "seedIndex": 0
+      }
+    },
+    {
+      "id": "event.khach_lac.k1",
+      "typeId": "khach_lac",
+      "zone": "K1",
+      "x": 0,
+      "z": 9,
+      "source": {
+        "file": "d7/data/zones.json",
+        "id": "K1",
+        "seedIndex": 0
+      }
+    },
+    {
+      "id": "event.khach_lac.k2",
+      "typeId": "khach_lac",
+      "zone": "K2",
+      "x": -123,
+      "z": -351,
+      "source": {
+        "file": "d7/data/zones.json",
+        "id": "K2",
+        "seedIndex": 0
+      }
+    },
+    {
+      "id": "event.dam_cuoi.k2",
+      "typeId": "dam_cuoi",
+      "zone": "K2",
+      "x": -123,
+      "z": -351,
+      "source": {
+        "file": "d7/data/zones.json",
+        "id": "K2",
+        "seedIndex": 0
+      }
+    },
+    {
+      "id": "event.dam_cuoi.k7",
+      "typeId": "dam_cuoi",
+      "zone": "K7",
+      "x": 273,
+      "z": 1242,
+      "source": {
+        "file": "d7/data/zones.json",
+        "id": "K7",
+        "seedIndex": 0
+      }
+    },
+    {
+      "id": "event.cho_phien.k3",
+      "typeId": "cho_phien",
+      "zone": "K3",
+      "x": -1141,
+      "z": 210,
+      "source": {
+        "file": "d7/data/zones.json",
+        "id": "K3",
+        "seedIndex": 0
+      }
+    },
+    {
+      "id": "event.ca_ve_ben.k3",
+      "typeId": "ca_ve_ben",
+      "zone": "K3",
+      "x": -1141,
+      "z": 210,
+      "source": {
+        "file": "d7/data/zones.json",
+        "id": "K3",
+        "seedIndex": 0
+      }
+    },
+    {
+      "id": "event.ca_ve_ben.k4",
+      "typeId": "ca_ve_ben",
+      "zone": "K4",
+      "x": -230,
+      "z": -940,
+      "source": {
+        "file": "d7/data/zones.json",
+        "id": "K4",
+        "seedIndex": 0
+      }
+    },
+    {
+      "id": "event.ket_xe.k2",
+      "typeId": "ket_xe",
+      "zone": "K2",
+      "x": -123,
+      "z": -351,
+      "source": {
+        "file": "d7/data/zones.json",
+        "id": "K2",
+        "seedIndex": 0
+      }
+    },
+    {
+      "id": "event.ket_xe.k5",
+      "typeId": "ket_xe",
+      "zone": "K5",
+      "x": 593,
+      "z": 164,
+      "source": {
+        "file": "d7/data/zones.json",
+        "id": "K5",
+        "seedIndex": 0
+      }
+    },
+    {
+      "id": "event.mat_dien.k7",
+      "typeId": "mat_dien",
+      "zone": "K7",
+      "x": 273,
+      "z": 1242,
+      "source": {
+        "file": "d7/data/zones.json",
+        "id": "K7",
+        "seedIndex": 0
+      }
+    },
+    {
+      "id": "event.mat_dien.k8",
+      "typeId": "mat_dien",
+      "zone": "K8",
+      "x": 1054,
+      "z": 1032,
+      "source": {
+        "file": "d7/data/zones.json",
+        "id": "K8",
+        "seedIndex": 0
+      }
+    },
+    {
+      "id": "event.le_den_dinh.k1",
+      "typeId": "le_den_dinh",
+      "zone": "K1",
+      "x": 0,
+      "z": 9,
+      "source": {
+        "file": "d7/data/zones.json",
+        "id": "K1",
+        "seedIndex": 0
+      }
+    },
+    {
+      "id": "event.le_den_dinh.k7",
+      "typeId": "le_den_dinh",
+      "zone": "K7",
+      "x": 273,
+      "z": 1242,
+      "source": {
+        "file": "d7/data/zones.json",
+        "id": "K7",
+        "seedIndex": 0
+      }
+    },
+    {
+      "id": "event.chim_song_long.k8",
+      "typeId": "chim_song_long",
+      "zone": "K8",
+      "x": 1054,
+      "z": 1032,
+      "source": {
+        "file": "d7/data/zones.json",
+        "id": "K8",
+        "seedIndex": 0
+      }
+    },
+    {
+      "id": "event.dem_nhac.k1",
+      "typeId": "dem_nhac",
+      "zone": "K1",
+      "x": 0,
+      "z": 9,
+      "source": {
+        "file": "d7/data/zones.json",
+        "id": "K1",
+        "seedIndex": 0
+      }
+    }
+  ],
   "variantsPerType": [
     2,
     3

@@ -24,7 +24,17 @@
       "loop": true,
       "fare": 7000,
       "headwayGameMinutes": 30,
-      "stops": []
+      "stops": [
+        "stop.k2.nha_tho_lon",
+        "stop.k2.buu_dien",
+        "stop.k4.pho_ben_binh",
+        "stop.k4.ben_binh",
+        "stop.k2.ubnd_thanh_pho",
+        "stop.k6.cang_hoang_dieu",
+        "stop.k6.tran_phu_cang",
+        "stop.k2.bao_tang",
+        "stop.k1.nha_hat_lon"
+      ]
     },
     {
       "id": "02",
@@ -35,7 +45,16 @@
       "loop": true,
       "fare": 7000,
       "headwayGameMinutes": 30,
-      "stops": []
+      "stops": [
+        "stop.k3.ho_tam_bac",
+        "stop.k3.cho_sat",
+        "stop.k3.den_tam_ky",
+        "stop.k7.to_hieu_tay",
+        "stop.k7.chua_hang",
+        "stop.k7.ho_sen",
+        "stop.k5.cau_dat",
+        "stop.k1.le_chan"
+      ]
     },
     {
       "id": "03",
@@ -46,7 +65,15 @@
       "loop": true,
       "fare": 7000,
       "headwayGameMinutes": 30,
-      "stops": []
+      "stops": [
+        "stop.k5.ga_hai_phong",
+        "stop.k5.luong_khanh_thien",
+        "stop.k5.may_to",
+        "stop.k5.le_loi",
+        "stop.k8.hang_kenh",
+        "stop.k8.san_lach_tray",
+        "stop.k5.cau_dat"
+      ]
     }
   ],
   "stopTarget": 24,
@@ -59,8 +86,409 @@
     },
     "fare": 5000,
     "ownerReview": true,
-    "route": [],
-    "pos": null
+    "route": [
+      [
+        -262,
+        -973.5
+      ],
+      [
+        -262,
+        -1013.5
+      ],
+      [
+        -274,
+        -1086.5
+      ],
+      [
+        -262,
+        -1159.5
+      ],
+      [
+        -262,
+        -1199.5
+      ]
+    ],
+    "pos": {
+      "south": [
+        -262,
+        -973.5
+      ],
+      "north": [
+        -262,
+        -1199.5
+      ]
+    }
   },
-  "positions": []
+  "positions": [
+    {
+      "id": "stop.k1.nha_hat_lon",
+      "kind": "bus_stop",
+      "zone": "K1",
+      "x": -31.74,
+      "z": 19.58,
+      "yaw": -1.52,
+      "routes": [
+        "01"
+      ],
+      "name": {
+        "vi": "Nhà hát lớn",
+        "en": "Opera House"
+      }
+    },
+    {
+      "id": "stop.k2.nha_tho_lon",
+      "kind": "bus_stop",
+      "zone": "K2",
+      "x": -40.31,
+      "z": -330.06,
+      "yaw": -1.56,
+      "routes": [
+        "01"
+      ],
+      "name": {
+        "vi": "Nhà thờ lớn",
+        "en": "Cathedral"
+      }
+    },
+    {
+      "id": "stop.k2.buu_dien",
+      "kind": "bus_stop",
+      "zone": "K2",
+      "x": -83.56,
+      "z": -674.27,
+      "yaw": 0.367,
+      "routes": [
+        "01"
+      ],
+      "name": {
+        "vi": "Bưu điện",
+        "en": "Post office"
+      }
+    },
+    {
+      "id": "stop.k4.pho_ben_binh",
+      "kind": "bus_stop",
+      "zone": "K4",
+      "x": -201.47,
+      "z": -792.6,
+      "yaw": -1.409,
+      "routes": [
+        "01"
+      ],
+      "name": {
+        "vi": "Phố Bến Bính",
+        "en": "Bến Bính street"
+      }
+    },
+    {
+      "id": "stop.k4.ben_binh",
+      "kind": "bus_stop",
+      "zone": "K4",
+      "x": -179.19,
+      "z": -940.35,
+      "yaw": -3.036,
+      "routes": [
+        "01"
+      ],
+      "name": {
+        "vi": "Bến Bính",
+        "en": "Bến Bính landing"
+      }
+    },
+    {
+      "id": "stop.k2.ubnd_thanh_pho",
+      "kind": "bus_stop",
+      "zone": "K2",
+      "x": 211.6,
+      "z": -768.83,
+      "yaw": -2.816,
+      "routes": [
+        "01"
+      ],
+      "name": {
+        "vi": "UBND thành phố",
+        "en": "City hall"
+      }
+    },
+    {
+      "id": "stop.k6.cang_hoang_dieu",
+      "kind": "bus_stop",
+      "zone": "K6",
+      "x": 601.87,
+      "z": -859.64,
+      "yaw": -2.922,
+      "routes": [
+        "01"
+      ],
+      "name": {
+        "vi": "Cảng Hoàng Diệu",
+        "en": "Hoàng Diệu port"
+      }
+    },
+    {
+      "id": "stop.k6.tran_phu_cang",
+      "kind": "bus_stop",
+      "zone": "K6",
+      "x": 750.07,
+      "z": -620.34,
+      "yaw": 1.619,
+      "routes": [
+        "01"
+      ],
+      "name": {
+        "vi": "Trần Phú (cảng)",
+        "en": "Trần Phú (port)"
+      }
+    },
+    {
+      "id": "stop.k2.bao_tang",
+      "kind": "bus_stop",
+      "zone": "K2",
+      "x": 120.13,
+      "z": -464.64,
+      "yaw": -0.015,
+      "routes": [
+        "01"
+      ],
+      "name": {
+        "vi": "Bảo tàng",
+        "en": "Museum"
+      }
+    },
+    {
+      "id": "stop.k1.le_chan",
+      "kind": "bus_stop",
+      "zone": "K1",
+      "x": -234.19,
+      "z": 114.29,
+      "yaw": 0.198,
+      "routes": [
+        "02"
+      ],
+      "name": {
+        "vi": "Tượng đài Lê Chân",
+        "en": "Lê Chân monument"
+      }
+    },
+    {
+      "id": "stop.k3.ho_tam_bac",
+      "kind": "bus_stop",
+      "zone": "K3",
+      "x": -749.28,
+      "z": 217.79,
+      "yaw": 0.198,
+      "routes": [
+        "02"
+      ],
+      "name": {
+        "vi": "Hồ Tam Bạc",
+        "en": "Tam Bạc lake"
+      }
+    },
+    {
+      "id": "stop.k3.cho_sat",
+      "kind": "bus_stop",
+      "zone": "K3",
+      "x": -1135.9,
+      "z": 277.04,
+      "yaw": -0.02,
+      "routes": [
+        "02"
+      ],
+      "name": {
+        "vi": "Chợ Sắt",
+        "en": "Iron Market"
+      }
+    },
+    {
+      "id": "stop.k3.den_tam_ky",
+      "kind": "bus_stop",
+      "zone": "K3",
+      "x": -1208.48,
+      "z": 360.05,
+      "yaw": 1.58,
+      "routes": [
+        "02"
+      ],
+      "name": {
+        "vi": "Đền Tam Kỳ",
+        "en": "Tam Kỳ temple"
+      }
+    },
+    {
+      "id": "stop.k7.to_hieu_tay",
+      "kind": "bus_stop",
+      "zone": "K7",
+      "x": -848.09,
+      "z": 859.25,
+      "yaw": -2.938,
+      "routes": [
+        "02"
+      ],
+      "name": {
+        "vi": "Tô Hiệu (tây)",
+        "en": "Tô Hiệu (west)"
+      }
+    },
+    {
+      "id": "stop.k7.chua_hang",
+      "kind": "bus_stop",
+      "zone": "K7",
+      "x": -464.64,
+      "z": 919.28,
+      "yaw": 2.384,
+      "routes": [
+        "02"
+      ],
+      "name": {
+        "vi": "Chùa Dư Hàng",
+        "en": "Dư Hàng pagoda"
+      }
+    },
+    {
+      "id": "stop.k7.ho_sen",
+      "kind": "bus_stop",
+      "zone": "K7",
+      "x": -42.56,
+      "z": 996.62,
+      "yaw": -1.38,
+      "routes": [
+        "02"
+      ],
+      "name": {
+        "vi": "Hồ Sen",
+        "en": "Lotus lake"
+      }
+    },
+    {
+      "id": "stop.k5.cau_dat",
+      "kind": "bus_stop",
+      "zone": "K5",
+      "x": 319.15,
+      "z": 478.47,
+      "yaw": -0.717,
+      "routes": [
+        "02",
+        "03"
+      ],
+      "name": {
+        "vi": "Cầu Đất",
+        "en": "Cầu Đất"
+      }
+    },
+    {
+      "id": "stop.k5.ga_hai_phong",
+      "kind": "bus_stop",
+      "zone": "K5",
+      "x": 480.04,
+      "z": 164.91,
+      "yaw": -2.218,
+      "routes": [
+        "03"
+      ],
+      "name": {
+        "vi": "Ga Hải Phòng",
+        "en": "Railway station"
+      }
+    },
+    {
+      "id": "stop.k5.luong_khanh_thien",
+      "kind": "bus_stop",
+      "zone": "K5",
+      "x": 803.25,
+      "z": -146.68,
+      "yaw": -2.367,
+      "routes": [
+        "03"
+      ],
+      "name": {
+        "vi": "Lương Khánh Thiện",
+        "en": "Lương Khánh Thiện"
+      }
+    },
+    {
+      "id": "stop.k5.may_to",
+      "kind": "bus_stop",
+      "zone": "K5",
+      "x": 1094.64,
+      "z": -300.23,
+      "yaw": 1.529,
+      "routes": [
+        "03"
+      ],
+      "name": {
+        "vi": "Máy Tơ",
+        "en": "Máy Tơ"
+      }
+    },
+    {
+      "id": "stop.k5.le_loi",
+      "kind": "bus_stop",
+      "zone": "K5",
+      "x": 792.13,
+      "z": 212.36,
+      "yaw": 0.8,
+      "routes": [
+        "03"
+      ],
+      "name": {
+        "vi": "Lê Lợi",
+        "en": "Lê Lợi"
+      }
+    },
+    {
+      "id": "stop.k8.san_lach_tray",
+      "kind": "bus_stop",
+      "zone": "K8",
+      "x": 713.66,
+      "z": 837.38,
+      "yaw": 2.432,
+      "routes": [
+        "03"
+      ],
+      "name": {
+        "vi": "Sân Lạch Tray",
+        "en": "Lạch Tray stadium"
+      }
+    },
+    {
+      "id": "stop.k8.hang_kenh",
+      "kind": "bus_stop",
+      "zone": "K8",
+      "x": 514.58,
+      "z": 666.31,
+      "yaw": 2.432,
+      "routes": [
+        "03"
+      ],
+      "name": {
+        "vi": "Lạch Tray – Hàng Kênh",
+        "en": "Lạch Tray – Hàng Kênh"
+      }
+    },
+    {
+      "id": "ferry.ben_binh.south",
+      "kind": "ferry_pier",
+      "zone": "K4",
+      "x": -262,
+      "z": -973.5,
+      "yaw": 3.142,
+      "name": {
+        "vi": "Bến Bính",
+        "en": "Bến Bính"
+      }
+    },
+    {
+      "id": "ferry.ben_binh.north",
+      "kind": "ferry_pier",
+      "zone": "K4",
+      "x": -262,
+      "z": -1199.5,
+      "yaw": 0,
+      "name": {
+        "vi": "Bến đò bờ Bắc (Thủy Nguyên)",
+        "en": "North-bank landing (Thủy Nguyên)"
+      }
+    }
+  ]
 }
