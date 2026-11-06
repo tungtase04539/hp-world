@@ -166,6 +166,17 @@ const OUT = [], stat = { prog: {}, dropped: { weak: 0, minority: 0, small: 0, fa
 // cổng) + mái nâu sẫm; nhà giữ kiểu biệt thự mái ngói chóp đỏ tường kem của 11c (khớp ảnh)
 const PKEEP = RBM.RB_PARK_KEEP || [];
 const parkKeep = (bi) => PKEEP.some(([x, z]) => Math.abs(CX[bi] - x) < 1.5 && Math.abs(CZ[bi] - z) < 1.5);
+const nearB = (x10, z10) => { let bi, bd = 36; for (let b = 0; b < D.nB; b++) { const d2 = (CX[b] * 10 - x10) ** 2 + (CZ[b] * 10 - z10) ** 2; if (d2 <= bd) { bd = d2; bi = b; } } return bi; };
+// E3bFFU: Trần Phú hotel block / OSM 737465374. Tia khách sạn phía sau có thể
+// trúng lô nhà ống vừa carve; chỉ thân mang khóa carry mới nhận chương trình hotel.
+const inTranPhu = (bi) => Math.hypot(CX[bi] - 690, CZ[bi] + 245) <= 110;
+const tranPhuCarry = RBM.RB_HERO_CARRY_OSM?.['737465374:hotel'];
+const tranPhuBody = tranPhuCarry ? nearB(...tranPhuCarry.to) : undefined;
+function programAllowed(bi, prog) {
+  if (prog !== P.hotel || !inTranPhu(bi) || bi === tranPhuBody) return true;
+  stat.dropped.tranPhuHotelLot = (stat.dropped.tranPhuHotelLot || 0) + 1;
+  return false;
+}
 // một dòng HERO của nhà bi với chương trình best từ các quan sát mine (màu tường/nhấn, cờ, điểm tiêu)
 function heroRow(bi, best, mine) {
   const walls = [], accents = []; let flags = 0, fl = 0, flw = 0, fx = 0, fz = 0, fw = 0;
@@ -203,6 +214,7 @@ for (const bi of [...per.keys()].sort((a, b) => a - b)) {
   const hp = heroPick(r, FP.v >= 2, AREA[bi]);   // tools/hero_prog.mjs (cùng luật process_buildings 10c dùng để KHÔNG tách dãy có hero)
   if (!hp.best) { if (hp.reason) stat.dropped[hp.reason]++; continue; }
   const best = hp.best, mine = hp.mine;
+  if (!programAllowed(bi, best)) continue;
   OUT.push(heroRow(bi, best, mine)); OUT_B.add(bi);
   stat.prog[PROG[best]] = (stat.prog[PROG[best]] || 0) + 1;
 }
@@ -214,11 +226,11 @@ for (const bi of [...per.keys()].sort((a, b) => a - b)) {
 // dot3 (−66.7, 282.7 lô 21,7 m²; 336.8, −304.1 lô 20,9 m²) — lô CÓ quan sát cửa hàng, chỉ nhỏ (thống kê tách: carrySmall ≠ carryNoObs)
 const CARRY_MIN_AREA = 15;
 const CARRY = RBM.RB_HERO_CARRY || [];
-const nearB = (x10, z10) => { let bi, bd = 36; for (let b = 0; b < D.nB; b++) { const d2 = (CX[b] * 10 - x10) ** 2 + (CZ[b] * 10 - z10) ** 2; if (d2 <= bd) { bd = d2; bi = b; } } return bi; };
 const carryKeep = new Map();   // 'x,z' tâm hero giữ cũ → chỉ số nhà lô
 for (const c of CARRY) {
   const bi = nearB(c[0], c[1]);
   if (bi === undefined) { stat.carryMiss = (stat.carryMiss || 0) + 1; continue; }
+  if (!programAllowed(bi, c[2])) continue;
   if (c.length > 3) { carryKeep.set(c[3] + ',' + c[4], bi); continue; }
   if (OUT_B.has(bi)) { stat.carryHad = (stat.carryHad || 0) + 1; continue; }
   const r = per.get(bi), mine = r ? r.obs.filter((q) => q.p === c[2]) : [];
@@ -254,6 +266,7 @@ if (OLD) {
       if (HERO_KEEP_RETIRED.some(k => k.x === r[0]/10 && k.z === r[1]/10 && k.program === PROG[r[2]])) stat.keepRetired++;
       else stat.keepUnexplained++;
       continue; }
+    if (!programAllowed(bi, r[2])) continue;
     if (parkKeep(bi)) { stat.parkPavilion = (stat.parkPavilion || 0) + 1; continue; }
     // (21/10/2026) nhà đã có hero MỚI (tâm lệch ≤ 0,6 m so với keep — nhà dịch nhẹ khi sinh lại) ⇒ bỏ keep: trước đây cả hai cùng vào
     // OUT, runtime heroAt chỉ trả 1 ⇒ check_herokit "2/688 không khớp" (Hồ Sen (−125, 776) sau khi lề vườn hoa đổi lô quanh đó)
@@ -290,6 +303,28 @@ for (const bi of [...per.keys()].sort((a, b) => a - b)) {
   OUT.push(row); OUT_B.add(bi); stat.prog.site = (stat.prog.site || 0) + 1;
 }
 OUT.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+// E3bFFU: trung bình nhiều tia hoặc focus của keep trước carve có thể nằm ngoài
+// footprint. Chiếu lên cạnh gần nhất của CHÍNH nhà, rồi lượng tử dm như HERO.
+// Chỉ đĩa Trần Phú; không đổi focus/biển của bất kỳ hero nào bên ngoài.
+for (let i = 0; i < OUT.length; i++) {
+  const row = OUT[i], bi = nearB(row[0], row[1]);
+  if (bi === undefined || !inTranPhu(bi)) continue;
+  const fx = row[6] / 10, fz = row[7] / 10, poly = polys[bi];
+  let bd = Infinity, sx = fx, sz = fz;
+  for (let k = 0; k < poly.length; k++) {
+    const [ax, az] = poly[k], [bx, bz] = poly[(k + 1) % poly.length];
+    const ex = bx - ax, ez = bz - az, L2 = ex * ex + ez * ez;
+    if (L2 < 1e-12) continue;
+    const t = Math.max(0, Math.min(1, ((fx - ax) * ex + (fz - az) * ez) / L2));
+    const x = ax + ex * t, z = az + ez * t, d2 = (x - fx) ** 2 + (z - fz) ** 2;
+    if (d2 < bd) { bd = d2; sx = x; sz = z; }
+  }
+  const x10 = Math.round(sx * 10), z10 = Math.round(sz * 10);
+  if (x10 !== row[6] || z10 !== row[7]) {
+    OUT[i] = [...row]; OUT[i][6] = x10; OUT[i][7] = z10;
+    stat.tranPhuFocusSnapped = (stat.tranPhuFocusSnapped || 0) + 1;
+  }
+}
 // KHOÁ CHỐNG DỮ LIỆU CŨ (phản biện W5-A): số nhà + băm FNV-1a của RB_B64 — tools/check_herokit.mjs (diag gọi) báo lỗi nếu
 // js/buildings_real.js đã sinh lại mà chưa chạy lại tool này (nhà đổi hình mất chương trình KHÔNG lỗi lúc chạy)
 const meta = { v: 2, generator: 'tools/gen_herokit.mjs', rb: D.nB, rbHash: rbHash(RB_B64), obs: FP.obs.length, sameObsAsFacadeFP: sameObs, hits: R.hits.length, n: OUT.length,

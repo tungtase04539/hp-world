@@ -76,6 +76,26 @@ test('E3b C: dãy lô nhỏ Trần Phú ở mặt phố, thân khách sạn còn
   assert.ok(HERO.some(h=>h[2]===6&&Math.hypot(h[0]/10-hotel.c[0],h[1]/10-hotel.c[1])<=0.6),'keep hotel phải theo thân còn sống');
   assert.equal(HERO_META.keepGone,2); assert.equal(HERO_META.keepRetired,2);
 });
+test('E3bFFU C: hotel hero chỉ thuộc thân Trần Phú hotel block / OSM 737465374', () => {
+  const target=RB.RB_HERO_CARRY_OSM['737465374:hotel'].to;
+  const body=nearest(target.map(v=>v/10));
+  assert.ok(body.area>=3000&&body.floors>=5,'khóa carry phải trỏ vào thân');
+  const hotels=HERO.filter(h=>h[2]===6&&Math.hypot(h[0]/10-690,h[1]/10+245)<=110);
+  assert.equal(hotels.length,1,'hotel trên lô nhỏ phải bỏ hoặc đổi thành store');
+  for(const h of hotels)assert.equal(nearest([h[0]/10,h[1]/10]).b,body.b,'hotel gán nhầm lô mặt phố');
+});
+test('E3bFFU C: mọi điểm tiêu hero trong đĩa bám mép footprint của chính nó', () => {
+  const local=HERO.filter(h=>Math.hypot(h[0]/10-690,h[1]/10+245)<=110);
+  assert.ok(local.length>0);
+  for(const h of local) {
+    const b=nearest([h[0]/10,h[1]/10]);
+    assert.ok(Math.hypot(b.c[0]-h[0]/10,b.c[1]-h[1]/10)<=0.6,'hero không khớp footprint');
+    const d=Math.min(...b.pts.map((p,i)=>segDist(h[6]/10,h[7]/10,...p,...b.pts[(i+1)%b.pts.length])));
+    assert.ok(d<=1,`hero ${h.slice(0,3)}: điểm tiêu cách mép ${d} m`);
+    // Carry hotel cũng phải snap thật, sai số chỉ còn lượng tử dm (tối đa √2 × 0,05 m).
+    if(h[2]===6)assert.ok(d<=Math.SQRT2/20+1e-5,`carry hotel chưa snap vào thân: ${d} m`);
+  }
+});
 test('E3bF C: cổng kind-1 Trần Phú và tường còn nguyên, lô mới không đè cổng', () => {
   const gate=[651.26,-263.68,-0.9648,4.58,1,0,0,1],wall=[1,1,642.58,-251.15,659.95,-276.22];
   assert.deepEqual(RB.RB_PARCELS.gates.find(g=>g[4]===1&&Math.hypot(g[0]-gate[0],g[1]-gate[1])<0.1),gate);

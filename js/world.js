@@ -10141,18 +10141,20 @@ const cbWallRun = (pts0, tex, name) => {
   const bx = 706, bz = -292, ry = -0.5;                                     // mặt TÂY-NAM ra vườn
   if (cbOK(bx, bz)) {
     const g = new THREE.Group(); g.position.set(bx, groundHeight(bx, bz), bz); g.rotation.y = ry;
-    // đế kính cong W80 (5T)
-    const podium = new THREE.Mesh(new THREE.BoxGeometry(60, 17, 22), mat(0x33475a)); podium.position.y = 8.5; g.add(podium);
-    const pg = new THREE.Mesh(new THREE.BoxGeometry(56, 14, 0.3), sharedMats.window); pg.position.set(0, 9, 11.1); g.add(pg);
+    // E3bFFU: thu đế về chân tháp; phần vươn tây cũ phủ lô 14/15 của
+    // Trần Phú hotel block / OSM 737465374 và thành tường kính sát pano_231.
+    // Sink lấy claim từ chính geometry này, không sửa luật claim của các cell khác.
+    const podium = new THREE.Mesh(new THREE.BoxGeometry(28, 17, 22), mat(0x33475a)); podium.position.set(12, 8.5, -2); g.add(podium);
+    const pg = new THREE.Mesh(new THREE.BoxGeometry(26, 14, 0.3), sharedMats.window); pg.position.set(12, 9, 9.1); g.add(pg);
     // dải cong nhô (mô phỏng kính cong): trụ tròn góc
-    const drum = new THREE.Mesh(new THREE.CylinderGeometry(10, 10, 17, 20, 1, false, -Math.PI / 2, Math.PI), mat(0x3a516a)); drum.position.set(-24, 8.5, 11); g.add(drum);
+    const drum = new THREE.Mesh(new THREE.CylinderGeometry(4, 4, 17, 20, 1, false, -Math.PI / 2, Math.PI), mat(0x3a516a)); drum.position.set(-2, 8.5, 9); g.add(drum);
     // tháp cao 24T lùi
     const tower = new THREE.Mesh(new THREE.BoxGeometry(24, 24 * 3.3, 20), mat(0x2c3e50)); tower.position.set(12, 24 * 3.3 / 2, -2); g.add(tower);
     for (let f = 0; f < 24; f++) { const band = new THREE.Mesh(new THREE.BoxGeometry(24.2, 1.6, 20.2), sharedMats.window); band.position.set(12, f * 3.3 + 2, -2); g.add(band); }
     const roof = new THREE.Mesh(new THREE.BoxGeometry(25, 1, 21), mat(0x1c2530)); roof.position.set(12, 24 * 3.3 + 0.5, -2); g.add(roof);
     g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); g.name = 'cb_glass_complex'; scene.add(g);
-    for (const [lx, lz] of [[-24, 0], [0, 0], [12, -2]]) { const [ccx, ccz] = localPt(bx, bz, lx, lz, ry); addCollider(ccx, ccz, 12); }
-    FEATURED_CLEAR.push([bx, bz, 46]);
+    for (const lx of [5, 19]) { const [ccx, ccz] = localPt(bx, bz, lx, -2, ry); addCollider(ccx, ccz, 10); }
+    { const [cx, cz] = localPt(bx, bz, 12, -2, ry); FEATURED_CLEAR.push([cx, cz, 23]); }
   }
 }
 

@@ -11852,3 +11852,15 @@ STATUS: PARTIAL
   95,65%/100%. Khối kính cận cảnh pano_231 vẫn còn, không phải thân RB đã carve; không sửa world/cellsink/renderer.
   Ảnh chính xác h180 và top-down trong /work/evidence/e3bf/shots-exact/, 0 lỗi JS. Không coi là đã xoá toàn bộ kính
   hay đã đo GPU/perf. Optional S bỏ qua vì không có cờ podium hai tầng/palette riêng trong dữ liệu hiện tại.
+- E3bFFU (06/11/2026), chỉ đĩa (690,−245) r110: gen_herokit chỉ cho chương trình hotel ở thân mang khóa
+  RB_HERO_CARRY_OSM của Trần Phú hotel block / OSM 737465374, áp cả luồng ảnh/carry/keep. Bỏ hotel ảnh gán nhầm
+  lô 3 tầng (658,3;−256,7), không bịa công năng cửa hàng thay thế. Snap 7 focus lên cạnh gần nhất của chính footprint
+  rồi lượng tử dm; cả 8 hero trong đĩa cách mép ≤0,036871 m. Focus hotel giữ (659,5;−249,9) → (659,6;−249,8):
+  điểm cũ cách tâm thân khoảng 40 m nhưng chỉ cách mép 0,103698 m, không phải cần dịch 40 m tới mép.
+- E3bFFU thu riêng đế cb9 60→28 m, góc cong bán kính 10→4 m về chân tháp; chỉnh collider/FEATURED_CLEAR cùng hình.
+  Tháp 24 tầng giữ; sink tự lấy claim mới 877,829 m² thay 2186,045 m². CPU pano_231 h180 hết tường kính sát camera,
+  14/14 lô sống, hai lô cuối overlap=0. Toàn bộ 635 claim khác và 248 cell giữ khác bằng base; không sửa cellsink/claims.
+- E3bFFU: HERO 722→721, check_herokit 721/721, keepGone=keepRetired=2, unexplained=0; 713 hero ngoài đĩa giống byte.
+  buildings_real, cổng kind1 (651,26;−263,68), file keep, facade_fp và view_evidence giữ nguyên. Hai lượt chuỗi trùng
+  4 output/13 dump; E3b+wave7_data 18/18 (hai test mới đã đỏ trên base), nhóm liên quan 15/15, waterbfs 5/5.
+  Ảnh pano/top-down, nguồn/hash, so claim và giới hạn SwiftShader: docs/E3bFFU_REPORT.md; bằng chứng /work/evidence/e3bffu/.
