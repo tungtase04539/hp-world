@@ -11854,3 +11854,9 @@ STATUS: PARTIAL
   95,65%/100%. Khối kính cận cảnh pano_231 vẫn còn, không phải thân RB đã carve; không sửa world/cellsink/renderer.
   Ảnh chính xác h180 và top-down trong /work/evidence/e3bf/shots-exact/, 0 lỗi JS. Không coi là đã xoá toàn bộ kính
   hay đã đo GPU/perf. Optional S bỏ qua vì không có cờ podium hai tầng/palette riêng trong dữ liệu hiện tại.
+## G5fFUFU (2026-11-06)
+
+- `g5f_shots.mjs` giữ ảnh `city_bus-T3-night-display-15m.png`800x450 và thêm `-2x.png`1600x900 bằng render WebGL pixelRatio2 trên cùng scene/camera15m/FOV40; trả pixelRatio về1 trong finally. Bản2x chỉ có canvas; ảnh gốc giữ caption. `detail2x` nằm trong cùng case, không tăng ma trận19 view; `display15mPass` kiểm thêm kích thước1600x900. Builder/API, bảng xe và master mắt đò không đổi.
+- Chỉ sân QA có gradient trời ngày/đêm và vạch đường trắng ở sân bus: mép liềnX=-6/+2m, phân lànX=-2m, rộng.12m, nét3m mỗi6m, cao hơn nền.006m; không vẽ vạch trên nước đò. Hai CanvasTexture gradient và tài nguyên sơn đường có vòng đời do fixture quản lý; ánh sáng giữ preset FU.
+- Focused17/17 cả trước/sau, không skip/TODO; waterbfs dưới gpulock đạt5/5 trên snapshot riêng `e441a2a`. Cả ba lệnh yêu cầu trên `noibo` sau gộp vẫn **host-only**: hộp chỉ có ref main, không có kết nối host hoặc thiết bị GPU thật. Chi tiết lệnh/kết quả/giới hạn tại `docs/G5f_REPORT.md`, bằng chứng `/work/evidence/g5ffufu/`; không lấy ảnh CPU làm bằng chứng GPU/perf.
+- Auto/helper lưu đủ19 case nhưng phiên lệnh bị SIGTERM/exit143 trước tổng kết, không tính đạt; giữ log/ảnh dang dở trong `shots/`. Sau khi xác nhận không còn Chrome/node của lượt đó, chạy lại launcher local/SwiftShader dưới gpulock hoàn tất exit0/pass=true,19/19 view,0JS/shader/request/GLB lỗi, liveDiagPass/display15mPass=true, eye dispose1; hardwareProof=false. Hai ảnh15m trùng SHA256 giữa lượt dang dở và lượt sạch. Đã xem contact sheet, ảnh gốc/2x và sân bus/đò đêm; báo cáo giữ STATUS PARTIAL vì host gates.
