@@ -1,3 +1,4 @@
+import { gfx2On, applyGroundSurfaces } from './gfx/surfaces/ground.js';
 // landuse.js — MẶT ĐẤT THEO SỬ DỤNG ĐẤT (Đợt 3 wave 2 W2-D): hết "khoảng đất be trống".
 // Dữ liệu: js/landuse_data.js (sinh bởi tools/gen_landuse.mjs) = raster LỚP 2048² × 2 m quanh gốc (±2048 m), nén deflate.
 // Lúc chạy (WORKER, không chặn luồng chính): giải nén → tô claim 'plaza'/'park' + bao nhà ô giữ + footprint nhà ĐANG SỐNG
@@ -743,6 +744,7 @@ export function makeGroundSystem(THREE, opt = {}) {
       if (edgesReady) return;
       edgesReady = true; stats.grassEdges = prepareGrassEdges(THREE, scene);
     };
+    if (gfx2On('surfaces')) applyGroundSurfaces(m, { THREE });
     return m;
   }
   let worker = null, pending = 0;

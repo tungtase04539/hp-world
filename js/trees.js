@@ -33,6 +33,7 @@
 //   buildTrees(scene, ctx)         — dựng atlas + kit + InstancedMesh, móc scene.onBeforeRender (LOD + gió). Trả handle.
 // Mọi vị trí/hash TẤT ĐỊNH (không Math.random) để A/B ảnh so được.
 import * as THREE from 'three';
+import { installVegGfx2 } from './gfx/veg/install.js';
 import { TIER } from './device.js';
 import { PANO_VEG, PANO_VEG_STRIDE } from './treemap.js';
 import { PANO_CAM } from './panoclear.js';
@@ -2263,6 +2264,7 @@ function facadeFit(x, z, B, R, fp, D, CB) {
 let _built = null;
 // ctx: { groundHeight, R, lakeSD, hdTreeBelt, colliders?, fpGrid?, fpData? }
 export function buildTrees(scene, ctx = {}) {
+  let vegX = null;
   const t0 = performance.now();
   if (ctx.lakeSD || ctx.hdTreeBelt) _ctx = Object.assign({}, _ctx, ctx);
   const R = (ctx.R || 1600) + 120;
@@ -2722,6 +2724,7 @@ export function buildTrees(scene, ctx = {}) {
       g.idx[k] = i; g.dirty = true;
       g.mesh.instanceMatrix.array.set(src16.subarray(i * 16, i * 16 + 16), k * 16);
       if (!g.pit && !g.hero) { g.mesh.instanceColor.array.set(COL.subarray(i * 3, i * 3 + 3), k * 3); g.aInst.array.set(INST.subarray(i * 4, i * 4 + 4), k * 4); g.aShape.array.set(g.S.subarray(i * 4, i * 4 + 4), k * 4); }
+      if (vegX) vegX.write(g, i, k);
     }
     g.k++;
   };
@@ -2806,6 +2809,7 @@ export function buildTrees(scene, ctx = {}) {
     prevOBR.call(this, renderer, sc, cam, rt);
     // quấn chu kỳ 200π s: mọi tần số gió trong VERT_BEGIN là bội 0,01 rad/s → nối liền, không mất độ chính xác float sau nhiều giờ
     U.uTime.value = reducedMotion?.matches ? 0 : (performance.now() * 0.001) % (200 * Math.PI);
+    if (vegX) vegX.update(cam, performance.now());
     if (!flagsFixed && scene.matrixWorldAutoUpdate === false) {   // sau freezeStatic (nó đặt cast/receive cho MỌI mesh)
       flagsFixed = true;
       for (const g of groups) { g.mesh.castShadow = g.cast; g.mesh.receiveShadow = true; }
@@ -2926,15 +2930,17 @@ export function buildTrees(scene, ctx = {}) {
   const applySeason = () => {
     const [a, b] = seasonOverride != null ? [seasonOverride, seasonOverride] : bloomShare(doy);
     U.uBloom.value.set(a, b); lastT = -1e9;
+    if (vegX) U.uBloom.value.set(...vegX.bloom());
     maybeLoadHeroes();
   };
   applySeason();
-  const setSeason = (b) => { seasonOverride = b == null ? null : clamp(+b, 0, 1); applySeason(); };
-  const setDate = (m, d = 15) => { doy = doyOf(clamp(Math.round(m), 1, 12), clamp(Math.round(d), 1, 31)); seasonOverride = null; applySeason(); };
-  const getDate = () => { const [m, d] = mdOf(doy); return { month: m, day: d, doy, share: [+U.uBloom.value.x.toFixed(3), +U.uBloom.value.y.toFixed(3)] }; };
+  const setSeason = (b) => { if (vegX) return vegX.setSeason(b); seasonOverride = b == null ? null : clamp(+b, 0, 1); applySeason(); };
+  const setDate = (m, d = 15) => { if (vegX) return vegX.setDate(m, d); doy = doyOf(clamp(Math.round(m), 1, 12), clamp(Math.round(d), 1, 31)); seasonOverride = null; applySeason(); };
+  const getDate = () => { if (vegX) return vegX.getDate(); const [m, d] = mdOf(doy); return { month: m, day: d, doy, share: [+U.uBloom.value.x.toFixed(3), +U.uBloom.value.y.toFixed(3)] }; };
   // ngày tự sang khi đồng hồ game qua 0h (đọc dayNight của main.js qua __hp — không có thì đứng ở ngày mặc định)
   let lastDayT = -1;
   const calendarTick = () => {
+    if (vegX) return;
     const dn = globalThis.__hp && globalThis.__hp.dayNight; if (!dn) return;
     const t = dn.t;
     if (lastDayT > 0.85 && t < 0.15) { doy = doy % 365 + 1; if (seasonOverride == null) applySeason(); }
@@ -2945,6 +2951,8 @@ export function buildTrees(scene, ctx = {}) {
   _built = { setHeroModel, onHeroSeason, bloomNear, stats, setSeason, setDate, getDate, uniforms: U, recs, kits: nearKits };
   // lưới gốc dựng lại theo vị trí CUỐI (sau dời/bỏ) → hệ chạy sau buildTrees (đạo cụ WP7…) vẫn tra được trunkNear
   Q.length = 0; _trunkGrid.clear(); for (const r of recs) addTrunk(r.x, r.z);
+  vegX = installVegGfx2({ scene, ctx, trees: _built, groups, mat, depthMat, impMat, atlas, cellRect, applySeason });
+  if (vegX) applySeason();
   return _built;
 }
 export const treeSystem = () => _built;

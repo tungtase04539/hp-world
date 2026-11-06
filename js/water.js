@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { gfx2On, applyWater2 } from './gfx/water/water2.js';
 import { WATER, waterSD, LAKE_POLY } from './terrain.js';
 import { NIGHT_U } from './daynight.js';
 import { TIER } from './device.js';
@@ -258,5 +259,6 @@ export function makeWaterMaterial(W, D) {
 	roughnessFactor = mix( roughnessFactor, 0.32, hpShoreW * 0.8 );`)
       .replace('#include <emissivemap_fragment>', WATER_NIGHT_GLSL + '\n#include <emissivemap_fragment>');
   };
+  if (typeof gfx2On === 'function' && gfx2On('water')) applyWater2(mat, { shore, normal, city });
   return { mat, normal };
 }

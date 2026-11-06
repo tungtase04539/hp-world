@@ -1,0 +1,341 @@
+{
+ "_source": "XD6 2026-11-05",
+ "xb6fT3Asphalt": {
+  "note": "Owner-requested XB6F wet-look adjustment; T3 asphalt only. Original XD6 class rows remain unchanged.",
+  "wetAlbedoMul": 0.94,
+  "wetSpecular": 0.055,
+  "puddleAlbedo": 0.008,
+  "puddleContrast": 0.75
+ },
+ "wet": {
+  "model": "albedo_lin *= mix(1, albedoWetMul, w * wSurf); sat *= mix(1, satWetMul, w*wSurf); rough = mix(rough, roughWet, w * wSurf); wSurf = exposure (sky visibility from AO/overhang; vertical faces x0.55, windward x1.0 leeward x0.35; under awnings/balconies/trees x0.1-0.3); dry rate per class = base 90 s real (weather.js wetAt) x dryTimeMul",
+  "classes": [
+   {
+    "id": "asphalt_new",
+    "porosity": 0.6,
+    "albedoWetMul": 0.55,
+    "satWetMul": 1.07,
+    "roughDryTypical": 0.85,
+    "roughWet": 0.22,
+    "dryTimeMul": 1.2,
+    "puddles": true,
+    "note": "thin film first; puddles in ruts"
+   },
+   {
+    "id": "asphalt_old_patched",
+    "porosity": 0.7,
+    "albedoWetMul": 0.5,
+    "satWetMul": 1.08,
+    "roughDryTypical": 0.9,
+    "roughWet": 0.28,
+    "dryTimeMul": 1.3,
+    "puddles": true,
+    "note": "patches dry at different rates (+-15 %)"
+   },
+   {
+    "id": "road_paint",
+    "porosity": 0.15,
+    "albedoWetMul": 0.9,
+    "satWetMul": 1.02,
+    "roughDryTypical": 0.6,
+    "roughWet": 0.2,
+    "dryTimeMul": 0.8,
+    "puddles": false,
+    "note": "stays lighter than wet asphalt, reads more"
+   },
+   {
+    "id": "concrete_bare",
+    "porosity": 0.8,
+    "albedoWetMul": 0.6,
+    "satWetMul": 1.1,
+    "roughDryTypical": 0.9,
+    "roughWet": 0.4,
+    "dryTimeMul": 1.5,
+    "puddles": true,
+    "note": ""
+   },
+   {
+    "id": "paver_cement",
+    "porosity": 0.7,
+    "albedoWetMul": 0.6,
+    "satWetMul": 1.08,
+    "roughDryTypical": 0.85,
+    "roughWet": 0.35,
+    "dryTimeMul": 1.3,
+    "puddles": true,
+    "note": "grout lines darker/wetter (+0.1 wet)"
+   },
+   {
+    "id": "paver_terracotta",
+    "porosity": 0.85,
+    "albedoWetMul": 0.55,
+    "satWetMul": 1.1,
+    "roughDryTypical": 0.85,
+    "roughWet": 0.4,
+    "dryTimeMul": 1.6,
+    "puddles": true,
+    "note": ""
+   },
+   {
+    "id": "terrazzo_washed_stone",
+    "porosity": 0.4,
+    "albedoWetMul": 0.75,
+    "satWetMul": 1.05,
+    "roughDryTypical": 0.7,
+    "roughWet": 0.22,
+    "dryTimeMul": 1,
+    "puddles": true,
+    "note": "nồm sheen target in humid"
+   },
+   {
+    "id": "ceramic_tile_glazed",
+    "porosity": 0.05,
+    "albedoWetMul": 0.95,
+    "satWetMul": 1.01,
+    "roughDryTypical": 0.3,
+    "roughWet": 0.05,
+    "dryTimeMul": 0.5,
+    "puddles": false,
+    "note": "beads, no darkening; nồm sheen target"
+   },
+   {
+    "id": "plaster_painted",
+    "porosity": 0.55,
+    "albedoWetMul": 0.72,
+    "satWetMul": 1.07,
+    "roughDryTypical": 0.9,
+    "roughWet": 0.55,
+    "dryTimeMul": 1.2,
+    "puddles": false,
+    "note": "vertical: only rain-exposed side + streaks below sills"
+   },
+   {
+    "id": "plaster_lime_stucco",
+    "porosity": 0.7,
+    "albedoWetMul": 0.62,
+    "satWetMul": 1.08,
+    "roughDryTypical": 0.92,
+    "roughWet": 0.6,
+    "dryTimeMul": 1.4,
+    "puddles": false,
+    "note": "French ochre stucco: strong darkening, patchy"
+   },
+   {
+    "id": "brick_exposed",
+    "porosity": 0.85,
+    "albedoWetMul": 0.55,
+    "satWetMul": 1.1,
+    "roughDryTypical": 0.9,
+    "roughWet": 0.5,
+    "dryTimeMul": 1.6,
+    "puddles": false,
+    "note": ""
+   },
+   {
+    "id": "stone_kerb_embankment",
+    "porosity": 0.5,
+    "albedoWetMul": 0.65,
+    "satWetMul": 1.06,
+    "roughDryTypical": 0.85,
+    "roughWet": 0.3,
+    "dryTimeMul": 1.2,
+    "puddles": true,
+    "note": "kè: lower 0.5 m permanently damp near water"
+   },
+   {
+    "id": "roof_clay_tile",
+    "porosity": 0.6,
+    "albedoWetMul": 0.6,
+    "satWetMul": 1.07,
+    "roughDryTypical": 0.8,
+    "roughWet": 0.35,
+    "dryTimeMul": 0.9,
+    "puddles": false,
+    "note": "roofs dry fastest (sun + slope)"
+   },
+   {
+    "id": "roof_metal_new",
+    "porosity": 0,
+    "albedoWetMul": 1,
+    "satWetMul": 1,
+    "roughDryTypical": 0.4,
+    "roughWet": 0.1,
+    "dryTimeMul": 0.4,
+    "puddles": false,
+    "note": "specular sheet + drip line at eaves"
+   },
+   {
+    "id": "roof_metal_rusty",
+    "porosity": 0.3,
+    "albedoWetMul": 0.75,
+    "satWetMul": 1.04,
+    "roughDryTypical": 0.85,
+    "roughWet": 0.35,
+    "dryTimeMul": 0.7,
+    "puddles": false,
+    "note": "rust saturates (+10 % sat)"
+   },
+   {
+    "id": "roof_flat_waterproofed",
+    "porosity": 0.2,
+    "albedoWetMul": 0.85,
+    "satWetMul": 1.02,
+    "roughDryTypical": 0.75,
+    "roughWet": 0.15,
+    "dryTimeMul": 1.5,
+    "puddles": true,
+    "note": "ponding allowed"
+   },
+   {
+    "id": "metal_painted_shutter",
+    "porosity": 0,
+    "albedoWetMul": 1,
+    "satWetMul": 1,
+    "roughDryTypical": 0.45,
+    "roughWet": 0.12,
+    "dryTimeMul": 0.4,
+    "puddles": false,
+    "note": ""
+   },
+   {
+    "id": "glass_window",
+    "porosity": 0,
+    "albedoWetMul": 1,
+    "satWetMul": 1,
+    "roughDryTypical": 0.05,
+    "roughWet": 0.03,
+    "dryTimeMul": 0.6,
+    "puddles": false,
+    "note": "droplet/streak normal on T3/T2 only"
+   },
+   {
+    "id": "vehicle_paint",
+    "porosity": 0,
+    "albedoWetMul": 1,
+    "satWetMul": 1,
+    "roughDryTypical": 0.3,
+    "roughWet": 0.08,
+    "dryTimeMul": 0.5,
+    "puddles": false,
+    "note": "beads; D7 shares this row"
+   },
+   {
+    "id": "wood",
+    "porosity": 0.7,
+    "albedoWetMul": 0.6,
+    "satWetMul": 1.08,
+    "roughDryTypical": 0.85,
+    "roughWet": 0.45,
+    "dryTimeMul": 1.4,
+    "puddles": false,
+    "note": ""
+   },
+   {
+    "id": "fabric_awning_umbrella",
+    "porosity": 0.8,
+    "albedoWetMul": 0.68,
+    "satWetMul": 1.1,
+    "roughDryTypical": 0.9,
+    "roughWet": 0.7,
+    "dryTimeMul": 1.8,
+    "puddles": false,
+    "note": "drip ring under edges"
+   },
+   {
+    "id": "plastic_stools_crates",
+    "porosity": 0,
+    "albedoWetMul": 1,
+    "satWetMul": 1,
+    "roughDryTypical": 0.5,
+    "roughWet": 0.15,
+    "dryTimeMul": 0.5,
+    "puddles": false,
+    "note": ""
+   },
+   {
+    "id": "soil_bare",
+    "porosity": 0.9,
+    "albedoWetMul": 0.45,
+    "satWetMul": 1.11,
+    "roughDryTypical": 0.95,
+    "roughWet": 0.5,
+    "dryTimeMul": 2,
+    "puddles": true,
+    "note": "turns mud brown; puddles brown-tinted water"
+   },
+   {
+    "id": "gravel",
+    "porosity": 0.6,
+    "albedoWetMul": 0.6,
+    "satWetMul": 1.07,
+    "roughDryTypical": 0.9,
+    "roughWet": 0.4,
+    "dryTimeMul": 1.2,
+    "puddles": false,
+    "note": ""
+   },
+   {
+    "id": "grass",
+    "porosity": 0.5,
+    "albedoWetMul": 0.85,
+    "satWetMul": 1.06,
+    "roughDryTypical": 0.75,
+    "roughWet": 0.35,
+    "dryTimeMul": 1,
+    "puddles": false,
+    "note": "darker + more saturated (+12 % sat)"
+   },
+   {
+    "id": "foliage_tree",
+    "porosity": 0.2,
+    "albedoWetMul": 0.88,
+    "satWetMul": 1.02,
+    "roughDryTypical": 0.65,
+    "roughWet": 0.3,
+    "dryTimeMul": 0.8,
+    "puddles": false,
+    "note": "spec boost, drip after rain stops 10 min"
+   },
+   {
+    "id": "bark",
+    "porosity": 0.7,
+    "albedoWetMul": 0.55,
+    "satWetMul": 1.08,
+    "roughDryTypical": 0.9,
+    "roughWet": 0.5,
+    "dryTimeMul": 1.6,
+    "puddles": false,
+    "note": "windward side wetter"
+   },
+   {
+    "id": "rubber_tyre",
+    "porosity": 0,
+    "albedoWetMul": 0.85,
+    "satWetMul": 1,
+    "roughDryTypical": 0.85,
+    "roughWet": 0.4,
+    "dryTimeMul": 0.6,
+    "puddles": false,
+    "note": ""
+   },
+   {
+    "id": "cloth_actor",
+    "porosity": 0.7,
+    "albedoWetMul": 0.7,
+    "satWetMul": 1.08,
+    "roughDryTypical": 0.9,
+    "roughWet": 0.75,
+    "dryTimeMul": 2,
+    "puddles": false,
+    "note": "actors under rain without umbrella only"
+   }
+  ]
+ },
+ "puddles": true,
+ "tiers": {
+   "T3": "height-fog in final pass (analytic integral) + wisps",
+   "T2": "same, 6 wisps",
+   "T2M": "analytic height fog only, no wisps",
+   "T1": "per-vertex fog tint near water (existing fog + shore term), no extra pass"
+  }
+}
