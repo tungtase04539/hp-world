@@ -164,7 +164,7 @@ test('G3e overhead and pipe camera rays reach the coupon above its bench through
  m.root.find(n=>n.tagName==='button'&&n.textContent==='Toàn tấm · Tab').dispatchEvent(e.evt('click'));check('pipe');
  m.dispose();assert.equal(scene.children.length,0);
 });
-test('G3e overhead camera keeps the coupon central and the canopy below 25 percent in portrait and desktop views',()=>{
+test('G3e overhead overview shows coupon edges with 50–70 percent coverage and canopy below 25 percent',()=>{
  const e=environment(),views=[],scene=new THREE.Scene();e.opts.task=welderPlugin.makeTask(7,'tho_ca',{jobsTable:loadTables().jobs,gameHour:21});
  const m=mountWelder({...e.opts,scene,host:{...e.opts.host,camera:v=>views.push(v)}});
  try{
@@ -176,20 +176,51 @@ test('G3e overhead camera keeps the coupon central and the canopy below 25 perce
     const {position,target}=views.at(-1).override;
     assert.ok(new THREE.Vector3().fromArray(target).distanceTo(new THREE.Vector3(0,1.9,0))<1e-9);
     const camera=new THREE.PerspectiveCamera(40,w/h,.05,50);camera.position.fromArray(position);camera.lookAt(...target);camera.updateMatrixWorld();
-    const ray=new THREE.Raycaster(),grid=40;let roof=0,coupon=0;
+    const ray=new THREE.Raycaster(),grid=40;let roof=0,coupon=0,support=0;
     for(let y=0;y<grid;y++)for(let x=0;x<grid;x++){
      ray.setFromCamera(new THREE.Vector2((x+.5)/grid*2-1,1-(y+.5)/grid*2),camera);
      const hit=ray.intersectObject(scene,true)[0];if(!hit||hit.object.name!=='rig')continue;
      if(hit.point.y>2.21&&hit.point.y<2.29)roof++;
      if(Math.abs(hit.point.y-1.9)<.004)coupon++;
+     else if(Math.abs(hit.point.z+.42)<.031&&hit.point.y>1.83&&hit.point.y<1.91)support++;
     }
     assert.ok(roof/(grid*grid)<.25,`${w}x${h}: canopy ${roof/(grid*grid)}`);
-    assert.ok(coupon/(grid*grid)>.3,`${w}x${h}: coupon ${coupon/(grid*grid)}`);
-    assert.ok(coupon/(grid*grid)<.85,`${w}x${h}: coupon fills the frame ${coupon/(grid*grid)}`);
+    assert.ok(coupon/(grid*grid)>=.5,`${w}x${h}: coupon too small ${coupon/(grid*grid)}`);
+    assert.ok(coupon/(grid*grid)<=.7,`${w}x${h}: coupon fills the frame ${coupon/(grid*grid)}`);
+    assert.ok(support/(grid*grid)>.03,`${w}x${h}: rig support hidden ${support/(grid*grid)}`);
+    // Probe both sides of the real perimeter, inside the view: a smaller area
+    // alone can still leave every coupon edge clipped or hidden by other props.
+    const visible=p=>{
+     const ndc=p.clone().project(camera);if(Math.abs(ndc.x)>.96||Math.abs(ndc.y)>.96||Math.abs(ndc.z)>1)return null;
+     ray.setFromCamera(new THREE.Vector2(ndc.x,ndc.y),camera);
+     return ray.intersectObject(scene,true)[0];
+    };
+    let edgeSamples=0;
+    for(let i=0;i<=20;i++)for(const side of [-1,1]){
+     const along=i/20*2-1;
+     for(const [inside,outside]of [
+      [[along*.72,1.9,side*.48],[along*.72,1.9,side*.52]],
+      [[side*.73,1.9,along*.47],[side*.77,1.9,along*.47]]
+     ]){
+      const p=new THREE.Vector3(...inside),q=new THREE.Vector3(...outside),a=visible(p),b=visible(q),ndc=q.clone().project(camera);
+      if(Math.abs(ndc.x)>.96||Math.abs(ndc.y)>.96||Math.abs(ndc.z)>1)continue;
+      if(a?.object.name==='rig'&&a.point.distanceTo(p)<.006&&(!b||Math.abs(b.point.y-1.9)>.004))edgeSamples++;
+     }
+    }
+    assert.ok(edgeSamples>=3,`${w}x${h}: only ${edgeSamples} visible coupon edge samples`);
    }
   };
-  check();e.win.dispatchEvent(e.evt('keydown',{key:'Tab'}));check();
-  m.root.find(n=>n.tagName==='button'&&n.textContent==='Toàn tấm · Tab').dispatchEvent(e.evt('click'));check();
+  check();
+  const trace=JSON.parse(fs.readFileSync(new URL('./fixtures/g3e_traces.json',import.meta.url))).main.find(f=>f.name==='tho_ca-1.25'),strike=trace.events.find(e=>e.kind==='kd'&&e.payload.c==='arc');
+  drive(e,m,{events:trace.events.filter(e=>e.atMs<=strike.atMs)});
+  const mask=()=>{
+   const view=views.at(-1);assert.equal(view.preset,'cam.weld_mask');
+   const delta=new THREE.Vector3().fromArray(view.override.position).sub(new THREE.Vector3().fromArray(view.override.target));
+   assert.ok(delta.distanceTo(new THREE.Vector3(.12,-.45,.28))<1e-9,'overview fitting must preserve the torch camera');
+  };
+  const button=m.root.find(n=>n.tagName==='button'&&n.textContent==='Toàn tấm · Tab');
+  mask();e.win.dispatchEvent(e.evt('keydown',{key:'Tab'}));check();
+  button.dispatchEvent(e.evt('click'));mask();button.dispatchEvent(e.evt('click'));check();
  }finally{m.dispose();}
 });
 test('G3e retry status explains the first replay flag in Vietnamese and preserves its host code',()=>{

@@ -76,9 +76,14 @@ function drive(name,{until=Infinity,touch=false}={}){
 }
 // Stable night fixtures for paired screenshots and allocated/rendered budgets.
 // Pipe advances the real first seam trace; task/rules remain untouched.
-function baseline(kind='overhead',c={}){
+async function baseline(kind='overhead',c={}){
  if(!['overhead','pipe','flat'].includes(kind))throw Error('unknown baseline scene');
  mount({...c,seed:7,rank:kind==='flat'?'tho':'tho_ca',hour:c.hour??21,profile:c.profile??'T1',reduced:true});
+ // Mount inserts lazy stylesheets; fit before driving pointer traces or measuring.
+ await Promise.all([...document.querySelectorAll('link[data-port-css]')].map(link=>link.sheet?Promise.resolve():new Promise((resolve,reject)=>{
+  link.addEventListener('load',resolve,{once:true});link.addEventListener('error',()=>reject(Error('baseline CSS failed: '+link.href)),{once:true});
+ })));
+ await new Promise(requestAnimationFrame);resize();
  if(kind==='pipe'){
   const trace=fixtures.main.find(f=>f.name==='tho_ca-1.25'),inspect=trace.events.find(e=>e.kind==='tap'&&e.payload.id==='inspect');
   drive(trace.name,{until:inspect.atMs+500});
@@ -89,5 +94,5 @@ window.g3eTest={mount,snapshot,setTime,drive,baseline,pointer,coords,resize,disp
  disabled(){const before=document.querySelectorAll('*').length,off=mountWelder({enabled:false});off.update();off.resize();off.dispose();return {before,after:document.querySelectorAll('*').length};},
  shutdown(){dispose();renderer?.dispose();renderer?.forceContextLoss();renderer=null;window.removeEventListener('resize',resize);}};
 window.addEventListener('resize',resize);
-const params=new URLSearchParams(location.search);if(params.has('case'))baseline(params.get('case'));
+const params=new URLSearchParams(location.search);if(params.has('case'))await baseline(params.get('case'));
 </script></html>
