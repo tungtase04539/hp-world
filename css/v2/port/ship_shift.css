@@ -1,0 +1,49 @@
+/* One port frame. The role strip is a row; controls never cover the scene. */
+.pc-port.pc-ship-shift[data-ship-role] .pc-port-body { display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:52px 28px minmax(80px,1fr) auto; gap:4px; }
+.pc-port.pc-ship-shift[data-ship-role] .pc-port-stage { position:relative; grid-row:3; inset:auto; min-height:0; }
+.pc-port.pc-ship-shift[data-ship-role] .pc-port-step { position:static; grid-row:2; transform:none; text-align:center; font-size:12px; }
+.pc-port.pc-ship-shift[data-ship-role] .pc-port-controls { position:static; grid-row:4; display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:0; padding:4px 0; }
+.pc-port.pc-ship-shift[data-ship-role] .pc-port-hint { position:static; transform:none; flex-basis:100%; max-width:none; margin:0; font-size:12px; }
+.pc-port.pc-ship-shift[data-ship-role] .pc-port-gauges { top:92px; right:8px; left:auto; bottom:auto; width:auto; max-width:176px; font-size:12px; z-index:2; }
+.pc-port .pc-ship-strip { grid-row:1; display:flex; align-items:center; justify-content:center; gap:8px; min-width:0; }
+.pc-port .pc-ship-role { display:grid; place-items:center; border:0; background:transparent; padding:4px; min-width:44px; min-height:44px; color:inherit; flex-shrink:0; }
+.pc-port .pc-ship-role-chip { display:grid; place-items:center; box-sizing:border-box; min-height:36px; padding:0 8px; border:1px solid var(--pc-port-ink); border-radius:18px; background:var(--pc-port-ink); color:var(--pc-port-surface); font-size:12px; white-space:nowrap; }
+.pc-port .pc-ship-role[data-npc="true"] .pc-ship-role-chip { background:var(--pc-port-surface); color:var(--pc-port-ink); border-style:dashed; }
+.pc-port .pc-ship-role[aria-pressed="true"] { outline:2px solid var(--pc-port-line); outline-offset:-2px; border-radius:24px; }
+.pc-port .pc-ship-progress { font-size:13px; font-variant-numeric:tabular-nums; padding:4px 8px; background:var(--pc-port-surface); border-radius:8px; }
+.pc-port.pc-ship-shift[data-ship-role] button { color:inherit; font:inherit; min-height:44px; border:1px solid var(--pc-port-line); border-radius:10px; background:var(--pc-port-surface); padding:8px; }
+.pc-port.pc-ship-shift[data-ship-role] button:disabled { opacity:.5; cursor:default; }
+.pc-port.pc-ship-shift[data-ship-role] button:focus-visible { outline:3px solid currentColor; outline-offset:2px; }
+.pc-port.pc-ship-shift[data-ship-role] .pc-ship-role { padding:4px; min-height:44px; border:0; }
+.pc-port .pc-ship-signal { display:flex; align-items:center; justify-content:center; gap:4px; min-width:72px; }
+.pc-port .pc-ship-signal svg { width:28px; height:28px; }
+.pc-port .pc-ship-corner { min-width:64px; }
+.pc-port .pc-ship-establish { position:absolute; inset:0; display:flex; justify-content:center; align-items:flex-end; padding:12px; z-index:5; pointer-events:none; }
+.pc-port .pc-ship-establish button { pointer-events:auto; }
+.pc-port .pc-ship-notice { position:absolute; top:88px; left:8px; z-index:6; max-width:calc(100% - 16px); padding:8px; border:1px solid; background:var(--pc-port-surface); }
+.pc-port .pc-ship-status { margin:0 0 4px; }
+.pc-port.pc-ship-shift[data-ship-role] [hidden] { display:none; }
+.pc-port.pc-ship-shift[data-ship-role][data-layout="port"] .pc-port-body { grid-template-rows:88px 24px minmax(120px,1fr) auto; }
+.pc-port.pc-ship-shift[data-ship-role][data-layout="port"] .pc-ship-strip { flex-wrap:wrap; gap:0; align-content:start; }
+.pc-port.pc-ship-shift[data-ship-role][data-layout="port"] .pc-ship-role { flex:1; min-width:0; padding:4px 2px; }
+.pc-port.pc-ship-shift[data-ship-role][data-layout="port"] .pc-ship-role-chip { padding:0 5px; font-size:11px; }
+.pc-port.pc-ship-shift[data-ship-role][data-layout="port"] .pc-ship-progress { flex-basis:100%; text-align:center; line-height:24px; padding:0; }
+.pc-port.pc-ship-shift[data-ship-role][data-layout="port"] .pc-port-gauges { top:120px; left:8px; right:8px; max-width:none; }
+.pc-port.pc-ship-shift[data-ship-role][data-layout="port"] .pc-port-controls { justify-content:center; }
+.pc-port.pc-ship-shift[data-ship-role][data-layout="port"][data-ship-role="lai_cau"] .pc-port-controls { display:grid; grid-template-columns:88px minmax(0,1fr) 56px; grid-template-rows:auto 44px 48px 48px 44px; }
+.pc-port.pc-ship-shift[data-ship-role][data-layout="port"] .pc-crane-stick { grid-column:1; grid-row:3/5; width:88px; min-width:0; min-height:0; height:100%; }
+.pc-port.pc-ship-shift[data-ship-role][data-layout="port"] .pc-crane-hoist { grid-column:3; grid-row:2/6; height:180px; }
+.pc-port.pc-ship-shift[data-ship-role][data-layout="port"] .pc-crane-command { grid-column:1; grid-row:2; }
+.pc-port.pc-ship-shift[data-ship-role][data-layout="port"] .pc-crane-finish { grid-column:2; grid-row:2; }
+.pc-port.pc-ship-shift[data-ship-role][data-layout="port"] .pc-crane-lock { grid-column:2; grid-row:3; }
+.pc-port.pc-ship-shift[data-ship-role][data-layout="port"] .pc-crane-fine { grid-column:2; grid-row:4; }
+.pc-port.pc-ship-shift[data-ship-role][data-layout="port"] .pc-crane-camera { grid-column:1; grid-row:5; }
+.pc-port.pc-ship-shift[data-ship-role][data-layout="port"] .pc-crane-guides { grid-column:2; grid-row:5; }
+.pc-port.pc-ship-shift[data-ship-role][data-layout="land"] .pc-port-body { grid-template-rows:44px 20px minmax(60px,1fr) auto; gap:0; }
+.pc-port.pc-ship-shift[data-ship-role][data-layout="land"] .pc-port-controls { flex-wrap:nowrap; gap:8px; }
+.pc-port.pc-ship-shift[data-ship-role][data-layout="land"] .pc-port-hint { display:none; }
+.pc-port.pc-ship-shift[data-ship-role][data-layout="land"] .pc-crane-stick { min-width:64px; min-height:64px; max-width:64px; }
+.pc-port.pc-ship-shift[data-ship-role][data-layout="land"] .pc-crane-hoist { height:64px; }
+.pc-port.pc-ship-shift[data-ship-role][data-layout="land"] .pc-port-gauges { top:72px; }
+.pc-port.pc-ship-shift[data-ship-role][data-motion="reduced"] *, .pc-port.pc-ship-shift[data-ship-role][data-profile="T0"] * { animation:none; transition:none; }
+@media (prefers-reduced-motion:reduce) { .pc-port.pc-ship-shift[data-ship-role] * { animation:none; transition:none; } }
