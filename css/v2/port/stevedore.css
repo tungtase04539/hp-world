@@ -12,8 +12,10 @@
   box-sizing:border-box; margin:0; padding:8px; overflow:auto; font-size:13px;
   background:var(--pc-stevedore-panel); border:1px solid var(--pc-port-line); border-radius:8px;
 }
-.pc-port.pc-stevedore .pc-stevedore-manifest li { padding:2px; list-style:none; }
-.pc-port.pc-stevedore .pc-stevedore-manifest [data-state="done"] { text-decoration:line-through; opacity:.8; }
+.pc-port.pc-stevedore .pc-stevedore-manifest li {
+  min-width:0; padding:2px; list-style:none; background:var(--pc-port-surface);
+}
+.pc-port.pc-stevedore .pc-stevedore-manifest [data-state="done"] { text-decoration:line-through; }
 .pc-port.pc-stevedore .pc-stevedore-manifest [data-state="held"] { font-weight:800; border-left:3px solid currentColor; }
 .pc-port.pc-stevedore .pc-stevedore-status {
   grid-column:2; grid-row:1; display:flex; flex-direction:column; gap:8px;
@@ -45,6 +47,7 @@
 .pc-port.pc-stevedore .pc-stevedore-stack { width:100%; accent-color:var(--fb-green,#1b7a80); }
 .pc-port.pc-stevedore .pc-port-gauges p { margin:6px 0; }
 .pc-port.pc-stevedore .pc-stevedore-weight,.pc-port.pc-stevedore .pc-stevedore-fork { font-variant-numeric:tabular-nums; font-weight:700; }
+.pc-port.pc-stevedore .pc-stevedore-fork-capacity { display:block; }
 .pc-port.pc-stevedore .pc-port-hint {
   position:static; transform:none; grid-column:1/-1; grid-row:2;
   max-width:none; margin:0; padding:4px; background:var(--pc-stevedore-panel); text-align:center;
@@ -96,6 +99,9 @@
   grid-column:1; grid-row:1/5; align-self:start; height:calc(100% - 72px);
   contain:size; padding:4px; font-size:11px;
 }
+.pc-port.pc-stevedore[data-layout="land"] .pc-stevedore-manifest li {
+  font-size:10px; line-height:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
 .pc-port.pc-stevedore[data-layout="land"] .pc-port-gauges {
   grid-column:2/-1; grid-row:1; display:flex; align-items:center; gap:6px;
   width:auto; min-height:0; height:36px; padding:4px 6px; font-size:11px; white-space:nowrap;
@@ -126,6 +132,7 @@
 .pc-port.pc-stevedore[data-layout="land"] .pc-stevedore-fork-slider {
   grid-column:4; grid-row:2/5; align-self:end; min-width:44px; width:44px;
 }
+.pc-port.pc-stevedore[data-layout="land"] .pc-stevedore-fork-capacity { display:inline; margin-left:4px; }
 .pc-port.pc-stevedore[data-layout="land"] .pc-port-controls button { min-height:44px; font-size:11px; padding:4px; }
 .pc-port.pc-stevedore[data-layout="land"] [data-stevedore-action="lift"] { min-height:64px; }
 .pc-port.pc-stevedore[data-profile="T0"] .pc-stevedore-ghost { box-shadow:none; }

@@ -43,14 +43,26 @@ async function checkLayout(name) {
     const previousTheme = frame.dataset.theme;
     for (const theme of ['day', 'night']) {
       frame.dataset.theme = theme;
-      for (const plate of frame.querySelectorAll('.pc-port-step,.pc-stevedore-ghost')) {
+      for (const plate of frame.querySelectorAll('.pc-port-step,.pc-stevedore-ghost,.pc-stevedore-manifest li')) {
         if (!plate.getClientRects().length) continue;
         const style = getComputedStyle(plate), ink = rgba(style.color), backing = rgba(style.backgroundColor);
-        const a = luminance(ink), b = luminance(backing);
-        plates.push({ name: plate.className, text: plate.textContent, theme, ink, backing, contrast: (Math.max(a, b) + .05) / (Math.min(a, b) + .05) });
+        const opacity = Number(style.opacity), alpha = ink[3] / 255 * opacity;
+        const effectiveInk = ink.slice(0, 3).map((v, i) => v * alpha + backing[i] * (1 - alpha));
+        const a = luminance(effectiveInk), b = luminance(backing);
+        plates.push({ name: plate.matches('li') ? 'manifest:' + plate.dataset.piece : plate.className, state: plate.dataset.state,
+          text: plate.textContent, theme, ink, backing, opacity, contrast: (Math.max(a, b) + .05) / (Math.min(a, b) + .05) });
       }
     }
     frame.dataset.theme = previousTheme;
+    const manifest = frame.querySelector('.pc-stevedore-manifest'), manifestBounds = rect(manifest);
+    const manifestRows = [...manifest.querySelectorAll('li')].map(row => {
+      const style = getComputedStyle(row), range = document.createRange(); range.selectNodeContents(row);
+      return { piece: row.dataset.piece, state: row.dataset.state, text: row.textContent, title: row.title, bounds: rect(row),
+        lineCount: new Set([...range.getClientRects()].map(r => r.y)).size, whiteSpace: style.whiteSpace, textOverflow: style.textOverflow, overflowX: style.overflowX };
+    });
+    const fork = frame.querySelector('.pc-stevedore-fork'), capacity = frame.querySelector('.pc-stevedore-fork-capacity');
+    const forkLabel = { forklift: frame.dataset.forklift === 'true', layout: frame.dataset.layout, title: fork.title,
+      capacity: capacity.textContent, capacityBounds: rect(capacity), statusBounds: rect(frame.querySelector('.pc-stevedore-fork-status')) };
     let sceneWindow = null;
     if (frame.dataset.layout === 'land') {
       const r = selector => rect(frame.querySelector(selector));
@@ -62,7 +74,9 @@ async function checkLayout(name) {
         manifestWidth: manifest.width, joystickBottomGap: stage.bottom - stick.bottom,
         panelBackground: getComputedStyle(frame.querySelector('.pc-stevedore-manifest')).backgroundColor };
     }
-    return { bounds: { x: bounds.x, y: bounds.y, width: bounds.width, height: bounds.height }, boxes, plates, sceneWindow };
+    return { bounds: { x: bounds.x, y: bounds.y, width: bounds.width, height: bounds.height }, boxes, plates, sceneWindow,
+      cameraFraming: window.g3bQA.snapshot().cameraFraming,
+      manifest: { bounds: manifestBounds, scrollTop: manifest.scrollTop, rows: manifestRows }, forkLabel };
   });
   const problems = [], epsilon = .5, b = layout.bounds;
   for (const a of layout.boxes) {
@@ -70,6 +84,16 @@ async function checkLayout(name) {
     if (a.x < b.x - epsilon || a.y < b.y - epsilon || a.x + a.width > b.x + b.width + epsilon || a.y + a.height > b.y + b.height + epsilon || a.overflow) problems.push('clipped:' + a.name);
   }
   for (const p of layout.plates) if (p.contrast < 4.5 || p.backing[3] !== 255) problems.push('label_contrast:' + p.name + ':' + p.theme);
+  if (layout.manifest.bounds.width <= 132) for (const row of layout.manifest.rows) {
+    if (row.whiteSpace !== 'nowrap' || row.textOverflow !== 'ellipsis' || row.overflowX !== 'hidden' || row.bounds.height > 19 || row.title !== row.text) problems.push('manifest_wrap:' + row.piece);
+  }
+  const heldRow = layout.manifest.rows.find(row => row.state === 'held');
+  if (heldRow && (heldRow.bounds.y < layout.manifest.bounds.y || heldRow.bounds.bottom > layout.manifest.bounds.bottom)) problems.push('held_manifest_clipped');
+  const f = layout.forkLabel;
+  if (f.forklift && (f.title !== 'Tải trọng tối đa 1.500 kg' || f.capacity !== (f.layout === 'land' ? '≤1.500 kg' : 'tải ≤1.500 kg') ||
+      (f.layout !== 'land' && f.capacityBounds.y < f.statusBounds.bottom))) problems.push('fork_capacity_label');
+  const framing = layout.cameraFraming;
+  if (f.forklift && f.layout === 'port' && (!framing || framing.left < -.95 || framing.right > .95 || framing.top > .95 || framing.bottom < -.95)) problems.push('forklift_cropped');
   if (layout.sceneWindow && (layout.sceneWindow.widthFraction < .5 || layout.sceneWindow.height < 44)) problems.push('scene_obscured');
   for (let i = 0; i < layout.boxes.length; i++) for (let j = i + 1; j < layout.boxes.length; j++) {
     const a = layout.boxes[i], b = layout.boxes[j];
