@@ -138,8 +138,8 @@ async function fixtureMain() {
     group.add(ground);owned.push(()=>{planeG.dispose();planeM.dispose();});
     if(bus) {
       const paintG=new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),paintM=new THREE.MeshStandardMaterial({color:0xcfd3c4,roughness:1});
-      const lines=[[-6,0,150],[2,0,150]];
-      for(let z=-72;z<=72;z+=6)lines.push([-2,z,3]);
+      const lines=[[-6,0,60],[2,0,60]];
+      for(let z=-27;z<=27;z+=6)lines.push([-2,z,3]);
       const paint=new THREE.InstancedMesh(paintG,paintM,lines.length);
       lines.forEach(([x,z,length],i)=>paint.setMatrixAt(i,new THREE.Matrix4().makeScale(.12,1,length).setPosition(x,ground.position.y+.006,z)));
       paint.instanceMatrix.needsUpdate=true;group.add(paint);owned.push(()=>{paint.dispose();paintG.dispose();paintM.dispose();});
