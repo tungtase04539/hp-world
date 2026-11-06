@@ -29,6 +29,7 @@
  .g3d-kit-frame[data-layout=land] .g3d-kit-header{top:10px;right:12px;width:112px}
  .g3d-kit-frame[data-layout=land] .g3d-kit-quality{height:16px;min-height:16px;font-size:9px;line-height:10px;padding:0 4px 4px}
  .g3d-kit-frame[data-layout=land] .g3d-kit-footer{top:52px;left:12px}
+ .g3d-kit-frame[data-preview=true] :is(h2,header,footer,.pc-port-step,.pc-port-gauges,.pc-port-controls,.pc-pilot-status){visibility:hidden}
 </style>
 <p id="qa-label">SÂN THỬ G3d · D5 · Cổng G14 giả lập theo hợp đồng; G3h kiểm kit thật · Luồng cục bộ chưa khảo sát</p>
 <main id="host"></main>
@@ -42,10 +43,10 @@ import { PORT_DESIGN } from '/js/shared/v2/jobs/port/design.js';
 const [jobs,fixtures]=await Promise.all(['/content/v2/jobs.json','/tests/v2/fixtures/g3d_traces.json'].map(async url=>{const r=await fetch(url);if(!r.ok)throw Error('stage input '+url);return r.json();}));
 await document.fonts.load('700 24px "Saira Condensed"');await document.fonts.ready;
 const root=document.querySelector('#host');
-const renderer=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});renderer.setPixelRatio(1);
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
 const gl=renderer.getContext(),ext=gl.getExtension('WEBGL_debug_renderer_info');
 const gpu=gl.getParameter(ext?.UNMASKED_RENDERER_WEBGL??gl.RENDERER);
-let mount,scene,camera,task,ms=0,view='cam.ship_chase',fixture,profile='T1',result=null,reduced=false;
+let mount,scene,camera,task,ms=0,view='cam.ship_chase',fixture,profile='T1',result=null,reduced=false,preview=false,buoyCompare=false;
 const life={mounts:0,disposals:0,inputAcquired:0,inputReleased:0,cameraAcquired:0,cameraReleased:0,viewAcquired:0,viewRestored:0,cancels:[],events:[],results:[],poses:[],audio:[],components:[]};
 const keys=(p,want)=>{if(Object.keys(p).sort().join(',')!==want.sort().join(','))throw Error('G14 port props mismatch');};
 const element=(tag,cls)=>{const e=document.createElement(tag);e.className=cls??'';return e;};
@@ -62,8 +63,8 @@ const kit={render:{
 },ensureCss(){/* Explicit contract-port double; production kit proof belongs to G3h. */}};
 function dispose(){if(!mount)return;mount.dispose();mount=null;scene=null;camera=null;renderer.domElement.remove();life.disposals++;}
 function mounted(options={}) {
- dispose();ms=0;profile=options.profile??'T1';reduced=options.reduced??false;result=null;
- fixture=fixtures.profiles.find(f=>f.name===(options.fixture??'pilot-tho-perfect')&&(!options.vesselKind||f.context.scenario?.vesselKind===options.vesselKind));
+ dispose();ms=0;profile=options.profile??'T1';reduced=options.reduced??false;preview=options.preview??false;buoyCompare=options.buoyCompare??false;result=null;
+ fixture=fixtures.profiles.find(f=>f.name===(options.fixture??'pilot-tho-perfect')&&(!options.vesselKind||(f.context.scenario?.vesselKind??'cargo_ship_60')===options.vesselKind));
  if(!fixture)throw Error('fixture not found');
  task=pilotPlugin.makeTask(fixture.seed,fixture.rank,{...fixture.context,jobsTable:jobs.rows,...options.context});if(task.ok===false)throw Error(task.code);
  scene=new THREE.Scene();scene.background=new THREE.Color(task.gameHour>=18||task.gameHour<6?'#1B303B':'#92AEB7');
@@ -82,6 +83,7 @@ function mounted(options={}) {
      attachScene(stage){stage.prepend(renderer.domElement);return()=>renderer.domElement.remove();},
      result({body}){result=scoreLog(jobs,pilotPlugin,body.events,task);life.results.push(result);return result;}
    }});
+ root.firstElementChild.dataset.preview=String(preview);
  life.mounts++;resize();advance(0);return snapshot();
 }
 function advance(to) {
@@ -92,14 +94,22 @@ function advance(to) {
 function draw(){if(!mount||!scene||!camera)return;
  const s=mount.snapshot().simulation.state,ship=s.ship,d=PORT_DESIGN.props.props[task.vessel.kind].dims;
  const x=-ship.x,z=ship.z;
- if(view==='cam.ladder_qte'){camera.fov=48;camera.position.set(x-task.vessel.beamM/2-7,2.5,z+6);camera.lookAt(x-task.vessel.beamM/2,task.vessel.freeboardM/2,z);}
+ if(preview){
+   scene.background.set('#DCE7E7');scene.fog=null;
+   for(const n of scene.getObjectByName('port-pilot-scene').children)n.visible=n.name===task.vessel.kind;
+   camera.fov=45;camera.position.set(x+task.vessel.lengthM*.8,task.vessel.lengthM*.75,z-task.vessel.lengthM*.65);camera.lookAt(x,task.vessel.freeboardM,z);
+ }
+ // The paired portrait exposure keeps both banks in view with one fixed camera.
+ else if(buoyCompare){camera.fov=45;camera.position.set(x,task.vessel.lengthM*1.4,z-task.vessel.lengthM*2.5);camera.lookAt(x,0,z+task.vessel.lengthM*4);}
+ else if(view==='cam.ladder_qte'){camera.fov=48;camera.position.set(x-task.vessel.beamM/2-7,2.5,z+6);camera.lookAt(x-task.vessel.beamM/2,task.vessel.freeboardM/2,z);}
  else if(view==='cam.ship_bridge'){camera.fov=55;camera.position.set(x,d.bridgeEyeM,z-task.vessel.lengthM/2+d.superstructure[0]*.8);camera.lookAt(x,d.bridgeEyeM-2,z+task.vessel.lengthM);}
  else if(task.role==='tau_keo'){camera.fov=45;camera.position.set(-s.tug.x-34,24,s.tug.z-30);camera.lookAt(-s.tug.x+8,1,s.tug.z);}
  else{const fit=Math.max(1,.9/camera.aspect);camera.fov=45;camera.position.set(x+task.vessel.lengthM*.32*fit,task.vessel.lengthM*.42*fit,z-task.vessel.lengthM*1.15*fit);camera.lookAt(x,1,z+task.vessel.lengthM*.1);}
  camera.updateProjectionMatrix();renderer.render(scene,camera);
 }
 function resize(){if(!mount)return;mount.resize({width:root.clientWidth,height:root.clientHeight});
- const stage=root.querySelector('[data-port-slot=stage]'),w=stage.clientWidth,h=stage.clientHeight,scale=Math.min(1,640/w,360/h);
+ // Bound the actual framebuffer, including DPR, on CPU Chromium.
+ const stage=root.querySelector('[data-port-slot=stage]'),w=stage.clientWidth,h=stage.clientHeight,dpr=renderer.getPixelRatio(),scale=Math.min(1,960/(w*dpr),540/(h*dpr));
  renderer.setSize(Math.max(1,Math.round(w*scale)),Math.max(1,Math.round(h*scale)),false);camera.aspect=w/h;camera.updateProjectionMatrix();draw();}
 function input(event) {
  const p=event.payload,c=p.c;
@@ -141,12 +151,25 @@ function snapshot(){const state=mount?.snapshot();const visible=n=>{const s=getC
    }
  }
  const panels=[...root.querySelectorAll('.pc-pilot-status,.pc-pilot-readout,.pc-pilot-map,.pc-pilot-prompt,.pc-pilot-radio,.pc-pilot-buoy-choices,.pc-pilot-range')].filter(visible).map(n=>({id:n.className,...rect(n.getBoundingClientRect())}));
- return {task:task?{rank:task.rank,role:task.role,hull:task.vessel.kind,lengthM:task.vessel.lengthM,radar:task.radar,prediction:task.prediction,durationMs:task.durationMs}:null,
+ const ranges=[...root.querySelectorAll('.pc-pilot-range')].filter(visible).map(n=>({id:n.querySelector('input').dataset.pilotRange,...rect(n.getBoundingClientRect()),word:rect(n.firstElementChild.getBoundingClientRect()),input:rect(n.querySelector('input').getBoundingClientRect())}));
+ return {task:task?{rank:task.rank,role:task.role,hull:task.vessel.kind,lengthM:task.vessel.lengthM,radar:task.radar,prediction:task.prediction,durationMs:task.durationMs,gameHour:task.gameHour}:null,
    atMs:ms,state:state?.simulation.state,counts:state?.scene,events:state?.recorder.events,held:state?.recorder.held,
    result,frame:root.firstElementChild?{layout:root.firstElementChild.dataset.layout,theme:root.firstElementChild.dataset.theme,motion:root.firstElementChild.dataset.motion,phase:root.firstElementChild.dataset.pilotPhase}:null,
-   life:{...life,disconnect:undefined,events:undefined},css:document.querySelectorAll('link[data-port-css]').length,targets,regions,panels,buoyMarks,view,frameBounds:root.firstElementChild?rect(root.firstElementChild.getBoundingClientRect()):null,
-   renderer:{calls:renderer.info.render.calls,tris:renderer.info.render.triangles,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,canvas:{w:renderer.domElement.width,h:renderer.domElement.height}},
-   tier:profile==='T0'?0:1,profile,gpu,stageOnly:true,worldRouteSurveyed:false};
+   life:{...life,disconnect:undefined,events:undefined},css:document.querySelectorAll('link[data-port-css]').length,targets,regions,panels,ranges,buoyMarks,view,frameBounds:root.firstElementChild?rect(root.firstElementChild.getBoundingClientRect()):null,
+   renderer:{calls:renderer.info.render.calls,tris:renderer.info.render.triangles,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,canvas:{w:renderer.domElement.width,h:renderer.domElement.height},deviceDpr:window.devicePixelRatio,pixelRatio:renderer.getPixelRatio(),antialias:gl.getContextAttributes().antialias,samples:gl.getParameter(gl.SAMPLES)},
+   tier:profile==='T0'?0:1,profile,gpu,touch:navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches,preview,stageOnly:true,worldRouteSurveyed:false};
+}
+// Read the real 3D framebuffer, without DOM text or HUD changes contaminating
+// the day/dusk comparison. Keep only the upper (light/topmark) region per buoy.
+function buoyPixels(){
+ draw();const s=snapshot(),stage=renderer.domElement.getBoundingClientRect(),w=renderer.domElement.width,h=renderer.domElement.height;
+ const rgba=new Uint8Array(w*h*4);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,rgba);
+ return {gameHour:task.gameHour,atMs:ms,canvas:{w,h},samples:s.buoyMarks.filter(b=>b.visible).map(b=>{
+   const x0=Math.max(0,Math.floor((b.x-stage.x)*w/stage.width)),y0=Math.max(0,Math.floor((b.y-stage.y)*h/stage.height));
+   const x1=Math.min(w,Math.ceil((b.x+b.w-stage.x)*w/stage.width)),y1=Math.min(h,Math.ceil((b.y+b.h*18/32-stage.y)*h/stage.height)),pixels=[];
+   for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const k=((h-1-y)*w+x)*4;pixels.push(...rgba.subarray(k,k+4));}
+   return {id:b.id,side:task.buoys.find(p=>p.id===b.id)?.side??'north',x:x0,y:y0,w:x1-x0,h:y1-y0,rgba:pixels};
+ })};
 }
 function lifecycle(reason){if(reason==='blur')window.dispatchEvent(new Event('blur'));
  else if(reason==='pointercancel')root.firstElementChild?.dispatchEvent(new PointerEvent('pointercancel',{bubbles:true,pointerId:7}));
@@ -154,7 +177,7 @@ function lifecycle(reason){if(reason==='blur')window.dispatchEvent(new Event('bl
  else if(reason==='disconnect')life.disconnect?.();else if(reason==='leave')root.querySelector('[data-action=leave]')?.click();return snapshot();}
 function shutdown(){dispose();renderer.dispose();renderer.forceContextLoss();window.removeEventListener('resize',resize);}
 window.addEventListener('resize',resize);
-window.g3dStage=Object.freeze({mount:mounted,advance,play,snapshot,resize,dispose,shutdown,lifecycle,
+window.g3dStage=Object.freeze({mount:mounted,advance,play,snapshot,resize,dispose,shutdown,lifecycle,buoyPixels,
   raw:e=>{input(e);advance(ms+1000/120);return snapshot();},
   disabled(){const before={nodes:root.childElementCount,css:document.querySelectorAll('link[data-port-css]').length,input:life.inputAcquired,camera:life.cameraAcquired};mountPilot({enabled:false,root,host:new Proxy({},{get(){throw Error('disabled host touched');}})}).dispose();return{before,after:{nodes:root.childElementCount,css:document.querySelectorAll('link[data-port-css]').length,input:life.inputAcquired,camera:life.cameraAcquired}};},
   result:quality=>{mount.update({result:{quality}});return snapshot();}});

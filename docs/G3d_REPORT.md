@@ -168,3 +168,43 @@ Các tệp fail hiện tại là `tests/v2/migration_220.test.mjs` (hai mode pub
 Bằng chứng đầy đủ trong `/work/evidence/G3dFU/` (~2,2 MiB), gồm ảnh/raw JSON, ghi chú tiến độ, lệnh và `self_review.md`. Tất cả phần bắt buộc được cung cấp trực tiếp đã xong; tài liệu FOLLOWUP/ancestor không có nên không thể chứng nhận các điều khoản đánh số chưa được giao. GPU thật, G14 thật và route khảo sát tiếp tục là bước bàn giao H1/I1/G3h, không đổi quyền G6g.
 
 STATUS: PARTIAL: T1–T3, 40/40 trước/sau, 15 ảnh, flag-off và phạm vi đạt; không có lỗi suite mới. Cổng shared/brand/diag đầy đủ còn lỗi nền đã tái hiện; tài liệu FOLLOWUP/ancestor và bằng chứng G14/GPU/route thật không có trong hộp.
+
+
+## G3dFUFUFU (2026-11-06) — polish F1–F5 sau merge noibo
+
+Base hộp: `1d52819f` (commit `base`; SHA đầy đủ trong `scope-final.json`). Đọc primer trước khi khảo sát mã. Phạm vi cuối gồm sáu tệp: `css/v2/port/pilot.css`, `js/jobs4/port/pilot_props.js`, `tests/v2/g3d_mount.test.mjs`, hai công cụ `tools/qa/g3d_*` và phần append báo cáo này. Các mục lịch sử phía trên giữ nguyên byte. `mountPilot`, `pilotPlugin`, `stepPilot` và các tệp chứa chúng giữ nguyên byte so với base.
+
+- **F1:** ô atlas sáng có quầng radial additive đường kính 22 đơn vị quanh dấu đỉnh rộng 10–12 đơn vị, kèm lõi trắng. Tái dùng atlas/batch hai tam giác hiện hữu. Cảm ứng tự nhận qua `maxTouchPoints` hoặc pointer coarse; nhãn xa tối thiểu **30×45 CSS px**. Giữ nhịp 4 giây, đèn từ 17h và reduced motion sáng liên tục. Kiểm thử mới so 17:30/12:00 qua pha bật/tắt, camera có zoom và cả T0/T1; allocation ngày/chạng vạng bằng nhau.
+- **F2:** màu fill của nhãn đỏ `#F0443C`, xanh `#20C878`, giữ viền trắng/đen, hình trụ/nón và chữ số. Ảnh portrait 390×844 cho thấy cả hai bờ. Dùng góc máy QA cố định cho cặp phơi sáng; hai ảnh có cùng replay, pose, background, HUD, renderer counts và độ phân giải.
+- **F3:** “Tay chuông” và “Dải bánh lái” portrait cùng **238×96 px**, nội dung căn giữa theo chiều dọc. Dịch nút gọi tàu kéo 16 px để giữ khoảng cách giữa các panel. Audit đo cả label/input và kiểm tràn/chồng lấn.
+- **F4:** bộ đàm landscape dùng hai cột, mỗi nút có thể xuống tối đa hai dòng. Panel đo được **360×104 px**, chiếm **104/370 = 28,11%** chiều cao HUD 844×390; ba lựa chọn vẫn đủ chữ và mục tiêu ≥44 px.
+- **F5/T4 tùy chọn:** phân biệt đường bao tàu 60 m, 98 m và feeder 120 m qua độ đầy mũi/vai và đuôi; giữ LOA/beam/draft, topology và ngân sách. Ba ảnh preview riêng trong `hull-*.png`. Sân thử bật antialias, ghi nhận MSAA 4 mẫu, dùng DPR renderer tối đa 2 và giới hạn framebuffer thật ≤960×540. Boot game thật kiểm ở **DPR trình duyệt 3**; quality lite tự chọn DPR renderer 1, canvas 640×360.
+
+### Kiểm chứng
+
+| Cổng | Kết quả | Bằng chứng dưới `/work/evidence/G3dFUFUFU/` |
+|---|---|---|
+| G3d trước sửa | **40/40**, 0 fail/skip | `baseline-tests.log`, `baseline-command.json` |
+| Regression trên base | Test mới bắt nhãn touch chưa đạt 30 px | `dusk-red.log` |
+| G3d cuối | **41/41**, 0 fail/skip; giữ đủ 40 tên cũ | `final-tests.log`, `final-command.json`, `test-name-comparison.json` |
+| Ảnh/HUD/renderer | **20 cảnh** đạt; T0/T1, portrait/landscape/PC, sương mù/đêm/reduced motion; đã xem cả 20 ảnh | `visual/stage-results.json`, `visual/hud-polish.json`, `visual/visual-summary.json` |
+| Pixel 12:00 → 17:30 | Mỗi dấu đỏ/xanh có **82–91 pixel đổi**, **47–75 pixel sáng hơn**, trên crop 340–357 pixel ở phần đỉnh | `visual/buoy-pixel-difference.json`, hai `visual/buoy-pixels-*.json` |
+| DOM/replay/lifecycle | Năm trace input DOM khớp fixture từng event, quality 1,25; năm lifecycle/cleanup đạt | `visual/controls-*.json`, `visual/stage-cleanup.json`, `visual/stage-results.json` |
+| Boot mặc định DPR3 | Đã chọn nhân vật/vào solo; **581 request**, **0 request G3d**, **0 lỗi JS/console/JS-GLB request/asset cuối** | `visual/flag-off.json`, `visual/flag-off.png`, `visual/browser-network.json` |
+| Live diag cùng browser | **0 vấn đề** | `visual/diag-live.json` |
+| Syntax, brand phần đổi, scope | Đạt; sáu tệp đúng allowlist, báo cáo append, exports nguyên byte | `source-checks.json`, `changed-brand.json`, `scope-final.json` |
+
+Lệnh tái hiện từ gốc repo:
+
+```sh
+node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/v2/g3d_*.test.mjs
+node tools/qa/g3d_shots.mjs --out /work/evidence/G3dFUFUFU/visual --dpr 3
+```
+
+So sánh pixel đọc framebuffer WebGL thật, lấy phần đỉnh của cùng phao trong hai ảnh và yêu cầu cả bờ đỏ/xanh có pixel đổi/sáng hơn; cùng canvas **256×540**, cùng tick **100183,524 ms**. Tấm phóng to `visual/buoy-topmarks-12-left-17-5-right.png` dùng chính các byte RGBA này (12h bên trái, 17:30 bên phải). Không dựa riêng vào UV hoặc đổi màu nền để kết luận đèn sáng. Nhãn nhỏ nhất nhìn thấy đo **30×45 CSS px**. Bộ props vẫn qua đủ 15 tổ hợp profile/hull, gồm tối đa chín phao bên và phao Bắc; halo và đổi silhouette không thêm draw call, tam giác, texture hay point light.
+
+Giữ bằng chứng lỗi ban đầu: `visual-attempt-1/` bắt chữ bộ đàm tràn; `visual-attempt-2/` bắt góc portrait chỉ thấy bờ xanh; `visual/visual-failed-attempt-1.json` bắt selector fixture tàu 60 m dùng kind mặc định. Các lỗi QA đã sửa trước lượt xanh cuối; `visual/visual-summary.json` ghi hai lần chạy stage trong browser cuối. Mỗi thời điểm chỉ mở một Chromium, browser và máy chủ đã đóng trước bộ test cuối.
+
+Đây là kiểm chứng chức năng/ảnh trên Chromium 156 + SwiftShader, không chứng nhận hiệu năng GPU hoặc thiết bị thật. Sân thử tiếp tục dùng port double G14 được ghi nhãn; G14/G2 live, H1/I1 và luồng khảo sát theo bàn giao cũ. Lượt polish này chỉ chạy cổng G3d và browser có liên quan; kết quả/lỗi shared suites lịch sử ở các mục trước vẫn giữ nguyên, không coi là đã chạy lại.
+
+STATUS: PASS — hoàn tất F1–F5 trong scope G3dFUFUFU, 41/41 test, 20 cảnh và boot DPR3 đạt; các bàn giao tích hợp/GPU có sẵn tiếp tục được ghi rõ phía trên.
