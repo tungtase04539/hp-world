@@ -181,3 +181,10 @@ Provenance phân biệt SHA shooter lúc launch (`final-session/harness-provenan
 Handoff: owner nguồn D7/G15a/XB5 xử lý các điểm giao đồ vật; N1/I1 xử lý clip/offset ngồi và các binding cũ; owner herokit cung cấp keep đã cam kết để chạy lại diag. Chỉ sửa shooter, ba tệp hình ảnh G15c, một test hiện hữu, báo cáo và nối KNOWLEDGE; không đổi Activities/Board/fishing/kite/main/map2/phone/shared. Không push/deploy.
 
 STATUS: PARTIAL: đã bổ sung bằng chứng Chromium và kết quả diag thật; C4 FAIL do lỗi hình nguồn/N1 và giới hạn hai launch, C5 FAIL do keep vắng; C1–C3 và24/24 kiểm tập trung vẫn đạt.
+
+## Duyệt G15cF (06/11/2026, vòng sửa duy nhất)
+
+- **C5**: FAIL của box là do snapshot `0ac31a8` thiếu `audit/herokit_keep_v1.json`; file này CÓ trong base thật `0e7b1988` và trong noibo. Kết quả diag thật xem dòng "Diag thật" ở cuối mục này (chạy sau khi gộp vào noibo).
+- **C4**: 15 ảnh sạch + bảng 13 dòng render calls đã đủ; phần FAIL còn lại thuộc dữ liệu nguồn của D7/G15a/N1/I1 (ngồi chìm, hộp trà chồng ghế, xăng/trà bị đồ cũ chặn) — chuyển cho các việc đó.
+- **Chưa kiểm chứng (để lại G15cF-FOLLOWUP)**: ảnh đêm trạm xăng (độ sáng trụ giá) và ảnh đêm điện thoại 390x844; khung `mobile-fuel` chỉ thấy tán lá (chụp lại với camera lùi, tắt occlusion); khung K3 trà/bảng phường có avatar đứng trên bàn/đè bảng (lùi avatar 1,5–2 m); chữ trụ giá "XĂNG DẦU" chưa canh giữa/phông chuẩn; đồng hồ HUD điện thoại 10:00 tối trên nền tối (có thể có sẵn từ trước, ngoài phạm vi).
+- Độ tương phản dòng phụ của toast: nền `--glass` .97 + `--ink-2` #52615d trên kem ≈ 6:1, đạt; không đổi.
