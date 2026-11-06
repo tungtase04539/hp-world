@@ -86,7 +86,7 @@ varying float vWeldRoof;
 varying float vWeldPlate;
 varying vec3 vWeldPosition;
 // Original mill grain and short scratches in metres; no map or extra batch.
-float weldHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float weldHash(vec2 p) { p = mod(p, 289.0); return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float weldGrain(vec2 p) {
  vec2 cell = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
  return mix(mix(weldHash(cell), weldHash(cell + vec2(1.0, 0.0)), f.x),
@@ -101,8 +101,8 @@ vec2 scratchCell = floor(scratchUv), scratchAt = fract(scratchUv);
 float scratchSeed = weldHash(scratchCell);
 float scratchAA = max(fwidth(scratchUv.y), 0.015);
 float scratch = (1.0 - smoothstep(0.035, 0.035 + scratchAA, abs(scratchAt.y - 0.5)))
- * smoothstep(0.06, 0.16, scratchAt.x) * (1.0 - smoothstep(0.5, 0.92, scratchAt.x)) * step(0.7, scratchSeed);
-float steelFinish = mix(1.0, 0.68 + 0.28 * mill + 0.14 * mottling + 0.24 * scratch, vWeldPlate);
+ * smoothstep(0.06, 0.16, scratchAt.x) * (1.0 - smoothstep(0.5, 0.92, scratchAt.x)) * step(0.9, scratchSeed);
+float steelFinish = mix(1.0, 0.80 + 0.10 * mill + 0.12 * mottling + 0.12 * scratch, vWeldPlate);
 diffuseColor.rgb *= steelFinish;`)
      .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\nfloat weldPool = 1.0 - smoothstep(0.03, 0.3, distance(vWeldPosition, hpWeldTip));\ntotalEmissiveRadiance += vWeldWork * steelFinish * vec3(1.0, 0.65, 0.32) * (0.2 * hpWeldNight + weldPool * hpWeldArc * (0.06 + 0.22 * hpWeldNight));\ntotalEmissiveRadiance += vWeldRoof * hpWeldNight * vec3(0.003, 0.006, 0.006);');
    };

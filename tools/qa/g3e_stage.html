@@ -97,5 +97,5 @@ window.g3eTest={mount,snapshot,setTime,drive,baseline,pointer,coords,resize,disp
  disabled(){const before=document.querySelectorAll('*').length,off=mountWelder({enabled:false});off.update();off.resize();off.dispose();return {before,after:document.querySelectorAll('*').length};},
  shutdown(){dispose();renderer?.dispose();renderer?.forceContextLoss();renderer=null;window.removeEventListener('resize',resize);}};
 window.addEventListener('resize',resize);
-const params=new URLSearchParams(location.search);if(params.has('case'))await baseline(params.get('case'));
+const params=new URLSearchParams(location.search);if(params.has('case'))await baseline(params.get('case'),params.has('hour')?{hour:+params.get('hour')}:{});
 </script></html>
