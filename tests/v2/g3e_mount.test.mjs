@@ -38,7 +38,7 @@ export function environment(){
 test('G3e mount leases, CSS, touch calibration, blur, pointercancel, Esc and remount release exactly once',()=>{
  for(const why of ['blur','pointercancel','escape','disconnect','abort']){
   const e=environment(),controller=new AbortController(),m=mountWelder({...e.opts,signal:controller.signal});
-  assert.equal(e.doc.head.children.length,2);const work=m.root.find(n=>n.className==='pc-weld-work');
+  assert.equal(e.doc.head.children.length,3);const work=m.root.find(n=>n.className==='pc-weld-work');
   e.setTime(500);work.dispatchEvent(e.evt('pointerdown',{pointerId:1,pointerType:'touch',button:0,clientX:20,clientY:478}));
   assert.equal(m.snapshot().recorder.held.length,1);const tip=work.find(n=>n.className==='pc-weld-tip');
   assert.equal(tip.style.top,'422px');assert.equal(m.snapshot().recorder.events[0].payload.y,0);
@@ -170,17 +170,19 @@ test('G3e overhead overview shows coupon edges with 50–70 percent coverage and
  try{
   scene.updateMatrixWorld(true);
   const check=()=>{
-   // Include the canvas bounds after the frame's 12px inset and 64px header.
-   for(const [w,h]of [[390,844],[1280,720],[366,738],[1256,614]]){
+   // Include actual canvas sizes after the portrait HUD reserve, both with
+   // the QA page's 30px label and in a full-height host.
+   for(const [w,h,cw=w,ch=h]of [[390,844],[1280,720],[366,738],[1256,614],[390,814,366,618],[390,844,366,648]]){
     m.resize({width:w,height:h});
     const {position,target}=views.at(-1).override;
-    assert.ok(new THREE.Vector3().fromArray(target).distanceTo(new THREE.Vector3(0,1.9,0))<1e-9);
-    const camera=new THREE.PerspectiveCamera(40,w/h,.05,50);camera.position.fromArray(position);camera.lookAt(...target);camera.updateMatrixWorld();
-    const ray=new THREE.Raycaster(),grid=40;let roof=0,coupon=0,support=0;
+    assert.ok(new THREE.Vector3().fromArray(target).distanceTo(new THREE.Vector3(0,w<h?1.825:1.9,0))<1e-9);
+    const camera=new THREE.PerspectiveCamera(40,cw/ch,.05,50);camera.position.fromArray(position);camera.lookAt(...target);camera.updateMatrixWorld();
+    const ray=new THREE.Raycaster(),grid=40;let roof=0,coupon=0,support=0,lowerRig=0;
     for(let y=0;y<grid;y++)for(let x=0;x<grid;x++){
      ray.setFromCamera(new THREE.Vector2((x+.5)/grid*2-1,1-(y+.5)/grid*2),camera);
      const hit=ray.intersectObject(scene,true)[0];if(!hit||hit.object.name!=='rig')continue;
      if(hit.point.y>2.21&&hit.point.y<2.29)roof++;
+     if(hit.point.y<1.83)lowerRig++;
      if(Math.abs(hit.point.y-1.9)<.004)coupon++;
      else if(Math.abs(hit.point.z+.42)<.031&&hit.point.y>1.83&&hit.point.y<1.91)support++;
     }
@@ -188,6 +190,7 @@ test('G3e overhead overview shows coupon edges with 50–70 percent coverage and
     assert.ok(coupon/(grid*grid)>=.5,`${w}x${h}: coupon too small ${coupon/(grid*grid)}`);
     assert.ok(coupon/(grid*grid)<=.7,`${w}x${h}: coupon fills the frame ${coupon/(grid*grid)}`);
     assert.ok(support/(grid*grid)>.03,`${w}x${h}: rig support hidden ${support/(grid*grid)}`);
+    assert.ok(lowerRig/(grid*grid)>.03,`${w}x${h}: lower rig hidden ${lowerRig/(grid*grid)}`);
     // Probe both sides of the real perimeter, inside the view: a smaller area
     // alone can still leave every coupon edge clipped or hidden by other props.
     const visible=p=>{

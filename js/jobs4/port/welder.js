@@ -7,7 +7,15 @@ import {createWelderProps}from './welder_props.js';
 const styles=new WeakMap(),noop=Object.freeze(()=>{});
 const flagWords=Object.freeze({incomplete:'chưa làm đủ',operation_order:'sai thứ tự thao tác',strike_missed:'mồi lệch điểm đầu',
  teleported_path:'rê mỏ quá xa',path_gap:'đường rê bị ngắt',too_short:'chưa đủ thời gian',duplicate_operation:'lặp thao tác',invalid_id:'sai nhịp giữ tấm',after_finish:'ca đã kết thúc'});
-function css(doc){let v=styles.get(doc);if(!v){const link=doc.createElement('link');link.rel='stylesheet';link.href=new URL('../../../css/v2/port/welder.css',import.meta.url).href;link.dataset.portCss='welder';doc.head.append(link);v={link,n:0};styles.set(doc,v);}v.n++;return()=>{if(!--v.n){v.link.remove();styles.delete(doc);}};}
+function css(doc){let v=styles.get(doc);if(!v){const link=doc.createElement('link');link.rel='stylesheet';link.href=new URL('../../../css/v2/port/welder.css',import.meta.url).href;link.dataset.portCss='welder';
+ const layout=doc.createElement('style');
+ // Reserve a portrait HUD above the canvas, alongside G14's leave button.
+ // Scope the rules to this mount; G14 still owns its widgets and host API.
+ layout.textContent=`.pc-port.pc-welder[data-layout=port] .pc-port-body{top:184px}
+ .pc-port.pc-welder[data-layout=port] .pc-port-gauges{top:-128px;right:68px}
+ .pc-port.pc-welder[data-layout=port] .pc-weld-heat{padding:8px 10px}
+ .pc-port.pc-welder[data-layout=port] .pc-port-step{top:-30px}`;
+ doc.head.append(link,layout);v={link,layout,n:0};styles.set(doc,v);}v.n++;return()=>{if(!--v.n){v.link.remove();v.layout.remove();styles.delete(doc);}};}
 export const mountWelder=Object.freeze((options={})=>{
  if(!options.enabled||options.signal?.aborted)return Object.freeze({root:null,update:noop,resize:noop,dispose:noop});
  const {task,host={},profile='T1',design=PORT_DESIGN,clock,scene,input,camera,kit,signal}=options;
@@ -44,13 +52,14 @@ export const mountWelder=Object.freeze((options={})=>{
   if(seam){
    const s=driver.snapshot().state,torch=recorder.snapshot().events.findLast(e=>e.kind==='pt')?.payload??s.torch;
    const p=weldPoint(task,index,close?torch.x:seam.lengthCm/2,close?torch.y:0,s.rotationRad);
-   // Stay below the canopy and ease the overview angle to reveal the coupon's
-   // perimeter and rig. The mask still follows the torch at its original distance.
-   const target=seam.kind==='pipe'&&!close?[.1,1.05,.9]:[p.x,p.y,p.z];
-   // A portrait frame sees a narrow horizontal span: back off with 1/aspect so the coupon keeps its edges in view.
+   // Pull the portrait overview back and lower its aim to bring the
+   // crossbar above the controls. The mask still follows the recorded torch.
    const aspect=viewAspect>0?viewAspect:win?.innerWidth>0&&win?.innerHeight>0?win.innerWidth/win.innerHeight:1.6,
+    portrait=seam.kind==='overhead'&&!close&&aspect<1,
+    target=seam.kind==='pipe'&&!close?[.1,1.05,.9]:[p.x,portrait?1.825:p.y,p.z],
+    // Back off with 1/aspect so the coupon keeps its edges in a narrow frame.
     k=seam.kind==='overhead'&&!close?Math.min(2.4,Math.max(1,.53/aspect)):1;
-   const position=seam.kind==='overhead'?[target[0]+(close?.12:.2*k),target[1]-(close?.45:.75),target[2]+(close?.28:1.05*k)]:
+   const position=seam.kind==='overhead'?[target[0]+(close?.12:.2*k),target[1]-(close?.45:portrait?.725:.75),target[2]+(close?.28:(portrait?1.1:1.05)*k)]:
     [target[0]+(close?.2:.55),Math.min(2.08,target[1]+(close?.28:.75)),target[2]+(close?.45:1.2)];
    const dx=position[0]-target[0],dy=position[1]-target[1],dz=position[2]-target[2];
    override={...(seam.kind==='overhead'?design.jobs.tho_han.camera.overhead.override:{}),position,target,

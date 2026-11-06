@@ -68,7 +68,7 @@ export const createWelderProps=Object.freeze(({profile='T1',design=PORT_DESIGN,m
   let m=offered?.material??new THREE.MeshStandardMaterial({vertexColors:true,roughness:(token.roughness[0]+token.roughness[1])/2,metalness:token.metalness,side:THREE.FrontSide,transparent:kind==='curtain',opacity:kind==='curtain'?.55:1});
   if(!offered||offered.owned===true)ownM.add(m);
   if(kind==='rig'){
-   // Vertex masks keep warm work fill and a dim cool roof underside in the
+   // Vertex masks keep steel work fill and a dim cool roof underside in the
    // existing batch. Clone borrowed XB3 materials before adding local uniforms.
    const source=m,compile=source.onBeforeCompile,cacheKey=source.customProgramCacheKey();
    if(offered&&offered.owned!==true){m=source.clone();ownM.add(m);}
@@ -77,9 +77,9 @@ export const createWelderProps=Object.freeze(({profile='T1',design=PORT_DESIGN,m
     shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nattribute float weldWork;\nattribute float weldRoof;\nvarying float vWeldWork;\nvarying float vWeldRoof;\nvarying vec3 vWeldPosition;')
      .replace('#include <begin_vertex>','#include <begin_vertex>\nvWeldWork = weldWork;\nvWeldRoof = weldRoof;\nvWeldPosition = position;');
     shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nuniform float hpWeldNight;\nuniform float hpWeldArc;\nuniform vec3 hpWeldTip;\nvarying float vWeldWork;\nvarying float vWeldRoof;\nvarying vec3 vWeldPosition;')
-     .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\nfloat weldPool = 1.0 - smoothstep(0.03, 0.3, distance(vWeldPosition, hpWeldTip));\ntotalEmissiveRadiance += vWeldWork * vec3(1.0, 0.65, 0.32) * (0.2 * hpWeldNight + weldPool * hpWeldArc * (0.06 + 0.22 * hpWeldNight));\ntotalEmissiveRadiance += vWeldRoof * hpWeldNight * vec3(0.003, 0.006, 0.006);');
+     .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\nfloat weldPool = 1.0 - smoothstep(0.03, 0.3, distance(vWeldPosition, hpWeldTip));\ntotalEmissiveRadiance += vWeldWork * vec3(0.34, 0.43, 0.5) * (0.04 + 0.16 * hpWeldNight);\ntotalEmissiveRadiance += vWeldWork * vec3(1.0, 0.65, 0.32) * weldPool * hpWeldArc * (0.06 + 0.22 * hpWeldNight);\ntotalEmissiveRadiance += vWeldRoof * hpWeldNight * vec3(0.003, 0.006, 0.006);');
    };
-   m.customProgramCacheKey=()=>cacheKey+':welder-worklight-v2';
+   m.customProgramCacheKey=()=>cacheKey+':welder-worklight-v3';
   }
   const mesh=new THREE.Mesh(g,m);mesh.name=kind;root.add(mesh);
  }
