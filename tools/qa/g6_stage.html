@@ -12,13 +12,11 @@
   #stage { background:var(--bg); }
   .g6-qa-scene { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; opacity:.12; }
   .g6-musician-stage { position:relative; z-index:1; }
+  /* The musician has its own illustration. Keep QA box actors out of its HUD. */
+  [data-service-job="nghe_si"] .g6-qa-scene { visibility:hidden; }
   .g6-qa-meter-track { display:block; height:8px; background:var(--fill-quiet); border:2px solid var(--ink-2); border-radius:5px; }
   .g6-qa-meter-fill { display:block; height:100%; width:var(--g6-qa-fill); background:var(--teal); border-radius:5px; }
-  @media (min-width:961px) and (min-height:501px) {
-    .g6-quality { display:flex; flex-direction:column; align-items:flex-end; gap:8px; background:transparent; padding:0; }
-    .g6-quality .g6-qa-meter-track { height:150px; width:12px; display:flex; align-items:flex-end; }
-    .g6-quality .g6-qa-meter-fill { width:100%; height:var(--g6-qa-fill); }
-  }
+  .g6-quality { display:flex; flex-direction:column; gap:4px; }
   .g6-qa-error { padding:24px; font:16px var(--font-ui); color:var(--alert); }
   .g6-qa-hold-probe { position:fixed; right:12px; bottom:78px; z-index:8; }
 </style>
@@ -67,8 +65,10 @@ function createKitDouble({ doc = document, tables: _tables } = {}) {
       el.replaceChildren();
       const label = doc.createElement('span'); label.textContent = `Ước tính ${props.quality.toFixed(2)}`;
       const track = doc.createElement('span'), fill = doc.createElement('span'); track.className = 'g6-qa-meter-track'; fill.className = 'g6-qa-meter-fill';
-      fill.style.setProperty('--g6-qa-fill', `${100 * Math.max(0, Math.min(1, (props.quality - props.min) / (props.max - props.min)))}%`);
-      track.append(fill); el.append(track, label); el.setAttribute('role', 'progressbar'); el.setAttribute('aria-label', 'Chất lượng ước tính'); el.setAttribute('aria-valuemin', props.min); el.setAttribute('aria-valuemax', props.max); el.setAttribute('aria-valuenow', props.quality);
+      // Display the amount of quality, including the minimum attainable grade.
+      // min/max in the injected model remain the unchanged scoring endpoints.
+      fill.style.setProperty('--g6-qa-fill', `${100 * Math.max(0, Math.min(1, props.quality / props.max))}%`);
+      track.append(fill); el.append(track, label); el.setAttribute('role', 'progressbar'); el.setAttribute('aria-label', 'Chất lượng ước tính'); el.setAttribute('aria-valuemin', '0'); el.setAttribute('aria-valuemax', props.max); el.setAttribute('aria-valuenow', props.quality);
     }
   }
   const render = Object.fromEntries(['MiniGameFrame', 'ShiftTimer', 'QualityMeter'].map(name => [name, props => {

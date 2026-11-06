@@ -15,7 +15,7 @@
 .g6-action { min-height:56px; min-width:120px; background:var(--teal); color:var(--on-accent); font-size:16px; }
 .g6-action:focus-visible, .g6-secondary:focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
 .g6-secondary:disabled, .g6-action:disabled { cursor:default; opacity:.75; border-style:dashed; }
-.g6-feedback { position:absolute; left:50%; top:112px; transform:translateX(-50%); display:flex; align-items:center; gap:8px; padding:6px 16px; border-radius:18px; background:var(--glass-solid); color:var(--ink); z-index:3; }
+.g6-feedback { position:absolute; left:50%; top:72px; transform:translateX(-50%); display:flex; align-items:center; gap:8px; padding:6px 16px; border-radius:18px; background:var(--glass-solid); color:var(--ink); z-index:3; }
 .g6-feedback:has(.g6-feedback-word:empty) { display:none; }
 .g6-feedback-word { font:800 24px var(--font-display); }
 .g6-feedback-shape { position:relative; display:inline-block; width:18px; height:18px; border:3px solid currentColor; border-radius:50%; color:var(--g6-feedback-color, var(--ink)); }
@@ -31,9 +31,40 @@
 .g6-feedback-shape[data-shape="dash"] { height:0; border-width:3px 0 0; border-radius:0; }
 .g6-feedback-shape[data-shape="stamp"] { border-style:double; border-width:5px; }
 .g6-musician-stage { height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; }
+.g6-musician-stage > :not(.g6-musician-figure) { flex-shrink:0; }
 .g6-provisional { margin:0; font-size:13px; color:var(--ink-2); }
-.g6-musician-figure { position:relative; flex-shrink:0; width:52px; height:70px; border-radius:50% 50% 12px 12px; background:var(--teal); border:4px solid var(--ink); }
-.g6-musician-figure::after { content:""; position:absolute; left:16px; top:32px; width:54px; height:24px; border-radius:50%; background:var(--sun); border:3px solid var(--ink); transform:rotate(-24deg); }
+.g6-musician-figure { width:min(100%,300px); flex:0 1 216px; min-height:100px; display:flex; justify-content:center; }
+.g6-musician-figure svg { display:block; width:100%; height:100%; overflow:visible; fill:none; stroke:#2A1B17; stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; }
+.g6-art-ground { fill:var(--fill-quiet); stroke:none; }
+.g6-art-skin { fill:#E7AE80; }
+.g6-art-hair, .g6-art-sound-hole { fill:#382923; }
+.g6-art-shirt { fill:#1B7A80; }
+.g6-art-trousers { fill:#314651; }
+.g6-art-shoes { fill:#382923; stroke:var(--ink); }
+.g6-art-scarf { fill:#CF5E46; }
+.g6-art-strap { stroke:#573B2C; stroke-width:6; }
+.g6-art-wood { fill:#E5AB53; }
+.g6-art-neck { fill:#8C5737; }
+.g6-art-sound-rim { fill:#F7D694; }
+.g6-art-wood-grain { stroke:#A36C34; stroke-width:1.5; }
+.g6-art-fret { stroke:#F7D694; stroke-width:1; }
+.g6-art-strings { stroke:#FFF0CD; stroke-width:1; }
+.g6-art-bridge { stroke:#573B2C; stroke-width:5; }
+.g6-art-detail { stroke-width:1.8; }
+.g6-musician-body { transform-origin:145px 200px; }
+.g6-musician-head { transform-origin:140px 65px; }
+.g6-musician-arm-left { transform-origin:158px 80px; }
+.g6-musician-arm-right { transform-origin:118px 82px; }
+.g6-musician-body, .g6-musician-head, .g6-musician-arm-left, .g6-musician-arm-right { transition:transform 120ms ease-out; }
+.g6-musician-figure[data-pose="left"] .g6-musician-body { transform:rotate(-3deg); }
+.g6-musician-figure[data-pose="left"] .g6-musician-head { transform:rotate(-6deg); }
+.g6-musician-figure[data-pose="left"] .g6-musician-arm-left { transform:rotate(-7deg); }
+.g6-musician-figure[data-pose="left"] .g6-musician-arm-right { transform:rotate(-12deg); }
+.g6-musician-figure[data-pose="right"] .g6-musician-body { transform:rotate(3deg); }
+.g6-musician-figure[data-pose="right"] .g6-musician-head { transform:rotate(5deg); }
+.g6-musician-figure[data-pose="right"] .g6-musician-arm-left { transform:rotate(4deg); }
+.g6-musician-figure[data-pose="right"] .g6-musician-arm-right { transform:rotate(13deg); }
+.g6-service-frame[data-motion="reduced"] .g6-musician-figure :is(.g6-musician-body, .g6-musician-head, .g6-musician-arm-left, .g6-musician-arm-right) { transform:none; }
 .g6-instruction { font-weight:700; margin:0; text-align:center; }
 .g6-tolerances { font-size:13px; margin:0; padding:4px 12px; border-radius:14px; text-align:center; color:var(--ink-2); background:var(--glass-solid); border:1px solid var(--line); }
 .g6-rhythm-lanes { display:flex; flex-direction:column; gap:8px; width:100%; max-width:620px; }
@@ -59,9 +90,8 @@
   .g6-footer { left:12px; right:12px; bottom:max(16px, env(safe-area-inset-bottom)); }
   .g6-settings > .g6-secondary { padding:8px; font-size:12px; }
   .g6-feedback { top:112px; width:max-content; max-width:calc(100% - 48px); }
-  .g6-musician-stage { gap:14px; }
+  .g6-musician-stage { gap:8px; }
   .g6-controls > .g6-action { flex:1; min-width:0; }
-  .g6-musician-figure { height:110px; }
 }
 @media (max-height:500px) and (orientation:landscape) {
   .g6-service-frame { min-height:320px; }
@@ -83,4 +113,10 @@
   .g6-provisional { font-size:11px; }
   .g6-controls > .g6-action { min-height:48px; }
 }
-@media (prefers-reduced-motion:reduce) { .g6-service-frame * { animation:none !important; transition:none !important; } }
+@media (prefers-reduced-motion:reduce) {
+  .g6-service-frame * { animation:none !important; transition:none !important; }
+  .g6-service-frame .g6-musician-figure :is(.g6-musician-body, .g6-musician-head, .g6-musician-arm-left, .g6-musician-arm-right) { transform:none; }
+}
+@media (min-width:961px) and (min-height:600px) {
+  .g6-musician-figure { min-height:160px; }
+}
