@@ -25,7 +25,7 @@ export const mountFoodRecipe=Object.freeze((input,jobId)=>{
   if(!root?.addEventListener||task?.jobId!==jobId||!catalog?.byFood||!presentation?.setState||typeof clock?.now!=='function'||typeof emit!=='function'||!Array.isArray(task.params?.operations)||!task.params.limits||!task.params.eventSchemas||!task.params.orderMeta||!task.params.economy?.quality||!Array.isArray(task.orders)||!Array.isArray(task.cues))return Object.freeze({ok:false,code:'food_mount_ports_required'});
   const doc=root.ownerDocument,win=doc?.defaultView,ops=task.params.operations,cues=new Map(task.cues.map(c=>[c.id,c])),byId=new Map(ops.map(o=>[o.cueId,o])),limits=task.params.limits;
   const releaseCss=leaseCss(doc,jobId);
-  const oldTab=root.tabIndex,oldFocus=doc?.activeElement,listeners=[],events=[],handles=new Set(),downKeys=new Map();
+  const oldTab=root.tabIndex,oldFocus=doc?.activeElement,listeners=[],events=[],handles=new Set(),downKeys=new Map(),pendingCancels=new Map();
   let dead=false,disposing=false,painting=false,now=-Infinity,station=null,phin=0,selected=null,pointer=null,heldKeys=null,handle=null,servingOrder=null,lastOrderId=null,feedback=null,feedbackId=0,lastReplay={quality:task.params.economy.quality.min,orders:[],beats:[]};
   const stateByOrder=new Map(task.orders.map(o=>[o.id,{index:0,held:null,flipped:false}]));
   const a11y=()=>({leftHanded:root.dataset?.foodLeftHanded==='true',tapToHold:root.dataset?.foodTapToHold==='true',reducedMotion:root.dataset?.foodReducedMotion==='true'||win?.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches===true});
@@ -124,8 +124,14 @@ export const mountFoodRecipe=Object.freeze((input,jobId)=>{
   }
   function cancelHold(hold){
     if(!hold)return true;const op=byId.get(hold.cueId),s=stateByOrder.get(op?.orderId);
-    return op?.mode==='hold'&&s?.held?canonical(op,op.kind+'_cancel'):true;
+    if(op?.mode!=='hold'||s?.held!==hold.cueId){pendingCancels.delete(hold.cueId);return true;}
+    const accepted=canonical(op,op.kind+'_cancel');
+    // A switch may follow a start inside the minimum event gap. Keep its
+    // cancellation until a real input/update can record it, after UI refs clear.
+    if(accepted)pendingCancels.delete(hold.cueId);else pendingCancels.set(hold.cueId,hold);
+    return accepted;
   }
+  function retryCancels(){for(const hold of [...pendingCancels.values()])cancelHold(hold);}
   function cancel(){const a=pointer,b=heldKeys;pointer=null;heldKeys=null;downKeys.clear();cancelHold(a);if(b?.cueId!==a?.cueId)cancelHold(b);paint(clock.now());}
   const valueAt=(op,x)=>{
     if(op.metric==='ratio')return Math.max(0,Math.min(1,x));
@@ -166,7 +172,7 @@ export const mountFoodRecipe=Object.freeze((input,jobId)=>{
     }
   }
   function intent(e){
-    if(dead||disposing)return;const v=e.detail;if(!exact(v)||typeof v.kind!=='string')return;
+    if(dead||disposing)return;retryCancels();const v=e.detail;if(!exact(v)||typeof v.kind!=='string')return;
     if(v.kind==='leave'){cancel();onExit?.();return;}
     if(v.kind==='tabs'){
       cancel();feedback=null;if(jobId==='ca_phe'&&Number.isInteger(v.value)&&v.value>=0&&v.value<limits.phins)phin=v.value;
@@ -187,6 +193,7 @@ export const mountFoodRecipe=Object.freeze((input,jobId)=>{
   }
   function keyboard(e,up=false){
     if(dead||e.isComposing||e.ctrlKey||e.altKey||e.metaKey||['INPUT','TEXTAREA','SELECT'].includes(e.target?.tagName))return;
+    retryCancels();
     const key=e.code||e.key;
     if(up){const hold=downKeys.get(key);downKeys.delete(key);if(!hold)return;
       if(a11y().tapToHold)return;
@@ -226,6 +233,7 @@ export const mountFoodRecipe=Object.freeze((input,jobId)=>{
   function paint(at){
     if(dead||painting||!finite(at))return;painting=true;
     try{
+      retryCancels();
       selected=choose();const op=selected,c=op?cues.get(op.cueId):null,meta=op?task.params.orderMeta[op.orderId]:null,s=stateByOrder.get(op?.orderId??lastOrderId);
       const waitReady=op?.kind==='rest'?at-completed.get(op.afterCueId)>=limits.restMs:op?.kind==='collect'?at-completed.get(op.afterCueId)+limits.minActionGapMs>=op.dropCount*(s.drip??limits.dripTargetMs):true;
       const active=!!op&&at>=c.visibleAtMs+limits.minReactionMs&&at<=task.durationS*1000&&waitReady,held=!!s?.held,accessibility=a11y();
@@ -265,7 +273,7 @@ export const mountFoodRecipe=Object.freeze((input,jobId)=>{
   listen(doc,'visibilitychange',()=>{if(doc.hidden)cancel();});
   root.tabIndex=oldTab>=0?oldTab:0;root.focus?.();paint(clock.now());
   return Object.freeze({ok:true,update(atMs){if(dead||!finite(atMs)||atMs<now)return;now=atMs;paint(atMs);try{presentation.update?.(atMs);}catch{ /* visual failure is independent of evidence */ }},
-    dispose(){if(dead||disposing)return;disposing=true;cancel();for(const off of listeners)off();for(const h of handles)presentation.removeServing?.(h);handles.clear();pointer=null;heldKeys=null;downKeys.clear();dead=true;presentation.dispose?.();releaseCss();root.tabIndex=oldTab;if(oldFocus?.focus&&(!doc?.activeElement||doc.activeElement===root||root.contains?.(doc.activeElement)))oldFocus.focus();}
+    dispose(){if(dead||disposing)return;disposing=true;cancel();for(const off of listeners)off();for(const h of handles)presentation.removeServing?.(h);handles.clear();pointer=null;heldKeys=null;downKeys.clear();pendingCancels.clear();dead=true;presentation.dispose?.();releaseCss();root.tabIndex=oldTab;if(oldFocus?.focus&&(!doc?.activeElement||doc.activeElement===root||root.contains?.(doc.activeElement)))oldFocus.focus();}
   });
 });
 export const mountNemCuaBe=Object.freeze(input=>mountFoodRecipe(input,'nem_cua_be'));
