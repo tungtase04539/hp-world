@@ -45,11 +45,14 @@ function mount(c={}){
  m.update({gameHour:c.hour??12,reducedMotion:!!c.reduced});resize();return snapshot();
 }
 function snapshot(){
- draw();const s=m?.snapshot(),work=host.querySelector('.pc-weld-work');return {phase:s?.simulation.state.phase,index:s?.simulation.state.seamIndex,heat:s?.simulation.state.heat,
+ draw();const s=m?.snapshot(),work=host.querySelector('.pc-weld-work'),gl=renderer?.getContext(),debug=gl?.getExtension('WEBGL_debug_renderer_info'),
+  gpu=gl?(debug?gl.getParameter(debug.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER)):null;
+ return {phase:s?.simulation.state.phase,index:s?.simulation.state.seamIndex,heat:s?.simulation.state.heat,
   flags:s?.simulation.state.flags,held:s?.recorder.held,events:s?.recorder.events.length,bytes:s?.recorder.bytes,scene:s?.scene,
   seamKind:task?.seams[s?.simulation.state.seamIndex]?.kind,
   camera:camera?{...cameraView,position:camera.position.toArray(),aspect:camera.aspect,fov:camera.fov}:null,
-  renderer:renderer?{calls:renderer.info.render.calls,tris:renderer.info.render.triangles,width:renderer.domElement.width,height:renderer.domElement.height,pixelRatio:renderer.getPixelRatio(),antialias:renderer.getContext().getContextAttributes().antialias}:null,
+  renderer:renderer?{calls:renderer.info.render.calls,tris:renderer.info.render.triangles,width:renderer.domElement.width,height:renderer.domElement.height,pixelRatio:renderer.getPixelRatio(),antialias:gl.getContextAttributes().antialias,
+   gpu,hardware:!!debug&&!/swiftshader|llvmpipe|softpipe|software|microsoft basic render/i.test(gpu)}:null,
   css:document.querySelectorAll('link[data-port-css]').length,life:structuredClone(life),
   buttons:[...host.querySelectorAll('button')].filter(e=>!e.hidden&&getComputedStyle(e).display!=='none').map(e=>{const b=e.getBoundingClientRect();return {text:e.textContent,w:b.width,h:b.height};}),
   work:work?(()=>{const b=work.getBoundingClientRect(),tip=host.querySelector('.pc-weld-tip'),finger=host.querySelector('.pc-weld-finger');return {x:b.x,y:b.y,w:b.width,h:b.height,fingerVisible:!finger.hidden,clearancePx:parseFloat(finger.style.top)-parseFloat(tip.style.top)};})():null};
@@ -94,5 +97,5 @@ window.g3eTest={mount,snapshot,setTime,drive,baseline,pointer,coords,resize,disp
  disabled(){const before=document.querySelectorAll('*').length,off=mountWelder({enabled:false});off.update();off.resize();off.dispose();return {before,after:document.querySelectorAll('*').length};},
  shutdown(){dispose();renderer?.dispose();renderer?.forceContextLoss();renderer=null;window.removeEventListener('resize',resize);}};
 window.addEventListener('resize',resize);
-const params=new URLSearchParams(location.search);if(params.has('case'))await baseline(params.get('case'));
+const params=new URLSearchParams(location.search);if(params.has('case'))await baseline(params.get('case'),params.has('hour')?{hour:+params.get('hour')}:{});
 </script></html>

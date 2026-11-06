@@ -97,7 +97,14 @@ test('G3e warm work fill is local to each rig and borrowed material hooks surviv
  assert.deepEqual(sa.uniforms.hpWeldTip.value.toArray(),Object.values(weldPoint(task,0,0)));
  const mask=a.root.getObjectByName('rig').geometry.getAttribute('weldWork');
  assert.ok(mask.array.some(v=>v===0));assert.ok(mask.array.some(v=>v>0));
- const geometry=a.root.getObjectByName('rig').geometry,roof=geometry.getAttribute('weldRoof'),normal=geometry.getAttribute('normal'),position=geometry.getAttribute('position');
+ const geometry=a.root.getObjectByName('rig').geometry,roof=geometry.getAttribute('weldRoof'),plate=geometry.getAttribute('weldPlate'),normal=geometry.getAttribute('normal'),position=geometry.getAttribute('position');
+ assert.equal(plate.count,mask.count);let couponVertices=0;
+ for(let i=0;i<plate.count;i++){
+  const y=position.getY(i);
+  if(y>1.899&&y<1.913&&mask.getX(i)){couponVertices++;assert.equal(plate.getX(i),1,'coupon underside and bevel share the grain');}
+  if(y>2.21)assert.equal(plate.getX(i),0,'steel grain must not tint the canopy');
+ }
+ assert.ok(couponVertices>0);
  assert.equal(roof.count,mask.count);let underside=0;
  for(let i=0;i<roof.count;i++)if(roof.getX(i)){
   underside++;assert.equal(mask.getX(i),0,'cool fill must not tint work surfaces');
@@ -174,20 +181,27 @@ test('G3e overhead overview shows coupon edges with 50–70 percent coverage and
    for(const [w,h]of [[390,844],[1280,720],[366,738],[1256,614]]){
     m.resize({width:w,height:h});
     const {position,target}=views.at(-1).override;
-    assert.ok(new THREE.Vector3().fromArray(target).distanceTo(new THREE.Vector3(0,1.9,0))<1e-9);
+    const portrait=w<h;
+    assert.ok(new THREE.Vector3().fromArray(target).distanceTo(new THREE.Vector3(0,portrait?1.85:1.9,0))<1e-9);
     const camera=new THREE.PerspectiveCamera(40,w/h,.05,50);camera.position.fromArray(position);camera.lookAt(...target);camera.updateMatrixWorld();
-    const ray=new THREE.Raycaster(),grid=40;let roof=0,coupon=0,support=0;
+    const ray=new THREE.Raycaster(),grid=40;let roof=0,coupon=0,support=0,bench=0,lowerRig=0;
     for(let y=0;y<grid;y++)for(let x=0;x<grid;x++){
      ray.setFromCamera(new THREE.Vector2((x+.5)/grid*2-1,1-(y+.5)/grid*2),camera);
      const hit=ray.intersectObject(scene,true)[0];if(!hit||hit.object.name!=='rig')continue;
      if(hit.point.y>2.21&&hit.point.y<2.29)roof++;
      if(Math.abs(hit.point.y-1.9)<.004)coupon++;
      else if(Math.abs(hit.point.z+.42)<.031&&hit.point.y>1.83&&hit.point.y<1.91)support++;
+     if(y>=grid*2/3&&hit.point.y<1.3){lowerRig++;if(Math.abs(hit.point.y-.85)<.005)bench++;}
     }
     assert.ok(roof/(grid*grid)<.25,`${w}x${h}: canopy ${roof/(grid*grid)}`);
     assert.ok(coupon/(grid*grid)>=.5,`${w}x${h}: coupon too small ${coupon/(grid*grid)}`);
     assert.ok(coupon/(grid*grid)<=.7,`${w}x${h}: coupon fills the frame ${coupon/(grid*grid)}`);
     assert.ok(support/(grid*grid)>.03,`${w}x${h}: rig support hidden ${support/(grid*grid)}`);
+    if(portrait){
+     assert.ok(coupon/(grid*grid)>=.55&&coupon/(grid*grid)<=.6,`${w}x${h}: portrait coupon ${coupon/(grid*grid)}`);
+     assert.ok(bench/(grid*grid)>.003,`${w}x${h}: bench hidden in the lower third`);
+     assert.ok(lowerRig/(grid*grid)>.03,`${w}x${h}: rig hidden in the lower third`);
+    }
     // Probe both sides of the real perimeter, inside the view: a smaller area
     // alone can still leave every coupon edge clipped or hidden by other props.
     const visible=p=>{
