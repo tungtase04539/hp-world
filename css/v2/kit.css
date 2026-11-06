@@ -180,3 +180,6 @@
 .v2k-daily-cap-strip .v2k-chips, .v2k-daily-cap-strip .v2k-detail { margin-top:8px; }
 
 .v2k-rank-badge { display:inline-flex; align-items:center; width:auto; max-width:100%; vertical-align:middle; }
+.u3-button-quiet.v2k-button { border:1px solid var(--line); background:var(--fill-quiet); }
+.v2k-button[aria-pressed="true"] { outline-color:var(--ink); background:var(--fill-quiet); font-weight:700; }
+.v2k-flash { display:inline-block; margin-inline-start:6px; font-weight:700; }
