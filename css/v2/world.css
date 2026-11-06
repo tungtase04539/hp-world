@@ -1,0 +1,13 @@
+/* Loaded only by explicit startWorldV2. All controls remain usable at 44px. */
+.v2-event-toast,.v2-world-panel{color:var(--ink,#243233);background:var(--glass,rgba(255,246,230,.97));border:1px solid var(--line,#c8ccc5);box-shadow:var(--shadow-2,0 6px 24px #0003);font-family:var(--font-ui,"Be Vietnam Pro",sans-serif);z-index:48}
+.v2-event-toast{position:fixed;top:calc(env(safe-area-inset-top,0px) + 76px);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;min-height:56px;width:max-content;max-width:min(420px,calc(100vw - 24px));padding:6px 8px;border-radius:var(--radius-card,12px);pointer-events:auto}
+.v2-event-toast>svg{color:var(--teal,#1b7a80);width:36px;height:36px;padding:7px;background:var(--teal-soft,#d9ebe3);border-radius:50%;flex-shrink:0}
+.v2-event-toast>div{display:flex;flex-direction:column;min-width:0}.v2-event-toast strong{font-size:15px;line-height:20px}.v2-event-toast span{font-size:14px;line-height:20px;color:var(--ink-2,#52615d)}
+.v2-event-toast button,.v2-world-panel button{min-width:44px;min-height:44px;border:1px solid var(--line,#acb9ad);border-radius:var(--radius-key,8px);padding:8px 12px;color:inherit;background:var(--fill-quiet,#e3e9df);font:inherit;cursor:pointer;flex-shrink:0}
+.v2-world-panel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 160px);overflow:auto;border-radius:var(--radius-card,12px);padding:16px;z-index:64;box-sizing:border-box}
+.v2-world-panel h2{font-size:18px;margin:0 0 12px}.v2-world-panel p{font-size:14px;line-height:1.5;margin:8px 0}.v2-world-panel button{display:block;width:100%;margin:8px 0}.v2-world-panel button:disabled{opacity:.65;cursor:default}.v2-world-panel button:focus-visible,.v2-event-toast button:focus-visible{outline:3px solid var(--teal,#1b7a80);outline-offset:2px}
+.v2-world-panel .v2-world-error{color:var(--ink-2,#52615d)}
+/* map2 owns the layer controls; its public registration adds our two rows. */
+#map2Layers .map2LayerChip{min-width:44px;min-height:44px}
+@media(max-width:480px){.v2-event-toast{left:12px;right:12px;transform:none;width:auto;gap:6px}.v2-event-toast button{max-width:92px;white-space:normal}.v2-world-panel{max-height:calc(100dvh - 120px)}}
+@media(prefers-reduced-motion:reduce){.v2-event-toast,.v2-world-panel{animation:none;transition:none}}
