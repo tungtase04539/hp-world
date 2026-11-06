@@ -1,4 +1,8 @@
-# G9FU — bàn giao T3 trên GPU thật (G9FUFUFUFU)
+# G9FU — bàn giao T3 trên GPU thật (G9FUFUFUFUFUFU)
+
+G9FUFUFUFUFUFU, 2026-11-06, base hộp `51a0aac`: đã chạy chính đoạn INPUTS dưới đây qua `node tools/qa/gpulock.mjs run --gpu dgpu --`; exit1 vì thiếu `assets/lechan.glb`. Kiểm kê cũng xác nhận thiếu bản lite, herokit fixture và cả ba đường thiết bị GPU. Driver bốn ảnh và diag chưa chạy, không có ảnh GPU mới; `hardwareProof=false`, STATUS PARTIAL. Log/preflight/syntax driver ở `/work/evidence/G9FUFUFUFUFUFU/gpu/`.
+
+Không có đường chạy host từ hộp. `summary.phone.host` hiện là `NOT_RUN`, `source: 'not-run'`, `executed: false`; kết quả reviewer trước đó được giữ trong bản summary lịch sử ở `previousRecord.summary`. Chỉ lượt thực sự chạy trên host mới được ghi `source: 'host-run'` bằng recorder PHONE bên dưới. Lượt Chromium156 trong hộp đạt4/4, được ghi riêng `phone.source: 'box-run'`. Đã chụp/xem lại `candidate/phone/960x720-vi-day-populated.png`: nút Thu tiền ở két0đ dùng viền `--line`, không glow trên desktop (>600px). Cả28PNG390px giống nguyên byte baseline; chi tiết `docs/G9FUFUFUFUFUFU_REPORT.md`.
 
 G9FUFUFUFUFU, 2026-11-06, base `46496108`: preflight hộp vẫn thiếu GPU, hai GLB Lê Chân và herokit fixture; T3/diag giữ PARTIAL và `hardwareProof=false`. `summary.phone.host` ghi kết quả **reviewer báo từ host**: 4/4 test, contrast min ngày 5,231 / đêm 5,616, shell 24 frame; không nhận lượt Chromium Linux trong hộp là lượt host. Runner nay thêm một PNG populated 960×720 sau journey mở 4 ô, với 8 card (két + 3 xe + 4 loại mua), kiểm bounds/chrome cố định, chỉ `#phoneScreen` cuộn và nút mua cuối chạm được. Bằng chứng lượt này ở `/work/evidence/G9FUFUFUFUFU/`.
 

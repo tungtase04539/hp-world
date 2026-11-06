@@ -7,8 +7,8 @@
     "js/device.js": "30d2824490222e8a17e37357132a77090b31fc12fce3dbcc2854cc8e7763c4db",
     "js/shared/economy.js": "bcec9389fabafdfaa86568518821ebd1a04c3c55abb393ac41a747e536e45fe4"
   },
-  "job": "G9FUFUFUFUFU",
-  "recordedAt": "2026-11-06T00:54:59.537Z",
+  "job": "G9FUFUFUFUFUFU",
+  "recordedAt": "2026-11-06T01:08:54.582307+00:00",
   "status": "PARTIAL",
   "gpu": {
     "status": "PARTIAL",
@@ -38,12 +38,15 @@
     "hostCommands": "docs/G9FU_GPU.md",
     "driverSyntax": "PASS",
     "visualReview": null,
-    "preflight": "/work/evidence/G9FUFUFUFUFU/environment.json",
-    "syntaxEvidence": "/work/evidence/G9FUFUFUFUFU/docs/syntax.json"
+    "preflight": "/work/evidence/G9FUFUFUFUFUFU/gpu/preflight-result.json",
+    "syntaxEvidence": "/work/evidence/G9FUFUFUFUFUFU/gpu/syntax.json",
+    "preflightCommand": "node tools/qa/gpulock.mjs run --gpu dgpu -- node /work/evidence/G9FUFUFUFUFUFU/gpu/host-inputs.mjs",
+    "preflightExitCode": 1,
+    "preflightLog": "/work/evidence/G9FUFUFUFUFUFU/gpu/preflight.log"
   },
   "phone": {
     "status": "PASS",
-    "command": "CHROME_PATH=/usr/bin/chromium G9_PHONE_OUT=/work/evidence/G9FUFUFUFUFU/final/phone node --test --test-reporter=tap tests/v2/g9_phone.test.mjs",
+    "command": "CHROME_PATH=/usr/bin/chromium G9_PHONE_OUT=/work/evidence/G9FUFUFUFUFUFU/candidate/phone node --test --test-reporter=tap tests/v2/g9_phone.test.mjs",
     "browser": "156.0.8078.73",
     "chromePath": "/usr/bin/chromium",
     "tests": {
@@ -76,7 +79,7 @@
         "pageErrors": 0,
         "consoleErrors": 0,
         "failedRequests": 0,
-        "screenshot": "/work/evidence/G9FUFUFUFUFU/final/phone/390-vi-day.png"
+        "screenshot": "/work/evidence/G9FUFUFUFUFUFU/candidate/phone/390-vi-day.png"
       },
       {
         "name": "390-vi-night",
@@ -99,7 +102,7 @@
         "pageErrors": 0,
         "consoleErrors": 0,
         "failedRequests": 0,
-        "screenshot": "/work/evidence/G9FUFUFUFUFU/final/phone/390-vi-night.png"
+        "screenshot": "/work/evidence/G9FUFUFUFUFUFU/candidate/phone/390-vi-night.png"
       },
       {
         "name": "390-en-day",
@@ -122,7 +125,7 @@
         "pageErrors": 0,
         "consoleErrors": 0,
         "failedRequests": 0,
-        "screenshot": "/work/evidence/G9FUFUFUFUFU/final/phone/390-en-day.png"
+        "screenshot": "/work/evidence/G9FUFUFUFUFUFU/candidate/phone/390-en-day.png"
       },
       {
         "name": "390-en-night",
@@ -145,7 +148,7 @@
         "pageErrors": 0,
         "consoleErrors": 0,
         "failedRequests": 0,
-        "screenshot": "/work/evidence/G9FUFUFUFUFU/final/phone/390-en-night.png"
+        "screenshot": "/work/evidence/G9FUFUFUFUFUFU/candidate/phone/390-en-night.png"
       },
       {
         "name": "960-vi-day",
@@ -168,7 +171,7 @@
         "pageErrors": 0,
         "consoleErrors": 0,
         "failedRequests": 0,
-        "screenshot": "/work/evidence/G9FUFUFUFUFU/final/phone/960-vi-day.png"
+        "screenshot": "/work/evidence/G9FUFUFUFUFUFU/candidate/phone/960-vi-day.png"
       },
       {
         "name": "960-vi-night",
@@ -191,7 +194,7 @@
         "pageErrors": 0,
         "consoleErrors": 0,
         "failedRequests": 0,
-        "screenshot": "/work/evidence/G9FUFUFUFUFU/final/phone/960-vi-night.png"
+        "screenshot": "/work/evidence/G9FUFUFUFUFUFU/candidate/phone/960-vi-night.png"
       },
       {
         "name": "960-en-day",
@@ -214,7 +217,7 @@
         "pageErrors": 0,
         "consoleErrors": 0,
         "failedRequests": 0,
-        "screenshot": "/work/evidence/G9FUFUFUFUFU/final/phone/960-en-day.png"
+        "screenshot": "/work/evidence/G9FUFUFUFUFUFU/candidate/phone/960-en-day.png"
       },
       {
         "name": "960-en-night",
@@ -237,11 +240,11 @@
         "pageErrors": 0,
         "consoleErrors": 0,
         "failedRequests": 0,
-        "screenshot": "/work/evidence/G9FUFUFUFUFU/final/phone/960-en-night.png"
+        "screenshot": "/work/evidence/G9FUFUFUFUFUFU/candidate/phone/960-en-night.png"
       }
     ],
-    "evidence": "/work/evidence/G9FUFUFUFUFU/final/phone/summary.json",
-    "log": "/work/evidence/G9FUFUFUFUFU/final/phone-test.tap",
+    "evidence": "/work/evidence/G9FUFUFUFUFUFU/candidate/phone/summary.json",
+    "log": "/work/evidence/G9FUFUFUFUFUFU/candidate/phone-test.tap",
     "scope": "Isolated production Fleet app/CSS with real local SoloStore, wallet and fleet reducer; DOM-only, no world or online claim.",
     "environment": "hp-box (DOM-only)",
     "exitCode": 0,
@@ -260,7 +263,7 @@
       },
       "errors": 0,
       "failedRequests": 0,
-      "evidence": "/work/evidence/G9FUFUFUFUFU/final/phone/summary.json"
+      "evidence": "/work/evidence/G9FUFUFUFUFUFU/candidate/phone/summary.json"
     },
     "populatedDesktop": {
       "name": "960x720-vi-day-populated",
@@ -395,60 +398,62 @@
           "height": 720
         }
       },
-      "screenshot": "/work/evidence/G9FUFUFUFUFU/final/phone/960x720-vi-day-populated.png",
+      "screenshot": "/work/evidence/G9FUFUFUFUFUFU/candidate/phone/960x720-vi-day-populated.png",
       "visualReview": {
         "inspected": true,
         "phoneBoundsVisible": true,
-        "reviewedAt": "2026-11-06T00:54:59.543Z"
+        "disabledCollectNeutralBorder": true,
+        "disabledCollectGlow": false,
+        "reviewedAt": "2026-11-06T01:08:54.582307+00:00"
       }
     },
     "byteParity": {
       "status": "PASS",
       "frames390": 28,
-      "allExistingFrames": 32,
-      "evidence": "/work/evidence/G9FUFUFUFUFU/390-byte-parity.json",
-      "initialCaptureComparison": "/work/evidence/G9FUFUFUFUFU/390-byte-parity-first.json"
+      "identical390": 28,
+      "allFrames": 33,
+      "allIdentical": 28,
+      "changedDesktopFrames": [
+        "960-en-day.png",
+        "960-en-night.png",
+        "960-vi-day.png",
+        "960-vi-night.png",
+        "960x720-vi-day-populated.png"
+      ],
+      "evidence": "/work/evidence/G9FUFUFUFUFUFU/390-byte-parity.json"
     },
     "host": {
-      "status": "PASS",
-      "source": "reviewer-reported",
+      "status": "NOT_RUN",
+      "source": "not-run",
       "environment": "host",
-      "executed": true,
-      "executedBy": "reviewer",
+      "executed": false,
       "executedInThisRun": false,
       "command": "CHROME_PATH=<host chrome> G9_PHONE_OUT=<dir> node --test tests/v2/g9_phone.test.mjs",
-      "tests": {
-        "pass": 4,
-        "fail": 0,
-        "skip": 0
-      },
-      "minContrast": {
-        "day": 5.231,
-        "night": 5.616
-      },
-      "shell": {
-        "frames": 24
-      },
+      "tests": null,
       "chromePath": null,
       "browser": null,
       "rawEvidence": null,
-      "provenance": "Reviewer result supplied in the task. Host Chrome path, browser version, logs and output directory were not attached.",
-      "scope": "Base phone suite before the added 960x720 populated regression; the new frame is verified by the hp-box run in phone.populatedDesktop."
-    }
+      "reason": "No host execution path in the isolated hp-box; /usr/bin/chromium is the box browser. The 4/4 local run is recorded in phone with source box-run.",
+      "previousResult": "/work/evidence/G9FUFUFUFUFUFU/baseline/jobs-out-summary.json",
+      "hostCommands": "docs/G9FU_GPU.md"
+    },
+    "executed": true,
+    "source": "box-run"
   },
   "runner": {
     "path": "tools/qa/g9_phone.mjs",
     "missingChromePath": "exit 1 before Playwright resolution; regression test passed",
     "invalidChromePath": "rejected by absolute-file/executable validation"
   },
-  "evidence": "/work/evidence/G9FUFUFUFUFU",
+  "evidence": "/work/evidence/G9FUFUFUFUFUFU",
   "phoneSourceHashes": {
+    "css/ui3/apps4.css": "dd92de0fc9d757ce8598ce17dd394ece923fbbcc4ea676df34d1ab423f5b8cd5",
     "tools/qa/g9_phone.mjs": "0cd8b939f96b0b7f7204177f30ed3a3bc173daf709cd7c8333c057dedb02d0f1",
     "tools/qa/g9_phone.html": "f343c9a01e6a5c6b8b615cf0f712541dff238eee55c1592ccb3b90bba8a071c6",
     "tests/v2/g9_phone.test.mjs": "cb9d038079bbaf3bdc61ae5ae074f858d20a36a20c168a6a0f671986331a9d6c",
-    "docs/G9FU_GPU.md": "84c0648c766775cd830e72c801cb33000f12e6aad90b309e16ed0cd178a97d13"
+    "docs/G9FU_GPU.md": "3674eb30bbbbc67cf581c85229ad0f2b48ee28ecb772552cd5280f9c092bc79f"
   },
-  "baseline": "20a6afb57f4954c02be622add288cbf779508fa0",
+  "baseline": "51a0aac84144db714254747e044a62f3bebb06bb",
   "softwareRecords": [
     {
       "name": "tier0-v2off",
@@ -596,11 +601,11 @@
     "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ [\n+   'tier0-v2off: WebGL/fixture initialization failed',\n+   'tier0-v2on: WebGL/fixture initialization failed',\n+   'tier2-v2off: WebGL/fixture initialization failed',\n+   'tier2-v2on: WebGL/fixture initialization failed'\n+ ]\n- []\n"
   ],
   "previousRecord": {
-    "job": "G9FUFUFU",
-    "recordedAt": "2026-11-05T20:42:50.524Z",
-    "baseline": "4f3400c13e426a620382d892b8b2a51e0201b618",
-    "evidence": "/work/evidence/G9FUFUFU",
-    "summary": "/work/evidence/G9FUFUFUFUFU/baseline/jobs-out-summary.json"
+    "job": "G9FUFUFUFUFU",
+    "recordedAt": "2026-11-06T00:54:59.537Z",
+    "baseline": "20a6afb57f4954c02be622add288cbf779508fa0",
+    "evidence": "/work/evidence/G9FUFUFUFUFU",
+    "summary": "/work/evidence/G9FUFUFUFUFUFU/baseline/jobs-out-summary.json"
   },
-  "historicalAttemptNote": "Existing root records/failures and softwareRecords/softwareFailures are retained from prior GPU/software attempts; this follow-up did not execute GPU or diag. See previousRecord.summary for the unmodified prior summary."
+  "historicalAttemptNote": "Existing root records/failures and softwareRecords/softwareFailures are retained from earlier GPU/software attempts. This follow-up ran the documented input check under gpulock (exit 1: missing GLBs) and the phone suite in hp-box; GPU driver, diag and host phone were not run. The previous reviewer-reported host result is preserved in previousRecord.summary."
 }
