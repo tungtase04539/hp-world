@@ -10,10 +10,10 @@ export function hudModel(task, nowMs) {
 }
 export function renderHud(root, model, lang = 'vi') {
   root.replaceChildren();
-  const timer = document.createElement('span'); timer.textContent = `${Math.floor(model.elapsedS / 60)}:${String(model.elapsedS % 60).padStart(2, '0')}`;
+  const timer = document.createElement('span'); timer.className = 'hud-timer'; timer.textContent = `${Math.floor(model.elapsedS / 60)}:${String(model.elapsedS % 60).padStart(2, '0')}`;
   const rank = document.createElement('span'); rank.textContent = TEXT[model.rank]?.[lang] ?? model.rank;
   const hint = document.createElement('p'); hint.textContent = model.qualityHint[lang];
   root.append(timer, rank);
-  for (const value of model.modifiers) { const chip = document.createElement('span'); chip.textContent = `+${value}%`; root.append(chip); }
+  for (const value of model.modifiers) { const chip = document.createElement('span'); chip.className = 'hud-chip'; chip.textContent = `+${value}%`; root.append(chip); }
   root.append(hint);
 }
