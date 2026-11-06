@@ -1,5 +1,10 @@
 # I1a — server coordinator, economy, wage cap and pure weather
 
+> Cập nhật I1aFU (06/11/2026): bốn fixture đã sửa; query idle/accrue/collect
+> còn 5/11/15 (mức thêm -4/+2/+2 so G9). Client 8/8, server 91/93 chỉ còn
+> cặp G11 amount=0 cũ; off comparison đạt. Chi tiết ở mục I1aFU cuối tệp.
+> Các số liệu I1a gốc bên dưới được giữ làm lịch sử.
+
 Ngày 06/11/2026; hộp Linux, Node 24.21.0, PGlite thật, deps có sẵn. BASE trong
 hộp: `fda582ecd2afc6a734c80539796de19e7006324e`; noibo đã kiểm trên host:
 `300f0e0f24be64a01473503cf4f086ef0e3829d7`. Primer được đọc trước; COMMON,
@@ -118,7 +123,8 @@ Brand grep toàn repo trả 1 vì hit có sẵn ở `js/gfx/profile.js:4`, ngoà
 phạm vi và giữ nguyên. `brand_final_audit.log` giữ log audit cuối. Scan mọi code đã đổi
 và prose được thêm có 0 hit (`changed_file_brand_scan.json`); không miễn hit mới.
 
-Gate query **FAIL**. Đếm q.one/query/exec trên cùng fixture trực tiếp G9 so với
+Gate query **FAIL tại I1a**, đã đóng trong I1aFU bên dưới. Đếm
+q.one/query/exec trên cùng fixture trực tiếp G9 so với
 G9+G8/G11: idle state 9→15 (+6), accrue 9→25 (+16), collect 13→26 (+13).
 Raw SQL trong `query_budget.json`, script `measure_queries.mjs`. G11
 `server/src/game/passive.js::{load,credit,collect}` khóa/đọc cap sources, earned,
@@ -204,4 +210,110 @@ không phải refill người chơi. PostgreSQL row-lock concurrency và host so
 Host phải log I1_PRE ở lần merge I1 đầu, refresh_dispatch.py trước I1e với outer
 timeout, và chỉ thả I1soak sau I1g; không thể tự tạo lịch sử merge host trong hộp.
 
-STATUS: PARTIAL: query budget, checksum input, G12/G16 registration regressions và full-suite gate chưa đạt.
+Trạng thái lịch sử I1a: PARTIAL — query budget, checksum input, G12/G16
+registration regressions và full-suite gate chưa đạt. Kết quả I1aFU bên dưới
+thay thế các gate thuộc follow-up này; checksum/full-suite lịch sử không được
+nghiệm thu lại.
+
+
+## I1aFU — sửa hồi quy trên cây đã merge (06/11/2026)
+
+BASE hộp `8910eff` là snapshot một commit. Tiền điều kiện kiểm bằng nội dung:
+`export function i1Server` có trong integration/server.js, hash scene cũ có
+trong i1a_offgraph.test.mjs. Đọc primer trước, rồi báo cáo và hợp đồng server.
+Không dựa vào tổ tiên Git của I1a. Runtime/tests: `ebdd4b2`. Bằng chứng follow-up:
+`/work/evidence/i1afu/`; không ghi đè bằng chứng lịch sử I1a.
+
+Bốn fixture đã sửa:
+
+- Coordinator kiểm mọi hàng I1_FEATURES và từng hàng file chưa biết có owner
+  `future feature`, provides rỗng, links false; không ghim số file. Snapshot này
+  có cả rare_items và kite_feats. Feature explicit tương lai tự gọi ready,
+  được kiểm kê mà không trở thành participant bắt buộc.
+- R1 bỏ hash toàn cảnh nội thất vốn thuộc job khác. Chỉ ghim định nghĩa export
+  của shop_sim do I1a sở hữu, bỏ hai constant JOB_DAILY_CAP_SOURCES/QUEST_KEY,
+  chuẩn hóa CRLF→LF. SHA256 mới
+  `784e766f543c04b1f58b9f8f16463de0878ef0c090d6edf98cb32dc9bce8679c`
+  khớp cả snapshot BASE và final. Không dùng Function.toString của wrapper
+  ruleFunction để thay cho thân rule. SHOP_TYPE_META→SHOP4_TEMPLATES vẫn được
+  kiểm coverage; scene smoke giữ counts/budget, update/sign, giới hạn people,
+  render một lần/aspect và dispose lặp trên mọi type/fallback, tier và giờ.
+  Không ghim template, đèn hoặc geometry của interior. r1_controls.json chứng
+  minh cap-only/CRLF được chấp nhận, đổi metadata/thân rule bị phát hiện.
+- Host G12 dùng createBus thật, on trả hàm off. Không đổi coordinator/safety.
+- Fixture enabled G16 dùng FEATURES discovery làm chủ đăng ký Sổ duy nhất;
+  ca HTTP vẫn kiểm đúng 107052B nhận, 107053B từ chối, JPEG bytes/type/no-store
+  và xóa ảnh. Không đổi API Sổ, Activities hoặc Board.
+
+Giảm truy vấn trong economy/fleet, seam G11 tối thiểu:
+
+- readSnapshot gộp trường cap G8/G9, earned, hai bucket till và balance trong
+  một SQL; chỉ những nguồn đã đăng ký được merge, nguồn tương lai chạy callback.
+  G11 tiếp tục sở hữu passiveCap, room, receipt/replay và toàn bộ ghi tiền.
+- withAccount khóa account active thật một lần, dùng lại trong cùng q/work và
+  xóa marker ở finally. Không cache khóa/snapshot qua transaction hay ngày VN.
+  Snapshot mới được đọc sau mutation để không giữ cap/till cũ.
+- Fleet đọc row/cursor/xe có thứ tự trong một statement, đối chiếu trường bền
+  vừa đọc để bỏ ghi fleet/xe/cursor không đổi. Idle poll không ghi DB. Cursor
+  vẫn bền trong receipt cũ; không có migration, thay pure reducer hoặc ghi till
+  legacy. Không truyền passive thì đường đọc/ghi cũ giữ nguyên.
+
+measure_queries.mjs đếm mọi q.one/query/exec, gồm deferred economy write;
+không đếm migration/setup hoặc BEGIN/COMMIT. Cùng fixture cũ: một car sở hữu,
+assigned và driver active, nguồn cap G8 thật nhưng chưa có shop; đo idle, thêm
+một giờ cùng ngày rồi state, collect ngay. Số tiền accrue/collect cả hai đường
+đều 1.250 đ; till sau collect bằng 0.
+
+| Request | G9 trực tiếp | I1a trước sửa | I1aFU | Thêm so G9 |
+| --- | ---: | ---: | ---: | ---: |
+| idle state | 9 | 15 (+6) | 5 | -4 |
+| accrue state | 9 | 25 (+16) | 11 | +2 |
+| collect | 13 | 26 (+13) | 15 | +2 |
+
+Ngân sách **PASS trên cùng fixture**; query_before.json/query_after.json giữ
+SQL thô và số đếm. Regression mới kiểm <=2, idle không ghi, tiền bằng đường
+producer, marker bị xóa khi callback throw và nguồn cap chưa biết vẫn có hiệu
+lực. Trên implementation BASE với nguyên test mới, ca đỏ ở assertion idle
+không được ghi (query_regression_base.log); không phải thiếu module/test.
+Không suy rộng thành chứng nhận CPU/GPU/500CCU hoặc trần query cho mọi số
+khoảng accrual qua nhiều ngày VN; các boundary/restart được kiểm chức năng.
+
+### Nghiệm thu I1aFU
+
+```sh
+timeout 900 node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/v2/i1a_*.test.mjs tests/v2/g12_registration.test.mjs
+cd server && timeout 900 node --test --test-concurrency=1 test/i1a_*.test.js test/so_v2.test.js test/services_v2_*.test.js test/fleet_v2*.test.js test/shop4*.test.js
+```
+
+Client đạt **8/8**, không fail/skip/cancel/TODO (client_final.log).
+Server đạt **91/93**: 2 hàng fail duy nhất là G11FUFU ride amount=0 và
+parent; không skip/cancel/TODO. Cả 13 test I1a đạt, gồm regression budget
+mới. server_committed.log là lượt cuối trên commit runtime ebdd4b2;
+server_final.log giữ lượt đầy đủ trước đó cùng 91/93.
+Bốn lỗi mục tiêu đã tái hiện trước sửa (client_before.log/server_before.log).
+Cặp G11FUFU ride amount=0 đã tái hiện trên BASE với cùng constraint 23514
+wallet_ledger_amount_check; không sửa/skip test G11. unchanged_contracts.json
+kiểm SHA256 nguyên byte ba test G11, pure fleet/services/own, shop_sim,
+interior/shop4, API services/so và main. Kiểm thêm fleet_running.test.js ngoài
+lệnh acceptance: 7 pass/1 fail cả BASE và final; ca migration240 ghim chỉ 240
+nhưng snapshot đã có 241/242. fleet_running_base.log/fleet_running.log giữ
+cùng assertion, không sửa producer test.
+
+Đối chứng I1a off chạy helper i1_inventory.mjs hai lần BASE rồi final, mỗi lần
+V2 unset và 0. off_comparison.json deep-equal toàn projection sau chuẩn hóa
+chỉ PONG serverTime float64 bytes [5,13); hai BASE khác byte ngay trong trường
+đó. Mỗi cấu hình giữ 116 route game, 5 admin, 51 timer, 19 loại subscription,
+8 HTTP body ban đầu, 6 body economy có auth và 3 ACTION_RESULT WS giống byte.
+Không đổi flag-off graph hoặc Activities/Board API.
+
+Waterbfs 5/5; Provides 8/8. Checker Requires của attachment cũ đạt 27/28
+trên cả BASE và final: matcher dòng wage cap còn đòi ba nguồn trước I1a,
+trong khi cây đã merge đúng năm nguồn như task. Giữ nguyên checker và hợp
+đồng; requires.log/requires_final.log ghi đúng một FAIL lịch sử này.
+Diff whitespace/scope follow-up và brand phần sửa đạt; brand toàn repo vẫn có hit cũ js/gfx/profile.js:4.
+Không cài deps, tạo sub-agent, sửa schema/content/assets/producer rules, push
+hoặc chạy browser/GPU. Hai suite full lịch sử, checksum attachment và các gap
+B1/I1b/V2GATE giữ nguyên trạng thái lịch sử; follow-up này chỉ nghiệm thu hai
+lệnh đã giao, budget và off comparison. self_review.md ghi từng gate.
+
+STATUS: GO — I1aFU; các gate follow-up đạt, chỉ còn cặp G11 amount=0 được miễn theo acceptance.

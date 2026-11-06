@@ -16,13 +16,13 @@ function checkCredit(a){
  * Sources must also use q; using db inside a transaction deadlocks PGlite.
  * No timer or bus emit: callers publish filled notifications only after their commit.
  */
-export function createPassive({tables,now=Date.now,ledger=walletLedger}){
-  const sources=new Map();
-  async function lock(q,id){if(!await q.one("SELECT id FROM accounts WHERE id=$1 AND status='active' FOR UPDATE",[id]))fail('account_unavailable');}
-  async function merged(q,id,day){
+export function createPassive({tables,now=Date.now,ledger=walletLedger,readSnapshot}){
+  const sources=new Map(),locked=new WeakMap();
+  async function lock(q,id){if(!locked.get(q)?.has(id)&&!await q.one("SELECT id FROM accounts WHERE id=$1 AND status='active' FOR UPDATE",[id]))fail('account_unavailable');}
+  async function merged(q,id,day,snapshot){
     const a={shopLevel:0,shops:[],fleet:[]};
-    for(const fn of sources.values()){
-      const part=await fn(q,id,day)||{};
+    for(const [name,fn] of sources){
+      const part=(snapshot&&Object.hasOwn(snapshot,name)?snapshot[name]:await fn(q,id,day))||{};
       if(Number.isSafeInteger(part.shopLevel)&&part.shopLevel>0)a.shopLevel=Math.max(a.shopLevel,part.shopLevel);
       if(Array.isArray(part.shops))a.shops.push(...part.shops);
       if(Array.isArray(part.fleet))a.fleet.push(...part.fleet);
@@ -31,13 +31,22 @@ export function createPassive({tables,now=Date.now,ledger=walletLedger}){
   }
   async function loadLocked(q,id,day){
     if(!dayOk(day))fail('invalid_vn_day');
-    const cap=passiveCap(tables,await merged(q,id,day),day);
-    const earned=(await q.one('SELECT earned FROM v2_passive_day WHERE account_id=$1 AND vn_day=$2',[id,day]))?.earned||0;
-    const till={shop:0,fleet:0,total:0};for(const row of (await q.query('SELECT bucket,amount FROM v2_till WHERE account_id=$1',[id])).rows)till[row.bucket]=row.amount;
+    const snapshot=await readSnapshot?.(q,id,day);
+    const cap=passiveCap(tables,await merged(q,id,day,snapshot?.sources),day);
+    const earned=snapshot?snapshot.earned:(await q.one('SELECT earned FROM v2_passive_day WHERE account_id=$1 AND vn_day=$2',[id,day]))?.earned||0;
+    const till={shop:0,fleet:0,total:0};
+    if(snapshot)Object.assign(till,snapshot.till);
+    else for(const row of (await q.query('SELECT bucket,amount FROM v2_till WHERE account_id=$1',[id])).rows)till[row.bucket]=row.amount;
     till.total=till.shop+till.fleet;
     return {cap,earned,till,room:Math.max(0,Math.min(cap-earned,cap-till.total))};
   }
   const svc={
+    // A caller can share our real account lock for the duration of ONE q/work.
+    // No snapshot or lock survives this scope, including a rollback/throw.
+    async withAccount(q,id,work){
+      await lock(q,id);const prior=locked.get(q);locked.set(q,new Set([...(prior??[]),id]));
+      try{return await work();}finally{if(prior)locked.set(q,prior);else locked.delete(q);}
+    },
     registerCapSource(name,fn){if(typeof name!=='string'||!name||typeof fn!=='function')throw TypeError('invalid_cap_source');if(sources.has(name))fail('cap_source_registered');sources.set(name,fn);},
     async capOf(q,id,day=dayOf(now())){await lock(q,id);return passiveCap(tables,await merged(q,id,day),day);},
     async load(q,id,day=dayOf(now())){await lock(q,id);return loadLocked(q,id,day);},
@@ -66,8 +75,10 @@ export function createPassive({tables,now=Date.now,ledger=walletLedger}){
       await lock(q,id);if(bucket!==null&&!['shop','fleet'].includes(bucket)||typeof requestId!=='string'||!/^[a-z0-9_-]{8,64}$/.test(requestId))fail('invalid_collect');
       const key=`till:${id}:${requestId}`,prior=await q.one('SELECT account_id,source,accrual FROM v2_passive_credit WHERE key=$1',[key]);
       if(prior){if(prior.account_id!==id||prior.source!=='v2_till'||prior.accrual?.bucket!==bucket)fail('idempotency_conflict');return {amount:prior.accrual.amount,balance:prior.accrual.balance,replay:true};}
-      const rows=(await q.query('SELECT bucket,amount FROM v2_till WHERE account_id=$1 AND ($2::text IS NULL OR bucket=$2)',[id,bucket])).rows;
-      const amount=rows.reduce((s,r)=>s+r.amount,0),balance=(await q.one('SELECT balance FROM wallet_ledger WHERE account_id=$1 ORDER BY id DESC LIMIT 1',[id]))?.balance||0;
+      const snapshot=await readSnapshot?.(q,id,dayOf(now()));
+      const rows=snapshot?Object.entries(snapshot.till).filter(([b])=>bucket===null||b===bucket).map(([bucket,amount])=>({bucket,amount}))
+        :(await q.query('SELECT bucket,amount FROM v2_till WHERE account_id=$1 AND ($2::text IS NULL OR bucket=$2)',[id,bucket])).rows;
+      const amount=rows.reduce((s,r)=>s+r.amount,0),balance=snapshot?snapshot.balance:(await q.one('SELECT balance FROM wallet_ledger WHERE account_id=$1 ORDER BY id DESC LIMIT 1',[id]))?.balance||0;
       if(balance+amount>tables.economy.walletCap)fail('wallet_full');
       const result=amount?await ledger(q,id,key,'v2_till',amount,'none','income'):{balance};
       // ledger owns its SQL; normalize G11's durable timestamp to the injected clock.

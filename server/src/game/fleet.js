@@ -23,43 +23,65 @@ export function createFleet({db, tables = loadFleetTables(), now = Date.now, bus
   async function lock(q, account) {
     if (!await q.one("SELECT id FROM accounts WHERE id=$1 AND status='active' FOR UPDATE", [account])) fail('not_eligible', 403);
   }
+  function accountTx(account,work) {
+    return db.tx(async q => {
+      if (passive?.withAccount) {
+        try { return await passive.withAccount(q,account,() => work(q)); }
+        catch(error) { if(error instanceof RangeError && error.message==='account_unavailable') fail('not_eligible',403);throw error; }
+      }
+      await lock(q,account);return work(q);
+    });
+  }
   async function level(q, account) {
     return transportLicenceLevel((await q.query('SELECT job_id,level FROM job_levels WHERE account_id=$1', [account])).rows, tables.jobs);
   }
-  async function read(q, account, at) {
-    const row = await q.one('SELECT * FROM v2_fleet WHERE account_id=$1', [account]);
+  async function read(q, account, at, loaded) {
+    const row = passive ? await q.one(`SELECT f.*,
+      (SELECT result FROM v2_fleet_receipts WHERE account_id=$1 AND request_id='i1_accrual_cursor') AS cursor,
+      COALESCE((SELECT jsonb_agg(to_jsonb(v) ORDER BY length(vehicle_id),vehicle_id) FROM v2_fleet_vehicles v WHERE account_id=$1),'[]'::jsonb) AS vehicles
+      FROM v2_fleet f WHERE account_id=$1`,[account]) : await q.one('SELECT * FROM v2_fleet WHERE account_id=$1', [account]);
     if (!row) return initialFleet(at);
-    const cursor = passive ? await q.one("SELECT result FROM v2_fleet_receipts WHERE account_id=$1 AND request_id='i1_accrual_cursor'", [account]) : null;
+    const cursor = row.cursor;
     const till = passive ? null : await q.one('SELECT * FROM v2_fleet_till WHERE account_id=$1', [account]);
     if (!passive && !till) fail('service_unavailable', 503);
-    const vehicles = (await q.query('SELECT * FROM v2_fleet_vehicles WHERE account_id=$1 ORDER BY length(vehicle_id),vehicle_id', [account])).rows;
-    return {
+    const vehicles = passive ? row.vehicles : (await q.query('SELECT * FROM v2_fleet_vehicles WHERE account_id=$1 ORDER BY length(vehicle_id),vehicle_id', [account])).rows;
+    const state = {
       licensedAt: ms(row.licensed_at), level: row.level, nextVehicleId: row.next_vehicle_id, revision: Number(row.revision),
       freeRepairDay: row.free_repair_day == null ? null : new Date(row.free_repair_day).toISOString().slice(0, 10),
       vehicles: vehicles.map(v => ({id: v.vehicle_id, kind: v.kind, slot: v.slot, tier: v.tier,
         condition: v.condition, fuel: Number(v.fuel), driverUntil: ms(v.driver_until),
         odometerM: Number(v.odometer_m ?? 0), wearCarry: Number(v.wear_carry ?? 0), usedAt: ms(v.used_at ?? null)})),
-      ...(passive ? {till:0,earnedDay:cursor?.result.earnedDay??vnDay(at),earnedPassive:0,
-        accruedAt:cursor?.result.accruedAt??at,remainder:cursor?.result.remainder??0} : {
+      ...(passive ? {till:0,earnedDay:cursor?.earnedDay??vnDay(at),earnedPassive:0,
+        accruedAt:cursor?.accruedAt??at,remainder:cursor?.remainder??0} : {
         till: Number(till.balance), earnedDay: new Date(till.earned_day).toISOString().slice(0, 10),
         earnedPassive: Number(till.earned_passive), accruedAt: ms(till.accrued_at), remainder: Number(till.remainder)}),
     };
+    if (loaded) Object.assign(loaded,{state,cursor});
+    return state;
   }
-  async function save(q, account, s) {
-    await q.query(`INSERT INTO v2_fleet(account_id,licensed_at,level,next_vehicle_id,revision,free_repair_day) VALUES($1,$2,$3,$4,$5,$6)
+  const mainFields = s => [s.licensedAt,s.level,s.nextVehicleId,s.revision,s.freeRepairDay??null];
+  const vehicleFields = v => [v.id,v.kind,v.slot,v.tier,v.condition,v.fuel,v.driverUntil,v.odometerM??0,v.wearCarry??0,v.usedAt??null];
+  const cursorFields = s => [s.accruedAt,s.remainder,s.earnedDay];
+  const same = (a,b) => JSON.stringify(a)===JSON.stringify(b);
+  async function save(q, account, s, loaded) {
+    if (!passive || !loaded?.state || !same(mainFields(s),mainFields(loaded.state))) await q.query(`INSERT INTO v2_fleet(account_id,licensed_at,level,next_vehicle_id,revision,free_repair_day) VALUES($1,$2,$3,$4,$5,$6)
       ON CONFLICT(account_id) DO UPDATE SET licensed_at=EXCLUDED.licensed_at,level=EXCLUDED.level,
       next_vehicle_id=EXCLUDED.next_vehicle_id,revision=EXCLUDED.revision,free_repair_day=EXCLUDED.free_repair_day`,
     [account, s.licensedAt === null ? null : new Date(s.licensedAt), s.level, s.nextVehicleId, s.revision, s.freeRepairDay ?? null]);
-    for (const v of s.vehicles) await q.query(`INSERT INTO v2_fleet_vehicles(account_id,vehicle_id,kind,slot,tier,condition,fuel,driver_until,odometer_m,wear_carry,used_at)
+    for (const v of s.vehicles) {
+      const previous=loaded?.state?.vehicles.find(row=>row.id===v.id);
+      if (passive && previous && same(vehicleFields(v),vehicleFields(previous))) continue;
+      await q.query(`INSERT INTO v2_fleet_vehicles(account_id,vehicle_id,kind,slot,tier,condition,fuel,driver_until,odometer_m,wear_carry,used_at)
       VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) ON CONFLICT(account_id,vehicle_id) DO UPDATE SET
       slot=EXCLUDED.slot,tier=EXCLUDED.tier,condition=EXCLUDED.condition,fuel=EXCLUDED.fuel,driver_until=EXCLUDED.driver_until,
       odometer_m=EXCLUDED.odometer_m,wear_carry=EXCLUDED.wear_carry,used_at=EXCLUDED.used_at`,
     [account, v.id, v.kind, v.slot, v.tier, v.condition, v.fuel, v.driverUntil === null ? null : new Date(v.driverUntil),
       v.odometerM ?? 0, v.wearCarry ?? 0, v.usedAt == null ? null : new Date(v.usedAt)]);
+    }
     if (passive) {
       // Existing durable receipt storage carries only cursor/remainder, never
       // a second till or earned cap. The account lock serializes this marker.
-      await q.query(`INSERT INTO v2_fleet_receipts(account_id,request_id,intent,result) VALUES($1,'i1_accrual_cursor',$2,$3)
+      if (!loaded?.cursor || !same(cursorFields(s),cursorFields(loaded.cursor))) await q.query(`INSERT INTO v2_fleet_receipts(account_id,request_id,intent,result) VALUES($1,'i1_accrual_cursor',$2,$3)
         ON CONFLICT(account_id,request_id) DO UPDATE SET result=EXCLUDED.result`,
         [account, JSON.stringify({kind:'i1_accrual_cursor'}), JSON.stringify({accruedAt:s.accruedAt,remainder:s.remainder,earnedDay:s.earnedDay})]);
     } else {
@@ -96,10 +118,10 @@ export function createFleet({db, tables = loadFleetTables(), now = Date.now, bus
     return freezeData({...fleetView({...s,till:budget.till.fleet,earnedPassive:budget.earned,earnedDay:vnDay(now())},tables,cash,rank),passiveCap:budget.cap});
   }
   async function state(account) {
-    return db.tx(async q => {
-      await lock(q, account);
-      const at = Math.floor(now()), s = await integratedAccrue(q, account, await read(q, account, at), at);
-      await save(q, account, s);
+    return accountTx(account,async q => {
+      const loaded=passive?{}:null;
+      const at = Math.floor(now()), s = await integratedAccrue(q, account, await read(q, account, at,loaded), at);
+      await save(q, account, s,loaded);
       return view(q, account, s, await balance(q, account), await level(q, account));
     });
   }
@@ -108,15 +130,14 @@ export function createFleet({db, tables = loadFleetTables(), now = Date.now, bus
     if (intent.ok === false) fail(intent.code, intent.status);
     if (passive && intent.requestId === 'i1_accrual_cursor') fail('bad_request',400);
     let fact;
-    const result = await db.tx(async q => {
-      await lock(q, account);
+    const result = await accountTx(account,async q => {
       const prior = await q.one('SELECT intent,result FROM v2_fleet_receipts WHERE account_id=$1 AND request_id=$2', [account, intent.requestId]);
       if (prior) {
         if (JSON.stringify(validateFleetIntent(prior.intent)) !== JSON.stringify(intent)) fail('idempotency_conflict');
         return prior.result;
       }
-      const at = Math.floor(now()), rank = await level(q, account);
-      const input = passive ? await integratedAccrue(q,account,await read(q,account,at),at) : await read(q,account,at);
+      const at = Math.floor(now()), rank = await level(q, account),loaded=passive?{}:null;
+      const input = passive ? await integratedAccrue(q,account,await read(q,account,at,loaded),at) : await read(q,account,at);
       let transition = applyFleet(input, intent, {tables, now: at, transportLevel: rank});
       if (!transition.ok) fail(transition.code, transition.status);
       if (passive && intent.action === 'collect') {
@@ -140,7 +161,7 @@ export function createFleet({db, tables = loadFleetTables(), now = Date.now, bus
           throw error;
         }
       }
-      await save(q, account, transition.state);
+      await save(q, account, transition.state,loaded);
       const result = {ok: true, action: intent.action, requestId: intent.requestId, vehicleId: transition.vehicleId,
         amount: transition.amount, state: await view(q, account, transition.state, await balance(q, account), rank),
         ...Object.fromEntries(['use', 'fuel', 'repair'].filter(key => Object.hasOwn(transition, key)).map(key => [key, transition[key]]))};

@@ -5,6 +5,7 @@ import {createDb} from '../src/db/db.js';
 import {migrate} from '../src/db/migrate.js';
 import {createFleet,loadFleetTables} from '../src/game/fleet.js';
 import {createShop4,loadShop4Tables} from '../src/game/shop4.js';
+import {createPassive} from '../src/game/passive.js';
 import {createI1EconomyPorts} from '../src/game/v2/integration/economy.js';
 import {createServices} from '../src/app.js';
 import {createServices as createPlayerServices} from '../src/game/services.js';
@@ -79,6 +80,48 @@ test('I1a integrated startup refuses nonzero legacy till, and full wallet collec
  assert.equal((await f.db.one("SELECT count(*)::int AS n FROM v2_fleet_receipts WHERE request_id='full_collect'")).n,0);
 });
 
+test('I1a query budget: shared snapshot adds at most two queries and idle state has no writes',async t=>{
+ const f=await fixture(t),start=f.now();
+ createShop4({db:f.db,passive:f.ports.passive,now:f.now}); // Real G8 capacity source, including empty shops.
+ let trace=null;
+ const db={...f.db,tx:work=>f.db.tx(q=>work({...q,...Object.fromEntries(['one','query','exec'].map(method=>[method,async(sql,args)=>{
+  trace?.push(sql);return q[method](sql,args);
+ }]))}))};
+ const measured={};
+ let integratedId;
+ for(const integrated of [false,true]){
+  f.setNow(start);const id=await owner(f);if(integrated)integratedId=id;
+  const fleet=createFleet({db,now:f.now,...(integrated?{passive:f.ports.passive}:{})});
+  for(const [i,body]of [{action:'licence'},{action:'buy',kind:'car'},{action:'assign',vehicleId:'vehicle.1',slot:1},{action:'driver_hire',vehicleId:'vehicle.1'}].entries())await fleet.transact(id,{...body,requestId:'budget_setup_'+i});
+  const rows={};
+  for(const name of ['idle','accrue','collect']){
+   if(name==='accrue')f.setNow(f.now()+3600000);
+   trace=[];const result=name==='collect'?await fleet.transact(id,{action:'collect',requestId:'budget_collect'}):await fleet.state(id);
+   rows[name]={queries:trace.length,till:name==='collect'?result.amount:result.till};
+   if(integrated&&name==='idle')assert.ok(trace.every(sql=>!/^\s*(INSERT|UPDATE|DELETE)/i.test(sql)),'idle poll must not write unchanged fleet/cursor');
+   trace=null;
+  }
+  measured[integrated?'integrated':'legacy']=rows;
+ }
+ for(const name of ['idle','accrue','collect']){
+  assert.ok(measured.integrated[name].queries<=measured.legacy[name].queries+2,name+': '+JSON.stringify(measured));
+  assert.equal(measured.integrated[name].till,measured.legacy[name].till);
+ }
+ t.diagnostic(JSON.stringify(measured));
+ // A thrown scope must release its lock marker, even within the same q.
+ const p=f.ports.passive;
+ await f.db.tx(async q=>{
+  await assert.rejects(p.withAccount(q,integratedId,async()=>{throw Error('scope_failure');}),/scope_failure/);
+  await q.query("UPDATE accounts SET status='banned' WHERE id=$1",[integratedId]);
+  await assert.rejects(p.load(q,integratedId),/account_unavailable/);
+  await q.query("UPDATE accounts SET status='active' WHERE id=$1",[integratedId]);
+ });
+ const before=await f.db.tx(q=>p.load(q,integratedId));
+ // Even names inherited from Object.prototype remain ordinary source names.
+ p.registerCapSource('toString',async()=>({fleet:[{kind:'motorbike',active:true,npcDriver:true}]}));
+ assert.equal((await f.db.tx(q=>p.load(q,integratedId))).cap,before.cap+loadFleetTables().fleet.rows.find(r=>r.id==='motorbike').passivePerDay);
+});
+
 test('I1a fleet rental uses real G11 quote, lease, passive cap and transactional rollback',async t=>{
  const f=await fixture(t),seller=await owner(f),buyer=await owner(f),other=await owner(f),tables=loadTables(),p=f.ports.passive;
  for(const id of [seller,buyer,other])await f.db.query("INSERT INTO identities(account_id,provider,subject) VALUES($1,'device',$2)",[id,'i1:'+id]);
@@ -109,4 +152,18 @@ test('I1a fleet rental uses real G11 quote, lease, passive cap and transactional
  const next=await svc.start(other,{...input,requestId:'rental_cap_next'}),capped=await svc.complete(other,{orderId:next.id});
  assert.equal(capped.intoTill,1);assert.equal(capped.sellerGets,1);const cappedState=await f.db.tx(q=>p.load(q,seller));assert.equal(cappedState.room,0);assert.equal(cappedState.till.total,cappedState.cap);
  assert.deepEqual(await svc.complete(other,{orderId:next.id}),{...capped,replay:true});
+});
+test('I1a snapshot cap equals the registered shop4/fleet callback cap on a fixture with shops and vehicles',async t=>{
+ const f=await fixture(t),id=await owner(f),p=f.ports.passive;
+ const shop=createShop4({db:f.db,passive:p,now:f.now}),fleet=createFleet({db:f.db,passive:p,now:f.now});
+ for(const body of [{action:'licence'},{action:'buy',kind:'car'},{action:'assign',vehicleId:'vehicle.1',slot:1},{action:'driver_hire',vehicleId:'vehicle.1'}])await fleet.transact(id,{...body,requestId:'parity_'+body.action});
+ // Reference passive: no readSnapshot, so every cap comes from the registered callbacks.
+ const tables=Object.fromEntries(['economy','shops','fleet','jobs','houses'].map(name=>[name,JSON.parse(fs.readFileSync(new URL(`../../content/v2/${name}.json`,import.meta.url),'utf8'))]));
+ const ref=createPassive({tables,now:f.now});
+ createShop4({db:f.db,passive:ref,now:f.now});ref.registerCapSource('fleet',f.ports.capSources[0]);
+ for(const at of [f.now(),f.now()+6*3600000]){
+  f.setNow(at);
+  const [a,b]=await f.db.tx(async q=>[await p.load(q,id),await ref.load(q,id)]);
+  assert.ok(a.cap>0);assert.equal(a.cap,b.cap);
+ }
 });
