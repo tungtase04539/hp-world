@@ -9,14 +9,23 @@ import { Worker } from 'node:worker_threads';
 import { predictFormat, levelBytes, chainBytes, pickVariant, residentBytes, fitsBudget } from '../js/gfx/tex_formats.js';
 import { BUDGET } from '../js/gfx/budget.js';
 import { textureBytes } from '../js/gfx/stats.js';
-import { processPixels, seamMetric, normalFromHeight, detectStrips, resizeImage, writeImage } from '../tools/gfx/texproc.mjs';
-import { encodeKtx2 } from '../tools/gfx/ktx2_pack.mjs';
-import { parseHeader, decodeKtx2, qualityMetrics, verifyKtx2 } from '../tools/gfx/ktx2_verify.mjs';
 import { normalisePackage } from '../tools/gfx/ingest_adapters.mjs';
-import { cacheKey, workerLimit, runIngest, contactPreview } from '../tools/gfx/ingest.mjs';
 import { checkKtx2Assets } from '../tools/gfx/ktx2_assets.mjs';
 import { createTextureSystem } from '../js/gfx/textures.js';
 
+// tools/gfx/texproc.mjs requires sharp at load (server/node_modules/sharp on the host). Without it the sharp-dependent cases skip with a message; static and vendor checks still run.
+let processPixels,seamMetric,normalFromHeight,detectStrips,resizeImage,writeImage,encodeKtx2,parseHeader,decodeKtx2,qualityMetrics,verifyKtx2,cacheKey,workerLimit,runIngest,contactPreview;
+let needSharp=false;
+try {
+  ({ processPixels, seamMetric, normalFromHeight, detectStrips, resizeImage, writeImage } = await import('../tools/gfx/texproc.mjs'));
+  ({ encodeKtx2 } = await import('../tools/gfx/ktx2_pack.mjs'));
+  ({ parseHeader, decodeKtx2, qualityMetrics, verifyKtx2 } = await import('../tools/gfx/ktx2_verify.mjs'));
+  ({ cacheKey, workerLimit, runIngest, contactPreview } = await import('../tools/gfx/ingest.mjs'));
+} catch (e) {
+  if (e.code !== 'MODULE_NOT_FOUND' || !/sharp/.test(e.message)) throw e;
+  needSharp = 'sharp is not installed (expected at server/node_modules/sharp); run npm ci in server/ to enable this case';
+}
+const S = { skip: needSharp };
 const root = new URL('../', import.meta.url);
 const rules = JSON.parse(fs.readFileSync(new URL('tools/gfx/tex_rules.json', root)));
 const budget = { profiles: BUDGET, rules };
@@ -66,7 +75,7 @@ test('profile variants derive their dimensions from the owner budget, preserve a
   assert.equal(fitsBudget([row],'T2',allCaps(31),budget).fits,true);
 });
 
-test('float processing fixes the periodic boundary and removes a fitted ground lighting plane',()=>{
+test('float processing fixes the periodic boundary and removes a fitted ground lighting plane',S,()=>{
   const image=synthetic(128,128);
   for(let y=0;y<128;y++)for(let x=0;x<128;x++)for(let c=0;c<3;c++)image.data[(y*128+x)*4+c]+=Math.round(30*x/128);
   const p=processPixels(image,{...row,class:'ground.asphalt',view:'top'},rules);
@@ -76,7 +85,7 @@ test('float processing fixes the periodic boundary and removes a fitted ground l
   const no=processPixels(image,{...row,kind:'card',tiling:false},rules);assert.equal(no.qc.delight.applied,false);
 });
 
-test('normal convention, alpha precedence, masks and five measured trim strips',()=>{
+test('normal convention, alpha precedence, masks and five measured trim strips',S,()=>{
   const w=64,h=64,height=new Float32Array(w*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++)height[y*w+x]=x/w+y/h;
   const n=normalFromHeight(height,w,h,1,false);assert.ok(n[(32*w+32)*2]<0);assert.ok(n[(32*w+32)*2+1]>0);
   const a=processPixels(synthetic(64,64,true),{...row,kind:'cut',hasAlpha:true,tiling:false},rules);assert.equal(a.qc.alphaMeaning,'cutout');assert.equal(a.qc.alphaCoverage,.5);
@@ -91,7 +100,7 @@ test('normal convention, alpha precedence, masks and five measured trim strips',
   const found=detectStrips(d,strips,rules);assert.equal(found.strips.length,5);assert.equal(found.detected,true);for(const s of found.strips)assert.ok(s.px.v1>s.px.v0);
 });
 
-test('64px encode, runtime decode, headers, quality, array and deterministic byte identity',async()=>{
+test('64px encode, runtime decode, headers, quality, array and deterministic byte identity',S,async()=>{
   const image=synthetic();const p=processPixels(image,{...row,tiling:false},rules);
   for(const kind of ['albedo','nrao','mask']) {
     const img=kind==='mask'?processPixels(image,{...row,kind:'mask',tiling:false},rules).maps.mask:p.maps[kind];
@@ -116,6 +125,17 @@ test('encoder factory also runs inside a worker thread',async()=>{
   await new Promise((resolve,reject)=>{const w=new Worker(`const {parentPort}=require('node:worker_threads');import(${JSON.stringify(url)}).then(async m=>{const b=await m.loadEncoder();parentPort.postMessage(typeof b.BasisEncoder==='function')}).catch(e=>{throw e})`,{eval:true});w.once('message',ok=>{assert.equal(ok,true);resolve();});w.once('error',reject);});
 });
 
+test('xd2-f789 style package: the row is refused without a qc/textcheck.json record and accepted with one',()=>{
+  const pkg='xd2-f789',index={items:{paint:{file:'img/paint.png',kind:'tileable',size:'64x64',tokens:['f4.wall']}}};
+  const listing={files:[{file:'img/paint.png',w:64,h:64,colorType:2,bytes:1,sha256:'a'.repeat(64)}]};
+  const refused=normalisePackage({pkg,index,listing,materials:{},rules});
+  assert.equal(refused.rows.length,0);assert.ok(refused.errors.some(e=>e.code==='NO_VISUAL_CHECK'));
+  const ok=normalisePackage({pkg,index,listing,materials:{},textcheck:{paint:{by:'Claude Design 2026-11-06',at:'2026-11-06',result:'pass'}},rules});
+  assert.equal(ok.rows.length,1);assert.equal(ok.rows[0].provenance.visualTextCheck.result,'pass');
+  const bad=normalisePackage({pkg,index,listing,materials:{},textcheck:{paint:{by:'Claude Design',at:'2026-11-06',result:'fail'}},rules});
+  assert.equal(bad.rows.length,0);
+});
+
 test('adapters cover listing entries, exclude look references and refuse missing visual provenance',()=>{
   const pkg='XD2-f456',index={items:{paint:{file:'img/paint.png',kind:'tileable',size:'64x64',tokens:['f4.wall'],visual_text_check:'Claude Design 2026-11-05 contact sheet'},concept:{file:'img/concept.png',kind:'concept',size:'64x64'}}};
   const listing={files:['paint','concept','orphan','raw/paint'].map(id=>({file:'img/'+id+'.png',w:64,h:64,colorType:2,bytes:1,sha256:'a'.repeat(64)}))};
@@ -126,18 +146,18 @@ test('adapters cover listing entries, exclude look references and refuse missing
   index.items.paint.visual_text_check='Claude Design 2026-11-05 contact sheet';index.items.paint.size='32x64';n=normalisePackage({pkg,index,listing,materials:{},rules});assert.ok(n.errors.some(e=>e.code==='SIZE_MISMATCH'));
 });
 
-test('incremental keys include every processing input, and pool accounts for encoder memory',()=>{
+test('incremental keys include every processing input, and pool accounts for encoder memory',S,()=>{
   const a=cacheKey(row,rules);assert.equal(a,cacheKey(structuredClone(row),rules));assert.notEqual(a,cacheKey({...row,srcSha256:'b'},rules));assert.notEqual(a,cacheKey({...row,tiling:false},rules));assert.notEqual(a,cacheKey(row,{...rules,version:99}));
   assert.notEqual(a,cacheKey(row,rules,{...BUDGET,T3:{...BUDGET.T3,tilingTexRes:BUDGET.T0.tilingTexRes}}));
   assert.equal(workerLimit(2,{cpus:4,availableBytes:2*1024**3}),2);assert.equal(workerLimit(8,{cpus:4,availableBytes:600*1024**2}),1);
 });
 
-test('numeric map resizing never associates roughness or normals with AO',async()=>{
+test('numeric map resizing never associates roughness or normals with AO',S,async()=>{
   const image=synthetic(8,8);for(let p=0;p<64;p++)image.data.set([128,140,200,p%8<4?0:255],p*4);
   const result=await resizeImage(image,4,4,true);for(let p=0;p<16;p++)assert.deepEqual(Array.from(result.data.slice(p*4,p*4+3)),[128,140,200]);
 });
 
-test('worker ingestion verifies before publication and resumes unchanged rows from cache',async()=>{
+test('worker ingestion verifies before publication and resumes unchanged rows from cache',S,async()=>{
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'ktx-run-'));
   try {
     const source=path.join(dir,'source.png');await writeImage(synthetic(),source);

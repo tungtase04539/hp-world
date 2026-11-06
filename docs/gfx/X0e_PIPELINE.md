@@ -178,3 +178,13 @@ git commit -m "X0e: ghim manifest texture KTX2 đã kiểm"
 ```
 
 `sw.js` already treats `.ktx2` as a heavy immutable asset. No service-worker cache bump is needed. This package edits neither publication tooling nor the asset pin.
+
+## Blocked: xd2-f789 (host data)
+
+88 of the 102 `xd2-f789` rows are refused with `NO_VISUAL_CHECK` (plan total: 560 rows, 88 ordinary exclusions, 88 refusals, 736 PNGs). The design folder has no `qc/textcheck.json` and its `index.json` has no `visual_text_check` / `textCheck` field. Nothing is invented: the adapter refuses a row without a record.
+
+Host action: Claude visual-checks the 88 PNGs and writes `<design>/xd2-f789/qc/textcheck.json` as `{ "<id>": { "by": "Claude Design", "at": "YYYY-MM-DD", "result": "pass" } }` (the shape `visualRecord()` in `tools/gfx/ingest_adapters.mjs` reads). `tests/gfx_ktx2.test.mjs` covers refuse-without and accept-with such a record.
+
+## sharp on the host
+
+`tools/gfx/texproc.mjs` loads `sharp` from the root `node_modules`, then `server/node_modules` (run `npm ci` in `server/`). Without it the sharp-dependent cases of `tests/gfx_ktx2.test.mjs` skip with a message; the format, adapter, storage and vendor checks still run.
