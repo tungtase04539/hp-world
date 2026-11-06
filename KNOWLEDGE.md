@@ -2250,6 +2250,11 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     `box_codex.importPatch` nhận `excludes` (ghi vào meta.json cho `--reimport`), `dropExcludedBlocks` bỏ khối dưới đường dẫn đã loại TRƯỚC khi
     kiểm (pathspec có ký tự đại diện thì không đoán), ghi số tệp đã bỏ vào thân commit; test `tests/ai/box_codex.test.mjs`. Lượt E3c1 nhập lại
     bằng `phaseD/box/dropblocks.mjs '^audit/'` + `--reimport` (18 tệp thật). Đã chép lên cả hai VPS.
+51. **REQUIRES trỏ nhầm tệp (lần 2) + báo "boxfail" nhầm** (07/11 04:3x): XB2b đòi `registerChunk` trong `js/gfx/materials/chunks.js` nhưng XB3
+    đặt nó là phương thức của thư viện trong `library.js` (XB4a ghi đúng) ⇒ đường găng đồ hoạ đứng ở cổng hợp đồng. Sửa XB2b.md + XB2bB.md; quét
+    REQUIRES của 33 đặc tả đang chờ với noibo (scratchpad `reqsweep.mjs`: MISS mà ký hiệu có ở tệp khác = ghi nhầm tệp) — không còn trường hợp nào.
+    Người soạn đặc tả: REQUIRES cho API của gói CHƯA gộp phải dẫn đúng tệp mà đặc tả của gói đó ghi trong mục Provides. stallwatch thôi báo
+    `boxfail` khi lượt `ok:false` đã có nhánh `box/<tag>` (hết giờ sau commit — advwatch soát nhánh đó): 4 lần đánh thức nhầm trong 06–07/11.
 
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
