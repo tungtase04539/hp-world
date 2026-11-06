@@ -96,6 +96,10 @@ export function finishAssignment(buildings,kits,initial,rel=relationships(buildi
    while(prev.some(j=>out[j].sig===sig)){if(k>10000)throw Error('Variant space exhausted: '+b.id);p=variantOf(kit,b.variantSeed,k,b.ctx);sig=signature(kit,p);out[i].k=k++;out[i].forced=true;params[i]=p;}
    out[i].sig=sig;const neighbours=[...rel.adj[i]].filter(j=>done.has(j));out[i].dist=neighbours.length?Math.min(...neighbours.map(j=>visualDistance(kit,p,getP(j)))):99;done.add(i);continue;
   }
+  // Strict path priority per house: (1) sig/G and tuple (W1) conflicts are always rerolled;
+  // (2) W2 (min visual distance to strict same-kit adjacent houses) is best-effort within kit.neighbour.tries.
+  // `best` keeps the largest distance to ALL same-kit adjacent houses (not only strict ones) when the budget runs out;
+  // `forced` is set only if the final k differs from the pass-1 k (initial).
   const strictPair=j=>b.strictNeighbour||buildings[j].strictNeighbour;
   const wide=[...rel.wide[i]].filter(j=>done.has(j)&&strictPair(j)&&out[j].kit===out[i].kit);
   const neighbours=[...rel.adj[i]].filter(j=>done.has(j)),sameKit=neighbours.filter(j=>out[j].kit===out[i].kit),strictAdj=sameKit.filter(strictPair);
