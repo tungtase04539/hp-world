@@ -3,6 +3,32 @@ import assert from 'node:assert/strict';
 import * as c from '../js/shared/chess_rules.js';
 import {createAI, evaluate, acceptsDraw, assessDraw, MATE} from '../js/act3d/chess-ai.js';
 import {positions} from './fixtures/j13b_positions.mjs';
+function probeSelfplayCpuClock() {
+  if(typeof process.threadCpuUsage!=='function')return {available:false,minStepMs:null,reason:'missing API'};
+  const end=performance.now()+5;let previous=null,minStepMs=Infinity;
+  do {
+    const u=process.threadCpuUsage(),value=(u.user+u.system)/1000;
+    if(!Number.isFinite(value))return {available:false,minStepMs:null,reason:'non-finite clock'};
+    if(previous!==null&&value>previous)minStepMs=Math.min(minStepMs,value-previous);
+    previous=value;
+  }while(performance.now()<end);
+  return {available:Number.isFinite(minStepMs)&&minStepMs<=.05,minStepMs:Number.isFinite(minStepMs)?minStepMs:null,
+    reason:!Number.isFinite(minStepMs)?'no positive step':minStepMs>.05?'coarse clock':null};
+}
+// One bounded platform probe, before any search. The P/C branch below always
+// uses wall time, including when this CPU clock would be available.
+const selfplayCpuProbe=probeSelfplayCpuClock();
+// E9b base trace selected wall time + FIFO before stress (no proved S class).
+// Drain iteratively: an injected synchronous scheduler must never recurse.
+const selfplayClock='wall-fifo',selfplayQueue=[];
+let selfplayDraining=false;
+function selfplaySchedule(fn) {
+  selfplayQueue.push(fn);
+  if(selfplayDraining)return;
+  selfplayDraining=true;
+  try{while(selfplayQueue.length)selfplayQueue.shift()();}
+  finally{selfplayDraining=false;}
+}
 function random(seed) { let s=seed;return ()=>{s^=s<<13;s^=s>>>17;s^=s<<5;return s>>>0;}; }
 const middles=[];
 { const rng=random(13013), p=c.fromFEN();for(let i=0;i<60;i++){const moves=c.legalMoves(p);if(!moves.length)break;c.make(p,moves[rng()%moves.length]);if(i>=12 && i%2===0)middles.push(c.toFEN(p));} }
@@ -38,14 +64,14 @@ test('L3 chooses a brute-force-proven mate in two in three constructed positions
 });
 test('200 legal self-play plies per level from varied legal positions',async()=>{
   for(let level=1;level<=3;level++){
-    const ai=createAI({level,seed:123+level});let p=c.fromFEN(),games=1,depths={},nodes=0;
+    const ai=createAI({level,seed:123+level,schedule:selfplaySchedule});let p=c.fromFEN(),games=1,depths={},nodes=0;
     for(let ply=0;ply<200;ply++){
       if(c.status(p).over){p=c.fromFEN(middles[games++%middles.length]);}
       const before=c.toFEN(p),key=c.zobrist(p),moves=c.legalMoves(p),r=await ai.search(p).promise;
       assert.ok(moves.includes(r.move),'level '+level+' ply '+ply);assert.equal(c.toFEN(p),before);assert.equal(c.zobrist(p),key);
       assert.ok(r.nodes<=r.nodeCap);assert.ok(r.elapsedMs<=r.timeCap+16);depths[r.depth]=(depths[r.depth]||0)+1;nodes+=r.nodes;c.make(p,r.move);
     }
-    console.log(JSON.stringify({selfplayLevel:level,plies:200,games,nodes,depths}));
+    console.log(JSON.stringify({selfplayLevel:level,selfplayClock,plies:200,games,nodes,depths}));
   }
 });
 test('fake clock respects time/node caps; cancellation is observed at the next slice',async()=>{
