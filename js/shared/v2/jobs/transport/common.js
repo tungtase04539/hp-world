@@ -6,6 +6,8 @@ const record = x => x !== null && typeof x === 'object' && !Array.isArray(x);
 const nonnegative = x => finite(x) && x >= 0;
 const positive = x => finite(x) && x > 0;
 const id = x => typeof x === 'string' && x.trim().length > 0;
+const orderValid = x => Array.isArray(x) && x.length >= 1 && x.length <= 6 &&
+  Array.from(x).every(id) && new Set(x).size === x.length;
 const radians = degrees => degrees * Math.PI / 180;
 const degrees = angle => angle * 180 / Math.PI;
 const angleDelta = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
@@ -73,11 +75,13 @@ function payloadValid(kind, p) {
     case 'tel': return exact(p, ['x', 'z', 'v', 'h'], ['a']) && ['x', 'z', 'v', 'h'].every(k => finite(p[k])) && (p.a === undefined || finite(p.a));
     case 'hand': return exact(p, ['targetId', 'item', 'action']) && id(p.targetId) &&
       (['helmet', 'poncho'].includes(p.item) ? p.action === 'give' : p.item === 'passenger' && ['board', 'alight'].includes(p.action));
-    case 'drop': return exact(p, ['stopId', 'frontId']) && id(p.stopId) && id(p.frontId);
+    case 'drop': return exact(p, ['stopId', 'frontId'], ['order']) && id(p.stopId) && id(p.frontId) &&
+      (!Object.hasOwn(p, 'order') || orderValid(p.order));
     case 'slip': return exact(p, ['field', 'match']) && ['container', 'seal', 'plate', 'size', 'bay'].includes(p.field) && typeof p.match === 'boolean';
     case 'stamp': return exact(p, []);
     case 'hitch': return exact(p, ['action']) && ['attach', 'detach'].includes(p.action);
-    case 'tie': return exact(p, ['strapId', 'action']) && id(p.strapId) && ['tighten', 'release'].includes(p.action);
+    case 'tie': return exact(p, ['strapId', 'action'], ['order']) && id(p.strapId) && ['tighten', 'release'].includes(p.action) &&
+      (!Object.hasOwn(p, 'order') || orderValid(p.order));
     case 'meter': return exact(p, ['on']) && typeof p.on === 'boolean';
     case 'viol': return exact(p, ['rule']) && ['wrong_way', 'overspeed', 'red_light'].includes(p.rule);
     case 'bump': return exact(p, ['impactMps']) && nonnegative(p.impactMps);
@@ -175,17 +179,25 @@ function analyze(events, task, table) {
   const intervals = [], hits = new Set(), routeRoads = table.roads.segments.filter(r => task.route.roadIds.includes(r.id));
   const metrics = { telCount: 0, durationS: 0, distanceM: 0, maxSpeedMps: 0, maxDecelMps2: 0, maxLeanDeg: 0,
     hardBrakes: 0, hardCorners: 0, potholeHits: [], wrongWayS: 0, overspeedS: 0, bumpCount: 0, reportedViolationCount: 0 };
-  let lastSpeed = Math.abs(task.initialObservation.v), lastBearing;
+  let lastSpeed = Math.abs(task.initialObservation.v), lastBearing, committedOrder;
   for (let i = 0; i < events.length; i++) {
     const e = events[i];
     try { if (bytes(e) > cfg.maxEventBytes) return error('event_bytes', i); } catch { return error('invalid_event', i); }
     if (!payloadValid(e.kind, e.payload)) return error('invalid_payload', i);
+    if (Object.hasOwn(e.payload, 'order')) {
+      const order = e.payload.order;
+      if (!Array.isArray(task.stops) || task.stops.length !== order.length ||
+          !order.every(stopId => task.stops.some(stop => record(stop) && stop.id === stopId))) return error('order_not_permutation', i);
+      if (committedOrder && !order.every((stopId, index) => stopId === committedOrder[index])) return error('order_inconsistent', i);
+      if (!committedOrder) committedOrder = [...order];
+    }
     if (e.kind !== 'tel') {
       if (e.reactionMs < cfg.minBeatReactionMs || e.reactionMs > e.atMs) return error('reaction', i);
       const failure = transition(e.kind, e.payload); if (failure) return error(failure, i);
       if (e.kind === 'bump') metrics.bumpCount++;
       if (e.kind === 'viol' && e.payload.rule !== 'red_light') metrics.reportedViolationCount++;
-      beats.push({ kind: e.kind, atMs: e.atMs, payload: { ...e.payload } }); continue;
+      beats.push({ kind: e.kind, atMs: e.atMs, payload: { ...e.payload,
+        ...(Object.hasOwn(e.payload, 'order') ? { order: [...e.payload.order] } : {}) } }); continue;
     }
     const a = observations.at(-1), b = { atMs: e.atMs, ...e.payload }, elapsed = b.atMs - a.atMs, dt = elapsed / 1000;
     if (elapsed < cfg.minIntervalMs) return error('telemetry_rate', i);
