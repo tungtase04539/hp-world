@@ -1,0 +1,37 @@
+.food-frame[data-food-job="tra_da"] .food-tea-replies {
+  display:flex; flex-direction:column; gap:4px; padding:8px; overflow:hidden;
+}
+.food-frame[data-food-job="tra_da"] .food-reply {
+  flex:1; width:100%; min-width:44px; min-height:44px; box-sizing:border-box;
+  appearance:none; border:1px solid currentColor; border-radius:8px; padding:4px;
+  background:var(--glass-solid,#fff6e6); color:var(--ink,#2a1b17);
+  font:inherit; font-size:13px; line-height:16px; text-align:start; cursor:pointer;
+}
+.food-frame[data-layout="port"][data-food-job="tra_da"] .food-tea-replies {
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; padding:2px 4px;
+}
+.food-frame[data-layout="port"][data-food-job="tra_da"] .food-reply {
+  font-size:11px; line-height:13px; padding:2px;
+}
+.food-frame[data-layout="land"][data-food-job="tra_da"] .food-tea-replies { padding:4px; }
+.food-frame[data-food-job="tra_da"] .food-reply:focus-visible {
+  outline:3px solid currentColor; outline-offset:-4px;
+}
+.food-frame[data-food-job="tra_da"] .food-reply:disabled { opacity:.65; cursor:default; }
+.food-frame[data-food-job="tra_da"] .food-hint { overflow:hidden; white-space:nowrap; }
+.food-frame[data-food-job="tra_da"][data-food-phase="collect"] .food-control {
+  box-shadow:inset 0 -4px 0 currentColor;
+}
+.food-frame[data-food-job="tra_da"][data-food-phase="serve"] .food-gauge-track {
+  transform:translateX(calc(var(--food-service-progress,0)*2px));
+}
+.food-frame[data-food-job="tra_da"][data-motion="reduced"] .food-gauge-track {
+  transform:none;
+}
+.food-frame[data-food-job="tra_da"][data-food-collected="true"] .food-control::after {
+  content:''; display:block; position:absolute; width:10px; height:10px; left:24px; top:20px;
+  border:2px double currentColor; border-radius:50%; pointer-events:none;
+  transform:translateY(calc(var(--food-collect-progress,0)*-8px));
+  opacity:calc(1 - var(--food-collect-progress,0));
+}
+.food-frame[data-food-job="tra_da"][data-motion="reduced"] .food-control::after { transform:none; }

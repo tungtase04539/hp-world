@@ -1,0 +1,19 @@
+.food-frame[data-food-job="phu_bep"] .food-hobs {
+  grid-column:1 / -1; display:flex; flex-direction:column; gap:2px;
+}
+.food-frame[data-food-job="phu_bep"] .food-hob {
+  font-size:12px; font-weight:600; line-height:16px;
+  border-left:3px solid currentColor; padding-left:4px;
+}
+.food-frame[data-food-job="phu_bep"] .food-ticket:focus-visible {
+  outline:3px solid var(--ink,#2a1b17); outline-offset:-3px;
+}
+.food-frame[data-food-job="phu_bep"] .food-hint { overflow:hidden; white-space:nowrap; }
+.food-frame[data-layout="port"][data-food-job="phu_bep"] .food-gauge {
+  flex:1 1 0; gap:2px 4px;
+}
+.food-frame[data-layout="port"][data-food-job="phu_bep"] .food-gauge-icons { display:none; }
+.food-frame[data-layout="port"][data-food-job="phu_bep"] .food-hobs { flex-direction:row; gap:6px; }
+.food-frame[data-layout="port"][data-food-job="phu_bep"] .food-hob {
+  font-size:10px; line-height:12px; border:0; padding:0; white-space:nowrap;
+}
