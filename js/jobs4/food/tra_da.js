@@ -46,7 +46,7 @@ export const createTraDaPresentation=Object.freeze(input=>{
 function buildCounter(look,profile){
  const c=look.materials.colours,t=look.tokens,n=foodSegments(profile),b={metal:foodBatch(),wood:foodBatch(),matte:foodBatch()};
  // Same inox / warm timber / tile palette and material classes as phu_bep.
- b.metal.box([.82,.035,.62],[0,-.0175,0],c['m.inox']);
+ b.wood.box([.82,.035,.62],[0,-.0175,0],c['wd.light']);
  b.wood.box([.8,.18,.58],[0,-.125,0],c['wd.mid']);
  for(const x of [-.2,.2]){b.wood.box([.38,.15,.016],[x,-.12,.299],c['wd.mid']);b.metal.box([.075,.012,.012],[x,-.07,.313],c['m.alu']);}
  b.matte.box([.82,.40,.016],[0,.20,-.302],'#F4F1EA');

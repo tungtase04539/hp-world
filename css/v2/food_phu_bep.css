@@ -48,4 +48,9 @@
 }
 .food-frame[data-food-job="phu_bep"][data-food-phase="cook"] [data-food-control="R1"] {
   top:calc(var(--food-heat-y) + 56px) !important;
+  width:120px !important; white-space:nowrap; /* one line, spans both columns */
+}
+.food-frame[data-food-job="phu_bep"] .food-control:disabled,
+.food-frame[data-food-job="phu_bep"] .food-leave:disabled {
+  background:#d2d5d8; color:#505960; border-color:#87919a; opacity:1; cursor:default;
 }

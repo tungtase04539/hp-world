@@ -3,7 +3,7 @@
 }
 .food-frame[data-food-job="tra_da"] .food-reply {
   flex:1; width:100%; min-width:44px; min-height:44px; box-sizing:border-box;
-  appearance:none; border:1px solid currentColor; border-radius:8px; padding:4px;
+  appearance:none; border:1px solid currentColor; border-radius:8px; padding:6px 8px;
   background:var(--glass-solid,#fff6e6); color:var(--ink,#2a1b17);
   font:inherit; font-size:13px; line-height:16px; text-align:start; cursor:pointer;
 }
@@ -11,7 +11,7 @@
   display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; padding:2px 4px;
 }
 .food-frame[data-layout="port"][data-food-job="tra_da"] .food-reply {
-  font-size:11px; line-height:13px; padding:2px;
+  font-size:11px; line-height:13px; padding:6px 8px;
 }
 .food-frame[data-layout="land"][data-food-job="tra_da"] .food-tea-replies { padding:4px; }
 .food-frame[data-food-job="tra_da"] .food-reply:focus-visible {
@@ -34,6 +34,13 @@
 }
 .food-frame[data-layout="pc"][data-hand="left"][data-food-job="tra_da"][data-food-phase="reply"] .food-control {
   left:calc(15.625% + 8px) !important; right:auto;
+}
+/* Portrait: Đáp sits right under the reply rail, not at the screen bottom. */
+.food-frame[data-layout="port"][data-food-job="tra_da"][data-food-phase="reply"] .food-control {
+  left:auto !important; right:12px; top:220px !important; width:104px !important; height:48px !important;
+}
+.food-frame[data-layout="port"][data-hand="left"][data-food-job="tra_da"][data-food-phase="reply"] .food-control {
+  left:12px !important; right:auto;
 }
 .food-frame[data-food-job="tra_da"] .food-hint { overflow:hidden; white-space:nowrap; }
 .food-frame[data-food-job="tra_da"][data-food-phase="collect"] .food-control {
