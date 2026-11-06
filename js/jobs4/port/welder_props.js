@@ -13,16 +13,30 @@ export const createWelderProps=Object.freeze(({profile='T1',design=PORT_DESIGN,m
  const rig=design.props.props.weld_rig,low=['T0','T1'].includes(profile),segments=profile==='T0'?4:low?6:8;
  let disposed=false;
  function keep(g){ownG.add(g);return g;}
- function colourGeometry(g,colour){const c=new THREE.Color(colour),a=new Float32Array(g.attributes.position.count*3);for(let i=0;i<a.length;i+=3){a[i]=c.r;a[i+1]=c.g;a[i+2]=c.b;}g.setAttribute('color',new THREE.BufferAttribute(a,3));return g;}
- function add(g,position,colour,curtain=false,rotation){
-  if(rotation)g.rotateZ(rotation);g.translate(...position);colourGeometry(g,colours[colour]??colour);
+ function colourGeometry(g,colour,trim){const c=new THREE.Color(colour),edge=trim?new THREE.Color(colours['wr.cyl_grey']).lerp(c,.25):c,a=new Float32Array(g.attributes.position.count*3),normal=g.attributes.normal;
+  for(let i=0;i<a.length;i+=3){const j=i/3,bevel=trim&&[normal.getX(j),normal.getY(j),normal.getZ(j)].filter(v=>Math.abs(v)>.1).length>1,tint=bevel?edge:c;a[i]=tint.r;a[i+1]=tint.g;a[i+2]=tint.b;}
+  g.setAttribute('color',new THREE.BufferAttribute(a,3));return g;}
+ function add(g,position,colour,curtain=false,rotation,trim=false){
+  if(g.index){const flat=g.toNonIndexed();g.dispose();g=flat;}
+  if(rotation)g.rotateZ(rotation);g.translate(...position);colourGeometry(g,colours[colour]??colour,trim);
   const key=curtain&&!low?'curtain':'rig';if(!batches.has(key))batches.set(key,[]);batches.get(key).push(g);
  }
  const box=(size,p,c='wr.plate',curtain=false)=>add(new THREE.BoxGeometry(...size),p,c,curtain);
+ // One bevel segment keeps the silhouette soft without another material/draw.
+ const bevelBox=(size,p,c='wr.plate',radius=.012)=>{
+  const r=Math.min(radius,...size.map(v=>v/4)),x=size[0]/2-r,y=size[1]/2-r,shape=new THREE.Shape();
+  shape.moveTo(-x,-y);shape.lineTo(x,-y);shape.lineTo(x,y);shape.lineTo(-x,y);shape.closePath();
+  const g=new THREE.ExtrudeGeometry(shape,{depth:size[2]-2*r,steps:1,bevelEnabled:true,bevelSegments:1,bevelSize:r,bevelThickness:r,curveSegments:1});
+  g.translate(0,0,-size[2]/2+r);add(g,p,c,false,undefined,true);
+ };
  const cyl=(r,height,p,c='wr.cyl_grey')=>add(new THREE.CylinderGeometry(r,r,height,segments),p,c);
  common.quay({lengthM:4,widthM:3,withFenders:false});
- box([1.5,.05,.8],[0,.825,0]);for(const x of[-.65,.65])for(const z of[-.3,.3])box([.05,.8,.05],[x,.4,z]);
- box([.6,.5,.35],[-1.1,.4,.3],'wr.machine');box([.7,.04,.45],[-1.1,.12,.3],'wr.machine');
+ bevelBox([1.5,.05,.8],[0,.825,0]);for(const x of[-.65,.65])for(const z of[-.3,.3])box([.05,.8,.05],[x,.4,z]);
+ box([1.48,.012,.018],[0,.829,.391],'wr.cyl_grey');box([1.48,.012,.018],[0,.829,-.391],'wr.cyl_grey');
+ bevelBox([.6,.5,.35],[-1.1,.4,.3],'wr.machine');bevelBox([.7,.04,.45],[-1.1,.12,.3],'wr.machine');
+ box([.51,.25,.012],[-1.1,.44,.477],'wr.cable_black');
+ for(const x of[-1.24,-1.06]){const dial=new THREE.CylinderGeometry(.038,.038,.012,segments);dial.rotateX(Math.PI/2);add(dial,[x,.44,.49],'wr.cyl_grey');box([.005,.028,.006],[x,.45,.499],'wr.cable_black');}
+ box([.022,.022,.012],[-.94,.5,.49],'#93e8c8');
  for(const x of[-1.35,-.85])cyl(.09,.05,[x,.1,.3],'wr.cable_black');
  cyl(.115,1.4,[-1.1,.7,.75]);box([.6,.04,.04],[-1.1,1,.5]);
  box([1.5,.012,1],[0,.856,0]);box([1.5,.012,1],[0,1.906,0]);
@@ -33,7 +47,8 @@ export const createWelderProps=Object.freeze(({profile='T1',design=PORT_DESIGN,m
   const screen=new THREE.BoxGeometry(1.8,1.9,.015);screen.rotateY(rot);add(screen,[x,.95,z],'wr.screen_red',true);
  }
  box([.3,.07,.07],[.35,.94,.2],'wr.cable_black');box([.1,.04,.08],[.65,.91,.25],'wr.cable_black');
- box([.3,.12,.1],[-.5,.93,.2],'wr.machine');box([.3,.03,.03],[-.5,.95,.15],'wr.cyl_grey');
+ if(!low)for(const x of[-.66,.66])for(const z of[-.33,.33]){box([.09,.025,.09],[x,.89,z],'wr.cyl_grey');cyl(.012,.09,[x,.92,z],'wr.cable_black');}
+ bevelBox([.3,.12,.1],[-.5,.93,.2],'wr.machine');box([.3,.03,.03],[-.5,.95,.15],'wr.cyl_grey');
  box([3.5,.07,2.5],[0,2.25,0],'wr.machine');box([1.2,.03,.03],[0,2.16,-.3],'wr.arc');
  if(profile!=='T0')for(const z of[.2,.3]){
   const points=Array.from({length:9},(_,i)=>new THREE.Vector3(-1.1+i*.18,.08+.7*(i/8)**2,z));
@@ -60,9 +75,14 @@ export const createWelderProps=Object.freeze(({profile='T1',design=PORT_DESIGN,m
  const beadM=new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,normalMap,roughness:.65,metalness:.4});ownM.add(beadM);
  const bead=new THREE.Mesh(beadG,beadM);bead.name='cooling-bead';bead.frustumCulled=false;root.add(bead);
  const maxParticles=profile==='T0'?0:Math.ceil(rig.sparks.perSec[profile]*rig.sparks.lifeS[1]);
- let sparks,particleG;
+ let sparks,particleG,glowMap;
  if(maxParticles){particleG=keep(new THREE.BufferGeometry());particleG.setAttribute('position',new THREE.BufferAttribute(new Float32Array(maxParticles*3),3));
-  const m=new THREE.PointsMaterial({color:colours['wr.bead_hot'],size:.012,transparent:true,opacity:.9,depthWrite:false});ownM.add(m);sparks=new THREE.Points(particleG,m);sparks.name='weld-sparks';sparks.frustumCulled=false;root.add(sparks);}
+  const coloursArray=new Float32Array(maxParticles*3),hot=new THREE.Color(colours['wr.bead_hot']);for(let i=0;i<maxParticles;i++)coloursArray.set([hot.r,hot.g,hot.b],i*3);
+  coloursArray.set(new THREE.Color('#93e8c8').toArray(),0);coloursArray.set(new THREE.Color(colours['wr.arc']).toArray(),3);particleG.setAttribute('color',new THREE.BufferAttribute(coloursArray,3));
+  const pixels=new Uint8Array(16*16*4);for(let y=0;y<16;y++)for(let x=0;x<16;x++){const i=(y*16+x)*4,alpha=Math.max(0,1-Math.hypot((x-7.5)/7.5,(y-7.5)/7.5));pixels.set([255,255,255,Math.round(255*alpha*alpha)],i);}
+  glowMap=new THREE.DataTexture(pixels,16,16);glowMap.needsUpdate=true;
+  // Two points share the spark allocation: the power LED and the arc core.
+  const m=new THREE.PointsMaterial({vertexColors:true,map:glowMap,size:.028,transparent:true,opacity:.95,depthWrite:false,toneMapped:false});ownM.add(m);sparks=new THREE.Points(particleG,m);sparks.name='weld-sparks';sparks.frustumCulled=false;root.add(sparks);}
  let lamp;if(!low){lamp=new THREE.PointLight(colours['wr.arc'],0,3);lamp.name='job-arc-only';root.add(lamp);}
  const hot=new THREE.Color(colours['wr.bead_hot']),cool=new THREE.Color(colours['wr.bead_cool']);
  const lab=c=>{const l=Math.cbrt(.41222147*c.r+.53633254*c.g+.05144599*c.b),m=Math.cbrt(.2119035*c.r+.68069955*c.g+.10739696*c.b),s=Math.cbrt(.08830246*c.r+.28171884*c.g+.6299787*c.b);return [.21045426*l+.79361779*m-.00407205*s,1.9779985*l-2.42859221*m+.45059371*s,.02590404*l+.78277177*m-.80867577*s];};
@@ -87,8 +107,9 @@ export const createWelderProps=Object.freeze(({profile='T1',design=PORT_DESIGN,m
   beadG.setDrawRange(0,n);beadG.attributes.position.needsUpdate=beadG.attributes.color.needsUpdate=true;
   const tip=seam?weldPoint(task,index,state.torch.x,state.torch.y,state.rotationRad):{x:0,y:1,z:0};
   if(lamp){lamp.position.set(tip.x,tip.y+.05,tip.z);lamp.intensity=arc?1:0;}
-  if(sparks){const a=particleG.attributes.position.array,limit=arc?Math.min(maxParticles,reduced?8:maxParticles):0;
-   for(let i=0;i<limit;i++){const life=rig.sparks.lifeS[0]+(i%6)/5*(rig.sparks.lifeS[1]-rig.sparks.lifeS[0]),t=((state.atMs/1000+i*.017)%life),angle=i*2.399963;
+  if(sparks){const a=particleG.attributes.position.array,limit=arc?Math.min(maxParticles,reduced?8:maxParticles):1;
+   a.set([-.94,.5,.503,tip.x,tip.y,tip.z],0);
+   for(let i=2;i<limit;i++){const life=rig.sparks.lifeS[0]+(i%6)/5*(rig.sparks.lifeS[1]-rig.sparks.lifeS[0]),t=((state.atMs/1000+i*.017)%life),angle=i*2.399963;
     a[i*3]=tip.x+Math.cos(angle)*t*.3;a[i*3+2]=tip.z+Math.sin(angle)*t*.3;
     const y=tip.y+t*.5-9.81*t*t/2;a[i*3+1]=!low&&y<0?-y*.2:Math.max(0,y);
    }
@@ -97,10 +118,10 @@ export const createWelderProps=Object.freeze(({profile='T1',design=PORT_DESIGN,m
  };
  function stats(){
   let calls=0,tris=0;root.traverse(o=>{if(o.isMesh){calls++;tris+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;}else if(o.isPoints)calls++;});
-  return freezeData({profile,calls,tris,texMiB:normalMap?64*64*4/1048576:0,particles:maxParticles,lights:lamp?1:0,
+  return freezeData({profile,calls,tris,texMiB:((normalMap?64*64*4:0)+(glowMap?16*16*4:0))/1048576,particles:maxParticles,lights:lamp?1:0,
    rigCalls:calls-common.stats().calls,rigTris:tris-common.stats().tris,common:common.stats(),g:null,disposed});
  }
- const dispose=()=>{if(disposed)return;disposed=true;common.dispose();for(const g of ownG)g.dispose();for(const m of ownM)m.dispose();normalMap?.dispose();root.removeFromParent();root.clear();};
+ const dispose=()=>{if(disposed)return;disposed=true;common.dispose();for(const g of ownG)g.dispose();for(const m of ownM)m.dispose();normalMap?.dispose();glowMap?.dispose();root.removeFromParent();root.clear();};
  const budget=stats(),cap=design.budgets.classes.outdoor;
  if(budget.rigCalls>rig.calls||budget.rigTris>rig.tris[profile]||Object.keys(cap).some(k=>budget[k]>cap[k][profile])){dispose();throw RangeError('welder_scene_budget:'+JSON.stringify(budget));}
  return Object.freeze({root,update:Object.freeze(update),stats:Object.freeze(stats),dispose:Object.freeze(dispose)});
