@@ -51,3 +51,29 @@ export function createTalkSelector({ random = Math.random, maxSpeakers = 256 } =
 }
 
 export const selectNpcTalk = createTalkSelector();
+
+// G12c additive authored-text selector. The caller owns each NPC's recent IDs.
+export const selectNpc80Line=Object.freeze((profile,ctx={})=>{
+ if(!profile||!Array.isArray(profile.lines)||!Number.isFinite(ctx.hour)||ctx.hour<0||ctx.hour>=24)return Object.freeze({error:'INVALID_TALK_CONTEXT'});
+ const period=ctx.hour>=4&&ctx.hour<6?'sang_som':ctx.hour<11&&ctx.hour>=6?'sang':ctx.hour>=11&&ctx.hour<13?'trua':ctx.hour>=13&&ctx.hour<18?'chieu':ctx.hour>=18&&ctx.hour<22?'toi':'dem';
+ const weather=({rain:'mua',showers:'mua',drizzle:'mua',thunderstorm:'mua',clear:'nang',sunny:'nang',cold:'lanh'})[ctx.weather]??ctx.weather;
+ const rank=['la','biet_mat','quen','than','tri_ky'],level=rank.indexOf(ctx.level??'la'),recent=Array.isArray(ctx.recent)?ctx.recent.slice(-3):[];
+ const common=line=>line&&typeof line.id==='string'&&typeof line.vi==='string'&&typeof line.en==='string'&&Object.entries(line.ctx??{}).every(([key,v])=>key==='kind'||key==='period'?key==='kind'||v===period:key==='weather'?v===weather:key==='rel'?rank.indexOf(v)<=level:ctx[key]===v);
+ let pool;
+ if(ctx.kind==='rel')pool=(profile.relLines?.[ctx.level]??[]).filter(common);
+ else if(ctx.kind==='gift')pool=(profile.giftLines?.[ctx.giftClass]??[]).filter(common);
+ else pool=profile.lines.filter(l=>common(l)&&(!ctx.kind||l.ctx?.kind===ctx.kind));
+ const exact=pool,free=pool.filter(l=>!recent.includes(l.id));let fallbackReason=null;
+ if(free.length)pool=free;
+ else {
+  const fallback=profile.lines.filter(l=>common(l)&&['smalltalk','greet','tip'].includes(l.ctx?.kind)&&!recent.includes(l.id));
+  if(fallback.length){pool=fallback;fallbackReason='eligible_authored_fallback';}
+  else {pool=exact;fallbackReason='eligible_pool_exhausted';}
+ }
+ if(!pool?.length)return Object.freeze({error:'NO_ELIGIBLE_AUTHORED_LINE'});
+ let roll;
+ if(typeof ctx.random==='function')roll=ctx.random();
+ else {let seed=Number.isSafeInteger(ctx.seed)?ctx.seed:0;for(const c of profile.id+':'+recent.join('|'))seed=Math.imul(seed^c.charCodeAt(0),16777619)>>>0;roll=((Math.imul(seed,1664525)+1013904223)>>>0)/4294967296;}
+ const line=pool[Math.min(pool.length-1,Math.max(0,Math.floor((Number.isFinite(roll)?roll:0)*pool.length)))];
+ return Object.freeze({id:line.id,vi:line.vi,en:line.en,voiceRole:line.voiceRole,ctx:Object.freeze({...line.ctx}),textOnly:true,period,fallbackReason,history:Object.freeze([...recent,line.id].slice(-3))});
+});

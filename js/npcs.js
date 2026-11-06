@@ -1,6 +1,9 @@
 import * as audio from './audio.js';
 import { makeHumanoid } from './character.js';
 import { tx, onLangChange } from './i18n.js';
+import {on} from './gamehooks.js';
+import {TIER} from './device.js';
+import {npc4Budget} from './npc4_policy.js';
 
 // D3-6 adapter: the catalog is fetched by the integration package. No JSON or net module is
 // imported here; the server supplies gameHour and remains authoritative for interaction.
@@ -124,7 +127,15 @@ const NPC_R = 0.7;
 const VOICE_ROLES = { guide:'V08', coba:'V08', xichlo:'V13', captain:'V07', florist:'V14', fisherman:'V07', catba:'V08' };
 export function buildNPCs(scene, world, playRadius = Infinity, questEntries = [], features = {}) {
   const npcs = [];
-  for (const d of [...NPC_DATA, ...questEntries]) {
+  const requested=features.v2Requested===true||new URLSearchParams(globalThis.location?.search??'').get('v2')==='1';
+  const fixedEntries=requested?[...NPC_DATA,...questEntries].filter(d=>!['fisherman','catba'].includes(d.id)).map(d=>({...d,x:world.npcSpots?.[d.id]?.[0]??d.x,z:world.npcSpots?.[d.id]?.[1]??d.z})):questEntries;
+  let data=[...NPC_DATA,...questEntries];
+  if(requested){
+    const b=npc4Budget(features.tier??TIER),cap=b.near+b.mid,emptyName=Object.freeze({vi:'',en:''});
+    data=data.filter(d=>!['fisherman','catba'].includes(d.id)).slice(0,cap).map(d=>({...d,npc80:true,active:false,storySceneHidden:true,storyAnchor:{x:d.x,z:d.z}}));
+    while(data.length<cap)data.push({id:'npc80_slot_'+data.length,x:10+data.length*2,z:14,face:0,name:emptyName,scheme:QUEST_SCHEMES[data.length%QUEST_SCHEMES.length],lines:[],npc80:true,active:false,storySceneHidden:true,storyAnchor:{x:10+data.length*2,z:14}});
+  }
+  for (const d of data) {
     // vị trí tính từ dữ liệu bản đồ thật (world.npcSpots), fallback về tọa độ tĩnh
     if (world.npcSpots && world.npcSpots[d.id]) {
       d.x = world.npcSpots[d.id][0];
@@ -156,10 +167,37 @@ export function buildNPCs(scene, world, playRadius = Infinity, questEntries = []
       scene.add(board);
     }
 
+    if(requested){rig.group.visible=false;sprite.visible=false;if(board)board.visible=false;}
     npcs.push({ data: d, rig, sprite, board, baseFace: d.face });
   }
 
-  onLangChange(() => {
+  if(requested){
+    let ctx,rendered=false,disposed=false,loading=false,controller,resolveReady;
+    const ready=new Promise(resolve=>{resolveReady=resolve;});
+    const registry=import('./v2/registry.js');
+    let enabled=()=>false;registry.then(m=>{enabled=m.getV2Enabled;});
+    const removers=[];
+    const dispose=()=>{if(disposed)return;disposed=true;for(const remove of removers)remove();globalThis.removeEventListener?.('pagehide',dispose);globalThis.removeEventListener?.('hp-game-teardown',dispose);controller?.dispose();resolveReady(controller);};
+    removers.push(on('worldReady',game=>{ctx=game;}));
+    removers.push(on('rendered',()=>{rendered=true;}));
+    removers.push(on('frame',(dt,time,game)=>{
+      ctx=game??ctx;
+      if(disposed||!ctx)return;
+      if(controller){controller.update(dt,time);return;}
+      if(!rendered||!enabled()||loading)return;
+      loading=true;
+      import('./npc80/index.js').then(m=>{
+        if(disposed)return;
+        controller=m.startNpc80({game:ctx,npcs,scene,world,questEntries:fixedEntries,options:ctx.npc80Options??{}});
+        controller.ready.then(()=>resolveReady(controller));
+      }).catch(error=>{resolveReady(null);console.warn('[npc80] unavailable; free play retained',error);});
+    }));
+    Object.defineProperty(npcs,'npc80',{value:Object.freeze({ready,dispose}),enumerable:false});
+    globalThis.addEventListener?.('pagehide',dispose,{once:true});
+    globalThis.addEventListener?.('hp-game-teardown',dispose,{once:true});
+  }
+
+  if(!requested) onLangChange(() => {
     for (const n of npcs) {
       const ns = world.makeTextSprite(tx(n.data.name), { color: '#bfe8ff', size: 36 });
       ns.scale.set(11, 2.75, 1);
@@ -187,6 +225,7 @@ export function buildNPCs(scene, world, playRadius = Infinity, questEntries = []
   // NPC nhìn về phía người chơi khi ở gần
   function update(dt, time, playerPos, gameHour, animateVisuals = true) {
     for (const n of npcs) {
+      if(n.data.npc80) continue;
       if (n.data.quest3 && Number.isFinite(gameHour)) {
         const open = !n.data.storySceneHidden && questNpcSchedule(n.data, gameHour, features).open;
         n.data.active = open;
