@@ -58,11 +58,24 @@ function snapshot(){
  const gpu=renderer.getContext().getExtension('WEBGL_debug_renderer_info');
  return {role:s.role,counts:s.counts,localRecorders:s.activeLocalRecorders,disposed:s.disposed,nowMs,revision:s.state.revision,round:s.state.round,containers:s.state.containers,milestones:s.state.milestones,
   events:s.recorder.events,held:s.recorder.held,bytes:s.recorder.bytes,error:s.error,life:structuredClone(life),controls,boxes,layout:mount.root.dataset.layout,motion:mount.root.dataset.motion,
-  renderer:{calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,tier:config.profile??'T1',gpu:gpu?renderer.getContext().getParameter(gpu.UNMASKED_RENDERER_WEBGL):'unknown'},
+  renderer:{calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,tier:config.profile??'T1',gpu:gpu?renderer.getContext().getParameter(gpu.UNMASKED_RENDERER_WEBGL):'unknown',pixelRatio:renderer.getPixelRatio(),antialias:renderer.getContext().getContextAttributes().antialias,buffer:{width:renderer.domElement.width,height:renderer.domElement.height}},
+  camera:{position:camera3D.position.toArray(),fov:camera3D.fov,aspect:camera3D.aspect},
   public:pub(),cranePhase:s.local?.state?.phase??null};
 }
+// Screen bounds are a framing proxy, not an object pixel mask or a quality score.
+function framing(){
+ const bounds=new THREE.Box3(),truck=scene.getObjectByName('ship-tractor-trailer'),matrix=new THREE.Matrix4();
+ scene.updateMatrixWorld(true);camera3D.updateMatrixWorld(true);
+ truck?.traverse(o=>{if(!o.isInstancedMesh)return;o.geometry.computeBoundingBox();for(let i=0;i<o.count;i++){o.getMatrixAt(i,matrix);bounds.union(o.geometry.boundingBox.clone().applyMatrix4(matrix.premultiply(o.matrixWorld)));}});
+ const state=pub(),current=state.containers.find(c=>c.stage!=='truck_left')??state.containers.at(-1),bay=state.scene.containers.find(c=>c.id===current.containerId).bay,trailer=PORT_DESIGN.vehicles.vehicles.skeletal_trailer_40;
+ bounds.expandByPoint(new THREE.Vector3(bay.x-bay.width/2,0,bay.z-trailer.dims.L+trailer.dims.kingPinFromFront));
+ bounds.expandByPoint(new THREE.Vector3(bay.x+bay.width/2,0,bay.z+trailer.dims.kingPinFromFront));
+ const projected=[];for(const x of [bounds.min.x,bounds.max.x])for(const y of [bounds.min.y,bounds.max.y])for(const z of [bounds.min.z,bounds.max.z])projected.push(new THREE.Vector3(x,y,z).project(camera3D));
+ const minX=Math.min(...projected.map(p=>p.x)),maxX=Math.max(...projected.map(p=>p.x)),minY=Math.min(...projected.map(p=>p.y)),maxY=Math.max(...projected.map(p=>p.y));
+ return {subject:'truck + active bay, projected world AABB',ndc:{minX,maxX,minY,maxY},inside:minX>=-1&&maxX<=1&&minY>=-1&&maxY<=1,areaFraction:(maxX-minX)*(maxY-minY)/4};
+}
 function shutdown(){lastSnapshot=snapshot();mount?.dispose();renderer.domElement.remove();return {before:lastSnapshot,after:{...life,sceneChildren:scene.children.length,cssLinks:document.querySelectorAll('link[data-port-css]').length,rootChildren:app.children.length}};}
-window.g3fQA={setup,advance,flush,resize,snapshot,shutdown,task:()=>pub().task,setClock(ms){nowMs=ms;}};
+window.g3fQA={setup,advance,flush,resize,snapshot,framing,shutdown,task:()=>pub().task,setClock(ms){nowMs=ms;}};
 window.addEventListener('resize',resize);
 setup();
 </script>

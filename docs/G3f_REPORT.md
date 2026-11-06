@@ -6,11 +6,16 @@ Bản giao việc 06/11/2026; dispatch `6b19aa8` (`g3-base`). REQUIRES 33/33 đ�
 SHA256SUMS gói G3f-in đạt. Đây là module chưa nối boot. G3g sở hữu transaction,
 xác thực, migration 238; G3h sở hữu solo/lobby/index; I1 sở hữu wiring; H1 sở hữu GPU.
 
-**Giới hạn có bằng chứng:** G3b V1 sinh cue `chang_buoc` tại mốc `placed` và chấm
-`corner.atMs >= placed.atMs`. UNLOAD bắt buộc tháo bốn chốt trước `crane_locked`.
-Không có cách cho cùng log chân thực qua cả hai thứ tự. G3f giữ UNLOAD, gọi replay thật,
-đánh dấu vai này `upstream_unload_corner_cue`, không cấp tiền/XP. Không đảo tên mốc,
-không dịch timestamp, không giả log và không sửa G3b. Chưa thể coi bốn vai hoàn tất.
+**G3fFU (06/11/2026), baseline hộp `0ca7b99`:** đã bổ sung adapter chốt UNLOAD
+trong G3f, chạy log nguyên bản qua replay G3b thật và harness G0; bài ghép bốn người
+kết thúc `done`, đủ bốn vai valid. Điểm ra hiệu lấy chuyển động thực `[t−1500,t]`,
+đã kiểm 1,25 / 1,025 / 0,8 (mức trung bình nằm trong 1,0 ±0,03). Camera truck/bay
+đã fit theo aspect stage và chụp lại 1280×720; portrait giữ góc cao cũ.
+
+Các số liệu G3f đầu tiên bên dưới là lịch sử, không phải kết quả chạy lại G3fFU.
+Bằng chứng mới ở `/work/evidence/g3ffu/`; hợp đồng adapter/chấm điểm cụ thể và
+kết quả follow-up nằm ngay sau danh sách symbol. Không sửa G3b, G0, G3c, Activities,
+Board host API v1, timestamp của input hoặc milestone vật lý.
 
 ## Các promise downstream, mỗi dòng một symbol/table
 
@@ -24,6 +29,7 @@ không dịch timestamp, không giả log và không sửa G3b. Chưa thể coi 
 - `publicShipState(privateState,accountId)` → public state bên dưới hoặc `{ok:false,code:'not_found'}`.
 - `shipRolePlugin(role)` → private replay bridge cho harness G0; không đăng ký plugin/row `ca_tau`.
 - `gradeShipSignal(track,{atMs,signal})` → `{correct,followed,expected,signaller,crane}`.
+- `shipStevedoreReplayTask(roleTask)` → task G3b canonical dùng riêng cho chấm chốt trên nguồn; vai khác trả nguyên task. Không là task vật lý của cẩu.
 - `SHIP_ROLE_JOBS` → `{lai_cau:'lai_cau',ra_hieu:'boc_xep',chang_buoc:'boc_xep',xe_tai:'xe_tai'}`.
 - `SHIP_ROLES` → frozen array bốn key của mapping trên.
 - `replayPortTruck(events,task,{fps?})` → `{valid,quality,flags,milestones,state}`; chỉ fps 20/30/60.
@@ -34,6 +40,61 @@ không dịch timestamp, không giả log và không sửa G3b. Chưa thể coi 
 - `mountPortTruck(options)` → chỉ input/replay vai local trên frame được cấp.
 - `createTruckProps({profile,bays,materialFactory?,design?})` → chỉ batch vạch ô/làn.
 - `mixed tables` → không tạo trong G3f; G3g giữ `v2_jobs4_mixed_*`, mọi query phải lọc kind.
+
+## G3fFU: hợp đồng UNLOAD và ra hiệu cho G3g/G3h
+
+Task `chang_buoc` public giữ nguyên `craneTrack.track`, hai mốc vật lý `pickup`/`placed`
+và `basis.craneTrack` gốc. G3f chỉ thêm `unloadPins:{version:1,support:'source'}`;
+`corners`, `cues`, `minimumS` lấy từ reference chấm chốt trên nguồn. Cue cho container
+đầu = cuối đoạn spreader đứng yên đầu tiên trước pickup, container sau = cuối đoạn
+đứng yên đầu tiên sau lần đặt trước. Đây là cue sẵn sàng nguồn, được authority sinh
+từ seed; không lấy cue/timestamp từ client.
+
+`shipStevedoreReplayTask` tái tạo task G3b native bằng basis, tái tạo toàn projection
+UNLOAD rồi so khớp toàn bộ task (kể cả metadata/cue/corners) để chống substitution.
+Sau đó nó sinh một **reference chấm thao tác riêng**, dùng cùng track vị trí và các
+mốc setup nguồn tại hai đầu đoạn đứng yên. G3b dùng tên trường `pickup`/`placed` cố
+định cho precondition generic của reference này; chúng không được ghi vào
+`task.craneTrack`, `actions`, public `milestones` hoặc đối chiếu cẩu. Đó là thao tác
+container đã tựa trên **nguồn**, trước khi cẩu nhấc đi, không phải giả rằng cẩu đã đặt
+container lên chassis. Mọi mốc vật lý và atMs được giữ nguyên. Không dịch, sort hoặc
+sửa `reactionMs` của log khi chấm.
+
+Luồng chuẩn: `scoreLog`/G0 → `shipRolePlugin('chang_buoc')` →
+`scoreStevedoreRole(events,shipStevedoreReplayTask(roleTask))` của G3b thật. G3b vẫn
+kiểm canonical task, reaction, bốn ID, thứ tự chốt, check/cancel/retry và completion.
+G3f kiểm thêm chuỗi vật lý `truck_parked → corner1…4/lash_released → crane_locked →
+crane_lifted → crane_placed → truck_left`, so milestone replay với action ±500ms,
+đúng account/vai, AFK và presence. Reference không bao giờ được dùng làm bằng chứng
+đặt hàng hay khóa cẩu. G3g/G3h phải gọi plugin/scorer G3f hoặc cùng helper khi gọi
+G3b trực tiếp; gửi task UNLOAD thẳng vào G3b sẽ bị canonical guard từ chối.
+
+Bài ghép dùng G3c replay cẩu và G5b replay xe thật, recorder thật cho cả bốn vai,
+heartbeat từng người và bốn submit thật. Xe chờ placement thực; chốt cuối luôn trước
+lock thực. G0 chấm từng log valid; reducer nhận round hoàn tất và trả `done` với bốn
+`verifiedMinutes>0`. Missing operation, cue sớm, task giả và chốt sau lock bị từ chối.
+Fixture cẩu/xe cũ được giữ nguyên; bài ghép có course mới, không sửa log đã thu.
+
+Hợp đồng ra hiệu chốt theo APPROACH §3.6b:
+
+- Với input tại `t`, nội suy vị trí replay cẩu tại `max(0,t−1500)` và `t`; chọn trục
+  X/Y có độ dời lớn hơn (Y thắng chỉ khi lớn hơn X). Không có độ dời X/Y là `dung`;
+  chuyển động Z không tạo hướng tay mới. Không dựa vào hướng cue seed để quyết định đúng.
+- Đúng hướng quá khứ: signaller=1,25; sai hướng: signaller=0,8 và crane=null (không
+  phạt cẩu vì tín hiệu sai). Nếu đúng, kiểm các đoạn track trong `[t,t+2000]`, gồm
+  hai đầu: còn đi đúng hướng ít nhất một đoạn → crane=1,25; không làm theo → crane=0,8.
+  Riêng `dung`, mọi điểm tương lai trong cửa sổ phải vẫn dừng theo X/Y.
+- G3b vẫn replay log `ra_hieu` thật để kiểm control/ID/thứ tự/completion/reaction;
+  grade cue dự báo G3b là diagnostic, không trộn vào grade quan sát G3f lần nữa.
+  Chất lượng `ra_hieu` cuối = mean của các grade signaller; chất lượng `lai_cau` cuối
+  = `(quality vật lý G3c + mean grade crane hữu hạn)/2`. Không có grade crane hữu hạn
+  thì giữ quality G3c. Chỉ cập nhật vai đã valid; shared quality = mean các vai valid.
+- Không có band good riêng trong D5 signal. Với sáu tín hiệu trọng số bằng nhau,
+  6 đúng =1,25; 3 đúng/3 sai =1,025 (đạt1,0±0,03); 6 sai =0,8. Không lượng tử 1,025
+  về1,0. Bài ghép cùng log cẩu thật chứng minh cả ba mức; trường hợp đúng nhưng cẩu
+  đã dừng sau touchdown giữ signaller1,25 và giảm quality cẩu. Endpoint unit test
+  giữ nguyên cửa sổ1500/2000ms inclusive. G3g phải dùng kết quả `scoreShipShift` cuối
+  cho settlement, không dùng grade dự báo thô của plugin `boc_xep` thay thế.
 
 ## Reducer V1: authority inputs và private state
 
@@ -246,26 +307,30 @@ Quãng tiếp cận8m, cam preview, góc xoay tool/độ nâng diễn hoạt là
 không phải khảo sát Hoàng Diệu. Cam preview còn tọa độ kỹ thuật cục bộ; I1/H1 phải
 chốt với N1/world và D5 trước phát hành. Không đổi table tuning hoặc thông số chủ dự án.
 
-Các điểm **chưa đạt**, nên không dispatch như một ca tàu bốn vai đã nghiệm thu:
+Các điểm sau ghi nhận **G3f ban đầu**; hai lỗi replay đầu đã được G3fFU giải quyết
+theo hợp đồng ở trên. Các giới hạn tích hợp/polish còn lại giữ nguyên:
 
-- `chang_buoc`: G3b bắt thao tác sau `placed`; UNLOAD cần trước `locked`. Log UNLOAD thật
-  bị replay thật từ chối và nhận0. Cần G3b công bố contract tháo chằng rồi G3f kiểm lại.
+- Lịch sử `chang_buoc`: G3b native bắt thao tác sau `placed`; UNLOAD trước `locked`
+  từng bị từ chối/0. G3fFU đã thêm reference nguồn canonical và chứng minh toàn ca.
 - `ra_hieu`: G3b chấm cue dự báo trước chuyển động. Với cẩu NPC, log1,25 riêng bị giảm
   khi so chuyển động thực trong `[t−1500,t]`; test riêng giữ bằng chứng này. Chưa chứng
-  minh đạt1,25/1,0/0,8 cho **toàn ca ghép** của mọi vai, dù từng replay riêng đã đạt.
-- Round count đổi được; containersPerRound hiện chỉ2 vì G3b ghim hai container. Đây là
-  thiếu sót so yêu cầu đổi cả hai default, không phải quyền sửa task G3b.
+  minh các mức trên ca ghép ở G3f ban đầu. G3fFU đã sửa grade quan sát và thêm bài
+  ghép bốn vai đạt1,25/1,025/0,8, đúng cửa sổ quá khứ theo hợp đồng trên.
+- Round count đổi được; `containersPerRound` hiện chỉ2, ghim bởi
+  `PORT_DESIGN.ownerDefaults.containersPerRound` và guard G3b. Giá trị khác trả
+  `unsupported_counts`. Đây là thiếu sót so yêu cầu đổi cả hai default, không phải quyền sửa task G3b.
 - Remote crane có nội suy từ milestones. Remote truck/tools đổi pose theo milestones;
   chưa có chuỗi đi bộ/ra hiệu N1 đầy đủ. Host actor hooks và vật liệu được inject; các
   human/NPC body N1 chưa được render/budget trong stage này. Count bên dưới bao gồm
   toàn geometry hiện dựng, kể cả hai tool helper; không cấp quota mới cho N1 sau này.
-- Các chip có chiều cao36px nhưng chiều rộng theo nhãn, chưa phải cả bốn ô36×36.
-  Target hit>=44px đã đo; cần chốt hình chip theo D5 ở lần visual tiếp theo.
-- Camera preview (tọa độ/FOV48), stripe0,1m/cao2mm, tool offset và lift diễn hoạt1m là
-  đề xuất kỹ thuật cục bộ, chưa tập trung trong tuning G3a; không nhận đây là số owner.
+- Polish G3h: chip D5 cần hình vuông36×36 bên trong target hit≥44px. Hiện chip36px
+  cao nhưng rộng theo nhãn; G3fFU chỉ ghi nhận, không đổi glyph/nhãn hay kit chung.
+- Camera preview có preset cục bộ; G3fFU blend target/FOV theo aspect stage
+  (wide FOV36, portrait FOV48), không đổi dữ liệu G3a. Stripe0,1m/cao2mm, tool offset
+  và lift diễn hoạt1m là đề xuất kỹ thuật cục bộ, chưa tập trung trong tuning G3a; không nhận đây là số owner.
   G3a/I1 phải nhận các preset này vào dữ liệu trước phát hành.
-- Shared estimate ban đầu1,00, sau đó dùng kết quả round trước; chưa là ước lượng liên
-  tục từ mọi input đang chơi. Nó luôn ghi “Ước tính”, không được dùng để trả công.
+- Polish G3g/G3h/I1: shared estimate ban đầu1,00, sau đó dùng kết quả round trước;
+  chưa là ước lượng liên tục từ mọi input đang chơi. Nó luôn ghi “Ước tính”, không được dùng để trả công.
 - CPU stage dùng kit-port double được G3_RULES cho phép; real G14/G2 adapter, durable
   server, solo/lobby, world anchor và GPU thuộc G3h/G3g/I1/H1, chưa được chứng minh ở đây.
 
@@ -422,9 +487,55 @@ phần sau chỉ đối chiếu kiểm thử, tài liệu và commit; hard deadl
   round đổi, đúng một frame/camera/input lease/recorder; xử lý envelope/retry ở trên.
 - G6g: dùng `planMixedSettlement` với own `roleJobs`, member inputs/results chính xác
   ở mục riêng; dùng mixed store do G3g sở hữu, không suy tên vai ca tàu và không chia share.
-- G3a/G3b: cần contract UNLOAD tháo chằng trước lock, cue ra hiệu đồng nhất cửa sổ
-  past-motion và số container changeable trước khi nghiệm thu log toàn ca bốn vai.
+- G3g/G3h: dùng helper/reference nguồn và grade past-motion G3fFU đã ghi trên;
+  không gọi G3b native cho task UNLOAD. G3a/G3b sở hữu giới hạn số container thay đổi.
+- G3h/G3g/I1: nối design-token styling và props material factory trong tích hợp;
+  G3fFU chỉ ghi nhận, không thay token hay vật liệu chung. N1/remote body, chip D5,
+  camera preset tập trung và estimate liên tục còn là polish, không nhận đã hoàn tất.
 - H1: real-GPU, N1/appearance, D5 chip36×36, anchor/clearance/survey và phần stock
   diag/quest DOM chưa thu; xem toàn bộ FAIL trong self-review và ảnh gốc/recapture.
 
-STATUS: PARTIAL: reducer, generic settlement planner, G5b truck adapter, wire V1 và29 test riêng đạt; 0 lỗi suite mới. Chưa đạt hợp đồng UNLOAD/ra hiệu G3b, đổi số container, remote/N1/estimate hoàn chỉnh, chip36×36, tuning tập trung và các cổng shooter/diag/GPU đã nêu.
+## Kiểm chứng G3fFU (follow-up, 06/11/2026)
+
+Baseline hộp `0ca7b99` (nội dung precondition đúng), không có lịch sử merge noibo đầy đủ.
+Baseline focused đạt30/30; log `baseline-g3f.tap`. Follow-up chỉ sửa tệp G3f được phép;
+G3b byte-identical. Kết quả/bằng chứng mới được tách khỏi bảng G3f lịch sử ở trên.
+
+- `G3F_EVIDENCE=/work/evidence/g3ffu node --import ./tests/net/register.mjs --test
+  --test-reporter=tap --test-concurrency=1 tests/v2/g3f_*.test.mjs tests/v2/g3a_*.test.mjs
+  tests/v2/g3b_*.test.mjs tests/v2/g3c_crane.test.mjs tests/v2/g3c_props.test.mjs
+  tests/v2/g3c_mount.test.mjs`: **94 PASS / 0 FAIL / 3 SKIP** trên97test,
+  `focused-final.tap`; riêng G3f33/33PASS,0skip. Ba skip là hai gate input
+  `G3A_DESIGN_INPUT` và một gate snapshot `g3-base` chưa có trong hộp; không tính pass.
+- `combined-unload.json` lưu nguyên action/log và kết quả round bốn người;
+  `combined-signals.json` lưu ba mức và correct-but-ignored. `regression-red.tap` giữ
+  lỗi thiếu helper ở baseline; `signals-ignored.tap` giữ lần fixture chọn sai thời
+  điểm còn nâng, đã sửa bằng hậu touchdown và kiểm lại, không đổi runtime để lách.
+- `verify_contracts.mjs --requires/--provides`:33/33 và8/8 PASS, `requires.log`/`provides.log`.
+- `node --check` ba JS/MJS đã sửa, `git diff --check`, scope/protected-byte audit
+  PASS. Brand toàn repo vẫn FAIL tại `js/gfx/profile.js:4` (`iPhone`), tệp giữ
+  nguyên byte so baseline; không thêm exception (`brand.log`, `brand-inherited.txt`).
+  Không chạy lại full root/server hay game-world/GPU: thay đổi chỉ nằm trong G3f
+  opt-in và nhóm G3a/b/c/f liên quan đã chạy ở trên.
+- Browser: thử `/opt/box/game-shot.mjs` trước; standalone stage không có `__hp`, helper
+  exit1 sau5s,0pageerror (`helper-stage.log`, `/work/evidence/shots/g3ffu-stage-helper/`).
+  Không giả hook `__hp`. Dùng driver stage `/work/evidence/g3ffu/capture-final.mjs`,
+  Playwright installed, Chromium/SwiftShader, service workers block và cache tắt.
+  Chỉ một Chrome mỗi lúc. Lượt after đầu dùng cache cũ được giữ ở `after-stale-*`;
+  fresh context chụp lại source mới, `capture-final.log`/`after-stage.json`.
+- Đã xem PNG trước/sau: truck1280×720 và390×844, crane390×844, signals1280×720.
+  0pageerror/console error/request fail,0layout problem, mọi target≥44px, đủ input/
+  camera lease được trả,0root/CSS sót (`capture-cleanup.json`). Cẩu portrait giữ
+  pill notice dưới gauges; test CSS có sẵn vẫn được chạy.
+- Desktop truck stage aspect3,094: FOV48→36, camera[24,22,36]→[16,13,18],
+  target[-2,10,5]→[-1,2.5,-5]. Proxy diện tích hộp bao3D truck+active bay chiếu lên
+  stage:2,04%→12,65%, toàn bộ ở trong frustum. Proxy này không phải pixel mask hay
+  số8% của reviewer. Portrait và camera cẩu local giữ số đo cũ; preset bám bay active.
+- **Ảnh `tools/qa/g3f_stage.html` không phải quality baseline:** pixelRatio1,
+  không antialias, drawing buffer tối đa960×540, dù screenshot desktop1280×720.
+  Kit G14 double, vật liệu preview, không N1/world/GPU thật. Ảnh chỉ chứng minh bố
+  cục/framing/chức năng; không suy FPS, chất lượng khử răng cưa hay performance.
+
+STATUS: PARTIAL toàn gói G3f; G3fFU đã xử lý replay UNLOAD bốn vai, grade ra hiệu ghép
+và camera aspect. Còn containersPerRound=2, chip36×36, remote/N1, estimate liên tục,
+material/token integration và nghiệm thu world/GPU thuộc G3h/G3g/I1/H1 như đã ghi.
