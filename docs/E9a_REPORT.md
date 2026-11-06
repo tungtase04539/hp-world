@@ -1,3 +1,5 @@
+> **E9aF đã cập nhật ở cuối báo cáo.** Phần E9a bên dưới là lịch sử; xem mục E9aF cho kết quả cuối và các giới hạn.
+
 # E9a — nghiệm thu nhãn, HUD, đầu Mã, viền và replay diều
 
 Ngày dự án: 2026-11-07 (UTC+7). Dispatch E9_BASE: `134cd2646b3b86686f269c1ecbb487fc28f9f9f1`. Ứng viên runtime/QA đã commit và chụp: `ad4626df87ca2a2f57cdd26d0c045fd3e09b2645`. HEAD khi lập báo cáo: `ad4626df87ca2a2f57cdd26d0c045fd3e09b2645`. Các commit tài liệu sau đó không đổi production; SHA cuối và đối chiếu byte nằm ở `/work/evidence/e9a/final-ref.txt`, `tested-ref.txt`, `tested-sha256.txt`, `production-lock.json`. Focused suite đã chạy trên production của f5a0723; production giữ nguyên ở ad4626d và commit báo cáo.
@@ -477,3 +479,77 @@ Cột em/ink-height là pixel atlas thực; radius là R. Mỗi dòng ghi một 
 | opening | 21 | han | R@89 | yes | 15.189053 → 15.189053 | 19 → 19 | 3.5081 → 5.3750 | report |
 
 STATUS: PARTIAL: cỡ nhãn Việt/G1a và G1d chưa đạt theo stop rule; safety PC replay kế thừa trượt; browser TIER3 thiếu shared-body asset; các lỗi/môi trường khác giữ nguyên và nêu trong acceptance audit.
+
+
+## E9aF — vòng sửa duy nhất (2026-11-07, UTC+7)
+
+**Kết quả F1/F2 và các sàn tương phản: PASS.** Mẫu mực sáng #8A1F14 không đạt sàn atlas nên không dùng; màu cuối là #7C0A04. Báo cáo E9a phía trên là lịch sử trước vòng sửa, bao gồm bảy test đỏ đã được khép ở đây.
+
+Baseline hộp: `2b61f7e` (snapshot được giao của rv/E9a = box/E9a). Production cuối đã kiểm/chụp: `330c29c2275b6563a40d9aef601425b9147880cc`; commit báo cáo sau đó không đổi production. Đọc primer đầu tiên. Hai đầu vào `jobs/E9a.md`, `jobs/APPROACH_E9.md` không tồn tại trong repo hoặc attachment; dùng yêu cầu F1–F3, báo cáo/QA E9a và contracts đính kèm, không dựng lại đặc tả còn thiếu. Attachment19/19 SHA-256, Provides8/8 đạt.
+
+### F1 — cỡ chữ và tương phản đã khép
+
+Giữ đầy đủ Tướng/Sĩ/Tượng/Xe/Pháo/Mã/Tốt, em1.05R, baseline+.04R; scaleX=.92 quanh tâm và scaleY=1, maxWidth1.7R, stroke.045R. Đây là nhánh co ngang được F1 cho phép; không cần xuống dòng, dạng ngắn hay TODO. Mực đen #1E1A18, literal CJK và xq-pieces.js nguyên byte; vòng/gỗ/atlas-size/mipmap/anisotropy/emissive không đổi.
+
+| Gate | Cuối E9aF | Số đo |
+| --- | --- | --- |
+| G1a | PASS | em1.05R; radius mực tối đa 0.896244R≤.93R; hai tile128/256,14mặt×2chế độ×ngày/đêm. |
+| G1b | PASS | 112mặt atlas: min7.736617:1≥7.46. |
+| G1c | PASS | 56mặt gần đủ em≥12px (28VI+28Hán): min4.546872:1≥4.5. Hán riêng28mặt min4.869525:1≥4.74. |
+| G1d | PASS | 28mặt VI ở hàng gần: 15.439821–15.544645px≥14; base11.396058–11.473428px. |
+
+Phương pháp giữ như E9a: font bundled loaded (Be Vietnam Pro800 tổng hợp từ700), paired pixel difference với cùng seed/ring/grain; p05 mực/median gỗ theo linear-sRGB. Screen cùng scene/camera/projection/light, đổi map/emissiveMap sang mặt không chữ; phone390×844, DPR=rendererRatio=1, TIER1 thật. Camera/piece/disc scale không sửa. Toàn bộ 384dòng screen base+final gồm A/B bảy loại mỗi phe và khai cuộc32quân, ngày10h/đêm21h, VI/Hán. Các mặt xa/khai cuộc được báo đầy đủ; không biến chúng thành mẫu đủ kích thước.
+
+32thử canvas giữ tên đầy đủ đều đạt .93R khi co ngang .90/.92; chọn .92 và em tối đa1.05R. Lần chụp `b96a709` giữ trong `visual/`: #7E0F08 đạt atlas7.512401/Hán4.742364 nhưng Tướng đỏ lớn ban ngày chỉ4.401644, exit1 đúng. Sáu cấu hình screen tiếp theo thử em.96875/1/1.025 hoặc baseline+.03/+.05 và màu #7C0A04; chỉ cấu hình màu cuối đạt đủ14mặt VI đỏ ngày/đêm (min4.546872). Bản cuối chạy/chụp lại bằng module đã commit, không nhận số liệu chỉ thay map QA là nghiệm thu production.
+
+### F2 — thu gáy, làm rõ bậc mõm/tai
+
+Chỉ sửa hàm bề rộng của Mã TIER≥1: phần sau cổ dưới gáy hẹp dần trong cao độ25–63mm, giảm tổng rộng tối đa5.5mm; hàm giữ≥15mm và rộng hơn gáy đo tại điểm kiểm≥2mm. Bậc mõm/tai danh định3.5→3.85mm tận dụng nguyên các lát loft. Không tăng tam giác, material hay draw. Hai literal path ACT1F, shear10mm, cao75mm, baseYaw±pi/2, TIER0 hashes và chess-set-data giữ nguyên. Yaw phụ vẫn0; không suy đoán quyền xoay15° khi đặc tả gốc thiếu và test trục vẫn≤1°.
+
+| Tier | Ratio dày | Mõm tổng/mỗi bên mm | Tai tổng/mỗi bên mm | Span mõm/tai mm |
+| --- | --- | --- | --- | --- |
+| 1 | 0.605688 | 3.839523 / 1.919761 | 3.854737 / 1.927368 | 1.500000 / 1.750000 |
+| 2 | 0.605688 | 3.836324 / 1.918162 | 3.854737 / 1.927368 | 1.500000 / 1.750000 |
+| 3 | 0.605688 | 3.835518 / 1.917759 | 3.850000 / 1.925000 | 1.500000 / 1.750000 |
+
+| Tier | Body tri | Hull tri | Night tri | Draw ngày/đêm |
+| --- | --- | --- | --- | --- |
+| 0 | 10560 | 0 | 10560 | 6/6 |
+| 1 | 17792 | 8896 | 26688 | 6/12 |
+| 2 | 36576 | 18288 | 54864 | 6/12 |
+| 3 | 52128 | 52128 | 104256 | 6/12 |
+
+Các trần10560/26808/56688/104480 và draws6/12/12/12 đều giữ; đây là số hình học gửi theo fixture, không phải phép đo hiệu năng SwiftShader. ACT1F xanh. Fill so đúng fixture ACT1 và pre-ACT1 gzip ghim SHA:
+
+| Tier | Pitch | Side | ACT1 | Cuối | ΔACT1 | Giảm so pre-ACT1 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 68 | -1 | 0.678009 | 0.658585 | -0.019424 | 0.120850 |
+| 1 | 68 | 1 | 0.629132 | 0.616411 | -0.012721 | 0.171141 |
+| 1 | 71 | -1 | 0.680800 | 0.662663 | -0.018137 | 0.117426 |
+| 1 | 71 | 1 | 0.649651 | 0.628732 | -0.020918 | 0.164369 |
+| 2 | 68 | -1 | 0.678826 | 0.664385 | -0.014441 | 0.120657 |
+| 2 | 68 | 1 | 0.629335 | 0.622573 | -0.006762 | 0.171785 |
+| 2 | 71 | -1 | 0.684941 | 0.670005 | -0.014936 | 0.116558 |
+| 2 | 71 | 1 | 0.647120 | 0.638399 | -0.008720 | 0.161986 |
+| 3 | 68 | -1 | 0.678691 | 0.663678 | -0.015013 | 0.123224 |
+| 3 | 68 | 1 | 0.632933 | 0.623871 | -0.009062 | 0.172601 |
+| 3 | 71 | -1 | 0.685118 | 0.670267 | -0.014851 | 0.117948 |
+| 3 | 71 | 1 | 0.648081 | 0.636346 | -0.011736 | 0.166511 |
+
+Đã chụp và xem bốn sheet `final/knight-t{1,3}-{68,71}-sheet.png`, cả Mã sáng/tối đặt cạnh hai SVG tự vẽ đính kèm, cùng camera/light với base; có cả bàn khai cuộc từ ghế. Ảnh cho thấy gáy gọn hơn và bậc hàm/tai rõ thêm nhẹ; góc ghế gần chính diện vẫn không giống silhouette SVG nhìn ngang. Không tuyên bố đổi thành mẫu nghệ thuật nhìn ngang hay chứng nhận art/GPU thay E13.
+
+### F3 — giới hạn sáng đã đo, không đổi vòng
+
+#8A1F14 có tương phản6.435547 trên atlas, dù mẫu gỗ #D9BC86 đạt5.023668:1. #851C12/#80190F cũng chỉ6.775096/7.130812 nên không nhận; không hạ sàn7.46 của F1. #7E0F08 còn trượt nhãn Việt màn hình như trên. Màu cuối #7C0A04 tăng kênh R122→124, hue5.607°→3°, saturation87.705%→96.774%; luminance lại giảm .048673→.045109 để giữ nét nhỏ sau lọc. Với gỗ phẳng đạt6.039300:1; atlas/screen cuối ở bảng G1. Đây là chỉnh sắc/bão hòa trong ngân sách tương phản, **không phải đã đạt độ sáng của mẫu #8A1F14**. Màu vòng #A8261B và đỏ đêm giữ nguyên.
+
+### Kiểm thử, phạm vi và bằng chứng
+
+`node --import ./tests/net/register.mjs --test --test-reporter=tap --test-concurrency=1 tests/e9_*.test.mjs tests/j13b_act1f.test.mjs tests/j13c_labels.test.mjs tests/j13aF_faces.test.mjs tests/j13b_pieces.test.mjs tests/act1_chess_look.test.mjs`: **75/75**,0fail/skip/TODO; riêng toàn bộ E9 **49/49**. Base E9:45tests/38pass/7fail. Bảy test tên đầy đủ vẫn giữ sàn em.96875R; chỉ thay lệnh cấm transform bằng kiểm scaleX≤.92/scaleY=1 theo F1. Thêm ba kiểm bề rộng gáy/hàm và một kiểm Chromium raster thật đủ112mặt; không bỏ/hạ gate.
+
+Scope/diff-check/Provides đạt; production chỉ `textures.js` và hàm Knight trong `chess-pieces.js`. Không sửa chess-game/seat/xq-game/board-boot/xq-pieces/chess-set-data/outline/kite/CSS/assets/manifest. KNOWLEDGE chỉ nối mục E9aF ở cuối. Release plan trên base và330c29c đều2753lỗi kế thừa,0refusal mới, manifest nguyên byte; không nhận đây là full release PASS khi assets/Git objects vắng. Không npm/pip/install/fetch/push/tác tử con.
+
+Box game-shot vào game T1,0pageerror/request JS/GLB lỗi. Lượt final đầu bị SIGTERM/exit143 khi vào T3; cgroup oom=0, đã giữ nguyên384dòng screen và ảnhT1, tiếp tục riêngT3 bằng --resume-t3 trên cùng330c29c. Không tính lượt bị cắt là PASS; summary lưu metadata resume. Final capture T1 sạch; T3 đúng tier3 và0pageerror, vẫn ghi raw404 shared-body N1_body_male đã giao E13, không sửa/thay asset hay chạy lại bài kiểm riêng cho lỗi đó. PC kite framing và secscan HARD không xử lý trong vòng này. SwiftShader chỉ xác minh chức năng/ảnh; GPU thật và các mục bàn giao E13 giữ nguyên.
+
+Bằng chứng ngoài Git: `/work/evidence/e9af/`. Lệnh/exits: `commands.txt`, `exits.json`, `final-tests.tap`, `final-visual.log`, `final-resume.log`, `release-final.log`; số đo đầy đủ/camera/source hashes/crop ở `final/summary.json.gz`, bản tóm tắt `acceptance.json`, hash mã đã test ở `tested-sha256.json`; atlas/ảnh/reference sheets cùng thư mục `final/`. `label-trials.json.gz`, `screen-fit/summary.json.gz`, `visual/summary.json.gz` giữ cả các thử thất bại. Hình học cuối `final-geometry.json`, fill/neck trials, `scope-final.json`, `contracts-final.json`, `release-final.json.gz`, `inspection.md` kèm theo. Không đưa bằng chứng thô vào repo.
+
+STATUS: PASS các sửa trong phạm vi E9aF và sàn nghiệm thu; mẫu đỏ sáng F3 bị giới hạn bởi tương phản như đã đo. Các việc E13 không thuộc kết luận này.

@@ -8,7 +8,7 @@ export function comparePixels(a,b,width,height,inside=()=>true){
  const p05=ink.length?percentile(ink,.05):null,median=disc.length?percentile(disc,.5):null;
  return {maskPixels:ink.length,p05,median,contrast:ink.length?(median+.05)/(p05+.05):null,inkHeight:y1-y0+1,inkBounds:[x0,y0,x1,y1],radiusRatio:maxRadius/(width/2)};
 }
-export async function atlasMetrics({prefix='',revision='final',overrideEm=null,overrideBaseline=null,images=true}={}){
+export async function atlasMetrics({prefix='',revision='final',overrideEm=null,overrideBaseline=null,overrideScaleX=null,overrideInk=null,images=true}={}){
  const tex=await import(prefix+'/js/act3d/textures.js'),{PIECES,GLYPHS,side}=await import(prefix+'/js/shared/xiangqi.js');await tex.loadBoardFonts();await document.fonts.load('800 128px "Be Vietnam Pro"',Object.values(PIECES).join(' '));await document.fonts.ready;
  const rows=[],sheets=[];
  for(const size of [512,1024]){const cell=size/4,R=cell/2;
@@ -16,7 +16,7 @@ export async function atlasMetrics({prefix='',revision='final',overrideEm=null,o
  const sheet=document.createElement('canvas');sheet.width=cell*7;sheet.height=cell*2;const sc=sheet.getContext('2d');
  for(const [i,key]of tex.FACE_KEYS.entries()){
   const options={glyph:GLYPHS[key],vi:PIECES[key.toLowerCase()],side:side(key),label,night,general:key.toLowerCase()==='k'},tiles=[];let em,baseline;
-  for(const empty of [false,true]){const cv=document.createElement('canvas');cv.width=cv.height=cell;const actual=cv.getContext('2d'),ctx=new Proxy(actual,{get(t,k){if(k==='fillText'||k==='strokeText')return(...a)=>{if(empty&&label==='han')return;if(overrideBaseline!==null&&label==='viet')a[2]=R+R*overrideBaseline;if(k==='fillText'){em=parseFloat(t.font.split(' ')[1]);baseline=(a[2]-R)/R;}t[k](...a);};const v=t[k];return typeof v==='function'?v.bind(t):v;},set(t,k,v){if(k==='font'&&overrideEm!==null&&label==='viet')v=v.replace(/[\d.]+px/,R*overrideEm+'px');t[k]=v;return true;}});
+  for(const empty of [false,true]){const cv=document.createElement('canvas');cv.width=cv.height=cell;const actual=cv.getContext('2d'),ctx=new Proxy(actual,{get(t,k){if(k==='fillText'||k==='strokeText')return(...a)=>{if(empty&&label==='han')return;if(overrideBaseline!==null&&label==='viet')a[2]=R+R*overrideBaseline;if(k==='fillText'){em=parseFloat(t.font.split(' ')[1]);baseline=(a[2]-R)/R;}t.save();if(overrideScaleX!==null&&label==='viet'){t.translate(R,0);t.scale(overrideScaleX,1);a[1]-=R;}t[k](...a);t.restore();};const v=t[k];return typeof v==='function'?v.bind(t):v;},set(t,k,v){if(k==='font'&&overrideEm!==null&&label==='viet')v=v.replace(/[\d.]+px/,R*overrideEm+'px');if(overrideInk&&['fillStyle','strokeStyle'].includes(k)&&v==='#7A190F')v=overrideInk;t[k]=v;return true;}});
   tex.drawXiangqiFace(ctx,cell,{...options,vi:empty&&label==='viet'?'':options.vi});tiles.push(cv);}
   const a=tiles[0].getContext('2d').getImageData(0,0,cell,cell).data,b=tiles[1].getContext('2d').getImageData(0,0,cell,cell).data,metrics=comparePixels(a,b,cell,cell);
   rows.push({revision,size,key,side:side(key),name:options.vi,label,night,emAtlasPx:em,emRatio:em/R,baseline,...metrics});sc.drawImage(tiles[0],i%7*cell,Math.floor(i/7)*cell);

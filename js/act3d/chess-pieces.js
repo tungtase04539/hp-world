@@ -99,7 +99,17 @@ function strip(points,width,axis='x') {
 }
 // Horizontal sections retain the authored X silhouette.
 
-function knightWidth(x,y,width){const muzzle=1-Math.max(0,Math.min(1,(x+.013)/.0015));const ear=Math.max(0,Math.min(1,(y-.06615)/.0015));const neck=Math.min(1,.65+.35*Math.max(0,(y-.021)/.02));const poll=.0035*Math.max(0,Math.min(1,(y-.052)/.01));return width*neck-poll-.0035*muzzle-.0035*ear}
+function knightWidth(x,y,width){
+  const muzzle=1-Math.max(0,Math.min(1,(x+.013)/.0015));
+  const ear=Math.max(0,Math.min(1,(y-.06615)/.0015));
+  const neck=Math.min(1,.65+.35*Math.max(0,(y-.021)/.02));
+  const poll=.0035*Math.max(0,Math.min(1,(y-.052)/.01));
+  // Hollow only the back of the neck below the poll. The jaw and ear keep
+  // their full width, so their steps remain visible from either seat.
+  const nape=.0055*Math.max(0,Math.min(1,(x+.008)/.014))
+    *Math.max(0,Math.min(1,(y-.025)/.012,(.063-y)/.012));
+  return width*neck-poll-.00385*muzzle-.00385*ear-nape;
+}
 function knightLoft(shape,tier,height,bevel){const path=shape.getPoints([3,5,8,12][tier]);path.pop();let area=0;for(let i=0;i<path.length;i++){const p=path[i],q=path[(i+1)%path.length];area+=p.x*q.y-q.x*p.y}const edge=path.map((p,i)=>{const a=path[(i+path.length-1)%path.length],b=path[(i+1)%path.length],u=new THREE.Vector2().subVectors(p,a).normalize(),v=new THREE.Vector2().subVectors(b,p).normalize(),n=new THREE.Vector2(u.y+v.y,-u.x-v.x).multiplyScalar(Math.sign(area)).normalize(),dot=Math.abs(n.x*u.y-n.y*u.x);return p.clone().addScaledVector(n,Math.min(bevel*2,bevel/Math.max(.5,dot)))});edge.push(edge[0].clone());const top=Math.max(...edge.map(p=>p.y)),sy=(height-.021)/top,width=.0276*.6075-5e-5;
 const levels=(tier===1?[0,21,24,25,27,40,42,46,47,49,50,51,55,56]:[0,6,12,21,24,25,27,34,40,42,46,47,49,50,51,55,56]).map(y=>y*.001);levels.push(Math.min(...edge.map(p=>p.y)),top,(.06615-.021)/sy,(.06765-.021)/sy);for(let i=1;i<edge.length-1;i++)if((edge[i].y-edge[i-1].y)*(edge[i+1].y-edge[i].y)<=0)levels.push(edge[i].y);levels.sort((a,b)=>a-b);
 const slices=tier===3?3:1,ys=[];for(let i=0;i<levels.length-1;i++)for(let j=0;j<slices;j++)ys.push(levels[i]+(levels[i+1]-levels[i])*j/slices);ys.push(top);

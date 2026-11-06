@@ -23,10 +23,10 @@ export async function seatedTurn(page,summary,lang,id){
  }else{for(const [name,turn]of [['elder turn','black'],['elder reply','red']]){await page.evaluate(async turn=>{const {initialBoard}=await import('/js/shared/xiangqi.js');if(!await __hp.board3d.loadPosition({board:initialBoard(),turn}))throw Error('XQ turn fixture refused');},turn);await sample(name);}}
  return sample;
 }
-export async function captureLabels(page,out,summary,save){
- summary.turn.world=[];for(const lang of ['vi','en'])for(const id of ['chess','xiangqi']){await seatedTurn(page,summary,lang,id);save();}
+export async function captureLabels(page,out,summary,save,{turns=true,trials=[]}={}){
+ summary.turn.world=[];if(turns)for(const lang of ['vi','en'])for(const id of ['chess','xiangqi']){await seatedTurn(page,summary,lang,id);save();}
  await page.evaluate(async()=>{__hp.board3d.stand();document.documentElement.lang='vi';await __hp.board3d.sit('chess-opera',{game:'xiangqi'});});await page.waitForSelector('.board3d-hud');await page.evaluate(async()=>{const b=document.querySelector('[data-coach="life.chess.join"]');if(b&&!b.hidden)b.click();await document.fonts.load('800 128px "Be Vietnam Pro"','Tướng Sĩ Tượng Xe Pháo Mã Tốt');await document.fonts.ready;});await page.waitForFunction(()=>__hp.board3d.state().phase==='playing');await frames(page,3);
- for(const hour of [10,21])for(const label of ['viet','han'])for(const position of ['A','B','opening']){
+ for(const hour of [10,21])for(const label of trials.length?['viet']:['viet','han'])for(const position of trials.length?['A']:['A','B','opening']){
   summary.phase=`labels ${hour}/${label}/${position}`;save();
   await page.evaluate(async({hour,label,position})=>{__e9Resume();__hp.setTime(hour/24);localStorage.setItem('hp3d.chess.labels.v1',label);const {initialBoard}=await import('/js/shared/xiangqi.js');const board=initialBoard();if(position!=='opening'){board.fill(null);const keys=['r','h','e','k','a','c','p'];for(let i=0;i<7;i++)board[82+i]=position==='A'?keys[i].toUpperCase():keys[i];board[3]=position==='A'?'k':'K';}if(!await __hp.board3d.loadPosition({board,turn:'red'}))throw Error('label position refused');
    // Use the shipped toggle; matrix yaw is copied after the native host refresh.
@@ -39,6 +39,22 @@ export async function captureLabels(page,out,summary,save){
   for(const revision of ['base','final']){
    const result=await page.evaluate(args=>__e9ScreenMeasure(args),{revision,label,hour,position,atlasRows:summary.labels.atlas});summary.labels.screen.push(...result.rows);summary.labels.pairs.push({revision,label,hour,position,conditions:result.conditions});summary.labels.conditions={tier:result.conditions.tier,dpr:result.conditions.dpr,rendererRatio:result.conditions.rendererRatio};
    const file=`labels-${revision}-${hour}-${label}-${position}.png`;await page.screenshot({path:path.join(out,file),timeout:180000});const rois=result.rows.filter(r=>position==='opening'||r.cell!==3).map(r=>r.roi),x=Math.max(0,Math.min(...rois.map(r=>r[0]))-8),y=Math.max(0,Math.min(...rois.map(r=>r[1]))-8),right=Math.min(390,Math.max(...rois.map(r=>r[0]+r[2]))+8),bottom=Math.min(844,Math.max(...rois.map(r=>r[1]+r[3]))+8),crop={x,y,width:right-x,height:bottom-y};const cropFile=file.replace('.png','-crop.png');await page.screenshot({path:path.join(out,cropFile),clip:crop,timeout:180000});summary.images.push({file,crop:cropFile,coordinates:crop,revision,label,hour,position});save();
+  }
+  if(trials.length&&label==='viet'&&position==='A'){
+   summary.labels.trials??=[];
+   for(const trial of trials){
+    const result=await page.evaluate(async({trial,hour,position,atlasRows})=>{
+     const T=__hp.THREE,tex=await import('/__e9_final/js/act3d/textures.js'),{PIECES,GLYPHS,side}=await import('/js/shared/xiangqi.js');
+     const cv=document.createElement('canvas');cv.width=cv.height=1024;const actual=cv.getContext('2d');
+     const ctx=new Proxy(actual,{get(t,k){if(k==='fillText'||k==='strokeText')return(...a)=>{a[2]=128*(1+trial.baseline);t[k](...a);};const v=t[k];return typeof v==='function'?v.bind(t):v;},set(t,k,v){if(k==='font')v=v.replace(/[\d.]+px/,128*trial.em+'px');if(['fillStyle','strokeStyle'].includes(k)&&v==='#7E0F08')v=trial.ink;t[k]=v;return true;}});
+     for(const [i,key]of tex.FACE_KEYS.entries()){ctx.save();ctx.translate(i%4*256,Math.floor(i/4)*256);tex.drawXiangqiFace(ctx,256,{glyph:GLYPHS[key],vi:PIECES[key.toLowerCase()],side:side(key),label:'viet',night:hour===21,general:key.toLowerCase()==='k'});ctx.restore();}
+     const mat=__e9Pair.sets.final.object3d.getObjectByName('xq-faces').material,map=mat.map,emissive=mat.emissiveMap,candidate=new T.CanvasTexture(cv);candidate.colorSpace=T.SRGBColorSpace;
+     for(const k of ['anisotropy','minFilter','magFilter','generateMipmaps','wrapS','wrapT','flipY'])candidate[k]=map[k];
+     try{mat.map=candidate;if(emissive)mat.emissiveMap=candidate;return __e9ScreenMeasure({revision:'final',label:'viet',hour,position,atlasRows:atlasRows.map(r=>r.revision==='final'&&r.label==='viet'?{...r,emRatio:trial.em}:r)});}
+     finally{mat.map=map;mat.emissiveMap=emissive;candidate.dispose();}
+    },{trial,hour,position,atlasRows:summary.labels.atlas});
+    summary.labels.trials.push({trial,hour,...result});save();
+   }
   }
   await page.evaluate(()=>{__e9DisposePair();__e9Resume();});
  }
