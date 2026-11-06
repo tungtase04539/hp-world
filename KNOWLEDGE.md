@@ -2156,6 +2156,11 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     `systemd-run --on-calendar="<ngày giờ> Asia/Ho_Chi_Minh"` đặt PAUSE. BẪY: VPS chạy giờ UTC — lịch systemd không ghi múi giờ là chạy nhầm
     7 giờ (lần đầu đặt 19:25 UTC = 02:25 VN, SAU bảo trì ⇒ khoá làn không ai mở). Đã thử maintwatch 2 phút trên VPS1 thật. hp-boxq + docker
     `enabled`, `Restart=always` ⇒ tự lên sau khởi động lại.
+35. **Chuỗi FU vô tận** (06/11 11:50, STALL nobranch G3eFU×7F): luật "đường găng ⇒ gộp + mở FU" của advreview tính MỌI việc phụ thuộc gốc, kể
+    cả việc đã DEPS_OK, và không giới hạn độ sâu ⇒ G3e 8 tầng, G9 7 tầng, F1b 5 tầng (mỗi tầng một hộp ~40–100 USD + giờ hộp). Tầng 8 của
+    G3e còn BLOCKED vì đặc tả FU đòi lịch sử git (hộp là ảnh chụp MỘT commit, không có noibo — E15FUFUF dừng y hệt). Sửa `advreview/advreview.mjs`:
+    `waiting` chỉ gồm việc chưa có `DEPS_OK`; độ sâu FU ≥ 2 ⇒ không mở FU mới, việc vừa còn lại ghi `phaseD/jobs/BACKLOG_FU.md` (Opus gom thành gói
+    khi đáng); ghi chú BOX SNAPSHOT RULE cho mọi đặc tả sửa/FU (điều kiện nền bằng nội dung tệp, không bằng lịch sử). Thử trên deps thật.
 
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
