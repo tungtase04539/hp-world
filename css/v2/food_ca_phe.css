@@ -1,0 +1,9 @@
+.food-ca-phe .food-hint {
+  display:flex;
+  background-image:linear-gradient(to right,currentColor calc(var(--food-cue-progress,0)*100%),transparent 0);
+  background-size:100% 3px; background-position:left bottom; background-repeat:no-repeat;
+}
+.food-ca-phe .food-hint:empty::after {
+  content:attr(data-food-instruction); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.food-ca-phe .food-work:focus-visible { outline-offset:-4px; }
