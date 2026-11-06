@@ -125,3 +125,41 @@ test('G6d mechanic: repair event during a non-repair step is not an invalid_chai
   // Timing of the injected event is synthetic, so only the chain verdict is asserted: it must no longer be invalid_chain.
   assert.ok(!result.flags.includes('invalid_chain'),JSON.stringify(result));
 });
+
+test('G6d mechanic: repair attempts during diagnose, torque and engine test soft-fail and recover', () => {
+  const t = plugin.makeTask(7, 'hoc_viec'), good = mechanicLog(t);
+  for (const action of ['diagnose', 'torque', 'test_engine']) {
+    const step = t.steps.find(s => s.action === action);
+    const index = good.findIndex(e => e.payload.stepId === step.id);
+    for (const kind of ['remove', 'patch', 'pump', 'replace', 'assemble']) {
+      const log = structuredClone(good), prefix = log.slice(0, index);
+      // Use a known, untouched part so duplicate-operation validation cannot
+      // hide the out-of-order behavior, including after all repairs are done.
+      const partId = t.parts.find(p => !prefix.some(e => e.kind === kind && e.payload.partId === p));
+      const atMs = log[index].atMs - 500;
+      const cueMs = Math.max(step.scheduledMs, prefix.length ? prefix.at(-1).atMs + t.retryDelayMs : 0);
+      const attempt = { atMs, reactionMs: atMs - cueMs, kind, payload: { stepId: step.id, partId } };
+      assert.ok(attempt.reactionMs >= t.validation.minReactionMs);
+      log.splice(index, 0, attempt);
+
+      const pending = plugin.score(log.slice(0, index + 1), t), label = kind + ' during ' + action;
+      assert.ok(pending.state, label + ': ' + JSON.stringify(pending));
+      assert.equal(pending.state.currentStepId, step.id, label);
+      assert.equal(pending.state.failedOrder, true, label);
+      assert.deepEqual(pending.flags, ['missing_completion'], label);
+
+      // Retry reacts to the verified failed attempt. A torque release keeps
+      // the same hold duration and refers to that new press cue as well.
+      const retryCueMs = Math.max(step.scheduledMs, atMs + t.retryDelayMs);
+      log[index + 1].reactionMs = log[index + 1].atMs - retryCueMs;
+      if (action === 'torque') log[index + 2].reactionMs = log[index + 2].atMs - retryCueMs;
+      const result = plugin.score(log, t);
+      assert.equal(result.valid, true, label + ': ' + JSON.stringify(result));
+      assert.deepEqual(result.flags, [], label);
+      assert.equal(result.state.completed, true, label);
+      assert.equal(result.beats.find(b => b.id === 'order').grade, 'soft_fail', label);
+      for (const id of ['diagnose', 'torque']) assert.equal(result.beats.find(b => b.id === id).grade, 'perfect', label);
+      assert.equal(replayLog(tables, plugin, t, log).valid, true, label);
+    }
+  }
+});
