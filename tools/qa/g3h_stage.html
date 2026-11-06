@@ -6,10 +6,10 @@
 <script type="importmap">{"imports":{"three":"/lib/three.module.js","three/addons/":"/lib/jsm/"}}</script>
 <style>
 html,body{margin:0;height:100%;overflow:hidden;font-family:var(--font-body,sans-serif);background:#e8e3d5;color:#20343b}*{box-sizing:border-box}
-#qa{height:100%;display:flex;flex-direction:column}header{padding:6px 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px}header strong{flex:1}header button{min-width:44px;min-height:44px}#stage{position:relative;flex:1;min-height:0}#stage>.pc-port{height:100%}#readout{margin:0;padding:3px 10px;font-size:11px;min-height:20px}canvas.qa-scene{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#stage .pc-port-stage{background:transparent}
+#qa{height:100%;display:flex;flex-direction:column}header{padding:6px 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px}header strong{flex:1 1 100%;line-height:1.3}header button{min-width:44px;min-height:44px}#stage{position:relative;flex:1;min-height:0}#stage>.pc-port{height:100%}#stage .v2k-shift-timer{white-space:nowrap}#readout{margin:0;padding:3px 10px;font-size:11px;min-height:20px}canvas.qa-scene{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#stage .pc-port-stage{background:transparent}
 @media(max-height:450px){header{padding:2px 8px}header strong{display:none}#readout{display:none}}
 </style>
-<main id="qa"><header><strong>G3h · Sân kiểm thử, chưa nối ứng dụng</strong><button data-job="boc_xep">Bốc xếp</button><button data-job="lai_cau">Lái cẩu</button><button data-job="hoa_tieu">Hoa tiêu</button><button data-job="tho_han">Thợ hàn</button><button data-job="ca_tau">Ca tàu</button></header><div id="stage"></div><p id="readout" role="status">Đang tải…</p></main>
+<main id="qa"><header><strong>G3h · Sân kiểm thử</strong><button data-job="boc_xep">Bốc xếp</button><button data-job="lai_cau">Lái cẩu</button><button data-job="hoa_tieu">Hoa tiêu</button><button data-job="tho_han">Thợ hàn</button><button data-job="ca_tau">Ca tàu</button></header><div id="stage"></div><p id="readout" role="status">Đang tải…</p></main>
 <script type="module">
 import * as THREE from 'three';
 import { createV2Kit } from '/js/ui/v2kit.js';
