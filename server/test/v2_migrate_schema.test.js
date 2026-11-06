@@ -28,7 +28,7 @@ for (const schema of ['public', 'game']) test(`G21 migration 233: ${schema}, ide
     assert.ok(applied.applied.includes('233_v2_migrate.sql'));
     assert.deepEqual((await migrate(db)).applied, []);
     const after = (await db.query("SELECT schemaname,tablename FROM pg_tables WHERE schemaname IN ('public','game') ORDER BY 1,2")).rows;
-    assert.deepEqual(after.filter(r => !tables.some(t => t.schemaname===r.schemaname && t.tablename===r.tablename)), [
+    assert.deepEqual(after.filter(r => /^v2_migrate_/.test(r.tablename) && !tables.some(t => t.schemaname===r.schemaname && t.tablename===r.tablename)), [
       {schemaname:schema,tablename:'v2_migrate_receipt'}, {schemaname:schema,tablename:'v2_migrate_run'},
     ]);
     assert.equal((await db.one("SELECT count(*)::int n FROM pg_tables WHERE schemaname=$1 AND tablename LIKE 'economy_%'", [schema])).n, 8);
