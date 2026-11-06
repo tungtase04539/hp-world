@@ -578,7 +578,11 @@ float fabAO = 1.0;
 {
   float seed = vFac.x / 255.0;
   // E3bFFUFUFU: lõi giữ nguyên; xác suất bật biển giảm mềm trong vành 90–110 m.
-  vec2 tranPhuDelta = vFabXZ - vec2(${TRAN_PHU_POLISH.signs.x.toFixed(1)}, ${TRAN_PHU_POLISH.signs.z.toFixed(1)});
+  // Tâm bay (mét) suy từ đạo hàm vFUv.x -> vFabXZ: cả biển cùng một xác suất, không bị cắt giữa chừng.
+  vec2 tpGx = dFdx(vFabXZ), tpGy = dFdy(vFabXZ);
+  float tpQx = dFdx(vFUv.x), tpQy = dFdy(vFUv.x);
+  vec2 tpPerQ = abs(tpQx) > abs(tpQy) ? tpGx / (abs(tpQx) > 1e-5 ? tpQx : 1.0) : tpGy / (abs(tpQy) > 1e-5 ? tpQy : 1.0);
+  vec2 tranPhuDelta = vFabXZ + (floor(vFUv.x) + 0.5 - vFUv.x) * tpPerQ - vec2(${TRAN_PHU_POLISH.signs.x.toFixed(1)}, ${TRAN_PHU_POLISH.signs.z.toFixed(1)});
   float tranPhuSignChance = 1.0 - smoothstep(${TRAN_PHU_POLISH.signs.coreRadius.toFixed(1)}, ${TRAN_PHU_POLISH.signs.radius.toFixed(1)}, length(tranPhuDelta));
   float rowSign = 0.0;
   float kf = vFac.y;
@@ -836,7 +840,7 @@ ${B5 ? '    ' + MOD_WORD_GLSL : ''}
 #endif`)
       .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse *= fabAO; reflectedLight.directDiffuse *= mix(1.0, fabAO, 0.35);');
   };
-  m.customProgramCacheKey = () => (FABV6 ? 'fabric_v5fy_' : 'fabric_v7b_') + size + '_nightfix2_tranphu_fade' + (W7R ? '_r' + W7R + '_' + Object.values(B3P).join('_') : '');   // WP7-B rest: + mặt nạ gói   // WP7-B: bộ màu COL_V7 (?fabv=6 = khoá cũ)   // 2026-10-15 FG5 bỏ G_HOME1 (trước 'fabric_v5fx_'); sửa hồi quy W5 (phong hoá + sáng cửa mở) — trước 'fabric_v5ab_'; tích hợp W5: A (fabric_v5a_) + B (fabric_v5b2_) cùng đổi shader → khoá MỚI
+  m.customProgramCacheKey = () => (FABV6 ? 'fabric_v5fy_' : 'fabric_v7b_') + size + '_nightfix2_tranphu_fade2' + (W7R ? '_r' + W7R + '_' + Object.values(B3P).join('_') : '');   // WP7-B rest: + mặt nạ gói   // WP7-B: bộ màu COL_V7 (?fabv=6 = khoá cũ)   // 2026-10-15 FG5 bỏ G_HOME1 (trước 'fabric_v5fx_'); sửa hồi quy W5 (phong hoá + sáng cửa mở) — trước 'fabric_v5ab_'; tích hợp W5: A (fabric_v5a_) + B (fabric_v5b2_) cùng đổi shader → khoá MỚI
   _mat = m;
   return m;
 }

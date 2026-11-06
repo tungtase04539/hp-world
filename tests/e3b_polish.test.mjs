@@ -52,7 +52,7 @@ for (const cityx of [false, true]) test(`E3b polish lights: fixed r110 disk, sta
   const root = fileURLToPath(new URL('../', import.meta.url));
   const capture = await captureFacade(root, cityx), s = capture.shader;
   assert.match(capture.vertex, /vFabXZ = \(modelMatrix \* vec4\(position, 1\.0\)\)\.xz/);
-  assert.match(s, /vec2 tranPhuDelta = vFabXZ - vec2\(690\.0, -245\.0\);/);
+  assert.match(s, /vec2 tranPhuDelta = vFabXZ \+ \(floor\(vFUv\.x\) \+ 0\.5 - vFUv\.x\) \* tpPerQ - vec2\(690\.0, -245\.0\);/);   // tâm bay, không theo fragment
   assert.match(s, /float tranPhuSignChance = 1\.0 - smoothstep\(90\.0, 110\.0, length\(tranPhuDelta\)\);/);
   // A per-sign hash has no frame/time dependency. Core probability 1 retains
   // every sign; probability 0 outside the disk retains the old room selection.
