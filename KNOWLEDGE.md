@@ -2168,6 +2168,14 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     đối số thì chạy MÃI, lấy ID từ việc SPECCHK còn chờ (`AFTER='^APPROACH_OK <ID> '`); selfcheck canh nó + balwatch + maintwatch.
     (c) giả định "TIMEOUT tối đa 240 phút" sai — 36 việc dùng 300 phút (box_codex cho tới 720) ⇒ giờ xả VPS1 trước bảo trì dời 19:20 → 18:00
     (cả timer dự phòng trên VPS). Nguyên tắc 5: số liệu tự đặt cũng phải đối chiếu dữ liệu thật trước khi dùng.
+37. **Việc FU chờ sai hoặc chờ mãi** (06/11 13:00): (a) G4bFU chạy TRƯỚC khi G4b gộp (bộ soát xếp FU rồi mới gộp, WAIT_LOG='') ⇒ nền thiếu G4b,
+    BLOCKED. Sửa ở RANH GIỚI GỬI: vpssync*.sh — tag kết thúc `FU` mà WAIT_LOG rỗng/thiếu ⇒ `WAIT_LOG='^NOIBO_MERGED <cha> '`. (b) quét cả loại thấy
+    4 việc chờ dấu không ai ghi: G16bFU/G16dFU/X0dFU chờ `DEPS_OK <chính nó>` mà deps.json không có luật (thêm luật = cha); G15aFU chờ
+    `P0_OK G15a` — bộ soát chỉ ghi trong QUYET_DINH_DEM là "chờ máy chủ sửa 2 dòng D7" (ghế k6.02 chạm nhà 10443, trạm ho_tam_bac 9,8 m < 22 m),
+    không ai được giao ⇒ việc host 441-P0_G15a (x20) sửa bản sao D7 + ghi P0_OK; G15aFU đổi sang chờ `P0_SYNCED G15a` để gửi lại thư mục
+    đính kèm đã sửa trước khi chạy (send_paths chỉ gửi lúc gửi việc). Chặn tái diễn: `depsweep.deadWaits()` (selfcheck gọi, stallwatch đẩy thành
+    STALL selfcheck) báo mọi việc chưa chạy chờ DEPS_OK không luật / NOIBO_MERGED tag chưa từng xếp / APPROACH_OK không SPEC / dấu tay chưa đăng
+    ký trong `phaseD/manual_markers.json`.
 
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
