@@ -2207,6 +2207,11 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     REPORT-ONLY trong advreview (gói không giao mã ⇒ không FU_NONBLOCKING, ghi `REDO_NEEDED <tag> <điều kiện>`; bộ đánh thức bắt). (c) XB10aFU×4F
     chết rc=2 lúc 09:45 (sàn bộ nhớ) mà không ai xếp lại, dù XB10b chờ nó (không FU_NONBLOCKING) ⇒ xếp lại. Gói G2d (móc chính sách nhận việc
     trong giao dịch + ctx tin cậy) và G9r (chi phí vận hành đội xe) từ workflow wf_f64cdf44 đã xếp: G2d, G9r → G5e → G5g; G5aO → G5dB → G5g.
+43. **Ưu tiên đường găng trong hàng hộp** (06/11 16:20, chủ dự án "tăng tốc tối đa", máy đã đầy 17/17 + 4 việc chờ chỗ): `boxq-vps.sh` duyệt
+    `ls *.job | sort` theo CHỮ ⇒ "09-…FU" (đánh bóng) chạy trước, "98-XB2a" sau cả "253-G5g". `phaseD/box/prio.sh <tag:prio>…` đổi tên việc CHƯA
+    chạy thành "<prio 3 số>-<tag>" ở cả VPS (.job) lẫn laptop (.sent), ghi dòng PRIO; đã đưa 19 việc chuỗi XB (001–016) + chuỗi G5 (020–023)
+    lên đầu. Mọi công cụ khớp tiền tố `^\d+[a-z0-9]*-` nên tên mới hợp lệ. Không sửa boxq-vps.sh khi hộp đang chạy (khởi động lại hp-boxq giết
+    cả nhóm tiến trình ⇒ mất hộp đang chạy).
 
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
