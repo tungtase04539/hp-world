@@ -23,5 +23,6 @@ float xb6Luma(vec3 c){return dot(c,vec3(0.2126,0.7152,0.0722));}
 vec3 xb6Albedo(vec3 c,int cls){if(cls<0)return c;float y=xb6Luma(c);float goal=clamp(y,uSurfaceAlbedo[cls].x,uSurfaceAlbedo[cls].z);return y<0.00001?vec3(goal):c*goal/y;}
 vec3 xb6Wet(vec3 c,int cls,float w){vec4 t=uSurfaceWet[cls];c=mix(vec3(xb6Luma(c)),c,mix(1.0,t.y,w));return c*mix(1.0,t.x,w);}
 float xb6LowPoint(float d){return 1.0-0.7*clamp((d-0.6)/2.4,0.0,1.0);}
-float xb6PuddleMask(vec2 p){vec2 q=p/3.0;vec2 i=floor(q),f=fract(q);f=f*f*(3.0-2.0*f);vec4 h=fract(sin(vec4(dot(i,vec2(127.1,311.7)),dot(i+vec2(1,0),vec2(127.1,311.7)),dot(i+vec2(0,1),vec2(127.1,311.7)),dot(i+1.0,vec2(127.1,311.7))))*43758.5453);return smoothstep(0.54,0.78,mix(mix(h.x,h.y,f.x),mix(h.z,h.w,f.x),f.y));}
+float xb6PuddleMask(vec2 p,vec2 edges){vec2 q=p/3.0;vec2 i=floor(q),f=fract(q);f=f*f*(3.0-2.0*f);vec4 h=fract(sin(vec4(dot(i,vec2(127.1,311.7)),dot(i+vec2(1,0),vec2(127.1,311.7)),dot(i+vec2(0,1),vec2(127.1,311.7)),dot(i+1.0,vec2(127.1,311.7))))*43758.5453);return smoothstep(edges.x,edges.y,mix(mix(h.x,h.y,f.x),mix(h.z,h.w,f.x),f.y));}
+float xb6PuddleMask(vec2 p){return xb6PuddleMask(p,vec2(0.54,0.78));}
 `;

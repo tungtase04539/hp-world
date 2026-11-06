@@ -1,33 +1,50 @@
 // Offline functional evidence, one Chromium at a time. No performance claims.
-// --mode base|final|review --root DIR --out /work/evidence/xb6f
+// --mode base|final|review --root DIR --base-root DIR --asset-root DIR --out DIR
+// --views cam_high_center,game_6 --revert road,grass,tree_season (flag off)
+// --sync-pose runs two zero-dt frames at a fixed clock for each identity pose.
 import fs from 'node:fs';
 import path from 'node:path';
 import http from 'node:http';
 import { gzipSync, gunzipSync } from 'node:zlib';
+import { createHash } from 'node:crypto';
 const args=process.argv.slice(2),arg=(k,d)=>{const i=args.indexOf('--'+k);return i<0?d:args[i+1];};
 const root=path.resolve(arg('root',process.cwd())),out=arg('out','/work/evidence/xb6f'),mode=arg('mode','review'),review=mode==='review';
+const baseRoot=path.resolve(arg('base-root','/work/xb6ffu-base')),assetRoot=path.resolve(arg('asset-root','/work/repo'));
+const only=arg('only','all'),width=+arg('w',review?'640':'480'),height=+arg('h',review?'360':'270');
+const revertPaths={road:'js/gfx/surfaces/road.js',grass:'js/gfx/veg/grass.js',tree_season:'js/gfx/veg/tree_season.js'};
+const reverts=arg('revert','').split(',').filter(Boolean);
+const syncPose=args.includes('--sync-pose');
+if(reverts.some(k=>!revertPaths[k])||(review&&reverts.length))throw Error('reverts require a flag-off run and road,grass,tree_season names');
+if(review&&only!=='far'&&!fs.existsSync(path.join(baseRoot,'js/gfx/surfaces/road.js')))throw Error('missing --base-root road.js');
 fs.mkdirSync(out,{recursive:true});
-const report={mode,root,errors:[],failed:[],fallbacks:[],views:[],shots:[],note:'SwiftShader functional evidence only; full GLBs use supplied lite twins, logged below.'};
+const report={mode,root,baseRoot,assetRoot,reverts,syncPose,viewport:{width,height},errors:[],failed:[],fallbacks:[],assetsServed:{},views:[],shots:[],note:'SwiftShader functional evidence only; full GLBs use the same supplied lite twins, logged with SHA-256 below. No real-GPU or performance claim.'};
 const save=()=>fs.writeFileSync(path.join(out,mode+'.json'),JSON.stringify(report,null,2));
 const mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.css':'text/css','.png':'image/png','.glb':'model/gltf-binary','.wasm':'application/wasm','.svg':'image/svg+xml','.woff2':'font/woff2'};
 const server=http.createServer((req,res)=>{
  const rel=decodeURIComponent(new URL(req.url,'http://local').pathname);
  let f=path.resolve(root,'.'+rel);
  if(!f.startsWith(root+'/')){res.writeHead(403).end();return;}
- if(rel==='/js/gfx/surfaces/xb6f_base_road.js')f='/work/xb6-base/js/gfx/surfaces/road.js';
- if(!fs.existsSync(f)&&rel.startsWith('/assets_lite/'))f=path.resolve('/work/repo','.'+rel);
+ if(rel==='/js/gfx/surfaces/xb6f_base_road.js')f=path.join(baseRoot,'js/gfx/surfaces/road.js');
+ if(rel==='/js/gfx/surfaces/xb6f_base_data.js')f=path.join(baseRoot,'js/gfx/surfaces/surface_data.js');
+ for(const key of reverts)if(rel==='/'+revertPaths[key])f=path.join(baseRoot,revertPaths[key]);
+ if(rel.startsWith('/assets_lite/'))f=path.resolve(assetRoot,'.'+rel);
+ if(rel.startsWith('/assets/'))f=path.resolve(assetRoot,'.'+rel);
  if(!fs.existsSync(f)&&rel.startsWith('/assets/')&&rel.endsWith('.glb')){
-  f=path.resolve('/work/repo','.'+rel.replace('/assets/','/assets_lite/'));
+  f=path.resolve(assetRoot,'.'+rel.replace('/assets/','/assets_lite/'));
   if(fs.existsSync(f)&&!report.fallbacks.includes(rel))report.fallbacks.push(rel);
  }
- try{const b=fs.readFileSync(f);res.writeHead(200,{'Content-Type':mime[path.extname(f)]||'application/octet-stream','Cache-Control':'no-store'}).end(b);}catch{res.writeHead(404).end();}
+ try{let b=fs.readFileSync(f);
+  if(rel==='/js/gfx/surfaces/xb6f_base_road.js')b=Buffer.from(b.toString().replace("from './surface_data.js'","from './xb6f_base_data.js'"));
+  if(rel.endsWith('.glb')&&!report.assetsServed[rel])report.assetsServed[rel]={file:path.relative(assetRoot,f),bytes:b.length,sha256:createHash('sha256').update(b).digest('hex')};
+  res.writeHead(200,{'Content-Type':mime[path.extname(f)]||'application/octet-stream','Cache-Control':'no-store'}).end(b);
+ }catch{res.writeHead(404).end();}
 });
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const {chromium}=await import('/usr/local/lib/node_modules/playwright-core/index.mjs');
 let browser;
 try {
  browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage','--use-angle=swiftshader','--enable-unsafe-swiftshader','--mute-audio']});
- const context=await browser.newContext({viewport:{width:480,height:270},deviceScaleFactor:1,serviceWorkers:'block',reducedMotion:'reduce'}),pg=await context.newPage();
+ const context=await browser.newContext({viewport:{width,height},deviceScaleFactor:1,serviceWorkers:'block',reducedMotion:'reduce'}),pg=await context.newPage();
  pg.setDefaultTimeout(180000);
  pg.on('pageerror',e=>{report.errors.push(e.message);save();});
  pg.on('console',m=>{if(m.type()==='error'&&!m.text().includes('404')){report.errors.push(m.text());save();}});
@@ -46,7 +63,7 @@ try {
       return {x,z,hits:ray.intersectObjects(objects,false).filter(h=>h.point.y<3.5&&h.point.y>1.8&&h.face&&h.face.normal.clone().transformDirection(h.object.matrixWorld).y>.9).slice(0,4).map(h=>({name:h.object.name,y:h.point.y,material:h.object.material.name,repeat:h.object.material.map?.repeat.toArray(),triangle:[h.face.a,h.face.b,h.face.c].map(i=>new THREE.Vector3().fromBufferAttribute(h.object.geometry.attributes.position,i).applyMatrix4(h.object.matrixWorld).toArray())}))};
     });
     world.freezeStatic(!WEAK_GPU);`);
-  await route.fulfill({contentType:'text/javascript',body});
+   await route.fulfill({contentType:'text/javascript',body});
  });
  await pg.addInitScript(()=>{
   const RealDate=Date,epoch=Date.parse('2026-06-10T03:00:00Z');
@@ -95,18 +112,30 @@ try {
   }
   if(v.position){camera.position.set(...v.position);camera.lookAt(...v.target);}
   camera.updateMatrixWorld(true);
+  if(v.review){hp.world.trees.gfx2?.update(camera,performance.now());hp.world.updateDynMatrices();}
   hp.renderer.setRenderTarget(null);
   if(v.review){hp.renderer.shadowMap.needsUpdate=true;if(hp.post.composer)hp.post.composer.render(0);else hp.renderer.render(hp.scene,camera);}
   else hp.renderer.render(hp.scene,camera);
   const gl=hp.renderer.getContext(),a=new Uint8Array(gl.drawingBufferWidth*gl.drawingBufferHeight*4);
   gl.readPixels(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight,gl.RGBA,gl.UNSIGNED_BYTE,a);
   let b='';for(let i=0;i<a.length;i+=8192)b+=String.fromCharCode(...a.subarray(i,i+8192));
-  return {rgba:btoa(b),camera:{position:camera.position.toArray(),quaternion:camera.quaternion.toArray(),projection:camera.projectionMatrix.toArray()}};
+  return {rgba:btoa(b),camera:{position:camera.position.toArray(),quaternion:camera.quaternion.toArray(),projection:camera.projectionMatrix.toArray()},veg:hp.world.trees.gfx2?.stats()};
  },{...v,review});}
- async function shot(v){await render(v);const r=await render(v);const png=await pg.evaluate(()=>document.getElementById('scene').toDataURL('image/png').split(',')[1]);fs.writeFileSync(path.join(out,v.id+'.png'),Buffer.from(png,'base64'));report.shots.push({...v,camera:r.camera});save();}
+ async function shot(v){await render(v);const r=await render(v);const png=await pg.evaluate(()=>document.getElementById('scene').toDataURL('image/png').split(',')[1]);fs.writeFileSync(path.join(out,v.id+'.png'),Buffer.from(png,'base64'));report.shots.push({...v,camera:r.camera,veg:r.veg});save();}
  if(!review){
-  const views=JSON.parse(fs.readFileSync(path.join(root,'tools/qa/views_std.json')));
+  const requested=arg('views','').split(',').filter(Boolean),allViews=JSON.parse(fs.readFileSync(path.join(root,'tools/qa/views_std.json')));
+  if(requested.some(id=>!allViews.some(v=>v.id===id)))throw Error('unknown --views name');
+  const views=allViews.filter(v=>!requested.length||requested.includes(v.id));
   for(const v of views){
+   if(syncPose)await pg.evaluate(async ({v,index})=>{
+    // Do not retain culling/instance state from the boot camera. Advance only
+    // the QA scheduling clock; rawDt remains zero and Date stays fixed.
+    Object.defineProperty(performance,'now',{configurable:true,value:()=>10000000+index*1000});
+    const hp=__hp;hp.aerialOff();
+    hp.teleport(v.x??v.X,v.z??v.Z,v.yaw??(v.h??0)*Math.PI/180,v.pitch??.03,v.dist??.01);
+    if(v.kind==='aerial')hp.aerial(v.x,v.z,v.half,1200);
+    await __xb6f.step();await __xb6f.step();
+   },{v,index:views.indexOf(v)});
    await render(v);const a=await render(v);await pg.waitForTimeout(1000);const b=await render(v);
    for(const [label,r] of [['a',a],['b',b]])fs.writeFileSync(path.join(out,mode+'_'+v.id+'_'+label+'.rgba.gz'),gzipSync(Buffer.from(r.rgba,'base64')));
    report.views.push({id:v.id,camera:a.camera,noise:compare(Buffer.from(a.rgba,'base64'),Buffer.from(b.rgba,'base64'))});save();
@@ -119,11 +148,19 @@ try {
  }else{
   const tree=await pg.evaluate(()=>__hp.world.trees.recs.filter(r=>r.sp===2).sort((a,b)=>Math.hypot(a.x+234,a.z-166)-Math.hypot(b.x+234,b.z-166))[0]);
   report.phuong=tree;save();
-  for(const preview of (arg('only','')==='far'?[]:['ha','01-12']))await shot({id:'phuong_close_'+preview,x:tree.x,z:tree.z,position:[tree.x-20,tree.y+16,tree.z],target:[tree.x,tree.y+tree.H*.7,tree.z],preview});
-  await shot({id:'phuong_300m_ha',x:tree.x,z:tree.z,position:[tree.x-300,tree.y+tree.H*.7,tree.z],target:[tree.x,tree.y+tree.H*.7,tree.z],preview:'ha'});
+  if(only!=='wet'){
+  for(const preview of (only==='far'?[]:['ha','01-12']))await shot({id:'phuong_close_'+preview,x:tree.x,z:tree.z,position:[tree.x-20,tree.y+16,tree.z],target:[tree.x,tree.y+tree.H*.7,tree.z],preview});
+  // A near-horizontal 300 m ray, 12 m above the crown target, clears grass.
+  // Retain the separate high frame (70 m above target) at the same 3D distance.
+  await shot({id:'phuong_300m_ha',x:tree.x,z:tree.z,position:[tree.x+Math.sqrt(300*300-12*12),tree.y+tree.H*.7+12,tree.z],target:[tree.x,tree.y+tree.H*.7,tree.z],preview:'ha'});
+  await shot({id:'phuong_300m_west_ha',x:tree.x,z:tree.z,position:[tree.x-Math.sqrt(300*300-12*12),tree.y+tree.H*.7+12,tree.z],target:[tree.x,tree.y+tree.H*.7,tree.z],preview:'ha'});
   await shot({id:'phuong_300m_high_ha',x:tree.x,z:tree.z,position:[tree.x-Math.sqrt(300*300-70*70),tree.y+tree.H*.7+70,tree.z],target:[tree.x,tree.y+tree.H*.7,tree.z],preview:'ha'});
-  if(arg('only','')!=='far'){
+  }
+  if(only!=='far'){
+  if(only!=='wet'){
   await shot({id:'C7_plaza',x:-234,z:166,yaw:.5,pitch:.03,dist:.01,preview:'ha'});
+  await shot({id:'C7_lawn',x:-110,z:155,position:[-110,3.1,155],target:[-112,2.2,150],preview:'ha'});
+  }
   await pg.evaluate(async()=>{const {wetInput}=await import('/js/gfx/surfaces/wet_input.js');wetInput().update(480,{rain:1,wetness:1});});
   const wetView={x:220.7,z:-456.5,yaw:Math.PI/2,pitch:.03,dist:.01,time:20.5,weather:'showers'};
   await pg.evaluate(async()=>{
@@ -140,6 +177,15 @@ try {
   await shot({id:'C5_showers_2030_before',...wetView});
   await pg.evaluate(()=>{for(const [m,compile,key] of __xb6fRoadRestore){m.dispose();m.onBeforeCompile=compile;m.customProgramCacheKey=key;m.needsUpdate=true;}delete window.__xb6fRoadRestore;});
   await shot({id:'C5_showers_2030_after',...wetView});
+  const pair=['before','after'].map(k=>fs.readFileSync(path.join(out,'C5_showers_2030_'+k+'.png')).toString('base64'));
+  const combined=await pg.evaluate(async pair=>{
+   const imgs=await Promise.all(pair.map(async b=>{const i=new Image();i.src='data:image/png;base64,'+b;await i.decode();return i;}));
+   const c=document.createElement('canvas');c.width=imgs[0].width*2;c.height=imgs[0].height+24;const g=c.getContext('2d');
+   g.fillStyle='#101820';g.fillRect(0,0,c.width,c.height);g.fillStyle='#fff';g.font='14px sans-serif';
+   imgs.forEach((i,n)=>{g.drawImage(i,n*i.width,24);g.fillText(n?'XB6FFU after':'XB6F before',n*i.width+8,17);});
+   return c.toDataURL('image/png').split(',')[1];
+  },pair);
+  fs.writeFileSync(path.join(out,'C5_showers_2030_side_by_side.png'),Buffer.from(combined,'base64'));
   report.wet=await pg.evaluate(()=>({gameHour:__hp.dayNight.hours,weather:__hp.weather.current,surfaces:__hp.gfx.surfaces?.state()}));
   }
   report.canopy=await pg.evaluate(tree=>{

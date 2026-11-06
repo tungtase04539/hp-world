@@ -24,7 +24,7 @@ export function applyRoadSurfaces(mat,{THREE,profile=gfx2Profile().profile}={}) 
       // Ribbon roads overload aSurf.w with lane count on this base (E3).
       // Recover actual gutter distance from hw and lateral UV there.
       float xbKerb=Ly==0&&((MKb&128)==0)?max(0.0,hw-abs(vRUv.y)):abs(vSurf.y);
-      rnPuddle=xb6PuddleMask(wxz)*xb6LowPoint(xbKerb)*uSurfaceWet[xbClass].w*uSurfaceFill*rnWetFace*(1.0-xbPaint);
+      rnPuddle=${wet?`xb6PuddleMask(wxz,Ly==0?vec2(${wet.puddleMaskEdges.join(',')}):vec2(0.54,0.78))`:'xb6PuddleMask(wxz)'}*xb6LowPoint(xbKerb)*uSurfaceWet[xbClass].w*uSurfaceFill*rnWetFace*(1.0-xbPaint);
       col=mix(xb6Wet(col,xbClass,uSurfaceWetness),col*mix(1.0,0.90,uSurfaceWetness),xbPaint);
       ${wet?`if(Ly==0){
         col*=mix(1.0,${wet.wetAlbedoMul},uSurfaceWetness*(1.0-xbPaint)*rnWetFace);
