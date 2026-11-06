@@ -1,0 +1,158 @@
+<!doctype html><meta charset="utf-8"><title>XB3 composition probe</title>
+<link rel="icon" href="data:,">
+<style>html,body{margin:0;background:#202833}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/lib/three.module.js","three/addons/":"/lib/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {createMaterialLibrary} from '/js/gfx/materials/library.js';
+import {createPool} from '/js/gfx/materials/pool.js';
+import {createTokens,poolPlan,paintLinear,linearToSrgb} from '/js/gfx/materials/tokens.js';
+import {createChunks} from '/js/gfx/materials/chunks.js';
+import {createCityMaterial} from '/js/gfx/materials/city_pbr.js';
+import {textureBytes} from '/js/gfx/stats.js';
+window.__hp={gfx:{sentinel:'preserved'}};
+const query=new URLSearchParams(location.search),smoke=query.has('smoke'),cost=query.has('cost');
+const fullCatalog=await fetch('/content/gfx/materials.json').then(r=>r.json());
+const config=smoke?null:await fetch('/__xb3_evidence/probe_inputs.json').then(r=>r.json());
+const catalog=smoke?fullCatalog:config.catalog;
+const shaderErrors=[],glErrors=[];
+const renderer=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});renderer.setSize(smoke?128:512,smoke?128:512);renderer.setPixelRatio(1);renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);
+renderer.debug.onShaderError=(gl,program,vs,fs)=>shaderErrors.push({program:gl.getProgramInfoLog(program),vertex:gl.getShaderInfoLog(vs),fragment:gl.getShaderInfoLog(fs)});
+const gl=renderer.getContext();
+function checkGL(stage){for(let i=0;i<20;i++){const error=gl.getError();if(!error)break;glErrors.push({stage,error});}}
+function debugMaterial(material,value){material.userData.gfx.uniforms.gfxDebug.value=value;}
+function pixel(){const p=new Uint8Array(4);gl.readPixels(Math.floor(renderer.domElement.width/2),Math.floor(renderer.domElement.height/2),1,1,gl.RGBA,gl.UNSIGNED_BYTE,p);return [...p];}
+function image(){return renderer.domElement.toDataURL('image/png');}
+function allPixels(){const a=new Uint8Array(renderer.domElement.width*renderer.domElement.height*4);gl.readPixels(0,0,renderer.domElement.width,renderer.domElement.height,gl.RGBA,gl.UNSIGNED_BYTE,a);return a;}
+function disposal(scene){scene.traverse(o=>{o.geometry?.dispose();if(o.isBatchedMesh||o.isInstancedMesh)o.dispose();if(o.isLight){o.shadow?.map?.dispose();o.shadow?.mapPass?.dispose();}});}
+function capacityFor(catalog,profile){const counts={};for(const r of [...catalog.materials,...catalog.decals]){const p=poolPlan(r,profile,catalog);counts[p.key]=(counts[p.key]??0)+1;}return Object.fromEntries(Object.entries(counts).map(([k,n])=>[k,n+2]));}
+function meshFor(lib,geometry,id,opts={}){const p=lib.place(id),mesh=new THREE.Mesh(geometry,lib.material(p.poolKey,p.kind));lib.prepare(geometry);for(let i=0;i<geometry.attributes.position.count;i++)lib.setInstance(geometry,i,id,opts);return mesh;}
+function skyEnvironment(){
+ const w=64,h=32,data=new Uint8Array(w*h*4);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const f=y/(h-1);data.set([Math.round(70+100*f),Math.round(110+90*f),Math.round(155+60*f),255],(y*w+x)*4);}
+ const t=new THREE.DataTexture(data,w,h,THREE.RGBAFormat);t.colorSpace=THREE.SRGBColorSpace;t.mapping=THREE.EquirectangularReflectionMapping;t.needsUpdate=true;
+ const pmrem=new THREE.PMREMGenerator(renderer),target=pmrem.fromEquirectangular(t);pmrem.dispose();t.dispose();return target;
+}
+function buildCorner(lib,scene){
+ const add=(id,size,pos,opts={},rotation)=>{const m=meshFor(lib,new THREE.BoxGeometry(...size),id,opts);m.position.set(...pos);if(rotation)m.rotation.set(...rotation);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m;};
+ add('road_asphalt_a',[18,.12,4],[0,-.13,4.5],{mode:1});add('paver_hex_grey_a',[9,.18,2],[-4.5,-.08,1.5],{mode:1});add('paver_square_40_pattern_a',[9,.18,2],[4.5,-.08,1.5],{mode:1});
+ const ids=['wall_plaster_white_a','wall_plaster_white_c','wall_brick_red_a','wall_tile_mosaic_white_a','wall_stucco_ochre_a'];
+ ids.forEach((id,i)=>add(id,[2.75,3,1],[i*3.1-6.2,1.5,-.8],{paintHex:i===0?'#A9CBB8':i===1?'#D4A294':undefined,offset:[i*.37,.13],shelter:i===1?.8:0}));
+ add('roof_clay_interlock_a',[3.1,.12,2.1],[-6.2,3.1,-.55],{mode:2},[-.24,0,0]);add('roof_tole_rusty_a',[3,.10,2],[-3.1,3.1,-.55],{mode:2},[-.16,0,0]);
+ add('metal_rust_light',[1.2,2,.1],[8.4,1,-.5],{mode:0});add('glass_curtain_dark',[1.2,2,.1],[-8.5,1,-.5],{mode:3});
+ add('flat:metal',[2.5,.10,1.4],[-3.1,2.5,.6],{paintHex:'#7C867E'});
+ add('flat:metal',[1.5,2,.2],[0,1,.2],{paintHex:'#30332E'});
+ add('door_grille_folding_a',[1.4,2,.06],[0,1,.35],{mode:3});
+ const atlas=new THREE.PlaneGeometry(1.3,1.8);for(let i=0;i<atlas.attributes.uv.count;i++)atlas.attributes.uv.setXY(i,atlas.attributes.uv.getX(i)*.25,atlas.attributes.uv.getY(i)*.5);
+ const door=meshFor(lib,atlas,'xd2_fs_doors',{mode:3});door.position.set(3.1,1,.05);door.castShadow=true;scene.add(door);
+ const trim=new THREE.PlaneGeometry(2.75,.34),r=catalog.materials.find(r=>r.id==='trim_civic');
+ // strip 2, measured bounds injected from the manifest when present.
+ const strips=config?.manifest?.rows.find(x=>x.uid===r.uid)?.strips??r.strips,s=strips[2],inset=s.px?0:6/2048;
+ for(let i=0;i<trim.attributes.uv.count;i++)trim.attributes.uv.setXY(i,trim.attributes.uv.getX(i)*2.75,s.v0+inset+trim.attributes.uv.getY(i)*(s.v1-s.v0-2*inset));
+ const band=meshFor(lib,trim,'trim_civic',{mode:4});band.position.set(6.2,2.4,-.28);scene.add(band);
+ const p=lib.place('flat:metal'),bollards=new THREE.InstancedMesh(new THREE.CylinderGeometry(.10,.12,.8,8),lib.material(p.poolKey,'opaque'),6);lib.prepare(bollards);
+ for(let i=0;i<6;i++){bollards.setMatrixAt(i,new THREE.Matrix4().makeTranslation(i*2-5,.4,2.2));lib.setInstance(bollards,i,'flat:metal',{paintHex:i%2?'#8B929A':'#AC986A'});}scene.add(bollards);
+ const decal=lib.decalBatch('rgba',1);if(decal){decal.setDecal(0,{id:'dec_streak_dark',hostId:'wall_plaster_white_a',matrix:new THREE.Matrix4().compose(new THREE.Vector3(-6.5,1.6,-.27),new THREE.Quaternion(),new THREE.Vector3(.6,1.6,1))});scene.add(decal);}
+ const g=new THREE.BoxGeometry(.5,1,.2);lib.prepare(g);const batch=new THREE.BatchedMesh(3,g.attributes.position.count,g.index.count,lib.material(lib.place('wall_plaster_white_a').poolKey,'opaque')),gid=batch.addGeometry(g),feed=lib.batchParams(batch);
+ for(let i=0;i<3;i++){const id=batch.addInstance(gid);batch.setMatrixAt(id,new THREE.Matrix4().makeTranslation(5+i*.65,.5,1.0));feed.set(id,i%2?'wall_plaster_white_c':'wall_plaster_white_a',{paintHex:i%2?'#CAAA98':'#AEC1B0',offset:[i*.2,0]});}g.dispose();scene.add(batch);
+ return {batch};
+}
+async function layerChecks(lib,profile){
+ const scene=new THREE.Scene(),camera=new THREE.OrthographicCamera(-1,1,1,-1,.1,10);camera.position.z=3;const rows=[...catalog.materials,...catalog.decals].filter(r=>!(profile==='T0'&&r.renderClass==='decal'));
+ const checks=[],sheets=[];
+ for(const row of rows){
+  let placement;try{placement=lib.place(row.uid);}catch{continue;}
+  if(row.kind==='mask'){
+   const pool=lib.maskArray().find(p=>p.poolKey===placement.poolKey),m=new THREE.RawShaderMaterial({glslVersion:THREE.GLSL3,uniforms:{arr:{value:pool.texture},layer:{value:placement.layer}},vertexShader:'in vec3 position; void main(){gl_Position=vec4(position,1.0);}',fragmentShader:'precision highp float; uniform highp sampler2DArray arr; uniform float layer; out vec4 outColor; void main(){outColor=vec4(textureLod(arr,vec3(0.5,0.5,layer),0.0).rgb,1.0);}'}),q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),m);scene.add(q);renderer.render(scene,camera);
+   const actual=pixel(),fallback=lib.info().fallbackPools.includes(placement.poolKey),expected=fallback?[0,0,0]:config.references[profile][row.uid].center,error=Math.max(...actual.slice(0,3).map((v,i)=>Math.abs(v-expected[i])));checks.push({uid:row.uid,...placement,fallback,actual,expected,error,pass:error<=2});scene.remove(q);q.geometry.dispose();m.dispose();continue;
+  }
+
+  const quad=placement.kind==='decal'?new THREE.InstancedMesh(new THREE.PlaneGeometry(2,2),lib.material(placement.poolKey,'decal'),1):meshFor(lib,new THREE.PlaneGeometry(2,2),row.uid,{mode:3});
+  if(quad.isInstancedMesh){lib.prepare(quad);lib.setInstance(quad,0,row.uid,{mode:3});quad.geometry.setAttribute('gfxDecal',new THREE.InstancedBufferAttribute(new Float32Array([.5,1,0,0]),4));quad.setMatrixAt(0,new THREE.Matrix4());}
+  debugMaterial(quad.material,1);scene.add(quad);renderer.render(scene,camera);const actual=pixel();
+  const expected=config.references[profile]?.[row.uid]?.center??fullCatalog.tokens.find(t=>t.id===row.tok).albedo_srgb.typ.map(c=>Math.round(c*255));
+  const fallback=lib.info().fallbackPools.includes(placement.poolKey),target=fallback?fullCatalog.tokens.find(t=>t.id===row.tok).albedo_srgb.typ.map(c=>Math.round(c*255)):expected;
+  const error=Math.max(...actual.slice(0,3).map((c,i)=>Math.abs(c-target[i])));checks.push({uid:row.uid,...placement,fallback,expected:target,actual,error,pass:error<=(fallback?3:2)});
+  if(['T3','T1'].includes(profile)){const old=renderer.getSize(new THREE.Vector2());renderer.setSize(64,64);debugMaterial(quad.material,3);renderer.render(scene,camera);const albedo=image();debugMaterial(quad.material,4);renderer.render(scene,camera);sheets.push({uid:row.uid,albedo,nrao:image()});renderer.setSize(old.x,old.y);}
+  debugMaterial(quad.material,0);scene.remove(quad);quad.geometry.dispose();quad.dispose?.();
+ }
+ return {checks,sheets,pass:checks.every(c=>c.pass)};
+}
+async function tokenCheck(profile){
+ const catalog={...fullCatalog,materials:fullCatalog.tokens.map((t,i)=>({id:'qa_'+i,uid:'QA/'+i,pkg:'QA',kind:'mat',renderClass:'wall',tok:t.id,class:t.id,family:'qa',variant:null,srcW:4,srcH:4,tileM:1,tiling:true,tint:false,alphaMeaning:'none',hero:false,lite:4,detail:false,puddle:false})),decals:[]};
+ const lib=createMaterialLibrary({renderer,profile,catalog,capacities:catalog.materials.length+2});await lib.ready;const lease=await lib.acquire(catalog.materials.map(r=>r.uid));
+ const scene=new THREE.Scene(),camera=new THREE.OrthographicCamera(-1,1,1,-1,.1,10);camera.position.z=3;const g=new THREE.PlaneGeometry(2,2),p=lib.place(catalog.materials[0].uid),m=lib.material(p.poolKey,'opaque'),quad=new THREE.Mesh(g,m);lib.prepare(g);scene.add(quad);debugMaterial(m,1);
+ const checks=[];for(const row of catalog.materials){for(let i=0;i<g.attributes.position.count;i++)lib.setInstance(g,i,row.uid,{mode:3});renderer.render(scene,camera);const a=pixel(),e=fullCatalog.tokens.find(t=>t.id===row.tok).albedo_srgb.typ.map(x=>Math.round(x*255)),error=Math.max(...a.slice(0,3).map((v,i)=>Math.abs(v-e[i])));checks.push({tok:row.tok,actual:a,expected:e,error,pass:error<=3});}
+ lib.release(lease);lib.dispose();g.dispose();return {checks,pass:checks.every(r=>r.pass)};
+}
+async function tangentCheck(profile){
+ const tokens=createTokens(fullCatalog),row=fullCatalog.materials.find(r=>r.id==='wall_plaster_white_a'),p=tokens.layerParams({...row,tint:false,detail:false},profile);p.normalStrength=1;
+ const color=createPool({key:'qa-slope',capacity:1,profile,renderer,fallback:true}),nrao=profile==='T0'?null:createPool({key:'qa-slope-nrao',capacity:1,profile,renderer,fallback:true,mapKind:'nrao',withTable:false});
+ color.fill(0,[150,150,150,255]);color.setParams(0,p);nrao?.fill(0,[166,128,128,255]);
+ const m=createCityMaterial({kind:'opaque',profile,render:fullCatalog.render,pool:color,nrao,wetUniform:{value:0},chunks:createChunks()}),scene=new THREE.Scene(),g=new THREE.PlaneGeometry(2,2),quad=new THREE.Mesh(g,m);
+ g.setAttribute('gfxLayer',new THREE.Float32BufferAttribute(new Float32Array(4),1));g.setAttribute('gfxTint',new THREE.Float32BufferAttribute(new Float32Array(12),3));g.setAttribute('gfxAux',new THREE.Float32BufferAttribute(new Float32Array(16),4));g.setAttribute('color',new THREE.BufferAttribute(new Uint8Array(12).fill(255),3,true));scene.add(quad);
+ const light=new THREE.DirectionalLight(0xffffff,2);scene.add(light);const camera=new THREE.PerspectiveCamera(35,1,.1,10),checks=[];
+ for(const [name,n,t,b]of [['+Z',[0,0,1],[1,0,0],[0,1,0]],['-Z',[0,0,-1],[-1,0,0],[0,1,0]],['+X',[1,0,0],[0,0,-1],[0,1,0]],['-X',[-1,0,0],[0,0,1],[0,1,0]],['ground',[0,1,0],[1,0,0],[0,0,-1]]]){
+  const normal=new THREE.Vector3(...n),tangent=new THREE.Vector3(...t),up=new THREE.Vector3(...b);quad.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),normal);camera.position.copy(normal).multiplyScalar(3);camera.up.copy(up);camera.lookAt(0,0,0);light.position.copy(normal).multiplyScalar(3).addScaledVector(tangent,3);renderer.render(scene,camera);const rgba=pixel();light.position.copy(normal).multiplyScalar(3).addScaledVector(tangent,-3);renderer.render(scene,camera);checks.push({name,rgba,opposite:pixel()});
+ }
+ const lum=c=>.2126*c[0]+.7152*c[1]+.0722*c[2],values=checks.map(c=>lum(c.rgba)),delta=Math.max(...values)-Math.min(...values);color.dispose();nrao?.dispose();m.dispose();g.dispose();const response=checks.map(c=>lum(c.rgba)-lum(c.opposite));return {checks,delta,response,pass:delta<=2&&(profile==='T0'||response.every(v=>v>5))};
+}
+async function batchCheck(lib){
+ const ids=['wall_plaster_white_a','wall_plaster_white_c','wall_brick_red_a'],p=lib.place(ids[0]);
+ if(ids.some(id=>lib.place(id).poolKey!==p.poolKey))return {pass:false,error:'QA walls must share a pool'};
+ const scene=new THREE.Scene(),camera=new THREE.OrthographicCamera(-3,3,1.4,-1.4,.1,10);camera.position.z=4;scene.add(new THREE.HemisphereLight(0xffffff,0x888888,2));
+ const g=new THREE.PlaneGeometry(1.6,1.8);lib.prepare(g);const batch=new THREE.BatchedMesh(3,g.attributes.position.count,g.index.count,lib.material(p.poolKey,'opaque')),gid=batch.addGeometry(g),feed=lib.batchParams(batch),separate=[];
+ for(let i=0;i<3;i++){const id=batch.addInstance(gid),opts={paintHex:i===1?'#D4A294':'#A9CBB8',shelter:i*.2,mode:3,offset:[i*.17,0]},matrix=new THREE.Matrix4().makeTranslation((i-1)*1.9,0,0);batch.setMatrixAt(id,matrix);feed.set(id,ids[i],opts);const m=meshFor(lib,new THREE.PlaneGeometry(1.6,1.8),ids[i],opts);m.applyMatrix4(matrix);separate.push(m);scene.add(m);}
+ renderer.render(scene,camera);const a=allPixels();separate.forEach(m=>scene.remove(m));scene.add(batch);renderer.render(scene,camera);const b=allPixels();let max=0,sum=0;for(let i=0;i<a.length;i++){const d=Math.abs(a[i]-b[i]);max=Math.max(max,d);sum+=d;}
+ separate.forEach(m=>m.geometry.dispose());g.dispose();batch.dispose();return {maxDifference:max,meanDifference:sum/a.length,pass:max<=1};
+}
+function statsCheck(stats){const rows=stats.pools.map(p=>({key:p.key,allocated:p.allocated,cpuBytes:p.cpuBytes,hudGap:p.hudGap}));return {rows,batchParamBytes:stats.batchParamBytes};}
+async function runCost(){
+ const profile=query.get('profile')??'T3',lib=createMaterialLibrary({renderer,profile,catalog,capacities:capacityFor(catalog,profile),texManifest:config?.manifest});await lib.ready;
+ const opaqueId='wall_plaster_white_a',cutId='door_grille_folding_a',ids=[opaqueId,cutId,...(profile==='T0'?[]:['dec_streak_dark'])],lease=await lib.acquire(ids);while(lib.tick());
+ const scene=new THREE.Scene(),camera=new THREE.OrthographicCamera(-1,1,1,-1,.1,10);camera.position.z=2;scene.add(new THREE.HemisphereLight(0xffffff,0x777777,2));
+ const variants=[],passes=Math.max(1,Math.min(100,Number(query.get('passes')??10)));
+ for(const kind of ['opaque',...(['T0','T1'].includes(profile)?[]:['cut']),...(profile==='T0'?[]:['decal'])]){
+  const id=kind==='cut'?cutId:kind==='decal'?'dec_streak_dark':opaqueId,p=lib.place(id);
+  for(const variant of kind==='decal'?['InstancedMesh']:['Mesh','InstancedMesh','BatchedMesh']){
+   const g=new THREE.PlaneGeometry(2,2),material=lib.material(p.poolKey,kind);let object;
+   if(variant==='Mesh')object=meshFor(lib,g,id,{mode:3});
+   else if(variant==='InstancedMesh'){object=new THREE.InstancedMesh(g,material,1);lib.prepare(object);lib.setInstance(object,0,id,{mode:3});object.setMatrixAt(0,new THREE.Matrix4());if(kind==='decal')g.setAttribute('gfxDecal',new THREE.InstancedBufferAttribute(new Float32Array([.7,1,0,0]),4));}
+   else{lib.prepare(g);object=new THREE.BatchedMesh(1,g.attributes.position.count,g.index.count,material);const i=object.addInstance(object.addGeometry(g));lib.batchParams(object).set(i,id,{mode:3});g.dispose();}
+   object.frustumCulled=false;scene.add(object);variants.push({kind,variant,object});
+  }
+ }
+ await lib.warm(renderer,camera,scene);const afterWarm=renderer.info.programs.length,ext=gl.getExtension('EXT_disjoint_timer_query_webgl2'),debug=gl.getExtension('WEBGL_debug_renderer_info'),gpu=debug?gl.getParameter(debug.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER),software=/swiftshader|llvmpipe|software/i.test(gpu),checks=[];
+ for(const item of variants){for(const v of variants)v.object.visible=v===item;let timer;if(ext){timer=gl.createQuery();gl.beginQuery(ext.TIME_ELAPSED_EXT,timer);}for(let pass=0;pass<passes;pass++)renderer.render(scene,camera);if(ext)gl.endQuery(ext.TIME_ELAPSED_EXT);let gpuMs=null;
+  if(timer&&!software){for(let poll=0;poll<120&&!gl.getQueryParameter(timer,gl.QUERY_RESULT_AVAILABLE);poll++)await new Promise(requestAnimationFrame);if(gl.getQueryParameter(timer,gl.QUERY_RESULT_AVAILABLE)&&!gl.getParameter(ext.GPU_DISJOINT_EXT))gpuMs=gl.getQueryParameter(timer,gl.QUERY_RESULT)/1e6;}if(timer)gl.deleteQuery(timer);
+  checks.push({kind:item.kind,variant:item.variant,passes,...(!software?{gpuMs}:{}),executed:true});
+ }
+ const result={mode:'cost',profile,gpu,software,timerQuery:!!ext,checks,reference:{available:false,reason:'fabricMaterial is module-local in citygen.js; XH1 compares in-game'},programsAfterWarm:renderer.info.programs.length-afterWarm,shaderErrors,glErrors};checkGL('cost');result.pass=!shaderErrors.length&&!glErrors.length&&!result.programsAfterWarm;lib.release(lease);lib.dispose();disposal(scene);return result;
+}
+async function run(){
+ const result={mode:smoke?'smoke':cost?'cost':'composition',renderer:gl.getParameter(gl.RENDERER),profiles:[],shaderErrors,glErrors,legend:['high sun dry','high sun wet','low sun dry','low sun wet']};
+ for(const profile of (query.get('profile')?[query.get('profile')]:['T3','T2','T2M','T1','T0'])){
+  console.info('XB3 probe start '+profile);renderer.setSize(smoke?128:512,smoke?128:512);const scene=new THREE.Scene();scene.background=new THREE.Color('#8797a0');scene.fog=new THREE.Fog('#8797a0',25,80);
+  const camera=new THREE.PerspectiveCamera(smoke?45:45,1,.1,100);camera.position.set(smoke?5:13,smoke?3:8,smoke?6:19);camera.lookAt(0,1,0);
+  const sun=new THREE.DirectionalLight(0xfff4df,2.2);sun.position.set(6,12,8);sun.castShadow=['T3','T2','T2M'].includes(profile);sun.shadow.mapSize.set(256,256);sun.shadow.camera.left=-14;sun.shadow.camera.right=14;sun.shadow.camera.top=12;sun.shadow.camera.bottom=-10;sun.shadow.bias=-.001;scene.add(sun,new THREE.HemisphereLight(0xcbdfff,0x55503e,1.1));renderer.shadowMap.enabled=sun.castShadow;renderer.shadowMap.type=THREE.PCFShadowMap;
+  const environment=smoke?null:skyEnvironment();if(environment)scene.environment=environment.texture;
+  const before=renderer.info.programs.length,registered=[],lib=createMaterialLibrary({renderer,profile,catalog,capacities:smoke?4:capacityFor(catalog,profile),texManifest:config?.manifest,registerWarm:r=>registered.push(r.id)});await lib.ready;
+  const ids=smoke?['wall_plaster_white_a','door_grille_folding_a','metal_rust_light',...(profile==='T0'?[]:['dec_streak_dark'])]:[...catalog.materials,...catalog.decals].filter(r=>profile!=='T0'||r.renderClass!=='decal').map(r=>r.uid);
+  const lease=await lib.acquire(ids);while(lib.tick());checkGL(profile+' upload');
+  if(smoke){for(const [i,id]of ids.slice(0,3).entries()){const m=meshFor(lib,new THREE.BoxGeometry(1,2,.4),id);m.position.x=(i-1)*1.4;m.castShadow=true;m.receiveShadow=true;scene.add(m);}const p=lib.place('flat:metal'),b=new THREE.InstancedMesh(new THREE.BoxGeometry(.2,.7,.2),lib.material(p.poolKey,'opaque'),1);lib.prepare(b);b.setMatrixAt(0,new THREE.Matrix4().makeTranslation(0,0,1));scene.add(b);const d=lib.decalBatch('rgba',1);if(d){d.setDecal(0,{id:'dec_streak_dark',hostId:'wall_plaster_white_a',matrix:new THREE.Matrix4().makeTranslation(-1.4,0,.21)});scene.add(d);}}
+  else buildCorner(lib,scene);
+  await lib.warm(renderer,camera,scene);const afterWarm=renderer.info.programs.length,conditions=[];
+  for(const [sunY,wet]of [[12,0],[12,1],[2,0],[2,1]]){sun.position.y=sunY;lib.wet.set(wet);renderer.render(scene,camera);conditions.push({sunY,wet,programs:renderer.info.programs.length,...(!smoke?{image:image()}: {})});}
+  const afterConditions=renderer.info.programs.length,stats=lib.stats(),record={profile,before,afterWarm,delta:afterWarm-before,programsAfterWarm:afterConditions-afterWarm,keys:lib.programKeys(),registered,conditions,stats,info:lib.info(),diagnosticPreserved:window.__hp.gfx.sentinel==='preserved'&&typeof window.__hp.gfx.mat.stats==='function'};
+  if(!smoke){
+   lib.wet.set(0);renderer.shadowMap.enabled=false;renderer.setSize(64,64);const layers=await layerChecks(lib,profile);record.layers=layers.checks;record.poolSheets=layers.sheets;record.layerPass=layers.pass;
+   record.batch=await batchCheck(lib);record.statsCheck=statsCheck(stats);
+  }
+  lib.release(lease);lib.dispose();disposal(scene);environment?.dispose();
+  if(!smoke){record.tokens=await tokenCheck(profile);record.tangents=await tangentCheck(profile);}
+  checkGL(profile+' end');result.profiles.push(record);console.info('XB3 probe done '+profile);
+  if(shaderErrors.length||glErrors.length)break;
+ }
+ result.pass=shaderErrors.length===0&&glErrors.length===0&&result.profiles.every(p=>p.programsAfterWarm===0&&p.diagnosticPreserved&&p.registered.length===p.keys.length&&(smoke||p.layerPass&&p.batch.pass&&p.tokens.pass&&p.tangents.pass));return result;
+}
+window.xb3Run=(cost?runCost():run()).catch(error=>({pass:false,error:error.stack,shaderErrors,glErrors}));
+</script>
