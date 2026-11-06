@@ -307,6 +307,32 @@ function _mkTexRaw(w, h, draw) {
   t.anisotropy = LITE ? 4 : 8;
   return t;
 }
+// Apply AFTER cell-atlas packing: retain the exact daytime map/UVs and memo keys.
+function lightboxSign(mesh, txt, fg, px, inset, world, scene) {
+  let root = mesh; while (root.parent) root = root.parent;
+  if (root !== scene) return;
+  const map = mesh.material.map, uv = mesh.geometry.attributes.uv;
+  const us = [], vs = [];
+  for (let i = 0; i < uv.count; i++) { us.push(uv.getX(i)); vs.push(uv.getY(i)); }
+  const c = document.createElement('canvas'); c.width = map.image.width; c.height = map.image.height;
+  const g = c.getContext('2d');
+  g.fillStyle = '#000000'; g.fillRect(0, 0, c.width, c.height);
+  g.translate(Math.min(...us) * c.width, (1 - Math.max(...vs)) * c.height);
+  g.scale((Math.max(...us) - Math.min(...us)) * c.width / 512, (Math.max(...vs) - Math.min(...vs)) * c.height / 84);
+  g.fillStyle = '#ffffff'; g.font = `bold ${px}px system-ui, sans-serif`;
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 256, 44, 512 - inset);
+  const mask = new THREE.CanvasTexture(c);
+  mask.colorSpace = map.colorSpace; mask.anisotropy = map.anisotropy;
+  const m = mesh.material.clone();
+  m.name = 'signLightbox'; m.emissiveMap = mask;
+  m.emissive = new THREE.Color(fg).multiplyScalar(2); m.emissiveIntensity = 0;
+  mesh.material = m;
+  const registry = world.signMats || (world.signMats = []); registry.push(m);
+  m.addEventListener('dispose', () => {
+    const i = registry.indexOf(m); if (i !== -1) registry.splice(i, 1);
+    mask.dispose();
+  });
+}
 export function texCacheStats() {
   return {
     cached: _texCache.size, reused: _texHit,
@@ -1892,11 +1918,16 @@ export async function buildWorld(scene, prog = () => {}) {
   {
     // 1) NỀN BÃI: tấm đất nâu + gạch vụn + đống đất + vài mảng tường dở dang
     const dirtTex = makeTex(256, 256, (g, w, h) => {
+      let dirtSeed = 15021;
+      const dirtRandom = () => {
+        dirtSeed = (Math.imul(dirtSeed, 1664525) + 1013904223) >>> 0;
+        return dirtSeed / 4294967296;
+      };
       g.fillStyle = '#96876e'; g.fillRect(0, 0, w, h);
       for (let i = 0; i < 900; i++) {
-        const v = 100 + Math.random() * 80 | 0;
+        const v = 100 + dirtRandom() * 80 | 0;
         g.fillStyle = `rgba(${v},${v - 14},${v - 32},0.5)`;
-        g.fillRect(Math.random() * w, Math.random() * h, 2 + Math.random() * 4, 2 + Math.random() * 3);
+        g.fillRect(dirtRandom() * w, dirtRandom() * h, 2 + dirtRandom() * 4, 2 + dirtRandom() * 3);
       }
     });
     dirtTex.wrapS = dirtTex.wrapT = THREE.RepeatWrapping; dirtTex.repeat.set(22, 9);
@@ -2220,6 +2251,7 @@ export async function buildWorld(scene, prog = () => {}) {
   // ---------- CÔNG TRÌNH ĐÍCH DANH LÔ 2 (agent lm_drafts — 12 khối, 19 công trình có tên) ----------
   // KHỐI Ô DỰNG TAY đi qua BỒN CHỨA (js/cellsink.js): che scene/addCollider/FEATURED_CLEAR, hoà giải với nhà THẬT ở cửa ra.
   const _cells = makeCellSink(THREE, scene, addCollider, FEATURED_CLEAR, colliders, makeTex);
+  const signLightboxes = [];
   {
   const scene = _cells.scene, addCollider = _cells.addCollider, FEATURED_CLEAR = _cells.fc, makeTex = _cells.makeTex;   // bóng — xem cellsink.js
 // ============================================================================
@@ -4160,6 +4192,7 @@ const bcPalm = (parent, lx, lz, h = 9) => {   // Đợt 3 WP4: cau vua instanced
       p.position.set(-46, gy + 1.1, pz); fg.add(p);
     }
     const bb = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 1.5), bcSign('CÔNG TY VẬN TẢI BIỂN', '#000000', '#ffffff', 50));
+    signLightboxes.push([bb, 'CÔNG TY VẬN TẢI BIỂN', '#ffffff', 50, 26]);
     bb.position.set(-45.7, gy + 1.6, -851); bb.rotation.y = Math.PI / 2; fg.add(bb); // bảng đỏ trên rào
     for (const [px, pz, ph] of [[-43, -856, 9], [-43, -830, 10]]) {
       const pg = new THREE.Group(); pg.position.set(px, gy, pz);
@@ -5161,6 +5194,7 @@ const tbHut = (x, z, ry, wallHex, roofHex) => {
     const ry = Math.atan2(-0.358, -0.934);         // ≈ -2.776
     const g = tbBlockM(-88, -641, ry, 24, 16.5, 14, tbFacade('#3a3f45', '#20242a', 10, 5), 'tb_hospital');
     const s = new THREE.Mesh(new THREE.PlaneGeometry(16, 2.0), tbSign('BỆNH VIỆN QUỐC TẾ', '#17181a', '#f6e7c1', 46));
+    signLightboxes.push([s, 'BỆNH VIỆN QUỐC TẾ', '#f6e7c1', 46, 26]);
     s.position.set(0, 12.6, 7.2); g.add(s);
     const s2 = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.1), tbSign('NHÀ THUỐC', '#78543e', '#ffe9c9', 46));
     s2.position.set(-7, 2.6, 7.2); g.add(s2);
@@ -10209,6 +10243,7 @@ const cbWallRun = (pts0, tex, name) => {
     const roof = new THREE.Mesh(new THREE.BoxGeometry(W + 1, 0.8, D + 1), mat(0x866050)); roof.position.y = H + 0.4; g.add(roof);
     // biển ATM xanh trước sân + cau
     const s = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 2), cbSign('ATM', '#365169', '#f6e7c1', 60)); s.position.set(0, 2, D / 2 + 3.4); g.add(s);
+    signLightboxes.push([s, 'ATM', '#f6e7c1', 60, 24]);
     for (const dxp of [-4, 4]) veg.plantLocal(g, dxp, D / 2 + 2.6, 'cau', { h: 7 });   // Đợt 3 WP4: cau instanced
     // rào sắt trắng
     const rail = new THREE.Mesh(new THREE.BoxGeometry(W, 1.1, 0.1), mat(0xf4f4f0)); rail.position.set(0, 0.55, D / 2 + 4); g.add(rail);
@@ -17499,6 +17534,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
 
   }
   world.cellSink = _cells.commit({ foliage: [sharedMats.leafGreen, sharedMats.leafGreen2, sharedMats.leafDark, sharedMats.flower, sharedMats.trunk] });   // gỡ nhà ô trùng nhà thật + claim công trình giữ + xuất cellShops
+  for (const args of signLightboxes) lightboxSign(...args, world, scene);
   world.cellShops = world.cellSink.shops || [];
   world.cellKept = world.cellSink.kept || [];   // nhà ô GIỮ: {name,kind,cx,cz,h,hull} — WP2 cắt footprint thật theo bao lồi
 
