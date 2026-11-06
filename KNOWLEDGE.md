@@ -2328,6 +2328,8 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-11-06 X0dFUFU:** probe atlas.stats đúng dạng object đã có; thêm ngân sách boot/render/wall và sửa drive-only đọc smoke chưa chạy. Test yêu cầu **22/22**, framecap giữ nguyên. T1 deterministic drive 8/8: off **12 late**, core **18 late**, nên core≤off trượt; T3 bị giới hạn atlas residency (không suy late=0). Paired post T1 17 cặp exact và T3 cam_high_lake 1 cặp exact; không đủ full 30 cặp. Không sửa runtime; xem `docs/X0d_REPORT.md` và `/work/evidence/x0dfufu`.
+
 - **2026-11-06 G7FFUFU:** pictogram theo ID cho 51 món v2 ghế/giường/bàn/đèn, giữ 15 fallback và chip12px. HUD DOM ở `js/home.js`: dưới800px công tắc cùng hàng mũi tên, panel390×700 từ314 xuống250,36px, nút≥44px. G7+migration40/40, server31/31, hồi quy21/21; Chromium19ca không tràn390px, disabled panel7,690:1. Chi tiết ở mục G7FFUFU cuối tệp và `docs/G7FFU_REPORT.md`.
 - **2026-11-06 X0eFFUFU:** giữ RGBA45; ETC1S effort5 vẫn 7 lỗi, UASTC2/no-RDO đạt BC7 nhưng tăng byte 6,242× và chưa hợp đồng albedo. Đo std XY trim/stucco từ dữ liệu lưu; QA FileLoader drain body hết trước stream wrapper: 0 requestfailed, 22 buffer/score giữ nguyên. Unit trực tiếp 18/18; xem mục X0eFFUFU cuối tệp và docs/X0eFFU_REPORT.md.
 - **2026-11-06 X0dFU:** follow-up core, giữ default off và phạm vi gameplay. Sharp lazy/no-deps, số lớp LUT tính cả lớp dở, fixture phone T1/cache/cap, QA idle/pose và audit hooks; xem phần bổ sung docs/X0d_REPORT.md và /work/evidence/x0dfu.

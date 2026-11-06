@@ -895,3 +895,151 @@ boot 3 separately from the later fixed helper, which has no browser validation.
 late-key/source dictionaries are retained in `/work/evidence/x0dfu/`.
 
 STATUS: PARTIAL
+
+## X0dFUFU — QA bổ sung (2026-11-06)
+
+Snapshot được cấp cho lượt này là `0d75492bc9e2cc4dd12962e18e5ab65e62159a0b`.
+Tiền điều kiện được kiểm theo nội dung file trước khi làm: `--deterministic`,
+`--paired-ref`, `registerBloomWarm` và export `createLutDriver` đều có.
+Không sửa runtime; chữ ký `registerWarm` / `createLutDriver` giữ nguyên.
+`js/main.js`, `js/post.js`, `js/graphics_settings.js`, toàn bộ Activities và
+Board host API v1 nằm ngoài patch. Test framecap giữ nguyên byte, gồm stub
+`window` riêng đã có trong snapshot gộp.
+
+### Probe và giới hạn đo
+
+- Lỗi `shopSignAtlas.stats()` đã được sửa trong snapshot được cấp: cả idle
+  sampler, residency helper và probe legacy đều đọc `.stats` dạng object;
+  `horizonCity.stats()` vẫn là hàm. Test API-shape hiện có đạt, không sửa
+  sản phẩm hay dựng một bản sửa runtime mới.
+- Thêm các tuỳ chọn QA `--boot-timeout-ms`, `--render-timeout-ms`,
+  `--wall-timeout-ms`; giữ `--idle-timeout-ms`. Giới hạn phải là số dương hữu
+  hạn và được ghi vào `summary.json`. Ngân sách lượt này: boot **1800 s**,
+  idle mỗi pose **600 s**, rendered-event **180 s**, wall tối đa **7200 s**.
+- Sửa lỗi QA của `--drive-only`: trước đó core bỏ qua `smoke()` nhưng vẫn
+  đọc `S.caps.auto` khi tổng hợp, khiến một drive hoàn tất có thể chết vì
+  thiếu dữ liệu smoke. Chế độ này chỉ kiểm drive/late; không nhận vơ kết quả
+  FXAA, LUT colour hay dynres pin. Các bước đó được giao XH0 trên máy thật.
+- Chromium 156 / SwiftShader, viewport 640×360, DPR1, service worker bị chặn,
+  chỉ một browser mỗi lúc. Ghi cả tier thực và GPU. Không suy hiệu năng từ
+  thời gian trong hộp. Hai chế độ dùng cùng asset root `/work/repo`, quality
+  lite, seed, Date pin, reduced motion, URL timefreeze/perfstatic, khoá pose,
+  provider clock đơn điệu và readiness theo residency thực.
+- Off bỏ hẳn `gfx2`; core dùng `gfx2=core,grade` theo driver deterministic
+  hiện có, không kéo các gói XB. Late là hiệu tập `cacheKey` sau drive so
+  với Start, cùng định nghĩa của báo cáo gốc; không phải mọi compile event
+  hay hiệu của hai số lượng cache. Snapshot idle được giữ riêng.
+
+### Lệnh tái lập
+
+Chạy tuần tự; giữ toàn bộ summary và dictionary nguồn, kể cả phiên trượt:
+
+```sh
+node --import ./tests/net/register.mjs --test tests/gfx_x0dfu_*.test.mjs tests/gfx_framecap.test.mjs tests/gfx_finalpass.test.mjs
+node tools/qa/gfx/x0d_check.mjs --deterministic --drive-only --mode off --tier 1 --paired-ref 0d75492bc9e2cc4dd12962e18e5ab65e62159a0b --boot-timeout-ms 1800000 --idle-timeout-ms 600000 --render-timeout-ms 180000 --wall-timeout-ms 7200000 --name x0dfufu-off-t1 --out /work/evidence/x0dfufu/off-t1
+node tools/qa/gfx/x0d_check.mjs --deterministic --drive-only --mode on --tier 1 --boot-timeout-ms 1800000 --idle-timeout-ms 600000 --render-timeout-ms 180000 --wall-timeout-ms 7200000 --name x0dfufu-core-t1 --out /work/evidence/x0dfufu/core-t1
+node tools/qa/gfx/x0d_check.mjs --deterministic --drive-only --mode on --tier 3 --boot-timeout-ms 1800000 --idle-timeout-ms 600000 --render-timeout-ms 180000 --wall-timeout-ms 7200000 --name x0dfufu-core-t3 --out /work/evidence/x0dfufu/core-t3
+node tools/qa/gfx/x0d_check.mjs --deterministic --drive-only --mode off --tier 3 --paired-ref 0d75492bc9e2cc4dd12962e18e5ab65e62159a0b --paired-first cam_high_lake --paired-limit 1 --boot-timeout-ms 1800000 --idle-timeout-ms 600000 --render-timeout-ms 180000 --wall-timeout-ms 7200000 --name x0dfufu-off-t3 --out /work/evidence/x0dfufu/off-t3
+node tools/qa/gfx/x0d_check.mjs --deterministic --drive-only --mode on --tier 3 --idle-timeout-ms 1200000 --boot-timeout-ms 1800000 --render-timeout-ms 180000 --wall-timeout-ms 4800000 --name x0dfufu-core-t3-retry --out /work/evidence/x0dfufu/core-t3-retry
+```
+
+### Kết quả QA cuối lượt và gate
+
+Bộ test yêu cầu sau các thay đổi: **22/22 pass, 0 fail, 0 skip**,
+`tests-final.tap` dưới `/work/evidence/x0dfufu/`. `tests/gfx_framecap.test.mjs`
+giữ nguyên byte và vẫn chạy với `--import ./tests/net/register.mjs`.
+
+| Session | Tier/GPU | Drive | Start → idle → drive programs | Late từ Start | Late từ idle | Kết quả |
+|---|---|---:|---:|---:|---:|---|
+| off T1 | T1 / SwiftShader | 8/8 | 80 → 88 → 92 | **12** | 7 | drive hoàn tất |
+| core T1 | T1 / SwiftShader | 8/8 | 143 → 148 → 161 | **18** | 15 | drive hoàn tất |
+| core T3 | T3 / SwiftShader | 2/8 | 197 → 197 → 209 (partial) | — | — | idle timeout tại view 3 |
+| off T3 | T3 / SwiftShader | 2/8 | 174 → 178 → 191 (partial) | — | — | idle timeout tại view 3 |
+| core T3 retry | T3 / SwiftShader | 4/8 | partial | — | — | dừng sau partial view 5 |
+
+T1 là cặp duy nhất có hai drive đầy đủ: core có **18 late** so với off
+**12**, vì vậy điều kiện `late(core) <= late(off)` **không đạt ở T1**. Các
+key partial của T3 không được dùng để tạo số late hợp lệ. Exact cacheKey và
+source SHA của đủ 30 key T1 nằm trong `complete-late.json.gz` và
+`complete-late-table.md` dưới `/work/evidence/x0dfufu/`; các file
+`programs-start.json.gz`, `programs-idle.json.gz`, `programs-drive.json.gz`
+giữ source dictionary theo từng session.
+
+Tên family và cacheKey SHA-256 prefix của từng key T1:
+
+```text
+off-t1: basic c009a3b0392c, basic e17bec7f3bf7, basic 84192723fcb4,
+lambert.horizon-terrain-v1 e4e3a8f989aa, lm_sign 61b98d6c06a4,
+lambert.horizon-buildings-v1 af7698641c96,
+landuse_ground b5b1de9e42e0, lm_bronze 7cc5399312c3,
+lm_museum_zinc 29f2c647980b, physical.fish-fx-v1 5ad602341adb,
+physical c938cd57573b, sprite 9c81ce0729db.
+core-t1: 7 ce5b15c8f4ef, basic 98b13233f718, basic 8151edf45461,
+basic e0c3226214fd, basic bf9d0f83a60a, basic b63945f55a5e,
+basic c009a3b0392c, lambert 434f30b2c1e8,
+lambert.hp_props_aframe_v1 1dbaf2e4bc11, lm_sign 3fe52bbf8f8b,
+lambert.horizon-buildings-v1 9aac01280cb0, qh_wood 1fe046d84773,
+green.hp_green_v2128 ea1a38560bbd, lm_bronze 4080839d6b67,
+lm_museum_zinc 26a9c0abcea1, physical.fish-fx-v1 5ad602341adb,
+physical c938cd57573b, sprite 9c81ce0729db.
+```
+
+The count comparison is a measured failure, not a timing-based pass. It also
+shows that the registered X0d bloom materials were not among the named late
+programs in the completed core T1 run; `warmNoOwnedLate` is recorded in its
+summary. The incomplete T3 sessions consistently reached a state where
+`shopSignAtlas.stats` had `pending:1`, `required:110`, and resident values
+below 110. The 600 s pose deadline was therefore reached without a stable
+provider boundary. The core T3 retry used 1,200 s and advanced to 4/8 before
+it was stopped; it still had an incomplete view boundary. These are retained
+as bounded failures, never as zero late counts.
+
+The off T1 post lane recorded **17/30** matched pairs before its owned browser
+was stopped to prioritize all four tier/mode drives. Every recorded pair had
+zero A/B pixel differences, zero A/A differences, and identical used shader
+sets. Off T3 recorded one `cam_high_lake` pair before its incomplete drive was
+stopped; it also had zero A/B pixels, zero A/A pixels, and identical programs.
+Neither partial lane is presented as a complete 30-pair post gate.
+
+The supplied post snapshot is the checked-out base at
+`0d75492bc9e2cc4dd12962e18e5ab65e62159a0b`; `js/post.js` is byte-identical
+and has SHA-256 `8a5b32df6f5591422acbf864696bd7ec33027c89bb3156696d497a7362d19484`
+on both sides. The protected `main.js`, `graphics_settings.js`, `warmup.js`,
+`lut.js` and framecap test are also byte-identical; see
+`base-source-audit.json`.
+
+### Baseline và phân loại sai khác lịch sử
+
+`base-source-audit.json` xác nhận `main.js`, `post.js`, `graphics_settings.js`,
+`warmup.js`, `lut.js` và test framecap giống hệt snapshot được cấp. So post
+cùng trạng thái qua `--paired-ref` là kiểm tra đường post hiện tại với snapshot
+này; không phục dựng checkout trước X0d. Các ref lịch sử `0097e72`, `fb94130`,
+`163135f` không tồn tại (`git cat-file -e`), và attachment chỉ có primer,
+XD6 spec/look/manifest; không có ảnh/source dictionaries cũ.
+
+| Sai khác cũ | Phân loại có thể chứng minh trong lượt này |
+|---|---|
+| T1 23/30, T3 16/30 view giống | Chưa phân loại được từng view: thiếu RGBA/pose/clock gốc và baseline lịch sử. Không được chuyển thành PASS hay gán tất cả cho bất định. |
+| Sáu variant `lm_sign`, `lm_tileFR`, hai `lm_cutout`, `lm_glass`, `lm_museum_zinc` | Có cơ chế bất đồng bộ đo trực tiếp: off T1 Start→idle lần này thêm `lm_sign`, `lm_museum_zinc` cùng các key khác sau đủ 14 landmark. Thiếu source/key gốc nên chưa ánh xạ cả sáu hay loại trừ lỗi thật cho từng variant. |
+| `cam_high_lake` 189.881 px | Chưa tái hiện/phân loại được delta lịch sử. Post-pair cùng pose là control riêng; ngay cả khi bằng nhau cũng không chứng minh camera/time/streaming của hai boot cũ giống nhau. |
+
+Các rủi ro clock, gió và atlas đã quan sát ở X0dFU được giữ nguyên ở phần lịch
+sử phía trên. Chúng là nguyên nhân đã chứng minh cho các negative-control cụ
+thể, không phải lời giải suy đoán cho mọi sai khác cũ.
+
+### Bàn giao XH0
+
+Không chạy ảnh GPU thật, so màu 24 view T3 hay đo dynres pin trong hộp.
+Lệnh host giữ lane GPU thật, đầy đủ asset và gpulock:
+
+```sh
+node tools/qa/gfx/x0d_check.mjs --gpu --deterministic --mode off --tier 3 --name xh0-off-t3 --out <off-output>
+node tools/qa/gfx/x0d_check.mjs --gpu --deterministic --mode on --tier 3 --name xh0-on-t3 --out <on-output>
+node tools/qa/gfx/x0d_compare.mjs --a <off-output> --b <on-output> --kind t3 --out <colour-output.json>
+```
+
+Đòi `hardwareProof=true`, 24/24 view daytime mean ΔE≤0,5 / p95≤1,5,
+raw RGBA và A/A, chương trình nguồn, asset pin, pin `.6` CPU API duration và
+số realloc/dispose. Identity lịch sử vẫn cần checkout/evidence gốc bị thiếu.
+
+STATUS: PARTIAL
