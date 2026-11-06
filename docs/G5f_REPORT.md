@@ -221,4 +221,44 @@ node tools/qa/gpulock.mjs run -- node tools/qa/g5f_shots.mjs --launcher local --
 
 G5b/I1 handoff: provide `l.warm = #FFD9A0` for headlights. The current fallback remains `v.lamp_head = #F2F0E6`; this task does not change that token, the builders or the master eye SVG.
 
-STATUS: PARTIAL — G5fFU box QA PASS (both shooter paths exit0/pass=true, focused17/17, water BFS5/5); the original F2 favicon rerun gap is closed. Stock diag on merged noibo, real-GPU review and I1 integration remain host-only gates; inherited upstream brand findings are unchanged.
+Historical G5fFU verdict: PARTIAL — G5fFU box QA PASS (both shooter paths exit0/pass=true, focused17/17, water BFS5/5); the original F2 favicon rerun gap is closed. Stock diag on merged noibo, real-GPU review and I1 integration remain host-only gates; inherited upstream brand findings are unchanged.
+
+**G5fFUFU — QA polish, 2026-11-06**
+
+BASE: `e441a2ad257ab61a18e0a6f82524dedeaeecb543`, the supplied private `main` snapshot. Primer read first. This follow-up changes only `tools/qa/g5f_shots.mjs`, this report and an append to KNOWLEDGE; the existing G5f tests are retained. Vehicle builders, public APIs, generated vehicle data and `assets/v2/d7/ferry_bow_eye.svg` remain unchanged.
+
+`display-15m` retains its original `city_bus-T3-night-display-15m.png` at800x450 and additionally writes `city_bus-T3-night-display-15m-2x.png` at1600x900. The second file rerenders the existing WebGL scene with renderer pixel ratio2; it does not enlarge the original bitmap. Camera position, target, distance15m and FOV40 are shared. Pixel ratio returns to1 in `finally`. The 2x file contains the canvas without the DOM caption; the original screenshot retains its caption. It is recorded as `detail2x` on the same case in `summary.json`/`measurements.json`, so the matrix remains19 views. `display15mPass` now also requires the native1600x900 output.
+
+The QA fixture replaces its flat sky with procedural vertical gradients (day `#8fb5d1` to `#dce9e7`, night `#080f1b` to `#354956`). Its bus yard adds white road paint: solid edges atX=-6/+2m, a dashed divider atX=-2m, width.12m, dash3m every6m. Paint sits.006m above the existing ground and uses one instanced mesh; the ferry retains water without road paint. Sky textures and paint resources are disposed by the fixture. These settings supersede the earlier flat-background QA defaults; the lighting presets remain hemisphere2/1.1, directional3/.12 and exposure1/1.2.
+
+Focused checks before and after: **17/17 pass, exit0, no failures/skips/TODO**. Syntax and whitespace checks exit0. Commands and raw results are retained under `/work/evidence/g5ffufu/` (`focused_before.tap/.exit`, `focused_after.tap/.exit`, `syntax.log/.exit`, `diff_check.log/.exit`). The earlier full client/server suites above remain historical; this QA polish runs only the relevant G5f checks.
+
+Clean browser verification:
+
+```sh
+node tools/qa/gpulock.mjs run -- node tools/qa/g5f_shots.mjs --launcher local --software --quality lite --out /work/evidence/g5ffufu/local_shots
+```
+
+**Exit0, pass=true, 19/19 views**, liveDiagPass=true, display15mPass=true; zero JS/shader/request errors and zero failed final GLB loads, final eye disposal count1. World tier1 and fixture renderer are SwiftShader (`ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)`), hardwareProof=false. Live subset:74 vehicles/10 walkers, sampled traffic violations0. Raw output: `local_shooter.log/.exit`, `local_run.json`, `local_shots/summary.json`, `local_shots/measurements.json`.
+
+Inspected the final contact sheet and native2x display image, together with the original800x450 image (byte-identical across both attempts). Route03 and “SÂN LẠCH TRAY” are easier to read with twice the native pixels. Both files retain distance15.000m/FOV40; PNG headers independently confirm800x450 and1600x900. Night bus road paint supplies visible perspective/lane boundaries, and the sky gradient is visible above the bus yard and ferry water. All19 cases record the gradient; only bus cases record road paint. Detailed checks/hashes: `artifact_validation.json`, `visual_review.md`, `protected_hashes.json`. The inherited atlas sampler is unchanged: mipmaps=true, minFilter1008, magFilter1006, anisotropy4. These are static CPU observations, not motion-shimmer/performance/GPU acceptance.
+
+The initial auto/box-helper attempt saved19 cases, including both display images, but its command session terminated with SIGTERM (reported exit143) before the contact sheet/final disposal/helper completion. Cause is not established; no PASS is claimed for that attempt. Its partial `shots/summary.json`, `shots/world/summary.json`, `shooter.log`, `shooter_run.json` and `interrupted_attempt.json` are retained. No node/Chromium descendants remained before the clean local rerun started; one Chrome ran at a time. The existing local launcher then completed without changing shooter code between attempts.
+
+Host checks requested again for the actual merged `noibo` checkout:
+
+| Command under gpulock | Result / limitation |
+|---|---|
+| Stock `tools/diag.mjs --port <static-port> --quality lite` | **host-only**: no merged `noibo` ref, host connection or physical GPU is available in the box. The live subset does not replace this command. |
+| `tools/waterbfs.mjs` | **host-only on merged noibo**. A supplemental box run on `e441a2a` exits0, all5 destinations reachable; this is not a host result. Raw `waterbfs.log/.exit`, debug image `waterbfs/water_debug.png`. |
+| `tools/qa/g5f_shots.mjs --launcher local --quality lite` | **host-only** for real-GPU images: neither `/dev/dri` nor `/dev/nvidia0` exists. Software captures do not close this gate. |
+
+Environment/ref evidence: `/work/evidence/g5ffufu/environment.json`, `git_refs.txt` and `host_only.json`. No host command is reported as completed from this box. On the host, serve the merged `noibo` checkout at a free loopback port, retain outputs, and run these original commands sequentially:
+
+```sh
+node tools/qa/gpulock.mjs run -- node tools/diag.mjs --port <static-port> --quality lite
+node tools/qa/gpulock.mjs run -- node tools/waterbfs.mjs
+node tools/qa/gpulock.mjs run -- node tools/qa/g5f_shots.mjs --launcher local --quality lite --out <host-evidence-directory>
+```
+
+STATUS: PARTIAL — G5fFUFU box QA PASS (native2x image with original retained, QA sky/road dressing, focused17/17, clean local shooter19/19, supplemental water BFS5/5). The three requested checks on merged noibo remain host-only.

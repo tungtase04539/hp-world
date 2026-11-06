@@ -96,6 +96,14 @@ async function fixtureMain() {
   const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(48,800/450,.03,250);
   const hemi=new THREE.HemisphereLight(0xc9e7ff,0x4c4941,2),sun=new THREE.DirectionalLight(0xffffff,3);sun.position.set(-8,15,10);
   scene.add(hemi,sun);let group=null,owned=[],body=null,overlay=null,ground=null,markers=[];
+  // Procedural stage dressing only; production sky, roads and lights are untouched.
+  const skies=[['#8fb5d1','#dce9e7'],['#080f1b','#354956']].map(([top,bottom])=>{
+    const image=document.createElement('canvas');image.width=2;image.height=256;
+    const ctx=image.getContext('2d'),gradient=ctx.createLinearGradient(0,0,0,256);
+    gradient.addColorStop(0,top);gradient.addColorStop(1,bottom);ctx.fillStyle=gradient;ctx.fillRect(0,0,2,256);
+    const texture=new THREE.CanvasTexture(image);texture.colorSpace=THREE.SRGBColorSpace;
+    texture.generateMipmaps=false;texture.minFilter=THREE.LinearFilter;return texture;
+  });
   const anchor=await loadBowEyeTexture({doc:document});let eyeDisposals=0;anchor.texture.addEventListener('dispose',()=>eyeDisposals++);
   function clear() {
     if(group)scene.remove(group);
@@ -108,7 +116,7 @@ async function fixtureMain() {
   async function view({kind='city_bus',profile='T1',night=false,view='exterior'}={}) {
     clear();KIT_U.uNight.value=night?1:0;
     renderer.toneMappingExposure=night?1.2:1;hemi.intensity=night?1.1:2;sun.intensity=night?.12:3;
-    scene.background=new THREE.Color(night?0x101c29:0xbdd7df);
+    scene.background=skies[night?1:0];
     const bus=kind==='city_bus',g=bus?buildBusGeometry({profile,route:'03',interior:true,doorsOpen:true}):buildFerryGeometry({profile});
     const r=g.userData.resources,count=view==='batch'?2:1;
     const mesh=new THREE.InstancedMesh(g,r.material,count);g.setAttribute('aOpt',new THREE.InstancedBufferAttribute(new Float32Array(count),1));
@@ -128,6 +136,14 @@ async function fixtureMain() {
       transparent:!bus,opacity:bus?1:.55,depthWrite:bus});
     ground=new THREE.Mesh(planeG,planeM);ground.rotation.x=-Math.PI/2;ground.position.y=bus?-.015:g.userData.waterlineY;
     group.add(ground);owned.push(()=>{planeG.dispose();planeM.dispose();});
+    if(bus) {
+      const paintG=new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),paintM=new THREE.MeshStandardMaterial({color:0xcfd3c4,roughness:1});
+      const lines=[[-6,0,150],[2,0,150]];
+      for(let z=-72;z<=72;z+=6)lines.push([-2,z,3]);
+      const paint=new THREE.InstancedMesh(paintG,paintM,lines.length);
+      lines.forEach(([x,z,length],i)=>paint.setMatrixAt(i,new THREE.Matrix4().makeScale(.12,1,length).setPosition(x,ground.position.y+.006,z)));
+      paint.instanceMatrix.needsUpdate=true;group.add(paint);owned.push(()=>{paint.dispose();paintG.dispose();paintM.dispose();});
+    }
     let pos=bus?[-13,6.5,15]:[-12,5.5,15],target=bus?[0,1.25,0]:[0,.9,0],fov=48;
     if(view==='window') {pos=g.userData.sockets.seatCamera.pos;target=g.userData.sockets.seatCamera.lookAt;fov=g.userData.sockets.seatCamera.fovDeg;}
     if(view==='aisle') {pos=[0,1.65,-3.9];target=[0,1.35,4.5];fov=66;}
@@ -164,12 +180,21 @@ async function fixtureMain() {
       displaySampling:bus?{generateMipmaps:overlay.texture.generateMipmaps,minFilter:overlay.texture.minFilter,
         mipmapFilter:overlay.texture.minFilter===THREE.LinearMipmapLinearFilter,magFilter:overlay.texture.magFilter,anisotropy:overlay.texture.anisotropy}:null,
       lighting:{hemisphere:hemi.intensity,directional:sun.intensity,exposure:renderer.toneMappingExposure},
+      yard:{sky:'gradient',roadMarkings:bus},
       pixelStats,camera:{position:camera.position.toArray(),target,fov,distanceM:camera.position.distanceTo(new THREE.Vector3(...target))},
       gpu:renderer.getContext().getParameter(renderer.getContext().RENDERER)};
   }
+  function capture2x() {
+    const previous=renderer.getPixelRatio();
+    try {
+      // Rerender the same scene/camera at native 2x resolution; never upscale the original PNG.
+      renderer.setPixelRatio(2);renderer.render(scene,camera);
+      return {width:canvas.width,height:canvas.height,pixelRatio:2,png:canvas.toDataURL('image/png').split(',')[1]};
+    } finally {renderer.setPixelRatio(previous);renderer.render(scene,camera);}
+  }
   const gl=renderer.getContext(),ext=gl.getExtension('WEBGL_debug_renderer_info');
-  window.g5f={ready:true,view,renderer:{unmasked:!!ext,renderer:ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER)},
-    dispose(){clear();scene.remove(group);anchor.release();renderer.dispose();return {eyeDisposals};}};
+  window.g5f={ready:true,view,capture2x,renderer:{unmasked:!!ext,renderer:ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER)},
+    dispose(){clear();scene.remove(group);scene.background=null;skies.forEach(texture=>texture.dispose());anchor.release();renderer.dispose();return {eyeDisposals};}};
 }
 const html='<!doctype html><html lang="vi"><meta charset="utf-8"><title>G5f transit fixture</title><link rel="icon" href="data:,">'+
   '<link rel="stylesheet" href="/css/ui3/fonts.css"><style>body{margin:0;background:#111;color:#efe8da;font:14px "Be Vietnam Pro",sans-serif}'+
@@ -258,7 +283,13 @@ try {
   const capture=async options=>{
     const record=await stage.evaluate(options=>window.g5f.view(options),options);
     const file=record.kind+'-'+record.profile+'-'+(record.night?'night':'day')+'-'+record.view+'.png';
-    await stage.screenshot({path:path.join(out,file),timeout:120000});cases.push({...record,file});save();
+    await stage.screenshot({path:path.join(out,file),timeout:120000});
+    if(record.view==='display-15m') {
+      const {png,...detail}=await stage.evaluate(()=>window.g5f.capture2x());
+      detail.file=file.replace(/\.png$/,'-2x.png');fs.writeFileSync(path.join(out,detail.file),Buffer.from(png,'base64'));
+      record.detail2x=detail;
+    }
+    cases.push({...record,file});save();
   };
   for(const profile of ['T1','T3'])for(const night of [false,true])for(const kind of ['city_bus','do_ben_binh']) {
     await capture({kind,profile,night,view:'exterior'});console.log('captured',kind,profile,night?'night':'day');
@@ -298,7 +329,8 @@ try {
     t.overlap<=.01*Math.max(1,t.vehicles)&&!t.wrongWay&&t.walkInBuilding<=.01*Math.max(1,t.walkers)&&t.walkOnRoad<=.03*Math.max(1,t.walkers)&&
     !t.outside&&!!s.bikes&&!!s.cars&&!!(s.walkers||n?.active)&&!(n&&(n.invalid.length||n.overCap));
   const display=cases.find(c=>c.view==='display-15m');
-  summary.display15mPass=!!display&&Math.abs(display.camera.distanceM-15)<1e-5&&display.displaySampling.generateMipmaps&&display.displaySampling.mipmapFilter;
+  summary.display15mPass=!!display&&Math.abs(display.camera.distanceM-15)<1e-5&&display.displaySampling.generateMipmaps&&display.displaySampling.mipmapFilter&&
+    display.detail2x?.pixelRatio===2&&display.detail2x.width===1600&&display.detail2x.height===900;
   summary.pass=summary.launcherPass&&summary.liveDiagPass&&summary.display15mPass&&!(summary.assetFetch?.failed.length)&&
     errors.length===0&&shaderErrors.length===0&&failedRequests.length===0&&cases.length===19&&
     cases.every(c=>c.bodyTriangles<=c.bodyBudget&&c.pixelStats.std>4&&c.pixelStats.colours>=16&&(c.eyeShared===null||c.eyeShared))&&summary.disposal.eyeDisposals===1;
