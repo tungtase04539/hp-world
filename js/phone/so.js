@@ -18,11 +18,18 @@ function nameAreas(host,service,lang){
    const name=typeof title==='string'?title:title?.[lang]??title?.vi;
    if(name)labels.set(row.zone,name);
   }
-  const area=id=>labels.get(id)??(lang==='en'?'Area ':'Khu ')+id.slice(1);
-  // The grid reserves 36px under the art: 20px title + 16px caption.
-  // Remove the old extra 5px rather than changing its virtual row height.
+  // Neutral zone name: never repeat a landmark title (it may still be locked).
+  const area=id=>{const name=labels.get(id);return name?(lang==='en'?'Near ':'Khu ')+name:(lang==='en'?'Area ':'Khu ')+id.slice(1);};
+  // The grid reserves 36px under the art (virtual row height stays): title
+  // 2px + 17px line, caption 17px line; two-line titles get 2+2*17px.
+  for(const title of host.querySelectorAll('.so16-entry strong')){
+   title.style.lineHeight='17px';title.style.marginTop='2px';title.style.minHeight='34px';
+  }
+  for(const title of host.querySelectorAll('.so16-entry:has(>small) strong,.so16-entry.so16-pending strong')){
+   title.style.minHeight='17px';
+  }
   for(const caption of host.querySelectorAll('.so16-entry small')){
-   caption.style.marginTop='0px';caption.style.paddingTop='0px';
+   caption.style.marginTop='0px';caption.style.paddingTop='0px';caption.style.lineHeight='17px';
   }
   for(const node of host.querySelectorAll('.so16-filters option,.so16-chip,.so16-entry small')){
    const raw=node.textContent,match=/^(?:Ở khu |In area )?(K[1-8])$/.exec(raw);
