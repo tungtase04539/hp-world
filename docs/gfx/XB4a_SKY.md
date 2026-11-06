@@ -68,6 +68,13 @@ the evening bridge starts at the calculated −8.6-degree crossing, night city
 activity follows the clock, and pre-dawn spans −12 to −2 degrees. IDs refer to
 the keys in the generated, deeply frozen `sky_data.js`.
 
+The binding calendar-sun gate against XD6's 42 design observations is elevation
+error ≤ 0.3° and **rounding-aware azimuth error ≤ 0.6°**. XD6 stores integer
+azimuths: even the builder's own fixed-declination formula can differ by
+0.498119° from a stored value. The 0.6° gate accounts for this rounding and the
+calendar declination approximation. It applies to every observation, with the
+original `tod.js` maths. `docs/XB4aFU_REPORT.md` records the measured maxima.
+
 `lightAt` returns shadow softness, bloom strength/threshold, fog multiplier, EV
 bias, an exposure multiplier and city lamp/window/shop weights. X0d `bakeLut`
 already applies `2^evBias`, so **`exposureMul` is one**. Keep the legacy auto-gain
@@ -115,12 +122,27 @@ clouds.info();
 clouds.dispose();
 ```
 
-All nine `XD6/cloud_<state>` rows must be present for `loadArray(rows, 'mask')`.
-The order is clear, cloudy, overcast, drizzle, showers, thunderstorm, fog, cold,
-humid. A missing row or load error selects a deterministic periodic fbm fallback
-and one informational message per instance; `info` exposes the reason. The
-fallback uses a periodic source grid, five octaves and the supplied seed. It is
-an implementation fallback, not an approved replacement for the authored art.
+Partial publication manifests are supported. `loadArray(rows, 'mask')` receives
+only published `XD6/cloud_<state>` rows, ordered clear, cloudy, overcast, drizzle,
+showers, thunderstorm, fog, cold, humid. Missing states retain deterministic
+periodic fbm layers. Before warm-up, `install.ready` reads the compact authored
+array once and merges it with the gaps into a nine-layer numeric array shared
+by the sky and CPU shadow mirror. A complete authored manifest retains its
+compressed GPU array. The injected texture system owns the decoded source;
+clouds own the merged array and shadow pair.
+
+`info().fallback` is `false` for all authored states, `{ states: [...] }` for
+partial publication, and `true` for all procedural states or an array load
+error. Every gap therefore remains truthy. One informational message per
+instance describes gaps; `loadError` retains decoder failures. The fallback
+uses the supplied seed and does not confer publication approval on source art.
+Its five periodic fbm octaves start at 160 cells per tile. A deterministic
+256-bin mid-rank histogram normalisation spreads raw values across coverage
+thresholds. The fallback C8 gate uses the same 512-square, 600 m top-down frame
+as the probe: at least five four-connected patches of at least four pixels on
+T3/T2, at least two eye-level shadow edges, and mean cross-fade step at most
+0.05 per second. `--fallback-only` forces just the cloud sources procedural;
+the probe still checks published puddle decoding in step 7.
 
 Use a **dedicated XD6 X0e texture system** with
 `xd6TextureBudget({profiles: BUDGET, rules})`. The helper clones the supplied
@@ -216,8 +238,15 @@ The low-sun correction is generated from the approved K07 JSON chips by
 inverting the builder's display transform. It adjusts scattering K by view
 height and sunward angle, with compact elevation support ending before the
 other reference keys. The away horizon stays unchanged. Uniform
-`gfx4a_lowSunEnabled=0` is an explicit legacy compatibility observer; the
-report distinguishes that parity from the default corrected K07 result.
+`gfx4a_lowSunEnabled=0` remains an explicit legacy compatibility observer.
+Probe identity uses the default `gfx4a_lowSunEnabled=1` at K05, C8, overcast,
+thunderstorm and K12, all outside the compact low-sun support. Each paired
+HPSky comparison must have mean ΔE ≤ 0.5 and p95 ≤ 1. Clouds and flash are
+disabled for this bare-sky observer and both domes share live legacy uniforms.
+K07 is reported separately as **intended design delta**, with ΔE mean/p95 for
+both with-fix and without-fix renders against HPSky. It is a design-chip
+comparison and does not enter the identity gate. C4_variant retains its
+composition and JS/GPU mirror observations.
 
 `skyColorJS` returns before tone mapping/encoding. With `chip:true` it evaluates
 the exact bare-model observer used by XD6, without disc, clouds, moon, stars,
@@ -242,8 +271,16 @@ node tools/qa/gfx/xb4a_probe.mjs --ktx2 /external/xd6 --out /external/probe
 The texture adapter accepts only indexed `_tile` cloud/puddle files. It converts
 all masks/FX to numeric Rec.709 luminance, uses X0e's single-layer mask packer,
 and verifies the unchanged mask gate. It writes FULL and LITE files, quality
-records, per-file encode durations and `xd6_rows.json`. It continues through
-both variants to preserve failure evidence. Any failed row is excluded from
+records, per-file encode durations and `xd6_rows.json`. Each variant tries the
+default first, then higher ETC1S efforts 3/4/5, effort 5 with box/tent/mitchell/
+kaiser/lanczos4 mip filters, then quality 240 at effort 5 with lanczos3. It stops
+at the first unchanged-verifier pass. The packer's numeric input is RGBA8 and
+default quality 255 is already maximal; no alternate bit-depth path is exposed.
+Only encoder settings vary; references, mask thresholds and X0e stay unchanged.
+`encodingChoices` records each file's selected settings, hash and publication
+status, including quarantine; `*.attempts.json` retains every trial. If none
+passes, the candidate with the highest worst-mip PSNR is retained as evidence.
+It continues through both variants to preserve failure evidence. Any failed row is excluded from
 the manifest and its pair stays in `quarantine/`; the command exits nonzero.
 Never publish that directory. Two complete runs compare KTX2 and manifest
 bytes; duration logs are deliberately separate from deterministic outputs.
@@ -259,6 +296,13 @@ Eye-level shadow checks inspect all ground rows in four fixed cardinal views,
 ignore transparent background, and retain row counts in JSON.
 The JS/GPU observer checks both cloud settings under normal weather and flash
 uniforms at zenith and the two horizon directions.
+Probe step 7 verifies the published cloud subset's predicted format, selected
+dimensions, mip count and authored layer count, then verifies the merged array
+at the profile resolution with all nine runtime states. Missing states stay
+explicit in `fallbackStates`; a gap is never counted as an authored layer.
+Puddles still require all three verified rows. The follow-up report records
+both the verified-manifest run across five profiles and separate fallback-only
+T3/T2 runs.
 `?cost=1` exposes `window.xb4aCost.draw(variant)` for XH1, with `baseline`,
 `sky-clear`, `sky-cloudy`, `cloud-shadow` and `combined` variants; software evidence
 contains no timing result. SwiftShader proves shader composition and paired

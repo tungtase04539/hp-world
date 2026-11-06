@@ -14,6 +14,27 @@ const hash=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
 const json=(object)=>JSON.stringify(object,(_key,v)=>v===Infinity?'Infinity':v,2)+'\n';
 async function atomic(file,bytes){await fs.mkdir(path.dirname(file),{recursive:true});const temporary=file+'.tmp';await fs.writeFile(temporary,bytes);await fs.rename(temporary,file);}
 
+// Only knobs already consumed by X0e's exported packer. Its input is RGBA8;
+// there is no higher-bit-depth mask path. Quality 255 is already the maximum.
+function encodingPlan(rules){
+  const p=rules.encoder,base={effort:p.etc1s.maskCompression??p.etc1s.compression,quality:p.etc1s.quality,mipFilter:p.mipFilter,bitDepth:8};
+  return [base,...[3,4,5].filter(e=>e>base.effort).map(effort=>({...base,effort})),...['box','tent','mitchell','kaiser','lanczos4'].filter(f=>f!==base.mipFilter).map(mipFilter=>({...base,effort:5,mipFilter})),{...base,effort:5,quality:240}];
+}
+async function encodeVariant(image,row,rules,out,variant){
+  const attempts=[];let chosen,chosenBytes,best=-Infinity;
+  for(const encoding of encodingPlan(rules)){
+    const candidate=structuredClone(rules);candidate.encoder.etc1s.maskCompression=encoding.effort;candidate.encoder.etc1s.quality=encoding.quality;candidate.encoder.mipFilter=encoding.mipFilter;
+    const started=performance.now(),bytes=await encodeKtx2([image],'mask',candidate,{tiling:row.tiling}),encodeSeconds=(performance.now()-started)/1000;
+    // References, thresholds and decoder always come from the unchanged rules.
+    const verification=await verifyKtx2(bytes,image,'mask',rules),attempt={encoding,encodeSeconds,bytes:bytes.length,sha256:hash(bytes),verification};attempts.push(attempt);
+    const score=Math.min(...verification.metrics.map(m=>m.lumaPsnr));
+    if(verification.pass||score>best){chosen=attempt;chosenBytes=bytes;best=score;}
+    await atomic(path.join(out,`qc/xd6/${row.id}.${variant}.attempts.json`),json({attempts}));
+    if(verification.pass)break;
+  }
+  return {...chosen,bytes:chosenBytes,attempts};
+}
+
 export function selectSources(index,design){
   const items=index.items??index,rows=[];
   for(const item of items){
@@ -40,11 +61,11 @@ async function encodeSource({row,img,out,fullSize,liteSize}){
   const variants=[],payloads=[];
   for(const[variant,size,base]of[['full',fullSize,'assets'],['lite',liteSize,'assets_lite']]){
     const image=await resizeImage(source,size,size,true),relative=`${base}/gfx/tex/xd6/${row.id}.mask.ktx2`,reference=`processed/xd6/${row.id}.mask.${variant}.png`;
-    await writeImage(image,path.join(out,reference));const started=performance.now(),bytes=await encodeKtx2([image],'mask',rules,{tiling:row.tiling}),encodeSeconds=(performance.now()-started)/1000;
-    const verification=await verifyKtx2(bytes,image,'mask',rules);
+    await writeImage(image,path.join(out,reference));const encoded=await encodeVariant(image,row,rules,out,variant),bytes=encoded.bytes;
+    const {verification,encoding,attempts,encodeSeconds}=encoded;
     await atomic(path.join(out,`qc/xd6/${row.id}.${variant}.json`),json(verification));
     const quarantine=`quarantine/xd6/${row.id}.${variant}.mask.ktx2`;
-    await atomic(path.join(out,quarantine),bytes);payloads.push(bytes);variants.push({variant,path:relative,quarantine,bytes:bytes.length,sha256:hash(bytes),encodeSeconds,reference,verification});
+    await atomic(path.join(out,quarantine),bytes);payloads.push(bytes);variants.push({variant,path:relative,quarantine,bytes:bytes.length,sha256:hash(bytes),encodeSeconds,reference,verification,encoding,attempts});
   }
   const verified=variants.every(v=>v.verification.pass);
   if(verified){for(let i=0;i<variants.length;i++){await atomic(path.join(out,variants[i].path),payloads[i]);await fs.rm(path.join(out,variants[i].quarantine),{force:true});delete variants[i].quarantine;}}
@@ -66,7 +87,7 @@ export async function convertTextures({design,img,out,only=[],jobs=2,fullSize=10
   if(only.length){for(const id of only)if(!selected.some(r=>r.id===id||r.uid===id))throw Error('Unknown --only texture: '+id);selected=selected.filter(r=>only.includes(r.id)||only.includes(r.uid));}
   if(!selected.length)throw Error('No XD6 textures selected');
   const results=[],errors=[],header={version:1,rulesHash:hash(rulesBytes),encoder:{tag:'v1_50_0_2',sha256:hash(encoderBytes)}};
-  const manifest=()=>{const ordered=selected.map(r=>results.find(x=>x.id===r.id&&x.verified)).filter(Boolean);return {...header,files:ordered.flatMap(r=>r.variants.map(({path,bytes,sha256})=>({path,bytes,sha256}))),rows:ordered.map(r=>r.row)};};
+  const manifest=()=>{const finished=selected.map(r=>results.find(x=>x.id===r.id)).filter(Boolean),ordered=finished.filter(r=>r.verified);return {...header,files:ordered.flatMap(r=>r.variants.map(({path,bytes,sha256})=>({path,bytes,sha256}))),rows:ordered.map(r=>r.row),encodingChoices:finished.flatMap(r=>r.variants.map(v=>({id:r.id,variant:v.variant,verified:r.verified,path:v.quarantine??v.path,encoding:v.encoding,sha256:v.sha256})))};};
   // Serialize writes while workers encode independently. A finished verified row
   // is immediately useful to the probe even if the remaining run is interrupted.
   let writes=Promise.resolve(),next=0;

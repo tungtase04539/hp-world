@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { ShaderLib, MeshLambertMaterial, MeshPhongMaterial, MeshStandardMaterial, MeshPhysicalMaterial, MeshBasicMaterial, MeshDepthMaterial, MeshDistanceMaterial, ShaderMaterial, RawShaderMaterial } from 'three';
 import { createClouds, coverageMask, windAt } from '../js/gfx/sky/clouds.js';
 import { createCloudShadow } from '../js/gfx/sky/cloud_shadow.js';
+import { sunDirectionAt } from '../js/gfx/sky/tod.js';
 const close=(a,b,e=1e-8)=>assert.ok(Math.abs(a-b)<=e,`${a} vs ${b}`);
 const frame=(state,extra={})=>({dt:0,gameDt:0,weather:{state,season:'autumn',wind:.2,...extra}});
 
@@ -26,6 +27,40 @@ test('XB4a complete manifests use X0e loadArray in STATES order; incomplete ones
   let selected;const texture={image:{width:256,height:256,depth:9},dispose(){}};const textures={loadArray:async(rows,map)=>{selected={uids:rows.map(r=>r.uid),map};return texture;}};
   const states=['clear','cloudy','overcast','drizzle','showers','thunderstorm','fog','cold','humid'];const rows=states.toReversed().map(s=>({uid:'XD6/cloud_'+s,maps:{mask:{full:'a',lite:'b'}}}));
   const c=createClouds({profile:'T0',textures,texManifest:{rows},seed:1});await c.ready;assert.deepEqual(selected,{uids:states.map(s=>'XD6/cloud_'+s),map:'mask'});assert.equal(c.info().fallback,false);c.dispose();
+});
+test('XB4aFU five authored states keep their layers beside four deterministic fallback states',async()=>{
+  const states=['clear','cloudy','overcast','drizzle','showers','thunderstorm','fog','cold','humid'],authored=['clear','overcast','drizzle','fog','humid'],missing=states.filter(s=>!authored.includes(s));
+  let selected;const texture={image:{width:256,height:256,depth:5}},textures={loadArray:async(rows,map)=>{selected={uids:rows.map(r=>r.uid),map};return texture;}};
+  const rows=authored.toReversed().map(s=>({uid:'XD6/cloud_'+s,maps:{mask:{full:'f',lite:'l'}}})),c=createClouds({profile:'T0',textures,texManifest:{rows},seed:19}),reference=createClouds({profile:'T0',seed:19});
+  try{
+    await c.ready;assert.deepEqual(selected,{uids:authored.map(s=>'XD6/cloud_'+s),map:'mask'});assert.deepEqual(c.info().fallback,{states:missing});assert.equal(c.info().cpuReady,false);
+    const layers=authored.map((s,i)=>new Uint8Array(256*256).fill(30+i*40));c.setDecodedLayers(layers,256,256);
+    const merged=c.uniforms.gfx4a_cloudArray.value;assert.equal(merged.image.depth,9);assert.equal(c.info().cpuReady,true);
+    for(const [i,state]of states.entries())for(const [u,v]of [[.371,.721],[.013,.887]]){
+      const a=authored.indexOf(state),expected=a<0?reference.raw(u,v,i):(30+a*40)/255;close(c.raw(u,v,i),expected);if(a>=0)assert.equal(merged.image.data[i*256*256],30+a*40);
+    }
+    c.update(frame('cloudy',{from:'clear',transitionStart:0,transitionEnd:60000,now:30000}));const pair=c.samplePair(.371,.721);close(pair.mask,(pair.a+pair.b)/2);close(pair.a,coverageMask(30/255,.15,.12));
+    assert.deepEqual(c.info().fallback,{states:missing});
+  }finally{c.dispose();reference.dispose();}
+});
+test('XB4aFU a failed partial array load retains all deterministic fallback layers',async()=>{
+  const rows=[{uid:'XD6/cloud_clear',maps:{mask:{full:'f',lite:'l'}}}],c=createClouds({profile:'T0',texManifest:{rows},textures:{loadArray:async()=>{throw Error('decode failed');}}});
+  try{await c.ready;assert.equal(c.info().fallback,true);assert.equal(c.info().loadError,'decode failed');assert.equal(c.info().cpuReady,true);assert.ok(Number.isFinite(c.samplePair(.2,.3).mask));}finally{c.dispose();}
+});
+test('XB4aFU fallback C8 has at least five connected patches in the 600m T3/T2 probe grid',()=>{
+  const size=512,sun=sunDirectionAt(15.5,278);
+  for(const profile of ['T3','T2'])for(const seed of [0x58423441,19]){
+    const c=createClouds({profile,seed});try{
+      c.update(frame('cloudy'));const shadow=createCloudShadow({clouds:c,profile});shadow.update({sunDir:sun});const p=c.uniforms.gfx4a_cloudProjection.value,lod=shadow.uniforms.gfx4a_shadowLod.value,mask=new Uint8Array(size*size),seen=new Uint8Array(size*size),queue=new Int32Array(size*size);
+      for(let y=0;y<size;y++)for(let x=0;x<size;x++){const wx=-300+(x+.5)/size*600,wz=300-(y+.5)/size*600;mask[y*size+x]=c.samplePair((wx+sun[0]/sun[1]*p.x)/p.y,(wz+sun[2]/sun[1]*p.x)/p.y,lod).mask>=.5?1:0;}
+      let count=0;for(let start=0;start<mask.length;start++){
+        if(seen[start]||!mask[start])continue;let front=0,back=1;seen[start]=1;queue[0]=start;
+        while(front<back){const at=queue[front++],x=at%size,y=Math.floor(at/size);for(const next of [x?at-1:-1,x<size-1?at+1:-1,y?at-size:-1,y<size-1?at+size:-1])if(next>=0&&!seen[next]&&mask[next]){seen[next]=1;queue[back++]=next;}}
+        if(back>=4)count++;
+      }
+      assert.ok(count>=5,`${profile}, seed=${seed}: ${count} patches (minimum area 4 pixels)`);
+    }finally{c.dispose();}
+  }
 });
 test('XB4a shadow sample projects world xz and matches its mip-sampled CPU mask',()=>{
   const c=createClouds({profile:'T0',seed:7});c.update(frame('cloudy'));const sh=createCloudShadow({clouds:c,profile:'T0'}),sun={x:.3,y:.8,z:.4};sh.update({sunDir:sun});

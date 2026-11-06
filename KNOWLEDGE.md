@@ -12537,3 +12537,18 @@ Residency toàn 44056 core, 39 standard/d13 + 8 golden; capacity maximum từng 
 - Hợp đồng collectibles ở `js/shared/v2/collectibles/`: generator chỉ đọc ba JSON authored, sinh 10 feat/14 model/30 rare cùng unlock nguyên vẹn, đóng băng sâu; `--check` không ghi. Catalog362, quota diều18 và tổng281 giữ nguyên; sáu model dkx không tính tiến độ. r18 thuộc s_n63_ha, rare có nguồn24side/4job/1event/1so; không đặt policy nhận mới.
 - `collectibleProof(id,{lane:'server'})` chỉ trả kind flight_feat/find; solo cần atMs safe integer>=0 và thêm serverConfirmed:true. Alias/model/hoa/mission và options sai trả invalid_collectible_proof. Đây là định dạng bằng chứng đã được producer xác minh, không phải bằng chứng từ client/bus.
 - Hai fact v2.kite.feat/v2.rare.found là thông tin sau commit, push=null; 23 row cũ và push/protocol giữ nguyên. KF1b/KF1c khóa accounts trước, receipt unique account+entry rồi G16 confirm cùng q; sau commit gọi G16 afterCommit trước fact. Thiếu so giữ so_pending để reconcile, không phát lại fact đã phát; không consumer confirm/pay/grant. Solo dùng active G16 backend trong tx G20 đồng bộ, không bus; Q7 online vẫn seen_unconfirmed. Chi tiết và kết quả kiểm: docs/KF1a_REPORT.md, /work/evidence/kf1a/.
+
+## XB4aFU (2026-11-06)
+
+- Manifest XD6 PARTIAL tải subset authored theo STATES, đọc compact array một lần trong install.ready rồi ghép lớp fallback còn thiếu trước warm. info().fallback=false / {states:[…]} / true lần lượt là đủ authored / thiếu lớp / toàn fallback; luôn truthy khi có gap. Texture system giữ quyền sở hữu compressed source; clouds giữ merged array/pair. Không đổi chữ ký API.
+- xd6_tex thử cấu hình packer X0e đã có, dừng tại lần đầu đạt mask34dB L0/L2; encodingChoices trong xd6_rows.json lưu lựa chọn từng variant kể cả quarantine. Không đổi verifier/rules/reference, không có đường mask bit-depth khác RGBA8.
+
+- Fallback fbm chuẩn hóa histogram mid-rank 256 bin, tần số gốc 160 cell/tile (cloudy ~38m). Node test đếm component 4-neighbour/ít nhất 4 pixel trên đúng 512²/600 m C8; T3/T2, seed probe và seed 19 đều đạt≥5. Probe --fallback-only chỉ bỏ cloud rows, vẫn giữ puddle decode; phải kiểm cạnh bóng/crossfade bằng SwiftShader, không suy perf/màu thiết bị.
+
+- Identity probe mặc định gfx4a_lowSunEnabled=1 chỉ chấm K05/C8/overcast/thunderstorm/K12 (ngoài support); meanΔE≤0,5/p95≤1. K07 tách intended design delta, lưu with-fix/without-fix đối chiếu HPSky, không đổi cờ tương thích. Test compact support và skyColorJS chip tại K05 so legacy vốn đã xanh trước sửa probe.
+
+- Gate mặt trời XB4aFU có hiệu lực: elevation≤0,3°, azimuth làm tròn≤0,6° cho 42 quan sát XD6. Sai số builder đối với azimuth nguyên có thể 0,498119°; giữ nguyên toàn bộ toán tod.js. Bảng số đo nằm trong docs/XB4aFU_REPORT.md.
+
+- Kết quả XB4aFU: focused 29/29 trong 17,130 s; whole root suite snapshot 2297/2182 pass/9 fail/105 skip/1 todo → final 2301/2186/9/105/1, không lỗi mới, không đổi trạng thái theo tên. Waterbfs 5/5; 25/25 export regex/chữ ký giữ nguyên.
+- Encode 113 lần/32 variant vẫn 9 variant dưới gate34 dB L0/L2; publication 11 row/22 file, 5 cloud authored và 4 cloud fallback. Probe verified T3/T2/T2M/T1/T0 và fallback-only T3/T2 đều đạt bước3–7, 0 lỗi và 0 program mới sau warm. Fallback C8 có7patch, eye S/E/N/W10/6/8/8; mean crossfade max0,024446/s. SwiftShader chỉ kiểm chức năng/observer consistency.
+- Trạng thái PARTIAL vì5cặp row (4 cloud + fx_lightning_bolts) còn quarantine. Report docs/XB4aFU_REPORT.md; bằng chứng /work/evidence/xb4afu/. Chưa publish/repin/tích hợp game.

@@ -8,9 +8,9 @@
 import * as THREE from 'three';
 import { installSky2 } from '/js/gfx/sky/index.js';
 import { sunDirectionAt, weatherLight } from '/js/gfx/sky/tod.js';
-import { skyColorJS } from '/js/gfx/sky/sky2.js';
+import { skyColorJS, lowSunDesat } from '/js/gfx/sky/sky2.js';
 import { xd6TextureBudget } from '/js/gfx/sky/clouds.js';
-import { sunIrradiance, sunDirection } from '/js/skymodel.js';
+import { sunIrradiance, sunDirection, elevDeg } from '/js/skymodel.js';
 import { createMaterialLibrary } from '/js/gfx/materials/library.js';
 import { registerWarm, warmAll } from '/js/gfx/warmup.js';
 import { createTextureSystem } from '/js/gfx/textures.js';
@@ -82,7 +82,7 @@ async function build(profile){
 }
 async function identityAndMirror(b){
   const {createDayNight}=await import('/js/daynight.js'),oldScene=new THREE.Scene(),old=createDayNight(oldScene,{}),legacy=old.skyDome.material,newScene=new THREE.Scene(),newMesh=new THREE.Mesh(b.install.sky2.mesh.geometry,b.install.sky2.mesh.material);newMesh.frustumCulled=false;newScene.add(newMesh,b.sun.clone(),b.hemi.clone());
-  const camera=new THREE.PerspectiveCamera(80,1,.1,100),identity=[],mirrors=[],u=b.install.sky2.uniforms;
+  const camera=new THREE.PerspectiveCamera(80,1,.1,100),identity=[],designDelta=[],identityIds=['K05','C8','overcast','thunderstorm','K12'],mirrors=[],u=b.install.sky2.uniforms;
   let directionScene,directionMaterial;
   if(query.has('debugdir')){directionMaterial=new THREE.ShaderMaterial({vertexShader:newMesh.material.vertexShader,fragmentShader:'varying vec3 vDir;void main(){gl_FragColor=vec4(normalize(vDir)*.5+.5,1.0);}',side:THREE.BackSide,depthTest:false,depthWrite:false});directionScene=new THREE.Scene();directionScene.add(new THREE.Mesh(newMesh.geometry,directionMaterial));}
   camera.lookAt(0,.3,-1);u.gfx4a_cloudEnabled.value=0;
@@ -91,10 +91,14 @@ async function identityAndMirror(b){
     // Shared live uniforms isolate the shader port, including seasonal directions.
     for(const[name,value]of Object.entries(u))if(legacy.uniforms[name]){const target=legacy.uniforms[name].value;if(target?.copy)target.copy(value.value);else legacy.uniforms[name].value=value.value;}
     legacy.uniforms.uCloud.value=0;legacy.uniforms.uOvercast.value=0;u.gfx4a_flash.value=0;u.gfx4a_skyMul.value=1;
-    renderer.render(oldScene,camera);const reference=renderer.domElement.toDataURL('image/png');
-    u.gfx4a_lowSunEnabled.value=0;renderer.render(newScene,camera);const compatibility=renderer.domElement.toDataURL('image/png');
-    u.gfx4a_lowSunEnabled.value=1;renderer.render(newScene,camera);const corrected=renderer.domElement.toDataURL('image/png');
-    identity.push({id:condition.id,hours:condition.hours,doy:condition.doy??278,reference,compatibility,corrected});
+    if(identityIds.includes(condition.id)||condition.id==='K07'){
+      renderer.render(oldScene,camera);const reference=renderer.domElement.toDataURL('image/png');
+      u.gfx4a_lowSunEnabled.value=1;renderer.render(newScene,camera);const corrected=renderer.domElement.toDataURL('image/png'),lowSunWeight=lowSunDesat(elevDeg(u.uSunDir.value.y));
+      if(condition.id==='K07'){
+        u.gfx4a_lowSunEnabled.value=0;renderer.render(newScene,camera);const withoutFix=renderer.domElement.toDataURL('image/png');u.gfx4a_lowSunEnabled.value=1;
+        designDelta.push({id:'K07',label:'intended design delta',hours:condition.hours,doy:condition.doy??278,reference,withFix:corrected,withoutFix,lowSunWeight});
+      }else identity.push({id:condition.id,hours:condition.hours,doy:condition.doy??278,reference,corrected,lowSunEnabled:1,lowSunWeight});
+    }
     b.set(condition); // Mirror normal weather/flash as well as the bare sky.
     const s=u.uSunDir.value.toArray(),directions={zenith:[0,1,0],horizonSun:[s[0],.05,s[2]],horizonAway:[-s[0],.05,-s[2]]};
     for(const[name,d]of Object.entries(directions))for(const cloudsEnabled of [false,true]){
@@ -108,7 +112,7 @@ async function identityAndMirror(b){
   }
   u.gfx4a_cloudEnabled.value=1;u.gfx4a_lowSunEnabled.value=1;oldScene.remove(old.skyDome);old.skyDome.geometry.dispose();legacy.dispose();oldScene.traverse(o=>o.shadow?.dispose?.());newScene.remove(newMesh);checkGL('identity and mirror');
   directionMaterial?.dispose();
-  return {identity,mirrors};
+  return {identity,designDelta,mirrors};
 }
 function maskScene(b){const scene=new THREE.Scene(),ground=new THREE.Mesh(b.ground.geometry,b.lambert);ground.rotation.copy(b.ground.rotation);scene.add(ground,b.sun.clone(),b.hemi.clone());const camera=new THREE.OrthographicCamera(-300,300,300,-300,.1,2000);camera.position.set(0,600,0);camera.up.set(0,0,-1);camera.lookAt(0,0,0);return {scene,camera};}
 async function shadowChecks(b){
@@ -124,7 +128,7 @@ async function shadowChecks(b){
   clouds.setMotionForQA(true);const start=clouds.info().offsetM;b.install.update({...conditionFrame(conditions[1]),gameDt:10});const after=rawRender(m.scene,m.camera,b.target),motion=displacement(before,after),end=clouds.info().offsetM;clouds.setMotionForQA(false);
   const staticProfile=clouds.info().static;motion.expectedMetres=Math.hypot(end[0]-start[0],end[1]-start[1]);motion.pass=staticProfile?motion.metres===0:motion.speedMs>=3&&motion.speedMs<=8&&Math.abs(motion.metres-motion.expectedMetres)<=2;
   sh.update({sunDir:{x:1,y:.02,z:0}});const horizon=rawRender(m.scene,m.camera,b.target);const horizonPass=mean(horizon)===0;sh.update({sunDir:sun});
-  sh.uniforms.gfx4a_shadowDebug.value=0;checkGL('cloud shadows');return {grid,meanDelta:error,meanDeltaBytes:error*255,mirrorPass:error<=3/255,eyeRow:{views:eyeRows,pass:eyeRows.some(r=>r.pass)},patches:{...patches,pass:patches.count>=5},motion,horizonPass,source:clouds.info().fallback?'procedural':'XD6 KTX2',images:[{id:'shadow_top',image:png(before)},...eyeImages,{id:'shadow_after10',image:png(after)}]};
+  sh.uniforms.gfx4a_shadowDebug.value=0;checkGL('cloud shadows');return {grid,meanDelta:error,meanDeltaBytes:error*255,mirrorPass:error<=3/255,eyeRow:{views:eyeRows,pass:eyeRows.some(r=>r.pass)},patches:{...patches,pass:patches.count>=5},motion,horizonPass,source:clouds.info().fallback===true?'procedural':clouds.info().fallback?'mixed XD6 KTX2 + procedural':'XD6 KTX2',images:[{id:'shadow_top',image:png(before)},...eyeImages,{id:'shadow_after10',image:png(after)}]};
 }
 async function crossfadeChecks(b){
   b.set(conditions[0]);const sh=b.install.cloudShadow,u=b.install.sky2.uniforms,m=maskScene(b),skyScene=new THREE.Scene(),mesh=new THREE.Mesh(b.install.sky2.mesh.geometry,b.install.sky2.envMaterial);mesh.frustumCulled=false;skyScene.add(mesh);const camera=new THREE.PerspectiveCamera(65,1,.1,100);camera.lookAt(0,1,-.2);
@@ -136,12 +140,15 @@ async function arrayChecks(b,profile){
   if(!b.textures)return {complete:false,reason:'no verified encoded rows',groups:[]};
   const groups=[],images=[],states=b.install.clouds.states;
   for(const[name,ids]of [['clouds',states.map(s=>'XD6/cloud_'+s)],['puddles',['road','paver','scatter'].map(s=>'XD6/puddle_mask_'+s)]]){
-    const rows=ids.map(id=>config.manifest.rows.find(r=>r.uid===id));if(rows.some(r=>!r)){groups.push({name,complete:false,missing:ids.filter((id,i)=>!rows[i])});continue;}
+    const selected=ids.map(id=>config.manifest.rows.find(r=>r.uid===id)),missing=ids.filter((id,i)=>!selected[i]),rows=selected.filter(Boolean),runtime=b.install.clouds.uniforms.gfx4a_cloudArray.value;
+    if(name==='puddles'&&missing.length){groups.push({name,complete:false,missing});continue;}
+    const merged=name==='clouds'?{w:runtime.image.width,h:runtime.image.height,layers:runtime.image.depth,expectedResolution:b.install.clouds.settings.resolution,pass:runtime.image.width===b.install.clouds.settings.resolution&&runtime.image.height===b.install.clouds.settings.resolution&&runtime.image.depth===9}:null;
+    if(!rows.length){groups.push({name,complete:true,authoredComplete:false,authoredLayers:0,fallbackStates:missing.map(id=>id.slice('XD6/cloud_'.length)),source:'procedural',merged,pass:merged?.pass===true});continue;}
     const array=await b.textures.loadArray(rows,'mask'),variant=pickVariant(profile,rows[0],textureBudget),format=predictFormat('mask',b.textures.info().caps),actual={format:array.format,w:array.image.width,h:array.image.height,levels:array.mipmaps.length,layers:array.image.depth},expected={format:format.format,w:variant.w,h:variant.h,levels:variant.levels,layers:rows.length},pass=Object.keys(expected).every(k=>expected[k]===actual[k]);
     const u=b.install.sky2.uniforms,previous=u.gfx4a_cloudArray.value,target=new THREE.WebGLRenderTarget(actual.w,actual.h,{depthBuffer:false});u.gfx4a_cloudArray.value=array;u.gfx4a_rawSize.value.set(actual.w,actual.h);
     try{for(let layer=0;layer<rows.length;layer++){u.gfx4a_rawLayer.value=layer;const data=rawRender(b.envScene,new THREE.PerspectiveCamera(90,1,1,100),target);images.push({id:rows[layer].uid,image:png(data,actual.w,actual.h)});}}
     finally{u.gfx4a_rawLayer.value=-1;u.gfx4a_cloudArray.value=previous;target.dispose();}
-    groups.push({name,complete:true,actual,expected,formatName:format.name,pass});
+    groups.push({name,complete:true,authoredComplete:missing.length===0,authoredLayers:rows.length,fallbackStates:missing.map(id=>id.slice('XD6/cloud_'.length)),actual,expected,formatName:format.name,merged,pass:pass&&(!merged||merged.pass)});
   }
   checkGL('decoded arrays');return {complete:groups.every(g=>g.complete),groups,images};
 }
