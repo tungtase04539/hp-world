@@ -14,10 +14,18 @@ const root=path.resolve(get('root',process.cwd())),assetRoot=path.resolve(get('a
 const mode=get('mode','off'),tier=get('tier','1'),phone=args.includes('--phone'),name=get('name',`${mode}-${phone?'phone':'t'+tier}`);
 const deterministic=args.includes('--deterministic'),driveOnly=args.includes('--drive-only');
 const pairedRef=get('paired-ref');
+const pairedFirst=get('paired-first');
+const pairedLimit=Number(get('paired-limit','30'));
 const hardware=args.includes('--gpu');
 const idleTimeoutMs=Number(get('idle-timeout-ms','180000'));
+const bootTimeoutMs=Number(get('boot-timeout-ms','900000'));
+const renderTimeoutMs=Number(get('render-timeout-ms','90000'));
+const wallTimeoutMs=Number(get('wall-timeout-ms',pairedRef?'3600000':'2100000'));
+for(const [key,value] of Object.entries({idleTimeoutMs,bootTimeoutMs,renderTimeoutMs,wallTimeoutMs}))if(!Number.isFinite(value)||value<=0)throw Error(`Invalid ${key}`);
 if(pairedRef&&mode!=='off')throw Error('--paired-ref requires --mode off');
 const out=path.resolve(get('out',`/work/evidence/x0d/${name}`)),views=JSON.parse(fs.readFileSync(new URL('../views_std.json',import.meta.url)));
+if(pairedFirst&&(!pairedRef||!views.some(view=>view.id===pairedFirst)))throw Error('--paired-first requires --paired-ref and a standard view ID');
+if(!Number.isInteger(pairedLimit)||pairedLimit<1||pairedLimit>views.length+6)throw Error('Invalid --paired-limit');
 if(!['off','on'].includes(mode)||!['1','3'].includes(tier))throw Error('Expected --mode off|on --tier 1|3');
 fs.mkdirSync(out,{recursive:true});
 const start=Date.now(),S={name,mode,root,head:execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim(),phone,tierRequested:tier,
@@ -25,6 +33,7 @@ const start=Date.now(),S={name,mode,root,head:execFileSync('git',['rev-parse','H
   pageErrors:[],consoleErrors:[],consoleWarnings:[],requestFailures:[],notFound:[],assetFallback:[],shots:[],pass:false};
 S.deterministic=deterministic;S.assetRoot=assetRoot;
 S.hardwareRequested=hardware;S.hardwareProof=false;
+S.driveOnly=driveOnly;S.limits={idleTimeoutMs,bootTimeoutMs,renderTimeoutMs,wallTimeoutMs};
 const save=()=>{S.wallSeconds=(Date.now()-start)/1000;fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify(S,null,2)+'\n');};
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 S.sourceHashes=Object.fromEntries(['js/main.js','js/post.js','js/graphics_settings.js','js/gfx/index.js','js/gfx/warmup.js','js/gfx/lut.js','js/gfx/microbench.js','tools/qa/gfx/x0d_check.mjs']
@@ -33,7 +42,7 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const mime={'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.mjs':'application/javascript; charset=utf-8','.json':'application/json',
   '.css':'text/css','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.svg':'image/svg+xml','.woff2':'font/woff2','.glb':'model/gltf-binary','.ogg':'audio/ogg','.mp3':'audio/mpeg','.gz':'application/gzip'};
 let browser,server,page,fullProgramsAtStart,releaseGpu;
-const watchdog=setTimeout(()=>{S.fatal=`Wall watchdog at ${S.phase}`;save();browser?.close().finally(()=>process.exit(3));},pairedRef?3600000:2100000);
+const watchdog=setTimeout(()=>{S.fatal=`Wall watchdog at ${S.phase}`;save();browser?.close().finally(()=>process.exit(3));},wallTimeoutMs);
 async function serve(){
   server=http.createServer((req,res)=>{
     const rel=decodeURIComponent(new URL(req.url,'http://local').pathname).replace(/^\/+/, '')||'index.html';
@@ -67,10 +76,10 @@ async function dumpPrograms(label){
   return all.map(({sources,...p})=>p);
 }
 async function frames(n=2){
-  await page.evaluate(n=>new Promise((resolve,reject)=>{
-    let count=0;const timer=setTimeout(()=>{stop();reject(Error(`No rendered event: ${count}/${n}; hidden=${document.hidden}; contextLost=${__hp.renderer.getContext().isContextLost()}`));},90000);
+  await page.evaluate(({n,timeoutMs})=>new Promise((resolve,reject)=>{
+    let count=0;const timer=setTimeout(()=>{stop();reject(Error(`No rendered event: ${count}/${n}; hidden=${document.hidden}; contextLost=${__hp.renderer.getContext().isContextLost()}`));},timeoutMs);
     const stop=__hp.hooks.on('rendered',()=>{if(++count>=n){stop();clearTimeout(timer);resolve();}});
-  }),n);
+  }),{n,timeoutMs:renderTimeoutMs});
 }
 async function pose(view,hours=10){
   await page.evaluate(({v,hours})=>{
@@ -98,7 +107,10 @@ async function offPairs(){
   S.pairedRef=execFileSync('git',['rev-parse',pairedRef],{cwd:root,encoding:'utf8'}).trim();S.pairs=[];save();
   await page.evaluate(async()=>{const [{createOffPair},base,device]=await Promise.all([import('/tools/qa/gfx/x0dfu_pair.mjs'),import('/__x0dfu_base_post.js'),import('/js/device.js')]);globalThis.__x0dfuPair=createOffPair(__hp,base,device);});
   try {
-    for(const [hour,selected] of [[10,views],[21,views.slice(0,6)]])for(const view of selected){
+    const dayViews=pairedFirst?[views.find(view=>view.id===pairedFirst),...views.filter(view=>view.id!==pairedFirst)]:views;
+    S.pairViewOrder=dayViews.map(view=>view.id);S.pairedLimit=pairedLimit;save();
+    pairs: for(const [hour,selected] of [[10,dayViews],[21,views.slice(0,6)]])for(const view of selected){
+      if(S.pairs.length>=pairedLimit)break pairs;
       await pose(view,hour);
       const pair=await page.evaluate(()=>__x0dfuPair.capture()),images={};
       for(const key of ['a','b','aa']){
@@ -174,18 +186,18 @@ try{
   if(mode==='on')params.set('gfx2',deterministic?'core,grade':'1');
   if(!phone)params.set('qaTier',tier);S.url=`${origin}/index.html?${params}`;S.phase='world';save();
   await page.goto(S.url,{waitUntil:'domcontentloaded',timeout:300000});
-  await page.waitForFunction(()=>!!window.__hp?.teleport,null,{timeout:900000,polling:1000});
-  S.gpu=await page.evaluate(()=>__hp.gpu);
+  await page.waitForFunction(()=>!!window.__hp?.teleport,null,{timeout:bootTimeoutMs,polling:1000});
+  Object.assign(S,await page.evaluate(()=>({gpu:__hp.gpu,tier:__hp.tier})));
   if(hardware&&!isHardwareGpu(S.gpu))throw Error(`Hardware lane rejected renderer: ${S.gpu}`);
   S.hardwareProof=hardware&&isHardwareGpu(S.gpu);
   S.boxOverrides=hardware?null:await page.evaluate(()=>{const rt=__hp.post?.scenePass?.sceneRT;if(rt&&rt.samples){const configured=rt.samples;rt.samples=0;rt.dispose();return {msaa:0,configured};}return {msaa:0};});
-  await page.waitForFunction(()=>!document.getElementById('startBtn')?.classList.contains('loading'),null,{timeout:900000,polling:1000});
+  await page.waitForFunction(()=>!document.getElementById('startBtn')?.classList.contains('loading'),null,{timeout:bootTimeoutMs,polling:1000});
   S.phase='start';save();
   await page.evaluate(()=>{
     for(const d of document.querySelectorAll('dialog[open]'))d.close();document.querySelector('#appearanceChoice button[data-gender="male"]')?.click();
     const solo=document.getElementById('mpSolo');if(solo&&!solo.disabled&&!solo.classList.contains('hidden')&&getComputedStyle(solo).display!=='none')solo.click();else document.getElementById('startBtn')?.click();
   });
-  await page.waitForFunction(()=>document.getElementById('titleScreen')?.classList.contains('hidden'),null,{timeout:600000,polling:1000});
+  await page.waitForFunction(()=>document.getElementById('titleScreen')?.classList.contains('hidden'),null,{timeout:bootTimeoutMs,polling:1000});
   if(mode==='on')S.warmSnapshot=await page.evaluate(()=>__hp.gfx.warmup.snapshot());
   S.programsAtStart=await dumpPrograms('programs-start');
   await sleep(3000);S.programsAfterStart=await dumpPrograms('programs-plus3');
@@ -227,6 +239,8 @@ try{
   if(mode==='on'){
     S.finalDescribe=await page.evaluate(()=>__hp.gfx.pipeline.describe());S.lut=await page.evaluate(()=>__hp.gfx.lut.describeAll());
     S.warmSince=await page.evaluate(snap=>__hp.gfx.warmup.since(snap),S.warmSnapshot);
+    S.warmNoOwnedLate=S.warmSince.every(p=>!p.name?.startsWith('X0d.'));
+    if(!driveOnly){
     S.smokeChecks={composer:S.composer,auto60:S.caps.auto===60,battery30:S.caps.battery===30,explicit30:S.caps.explicit30===30,
       warmNoOwnedLate:S.warmSince.every(p=>!p.name?.startsWith('X0d.'))};
     if(phone)Object.assign(S.smokeChecks,{phoneT1:S.describe.profile==='T1',phoneSource:['phone-default','phone-bench'].includes(S.describe.source),
@@ -236,13 +250,14 @@ try{
       pinCpuBound:S.pin.cpuMs<=2,covered:S.pin.blackRows.length===0});
     else Object.assign(S.smokeChecks,{profileT3:S.describe.profile==='T3',msaa4:S.describe.aa==='MSAA'&&S.describe.msaaSamples===4,lut3:S.describe.lutTaps===3,
       option120:S.fpsOptions.includes('120'),cap120:S.caps.requested120===120});
+    }
   }
   S.assetFetch=await page.evaluate(()=>__hp.assetFetchLog?.()??null);
   const last=new Map();for(const r of Array.isArray(S.assetFetch)?S.assetFetch:[])last.set(r.url,r);
   S.lastAssetFailures=[...last.values()].filter(r=>r.status==='error'||r.error);
   if(pairedRef){S.phase='off-pairs';save();await offPairs();S.pairChecks={complete:S.pairs.length===views.length+6,
     pixels:S.pairs.every(p=>p.comparison.identical),aa:S.pairs.every(p=>p.aa.identical),programs:S.pairs.every(p=>p.programIdentical)};}
-  S.pass=!S.driveError&&!S.pageErrors.length&&!S.consoleErrors.some(e=>/Shader Error|VALIDATE_STATUS|WebGLProgram/.test(e))&&!S.requestFailures.some(r=>/\.(?:m?js|glb)(?:\?|$)/i.test(r.url))&&!S.notFound.some(r=>/\.(?:m?js|glb)$/i.test(r))&&S.shots.every(x=>x.std>3)&&!S.lateOwned.length&&Object.values(S.smokeChecks??{}).every(Boolean)&&Object.values(S.pairChecks??{}).every(Boolean);
+  S.passScope=driveOnly?'drive-only':'full';S.pass=!S.driveError&&!S.pageErrors.length&&!S.consoleErrors.some(e=>/Shader Error|VALIDATE_STATUS|WebGLProgram/.test(e))&&!S.requestFailures.some(r=>/\.(?:m?js|glb)(?:\?|$)/i.test(r.url))&&!S.notFound.some(r=>/\.(?:m?js|glb)$/i.test(r))&&S.shots.every(x=>x.std>3)&&!S.lateOwned.length&&Object.values(S.smokeChecks??{}).every(Boolean)&&Object.values(S.pairChecks??{}).every(Boolean);
   S.phase='done';save();
 }catch(error){
   S.fatal=error.stack;S.phase='failed';save();
