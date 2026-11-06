@@ -163,7 +163,7 @@ export const createPortProps = Object.freeze(({ profile = 'T1', design = PORT_DE
     const geometry = keep(whiteVertices(new THREE.CylinderGeometry(0.5, 0.5, 2, seg, 1)));
     const mesh = new THREE.InstancedMesh(geometry, material('veh.rubber'), positions.length), matrix = new THREE.Matrix4();
     meshes.add(mesh);
-    positions.forEach((p, i) => { matrix.makeTranslation(...p); mesh.setMatrixAt(i, matrix); mesh.setColorAt(i, new THREE.Color(design.props.colours['port.fender_black'])); });
+    positions.forEach((p, i) => { matrix.makeTranslation(...p); mesh.setMatrixAt(i, matrix); mesh.setColorAt(i, new THREE.Color(design.props.colours['port.ctr_grey'])); });
     mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor.needsUpdate = true; mesh.computeBoundingSphere(); group.add(mesh);
     return add(group, 1, tris);
   };

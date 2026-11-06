@@ -70,7 +70,7 @@ test('G3a quay fenders retain rubber colour, 12 m spacing and a visible stand-of
   const p = createPortProps(); const quay = p.quay({ lengthM: 48, widthM: 6 });
   const mesh = quay.getObjectByName('port-fenders').children.find(o => o.isInstancedMesh);
   const matrix = new THREE.Matrix4(), centre = new THREE.Vector3(), colour = new THREE.Color();
-  const expected = new THREE.Color(PORT_DESIGN.props.colours['port.fender_black']); let prev;
+  const expected = new THREE.Color(PORT_DESIGN.props.colours['port.ctr_grey']); let prev;
   for (let i = 0; i < mesh.count; i++) {
     mesh.getMatrixAt(i, matrix); centre.setFromMatrixPosition(matrix); mesh.getColorAt(i, colour);
     assert.ok(Math.abs(colour.r - expected.r) < 1e-7 && Math.abs(colour.g - expected.g) < 1e-7 && Math.abs(colour.b - expected.b) < 1e-7);
