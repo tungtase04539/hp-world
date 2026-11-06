@@ -549,3 +549,91 @@ changed paths. No threshold, source view, budget or bundle schema was relaxed.
 
 STATUS: PARTIAL — localized dirt-paint fix documented for its runtime owner;
 strict parity remains failed, including the separate `cam_spawn` observation.
+
+## FIX2 (2026-11-06)
+
+The runtime owner applied the documented seed15021 local RNG to `hd_cleared_dirt` in commit `65135fe`; its five calls now use `dirtRandom()`. The extracted Node callback is red on the supplied base and green on the candidate for five unrelated parent-RNG prefixes. Part C adds only three night lightboxes through the existing signMats hook in `bc7a545`. Its one-browser BASE/FINAL contrast probe passes all 24 cases, all six day crops are exact, and complete traversal program deltas are0 at T1/T3. Full details: `docs/FIX2_REPORT.md`, `/work/evidence/fix2/contrast/summary.json`.
+
+One normal B1 run, exactly the requested command, ran after that browser closed:
+
+```sh
+node tools/qa/gfx/xb10_probe.mjs --mode parity --base . --final . --out /work/evidence/fix2/parity
+```
+
+It ran18:11:02–19:23:04UTC on clean committed A+C (`bc7a54522e5f0354bd67e87960ea42dc7748cfee`), one Chromium156.0.8078.73/SwiftShader, six sequential contexts, all 24 standard views×T1/T3, 320×180 DPR 1/MSAA0. Both roots are the same complete candidate: a reproducibility control, not an image comparison with the untouched snapshot. Every context and server/browser closed, CLI exit 1, fatal:null. `pipeline.json` binds ordering, source hash, clean status and run count 1.
+
+| Profile | Exact base/final RGBA | Exact final/final RGBA | Exact base/control RGBA | Settled controls | Equal GLSL base/final; final/final |
+| --- | --- | --- | --- | --- | --- |
+| T1 | 24/24 | 24/24 | 24/24 | 24/24 | 24/24;24/24 |
+| T3 | 24/24 | 24/24 | 24/24 | 24/24 | 0/24;0/24 |
+
+`game_8` RGBA is exact in ALL THREE pairings at BOTH tiers, max channel delta0. The documented dirt image failure no longer reproduces. T3 `cam_spawn` is also exact in all three pairings, including the historical Opera bbox{x:129,y:50,width:7,height:4}; no Opera pixel discrepancy was reproduced. All144captures have readable CPU cell-atlas audits. Each page has one stable hash within each boot; all corresponding pages match across boots. T1 has 2pages and T3 has 7. T3 `cellAtlas1` is `8baee100c2471b48d3c4e2e2d70c8150f243a1b343e17472f35cd66e23929dfe` in all three boots. The other six pages also match. Full per-page hashes: `b2/final-analysis.json`, `analysis-summary.json`. This does not prove a cause for the earlier, absent banner/atlas observations; no painter was changed on inference alone. A new bbox draw audit was not run for an image difference that did not reproduce.
+
+Strict `parity.pass=false` and `selfControl.pass=false`. Every T3 row is `NONDETERMINISTIC-CONTROL`, with `baseVsFinalStatus:"FAIL"`, zero RGBA difference and unequal GLSL sets. `parity.deterministicPass=true` under the preserved supplementary semantics; it does not waive strict failure. `nondeterministicViews` has all 24 T3 views. XB10b still needs strict parity.
+
+The remaining failure is program-cache history, rather than canvas pixels. Base/control T3 have equal GLSL sets at every matched view. FINAL is a strict superset: four extra linked-source hashes at the first view; one ordinary depth variant subsequently appears in base/control too, leaving three extra hashes at the last view (unique program sets 222/222/225). The immutable raw linked sources identify the differing layouts:
+
+| Hash | Observed source layout/owner evidence |
+| --- | --- |
+| `7eda3c77b1d117fb76334d1d6b0c625336ef7d90241513247a28119c77352c41` | MeshDepthMaterial, DEPTH_PACKING 3200; eventually present in all boots |
+| `b3ec7b482d128d5fb6ddf5449b76c0f949302551b969d0f496cb9b5b4de0bfaf` | MeshDepthMaterial, USE_SKINNING, DEPTH_PACKING 3201; actor custom-depth setup at `js/n1_character.js:119` |
+| `d5cb02c9778378bf0920e7106f1ca29ccd36df5326fe5c81932b50bbe8886a6a` | MeshDepthMaterial, skinning+morph texture stride 1/count 1, packing 3200; grip morph setup at `js/n1_character.js:49` |
+| `e36bf988cc6f1b4b4f83eda9587667ebd1cbca3cea1cdd9be80aa9d8ecef60a0` | Standard+normal/roughness/metalness maps, DoubleSide, exact uLeChanNight/lcRim code from `js/lm/lechan_lights.js:99–111` |
+
+These are not Lambert lightbox programs. `tools/qa/gfx/xb10_probe.mjs:305–313` reads ALL retained renderer programs, so programs compiled during startup remain in the strict set even if the later pixels do not use them. The bounded startup path at `js/warmup.js:73,77,146–155,275–282,296–305` races a1500ms deadline, compiles batches while active, and retains already-linked materials after timeout; mounted/unmounted actor representatives and landmark owners depend on which asynchronous layouts are available. `js/assets.js:466–477` independently compiles arriving GLBs. `js/main.js:1683–1688` retains warmup owners. The T3 sessions also record different abort paths for the optional LeChan/N1 GLBs, plus the same missing `/assets/n2s/N1_body_male.glb`404. A frame's settled streaming queues do not canonicalize this earlier cache history.
+
+An evidence-only Node experiment executes the actual extracted `warmupScene` with the same ten layouts and simulated compile costs 1/1600. It returns complete/cache 10 versus timeout/cache 8, preserving the original1500ms budget. Evidence: `b2/warmup-budget-experiment.mjs/.json`, `b2/program-diff.json`, `b2/final-analysis.json`, and native `parity/*-T3-sources.json.gz`. This proves the partial-cache mechanism. The native run did not record the exact startup compile owner/time trace, so the precise GLB delivery/deadline crossing in those six browser boots remains unverified. No shared-RNG/lazy-painter cause was proved in the four runtime files permitted by B2; no B2 runtime patch or second B1 run was made.
+
+The exact PROPOSED owner patch below is QA-only exhaustive warmup after actor/asset readiness; normal game warmup stays bounded. It applies cleanly to the supplied files (`git apply --check`), but is NOT applied or browser-tested. Both files are outside FIX2's runtime allowlist. It must gain a fail-closed watchdog for stalled providers and prove canonical handling of already-cancelled GLB compile owners; merely completing a later scene traversal may not remove an earlier orphaned program. Do not dispose shared materials, reset/filter the measured source set, change verdicts, increase acceptance tolerances or claim this proposal fixes strict parity. A verified complete fix and rerun remain open; therefore FIX2 is NO-GO.
+
+```diff
+diff --git a/js/warmup.js b/js/warmup.js
+--- a/js/warmup.js
++++ b/js/warmup.js
+@@ -68,9 +68,9 @@
+ export async function warmupScene({ renderer, scene, camera, renderTarget = null,
+   horizon, prepare = () => {}, updateLate = () => {}, variants = async () => [],
+   render = () => renderer.render(scene, camera), bloomMaterials = [], uploadTextures = null, pumpUploads = null,
+-  player = null, playerCastShadow = true, timeoutMs = 1500, horizonMs = 1500, uploadBudgetMs = 8,
++  player = null, playerCastShadow = true, timeoutMs = 1500, horizonMs = 1500, uploadBudgetMs = 8, exhaustive = false,
+   frame = nextFrame, now = () => performance.now() } = {}) {
+-  const began = now(), budgetMs = Math.max(0, Math.min(1500, timeoutMs)), deadlineAt = began + budgetMs, retained = new Set(), representatives = new Set(), signal = new AbortController();
++  const began = now(), budgetMs = exhaustive ? Infinity : Math.max(0, Math.min(1500, timeoutMs)), deadlineAt = began + budgetMs, retained = new Set(), representatives = new Set(), signal = new AbortController();
+   const stats = { compileSyncMs: 0, compileCalls: 0, textures: 0, renders: 0, shadowPasses: 0, shadowCasters: 0, horizonReady: false, stages: {} };
+   let stopped = false, timer;
+   const random = createWarmRandom(), sync = fn => withWarmRandom(random, fn);
+@@ -293,7 +293,7 @@
+     sync(() => draw());
+     stats.stages.drawMs = now() - drawStart;
+   };
+-  const deadline = new Promise(resolve => { timer = setTimeout(() => resolve({ reason: 'timeout' }), budgetMs); });
++  const deadline = new Promise(resolve => { if (!exhaustive) timer = setTimeout(() => resolve({ reason: 'timeout' }), budgetMs); });
+   try {
+     const working = work();
+     const pumping = pumpUploads ? pumpWhilePending() : new Promise(() => {});
+diff --git a/js/main.js b/js/main.js
+--- a/js/main.js
++++ b/js/main.js
+@@ -1659,7 +1659,17 @@
+ // Keep material owners alive: disposing a representative material deletes the
+ // cached GL program when the last real actor using it disappears.
+ let _warmOwners;
++const _parityWarmup = !!window.__xb10NativeClock?.parityActive;
++if (_parityWarmup) {
++  const { assetsBusy } = await import('./assets.js');
++  await player.ready.catch(() => {});
++  while (assetsBusy()) {
++    pumpAssetUploads(8);
++    await new Promise(resolve => requestAnimationFrame(resolve));
++  }
++}
+ const _warmup = warmupScene({
++  exhaustive: _parityWarmup,
+   renderer, scene, camera, renderTarget: scenePass?.sceneRT ?? null,
+   horizon: horizonCity,
+   prepare: () => { dayNight.update(0, pState.pos, camera); },
+```
+
+All six browser sessions have zero page/console errors. Lite asset fallback/aborted loads and the T3 body404 are retained as limitations, not full-residency evidence. Existing XB10 tests remain52/52. Probe source, every verdict/view/budget/tolerance, supplementary semantics and the `hp-xb10-bundle/1` contract are byte-identical. Native summary/comparison JSON is gzip-preserved byte-exact; `compression.json` records input/output/roundtrip hashes. Full regression, scope, inherited failures and host checks are in `docs/FIX2_REPORT.md`.
+
+STATUS: NO-GO — image parity and signs pass; T3 retained-GLSL parity still open, complete warmup/asset-history fix not validated.
