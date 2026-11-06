@@ -472,3 +472,65 @@ Rent/utilities stay on G10's `v2_daily_cost` source.
 **Photo contract precedence:** `hp-photo-shot.detail` includes the nonempty local PNG `blob` and the accepted `photoId`, plus the exact G0c metadata above. G0c takes precedence over the older “no image data” spec wording. One accepted capture produces one event; this local notification grants no authority and performs no automatic upload.
 
 **Catalog boundary:** fishing, kite, meal, arcade and spin actions emit no v2 facts because `js/shared/v2/bus_events.js` defines no event names/payload schemas for them. The project owner must add catalog names and schemas first if those facts are needed; no names are invented here. The six merged legacy facts remain unchanged.
+
+## G0c feature registration (2026-11-06)
+
+`server/src/game/v2/registry.js` exports `V2_FEATURE_FILE`,
+`v2FeatureDir(app)`, `loadV2Features(app, {features, dir} = {})`, and the
+unchanged `register(app, opts = {})` entry point. `v2FeatureDir` joins a string
+`app.paths.serverRoot` with `src/game/v2/features`; without that string it
+returns null. `V2_FEATURE_FILE` is `/^[a-z][a-z0-9_]{0,40}\.js$/`.
+
+The enabled registry binds the singleton, creates push subscriptions, provides
+`v2bus`, installs its stop hook, then awaits feature loading. A failure releases
+the bus and propagates the error, permitting a later fresh registration.
+`register` still resolves to undefined. The enable decision remains
+`opts.enabled ?? app.config?.v2?.enabled ?? parseBool(process.env.V2_ENABLED)`
+and requires boolean true. When disabled it returns before reading paths,
+accessing the filesystem or importing feature files, with zero app calls;
+legacy routes, timers and registration behavior are preserved.
+
+Feature file contract:
+
+1. One file per owning package, named after the feature (`jobs4.js`, `shop4.js`),
+   with the owner tag in its header comment. Only regular files matching
+   `V2_FEATURE_FILE` load, ordered by plain string comparison, never locale order.
+2. Export an optionally async `register(app, ctx)`. Imports must be inert;
+   routes, subscriptions and timers are created only during registration.
+3. The frozen context is `{name, enabled: true, bus: v2bus}`. Reuse the resolved
+   decision and this singleton instead of parsing a new flag or binding a bus.
+4. Use the existing host APIs, lazy service lookup and the owning gameplay
+   package. Never import another feature file or edit the fixed FEATURES list.
+5. Give every timer cancellation and subscription disposer to `app.onStop`.
+   Reverse shutdown order runs feature cleanup before registry bus release;
+   unmanaged timers are forbidden.
+6. Registrations are awaited in order. Missing `register` rejects with
+   `v2_feature_invalid:<name>`; a registration error is wrapped as
+   `v2_feature_failed:<name>` with its original `cause`; startup aborts.
+
+The default discovery directory comes from `v2FeatureDir(app)`. Tests can pass
+`opts.featuresDir` as a path, a file URL object or a file URL string. The loader
+uses `readdirSync` with Dirents, ignores non-files and invalid filenames,
+converts file URLs before reading, and imports each absolute file URL. A null,
+undefined or missing directory loads nothing; other filesystem errors propagate.
+The shipped directory contains README.md only and activates no gameplay adapter.
+
+For isolated tests pass `opts.features: [[name, module], ...]`; the loader's
+`features` option takes precedence over `dir`, including an empty list.
+Names must match `/^[a-z][a-z0-9_]{0,40}$/`, be unique, and each pair must hold a
+module with a `register` function; invalid lists reject with
+`v2_feature_invalid:<name>`. `loadV2Features` returns a frozen array of loaded
+names in registration order. See `server/src/game/v2/features/README.md` for
+the four-line adapter example. I1 owns wiring the existing fleet, needs,
+services and origin adapters; later packages own their own feature files.
+
+`tests/v2/fixtures/shop_lots_check.mjs` exports `assertShopLots(tables)`.
+It validates the exact shops schema without pinning lots to an empty array:
+unique valid lot IDs, no HQ IDs, kinds front/stall/cart, stalls in the configured
+stall queue zone, front/cart zones k1–k8 matching their ID prefix, per-zone front
+counts and total stalls within table limits, and a valid ownership state.
+The `{id, kind, zone}` lot schema and G8/R1 row ownership remain unchanged.
+
+JOB_DAILY_CAP_SOURCES: job_wage, job4_wage, shop4_counter
+JOB_DAILY_CAP_QUEST_KEY: quest:<accountId>:v2vp.%
+earnedToday for shiftPay/counterShiftPay/taskPay = sum of today's (VN day, G0 vnDay, [00:00 +07:00, +24 h)) wallet_ledger rows of the account with amount > 0 and (source in JOB_DAILY_CAP_SOURCES, or source = 'quest' and idempotency_key LIKE JOB_DAILY_CAP_QUEST_KEY with the account id substituted). job_wage = jobs3, job4_wage = G2, shop4_counter = G8 counter shifts, v2vp quest receipts = G18a street tasks. Each package keeps a frozen copy and a test comparing it with these lines.

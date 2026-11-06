@@ -11956,3 +11956,10 @@ STATUS: PARTIAL
 - `furniture_buy` thêm vào economy.ledger.kinds: debit tối đa 2.000.000 đ khi registry v2 bật; tắt hoặc stop trả về giới hạn 1.500.000 đ dù policy đã cache. Giới hạn theo từng debit, mua số lượng là qty × price.
 - Solo tự theo `ledgerLimit`/direction hiện có; debit 2 triệu đạt, vượt 1 đ trả over_limit, credit trả wrong_direction. Thuê/điện nước giữ nguồn G10 `v2_daily_cost`; không sửa shared/solo runtime.
 - G0d + G0b server đạt 11/11; full v2 540→544 đạt, giữ 18 lỗi/6 skip; full server 1.498→1.502 đạt, giữ 1 lỗi/16 skip. Đối chiếu từng tên không có lỗi mới. Diff, biên và bằng chứng tại `docs/G0d_REPORT.md`, `/work/evidence/g0d/self_review.md`.
+## G0c (2026-11-06)
+
+- Registry máy chủ chỉ nạp tệp thường `server/src/game/v2/features/[a-z][a-z0-9_]{0,40}.js` sau khi cờ v2 bật, bus được provide và stop hook đã gắn; thứ tự chuỗi thuần. Không có paths/thư mục thì không nạp gì; tắt cờ không đọc paths/FS hay gọi app.
+- Mỗi gói giữ một adapter có owner tag, export `register(app, ctx)` với ctx đóng băng `{name, enabled:true, bus:v2bus}`; không import adapter khác. Dùng app.timers và gắn disposer vào app.onStop, chạy trước registry khi dừng. I1 giữ các adapter fleet/needs/services/origin.
+- Test có thể tiêm `features` (kể cả [] để bỏ discovery) hoặc `featuresDir` (path/file URL). Lỗi register bọc cause, nhả bus để lần đăng ký sau hoạt động.
+- `assertShopLots` thay ghim lots rỗng bằng schema/ID/kind/zone/count/ownership; schema vẫn chỉ id/kind/zone. Nguồn trần tiền nghề chung và mẫu quest phố ở hai dòng JOB_DAILY_CAP trong docs/v2/CONTRACTS.md; quest3 chỉ thêm shop4_counter vào SQL.
+- Kiểm: `node --test tests/v2/g0c_features.test.mjs tests/v2/g0c_shop_lots.test.mjs`; `cd server && node --test --test-concurrency=1 test/v2_features.test.js test/v2_g0b_hooks.test.js test/g18_story.test.js`. Báo cáo: docs/G0c_REPORT.md.
