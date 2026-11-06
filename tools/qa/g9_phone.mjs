@@ -54,7 +54,7 @@ export async function runPhoneSmoke({out = process.env.G9_PHONE_OUT || path.join
   fs.mkdirSync(out, {recursive: true});
   const report = {status: 'RUNNING', chrome: executablePath, records: [], shell: {
     method: 'Production phone shell, SoloStore, wallet and Fleet rules; injected QA identity/clock; no live fleet endpoint or GPU claim',
-    rows: [], errors: [], requests: [],
+    rows: [], frames: [], errors: [], requests: [],
   }};
   const save = () => fs.writeFileSync(path.join(out, 'summary.json'), JSON.stringify(report, null, 2) + '\n');
   const types = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.webp': 'image/webp'};
@@ -125,6 +125,10 @@ export async function runPhoneSmoke({out = process.env.G9_PHONE_OUT || path.join
         assert.ok(Math.abs(row.layout.centreX - width / 2) <= 1, `${name}: phone fixture is centred`);
         assert.equal(row.layout.width, 390, `${name}: phone width is preserved`);
         row.screenshot = name + '.png'; await page.screenshot({path: path.join(out, row.screenshot)});
+        if (width === 960 && lang === 'vi' && theme === 'day') {
+          try {await capturePopulatedDesktop({page, out, report, save});}
+          catch (error) {report.populatedDesktop.status = 'FAIL'; report.populatedDesktop.error = error.message; throw error;}
+        }
         assert.deepEqual(row.pageErrors, []); assert.deepEqual(row.consoleErrors, []); assert.deepEqual(row.requests, []);
         await page.evaluate(() => window.g9Phone.dispose());
         assert.equal(await page.locator('.pc-fleet').count(), 0);
@@ -138,6 +142,78 @@ export async function runPhoneSmoke({out = process.env.G9_PHONE_OUT || path.join
     report.status = 'PASS'; save(); return report;
   } catch (error) {report.status = 'FAIL'; report.error = error.message; save(); throw error;}
   finally {try {await browser?.close();} finally {if (server.listening) await new Promise(resolve => server.close(resolve));}}
+}
+
+// Reuse the completed licence/slots/buy/hire/collect journey, then populate the
+// desktop list through the app controls. Keep the original eight frames intact.
+async function capturePopulatedDesktop({page, out, report, save}) {
+  const row = report.populatedDesktop = {name: '960x720-vi-day-populated',
+    viewport: {width: 960, height: 720}, lang: 'vi', theme: 'day', status: 'RUNNING'};
+  save();
+  await page.setViewportSize(row.viewport);
+  for (const kind of ['car', 'small_truck']) {
+    const before = await page.evaluate(() => window.g9Phone.fleet.state());
+    const index = before.catalog.findIndex(item => item.id === kind);
+    assert.ok(index >= 0, `populated desktop: ${kind} in catalog`);
+    await page.locator('.a4-fleet-buy').nth(index).getByRole('button').click();
+    await page.waitForFunction(count => window.g9Phone.fleet.state().vehicles.length === count, before.vehicles.length + 1);
+    if (kind === 'car') {
+      await page.locator('.a4-fleet-vehicle').last().getByRole('button', {name: 'Xếp vào ô', exact: true}).click();
+      await page.waitForFunction(() => window.g9Phone.fleet.state().vehicles[1].slot === 2);
+    }
+  }
+  await page.waitForFunction(() => document.querySelectorAll('.pc-fleet .pc-card').length === 8);
+  const state = await page.evaluate(() => window.g9Phone.fleet.state());
+  row.slots = state.slots;
+  assert.equal(row.slots, 4, 'populated desktop follows the slot unlock');
+  assert.equal(state.vehicles.length, 3);
+  row.contrast = await page.evaluate(contrastAudit);
+  assert.ok(row.contrast.checked > 0);
+  assert.deepEqual(row.contrast.failures, [], 'populated desktop: contrast >= 4.5');
+  const screen = page.locator('#phoneScreen');
+  await screen.evaluate(el => {el.scrollTop = 0;});
+  row.top = await page.evaluate(auditDesktopScroll);
+  await screen.evaluate(el => {el.scrollTop = el.scrollHeight;});
+  row.bottom = await page.evaluate(auditDesktopScroll);
+  save();
+  assert.equal(row.top.cards, 8, 'populated desktop: till, three owned and four buy cards');
+  assert.equal(row.top.owned, 3); assert.equal(row.top.buy, 4);
+  for (const edge of [row.top, row.bottom]) {
+    for (const bounds of [edge.phone, edge.shell, edge.header, edge.screen]) {
+      assert.ok(bounds.top >= 0 && bounds.bottom <= row.viewport.height, 'populated desktop: shell/header/screen stay inside viewport');
+    }
+    assert.ok(Math.abs(edge.phone.x + edge.phone.width / 2 - row.viewport.width / 2) <= 1);
+    assert.equal(edge.phone.width, 390);
+    assert.ok(edge.header.top >= edge.shell.top && edge.header.bottom <= edge.screen.top + 1, 'populated desktop: header stays above scroll content');
+    assert.ok(edge.screen.top >= edge.shell.top && edge.screen.bottom <= edge.shell.bottom, 'populated desktop: screen stays inside shell');
+    assert.equal(edge.shellScrollTop, 0, 'only phoneScreen scrolls');
+    assert.deepEqual(edge.documentScroll, {x: 0, y: 0, top: 0, height: row.viewport.height}, 'populated desktop: document does not scroll');
+    assert.ok(['auto', 'scroll'].includes(edge.overflowY));
+  }
+  for (const key of ['phone', 'shell', 'header', 'screen']) assert.deepEqual(row.bottom[key], row.top[key], `populated desktop: ${key} stays fixed while scrolling`);
+  assert.equal(row.top.scrollTop, 0);
+  assert.ok(row.top.scrollHeight > row.top.clientHeight, 'populated desktop: list needs internal scrolling');
+  assert.ok(row.bottom.scrollTop > 0 && Math.abs(row.bottom.scrollTop - (row.bottom.scrollHeight - row.bottom.clientHeight)) <= 1, 'populated desktop: reach the scroll end');
+  assert.ok(row.top.firstCard.top >= row.top.screen.top && row.top.firstCard.bottom <= row.top.screen.bottom, 'populated desktop: first card is reachable');
+  assert.ok(row.bottom.lastCard.top >= row.bottom.screen.top && row.bottom.lastCard.bottom <= row.bottom.screen.bottom, 'populated desktop: last card is reachable');
+  assert.equal(row.bottom.lastButtonHit, true, 'populated desktop: last buy button is not clipped or covered');
+  await screen.evaluate(el => {el.scrollTop = 0;});
+  row.screenshot = row.name + '.png';
+  await page.screenshot({path: path.join(out, row.screenshot)});
+  row.status = 'PASS'; save();
+}
+
+function auditDesktopScroll() {
+  const phone = document.querySelector('#phone'), shell = phone.querySelector('.phoneShell');
+  const screen = phone.querySelector('#phoneScreen'), cards = screen.querySelectorAll('.pc-card');
+  const rect = el => {const {x, top, bottom, width, height} = el.getBoundingClientRect(); return {x, top, bottom, width, height};};
+  const button = cards[cards.length - 1].querySelector('button'), bounds = button.getBoundingClientRect();
+  return {phone: rect(phone), shell: rect(shell), header: rect(phone.querySelector('.phoneAppHeader')), screen: rect(screen),
+    cards: cards.length, owned: screen.querySelectorAll('.a4-fleet-vehicle').length, buy: screen.querySelectorAll('.a4-fleet-buy').length,
+    firstCard: rect(cards[0]), lastCard: rect(cards[cards.length - 1]),
+    lastButtonHit: button.contains(document.elementFromPoint(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2)),
+    overflowY: getComputedStyle(screen).overflowY, scrollTop: screen.scrollTop, scrollHeight: screen.scrollHeight, clientHeight: screen.clientHeight,
+    shellScrollTop: shell.scrollTop, documentScroll: {x: scrollX, y: scrollY, top: document.scrollingElement.scrollTop, height: document.scrollingElement.scrollHeight}};
 }
 
 // The noibo shell suite shares this runner's browser and evidence summary.
@@ -189,7 +265,9 @@ async function runShellSmoke({browser, base, out, report, save}) {
                   height:innerHeight,
                 }));
                 assert.ok(chrome.title >= chrome.phone && chrome.footer <= chrome.height + 1, 'app scrolling preserves phone chrome');
-                await page.screenshot({path:path.join(out, `${lang}-${theme}-${detent}-${section}.png`)});
+                const frame = `${lang}-${theme}-${detent}-${section}.png`;
+                await page.screenshot({path:path.join(out, frame)});
+                report.frames.push(frame); save();
               }
             }
           }
@@ -212,6 +290,7 @@ async function runShellSmoke({browser, base, out, report, save}) {
       } finally { await context.close(); }
     }
     assert.equal(report.rows.length, 8);
+    assert.equal(report.frames.length, 24);
     assert.deepEqual(report.errors, []); assert.deepEqual(report.requests, []);
     report.ok = true;
   } catch (error) {report.failure = String(error); throw error;}

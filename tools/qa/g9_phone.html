@@ -10,8 +10,8 @@
 <link rel="stylesheet" href="/css/ui3/apps4.css" data-apps4-css>
 <style>
 body{margin:0;background:var(--bg-deep)}.phoneHeading{grid-column:2}
-/* Center this isolated QA fixture without changing the production phone layout. */
-@media(min-width:601px){#phone{left:50%;right:auto;transform:translate(-50%,-50%)}}
+/* Bound the desktop fixture before centring; only the screen scrolls as cards grow. */
+@media(min-width:601px){#phone{left:50%;right:auto;top:16px;bottom:16px;height:auto;max-height:844px;margin-block:auto;transform:translateX(-50%)}}
 </style>
 <script type="importmap">{"imports":{"three":"/lib/three.module.js","three/addons/":"/lib/jsm/"}}</script>
 <section id="phone" aria-label="Fleet QA">

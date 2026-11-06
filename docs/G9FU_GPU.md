@@ -1,5 +1,7 @@
 # G9FU — bàn giao T3 trên GPU thật (G9FUFUFUFU)
 
+G9FUFUFUFUFU, 2026-11-06, base `46496108`: preflight hộp vẫn thiếu GPU, hai GLB Lê Chân và herokit fixture; T3/diag giữ PARTIAL và `hardwareProof=false`. `summary.phone.host` ghi kết quả **reviewer báo từ host**: 4/4 test, contrast min ngày 5,231 / đêm 5,616, shell 24 frame; không nhận lượt Chromium Linux trong hộp là lượt host. Runner nay thêm một PNG populated 960×720 sau journey mở 4 ô, với 8 card (két + 3 xe + 4 loại mua), kiểm bounds/chrome cố định, chỉ `#phoneScreen` cuộn và nút mua cuối chạm được. Bằng chứng lượt này ở `/work/evidence/G9FUFUFUFUFU/`.
+
 Follow-up G9FUFUFUFU, 2026-11-06, base noibo `07d18462`: môi trường hiện tại vẫn chỉ là hp-box; T3, diag và lượt phone trên host chưa chạy. Bằng chứng kiểm lại input ở `/work/evidence/G9FUFUFUFU/environment.json`; summary giữ PARTIAL. Driver dưới đây ghi đúng thư mục `gpu/`, luôn giữ `hardwareProof=false` và trả `AWAITING_VISUAL_REVIEW` sau các cổng tự động. Chỉ bước REVIEW sau xem đủ bốn ảnh và diag mới bật bằng chứng phần cứng.
 
 G9FUFUFU, 2026-11-05: hộp vẫn không có `/dev/dri`, `/dev/nvidia0` hay `/dev/nvidiactl`; thiếu cả `assets/lechan.glb`, `assets_lite/lechan.glb` và `audit/herokit_keep_v1.json`. T3 và diag **PARTIAL**, `jobs-out/G9FU/summary.json.hardwareProof=false`. Không tạo bốn frame phần cứng giả từ SwiftShader. Bằng chứng kiểm môi trường ở `/work/evidence/G9FUFUFU/`. Báo cáo G9FU cũ vẫn là lịch sử riêng.
@@ -105,12 +107,17 @@ const tests = Object.fromEntries(['pass', 'fail', 'skipped'].map(key =>
 let phone;
 try {phone = JSON.parse(fs.readFileSync(path.join(out, 'summary.json'), 'utf8'));} catch {}
 const passed = run.status === 0 && tests.pass > 0 && tests.fail === 0 && tests.skip === 0 &&
-  phone?.status === 'PASS' && phone.records?.length === 8 && phone.shell?.ok === true && phone.shell.rows?.length === 8;
+  phone?.status === 'PASS' && phone.records?.length === 8 && phone.shell?.ok === true && phone.shell.rows?.length === 8 &&
+  phone.shell.frames?.length === 24 && phone.populatedDesktop?.status === 'PASS' && phone.populatedDesktop.top.cards === 8;
+const minContrast = Object.fromEntries(['day', 'night'].map(theme => [theme,
+  Math.min(...(phone?.records ?? []).filter(row => row.theme === theme).flatMap(row => row.contrast.map(a => a.min)))]));
 const summary = JSON.parse(fs.readFileSync(file, 'utf8'));
 summary.phone = {...summary.phone, host: {status: passed ? 'PASS' : 'FAIL', executed: true,
-  environment: 'host', platform: process.platform, chromePath: process.env.CHROME_PATH,
+  source: 'host-run', environment: 'host', platform: process.platform, chromePath: process.env.CHROME_PATH,
   command: `CHROME_PATH=${process.env.CHROME_PATH} G9_PHONE_OUT=${out} node --test --test-reporter=tap tests/v2/g9_phone.test.mjs`,
   browser: phone?.browser ?? null, tests, exitCode: run.status, signal: run.signal, error: run.error?.message ?? null,
+  minContrast, shell: {ok: phone?.shell?.ok ?? false, combinations: phone?.shell?.rows?.length ?? 0, frames: phone?.shell?.frames?.length ?? 0},
+  populatedDesktop: phone?.populatedDesktop ?? null,
   evidence: path.join(out, 'summary.json'), log: logPath, completedAt: new Date().toISOString()}};
 summary.status = summary.hardwareProof === true && passed ? 'PASS' : 'PARTIAL';
 fs.writeFileSync(file, JSON.stringify(summary, null, 2) + '\n');
@@ -119,7 +126,7 @@ process.exitCode = passed ? 0 : 1;
 PHONE
 ```
 
-Runner thoát1 trước khi nạp Playwright nếu thiếu/rỗng/sai `CHROME_PATH`; bộ Node thông thường giữ WARNING khi thiếu Chrome và ENV skip khi không đặt biến này. Một Chrome chạy tuần tự tám tổ hợp VI/EN × ngày/đêm × viewport 390×540/960×540, rồi tám tổ hợp shell VI/EN × ngày/đêm × half/full ở 390×540, kiểm replay sau mất phản hồi. Fixture 960px căn giữa, 390px giữ nguyên. Output chỉ có một `summary.json`, tám ảnh trạng thái ở gốc và ảnh shell trong `shell/`, tránh hai runner ghi đè bằng chứng. Không suy hiệu năng hay hoàn tất lượt host từ smoke trong hộp.
+Runner thoát1 trước khi nạp Playwright nếu thiếu/rỗng/sai `CHROME_PATH`; bộ Node thông thường giữ WARNING khi thiếu Chrome và ENV skip khi không đặt biến này. Một Chrome chạy tuần tự tám tổ hợp VI/EN × ngày/đêm × viewport 390×540/960×540, thêm populated 960×720 vào journey VI/ngày đã hoàn tất, rồi tám tổ hợp shell VI/EN × ngày/đêm × half/full ở 390×540, kiểm replay sau mất phản hồi. Fixture desktop có khoảng trên/dưới 16px, cao tối đa 844px và chỉ dịch ngang để căn giữa; 390px dùng CSS cũ. Output có một `summary.json`, tám ảnh trạng thái và `960x720-vi-day-populated.png` ở gốc, 24 ảnh shell trong `shell/`. `populatedDesktop.top/bottom` ghi bounds, 8 card và scroll đầu/cuối; header/shell phải cố định, document không cuộn, card đầu/cuối đều chạm được. Không suy hiệu năng hay hoàn tất lượt host từ smoke trong hộp.
 
 G9FUFU: driver dưới đây ghi cả lỗi khởi tạo vào `summary.json`, kể cả khi WebGL không tạo được context. `--software-check` chỉ là kiểm chức năng bổ sung trong hộp, lưu riêng vào `jobs-out/G9FU/software/` với `hardwareProof:false`; ảnh này không thay cổng T3 GPU thật. Dùng nguyên mã tier của noibo; `STD` theo `DEVICE_TIER` từ URL `qaTier`, không theo tham số `tier` của remote renderer.
 
