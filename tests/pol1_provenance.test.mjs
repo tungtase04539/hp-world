@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 const root=new URL('../',import.meta.url),directory='assets/uikit/activities/',source='Claude Design, Phố Cảng, self-made (activities3d, 2026-10-31)';
-const read=p=>fs.readFileSync(new URL(p,root));
+const read=p=>fs.readFileSync(new URL(p,root)),lf=(p,b)=>p.endsWith('.svg')?Buffer.from(b.toString().replaceAll('\r\n','\n')):b;
 test('POL1 provenance: root kite PNGs and actual HUD URLs each have one raw-byte SHA-256 row',()=>{
  const hud=read('js/hobby/kite_hud.js').toString(),names=new Set([...hud.matchAll(/\bicon\('([^']+)'\)/g)].map(m=>m[1]));
  const stats=hud.match(/for\(const \[label,ico\] of (\[\[.*?\]\])\)/)?.[1];assert.ok(stats,'derive stats-loop icons from HUD source');for(const m of stats.matchAll(/,'([^']+)'\]/g))names.add(m[1]);
@@ -12,7 +12,7 @@ test('POL1 provenance: root kite PNGs and actual HUD URLs each have one raw-byte
  const files=[...fs.readdirSync(new URL(directory,root)).filter(p=>/^kite-.*\.png$/.test(p)),...[...names].map(n=>'ic-'+n+'-24.svg')].sort();assert.equal(files.length,10);
  const text=read(directory+'PROVENANCE.md').toString();
  const rows=text.split('\n').filter(l=>l.startsWith('|')).map(l=>l.split('|').slice(1,-1).map(c=>c.trim().replaceAll('`','')));
- for(const file of files){const matches=rows.filter(r=>r[0]===file||r[0]===directory+file);assert.equal(matches.length,1,`missing/duplicate provenance row ${file}`);assert.equal(matches[0][1],source);const raw=read(directory+file),hash=createHash('sha256').update(raw).digest('hex');assert.equal(matches[0][2],hash,file);assert.deepEqual(raw,execFileSync('git',['show','HEAD:'+directory+file],{cwd:root}),'checked-out art equals raw git blob');}
+ for(const file of files){const matches=rows.filter(r=>r[0]===file||r[0]===directory+file);assert.equal(matches.length,1,`missing/duplicate provenance row ${file}`);assert.equal(matches[0][1],source);const raw=lf(file,read(directory+file)),hash=createHash('sha256').update(raw).digest('hex');assert.equal(matches[0][2],hash,file);assert.deepEqual(raw,execFileSync('git',['show','HEAD:'+directory+file],{cwd:root}),'checked-out art equals raw git blob');}
  assert.match(text,/js\/hobby\/kite_mesh\.js:4/);
 });
 test('POL1 provenance preserves four historic pin hashes and fish/pin attribution',()=>{
