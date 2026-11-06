@@ -197,10 +197,19 @@ export async function buildProcLandmarks(scene, deps) {
     if(duration>8)(state.slices.slow||(state.slices.slow=[])).push({start,duration,maxStep,kind});
     if (steps) performance.measure('lm:publish-slice', { start, duration });
   } });
+  let xb9=null;
+  if(/[?&]gfx2=/.test(globalThis.location?.search||'')){
+    const {parseGfx2}=await import(new URL('../gfx/flags.js',import.meta.url).href);
+    if(parseGfx2(globalThis.location.search).has('materials')){
+      const module=await import(new URL('../gfx/lm/index.js',import.meta.url).href);
+      xb9=await module.landmarkMaterialPass({scene,world,state,THREE,scheduler});
+    }
+  }
   let worker = _worker;
   if (!worker) state.fallback = true;
   if (worker) try { const init=await worker.ready;state.sourceHash=init.signature;state.fonts=init.fonts;state.bitmapTextures=init.bitmapTextures; }
   catch (e) { console.warn('[lmproc] worker unavailable, fallback', e.message); worker.close();worker=null;state.fallback=true; }
+  if(xb9&&worker)await xb9.configureWorker(worker);
   let saved = null;try { saved = localStorage.getItem('hp3d.lastPos'); } catch {}
   const point = entryPoint(globalThis.location?.hash, saved);
   const spawn = point.src === 'center' ? {x:15,z:80} : point;
@@ -228,10 +237,10 @@ export async function buildProcLandmarks(scene, deps) {
   async function localBuild(e) {
     const {k,pend}=makeCtx(e.name,e.target,deps,scene),start=performance.now();
     const info=(await e.mod.build(k))||{},meshes=[];let tris=0;const calls=[];
-    const staging=new THREE.Group();
+    const staging=new THREE.Group(),gfx=xb9?.local(e.name,pend.builders);
     for(const B of pend.builders){const r=B.flush(staging,'lmp_'+e.name);tris+=r.tris;calls.push(...r.calls);meshes.push(...r.meshes);}
     performance.measure('lm:fallback:'+e.name,{start,duration:performance.now()-start});
-    return {name:e.name,plan:{solids:pend.solids,colliders:pend.colliders,plants:pend.plants,frame:k.F,info},meshes,tris,calls};
+    return {name:e.name,plan:{solids:pend.solids,colliders:pend.colliders,plants:pend.plants,frame:k.F,info},meshes,tris,calls,...(gfx?{gfx}:{})};
   }
   // Metadata uses the exact ground function and road/off-street queries. Queries
   // are batched back to the owning world, never approximated by a flat terrain.
@@ -264,8 +273,8 @@ export async function buildProcLandmarks(scene, deps) {
     const start=performance.now();
     let packet,meshes;
     try {
-      if(worker){packet=await worker.build(e.name);meshes=await scheduler.run(hydrateGeometry(packet,THREE,materialCache,world));state.cache=packet.cache;}
-      else {packet=e.local;meshes=packet.meshes;}
+      if(worker){packet=await (xb9?xb9.build(worker,e.name,initial):worker.build(e.name));meshes=await scheduler.run(hydrateGeometry(packet,THREE,materialCache,world,xb9?.library()));state.cache=packet.cache;}
+      else {packet=e.local;meshes=xb9?await xb9.localMeshes(e.name,packet.meshes,initial):packet.meshes;if(xb9)packet.calls=meshes.map(m=>m.name);}
       const p=packet.plan;
       const publishStart=performance.now();
       if(!initial&&e.name==='lechan'&&world.lechanLighting){for(const m of meshes)if(m.name.startsWith('lmp_lechan_bronze')){
@@ -273,9 +282,10 @@ export async function buildProcLandmarks(scene, deps) {
         m.material=m.material.clone();m.material.emissive=new THREE.Color(0x9b764d);world.lechanLighting.bronze.push(m.material);
       }}
       publishLandmark(scene,meshes,world,{late:!initial,reduced:globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches||TIER===0});
-      state.built[e.name]={tris:packet.tris,calls:packet.buffers?.map(b=>b.mk+'|'+b.bk)||packet.calls,meshes:meshes.length,
+      state.built[e.name]={tris:packet.tris,calls:packet.buffers?.map(b=>b.mk+'|'+b.bk).concat((packet.gfx||[]).map((b,i)=>'gfx_'+b.kind+i+'|'+b.bk))||packet.calls,meshes:meshes.length,
         solids:p.solids.length,colliders:p.colliders.length,removed:e.removed,workerMs:packet.workerMs||0,ms:performance.now()-start,
         cacheHit:!!packet.cacheHit,bitmapFallbacks:packet.bitmapFallbacks||0,initial,...p.info};
+      xb9?.published(e.name,meshes);
       // world.js creates these immediately only when Le Chan is initially built.
       // Late construction reconnects the same live world property read by main.
       if(!initial&&e.name==='lechan'&&world.lechanCenter&&!world.lechanLighting){const {createLeChanLights}=await import('./lechan_lights.js');world.lechanLighting=createLeChanLights(scene,world,deps.addCollider);}
@@ -291,6 +301,6 @@ export async function buildProcLandmarks(scene, deps) {
   state.initial=scheduled.initial;state.order=scheduled.ordered;
   performance.mark('lm:initial-ready');
   // No unhandled promise on a builder failure; diagnostics retain the failure.
-  state.done=scheduled.done.then(()=>{state.complete=true;performance.mark('lm:all-ready');worker?.close();},error=>{state.error=String(error.stack||error);worker?.close();});
+  state.done=scheduled.done.then(async()=>{if(xb9)await xb9.complete();state.complete=true;performance.mark('lm:all-ready');worker?.close();},error=>{state.error=String(error.stack||error);worker?.close();});
   return state;
 }

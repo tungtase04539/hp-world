@@ -2,7 +2,7 @@
 // Không nhập three/DOM ở đầu file: scheduler/cache được kiểm trong Node và
 // cùng file là module-worker. Tessellation và canvas chạy trong worker.
 export const SLICE_MS = 8;
-export const CACHE_VERSION = 1;
+export const CACHE_VERSION = 2;
 export const CACHE_DB = 'hp3d-lmcache';
 
 export function nearestLandmarks(entries, spawn) {
@@ -58,6 +58,11 @@ export async function sourceHash(source) {
 }
 export async function cacheKey(source, tier, context = '') {
   return `v${CACHE_VERSION}:t${tier}:${await sourceHash(source + '\n' + context)}`;
+}
+
+// XB9: a planned legacy packet cannot satisfy a descriptor/slot-specific build.
+export async function geometryPacketKey(planKey, gfx = null) {
+  return gfx ? planKey + ':gfx:' + await sourceHash(JSON.stringify(gfx)) : planKey;
 }
 
 // Reuse the shipped font declarations, including unicode subsets and ?v=2.
@@ -124,7 +129,8 @@ export async function openGeometryCache(signature, indexedDB = globalThis.indexe
   };
 }
 export function validGeometryPacket(packet) {
-  if (!packet || typeof packet.name!=='string' || !Array.isArray(packet.buffers) || !packet.buffers.length ||
+  if (!packet || typeof packet.name!=='string' || !Array.isArray(packet.buffers) || (!packet.buffers.length && !packet.gfx?.length) ||
+    (packet.gfx !== undefined && !Array.isArray(packet.gfx)) ||
     !Number.isInteger(packet.tris) || packet.tris<=0 || !Array.isArray(packet.materials) || !packet.plan) return false;
   const plan=packet.plan,finite=a=>Array.isArray(a)&&a.every(Number.isFinite);
   if (!Array.isArray(plan.solids) || !plan.solids.every(s=>s&&Number.isFinite(s.h)&&Array.isArray(s.ring)&&s.ring.every(p=>finite(p)&&p.length===2)) ||
@@ -141,7 +147,18 @@ export function validGeometryPacket(packet) {
     b.c.length === b.p.length && b.u.length * 3 === b.p.length * 2 && b.i.length % 3 === 0 &&
     b.sphere?.length === 4 && b.sphere.every(Number.isFinite) && b.sphere[3] >= 0 &&
     [b.p,b.n,b.c,b.u].every(a => a.every(Number.isFinite)) && b.i.every(i => i < b.p.length / 3)) &&
-    packet.buffers.reduce((n,b)=>n+b.i.length/3,0)===packet.tris;
+    (packet.gfx??[]).every(b =>
+      b && typeof b.pool==='string' && b.pool.length>0 && b.kind==='opaque' && ['core','near'].includes(b.bk) &&
+      b.frame && ['ox','oz','th','y0'].every(k=>Number.isFinite(b.frame[k])) && Number.isFinite(b.nearR) && b.nearR>0 &&
+      b.p instanceof Float32Array && b.p.length>0 && b.p.length%3===0 && b.n instanceof Float32Array && b.n.length===b.p.length &&
+      b.u instanceof Float32Array && b.u.length*3===b.p.length*2 && b.t instanceof Float32Array && b.t.length===b.p.length &&
+      (b.l instanceof Uint8Array || b.l instanceof Uint16Array || b.l instanceof Float32Array) && b.l.length*3===b.p.length &&
+      (b.a instanceof Uint8Array || b.a instanceof Float32Array) && b.a.length*3===b.p.length*4 &&
+      (b.i instanceof Uint16Array || b.i instanceof Uint32Array) && b.i.length>0 && b.i.length%3===0 && b.i.every(i=>i<b.p.length/3) &&
+      Array.isArray(b.sphere) && b.sphere.length===4 && b.sphere.every(Number.isFinite) && b.sphere[3]>=0 &&
+      [b.p,b.n,b.u,b.t].every(a=>a.every(Number.isFinite)) && b.t.every(x=>x>=0) &&
+      b.l.every(x=>Number.isInteger(x)&&x>=0&&x<=255) && b.a.every((x,i)=>x===(i%4===1?2:0))) &&
+    [...packet.buffers,...(packet.gfx??[])].reduce((n,b)=>n+b.i.length/3,0)===packet.tris;
 }
 
 export function createLandmarkWorker(entries, tier) {
@@ -160,7 +177,8 @@ export function createLandmarkWorker(entries, tier) {
   const ready = call('init', {entries,tier});
   // The caller awaits this at the world hook; avoid an early unhandled rejection.
   ready.catch(() => {});
-  return { ready, async plan(data) { await ready; return call('plan', {data}); }, async build(name) { await ready; return call('build', {name}); },
+  return { ready, async plan(data) { await ready; return call('plan', {data}); }, async build(name, gfx = null) { await ready; return call('build', gfx ? {name,gfx} : {name}); },
+    async enableGfx() { await ready; return call('gfx-init'); },
     close() { worker.terminate(); for (const p of pending.values()) p.reject(new Error('worker closed')); pending.clear(); } };
 }
 
@@ -169,7 +187,7 @@ const textureSlots = ['map','emissiveMap','alphaMap','normalMap','bumpMap','roug
 
 // Hydration creates BufferAttribute views, never copies/tessellates vertex arrays.
 // Bounding spheres were computed in the worker. Each yielded unit is small.
-export function* hydrateGeometry(packet, THREE, materialCache, world) {
+export function* hydrateGeometry(packet, THREE, materialCache, world, gfx = null) {
   const byId = new Map();
   for (const item of packet.materials) {
     let m = materialCache.get(item.key);
@@ -216,6 +234,16 @@ export function* hydrateGeometry(packet, THREE, materialCache, world) {
     if(b.bk==='near'){m.userData.noMerge=true;m.userData.farHide={x:b.frame.ox,z:b.frame.oz,r:b.nearR};}
     m.updateMatrixWorld(true);meshes.push(m);yield 'mesh:'+packet.name+':'+b.mk;
   }
+  if(gfx)for(const [index,b] of (packet.gfx??[]).entries()){
+    const g=new THREE.BufferGeometry();
+    for(const [name,a,size] of [['position',b.p,3],['normal',b.n,3],['uv',b.u,2],['gfxTint',b.t,3],['gfxLayer',b.l,1],['gfxAux',b.a,4]])g.setAttribute(name,new THREE.BufferAttribute(a,size));
+    g.setIndex(new THREE.BufferAttribute(b.i,1));g.boundingSphere=new THREE.Sphere(new THREE.Vector3(...b.sphere.slice(0,3)),b.sphere[3]);
+    gfx.prepare(g);const m=new THREE.Mesh(g,gfx.material(b.pool,b.kind));
+    m.name=`lmp_${packet.name}_gfx_${b.kind}${index}${b.bk==='near'?'_near':''}`;
+    m.castShadow=true;m.receiveShadow=true;m.userData.gfxLandmark=true;
+    if(b.bk==='near'){m.userData.noMerge=true;m.userData.farHide={x:b.frame.ox,z:b.frame.oz,r:b.nearR};}
+    m.updateMatrixWorld(true);meshes.push(m);yield 'gfx:'+packet.name+':'+index;
+  }
   return meshes;
 }
 
@@ -239,12 +267,12 @@ export function publishLandmark(scene, meshes, world, { late = false, reduced = 
   const copies=new Map();
   // Keep the original depth writes during opacity blending. Disabling them
   // lets rear walls paint over the facade cards inside a merged building mesh.
-  if(visible)for(const m of meshes){let c=copies.get(m.material);if(!c){c=m.material.clone();c.transparent=true;c.opacity=0;copies.set(m.material,c);}m.userData.lmOriginalMaterial=m.material;m.material=c;}
+  if(visible)for(const m of meshes){if(m.userData.gfxLandmark)continue;let c=copies.get(m.material);if(!c){c=m.material.clone();c.transparent=true;c.opacity=0;copies.set(m.material,c);}m.userData.lmOriginalMaterial=m.material;m.material=c;}
   for(const m of meshes){scene.add(m);m.updateMatrixWorld(true);m.matrixAutoUpdate=false;
     const f=m.userData.farHide;if(late&&f&&world.farHideList)world.farHideList.push([m,f.x,f.z,f.r*f.r,false]);}
   if(copies.size){let first;const duration=reduced?120:220;const frame=t=>{first??=t;const a=Math.min(1,(t-first)/duration),opacity=landmarkFadeAt(a);
     for(const c of copies.values())c.opacity=opacity;
-    if(a<1)raf(frame);else{for(const m of meshes){m.material=m.userData.lmOriginalMaterial;delete m.userData.lmOriginalMaterial;}for(const c of copies.values())c.dispose();}};raf(frame);}
+    if(a<1)raf(frame);else{for(const m of meshes){if(m.userData.lmOriginalMaterial){m.material=m.userData.lmOriginalMaterial;delete m.userData.lmOriginalMaterial;}}for(const c of copies.values())c.dispose();}};raf(frame);}
 }
 
 // Static ESM edges only. Tokenize before looking for declarations so quoted
@@ -388,6 +416,7 @@ async function workerMain() {
       return URL.createObjectURL(new Blob([source],{type:'text/javascript'}));
     })();urls.set(url,promise);return promise;
   };
+  const loadConverter=()=>import(new URL('../gfx/lm/convert.js',import.meta.url).href);
   async function initialize({entries,tier}){
     state={tier,entries,plans:new Map(),packets:new Map()};
     const load=async relative=>import(await moduleURL(new URL(relative,import.meta.url).href));
@@ -404,6 +433,14 @@ async function workerMain() {
     state.signature=await sourceHash([...sources].sort(([a],[b])=>a.localeCompare(b)).map(([u,s])=>u+'\n'+s).join('\n'));
     state.cache=await openGeometryCache(state.signature);
     return {signature:state.signature,cache:state.cache.stats,fonts:state.fonts,bitmapTextures:typeof createImageBitmap==='function'};
+  }
+  async function enableGfx(){
+    if(state.converter)return {signature:state.signature};
+    await fetchSource(new URL('../gfx/lm/convert.js',import.meta.url).href);
+    state.converter=await loadConverter();
+    state.signature=await sourceHash([...sources].sort(([a],[b])=>a.localeCompare(b)).map(([u,s])=>u+'\n'+s).join('\n'));
+    state.cache.close();state.cache=await openGeometryCache(state.signature);state.packets?.clear();
+    return {signature:state.signature};
   }
   function context(data, metadata=false){
     const world={...data.world,lmMasses:[],facadeMats:[]},missing=new Map();
@@ -439,31 +476,41 @@ async function workerMain() {
     let json;try{json=m.toJSON();}finally{Object.assign(m,saved);}
     return {id,key,json,textures,night};
   }
-  async function build(name){
+  async function build(name, gfx = null){
     const item=state.plans.get(name);if(!item)throw new Error('unplanned '+name);
-    let packet=state.packets.get(name),hit=!!packet;
+    const key=await geometryPacketKey(item.key,gfx);
+    let packet=gfx?await state.cache.get(key):state.packets.get(name);
+    if(!gfx&&(packet?.gfxKey||packet?.gfx?.length))packet=null;
+    if(!packet&&!gfx)packet=await state.cache.get(key);
+    const hit=!!packet;
     if(!packet){
       const {k,pend,world,missing}=context(item.data),start=performance.now();state.kit.initKit(world);
       const info=(await state.modules.get(name).build(k))||{};if(missing.size)throw new Error('unresolved road query');
       // Deferred canvas text must finish before its immutable pixel snapshot.
       await new Promise(r=>setTimeout(r,0));
-      const buffers=[],materials=[],seen=new Map();let tris=0;
+      let converted;
+      if(gfx){
+        if(!state.converter)throw Error('XB9 converter not activated');
+        const raw=[];for(const B of pend.builders)for(const b of B.bufs.values())if(b.i.length)raw.push({...b,key:(B.custom.has(b.mk)?name:'kit')+':'+b.mk,frame:B.f,nearR:B.nearR});
+        converted=state.converter.convertLandmarkBuffers(raw,gfx);
+      }
+      const buffers=[],materials=[],seen=new Map();let tris=converted?.converted.tris??0;
       for(const B of pend.builders)for(const b of B.bufs.values()){
-        if(!b.i.length)continue;
+        if(!b.i.length || gfx?.rows[(B.custom.has(b.mk)?name:'kit')+':'+b.mk])continue;
         const custom=B.custom.get(b.mk),m=custom?custom.m:state.kit.material(b.mk);
         let id=seen.get(m);if(id===undefined){id=materials.length;seen.set(m,id);materials.push(serializeMaterial(m,id,custom?name+':'+b.mk:'kit:'+b.mk,world.facadeMats.includes(m)));}
         const p=new Float32Array(b.p),n=new Float32Array(b.n),c=new Float32Array(b.c),u=new Float32Array(b.u),i=p.length/3>65535?new Uint32Array(b.i):new Uint16Array(b.i);
         const g=new state.THREE.BufferGeometry();g.setAttribute('position',new state.THREE.BufferAttribute(p,3));g.computeBoundingSphere();const s=g.boundingSphere;
         buffers.push({p,n,c,u,i,mk:b.mk,bk:b.bk,frame:B.f,nearR:B.nearR,material:id,sphere:[...s.center.toArray(),s.radius]});g.dispose();tris+=i.length/3;
       }
-      packet={name,buffers,materials,plan:{...item.plan,info},tris,workerMs:performance.now()-start};
-      await state.cache.put(item.key,packet);
+      packet={name,buffers,materials,plan:{...item.plan,info},tris,workerMs:performance.now()-start,...(gfx?{gfx:converted.gfx,gfxKey:key}:{})};
+      await state.cache.put(key,packet);
     }
-    state.packets.delete(name);return {...packet,cacheHit:hit,key:item.key,cache:{...state.cache.stats}};
+    state.packets.delete(name);return {...packet,cacheHit:hit,key,cache:{...state.cache.stats}};
   }
   let chain=Promise.resolve();
   globalThis.onmessage=({data})=>{chain=chain.then(async()=>{try{
-    const result=data.type==='init'?await initialize(data):data.type==='plan'?await plan(data.data):await build(data.name);
+    const result=data.type==='init'?await initialize(data):data.type==='plan'?await plan(data.data):data.type==='gfx-init'?await enableGfx():await build(data.name,data.gfx);
     if(data.type==='build'&&typeof createImageBitmap==='function'){
       // ImageBitmap upload ignores Texture.flipY/premultiplyAlpha. Apply those
       // exact flags here, in the worker; the UI only attaches the bitmap.
@@ -477,6 +524,7 @@ async function workerMain() {
     // vertices, so a large atlas is not synchronously cloned onto the UI thread.
     const transfer=data.type==='build'?[...new Set([
       ...result.buffers.flatMap(b=>[b.p.buffer,b.n.buffer,b.c.buffer,b.u.buffer,b.i.buffer]),
+      ...(result.gfx??[]).flatMap(b=>[b.p.buffer,b.n.buffer,b.u.buffer,b.t.buffer,b.l.buffer,b.a.buffer,b.i.buffer]),
       ...result.materials.flatMap(m=>Object.values(m.textures).flatMap(t=>t.pixels?[t.pixels.buffer]:[])),
       ...result.materials.flatMap(m=>Object.values(m.textures).flatMap(t=>t.bitmap?[t.bitmap]:[])),
     ])]:[];
