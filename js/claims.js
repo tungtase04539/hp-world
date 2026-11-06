@@ -71,3 +71,23 @@ export function claimOverlapFrac(pts, kinds = null, skip = null) {
 }
 export function claimsAll() { return list; }
 export function claimStats() { const by = {}; for (const c of list) by[c.kind] = (by[c.kind] || 0) + 1; return { total: list.length, by }; }
+
+// E3c1: explicit rotated boxes, independent of the claim registry.
+export function shapesContain(shapes, x, z) {
+  for (const c of shapes) {
+    const dx = x - c.cx, dz = z - c.cz, cs = Math.cos(c.rot), sn = Math.sin(c.rot);
+    if (Math.abs(dx * cs - dz * sn) <= c.hx && Math.abs(dx * sn + dz * cs) <= c.hz) return true;
+  }
+  return false;
+}
+export function shapesOverlapFrac(pts, shapes) {
+  let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9;
+  for (const [x, z] of pts) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+  const step = Math.max(1, Math.sqrt(((x1 - x0) * (z1 - z0)) / 400));
+  let n = 0, hit = 0;
+  const poly = { type: 'poly', pts, bb: [x0, z0, x1, z1] };
+  for (let x = x0 + step / 2; x < x1; x += step) for (let z = z0 + step / 2; z < z1; z += step) {
+    if (!inside(poly, x, z)) continue; n++; if (shapesContain(shapes, x, z)) hit++;
+  }
+  return n ? hit / n : 0;
+}

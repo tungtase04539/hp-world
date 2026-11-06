@@ -16,7 +16,8 @@
 // nhưng tiết kiệm hơn thế nhờ ~1.100 canvas không vẽ + ~2.600 mesh ít hơn cho freezeStatic.
 import { FLAG } from './buildings_data.js';
 import { rbData, rbGrid } from './rbdata.js';
-import { claimBox } from './claims.js';
+import { claimBox, shapesContain, shapesOverlapFrac } from './claims.js';
+import { matchOwnerPins } from './ownerpins.js';
 import { BRAND_MAP, debrand } from './brands.js';
 import { PARKS } from './mapdata.js';
 import { LM_POLY } from './landmark_polys.js';
@@ -601,6 +602,19 @@ function commitSink(sink, THREE, realScene, realFC, colliders, opts) {
     h.row[7] = h.ok ? 1 : 0; heroCand.push(h.row);
     if (h.ok) { h.it.removed = 'hero'; nHero++; }
   }
+  // 3d PINNED: owner footprints supersede civic/tower stand-ins before duplicate selection.
+  const ownerPins = matchOwnerPins(D), pinned = []; let nPinned = 0;
+  if (ownerPins instanceof Map) for (const it of bl) {
+    if (it.removed || (it.kind !== 'civic' && it.kind !== 'tower')) continue;
+    const shapes = claimRects(it).map(r => ({ cx: r.cx, cz: r.cz, hx: r.hx + 0.5, hz: r.hz + 0.5, rot: r.rot }));
+    for (const [b, pin] of ownerPins) {
+      const pinPts = []; for (let v = D.vStart[b]; v < D.vStart[b + 1]; v++) pinPts.push([D.x[v], D.z[v]]);
+      const frac = shapesOverlapFrac(pinPts, shapes);
+      if (!shapesContain(shapes, pin.cx, pin.cz) && frac <= 0.2) continue;
+      it.removed = 'pinned'; it.pinnedBy = pin.way; nPinned++;
+      pinned.push([it.name, pin.way, +frac.toFixed(4)]); break;
+    }
+  }
   // 4) trùng lặp giữa các nhà còn lại (ưu tiên: danh tính > nhà; khớp nhà thật hơn; chi tiết hơn; vẽ trước)
   const surv = bl.filter((it) => !it.removed);
   const cellOwner = new Map();
@@ -997,8 +1011,9 @@ function commitSink(sink, THREE, realScene, realFC, colliders, opts) {
     // kinds = TỔNG nhà theo loại (kể cả bản trùng bị gỡ); keptKinds = chỉ nhà GIỮ LẠI (có claim)
     kinds: { civic: cnt((it) => it.bldg && it.kind === 'civic'), tower: cnt((it) => it.bldg && it.kind === 'tower'), heritage: cnt((it) => it.bldg && it.kind === 'heritage'), bespoke: cnt((it) => it.bldg && it.kind === 'bespoke'), house: cnt((it) => it.bldg && it.kind === 'house'),
       tree: cnt((it) => it.kind === 'tree'), open: cnt((it) => it.kind === 'open'), prop: cnt((it) => it.kind === 'prop'), sys: cnt((it) => it.kind === 'sys') },
+    pinned,
     heroCand,   // W5-A: [tên, loại, phần khối đặc trên nhà hero, ô đặc, m² nhà hero, cao, nhà hero, gỡ?, cx, cz, chương trình nhà hero chính, giữ-danh-tính?]
-    removed: { total: nRem, overlap: cnt((it) => it.removed === 'overlap'), near: cnt((it) => it.removed === 'near'), park: cnt((it) => it.removed === 'park'), dup: cnt((it) => it.removed === 'dup'), hero: nHero, attached: propsRemoved },
+    removed: { total: nRem, overlap: cnt((it) => it.removed === 'overlap'), near: cnt((it) => it.removed === 'near'), park: cnt((it) => it.removed === 'park'), dup: cnt((it) => it.removed === 'dup'), hero: nHero, pinned: nPinned, attached: propsRemoved },
     keptBuildings: bl.filter((it) => !it.removed).length,
     keptKinds: bl.filter((it) => !it.removed).reduce((o, it) => { o[it.kind] = (o[it.kind] || 0) + 1; return o; }, {}),
     wings: bl.filter((it) => it.wingOf).map((it) => [it.name, it.wingOf, it.kind]),

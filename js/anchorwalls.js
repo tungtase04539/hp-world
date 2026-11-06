@@ -100,3 +100,34 @@ export function cbWallPieces(roads, gates = []) {
   }
   return pieces;
 }
+
+// E3c1: exact projection of polygon/band intersections onto the strip axis.
+// Edge portions in the band cover boundary crossings; z=0 interior intervals
+// also cover a strip enclosed by a polygon whose boundary is outside the band.
+export function cbStripSpans(x0, x1, halfWidth, polys, eps = 0.02) {
+  const band = halfWidth + eps, blocked = [];
+  const add = (a, b) => { a = Math.max(x0, a); b = Math.min(x1, b); if (a <= b) blocked.push([a, b]); };
+  for (const P of polys) {
+    const cross = [];
+    for (let i = 0; i < P.length; i++) {
+      const [ax, az] = P[i], [bx, bz] = P[(i + 1) % P.length], dx = bx - ax, dz = bz - az;
+      if ((az > 0) !== (bz > 0)) cross.push(ax - az * dx / dz);
+      if (dz === 0) { if (Math.abs(az) <= band) add(Math.min(ax, bx), Math.max(ax, bx)); continue; }
+      const a = (-band - az) / dz, b = (band - az) / dz;
+      const lo = Math.max(0, Math.min(a, b)), hi = Math.min(1, Math.max(a, b));
+      if (lo <= hi) { const u = ax + dx * lo, v = ax + dx * hi; add(Math.min(u, v), Math.max(u, v)); }
+    }
+    cross.sort((a, b) => a - b);
+    for (let i = 0; i + 1 < cross.length; i += 2) add(cross[i], cross[i + 1]);
+  }
+  blocked.sort((a, b) => a[0] - b[0]);
+  const union = [];
+  for (const [a, b] of blocked) {
+    if (union.length && a <= union[union.length - 1][1]) union[union.length - 1][1] = Math.max(union[union.length - 1][1], b);
+    else union.push([a, b]);
+  }
+  const spans = []; let at = x0;
+  for (const [a, b] of union) { if (a - at >= 0.30) spans.push([at, a]); at = Math.max(at, b); }
+  if (x1 - at >= 0.30) spans.push([at, x1]);
+  return spans;
+}
