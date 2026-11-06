@@ -79,3 +79,30 @@ node tools/qa/g4e_shots.mjs --out /work/evidence/g4efu/browser --chrome /usr/bin
 ```
 
 STATUS: PASS (G4eFU T1–T4 và P5): toàn bộ kiểm tra G4e đạt; full suites còn lỗi BASE và full server candidate thêm một native V8 abort, rerun file đó đạt như ghi trên. Brand-comment thuộc I1/GFX.
+
+## G4eFUFU — vòng đời hold khi đổi phin (06/11/2026)
+
+BASE của lượt này: `06399f6ff25c3efc203ff1465669ebb6481f8d0f`, snapshot một commit sau merge G4eFU. Ba precondition nội dung đều đạt; evidence mới ở `/work/evidence/g4efufu/`. Các kết quả browser/full suites phía trên thuộc G4eFU, không phải lượt đo lại của G4eFUFU.
+
+**T1 — sửa mount.** G4eFU đã loại overlap khỏi lịch nominal trong `buildCoffee`; việc đó chưa bảo đảm vòng đời hold khi người chơi tự đổi phin. Mount gọi `cancel()` khi đổi bằng Q/E, tab hoặc R1, nhưng xóa `pointer`/`heldKeys`/`downKeys` ngay cả khi `canonical()` từ chối cancel. Tái hiện cụ thể: đổi phin trong khoảng cách event tối thiểu 6 ms sau start; key-up hoặc touch release sau đó không còn giữ cue để đóng hold.
+
+`js/jobs4/food/nem_cua_be.js` nay giữ cancel bị từ chối trong `pendingCancels`, theo cueId. Cancel hợp lệ vẫn ghi ngay lúc đổi phin; cancel quá sát start được thử lại trước input tiếp theo và trong update, dùng đúng `clock.now()` thực do host tiêm. Chỉ bỏ khỏi hàng chờ khi đã ghi cancel hoặc cue không còn held. Nhả lần nữa, đổi nhiều lần và dispose sau khi đã đóng không sinh terminal trùng. Không nới reaction/rate guard, không tạo timestamp giả, không sửa public exports/task schema keys, lịch shared cà phê hay fixture đã merge.
+
+Nếu không có update giữa switch và action mới, cancel chờ được ưu tiên tại timestamp input đó; action cùng timestamp vẫn chịu khoảng cách event 6 ms và cần thử lại sau gap. Regression riêng kiểm key-up/touch release là thông báo đầu tiên sau switch, không cần update xen giữa. Không dùng dispose để che orphan trong assertion.
+
+**Test mới:** `tests/v2/g4e_hold_switch.test.mjs` có 12 test, tổng 196 lượt mount. Matrix gồm tamp/bloom/second/foam × keyboard/touch × sáu đường chuyển phin (E→2, Q→6, tab2, R1→2, tab4+R1→5, tab4+R1+R1→6) × bốn thời điểm (0/5/6 ms và giữa hold). Thêm immediate release, repeated switches và cancel tái nhập từ presentation khi đổi cue touch. Mỗi lượt assert đúng một start và đúng một end-or-cancel cho cue được thử, tất cả start trong log đều đã đóng trước dispose, và G0 `scoreLog` nhận log valid. Phin1 được chủ động để chưa hoàn thành sau cancel; năm phin còn lại làm recipe thật qua mount tới serve đủ min duration. Không tuyên bố các lượt cố ý cancel đạt quality hoàn hảo.
+
+Hai lượt regression keyboard/touch dùng **plan tổng hợp kiểu BASE cũ**: grounds của phin2 nằm giữa tamp hold của phin1. Plan được tạo/seal bằng factory hiện có và pure solution qua G0 trước khi chạy mount; đây không phải task lịch sử lấy từ ancestor không có trong snapshot. Driver cho update chạy giữa switch và action chồng hold; vì thế cancel và action đều có timestamp thật, đủ gap. Lượt driver đầu bỏ update này đạt 10/12, hai tap bị rate guard chặn sau deferred cancel; giữ nguyên `hold-switch-fixed.log`, không tính là lượt PASS.
+
+| Kiểm tra lượt G4eFUFU | Kết quả |
+| --- | --- |
+| BASE, 69 test G4e có sẵn | 69 pass / 0 fail / 0 skip |
+| 12 test mới cuối cùng với mount BASE nạp qua loader evidence | 0 pass / 12 fail; đều thiếu end-or-cancel |
+| Candidate, toàn bộ G4e | 81 pass / 0 fail / 0 skip |
+| Cú pháp hai tệp JS mới/sửa, `git diff --check` | PASS |
+
+Lệnh chính: `node --test --test-concurrency=1 'tests/v2/g4e_*.test.mjs'`. Log/count/exit: `g4e-base.*`, `g4e-final.*`, `hold-switch-final-base-verified.*`; loader và nguyên bản mount BASE nằm cùng evidence, không sửa working tree để đối chứng. `hold-switch-base.*` giữ lần đỏ đầu; `hold-switch-final-base.log` là lần loader chưa được tạo vì lỗi setup Python, không tính là proof regression. Hash/scope audit giữ trong `scope-audit.json`. Không chạy lại full v2/server trong lượt sửa mount này.
+
+**T2 — giới hạn browser/GPU.** G4eFUFU không chụp browser mới và **không đo FPS, frame time hoặc hiệu năng GPU**. Bằng chứng G4eFU vẫn ghi `__hp.tier=0`, `__hp.gpu=ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)`. Đây là SwiftShader CPU; profile/budget T3/T2/T2M/T1/T0 không phải GPU thật. Bằng chứng real GPU vẫn chưa có; không suy ra cải thiện hiệu năng từ test Node hay ảnh cũ. T3 hoàn thành bằng phần bổ sung này, phân biệt rõ sửa lịch G4eFU và sửa lifecycle mount G4eFUFU.
+
+STATUS: PASS (G4eFUFU T1/T3 và ghi rõ giới hạn T2; không chứng nhận real GPU).
