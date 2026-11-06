@@ -33,7 +33,7 @@ Daylight [06,18) and night [18,24)∪[00,06) each take 3587.5 real seconds. Nigh
 | `u18Boost(economy,{playedMinutesToday})` | `{active,jobXpMul,talentXpMul}`. First 30 minutes only. No money field. Host still enforces 60 min/day. |
 | `dailyCap(economy,accountAgeMs)` | 1.5M if strictly younger than 72h; 3.5M thereafter. |
 | `livingCostPerHour(economy,rank)` | 35k / 45k / 55k / 65k per real played hour. |
-| `ledgerLimit(economy,kind)` | 50M for house_buy/front_buy/shop_upgrade/fleet_buy debits and front_refund credit; other well-formed kinds 1.5M. Direction and refund-only restrictions are in economy.ledger.kinds. |
+| `ledgerLimit(economy,kind)` | 50M for house_buy/front_buy/shop_upgrade/fleet_buy debits and front_refund credit; 2M for furniture_buy debits (G0d); other well-formed kinds 1.5M. Direction and refund-only restrictions are in economy.ledger.kinds. |
 | `counterShiftPay(economy,{...shiftArgs,customers})` | Always shiftPay at chủ. Customers must be nonnegative; 0/4/8/16/32/160 all produce the same pay. |
 | `tillAccrual(shops,{cap,till,minutes,customers,priceFactor=1,decor=1,reputation=1})` | Nonnegative integer addition ≤cap−till, bounded by shared 350k total. Flow changes fill speed, never the cap. See daily-budget accounting below. |
 | `freezeData(value)`, `ruleError(code)`, `ruleFunction(fn)` | Shared recursive immutability, typed-error helpers, and a frozen boundary wrapper that catches malformed-input exceptions and rejects nonfinite/negative scalar results. |
@@ -449,11 +449,19 @@ The six catalog facts are v2.legacy.life.drink (drink), v2.legacy.life2.checkin 
 
 The reserved wire mapping remains: V2_SHIFT_DONE=64, V2_SHOP_SALE=65, V2_TILL_FILLED=66, V2_LOT_CHANGED=67, V2_QUEUE_OFFER=68, V2_SO_SEEN=69, V2_SO_CONFIRMED=70, V2_RELATIONSHIP_GAIN=71, V2_STREET_START=72, V2_STREET_END=73, V2_REP_UPDATED=74, V2_CUP_UPDATED=75, V2_NEEDS_BUFF=76, V2_SERVICE_DONE=77, V2_FLEET_CHANGED=78, V2_HOME_CHANGED=79, V2_STORY_PROGRESS=80. They are unique and disjoint from all legacy own values 1–20, including hidden 17–19. Payload formatting stays in shared/v2/push_wire.js.
 
-With v2 disabled, every source keeps the nonzero integer ±1,500,000 rule. Enabled house_buy/front_buy/shop_upgrade/fleet_buy allow debits down to -50,000,000, while their credits and other sources keep the legacy credit cap. Enabled front_refund requires positive amount ≤50,000,000, flow refund, exact reference {lotId,purchaseKey}, canonical purchase:<lotId>:<positive-safe-serial> and refund:<purchaseKey>. Under the caller's existing account lock, verify the durable same-account front_buy debit equals -amount. Wrong/missing account, lot, source, amount or key fails before insertion. An alternate refund key is rejected; the canonical same body replays already:true. A full wallet leaves the original debit and absent refund available for pending retry; G8 retains its ownership entitlement transactionally. No caller or migration is changed.
+With v2 disabled, every source keeps the nonzero integer ±1,500,000 rule. Enabled house_buy/front_buy/shop_upgrade/fleet_buy allow debits down to -50,000,000, while their credits and other sources keep the legacy credit cap. Enabled furniture_buy allows debits down to -2,000,000 and keeps the legacy credit cap. Enabled front_refund requires positive amount ≤50,000,000, flow refund, exact reference {lotId,purchaseKey}, canonical purchase:<lotId>:<positive-safe-serial> and refund:<purchaseKey>. Under the caller's existing account lock, verify the durable same-account front_buy debit equals -amount. Wrong/missing account, lot, source, amount or key fails before insertion. An alternate refund key is rejected; the canonical same body replays already:true. A full wallet leaves the original debit and absent refund available for pending retry; G8 retains its ownership entitlement transactionally. No caller or migration is changed.
 
 Area delivery compares an authority-assigned live session.area to the exact K1–K8 target. This snapshot has no service assigning that membership, and places.json has no coordinates. Unassigned sessions fail closed; the gateway does not infer v2 areas from legacy SPAWNS indexes. G15/R1 must supply authoritative membership before area pushes can reach live players. Account routing is functional independently.
 
 Proof: server/test/v2_g0b_hooks.test.js checks full-FEATURES route/subscriber/timer equality with env unset and 0, zero disabled wire output, exact targeted bytes, capability/reset validation, durable ledger boundaries/refunds and six committed facts with rollback/replay/return equality. tests/v2/g0b_client_hooks.test.mjs checks base enum/routes snapshots, unchanged static imports, guarded bootstrap/CAPS, lazy phone mounts and frozen photo metadata. Both files fail on the supplied base. Evidence also compares 80 legacy wire fixtures byte-for-byte and hashes the unchanged ledger CTE/aggregate/defer body. Existing Activities labels, Board host API v1 and fishing/kite hold files are byte-identical to base. Full-suite and browser limitations are recorded honestly in docs/G0b_REPORT.md; real-GPU review remains a host handoff.
+
+### G0d furniture debit kind (2026-11-06)
+
+`economy.ledger.kinds.furniture_buy` is `{ "direction": "debit", "limit": 2000000, "recordedPurchaseOnly": false, "once": false }`.
+Enabled server debits may reach -2,000,000; disabled or stopped registration restores ±1,500,000, even with a cached policy. Server credits retain the 1,500,000 bound.
+For G7, the limit is per debit: a quantity purchase is one debit of qty × price and must fit.
+Solo follows through `ledgerLimit` with the existing wallet direction check, so furniture credits return `wrong_direction`.
+Rent/utilities stay on G10's `v2_daily_cost` source.
 
 ### G0bFFUFU follow-up (2026-11-05)
 

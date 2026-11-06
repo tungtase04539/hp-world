@@ -11951,3 +11951,8 @@ STATUS: PARTIAL
 - Chiều cao yêu cầu phải đo `.g6-musician-body` trong SVG, không chỉ `.g6-musician-figure`: khung176px chỉ cho thân158,48px; khung180px cho162,08px. Toast PC top72 cần line-height1 riêng nghề nghe_si để không chạm nhãn (đáy108 / nhãn116). Không đổi export/plugin/mount, Activities hay Board API v1.
 - `node tools/qa/gpulock.mjs run -- node tools/qa/g6_shots.mjs --review --gpu` chụp12ảnh vào owner-UTC mới; --out phải chưa tồn tại, owner/summary cũ được xoá. Summary thất bại cũng có hardwareProof=false và renderer. CPU phải chọn --software, không dùng sân kit double để nhận world/perf/GPU đạt.
 - Bằng chứng `/work/evidence/G6aFUFU-followup/`: 12ảnh CPU đạt,177/177 hồi quy, shooter cũ keyboard/touch49input valid/replay1,25. Không refactor reduced-motion; kiểm exact-pixel bổ sung còn2pixel khác trên SwiftShader nên để --motion-check riêng, giữ PNG/log thất bại. GPU thật thiếu thiết bị và secscan của host còn mở. Báo cáo `docs/G6aFUFU_REPORT.md`, STATUS PARTIAL.
+## G0d (2026-11-06)
+
+- `furniture_buy` thêm vào economy.ledger.kinds: debit tối đa 2.000.000 đ khi registry v2 bật; tắt hoặc stop trả về giới hạn 1.500.000 đ dù policy đã cache. Giới hạn theo từng debit, mua số lượng là qty × price.
+- Solo tự theo `ledgerLimit`/direction hiện có; debit 2 triệu đạt, vượt 1 đ trả over_limit, credit trả wrong_direction. Thuê/điện nước giữ nguồn G10 `v2_daily_cost`; không sửa shared/solo runtime.
+- G0d + G0b server đạt 11/11; full v2 540→544 đạt, giữ 18 lỗi/6 skip; full server 1.498→1.502 đạt, giữ 1 lỗi/16 skip. Đối chiếu từng tên không có lỗi mới. Diff, biên và bằng chứng tại `docs/G0d_REPORT.md`, `/work/evidence/g0d/self_review.md`.
