@@ -1,0 +1,163 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>XB4a probe</title>
+<link rel="icon" href="data:,">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/lib/three.module.js","three/addons/":"/lib/jsm/","/js/assets.js":"/__xb4a_no_assets.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { installSky2 } from '/js/gfx/sky/index.js';
+import { sunDirectionAt, weatherLight } from '/js/gfx/sky/tod.js';
+import { skyColorJS } from '/js/gfx/sky/sky2.js';
+import { xd6TextureBudget } from '/js/gfx/sky/clouds.js';
+import { sunIrradiance, sunDirection } from '/js/skymodel.js';
+import { createMaterialLibrary } from '/js/gfx/materials/library.js';
+import { registerWarm, warmAll } from '/js/gfx/warmup.js';
+import { createTextureSystem } from '/js/gfx/textures.js';
+import { BUDGET } from '/js/gfx/budget.js';
+import { pickVariant, predictFormat } from '/js/gfx/tex_formats.js';
+
+const query=new URLSearchParams(location.search),smoke=query.has('smoke'),cost=query.has('cost'),shaderErrors=[],glErrors=[];
+window.__hp={gfx:{sentinel:'preserved'}};
+const fullCatalog=await fetch('/content/gfx/materials.json').then(r=>r.json());
+const catalog={...fullCatalog,materials:fullCatalog.materials.filter(r=>r.id==='wall_plaster_white_a'),decals:[]};
+const config=smoke?{manifest:null}:await fetch('/__xb4a_evidence/probe_inputs.json').then(r=>r.json());
+const textureBudget=smoke?null:xd6TextureBudget({profiles:BUDGET,rules:config.rules});
+const renderer=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});renderer.setPixelRatio(1);renderer.setSize(512,512);renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);
+renderer.debug.onShaderError=(gl,program,vs,fs)=>shaderErrors.push({program:gl.getProgramInfoLog(program),vertex:gl.getShaderInfoLog(vs),fragment:gl.getShaderInfoLog(fs),vertexSource:gl.getShaderSource(vs),fragmentSource:gl.getShaderSource(fs)});
+const gl=renderer.getContext();
+const size=512;
+function screenPixels(){const data=new Uint8Array(size*size*4);gl.readPixels(0,0,size,size,gl.RGBA,gl.UNSIGNED_BYTE,data);return data;}
+function png(data,w=size,h=size){const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;const context=canvas.getContext('2d'),pixels=new Uint8ClampedArray(data.length);for(let y=0;y<h;y++)pixels.set(data.subarray(y*w*4,(y+1)*w*4),(h-y-1)*w*4);context.putImageData(new ImageData(pixels,w,h),0,0);return canvas.toDataURL('image/png');}
+function rawRender(scene,camera,target){const previous=renderer.getRenderTarget();renderer.setRenderTarget(target);renderer.render(scene,camera);const data=new Uint8Array(target.width*target.height*4);renderer.readRenderTargetPixels(target,0,0,target.width,target.height,data);renderer.setRenderTarget(previous);return data;}
+function mean(data){let sum=0;for(let i=0;i<data.length;i+=4)sum+=data[i];return sum/(data.length/4*255);}
+function aces(c,exposure){const v=c.map(x=>x*exposure/.6),i=[.59719*v[0]+.35458*v[1]+.04823*v[2],.076*v[0]+.90834*v[1]+.01566*v[2],.0284*v[0]+.13383*v[1]+.83777*v[2]],f=i.map(x=>(x*(x+.0245786)-.000090537)/(x*(.983729*x+.432951)+.238081));return[1.60475*f[0]-.53108*f[1]-.07367*f[2],-.10208*f[0]+1.10813*f[1]-.00605*f[2],-.00327*f[0]-.07276*f[1]+1.07602*f[2]].map(x=>Math.max(0,Math.min(1,x)));}
+function display(c){return c.map(x=>Math.round(255*(x<=.0031308?12.92*x:1.055*x**(1/2.4)-.055)));}
+function components(data){const labels=new Uint8Array(size*size),queue=new Int32Array(size*size),areas=[];for(let start=0;start<labels.length;start++){if(labels[start]||data[start*4]<128)continue;let front=0,back=1;queue[0]=start;labels[start]=1;while(front<back){const p=queue[front++],x=p%size,y=Math.floor(p/size);for(const q of [x?p-1:-1,x<size-1?p+1:-1,y?p-size:-1,y<size-1?p+size:-1])if(q>=0&&!labels[q]&&data[q*4]>=128){labels[q]=1;queue[back++]=q;}}if(back>=4)areas.push(back);}return {count:areas.length,areas:areas.sort((a,b)=>b-a),minimumAreaPixels:4};}
+function displacement(a,b){let best={mse:Infinity,dx:0,dy:0};const score=(dx,dy)=>{let sum=0,n=0;for(let y=80;y<size-80;y+=8)for(let x=80;x<size-80;x+=8){const delta=a[(y*size+x)*4]-b[((y+dy)*size+x+dx)*4];sum+=delta*delta;n++;}return sum/n;};for(let dy=-64;dy<=64;dy+=2)for(let dx=-64;dx<=64;dx+=2){const mse=score(dx,dy);if(mse<best.mse)best={mse,dx,dy};}const coarse={...best};for(let dy=coarse.dy-1;dy<=coarse.dy+1;dy++)for(let dx=coarse.dx-1;dx<=coarse.dx+1;dx++){const mse=score(dx,dy);if(mse<best.mse)best={mse,dx,dy};}return {...best,metres:Math.hypot(best.dx,best.dy)*600/size,speedMs:Math.hypot(best.dx,best.dy)*600/size/10};}
+function checkGL(stage){for(let i=0;i<16;i++){const error=gl.getError();if(error===0)break;glErrors.push({stage,error});}}
+function patchMaterial(material,patch){const before=material.onBeforeCompile;material.onBeforeCompile=function(shader,r){before.call(this,shader,r);patch.transform(shader,r);};material.customProgramCacheKey=()=>patch.cacheKey;return material;}
+function disposeScene(scene,materials=[]){const geometries=new Set();scene.traverse(o=>{if(o.geometry)geometries.add(o.geometry);});for(const g of geometries)g.dispose();for(const m of materials)m.dispose();}
+function programNames(){return renderer.info.programs.map(p=>({name:p.name,id:p.id,cacheKey:p.cacheKey}));}
+async function compareProgramFamilies(profile,patch){
+  const counts=[];
+  for(const patched of [false,true]){
+    const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(65,1,.1,100),geometry=new THREE.BoxGeometry(1,1,1),target=new THREE.WebGLRenderTarget(16,16),lib=createMaterialLibrary({renderer,profile,catalog,capacities:4});
+    if(patched)for(const entry of patch.xb3Chunks)lib.registerChunk(entry.slot,entry);await lib.ready;
+    const lease=await lib.acquire(['wall_plaster_white_a']),place=lib.place('wall_plaster_white_a'),materials=[new THREE.MeshLambertMaterial(),new THREE.MeshStandardMaterial()],city=lib.material(place.poolKey,'opaque'),cityGeometry=geometry.clone();
+    lib.prepare(cityGeometry);for(let v=0;v<cityGeometry.attributes.position.count;v++)lib.setInstance(cityGeometry,v,'wall_plaster_white_a',{mode:3});
+    if(patched)for(const m of materials)patchMaterial(m,patch);
+    for(const [i,material]of [...materials,city].entries()){const mesh=new THREE.Mesh(i===2?cityGeometry:geometry,material);mesh.position.x=(i-1)*2;mesh.frustumCulled=false;scene.add(mesh);}
+    scene.add(new THREE.DirectionalLight(),new THREE.HemisphereLight());camera.position.z=8;
+    const before=new Set(renderer.info.programs.map(p=>p.id));await lib.warm(renderer,camera,scene);
+    for(const rt of [null,target]){renderer.setRenderTarget(rt);await renderer.compileAsync(scene,camera);renderer.render(scene,camera);}renderer.setRenderTarget(null);
+    const programs=programNames().filter(p=>!before.has(p.id)),builtins=materials.map(m=>({type:m.type,programs:renderer.properties.get(m).programs.size}));
+    counts.push({patched,count:programs.length,builtins,xb3Families:lib.info().programKeys.length,programs});
+    lib.release(lease);lib.dispose();geometry.dispose();cityGeometry.dispose();for(const m of materials)m.dispose();target.dispose();
+  }
+  const delta=counts[1].count-counts[0].count;return {counts,delta,pass:delta===0&&counts[0].count>0};
+}
+function conditionFrame(condition){return {dt:0,gameDt:0,hours:condition.hours,doy:condition.doy??278,sunDir:sunDirectionAt(condition.hours,condition.doy??278),weather:{state:condition.state,from:condition.state,transitionStart:-60000,transitionEnd:0,now:0,season:condition.doy===171?'summer':'autumn',wind:.2}};}
+const conditions=[{id:'K05',hours:12,state:'clear'},{id:'C8',hours:15.5,state:'cloudy'},{id:'K07',hours:17+20/60,state:'clear'},{id:'overcast',hours:10,state:'overcast'},{id:'thunderstorm',hours:16,state:'thunderstorm',flash:1},{id:'K12',hours:21,state:'clear'},{id:'C4_variant',hours:18.25,doy:171,state:'clear'}];
+async function build(profile){
+  const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(65,1,.1,6000);camera.position.set(180,60,230);camera.lookAt(0,15,0);
+  const textures=config.manifest?.rows?.length?createTextureSystem({renderer,profile,budget:textureBudget,manifest:config.manifest}):null;
+  const install=installSky2({renderer,scene,profile,registerWarm,seed:0x58423441,textures,texManifest:config.manifest});await install.ready;
+  const lib=createMaterialLibrary({renderer,profile,catalog,capacities:4});for(const entry of install.cloudShadow.patch.xb3Chunks)lib.registerChunk(entry.slot,entry);await lib.ready;
+  const lease=await lib.acquire(['wall_plaster_white_a']),place=lib.place('wall_plaster_white_a'),lambert=patchMaterial(new THREE.MeshLambertMaterial({color:0x808080}),install.cloudShadow.patch),standard=patchMaterial(new THREE.MeshStandardMaterial({color:0x808080,roughness:.7}),install.cloudShadow.patch),city=lib.material(place.poolKey,'opaque');
+  const ground=new THREE.Mesh(new THREE.PlaneGeometry(2000,2000),lambert);ground.rotation.x=-Math.PI/2;scene.add(ground);
+  for(let i=0;i<6;i++){const g=new THREE.BoxGeometry(20,10+(i%3)*10,20),m=[lambert,standard,city][i%3];if(m===city){lib.prepare(g);for(let v=0;v<g.attributes.position.count;v++)lib.setInstance(g,v,'wall_plaster_white_a',{mode:3});}const box=new THREE.Mesh(g,m);box.position.set((i%3-1)*55,5+(i%3)*5,Math.floor(i/3)*-70);scene.add(box);}
+  const sun=new THREE.DirectionalLight(0xffffff,2),hemi=new THREE.HemisphereLight(0xffffff,0x606060,.5);scene.add(sun,hemi);
+  const envScene=new THREE.Scene(),envMesh=new THREE.Mesh(install.sky2.mesh.geometry,install.sky2.envMaterial);envMesh.frustumCulled=false;envScene.add(envMesh);
+  const target=new THREE.WebGLRenderTarget(512,512,{depthBuffer:true});
+  function set(condition){const f=conditionFrame(condition);f.camera=camera;install.update(f);install.sky2.setFlash(condition.flash??0,Math.atan2(f.sunDir[0],-f.sunDir[2]));sun.position.fromArray(f.sunDir).multiplyScalar(1000);const E=sunIrradiance(f.sunDir[1]),w=weatherLight(f.weather);sun.color.setRGB(...E);sun.intensity=w.sunMul;hemi.intensity=w.ambMul*.5;renderer.toneMappingExposure=condition.hours>=17?4:1;}
+  set(conditions[0]);
+  const programFamilies=await compareProgramFamilies(profile,install.cloudShadow.patch);
+  await lib.warm(renderer,camera,scene);
+  for(const rt of [target,null]){if(rt)scene.remove(install.sky2.mesh);else scene.add(install.sky2.mesh);renderer.setRenderTarget(rt);await renderer.compileAsync(scene,camera);renderer.render(scene,camera);renderer.setRenderTarget(target);await renderer.compileAsync(envScene,camera);renderer.render(envScene,camera);}scene.add(install.sky2.mesh);
+  renderer.setRenderTarget(null);renderer.render(scene,camera);checkGL(profile+' warm');
+  return {scene,camera,install,lib,lease,sun,hemi,ground,lambert,standard,city,target,envScene,set,textures,programFamilies,
+    dispose(){install.dispose();lib.release(lease);lib.dispose();textures?.dispose();disposeScene(scene,[lambert,standard]);target.dispose();},
+  };
+}
+async function identityAndMirror(b){
+  const {createDayNight}=await import('/js/daynight.js'),oldScene=new THREE.Scene(),old=createDayNight(oldScene,{}),legacy=old.skyDome.material,newScene=new THREE.Scene(),newMesh=new THREE.Mesh(b.install.sky2.mesh.geometry,b.install.sky2.mesh.material);newMesh.frustumCulled=false;newScene.add(newMesh,b.sun.clone(),b.hemi.clone());
+  const camera=new THREE.PerspectiveCamera(80,1,.1,100),identity=[],mirrors=[],u=b.install.sky2.uniforms;
+  let directionScene,directionMaterial;
+  if(query.has('debugdir')){directionMaterial=new THREE.ShaderMaterial({vertexShader:newMesh.material.vertexShader,fragmentShader:'varying vec3 vDir;void main(){gl_FragColor=vec4(normalize(vDir)*.5+.5,1.0);}',side:THREE.BackSide,depthTest:false,depthWrite:false});directionScene=new THREE.Scene();directionScene.add(new THREE.Mesh(newMesh.geometry,directionMaterial));}
+  camera.lookAt(0,.3,-1);u.gfx4a_cloudEnabled.value=0;
+  for(const condition of conditions){
+    b.set(condition);u.gfx4a_cloudEnabled.value=0;old.t=condition.hours/24;
+    // Shared live uniforms isolate the shader port, including seasonal directions.
+    for(const[name,value]of Object.entries(u))if(legacy.uniforms[name]){const target=legacy.uniforms[name].value;if(target?.copy)target.copy(value.value);else legacy.uniforms[name].value=value.value;}
+    legacy.uniforms.uCloud.value=0;legacy.uniforms.uOvercast.value=0;u.gfx4a_flash.value=0;u.gfx4a_skyMul.value=1;
+    renderer.render(oldScene,camera);const reference=renderer.domElement.toDataURL('image/png');
+    u.gfx4a_lowSunEnabled.value=0;renderer.render(newScene,camera);const compatibility=renderer.domElement.toDataURL('image/png');
+    u.gfx4a_lowSunEnabled.value=1;renderer.render(newScene,camera);const corrected=renderer.domElement.toDataURL('image/png');
+    identity.push({id:condition.id,hours:condition.hours,doy:condition.doy??278,reference,compatibility,corrected});
+    b.set(condition); // Mirror normal weather/flash as well as the bare sky.
+    const s=u.uSunDir.value.toArray(),directions={zenith:[0,1,0],horizonSun:[s[0],.05,s[2]],horizonAway:[-s[0],.05,-s[2]]};
+    for(const[name,d]of Object.entries(directions))for(const cloudsEnabled of [false,true]){
+      u.gfx4a_cloudEnabled.value=cloudsEnabled?1:0;camera.lookAt(...d);renderer.render(newScene,camera);
+      const pixel=new Uint8Array(4),px=size/2,py=size/2;gl.readPixels(px,py,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel);
+      const ray=new THREE.Vector3((px+.5)/size*2-1,(py+.5)/size*2-1,.5).unproject(camera).sub(camera.position).normalize(),linear=skyColorJS(ray,{uniforms:u,clouds:cloudsEnabled?b.install.clouds:undefined,cameraPosition:camera.position.toArray()}),expected=display(aces(linear,renderer.toneMappingExposure)),error=Math.max(...expected.map((v,i)=>Math.abs(v-pixel[i])));
+      const record={id:condition.id,direction:name,cloudsEnabled,actual:[...pixel.slice(0,3)],expected,error,pass:error<=3,cameraDirection:camera.getWorldDirection(new THREE.Vector3()).toArray(),sampleDirection:ray.toArray()};
+      if(directionScene){renderer.render(directionScene,camera);const raw=new Uint8Array(4);gl.readPixels(px,py,1,1,gl.RGBA,gl.UNSIGNED_BYTE,raw);record.gpuDirection=[...raw.slice(0,3)].map(v=>v/255*2-1);}mirrors.push(record);
+    }
+    camera.lookAt(0,.3,-1);
+  }
+  u.gfx4a_cloudEnabled.value=1;u.gfx4a_lowSunEnabled.value=1;oldScene.remove(old.skyDome);old.skyDome.geometry.dispose();legacy.dispose();oldScene.traverse(o=>o.shadow?.dispose?.());newScene.remove(newMesh);checkGL('identity and mirror');
+  directionMaterial?.dispose();
+  return {identity,mirrors};
+}
+function maskScene(b){const scene=new THREE.Scene(),ground=new THREE.Mesh(b.ground.geometry,b.lambert);ground.rotation.copy(b.ground.rotation);scene.add(ground,b.sun.clone(),b.hemi.clone());const camera=new THREE.OrthographicCamera(-300,300,300,-300,.1,2000);camera.position.set(0,600,0);camera.up.set(0,0,-1);camera.lookAt(0,0,0);return {scene,camera};}
+async function shadowChecks(b){
+  b.set(conditions[1]);const sh=b.install.cloudShadow,clouds=b.install.clouds,m=maskScene(b);sh.uniforms.gfx4a_shadowDebug.value=1;
+  const before=rawRender(m.scene,m.camera,b.target),sun=sh.uniforms.gfx4a_shadowSun.value.clone(),grid=[];
+  for(let y=0;y<16;y++)for(let x=0;x<16;x++){const px=Math.floor((x+.5)*size/16),py=Math.floor((y+.5)*size/16),wx=-300+(px+.5)/size*600,wz=300-(py+.5)/size*600,expected=sh.sample(wx,wz,sun).mask,actual=before[(py*size+px)*4]/255;grid.push({x:wx,z:wz,expected,actual,delta:Math.abs(expected-actual)});}
+  const error=grid.reduce((sum,p)=>sum+p.delta,0)/grid.length,patches=components(before),eye=new THREE.PerspectiveCamera(65,1,.1,6000),eyeRows=[],eyeImages=[];
+  // Four fixed cardinal views at pedestrian height. Inspect all ground rows,
+  // retaining their edge counts. Transparent background never counts as an edge.
+  const clearAlpha=renderer.getClearAlpha();renderer.setClearAlpha(0);
+  try{for(const [name,x,z]of [['south',0,300],['east',300,0],['north',0,-300],['west',-300,0]]){eye.position.set(x,1.7,z);eye.lookAt(0,1.7,0);const pixels=rawRender(m.scene,eye,b.target),rows=[];let best={rowFromBottom:0,edges:0};for(let row=0;row<size/2;row++){let edges=0;for(let i=1;i<size;i++){const p=(row*size+i)*4;if(pixels[p+3]&&pixels[p-1]&&(pixels[p-4]>=128)!==(pixels[p]>=128))edges++;}if(edges)rows.push({rowFromBottom:row,edges});if(edges>best.edges)best={rowFromBottom:row,edges};}eyeRows.push({view:name,...best,rows,pass:best.edges>=2});eyeImages.push({id:'shadow_eye_'+name,image:png(pixels)});}}
+  finally{renderer.setClearAlpha(clearAlpha);}
+  clouds.setMotionForQA(true);const start=clouds.info().offsetM;b.install.update({...conditionFrame(conditions[1]),gameDt:10});const after=rawRender(m.scene,m.camera,b.target),motion=displacement(before,after),end=clouds.info().offsetM;clouds.setMotionForQA(false);
+  const staticProfile=clouds.info().static;motion.expectedMetres=Math.hypot(end[0]-start[0],end[1]-start[1]);motion.pass=staticProfile?motion.metres===0:motion.speedMs>=3&&motion.speedMs<=8&&Math.abs(motion.metres-motion.expectedMetres)<=2;
+  sh.update({sunDir:{x:1,y:.02,z:0}});const horizon=rawRender(m.scene,m.camera,b.target);const horizonPass=mean(horizon)===0;sh.update({sunDir:sun});
+  sh.uniforms.gfx4a_shadowDebug.value=0;checkGL('cloud shadows');return {grid,meanDelta:error,meanDeltaBytes:error*255,mirrorPass:error<=3/255,eyeRow:{views:eyeRows,pass:eyeRows.some(r=>r.pass)},patches:{...patches,pass:patches.count>=5},motion,horizonPass,source:clouds.info().fallback?'procedural':'XD6 KTX2',images:[{id:'shadow_top',image:png(before)},...eyeImages,{id:'shadow_after10',image:png(after)}]};
+}
+async function crossfadeChecks(b){
+  b.set(conditions[0]);const sh=b.install.cloudShadow,u=b.install.sky2.uniforms,m=maskScene(b),skyScene=new THREE.Scene(),mesh=new THREE.Mesh(b.install.sky2.mesh.geometry,b.install.sky2.envMaterial);mesh.frustumCulled=false;skyScene.add(mesh);const camera=new THREE.PerspectiveCamera(65,1,.1,100);camera.lookAt(0,1,-.2);
+  sh.uniforms.gfx4a_shadowDebug.value=1;u.gfx4a_cloudDebug.value=1;const samples=[];let last;
+  for(let second=0;second<=60;second++){const frame=conditionFrame(conditions[0]);frame.dt=second?1:0;frame.weather={state:'showers',season:'autumn',wind:.2};b.install.update(frame);const dome=mean(rawRender(skyScene,camera,b.target)),ground=mean(rawRender(m.scene,m.camera,b.target)),record={second,dome,ground,transition:b.install.clouds.info().transition};if(last){record.domeDelta=Math.abs(dome-last.dome);record.groundDelta=Math.abs(ground-last.ground);}samples.push(record);last=record;}
+  sh.uniforms.gfx4a_shadowDebug.value=0;u.gfx4a_cloudDebug.value=0;skyScene.remove(mesh);checkGL('crossfade');const maxDome=Math.max(...samples.map(s=>s.domeDelta??0)),maxGround=Math.max(...samples.map(s=>s.groundDelta??0));return {samples,maxDome,maxGround,pass:maxDome<=.05&&maxGround<=.05};
+}
+async function arrayChecks(b,profile){
+  if(!b.textures)return {complete:false,reason:'no verified encoded rows',groups:[]};
+  const groups=[],images=[],states=b.install.clouds.states;
+  for(const[name,ids]of [['clouds',states.map(s=>'XD6/cloud_'+s)],['puddles',['road','paver','scatter'].map(s=>'XD6/puddle_mask_'+s)]]){
+    const rows=ids.map(id=>config.manifest.rows.find(r=>r.uid===id));if(rows.some(r=>!r)){groups.push({name,complete:false,missing:ids.filter((id,i)=>!rows[i])});continue;}
+    const array=await b.textures.loadArray(rows,'mask'),variant=pickVariant(profile,rows[0],textureBudget),format=predictFormat('mask',b.textures.info().caps),actual={format:array.format,w:array.image.width,h:array.image.height,levels:array.mipmaps.length,layers:array.image.depth},expected={format:format.format,w:variant.w,h:variant.h,levels:variant.levels,layers:rows.length},pass=Object.keys(expected).every(k=>expected[k]===actual[k]);
+    const u=b.install.sky2.uniforms,previous=u.gfx4a_cloudArray.value,target=new THREE.WebGLRenderTarget(actual.w,actual.h,{depthBuffer:false});u.gfx4a_cloudArray.value=array;u.gfx4a_rawSize.value.set(actual.w,actual.h);
+    try{for(let layer=0;layer<rows.length;layer++){u.gfx4a_rawLayer.value=layer;const data=rawRender(b.envScene,new THREE.PerspectiveCamera(90,1,1,100),target);images.push({id:rows[layer].uid,image:png(data,actual.w,actual.h)});}}
+    finally{u.gfx4a_rawLayer.value=-1;u.gfx4a_cloudArray.value=previous;target.dispose();}
+    groups.push({name,complete:true,actual,expected,formatName:format.name,pass});
+  }
+  checkGL('decoded arrays');return {complete:groups.every(g=>g.complete),groups,images};
+}
+async function runCost(){const profile=query.get('profile')??'T3',b=await build(profile),variants=['baseline','sky-clear','sky-cloudy','cloud-shadow','combined'],draw=variant=>{if(!variants.includes(variant))throw Error('Unknown cost variant');b.set(conditions[variant==='sky-clear'?0:1]);b.install.sky2.mesh.visible=variant.startsWith('sky-')||variant==='combined';b.install.cloudShadow.uniforms.gfx4a_shadowActive.value=variant==='cloud-shadow'||variant==='combined'?1:0;renderer.render(b.scene,b.camera);};for(const variant of variants)draw(variant);window.xb4aCost={renderer,profile,variants,draw,dispose:()=>b.dispose()};const debug=gl.getExtension('WEBGL_debug_renderer_info'),gpu=debug?gl.getParameter(debug.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER);return {mode:'cost',profile,gpu,software:/swiftshader|llvmpipe|software/i.test(gpu),variants,timing:null,pass:shaderErrors.length===0&&glErrors.length===0,shaderErrors,glErrors};}
+async function run(){
+  const profiles=[];window.xb4aProgress={profiles};for(const profile of (!smoke&&query.has('profile')?[query.get('profile')]:['T3','T2','T2M','T1','T0'])){
+    const b=await build(profile),afterWarm=renderer.info.programs.length,warmed=programNames(),frames=[];
+    for(const condition of conditions){b.set(condition);renderer.render(b.scene,b.camera);checkGL(profile+'/'+condition.id);frames.push({...condition,programs:renderer.info.programs.length,image:renderer.domElement.toDataURL('image/png')});}
+    const record={profile,afterWarm,programsAfterWarm:renderer.info.programs.length-afterWarm,warmed,programFamilies:b.programFamilies,conditions:frames,clouds:b.install.clouds.info(),diagnosticPreserved:window.__hp.gfx.sentinel==='preserved'&&window.__hp.gfx.sky.info===b.install.info};
+    profiles.push(record);
+    record.skyPrograms=warmed.filter(p=>p.name==='GFX2Sky'||p.name==='GFX2SkyEnv').length;
+    if(!smoke){Object.assign(record,await identityAndMirror(b));record.shadow=await shadowChecks(b);record.crossfade=await crossfadeChecks(b);record.arrays=await arrayChecks(b,profile);console.info('XB4a probe completed '+profile);}
+    b.dispose();
+  }
+  const debug=gl.getExtension('WEBGL_debug_renderer_info'),gpu=debug?gl.getParameter(debug.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER);
+  return {mode:smoke?'smoke':cost?'cost':'composition',gpu,software:/swiftshader|llvmpipe|software/i.test(gpu),profiles,shaderErrors,glErrors,pass:shaderErrors.length===0&&glErrors.length===0&&profiles.every(p=>p.programsAfterWarm===0&&p.diagnosticPreserved)};
+}
+window.xb4aRun=(cost?runCost():run()).catch(error=>({...window.xb4aProgress,pass:false,error:error.stack,shaderErrors,glErrors}));
+</script>
