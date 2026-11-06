@@ -1,0 +1,8 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as THREE from 'three';
+import {createPieceSet} from '../js/act3d/chess-pieces.js';
+import {createChessOutlines} from '../js/act3d/chess-outline.js';
+import {costFor} from '../tools/qa/e9/geometry.mjs';
+for(const tier of [0,1,2,3])test(`E9 outline pixels TIER ${tier}`,()=>{const set=createPieceSet({tier});try{costFor(set);const hulls=set.object3d.children.filter(m=>m.userData.chessOutline);assert.equal(hulls.length,tier?6:0);for(const mesh of hulls){const expected=tier===1?1.75:1.5;assert.equal(mesh.userData.outlinePixels,expected,'tier outline width');const mat=mesh.material,shader={uniforms:{},vertexShader:THREE.ShaderLib.basic.vertexShader,fragmentShader:THREE.ShaderLib.basic.fragmentShader};mat.onBeforeCompile(shader);assert.equal(shader.uniforms.outlinePixels.value,expected);assert.equal(mat.customProgramCacheKey(),'chess-outline-v1');}}finally{set.dispose();}});
+test('E9 outline-only count identity uses identical body meshes',()=>{const set=createPieceSet({tier:1});try{costFor(set);const bodies=set.object3d.children.filter(m=>!m.userData.chessOutline),a=createChessOutlines(bodies,{value:1},{darkOnly:true}),b=createChessOutlines(bodies,{value:1},{darkOnly:true,pixels:1.75});a.sync();b.sync();for(let i=0;i<6;i++){assert.equal(a.meshes[i].count,b.meshes[i].count);assert.equal(a.meshes[i].geometry,b.meshes[i].geometry);assert.deepEqual(a.meshes[i].instanceMatrix.array,b.meshes[i].instanceMatrix.array);}assert.equal(a.material.customProgramCacheKey(),b.material.customProgramCacheKey());a.material.dispose();b.material.dispose();}finally{set.dispose();}});
