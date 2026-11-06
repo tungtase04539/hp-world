@@ -1,12 +1,12 @@
 import { createHomes } from '../game/homes.js';
-import { parseBool } from '../game/v2/registry.js';
+import { resolveV2Enabled } from '../game/v2/registry.js';
 import { createKeyedLimiter } from '../game/ratelimit.js';
 import { httpError } from '../http/router.js';
 import { isUuid } from '../chat/util.js';
 import { CHANNEL } from '../../../js/shared/protocol.js';
 import { presetId } from '../../../js/shared/quickchat.js';
-export function register(app) {
-  const enabled=(app.config?.v2?.enabled??parseBool(process.env.V2_ENABLED))===true;
+export function register(app,opts={}) {
+  const enabled=resolveV2Enabled(app,opts);
   const homes=createHomes({db:app.db,enabled});app.provide('homes',homes);
   const rate=createKeyedLimiter({rate:4,burst:12,max:20000}),messages=new Map();
   const erase=homes.erase;

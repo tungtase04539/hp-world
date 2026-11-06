@@ -61,7 +61,7 @@ const messages={
 };
 export function mount(host,ctx={},params={}){
   const doc=host.ownerDocument??document,en=ctx.lang==='en',tr=(vi,english)=>en?english:vi;
-  let stopped=false,busy=false,client,state,legacy,category='',selection='',cellId='';
+  let stopped=false,busy=false,client,state,legacy,category='',selection='',cellId='',expandedCategory='ghe';
   const root=doc.createElement('section');root.className='homeApp g7-house';host.replaceChildren(root);
   const add=(parent,tag,text,cls)=>{const node=doc.createElement(tag);if(text!==undefined)node.textContent=text;if(cls)node.className=cls;parent.append(node);return node;};
   let status=add(root,'p',tr('Đang tải nhà…','Loading home…'));status.setAttribute('role','status');
@@ -80,8 +80,8 @@ export function mount(host,ctx={},params={}){
     if(stopped)return;root.replaceChildren();status=add(root,'p','');status.hidden=true;status.setAttribute('role','status');
     const {houses,economy,furniture}=client.tables,home=state.activeHome,level=houses.rows.find(r=>r.id===home.houseId),rank=houses.rows.indexOf(level);
     const holds={rent:tr('Đang thuê','Rented'),buy:tr('Đã mua','Owned'),legacy_free:tr('Căn hộ cũ · đã sở hữu','Legacy apartment · owned'),free:tr('Miễn phí','Free')};
-    const hero=add(root,'section',undefined,'phoneCard');add(hero,'h2',label(level));add(hero,'p',holds[home.hold]);
-    add(hero,'p',tr('Ví: ','Wallet: ')+money(state.balance));
+    const hero=add(root,'section',undefined,'phoneCard g7-hero');add(hero,'h2',label(level));add(hero,'p',holds[home.hold],'g7-hold');
+    add(hero,'p',tr('Ví: ','Wallet: ')+money(state.balance),'g7-wallet');
     const quote=houseDailyCost(houses,home.houseId,{hold:home.hold==='rent'?'rent':'buy',playedDays:state.playedDays,minutes:1440});
     add(hero,'p',tr('Phí hôm nay nếu chơi đủ ngày: ','Today’s cost for a qualifying played day: ')+money(quote));
     add(hero,'p',`${tr('Đồ','Items')} ${home.layout.filter(p=>furniture.rows.find(i=>i.id===p.item)?.mount!=='finish').length}/${level.slots} · ${tr('Khách','Guests')} ${level.guests} · ${tr('Ảnh','Photos')} ${level.photos} · ${tr('Trưng bày','Display')} ${level.cabinet}`);
@@ -89,7 +89,7 @@ export function mount(host,ctx={},params={}){
     button(hero,tr('Tải lại','Reload'),reload);
     if(home.hold==='rent')button(hero,tr('Trả phòng thuê','End rental'),()=>act({action:'move_out_rental'}));
     const homes=add(root,'section',undefined,'phoneCard');add(homes,'h3',tr('Nhà của bạn','Your homes'));
-    for(const h of state.homes){const row=add(homes,'div',undefined,'homeRow');add(row,'span',label(houses.rows.find(r=>r.id===h.houseId))+' · '+holds[h.hold]);button(row,tr('Dọn vào','Move in'),()=>act({action:'move_in',houseId:h.houseId}),h.houseId===state.active);}
+    for(const h of state.homes){const row=add(homes,'div',undefined,'homeRow');add(row,'span',label(houses.rows.find(r=>r.id===h.houseId))+' · '+holds[h.hold]);if(h.houseId===state.active)add(row,'span',tr('Đang ở','Current home'),'g7-active-home');else button(row,tr('Dọn vào','Move in'),()=>act({action:'move_in',houseId:h.houseId}));}
     const ladder=add(root,'section',undefined,'phoneCard');add(ladder,'h3',tr('Thuê hoặc mua nhà','Rent or buy a home'));
     for(const h of houses.rows.filter(h=>h.id!=='ward_bed')){const row=add(ladder,'div',undefined,'g7-home-choice');add(row,'strong',label(h));const owned=state.homes.find(o=>o.houseId===h.id);
       if(h.rentPerPlayedDay!==null)button(row,tr('Thuê · ','Rent · ')+money(housePrice(houses,h.id,'rent'))+tr('/ngày chơi','/played day'),()=>act({action:'rent',houseId:h.id}),!!owned);
@@ -106,14 +106,21 @@ export function mount(host,ctx={},params={}){
     }
     const shop=add(root,'details',undefined,'phoneCard');shop.open=params.page==='furniture';add(shop,'summary',tr('Mua nội thất','Furniture shop'));
     const filter=select(shop,tr('Nhóm đồ','Category'),[['',tr('Tất cả','All')],...furniture.categories.map(r=>[r.id,label(r)])],category);filter.onchange=()=>{category=filter.value;params={...params,page:'furniture'};render();};
-    const list=add(shop,'div',undefined,'g7-shop-list');
-    for(const item of furniture.rows.filter(i=>!category||i.category===category)){
-      const tile=add(list,'article',undefined,'g7-item');tile.dataset.item=item.id;
-      if(item.legacy)add(tile,'span',undefined,'a4-furniture-art').append(furnitureArt(item.id));else{const swatch=add(tile,'span',undefined,'g7-swatch');swatch.style.backgroundColor=furniture.materials.colours[item.parts[0]?.c]??furniture.materials.colours.paper;swatch.setAttribute('aria-hidden','true');add(tile,'small',label(furniture.categories.find(c=>c.id===item.category)));}
-      add(tile,'strong',label(item));add(tile,'span',money(item.price));add(tile,'small',tr('Đã có: ','Owned: ')+(state.ownedQty[item.id]??0));
-      const locked=houses.rows.findIndex(h=>h.id===item.minHome)>rank,max=furnitureQtyLimit(economy,item.price),qty=field(tile,tr('Số lượng','Quantity'),'number',1);qty.min=1;qty.max=max;
-      if(locked)add(tile,'small',tr('Cần nhà: ','Requires: ')+label(houses.rows.find(h=>h.id===item.minHome)));
-      button(tile,tr('Mua','Buy'),()=>act({action:'buy_furniture',item:item.id,qty:Number(qty.value)}),locked||state.balance<item.price);
+    const groups=[];
+    for(const group of furniture.categories.filter(c=>!category||c.id===category)){
+      const section=add(shop,'details',undefined,'g7-shop-category');section.open=category===group.id||expandedCategory===group.id;groups.push(section);
+      const items=furniture.rows.filter(i=>i.category===group.id);add(section,'summary',label(group)+' · '+items.length);
+      section.ontoggle=()=>{if(section.open){expandedCategory=group.id;for(const other of groups)if(other!==section)other.open=false;}else if(expandedCategory===group.id)expandedCategory='';};
+      const list=add(section,'div',undefined,'g7-shop-list');
+      for(const item of items){
+        const tile=add(list,'article',undefined,'g7-item');tile.dataset.item=item.id;
+        const art=add(tile,'div',undefined,'g7-item-art');add(art,'span',undefined,'g7-pictogram').append(furnitureArt(item,doc));
+        const swatch=add(art,'span',undefined,'g7-swatch');swatch.style.backgroundColor=furniture.materials.colours[item.flags.colour??item.parts[0]?.c]??furniture.materials.colours.paper;swatch.setAttribute('aria-hidden','true');
+        add(tile,'strong',label(item));add(tile,'span',money(item.price));add(tile,'small',tr('Đã có: ','Owned: ')+(state.ownedQty[item.id]??0));
+        const locked=houses.rows.findIndex(h=>h.id===item.minHome)>rank,max=furnitureQtyLimit(economy,item.price),qty=field(tile,tr('Số lượng','Quantity'),'number',1);qty.min=1;qty.max=max;
+        if(locked)add(tile,'small',tr('Cần nhà: ','Requires: ')+label(houses.rows.find(h=>h.id===item.minHome)));
+        button(tile,tr('Mua','Buy'),()=>act({action:'buy_furniture',item:item.id,qty:Number(qty.value)}),locked||state.balance<item.price);
+      }
     }
     const editor=add(root,'details',undefined,'phoneCard');editor.open=params.page==='layout';add(editor,'summary',tr('Trang trí','Decorate'));
     const cells=Object.values(furniture.cells).filter(c=>c.houseId===home.houseId);if(!cells.some(c=>c.id===cellId))cellId=cells[0].id;

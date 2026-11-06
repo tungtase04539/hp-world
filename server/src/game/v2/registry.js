@@ -4,6 +4,7 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 import {v2bus,bindV2Bus} from './bus.js';
 import {createV2Push,createAppV2Send} from './push.js';
 export const parseBool=Object.freeze(value=>typeof value==='string'&&/^(1|true|yes|on)$/i.test(value.trim()));
+export const resolveV2Enabled=(app,opts={})=>(opts.enabled??app.config?.v2?.enabled??parseBool(process.env.V2_ENABLED))===true;
 export const V2_FEATURE_FILE = /^[a-z][a-z0-9_]{0,40}\.js$/;
 export function v2FeatureDir(app) {
   return typeof app?.paths?.serverRoot==='string'
@@ -44,8 +45,7 @@ export async function loadV2Features(app,{features,dir}={}) {
 }
 /** Feature packages register through server/src/game/v2/features/*.js (see README there and docs/v2/CONTRACTS.md 'G0c feature registration'). */
 export async function register(app,opts={}) {
-  const enabled=opts.enabled??app.config?.v2?.enabled??parseBool(process.env.V2_ENABLED);
-  if(enabled!==true)return;
+  if(!resolveV2Enabled(app,opts))return;
   const release=bindV2Bus({log:opts.log});
   let push;
   const stop=()=>{push?.stop();release();};

@@ -22,7 +22,7 @@ export function initHome(game) {
   let room=null,view=null,overlay=null,pollTimer=null,busy=false,pending=null,account=null,online=false,solo=null,selected='home_plant',rotation=0,epoch=0,entering=false,appMount=0;
   const v2=()=>typeof getV2Enabled==='function'&&getV2Enabled();
   let v2Client=null,phoneDispose=()=>{};
-  const api={get active(){return !!room;},get snapshot(){return room;},render:r=>{if(v2()&&view)view.update({hour:gameHourFloat(Date.now())});view?.render(r);},hasHome:()=>true,enter,leave,refreshV2};game.home=api;
+  const api={get active(){return !!room;},get snapshot(){return room;},render:r=>{if(v2()&&view)view.update({hour:gameHourFloat(Date.now()),playerId:online?account:'solo'});view?.render(r);},hasHome:()=>true,enter,leave,refreshV2};game.home=api;
   async function clientV2(){
     const isSolo=!game.net?.online;
     if(!v2Client||v2Client.solo!==isSolo||!isSolo&&v2Client.account!==game.net.economyAccountId()){
@@ -95,6 +95,11 @@ export function initHome(game) {
     if(!floorHost||!room)return;floorHost.replaceChildren();
     const p=room.people.find(p=>p.account_id===(online?account:'solo'));
     const cell=homeCell(v2Client.tables.furniture,room.houseId,room.cell);
+    if(view?.lightSwitch){
+      const point=view.lightSwitch,b=button(floorHost,view.lightsOn?tr('Tắt đèn','Turn lights off'):tr('Bật đèn','Turn lights on'),()=>{view.setLights(!view.lightsOn);refreshFloorControls();});
+      b.disabled=!p||Math.hypot(point.x-p.x,point.z-p.z)>1.5;
+      b.setAttribute('aria-pressed',String(view.lightsOn));floorHost.append(el('small',tr('Công tắc cạnh cửa / cầu thang','Switch beside the door / stairs')));
+    }
     for(const point of cell.points.filter(p=>['floor_up','floor_down'].includes(p.act))){
       const b=button(floorHost,point.act==='floor_up'?tr('Lên tầng','Go upstairs'):tr('Xuống tầng','Go downstairs'),()=>move(p.x,p.z,point.o.to));
       b.disabled=!p||Math.hypot(point.x-p.x,point.z-p.z)>1.5;
@@ -109,16 +114,24 @@ export function initHome(game) {
   }
   function mountRoom(){
     document.body.classList.add('homeInside');
-    overlay=el('section',undefined,'homeRoom pc-kit');overlay.setAttribute('aria-label',tr("Trong nhà","Inside home"));
+    overlay=el('section',undefined,v2()?'homeRoom pc-kit g7-home-room':'homeRoom pc-kit');overlay.setAttribute('aria-label',tr("Trong nhà","Inside home"));
     const panel=el('div',undefined,'homeControls');overlay.append(panel);document.body.append(overlay);
     panel.append(el('h2',room.owner===(online?account:'solo')?tr("Nhà của tôi","My home"):tr("Ghé nhà bạn","Visit a friend")));
     panel.append(el('p',v2()?tr('Đi từng ô, bước lên ghế để ngồi. Cầu thang chuyển từng tầng.','Move tile by tile; step onto a chair to sit. Use stairs to change floors.'):tr("Lưới 12 × 10 · Đi từng ô, bước lên ghế để ngồi. Cửa ra luôn để trống.","12 × 10 grid · Move tile by tile; step onto a chair to sit. Keep the exit clear.")));
-    const row=el('div',undefined,'homeRow');panel.append(row);
-    button(row,tr("Ra phố","Back to street"),leave);button(row,'←',()=>{const p=room?.people.find(p=>p.account_id===(online?account:'solo'));if(p)move(p.x-1,p.z);});
-    button(row,'↑',()=>{const p=room?.people.find(p=>p.account_id===(online?account:'solo'));if(p)move(p.x,p.z-1);});
-    button(row,'↓',()=>{const p=room?.people.find(p=>p.account_id===(online?account:'solo'));if(p)move(p.x,p.z+1);});
-    button(row,'→',()=>{const p=room?.people.find(p=>p.account_id===(online?account:'solo'));if(p)move(p.x+1,p.z);});
-    peopleHost=el('div');chatHost=el('div',undefined,'homeChat');chatHost.setAttribute('aria-live','polite');panel.append(peopleHost,chatHost);
+    const row=el('div',undefined,v2()?'homeRow g7-room-actions':'homeRow');panel.append(row);
+    button(row,tr("Ra phố","Back to street"),leave);
+    if(v2()){
+      const arrows=el('div',undefined,'homeRow g7-movement');arrows.setAttribute('role','group');arrows.setAttribute('aria-label',tr('Di chuyển','Move'));panel.append(arrows);
+      for(const [icon,dx,dz,label] of [['←',-1,0,tr('Đi trái','Move left')],['↑',0,-1,tr('Đi lên','Move up')],['↓',0,1,tr('Đi xuống','Move down')],['→',1,0,tr('Đi phải','Move right')]]){
+        button(arrows,icon,()=>{const p=room?.people.find(p=>p.account_id===(online?account:'solo'));if(p)move(p.x+dx,p.z+dz);}).setAttribute('aria-label',label);
+      }
+    }else{
+      button(row,'←',()=>{const p=room?.people.find(p=>p.account_id===(online?account:'solo'));if(p)move(p.x-1,p.z);});
+      button(row,'↑',()=>{const p=room?.people.find(p=>p.account_id===(online?account:'solo'));if(p)move(p.x,p.z-1);});
+      button(row,'↓',()=>{const p=room?.people.find(p=>p.account_id===(online?account:'solo'));if(p)move(p.x,p.z+1);});
+      button(row,'→',()=>{const p=room?.people.find(p=>p.account_id===(online?account:'solo'));if(p)move(p.x+1,p.z);});
+    }
+    peopleHost=el('div',undefined,v2()?'g7-home-status':undefined);chatHost=el('div',undefined,'homeChat');chatHost.setAttribute('aria-live','polite');panel.append(peopleHost,chatHost);
     if(v2()){floorHost=el('div',undefined,'homeRow');panel.append(floorHost);refreshFloorControls();}
     if(online){const form=el('form',undefined,'homeRow'),input=el('input',undefined,'pc-input');input.maxLength=240;input.placeholder=tr("Chat gần trong nhà (6 ô)","Nearby home chat (6 tiles)");input.setAttribute('aria-label',tr("Tin nhắn trong nhà","Home message"));form.append(input);const send=el('button',tr("Gửi","Send"),'pc-btn');send.type='submit';form.append(send);const say=async text=>{try{await call('/chat',{text});input.value='';await poll();}catch(err){notice(err);}};form.onsubmit=e=>{e.preventDefault();say(input.value);};button(form,tr("Chào nhanh","Quick hello"),()=>say(tr("Xin chào!","Hello!")));panel.append(form);}
     if(room.owner===(online?account:'solo'))button(row,tr("Trang trí","Decorate"),()=>import('./phone/registry.js').then(m=>m.openPhone(v2()?'house':'home',{page:'layout'}))).dataset.coach='home.decorate';
