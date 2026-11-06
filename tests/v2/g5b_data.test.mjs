@@ -19,7 +19,7 @@ const dims={ba_gac:[3.2,1.4,1.24],small_truck:[5.4,1.95,2.81],small_truck_thung_
 function fixture(dir){
   const vehicles={};for(const[k,[L,W,H]]of Object.entries(dims))vehicles[k]={id:k, dims:{L,W,H},parts:[{id:'body',t:'b',p:[0,.5,0],s:[W,1,L],ch:'PAINT',c:'paint',m:'veh.paint'}],budgets:{tris:Object.fromEntries(['T3','T2','T2M','T1','T0','far'].map(p=>[p,120]))}};
   const table={frame:'+Z nose, +Y up, +X left',colourTokens:{paint:'instance','v.tyre':'#1A1A1A'},vehicles};
-  const liveries={fleet:{colourways:[{a:'#2A6E73',b:'#EFE8DA'}],patterns:[{id:'tron'}],emblems:[{index:0}]},jobDefaults:{ba_gac:['#2F5E8C']}};
+  const liveries={fleet:{colourways:[{a:'#2A6E73',b:'#EFE8DA'}],patterns:[{id:'tron'}],emblems:[{index:0}]},jobDefaults:{ba_gac:['#2F5E8C']},tiers:{rows:[{trim:'chrome grab rail'}]}};
   mkdirSync(join(dir,'d7/data'),{recursive:true});mkdirSync(join(dir,'d7/assets'),{recursive:true});
   writeFileSync(join(dir,'d7/data/vehicles.json'),JSON.stringify(table));writeFileSync(join(dir,'d7/data/liveries.json'),JSON.stringify(liveries));
   for(const n of svgNames)writeFileSync(join(dir,`d7/assets/veh_${n}.svg`),'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 3"><title>Vehicle</title><g id="side"><rect x="0" y="0" width="2" height="1"/></g><g id="top"><circle cx="1" cy="1" r=".3"/></g><g id="front"><path d="M0 0 L1 1"/></g></svg>');
@@ -31,6 +31,8 @@ test('G5b data: frozen D7 source fields, transit rows and SVG parser content mat
   assert.equal(D.sourceHashes['d7/data/vehicles.json'],'3dfbcb13c25d555a253dc633bf8c27c85184103f4eb7f66492c82bd07e208931');
   assert.equal(D.sourceHashes['d7/data/liveries.json'],'70adf147d35af2a8790b49045a350636026a185c5b116090c0adaaf1a64761b7');
   assert.equal(D.colourTokens['v.tarp_green'],'#4E6B4A');assert.equal(D.liveries.fleet.colourways.length,8);
+  assert.match(D.liveries.tiers.rows[2].trim,/chrome hand rail \(bike\)/);
+  assert.doesNotMatch(D.liveries.tiers.rows[2].trim,/grab rail/i);
   assert.ok(D.vehicles.city_bus && D.vehicles.do_ben_binh);
   function frozen(o){assert.ok(Object.isFrozen(o));for(const v of Object.values(o))if(v&&typeof v==='object')frozen(v);}
   frozen(D);
@@ -54,6 +56,8 @@ test('G5b data: generator --check twice is byte stable, nonmutating, and detects
     const before=readFileSync(join(dir,'js/v2/vehicle_kit_data.js'));
     for(let i=0;i<2;i++){const r=run(['--input',input,'--out-root',dir,'--check']);assert.equal(r.status,0,r.stdout+r.stderr);assert.deepEqual(readFileSync(join(dir,'js/v2/vehicle_kit_data.js')),before);}
     assert.match(before.toString(),/GENERATED/);assert.ok(before.toString().includes(hash(readFileSync(join(input,'d7/data/vehicles.json')))));
+    assert.match(before.toString(),/Prose substitution:/);assert.match(before.toString(),/chrome hand rail/);assert.doesNotMatch(before.toString(),/grab rail/i);
+    assert.ok(before.toString().includes(hash(readFileSync(join(input,'d7/data/liveries.json')))),'provenance hashes the source before normalising prose');
     writeFileSync(join(dir,'js/v2/vehicle_kit_data.js'),'stale\n');
     const bad=run(['--input',input,'--out-root',dir,'--check']);assert.notEqual(bad.status,0);assert.equal(readFileSync(join(dir,'js/v2/vehicle_kit_data.js'),'utf8'),'stale\n');
     // Inline malformed input is rejected before product data are written.

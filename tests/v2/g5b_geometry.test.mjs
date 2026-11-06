@@ -16,6 +16,20 @@ const profiles = ['T3', 'T2', 'T2M', 'T1', 'T0', 'far'];
 const measured = [];
 const close = (a,b,e=.01) => assert.ok(Math.abs(a-b)<=e, `${a} vs ${b}, tolerance ${e}`);
 
+test('G5b polish: ba gac mirrors and front indicators have physical mounts at every retained profile',()=>{
+  const material=new THREE.MeshBasicMaterial({side:THREE.DoubleSide});
+  try{for(const profile of ['T3','T2M','T1','T0']){
+    const g=buildVehicleGeometry('ba_gac',{profile}),mesh=new THREE.Mesh(g,material);mesh.updateMatrixWorld(true);
+    // These rays cross the formerly empty gap between the handlebar and mirror pods,
+    // and the gap between the central headlamp and the retained left indicator.
+    for(const [x,y,z]of [[-.28,1.11,.95],[.28,1.11,.95],[.13,.98,1.1]]){
+      const ray=new THREE.Raycaster(new THREE.Vector3(x,y,z),new THREE.Vector3(0,0,1),0,.24);
+      assert.ok(ray.intersectObject(mesh).length,`${profile}: disconnected mirror/indicator at ${x},${y}`);
+    }
+    g.dispose();
+  }}finally{material.dispose();}
+});
+
 test('G5b geometry: every D7 rigid/profile has one owned geometry, real bounds, wheel contacts and lamp layers', () => {
   assert.ok(Object.isFrozen(V2_VEHICLE_KINDS));
   assert.deepEqual([...V2_VEHICLE_KINDS].sort(), Object.keys(dimensions).sort());
