@@ -90,6 +90,9 @@
       "stallTarget": 150,
       "approximate": true,
       "pos": null,
+      "module": "chosat",
+      "zone": "K3",
+      "cell": "chosat_1A",
       "owner": "G23"
     },
     {
@@ -99,6 +102,9 @@
         "en": "Theatre lobby"
       },
       "pos": null,
+      "module": "nhahat",
+      "zone": "K1",
+      "cell": "nhahat_sanh",
       "owner": "G23"
     },
     {
@@ -108,6 +114,9 @@
         "en": "Theatre stage"
       },
       "pos": null,
+      "module": "nhahat",
+      "zone": "K1",
+      "cell": "nhahat_khan_phong",
       "owner": "G23"
     }
   ],
