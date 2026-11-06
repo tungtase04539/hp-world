@@ -97,6 +97,27 @@ function strip(points,width,axis='x') {
   }
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));g.computeVertexNormals();return g;
 }
+// Horizontal sections retain the authored X silhouette.
+
+function knightWidth(x,y,width){
+  const muzzle=1-Math.max(0,Math.min(1,(x+.013)/.0015));
+  const ear=Math.max(0,Math.min(1,(y-.06615)/.0015));
+  const neck=Math.min(1,.65+.35*Math.max(0,(y-.021)/.02));
+  const poll=.0035*Math.max(0,Math.min(1,(y-.052)/.01));
+  // Hollow only the back of the neck below the poll. The jaw and ear keep
+  // their full width, so their steps remain visible from either seat.
+  const nape=.0055*Math.max(0,Math.min(1,(x+.008)/.014))
+    *Math.max(0,Math.min(1,(y-.025)/.012,(.063-y)/.012));
+  return width*neck-poll-.00385*muzzle-.00385*ear-nape;
+}
+function knightLoft(shape,tier,height,bevel){const path=shape.getPoints([3,5,8,12][tier]);path.pop();let area=0;for(let i=0;i<path.length;i++){const p=path[i],q=path[(i+1)%path.length];area+=p.x*q.y-q.x*p.y}const edge=path.map((p,i)=>{const a=path[(i+path.length-1)%path.length],b=path[(i+1)%path.length],u=new THREE.Vector2().subVectors(p,a).normalize(),v=new THREE.Vector2().subVectors(b,p).normalize(),n=new THREE.Vector2(u.y+v.y,-u.x-v.x).multiplyScalar(Math.sign(area)).normalize(),dot=Math.abs(n.x*u.y-n.y*u.x);return p.clone().addScaledVector(n,Math.min(bevel*2,bevel/Math.max(.5,dot)))});edge.push(edge[0].clone());const top=Math.max(...edge.map(p=>p.y)),sy=(height-.021)/top,width=.0276*.6075-5e-5;
+const levels=(tier===1?[0,21,24,25,27,40,42,46,47,49,50,51,55,56]:[0,6,12,21,24,25,27,34,40,42,46,47,49,50,51,55,56]).map(y=>y*.001);levels.push(Math.min(...edge.map(p=>p.y)),top,(.06615-.021)/sy,(.06765-.021)/sy);for(let i=1;i<edge.length-1;i++)if((edge[i].y-edge[i-1].y)*(edge[i+1].y-edge[i].y)<=0)levels.push(edge[i].y);levels.sort((a,b)=>a-b);
+const slices=tier===3?3:1,ys=[];for(let i=0;i<levels.length-1;i++)for(let j=0;j<slices;j++)ys.push(levels[i]+(levels[i+1]-levels[i])*j/slices);ys.push(top);
+const verts=[],indices=[];
+function cuts(y){const xs=[];for(let i=0;i<edge.length-1;i++){const a=edge[i],b=edge[i+1];if(a.y<=y&&b.y>y||b.y<=y&&a.y>y)xs.push(a.x+(b.x-a.x)*(y-a.y)/(b.y-a.y))}return xs.sort((a,b)=>a-b)}
+function ring(lo,hi,y){const xs=[lo,Math.max(lo,Math.min(hi,-.013)),Math.max(lo,Math.min(hi,-.0115)),hi],start=verts.length,Y=.021+y*sy;for(const x of xs)verts.push(new THREE.Vector3(x+.01*y*sy/.054,Y,-knightWidth(x,Y,width)/2));for(let i=xs.length-1;i>=0;i--)verts.push(new THREE.Vector3(xs[i]+.01*y*sy/.054,Y,knightWidth(xs[i],Y,width)/2));return start}for(let i=0;i<ys.length-1;i++){const lo=ys[i],hi=ys[i+1];if(hi-lo<1e-9)continue;const bottom=cuts(lo+1e-10),top=cuts(hi-1e-10);for(let j=0;j<bottom.length;j+=2){const a=ring(bottom[j],bottom[j+1],lo),b=ring(top[j],top[j+1],hi);for(let k=0;k<8;k++){const n=(k+1)%8;indices.push(a+k,b+k,b+n,a+k,b+n,a+n)}}}for(let i=0;i<edge.length-1;i++){const a=edge[i],b=edge[i+1];if(Math.abs(a.y-b.y)>1e-10)continue;const lo=Math.min(a.x,b.x),hi=Math.max(a.x,b.x),r=ring(lo,hi,a.y);for(let k=0;k<3;k++){const tri=[r+k,r+k+1,r+6-k,r+k,r+6-k,r+7-k];if(a.x>b.x)for(let j=0;j<tri.length;j+=3){const t=tri[j+1];tri[j+1]=tri[j+2];tri[j+2]=t}indices.push(...tri)}}const tris=[];for(let i=0;i<indices.length;i+=3){const a=verts[indices[i]],b=verts[indices[i+1]],c=verts[indices[i+2]],ab=new THREE.Vector3().subVectors(b,a),ac=new THREE.Vector3().subVectors(c,a);if(ab.cross(ac).lengthSq()>1e-20)tris.push(indices[i],indices[i+1],indices[i+2])}const g=new THREE.BufferGeometry().setFromPoints(verts);g.setIndex(tris);g.computeVertexNormals();const normals=g.attributes.normal,sums=new Map,keys=[];for(let i=0;i<verts.length;i++){const v=verts[i],key=[Math.round(v.x*1e6),Math.round(v.y*1e6),Math.round(v.z*1e6)].join();keys.push(key);if(!sums.has(key))sums.set(key,new THREE.Vector3);sums.get(key).add(new THREE.Vector3().fromBufferAttribute(normals,i))}for(const n of sums.values())n.normalize();for(let i=0;i<verts.length;i++){const n=sums.get(keys[i]);normals.setXYZ(i,n.x,n.y,n.z)}
+function sideAt(x,y){let z=0;for(let i=0;i<tris.length;i+=3){const a=verts[tris[i]],b=verts[tris[i+1]],c=verts[tris[i+2]],d=(b.y-c.y)*(a.x-c.x)+(c.x-b.x)*(a.y-c.y);if(Math.abs(d)<1e-15)continue;const u=((b.y-c.y)*(x-c.x)+(c.x-b.x)*(y-c.y))/d,v=((c.y-a.y)*(x-c.x)+(a.x-c.x)*(y-c.y))/d;if(Math.min(u,v,1-u-v)>=-1e-6)z=Math.max(z,u*a.z+v*b.z+(1-u-v)*c.z)}return z}return{geometry:g,sy,width,sideAt}}
+
 function makeGeometry(kind,tier) {
   const spec=data.pieces[kind],segments=[12,16,24,32][tier],limit=tier===0?12:tier===1?16:Infinity;
   let profile=decimateProfile(spec.profile,limit);
@@ -124,35 +145,26 @@ function makeGeometry(kind,tier) {
     }
   }
   if(kind==='n'){
-    const headStart=parts.length,e=spec.extrude;
-    // Preserve the reference's hooked muzzle and upright ear at a steep seat
-    // angle. Flat steps replace the rounded lip; the ear has a small chamfer.
-    // TIER0 keeps the original authored path and geometry.
+    const e=spec.extrude;
     const headPath=tier===0?e.pathMm:e.pathMm
       .replace('L4 -56L-1 -51','L4 -56L0 -55L-2 -49')
       .replace('C-24 -24 -22 -21 -19 -21L-13 -22','L-24 -25L-22 -21L-14 -21L-14 -24L-9 -24');
-    const g=new THREE.ExtrudeGeometry(knightShape(headPath),{depth:e.depthM,bevelEnabled:true,bevelSize:e.bevelM,bevelThickness:e.bevelM,bevelSegments:[1,1,2,3][tier],curveSegments:[3,5,8,12][tier],steps:1});
-    g.computeBoundingBox();
-    // Source path is 56mm + bevel above a 21mm base (78.8mm). Preserve its
-    // outline and normalize vertical height to the owner's 75mm overall spec.
-    const sy=(spec.h-.021)/g.boundingBox.max.y;
-    g.scale(1,sy,1);g.translate(0,.021,-e.depthM/2);parts.push(finishPart(g));
+    let sy,head=null;
+    if(tier===0){
+      const g=new THREE.ExtrudeGeometry(knightShape(headPath),{depth:e.depthM,bevelEnabled:true,bevelSize:e.bevelM,bevelThickness:e.bevelM,bevelSegments:[1,1,2,3][tier],curveSegments:[3,5,8,12][tier],steps:1});
+      g.computeBoundingBox();sy=(spec.h-.021)/g.boundingBox.max.y;
+      g.scale(1,sy,1);g.translate(0,.021,-e.depthM/2);parts.push(finishPart(g));
+    }else{head=knightLoft(knightShape(headPath),tier,spec.h,e.bevelM);sy=head.sy;parts.push(finishPart(head.geometry));}
+    function paint(g,face,shade){
+      if(head){const p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i)+.01*(p.getY(i)-.021)/.054,y=p.getY(i);p.setXYZ(i,x,y,face*(head.sideAt(x,y)+.000025));}g.computeVertexNormals();}
+      parts.push(finishPart(g,shade));
+    }
     for(const face of [-1,1]){
       const z=face*(e.depthM/2+e.bevelM+.000025);
       const eye=new THREE.CircleGeometry(.00145,tier?12:6);if(face<0)eye.rotateY(Math.PI);
-      eye.translate(-.009,.021+.040*sy,z);parts.push(finishPart(eye,.22));
+      eye.translate(-.009,.021+.040*sy,z);paint(eye,face,.22);
       const points=[];for(let j=0;j<=6;j++){const t=j/6;points.push([.003+.009*Math.sin(t*Math.PI*.6),.021+(.047-.041*t)*sy,z]);}
-      const mane=strip(points,.00042);if(face<0){const a=mane.attributes.position;for(let v=0;v<a.count;v+=3){for(let k=0;k<3;k++){const tmp=a.array[(v+1)*3+k];a.array[(v+1)*3+k]=a.array[(v+2)*3+k];a.array[(v+2)*3+k]=tmp;}}mane.computeVertexNormals();}parts.push(finishPart(mane,.42));
-    }
-    // A broader head and half the former twist retain a readable muzzle/ear.
-    // Transform the head, eyes and mane together.
-    if(tier>0)for(let j=headStart;j<parts.length;j++){
-      const g=parts[j],a=g.attributes.position;
-      for(let i=0;i<a.count;i++){
-        const t=Math.max(0,Math.min(1,(a.getY(i)-.021)/.054));
-        a.setZ(i,a.getZ(i)*.5*(1-.25*t));a.setX(i,a.getX(i)+.01*t);
-      }
-      g.rotateY(Math.PI/18);g.computeVertexNormals();
+      const mane=strip(points,.00042);if(face<0){const a=mane.attributes.position;for(let v=0;v<a.count;v+=3){for(let k=0;k<3;k++){const tmp=a.array[(v+1)*3+k];a.array[(v+1)*3+k]=a.array[(v+2)*3+k];a.array[(v+2)*3+k]=tmp;}}mane.computeVertexNormals();}paint(mane,face,.42);
     }
   }
   if(kind==='b'){
@@ -237,7 +249,7 @@ export function createPieceSet({tier=2,capacity=32}={}) {
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);mesh.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(60),3);mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);
     meshes.push(mesh);object3d.add(mesh);owners.push(new Int16Array(20).fill(-1));free.push(new Int16Array(20));for(let i=0;i<20;i++)free[t][i]=19-i;
   }
-  const outline=tier>0?createChessOutlines(meshes,nightLight,{darkOnly:tier<3}):null;
+  const outline=tier>0?createChessOutlines(meshes,nightLight,{darkOnly:tier<3,pixels:tier===1?1.75:1.5}):null;
   if(outline)for(const mesh of outline.meshes)object3d.add(mesh);
   // @frame
   function growBounds(t,x,y,z,scale) { meshes[t].boundingSphere.radius=Math.max(meshes[t].boundingSphere.radius,Math.hypot(x,y,z)+reach[t]*scale); }

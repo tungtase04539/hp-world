@@ -1,0 +1,12 @@
+// Bounded, source-only parameter comparison. Never replaces working runtime.
+import fs from 'node:fs';
+import path from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {gunzipSync} from 'node:zlib';
+import {silhouetteFill} from '../../../tests/helpers/act1_silhouette.mjs';
+import {arg,sha,write} from './check.mjs';
+import {headMetrics,costFor} from './geometry.mjs';
+const source=fs.readFileSync('js/act3d/chess-pieces.js','utf8'),fixture=JSON.parse(fs.readFileSync('tests/fixtures/act1f_baseline.json')),oldBytes=gunzipSync(fs.readFileSync('tests/fixtures/e10/b5304f07_chess-pieces.js.gz'));
+const old=await import('data:text/javascript;base64,'+Buffer.from(oldBytes.toString().replace("'./chess-set-data.js'",JSON.stringify(pathToFileURL(path.resolve('js/act3d/chess-set-data.js')).href))).toString('base64'));
+const pre=fixture.knight.map(r=>silhouetteFill(old.geometriesForTier(r.tier)[1],r.pitch,r.side*Math.PI/2)),trials=[];
+for(let i=100;i>=0;i--){const width=.60+i*.001;let src=source.replace(/width=\.0276\*\.[\d]+-(?:\.00005|5e-5)/,'width=.0276*'+width+'-.00005');if(!/width=\.0276\*\.[\d]+-(?:\.00005|5e-5)/.test(source))throw Error('width source anchor missing');for(const f of ['chess-set-data','chess-outline'])src=src.replace("'./"+f+".js'",JSON.stringify(pathToFileURL(path.resolve('js/act3d/'+f+'.js')).href));const mod=await import('data:text/javascript;base64,'+Buffer.from(src).toString('base64')),fill=fixture.knight.map((r,index)=>({...r,preAct1:pre[index],fill:silhouetteFill(mod.geometriesForTier(r.tier)[1],r.pitch,r.side*Math.PI/2)})),pass=fill.every(r=>r.fill<=r.act1+.01&&r.fill<=r.preAct1-.08);trials.push({width,sourceHash:sha(src),fill,pass});if(pass){const heads=[1,2,3].map(tier=>({tier,...headMetrics(mod.geometriesForTier(tier)[1])})),cost=[0,1,2,3].map(tier=>{const set=mod.createPieceSet({tier});try{return {tier,...costFor(set)};}finally{set.dispose();}});const result={sourceHash:sha(source),resolution:.001,selected:width,selection:'largest passing width on .001 grid in [.60,.70], descending full 12-row checks',trials,heads,cost,pass:cost.every((r,t)=>r.nightTriangles<=[10560,26808,56688,104480][t])};write(arg('out','/work/evidence/e9a/width.json'),result);console.log(JSON.stringify({selected:width,pass:result.pass,cost,heads:heads.map(h=>({tier:h.tier,axis:h.axisDegrees,ratio:h.ratio,muzzle:h.muzzle.mm,ear:h.ear.mm}))}));if(!result.pass)process.exitCode=1;break;}if(i===0){write(arg('out','/work/evidence/e9a/width.json'),{pass:false,trials});process.exitCode=1;}}

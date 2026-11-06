@@ -17,11 +17,11 @@ function silhouetteGeometry(body){
   for(const name of Object.keys(geometry.attributes))if(name!=='position'&&name!=='outlineNormal')geometry.deleteAttribute(name);
   const indexed=mergeVertices(geometry,1e-6);geometry.dispose();cache.set(body,indexed);return indexed;
 }
-export function createChessOutlines(bodies,night,{darkOnly=false}={}){
-  const viewport={value:new THREE.Vector2(1,1)},pixels={value:1.5};
+export function createChessOutlines(bodies,night,{darkOnly=false,pixels=1.5}={}){
+  const viewport={value:new THREE.Vector2(1,1)},pixelWidth={value:pixels};
   const material=new THREE.MeshBasicMaterial({side:THREE.DoubleSide,depthTest:false,depthWrite:false});material.color.setRGB(.286,.195,.117);
   material.onBeforeCompile=shader=>{
-    shader.uniforms.outlineViewport=viewport;shader.uniforms.outlinePixels=pixels;shader.uniforms.chessNight=night;
+    shader.uniforms.outlineViewport=viewport;shader.uniforms.outlinePixels=pixelWidth;shader.uniforms.chessNight=night;
     shader.vertexShader='attribute vec3 outlineNormal; uniform vec2 outlineViewport; uniform float outlinePixels; uniform float chessNight; varying float vChessDark;\n'+shader.vertexShader;
     shader.vertexShader=shader.vertexShader.replace('#include <color_vertex>','#include <color_vertex>\nvChessDark=1.0-step(.15,dot(instanceColor,vec3(.2126,.7152,.0722)));');
     shader.vertexShader=shader.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvec3 outlineView=mat3(modelViewMatrix)*mat3(instanceMatrix)*outlineNormal;\nvec4 outlineClip=projectionMatrix*vec4(outlineView,0.0);\nvec2 outlineDirection=outlineClip.xy*gl_Position.w-gl_Position.xy*outlineClip.w;\noutlineDirection/=max(length(outlineDirection),.000001);\ngl_Position.xy+=outlineDirection*(2.0*outlinePixels/outlineViewport)*gl_Position.w;\nif(vChessDark<.5||chessNight<=0.0)gl_Position=vec4(2.0,2.0,2.0,1.0);');
@@ -33,7 +33,7 @@ export function createChessOutlines(bodies,night,{darkOnly=false}={}){
     // Paint the expanded silhouette after the slab, then its opaque wooden body.
     // This keeps concave collars from painting rim colour across the body.
     body.renderOrder=3;
-    const mesh=new THREE.InstancedMesh(silhouetteGeometry(body.geometry),material,20);mesh.name='outline-'+body.name;mesh.userData.chessOutline=body.name;mesh.userData.outlinePixels=pixels.value;
+    const mesh=new THREE.InstancedMesh(silhouetteGeometry(body.geometry),material,20);mesh.name='outline-'+body.name;mesh.userData.chessOutline=body.name;mesh.userData.outlinePixels=pixelWidth.value;
     mesh.renderOrder=2;
     if(darkOnly){
       // Compact the submitted stream, rather than paying for light-side

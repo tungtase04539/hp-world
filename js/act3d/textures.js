@@ -8,6 +8,8 @@ import { GLYPHS, PIECES, side } from '../shared/xiangqi.js';
 
 const SIDE = { red: '#A8261B', black: '#1E1A18' };
 const FACE_WOOD = ['#F1DFB6', '#E8D2A2', '#D9BC86'];
+// Label ink is independent of the carved ring's side colour.
+const LABEL = { red: '#7C0A04', black: '#1E1A18' };
 
 function rng(seed) { let s = seed % 2147483647 || 1; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
 
@@ -26,15 +28,19 @@ export function drawXiangqiFace(ctx, size, opts) {
   ctx.lineWidth = R * .02; ctx.strokeStyle = '#8E6A3E'; ctx.beginPath(); ctx.arc(c, c, R * .965, 0, Math.PI * 2); ctx.stroke();
   ctx.strokeStyle = col; ctx.lineWidth = R * .035; ctx.beginPath(); ctx.arc(c, c, R * .93 - R * .0175, 0, Math.PI * 2); ctx.stroke();
   if (opts.label !== 'viet') { ctx.globalAlpha = .8; ctx.lineWidth = R * .018; ctx.beginPath(); ctx.arc(c, c, R * .8, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1; }
-  ctx.fillStyle = col; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.strokeStyle = col; ctx.lineWidth = R * .035;
+  const ink = LABEL[opts.side] || LABEL.red;
+  ctx.fillStyle = ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.strokeStyle = ink; ctx.lineWidth = R * .035;
   if (opts.label === 'viet') {
     // Preserve letter height for long names too: maxWidth condenses only x.
-    // Full Vietnamese names stay unambiguous; the stroke still clears the rim.
-    ctx.font = `800 ${R * .775}px "Be Vietnam Pro", sans-serif`;
+    // A common horizontal scale clears the rim at full em, including accents.
+    ctx.font = `800 ${R * 1.05}px "Be Vietnam Pro", sans-serif`;
     ctx.lineWidth = R * .045;
-    ctx.strokeText(opts.vi, c, c + R * .03, 1.7 * R);
-    ctx.fillText(opts.vi, c, c + R * .03, 1.7 * R);
+    ctx.save();
+    ctx.translate(c, 0); ctx.scale(.92, 1); ctx.translate(-c, 0);
+    ctx.strokeText(opts.vi, c, c + R * .04, 1.7 * R);
+    ctx.fillText(opts.vi, c, c + R * .04, 1.7 * R);
+    ctx.restore();
   } else {
     ctx.font = `900 ${R * 1.02}px "Noto Serif TC Chess", serif`;
     ctx.strokeText(opts.glyph, c, c + R * .04);
