@@ -1,0 +1,175 @@
+**G5f — shared city bus / Đò Bến Bính, 2026-11-06**
+
+Archive BASE: `352d0db91d6c7aed353af0fa3329a4b2aba65883`; dispatch source revision: `762e2c8849b6c88beb38cafecf6a2dd42cfb6fb8`. Primer was read first. `/work/attach/G5f-in/COMMON.md`, relevant APPROACH §§3.6/4/5.8/6–9, BASE_FACTS, D7 §§5–7, both selected vehicle SVGs, vehicles/liveries JSON and provenance were inspected. SHA256SUMS: all inputs match; REQUIRES: 8/8. Logs: `/work/evidence/g5f/input_sha256.txt`, `requires.txt`, `source_baseline.json`.
+
+Input vehicles SHA256 `3dfbcb13c25d555a253dc633bf8c27c85184103f4eb7f66492c82bd07e208931`; liveries `70adf147d35af2a8790b49045a350636026a185c5b116090c0adaaf1a64761b7`. Runtime consumes `VEHICLE_KIT_DATA`; it does not keep a second numeric vehicle table. Protected upstream files are checked byte-for-byte against BASE.
+
+**API and ownership**
+
+| API | Exact return / contract |
+|---|---|
+| `buildBusGeometry({profile,route=first D7 route,interior=false,doorsOpen=false}={})` | ONE owned BufferGeometry, no groups; profile required: T3/T2/T2M/T1/T0/far. Route must be a D7 key. Interior and door state are explicit booleans. |
+| `buildFerryGeometry({profile,variant='do_ben_binh'}={})` | ONE owned BufferGeometry. Only assigned Ferry A; the unassigned thuyen_chai request rejects. |
+| `loadBowEyeTexture({doc,onError,retry=false,timeoutMs=30000}={})` | Promise of a shared-resource lease `{texture,material,bytes,url,release,dispose}`. Release/dispose idempotent. First request supplies document/decode timeout; concurrent requests share decode and canvas. |
+| `geometry.userData.resources` | Borrowed named `kitMaterial`, instanceColor, materialTextureBytes, ownership string; bus also routeColor, createDisplay, createDisplayBatch; ferry also createBowEyes. |
+| `resources.createDisplay({doc,routeNumber=body route,destination=''})` | Owned overlay lease `{geometry,material,texture,textureBytes,calls:1,triangles:8,update,dispose,release}`. `.update({routeNumber?,destination?})` changes this display; shared users keep their slot. |
+| `resources.createDisplayBatch({doc,entries:[{routeNumber,destination,matrix?},...]})` | One owned overlay geometry / one draw for multiple routes, with 8 tris per bus. `.update(index,{matrix?,routeNumber?,destination?})` changes only that entry. Matrix defaults to identity and must be finite. |
+| `resources.createBowEyes({doc,onError,retry,timeoutMs})` | Promise of one owned overlay geometry containing BOTH eye quads (4 tris / 1 draw), sharing the loader lease's material/texture. Far returns null, with no load. |
+
+Body templates and kit materials are cached for the application's lifetime. Every returned body/overlay geometry has independent attributes and caller-owned disposal. Body disposal does not implicitly release separately acquired overlays. Canvas atlas and eye material/texture live until the final lease releases; consumers must call lease.dispose(), never dispose a borrowed material/map directly. A late asynchronous eye lease must be released if its owner has already stopped. Failed decode rejects with `code:'bow_eye_load'`, invokes onError, caches failure, and retries only explicitly; it never resolves a blank texture. No import-time document, fetch, Image creation, registration or scene operations.
+
+All bus route bodies share topology/material. Fixed cream uses CH.FIX; the route band uses existing CH.PAINT/instanceColor (white coefficient), so one InstancedMesh batches routes. This maps D7's proposed PAINT2 to the existing kit channel, without aPaint2 or a new shader. The canvas atlas is shared across all route/destination pairs per injected document. Multiple buses can use the batch port to meet the separate single display draw budget.
+
+Both kinds use existing E15 head/core/lens channels, and the bus also tail/core/lens plus AMBER. Ferry masthead is all-round; port red stays +X, starboard green stays -X. The standard kit material's built-in emissiveMap carries nav colours and canopy bulbs in 4 RGBA texels (16 bytes); emissiveIntensity reads existing KIT_U.uNight in onBeforeRender. There is no custom shader patch, extra point light or weather/time clock.
+
+**Frame, sockets and shape**
+
+Units: metres, +Y up, +Z nose/bow, +X LEFT. Bus origin is below footprint centre, wheel bottoms Y=0; host adds actual road height. D7 bus is L10.60/W2.50/H3.22, wheelbase5.30, wheel radius.48. Floor top .40; front door z[4.12,5.17], mid[-.05,1.05], both on -X. `.userData.doors` keeps board[-1.85,0,4.65], alight[-1.85,0,.50]. `.userData.sockets` is the original frozen D7 object: driver[.55,1.15,4.35], six seats, three standing positions, seatCamera[-.75,1.55,1] -> [-6,1.2,3.5], FOV62. Near bodies use actual apertures with dark frames; one opaque kit material retains the view through windows and doors. Door variants are static geometry; G15 owns timing/state selection. Seats, steering, floor and two steps merge into the same body when interior=true. Host owns people/actors using the sockets.
+
+Ferry origin Y=waterline0; host adds waterLevelAt(x,z), not terrain height. Keel=-.45, L11.0, beam2.80; canopy top2.30. The explicit D7 mast extends to2.65; that is the total above-water envelope, not canopyH. Near hull has 7 loft sections with an open interior, tapered deck and raised bow. Source hull depth1.05 versus draft+gunwale1.07 is within3%. Benches reach passenger socket Y=.75; deck/boarding/bike bays Y=.32. Original frozen sockets include boatman[.55,.32,-4.1] npc n31_bac_hai, 12 passenger seats, two bike bays, board[0,.32,4.6], and cameraRide[1.2,2,-3.5] -> [0,1,12], FOV60. Motion metadata is returned unchanged; motion/service logic belongs to the consumer.
+
+Master eye file is a BYTE-IDENTICAL copy of the attached original. SHA256 `7263f49f82b6a0b5e4a2f9ab9beaba6c50bd73551c1af5b60931ab78cf6da7a1`. Only shared source: `assets/v2/d7/ferry_bow_eye.svg`. The parsed SVG has no text tag, foreign resources or external links; only svg/title/path/circle. Image natural size420x220 =>369600 RGBA bytes, no mipmaps. Right quad mirrors the shared art; its vertices follow the hull surface with the inherited .006m decal offset. The nominal eye positions/dimensions remain recorded from D7.
+
+**I1 / G15 / G6e consumption**
+
+This is an executable consumer pattern; G15/G6 registration/binding entry points are future owner contracts, not APIs claimed to exist on this BASE:
+
+```js
+import * as THREE from 'three';
+import { buildBusGeometry, buildFerryGeometry, loadBowEyeTexture } from './vehicle_kit_transit.js';
+
+// I1 injects this one port object into G15d, and the same loader into G6e.
+const geometryPort = Object.freeze({ buildBusGeometry, buildFerryGeometry, loadBowEyeTexture });
+const busGeometry = geometryPort.buildBusGeometry({ profile, interior: riding, doorsOpen });
+const r = busGeometry.userData.resources;
+const buses = new THREE.InstancedMesh(busGeometry, r.material, poses.length);
+busGeometry.setAttribute('aOpt', new THREE.InstancedBufferAttribute(new Float32Array(poses.length), 1));
+poses.forEach((p, i) => {
+  buses.setMatrixAt(i, p.matrix);
+  buses.setColorAt(i, r.routeColor(p.routeNumber));
+});
+const displays = r.createDisplayBatch({ doc, entries: poses });
+const displayMesh = displays && new THREE.Mesh(displays.geometry, displays.material);
+// G15 updates its own actual poses; no route/timetable is implemented by the kit.
+buses.setMatrixAt(i, nextMatrix);
+displays?.update(i, { matrix: nextMatrix, destination: nextDestination });
+// Owner removes meshes, then releases only resources it owns:
+displays?.dispose(); busGeometry.dispose();
+
+const ferryGeometry = geometryPort.buildFerryGeometry({ profile });
+const ferry = new THREE.InstancedMesh(ferryGeometry, ferryGeometry.userData.resources.material, 1);
+ferryGeometry.setAttribute('aOpt', new THREE.InstancedBufferAttribute(new Float32Array(1), 1));
+ferry.setColorAt(0, ferryGeometry.userData.resources.instanceColor);
+// Put ferry matrix origin at the actual water surface; apply D7 motion in the owning controller.
+let stopped = false, eyes = null;
+const pendingEyes = ferryGeometry.userData.resources.createBowEyes({ doc, onError: reportError });
+pendingEyes.then(lease => {
+  if (!lease) return; // far has no overlay
+  if (stopped) { lease.dispose(); return; }
+  eyes = lease;
+  // Owner attaches new THREE.Mesh(eyes.geometry, eyes.material) using the same boat transform.
+}).catch(reportError);
+function stopFerry() { stopped = true; eyes?.dispose(); ferryGeometry.dispose(); }
+
+// G6e receives this bound function from I1; no second SVG/texture loader in its package.
+const acquireRiverBoatEye = options => geometryPort.loadBowEyeTexture({ ...options, doc });
+const riverEye = await acquireRiverBoatEye({ onError: reportError });
+// G6e builds its own quad(s), borrowing riverEye.material / riverEye.texture.
+// Keep the lease until those quad(s) have been removed; then:
+riverEye.release();
+```
+
+In an actual consumer, await local fonts before first display drawing (Saira Condensed700 / Be Vietnam Pro600); calling update with unchanged text repaints after fonts become ready. The example's poses/index/timing/scene are supplied by the owning controller. Use actual instance matrices for both bodies and display batches; mark instanceMatrix/instanceColor updates as needed. Nothing in this package registers G15, implements service/timetable/stops/fuel, changes wire kinds or proves a live route works.
+
+**Defaults, derivations and owner questions**
+
+The task forbids editing the G5a content-defaults owner. Rendering defaults are therefore explicit in this module/userData and below; no geometry numbers are duplicated into an independent vehicle definition.
+
+| Default / derivation | Value and provenance |
+|---|---|
+| Required profile | Explicit D7 profile; no device/touch inference. |
+| Bus options | First route key from D7 (01), interior=false, doorsOpen=false; destination='', routeNumber defaults to selected route. |
+| Ferry option | Only do_ben_binh; optional thuyen_chai is unassigned D7, not a G6 river boat. |
+| Body/material lifetime | Owned deep geometry clone; shared private templates + named kit materials/palette for application lifetime. Source G5b ownership convention. |
+| Eye load | doc required on initial load; retry=false; timeoutMs=30000; onError optional. Rendering I/O defaults; first request owns decode settings. |
+| Display atlas | 384px front +128px number, row64px, four slots per D7 route =>12 slots /512x768 /1572864 RGBA bytes. Explicit bounded rendering defaults. Full atlas reports failure; exclusive slots can repaint in place; shared slots stay protected. |
+| Display text | Max64 Unicode codepoints after NFC/trim/uppercase, Saira Condensed700 48px route; Be Vietnam Pro600 28px destination. Font families/weights and amber/background from D7 livery; pixels/cap are rendering defaults. Layout uses row-height ratios: inset1/8, route width3/2, destination X13/8 and width front-7/4 rows, number centred. |
+| Texture settings | All SRGB; canvas textures linear filtering/no mipmaps. Nav palette nearest/no mipmaps, 4x1 RGBA. Source natural eye dimensions, no duplicate raster asset. |
+| Eye overlay material | Standard map, alphaTest.01, transparent/depthWrite=false, roughness=G5b steelRoughness.7, metalness0, polygonOffset factor/units=-1. Rendering defaults. |
+| Kit material defaults | Named g5f_bus/g5f_ferry use existing kit defaults walk='none', shirts=false, std=true. Templates/material/palette stay with the application cache. |
+| Kit roughness/lamps | Imported G5b defaults: paint.35, glass.09, steel.7, lens.06; rimScale.94/coreScale.58; lensDepth.022m; coreDepth=lensDepth+.006m=.028m; reflector/lens colours from the generated defaults. Metalness only0/1. |
+| Wheels | Min(source segments, G5b cap):12 on T3/T2,8 on T2M/T1/T0; far diamond silhouettes. Low rims omitted. Original source centres/radii unchanged. |
+| Bus walls/interior | Thickness=windshield thickness.04; pillars.08 parsed from D7 note; pillar spacing1.6 derived from source seat rows. Seat width/depth=front door clearW/2=.50; cushion/post thickness=.04, back height=seatY-floorY. Steps half door width, tread at floorAtDoor/2=.20. Steering major radius=seatSize/3, tube=wall/2, radial segments4, tubular8 low/12 high, tilt=-pi/4. Standing rails X=seatSize/2, source Z, floor to window top. Rendering proportions derived from authoritative dimensions. |
+| Hull proportions | Chine ratio.9, bottom ratio.65, bow-tip halfwidth=source bow width*.05. Near7 sections derive from L endpoints, source post Zs, and leading edge of eye; raised bow.95/last1.6m parsed from D7 note. Skin=deck thickness.04, bottom tapers from-draft toward waterline at stem. Far4 section subsample, closed simple hull. |
+| Canopy/rings/LOD | Canopy fits beam2.80 and top2.30; arch rise=source canopy thickness.10, two low/four high segments; valance.18 parsed from source. Ring tube=radius*.2, radial segments4, tubular6 low/source10 high; normal thickness fitted to original.08. Far keeps endpoint posts, flat canopy, top deck/benches/engine, one canopy bulb; near has all8 posts and5 bulbs. |
+| Missing warm token | G5b lacks l.warm; fall back to D7 v.lamp_head (#F2F0E6). Attached SVG depicts #FFD9A0; carry missing token to G5b/I1. No generated-data edit or second hand-maintained numeric colour. |
+| Shape contradictions | Raw bus mirrors imply2.85m versus W2.50: shorten inside authoritative envelope. Raw ferry canopy2.95m and bow/deck blocks exceed beam/L: fit/taper shells. Nav markers move inward to beam/2-halfwidth, preserving side/colour. Move source-centred jackets below both benches per D7 note so bike bays stay clear. Mast2.65 is measured separately from canopy2.30. Full detail: evidence/upstream_conflicts.md. |
+| Studio-only settings | 800x450, day/night light presets and camera close-ups in g5f_shots; local fonts, no new stage file. They are QA defaults, not game settings or GPU evidence. |
+
+Source-note parsing is deliberate for this pinned D7 table: pillar width, bow rise/length, canopy valance and bulb count come from the corresponding generated part notes. Missing/changed note syntax will throw during construction; an upstream source revision must rerun these tests. Reflector box depth uses one quarter of the source lamp depth; dash thickness is twice the window skin thickness, dash width is half the bus width, and steering offsets are half the derived seat size. These are procedural rendering defaults, alongside the ratios in the table, and do not change source sockets.
+
+QA-only defaults in `g5f_shots.mjs` are separate from production: fixture800x450; PerspectiveCamera FOV48°, near.03m/far250m; ACES tone mapping, SRGB output, no antialias. Hemisphere sky/ground0xc9e7ff/0x4c4941 with day/night intensity2/.42; directional white at[-8,15,10], intensity3/.12; exposure1/1.2; background0xbdd7df/0x101c29. Ground plane150m square, bus0x6c7477 roughness.9 atY-.015, ferry0x397583 roughness.3/opacity.55 at waterline. Socket markers are.14m cubes raised.08m, boarding0x28c8d6/alighting0xf7ad4b. These are diagnostic markers only.
+
+| QA view default | Camera position -> target; FOV degrees |
+|---|---|
+| bus/ferry exterior | [-13,6.5,15] -> [0,1.25,0] / [-12,5.5,15] -> [0,.9,0];48 |
+| window / ferry ride | Exact D7 seatCamera/cameraRide; no replacement socket |
+| bus aisle | [0,1.65,-3.9] -> [0,1.35,4.5];66 |
+| bus boarding | [-3.2,1.45,4.8] -> [-.4,1,4.5];60 |
+| front/rear display | [-4,3.6,10] -> [0,2.1,4.5];40 / [4,3.3,-10] -> [0,2,-4.5];40 |
+| left display | [7,3.5,8] -> [.7,2,3.7];42 |
+| port/starboard eye | [4.5,1.3,7.5] -> [.8,.7,4.9] / [-4.5,1.3,7.5] -> [-.8,.7,4.9];38 |
+| two-route batch | translationsX±4; camera[-18,9,19] -> [0,1.3,0];52 |
+
+QA uses route03/Sân Lạch Tray and a second route01/Bến Bính; fonts await local70048px/60028px before drawing. Day10:00/night21:00 are fixture captions and existing uNight0/1. World helper flags are quality=lite, aq=0, labels=0, timefreeze=1, weather=clear/time10, viewport640x360,2 world shots separated180s, settle5s, frames0, ready timeout600s, helper timeout1200s, title shot off, ephemeral loopback ports. CDP discovery120×1s with1500ms connection timeout, world readiness600×1s plus5s settle, fixture load/readiness120s, screenshots180s world/120s fixture. These are generous CPU diagnostic timeouts. Contact sheet uses4 columns of320x200 cells with320x180 thumbnails and JPEG quality.9. Pixel readback samples every32 bytes; nonblank criterion standard deviation>4 and>=16 quantized colours. No timing value is used as a performance measurement.
+
+Owner review: accept PAINT mapping for a single multi-route batch; supply missing l.warm token upstream; confirm resolution of block-out envelope contradictions; bind I1/G15/G6 ports and review actual world/GPU usage. No upstream spec/data was edited to hide these findings.
+
+**Acceptance evidence**
+
+| Profile | Bus closed / budget | Bus riding/open / budget | Interior / limit | Ferry / budget |
+|---|---:|---:|---:|---:|
+| T3 | 1412 / 3200 | 1808 / 3200 | 396 / 2400 | 1016 / 1800 |
+| T2 | 1412 / 3200 | 1808 / 3200 | 396 / 2400 | 1016 / 1800 |
+| T2M | 1348 / 2200 | 1744 / 2200 | 396 / 1600 | 1016 / 1300 |
+| T1 | 730 / 1400 | 1094 / 1400 | 364 / 900 | 752 / 800 |
+| T0 | 730 / 1400 | 1094 / 1400 | 364 / 900 | 752 / 800 |
+| far | 140 / 220 | 140 / 220 | 0 / 0 | 150 / 150 |
+
+Near bus bounds: X2.518m (+0.72%), Z10.6635m (+0.60%), maxY3.220m; wheel bottoms within1.1e-8m of0. Ferry: X2.800m, Z11.000m, Y[-.450,2.650]m; canopy top2.300m. Separate overlays: bus8 tris/bus/one batch draw/1572864 shared atlas bytes; ferry eyes4 tris/one draw/369600 shared bytes; nav palette16 bytes. Far overlays0. Raw measurements: /work/evidence/g5f/geometry_measurements.json.
+
+Commands are executed from /work/repo except explicitly /work/base. Baseline full suites run serially before base-red; only the three new tests are copied into /work/base, never product modules or heavy assets. The tests were authored while unchanged baseline suites ran; implementation is copied into candidate only after the focused BASE failure is recorded.
+
+```sh
+node /work/attach/G5f-in/check_contracts.mjs requires /work/repo
+node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/v2/g5f_*.test.mjs
+node /work/attach/G5f-in/check_contracts.mjs provides /work/repo
+node tools/qa/g5f_shots.mjs --out /work/evidence/g5f/shots
+node --import ./tests/net/register.mjs --test --test-reporter=tap --test-concurrency=1 tests/*.test.mjs tests/net/*.test.mjs tests/v2/*.test.mjs
+(cd server && node --test --test-reporter=tap --test-concurrency=1 test/*.test.js)
+node tools/waterbfs.mjs
+node tools/ci_brand_grep.mjs
+git diff --check "$BASE"
+git diff --stat "$BASE"
+git diff --name-status "$BASE"
+```
+
+Verified checkpoint: focused13/13, no skips/TODO; REQUIRES8/8 and Provides4/4. BASE identical focused command exits1 with three genuine ERR_MODULE_NOT_FOUND failures for the missing transit module; SVG also absent. Named regressions in geometry/resources/isolation test files cover sockets/apertures, shared master/leases and absence of boot registration. See base_fail.txt and focused_first.txt. Actual BASE witness lines (one per test file) are:
+
+```text
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/work/base/js/v2/vehicle_kit_transit.js' imported from /work/base/tests/v2/g5f_geometry.test.mjs
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/work/base/js/v2/vehicle_kit_transit.js' imported from /work/base/tests/v2/g5f_isolation.test.mjs
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/work/base/js/v2/vehicle_kit_transit.js' imported from /work/base/tests/v2/g5f_resources.test.mjs
+```
+
+Full client BASE:3151 tests/3010 pass/7 fail/126 skip/8 TODO; candidate:3164 tests/3026 pass/7 fail/123 skip/8 TODO, both exit1. Comparison BY NAME:0 new failures,0 missing tests,13 added G5f passes,0 cancelled. Three existing hold/release asset cases change skip→pass because the candidate has supplied lite assets while the clean BASE worktree does not; this is an environment difference, not a G5f fix. Evidence: client_base.txt/client_final.txt, client_comparison.json and client_failure_detail_comparison.txt.
+
+Inherited client failures: VI/EN completeness in phone/fleet; E10 external-input census; E15 shader-statement pin; X0aF capture parity; J11 desktop HUD CSS exclusion; migration220 public and game table census. BASE/candidate use the same names and normalized failure diagnostics. These protected upstream tests/files remain unchanged. Server BASE:1515 tests/1498 pass/1 fail/16 skip; completed candidate retry:1515 tests/1498 pass/1 fail/16 skip/0 TODO. Both full-suite exit codes are1 when the inherited /probe failure remains. Comparison BY NAME: 0 new failures, 0 missing cases, 0 added cases. Complete outputs and comparisons: server_base.txt, server_final.txt/.exit, suite_comparison.json/.txt.
+
+The initial final-server attempt had a Node24 V8 native Wasm-allocation SIGTRAP in age_band.test.js after the first case. The already-failed partial attempt was stopped with SIGINT and preserved as server_attempt1.txt/.exit, with exact stop reason/stack in server_attempt1_stop.json and server_native_failure.txt. All original server children exited before the identical full command was retried; no Node flags, dependencies, assertions or server source changed. The completed retry recovers all six cases omitted by that native crash; do not treat the initial attempt as clean.
+
+One CPU session captured18 nonblank views and inspected contact sheet. No JS/shader errors or failed product requests; eye identity and final release pass. Helper exits0, shooter exits1 solely for /favicon.ico404. QA fixture now has a data favicon and passes syntax check, but the closed single session prevents browser reverification. F2 clean CLI remains unmet. Original shooter/hash/logs retained; geometry/SVG unchanged after images.
+
+Same-session live subset: empty __hp.diag(),74 vehicles/10 walkers, all violations0. Stock diag unconditionally launches another browser and helper exports no reuse API: explicit host gate. Water BFS5/5, flag-off5 vehicle snapshots/35 ride events pass. Brand exits1 with byte-identical base/candidate output: two inherited protected-file findings,77 allowed/0 stale. Changed-file brand scan has0 hits. Scope audit passes exact8 paths, appended KNOWLEDGE section, all protected-file hashes and unchanged brand scanner/allowlist; git diff --check is clean. Evidence /work/evidence/g5f/, with mandatory final self_review.md. No live G15/GPU/I1 integration claim.
+
+STATUS: PARTIAL: F2 corrected favicon has no final browser rerun within the one-session limit; inherited brand findings and stock diag/GPU/I1 host gates remain open.
