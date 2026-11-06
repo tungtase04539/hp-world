@@ -2,9 +2,29 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { sealBytes } from '../../../ops/prod/archive.mjs';
-import { createRunner, atomicJson, stamp } from '../../../ops/prod/lib.mjs';
+import { createRunner, atomicJson, stamp, sha256 } from '../../../ops/prod/lib.mjs';
 export const NOW=Date.parse('2026-11-04T11:00:00Z');
 export const SENTINELS=['OPS1_PASSWORD_SENTINEL','OPS1_TOKEN_SENTINEL','KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK'];
+// Git checkout line endings are not source changes. Preserve every other byte,
+// including the UTF-8 BOM used by the release-state fixtures.
+export const textFixtureHash=file=>sha256(fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n'));
+export function copyTextFixtures(t,source){
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'hp-ops1-fixtures-'));
+ t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ fs.cpSync(source,dir,{recursive:true});
+ const normalize=folder=>{
+  for(const entry of fs.readdirSync(folder,{withFileTypes:true})){
+   const file=path.join(folder,entry.name);
+   if(entry.isDirectory()){normalize(file);continue;}
+   const bytes=fs.readFileSync(file),text=bytes.toString('utf8');
+   // These snapshots include plain-text stand-ins for ciphertext and image
+   // archives. Normalize text only in this disposable fixture copy; real binary
+   // data and production archive/hash verification remain byte-exact.
+   if(!bytes.includes(0)&&Buffer.from(text,'utf8').equals(bytes)&&text.includes('\r\n'))fs.writeFileSync(file,text.replace(/\r\n/g,'\n'));
+  }
+ };
+ normalize(dir);return dir;
+}
 export function setup(t){
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'hp-ops1-test-'));t?.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
  const c={version:1,prodRoot:path.join(dir,'prod'),repo:dir,opsExport:path.join(dir,'ops','a'.repeat(40)),nodePath:process.execPath,stagingDir:path.join(dir,'staging'),scratchDir:path.join(dir,'scratch'),stateDir:path.join(dir,'state'),releaseState:path.join(dir,'release-state.json'),operationLock:path.join(dir,'operation.lock'),serving:path.join(dir,'serving'),journal:path.join(dir,'events.jsonl'),dbUrlFile:path.join(dir,'secrets','db-url'),keyFile:path.join(dir,'secrets','key'),caFile:path.join(dir,'secrets','ca'),storageConfigFile:path.join(dir,'secrets','storage-config'),storageKeyFile:path.join(dir,'secrets','storage-key'),healthUrlFile:path.join(dir,'secrets','health-url'),targets:[{id:'drive',kind:'dir',path:path.join(dir,'offsite'),offMachine:'onedrive'}],keep:2,loopSeconds:60,cooldownSeconds:1800,hourlyCap:4};

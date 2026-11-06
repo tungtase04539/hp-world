@@ -8,7 +8,7 @@ import { readJson, stateFile, validateLocations, createRunner, stamp } from '../
 import { authenticate, openBytes, hashFile, verifySet } from '../ops/prod/archive.mjs';
 import { putDirectory, retention } from '../ops/prod/targets.mjs';
 import { guardedLegacyArgs } from '../ops/prod/delegate.mjs';
-import { setup, sshTarget, NOW, SENTINELS, assertNoSentinels } from './fixtures/ops1/helpers.mjs';
+import { setup, sshTarget, NOW, SENTINELS, assertNoSentinels, textFixtureHash } from './fixtures/ops1/helpers.mjs';
 test('OPS1 backup order, ciphertext manifest, GCM and read-back verified dir target',async t=>{
  const x=setup(t);const seen=[];const run=createRunner({print:s=>x.output.push(s),fake:async(cmd,args,opts)=>{seen.push(args);return x.fake(cmd,args,opts);}});
  const status=await backup(x.c,{run,auth:async(...a)=>{seen.push(['auth']);return x.auth(...a);},now:NOW});
@@ -49,8 +49,16 @@ test('OPS1 leaves legacy default dump argv source byte-identical and guards dele
  const legacy=fs.readFileSync(new URL('../scripts/supabase-backup.mjs',import.meta.url),'utf8');assert.equal(legacy.includes("if(mode==='dump')args.push('--schema=game','--format=custom','--enable-row-security');"),true);
  const a=guardedLegacyArgs(['run','--rm','-i','-e','PGPASSWORD','postgres:17','pg_dump','-h','db.invalid','--schema=game','--format=custom','--enable-row-security'],{name:'hp-ops1-client-test'});assert.ok(a.includes('--pull'));assert.ok(a.includes('never'));
 });
-test('OPS1 legacy backup file is byte-identical to the supplied base',async()=>{
- const expected=fs.readFileSync(new URL('./fixtures/ops1/legacy-backup.sha256',import.meta.url),'utf8').trim();assert.equal(await hashFile(new URL('../scripts/supabase-backup.mjs',import.meta.url)),expected);
+test('OPS1 legacy backup file is byte-identical to the supplied base',()=>{
+ const expected=fs.readFileSync(new URL('./fixtures/ops1/legacy-backup.sha256',import.meta.url),'utf8').trim();assert.equal(textFixtureHash(new URL('../scripts/supabase-backup.mjs',import.meta.url)),expected);
+});
+test('OPS1 legacy backup hash accepts CRLF but rejects content changes',t=>{
+ const x=setup(t),file=path.join(x.dir,'legacy-crlf.mjs');
+ const source=fs.readFileSync(new URL('../scripts/supabase-backup.mjs',import.meta.url),'utf8').replace(/\r\n/g,'\n');
+ const expected=fs.readFileSync(new URL('./fixtures/ops1/legacy-backup.sha256',import.meta.url),'utf8').trim();
+ fs.writeFileSync(file,source.replace(/\n/g,'\r\n'));
+ assert.equal(textFixtureHash(file),expected);
+ fs.appendFileSync(file,'// changed source\r\n');assert.notEqual(textFixtureHash(file),expected);
 });
 test('OPS1 corrupted game ciphertext aborts before any offsite copy or prune',async t=>{
  const x=setup(t);let copied=false;const run=createRunner({print:()=>{},fake:async(cmd,args,opts)=>{const r=await x.fake(cmd,args,opts);if(args.includes('dump')&&args.some(a=>a.endsWith('supabase-backup.mjs'))){const f=args.at(-1),b=fs.readFileSync(f);b[b.length-1]^=1;fs.writeFileSync(f,b);}return r;}});
