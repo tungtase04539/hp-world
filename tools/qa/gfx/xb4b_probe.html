@@ -1,0 +1,213 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>XB4b composition probe</title>
+<script type="importmap">{"imports":{"three":"/lib/three.module.js","three/addons/":"/lib/jsm/"}}</script>
+<link rel="icon" href="data:,">
+<style>html,body{margin:0;background:#202833}canvas{display:block}</style></head><body>
+<script type="module">
+import * as T from 'three';
+import {installShadows} from '/js/gfx/shadow/index.js';
+import {createMaterialLibrary} from '/js/gfx/materials/library.js';
+import {contactShadowGeometry,kitShadowMaterial} from '/js/models_kit.js';
+import {cascadeLayout,fitCascade,refreshPolicy} from '/js/gfx/shadow/csm.js';
+
+const args=new URLSearchParams(location.search),smoke=args.has('smoke');
+const renderer=new T.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});
+renderer.setSize(512,512);renderer.setPixelRatio(1);renderer.outputColorSpace=T.LinearSRGBColorSpace;renderer.toneMapping=T.NoToneMapping;
+renderer.shadowMap.type=T.PCFShadowMap;renderer.shadowMap.autoUpdate=false;document.body.append(renderer.domElement);
+const shaderErrors=[];renderer.debug.onShaderError=(gl,program,vs,fs)=>shaderErrors.push({program:gl.getProgramInfoLog(program),vertex:gl.getShaderInfoLog(vs),fragment:gl.getShaderInfoLog(fs),vertexSource:gl.getShaderSource(vs),fragmentSource:gl.getShaderSource(fs)});
+const fullCatalog=await(await fetch('/content/gfx/materials.json')).json();
+const catalog={...fullCatalog,materials:fullCatalog.materials.filter(r=>r.id==='wall_plaster_white_a'),decals:[]};
+function chain(material,patch){const prev=material.onBeforeCompile,key=material.customProgramCacheKey();material.onBeforeCompile=(sh,r)=>{prev.call(material,sh,r);patch.transform(sh,r);};material.customProgramCacheKey=()=>key+'|xb4:'+patch.cacheKey;material.needsUpdate=true;}
+function programs(){return renderer.info.programs.map(p=>p.cacheKey);}
+async function setup(profile,legacy=false){
+ const scene=new T.Scene(),camera=new T.PerspectiveCamera(55,1,.1,1000);camera.position.set(0,8,15);camera.lookAt(0,2,-30);
+ const hemi=new T.HemisphereLight(0xb4cbd4,0x777363,1),other=new T.DirectionalLight(0xeee8dd,.05),sun=new T.DirectionalLight(0xffffff,2);sun.position.set(30,80,20);sun.target.position.set(0,0,0);sun.castShadow=true;sun.shadow.bias=-.0002;sun.shadow.normalBias=.03;scene.add(hemi,other,sun,sun.target);
+ renderer.shadowMap.enabled=['T3','T2','T2M'].includes(profile);
+ const materials=[new T.MeshLambertMaterial({color:0x777777}),new T.MeshStandardMaterial({color:0x999999,roughness:1}),new T.MeshPhongMaterial({color:0x777777}),new T.MeshPhysicalMaterial({color:0x999999,roughness:1})];
+ const road=new T.Mesh(new T.PlaneGeometry(600,600),materials[0]);road.rotation.x=-Math.PI/2;road.receiveShadow=true;scene.add(road);
+ const boxes=[];
+ for(let row=0;row<2;row++)for(let i=0;i<12;i++){const h=12+i%7*3,b=new T.Mesh(new T.BoxGeometry(12,h,25),materials[1+i%3]);b.position.set(row?18:-18,h/2,50-i*25);b.castShadow=true;b.receiveShadow=true;scene.add(b);boxes.push(b);}
+ const vehicles=new T.InstancedMesh(new T.BoxGeometry(1.8,1.5,4.2),materials[1],10),dummy=new T.Object3D();vehicles.userData.gfxSys='traffic';vehicles.name='traffic_probe';vehicles.castShadow=true;
+ const cars=[];for(let i=0;i<10;i++){const row={x:i%2?3:-3,y:0,z:-6-i*15,heading:0};cars.push(row);dummy.position.set(row.x,.75,row.z);dummy.updateMatrix();vehicles.setMatrixAt(i,dummy.matrix);}scene.add(vehicles);
+ const people=new T.Group();people.name='npc_probe';people.userData.gfxSys='npc';for(let i=0;i<5;i++){const p=new T.Mesh(new T.CapsuleGeometry(.3,1.1,3,6),materials[0]);p.castShadow=true;p.position.set(10,.85,-20-i*22);people.add(p);}scene.add(people);
+ const library=createMaterialLibrary({renderer,profile,catalog,capacities:4});await library.ready;const lease=await library.acquire(['wall_plaster_white_a']),place=library.place('wall_plaster_white_a'),xb3=library.material(place.poolKey,'opaque');
+ const wall=new T.Mesh(new T.BoxGeometry(4,8,4),xb3);wall.position.set(-7,4,-18);wall.castShadow=true;wall.receiveShadow=true;library.prepare(wall);scene.add(wall);materials.push(xb3);
+ // A prepared XB3 batch also exercises the separate indirect draw table in
+ // depth proxies. It sits inside an existing canyon box, preserving ray truth.
+ const batch=new T.BatchedMesh(2,80,120,xb3),batchGeo=new T.BoxGeometry(3,4,3),batchId=batch.addGeometry(batchGeo),instanceId=batch.addInstance(batchId);
+ batchGeo.dispose();batch.setMatrixAt(instanceId,new T.Matrix4().makeTranslation(18,3,-25));batch.castShadow=true;batch.receiveShadow=true;library.prepare(batch);library.batchParams(batch);scene.add(batch);boxes.push(batch);
+ // An existing traffic disk owns the shared program before XB4b is installed.
+ const referenceGeo=contactShadowGeometry(),referenceMat=kitShadowMaterial();referenceGeo.setAttribute('aShA',new T.InstancedBufferAttribute(new Float32Array([.3]),1));
+ const reference=new T.InstancedMesh(referenceGeo,referenceMat,1);reference.name='traffic_shadow';reference.setMatrixAt(0,new T.Matrix4().makeTranslation(4,0,4));scene.add(reference);
+ await renderer.compileAsync(reference,camera,scene);const contactProgramsBefore=programs().filter(k=>k.includes('hp-kit-shadow')).length;
+ // Retain the baseline program for the reuse check, but T0 images have no disk.
+ if(profile==='T0')reference.visible=false;
+ const api=legacy?null:installShadows({renderer,scene,sun,camera,profile,propsLists:{cars}});if(api)for(const m of materials)chain(m,api.patches[0]);
+ const frame={camera,dt:1/60,sunDir:new T.Vector3().copy(sun.position).normalize(),softDeg:.7};
+ const debugTarget=new T.WebGLRenderTarget(512,512,{minFilter:T.NearestFilter,magFilter:T.NearestFilter});
+ const reader=new T.OrthographicCamera(-12,12,12,-12,.1,1000);reader.up.set(0,0,-1);
+ return {scene,camera,sun,api,materials,boxes,vehicles,people,library,frame,road,wall,cars,reference,contactProgramsBefore,debugTarget,reader,
+   moveVehicle(x,z){cars[0].x=x;cars[0].z=z;vehicles.setMatrixAt(0,new T.Matrix4().makeTranslation(x,.75,z));vehicles.instanceMatrix.needsUpdate=true;},
+   dispose(){debugTarget.dispose();api?.dispose();sun.shadow.dispose();library.release(lease);library.dispose();scene.traverse(o=>o.geometry?.dispose());referenceMat.dispose();for(const m of materials)if(m!==xb3)m.dispose();renderer.renderLists.dispose();}};
+}
+function render(s){renderer.setRenderTarget(null);renderer.render(s.scene,s.camera);}
+function readGround(s,camera=s.reader){
+ const uniforms=s.api.patches[0].uniforms,hidden=[];
+ s.scene.traverse(o=>{if(o.isMesh&&o!==s.road){hidden.push([o,o.visible]);o.visible=false;}});
+ if(uniforms.gfx4b_debug)uniforms.gfx4b_debug.value=1;
+ const old=renderer.getRenderTarget(),pixels=new Uint8Array(512*512*4);
+ try{renderer.setRenderTarget(s.debugTarget);renderer.render(s.scene,camera);renderer.readRenderTargetPixels(s.debugTarget,0,0,512,512,pixels);}
+ finally{for(const [o,v]of hidden)o.visible=v;if(uniforms.gfx4b_debug)uniforms.gfx4b_debug.value=0;renderer.setRenderTarget(old);}
+ return pixels;
+}
+function placeReader(s,depth,z){s.reader.position.set(0,depth,z);s.reader.lookAt(0,0,z);s.reader.updateMatrixWorld();}
+function sample(pixels,camera,x,z){const p=new T.Vector3(x,0,z).project(camera),px=Math.floor((p.x*.5+.5)*512),py=Math.floor((p.y*.5+.5)*512);if(px<0||py<0||px>=512||py>=512)return null;return pixels[(py*512+px)*4];}
+function differences(a,b){let changed=0,max=0;for(let i=0;i<a.length;i++){const d=Math.abs(a[i]-b[i]);if(d)changed++;max=Math.max(max,d);}return {changed,max,pass:changed===0};}
+function counts(stats){return stats.cascades.map(r=>({static:r.static,dynamic:r.dynamic}));}
+function delta(after,before){return after.cascades.map((r,i)=>({static:r.static-before.cascades[i].static,dynamic:r.dynamic-before.cascades[i].dynamic}));}
+function cpuTest(s,x,z,all=true){
+ const objects=[...s.boxes,s.wall,...(all?[s.vehicles,...s.people.children]:[])],ray=new T.Raycaster(new T.Vector3(x,.04,z),s.frame.sunDir,0,1000);
+ return ray.intersectObjects(objects,false).length?0:255;
+}
+function correctness(s){
+ const ranges=s.api.layout.live.concat(s.api.layout.far??[]).map((r,i)=>({depth:i===0?20:i===1?80:200,range:[r.near,r.far],mapSize:r.mapSize})),rows=[];
+ for(const r of ranges){
+  const z=s.camera.position.z-r.depth;placeReader(s,r.depth,z);const pixels=readGround(s),fit=fitCascade(rows.length,s.camera,s.frame.sunDir,s.api.layout,{}),margin=fit.texelM*2/Math.max(.2,s.frame.sunDir.y),points=[];
+  for(let iz=-5;iz<=5;iz++)for(let ix=-10;ix<=10;ix+=2){const x=ix+.17,zz=z+iz*.85+.13,expected=cpuTest(s,x,zz,s.api.layout.dynamicPass),edge=[[margin,0],[-margin,0],[0,margin],[0,-margin]].some(([dx,dz])=>cpuTest(s,x+dx,zz+dz,s.api.layout.dynamicPass)!==expected),actual=sample(pixels,s.reader,x,zz);points.push({x,z:zz,expected,actual,edge,ok:edge||actual!==null&&Math.abs(actual-expected)<128});}
+  const accepted=points.filter(p=>!p.edge),matched=accepted.filter(p=>p.ok).length;rows.push({...r,texelM:fit.texelM,excluded:points.length-accepted.length,accepted:accepted.length,matched,agreement:matched/accepted.length,lit:accepted.filter(p=>p.expected===255).length,shadowed:accepted.filter(p=>p.expected===0).length,points,pass:accepted.length>=30&&matched/accepted.length>=.95});
+ }
+ return {ranges:rows,pass:rows.every(r=>r.pass)};
+}
+function seams(s){
+ const pixels=readGround(s,s.camera),rows=[];
+ for(const row of s.api.layout.live.concat(s.api.layout.far??[]).slice(0,-1))for(const [kind,x]of [['lit',-8],['shadowed',10]]){
+  const samples=[];for(let d=row.far-6;d<=row.far+6;d+=.5){const z=s.camera.position.z-d; samples.push({depth:d,x,z,cpu:cpuTest(s,x,z),luma:sample(pixels,s.camera,x,z)});}
+  const expected=kind==='lit'?255:0,uniform=samples.every(p=>p.cpu===expected),maxStep=Math.max(...samples.slice(1).map((p,i)=>Math.abs(p.luma-samples[i].luma)));rows.push({split:row.far,kind,uniform,maxStep,samples,pass:uniform&&samples.every(p=>p.luma!==null)&&maxStep<=4});
+ }
+ return {lines:rows,pass:rows.every(r=>r.pass)};
+}
+function stability(s){
+ placeReader(s,20,-8);const pixels=readGround(s),before=s.api.cache.stats(),rotation=s.camera.rotation.clone();
+ for(let i=1;i<=24;i++){s.camera.rotation.y=rotation.y+Math.PI*2*i/24;s.api.update(s.frame);}
+ const rotated=readGround(s),after=s.api.cache.stats(),fit=fitCascade(0,s.camera,s.frame.sunDir,s.api.layout,{}),position=s.camera.position.clone();
+ s.camera.position.x+=fit.texelM*.3;s.api.update(s.frame);const shifted=readGround(s),shiftStats=s.api.cache.stats();s.camera.position.copy(position);s.camera.rotation.copy(rotation);s.camera.updateMatrixWorld();
+ const rotationDelta=delta(after,before),subTexelDelta=delta(shiftStats,after),rotationPixels=differences(pixels,rotated),subTexelPixels=differences(rotated,shifted);
+ return {rotationDelta,subTexelDelta,rotationPixels,subTexelPixels,texelM:fit.texelM,pass:rotationDelta.every(r=>r.static===0)&&subTexelDelta.every(r=>r.static===0)&&rotationPixels.pass&&subTexelPixels.pass};
+}
+function dynamicCheck(s){
+ const old={x:-3,z:-6},next={x:-8,z:-6};s.moveVehicle(old.x,old.z);s.api.update(s.frame);placeReader(s,20,-6);
+ const a=readGround(s),before=s.api.cache.stats();s.moveVehicle(next.x,next.z);s.api.update(s.frame);const b=readGround(s),after=s.api.cache.stats();
+ const values={oldBefore:sample(a,s.reader,old.x,old.z),newBefore:sample(a,s.reader,next.x,next.z),oldAfter:sample(b,s.reader,old.x,old.z),newAfter:sample(b,s.reader,next.x,next.z)};
+ const follows=s.api.layout.dynamicPass?values.oldBefore<32&&values.newBefore>223&&values.oldAfter>223&&values.newAfter<32:Object.values(values).every(v=>v>223);
+ const contact=s.api.contact.mesh,contactFollows=!!contact&&Array.from({length:contact.count},(_,i)=>{const a=contact.instanceMatrix.array;return Math.hypot(a[i*16+12]-next.x,a[i*16+14]-next.z)<.01;}).some(Boolean);
+ s.moveVehicle(old.x,old.z);s.api.update(s.frame);
+ return {values,delta:delta(after,before),contactFollows,pass:follows&&contactFollows&&delta(after,before).every(r=>r.static===0)};
+}
+// Virtual game time, not a performance measurement. Every row is an actual
+// cache update/native shadow submission; raw per-frame counts are retained.
+const route=[{name:'stand',seconds:10,speed:0},{name:'walk',seconds:30,speed:1.4},{name:'motorbike',seconds:20,speed:14}];
+function pathInput(s,x,seconds,withSun){
+ s.camera.position.set(x,8,15);s.camera.lookAt(x,2,-30);s.camera.updateMatrixWorld();
+ const angle=withSun?Math.floor((seconds+1e-8)/10)*1.1:0;
+ s.frame.sunDir.set(30,80,20).normalize().applyAxisAngle(new T.Vector3(0,0,1),angle*Math.PI/180);
+ s.sun.position.copy(s.frame.sunDir).multiplyScalar(90);s.sun.target.position.set(0,0,0);s.sun.updateMatrixWorld();s.sun.target.updateMatrixWorld();
+ return angle;
+}
+function scriptedPath(s,withSun){
+ const dt=.1,segments=[];let x=0,seconds=0;
+ pathInput(s,0,0,withSun);s.api.cache.invalidate();s.api.update(s.frame);
+ for(const segment of route){
+  const before=s.api.cache.stats(),frames=[];
+  for(let step=1;step<=segment.seconds/dt;step++){
+   x+=segment.speed*dt;seconds+=dt;const angle=pathInput(s,x,seconds,withSun);s.frame.dt=dt;
+   const prior=s.api.cache.stats();s.api.update(s.frame);const stats=s.api.cache.stats();
+   frames.push({frame:step,seconds,x,sunStepDeg:angle,cascades:delta(stats,prior),shadowDrawCalls:stats.shadowDrawCalls});
+  }
+  const after=s.api.cache.stats(),calls=frames.map(f=>f.shadowDrawCalls),cascades=delta(after,before);
+  segments.push({name:segment.name,frames:frames.length,static:cascades.map(r=>r.static),dynamic:cascades.map(r=>r.dynamic),shadowDrawCalls:{total:calls.reduce((a,b)=>a+b,0),min:Math.min(...calls),max:Math.max(...calls)},raw:frames});
+ }
+ return {withSun,dt,sunStepDeg:1.1,sunStepEveryS:10,segments,pass:segments.every(seg=>seg.dynamic.every((n,i)=>n===(s.api.layout.dynamicPass&&i<s.api.layout.live.length?seg.frames:0)))};
+}
+async function todayPaths(profile){
+ const s=await setup(profile,true),mapped=renderer.shadowMap.enabled,box=profile==='T3'?110:70;
+ // main.js cap/floor with _shadowSlow=1, standardized TIER3 emulation as
+ // requested by this task: .22/.1 s, >6 m or >.3 rad. No timings are compared.
+ const cap=.22,floor=.1,shadow=s.sun.shadow,c=shadow.camera;
+ shadow.mapSize.set(profile==='T3'?2048:1024,profile==='T3'?2048:1024);
+ c.left=-box;c.right=box;c.top=box;c.bottom=-box;c.near=20;c.far=profile==='T3'?600:400;c.updateProjectionMatrix();
+ let shadowCalls=0;s.scene.traverse(o=>{if(o.isMesh&&o.castShadow)o.onAfterShadow=()=>{shadowCalls++;};});
+ function nativeFrame(){
+  // Approximate the old ahead-of-player box fit; scheduling and draw counts
+  // are the comparison. This is not a pixel-parity claim for daynight.js.
+  s.sun.target.position.set(s.camera.position.x,0,s.camera.position.z-box*.41);
+  s.sun.position.copy(s.sun.target.position).addScaledVector(s.frame.sunDir,250);
+  s.sun.updateMatrixWorld();s.sun.target.updateMatrixWorld();
+  shadowCalls=0;renderer.shadowMap.needsUpdate=mapped;render(s);return shadowCalls;
+ }
+ try{
+  pathInput(s,0,0,false);await renderer.compileAsync(s.scene,s.camera);nativeFrame();nativeFrame();const warm=new Set(programs()),traces=[];
+  for(const withSun of [false,true]){
+   let x=0,seconds=0,timer=0,lastX=0,lastYaw=0;pathInput(s,0,0,withSun);nativeFrame();const segments=[];
+   for(const segment of route){
+    const frames=[];let renders=0;
+    for(let step=1;step<=segment.seconds/.1;step++){
+     x+=segment.speed*.1;seconds+=.1;timer+=.1;const angle=pathInput(s,x,seconds,withSun),yaw=0;
+     const moved=(x-lastX)**2>36||Math.cos(yaw-lastYaw)<Math.cos(.3),refresh=mapped&&(timer>cap||timer>floor&&moved);
+     let calls=0;if(refresh){timer=0;lastX=x;lastYaw=yaw;calls=nativeFrame();renders++;}
+     frames.push({frame:step,seconds,x,sunStepDeg:angle,refresh,shadowDrawCalls:calls});
+    }
+    const calls=frames.map(f=>f.shadowDrawCalls);segments.push({name:segment.name,frames:frames.length,static:renders,shadowDrawCalls:{total:calls.reduce((a,b)=>a+b,0),min:Math.min(...calls),max:Math.max(...calls)},raw:frames});
+   }
+   traces.push({withSun,dt:.1,segments});
+  }
+  const latePrograms=programs().filter(p=>!warm.has(p));return {cap,floor,moveM:6,turnRad:.3,shadowedLights:mapped?1:0,traces,latePrograms,pass:latePrograms.length===0};
+ }finally{s.dispose();}
+}
+function contactOnlyCheck(s){
+ if(s.api.layout.profile==='T0')return {instances:s.api.contact.stats().instances,mapBytes:s.api.cache.stats().mapBytes,referenceVisible:s.reference.visible,pass:!s.api.contact.mesh&&!s.reference.visible&&s.api.cache.stats().mapBytes===0};
+ const x=-8,z=-6;s.moveVehicle(x,z);s.api.update(s.frame);const mesh=s.api.contact.mesh;
+ const follows=Array.from({length:mesh.count},(_,i)=>Math.hypot(mesh.instanceMatrix.array[i*16+12]-x,mesh.instanceMatrix.array[i*16+14]-z)<.01).some(Boolean);
+ s.moveVehicle(-3,-6);s.api.update(s.frame);return {follows,mapBytes:s.api.cache.stats().mapBytes,instances:mesh.count,pass:follows&&s.api.cache.stats().mapBytes===0};
+}
+function shadowSamplers(){
+ const programs=[];let max=0;
+ for(const program of renderer.info.programs){
+  const gl=renderer.getContext(),p=program.program,uniforms=[];
+  for(let i=0;i<gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i++){
+   const u=gl.getActiveUniform(p,i);
+   if([gl.SAMPLER_2D,gl.SAMPLER_CUBE,gl.SAMPLER_2D_SHADOW,gl.SAMPLER_CUBE_SHADOW].includes(u.type)&&/gfx4b_(map|dynamic)|ShadowMap/.test(u.name))uniforms.push({name:u.name,size:u.size});
+  }
+  const count=uniforms.reduce((n,u)=>n+u.size,0);max=Math.max(max,count);programs.push({cacheKey:program.cacheKey,uniforms,count});
+ }
+ return {max,programs};
+}
+async function run(){const profiles=[];
+ for(const profile of (args.has('profile')?[args.get('profile')]:['T3','T2','T2M','T1','T0'])){
+  const s=await setup(profile);let result;
+  try{
+   s.api.update(s.frame);await renderer.compileAsync(s.scene,s.camera);render(s);s.api.update(s.frame);render(s);
+   if(s.api.layout.samplers){placeReader(s,20,-6);readGround(s);readGround(s,s.camera);}
+   const warm=programs(),warmSet=new Set(warm),before=s.api.cache.stats(),steps=[];
+   for(const [name,fn]of [['rotate',()=>{s.camera.rotation.y+=Math.PI;}],['move actor',()=>{const m=new T.Matrix4().makeTranslation(6,.75,-10);s.vehicles.setMatrixAt(0,m);s.vehicles.instanceMatrix.needsUpdate=true;}],['soft',()=>{s.frame.softDeg=2.2;}],['aerial',()=>s.api.cache.setAerial({halfSize:400})],['ground',()=>s.api.cache.setAerial(false)]]){fn();s.api.update(s.frame);render(s);steps.push({name,newPrograms:programs().filter(p=>!warmSet.has(p)).length});}
+   const activeSamplers=shadowSamplers(),samplers=activeSamplers.max,contactProgramsAfter=programs().filter(k=>k.includes('hp-kit-shadow')).length;
+   s.camera.position.set(0,8,15);s.camera.lookAt(0,2,-30);s.moveVehicle(-3,-6);s.frame.softDeg=.7;s.api.cache.invalidate();s.api.update(s.frame);
+   const checks=smoke?{}:s.api.layout.samplers?{correctness:correctness(s),seams:seams(s),stability:stability(s),dynamic:dynamicCheck(s)}:{contactOnly:contactOnlyCheck(s)};
+   if(!smoke){checks.paths={traces:[scriptedPath(s,false),scriptedPath(s,true)]};checks.paths.pass=checks.paths.traces.every(t=>t.pass);}
+   const late=programs().filter(p=>!warmSet.has(p));
+   result={profile,programsAfterWarm:warm.length,steps,samplers,activeSamplers,samplerCap:s.api.layout.samplers,contactProgramsBefore:s.contactProgramsBefore,contactProgramsAfter,contactAddedPrograms:contactProgramsAfter-s.contactProgramsBefore,checks,latePrograms:late,stats:s.api.cache.stats(),before,info:s.api.info(),pass:steps.every(s=>s.newPrograms===0)&&late.length===0&&samplers<=s.api.layout.samplers&&Object.values(checks).every(c=>c.pass)&&contactProgramsAfter===s.contactProgramsBefore};
+   pathInput(s,0,0,false);s.api.cache.invalidate();s.api.update(s.frame);render(s);result.image=renderer.domElement.toDataURL('image/png');
+  }finally{s.dispose();}
+  profiles.push(result);console.log('XB4b profile '+profile+' '+JSON.stringify({pass:result.pass,checks:Object.fromEntries(Object.entries(result.checks).map(([k,v])=>[k,v.pass]))}));
+ }
+ // Compare only after recording all XB4b sessions. The native engine retains
+ // its private depth programs until renderer.dispose; don't mix those into
+ // the next profile's XB4b program inventory.
+ if(!smoke)for(const result of profiles){
+  result.today=await todayPaths(result.profile);
+  const comparisons=result.checks.paths.traces.flatMap(trace=>trace.segments.map(segment=>({withSun:trace.withSun,segment:segment.name,static:segment.static,today:result.today.traces.find(t=>t.withSun===trace.withSun).segments.find(s=>s.name===segment.name).static})));
+  result.comparison={rows:comparisons,pass:comparisons.every(r=>r.static.every(n=>n<r.today))};result.pass&&=result.today.pass&&result.comparison.pass;
+ }
+ return {mode:smoke?'smoke':'probe',revision:T.REVISION,profiles,shaderErrors,pass:shaderErrors.length===0&&profiles.every(p=>p.pass)};
+}
+window.xb4bRun=run().catch(error=>({pass:false,error:error.stack,shaderErrors}));
+</script></body></html>
