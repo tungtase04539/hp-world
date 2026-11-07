@@ -1,5 +1,8 @@
 # G5aK — thống nhất frame vận tải với G14
 
+Follow-up G5aKFU ngày 2026-11-07 được ghi riêng ở cuối báo cáo. Các mục G5aK
+dưới đây giữ kết quả lịch sử của lượt bị ngắt, không thay bằng số liệu mới.
+
 Ngày 2026-11-07. Contract vận tải đã được sửa và probe G5g đạt 5/5 với
 kit thật; ba bộ test mới đạt 29/29 và full client có 0 tên lỗi mới.
 Nghiệm thu toàn bộ còn thiếu phần
@@ -397,3 +400,156 @@ Các gap K5/brand thuộc owner khác và K6/K7 Chromium còn mở. Không bật
 hoặc chứng nhận host world/GPU từ lượt này.
 
 STATUS: PARTIAL: K5/brand kế thừa chưa đạt; K6/K7 thiếu kiểm Chromium và stock diag sau khi phiên duy nhất bị ngắt (143).
+
+## G5aKFU — polish và hoàn tất bằng chứng QA (2026-11-07)
+
+Lượt này dùng snapshot một commit được cung cấp, kiểm điều kiện bằng nội dung:
+stockDiag trong shooter 6 dòng, footerElement trong kit 4 dòng và
+v2k-mini-footer trong kit.css 1 dòng. Không truy ancestor hoặc dựng lại cây
+BASE. Primer được đọc đầu tiên; chỉ một tác tử, không cài gói, không push.
+Nguồn và điều kiện ban đầu ở `/work/evidence/G5aKFU/start.json`.
+
+### Thay đổi trong phạm vi follow-up
+
+- Nhãn Ước tính/Estimate tăng 9 → 10 px; số và band tăng 11 → 12 px.
+  Slot touch vẫn 44 px, PC vẫn 176 px; timer, model và API G14 giữ nguyên.
+- Thước dọc dùng grid: các hàng chữ giữ chiều cao theo token, body là size
+  container, track dài `calc(100cqh - var(--micro-line) - var(--g5t-quality-gap))`.
+  Gap lấy từ `--space-1 / 2`, độ dày từ `--space-3`; bỏ width 110 px và margin
+  49 px. Chỉ xoay track sau khi đã tính đúng phần cao còn lại trong slot.
+- Tick `::after` nằm ở đầu mút fill, rộng `--space-1 / 2`, màu `--ink`.
+  Tick di chuyển theo fill của kit; số/band vẫn do G14 tạo, không thêm prop,
+  không đổi `headerElement`, `footerElement` hoặc `remainingMs`.
+- Shooter chạy stock diag trước ma trận, rồi tạm freeze riêng trang world
+  nền bằng CDP trong lúc kiểm HUD và resume trước khi helper hoàn tất.
+  Tránh world CPU tranh render với stage; helper vẫn sở hữu Chromium.
+  Ghi đủ 14 ảnh nominal (thêm hai case tay trái), đo font, nội dung meter,
+  tỷ lệ fill/aria và tick; đo thêm 8 case PC ±20% chiều cao slot, ở cả hai
+  theme/thứ tự CSS. Ảnh stress chỉ crop meter; các probe này tách khỏi phép
+  so rect với frame.layout của 14 cấu hình nominal.
+
+### Các test theo thứ tự nghiệm thu
+
+Chạy BASE snapshot trước sửa, rồi candidate sau sửa CSS, cùng preload DOM
+có sẵn và cùng thứ tự. Lệnh chung từ root:
+
+```sh
+node --import ./tests/net/register.mjs --test --test-reporter=tap --test-concurrency=1 tests/v2/g5aK_*.test.mjs
+node --import ./tests/net/register.mjs --test --test-reporter=tap --test-concurrency=1 tests/v2/g5a_*.test.mjs
+node --import ./tests/net/register.mjs --test --test-reporter=tap --test-concurrency=1 tests/v2/g5c_mounts.test.mjs
+node --import ./tests/net/register.mjs --test --test-reporter=tap --test-concurrency=1 tests/v2/g5d_acceptance.test.mjs
+node --import ./tests/net/register.mjs --test --test-reporter=tap --test-concurrency=1 tests/v2/g14_*.test.mjs
+```
+
+| Nhóm, đúng thứ tự | Snapshot ban đầu | Candidate | Exit candidate |
+|---|---|---|---|
+| g5aK_* | 29/29 | 29/29 | 0 |
+| g5a_* | 41 pass / 1 fail / 1 skip | 41 pass / 1 fail / 1 skip | 1 |
+| g5c_mounts | 14/14 | 14/14 | 0 |
+| g5d_acceptance | 18/18 | 18/18 | 0 |
+| g14_* | 124/124 | 124/124 | 0 |
+| Tổng | 226 pass / 1 fail / 1 skip | 226 pass / 1 fail / 1 skip | — |
+
+Lỗi duy nhất là `G5a regression: generator --check verifies the actual
+generated owner G5 table without writing`, tại `g5a_data.test.mjs:31`:
+`stale content/v2/jobs_transport.json`. Regenerate ra ngoài repo bằng cùng
+input xác minh cho đúng hai khác biệt ở `provenance.sources`: hash của
+`content/v2/places.json` và `js/shared/constants.js`; phần còn lại giống nhau.
+Bảng và generator ngoài allowlist, giữ nguyên; không nới assertion hoặc
+che lỗi. `stale-data-diff.json`, `generator-reference.log` và bản tham chiếu
+JSON gzip lưu chứng cứ. Skip duy nhất là flag-off parity cần `HPW_G5A_BASE`;
+snapshot không có cây đối chứng đó. TAP/commands/exit nằm trong
+`tests-baseline/` và `tests-accepted/`. Không coi skip là pass. G5e E1 và brand
+là cổng kế thừa đã ghi ở phần lịch sử, không chạy lại trong follow-up này.
+
+### QA Chromium — hoàn tất
+
+Lệnh cuối, sau đúng năm nhóm test trên:
+
+```sh
+node tools/qa/g5a_shots.mjs --out /work/evidence/G5aKFU/accepted
+```
+
+Runner exit 0, pass=true, đủ 14/14 cấu hình nominal và 8/8 probe chiều cao.
+0 pageerror / 0 console error / 0 request failure trên stage. Helper world
+cũng exit 0/pass=true, 0 pageerror / console error / JS-GLB request hỏng;
+world đã được resume và có ảnh cuối. Chỉ một Chromium mỗi lượt, các lượt
+chạy nối tiếp. Chromium CPU/SwiftShader, tier 1: chỉ chứng minh chức năng,
+không chứng nhận hiệu năng hoặc GPU thật.
+
+| Case | Viewport | Rect Δ max (px) | HUD gap min (px) | C1/C2 min (px) |
+|---|---|---|---|---|
+| pc-day-kit-before | 1280×720 | 0 | 8 | 56/44 |
+| portrait-day-kit-before | 390×844 | 0 | 8 | 56/44 |
+| landscape-day-kit-before | 844×390 | 0 | 8 | 56/44 |
+| pc-night-kit-before | 1280×720 | 0 | 8 | 56/44 |
+| portrait-night-kit-before | 390×844 | 0 | 8 | 56/44 |
+| landscape-night-kit-before | 844×390 | 0 | 8 | 56/44 |
+| pc-day-kit-after | 1280×720 | 0 | 8 | 56/44 |
+| portrait-day-kit-after | 390×844 | 0 | 8 | 56/44 |
+| landscape-day-kit-after | 844×390 | 0 | 8 | 56/44 |
+| pc-night-kit-after | 1280×720 | 0 | 8 | 56/44 |
+| portrait-night-kit-after | 390×844 | 0 | 8 | 56/44 |
+| landscape-night-kit-after | 844×390 | 0 | 8 | 56/44 |
+| portrait-left | 390×844 | 0 | 8 | 56/44 |
+| landscape-left | 844×390 | 0 | 8 | 56/44 |
+
+Rect so với frame.layout đều lệch tối đa 0 px,
+trong tolerance 0,1 px (mạnh hơn ±1 px yêu cầu); không overlap, HUD gap nhỏ
+nhất 8 px. Với touch, khoảng cách tới steering/throttle
+nhỏ nhất 8 px. C1 nhỏ nhất 56 px;
+C2 và leave đều ít nhất 44 px. C1/C2/throttle thực nhận đúng pointer actions.
+Root/wrapper không tạo chrome hoặc chiều cao ngoài layout ở cả hai thứ tự CSS.
+Giá trị kit thật giữ 04:12 và 1,18; nhãn estimate đúng một lần, orientation
+đúng touch/keys. Font thực đo 10/12/12 px, không cần revert về cỡ cũ.
+
+Thước PC dày 12 px, dài 120 px ở slot cao 176 px; khi slot cao 140,8/211,2 px
+(80%/120%), track dài khoảng 84,8/155,2 px. Cả estimate/data/band/track/fill
+nằm trong slot và không đè nhau, tỷ lệ fill khớp aria của kit (1,18/1,25),
+tick hiện diện ở cả hai theme và hai thứ tự CSS. JSON lưu kích thước thô
+đến subpixel; 8 ảnh crop stress lưu cạnh 14 ảnh nominal. Đã xem ảnh PC
+ngày/đêm, hai chiều cao stress và phone; đây là probe riêng cho meter,
+không thay đổi phép so frame.layout của 14 case nominal. Sáu cặp ảnh nominal
+và bốn cặp ảnh stress trước/sau thứ tự CSS giống nhau từng byte PNG
+(`image-pairs.json`).
+
+Lifecycle G5a đạt suppression khi chat/modal/action disabled, action khi
+được bật, camera reverse/restore và dispose lặp: camera/controls/bounds
+về 0, host rỗng. G5c và G5d stage đều mounted, update và dispose lặp không
+lỗi, camera/controls/scene về 0 và hostChildren=0; G5c còn giải phóng bounds.
+Hai stage dùng fixture ports/kit doubles có sẵn; G5a stage dùng createV2Kit
+thật. Không nhận là kiểm G2 authority/payment hoặc tích hợp world của hai nghề.
+
+Stock diag chạy đầy đủ qua CDP vào cùng world, liveCompleted=true; SHA256
+của stock assertions giữ nguyên. `accepted/diag_branch.txt` có kết quả xe,
+giao thông, nhiệm vụ và renderer; mọi chỉ số traffic lỗi bằng 0. Exit 1 chỉ
+vì thiếu `audit/herokit_keep_v1.json`, đúng lỗi kế thừa của G5aK. Không có
+/work/base nên không chạy đối chứng BASE hoặc nhận hai cây bằng nhau.
+Đường stockDiag đã được thực thi; stock world gate vẫn đỏ vì thiếu input,
+không đổi thành PASS nhờ subset hoặc helper.
+
+Các lượt bị ngắt được giữ nguyên: `baseline/` chạy một lần trước sửa CSS,
+đủ 14 layout nhưng helper 300s đóng giữa stage G5d, stock diag chưa tới.
+`final/` là candidate đầu: đủ 14 layout + 8 probe, stock diag đã chạy, nhưng
+helper 300s đóng giữa evaluation G5c. Không phải lỗi layout; lỗi lifecycle
+runner được sửa bằng cửa sổ 600s/watchdog1800s. Rà runner cũng bỏ yêu cầu
+bounds bắt buộc cho G5d vốn không cấp listener đó, và thêm log tăng dần
+trước/sau mỗi stage. Một lượt `verified/` tiếp theo được dừng chủ động sau
+kiểm ảnh: slot stress 120% bị gaugeSide che trong crop. Runner nâng z-index
+riêng meter lúc probe và khôi phục ngay, nên ảnh stress cuối tách khỏi card lân cận. Lượt
+`accepted/` cuối kiểm lại toàn bộ mã runner đã sửa.
+
+Bằng chứng chính ở `/work/evidence/G5aKFU/`: `acceptance-summary.json`,
+`accepted/shots.json`, `accepted/shots/*.png`, `accepted/shots/world/summary.json`,
+`accepted/exit.json`, `accepted/diag_branch.txt`, `tests-accepted/*.tap`,
+`tests-accepted/results.json`, `tests-comparison.json`, `scope-check.json`,
+`image-pairs.json`, `evidence-manifest.json` và `visual-review.json`.
+Ba lượt không hoàn tất vẫn còn JSON/ảnh/log.
+Chỉ sửa năm file allowlist; v2kit.js/kit.css và mọi test giữ nguyên bytes,
+KNOWLEDGE chỉ append EOF. `git diff --check` đạt. Commit mã: 00fcce7 và 9e38650;
+commit báo cáo/bằng chứng được ghi ở kết quả bàn giao cuối.
+
+STATUS: PARTIAL — polish và QA HUD 14/14 + 8/8 hoàn tất; nghiệm thu toàn bộ
+chưa xanh do g5a_data stale provenance (1 fail), thiếu HPW_G5A_BASE (1 skip)
+và stock diag thiếu hero keep. Các điều kiện này nằm ngoài allowlist;
+không có lỗi browser/layout/mount mới, không sửa hoặc che assertion kế thừa.

@@ -25,7 +25,9 @@ async function freePort() {
 const port = await freePort(), cdp = await freePort();
 const helperArgs = [helper, '--root', root, '--name', 'world', '--out', path.join(out, 'shots'), '--port', String(port),
   '--path', '/index.html?quality=lite&aq=0', '--w', '640', '--h', '360', '--time', '10', '--title-shot', 'off',
-  '--shots', '1', '--frames', '0', '--settle-s', '300', '--ready-timeout-s', '900', '--timeout-s', '1200',
+  // Leave the helper alive for the serial matrix, height probes and two 3D
+  // stages. Its former 300s settle deadline closed Chromium during stage QA.
+  '--shots', '1', '--frames', '0', '--settle-s', '600', '--ready-timeout-s', '900', '--timeout-s', '1800',
   '--chrome-arg', `--remote-debugging-port=${cdp}`, '--chrome-arg', '--remote-debugging-address=127.0.0.1'];
 const log = fs.createWriteStream(path.join(out, 'game-shot.txt'));
 const child = spawn(process.execPath, helperArgs, { cwd: root, env: { ...process.env,
@@ -35,8 +37,12 @@ child.stdout.pipe(log, { end: false }); child.stderr.pipe(log, { end: false });
 let finished = false;
 const done = new Promise(resolve => child.once('exit', (code, signal) => { finished = true; resolve({ code, signal }); }));
 const report = { rendererPurpose: 'functional CPU QA; no GPU or timing acceptance', helperArgs,
-  helperSha256: createHash('sha256').update(fs.readFileSync(helper)).digest('hex'), cases: [], pageerrors: [], consoleErrors: [], requestFailures: [] };
-let browser, stage;
+  startedAt: new Date().toISOString(),
+  helperSha256: createHash('sha256').update(fs.readFileSync(helper)).digest('hex'),
+  sourceSha256: Object.fromEntries(['tools/qa/g5a_shots.mjs', 'css/v2/transport.css', 'css/v2/kit.css', 'js/ui/v2kit.js'].map(file =>
+    [file, createHash('sha256').update(fs.readFileSync(path.join(root, file))).digest('hex')])),
+  cases: [], heightChecks: [], pageerrors: [], consoleErrors: [], requestFailures: [] };
+let browser, stage, worldSession;
 // Same launcher-only substitution as tools/qa/g0b_boot_smoke.mjs: retain every
 // stock diagnostic assertion, but attach to the box helper's live page. Actual
 // readiness/error observations come from its incremental summary, never a fake
@@ -64,7 +70,37 @@ export async function openGame(){
   fs.writeFileSync(path.join(out, `diag_${label}.txt`), text + `\nexit=${exit}\n`);
   return { command, cwd: tree, exit, signal, liveCompleted: text.includes('Phương tiện:') && /tier \d+ \|/.test(text),
     assertionSha256: createHash('sha256').update(fs.readFileSync(path.join(tree, 'tools/diag.mjs'))).digest('hex'),
-    scope: 'unchanged stock assertions; launcher replaced with CDP attach to the same live branch world, whose runtime bytes equal base' };
+    scope: 'unchanged stock assertions from this tree; launcher replaced with CDP attach to the same live world' };
+}
+async function inspectQuality(page) {
+  return page.evaluate(() => {
+    const slot = window.__g5a.frame.slot('quality'), bar = slot.querySelector('.v2k-bar'), fill = bar.querySelector('.v2k-bar-fill');
+    const rect = el => { const r = el.getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; };
+    const labels = ['.g5t-estimate', '.v2k-data', '.v2k-state'].map(selector => {
+      const el = slot.querySelector(selector), style = getComputedStyle(el);
+      return { selector, text: el.textContent, ...rect(el), fontSize: parseFloat(style.fontSize), lineHeight: parseFloat(style.lineHeight) };
+    });
+    const marker = getComputedStyle(fill, '::after');
+    return { orientation: slot.dataset.orientation, slot: rect(slot), labels, bar: rect(bar), fill: rect(fill),
+      value: Number(bar.getAttribute('aria-valuenow')), min: Number(bar.getAttribute('aria-valuemin')), max: Number(bar.getAttribute('aria-valuemax')),
+      marker: { content: marker.content, width: parseFloat(marker.width), height: parseFloat(marker.height), color: marker.backgroundColor } };
+  });
+}
+function checkQuality(q, name) {
+  const contains = (outer, inner) => inner.width > 0 && inner.height > 0 && inner.x >= outer.x - .1 && inner.y >= outer.y - .1 &&
+    inner.x + inner.width <= outer.x + outer.width + .1 && inner.y + inner.height <= outer.y + outer.height + .1;
+  const items = [...q.labels, q.bar];
+  if (items.some(r => !contains(q.slot, r)) || !contains(q.bar, q.fill)) throw Error(`quality content clipped: ${name}`);
+  for (const [i, a] of items.entries()) for (const b of items.slice(i + 1)) {
+    if (Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x) > .1 &&
+        Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y) > .1) throw Error(`quality content overlaps: ${name}`);
+  }
+  if (q.labels.some(r => r.fontSize !== (r.selector === '.g5t-estimate' ? 10 : 12))) throw Error(`quality font size: ${name}`);
+  const vertical = q.orientation === 'vertical', axis = vertical ? 'height' : 'width';
+  if (vertical ? q.bar.height <= q.bar.width : q.bar.width <= q.bar.height) throw Error(`quality bar orientation: ${name}`);
+  const expected = (q.value - q.min) / (q.max - q.min);
+  if (Math.abs(q.fill[axis] - expected * q.bar[axis]) > 1) throw Error(`quality fill differs from real kit value: ${name}`);
+  if (q.marker.content !== '""' || !(q.marker.width > 0 && q.marker.height > 0) || q.marker.color === 'rgba(0, 0, 0, 0)') throw Error(`quality endpoint tick missing: ${name}`);
 }
 try {
   const deadline = Date.now() + 180000;
@@ -95,6 +131,19 @@ try {
   save('diag_live.json', { ...diag, problems, subsetPass: !problems.length, stockDiag: false,
     limitation: 'This snapshot is a subset. Separate diag_base/diag_branch logs run the unchanged stock assertions through a CDP launcher adapter; no second browser or world load.' });
   report.world = { tier: diag.tier, gpu: diag.gpu };
+  // Run stock assertions while the world is live, before the screenshot matrix.
+  // Freeze only that background page during HUD QA to avoid CPU render contention;
+  // the helper retains ownership and resumes for its final world shot/checks.
+  report.stockDiag = [];
+  const baseline = path.resolve(option('base-root', '/work/base'));
+  report.baselineAvailable = fs.existsSync(path.join(baseline, 'tools/diag.mjs'));
+  if (report.baselineAvailable) report.stockDiag.push(await stockDiag(baseline, 'base'));
+  report.stockDiag.push(await stockDiag(root, 'branch'));
+  report.stockDiagGate = report.stockDiag.every(d => d.exit === 0) ? 'passed with shared live page' : 'failed; retain exact stock diagnostic failures, including any missing hero keep input';
+  save('shots.json', report);
+  worldSession = await world.context().newCDPSession(world);
+  await worldSession.send('Page.setWebLifecycleState', { state: 'frozen' });
+  report.worldPause = { reason: 'background CPU world paused only during HUD QA', resumed: false };
   stage = await world.context().newPage();
   stage.on('pageerror', e => report.pageerrors.push(e.message));
   stage.on('console', m => { if (m.type() === 'error') report.consoleErrors.push(m.text()); });
@@ -112,10 +161,11 @@ try {
   const cases = [false, true].flatMap(kitAfter => [false, true].flatMap(night => profiles.map(profile => ({ ...profile,
     name: `${profile.name}-${night ? 'night' : 'day'}-${kitAfter ? 'kit-after' : 'kit-before'}`, night, kitAfter }))));
   cases.push(
-    { name: 'portrait-left', width: 390, height: 844, touch: true, leftHand: true, safeArea: { top: 14, right: 18, bottom: 20, left: 18 }, photo: false },
-    { name: 'landscape-left', width: 844, height: 390, touch: true, leftHand: true, photo: false },
+    { name: 'portrait-left', width: 390, height: 844, touch: true, leftHand: true, safeArea: { top: 14, right: 18, bottom: 20, left: 18 } },
+    { name: 'landscape-left', width: 844, height: 390, touch: true, leftHand: true },
   );
   for (const view of cases) {
+    report.inProgress = view.name; save('shots.json', report);
     await stage.setViewportSize({ width: view.width, height: view.height });
     await stage.evaluate(view => window.__g5a.configure(view), view);
     const result = await stage.evaluate(() => window.__g5a.inspect());
@@ -138,13 +188,15 @@ try {
     if (gaps.some(n => n < 7.99)) throw Error(`HUD overlap or gap below 8px: ${view.name}`);
     if (view.touch) for (const a of result.rectangles) for (const b of Object.values(result.layout.drive)) if (gap(a, b) < 7.99) throw Error(`HUD overlaps driving controls: ${view.name}`);
     const primary = result.rectangles.find(r => r.id === 'C1'), secondary = result.rectangles.find(r => r.id === 'C2');
-    if (Math.min(primary.width, primary.height) < 48 || Math.min(secondary.width, secondary.height) < 44) throw Error(`small action target: ${view.name}`);
+    const leave = result.rectangles.find(r => r.id === 'leave');
+    if (Math.min(primary.width, primary.height) < 48 || [secondary, leave].some(r => Math.min(r.width, r.height) < 44)) throw Error(`small action target: ${view.name}`);
     result.computedChecks = { cssOrder: after ? 'kit-after' : 'kit-before', transparentFrame: true, emptyWrappers: true, layoutTolerancePx: .1, minimumHudGapPx: Math.min(...gaps), primaryPx: Math.min(primary.width, primary.height), secondaryPx: Math.min(secondary.width, secondary.height) };
 
     for (const rect of result.rectangles) {
       const expected = result.layout.slots[rect.id] || result.layout.actions[rect.id];
       if (['x', 'y', 'width', 'height'].some(k => Math.abs(rect[k] - expected[k]) > .1)) throw Error(`DOM/layout mismatch ${view.name}:${rect.id}`);
     }
+    result.quality = await inspectQuality(stage); checkQuality(result.quality, view.name);
     if (view.photo !== false) {
       const file = path.join(out, 'shots', `${view.name}.png`); await stage.screenshot({ path: file, timeout: 120000 });
       result.file = file; if (fs.statSync(file).size < 8000) throw Error(`unexpectedly empty shot ${view.name}`);
@@ -156,7 +208,30 @@ try {
     result.pointerActions = await stage.evaluate(start => window.__g5a.actions.slice(start), beforeActions);
     const expectedActions = view.touch ? ['C1', 'C2', 'throttle'] : ['C1', 'C2'];
     if (JSON.stringify(result.pointerActions) !== JSON.stringify(expectedActions)) throw Error(`pointer actions missing: ${view.name}`);
-    report.cases.push({ view, ...result }); save('shots.json', report);
+    if (!view.touch) {
+      try {
+        for (const factor of [.8, 1.2]) {
+          await stage.evaluate(factor => {
+            const qa = window.__g5a, slot = qa.frame.slot('quality');
+            slot.style.height = `${qa.frame.layout.slots.quality.height * factor}px`;
+            // This isolated meter probe can extend into the next HUD slot.
+            // Keep that neighboring card from occluding the cropped proof.
+            slot.style.zIndex = '1';
+          }, factor);
+          const facts = { name: view.name, factor, ...await inspectQuality(stage) };
+          report.heightChecks.push(facts); save('shots.json', report); checkQuality(facts, `${view.name}/${factor}`);
+          const file = path.join(out, 'shots', `${view.name}-height-${Math.round(factor * 100)}.png`);
+          await stage.locator('[data-slot="quality"]').screenshot({ path: file, timeout: 120000 }); facts.file = file;
+        }
+      } finally {
+        await stage.evaluate(() => {
+          const qa = window.__g5a, slot = qa.frame.slot('quality');
+          slot.style.height = `${qa.frame.layout.slots.quality.height}px`; slot.style.removeProperty('z-index');
+        });
+      }
+    }
+    report.cases.push({ view, ...result }); report.inProgress = null; save('shots.json', report);
+    console.log(`HUD ${report.cases.length}/${cases.length}: ${view.name}`);
   }
   // Real DOM input suppression, a disabled action, restoration and no orphaned
   // leases after repeated remounts. No simulated game reward or authority.
@@ -180,31 +255,38 @@ try {
   report.otherStages = [];
   await stage.setViewportSize({ width: 1280, height: 720 });
   for (const family of ['g5c', 'g5d']) {
+    report.inProgress = `${family} mount/dispose`; save('shots.json', report);
     await stage.goto(`http://127.0.0.1:${port}/tools/qa/${family}_stage.html`, { waitUntil: 'networkidle', timeout: 120000 });
     await stage.waitForFunction(name => { const qa = window['__' + name], api = qa?.api || qa?.ui; return !!api?.frame?.element; }, family, { timeout: 120000 });
     const facts = await stage.evaluate(name => {
       const qa = window['__' + name], api = qa.api || qa.ui, mounted = !!api.frame.element.parentNode;
-      const state = api.state, active = qa.ownership || qa.inspect().ownership;
+      const state = api.state, active = { ...(qa.ownership || qa.inspect().ownership) };
       api.update(); api.dispose(); api.dispose();
-      const after = qa.ownership || qa.inspect().ownership;
+      const after = { ...(qa.ownership || qa.inspect().ownership) };
       return { family: name, mounted, state, active, after, hostChildren: document.getElementById(name === 'g5c' ? 'stage' : 'hud').children.length };
     }, family);
     report.otherStages.push(facts); save('shots.json', report);
-    if (!facts.mounted || facts.state.error || facts.hostChildren || Object.values(facts.after).some(Boolean)) throw Error(`stage mount/dispose failed: ${family}`);
+    if (!facts.mounted || facts.state.error || facts.hostChildren || Object.values(facts.after).some(Boolean) ||
+        ['camera', 'controls', 'scene'].some(key => facts.active[key] !== 1) ||
+        ('bounds' in facts.active && facts.active.bounds !== 1)) throw Error(`stage mount/dispose failed: ${family}`);
+    console.log(`${family}: mounted and disposed without orphaned leases`);
   }
+  report.inProgress = null; save('shots.json', report);
   await stage.close(); stage = null;
-  report.stockDiag = [];
-  const baseline = path.resolve(option('base-root', '/work/base'));
-  if (fs.existsSync(path.join(baseline, 'tools/diag.mjs'))) report.stockDiag.push(await stockDiag(baseline, 'base'));
-  report.stockDiag.push(await stockDiag(root, 'branch'));
+  await worldSession.send('Page.setWebLifecycleState', { state: 'active' });
+  await worldSession.detach(); worldSession = null; report.worldPause.resumed = true;
   report.helper = await done;
   const summary = JSON.parse(fs.readFileSync(path.join(out, 'shots/world/summary.json'), 'utf8'));
-  report.pass = report.helper.code === 0 && summary.pass && !report.pageerrors.length && !report.requestFailures.length && !report.consoleErrors.length;
-  report.stockDiagGate = report.stockDiag.every(d => d.exit === 0) ? 'passed with shared live page' : 'failed; retain exact stock diagnostic failures, including any missing hero keep input';
+  report.pass = report.cases.length === 14 && report.heightChecks.length === 8 && report.helper.code === 0 && summary.pass && !report.pageerrors.length && !report.requestFailures.length && !report.consoleErrors.length;
 } catch (error) {
   report.fatal = error.stack; report.pass = false;
   if (stage) await stage.screenshot({ path: path.join(out, 'shots', 'failure.png'), timeout: 30000 }).catch(() => {});
 } finally {
+  if (worldSession) {
+    await worldSession.send('Page.setWebLifecycleState', { state: 'active' }).catch(() => {});
+    await worldSession.detach().catch(() => {});
+  }
+  report.finishedAt = new Date().toISOString();
   save('shots.json', report);
   // The box helper owns shutdown. On failure close its one browser to unblock
   // it and then terminate the helper; never launch a replacement in this run.
