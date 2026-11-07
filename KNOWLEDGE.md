@@ -13127,3 +13127,10 @@ Kiểm cuối 2026-11-07: sửa fallback đọc tuple albedo_srgb.typ thành byt
 - Chốt: catalogue56.351 byte,108sets/4.989layers, hai generation bằng nhau; fallback327.680byte/10arrays và mọi address bằng base cả5profile. Source cost cũ giữ SHA thật; exact guard+catalogue proof cho4profile, T0 đo lại sau sửa19site. Fresh probe trên source cuối khớp toàn mean/p95, night metadata và programs trước đó.
 - Whole candidate2.714tests/2.586pass/16fail/111skip/1todo; base2.683/2.561/16/105/1,0failure mới theo tên. Targeted99/93pass/0fail/6ENVskip; explicit coverage6/6, explicit visible1pass/1fail. ΔE1/36 và visible4/12 chưa đạt; calls416/406/241/184/153, programs11/11/11/8/7 và tube_old trần16 vẫn có exceptions. Radius T3=90m/T2=70m/T2M=40m đạt model calls/tris, T1=25m/T0=0m vẫn vượt tris vì LOD2; chưa áp các lựa chọn vào game/budget.
 - Roof cause audit đúng core: gable4.284/4.351 vượt16; footprint4 cạnh4.809/17.220 vượt16 ởT3. Các nhóm chồng nhau, không quy toàn bộ lỗi cho concavity. Báo cáo giữ số achieved, nguyên nhân và trạng thái PARTIAL; full-art/resident-memory/GPU gates vẫn mở.
+
+
+## XB2c (2026-11-07)
+
+- Attempt B dừng tại contract gate, chưa có runtime/hook. Base archive `7bd1c875b4141914bd7cdd7f52b54eb4e4a788e7`: REQUIRES `js/gfx/materials/chunks.js :: \bregisterChunk\b` trượt; tệp chỉ có `createChunks().register`, còn `library.registerChunk` ở `js/gfx/materials/library.js:182`. Không tự sửa tệp XB3 ngoài allowlist hoặc miễn điều kiện “every REQUIRES line matches”.
+- SHA/bytes đầu vào, plan/card freshness và gate có script tái lập trong `/work/evidence/xb2c/`; xem `docs/XB2c_REPORT.md`. Không đo counts/cache/slices/ảnh, không thêm constants. Các hook freezeStatic/far-hide và mã game giữ nguyên.
+- Khi dispatch lại: thống nhất locator contract; kiểm Start barrier đã được XB9 nêu. X0d factory ở `warmup.js:35` chưa await, main callback ở `main.js:1710` chưa chờ `world.lmProc.gfxReady`. Runtime kit phải dùng profile sau install, cùng thư viện XB9/XB3, đăng ký fade trước warm và làm nóng đúng BatchedMesh variants; chưa có triển khai/bằng chứng XB2c cho các yêu cầu này.
