@@ -1,5 +1,16 @@
 // Geometry constants: binding values cite the design; other choices are explicitly provisional.
 export const KIT_RENDER=Object.freeze({
+ cardBudgetMiB:{T3:24,T2:24,T2M:8,T1:4}, // GFX_BUILD_PLAN XB2 acceptance; T0 uses T1 (XB2b decision).
+ cardDensity:{T3:64,T2:64,T2M:32,T1:16,T0:16}, // T3/T2/T1: XB2b binding floor in px/metre; T2M provisional (XB2b).
+ cardDimensionBlock:16, // provisional (XB2b): FULL/LITE/T1 base dimensions all divisible by compressed block width.
+ cardAlphaBias:128,cardAlphaTint:16,cardAlphaClass:32, // provisional (XB2b): data alpha avoids zero-alpha RGB loss at generated mips.
+ cardFallbackSize:64,cardMaxLayers:256, // XB2b fallback contract; WebGL2 minimum array depth.
+ cardAO:.6, // XD1 §8: AO approximation strength, no baked sunlight.
+ cardInsetM:.5,cardWindowRect:[.18,.22,.64,.58], // provisional (XB2b): token fallback only; baked windows use assembler rectangles.
+ cardParallaxSteps:8,cardParallaxFade:1.5,cardRoomDepth:[2.5,4], // XB2b program contract.
+ cardLodCellM:450, // provisional (XB2b); cost tool compares 300/450 before integration.
+ cardMaxWindowCells:8, // provisional (XB2b): catalogue rectangles per bay; overflow rejects the card.
+ cardNumericEncoder:{level:4,rdo:false}, // provisional (XB2b): retry precision using X0e's unchanged encoder/verifier APIs.
  positionRepairs:{f10_suburban:{'window:2':[.6,1.5,.15]},f11_estate:{'balcony:2':['w/2',1.12,'d']}}, // XD2-F10-12 authoring kits.mjs:179,245: b(position,...,{p:probability}) overwrites the JSON position; retain both authored values here.
  shopDefaults:{frame:'frame.silver',frameSign:'frame.black',paintMetal:'paint.grey',paintWood:'wood.teal',step:'step.granite',clad:'clad.cream',ton:'m.steel'}, // provisional (XB2a): first neutral/declared D3-K colour where no seeded palette selector was supplied.
  streetWidthFallback:10, // provisional (XB2a): only for synthetic records with no road/front-distance measurement.
