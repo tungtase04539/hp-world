@@ -12923,3 +12923,9 @@ Late program lists sau drive (sự kiện tạo, không chỉ program còn sốn
 - on_T1 id176 (anonymous); cacheKey SHA256 `16ba66e100c1cf803b0f62448c3e7db092d053de21fc99c7dc74c85a71bb16f8`; tail `519683,srgb,onBeforeCompile( /* shaderobject, renderer */ ) {}|xb4:gfx4b:v1:T1:-1:0:0|gfx2:xb4a:cloud-shadow:v1:T1|gfx2:xb4c:v1:T1|gfx2:xb4d:river-fog-vertex:v1`.
 
 Final suite2386/2268pass/15fail/102skip/1todo:11 tên trùng base,4assertion isolation cũ cấm import bắt buộc; không sửa test. New15/15 + X0d tổng30/30. PROVIDES3/3; waterBFS5/5; diag CLI chưa đạt vì không có server/CDP8177. Gallery18ảnh đầu INVALID do đọc buffer sau present; công cụ đã sửa synchronous render+read, chưa reshoot đủ. Cửa pixel identity,0lateowned,ngân sách,gallery,missingN2S và hostGPU vẫn mở.
+
+## CD12Rc (2026-11-06)
+
+- R NO_CANDIDATE: attachment prior chỉ có README, thiếu index/source manifests/provenance J/P bắt buộc. Validator trả INTEGRATION_INCOMPLETE; không chứng nhận combined-input, không sửa/revert runtime của J/P và không mở candidate R. Hai marker J/P đều NO_CANDIDATE; P-y proof-only.
+- Đo mới local mouth độc lập: (-52.615391918,169.580874878), mouthS145.108116048; stopS133.809213257, stripe(-63.620920783,172.138919994), gap11.298902792m. Khoảng30.841865882m tới compound centre là metric khác. Một stripe4đỉnh/2tamgiác khớp c.stop; other75 và mọi stop khác giữ hash.
+- Test mouth mới đỏ đúng assertion trên BASE, giữ skip có lý do integration và CD12RC_REQUIRE_FIX=1 để chạy nguyên assertion; không nhận green repair. TODO140.21 của E3 và test passing other-stops giữ nguyên byte. Safe interval/predicate/probe/full/safety/CPU không được chứng nhận sau prerequisite FAIL. Xem docs/CD12Rc_REPORT.md và evidence cd12rc; không tự retry NO-GO.
