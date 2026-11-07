@@ -73,8 +73,27 @@ test('I1b real learned G4/G8 food order is verified but an already paid counter 
  const o=await f.svc.start(f.buyer,{kind:'eat',sellerId:f.seller,target,requestId:randomUUID()});
  const events=solution(shift.task);for(let elapsed=0;elapsed<shift.task.durationS*1000;elapsed+=30000){f.advance(30000);await command('counter_heartbeat',{shiftId:shift.shiftId});}
  const result=await command('counter_submit',{shiftId:shift.shiftId,events});assert.equal(result.quality,1.25);assert.ok(result.pay>0);
+ assert.deepEqual((await f.db.query("SELECT amount FROM wallet_ledger WHERE account_id=$1 AND idempotency_key=$2",[f.seller,'shop4_counter:'+shift.shiftId])).rows,[{amount:result.pay}]);
+ const unchanged=async()=>({
+  ledger:(await f.db.query('SELECT * FROM wallet_ledger WHERE account_id=ANY($1::uuid[]) ORDER BY id',[[f.buyer,f.seller]])).rows,
+  order:await f.db.one('SELECT * FROM v2_service_order WHERE id=$1',[o.id]),
+  logs:(await f.db.query('SELECT * FROM v2_service_log WHERE order_id=$1',[o.id])).rows,
+  needs:(await f.db.query('SELECT * FROM v2_needs_receipts WHERE account_id=$1',[f.buyer])).rows,
+  nutrition:(await f.db.query('SELECT * FROM v2_needs WHERE account_id=$1',[f.buyer])).rows,
+  passive:(await f.db.query('SELECT * FROM v2_passive_credit WHERE account_id=$1 ORDER BY key',[f.seller])).rows,
+  days:(await f.db.query('SELECT * FROM v2_passive_day WHERE account_id=$1 ORDER BY vn_day',[f.seller])).rows,
+  till:(await f.db.query('SELECT * FROM v2_till WHERE account_id=$1 ORDER BY bucket',[f.seller])).rows,
+ });
+ const snapshot=await unchanged();
  const before=await f.balance(f.seller);await assert.rejects(f.svc.complete(f.buyer,{orderId:o.id}),/food_shift_already_paid/);
  assert.equal(await f.balance(f.seller),before);assert.equal(await f.balance(f.buyer),1000000);
  assert.equal((await f.db.one('SELECT count(*)::int n FROM v2_needs_receipts WHERE account_id=$1',[f.buyer])).n,0);
  assert.equal((await f.db.one('SELECT count(*)::int n FROM v2_service_log WHERE order_id=$1',[o.id])).n,0);
+ assert.deepEqual(await unchanged(),snapshot,'the first refusal cannot debit, credit, deliver or settle');
+ assert.equal(snapshot.order.status,'open');
+ for(let replay=0;replay<3;replay++){
+  await assert.rejects(f.svc.complete(f.buyer,{orderId:o.id}),e=>e.code==='food_shift_already_paid'&&e.message==='food_shift_already_paid'&&e.status===409);
+  assert.deepEqual(await unchanged(),snapshot,'refused completion/replay cannot debit, credit, deliver or settle');
+ }
+ assert.equal(f.events.filter(([kind])=>kind==='v2.service.done').length,0);
 });

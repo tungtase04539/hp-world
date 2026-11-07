@@ -190,6 +190,15 @@ start first query G19's documented `game.talent_work_slots` in the caller's q,
 then invoke G5's lease policy. There is no published read-only G19 guard. No new
 talent subscriber, wage engine, cap, price or ledger implementation is added.
 
+I1bBFU scopes talent inputs to `context.run`: a request-local WeakMap keyed by
+the transaction q, then account, holds one read view and per-job params promises.
+G19 has no batch API. The view batches its eight known read inputs into one SQL
+statement through that same q, preserving SQL ordering and each G19 call's
+day/season/time filters. G19 still builds the snapshot and computes every job's
+params. Unrecognized SQL and other accounts delegate to q. Outside a request
+scope, params uses q directly. Nothing survives into another request or q;
+rollback, account isolation and complete populated G19 snapshots are tested.
+
 The API's injected context returns only `{weather,streetEvents}` after auth,
 account age and authority eligibility pass. `soUnlocked` uses the per-ID policy.
 `context.run` scopes one lazily sampled weather snapshot to an HTTP operation,
@@ -236,35 +245,50 @@ money, trust/pair/age checks and its premium. G4/G8 eat verification reads actua
 ownership/open/claim, learned menu, task and counter evidence inside G11's q;
 G10 remains the nutrition owner.
 
-Unresolved B1/upstream gates:
+Known gaps / handoff (I1bBFU, 07/11/2026):
 
 - G5's runtime has no published source for rendered potholeRadiusM or crane
   loadingDurationS. The `.6`/`8` values belong only to producer test fixtures.
+  Production transport offers also need geometry/access ports and accepted
+  observations. The I1b `production_offers.json` spawn probe at (0,0) recorded
+  xe_om/taxi `initial_observation_required` and giao_hang
+  `initial_context_required`; fixture routes do not certify those live inputs.
 - G4 requires trusted find/taste/teacherNear evidence ports. No merged producer
   provides foodProofs; missing proof fails closed. Fixture proof injection proves
   canonical transactions, not a live acquisition flow.
+- Update after merge: the inherited G4a/I1c offGraph reds recorded above were true for the box snapshot only; I1fB (9dd00e44) refreshed the pin, so both tests are green on noibo.
 - G8 commits counter_submit evidence together with `shop4_counter` wages. Reusing
   it as a second paid G11 meal would double-pay labour. I1 refuses
   `food_shift_already_paid`; an unpaid real-customer order seam is still required.
   Positive eat delivery/+20% at quality1.25 is **not accepted**.
+  Named handoff: **G8_UNPAID_CUSTOMER_ORDER**. G8 must publish a function returning
+  unpaid server-held task/order/log/elapsed/AFK/learning evidence in the caller's
+  q, with durable single-use identity. No such function is published in shop4
+  or its docs at this follow-up. I1's exact existing verifier call would remain
+  `food.counter.serveCustomer({orderId,foodId,jobId,task,events,elapsedS,afkMs,soState})`;
+  G11 would then settle and the existing delivery would call
+  `needs.consumeTx(q,order.buyer_id,{kind:'food',id:dish.id,tasty:quality>=food.tables.economy.quality.max,key:'i1:eat:'+order.id})`.
+  The real G8/G11 test now checks stable refusal code/status, unchanged ledger,
+  open order, needs, service log, passive credit/day/till and repeated refusal.
 - G5's published ride verification returns quality1.0. The real G11 +10% path,
   replay, rollback and observer work at that value; quality1.25 cannot be claimed
   without a producer scoring seam.
 - G6f/G6g publish no G11 repair/photo/tour provider factories. This is the named
   B1 gap; no providers were invented.
-- Real talent params adds eight SQL reads per job: the measured fresh twenty-job
-  request is 137 → 297 queries (+160); cached offers are 111 → 111. The +2 hard
-  budget fails. G19 must publish an authorized batch/snapshot seam; I1 does not
-  proxy q, clone its authority or bypass the required params call.
-- Existing jobs4_service_flag tests append the legacy G6 registrar after real
-  discovery. The newly required adapter now makes that duplicate fail, and the
-  failed boot leaks the test's v2bus. BASE passes 8/8; FINAL has two new failures.
-  That test and the producer registrar are outside I1b's edit allowlist.
 - The only tripped incoming-import assertion is G4a; its replacement allows the
   exact integration roots, retains import purity, and rejects a synthetic eager
   import. Its actual offGraph assertion remains red because the frozen
   js/lm/index.js hash is already stale at BASE. No graph pin was relaxed.
 
+Closed by I1bBFU: the fresh twenty-plugin query regression is covered by a real
+HTTP direct/composed budget assertion (at most two added queries), plus byte
+comparison of G19 params reaching every real makeTask. The historical I1b
+137 → 297 (+160) failure remains in its report. G6's HTTP test retains FEATURES
+as its sole registrar and now encloses boot in cleanup; its dedicated gate is
+8/8. All three reviewer `Math.ceil(Math.max(...))` duration fixes remain.
+
 See `docs/I1b_REPORT.md` and `/work/evidence/i1b/self_review.md` for commands and
 complete results. No public activation, release or push was performed. V2GATE
 still blocks public `?v2=1`; I1b does not change the R3 producer hooks.
+Follow-up commands, outputs and inherited isolation failures are recorded in
+`docs/I1bBFU_REPORT.md` and `/work/evidence/i1bbfu/`.

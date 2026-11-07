@@ -10,12 +10,59 @@ import {createI1FoodPorts} from './providers.js';
 
 const read=name=>JSON.parse(fs.readFileSync(new URL('../../../../../content/v2/'+name+'.json',import.meta.url),'utf8'));
 const fail=code=>{throw Object.assign(Error(code),{status:409});};
+
+// G19 exposes only params, not a batch API. Read its eight raw input sets in
+// one statement, through the caller's q. G19 still owns snapshot/param rules.
+// Match only its published read statements; unfamiliar SQL uses q unchanged.
+// Keep time-dependent rows raw: each G19 call applies its OWN day/season/ms
+// arguments (including future-row exclusion), with no rounded or frozen clock.
+const talentSets=['talent_accounts','talent_nodes','talent_unlocks','talent_daily',
+  'talent_respecs','talent_rank_floors','talent_activity_intervals','v2_talent_free_respec'];
+const talentSql='SELECT '+talentSets.map((name,i)=>`COALESCE((SELECT jsonb_agg(to_jsonb(t)${
+  i===1?' ORDER BY node_id':i===2?' ORDER BY milestone_id':''}) FROM
+  (SELECT * FROM game.${name} WHERE account_id=$1${i===4?' ORDER BY applied_at DESC LIMIT 1':
+    i===6?" AND category='group_bonus' AND group_bonus_xp>0 AND completed_at>$2":''}) t),'[]'::jsonb) AS ${name}`).join(',\n');
+const talentReads=new Map([
+  ['SELECT * FROM game.talent_accounts WHERE account_id=$1',s=>s.talent_accounts],
+  ['SELECT node_id FROM game.talent_nodes WHERE account_id=$1 ORDER BY node_id',s=>
+    s.talent_nodes.map(({node_id})=>({node_id}))],
+  ['SELECT milestone_id FROM game.talent_unlocks WHERE account_id=$1 ORDER BY milestone_id',s=>
+    s.talent_unlocks.map(({milestone_id})=>({milestone_id}))],
+  ['SELECT * FROM game.talent_daily WHERE account_id=$1 AND vn_day=$2',(s,p)=>s.talent_daily.filter(r=>r.vn_day===p[1])],
+  ['SELECT applied_at FROM game.talent_respecs WHERE account_id=$1 ORDER BY applied_at DESC LIMIT 1',s=>
+    s.talent_respecs.map(({applied_at})=>({applied_at}))],
+  ['SELECT * FROM game.talent_rank_floors WHERE account_id=$1 AND season_id=$2',(s,p)=>s.talent_rank_floors.filter(r=>r.season_id===p[1])],
+  ["SELECT segments,completed_at FROM game.talent_activity_intervals WHERE account_id=$1 AND category='group_bonus' AND group_bonus_xp>0 AND completed_at>$2 AND completed_at<=$3 ORDER BY completed_at DESC LIMIT 1",(s,p)=>
+    s.talent_activity_intervals.filter(r=>r.completed_at>p[1]&&r.completed_at<=p[2]).sort((a,b)=>b.completed_at-a.completed_at).slice(0,1)
+      .map(({segments,completed_at})=>({segments,completed_at}))],
+  ['SELECT used_at FROM game.v2_talent_free_respec WHERE account_id=$1',s=>s.v2_talent_free_respec.map(({used_at})=>({used_at}))],
+]);
+function talentReader(q,account){
+  // Created before G19 samples now(). Its later 15s bonus windows are subsets
+  // of this read; do not scan the account's entire co-play award history.
+  const since=Date.now()-15000;let pending;
+  const load=()=>pending??=q.one(talentSql,[account,since]);
+  const call=async(kind,sql,params)=>{
+    const select=talentReads.get(sql);
+    if(!select||params?.[0]!==account)return q[kind](sql,params);
+    const rows=structuredClone(select(await load(),params));
+    return kind==='one'?(rows[0]??null):{rows,rowCount:rows.length};
+  };
+  return {...q,one:(...args)=>call('one',...args),query:(...args)=>call('query',...args)};
+}
 export async function createI1JobComposition(app,options={}){
   const get=name=>app.has(name)?app.get(name):null,now=()=>Math.floor(app.nowMs?.()??Date.now());
   const food=options.food??createI1FoodPorts(app),tables={...food.tables,...options.tables};
   for(const name of ['fleet','jobs_transport','transit_geo','world_v2','events'])tables[name]??=read(name);
   const weather=options.weather??await createI1JobWeather({onFallback:code=>app.log?.warn?.('i1 job weather fallback',{code})});
   const scope=new AsyncLocalStorage();
+  const offerState=(q,account)=>{
+    const request=scope.getStore();if(!request)return null;
+    let accounts=request.offers.get(q);if(!accounts)request.offers.set(q,accounts=new Map());
+    let state=accounts.get(account);
+    if(!state)accounts.set(account,state={q:talentReader(q,account),params:new Map()});
+    return state;
+  };
   // One immutable schedule snapshot per HTTP operation, including group members.
   // G2 projects policy input; no account/global weather cache can survive a request.
   const snapshot=at=>{const request=scope.getStore();return request?(request.snapshot??=weather.snapshot(at)):weather.snapshot(at);};
@@ -42,7 +89,9 @@ export async function createI1JobComposition(app,options={}){
     async offerContext(q,input){
       const talent=get('talentV2');if(!talent)fail('i1_talent_unavailable');
       // api/talents.js:83 forwards the actual G19 {jobId} target signature.
-      const first={talent:await talent.params(q,input.account,{jobId:input.jobId})};
+      const state=offerState(q,input.account),params=()=>talent.params(state?.q??q,input.account,{jobId:input.jobId});
+      if(state&&!state.params.has(input.jobId))state.params.set(input.jobId,params());
+      const first={talent:await (state?state.params.get(input.jobId):params())};
       const extra=await transport.policies[plugin.id]?.offerContext?.(q,input)??{};
       const sampled=snapshot(input.at);
       if(plugin.group==='service'){
@@ -71,7 +120,7 @@ export async function createI1JobComposition(app,options={}){
   const context=Object.assign(async(_account,ctx)=>({weather:weatherOf(now()),streetEvents:events(ctx.position,now())}),{
     // api/jobs4 uses this optional lifetime wrapper; its authority result still
     // has exactly the two documented keys and cannot replace position or age.
-    run:work=>scope.run({},work),
+    run:work=>scope.run({offers:new WeakMap()},work),
   });
   const mixedContexts=new WeakMap(),mixedPlaytime=new WeakMap(),mixedWeather=new WeakMap();
   const session=id=>get('social')?.sessionOf(id)??get('sessions')?.byAccount?.get(id);
