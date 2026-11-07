@@ -64,7 +64,7 @@ async function boot(input){
 // G14 policy: composited ancestor backgrounds; >=4.5 normal / >=3 large;
 // disabled/faded text excluded. Targets >=44, visible text cannot overflow.
 async function audit(){
- const host=document.getElementById('phoneScreen'),panel=document.getElementById('phone'),failures=[],checks={contrast:0,targets:0,labels:0,sprites:0};
+ const host=document.getElementById('phoneScreen'),panel=document.getElementById('phone'),failures=[],checks={contrast:0,targets:0,labels:0,sprites:0,money:0,dots:0,lockedJobs:0,originArt:0};
  const info=e=>({tag:e.tagName,cls:e.getAttribute('class'),text:e.textContent?.trim().slice(0,90)}),fail=(kind,e,more={})=>failures.push({kind,...info(e),...more});
  const rgba=s=>{const v=s.match(/[\d.]+/g)?.map(Number)??[0,0,0,0],scale=s.startsWith('color(srgb')?255:1;return [v[0]*scale,v[1]*scale,v[2]*scale,v[3]??1];};
  const over=(a,b)=>{const alpha=a[3]+b[3]*(1-a[3]);return alpha?[0,1,2].map(i=>(a[i]*a[3]+b[i]*b[3]*(1-a[3]))/alpha).concat(alpha):[0,0,0,0];};
@@ -94,7 +94,25 @@ async function audit(){
  for(const img of host.querySelectorAll('img'))if(visible(img)&&img.complete&&img.naturalWidth===0)fail('missing-image',img,{src:img.src});
  if(host.querySelector('svg text,svg tspan'))fail('svg-text',host);if(/\p{Extended_Pictographic}/u.test(host.textContent))fail('emoji',host);
  if(/Coming soon|Sắp mở/.test(host.textContent))fail('coming-soon',host);
- return {checks,failures,components:[...new Set([...host.querySelectorAll('.v2k-root')].map(e=>e.className.split(' ').find(c=>c.startsWith('v2k-')&&c!=='v2k-root')))],panel:{width:panel.clientWidth,height:panel.clientHeight},fonts:['Be Vietnam Pro','Baloo 2','Saira Condensed'].map(f=>({family:f,loaded:document.fonts.check('700 16px "'+f+'"','ệ')}))};
+ for(const e of host.querySelectorAll('*'))for(const n of e.childNodes){
+  if(n.nodeType!==3||!visible(e))continue;
+  checks.money+=(n.textContent.match(/\d\u00a0đ/g)??[]).length;
+  if(/\d +đ(?:\s|[.,/]|$)/.test(n.textContent))fail('breaking-money',e);
+ }
+ const dotContrasts=[];
+ for(const e of host.querySelectorAll('.v2-origin-dots span')){
+  if(!visible(e))continue;checks.dots++;const a=lum(bg(e)),b=lum(bg(e.parentElement)),ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);dotContrasts.push(ratio);
+  if(ratio<3)fail('dot-contrast',e,{ratio,minimum:3});
+ }
+ for(const e of host.querySelectorAll('.v2-origin-art')){
+  checks.originArt++;if(!visible(e)||!e.querySelector('svg use'))fail('missing-origin-art',e);
+ }
+ for(const e of host.querySelectorAll('.v2k-offer-card[data-state="locked"]')){
+  checks.lockedJobs++;
+  if(e.querySelectorAll('.v2k-rank').length!==1||e.querySelector('.v2k-rank-badge,.v2k-facts,.v2k-expiry,.v2k-place')||/[–—]|\b(?:XP|KN)\b/.test(e.textContent))fail('locked-job-facts',e);
+ }
+ if(host.querySelector('.v2k-vehicle-card')&&/\b(?:lít|litres|liters)\b/.test(host.querySelector('.v2k-vehicle-card').textContent))fail('fuel-unit',host);
+ return {checks,failures,dotContrasts,components:[...new Set([...host.querySelectorAll('.v2k-root')].map(e=>e.className.split(' ').find(c=>c.startsWith('v2k-')&&c!=='v2k-root')))],panel:{width:panel.clientWidth,height:panel.clientHeight},fonts:['Be Vietnam Pro','Baloo 2','Saira Condensed'].map(f=>({family:f,loaded:document.fonts.check('700 16px "'+f+'"','ệ')}))};
 }
 const apps=['jobs4','shop4','fleet','house','so','album','rep','origin','npc-contacts','service','cups','till'];
 async function contactSheet(context,shots,name){
@@ -123,13 +141,20 @@ try{
    const height=width===390?844:900,lang=motion==='reduced'?'en':'vi';await page.setViewportSize({width,height});await page.emulateMedia({reducedMotion:motion==='reduced'?'reduce':'no-preference'});
    for(const app of apps){
     const dimensions={app,width,height,theme,glass,motion,lang};await page.evaluate(options=>gallery.mount(options),dimensions);const result=await page.evaluate(audit);const frame={...dimensions,...result};record.frames.push(frame);record.failures.push(...result.failures.map(f=>({...dimensions,...f})));
-    const key=glass==='solid'&&motion==='full',file=`r${round}-${app}-${width}-${theme}-${glass}-${motion}.png`;
-    if(key||result.failures.length){await page.screenshot({path:path.join(out,file),timeout:120000});record.shots.push({app,file,key,width,theme});}
+    const file=`r${round}-${app}-${width}-${theme}-${glass}-${motion}.png`;
+    await page.screenshot({path:path.join(out,file),timeout:120000});record.shots.push({...dimensions,file});
+    if(app==='jobs4'||app==='origin'){
+     const selector=app==='jobs4'?'.v2k-offer-card[data-state="locked"]':'.v2-origin-dots',target=page.locator(selector).first();
+     if(await target.isVisible()){
+      await target.scrollIntoViewIfNeeded();const detailFile=`r${round}-${app}-detail-${width}-${theme}-${glass}-${motion}.png`;
+      await page.screenshot({path:path.join(out,detailFile),timeout:120000});record.shots.push({...dimensions,file:detailFile,detail:true});
+     }
+    }
     save();
    }
   }
   await page.evaluate(()=>gallery.dispose());
-  for(const width of [390,1280])for(const theme of ['day','night'])await contactSheet(context,record.shots.filter(s=>s.key&&s.width===width&&s.theme===theme),`contact-r${round}-${width}-${theme}.png`);
+  for(const width of [390,1280])for(const theme of ['day','night'])for(const glass of ['blur','solid'])for(const motion of ['full','reduced'])await contactSheet(context,record.shots.filter(s=>!s.detail&&s.width===width&&s.theme===theme&&s.glass===glass&&s.motion===motion),`contact-r${round}-${width}-${theme}-${glass}-${motion}.png`);
   console.log(JSON.stringify({round,frames:record.frames.length,failures:record.failures.length,errors:summary.errors.length,failedRequests:summary.requestsFailed.length}));save();
   if(!args.includes('--review'))break;
   fs.writeFileSync(path.join(out,'review-ready.json'),JSON.stringify({round,failures:record.failures.length,control:'Write rerun or finish to review-control.txt within 10 minutes.'}));

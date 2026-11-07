@@ -1,7 +1,8 @@
 import test from 'node:test';
+import {createTestDocument} from '../../tools/qa/i1d_test_support.mjs';
 import assert from 'node:assert/strict';
 import '../net/register.mjs';
-import {makeDocument,makeStorage} from '../net/dom_stub.mjs';
+import {makeStorage} from '../net/dom_stub.mjs';
 import {loadTables} from './harness.mjs';
 const {mount,prepareShop4,shop4Sign,SHOP4_TEXT}=await import('../../js/phone/shop4.js');
 const {mountQueue}=await import('../../js/phone/shop4_queue.js');
@@ -12,17 +13,17 @@ const {SHOP_TYPE_META}=await import('../../js/shared/v2/shop_sim.js');
 const {Matrix4,Vector3}=await import('three');
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 const tables={...loadTables(),...loadTables(undefined,['places'])};
-function dom(){globalThis.document=makeDocument();const create=document.createElement;document.createElement=tag=>{if(tag!=='canvas')return create(tag);const drawnText=[],drawnLabels=[],context={fillRect(){},fillText(text,x,y,maxWidth){drawnText.push(text);drawnLabels.push({text,font:this.font,x,y,maxWidth});}};return {width:0,height:0,drawnText,drawnLabels,getContext:()=>context};};globalThis.sessionStorage={getItem:()=>null,setItem(){},removeItem(){}};const host=document.createElement('div');document.body.append(host);return host;}
+function dom(){globalThis.document=createTestDocument();const create=document.createElement;document.createElement=tag=>{if(tag!=='canvas')return create(tag);const drawnText=[],drawnLabels=[],context={fillRect(){},fillText(text,x,y,maxWidth){drawnText.push(text);drawnLabels.push({text,font:this.font,x,y,maxWidth});}};return {width:0,height:0,drawnText,drawnLabels,getContext:()=>context};};globalThis.sessionStorage={getItem:()=>null,setItem(){},removeItem(){}};const host=document.createElement('div');document.body.append(host);return host;}
 function state(){return {ok:true,solo:true,wallet:500000,level:1,places:[],available:tables.shops.lots.slice(0,2),queues:{k1:0},offers:[],notices:[],catalog:tables.shops,serverNow:Date.now()};}
 const buttons=host=>host.querySelectorAll('button');
 test('G8 phone: flag guard, VI/EN management actions, no late mount or account change command',async()=>{
- const host=dom(),game={},calls=[];
+ const host=dom(),game={v2:{}},calls=[];
  init({v2:{search:''}});mount(host,{game},{api:{state(){throw Error('flag off touched API');}}});assert.equal(host.children.length,0);
  init({v2:{search:'?v2=1'}});
  let current=true;
  const api={tables,account:'fixture',current:()=>current,state:async()=>state(),command:async body=>{calls.push(body);return {ok:true};}};
  const off=mount(host,{game,lang:'vi'},{api});await tick();await tick();
- assert.match(host.textContent,/Ví: 500\.000 đ/);assert.match(host.textContent,/Mua xe đẩy/);assert.match(host.textContent,/Chợ Sắt/);
+ assert.match(host.textContent,/Ví: 500\.000\u00a0đ/);assert.match(host.textContent,/Mua xe đẩy/);assert.match(host.textContent,/Chợ Sắt/);
  await buttons(host).find(b=>b.textContent.startsWith('Mua xe đẩy')).onclick();assert.equal(calls[0].kind,'buy_cart');
  await buttons(host).find(b=>b.textContent==='Hàng chờ').onclick();assert.match(host.textContent,/Chơi một mình: không cần xếp hàng/);
  current=false;off();assert.equal(host.children.length,0);
@@ -33,16 +34,16 @@ test('G8 phone: flag guard, VI/EN management actions, no late mount or account c
  assert.deepEqual(Object.keys(SHOP4_TEXT.vi).sort(),Object.keys(SHOP4_TEXT.en).sort());
 });
 test('G8 queue screen: real position, zone choice and offer commands with server-relative countdown',async()=>{
- const host=dom(),sent=[],view={...state(),solo:false,queues:{k1:2,k2:0},offers:[{lotId:'lot.k1.fixture_front',zone:'k1',expiresAt:Date.now()+3*86400000}]};
- const off=mountQueue(host,{state:view,lang:'en',zones:tables.places.zones,send:(kind,args)=>sent.push({kind,...args}),onBack(){}});
+ const host=dom(),sent=[],view={...state(),solo:false,wallet:50000000,queues:{k1:2,k2:0},offers:[{lotId:'lot.k1.fixture_front',zone:'k1',expiresAt:Date.now()+3*86400000}]};
+ const off=mountQueue(host,{state:view,lang:'en',zones:tables.places.zones,send:(kind,args)=>sent.push({kind,...args}),onBack(){}});await off.ready;
  assert.match(host.textContent,/Position: 2/);assert.match(host.textContent,/Time left: [23]d/);
- buttons(host).find(b=>b.textContent==='Leave queue').onclick();buttons(host).find(b=>b.textContent==='Join queue').onclick();buttons(host).find(b=>b.textContent==='Accept purchase').onclick();buttons(host).find(b=>b.textContent==='Decline').onclick();
+ await buttons(host).find(b=>b.textContent==='Leave queue').onclick();await buttons(host).find(b=>b.textContent==='Join queue').onclick();await buttons(host).find(b=>b.textContent==='Accept purchase').onclick();await buttons(host).find(b=>b.textContent==='Decline').onclick();
  assert.deepEqual(sent,[{kind:'queue_leave',zone:'k1'},{kind:'queue_join',zone:'k2'},{kind:'offer_accept',lotId:'lot.k1.fixture_front',hold:'buy'},{kind:'offer_decline',lotId:'lot.k1.fixture_front'}]);off();assert.equal(host.children.length,0);
 });
 test('G8 phone keeps an uncertain transaction requestId until retry succeeds',async()=>{
  const host=dom(),sent=[];init({v2:{search:'?v2=1'}});
  const api={tables,account:'solo',state:()=>state(),command:async body=>{sent.push(body);if(sent.length===1)throw Error('network');return {ok:true};}};
- const off=mount(host,{game:{}},{api});await tick();await tick();
+ const off=mount(host,{game:{v2:{}}},{api});await tick();await tick();
  await buttons(host).find(b=>b.textContent.startsWith('Mua xe đẩy')).onclick();
  await buttons(host).find(b=>b.textContent==='Thử lại giao dịch đang chờ').onclick();
  assert.equal(sent.length,2);assert.deepEqual(sent[0],sent[1]);off();
@@ -125,10 +126,10 @@ test('G8 tea stall tag and door match the VI/EN phone card title, with counter a
  for(const lang of ['vi','en']){
   const host=dom(),id='lot.k3.chosat_001',holder={id,holder:'solo',kind:'stall',shopType:'tra_da',open:true};let places=[],entered;
   init({v2:{search:'?v2=1'}});
-  const game={net:{hudIdentity:()=>({playerName:'Linh#1234'})},shop4Geometry:{lotDoor:()=>({x:12,z:34})},interior:{setShop4Places:next=>{places=next;},enter:place=>{entered=place;}},dayNight:{frozen:true,hours:21}};
+  const game={v2:{},net:{hudIdentity:()=>({playerName:'Linh#1234'})},shop4Geometry:{lotDoor:()=>({x:12,z:34})},interior:{setShop4Places:next=>{places=next;},enter:place=>{entered=place;}},dayNight:{frozen:true,hours:21}};
   const off=mount(host,{game,lang},{api:{tables,account:'solo',state:()=>({...state(),places:[holder]}),command:()=>({ok:true})}});
   try{
-   await tick();await tick();const title=host.querySelector('h3').textContent;
+   await tick();await tick();const title=host.querySelector('[data-lot-id="'+id+'"] > h3').textContent;
    assert.equal(title,shop4Sign(tables.shops.types.find(type=>type.id==='tra_da').name[lang],'Linh#1234'));assert.equal(places[0].label,title);
    const counter=buttons(host).find(b=>b.textContent===SHOP4_TEXT[lang].counter);assert.ok(counter.parentNode.classList.contains('shop4-actions'));
    await buttons(host).find(b=>b.textContent===SHOP4_TEXT[lang].enter).onclick();assert.equal(entered.label,title);

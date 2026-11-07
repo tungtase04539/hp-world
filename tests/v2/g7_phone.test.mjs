@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {createTestDocument,turn} from '../../tools/qa/i1d_test_support.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {mount,createHomeClient,loadHomeTables} from '../../js/phone/house.js';
@@ -8,23 +9,15 @@ import {createSoloWallet} from '../../js/v2/solo/wallet.js';
 import {createMemorySoloStore,loadTables} from './harness.mjs';
 import {removeHomePlacement} from '../../js/shared/home.js';
 const tables={...loadTables(),furniture:JSON.parse(fs.readFileSync(new URL('../../content/v2/furniture.json',import.meta.url),'utf8'))};
-class Element{
- constructor(tag,doc){this.tagName=tag;this.ownerDocument=doc;this.children=[];this.dataset={};this.attributes={};this.style={};this.textContent='';this.value='';}
- append(...nodes){for(const n of nodes){n.parent=this;this.children.push(n);}}
- replaceChildren(...nodes){this.children=[];this.append(...nodes);}
- setAttribute(k,v){this.attributes[k]=String(v);}
- remove(){if(this.parent)this.parent.children=this.parent.children.filter(c=>c!==this);}
- set innerHTML(s){this.markup=s;}
-}
 const all=e=>[e,...e.children.flatMap(all)];
-function dom(){const doc={createElement:tag=>new Element(tag,doc),createElementNS:(_,tag)=>new Element(tag,doc)};return{doc,host:new Element('main',doc)};}
+function dom(){const doc=createTestDocument({lowercaseTags:true}),host=doc.createElement('main');doc.body.append(host);return{doc,host};}
 function context(){const store=createMemorySoloStore(),wallet=createSoloWallet({store,tables,now:()=>0});return {store,wallet,now:()=>0,solo:true,lang:'vi',tables};}
 const find=(root,tag,text)=>all(root).find(e=>e.tagName===tag&&e.textContent===text);
 
 test('G7 phone: flag gate, HTML labels, table quotes, starter, category shop and quantity limits',async()=>{
  const {doc,host}=dom();globalThis.document=doc;
- init({v2:{search:''}});assert.equal(getV2Enabled(),false);let dispose=mount(host,context());assert.ok(find(host,'p','Nhà v2 chưa mở.'));dispose();assert.equal(host.children.length,0);
- init({v2:{search:'?v2=1'}});const ctx=context();dispose=mount(host,ctx);assert.equal(typeof dispose,'function');await dispose.ready;
+ init({v2:{search:''}});assert.equal(getV2Enabled(),false);let dispose=mount(host,{...context(),game:{v2:{getV2Enabled:()=>false,whenV2Ready(){assert.fail('off must not await readiness');}}}});assert.equal(typeof dispose,'function');assert.equal(dispose.then,undefined);assert.equal(host.children.length,0);assert.equal(doc.head.children.length,0);dispose();assert.equal(host.children.length,0);
+ init({v2:{search:'?v2=1'}});const ctx=context(),home=createSoloHome(ctx);ctx.game={v2:{getV2Enabled:()=>true,whenV2Ready:async()=>({enabled:true,content:{tables}}),solo:name=>name==='home'?home:null}};dispose=mount(host,ctx);assert.equal(typeof dispose,'function');await dispose.ready;
  assert.ok(find(host,'h2',tables.houses.rows[0].name.vi));assert.ok(find(host,'p','Miễn phí'));
  const rent=all(host).find(e=>e.tagName==='button'&&e.textContent.startsWith('Thuê · '));await rent.onclick();
  assert.ok(find(host,'h2',tables.houses.rows[1].name.vi));assert.equal(all(host).filter(e=>e.tagName==='article').length,166);
@@ -49,7 +42,7 @@ test('G7 phone: each placement kind, remove host reindex, English, and disposal 
  dispose();
  assert.deepEqual(removeHomePlacement([{item:'a',x:1,z:1,rotation:0},{item:'b',x:2,z:1,rotation:0},{item:'c',host:1,slot:0},{item:'d',host:0,slot:0}],0),[{item:'b',x:2,z:1,rotation:0},{item:'c',host:0,slot:0}]);
  let resolve;const game={net:{online:true,economyAccountId:()=> 'account',home:()=>new Promise(r=>resolve=r)}};
- const stopped=mount(host,{game,solo:false,tables,lang:'en'});await Promise.resolve();await Promise.resolve();stopped();const count=all(host).length;
+ const stopped=mount(host,{game,solo:false,tables,lang:'en'});await turn();stopped();const count=all(host).length;
  resolve({ok:true,data:solo.state()});await stopped.ready;assert.equal(all(host).length,count);
 });
 test('G7 client: one request ID survives ambiguous network failure; stale account responses rejected',async()=>{

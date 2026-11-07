@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {createTestDocument} from '../../tools/qa/i1d_test_support.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {repViewModel,voteCardModel} from '../../js/phone/rep.js';
@@ -44,32 +45,22 @@ test('G17a models are frozen, contain no prohibited keys, and never mutate input
 });
 
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
-class FakeNode {
- constructor(tag){this.tagName=tag.toUpperCase();this.children=[];this.dataset={};this.attributes={};this._text='';}
- set textContent(value){this._text=String(value);this.children=[];}
- get textContent(){return this._text+this.children.map(c=>c.textContent).join(' ');}
- append(...nodes){for(const node of nodes){node.parent=this;this.children.push(node);}}
- replaceChildren(...nodes){for(const c of this.children)c.parent=null;this.children=[];this._text='';this.append(...nodes);}
- setAttribute(key,value){this.attributes[key]=value;}
- remove(){if(this.parent)this.parent.children=this.parent.children.filter(c=>c!==this);this.parent=null;}
- querySelectorAll(tag){return this.children.flatMap(c=>[...(c.tagName===tag.toUpperCase()?[c]:[]),...c.querySelectorAll(tag)]);}
-}
-function fakeDom(){const head=new FakeNode('head');return {head,createElement:tag=>new FakeNode(tag),querySelector:selector=>selector==='link[data-rep-css]'?head.children.find(c=>c.tagName==='LINK'&&Object.hasOwn(c.dataset,'repCss')):null};}
+const fakeDom=createTestDocument;
 
 test('G17a mount returns a synchronous disposer; solo does no request and opens club ranking',async()=>{
  const {mount}=await import('../../js/phone/rep.js'),old=globalThis.document;globalThis.document=fakeDom();
  try {
-  const host=new FakeNode('div'),opened=[];let requests=0;
-  const off=mount(host,{lang:'vi',solo:true,game:{v2:{getV2Enabled:()=>true}},openApp:(...args)=>opened.push(args)}, {transport:{boards(){requests++;}}});
+  const host=document.createElement('div'),opened=[];let requests=0;
+  const off=mount(host,{lang:'vi',solo:true,game:{v2:{getV2Enabled:()=>true}},openApp:(...args)=>opened.push(args)}, {transport:{boards(){requests++;}}});await off.ready;
   assert.equal(typeof off,'function');assert.match(host.textContent,/Chơi cùng bạn bè ở bản online/);assert.match(host.textContent,/Tiến độ của bạn ở bản này vẫn được giữ trên máy/);
   host.querySelectorAll('button').at(-1).onclick();assert.deepEqual(opened,[['club',{tab:'ranking'}]]);assert.equal(requests,0);off();assert.equal(host.children.length,0);
-  const disabled=new FakeNode('div');mount(disabled,{},{});assert.equal(disabled.children.length,0);
+  const disabled=document.createElement('div');mount(disabled,{},{});assert.equal(disabled.children.length,0);
  }finally{globalThis.document=old;}
 });
 test('G17a mount shows the first job, visited zero-vote home, previous scope and clean disposal',async()=>{
  const {mount}=await import('../../js/phone/rep.js'),old=globalThis.document;globalThis.document=fakeDom();
  try {
-  const host=new FakeNode('div'),queries=[];
+  const host=document.createElement('div'),queries=[];
   const transport={boards:async()=>({jobs:[{id:'giao_hang',name:{vi:'Giao hàng',en:'Delivery'}}]}),board:async query=>{queries.push(query);return query.board==='job_skill'?board:{rows:[],available:true};},votes:async()=>({remaining:3,limit:3,visited:[{target:'home',name:'Nhà chưa phiếu',canVote:true}]})};
   const off=mount(host,{lang:'vi',solo:false,game:{v2:{getV2Enabled:()=>true}}},{transport});await tick();
   assert.deepEqual(queries[0],{board:'job_skill',scope:'all',job:'giao_hang'});assert.ok(host.querySelectorAll('select').length);assert.match(host.textContent,/Mọi lúc/);
@@ -82,7 +73,7 @@ test('G17a mount shows the first job, visited zero-vote home, previous scope and
 test('G17a stale board request cannot render after tab change or unmount',async()=>{
  const {mount}=await import('../../js/phone/rep.js'),old=globalThis.document;globalThis.document=fakeDom();
  try {
-  const host=new FakeNode('div');let release;
+  const host=document.createElement('div');let release;
   const transport={boards:async()=>({jobs:[{id:'giao_hang',name:{vi:'Giao hàng'}}]}),board:query=>query.board==='job_skill'?new Promise(resolve=>release=resolve):Promise.resolve({available:false})};
   const off=mount(host,{game:{v2:{getV2Enabled:()=>true}}},{transport});await tick();
   host.querySelectorAll('button').find(b=>b.textContent==='Sưu tầm').onclick();await tick();assert.match(host.textContent,/Sắp mở/);

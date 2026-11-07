@@ -109,7 +109,7 @@ export function mount(host,ctx={},params={}) {
  let transport=game.rep?.transport??params.transport;
  if(!transport&&view.readyClient?.ports?.request)transport={boards:()=>phoneRequest(view,'/v1/rep'),board:query=>phoneRequest(view,'/v1/rep/board?'+new URLSearchParams(query)),votes:()=>phoneRequest(view,'/v1/rep/votes'),vote:body=>phoneRequest(view,'/v1/rep/vote',body)};
  if(!transport&&params.baseUrl&&params.authHeaders)transport=createRepTransport({...params,current:()=>alive&&currentAccount()});
- if(!transport)throw Error('rep_transport_unavailable');
+ if(!transport){view.card('LockedNote',{reason:TEXT.open[l]},root);return;}
  const tabs=node(root,'nav');tabs.className='v2-rep-tabs';tabs.setAttribute('aria-label',TEXT.title[l]);
  const controls=node(root,'div');controls.className='v2-rep-controls';
  const content=node(root,'div');content.className='v2-rep-content';
@@ -142,7 +142,7 @@ export function mount(host,ctx={},params={}) {
  }
  function render(model,voteData){
   if(!currentAccount())return;view.paint(content,()=>{
-  if(model.state==='unavailable')view.card('LockedNote',{reason:l==='en'?'This board is unavailable in this session.':'Bảng chưa khả dụng trong phiên này.'},content);
+  if(model.state==='unavailable')view.card('LockedNote',{reason:TEXT.open[l]},content);
   else {
    if(model.podium.length){const podium=node(content,'div');podium.className='v2-rep-podium';podium.setAttribute('aria-label',TEXT.podium[l]);
     for(const row of model.podium){const item=node(podium,'div');item.className='v2-rep-podium-item';node(item,'strong',String(row.rank));node(item,'span',row.name);if(row.club)node(item,'span',row.club);node(item,'span',row.valueText);}}

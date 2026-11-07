@@ -41,7 +41,7 @@
 .i1-phone .v2-origin-body { display:flex; flex-direction:column; }
 .i1-phone .v2-origin-choices { display:grid; grid-template-columns:1fr; width:100%; height:auto; overflow:visible; }
 .i1-phone .v2-origin-card { width:100%; height:auto; min-height:44px; background:var(--card); color:var(--ink); border-color:var(--line); }
-.i1-phone .v2-origin-art { display:none; }
+.i1-phone .v2-origin-art { display:grid; place-items:center; color:var(--accent); background:var(--card-2, var(--card)); }
 .i1-phone .v2-origin-detail { display:block; }
 .i1-phone .v2-origin-footer, .i1-phone .v2-origin[data-layout] .v2-origin-footer { position:static; width:100%; padding:0; background:var(--card); }
 .i1-phone .v2-origin-confirm { position:relative; inset:auto; width:100%; color:var(--ink); background:var(--card); border-color:var(--accent); }
@@ -49,6 +49,6 @@
 .i1-phone .v2-rep-rows li, .i1-phone .v2-rep-podium-item, .i1-phone .v2-rep-visited>div { display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-2); padding:var(--space-2); border-bottom:1px solid var(--line); }
 .i1-phone { accent-color:var(--accent); }
 .i1-phone input[type="range"] { width:100%; min-height:44px; }
-.i1-phone .v2-origin-dots span { background:var(--line); box-shadow:0 0 0 1px var(--ink-2, currentColor); }
+.i1-phone .v2-origin-dots span { background:var(--ink-2); box-shadow:0 0 0 1px var(--ink-2); }
 .i1-phone .v2-origin-dots [aria-current="true"] span { background:var(--accent); box-shadow:none; }
 .i1-phone .v2-origin-detail > * + * { margin-top:var(--space-2); }

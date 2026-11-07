@@ -5,7 +5,7 @@ import {profiles,records} from './fixtures/g12_content.mjs';
 import {npcContacts,storiesFor} from '../../js/npc80/contacts.js';
 import {createNpcTalkView} from '../../js/npc80/talk_ui.js';
 import {mount} from '../../js/phone/npc_contacts.js';
-import {createDom} from './fixtures/g12_dom.mjs';
+import {createTestDocument as createDom} from '../../tools/qa/i1d_test_support.mjs';
 const turns=()=>new Promise(r=>setImmediate(r));
 test('G12 authored contexts, all proposed periods, stable seeded IDs and last-three repeat prevention',()=>{
  const periods=[[4,'sang_som'],[6,'sang'],[11,'trua'],[13,'chieu'],[18,'toi'],[22,'dem'],[0,'dem']];
@@ -37,12 +37,14 @@ test('G12 talk and contacts render text safely, hide unavailable gifts and close
   talk.root.querySelectorAll('button')[1].click();assert.equal(talk.root,null);talk.show({record:records[0],line});assert.ok(talk.root);talk.dispose();talk.dispose();assert.equal(doc.body.children.length,0);
   const host=doc.createElement('main');doc.body.append(host);let closed=0,subscribers=new Set();
   const snapshot={status:'ready',relationshipStatus:'ready',contacts:npcContacts(records,{npcs:{[records[4].id]:{points:140}}},profiles)};
-  const service={ready:Promise.resolve(),subscribe(fn){subscribers.add(fn);fn(snapshot);return ()=>subscribers.delete(fn);}};
-  let dispose=mount(host,{lang:'vi',close:()=>closed++},{service});await turns();await turns();
+  const service={state:()=>snapshot,ready:Promise.resolve(),subscribe(fn){subscribers.add(fn);fn(snapshot);return ()=>subscribers.delete(fn);}};
+  const game={v2:{getV2Enabled:()=>true,whenV2Ready:async()=>({enabled:true})}};
+  const off=mount(host,{game:{v2:{getV2Enabled:()=>false,whenV2Ready(){assert.fail('off must not await readiness');}}}},{service});assert.equal(typeof off,'function');assert.equal(off.then,undefined);assert.equal(host.children.length,0);off();
+  let dispose=mount(host,{game,lang:'vi',close:()=>closed++},{service});await turns();await turns();
   assert.ok(host.textContent.includes(records[4].name.vi));assert.ok(host.textContent.includes(profiles[4].relLines.than[0].vi));
-  const stableButton=host.querySelector('button');for(const fn of subscribers)fn(snapshot);assert.equal(host.querySelector('button'),stableButton,'schedule notifications preserve focusable controls');
-  host.querySelector('button').click();assert.equal(closed,1);dispose();assert.equal(subscribers.size,0);
-  dispose=mount(host,{lang:'en',close:()=>closed++},{service});await turns();await turns();assert.ok(host.textContent.includes('Contacts'));dispose();assert.equal(subscribers.size,0);
-  const failure=mount(host,{game:{}},{service:null});await turns();assert.ok(host.textContent.includes('Chưa tải'));failure();
+  const stableButton=host.querySelector('[data-i1-key="close"]');for(const fn of subscribers)fn(snapshot);assert.equal(host.querySelector('[data-i1-key="close"]'),stableButton,'schedule notifications preserve focusable controls');
+  host.querySelector('[data-i1-key="close"]').click();assert.equal(closed,1);dispose();assert.equal(subscribers.size,0);
+  dispose=mount(host,{game,lang:'en',close:()=>closed++},{service});await turns();await turns();assert.ok(host.textContent.includes('Contacts'));dispose();assert.equal(subscribers.size,0);
+  const failure=mount(host,{game},{service:null});await turns();assert.ok(host.textContent.includes('Chưa tải'));failure();
  }finally{globalThis.document=old;}
 });

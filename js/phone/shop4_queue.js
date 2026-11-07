@@ -13,9 +13,19 @@ export function mountQueue(host,options){
   const name=zones.find(z=>z.id.toLowerCase()===zone)?.name?.[lang]??(zone==='cho_sat'?'Chợ Sắt':zone.toUpperCase());
   if(!position){const panel=node(root,'section',undefined,'i1-phone-panel');node(panel,'h3',name);button(panel,t.join,()=>send('queue_join',{zone}));continue;}
   const row=card('QueueCard',{state:'waiting',title:name,position,etaMs:state.queueEtaMs?.[zone]},root);
+  row.querySelector('.v2k-detail').textContent=`${t.position}: ${position}`;
   const b=row.querySelector('[data-action="leave"]');b.onclick=()=>view.run(()=>send('queue_leave',{zone}));
  }
  const clocks=[];
+ const labelOffer=(row,offer,remainingMs)=>{
+  const line=row.querySelector('.v2k-detail');
+  if(line){const minutes=Math.floor(remainingMs/60000),days=Math.floor(minutes/1440),hours=Math.floor(minutes%1440/60);
+   line.textContent=`${t.remaining}: ${days}${lang==='en'?'d':' ngày'} ${hours}${lang==='en'?'h':' giờ'}`;}
+  for(const [action,label]of [['buy',t.buy],['rent',t.accept]]){
+   const button=row.querySelector(`[data-action="${action}"]`);if(!button)continue;
+   node(row,'p',button.textContent);button.textContent=label;
+  }
+ };
  for(const offer of state.offers??[]){
   const kind=offer.zone===state.catalog?.queue?.stallZone?'stall':'front';
   const catalog=state.catalog?.places?.find?.(p=>p.id===kind)??view.tables.shops?.places?.find(p=>p.id===kind);
@@ -26,10 +36,12 @@ export function mountQueue(host,options){
    if(action==='buy'&&offer.zone===state.catalog?.queue?.stallZone){b.remove();continue;}
    b.onclick=()=>{if(!b.disabled&&view.current())return view.run(()=>send(kind,{lotId:offer.lotId,...args}));};
   }
+  labelOffer(row,offer,Math.max(0,offer.expiresAt-state.serverNow));
  }
  const offset=state.serverNow-Date.now();
  const update=()=>{if(!view.current())return;for(const [i,[row,expiry]]of clocks.entries()){const remainingMs=Math.max(0,expiry-Date.now()-offset);view.kit.update(row,{remainingMs,state:remainingMs?'offered':'expired'});
   if(state.offers[i].zone===state.catalog?.queue?.stallZone)row.querySelector('[data-action="buy"]')?.remove();
+  labelOffer(row,state.offers[i],remainingMs);
   // G14 update retains roots, so delegated actions survive the clock repaint.
  }};
  // Delegate instead of assigning to nodes replaced by G14 update.
