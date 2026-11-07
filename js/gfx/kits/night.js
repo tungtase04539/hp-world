@@ -27,7 +27,10 @@ export function shaderNightSample(key,floor,bay,hour){
 }
 const HOUSE_RULES=[
  {family:'tube_old',coolShare:.55},{family:'tube_90s',coolShare:.6},{family:'tube_new',coolShare:.35},{family:'fr_shop',coolShare:.45},{family:'fr_villa',coolShare:.3},
- {family:'collective_old',coolShare:.42,tvShare:.13},{family:'highrise_new',subtype:'apartment',coolShare:.3,tvShare:.12},{family:'highrise_new',subtype:'office',coolShare:.85},{family:'highrise_new',subtype:'hotel',coolShare:0,tvShare:F5.night.hotel.colour.tv},
+ {family:'collective_old',coolShare:.42,tvShare:.13,altarShare:F4.night.colour.altar_red},
+ {family:'highrise_new',subtype:'apartment',coolShare:.3,tvShare:.12},
+ {family:'highrise_new',subtype:'office',coolShare:.85},
+ {family:'highrise_new',subtype:'hotel',coolShare:0,tvShare:F5.night.hotel.colour.tv},
  {family:'port_warehouse',coolShare:.35},{family:'civic',programme:'office',coolShare:.55},{family:'civic',programme:'school',coolShare:.55},{family:'civic',programme:'hospital',coolShare:1},
  {family:'market',coolShare:.55},{family:'temple',coolShare:0},{family:'f10_suburban',coolShare:F10.night.colours['l.cfl']+F10.night.colours['l.tube'],tvShare:F10.night.tvFlicker.p},{family:'f11_estate',coolShare:F11.night.colours['l.led_cool']+F11.night.colours['l.cfl'],tvShare:0},{family:'f12_roadside',coolShare:.55},
 ];
@@ -35,6 +38,11 @@ const pluginIds=Object.keys(SHOP.plugins).sort();
 const SHOP_START=HOUSE_RULES.length,STAIR=SHOP_START+pluginIds.length*2,SCHOOL_GALLERY=STAIR+1;
 const extra=(family,unit,name,rest={})=>({family,unit,...KIT_RENDER.secondaryNight[name],coolShare:0,tvShare:0,...rest});
 const EXTRA_RULES=[
+ {family:'tube_old',unit:'groundOpen',bands:[[18,22,.8]],coolShare:0,tvShare:0,
+  gain:KIT_RENDER.groundNight.openGain},
+ {family:'tube_old',unit:'groundLeak',bands:[[0,6,.1],[18,24,.1]],coolShare:0,tvShare:0,
+  gain:KIT_RENDER.groundNight.leakGain,animation:'leak'},
+ {family:'tube_90s',unit:'doorBulb',bands:[[0,6,1],[18,24,1]],coolShare:0,tvShare:0},
  {family:'fr_villa',use:'office',coolShare:.3},extra('fr_villa','gate','gate',{use:'office',bands:[[18,KIT_RENDER.villaOfficeCutoff,.8]]}),extra('fr_villa','veranda','veranda',{use:'office',bands:[[18,KIT_RENDER.villaOfficeCutoff,.5]]}),extra('fr_villa','gate','gate'),extra('fr_villa','veranda','veranda'),
  ...['crown','bar','obstacle'].map(unit=>extra('highrise_new',unit,unit)),
  extra('temple','hall','hall'),extra('temple','lantern','lantern'),extra('temple','hall','festivalHall',{festival:true}),extra('temple','lantern','festivalLantern',{festival:true}),extra('temple','candle','candle'),
@@ -75,16 +83,40 @@ export function nightProbability(hour,rules={}){
  }else {const b=KIT_RENDER.nightBands,key=f==='civic'?rules.programme==='hospital'?'civicHospital':rules.programme==='school'?rules.gallery?'civicGallery':'civicSchool':'civicOffice':f==='market'?rules.style==='trade'?'marketTrade':rules.nightMarket?'marketNight':'marketDay':({temple:'temple',port_warehouse:'warehouse',f10_suburban:'suburban',f11_estate:'estate',f12_roadside:'roadside'})[f]||'house';p=bandsAt(b[key],h);}
  return p*(rules.nightOccupancy??1);
 }
+/** Authored family temperatures, resolved for each hour band by the emit table.
+ * Optional caller colourBands use [start,end,{warm,cool,tv,altar}] hex colours.
+ * No authored hourly temperature drift is invented when that input is absent. */
+export function nightColourHex(hour,rules={},colour='warm'){
+ const h=clockHour(hour),band=rules.colourBands?.find(([a,b])=>a<b?h>=a&&h<b:h>=a||h<b);
+ if(band?.[2]?.[colour])return band[2][colour];
+ const t=KIT_RENDER.nightTemperatures,f=rules.family;
+ if(colour==='altar')return t.altar;
+ if(colour==='tv')return KIT_RENDER.nightColours.tv;
+ if(f==='collective_old')return colour==='cool'?t.cool6000:t.warm2700;
+ if(f==='highrise_new'){
+  if(rules.subtype==='office')return t.office4000;
+  if(rules.subtype==='hotel')return t.warm2700;
+  if(colour==='cool')return t.cool5000;
+ }
+ if(f==='civic'&&rules.programme==='hospital')return t.cool5000;
+ return KIT_RENDER.nightColours[colour]||KIT_RENDER.nightColours.warm;
+}
 /** Shared logical window identity; two bays of an authored flat intentionally share occupancy. */
 export function windowSpec(buildingId,floor,bay,rules={}){
  const r={...NIGHT_RULES[nightRuleIndex(rules)],...rules},group=(r.family==='collective_old'&&r.unit!=='stair'||r.family==='highrise_new'&&!['office','hotel'].includes(r.subtype))?Math.floor(bay/2):bay;
  const count=Math.max(1,r.floors||1),cleanA=hash32(buildingId+':office-cleaning:0')%count,cleanB=hash32(buildingId+':office-cleaning:1')%count,two=(hash32(buildingId+':office-cleaning:count')&1)===1;
- return {hash:windowKey(buildingId),floor,bay:group,rule:nightRuleIndex(r),occupancy:r.shell||r.archetype==='SHELL_unfinished'?0:r.nightOccupancy??1,coolShare:r.coolShare??.55,tvShare:r.tvShare??KIT_RENDER.nightTV,office:!r.unit&&r.family==='highrise_new'&&r.subtype==='office',cleaning:floor===cleanA||two&&floor===cleanB,gain:r.gain??1,animation:r.animation||null};
+ return {hash:windowKey(buildingId),floor,bay:group,rule:nightRuleIndex(r),
+  occupancy:r.shell||r.archetype==='SHELL_unfinished'?0:r.nightOccupancy??1,
+  coolShare:r.coolShare??.55,tvShare:r.tvShare??KIT_RENDER.nightTV,altarShare:r.altarShare??0,
+  office:!r.unit&&r.family==='highrise_new'&&r.subtype==='office',
+  cleaning:floor===cleanA||two&&floor===cleanB,gain:r.gain??1,animation:r.animation||null};
 }
 export function windowLit(buildingId,floor,bay,hour,rules={}){
  const r={...NIGHT_RULES[nightRuleIndex(rules)],...rules},w=windowSpec(buildingId,floor,bay,r),s=nightSample(w.hash,w.floor,w.bay,hour),tv=w.tvShare,cool=w.coolShare,h=((hour%24)+24)%24;
  const probability=w.office&&(floor===0||w.cleaning&&h>=20&&h<22)?w.occupancy:nightProbability(hour,r);
- return {lit:s.draw<probability,colour:s.colour<tv?'tv':s.colour<tv+cool?'cool':'warm',curtain:s.curtain};
+ const colour=s.colour<tv?'tv':s.colour<tv+cool?'cool':
+  s.colour<tv+cool+w.altarShare?'altar':'warm';
+ return {lit:s.draw<probability,colour,curtain:s.curtain};
 }
 export const KIT_NIGHT_GLSL=/* glsl */`
 uint kitMix(uint x){x^=x>>16u;x*=0x7feb352du;x^=x>>15u;x*=0x846ca68bu;return x^(x>>16u);}
