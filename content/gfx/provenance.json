@@ -3138,6 +3138,48 @@
     },
     {
       "date": "2026-11-06",
+      "ledgerTag": "bulk:gfx_xd2_civ_render_cream_paint",
+      "model": "gpt-image-2.5-sunburst",
+      "processing": "X0e texproc + KTX2 (84f610271238bf570c9c6b1914073439f872d878b7f09fcbed1bfd1e1ca49a18)",
+      "promptRef": "xd2-f789/gfx_xd2_civ_render_cream_paint",
+      "sourceKind": "ai",
+      "uid": "xd2-f789/gfx_xd2_civ_render_cream_paint",
+      "visualTextCheck": {
+        "at": "2026-11-06",
+        "by": "Claude Opus 5.5 (host visual QA, workflow wf_6a6fd86a-6b1)",
+        "result": "pass"
+      }
+    },
+    {
+      "date": "2026-11-06",
+      "ledgerTag": "bulk:gfx_xd2_civ_render_mint_paint",
+      "model": "gpt-image-2.5-sunburst",
+      "processing": "X0e texproc + KTX2 (84f610271238bf570c9c6b1914073439f872d878b7f09fcbed1bfd1e1ca49a18)",
+      "promptRef": "xd2-f789/gfx_xd2_civ_render_mint_paint",
+      "sourceKind": "ai",
+      "uid": "xd2-f789/gfx_xd2_civ_render_mint_paint",
+      "visualTextCheck": {
+        "at": "2026-11-06",
+        "by": "Claude Opus 5.5 (host visual QA, workflow wf_6a6fd86a-6b1)",
+        "result": "pass"
+      }
+    },
+    {
+      "date": "2026-11-06",
+      "ledgerTag": "bulk:gfx_xd2_civ_render_paleblue_paint",
+      "model": "gpt-image-2.5-sunburst",
+      "processing": "X0e texproc + KTX2 (84f610271238bf570c9c6b1914073439f872d878b7f09fcbed1bfd1e1ca49a18)",
+      "promptRef": "xd2-f789/gfx_xd2_civ_render_paleblue_paint",
+      "sourceKind": "ai",
+      "uid": "xd2-f789/gfx_xd2_civ_render_paleblue_paint",
+      "visualTextCheck": {
+        "at": "2026-11-06",
+        "by": "Claude Opus 5.5 (host visual QA, workflow wf_6a6fd86a-6b1)",
+        "result": "pass"
+      }
+    },
+    {
+      "date": "2026-11-06",
       "ledgerTag": "bulk:gfx_xd2_civ_roof_flat_waterproof",
       "model": "gpt-image-2.5-sunburst",
       "processing": "X0e texproc + KTX2 (84f610271238bf570c9c6b1914073439f872d878b7f09fcbed1bfd1e1ca49a18)",
@@ -3194,12 +3236,82 @@
     },
     {
       "date": "2026-11-06",
+      "ledgerTag": "bulk:gfx_xd2_civ_stucco_ochre_fr",
+      "model": "gpt-image-2.5-sunburst",
+      "processing": "X0e texproc + KTX2 (84f610271238bf570c9c6b1914073439f872d878b7f09fcbed1bfd1e1ca49a18)",
+      "promptRef": "xd2-f789/gfx_xd2_civ_stucco_ochre_fr",
+      "sourceKind": "ai",
+      "uid": "xd2-f789/gfx_xd2_civ_stucco_ochre_fr",
+      "visualTextCheck": {
+        "at": "2026-11-06",
+        "by": "Claude Opus 5.5 (host visual QA, workflow wf_6a6fd86a-6b1)",
+        "result": "pass"
+      }
+    },
+    {
+      "date": "2026-11-06",
+      "ledgerTag": "bulk:gfx_xd2_civ_stucco_ochre_fr_aged",
+      "model": "gpt-image-2.5-sunburst",
+      "processing": "X0e texproc + KTX2 (84f610271238bf570c9c6b1914073439f872d878b7f09fcbed1bfd1e1ca49a18)",
+      "promptRef": "xd2-f789/gfx_xd2_civ_stucco_ochre_fr_aged",
+      "sourceKind": "ai",
+      "uid": "xd2-f789/gfx_xd2_civ_stucco_ochre_fr_aged",
+      "visualTextCheck": {
+        "at": "2026-11-06",
+        "by": "Claude Opus 5.5 (host visual QA, workflow wf_6a6fd86a-6b1)",
+        "result": "pass"
+      }
+    },
+    {
+      "date": "2026-11-06",
       "ledgerTag": "bulk:gfx_xd2_civ_terrazzo_corridor",
       "model": "gpt-image-2.5-sunburst",
       "processing": "X0e texproc + KTX2 (84f610271238bf570c9c6b1914073439f872d878b7f09fcbed1bfd1e1ca49a18)",
       "promptRef": "xd2-f789/gfx_xd2_civ_terrazzo_corridor",
       "sourceKind": "ai",
       "uid": "xd2-f789/gfx_xd2_civ_terrazzo_corridor",
+      "visualTextCheck": {
+        "at": "2026-11-06",
+        "by": "Claude Opus 5.5 (host visual QA, workflow wf_6a6fd86a-6b1)",
+        "result": "pass"
+      }
+    },
+    {
+      "date": "2026-11-06",
+      "ledgerTag": "bulk:gfx_xd2_civ_trim_colonial",
+      "model": "gpt-image-2.5-sunburst",
+      "processing": "X0e texproc + KTX2 (84f610271238bf570c9c6b1914073439f872d878b7f09fcbed1bfd1e1ca49a18)",
+      "promptRef": "xd2-f789/gfx_xd2_civ_trim_colonial",
+      "sourceKind": "ai",
+      "uid": "xd2-f789/gfx_xd2_civ_trim_colonial",
+      "visualTextCheck": {
+        "at": "2026-11-06",
+        "by": "Claude Opus 5.5 (host visual QA, workflow wf_6a6fd86a-6b1)",
+        "result": "pass"
+      }
+    },
+    {
+      "date": "2026-11-06",
+      "ledgerTag": "bulk:gfx_xd2_civ_trim_contemporary",
+      "model": "gpt-image-2.5-sunburst",
+      "processing": "X0e texproc + KTX2 (84f610271238bf570c9c6b1914073439f872d878b7f09fcbed1bfd1e1ca49a18)",
+      "promptRef": "xd2-f789/gfx_xd2_civ_trim_contemporary",
+      "sourceKind": "ai",
+      "uid": "xd2-f789/gfx_xd2_civ_trim_contemporary",
+      "visualTextCheck": {
+        "at": "2026-11-06",
+        "by": "Claude Opus 5.5 (host visual QA, workflow wf_6a6fd86a-6b1)",
+        "result": "pass"
+      }
+    },
+    {
+      "date": "2026-11-06",
+      "ledgerTag": "bulk:gfx_xd2_civ_trim_socialist",
+      "model": "gpt-image-2.5-sunburst",
+      "processing": "X0e texproc + KTX2 (84f610271238bf570c9c6b1914073439f872d878b7f09fcbed1bfd1e1ca49a18)",
+      "promptRef": "xd2-f789/gfx_xd2_civ_trim_socialist",
+      "sourceKind": "ai",
+      "uid": "xd2-f789/gfx_xd2_civ_trim_socialist",
       "visualTextCheck": {
         "at": "2026-11-06",
         "by": "Claude Opus 5.5 (host visual QA, workflow wf_6a6fd86a-6b1)",
@@ -3558,6 +3670,34 @@
     },
     {
       "date": "2026-11-06",
+      "ledgerTag": "bulk:gfx_xd2_mkt_trim_hall",
+      "model": "gpt-image-2.5-sunburst",
+      "processing": "X0e texproc + KTX2 (84f610271238bf570c9c6b1914073439f872d878b7f09fcbed1bfd1e1ca49a18)",
+      "promptRef": "xd2-f789/gfx_xd2_mkt_trim_hall",
+      "sourceKind": "ai",
+      "uid": "xd2-f789/gfx_xd2_mkt_trim_hall",
+      "visualTextCheck": {
+        "at": "2026-11-06",
+        "by": "Claude Opus 5.5 (host visual QA, workflow wf_6a6fd86a-6b1)",
+        "result": "pass"
+      }
+    },
+    {
+      "date": "2026-11-06",
+      "ledgerTag": "bulk:gfx_xd2_mkt_trim_shed",
+      "model": "gpt-image-2.5-sunburst",
+      "processing": "X0e texproc + KTX2 (84f610271238bf570c9c6b1914073439f872d878b7f09fcbed1bfd1e1ca49a18)",
+      "promptRef": "xd2-f789/gfx_xd2_mkt_trim_shed",
+      "sourceKind": "ai",
+      "uid": "xd2-f789/gfx_xd2_mkt_trim_shed",
+      "visualTextCheck": {
+        "at": "2026-11-06",
+        "by": "Claude Opus 5.5 (host visual QA, workflow wf_6a6fd86a-6b1)",
+        "result": "pass"
+      }
+    },
+    {
+      "date": "2026-11-06",
       "ledgerTag": "bulk:gfx_xd2_mkt_vent_block_market",
       "model": "gpt-image-2.5-sunburst",
       "processing": "X0e texproc + KTX2 (84f610271238bf570c9c6b1914073439f872d878b7f09fcbed1bfd1e1ca49a18)",
@@ -3726,6 +3866,34 @@
     },
     {
       "date": "2026-11-06",
+      "ledgerTag": "bulk:gfx_xd2_tmp_limewash_white_aged",
+      "model": "gpt-image-2.5-sunburst",
+      "processing": "X0e texproc + KTX2 (84f610271238bf570c9c6b1914073439f872d878b7f09fcbed1bfd1e1ca49a18)",
+      "promptRef": "xd2-f789/gfx_xd2_tmp_limewash_white_aged",
+      "sourceKind": "ai",
+      "uid": "xd2-f789/gfx_xd2_tmp_limewash_white_aged",
+      "visualTextCheck": {
+        "at": "2026-11-06",
+        "by": "Claude Opus 5.5 (host visual QA, workflow wf_6a6fd86a-6b1)",
+        "result": "pass"
+      }
+    },
+    {
+      "date": "2026-11-06",
+      "ledgerTag": "bulk:gfx_xd2_tmp_limewash_yellow",
+      "model": "gpt-image-2.5-sunburst",
+      "processing": "X0e texproc + KTX2 (84f610271238bf570c9c6b1914073439f872d878b7f09fcbed1bfd1e1ca49a18)",
+      "promptRef": "xd2-f789/gfx_xd2_tmp_limewash_yellow",
+      "sourceKind": "ai",
+      "uid": "xd2-f789/gfx_xd2_tmp_limewash_yellow",
+      "visualTextCheck": {
+        "at": "2026-11-06",
+        "by": "Claude Opus 5.5 (host visual QA, workflow wf_6a6fd86a-6b1)",
+        "result": "pass"
+      }
+    },
+    {
+      "date": "2026-11-06",
       "ledgerTag": "bulk:gfx_xd2_tmp_mosaic_shards",
       "model": "gpt-image-2.5-sunburst",
       "processing": "X0e texproc + KTX2 (84f610271238bf570c9c6b1914073439f872d878b7f09fcbed1bfd1e1ca49a18)",
@@ -3830,6 +3998,48 @@
       "promptRef": "xd2-f789/gfx_xd2_tmp_stone_slab_courtyard",
       "sourceKind": "ai",
       "uid": "xd2-f789/gfx_xd2_tmp_stone_slab_courtyard",
+      "visualTextCheck": {
+        "at": "2026-11-06",
+        "by": "Claude Opus 5.5 (host visual QA, workflow wf_6a6fd86a-6b1)",
+        "result": "pass"
+      }
+    },
+    {
+      "date": "2026-11-06",
+      "ledgerTag": "bulk:gfx_xd2_tmp_trim_gate",
+      "model": "gpt-image-2.5-sunburst",
+      "processing": "X0e texproc + KTX2 (84f610271238bf570c9c6b1914073439f872d878b7f09fcbed1bfd1e1ca49a18)",
+      "promptRef": "xd2-f789/gfx_xd2_tmp_trim_gate",
+      "sourceKind": "ai",
+      "uid": "xd2-f789/gfx_xd2_tmp_trim_gate",
+      "visualTextCheck": {
+        "at": "2026-11-06",
+        "by": "Claude Opus 5.5 (host visual QA, workflow wf_6a6fd86a-6b1)",
+        "result": "pass"
+      }
+    },
+    {
+      "date": "2026-11-06",
+      "ledgerTag": "bulk:gfx_xd2_tmp_trim_roof",
+      "model": "gpt-image-2.5-sunburst",
+      "processing": "X0e texproc + KTX2 (84f610271238bf570c9c6b1914073439f872d878b7f09fcbed1bfd1e1ca49a18)",
+      "promptRef": "xd2-f789/gfx_xd2_tmp_trim_roof",
+      "sourceKind": "ai",
+      "uid": "xd2-f789/gfx_xd2_tmp_trim_roof",
+      "visualTextCheck": {
+        "at": "2026-11-06",
+        "by": "Claude Opus 5.5 (host visual QA, workflow wf_6a6fd86a-6b1)",
+        "result": "pass"
+      }
+    },
+    {
+      "date": "2026-11-06",
+      "ledgerTag": "bulk:gfx_xd2_tmp_trim_wood",
+      "model": "gpt-image-2.5-sunburst",
+      "processing": "X0e texproc + KTX2 (84f610271238bf570c9c6b1914073439f872d878b7f09fcbed1bfd1e1ca49a18)",
+      "promptRef": "xd2-f789/gfx_xd2_tmp_trim_wood",
+      "sourceKind": "ai",
+      "uid": "xd2-f789/gfx_xd2_tmp_trim_wood",
       "visualTextCheck": {
         "at": "2026-11-06",
         "by": "Claude Opus 5.5 (host visual QA, workflow wf_6a6fd86a-6b1)",
@@ -8942,10 +9152,6 @@
     {
       "file": "js/gfx/budget.js",
       "sha256": "8d66cddb6c54faa1eef59f1e1d2142c36dd75a846bcdaac2c86a566f5e7035ed"
-    },
-    {
-      "file": "tools/gfx/catalog_deferrals.json",
-      "sha256": "0b4cfc166aa250caaddd6e83cab1d0f75c13d542161f1b61e7f5e1859fc7493b"
     },
     {
       "file": "tools/gfx/tex_rules.json",

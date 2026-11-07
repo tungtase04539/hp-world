@@ -32,8 +32,8 @@ test('XB3 reduced residency fits every profile/caps on the recorded worst view a
 test('XB3 quality option is selectable, reversible and leaves the complete T0 plan unchanged',()=>{
  const original=replanResidency(residency,{option:'default'}),reduced=replanResidency(original,{option:'reduced'});
  assert.equal(original.pass,false);assert.deepEqual(reduced.profiles,residency.profiles);assert.deepEqual(original.profiles.T0,residency.profiles.T0);
- assert.equal(residency.profiles.T0.desktop.allocatedBytes,3992960);assert.equal(residency.profiles.T0.phone.allocatedBytes,2001216);
- for(const entry of Object.values(residency.profiles.T0))assert.deepEqual(entry.pools.map(p=>[p.key,p.w,p.h,p.levels,p.capacity]),[["albedo:256x256",256,256,9,40],["mask:128x128",128,128,8,20],["mask:128x72",128,72,8,4]]);
+ assert.equal(residency.profiles.T0.desktop.allocatedBytes,5943424);assert.equal(residency.profiles.T0.phone.allocatedBytes,3328640);
+ for(const entry of Object.values(residency.profiles.T0))assert.deepEqual(entry.pools.map(p=>[p.key,p.w,p.h,p.levels,p.capacity]),[["albedo:256x144",256,144,9,4],["albedo:256x256",256,256,9,52],["albedoA:256x256",256,256,9,8],["mask:128x128",128,128,8,20],["mask:128x72",128,72,8,4]]);
  const expectedFits={"T0":{"desktop":true,"phone":true},"T1":{"desktop":false,"phone":true},"T2":{"desktop":false,"phone":false},"T2M":{"desktop":false,"phone":false},"T3":{"desktop":false,"phone":false}};
  for(const [profile,sets]of Object.entries(original.profiles))for(const [caps,s]of Object.entries(sets))assert.equal(s.fits,expectedFits[profile][caps]);
  assert.throws(()=>planResidency([],100,8,'T3','typo'),/Unknown residency option/);
