@@ -77,13 +77,16 @@ export function createHorizonCity(scene,world) {
     mat.customProgramCacheKey=()=>(core?'horizon-core-v1':terrain?'horizon-terrain-v1':'horizon-buildings-v1')+(cityxHandoff?'-cityx':'');
   };
   fadeMaterial(material);
-  function pump() {if(inflight||!jobs.length||!worker)return;inflight=jobs.shift();worker.postMessage({...inflight,id:++serial});stats.pending=jobs.length+1;}
+  let horizonLook=null,renderMaterial=material;
+  const disposeLook=()=>{horizonLook?.dispose();horizonLook=null;renderMaterial=material;};
+  function pump() {if(inflight||!jobs.length||!worker)return;inflight=jobs.shift();worker.postMessage({...inflight,...(horizonLook?{mode:'gfx2'}:{}),id:++serial});stats.pending=jobs.length+1;}
   let attempts=0,retryAt=0,workerCrashes=0;
   function startupFailed(message) {
     if(stats.errors.length<20)stats.errors.push(message);
     stats.state='error';started=false;
     if(worker){worker.onmessage=null;worker.onerror=null;worker.terminate();worker=null;}
     texture?.dispose();texture=null;manifest=null;inflight=null;jobs.length=0;stats.pending=0;
+    disposeLook();
     retryAt=performance.now()+2000*2**attempts;
   }
   function updateCoreVisibility(){
@@ -113,7 +116,7 @@ export function createHorizonCity(scene,world) {
       // Flags are literal 0/1, not normalized bytes (1 must stay 1, not 1/255).
       geo.setAttribute('aHorizonCore',new THREE.BufferAttribute(group.core||new Uint8Array(n),1));
       geo.computeBoundingSphere();
-      const mesh=new THREE.Mesh(geo,material);mesh.name=`horizon_${group.key}`;
+      const mesh=new THREE.Mesh(geo,renderMaterial);mesh.name=`horizon_${group.key}`;
       mesh.userData.horizonRing=group.ring;mesh.userData.horizonSector=group.sector;mesh.updateMatrixWorld(true);
       hlodGroup.add(mesh);next.set(group.key,mesh);
     }
@@ -143,6 +146,8 @@ export function createHorizonCity(scene,world) {
   async function start() {
     if(started||!enabled||attempts>=3||performance.now()<retryAt)return;started=true;attempts++;stats.state='loading';
     try {
+      const search=globalThis.location?.search||'',raw=new URLSearchParams(search).get('gfx2');
+      if(raw==='1'||raw?.split(',').includes('lod')){const look=await import('./gfx/lod/horizon_look.js');if(look.horizonLookOn(search)){const profile=await look.horizonProfile();horizonLook=look.createHorizonLook({profile,nightU,fadeU,tier1U,cameraU,cityx:cityxHandoff});renderMaterial=horizonLook.material;}}
       const r=await fetch('content/horizon/manifest.json');if(!r.ok)throw Error(`HLOD manifest ${r.status}`);manifest=await r.json();
       texture=await new THREE.TextureLoader().loadAsync(url(`${variant}/horizon/land.png`));texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=2;
       worker=new Worker(new URL('./horizon_worker.js',import.meta.url),{type:'module'});
@@ -236,9 +241,10 @@ export function createHorizonCity(scene,world) {
   }
   function setCityxHandoff(value){
     cityxHandoff=value;
+    if(horizonLook){horizonLook.setCityxHandoff(value);renderMaterial=horizonLook.material;for(const mesh of groupMeshes.values())mesh.material=renderMaterial;}
     for(const mat of [material,ground?.material])if(mat)mat.needsUpdate=true;
   }
-  return {start,update,setCityxHandoff,stats:()=>({...stats,
+  return {start,update,setCityxHandoff,dispose:disposeLook,stats:()=>({...stats,...(horizonLook?{look:horizonLook.stats()}:{}),
     geometryBytes:[...groupMeshes.values()].reduce((s,m)=>s+m.geometry.attributes.position.count*18,0),
     terrainGeometryBytes:ground?[...Object.values(ground.geometry.attributes),ground.geometry.index].reduce((s,a)=>s+a.array.byteLength,0):0,
     textureBytesEstimate:texture?.image?.width?texture.image.width*texture.image.height*4*4/3:0,
