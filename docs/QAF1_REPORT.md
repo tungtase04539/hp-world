@@ -1,6 +1,6 @@
 QAF1 — readable software-renderer warning (QA3-01 / J11 duplicate)
 
-Dispatch baseline: `6fb019a9dc26f4e407e92d83c111913af6ca271d` (`base`). The reported QA3-01 defect was reproduced on this supplied checkout before changing production CSS. The known J11 blank yellow warning is the same text/surface contrast defect, covered by this repair rather than a separate rendering change.
+Dispatch baseline: `31e5f301` (`base`). The reported QA3-01 defect was reproduced on this supplied checkout before changing production CSS. The known J11 blank yellow warning is the same text/surface contrast defect, covered by this repair rather than a separate rendering change.
 
 Only `.gpu-warn` in `css/style.css` changes at runtime: background `var(--sun-soft)`, border `var(--sun-ink)`, foreground `var(--ink)`. These are existing day/night tokens. Font size remains 13px, line height 1.45; warning conditions, copy, title geometry, renderer detection and input/quality policy are untouched. The other three scoped files are the focused probe, its tests and this report. No new assets, dependencies, brand names, generated data or gameplay code were authored.
 
