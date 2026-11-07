@@ -36,7 +36,7 @@ export const ACTOR_LOOK = Object.freeze({
         0.02,
         0.06
       ],
-      "source": "xd1/materials_tk.json:veh.glass"
+      "source": "xd1/materials_tk.json:veh.glass; diffuse ceiling #101616; typ #1A2222 / linear Y 0.0148; sky tint is specular"
     },
     "skin": {
       "roughness": [
@@ -50,7 +50,7 @@ export const ACTOR_LOOK = Object.freeze({
         0.7,
         0.9
       ],
-      "source": "XD1_SPEC.md §1.1"
+      "source": "XD1_SPEC.md §1.1; dark palette albedo retained, no wet/ambient lift"
     }
   },
   "classIds": [

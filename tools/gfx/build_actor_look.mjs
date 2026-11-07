@@ -19,7 +19,13 @@ export function generate(input) {
  for(const [name,id] of Object.entries({paint:'veh.paint',plastic:'veh.plastic_black',rubber:'veh.rubber',glass:'veh.glass'})){
   const row=rows.find(r=>r.id===id);if(!row)throw Error('Missing '+id);classes[name]={roughness:row.roughness,source:'xd1/materials_tk.json:'+id};
  }
+ // XB7FU: validate the dark glass target used by look.js without extending
+ // ACTOR_LOOK's exported data shape. Keep diffuse tint out of the sky probe.
+ const glass=rows.find(r=>r.id==='veh.glass');
+ if(glass.albedo_srgb.dark!=='#101616'||glass.albedo_srgb.typ!=='#1A2222'||glass.albedo_lum_linear.typ!==.0148||glass.roughness[1]>.08)throw Error('XD1 glass contrast target changed; review actor shader and ROI gate');
+ classes.glass.source+='; diffuse ceiling #101616; typ #1A2222 / linear Y 0.0148; sky tint is specular';
  classes.skin={roughness:[.45,.55],source:'XD1_SPEC.md §1.1'};classes.cloth={roughness:[.7,.9],source:'XD1_SPEC.md §1.1'};
+ classes.cloth.source+='; dark palette albedo retained, no wet/ambient lift';
  const ids=['paint','skin','cloth','glass','lamp','rubber','plastic','metal','helm','hair','other'];
  const channels=['fixed','paint','cloth','helm','cloth','lamp','lamp','skin','hair','cloth','helm','cloth','cloth','skin','hair','cloth','lamp','rubber','shortsA','sleeveA','cloth','sleeveB','shortsB','lamp','rubber','lamp','lamp','lamp','lamp'];
  const wet={};for(const id of ['vehicle_paint','rubber_tyre','glass_window','plastic_stools_crates','cloth_actor']){const r=xd6.wet.classes.find(r=>r.id===id);if(!r)throw Error('Missing XD6 '+id);wet[id]={...r};}

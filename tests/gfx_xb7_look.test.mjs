@@ -23,7 +23,7 @@ test('XB7 kit shader parts: one each, tokens, shared wet uniform, all variants',
   setActorLookOverride({actors:true,profile});const look=actorLook();
   for(const opt of KIT_VARIANTS){const material=M.kitMaterial({...opt,std:true,name:'test_'+opt.name});look.applyKit(material,opt);const s=shaderFor(T,material);material.onBeforeCompile(s,null);
    for(const marker of ['kit:class','lamp:recolor','wet:albedo','wet:rough','contact:fragment'])assert.equal(s.fragmentShader.split('// xb7:'+marker).length+s.vertexShader.split('// xb7:'+marker).length-2,1,marker);
-   assert.match(s.vertexShader,/clamp\(vKitRM.x/);assert.match(s.fragmentShader,/xb7_wet/);assert.match(material.customProgramCacheKey(),/\|xb7:[^|]+:T[13]$/);
+   assert.match(s.vertexShader,/clamp\(vKitRM.x/);assert.match(s.fragmentShader,/xb7_wet/);assert.match(material.customProgramCacheKey(),/\|xb7:[^|]+:standard$/);
    const before=[s.vertexShader,s.fragmentShader];look.applyKit(material,opt);assert.equal(isActorMaterial(material),true);assert.deepEqual(before,[s.vertexShader,s.fragmentShader]);
   }
  }}finally{setActorLookOverride(null);}
@@ -55,4 +55,33 @@ test('XB7 contact contract validates kind and anchors; contact follows every lig
 test('XB7 only extends gfx.actors; profile resolves at compile and cached key time',()=>{
  try{setActorLookOverride({actors:true,profile:'T1'});const look=actorLook(),m=new T.MeshStandardMaterial();look.applySkinned(m);const gfx={sentinel:123,profile:{id:'T3'}};globalThis.window={__hp:{gfx}};m.customProgramCacheKey();m.onBeforeCompile(shaderFor(T,m));assert.equal(gfx.sentinel,123);assert.equal(gfx.actors.profile,'T3');assert.equal(look.profile(),'T3');assert.equal(gfx.actors.cheapPath,'standard');assert.ok(gfx.actors.patched);}
  finally{globalThis.window=globalThis;setActorLookOverride(null);}
+});
+test('XB7FU late profile: creation does not resolve a key, and fallback/installed profiles share one shader key',()=>{
+ const oldWindow=globalThis.window;
+ try {
+  for(const kind of ['kit','skinned'])for(const id of ['T3','T2M','T1']) {
+   globalThis.window={};setActorLookOverride({actors:true});const look=actorLook();
+   // Fresh materials exercise the hook independently of the kit cache.
+   const material=new T.MeshStandardMaterial();
+   let calls=0;material.customProgramCacheKey=function(){calls++;return 'source:'+this.type;};
+   look[kind==='kit'?'applyKit':'applySkinned'](material);
+   assert.equal(calls,0,'no eager cache key at material creation');
+   const keys=new Set([material.customProgramCacheKey()]);
+   const before=shaderFor(T,material);material.onBeforeCompile(before);
+   globalThis.window.__hp={gfx:{profile:{id}}};
+   for(let i=0;i<3;i++)keys.add(material.customProgramCacheKey());
+   const after=shaderFor(T,material);material.onBeforeCompile(after);
+   assert.equal(keys.size,1,kind+': no duplicate program when '+id+' appears');
+   assert.equal(look.profile(),id);assert.equal(window.__hp.gfx.actors.profile,id);
+   assert.equal(before.vertexShader,after.vertexShader);assert.equal(before.fragmentShader,after.fragmentShader);
+   delete window.__hp.gfx.profile;assert.equal(look.profile(),'T2','fallback is never latched');
+  }
+ } finally {globalThis.window=oldWindow;setActorLookOverride(null);}
+});
+test('XB7FU lazy default keys preserve different source hooks beneath a shared wrapper',()=>{
+ try{setActorLookOverride({actors:true});const look=actorLook();for(const kind of ['applyKit','applySkinned']){
+  const a=new T.MeshStandardMaterial(),b=new T.MeshStandardMaterial();
+  a.onBeforeCompile=s=>{s.fragmentShader+='\n// source A';};b.onBeforeCompile=s=>{s.fragmentShader+='\n// source B';};
+  look[kind](a);look[kind](b);assert.notEqual(a.customProgramCacheKey(),b.customProgramCacheKey());
+ }}finally{setActorLookOverride(null);}
 });
