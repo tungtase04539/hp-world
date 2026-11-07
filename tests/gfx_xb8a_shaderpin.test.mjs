@@ -76,14 +76,18 @@ for (const kind of ['terrain', 'core']) {
   });
 }
 
-test('pre-XB8a archive: building, terrain and core shader SHAs equal candidate and immutable pins', async t => {
+test('legacy shaders equal immutable pins and any supplied pre-XB8a archive', async t => {
   const { pathToFileURL } = await import('node:url');
   const file = new URL('js/horizon_city.js', pathToFileURL((process.env.XB8A_PRE_BASE || '/work/base-pre').replace(/\/$/, '') + '/'));
+  // XB8aFUFU T5 requests archive parity only "If ... exists". Always check
+  // candidate pins; an explicitly configured archive must be readable.
+  let preAvailable = true;
   try { await fs.access(file); } catch (error) {
-    if (error.code === 'ENOENT') return t.skip('External pre-XB8a tree unavailable: ' + file.pathname);
-    throw error;
+    if (error.code !== 'ENOENT' || process.env.XB8A_PRE_BASE) throw error;
+    preAvailable = false;
+    t.diagnostic('ENV XB8aFUFU T5: optional pre-XB8a archive absent at ' + file.pathname + '; archive parity unmeasured; candidate immutable pins checked.');
   }
-  const pre = await shaderHarness(file);
+  const pre = preAvailable ? await shaderHarness(file) : null;
   function measure(factory, kind) {
     const world = {}, captured = [], proto = THREE.Material.prototype;
     const previous = Object.getOwnPropertyDescriptor(proto, 'onBeforeCompile');
@@ -110,9 +114,14 @@ test('pre-XB8a archive: building, terrain and core shader SHAs equal candidate a
     } finally { material.dispose(); city.dispose?.(); }
   }
   for (const kind of ['buildings', 'terrain', 'core']) {
-    const actual = measure(pre, kind);
-    assert.deepEqual(actual, measure(createHorizonCity, kind), kind + ': pre-XB8a vs candidate');
-    assert.deepEqual(actual, kind === 'buildings' ? pinned.legacy : legacyExtra[kind], kind + ': immutable pins');
-    console.log('PRE-XB8A PIN ' + kind + ' ' + JSON.stringify(actual));
+    const candidate = measure(createHorizonCity, kind);
+    const expected = kind === 'buildings' ? pinned.legacy : legacyExtra[kind];
+    assert.deepEqual(candidate, expected, kind + ': candidate immutable pins');
+    if (pre) {
+      const actual = measure(pre, kind);
+      assert.deepEqual(actual, candidate, kind + ': pre-XB8a vs candidate');
+      assert.deepEqual(actual, expected, kind + ': immutable pins');
+      console.log('PRE-XB8A PIN ' + kind + ' ' + JSON.stringify(actual));
+    }
   }
 });
