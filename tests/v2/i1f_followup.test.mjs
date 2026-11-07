@@ -24,12 +24,15 @@ import {completeOrdinary} from './g3h_acceptance.test.mjs';
 
 const epoch=Math.ceil(V2_CLOCK_EPOCH_MS+GAME_DAY_S*1000*10/24);
 const read=async path=>JSON.parse(readFileSync(new URL('../../'+path,import.meta.url)));
-async function setup({xp={},position={x:0,z:0}}={}){
+async function setup({xp={},position={x:0,z:0},gameInput={},jobOptions={}}={}){
   await loadGameClock('?v2=1');
-  let at=epoch,depth=0,confirmCalls=0,soAvailable=true;
+  let at=epoch,depth=0,confirmCalls=0,soAvailable=true,receiptCrash=false;
   const disk=new Map(),storage={getItem:k=>disk.get(k)??null,setItem:(k,v)=>disk.set(k,v),removeItem:k=>disk.delete(k)};
   const raw=createLocalSoloStore({storage});
-  const store={...raw,tx(fn){depth++;try{return raw.tx(()=>fn(store));}finally{depth--;}}};
+  const store={...raw,set(key,value){
+    if(receiptCrash&&key.startsWith('v2.i1.jobs.confirm.')){receiptCrash=false;throw Error('simulated_crash_before_receipt');}
+    return raw.set(key,value);
+  },tx(fn){depth++;try{return raw.tx(()=>fn(store));}finally{depth--;}}};
   const now=()=>at,tables=loadTables(undefined,['economy','ranks','jobs','shops','foods','recipes','fleet','fleet_running','events','transit_geo','world_v2']);
   tables.running=tables.fleet_running;
   store.set('v2.jobs4.account.solo',{serial:0,tasks:[],xp});
@@ -42,12 +45,13 @@ async function setup({xp={},position={x:0,z:0}}={}){
       assert.ok(store.get('v2.jobs4.account.solo').tasks.some(t=>t.status==='done'));
       confirmCalls++;return actualConfirm(...args);
     }},async refresh(){so.state=(await api.state()).data;}};
-  const game={net:{online:false},pState:{pos:position},tier:0,dayNight:{mode:'pho'}};
+  const game={net:{online:false},pState:{pos:position},tier:0,dayNight:{mode:'pho'},...gameInput};
   const bridge=createLegacyBridge({store,wallet,storage,now});
   const prepared=await prepareI1JobTables(tables,content,soContent);
   const jobs=await createI1ClientJobs(game,{prepared,solo:{store,wallet,bridge,current:()=>true},so,now,rng:seededRandom(73),
-    context:()=>({accountCreatedAt:epoch,playedMinutesToday:0})});
+    context:()=>({accountCreatedAt:epoch,playedMinutesToday:0}),...jobOptions});
   return {jobs,game,store,wallet,so,api,prepared,now,setTime:n=>at=n,get calls(){return confirmCalls;},soAvailable:value=>soAvailable=value,
+    crashBeforeReceipt:()=>receiptCrash=true,
     dispose(){jobs.dispose();api.dispose();}};
 }
 async function finish(f,id,makeLog=solution,valid=true){
@@ -66,6 +70,23 @@ async function foundAndTasted(f,offer){
   }
   await f.so.refresh();
 }
+
+test('I1fBFUFU optional host talent slot rejects offers and accept with work_slot_conflict, null permits accept',async()=>{
+  for(const source of ['game','options']){
+    let slot={id:'host-active'};
+    const reader={talentWorkSlot:()=>slot};
+    const f=await setup(source==='game'?{gameInput:reader}:{jobOptions:reader});try{
+      const blocked=(await f.jobs.transport.offers()).jobs.find(o=>o.jobId==='hoa_tieu');
+      assert.equal(blocked.reason,'work_slot_conflict');
+      slot=null;
+      const offer=(await f.jobs.transport.offers()).jobs.find(o=>o.jobId==='hoa_tieu');
+      slot={id:'host-active'};
+      await assert.rejects(f.jobs.transport.accept({taskId:offer.taskId,reqId:1}),{message:'work_slot_conflict'});
+      slot=null;
+      assert.equal((await f.jobs.transport.accept({taskId:offer.taskId,reqId:1})).accepted,true);
+    }finally{f.dispose();}
+  }
+});
 
 test('I1fBFU solo ship and ordinary work reserve the same G2 active slot in both directions',async()=>{
   for(const shipFirst of [true,false]){
@@ -147,6 +168,83 @@ test('I1fBFU failed post-commit confirmation retries without a second job wage',
   }finally{f.dispose();}
 });
 
+test('I1fBFUFU crash after real G16 commit before integration receipt re-confirms once and preserves stamps and max mass',async()=>{
+  for(const jobId of ['phu_bep','ngu_dan_song']){
+    const f=await setup({xp:{phu_bep:10500},position:{x:-441.9,z:-58.8}});try{
+      const offer=(await f.jobs.transport.offers()).jobs.find(o=>o.jobId===jobId);
+      assert.equal(offer.available,true,offer.reason);
+      if(jobId==='phu_bep')await foundAndTasted(f,offer);
+      const accepted=await f.jobs.transport.accept({taskId:offer.taskId,reqId:1});
+      const events=(jobId==='phu_bep'?solution:serviceLog)(offer.task),body={taskId:offer.taskId,reqId:2,events};
+      f.setTime(accepted.acceptedAt+Math.ceil(Math.max(offer.minDurationS*1000,events.at(-1).atMs)));
+      f.crashBeforeReceipt();
+      await assert.rejects(f.jobs.transport.finish(body),/simulated_crash_before_receipt/);
+      assert.equal(f.calls,1);assert.equal(f.store.get('v2.i1.jobs.confirm.'+offer.taskId),undefined);
+      const partial=(await f.api.state()).data,balance=f.wallet.balance();
+      const result=f.jobs.state().tasks.find(t=>t.taskId===offer.taskId).result;
+      const ids=jobId==='phu_bep'?[...new Set(offer.task.orders.map(o=>f.prepared.catalog.byFood[o.foodId].soId))]:
+        [...new Set(rollCatches({task:offer.task,quality:result.quality}).map(c=>c.soId))];
+      assert.equal(partial.entries[ids[0]].state,'confirmed');
+      if(jobId==='phu_bep')assert.equal(partial.entries[ids[0]].stamps.hoc,f.now());
+      else assert.ok(partial.evidence.fishMaxG[ids[0]]>0);
+      // Recreate the jobs host over persisted G2/G16 state, losing its in-memory map.
+      f.jobs.dispose();f.setTime(f.now()+1000);
+      const jobs=await createI1ClientJobs({...f.game},{prepared:f.prepared,solo:{store:f.store,wallet:f.wallet,current:()=>true},
+        so:f.so,now:f.now,rng:seededRandom(73)});
+      try{
+        assert.equal((await jobs.transport.finish(body)).replay,true);
+        assert.equal(f.calls,ids.length+1,'one extra confirm at the interrupted entry; all results come from G16');
+        const state=(await f.api.state()).data;
+        assert.deepEqual(state.entries[ids[0]],partial.entries[ids[0]],'G16 preserves the original stamp');
+        if(jobId==='ngu_dan_song'){
+          assert.equal(state.evidence.fishMaxG[ids[0]],partial.evidence.fishMaxG[ids[0]]);
+          for(const c of rollCatches({task:offer.task,quality:result.quality}))assert.ok(state.evidence.fishMaxG[c.soId]>=c.weightG);
+        }
+        for(const id of ids)assert.equal(state.entries[id].state,'confirmed');
+        assert.equal(f.wallet.balance(),balance);
+        assert.equal(f.wallet.history(1000).filter(r=>r.kind==='solo_pending').length,1);
+        await jobs.transport.finish(body);assert.equal(f.calls,ids.length+1);
+        assert.deepEqual((await f.api.state()).data,state);
+      }finally{jobs.dispose();}
+    }finally{f.dispose();}
+  }
+});
+
+test('I1fBFUFU concurrent finish for one task shares one real G16 confirm sequence',async()=>{
+  const f=await setup({xp:{phu_bep:10500}});try{
+    const offer=(await f.jobs.transport.offers()).jobs.find(o=>o.jobId==='phu_bep');
+    await foundAndTasted(f,offer);
+    const accepted=await f.jobs.transport.accept({taskId:offer.taskId,reqId:1});
+    const body={taskId:offer.taskId,reqId:2,events:solution(offer.task)};
+    f.setTime(accepted.acceptedAt+Math.ceil(offer.task.durationS*1000));
+    const results=await Promise.all([f.jobs.transport.finish(body),f.jobs.transport.finish(body)]);
+    assert.equal(results[0].valid,true);assert.equal(results[1].replay,true);
+    assert.equal(results[0].money,results[1].money);
+    const ids=[...new Set(offer.task.orders.map(o=>f.prepared.catalog.byFood[o.foodId].soId))];
+    assert.equal(f.calls,ids.length,'confirming coalesces both pending finishes');
+    const state=(await f.api.state()).data;
+    for(const id of ids){assert.equal(state.entries[id].state,'confirmed');assert.equal(state.entries[id].stamps.hoc,f.now());}
+    assert.equal(f.wallet.history(1000).filter(r=>r.kind==='solo_pending').length,1);
+  }finally{f.dispose();}
+});
+
+test('I1fBFUFU real G16 confirm failure retries without a second wage',async()=>{
+  const f=await setup({position:{x:-441.9,z:-58.8}});try{
+    const offer=(await f.jobs.transport.offers()).jobs.find(o=>o.jobId==='ngu_dan_song');
+    const accepted=await f.jobs.transport.accept({taskId:offer.taskId,reqId:1});
+    const events=serviceLog(offer.task),body={taskId:offer.taskId,reqId:2,events};
+    f.setTime(accepted.acceptedAt+Math.ceil(Math.max(offer.minDurationS*1000,events.at(-1).atMs)));
+    f.soAvailable(false);
+    await assert.rejects(f.jobs.transport.finish(body),/unavailable/);
+    assert.equal(f.calls,1,'real G16 confirm returned unavailable');
+    const balance=f.wallet.balance(),receipts=f.wallet.history(1000);
+    f.soAvailable(true);
+    assert.equal((await f.jobs.transport.finish(body)).replay,true);assert.ok(f.calls>1);
+    assert.equal(f.wallet.balance(),balance);assert.deepEqual(f.wallet.history(1000),receipts);
+    assert.equal(receipts.filter(r=>r.kind==='solo_pending').length,1);
+  }finally{f.dispose();}
+});
+
 test('I1fBFU fish uses the same schedule wind, actual G6 catch and G16 evidence; replay preserves mass',async()=>{
   const f=await setup({position:{x:-441.9,z:-58.8}});try{
     const {offer,body,result}=await finish(f,'ngu_dan_song',serviceLog);
@@ -197,11 +295,15 @@ test('I1fBFU job then real G4 counter and counter then job share one daily soft-
         const result=shop.command(submit);assert.equal(result.ok,true,JSON.stringify(result));
         assert.deepEqual(shop.command(submit),result);return result.pay;
       };
-      const pay=[],threshold=[];for(const work of jobFirst?[job,serve]:[serve,job]){
+      const pay=[],threshold=[];for(const work of jobFirst?[job,serve,job]:[serve,job,serve]){
         pay.push(await work());threshold.push(f.jobs.state().earnedToday);
       }
       const earned=soloJobHistory({store:f.store,wallet:f.wallet,at:f.now()}).earnedToday;
-      assert.equal(earned,fill+pay[0]+pay[1]);assert.equal(f.jobs.state().earnedToday,earned);
+      assert.equal(earned,fill+pay.reduce((n,p)=>n+p,0));assert.equal(f.jobs.state().earnedToday,earned);
+      const receipts=f.wallet.history(1000);
+      const wages=receipts.filter(r=>['solo_pending','shop4_counter','talent_role_wage'].includes(r.kind));
+      assert.equal(earned,wages.reduce((n,r)=>n+r.amount,0),'shared ledger total equals the actual wage receipts');
+      assert.equal(f.wallet.balance(),tables.economy.startMoney+receipts.reduce((n,r)=>n+(r.direction==='credit'?r.amount:-r.amount),0));
       return {pay,cap,threshold};
     }finally{f.dispose();}
   };
@@ -210,6 +312,7 @@ test('I1fBFU job then real G4 counter and counter then job share one daily soft-
     assert.equal(plain.cap,capped.cap);
     assert.equal(capped.pay[0],plain.pay[0]);assert.equal(capped.threshold[0],capped.cap);
     assert.ok(Math.abs(capped.pay[1]-plain.pay[1]*.5)<=1,'one G0 soft-cap factor at exactly dailyCap: '+JSON.stringify({order,plain,capped}));
+    assert.ok(Math.abs(capped.pay[2]-plain.pay[2]*.5)<=1,'third wage still has one x0.5 factor, never x0.25: '+JSON.stringify({order,plain,capped}));
   }
 });
 

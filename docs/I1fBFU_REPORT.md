@@ -1,6 +1,6 @@
 # I1fBFU — follow-up I1fB, review 08/11
 
-Kết quả: **PARTIAL**. T3 và T7 đạt; T1/T2/T4/T5 còn thiếu producer hoặc quy tắc cần thiết. T6 đã chạy một Chromium tuần tự và isolation xanh, nhưng gate trình duyệt tổng chưa xanh. Không chứng nhận toàn bộ F1–F3, hard cutoff, fishing cup hoặc transport host đã hoàn tất.
+Kết quả: **PARTIAL**. T3/T4/T7 đạt (T4 được chốt theo soft-cap contract ở I1fBFUFU); T1/T2/T5 còn gap producer nêu bên dưới và follow-up ở `docs/I1fBFUFU_REPORT.md`. T6 đã chạy một Chromium tuần tự và isolation xanh, nhưng gate trình duyệt tổng chưa xanh. Không chứng nhận toàn bộ F1–F3, fishing cup hoặc transport host đã hoàn tất.
 
 ## Nền, phạm vi và preconditions
 
@@ -82,7 +82,7 @@ Command: lệnh A nguyên văn ở trên, exit0,97/97. Output:
 
 Test cả ordinary→ship và ship→ordinary; cancel ship giải phóng cùng slot, ordinary có thể nhận tiếp. Không dựng jobs engine thứ hai để lấy lobby.
 
-## T4 — NOT DONE theo yêu cầu hard stop; shared history đã DONE
+## T4 — DONE theo soft-cap contract (I1fBFUFU T3)
 
 Jobs, shop earned-today và tour settle đều đọc `soloJobHistory` qua `jobEarnedToday` có sẵn. Hợp receipt G20 với G2 done task còn pending, không cộng lại aggregate/solo_pending/job4_wage cùng task. Không đổi `shop_sim.js` hoặc công thức cap.
 
@@ -101,7 +101,15 @@ rg -n 'jobWage|earnedToday >= dailyCap' js/shared/jobs3.js
 sed -n '41p' docs/v2/CONTRACTS.md
 ```
 
-Output owner `jobWage({base,minutesWorked=0,earnedToday=0,dailyCap=1500000,...})`, `if (earnedToday >= dailyCap) factor *= 0.5`; contract: “The cap is soft, never a zero-pay cutoff.” Yêu cầu “stop at exactly dailyCap” cần producer đổi quy tắc; không có reusable hard-stop seam. Owner `js/shared/v2/econ.js::shiftPay` → `js/shared/jobs3.js::jobWage` ngoài allowlist, và task cấm công thức cap thứ hai. Vì thế T4 giữ NOT DONE cho acceptance literal, không đổi nghĩa yêu cầu thành soft cap. Flag-off shop source/graph giữ nguyên (kiểm cuối bên dưới).
+Output owner `jobWage({base,minutesWorked=0,earnedToday=0,dailyCap=1500000,...})`, `if (earnedToday >= dailyCap) factor *= 0.5`; contract: “The cap is soft, never a zero-pay cutoff.” Follow-up I1fBFUFU xác nhận đây là acceptance: khoản đầu chạm đúng ngưỡng, khoản sau và khoản thứ ba chỉ nhân ×0.5, không chồng thành ×0.25; cả hai thứ tự job/counter và tour settle giữ cùng history. Ledger total bằng tổng wage receipt thật. Không đổi công thức cap. Flag-off shop source/graph giữ nguyên.
+
+Command bổ sung I1fBFUFU:
+
+```sh
+node --import ./tests/net/register.mjs --test --test-reporter=tap --test-concurrency=1 tests/v2/i1f_followup.test.mjs tests/v2/i1f_cap.test.mjs
+```
+
+Output `/work/evidence/i1fbfufu/focused-01.tap`, exit0: `tests18 pass18 fail0 cancelled0 skipped0 todo0 duration_ms37825.624285`. Hai test soft-cap job/counter và tour settle ở trên đều `ok`; khoản thứ ba và receipt sum đã được assertion trong test job/counter.
 
 ## T5 — NOT DONE: host transport chưa có scene/geometry/observation ports
 
@@ -188,6 +196,6 @@ Output `offgraph-last.log/json`: `{"ok":true,"offending":[],"unknown":[],"unveri
 
 - `browser-01` được SIGTERM để sửa G4 learning order/cleanup; không nhận hoàn tất E2E. `browser-final` được SIGINT sau bị kẹt chuyển flag-off; cleanup sạch lúc18:13:21Z. Các log/ảnh giữ nguyên.
 - Một acceptance attempt cũ exit143 bị ngắt; dùng97/97 của `acceptance-final-02.tap`, không dùng attempt đó làm bằng chứng pass.
-- Chỉ CPU Chromium/SwiftShader, lite assets. Không dùng FPS/frame/draw-call làm số perf. Thiếu committed herokit và audio404 không được chữa ngoài scope. G19 exclusion, đầy đủ G4 learning proofs, solo fishing cup, hard cutoff và G5 host còn mở; chữ ký producer ở I1_CLIENT.
+- Chỉ CPU Chromium/SwiftShader, lite assets. Không dùng FPS/frame/draw-call làm số perf. Thiếu committed herokit và audio404 không được chữa ngoài scope. G19 active-role producer, đầy đủ G4 learning proofs, solo fishing cup và G5 host còn mở; I1fBFUFU đã thêm optional work-slot hook và chốt T4 theo soft-cap contract, chữ ký producer ở I1_CLIENT.
 
-STATUS: PARTIAL — T3/T7 DONE; T1/T2/T4/T5/T6 NOT DONE theo toàn bộ yêu cầu của từng mục.
+STATUS: PARTIAL — T3/T4/T7 DONE; T1/T2/T5/T6 giữ giới hạn producer/gate đã nêu; trạng thái follow-up xem `docs/I1fBFUFU_REPORT.md`.
