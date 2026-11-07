@@ -225,7 +225,7 @@ function sourceRow(s,groundY){
  let y=s.y??groundY+(t.headH??1);
  if(t.spill){kind=1;radius=Math.hypot(s.width??3.5*t.spill.widthFromOpening,s.depth??t.spill.depthM);power=t.targetsLinear.sidewalk1m5;y=(s.y??groundY)+t.spill.heightM;}
  else if(t.rangeM){kind=2;radius=t.rangeM;power=Math.min(s.intensity0??1,.6);} // PROVISIONAL (XB10/XH1): headlight irradiance amplitude, XD6 supplies range/colour only.
- else if(s.type==='V_TAIL'){radius=2;power=s.intensity0??.12;inner=outer=180;y=s.y??groundY+.65;} // PROVISIONAL (XB10/XH1): small tail radius/power/head height.
+ else if(s.type==='V_TAIL'){radius=2;power=s.intensity0??.06;inner=outer=180;y=s.y??groundY+.65;} // PROVISIONAL (XB10/XH1): small tail radius/power/head height; power .06 (XB4HFUFU: .12 read as saturated red wash under cars).
  else if(t.cone?.up){kind=3;power=t.targetsLinear.surface*36;} // PROVISIONAL (XB10/XH1): arch test surface 6m above head (XD6 has no placement/I0).
  return {x:s.x,y,z:s.z,color:color.map(c=>c*intensity),kind,radius,inner,outer,power,bat,dirX:s.dirX??0,dirZ:s.dirZ??1,halfWidth:(s.width??3.5*(t.spill?.widthFromOpening??1))/2,depth:s.depth??t.spill?.depthM??0};
 }
