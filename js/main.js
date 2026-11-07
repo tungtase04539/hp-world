@@ -167,6 +167,14 @@ function resizePost() {
   }
 }
 resizePost();
+// Parity QA must start on the scene target before any async GLB/intro compile.
+// Later exhaustive warming cannot remove an earlier screen-colour program.
+const _parityWarmupState = _parityWarmup ? { stage: 'startup', firstGlbCompile: null, glbCompiles: [] } : null;
+if (_parityWarmup) {
+  renderer.setRenderTarget(scenePass?.sceneRT ?? null);
+  _parityWarmupState.targetBoundAtMs = window.__xb10NativeClock.now();
+  window.__xb10ProgramAudit?.traceGlbCompiles(_parityWarmupState, scenePass?.sceneRT ?? null);
+}
 
 // MẤT NGỮ CẢNH WebGL: điện thoại thu hồi GPU khi thiếu RAM / chuyển app / khoá màn hình.
 // Không chặn mặc định → context KHÔNG BAO GIỜ phục hồi, người chơi thấy màn đen vĩnh viễn.
@@ -1430,6 +1438,7 @@ window.__cine = cine;
 
 // Hook gỡ lỗi / chụp ảnh tour (không ảnh hưởng gameplay)
 window.__hp = {
+  ...(_parityWarmup ? { parityWarmup: _parityWarmupState } : {}),
   life: qaAllowed() ? gameCtx.life : null,
   get resident() { return qaAllowed() ? gameCtx.resident : null; },
   home: gameCtx.home,
@@ -1662,19 +1671,19 @@ if (CITYX_ON) {
 // cached GL program when the last real actor using it disappears.
 let _warmOwners;
 if (_parityWarmup) {
-  window.__hp.parityWarmup = { stage: 'readiness' };
+  _parityWarmupState.stage = 'readiness';
   // Appearance can replace ready while the previous request is resolving.
   let ready;
   do { ready = player.ready; await ready; } while (ready !== player.ready);
   // Deferred landmark builders wait on this idle gate. In parity only, release
   // it before exhaustive warming; boot.finish still controls Start readiness.
-  window.dispatchEvent(new Event('hp3d:boot-ready'));
+  world.lmProc?.releaseIdle?.();
   while (assetsBusy() || world.lmProc?.pending) {
     pumpAssetUploads(8);
     await new Promise(resolve => requestAnimationFrame(resolve));
   }
   if (world.lmProc?.error) throw new Error(world.lmProc.error);
-  window.__hp.parityWarmup = { stage: 'warmup', player: player.n1Status?.() };
+  Object.assign(_parityWarmupState, { stage: 'warmup', player: player.n1Status?.() });
 }
 const _warmup = warmupScene({
   exhaustive: _parityWarmup,

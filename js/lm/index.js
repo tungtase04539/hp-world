@@ -265,7 +265,13 @@ export async function buildProcLandmarks(scene, deps) {
   }
   let release;
   const ready = new Promise(resolve => {release=resolve;});
-  const releaseIdle = () => {performance.mark('lm:idle-start');release();};
+  let idleReleased = false;
+  const releaseIdle = state.releaseIdle = () => {
+    if (idleReleased) return;
+    idleReleased = true;
+    globalThis.removeEventListener?.('hp3d:boot-ready', releaseIdle);
+    performance.mark('lm:idle-start');release();
+  };
   if(typeof globalThis.addEventListener==='function')globalThis.addEventListener('hp3d:boot-ready',releaseIdle,{once:true});
   else releaseIdle();
   state.pending=list.length;
