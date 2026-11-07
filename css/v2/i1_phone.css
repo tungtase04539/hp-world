@@ -49,6 +49,6 @@
 .i1-phone .v2-rep-rows li, .i1-phone .v2-rep-podium-item, .i1-phone .v2-rep-visited>div { display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-2); padding:var(--space-2); border-bottom:1px solid var(--line); }
 .i1-phone { accent-color:var(--accent); }
 .i1-phone input[type="range"] { width:100%; min-height:44px; }
-.i1-phone .v2-origin-dots span { background:var(--line); box-shadow:0 0 0 1px var(--ink-2); }
+.i1-phone .v2-origin-dots span { background:var(--line); box-shadow:0 0 0 1px var(--ink-2, currentColor); }
 .i1-phone .v2-origin-dots [aria-current="true"] span { background:var(--accent); box-shadow:none; }
 .i1-phone .v2-origin-detail > * + * { margin-top:var(--space-2); }
