@@ -39,8 +39,11 @@ test('flag off: legacy building material vertex+fragment source SHA equals the p
   assert.deepEqual(out, pinned.legacy);
 });
 
-// Measured from dispatch noibo 4fa5a1fc0e4621c98ef8eaac61a59ec491d8e2ae,
-// with the same stub and closure capture as the pre-existing building pins.
+// Terrain/core pins are identical to pre-XB8a noibo 0325efb1: fadeMaterial and
+// the shader patches are unchanged between 0325efb1 and a45ffd4e (the diff of
+// js/horizon_city.js touches only look/dispose wiring). They were measured at
+// dispatch root 4fa5a1fc (which already contains XB8a), same stub and closure
+// capture as the building pins above.
 // Raw measurements: /work/evidence/xb8a/commands/shader-base-pins-verified.log.
 const legacyExtra = {
   terrain: {
