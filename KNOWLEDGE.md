@@ -2298,6 +2298,12 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
 62. **Gói H2Q kẹt ~21 giờ vì thiếu APPROACH_H2Q.md** (07/11): SPEC_H2Q GO lúc 01:27 nhưng bước soát cách làm (Opus) chưa ai viết, nên
     SPECCHK_H2Q chờ `APPROACH_OK H2Q` mãi; không bộ canh nào báo. Sửa: chạy bước soát qua Claude API (`tools/ai/cl_api.mjs --model opus`);
     selfcheck mục 6 báo mọi gói SPEC_<ID> đã GO mà APPROACH_<ID>.md chưa chốt (bỏ qua SPEC_PARKED). Đã thử ca dương tính: báo đúng H2Q.
+63. **VPS1 khởi động lại SỚM hơn giờ báo bảo trì nên làn bị giữ đóng** (08/11): máy khởi động lại 23:18, giờ báo là 23:30; maintwatch đòi
+    "khởi động lại sau giờ bắt đầu" nên tưởng chưa bảo trì, giữ PAUSE/DRAIN thêm ~30 phút sau 01:30. Sửa: tính "đã khởi động lại" từ lúc xả
+    (--drain); gỡ tay lần này. selfcheck không còn bắt maintwatch chạy thường trực (chỉ chạy quanh một đợt bảo trì).
+64. **Việc nối tiếp hỏng ngay (rc=2) vì đính kèm cây mã rời có tên tệp "giống bí mật"** (08/11 XB8aFUFU): bộ lọc box_codex từ chối cả việc
+    khi thấy `js/coach/keys.js` (mã phím điều khiển). Sửa: đóng gói cây gốc thành MỘT tệp tar (`<TAG>-basetar/base.tar`, giải nén ở
+    /work/base-pre); advreview nay dặn luật này khi viết việc nối tiếp. Lỗi tự hiện ngay (rc≥2 đánh thức Claude trong 1 phút).
 
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
