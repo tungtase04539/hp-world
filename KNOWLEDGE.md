@@ -2278,6 +2278,9 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     Bộ lấp chỗ `phaseD/box/fillq.mjs` (+18 test): khi VPS còn ô trống > dự phòng (VPS2 2, VPS1 1) và ≥10 phút không có việc găng sẵn sàng, đưa
     việc "ballast" (`phaseD/jobs/ballast/9xx-<TAG>.job`, tên 9xx luôn xếp sau việc găng; SCOPE không chồng việc đang chạy/xếp; tối đa 4; dừng khi
     apinew < 300 USD). overflow bỏ qua 9xx khi đẩy sang laptop/host. Đợt đầu: QA1–QA6 (đi tuần, chỉ báo cáo docs/qa/), POL2, TST1.
+57. **Ballast chỉ báo cáo không soát** (07/11 14:5x, chủ dự án "theo bạn đề xuất"): advwatch thấy việc QA*/TST* mà mọi tệp đổi nằm trong `docs/qa/` ⇒
+    chép báo cáo sang `hp-world-work/jobs-out/QA/`, ghi `QA_REPORT` (waker bắt) + `ADV_SKIP` — không soát, không gộp noibo (tiết kiệm lượt soát Claude).
+    Claude phân loại phát hiện thành việc sửa (găng hoặc ballast). fillq chạy `FILLQ_MAX=6`.
 
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
