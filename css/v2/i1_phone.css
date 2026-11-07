@@ -15,6 +15,7 @@
 .i1-phone input, .i1-phone select { width:100%; color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:var(--radius-key); padding:var(--space-2); }
 .i1-phone :focus-visible { outline:2px solid var(--accent); outline-offset:2px; box-shadow:var(--focus-ring); }
 .i1-phone .v2k-root { flex-shrink:0; }
+.i1-phone .v2k-offer-card[data-state="locked"] { min-height:0; }
 .i1-phone .i1-phone-hidden { display:none; }
 .i1-phone .i1-phone-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--space-2); }
 .i1-phone .homeRow, .i1-phone .g7-home-choice { display:flex; flex-wrap:wrap; gap:var(--space-2); margin-block:var(--space-3); }
