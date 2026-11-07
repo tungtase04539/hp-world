@@ -1,4 +1,6 @@
 import { qaAllowed } from '../qagate.js';
+import { installXb4, deferXb4Compiles } from './xb4_install.js';
+import { keyBlend } from './sky/tod.js';
 import { sunDirection, elevDeg } from '../skymodel.js';
 import { parseGfx2 } from './flags.js';
 import { pickProfile, renderProfile } from './profile.js';
@@ -40,9 +42,10 @@ export function initGfx2({params=new URLSearchParams(),device={},graphics={},boo
   const fixed=globalThis.navigator?.webdriver===true||params.get('aq')==='0'||flags.qa.dynres==='off'||!row.dynres;
   const controller=createDynres({range:row.dynresRange??[1,1],fixed,pinned:typeof flags.qa.dynres==='number'?flags.qa.dynres:null});
   const unregister=[];
+  let xb4=null,compileGate=null;
   const pool=createRTPool({maxRenderMP:row.maxRenderMP,onMaterials:(material,key)=>unregister.push(registerWarm({id:`x0d.${id}.dynres.${key}`,material,targets:['post'],profiles:key==='copy'?undefined:['T3','T2']}))});
   const identity=createLutDriver({identity:true,taps:1});
-  const authored=grade?createLutDriver({data:LUT_DATA,taps:row.lutTaps}):null;
+  const authored=grade?createLutDriver({data:LUT_DATA,taps:row.lutTaps,pickKeys:flags.has('sky')?keyBlend:undefined}):null;
   let activeLut=flags.qa.lutIdentity||!authored?identity:authored,final=null;
   const dynres={get scale(){return controller.scale;},get floor(){return controller.floor;},get range(){return controller.range;},
     get pinned(){return controller.pinned;},get cpuBound(){return controller.cpuBound;},get overBudget(){return controller.overBudget;},
@@ -50,6 +53,7 @@ export function initGfx2({params=new URLSearchParams(),device={},graphics={},boo
   function canvasPixelRatio(){return Math.min(globalThis.window?.devicePixelRatio||1,row.dprCap);}
   function resize(options) {
     if(options)ctx={...ctx,...options};if(!ctx?.renderer||!ctx.composer)return;
+    compileGate??=deferXb4Compiles(ctx.renderer,flags);
     const {renderer,composer,bloomPass}=ctx,pr=canvasPixelRatio(),w=globalThis.window.innerWidth,h=globalThis.window.innerHeight;
     if(renderer.getPixelRatio()!==pr)renderer.setPixelRatio(pr);
     if(composer._pixelRatio!==pr)composer.setPixelRatio(pr);
@@ -96,11 +100,14 @@ export function initGfx2({params=new URLSearchParams(),device={},graphics={},boo
         if(next!==profile.id)changeProfile({id:next,source:'phone-demoted',reason:'10 seconds over budget at the dynres floor'});
       }
     }
+    xb4?.frameEnd();
     previousTs=frameTs;frameStart=null;
   }
   function look(sky,weatherState) {
+    xb4?.update(sky,weatherState);
     const hours=sky.hours,delta=lastHours===null?0:((hours-lastHours+24)%24);lastHours=hours;
-    authored?.update({hours,sunEl:sky.sunEl,weather:weatherState?.state??'clear',weatherIntensity:weatherState?.intensity??1,gameDtHours:delta});
+    const seasonal=xb4?.sky?{doy:xb4.date().doy}:{};
+    authored?.update({...seasonal,hours,sunEl:sky.sunEl,weather:weatherState?.state??'clear',weatherIntensity:weatherState?.intensity??1,gameDtHours:delta});
     authored?.slice();
   }
   function install(options) {
@@ -113,10 +120,15 @@ export function initGfx2({params=new URLSearchParams(),device={},graphics={},boo
       const select=globalThis.document.querySelector('select[data-graphics="fps"]');
       if(select&&!select.querySelector('option[value="120"]')){const option=document.createElement('option');option.value='120';option.textContent='120 FPS';select.append(option);if(graphics.fps==='120')select.value='120';}
     }
+    xb4=installXb4({...options,flags,profile,registerWarm});
+    if(xb4){xb4.info().firstCompile.deferred=compileGate?.info();compileGate?.release();}
     resize();
   }
   async function warm(renderer,camera,rt) {
     if(warmed)return;warmed=true;
+    await compileGate?.release();
+    await xb4?.ready;
+    await xb4?.warm();
     unregister.push(registerBloomWarm({id:`x0d.${id}.bloom`,bloomPass:ctx?.bloomPass}));
     if(isMobile&&!lite) {
       benchResult=runMicrobench({renderer,gpu,screen:`${globalThis.screen?.width??window.innerWidth}x${globalThis.screen?.height??window.innerHeight}@${window.devicePixelRatio||1}`,
