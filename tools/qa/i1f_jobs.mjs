@@ -250,8 +250,8 @@ export async function dismissI1Origin(page,out){
   save(path.join(out,'origin-keyboard.json'),{method:'focus and Enter on existing G18 Start/Close controls',layoutCertified:false});
 }
 
-export async function inspectI1Jobs(browser,page,out,endpoint){
-  const summary={oneBrowser:true,boot:null,errors:[],pass:false};save(path.join(out,'summary.json'),summary);
+export async function inspectI1Jobs(browser,page,out,endpoint,{skipDiagTour=false}={}){
+  const summary={oneBrowser:true,boot:null,errors:[],pass:false,...(skipDiagTour?{skipDiagTour:true}:{})};save(path.join(out,'summary.json'),summary);
   try{
     await page.evaluate(async()=>{
       const {on}=await import('/js/gamehooks.js');
@@ -284,18 +284,26 @@ export async function inspectI1Jobs(browser,page,out,endpoint){
       return result;
     });
     save(path.join(out,'transport.json'),summary.transport);
-    const url=new URL(page.url()),configuration={root,endpoint,baseURL:url.origin+'/',out,viewport:{width:960,height:540},snapshotDir:path.join(out,'viewpoints')};
-    const preload=path.join(out,'register-loader.mjs');
-    fs.writeFileSync(preload,"import {register} from 'node:module';\nregister("+JSON.stringify(pathToFileURL(path.join(root,'tools/qa/i1_cdp_loader.mjs')).href)+",{data:"+JSON.stringify(configuration)+"});\n");
-    const diagnostic=async(name,args,timeout)=>{
-      logI1Lifecycle(out,name+'-start');
-      try{return await child(['--import',preload,...args],path.join(out,name+'.log'),timeout,{PW_PATH:'/usr/local/lib/node_modules/playwright-core/index.mjs'});}
-      catch(error){return {code:null,error:error.message};}
-      finally{logI1Lifecycle(out,name+'-end');}
-    };
-    summary.diag=await diagnostic('diag',['tools/diag.mjs','--port',url.port,'--quality','lite'],240000);
-    save(path.join(out,'summary.json'),summary);
-    summary.tour=await diagnostic('tour',['tools/tour.mjs','--port',url.port,'--quality','lite','--out',path.join(out,'tour')],900000);
+    const url=new URL(page.url());
+    if(skipDiagTour){
+      for(const name of ['diag','tour']){
+        summary[name]={code:null,skipped:true,reason:'skip-diag-tour'};
+        logI1Lifecycle(out,name+'-skipped',{reason:'skip-diag-tour'});
+      }
+    }else{
+      const configuration={root,endpoint,baseURL:url.origin+'/',out,viewport:{width:960,height:540},snapshotDir:path.join(out,'viewpoints')};
+      const preload=path.join(out,'register-loader.mjs');
+      fs.writeFileSync(preload,"import {register} from 'node:module';\nregister("+JSON.stringify(pathToFileURL(path.join(root,'tools/qa/i1_cdp_loader.mjs')).href)+",{data:"+JSON.stringify(configuration)+"});\n");
+      const diagnostic=async(name,args,timeout)=>{
+        logI1Lifecycle(out,name+'-start');
+        try{return await child(['--import',preload,...args],path.join(out,name+'.log'),timeout,{PW_PATH:'/usr/local/lib/node_modules/playwright-core/index.mjs'});}
+        catch(error){return {code:null,error:error.message};}
+        finally{logI1Lifecycle(out,name+'-end');}
+      };
+      summary.diag=await diagnostic('diag',['tools/diag.mjs','--port',url.port,'--quality','lite'],240000);
+      save(path.join(out,'summary.json'),summary);
+      summary.tour=await diagnostic('tour',['tools/tour.mjs','--port',url.port,'--quality','lite','--out',path.join(out,'tour')],900000);
+    }
     save(path.join(out,'summary.json'),summary);
     summary.cleanup=await page.evaluate(()=>{const game=__i1QAGame;game.i1Client?.dispose();return {jobsRemoved:!game.jobs4,clientRemoved:!game.i1Client};});
     summary.enabledAssets=await page.evaluate(()=>{
@@ -317,7 +325,7 @@ export async function inspectI1Jobs(browser,page,out,endpoint){
   finally{save(path.join(out,'summary.json'),summary);}
 }
 async function main(){
-  const args=process.argv.slice(2),i=args.indexOf('--out'),out=path.resolve(i<0?'/work/evidence/i1f/browser':args[i+1]);fs.mkdirSync(out,{recursive:true});
+  const args=process.argv.slice(2),i=args.indexOf('--out'),out=path.resolve(i<0?'/work/evidence/i1f/browser':args[i+1]),skipDiagTour=args.includes('--skip-diag-tour');fs.mkdirSync(out,{recursive:true});
   const reserve=net.createServer();await new Promise(r=>reserve.listen(0,'127.0.0.1',r));const port=reserve.address().port;await new Promise(r=>reserve.close(r));
   const bridge=path.join(out,'game-shot-bridge.mjs'),installed='/opt/box/game-shot.mjs';
   fs.writeFileSync(bridge,`import {chromium as real} from '/usr/local/lib/node_modules/playwright-core/index.mjs';
@@ -331,9 +339,9 @@ export const chromium={...real,launch:async options=>{
  const newPage=context.newPage.bind(context);let firstPage=true;context.newPage=async()=>{const page=await newPage();if(!firstPage)return page;firstPage=false;
  const shot=page.screenshot.bind(page);let inspected=false;page.screenshot=async options=>{const image=await shot(options);
  if(!inspected&&options.path?.endsWith('/world/01.png')){inspected=true;page.screenshot=shot;
- await inspectI1Jobs(browser,page,${JSON.stringify(out)},'http://127.0.0.1:${port}');}return image;};return page;};return context;};return browser;}};
+ await inspectI1Jobs(browser,page,${JSON.stringify(out)},'http://127.0.0.1:${port}',{skipDiagTour:${skipDiagTour}});}return image;};return page;};return context;};return browser;}};
 `);
-  save(path.join(out,'provenance.json'),{qaSha256:createHash('sha256').update(fs.readFileSync(fileURLToPath(import.meta.url))).digest('hex'),helper:installed,sha256:createHash('sha256').update(fs.readFileSync(installed)).digest('hex'),extension:'PW_PATH screenshot hook; one browser; unchanged diag/tour via I1c CDP loader',performance:'CPU functional only'});
+  save(path.join(out,'provenance.json'),{qaSha256:createHash('sha256').update(fs.readFileSync(fileURLToPath(import.meta.url))).digest('hex'),helper:installed,sha256:createHash('sha256').update(fs.readFileSync(installed)).digest('hex'),extension:'PW_PATH screenshot hook; one browser; unchanged diag/tour via I1c CDP loader',...(skipDiagTour?{skipDiagTour:true}:{}),performance:'CPU functional only'});
   const shot=await child([installed,'--root',root,'--out',out,'--name','world','--path','/index.html?quality=lite&v2=1&aq=0',
     '--w','960','--h','540','--shots','1','--frames','0','--settle-s','20','--title-shot','off','--ready-timeout-s','900','--timeout-s','3400'],
     path.join(out,'game-shot.log'),3500000,{PW_PATH:bridge});

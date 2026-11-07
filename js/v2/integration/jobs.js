@@ -71,6 +71,13 @@ async function install(game,options){
   // activity's hold/pose controller is replaced by the jobs host.
   const hobbyActive=()=>options.hobbyActive?.()===true||['hobby-active','kite-active'].some(name=>
     globalThis.document?.body?.classList?.contains(name)===true);
+  // Optional host input only. Solo talent currently publishes no active slots;
+  // never derive one from its selected primaryRole or persist this read.
+  function checkTalentWorkSlot(){
+    if(!solo)return;
+    const owner=typeof options.talentWorkSlot==='function'?options:game;
+    if(typeof owner.talentWorkSlot==='function'&&sync(owner.talentWorkSlot())!=null)fail('work_slot_conflict');
+  }
   function weather(at){
     // Same public options as weatherfx.js:59,91-93,122. Never read current,
     // forced/visual interpolation, URL time or precipitation intensity.
@@ -122,8 +129,8 @@ async function install(game,options){
     }:{});
     const first=options.policies?.[plugin.id];
     return [plugin.id,{
-      offerContext(q,input){return {...sync(first?.offerContext?.(q,input)??{}),...sync(producer.offerContext?.(q,input)??{})};},
-      accept(q,input){if(hobbyActive())fail('hobby_active');sync(first?.accept?.(q,input));return sync(producer.accept?.(q,input));},
+      offerContext(q,input){checkTalentWorkSlot();return {...sync(first?.offerContext?.(q,input)??{}),...sync(producer.offerContext?.(q,input)??{})};},
+      accept(q,input){if(hobbyActive())fail('hobby_active');checkTalentWorkSlot();sync(first?.accept?.(q,input));return sync(producer.accept?.(q,input));},
     }];
   }));
   function operation(fn){
