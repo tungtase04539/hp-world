@@ -181,3 +181,82 @@ Hộp hết giờ (codex exit 124 sau 5 giờ); nhánh gộp vào noibo ở dạ
 - Số chương trình T1: 166→172 (gốc) xuống 108→112 (ứng viên); trần 98 → CHƯA đạt. Số calls/tris cũng chưa đạt.
 - Chưa làm / chưa chứng minh: nhận dạng cờ TẮT (compare_T1 programIdentity=false, chênh vài điểm ảnh gần sàn base-vs-base, chưa tìm nguyên nhân); đốm tối trên quảng trường (nhiệm vụ 5); điểm nóng đêm trước Nhà hát — ảnh GPU thật 21:00 bật cờ có khối sáng cháy trắng ở mép quảng trường cạnh đèn xe, tắt cờ không có (lightgrid.js); golden 18 ảnh và off_T2M mới chỉ nằm trong evidence; T3/T2M drive pass=false (nghi do ngân sách).
 - Việc còn lại xem `phaseD/jobs/XB4HFU-FOLLOWUP.md` (job XB4HFUFU).
+
+### XB4HFUFU (07/11/2026) — kết quả trong hộp
+
+Tiền điều kiện kiểm theo nội dung đạt. Snapshot không kèm evidence XB4HFU hay `candidate_drive`/`phaseD/jobs/XB4HFU-FOLLOWUP.md`; lưu overlay bốn tệp gốc tại `/work/evidence/xb4hfufu/base/` và tái đo. Không có GPU thật.
+
+Baseline là nội dung snapshot `38ccb1c`, không suy từ tổ tiên Git. Overlay lưu đúng bốn tệp trước sửa (`lightgrid.js`, `shadow/cache.js`, `xb4_install.js`, `warmup.js`); tệp khác phục vụ từ cây không đổi. Không nhận được 18 golden hay summary cũ, nên chụp lại và giữ rõ provenance. `?gfx2` vẫn mặc định TẮT; `installShadows`/`installLightGrid` và các tệp bị khóa giữ nguyên.
+
+**Điểm nóng và đốm quảng trường (nhiệm vụ 1, 4).** `lightgrid.js` giới hạn tổng đóng góp diffuse + specular grid/lamp ≤1,5×albedo theo từng kênh bằng một hệ số chung để giữ sắc HPS/halogen. Irradiance ≤1,5π, CPU `sample()` khớp; headlight pool amplitude ≤0,6 (giữ giá trị thấp hơn do nguồn đặt). Cache version tăng v2. Không đổi exposure/post/bloom toàn cảnh. Test có nhiều đèn chồng nhau, màu ấm và nguồn headlight cực lớn; target XD6 thường vẫn đạt.
+
+Cùng T3,1280×720,DPR1,seed314159,21:00 clear,wetness0,teleport(25,60),yaw=atan2(25,60)=0,39479112,pitch0,1,dist14; camera mắt(30,357715;5,597668;72,858515), nhìn về Nhà hát. Giữ nguyên MSAA0 và nguồn lite cho SwiftShader. Đo hotspot TRƯỚC drive để tránh wetness do mưa. ROI x520,y335,w120,h100 quanh(580,385), clipped khi cả RGB≥250; luminance Rec.709 của linear-sRGB [0,1].
+
+| Trạng thái | Clipped trước | Clipped sau | Max luminance trước | Max sau |
+|---|---:|---:|---:|---:|
+| gfx2 bật | 0 | 0 | 0,154334294 | 0,154334294 |
+| gfx2 tắt | 0 | 0 | 0,142611118 | 0,142611118 |
+
+Bản tắt cờ dùng lại capture gốc vì đường chạy không đổi. Mean bật trước/sau0,051300668; mean tắt0,046715572. PNG bật trước/sau byte-identical. Max/clipping không giảm vì phần mềm không tái hiện blob trắng báo từ GPU thật. Đây là đo trước/sau trong hộp, **chưa đạt acceptance GPU thật**. Ảnh mở bằng mắt vẫn có đèn ấm; không suy hiệu năng hay khẳng định đã chữa được blob GPU. Reviewer cần dùng `tools/qa/gpulock.mjs` giữ khóa, đúng renderer phần cứng và cùng pose/seed/weather/resolution trên cả bật/tắt.
+
+Plaza ROI x180,y320,w620,h70: detector đốm tối (pixel giữa thấp hơn láng giềng tối thứ hai trong bốn hướng >12 display-luma) cho bật151/tắt149 trước, sau vẫn151/149. Crop mở bằng mắt thấy chấm ở cả hai trạng thái. Điều kiện “chỉ bật cờ mới có chấm” không xảy ra; giữ nguyên csm/cache bias để tránh bóng tách mặt. Số đốm này chỉ là detector ảnh phần mềm, không chứng nhận CSM thật. PNG toàn cảnh/crop/metrics tại `/work/evidence/xb4hfufu/{hotspot_before,final_t3,crops_before,crops_after}/`; tool tái đo `tools/qa/gfx/xb4h_pixels.mjs`.
+
+**Trần chương trình T1 (nhiệm vụ 2).** Census GLSL không thấy program hoàn toàn giống nhau bị nhân đôi; các cặp opaque/fade khác chủ yếu define `OPAQUE`, nên không alias cache key mù. Bridge chia sẻ chương trình Lambert/Phong/Standard/Physical và Basic qua uniform alpha. Opaque NormalBlending dùng NoBlending, đúng trạng thái GL mà Three vốn chọn; transparent list, blending tùy biến, alphaToCoverage, depth và hook owner được giữ. Chỉ áp dụng T1 bật cờ; prototype và blending được phục hồi khi dispose. Gate sweep cả root compile muộn trước khi Three chọn key.
+
+Warmer T1 chỉ giữ original layout của landmark đã xuất bản (nó không fade lần nữa), tránh front/back fade chỉ dùng lúc warm. Nhánh tắt cờ giữ warmer cũ. Bỏ đăng ký env Sky2 như post quad vì env được bake trên cube target thật; tách dome legacy ẩn khỏi all-visible warm; T1 giải phóng vật liệu env/dome đã thay để không giữ chương trình chết. Không bớt đối tượng gameplay, không đổi cap và không lọc giả danh sách program.
+
+| Phép đo cùng exhaustive harness | Start | Sau drive/captures | Owned late |
+|---|---:|---:|---:|
+| baseline snapshot bật T1, chỉ warm | 111 | 111 (không drive) | 0 |
+| candidate ban đầu | 103 | 109 | 0 |
+| sweep/lazy/sky warm | 99 | 105 | 0 |
+| bỏ fade warm thừa T1 | 94 | 100 | 0 |
+| **final T1** | **92** | **98** | **0** |
+
+Số112 của lượt XB4HFU không đo lại được chính xác vì thiếu evidence cũ. Final đạt cap≤98 cả sau drive8chặng và3capture. Sáu program xuất hiện sau Start là Basic/Sprite UI/preview ngoài owner XB4; vẫn tính đủ vào98. Không lỗi JS; `firstCompile`, environment và pose đạt. Drive T1 `pass=false` còn request NPC abort được checker giữ đỏ (`npc4_P2_l0_f0.glb`, không có kết quả cuối trong log assets); không che lỗi đó.
+
+| T1 final | callsMain / total | trisTotal | Trần main/total/tris |
+|---|---:|---:|---|
+| h10-pano_001_h270 clear | 334 / 336 | 1.107.167 | 140 / 180 / 1.000.000 |
+| h21-pano_085_h180 clear | 255 / 257 | 1.065.805 | như trên |
+| h21-pano_007_h090 showers | 582 / 584 | 1.548.838 | như trên |
+
+Calls/tris vẫn vượt. Chỉ báo số đếm cảnh; quyết định thiết bị/chất lượng/thermal và timing GPU thuộc XH1. Raw journal `/work/evidence/xb4hfufu/final_t1_v2/`, bản gọn `docs/qa/xb4hfufu/drives.json`.
+
+**Nhận dạng cờ tắt và RNG (nhiệm vụ 3, 8).** Một Node process và MỘT Chromium PID cho ba context tuần tự `base_T1`, `base2_T1`, `off_T1`; engine UUID RNG tách khỏi app RNG, cùng seed314159, Date2026-11-06T03:00Z, Clock/Timer getDelta0 từ boot. Tám view: bốn pano001_h270/001_h090/007_h090/014_h180 ×10:00/21:00. Chọn view rõ trong protocol, không giả báo đủ30view.
+
+Cả ba có102program Start,108cuối; danh sách key+vertex/fragment SHA và GLSL đầy đủ khớp hoàn toàn ở cả Start lẫn cuối. Không có shader khác để định danh trong tái hiện này. Branch/base7/8RGBA exact; view h21-pano_014_h180 còn1pixel khác1mức, nằm trong sàn A/A độc lập và cùng pose/weather/exposure. A/A ban ngày có pixel(326,165) [185,41,47]→[185,42,47]. Các tuple program/list và kết quả giữ trong `docs/qa/xb4hfufu/identity.json`; nguồn shader/ảnh RGBA/scene fingerprint gzip giữ ngoài repo.
+
+Đối tượng duy nhất thay đổi fingerprint lúc Start A/A là **`real_shop_signs_streamed`**: geometry/instance matrices/texture atlas do streaming. Tree uniforms, tree geometry/maps và ground fingerprint khớp; trace RNG chỉ khác số lần lấy audio lúc startup. Đây là đối tượng biến thiên đã định danh, không chứng minh pixel1mức do chính atlas hay xác nhận tree/ground RNG tất định ở mọi boot. Không có summary/source của `compare_T1 programIdentity=false` cũ nên chưa thể truy nguyên shader lịch sử; giữ vấn đề đó có giới hạn, không gán bừa cho RNG. Dòng KNOWLEDGE XB4HFU đã sửa thành bảo đảm cô lập RNG đồng bộ của warmer.
+
+**Drive fail và asset (nhiệm vụ 5).** Đọc đúng biểu thức pass trong checker: AND của JS/console/resources/lastGLB/environment/firstCompile/ownedLate/identity; budget chỉ được báo riêng. Summary cũ không được giao, nên các failure dưới đây là lượt tái đo, không kết luận nguyên nhân lịch sử.
+
+| Profile/lượt | pageerror | ownedLate | failedCriteria | Chi tiết |
+|---|---:|---:|---|---|
+| T3 bật | 0 | 0 | resources, assets | N1_body_male404/abort; NPC P2 abort thêm |
+| T2M bật | 0 | 0 | resources, assets | N1_body_male404/abort |
+| T2M tắt drive | 0 | 0 | resources, assets | N1_body_male404/abort |
+| T2M tắt boot-only mới | 0 | 0 | resources, assets | N1_body_male404/abort |
+| T1 final | 0 | 0 | resources | NPC P2 abort |
+
+Thiếu `/assets/n2s/N1_body_male.glb` trong bộ gửi; fallback vào được game nhưng không là asset pass. Không có đầu vào để sửa hợp lệ, không copy/alias GLB khác hoặc tạo asset. NPC abort chưa có final-success record để bỏ qua an toàn; giữ đỏ, không đổi checker cho đạt. Các tiêu chí khác đạt; **không phải pass=false do budget**. T3 ngày đo847calls/82,16Mtris (packed shadow full roster); T2M ngày290calls/28,35Mtris cũng vượt. Không dùng các số đó để kết luận FPS trong CPU box. Export installer yêu cầu XB10b giữ byte-identical.
+
+**Golden và kiểm thử (nhiệm vụ 6, 7, 9).** Đã commit19PNG nhỏ + JSON tương ứng trong `docs/qa/xb4hfufu/`:18golden (mỗi T3/T2M9ảnh: C1main/variant,C3main,C4main/variant/variantJun20,C5main,C6variant,C8main) và `off_T2M_boot` mới tại Start+3s, seed/clock/pose/hash/renderer có trong manifest. T3 chụp640×360 sau hotspot1280×720; T2M390×540. Đã xem contact sheet toàn bộ, ảnh đêm/mùa cây và boot riêng, không có ảnh đen. Bộ khoảng7,4MB gồm cả8crop hotspot/plaza, không phải asset runtime.
+
+Giữ rõ **18/18 golden settle=false**: timeout90s và số frame không đủ trong CPU box, thêm lỗi harness dùng clock cố định cho `signFade` làm elapsed0. Không gọi chúng là accepted goldens hay đã qua GPU/settle. Final checker đã tách scheduling clock sang performance.now; không có lượt18ảnh mới sau sửa clock. Bản T3 thu trước thay đổi warmer cuối (chỉ giữ original ở T1), ảnh T2M thu trước giới hạn đó; nó chỉ bỏ representative không hiển thị, vẫn ghi lệch nguồn trong manifest. C1/C5 cũng cho thấy sáng đèn cần reviewer đánh giá, không chứng nhận look toàn cảnh. `off_T2M_boot` hiện là đúng Start10:00, không phải ảnh cuối drive cũ (ảnh cũ còn ở evidence).
+
+`tests/gfx_xb4h_patches.test.mjs` import env trước rồi mới dynamic import module browser; chạy trực tiếp19/19, ca tour compile thật đã chạy. Focused48/48,0skip (patches,PERF1warmup,grid,headlights,CSM,sky install); waterBFS5/5; syntax/diff check đạt. Lần chạy thiếu preload cho các tệp đồ họa khác lỗi `Cannot find package three`; chạy lại đúng loader đạt, không cài gói. Kiểm alpha WebGL nhỏ192×96 gọi đúng hàm installer với import game không liên quan được bỏ trong fixture: 12→7program,0kênh RGBA khác,0GLerror,0JSerror qua5lớp opaque/fade + additive + alphaToCoverage/alphaTest. Probe toàn module ban đầu bị kẹt và đã hủy; chỉ probe cô lập này có kết quả, ghi tại `alpha_webgl.json` (SwiftShader). Không chạy full suite hay GPU diag/tour Windows trong hộp; subset `hp.diag()`/traffic/npc và camera tour từ checker không thay CLI host.
+
+Lệnh chính (log và state thô dưới `/work/evidence/xb4hfufu/`):
+
+```sh
+node --test tests/gfx_xb4h_patches.test.mjs
+node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/gfx_xb4h_patches.test.mjs tests/perf1_warmup.test.mjs tests/gfx_xb4c_grid.test.mjs tests/gfx_xb4c_headlights.test.mjs tests/gfx_xb4b_csm.test.mjs tests/gfx_xb4a_install.test.mjs
+node tools/qa/gfx/xb4h_check.mjs --only base_T1,base2_T1,off_T1 --base /work/evidence/xb4hfufu/base --base-overlay --one-process --stable-start --exhaustive --freeze-dt --trace-state --trace-rng --identity-views pano_001_h270,pano_001_h090,pano_007_h090,pano_014_h180 --no-drive --no-counts --out /work/evidence/xb4hfufu/identity
+node tools/qa/gfx/xb4h_check.mjs --only on_T1 --stable-start --exhaustive --no-identity --no-gallery --trace-state --out /work/evidence/xb4hfufu/final_t1_v2
+node tools/qa/gfx/xb4h_check.mjs --only on_T3 --stable-start --exhaustive --no-identity --hotspot --width 1280 --height 720 --gallery-width 640 --gallery-height 360 --trace-state --out /work/evidence/xb4hfufu/final_t3
+node tools/qa/gfx/xb4h_check.mjs --only on_T2M,off_T2M --stable-start --exhaustive --no-identity --boot-shot --trace-state --out /work/evidence/xb4hfufu/final_t2m
+node tools/qa/gfx/xb4h_check.mjs --only off_T2M --stable-start --exhaustive --no-identity --no-drive --no-counts --boot-shot --out /work/evidence/xb4hfufu/off_t2m_boot
+```
+
+STATUS: PARTIAL — T1≤98, shader identity tái hiện có kiểm soát, test load và19ảnh/metadata đã hoàn tất; hotspot/speckles cần reviewer GPU thật, golden settle chưa đạt, thiếu N2S asset và abort NPC giữ drive đỏ. Calls/tris và quyết định thiết bị giao XH1. Không push hay bật cờ mặc định.

@@ -14,9 +14,13 @@ const hash=data=>createHash('sha256').update(data).digest('hex'),sleep=ms=>new P
 const views=JSON.parse(fs.readFileSync(path.join(root,'tools/qa/views_std.json'))),golden=JSON.parse(fs.readFileSync(path.join(root,'tools/qa/gfx/golden_scenes.json')));
 const mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.wasm':'application/wasm','.glb':'model/gltf-binary','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.woff2':'font/woff2','.css':'text/css','.ogg':'audio/ogg','.mp3':'audio/mpeg','.wav':'audio/wav'};
 const selected=arg('only')?.split(',');
+const identityViews=arg('identity-views')?.split(',');
+const seed=Number(arg('seed','314159'));
+const width=Number(arg('width','640')),height=Number(arg('height','360'));
+if(!Number.isSafeInteger(seed)||!Number.isInteger(width)||!Number.isInteger(height))throw Error('Invalid capture parameters');
 const plan=[['base_T1',base,1,null,false],['base_T3',base,3,null,false],['base2_T1',base,1,null,false],['base2_T3',base,3,null,false],['baseline_on_T1',base,1,'T1',true],['baseline_on_T3',base,3,'T3',true],['off_T1',root,1,null,false],['off_T3',root,3,null,false],['off_T2M',root,2,'T2M',false],['on_T3',root,3,'T3',true],['on_T2M',root,2,'T2M',true],['on_T1',root,1,'T1',true]].filter(row=>selected?selected.includes(row[0]):!/^base2_|^baseline_/.test(row[0])).sort((a,b)=>selected?selected.indexOf(a[0])-selected.indexOf(b[0]):0);
 fs.mkdirSync(out,{recursive:true});
-const run={protocol:'XB4H-1',toolSha256:hash(fs.readFileSync(new URL(import.meta.url))),started:new Date().toISOString(),plan:plan.map(([name])=>name),boots:[],note:'SwiftShader: functional composition and byte identity only. MSAA forced off before target construction; DPR1. Heavy full URLs use supplied lite twins when missing; every alias/missing resource is listed.'};
+const run={protocol:'XB4H-2',toolSha256:hash(fs.readFileSync(new URL(import.meta.url))),started:new Date().toISOString(),plan:plan.map(([name])=>name),boots:[],note:'SwiftShader: functional composition and byte identity only. MSAA forced off before target construction; DPR1. Heavy full URLs use supplied lite twins when missing; every alias/missing resource is listed.'};
 const save=()=>fs.writeFileSync(path.join(out,'run.json'),JSON.stringify(run,null,2));save();
 const {chromium}=await import(process.env.PW_PATH||'/usr/local/lib/node_modules/playwright-core/index.mjs');
 let stop=false,sharedBrowser;
@@ -41,7 +45,8 @@ for(const [name,tree,tier,profile,on]of plan){
    if(!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404).end();return;}
    res.setHeader('Content-Type',mime[path.extname(file)]||'application/octet-stream');res.setHeader('Cache-Control','no-store');
    if(rel==='/lib/three.core.js'||rel==='/lib/three.module.js'){
-    let s='globalThis.__xb4hEngineRandom ??= (()=>{let seed=160;return ()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);})();\n'+fs.readFileSync(file,'utf8').replaceAll('Math.random()','globalThis.__xb4hEngineRandom()');
+    let s=`globalThis.__xb4hEngineRandom ??= (()=>{let seed=${seed};return ()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);})();\n`+fs.readFileSync(file,'utf8').replaceAll('Math.random()','globalThis.__xb4hEngineRandom()');
+    if(rel==='/lib/three.core.js'&&args.includes('--freeze-dt'))s+='\nClock.prototype.getDelta=()=>0;Timer.prototype.getDelta=()=>0;\n';
     if(rel==='/lib/three.module.js')s+='\nObject.defineProperty(WebGLRenderTarget.prototype,"samples",{configurable:true,get(){return 0;},set(value){}});\n';
     res.end(s);return;
    }
@@ -57,12 +62,12 @@ for(const [name,tree,tier,profile,on]of plan){
   if(args.includes('--one-process'))sharedBrowser=browser;
   const browserSession=await browser.newBrowserCDPSession();
   result.process={node:process.pid,browser:(await browserSession.send('SystemInfo.getProcessInfo')).processInfo.filter(p=>p.type==='browser').map(p=>p.id),version:browser.version()};await browserSession.detach();
-  const phone=profile==='T2M';context=await browser.newContext({viewport:{width:phone?390:640,height:phone?Number(arg('phone-height',540)):360},deviceScaleFactor:1,serviceWorkers:'block',isMobile:phone,hasTouch:phone,reducedMotion:args.includes('--stable-start')?'reduce':'no-preference'});
-  await context.addInitScript(({exhaustive})=>{
+  const phone=profile==='T2M';context=await browser.newContext({viewport:{width:phone?390:width,height:phone?Number(arg('phone-height',540)):height},deviceScaleFactor:1,serviceWorkers:'block',isMobile:phone,hasTouch:phone,reducedMotion:args.includes('--stable-start')?'reduce':'no-preference'});
+  await context.addInitScript(({exhaustive,initialSeed})=>{
    // Existing main/warmup QA contract, not a production warmer change. Avoid
    // comparing two differently expired 1.5s material warm-up rosters.
-   if(exhaustive)window.__xb10NativeClock={parityActive:true};
-   let seed=160,engine=160;Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);globalThis.__xb4hEngineRandom=()=>((engine=(Math.imul(engine,1664525)+1013904223)>>>0)/4294967296);
+   if(exhaustive)window.__xb10NativeClock={parityActive:true,now:performance.now.bind(performance)};
+   let seed=initialSeed,engine=initialSeed;Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);globalThis.__xb4hEngineRandom=()=>((engine=(Math.imul(engine,1664525)+1013904223)>>>0)/4294967296);
    globalThis.__xb4hRng={};globalThis.__xb4hTraceRandom=(value,file)=>{const row=__xb4hRng[file]??={count:0,hash:2166136261,first:[]};row.count++;row.hash=Math.imul(row.hash^Math.floor(value*4294967296),16777619)>>>0;if(row.first.length<8)row.first.push(value);return value;};
    const OriginalDate=Date;window.__xb4hClock={ms:OriginalDate.UTC(2026,10,6,3)};
    globalThis.Date=class extends OriginalDate{constructor(...a){super(...(a.length?a:[__xb4hClock.ms]));}static now(){return __xb4hClock.ms;}};
@@ -70,18 +75,18 @@ for(const [name,tree,tier,profile,on]of plan){
    // gate. Gameplay remains on the stubbed __xb4hClock above; this small QA
    // facade deliberately omits advance(), so golden captures use the existing
    // frame scheduler without changing gameplay time.
-   globalThis.__goldenClock={wallNow:()=>OriginalDate.now(),resume(){},hold(){},withVisual(fn){return fn();},state:()=>({held:false,ms:__xb4hClock.ms})};
+   globalThis.__goldenClock={wallNow:()=>OriginalDate.now(),resume(){},hold(){},withVisual(fn){return fn();},state:()=>({held:false,ms:performance.now()})};
    const raf=requestAnimationFrame.bind(window),caf=cancelAnimationFrame.bind(window),pending=new Map();let seq=0,paused=false;
    window.requestAnimationFrame=fn=>{const id=++seq,item={fn,native:null};pending.set(id,item);if(!paused)item.native=raf(t=>{if(!paused){pending.delete(id);fn(t);}});return id;};
    window.cancelAnimationFrame=id=>{const item=pending.get(id);if(item?.native)caf(item.native);pending.delete(id);};
    window.__xb4hFrames={pause(){paused=true;for(const item of pending.values())if(item.native)caf(item.native);},resume(){if(!paused)return;paused=false;for(const[id,item]of pending)item.native=raf(t=>{if(!paused){pending.delete(id);item.fn(t);}});}};
-  },{exhaustive:args.includes('--exhaustive')});
+  },{exhaustive:args.includes('--exhaustive'),initialSeed:seed});
   const page=await context.newPage();page.setDefaultTimeout(240000);
   page.on('pageerror',e=>{result.pageerrors.push(e.stack||String(e));checkpoint();});
   page.on('console',m=>{if(m.type()==='log'||m.type()==='info'){if(result.consoleInfo.length<200){result.consoleInfo.push(m.text().slice(0,500));checkpoint();}}if(m.type()==='error'){result.consoleErrors.push(m.text());checkpoint();}else if(m.type()==='warning'&&result.warnings.length<120){result.warnings.push(m.text());checkpoint();}});
   page.on('response',r=>{if(r.status()>=400){result.requests.push({url:r.url().replace(origin,''),status:r.status()});checkpoint();}});
   page.on('requestfailed',r=>{result.requests.push({url:r.url().replace(origin,''),error:r.failure()?.errorText});checkpoint();});
-  const qs=new URLSearchParams({qa:'1',qaTier:String(tier),quality:'lite',perfstatic:'1',timefreeze:'1',time:'10',weather:'clear',traffic:'off',aq:'0'});
+  const qs=new URLSearchParams({qa:'1',qaTier:String(tier),quality:'lite',perfstatic:'1',timefreeze:'1',time:'10',weather:'clear',traffic:'off',aq:'0',server:'off',seed:String(seed)});
   if(on)qs.set('gfx2','sky,light,weather');if(profile==='T2M')qs.set('qaProfile','T2M');
   result.url='/index.html?'+qs;checkpoint('boot');await page.goto(origin+result.url,{waitUntil:'domcontentloaded',timeout:300000});
   monitor=setInterval(()=>{page.evaluate(()=>{const h=window.__hp,info=h?.gfx?.xb4?.info?.();return {hp:!!h,loading:document.getElementById('startBtn')?.className,programs:h?.renderer?.info.programs.length,timing:h?.timing??null,xb4:info?{firstCompile:info.firstCompile,warmState:info.warmState,draws:info.draws,compiled:info.materialPatches.compiled,clouds:info.sky?.clouds}:null};}).then(state=>{result.monitor=state;(result.startup??=[]).push({at:new Date().toISOString(),...state});checkpoint();}).catch(()=>{});},30000);
@@ -112,17 +117,23 @@ for(const [name,tree,tier,profile,on]of plan){
   await page.waitForFunction(()=>document.getElementById('titleScreen')?.classList.contains('hidden'),null,{timeout:300000});await page.waitForTimeout(3000);clearInterval(monitor);checkpoint('started +3s');
   result.renderer=await page.evaluate(()=>{const h=__hp,gl=h.renderer.getContext();return {tier:h.tier,gpu:h.gpu,viewport:[h.renderer.domElement.width,h.renderer.domElement.height],msaa:h.post.scenePass?.sceneRT.samples??0,antialias:gl.getContextAttributes().antialias,profile:h.gfx?.profile??null};});
   async function programs(label){
-   const sources=await page.evaluate(()=>{const r=__hp.renderer,gl=r.getContext();return r.info.programs.map(p=>({id:p.id,name:p.name,cacheKey:p.cacheKey,vertex:gl.getShaderSource(p.vertexShader),fragment:gl.getShaderSource(p.fragmentShader)})).sort((a,b)=>a.cacheKey.localeCompare(b.cacheKey));});
+   const sources=await page.evaluate(()=>{const r=__hp.renderer,gl=r.getContext(),owners=new Map();__hp.scene.traverse(o=>{for(const m of [o.material].flat().filter(Boolean))for(const p of r.properties.get(m).programs?.values()??[]){if(!owners.has(p))owners.set(p,[]);owners.get(p).push({object:o.name,parent:o.parent?.name,material:m.name,type:m.type,blending:m.blending,ownBlend:Object.getOwnPropertyDescriptor(m,'blending')?.value,transparent:m.transparent,version:m.version,key:m.customProgramCacheKey()});}});return r.info.programs.map(p=>({id:p.id,name:p.name,cacheKey:p.cacheKey,owners:owners.get(p)??[],vertex:gl.getShaderSource(p.vertexShader),fragment:gl.getShaderSource(p.fragmentShader)})).sort((a,b)=>a.cacheKey.localeCompare(b.cacheKey));});
    fs.writeFileSync(path.join(dir,label+'.sources.json.gz'),gzipSync(JSON.stringify(sources)));
    const shadowKeys=await page.evaluate(()=>__hp.gfx?.xb4?.info().shadowProgramKeys??[]);
    const rows=sources.map(({vertex,fragment,...p})=>({...p,vertexSha256:hash(vertex??''),fragmentSha256:hash(fragment??''),complete:!!vertex&&!!fragment,xb4Owned:shadowKeys.includes(p.cacheKey)||/gfx4[abcd]_|gfx2:xb4|XB4H/.test(p.cacheKey+' '+p.name+' '+vertex+' '+fragment)}));
    fs.writeFileSync(path.join(dir,label+'.programs.json'),JSON.stringify(rows,null,1));return rows;
   }
   result.startPrograms=await programs('start');
+  if(args.includes('--boot-shot')){
+   const shot=await page.evaluate(()=>{const h=__hp,c=h._aerialCam||h.camera;__xb4hFrames.pause();if(h.post.composer){h.post.scenePass.camera=c;h.post.composer.render(0);}else h.renderer.render(h.scene,c);return {png:h.renderer.domElement.toDataURL('image/png'),hours:h.dayNight.hours,weather:h.weather.rendered?.state,player:h.pState.pos.toArray(),camera:c.matrixWorld.toArray(),projection:c.projectionMatrix.toArray()};});
+   const bytes=Buffer.from(shot.png.split(',')[1],'base64');fs.writeFileSync(path.join(dir,'boot.png'),bytes);delete shot.png;result.bootShot={at:'Start +3s',file:'boot.png',sha256:hash(bytes),...shot};
+   await page.evaluate(()=>__xb4hFrames.resume());checkpoint();
+  }
   result.descriptors=await page.evaluate(async()=>{const T=await import('/lib/three.module.js');return Object.fromEntries(['MeshLambertMaterial','MeshPhongMaterial','MeshStandardMaterial','MeshPhysicalMaterial'].map(n=>[n,Object.fromEntries(Object.entries(Object.getOwnPropertyDescriptors(T[n].prototype)).map(([k,d])=>[k,Object.fromEntries(Object.entries(d).map(([p,v])=>[p,typeof v==='function'?v.toString():v]))]))]));});
+  if(args.includes('--trace-state')){const state=await page.evaluate(async()=>{const {sceneState}=await import('/tools/qa/gfx/xb4hfu_state.mjs');return sceneState(__hp);});fs.writeFileSync(path.join(dir,'start.scene.json.gz'),gzipSync(JSON.stringify(state)));}
   result.infoAtStart=await page.evaluate(()=>__hp.gfx?.xb4?.info()??null);checkpoint();
   await page.evaluate(async()=>{
-   const h=__hp;h.pinQuality(true);h.traffic.setEnabled(false);h.camOcclusion(false);h.dayNight.frozen=true;h.player.group.visible=false;
+   const h=__hp;for(const name of ['Timer','Clock'])if(h.THREE?.[name])h.THREE[name].prototype.getDelta=()=>0;h.pinQuality(true);h.traffic.setEnabled(false);h.camOcclusion(false);h.dayNight.frozen=true;h.player.group.visible=false;
    const [{surfaceY,groundHeightNoDeck},{updateHorizon},{beginSplit}]=await Promise.all([import('/js/world.js'),import('/js/horizon.js'),import('/js/gfx/subsys.js')]);
    const hide=()=>{h.player.group.visible=false;if(h.player.blob)h.player.blob.visible=false;h.scene.traverse(o=>{if(o.name==='npc4_local'||/^props_people(?:_|$)/.test(o.name))o.visible=false;});for(const a of h.npc4?.actors??[]){const n=a.namedRef;for(const o of [n?.rig?.group,n?.sprite,n?.board])if(o)o.visible=false;}};
    const cam=()=>h._aerialCam||h.camera;
@@ -162,7 +173,17 @@ for(const [name,tree,tier,profile,on]of plan){
    if(args.includes('--snapshots'))fs.writeFileSync(path.join(dir,id+'.png'),bytes);
    checkpoint();
   }
-  if(!on&&!args.includes('--no-identity')){for(const v of views)await capture(v,10);for(const v of views.slice(0,6))await capture(v,21);}
+  if(!on&&!args.includes('--no-identity')){for(const v of views.filter(v=>!identityViews||identityViews.includes(v.id)))await capture(v,10);for(const v of views.slice(0,6).filter(v=>!identityViews||identityViews.includes(v.id)))await capture(v,21);}
+  if(args.includes('--hotspot')){
+   checkpoint('fixed hotspot');
+   const view={id:'hotspot',x:25,z:60,yaw:Math.atan2(25,60),pitch:.1,dist:14};
+   const pose=await page.evaluate(v=>__xb4hQA.place(v,21,'clear'),view);
+   const settled=await page.evaluate(()=>__xb4hQA.settle());
+   // Keep actual vehicles at their deterministic frozen-clock positions.
+   await page.evaluate(()=>{__hp.traffic.setEnabled(true);__hp.traffic.update(0,0,__hp.pState.pos,__hp.camera.position,__hp.camera);});
+   const shot=await page.evaluate(p=>__xb4hQA.draw(p,true),pose);
+   fs.writeFileSync(path.join(dir,'hotspot.png'),Buffer.from(shot.png.split(',')[1],'base64'));delete shot.png;result.hotspot={view,pose,settled,...shot};checkpoint();
+  }
   checkpoint('drive 60s');
   const beforeDrive=await programs('before_drive'),oldKeys=new Set(result.readyPrograms.map(p=>p.cacheKey));
   const driveStart=Date.now();result.drive=[];
@@ -177,7 +198,7 @@ for(const [name,tree,tier,profile,on]of plan){
   const events=await page.evaluate(()=>__xb4hCompiles);fs.writeFileSync(path.join(dir,'late_creation.sources.json.gz'),gzipSync(JSON.stringify(events)));
   result.lateCreationEvents=events.map(({vertex,fragment,...p})=>({...p,vertexSha256:hash(vertex??''),fragmentSha256:hash(fragment??''),xb4Owned:ownedKeys.includes(p.cacheKey)||/gfx4[abcd]_|gfx2:xb4|XB4H/.test(p.cacheKey+' '+p.name+' '+vertex+' '+fragment)}));
   result.ownedLatePrograms=result.lateCreationEvents.filter(p=>p.xb4Owned);
-  for(const [i,hour,state]of [[0,10,'clear'],[7,21,'clear'],[2,21,'showers']])await capture(views[i],hour,state,false);
+  for(const [i,hour,state]of (args.includes('--no-counts')?[]:[[0,10,'clear'],[7,21,'clear'],[2,21,'showers']]))await capture(views[i],hour,state,false);
   if(args.includes('--opera')){
    checkpoint('opera comparison');
    await page.evaluate(async data=>{const hook=await import('/js/gfx/golden_hook.js');hook.install(__hp).load(data);__xb4hFrames.resume();await __hp.golden.apply('C1','variant','walk');},golden);
@@ -196,7 +217,7 @@ for(const [name,tree,tier,profile,on]of plan){
    }
   }
   if(on&&profile!=='T1'&&!args.includes('--no-gallery')){
-   checkpoint('golden setup');await page.evaluate(async data=>{const hook=await import('/js/gfx/golden_hook.js');hook.install(__hp).load(data);__xb4hFrames.resume();},golden);
+   checkpoint('golden setup');if(args.includes('--gallery-width'))await page.setViewportSize({width:Number(arg('gallery-width')),height:Number(arg('gallery-height','360'))});await page.evaluate(async data=>{const hook=await import('/js/gfx/golden_hook.js');hook.install(__hp).load(data);__xb4hFrames.resume();},golden);
    const shots=[['C1','main'],['C1','variant'],['C3','main'],['C4','main'],['C4','variant'],['C4','variant','jun20'],['C5','main'],['C6','variant'],['C8','main']];
    for(const [scene,condition,pin]of shots){
     checkpoint('golden '+scene+' '+condition+' '+(pin??'filed'));
@@ -212,6 +233,7 @@ for(const [name,tree,tier,profile,on]of plan){
   }
   const allEvents=await page.evaluate(()=>__xb4hCompiles);fs.writeFileSync(path.join(dir,'all_late_creation.sources.json.gz'),gzipSync(JSON.stringify(allEvents)));
   result.allLateCreationEvents=allEvents.map(({vertex,fragment,...p})=>({...p,vertexSha256:hash(vertex??''),fragmentSha256:hash(fragment??''),xb4Owned:ownedKeys.includes(p.cacheKey)||/gfx4[abcd]_|gfx2:xb4|XB4H/.test(p.cacheKey+' '+p.name+' '+vertex+' '+fragment)}));
+  result.sourceProtocol={seed,freezeDt:args.includes('--freeze-dt'),exhaustive:args.includes('--exhaustive'),width,height,clockMs:Date.UTC(2026,10,6,3),baseOverlay:args.includes('--base-overlay')};
   result.ownedLateAtEnd=result.allLateCreationEvents.filter(p=>p.xb4Owned);result.programsAtEnd=await programs('end');
   result.rng=await page.evaluate(()=>__xb4hRng);result.infoAtEnd=await page.evaluate(()=>__hp.gfx?.xb4?.info()??null);result.assetFetch=await page.evaluate(()=>__hp.assetFetchLog?.()??null);result.environmentStable=await page.evaluate(()=>__hp.scene.environment===__xb4hEnvironment);
   result.diag=await page.evaluate(()=>({world:__hp.diag(),traffic:__hp.traffic.check(),npc4:__hp.npc4?.check()}));
@@ -219,7 +241,9 @@ for(const [name,tree,tier,profile,on]of plan){
   const lastAssets=new Map((result.assetFetch??[]).map(row=>['/'+row.url.replace(/^\//,''),row]));
   const brokenResources=result.requests.filter(r=>/\.(?:js|mjs|glb)(?:\?|$)/i.test(r.url)&&!(r.error==='net::ERR_ABORTED'&&/\.glb(?:\?|$)/i.test(r.url)&&lastAssets.get(r.url.split('?')[0])?.error===null));
   result.brokenResources=brokenResources;result.failedLastGlb=[...lastAssets.values()].filter(row=>row.error);
-  result.pass=result.pageerrors.length===0&&result.consoleErrors.length===0&&brokenResources.length===0&&result.failedLastGlb.length===0&&result.environmentStable&&(!on||result.infoAtStart?.firstCompile?.passed)&&result.ownedLateAtEnd.length===0&&result.identity.every(v=>v.settled.stable&&v.state.error===0&&v.state.projectionError===0);
+  result.criteria={pageerrors:result.pageerrors.length===0,consoleErrors:result.consoleErrors.length===0,resources:brokenResources.length===0,assets:result.failedLastGlb.length===0,environment:result.environmentStable,firstCompile:!on||result.infoAtStart?.firstCompile?.passed===true,ownedLate:result.ownedLateAtEnd.length===0,identity:result.identity.every(v=>v.settled.stable&&v.state.error===0&&v.state.projectionError===0)};
+  result.failedCriteria=Object.entries(result.criteria).filter(([,passed])=>!passed).map(([name])=>name);
+  result.pass=result.failedCriteria.length===0;
   checkpoint('complete');
  }catch(error){result.fatal=error.stack||String(error);checkpoint('failed');if(!on)stop=true;}
  finally{clearTimeout(watchdog);clearInterval(monitor);await context?.close().catch(()=>{});if(!sharedBrowser)await browser?.close().catch(()=>{});if(server)await new Promise(r=>server.close(r));checkpoint();}
