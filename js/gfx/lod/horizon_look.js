@@ -51,7 +51,11 @@ function patchWindows(shader,u) {
     vec2 hlodT=vec2(-hlodN.z,hlodN.x)/max(length(hlodN.xz),.0001); vec2 hlodBlock=floor(vHlodWorld.xz/24.);
     float hlodHash=fract(sin(dot(hlodBlock,vec2(12.9898,78.233)))*43758.5453);
     vec2 hlodUV=(vec2(dot(vHlodWorld.xz,hlodT)/uHlodBayW,vHlodWorld.y/uHlodStoreyH)+hlodHash)/8.;
-    vec4 hlodWindow=texture2D(uHlodWin,fract(hlodUV)); totalEmissiveRadiance+=hlodWindow.rgb*hlodWindow.a*hlodWall*uHorizonNight;`);
+    vec4 hlodWindow=texture2D(uHlodWin,fract(hlodUV));
+    // Far rows average out instead of speckling: fade toward the mean lit fraction and the warm tint, and keep the emissive below tonemap/bloom saturation.
+    float hlodFar=smoothstep(500.,1800.,length(vHlodWorld.xz-uHorizonCameraXZ));
+    hlodWindow.a=mix(hlodWindow.a,.2,hlodFar); hlodWindow.rgb=mix(hlodWindow.rgb,vec3(1.,.85,.63),hlodFar);
+    totalEmissiveRadiance+=hlodWindow.rgb*hlodWindow.a*hlodWall*uHorizonNight*.45;`);
 }
 function warmObject(material) {
   const geometry=new THREE.BufferGeometry();const p=new Float32Array([-1,0,-1,1,0,-1,1,0,1,-1,0,-1,1,0,1,-1,0,1]);
