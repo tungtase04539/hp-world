@@ -5,6 +5,7 @@ import { normalizeLog, logLimits, eventsHash, idleGapMs } from '../../shared/v2/
 import { gameTime, vnDay } from '../../shared/v2/clock.js';
 import { dailyCap, freezeData } from '../../shared/v2/econ.js';
 import { isMinor } from '../../shared/safety.js';
+import { jobEarnedToday } from '../../shared/v2/shop_sim.js';
 
 const fail = (message, status = 403) => { throw Object.assign(new Error(message), {status}); };
 const request = (body, keys) => {
@@ -13,7 +14,7 @@ const request = (body, keys) => {
 };
 const ageMs = (ctx, at) => { const created = new Date(ctx.accountCreatedAt ?? at).getTime(); return Number.isFinite(created) ? Math.max(0, at - created) : 0; };
 
-export const createSoloJobs4 = Object.freeze(({store, tables, plugins = [], policies = {}, now, rng, onEvent, flags = {}} = {}) => {
+export const createSoloJobs4 = Object.freeze(({store, wallet, tables, plugins = [], policies = {}, now, rng, onEvent, flags = {}} = {}) => {
   if (assertSoloStore(store) !== true || typeof now !== 'function' || typeof rng !== 'function') throw TypeError('jobs4_solo_dependencies');
   const host = createJobHost({tables, plugins});
   const plain = value => value !== null && typeof value === 'object' && [Object.prototype, null].includes(Object.getPrototypeOf(value));
@@ -85,7 +86,7 @@ export const createSoloJobs4 = Object.freeze(({store, tables, plugins = [], poli
           const serial = (++state.serial).toString(16).padStart(12, '0'), prefix = seed.toString(16).padStart(8, '0');
           existing = {...offer, taskId: `j4:${prefix}-0000-4000-8000-${serial}`, status: 'offered', revision: 0,
             expiresAt: at + 10 * 60000, acceptedAt: null, groupId: null,
-            modifiers: shiftModifiers(tables, {jobId: job.id, gameHour: time.hour + time.minute / 60, weather: ctx.weather}),
+            modifiers: shiftModifiers(tables, {jobId: job.id, gameHour: time.hour + time.minute / 60, weather: ctx.weather, streetEvents: ctx.streetEvents}),
             npcRoles: offer.roles.slice(1).map(role => ({role, npc: true}))};
           state.tasks.push(existing);
         }
@@ -109,14 +110,23 @@ export const createSoloJobs4 = Object.freeze(({store, tables, plugins = [], poli
       task.status = 'accepted'; task.acceptedAt = at; task.expiresAt = at + 20 * 60000; task.revision++;
       task.playedMinutesAtStart = ctx.playedMinutesToday ?? 0;
       const time = gameTime(at);
-      task.modifiers = shiftModifiers(tables, {jobId: task.jobId, gameHour: time.hour + time.minute / 60, weather: ctx.weather});
+      task.modifiers = shiftModifiers(tables, {jobId: task.jobId, gameHour: time.hour + time.minute / 60, weather: ctx.weather, streetEvents: ctx.streetEvents});
       save(q, account, state);
       return freezeData({taskId: task.taskId, accepted: true, revision: task.revision, acceptedAt: at});
     });
   }
-  const history = (state, jobId, at) => {
+  const history = (q, account, state, jobId, at) => {
     const done = state.tasks.filter(t => t.status === 'done' && vnDay(t.finishedAt) === vnDay(at));
-    return {earnedToday: done.reduce((n, t) => n + t.result.money, 0),
+    const receipts = wallet?.history(Number.MAX_SAFE_INTEGER) ?? Object.values(q.get('v2.wallet')?.receipts ?? {});
+    const doneKeys = new Set(done.map(t => t.taskId));
+    const rows = receipts.filter(r => r.kind !== 'job4_wage' || !doneKeys.has(r.key)).map(r => ({account_id: account, source: r.kind, idempotency_key: r.key,
+      amount: r.direction === 'credit' ? r.amount : -r.amount, created_at: r.at}));
+    // G2 only writes pendingWallet; G20 migrate.js:182-188 transfers it as
+    // solo_pending, not job4_wage. Project completed tasks as wage rows, never
+    // the pending aggregate or bridge-import receipt (which can cross midnight).
+    rows.push(...done.map(t => ({account_id: account, source: 'job4_wage', idempotency_key: t.taskId,
+      amount: t.result.money, created_at: t.finishedAt})));
+    return {earnedToday: jobEarnedToday(rows, account, at),
       minutesWorkedToday: done.filter(t => t.jobId === jobId).reduce((n, t) => n + t.result.verifiedMinutes, 0)};
   };
   function finish(account, body, ctx = {}) {
@@ -132,7 +142,7 @@ export const createSoloJobs4 = Object.freeze(({store, tables, plugins = [], poli
       if (!Array.isArray(normalized)) fail('bad_request', 400);
       const afkMs = Math.max(Number.isFinite(ctx.jobIdleMs) && ctx.jobIdleMs >= 0 ? ctx.jobIdleMs : 0, idleGapMs(normalized, elapsedS));
       const evaluation = host.evaluate({jobId: task.jobId, task: task.task, events: body.events, elapsedS, afkMs, ctx});
-      const h = history(state, task.jobId, at), accountAgeMs = ageMs(ctx, at);
+      const h = history(q, account, state, task.jobId, at), accountAgeMs = ageMs(ctx, at);
       const paid = settle(tables, {evaluation, rank: task.rank, jobId: task.jobId, modifiers: task.modifiers, ...h,
         accountAgeMs, afkMs, playedMinutesToday: task.playedMinutesAtStart, fromMs: task.acceptedAt, toMs: at,
         isMinor: isMinor(ctx.age), groupRealPlayers: 1});
@@ -152,7 +162,7 @@ export const createSoloJobs4 = Object.freeze(({store, tables, plugins = [], poli
   function state(account = 'solo', ctx = {}) {
     const data = load(store, account), at = clock();
     return freezeData({jobs: tables.jobs.rows.map(r => ({jobId: r.id, ...jobRankState(tables, {jobId: r.id, xp: data.xp[r.id] ?? 0})})),
-      tasks: data.tasks, earnedToday: history(data, null, at).earnedToday, dailyCap: dailyCap(tables.economy, ageMs(ctx, at)),
+      tasks: data.tasks, earnedToday: history(store, account, data, null, at).earnedToday, dailyCap: dailyCap(tables.economy, ageMs(ctx, at)),
       pendingWallet: store.get('v2.jobs4.pendingWallet') ?? 0});
   }
   return Object.freeze({store, offers, accept, finish, state});

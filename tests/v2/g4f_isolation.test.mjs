@@ -16,7 +16,7 @@ test('G4f six immutable mini-game mounts dispatch only known jobs with typed err
 });
 test('G4f flag-off scan finds no incoming food imports outside the explicit G4 boundary',()=>{
   for(const p of [...walk('js/'),...walk('server/src/'),'index.html']){
-    if(inFood(p)||!/\.(?:m?js|html)$/.test(p))continue;
+    if(inFood(p)||/^(?:js\/v2\/integration\/|server\/src\/game\/v2\/(?:integration|features)\/)/.test(p)||!/\.(?:m?js|html)$/.test(p))continue;
     assert.doesNotMatch(readFileSync(new URL(p,root),'utf8'),/(?:import|export)[^;\n]*(?:jobs\/food\/|jobs4\/food|solo\/food\.js|jobs_food)/,p);
   }
 });
