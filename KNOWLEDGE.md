@@ -12929,3 +12929,9 @@ Final suite2386/2268pass/15fail/102skip/1todo:11 tên trùng base,4assertion iso
 - R NO_CANDIDATE: attachment prior chỉ có README, thiếu index/source manifests/provenance J/P bắt buộc. Validator trả INTEGRATION_INCOMPLETE; không chứng nhận combined-input, không sửa/revert runtime của J/P và không mở candidate R. Hai marker J/P đều NO_CANDIDATE; P-y proof-only.
 - Đo mới local mouth độc lập: (-52.615391918,169.580874878), mouthS145.108116048; stopS133.809213257, stripe(-63.620920783,172.138919994), gap11.298902792m. Khoảng30.841865882m tới compound centre là metric khác. Một stripe4đỉnh/2tamgiác khớp c.stop; other75 và mọi stop khác giữ hash.
 - Test mouth mới đỏ đúng assertion trên BASE, giữ skip có lý do integration và CD12RC_REQUIRE_FIX=1 để chạy nguyên assertion; không nhận green repair. TODO140.21 của E3 và test passing other-stops giữ nguyên byte. Safe interval/predicate/probe/full/safety/CPU không được chứng nhận sau prerequisite FAIL. Xem docs/CD12Rc_REPORT.md và evidence cd12rc; không tự retry NO-GO.
+
+## XB4HFU (2026-11-07)
+
+- Warm theo đối tượng: `registerWarm({object})` nhân bản MESH THẬT (cá, NPC, cần câu) để biên dịch đúng biến thể shader có skinning/thuộc tính riêng; entry theo mô tả không đủ. Owned warm là best-effort (lỗi chỉ in `[XB4H owned warm]`, không làm `ready` reject).
+- Biên dịch tour: chuyển hướng đích sang `sceneTarget` khi compile; dùng `createWarmRandom`/`withWarmRandom` để warm tất định (RNG cây/mặt đất không lệch giữa các lần chạy).
+- Điểm nóng đêm: lớp lightgrid + đèn đầu xe bật cờ có thể cháy trắng trước Nhà hát trên GPU thật; ảnh SwiftShader của hộp KHÔNG bắt được — luôn chụp GPU thật cả bật/tắt cờ cùng góc máy.

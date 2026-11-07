@@ -172,3 +172,12 @@ js/daynight.js                  |  23 ++-
 Stat ở thời điểm trước commit docs; final_audit.json/patch_stat.txt giữ snapshot cuối gồm docs và KNOWLEDGE. Không sửa main, lib, assets, content, server, generated data, Activities/chess/fishing-kite contracts hoặc tệp cấu hình bị cấm.
 
 STATUS: PARTIAL: commit1–6 và bộ cài/hook đã nối, tests tập trung đạt; commit7 có checker và chứng cứ nhưng pixel identity/zero late/golden/resource/budget chưa đạt; commit8 tài liệu+báo cáo+KNOWLEDGE hoàn tất, release HOLD
+
+## XB4HFU (07/11/2026) — kết quả sau vòng follow-up
+
+Hộp hết giờ (codex exit 124 sau 5 giờ); nhánh gộp vào noibo ở dạng một phần, cờ `?gfx2` vẫn mặc định TẮT.
+
+- Làm xong: mở allowlist tích hợp cho 4 assertion (daynight, weatherfx, gfx/index, xb4_install); warm theo ĐỐI TƯỢNG (`registerWarm({object})` nhân bản mesh thật nên giữ skinning/thuộc tính riêng); chuyển hướng đích biên dịch cảnh (`sceneTarget`) cho biên dịch lúc tour; `createWarmRandom` để warm tất định. Biên dịch muộn của đồ sở hữu (cá, NPC) 4→0 trên T1, ownedLate=0 trên T3/T2M, 0 lỗi trang.
+- Số chương trình T1: 166→172 (gốc) xuống 108→112 (ứng viên); trần 98 → CHƯA đạt. Số calls/tris cũng chưa đạt.
+- Chưa làm / chưa chứng minh: nhận dạng cờ TẮT (compare_T1 programIdentity=false, chênh vài điểm ảnh gần sàn base-vs-base, chưa tìm nguyên nhân); đốm tối trên quảng trường (nhiệm vụ 5); điểm nóng đêm trước Nhà hát — ảnh GPU thật 21:00 bật cờ có khối sáng cháy trắng ở mép quảng trường cạnh đèn xe, tắt cờ không có (lightgrid.js); golden 18 ảnh và off_T2M mới chỉ nằm trong evidence; T3/T2M drive pass=false (nghi do ngân sách).
+- Việc còn lại xem `phaseD/jobs/XB4HFU-FOLLOWUP.md` (job XB4HFUFU).

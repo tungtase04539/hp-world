@@ -297,8 +297,7 @@ export function installXb4(options={}) {
   warmOwners.push(fish);registerOwned(fish.root,'activity');registerOwned(fish.rod,'activity');
   const groups=await hp.npc4?.warmupVariants({active:()=>true,sync:fn=>withWarmRandom(random,fn),frame:()=>Promise.resolve()})??[];
   for(const group of groups){warmOwners.push(group);registerOwned(group,'npc');}
- })();
- ownedReady.catch(error=>console.error('[XB4H owned warm]',error));
+ })().catch(error=>{console.error('[XB4H owned warm]',error);});
  const chunks=xb4Xb3Chunks(systems),library=options.library??hp.gfx?.materialLibrary;
  if(library)for(const entry of chunks)library.registerChunk(entry.slot,entry);
  const objects=[weatherFx?.lightning.object,weatherFx?.fog2Pass?.wisps?.object].filter(Boolean);for(const object of objects)scene.add(object);
