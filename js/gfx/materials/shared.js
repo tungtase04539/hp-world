@@ -13,12 +13,24 @@ export function loadMaterialInputs(){
   json('content/gfx/materials.json'),json('content/gfx/material_residency.json'),json('content/gfx/lm_materials.json'),json('content/gfx/textures.json',true)]);
   return {catalog,residency,mapping,texManifest};})();
 }
-export function landmarkRows(mapping,catalog){
+export function landmarkRows(mapping,catalog,texManifest){
  const tokens=createTokens(catalog),modules={},ids=new Set();
+ const files=new Set((texManifest?.files??[]).map(f=>f.path)),published=new Map((texManifest?.rows??[]).map(r=>[r.uid,r]));
+ const complete=row=>['albedo','nrao'].every(map=>['full','lite'].every(file=>files.has(published.get(row.uid)?.maps?.[map]?.[file])));
  for(const [name,module] of Object.entries(mapping.modules)){
   const selected={...mapping.rows,...module.rows},rows={};
   for(const [key,rule] of Object.entries(selected)){
-   const row=rule.family?tokens.variantForAge(rule.family,module.age.value):tokens.resolve(rule.row);
+   let row=rule.family?tokens.variantForAge(rule.family,module.age.value):tokens.resolve(rule.row);
+   // A provisional age is a default, not an authored surface requirement.
+   // Use approved art from the same family while its aged variant is absent.
+   // Match the pool/UV/tint contract and require both published tier twins;
+   // explicit rows and authored ages retain their original token fallback.
+   if(rule.family&&module.age.provisional&&texManifest&&!complete(row)){
+    const variants=catalog.materials.filter(r=>r.family===row.family).sort((a,b)=>a.variant.localeCompare(b.variant)),index=variants.indexOf(row);
+    const compatible=['tok','kind','renderClass','srcW','srcH','lite','hero','tileM','tiling','alphaMeaning','tint'];
+    row=variants.filter(r=>complete(r)&&compatible.every(k=>r[k]===row[k]))
+     .sort((a,b)=>Math.abs(variants.indexOf(a)-index)-Math.abs(variants.indexOf(b)-index))[0]??row;
+   }
    if(!row.tint||rule.mode!==2)throw Error('XB9 requires tint-enabled authored-metre rows: '+key);
    rows[key]=row;ids.add(row.uid);
   }
@@ -55,7 +67,7 @@ export function sharedMaterialLibrary(options={}){
    const {createTextureSystem}=await import('../textures.js');
    textures=createTextureSystem({renderer:options.renderer,profile,budget:{profiles:BUDGET,rules:catalog.render.texturePolicy},manifest:texManifest});ownsTextures=true;await textures.ready;
   }
-  const rows=options.rows??(inputs.mapping?landmarkRows(inputs.mapping,catalog).ids:[]);
+  const rows=options.rows??(inputs.mapping?landmarkRows(inputs.mapping,catalog,texManifest).ids:[]);
   const capacityPlan=landmarkCapacities({profile,catalog,residency,rows,caps:textures?.info().caps??{}});
   const wetUniform=options.wetUniform??(await import(new URL('../../weather.js',import.meta.url).href)).WEATHER_WET_U;
   const registerWarm=options.registerWarm??(await import(new URL('../warmup.js',import.meta.url).href)).registerWarm;

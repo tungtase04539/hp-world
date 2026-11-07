@@ -34,8 +34,12 @@ export function createMaterialLibrary({renderer,profile,catalog,residency,capaci
   const aniso=Math.min(policy.runtime.anisotropy[profile],renderer?.capabilities?.getMaxAnisotropy?.()??policy.runtime.anisotropy[profile]);
   pair.color=createPool({key:pair.key,capacity,profile,renderer,w:pair.w,h:pair.h,levels:pair.levels,target:predictFormat(pair.sourceKind,caps),mapKind:pair.mapKind,fallback,flatSlots,withTable:pair.mapKind!=='mask',anisotropy:aniso,releaseCpuAfterUpload:true});
   if(pair.nrao)pair.normal=createPool({key:pair.nraoKey,capacity,profile,renderer,w:pair.w,h:pair.h,levels:pair.levels,target:predictFormat('nrao',caps),mapKind:'nrao',fallback,withTable:false,anisotropy:aniso,releaseCpuAfterUpload:true});
+  // Raw masks have no noTex branch. Their reserved token storage uses the
+  // same slot indices; active leases must choose a single array per pool.
+  if(pair.mapKind==='mask'&&!fallback&&pair.tokenRows.size)pair.tokenMask=createPool({key:pair.key,capacity,profile,renderer,mapKind:'mask',fallback:true,withTable:false,anisotropy:aniso,releaseCpuAfterUpload:true});
   if(flatSlots)for(const [i,row]of Object.values(flatRows).entries())pair.color.setParams(capacity+i,tokens.layerParams(row,profile));
   renderer?.initTexture?.(pair.color.texture);if(pair.normal)renderer?.initTexture?.(pair.normal.texture);
+  if(pair.tokenMask)renderer?.initTexture?.(pair.tokenMask.texture);
  }
  function tokenFill(pair,row,layer){
   const params=tokens.layerParams(row,profile),t=tokens.token(row.tok),rgba=row.kind==='mask'?[0,0,0,255]:[...t.albedo_srgb.typ.map(c=>Math.round(c*255)),row.alphaMeaning==='metalMask'?Math.round(params.metal*255):255];
@@ -46,8 +50,11 @@ export function createMaterialLibrary({renderer,profile,catalog,residency,capaci
   pair.fallback=true;console.warn('XB3: '+pair.key+' '+reason+'; using token colours');
   for(let i=uploads.length-1;i>=0;i--)if(uploads[i].pair===pair)uploads.splice(i,1);
   // Keep slot/refcount/LRU and table identities; only the array storage changes.
+  // Pool-wide residency mismatch restores the original all-token path.
   pair.color.useTokens();pair.normal?.useTokens();
-  pair.color.slots.forEach((slot,layer)=>{if(slot.id!==null)tokenFill(pair,rowOf(slot.id),layer);});
+  pair.tokenMask?.dispose();pair.tokenMask=null;
+  pair.tokenRows.clear();
+  pair.color.slots.forEach((slot,layer)=>{if(slot.id!==null){const row=rowOf(slot.id);if(pair.color.table)pair.color.setParams(layer,tokens.layerParams(row,profile));tokenFill(pair,row,layer);}});
   for(const material of materials.values())if(material.userData.gfx?.poolKey===pair.key){const u=material.userData.gfx.uniforms;u.gfxAlbedo.value=pair.color.texture;u.gfxNrao.value=pair.normal?.texture??null;}
  }
  function residencyMismatch(error){return /^(?:Residency source (?:mip|size) mismatch:|KTX2 (?:missing selected mip:|selected size mismatch ))/.test(error?.message??'');}
@@ -60,7 +67,14 @@ export function createMaterialLibrary({renderer,profile,catalog,residency,capaci
   for(const row of all){const plan=poolPlan(row,profile,catalog,extraMipSkip);let pair=pairs.get(plan.key);if(!pair){pair={...plan,rows:[],resident:[],loading:new Map(),color:null,normal:null};pairs.set(plan.key,pair);}pair.rows.push(row);rowPairs.set(row.uid,pair);}
   if(![...pairs.values()].some(p=>p.mapKind==='albedo'||p.mapKind==='albedoA'))pairs.set('albedo:4x4',{key:'albedo:4x4',mapKind:'albedo',sourceKind:'albedo',w:4,h:4,levels:1,file:'lite',nrao:profile!=='T0',nraoKey:'nrao:albedo:4x4',rows:[],resident:[],loading:new Map()});
   for(const pair of pairs.values()){
-   pair.fallback=!texManifest||pair.rows.some(r=>{const m=manifestRows.get(r.uid);return !m||[pair.mapKind==='mask'?'mask':'albedo',...(pair.nrao&&r.kind!=='card'?['nrao']:[])].some(k=>!m.maps?.[k]?.[pair.file]||!published.has(m.maps[k][pair.file]));});
+   pair.publishedRows=new Set(pair.rows.filter(r=>{
+    const m=manifestRows.get(r.uid);
+    return !!m&&![pair.mapKind==='mask'?'mask':'albedo',...(pair.nrao&&r.kind!=='card'?['nrao']:[])].some(k=>!m.maps?.[k]?.[pair.file]||!published.has(m.maps[k][pair.file]));
+   }).map(r=>r.uid));
+   // The pool is token-backed only when no row in it can use the published
+   // manifest. A missing row keeps its own layer in token/noTex mode below.
+   pair.fallback=!texManifest||pair.publishedRows.size===0;
+   pair.tokenRows=new Set(pair.fallback?[]:pair.rows.filter(r=>!pair.publishedRows.has(r.uid)).map(r=>r.uid));
    pair.manifestRows=manifestRows;if(pair.mapKind!=='mask'&&capacityFor(pair)>0)initializePair(pair);
   }
   flatPair=[...pairs.values()].find(p=>['albedo','albedoA'].includes(p.mapKind)&&p.color);
@@ -81,14 +95,23 @@ export function createMaterialLibrary({renderer,profile,catalog,residency,capaci
   try{
    // Reserve the whole lease before starting I/O: overflow rolls back every reference.
    if(!Array.isArray(ids))throw Error('acquire requires an id array');
+   const maskRoutes=new Map();
+   for(const pair of pairs.values())if(pair.tokenMask&&!pair.fallback)for(const slot of pair.color.slots)if(slot.refs)maskRoutes.set(pair,pair.tokenRows.has(slot.id));
    for(const id of ids){const row=rowOf(id);if(row.noTex){entries.push({uid:row.uid,...place(row.uid),flat:true});continue;}
-    const pair=rowPairs.get(row.uid);if(!pair)throw Error('Material unavailable '+profile+':'+row.uid);initializePair(pair);const layer=pair.color.acquire(row.uid),entry={uid:row.uid,poolKey:pair.key,layer,kind:place(row.uid).kind,normal:false};entries.push(entry);if(pair.normal){pair.normal.acquire(row.uid,layer);entry.normal=true;}
+    const pair=rowPairs.get(row.uid);if(!pair)throw Error('Material unavailable '+profile+':'+row.uid);
+    if(pair.mapKind==='mask'&&!pair.fallback){const route=pair.tokenRows.has(row.uid);if(maskRoutes.has(pair)&&maskRoutes.get(pair)!==route)throw Error('Mask leases must use one acquired array: '+pair.key);maskRoutes.set(pair,route);}
+    initializePair(pair);const layer=pair.color.acquire(row.uid),entry={uid:row.uid,poolKey:pair.key,layer,kind:place(row.uid).kind,normal:false};entries.push(entry);if(pair.normal){pair.normal.acquire(row.uid,layer);entry.normal=true;}
    }
    for(const e of entries){if(e.flat)continue;const pair=pairs.get(e.poolKey),row=rowOf(e.uid);if(pair.resident[e.layer]===e.uid)continue;
     if(!pair.loading.has(e.uid)){
      const pending=(async()=>{
-      const params=tokens.layerParams(row,profile);if(pair.color.table)pair.color.setParams(e.layer,params);
+      const params=tokens.layerParams(row,profile),tokenRow=pair.tokenRows?.has(e.uid);
+      // Table-only tokens use the existing noTex shader branch, with no array
+      // writes. Alpha is not sampled, so metalness comes from the token too.
+      if(tokenRow){params.noTex=2;params.metalMask=false;}
+      if(pair.color.table)pair.color.setParams(e.layer,params);
       if(pair.fallback)tokenFill(pair,row,e.layer);
+      else if(tokenRow){if(pair.tokenMask)tokenFill({color:pair.tokenMask},row,e.layer);}
       else{
        const manifestRow=pair.manifestRows.get(e.uid);let src,nrao;
        try{
@@ -118,7 +141,21 @@ export function createMaterialLibrary({renderer,profile,catalog,residency,capaci
  function tick(n=catalog.render.uploadSlice[profile]){open();if(!Number.isInteger(n)||n<0)throw Error('Upload slice must be a non-negative integer');let done=0;while(uploads.length&&done<n){const {pair:p,normal}=uploads[0];p.color.tick(1);if(normal)p.normal.tick(1);uploads.shift();done++;}return done;}
  function material(poolKey,kind='opaque',opts={}){open();const pair=pairs.get(poolKey);if(!pair||!pair.color||pair.mapKind==='mask')throw Error('Unknown/unready material pool '+poolKey);if((pair.mapKind==='decal')!==(kind==='decal'))throw Error('Pool/program mismatch '+poolKey+':'+kind);
   const state=fixedState(kind,profile,msaa,catalog.render);assertOptions(opts,state);const key=poolKey+'/'+kind;
-  if(!materials.has(key))materials.set(key,createCityMaterial({kind,profile,msaa,render:catalog.render,pool:pair.color,nrao:pair.normal,wetUniform,chunks}));const m=materials.get(key);if(opts.name)m.name=opts.name;return m;
+  if(!materials.has(key)){
+   const m=createCityMaterial({kind,profile,msaa,render:catalog.render,pool:pair.color,nrao:pair.normal,wetUniform,chunks});
+   // All programs of this manifest-backed library use the same shader. noTex=2
+   // keeps worker/setInstance/batch ratio tints intact; flat slots keep noTex=1
+   // and their absolute paint. No new uniform or program key is introduced.
+   if(texManifest){const compile=m.onBeforeCompile;m.onBeforeCompile=function(shader,...args){
+    compile.call(this,shader,...args);
+    const anchor='#include <fog_vertex>';
+    if(!shader.vertexShader.includes(anchor))throw Error('Missing three chunk '+anchor);
+    // The table and batching feed are ready after worldpos_vertex. Convert
+    // before the existing vertex_end extensions, using a checked Three anchor.
+    shader.vertexShader=shader.vertexShader.replace(anchor,'if(vGfx3.w>1.5)vGfxTint*=max(vGfx5.rgb,vec3(0.000001));\n'+anchor);
+   };}
+   materials.set(key,m);
+  }const m=materials.get(key);if(opts.name)m.name=opts.name;return m;
  }
  function prepare(target){open();const g=target.geometry??target;if(!g?.isBufferGeometry)throw Error('prepare requires BufferGeometry or mesh');if(target.instanceColor||target._colorsTexture)throw Error('instanceColor/batchingColor is forbidden');if(target.isSkinnedMesh||Object.values(g.morphAttributes).some(a=>a.length))throw Error('XB3 morph/skin is forbidden');
   const instanced=!!target.isInstancedMesh,count=instanced?target.instanceMatrix.count:g.getAttribute('position')?.count;if(!count)throw Error('prepare requires positions');
@@ -177,10 +214,13 @@ export function createMaterialLibrary({renderer,profile,catalog,residency,capaci
   }finally{scene.remove(group);for(const {object,g}of warmObjects.splice(0)){object.dispose?.();g.dispose();}}
   return programKeys();
  }
- function stats(){const pools=[...pairs.values()].flatMap(p=>[p.color,p.normal].filter(Boolean).map(x=>x.bytes())),batchParamBytes=[...batchTables.values()].reduce((s,b)=>s+b.extraBytes,0),allocated=pools.reduce((s,p)=>s+p.allocated,0)+batchParamBytes,limit=budget.gfx2TexMiB*1048576;return {profile,pools,batchParamBytes,batchTables:[...batchTables.values()].map(({width,height,capacity,extraBytes})=>({width,height,capacity,extraBytes})),allocated,MiB:allocated/1048576,limit,fits:allocated<=limit,cpuBytes:pools.reduce((s,p)=>s+p.cpuBytes,0),cpuTableBytes:pools.reduce((s,p)=>s+p.cpuTableBytes,0),cpuPendingBytes:pools.reduce((s,p)=>s+p.cpuPendingBytes,0),cpuRetainedBytes:pools.reduce((s,p)=>s+p.cpuRetainedBytes,0)+batchParamBytes,hudGap:pools.reduce((s,p)=>s+p.hudGap,0),pendingUploads:uploads.length};}
+ function poolBytes(pair,pool){
+  const bytes=pool.bytes();if(pool===pair.color&&pair.tokenMask){const token=pair.tokenMask.bytes();bytes.tokenMaskBytes=token.allocated;for(const key of ['textureBytes','allocated','cpuBytes','cpuRetainedBytes','hudBytes','hudGap'])bytes[key]+=token[key];}return bytes;
+ }
+ function stats(){const pools=[...pairs.values()].flatMap(p=>[p.color,p.normal].filter(Boolean).map(x=>poolBytes(p,x))),batchParamBytes=[...batchTables.values()].reduce((s,b)=>s+b.extraBytes,0),allocated=pools.reduce((s,p)=>s+p.allocated,0)+batchParamBytes,limit=budget.gfx2TexMiB*1048576;return {profile,pools,batchParamBytes,batchTables:[...batchTables.values()].map(({width,height,capacity,extraBytes})=>({width,height,capacity,extraBytes})),allocated,MiB:allocated/1048576,limit,fits:allocated<=limit,cpuBytes:pools.reduce((s,p)=>s+p.cpuBytes,0),cpuTableBytes:pools.reduce((s,p)=>s+p.cpuTableBytes,0),cpuPendingBytes:pools.reduce((s,p)=>s+p.cpuPendingBytes,0),cpuRetainedBytes:pools.reduce((s,p)=>s+p.cpuRetainedBytes,0)+batchParamBytes,hudGap:pools.reduce((s,p)=>s+p.hudGap,0),pendingUploads:uploads.length};}
  function info(){return {profile,caps:{...caps},extraMipSkip:residencySet()?.extraMipSkip??0,warmed,pools:[...pairs.values()].map(p=>({key:p.key,capacity:p.color?.capacity??capacityFor(p),target:p.color?.target.name??predictFormat(p.sourceKind,caps).name,nrao:p.nrao,allocated:!!p.color,fallback:!!p.fallback,uploadPath:p.color?.bytes().uploadPath??null})),fallbackPools:[...pairs.values()].filter(p=>p.fallback).map(p=>p.key),programKeys:programKeys()};}
  function registerChunk(slot,def){chunks.register(slot,def);for(const m of materials.values())m.needsUpdate=true;}
- function maskArray(){open();return [...pairs.values()].filter(p=>p.mapKind==='mask'&&capacityFor(p)>0).map(p=>{initializePair(p);return {poolKey:p.key,texture:p.color.texture};});}
- const library={ready,profile,catalog,place,acquire,release,tick,material,prepare,setInstance,batchParams,registerChunk,programKeys,warm,stats,info,maskArray,wet:{uniform:wetUniform,set(w){if(!Number.isFinite(w))throw Error('Invalid wetness');wetUniform.value=Math.max(0,Math.min(1,w));}},decalBatch(kind,capacity){const mesh=createDecalBatch({library,tokens,kind,capacity,profile});if(mesh)decalMeshes.add(mesh);return mesh;},dispose(){if(disposed)return;disposed=true;for(const m of decalMeshes){m.geometry.dispose();m.dispose();}for(const p of pairs.values()){p.color?.dispose();p.normal?.dispose();}materials.forEach(m=>m.dispose());for(const b of batchTables.values())b.api.texture.dispose();batchTables.clear();if(ownsTextures)textureSystem.dispose();if(typeof window!=='undefined'&&window.__hp?.gfx?.mat===diagnostic)delete window.__hp.gfx.mat;}};
+ function maskArray(){open();return [...pairs.values()].filter(p=>p.mapKind==='mask'&&capacityFor(p)>0).map(p=>{initializePair(p);const useTokens=!p.fallback&&p.tokenMask&&p.color.slots.some(s=>s.refs&&p.tokenRows.has(s.id));return {poolKey:p.key,texture:useTokens?p.tokenMask.texture:p.color.texture};});}
+ const library={ready,profile,catalog,place,acquire,release,tick,material,prepare,setInstance,batchParams,registerChunk,programKeys,warm,stats,info,maskArray,wet:{uniform:wetUniform,set(w){if(!Number.isFinite(w))throw Error('Invalid wetness');wetUniform.value=Math.max(0,Math.min(1,w));}},decalBatch(kind,capacity){const mesh=createDecalBatch({library,tokens,kind,capacity,profile});if(mesh)decalMeshes.add(mesh);return mesh;},dispose(){if(disposed)return;disposed=true;for(const m of decalMeshes){m.geometry.dispose();m.dispose();}for(const p of pairs.values()){p.color?.dispose();p.normal?.dispose();p.tokenMask?.dispose();}materials.forEach(m=>m.dispose());for(const b of batchTables.values())b.api.texture.dispose();batchTables.clear();if(ownsTextures)textureSystem.dispose();if(typeof window!=='undefined'&&window.__hp?.gfx?.mat===diagnostic)delete window.__hp.gfx.mat;}};
  diagnostic={info,stats};if(typeof window!=='undefined'&&window.__hp?.gfx)window.__hp.gfx.mat=diagnostic;return library;
 }
