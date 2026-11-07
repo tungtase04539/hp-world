@@ -10,7 +10,7 @@
   "profiles": {
     "T0": {
       "desktop": {
-        "allocatedBytes": 3992960,
+        "allocatedBytes": 5943424,
         "capacityLimited": false,
         "caps": {
           "bptc": true,
@@ -30,18 +30,18 @@
         "overBytes": 0,
         "pools": [
           {
-            "allocatedBytes": 3504256,
-            "capacity": 40,
+            "allocatedBytes": 198208,
+            "capacity": 4,
             "capacityLimited": false,
-            "fallbackBytes": 2560,
+            "fallbackBytes": 256,
             "flatSlots": 2,
-            "h": 256,
-            "key": "albedo:256x256",
-            "layers": 32,
+            "h": 144,
+            "key": "albedo:256x144",
+            "layers": 2,
             "levels": 9,
-            "requestedCapacity": 40,
+            "requestedCapacity": 4,
             "table": true,
-            "tableBytes": 5376,
+            "tableBytes": 768,
             "target": {
               "block": [
                 4,
@@ -54,7 +54,65 @@
               "name": "BC7",
               "transcoder": 7
             },
-            "textureBytes": 3496320,
+            "textureBytes": 197184,
+            "w": 256,
+            "worstCountView": "block:-7,-4"
+          },
+          {
+            "allocatedBytes": 4555456,
+            "capacity": 52,
+            "capacityLimited": false,
+            "fallbackBytes": 3328,
+            "flatSlots": 2,
+            "h": 256,
+            "key": "albedo:256x256",
+            "layers": 39,
+            "levels": 9,
+            "requestedCapacity": 52,
+            "table": true,
+            "tableBytes": 6912,
+            "target": {
+              "block": [
+                4,
+                4,
+                16
+              ],
+              "bpp": 8,
+              "fallback": false,
+              "format": 36492,
+              "name": "BC7",
+              "transcoder": 7
+            },
+            "textureBytes": 4545216,
+            "w": 256,
+            "worstCountView": "block:-7,-4"
+          },
+          {
+            "allocatedBytes": 701056,
+            "capacity": 8,
+            "capacityLimited": false,
+            "fallbackBytes": 512,
+            "flatSlots": 2,
+            "h": 256,
+            "key": "albedoA:256x256",
+            "layers": 4,
+            "levels": 9,
+            "requestedCapacity": 8,
+            "table": true,
+            "tableBytes": 1280,
+            "target": {
+              "block": [
+                4,
+                4,
+                16
+              ],
+              "bpp": 8,
+              "fallback": false,
+              "format": 36492,
+              "name": "BC7",
+              "transcoder": 7
+            },
+            "textureBytes": 699264,
             "w": 256,
             "worstCountView": "block:-7,-4"
           },
@@ -141,13 +199,55 @@
             "tube_old"
           ],
           "id": "block:-1,-1",
-          "materials": 49,
+          "materials": 62,
           "pools": [
+            {
+              "flatSlots": 2,
+              "h": 144,
+              "key": "albedo:256x144",
+              "layers": 2,
+              "levels": 9,
+              "table": true,
+              "target": {
+                "block": [
+                  4,
+                  4,
+                  16
+                ],
+                "bpp": 8,
+                "fallback": false,
+                "format": 36492,
+                "name": "BC7",
+                "transcoder": 7
+              },
+              "w": 256
+            },
             {
               "flatSlots": 2,
               "h": 256,
               "key": "albedo:256x256",
-              "layers": 32,
+              "layers": 39,
+              "levels": 9,
+              "table": true,
+              "target": {
+                "block": [
+                  4,
+                  4,
+                  16
+                ],
+                "bpp": 8,
+                "fallback": false,
+                "format": 36492,
+                "name": "BC7",
+                "transcoder": 7
+              },
+              "w": 256
+            },
+            {
+              "flatSlots": 2,
+              "h": 256,
+              "key": "albedoA:256x256",
+              "layers": 4,
               "levels": 9,
               "table": true,
               "target": {
@@ -208,7 +308,20 @@
             }
           ],
           "rowUids": [
+            "XD2-F10-12/f10_roof_fibrocement",
             "XD2-F10-12/f10_roof_tile_fishscale",
+            "XD2-F10-12/f10_roof_ton_rusty",
+            "XD2-F10-12/f10_wall_ceramic_front",
+            "XD2-F10-12/f10_wall_render_raw",
+            "XD2-F10-12/f11_wall_alu_panel",
+            "XD2-F10-12/f11_wall_granite_grey",
+            "XD2-F10-12/f11_wall_paint_smooth",
+            "XD2-F10-12/f12_petrol_atlas_equipment",
+            "XD2-F10-12/f12_petrol_canopy_soffit",
+            "XD2-F10-12/f12_petrol_fascia_bands",
+            "XD2-F10-12/f12_site_brick_raw",
+            "XD2-F10-12/f12_site_concrete_formwork",
+            "XD2-F10-12/f12_temp_ton_patchwork",
             "XD2-f123/xd2_roof_flat_concrete",
             "XD5/insert_concrete_cover",
             "XD5/insert_drain_channel",
@@ -258,7 +371,7 @@
             "XD5/roof_clay_flat_b",
             "XD5/wall_terrazzo_wall"
           ],
-          "usedBytes": 3150000,
+          "usedBytes": 4210080,
           "x": -300,
           "z": -300
         },
@@ -266,13 +379,55 @@
           "buildings": 0,
           "families": [],
           "id": "cam_high_center",
-          "materials": 49,
+          "materials": 62,
           "pools": [
+            {
+              "flatSlots": 2,
+              "h": 144,
+              "key": "albedo:256x144",
+              "layers": 2,
+              "levels": 9,
+              "table": true,
+              "target": {
+                "block": [
+                  4,
+                  4,
+                  16
+                ],
+                "bpp": 8,
+                "fallback": false,
+                "format": 36492,
+                "name": "BC7",
+                "transcoder": 7
+              },
+              "w": 256
+            },
             {
               "flatSlots": 2,
               "h": 256,
               "key": "albedo:256x256",
-              "layers": 32,
+              "layers": 39,
+              "levels": 9,
+              "table": true,
+              "target": {
+                "block": [
+                  4,
+                  4,
+                  16
+                ],
+                "bpp": 8,
+                "fallback": false,
+                "format": 36492,
+                "name": "BC7",
+                "transcoder": 7
+              },
+              "w": 256
+            },
+            {
+              "flatSlots": 2,
+              "h": 256,
+              "key": "albedoA:256x256",
+              "layers": 4,
               "levels": 9,
               "table": true,
               "target": {
@@ -333,7 +488,20 @@
             }
           ],
           "rowUids": [
+            "XD2-F10-12/f10_roof_fibrocement",
             "XD2-F10-12/f10_roof_tile_fishscale",
+            "XD2-F10-12/f10_roof_ton_rusty",
+            "XD2-F10-12/f10_wall_ceramic_front",
+            "XD2-F10-12/f10_wall_render_raw",
+            "XD2-F10-12/f11_wall_alu_panel",
+            "XD2-F10-12/f11_wall_granite_grey",
+            "XD2-F10-12/f11_wall_paint_smooth",
+            "XD2-F10-12/f12_petrol_atlas_equipment",
+            "XD2-F10-12/f12_petrol_canopy_soffit",
+            "XD2-F10-12/f12_petrol_fascia_bands",
+            "XD2-F10-12/f12_site_brick_raw",
+            "XD2-F10-12/f12_site_concrete_formwork",
+            "XD2-F10-12/f12_temp_ton_patchwork",
             "XD2-f123/xd2_roof_flat_concrete",
             "XD5/insert_concrete_cover",
             "XD5/insert_drain_channel",
@@ -383,13 +551,13 @@
             "XD5/roof_clay_flat_b",
             "XD5/wall_terrazzo_wall"
           ],
-          "usedBytes": 3150000,
+          "usedBytes": 4210080,
           "x": -150,
           "z": 150
         }
       },
       "phone": {
-        "allocatedBytes": 2001216,
+        "allocatedBytes": 3328640,
         "capacityLimited": false,
         "caps": {
           "astc": true,
@@ -409,18 +577,18 @@
         "overBytes": 0,
         "pools": [
           {
-            "allocatedBytes": 1756096,
-            "capacity": 40,
+            "allocatedBytes": 99616,
+            "capacity": 4,
             "capacityLimited": false,
-            "fallbackBytes": 2560,
+            "fallbackBytes": 256,
             "flatSlots": 2,
-            "h": 256,
-            "key": "albedo:256x256",
-            "layers": 32,
+            "h": 144,
+            "key": "albedo:256x144",
+            "layers": 2,
             "levels": 9,
-            "requestedCapacity": 40,
+            "requestedCapacity": 4,
             "table": true,
-            "tableBytes": 5376,
+            "tableBytes": 768,
             "target": {
               "block": [
                 4,
@@ -433,7 +601,65 @@
               "name": "ETC2_RGB",
               "transcoder": 0
             },
-            "textureBytes": 1748160,
+            "textureBytes": 98592,
+            "w": 256,
+            "worstCountView": "block:-7,-4"
+          },
+          {
+            "allocatedBytes": 2282848,
+            "capacity": 52,
+            "capacityLimited": false,
+            "fallbackBytes": 3328,
+            "flatSlots": 2,
+            "h": 256,
+            "key": "albedo:256x256",
+            "layers": 39,
+            "levels": 9,
+            "requestedCapacity": 52,
+            "table": true,
+            "tableBytes": 6912,
+            "target": {
+              "block": [
+                4,
+                4,
+                8
+              ],
+              "bpp": 4,
+              "fallback": false,
+              "format": 37492,
+              "name": "ETC2_RGB",
+              "transcoder": 0
+            },
+            "textureBytes": 2272608,
+            "w": 256,
+            "worstCountView": "block:-7,-4"
+          },
+          {
+            "allocatedBytes": 701056,
+            "capacity": 8,
+            "capacityLimited": false,
+            "fallbackBytes": 512,
+            "flatSlots": 2,
+            "h": 256,
+            "key": "albedoA:256x256",
+            "layers": 4,
+            "levels": 9,
+            "requestedCapacity": 8,
+            "table": true,
+            "tableBytes": 1280,
+            "target": {
+              "block": [
+                4,
+                4,
+                16
+              ],
+              "bpp": 8,
+              "fallback": false,
+              "format": 37496,
+              "name": "ETC2_RGBA",
+              "transcoder": 1
+            },
+            "textureBytes": 699264,
             "w": 256,
             "worstCountView": "block:-7,-4"
           },
@@ -520,13 +746,13 @@
             "tube_old"
           ],
           "id": "block:-1,-1",
-          "materials": 49,
+          "materials": 62,
           "pools": [
             {
               "flatSlots": 2,
-              "h": 256,
-              "key": "albedo:256x256",
-              "layers": 32,
+              "h": 144,
+              "key": "albedo:256x144",
+              "layers": 2,
               "levels": 9,
               "table": true,
               "target": {
@@ -540,6 +766,48 @@
                 "format": 37492,
                 "name": "ETC2_RGB",
                 "transcoder": 0
+              },
+              "w": 256
+            },
+            {
+              "flatSlots": 2,
+              "h": 256,
+              "key": "albedo:256x256",
+              "layers": 39,
+              "levels": 9,
+              "table": true,
+              "target": {
+                "block": [
+                  4,
+                  4,
+                  8
+                ],
+                "bpp": 4,
+                "fallback": false,
+                "format": 37492,
+                "name": "ETC2_RGB",
+                "transcoder": 0
+              },
+              "w": 256
+            },
+            {
+              "flatSlots": 2,
+              "h": 256,
+              "key": "albedoA:256x256",
+              "layers": 4,
+              "levels": 9,
+              "table": true,
+              "target": {
+                "block": [
+                  4,
+                  4,
+                  16
+                ],
+                "bpp": 8,
+                "fallback": false,
+                "format": 37496,
+                "name": "ETC2_RGBA",
+                "transcoder": 1
               },
               "w": 256
             },
@@ -587,7 +855,20 @@
             }
           ],
           "rowUids": [
+            "XD2-F10-12/f10_roof_fibrocement",
             "XD2-F10-12/f10_roof_tile_fishscale",
+            "XD2-F10-12/f10_roof_ton_rusty",
+            "XD2-F10-12/f10_wall_ceramic_front",
+            "XD2-F10-12/f10_wall_render_raw",
+            "XD2-F10-12/f11_wall_alu_panel",
+            "XD2-F10-12/f11_wall_granite_grey",
+            "XD2-F10-12/f11_wall_paint_smooth",
+            "XD2-F10-12/f12_petrol_atlas_equipment",
+            "XD2-F10-12/f12_petrol_canopy_soffit",
+            "XD2-F10-12/f12_petrol_fascia_bands",
+            "XD2-F10-12/f12_site_brick_raw",
+            "XD2-F10-12/f12_site_concrete_formwork",
+            "XD2-F10-12/f12_temp_ton_patchwork",
             "XD2-f123/xd2_roof_flat_concrete",
             "XD5/insert_concrete_cover",
             "XD5/insert_drain_channel",
@@ -637,7 +918,7 @@
             "XD5/roof_clay_flat_b",
             "XD5/wall_terrazzo_wall"
           ],
-          "usedBytes": 1575000,
+          "usedBytes": 2279856,
           "x": -300,
           "z": -300
         },
@@ -645,13 +926,13 @@
           "buildings": 0,
           "families": [],
           "id": "cam_high_center",
-          "materials": 49,
+          "materials": 62,
           "pools": [
             {
               "flatSlots": 2,
-              "h": 256,
-              "key": "albedo:256x256",
-              "layers": 32,
+              "h": 144,
+              "key": "albedo:256x144",
+              "layers": 2,
               "levels": 9,
               "table": true,
               "target": {
@@ -665,6 +946,48 @@
                 "format": 37492,
                 "name": "ETC2_RGB",
                 "transcoder": 0
+              },
+              "w": 256
+            },
+            {
+              "flatSlots": 2,
+              "h": 256,
+              "key": "albedo:256x256",
+              "layers": 39,
+              "levels": 9,
+              "table": true,
+              "target": {
+                "block": [
+                  4,
+                  4,
+                  8
+                ],
+                "bpp": 4,
+                "fallback": false,
+                "format": 37492,
+                "name": "ETC2_RGB",
+                "transcoder": 0
+              },
+              "w": 256
+            },
+            {
+              "flatSlots": 2,
+              "h": 256,
+              "key": "albedoA:256x256",
+              "layers": 4,
+              "levels": 9,
+              "table": true,
+              "target": {
+                "block": [
+                  4,
+                  4,
+                  16
+                ],
+                "bpp": 8,
+                "fallback": false,
+                "format": 37496,
+                "name": "ETC2_RGBA",
+                "transcoder": 1
               },
               "w": 256
             },
@@ -712,7 +1035,20 @@
             }
           ],
           "rowUids": [
+            "XD2-F10-12/f10_roof_fibrocement",
             "XD2-F10-12/f10_roof_tile_fishscale",
+            "XD2-F10-12/f10_roof_ton_rusty",
+            "XD2-F10-12/f10_wall_ceramic_front",
+            "XD2-F10-12/f10_wall_render_raw",
+            "XD2-F10-12/f11_wall_alu_panel",
+            "XD2-F10-12/f11_wall_granite_grey",
+            "XD2-F10-12/f11_wall_paint_smooth",
+            "XD2-F10-12/f12_petrol_atlas_equipment",
+            "XD2-F10-12/f12_petrol_canopy_soffit",
+            "XD2-F10-12/f12_petrol_fascia_bands",
+            "XD2-F10-12/f12_site_brick_raw",
+            "XD2-F10-12/f12_site_concrete_formwork",
+            "XD2-F10-12/f12_temp_ton_patchwork",
             "XD2-f123/xd2_roof_flat_concrete",
             "XD5/insert_concrete_cover",
             "XD5/insert_drain_channel",
@@ -762,7 +1098,7 @@
             "XD5/roof_clay_flat_b",
             "XD5/wall_terrazzo_wall"
           ],
-          "usedBytes": 1575000,
+          "usedBytes": 2279856,
           "x": -150,
           "z": 150
         }
@@ -14870,8 +15206,12 @@
       "sha256": "dab51884000d922ad35c85300ebfc0d5e0501f1a06299ecb61f79a473f5851ff"
     },
     {
+      "file": "js/gfx/kits/card_roof.js",
+      "sha256": "e70cf781bd466bdf6bcddf09168f3d53fb9b37cc2f73facf6f3580595c9f97c9"
+    },
+    {
       "file": "js/gfx/kits/cards_data.js",
-      "sha256": "4767bf2de054e31fe18a7d6284c840e32ce3eb04f2538fda9cc7e037bcf5e544"
+      "sha256": "8c1994678cb8075f11cf99cdb4c40bc8aab22d1825d3a1d57335916f94031aed"
     },
     {
       "file": "js/gfx/kits/cards.js",
@@ -14895,7 +15235,7 @@
     },
     {
       "file": "js/gfx/kits/lod1.js",
-      "sha256": "27e344869491ab487a1217e5a09246c0d720a4df2e94c3cf8b7437dbb713329e"
+      "sha256": "7b4b03bbee505e99e4c7462be2835f516bcaf01f2d7e2fcac4b0f7bf915535be"
     },
     {
       "file": "js/gfx/kits/lod2.js",

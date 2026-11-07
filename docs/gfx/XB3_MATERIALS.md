@@ -215,7 +215,7 @@ The optional `--deferrals <file>` input (API: `deferrals`) defaults to none and 
 
 Regenerate `content/gfx/material_residency.json` in the same commit whenever catalogue rows, kit/variant/paint/shopfront JSON, `plan_core_data.js`, `cards_data.js`, or kit code that decides uids changes. Run typing and the commands above; the plan must cite the new source hashes and report `pass:true`. `--check` regenerates the recorded selection and quality option in a temporary directory, compares bytes, and exits 0 if current or 1 with a profile/caps allocation and changed-pool table if stale. Only a differing `XB1/types_core.json.gz` source SHA is tolerated (gzip container differences between platforms); both hashes are printed. Without `--types`, check creates fresh core typing in its temporary directory. It never overwrites the committed residency.
 
-The XB3RFU audit finds four newer kit sources: `--check` exits 1, while an external fresh `used/reduced` plan still passes all ten profile/caps. Far grows from 4 to 27 uids at T3/T2/T2M/T1 and to 5 at T0. The capacity table below describes the committed XB3R snapshot; current-source measurements and the host A/B recipe are in `docs/XB3RFU_REPORT.md`. X0eT2/E3c2 own regeneration of the committed JSON.
+XB3RFU recorded the earlier four-source drift and its external fresh plan. X0eT2F regenerated the committed `used`/`reduced` plan against the current kit sources; the capacity table below is the resulting current plan. The host A/B recipe remains in `docs/XB3RFU_REPORT.md`; X0eT2F owns this regeneration and E3c2 must use the current hashes.
 
 Residency defaults to `--selection used`. `kit_use.mjs` imports the actual LOD0/LOD1/LOD2 builders and indexes all kitted core plan records with default build options and paints. LOD0 unions closed and all authored shop states (currently open); LOD1/LOD2 contribute a profile-wide far uid union, including T0 roof leases. For each grid corner the tool counts the surrounding 4×4 cells (300 m each), plus one empty block. Since `R0 × 1.08 < 150 m`, both XB2c readings (disc plus a one-cell ring, or disc expanded by 300 m) fit the block at the nearest corner. Pool capacity is the maximum over **all** these blocks, so it bounds any culling centre. Each block also includes the unchanged XD5 street-ground union, all masks and the XB3 facade-decal reserve for its families. The 39 standard/d13 and golden views are checked separately against every reserved pool and recorded in `worstView` and `views_vs_capacity.json`; `worst` now describes a block and lists its counted `rowUids`. There is no `rowIds` key.
 
@@ -237,7 +237,7 @@ Open owner items: X0a compressed-array destination plus `sRGBColorSpace` in `con
 
 ## Measured capacity plan
 
-The generated `reduced`/`used` XB3R plan fits all ten combinations. Every entry uses headroom 1.25. Values are desktop / phone allocated layer capacities; zero means the pool is absent. Core far roof leases are included at every profile, including T0. Measured allocation, block/view winners and the family comparison are in `docs/XB3R_REPORT.md`.
+The current-source X0eT2F `reduced`/`used` plan fits all ten combinations. Every entry uses headroom 1.25. Values are desktop / phone allocated layer capacities; zero means the pool is absent. Core far roof leases are included at every profile, including T0. Current measured allocations and block/view winners are in `docs/X0eT2_REPORT.md`; the historical XB3R family comparison remains in `docs/XB3R_REPORT.md`.
 
 | Pool | T3 | T2 | T2M | T1 | T0 |
 |---|---|---|---|---|---|
@@ -245,12 +245,12 @@ The generated `reduced`/`used` XB3R plan fits all ten combinations. Every entry 
 | albedo:1024x576 | 4 / 4 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
 | albedo:128x128 | 0 / 0 | 0 / 0 | 0 / 0 | 24 / 24 | 0 / 0 |
 | albedo:128x72 | 0 / 0 | 0 / 0 | 0 / 0 | 4 / 4 | 0 / 0 |
-| albedo:256x144 | 0 / 0 | 0 / 0 | 4 / 4 | 0 / 0 | 0 / 0 |
-| albedo:256x256 | 0 / 0 | 0 / 0 | 60 / 60 | 68 / 68 | 40 / 40 |
+| albedo:256x144 | 0 / 0 | 0 / 0 | 4 / 4 | 0 / 0 | 4 / 4 |
+| albedo:256x256 | 0 / 0 | 0 / 0 | 64 / 64 | 72 / 72 | 52 / 52 |
 | albedo:512x288 | 4 / 4 | 4 / 4 | 4 / 4 | 0 / 0 | 0 / 0 |
-| albedo:512x512 | 60 / 60 | 88 / 88 | 28 / 28 | 0 / 0 | 0 / 0 |
+| albedo:512x512 | 64 / 64 | 88 / 88 | 28 / 28 | 0 / 0 | 0 / 0 |
 | albedoA:128x128 | 0 / 0 | 0 / 0 | 0 / 0 | 20 / 20 | 0 / 0 |
-| albedoA:256x256 | 0 / 0 | 0 / 0 | 20 / 20 | 0 / 0 | 0 / 0 |
+| albedoA:256x256 | 0 / 0 | 0 / 0 | 20 / 20 | 0 / 0 | 8 / 8 |
 | albedoA:512x512 | 20 / 20 | 20 / 20 | 0 / 0 | 0 / 0 | 0 / 0 |
 | decal:albedo:144x256 | 0 / 0 | 0 / 0 | 20 / 20 | 0 / 0 | 0 / 0 |
 | decal:albedo:288x512 | 20 / 20 | 20 / 20 | 0 / 0 | 0 / 0 | 0 / 0 |
@@ -272,9 +272,9 @@ The generated `reduced`/`used` XB3R plan fits all ten combinations. Every entry 
 | nrao:albedo:128x128 | 0 / 0 | 0 / 0 | 0 / 0 | 24 / 24 | 0 / 0 |
 | nrao:albedo:128x72 | 0 / 0 | 0 / 0 | 0 / 0 | 4 / 4 | 0 / 0 |
 | nrao:albedo:256x144 | 0 / 0 | 0 / 0 | 4 / 4 | 0 / 0 | 0 / 0 |
-| nrao:albedo:256x256 | 0 / 0 | 0 / 0 | 60 / 60 | 68 / 68 | 0 / 0 |
+| nrao:albedo:256x256 | 0 / 0 | 0 / 0 | 64 / 64 | 72 / 72 | 0 / 0 |
 | nrao:albedo:512x288 | 4 / 4 | 4 / 4 | 4 / 4 | 0 / 0 | 0 / 0 |
-| nrao:albedo:512x512 | 60 / 60 | 88 / 88 | 28 / 28 | 0 / 0 | 0 / 0 |
+| nrao:albedo:512x512 | 64 / 64 | 88 / 88 | 28 / 28 | 0 / 0 | 0 / 0 |
 | nrao:albedoA:128x128 | 0 / 0 | 0 / 0 | 0 / 0 | 20 / 20 | 0 / 0 |
 | nrao:albedoA:256x256 | 0 / 0 | 0 / 0 | 20 / 20 | 0 / 0 | 0 / 0 |
 | nrao:albedoA:512x512 | 20 / 20 | 20 / 20 | 0 / 0 | 0 / 0 | 0 / 0 |
