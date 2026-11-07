@@ -12,14 +12,24 @@
 // Quy tắc chọn: test được chọn nếu (a) chính nó đổi, (b) bao đóng phụ thuộc của nó chứa tệp đổi, (c) tên gốc
 // (stem) của tệp không-phải-test bị đổi nằm trong tên tệp test (js/npc4.js → tests/*npc4*).
 // Cạnh phụ thuộc: import/export-from tĩnh, import('…') (cả template `…${x}…` → khớp mẫu), require('…'), Worker,
-// new URL('…', import.meta.url), và chuỗi trỏ tới tệp có thật (tương đối tệp, rồi tương đối gốc repo; ghép
-// 'a/'+x+'.json' và path.join(root,'a','b.json')). Đọc tệp (readFileSync/fetch…) là cạnh "read" — dừng ở đích,
-// không lan qua import của đích; tệp có spawn/fork/Worker/import(biến) thì chuỗi trỏ tới mã là cạnh "run" (lan tiếp).
+// new URL('…', import.meta.url), và chuỗi trỏ tới tệp có thật (tương đối thư mục tệp, mọi thư mục tổ tiên, gốc repo,
+// và các "thư mục gốc" của chính tệp = phần tĩnh của chuỗi ghép kết thúc bằng lỗ: read=n=>…'content/v2/'+n …
+// read('so16/rows.json'); ghép 'a/'+x+'.json', path.join(root,'a','b.json'); tên không đuôi/dotfile như Dockerfile,
+// .env.example khi đúng là tệp có thật). Lỗ cuối 'dir/'+x khớp cả cây dir/** nếu tệp không có tên literal nào dưới dir.
+// Đọc tệp (readFileSync/fetch…) là cạnh "read" — dừng ở đích, không lan qua import của đích; tệp có
+// spawn/fork/Worker/import(biến) thì chuỗi trỏ tới mã là cạnh "run" (lan tiếp).
+// Tệp quét (readdir/opendir/glob; có isDirectory()/recursive:true = quét đệ quy; git ls-files|ls-tree|grep): thư mục
+// literal (kể cả tên trần 'js') → mọi tệp dưới nó; pathspec git ('*.css', 'tests') khớp như git; không có pathspec
+// tĩnh → mọi thay đổi. Test quét = cạnh "read"; tệp ngoài test quét ngoài thư mục của nó = cạnh "scan": chỉ kéo test
+// CHẠY tệp đó (spawn…), không kéo test chỉ import hàm của nó.
 // Nhóm root + tests/net chạy với --import ./tests/net/register.mjs: ở chế độ đó js/world.js, js/device.js được thay
-// bằng tests/net/stubs/* (giống tests/net/loader.mjs), nên đổi phần sau world.js không kéo theo các test này.
+// bằng tests/net/stubs/* (giống tests/net/loader.mjs), nên đổi phần sau world.js không kéo theo các test này. Test ở
+// thư mục khác tự nạp register (import('../net/register.mjs') hoặc --import … cho tiến trình con) có cả hai chế độ.
 // Chạy FULL khi: package*.json (gốc/server), tests/net/register.mjs|loader.mjs, .node-version/.nvmrc, chính tệp này,
 // helper/fixture dưới tests/ hoặc server/test/ được > 40 test dùng, hoặc > 50 % số test bị chọn, hoặc không xác định
 // được thay đổi (base không tồn tại…).
+// --run: concurrency như primer (root+net, v2, server = 1; pages/khác = mặc định của node); serialOnly (mặc định
+// + <root>/ci-serial.json) chạy riêng 1 lượt tuần tự sau các tệp khác.
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
@@ -51,8 +61,16 @@ const PLAIN_TOO_RE = /^tests\/(?:wave7[^/]*\.test\.mjs|mapdata_repro\.test\.mjs)
 const KW_BEFORE_EXPR = new Set(['return', 'typeof', 'instanceof', 'in', 'of', 'new', 'delete', 'void', 'throw', 'case', 'do', 'else', 'yield', 'await', 'export', 'default', 'extends', 'import']);
 const EXEC_RE = /\b(?:spawn|spawnSync|execFile|execFileSync|execSync|fork)\s*\(|\bnew\s+(?:Shared)?Worker\s*\(|\bimport\s*\(\s*(?![\s'"`)])/;
 const SCANDIR_RE = /\b(?:readdirSync|readdir|opendirSync|opendir|globSync|glob)\s*\(/;
+const RECUR_RE = /\.isDirectory\s*\(|\brecursive\s*:\s*true\b|\*\*\//;
+const DYNLOAD_RE = /\b(?:import|require)\s*\(\s*(?![\s'"`)])|\bnew\s+(?:Shared)?Worker\s*\(\s*(?![\s'"`)]|new\s+URL\s*\(\s*['"`])/;
+const GIT_SUB = new Set(['ls-files', 'ls-tree', 'grep']);
+const GIT_STR_RE = /(?:^|[\s;&|(])git\s+(?:-[Cc]\s+\S+\s+)*(ls-files|ls-tree|grep)\b([^;&|\n]*)/;
+const BARE_FILE_RE = /^(?:\.[\w-][\w.-]{0,62}|[\w-]+(?:\.[\w-]+)*\.[A-Za-z0-9]{7,16}|[A-Z][\w-]{3,40})$/; // .env.example, Dockerfile.dockerignore, Dockerfile
+const BARE_WORD_RE = /^[A-Za-z0-9_][\w.-]{0,63}$/; // tên thư mục trần trong tệp quét: walk('js')
+export const REGISTER = 'tests/net/register.mjs';
 const MAX_GLOB = 400;
-const MAX_DIR = 400;
+const MAX_TREE = 5000;
+const MAX_BASES = 8;
 
 export const isTest = (p) => TEST_RE.test(p) && TEST_ROOTS.some((r) => p.startsWith(r));
 const inTestTree = (p) => TEST_ROOTS.some((r) => p.startsWith(r));
@@ -202,6 +220,7 @@ class Ctx {
     this.fileSet = new Set(this.sorted);
     this.dirFiles = new Map();
     this.byBase = new Map();
+    this.globMemo = new Map();
     for (const f of this.sorted) {
       const slash = f.lastIndexOf('/');
       let d = slash < 0 ? '' : f.slice(0, slash);
@@ -210,21 +229,76 @@ class Ctx {
       if (!NO_PARSE_RE.test(f)) { const b = f.slice(slash + 1); let l = this.byBase.get(b); if (!l) this.byBase.set(b, l = []); l.push(f); }
     }
   }
-  glob(pat) { // pat: đường dẫn chuẩn hoá, '\0' = một đoạn bất kỳ (không chứa '/')
+  /** pat: đường dẫn chuẩn hoá, '\0' = một đoạn bất kỳ (không chứa '/'). deep: lỗ CUỐI ngay sau '/' ('dir/'+x) khớp
+   *  cả cây dir/** (x có thể là 'so16/rows.json'), tối đa MAX_GLOB tệp; nếu không, mẫu không đuôi khớp > 40 tệp → null. */
+  glob(pat, deep = false) {
     const k = pat.indexOf('\0');
     const cut = pat.lastIndexOf('/', k);
     if (cut <= 0) return null; // không có thư mục cố định → quá mơ hồ
+    if (!this.dirFiles.has(pat.slice(0, cut))) return []; // thư mục cố định không tồn tại (ứng viên tổ tiên/thư mục gốc)
+    const key = (deep ? 'D' : 'S') + pat;
+    if (this.globMemo.has(key)) return this.globMemo.get(key);
+    const r = this.globRaw(pat, k, cut, deep);
+    this.globMemo.set(key, r);
+    return r;
+  }
+  globRaw(pat, k, cut, deep) {
     const dir = pat.slice(0, cut + 1);
-    const tail = pat.slice(pat.lastIndexOf('\0') + 1);
+    const last = pat.lastIndexOf('\0');
+    const tail = pat.slice(last + 1);
     const hasExt = /\.[A-Za-z0-9]{1,6}$/.test(tail);
-    const re = new RegExp('^' + pat.split('\0').map(escRe).join('[^/]*') + '$');
+    const parts = pat.split('\0');
+    deep = deep && tail === '' && pat[last - 1] === '/';
+    let src = '^';
+    for (let i = 0; i < parts.length; i++) src += (i ? (deep && i === parts.length - 1 ? '.+' : '[^/]*') : '') + escRe(parts[i]);
+    const re = new RegExp(src + '$');
     const res = [];
-    for (let i = lowerBound(this.sorted, dir); i < this.sorted.length && this.sorted[i].startsWith(dir); i++) {
+    if (!deep && !pat.includes('/', k)) { // mọi lỗ nằm ở đoạn cuối → chỉ tệp trực tiếp trong dir
+      for (const f of this.dirFiles.get(pat.slice(0, cut)) || []) if (re.test(f)) { res.push(f); if (res.length > MAX_GLOB) return null; }
+    } else for (let i = lowerBound(this.sorted, dir); i < this.sorted.length && this.sorted[i].startsWith(dir); i++) {
       if (re.test(this.sorted[i])) { res.push(this.sorted[i]); if (res.length > MAX_GLOB) return null; }
     }
-    if (!hasExt && res.length > 40) return null;
+    if (!hasExt && !deep && res.length > 40) return null;
     return res;
   }
+  /** mọi tệp dưới thư mục d (đệ quy); null nếu > MAX_TREE */
+  under(d) {
+    if (!d) return null;
+    const pre = d + '/', res = [];
+    for (let i = lowerBound(this.sorted, pre); i < this.sorted.length && this.sorted[i].startsWith(pre); i++) { res.push(this.sorted[i]); if (res.length > MAX_TREE) return null; }
+    return res;
+  }
+  /** tệp khớp regex re, chỉ xét tệp bắt đầu bằng pre; null nếu > MAX_TREE */
+  match(re, pre = '') {
+    const res = [];
+    for (let i = pre ? lowerBound(this.sorted, pre) : 0; i < this.sorted.length && this.sorted[i].startsWith(pre); i++) {
+      if (re.test(this.sorted[i])) { res.push(this.sorted[i]); if (res.length > MAX_TREE) return null; }
+    }
+    return res;
+  }
+}
+
+/** Pathspec git (như git ls-files <spec>, cwd = base): '*.css' ('*' khớp cả '/'), 'tests' (thư mục → mọi tệp dưới
+ *  nó), tệp cụ thể. Trả [] nếu không khớp gì, null nếu là cả cây ('.', '') hoặc quá rộng. Bỏ qua :!loại-trừ. */
+export function pathspecFiles(ctx, spec, base = '') {
+  let s = spec;
+  if (s.startsWith(':')) {
+    if (/^:(?:!|\^|\([^)]*exclude)/.test(s)) return [];
+    if (/^:(?:\/|\([^)]*top)/.test(s)) base = '';
+    s = s.replace(/^:(?:\/|\([^)]*\))?/, '');
+  }
+  s = s.replace(/^(?:\.\/)+/, '').replace(/\/+$/, '');
+  if (s === '' || s === '.') return base ? ctx.under(base.replace(/\/+$/, '')) : null;
+  const full = P.normalize(base + s);
+  if (full.startsWith('../')) return [];
+  if (/[*?[]/.test(full)) {
+    const k = full.search(/[*?[]/);
+    const re = new RegExp('^' + full.split(/(\*+|\?|\[[^\]/]+\])/).map((t) => (/^\*+$/.test(t) ? '.*' : t === '?' ? '.' : /^\[[^\]/]+\]$/.test(t) ? t : escRe(t))).join('') + '$');
+    return ctx.match(re, full.slice(0, full.lastIndexOf('/', k) + 1));
+  }
+  if (ctx.fileSet.has(full)) return [full];
+  if (ctx.dirFiles.has(full)) return ctx.under(full);
+  return [];
 }
 
 const IMPORT_PRE_RE = /(?:\bfrom|\bimport|\bimport\s*\(|\brequire\s*\(|\b(?:Shared)?Worker\s*\()\s*$/;
@@ -251,40 +325,116 @@ function resolveImport(ctx, dir, spec) {
   return null;
 }
 
+/** Ứng viên [đường dẫn, thư mục gốc|null] cho chuỗi v: thư mục tệp, mọi tổ tiên, gốc repo, các thư mục gốc của tệp. */
+function candidates(dir, v, o) {
+  if (v.startsWith('/')) return [[resolveFrom('', v), null]];
+  const out = [[resolveFrom(dir, v), null]];
+  if (o.fileOnly) return out;
+  // tổ tiên chỉ cho chuỗi có thư mục tĩnh ở đầu ('ops/…', 'src/game/…'); '${x}.json' chỉ tương đối thư mục tệp
+  const k = v.indexOf('\0');
+  if (k < 0 || v.lastIndexOf('/', k) > 0) for (const a of o.anc) out.push([resolveFrom(a, v), null]);
+  out.push([resolveFrom('', v), null]);
+  for (const b of o.bases) out.push([resolveFrom(b, v), b]);
+  return out;
+}
+const ownDir = (o, c) => o.inTests || (o.dir && (c === o.dir || c.startsWith(o.dir + '/')));
+// Kết quả quét thư mục: .dir (đọc nội dung, trừ khi tệp import(biến) — nạp từng tệp quét được, như registry tính năng);
+// .scan nếu tệp ngoài test quét ngoài thư mục của nó.
+const asScan = (l, o, c) => { const r = l.slice(); r.dir = true; if (!ownDir(o, c)) r.scan = true; return r; };
+
+/** Thư mục c bị tệp quét đọc → tệp trực tiếp (quét thường) hoặc cả cây (quét đệ quy). Test, hoặc thư mục con của chính
+ *  tệp (server/src/db → migrations/): cạnh thường. Tệp ngoài test quét chỗ khác (công cụ quét js/): cạnh "scan". */
+function dirHit(ctx, c, o) {
+  if (!c || !o.scansDirs || !ctx.dirFiles.has(c)) return null;
+  const l = o.scansDirs === 2 ? ctx.under(c) : ctx.dirFiles.get(c);
+  if (!l || !l.length || l.length > MAX_TREE) return null;
+  return asScan(l, o, c);
+}
+
 function resolvePathish(ctx, dir, v, o) {
-  if (v.length < 2 || v.length > 300 || /[\n\r\t<>|"*]/.test(v) || /^[A-Za-z][A-Za-z0-9+.-]*:/.test(v)) return null;
+  if (v.length < 2 || v.length > 300 || /[\n\r\t<>|"]/.test(v) || /^[A-Za-z][A-Za-z0-9+.-]*:/.test(v)) return null;
   const q = v.search(/[?#]/);
   if (q >= 0) v = v.slice(0, q);
   if (!v || (!v.includes('/') && !PATHLIKE_RE.test(v))) return null;
+  const star = v.includes('*');
+  if (star && (!o.scansDirs || v.includes('\0'))) return null; // mẫu glob chỉ có nghĩa trong tệp quét (globSync('js/**/*.js'))
   const holes = v.includes('\0');
-  const cands = [];
-  if (v.startsWith('/')) cands.push(resolveFrom('', v));
-  else { cands.push(resolveFrom(dir, v)); if (!o.fileOnly) cands.push(resolveFrom('', v)); }
-  for (const c of cands) {
+  // khớp cả cây chỉ cho 'thư mục/có/tên/' + x: đúng 1 lỗ, ở cuối, phần tĩnh có tên thư mục thật (không './'+x, `${a}//${b}`)
+  const deepLit = holes && v.indexOf('\0') === v.length - 1 && v[v.length - 2] === '/' && /[^./]/.test(v.slice(0, -1));
+  for (const [c, base] of candidates(dir, v, o)) {
     if (c == null || c === '') continue;
-    if (holes) { const g = ctx.glob(c); if (g && g.length) return g; continue; }
-    if (ctx.fileSet.has(c)) return [c];
-    // Thư mục bị quét (readdir…) → mọi tệp trực tiếp trong đó. Với tệp ngoài tests/: chỉ thư mục con của chính nó
-    // (server/src/db → migrations/); công cụ quét cả cây (ci_brand_grep → js/) thường chỉ ở chế độ CLI, test chỉ gọi hàm.
-    if (o.scansDirs && v.includes('/') && ctx.dirFiles.has(c) && (o.inTests || (o.dir && (c === o.dir || c.startsWith(o.dir + '/'))))) {
-      const l = ctx.dirFiles.get(c);
-      if (l.length && l.length <= MAX_DIR) return l;
+    if (star) {
+      const k = c.indexOf('*');
+      const l = ctx.match(globToRe(c), c.slice(0, c.lastIndexOf('/', k) + 1));
+      if (l && l.length) return asScan(l, o, c.slice(0, Math.max(0, c.lastIndexOf('/', k))));
+      continue;
     }
+    if (holes) { const g = ctx.glob(c, deepLit && o.deepOK(c)); if (g && g.length) { if (base) o.baseHit.add(base); return g; } continue; }
+    if (ctx.fileSet.has(c)) { if (base) o.baseHit.add(base); return [c]; }
+    if (v.includes('/')) { const l = dirHit(ctx, c, o); if (l) return l; }
   }
-  if (!holes && !v.includes('/') && o.inTests) { // 'npc4.js' trong mảng tên tệp của test → khớp theo tên tệp (≤ 3 nơi)
+  if (!holes && !star && !v.includes('/') && o.inTests) { // 'npc4.js' trong mảng tên tệp của test → khớp theo tên tệp (≤ 3 nơi)
     const l = ctx.byBase.get(v);
     if (l && l.length <= 3) return l;
   }
   return null;
 }
 
+/** Tên trần không có '/': kind 1 = tên tệp không đuôi/dotfile (Dockerfile, .env.example) — tệp có thật ở thư mục tệp,
+ *  tổ tiên, gốc hoặc thư mục gốc của tệp; kind 2 = tên thư mục trong tệp quét (walk('js')) — chỉ thư mục tệp và gốc. */
+function resolveBare(ctx, dir, v, kind, o) {
+  for (const [c, base] of candidates(dir, v, o)) {
+    if (!c) continue;
+    if (kind === 1 && ctx.fileSet.has(c)) { if (base) o.baseHit.add(base); return [c]; }
+    if (o.scansDirs && !base && (c === v || c === (dir ? dir + '/' + v : v))) { const l = dirHit(ctx, c, o); if (l) return l; }
+  }
+  return null;
+}
+
+/** Thư mục gốc của tệp: phần tĩnh (tới '/' cuối) trước lỗ đầu tiên của mỗi chuỗi ghép/template/join có lỗ —
+ *  'content/v2/'+name, `content/v2/${n}`, path.join(SERVER,'ops',f) — nếu là thư mục có thật. */
+function basesOf(ctx, dir, anc, ex) {
+  const out = new Set();
+  const add = (v, fileOnly) => {
+    const k = v.indexOf('\0');
+    if (k < 0 || out.size >= MAX_BASES) return;
+    const p = v.slice(0, v.lastIndexOf('/', k) + 1);
+    if (!p || p === '/' || /[*\s]/.test(p)) return;
+    const cs = p.startsWith('/') ? [resolveFrom('', p)] : fileOnly ? [resolveFrom(dir, p)] : [resolveFrom(dir, p), ...anc.map((a) => resolveFrom(a, p)), resolveFrom('', p)];
+    for (const c of cs) if (c && ctx.dirFiles.has(c)) { out.add(c); break; } // c === '' (gốc) đã là ứng viên sẵn
+  };
+  for (const [v, meta] of ex.u) add(v, !!meta);
+  for (const [v] of ex.c) add(v, false);
+  for (const [v] of ex.s) add(v, false); // template thường: readFileSync(`content/v2/${n}`)
+  return [...out];
+}
+const ancestorsOf = (dir) => { const out = []; for (let d = dir; d;) { const s = d.lastIndexOf('/'); d = s < 0 ? '' : d.slice(0, s); if (d) out.push(d); } return out; };
+
 /** Phần chỉ phụ thuộc nội dung tệp (cache được):
  *  i: [[spec, q]] import/require/Worker · u: [[v, meta, run]] new URL · c: [[chuỗi ghép, [thành phần], dyn]] · s: [[chuỗi đơn, dyn]]
- *  x: tệp có spawn/fork/Worker/import(biến) · d: tệp có quét thư mục (readdir…) */
+ *  b: [[tên trần, kind]] (xem resolveBare) · g: [[lệnh git, [đối số literal]]] git ls-files|ls-tree|grep
+ *  x: tệp có spawn/fork/Worker/import(biến) · d: quét thư mục (1 = readdir…, 2 = đệ quy) · r: nhắc net/register.mjs */
 export function extract(src) {
   const lits = scanLiterals(src);
-  const ex = { i: [], u: [], c: [], s: [], x: EXEC_RE.test(src) ? 1 : 0, d: SCANDIR_RE.test(src) ? 1 : 0 };
+  const ex = { i: [], u: [], c: [], s: [], b: [], g: [], x: EXEC_RE.test(src) ? 1 : 0, d: SCANDIR_RE.test(src) ? (RECUR_RE.test(src) ? 2 : 1) : 0, r: 0, y: DYNLOAD_RE.test(src) ? 1 : 0 };
   const used = new Uint8Array(lits.length);
+  // 0) git ls-files|ls-tree|grep: execFileSync('git', [..., 'ls-files', '*.css']) hoặc chuỗi lệnh 'git ls-files -- tests'
+  for (let i = 0; i < lits.length; i++) {
+    const L = lits[i];
+    if (L.v.includes('net/register.mjs')) ex.r = 1;
+    if (GIT_SUB.has(L.v)) {
+      if (!/['"`]git['"`]\s*,\s*\[[^\]]*$/.test(src.slice(Math.max(0, L.s - 160), L.s))) continue;
+      const args = [];
+      for (let j = i + 1, prev = L; j < lits.length; prev = lits[j], j++) {
+        if (/[\])]/.test(src.slice(prev.e, lits[j].s))) break; // hết mảng đối số
+        args.push(lits[j].v);
+      }
+      ex.g.push([L.v, args]);
+    } else if (L.v.includes('git') && L.v.length < 400) {
+      const m = GIT_STR_RE.exec(L.v);
+      if (m) ex.g.push([m[1], m[2].split(/\s+/).filter(Boolean).map((t) => t.replace(/^['"]|['"]$/g, ''))]);
+    }
+  }
   // 1) import tĩnh/động, require, Worker, new URL
   for (let i = 0; i < lits.length; i++) {
     const L = lits[i];
@@ -296,6 +446,7 @@ export function extract(src) {
       const k = L.v.search(/[?#]/);
       ex.i.push([k >= 0 ? L.v.slice(0, k) : L.v, k >= 0 ? 1 : 0]);
     } else if (NEWURL_PRE_RE.test(pre)) {
+      if (nextChar(src, L.e) === '+') continue; // new URL('../content/v2/' + name, …): để bước 2 dựng chuỗi ghép có lỗ
       used[i] = 1;
       if (pathish(L.v)) ex.u.push([L.v, /^\s*,\s*import\.meta\.url\b/.test(src.slice(L.e, L.e + 40)) ? 1 : 0, RUNURL_PRE_RE.test(src.slice(Math.max(0, L.s - 96), L.s)) ? 1 : 0]);
     }
@@ -330,14 +481,22 @@ export function extract(src) {
     }
     i = j + 1;
   }
-  // 3) chuỗi đơn có dạng đường dẫn
-  const ss = new Map();
+  // 3) chuỗi đơn có dạng đường dẫn; tên trần (Dockerfile, .env.example; tên thư mục nếu tệp quét)
+  const ss = new Map(), bb = new Map();
+  const scanner = ex.d || ex.g.length;
   for (let i = 0; i < lits.length; i++) {
-    if (used[i] || lits[i].v.length < 3 || !pathish(lits[i].v)) continue;
-    const dyn = DYN_PRE_RE.test(src.slice(Math.max(0, lits[i].s - 160), lits[i].s)) ? 1 : 0;
-    ss.set(lits[i].v, (ss.get(lits[i].v) || 0) | dyn);
+    const v = lits[i].v;
+    if (used[i] || v.length < 2) continue;
+    if (v.length >= 3 && pathish(v)) {
+      const dyn = DYN_PRE_RE.test(src.slice(Math.max(0, lits[i].s - 160), lits[i].s)) ? 1 : 0;
+      ss.set(v, (ss.get(v) || 0) | dyn);
+    } else if (!v.includes('/') && !bb.has(v)) {
+      if (BARE_FILE_RE.test(v)) bb.set(v, 1);
+      else if (scanner && BARE_WORD_RE.test(v)) bb.set(v, 2);
+    }
   }
   ex.s = [...ss];
+  ex.b = [...bb];
   // 4) mã nhúng trong chuỗi (node -e / --input-type=module / vm): import('./js/x.js') bên trong một template
   const emb = new Set();
   for (const L of lits) {
@@ -349,39 +508,90 @@ export function extract(src) {
 }
 const EMBED_RE = /(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+|\brequire\s*\(\s*)(['"`])([^'"`\n\0]+)\1/g;
 
-/** Phân giải phần trích của tệp f trên cây tệp hiện tại → [{t, k:'import'|'read'|'run', q}] */
+/** Phân giải phần trích của tệp f trên cây tệp hiện tại → [{t, k:'import'|'read'|'run'|'scan', q}].
+ *  Mảng trả về có thể mang .any = 'read'|'scan' (tệp quét cả repo: mọi thay đổi) và .reg (tệp tự nạp register.mjs). */
 export function resolveFile(ctx, f, ex) {
   const slash = f.lastIndexOf('/');
   const dir = slash < 0 ? '' : f.slice(0, slash);
-  const o = { scansDirs: !!ex.d, inTests: inTestTree(f), fileOnly: false, dir };
+  const inTests = inTestTree(f);
+  const anc = ancestorsOf(dir);
+  const baseHit = new Set();
+  const o = { scansDirs: ex.d || 0, inTests, fileOnly: false, dir, anc, bases: [], baseHit, deepOK: () => false };
+  o.bases = basesOf(ctx, dir, anc, ex);
+  // lỗ cuối 'dir/'+x khớp cả cây dir/** — trừ khi tệp đã có tên literal phân giải được dưới dir (read('so16/rows.json'))
+  o.deepOK = (c) => { const k = c.indexOf('\0'); return !baseHit.has(c.slice(0, c.lastIndexOf('/', k))); };
+  const oFile = { ...o, fileOnly: true };
   let exec = !!ex.x;
-  const edges = [], strT = [], seen = new Set();
+  const edges = [], strT = [], scanT = [], readT = [], seen = new Set();
   const add = (t, k, q = false) => { if (t === f) return; const key = t + '\n' + k + (q ? '?' : ''); if (!seen.has(key)) { seen.add(key); edges.push({ t, k, q }); } };
-  const str = (t, dyn) => { if (dyn && CODE_RE.test(t)) add(t, 'import'); else strT.push(t); };
+  const str = (r, dyn) => {
+    if (r.scan) { for (const t of r) scanT.push(t); return; }
+    if (r.dir) { for (const t of r) (ex.y ? strT : readT).push(t); return; }
+    for (const t of r) { if (dyn && CODE_RE.test(t)) add(t, 'import'); else strT.push(t); }
+  };
+  const rootRun = [];
   for (const [spec, q] of ex.i) {
     if (!spec) continue;
     const r = resolveImport(ctx, dir, spec);
-    if (r === null) { if (spec.includes('\0')) exec = true; continue; } // import(`…${x}`) không khớp được → coi như chạy mã động
+    if (r === null) {
+      if (spec.includes('\0')) exec = true; // import(`…${x}`) không khớp được → coi như chạy mã động
+      // import('./js/ui.js') trong page.evaluate/mã trang: chạy ở trang phục vụ từ gốc repo → cạnh "run"
+      else if (dir && spec.startsWith('./')) { const rr = resolveImport(ctx, '', spec); if (rr) rootRun.push(...rr); }
+      continue;
+    }
     for (const t of r) add(t, 'import', !!q);
   }
-  for (const [v, meta, run] of ex.u) {
-    const r = resolvePathish(ctx, dir, v, meta ? { ...o, fileOnly: true } : o);
-    if (r) for (const t of r) { if (run && CODE_RE.test(t)) add(t, 'import'); else strT.push(t); }
+  for (const t of rootRun) add(t, 'run');
+  // lượt 1: chuỗi không có lỗ (ghi nhận thư mục gốc nào có tên literal); lượt 2: mẫu có lỗ
+  for (const pass of [false, true]) {
+    for (const [v, meta, run] of ex.u) {
+      if (v.includes('\0') !== pass) continue;
+      const r = resolvePathish(ctx, dir, v, meta ? oFile : o);
+      if (r) { if (r.scan || r.dir) str(r, 0); else for (const t of r) { if (run && CODE_RE.test(t)) add(t, 'import'); else strT.push(t); } }
+    }
+    for (const [v, mem, dyn] of ex.c) {
+      if (v.includes('\0') !== pass) continue;
+      const r = resolvePathish(ctx, dir, v, o);
+      if (r) { str(r, dyn); continue; }
+      for (const m of mem) { const rm = resolvePathish(ctx, dir, m, o); if (rm) str(rm, dyn); }
+    }
+    for (const [v, dyn] of ex.s) { if (v.includes('\0') !== pass) continue; const r = resolvePathish(ctx, dir, v, o); if (r) str(r, dyn); }
+    if (pass) break;
+    for (const [v, kind] of ex.b || []) { const r = resolveBare(ctx, dir, v, kind, o); if (r) str(r, 0); }
   }
-  for (const [v, mem, dyn] of ex.c) {
-    const r = resolvePathish(ctx, dir, v, o);
-    if (r) { for (const t of r) str(t, dyn); continue; }
-    for (const m of mem) { const rm = resolvePathish(ctx, dir, m, o); if (rm) for (const t of rm) str(t, dyn); }
+  // git ls-files|ls-tree|grep: pathspec literal khớp như git (cwd = gốc repo, hoặc server/ với test server);
+  // không pathspec tĩnh nào khớp → cả repo (mọi thay đổi)
+  let any = null;
+  for (const [sub, args] of ex.g || []) {
+    if (sub === 'ls-tree' && args.some((a) => /^[0-9a-f]{7,40}(?::|$)/.test(a))) continue; // cây của commit ghim: không phụ thuộc cây hiện tại
+    let cs = args.filter((a) => a && !a.includes('\0'));
+    const dd = cs.indexOf('--');
+    if (dd >= 0) cs = cs.slice(dd + 1);
+    cs = cs.filter((a) => !a.startsWith('-'));
+    const hit = [];
+    let all = false;
+    for (const c of cs) for (const b of f.startsWith('server/') ? ['', 'server/'] : ['']) {
+      const r = pathspecFiles(ctx, c, b);
+      if (r === null) all = true; else for (const t of r) hit.push(t);
+    }
+    const kind = inTests ? 'read' : 'scan';
+    if (all || !hit.length) { if (any !== 'read') any = kind; continue; }
+    for (const t of hit) (inTests ? readT : scanT).push(t); // danh sách tệp git → đọc nội dung, không chạy
   }
-  for (const [v, dyn] of ex.s) { const r = resolvePathish(ctx, dir, v, o); if (r) for (const t of r) str(t, dyn); }
-  // Tệp có spawn/fork/Worker/import(biến): chuỗi trỏ tới mã chạy được bằng node (tools/, server/, tests/…) là cạnh
-  // "run". Module trình duyệt js/, lib/ không bị spawn → chỉ là đọc nội dung (trừ khi chuỗi nằm trong import(…)).
-  for (const t of strT) add(t, exec && CODE_RE.test(t) && !/^(?:js|lib)\//.test(t) ? 'run' : 'read');
+  // Tệp có spawn/fork/Worker/import(biến): chuỗi trỏ tới mã chạy được bằng node (tools/, server/, helper tests/…) là
+  // cạnh "run". Module trình duyệt js/, lib/ không bị spawn → chỉ là đọc nội dung (trừ khi chuỗi nằm trong import(…)).
+  // Tệp *.test.* được nhắc tên (danh sách cho phép, kiểm mã nguồn) = đọc: nếu nó thật sự bị chạy, chính nó cũng là test
+  // và tự được chọn khi phụ thuộc của nó đổi.
+  for (const t of strT) add(t, exec && CODE_RE.test(t) && !/^(?:js|lib)\//.test(t) && !TEST_RE.test(t) ? 'run' : 'read');
+  for (const t of readT) add(t, 'read');
+  for (const t of scanT) add(t, 'scan');
   // mã nhúng chạy trong tiến trình node khác (cwd thường là gốc repo) → cạnh "run"
   for (const spec of ex.e || []) {
     const r = resolveImport(ctx, dir, spec);
     for (const t of (r && r.length ? r : resolveImport(ctx, '', spec) || [])) add(t, 'run');
   }
+  if (any) edges.any = any;
+  if (ex.r || seen.has(REGISTER + '\nimport') || seen.has(REGISTER + '\nrun') || seen.has(REGISTER + '\nread')) edges.reg = true;
   return edges;
 }
 
@@ -421,33 +631,56 @@ export async function buildGraph(root, opts = {}) {
     }
   };
   await Promise.all(Array.from({ length: 32 }, worker));
-  const edges = new Map();
-  for (const [f, ex] of exs) { const e = resolveFile(ctx, f, ex); if (e.length) edges.set(f, e); }
+  const edges = new Map(), any = new Map(), reg = new Set();
+  for (const [f, ex] of exs) {
+    const e = resolveFile(ctx, f, ex);
+    if (e.length) edges.set(f, e);
+    if (e.any) any.set(f, e.any);
+    if (e.reg) reg.add(f);
+  }
   const rev = new Map(); // đích → [{s,k,q}]
   for (const [s, list] of edges) for (const e of list) { let a = rev.get(e.t); if (!a) rev.set(e.t, a = []); a.push({ s, k: e.k, q: e.q }); }
   const tests = ctx.sorted.filter((p) => isTest(p) && fs.existsSync(path.join(root, p)));
   if (useCache && todo.length) {
     try { const cf = cacheFile(root); fs.mkdirSync(path.dirname(cf), { recursive: true }); const tmp = cf + '.' + process.pid; fs.writeFileSync(tmp, JSON.stringify({ tag, root, m: fresh })); fs.renameSync(tmp, cf); } catch { /* cache chỉ để nhanh */ }
   }
-  return { root, ctx, edges, rev, tests, gitTop, parsed: exs.size, reparsed: todo.length, ms: Math.round(performance.now() - t0) };
+  return { root, ctx, edges, rev, any, reg, tests, gitTop, parsed: exs.size, reparsed: todo.length, ms: Math.round(performance.now() - t0) };
 }
 
-export const modesOf = (t) => {
-  if (/^tests\/[^/]+$/.test(t)) return PLAIN_TOO_RE.test(t) ? ['R', 'P'] : ['R'];
-  if (t.startsWith('tests/net/')) return ['R'];
-  return ['P'];
+/** Chế độ chạy của test: R = trong tiến trình có register.mjs (nhóm root/net, hoặc test tự nạp register), P = thường. */
+export const modesOf = (t, g) => {
+  let m;
+  if (/^tests\/[^/]+$/.test(t)) m = PLAIN_TOO_RE.test(t) ? ['R', 'P'] : ['R'];
+  else if (t.startsWith('tests/net/')) m = ['R'];
+  else m = ['P'];
+  if (g && g.reg && g.reg.has(t) && !m.includes('R')) m = [...m, 'R'];
+  return m;
 };
 
-/** BFS ngược trên trạng thái (tệp, chế độ P|R). R = tiến trình chạy với register.mjs (world/device → stub). */
+/** BFS ngược trên trạng thái (tệp, chế độ). P = tiến trình thường, R = tiến trình có register.mjs (world/device →
+ *  stub), X = "chạy tệp này như chương trình thì thấy thay đổi" (tệp ngoài test quét thư mục/git): X chỉ lan qua
+ *  import (X) và qua cạnh run (→ P/R của tệp chạy nó), không bao giờ tự chọn test. */
 export function reach(g, sources) {
   const changed = new Set(sources);
   const via = new Map();
   const q = [];
   for (const c of changed) for (const m of ['P', 'R']) { const k = m + c; if (!via.has(k)) { via.set(k, null); q.push(k); } }
   const visit = (key, from) => { if (!via.has(key)) { via.set(key, from); q.push(key); } };
+  if (changed.size && g.any) { // tệp quét cả repo (git ls-files không pathspec…): mọi thay đổi
+    const from = 'P' + [...changed][0];
+    for (const [f, k] of g.any) { if (k === 'read') { visit('P' + f, from); visit('R' + f, from); } else visit('X' + f, from); }
+  }
+  const regRun = (s) => !!(g.reg && g.reg.has(s));
   for (let qi = 0; qi < q.length; qi++) {
     const key = q[qi];
     const m = key[0], n = key.slice(1);
+    if (m === 'X') {
+      for (const e of g.rev.get(n) || []) {
+        if (e.k === 'import') visit('X' + e.s, key);
+        else if (e.k === 'run') { visit('P' + e.s, key); visit('R' + e.s, key); }
+      }
+      continue;
+    }
     const lists = [[n, g.rev.get(n)]];
     if (m === 'R' && STUB_OF[n]) lists.push([STUB_OF[n], g.rev.get(STUB_OF[n])]); // import js/world.js nạp stub
     for (const [orig, list] of lists) {
@@ -462,7 +695,10 @@ export function reach(g, sources) {
           visit(m + e.s, key);
         } else if (orig !== n) continue;
         else if (e.k === 'read') { if (changed.has(n)) { visit('P' + e.s, key); visit('R' + e.s, key); } }
-        else if (e.k === 'run') { if (m === 'P') { visit('P' + e.s, key); visit('R' + e.s, key); } }
+        else if (e.k === 'scan') { if (changed.has(n)) visit('X' + e.s, key); }
+        // run: tiến trình con thường chạy không register (P); cả R nếu tệp chạy nó truyền --import …register.mjs, hoặc
+        // chính tệp bị chạy tự nạp register (tools/lm_check.mjs)
+        else if (e.k === 'run') { if (m === 'P' || regRun(e.s) || regRun(n)) { visit('P' + e.s, key); visit('R' + e.s, key); } }
       }
     }
   }
@@ -474,9 +710,9 @@ function chainOf(via, key) {
   for (let k = key, guard = 0; k != null && guard < 64; k = via.get(k), guard++) out.push(k.slice(1));
   return out;
 }
-const ARROW = { import: ' -> ', run: ' ~> ', read: ' => ' }; // -> import · ~> chạy (spawn/Worker/import động) · => đọc nội dung
+const ARROW = { import: ' -> ', run: ' ~> ', read: ' => ', scan: ' =>> ' }; // -> import · ~> chạy (spawn/Worker/import động) · => đọc nội dung · =>> quét (khi chạy như chương trình)
 function fmtChain(g, c) {
-  const hop = (a, b) => { const e = (g.edges.get(a) || []).find((x) => x.t === b || x.t === STUB_OF[b]); return e ? ARROW[e.k] : ' -> '; };
+  const hop = (a, b) => { const e = (g.edges.get(a) || []).find((x) => x.t === b || x.t === STUB_OF[b]); return e ? ARROW[e.k] : g.any && g.any.has(a) ? (g.any.get(a) === 'read' ? ' =>* ' : ' =>>* ') : ' -> '; };
   const idx = c.length <= 6 ? c.map((_, i) => i) : [0, 1, 2, -1, c.length - 2, c.length - 1];
   let out = '';
   for (let j = 0; j < idx.length; j++) {
@@ -505,7 +741,7 @@ export function stemHits(stem, testPath) {
 
 function testsReached(g, via) {
   const out = [];
-  for (const t of g.tests) for (const m of modesOf(t)) if (via.has(m + t)) { out.push([t, m]); break; }
+  for (const t of g.tests) for (const m of modesOf(t, g)) if (via.has(m + t)) { out.push([t, m]); break; }
   return out;
 }
 
@@ -526,7 +762,7 @@ export function selectTests(g, changed, opts = {}) {
   const changedSet = new Set(changed);
   for (const t of g.tests) {
     if (changedSet.has(t)) { sel.set(t, 'changed'); continue; }
-    for (const m of modesOf(t)) {
+    for (const m of modesOf(t, g)) {
       const k = m + t;
       if (via.has(k)) { sel.set(t, 'dep: ' + fmtChain(g, chainOf(via, k)) + (m === 'R' ? ' [register]' : '')); break; }
     }
@@ -611,26 +847,37 @@ const REPORTER_URL = 'data:text/javascript;base64,' + Buffer.from(REPORTER).toSt
 export function globToRe(g) {
   return new RegExp('^' + norm(g).split(/(\*\*\/?|\*)/).map((s) => (s === '**' || s === '**/' ? '.*' : s === '*' ? '[^/]*' : escRe(s))).join('') + '$');
 }
+// Test ghi đè tệp được track trong repo (đọc dở ở test khác → lỗi giả): luôn chạy riêng, tuần tự, sau các tệp khác.
+// j12b_spots chạy tools/gen_kite_spots.mjs → ghi lại js/shared/kite_spots.js + js/hobby/kite_obst.js rồi khôi phục.
+export const DEFAULT_SERIAL_ONLY = ['tests/j12b_spots.test.mjs'];
+// Concurrency mặc định từng nhóm = primer §5 (root+net, v2, server tuần tự; pages/mapdata/khác = mặc định của node, 0).
+// Chỉ nâng một nhóm (ci-serial.json "concurrency": {"v2": 4}) sau khi FULL song song trên noibo đạt 2 lần.
+export const GROUP_CONCURRENCY = { root: 1, v2: 1, pages: 0, other: 0, server: 1 };
+
+/** Danh sách tuần tự + concurrency theo nhóm: mặc định trong mã, cộng <root>/ci-serial.json (trong repo, box và host
+ *  đều thấy) hoặc --serial <tệp>: {"serialOnly": ["glob", …], "concurrency": {"v2": 1, …}}. */
 export function loadSerial(root, p) {
-  const cands = p ? [p] : [path.join(root, 'ci-serial.json'), 'C:/Users/Admin/hp-world-work/ci/serial.json'];
-  for (const c of cands) {
-    if (!fs.existsSync(c)) { if (p) console.error(`TEST_SELECT_WARN không có tệp --serial ${c}`); continue; }
-    try { const j = JSON.parse(fs.readFileSync(c, 'utf8')); return { path: c, res: (j.serialOnly || []).map(globToRe) }; }
-    catch (e) { console.error(`TEST_SELECT_WARN đọc ${c} lỗi: ${e.message}`); }
-  }
-  return { path: null, res: [] };
+  const out = { path: null, res: DEFAULT_SERIAL_ONLY.map(globToRe), conc: {} };
+  const c = p || path.join(root, 'ci-serial.json');
+  if (!fs.existsSync(c)) { if (p) console.error(`TEST_SELECT_WARN không có tệp --serial ${c}`); return out; }
+  try {
+    const j = JSON.parse(fs.readFileSync(c, 'utf8'));
+    out.path = c;
+    out.res.push(...(j.serialOnly || []).map(globToRe));
+    for (const [k, v] of Object.entries(j.concurrency || {})) if (k in GROUP_CONCURRENCY && Number.isInteger(v) && v >= 0) out.conc[k] = v;
+  } catch (e) { console.error(`TEST_SELECT_WARN đọc ${c} lỗi: ${e.message}`); }
+  return out;
 }
 
 export function planRuns(root, tests, opts = {}) {
-  const serial = opts.serialRes || [];
-  const conc = Math.max(1, opts.concurrency || Math.min(8, os.availableParallelism ? os.availableParallelism() : os.cpus().length));
+  const serial = opts.serialRes || DEFAULT_SERIAL_ONLY.map(globToRe);
   const reg = fs.existsSync(path.join(root, 'tests/net/register.mjs'));
   const G = [
-    { name: 'root+net (register)', cwd: root, pre: reg ? ['--import', './tests/net/register.mjs'] : [], files: [] },
-    { name: 'v2', cwd: root, pre: [], files: [] },
-    { name: 'pages+wave7+mapdata', cwd: root, pre: [], files: [] },
-    { name: 'other', cwd: root, pre: [], files: [] },
-    { name: 'server', cwd: path.join(root, 'server'), pre: [], files: [], strip: 'server/' },
+    { id: 'root', name: 'root+net (register)', cwd: root, pre: reg ? ['--import', './tests/net/register.mjs'] : [], files: [] },
+    { id: 'v2', name: 'v2', cwd: root, pre: [], files: [] },
+    { id: 'pages', name: 'pages+wave7+mapdata', cwd: root, pre: [], files: [] },
+    { id: 'other', name: 'other', cwd: root, pre: [], files: [] },
+    { id: 'server', name: 'server', cwd: path.join(root, 'server'), pre: [], files: [], strip: 'server/' },
   ];
   for (const t of tests) {
     if (t.startsWith('server/test/')) G[4].files.push(t);
@@ -642,6 +889,7 @@ export function planRuns(root, tests, opts = {}) {
   const runs = [];
   for (const g of G) {
     if (!g.files.length) continue;
+    const conc = opts.concurrency > 0 ? opts.concurrency : (opts.groupConc && g.id in opts.groupConc ? opts.groupConc[g.id] : GROUP_CONCURRENCY[g.id]);
     const ser = g.files.filter((f) => serial.some((re) => re.test(f)));
     const par = g.files.filter((f) => !ser.includes(f));
     for (const [list, c] of [[par, conc], [ser, 1]]) {
@@ -661,10 +909,11 @@ export function runTests(root, tests, opts = {}) {
   const failed = new Set();
   for (const [i, r] of runs.entries()) {
     const dest = path.join(os.tmpdir(), `test_select_${process.pid}_${i}.json`);
-    const args = [...r.pre, '--test', `--test-concurrency=${r.concurrency}`];
+    const args = [...r.pre, '--test'];
+    if (r.concurrency > 0) args.push(`--test-concurrency=${r.concurrency}`);
     if (opts.testTimeout) args.push(`--test-timeout=${opts.testTimeout}`);
     args.push('--test-reporter=spec', '--test-reporter-destination=stdout', `--test-reporter=${REPORTER_URL}`, `--test-reporter-destination=${dest}`, ...r.files);
-    console.error(`TEST_SELECT_RUN [${r.group}] ${r.files.length} tệp, concurrency=${r.concurrency}`);
+    console.error(`TEST_SELECT_RUN [${r.group}] ${r.files.length} tệp, concurrency=${r.concurrency > 0 ? r.concurrency : 'mặc định'}`);
     const env = { ...process.env };
     delete env.NODE_TEST_CONTEXT; // nếu chính ta chạy dưới node --test, node --test con phải là bộ chạy độc lập
     const p = spawnSync(process.execPath, args, { cwd: r.cwd, env, stdio: ['ignore', 'inherit', 'inherit'], windowsHide: true });
@@ -723,8 +972,8 @@ export async function main(argv) {
   if (o.out === 'list') { if (r.selected.length) process.stdout.write(r.selected.map((s) => s.file).join('\n') + '\n'); return 0; }
   if (r.full) console.error(`TEST_SELECT FULL: ${r.full}`);
   const serial = loadSerial(root, o.serial);
-  if (serial.path) console.error(`TEST_SELECT_SERIAL ${serial.path} (${serial.res.length} mẫu)`);
-  return runTests(root, r.selected.map((s) => s.file), { serialRes: serial.res, concurrency: o.concurrency, testTimeout: o.testTimeout });
+  console.error(`TEST_SELECT_SERIAL ${serial.path || 'mặc định trong mã'} (${serial.res.length} mẫu serialOnly${Object.keys(serial.conc).length ? ', concurrency ' + JSON.stringify(serial.conc) : ''})`);
+  return runTests(root, r.selected.map((s) => s.file), { serialRes: serial.res, groupConc: serial.conc, concurrency: o.concurrency, testTimeout: o.testTimeout });
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) main(process.argv.slice(2)).then((c) => { process.exitCode = c; }, (e) => { console.error(e); process.exitCode = 2; });

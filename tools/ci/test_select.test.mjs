@@ -7,7 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { buildGraph, selectTests, scanLiterals, stemHits } from './test_select.mjs';
+import { buildGraph, selectTests, scanLiterals, stemHits, planRuns, loadSerial, DEFAULT_SERIAL_ONLY } from './test_select.mjs';
 
 const CLI = fileURLToPath(new URL('./test_select.mjs', import.meta.url));
 const cleanEnv = () => { const e = { ...process.env }; delete e.NODE_TEST_CONTEXT; return e; };
@@ -83,6 +83,9 @@ const BASE = {
   'js/emb.js': "import { q } from './emb_dep.js';\nexport const x = q;\n",
   'js/emb_dep.js': 'export const q = 1;\n',
   'tests/other/spawn_code.test.mjs': T("import { spawnSync } from 'node:child_process';\nconst code = `const { x } = await import('./js/emb.js');\nconsole.log(x);`;\nspawnSync(process.execPath, ['--input-type=module', '-e', code]);"),
+  // test ngoài root/net tự nạp register (dạng g9_tier) hoặc chạy con với --import register (dạng g4b_isolation)
+  'tests/v2/tier.test.mjs': T("await import('../net/register.mjs');\nconst { mid } = await import('../../js/mid.js');"),
+  'tests/v2/iso.test.mjs': T("import { spawnSync } from 'node:child_process';\nconst script = `await import('./js/mid.js');`;\nspawnSync(process.execPath, ['--import', './tests/net/register.mjs', '--input-type=module', '-e', script]);"),
 };
 for (let i = 0; i < 3; i++) BASE[`tests/other/h${i}.test.mjs`] = T("import { h } from '../helpers/h.mjs';");
 for (let i = 0; i < 41; i++) BASE[`tests/gen/g${i}.test.mjs`] = T("import { fx } from '../fixtures/shared_fx.mjs';");
@@ -157,6 +160,15 @@ test('register: world.js → stub ở nhóm root/net, không stub ở nhóm khá
   assert.ok(w.includes('tests/direct_w.test.mjs') && w.includes('tests/v2/mid.test.mjs') && !w.includes('tests/stub_mid.test.mjs'), w.join(','));
 });
 
+test('register tự nạp ngoài root/net: import(register) và --import register cho tiến trình con → có chế độ R', async () => {
+  const root = mkRepo(BASE);
+  const s = files(await sel(root, ['tests/net/stubs/world.js']));
+  assert.ok(s.includes('tests/v2/tier.test.mjs') && s.includes('tests/v2/iso.test.mjs'), s.join(','));
+  assert.ok(!s.includes('tests/v2/mid.test.mjs'), s.join(','));
+  const h = files(await sel(root, ['js/heavy.js'])); // chế độ P (import tĩnh/không register) vẫn chọn: dư nhưng an toàn
+  assert.ok(h.includes('tests/v2/tier.test.mjs'), h.join(','));
+});
+
 test('import trong chú thích không tạo cạnh; tệp bị xoá vẫn kéo test import nó', async () => {
   const root = mkRepo(BASE);
   assert.ok(!files(await sel(root, ['js/c.js'])).includes('tests/v2/comment.test.mjs'));
@@ -175,6 +187,115 @@ test('quét thư mục: migrations/ mới chọn test server; công cụ quét j
   const root = mkRepo(BASE);
   assert.ok(files(await sel(root, ['server/src/db/migrations/002.sql'])).includes('server/test/srv.test.js'));
   assert.ok(!files(await sel(root, ['js/c.js'])).includes('tests/other/scan_user.test.mjs'));
+});
+
+// Repo riêng cho test quét (có test quét cả repo → mọi thay đổi đều chọn nó, nên không trộn vào BASE).
+const SCAN = {
+  'js/a.js': 'export const a = 1;\n',
+  'js/deep/sub/client.js': 'export const c = 1;\n',
+  'css/sub/account.css': 'a{}\n',
+  'content/v2/so16/rows.json': '[]\n', 'content/v2/so/cong_trinh.json': '{}\n', 'content/v2/top.json': '{}\n', 'content/v2/other/x.json': '{}\n',
+  'docs/n.md': '# n\n',
+  // dạng g22_detectors: walk('js') đệ quy, tên trần
+  'tests/v2/detectors.test.mjs': T("import fs from 'node:fs';\nimport path from 'node:path';\nconst walk=dir=>fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(dir,e.name)):[path.join(dir,e.name)]);\nfor(const f of walk('js'))fs.readFileSync(f,'utf8');"),
+  // dạng gfx_r186_glsl: new URL(dir, root) + isDirectory, 'js/'
+  'tests/glsl.test.mjs': T("import fs from 'node:fs';\nconst root = new URL('../', import.meta.url);\nconst walk = (dir) => { for (const e of fs.readdirSync(new URL(dir, root), { withFileTypes: true })) { if (e.isDirectory()) walk(dir + e.name + '/'); } };\nwalk('js/');"),
+  // dạng ui3_fonts: git ls-files '*.css' '*.html'
+  'tests/fonts.test.mjs': T("import { execFileSync } from 'node:child_process';\nconst tracked = execFileSync('git', ['ls-files', '*.css', '*.html'], { encoding: 'utf8' });"),
+  // dạng e10_hermetic_census: git ls-files -z -- tests
+  'tests/census.test.mjs': T("import { execFileSync } from 'node:child_process';\nconst ROOT = process.cwd();\nconst tracked = execFileSync('git', ['ls-files', '-z', '--', 'tests'], { cwd: ROOT, encoding: 'utf8' });"),
+  // dạng a14_phone_icons: git ls-files không pathspec → mọi thay đổi
+  'tests/icons.test.mjs': T("import { execFileSync } from 'node:child_process';\nconst files = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], { encoding: 'utf8' });"),
+  // ls-tree của commit ghim: không phụ thuộc cây hiện tại
+  'tests/pinned.test.mjs': T("import { execFileSync } from 'node:child_process';\nexecFileSync('git', ['ls-tree', '-rl', 'f61725749d67c352b62bc02e674064be9f69eaac', '--', 'assets/n2']);"),
+  // công cụ quét js/: test CHẠY nó được chọn, test chỉ import hàm thì không
+  'tools/scan.mjs': "import fs from 'node:fs';\nexport const one = 1;\nexport const scan = () => fs.readdirSync('js/', { recursive: true });\n",
+  'tests/other/runs_scan.test.mjs': T("import { spawnSync } from 'node:child_process';\nspawnSync(process.execPath, ['tools/scan.mjs']);"),
+  'tests/other/imports_scan.test.mjs': T("import { one } from '../../tools/scan.mjs';"),
+  // dạng server/src/game/so.js: read=name=>new URL('../../../content/v2/'+name) + read('so16/rows.json')
+  'server/src/game/so.js': "import fs from 'node:fs';\nconst read=name=>JSON.parse(fs.readFileSync(new URL('../../../content/v2/'+name,import.meta.url),'utf8'));\nexport const rows=read('so16/rows.json');\n",
+  'server/test/so_v2.test.js': "import { rows } from '../src/game/so.js';\nimport test from 'node:test';\ntest('s', () => {});\n",
+  // dạng g16b_content: template `../../content/v2/${name}` + readBase('so/cong_trinh.json')
+  'tests/v2/g16b.test.mjs': T("import { readFileSync } from 'node:fs';\nconst readBase = (name) => JSON.parse(readFileSync(new URL(`../../content/v2/${name}`, import.meta.url), 'utf8'));\nreadBase('so/cong_trinh.json');"),
+  // template thường (không new URL): readFileSync(`content/v2/${n}`) + 'so16/rows.json'
+  'tests/other/tpl.test.mjs': T("import { readFileSync } from 'node:fs';\nconst rd = (n) => readFileSync(`content/v2/${n}`, 'utf8');\nrd('so16/rows.json');"),
+  // dạng registry: path.join(app.paths.serverRoot,'src','game','v2','features') + readdir + import(biến)
+  'server/src/game/v2/registry.js': "import fs from 'node:fs';\nimport path from 'node:path';\nconst dirOf = (app) => path.join(app.paths.serverRoot,'src','game','v2','features');\nexport async function load(app) { for (const e of fs.readdirSync(dirOf(app), { withFileTypes: true })) if (e.isFile()) await import(path.join(dirOf(app), e.name)); }\n",
+  'server/src/game/v2/features/port.js': "import { helper } from '../../port_helper.js';\nexport const register = () => helper;\n",
+  'server/src/game/port_helper.js': 'export const helper = 1;\n',
+  'server/src/main.js': "import { load } from './game/v2/registry.js';\nexport const boot = load;\n",
+  'server/test/homes_v2_http.test.js': "import { boot } from '../src/main.js';\nimport test from 'node:test';\ntest('h', () => {});\n",
+  // dạng ops_static: path.join(SERVER, p) với SERVER = server/; Dockerfile, dotfile, đuôi dài
+  'server/Dockerfile': 'FROM x\n', 'server/Dockerfile.dockerignore': '*\n', 'server/.env.example': 'A=1\n',
+  'server/ops/cloudflared/Dockerfile': 'FROM y\n', 'server/ops/cloudflared/config.yml': 'a: 1\n',
+  'server/test/ops_static.test.js': "import fs from 'node:fs';\nimport path from 'node:path';\nimport { fileURLToPath } from 'node:url';\nimport test from 'node:test';\nconst SERVER = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');\nconst read = (p) => fs.readFileSync(path.join(SERVER, p), 'utf8');\ntest('o', () => { read('Dockerfile'); read('ops/cloudflared/Dockerfile'); read('Dockerfile.dockerignore'); read('ops/cloudflared/config.yml'); read('.env.example'); });\n",
+  // lỗ cuối không có tên literal nào → cả cây content/v2/**
+  'tests/other/deep.test.mjs': T("import fs from 'node:fs';\nimport path from 'node:path';\nconst ROOT = process.cwd();\nexport const load = (name) => fs.readFileSync(path.join(ROOT, 'content', 'v2', name));"),
+  // không phải đường dẫn: `${proto}//${host}`, './' + x
+  'js/cfg.js': "export const url = (p, h) => `${p}//${h}/play`;\nexport const rel = (x) => './' + x;\n",
+  'tests/other/cfg.test.mjs': T("import { url } from '../../js/cfg.js';"),
+};
+for (let i = 0; i < 30; i++) SCAN[`tests/fill/f${i}.test.mjs`] = T();
+
+test('test quét: walk đệ quy (tên trần, new URL), git ls-files pathspec/không pathspec, ls-tree ghim', async () => {
+  const root = mkRepo(SCAN);
+  const deep = files(await sel(root, ['js/deep/sub/client.js']));
+  for (const t of ['tests/v2/detectors.test.mjs', 'tests/glsl.test.mjs', 'tests/icons.test.mjs']) assert.ok(deep.includes(t), t + ' ∉ ' + deep.join(','));
+  for (const t of ['tests/fonts.test.mjs', 'tests/census.test.mjs', 'tests/pinned.test.mjs']) assert.ok(!deep.includes(t), t);
+  const css = files(await sel(root, ['css/sub/account.css']));
+  assert.ok(css.includes('tests/fonts.test.mjs') && !css.includes('tests/v2/detectors.test.mjs'), css.join(','));
+  const t = files(await sel(root, ['tests/v2/g16b.test.mjs']));
+  assert.ok(t.includes('tests/census.test.mjs'), t.join(','));
+  const doc = files(await sel(root, ['docs/n.md']));
+  assert.deepEqual(doc, ['tests/icons.test.mjs']);
+  const r = await sel(root, ['README.md']); // tệp mới (chưa có trong cây)
+  assert.equal(r.selected.find((x) => x.file === 'tests/icons.test.mjs')?.reason, 'dep: tests/icons.test.mjs =>* README.md [register]');
+});
+
+test('công cụ quét ngoài test: test chạy nó được chọn, test chỉ import hàm thì không', async () => {
+  const root = mkRepo(SCAN);
+  const r = await sel(root, ['js/deep/sub/client.js']);
+  const s = r.selected.find((x) => x.file === 'tests/other/runs_scan.test.mjs');
+  assert.ok(s, files(r).join(','));
+  assert.match(s.reason, /runs_scan\.test\.mjs ~> tools\/scan\.mjs =>> js\/deep\/sub\/client\.js/);
+  assert.ok(!files(r).includes('tests/other/imports_scan.test.mjs'));
+});
+
+test('đường dẫn từ thư mục gốc của tệp, tổ tiên, registry tính năng, Dockerfile/dotfile, lỗ cuối', async () => {
+  const root = mkRepo(SCAN);
+  const has = async (f, t, yes = true) => { const s = files(await sel(root, [f])); assert.equal(s.includes(t), yes, `${f} → ${t}: ${s.join(',')}`); };
+  await has('content/v2/so16/rows.json', 'server/test/so_v2.test.js');
+  await has('content/v2/so16/rows.json', 'tests/other/tpl.test.mjs');
+  await has('content/v2/so/cong_trinh.json', 'tests/v2/g16b.test.mjs');
+  await has('server/src/game/port_helper.js', 'server/test/homes_v2_http.test.js'); // registry ~> features/port.js -> helper
+  await has('server/src/game/v2/features/port.js', 'server/test/homes_v2_http.test.js');
+  for (const f of ['server/Dockerfile', 'server/Dockerfile.dockerignore', 'server/.env.example', 'server/ops/cloudflared/Dockerfile', 'server/ops/cloudflared/config.yml']) await has(f, 'server/test/ops_static.test.js');
+  await has('content/v2/other/x.json', 'tests/other/deep.test.mjs');
+  await has('content/v2/other/x.json', 'server/test/so_v2.test.js', false); // so.js có tên literal dưới content/v2 → không khớp cả cây
+  await has('js/deep/sub/client.js', 'tests/other/cfg.test.mjs', false); // './'+x, `${p}//${h}` không khớp cả cây
+});
+
+test('--run: concurrency như primer, serialOnly mặc định + ci-serial.json trong repo, không đường dẫn cứng', () => {
+  const root = mkRepo({ 'tests/net/register.mjs': '', 'ci-serial.json': JSON.stringify({ serialOnly: ['tests/pages/heavy*.test.mjs'], concurrency: { pages: 2, bogus: 3 } }) });
+  const tests = ['tests/a.test.mjs', 'tests/j12b_spots.test.mjs', 'tests/v2/b.test.mjs', 'tests/pages/p.test.mjs', 'tests/pages/heavy1.test.mjs', 'tests/talent/t.test.mjs', 'server/test/s.test.js'];
+  const s = loadSerial(root);
+  assert.equal(s.path, path.join(root, 'ci-serial.json'));
+  assert.deepEqual(s.conc, { pages: 2 });
+  const plan = (o) => planRuns(root, tests, o).map((r) => [r.group, r.concurrency, r.files.join(',')]);
+  assert.deepEqual(plan({ serialRes: s.res, groupConc: s.conc }), [
+    ['root+net (register)', 1, 'tests/a.test.mjs'],
+    ['root+net (register)', 1, 'tests/j12b_spots.test.mjs'],
+    ['v2', 1, 'tests/v2/b.test.mjs'],
+    ['pages+wave7+mapdata', 2, 'tests/pages/p.test.mjs'],
+    ['pages+wave7+mapdata', 1, 'tests/pages/heavy1.test.mjs'],
+    ['other', 0, 'tests/talent/t.test.mjs'],
+    ['server', 1, 'test/s.test.js'],
+  ]);
+  assert.ok(plan({ concurrency: 4 }).every(([g, c, f]) => c === (f === 'tests/j12b_spots.test.mjs' ? 1 : 4)));
+  const d = loadSerial(mkRepo({ 'x.txt': '' }));
+  assert.equal(d.path, null);
+  assert.equal(d.res.length, DEFAULT_SERIAL_ONLY.length);
+  assert.ok(!fs.readFileSync(CLI, 'utf8').includes('hp-world-work'), 'không còn đường dẫn Windows cứng');
 });
 
 test('trigger toàn cục: package.json, register.mjs, .nvmrc, helper > 40 test, > 50 % test', async () => {
@@ -259,7 +380,8 @@ test('--run: nhóm lệnh, serialOnly, mã thoát và dòng tổng kết', () =>
   assert.match(r.out, /TEST_SELECT pass=3 fail=1 files=3 ms=\d+/);
   assert.match(r.out, /TEST_SELECT_FAILED tests\/v2\/bad\.test\.mjs/);
   assert.match(r.err, /\[server\] 1 tệp, concurrency=1/);
-  assert.match(r.err, /\[root\+net \(register\)\] 1 tệp, concurrency=\d/);
+  assert.match(r.err, /\[root\+net \(register\)\] 1 tệp, concurrency=1/);
+  assert.match(r.err, /\[v2\] 1 tệp, concurrency=1/);
   const ok = cli(root, '--files', 'tests/ok.test.mjs,server/test/s.test.js', '--run');
   assert.equal(ok.status, 0, ok.out + ok.err);
   assert.match(ok.out, /TEST_SELECT pass=2 fail=0 files=2 /);
