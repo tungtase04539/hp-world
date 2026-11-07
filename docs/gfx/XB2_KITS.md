@@ -155,3 +155,231 @@ D3-K image IDs requiring X0e/XB3 ingestion:
 ## XB2aFU validation
 
 Regenerate reviewed fixtures with `node tools/gfx/kit_hashes.mjs`. Two independent files must be byte-equal; the plan generator remains unchanged. Run `node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/gfx_xb2a_*.test.mjs`. The standalone probe now gates every kit elevation on a 2nd–98th percentile foreground luminance range > .03 (background excluded), checks 240,000 window-hours plus a separate 240,000 family-rule comparisons in real GLSL, and renders T3/T1 close-ups at 12 m with a visible lit-window brightness delta. All evidence and before/after counts: `docs/XB2aFU_REPORT.md`.
+
+## LOD1
+
+XB2b is a standalone candidate, **not an integration approval**. `cards_data.js` is generated and
+`published: false`. The measured gates and outstanding family rules are in `docs/XB2b_REPORT.md`.
+No existing game module imports the new builders or materials.
+
+`node tools/gfx/bake_kit_cards.mjs --plan --out js/gfx/kits/cards_data.js` uses `normalizeKit`,
+`recordFromPlan`, `variantOf` and `layout`. The catalogue has a stable source-SHA dictionary,
+physical bay/storey dimensions, per-layer window rectangles and per-profile array dimensions.
+No timestamp participates in equality. Core records on this base number 44,056; F10/F11 have no
+core assignments. Calling `planCards({inputs, materials})` also supports authored family fixtures.
+Coverage is **semantic key coverage**, not a certification that every authored silhouette has been
+implemented. Every enumerated wall maps to an exact key or an explicit `coverage.nearest` entry.
+
+Keys are JSON tuples `(family, style/generation, wall UID, window kind, bay kind,
+ground|typical|top, closure, age texture variant)`. Paint is absent from the key. Shop picks include
+the selected opening/crop, closure, awning and blank sign kind. Closed is the bake state; night
+occupancy remains a live shader input. Arrays are grouped by family and physical size, at most
+256 layers per set. Empty wall surfaces use a repeating one-metre tile for allocation. FULL dimensions are rounded upward to a multiple of 16, so the T1 top mip still has complete
+compressed blocks. Each profile drops whole mip levels: T3/T2 64 px/m, T2M 32 px/m (provisional), T1/T0 16 px/m. The
+planner reports allocated, block-rounded bytes including every layer and mip at BC7/BC1/BC3 and
+ASTC/ETC2 caps. It exits **2** if minimum density does not fit. It does not silently lower density.
+The plan's resident limits are 24 MiB T3/T2, 8 MiB T2M and 4 MiB T1. T0 uses the T1 set (XB2b
+owner-decision disclosure). A full catalogue is currently over those limits; `--published` refuses it.
+
+Two map kinds use the unchanged X0e encoder and verifier:
+
+| Map | R | G | B | A |
+| --- | --- | --- | --- | --- |
+| `albedoA` (sRGB RGB) | neutral albedo R × AO | neutral albedo G × AO | neutral albedo B × AO | 128 + 16 × tint + 32 × class |
+| `nrao` (linear) | tangent normal X × .5 + .5 | tangent normal Y × .5 + .5 | inset / `insetScaleM` | 255 reserved |
+
+AO strength is .6 (XD1 §8); sunlight is never baked. The card tangent is +X along the edge,
++Y up. PNG row zero is top; the shader explicitly flips V when sampling the array. Class is wall=0, glass=1, backlit=2, LED=3. Decode A as
+`code=round((alpha*255-128)/16)`, `tint=code%2`, `class=floor(code/2)`. The initial literal
+packing lost dark window RGB in automatically generated mips when tint alpha was zero, and
+UASTC mask boundaries failed the numeric precision gate. The candidate therefore moves class
+and tint together to biased albedo alpha, keeping numeric alpha constant. This is the task
+clause permitting channel relocation, not a threshold waiver. A separate decoded-alpha gate checks
+flat interior codes at mips 0/2; boundaries and every failure remain in the evidence. Individual window IDs are **not** compressed into
+UASTC: up to eight UV rectangles per layer live in an uncompressed float metadata table and
+are combined with geometry's building/floor/bay coordinates. Numeric arrays still have to pass
+X0e's normal/height/alpha precision gates; a failed array is diagnostic evidence, never publishable.
+The scalar code does not itself prove positional night-window parity; the probe tests that separately.
+
+`loadCardCatalog({catalog,textures,profile,caps})` returns `{catalog,arrays,layerOf,fallback,stats}`.
+Await `arrays` before building geometry or reading resident byte totals. The renderer injects
+`textures.createDataArrayTexture(data,w,h,depth)`; the pure module can instead return descriptors
+inside a worker. Unpublished catalogues or any missing/failed map switch **both** maps to 64²
+RGBA8 token cards. Identical token/window patterns share a fallback layer; `layerOf` supplies its
+remapped address. Fallback walls retain dark window rectangles, neutral normals, zero height and
+flat class colours. `stats().bytes` counts allocated array storage, including fallback, and is checked
+against X0b `textureBytes`. Float window/night metadata is separate from those bitmap arrays.
+
+X0e `loadArray` combines individual source layers and rejects prepacked multi-layer inputs.
+`createCardTextureAdapter` in the material module handles these prepacked arrays through the same
+vendored KTX2 loader, `predictFormat` and `chainBytes`, with one decoder worker. T3/T2 use FULL;
+T2M uses LITE; T1/T0 discard one further LITE mip. It validates every selected mip payload and
+same-origin URL, and disposes partial loads before token fallback. The caller disposes its adapter.
+This adapter is not a change to X0e's loader policy or to any game texture system.
+
+`buildLod1Chunks(input,{profile,cards,catalog})` accepts the same `{rec,kitRaw,params,lay,paints?}`
+as LOD0 and the awaited card handle (or generated metadata). Walls are opaque quads; adjacent
+identical bays and empty wall bands merge, with UV repetition. A party edge uses
+`input.neighbours[edge] ?? rec.partyEaves[edge] ?? 0`, matching LOD0, and retains only the exposed
+height. The tube side-window hash uses the same stream and 30% chance. Roof token/paint/pool
+selection and encoded building identity delegate to LOD0 chunking. Ground and upper storey
+heights come from `lay.storeys`. Chunks carry `cardLayer`, `cardUV`, `cardRect`, `cardMetric`,
+`gfxTint`, normalized canyon AO `color`, the night attributes and `kitBld=4*fadeIndex+1`.
+The exact encoding is read from LOD0's roof chunk, not re-derived from RB order.
+
+| Family | Current candidate | Authored rule still requiring work |
+| --- | --- | --- |
+| tube_old / tube_90s / tube_new | storey/bay strips, plain sides merge, simplified roof surfaces | ≤16 whole-house shell for old tubes; balcony silhouette, stepped masses |
+| fr_shop | per-bay strips and roof | cornice prism / complete silhouette |
+| fr_villa | wall strips and full roof top mesh | boundary wall and complete prism closure |
+| collective_old | per-storey bay strips | one face card and cage-depth identity |
+| highrise_new | bay/storey strips | four-floor face bands and crown card |
+| port_warehouse | bay strips and original roof planes | one wall card and row-merged container stacks |
+| civic | end/centre/gallery bay keys | plinth strips, full gallery/compound silhouettes |
+| market | kiosk/vent keys, real roof | authored kiosk/vent imagery and compound parts |
+| temple | wall cards, curved roof using fewer T1 segments | prop cards and complete compound |
+| f10_suburban | walls and roof planes | broader F10 geometry fixtures beyond the core's empty population |
+| f11_estate | per-storey bay strips and mansard surfaces | all mansard side closures and row context |
+| f12_roadside | ordinary wall/roof candidate | canopy/soffit/islands, frame/net/hoarding and subkit masses |
+
+The clutter atlas row exists but has no measured per-item crop contract. Crossed clutter cards
+are explicitly deferred in builder `decisions`; unresolved atlas imagery is not guessed.
+Roofs remain XB3 `opaque` chunks with complete `gfxMat/gfxTint/gfxAux/color/kitBld` attributes.
+The family triangle table and every known over-budget fixture are in the XB2b report.
+
+`createFacadeCardMaterial({profile,cards,chunks?,wetUniform,hourUniform,fadeTexture?,msaa,registerWarm?})`
+uses MeshStandard, vertex colours, standard environment/fog and all five XB3 chunk slots.
+
+| Profile | Card features |
+| --- | --- |
+| T3 / T2 | albedo, normal, ≤8 parallax steps + one refine in window/door rectangles, fade by 1.5× start radius; seeded 2.5–4 m flat-colour room box; environment reflection |
+| T2M | albedo and normal |
+| T1 | albedo and live window emission, no normal |
+| T0 | albedo only |
+
+Wet response mirrors `wetApply` for vertical faces at w=0,.5,1. World normal determines vertical
+exposure. Night occupancy imports XB2a's integer GLSL and rule table; floor/bay grouping and
+original building hashes remain live. `light_end` is also available to XB4. A float metadata
+texture holds wet parameters and window rectangles, without a third card bitmap map.
+Factories have a fixed key `gfx2:xb2:card:v1:<profile>:<chunkHash>` and no instance state in the key.
+`registerWarm` receives `{id,material,targets,profiles}`, matching XB3's callback shape.
+
+## LOD2
+
+`buildLod2Chunks(input,{profile,catalog?})` returns the same typed chunk format. It makes exposed
+footprint walls, expected mean wall/roof colours, roof surfaces, and window rows from floors/bays.
+Night rows share `windowLit` identity; shops retain one logical bay cell. Its standard material has
+colour, window emission, fog and wet **darkening only**. It has one fixed
+`gfx2:xb2:lod2:v1:<profile>:<chunkHash>` key. T0 omits night emission.
+
+XB8a may also feed the colour-only record below, without kit parameters/layout:
+
+```js
+{
+  id, seed, index, // index is a globally allocated fade index minus one, not a tile-local index
+  footprint: [[x,z], ...], groundHeight: 0,
+  eave: 10, floors: 3, groundStoreyHeight: 3.9,
+  baysPerFace: [1,0,1,0], frontEdge: 0,
+  edgeRoles: ['front','party','rear','side'], partyEaves: {1: 6},
+  roofForm: 'flat', roofPitch: 27,
+  colours: {wall: '#c0b8a0', roof: '#7a6050'}, family: 'tube_old'
+}
+```
+
+`index`, `seed`, footprint/eave and both colours are required. XB8a owns the global index allocation
+above the core range; XB2b obtains the actual `kitBld` encoding through LOD0, then adds level 2.
+Window rows respect unequal ground/upper heights. The candidate does not yet preserve all stepped
+masses/crown boxes; see the per-family and triangle limitations rather than treating a generic box
+as an authored far representation of every family.
+
+## Card bake runbook (host)
+
+First resolve the card-memory/design gate and missing family semantics listed in the XB2b report.
+A full bake currently refuses the over-budget plan. Do not publish a catalogue merely because it
+has complete semantic keys. Restore the full X0e ingested texture catalogue and approved source
+text-check records, particularly XD2-f789 §6.4; no source rasters are copied from the box to Git.
+Use the same Chromium/encoder versions as the evidence when checking byte determinism.
+
+```sh
+set -e
+# Set these absolute host paths to the approved full inputs and an external output directory.
+XB2B_DESIGN=/absolute/path/to/approved-design
+XB2B_CATALOG=/absolute/path/to/approved-normalised-catalogue.json
+XB2B_OUT=/absolute/path/to/xb2b-host-evidence
+# 1. Planning must exit 0 at the binding minimum density and resident caps.
+node tools/gfx/bake_kit_cards.mjs --plan --out "$XB2B_OUT/plan.json"
+# 2. Full ingestion: use the already documented X0e command/catalogue, jobs=2.
+node tools/gfx/ingest.mjs --run --catalog "$XB2B_CATALOG" --src-root "$XB2B_DESIGN" --jobs 2 --out "$XB2B_OUT/ktx2"
+# 3. One Chromium per invocation, no simultaneous game/probe browser.
+node tools/gfx/bake_kit_cards.mjs --bake --all --ktx2 "$XB2B_OUT/ktx2" --out "$XB2B_OUT/cards-a"
+node tools/gfx/bake_kit_cards.mjs --bake --all --ktx2 "$XB2B_OUT/ktx2" --out "$XB2B_OUT/cards-b"
+# 4. Compare layer PNG and FULL/LITE KTX2 SHA-256 lists; every X0e qc must pass.
+#    Inspect every contact sheet and OCR-spot-check f789 cards. No brands/readable lettering.
+node tools/gfx/bake_kit_cards.mjs --plan --from-bake "$XB2B_OUT/cards-a/catalog.json" --out js/gfx/kits/cards_data.js
+node tools/qa/gfx/xb2b_probe.mjs --catalog "$XB2B_OUT/cards-a/catalog.json" --out "$XB2B_OUT/probe"
+# 5. Only after every quality, memory, program, night and swap gate passes:
+node tools/gfx/bake_kit_cards.mjs --plan --published --from-bake "$XB2B_OUT/cards-a/catalog.json" --out js/gfx/kits/cards_data.js
+```
+
+The baker renders real T3 LOD0 geometry orthographically, with neighbouring bay context in the
+assembled building, crops the target bay, and reads a raw RGBA8 render target. A bake-only XB3
+instance registers channel passes before `warm`. Unpublished material rows are isolated in tiny
+token pools so one absent row does not demote real sample rows; physical texture tiling and token
+parameters are unchanged. The six ingested sample files remain available, but only actually
+acquired UIDs contribute imagery. Neither interior `int_*` rows nor invented atlas crops are used.
+Each pass has a deterministic repeat readback; each KTX2 is encoded twice and byte-compared.
+Output files are `cards-a/assets/gfx/kitcards/<set>.<albedoA|nrao>.ktx2` and the identical-named
+`cards-a/assets_lite/` twins. The catalogue and verifier summaries identify each file/hash/layer.
+The report derives a host-duration estimate from measured **offline job duration**, not GPU
+frame performance or a claim of hardware speed. Full-family complexity still requires host timing.
+
+Measured box sample (raw cards_v2/catalog.json): 64 cards, 1287.05 ms mean total/card including library/warm, 7743.28 ms mean encode/repeat/verify/file. Linear extrapolation for 4989 layers / 108 sets is 162.77 minutes for one full bake, 325.54 minutes for two. This is an offline-job estimate with token substitutions, not GPU timing; real full-family art must be remeasured. The full bake is blocked by memory and precision/visual gates.
+
+Publish all verified FULL/LITE twins together in **one** `assets-storage` commit. On the host run
+`node tools/check_assets.mjs` against both trees and the exact candidate pin. Commit the generated
+`published: true` catalogue with its matching source/file hashes. Submit the resulting assets SHA
+to the serialized repin queue; wait for its merge/check before any later repin. Never put binaries,
+PNG contacts or bake output in code Git, and never run two repins in flight. The box performs none
+of these publication steps.
+
+## Cost (XB2b addition)
+
+The preceding `## Cost` section is the historical LOD0 baseline. Its implementation remains the
+explicit default `kitCost(...)` path; `--lod0-only` runs that path. `--all` now adds LOD1 between
+profile radii and LOD2 out to `BUILD_RADIUS` read by name from `js/world.js`. `.lod0` retains the
+original result. LOD1/2 use 450 m cells, with 300/450 m call alternatives reported, and LOD1 live
+casters are counted only within the existing cascade range. No radius/share/budget is raised.
+Worst-view tables, overshoot, and owner options are generated in `docs/XB2b_REPORT.md` from raw
+cost JSON. T0 has no kit-share gate and is compared with its total `budgetFor('T0')` ceiling only.
+The standalone probe checks measured GL main calls/triangles against `kitCost`'s submitted-batch
+model for the exact same camera frames. Global scene/shadow budgets remain a separate cost gate.
+
+Measured combined cost (including live shadow submissions) at each profile's worst-call view:
+
+| Profile | View | LOD0 calls / tris | LOD1 calls / tris | LOD2 calls / tris | Total calls / tris | Calls / tris limit |
+| --- | --- | --- | --- | --- | --- | --- |
+| T3 | game_6 | 35 / 316324 | 609 / 64874 | 43 / 324527 | 687 / 705725 | 227.5 / 2100000 |
+| T2 | game_6 | 29 / 197427 | 664 / 60956 | 43 / 332935 | 736 / 591318 | 175.0 / 1400000 |
+| T2M | game_6 | 20 / 44430 | 328 / 28445 | 43 / 345557 | 391 / 418432 | 91.0 / 630000 |
+| T1 | game_6 | 10 / 7501 | 244 / 21213 | 43 / 349408 | 297 / 378122 | 63.0 / 350000 |
+| T0 | game_6 | 0 / 0 | 214 / 12784 | 43 / 354468 | 257 / 367252 | 120.0 / 400000 |
+
+The worst-triangle view can differ from the worst-call view: T3 764606 / 2100000; T2 684394 / 1400000; T2M 543565 / 630000; T1 496561 / 350000; T0 481492 / 400000. T0 limits are total scene limits, without a kit-share gate. All other rows use the binding kit share. Raw inputs: `cost_current_summary.json` and `cost_current_<profile>.json.gz` in the XB2b evidence. Calls remain over the share on every gated profile; T1 triangles are over as well. These counts do not authorize a radius/budget change.
+
+## For XB2c (XB2b addition)
+
+Await the card handle, then build per-cell geometry; card address remapping must happen **after**
+knowing whether fallback was selected. Roof chunks still acquire XB3 leases and pass `prepare`.
+Warm the card and LOD2 programs, XB3 roof Mesh/Batched variants actually used, the shared kit
+emit variant, and `material.userData.depthMaterial` on the actual target. Attach the latter as
+`mesh.customDepthMaterial`; `createKitLodDepthMaterial` also accepts roof geometry and its
+existing encoded attribute. Depth uses the same always-compiled dither and a fixed profile key.
+D3-K closed security glow, sign/LED gains and animation do not yet match the LOD0 emit path;
+these are also visual/night handoff blockers. Point-light distance-shadow variants are not implemented; XB2c/XB4 must account for that before use.
+
+Pass live `{value}` wrappers for the existing wet uniform and game hour. `fadeTexture` defaults
+to one texel selecting level 1 for cards or level 2 for boxes, so fallback geometry is visible before
+streaming exists. With the real global texture, update `kitFade.value` **and** `kitFadeWidth.value`
+on card, LOD2, depth and shared XB3 roof-fade uniforms. Shader keys do not change. Follow XB2a's
+reserved texel-zero/global-index convention. No worker/cache/runtime, cross-fade controller or
+game hooks are included in XB2b. Leave `published` false until the host gates and repin finish.
