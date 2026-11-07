@@ -243,7 +243,7 @@ function dom() {
   const doc = new Element(null, 'document'); doc.ownerDocument = doc; doc.createElement = tag => new Element(doc, tag); doc.activeElement = doc;
   const host = new Element(doc), renders = [], ownership = { camera: 0, controls: 0, scene: 0 }, cameras = [];
   const kit = { ensureCss() {}, render: Object.fromEntries(['MiniGameFrame', 'QualityMeter', 'ShiftTimer'].map(name => [name, props => {
-    renders.push(name); const el = new Element(doc); if (name === 'MiniGameFrame') el.append(props.header, props.body, props.footer); return el;
+    renders.push(name); const el = new Element(doc); if (name === 'MiniGameFrame') el.append(props.headerElement, props.bodyElement, props.footerElement); return el;
   }])), update() {} };
   let atMs = 0, observation = { x: 0, z: 0, h: 0, v: 0 }, actions;
   const ports = { kit, clock: { now: () => atMs }, vehicle: { observe: () => observation }, emit: () => {}, settings: { touch: false },

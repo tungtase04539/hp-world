@@ -6,6 +6,8 @@
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="../../css/ui3/fonts.css">
 <link rel="stylesheet" href="../../css/ui3/tokens.css">
+<link rel="stylesheet" href="../../css/ui3/components.css">
+<link rel="stylesheet" data-v2kit href="../../css/v2/kit.css">
 <link rel="stylesheet" href="../../css/v2/transport.css">
 <style>
   * { box-sizing: border-box; }
@@ -26,58 +28,21 @@
   .qa-gauge-bar::after { content: ''; display: block; height: 100%; width: 76%; background: var(--teal); border-radius: inherit; }
   [data-layout="portrait"] .qa-gauge, [data-layout="landscape"] .qa-gauge { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 8px; }
   [data-layout="portrait"] .qa-gauge-bar, [data-layout="landscape"] .qa-gauge-bar { grid-column: 1 / -1; }
-  /* QA-only G14 Element double. No production component is defined here. */
-  .qa-timer { height: 100%; background: var(--glass-solid); border: 1px solid var(--line); border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 8px; }
-  .qa-timer b { font: 600 24px/28px var(--font-data); }
-  .qa-timer small { max-width: 44px; font-size: 10px; line-height: 12px; color: var(--ink-2); }
-  .qa-quality { width: 100%; height: 100%; padding: 6px 8px; background: var(--glass-solid); border: 1px solid var(--line); border-radius: 10px; display: grid; grid-template-columns: 1fr auto; align-content: center; gap: 2px 4px; }
-  .qa-quality small { font-size: 9px; color: var(--ink-2); }
-  .qa-quality b { font-size: 11px; }
-  .qa-quality i { display: block; grid-column: 1 / -1; height: 10px; border-radius: 6px; background: linear-gradient(to right,var(--alert),var(--sun),var(--teal),var(--green)); position: relative; }
-  .qa-quality i::after { content: ''; position: absolute; top: -2px; left: var(--mark); height: 14px; width: 3px; background: var(--ink); border: 1px solid var(--glass-solid); }
-  .qa-quality[data-orientation="vertical"] { grid-template-columns: 1fr; text-align: center; justify-items: center; }
-  .qa-quality[data-orientation="vertical"] i { grid-row: 1; height: 110px; width: 12px; background: linear-gradient(to top,var(--alert),var(--sun),var(--teal),var(--green)); }
-  .qa-quality[data-orientation="vertical"] i::after { left: -2px; top: auto; bottom: var(--mark); width: 16px; height: 3px; }
 </style>
 <canvas id="map" aria-hidden="true"></canvas>
-<div class="qa-caption"><strong id="place">Chợ Sắt</strong><small>G5a · HUD QA · injected kit double</small></div>
+<div class="qa-caption"><strong id="place">Chợ Sắt</strong><small>G5a · HUD QA · real G14 kit</small></div>
 <button id="steering" class="qa-drive" type="button"><span>Lái</span></button>
 <button id="throttle" class="qa-drive" type="button"><span>Ga · Phanh</span></button>
 <div id="stage"></div>
 <script type="module">
   import { createTransportFrame } from '../../js/jobs4/transport/frame.js';
-  import { icon } from '../../js/ui3/icon.js';
+  import { createV2Kit } from '../../js/ui/v2kit.js';
   const table = await fetch('../../content/v2/jobs_transport.json').then(r => { if (!r.ok) throw Error('table unavailable'); return r.json(); });
+  const tables = { economy: await fetch('../../content/v2/economy.json').then(r => { if (!r.ok) throw Error('economy unavailable'); return r.json(); }) };
   const host = document.getElementById('stage'), canvas = document.getElementById('map');
-  const ownership = { camera: 0, controls: 0, bounds: 0 }, calls = [], actions = [], poses = [];
-  let frame, options, boundsListener, lastBounds, controlActions;
+  const ownership = { camera: 0, controls: 0, bounds: 0 }, actions = [], poses = [];
+  let frame, kit, options, boundsListener, lastBounds, controlActions;
   const el = (tag, cls) => { const e = document.createElement(tag); e.className = cls; return e; };
-  const kits = new WeakMap();
-  const kit = Object.freeze({ ensureCss() { calls.push('ensureCss'); }, glyph(id, options) { return icon(id.replace(/^u3:/, ''), options); },
-    render: Object.freeze(Object.fromEntries(['MiniGameFrame', 'QualityMeter', 'ShiftTimer'].map(name => [name, props => {
-      calls.push(name); const e = el('div', `qa-${name}`); kits.set(e, name);
-      if (name === 'MiniGameFrame') e.append(props.header, props.body, props.footer);
-      else if (name === 'ShiftTimer') { e.className = 'qa-timer'; e.append(el('b', ''), el('small', '')); }
-      else { e.className = 'qa-quality'; e.append(el('small', ''), el('b', ''), el('i', '')); e.setAttribute('role', 'progressbar'); }
-      kit.update(e, props); return e;
-    }]))),
-    update(e, props) {
-      const name = kits.get(e);
-      if (name === 'MiniGameFrame') return;
-      const en = props.lang === 'en';
-      if (name === 'ShiftTimer') {
-        const n = Math.max(0, Math.floor(props.remainingS || 0));
-        e.children[0].textContent = `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
-        e.children[1].textContent = n <= 60 ? en ? 'Time nearly up' : 'Sắp hết giờ' : en ? 'remaining' : 'còn lại';
-      } else {
-        const q = Math.max(.8, Math.min(1.25, props.quality ?? 1)), band = q >= 1.15 ? 3 : q >= 1.05 ? 2 : q >= .9 ? 1 : 0;
-        e.dataset.orientation = props.orientation; e.style.setProperty('--mark', `${(q - .8) / .45 * 100}%`);
-        e.children[0].textContent = en ? 'Estimate' : 'Ước tính';
-        e.children[1].textContent = (en ? ['Fair', 'Steady', 'Skilled', 'Very skilled'] : ['Tạm được', 'Ổn', 'Khéo', 'Rất khéo'])[band];
-        e.setAttribute('aria-valuemin', '.8'); e.setAttribute('aria-valuemax', '1.25'); e.setAttribute('aria-valuenow', String(q));
-      }
-    },
-  });
   function getBounds({ width, height, leftHand }) {
     const w = height > width ? Math.min(180, (width - 36) / 2) : 220, y = height - 212;
     const left = { x: 12, y, width: w, height: 200 }, right = { ...left, x: width - 12 - w };
@@ -110,6 +75,9 @@
   function configure(next = {}) {
     frame?.dispose(); options = { jobId: 'xe_tai', lang: 'vi', touch: innerWidth < 1000, leftHand: false, reducedMotion: false, night: false, ...next };
     document.documentElement.dataset.theme = options.night ? 'night' : 'day'; document.documentElement.lang = options.lang;
+    const kitCss = document.querySelector('link[data-v2kit]'), transportCss = document.querySelector('link[href$="/transport.css"]');
+    if (options.kitAfter) transportCss.after(kitCss); else transportCss.before(kitCss);
+    kit = createV2Kit({ doc: document, tables, lang: options.lang, tier: 1 });
     document.getElementById('place').textContent = options.lang === 'en' ? 'Chợ Sắt · pickup' : 'Chợ Sắt · điểm nhận';
     frame = createTransportFrame(host, { kit, table, jobId: options.jobId, lang: options.lang, settings: { ...options, tier: 1 },
       controls: { getDriveBounds: getBounds,
@@ -127,12 +95,17 @@
   }
   for (const id of ['steering', 'throttle']) document.getElementById(id).addEventListener('click', () => actions.push(id));
   addEventListener('resize', resize);
-  window.__g5a = { configure, get frame() { return frame; }, get layout() { return frame.layout; }, ownership, actions, poses, calls,
+  window.__g5a = { configure, get frame() { return frame; }, get layout() { return frame.layout; }, ownership, actions, poses,
     inspect() {
       const elements = [...host.querySelectorAll('[data-slot],[data-action]')].filter(e => !e.hidden);
-      return { layout: frame.layout, ownership: { ...ownership }, visible: !frame.element.hidden, overflow: document.documentElement.scrollWidth > innerWidth,
+      const style = e => { const c = getComputedStyle(e); return Object.fromEntries(['backgroundColor','paddingTop','paddingRight','paddingBottom','paddingLeft','borderTopWidth','borderRightWidth','borderBottomWidth','borderLeftWidth','maxWidth','boxShadow','position','minHeight','marginTop','marginRight','marginBottom','marginLeft'].map(k => [k,c[k]])); };
+      return { kitSource: 'createV2Kit', kitCssOrder: [...document.querySelectorAll('link[rel="stylesheet"]')].map(e => new URL(e.href).pathname),
+        chrome: { root: style(frame.element), wrappers: ['header','body','footer'].map(name => { const el = frame.element.querySelector('.v2k-mini-' + name); return { name, style: style(el), height: el.getBoundingClientRect().height }; }) },
+        timerText: frame.slot('timer').textContent, qualityText: frame.slot('quality').textContent, estimateLabels: frame.slot('quality').querySelectorAll('.g5t-estimate').length, orientation: frame.slot('quality').dataset.orientation,
+        widgets: { timers: host.querySelectorAll('.v2k-shift-timer').length, meters: host.querySelectorAll('.v2k-quality-meter').length, abandon: host.querySelectorAll('[data-action="abandon"]').length },
+        layout: frame.layout, ownership: { ...ownership }, visible: !frame.element.hidden, overflow: document.documentElement.scrollWidth > innerWidth,
         rectangles: elements.map(e => { const r = e.getBoundingClientRect(); return { id: e.dataset.slot || e.dataset.action, x: r.x, y: r.y, width: r.width, height: r.height, text: e.textContent }; }),
-        actions: [...actions], camera: poses.at(-1), kitCalls: [...calls] };
+        actions: [...actions], camera: poses.at(-1) };
     } };
   configure();
 </script>

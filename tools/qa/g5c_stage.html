@@ -119,11 +119,11 @@ let api=null, task=null, plugin=null, vehicle=null, options={}, epoch=0, lastFra
 let input={forward:0,turn:0}, bot=false, waypoint=1, boundsListener=null, controlActions=null, trace=[], completed=[], leases=[], propsGroup=null;
 const held=new Set(), kits=new WeakMap();
 const kit={ensureCss(){},glyph:id=>icon(id.replace(/^u3:/,'')),render:{},update(e,p){
-  const name=kits.get(e);if(name==='ShiftTimer'){const n=Math.max(0,Math.ceil(p.remainingS||0));e.textContent=`${Math.floor(n/60)}:${String(n%60).padStart(2,'0')}`;}
-  if(name==='QualityMeter'){e.dataset.orientation=p.orientation;e.children[0].textContent=`Ước tính ×${p.quality.toFixed(2)}`;}
+  const name=kits.get(e);if(name==='ShiftTimer'){const n=Math.max(0,Math.ceil((p.remainingMs||0)/1000));e.textContent=`${Math.floor(n/60)}:${String(n%60).padStart(2,'0')}`;}
+  if(name==='QualityMeter'){e.children[0].textContent=`×${p.value.toFixed(2)}`;}
 }};
 for(const name of ['MiniGameFrame','QualityMeter','ShiftTimer'])kit.render[name]=p=>{const e=document.createElement('div');kits.set(e,name);
-  if(name==='MiniGameFrame')e.append(p.header,p.body,p.footer);
+  if(name==='MiniGameFrame')e.append(p.headerElement,p.bodyElement,p.footerElement);
   else if(name==='QualityMeter'){e.className='fixture-quality';e.append(document.createElement('b'),document.createElement('i'));}
   else e.className='fixture-timer';kit.update(e,p);return e;};
 function record(kind,data){trace.push({atMs:performance.now()-epoch,kind,...data});}
