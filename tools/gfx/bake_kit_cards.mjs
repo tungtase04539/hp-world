@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
+import {gzipSync} from 'node:zlib';
 import {loadCore,loadKits} from './xb1_lib/data.mjs';
 import packed from '../../js/gfx/kits/plan_core_data.js';
 import {loadPlanTable,recordFromPlan} from '../../js/gfx/kits/plan.js';
@@ -13,7 +14,7 @@ import {cardSurfaces} from '../../js/gfx/kits/cards.js';
 import {KIT_RENDER} from '../../js/gfx/kits/render_consts.js';
 import {predictFormat,chainBytes,mipCount} from '../../js/gfx/tex_formats.js';
 const root=new URL('../../',import.meta.url),read=p=>JSON.parse(fs.readFileSync(new URL(p,root))),sha=b=>createHash('sha256').update(b).digest('hex'),source=p=>sha(fs.readFileSync(new URL(p,root)));
-export const CARD_PACKING=Object.freeze({albedoA:['albedo.r × AO','albedo.g × AO','albedo.b × AO','biased tint+class code: 128 + 16*tint + 32*class'],nrao:['tangent normal X × .5 + .5','tangent normal Y × .5 + .5','inset / insetScaleM','255 reserved, no alpha weighting of numeric channels'],aoStrength:KIT_RENDER.cardAO,windowCell:'geometry/cell rectangles, never interpolated mask IDs',normalY:'up; PNG row zero = top',maskDecode:'A.alpha: round((byte-128)/16), tint=code%2, class=floor(code/2); wall=0 glass=1 sign=2 LED=3; cell IDs in metadata'});
+export const CARD_PACKING=Object.freeze({version:2,albedoA:['albedo.r × AO','albedo.g × AO','albedo.b × AO','128 untinted / 192 visible emit / 240 tinted'],nrao:['tangent normal X × .5 + .5','tangent normal Y × .5 + .5','inset / insetScaleM','255 reserved, no alpha weighting of numeric channels'],aoStrength:KIT_RENDER.cardAO,windowCell:'canonical LOD0 rectangles, class and uint24 identity in float metadata',normalY:'up; PNG row zero = top',maskDecode:'A.alpha: code=round((byte-128)/16); tint=code>=6; emit=3<=code<=5; numeric mips explicitly match the unchanged X0e reference'});
 const round=x=>Math.round(x*1e6)/1e6,ceil4=x=>Math.max(KIT_RENDER.cardDimensionBlock,Math.ceil(x/KIT_RENDER.cardDimensionBlock)*KIT_RENDER.cardDimensionBlock);
 export function coreInputs(){const {D}=loadCore(),table=loadPlanTable(packed),kits=loadKits(),inputs=[];for(let b=0;b<table.count;b++){const rec=recordFromPlan(table,D,b);if(!rec.type.kitted||!rec.kit)continue;const kitRaw=kits.raw[rec.kit],params=variantOf(kits.variants[rec.kit],rec.variantSeed,rec.k,rec.ctx);inputs.push({rec,kitRaw,params,lay:layout(rec,kitRaw,params),paints:kits.paints});}return {inputs,count:table.count,kits};}
 function memory(sets,density,caps){return sets.reduce((bytes,s)=>{const w=Math.max(1,ceil4(s.widthM*64)*density/64)|0,h=Math.max(1,ceil4(s.heightM*64)*density/64)|0,levels=mipCount(w,h);return bytes+['albedoA','nrao'].reduce((n,map)=>n+chainBytes(w,h,levels,predictFormat(map,caps),s.layers.length),0);},0);}
@@ -37,13 +38,28 @@ export async function planCards({inputs,materials,published=false,baked}={}){
  const pass=Object.values(profiles).every(p=>Object.values(p.caps).every(c=>c.fits&&c.densityPass));
  if(published&&(!pass||!baked||baked.bake?.sample||!baked.bake?.encode?.every(e=>e.pass)||!sets.every(s=>s.files?.albedoA&&s.files?.nrao)))throw Error('DESIGN/publish gate: budget and a complete verified full bake are required');
  const sampleBake=baked?{sources:baked.sources,sample:!!baked.bake?.sample,verified:baked.bake?.encode?.every(e=>e.pass)??false,files:baked.bake?.files??[],sets:baked.sets.map(s=>({id:s.id,layers:s.layers.map(l=>({key:l.key,layer:l.layer,windowRects:l.windowRects})),full:s.full,lite:s.lite,files:s.files}))}:null;
- return {schema:'hp.gfx.kitcards/1',published,sampleBake,packing:CARD_PACKING,sources:{kits:source('content/gfx/kits/index.json'),kitFiles:packed.sources,plan:source('js/gfx/kits/plan_core_data.js'),materials:source('content/gfx/materials.json'),bake:source('tools/gfx/bake_kit_cards.mjs'),surfaces:source('js/gfx/kits/cards.js'),bakePage:source('tools/qa/gfx/xb2b_probe.html'),bakeRunner:source('tools/qa/gfx/xb2b_probe.mjs')},coverage:{buildings:core?.count??inputs.length,kittedBuildings:inputs.length,surfaces,wallAreaM2:round(wallArea),exactAreaM2:round(wallArea),exactShare:1,nearest:[],byFamily},sets,profiles,gate:{pass,reason:pass?null:'DESIGN: minimum card density exceeds resident budget; no lower resolution published'}};
+ return {schema:'hp.gfx.kitcards/1',published,sampleBake,packing:CARD_PACKING,sources:{kits:source('content/gfx/kits/index.json'),kitFiles:packed.sources,plan:source('js/gfx/kits/plan_core_data.js'),materials:source('content/gfx/materials.json'),bake:source('tools/gfx/bake_kit_cards.mjs'),surfaces:source('js/gfx/kits/cards.js'),bakePage:source('tools/qa/gfx/xb2b_probe.html'),bakeRunner:source('tools/qa/gfx/xb2b_probe.mjs'),cardEncoder:source('tools/qa/gfx/xb2b_encode.mjs'),renderConstants:source('js/gfx/kits/render_consts.js')},coverage:{buildings:core?.count??inputs.length,kittedBuildings:inputs.length,surfaces,wallAreaM2:round(wallArea),exactAreaM2:round(wallArea),exactShare:1,nearest:[],byFamily},sets,profiles,gate:{pass,reason:pass?null:'DESIGN: minimum card density exceeds resident budget; no lower resolution published'}};
 }
-export function catalogModule(catalog){return '// GENERATED by tools/gfx/bake_kit_cards.mjs v1 — do not hand-edit\nexport default '+JSON.stringify(catalog)+';\n';}
+/** Runtime projection: dimensions, representatives and accumulated areas remain tool-side in planCards.
+ * Dictionary columns retain every semantic key/address and all shader/fallback metadata. */
+export function catalogModule(catalog){
+ const fields=['style','wall','wallClass','window','bayKind','storey','closure','age','windowRects','albedo','tint','wet','rough','insetScaleM'];
+ const values=[],indices=new Map(),index=value=>{
+  const text=JSON.stringify(value);
+  if(!indices.has(text)){indices.set(text,values.length);values.push(value);}
+  return indices.get(text);
+ };
+ const sets=catalog.sets.map(set=>({...set,layers:set.layers.map(layer=>fields.map(key=>index(layer[key])))}));
+ const data={fields,values,catalog:{...catalog,sets}};
+ const packed=gzipSync(JSON.stringify(data),{level:9}).toString('base64');
+ return '// GENERATED by tools/gfx/bake_kit_cards.mjs v1 — do not hand-edit\n'
+  +"import {expandCardCatalog} from './cards.js';\n"
+  +'export default await expandCardCatalog('+JSON.stringify(packed)+');\n';
+}
 export async function bakeCards(options={}){
  const {runBake}=await import('../qa/gfx/xb2b_probe.mjs');return runBake(options);
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href){const args=process.argv.slice(2),get=(k,d)=>args.includes(k)?args[args.indexOf(k)+1]:d;if(!args.includes('--plan')&&!args.includes('--bake'))throw Error('Use --plan [--out catalog.js] or --bake --out <evidence> [--families tube_old,tube_90s,fr_shop]');
  if(args.includes('--plan')){const c=await planCards({published:args.includes('--published'),baked:get('--from-bake')?JSON.parse(fs.readFileSync(get('--from-bake'),'utf8')):undefined}),out=get('--out','js/gfx/kits/cards_data.js');fs.mkdirSync(path.dirname(out),{recursive:true});fs.writeFileSync(out,out.endsWith('.js')?catalogModule(c):JSON.stringify(c,null,2)+'\n');console.log(JSON.stringify({coverage:c.coverage,gate:c.gate,profiles:c.profiles},null,2));if(!c.gate.pass)process.exitCode=2;}
- if(args.includes('--bake'))bakeCards({out:get('--out','/work/evidence/xb2b/cards'),families:get('--families','tube_old,tube_90s,fr_shop').split(','),ktx2:get('--ktx2','/work/evidence/xb2b/ktx2'),all:args.includes('--all'),published:args.includes('--published')}).then(result=>{console.log(JSON.stringify(result));if(!result.pass)process.exitCode=2;}).catch(error=>{console.error(error);process.exitCode=1;});
+ if(args.includes('--bake'))bakeCards({out:get('--out','/work/evidence/xb2b/cards'),families:get('--families','tube_old,tube_90s,fr_shop').split(','),ktx2:get('--ktx2','/work/evidence/xb2b/ktx2'),all:args.includes('--all'),published:args.includes('--published')}).then(result=>{console.log(JSON.stringify({pass:result.pass,cards:result.cards,pngDeterminism:result.pngDeterminism,ktxDeterminism:result.ktxDeterminism,catalog:result.catalog}));process.exit(result.pass?0:2);}).catch(error=>{console.error(error);process.exit(1);});
 }

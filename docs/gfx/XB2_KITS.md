@@ -395,3 +395,65 @@ streaming exists. With the real global texture, update `kitFade.value` **and** `
 on card, LOD2, depth and shared XB3 roof-fade uniforms. Shader keys do not change. Follow XB2a's
 reserved texel-zero/global-index convention. No worker/cache/runtime, cross-fade controller or
 game hooks are included in XB2b. Leave `published` false until the host gates and repin finish.
+
+## XB2bcFU — additive follow-up (2026-11-07)
+
+This section records the follow-up to the historical XB2b implementation above. The builders
+remain standalone, the generated catalogue remains unpublished, and the game has no consumer.
+The measured gates and remaining exceptions are in `docs/XB2bcFU_REPORT.md`; the older tables
+are retained as historical results.
+
+The runtime catalogue now uses deterministic dictionary columns compressed with gzip/base64.
+`cards_data.js` keeps its generated header and default export. `expandCardCatalog` uses built-in
+browser/worker decompression; the planner retains physical dimensions, representatives and area
+tables tool-side. Semantic keys, layer addresses, profile allocation and fallback statistics are
+preserved. This changes packaging, with no density or resident-budget change.
+
+Packing version 2 separates three visible pixel classes in albedo alpha: 128 untinted,
+192 emission and 240 wall tint. Numeric alpha stays 255. Version 1 remains decodable for older
+catalogues. Actual opening rectangles, uint24 hash, floor/bay, family schedule, tint, gain and FX
+are copied through the canonical LOD0 attribute encoder into per-instance float metadata.
+A representative image cannot assign a different window identity to the instance. Canonical
+flat metal/glass rectangles also retain their PBR response and depth relative to those openings.
+No additional painted artwork is inferred from these metadata.
+
+The card-only encoder leaves X0e's encoder, decoder and both acceptance thresholds unchanged.
+Numeric UASTC/Zstd mip levels are encoded from the same explicit reference resize used by X0e,
+then assembled as independent standard KTX2 levels. Albedo stays ETC1S. Bounded deterministic
+alpha feedback adjusts encoder inputs while the verifier continues comparing unmodified source
+images. Every completed bake retains original-verifier, alpha-code and determinism results;
+encoding success is independent of the street ΔE and visible-window gates.
+
+LOD1 face patches address up to four existing array pairs, with no resampling or density change.
+`packLod1Entries` groups bindings deterministically per material and cell and remaps only patch
+bank addresses. Geometry buffers and layer indices retain their identity. The QA renderer and
+`kit_cost` use the same packing helper. Cell size, radii and shares keep the existing policy.
+
+The follow-up adds canonical stepped walls and terrace roofs, balcony slab rows, French cornice
+prisms, collective/warehouse face cards, tower bands and crown envelopes, civic plinth strips,
+authored villa boundary cards and row-merged warehouse containers. Boundaries and containers
+require supplied parcel/yard polygons. Roadside petrol/site variants use their authored masses.
+Villa roofs retain their full geometry; temple roofs retain canonical reduced curved geometry.
+The basic old-tube shell follows the whole-house prism rule, but irregular and stepped core
+footprints can still exceed its ceiling; those are explicit failures in the report. A fixture pass
+is not full-core budget certification. Galleries, compound layouts, roof clutter and atlas item
+crops still need their authored surface/crop inputs where listed in the report.
+
+For reproducible evidence use two independent output directories with
+`node tools/gfx/bake_kit_cards.mjs --bake --out <dir>`, compare PNG/KTX2 hashes, then run
+`node tools/qa/gfx/xb2b_probe.mjs --catalog <dir>/catalog.json --out <probe-dir>`.
+Regenerate the shipped module only through `--plan --from-bake <dir>/catalog.json`.
+SwiftShader establishes functional composition and path consistency; it establishes no physical
+colour accuracy, GPU timing or integration approval.
+
+Callers that build against a material library with custom residency/pool capacities may supply
+`input.budget` to LOD1. It is forwarded to the internal canonical chunk encoder so flat awnings
+and the library lease use the same pool. The public builder signature is unchanged; omitted
+budgets retain the original default geometry, metadata, pool keys and counts. The follow-up
+retains an independent fixture hash comparison and a thin metal awning regression for this case.
+
+Final bake hashes are retained as produced. A later QA-only change passes that budget in the
+probe renderer/count model; `bake-source-equivalence.json` records the prior file snapshots,
+their actual bake hashes, the exact one-call replacements and unchanged bake function bodies.
+The final probe uses current source hashes. The generated module keeps current planner sources
+and the sample bake's actual source dictionary as separate provenance records.
