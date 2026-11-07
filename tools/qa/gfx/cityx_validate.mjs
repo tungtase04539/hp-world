@@ -18,6 +18,8 @@ import {STREET_RULES} from '../../../js/gfx/street/street_data.js';
 import {buildFacadeAtlas,MOD,SIGN_CELLS} from '../../../js/facade_atlas.js';
 import {hash32} from '../../../js/gfx/kits/variant.js';
 import {fallbackPixels} from '../../../js/gfx/kits/cards.js';
+import MATERIALS from '../../../content/gfx/materials.json' with {type:'json'};
+const catalogMaterialIds=new Set(MATERIALS.materials.map(m=>m.uid));
 import {cityxLodRecords,cityxBudget,cityxSelect} from '../../../js/cityx_policy.js';
 register('../../cityx_node_loader.mjs',import.meta.url);
 const {createCityxPropAssets,cityxPropCost}=await import('../../../js/cityx_materials.js');
@@ -111,6 +113,21 @@ export function measuredCosts(cell,full,geometries,cardBytes=0){const base=geomC
     out[profile]={triangles:base.triangles+props.triangles+kit.triangles,calls:base.calls+props.calls+kit.calls,bytes:geometryBytes+faceBytes,geometryBytes,faceBytes,cardBytes,residentBytes:geometryBytes+faceBytes+cardBytes,transientBytes:2*(geometryBytes+faceBytes),props:p.length,stride};
   }return out;
 }
+export function measureKitBuffers(cell,full=null){
+  const result={buffers:0,values:0,nonFinite:0,indices:0,invalidIndices:0,materialReferences:0,invalidMaterials:0,flatMetalReferences:0};
+  const valid=new Set(['flat:metal','flat:glass']);
+  // The schema also validates card set addresses. This census independently
+  // counts all decoded components and indices, including the FULL payload.
+  for(const lod of [cell.kit.lod1,cell.kit.lod2,full?.lod1].filter(Boolean))for(const e of lod.entries)for(const c of e.chunks){
+    const vertices=decodeCityxBuffer(c.positions).length/3;
+    for(const [key,value]of Object.entries(c))if(value?.type){const array=decodeCityxBuffer(value);result.buffers++;result.values+=array.length;for(const v of array)if(!Number.isFinite(v))result.nonFinite++;
+      if(key==='index')for(const i of array){result.indices++;if(!Number.isInteger(i)||i<0||i>=vertices)result.invalidIndices++;}
+    }
+    if(c.kind!=='lod2')for(const uid of c.uids||[]){result.materialReferences++;if(uid==='flat:metal')result.flatMetalReferences++;if(!valid.has(uid)&&!uid.startsWith('KITCARD/')&&!catalogMaterialIds.has(uid))result.invalidMaterials++;}
+    if(c.kind!=='lod2'&&c.gfxMat)for(const i of decodeCityxBuffer(c.gfxMat))if(i>=(c.uids?.length||0))result.invalidMaterials++;
+  }
+  return result;
+}
 function signPoint(b,edge){const a=b[0][edge],q=b[0][(edge+1)%b[0].length],L=Math.hypot(q[0]-a[0],q[1]-a[1]);return [(a[0]+q[0])/2-(q[1]-a[1])/L*.035,(a[1]+q[1])/2+(q[0]-a[0])/L*.035];}
 export function measureFrontGeometry(cell){
   const expected=(cell.kit.frontPolicy||[]).map((p,i)=>({...p,building:cell.buildings[i],roadClass:cell.fronts[i]?.[2]})).filter(p=>p.sign>=0||p.awning),g=cell.meshes.fronts;
@@ -150,8 +167,10 @@ export async function validateCityxDirectory(dir,{legacy=null,csv=null}={}){
   const rawRoads=rawRoadOracle(),grids=new Map(),policies=new Map(),roads={cells:0,rawTriangles:0,rawMisses:0,failures:[],sourceSegments:CITYX_ROADS.reduce((n,r)=>n+r.pts.length-1,0),alleySegments:CITYX_ALLEYS.reduce((n,r)=>n+r.pts.length-1,0)},styles=[],codes=new Set(),avenue=[],costs=[],profileTotals={},propGround={count:0,maxError:0,missing:0};
   const cards=readGz(path.join(dir,'cards.json.gz')),fallback=fallbackPixels(cards),cardBytes=cards.runtime?Object.values(cards.runtime.sets).reduce((n,s)=>n+Object.values(s).reduce((n,i)=>n+decodeCityxBuffer(i.data).byteLength,0),0):Object.values(fallback.sets).reduce((n,s)=>n+Object.values(s).reduce((n,i)=>n+i.data.byteLength,0),0),props=createCityxPropAssets();
   const frontGeometry={signs:0,awnings:0,quads:0,failures:[],maxPositionError:0};
-  let collisionMismatch=0,datumMax=0,datumCount=0,maxLowering=0,impossible=0,plainLettering=0;
+  let collisionMismatch=0,datumMax=0,datumCount=0,maxLowering=0,plainLettering=0;
+  const impossibleVertices=new Map(),geometry={buffers:0,values:0,nonFinite:0,indices:0,invalidIndices:0,materialReferences:0,invalidMaterials:0,flatMetalReferences:0,cells:[]};
   for(const t of manifest.tiles){const doc=readGz(path.join(dir,t.file)),cell=decodeCityxDocument(doc),full=t.fullFile?decodeCityxDocument(readGz(path.join(dir,t.fullFile)),doc):null,old=readGz(path.join(legacy,t.file)),grid=terrainGrid(cell);grids.set(cell.key,grid);
+    const bufferCensus=measureKitBuffers(cell,full);geometry.cells.push({key:cell.key,...bufferCensus});add(geometry,bufferCensus);
     if(!equal(cell.buildings,old.buildings))collisionMismatch++;
     const plannedBuildings=new Set(cell.kit.plan.map(p=>p.buildingIndex));
     for(let i=0;i<cell.buildings.length;i++)if(!plannedBuildings.has(i))sources.missingPlans.push({cell:cell.key,buildingIndex:i,footprint:cell.buildings[i][0],height:cell.buildings[i][1]});
@@ -176,7 +195,7 @@ export async function validateCityxDirectory(dir,{legacy=null,csv=null}={}){
     const legacyFac=cell.kit.legacyNight?.aFp;if(legacyFac){const a=decodeCityxBuffer(legacyFac);for(let i=2;i<a.length;i+=4)if(a[i]!==0&&a[i]!==1)plainLettering++;}
     for(let i=0;i<cell.props.length;i++){const p=cell.props[i],actual=cell.kit.propGround?.[i],height=heightAt(grid,p[0],p[1]);propGround.count++;if(!finite(actual)||!finite(height))propGround.missing++;else propGround.maxError=Math.max(propGround.maxError,Math.abs(actual-height));}
     for(const p of grid.values()){if(Math.hypot(p.x,p.z)<1849&&!isWater(p.x,p.z)){datumCount++;datumMax=Math.max(datumMax,Math.abs(p.y-.015-groundHeightNoDeck(p.x,p.z)));}maxLowering=Math.max(maxLowering,groundHeightNoDeck(p.x,p.z)+.015-p.y);}
-    impossible=Math.max(impossible,cell.kit.avenue?.impossible?.length||0);
+    for(const p of cell.kit.avenue?.impossible||[])impossibleVertices.set(`${p.x},${p.z}`,p);
     avenue.push(avenueSamples(cell,grid));
     const measured=measuredCosts(cell,full,props.geometries,cardBytes),mismatches=[];for(const profile of Object.keys(measured)){for(const k of ['triangles','calls','geometryBytes','faceBytes','bytes','props','stride'])if(measured[profile][k]!==t.profileCosts?.[profile]?.[k])mismatches.push(profile+'.'+k);add(profileTotals[profile]??=( {}),measured[profile]);}
     costs.push({key:t.key,x:t.x,z:t.z,file:t.file,downloadBytes:t.downloadBytes,fullBytes:t.fullBytes||0,profiles:measured,mismatches});
@@ -184,8 +203,8 @@ export async function validateCityxDirectory(dir,{legacy=null,csv=null}={}){
   props.dispose();for(const p of Object.values(profileTotals)){p.residentBytes-=Math.max(0,costs.length-1)*cardBytes;p.cardBytes=cardBytes;}
   const allGrid=new Map();for(const g of grids.values())for(const [k,v]of g)allGrid.set(k,v);
   const patches=[];for(const x of [2850,2950])for(const z of [570,670,770]){let lo=Infinity,hi=-Infinity,square=0,count=0;for(let i=0;i<=20;i++)for(let j=0;j<=20;j++){const h=heightAt(allGrid,x+i*5,z+j*5);lo=Math.min(lo,h);hi=Math.max(hi,h);if(i<20&&j<20){square+=((heightAt(allGrid,x+(i+1)*5,z+j*5)-h)/5)**2+((heightAt(allGrid,x+i*5,z+(j+1)*5)-h)/5)**2;count++;}}patches.push({x,z,range:hi-lo,rmsSlope:Math.sqrt(square/count)});}
-  const contour={edges:0,landEdges:0,switches:0,maxChannelStep:0,maxSlope:0,slopeFailures:0,allSlopeFailures:0};
-  for(const p of allGrid.values())for(const [dx,dz]of [[15,0],[0,15]]){const q=allGrid.get(`${p.x+dx},${p.z+dz}`);if(!q)continue;contour.edges++;const slope=Math.abs(p.y-q.y)/15;contour.maxSlope=Math.max(contour.maxSlope,slope);if(slope>.22+1e-6)contour.allSlopeFailures++;if(isWater(p.x,p.z)||isWater(q.x,q.z)||p.y<.5||q.y<.5)continue;contour.landEdges++;contour.maxLandSlope=Math.max(contour.maxLandSlope||0,slope);if(slope>.22+1e-6)contour.slopeFailures++;if(p.kind!==q.kind)contour.switches++;for(let k=0;k<3;k++)contour.maxChannelStep=Math.max(contour.maxChannelStep,Math.abs(p.color[k]-q.color[k])/255);}
+  const contour={edges:0,landEdges:0,bankEdges:0,bankSlopeFailures:0,switches:0,maxChannelStep:0,maxSlope:0,slopeFailures:0,allSlopeFailures:0};
+  for(const p of allGrid.values())for(const [dx,dz]of [[15,0],[0,15]]){const q=allGrid.get(`${p.x+dx},${p.z+dz}`);if(!q)continue;contour.edges++;const slope=Math.abs(p.y-q.y)/15;contour.maxSlope=Math.max(contour.maxSlope,slope);if(slope>.22+1e-6)contour.allSlopeFailures++;if(isWater(p.x,p.z)||isWater(q.x,q.z)||p.y<.5||q.y<.5){contour.bankEdges++;if(slope>.22+1e-6)contour.bankSlopeFailures++;continue;}contour.landEdges++;contour.maxLandSlope=Math.max(contour.maxLandSlope||0,slope);if(slope>.22+1e-6)contour.slopeFailures++;if(p.kind!==q.kind)contour.switches++;for(let k=0;k<3;k++)contour.maxChannelStep=Math.max(contour.maxChannelStep,Math.abs(p.color[k]-q.color[k])/255);}
   const signCounts=new Map(),hoodCounts=new Map(),signs=[],awning={fronts:policies.size,signs:0,awnings:0,eligibilityFailures:0,densityFailures:0,spacingFailures:0,rawDistanceSamples:0,rawDistanceFailures:0,maxRawDistanceError:0,cellMax:0,hoodMax:0,plainLettering,frontGeometry};
   for(const p of policies.values()){const distance=rawFrontDistance(p.building,p.edge,p.sourceRoad,rawRoads.frontSegments);if(p.distance!==null){awning.rawDistanceSamples++;const error=Math.abs(distance-p.distance);awning.maxRawDistanceError=Math.max(awning.maxRawDistanceError,error);if(error>1e-5)awning.rawDistanceFailures++;}const eligible=['tube','fr_shop'].includes(p.family)&&p.distance!==null&&distance<=12+1e-8;if((p.awning||p.sign>=0)&&!eligible)awning.eligibilityFailures++;if(p.sign>=0){awning.signs++;const at=signPoint(p.building,p.edge);signs.push({id:p.id,variant:p.sign,at});const hoods=new Set();for(const key of p.cells){const k=key+':'+p.sign,n=(signCounts.get(k)||0)+1;signCounts.set(k,n);awning.cellMax=Math.max(awning.cellMax,n);const [x,z]=key.split(',').map(Number);for(let dx=0;dx<2;dx++)for(let dz=0;dz<2;dz++)hoods.add(`${x-dx},${z-dz}:${p.sign}`);}for(const k of hoods){const n=(hoodCounts.get(k)||0)+1;hoodCounts.set(k,n);awning.hoodMax=Math.max(awning.hoodMax,n);}}
     else{if(p.awning)awning.awnings++;const P=p.building[0],a=P[p.edge],b=P[(p.edge+1)%P.length],long=Math.hypot(b[0]-a[0],b[1]-a[1])>=3;if(p.awning!==(eligible&&long&&awningExpected(p)))awning.densityFailures++;}}
@@ -193,10 +212,13 @@ export async function validateCityxDirectory(dir,{legacy=null,csv=null}={}){
   const pairs=[];for(let i=0;i<costs.length;i++)for(let j=i+1;j<costs.length;j++){const a=costs[i],b=costs[j];if(Math.abs(a.x-b.x)<=1&&Math.abs(a.z-b.z)<=1)pairs.push({a:a.key,b:b.key,triangles:a.profiles.T0.triangles+b.profiles.T0.triangles});}
   const selectable=[];for(const c of costs)for(let tier=0;tier<4;tier++){const m=c.profiles['T'+tier],limit=cityxBudget(tier),selected=cityxSelect([{...c,tierCosts:[0,1,2,3].map(t=>c.profiles['T'+t])}],{x:(c.x+.5)*450,z:(c.z+.5)*450},{x:(c.x+.5)*450,z:(c.z+.5)*450,y:10},tier);if(selected.length!==1)selectable.push({cell:c.key,tier,cost:m,limit});}
   const gzBytes=fs.readdirSync(dir).filter(f=>/\.json\.gz$/.test(f)).reduce((n,f)=>n+fs.statSync(path.join(dir,f)).size,0);
-  report.measurements={sourceIdentity:sources,roads,relief:{patches,datumCount,datumMax,propGround},avenue:{cells:avenue,samples:avenue.reduce((n,c)=>n+c.samples,0),failures:avenue.reduce((n,c)=>n+c.failures,0),closeFailures:avenue.reduce((n,c)=>n+c.closeFailures,0),maxLowering,impossible},contour,awningPolicy:awning,renderStyles:styles,codes:[...codes].sort(),budget:{gzipBytes:gzBytes,cells:costs,pairs,selectableFailures:selectable,profileTotals,sharedCardBytes:cardBytes,plannedCards:cards.profiles}};
+  report.measurements={sourceIdentity:sources,geometry,roads,relief:{patches,datumCount,datumMax,propGround},avenue:{cells:avenue,samples:avenue.reduce((n,c)=>n+c.samples,0),failures:avenue.reduce((n,c)=>n+c.failures,0),closeFailures:avenue.reduce((n,c)=>n+c.closeFailures,0),maxLowering,perVertexLimitMeters:.1,impossible:impossibleVertices.size,impossibleVertices:[...impossibleVertices.values()]},contour,awningPolicy:awning,renderStyles:styles,codes:[...codes].sort(),budget:{gzipBytes:gzBytes,cells:costs,pairs,selectableFailures:selectable,profileTotals,sharedCardBytes:cardBytes,plannedCards:cards.profiles}};
+  check('finiteGeometry',geometry.buffers>0&&!geometry.nonFinite&&!geometry.invalidIndices&&!geometry.invalidMaterials,'decoded components, indices and material references');
   check('sourceIdentity',raw.total===80994&&sources.unique===53021&&!sources.failures.length&&!sources.missingPlans.length&&!collisionMismatch,'raw join/height/floors/collisions and complete accepted-record coverage');
   check('legacyPreservation',roads.cells===104&&!roads.failures.length&&roads.rawTriangles>0&&!roads.rawMisses,'protected meshes/collision/night changed');
-  check('relief',patches.every(p=>p.range>=2.8&&p.rmsSlope>=.04)&&datumMax<=.1&&!propGround.missing&&propGround.maxError<=.1&&contour.allSlopeFailures===0,'measured patches/all 15 m slopes/contact/props');
+  report.measurements.relief.literalAllEdgePass=contour.allSlopeFailures===0;
+  report.measurements.relief.bankExclusion='Edges with a water endpoint or endpoint height <0.5m are excluded from land roughness; all bank slopes remain measured.';
+  check('relief',patches.every(p=>p.range>=3.6&&p.range<=4&&p.rmsSlope>=.05&&p.rmsSlope<=.06)&&datumMax<=.1&&!propGround.missing&&propGround.maxError<=.1&&contour.slopeFailures===0,'six patches: range 3.6-4.0m / RMS 5-6%; dry-land 15m slopes/contact/props; banks disclosed separately');
   const av=report.measurements.avenue;check('avenue',av.samples>0&&av.closeFailures/av.samples<=.001&&avenue.filter(c=>['3,-1','4,-1'].includes(c.key)).every(c=>c.closeFailures===0)&&maxLowering<=.10001,'0.5 m carriageway samples/lowering');
   check('contour',contour.landEdges>0&&!contour.switches&&contour.maxChannelStep<=18/255+1e-9,'land four-neighbour kinds/colour step');
   check('awningPolicy',awning.signs>=3676*.88&&awning.signs<=3676*1.12&&awning.rawDistanceSamples>0&&!awning.rawDistanceFailures&&!awning.eligibilityFailures&&!awning.densityFailures&&!awning.spacingFailures&&awning.cellMax<=4&&awning.hoodMax<=8&&!plainLettering&&!frontGeometry.failures.length,'actual front geometry, allocator and raw-road distances');

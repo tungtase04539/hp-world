@@ -347,8 +347,8 @@ export async function generate(csvFile,outDir,options={}){
   // only while authoring CITYX detail; runtime still receives the normal
   // roadnet meshes and never imports OSM arrays.
   const roadTriangles=[];
-  for(const t of full.tiles.values()){
-    const g=t.roads;if(!g)continue;
+  for(const t of options.gfx2?tiles.values():full.tiles.values())for(const kind of options.gfx2?['roads','roadsBand']:['roads']){
+    const g=options.gfx2?t.meshes[kind]:t[kind];if(!g)continue;
     for(let k=0;k<g.index.length;k+=3){const P=[0,1,2].map(j=>{const i=g.index[k+j]*3;return [g.position[i],g.position[i+1],g.position[i+2]];});
       const u=P[1].map((v,i)=>v-P[0][i]),v=P[2].map((q,i)=>q-P[0][i]),n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],l=Math.hypot(...n);
       if(l&&Math.abs(n[1]/l)>.95)roadTriangles.push(P);

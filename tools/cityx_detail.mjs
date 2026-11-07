@@ -31,7 +31,7 @@ export function gfx2Noise(x,z,seed=2){
 export function gfx2DetailContext(base,options={}){
   const ctx=base.segments?{...base}:detailContext(base),bounds=options.bounds||{minX:-2250,maxX:4050,minZ:-900,maxZ:3150},baseHeight=options.baseHeight||base.height||(()=>0),waterSD=options.waterSD||(()=>Infinity);
   const relief={...GFX2_RELIEF,...options.relief},ease=v=>{const t=Math.max(0,Math.min(1,v));return t*t*(3-2*t);},cache=new Map();
-  const roadGrid=new Grid(30),tops=options.roadTriangles||[],avenue={vertices:0,lowered:0,impossible:[],maxLowering:0};
+  const roadGrid=new Grid(30),tops=options.roadTriangles||[],avenue={limitMeters:.1,vertices:0,lowered:0,impossible:[],maxLowering:0};
   tops.forEach((p,i)=>roadGrid.insert(i,bbox(p.map(v=>[v[0],v[2]]))));
   const roadAt=(x,z)=>{let y=Infinity;roadGrid.query([x,z,x,z],i=>{const [a,b,c]=tops[i],d=(b[2]-c[2])*(a[0]-c[0])+(c[0]-b[0])*(a[2]-c[2]);if(Math.abs(d)<1e-10)return;const u=((b[2]-c[2])*(x-c[0])+(c[0]-b[0])*(z-c[2]))/d,v=((c[2]-a[2])*(x-c[0])+(a[0]-c[0])*(z-c[2]))/d;if(u>=-1e-7&&v>=-1e-7&&u+v<=1+1e-7)y=Math.min(y,a[1]*u+b[1]*v+c[1]*(1-u-v));});return y;};
   const height=(x,z)=>{
@@ -52,21 +52,26 @@ export function gfx2DetailContext(base,options={}){
     // Every regular terrain triangle uses corners up to sqrt(2)*15 m from
     // its road intersection. Fit those supporting land vertices to the
     // nearby carriageway plane, so the 0.5 m oracle sees the same gap.
-    let support=Infinity;
-    if(original>=.5&&!ctx.isWater(x,z))roadGrid.query([x-22,z-22,x+22,z+22],i=>{
+    let support=Infinity,rejected=null;
+    const land=original>=.5&&!ctx.isWater(x,z);
+    roadGrid.query([x-22,z-22,x+22,z+22],i=>{
       const P=tops[i],near=P.some((a,j)=>segDist(x,z,a[0],a[2],P[(j+1)%3][0],P[(j+1)%3][2])<=22)||pointInPoly(P.map(v=>[v[0],v[2]]),x,z);
       if(!near)return;const [a,b,c]=P,d=(b[2]-c[2])*(a[0]-c[0])+(c[0]-b[0])*(a[2]-c[2]);if(Math.abs(d)<1e-8)return;
       const u=((b[2]-c[2])*(x-c[0])+(c[0]-b[0])*(z-c[2]))/d,v=((c[2]-a[2])*(x-c[0])+(a[0]-c[0])*(z-c[2]))/d,y=a[1]*u+b[1]*v+c[1]*(1-u-v);
-      // Raised bridges retain their independent deck and water masks.
-      if(Math.abs(y-.036-original)<=.1)support=Math.min(support,y-.036);
+      const target=y-.036,change=original-target;
+      if(land&&Math.abs(change)<=avenue.limitMeters+1e-8)support=Math.min(support,target);
+      else if(!rejected||Math.abs(change)<Math.abs(rejected.lower))rejected={x,z,lower:change,road:y,before:original,reason:land?(change>0?'lowering-limit':'raising-limit'):'water-bank-mask'};
     });
     if(Number.isFinite(support))value=support;
 
     // The visible ground has a 15 mm lift. Lower only a vertex which would
     // otherwise approach the carriageway closer than 25 mm; never clamp an
     // impossible correction into a silently passing value.
-    const target=Number.isFinite(support)?support:Number.isFinite(road)?road-.021-.015:Infinity,lower=(Number.isFinite(road)||Number.isFinite(support)?original:original+rise)-target;
-    if(Number.isFinite(target)&&lower>0){avenue.vertices++;if(lower>.1+1e-8){value=original+rise;avenue.impossible.push({x,z,lower,road:Number.isFinite(road)?road:target+.036,before:value});}else{value=target;avenue.lowered++;avenue.maxLowering=Math.max(avenue.maxLowering,lower);}}
+    const target=Number.isFinite(support)?support:Number.isFinite(road)&&land?road-.021-.015:Infinity,lower=(Number.isFinite(road)||Number.isFinite(support)?original:original+rise)-target;
+    // A rejected support fit used to disappear from the audit entirely. Each
+    // cached vertex now records its nearest rejected plane and the hard limit.
+    if(!Number.isFinite(support)&&rejected)avenue.impossible.push(rejected);
+    if(Number.isFinite(target)&&lower>0){avenue.vertices++;if(lower>avenue.limitMeters+1e-8){value=original+rise;if(!rejected)avenue.impossible.push({x,z,lower,road:Number.isFinite(road)?road:target+.036,before:value,reason:'lowering-limit'});}else{value=target;avenue.lowered++;avenue.maxLowering=Math.max(avenue.maxLowering,lower);}}
     cache.set(key,value);return value;
   };
   const groundAt=(x,z)=>{const s=relief.grid,x0=Math.floor(x/s)*s,z0=Math.floor(z/s)*s,u=(x-x0)/s,v=(z-z0)/s,a=height(x0,z0),b=height(x0,z0+s),c=height(x0+s,z0+s),d=height(x0+s,z0);return v>=u?a*(1-v)+b*(v-u)+c*u:a*(1-u)+c*v+d*(u-v);};
