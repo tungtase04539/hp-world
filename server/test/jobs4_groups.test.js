@@ -8,6 +8,32 @@ import {definePlugin} from '../../js/shared/v2/jobs_api.js';
 import {groupMoneyBonus,shiftPay,dailyCap} from '../../js/shared/v2/econ.js';
 import {realMsUntilGameHour} from '../../js/shared/v2/clock.js';
 const tables=loadTables();let db;
+
+test('G6fFU night_net refuses non-pullers at create/join and stores the same NPC roster in every task', async () => {
+ const {fisherPlugin}=await import('../../js/shared/v2/jobs/service/fishing.js');
+ for (const count of [1,2,3,4]) {
+  const at=Math.ceil(Date.now()+realMsUntilGameHour(Date.now(),23)), ids=[];
+  for(let i=0;i<5;i++)ids.push((await db.one('INSERT INTO accounts DEFAULT VALUES RETURNING id')).id);
+  const party=(await db.one('INSERT INTO game.party(leader_id) VALUES($1) RETURNING id',[ids[0]])).id;
+  for(const id of ids){
+   await db.query('INSERT INTO game.party_member(account_id,party_id) VALUES($1,$2)',[id,party]);
+   await db.query("INSERT INTO v2_job_xp(account_id,job_id,xp,level) VALUES($1,'ngu_dan_song',10500,10)",[id]);
+  }
+  const ctx={canPlay:true,age:'18+',position:{x:-441.9,z:-58.8},weather:{state:'clear',wind:.7}};
+  const jobs=createJobs4({db,tables,plugins:[fisherPlugin],now:()=>at,
+   policies:{ngu_dan_song:{offerContext:()=>({now:at,groupTask:'night_net',pullers:4})}},
+   authority:{context:()=>ctx,sessionOf:()=>({channel:1,entity:{x:0,z:0}})}});
+  await assert.rejects(jobs.group.create(ids[0],{jobId:fisherPlugin.id,role:'ngu_dan',reqId:0},ctx),/bad_request/);
+  const group=await jobs.group.create(ids[0],{jobId:fisherPlugin.id,role:'keo_luoi_1',reqId:1},ctx);
+  assert.deepEqual(group.roles.map(r=>r.id),fisherPlugin.roles.slice(1));
+  for(let i=1;i<count;i++)await jobs.group.join(ids[i],{groupId:group.groupId,role:`keo_luoi_${i+1}`,reqId:2},ctx);
+  await assert.rejects(jobs.group.join(ids[4],{groupId:group.groupId,role:'ngu_dan',reqId:2},ctx),/bad_request/);
+  if(count===4)await assert.rejects(jobs.group.join(ids[4],{groupId:group.groupId,role:'keo_luoi_4',reqId:2},ctx),/role_taken/);
+  const started=await jobs.group.start(ids[0],{groupId:group.groupId,reqId:3},ctx);
+  assert.equal(started.roles.filter(r=>!r.npc).length,count);
+  for(const offer of started.tasks)assert.deepEqual(offer.task.slots.map(({id,npc})=>({id,npc})),started.roles.map(({id,npc})=>({id,npc})));
+ }
+});
 before(async()=>{db=await createDb({driver:'pglite',pgliteDir:'memory'});await migrate(db);});after(async()=>db?.close());
 const roles=['cook','prep','serve','clean','wrap'];
 const plugin=definePlugin({id:'banh_mi_que',group:'food',roles,makeTask:(seed,rank,ctx)=>({seed,rank,role:ctx.role,durationS:240}),

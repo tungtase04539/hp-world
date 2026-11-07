@@ -119,8 +119,10 @@ const makeTask = ruleFunction((seed, rank, ctx = {}) => {
   const random = serviceRandom(seed), activeRank = rank === 'chu' ? 'tho_ca' : rank;
   const role = ctx.role ?? (night ? 'keo_luoi_1' : 'ngu_dan');
   if (!roles.includes(role) || !night && role !== 'ngu_dan') return ruleError('invalid_role');
-  const pullers = night ? ctx.pullers ?? design.parameters.nightNet.minPullers : 0;
+  const pullers = night ? ctx.groupRoles?.length ?? ctx.pullers ?? design.parameters.nightNet.minPullers : 0;
   if (night && (!Number.isInteger(pullers) || pullers < design.parameters.nightNet.minPullers || pullers > design.parameters.nightNet.maxPullers || roles.indexOf(role) < 1 || roles.indexOf(role) > pullers)) return ruleError('invalid_pullers');
+  if (night && ctx.groupRoles !== undefined && (!Array.isArray(ctx.groupRoles) || ctx.groupRoles.length !== pullers ||
+      !ctx.groupRoles.every((r, i) => r?.id === `keo_luoi_${i + 1}` && typeof r.npc === 'boolean' && (r.id !== role || r.npc === false)))) return ruleError('invalid_roster');
   const minimumDurationMs = row.shiftMinutes[0] * 60000, maxDurationMs = row.shiftMinutes[1] * 60000;
   const cueLeadMs = design.musician.cueLeadMs, retryDelayMs = design.validation.minReactionMs;
   const durationMs = minimumDurationMs + cueLeadMs;
@@ -155,7 +157,7 @@ const makeTask = ruleFunction((seed, rank, ctx = {}) => {
       rounds.push(round);
     }
   }
-  const slots = night ? Array.from({ length: pullers }, (_, i) => ({ id: `keo_luoi_${i + 1}`, baseRole: 'keo_luoi', npc: ctx.groupTask !== 'night_net' && role !== `keo_luoi_${i + 1}` })) : [];
+  const slots = night ? Array.from({ length: pullers }, (_, i) => ({ id: `keo_luoi_${i + 1}`, baseRole: 'keo_luoi', npc: ctx.groupRoles?.[i].npc ?? (ctx.groupTask !== 'night_net' && role !== `keo_luoi_${i + 1}`) })) : [];
   const pulls = night ? makeBeatMap(`${seed}:fishing:night`, { count: pullers * 8, startAtMs: 6000, endAtMs: minimumDurationMs - net.sinkMs - cueLeadMs * 2, cueLeadMs, lanes: pullers, guardMs: cueLeadMs * 2 }).map((b, i) => ({ ...b, id: `pull_${i + 1}`, lane: i % pullers, role: slots[i % pullers].id, baseRole: 'keo_luoi', deadlineMs: b.targetAtMs + cueLeadMs })) : [];
   const catchPolicy = { ...copy(design.catchModel), peakHours: copy(design.catchModel.dawnDuskHours), periodHours: copy(design.periodHours), weatherMap: copy(design.weatherMap) };
   // G6a projects ngu_dan_song.peakHours from jobs.json into dawnDuskHours.
@@ -278,6 +280,6 @@ function evaluate(events, task, nowMs) {
   return freezeData({ quality, valid: flags.length === 0, flags, beats, state: { completed, roundIndex: index, stage, holding: held, nightRead, netRetrieved, previousAtMs: previous, nowMs } });
 }
 export const fishingProgress = Object.freeze((events, task, nowMs = events?.at?.(-1)?.atMs ?? 0) => evaluate(events, task, nowMs));
-export const fisherPlugin = definePlugin({ id: 'ngu_dan_song', group: 'service', roles, makeTask,
+export const fisherPlugin = definePlugin({ id: 'ngu_dan_song', group: 'service', roles, groupRoles: freezeData(roles.slice(1)), makeTask,
   score: (events, task) => evaluate(events, task, events?.at?.(-1)?.atMs ?? 0),
   minDurationS: task => isFishingTask(task) ? Math.max(task.minimumDurationMs, task.durationMs) / 1000 : 0 });
