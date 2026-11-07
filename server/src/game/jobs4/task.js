@@ -62,7 +62,7 @@ export async function acceptTask(engine, account, body, ctx) {
     await applyAcceptPolicy(engine, q, {account, taskId: body.taskId, jobId: row.job_id, rank: row.rank,
       role: row.role ?? engine.host.plugin(row.job_id).roles[0], groupId: row.group_id ?? null, reqId: body.reqId ?? null,
       acceptedAt: at, expiresAt: at + 20 * 60000, task: row.task, ctx: trustedContext(context)});
-    const time = gameTime(at), modifiers = shiftModifiers(engine.tables, {jobId: row.job_id, gameHour: time.hour + time.minute / 60, weather: context.weather});
+    const time = gameTime(at), modifiers = shiftModifiers(engine.tables, {jobId: row.job_id, gameHour: time.hour + time.minute / 60, weather: context.weather, streetEvents: context.streetEvents});
     const updated = await q.one(`UPDATE v2_jobs4_task SET status='accepted',accepted_at=$3,expires_at=$4,
       accept_req_id=$5,modifiers=$6,played_minutes_start=$7,revision=revision+1 WHERE account_id=$1 AND task_id=$2 RETURNING revision`,
     [account, body.taskId, new Date(at), new Date(at + 20 * 60000), body.reqId, JSON.stringify(modifiers), context.playedMinutesToday]);

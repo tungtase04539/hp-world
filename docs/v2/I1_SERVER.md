@@ -148,3 +148,88 @@ Follow-up acceptance: client 8/8; server 91/93, with only the pre-existing G11FU
 ride amount=0 case and its parent failing, reproduced on BASE. No skips or
 cancellations; all 13 I1a server tests pass. The report retains the raw commands,
 query counts, off comparisons and separately classified historical failures.
+
+## I1b
+
+`createI1JobComposition(app)` memoizes one asynchronous composition per app.
+The existing jobs4 adapter invokes the G2 registrar once with all 20 eligible
+ordinary plugins: four port, six food, four transport and six service plugins.
+`ca_tau`, `tour_photo` and the closed sea jobs remain outside that catalog.
+The G3g and G6g adapters keep their original mixed controllers, task reservations
+and exclusion checks. No G5 `register` or duplicate legacy registrar is invoked.
+
+The coordinator now waits for jobs4, port, service_jobs, service_tour, cups and
+rep as well as the I1a linking rows. Sổ and world registration also participate
+before the last awaited `ready()`. It installs the counter/learning forwarding
+ports before discovery, then links the shared economy, authority weather, real
+G17 sources and G11 eat/ride providers before listen. `start` only checks the
+complete inventory. Origin and other pre-wired services keep their original
+registrars. Future feature names are allowed.
+
+Every ordinary policy calls the actual G19
+`talentV2.params(q, accountId, {jobId})`; api/talents.js forwards that target
+object to `talentParams`, so a bare string would silently drop its effects.
+The producer's offer extras win the merge. The accept hook first reads
+`game.talent_work_slots` for an unsettled unexpired slot, then calls the
+producer policy in the same q, including G5's taxi lease. G2 applies this
+policy both to ordinary accept and group start. G19 retains its sole
+completion subscriber.
+
+`createI1JobWeather` samples the G1 schedule using
+`weatherScheduleOptions(true, 'pho', ..., gameClock)`, matching the online v2
+display and the existing Sổ/life2 samplers. It checks clear, rain, game-day and
+VN-day boundary samples before binding. Import, null, throw, mismatch or stale
+values yield `jobWeather(null)` and a fallback diagnostic. A read-only async
+request scope retains one `{kind,rain,key}` W across SQL awaits and concurrent
+ordinary/group requests. The authority context and G5 `weatherOf(at,input)`
+consume that same source: this is the G5 `WEATHER_SAME_VALUE` handoff. G4 receives
+the state's string kind, G6 its documented weather context, and rank/pay retain
+W. No client/debug/visual weather or invented wind threshold enters authority.
+G5's current pay-rain versus dry-physics split remains the producer contract;
+I1 does not infer a friction model from rain. Trusted position flows through
+G15 `zoneOf` and `streetEventsAt`; task/offers pass those occurrences to the
+existing modifier calculation and unchanged 0.35 cap. The jobs HTTP context
+port accepts exactly `{weather,streetEvents}` after identity validation.
+
+Food learning uses real G4 authority/counter and real G16 state. New canonical
+`tim/nem/hoc` stamps call `so.confirm(accountId, entryId, {kind,stamp}, q)` in
+the owning transaction. G4 provisional emits are discarded, and only the G16
+one-shot callback runs after outer commit. G4 lessons and idempotency receipts
+use the existing opaque G16 receipt table with a hashed namespace. No second
+Sổ store, nutrition formula, ledger, fee or wage calculation is added.
+G6 `onCatches` similarly calls real G16 confirm with its q and returns one
+combined callback to the producer's outer commit. Service unlocks use confirmed
+place/story evidence. Boards/cups read committed G2 task rows; fishing cups
+read `jobs4Service.fishCatches(q,{accountIds,fromMs,toMs})`.
+
+The eat provider checks G8 ownership/open/menu, G16 learned food and trusted
+positions, verifies a G4 counter log, then delivers through G10 `consumeTx`
+in G11's q. `i1Meals` exposes trusted task/submission ports. G11 alone owns
+money, safety/pair/age checks and the +20% premium. Ride uses G5's real
+provider and `ride.cars` keyed by actual session objects. Its observer wraps
+the existing server `RIDE_LEAVE` handler, records actual alights and restores
+the handler on disposal. G11 owns the +10% premium. Providers fail closed
+after disposal; no integration frame loop is added. G3's finalizer uses one
+disposed 1000ms timer.
+
+I1b remains PARTIAL. G5 has no merged production pothole-radius/crane-loading
+port, so affected production offers fail closed (the HTTP test injects the
+producer's explicit geometry fixture). G5 ride verification returns quality
+1.0, preventing an integrated ride-at-1.25 proof. G12 has no published food
+find/taste/teacher evidence provider; absent trusted `foodProofs` refuses new
+stamps. G6 repair/photo/tour factories are unpublished: this is the required B1
+gap. G3 ordinary boc_xep/tho_han persistence still has the producer's documented
+JSONB canonical-order gap. The unallowlisted G4f incoming assertion and stale
+landmark hashes in canonical offGraph prevent isolation certification. See
+`docs/I1b_REPORT.md` for evidence and complete acceptance status. R1/R2/R3 and
+internal-only activation remain binding; V2GATE is still required for public
+activation.
+
+The measured I1b query budget is still open: the fresh real HTTP catalog path
+uses297 statements versus137 for the same direct producer flow (+160), while
+taxi accept is12 versus11 (+1). G19's public per-job params API reads eight
+snapshot fields for each of20 eligible offers; no batch/snapshot seam is
+published. I1 does not replace G19 or intercept q to bypass those reads.
+The unchanged G6 HTTP fixture also appends its raw registrar after discovery,
+causing a new duplicate jobs4Service failure; its owning test/registrar are
+outside the I1b allowlist. These remain required follow-up gates.

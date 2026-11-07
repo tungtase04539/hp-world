@@ -34,7 +34,7 @@ export async function issueTask(engine, q, account, jobId, rank, ctx, at, group 
   const offer = engine.host.makeOffer({jobId, seed, rank, ctx: {...ctx, ...rest, gameHour: time.hour + time.minute / 60,
     ...(group ? {role: group.role, groupId: group.id} : {})}});
   if (offer.ok === false) return offer;
-  const modifiers = shiftModifiers(engine.tables, {jobId, gameHour: time.hour + time.minute / 60, weather: ctx.weather});
+  const modifiers = shiftModifiers(engine.tables, {jobId, gameHour: time.hour + time.minute / 60, weather: ctx.weather, streetEvents: ctx.streetEvents});
   const row = await q.one(`INSERT INTO v2_jobs4_task(account_id,task_id,job_id,rank,role,group_id,seed,task,expires_at,min_duration_s,modifiers)
     VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING *`, [account, 'j4:' + randomUUID(), jobId, rank,
     group?.role ?? null, group?.id ?? null, String(seed), JSON.stringify(offer.task), new Date(at + 10 * 60000), offer.minDurationS, JSON.stringify(modifiers)]);
