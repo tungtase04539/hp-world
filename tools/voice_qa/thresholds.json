@@ -1,0 +1,103 @@
+{
+  "format": "hp.v2.voice_qa_thresholds/1",
+  "version": "h2qa-engineering-2",
+  "provenance": "Global engineering calibration candidates on 150 approved WAV negatives and deterministic positive variants; no clip-ID exceptions. Thresholds do not constitute owner limits. Full matrices and end-detector grid are external H2Qa evidence.",
+  "units": {
+    "seconds": "s",
+    "frameMs": "ms",
+    "db": "dBFS unless named dBTP or LUFS",
+    "rates": "VI code points per active second"
+  },
+  "normalization": {
+    "integerMax": "999999999999999999",
+    "alignmentMaxCells": 4000000
+  },
+  "text": {
+    "maxWer": 0,
+    "noSpeechProb": 0.6,
+    "hallucinationRms": 1e-05
+  },
+  "signal": {
+    "frameMs": 10,
+    "activeDb": -48,
+    "silentRms": 1e-05,
+    "minActiveSec": 0.25,
+    "clipAmplitude": 0.999,
+    "clipRunSamples": 3,
+    "truePeakDbtp": -1,
+    "oversample": 4,
+    "sincRadius": 12,
+    "endWindowMs": 20,
+    "endRelativeDb": -28,
+    "endAmplitude": 0.01,
+    "leadingSilenceSec": 1.2,
+    "trailingSilenceSec": 1.2,
+    "internalPauseSec": 1.2,
+    "durationLowRatio": 0.45,
+    "durationHighRatio": 1.8,
+    "rateMinSupport": 8,
+    "rateMadScale": 1.4826,
+    "rateMadMultiples": 5,
+    "rateMinRelativeWidth": 0.45,
+    "lufsTolerance": 4,
+    "clickJump": 0.25,
+    "clickRelative": 4,
+    "clickClusterMs": 4,
+    "clickClusters": 2,
+    "noisePauseDb": -39,
+    "noiseRelativeDb": -6,
+    "noiseMinPauseSec": 0.05,
+    "noiseFlatnessMin": 0.35,
+    "crackleHard": false,
+    "noiseHard": false,
+    "f0RelativeRatio": 2.5,
+    "noiseLowQuantile": 0.15
+  },
+  "runtime": {
+    "startupMs": 180000,
+    "requestMs": 300000,
+    "decodeMs": 120000,
+    "masterMs": 300000,
+    "maxWorkerLineBytes": 4194304,
+    "mutexPollMs": 100,
+    "subprocessMs": 600000,
+    "reserveMinutes": 15,
+    "benchmarkSafetyFactor": 1.8,
+    "maxChunkMinutes": 20
+  },
+  "pricing": {
+    "ttsPerCodePoint": 1.11,
+    "roundingCredits": 1,
+    "reservationPerCodePoint": 4,
+    "reservationFixed": 100,
+    "sttSafetyFactor": 2,
+    "sttClientMinimum": 100
+  },
+  "listening": {
+    "gapSec": 0.35
+  },
+  "calibration": {
+    "seed": "h2qa-corruptions-v1",
+    "version": 1,
+    "tailCutFractions": [
+      0.25,
+      0.4
+    ],
+    "headCutFraction": 0.2,
+    "silenceSec": 1.5,
+    "clipGainDb": 12,
+    "quietGainDb": -20,
+    "noiseDb": -30,
+    "clickAmplitude": 0.9,
+    "clickCount": 8,
+    "truncateBytes": 7
+  },
+  "rationale": {
+    "signal": "Conservative production candidates; short/quiet approved lines may expose gaps. No relaxation by clip identity.",
+    "text": "Any equivalence-aware deviation requests another model; consensus requires class and reference span.",
+    "truePeak": "4x windowed-sinc estimator with explicit zero extension; not a certification meter.",
+    "pricing": "1.11 plus observed request rounding is an estimate; client floor is the reservation minimum.",
+    "pauseNoise": "Below-half-speech-RMS candidate pause mask with difference-energy flatness; permits elevated beds that mask -48 dBFS silence. SOFT until calibrated.",
+    "abruptEnd": "Last20ms vs speech plus nonzero boundary; candidate calibrated globally against all negative and cut clips. Some cuts at pauses need fresh text timing, not an acoustic oracle."
+  }
+}

@@ -1,0 +1,29 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {normalizeText,scoreText,withoutTone,equivalent,align,textConsensus,integerWords} from '../../tools/voice_qa/text.mjs';
+const norm=(t,o)=>normalizeText(t,o).text;
+for(const [a,b] of [['2','hai'],['15','mười lăm'],['21','hai mốt'],['105','một trăm linh năm'],['1.000','một nghìn'],['24','hai bốn'],['25','hai lăm'],['100000000000000001','một trăm triệu tỷ không trăm linh một']])test('number expansion '+a,()=>assert.equal(norm(a),b));
+for(const [a,b] of [['hai mươi mốt','hai mốt'],['hai mươi một','hai mốt'],['hai mươi tư','hai bốn'],['mười năm','mười lăm'],['một trăm lẻ năm','một trăm linh năm'],['một trăm linh tư','một trăm linh bốn']])test('numeric context '+a,()=>assert.equal(norm(a),norm(b)));
+for(const t of ['3.14','1,5','A105','01','1000000000000000000','mã-21','12/3','1.00'])test('ambiguous or unsupported tokens preserved '+t,()=>{const n=normalizeText(t);assert.ok(n.text.includes(t.toLocaleLowerCase('vi')));assert.equal(n.diagnostics.length,1);assert.equal(scoreText(t,t).status,'PASS');assert.equal(norm(n.text),n.text);});
+for(const [a,b] of [['chào','trào'],['dào','rào'],['dà','già'],['dì','gì'],['diếng','giếng'],['diêng','giêng'],['da','ra'],['sáng','xáng'],['nhé','nhá'],['nhỉ','nhể']])test('comparison allowed '+a+'/'+b,()=>{assert.equal(scoreText(a,b).status,'PASS');if(a!==b)assert.ok(scoreText(a,b).tonedCer>0);});
+for(const [a,b] of [['chào','tráo'],['dà','giá'],['dà','gia'],['d','gi'],['dêng','giếng'],['gió','dió'],['sáng','xang'],['sữa','xửa'],['nhẹ','nhá'],['nhĩ','nhể'],['năm','lăm'],['tư','bốn'],['mốt','một'],['năm nhà','lăm nhà'],['đi','di'],['ă','a'],['ơ','o'],['ê','e']])test('counterexample '+a+'/'+b,()=>assert.notEqual(scoreText(a,b).status,'PASS'));
+test('NFC lower vi, idempotence, punctuation -> whitespace',()=>{const n=norm('  ĐƯỜNG—phố, Nhé! '.normalize('NFD'));assert.equal(n,'đường phố nhé');assert.equal(norm(n),n);});
+test('toneless removes tones only and retains vowel quality and đ',()=>{assert.equal(withoutTone('Ắ ấ ợ ễ ừ đ'),'Ă â ơ ê ư đ');assert.notEqual(withoutTone('đ'),withoutTone('d'));assert.equal(scoreText('má','mà').toneOnlySubstitutions,1);assert.equal(scoreText('má','mà').tonelessCer,0);assert.equal(scoreText('mă','ma').toneOnlySubstitutions,0);});
+test('intentional N/L scoped to exact occurring reference words',()=>{assert.equal(scoreText('nắng lên','lắng lên',{nl_intentional:['nắng']}).status,'PASS');assert.equal(scoreText('nắng lên','lắng nên',{nl_intentional:['nắng']}).status,'SOFT');assert.throws(()=>scoreText('nắng','lắng',{nl_intentional:['lắng']}));assert.equal(scoreText('nắng','lắng').status,'SOFT');});
+test('reference-only tags, transcript tag is not erased',()=>{const r=scoreText('[laughs] Chào bạn nhé.','laughs chào bạn nhé');assert.equal(r.reference.text,'chào bạn nhé');assert.equal(r.transcript.text,'laughs chào bạn nhé');assert.ok(r.deviations.some(d=>d.class==='spoken_tag'&&d.refStart===0));assert.equal(scoreText('[laughs] Chào','Chào').status,'PASS');assert.equal(norm('[laughs] Chào'),'laughs chào');});
+test('WER/CER denominators, boundaries, empty references',()=>{assert.equal(scoreText('a b','a').wer,.5);assert.equal(scoreText('a b','ab').tonedCer,0);assert.equal(scoreText('','').wer,0);assert.equal(scoreText('','x').wer,1);assert.equal(scoreText('x','').wer,1);assert.equal(scoreText('','x').tonedCer,1);assert.equal(scoreText('a b c','b c').deviations[0].class,'head_deletion');assert.equal(scoreText('a b c','a b').deviations[0].class,'tail_deletion');assert.equal(scoreText('a b','x a b').deviations[0].refStart,0);assert.equal(scoreText('a b','a b x').deviations[0].refStart,2);});
+test('deterministic Levenshtein and reference-anchored consensus',()=>{assert.deepEqual(align(['a','a'],['a']),align(['a','a'],['a']));const a=scoreText('a b c','a x c'),b=scoreText('a b c','a y c');assert.equal(textConsensus(a,b).length,1);assert.equal(textConsensus(a,scoreText('a b c','x b c')).length,0);assert.equal(textConsensus(a,null).length,0);assert.equal(textConsensus(scoreText('a b','a x b'),scoreText('a b','a y b'))[0].refStart,1);});
+test('alignment limit is undecidable, not PASS',()=>{const t={normalization:{alignmentMaxCells:1},text:{maxWer:0}};assert.equal(scoreText('a','a',{thresholds:t}).status,'NEEDS_LISTEN');});
+for(const t of ['-2','+2','.5',',5','1e3','1.234,5'])test('signed/decimal/identifier is diagnosed and preserved '+t,()=>{const n=normalizeText(t);assert.equal(n.text,t);assert.equal(n.diagnostics.length,1);assert.equal(scoreText(t,t).status,'PASS');assert.equal(normalizeText(n.text).text,n.text);});
+test('repeated final word appended speech aligns to earliest reference prefix',()=>{const r=scoreText('bạn nhé','bạn nhé đi nhé');assert.deepEqual(r.alignment.ops.slice(0,2).map(o=>o.op),['equal','equal']);assert.ok(r.deviations.every(d=>d.class==='trailing_insertion'&&d.refStart===2));});
+for(const [a,b] of [['hai tư','hai bốn'],['hai lăm','25'],['hai mươi năm','25'],['mười tư','14'],['một trăm lẻ tư','104']])test('numeric alias boundary '+a+'/'+b,()=>assert.equal(scoreText(a,b).status,'PASS'));
+for(const [a,b] of [['hai năm','25'],['tư nhà','bốn nhà'],['năm năm','lăm năm'],['mốt đi','một đi'],['lẻ loi','linh loi']])test('lexical aliases remain distinct '+a+'/'+b,()=>assert.equal(scoreText(a,b).status,'SOFT'));
+test('ambiguous numeric placeholders cannot collide with a literal script word',()=>{
+  const text='qzpreservedqzq 3.14 qzpreservedqqzq 01';
+  const n=normalizeText(text);assert.equal(n.text,text);assert.equal(normalizeText(n.text).text,text);
+  assert.equal(scoreText(text,text).status,'PASS');
+});
+test('the configured alignment bound also limits toned and toneless character metrics',()=>{
+  const r=scoreText('abcdefghijkl','abcdefghijkl',{thresholds:{normalization:{alignmentMaxCells:4}}});
+  assert.equal(r.status,'PASS');assert.equal(r.tonedCer,null);assert.equal(r.tonelessCer,null);
+});

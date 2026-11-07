@@ -1,0 +1,46 @@
+{
+  "format": "hp.v2.voice_takes/1",
+  "mode": "dry",
+  "generationId": "text-only-dry",
+  "script": {
+    "revision": "unresolved-dry",
+    "files": [
+      {
+        "path": "content/v2/npc/_voice_G13a1.json",
+        "sha256": "fd3eedf6ce462659728150d12265589efce5279a8577fe309c97ccc3ad55691c"
+      }
+    ],
+    "finalRecord": null
+  },
+  "cast": null,
+  "mastering": {
+    "adapter": null,
+    "settings": null,
+    "sampleRate": null,
+    "targetLufs": null,
+    "codecs": null
+  },
+  "lines": [
+    {
+      "lineId": "n01_linh.d01",
+      "assetId": "h2_6e30315f6c696e682e643031",
+      "file": "content/v2/npc/n01_linh.json",
+      "source": "npc",
+      "speaker": "n01_linh",
+      "speakerName": "n01_linh",
+      "voiceRole": "f_young",
+      "emotion": "cheerful",
+      "vi": "Chào bạn, sáng nay mình đi một vòng Nhà hát lớn nhé.",
+      "en": "Morning! Shall we walk around Nhà hát lớn?",
+      "estSec": 3.5,
+      "nl_intentional": [],
+      "ttsText": "Chào bạn, sáng nay mình đi một vòng Nhà hát lớn nhé.",
+      "voice_id": null,
+      "model_id": null,
+      "settings": null,
+      "request": null,
+      "takes": [],
+      "selectedTake": null
+    }
+  ]
+}
