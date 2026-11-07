@@ -142,3 +142,15 @@ bool kitFadeKeep(float encoded,vec2 pixel) {
  return kitDitherKeep(mod(encoded,4.0),L,pixel);
 }
 `;
+
+// Runtime choices only; authored geometry, radii and budget tables above stay binding.
+export const KIT_RUNTIME = Object.freeze({
+ codeVersion:'xb2c-1', // provisional (XB2c): persistent packet ABI.
+ hysteresis:.08, // provisional (XB2c): symmetric radius margin.
+ fadeMs:500, // XB2c cross-fade contract, real milliseconds per adjacent level.
+ fadeWidth:2048,fadeMinTexels:44057, // core index + 1; zero reserved; width <=2048.
+ cacheMiB:{T3:96,T2:72,T2M:32,T1:16,T0:8}, // provisional (XB2c): LRU persistent byte caps.
+ cacheTimeoutMs:1500,workerTimeoutMs:30000, // provisional (XB2c): fail-soft I/O deadlines.
+ sliceBudgetMs:6,tickRescanMs:100, // provisional (XB2c): idle margin below the 8ms contract.
+ sampleCount:256, // provisional (XB2c): bounded diagnostic rings.
+});
