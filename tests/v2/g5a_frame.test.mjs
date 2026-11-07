@@ -25,7 +25,7 @@ function setup() {
   const host = new El(doc); const calls = [], updates = [];
   const render = Object.fromEntries(['MiniGameFrame', 'QualityMeter', 'ShiftTimer'].map(name => [name, props => {
     calls.push({ name, props }); const el = new El(doc); el.className = `v2k-${name}`;
-    if (name === 'MiniGameFrame') { assert.ok(props.header instanceof El); assert.ok(props.body instanceof El); assert.ok(props.footer instanceof El); el.append(props.header, props.body, props.footer); }
+    if (name === 'MiniGameFrame') { assert.ok(props.headerElement instanceof El); assert.ok(props.bodyElement instanceof El); assert.ok(props.footerElement instanceof El); el.append(props.headerElement, props.bodyElement, props.footerElement); }
     return el;
   }]));
   const kit = Object.freeze({ render: Object.freeze(render), update: (el, props) => { assert.ok(el instanceof El); updates.push({ el, props }); }, glyph: () => new El(doc, 'svg'), ensureCss: () => calls.push({ name: 'ensureCss' }) });
@@ -51,7 +51,7 @@ test('G5a regression: actual frame mounts the G14 Element kit, updates slots and
   assert.deepEqual(s.calls.filter(x => x.name !== 'ensureCss').map(x => x.name).sort(), ['MiniGameFrame', 'QualityMeter', 'ShiftTimer']);
   for (const name of ['jobChip', 'leave', 'timer', 'quality', 'step', 'gaugeSide', 'hint', 'keycaps']) assert.ok(frame.slot(name) instanceof El, name);
   const gauge = new El(s.doc); frame.slot('gaugeSide', gauge); assert.ok(frame.slot('gaugeSide').contains(gauge));
-  frame.update({ remainingS: 59, quality: 1.2 }); assert.ok(s.updates.some(u => u.props.remainingS === 59));
+  frame.update({ remainingS: 59, quality: 1.2 }); assert.ok(s.updates.some(u => u.props.remainingMs === 59000));
   assert.deepEqual(s.ownership, { camera: 1, controls: 1 });
   frame.slot('leave').focus();
   frame.slot('leave').dispatchEvent({ type: 'click', preventDefault() {}, stopPropagation() {} });

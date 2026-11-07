@@ -124,6 +124,7 @@
 .v2k-error-chip .v2k-well { width:24px; height:24px; background:transparent; color:var(--alert); }
 .v2k-root[data-provisional="true"] { background:var(--card); border:1px solid var(--line); border-radius:var(--radius-key); padding:12px; }
 .v2k-mini-header { display:flex; flex-direction:column; gap:8px; }
+.v2k-mini-footer { margin:0; padding:0; }
 .v2k-mini-body { min-height:120px; margin:8px 0; background:var(--fill-quiet); }
 .v2k-progress-ring { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
 .v2k-ring-wrap { position:relative; display:inline-flex; }

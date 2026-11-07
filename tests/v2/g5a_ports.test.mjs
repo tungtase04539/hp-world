@@ -29,7 +29,7 @@ function setup() {
   const ports = { jobId: 'xe_om', lang: 'en', settings: { touch: false }, jobGlyph: glyph,
     table: loadTables(undefined, ['jobs_transport']).jobs_transport,
     kit: { ensureCss() {}, update() {}, render: {
-      MiniGameFrame: props => { const root = new Element(doc); root.append(props.header, props.body, props.footer); return root; },
+      MiniGameFrame: props => { const root = new Element(doc); root.append(props.headerElement, props.bodyElement, props.footerElement); return root; },
       QualityMeter: () => new Element(doc), ShiftTimer: () => new Element(doc),
     } },
     camera: { acquire: () => ({ apply() {}, release() { released.camera++; } }) },

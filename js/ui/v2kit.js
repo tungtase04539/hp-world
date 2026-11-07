@@ -296,7 +296,8 @@ const svgNs='http://www.w3.org/2000/svg';
 
 /** Stateless views: listen to bubbling clicks on [data-action] and range input.
  * update(root, partialProps) merges props, retains root identity and delegated listeners.
- * Glyph slots: glyphElement (job/page/event/week/service), bodyElement (mini-game).
+ * Glyph slots: glyphElement (job/page/event/week/service); caller-owned
+ * headerElement, bodyElement and footerElement (mini-game, re-appended on paint).
  * Hosts own scheduling, lifetimes, interaction and authority. No automatic clock.
  */
 export const createV2Kit=Object.freeze(({doc=globalThis.document,tables,lang='vi',tier=2}={})=>{
@@ -373,9 +374,13 @@ export const createV2Kit=Object.freeze(({doc=globalThis.document,tables,lang='vi
       const legend=node('ul','v2k-day-labels');for(const l of m.labels){const item=node('li','v2k-day-label');if(l.glyph)item.append(safeGlyph(l.glyph,16));item.append(node('span','v2k-label',l.text));legend.append(item);}root.append(legend);return;
     }
     if(m.name==='MiniGameFrame'){
-      const header=node('div','v2k-mini-header');header.append(node('h3','v2k-title',m.title),render.ShiftTimer(p),render.QualityMeter({value:p.quality}));
+      const header=node('div','v2k-mini-header');
+      if(p.headerElement?.nodeType===1)header.append(p.headerElement);
+      else header.append(node('h3','v2k-title',m.title),render.ShiftTimer(p),render.QualityMeter({value:p.quality}));
       const arena=node('div','v2k-mini-body');if(p.bodyElement?.nodeType===1)arena.append(p.bodyElement);
-      root.append(header,arena,actions(m.buttons));return;
+      const footer=p.footerElement?.nodeType===1?node('div','v2k-mini-footer'):actions(m.buttons);
+      if(p.footerElement?.nodeType===1)footer.append(p.footerElement);
+      root.append(header,arena,footer);return;
     }
     if(m.name==='RelationMeter'){
       root.append(node('h3','v2k-title',m.title));
@@ -441,10 +446,12 @@ export const createV2Kit=Object.freeze(({doc=globalThis.document,tables,lang='vi
   }
   function paint(root,name,props){
     const previous=instances.get(root);if(previous?.frame)doc.defaultView?.cancelAnimationFrame(previous.frame);
-    const p=obj(props),m=modelFns[name](p,ctx),focused=root.contains(doc.activeElement)?doc.activeElement?.dataset?.action:null;
+    const p=obj(props),m=modelFns[name](p,ctx),active=root.contains(doc.activeElement)?doc.activeElement:null,focused=active?.dataset?.action;
+    const old=previous?.props,owned=active&&[old?.headerElement,old?.bodyElement,old?.footerElement,old?.glyphElement,...list(old?.glyphElements)].some(el=>el?.nodeType===1&&el.contains(active));
     root.replaceChildren();for(const key of ['role','aria-busy'])root.removeAttribute(key);content(root,m,p);
     const record={name,props:p,model:m,frame:null};instances.set(root,record);
-    if(focused){const target=Array.from(root.querySelectorAll('[data-action]')).find(el=>el.dataset.action===focused);target?.focus();}
+    if(owned&&root.contains(active))active.focus();
+    else if(focused){const target=Array.from(root.querySelectorAll('[data-action]')).find(el=>el.dataset.action===focused);target?.focus();}
     const motion=doc.documentElement?.dataset,instant=tier<=1||motion?.motion==='reduced'||motion?.glass==='solid'||doc.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     if(name==='TillWidget'&&m.state==='collecting'&&finite(m.countTo)&&!instant&&doc.defaultView?.requestAnimationFrame){
       const receipt=root.querySelector('.v2k-receipt');receipt.textContent=say(lang,'collected',{n:fmtMoney(0,lang)});let start=null;

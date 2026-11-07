@@ -25,7 +25,7 @@ async function freePort() {
 const port = await freePort(), cdp = await freePort();
 const helperArgs = [helper, '--root', root, '--name', 'world', '--out', path.join(out, 'shots'), '--port', String(port),
   '--path', '/index.html?quality=lite&aq=0', '--w', '640', '--h', '360', '--time', '10', '--title-shot', 'off',
-  '--shots', '1', '--frames', '0', '--settle-s', '120', '--ready-timeout-s', '900', '--timeout-s', '1200',
+  '--shots', '1', '--frames', '0', '--settle-s', '300', '--ready-timeout-s', '900', '--timeout-s', '1200',
   '--chrome-arg', `--remote-debugging-port=${cdp}`, '--chrome-arg', '--remote-debugging-address=127.0.0.1'];
 const log = fs.createWriteStream(path.join(out, 'game-shot.txt'));
 const child = spawn(process.execPath, helperArgs, { cwd: root, env: { ...process.env,
@@ -104,18 +104,43 @@ try {
   await stage.goto(`http://127.0.0.1:${port}/tools/qa/g5a_stage.html`, { waitUntil: 'networkidle', timeout: 120000 });
   await stage.waitForFunction(() => !!window.__g5a, null, { timeout: 60000 });
   await stage.evaluate(() => document.fonts.ready);
-  const cases = [
-    { name: 'pc', width: 1280, height: 720, touch: false, night: false, lang: 'vi' },
-    { name: 'portrait', width: 390, height: 844, touch: true, night: true, lang: 'vi' },
-    { name: 'landscape', width: 844, height: 390, touch: true, night: false, lang: 'en', reducedMotion: true },
+  const profiles = [
+    { name: 'pc', width: 1280, height: 720, touch: false, lang: 'vi' },
+    { name: 'portrait', width: 390, height: 844, touch: true, lang: 'vi' },
+    { name: 'landscape', width: 844, height: 390, touch: true, lang: 'en', reducedMotion: true },
+  ];
+  const cases = [false, true].flatMap(kitAfter => [false, true].flatMap(night => profiles.map(profile => ({ ...profile,
+    name: `${profile.name}-${night ? 'night' : 'day'}-${kitAfter ? 'kit-after' : 'kit-before'}`, night, kitAfter }))));
+  cases.push(
     { name: 'portrait-left', width: 390, height: 844, touch: true, leftHand: true, safeArea: { top: 14, right: 18, bottom: 20, left: 18 }, photo: false },
     { name: 'landscape-left', width: 844, height: 390, touch: true, leftHand: true, photo: false },
-  ];
+  );
   for (const view of cases) {
     await stage.setViewportSize({ width: view.width, height: view.height });
     await stage.evaluate(view => window.__g5a.configure(view), view);
     const result = await stage.evaluate(() => window.__g5a.inspect());
     if (result.overflow || !result.visible) throw Error(`HUD hidden or overflowing: ${view.name}`);
+    if (result.kitSource !== 'createV2Kit' || result.widgets.timers !== 1 || result.widgets.meters !== 1 || result.widgets.abandon !== 0) throw Error(`real kit composition: ${view.name}`);
+    const after = result.kitCssOrder.indexOf('/css/v2/kit.css') > result.kitCssOrder.indexOf('/css/v2/transport.css');
+    if (after !== !!view.kitAfter) throw Error(`CSS order not exercised: ${view.name}`);
+    const transparent = 'rgba(0, 0, 0, 0)', zero = '0px', style = result.chrome.root;
+    const edges = ['Top', 'Right', 'Bottom', 'Left'];
+    if (style.backgroundColor !== transparent || style.maxWidth !== 'none' || style.boxShadow !== 'none' || edges.some(side => style['padding' + side] !== zero || style['border' + side + 'Width'] !== zero)) throw Error(`kit frame chrome survived: ${view.name}`);
+    for (const wrapper of result.chrome.wrappers) {
+      const c = wrapper.style;
+      if (c.backgroundColor !== transparent || c.position !== 'static' || c.minHeight !== zero || wrapper.height > 1 || edges.some(side => c['padding' + side] !== zero || c['margin' + side] !== zero || c['border' + side + 'Width'] !== zero)) throw Error(`kit wrapper adds a box: ${view.name}/${wrapper.name}`);
+    }
+    if (result.estimateLabels !== 1 || result.orientation !== (view.touch ? 'horizontal' : 'vertical') || !result.qualityText.includes(view.lang === 'en' ? 'Estimate' : 'Ước tính')) throw Error(`transport estimate slot: ${view.name}`);
+    if (!result.timerText.includes('04:12') || !result.qualityText.includes('1,18')) throw Error(`real kit values: ${view.name}`);
+    const gap = (a, b) => Math.max(b.x - a.x - a.width, a.x - b.x - b.width, b.y - a.y - a.height, a.y - b.y - b.height);
+    const gaps = [];
+    for (const [i, a] of result.rectangles.entries()) for (const b of result.rectangles.slice(i + 1)) gaps.push(gap(a, b));
+    if (gaps.some(n => n < 7.99)) throw Error(`HUD overlap or gap below 8px: ${view.name}`);
+    if (view.touch) for (const a of result.rectangles) for (const b of Object.values(result.layout.drive)) if (gap(a, b) < 7.99) throw Error(`HUD overlaps driving controls: ${view.name}`);
+    const primary = result.rectangles.find(r => r.id === 'C1'), secondary = result.rectangles.find(r => r.id === 'C2');
+    if (Math.min(primary.width, primary.height) < 48 || Math.min(secondary.width, secondary.height) < 44) throw Error(`small action target: ${view.name}`);
+    result.computedChecks = { cssOrder: after ? 'kit-after' : 'kit-before', transparentFrame: true, emptyWrappers: true, layoutTolerancePx: .1, minimumHudGapPx: Math.min(...gaps), primaryPx: Math.min(primary.width, primary.height), secondaryPx: Math.min(secondary.width, secondary.height) };
+
     for (const rect of result.rectangles) {
       const expected = result.layout.slots[rect.id] || result.layout.actions[rect.id];
       if (['x', 'y', 'width', 'height'].some(k => Math.abs(rect[k] - expected[k]) > .1)) throw Error(`DOM/layout mismatch ${view.name}:${rect.id}`);
@@ -152,6 +177,21 @@ try {
   });
   const life = report.lifecycle;
   if (![life.suppressed, life.active, life.reverse, life.restored].every(Boolean) || Object.values(life.after).some(Boolean) || life.children) throw Error('HUD lifecycle failure');
+  report.otherStages = [];
+  await stage.setViewportSize({ width: 1280, height: 720 });
+  for (const family of ['g5c', 'g5d']) {
+    await stage.goto(`http://127.0.0.1:${port}/tools/qa/${family}_stage.html`, { waitUntil: 'networkidle', timeout: 120000 });
+    await stage.waitForFunction(name => { const qa = window['__' + name], api = qa?.api || qa?.ui; return !!api?.frame?.element; }, family, { timeout: 120000 });
+    const facts = await stage.evaluate(name => {
+      const qa = window['__' + name], api = qa.api || qa.ui, mounted = !!api.frame.element.parentNode;
+      const state = api.state, active = qa.ownership || qa.inspect().ownership;
+      api.update(); api.dispose(); api.dispose();
+      const after = qa.ownership || qa.inspect().ownership;
+      return { family: name, mounted, state, active, after, hostChildren: document.getElementById(name === 'g5c' ? 'stage' : 'hud').children.length };
+    }, family);
+    report.otherStages.push(facts); save('shots.json', report);
+    if (!facts.mounted || facts.state.error || facts.hostChildren || Object.values(facts.after).some(Boolean)) throw Error(`stage mount/dispose failed: ${family}`);
+  }
   await stage.close(); stage = null;
   report.stockDiag = [];
   const baseline = path.resolve(option('base-root', '/work/base'));

@@ -1,6 +1,7 @@
 import { freezeData } from '../../shared/v2/econ.js';
 
 const finite = Number.isFinite;
+const timerMs = seconds => finite(seconds) ? Math.max(0, seconds) * 1000 : null;
 const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
 const slotNames = ['jobChip', 'leave', 'timer', 'quality', 'step', 'gaugeSide', 'hint', 'keycaps'];
 const editable = el => el && (['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName) || el.isContentEditable || el.getAttribute?.('contenteditable') === 'true');
@@ -22,8 +23,11 @@ export const createTransportFrame = Object.freeze((host, ports) => {
   let mounted = false, disposed = false, root = null, layout = null, camera = null, previousFocus;
   let manualCamera = cfg.cameras[settings.cameraId] ? settings.cameraId : row.camera.default, appliedCamera;
   let size, header, body, footer, quality, timer, title, rank, secondaryGlyph;
+  let displayedSecond, displayedQuality, displayedTitle, keycapsDirty = true;
   const slots = {}, buttons = {}, cleanups = [], callerElements = new Set(), overrides = new Set();
   const make = (tag, className) => { const el = doc.createElement(tag); el.className = className; return el; };
+  const setText = (el, value) => { if (el.textContent !== value) el.textContent = value; };
+  const setLabel = (el, value) => { if (el.getAttribute('aria-label') !== value) el.setAttribute('aria-label', value); };
   const listen = (el, type, fn, options) => { el.addEventListener(type, fn, options); cleanups.push(() => el.removeEventListener(type, fn, options)); };
 
   function blocked() {
@@ -86,33 +90,48 @@ export const createTransportFrame = Object.freeze((host, ports) => {
     if (handled) { event.preventDefault?.(); event.stopPropagation?.(); }
   }
 
+  // Kit paint resets className/aria-label. These root fields belong to G5a.
+  function ownRoot() {
+    if (!(root.className || '').split(/\s+/).includes('g5t-frame')) root.classList.add('g5t-frame');
+    setLabel(root, local(row.name));
+    const data = { theme: settings.night ? 'night' : 'day', motion: settings.reducedMotion ? 'reduced' : 'full',
+      hand: settings.leftHand ? 'left' : 'right', glass: settings.tier <= 1 ? 'solid' : 'blur', input: settings.touch ? 'touch' : 'keys' };
+    if (layout) data.layout = layout.mode;
+    for (const [key, value] of Object.entries(data)) if (root.dataset[key] !== value) root.dataset[key] = value;
+  }
   function display() {
     if (!mounted) return;
-    root.dataset.theme = settings.night ? 'night' : 'day';
-    root.dataset.motion = settings.reducedMotion ? 'reduced' : 'full';
-    root.dataset.hand = settings.leftHand ? 'left' : 'right';
-    root.dataset.glass = settings.tier <= 1 ? 'solid' : 'blur';
-    root.dataset.input = settings.touch ? 'touch' : 'keys';
-    const rankText = local(row.ranks[model.rank]?.name || model.rank);
-    title.textContent = local(model.title); rank.textContent = rankText;
-    slots.jobChip.setAttribute('aria-label', [local(model.title), rankText].filter(Boolean).join(' · '));
-    if (!overrides.has('step')) slots.step.textContent = local(model.step);
-    if (!overrides.has('hint')) slots.hint.textContent = local(model.hint);
-    kit.update(timer, { remainingS: model.remainingS, lang });
-    kit.update(quality, { quality: model.quality, estimated: true, lang, orientation: settings.touch ? 'horizontal' : 'vertical' });
-    kit.update(root, { title: local(model.title), header, body, footer, lang });
+    const titleText = local(model.title), rankText = local(row.ranks[model.rank]?.name || model.rank);
+    if (titleText !== displayedTitle) {
+      const hidden = root.hidden;
+      kit.update(root, { title: titleText, headerElement: header, bodyElement: body, footerElement: footer });
+      root.hidden = hidden; displayedTitle = titleText;
+    }
+    ownRoot();
+    setText(title, titleText); setText(rank, rankText);
+    setLabel(slots.jobChip, [titleText, rankText].filter(Boolean).join(' · '));
+    if (!overrides.has('step')) setText(slots.step, local(model.step));
+    if (!overrides.has('hint')) setText(slots.hint, local(model.hint));
+    const remainingMs = timerMs(model.remainingS), second = remainingMs === null ? null : Math.ceil(remainingMs / 1000);
+    if (second !== displayedSecond) { kit.update(timer, { remainingMs }); displayedSecond = second; }
+    if (!Object.is(model.quality, displayedQuality)) { kit.update(quality, { value: model.quality }); displayedQuality = model.quality; }
+    const orientation = settings.touch ? 'horizontal' : 'vertical';
+    if (slots.quality.dataset.orientation !== orientation) slots.quality.dataset.orientation = orientation;
     for (const name of ['C1', 'C2']) {
-      if (name === 'C2' && secondaryGlyph) buttons[name].replaceChildren(secondaryGlyph);
-      else buttons[name].textContent = local(model.actions[name]?.label);
-      buttons[name].setAttribute('aria-label', local(model.actions[name]?.label));
-      buttons[name].disabled = model.actions[name]?.enabled === false;
+      if (name === 'C2' && secondaryGlyph) { if (secondaryGlyph.parentNode !== buttons[name]) buttons[name].replaceChildren(secondaryGlyph); }
+      else setText(buttons[name], local(model.actions[name]?.label));
+      setLabel(buttons[name], local(model.actions[name]?.label));
+      const disabled = model.actions[name]?.enabled === false;
+      if (buttons[name].disabled !== disabled) buttons[name].disabled = disabled;
     }
-    const caps = [];
-    for (const control of row.controls.pc) {
-      const item = make('span', 'g5t-key'), cap = make('kbd', 'g5t-keycap'), label = make('span', 'g5t-key-label');
-      cap.textContent = control.key; label.textContent = local(control.label); item.append(cap, label); caps.push(item);
+    if (keycapsDirty && !overrides.has('keycaps')) {
+      const caps = [];
+      for (const control of row.controls.pc) {
+        const item = make('span', 'g5t-key'), cap = make('kbd', 'g5t-keycap'), label = make('span', 'g5t-key-label');
+        cap.textContent = control.key; label.textContent = local(control.label); item.append(cap, label); caps.push(item);
+      }
+      slots.keycaps.replaceChildren(...caps); keycapsDirty = false;
     }
-    if (!overrides.has('keycaps')) slots.keycaps.replaceChildren(...caps);
   }
 
   function resize(next) {
@@ -193,7 +212,7 @@ export const createTransportFrame = Object.freeze((host, ports) => {
       for (const [prop, value] of Object.entries({ left: rect.x, top: rect.y, width: rect.width, height: rect.height })) element.style[prop] = `${value}px`;
       element.hidden = !!rect.hidden;
     }
-    kit.update(quality, { quality: model.quality, estimated: true, lang, orientation: touch ? 'horizontal' : 'vertical' });
+    slots.quality.dataset.orientation = touch ? 'horizontal' : 'vertical';
     applyCamera(true); return layout;
   }
 
@@ -203,6 +222,7 @@ export const createTransportFrame = Object.freeze((host, ports) => {
     model = { ...model, ...rest, actions: { ...model.actions } };
     if (actions) for (const name of ['C1', 'C2']) if (actions[name]) model.actions[name] = { ...model.actions[name], ...actions[name] };
     if (changes) {
+      if (Object.keys(changes).some(key => !Object.is(settings[key], changes[key]))) keycapsDirty = true;
       settings = { ...settings, ...changes };
       if (cfg.cameras[changes.cameraId]) manualCamera = changes.cameraId;
     }
@@ -229,18 +249,21 @@ export const createTransportFrame = Object.freeze((host, ports) => {
       title = make('span', 'g5t-title'); rank = make('span', 'g5t-rank');
       if (ports.jobGlyph) { slots.jobChip.appendChild(ports.jobGlyph); callerElements.add(ports.jobGlyph); }
       slots.jobChip.append(title, rank);
-      quality = kit.render.QualityMeter({ quality: model.quality, estimated: true, lang, orientation: settings.touch ? 'horizontal' : 'vertical' });
-      timer = kit.render.ShiftTimer({ remainingS: model.remainingS, lang });
-      slots.quality.appendChild(quality); slots.timer.appendChild(timer);
+      quality = kit.render.QualityMeter({ value: model.quality }); displayedQuality = model.quality;
+      const remainingMs = timerMs(model.remainingS);
+      timer = kit.render.ShiftTimer({ remainingMs }); displayedSecond = remainingMs === null ? null : Math.ceil(remainingMs / 1000);
+      const estimate = make('small', 'g5t-estimate'); estimate.textContent = lang === 'vi' ? 'Ước tính' : 'Estimate';
+      slots.quality.append(estimate, quality); slots.timer.appendChild(timer);
       for (const name of ['C1', 'C2']) {
         const el = make('button', `g5t-action g5t-${name}`); el.type = 'button'; el.dataset.action = name; buttons[name] = el; body.appendChild(el);
         listen(el, 'pointerdown', event => event.stopPropagation?.());
         listen(el, 'click', event => { event.preventDefault?.(); event.stopPropagation?.(); if (name === 'C2') secondary(); else fire(name); });
       }
       if (typeof kit.glyph === 'function') secondaryGlyph = kit.glyph(['taxi', 'xe_tai'].includes(ports.jobId) ? 'u3:camera' : 'u3:map');
-      root = kit.render.MiniGameFrame({ title: local(model.title), header, body, footer, lang });
+      displayedTitle = local(model.title);
+      root = kit.render.MiniGameFrame({ title: displayedTitle, headerElement: header, bodyElement: body, footerElement: footer });
       if (typeof root?.appendChild !== 'function' || !root.contains(header) || !root.contains(body) || !root.contains(footer)) throw Error('transport_g14_slot_contract');
-      root.classList.add('g5t-frame'); root.setAttribute('aria-label', local(row.name));
+      ownRoot();
       root.hidden = true;
       // A full-screen host can itself intercept the driving controls even when
       // its child frame does not. Claim this style for the mounted lifetime.

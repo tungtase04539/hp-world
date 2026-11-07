@@ -24,7 +24,7 @@ function setup(id) {
   const root = new El(doc); doc.addEventListener = root.addEventListener.bind(root); doc.removeEventListener = root.removeEventListener.bind(root); doc.dispatchEvent = root.dispatchEvent.bind(root);
   const host = new El(doc); doc.activeElement = host;
   const ownership = { controls: 0, camera: 0, scene: 0, bounds: 0 }, emitted = [], sceneModels = [], poses = [], calls = [], completed = [];
-  const render = name => props => { calls.push(name); const e = new El(doc); e.props = props; if (name === 'MiniGameFrame') e.append(props.header, props.body, props.footer); return e; };
+  const render = name => props => { calls.push(name); const e = new El(doc); e.props = props; if (name === 'MiniGameFrame') e.append(props.headerElement, props.bodyElement, props.footerElement); return e; };
   let actions, at = 0, pose = { x: 0, z: 0, v: 0, h: 0 };
   const table = loadTables(undefined, ['jobs_transport']).jobs_transport;
   const task = { jobId: id, rank: 'hoc_viec', role: 'tai_xe', vehicleKind: id === 'taxi' ? 'car' : 'motorbike', rental: true, regularCustomer: false,
