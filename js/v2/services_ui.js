@@ -1,4 +1,5 @@
-import {icon} from '../ui3/icon.js';
+import {mountI1Phone,phoneRequest,unwrapPhoneResult} from './phone/lifecycle.js';
+import {fmtMoney,fmtDecimal} from '../ui/v2kit.js';
 import {SERVICE_PAIR_CAPS} from '../shared/v2/services.js';
 
 const glyphs=Object.freeze({eat:'bowl',ride:'ride',repair:'repair',photo:'camera',tour:'guide',fleet_rental:'motorcycle'});
@@ -8,12 +9,12 @@ const words={
 };
 const language=lang=>lang==='en'?'en':'vi';
 const number=n=>Number.isFinite(n)?Math.max(0,n):0;
-const money=n=>Math.floor(number(n)).toLocaleString('vi-VN')+' đ';
-const decimal=n=>String(number(n)).replace('.',',');
+const money=(n,lang='vi')=>fmtMoney(Math.floor(number(n)),lang);
+const decimal=(n,lang='vi')=>fmtDecimal(number(n),String(number(n)).split('.')[1]?.length??0,lang);
 const localized=(v,lang)=>typeof v==='string'?v:v?.[lang]??'';
 export function promptModel(kind,{quote={},seller={},lang='vi',solo=false}={}){
   lang=language(lang);if(!Object.hasOwn(glyphs,kind))throw RangeError('invalid_service_kind');
-  const w=words[lang],en=lang==='en',d=quote.details??{},name=seller.name??'',price=money(quote.price),left=quote.pairLeft??SERVICE_PAIR_CAPS[kind],cap=SERVICE_PAIR_CAPS[kind];
+  const w=words[lang],en=lang==='en',d=quote.details??{},name=seller.name??'',price=money(quote.price,lang),left=quote.pairLeft??SERVICE_PAIR_CAPS[kind],cap=SERVICE_PAIR_CAPS[kind];
   let title,facts,limitLine,primary;
   if(kind==='eat'){
     title=en?`Eat at ${name}'s shop`:`Ăn ở quán của ${name}`;
@@ -22,7 +23,7 @@ export function promptModel(kind,{quote={},seller={},lang='vi',solo=false}={}){
   }else if(kind==='ride'){
     const vehicle=localized(d.rideType,lang)||(en?'motorbike': 'xe ôm');
     title=en?`Ride with ${name}`:`Đi ${vehicle} của ${name}`;
-    facts=[en?`To: ${localized(d.destination,lang)} · ${number(d.distanceKm)} km`:`Đến: ${localized(d.destination,lang)} · ${decimal(d.distanceKm)} km`,en?`Fare ${price}`:`Cước ${price}`];
+    facts=[en?`To: ${localized(d.destination,lang)} · ${decimal(d.distanceKm,lang)} km`:`Đến: ${localized(d.destination,lang)} · ${decimal(d.distanceKm,lang)} km`,en?`Fare ${price}`:`Cước ${price}`];
     limitLine=en?`${left} / ${cap} rides left with ${name} today`:`Hôm nay còn ${left} / ${cap} chuyến với ${name}`;primary=en?`Get on · ${price}`:`Lên xe · ${price}`;
   }else if(kind==='repair'){
     title=en?`Repairs at ${name}'s`:`Sửa xe ở chỗ ${name}`;
@@ -44,56 +45,94 @@ export function promptModel(kind,{quote={},seller={},lang='vi',solo=false}={}){
 export function tillModel(state={},lang='vi'){
   lang=language(lang);const en=lang==='en',w=words[lang],amount=number(state.till?.total),cap=number(state.cap),full=cap>0&&amount>=cap;
   const level=state.shopLevel?en?` for level ${state.shopLevel}`:` của cấp ${state.shopLevel}`:'';
-  return {icon:'coins',title:w.till,value:money(amount),capacity:`/ ${money(cap)}`,percent:cap?Math.min(100,amount/cap*100):0,fullLine:full?w.full:'',
-    subLine:en?`Today's cap${level} · All sources: ${money(cap).slice(0,-2)} / ${money(state.passiveTotal)}`:`Trần hôm nay${level} · Tổng mọi nguồn: ${money(cap).slice(0,-2)} / ${money(state.passiveTotal)}`,
+  return {icon:'coins',title:w.till,value:money(amount,lang),capacity:`/ ${money(cap,lang)}`,percent:cap?Math.min(100,amount/cap*100):0,fullLine:full?w.full:'',
+    subLine:en?`Today's cap${level} · All sources: ${money(cap,lang).slice(0,-2)} / ${money(state.passiveTotal,lang)}`:`Trần hôm nay${level} · Tổng mọi nguồn: ${money(cap,lang).slice(0,-2)} / ${money(state.passiveTotal,lang)}`,
     primary:{text:amount?w.collect:w.empty,enabled:amount>0},note:w.note};
 }
 export function sellerToast(receipt,lang='vi'){
   if(receipt?.counted!==true)return '';
-  if(receipt.intoTill>0)return language(lang)==='en'?`Real customer · +${money(receipt.intoTill)} into till`:`Khách thật · +${money(receipt.intoTill)} vào két`;
-  if(receipt.sellerGets>0)return language(lang)==='en'?`Shift complete · +${money(receipt.sellerGets)}`:`Xong ca · +${money(receipt.sellerGets)}`;return '';
+  if(receipt.intoTill>0)return language(lang)==='en'?`Real customer · +${money(receipt.intoTill,lang)} into till`:`Khách thật · +${money(receipt.intoTill,lang)} vào két`;
+  if(receipt.sellerGets>0)return language(lang)==='en'?`Shift complete · +${money(receipt.sellerGets,lang)}`:`Xong ca · +${money(receipt.sellerGets,lang)}`;return '';
 }
 export function buyerToast(kind,{quote={},lang='vi'}={}){
   const en=language(lang)==='en',d=quote.details??{};
   return ({eat:en?`Meal finished · Fullness +${number(d.satiety)}`:`Đã ăn · Bụng no +${number(d.satiety)}`,ride:en?`Arrived at ${localized(d.destination,'en')}`:`Đã tới ${localized(d.destination,'vi')}`,repair:en?'Vehicle repaired':'Xe đã sửa xong',photo:en?'Photo added to album':'Ảnh đã vào album',tour:en?'Tour started':'Tour bắt đầu',fleet_rental:en?`Rented · ${number(d.rentalHours)} real hours left`:`Đã thuê · còn ${number(d.rentalHours)} giờ thật`})[kind]??'';
 }
-function el(tag,text,cls){const node=document.createElement(tag);if(text!==undefined)node.textContent=String(text);if(cls)node.className=cls;return node;}
-const requestId=api=>api.requestId?.()??globalThis.crypto.randomUUID();
-function header(model){const head=el('div',undefined,'v2-service-heading');head.append(icon(model.icon,{size:32}),el('h3',model.title));return head;}
 
-/** Host owns opening, network adapter and game effects. Imports read no globals. */
-export function mountServicePrompt(host,{kind,seller={},api,lang='vi',solo=false}){
-  const w=words[language(lang)];let alive=true,generation=0,busy=false,quote={},order=null,startId=null,completeId=null,status='';
+const requestId=api=>api.requestId?.()??globalThis.crypto.randomUUID();
+function serviceContext(options){return {...options.ctx,lang:options.lang??options.ctx?.lang,solo:options.solo??options.ctx?.solo,...(options.game?{game:options.game}:{})};}
+const directEnabled=(options,ctx)=>ctx.game||ctx.v2?undefined:options.enabled??!!options.api;
+
+/** Public synchronous controller API. Integrated callers supply their game/ctx;
+ * direct producer callers may still supply the existing explicit API. */
+export function mountServicePrompt(host,options={}){
+ const {kind,seller={}}=options,ctx=serviceContext(options),lang=options.lang??ctx.lang??'vi',solo=options.solo??ctx.solo??(ctx.game?!ctx.game.net?.online:false),w=words[language(lang)];
+ let refresh=async()=>{},complete=async()=>{},stop;
+ stop=mountI1Phone(host,ctx,{}, {app:'service',title:'',enabled:directEnabled(options,ctx),async initialize(view){
+  const api=options.api??(view.readyClient?.ports?{
+   quote:body=>phoneRequest(view,'/v1/services',{action:'quote',...body}),start:body=>phoneRequest(view,'/v1/services',{action:'start',...body}),complete:body=>phoneRequest(view,'/v1/services',{action:'complete',...body}),
+  }:null);
+  if(!api)throw Error('service_api_unavailable');
+  let generation=0,busy=false,quote={},order=null,startId=null,completeId=null,status='';
   function render(){
-    if(!alive)return;const m=promptModel(kind,{quote,seller,lang,solo}),root=el('section',undefined,'v2-services pc-kit');root.setAttribute('aria-label',m.title);
-    root.append(header(m),el('p',m.sellerLine));for(const fact of m.facts)root.append(el('p',fact));root.append(el('p',m.limitLine));
-    if(m.blocked)root.append(el('p',m.blocked,'v2-service-blocked'));
-    const primary=el('button',m.primary.text,'pc-btn v2-service-primary');primary.disabled=busy||!!order||!m.primary.enabled;primary.addEventListener('click',async()=>{
-      if(busy||order||!m.primary.enabled)return;busy=true;render();startId??=requestId(api);
-      try{const result=await api.start({kind,sellerId:seller.id,target:seller.target??{},requestId:startId});if(alive){order=result;status=w.started;api.onStarted?.(result);}}
-      catch{if(alive)status=w.retry;}finally{busy=false;render();}
-    });
-    const later=el('button',w.later,'pc-btn');later.addEventListener('click',()=>view.destroy());root.append(primary,later,el('p',m.finePrint,'v2-service-fine'));
-    const message=el('p',status);message.setAttribute('role','status');root.append(message);host.replaceChildren(root);
+   if(!view.current())return;const m=promptModel(kind,{quote,seller,lang,solo});
+   view.paint(view.content,()=>{
+    const prompt=view.card('ServicePrompt',{kind,title:m.title,seller:seller.name,price:quote.price,
+     state:busy?'busy':m.blocked?'blocked':'ready',reason:solo?'solo':quote.blocked==='funds'?'funds':quote.blocked==='seller_busy'?'busy':'limit',
+     limit:m.limitLine,actionLabel:m.primary.text,facts:m.facts.map(value=>({label:'',value}))});
+    prompt.classList.add('v2-services');
+    const primary=prompt.querySelector('[data-action="confirm"]');primary.disabled||=!!order;
+    primary.onclick=async()=>{
+     if(busy||order||!m.primary.enabled||!view.current())return;busy=true;render();startId??=requestId(api);
+     try{const result=unwrapPhoneResult(await api.start({kind,sellerId:seller.id,target:seller.target??{},requestId:startId}));if(view.current()){order=result;status=w.started;view.message('');api.onStarted?.(result);}}
+     catch(error){if(view.current()){status=w.retry;view.error(error,()=>primary.onclick());}}finally{busy=false;render();}
+    };
+    prompt.querySelector('[data-action="later"]').onclick=()=>stop();
+    if(status){const message=view.node(view.content,'p',status);message.setAttribute('role','status');}
+   });
   }
-  const view={
-    async refresh(){const token=++generation;if(!solo){busy=true;status=w.loading;render();try{const result=await api.quote({kind,sellerId:seller.id,target:seller.target??{}});if(alive&&token===generation){quote=result;status='';}}catch{if(alive&&token===generation){status=w.retry;quote={blocked:'seller_busy'};}}finally{if(token===generation)busy=false;}}render();},
-    async complete(orderId=order?.id){if(!orderId||busy||!alive)return;busy=true;completeId??=requestId(api);render();try{const receipt=await api.complete({orderId,requestId:completeId});if(alive){status=buyerToast(kind,{quote,lang});api.onDone?.(receipt);}return receipt;}finally{busy=false;render();}},
-    destroy(){alive=false;generation++;host.replaceChildren();},
+  refresh=async()=>{
+   if(!view.current())return;const token=++generation;
+   if(!solo){busy=true;status=w.loading;render();try{const result=unwrapPhoneResult(await api.quote({kind,sellerId:seller.id,target:seller.target??{}}));if(view.current()&&token===generation){quote=result;status='';view.message('');}}
+    catch(error){if(view.current()&&token===generation){status=w.retry;quote={blocked:'seller_busy'};view.error(error,refresh);}}
+    finally{if(token===generation)busy=false;}}
+   render();
   };
-  render();void view.refresh();return Object.freeze(view);
+  complete=async(orderId=order?.id)=>{
+   if(!orderId||busy||!view.current())return;busy=true;completeId??=requestId(api);render();
+   try{const receipt=unwrapPhoneResult(await api.complete({orderId,requestId:completeId}));if(view.current()){status=buyerToast(kind,{quote,lang});view.message('');api.onDone?.(receipt);}return receipt;}
+   catch(error){if(view.current())view.error(error,()=>complete(orderId));throw error;}
+   finally{busy=false;render();}
+  };
+  view.own(()=>{generation++;refresh=async()=>{};complete=async()=>{};});render();await refresh();
+ }});
+ return Object.freeze({ready:stop.ready,async refresh(){await stop.ready;return refresh();},async complete(id){await stop.ready;return complete(id);},destroy:stop});
 }
-export function mountTill(host,{api,lang='vi'}){
-  const w=words[language(lang)];let alive=true,generation=0,busy=false,state={},status='',collectId=null;
-  function render(){
-    if(!alive)return;const m=tillModel(state,lang),root=el('section',undefined,'v2-services v2-till pc-kit');root.append(header(m),el('p',`${m.value} ${m.capacity}`,'v2-till-money'));
-    const bar=el('progress');bar.max=100;bar.value=m.percent;bar.setAttribute('aria-label',m.title);root.append(bar);if(m.fullLine)root.append(el('p',m.fullLine,'v2-till-full'));
-    root.append(el('p',m.subLine));const button=el('button',m.primary.text,'pc-btn v2-service-primary');button.disabled=busy||!m.primary.enabled;button.addEventListener('click',async()=>{
-      if(busy||!m.primary.enabled)return;busy=true;collectId??=requestId(api);render();
-      try{const receipt=await api.collect({requestId:collectId});if(alive){status=language(lang)==='en'?`Collected ${money(receipt.amount)}`:`Đã thu ${money(receipt.amount)}`;collectId=null;state=await api.state();}}
-      catch{if(alive)status=w.retry;}finally{busy=false;render();}
-    });root.append(button,el('p',m.note,'v2-service-fine'));const message=el('p',status);message.setAttribute('role','status');root.append(message);host.replaceChildren(root);
+
+export function mountTill(host,options={}){
+ const {lang='vi'}=options,w=words[language(lang)],ctx=serviceContext(options);let refresh=async()=>{};
+ const stop=mountI1Phone(host,ctx,{}, {app:'till',title:w.till,enabled:directEnabled(options,ctx),async initialize(view){
+  const passive=view.adapter('passive');
+  const api=passive?{state:()=>({...passive.load(),passiveTotal:view.tables.shops?.passiveTotal}),collect:body=>passive.collect(body)}:options.api??(view.readyClient?.ports?{state:()=>phoneRequest(view,'/v1/services'),collect:body=>phoneRequest(view,'/v1/services',{action:'collect',...body})}:null);
+  if(!api)throw Error('till_api_unavailable');
+  let state={},busy=false,generation=0,collectId=null,collected;
+  async function collect(){
+   if(busy||!view.current()||!(state.till?.total>0))return;busy=true;collectId??=requestId(api);render();
+   try{const receipt=unwrapPhoneResult(await api.collect({requestId:collectId}));if(!view.current())return;collected=receipt.amount;collectId=null;
+    const next=unwrapPhoneResult(await api.state());if(!view.current())return;state=next;view.message((language(lang)==='en'?'Collected ':'Đã thu ')+view.kit.money(collected));
+   }catch(error){if(view.current())view.error(error,collect);}finally{busy=false;render();}
   }
-  const view={async refresh(){const token=++generation;busy=true;status=w.loading;render();try{const result=await api.state();if(alive&&token===generation){state=result;status='';}}catch{if(alive&&token===generation)status=w.retry;}finally{if(token===generation)busy=false;render();}},destroy(){alive=false;generation++;host.replaceChildren();}};
-  render();void view.refresh();return Object.freeze(view);
+  function render(){
+   if(!view.current())return;view.paint(view.content,()=>{
+    const till=view.card('TillWidget',{state:busy?'collecting':undefined,value:state.till?.total,cap:state.cap,total:state.earned,totalCap:state.passiveTotal??state.cap,level:state.shopLevel,collected});
+    till.classList.add('v2-services','v2-till');const b=till.querySelector('[data-action="collect"]');if(b){b.disabled||=busy;b.onclick=collect;}
+   });
+  }
+  refresh=async()=>{if(!view.current())return;const token=++generation;busy=true;
+   try{const result=unwrapPhoneResult(await api.state());if(view.current()&&token===generation){state=result;view.message('');}}
+   catch(error){if(view.current()&&token===generation)view.error(error,refresh);}finally{if(token===generation)busy=false;render();}
+  };
+  view.own(()=>{generation++;refresh=async()=>{};});await refresh();
+ }});
+ return Object.freeze({ready:stop.ready,async refresh(){await stop.ready;return refresh();},destroy:stop});
 }

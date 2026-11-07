@@ -1,6 +1,6 @@
 import {createSoloFleet} from '../v2/solo/fleet.js';
 import {validateFleetIntent} from '../shared/v2/fleet.js';
-import {loadApps4Style} from './apps4-ui.js';
+import {mountI1Phone,phoneRequest,unwrapPhoneResult} from '../v2/phone/lifecycle.js';
 
 export const TEXT = Object.freeze({
   title: {vi: 'Đội xe', en: 'Fleet'}, loading: {vi: 'Đang tải đội xe…', en: 'Loading fleet…'},
@@ -30,9 +30,18 @@ const node = (parent, tag, value, cls) => {
   if (cls) el.className = cls; parent?.append(el); return el;
 };
 
-async function client(ctx, params) {
-  if (params.api) return params.api;
-  const game = ctx.game ?? ctx;
+async function client(ctx, params, view) {
+  const game = ctx.game ?? ctx, adapter=view?.adapter('fleet');
+  if(adapter)return {adapter,account:'solo',current:view.current,
+    state:async()=>({ok:true,data:unwrapPhoneResult(await adapter.state())}),
+    transact:async body=>{const result=await adapter.transact(body);return result.ok?{ok:true,data:result}:{...result,error:result.code};}};
+  if(params.api)return params.api;
+  if(view?.integrated){
+    if(!game.net?.online)throw Error('fleet_adapter_unavailable');
+    return {account:game.net.economyAccountId?.(),current:view.current,
+      state:async()=>({ok:true,data:await phoneRequest(view,'/v1/fleet')}),
+      transact:async body=>({ok:true,data:await phoneRequest(view,'/v1/fleet',body)})};
+  }
   if (!ctx.solo) {
     const net = ctx.net ?? game.net, account = net?.economyAccountId?.();
     if (!account || typeof net.fleet !== 'function') throw Error('unavailable');
@@ -63,126 +72,92 @@ async function client(ctx, params) {
   return soloByGame.get(game);
 }
 
-// G0's existing lazy phone-app loader replaces its pending screen when this
-// named mount export is present. No Activities/Board/fishing/kite host changes.
-export function mount(host, ctx, params = {}) {
-  const lang = ctx.lang === 'en' ? 'en' : 'vi', t = key => TEXT[key]?.[lang] ?? TEXT.failed[lang];
-  const money = amount => new Intl.NumberFormat(lang === 'en' ? 'en-US' : 'vi-VN').format(amount) + ' đ';
-  loadApps4Style();
-  const root = node(host, 'section', null, 'pc-kit pc-fleet u3-apps4 u3-apps4-fleet');
-  root.dataset.app = 'fleet';
-  for (const type of ['keydown','keyup','pointerdown','pointerup','click','wheel']) root.addEventListener(type, event => event.stopPropagation());
-  if (!ctx.shell) node(root, 'h2', t('title'));
-  const notice = node(root, 'p', t('loading')); notice.setAttribute('role', 'status'); notice.setAttribute('aria-live', 'polite');
-  const content = node(root, 'div');
-  let api, state, alive = true, busy = false, pending;
-  const current = () => alive && (!api || api.current());
-  const pendingKey = () => 'hp3d.fleet.pending.' + api.account;
-  const remember = () => {
-    if (pending) pendingByAccount.set(api.account, pending); else pendingByAccount.delete(api.account);
-    try {if (pending) localStorage.setItem(pendingKey(), JSON.stringify(pending)); else localStorage.removeItem(pendingKey());} catch {}
-  };
-  const button = (parent, label, run, disabled = false, primary = false) => {
-    const el = node(parent, 'button', label, primary ? 'pc-btn a4-primary' : 'pc-btn'); el.type = 'button'; el.disabled = busy || disabled;
-    el.onclick = run; return el;
-  };
-  const stat = (parent, label, amount) => {
-    const row = node(parent, 'div', null, 'a4-fleet-stat');
-    node(row, 'dt', label); node(row, 'dd', money(amount));
-  };
-  async function refresh() {
-    if (!current() || busy) return;
-    busy = true; render();
-    try {
-      const result = await api.state();
-      if (!current()) return;
-      if (result.ok) {state = result.data; notice.textContent = '';}
-      else notice.textContent = t('unavailable');
-    } catch {if (current()) notice.textContent = t('unavailable');}
-    finally {busy = false; if (current()) render();}
-  }
-  async function transact(action, extra = {}) {
-    if (!current() || busy) return;
-    const intent = {action, ...extra};
-    if (pending && JSON.stringify({...pending, requestId: undefined}) !== JSON.stringify(intent)) {
-      notice.textContent = t('waiting'); return;
+
+export function mount(host, ctx = {}, params = {}) {
+  const lang=ctx.lang==='en'?'en':'vi',t=key=>TEXT[key]?.[lang]??TEXT.failed[lang];
+  return mountI1Phone(host,ctx,params,{app:'fleet',title:t('title'),error:t('unavailable'),async initialize(view){
+    const {content,node,card,current,game}=view,money=view.kit.money;
+    const api=await client(ctx,params,view);if(!current())return;
+    let state,busy=false,pending=null;
+    const valid=()=>current()&&api.current?.()!==false;
+    const pendingKey=()=>'hp3d.fleet.pending.'+api.account;
+    const remember=()=>{
+      if(pending)pendingByAccount.set(api.account,pending);else pendingByAccount.delete(api.account);
+      try{if(pending)localStorage.setItem(pendingKey(),JSON.stringify(pending));else localStorage.removeItem(pendingKey());}catch{}
+    };
+    const button=(parent,label,fn,disabled=false,key=label)=>view.button(parent,label,fn,{disabled:busy||disabled,key});
+    const on=(root,action,fn,disabled=false)=>{const b=root.querySelector(`[data-action="${action}"]`);if(b){b.disabled||=busy||disabled;b.onclick=()=>{if(!b.disabled&&valid())return view.run(fn);};}return b;};
+    async function refresh(){
+      if(!valid()||busy)return;busy=true;
+      try{const result=await api.state();if(!valid())return;state=unwrapPhoneResult(result);view.message('');render();}
+      catch(e){if(valid())view.error(e,refresh);}finally{busy=false;if(valid()&&state)render();}
     }
-    pending ??= {...intent, requestId: crypto.randomUUID()}; remember();
-    busy = true; render();
-    try {
-      const result = await api.transact(pending);
-      if (!current()) return;
-      if (result.ok) {
-        pending = null; remember(); state = result.data.state; notice.textContent = t('saved');
-      } else {
-        // Definite rejections can be retried as a new operation. Transport and
-        // 5xx uncertainty retain the exact original request across remounts.
-        if (result.status && (result.status < 500 || result.status === 501)) {pending = null; remember();}
-        notice.textContent = t(result.error);
-      }
-    } catch {if (current()) notice.textContent = t('failed');}
-    finally {busy = false; if (current()) render();}
-  }
-  function render() {
-    if (!current()) return;
-    content.replaceChildren();
-    if (pending) button(content, t('retry'), () => {const {action, requestId, ...extra} = pending; transact(action, extra);});
-    button(content, t('refresh'), refresh);
-    if (!state) return;
-    stat(node(content, 'dl', null, 'a4-fleet-stats'), t('balance'), state.balance);
-    if (!state.licensed) {
-      node(content, 'p', t('rank'));
-      button(content, `${t('licence')} · ${money(state.licencePrice)}`, () => transact('licence'), !state.licenceEligible || state.balance < state.licencePrice, true);
-      return;
+    async function transact(action,extra={}){
+      if(!valid()||busy)return;const intent={action,...extra};
+      if(pending&&JSON.stringify({...pending,requestId:undefined})!==JSON.stringify(intent)){view.message(t('waiting'));return;}
+      pending??={...intent,requestId:crypto.randomUUID()};remember();busy=true;render();
+      try{
+        const response=await api.transact(pending);if(!valid())return;
+        if(response.ok===false)throw Object.assign(Error(response.error??response.code),{status:response.status});
+        const result=unwrapPhoneResult(response);pending=null;remember();state=result.state;view.message(t('saved'));
+        if(!state)await reloadAfter();
+      }catch(e){if(valid()){if(e.status&&(e.status<500||e.status===501)){pending=null;remember();}view.error(e,()=>transact(action,extra));}}
+      finally{busy=false;if(valid())render();}
     }
-    node(content, 'p', t('licensed'));
-    node(content, 'h3', `${t('slots')}: ${state.vehicles.filter(v => v.slot !== null).length} / ${state.slots}`);
-    if (state.nextSlots) button(content, t('expand'), () => transact('level_up'));
-    const till = node(content, 'section', null, 'pc-card a4-fleet-till');
-    const stats = node(till, 'dl', null, 'a4-fleet-stats');
-    stat(stats, t('till'), state.till);
-    stat(stats, t('cap'), state.passiveCap);
-    stat(stats, t('earned'), state.earnedPassive);
-    button(till, t('collect'), () => transact('collect'), state.till === 0, true);
-    node(content, 'h3', t('vehicles')); node(content, 'p', t('lease'));
-    if (!state.vehicles.length) node(content, 'p', t('empty'));
-    for (const v of state.vehicles) {
-      const row = node(content, 'article', null, 'pc-card a4-fleet-vehicle'), kind = state.catalog.find(row => row.id === v.kind);
-      node(row, 'h4', `${kind?.name[lang] ?? v.kind} · ${state.tiers[v.tier][lang]}`);
-      const slot = v.slot === null ? t('stored') : `${t('slots')} ${v.slot}`;
-      node(row, 'p', slot + (v.driverUntil === null ? '' : ` · ${t('driver')}: ${new Date(v.driverUntil).toLocaleString(lang === 'en' ? 'en-GB' : 'vi-VN', {hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'numeric'})}`), 'a4-fleet-meta');
-      if (v.driverUntil !== null) {
-        button(row, t('release'), () => transact('driver_release', {vehicleId: v.id}));
-      } else if (v.slot !== null) {
-        button(row, `${t('hire')} · ${money(state.driverWage)}`, () => transact('driver_hire', {vehicleId: v.id}), state.balance < state.driverWage);
-        button(row, t('unassign'), () => transact('unassign', {vehicleId: v.id}));
-      } else {
-        const label = node(row, 'label', t('assign') + ' ', 'pc-field'), select = node(label, 'select');
-        select.setAttribute('aria-label', t('assign'));
-        for (let slot = 1; slot <= state.slots; slot++) if (!state.vehicles.some(other => other.slot === slot)) {
-          const option = node(select, 'option', String(slot)); option.value = String(slot);
+    async function reloadAfter(){const result=await api.state();if(valid())state=unwrapPhoneResult(result);}
+    function render(){
+      if(!valid())return;view.paint(content,()=>{
+        const actions=node(content,'div',undefined,'i1-phone-actions');button(actions,t('refresh'),refresh,false,'refresh');
+        if(pending)button(actions,t('retry'),()=>{const {action,requestId,...extra}=pending;return transact(action,extra);},false,'retry-pending');
+        if(!state){card('SkeletonRows',{elapsedMs:3000});return;}
+        node(content,'p',`${t('balance')}: ${money(state.balance)}`);
+        if(!state.licensed){
+          card('LockedNote',{reason:t('rank')});button(content,`${t('licence')} · ${money(state.licencePrice)}`,()=>transact('licence'),!state.licenceEligible||state.balance<state.licencePrice,'licence');return;
         }
-        select.disabled = busy || select.options.length === 0;
-        button(row, t('assign'), () => transact('assign', {vehicleId: v.id, slot: Number(select.value)}), select.disabled);
-      }
-      const next = state.tiers[v.tier + 1];
-      if (next) button(row, `${t('tier')} · ${next[lang]} · ${money(next.price)}`, () => transact('tier_up', {vehicleId: v.id}), state.balance < next.price, true);
+        node(content,'p',`${t('licensed')} · ${t('slots')}: ${state.vehicles.filter(v=>v.slot!==null).length} / ${state.slots}`);
+        if(state.nextSlots)button(content,t('expand'),()=>transact('level_up'),false,'level-up');
+        const till=card('TillWidget',{value:state.till,cap:state.passiveCap,total:state.earnedPassive,totalCap:state.passiveCap,level:state.level});
+        on(till,'collect',()=>transact('collect'));
+        node(content,'h3',t('vehicles'));node(content,'p',t('lease'));
+        if(!state.vehicles.length)card('EmptyState',{title:t('empty'),body:t('buy'),action:false});
+        for(const v of state.vehicles){
+          const kind=state.catalog.find(row=>row.id===v.kind),vehicle=view.readyClient?.world?.vehicle??params.vehicle;
+          const selected=vehicle?.snapshot?.()?.authoritative?.id===v.id;
+          const row=card('VehicleCard',{title:`${kind?.name[lang]??v.kind} · ${state.tiers[v.tier][lang]}`,
+            state:v.driverUntil!==null?'npc':v.slot===null?'idle':'self',condition:v.condition,driverLine:v.driverUntil!==null
+              ?`${t('driver')}: ${new Date(v.driverUntil).toLocaleString(lang==='en'?'en-GB':'vi-VN',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'numeric'})}`:undefined});
+          row.dataset.vehicleId=v.id;
+          // G9's fuel is kilometres, not litres. G14's litre-only bar has no
+          // matching field: show the authoritative range without conversion.
+          row.querySelectorAll('.v2k-condition')[1]?.remove();
+          row.querySelectorAll('.v2k-bar')[1]?.remove();
+          node(row,'p',`${lang==='en'?'Range left':'Quãng đường còn lại'}: ${view.kit.decimal(v.fuel,1)} km`);
+          for(const action of ['self','npc','idle','driver','fuel','directions','repair','call'])row.querySelector(`[data-action="${action}"]`)?.remove();
+          const controls=node(row,'div',undefined,'i1-phone-actions');
+          if(v.driverUntil!==null)button(controls,t('release'),()=>transact('driver_release',{vehicleId:v.id}),false,'release:'+v.id);
+          else if(v.slot!==null){
+            button(controls,`${t('hire')} · ${money(state.driverWage)}`,()=>transact('driver_hire',{vehicleId:v.id}),state.balance<state.driverWage,'hire:'+v.id);
+            button(controls,t('unassign'),()=>transact('unassign',{vehicleId:v.id}),false,'unassign:'+v.id);
+          }else{
+            const label=node(controls,'label',t('assign')),select=node(label,'select');select.setAttribute('aria-label',t('assign'));
+            for(let slot=1;slot<=state.slots;slot++)if(!state.vehicles.some(other=>other.slot===slot)){const o=node(select,'option',String(slot));o.value=String(slot);}
+            select.value=select.options[0]?.value??'';select.disabled=busy||!select.options.length;
+            button(controls,t('assign'),()=>transact('assign',{vehicleId:v.id,slot:Number(select.value)}),select.disabled,'assign:'+v.id);
+          }
+          if(selected){
+            button(controls,lang==='en'?'Refill at fuel station':'Đổ đầy tại cây xăng',async()=>{
+              unwrapPhoneResult(await vehicle.fuelTank.refill(vehicle.fuelTank.missingKm()));if(valid()){await reloadAfter();render();}
+            },false,'fuel:'+v.id);
+            button(controls,lang==='en'?'Repair':'Sửa xe',async()=>{unwrapPhoneResult(await vehicle.repair());if(valid()){await reloadAfter();render();}},false,'repair:'+v.id);
+          }
+          const next=state.tiers[v.tier+1];if(next)button(row,`${t('tier')} · ${next[lang]} · ${money(next.price)}`,()=>transact('tier_up',{vehicleId:v.id}),state.balance<next.price,'tier:'+v.id);
+        }
+        node(content,'h3',t('buy'));
+        for(const row of state.catalog){const panel=node(content,'section',undefined,'i1-phone-panel');node(panel,'h4',row.name[lang]);button(panel,`${t('buy')} · ${money(row.price)}`,()=>transact('buy',{kind:row.id}),state.balance<row.price,'buy:'+row.id);}
+      });
     }
-    node(content, 'h3', t('buy'));
-    for (const row of state.catalog) {
-      const card = node(content, 'article', null, 'pc-card a4-fleet-buy'); node(card, 'h4', row.name[lang]);
-      button(card, `${t('buy')} · ${money(row.price)}`, () => transact('buy', {kind: row.id}), state.balance < row.price, true);
-    }
-  }
-  (async () => {
-    try {
-      api = await client(ctx, params);
-      if (!current()) return;
-      let saved; try {saved = JSON.parse(localStorage.getItem(pendingKey()));} catch {}
-      const candidate = pendingByAccount.get(api.account) ?? saved;
-      if (candidate && validateFleetIntent(candidate).ok !== false) pending = candidate;
-      await refresh();
-    } catch {if (alive) {notice.textContent = t('unavailable'); button(content, t('refresh'), () => ctx.openApp?.('fleet'));}}
-  })();
-  return () => {alive = false; root.remove();};
+    let saved;try{saved=JSON.parse(localStorage.getItem(pendingKey()));}catch{}
+    const candidate=pendingByAccount.get(api.account)??saved;if(candidate&&validateFleetIntent(candidate).ok!==false)pending=candidate;
+    await refresh();
+  }});
 }

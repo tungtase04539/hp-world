@@ -1,3 +1,5 @@
+import {mountI1Phone} from '../v2/phone/lifecycle.js';
+import {fmtMoney} from '../ui/v2kit.js';
 import { originRow, bonusGroups } from '../shared/v2/story/origins.js';
 
 // Verbatim D1 §11.2, not a second economy/job rule table. Missing O1–O6 and
@@ -24,7 +26,7 @@ export function pickerModel({ origins, economy, jobs, legacy = false, lang = 'vi
   return { role: 'radiogroup', confirmNeeded: confirmNeeded(legacy),
     title: en ? (legacy ? 'You were here before — tell your story' : 'How did you come to Hải Phòng?') : legacy ? 'Bạn ở phố từ trước — kể lại chuyện của mình nhé' : 'Bạn đến Hải Phòng thế nào?',
     sub: (en ? 'Choose an origin. Every job stays open to everyone, with the same starting money: ' : 'Chọn một xuất thân. Mọi nghề vẫn mở cho mọi người, tiền khởi đầu như nhau: ') +
-      new Intl.NumberFormat('vi-VN').format(economy.origins[0].startMoney) + ' đ.' + (legacy ? (en ? ' You keep everything you already have.' : ' Không mất gì đã có.') : ''),
+      fmtMoney(economy.origins[0].startMoney,lang) + '.' + (legacy ? (en ? ' You keep everything you already have.' : ' Không mất gì đã có.') : ''),
     cards: economy.origins.map(economic => {
       const row = originRow(tables, economic.id), detail = DETAILS[row.id], name = text(row.name, lang);
       const groups = bonusGroups(tables, row.id).map(id => text(GROUPS[id], lang)).join(en ? ' and ' : ' và ');
@@ -40,20 +42,23 @@ export function pickerModel({ origins, economy, jobs, legacy = false, lang = 'vi
 
 const node = (tag, parent, value, cls) => { const el = document.createElement(tag); if (value != null) el.textContent = value; if (cls) el.className = cls; parent?.append(el); return el; };
 const button = (parent, label, run) => { const el = node('button', parent, label, 'pc-btn v2-origin-button'); el.type = 'button'; el.onclick = run; return el; };
-export function mount(host, ctx, params = {}) {
+export function mount(host, ctx = {}, params = {}) {
+  return mountI1Phone(host,ctx,params,{app:'origin',title:ctx.lang==='en'?'Origin':'Xuất thân',async initialize(view){
+  host=view.content;
   if (!document.getElementById('g18b-origin-style')) { const css = node('link'); css.id = 'g18b-origin-style'; css.rel = 'stylesheet'; css.href = new URL('../../css/v2/origin.css', import.meta.url).href; document.head.append(css); }
   const game = ctx.game ?? ctx, lang = ctx.lang ?? 'vi', en = lang === 'en', previous = document.activeElement;
-  let alive = true, origin = params.origin ?? game.v2Origin, tables = params.tables ?? game.v2StoryData?.tables, selected = 0, busy = false, root, mode;
+  let alive = true, origin = view.adapter('origin') ?? params.origin ?? game.v2Origin, tables = params.tables ?? game.v2StoryData?.tables ?? view.readyClient?.content?.story?.tables, selected = 0, busy = false, root, mode;
   function stop(e) { e.stopPropagation(); }
   function readOnly(state) {
     host.replaceChildren();
     const model = pickerModel({ ...tables, legacy: state.legacyAccount, lang }), card = model.cards.find(c => c.id === state.origin);
     root = node('section', host, null, 'pc-kit pc-card v2-origin-readonly'); root.setAttribute('role', 'status');
+    view.card('LockedNote',{reason:en?'Your origin has already been chosen.':'Bạn đã chọn xuất thân.'},root);
     node('p', root, card ? (en ? `Origin: ${card.name} · mentor ${card.mentor}` : `Xuất thân: ${card.name} · người dẫn ${card.mentor}`) : (en ? 'Origin is unavailable on this server.' : 'Xuất thân chưa mở trên máy chủ này.'));
     if (params.onChosen && state.origin) button(root, en ? 'Continue' : 'Tiếp tục', () => params.onChosen(state, { conflict: true }));
   }
   function render() {
-    if (!alive) return;
+    if (!alive||!view.current()) return;
     const state = origin.state();
     if (state?.origin || state?.available === false) { readOnly(state); return; }
     const model = pickerModel({ ...tables, legacy: params.legacy ?? state?.legacyAccount, lang });
@@ -87,16 +92,16 @@ export function mount(host, ctx, params = {}) {
       } else choose(card);
     });
     async function choose(card) {
-      if (busy || !alive) return; busy = true; confirm.disabled = true; notice.textContent = en ? 'Saving…' : 'Đang lưu…';
+      if (busy || !alive||!view.current()) return; busy = true; confirm.disabled = true; notice.textContent = en ? 'Saving…' : 'Đang lưu…';
       root.querySelectorAll('.v2-origin-confirm button').forEach(b => { b.disabled = true; });
       try {
         const result = await origin.choose(card.id);
-        if (!alive) return;
+        if (!alive||!view.current()) return;
         if (!result.ok) throw new Error('origin_choose_failed');
         if (result.conflict) { readOnly(result.data); return; }
         if (params.onChosen) await params.onChosen(result.data, result); else readOnly(result.data);
       } catch (_) {
-        if (alive) { root.querySelector('.v2-origin-confirm')?.remove(); notice.textContent = en ? 'Could not save. Please try again.' : 'Chưa lưu được. Bạn thử lại nhé.'; confirm.disabled = false; }
+        if (alive&&view.current()) { root.querySelector('.v2-origin-confirm')?.remove(); notice.textContent = en ? 'Could not save. Please try again.' : 'Chưa lưu được. Bạn thử lại nhé.'; confirm.disabled = false; }
       } finally { busy = false; }
     }
     function update(index, focus = false, scroll = false) {
@@ -129,13 +134,13 @@ export function mount(host, ctx, params = {}) {
   }
   function resize() { if (alive && origin && mode !== pickerLayout({ width: window.innerWidth, height: window.innerHeight })) render(); }
   window.addEventListener('resize', resize);
-  (async () => {
-    try {
-      if (!origin || !tables) { await game.prepareV2Story?.(); origin = game.v2Origin; tables = game.v2StoryData?.tables; }
+  view.own(()=>{alive=false;window.removeEventListener('resize',resize);root?.remove();if(previous?.isConnected)previous.focus?.();});
+  try {
+      if (!origin || !tables) { if(view.integrated)throw Error('origin_unavailable');await game.prepareV2Story?.();if(!view.current())return;origin = game.v2Origin; tables = game.v2StoryData?.tables; }
       if (!origin || !tables) throw new Error('origin_unavailable');
+      if(!view.current())return;
       if (!params.preloaded && !ctx.solo) { const result = await origin.refresh?.(); if (result && !result.ok && result.status !== 404) throw new Error('origin_unavailable'); }
       render();
-    } catch (_) { if (alive) { host.replaceChildren(); const note = node('p', host, en ? 'Could not load your origin.' : 'Chưa tải được xuất thân.'); note.setAttribute('role', 'status'); button(host, en ? 'Retry' : 'Thử lại', () => { ctx.openApp?.('origin'); }); } }
-  })();
-  return () => { alive = false; window.removeEventListener('resize', resize); root?.remove(); if (previous?.isConnected) previous.focus?.(); };
+  } catch (error) {if(view.current())view.error(error);}
+  }});
 }

@@ -1,4 +1,5 @@
-import {getV2Enabled} from '../v2/registry.js';
+import {mountI1Phone,unwrapPhoneResult} from '../v2/phone/lifecycle.js';
+import {PriceBandModel} from '../ui/v2kit.js';
 import {createSoloShop4} from '../v2/solo/shop4.js';
 import {basePrice,helperLimit,usableLevel} from '../shared/v2/shop_sim.js';
 import {v2InteriorPlaces} from '../shared/interior.js';
@@ -16,8 +17,20 @@ export function shop4Sign(typeName,playerName){
  return `${typeName}${name&&!isBrand(name)&&!brandWatchHit(name)?' · '+name:''}`;
 }
 const node=(host,tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;host?.append(n);return n;};
-export async function prepareShop4(ctx,params={}){
- const game=ctx.game??ctx;if(params.api)return params.api;
+export async function prepareShop4(ctx,params={},readyClient){
+ const game=ctx.game??ctx;
+ // Integrated mounts always supply the real readiness result. The separately
+ // exported producer client also supports direct callers without a world ctx.
+ if(readyClient){
+  const ready=readyClient,adapter=!game.net?.online?game.v2.solo?.('shop4'):null;
+  if(adapter)return {adapter,tables:ready.content.tables,account:'solo',current:ready.current,
+   state:()=>adapter.state(),command:body=>adapter.command(body)};
+  if(params.api)return params.api;
+  if(!game.net?.online||!ready.ports?.request)throw Error('shop4_adapter_unavailable');
+  const request=async body=>unwrapPhoneResult(await ready.ports.request({method:body?'POST':'GET',path:'/v1/shop4'+(body?'/command':''),...(body?{body}:{})}));
+  return {tables:ready.content.tables,account:ready.ports.account,current:ready.current,state:()=>request(),command:request};
+ }
+ if(params.api)return params.api;
  if(clients.has(game)){const existing=await clients.get(game);if(existing.current?.()!==false)return existing;clients.delete(game);}
  const pending=(async()=>{
   const tables=Object.fromEntries(await Promise.all(['economy','shops','fleet','jobs','places'].map(async name=>{const r=await fetch(new URL(`../../content/v2/${name}.json`,import.meta.url));if(!r.ok)throw Error('unavailable');return [name,await r.json()];})));
@@ -47,17 +60,14 @@ export async function prepareShop4(ctx,params={}){
   return {tables,account,current,state:()=>request(),command:request};
  })().catch(error=>{clients.delete(game);throw error;});clients.set(game,pending);return pending;
 }
-export function mount(host,ctx,params={}){
- if(!getV2Enabled())return ()=>{};
- const lang=ctx.lang==='en'?'en':'vi',text=SHOP4_TEXT[lang],game=ctx.game??ctx,copy=k=>text[k]??text.unavailable;
- if(!document.querySelector('link[data-shop4]')){const link=node(document.head,'link');link.rel='stylesheet';link.href=new URL('../../css/v2/shop4.css',import.meta.url).href;link.dataset.shop4='1';}
- const root=node(host,'section',null,'pc-kit shop4');root.dataset.app='shop4';
- for(const event of ['keydown','keyup','pointerdown','pointerup','click','wheel'])root.addEventListener(event,e=>e.stopPropagation());
- const status=node(root,'p',copy('loading'),'shop4-status');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
- const content=node(root,'div');let alive=true,busy=false,api,state,queueOff=null,screen=params.screen??'own',limit=8,pending=null,poll=null,heartbeat=null;
- const current=()=>alive&&(!api||api.current?.()!==false);
- const message=key=>{if(current())status.textContent=copy(key);};
- const button=(p,label,fn,disabled=false)=>{const b=node(p,'button',label,'pc-btn');b.type='button';b.disabled=disabled;b.onclick=()=>Promise.resolve().then(fn).catch(error=>message(error.message));return b;};
+export function mount(host,ctx={},params={}){
+ const lang=ctx.lang==='en'?'en':'vi';
+ return mountI1Phone(host,ctx,params,{app:'shop4',title:SHOP4_TEXT[lang].title,error:SHOP4_TEXT[lang].unavailable,async initialize(view){
+ const text=SHOP4_TEXT[lang],game=ctx.game??ctx,copy=k=>text[k]??text.unavailable;
+ const root=view.root,status=view.status,content=view.content;let alive=true,busy=false,api,state,queueOff=null,screen=params.screen??'own',limit=8,pending=null,poll=null,heartbeat=null;
+ const current=()=>alive&&view.current()&&(!api||api.current?.()!==false);
+ const message=key=>{if(!current())return;if(['unavailable','network','timeout','service_unavailable'].includes(key))view.error(Error(key),reload);else view.message(copy(key));};
+ const button=(p,label,fn,disabled=false)=>view.button(p,label,fn,{disabled:disabled||busy});
  const pendingKey=()=>`hp3d.shop4.pending.${api.account}`;
  const remember=()=>{try{if(pending)sessionStorage.setItem(pendingKey(),JSON.stringify(pending));else sessionStorage.removeItem(pendingKey());}catch{}};
  async function send(kind,args={}){
@@ -72,26 +82,33 @@ export function mount(host,ctx,params={}){
  const titleFor=place=>shop4Sign(api.tables.shops.types.find(type=>type.id===place.shopType)?.name?.[lang]??(place.kind==='cart'?(lang==='en'?'Cart':'Xe đẩy'):place.kind==='stall'?'Chợ Sắt':(lang==='en'?'Front':'Mặt tiền')),game.net?.hudIdentity?.().playerName??(lang==='en'?'You':'Bạn'));
  const roomPlaces=holders=>v2InteriorPlaces(api.tables,{holders,lotDoor:id=>game.shop4Geometry?.lotDoor?.(id)??null}).map(place=>{const label=titleFor(place);return {...place,label,sign:label,gameHour:()=>game.dayNight?.frozen?game.dayNight.hours:gameHourFloat(game.net?.weatherClock?.()?.now??Date.now())};});
  async function reload(){if(!current())return;try{const result=await api.state();if(!current())return;if(result?.ok===false)throw Error(result.code);state=result.data??result;game.interior?.setShop4Places?.(roomPlaces(state.places));render();}catch(error){message(error.message);}}
- const money=amount=>new Intl.NumberFormat(lang==='en'?'en-US':'vi-VN').format(amount??0)+' đ';
+ const money=view.kit.money;
  function render(){
-  if(!current())return;queueOff?.();queueOff=null;content.replaceChildren();
-  if(screen==='queue'){queueOff=mountQueue(content,{state,send,lang,zones:api.tables.places?.zones,onBack:()=>{screen='own';render();}});return;}
+  if(!current())return;queueOff?.();queueOff=null;view.paint(content,()=>{
+  if(screen==='queue'){queueOff=mountQueue(content,{view,state,send,lang,zones:api.tables.places?.zones,onBack:()=>{screen='own';render();}});return;}
   const head=node(content,'div',null,'shop4-actions');button(head,copy('queue'),()=>{screen='queue';render();});button(head,copy('refresh'),reload);
   if(pending)button(content,copy('retry'),()=>send(pending.kind,Object.fromEntries(Object.entries(pending).filter(([key])=>!['kind','requestId'].includes(key)))));
   node(content,'p',`${copy('wallet')}: ${money(state.wallet)} · ${copy('level')}: ${state.level}`);
   button(content,`${copy('buyCart')} · ${money(api.tables.shops.places.find(p=>p.id==='cart').buy)}`,()=>send('buy_cart'));
   const upgrade=api.tables.shops.upgrades.find(u=>u.level===state.level+1);if(upgrade)button(content,`${copy('upgrade')} · ${money(upgrade.price)}`,()=>send('upgrade'));
-  if(!state.places.length)node(content,'p',copy('empty'));
+  if(!state.places.length)view.card('EmptyState',{title:copy('empty'),body:copy('buyCart'),action:false},content);
   for(const place of state.places){
-   const card=node(content,'article',null,'shop4-card'),kind=place.kind==='cart'?(lang==='en'?'Cart':'Xe đẩy'):place.kind==='stall'?'Chợ Sắt':(lang==='en'?'Front':'Mặt tiền');
+   const card=view.card('TillWidget',{value:place.till,cap:state.cap,total:view.adapter('passive')?.load?.().earned,totalCap:api.tables.shops.passiveTotal,level:state.level},content);card.dataset.lotId=place.id;
    node(card,'h3',titleFor(place));
-   node(card,'p',`${kind} · ${copy('till')}: ${money(place.till)}`);
-   const actions=node(card,'div',null,'shop4-actions');button(actions,copy(place.open?'close':'open'),()=>send(place.open?'close':'open',{lotId:place.id}));button(actions,copy('collect'),()=>send('collect',{lotId:place.id}));
+   const collect=card.querySelector('[data-action="collect"]');collect.disabled||=busy;collect.onclick=()=>{if(!collect.disabled&&current())return view.run(()=>send('collect',{lotId:place.id}));};
+   const actions=node(card,'div',null,'shop4-actions');button(actions,copy(place.open?'close':'open'),()=>send(place.open?'close':'open',{lotId:place.id}));
    const detail=node(card,'details'),summary=node(detail,'summary',copy('menu'));
    const select=node(detail,'select');select.setAttribute('aria-label',copy('menu'));
    for(const row of api.tables.shops.types){const option=node(select,'option',row.name[lang]);option.value=row.id;}select.value=place.shopType??api.tables.shops.types[0].id;
    const range=node(detail,'input');range.type='range';range.min=api.tables.shops.priceBand[0];range.max=api.tables.shops.priceBand[1];range.step='.01';range.value=place.priceFactor??1;range.setAttribute('aria-label',lang==='en'?'Sale price':'Giá bán');
-   const price=node(detail,'output');const quote=()=>Math.round(basePrice(api.tables,select.value)*Number(range.value));const show=()=>price.textContent=money(quote());show();range.oninput=show;select.onchange=()=>{range.value=1;show();};
+   const quote=()=>Math.round(basePrice(api.tables,select.value)*Number(range.value));
+   const band=view.card('PriceBand',{factor:Number(range.value),price:quote()},detail);
+   const show=()=>{view.kit.update(band,{factor:Number(range.value),price:quote()});wirePrice();};
+   function wirePrice(){const model=PriceBandModel({factor:Number(range.value),price:quote()},{tables:api.tables,lang});
+    for(const action of ['decrease','increase']){const control=band.querySelector(`[data-action="${action}"]`);if(control)control.onclick=()=>{if(control.disabled||!current())return;range.value=model.steps[model.index+(action==='increase'?1:-1)];show();};}}
+   // Existing 1% fine adjustment is preserved. G14's buttons use its own 5%
+   // model; custom existing factors are never rounded on load or on Save.
+   wirePrice();range.oninput=show;select.onchange=()=>{range.value=1;show();};
    button(detail,copy('save'),()=>send('menu',{lotId:place.id,shopType:select.value,price:quote()}));
    const hours=node(detail,'div',null,'shop4-actions');node(hours,'label',copy('hours'));const start=node(hours,'input'),end=node(hours,'input');for(const n of [start,end]){n.type='number';n.min=0;n.max=23;}start.value=place.hours?.start??6;end.value=place.hours?.end??18;start.setAttribute('aria-label',lang==='en'?'Opening hour':'Giờ mở');end.setAttribute('aria-label',lang==='en'?'Closing hour':'Giờ đóng');button(detail,copy('save'),()=>send('hours',{lotId:place.id,start:Number(start.value),end:Number(end.value)}));
    const helpers=node(detail,'select');helpers.setAttribute('aria-label',copy('helper'));for(let i=0;i<=helperLimit(api.tables,usableLevel(api.tables,state.level,place.kind));i++){const o=node(helpers,'option',`${i} ${copy('helper')}`);o.value=i;}helpers.value=place.helpers??0;button(detail,copy('save'),()=>send('helpers',{lotId:place.id,count:Number(helpers.value)}));
@@ -104,6 +121,7 @@ export function mount(host,ctx,params={}){
     heartbeat=setInterval(()=>send('counter_heartbeat',{shiftId:shift.shiftId}),15000);
     try{const events=await game.startShop4Counter(shift);if(current()&&events)await send('counter_submit',{shiftId:shift.shiftId,events});}finally{clearInterval(heartbeat);}
    },!place.open);
+   if(!place.open)view.card('LockedNote',{reason:lang==='en'?'Open the shop to work the counter.':'Mở cửa hàng để đứng quầy.'},card);
   }
   node(content,'h3',copy('available'));for(const place of state.available.slice(0,limit)){
    const card=node(content,'div',null,'shop4-card'),row=api.tables.shops.places.find(r=>r.id===place.kind);
@@ -111,7 +129,11 @@ export function mount(host,ctx,params={}){
   }
   if(state.available.length>limit)button(content,copy('next'),()=>{limit+=8;render();});
   if(state.notices?.length){node(content,'h3',copy('notices'));for(const notice of state.notices)node(content,'p',copy(notice.marker===7?'notice7':'notice12'));}
+  });
  }
- prepareShop4(ctx,params).then(client=>{if(!current())return;api=client;try{pending=JSON.parse(sessionStorage.getItem(pendingKey()));}catch{}return reload();}).then(()=>{if(current()){message('saved');poll=setInterval(()=>{if(!busy&&!root.contains(document.activeElement))reload();},15000);}}).catch(error=>message(error.message));
- return ()=>{alive=false;clearInterval(poll);clearInterval(heartbeat);queueOff?.();root.remove();};
+ view.own(()=>{alive=false;clearInterval(poll);clearInterval(heartbeat);queueOff?.();});
+ api=await prepareShop4(ctx,params,view.readyClient);if(!current())return;
+ try{pending=JSON.parse(sessionStorage.getItem(pendingKey()));}catch{}
+ await reload();if(current())poll=setInterval(()=>{if(!busy&&!root.contains(document.activeElement))void reload();},15000);
+ }});
 }
