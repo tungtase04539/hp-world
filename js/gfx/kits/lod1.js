@@ -5,6 +5,7 @@ import {buildBuildingChunks,canyonAO} from './lod0.js';
 import {cardSurfaces,cardAddress,cardTint,partyBase} from './cards.js';
 import {KIT_RENDER} from './render_consts.js';
 import {windowSpec,NIGHT_RULES,nightRuleIndex} from './night.js';
+import {mergeCoplanarRoofFaces} from './card_roof.js';
 const {paintLinear,clampLum}=await import(new URL('../materials/tokens.js',import.meta.url));
 export function emptyChunk(poolKey,kind){return {poolKey,kind,uids:[],positions:[],normals:[],uvs:[],colors:[],gfxMat:[],gfxTint:[],gfxAux:[],kitBld:[],cardLayer:[],cardUV:[],cardRect:[],cardMetric:[],kitWin:[],kitWinFB:[],kitNight:[],kitGlow:[],index:[],paramGroups:[],bbox:{min:[Infinity,Infinity,Infinity],max:[-Infinity,-Infinity,-Infinity]}};}
 export function finishChunk(c){for(const k of ['positions','normals','uvs','gfxTint','gfxAux','kitBld','cardLayer','cardUV','cardRect','cardMetric','kitWin','kitWinFB','kitNight','kitGlow'])c[k]=new Float32Array(c[k]);c.colors=new Uint8Array(c.colors);c.gfxMat=new Uint16Array(c.gfxMat);c.index=new (c.positions.length/3>65535?Uint32Array:Uint16Array)(c.index);c.tris=c.index.length/3;c.bytes=Object.values(c).reduce((n,v)=>n+(ArrayBuffer.isView(v)?v.byteLength:0),0);return c;}
@@ -22,7 +23,11 @@ export function simplifiedRoof(input,{profile,catalog,level=1}={}){
  const roof=source?.roof??roofGeometry(rec,lay,frame,p,roofProfile),texRef=p.styleRoofMat||p.roofMat||p['roof.mat']||p.roofToken||p.token||(/^mkt\.roof/.test(p.roof||'')?p.roof:null);
  const roofFaces=roof.faces.filter(f=>f.surface||level===1&&(kitRaw.family==='fr_villa'||Math.abs(f.normal[1])<.1&&Math.max(...f.vertices.map(v=>v[1]))-Math.min(...f.vertices.map(v=>v[1]))>KIT_RENDER.roofThickness*2));
  if(source?.massing)roofFaces.push(...source.faces.filter(f=>f.surface&&f.role==='roof'&&Math.max(...f.vertices.map(v=>v[1]))<(rec.groundHeight??0)+lay.eave-1e-4));
- const faces=roofFaces.map(f=>({...f,matRef:'roof',texRef,colourRef:p.roofTintTon,role:'roof'}));
+ // roofSource may resolve a pinned/style material before returning the assembly.
+ // Keep that face's colour too; resolving again from the caller's params can turn
+ // the band into the wall paint (notably an indochine roof).
+ const canonical=roofFaces.map(f=>({...f,matRef:f.matRef??'roof',texRef:f.texRef??texRef,colourRef:f.colourRef??source?.params?.roofTintTon??p.roofTintTon,role:'roof'}));
+ const faces=kitRaw.family==='tube_old'&&rec.footprint.length>4?mergeCoplanarRoofFaces(canonical):canonical;
  const built=buildBuildingChunks({...input,assembly:{id:rec.id,params:p,faces,parts:[],emit:[],cap:Infinity,partsByTier:{}}},{profile,catalog,budget:input.budget});
  // Take XB2a's actual encoding rather than deriving a second RB-index rule.
  const donor=built.chunks.length?built:source?buildBuildingChunks({...input,assembly:source},{profile,catalog,budget:input.budget}):built;
@@ -66,7 +71,11 @@ export function surfaceWindowCells(cells,s){
  const width=s.x1-s.x0,height=s.y1-s.y0;
  return cells.filter(cell=>cell.edge===s.edge&&cell.x1>s.x0+1e-6&&cell.x0<s.x1-1e-6&&cell.y1>s.y0+1e-6&&cell.y0<s.y1-1e-6).map(cell=>{
   const x0=Math.max(cell.x0,s.x0),x1=Math.min(cell.x1,s.x1),y0=Math.max(cell.y0,s.y0),y1=Math.min(cell.y1,s.y1);
-  return {...cell,rect:[(x0-s.x0)/width*s.repeatU,(y0-s.y0)/height*s.repeatV,(x1-x0)/width*s.repeatU,(y1-y0)/height*s.repeatV]};
+  return {...cell,rect:[(x0-s.x0)/width*s.repeatU,(y0-s.y0)/height*s.repeatV,(x1-x0)/width*s.repeatU,(y1-y0)/height*s.repeatV],
+   // A clipped edge cell still uses the original cell's coordinates/animation.
+   // Stretching its remaining half to [0,1] changes both the slit and the hit test.
+   fullRect:[(cell.x0-s.x0)/width*s.repeatU,(cell.y0-s.y0)/height*s.repeatV,
+    (cell.x1-cell.x0)/width*s.repeatU,(cell.y1-cell.y0)/height*s.repeatV]};
  });
 }
 /** Flat token parts have no authored bitmap. Retain their canonical rectangles and
@@ -257,7 +266,10 @@ export function lod1Silhouettes(input,assembly,{profile,catalog,encoded,room=Inf
  * This changes neither density nor allocation: every bank is an existing catalogue set. */
 export function buildLod1Chunks(input,{profile='T3',cards,catalog}={}){
  const {rec,lay,kitRaw,params:p={}}=input,family=kitRaw.family;
- const assembly=input.assembly??assembleBuilding({...input,profile,catalog});
+ // T0 LOD0 has no parts, but sites/petrol omit generic wall cards: retain
+ // their canonical minimum masses so a cleared site still has its hoarding.
+ const assemblyProfile=profile==='T0'&&family==='f12_roadside'&&['petrol','site'].includes(p.subkit)?'T1':profile;
+ const assembly=input.assembly??assembleBuilding({...input,profile:assemblyProfile,catalog});
  const roof=simplifiedRoof({...input,assembly},{profile,catalog,level:1}),frames=edgeFrames(rec,lay);
  const catalogCards=cards?.schema?cards:cards?.catalog;
  if(!catalogCards)throw Error('LOD1 needs planned card metadata');
@@ -271,7 +283,6 @@ export function buildLod1Chunks(input,{profile='T3',cards,catalog}={}){
   if(!a)throw Error('No same-family card '+s.key);
   return [s.key,a];
  }));
- const allSets=[...new Set([...addresses.values()].map(a=>a.set))].sort();
  const plans=[],decisions=[];
  for(const edge of lay.edges){
   if(family==='f12_roadside'&&['petrol','site'].includes(p.subkit))continue;
@@ -311,7 +322,9 @@ export function buildLod1Chunks(input,{profile='T3',cards,catalog}={}){
   for(const range of ranges){
    const surfaces=rows.filter(s=>s.x1>range.x0+1e-6&&s.x0<range.x1-1e-6&&s.y1>range.y0+1e-6&&s.y0<range.y1-1e-6);
    if(!surfaces.length)continue;
-   const sets=allSets.length<=4?allSets:[...new Set(surfaces.map(s=>addresses.get(s.key).set))].sort();
+   // Bind only the arrays sampled by this face. Carrying every set of the
+   // building onto a plain side prevents otherwise compatible cell batches.
+   const sets=[...new Set(surfaces.map(s=>addresses.get(s.key).set))].sort();
    if(sets.length<=4)plans.push({...range,edge:edge.edge,role:edge.role,surfaces,sets});
    else{
     // Binding-unit limit is explicit; retain exact addresses rather than silently dropping art.
@@ -339,7 +352,7 @@ export function buildLod1Chunks(input,{profile='T3',cards,catalog}={}){
   });
   const surface={...face,repeatU:1,repeatV:1};
   const nearFace=cell=>(cell.depth??cell.surface?.[3]??0)>=(face.offset??0)-KIT_RENDER.cardInsetM;
-  const descriptor={metric:[width,height,0,0],patches,cells:surfaceWindowCells(cells,surface),materials:surfaceWindowCells(materialCells.filter(nearFace),surface),displays:surfaceWindowCells(displays.filter(nearFace),surface)};
+  const descriptor={metric:[width,height,0,0],depth:face.offset??0,patches,cells:surfaceWindowCells(cells,surface),materials:surfaceWindowCells(materialCells.filter(nearFace),surface),displays:surfaceWindowCells(displays.filter(nearFace),surface)};
   const faceIndex=chunk.cardFaces.length;chunk.cardFaces.push(descriptor);
   const point=(x,y)=>{
    if(face.plane){const {a,b,xA,xB}=face.plane,t=(x-xA)/(xB-xA);return [a[0]+(b[0]-a[0])*t,frame.origin[1]+y,a[1]+(b[1]-a[1])*t];}
@@ -401,4 +414,46 @@ export function packLod1Entries(entries,{cellM=KIT_RENDER.cardLodCellM}={}){
   }
  }
  return entries.map(entry=>({...entry,chunks:entry.chunks.map(chunk=>replacement.get(chunk)??chunk)}));
+}
+
+/** Upload one mesh for each material/cell. Per-building kitBld values, material
+ * slots and face-table indices are remapped explicitly; source buffers stay
+ * reusable by the worker/cache. This is also the submitted-geometry cost unit. */
+export function mergeLod1Cells(entries,{cellM=KIT_RENDER.cardLodCellM}={}){
+ const packed=packLod1Entries(entries,{cellM}),groups=new Map();
+ for(const entry of packed){
+  const rec=entry.rec??entry,cell=[Math.floor(rec.cx/cellM),Math.floor(rec.cz/cellM)];
+  for(const chunk of entry.chunks){
+   if(!chunk.tris)continue;
+   const key=cell.join(',')+'/'+chunk.poolKey+'/'+chunk.kind;
+   let group=groups.get(key);
+   if(!group){group={key,cell,poolKey:chunk.poolKey,kind:chunk.kind,parts:[],ids:[]};groups.set(key,group);}
+   group.parts.push(chunk);group.ids.push(entry.id??rec.id);
+  }
+ }
+ return [...groups.values()].map(group=>{
+  const first=group.parts[0],uids=[...new Set(group.parts.flatMap(chunk=>chunk.uids))],out={...first,uids,bbox:{min:[Infinity,Infinity,Infinity],max:[-Infinity,-Infinity,-Infinity]},paramGroups:[],index:[],cardFaces:[]};
+  const attributes=Object.keys(first).filter(key=>ArrayBuffer.isView(first[key])&&key!=='index');
+  const vertices=group.parts.reduce((sum,chunk)=>sum+chunk.positions.length/3,0);
+  for(const key of attributes){const source=first[key],size=source.length/(first.positions.length/3);out[key]=new source.constructor(vertices*size);}
+  let vertexOffset=0,triangleOffset=0,faceOffset=0;
+  for(const chunk of group.parts){
+   const count=chunk.positions.length/3;
+   for(const key of attributes){
+    const source=chunk[key],size=source.length/count;
+    if(size!==first[key].length/(first.positions.length/3))throw Error('LOD1 merge attribute mismatch '+key);
+    out[key].set(source,vertexOffset*size);
+   }
+   if(out.gfxMat)for(let vertex=0;vertex<count;vertex++)out.gfxMat[vertexOffset+vertex]=uids.indexOf(chunk.uids[chunk.gfxMat[vertex]]);
+   if(out.cardMetric)for(let vertex=0;vertex<count;vertex++)if(out.cardMetric[(vertexOffset+vertex)*4]<-.5)out.cardMetric[(vertexOffset+vertex)*4]-=faceOffset;
+   out.cardFaces.push(...chunk.cardFaces??[]);
+   for(const value of chunk.index)out.index.push(value+vertexOffset);
+   for(const params of chunk.paramGroups??[])out.paramGroups.push({...params,vertices:params.vertices.map(value=>value+vertexOffset),triangles:params.triangles.map(value=>value+triangleOffset)});
+   for(let axis=0;axis<3;axis++){out.bbox.min[axis]=Math.min(out.bbox.min[axis],chunk.bbox.min[axis]);out.bbox.max[axis]=Math.max(out.bbox.max[axis],chunk.bbox.max[axis]);}
+   vertexOffset+=count;triangleOffset+=chunk.tris;faceOffset+=chunk.cardFaces?.length??0;
+  }
+  out.index=new (vertices>65535?Uint32Array:Uint16Array)(out.index);
+  out.tris=out.index.length/3;out.bytes=Object.values(out).reduce((sum,value)=>sum+(ArrayBuffer.isView(value)?value.byteLength:0),0);
+  return {key:group.key,cell:group.cell,ids:group.ids,chunk:out};
+ });
 }

@@ -5,16 +5,17 @@
 import * as THREE from 'three';
 import {createMaterialLibrary} from '/js/gfx/materials/library.js';
 import {createChunks} from '/js/gfx/materials/chunks.js';
-import {poolPlan,paintLinear} from '/js/gfx/materials/tokens.js';
+import {poolPlan,paintLinear,createTokens} from '/js/gfx/materials/tokens.js';
 import {createFacadeCardMaterial,createLod2Material,createCardTextureAdapter,createCardFaceTable,CARD_FRAGMENT_PARS} from '/js/gfx/materials/facade_card.js';
 import {createKitEmitMaterial} from '/js/gfx/materials/kit_emit.js';
 import {assembleBuilding} from '/js/gfx/kits/assemble.js';
 import {buildBuildingChunks} from '/js/gfx/kits/lod0.js';
-import {emptyChunk,appendQuad,finishChunk,buildLod1Chunks,packLod1Entries} from '/js/gfx/kits/lod1.js';
+import {emptyChunk,appendQuad,finishChunk,buildLod1Chunks,packLod1Entries,mergeLod1Cells} from '/js/gfx/kits/lod1.js';
 import {buildLod2Chunks} from '/js/gfx/kits/lod2.js';
 import {createKitCellBatch,chunkGeometry} from '/js/gfx/kits/batch.js';
-import {loadCardCatalog} from '/js/gfx/kits/cards.js';
+import {loadCardCatalog,wallMaterial,cardSurfaces} from '/js/gfx/kits/cards.js';
 import {KIT_DITHER_GLSL,KIT_RENDER} from '/js/gfx/kits/render_consts.js';
+import {cardBakeDetails,paintCardDetails} from '/js/gfx/kits/card_details.js';
 import {budgetFor} from '/js/gfx/budget.js';
 import {textureBytes} from '/js/gfx/stats.js';
 import {windowSpec,windowLit,nightBrightness,mixWindow,KIT_NIGHT_GLSL} from '/js/gfx/kits/night.js';
@@ -63,7 +64,8 @@ async function parity(){
  for(let i=0;i<10000;i++){const expected=mixWindow(((Math.imul(i,7919)&0xffffff)^Math.imul(i%8+1,0x9e3779b1)^Math.imul(i%11+1,0x85ebca77))>>>0),actual=(hashPixels[i*4]|hashPixels[i*4+1]<<8|hashPixels[i*4+2]<<16|hashPixels[i*4+3]<<24)>>>0;hashMismatches+=expected!==actual;}
  const nightHashBits={comparisons:10000,bits:32,mismatches:hashMismatches,pass:hashMismatches===0};
  hashGeometry.dispose();hashMaterial.dispose();hashTarget.dispose();
- return {wet:wetCases,night:{comparisons,mismatches,hours},nightHashBits,lod2Rows,pass:wetCases.every(c=>c.pass)&&mismatches===0&&lod2Rows.pass&&nightHashBits.pass};
+ const idOcclusion=await windowIdOcclusion();
+ return {wet:wetCases,night:{comparisons,mismatches,hours},nightHashBits,lod2Rows,idOcclusion,pass:wetCases.every(c=>c.pass)&&mismatches===0&&lod2Rows.pass&&nightHashBits.pass&&idOcclusion.pass};
 }
 
 // The target is sRGB; decode byte colours before its hardware encode. Otherwise IDs are lossy.
@@ -80,13 +82,62 @@ if(qaIds>.5){
 #endif
 }`});return c;}
 function emitIds(material,qaIds){const original=material.onBeforeCompile,key=material.customProgramCacheKey();material.customProgramCacheKey=()=>key+':window-id';material.onBeforeCompile=shader=>{original(shader);shader.uniforms.qaIds=qaIds;shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nuniform float qaIds;\n'+ID_GLSL);shader.fragmentShader=shader.fragmentShader.replace('#include <fog_fragment>',`#include <fog_fragment>
-if(qaIds>.5){if(lit<=0.0||vKitFX.x>.5)discard;gl_FragColor=vec4(qaColour(uint(vKitWin),vKitWinFB.x,vKitWinFB.y),1.0);}`);};}
+if(qaIds>.5){gl_FragColor=vec4(0.0,0.0,0.0,1.0);if(lit>0.0&&vKitFX.x<.5)gl_FragColor=vec4(qaColour(uint(vKitWin),vKitWinFB.x,vKitWinFB.y),1.0);}`);};}
+async function windowIdOcclusion(){
+ const scene=new THREE.Scene(),camera=new THREE.OrthographicCamera(-1,1,1,-1,.1,10);
+ camera.position.z=2;camera.lookAt(0,0,0);camera.updateMatrixWorld();
+ const material=createKitEmitMaterial({profile:'T1',hourUniform:{value:20},timeUniform:{value:0}});
+ emitIds(material,{value:1});
+ const geometries=[];
+ const pane=(lit,z)=>{
+  const geometry=new THREE.PlaneGeometry(2,2),count=geometry.attributes.position.count;
+  for(const [name,values]of Object.entries({kitBld:[0],kitWin:[123],kitWinFB:[0,0],
+   kitNight:[0,1,.55,0],kitGlow:[2,1,lit?1:0,0],kitFX:[0,.3,1,0],gfxTint:[0,0,0]})){
+   const data=new Float32Array(count*values.length);
+   for(let vertex=0;vertex<count;vertex++)data.set(values,vertex*values.length);
+   geometry.setAttribute(name,new THREE.BufferAttribute(data,values.length));
+  }
+  geometries.push(geometry);const mesh=new THREE.Mesh(geometry,material);mesh.position.z=z;scene.add(mesh);return mesh;
+ };
+ pane(true,0);const front=pane(false,.1),target=new THREE.WebGLRenderTarget(1,1);
+ target.texture.colorSpace=THREE.SRGBColorSpace;
+ const read=()=>{renderer.setRenderTarget(target);renderer.setClearColor(0,0);renderer.clear();renderer.render(scene,camera);const pixel=new Uint8Array(4);renderer.readRenderTargetPixels(target,0,0,1,1,pixel);return pixel[0]+256*pixel[1]+65536*pixel[2];};
+ front.visible=false;const visible=read();front.visible=true;const blocked=read();
+ geometries.forEach(g=>g.dispose());material.dispose();target.dispose();
+ return {visible,blocked,pass:visible>0&&blocked===0};
+}
 function mergeGeometry(parts,faceOffset=0){let next=faceOffset;const faces=[];for(const part of parts){const metric=part.getAttribute('cardMetric');if(metric)for(let v=0;v<metric.count;v++)if(metric.getX(v)<-.5)metric.setX(v,metric.getX(v)-next);const cells=part.userData.cardFaces??[];next+=cells.length;faces.push(...cells);}const g=new THREE.BufferGeometry(),n=parts.reduce((a,p)=>a+p.attributes.position.count,0),indices=[];for(const [name,a]of Object.entries(parts[0].attributes)){const data=new a.array.constructor(n*a.itemSize);let offset=0;for(const p of parts){const q=p.getAttribute(name);if(!q||q.itemSize!==a.itemSize)throw Error('Merge attribute mismatch '+name);data.set(q.array,offset);offset+=q.array.length;}g.setAttribute(name,new THREE.BufferAttribute(data,a.itemSize,a.normalized));}let offset=0;for(const p of parts){for(const j of p.index.array)indices.push(j+offset);offset+=p.attributes.position.count;}g.setIndex(indices);g.userData.cardFaces=faces;g.computeBoundingBox();g.boundingSphere=g.boundingBox.getBoundingSphere(new THREE.Sphere());return g;}
 function windowPixels(p){const cells=new Map();for(let i=0;i<p.length;i+=4){const id=p[i]+256*p[i+1]+65536*p[i+2];if(!id||p[i+3]<128)continue;const n=i/4,x=n%512,y=Math.floor(n/512),s=cells.get(id)??{id,n:0,x:0,y:0,min:[512,512],max:[0,0]};s.n++;s.x+=x;s.y+=y;s.min[0]=Math.min(s.min[0],x);s.min[1]=Math.min(s.min[1],y);s.max[0]=Math.max(s.max[0],x);s.max[1]=Math.max(s.max[1],y);cells.set(id,s);}return [...cells.values()].map(s=>({...s,x:s.x/s.n,y:s.y/s.n})).sort((a,b)=>a.id-b.id);}
 function compareWindows(a,b){const byId=new Map(b.map(s=>[s.id,s])),missing=a.filter(s=>!byId.has(s.id)).map(s=>s.id),extra=b.filter(s=>!a.some(t=>t.id===s.id)).map(s=>s.id),positions=a.filter(s=>byId.has(s.id)).map(s=>{const t=byId.get(s.id),dx=Math.abs(s.x-t.x)/Math.max(1,s.max[0]-s.min[0],t.max[0]-t.min[0]),dy=Math.abs(s.y-t.y)/Math.max(1,s.max[1]-s.min[1],t.max[1]-t.min[1]);return {id:s.id,dxCells:dx,dyCells:dy,pass:dx<=1&&dy<=1};});return {lod0:a.length,lod1:b.length,missing,extra,positions,pass:!missing.length&&!extra.length&&positions.every(s=>s.pass)};}
-window.runProbe=async({inputs,cards,smoke=false,manifest})=>{
+// QA-only control: remove the entire ground colour/band contribution, including
+// pixels already baked into the card. Removing live overrides alone leaves the
+// awning/sign colour in those pixels and is not a ground-band ablation.
+function groundBandControl(material,base){
+ const original=material.onBeforeCompile,key=material.customProgramCacheKey();
+ material.customProgramCacheKey=()=>key+':ground-band-control';
+ material.onBeforeCompile=shader=>{
+  original(shader);shader.uniforms.qaGroundBase={value:base};
+  shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 qaGroundBase;');
+  shader.fragmentShader=shader.fragmentShader.replace('diffuseColor.rgb*=cardBase;',
+   'if(cardHasFace&&cardLumNow.w>.5){cardBase=qaGroundBase*(cardLumNow.z>.5?vCardTint:vec3(1.0));cardN.xy=vec2(.5);}\ndiffuseColor.rgb*=cardBase;');
+ };
+}
+function cellTrace(builds,inputs){
+ const rows=[];
+ for(let j=0;j<builds.length;j++)for(const chunk of builds[j].chunks)for(const [faceIndex,face]of (chunk.cardFaces??[]).entries()){
+  for(const cell of [...face.cells,...face.displays]){
+   const code=(mixWindow((cell.hash^Math.imul(cell.floor+1,0x9e3779b1)^Math.imul(cell.bay+1,0x85ebca77))>>>0)&0xffffff)|1;
+   rows.push({code,building:inputs[j].rec.id,family:inputs[j].kitRaw.family,key:cell.key,edge:cell.edge,
+    floor:cell.floor,bay:cell.bay,hash:cell.hash,poolKey:chunk.poolKey,faceIndex,metric:face.metric,
+    rect:cell.rect,fullRect:cell.fullRect,depth:cell.depth,planeDepth:face.depth??0,
+    possibleOccluders:face.materials.filter(m=>m.surface[3]>=cell.depth).map(m=>({uid:m.uid,rect:m.rect,fullRect:m.fullRect,depth:m.surface[3]}))});
+  }
+ }
+ return rows;
+}
+window.runProbe=async({inputs,cards,smoke=false,manifest,qa={}})=>{
  const renderCatalog=sampleCatalog(manifest),result=window.xb2bPartial={pass:true,parity:await parity(),profiles:[],shaderErrors,glErrors,images:[],renderer:gl.getParameter(gl.RENDERER),street:inputs.map(i=>({id:i.rec.id,index:i.rec.index,family:i.kitRaw.family,cx:i.rec.cx,cz:i.rec.cz,footprint:i.rec.footprint}))};
- for(const profile of ['T3','T2','T2M','T1','T0']){
+ for(const profile of qa.profiles??['T3','T2','T2M','T1','T0']){
   const wet={value:0},hour={value:12},qaIds={value:0},fade=new THREE.DataTexture(new Uint8Array([85]),1,1,THREE.RedFormat);fade.needsUpdate=true;fade.minFilter=fade.magFilter=THREE.NearestFilter;
   const capacities=capacitiesFor(renderCatalog,profile),lib=createMaterialLibrary({renderer,profile,catalog:renderCatalog,residency,capacities,wetUniform:wet,texManifest:manifest});fadeChunks(lib,fade,qaIds);await lib.ready;
   const adapter=cards.published?createCardTextureAdapter({renderer,profile}):null,card=loadCardCatalog({catalog:cards,profile,textures:adapter??{createDataArrayTexture:array}}),arrays=await card.arrays;for(const maps of Object.values(arrays)){maps.albedoA.colorSpace=THREE.SRGBColorSpace;maps.albedoA.needsUpdate=true;}
@@ -94,12 +145,51 @@ window.runProbe=async({inputs,cards,smoke=false,manifest})=>{
   const scene=new THREE.Scene(),sun=lighting(scene),groups=[new THREE.Group(),new THREE.Group(),new THREE.Group()],built=[[],[],[]],batches=[],materials=[],geometries=[],ownInputs=smoke?inputs.slice(0,1):inputs;
   scene.environment=env.texture;
   for(const i of ownInputs){built[0].push(buildBuildingChunks(i,{profile,catalog:renderCatalog,budget:{residency,capacities}}));built[1].push(buildLod1Chunks({...i,budget:{residency,capacities}},{profile,cards:card,catalog:renderCatalog}));built[2].push(buildLod2Chunks(i,{profile,catalog:renderCatalog}));}
+  if(qa.ablation==='ground')for(let j=0;j<built[1].length;j++){
+   const ground=ownInputs[j].lay.storeys.ground;
+   for(const chunk of built[1][j].chunks)for(const face of chunk.cardFaces??[]){
+    face.materials=face.materials.filter(cell=>cell.y0>=ground);
+    face.displays=face.displays.filter(cell=>cell.y0>=ground);
+    for(const patch of face.patches)if(JSON.parse(patch.key)[5]==='ground')patch.lum[3]=1;
+   }
+  }
+  if(qa.ablation==='roof')for(let j=0;j<built[1].length;j++){
+   const input=ownInputs[j],assembly=assembleBuilding({...input,profile,catalog:renderCatalog});
+   const material=wallMaterial(input,input.lay.edges[input.rec.frontEdge??0],renderCatalog);
+   const roofs=built[1][j].chunks.filter(chunk=>chunk.kitSurface==='roof');
+   if(!roofs.length)continue;
+   const geometryKey=()=>JSON.stringify(roofs.map(chunk=>Object.fromEntries(
+    ['positions','normals','uvs','colors','kitBld','index'].map(key=>[key,Array.from(chunk[key])]))));
+   const beforeGeometry=geometryKey();
+   const first=roofs[0],indices=Array.from(first.index.slice(0,3));
+   const face={vertices:indices.map(v=>Array.from(first.positions.slice(v*3,v*3+3))),
+    normal:Array.from(first.normals.slice(indices[0]*3,indices[0]*3+3)),matRef:'wall',
+    colourRef:input.params.paint??input.params.palette,part:{material},role:'roof'};
+   const donor=buildBuildingChunks({...input,assembly:{...assembly,faces:[face],parts:[],emit:[]}},{profile,catalog:renderCatalog,budget:{residency,capacities}}).chunks[0];
+   if(donor.uids.length!==1||donor.uids[0]!==material.uid)throw Error('Roof colour control needs its canonical wall material');
+   // Change only the material address and tint. Keep the exact LOD1 roof buffers,
+   // including gable ends, terrace roofs, winding, AO and per-building fade IDs.
+   for(const chunk of roofs){
+    chunk.poolKey=donor.poolKey;chunk.kind=donor.kind;chunk.uids=[material.uid];chunk.gfxMat.fill(0);
+    for(let v=0;v<chunk.gfxTint.length/3;v++)chunk.gfxTint.set(donor.gfxTint.subarray(0,3),v*3);
+    chunk.paramGroups=chunk.paramGroups.map(group=>({...group,uid:material.uid}));
+   }
+   if(beforeGeometry!==geometryKey())throw Error('Roof colour control changed geometry: '+input.rec.id);
+   (result.colourControlGeometry??=[]).push({profile,id:input.rec.id,equal:true,tris:roofs.reduce((sum,c)=>sum+c.tris,0)});
+  }
   built[1]=packLod1Entries(built[1].map((b,j)=>({...b,rec:ownInputs[j].rec})));
+  const traces=cellTrace(built[1],ownInputs);
+  const mergedLod1=mergeLod1Cells(built[1]).map(row=>({chunks:[row.chunk],rec:{cx:(row.cell[0]+.5)*450,cz:(row.cell[1]+.5)*450}}));
   const ids=[...new Set(built.flat().flatMap(b=>b.chunks.filter(c=>c.kind==='opaque'||c.kind==='cut').flatMap(c=>c.uids)))],lease=await lib.acquire(ids);while(lib.tick(1000));
   const byPool=new Map();for(let j=0;j<built[0].length;j++){const b=built[0][j],r=ownInputs[j].rec,cell={tx:Math.floor(r.cx/300),tz:Math.floor(r.cz/300)};for(const c of [...b.chunks,b.emit].filter(c=>c.tris)){const key=cell.tx+','+cell.tz+'/'+c.poolKey+'/'+c.kind,row=byPool.get(key)??{cell,poolKey:c.poolKey,kind:c.kind,parts:[]};row.parts.push({b,c});byPool.set(key,row);}}
   for(const row of byPool.values()){const batch=createKitCellBatch({THREE,library:lib,profile,cell:row.cell,poolKey:row.poolKey,kind:row.kind,capacity:{vertices:row.parts.reduce((n,p)=>n+p.c.positions.length/3,0),indices:row.parts.reduce((n,p)=>n+p.c.index.length,0),buildings:Math.max(1,row.parts.reduce((n,p)=>n+p.c.paramGroups.length,0))},renderer,multiDraw:true,emitMaterial:emit});for(const {b,c}of row.parts)batch.add(b.id,c,lease);batch.flush();groups[0].add(batch.mesh);batches.push(batch);}
   const cardMats=new Map(),materialFaces=new Map(),chunks=idChunks(qaIds),meshParts=[new Map(),new Map()];
-  for(const [level,rows]of [[1,built[1]],[2,built[2]]])for(let j=0;j<rows.length;j++){const b=rows[j],r=ownInputs[j].rec;for(const c of b.chunks){if(!c.tris)continue;let g,m;if(c.kind==='opaque'||c.kind==='cut'){g=chunkGeometry(THREE,c,lease);m=lib.material(c.poolKey,c.kind);lib.prepare(g);}else{g=geometry(c);const id=c.poolKey.slice('kitcard:'.length);if(level===1){if(!cardMats.has(id)){const cm=createFacadeCardMaterial({profile,cards:c.cardSets?{banks:c.cardSets.map(id=>arrays[id])}:arrays[id],chunks,wetUniform:wet,hourUniform:hour,timeUniform:{value:0},fadeTexture:fade});cardMats.set(id,cm);materials.push(cm);}m=cardMats.get(id);}else{if(!cardMats.has('lod2')){const cm=createLod2Material({profile,chunks,wetUniform:wet,hourUniform:hour,fadeTexture:fade});cardMats.set('lod2',cm);materials.push(cm);}m=cardMats.get('lod2');}}
+  const groundSurfaces=qa.ablation==='ground'?ownInputs.flatMap(input=>cardSurfaces(input,{catalog:renderCatalog})).filter(s=>s.storey==='ground'||s.floor===0):[];
+  if(groundSurfaces.length&&new Set(groundSurfaces.map(s=>s.wall)).size!==1)throw Error('Ground-band control needs a single wall UID for this street');
+  const groundBase=groundSurfaces.length?paintLinear(groundSurfaces[0].albedo):null;
+  for(const [level,rows]of [[1,mergedLod1],[2,built[2]]])for(let j=0;j<rows.length;j++){const b=rows[j],r=level===1?b.rec:ownInputs[j].rec;for(const c of b.chunks){if(!c.tris)continue;let g,m;if(c.kind==='opaque'||c.kind==='cut'){g=chunkGeometry(THREE,c,lease);m=lib.material(c.poolKey,c.kind);lib.prepare(g);}else{g=geometry(c);const id=c.poolKey.slice('kitcard:'.length);if(level===1){if(!cardMats.has(id)){const cm=createFacadeCardMaterial({profile,cards:c.cardSets?{banks:c.cardSets.map(id=>arrays[id])}:arrays[id],chunks,wetUniform:wet,hourUniform:hour,timeUniform:{value:0},fadeTexture:fade});cardMats.set(id,cm);materials.push(cm);}m=cardMats.get(id);}else{if(!cardMats.has('lod2')){const cm=createLod2Material({profile,chunks,wetUniform:wet,hourUniform:hour,fadeTexture:fade});cardMats.set('lod2',cm);materials.push(cm);}m=cardMats.get('lod2');}}
+   if(level===1&&groundBase&&m.userData.kitCard&&!m.userData.qaGroundControl){groundBandControl(m,groundBase);m.userData.qaGroundControl=true;}
+   if(level===1&&qa.twoSidedCards&&m.userData.kitCard)m.side=THREE.DoubleSide;
    const key=Math.floor(r.cx/450)+','+Math.floor(r.cz/450)+'/'+c.poolKey+'/'+c.kind,row=meshParts[level-1].get(key)??{parts:[],material:m,poolKey:c.poolKey,kind:c.kind};row.parts.push(g);meshParts[level-1].set(key,row);
   }}
   for(let level=1;level<=2;level++)for(const row of meshParts[level-1].values()){const faces=materialFaces.get(row.material)??[],g=mergeGeometry(row.parts,faces.length);faces.push(...g.userData.cardFaces);materialFaces.set(row.material,faces);row.parts.forEach(g=>g.dispose());if(row.kind==='opaque'||row.kind==='cut')lib.prepare(g);geometries.push(g);const mesh=new THREE.Mesh(g,row.material);mesh.name='gfx_kit_l'+level+'_'+row.poolKey;mesh.userData={gfx2:true,gfxSys:'buildings',kitLod:level};mesh.frustumCulled=true;mesh.customDepthMaterial=row.material.userData.depthMaterial;groups[level].add(mesh);}
@@ -111,15 +201,19 @@ window.runProbe=async({inputs,cards,smoke=false,manifest})=>{
   // Explicitly warm the shared depth variant on the same target. It receives the real kitBld.
   const first=groups[1].children.find(m=>m.material.userData.depthMaterial);if(first){const d=new THREE.Mesh(first.geometry,first.material.userData.depthMaterial),ds=new THREE.Scene();ds.add(d);renderer.setRenderTarget(rt);await renderer.compileAsync(ds,camera);frame(ds,camera);}
   warmOnly.forEach(m=>scene.remove(m));for(let level=0;level<3;level++){fade.image.data[0]=level*85;fade.needsUpdate=true;groups.forEach((g,k)=>g.visible=k===level);frame(scene,camera);}const warm=renderer.info.programs.length,frames=[];
-  for(const phase of smoke||profile==='T0'?['near']:['near','far']){R=phase==='far'?budgetFor(profile).kitLodRadiusM[1]:radius0;
-  for(const condition of smoke?[{id:'day',hour:12,wet:0}]:[{id:'day',hour:12,wet:0},{id:'night',hour:20,wet:0},{id:'wet',hour:12,wet:1}]){
+  for(const phase of qa.phases??(smoke||profile==='T0'?['near']:['near','far'])){R=phase==='far'?budgetFor(profile).kitLodRadiusM[1]:radius0;
+  for(const condition of qa.conditions??(smoke?[{id:'day',hour:12,wet:0}]:[{id:'day',hour:12,wet:0},{id:'night',hour:20,wet:0},{id:'wet',hour:12,wet:1}])){
    hour.value=condition.hour;wet.value=condition.wet;sun.intensity=condition.hour===20?.1:2;
-   for(const angle of smoke?[0]:[0,30,60]){aim(angle);const row={phase,condition:condition.id,angle,position:camera.position.toArray(),quaternion:camera.quaternion.toArray(),fov:camera.fov,aspect:camera.aspect,levels:[]},nightIds=[];
+   for(const angle of qa.angles??(smoke?[0]:[0,30,60])){aim(angle);const row={phase,condition:condition.id,angle,position:camera.position.toArray(),quaternion:camera.quaternion.toArray(),fov:camera.fov,aspect:camera.aspect,levels:[]},nightIds=[];
     for(const level of profile==='T0'?[1]:phase==='far'?[1,2]:[0,1,2]){fade.image.data[0]=level*85;fade.needsUpdate=true;groups.forEach((g,k)=>g.visible=k===level);const f=frame(scene,camera);const foregroundPixels=f.pixels.reduce((n,v,i)=>n+(i%4===3&&v>=128?1:0),0);row.levels.push({level,calls:f.calls,tris:f.tris,foregroundPixels});if(level===1)result.pass&&=foregroundPixels>0;if(!smoke)result.images.push({name:profile+'_'+(phase==='far'?'far_':'')+condition.id+'_'+angle+'_l'+level,data:png(f.pixels)});
-     if(!smoke&&condition.id==='night'){qaIds.value=1;const idsFrame=frame(scene,camera);qaIds.value=0;nightIds[level]=windowPixels(idsFrame.pixels);}
+     if(!smoke&&condition.id==='night'){qaIds.value=1;const idsFrame=frame(scene,camera);qaIds.value=0;nightIds[level]=windowPixels(idsFrame.pixels);if(qa.idImages)result.images.push({name:profile+'_'+condition.id+'_'+angle+'_ids_l'+level,data:png(idsFrame.pixels)});}
     }
     if(phase==='far'){row.nightLod2Cells=nightIds[2]?.length??null;}
-    if(nightIds[0]&&nightIds[1]){row.nightCells=compareWindows(...nightIds);row.nightCells.cells=nightIds;result.pass&&=row.nightCells.pass;}frames.push(row);
+    if(nightIds[0]&&nightIds[1]){
+     row.nightCells=compareWindows(...nightIds);row.nightCells.cells=nightIds;
+     row.nightCells.trace=traces.filter(cell=>row.nightCells.missing.includes(cell.code)||row.nightCells.extra.includes(cell.code));
+     result.pass&&=row.nightCells.pass;
+    }frames.push(row);
    }
   }
   }
@@ -140,15 +234,79 @@ window.runBake=async({tasks,manifest={version:1,files:[],rows:[]}})=>{
   lib.registerChunk('light_end',{id:'bake-fe',code:'vec3 bakeNormal=inverseTransformDirection(normal,viewMatrix);if(bakePass<.5)bakeOutput=vec4(bakeSrgb((vBakeMask>32.0&&vBakeMask<96.0?bakeInterior:gfxAlbedoLin)*mix(1.0,gfxNumeric.a,.6)),(vBakeMask>32.0?192.0:vBakeTint>.5?240.0:128.0)/255.0);else bakeOutput=vec4(dot(bakeNormal,bakeU)*.5+.5,bakeNormal.y*.5+.5,clamp(-dot(vGfxWorld-bakeOrigin,bakeN)/bakeInset,0.0,1.0),1.0);'});
   lib.registerChunk('fog',{id:'bake-output',code:'gl_FragColor=bakeOutput;'});await lib.ready;
   const neutralPaint='#'+s.albedo.map(value=>Math.round(value*255).toString(16).padStart(2,'0')).join('');
-  const neutral={...input,params:{...input.params,paint:neutralPaint,palette:neutralPaint,wallTint:neutralPaint}},a=buildBuildingChunks(neutral,{profile,catalog:renderCatalog,budget:{residency,capacities}}),ids=[...new Set(a.chunks.flatMap(c=>c.uids).concat('flat:glass'))],lease=await lib.acquire(ids);while(lib.tick(1000));
+  // Neutralise the wall channel after the canonical encoder has resolved paints.
+  // Changing params.paint also recolours fallback shop/awning/sign parts, which
+  // are untinted in the card and cannot recover their LOD0 colour at runtime.
+  const neutral=input,a=buildBuildingChunks(input,{profile,catalog:renderCatalog,budget:{residency,capacities}});
+  const neutralTint=createTokens(renderCatalog).tintFor(neutralPaint,catalog.materials.find(row=>row.uid===s.wall));
+  for(const chunk of a.chunks){
+   for(let v=0;v<chunk.gfxMat.length;v++)if(chunk.uids[chunk.gfxMat[v]]===s.wall)chunk.gfxTint.set(neutralTint,v*3);
+   for(const group of chunk.paramGroups)if(group.uid===s.wall)group.paintHex=neutralPaint;
+  }
+  const ids=[...new Set(a.chunks.flatMap(c=>c.uids).concat('flat:glass'))],lease=await lib.acquire(ids);while(lib.tick(1000));
   const scene=new THREE.Scene(),frame=input.lay.edges[s.edge],A=input.rec.footprint[s.edge],B=input.rec.footprint[(s.edge+1)%input.rec.footprint.length],u=new THREE.Vector3(B[0]-A[0],0,B[1]-A[1]).normalize(),winding=input.rec.footprint.reduce((n,a,i)=>{const b=input.rec.footprint[(i+1)%input.rec.footprint.length];return n+a[0]*b[1]-b[0]*a[1];},0),n=new THREE.Vector3(u.z,0,-u.x).multiplyScalar(winding>0?1:-1),o=new THREE.Vector3(A[0],input.rec.groundHeight??0,A[1]);axisU.value=u.toArray();axisN.value=n.toArray();origin.value=o.toArray();inset.value=task.insetScaleM;
   const gs=[];for(const source of [...a.chunks,a.emit].filter(c=>c.tris)){const emit=source.kind==='emit',place=emit?lib.place('flat:glass'):null,c=emit?{...source,poolKey:place.poolKey,kind:place.kind,uids:['flat:glass'],gfxMat:new Uint16Array(source.gfxMat.length)}:source,g=chunkGeometry(THREE,c,lease),N=c.positions.length/3,mask=new Float32Array(N),tint=new Float32Array(N);for(let v=0;v<N;v++){const row=catalog.materials.find(r=>r.uid===c.uids[c.gfxMat[v]]);mask[v]=emit?(source.kitFX[v*4]===3?192:source.kitFX[v*4]===5?128:64):0;tint[v]=!emit&&c.uids[c.gfxMat[v]]===s.wall?1:0;}g.setAttribute('bakeMask',new THREE.BufferAttribute(mask,1));g.setAttribute('bakeTint',new THREE.BufferAttribute(tint,1));lib.prepare(g);scene.add(new THREE.Mesh(g,lib.material(c.poolKey,c.kind)));gs.push(g);}
   scene.add(new THREE.HemisphereLight(0xffffff,0xffffff,1));const centre=o.clone().addScaledVector(u,(s.x0+s.x1)/2);centre.y+=(s.y0+s.y1)/2;const camera=new THREE.OrthographicCamera(-(s.x1-s.x0)/2,(s.x1-s.x0)/2,(s.y1-s.y0)/2,-(s.y1-s.y0)/2,.01,200);camera.position.copy(centre).addScaledVector(n,50);camera.up.set(0,1,0);camera.lookAt(centre);camera.updateMatrixWorld();const target=new THREE.WebGLRenderTarget(w,h);renderer.setRenderTarget(target);await lib.warm(renderer,camera,{scene,renderTarget:target});await renderer.compileAsync(scene,camera);
   const maps={},start=performance.now();for(let repeat=0;repeat<2;repeat++)for(let channel=0;channel<2;channel++){pass.value=channel;renderer.setRenderTarget(target);renderer.setClearColor(0,0);renderer.clear();renderer.render(scene,camera);const pixels=new Uint8Array(w*h*4);renderer.readRenderTargetPixels(target,0,0,w,h,pixels);maps[(repeat?'repeat_':'')+(channel?'nrao':'albedoA')]=Array.from(pixels);}
   const windows=[];for(const part of assembleBuilding({...neutral,profile,catalog}).emit.filter(p=>p.openingKey&&(p.frame?.out??[0,0,0]).reduce((v,x,i)=>v+x*n.getComponent(i),0)>.999)){ const at=new THREE.Vector3(...(part.tokenCentre??part.centre)).sub(o),x=at.dot(u),y=at.y;if(x+part.size[0]/2<s.x0||x-part.size[0]/2>s.x1||y+part.size[1]/2<s.y0||y-part.size[1]/2>s.y1)continue;const x0=Math.max(s.x0,x-part.size[0]/2),x1=Math.min(s.x1,x+part.size[0]/2),y0=Math.max(s.y0,y-part.size[1]/2),y1=Math.min(s.y1,y+part.size[1]/2);if(x1>x0&&y1>y0)windows.push([(x0-s.x0)/(s.x1-s.x0),(y0-s.y0)/(s.y1-s.y0),(x1-x0)/(s.x1-s.x0),(y1-y0)/(s.y1-s.y0)]);}
-  output.layers.push({key:s.key,w,h,maps,windowRects:windows,bakeMs:performance.now()-start,totalMs:performance.now()-startTotal,acquired:ids,library:lib.info()});gs.forEach(g=>g.dispose());target.dispose();lib.release(lease);lib.dispose();console.info('baked',task.name);
+  const details=cardBakeDetails(input,s,{catalog:renderCatalog,budget:{residency,capacities}});
+  let detailRows=[];
+  for(const prefix of ['','repeat_']){
+   const a=new Uint8Array(maps[prefix+'albedoA']),n=new Uint8Array(maps[prefix+'nrao']);
+   detailRows=paintCardDetails(a,n,w,h,details);maps[prefix+'albedoA']=Array.from(a);maps[prefix+'nrao']=Array.from(n);
+  }
+  output.layers.push({key:s.key,w,h,maps,detailRows,windowRects:windows,bakeMs:performance.now()-start,totalMs:performance.now()-startTotal,acquired:ids,library:lib.info()});gs.forEach(g=>g.dispose());target.dispose();lib.release(lease);lib.dispose();console.info('baked',task.name);
  }
  output.pass=shaderErrors.length===0;return output;
+};
+// A flat, lit wall and a one-colour card use the actual XB3 and card paths.
+// This control isolates tint/sRGB from representative dimensions and occlusion.
+window.runFlatCardProbe=async(input)=>{
+ const output={pass:true,images:[],rows:[],shaderErrors,glErrors};
+ const cat=sampleCatalog({rows:[]});
+ const control=input.qaFlatWall?'tinted':'untinted';
+ for(const profile of ['T3','T2','T2M','T1']){
+  const capacities=capacitiesFor(cat,profile),lib=createMaterialLibrary({renderer,profile,catalog:cat,residency,capacities});
+  await lib.ready;
+  const surface=cardSurfaces(input,{catalog:cat})[0],row=cat.materials.find(row=>row.uid===(input.qaFlatWall??surface.wall));
+  if(input.qaFlatWall&&!row.tint)throw Error('Flat tint control requires a tinted material row');
+  const vertices=[[0,0,0],[4,0,0],[4,4,0],[0,4,0]],normal=[0,0,-1];
+  const assembly={id:input.rec.id,params:input.params,faces:[{vertices:[...vertices].reverse(),normal,role:'front',matRef:'wall',
+   part:{material:{uid:row.uid,row},colourRef:input.params.paint??input.params.palette}}],parts:[],emit:[],cap:Infinity,partsByTier:{}};
+  const built=buildBuildingChunks({...input,assembly},{profile,catalog:cat,budget:{residency,capacities}});
+  const lease=await lib.acquire([row.uid]);while(lib.tick(1000));
+  const source=built.chunks[0],g0=chunkGeometry(THREE,source,lease);lib.prepare(g0);
+  const chunk=emptyChunk('flat-control','card');
+  appendQuad(chunk,vertices,normal,{encoded:5,tint:Array.from(source.gfxTint.slice(0,3)),metric:[-1,4,0,0]});
+  finishChunk(chunk);
+  for(let v=0;v<4;v++){
+   const match=Array.from({length:4},(_,j)=>j).find(j=>vertices[v].every((x,k)=>Math.abs(x-source.positions[j*3+k])<1e-5));
+   chunk.colors.set(source.colors.slice(match*3,match*3+3),v*3);
+  }
+  const g1=geometry(chunk),tok=cat.tokens.find(token=>token.id===row.tok);
+  const albedo=array(new Uint8Array([...tok.albedo_srgb.typ.map(v=>Math.round(v*255)),row.tint?240:128]),1,1,1);
+  albedo.colorSpace=THREE.SRGBColorSpace;albedo.userData.cardPacking=2;albedo.needsUpdate=true;
+  const numeric=array(new Uint8Array([128,128,0,255]),1,1,1),wet=tok.wet;
+  const faces=[{metric:[4,4,0,0],cells:[],materials:[],displays:[],patches:[{rect:[0,0,1,1],bank:0,layer:0,repeat:[1,1],
+   wet:[wet.albedoWetMul,wet.satWetMul,wet.roughWet,0],surface:[wet.porosity,wet.darkPorosity?1:0,0,(tok.roughness[0]+tok.roughness[1])/2],
+   lum:[tok.albedo_lum_linear.dark,tok.albedo_lum_linear.light,row.tint?1:0,0]}]}];
+  const mat=createFacadeCardMaterial({profile,cards:{albedoA:albedo,nrao:numeric},faces});
+  const scene=new THREE.Scene();lighting(scene);scene.environment=env.texture;
+  const meshes=[new THREE.Mesh(g0,lib.material(source.poolKey,source.kind)),new THREE.Mesh(g1,mat)];
+  meshes.forEach(mesh=>scene.add(mesh));
+  for(const angle of [0,60]){
+   const camera=new THREE.PerspectiveCamera(60,1,.1,100),a=angle*Math.PI/180;
+   camera.position.set(2+Math.sin(a)*8,2,-Math.cos(a)*8);camera.lookAt(2,2,0);camera.updateMatrixWorld();
+   for(let level=0;level<2;level++){
+    meshes.forEach((mesh,k)=>mesh.visible=k===level);
+    const result=frame(scene,camera),name=control+'_'+profile+'_day_'+angle+'_l'+level;
+    output.images.push({name,data:png(result.pixels)});
+   }
+   output.rows.push({control,profile,condition:'day',angle,uid:row.uid,tinted:!!row.tint,paint:input.params.paint??input.params.palette});
+  }
+  g0.dispose();g1.dispose();mat.dispose();albedo.dispose();numeric.dispose();lib.release(lease);lib.dispose();
+ }
+ output.pass=shaderErrors.length===0&&glErrors.length===0;return output;
 };
 window.xb2bReady=true;
 </script>

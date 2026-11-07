@@ -114,6 +114,22 @@ test('XB2b cleared construction parcel has hoarding and no invented roof',async(
  assert.ok(built.chunks.every(c=>c.kitBld.every(v=>v===4*(input.rec.index+1)+1)));
 });
 
+test('XB2b T0 roadside retains T1 minimum site and petrol geometry',async()=>{
+ for(const stages of ['cleared_plot','foundation','frame_rising','frame_brick','facade_finish','petrol']){
+  const input=fixture('f12_roadside'),subkit=stages==='petrol'?'petrol':'site';
+  input.params=variantOf(json('content/gfx/kits/variant/f12_roadside.json'),input.rec.variantSeed,0,{...input.rec.ctx,subkit,stages});
+  input.lay=layout(input.rec,input.kitRaw,input.params);
+  const cards=await planCards({inputs:[input],materials:catalog});
+  const t0=buildLod1Chunks(input,{profile:'T0',cards,catalog}),t1=buildLod1Chunks(input,{profile:'T1',cards,catalog});
+  assert.ok(t0.tris>0,stages);
+  assert.equal(t0.walls.length,0,stages);
+  assert.equal(t0.tris,t1.tris,stages);
+  for(const key of ['positions','normals','index'])assert.deepEqual(t0.chunks.map(c=>c[key]),t1.chunks.map(c=>c[key]),stages+'/'+key);
+  assert.ok(t0.chunks.every(c=>c.kitBld.every(v=>v===4*(input.rec.index+1)+1)),stages);
+  if(stages==='cleared_plot'||stages==='foundation')assert.ok(!t0.chunks.some(c=>c.kitSurface==='roof'),stages);
+ }
+});
+
 test('XB2b pinned roof vertices survive in the emitted LOD1 buffers',async()=>{
  for(const family of ['tube_old','fr_villa','temple'])for(const form of ['flat','gable','hip']){
   const input=fixture(family);input.rec.type.pins.roof=form;
