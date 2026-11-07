@@ -2291,6 +2291,10 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
 60. **Bộ quét REQUIRES "mù" vì `git grep -P` không chạy trên Git for Windows** (07/11 18:0x): lần quét §8e #51 báo sạch nhưng XB2c/XB2cB
     còn đúng lỗi registerChunk→chunks.js (STALL contract 18:01). Sửa đặc tả; bộ quét dùng `git grep -l -w <ký hiệu>`. Bài học: công cụ kiểm phải tự
     thử một ca dương tính đã biết trước khi tin kết quả "sạch".
+61. **advwatch xếp lượt "làm tiếp" thừa từ dòng HOSTQ_DONE cũ** (07/11 19:43): A22 lượt 9Router treo (HOSTQ_DONE không STATUS, 17:53) được xếp
+    lại sang x20; khi lượt mới ghi `STATUS: NO-GO`, advwatch vẫn đọc dòng CŨ và sinh A22c (lúc đó mới có tệp `.done` khớp tên). Sửa: chỉ xét
+    dòng HOSTQ_DONE CUỐI của mỗi tag, và không làm tiếp nếu sau dòng đó có `REQUEUED|ABANDON <tag>`. Bài học: bộ đọc nhật ký phải lấy trạng thái
+    MỚI NHẤT của mỗi tag, không phản ứng với mọi dòng lịch sử.
 
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
