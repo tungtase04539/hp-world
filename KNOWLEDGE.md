@@ -2285,6 +2285,9 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     chạy A20 (không CODEX=x20) qua 9Router, phiên Codex đứng yên 12:18–15:42; selfcheck có báo "làn 9Router không lớn thêm" nhưng không ghi tên
     việc nên Claude đoán nhầm là X0eP. Sửa: q9watch chỉ bật lại khi ≥ 3 tài khoản và ≥ 150 điểm tuần, dưới ngưỡng thì tắt; selfcheck ghi ID việc
     host trong báo động; A20 xếp lại CODEX=x20. Báo động "phiên không lớn thêm" ⇒ đối chiếu ID việc, không đoán.
+59. **Tài khoản 9Router không có số liệu hạn mức bị tính là "dùng được"** (07/11 17:4x): 4/9 tài khoản trả session/weekly = null ⇒ judge()
+    coi wk=0 ⇒ ngưỡng ≥3 tài khoản vẫn đạt, làn bật mãi ⇒ A22 treo y như A20. Sửa: q9watch chỉ tính tài khoản có ĐỦ số liệu session+weekly;
+    A22 xếp lại CODEX=x20. Bài học: số liệu thiếu = KHÔNG biết, không phải = 0 (nguyên tắc 7: im lặng không phải thành công).
 
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
