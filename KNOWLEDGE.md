@@ -2295,6 +2295,9 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     lại sang x20; khi lượt mới ghi `STATUS: NO-GO`, advwatch vẫn đọc dòng CŨ và sinh A22c (lúc đó mới có tệp `.done` khớp tên). Sửa: chỉ xét
     dòng HOSTQ_DONE CUỐI của mỗi tag, và không làm tiếp nếu sau dòng đó có `REQUEUED|ABANDON <tag>`. Bài học: bộ đọc nhật ký phải lấy trạng thái
     MỚI NHẤT của mỗi tag, không phản ứng với mọi dòng lịch sử.
+62. **Gói H2Q kẹt ~21 giờ vì thiếu APPROACH_H2Q.md** (07/11): SPEC_H2Q GO lúc 01:27 nhưng bước soát cách làm (Opus) chưa ai viết, nên
+    SPECCHK_H2Q chờ `APPROACH_OK H2Q` mãi; không bộ canh nào báo. Sửa: chạy bước soát qua Claude API (`tools/ai/cl_api.mjs --model opus`);
+    selfcheck mục 6 báo mọi gói SPEC_<ID> đã GO mà APPROACH_<ID>.md chưa chốt (bỏ qua SPEC_PARKED). Đã thử ca dương tính: báo đúng H2Q.
 
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
