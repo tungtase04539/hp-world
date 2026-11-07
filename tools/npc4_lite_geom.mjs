@@ -182,10 +182,27 @@ function proxy(full, indices) {
   return { json, bin: resultBin };
 }
 
+// A very thin source face must not become a long collapsed wedge. Quarantine it
+// from the collapsible set, retaining its perimeter and attributes. Deleting it
+// would create a hole; repairing a source sliver requires a new FULL export.
+export function sliverFaces(positions, indices, maxAspect = 1000) {
+  if (!(maxAspect > 1 && Number.isFinite(maxAspect))) throw new Error('Invalid sliver aspect');
+  const faces = new Set();
+  for (let t = 0; t < indices.length; t += 3) {
+    const [a, b, c] = Array.from(indices.slice(t, t + 3), i => Array.from(positions.slice(i * 3, i * 3 + 3)));
+    const u = b.map((v, k) => v - a[k]), v = c.map((v, k) => v - a[k]);
+    const twiceArea = Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]);
+    const longestSquared = Math.max(u.reduce((s, x) => s + x * x, 0), v.reduce((s, x) => s + x * x, 0), b.reduce((s, x, k) => s + (x - c[k]) ** 2, 0));
+    if (longestSquared / twiceArea > maxAspect || !twiceArea) faces.add(t / 3);
+  }
+  return faces;
+}
+
 export async function simplifyVariant(full, lite, { ratio, protect = new Set(), error = .01, permissive = false } = {}) {
   if (full.json.meshes.length !== 1 || full.json.meshes[0].primitives.length !== 1) throw new Error('NPC4 rebuild expects one source primitive');
   const p = full.json.meshes[0].primitives[0], pos = await accessorData(full, p.attributes.POSITION), uv = p.attributes.TEXCOORD_0 == null ? null : await accessorData(full, p.attributes.TEXCOORD_0);
   const indices = await accessorData(full, p.indices), fullTopo = topology(pos, indices);
+  protect = new Set([...protect, ...sliverFaces(pos, indices)]);
   const kept = [], mutable = [];
   for (let t = 0; t < indices.length / 3; t++) (protect.has(t) ? kept : mutable).push(...indices.slice(t * 3, t * 3 + 3));
   const target = (await measureGlb(lite)).triangles, desired = target - kept.length / 3;
@@ -332,17 +349,21 @@ export function protectJunctions(result, sourceIndices, protect) {
 
 export async function rebuildGeometry(full, lite, options = {}) {
   const target = await measureGlb(lite), sourceIndices = await accessorData(full, full.json.meshes[0].primitives[0].indices);
-  const protect = new Set(options.protect ?? []);
-  let error = options.error ?? .01;
+  const sourcePos = await accessorData(full, full.json.meshes[0].primitives[0].attributes.POSITION);
+  const protect = new Set([...(options.protect ?? []), ...sliverFaces(sourcePos, sourceIndices)]);
+  const error = options.error ?? .01;
+  if (protect.size >= target.triangles * 1.05) throw new Error(`Protected region alone exceeds triangle cap: ${protect.size} > ${Math.floor(target.triangles * 1.05)}`);
+  let last;
   for (let attempt = 0; attempt < 14; attempt++) {
     const result = await simplifyVariant(full, lite, { ...options, protect, error });
+    last = result;
     const failures = geometryFailures(result.fullTopology, target, result.topology, 1, 1);
-    if (!failures.length) return { ...result, config: { error, protect: [...protect], ...(options.ratio ? { ratio: options.ratio } : {}), ...(options.permissive ? { permissive: true } : {}) } };
+    if (!failures.length) return { ...result, failures, config: { error, protect: [...protect], ...(options.ratio ? { ratio: options.ratio } : {}), ...(options.permissive ? { permissive: true } : {}) } };
     const added = protectJunctions(result, sourceIndices, protect);
-    if (result.topology.triangles > target.triangles * 1.05) error *= 1.4;
-    else if (!added) break;
+    // Do not silently relax the garment error to make the triangle counter green.
+    if (!added) break;
   }
-  throw new Error('Could not meet topology/triangle limits while preserving UV seams');
+  throw new Error(`Could not meet topology/triangle limits with garment error <= ${error} and locked UV borders (${last?.topology.triangles} triangles)`);
 }
 
 async function geometrySignature(glb) {
@@ -373,37 +394,71 @@ export async function applyCollapsePlan(full, lite, plan) {
   return assemble(full, lite, replacements);
 }
 
-export async function protectAnatomy(full, { wholeHead = false, frontZ = Infinity } = {}) {
-  const p = full.json.meshes[0].primitives[0], skin = full.json.skins[0];
-  const pos = await accessorData(full, p.attributes.POSITION), indices = await accessorData(full, p.indices);
-  const joints = await accessorData(full, p.attributes.JOINTS_0), weights = await accessorData(full, p.attributes.WEIGHTS_0);
-  const height = Math.max(...pos.filter((_, i) => i % 3 === 1)), protect = new Set();
-  for (let t = 0; t < indices.length; t += 3) {
-    let head = 0, y = 0, z = 0;
-    for (let corner = 0; corner < 3; corner++) {
-      const i = indices[t + corner]; y += pos[i * 3 + 1] / 3; z += pos[i * 3 + 2] / 3;
-      for (let k = 0; k < 4; k++)
-        if (/head|neck/i.test(full.json.nodes[skin.joints[joints[i * 4 + k]]].name)) head += weights[i * 4 + k] / 3;
-    }
-    if (head > .65 && (wholeHead || (z > frontZ && y < height * .94))) protect.add(t / 3);
+// Shared by protection and the independent animated head-distance gate. Treat a
+// dominant head/neck influence as head even when the remaining weights are split
+// across several torso joints. No model IDs, face IDs or atlas rectangles.
+export async function headVertexMask(full) {
+  const p = full.json.meshes[0].primitives[0], skin = full.json.skins?.[0];
+  if (!skin) throw new Error('Head protection requires a skin');
+  const names = skin.joints.map(j => full.json.nodes[j].name ?? '');
+  if (!names.some(n => /head|neck/i.test(n))) throw new Error('No head/neck joints');
+  const groups = [];
+  for (const key of Object.keys(p.attributes).filter(k => /^JOINTS_\d+$/.test(k))) {
+    const weights = p.attributes[key.replace('JOINTS_', 'WEIGHTS_')];
+    if (weights == null) throw new Error('Missing skin weights');
+    groups.push([await accessorData(full, p.attributes[key]), await accessorData(full, weights)]);
   }
-  return protect;
+  if (!groups.length) throw new Error('Missing joint attributes');
+  return Uint8Array.from({ length: full.json.accessors[p.attributes.POSITION].count }, (_, i) => {
+    let sum = 0, dominant = -1, dominantHead = false;
+    for (const [joints, weights] of groups) for (let k = 0; k < 4; k++) {
+      const head = /head|neck/i.test(names[joints[i * 4 + k]] ?? ''), w = weights[i * 4 + k];
+      if (head) sum += w;
+      if (w > dominant) { dominant = w; dominantHead = head; }
+    }
+    return Number(sum >= .5 || dominantHead);
+  });
 }
 
-// P7/P8's tiny UV islands stall a blanket junction lock above the budget.
-// These additional source faces were selected by a deterministic, local
-// junction search. The exact index/UV signature guards these face IDs.
-const JUNCTION_SIGNATURES = {
-  7: '9d531cd5ac9fff7b29c664e1e98ff1c0fea7f9023eaa98362e4209579353535f',
-  8: '934a64f4159ae01dec232c4b1b88fac6ce82f69587ce6e35a3bdca6a4c84247e',
-};
-const P7_JUNCTION_FACES = [4185, 4456, 2198, 3014, 2725, 2573, 3625, 3114, 2117, 2119, 2132, 2138, 2168, 2203, 2213, 2215, 2271, 2306, 2395, 2413, 2428, 2436, 2461, 2474, 2475, 2501, 2524, 2540, 3993, 4048, 4121, 4158, 4186, 4209, 4240, 4244, 4279, 4293, 4318, 4323, 3997, 2493, 3044, 3633];
-const P8_JUNCTION_FACES = [1349, 4634, 4035, 1283, 2443, 1894, 2685, 3084, 3187, 3768, 3940, 3532, 3944, 2873];
+export async function anatomyRegions(full) {
+  const p = full.json.meshes[0].primitives[0], pos = await accessorData(full, p.attributes.POSITION);
+  if (p.attributes.TEXCOORD_0 == null) throw new Error('Face protection requires UV charts');
+  const uv = await accessorData(full, p.attributes.TEXCOORD_0), indices = await accessorData(full, p.indices), head = await headVertexMask(full);
+  // UV-connected components ignore normal/tangent splits, but never cross an
+  // atlas seam. Front head vertices seed face charts; crown/nape charts remain
+  // in the other head region. Both regions are excluded from simplification.
+  const keys = new Map(), ids = Array.from(head, (_, i) => {
+    const key = [...pos.slice(i * 3, i * 3 + 3), ...uv.slice(i * 2, i * 2 + 2)].join(',');
+    if (!keys.has(key)) keys.set(key, keys.size);
+    return keys.get(key);
+  });
+  const parent = Uint32Array.from({ length: keys.size }, (_, i) => i);
+  const root = i => { while (parent[i] !== i) { parent[i] = parent[parent[i]]; i = parent[i]; } return i; };
+  for (let t = 0; t < indices.length; t += 3) for (let k = 1; k < 3; k++) {
+    const a = root(ids[indices[t]]), b = root(ids[indices[t + k]]); parent[Math.max(a, b)] = Math.min(a, b);
+  }
+  const headIds = Array.from(head, (v, i) => v ? i : -1).filter(i => i >= 0);
+  if (!headIds.length) throw new Error('Empty head region');
+  const min = [0, 1, 2].map(k => Math.min(...headIds.map(i => pos[i * 3 + k])));
+  const max = [0, 1, 2].map(k => Math.max(...headIds.map(i => pos[i * 3 + k])));
+  const faceCharts = new Set();
+  for (const i of headIds) if (pos[i * 3 + 2] > (min[2] + max[2]) / 2 && pos[i * 3 + 1] < max[1] - (max[1] - min[1]) * .15)
+    faceCharts.add(root(ids[i]));
+  const face = new Set(), hairNeck = new Set(), protect = new Set();
+  for (let t = 0; t < indices.length; t += 3) {
+    const corners = Array.from(indices.slice(t, t + 3));
+    if (!corners.some(i => head[i])) continue;
+    protect.add(t / 3);
+    (faceCharts.has(root(ids[corners[0]])) ? face : hairNeck).add(t / 3);
+  }
+  return { protect, face, hairNeck, headVertices: headIds.length, faceCharts: faceCharts.size,
+    slivers: sliverFaces(pos, indices), rule: 'dominant head/neck OR sum >= 0.5; incident triangles; head-seeded UV charts' };
+}
 
 export async function rebuildAll(srcRoot, outRoot) {
   srcRoot = path.resolve(srcRoot); outRoot = path.resolve(outRoot);
   if (outRoot === srcRoot || outRoot.startsWith(srcRoot + path.sep)) throw new Error('Output must be outside the read-only source root');
-  const sources = new Map(), inventory = [], plans = new Map(), manifest = [], validation = [];
+  const sources = new Map(), inventory = [], plans = new Map(), manifest = [], validation = [], preflight = [];
   // Inventory every input before writing any rebuilt mesh.
   for (const name of VARIANTS) for (const tier of ['assets', 'assets_lite']) {
     const relative = `${tier}/${name}`, bytes = await fs.readFile(path.join(srcRoot, relative)), glb = readGlb(bytes);
@@ -416,16 +471,23 @@ export async function rebuildAll(srcRoot, outRoot) {
   for (let base = 1; base <= 8; base++) {
     const name = `npc4_P${base}_l0_f0.glb`, full = sources.get(`assets/${name}`).glb, lite = sources.get(`assets_lite/${name}`).glb;
     const signature = await geometrySignature(full);
-    if (JUNCTION_SIGNATURES[base] && signature !== JUNCTION_SIGNATURES[base]) throw new Error(`P${base} source topology/UV changed; remeasure protected junctions`);
-    let options = {};
-    if (base === 3) options = { protect: await protectAnatomy(full, { wholeHead: true }), error: .015 };
-    if (base === 5) options = { protect: await protectAnatomy(full, { frontZ: .015 }), error: .015 };
-    if (base === 7) options = { protect: new Set([...await protectAnatomy(full, { frontZ: .05 }), ...P7_JUNCTION_FACES]), error: .1, ratio: .2, permissive: true };
-    if (base === 8) options = { protect: new Set(P8_JUNCTION_FACES), error: .15, ratio: .23, permissive: true };
-    const result = await rebuildGeometry(full, lite, options);
+    const regions = await anatomyRegions(full);
+    const regionCheck = { base: `P${base}`, headVertices: regions.headVertices, faceTriangles: regions.face.size,
+      hairNeckTriangles: regions.hairNeck.size, protectedTriangles: regions.protect.size, sourceSlivers: regions.slivers.size,
+      triangleCap: Math.floor(sources.get(`assets_lite/${name}`).metrics.triangles * 1.05), garmentError: .008, rule: regions.rule };
+    let result;
+    try {
+      result = await rebuildGeometry(full, lite, { protect: regions.protect, error: .008, permissive: true });
+      regionCheck.resultTriangles = result.topology.triangles;
+    } catch (error) { regionCheck.failure = error.message; }
+    preflight.push(regionCheck);
+    await fs.writeFile(path.join(outRoot, 'REGION_PREFLIGHT.json'), JSON.stringify(preflight, null, 2) + '\n');
+    console.log(JSON.stringify(regionCheck));
+    if (!result) continue;
     plans.set(base, { signature, sourceVertices: result.sourceVertices,
       indices: [...await accessorData(result.output, result.output.json.meshes[0].primitives[0].indices)], config: result.config });
   }
+  if (preflight.some(r => r.failure)) throw new Error('NO-GO: protected anatomy / locked-border garment budgets infeasible; see REGION_PREFLIGHT.json. No replacement GLBs emitted.');
   for (const name of VARIANTS) {
     const base = Number(name.match(/_P(\d)/)[1]), full = sources.get(`assets/${name}`), lite = sources.get(`assets_lite/${name}`), plan = plans.get(base);
     const dense = await applyCollapsePlan(full.glb, lite.glb, plan), output = await packGeometry(dense), bytes = writeGlb(output);

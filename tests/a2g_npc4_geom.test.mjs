@@ -5,7 +5,8 @@ import path from 'node:path';
 import { skinnedBox } from './fixtures/a2g/skinned_box.mjs';
 import { envSkip } from './helpers/env_gate.mjs';
 import { readGlb, writeGlb, imageBytes } from '../tools/lib/glb_io.mjs';
-import { topology, measureGlb, textureIdentity, accessorData, simplifyVariant, packGeometry, rigIdentity, geometryFailures, assemble } from '../tools/npc4_lite_geom.mjs';
+import { topology, measureGlb, textureIdentity, accessorData, simplifyVariant, packGeometry, rigIdentity, geometryFailures, assemble, encodeAccessor, anatomyRegions, rebuildGeometry, sliverFaces } from '../tools/npc4_lite_geom.mjs';
+import { checkSkinning, assertHeadDistance, nearestDistances, distanceSummary, prepareSkin, posedVertices } from '../tools/npc4_skin_check.mjs';
 
 const packer = process.env.GLTFPACK_MODULE ?? '/work/attach/A2G-in/gltfpack/library.js';
 const packSkip = envSkip('A2G_GLTFPACK', { missing: fs.existsSync(packer) && fs.existsSync(path.join(path.dirname(packer), 'library.wasm')) ? [] : ['gltfpack 1.3 library.js/WASM'], owner: 'A2G', hint: 'Set GLTFPACK_MODULE to the supplied gltfpack library.js; no encoder is vendored.' });
@@ -82,11 +83,60 @@ test('A2G simplification/packing preserve hole borders, seams, skin, sparse morp
   await rigIdentity(full, packed); textureIdentity(full, packed);
   assert.deepEqual(packed.json.meshes[0].extras.targetNames, ['Breathe']);
   const tupleSet = async g => {
-    const p = g.json.meshes[0].primitives[0], ids = [p.attributes.POSITION, p.attributes.JOINTS_0, p.attributes.WEIGHTS_0, p.targets[0].POSITION], widths = [3, 4, 4, 3];
+    const p = g.json.meshes[0].primitives[0], ids = [p.attributes.POSITION, p.attributes.NORMAL, p.attributes.TANGENT, p.attributes.JOINTS_0, p.attributes.WEIGHTS_0, p.targets[0].POSITION], widths = [3, 3, 4, 4, 4, 3];
     const arrays = await Promise.all(ids.map(i => accessorData(g, i)));
     return new Set(Array.from({ length: arrays[0].length / 3 }, (_, i) => arrays.flatMap((a, k) => Array.from(a.slice(i * widths[k], (i + 1) * widths[k]))).join(',')));
   };
   const sourceTuples = await tupleSet(full);
   for (const tuple of await tupleSet(packed)) assert.ok(sourceTuples.has(tuple), 'skin and morph follow retained source vertex');
   assert.deepEqual(writeGlb(await packGeometry(r.output)), writeGlb(packed), 'deterministic encoder');
+});
+
+test('A2GF common head/neck + UV protection preserves every incident face and rejects an impossible cap', async () => {
+  const fixture = skinnedBox(), fp = fixture.json.meshes[0].primitives[0];
+  const uv = await accessorData(fixture, fp.attributes.TEXCOORD_0);
+  for (let i = 0; i < uv.length / 2; i++) uv[i * 2] = uv[i * 2] / 8 + Math.floor(i / 25) / 6;
+  const full = assemble(fixture, fixture, new Map([[fp.attributes.TEXCOORD_0, encodeAccessor(uv, 'VEC2', 5126)]]));
+  const regions = await anatomyRegions(full), p = full.json.meshes[0].primitives[0];
+  const pos = await accessorData(full, p.attributes.POSITION), ix = await accessorData(full, p.indices);
+  assert.ok(regions.face.size > 0); assert.ok(regions.hairNeck.size > 0);
+  assert.equal(regions.face.size + regions.hairNeck.size, regions.protect.size);
+  for (let t = 0; t < ix.length; t += 3) if (Array.from(ix.slice(t, t + 3)).some(i => pos[i * 3 + 1] >= 1))
+    assert.ok(regions.protect.has(t / 3), 'nose/chin/crown boundary cannot be simplified');
+  const tiny = assemble(full, full, new Map([[p.indices, encodeAccessor(ix.slice(0, 6), 'SCALAR', 5123)]]));
+  await assert.rejects(rebuildGeometry(full, tiny, { protect: regions.protect }), /Protected region alone exceeds triangle cap/);
+});
+
+test('A2GF sliver filter detects extreme aspect ratios without deleting source faces or ordinary skinny triangles', () => {
+  const pos = [0, 0, 0, 1, 0, 0, .5, 1e-6, 0, .5, .05, 0];
+  assert.deepEqual([...sliverFaces(pos, [0, 1, 2, 0, 1, 3])], [0]);
+  assert.throws(() => sliverFaces(pos, [0, 1, 2], NaN), /Invalid sliver/);
+});
+
+test('A2GF head full→lite gate catches missing head vertices when lite→full is exactly zero', async () => {
+  const full = skinnedBox(), p = full.json.meshes[0].primitives[0], replacements = new Map();
+  const pos = await accessorData(full, p.attributes.POSITION), kept = [];
+  for (let i = 0; i < pos.length / 3; i++) if (pos[i * 3 + 1] < 1) kept.push(i);
+  for (const [semantic, index] of Object.entries(p.attributes)) {
+    const a = full.json.accessors[index], values = await accessorData(full, index), width = { VEC2: 2, VEC3: 3, VEC4: 4 }[a.type];
+    replacements.set(index, encodeAccessor(kept.flatMap(i => Array.from(values.slice(i * width, (i + 1) * width))), a.type, a.componentType));
+  }
+  replacements.set(p.indices, encodeAccessor([0, 1, 2], 'SCALAR', 5123));
+  const reduced = assemble(full, full, replacements), result = await checkSkinning(full, reduced);
+  assert.equal(result.rows.length, 20); assert.equal(result.maxima.liteToFull, 0);
+  assert.ok(result.maxima.fullToLite > 1); assert.ok(result.maxima.headFullToLite > 1);
+  for (const row of result.rows) assert.throws(() => assertHeadDistance(row.headFullToLite), /Head full→lite/);
+  assert.throws(() => assertHeadDistance({ count: 0, p95Pct: 0 }), /unmeasured/);
+  assertHeadDistance({ count: 10, p95Pct: 1 });
+  assert.throws(() => assertHeadDistance({ count: 10, p95Pct: 1.00001 }), /exceeds/);
+});
+
+test('A2GF animation sampling uses both clips, exact nearest neighbours and the independent rest height', async () => {
+  const full = skinnedBox(), result = await checkSkinning(full, full), skin = await prepareSkin(full);
+  assert.equal(result.height, 2); assert.equal(result.rows.length, 20);
+  assert.deepEqual([...new Set(result.rows.map(r => r.clip))], ['Idle', 'Walk']);
+  assert.deepEqual(result.maxima, { liteToFull: 0, fullToLite: 0, headFullToLite: 0, bodyFullToLite: 0 });
+  assert.notDeepEqual(posedVertices(skin, skin.animations[0], 1), posedVertices(skin, skin.animations[1], 1));
+  assert.deepEqual([...nearestDistances([0, 0, 0, 2, 0, 0], [1, 0, 0, 3, 0, 0])], [1, 1]);
+  assert.equal(distanceSummary([0, 1, 2, 3, 4], 10).p95Pct, 40);
 });

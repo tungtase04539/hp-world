@@ -333,3 +333,197 @@ Evidence roots: `a2g/step0.{json,tsv}` for the pre-change inventory; `a2g/produc
 A follow-up must retain P8 facial shape within the unchanged triangle budget and resolve the remaining visible patchwork/creases before acceptance 4 can pass. The attempted seam-preserving simplifier settings did not achieve both quality and that cap; this is not a proof that the cap is mathematically impossible. Texture recoloring and runtime work remain outside this job. A22G real-GPU confirmation remains open and cannot turn the current failed CPU visual result into a GO without a corrected candidate. A20G must not publish/repin these candidates as accepted art.
 
 STATUS: NO-GO: P8 mất chi tiết mặt ở ngân sách lite; nghiệm thu hình ảnh chưa đạt
+
+
+## A2GF — final fix round, 07/11/2026
+
+**NO-GO: needs full re-export. No A2GF replacement satisfies the mandatory triangle cap.** The new common head/neck + UV protection restores P8's facial geometry in a rejected diagnostic, but the protected source region alone already exceeds the cap on P5/P6/P7/P8. P5/P7 hair facets and P8 face/neck wedges remain visible even in unchanged FULL controls. Carrying those FULL normals/tangents cannot remove the source defects. No claim of “holes fixed”, accepted art, or successful rebalance is made.
+
+The production CLI fails closed before emitting any replacement GLB. `/work/evidence/out-assets/` contains **48 byte-identical retained A2G controls**, not a new fix: 32,413,576 decompressed bytes, 25,064,517 gzip bytes. Manifest SHA-256: `9c2d8ec5919b43f4e073d4ca8529b068d788b5b39e6fc1ed3fd5cb653638ed22`. Its manifest marks every entry `accepted:false` and `role:retained A2G control; no A2GF replacement met the cap`; `NO_GO.txt` prohibits import/repin. All retained controls still satisfy static acceptance 1/3 and rig identity, but retain A2G's failed appearance/head-distance gates. An over-budget diagnostic is isolated under `a2g/rejected-diagnostic/`, solely to show what exact head protection does. It must never be imported as the requested lite package. This is an explicitly incomplete asset outcome, not a substituted success.
+
+Inputs: supplied checkout `e342eb8` (one `base` commit, described by the task as rv/A2G 63d1c6d1), 96 attached GLBs at source pin `7e488f9fb56ce25704c1598d50683d8f0e1cac23`, gltfpack 1.3.0. The object `63d1c6d1`, a separate noibo history, `phaseD/jobs/A2G.md`, and prior A2G raw evidence were **not supplied**. The primer, this task and the retained A2G report were used; no missing specification/history was invented. The unchanged base tool reproduced all 48 prior A2G GLB hashes and the documented total byte count before editing. Source hashes were rechecked at the end. No dependencies were installed.
+
+### What changed, and why the cap fails
+
+`tools/npc4_lite_geom.mjs` replaces the per-file P7/P8 face-ID lists and permissive 0.10/0.15 error exceptions with one rule for all eight bases: a vertex belongs to the head/neck when that is its dominant skin influence or the summed head/neck weight is at least 0.5. All incident triangles are protected, including transition triangles. Exact position/UV connectivity identifies face charts from front head seeds; the remaining head charts cover crown, hair and nape. Both sets are excluded from simplification, so misclassifying a face chart as hair cannot unlock the face. This conservative face/hair label is an atlas grouping, not a texture colour classifier.
+
+The garment pass retains `-slb`, UVs, exact retained FULL corner normals/tangents/skin/morphs and meshopt packing. Its error is fixed at **0.008**, with no automatic error escalation to obtain a green count. Clothing/legs/shoes receive the remaining budget. A source sliver prepass detects longest-edge-squared / twice-area >1000 and excludes those faces from collapse while retaining their perimeter. It deliberately does not delete faces and introduce holes. All eight source bases contain **zero** such extreme slivers, so this prepass cannot cure the observed black wedges; it is not reported as a successful wedge repair. The original A2G already copied source normals, rather than recomputing them. The fixture now also checks exact NORMAL and TANGENT tuples through the real encoder. A welded-position audit finds FULL normal splits >30° at 851 P5, 1,139 P7 and 1,315 P8 head positions (`full-normal-seams.json`); these counts describe source seams, not automatic classification of every seam as an art defect. The visible FULL controls substantiate the remaining appearance failure.
+
+| Base | Face-chart tris | Other head/neck tris | Protected source tris | Strict cap | Rejected diagnostic tris | Reason strict build refuses |
+|---|---:|---:|---:|---:|---:|---|
+| P1 | 796 | 917 | 1713 | 1942 | 3668 | Protected regions exceed target |
+| P2 | 832 | 1107 | 1939 | 1941 | 3470 | Protected regions exceed target |
+| P3 | 499 | 136 | 635 | 1941 | 2292 | Could not meet topology/triangle limits with garment error <= 0.008 and locked UV borders (2300 triangles) |
+| P4 | 895 | 190 | 1085 | 1942 | 3116 | Could not meet topology/triangle limits with garment error <= 0.008 and locked UV borders (3150 triangles) |
+| P5 | 1228 | 1027 | 2255 | 1942 | 3568 | Protected region alone exceeds triangle cap: 2255 > 1942 |
+| P6 | 1234 | 836 | 2070 | 1942 | 3572 | Protected region alone exceeds triangle cap: 2070 > 1942 |
+| P7 | 1059 | 1628 | 2687 | 1942 | 4283 | Protected region alone exceeds triangle cap: 2687 > 1942 |
+| P8 | 1056 | 2123 | 3179 | 1942 | 4300 | Protected region alone exceeds triangle cap: 3179 > 1942 |
+
+The caps above use the attached current-lite donors (1,849/1,850 triangles), as in A2G. Even if “current” were interpreted as the previous rebuilt A2G counts, the P5/P7/P8 protected counts still exceed those counts +5%. The all-head source counts prove incompatibility for this exact preservation rule; they do not prove that every conceivable alternative artistic re-export is impossible. Earlier bounded probes that protected only a forward face subset still required 2,500 P8 / 2,245 P7 triangles at error 0.015, with topology repair and ratio 0.05. Those probes were not selected as deliverables.
+
+The rejected diagnostic requests ratio 0.01 on mutable geometry, preserves the same head regions and keeps garment error 0.008. It has 2,292–4,300 triangles and 40,386,672 bytes, so **48/48 fail the triangle budget**, 36/48 also fail the individual byte budget, and the aggregate byte cap fails. Open edges, degenerates and non-manifold limits still pass. It is retained only outside the release package. Its external diagnostic script explicitly bypasses the budget to measure this failure; **the committed production tool has no budget-bypass option**.
+
+### Skinning: both directions, every file
+
+`tools/npc4_skin_check.mjs` evaluates the original animation channels with LINEAR/STEP interpolation and quaternion slerp, hierarchical node transforms, original inverse binds and the same float32 skin-weight normalization as GLTFLoader. It compares all attribute-split vertices in world space. The denominator is the FULL bind-pose height; p95 is nearest-rank; each table value is the **maximum sample p95 over idle + walk ×10 samples**, at `duration × k/10`, k=0…9. P4 uses its existing Rest/ElderWalk and P7 uses Idle/ElderWalk. Nothing is renamed or resampled. Raw 960-sample records per package are in `retained-skin/skinning-samples.json.gz` and `rejected-skin/skinning-samples.json.gz`.
+
+Head full→lite samples use the same documented head/neck vertex mask. `assertHeadDistance` rejects any sample p95 above 1% and rejects an empty/unmeasured region. The fixture deliberately removes head vertices: lite→full remains exactly zero while full→lite and head full→lite fail. Browser cross-checks on P3/P8 FULL Idle at 0.7 s match Three.js world positions within **4.81e-10 m** (`skinning-three-parity.json`).
+
+The one-way values below are exactly zero because the output contains retained source position/joint/weight tuples. The earlier A2G 0.4653% figure came from its separate measurement path, whose script was not supplied; it is preserved above as history, not reused as the present measurement. Exact source-tuple identity and independent Three.js parity substantiate the new values. Reverse nearest-vertex distance also measures vertex density on retained surfaces; it is not a point-to-triangle surface Hausdorff distance and is not described as one.
+
+**Retained deliverable / A2G control:** all 48 files exceed 1% in the full→lite direction; 42/48 also fail the head-specific gate. P3's head passes, but its simplified body does not. Every exceeding row is labelled with the measured region responsible; none is waived as accepted.
+
+| File | Lite→full p95 % | Full→lite p95 % | Head full→lite p95 % | Body full→lite p95 % | Cause of >1% |
+|---|---:|---:|---:|---:|---|
+| npc4_P1_l0_f0.glb | 0.0000 | 2.4831 | 1.8131 | 2.6456 | removed head vertices + body simplification |
+| npc4_P1_l0_f1.glb | 0.0000 | 2.4831 | 1.8480 | 2.6456 | removed head vertices + body simplification |
+| npc4_P1_l1_f0.glb | 0.0000 | 2.4831 | 1.8131 | 2.6456 | removed head vertices + body simplification |
+| npc4_P1_l1_f1.glb | 0.0000 | 2.4831 | 1.8480 | 2.6456 | removed head vertices + body simplification |
+| npc4_P1_l2_f0.glb | 0.0000 | 2.4831 | 1.8131 | 2.6456 | removed head vertices + body simplification |
+| npc4_P1_l2_f1.glb | 0.0000 | 2.4831 | 1.8480 | 2.6456 | removed head vertices + body simplification |
+| npc4_P2_l0_f0.glb | 0.0000 | 2.7946 | 1.6651 | 3.0144 | removed head vertices + body simplification |
+| npc4_P2_l0_f1.glb | 0.0000 | 2.7930 | 1.6992 | 3.0144 | removed head vertices + body simplification |
+| npc4_P2_l1_f0.glb | 0.0000 | 2.7946 | 1.6651 | 3.0144 | removed head vertices + body simplification |
+| npc4_P2_l1_f1.glb | 0.0000 | 2.7930 | 1.6992 | 3.0144 | removed head vertices + body simplification |
+| npc4_P2_l2_f0.glb | 0.0000 | 2.7946 | 1.6651 | 3.0144 | removed head vertices + body simplification |
+| npc4_P2_l2_f1.glb | 0.0000 | 2.7930 | 1.6992 | 3.0144 | removed head vertices + body simplification |
+| npc4_P3_l0_f0.glb | 0.0000 | 2.5623 | 0.0000 | 2.6128 | body simplification; head retained |
+| npc4_P3_l0_f1.glb | 0.0000 | 2.5623 | 0.0000 | 2.6128 | body simplification; head retained |
+| npc4_P3_l1_f0.glb | 0.0000 | 2.5623 | 0.0000 | 2.6128 | body simplification; head retained |
+| npc4_P3_l1_f1.glb | 0.0000 | 2.5623 | 0.0000 | 2.6128 | body simplification; head retained |
+| npc4_P3_l2_f0.glb | 0.0000 | 2.5623 | 0.0000 | 2.6128 | body simplification; head retained |
+| npc4_P3_l2_f1.glb | 0.0000 | 2.5623 | 0.0000 | 2.6128 | body simplification; head retained |
+| npc4_P4_l0_f0.glb | 0.0000 | 2.2006 | 2.2407 | 2.2090 | removed head vertices + body simplification |
+| npc4_P4_l0_f1.glb | 0.0000 | 2.2138 | 2.2755 | 2.2090 | removed head vertices + body simplification |
+| npc4_P4_l1_f0.glb | 0.0000 | 2.2006 | 2.2407 | 2.2090 | removed head vertices + body simplification |
+| npc4_P4_l1_f1.glb | 0.0000 | 2.2138 | 2.2755 | 2.2090 | removed head vertices + body simplification |
+| npc4_P4_l2_f0.glb | 0.0000 | 2.2006 | 2.2407 | 2.2090 | removed head vertices + body simplification |
+| npc4_P4_l2_f1.glb | 0.0000 | 2.2138 | 2.2755 | 2.2090 | removed head vertices + body simplification |
+| npc4_P5_l0_f0.glb | 0.0000 | 2.4988 | 1.5574 | 2.6992 | removed head vertices + body simplification |
+| npc4_P5_l0_f1.glb | 0.0000 | 2.5043 | 1.5817 | 2.6992 | removed head vertices + body simplification |
+| npc4_P5_l1_f0.glb | 0.0000 | 2.4988 | 1.5574 | 2.6992 | removed head vertices + body simplification |
+| npc4_P5_l1_f1.glb | 0.0000 | 2.5043 | 1.5817 | 2.6992 | removed head vertices + body simplification |
+| npc4_P5_l2_f0.glb | 0.0000 | 2.4988 | 1.5574 | 2.6992 | removed head vertices + body simplification |
+| npc4_P5_l2_f1.glb | 0.0000 | 2.5043 | 1.5817 | 2.6992 | removed head vertices + body simplification |
+| npc4_P6_l0_f0.glb | 0.0000 | 2.5874 | 1.7066 | 2.7866 | removed head vertices + body simplification |
+| npc4_P6_l0_f1.glb | 0.0000 | 2.5935 | 1.6898 | 2.7866 | removed head vertices + body simplification |
+| npc4_P6_l1_f0.glb | 0.0000 | 2.5874 | 1.7066 | 2.7866 | removed head vertices + body simplification |
+| npc4_P6_l1_f1.glb | 0.0000 | 2.5935 | 1.6898 | 2.7866 | removed head vertices + body simplification |
+| npc4_P6_l2_f0.glb | 0.0000 | 2.5874 | 1.7066 | 2.7866 | removed head vertices + body simplification |
+| npc4_P6_l2_f1.glb | 0.0000 | 2.5935 | 1.6898 | 2.7866 | removed head vertices + body simplification |
+| npc4_P7_l0_f0.glb | 0.0000 | 3.2768 | 1.5450 | 3.7674 | removed head vertices + body simplification |
+| npc4_P7_l0_f1.glb | 0.0000 | 3.2768 | 1.5777 | 3.7674 | removed head vertices + body simplification |
+| npc4_P7_l1_f0.glb | 0.0000 | 3.2768 | 1.5450 | 3.7674 | removed head vertices + body simplification |
+| npc4_P7_l1_f1.glb | 0.0000 | 3.2768 | 1.5777 | 3.7674 | removed head vertices + body simplification |
+| npc4_P7_l2_f0.glb | 0.0000 | 3.2768 | 1.5450 | 3.7674 | removed head vertices + body simplification |
+| npc4_P7_l2_f1.glb | 0.0000 | 3.2768 | 1.5777 | 3.7674 | removed head vertices + body simplification |
+| npc4_P8_l0_f0.glb | 0.0000 | 3.8152 | 1.4900 | 4.5960 | removed head vertices + body simplification |
+| npc4_P8_l0_f1.glb | 0.0000 | 3.8040 | 1.5372 | 4.5960 | removed head vertices + body simplification |
+| npc4_P8_l1_f0.glb | 0.0000 | 3.8152 | 1.4900 | 4.5960 | removed head vertices + body simplification |
+| npc4_P8_l1_f1.glb | 0.0000 | 3.8040 | 1.5372 | 4.5960 | removed head vertices + body simplification |
+| npc4_P8_l2_f0.glb | 0.0000 | 3.8152 | 1.4900 | 4.5960 | removed head vertices + body simplification |
+| npc4_P8_l2_f1.glb | 0.0000 | 3.8040 | 1.5372 | 4.5960 | removed head vertices + body simplification |
+
+**Rejected head-locked diagnostic:** all 48 head checks pass at 0%, but all 48 whole-body reverse checks remain >1%. In every row the measured head contribution is zero and body reverse p95 is >1%; the cause is intentional removal of torso/limb/shoe vertices in the garment pass. This explains the failure without accepting it. These files fail the triangle cap and are not the delivered replacements.
+
+| File | Lite→full p95 % | Full→lite p95 % | Head full→lite p95 % | Body full→lite p95 % | Cause of >1% |
+|---|---:|---:|---:|---:|---|
+| npc4_P1_l0_f0.glb | 0.0000 | 1.7925 | 0.0000 | 1.9614 | garment/limb/shoe vertex removal; head exact |
+| npc4_P1_l0_f1.glb | 0.0000 | 1.7925 | 0.0000 | 1.9614 | garment/limb/shoe vertex removal; head exact |
+| npc4_P1_l1_f0.glb | 0.0000 | 1.7925 | 0.0000 | 1.9614 | garment/limb/shoe vertex removal; head exact |
+| npc4_P1_l1_f1.glb | 0.0000 | 1.7925 | 0.0000 | 1.9614 | garment/limb/shoe vertex removal; head exact |
+| npc4_P1_l2_f0.glb | 0.0000 | 1.7925 | 0.0000 | 1.9614 | garment/limb/shoe vertex removal; head exact |
+| npc4_P1_l2_f1.glb | 0.0000 | 1.7925 | 0.0000 | 1.9614 | garment/limb/shoe vertex removal; head exact |
+| npc4_P2_l0_f0.glb | 0.0000 | 1.8674 | 0.0000 | 2.0625 | garment/limb/shoe vertex removal; head exact |
+| npc4_P2_l0_f1.glb | 0.0000 | 1.8674 | 0.0000 | 2.0625 | garment/limb/shoe vertex removal; head exact |
+| npc4_P2_l1_f0.glb | 0.0000 | 1.8674 | 0.0000 | 2.0625 | garment/limb/shoe vertex removal; head exact |
+| npc4_P2_l1_f1.glb | 0.0000 | 1.8674 | 0.0000 | 2.0625 | garment/limb/shoe vertex removal; head exact |
+| npc4_P2_l2_f0.glb | 0.0000 | 1.8674 | 0.0000 | 2.0625 | garment/limb/shoe vertex removal; head exact |
+| npc4_P2_l2_f1.glb | 0.0000 | 1.8674 | 0.0000 | 2.0625 | garment/limb/shoe vertex removal; head exact |
+| npc4_P3_l0_f0.glb | 0.0000 | 2.0748 | 0.0000 | 2.1146 | garment/limb/shoe vertex removal; head exact |
+| npc4_P3_l0_f1.glb | 0.0000 | 2.0748 | 0.0000 | 2.1146 | garment/limb/shoe vertex removal; head exact |
+| npc4_P3_l1_f0.glb | 0.0000 | 2.0748 | 0.0000 | 2.1146 | garment/limb/shoe vertex removal; head exact |
+| npc4_P3_l1_f1.glb | 0.0000 | 2.0748 | 0.0000 | 2.1146 | garment/limb/shoe vertex removal; head exact |
+| npc4_P3_l2_f0.glb | 0.0000 | 2.0748 | 0.0000 | 2.1146 | garment/limb/shoe vertex removal; head exact |
+| npc4_P3_l2_f1.glb | 0.0000 | 2.0748 | 0.0000 | 2.1146 | garment/limb/shoe vertex removal; head exact |
+| npc4_P4_l0_f0.glb | 0.0000 | 1.7621 | 0.0000 | 1.8353 | garment/limb/shoe vertex removal; head exact |
+| npc4_P4_l0_f1.glb | 0.0000 | 1.7621 | 0.0000 | 1.8353 | garment/limb/shoe vertex removal; head exact |
+| npc4_P4_l1_f0.glb | 0.0000 | 1.7621 | 0.0000 | 1.8353 | garment/limb/shoe vertex removal; head exact |
+| npc4_P4_l1_f1.glb | 0.0000 | 1.7621 | 0.0000 | 1.8353 | garment/limb/shoe vertex removal; head exact |
+| npc4_P4_l2_f0.glb | 0.0000 | 1.7621 | 0.0000 | 1.8353 | garment/limb/shoe vertex removal; head exact |
+| npc4_P4_l2_f1.glb | 0.0000 | 1.7621 | 0.0000 | 1.8353 | garment/limb/shoe vertex removal; head exact |
+| npc4_P5_l0_f0.glb | 0.0000 | 1.7135 | 0.0000 | 1.9700 | garment/limb/shoe vertex removal; head exact |
+| npc4_P5_l0_f1.glb | 0.0000 | 1.7135 | 0.0000 | 1.9700 | garment/limb/shoe vertex removal; head exact |
+| npc4_P5_l1_f0.glb | 0.0000 | 1.7135 | 0.0000 | 1.9700 | garment/limb/shoe vertex removal; head exact |
+| npc4_P5_l1_f1.glb | 0.0000 | 1.7135 | 0.0000 | 1.9700 | garment/limb/shoe vertex removal; head exact |
+| npc4_P5_l2_f0.glb | 0.0000 | 1.7135 | 0.0000 | 1.9700 | garment/limb/shoe vertex removal; head exact |
+| npc4_P5_l2_f1.glb | 0.0000 | 1.7135 | 0.0000 | 1.9700 | garment/limb/shoe vertex removal; head exact |
+| npc4_P6_l0_f0.glb | 0.0000 | 1.6726 | 0.0000 | 1.8343 | garment/limb/shoe vertex removal; head exact |
+| npc4_P6_l0_f1.glb | 0.0000 | 1.6726 | 0.0000 | 1.8343 | garment/limb/shoe vertex removal; head exact |
+| npc4_P6_l1_f0.glb | 0.0000 | 1.6726 | 0.0000 | 1.8343 | garment/limb/shoe vertex removal; head exact |
+| npc4_P6_l1_f1.glb | 0.0000 | 1.6726 | 0.0000 | 1.8343 | garment/limb/shoe vertex removal; head exact |
+| npc4_P6_l2_f0.glb | 0.0000 | 1.6726 | 0.0000 | 1.8343 | garment/limb/shoe vertex removal; head exact |
+| npc4_P6_l2_f1.glb | 0.0000 | 1.6726 | 0.0000 | 1.8343 | garment/limb/shoe vertex removal; head exact |
+| npc4_P7_l0_f0.glb | 0.0000 | 1.6218 | 0.0000 | 1.9349 | garment/limb/shoe vertex removal; head exact |
+| npc4_P7_l0_f1.glb | 0.0000 | 1.6218 | 0.0000 | 1.9349 | garment/limb/shoe vertex removal; head exact |
+| npc4_P7_l1_f0.glb | 0.0000 | 1.6218 | 0.0000 | 1.9349 | garment/limb/shoe vertex removal; head exact |
+| npc4_P7_l1_f1.glb | 0.0000 | 1.6218 | 0.0000 | 1.9349 | garment/limb/shoe vertex removal; head exact |
+| npc4_P7_l2_f0.glb | 0.0000 | 1.6218 | 0.0000 | 1.9349 | garment/limb/shoe vertex removal; head exact |
+| npc4_P7_l2_f1.glb | 0.0000 | 1.6218 | 0.0000 | 1.9349 | garment/limb/shoe vertex removal; head exact |
+| npc4_P8_l0_f0.glb | 0.0000 | 1.6002 | 0.0000 | 2.1104 | garment/limb/shoe vertex removal; head exact |
+| npc4_P8_l0_f1.glb | 0.0000 | 1.6002 | 0.0000 | 2.1104 | garment/limb/shoe vertex removal; head exact |
+| npc4_P8_l1_f0.glb | 0.0000 | 1.6002 | 0.0000 | 2.1104 | garment/limb/shoe vertex removal; head exact |
+| npc4_P8_l1_f1.glb | 0.0000 | 1.6002 | 0.0000 | 2.1104 | garment/limb/shoe vertex removal; head exact |
+| npc4_P8_l2_f0.glb | 0.0000 | 1.6002 | 0.0000 | 2.1104 | garment/limb/shoe vertex removal; head exact |
+| npc4_P8_l2_f1.glb | 0.0000 | 1.6002 | 0.0000 | 2.1104 | garment/limb/shoe vertex removal; head exact |
+
+### Texture, rig and scope checks
+
+`attribute-texture-rig-audit.json` independently reopens every gzip and verifies all 144 retained-package image SHA-256 values against the attached lite images, material/texture/sampler metadata, complete FULL node/scene/skin/animation JSON and accessor values, plus exact same-variant POSITION/NORMAL/TANGENT/UV/JOINTS/WEIGHTS tuples. **Zero tuple mismatches** in either 48-file package; 144/144 image hashes also match for the rejected diagnostic. Both use the actual supplied meshopt encoder. The retained package has zero static failures; the diagnostic has 48 triangle failures. All source FULL and attached lite hashes remain identical to inventory. No runtime/game file, `js/npc4.js`, `ASSETS_SHA`, import tooling, package metadata or asset source was modified. No push or `import-assets --write` was run.
+
+### CPU images, native DPR3 wedges and crop index
+
+53 captures under `/work/evidence/quality/`, plus 35 crops. Chromium 156, ANGLE SwiftShader, actual **TIER 1** recorded per image, game `daynight.js`, `actorMaterial`, tone mapping and exposure 0.92. Close-ups disable fog after updating the game's day/night lighting; pose is frozen Idle/Rest 0.7 s. The cameras are derived from the unchanged FULL control, so before/after comparisons use the same camera even when candidate bounds differ. The studio uses 640×360 DPR1 and the requested 390×844 DPR3 body view (1170×2532 physical pixels). No CPU FPS/timing is used as performance evidence.
+
+Image naming is explicit: `before` = reproduced A2G, `after` = **rejected over-budget diagnostic**, `full` = unchanged FULL control. “After” is not an accepted deliverable. The 48 retained out-assets are unchanged from `before`.
+
+| View / crop | Files under quality/ |
+|---|---|
+| 16 l2 actors P1–P8 × f0/f1, day/night | `a2gf-{before,after}-{10,21}-lineup.png` |
+| P8/P5/P7 l2 f0 front+back; P3 front | `a2gf-{before,after}-{10,21}-P{8,5,7,3}-head-{front,back}.png` (P3 front only) |
+| Unchanged FULL hair/face controls | `a2gf-full-{10,21}-P{8,5,7}-head-{front,back}.png` |
+| 14 before/after 200% nearest-neighbour crops | `a2gf-{10,21}-P{8,5,7,3}-head-{front,back}-200pct-before-after.png` |
+| 12 diagnostic/FULL 200% crops | `a2gf-{10,21}-P{8,5,7}-head-{front,back}-200pct-diagnostic-full.png` |
+| Nine 390×844 DPR3 full-body captures | `a2gf-{before,after,full}-10-P{8,3,5}-body-front-390x844-DPR3.png` |
+| Nine native-device-pixel torso/trouser crops | `a2gf-{before,after,full}-P{8,3,5}-torso-trousers-native-DPR3.png` |
+
+Exact rectangles, scales and hashes are in `crops.json`; cameras, tiers and hashes are in `visual-index.json` and `visual-audit.json`. Inspecting the FULL controls confirms broad bright/dark P5 crown facets and P7 bun/crown creases, carried into the protected diagnostic. P8's nose/mouth return but the source face/neck still has sharp planar patches. Native DPR3 crops visibly retain garment slits/wedges and faceted trousers on P8/P3/P5, including dark runs of **13/14/9 device pixels (4.33/4.67/3 CSS pixels)** for P8/P3/P5 respectively. **The no-black-wedge gate fails**, not merely “awaiting review”. Pixel ROI measurements are recorded separately, with manual ROI selection and threshold limitations stated.
+
+The visual capture has no page/console error or rejected GLTF load, but its raw request log contains seven `net::ERR_ABORTED` notifications despite successful decodes; it is not reported as a clean strict network pass. The supplied `/opt/box/game-shot.mjs` smoke entered the unmodified lite game and exited 0, with zero page errors and zero final JS/GLB fetch failures; two unrelated audio 404/console errors remain in its log. This smoke is functional baseline evidence, not validation of an accepted replacement. A22G real-GPU acceptance remains open.
+
+### Tests and handoff
+
+Focused command (real encoder present):
+
+```sh
+GLTFPACK_MODULE=/work/attach/A2G-in/gltfpack/library.js timeout 120 node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/a2g_npc4_geom.test.mjs
+```
+
+**11/11 pass, zero skips.** Coverage adds common head/UV protection, refusal of an impossible cap, the extreme-sliver classifier, exact source normals/tangents through meshopt, 20 animation samples, and the one-way-pass / missing-head reverse-failure regression. `fixture-final.log` contains the complete result.
+
+Complete root command, with the retained 48-file delivery directory present:
+
+```sh
+GLTFPACK_MODULE=/work/attach/A2G-in/gltfpack/library.js timeout 1200 node --import ./tests/net/register.mjs --test --test-concurrency=1 --test-reporter=tap tests/*.test.mjs
+```
+
+**2,748 tests: 2,621 pass, 21 fail, 105 skip, 1 TODO**, zero cancelled, exit 1, 739.668 s. All **21/21 failure names and normalized error messages** reproduce on an untouched clone of the supplied `e342eb8` base, with **107 selected tests: 86 pass / 21 fail**. No candidate-only failure. This is a root suite result, not a claim about unrun nested/server suites. The failure files are `a2_npc4_textures` (5), `a9_trees`, `d5_brand`, `e10_hermetic_census`, `e15_vehicle_lamps`, `e3b_buildings`, `e3c1_contract` (2), `e3c1_pinned`, `e3c1_strips` (2), `gfx_capture_gate`, `gfx_patch_audit`, `gfx_xb2a_provides`, `j11_phone_fit`, `j12b_spots`, and `j13a_allocation`. Exact test names/errors are in `test-comparison.json`; logs are `root-suite.log`, `base-failures.log`, and `base-late-failures.log`.
+
+The existing A2 tests expect the unrelated 96-file texture-only package; here they see the requested 48-file geometry package, causing the known 48-vs-96 assertion and missing original A2 donor errors on both trees. The first baseline attempt lacked dependency resolution and hit `sharp` earlier; `base-without-deps.log` preserves it. The final baseline uses `NODE_PATH=/work/repo/server/node_modules:/usr/local/lib/node_modules` to read the same **preinstalled** dependencies, with no installation, copy or symlink. `GLTFPACK_MODULE` points to the supplied encoder in both runs. The separate noibo object is unavailable, so this is a **supplied-base reproduction**, not a fabricated direct noibo rerun. The task's known 21 baseline failures all reproduce here.
+
+Reproduce the strict failure with `timeout 180 node tools/npc4_lite_geom.mjs /work/attach/A2G-in/src /work/evidence/a2g/strict-new-directory`; it exits 1 with `REGION_PREFLIGHT.json` and no replacement assets. Measure the retained controls with `timeout 600 node tools/npc4_skin_check.mjs /work/attach/A2G-in/src /work/evidence/out-assets /work/evidence/a2g/retained-skin`; it exits 1 because 42 head checks fail. The isolated over-budget diagnostic uses the saved external `diagnostic-tool.mjs`, not a production budget exception.
+
+No further art-fix round was performed. The required next input is a corrected FULL re-export with usable facial/hair geometry, normals/tangents and fewer split/sliver/overlap defects; it must support a genuinely protected face/head region within the unchanged lite cap. Repacking these sources or copying the same normals again cannot certify the requested appearance. A20G must not import/repin either the unchanged NO-GO controls or the rejected diagnostic as accepted assets.
+
+STATUS: NO-GO: needs full re-export

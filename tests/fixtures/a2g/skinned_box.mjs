@@ -1,7 +1,7 @@
 // Original synthetic data, generated in memory: six UV/normal charts, two bones,
 // a removable triangle and a sparse morph. No binary asset is checked in.
 export function skinnedBox({ hole = false } = {}) {
-  const positions = [], normals = [], uv = [], joints = [], weights = [], indices = [];
+  const positions = [], normals = [], tangents = [], uv = [], joints = [], weights = [], indices = [];
   const faces = [
     [[1, 0, 0], [0, 1, 0], [0, 0, 1]], [[-1, 0, 0], [0, 0, 1], [0, 1, 0]],
     [[0, 1, 0], [0, 0, 1], [1, 0, 0]], [[0, -1, 0], [1, 0, 0], [0, 0, 1]],
@@ -12,7 +12,7 @@ export function skinnedBox({ hole = false } = {}) {
     const offset = positions.length / 3;
     for (let y = 0; y <= steps; y++) for (let x = 0; x <= steps; x++) {
       const xyz = normal.map((n, k) => n + u[k] * (2 * x / steps - 1) + v[k] * (2 * y / steps - 1));
-      xyz[1] += 1; positions.push(...xyz); normals.push(...normal); uv.push(x / steps, y / steps);
+      xyz[1] += 1; positions.push(...xyz); normals.push(...normal); tangents.push(...u, 1); uv.push(x / steps, y / steps);
       joints.push(0, 1, 0, 0); weights.push(1 - xyz[1] / 2, xyz[1] / 2, 0, 0);
     }
     for (let y = 0; y < steps; y++) for (let x = 0; x < steps; x++) {
@@ -36,7 +36,7 @@ export function skinnedBox({ hole = false } = {}) {
     accessors.push({ bufferView: bytesView(bytes), componentType, type, count: values.length / width });
     return index;
   };
-  const attributes = { POSITION: add(positions, 'VEC3'), NORMAL: add(normals, 'VEC3'), TEXCOORD_0: add(uv, 'VEC2'), JOINTS_0: add(joints, 'VEC4', 5123), WEIGHTS_0: add(weights, 'VEC4') };
+  const attributes = { POSITION: add(positions, 'VEC3'), NORMAL: add(normals, 'VEC3'), TANGENT: add(tangents, 'VEC4'), TEXCOORD_0: add(uv, 'VEC2'), JOINTS_0: add(joints, 'VEC4', 5123), WEIGHTS_0: add(weights, 'VEC4') };
   Object.assign(accessors[attributes.POSITION], { min: [-1, 0, -1], max: [1, 2, 1] });
   const index = add(indices, 'SCALAR', 5123), identity = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
   const inverse = [...identity]; inverse[13] = -1;
