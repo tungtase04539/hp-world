@@ -11,6 +11,8 @@ import { configureN1Assets } from './n1_assets.js';
 export { IS_MOBILE };   // re-export: traffic.js/world.js đang import từ đây
 // Shared with the asset scanner/build pipeline: both source and lite must exist at ASSETS_SHA.
 export const N2_FILES = ['assets/n2/phuong_do_male.glb', 'assets/n2/phuong_do_female.glb', 'assets/n2/hai_dang_male.glb', 'assets/n2/hai_dang_female.glb', 'assets/n2/long_van_male.glb', 'assets/n2/long_van_female.glb', 'assets/n2/anh_trang_bien_male.glb', 'assets/n2/anh_trang_bien_female.glb', 'assets/n2/pho_cang_male.glb', 'assets/n2/pho_cang_female.glb', 'assets/n2/cong_so_male.glb', 'assets/n2/cong_so_female.glb', 'assets/n2/tet_male.glb', 'assets/n2/tet_female.glb', 'assets/n2/trung_thu_male.glb', 'assets/n2/trung_thu_female.glb'];
+// Split outfits and shared bodies must be visible to the asset scanner and release packager.
+export const N2_SPLIT_FILES = ['assets/n2s/N1_body_male.glb', 'assets/n2s/anh_trang_bien_male.glb', 'assets/n2s/cong_so_male.glb', 'assets/n2s/hai_dang_male.glb', 'assets/n2s/long_van_male.glb', 'assets/n2s/pho_cang_male.glb', 'assets/n2s/phuong_do_male.glb', 'assets/n2s/tet_male.glb', 'assets/n2s/trung_thu_male.glb', 'assets/n2s/N1_body_female.glb', 'assets/n2s/anh_trang_bien_female.glb', 'assets/n2s/cong_so_female.glb', 'assets/n2s/hai_dang_female.glb', 'assets/n2s/long_van_female.glb', 'assets/n2s/pho_cang_female.glb', 'assets/n2s/phuong_do_female.glb', 'assets/n2s/tet_female.glb', 'assets/n2s/trung_thu_female.glb'];
 export const N1_FILES = { male: 'assets/N1_Nam.glb', female: 'assets/N1_Nu.glb' };
 
 // ============================================================
@@ -40,14 +42,14 @@ let _compileRT = () => null;   // RT của đường vẽ thật (composer: scen
 const IS_LOCAL = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
 // Ghim theo COMMIT SHA (không dùng tên nhánh) → jsDelivr cache IMMUTABLE + đồng nhất trên mọi edge.
 // PHẢI cập nhật SHA này mỗi khi đổi asset (= HEAD nhánh assets-storage). Kiểm: tools/check_assets.mjs.
-export const ASSETS_SHA = '6fc748d06e09e28d3bfd5fd3ca66cc2aaec644ae';
+export const ASSETS_SHA = '7e488f9fb56ce25704c1598d50683d8f0e1cac23';
 const JSDELIVR = 'https://cdn.jsdelivr.net/gh/tungtase04539/hp-world@' + ASSETS_SHA + '/';
 const RAWGH = 'https://raw.githubusercontent.com/tungtase04539/hp-world/assets-storage/';
 // jsDelivr GIỚI HẠN 20MB/file → 3 công trình bản gốc >20MB dùng raw.githubusercontent (không giới hạn).
 // Cloudflare ('pages') GIỚI HẠN 25 MiB/tệp → tools/build_pages.mjs phát hành mọi bản gốc OVERSIZE dưới dạng
 // `<tệp>.part0…partN` (cắt nguyên byte, KHÔNG nén lại — js/glbparts.js) và fetchBuffer nối lại. Bản lite không bao giờ chia.
 // Thêm tệp vào đây = nó được chia phần ở bản dựng Cloudflare (tools/asset_urls.mjs parseOversize đọc đúng dòng này).
-const OVERSIZE = new Set(['assets/baotang.glb', 'assets/quanhoa.glb', 'assets/lechan.glb', 'assets/n2/phuong_do_male.glb', 'assets/n2/phuong_do_female.glb', 'assets/n2/hai_dang_male.glb', 'assets/n2/hai_dang_female.glb', 'assets/n2/long_van_male.glb', 'assets/n2/long_van_female.glb', 'assets/n2/anh_trang_bien_male.glb', 'assets/n2/anh_trang_bien_female.glb', 'assets/n2/pho_cang_male.glb', 'assets/n2/pho_cang_female.glb', 'assets/n2/cong_so_male.glb', 'assets/n2/cong_so_female.glb', 'assets/n2/tet_male.glb', 'assets/n2/tet_female.glb', 'assets/n2/trung_thu_male.glb', 'assets/n2/trung_thu_female.glb']);
+const OVERSIZE = new Set(['assets/n2/anh_trang_bien_female.glb', 'assets/n2/anh_trang_bien_male.glb', 'assets/n2/cong_so_female.glb', 'assets/n2/cong_so_male.glb', 'assets/n2/hai_dang_female.glb', 'assets/n2/hai_dang_male.glb', 'assets/n2/long_van_female.glb', 'assets/n2/long_van_male.glb', 'assets/n2/pho_cang_female.glb', 'assets/n2/pho_cang_male.glb', 'assets/n2/phuong_do_female.glb', 'assets/n2/phuong_do_male.glb', 'assets/n2/tet_female.glb', 'assets/n2/tet_male.glb', 'assets/n2/trung_thu_female.glb', 'assets/n2/trung_thu_male.glb']);
 // BỘ ASSET NHẸ cho máy yếu/điện thoại (assets_lite/, sinh bằng tools/make_lite_assets.sh, ĐÃ ĐẨY lên
 // assets-storage 2026-09-05 — trước đó chưa bao giờ được đẩy nên mọi máy LITE gặp 404 rồi tải lại bản gốc).
 // LITE giờ = TIER ≤ 1 (device.js) — laptop cảm ứng KHÔNG còn bị đưa vào đây. Lite lỗi → forceFull thử lại NGAY.
