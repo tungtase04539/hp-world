@@ -2315,6 +2315,9 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
 64. **Việc nối tiếp hỏng ngay (rc=2) vì đính kèm cây mã rời có tên tệp "giống bí mật"** (08/11 XB8aFUFU): bộ lọc box_codex từ chối cả việc
     khi thấy `js/coach/keys.js` (mã phím điều khiển). Sửa: đóng gói cây gốc thành MỘT tệp tar (`<TAG>-basetar/base.tar`, giải nén ở
     /work/base-pre); advreview nay dặn luật này khi viết việc nối tiếp. Lỗi tự hiện ngay (rc≥2 đánh thức Claude trong 1 phút).
+65. **Hai vòng waker mồ côi (từ 07/11 11:12) nuốt cảnh báo** (08/11): chúng có trước luật tự thoát, chạy mãi, đọc trước final_gate.log, đẩy
+    waker.off rồi in vào ống không ai nghe ⇒ A2GR rc=2 01:48 không đánh thức Claude (selfcheck bắt sau 2 giờ). Sửa: giết đúng PID; selfcheck
+    mục 4b tự giết vòng waker.sh sống > 32 phút và báo. Bài học: bộ đọc dùng chung vị trí đọc phải có đúng MỘT người đọc.
 
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
