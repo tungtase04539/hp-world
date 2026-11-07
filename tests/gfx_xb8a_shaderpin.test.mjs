@@ -6,18 +6,21 @@ import fs from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import * as THREE from '../lib/three.module.js';
 const base = new URL('../js/horizon_city.js', import.meta.url);
-let source = await fs.readFile(base, 'utf8');
-source = source.replace("import { TIER } from './device.js';", 'const TIER=0;')
-  .replace("import { ASSET_SRC, ASSETS_SHA } from './assets.js';", "const ASSET_SRC='local', ASSETS_SHA='test';")
-  .replaceAll("from 'three'", `from '${new URL('../lib/three.module.js', import.meta.url).href}'`)
-  .replaceAll("from './horizon_policy.js'", `from '${new URL('../js/horizon_policy.js', import.meta.url).href}'`)
-  .replaceAll("from './horizon_silhouette.js'", `from '${new URL('../js/horizon_silhouette.js', import.meta.url).href}'`)
-  .replaceAll('import.meta.url', JSON.stringify(base.href));
-// Expose the existing closure only inside this in-memory fixture. Runtime never
-// calls its core=true branch; pinning that branch does not claim it is rendered.
-assert.equal(source.split('  fadeMaterial(material);').length, 2);
-source = source.replace('  fadeMaterial(material);', '  world.__xb8aLegacyFade = fadeMaterial;\n  fadeMaterial(material);');
-const { createHorizonCity } = await import('data:text/javascript;base64,' + Buffer.from(source).toString('base64'));
+async function shaderHarness(base) {
+  let source = await fs.readFile(base, 'utf8');
+  source = source.replace("import { TIER } from './device.js';", 'const TIER=0;')
+    .replace("import { ASSET_SRC, ASSETS_SHA } from './assets.js';", "const ASSET_SRC='local', ASSETS_SHA='test';")
+    .replaceAll("from 'three'", `from '${new URL('../lib/three.module.js', import.meta.url).href}'`)
+    .replaceAll("from './horizon_policy.js'", `from '${new URL('./horizon_policy.js', base).href}'`)
+    .replaceAll("from './horizon_silhouette.js'", `from '${new URL('./horizon_silhouette.js', base).href}'`)
+    .replaceAll('import.meta.url', JSON.stringify(base.href));
+  // Expose the existing closure only inside this in-memory fixture. Runtime never
+  // calls its core=true branch; pinning that branch does not claim it is rendered.
+  assert.equal(source.split('  fadeMaterial(material);').length, 2);
+  source = source.replace('  fadeMaterial(material);', '  world.__xb8aLegacyFade = fadeMaterial;\n  fadeMaterial(material);');
+  return (await import('data:text/javascript;base64,' + Buffer.from(source).toString('base64'))).createHorizonCity;
+}
+const createHorizonCity = await shaderHarness(base);
 const pinned = JSON.parse(await fs.readFile(new URL('./fixtures/gfx_xb8a/base.json', import.meta.url), 'utf8'));
 const sha = s => createHash('sha256').update(s).digest('hex');
 const stub = () => ({ uniforms: {}, vertexShader: '#include <common>\nvoid main(){\n#include <worldpos_vertex>\n}', fragmentShader: '#include <common>\nvoid main(){\n#include <alphatest_fragment>\n#include <emissivemap_fragment>\n#include <fog_fragment>\n}' });
@@ -72,3 +75,44 @@ for (const kind of ['terrain', 'core']) {
     } finally { material.dispose(); city.dispose(); }
   });
 }
+
+test('pre-XB8a archive: building, terrain and core shader SHAs equal candidate and immutable pins', async t => {
+  const { pathToFileURL } = await import('node:url');
+  const file = new URL('js/horizon_city.js', pathToFileURL((process.env.XB8A_PRE_BASE || '/work/base-pre').replace(/\/$/, '') + '/'));
+  try { await fs.access(file); } catch (error) {
+    if (error.code === 'ENOENT') return t.skip('External pre-XB8a tree unavailable: ' + file.pathname);
+    throw error;
+  }
+  const pre = await shaderHarness(file);
+  function measure(factory, kind) {
+    const world = {}, captured = [], proto = THREE.Material.prototype;
+    const previous = Object.getOwnPropertyDescriptor(proto, 'onBeforeCompile');
+    let city, material, patch;
+    if (kind === 'buildings') {
+      Object.defineProperty(proto, 'onBeforeCompile', { configurable: true, get() { return previous.value; }, set(fn) { captured.push({ fn, mat: this }); } });
+      try { city = factory(new THREE.Scene(), world); } finally { Object.defineProperty(proto, 'onBeforeCompile', previous); }
+      assert.equal(captured.length, 1);
+      ({ fn: patch, mat: material } = captured[0]);
+    } else {
+      city = factory(new THREE.Scene(), world);
+      material = new THREE.MeshLambertMaterial();
+      world.__xb8aLegacyFade(material, kind === 'terrain', kind === 'core');
+      patch = material.onBeforeCompile;
+    }
+    try {
+      const out = {};
+      for (const mode of ['off', 'cityx']) {
+        if (mode === 'cityx') city.setCityxHandoff({ uniform: { value: {} }, glsl: 'float cityxNoise(){return 0.;} float cityxFade(vec2 p){return 0.;}\n' });
+        const shader = stub(); patch.call(material, shader);
+        out[mode] = { v: sha(shader.vertexShader), f: sha(shader.fragmentShader), key: material.customProgramCacheKey() };
+      }
+      return out;
+    } finally { material.dispose(); city.dispose?.(); }
+  }
+  for (const kind of ['buildings', 'terrain', 'core']) {
+    const actual = measure(pre, kind);
+    assert.deepEqual(actual, measure(createHorizonCity, kind), kind + ': pre-XB8a vs candidate');
+    assert.deepEqual(actual, kind === 'buildings' ? pinned.legacy : legacyExtra[kind], kind + ': immutable pins');
+    console.log('PRE-XB8A PIN ' + kind + ' ' + JSON.stringify(actual));
+  }
+});
