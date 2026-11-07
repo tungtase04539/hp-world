@@ -3,7 +3,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
-import { main } from './golden.mjs';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { main as goldenMain, parseArgs, makePlan, runCapture } from './golden.mjs';
+import { loadScenes, validateScenes } from './golden_lib.mjs';
 import { canvasScreenshot } from './clip.mjs';
 
 export async function afterShots({ page, dir }) {
@@ -62,8 +64,8 @@ export async function afterShots({ page, dir }) {
         return [Math.min(...x), Math.min(...y), Math.abs(x[1] - x[0]), Math.abs(y[1] - y[0])];
       };
       const materials = [];
-      __hp.player.group.traverse(o => { if (o.isSkinnedMesh) for (const m of Array.isArray(o.material) ? o.material : [o.material]) materials.push({ name: m.name, type: m.type, roughness: m.roughness, normalMap: !!m.normalMap, roughnessMap: !!m.roughnessMap, map: !!m.map }); });
-      return { player: p.toArray(), camera: c.position.toArray(), weather: __hp.weather.rendered, roi: rect(.14, .45, 1.35), crop: rect(.4, 0, 1.85), viewport: { width: innerWidth, height: innerHeight }, materials };
+      __hp.player.group.traverse(o => { if (o.isSkinnedMesh) for (const m of Array.isArray(o.material) ? o.material : [o.material]) materials.push({ name: m.name, type: m.type, roughness: m.roughness, normalMap: !!m.normalMap, roughnessMap: !!m.roughnessMap, map: !!m.map, receiveShadow: o.receiveShadow }); });
+      return { player: p.toArray(), camera: c.position.toArray(), weather: __hp.weather.rendered, roi: rect(.14, .45, 1.35), crop: rect(.4, 0, 1.85), viewport: { width: innerWidth, height: innerHeight }, tier: __hp.tier, gpu: __hp.gpu, shadowMapEnabled: __hp.renderer.shadowMap.enabled, materials };
     }, { lamp, hour, weather, wet });
     const file = `N1_${name}.png`;
     await canvasScreenshot(page, path.join(dir, file));
@@ -71,21 +73,61 @@ export async function afterShots({ page, dir }) {
   }
 }
 
-const argv = process.argv.slice(2);
-const treeAt = argv.indexOf('--tree'), tree = treeAt < 0 ? process.cwd() : path.resolve(argv[treeAt + 1]);
-const files = ['js/gfx/actors/look.js', 'js/gfx/actors/contact.js', 'js/gfx/actors/look_data.js', 'js/models_kit.js', 'js/actor_material.js', 'js/n1_character.js'];
-const hashes = Object.fromEntries(files.map(f => [f, createHash('sha256').update(fs.readFileSync(path.join(tree, f))).digest('hex')]));
-main(argv, { afterShots: async args => {
-  fs.writeFileSync(path.join(args.dir, 'actor_source_hashes.json'), JSON.stringify(hashes, null, 2));
-  await afterShots(args);
-  if (tree === process.cwd() && argv.includes('gfx2=core,actors')) {
-    const { captureC5Pedestrian } = await import('./xb7_fu_c5.mjs');
-    await captureC5Pedestrian(args.page, args.dir);
-  }
-  // Capture the calibration beside a detached baseline once. Candidate-only
-  // calibration is the standalone xb7_fu_bench command, before final goldens.
-  if (tree !== process.cwd() && argv.includes('gfx2=core,actors') && argv.includes('pc')) {
-    const { captureBenchPage } = await import('./xb7_fu_bench.mjs');
-    await captureBenchPage(args.page, path.join(args.dir, 'bench'), tree);
-  }
-} }).then(code => { process.exitCode = code; }).catch(e => { console.error(e.stack); process.exitCode = 1; });
+export async function shotPlan(argv) {
+  const lookCheck = argv.includes('--look-check');
+  const o = parseArgs(argv.filter(a => a !== '--look-check'));
+  if (o.env === 'host' && !(Number.isInteger(o.port) && ((o.port >= 18220 && o.port <= 18239) || (o.port >= 18270 && o.port <= 18279)))) throw Error('XB7 host port must be 18220–18239 or 18270–18279');
+  const root = pathToFileURL(o.tree + path.sep);
+  const data = await loadScenes(new URL('tools/qa/gfx/golden_scenes.json', root));
+  // The shared golden URL helper owns its older host range. Build its ordinary
+  // host plan, then change only the origin port; viewport/DPR/tier stay host.
+  const plan = makePlan(data, { ...o, port: o.env === 'host' ? 18270 : o.port }, o.views ? JSON.parse(fs.readFileSync(o.views, 'utf8')) : null);
+  const url = new URL(plan.url); url.port = String(o.port); plan.url = url.href; plan.port = o.port;
+  if (lookCheck) { plan.shots = []; plan.clips = []; }
+  return { options: o, plan, sceneData: data, lookCheck };
+}
+
+export async function resolvePlaywrightPath() {
+  if (process.env.PW_PATH) return process.env.PW_PATH;
+  const boxPath = '/usr/local/lib/node_modules/playwright-core/index.mjs';
+  if (fs.existsSync(boxPath)) return boxPath;
+  // Same host lookup as the shared launcher (main checkout for fresh snapshots).
+  return (await import('../pw.mjs')).PW_URL;
+}
+
+export async function main(argv = process.argv.slice(2)) {
+  if (argv.includes('--compare')) return goldenMain(argv);
+  const { options: o, plan, sceneData, lookCheck } = await shotPlan(argv);
+  const root = pathToFileURL(o.tree + path.sep);
+  const { LM, ROADS_DT } = await import(new URL('js/mapdata.js', root));
+  const [{ decodeRB }, { RB_B64 }] = await Promise.all(['js/buildings_data.js', 'js/buildings_real.js'].map(f => import(new URL(f, root))));
+  const problems = validateScenes(sceneData, { LM, roads: ROADS_DT, footprints: decodeRB(RB_B64) });
+  if (problems.length) throw Error(problems.join('\n'));
+  if (o.plan) { const { data, ...printable } = plan; console.log(JSON.stringify(printable, null, 2)); return 0; }
+  // Set before launch.mjs lazily imports pw.mjs. No local node_modules required.
+  process.env.PW_PATH = await resolvePlaywrightPath();
+  const files = ['js/gfx/actors/look.js', 'js/gfx/actors/contact.js', 'js/gfx/actors/look_data.js', 'js/models_kit.js', 'js/actor_material.js', 'js/n1_character.js'];
+  const hashes = Object.fromEntries(files.map(f => [f, createHash('sha256').update(fs.readFileSync(path.join(o.tree, f))).digest('hex')]));
+  const result = await runCapture(o, plan, { afterShots: async args => {
+    fs.writeFileSync(path.join(args.dir, 'actor_source_hashes.json'), JSON.stringify(hashes, null, 2));
+    if (lookCheck) {
+      const { captureLookCheck } = await import('./xb7_fufu_look_check.mjs');
+      await captureLookCheck(args.page, args.dir); return;
+    }
+    await afterShots(args);
+    if (process.env.XB7FUFU_SKIP_EXTRA === '1' || process.env.XB7FU_PROGRAMS_ONLY === '1') return;
+    if (o.tree === process.cwd() && o.flags === 'gfx2=core,actors') {
+      const { captureC5Pedestrian } = await import('./xb7_fu_c5.mjs');
+      await captureC5Pedestrian(args.page, args.dir);
+    }
+    if (o.tree !== process.cwd() && o.flags === 'gfx2=core,actors' && o.render === 'pc') {
+      const { captureBenchPage } = await import('./xb7_fu_bench.mjs');
+      await captureBenchPage(args.page, path.join(args.dir, 'bench'), o.tree);
+    }
+  } });
+  const dir = path.join(o.out, o.label + '-' + o.render), reviewFile = path.join(dir, 'look_check.json');
+  const reviewFrames = lookCheck && fs.existsSync(reviewFile) ? JSON.parse(fs.readFileSync(reviewFile)).frames.length : undefined;
+  console.log(JSON.stringify({ out: dir, images: result.images.length, reviewFrames, failures: result.failures.length, wallSeconds: result.wallSeconds }));
+  return result.failures.length ? 1 : 0;
+}
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main().then(code => { process.exitCode = code; }).catch(e => { console.error(e.stack); process.exitCode = 1; });
