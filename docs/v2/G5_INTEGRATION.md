@@ -1,151 +1,181 @@
-# G5gc — điểm nối vận tải cho I1
+# G5gcFU — bàn giao vận tải cho I1b/I1f
 
-Ngày 2026-11-07. G5aK đã giải quyết hợp đồng frame/G14: precheck trên dispatch
-đạt 29/29, gồm mount/update/dispose cả bốn nghề với kit thật. G5g NO-GO cũ được
-lưu nguyên tại `docs/G5g_REPORT.md`; không dùng lỗi slot cũ làm blocker hiện tại.
+Ngày 2026-11-07. Package có bốn module runtime và đủ bảy Provides; không tự bật
+v2 hay đăng ký vào default boot. G5gc_REPORT.md giữ nguyên NO-GO lịch sử.
+Amendment G5gcFU thay ca weather A5(ii) bằng sampler đóng trên cùng ONE W.
+Bằng chứng mới và trạng thái nghiệm thu: `docs/G5gcFU_REPORT.md`.
 
-G5gc dừng trước triển khai ở hợp đồng weather A5(ii). Bốn module index/server/solo
-của G5gc chưa được tạo; các snippet có tên Provides dưới đây là **đích bàn giao
-I1 sau khi gate được giải quyết**, chưa phải package có thể bật. Chi tiết và
-bằng chứng mới: `docs/G5gc_REPORT.md`, `/work/evidence/g5gc/`.
+## WEATHER_SAME_VALUE — bắt buộc I1b và I1f
 
-## Weather: một giá trị, hai consumer
+`jobWeather(state)` trả `{kind,rain,key}` frozen. G2 dùng `key` cho phụ cấp,
+G5 dùng `rain` cho physics. `trustedContext` cố ý chỉ giữ `{rain}` trong input
+của offer policy. Không suy `kind` từ boolean và không sửa host/offers/rank.
+**Cùng một giá trị W phải vào authority ctx và transport weatherOf.**
 
-I1a cung cấp `jobWeather(state)` tại `js/shared/v2/jobs/weather_ctx.js`:
-`{kind, rain, key}`, frozen. `kind:'showers'` thành
-`{kind:'showers',rain:true,key:'rain'}`. `shiftModifiers` của G2 đã đọc
-`weather.key`; physics của G5c/G5d đọc `weather.rain`. Không lấy URL, visual
-weather, client request hoặc đồng hồ khác làm authority.
-
-G2d vẫn chiếu `offerContext` input qua `trustedContext`: callback chỉ thấy
-`input.ctx.weather = {rain:true}`, mất `kind/key`. Vì `jobWeather({rain:true})`
-phải trả không mưa, callback A5(ii) `(at,input)=>input.ctx.weather` không giữ
-được giá trị chuẩn hóa. Engine thật online/solo vẫn lấy weather gốc cho pay.
-Do đó ca bắt buộc A5(ii) hiện mưa cho pay nhưng khô cho physics. Không suy ngược
-`kind` từ boolean: A5(iii) yêu cầu `{rain:true}` bị coi là invalid.
-
-**Handoff bắt buộc I1b/I1f — WEATHER_SAME_VALUE:** bind cùng sampler/jobWeather
-value vào engine ctx và transport `weatherOf`. Đoạn sau biểu diễn binding cần
-có; `sampleJobWeather(at)` do I1b cấp từ nguồn server và I1f cấp từ nguồn solo,
-không phải nguồn do G5gc dựng:
+Đây là binding I1b tối thiểu, với snapshot thật đã lấy từ nguồn authority.
+API G2 lấy context từ service `quest3Authority`; nó không đọc `opts.context`.
+`app.replace` là API registry thật để thay service đã đăng ký; không provide
+trùng service và không thay facade jobs4 sau khi route đã giữ engine cũ.
 
 ```js
 import {jobWeather} from '../../js/shared/v2/jobs/weather_ctx.js';
-
-// jobWeatherSource là nguồn đáng tin do I1 bind; không phải URL/visual/client.
-const sampleJobWeather = at => jobWeather(jobWeatherSource(at));
-const weatherOf = at => sampleJobWeather(at);
-const context = async account => {
-  const at = now();
-  const base = await authority.context(account);
-  return {...base, weather: sampleJobWeather(at)};
-};
-// I1 đặt context vào authority mà api/jobs4.register đang resolve.
-// G2 API thực tế chưa nhận opts.context; nó đọc quest3Authority.context.
-// Không truyền một opts.context bị API bỏ qua rồi nhận binding đã hoạt động.
-```
-
-Server sampler có thể async nếu authority context cũng await cùng giá trị.
-Solo sampler phải đồng bộ. Target policy chỉ normalize bằng `jobWeather`;
-absent/error/invalid trả `jobWeather(null)`, báo lần lượt
-`onWeatherFallback('unbound'|'error'|'invalid')` và offer vẫn khả dụng. Solo
-thenable không await, gắn catch no-op và báo `'error'`. Online có thể await.
-`offerContext` output phải chứa đúng normalized weather, JSON ≤8192 byte.
-
-Control bằng external sampler đóng trên cùng value đã đạt qua engine thật,
-nhưng **không thay thế** ca A5(ii) bắt buộc đọc `input.ctx.weather`. Owner G2d/I1a
-cần thống nhất lại ranh giới input đó hoặc điều chỉnh ca contract; G5gc không
-được sửa host/offers/solo/rank/weather_ctx hay tạo adapter để che projection.
-Nếu I1 chỉ bind engine ctx mà quên `weatherOf`, phụ cấp có thể mưa nhưng physics
-vẫn khô; đây là gate của cả I1b và I1f, không phải cảnh báo giả định chung.
-
-## Jobs4 server và solo — đích wiring
-
-```js
-import {register as registerJobs4} from '../../server/src/api/jobs4.js';
-// Target Provides: chưa tồn tại vì semantic NO-GO.
 import {createTransportServer, createRideProvider} from '../../server/src/game/jobs4/transport.js';
+import {register as registerJobs4} from '../../server/src/api/jobs4.js';
 
-const {plugins, policies} = createTransportServer({
-  tables, transportTable, fleetTables, now, weatherOf, onWeatherFallback,
+// I1 cấp snapshot server, geometry và observation; không lấy client/URL/visual.
+const W = jobWeather(authorityWeatherSnapshot);
+const baseAuthority = app.get('quest3Authority');
+app.replace('quest3Authority', {
+  ...baseAuthority,
+  async context(id) {
+    const ctx = await baseAuthority.context(id);
+    if (!ctx) return ctx;
+    return {...ctx, weather: W, initialObservation: observeTransportStart(id)};
+  },
 });
-await registerJobs4(app, {enabled:true, tables, bus, plugins, policies});
+const {plugins, policies} = createTransportServer({
+  tables, fleetTables, transportTable,
+  potholeRadiusM, loadingDurationS,
+  weatherOf: () => W, onWeatherFallback,
+});
+await registerJobs4(app, {enabled: true, tables, bus, plugins, policies});
 ```
 
-API thật giữ engine trong closure: phải cấp cả plugins và policies tại lần
-register này; thay `app.provide('jobs4', facade)` sau đó không thay handler.
-Không có route `/v1/jobs4/transport/*`. Taxi và xe ôm phải có
-`acceptPolicy:'required'`; thiếu policy gây `jobs4_policy_missing` khi dựng.
-Online hook chỉ dùng q hiện có; không gọi app.db hoặc mở transaction mới.
-Ordinary accept và group start đều debit trước UPDATE accepted cùng transaction.
-Solo dùng REAL `createSoloJobs4`, `createSoloFleet`, G20 wallet và cùng store.tx;
-không localStorage trực tiếp, group bonus hay service online.
+`W` trong snippet là snapshot giữ ổn định của binding. Khi I1 thay weather giữa
+các operation, I1 phải bảo toàn **WEATHER_SAME_VALUE cho từng operation**, kể cả
+request đồng thời; hai sampler lấy weather độc lập hoặc cache account bị request
+khác ghi đè không đủ. Test A5(ii) online/solo dùng đúng một
+`W=jobWeather({kind:'showers'})`, task mưa và REAL offer modifiers chứa đúng
+`jobs.rows[id].weatherModifiers.rain`.
 
-Target rental: taxi 30.000 đ từ fleet table, lease 60 phút từ transport defaults,
-key lowercase `job4rent:<taskId>`, source `job4_rental`, flow `expense`. Query
-ledger join task dùng `accepted_at > cutoff`, đúng biên 60 phút phải trả lại.
-Xe ôm price 0 không gọi ledger. Solo lưu
-`v2.transport.lease.<account>={paidAt,taskId}` cùng transaction debit/accept.
-Các policy transport thật và business witnesses này chưa được triển khai.
+Thiếu sampler, sampler lỗi hoặc giá trị invalid vẫn có offer khô, lần lượt gọi
+`onWeatherFallback('unbound'|'error'|'invalid')`. Object chỉ có `{rain:true}`
+invalid. Server await sampler; solo phải đồng bộ, thenable bị bỏ và consume
+rejection, báo `error`. Output policy là JSON nhỏ hơn 8192 byte, chứa weather
+chuẩn hóa và vehicle facts; không nhét table hoặc function qua hook JSON.
 
-Static factory ports cần jobs rows, REAL G5d `planRoute`, nearest road access,
-potholeRadiusM theo geometry. Không tự nâng giá trị fixture thành default.
-Finish phải validate stored task bằng trusted live position (≤30m) trước G0
-score hai đối số; trailer dùng REAL G5b `stepTractorTrailer`.
+## Chữ ký và trách nhiệm authority
 
-## Runner, kit và running backend
+- `createTransportPlugins(transportTable, {jobs,potholeRadiusM,loadingDurationS,port?})`
+  trả array frozen bốn plugin `xe_om,giao_hang,taxi,xe_tai`. Các static ports cũng
+  có thể đến từ ctx của host thuần. Index bind REAL `planRoute`, project start
+  lên road edge selectable cùng component, và bind `truckRules.replayTrailer`
+  dùng REAL G5b. `score(events,task)` giữ hai đối số; `validate(events,task,ctx)`
+  kiểm live finish position, telemetry và trailer trước score/pay.
+- `initialObservation={atMs:0,x,z,v,h,a?}` phải là observation thật của authority
+  tại điểm bắt đầu capture; không tự tạo speed/heading. I1 giữ start pose của
+  task đã lưu khi accept/bắt đầu runner. Thiếu observation trả
+  `initial_observation_required`; thiếu trusted position lúc finish không trả
+  tiền. Context service phải bổ sung observation từ host đang giữ xe; G2 hook
+  input projection không có nó nhưng G2 truyền original ctx vào makeTask.
+- `potholeRadiusM` lấy từ geometry đang render. `loadingDurationS` lấy từ host
+  crane. Nếu không cấp `port`, G5d dùng các anchor corridor thật trong bảng.
+  Các số `.6`/`8` và đường thẳng trong tests chỉ là fixture host, không phải
+  fallback runtime. Không sửa roads, content defaults hoặc solver upstream.
+- `createTransportServer({tables,transportTable,fleetTables,weatherOf,
+  onWeatherFallback,potholeRadiusM,loadingDurationS,port?})` trả `{plugins,policies}`.
+  `tables` là jobs/economy/ranks; `fleetTables` có fleet/economy/jobs/shops/running
+  (`running` là content/v2/fleet_running.json đã parse). Không tự đọc DB ngoài q.
+- Taxi/xe ôm khai `acceptPolicy:'required'`. Thiếu hook làm G2 dựng engine lỗi
+  `jobs4_policy_missing`. Ordinary `/v1/jobs4/accept` và group start cùng gọi
+  policy trước UPDATE accepted, cùng account transaction. Không có route
+  `/v1/jobs4/transport/*`.
+
+Taxi học việc debit fleet.taxiApprenticeRental (30.000 đ), lease
+transport.defaults.taxiLeaseMinutes (60 phút thật). Key lowercase
+`job4rent:<taskId>`, source `job4_rental`, flow `expense`. Ledger join task dùng
+`accepted_at > cutoff` và không lấy timestamp của receipt làm giờ chơi; đúng
+60 phút thu lại. Replay không thu lại; thiếu tiền 409 và rollback. Xe ôm học
+việc 0 đ không gọi ledger. Nghề hành khách/giao hàng ở rank cao đọc ownership
+G9 thật; không tin `ctx.vehicle.owned`. Xe công việc dùng kind từ rank table.
+
+`register(app,opts)` theo quyết định flag G0, disabled không truy cập app/DB.
+Enabled cung cấp `transportJobs4` bundle và đăng ký ride nếu `v2services` đã có.
+Hàm này không đăng ký API jobs4: I1 phải đưa bundle vào lần register API đầu.
+Có thể dùng factory trực tiếp theo snippet trên rồi đăng ký provider riêng.
+
+## Solo, runner và G9/G15
 
 ```js
-import {createV2Kit} from '../../js/ui/v2kit.js';
-// Target Provides sau gate:
+import {createSoloTransportJobs4} from '../../js/v2/solo/transport.js';
 import {mountTransportJob} from '../../js/jobs4/transport/index.js';
-const kit = createV2Kit({doc:document, tables, lang, tier});
+import {createV2Kit} from '../../js/ui/v2kit.js';
+
+const W = jobWeather(soloWeatherSnapshot);
+const solo = createSoloTransportJobs4({
+  store, wallet, tables, fleetTables, transportTable, now, rng,
+  transportLevel, potholeRadiusM, loadingDurationS,
+  weatherOf: () => W, onWeatherFallback,
+});
+const ctx = {...soloAuthorityContext, weather: W,
+  initialObservation: observeTransportStart('solo')};
+const offers = solo.offers('solo', ctx);
+// Runner chọn offer, gọi solo.accept, rồi dùng task ĐÃ LƯU trong offer.
+const kit = createV2Kit({doc: document, tables, lang, tier});
 const mounted = mountTransportJob(host, {...transportPorts, kit, lang});
 ```
 
-I1f phải dùng **cùng lang** cho kit và transport ports, truyền nguyên object kit.
-Không wrapper/adapter/double. Model frame giữ `remainingS` và `quality`;
-frame đổi thành `{remainingMs}` và `{value}` tại kit boundary. MiniGameFrame nhận
-`{title,headerElement,bodyElement,footerElement}`; kit re-append đúng node caller
-khi update. API/signatures upstream chi tiết: `docs/v2/G5_TRANSPORT.md`.
-Runner G2 sở hữu task đã accept, event envelope, upload/finish và cancellation;
-I1 cấp clock/vehicle/scene/camera/controls/emit, rồi dispose trên mọi đường thoát.
-G5gc composition qua `mountTransportJob` chưa có nên không nhận G4 đã đạt.
+Solo trả public methods của REAL `createSoloJobs4` cùng `jobs,fleet,plugins,policies`.
+`fleet` là REAL `createSoloFleet`, ví là G20 wallet cùng store. Lease lưu
+`v2.transport.lease.<account>={paidAt,taskId}` trong cùng store.tx với debit/accept.
+Nested transaction rollback cả ví/lease/task. G2 giữ `v2.jobs4.pendingWallet`;
+G20 bridge giữ trách nhiệm thu khoản đó, không credit một lần nữa trong wrapper.
+Solo không có service ride online hay group bonus.
 
-Chỉ sau flag enabled, I1 gọi `installTransportVehicles` bằng registrar
-`registerVehicleTemplate` hiện có; không sửa default boot hoặc input arbitration.
+`transportMiniGames` là map frozen bốn mount thật. `mountTransportJob(host,ports)`
+chọn theo `ports.task.jobId`, trả nguyên controller mount. Ports gồm accepted
+stored task, table, jobs, elapsed clock, observed vehicle, scene, emit, controls,
+camera, settings và kit thật. Dùng cùng lang ở kit và ports, không wrap kit.
+G2 runner sở hữu event envelope `{atMs,reactionMs,kind,payload}`, request
+`{taskId,reqId,events}`, finish/cancel và dispose trên mọi đường thoát. Mini-game
+preview không thay authority. Frame giữ public remainingS/quality và chỉ đổi
+sang remainingMs/value tại kit boundary đã sửa bởi G5aK.
+
 G5e `createVehicleState({backend,clock,tables,defaults,kindRows,...})` và
-`mountFuelChip` dùng snapshot/ACK thật. Backend online là
-`createFleet(...).transact(account,body)`, solo là
-`createSoloFleet({store,wallet,tables,now,transportLevel}).transact(body)`.
-G9r actions `report_use`/`fuel`/`repair` trả lần lượt khối
-`use:{km,bumps,clampedKm,clampedBumps}`, `fuel:{km,amount}`,
-`repair:{points,amount,free}`. G9 sở hữu tiền/tank/condition; không tạo reducer khác.
-I1 nối `vehicleState.fuelTank={vehicleClass(),missingKm(),refill(km)}` cho G15;
-G15 không debit thêm. Transit là handoff G5f→G15/I1 riêng, không import tại đây.
+`mountFuelChip` đã có. Online backend là `createFleet(...).transact(account,body)`;
+solo backend là `solo.fleet.transact(body)`. Giữ nguyên ACK use/fuel/repair và
+idempotency key; G9 giữ tiền/tank/condition/free repair. I1 nối
+`vehicleState.fuelTank={vehicleClass(),missingKm(),refill(km)}` cho G15, không
+thu fuel lần hai. I1 gọi `installTransportVehicles` sau flag enabled, dùng
+registrar hiện có. Transit builder/eye là G5f→G15/I1 riêng.
 
-## Ride provider và observer — handoff bắt buộc
+## Ride provider và observer
 
-Target: `app.get('v2services').registerProvider('ride',createRideProvider(ports))`.
-G11 thật đòi `jobId/quote/verify/deliver`; optional available phải từ chối seller
-đang có accepted jobs4 task. G11 sở hữu identity/device/friends/presence, pair
-cap 3/ngày, ledger và +10% khách thật TRÊN trần quality1.25. Provider không grant.
+```js
+app.get('v2services').registerProvider('ride', createRideProvider({
+  transportTable, now: () => app.nowMs(),
+  sessions: () => app.get('sessions'), ride: () => app.get('ride'),
+  alightOf: readServerAlight,
+}));
+```
 
-I1 bind read-only sessions và server alight observer; social ride thật dùng
-`cars:Map<driverSession,{vm,seats:[passengerSession|null]}>`, không key account.
-Observer phải chứng thực driver/buyer/current sessions/position/server clock;
-restart, thiếu observation hoặc alight quá10s phải fail closed. Quote chọn anchor
-và planned route ở server, lưu start/time/driver vào order details. Verify cần
-seated hoặc alight≤10s, displacement≥max(150m,0.6×planned), đích≤40m,
-seconds≥distance/SPEED.car, quality1.0. Không nhận self-report, sửa social/ride,
-đổi G11 hoặc fabricate timestamp. Provider G5gc và kiểm trả tiền G3 chưa có.
+`target={anchorId}` chọn một anchor selectable của bảng. Provider tự tính route
+bằng G5d, fare min(40.000,ceil1000(5.000+7.000×km)), và lưu start/time/destination/
+plannedDistanceM/vehicleKind/channel/session tokens vào `quote_details`. Không
+nhận price, destination coordinate, elapsed hoặc quality do client khai.
+`available(q,{sellerId,now})` từ chối seller đang có accepted jobs4 task.
 
-## Gate host
+`ride.cars` thật là `Map<driverSession,{vm,seats:[passengerSession|null]}>`.
+Provider đọc session hiện tại, freshness 2500ms như G11, không dùng account làm
+key cars. Quote dùng nonce WeakMap gắn với session object; restart/reconnect
+không thể dùng lại evidence. Seated verify phải đúng xe/kênh/phiên; alight dùng
+port read-only `alightOf({buyerId,sellerId,driver,passenger,after})` trả
+`{at,position:{x,z},driver,passenger}`. Hai reference phải là current sessions và
+at là server observation sau quote, không ở tương lai, cách now ≤10s. Thiếu
+port/observation thì nhánh alight đóng. I1 sở hữu observer; provider không sửa
+social/ride, không fabricate timestamp và không đăng ký listener client.
 
-Lượt G5gc chỉ Node/PGlite/fake document, không mở Chromium dù image có sẵn.
-Stock `tools/diag.mjs` gọi `openGame` từ `tools/qa/launch.mjs`, dùng Playwright,
-Chromium và GPU lock; không có fake-document world port. Waterbfs kiểm graph
-nước riêng, không là end-to-end world smoke. I1/H1 còn world diag, observer,
-weather binding, full runner composition và GPU review sau khi package đạt.
+Verify yêu cầu displacement≥max(150m,0.6×planned), đích≤40m,
+seconds≥displacement/SPEED.car; trả quality1.0 và routeVerified. `deliver` chỉ
+trả effect record, không grant. REAL G11 giữ pair cap3/ngày, same-device, safety,
+ledger và bonus +10% trên quality cap. Tests đi qua G11 settlement thật.
 
-STATUS: NO-GO: contract G2d/I1a weather A5(ii) mất kind/key trước weatherOf; G5gc runtime chưa triển khai.
+## Host gate
+
+G5gcFU là Node/PGlite/fake-document job, không chạy Chromium. Stock diag gọi
+openGame/Chromium/GPU lock nên còn I1/H1 world gate; waterbfs không thay diag.
+PGlite chứng minh transaction/rollback ở một engine, không chứng minh concurrent
+PostgreSQL row locks nhiều connection. Package không thay default boot, wire,
+shared vehicle hooks, migration, content hoặc dependency. I1b/I1f phải nghiệm
+thu WEATHER_SAME_VALUE, observation/geometry/crane ports, runner và observer
+trên game thật trước owner playtest.
