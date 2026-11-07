@@ -35,6 +35,8 @@ Sau: **28/28 elevation**, 50 nhóm vùng, **404.796 pixel foreground**, **0 pixe
 
 French sign đúng là mất mặt màu: tại tâm hai sign face T3/T1, trước đều RGB **[6,10,10]**, sau đỏ **[145,6,4]** và teal **[3,50,55]**. Nguyên nhân gồm railing che lintel band và emit shader dùng interior grey khi tắt. Sign clearance nay lấy từ depth ban công authored; sign face giữ scheme tint ban ngày/khi tắt, bỏ attenuation curtain của cửa sổ, giữ lịch/gain backlit. Probe chọn đúng `sign_*` / `$scheme`, đo pixel thật để bắt cả che khuất lẫn mất tint. Biển vẫn trống, không tên kinh doanh.
 
+Bảng tương phản mặt biển (N/A chữ): mặt biển trống, không có chữ nên không áp tỉ lệ 4,5:1 cho văn bản; chỉ đo nhận diện màu — đỏ tâm [145,6,4] (trước [6,10,10]), teal tâm [3,50,55] (trước [6,10,10]) ở cả T3 và T1, đều khác rõ so với viền/lintel tối. Khi có chữ in thật, đo tương phản chữ/nền ≥ 4,5:1 sẽ thêm ở đợt art.
+
 ## Placement trong ngân sách cũ
 
 - Warehouse: container ISO theo mix/stack đã authored, tối đa 32 cột, chỉ đặt khi có `rec.yardFootprint` hoặc `rec.parcelFootprint`. Kiểm đỉnh và giao cạnh để không bắc qua parcel lõm hoặc xuyên nhà. Cổng, lane, floodmast và toàn bộ auxiliary yard lighting còn mở.
