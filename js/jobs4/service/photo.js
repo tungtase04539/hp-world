@@ -16,9 +16,10 @@ export function mountPhoto(options) {
   const button = (action, cls, text, fn) => { const e = make('button', cls, text); e.type = 'button'; e.setAttribute('data-service-action', action); frame.listen(e, 'click', fn); return e; };
   const overlay = make('div', 'g6-photo-overlay'), brief = make('section', 'g6-photo-brief'), viewfinder = make('div', 'g6-photo-viewfinder');
   viewfinder.setAttribute('aria-label', 'Kéo để nhìn; hai ngón để đổi tiêu cự');
+  viewfinder.append(make('span', 'g6-photo-scene-label', `${task.checkinName.vi} · ${task.subjects.length} người`));
   const fillBand = task.tolerances.perfect.predicates.find(p => p.metric === 'subjectFill'), levelBand = task.tolerances.perfect.predicates.find(p => p.metric === 'horizonDeg');
   brief.append(make('strong', '', `${task.checkinName.vi} · ${task.subjects.length} người`), make('p', '', `Dáng ${task.brief.poseIndex + 1} · ${task.brief.light === 'xuoi' ? 'Xuôi sáng' : task.brief.light === 'nghieng' ? 'Nghiêng sáng' : 'Ngược sáng'}${task.brief.tripod ? ' · Chân máy' : ''}`), make('small', '', `Chủ thể ${number.format(fillBand.min * 100)}–${number.format(fillBand.max * 100)}% · Chân trời ±${number.format(levelBand.value)}°`));
-  const caption = make('p', 'g6-photo-placeholder', 'Dáng hình khối · âm thanh và nhân vật chờ ghép');
+  const caption = make('p', 'g6-photo-placeholder', 'Chọn dáng · Ngắm khung · Chụp ảnh');
   const poses = make('div', 'g6-photo-poses'), strip = make('div', 'g6-photo-strip'), controls = make('div', 'g6-photo-controls'), gauge = make('section', 'g6-photo-gauge');
   const light = make('p', 'g6-photo-light'), zoomLabel = make('label', 'g6-photo-zoom-label'), zoom = make('input', 'g6-photo-zoom');
   zoom.type = 'range'; zoom.min = String(task.zoom.minMm); zoom.max = String(task.zoom.maxMm); zoom.step = '.1'; zoom.setAttribute('aria-label', 'Tiêu cự'); zoom.setAttribute('data-service-action', 'zoom');

@@ -23,7 +23,7 @@ export function mountMechanic(options) {
   ] });
   const gauge = make('aside', 'g6-mech-gauge'), symptoms = make('div', 'g6-mech-symptoms', task.symptoms.join(' · ')), engine = make('div', 'g6-mech-engine', 'Chưa chạy thử');
   gauge.setAttribute('data-service-slot', 'gaugeSide'); gauge.append(symptoms, engine); frame.body.append(gauge);
-  const hint = make('div', 'g6-mech-hint'), work = make('section', 'g6-mech-work'), note = make('p', 'g6-mech-note', 'Bản thử hình khối · tắt âm vẫn chơi được');
+  const hint = make('div', 'g6-mech-hint'), work = make('section', 'g6-mech-work'), note = make('p', 'g6-mech-note', 'Tắt âm vẫn chơi được');
   hint.setAttribute('role', 'status'); work.setAttribute('aria-label', 'Bàn sửa xe'); frame.body.append(hint, work);
   const ring = make('div', 'g6-mech-torque'), needle = make('i', 'g6-mech-needle'), ringWord = make('strong', 'g6-mech-ring-word', 'Chọn chỗ hỏng');
   ring.setAttribute('role', 'img'); ring.append(needle, ringWord);

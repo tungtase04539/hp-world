@@ -61,7 +61,7 @@ export function mountMarket(options) {
   }
   const scaleConfirm = button('weigh', 'Đọc cân · W', weigh), wrap = button('wrap', 'Gói · B', weigh);
   weigh.append(scaleWord, dial, scaleActions);
-  const note = make('p', 'g6-market-note', 'Bản thử hình khối · giá hiển thị không chuyển tiền');
+  const note = make('p', 'g6-market-note', 'Giá hiển thị không chuyển tiền');
   work.append(note, display, sell, weigh);
   const auxiliary = make('div', 'g6-market-aux'); frame.body.append(auxiliary);
   const deal = button('deal', 'Chốt', auxiliary), greet = button('greet', 'Chào', auxiliary), complete = button('complete', 'Đóng sạp · C', work);

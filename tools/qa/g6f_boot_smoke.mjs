@@ -128,6 +128,54 @@ async function drive(page,cdp,a){
  }else throw Error('unknown_ui_instruction:'+a.type);
  if(a.waitForLogCount!==undefined)await page.waitForFunction(n=>window.__g6fMount.log.length>=n,a.waitForLogCount,{timeout:60000});
 }
+async function feedbackSnapshot(page){
+ return page.evaluate(()=>{
+  const feedback=document.querySelector('.g6-feedback'),rect=feedback.getBoundingClientRect();
+  const quality=document.querySelector('[data-service-slot="quality"]').getBoundingClientRect();
+  const bounds=b=>({x:b.x,y:b.y,width:b.width,height:b.height});
+  const collisions=[...new Set(document.querySelectorAll('#stage [data-service-slot],#stage button'))].filter(element=>{
+   const b=element.getBoundingClientRect();return b.width>0&&b.height>0&&
+    Math.min(rect.right,b.right)-Math.max(rect.left,b.left)>.1&&Math.min(rect.bottom,b.bottom)-Math.max(rect.top,b.top)>.1;
+  }).map(element=>element.dataset.serviceSlot??element.dataset.serviceAction);
+  return {word:document.querySelector('.g6-feedback-word')?.textContent,shape:document.querySelector('.g6-feedback-shape')?.dataset.shape,
+   bounds:bounds(rect),qualityBounds:bounds(quality),
+   qualityOverlap:Math.min(rect.right,quality.right)>Math.max(rect.left,quality.left)&&
+    Math.min(rect.bottom,quality.bottom)>Math.max(rect.top,quality.top),collisions};
+ });
+}
+function checkFeedback(feedback,job){
+ assert.ok(feedback.word&&feedback.shape);
+ assert.equal(feedback.qualityOverlap,false,job+' feedback rectangle must not intersect the quality card');
+ assert.deepEqual(feedback.collisions,[],job+' feedback must leave the HUD and controls visible');
+}
+async function captureLayout(page,layout,name){
+ const feedback=await feedbackSnapshot(page);
+ if(feedback.word)checkFeedback(feedback,layout.job+'/'+name);
+ const visibility=await page.evaluate(()=>{
+  const errors=[],bounds=b=>({x:b.x,y:b.y,width:b.width,height:b.height});
+  const overlaps=(a,b)=>Math.min(a.right,b.right)>Math.max(a.left,b.left)&&Math.min(a.bottom,b.bottom)>Math.max(a.top,b.top);
+  const quality=document.querySelector('[data-service-slot="quality"]').getBoundingClientRect();
+  for(const element of document.querySelectorAll('#stage button,#stage input,#stage select')){
+   const b=element.getBoundingClientRect();
+   if(b.width>0&&b.height>0&&overlaps(b,quality))errors.push('quality covers control '+element.dataset.serviceAction);
+  }
+  const photo=document.querySelector('.g6-photo-gauge'),label=document.querySelector('.g6-photo-scene-label');
+  let photoGauge=null;
+  if(photo){
+   const b=photo.getBoundingClientRect();photoGauge=bounds(b);
+   if(overlaps(b,quality))errors.push('photo gauge overlaps quality');
+   if(overlaps(b,label.getBoundingClientRect()))errors.push('photo gauge covers scene label');
+  }
+  return {photoGauge,errors};
+ });
+ const file=layout.job+'-'+name+'.png';
+ await page.screenshot({path:path.join(out,file),timeout:60000});
+ layout.screenshots.push({name,file,sha256:hash(path.join(out,file)),viewport:page.viewportSize(),feedback,visibility,
+  ...await page.evaluate(()=>({grayscale:getComputedStyle(document.documentElement).filter==='grayscale(1)',
+   reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,
+   leftHanded:document.querySelector('.g6-service-frame').dataset.leftHanded==='true'}))});save();
+ assert.deepEqual(visibility.errors,[],layout.job+'/'+name+' visible D5 controls and labels');
+}
 async function stage(origin){
  const context=await newContext(),page=await context.newPage();
  page.on('pageerror',e=>{summary.errors.push(e.message);save();});
@@ -214,7 +262,9 @@ async function stage(origin){
     // budgetSnapshot belongs to the unchanged placeholder scene implementation.
     // Dispatch ports share the same scene counters; report their actual handle.
     const h=__g6fMount.ports.sceneHandle();return h?.stats?.()||null;
-   }),sizes:[]};summary.layouts.push(layout);save();
+   }),sizes:[],screenshots:[]};summary.layouts.push(layout);save();
+   await page.waitForFunction(()=>[...document.querySelectorAll('link[rel="stylesheet"]')].every(link=>!!link.sheet));
+   await page.evaluate(()=>document.fonts.ready);
    // Fishing also owns a rendered scene in addition to the injected stage
    // scene. Its public inspection measures all five profiles; sum both scenes
    // so the grey-box boat/crew/net are included rather than just stage boxes.
@@ -254,15 +304,35 @@ async function stage(origin){
       if(Math.min(a.x+a.width,b.x+b.width)-Math.max(a.x,b.x)>.1&&
          Math.min(a.y+a.height,b.y+b.height)-Math.max(a.y,b.y)>.1)errors.push('HUD overlap '+a.id+'/'+b.id);
      }
-     return {horizontalOverflow:document.documentElement.scrollWidth>innerWidth,frame:!!document.querySelector('#stage .v2k-mini-game-frame'),targets,hud,errors};
+     const polish={},text=document.querySelector('#stage').innerText;
+     if(/chờ D7|âm thanh và nhân vật chờ ghép/.test(text))errors.push('developer copy visible');
+     const photo=document.querySelector('.g6-photo-viewfinder');
+     if(photo){polish.photoLabel=photo.textContent;polish.photoBackground=getComputedStyle(photo).backgroundColor;
+      if(!polish.photoLabel.trim()||['transparent','rgba(0, 0, 0, 0)'].includes(polish.photoBackground))errors.push('empty photo viewfinder');}
+     const fish=document.querySelector('.g6-fish-view');
+     if(fish){
+      polish.readWaterButtons=[...document.querySelectorAll('#stage button')].filter(b=>b.textContent==='Đọc nước · R').length;
+      if(polish.readWaterButtons!==1)errors.push('fishing needs exactly one read-water button');
+      const label=document.querySelector('.g6-fish-placeholder').getBoundingClientRect(),quality=document.querySelector('[data-service-slot="quality"]').getBoundingClientRect();
+      polish.placeholderBounds={x:label.x,y:label.y,width:label.width,height:label.height};
+      if(Math.min(label.right,quality.right)>Math.max(label.left,quality.left)&&Math.min(label.bottom,quality.bottom)>Math.max(label.top,quality.top))errors.push('fishing label overlaps quality');
+      const info=document.querySelector('.g6-fish-gauges');
+      // Resolved style returns 0px for auto on an absolutely positioned box.
+      // Typed OM retains the computed keyword, so the assertion stays exact.
+      polish.infoMinHeight=info.computedStyleMap().get('min-height').toString();
+      polish.infoResolvedMinHeight=getComputedStyle(info).minHeight;
+      if(matchMedia('(max-width:600px) and (orientation:portrait)').matches&&polish.infoMinHeight!=='auto')errors.push('fishing info min-height must be auto');
+     }
+     return {horizontalOverflow:document.documentElement.scrollWidth>innerWidth,frame:!!document.querySelector('#stage .v2k-mini-game-frame'),targets,hud,polish,errors};
     });
     layout.sizes.push({name,...geometry});save();assert.equal(geometry.frame,true);assert.equal(geometry.horizontalOverflow,false,job+'/'+name);
-    await page.screenshot({path:path.join(out,job+'-'+name+'.png'),timeout:60000});
+    await captureLayout(page,layout,name);
     assert.deepEqual(geometry.errors,[],job+'/'+name);
    }
    await page.setViewportSize({width:390,height:844});
    // Exercise the actual settings controls, including their state attributes.
-   const beforeMirror=await page.locator('[data-service-action="lane-0"]').boundingBox().catch(()=>null);
+   const mirrorLane=page.locator('[data-service-action="lane-0"]');
+   const beforeMirror=await mirrorLane.count()?await mirrorLane.boundingBox():null;
    await touch(page,cdp,'[data-service-action="left-handed"]');
    assert.equal(await page.locator('.g6-service-frame').getAttribute('data-left-handed'),'true');
    if(beforeMirror){const after=await page.locator('[data-service-action="lane-0"]').boundingBox();assert.ok(after.x>beforeMirror.x);layout.mirror={before:beforeMirror.x,after:after.x};}
@@ -272,20 +342,14 @@ async function stage(origin){
     await page.evaluate(ms=>__g6fMount.advance(ms),a.atMs);await drive(page,cdp,a);
     if(await page.locator('.g6-feedback-word').textContent())break;
    }
-   layout.feedback=await page.evaluate(()=>{
-    const feedback=document.querySelector('.g6-feedback'),rect=feedback.getBoundingClientRect();
-    const collisions=[...new Set(document.querySelectorAll('#stage [data-service-slot],#stage button'))].filter(element=>{
-     const b=element.getBoundingClientRect();return b.width>0&&b.height>0&&
-      Math.min(rect.right,b.right)-Math.max(rect.left,b.left)>.1&&Math.min(rect.bottom,b.bottom)-Math.max(rect.top,b.top)>.1;
-    }).map(element=>element.dataset.serviceSlot??element.dataset.serviceAction);
-    return {word:document.querySelector('.g6-feedback-word')?.textContent,shape:document.querySelector('.g6-feedback-shape')?.dataset.shape,
-     bounds:{x:rect.x,y:rect.y,width:rect.width,height:rect.height},collisions};
-   });save();
-   assert.ok(layout.feedback.word&&layout.feedback.shape);
-   assert.deepEqual(layout.feedback.collisions,[],job+' feedback must leave the HUD and controls visible');
+   layout.feedback=await feedbackSnapshot(page);save();checkFeedback(layout.feedback,job);
    await page.emulateMedia({reducedMotion:'reduce'});
    await page.evaluate(()=>{__g6fMount.mount.setSettings?.({reducedMotion:true});document.documentElement.style.filter='grayscale(1)';});
-   await page.screenshot({path:path.join(out,job+'-gray-reduced.png'),timeout:60000});
+   // Includes photo and guide: a shot only counts after the strict feedback
+   // rectangle check, again with grayscale and reduced motion actually active.
+   await captureLayout(page,layout,'gray-reduced');
+   const gray=layout.screenshots.at(-1);checkFeedback(gray.feedback,job+'/gray-reduced');
+   assert.equal(gray.grayscale,true);assert.equal(gray.reducedMotion,true);
    await page.evaluate(()=>{document.documentElement.style.filter='';__g6fMount.dispose();});
    await page.emulateMedia({reducedMotion:'no-preference'});save();
    }catch(error){
@@ -298,6 +362,10 @@ async function stage(origin){
   summary.stageEvidence=await page.evaluate(()=>__g6Stage.exportEvidence());
   assert.deepEqual(summary.stageEvidence.errors,[]);
   assert.deepEqual(summary.stageEvidence.live,{liveScene:0,liveCamera:0,liveAssets:0,liveInputs:0});
+  for(const job of jobs){
+   const shots=summary.layouts.find(layout=>layout.job===job)?.screenshots??[];
+   assert.deepEqual(shots.map(shot=>shot.name),['pc','portrait','landscape','gray-reduced'],job+' complete D5 screenshot set');
+  }
  }catch(e){summary.errors.push(e.stack);try{await page.screenshot({path:path.join(out,'stage-failed.png'),timeout:60000});}catch{}}
  finally{save();await context.close();}
 }

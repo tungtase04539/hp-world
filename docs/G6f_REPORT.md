@@ -48,4 +48,35 @@ REQUIRES71/71 và Provides7/7 đều đạt; mỗi export có behavioral test t�
 
 Final Requires/Provides, committed scope, exact diff check/stat/name-status, hashes, commit trailers và self-review nằm trong `/work/evidence/g6f/`. Không push/deploy/amend, không packages/assets/secrets.
 
-STATUS: PARTIAL: còn overlap feedback/quality portrait của photo và guide, grayscale hai nghề và review ảnh all6/smoke xanh. Core/Provides đã triển khai; không có hồi quy suite mới.
+STATUS của snapshot G6fFU trước follow-up: PARTIAL: còn overlap feedback/quality portrait của photo và guide, grayscale hai nghề và review ảnh all6/smoke xanh. Core/Provides đã triển khai; không có hồi quy suite mới.
+
+
+## G6fFU-FOLLOWUP — 07/11/2026
+
+Baseline đầu lượt `45ab1737c7f2aabc76a4998dd9a5089ea0dcc4c5`; tiền điều kiện theo nội dung đúng1. Đọc primer trước; baseline dựng từ các tệp tracked ban đầu, có snapshot Git độc lập phục vụ truy vấn read-only của diag; không tra ancestry. Dispatcher `js/jobs4/service/index.js` giữ SHA256 `31e81ec0f3a6e1f05dff2ee2c82313e25e2e7dce9f7cc9d0a3533736a4267efb`. mountServiceJob, serviceMiniGames, Hoạt động, chess Board host API v1 và phần câu cá/diều riêng giữ nguyên.
+
+Fishing có một nút Đọc nước; nút chính ghi thao tác câu/chài/kéo thực và nút Kéo thu giữ nhãn riêng. Thẻ thông tin portrait co theo nội dung, height:auto/min-height:auto; nhãn ghe/bờ câu + tên sông dời xuống khỏi quality. Photo có khối màu mang tên điểm chụp/số người; bỏ chữ chờ D7/chờ ghép và tiền tố Bản thử. Duyệt D5 phát hiện thêm gauge photo tay trái/landscape, settings và nút phụ mechanic/market/fishing chạm quality thật của G14, cùng chữ trắng trên ô hàng chợ: đã sửa CSS theo root nghề, giữ kích thước nút và gap8px.
+
+Smoke lưu bốn ảnh/nghề cùng SHA256 và bounds: PC1280×720, portrait390×844, landscape844×390, portrait grayscale/reduced-motion/tay trái. Cả photo và guide có ảnh xám với từ và hình phản hồi. Phép kiểm giao HUD/nút ngưỡng0,1px giữ nguyên; thêm cấm feedback giao quality với sai số0 và kiểm quality không che nút/input/select, gauge photo không che nhãn. Typed OM giữ keyword auto; getComputedStyle trả resolved0px cho thẻ absolute, có probe CSS thật trong evidence.
+
+| Kiểm tra | Kết quả đã ghi |
+|---|---:|
+| `node --test --test-concurrency=1 tests/v2/g6f_*.test.mjs` | 19/19, exit0 |
+| `node --test --test-concurrency=1 test/jobs4_service*.test.js` (cwd server) | 25/25, exit0 |
+| `node --test --test-concurrency=1 tests/v2/g6c_client.test.mjs tests/v2/g6d_mounts.test.mjs tests/v2/g6e_mount.test.mjs` | 55/55, exit0 |
+| Boot smoke đầy đủ | PASS, exit0; 3/3 boot, 12/12 replay, 24/24 ảnh |
+| Duyệt D5 toàn bộ ảnh cuối | PASS 24/24 |
+
+Lệnh smoke: `node tools/qa/g6f_boot_smoke.mjs --base-tree /work/g6f-followup-base --out /work/evidence/g6f-followup/shots`. Bằng chứng `/work/evidence/g6f-followup/`: commands/results và raw test logs, shots/summary.json, d5-*-review.json, baseline/API/source hashes và các lượt trượt. Lượt1 bị tool kết thúc143; lượt2 dừng vì QA đọc nhầm resolved min-height; lượt3 ghi lỗi baseline thiếu ngữ cảnh Git và gap4px của nút fishing có chiều cao thực48px. Giữ raw, sửa scaffold/reader/CSS; không đổi tools/diag.mjs hay phép so sánh raw problems.
+
+Cả ba bộ test có 0 fail, 0 skip. Smoke cuối thoát0 sau344,596giây; ba pha base-off/final-off/final-on đều vào game, không pageerror/console error/request hỏng. Stage hoàn tất12 lượt keyboard/touch cho sáu nghề, errors rỗng và liveScene/liveCamera/liveAssets/liveInputs đều0. SHA256 của smoke, stage và diag khớp đúng nguồn đã chạy.
+
+Đã duyệt đủ24 ảnh cuối theo D5: mỗi nghề có PC, portrait, landscape, grayscale/reduced-motion/tay trái. Có9 ảnh cuối xem trực tiếp (market/fishing đủ4 và musician grayscale); 15 ảnh còn lại trùng SHA256 từng byte với ảnh đã xem ở lượt2. Đối chiếu cả24 SHA256 với manifest cuối, giữ đường dẫn/nguồn review từng ảnh trong d5-final-review.json. Năm reference D5 đã xem giữ hash gốc; musician áp dụng khung chung vì pack không có reference riêng. Chữ/nút, trạng thái bằng hình và phản hồi xám đều đọc được; fishing có đúng một Đọc nước, nhãn ghe/sông nằm dưới quality và thẻ thông tin co theo nội dung.
+
+Khẳng định hình chữ nhật phản hồi không giao thẻ Chất lượng với sai số0: photo xám (12,112,160.0625,44), guide xám (12,112,198.390625,44), quality (266,66,112,58). Khoảng cách ngang lần lượt93.9375px và55.609375px. Cả24 ảnh không có feedback/quality intersection, feedback/HUD/control collision hay quality che control; gauge photo không che nhãn cảnh. Không nới kiểm tra hay thu nhỏ hit target.
+
+Diag live hoàn tất cả ba pha nhưng giữ exit1 do thiếu audit/herokit_keep_v1.json trên cả baseline/final; raw problems khớp nguyên văn3/3. Đây là lỗi đầu vào kế thừa, không phải diag exit0. Không đổi tools/diag.mjs hoặc lọc lỗi để làm xanh smoke. Bằng chứng chức năng dùng CPU SwiftShader và explicit QA stage; không nhận nghiệm thu GPU/performance hay wiring production. Placeholder actor/audio/bowEye còn theo hợp đồng gốc, phần chữ dành cho nhà phát triển đã bỏ khỏi UI.
+
+Tổng hợp cuối: acceptance-final.json, d5-final-review.json, d5-review.md và shots/summary.json trong /work/evidence/g6f-followup/. Commit triển khai58e15b8; commit sau ghi kết quả kiểm chứng và báo cáo. Không push.
+
+STATUS: PASS — G6fFU-FOLLOWUP: hoàn tất polish UI, duyệt D5 24/24 và functional boot smoke exit0; giữ các giới hạn kế thừa nêu trên.

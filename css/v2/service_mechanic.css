@@ -21,7 +21,7 @@
 [data-service-job="sua_xe"][data-left-handed="true"] .g6-mech-aux { flex-direction:row; }
 [data-service-job="sua_xe"] [hidden] { display:none !important; }
 @media (max-width:600px) {
-  [data-service-job="sua_xe"] .g6-footer { top:108px; left:12px; right:12px; bottom:auto; }
+  [data-service-job="sua_xe"] .g6-footer { top:108px; left:12px; right:136px; bottom:auto; }
   [data-service-job="sua_xe"] .g6-feedback { top:216px; padding:2px 8px; }
   [data-service-job="sua_xe"] .g6-feedback-word { font-size:16px; }
   [data-service-job="sua_xe"] .g6-mech-gauge { left:12px; right:12px; top:160px; width:auto; height:52px; min-height:0; padding:4px 8px; font-size:12px; overflow:auto; }
@@ -45,7 +45,7 @@
   [data-service-job="sua_xe"] .g6-mech-note, [data-service-job="sua_xe"] .g6-mech-order { display:none; }
   [data-service-job="sua_xe"] .g6-mech-gauge { top:104px; left:12px; right:auto; width:126px; min-height:90px; font-size:12px; padding:8px; }
   [data-service-job="sua_xe"] .g6-mech-hint { top:54px; left:150px; right:150px; }
-  [data-service-job="sua_xe"] .g6-mech-aux { top:92px; right:26px; bottom:auto; flex-direction:column; gap:24px; }
+  [data-service-job="sua_xe"] .g6-mech-aux { top:136px; right:26px; bottom:auto; flex-direction:column; gap:24px; }
   [data-service-job="sua_xe"][data-left-handed="true"] .g6-mech-aux { flex-direction:column-reverse; }
   [data-service-job="sua_xe"] .g6-mech-aux button { width:56px; border-radius:50%; }
   [data-service-job="sua_xe"] .g6-feedback { top:330px; left:50%; max-width:320px; padding:4px 10px; }
