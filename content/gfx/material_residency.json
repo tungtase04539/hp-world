@@ -26,6 +26,7 @@
             ]
           }
         },
+        "extraMipSkip": 0,
         "fits": true,
         "headroom": 1.25,
         "limit": 16777216,
@@ -219,6 +220,7 @@
             ]
           }
         },
+        "extraMipSkip": 0,
         "fits": true,
         "headroom": 1.25,
         "limit": 16777216,
@@ -519,7 +521,7 @@
             "flatSlots": 2,
             "h": 256,
             "key": "albedo:256x256",
-            "layers": 123,
+            "layers": 124,
             "levels": 9,
             "requestedCapacity": 156,
             "source": {
@@ -544,7 +546,7 @@
             },
             "textureBytes": 13635648,
             "w": 256,
-            "worstCountView": "pano_014_h180"
+            "worstCountView": "street_extra_4"
           },
           {
             "allocatedBytes": 1500608,
@@ -869,7 +871,7 @@
             "flatSlots": 0,
             "h": 256,
             "key": "nrao:albedo:256x256",
-            "layers": 123,
+            "layers": 124,
             "levels": 9,
             "requestedCapacity": 156,
             "source": {
@@ -894,7 +896,7 @@
             },
             "textureBytes": 13635648,
             "w": 256,
-            "worstCountView": "pano_014_h180"
+            "worstCountView": "street_extra_4"
           },
           {
             "allocatedBytes": 1491648,
@@ -987,13 +989,13 @@
           "pools": [
             {
               "flatSlots": 2,
-              "h": 72,
-              "key": "albedo:128x72",
-              "layers": 12,
+              "h": 128,
+              "key": "albedo:128x128",
+              "layers": 50,
               "levels": 8,
               "source": {
-                "h": 144,
-                "key": "albedo:256x144",
+                "h": 256,
+                "key": "albedo:256x256",
                 "levels": 9,
                 "w": 256
               },
@@ -1014,13 +1016,13 @@
             },
             {
               "flatSlots": 2,
-              "h": 128,
-              "key": "albedo:128x128",
-              "layers": 50,
+              "h": 72,
+              "key": "albedo:128x72",
+              "layers": 12,
               "levels": 8,
               "source": {
-                "h": 256,
-                "key": "albedo:256x256",
+                "h": 144,
+                "key": "albedo:256x144",
                 "levels": 9,
                 "w": 256
               },
@@ -1123,14 +1125,14 @@
             {
               "flatSlots": 0,
               "h": 128,
-              "key": "decal:albedoA:72x128",
-              "layers": 10,
+              "key": "decal:albedoA:128x128",
+              "layers": 33,
               "levels": 8,
               "source": {
                 "h": 256,
-                "key": "decal:albedoA:144x256",
+                "key": "decal:albedoA:256x256",
                 "levels": 9,
-                "w": 144
+                "w": 256
               },
               "table": true,
               "target": {
@@ -1145,7 +1147,7 @@
                 "name": "BC7",
                 "transcoder": 7
               },
-              "w": 72
+              "w": 128
             },
             {
               "flatSlots": 0,
@@ -1177,16 +1179,43 @@
             {
               "flatSlots": 0,
               "h": 128,
-              "key": "decal:albedoA:128x128",
-              "layers": 33,
+              "key": "decal:albedoA:72x128",
+              "layers": 10,
               "levels": 8,
               "source": {
                 "h": 256,
-                "key": "decal:albedoA:256x256",
+                "key": "decal:albedoA:144x256",
+                "levels": 9,
+                "w": 144
+              },
+              "table": true,
+              "target": {
+                "block": [
+                  4,
+                  4,
+                  16
+                ],
+                "bpp": 8,
+                "fallback": false,
+                "format": 36492,
+                "name": "BC7",
+                "transcoder": 7
+              },
+              "w": 72
+            },
+            {
+              "flatSlots": 0,
+              "h": 128,
+              "key": "mask:128x128",
+              "layers": 15,
+              "levels": 8,
+              "source": {
+                "h": 256,
+                "key": "mask:256x256",
                 "levels": 9,
                 "w": 256
               },
-              "table": true,
+              "table": false,
               "target": {
                 "block": [
                   4,
@@ -1231,12 +1260,12 @@
             {
               "flatSlots": 0,
               "h": 128,
-              "key": "mask:128x128",
-              "layers": 15,
+              "key": "nrao:albedo:128x128",
+              "layers": 50,
               "levels": 8,
               "source": {
                 "h": 256,
-                "key": "mask:256x256",
+                "key": "nrao:albedo:256x256",
                 "levels": 9,
                 "w": 256
               },
@@ -1264,33 +1293,6 @@
               "source": {
                 "h": 144,
                 "key": "nrao:albedo:256x144",
-                "levels": 9,
-                "w": 256
-              },
-              "table": false,
-              "target": {
-                "block": [
-                  4,
-                  4,
-                  16
-                ],
-                "bpp": 8,
-                "fallback": false,
-                "format": 36492,
-                "name": "BC7",
-                "transcoder": 7
-              },
-              "w": 128
-            },
-            {
-              "flatSlots": 0,
-              "h": 128,
-              "key": "nrao:albedo:128x128",
-              "layers": 50,
-              "levels": 8,
-              "source": {
-                "h": 256,
-                "key": "nrao:albedo:256x256",
                 "levels": 9,
                 "w": 256
               },
@@ -1519,7 +1521,7 @@
             "flatSlots": 2,
             "h": 256,
             "key": "albedo:256x256",
-            "layers": 123,
+            "layers": 124,
             "levels": 9,
             "requestedCapacity": 156,
             "source": {
@@ -1544,7 +1546,7 @@
             },
             "textureBytes": 6817824,
             "w": 256,
-            "worstCountView": "pano_014_h180"
+            "worstCountView": "street_extra_4"
           },
           {
             "allocatedBytes": 1500608,
@@ -1869,7 +1871,7 @@
             "flatSlots": 0,
             "h": 256,
             "key": "nrao:albedo:256x256",
-            "layers": 123,
+            "layers": 124,
             "levels": 9,
             "requestedCapacity": 156,
             "source": {
@@ -1894,7 +1896,7 @@
             },
             "textureBytes": 13635648,
             "w": 256,
-            "worstCountView": "pano_014_h180"
+            "worstCountView": "street_extra_4"
           },
           {
             "allocatedBytes": 1491648,
@@ -1987,13 +1989,13 @@
           "pools": [
             {
               "flatSlots": 2,
-              "h": 72,
-              "key": "albedo:128x72",
-              "layers": 12,
+              "h": 128,
+              "key": "albedo:128x128",
+              "layers": 50,
               "levels": 8,
               "source": {
-                "h": 144,
-                "key": "albedo:256x144",
+                "h": 256,
+                "key": "albedo:256x256",
                 "levels": 9,
                 "w": 256
               },
@@ -2014,13 +2016,13 @@
             },
             {
               "flatSlots": 2,
-              "h": 128,
-              "key": "albedo:128x128",
-              "layers": 50,
+              "h": 72,
+              "key": "albedo:128x72",
+              "layers": 12,
               "levels": 8,
               "source": {
-                "h": 256,
-                "key": "albedo:256x256",
+                "h": 144,
+                "key": "albedo:256x144",
                 "levels": 9,
                 "w": 256
               },
@@ -2123,14 +2125,14 @@
             {
               "flatSlots": 0,
               "h": 128,
-              "key": "decal:albedoA:72x128",
-              "layers": 10,
+              "key": "decal:albedoA:128x128",
+              "layers": 33,
               "levels": 8,
               "source": {
                 "h": 256,
-                "key": "decal:albedoA:144x256",
+                "key": "decal:albedoA:256x256",
                 "levels": 9,
-                "w": 144
+                "w": 256
               },
               "table": true,
               "target": {
@@ -2145,7 +2147,7 @@
                 "name": "ETC2_RGBA",
                 "transcoder": 1
               },
-              "w": 72
+              "w": 128
             },
             {
               "flatSlots": 0,
@@ -2177,14 +2179,14 @@
             {
               "flatSlots": 0,
               "h": 128,
-              "key": "decal:albedoA:128x128",
-              "layers": 33,
+              "key": "decal:albedoA:72x128",
+              "layers": 10,
               "levels": 8,
               "source": {
                 "h": 256,
-                "key": "decal:albedoA:256x256",
+                "key": "decal:albedoA:144x256",
                 "levels": 9,
-                "w": 256
+                "w": 144
               },
               "table": true,
               "target": {
@@ -2198,6 +2200,33 @@
                 "format": 37496,
                 "name": "ETC2_RGBA",
                 "transcoder": 1
+              },
+              "w": 72
+            },
+            {
+              "flatSlots": 0,
+              "h": 128,
+              "key": "mask:128x128",
+              "layers": 15,
+              "levels": 8,
+              "source": {
+                "h": 256,
+                "key": "mask:256x256",
+                "levels": 9,
+                "w": 256
+              },
+              "table": false,
+              "target": {
+                "block": [
+                  4,
+                  4,
+                  8
+                ],
+                "bpp": 4,
+                "fallback": false,
+                "format": 37492,
+                "name": "ETC2_RGB",
+                "transcoder": 0
               },
               "w": 128
             },
@@ -2231,39 +2260,12 @@
             {
               "flatSlots": 0,
               "h": 128,
-              "key": "mask:128x128",
-              "layers": 15,
+              "key": "nrao:albedo:128x128",
+              "layers": 50,
               "levels": 8,
               "source": {
                 "h": 256,
-                "key": "mask:256x256",
-                "levels": 9,
-                "w": 256
-              },
-              "table": false,
-              "target": {
-                "block": [
-                  4,
-                  4,
-                  8
-                ],
-                "bpp": 4,
-                "fallback": false,
-                "format": 37492,
-                "name": "ETC2_RGB",
-                "transcoder": 0
-              },
-              "w": 128
-            },
-            {
-              "flatSlots": 0,
-              "h": 72,
-              "key": "nrao:albedo:128x72",
-              "layers": 12,
-              "levels": 8,
-              "source": {
-                "h": 144,
-                "key": "nrao:albedo:256x144",
+                "key": "nrao:albedo:256x256",
                 "levels": 9,
                 "w": 256
               },
@@ -2284,13 +2286,13 @@
             },
             {
               "flatSlots": 0,
-              "h": 128,
-              "key": "nrao:albedo:128x128",
-              "layers": 50,
+              "h": 72,
+              "key": "nrao:albedo:128x72",
+              "layers": 12,
               "levels": 8,
               "source": {
-                "h": 256,
-                "key": "nrao:albedo:256x256",
+                "h": 144,
+                "key": "nrao:albedo:256x144",
                 "levels": 9,
                 "w": 256
               },
@@ -2399,7 +2401,7 @@
     },
     "T2": {
       "desktop": {
-        "allocatedBytes": 266064640,
+        "allocatedBytes": 267724416,
         "capacityLimited": false,
         "caps": {
           "bptc": true,
@@ -2439,21 +2441,21 @@
         },
         "extraMipSkip": 1,
         "fits": true,
-        "headroom": 1.0714285714285714,
+        "headroom": 1,
         "limit": 268435456,
         "overBytes": 0,
         "pools": [
           {
-            "allocatedBytes": 83938816,
-            "capacity": 240,
+            "allocatedBytes": 82539840,
+            "capacity": 236,
             "capacityLimited": false,
-            "fallbackBytes": 15360,
+            "fallbackBytes": 15104,
             "flatSlots": 2,
             "h": 512,
             "key": "albedo:512x512",
-            "layers": 224,
+            "layers": 234,
             "levels": 10,
-            "requestedCapacity": 240,
+            "requestedCapacity": 236,
             "source": {
               "h": 1024,
               "key": "albedo:1024x1024",
@@ -2461,7 +2463,7 @@
               "w": 1024
             },
             "table": true,
-            "tableBytes": 30976,
+            "tableBytes": 30464,
             "target": {
               "block": [
                 4,
@@ -2474,7 +2476,7 @@
               "name": "BC7",
               "transcoder": 7
             },
-            "textureBytes": 83892480,
+            "textureBytes": 82494272,
             "w": 512,
             "worstCountView": "street_extra_3"
           },
@@ -2514,16 +2516,16 @@
             "worstCountView": "pano_085_h180"
           },
           {
-            "allocatedBytes": 32176704,
-            "capacity": 92,
+            "allocatedBytes": 34974656,
+            "capacity": 100,
             "capacityLimited": false,
-            "fallbackBytes": 5888,
+            "fallbackBytes": 6400,
             "flatSlots": 2,
             "h": 512,
             "key": "albedoA:512x512",
-            "layers": 85,
+            "layers": 100,
             "levels": 10,
-            "requestedCapacity": 92,
+            "requestedCapacity": 100,
             "source": {
               "h": 1024,
               "key": "albedoA:1024x1024",
@@ -2531,7 +2533,7 @@
               "w": 1024
             },
             "table": true,
-            "tableBytes": 12032,
+            "tableBytes": 13056,
             "target": {
               "block": [
                 4,
@@ -2544,21 +2546,21 @@
               "name": "BC7",
               "transcoder": 7
             },
-            "textureBytes": 32158784,
+            "textureBytes": 34955200,
             "w": 512,
-            "worstCountView": "street_extra_3"
+            "worstCountView": "street_extra_4"
           },
           {
-            "allocatedBytes": 3938880,
-            "capacity": 20,
+            "allocatedBytes": 3151104,
+            "capacity": 16,
             "capacityLimited": false,
-            "fallbackBytes": 1280,
+            "fallbackBytes": 1024,
             "flatSlots": 0,
             "h": 512,
             "key": "decal:albedo:288x512",
             "layers": 16,
             "levels": 10,
-            "requestedCapacity": 20,
+            "requestedCapacity": 16,
             "source": {
               "h": 1024,
               "key": "decal:albedo:576x1024",
@@ -2566,7 +2568,7 @@
               "w": 576
             },
             "table": true,
-            "tableBytes": 2560,
+            "tableBytes": 2048,
             "target": {
               "block": [
                 4,
@@ -2579,7 +2581,7 @@
               "name": "BC7",
               "transcoder": 7
             },
-            "textureBytes": 3935040,
+            "textureBytes": 3148032,
             "w": 288,
             "worstCountView": "pano_001_h270"
           },
@@ -2591,7 +2593,7 @@
             "flatSlots": 0,
             "h": 512,
             "key": "decal:albedoA:512x512",
-            "layers": 38,
+            "layers": 44,
             "levels": 10,
             "requestedCapacity": 44,
             "source": {
@@ -2616,7 +2618,7 @@
             },
             "textureBytes": 15380288,
             "w": 512,
-            "worstCountView": "pano_055_h000"
+            "worstCountView": "street_extra_4"
           },
           {
             "allocatedBytes": 2363328,
@@ -2724,16 +2726,16 @@
             "worstCountView": "pano_001_h270"
           },
           {
-            "allocatedBytes": 1749440,
-            "capacity": 20,
+            "allocatedBytes": 1399552,
+            "capacity": 16,
             "capacityLimited": false,
-            "fallbackBytes": 1280,
+            "fallbackBytes": 1024,
             "flatSlots": 0,
             "h": 256,
             "key": "mask:256x256",
             "layers": 15,
             "levels": 9,
-            "requestedCapacity": 20,
+            "requestedCapacity": 16,
             "source": {
               "h": 512,
               "key": "mask:512x512",
@@ -2754,21 +2756,21 @@
               "name": "BC7",
               "transcoder": 7
             },
-            "textureBytes": 1748160,
+            "textureBytes": 1398528,
             "w": 256,
             "worstCountView": "pano_001_h270"
           },
           {
-            "allocatedBytes": 83907840,
-            "capacity": 240,
+            "allocatedBytes": 82509376,
+            "capacity": 236,
             "capacityLimited": false,
-            "fallbackBytes": 15360,
+            "fallbackBytes": 15104,
             "flatSlots": 0,
             "h": 512,
             "key": "nrao:albedo:512x512",
-            "layers": 224,
+            "layers": 234,
             "levels": 10,
-            "requestedCapacity": 240,
+            "requestedCapacity": 236,
             "source": {
               "h": 1024,
               "key": "nrao:albedo:1024x1024",
@@ -2789,7 +2791,7 @@
               "name": "BC7",
               "transcoder": 7
             },
-            "textureBytes": 83892480,
+            "textureBytes": 82494272,
             "w": 512,
             "worstCountView": "street_extra_3"
           },
@@ -2829,16 +2831,16 @@
             "worstCountView": "pano_085_h180"
           },
           {
-            "allocatedBytes": 32164672,
-            "capacity": 92,
+            "allocatedBytes": 34961600,
+            "capacity": 100,
             "capacityLimited": false,
-            "fallbackBytes": 5888,
+            "fallbackBytes": 6400,
             "flatSlots": 0,
             "h": 512,
             "key": "nrao:albedoA:512x512",
-            "layers": 85,
+            "layers": 100,
             "levels": 10,
-            "requestedCapacity": 92,
+            "requestedCapacity": 100,
             "source": {
               "h": 1024,
               "key": "nrao:albedoA:1024x1024",
@@ -2859,9 +2861,9 @@
               "name": "BC7",
               "transcoder": 7
             },
-            "textureBytes": 32158784,
+            "textureBytes": 34955200,
             "w": 512,
-            "worstCountView": "street_extra_3"
+            "worstCountView": "street_extra_4"
           }
         ],
         "programs": {
@@ -2872,53 +2874,26 @@
         "radiusM": 70,
         "whatWouldFit": [],
         "worst": {
-          "buildings": 78,
+          "buildings": 77,
           "families": [
             "civic",
             "collective_old",
-            "f12_roadside",
             "fr_shop",
             "fr_villa",
+            "market",
             "port_warehouse",
             "tube_90s",
             "tube_new",
             "tube_old"
           ],
-          "id": "street_extra_3",
-          "materials": 417,
+          "id": "street_extra_4",
+          "materials": 442,
           "pools": [
-            {
-              "flatSlots": 2,
-              "h": 512,
-              "key": "albedo:512x512",
-              "layers": 224,
-              "levels": 10,
-              "source": {
-                "h": 1024,
-                "key": "albedo:1024x1024",
-                "levels": 11,
-                "w": 1024
-              },
-              "table": true,
-              "target": {
-                "block": [
-                  4,
-                  4,
-                  16
-                ],
-                "bpp": 8,
-                "fallback": false,
-                "format": 36492,
-                "name": "BC7",
-                "transcoder": 7
-              },
-              "w": 512
-            },
             {
               "flatSlots": 2,
               "h": 288,
               "key": "albedo:512x288",
-              "layers": 17,
+              "layers": 12,
               "levels": 10,
               "source": {
                 "h": 576,
@@ -2944,8 +2919,35 @@
             {
               "flatSlots": 2,
               "h": 512,
+              "key": "albedo:512x512",
+              "layers": 233,
+              "levels": 10,
+              "source": {
+                "h": 1024,
+                "key": "albedo:1024x1024",
+                "levels": 11,
+                "w": 1024
+              },
+              "table": true,
+              "target": {
+                "block": [
+                  4,
+                  4,
+                  16
+                ],
+                "bpp": 8,
+                "fallback": false,
+                "format": 36492,
+                "name": "BC7",
+                "transcoder": 7
+              },
+              "w": 512
+            },
+            {
+              "flatSlots": 2,
+              "h": 512,
               "key": "albedoA:512x512",
-              "layers": 85,
+              "layers": 100,
               "levels": 10,
               "source": {
                 "h": 1024,
@@ -2998,14 +3000,14 @@
             {
               "flatSlots": 0,
               "h": 512,
-              "key": "decal:albedoA:512x512",
-              "layers": 38,
+              "key": "decal:albedoA:288x512",
+              "layers": 10,
               "levels": 10,
               "source": {
                 "h": 1024,
-                "key": "decal:albedoA:1024x1024",
+                "key": "decal:albedoA:576x1024",
                 "levels": 11,
-                "w": 1024
+                "w": 576
               },
               "table": true,
               "target": {
@@ -3020,7 +3022,7 @@
                 "name": "BC7",
                 "transcoder": 7
               },
-              "w": 512
+              "w": 288
             },
             {
               "flatSlots": 0,
@@ -3052,14 +3054,14 @@
             {
               "flatSlots": 0,
               "h": 512,
-              "key": "decal:albedoA:288x512",
-              "layers": 10,
+              "key": "decal:albedoA:512x512",
+              "layers": 44,
               "levels": 10,
               "source": {
                 "h": 1024,
-                "key": "decal:albedoA:576x1024",
+                "key": "decal:albedoA:1024x1024",
                 "levels": 11,
-                "w": 576
+                "w": 1024
               },
               "table": true,
               "target": {
@@ -3074,7 +3076,7 @@
                 "name": "BC7",
                 "transcoder": 7
               },
-              "w": 288
+              "w": 512
             },
             {
               "flatSlots": 0,
@@ -3132,36 +3134,9 @@
             },
             {
               "flatSlots": 0,
-              "h": 512,
-              "key": "nrao:albedo:512x512",
-              "layers": 224,
-              "levels": 10,
-              "source": {
-                "h": 1024,
-                "key": "nrao:albedo:1024x1024",
-                "levels": 11,
-                "w": 1024
-              },
-              "table": false,
-              "target": {
-                "block": [
-                  4,
-                  4,
-                  16
-                ],
-                "bpp": 8,
-                "fallback": false,
-                "format": 36492,
-                "name": "BC7",
-                "transcoder": 7
-              },
-              "w": 512
-            },
-            {
-              "flatSlots": 0,
               "h": 288,
               "key": "nrao:albedo:512x288",
-              "layers": 17,
+              "layers": 12,
               "levels": 10,
               "source": {
                 "h": 576,
@@ -3187,8 +3162,35 @@
             {
               "flatSlots": 0,
               "h": 512,
+              "key": "nrao:albedo:512x512",
+              "layers": 233,
+              "levels": 10,
+              "source": {
+                "h": 1024,
+                "key": "nrao:albedo:1024x1024",
+                "levels": 11,
+                "w": 1024
+              },
+              "table": false,
+              "target": {
+                "block": [
+                  4,
+                  4,
+                  16
+                ],
+                "bpp": 8,
+                "fallback": false,
+                "format": 36492,
+                "name": "BC7",
+                "transcoder": 7
+              },
+              "w": 512
+            },
+            {
+              "flatSlots": 0,
+              "h": 512,
               "key": "nrao:albedoA:512x512",
-              "layers": 85,
+              "layers": 100,
               "levels": 10,
               "source": {
                 "h": 1024,
@@ -3212,13 +3214,13 @@
               "w": 512
             }
           ],
-          "usedBytes": 244488464,
-          "x": 206.4,
-          "z": -407.9
+          "usedBytes": 261396752,
+          "x": -61.2,
+          "z": -769.3
         }
       },
       "phone": {
-        "allocatedBytes": 242949856,
+        "allocatedBytes": 259735008,
         "capacityLimited": false,
         "caps": {
           "astc": true,
@@ -3270,9 +3272,9 @@
             "flatSlots": 2,
             "h": 512,
             "key": "albedo:512x512",
-            "layers": 224,
+            "layers": 234,
             "levels": 10,
-            "requestedCapacity": 280,
+            "requestedCapacity": 296,
             "source": {
               "h": 1024,
               "key": "albedo:1024x1024",
@@ -3333,16 +3335,16 @@
             "worstCountView": "pano_085_h180"
           },
           {
-            "allocatedBytes": 37772608,
-            "capacity": 108,
+            "allocatedBytes": 44767488,
+            "capacity": 128,
             "capacityLimited": false,
-            "fallbackBytes": 6912,
+            "fallbackBytes": 8192,
             "flatSlots": 2,
             "h": 512,
             "key": "albedoA:512x512",
-            "layers": 85,
+            "layers": 100,
             "levels": 10,
-            "requestedCapacity": 108,
+            "requestedCapacity": 128,
             "source": {
               "h": 1024,
               "key": "albedoA:1024x1024",
@@ -3350,7 +3352,7 @@
               "w": 1024
             },
             "table": true,
-            "tableBytes": 14080,
+            "tableBytes": 16640,
             "target": {
               "block": [
                 4,
@@ -3363,9 +3365,9 @@
               "name": "ETC2_RGBA",
               "transcoder": 1
             },
-            "textureBytes": 37751616,
+            "textureBytes": 44742656,
             "w": 512,
-            "worstCountView": "street_extra_3"
+            "worstCountView": "street_extra_4"
           },
           {
             "allocatedBytes": 1971360,
@@ -3403,16 +3405,16 @@
             "worstCountView": "pano_001_h270"
           },
           {
-            "allocatedBytes": 16787712,
-            "capacity": 48,
+            "allocatedBytes": 19585664,
+            "capacity": 56,
             "capacityLimited": false,
-            "fallbackBytes": 3072,
+            "fallbackBytes": 3584,
             "flatSlots": 0,
             "h": 512,
             "key": "decal:albedoA:512x512",
-            "layers": 38,
+            "layers": 44,
             "levels": 10,
-            "requestedCapacity": 48,
+            "requestedCapacity": 56,
             "source": {
               "h": 1024,
               "key": "decal:albedoA:1024x1024",
@@ -3420,7 +3422,7 @@
               "w": 1024
             },
             "table": true,
-            "tableBytes": 6144,
+            "tableBytes": 7168,
             "target": {
               "block": [
                 4,
@@ -3433,9 +3435,9 @@
               "name": "ETC2_RGBA",
               "transcoder": 1
             },
-            "textureBytes": 16778496,
+            "textureBytes": 19574912,
             "w": 512,
-            "worstCountView": "pano_055_h000"
+            "worstCountView": "street_extra_4"
           },
           {
             "allocatedBytes": 3151104,
@@ -3585,9 +3587,9 @@
             "flatSlots": 0,
             "h": 512,
             "key": "nrao:albedo:512x512",
-            "layers": 224,
+            "layers": 234,
             "levels": 10,
-            "requestedCapacity": 280,
+            "requestedCapacity": 296,
             "source": {
               "h": 1024,
               "key": "nrao:albedo:1024x1024",
@@ -3648,16 +3650,16 @@
             "worstCountView": "pano_085_h180"
           },
           {
-            "allocatedBytes": 37758528,
-            "capacity": 108,
+            "allocatedBytes": 44750848,
+            "capacity": 128,
             "capacityLimited": false,
-            "fallbackBytes": 6912,
+            "fallbackBytes": 8192,
             "flatSlots": 0,
             "h": 512,
             "key": "nrao:albedoA:512x512",
-            "layers": 85,
+            "layers": 100,
             "levels": 10,
-            "requestedCapacity": 108,
+            "requestedCapacity": 128,
             "source": {
               "h": 1024,
               "key": "nrao:albedoA:1024x1024",
@@ -3678,9 +3680,9 @@
               "name": "ASTC_4x4",
               "transcoder": 10
             },
-            "textureBytes": 37751616,
+            "textureBytes": 44742656,
             "w": 512,
-            "worstCountView": "street_extra_3"
+            "worstCountView": "street_extra_4"
           }
         ],
         "programs": {
@@ -3691,53 +3693,26 @@
         "radiusM": 70,
         "whatWouldFit": [],
         "worst": {
-          "buildings": 78,
+          "buildings": 77,
           "families": [
             "civic",
             "collective_old",
-            "f12_roadside",
             "fr_shop",
             "fr_villa",
+            "market",
             "port_warehouse",
             "tube_90s",
             "tube_new",
             "tube_old"
           ],
-          "id": "street_extra_3",
-          "materials": 417,
+          "id": "street_extra_4",
+          "materials": 442,
           "pools": [
-            {
-              "flatSlots": 2,
-              "h": 512,
-              "key": "albedo:512x512",
-              "layers": 224,
-              "levels": 10,
-              "source": {
-                "h": 1024,
-                "key": "albedo:1024x1024",
-                "levels": 11,
-                "w": 1024
-              },
-              "table": true,
-              "target": {
-                "block": [
-                  4,
-                  4,
-                  8
-                ],
-                "bpp": 4,
-                "fallback": false,
-                "format": 37492,
-                "name": "ETC2_RGB",
-                "transcoder": 0
-              },
-              "w": 512
-            },
             {
               "flatSlots": 2,
               "h": 288,
               "key": "albedo:512x288",
-              "layers": 17,
+              "layers": 12,
               "levels": 10,
               "source": {
                 "h": 576,
@@ -3763,8 +3738,35 @@
             {
               "flatSlots": 2,
               "h": 512,
+              "key": "albedo:512x512",
+              "layers": 233,
+              "levels": 10,
+              "source": {
+                "h": 1024,
+                "key": "albedo:1024x1024",
+                "levels": 11,
+                "w": 1024
+              },
+              "table": true,
+              "target": {
+                "block": [
+                  4,
+                  4,
+                  8
+                ],
+                "bpp": 4,
+                "fallback": false,
+                "format": 37492,
+                "name": "ETC2_RGB",
+                "transcoder": 0
+              },
+              "w": 512
+            },
+            {
+              "flatSlots": 2,
+              "h": 512,
               "key": "albedoA:512x512",
-              "layers": 85,
+              "layers": 100,
               "levels": 10,
               "source": {
                 "h": 1024,
@@ -3817,14 +3819,14 @@
             {
               "flatSlots": 0,
               "h": 512,
-              "key": "decal:albedoA:512x512",
-              "layers": 38,
+              "key": "decal:albedoA:288x512",
+              "layers": 10,
               "levels": 10,
               "source": {
                 "h": 1024,
-                "key": "decal:albedoA:1024x1024",
+                "key": "decal:albedoA:576x1024",
                 "levels": 11,
-                "w": 1024
+                "w": 576
               },
               "table": true,
               "target": {
@@ -3839,7 +3841,7 @@
                 "name": "ETC2_RGBA",
                 "transcoder": 1
               },
-              "w": 512
+              "w": 288
             },
             {
               "flatSlots": 0,
@@ -3871,14 +3873,14 @@
             {
               "flatSlots": 0,
               "h": 512,
-              "key": "decal:albedoA:288x512",
-              "layers": 10,
+              "key": "decal:albedoA:512x512",
+              "layers": 44,
               "levels": 10,
               "source": {
                 "h": 1024,
-                "key": "decal:albedoA:576x1024",
+                "key": "decal:albedoA:1024x1024",
                 "levels": 11,
-                "w": 576
+                "w": 1024
               },
               "table": true,
               "target": {
@@ -3893,7 +3895,7 @@
                 "name": "ETC2_RGBA",
                 "transcoder": 1
               },
-              "w": 288
+              "w": 512
             },
             {
               "flatSlots": 0,
@@ -3951,36 +3953,9 @@
             },
             {
               "flatSlots": 0,
-              "h": 512,
-              "key": "nrao:albedo:512x512",
-              "layers": 224,
-              "levels": 10,
-              "source": {
-                "h": 1024,
-                "key": "nrao:albedo:1024x1024",
-                "levels": 11,
-                "w": 1024
-              },
-              "table": false,
-              "target": {
-                "block": [
-                  4,
-                  4,
-                  16
-                ],
-                "bpp": 8,
-                "fallback": false,
-                "format": 37808,
-                "name": "ASTC_4x4",
-                "transcoder": 10
-              },
-              "w": 512
-            },
-            {
-              "flatSlots": 0,
               "h": 288,
               "key": "nrao:albedo:512x288",
-              "layers": 17,
+              "layers": 12,
               "levels": 10,
               "source": {
                 "h": 576,
@@ -4006,8 +3981,35 @@
             {
               "flatSlots": 0,
               "h": 512,
+              "key": "nrao:albedo:512x512",
+              "layers": 233,
+              "levels": 10,
+              "source": {
+                "h": 1024,
+                "key": "nrao:albedo:1024x1024",
+                "levels": 11,
+                "w": 1024
+              },
+              "table": false,
+              "target": {
+                "block": [
+                  4,
+                  4,
+                  16
+                ],
+                "bpp": 8,
+                "fallback": false,
+                "format": 37808,
+                "name": "ASTC_4x4",
+                "transcoder": 10
+              },
+              "w": 512
+            },
+            {
+              "flatSlots": 0,
+              "h": 512,
               "key": "nrao:albedoA:512x512",
-              "layers": 85,
+              "layers": 100,
               "levels": 10,
               "source": {
                 "h": 1024,
@@ -4031,9 +4033,9 @@
               "w": 512
             }
           ],
-          "usedBytes": 201387376,
-          "x": 206.4,
-          "z": -407.9
+          "usedBytes": 217214560,
+          "x": -61.2,
+          "z": -769.3
         }
       }
     },
@@ -4740,35 +4742,8 @@
             "tube_old"
           ],
           "id": "high_1",
-          "materials": 338,
+          "materials": 358,
           "pools": [
-            {
-              "flatSlots": 2,
-              "h": 512,
-              "key": "albedo:512x512",
-              "layers": 42,
-              "levels": 10,
-              "source": {
-                "h": 1024,
-                "key": "albedo:1024x1024",
-                "levels": 11,
-                "w": 1024
-              },
-              "table": true,
-              "target": {
-                "block": [
-                  4,
-                  4,
-                  16
-                ],
-                "bpp": 8,
-                "fallback": false,
-                "format": 36492,
-                "name": "BC7",
-                "transcoder": 7
-              },
-              "w": 512
-            },
             {
               "flatSlots": 2,
               "h": 144,
@@ -4800,11 +4775,65 @@
               "flatSlots": 2,
               "h": 256,
               "key": "albedo:256x256",
-              "layers": 141,
+              "layers": 151,
               "levels": 9,
               "source": {
                 "h": 512,
                 "key": "albedo:512x512",
+                "levels": 10,
+                "w": 512
+              },
+              "table": true,
+              "target": {
+                "block": [
+                  4,
+                  4,
+                  16
+                ],
+                "bpp": 8,
+                "fallback": false,
+                "format": 36492,
+                "name": "BC7",
+                "transcoder": 7
+              },
+              "w": 256
+            },
+            {
+              "flatSlots": 2,
+              "h": 512,
+              "key": "albedo:512x512",
+              "layers": 42,
+              "levels": 10,
+              "source": {
+                "h": 1024,
+                "key": "albedo:1024x1024",
+                "levels": 11,
+                "w": 1024
+              },
+              "table": true,
+              "target": {
+                "block": [
+                  4,
+                  4,
+                  16
+                ],
+                "bpp": 8,
+                "fallback": false,
+                "format": 36492,
+                "name": "BC7",
+                "transcoder": 7
+              },
+              "w": 512
+            },
+            {
+              "flatSlots": 2,
+              "h": 256,
+              "key": "albedoA:256x256",
+              "layers": 60,
+              "levels": 9,
+              "source": {
+                "h": 512,
+                "key": "albedoA:512x512",
                 "levels": 10,
                 "w": 512
               },
@@ -4849,33 +4878,6 @@
                 "transcoder": 7
               },
               "w": 512
-            },
-            {
-              "flatSlots": 2,
-              "h": 256,
-              "key": "albedoA:256x256",
-              "layers": 53,
-              "levels": 9,
-              "source": {
-                "h": 512,
-                "key": "albedoA:512x512",
-                "levels": 10,
-                "w": 512
-              },
-              "table": true,
-              "target": {
-                "block": [
-                  4,
-                  4,
-                  16
-                ],
-                "bpp": 8,
-                "fallback": false,
-                "format": 36492,
-                "name": "BC7",
-                "transcoder": 7
-              },
-              "w": 256
             },
             {
               "flatSlots": 0,
@@ -4962,7 +4964,7 @@
               "flatSlots": 0,
               "h": 256,
               "key": "decal:albedoA:256x256",
-              "layers": 33,
+              "layers": 36,
               "levels": 9,
               "source": {
                 "h": 512,
@@ -4984,33 +4986,6 @@
                 "transcoder": 7
               },
               "w": 256
-            },
-            {
-              "flatSlots": 0,
-              "h": 72,
-              "key": "mask:128x72",
-              "layers": 2,
-              "levels": 8,
-              "source": {
-                "h": 144,
-                "key": "mask:256x144",
-                "levels": 9,
-                "w": 256
-              },
-              "table": false,
-              "target": {
-                "block": [
-                  4,
-                  4,
-                  16
-                ],
-                "bpp": 8,
-                "fallback": false,
-                "format": 36492,
-                "name": "BC7",
-                "transcoder": 7
-              },
-              "w": 128
             },
             {
               "flatSlots": 0,
@@ -5041,15 +5016,15 @@
             },
             {
               "flatSlots": 0,
-              "h": 512,
-              "key": "nrao:albedo:512x512",
-              "layers": 42,
-              "levels": 10,
+              "h": 72,
+              "key": "mask:128x72",
+              "layers": 2,
+              "levels": 8,
               "source": {
-                "h": 1024,
-                "key": "nrao:albedo:1024x1024",
-                "levels": 11,
-                "w": 1024
+                "h": 144,
+                "key": "mask:256x144",
+                "levels": 9,
+                "w": 256
               },
               "table": false,
               "target": {
@@ -5064,7 +5039,7 @@
                 "name": "BC7",
                 "transcoder": 7
               },
-              "w": 512
+              "w": 128
             },
             {
               "flatSlots": 0,
@@ -5097,11 +5072,65 @@
               "flatSlots": 0,
               "h": 256,
               "key": "nrao:albedo:256x256",
-              "layers": 141,
+              "layers": 151,
               "levels": 9,
               "source": {
                 "h": 512,
                 "key": "nrao:albedo:512x512",
+                "levels": 10,
+                "w": 512
+              },
+              "table": false,
+              "target": {
+                "block": [
+                  4,
+                  4,
+                  16
+                ],
+                "bpp": 8,
+                "fallback": false,
+                "format": 36492,
+                "name": "BC7",
+                "transcoder": 7
+              },
+              "w": 256
+            },
+            {
+              "flatSlots": 0,
+              "h": 512,
+              "key": "nrao:albedo:512x512",
+              "layers": 42,
+              "levels": 10,
+              "source": {
+                "h": 1024,
+                "key": "nrao:albedo:1024x1024",
+                "levels": 11,
+                "w": 1024
+              },
+              "table": false,
+              "target": {
+                "block": [
+                  4,
+                  4,
+                  16
+                ],
+                "bpp": 8,
+                "fallback": false,
+                "format": 36492,
+                "name": "BC7",
+                "transcoder": 7
+              },
+              "w": 512
+            },
+            {
+              "flatSlots": 0,
+              "h": 256,
+              "key": "nrao:albedoA:256x256",
+              "layers": 60,
+              "levels": 9,
+              "source": {
+                "h": 512,
+                "key": "nrao:albedoA:512x512",
                 "levels": 10,
                 "w": 512
               },
@@ -5146,36 +5175,9 @@
                 "transcoder": 7
               },
               "w": 512
-            },
-            {
-              "flatSlots": 0,
-              "h": 256,
-              "key": "nrao:albedoA:256x256",
-              "layers": 53,
-              "levels": 9,
-              "source": {
-                "h": 512,
-                "key": "nrao:albedoA:512x512",
-                "levels": 10,
-                "w": 512
-              },
-              "table": false,
-              "target": {
-                "block": [
-                  4,
-                  4,
-                  16
-                ],
-                "bpp": 8,
-                "fallback": false,
-                "format": 36492,
-                "name": "BC7",
-                "transcoder": 7
-              },
-              "w": 256
             }
           ],
-          "usedBytes": 72268256,
+          "usedBytes": 75502352,
           "x": 0,
           "z": -400
         }
@@ -5882,35 +5884,8 @@
             "tube_old"
           ],
           "id": "high_1",
-          "materials": 338,
+          "materials": 358,
           "pools": [
-            {
-              "flatSlots": 2,
-              "h": 512,
-              "key": "albedo:512x512",
-              "layers": 42,
-              "levels": 10,
-              "source": {
-                "h": 1024,
-                "key": "albedo:1024x1024",
-                "levels": 11,
-                "w": 1024
-              },
-              "table": true,
-              "target": {
-                "block": [
-                  4,
-                  4,
-                  8
-                ],
-                "bpp": 4,
-                "fallback": false,
-                "format": 37492,
-                "name": "ETC2_RGB",
-                "transcoder": 0
-              },
-              "w": 512
-            },
             {
               "flatSlots": 2,
               "h": 144,
@@ -5942,7 +5917,7 @@
               "flatSlots": 2,
               "h": 256,
               "key": "albedo:256x256",
-              "layers": 141,
+              "layers": 151,
               "levels": 9,
               "source": {
                 "h": 512,
@@ -5962,6 +5937,60 @@
                 "format": 37492,
                 "name": "ETC2_RGB",
                 "transcoder": 0
+              },
+              "w": 256
+            },
+            {
+              "flatSlots": 2,
+              "h": 512,
+              "key": "albedo:512x512",
+              "layers": 42,
+              "levels": 10,
+              "source": {
+                "h": 1024,
+                "key": "albedo:1024x1024",
+                "levels": 11,
+                "w": 1024
+              },
+              "table": true,
+              "target": {
+                "block": [
+                  4,
+                  4,
+                  8
+                ],
+                "bpp": 4,
+                "fallback": false,
+                "format": 37492,
+                "name": "ETC2_RGB",
+                "transcoder": 0
+              },
+              "w": 512
+            },
+            {
+              "flatSlots": 2,
+              "h": 256,
+              "key": "albedoA:256x256",
+              "layers": 60,
+              "levels": 9,
+              "source": {
+                "h": 512,
+                "key": "albedoA:512x512",
+                "levels": 10,
+                "w": 512
+              },
+              "table": true,
+              "target": {
+                "block": [
+                  4,
+                  4,
+                  16
+                ],
+                "bpp": 8,
+                "fallback": false,
+                "format": 37496,
+                "name": "ETC2_RGBA",
+                "transcoder": 1
               },
               "w": 256
             },
@@ -5991,33 +6020,6 @@
                 "transcoder": 1
               },
               "w": 512
-            },
-            {
-              "flatSlots": 2,
-              "h": 256,
-              "key": "albedoA:256x256",
-              "layers": 53,
-              "levels": 9,
-              "source": {
-                "h": 512,
-                "key": "albedoA:512x512",
-                "levels": 10,
-                "w": 512
-              },
-              "table": true,
-              "target": {
-                "block": [
-                  4,
-                  4,
-                  16
-                ],
-                "bpp": 8,
-                "fallback": false,
-                "format": 37496,
-                "name": "ETC2_RGBA",
-                "transcoder": 1
-              },
-              "w": 256
             },
             {
               "flatSlots": 0,
@@ -6104,7 +6106,7 @@
               "flatSlots": 0,
               "h": 256,
               "key": "decal:albedoA:256x256",
-              "layers": 33,
+              "layers": 36,
               "levels": 9,
               "source": {
                 "h": 512,
@@ -6126,33 +6128,6 @@
                 "transcoder": 1
               },
               "w": 256
-            },
-            {
-              "flatSlots": 0,
-              "h": 72,
-              "key": "mask:128x72",
-              "layers": 2,
-              "levels": 8,
-              "source": {
-                "h": 144,
-                "key": "mask:256x144",
-                "levels": 9,
-                "w": 256
-              },
-              "table": false,
-              "target": {
-                "block": [
-                  4,
-                  4,
-                  8
-                ],
-                "bpp": 4,
-                "fallback": false,
-                "format": 37492,
-                "name": "ETC2_RGB",
-                "transcoder": 0
-              },
-              "w": 128
             },
             {
               "flatSlots": 0,
@@ -6183,30 +6158,30 @@
             },
             {
               "flatSlots": 0,
-              "h": 512,
-              "key": "nrao:albedo:512x512",
-              "layers": 42,
-              "levels": 10,
+              "h": 72,
+              "key": "mask:128x72",
+              "layers": 2,
+              "levels": 8,
               "source": {
-                "h": 1024,
-                "key": "nrao:albedo:1024x1024",
-                "levels": 11,
-                "w": 1024
+                "h": 144,
+                "key": "mask:256x144",
+                "levels": 9,
+                "w": 256
               },
               "table": false,
               "target": {
                 "block": [
                   4,
                   4,
-                  16
+                  8
                 ],
-                "bpp": 8,
+                "bpp": 4,
                 "fallback": false,
-                "format": 37808,
-                "name": "ASTC_4x4",
-                "transcoder": 10
+                "format": 37492,
+                "name": "ETC2_RGB",
+                "transcoder": 0
               },
-              "w": 512
+              "w": 128
             },
             {
               "flatSlots": 0,
@@ -6239,11 +6214,65 @@
               "flatSlots": 0,
               "h": 256,
               "key": "nrao:albedo:256x256",
-              "layers": 141,
+              "layers": 151,
               "levels": 9,
               "source": {
                 "h": 512,
                 "key": "nrao:albedo:512x512",
+                "levels": 10,
+                "w": 512
+              },
+              "table": false,
+              "target": {
+                "block": [
+                  4,
+                  4,
+                  16
+                ],
+                "bpp": 8,
+                "fallback": false,
+                "format": 37808,
+                "name": "ASTC_4x4",
+                "transcoder": 10
+              },
+              "w": 256
+            },
+            {
+              "flatSlots": 0,
+              "h": 512,
+              "key": "nrao:albedo:512x512",
+              "layers": 42,
+              "levels": 10,
+              "source": {
+                "h": 1024,
+                "key": "nrao:albedo:1024x1024",
+                "levels": 11,
+                "w": 1024
+              },
+              "table": false,
+              "target": {
+                "block": [
+                  4,
+                  4,
+                  16
+                ],
+                "bpp": 8,
+                "fallback": false,
+                "format": 37808,
+                "name": "ASTC_4x4",
+                "transcoder": 10
+              },
+              "w": 512
+            },
+            {
+              "flatSlots": 0,
+              "h": 256,
+              "key": "nrao:albedoA:256x256",
+              "layers": 60,
+              "levels": 9,
+              "source": {
+                "h": 512,
+                "key": "nrao:albedoA:512x512",
                 "levels": 10,
                 "w": 512
               },
@@ -6288,36 +6317,9 @@
                 "transcoder": 10
               },
               "w": 512
-            },
-            {
-              "flatSlots": 0,
-              "h": 256,
-              "key": "nrao:albedoA:256x256",
-              "layers": 53,
-              "levels": 9,
-              "source": {
-                "h": 512,
-                "key": "nrao:albedoA:512x512",
-                "levels": 10,
-                "w": 512
-              },
-              "table": false,
-              "target": {
-                "block": [
-                  4,
-                  4,
-                  16
-                ],
-                "bpp": 8,
-                "fallback": false,
-                "format": 37808,
-                "name": "ASTC_4x4",
-                "transcoder": 10
-              },
-              "w": 256
             }
           ],
-          "usedBytes": 57898784,
+          "usedBytes": 60695840,
           "x": 0,
           "z": -400
         }
@@ -6325,7 +6327,7 @@
     },
     "T3": {
       "desktop": {
-        "allocatedBytes": 402037888,
+        "allocatedBytes": 401077760,
         "capacityLimited": false,
         "caps": {
           "bptc": true,
@@ -6373,7 +6375,7 @@
         },
         "extraMipSkip": 1,
         "fits": true,
-        "headroom": 1.0495049504950495,
+        "headroom": 1,
         "limit": 402653184,
         "overBytes": 0,
         "pools": [
@@ -6385,7 +6387,7 @@
             "flatSlots": 2,
             "h": 512,
             "key": "albedo:512x512",
-            "layers": 202,
+            "layers": 212,
             "levels": 10,
             "requestedCapacity": 212,
             "source": {
@@ -6413,16 +6415,16 @@
             "worstCountView": "street_extra_3"
           },
           {
-            "allocatedBytes": 3939136,
-            "capacity": 20,
+            "allocatedBytes": 3151360,
+            "capacity": 16,
             "capacityLimited": false,
-            "fallbackBytes": 1280,
+            "fallbackBytes": 1024,
             "flatSlots": 2,
             "h": 288,
             "key": "albedo:512x288",
             "layers": 16,
             "levels": 10,
-            "requestedCapacity": 20,
+            "requestedCapacity": 16,
             "source": {
               "h": 576,
               "key": "albedo:1024x576",
@@ -6430,7 +6432,7 @@
               "w": 1024
             },
             "table": true,
-            "tableBytes": 2816,
+            "tableBytes": 2304,
             "target": {
               "block": [
                 4,
@@ -6443,7 +6445,7 @@
               "name": "BC7",
               "transcoder": 7
             },
-            "textureBytes": 3935040,
+            "textureBytes": 3148032,
             "w": 512,
             "worstCountView": "pano_001_h270"
           },
@@ -6483,16 +6485,16 @@
             "worstCountView": "pano_001_h270"
           },
           {
-            "allocatedBytes": 67119616,
-            "capacity": 48,
+            "allocatedBytes": 61526336,
+            "capacity": 44,
             "capacityLimited": false,
-            "fallbackBytes": 3072,
+            "fallbackBytes": 2816,
             "flatSlots": 2,
             "h": 1024,
             "key": "albedo:1024x1024",
             "layers": 42,
             "levels": 11,
-            "requestedCapacity": 48,
+            "requestedCapacity": 44,
             "source": {
               "h": 2048,
               "key": "albedo:2048x2048",
@@ -6500,7 +6502,7 @@
               "w": 2048
             },
             "table": true,
-            "tableBytes": 6400,
+            "tableBytes": 5888,
             "target": {
               "block": [
                 4,
@@ -6513,21 +6515,21 @@
               "name": "BC7",
               "transcoder": 7
             },
-            "textureBytes": 67110144,
+            "textureBytes": 61517632,
             "w": 1024,
             "worstCountView": "pano_001_h270"
           },
           {
-            "allocatedBytes": 29378752,
-            "capacity": 84,
+            "allocatedBytes": 34974656,
+            "capacity": 100,
             "capacityLimited": false,
-            "fallbackBytes": 5376,
+            "fallbackBytes": 6400,
             "flatSlots": 2,
             "h": 512,
             "key": "albedoA:512x512",
-            "layers": 80,
+            "layers": 100,
             "levels": 10,
-            "requestedCapacity": 84,
+            "requestedCapacity": 100,
             "source": {
               "h": 1024,
               "key": "albedoA:1024x1024",
@@ -6535,7 +6537,7 @@
               "w": 1024
             },
             "table": true,
-            "tableBytes": 11008,
+            "tableBytes": 13056,
             "target": {
               "block": [
                 4,
@@ -6548,9 +6550,9 @@
               "name": "BC7",
               "transcoder": 7
             },
-            "textureBytes": 29362368,
+            "textureBytes": 34955200,
             "w": 512,
-            "worstCountView": "street_extra_3"
+            "worstCountView": "street_extra_4"
           },
           {
             "allocatedBytes": 11186816,
@@ -6588,16 +6590,16 @@
             "worstCountView": "pano_014_h180"
           },
           {
-            "allocatedBytes": 3938880,
-            "capacity": 20,
+            "allocatedBytes": 3151104,
+            "capacity": 16,
             "capacityLimited": false,
-            "fallbackBytes": 1280,
+            "fallbackBytes": 1024,
             "flatSlots": 0,
             "h": 512,
             "key": "decal:albedo:288x512",
             "layers": 16,
             "levels": 10,
-            "requestedCapacity": 20,
+            "requestedCapacity": 16,
             "source": {
               "h": 1024,
               "key": "decal:albedo:576x1024",
@@ -6605,7 +6607,7 @@
               "w": 576
             },
             "table": true,
-            "tableBytes": 2560,
+            "tableBytes": 2048,
             "target": {
               "block": [
                 4,
@@ -6618,21 +6620,21 @@
               "name": "BC7",
               "transcoder": 7
             },
-            "textureBytes": 3935040,
+            "textureBytes": 3148032,
             "w": 288,
             "worstCountView": "pano_001_h270"
           },
           {
-            "allocatedBytes": 13989760,
-            "capacity": 40,
+            "allocatedBytes": 15388736,
+            "capacity": 44,
             "capacityLimited": false,
-            "fallbackBytes": 2560,
+            "fallbackBytes": 2816,
             "flatSlots": 0,
             "h": 512,
             "key": "decal:albedoA:512x512",
-            "layers": 38,
+            "layers": 44,
             "levels": 10,
-            "requestedCapacity": 40,
+            "requestedCapacity": 44,
             "source": {
               "h": 1024,
               "key": "decal:albedoA:1024x1024",
@@ -6640,7 +6642,7 @@
               "w": 1024
             },
             "table": true,
-            "tableBytes": 5120,
+            "tableBytes": 5632,
             "target": {
               "block": [
                 4,
@@ -6653,9 +6655,9 @@
               "name": "BC7",
               "transcoder": 7
             },
-            "textureBytes": 13982080,
+            "textureBytes": 15380288,
             "w": 512,
-            "worstCountView": "pano_014_h180"
+            "worstCountView": "street_extra_4"
           },
           {
             "allocatedBytes": 2363328,
@@ -6805,7 +6807,7 @@
             "flatSlots": 0,
             "h": 512,
             "key": "nrao:albedo:512x512",
-            "layers": 202,
+            "layers": 212,
             "levels": 10,
             "requestedCapacity": 212,
             "source": {
@@ -6833,16 +6835,16 @@
             "worstCountView": "street_extra_3"
           },
           {
-            "allocatedBytes": 3936320,
-            "capacity": 20,
+            "allocatedBytes": 3149056,
+            "capacity": 16,
             "capacityLimited": false,
-            "fallbackBytes": 1280,
+            "fallbackBytes": 1024,
             "flatSlots": 0,
             "h": 288,
             "key": "nrao:albedo:512x288",
             "layers": 16,
             "levels": 10,
-            "requestedCapacity": 20,
+            "requestedCapacity": 16,
             "source": {
               "h": 576,
               "key": "nrao:albedo:1024x576",
@@ -6863,7 +6865,7 @@
               "name": "BC7",
               "transcoder": 7
             },
-            "textureBytes": 3935040,
+            "textureBytes": 3148032,
             "w": 512,
             "worstCountView": "pano_001_h270"
           },
@@ -6903,16 +6905,16 @@
             "worstCountView": "pano_001_h270"
           },
           {
-            "allocatedBytes": 67113216,
-            "capacity": 48,
+            "allocatedBytes": 61520448,
+            "capacity": 44,
             "capacityLimited": false,
-            "fallbackBytes": 3072,
+            "fallbackBytes": 2816,
             "flatSlots": 0,
             "h": 1024,
             "key": "nrao:albedo:1024x1024",
             "layers": 42,
             "levels": 11,
-            "requestedCapacity": 48,
+            "requestedCapacity": 44,
             "source": {
               "h": 2048,
               "key": "nrao:albedo:2048x2048",
@@ -6933,21 +6935,21 @@
               "name": "BC7",
               "transcoder": 7
             },
-            "textureBytes": 67110144,
+            "textureBytes": 61517632,
             "w": 1024,
             "worstCountView": "pano_001_h270"
           },
           {
-            "allocatedBytes": 29367744,
-            "capacity": 84,
+            "allocatedBytes": 34961600,
+            "capacity": 100,
             "capacityLimited": false,
-            "fallbackBytes": 5376,
+            "fallbackBytes": 6400,
             "flatSlots": 0,
             "h": 512,
             "key": "nrao:albedoA:512x512",
-            "layers": 80,
+            "layers": 100,
             "levels": 10,
-            "requestedCapacity": 84,
+            "requestedCapacity": 100,
             "source": {
               "h": 1024,
               "key": "nrao:albedoA:1024x1024",
@@ -6968,9 +6970,9 @@
               "name": "BC7",
               "transcoder": 7
             },
-            "textureBytes": 29362368,
+            "textureBytes": 34955200,
             "w": 512,
-            "worstCountView": "street_extra_3"
+            "worstCountView": "street_extra_4"
           },
           {
             "allocatedBytes": 11185536,
@@ -7030,19 +7032,19 @@
             "tube_old"
           ],
           "id": "street_extra_3",
-          "materials": 439,
+          "materials": 459,
           "pools": [
             {
               "flatSlots": 2,
-              "h": 512,
-              "key": "albedo:512x512",
-              "layers": 202,
-              "levels": 10,
+              "h": 1024,
+              "key": "albedo:1024x1024",
+              "layers": 42,
+              "levels": 11,
               "source": {
-                "h": 1024,
-                "key": "albedo:1024x1024",
-                "levels": 11,
-                "w": 1024
+                "h": 2048,
+                "key": "albedo:2048x2048",
+                "levels": 12,
+                "w": 2048
               },
               "table": true,
               "target": {
@@ -7057,34 +7059,7 @@
                 "name": "BC7",
                 "transcoder": 7
               },
-              "w": 512
-            },
-            {
-              "flatSlots": 2,
-              "h": 288,
-              "key": "albedo:512x288",
-              "layers": 16,
-              "levels": 10,
-              "source": {
-                "h": 576,
-                "key": "albedo:1024x576",
-                "levels": 11,
-                "w": 1024
-              },
-              "table": true,
-              "target": {
-                "block": [
-                  4,
-                  4,
-                  16
-                ],
-                "bpp": 8,
-                "fallback": false,
-                "format": 36492,
-                "name": "BC7",
-                "transcoder": 7
-              },
-              "w": 512
+              "w": 1024
             },
             {
               "flatSlots": 2,
@@ -7115,15 +7090,15 @@
             },
             {
               "flatSlots": 2,
-              "h": 1024,
-              "key": "albedo:1024x1024",
-              "layers": 42,
-              "levels": 11,
+              "h": 288,
+              "key": "albedo:512x288",
+              "layers": 16,
+              "levels": 10,
               "source": {
-                "h": 2048,
-                "key": "albedo:2048x2048",
-                "levels": 12,
-                "w": 2048
+                "h": 576,
+                "key": "albedo:1024x576",
+                "levels": 11,
+                "w": 1024
               },
               "table": true,
               "target": {
@@ -7138,17 +7113,17 @@
                 "name": "BC7",
                 "transcoder": 7
               },
-              "w": 1024
+              "w": 512
             },
             {
               "flatSlots": 2,
               "h": 512,
-              "key": "albedoA:512x512",
-              "layers": 80,
+              "key": "albedo:512x512",
+              "layers": 212,
               "levels": 10,
               "source": {
                 "h": 1024,
-                "key": "albedoA:1024x1024",
+                "key": "albedo:1024x1024",
                 "levels": 11,
                 "w": 1024
               },
@@ -7195,6 +7170,33 @@
               "w": 1024
             },
             {
+              "flatSlots": 2,
+              "h": 512,
+              "key": "albedoA:512x512",
+              "layers": 87,
+              "levels": 10,
+              "source": {
+                "h": 1024,
+                "key": "albedoA:1024x1024",
+                "levels": 11,
+                "w": 1024
+              },
+              "table": true,
+              "target": {
+                "block": [
+                  4,
+                  4,
+                  16
+                ],
+                "bpp": 8,
+                "fallback": false,
+                "format": 36492,
+                "name": "BC7",
+                "transcoder": 7
+              },
+              "w": 512
+            },
+            {
               "flatSlots": 0,
               "h": 512,
               "key": "decal:albedo:288x512",
@@ -7224,14 +7226,14 @@
             {
               "flatSlots": 0,
               "h": 512,
-              "key": "decal:albedoA:512x512",
-              "layers": 38,
+              "key": "decal:albedoA:288x512",
+              "layers": 10,
               "levels": 10,
               "source": {
                 "h": 1024,
-                "key": "decal:albedoA:1024x1024",
+                "key": "decal:albedoA:576x1024",
                 "levels": 11,
-                "w": 1024
+                "w": 576
               },
               "table": true,
               "target": {
@@ -7246,7 +7248,7 @@
                 "name": "BC7",
                 "transcoder": 7
               },
-              "w": 512
+              "w": 288
             },
             {
               "flatSlots": 0,
@@ -7278,14 +7280,14 @@
             {
               "flatSlots": 0,
               "h": 512,
-              "key": "decal:albedoA:288x512",
-              "layers": 10,
+              "key": "decal:albedoA:512x512",
+              "layers": 41,
               "levels": 10,
               "source": {
                 "h": 1024,
-                "key": "decal:albedoA:576x1024",
+                "key": "decal:albedoA:1024x1024",
                 "levels": 11,
-                "w": 576
+                "w": 1024
               },
               "table": true,
               "target": {
@@ -7300,7 +7302,7 @@
                 "name": "BC7",
                 "transcoder": 7
               },
-              "w": 288
+              "w": 512
             },
             {
               "flatSlots": 0,
@@ -7358,15 +7360,15 @@
             },
             {
               "flatSlots": 0,
-              "h": 512,
-              "key": "nrao:albedo:512x512",
-              "layers": 202,
-              "levels": 10,
+              "h": 1024,
+              "key": "nrao:albedo:1024x1024",
+              "layers": 42,
+              "levels": 11,
               "source": {
-                "h": 1024,
-                "key": "nrao:albedo:1024x1024",
-                "levels": 11,
-                "w": 1024
+                "h": 2048,
+                "key": "nrao:albedo:2048x2048",
+                "levels": 12,
+                "w": 2048
               },
               "table": false,
               "target": {
@@ -7381,34 +7383,7 @@
                 "name": "BC7",
                 "transcoder": 7
               },
-              "w": 512
-            },
-            {
-              "flatSlots": 0,
-              "h": 288,
-              "key": "nrao:albedo:512x288",
-              "layers": 16,
-              "levels": 10,
-              "source": {
-                "h": 576,
-                "key": "nrao:albedo:1024x576",
-                "levels": 11,
-                "w": 1024
-              },
-              "table": false,
-              "target": {
-                "block": [
-                  4,
-                  4,
-                  16
-                ],
-                "bpp": 8,
-                "fallback": false,
-                "format": 36492,
-                "name": "BC7",
-                "transcoder": 7
-              },
-              "w": 512
+              "w": 1024
             },
             {
               "flatSlots": 0,
@@ -7439,15 +7414,15 @@
             },
             {
               "flatSlots": 0,
-              "h": 1024,
-              "key": "nrao:albedo:1024x1024",
-              "layers": 42,
-              "levels": 11,
+              "h": 288,
+              "key": "nrao:albedo:512x288",
+              "layers": 16,
+              "levels": 10,
               "source": {
-                "h": 2048,
-                "key": "nrao:albedo:2048x2048",
-                "levels": 12,
-                "w": 2048
+                "h": 576,
+                "key": "nrao:albedo:1024x576",
+                "levels": 11,
+                "w": 1024
               },
               "table": false,
               "target": {
@@ -7462,17 +7437,17 @@
                 "name": "BC7",
                 "transcoder": 7
               },
-              "w": 1024
+              "w": 512
             },
             {
               "flatSlots": 0,
               "h": 512,
-              "key": "nrao:albedoA:512x512",
-              "layers": 80,
+              "key": "nrao:albedo:512x512",
+              "layers": 212,
               "levels": 10,
               "source": {
                 "h": 1024,
-                "key": "nrao:albedoA:1024x1024",
+                "key": "nrao:albedo:1024x1024",
                 "levels": 11,
                 "w": 1024
               },
@@ -7517,15 +7492,42 @@
                 "transcoder": 7
               },
               "w": 1024
+            },
+            {
+              "flatSlots": 0,
+              "h": 512,
+              "key": "nrao:albedoA:512x512",
+              "layers": 87,
+              "levels": 10,
+              "source": {
+                "h": 1024,
+                "key": "nrao:albedoA:1024x1024",
+                "levels": 11,
+                "w": 1024
+              },
+              "table": false,
+              "target": {
+                "block": [
+                  4,
+                  4,
+                  16
+                ],
+                "bpp": 8,
+                "fallback": false,
+                "format": 36492,
+                "name": "BC7",
+                "transcoder": 7
+              },
+              "w": 512
             }
           ],
-          "usedBytes": 363808848,
+          "usedBytes": 376742272,
           "x": 206.4,
           "z": -407.9
         }
       },
       "phone": {
-        "allocatedBytes": 391909920,
+        "allocatedBytes": 398729728,
         "capacityLimited": false,
         "caps": {
           "astc": true,
@@ -7573,7 +7575,7 @@
         },
         "extraMipSkip": 1,
         "fits": true,
-        "headroom": 1.25,
+        "headroom": 1.2,
         "limit": 402653184,
         "overBytes": 0,
         "pools": [
@@ -7585,7 +7587,7 @@
             "flatSlots": 2,
             "h": 512,
             "key": "albedo:512x512",
-            "layers": 202,
+            "layers": 212,
             "levels": 10,
             "requestedCapacity": 256,
             "source": {
@@ -7683,16 +7685,16 @@
             "worstCountView": "pano_001_h270"
           },
           {
-            "allocatedBytes": 39158592,
-            "capacity": 56,
+            "allocatedBytes": 36361568,
+            "capacity": 52,
             "capacityLimited": false,
-            "fallbackBytes": 3584,
+            "fallbackBytes": 3328,
             "flatSlots": 2,
             "h": 1024,
             "key": "albedo:1024x1024",
             "layers": 42,
             "levels": 11,
-            "requestedCapacity": 56,
+            "requestedCapacity": 52,
             "source": {
               "h": 2048,
               "key": "albedo:2048x2048",
@@ -7700,7 +7702,7 @@
               "w": 2048
             },
             "table": true,
-            "tableBytes": 7424,
+            "tableBytes": 6912,
             "target": {
               "block": [
                 4,
@@ -7713,21 +7715,21 @@
               "name": "ETC2_RGB",
               "transcoder": 0
             },
-            "textureBytes": 39147584,
+            "textureBytes": 36351328,
             "w": 1024,
             "worstCountView": "pano_001_h270"
           },
           {
-            "allocatedBytes": 34974656,
-            "capacity": 100,
+            "allocatedBytes": 41969536,
+            "capacity": 120,
             "capacityLimited": false,
-            "fallbackBytes": 6400,
+            "fallbackBytes": 7680,
             "flatSlots": 2,
             "h": 512,
             "key": "albedoA:512x512",
-            "layers": 80,
+            "layers": 100,
             "levels": 10,
-            "requestedCapacity": 100,
+            "requestedCapacity": 120,
             "source": {
               "h": 1024,
               "key": "albedoA:1024x1024",
@@ -7735,7 +7737,7 @@
               "w": 1024
             },
             "table": true,
-            "tableBytes": 13056,
+            "tableBytes": 15616,
             "target": {
               "block": [
                 4,
@@ -7748,9 +7750,9 @@
               "name": "ETC2_RGBA",
               "transcoder": 1
             },
-            "textureBytes": 34955200,
+            "textureBytes": 41946240,
             "w": 512,
-            "worstCountView": "street_extra_3"
+            "worstCountView": "street_extra_4"
           },
           {
             "allocatedBytes": 16780096,
@@ -7823,16 +7825,16 @@
             "worstCountView": "pano_001_h270"
           },
           {
-            "allocatedBytes": 16787712,
-            "capacity": 48,
+            "allocatedBytes": 19585664,
+            "capacity": 56,
             "capacityLimited": false,
-            "fallbackBytes": 3072,
+            "fallbackBytes": 3584,
             "flatSlots": 0,
             "h": 512,
             "key": "decal:albedoA:512x512",
-            "layers": 38,
+            "layers": 44,
             "levels": 10,
-            "requestedCapacity": 48,
+            "requestedCapacity": 56,
             "source": {
               "h": 1024,
               "key": "decal:albedoA:1024x1024",
@@ -7840,7 +7842,7 @@
               "w": 1024
             },
             "table": true,
-            "tableBytes": 6144,
+            "tableBytes": 7168,
             "target": {
               "block": [
                 4,
@@ -7853,21 +7855,21 @@
               "name": "ETC2_RGBA",
               "transcoder": 1
             },
-            "textureBytes": 16778496,
+            "textureBytes": 19574912,
             "w": 512,
-            "worstCountView": "pano_014_h180"
+            "worstCountView": "street_extra_4"
           },
           {
-            "allocatedBytes": 3151104,
-            "capacity": 16,
+            "allocatedBytes": 2363328,
+            "capacity": 12,
             "capacityLimited": false,
-            "fallbackBytes": 1024,
+            "fallbackBytes": 768,
             "flatSlots": 0,
             "h": 288,
             "key": "decal:albedoA:512x288",
             "layers": 10,
             "levels": 10,
-            "requestedCapacity": 16,
+            "requestedCapacity": 12,
             "source": {
               "h": 576,
               "key": "decal:albedoA:1024x576",
@@ -7875,7 +7877,7 @@
               "w": 1024
             },
             "table": true,
-            "tableBytes": 2048,
+            "tableBytes": 1536,
             "target": {
               "block": [
                 4,
@@ -7888,21 +7890,21 @@
               "name": "ETC2_RGBA",
               "transcoder": 1
             },
-            "textureBytes": 3148032,
+            "textureBytes": 2361024,
             "w": 512,
             "worstCountView": "pano_001_h270"
           },
           {
-            "allocatedBytes": 3151104,
-            "capacity": 16,
+            "allocatedBytes": 2363328,
+            "capacity": 12,
             "capacityLimited": false,
-            "fallbackBytes": 1024,
+            "fallbackBytes": 768,
             "flatSlots": 0,
             "h": 512,
             "key": "decal:albedoA:288x512",
             "layers": 10,
             "levels": 10,
-            "requestedCapacity": 16,
+            "requestedCapacity": 12,
             "source": {
               "h": 1024,
               "key": "decal:albedoA:576x1024",
@@ -7910,7 +7912,7 @@
               "w": 576
             },
             "table": true,
-            "tableBytes": 2048,
+            "tableBytes": 1536,
             "target": {
               "block": [
                 4,
@@ -7923,7 +7925,7 @@
               "name": "ETC2_RGBA",
               "transcoder": 1
             },
-            "textureBytes": 3148032,
+            "textureBytes": 2361024,
             "w": 288,
             "worstCountView": "pano_001_h270"
           },
@@ -8005,7 +8007,7 @@
             "flatSlots": 0,
             "h": 512,
             "key": "nrao:albedo:512x512",
-            "layers": 202,
+            "layers": 212,
             "levels": 10,
             "requestedCapacity": 256,
             "source": {
@@ -8103,16 +8105,16 @@
             "worstCountView": "pano_001_h270"
           },
           {
-            "allocatedBytes": 78298752,
-            "capacity": 56,
+            "allocatedBytes": 72705984,
+            "capacity": 52,
             "capacityLimited": false,
-            "fallbackBytes": 3584,
+            "fallbackBytes": 3328,
             "flatSlots": 0,
             "h": 1024,
             "key": "nrao:albedo:1024x1024",
             "layers": 42,
             "levels": 11,
-            "requestedCapacity": 56,
+            "requestedCapacity": 52,
             "source": {
               "h": 2048,
               "key": "nrao:albedo:2048x2048",
@@ -8133,21 +8135,21 @@
               "name": "ASTC_4x4",
               "transcoder": 10
             },
-            "textureBytes": 78295168,
+            "textureBytes": 72702656,
             "w": 1024,
             "worstCountView": "pano_001_h270"
           },
           {
-            "allocatedBytes": 34961600,
-            "capacity": 100,
+            "allocatedBytes": 41953920,
+            "capacity": 120,
             "capacityLimited": false,
-            "fallbackBytes": 6400,
+            "fallbackBytes": 7680,
             "flatSlots": 0,
             "h": 512,
             "key": "nrao:albedoA:512x512",
-            "layers": 80,
+            "layers": 100,
             "levels": 10,
-            "requestedCapacity": 100,
+            "requestedCapacity": 120,
             "source": {
               "h": 1024,
               "key": "nrao:albedoA:1024x1024",
@@ -8168,9 +8170,9 @@
               "name": "ASTC_4x4",
               "transcoder": 10
             },
-            "textureBytes": 34955200,
+            "textureBytes": 41946240,
             "w": 512,
-            "worstCountView": "street_extra_3"
+            "worstCountView": "street_extra_4"
           },
           {
             "allocatedBytes": 16778304,
@@ -8216,33 +8218,33 @@
         "radiusM": 90,
         "whatWouldFit": [],
         "worst": {
-          "buildings": 123,
+          "buildings": 142,
           "families": [
             "civic",
             "collective_old",
             "f12_roadside",
             "fr_shop",
             "fr_villa",
-            "highrise_new",
+            "market",
             "port_warehouse",
             "tube_90s",
             "tube_new",
             "tube_old"
           ],
-          "id": "street_extra_3",
-          "materials": 439,
+          "id": "street_extra_4",
+          "materials": 463,
           "pools": [
             {
               "flatSlots": 2,
-              "h": 512,
-              "key": "albedo:512x512",
-              "layers": 202,
-              "levels": 10,
+              "h": 1024,
+              "key": "albedo:1024x1024",
+              "layers": 42,
+              "levels": 11,
               "source": {
-                "h": 1024,
-                "key": "albedo:1024x1024",
-                "levels": 11,
-                "w": 1024
+                "h": 2048,
+                "key": "albedo:2048x2048",
+                "levels": 12,
+                "w": 2048
               },
               "table": true,
               "target": {
@@ -8257,34 +8259,7 @@
                 "name": "ETC2_RGB",
                 "transcoder": 0
               },
-              "w": 512
-            },
-            {
-              "flatSlots": 2,
-              "h": 288,
-              "key": "albedo:512x288",
-              "layers": 16,
-              "levels": 10,
-              "source": {
-                "h": 576,
-                "key": "albedo:1024x576",
-                "levels": 11,
-                "w": 1024
-              },
-              "table": true,
-              "target": {
-                "block": [
-                  4,
-                  4,
-                  8
-                ],
-                "bpp": 4,
-                "fallback": false,
-                "format": 37492,
-                "name": "ETC2_RGB",
-                "transcoder": 0
-              },
-              "w": 512
+              "w": 1024
             },
             {
               "flatSlots": 2,
@@ -8315,15 +8290,15 @@
             },
             {
               "flatSlots": 2,
-              "h": 1024,
-              "key": "albedo:1024x1024",
-              "layers": 42,
-              "levels": 11,
+              "h": 288,
+              "key": "albedo:512x288",
+              "layers": 16,
+              "levels": 10,
               "source": {
-                "h": 2048,
-                "key": "albedo:2048x2048",
-                "levels": 12,
-                "w": 2048
+                "h": 576,
+                "key": "albedo:1024x576",
+                "levels": 11,
+                "w": 1024
               },
               "table": true,
               "target": {
@@ -8338,17 +8313,17 @@
                 "name": "ETC2_RGB",
                 "transcoder": 0
               },
-              "w": 1024
+              "w": 512
             },
             {
               "flatSlots": 2,
               "h": 512,
-              "key": "albedoA:512x512",
-              "layers": 80,
+              "key": "albedo:512x512",
+              "layers": 201,
               "levels": 10,
               "source": {
                 "h": 1024,
-                "key": "albedoA:1024x1024",
+                "key": "albedo:1024x1024",
                 "levels": 11,
                 "w": 1024
               },
@@ -8357,13 +8332,13 @@
                 "block": [
                   4,
                   4,
-                  16
+                  8
                 ],
-                "bpp": 8,
+                "bpp": 4,
                 "fallback": false,
-                "format": 37496,
-                "name": "ETC2_RGBA",
-                "transcoder": 1
+                "format": 37492,
+                "name": "ETC2_RGB",
+                "transcoder": 0
               },
               "w": 512
             },
@@ -8371,7 +8346,7 @@
               "flatSlots": 2,
               "h": 1024,
               "key": "albedoA:1024x1024",
-              "layers": 7,
+              "layers": 6,
               "levels": 11,
               "source": {
                 "h": 2048,
@@ -8393,6 +8368,33 @@
                 "transcoder": 1
               },
               "w": 1024
+            },
+            {
+              "flatSlots": 2,
+              "h": 512,
+              "key": "albedoA:512x512",
+              "layers": 100,
+              "levels": 10,
+              "source": {
+                "h": 1024,
+                "key": "albedoA:1024x1024",
+                "levels": 11,
+                "w": 1024
+              },
+              "table": true,
+              "target": {
+                "block": [
+                  4,
+                  4,
+                  16
+                ],
+                "bpp": 8,
+                "fallback": false,
+                "format": 37496,
+                "name": "ETC2_RGBA",
+                "transcoder": 1
+              },
+              "w": 512
             },
             {
               "flatSlots": 0,
@@ -8424,14 +8426,14 @@
             {
               "flatSlots": 0,
               "h": 512,
-              "key": "decal:albedoA:512x512",
-              "layers": 38,
+              "key": "decal:albedoA:288x512",
+              "layers": 10,
               "levels": 10,
               "source": {
                 "h": 1024,
-                "key": "decal:albedoA:1024x1024",
+                "key": "decal:albedoA:576x1024",
                 "levels": 11,
-                "w": 1024
+                "w": 576
               },
               "table": true,
               "target": {
@@ -8446,7 +8448,7 @@
                 "name": "ETC2_RGBA",
                 "transcoder": 1
               },
-              "w": 512
+              "w": 288
             },
             {
               "flatSlots": 0,
@@ -8478,14 +8480,14 @@
             {
               "flatSlots": 0,
               "h": 512,
-              "key": "decal:albedoA:288x512",
-              "layers": 10,
+              "key": "decal:albedoA:512x512",
+              "layers": 44,
               "levels": 10,
               "source": {
                 "h": 1024,
-                "key": "decal:albedoA:576x1024",
+                "key": "decal:albedoA:1024x1024",
                 "levels": 11,
-                "w": 576
+                "w": 1024
               },
               "table": true,
               "target": {
@@ -8500,7 +8502,7 @@
                 "name": "ETC2_RGBA",
                 "transcoder": 1
               },
-              "w": 288
+              "w": 512
             },
             {
               "flatSlots": 0,
@@ -8558,15 +8560,15 @@
             },
             {
               "flatSlots": 0,
-              "h": 512,
-              "key": "nrao:albedo:512x512",
-              "layers": 202,
-              "levels": 10,
+              "h": 1024,
+              "key": "nrao:albedo:1024x1024",
+              "layers": 42,
+              "levels": 11,
               "source": {
-                "h": 1024,
-                "key": "nrao:albedo:1024x1024",
-                "levels": 11,
-                "w": 1024
+                "h": 2048,
+                "key": "nrao:albedo:2048x2048",
+                "levels": 12,
+                "w": 2048
               },
               "table": false,
               "target": {
@@ -8581,34 +8583,7 @@
                 "name": "ASTC_4x4",
                 "transcoder": 10
               },
-              "w": 512
-            },
-            {
-              "flatSlots": 0,
-              "h": 288,
-              "key": "nrao:albedo:512x288",
-              "layers": 16,
-              "levels": 10,
-              "source": {
-                "h": 576,
-                "key": "nrao:albedo:1024x576",
-                "levels": 11,
-                "w": 1024
-              },
-              "table": false,
-              "target": {
-                "block": [
-                  4,
-                  4,
-                  16
-                ],
-                "bpp": 8,
-                "fallback": false,
-                "format": 37808,
-                "name": "ASTC_4x4",
-                "transcoder": 10
-              },
-              "w": 512
+              "w": 1024
             },
             {
               "flatSlots": 0,
@@ -8639,15 +8614,15 @@
             },
             {
               "flatSlots": 0,
-              "h": 1024,
-              "key": "nrao:albedo:1024x1024",
-              "layers": 42,
-              "levels": 11,
+              "h": 288,
+              "key": "nrao:albedo:512x288",
+              "layers": 16,
+              "levels": 10,
               "source": {
-                "h": 2048,
-                "key": "nrao:albedo:2048x2048",
-                "levels": 12,
-                "w": 2048
+                "h": 576,
+                "key": "nrao:albedo:1024x576",
+                "levels": 11,
+                "w": 1024
               },
               "table": false,
               "target": {
@@ -8662,17 +8637,17 @@
                 "name": "ASTC_4x4",
                 "transcoder": 10
               },
-              "w": 1024
+              "w": 512
             },
             {
               "flatSlots": 0,
               "h": 512,
-              "key": "nrao:albedoA:512x512",
-              "layers": 80,
+              "key": "nrao:albedo:512x512",
+              "layers": 201,
               "levels": 10,
               "source": {
                 "h": 1024,
-                "key": "nrao:albedoA:1024x1024",
+                "key": "nrao:albedo:1024x1024",
                 "levels": 11,
                 "w": 1024
               },
@@ -8695,7 +8670,7 @@
               "flatSlots": 0,
               "h": 1024,
               "key": "nrao:albedoA:1024x1024",
-              "layers": 7,
+              "layers": 6,
               "levels": 11,
               "source": {
                 "h": 2048,
@@ -8717,26 +8692,48 @@
                 "transcoder": 10
               },
               "w": 1024
+            },
+            {
+              "flatSlots": 0,
+              "h": 512,
+              "key": "nrao:albedoA:512x512",
+              "layers": 100,
+              "levels": 10,
+              "source": {
+                "h": 1024,
+                "key": "nrao:albedoA:1024x1024",
+                "levels": 11,
+                "w": 1024
+              },
+              "table": false,
+              "target": {
+                "block": [
+                  4,
+                  4,
+                  16
+                ],
+                "bpp": 8,
+                "fallback": false,
+                "format": 37808,
+                "name": "ASTC_4x4",
+                "transcoder": 10
+              },
+              "w": 512
             }
           ],
-          "usedBytes": 294897232,
-          "x": 206.4,
-          "z": -407.9
+          "usedBytes": 307656040,
+          "x": -61.2,
+          "z": -769.3
         }
       }
     }
-  },
-  "replannedFrom": {
-    "kind": "recorded_pool_maxima_and_worst_view",
-    "sha256": "d37735ed6129279f73b9ed435e2a24de3ccd7b1295eec451b31ce7f909014bff",
-    "viewRanking": "inherited_no_xb1_typing_input"
   },
   "residencyOption": "reduced",
   "schema": "hp.gfx.material-residency/1",
   "sources": [
     {
       "file": "content/gfx/materials.json",
-      "sha256": "5f07db8c24950d7e2f0e6964005dd6ebb6116614dd8bb25df6782cbab0047178"
+      "sha256": "04d948cc013991556c54f96394a07c1e074a00982d2ee08d7e3c09027400e607"
     },
     {
       "file": "js/buildings_real.js",

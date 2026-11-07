@@ -140,9 +140,20 @@ test('xd2-f789 style package: the row is refused without a qc/textcheck.json rec
   const record={by:'fixture reviewer',at:'2026-11-06',result:'pass'};
   const ok=normalisePackage({pkg,index,listing,materials:{},textcheck:{paint:record},rules});
   assert.equal(ok.rows.length,1);assert.deepEqual(ok.errors,[]);assert.deepEqual(ok.rows[0].provenance.visualTextCheck,record);
-  for (const textcheck of [{other:record},{paint:{...record,result:'fail'}},{paint:{...record,by:''}},{paint:{...record,at:''}}]) {
+  const cases=[
+    ['other id', {other:record}, 'NO_VISUAL_CHECK'],
+    ['failed record', {paint:{...record,result:'fail',note:'redraw required'}}, 'VISUAL_CHECK_FAIL'],
+    ['rejected record with checked_by', {paint:{checked_by:record.by,at:record.at,result:'REJECTED'}}, 'VISUAL_CHECK_FAIL'],
+    ['missing reviewer', {paint:{...record,by:''}}, 'NO_VISUAL_CHECK'],
+    ['missing date', {paint:{...record,at:''}}, 'NO_VISUAL_CHECK'],
+    ['fail record without reviewer ⇒ NO_VISUAL_CHECK', {paint:{...record,result:'fail',by:''}}, 'NO_VISUAL_CHECK'],
+    ['fail record without date', {paint:{...record,result:'fail',at:''}}, 'NO_VISUAL_CHECK'],
+    ['failed string record keeps its existing rule', {paint:'Claude Design 2026-11-06 contact sheet fail'}, 'NO_VISUAL_CHECK'],
+  ];
+  for (const [name,textcheck,code] of cases) {
     const bad=normalisePackage({pkg,index,listing,materials:{},textcheck,rules});
-    assert.equal(bad.rows.length,0);assert.equal(bad.errors[0].code,'NO_VISUAL_CHECK');
+    assert.equal(bad.rows.length,0,name);assert.deepEqual(bad.errors,[{uid:'xd2-f789/paint',file:'img/paint.png',code}],name);
+    assert.deepEqual(bad.exclusions,[{pkg,file:'img/paint.png',reason:code,refused:true}],name);
   }
 });
 

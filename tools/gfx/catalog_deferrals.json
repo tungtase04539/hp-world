@@ -1,0 +1,80 @@
+{
+  "schema": "hp.gfx.catalog-deferrals/1",
+  "rows": {
+    "xd2-f789/gfx_xd2_civ_render_cream_paint": {
+      "reason": "DEFERRED_RESIDENCY_BUDGET",
+      "by": "owner",
+      "at": "2026-11-07"
+    },
+    "xd2-f789/gfx_xd2_civ_render_mint_paint": {
+      "reason": "DEFERRED_RESIDENCY_BUDGET",
+      "by": "owner",
+      "at": "2026-11-07"
+    },
+    "xd2-f789/gfx_xd2_civ_render_paleblue_paint": {
+      "reason": "DEFERRED_RESIDENCY_BUDGET",
+      "by": "owner",
+      "at": "2026-11-07"
+    },
+    "xd2-f789/gfx_xd2_civ_stucco_ochre_fr": {
+      "reason": "DEFERRED_RESIDENCY_BUDGET",
+      "by": "owner",
+      "at": "2026-11-07"
+    },
+    "xd2-f789/gfx_xd2_civ_stucco_ochre_fr_aged": {
+      "reason": "DEFERRED_RESIDENCY_BUDGET",
+      "by": "owner",
+      "at": "2026-11-07"
+    },
+    "xd2-f789/gfx_xd2_civ_trim_colonial": {
+      "reason": "DEFERRED_RESIDENCY_BUDGET",
+      "by": "owner",
+      "at": "2026-11-07"
+    },
+    "xd2-f789/gfx_xd2_civ_trim_contemporary": {
+      "reason": "DEFERRED_RESIDENCY_BUDGET",
+      "by": "owner",
+      "at": "2026-11-07"
+    },
+    "xd2-f789/gfx_xd2_civ_trim_socialist": {
+      "reason": "DEFERRED_RESIDENCY_BUDGET",
+      "by": "owner",
+      "at": "2026-11-07"
+    },
+    "xd2-f789/gfx_xd2_mkt_trim_hall": {
+      "reason": "DEFERRED_RESIDENCY_BUDGET",
+      "by": "owner",
+      "at": "2026-11-07"
+    },
+    "xd2-f789/gfx_xd2_mkt_trim_shed": {
+      "reason": "DEFERRED_RESIDENCY_BUDGET",
+      "by": "owner",
+      "at": "2026-11-07"
+    },
+    "xd2-f789/gfx_xd2_tmp_limewash_white_aged": {
+      "reason": "DEFERRED_RESIDENCY_BUDGET",
+      "by": "owner",
+      "at": "2026-11-07"
+    },
+    "xd2-f789/gfx_xd2_tmp_limewash_yellow": {
+      "reason": "DEFERRED_RESIDENCY_BUDGET",
+      "by": "owner",
+      "at": "2026-11-07"
+    },
+    "xd2-f789/gfx_xd2_tmp_trim_gate": {
+      "reason": "DEFERRED_RESIDENCY_BUDGET",
+      "by": "owner",
+      "at": "2026-11-07"
+    },
+    "xd2-f789/gfx_xd2_tmp_trim_roof": {
+      "reason": "DEFERRED_RESIDENCY_BUDGET",
+      "by": "owner",
+      "at": "2026-11-07"
+    },
+    "xd2-f789/gfx_xd2_tmp_trim_wood": {
+      "reason": "DEFERRED_RESIDENCY_BUDGET",
+      "by": "owner",
+      "at": "2026-11-07"
+    }
+  }
+}

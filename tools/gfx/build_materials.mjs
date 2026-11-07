@@ -57,12 +57,16 @@ function refine(row,base){
  if(row.kind==='card')r.renderClass='cut';
  return r;
 }
-export async function buildMaterials({design,xd6,out,kits=fileURLToPath(new URL('../../content/gfx/kits/',import.meta.url))}={}){
+export async function buildMaterials({design,xd6,out,kits=fileURLToPath(new URL('../../content/gfx/kits/',import.meta.url)),deferrals}={}){
  const sources=[];
  async function read(file,tag,fallback){try{const b=await fs.readFile(file);sources.push({file:tag,sha256:sha(b)});return JSON.parse(b);}catch(e){if(e.code==='ENOENT'&&fallback!==undefined)return fallback;throw e;}}
  async function inventory(dir,prefix){for(const entry of (await fs.readdir(dir,{withFileTypes:true})).sort((a,b)=>a.name.localeCompare(b.name))){const p=path.join(dir,entry.name),rel=prefix+'/'+entry.name;if(entry.isDirectory())await inventory(p,rel);else if(/\.(json|md)$/i.test(entry.name)){const b=await fs.readFile(p);sources.push({file:rel,sha256:sha(b)});}}}
  await inventory(design,'design');await inventory(xd6,'XD6');
  const rules=await read(new URL('./tex_rules.json',import.meta.url),'tools/gfx/tex_rules.json');
+ const deferred=deferrals?await read(deferrals,'tools/gfx/catalog_deferrals.json'):{schema:'hp.gfx.catalog-deferrals/1',rows:{}};
+ if(deferred.schema!=='hp.gfx.catalog-deferrals/1'||!deferred.rows||typeof deferred.rows!=='object'||Array.isArray(deferred.rows))throw Error('INVALID_DEFERRALS');
+ for(const [uid,record] of Object.entries(deferred.rows))if(record?.reason!=='DEFERRED_RESIDENCY_BUDGET')throw Error('INVALID_DEFERRAL_REASON:'+uid);
+ const pendingDeferrals=new Set(Object.keys(deferred.rows));
  sources.push({file:'js/gfx/budget.js',sha256:sha(await fs.readFile(new URL('../../js/gfx/budget.js',import.meta.url)))});
  const input=await readDesign(design,rules,BUDGET),d1=JSON.parse(await fs.readFile(path.join(design,'XD1/data/materials_tk.json'))),d5=JSON.parse(await fs.readFile(path.join(design,'XD5/data/materials.json'))),d5c=JSON.parse(await fs.readFile(path.join(design,'XD5/data/decals.json'))),d5t=JSON.parse(await fs.readFile(path.join(design,'XD5/data/tk.json'))),d6=JSON.parse(await fs.readFile(path.join(xd6,'data/xd6_look.json')));
  const kitIndex=await read(path.join(kits,'index.json'),'content/gfx/kits/index.json',{kits:[]}),kitData={};
@@ -92,6 +96,7 @@ export async function buildMaterials({design,xd6,out,kits=fileURLToPath(new URL(
   const base=generic?addClass(generic,row.pkg):alias(row.class),resolved=refine(row,base);
   if(base.renderClass==='emit'){exclusions.push({pkg:row.pkg,id:row.id,file:row.srcFile,reason:'emit_owned_by_xb2_xb4c'});continue;}
   if(!tokenById.has(resolved.tok))throw Error('UNMAPPED_TOKEN:'+row.uid+':'+resolved.tok);
+  if(pendingDeferrals.delete(row.uid)){exclusions.push({pkg:row.pkg,id:row.id,file:row.srcFile,reason:'DEFERRED_RESIDENCY_BUDGET',refused:true});continue;}
   if(resolved.tok!==alias(row.class).tok)classMap.rows[row.uid]=resolved;
   let family=authored?.family??idx.family??f123tok?.family;
   if(row.pkg==='XD2-f456')family=({4:'collective_old',5:'highrise_new',6:'port_warehouse'})[row.id.match(/^f([456])_/)?.[1]];
@@ -113,6 +118,7 @@ export async function buildMaterials({design,xd6,out,kits=fileURLToPath(new URL(
   const v=row.provenance.visualTextCheck;if(!v?.by||!v.at||v.result!=='pass')throw Error('NO_VISUAL_CHECK:'+row.uid);
   provenance.push({uid:row.uid,sourceKind:'ai',model:row.provenance.source.replace(/^ai:/,''),ledgerTag:row.provenance.ledgerTag,promptRef:row.pkg+'/'+row.id,date:v.at.slice(0,10),processing:'X0e texproc + KTX2 ('+sha(JSON.stringify(stable(rules)))+')',visualTextCheck:v});
  }
+ for(const uid of pendingDeferrals)throw Error('STALE_DEFERRAL:'+uid);
  const render={uploadSlice:{T3:2,T2:2,T2M:1,T1:1,T0:1},detail:{profiles:['T3','T2'],frequency:4,fadeM:[2,10],strength:.35,tokens:DETAIL},t1NearM:25,cutAlphaTest:f123.classes?.cut?.alphaTest??.5,glassEnv:.6,flatMetal:{roughness:f123.classes?.metal?.roughness??.35,metalness:f123.classes?.metal?.metalness??.7},verticalWet:.55,tableRows:8,side:{opaque:'FrontSide',cut:'DoubleSide',decal:'FrontSide'},sources:{uploadSlice:'XB3 provisional',detail:'XB3 provisional',t1NearM:'XD5/SPEC.md#8',cutAlphaTest:'XD2-f123/data/materials.json#classes.cut',glassEnv:'XD2-f123/data/materials.json#classes.glass',flatMetal:'XD2-f123/data/materials.json#classes.metal',verticalWet:'XD6/SPEC.md#5.1',side:'XB3 provisional'},texturePolicy:{runtime:rules.runtime,sizes:rules.sizes}};
  const wet={xd6:wetRows.filter(w=>!tokenById.has(WET_MAP[w.id])).map(w=>w.id).sort(),xd1:tokens.filter(t=>t.wetSource==='xd1').map(t=>t.id)};
  const uniqueSources=[...new Map(sources.map(s=>[s.file,s])).values()].sort((a,b)=>a.file.localeCompare(b.file));
@@ -123,6 +129,6 @@ export async function buildMaterials({design,xd6,out,kits=fileURLToPath(new URL(
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  const args=process.argv.slice(2),get=k=>args[args.indexOf(k)+1];
- const c=await buildMaterials({design:get('--design'),xd6:get('--xd6'),out:get('--out'),...(args.includes('--kits')?{kits:get('--kits')}:{})});
+ const c=await buildMaterials({design:get('--design'),xd6:get('--xd6'),out:get('--out'),...(args.includes('--kits')?{kits:get('--kits')}:{}),...(args.includes('--deferrals')?{deferrals:get('--deferrals')}:{})});
  console.log(JSON.stringify({tokens:c.tokens.length,materials:c.materials.length,decals:c.decals.length,exclusions:c.exclusions.length,unmapped:c.unmapped}));
 }

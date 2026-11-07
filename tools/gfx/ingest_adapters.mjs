@@ -48,7 +48,11 @@ export function normalisePackage({pkg,index,listing,materials={},decals={},qc={}
     if(size&&(Number(size[1])!==listedFile.w||Number(size[2])!==listedFile.h)){errors.push({uid,file,code:'SIZE_MISMATCH',indexSize:source.size,listingSize:[listedFile.w,listedFile.h]});continue;}
     if(![2,6].includes(listedFile.colorType)||listedFile.bitDepth&&listedFile.bitDepth!==8){errors.push({uid,file,code:'UNSUPPORTED_PNG'});continue;}
     const visualTextCheck=visualRecord(pkg,id,source,index,qc,textcheck,packageCheck);
-    if(!visualTextCheck){errors.push({uid,file,code:'NO_VISUAL_CHECK'});continue;}
+    if(!visualTextCheck){
+      const record=source.visual_text_check??source.textCheck??textcheck?.[id];
+      const failed=record&&typeof record==='object'&&!Array.isArray(record)&&(record.by??record.checked_by)&&record.at&&/^(fail|reject)/i.test(record.result??'');
+      errors.push({uid,file,code:failed?'VISUAL_CHECK_FAIL':'NO_VISUAL_CHECK'});continue;
+    }
     const token=tokensByFile.get(file)??{},extra=Array.isArray(source.tokens)?materials[source.tokens[0]]??{}:materials[source.token]??{};
     const cls=classify(id,{...source,...catalogRow},kind,rules);if(!cls){errors.push({uid,file,code:'NO_CLASS_RULE'});continue;}
     const overrides={};for(const [key,value]of Object.entries(catalogRow.tokens??{}))if(typeof value==='number'||Array.isArray(value)||key==='wet')overrides[key]=value;
