@@ -6,7 +6,7 @@ export async function landmarkMaterialPass({scene,world,state,THREE,scheduler}){
   import(new URL('../materials/shared.js',import.meta.url).href),import('./convert.js'),import('../warmup.js'),
   import('../../lm/kit.js'),import('../../lm/idle_build.js'),import(new URL('../materials/tokens.js',import.meta.url).href)]);
  const inputs=await shared.loadMaterialInputs(),{catalog,mapping}=inputs;
- const selected=shared.landmarkRows(mapping,catalog),tokens=tokensAPI.createTokens(catalog);
+ const selected=shared.landmarkRows(mapping,catalog,inputs.texManifest),tokens=tokensAPI.createTokens(catalog);
  const catalogSha=await workerAPI.sourceHash(JSON.stringify(catalog));
  const pending=new Map(),localRaw=new Map(),published=new Map();let library=null,active=false,activation=null;
  let resolveReady,rejectReady;const ready=new Promise((resolve,reject)=>{resolveReady=resolve;rejectReady=reject;});ready.catch(()=>{});
