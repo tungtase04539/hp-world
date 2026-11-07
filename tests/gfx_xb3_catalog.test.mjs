@@ -19,7 +19,22 @@ test('XB3 committed catalogue: source coverage, provenance and class resolution'
  assert.equal(c.materials.filter(r=>Object.hasOwn(r,'metalOverride')).length,3);
  function scan(o){if(!o||typeof o!=='object')return; for(const [k,v]of Object.entries(o)){assert.ok(!['desc','meaning','label','note'].includes(k),k);scan(v);}}
  scan(c);scan(p);assert.deepEqual(brandHits(raw),[]);assert.deepEqual(brandHits(pRaw),[]);
- assert.ok(c.sources.every(s=>/^[a-f0-9]{64}$/.test(s.sha256)));assert.ok(c.exclusions.some(r=>r.reason==='NO_VISUAL_CHECK'));
+ assert.ok(c.sources.every(s=>/^[a-f0-9]{64}$/.test(s.sha256)));
+ const failedIds=['gfx_xd2_civ_acp_panel_silver','gfx_xd2_civ_brick_red_paver_yard','gfx_xd2_civ_cement_tile_pattern','gfx_xd2_civ_washed_stone_beige','gfx_xd2_mkt_concrete_floor_stained'];
+ const deferredIds=[
+  'gfx_xd2_civ_render_cream_paint','gfx_xd2_civ_render_mint_paint','gfx_xd2_civ_render_paleblue_paint',
+  'gfx_xd2_civ_stucco_ochre_fr','gfx_xd2_civ_stucco_ochre_fr_aged',
+  'gfx_xd2_civ_trim_colonial','gfx_xd2_civ_trim_contemporary','gfx_xd2_civ_trim_socialist',
+  'gfx_xd2_mkt_trim_hall','gfx_xd2_mkt_trim_shed','gfx_xd2_tmp_limewash_white_aged','gfx_xd2_tmp_limewash_yellow',
+  'gfx_xd2_tmp_trim_gate','gfx_xd2_tmp_trim_roof','gfx_xd2_tmp_trim_wood',
+ ];
+ const expected=[
+  ...failedIds.map(id=>({pkg:'xd2-f789',file:'img/'+id+'.png',reason:'VISUAL_CHECK_FAIL',refused:true})),
+  ...deferredIds.map(id=>({pkg:'xd2-f789',id,file:'img/'+id+'.png',reason:'DEFERRED_RESIDENCY_BUDGET',refused:true})),
+ ];
+ const byFile=(a,b)=>a.file.localeCompare(b.file);
+ assert.deepEqual(c.exclusions.filter(r=>r.pkg==='xd2-f789'&&r.refused).sort(byFile),expected.sort(byFile));
+ assert.ok(!c.exclusions.some(r=>r.reason==='NO_VISUAL_CHECK'));
 });
 test('XB3 builder is byte deterministic and refuses unchecked visuals',async()=>{
  const tmp=await fs.mkdtemp(path.join(os.tmpdir(),'xb3-'));const fixture=new URL('./fixtures/gfx_xb3/',import.meta.url).pathname;

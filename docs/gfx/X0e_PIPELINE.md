@@ -100,7 +100,7 @@ tex.dispose();
 
 Adapters cover XD5's object index/material/decal tables, XD2-f123's token/image index, XD2-f456's token references, the array index of xd2-f789, and XD2-F10-12's image index plus textcheck records. Kind mappings follow the task; XD5 material rows with authored strips become trims. Concept images, `img/raw`, `img/rejected` and unindexed images are excluded. Dimensions, alpha presence and source SHA-256 originate in `listing.json`; size disagreement is a refusal. Every listing PNG is represented by an accepted row or a reasoned exclusion, including a refusal with a machine code.
 
-Visual text checks are mandatory. Accepted records are reduced to author/date/result tags. A plain `status: ok` is insufficient. The attached xd2-f789 index has no visual text check record; its texture rows are refused as `NO_VISUAL_CHECK`. The host must supply the original check record, then rerun; no waiver is encoded. The adapter accepts `qc/textcheck.json` keyed by local image id, with `{ "by": "Claude Design", "at": "YYYY-MM-DD", "result": "pass" }` backed by that original record, or the existing per-row/package index check fields. An unrecognised historical QA schema needs an explicit adapter mapping after its original file is available. Some XD2 trim indexes omit authored strip counts and need XB2's bounds before strip-specific use.
+Visual text checks are mandatory. Accepted records are reduced to author/date/result tags. A plain `status: ok` is insufficient. The adapter accepts `qc/textcheck.json` keyed by local image id, with `{ "by": "<actual reviewer>", "at": "YYYY-MM-DD", "result": "pass" }` backed by the original record, or the existing per-row/package index check fields. Missing or incomplete records remain `NO_VISUAL_CHECK`; documented failures use `VISUAL_CHECK_FAIL` under the rule below. The xd2-f789 host record and owner deferrals are recorded in the X0eT section. An unrecognised historical QA schema needs an explicit adapter mapping after its original file is available. Some XD2 trim indexes omit authored strip counts and need XB2's bounds before strip-specific use.
 
 The worker pool counts a 286 MiB encoder heap, Float32 working planes, the runtime decoder and headroom. Default jobs are `min(4, cpus−1)` capped by available memory. Cache keys include source hash, all row parameters, rules, the owner budget, tooling source and encoder identity. Each source is hashed and its PNG metadata checked again at run time. Write temporary files and atomically rename; a row cache is committed only after all FULL/LITE maps verify. On resume, validate hashes of all cached outputs. Targeted reruns preserve other rows only when their cache remains valid under the current tools/rules.
 
@@ -203,11 +203,23 @@ git commit -m "X0e: ghim manifest texture KTX2 đã kiểm"
 
 `sw.js` already treats `.ktx2` as a heavy immutable asset. No service-worker cache bump is needed. This package edits neither publication tooling nor the asset pin.
 
-## Blocked: xd2-f789
+## X0eT: xd2-f789 visual record (07/11/2026)
 
-88 of the 102 `xd2-f789` rows are refused with `NO_VISUAL_CHECK` (plan total: 560 rows, 88 ordinary exclusions, 88 refusals, 736 PNGs). The design folder has no `qc/textcheck.json` and its `index.json` has no `visual_text_check` / `textCheck` field. Nothing is invented: the adapter refuses a row without a record.
+Host Claude reviewed the 88 texture candidates on 06/11/2026: 83 passed and five failed. The supplied `qc/textcheck.json` is used unchanged, retaining the actual reviewer and date in provenance. Decision B (owner, 07/11/2026) accepts 68 rows into the catalogue (59 materials and nine decals) and defers the 15 hero plaster/trim UIDs enumerated in `tools/gfx/catalog_deferrals.json` with `DEFERRED_RESIDENCY_BUDGET`. Pass that file through `build_materials.mjs --deferrals tools/gfx/catalog_deferrals.json`. The resulting catalogue has no `NO_VISUAL_CHECK` exclusions; its 20 xd2-f789 refusals are exactly the five failed files plus the 15 deferrals. The 14 ordinary xd2-f789 exclusions are unchanged.
 
-Host action: Claude visual-checks the 88 PNGs and writes `<design>/xd2-f789/qc/textcheck.json` as `{ "<id>": { "by": "Claude Design", "at": "YYYY-MM-DD", "result": "pass" } }` (the shape `visualRecord()` in `tools/gfx/ingest_adapters.mjs` reads). Record each actual reviewer/date/result, then rerun the plan and ingest; do not mark unchecked or failed PNGs as passing. `tests/gfx_ktx2.test.mjs` uses the real array-index shape: the same row with `status:ok` is refused without a record and accepted with a matching passing record; a different ID, failed result, missing reviewer or missing date remains refused. X0eFFU remeasured 88 refusals and 14 ordinary exclusions across the 102 listing entries; no approval record was created.
+The five `VISUAL_CHECK_FAIL` ids await redraw and another actual visual check:
+
+- `gfx_xd2_civ_acp_panel_silver`
+- `gfx_xd2_civ_brick_red_paver_yard`
+- `gfx_xd2_civ_cement_tile_pattern`
+- `gfx_xd2_civ_washed_stone_beige`
+- `gfx_xd2_mkt_concrete_floor_stained`
+
+When `visualRecord()` returns null, only an object selected from `source.visual_text_check ?? source.textCheck ?? textcheck[id]` with a reviewer (`by`/`checked_by`), an explicit `at`, and a result matching `/^(fail|reject)/i` produces `VISUAL_CHECK_FAIL`. Missing records, other ids, missing reviewers or dates remain `NO_VISUAL_CHECK`; string records retain their existing rules. Refusals retain `{pkg,file,reason,refused:true}` and textcheck notes never enter generated output. Accepted-row fields and `visualRecord()` are unchanged.
+
+The ingest plan still sees all 83 passing candidates because catalogue deferrals belong to the metadata builder: base/final plans have 560/643 rows, 88/5 refusals, and `budget.pass:false` in both stress estimates. The regenerated `reduced` residency for the 68 accepted catalogue rows passes all ten profile/caps combinations with the existing owner budgets. See `docs/X0eT_REPORT.md` for counts, exact hashes and the base/final table.
+
+X0eT ships no KTX2 or texture manifest. KTX2 for these rows comes from the host publication ingest in the runbook above, followed by its quality probe, storage commit and serialized manifest/asset repin after A20/A22, plus REL2/XB11 Pages rows. Until publication, XB3 continues using token colours. The 24 accepted alpha rows (15 cutout, nine coverage) listed in the report are mandatory publication probe cases and must enter the X0eU redo allowlist after X0eT; the existing RGBA 45 dB gate remains binding.
 
 ## sharp on the host
 

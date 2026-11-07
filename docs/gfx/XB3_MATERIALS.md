@@ -199,7 +199,7 @@ A batch is one InstancedMesh unit quad and one decal-size/target pool. Its first
 ## Generation, residency and publishing handoff
 
 ```sh
-node tools/gfx/build_materials.mjs --design <X0e-design> --xd6 <XD6> --out content/gfx
+node tools/gfx/build_materials.mjs --design <X0e-design> --xd6 <XD6> --out content/gfx --deferrals tools/gfx/catalog_deferrals.json
 node tools/gfx/type_buildings.mjs --core --out <evidence>/typing
 node tools/gfx/material_budget.mjs --types <evidence>/typing/types_core.json.gz --residency reduced --out content/gfx --evidence <evidence>
 node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/gfx_ktx2.test.mjs tests/gfx_xb3_*.test.mjs
@@ -209,6 +209,10 @@ node tools/qa/gfx/xb3_probe.mjs --cost --ktx2 <encoded-samples> --out <evidence>
 ```
 
 The builder imports X0e normalized rows and retains its UIDs. It rejects missing visual checks and records every exclusion. The catalogue retains numeric tokens, identifiers and machine-readable decisions only; there are no desc/meaning/label/note fields. A natural-material ID that matches the existing brand scanner is excluded with a hash reference instead of changing its UID or editing the scanner. Exact accepted/refused counts, hashes and all DESIGN review mappings are in `docs/XB3_REPORT.md` and the catalogue's `unmapped`, `ambiguities`, `exclusions`, `wetMapping`, and `paletteFamilies` fields.
+
+The optional `--deferrals <file>` input (API: `deferrals`) defaults to none. For owner decision B of 07/11/2026, use `tools/gfx/catalog_deferrals.json` as shown above. Its schema is `hp.gfx.catalog-deferrals/1`, with UID-keyed `rows` containing `{reason:"DEFERRED_RESIDENCY_BUDGET",by:"owner",at:"2026-11-07"}`. Only that reason code is allowed. A deferred accepted row becomes `{pkg,id,file,reason,refused:true}` and has no provenance row; any UID that is not accepted throws `STALE_DEFERRAL:<uid>`. The builder reads this input through `read()` and records its hash in both documents under source tag `tools/gfx/catalog_deferrals.json`. Omitting the flag preserves fixture behaviour and includes all otherwise accepted rows.
+
+Whenever catalogue rows change, regenerate `content/gfx/material_residency.json` in the same commit: run `type_buildings.mjs --core` and then `material_budget.mjs --catalog content/gfx/materials.json --types <evidence>/typing/types_core.json.gz --residency reduced --out content/gfx --evidence <evidence>`. The plan must cite the new catalogue SHA-256 and report `pass:true`; changing the catalogue alone leaves stale family counts and pool capacities.
 
 Residency uses all standard/d13 views plus golden positions, XB1's actual core types joined back to its core centroids, family texture upper bounds, all referenced XD5 class variants, matching trims and facade decals, the union of XD5 street ground classes, and every mask pool. Capacity is the per-pool maximum across views, times the largest fitting headroom from 1 to 1.25, rounded up to four and limited to 256 layers. `--residency default` preserves the original plan; `--residency reduced` applies one extra mip skip at T3–T1 and leaves T0 unchanged. The generated JSON records the selected option, per-pool caps and `fits`; the runtime reads the same `extraMipSkip` and selects the matching source mip. The sum of independent pool maxima is intentionally stricter than the single worst view. T0 counts the ground set, leaving kit cards to XB2's own budget.
 
@@ -221,6 +225,8 @@ REL2/XB11 must add a Pages row covering at least `content/gfx/{materials,materia
 Open owner items: X0a compressed-array destination plus `sRGBColorSpace` in `convert(dstTexture.format, dstTexture.colorSpace)`; X0b no-copy HUD chain gap; XB4b cut shadows; XB2/XB4c emit/glow cards; XB4d puddle placement/masks/ripples and windward/leeward wetness; X0d hook supplied by XB2/XB4-H; DESIGN's XD2 HSV tint note conflicts with binding XD5 linear tint; all wet/alias/provenance mismatches. Texture/file identity, release hooks and scene environment must be established before integration. No source art, generated raster or KTX2 is committed by XB3.
 
 ## Measured capacity plan
+
+The table below records the pre-X0eT pool capacities. `docs/X0eT_REPORT.md` contains the current allocation comparison after decision B; the generated residency JSON is authoritative for current capacities.
 
 The committed `reduced` plan fits all ten profile/capability combinations. Desktop and phone capacities differ where their format costs allow different headroom. Each table cell below is desktop / phone capacity. Pool keys use the selected mip dimensions; T0 sizes and capacities are unchanged. The report lists allocated bytes, capability caps and `Fits` for every profile.
 
