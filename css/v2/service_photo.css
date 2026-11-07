@@ -6,8 +6,8 @@
 .g6-photo-brief p { margin:6px 0; font-size:14px; }
 .g6-photo-brief small { display:block; color:var(--ink-2); }
 .g6-photo-placeholder { position:absolute; left:50%; top:150px; transform:translateX(-50%); margin:0; padding:4px 10px; font-size:12px; background:var(--glass-solid); border-radius:10px; color:var(--ink); }
-.g6-photo-viewfinder { position:absolute; top:190px; bottom:280px; left:300px; right:220px; border:2px dashed var(--teal); border-radius:12px; touch-action:none; }
-.g6-photo-viewfinder::after { content:"+"; position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); font:28px var(--font-data); color:var(--ink); }
+.g6-photo-viewfinder { position:absolute; top:190px; bottom:280px; left:300px; right:220px; display:grid; place-items:center; padding:12px; border:2px dashed var(--teal); border-radius:12px; background:var(--teal-soft); color:var(--ink); text-align:center; touch-action:none; }
+.g6-photo-scene-label { font-size:13px; font-weight:600; line-height:1.4; pointer-events:none; }
 .g6-photo-gauge { position:absolute; right:24px; top:300px; width:176px; padding:12px; border:1px solid var(--line); border-radius:14px; background:var(--glass-solid); }
 .g6-photo-light { margin:0 0 8px; font-size:13px; }
 .g6-photo-zoom-label { font-size:13px; }
@@ -34,7 +34,7 @@
   .g6-photo-light { margin:0; font-size:12px; }
   .g6-photo-zoom-label { display:grid; grid-template-columns:120px 1fr; align-items:center; gap:8px; }
   .g6-photo-gauge button { position:absolute; right:0; top:-58px; width:150px; margin:0; }
-  .g6-photo-frame[data-left-handed="true"] .g6-photo-gauge { left:12px; right:12px; }
+  .g6-photo-frame[data-left-handed="true"] .g6-photo-gauge { left:12px; right:12px; top:470px; }
   .g6-photo-frame[data-left-handed="true"] .g6-photo-gauge button { left:0; right:auto; }
   .g6-photo-poses { top:600px; left:12px; right:12px; bottom:auto; width:auto; transform:none; }
   .g6-photo-controls { top:716px; left:12px; right:12px; bottom:auto; width:auto; transform:none; }
@@ -46,15 +46,15 @@
   .g6-photo-brief small { font-size:11px; }
   .g6-photo-placeholder { top:142px; font-size:10px; }
   .g6-photo-viewfinder { top:166px; bottom:176px; left:180px; right:180px; }
-  .g6-photo-gauge { right:12px; top:100px; width:128px; padding:8px; }
+  .g6-photo-gauge { right:12px; top:132px; width:128px; padding:8px; }
   .g6-photo-light { font-size:11px; }
   .g6-photo-poses { top:220px; left:150px; right:150px; bottom:auto; width:auto; height:88px; transform:none; }
   .g6-photo-controls { top:318px; left:150px; right:150px; bottom:auto; width:auto; height:56px; transform:none; }
   .g6-photo-strip { top:168px; bottom:auto; }
   .g6-photo-frame .g6-footer { left:12px; right:auto; top:112px; bottom:auto; width:126px; }
   .g6-photo-frame .g6-settings { flex-direction:column; }
-  .g6-photo-frame .g6-feedback { top:264px; right:12px; left:auto; transform:none; max-width:126px; }
-  .g6-photo-frame[data-left-handed="true"] .g6-photo-gauge { left:12px; right:auto; }
+  .g6-photo-frame .g6-feedback { top:276px; right:12px; left:auto; transform:none; max-width:126px; }
+  .g6-photo-frame[data-left-handed="true"] .g6-photo-gauge { left:12px; right:auto; top:132px; }
   .g6-photo-frame[data-left-handed="true"] .g6-footer { left:auto; right:12px; }
   .g6-photo-frame[data-left-handed="true"] .g6-feedback { left:12px; right:auto; }
 }

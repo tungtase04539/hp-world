@@ -56,7 +56,7 @@ export function mountMusician(options) {
   const frame = createServiceFrame(options), doc = root.ownerDocument;
   const make = (tag, name, text) => { const el = doc.createElement(tag); el.className = name; if (text !== undefined) el.textContent = text; return el; };
   const stage = make('div', 'g6-musician-stage');
-  const provisional = make('p', 'g6-provisional', 'Bản thử · sân nhạc đường phố');
+  const provisional = make('p', 'g6-provisional', 'Sân nhạc đường phố');
   const figure = make('div', 'g6-musician-figure'); figure.setAttribute('aria-hidden', 'true');
   figure.append(createPerformer(doc));
   const instruction = make('p', 'g6-instruction', 'Gõ khi dấu nhịp chạm vạch giữa');

@@ -37,9 +37,9 @@
 [data-service-job="ngu_dan_song"][data-motion="reduced"] * { animation:none !important; transition:none !important; }
 @media (max-width:600px) and (orientation:portrait) {
   [data-service-job="ngu_dan_song"] .g6-fish-view { inset:132px 12px 314px; }
-  [data-service-job="ngu_dan_song"] .g6-fish-placeholder { font-size:10px; }
+  [data-service-job="ngu_dan_song"] .g6-fish-placeholder { font-size:10px; margin-top:40px; }
   [data-service-job="ngu_dan_song"] .g6-fish-hint { left:12px; right:12px; top:452px; bottom:auto; font-size:13px; }
-  [data-service-job="ngu_dan_song"] .g6-fish-gauges { left:12px; right:12px; top:500px; width:auto; height:120px; min-height:0; max-height:120px; padding:6px 8px; }
+  [data-service-job="ngu_dan_song"] .g6-fish-gauges { left:12px; right:12px; top:500px; width:auto; height:auto; min-height:auto; max-height:120px; padding:6px 8px; }
   [data-service-job="ngu_dan_song"] .g6-fish-tolerances { font-size:11px; line-height:1.35; }
   [data-service-job="ngu_dan_song"] .g6-fish-status { margin:4px 0; font-size:11px; }
   [data-service-job="ngu_dan_song"] .g6-fish-lanes { grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px 8px; }
@@ -54,7 +54,7 @@
   [data-service-job="ngu_dan_song"] .g6-fish-cards { left:12px; right:12px; bottom:auto; top:282px; max-height:154px; }
 }
 @media (max-height:500px) and (orientation:landscape) {
-  [data-service-job="ngu_dan_song"] .g6-footer { left:12px; right:auto; top:220px; bottom:auto; width:126px; }
+  [data-service-job="ngu_dan_song"] .g6-footer { left:12px; right:auto; top:252px; bottom:auto; width:126px; }
   [data-service-job="ngu_dan_song"][data-left-handed="true"] .g6-footer { left:auto; right:12px; }
   [data-service-job="ngu_dan_song"] .g6-settings { flex-direction:column; }
   [data-service-job="ngu_dan_song"] .g6-fish-view { inset:146px 150px 80px; }
@@ -70,10 +70,10 @@
   [data-service-job="ngu_dan_song"] .g6-fish-lane { height:18px; }
   [data-service-job="ngu_dan_song"] .g6-fish-lane > span { padding:0 2px; font-size:8px; }
   [data-service-job="ngu_dan_song"] .g6-fish-marker { top:3px; width:10px; height:10px; }
-  [data-service-job="ngu_dan_song"] [data-service-action="read_water"] { left:12px; top:104px; bottom:auto; width:126px; height:48px; font-size:12px; padding:6px; }
-  [data-service-job="ngu_dan_song"] [data-service-action="retrieve"] { left:12px; right:auto; top:160px; bottom:auto; width:126px; height:48px; font-size:12px; padding:6px; }
-  [data-service-job="ngu_dan_song"] [data-service-action="camera"] { right:12px; top:104px; bottom:auto; width:112px; height:44px; min-height:44px; font-size:12px; padding:6px; }
-  [data-service-job="ngu_dan_song"] [data-service-action="complete"] { right:12px; top:160px; bottom:auto; width:112px; height:44px; font-size:12px; padding:6px; }
+  [data-service-job="ngu_dan_song"] [data-service-action="read_water"] { left:12px; top:136px; bottom:auto; width:126px; height:48px; font-size:12px; padding:6px; }
+  [data-service-job="ngu_dan_song"] [data-service-action="retrieve"] { left:12px; right:auto; top:192px; bottom:auto; width:126px; height:48px; font-size:12px; padding:6px; }
+  [data-service-job="ngu_dan_song"] [data-service-action="camera"] { right:12px; top:136px; bottom:auto; width:112px; height:44px; min-height:44px; font-size:12px; padding:6px; }
+  [data-service-job="ngu_dan_song"] [data-service-action="complete"] { right:12px; top:192px; bottom:auto; width:112px; height:44px; font-size:12px; padding:6px; }
   [data-service-job="ngu_dan_song"] [data-service-action="cast"] { right:12px; bottom:64px; width:112px; height:56px; font-size:13px; padding:6px; }
   [data-service-job="ngu_dan_song"] .g6-fish-cards { left:150px; right:150px; bottom:80px; max-height:126px; }
   [data-service-job="ngu_dan_song"] .g6-feedback { left:50%; top:350px; max-width:400px; padding:3px 8px; }
