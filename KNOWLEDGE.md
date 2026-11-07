@@ -13063,3 +13063,8 @@ Kiểm cuối 2026-11-07: sửa fallback đọc tuple albedo_srgb.typ thành byt
 - Guide thật phải cung cấp log thật cho photo.tour/tourSim; chỉ solo photographer mới dùng guide NPC theo chính lịch G6c. Deadline từ stored maxDuration: submit muộn không thêm log; maintenance dùng cùng receipt, không tự hủy log đã nộp hợp lệ. Mỗi caller chỉ refresh lastSeen của mình.
 - Generic G3f planner nhận own-job XP/rank/history, trusted device và eligibility recheck; ledger/XP/member/immutable receipt cùng transaction, account lock sorted trước shift/task. Invalid quality0 theo G2 không emit; valid event đúng sáu trường với shiftId=member public taskId. Solo dùng store G20, account G2 và pendingWallet hiện hữu.
 - API/wiring và evidence trong docs/G6g_REPORT.md, /work/evidence/g6g/. Chưa nối boot/I1; G6g không sở hữu UI/Chromium/GPU. PGlite không chứng minh PostgreSQL nhiều connection.
+## XB4HFU (2026-11-07)
+
+- Warm theo đối tượng: `registerWarm({object})` nhân bản MESH THẬT (cá, NPC, cần câu) để biên dịch đúng biến thể shader có skinning/thuộc tính riêng; entry theo mô tả không đủ. Owned warm là best-effort (lỗi chỉ in `[XB4H owned warm]`, không làm `ready` reject).
+- Biên dịch tour: chuyển hướng đích sang `sceneTarget` khi compile; dùng `createWarmRandom`/`withWarmRandom` để warm tất định (RNG cây/mặt đất không lệch giữa các lần chạy).
+- Điểm nóng đêm: lớp lightgrid + đèn đầu xe bật cờ có thể cháy trắng trước Nhà hát trên GPU thật; ảnh SwiftShader của hộp KHÔNG bắt được — luôn chụp GPU thật cả bật/tắt cờ cùng góc máy.

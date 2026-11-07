@@ -4,11 +4,12 @@ const registry=new Map();
 /** Factories run once; their material stays owned by the registry until removal.
  * Passing a material leaves ownership with its caller. Warming disposes only
  * temporary meshes/geometries, so a last-owner disposal cannot evict a shader. */
-export function registerWarm({id,material,factory,targets=['scene'],profiles}={}) {
+export function registerWarm({id,material=undefined,object,factory,targets=['scene'],profiles}={}) {
+  material??=object?.material;
   if(!id||(!material&&!factory))throw Error('Warm entry needs id and material/factory');
   if(targets.some(t=>!['scene','post','screen'].includes(t)))throw Error('Unknown warm target');
   if(registry.has(id))throw Error(`Warm id already registered: ${id}`);
-  const entry={id,material,factory,targets:[...targets],profiles:profiles?[...profiles]:null,owned:false};registry.set(id,entry);
+  const entry={id,material,object,factory,targets:[...targets],profiles:profiles?[...profiles]:null,owned:false};registry.set(id,entry);
   return ()=>{if(registry.get(id)!==entry)return;if(entry.owned)entry.material?.dispose();registry.delete(id);};
 }
 export function listWarm(){return [...registry.values()].map(({id,material,targets,profiles})=>({id,material,targets:[...targets],profiles}));}
@@ -37,12 +38,15 @@ export async function warmAll(renderer,camera,{sceneRT=null,postRT=null,profile,
         geometry.setAttribute('position',new THREE.Float32BufferAttribute([-1,-1,0,1,-1,0,1,1,0,-1,-1,0,1,1,0,-1,1,0],3));
         geometry.setAttribute('uv',new THREE.Float32BufferAttribute([0,0,1,0,1,1,0,0,1,1,0,1],2));
         if(kind==='scene')geometry.setAttribute('normal',new THREE.Float32BufferAttribute([0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1],3));
-        const scene=new THREE.Scene(),mesh=new THREE.Mesh(geometry,entry.material);mesh.frustumCulled=false;scene.add(mesh);
+        // Preserve skinning, morphs, instancing and the owner's custom vertex
+        // attributes. A plain quad silently warms a different NPC program.
+        const scene=new THREE.Scene(),mesh=entry.object?entry.object.clone(false):new THREE.Mesh(geometry,entry.material);
+        mesh.material=entry.material;mesh.visible=true;mesh.frustumCulled=false;scene.add(mesh);
         try {
           renderer.setRenderTarget(target[kind]);
           // Scene materials inherit the world's lights/fog. Fullscreen post
           // meshes render in isolation, so their cache keys need an empty scene.
-          if(kind==='scene'&&lightingScene)await renderer.compileAsync(scene,camera,lightingScene);
+          if((kind==='scene'||entry.object)&&lightingScene)await renderer.compileAsync(scene,camera,lightingScene);
           else await renderer.compileAsync(scene,camera);
           done.push({id:entry.id,target:kind});
         } finally { scene.remove(mesh);geometry.dispose(); }
