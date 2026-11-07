@@ -21,11 +21,18 @@ test('XB7 overwrite composition, npc4 reentry, clone call and WeakSet identity',
   assert.match(s.vertexShader+s.fragmentShader,new RegExp('capture:'+(style==='npc'?'cloth':style)));assert.throws(()=>registerActorPatch({...fake,id:'late'}),/compil/i);
  }}finally{setActorLookOverride(null);}
 });
-test('XB7 cheap Standard and Lambert fallback receive patch without extra maps',()=>{
+test('XB7FU Standard cheap keeps source lighting maps/scalar; Lambert escape composes',()=>{
  try{for(const fallback of [false,true]){
   setActorLookOverride({actors:true,profile:'T1',...(fallback?{cheapPath:'lambert'}:{})});registerActorPatch(fake);const look=actorLook(),map=new T.Texture(),source=new T.MeshStandardMaterial({map,roughness:.1,normalMap:new T.Texture(),roughnessMap:new T.Texture()});
-  const m=look.cheap(source);assert.notEqual(m,source);assert.equal(m.map,map);assert.equal(m.metalness??0,0);for(const k of ['normalMap','roughnessMap','metalnessMap','aoMap','emissiveMap'])assert.ok(!m[k]);assert.ok(fallback?m.isMeshLambertMaterial:m.isMeshStandardMaterial);look.applySkinned(m);const s=shaderFor(T,m);m.onBeforeCompile(s);assert.match(s.fragmentShader,/fake:grid/);assert.ok(s.fragmentShader.indexOf('// fake:grid')<s.fragmentShader.indexOf('// xb7:contact:fragment'));
+  source.normalScale.set(.7,.8);
+  const m=look.cheap(source);assert.notEqual(m,source);assert.equal(m.map,map);assert.equal(m.metalness??0,0);
+  if(fallback){assert.ok(!m.normalMap);assert.ok(!m.roughnessMap);}
+  else{assert.equal(m.normalMap,source.normalMap);assert.equal(m.roughnessMap,source.roughnessMap);assert.equal(m.roughness,source.roughness);assert.deepEqual(m.normalScale,source.normalScale);assert.notEqual(m.normalScale,source.normalScale);}
+  for(const k of ['metalnessMap','aoMap','emissiveMap'])assert.ok(!m[k]);assert.ok(fallback?m.isMeshLambertMaterial:m.isMeshStandardMaterial);look.applySkinned(m);const s=shaderFor(T,m);m.onBeforeCompile(s);assert.match(s.fragmentShader,/fake:grid/);assert.ok(s.fragmentShader.indexOf('// fake:grid')<s.fragmentShader.indexOf('// xb7:contact:fragment'));
  }}finally{setActorLookOverride(null);}
+});
+test('XB7FU unmapped cheap roughness retains the scalar clamp',()=>{
+ try{setActorLookOverride({actors:true});for(const [source,want]of [[.1,.45],[.8,.8],[1,.9]])assert.equal(actorLook().cheap(new T.MeshStandardMaterial({roughness:source})).roughness,want);}finally{setActorLookOverride(null);}
 });
 test('XB7 repeat apply is inert; roughness maps preserved; fill unchanged',()=>{
  try{setActorLookOverride({actors:true,profile:'T1'});const look=actorLook(),m=material(look),hook=m.onBeforeCompile,key=m.customProgramCacheKey;actorMaterial(m);look.applySkinned(m);assert.equal(m.onBeforeCompile,hook);assert.equal(m.customProgramCacheKey,key);assert.equal(m.emissiveIntensity,.085);assert.equal(m.envMapIntensity,.85);

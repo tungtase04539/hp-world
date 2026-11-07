@@ -120,6 +120,13 @@ export const WET_ALBEDO_GLSL = /* glsl */`
  xb7_n = normalize(xb7_n * mat3(viewMatrix));
 float xb7_w = xb7_surfaceWetness(xb7_n);
 vec3 xb7_row = xb7_wetRow(xb7_actorClass);
+// Some kit panes bake a bright blue sky gradient into their vertex colour.
+// XD1 veh.glass dark #101616 is the diffuse ceiling, never an albedo lift.
+// Actual sky colour belongs to the specular probe, not this baked gradient.
+if (xb7_actorClass == ${classId('glass')}) diffuseColor.rgb = min(diffuseColor.rgb, vec3(0.00518152, 0.00802319, 0.00802319));
+// Keep dark navy/black fabric matte, including when wet. This is evaluated
+// from the original albedo, before XD6's multiplicative darkening.
+float xb7_clothSheen = xb7_actorClass == ${classId('cloth')} ? smoothstep(0.03, 0.08, dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722))) : 1.0;
 diffuseColor.rgb *= mix(1.0, xb7_row.x, xb7_w);
 float xb7_y = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
 diffuseColor.rgb = mix(vec3(xb7_y), diffuseColor.rgb, mix(1.0, xb7_row.y, xb7_w));
@@ -127,7 +134,23 @@ diffuseColor.rgb = mix(vec3(xb7_y), diffuseColor.rgb, mix(1.0, xb7_row.y, xb7_w)
 export const WET_ROUGHNESS_GLSL = /* glsl */`
 // xb7:wet:rough
 #ifdef STANDARD
-roughnessFactor = mix(roughnessFactor, xb7_row.z, xb7_w);
+roughnessFactor = mix(roughnessFactor, mix(roughnessFactor, xb7_row.z, xb7_clothSheen), xb7_w);
+#endif
+`;
+const CONTRAST_GLSL = /* glsl */`
+// xb7:contrast:ambient
+reflectedLight.indirectSpecular *= xb7_clothSheen;
+#ifdef STANDARD
+if (xb7_actorClass == ${classId('glass')}) {
+ // XD1 veh.glass typ #1A2222: linear Y .0148. Preserve the existing dark
+ // diffuse ceiling; broad probe reflections must not turn it into grey paint.
+ // The low roughness/direct highlights and grazing sky reflection remain.
+ float xb7_specY = dot(reflectedLight.indirectSpecular, vec3(0.2126, 0.7152, 0.0722));
+ float xb7_baseY = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+ float xb7_limit = max(0.0, 0.0148 - xb7_baseY);
+ float xb7_grazing = pow(1.0 - clamp(dot(normal, geometryViewDir), 0.0, 1.0), 5.0);
+ reflectedLight.indirectSpecular *= mix(min(1.0, xb7_limit / max(xb7_specY, 0.000001)), 1.0, xb7_grazing);
+}
 #endif
 `;
 export const DEBUG_CLASS_GLSL = /* glsl */`
@@ -161,7 +184,11 @@ function suffix(key, material, cheap) {
   let clean = String(key);
   for (const old of [...knownSuffixes].sort((a, b) => b.length - a.length)) clean = clean.split(old).join('');
   const keys = selected(material).map(p => p.cacheKey);
-  const tail = '|xb7:' + lookKey() + ':' + profile(cheap) + (keys.length ? '|' + keys.join('|') : '');
+  // XB7's code is profile-independent. A boot-time fallback is diagnostic only:
+  // putting T2 in the key would retain a second, identical T3/T2M program later.
+  // Three already keys the material/maps/defines; profile-specific registered
+  // patches must describe their actual shader variant in their own cacheKey.
+  const tail = '|xb7:' + lookKey() + (material.isMeshLambertMaterial ? ':lambert' : ':standard') + (keys.length ? '|' + keys.join('|') : '');
   knownSuffixes.add(tail); diagnostic(cheap);
   return clean + tail;
 }
@@ -180,6 +207,7 @@ function parts(shader, material, kind, renderer) {
     f = insertActorChunk(f, 'common', WET_FRAGMENT_PARS_GLSL);
     f = insertActorChunk(f, 'color_fragment', WET_ALBEDO_GLSL);
     f = insertActorChunk(f, 'normal_fragment_begin', WET_ROUGHNESS_GLSL, false);
+    f = insertActorChunk(f, 'aomap_fragment', CONTRAST_GLSL);
     f = insertActorChunk(f, 'dithering_fragment', DEBUG_CLASS_GLSL);
     shader.vertexShader = v; shader.fragmentShader = f;
     shader.uniforms.xb7_wet = WEATHER_WET_U;
@@ -193,11 +221,17 @@ function parts(shader, material, kind, renderer) {
   diagnostic(cheapMaterials.has(material));
 }
 const shaderPatches = new WeakMap();
+function sourceProgramKey(material, before) {
+  const key = material.customProgramCacheKey;
+  // Three's default key reads this.onBeforeCompile. After composition that is
+  // our shared wrapper, so retain the source hook's identity, still lazily.
+  return key === THREE.Material.prototype.customProgramCacheKey ? () => before.toString() : key;
+}
 function applyKit(material) {
   if (patched.has(material)) return material;
-  const before = material.onBeforeCompile, key = material.customProgramCacheKey();
+  const before = material.onBeforeCompile, key = sourceProgramKey(material, before);
   material.onBeforeCompile = function(shader, renderer) { before.call(this, shader, renderer); parts(shader, material, 'kit', renderer); };
-  material.customProgramCacheKey = () => suffix(key, material, false);
+  material.customProgramCacheKey = function() { return suffix(key.call(this), material, false); };
   patched.add(material); patchedCount++; return material;
 }
 function applySkinned(material) {
@@ -205,7 +239,7 @@ function applySkinned(material) {
   if ('roughness' in material && !material.roughnessMap) material.roughness = THREE.MathUtils.clamp(material.roughness, .45, .9);
   // Each getter returns a stable composition of the assignment current at that
   // point. A later npc4 wrapper may call that snapshot without recursion.
-  const initialKey = material.customProgramCacheKey();
+  const initialKey = sourceProgramKey(material, material.onBeforeCompile);
   let compile, cacheKey;
   const compose = before => function(shader, renderer) {
     before?.call(this, shader, renderer);
@@ -213,7 +247,7 @@ function applySkinned(material) {
   };
   const composeKey = before => function() { return suffix(before.call(this), material, cheapMaterials.has(material)); };
   compile = compose(material.onBeforeCompile);
-  cacheKey = composeKey(() => initialKey);
+  cacheKey = composeKey(initialKey);
   Object.defineProperties(material, {
     onBeforeCompile: { configurable: true, enumerable: true, get: () => compile, set: fn => { compile = compose(fn); } },
     customProgramCacheKey: { configurable: true, enumerable: true, get: () => cacheKey, set: fn => { cacheKey = composeKey(fn); } },
@@ -223,7 +257,16 @@ function applySkinned(material) {
 function cheap(m) {
   const Material = cheapPath() === 'lambert' ? THREE.MeshLambertMaterial : THREE.MeshStandardMaterial;
   const result = new Material({ color: m.color, map: m.map, alphaTest: m.alphaTest, side: m.side, transparent: m.transparent, depthWrite: m.depthWrite });
-  if (result.isMeshStandardMaterial) { result.roughness = THREE.MathUtils.clamp(m.roughness ?? .8, .45, .9); result.metalness = 0; }
+  if (result.isMeshStandardMaterial) {
+    // A scalar alone cannot represent source roughness * texture.g. Keep the
+    // same lighting inputs as the full N1 material; XH1 owns the hardware cost.
+    result.roughnessMap = m.roughnessMap;
+    result.normalMap = m.normalMap;
+    result.normalMapType = m.normalMapType;
+    if (m.normalScale) result.normalScale.copy(m.normalScale);
+    result.roughness = m.roughnessMap ? m.roughness : THREE.MathUtils.clamp(m.roughness ?? .8, .45, .9);
+    result.metalness = 0;
+  }
   cheapMaterials.add(result); return result;
 }
 export function actorLook() {
