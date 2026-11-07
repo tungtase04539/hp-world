@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "notes": "Rates are shifted exponential meanGap seconds plus minGap; gains vary +/-3 dB, pitch +/-4%. Uncatalogued IDs are silent. Gull/scooter recordings await CC0 sources; no substitute species/vehicle recordings.",
+  "notes": "Rates are shifted exponential meanGap seconds plus minGap; gains vary +/-3 dB, pitch +/-4%. Uncatalogued IDs are silent. Gull/scooter: owner #12 (04/11/2026) approved software synthesis without external sources; pending F4 catalog import.",
   "districts": {
     "harbour": {
       "base": {

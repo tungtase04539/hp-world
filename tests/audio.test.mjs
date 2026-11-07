@@ -98,7 +98,7 @@ test('hidden/disposed mixer cancels demand loads', async () => {
   mixer.hidden=true;assert.equal(await mixer.load(catalog.entries[0]),null);mixer.dispose();assert.equal(await mixer.load(catalog.entries[0]),null);assert.equal(calls,0);
 });
 test('catalog uses final casual situations and complete bilingual timed cues', () => {
-  assert.equal(catalog.entries.length,211);
+  assert.equal(catalog.entries.length,218); // E11: seven approved A21 ambience ids.
   const voices=catalog.entries.filter(v=>v.kind==='voice');assert.equal(voices.length,150);
   for (const v of voices) { assert.ok(v.subtitles.vi.length);assert.equal(v.subtitles.vi.length,v.subtitles.en.length); for (const c of v.subtitles.vi) assert.ok(c.start>=0 && c.end>c.start); }
   for (const ideaId of ['traffic_collision','traffic_near_miss','traffic_blocked','traffic_horn']) assert.ok(voices.filter(v=>v.ideaId===ideaId).length>=3);

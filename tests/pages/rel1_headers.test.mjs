@@ -44,8 +44,8 @@ test('REL1 real HEAD release paths each get one Cache-Control even while content
   const text = p.plan.find(e => e.path === '_headers').content;
   const audio = JSON.parse(execFileSync('git', ['-C', ROOT, 'show', `${p.sha}:content/audio/manifest.json`], { encoding: 'utf8' }));
   checkFiles(p.plan, text, audio);
-  assert.equal(p.plan.filter(e => /^assets\/audio\//.test(e.path)).length, 211);
-  assert.equal(p.plan.filter(e => /^assets_lite\/audio\//.test(e.path)).length, 211);
+  assert.equal(p.plan.filter(e => /^assets\/audio\//.test(e.path)).length, 218);
+  assert.equal(p.plan.filter(e => /^assets_lite\/audio\//.test(e.path)).length, 218);
   assert.ok(!p.errors.some(error => error.includes('Cache-Control')), p.errors.join('\n'));
 });
 
