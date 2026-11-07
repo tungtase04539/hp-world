@@ -9,11 +9,18 @@ import { validateIntent } from '../game/jobs4/task.js';
 export async function register(app, opts = {}) {
   if ((opts.enabled ?? app.config?.v2?.enabled ?? parseBool(process.env.V2_ENABLED)) !== true) return;
   const service = name => app.has(name) ? app.get(name) : null;
-  const tables = opts.tables ?? Object.fromEntries(['economy','ranks','jobs'].map(name =>
+  const tables = opts.tables ?? Object.fromEntries(['economy','ranks','jobs','events'].map(name =>
     [name, JSON.parse(fs.readFileSync(new URL(`../../../content/v2/${name}.json`, import.meta.url), 'utf8'))]));
+  async function enrich(id, ctx) {
+    if (!ctx || ctx.canPlay !== true || ctx.dailyLimitReached === true || !opts.context) return ctx;
+    const extra = await opts.context(id, ctx);
+    if (!extra || typeof extra !== 'object' || Array.isArray(extra) ||
+        Object.keys(extra).some(key => !['weather','streetEvents'].includes(key))) throw httpError(503, 'service_unavailable');
+    return {...ctx, ...extra};
+  }
   const jobs = createJobs4({db: app.db, tables, plugins: opts.plugins ?? [], policies: opts.policies ?? {}, bus: opts.bus ?? v2bus,
     flags: opts.flags ?? {}, now: () => app.nowMs?.() ?? Date.now(),
-    authority: {context: id => service('quest3Authority')?.context(id), sessionOf: id => service('social')?.sessionOf(id)},
+    authority: {context: async id => enrich(id, await service('quest3Authority')?.context(id)), sessionOf: id => service('social')?.sessionOf(id)},
     playtime: {usedTodayS: id => service('playtime')?.usedTodayS(id)}});
   app.provide('jobs4', jobs);
   async function identity(req) {
@@ -27,10 +34,10 @@ export async function register(app, opts = {}) {
     const ctx = await service('quest3Authority')?.context(claims.sub);
     if (!ctx) throw httpError(503, 'service_unavailable');
     if (ctx.canPlay !== true || ctx.dailyLimitReached === true) throw httpError(403, 'not_eligible');
-    return {account: claims.sub, ctx: {...ctx, age: row.age_band, accountCreatedAt: row.created_at}};
+    return {account: claims.sub, ctx: {...await enrich(claims.sub, ctx), age: row.age_band, accountCreatedAt: row.created_at}};
   }
   async function safe(fn) {
-    try { return await fn(); }
+    try { return await (opts.context?.run ? opts.context.run(fn) : fn()); }
     catch (error) {
       if (error.status) throw httpError(error.status, error.message);
       throw httpError(503, 'service_unavailable');

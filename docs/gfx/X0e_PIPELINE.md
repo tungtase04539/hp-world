@@ -203,9 +203,15 @@ git commit -m "X0e: ghim manifest texture KTX2 đã kiểm"
 
 `sw.js` already treats `.ktx2` as a heavy immutable asset. No service-worker cache bump is needed. This package edits neither publication tooling nor the asset pin.
 
-## X0eT: xd2-f789 visual record (07/11/2026)
+## X0eT / X0eT2: xd2-f789 visual record (07/11/2026)
 
-Host Claude reviewed the 88 texture candidates on 06/11/2026: 83 passed and five failed. The supplied `qc/textcheck.json` is used unchanged, retaining the actual reviewer and date in provenance. Decision B (owner, 07/11/2026) accepts 68 rows into the catalogue (59 materials and nine decals) and defers the 15 hero plaster/trim UIDs enumerated in `tools/gfx/catalog_deferrals.json` with `DEFERRED_RESIDENCY_BUDGET`. Pass that file through `build_materials.mjs --deferrals tools/gfx/catalog_deferrals.json`. The resulting catalogue has no `NO_VISUAL_CHECK` exclusions; its 20 xd2-f789 refusals are exactly the five failed files plus the 15 deferrals. The 14 ordinary xd2-f789 exclusions are unchanged.
+Host Claude reviewed the 88 texture candidates on 06/11/2026: 83 passed and five failed. The supplied `qc/textcheck.json` is used unchanged, retaining the actual reviewer and date in provenance. Decision B (X0eT, owner, 07/11/2026) accepted 68 rows (59 materials and nine decals) and deferred 15 hero plaster/trim rows for the former family residency bound. Decision C after XB3R (X0eT2, 07/11/2026) accepts those 15 materials: all 83 reviewed passing rows are now accepted (74 materials and nine decals). The catalogue has no `NO_VISUAL_CHECK` or `DEFERRED_RESIDENCY_BUDGET` exclusions; exactly five xd2-f789 refusals remain. The 14 ordinary xd2-f789 exclusions are unchanged. The generic owner `--deferrals` mechanism stays available, with no active list since X0eT2; `tools/gfx/catalog_deferrals.json` is removed.
+
+Build from a design copy containing the reviewed `xd2-f789/qc/textcheck.json`, without a deferrals flag:
+
+```sh
+node tools/gfx/build_materials.mjs --design <reviewed-X0e-design> --xd6 <XD6> --out content/gfx
+```
 
 The five `VISUAL_CHECK_FAIL` ids await redraw and another actual visual check:
 
@@ -217,9 +223,9 @@ The five `VISUAL_CHECK_FAIL` ids await redraw and another actual visual check:
 
 When `visualRecord()` returns null, only an object selected from `source.visual_text_check ?? source.textCheck ?? textcheck[id]` with a reviewer (`by`/`checked_by`), an explicit `at`, and a result matching `/^(fail|reject)/i` produces `VISUAL_CHECK_FAIL`. Missing records, other ids, missing reviewers or dates remain `NO_VISUAL_CHECK`; string records retain their existing rules. Refusals retain `{pkg,file,reason,refused:true}` and textcheck notes never enter generated output. Accepted-row fields and `visualRecord()` are unchanged.
 
-The ingest plan still sees all 83 passing candidates because catalogue deferrals belong to the metadata builder: base/final plans have 560/643 rows, 88/5 refusals, and `budget.pass:false` in both stress estimates. The regenerated `reduced` residency for the 68 accepted catalogue rows passes all ten profile/caps combinations with the existing owner budgets. See `docs/X0eT_REPORT.md` for counts, exact hashes and the base/final table.
+The X0eT ingest comparison (560/643 rows, 88/5 refusals, `budget.pass:false` in both independent stress estimates) is historical evidence, not the used-residency capacity gate. XB3R's `--selection used --residency reduced` counts actual core kit rows plus ground, masks and facade decal reserves; its all-83 what-if passes all ten profile/caps combinations with existing owner budgets. The current kit resolver selects none of the xd2-f789 wall/trim rows, so accepting the 15 adds no resident rows. See `docs/X0eT_REPORT.md` for decision B, `docs/XB3R_REPORT.md` for the capacity model, and `docs/X0eT2_REPORT.md` for the regenerated plan and exact delta.
 
-X0eT ships no KTX2 or texture manifest. KTX2 for these rows comes from the host publication ingest in the runbook above, followed by its quality probe, storage commit and serialized manifest/asset repin after A20/A22, plus REL2/XB11 Pages rows. Until publication, XB3 continues using token colours. The 24 accepted alpha rows (15 cutout, nine coverage) listed in the report are mandatory publication probe cases and must enter the X0eU redo allowlist after X0eT; the existing RGBA 45 dB gate remains binding.
+Accepted ≠ visible: host KTX2 publication ingest is pending, and the kit resolver does not reference xd2-f789 rows yet. XB3 continues using token colours until publication; kit wiring also requires a new budget check against XB3R's what-if (b). Host publication uses the runbook above, followed by the quality probe, storage commit and serialized manifest/asset repin after A20/A22, plus REL2/XB11 Pages rows. The 24 accepted alpha rows (15 cutout, nine coverage) listed in `docs/X0eT_REPORT.md` remain mandatory publication probe cases and the unchanged X0eU redo allowlist after X0eT2. None of the 15 newly accepted rows has alpha or belongs to that list. The existing RGBA 45 dB gate remains binding.
 
 ## sharp on the host
 

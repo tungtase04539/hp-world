@@ -16,7 +16,7 @@ export async function register(app,opts={}) {
   const limiter=createKeyedLimiter({rate:2,burst:20,max:20000}); // G17 proposal; clubs gate's existing policy.
   const rep=createRepBoards({db:app.db,now,tables,sources:opts.sources??null,bus:opts.bus??v2bus,
     trust:()=>{const t=service('trust');return t?{inputs:id=>t.inputs(id),config:app.config?.trust}:null;},sessions:()=>service('sessions')});
-  await rep.refresh();
+  if (!opts.deferRefresh) await rep.refresh();
   app.provide('rep',rep);
   const cancellations=[app.timers.every(REP_PROPOSALS.refreshS*1000,'v2_rep_refresh',()=>rep.refresh()),
     app.timers.every(60000,'v2_rep_visits',()=>rep.sampleVisits())];
