@@ -15,8 +15,14 @@ export function mountPhoto(options) {
   const number = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 1 });
   const button = (action, cls, text, fn) => { const e = make('button', cls, text); e.type = 'button'; e.setAttribute('data-service-action', action); frame.listen(e, 'click', fn); return e; };
   const overlay = make('div', 'g6-photo-overlay'), brief = make('section', 'g6-photo-brief'), viewfinder = make('div', 'g6-photo-viewfinder');
-  viewfinder.setAttribute('aria-label', 'Kéo để nhìn; hai ngón để đổi tiêu cự');
-  viewfinder.append(make('span', 'g6-photo-scene-label', `${task.checkinName.vi} · ${task.subjects.length} người`));
+  viewfinder.setAttribute('role', 'group');
+  viewfinder.setAttribute('aria-label', 'Kéo để nhìn; hai ngón hoặc con lăn để đổi tiêu cự. Lưới một phần ba, góc khung và đường chân trời xoay theo độ nghiêng máy.');
+  const guides = make('div', 'g6-photo-guides'), horizon = make('span', 'g6-photo-horizon');
+  guides.setAttribute('aria-hidden', 'true');
+  for (const line of ['v1', 'v2', 'h1', 'h2']) guides.append(make('span', `g6-photo-third g6-photo-third-${line}`));
+  for (const corner of ['tl', 'tr', 'br', 'bl']) guides.append(make('span', `g6-photo-corner g6-photo-corner-${corner}`));
+  guides.append(horizon); viewfinder.append(guides);
+  let guideRoll = null;
   const fillBand = task.tolerances.perfect.predicates.find(p => p.metric === 'subjectFill'), levelBand = task.tolerances.perfect.predicates.find(p => p.metric === 'horizonDeg');
   brief.append(make('strong', '', `${task.checkinName.vi} · ${task.subjects.length} người`), make('p', '', `Dáng ${task.brief.poseIndex + 1} · ${task.brief.light === 'xuoi' ? 'Xuôi sáng' : task.brief.light === 'nghieng' ? 'Nghiêng sáng' : 'Ngược sáng'}${task.brief.tripod ? ' · Chân máy' : ''}`), make('small', '', `Chủ thể ${number.format(fillBand.min * 100)}–${number.format(fillBand.max * 100)}% · Chân trời ±${number.format(levelBand.value)}°`));
   const caption = make('p', 'g6-photo-placeholder', 'Chọn dáng · Ngắm khung · Chụp ảnh');
@@ -147,8 +153,14 @@ export function mountPhoto(options) {
     if (task.tour && sceneBucket !== Math.floor(clock.now() / task.tour.task.sim.stepMs)) { sceneBucket = Math.floor(clock.now() / task.tour.task.sim.stepMs); updateScene(); }
     for (let i = 0; i < poseButtons.length; i++) poseButtons[i].setAttribute('aria-pressed', String(poseIndex === i));
     shoot.disabled = completed || poseIndex === null || attempts >= task.maxShots || !!pending; deliver.disabled = completed || selected === null || clock.now() < task.durationMs;
-    const snapshot = camera?.read?.() || task.view, encoded = encodeShot({ ...snapshot, width: root.clientWidth || 1600, height: root.clientHeight || 900 }, Math.min(attempts + 1, task.maxShots));
+    const current = camera?.read?.(), snapshot = current || task.view, encoded = encodeShot({ ...snapshot, width: root.clientWidth || 1600, height: root.clientHeight || 900 }, Math.min(attempts + 1, task.maxShots));
     const decoded = decodeShot(encoded), m = shotMetrics(task, { ...decoded, atMs: Math.round(clock.now()) }, { poseIndex, tripod });
+    // Reuse G16's existing roll magnitude and this update's camera snapshot.
+    // The sign of camera-local world-up gives the screen direction; invalid or
+    // unavailable geometry leaves a neutral guide without changing scoring.
+    const c = decoded.camera, upX = c ? 2 * (c.qx * c.qy + c.qz * c.qw) : 0;
+    const roll = current && m.distance > 0 && Number.isFinite(m.horizonDeg) ? m.horizonDeg * (upX < 0 ? -1 : 1) : 0;
+    if (roll !== guideRoll) { guideRoll = roll; horizon.style.setProperty('--g6-photo-roll', `${roll}deg`); }
     if (Number.isFinite(m.zoomMm)) { zoom.value = String(m.zoomMm); zoomLabel.firstChild && (zoomLabel.firstChild.textContent = `Tiêu cự ${number.format(m.zoomMm)} mm`); }
     light.textContent = `${m.lightClass === 'xuoi' ? 'Xuôi sáng' : m.lightClass === 'nghieng' ? 'Nghiêng sáng' : 'Ngược sáng'} · ${m.levelRow ? 'Chân trời thẳng' : 'Máy đang nghiêng'}`;
     strip.setAttribute('aria-label', selected ? `Đang chọn ảnh ${selected}` : 'Chưa có ảnh');
