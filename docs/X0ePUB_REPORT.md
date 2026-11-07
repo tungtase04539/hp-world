@@ -717,3 +717,85 @@ NODE_PATH dùng `X0eP/server/node_modules` và `X0eP/tools/qa/node_modules`; PW_
 **REL2/XB11 làm riêng theo pipeline bước 4:** thêm Pages row `lib/jsm/libs/basis/*.wasm`, row runtime `content/gfx/textures.json`, handling paired `assets/gfx/**` + `assets_lite/gfx/**` trong `tools/build_pages.mjs` và Pages manifest; kèm licence runtime liền kề theo policy owner. JS đã được glob hiện có bao phủ; không xuất `tools/vendor/**`. Release tooling và service worker không đổi trong job này; không build/deploy/release/push.
 
 STATUS: NO-GO: runtime XB3 trả toàn pool về màu token khi thiếu row; texture mới chưa áp dụng trong golden scenes; suite còn 27 lỗi nền
+
+
+## Fix round F
+
+Ngày 07/11/2026, X0ePUBF; base được giao `rv/X0ePUB` / `fix/X0ePUB` `934292f6`, đóng gói trong hộp thành `116ff19`. SHA-256 `library.js` nền: `fca2b6ef62164948ae2953bb04831d43292eda367a4065d112a8ab413e042b9b`. Phần báo cáo X0ePUB và trạng thái NO-GO lịch sử ở trên giữ nguyên. Vòng F hoàn tất sửa code, kiểm thử Node và mô hình bộ nhớ; tour GPU cùng kiểm kho thuộc bước host sau merge.
+
+### Thay đổi và hợp đồng
+
+Chỉ đổi `js/gfx/materials/library.js`, thêm đúng `tests/gfx_x0epubf_fallback.test.mjs`, nối báo cáo này và ghi chú `KNOWLEDGE.md`. Không cần sửa `pool.js`. Giữ nguyên catalogue, 165 row / 470 file, `textures.json` (SHA-256 `8bbb8e013d9255f7c796a26c29129540b6a8488c0697af8f4d0dc4496cd5aef7`), `ASSETS_SHA`, residency, `capacityFor`, mip skip, budget owner, gate RGBA45/visual/seam và storage commit `50c4ff49`. Không tạo lại subset, không phục hồi row bị loại, không push/release/network.
+
+`pair.fallback` chỉ bật khi không có manifest hoặc không còn row nào có đủ map/file của variant đang chọn. `publishedRows` kiểm cả manifest row, map bắt buộc (gồm NRAO khi cần) và file được công bố; `tokenRows` là phần còn thiếu trong pool live. Pool capacity >0 có ít nhất một row hợp lệ giữ array nén đúng format/kích thước/mip/capacity cũ. Mask vẫn khởi tạo lazy.
+
+Chọn đường **bảng layer `noTex` đã có**, dùng chính layer đã acquire: không thêm table column, không đổi pool key và không gọi `tokenFill` cho albedo/NRAO/decal trong array nén. Row thiếu lấy typ/PBR/wet từ token, normal trung tính, AO=1, alpha=1; metal-mask chuyển sang metalness token vì không lấy alpha từ texture. Cut/decal vẫn dùng đúng program/state tương ứng. Không có KTX2 load cho row thiếu, kể cả thiếu riêng map NRAO hoặc file không nằm trong manifest.files.
+
+Ô noTex hiện hữu nhận giá trị 2 cho row token này, còn flat glass/metal ở `capacity+i` vẫn nhận 1. Shader chuyển tint ratio → màu linear tuyệt đối khi noTex>1.5, sau khi đọc bảng và feed BatchedMesh, trước `vertex_end` extensions. Hook dùng anchor Three `#include <fog_vertex>` đã được static audit kiểm; mọi material của cùng thư viện có manifest nhận cùng đoạn shader. Cách này giữ nguyên `gfxTint` của worker XB2/XB9, `prepare`, `setInstance` và `batchParams`, tránh sửa buffer sau khi r186 đã upload. Không đổi tên uniform, định nghĩa state, custom program key hay số program. Thư viện runtime là singleton theo profile như trước; manifest được cố định trong lifetime.
+
+Một lease albedo/decal có cả row publish và token cùng pool/program được chấp nhận: `place()` và `lease.slots` trả cùng `poolKey/kind`, layer riêng nằm trong capacity; mesh/batch dùng chung material, bảng chọn nhánh theo layer. `setInstance()` tiếp tục từ chối mesh sai pool/program. Đây là lựa chọn ít xâm lấn hơn remap row sang flatPair (làm lệch grouping của worker) hoặc thêm sampler/program/storage màu riêng.
+
+Mask không có layer table/noTex nên pool mask trộn có thêm array token **4×4 RGBA8**, depth bằng capacity đã có và dùng đúng chỉ số slot của allocator chính; không mở rộng số lease/slot. `maskArray()` trả array theo route của các lease đang giữ. Một lease trộn mask publish/token, hoặc lease mới trái route với lease mask còn sống cùng pool, bị từ chối trước I/O với `Mask leases must use one acquired array`; mọi reference mới rollback. Consumer phải release route cũ rồi acquire route mới và lấy lại `maskArray()`. Điều này giữ một array cho mỗi pool trong API cũ, không âm thầm bind sai array cho mesh. Array phụ được dispose cùng pool, và `stats()` cộng đủ texture/CPU/HUD bytes (không cộng đôi capacity). Subset thật cần 1.280 byte token mask ở mỗi tier/caps, đã nằm trong phần fallback storage mà hợp đồng budget dự phòng.
+
+Lỗi **residency mismatch thật** vẫn gọi `replaceWithTokenPool` cho toàn pool: hủy upload đang chờ, đổi color/NRAO sang token storage, bỏ array mask phụ, clear tokenRows, khôi phục layer params ban đầu và cập nhật uniform. Refcount/LRU/layer/table/lease vẫn giữ; tint ratio trong geometry không phải sửa lại. Pool hoàn toàn chưa publish và manifest absent/null/404 giữ đường all-token cũ. `gfx2` off không gọi material inputs/renderer/network.
+
+### Kiểm thử trong hộp
+
+Chạy với Node `v24.21.0`, loader vendored Three `--import ./tests/net/register.mjs`, tuần tự, có timeout. Không cài dependency. Evidence ở `/work/evidence/x0epubf/`.
+
+| Bộ kiểm | Base | Cuối |
+|---|---:|---:|
+| `gfx_xb3_*.test.mjs`, `gfx_xb2b_materials.test.mjs`, `gfx_ktx2*.test.mjs` | 52 pass / 0 fail / 0 skip | 52 pass / 0 fail / 0 skip |
+| `gfx_x0epubf_fallback.test.mjs` | 2 ca identity/off chạy đối chứng | 10 pass / 0 fail / 0 skip |
+| Tổng suite cuối | — | **62 pass / 0 fail / 0 skip**, exit 0 |
+
+10 ca mới gồm: mixed pool tải/upload đúng row publish và dùng chung program; pool hoàn toàn token; absent/null/404 identity; không ghi array nén khi acquire token; mock renderer/pool từ chối compressed `fill`; mask token/publish và rollback route trộn; thiếu map/file; tint worker/instance/batch + flat; residency mismatch pool-wide; gfx2 absent/0 inert. Test identity chụp byte texture/table/attributes, format/filter/wrap/version/layer updates, uniforms, shader, program keys, material state, stats và release ở cả 5 tier × desktop/phone. Snapshot được lấy từ **library base nguyên byte** bằng loader ngoài repo, SHA-256 tổng `d81f890cdf8e8e6c669486baeb2df9f05c38ee1539c2f0bab06631844cd729d0`; candidate trùng. Đây là chứng minh Node về dữ liệu/state gửi GPU, không phải phép so pixel GPU.
+
+Danh sách lỗi nền tái hiện trong lệnh bắt buộc của hộp: **rỗng**. Lỗi host `gfx_ktx2` CRLF `113005≠112986` được task ghi nhận là có sẵn, không tái hiện trên checkout LF này; không sửa fixture/vendor để né lỗi. 27 lỗi của suite host rộng hơn trong phần X0ePUB cũ vẫn là lịch sử, không suy từ 52 test này rằng chúng đã được sửa. Lượt đầu thiếu loader không resolve được `three`; log giữ tại `base_gfx_tests.tap`, không dùng làm đối chứng. Một candidate từng trượt static audit do target nội bộ GLSL; đã thay bằng anchor Three thật, không nới audit. Log đó giữ tại `candidate_static_failure.log`.
+
+```sh
+# Base đã chạy trước sửa library:
+timeout 300s node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/gfx_xb3_*.test.mjs tests/gfx_xb2b_materials.test.mjs tests/gfx_ktx2*.test.mjs
+# Candidate cuối:
+timeout 300s node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/gfx_xb3_*.test.mjs tests/gfx_xb2b_materials.test.mjs tests/gfx_ktx2*.test.mjs tests/gfx_x0epubf_fallback.test.mjs
+# Identity/off trên library base, không thay working tree:
+timeout 120s node --import ./tests/net/register.mjs --import /work/evidence/x0epubf/base_register.mjs --test --test-concurrency=1 --test-name-pattern='absent/null/404|gfx2 off' tests/gfx_x0epubf_fallback.test.mjs
+```
+
+`tests_comparison.json` đối chiếu đủ 52 tên, 0 đổi trạng thái/0 thiếu; `base_gfx_tests_registered.tap`, `base_identity.log` và `final_gfx_tests.log` lưu raw. Suite cuối ~30,25 s, peak child RSS 265.228 KiB; budget ~0.40 s, peak RSS 122888 KiB. Peak cgroup cả hộp (bao gồm tmpfs, không phải chỉ RSS) lúc chốt 1.313.185.792 byte, dưới 4 GB. Các lệnh đo đều có timeout; evidence tổng khoảng 2,2 MB, dưới 60 MB.
+
+### Budget trước → sau
+
+Probe và `subset_manifest.json` đã được chép vào evidence trước khi chạy, input read-only giữ nguyên. Script SHA-256 `709139982cadb74dfe67c477c0859bf901007cd87053fca30e2a43fdad797f5d` trùng bản được giao:
+
+```sh
+timeout 180s node --import ./tests/net/register.mjs /work/evidence/x0epubf/budget_probe.mjs /work/repo
+```
+
+Dùng fixed capacities XB3R `used/reduced`, reserve landmark hiện hữu, gọi `maskArray()` để tính cả mask lazy. Capacity trong bảng là tổng slot **pair**, không cộng lại NRAO twin/flat table/mask array phụ. “Reserved” gồm cả pool token; “usable” là capacity của pool có row publish, không phải số row được publish. Resident là allocation mô hình toàn capacity/mip/table, không phải FPS hay bộ nhớ GPU đo tại camera.
+
+| Tier | Caps | usablePools trước → sau | Reserved capacity trước → sau | Usable capacity trước → sau | Resident MiB trước → sau | Owner cap MiB |
+|---|---|---:|---:|---:|---:|---:|
+| T3 | desktop | 0 → 9 | 253 → 253 | 0 → 245 | 0.051758 → 161.630280 | 384 |
+| T3 | phone | 0 → 9 | 253 → 253 | 0 → 245 | 0.051758 → 129.710579 | 384 |
+| T2 | desktop | 0 → 8 | 249 → 249 | 0 → 245 | 0.050293 → 105.628815 | 256 |
+| T2 | phone | 0 → 8 | 249 → 249 | 0 → 245 | 0.050293 → 87.709114 | 256 |
+| T2M | desktop | 0 → 9 | 253 → 253 | 0 → 245 | 0.051758 → 40.442780 | 96 |
+| T2M | phone | 0 → 9 | 253 → 253 | 0 → 245 | 0.051758 → 32.460579 | 96 |
+| T1 | desktop | 0 → 8 | 233 → 233 | 0 → 229 | 0.047852 → 15.509979 | 48 |
+| T1 | phone | 0 → 8 | 233 → 233 | 0 → 229 | 0.047852 → 12.151497 | 48 |
+| T0 | desktop | 0 → 2 | 65 → 65 | 0 → 61 | 0.009216 → 3.841599 | 16 |
+| T0 | phone | 0 → 2 | 65 → 65 | 0 → 61 | 0.009216 → 1.924156 | 16 |
+
+Cả 10 cấu hình `modelFits=true` và complete-publication upper cũng đạt. T3/T1 `usablePools>0`. Extra mip skip giữ 1 ở T3/T2/T2M/T1, 0 ở T0. Không nâng cap/đổi budget hoặc bỏ thêm row. Raw: `budget_base.log`, `budget_final.log`, `budget_analysis.json`; bảng có assertion và hash code/input: `budget_summary.json`.
+
+Probe được chạy nguyên bản theo yêu cầu: một số mô tả tĩnh (`subsetBehavior`, `basis`) vẫn mô tả cơ chế whole-pool cũ; trường `usableRows` của probe liệt kê **mọi catalogue row trong pool live**, gồm row đang dùng token. Không dùng trường đó để tuyên bố mọi row đều có KTX2. Các số `usablePools`, capacity và bytes ở đây lấy trực tiếp từ library info/stats mới. Batch parameter rows chỉ phát sinh khi tạo BatchedMesh thật; host cần đọc `batchParamBytes` trong tour. Bốn nguồn residency stale (`cards_data.js`, `cards.js`, `lod1.js`, `render_consts.js`) và input ngoài repo thiếu `XB1/types_core.json.gz` giữ nguyên; không nhận đã tái sinh/kiểm lại full-city residency bound.
+
+### Bàn giao host sau merge
+
+1. Chạy **GPU thật** 8 pose C1–C8 ở **T3 và T1**, `?gfx2=1`, trước/sau cùng camera/time; xác nhận KTX2 GET >0, vật liệu thay đổi nhìn thấy và kiểm ảnh/seam. Ghi tier/GPU, network/errors, stats/batchParamBytes; không coi mock load hoặc budget là bằng chứng texture đã hiện trong golden scene.
+2. Chạy `check_assets` trên host với storage commit local **`50c4ff4912ca9628497000cc06d615891e62acff`**. Commit chưa push và không có trong box store; **không chạy `tools/check_assets.mjs` trong hộp**, không nhận đã kiểm kho ở vòng F.
+
+Hộp không có GPU/Chromium, không thực hiện tour, chụp before/after hoặc readback shader. Hai bước host còn pending là follow-up được giao; kết luận GO của vòng F chỉ bao gồm code, Node tests và budget đã hoàn tất. Không push/release.
+
+STATUS: GO
