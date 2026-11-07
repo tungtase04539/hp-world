@@ -145,7 +145,9 @@ bool kitFadeKeep(float encoded,vec2 pixel) {
 
 // Runtime choices only; authored geometry, radii and budget tables above stay binding.
 export const KIT_RUNTIME = Object.freeze({
- codeVersion:'xb2c-1', // provisional (XB2c): persistent packet ABI.
+ codeVersion:'xb2cf-2', // provisional (XB2c): persistent packet ABI.
+ initialBuildings:4, // bounded nearest-first spawn packet; remaining cell records keep streaming.
+ preOpenHours:.5, // D3-K §7 pre-opening branch; 30-minute interval is provisional (duration unspecified).
  hysteresis:.08, // provisional (XB2c): symmetric radius margin.
  fadeMs:500, // XB2c cross-fade contract, real milliseconds per adjacent level.
  fadeWidth:2048,fadeMinTexels:44057, // core index + 1; zero reserved; width <=2048.

@@ -1,442 +1,291 @@
-# XB2c — runtime kit, bàn giao PARTIAL (2026-11-07)
+# XB2cF — kits đã nối game; báo cáo kiểm chứng (2026-11-07)
 
-Runtime, module worker, cache và probe đã được lưu thành commit, nhưng **chưa nối vào game ở bản giao cuối**. Hai hook thử nghiệm đã được gỡ trong `030df93` theo stop rule: ảnh OFF còn pixel không được đối chứng base-base giải thích. Vì vậy `?gfx2=kits` trên bản giao cuối vẫn dùng fabric cũ; không nhận hoàn thành XB2c hay toàn bộ Provides.
+`?gfx2=kits` đã nối vào game. Citygen chỉ bỏ vertex/index của các nhà được kit chọn; dữ liệu va chạm vẫn đi qua builder cũ. World chuẩn bị trước fabric, tick trước throttle, attach sau freeze. Flag mặc định không đổi. M4 đã đạt64/64góc trên nguồn cuối và bộ test XB2c đạt25/25. Các cổng ON cònPARTIAL/FAIL như bảng bên dưới; đây chưa là nghiệm thu toàn bộ.
 
-Blocker chính khi thử tích hợp là Start: factory X0d khởi động async nhưng `warmAll` nhận material đồng bộ, nên Start đến trước khi kit cells sẵn sàng. Không sửa file ngoài quyền. Hook bắt buộc cho owner `js/main.js:1710`, ngay sau `await _gfx.warm(renderer, camera, scenePass?.sceneRT);`, trước `return result;`:
+## Base và phạm vi
 
-```js
-await (await import('./gfx/kits/runtime.js')).kitsReady();
-```
+Base hộp là root `6a2701c`, tag local `noibo`; giữ nguyên mọi nội dung XB2c có trong base. Không push. Đã đọc primer `/work/attach/primer/PROJECT_PRIMER.md`, báo cáo cũ, Runtime contract và D3-K §7/8. `jobs/XB2c.md` không có trong repo hoặc attachment, nên không thể xác nhận allowlist gốc từng dòng; phạm vi thực tế dùng giao việc XB2cF và các tệp XB2c hiện hữu. Không tạo lại spec từ suy đoán.
 
-Dòng này là điều kiện cần; chưa đủ để nhận warm variants, readiness, fail handling hay first-frame coverage. XB9 cũng bàn giao barrier `world.lmProc.gfxReady`; orchestrator phải thống nhất cả hai và thứ tự đăng ký chunk trước lần warm đầu của thư viện chung. Không bật mặc định hoặc publish.
+Bằng chứng nằm ở `xb2cf/` trong evidence archive. Báo cáo XB2c gốc được giữ nguyên tại `xb2cf/XB2c_REPORT_before.md`. Các số của lượt trước không được gán cho bản cuối.
 
-## Base, đầu vào và stop rules
+## Các thay đổi bắt buộc
 
-Base archive là root `7cd2dd0a8722e354cde632e148a7a734d7e8eda3`, local tag `noibo`; không có lịch sử noibo upstream trong hộp. Candidate code trước commit tài liệu: `756270682060c54ef2cbec2709a8df68c3144e82`. Các phép đo gắn với từng attempt trong evidence; không giả định mọi ảnh được chụp trên commit cuối. Không deploy, push, sửa ASSETS_SHA hay tạo commit assets-storage.
-
-`inputs_sha256.json`: **79/79 SHA256 đúng** theo MANIFEST attachment. Recheck script `preflight.mjs` đọc base worktree: **36/36 REQUIRES đúng**; `mainInit=true`. Không in generated modules/big JSON. D3-K §7/8 và XD2 LOD/night là đầu vào đọc-only.
-
-Các game-probe attempts (không tính diag không vào được trang):
-
-| Attempt | Phase | Views | Page errors | Console errors | Profile | Result |
-| --- | --- | --- | --- | --- | --- | --- |
-| base_t1 | done | 24 | 0 | 0 | OFF | complete |
-| base_t3 | done | 24 | 0 | 0 | OFF | complete |
-| smoke | done | 1 | 0 | 0 | T3 | complete |
-| final_t1 | done | 24 | 0 | 0 | OFF | complete |
-| final_t3 | done | 24 | 0 | 0 | OFF | complete |
-| noise_t3 | view pano_007_h090 | 2 | 0 | 0 | OFF | interrupted |
-| on_t3 | view smoke_center | 0 | 0 | 0 | T3 | interrupted |
-| noise_t1 | done | 24 | 0 | 0 | OFF | complete |
-| final_t1_corrected | done | 24 | 0 | 0 | OFF | complete |
-
-Tổng 9 game boot attempts, gồm các lượt ngắt. Tại lúc kiểm lại có một khoảng suite tự mở Chromium trong lúc capture correctedT1 đang chạy; điều này vi phạm yêu cầu chỉ một Chromium toàn hộp. Không lấy run đó làm timing/acceptance; ảnh vẫn được giữ nguyên và identity vẫn trượt.
-
-| Gói | Trạng thái base và phạm vi sử dụng |
-| --- | --- |
-| XB2a | STATUS: PARTIAL: đã có commit 1–6 và bàn giao; còn geometry prose/cap literal/night prose ở mục 3, authored material/visual acceptance ở mục 4, rồi cập nhật cost/probe/report tương ứng. |
-| XB2b | STATUS: PARTIAL: commit 1–7 lưu công cụ/runtime độc lập và bằng chứng; chưa đạt nghiệm thu; còn theo thứ tự commit 2: authored coverage + memory; 3: family geometry/cost; 4: program budget/point shadows; 5: full-art bake + precision; 6: ΔE≤3 và night positional parity; host OCR/full publish/repin. |
-| XB9 | STATUS: PARTIAL: commits 1–4 verified mapping/conversion/shared library/worker v2; commit 5 decal deferred; commit 6 audit/boots done but absolute flag-off parity and Start barrier remain open; commit 7 report/docs/KNOWLEDGE done; full-stack T3 mask budget and DESIGN material breadth require owner follow-up |
-
-Các PARTIAL upstream vẫn có assembler, batches, plan, LOD1/2 builders, catalogue và facade program; phần art/prose/cost/night chưa đạt được giữ là giới hạn, không coi là đã khép. X0d cung cấp `parseGfx2(...).has('kits')`, `registerWarm/listWarm/warmAll`, `gfx.warmup.snapshot()/since()`, `gfx.profile.id`, không có session accessor được tài liệu hóa. Dùng profile sau install; không suy chất lượng từ touch. Mọi ON boot dùng `qaProfile=T3` cùng qaTier3 vì SwiftShader mặc định T0.
-
-XB9 cung cấp `sharedMaterialLibrary`: một Promise/library cho session, kiểm profile, nhận renderer/catalog/residency/wetUniform/registerWarm. Kit chỉ dùng thư viện đó, không gọi `createMaterialLibrary` lần hai. Chuỗi đăng ký chunk trên `gfx2=1` cùng XB9 chưa được kiểm chứng; không nhận đã giải quyết race warm.
-
-Freshness `freshness.json`: **fresh**, không chạy generator và không sửa hai generated modules.
-
-| Nguồn | Expected = actual SHA256 |
-| --- | --- |
-| rb | `e2f6918395525ed2c7991b5daac45eada1d063b7f33b0c3935e4b1734d838d8b` |
-| kits | `9513d562faa2d175ce5baf52329821f206adc593ab953cc372ea695f277871b5` |
-| rules | `a21c39b0675bb80c168f156ce35c06d817322aaff21bf0f49f853b3204858a29` |
-| cards | `a7ed51270058d1d3427bd6824cc8829aac0266dfe23889f648309e483106c243` |
-| cardMaterials | `04d948cc013991556c54f96394a07c1e074a00982d2ee08d7e3c09027400e607` |
-
-## Commit và kiểm thử đỏ
-
-Thứ tự đã lưu: test đỏ `e55d042`; runtime/constants `79fd7bc`; worker/cache `44101f7`; citygen hook `003f7e4`; world hook `3b5d0a9`; worker handshake/dither/data proof `72b2417`; probe `52525cc`; rollback hooks `030df93`; staged follow-up `7562706`; tài liệu ở commit cuối. Không squash/amend/rewrite. Các commit đều có footer đã yêu cầu. Không có commit0 vì nguồn còn tươi.
-
-Lệnh test:
-
-```sh
-node --import ./tests/net/register.mjs --test tests/gfx_xb2c_*.test.mjs
-```
-
-Base red output `tests_xb2c_base.txt` (trích nguyên dòng):
-
-```text
-Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/work/repo/js/gfx/kits/cache.js' imported from /work/repo/tests/gfx_xb2c_cache.test.mjs
-  code: 'ERR_MODULE_NOT_FOUND',
-✖ tests/gfx_xb2c_cache.test.mjs (121.730953ms)
-✖ XB2c provides every public file and export (1.508262ms)
-✖ XB2c new modules have no forbidden browser/runtime imports at module scope (0.328394ms)
-Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/work/repo/js/gfx/kits/runtime.js' imported from /work/repo/tests/gfx_xb2c_runtime.test.mjs
-  code: 'ERR_MODULE_NOT_FOUND',
-✖ tests/gfx_xb2c_runtime.test.mjs (113.666267ms)
-✖ worker accepts the documented message and returns transferable chunk arrays (130.659726ms)
-ℹ tests 5
-ℹ suites 0
-ℹ pass 0
-ℹ fail 5
-ℹ cancelled 0
-ℹ skipped 0
-ℹ todo 0
-ℹ duration_ms 715.02586
-✖ failing tests:
-```
-
-| Run | Tests | Pass | Fail | Skip | TODO | Seconds |
-| --- | --- | --- | --- | --- | --- | --- |
-| Base new tests | 5 | 0 | 5 | 0 | 0 | 0.715 |
-| Pre-rollback targeted | 16 | 16 | 0 | 0 | 0 | 5.134 |
-| Final staged targeted | 17 | 14 | 0 | 1 | 2 | 3.323 |
-| Base whole suite | 2586 | 2509 | 30 | 47 | 0 | 602.910 |
-| Earlier whole candidate | 2739 | 2613 | 16 | 109 | 1 | 1187.437 |
-| Final staged whole suite | 2741 | 2612 | 16 | 110 | 3 | 918.299 |
-
-Targeted cuối chạy dưới 120s nhưng **không phải nghiệm thu đầy đủ**: hai TODO giữ assertions Provides/hook shape bị thiếu; một citygen integration test skip vì hook đã gỡ. Trước rollback 16/16 chạy qua, trong đó builder fabric thật trên 128 RB chọn bước seed cố định: giảm geometry, dữ liệu typed arrays/grid/frontEdges/nongeometry stats và 10.000 collision samples giữ nguyên. Không dùng một mock builder để suy đồng nhất thế giới. Loader chỉ thay gate `kitsSkip`; ảnh/fixture không vượt giới hạn.
-
-Các tests còn lại chứng minh import inert, truth table chính xác (KITS tắt), fetch/SHA lỗi OFF và skip-nothing, OFF sticky, ON không đổi OFF, phase1-dead không được chọn, fade index0 keep, timeline hysteresis/fade không lỗ theo mô hình, cache signature và private-mode/round-trip, schema thật qua node worker_thread cùng transferables. Unit không thay bằng chứng first-frame/pixel/context/golden.
-
-## Runtime được giữ và giới hạn
-
-`runtime.js` chỉ import flags/constants ở module scope. `prepareKits` là nơi quyết định ON/OFF một lần, import heavy modules và fetch JSON qua `new URL('../../../content/…',import.meta.url)`, kiểm nguồn RB, plan/card/index/rules/kit/variant/paints/shopfront. Dữ liệu được gửi một lần trong init worker. `kitsSkip` chỉ ghi live indices thực sự trả true; activation dùng set đó. Lỗi sau ON được ghi lỗi, giữ ON; không trở lại fabric sau khi đã bỏ geometry.
-
-Profile-dependent resources lazy ở warm factory, lấy `window.__hp.gfx.profile.id`; dự phòng `provisionalProfileFromTier(TIER)` có log và là defect. Cả hai attempt T3 có `kitsState.profile=T3=__hp.gfx.profile.id`; không suy parity cho T2M/T1/T0 chưa boot.
-
-Shared fade chunk đăng ký các slot `vertex_pars/vertex_end/frag_pars/light_end` trước `library.warm`. `KIT_DITHER_GLSL` có reserved index0 keep; không geometry nào không có kitBld được phép fade, và BatchedMesh của gói khác không mang kitBld>=4. Số program keys library smoke trước/sau chunk **7/7**; đây là số logical keys, không là chứng minh pixel non-kit hoặc số GL variants đủ. Landmark-like pixel probe sau ShaderMaterial **NOT RUN**.
-
-Worker nhận `{op:'lod0'|'lod1'|'lod2',cell,profile,buildings,hour,states}`, handshake ready rồi init data; trả packet entries/groups/chunks typed arrays bằng transfer. Import trực tiếp chỉ pure modules kit và branch node worker_threads để test; không import renderer/library vào worker. Worker startup/request lỗi dùng cùng generator qua `createIdleScheduler`. Main acquire lease theo cell, map gfxMat→gfxLayer qua batch helper, prepare, batch/add/flush, publish sau các yield.
-
-Streaming dùng cell300m, radii từ budget, preload1cell, hysteresis±8%, T0 LOD1 đến180m. Một R8 fade texture width2048, đủ count+1 (base44.056 records; texel0 giữ nguyên); encoded `4*(index+1)+level`. Tick cập nhật texel đổi qua update ranges, tăng/giảm1level/500ms, sau fade đổi setVisible. **Mô hình synthetic đạt; uploaded visibility/fade mask trong game chưa được kiểm.**
-
-Cache riêng `hp3d-kitcache` v1: signature plan+kits+materials+cards+code+profile; key thêm LOD/cell và LOD0 closure-state payload (mạnh hơn một hour bucket khi trạng thái giữ nguyên). Byte caps96/72/32/16/8MiB. Errors/timeouts degrade no-cache; tests mới chỉ kiểm synchronous private-mode và basic round-trip. Get cập nhật LRU in-memory, chưa persist touch qua phiên; blocked/quota/timeout/eviction/browser reuse còn mở.
-
-Shop đọc giờ readonly `__hp.dayNight.hours`, seed jitter±0,5h,8% partial shutters12:00–13:30; nhánh trước giờ mở của D3-K §7 chưa xử lý. Poll theo nửa giờ có thể trễ ranh giới jitter và chỉ quét interest cells; không nhận exact shop timing hay LOD1/2 shop-open mask. Context-loss/rebuild **chưa có trong code giữ lại**; thử republish không được xác minh đã bỏ. Không có far-cell eviction. Từng building build/chunk upload có thể vượt8ms dù scheduler budget6ms; chưa bảo đảm cứng8ms. Một drain fault có thể để kitsReady pending, phải sửa trước khi owner thêm barrier. Cần batch readiness theo initial view thay vì chờ toàn bộ hàng đợi và chuẩn bị mọi material/shadow variant trước Start.
-
-## Hook hunks đã thử rồi gỡ
-
-Các số dòng bên dưới là commit thử `3b5d0a9`, không có trên candidate cuối. World: import/gate85–86, prepare18138, tick22586, attach22810. Citygen: import/gate49–50, buffer-v887, buffer-t899, per-building1620, reset2206. Neo theo NAME, giữ các dòng XB13 nguyên byte; tick sau dietTick trước500ms throttle; attach cuối freeze sau matrix freeze/lift/prune. Guard GBuf ngăn vertex/index emission thay vì continue vì dữ liệu/thống kê được tính xen với hình học. Hook đã vượt headless data proof nhưng chưa vượt identity/Start.
-
-Numstat lúc thử:
-
-```text
-6	0	js/citygen.js
-5	0	js/world.js
-```
-
-Hunks giữ nguyên nội dung thêm và context (`hooks_attempted.patch` giữ nguyên byte; trong code block chỉ ba blank context lines bỏ một space để qua whitespace check):
-
-```diff
-diff --git a/js/citygen.js b/js/citygen.js
-index 7f20a2f..5b14697 100644
---- a/js/citygen.js
-+++ b/js/citygen.js
-@@ -46,6 +46,8 @@ import { ROADS_DT } from './mapdata.js';
- import { ROAD_HW, roadHW, sidewalkW, SIDEWALK_TOP } from './xsection.js';   // W3-A: lòng/vỉa RIÊNG từng phố (roadGrid)
- import { PANO_CAM } from './panoclear.js';
- import { heroAt, heroTall, heroProg, heroWall, heroAccent, heroFlags, heroFocus, buildHero, HP, HF, linRGB, liftHex, hexLum } from './herokit.js';   // W5-A HERO-KIT
-+import { kitsOn, kitsSkip } from './gfx/kits/runtime.js';
-+const _KITS = kitsOn();
-
- // E3bFFUFU: tọa độ mét, ghim với tâm diện tích RB trong tests/e3b_polish.test.mjs.
- // Không dùng RB index: thứ tự footprint có thể đổi khi sinh lại dữ liệu.
-@@ -882,6 +884,7 @@ class GBuf {
-     this.P = g(this.P, 3); this.Nn = g(this.Nn, 3); this.U = g(this.U, 2); this.Cc = g(this.Cc, 3); this.F = g(this.F, 4); this.FP = g(this.FP, 4); this.cap = c;
-   }
-   v(x, y, z, nx, ny, nz, u, w, col, f0, f1, f2, f3) {
-+    if (this.skip) return 0;
-     if (this.n >= this.cap) this.growV();
-     const i = this.n, i3 = i * 3, i2 = i * 2, i4 = i * 4;
-     this.P[i3] = x; this.P[i3 + 1] = y; this.P[i3 + 2] = z;
-@@ -893,6 +896,7 @@ class GBuf {
-     return this.n++;
-   }
-   t(a, b, c) {
-+    if (this.skip) return;
-     if (this.ni + 3 > this.icap) { const B = new Uint32Array(this.icap * 2); B.set(this.I); this.I = B; this.icap *= 2; }
-     this.I[this.ni++] = a; this.I[this.ni++] = b; this.I[this.ni++] = c;
-   }
-@@ -1613,6 +1617,7 @@ export function buildRealFabric(scene, ctx) {
-     // chi tiết gần chỉ cho nhà trong vùng chơi (+50 m): ngoài đó người chơi không bao giờ tới gần (ngân sách tam giác)
-     const M = tileOf(CX[b], CZ[b]), DT = CX[b] * CX[b] + CZ[b] * CZ[b] < DET_RMAX * DET_RMAX ? detOf(CX[b], CZ[b]) : null;
-     const NT = DT ? nearOf(CX[b], CZ[b]) : null;   // W5-B
-+    const _KIT_BUILD = _KITS && kitsSkip(b); M.skip = _KIT_BUILD; if (DT) DT.skip = _KIT_BUILD; if (NT) NT.skip = _KIT_BUILD;
-     // khung OBB theo cạnh dài nhất
-     let best = 0, ux = 1, uz = 0;
-     for (let i = 0; i < n; i++) { const j = (i + 1) % n, L = Math.hypot(X[j] - X[i], Z[j] - Z[i]); if (L > best) { best = L; ux = (X[j] - X[i]) / L; uz = (Z[j] - Z[i]) / L; } }
-@@ -2198,6 +2203,7 @@ export function buildRealFabric(scene, ctx) {
-       for (const t of [0.22, 0.78]) steelPost(M, lx + (rx2 - lx) * t - fnx * 0.06, lz + (rz2 - lz) * t - fnz * 0.06, yRf, yb, 0.09, fnx, fnz, s8);
-       st.tris += 12; st.bill = (st.bill || 0) + 1;
-     }
-+    M.skip = false; if (DT) DT.skip = false; if (NT) NT.skip = false;
-     st.built++;
-   }
-   return { tiles, dtiles, ntiles };
-diff --git a/js/world.js b/js/world.js
-index 5d5a6d2..68f3f8b 100644
---- a/js/world.js
-+++ b/js/world.js
-@@ -82,6 +82,8 @@ import { CB_WALLS, cbFitFence, cbWallPieces } from './anchorwalls.js';   // E3b:
- import { dietOn, applyDiet, dietTick } from './gfx/diet/index.js';
- import { clearedZone, hdAcross, HD_A, HD_U, HD_N, HD_L, hdScatterBox } from './hdzone.js';
- import * as RB_PARCEL_DATA from './buildings_real.js';   // thiếu RB_PARCELS ở bản cũ ⇒ không có khe
-+import { kitsOn, prepareKits, kitsAttach, kitsTick } from './gfx/kits/runtime.js';
-+const _KITS = kitsOn();
-
- // Thế giới dựng từ dữ liệu OpenStreetMap thật của Hải Phòng (tỉ lệ 1:10,
- // trung tâm phóng đại 2.2x). Mọi con phố trung tâm là phố thật.
-@@ -18133,6 +18135,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
-         if (hit) { D0.dead[b] = 1; nK++; }
-       }
-       world.synthNearCellKilled = nK; world.synthNearCellStats = { over: nOver, front: nFront, core: nCore, ms: Math.round((performance.now() - _tK) * 10) / 10 }; }
-+    if (_KITS) await prepareKits({ scene, D: fabricData(), BUILD_RADIUS, groundHeightNoDeck, LAND_H });
-     _fab = buildRealFabric(scene, { groundHeightNoDeck, landH: LAND_H, reject: fabricReject, maxR: BUILD_RADIUS, facadeMats });
-     _fabCollide = _fab.collide;
-     world.fabric = _fab;
-@@ -22580,6 +22583,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
-     signalViewer.x = px; signalViewer.z = pz;
-     const now = performance.now();
-     if (_diet) dietTick(px, pz, now);
-+    if (_KITS) kitsTick(px, pz, now);
-     if (now - _farHideAt < 500) return;
-     _farHideAt = now;
-     const L = world.farHideList, R2 = FAR_HIDE * FAR_HIDE;
-@@ -22803,6 +22807,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
-     // (d) từ đây renderer không duyệt cây ma trận nữa — xem world.updateDynMatrices
-     scene.matrixWorldAutoUpdate = false;
-     world.refreshDynRoots();
-+    if (_KITS) kitsAttach(scene, { shadowOn });
-   };
-
-   return world;
-```
-
-Sau rollback `git diff --numstat noibo -- js/world.js js/citygen.js` **không có dòng** (0add/0delete). SHA256 đọc file cuối và blob root:
-
-| File | Byte-identical | SHA256 |
+| Mục | Kết quả hiện tại | Bằng chứng / giới hạn |
 | --- | --- | --- |
-| js/citygen.js | true | `fb4e6730bb04be3cba3e9c2b15e49a34245b0ba481157b133ccb8402aeb77b5d` |
-| js/world.js | true | `6a4ef2d45ccd76830896ba6b95896ba9e0de005593955e47cc33ef9b720e87fa` |
+| M1 citygen | +6/−0 | `1bb6556`; import runtime, gate một lần, guard emission và reset skip |
+| M1 world | +5/−0 | `03473b4`; prepare/tick/attach; các dòng XB13 nguyên byte |
+| M2 main | +1/−0 | commit riêng `da680fc`; timeout 20 s, catch import/readiness, OFF/core=false không tác động |
+| M2 T3 readiness | Start 1 LOD0, 4 nhà, ready=true, error=null | `final-on-t3.json`; 15 kit layout representatives, source hash có trong log |
+| M2 programs | Cầu Đất sau Start: `since(snapshot)=[]` | `final-on-t3.json` view `cau_dat`,261→261; C1–C4 cũng0, C5+1depth, C6–C8/night+2depth |
+| M3 Provides | 25/25 pass, 0 skip, 0 TODO | `tests-final.txt`; cùng test trên base: 15 pass / 10 fail |
+| M4 OFF | PASS64/64 final-source | T1 zero diff; T3 within noise,0unexcused; cấu trúc/collision/shader bằng base; initialFAIL được giữ |
+| M5 drain fault | PASS unit | cache throw và generator throw qua createIdleScheduler thật đều resolve, ghi lỗi, giữ ON |
 
-## Flag-OFF identity
+**Vị trí dòng main:** base đặt toàn bộ async step (`await _gfx.warm(...); return result;`) trên cùng một dòng. Chèn vật lý vào giữa mà không xóa dòng đó mâu thuẫn +1/−0. Dòng bổ sung ngay trước chain bọc `_gfx.warm`: chờ warm gốc rồi import/await kitsReady, sau đó mới trả về async step. Không có `lmProc.gfxReady` trên base; chỉ có `done/releaseIdle`. Đây là khác biệt cấu trúc so với ví dụ giao việc, dù thứ tự await tương đương. Không sửa thêm main. Test VM kiểm thứ tự, OFF, core=false, import lỗi và timeout.
 
-Mỗi boot một browser, 640×360, assets-lite fallback như shooter. Probe dùng seeded LCG/virtual performance+Date của X0c, perfstatic1, timefreeze, traffic off, golden dynamics hidden và player hidden, không spawn xe. Ảnh vẫn chưa hoàn toàn deterministic. So bằng decoder read-only `tools/qa/gfx/png.mjs`, so từng RGBA byte (`compare_off.mjs`, `noise_compare.mjs`, `summarize.mjs`), không dùng CLI x0d_compare hoặc nới ΔE. RGBA identical kéo theo ΔE0; ảnh khác không được gọi là đạt.
+## Runtime và robustness
 
-| Tier | Std views | Pixel-identical original pair | RB/grid/collision/frontEdges | Noise run |
-| --- | --- | --- | --- | --- |
-| T1 | 24 | 18/24 | equal | complete |
-| T3 | 24 | 13/24 | equal | incomplete |
+Khởi động activation khi X0d profile đã có, đồng thời đăng ký factory đồng bộ theo API X0d. `kitsReady` luôn resolve, deadline nội bộ 19 s; wrapper main 20 s. Lỗi sau ON được ghi nhận, không dựng lại fabric đã bỏ. Readiness chỉ chứng minh packet spawn đầu tiên đã publish và warm xong; chưa chứng minh độ phủ toàn bộ các nhà đã chọn.
 
-Mọi view khác của original pair; noise chỉ cho phép đúng pixel index đã khác ở base-base:
+Warm giữ đại diện Mesh/InstancedMesh/BatchedMesh cho opaque/cut/emit/card/LOD2, kèm fade/depth/shadow. T3 có15 đại diện, T1/T0 bỏ cut. Warm bằng scene nhỏ mang lighting/fog/environment thật rồi compile scene thật. Chờ deferred landmarks/player và giữ đại diện NPC qua API warmupVariants có sẵn để xử lý shader tải muộn. Lượt cuối261→261 tại Cầu Đất; C5/C6 vẫn phát sinh2depth program mặc định, giữ nguyên trong số đo.
 
-| Tier/view | Changed pixels | Base-base pixels | Unexcused pixels | Noise measured |
-| --- | --- | --- | --- | --- |
-| T1/pano_007_h090 | 2 | 0 | 2 | true |
-| T1/pano_021_h270 | 2 | 4 | 2 | true |
-| T1/pano_102_h090 | 17 | 19 | 5 | true |
-| T1/pano_150_h090 | 1331 | 1331 | 0 | true |
-| T1/pano_071_h180 | 1587 | 1587 | 0 | true |
-| T1/game_1 | 468 | 244 | 224 | true |
-| T3/pano_007_h090 | 3 | 0 | 3 | false |
-| T3/pano_014_h180 | 9 | 0 | 9 | false |
-| T3/pano_021_h270 | 13 | 0 | 13 | false |
-| T3/pano_089_h270 | 39 | 0 | 39 | false |
-| T3/pano_102_h090 | 4 | 0 | 4 | false |
-| T3/pano_141_h000 | 4061 | 0 | 4061 | false |
-| T3/pano_150_h090 | 14105 | 0 | 14105 | false |
-| T3/cam_high_center | 1 | 0 | 1 | false |
-| T3/cam_high_lake | 102 | 0 | 102 | false |
-| T3/cam_street_low | 1 | 0 | 1 | false |
-| T3/game_1 | 196434 | 0 | 196434 | false |
+Cache persist LRU touch trước khi trả packet, đóng late-success connection sau blocked/timeout. Key gồm source/profile/code, LOD/cell, danh sách record chính xác và trạng thái shutter LOD0; packet4 nhà không được nhầm thành cả cell. Unit bao blocked/quota/open timeout/request timeout/eviction qua reopen. Lượt browser `on-final-t3` vẫn có timeout cache,0hit/9miss, vì vậy chưa nhận reuse90%.
 
-Corrected T1 capture (sửa freeze-anchor trong probe; boot bắt đầu trước rollback) vẫn **18/24 identical**. Chi tiết view có thay đổi hoặc noise:
+Shop-hours thêm cohort seed8% shutter một phần trước giờ mở; khoảng trước mở30phút là provisional vì D3-K không định thời lượng. Cùng seed dùng cho12:00–13:30; có kiểm midnight wrap. Poll theo phút. Cần kiểm trạng thái emissive LOD1/2 và giờ jitter ở shader upstream; không suy từ shutter unit thành night PASS.
 
-| View | Changed pixels | Noise pixels | Unexcused |
-| --- | --- | --- | --- |
-| pano_021_h270 | 0 | 4 | 0 |
-| pano_089_h270 | 4 | 0 | 4 |
-| pano_102_h090 | 9 | 19 | 5 |
-| pano_150_h090 | 5308 | 1331 | 3977 |
-| pano_190_h180 | 0 | 352 | 0 |
-| pano_457_h270 | 409 | 9 | 400 |
-| pano_071_h180 | 0 | 1587 | 0 |
-| cam_high_lake | 179197 | 179197 | 0 |
-| game_1 | 244 | 244 | 0 |
+Context restore đánh dấu geometry/index/instance/material textures/fade để upload lại và chỉ ghi elapsed sau render thật. Far eviction hủy geometry/leases/owned materials, bỏ availableLOD và cho enqueue lại khi quay về. Unit25/25 gồm hai lifecycle này; chưa thay cổng browser2s.
 
-Freeze structural hash T1 base/noise/corrected **c7689e35/c7689e35**, **916 objects**; loại uuid, dyn subtrees và NPC/traffic, bao tên/type/material/attribute bytes/matrices. Hash là FNV32 diagnostic, không SHA bằng chứng mật mã. Original final_t1/final_t3 freeze hashes không hợp lệ vì probe chèn ở refreshDynRoots đầu tiên (per-frame), đã sửa last anchor; không dùng chúng để nhận lỗi scene. T3 chưa có complete corrected structural proof. RB arrays/grid/10.000 collision points/frontEdges bằng ở cả original pair; corrected T1 equal=true.
+## Flag-OFF identity (M4)
 
-Fabric onBeforeCompile source SHA bằng mọi OFF run: `86e2be52ac4ad0f3dfdbfe4febf6547fbd9add5f9a5dd5e3c9b5fc096ed597ae`. Compiled T1 fragment SHA noise/corrected bằng: `6b17ff5e0ddd4349e1251bfa8faa61e1d7984a97220f327e30632e2d3d9aac6c`; T3 partial-noise compiled source bằng original final: `c2c81af9c54359449f9d68efbff00f9a971fdcf7617e99d21705a429586e3036`. Base đầu chỉ ghi hook source dưới field fabricShaderSha cũ; không nhầm field đó với GL shader source. Final file hooks byte-equal root là source-level rollback; chưa có full post-rollback T1/T3 screenshot acceptance. **OFF pixel gate chưa đạt**, không quy mọi khác biệt cho noise.
+Protocol mới dùng clock/settle/camera từ XB10: RNG seed314159, Three dt=0, visual phase cố định; page-only cell-paint seed injection cùng SHA ở cả hai cây. Không sửa atlas runtime. Cùng Chromium/SwiftShader, MSAA0, viewport320×180, lite assets; 24 views_std (panorama/camera/aerial) +8 golden C1–C8. Mỗi view chờ8 render ổn định và hàng đợi atlas/stream rỗng. BaseA rồi BaseB rồi Final, T1 trước T3, chỉ một Chrome.
 
-## Flag-ON, budget và golden
+Comparator exact RGBA: pixel final khác base chỉ được giải thích khi **cùng vị trí pixel** đã thay đổi trong base–base. Không dùng tolerance màu, tỷ lệ pixel hay dilation. T1 đủ32view:0noise/0changed/0unexcused. T3 đủ32view:2949base–base noise,1831base–final changed,1749unexcused (C1=1349,C7=400): **FAIL initial protocol**. Các con số dưới đây giữ nguyên. Lượt `stable_base_a_t3` dùng20world-scene frames thấy C1–C3 đạt nhưng C4 trượt ở90001ms do helper core có trần90s; đã ngắt và giữ bằng chứng. Probe `e847189` giảm bước chuẩn bị core về6frames/3stable, vẫn giữ20scene frames thực ở lớp ngoài và240sdeadline. Matrix `stable2_*` đã hoàn tất cùng protocol ở cả3cây, kết quả bên dưới; bộ đếm cũ chỉ thấy pass hậu kỳ cuối1call/1triangle trênT3.
 
-| Profile | LOD0/LOD1 radius m | Calls share/total ceiling | Tris share/total ceiling | Programs over base | GPU MiB |
-| --- | --- | --- | --- | --- | --- |
-| T3 | 90/450 | 227.5 | 2100000 | 12 | 1536 |
-| T2 | 70/400 | 175 | 1400000 | 12 | 1024 |
-| T2M | 40/300 | 91 | 630000 | 8 | 450 |
-| T1 | 25/250 | 63 | 350000 | 6 | 300 |
-| T0 | none/180 | 120 | 400000 | 4 | 200 |
+| View | T1 noise | T1 final | T1 unexcused | T3 noise | T3 final | T3 unexcused |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| pano_001_h270 | 0 | 0 | 0 | 0 | 0 | 0 |
+| pano_001_h090 | 0 | 0 | 0 | 0 | 0 | 0 |
+| pano_007_h090 | 0 | 0 | 0 | 0 | 0 | 0 |
+| pano_014_h180 | 0 | 0 | 0 | 0 | 0 | 0 |
+| pano_021_h270 | 0 | 0 | 0 | 0 | 0 | 0 |
+| pano_055_h000 | 0 | 0 | 0 | 0 | 0 | 0 |
+| pano_062_h090 | 0 | 0 | 0 | 0 | 0 | 0 |
+| pano_085_h180 | 0 | 0 | 0 | 0 | 0 | 0 |
+| pano_089_h270 | 0 | 0 | 0 | 0 | 0 | 0 |
+| pano_092_h000 | 0 | 0 | 0 | 0 | 0 | 0 |
+| pano_102_h090 | 0 | 0 | 0 | 0 | 0 | 0 |
+| pano_141_h000 | 0 | 0 | 0 | 0 | 0 | 0 |
+| pano_150_h090 | 0 | 0 | 0 | 0 | 0 | 0 |
+| pano_190_h180 | 0 | 0 | 0 | 0 | 0 | 0 |
+| pano_457_h270 | 0 | 0 | 0 | 0 | 0 | 0 |
+| pano_071_h180 | 0 | 0 | 0 | 0 | 0 | 0 |
+| cam_spawn | 0 | 0 | 0 | 0 | 0 | 0 |
+| cam_high_center | 0 | 0 | 0 | 0 | 0 | 0 |
+| cam_high_lake | 0 | 0 | 0 | 0 | 0 | 0 |
+| cam_street_low | 0 | 0 | 0 | 0 | 0 | 0 |
+| game_1 | 0 | 0 | 0 | 0 | 0 | 0 |
+| game_3 | 0 | 0 | 0 | 0 | 0 | 0 |
+| game_6 | 0 | 0 | 0 | 0 | 0 | 0 |
+| game_8 | 0 | 0 | 0 | 0 | 0 | 0 |
+| golden_C1 | 0 | 0 | 0 | 0 | 1349 | 1349 |
+| golden_C2 | 0 | 0 | 0 | 12 | 0 | 0 |
+| golden_C3 | 0 | 0 | 0 | 1624 | 0 | 0 |
+| golden_C4 | 0 | 0 | 0 | 19 | 19 | 0 |
+| golden_C5 | 0 | 0 | 0 | 63 | 63 | 0 |
+| golden_C6 | 0 | 0 | 0 | 1231 | 0 | 0 |
+| golden_C7 | 0 | 0 | 0 | 0 | 400 | 400 |
+| golden_C8 | 0 | 0 | 0 | 0 | 0 | 0 |
 
-Các trần trên đọc budget.js, T0 chỉ report total (không share). Chưa đo đủ same-camera counts bằng kitCost hoặc per-view overshoot; không chỉnh budget/radius để làm xanh. Offline kit_cost đã bao mọi view theo công cụ upstream nhưng không thay phép so submitted batches thực tế, đặc biệt cells300m và hidden indices.
+Hai lượt OFF cũ640×360 (`base_a_t1`, `base_b_t1`) đủ32views,0pageerror nhưng còn nhiễu dt/asynchronous paint; không dùng chúng để làm xanh matrix mới. Freeze hash cả hai `c7689e35`/916objects; fragment shader fabric SHA `6b17ff5e0ddd4349e1251bfa8faa61e1d7984a97220f327e30632e2d3d9aac6c`; hook SHA `86e2be52ac4ad0f3dfdbfe4febf6547fbd9add5f9a5dd5e3c9b5fc096ed597ae`. Comparator cũ giữ ở `old-identity-comparison.json`. Lượt parity640 ngắt sau2views để chạy toàn bộ matrix320 đồng nhất, được giữ riêng.
 
-| Profile | First-frame coverage | Main+shadow worst/median vs share | Programs after Start / drive | Memory kit/card/shared | slice/tick p95 | Gate |
-| --- | --- | --- | --- | --- | --- | --- |
-| T3 | FAIL: Start cells0; mask% NOT MEASURED | NOT MEASURED (one partial smoke view) | 231→236 (+5); 60s drive NOT RUN | 36.195/0.313/0.133 MiB, incomplete | smoke virtual clock invalid; diagnostic4.6ms/0 invalid tick | FAIL/INCOMPLETE |
-| T2M | NOT RUN | NOT RUN | NOT RUN | NOT RUN | NOT RUN | OPEN |
-| T1 | NOT RUN | NOT RUN | NOT RUN | NOT RUN | NOT RUN | OPEN |
-| T0 | NOT RUN | report total only, NOT RUN | NOT RUN | NOT RUN | NOT RUN | cut first / OPEN |
+### Golden T3 trên nguồn cuối — PASS theo noise floor
 
-T3 smoke `smoke.json`: qaProfileT3 khớp X0d, selected37968, pageerrors0, console errors0. Start: cells0,readyfalse. Sau đó một LOD0 cell/455 buildings, queue261, geo36.195MiB, cards0.313MiB, worker timeout→fallback, programs231→236. Smoke PNG đã xem: nhiều shell phố chưa có, không là mask coverage proof. First-frame callback có thể đọc composer fullscreen1call/1tri; không dùng counter đó làm building coverage.
+`stable2_base_a_t3`, `stable2_base_b_t3`, `stable2_final_t3`: đủ8view mỗi lượt,24/24settled,0pageerror. Base–base chạy trước final. Cùng seed314159/MSAA0/320×180; chuẩn bị core6frames/3stable rồi20frame scene thật liên tiếp,deadline240s. Comparator không nới tolerance hay vùng mask. Noise3384pixel; final thay1691pixel,0unexcused. Nguồn final khớp SHA production hiện tại. Các lần initial/corecap fail phía trên vẫn được giữ.
 
-T3 diagnostic sau handshake: profileT3,selected37968,12 LOD2 cells/6237 buildings,0LOD0/LOD1,readyfalse,workerFallbacknull,geometry30.395MiB,card0.313MiB,programs247;0pageerror trước khi run bị dừng. Run này có trường thử context/eviction nay đã gỡ; không pin được toàn bộ dirty-source SHA cho attempt nên không gán kết quả đó cho code cuối. Slice p954.6ms bằng native clock chỉ là regression sample của tập chưa đủ; tick0 dưới held clock không hợp lệ. Không gọi đó là pass8ms, GPU time hoặc phone cost. X0b memory ở smoke còn pending, không có total resident estimate đáng nghiệm thu.
+| View | Base–base noise | Base–final changed | Unexcused |
+| --- | ---: | ---: | ---: |
+| golden_C1 | 1 | 1 | 0 |
+| golden_C2 | 0 | 0 | 0 |
+| golden_C3 | 1693 | 0 | 0 |
+| golden_C4 | 1 | 1 | 0 |
+| golden_C5 | 0 | 0 | 0 |
+| golden_C6 | 1275 | 1275 | 0 |
+| golden_C7 | 414 | 414 | 0 |
+| golden_C8 | 0 | 0 | 0 |
 
-| Golden scene | T3 | T1 | T2M | T0 |
-| --- | --- | --- | --- | --- |
-| C1 | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
-| C2 | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
-| C3 | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
-| C4 | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
-| C5 | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
-| C6 | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
-| C7 | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
-| C8 | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+Freeze T3 cả3: `3d81bc87`/826objects. RB/grid/collision samples/front-edge hashes bằng nhau. Fabric fragment SHA cả3: `1c2830113336b04cf3d61e4f0294d0f47ec51ab14dbe3761feab6d1112924bee`; hook SHA `86e2be52ac4ad0f3dfdbfe4febf6547fbd9add5f9a5dd5e3c9b5fc096ed597ae`. `stable2-comparison.json` và `final-source-identity.json` giữ đối chiếu. `final_source_off_t1` đã hoàn tất616,125s/32view,0noise/0changed/0unexcused,32/32settled,0pageerror; sourceHashes khớp nguồn cuối. Freeze `c7689e35`/916objects, RB/grid/collision/front-edge bằng base, fabric fragment SHA `6b17ff5e0ddd4349e1251bfa8faa61e1d7984a97220f327e30632e2d3d9aac6c`. T3standard24view trên SHA cuối đã khép provenance ở bảng64view bên dưới.
 
-D3-K C2 lúc19:30: bay-state lit≥60% **NOT RUN**. PointLight smoke0; không có check night same-view đối với flag-off. Runtime không thêm PointLight nhưng điều đó chưa thay kiểm trạng thái đêm. Drive C2 walk/C5 motorbike/8anchor/aerialC8 và `warmup.since(snapshot)===[]` **NOT RUN**; five-program growth đã quan sát là blocker, không có nhận0program sau Start.
+### M4 final-source — PASS, đủ64view
 
-## Swap, cache và robustness
+`final-source-identity.json`: complete=true/pass=true. T1 dùng noise floor `parity320_base_a_t1`/`base_b_t1`, final `final_source_off_t1` (616,125s). T3standard dùng hai `parity320_base_*_t3`, final `final_source_off_std_t3` (756,566s). T3golden dùng cả3lượt `stable2_*` như trên. Mỗi nhóm giữ cùng protocol ở baseA/baseB/final; base–base được chụp trước final. Mọi sourceHashes final khớp production hiện tại,64/64view settled,0pageerror. Tổng0unexcused; các hash cấu trúc/RB/shader của cả3nhóm đều bằng nhau.
 
-| Gate | T3 | T2M | Kết luận |
-| --- | --- | --- | --- |
-| Fade monotonic <=500ms+1frame | synthetic only | synthetic only | real frame capture NOT RUN |
-| No hole >=50% steady mask each frame | NOT RUN | NOT RUN | OPEN |
-| LOD0/1 crossing mean ΔE2000<=3 | NOT RUN | NOT RUN | OPEN |
-| Second-boot cache hit>=90%, build-ms drop | NOT RUN | NOT RUN | OPEN |
-| IndexedDB throws clean browser boot | unit no-cache pass | NOT RUN | browser NOT RUN |
-| Context lose/restore within2s | NOT RUN | NOT RUN | not implemented in retained runtime |
+| View | T1 noise | T1 changed | T1 unexcused | T3 noise | T3 changed | T3 unexcused |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| pano_001_h270 | 0 | 0 | 0 | 0 | 0 | 0 |
+| pano_001_h090 | 0 | 0 | 0 | 0 | 0 | 0 |
+| pano_007_h090 | 0 | 0 | 0 | 0 | 0 | 0 |
+| pano_014_h180 | 0 | 0 | 0 | 0 | 0 | 0 |
+| pano_021_h270 | 0 | 0 | 0 | 0 | 0 | 0 |
+| pano_055_h000 | 0 | 0 | 0 | 0 | 0 | 0 |
+| pano_062_h090 | 0 | 0 | 0 | 0 | 0 | 0 |
+| pano_085_h180 | 0 | 0 | 0 | 0 | 0 | 0 |
+| pano_089_h270 | 0 | 0 | 0 | 0 | 0 | 0 |
+| pano_092_h000 | 0 | 0 | 0 | 0 | 0 | 0 |
+| pano_102_h090 | 0 | 0 | 0 | 0 | 0 | 0 |
+| pano_141_h000 | 0 | 0 | 0 | 0 | 0 | 0 |
+| pano_150_h090 | 0 | 0 | 0 | 0 | 0 | 0 |
+| pano_190_h180 | 0 | 0 | 0 | 0 | 0 | 0 |
+| pano_457_h270 | 0 | 0 | 0 | 0 | 0 | 0 |
+| pano_071_h180 | 0 | 0 | 0 | 0 | 0 | 0 |
+| cam_spawn | 0 | 0 | 0 | 0 | 0 | 0 |
+| cam_high_center | 0 | 0 | 0 | 0 | 0 | 0 |
+| cam_high_lake | 0 | 0 | 0 | 0 | 0 | 0 |
+| cam_street_low | 0 | 0 | 0 | 0 | 0 | 0 |
+| game_1 | 0 | 0 | 0 | 0 | 0 | 0 |
+| game_3 | 0 | 0 | 0 | 0 | 0 | 0 |
+| game_6 | 0 | 0 | 0 | 0 | 0 | 0 |
+| game_8 | 0 | 0 | 0 | 0 | 0 | 0 |
+| golden_C1 | 0 | 0 | 0 | 1 | 1 | 0 |
+| golden_C2 | 0 | 0 | 0 | 0 | 0 | 0 |
+| golden_C3 | 0 | 0 | 0 | 1693 | 0 | 0 |
+| golden_C4 | 0 | 0 | 0 | 1 | 1 | 0 |
+| golden_C5 | 0 | 0 | 0 | 0 | 0 | 0 |
+| golden_C6 | 0 | 0 | 0 | 1275 | 1275 | 0 |
+| golden_C7 | 0 | 0 | 0 | 414 | 414 | 0 |
+| golden_C8 | 0 | 0 | 0 | 0 | 0 | 0 |
 
-Probe `--swap` hiện ghi pending, chưa chụp frame/masks. `--drive` hiện teleport các view60s, chưa thực hiện tuyến và loại di chuyển được giao. Có `--idb-fail`/`--context-loss` instrumentation nhưng chưa chạy nghiệm thu; không che sự thiếu hụt bằng các cờ CLI tồn tại. Cache keys tests không chứng minh reuse qua origin/phiên; probe chọn port ngẫu nhiên nên follow-up reuse phải pin `--port` và storage profile.
+## Flag-ON và các cổng should
 
-## Legacy signs và handoff
+Lượt `on-final-t3.json` tại0,30:0pageerror; Start1LOD0/4nhà; cuối1LOD0/6LOD2, chưa đủ residency. Frame mask ở camera đầu0px và steady0px (camera nhìn về nhà hát), tỷ lệ không xác định; không gọi đó là coverage100%. Góc kế tiếp kit1maincall/5003tris; shadow5calls/13914tris. kitCost main khớp; shadow chưa có mô hình đối chứng độc lập. Slice p95 native **60,6ms >8ms**, fail; số này đo createIdleScheduler thật trên CPU hộp, không là hiệu năng GPU/điện thoại.
 
-Legacy shopSignAtlas được giữ nguyên. **Offset list >0,15m: NOT MEASURED**, không được hiểu danh sách rỗng là0 vi phạm. Shopfront anchors có từ `shopfrontSlots(rec,lay)`, runtime giữ layout/records nội bộ nhưng chưa có game API reviewable để XB5b/G8 truy cập; cần surface helper có scope trước khi họ dùng. Không sửa shopsign/facade atlas.
+| Gate | Trạng thái | Giới hạn cụ thể |
+| --- | --- | --- |
+| S1 T3/T2M/T1/T0 golden | PARTIAL | Đủ8golden/profile,34view gồm spawn/night; main kitCost34/34khớp, resident set chưa đầy; mask spawn0/0 |
+| S1 route60s | PARTIAL | T2M/T1/T0 đủ3route>60wall-s, T3 dài mất renderer ở aerial; T3ngắn đang kiểm; chương trình mới T3/T2M+2,T1+0,T0+1 |
+| S2 night C2 19:30 | PARTIAL | 74/93bay=79,57% theo shader attributes; ảnh ON/OFF cùng camera đã kiểm; chưa chứng minh occlusion |
+| S3 swap | PARTIAL/FAIL | Capture thật:717,6ms≤500+390,8ms/frame; mask52,18%; ΔE4,6511>3 |
+| S4 cache | PARTIAL/FAIL | Fixed-origin second boot0hit/8miss=0%<90%; build-drop không kết luận; IDB-throws clean bootPASS; unit6/6 |
+| S5 context | PARTIAL/FAIL | Unit lifecycle đạt; render rebuild9326,3ms>2000ms,25cells |
+| S6 offsets | Đã đo | 651sign ghép,649 abs offset>0,15m,396không ghép; danh sách gzip đầy đủ |
 
-- **XB10:** lặp look trên tám golden sau khi Start/visibility đầy đủ; còn ΔE/night upstream PARTIAL, dùng đúng full-art/token provenance, không lấy smoke làm sign-off.
-- **XB11:** danh sách runtime files dưới đây cho Pages rows; plan/card modules phải có đúng byte/SHA. Catalogue `published=false` dùng fallback0,3125MiB; card KTX2 chưa publish/không có manifest runtime nhận đầy đủ trong job này. Không đổi ASSETS_SHA/manifest/default; chỉ flip sau GateC.
-- **XB5b/G8:** dùng anchors, kiểm sign facade offsets>0,15m khi nối lại; chưa có số đo hay public anchors runtime.
-- **XB8:** LOD2 worker input là `{rec}` resolve raw/variant/layout hoặc direct footprint/eave; fade index ở ngoài core phải >core count; context/streaming/cost chưa được chứng nhận.
-- **XB13:** cells/root/meshes mang gfx2true,gfxSysbuildings,noMerge và gfx_ names; giữ skip hiện hữu. Không dùng suffix legacy `_<tx>,<tz>` cho mesh kit.
-- **XH1:** đo CPU submit và kitsTick/idle slices p50/p95 trên PC/phones; GPUms LOD0/batch/shadow per profile; iOS memory soak với eviction và full cards/material pools; không chuyển số SwiftShader thành fps/phone budget.
+S6 ở `on-final-t3.json.sign-offsets.json.gz`: dùng legacy signAnchor thực và plane từ shopfrontSlots cùng building; chọn slot gần nhất theo trục mặt tiền. Nhiều offset0,27m là khoảng nhô của biển cũ, vẫn liệt kê theo ngưỡng yêu cầu, không tự miễn. Không sửa sign/facade atlas. Abs offset median0,270m, p95=6,680m, max=23,192m;396unmatched đều do kit không có shopfront slot. Các bay của một layout chung mặt phẳng `lay.shopfront.edge`; số lớn không được tự miễn vì kit và legacy có thể chọn khác mặt tiền. `sign-offset-summary.json` liệt kê10trường hợp lớn nhất; file gzip giữ649trường hợp vượt ngưỡng.
 
-Runtime files đã fetch/check trong prepare: **38 files / 4221399 bytes**, theo `runtime_files.json`; gồm generated modules đọc byte thêm để kiểm nguồn. Đây không phải tổng dependency graph hoặc full-art KTX2 payload.
 
-| Path | Bytes |
-| --- | --- |
-| `content/gfx/kits/index.json` | 3964 |
-| `content/gfx/shopfront/index.json` | 353 |
-| `content/gfx/type_rules.json` | 34378 |
-| `js/gfx/kits/plan_core_data.js` | 1101193 |
-| `content/gfx/material_residency.json` | 440695 |
-| `content/gfx/materials.json` | 442866 |
-| `js/gfx/kits/cards_data.js` | 56351 |
-| `content/gfx/kits/tube_old.json` | 30074 |
-| `content/gfx/kits/tube_90s.json` | 28581 |
-| `content/gfx/kits/tube_new.json` | 22698 |
-| `content/gfx/kits/fr_shop.json` | 26323 |
-| `content/gfx/kits/port_warehouse.json` | 20792 |
-| `content/gfx/kits/fr_villa.json` | 22534 |
-| `content/gfx/kits/highrise_new.json` | 19231 |
-| `content/gfx/kits/collective_old.json` | 33459 |
-| `content/gfx/kits/civic.json` | 38922 |
-| `content/gfx/kits/market.json` | 19664 |
-| `content/gfx/kits/f10_suburban.json` | 30112 |
-| `content/gfx/kits/temple.json` | 25981 |
-| `content/gfx/kits/f11_estate.json` | 37367 |
-| `content/gfx/kits/f12_roadside.json` | 36526 |
-| `content/gfx/kits/variant/tube_old.json` | 9056 |
-| `content/gfx/kits/variant/tube_90s.json` | 7715 |
-| `content/gfx/kits/variant/tube_new.json` | 6568 |
-| `content/gfx/kits/variant/fr_shop.json` | 7872 |
-| `content/gfx/kits/variant/highrise_new.json` | 14516 |
-| `content/gfx/kits/variant/collective_old.json` | 297478 |
-| `content/gfx/kits/variant/port_warehouse.json` | 18009 |
-| `content/gfx/kits/variant/civic.json` | 35922 |
-| `content/gfx/kits/variant/fr_villa.json` | 7860 |
-| `content/gfx/kits/variant/market.json` | 19757 |
-| `content/gfx/kits/variant/f10_suburban.json` | 57729 |
-| `content/gfx/kits/variant/temple.json` | 26724 |
-| `content/gfx/kits/variant/f11_estate.json` | 818239 |
-| `content/gfx/kits/variant/f12_roadside.json` | 338158 |
-| `content/gfx/kits/variant/paints.json` | 10689 |
-| `content/gfx/shopfront/shopfront_plugins.json` | 54689 |
-| `content/gfx/shopfront/shopfront_slot.json` | 18354 |
+Lượt `on-gates-t3.json` (runtime trước horizon warm) đã chụp9view,0pageerror; first actual frame455nhàLOD0+1384LOD2 (3cell), nhưng mask Cầu Đất ở0,30 nhìn nhà hát vẫn0px. C2-night:74/93bay shader-lit=79,57%,0PointLight. Tất cả9view main kitCost khớp. Full residency chưa đạt, nên các tỷ lệ share dưới đây chưa là worst hoàn chỉnh.
 
-## Whole suite, diag và waterbfs
+| View | Kit main calls/tris | Kit shadow calls/tris | Calls share % | Tris share % | Slice p95 ms | Mask % |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| golden_C1 | 8/31081 | 7/44026 | 6.59 | 3.58 | 11.50 | 2.74 |
+| golden_C2 | 10/183827 | 6/114777 | 7.03 | 14.22 | 66.10 | 43.53 |
+| golden_C3 | 16/223622 | 0/0 | 7.03 | 10.65 | 66.10 | 0.16 |
+| golden_C4 | 26/373159 | 0/0 | 11.43 | 17.77 | 64.30 | 0.19 |
+| golden_C5 | 5/30555 | 0/0 | 2.20 | 1.46 | 66.10 | 0.25 |
+| golden_C6 | 1/3074 | 0/0 | 0.44 | 0.15 | 64.10 | 0.01 |
+| golden_C7 | 9/70695 | 0/0 | 3.96 | 3.37 | 64.10 | 0.47 |
+| golden_C8 | 17/79442 | 9/96925 | 11.43 | 8.40 | 9.40 | 4.73 |
+| C2_night | 18/221143 | 10/168884 | 12.31 | 18.57 | 9.10 | 48.23 |
 
-Whole-suite command cả hai phía: `node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/*.test.mjs`. Base worktree thiếu dependency links dựng sẵn mà candidate có; số test/pass/skip khác nhau không là cải thiện. So theo exact failing test name, không trừ tổng. Summary script đọc raw logs; current final complete=true, new failure names=0. Final staged đã kết thúc; không có tên fail mới.
+Swap real resident building3830:0→0,5872→1 trong717,6ms, frame lớn nhất390,8ms, trong500ms+1frame; min mask52,18%≥50%, meanΔE2000=4,6511>3 (**FAIL colour**). Raw `on-gates-t3.json.swap.json.gz`. Tất cả thuộc cùng building, camera cố định; chưa phải art sign-off full assets. Sau swap, page evaluate snapshot không trả về; ngắt ở1070s, giữ fatal và ảnh. Chưa tới context-loss, không ghi giả elapsed.
 
-Assertion XB2a static isolation nêu `js/gfx/kits/card_details.js` ở cả base và final; file đó không được sửa. Không sửa forbidden test/code để bỏ gate.
+Drive của lượt này60,98/61,01/60,09wall-s nhưng simulation0s do golden clock còn budget0; walk0m/moto0,071m/aerial707,52m. **Không đạt route**; runner đã sửa begin(ms,Infinity) để lần kế tiếp tiến thời gian thật. Mỗi route quan sát+5program sau Start: horizon buildings,2Basic và2Depth, không phải kit key. Các lượt sau giữ owner audit và unfiltered deltas; kết quả Cầu Đất0program mới đã ghi ởM2.
 
-Final failure names đối chiếu base:
+Lượt `m2-recheck.json` với horizon warm đã hoàn tất ở388,57s,0pageerror. Start1LOD0/4nhà,ready=true/error=null,256programs; view Cầu Đất sau Start vẫn256. Ba route giữ phím/di chuyển thật60,99/60,81/60,32wall-s: walk2,600m/0,867simulation-s; motorbike2,292m/1,200simulation-s; aerial678,036m/1,300simulation-s. CPU chỉ render được ít bước, không quy thành60giây mô phỏng. Unfiltered `since` cuối tuyến vẫn+2 Basic programs do instanceColor cấp muộn; đã thêm warm clone layout; lượt cuối không còn2Basic này, còn2depth ởT3/T2M như bảng. Context restore thật:25cell reupload,fade texture phục hồi,rendered=true nhưng9326,3ms>2000ms (**FAIL**). Cuối cache0hit/30miss/timeout; worker fallback do timeout; slice p95=129,9ms>8ms (**FAIL**), giữ ON/error=null. Không dùng lần render sau context để che inventory shader trước context.
 
-```text
-E10 every pinned Git, host or box input declares its environment contract
-E15 allowed shader statements are pinned; interfaces and texture reads equal base
-E3b A: toàn bộ hero keep có số phận, không còn mất không giải thích
-E3c1 Provides plus shapesContain
-E3c1 REQUIRES verified against saved immutable BASE
-E3c1 gate gap coverage remains passing
-E3c1 sink step placement/exclusions/padding/report; shops reason list unchanged
-E3c1 unconditional creation / real queue / direct flush-delete / collider loop identical
-J5 corridor sites, all placement records and total TIER 1 triangles retain the base contract
-X0a all static shader targets exist
-X0aF parity refuses mismatched noise tier, MSAA, state and incomplete captures
-XB2a static isolation: no game consumer, pure workers, brands and allowlist
-all shipped VI/EN keys and text are complete and intact
-every J11 CSS rule excludes the desktop HUD
-frame annotations reject allocation syntax; blank river and lazy byte budget
-two generator runs produce byte-identical checked-in outputs
-```
+## T3 trên runtime cuối (1e4d194)
 
-`node tools/diag.mjs` flag-off chạy base và candidate: exits1/1, cùng `ERR_CONNECTION_REFUSED http://127.0.0.1:8177` vì runner yêu cầu server ngoài; **không nhận diag pass**. Browser OFF captures là check pageerrors độc lập, không thay chẩn đoán này. Diag attempts không tạo game thành công.
+`final-on-t3.json` ghi10view,0pageerror; Cầu Đất/C1–C4 không có program mới, C5 thêm1 và từ C6 thêm tổng2default-depth program. Warm snapshot261. Đây là số unfiltered, không trừ program ngoài kits. Main kitCost khớp10/10, share quan sát dưới trần nhưng resident set chưa đầy đủ. Frame đầu455LOD0,0LOD2; mask spawn0px/steady0px nên coverage ratio không xác định.
 
-`node tools/waterbfs.mjs`: base5/5,final5/5,exits0/0; raw logs giữ trong evidence.
+| View | Main calls/tris | Shadow calls/tris | Dùng trần calls % | Dùng trần tris % | Mask % | Slice p95 ms | New programs |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| cau_dat | 1/5003 | 5/13914 | 2.64 | 0.90 | 0.000 | 8.30 | 0 |
+| golden_C1 | 8/31081 | 7/44026 | 6.59 | 3.58 | 2.736 | 11.40 | 0 |
+| golden_C2 | 10/183827 | 6/114777 | 7.03 | 14.22 | 43.533 | 56.80 | 0 |
+| golden_C3 | 17/230715 | 0/0 | 7.47 | 10.99 | 0.160 | 56.80 | 0 |
+| golden_C4 | 26/373159 | 0/0 | 11.43 | 17.77 | 0.194 | 56.80 | 0 |
+| golden_C5 | 5/30555 | 0/0 | 2.20 | 1.46 | 0.250 | 60.10 | 1 |
+| golden_C6 | 1/3074 | 0/0 | 0.44 | 0.15 | 0.009 | 59.00 | 2 |
+| golden_C7 | 9/70695 | 0/0 | 3.96 | 3.37 | 0.469 | 58.40 | 2 |
+| golden_C8 | 17/79479 | 9/96948 | 11.43 | 8.40 | 4.729 | 62.40 | 2 |
+| C2_night | 22/224364 | 14/180814 | 15.82 | 19.29 | 48.229 | 63.40 | 2 |
 
-## Static audit và giới hạn hộp
+Tuyến walk:61,094wall-s/0,833simulation-s/2,500m; motorbike:60,665wall-s/1,133simulation-s/2,061m (mọi sample mounted=motorbike). Cả hai giữ phím thật sau initial placement, không teleport dọc tuyến. Snapshot cuối moto:1LOD0/6LOD1/23LOD2,cache0hit/47miss,timeout,slice p95=103,60ms. Không biến wall time thành60giây mô phỏng.
 
-`summary.json` tạo bởi script đọc output gốc; không điền số acceptance bằng tay. `brandHits=0` trên code/test/probe thay đổi, không eval/newFunction/WebGL1 mới. Fixtures text-only1927bytes. `git diff --check` không báo lỗi; raw patch giữ nguyên trong evidence để áp/review, code block báo cáo chỉ bỏ space trên blank context lines. Hook cuối0/0; constants chỉ thêm keys; generated modules không đổi. Chưa sửa forbidden files. Evidence tại lúc tổng hợp46.836MiB, dưới250MiB; script/raw JSON/PNGs cùng đường dẫn được giữ để đọc lại.
+Lượt bị kẹt ở bước clock.hold cuối route aerial; active renderer đã mất, GPU process ngừng tăng CPU. Cgroup ghi oom_kill=2 nhưng không có counter trước run để quy cả2cho lượt này. Đóng Chrome ở710,082s, giữ fatal `Target page, context or browser has been closed` và `final-on-t3-interruption.json`. Route aerial chưa serialize nên không gán số. Probe sau đó ghi crash và đóng context để matrix nối tiếp không kẹt.
 
-```text
- KNOWLEDGE.md                                 |  11 +
- docs/XB2c_REPORT.md                          | 439 +++++++++++++++++++++++++++
- docs/gfx/XB2_KITS.md                         |  82 +++++
- js/gfx/kits/cache.js                         |  30 ++
- js/gfx/kits/render_consts.js                 |  12 +
- js/gfx/kits/runtime.js                       | 124 ++++++++
- js/gfx/kits/worker.js                        |  56 ++++
- tests/fixtures/gfx_xb2c/citygen_loader.mjs   |   5 +
- tests/fixtures/gfx_xb2c/citygen_snapshot.mjs |  13 +
- tests/gfx_xb2c_cache.test.mjs                |  72 +++++
- tests/gfx_xb2c_citygen.test.mjs              |   9 +
- tests/gfx_xb2c_provides.test.mjs             |  39 +++
- tests/gfx_xb2c_runtime.test.mjs              | 106 +++++++
- tests/gfx_xb2c_worker.test.mjs               |  15 +
- tools/qa/gfx/xb2c_probe.mjs                  |  61 ++++
- 15 files changed, 1074 insertions(+)
-```
+Ảnh cuối Cầu Đất/day/night đã kiểm: kits thực xuất hiện nhưng vật liệu còn token. `final-off-night` hoàn tất142,213s/0pageerror; camera ON/OFF chính xác `[0,3.6,202]`,cùng quaternion/FOV62/near/far,19:30. Cả hai0PointLights. `night-comparison.json` giữ đối chiếu. C2-night74/93bay=79,57%; phương pháp chỉ đếm shader attributes trong camera frustum, chưa tính che khuất nên S2 vẫnPARTIAL.
 
-Stat lấy sau khi stage tài liệu; kiểm lại raw static_audit.json cùng patch cuối. Số dòng report trong stat được lấy trước khi tự ghi lại report nên có thể lệch phần mô tả audit; git diff cuối là nguồn chuẩn. KNOWLEDGE chỉ append cuối `## XB2c (2026-11-07)`, prefix byte-equal base. Không symlink, asset, dependency copy hoặc raster mới trong patch.
+## T2M trên runtime cuối
 
-## Quyết định provisional
+`final-on-t2m.json`: hoàn tất524,117s,0pageerror,Start ready=true/error=null,1LOD0/4nhà. First-frame4LOD0; mask0px/steady0px,ratio không xác định. Main kitCost8/8bằng; share quan sát dưới trần nhưng resident set chưa đầy đủ. Cuối1LOD0/12LOD1/13LOD2,cache0hit/41miss/timeout,slice p95=70,70ms>8ms. Shader delta unfiltered+2default-depth; không trừ khỏi gate.
 
-Chỉ thêm `KIT_RUNTIME` trong render_consts.js: codeVersionxb2c-1; hysteresis0,08; persistent cache96/72/32/16/8MiB; timeout cache1500ms/worker30000ms; scheduler6ms để có margin dưới8ms; rescan100ms; ring256samples. Fade500ms, width2048 và count+1 theo contract không phải nới art/budget. Các số chọn được đánh dấu provisional(XB2c) trong code. Không đổi profile/radii/caps/share/mật độ để né acceptance.
+| View | Main calls/tris | Shadow calls/tris | Dùng trần calls % | Dùng trần tris % | Mask % | Slice p95 ms | New programs |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| golden_C1 | 5/222316 | 6/222472 | 12.09 | 70.60 | 2.736 | 58.80 | 0 |
+| golden_C2 | 10/253114 | 5/221919 | 16.48 | 75.40 | 43.476 | 70.70 | 0 |
+| golden_C3 | 14/266399 | 0/0 | 15.38 | 42.29 | 0.151 | 70.80 | 0 |
+| golden_C4 | 22/307927 | 4/5857 | 28.57 | 49.81 | 0.194 | 70.80 | 0 |
+| golden_C5 | 3/17885 | 0/0 | 3.30 | 2.84 | 0.250 | 71.10 | 1 |
+| golden_C6 | 0/0 | 0/0 | 0.00 | 0.00 | 0.009 | 71.30 | 2 |
+| golden_C7 | 5/40674 | 5/222218 | 10.99 | 41.73 | 0.729 | 71.30 | 2 |
+| golden_C8 | 14/272045 | 9/229281 | 25.27 | 79.58 | 4.946 | 71.30 | 2 |
 
-## Tự phê bình, Claude decides và still open
+| Route | Wall s | Simulation s | Distance m | New programs |
+| --- | ---: | ---: | ---: | ---: |
+| C2 walk | 60.103 | 0.900 | 2.700 | 2 |
+| C5 motorbike | 60.427 | 1.367 | 2.920 | 2 |
+| C8 aerial | 60.916 | 1.533 | 657.912 | 2 |
 
-Phân bổ thời gian không khép critical path: đã tốn boots vào identity harness và worker/readiness, còn nhiều gates không chạy. Probe freeze-anchor ban đầu sai và compositor counter không là first-scene mask; correction được giữ riêng. Việc cắt phạm vi trở thành staged delivery là vì stop rule, không phải phát hành nửa thành phố. Headless/data tests tốt hơn mock-only nhưng không giải quyết art/night/shader/visibility runtime. Không dùng SwiftShader timing cho CPU submit/GPU/phone hoặc màu phần cứng; số scheduler là sample của CPU hộp.
+Đi bộ/motorbike giữ phím; sample motorbike đều mounted đúng loại. Aerial chuyển camera liên tục sau initial placement; không teleport dọc tuyến. Đây là60wall-s trên CPU hộp, không là60simulation-s hoặc phép đo GPU.
 
-**Claude decides:** owner main.js thêm await barrier và phối hợp XB9 gfxReady; owner shared warm thứ tự đăng ký chunk; follow-up runtime phải reject readiness khi drain lỗi, cắt công việc build/upload đủ nhỏ, ưu tiên resident initial view, eviction/context restore, exact shop boundaries và public anchors. Giữ các budget overshoot/ΔE/night upstream làm vấn đề thật cho XB10/XB2a/b, không tăng trần. Chọn lại release sau toàn bộ gates; không yêu cầu quyền mới trong job này.
+## T1 trên runtime cuối
 
-**Still open theo thứ tự commit:** test Provides/hook/data integration; runtime first-frame/profile matrix/full warm/shared non-kit pixel probe/visibility/fade/shop/eviction; worker/cache hard8ms/IDB reuse+failure+LRU/context; khôi phục citygen rồi world hook chỉ sau OFF identity và Start proof; hoàn thiện probe drive/swap/coverage/kitCost; full T3/T2M/T1/T0/golden/share/0-program/swap/cache gates và diag có server; cập nhật tài liệu bằng các số thật sau follow-up. Bản giao này không được downstream xem là complete Provides.
+`final-on-t1.json`: hoàn tất402,607s,0pageerror,Start ready=true/error=null,1LOD0/4nhà,202programs. First-frame mask0px/steady0px,ratio không xác định. Main kitCost8/8khớp; toàn bộ8golden và3route không sinh program mới (since=[]). Share quan sát dưới trần nhưng resident set chưa đầy đủ. Cuối1LOD0/19LOD1/10LOD2,cache0hit/46miss/timeout,slice p95=81,00ms>8ms.
 
-STATUS: PARTIAL: commit1–3 lưu tests/runtime/worker-cache độc lập; commit4–5 hook đã gỡ vì OFF identity và Start chưa đạt; commit6 probe còn drive/swap/coverage; commit7 tài liệu và handoff hoàn tất, còn toàn bộ gates runtime trong game nêu trên
+| View | Main calls/tris | Shadow calls/tris | Dùng trần calls % | Dùng trần tris % | Mask % | Slice p95 ms | New programs |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| golden_C1 | 6/179298 | 0/0 | 9.52 | 51.23 | 2.736 | 5.30 | 0 |
+| golden_C2 | 10/213971 | 0/0 | 15.87 | 61.13 | 43.714 | 18.30 | 0 |
+| golden_C3 | 10/204711 | 0/0 | 15.87 | 58.49 | 0.151 | 59.00 | 0 |
+| golden_C4 | 16/237606 | 0/0 | 25.40 | 67.89 | 0.175 | 62.30 | 0 |
+| golden_C5 | 2/11447 | 0/0 | 3.17 | 3.27 | 0.250 | 62.30 | 0 |
+| golden_C6 | 0/0 | 0/0 | 0.00 | 0.00 | 0.009 | 62.30 | 0 |
+| golden_C7 | 4/32041 | 0/0 | 6.35 | 9.15 | 0.931 | 66.20 | 0 |
+| golden_C8 | 11/208272 | 0/0 | 17.46 | 59.51 | 5.111 | 51.10 | 0 |
+
+| Route | Wall s | Simulation s | Distance m | New programs |
+| --- | ---: | ---: | ---: | ---: |
+| C2 walk | 60.499 | 1.633 | 4.900 | 0 |
+| C5 motorbike | 60.176 | 2.600 | 4.290 | 0 |
+| C8 aerial | 60.701 | 4.000 | 714.132 | 0 |
+
+Ảnh C2 T2M/T1 đã kiểm trực tiếp: cùng dãy nhà kit, vật liệu token còn thô; geometry resident chưa đủ là giới hạn thực. Không suy ngân sách worst-case từ các view này.
+
+## T0 và IndexedDB-throws trên runtime cuối
+
+`final-on-t0.json`: hoàn tất369,487s,0pageerror,Start ready=true/error=null dù IndexedDB.open ném `XB2c private mode probe`. Start0LOD0/1LOD1/1LOD2; first frame455LOD1,346fading. Mask0px/steady0px,ratio không xác định. Main kitCost8/8khớp. T0 không có SHARES gate; các tỷ lệ dưới đây là tỷ lệ **toàn budget**120calls/400000tris, không phải trần share được nới. Cuối0LOD0/8LOD1/41LOD2,cache0hit/72miss với lỗi injected,slice p95=70,90ms>8ms. Shader delta+1 `horizon-buildings-v1` từC3; không trừ khỏi gate.
+
+| View | Main calls/tris | Shadow calls/tris | Budget calls % | Budget tris % | Mask % | Slice p95 ms | New programs |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| golden_C1 | 5/17189 | 0/0 | 4.17 | 4.30 | 9.828 | 0.80 | 0 |
+| golden_C2 | 9/38780 | 0/0 | 7.50 | 9.70 | 9.141 | 1.10 | 0 |
+| golden_C3 | 5/33240 | 0/0 | 4.17 | 8.31 | 0.594 | 2.10 | 1 |
+| golden_C4 | 9/56808 | 0/0 | 7.50 | 14.20 | 0.651 | 2.80 | 1 |
+| golden_C5 | 1/7635 | 0/0 | 0.83 | 1.91 | 0.280 | 3.50 | 1 |
+| golden_C6 | 0/0 | 0/0 | 0.00 | 0.00 | 0.009 | 35.30 | 1 |
+| golden_C7 | 3/23404 | 0/0 | 2.50 | 5.85 | 6.217 | 41.50 | 1 |
+| golden_C8 | 6/30717 | 0/0 | 5.00 | 7.68 | 8.615 | 46.20 | 1 |
+
+| Route | Wall s | Simulation s | Distance m | New programs |
+| --- | ---: | ---: | ---: | ---: |
+| C2 walk | 60.100 | 1.967 | 5.900 | 1 |
+| C5 motorbike | 60.508 | 2.700 | 4.289 | 1 |
+| C8 aerial | 60.310 | 4.133 | 711.360 | 1 |
+
+S4 clean boot với IndexedDB ném lỗi:PASS theo thực nghiệm browser; reuse90%/build-drop là cổng khác.
+
+## Cache hai boot cùng origin/profile
+
+`cache_boot_a` và `cache_boot_b`: origin `http://127.0.0.1:18471`,persistent profile `/work/xb2cf-cache-profile`,T3,cùng sourceHashes và camera Cầu Đất. Cả2ready=true/error=null,0pageerror,view Cầu Đất0program mới. Cache đều timeout1500ms và disable; không sửa deadline để làm xanh.
+
+| Boot | Start hits/misses | Start build ms | Final hits/misses | Total build ms | Final cells0/1/2 |
+| --- | --- | ---: | --- | ---: | --- |
+| A | 0/2 | 15604,30 | 0/9 | 47631,50 | 1/0/6 |
+| B | 0/2 | 15319,40 | 0/8 | 42248,60 | 1/0/5 |
+
+Second-boot hit=0%<90%:FAIL. Total build-ms khác nhưng sốpacket hoàn tất cũng khác9/8; không nhận build-drop do cache. `cache-comparison.json` giữ source/origin/packet-state đối chiếu. Các test blocked/quota/timeout/LRU reopen đạt6/6; T0 IndexedDB-throws clean boot đạt. S4 tổng vẫnPARTIAL.
+
+## Kiểm thử và hồi quy
+
+Lệnh targeted: `node --import ./tests/net/register.mjs --test tests/gfx_xb2c_*.test.mjs`. Final25pass/0fail/0skip/0TODO; base cùng test25:15pass/10fail/0skip/0TODO. Các lỗi base đúng hook/skip, LRU touch/late close, drain readiness, pre-opening, eviction/context và barrier. Loader chỉ expose private lifecycle trong URL test; không thêm export debug production.
+
+Existing gfx suite (133file ngoài XB2c): lần đầu final741tests/721pass/10fail/10skip, base737/712pass/8fail/17skip. Hai suite đã chạy chồng cổng18270:6lỗi final EADDRINUSE; lần chạy riêng các file liên quan cùng main inventory đạt20/20 (`gfx-collision-recheck.txt`). Main inventory được sửa bằng destructure một dòng wrapper. Base có5lỗi phụ thuộc thiếu; chỉ nối supplied server/node_modules ngoài candidate rồi rerun đạt9pass/1ENVskip (`gfx-base-deps-recheck.txt`).
+
+Ba lỗi thực cùng tên, cùng lý do ở base/final: `X0aF parity refuses mismatched noise tier, MSAA, state and incomplete captures`; `X0a all static shader targets exist`; `XB2a static isolation: no game consumer, pure workers, brands and allowlist` (cache.js đã tồn tại ở base ngoài allowlist test cũ). Không sửa test upstream để giấu lỗi. Tổng suite không xanh; sau đối chiếu/rerun không còn lỗi mới đã biết.
+
+## Giới hạn và lịch sử được giữ
+
+XB2c cũ rollback hooks vì OFF chưa có noise floor; Start0cell, programs231→236. Báo cáo gốc, các attempt fail/timeout, suite thô đều được giữ. Trong XB2cF các smoke1–4 lần lượt có readiness muộn/timeout, +2/+3/+1program; không xóa log khi sửa. `game-shot` chuẩn hộp đã dùng trước probe: vào game,0pageerror nhưng fail vì thiếu fullGLB/horizon. Probe dùng lite fallback chung cho base/final, không chứng nhận full-assets art hoặc hardware timing. Không chạy launch/perf cần GPU Windows.
+
+L1 formatting riêng `cb40176` có kiểm normalized esbuild bằng nhau; probe hiện mọi dòng≤160 ký tự. Những bổ sung đo sau đó là thay đổi hành vi QA có chủ đích, commit riêng. Không sửa Activities/chess/fishing/kite/mapdata/atlas, không thêm dependency hoặc asset, không đổi budget/radii/default flag.
+
+STATUS: PARTIAL — hooks, Provides, drain safety và M2 tại Cầu Đất đạt theo số đo; M4 đủ64view trên nguồn cuối đạt within-noise,0unexcused. S1 T3/T2M còn2depth,T0 thêm1horizon program và mọi profile slice>8ms, swap ΔE>3, context>2s, cache timeout. Các gate này không được đánh dấu xanh.

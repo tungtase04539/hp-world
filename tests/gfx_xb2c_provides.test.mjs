@@ -32,8 +32,7 @@ test('XB2c new modules have no forbidden browser/runtime imports at module scope
   assert.doesNotMatch(worker, /(?:from|import\s*\()\s*['"](?:\.\.\/)+materials\/(?:library|shared)\.js/);
 });
 
-// The stop rule requires live hooks to be removed when OFF identity is unproven.
-test('XB2c integration Provides remain pending after hook rollback',{todo:'Live hooks reverted: OFF pixel identity and the main.js Start barrier remain open'},()=>{
+test('XB2c integration Provides connect citygen and world',()=>{
  assert.ok(/from ['"]\.\/gfx\/kits\/runtime\.js['"]/.test(read('js/citygen.js')),'citygen runtime import');
  assert.ok(/kitsTick\(/.test(read('js/world.js')),'world kitsTick hook');
 });

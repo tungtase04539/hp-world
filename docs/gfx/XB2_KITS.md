@@ -466,82 +466,86 @@ and the sample bake's actual source dictionary as separate provenance records.
 
 ## Runtime
 
-XB2c is **staged and disconnected from the game**. The attempted citygen/world hooks were
-reverted because deterministic flag-off captures still had unexcused pixels. `runtime.js`,
-`worker.js`, `cache.js` and the QA probe remain available for the next integration session.
-The two live-hook Provides and hook-shape test remain explicit TODOs; the historical headless
-citygen data test is skipped after rollback. These do not constitute a complete Provides gate.
+XB2cF connects kits behind the existing `?gfx2=kits` opt-in. The flag remains off by default.
+`citygen.js` adds six lines and `world.js` five; no existing line is deleted. The citygen buffer
+emission guards suppress only selected geometry while preserving RB/grid/collision/front-edge
+and statistics paths. World prepares before fabric construction, ticks after XB13 before the
+500 ms throttle, and attaches after matrix freeze. XB13 lines are unchanged.
 
-`kitsOn` delegates to X0d's case-sensitive `parseGfx2(...).has('kits')`. Importing runtime creates
-no DOM, worker, renderer resource or fetch. `prepareKits` dynamically loads data and builders,
-checks RB/plan/card/index/rules/variant/shopfront provenance, and records an immutable ON/OFF
-session decision. Failure before returning ON keeps every legacy building. Only live buildings
-for which `kitsSkip` returned true enter the selected set.
+Importing runtime is inert. `prepareKits` checks plan/RB/catalogue provenance before making an
+immutable ON/OFF decision. Only live records actually accepted by `kitsSkip` enter the session.
+Errors before ON retain legacy fabric; errors after ON are recorded without reverting fabric.
+The runtime uses X0d's installed profile and XB9's single shared material library.
 
-The profile source is `window.__hp.gfx.profile.id` after X0d install; there is no documented
-session accessor. The warm factory starts asynchronous activation but X0d does not await it.
-The owner of main.js must await `kitsReady()` immediately after `await _gfx.warm(...)`, before
-`return result`, then repeat first-frame and full variant warm-up checks. A missing profile uses
-`provisionalProfileFromTier(TIER)` and records a defect; no silent OFF fallback is allowed after ON.
+Start awaits original `_gfx.warm` then `kitsReady`, with a caught dynamic import and 20-second
+wrapper timeout. The wrapper is the single added main.js line immediately before the chain;
+the base stores the entire async step on one line, so literal insertion inside that step would
+violate +1/−0. There is no `lmProc.gfxReady` in this base. Runtime readiness also has a 19-second
+fault deadline and always resolves. Drain/cache/generator faults retain ON and resolve with an
+error. A resolved readiness result is not automatically a success: inspect `ready` and `error`.
 
-`kitsLibrary()` obtains XB9's single `sharedMaterialLibrary` with `WEATHER_WET_U`. The fade chunk
-registers in `vertex_pars`, `vertex_end`, `frag_pars` and `light_end` before the first `warm`.
-Registration after lock is an error. Later users must keep geometry without `kitBld` fully visible;
-non-kit BatchedMesh geometry must never carry a value >=4. Texel zero keeps generic defaults.
-The synthetic dither test proves this reserved value, but the required landmark pixel comparison
-and all shared-program warm variants still need an in-game probe.
+Activation starts once the X0d profile is available. The registered warm factory is synchronous;
+its asynchronous work is joined by the Start barrier. It retains Mesh/InstancedMesh/BatchedMesh
+representatives for opaque, cut, emit, facade card and LOD2, including the fade/depth/shadow
+layouts (15 representatives on T3; cut is omitted on T1/T0). Deferred landmarks/player/assets,
+the spawn horizon, NPC variants and late instance-colour layouts are included before final compilation. Every post-Start program remains
+in the probe result; non-kit owners are identified, not excluded.
 
-Worker messages use `{op:'lod0'|'lod1'|'lod2',cell,profile,buildings,hour,states}`. A ready handshake
-precedes one `init` packet. Replies contain entries/groups/chunks and transferred typed arrays;
-worker startup/request failure selects the same generator through `createIdleScheduler`.
-The builders are pure; fallback currently yields per building and cannot guarantee an 8 ms
-maximum for a single complex build or upload step. This remains an integration defect.
+Spawn uses a nearest four-building LOD0 packet (T0 uses LOD1). Remaining nearby LOD pairs and
+far shells stream afterward. This is only an initial packet readiness guarantee: the first-frame
+coverage gate remains separate. Radii/budgets are unchanged. The real createIdleScheduler uses
+a 6 ms target; a single building/geometry operation can exceed 8 ms, so that target is not a
+hard guarantee. The box has measured slice p95 above 8 ms; see the current report.
 
-`openKitCache` uses IndexedDB `hp3d-kitcache`, version 1. Signature and keys include plan, kits
-index, materials, cards, code version and profile; each key adds LOD/cell and LOD0 shop states.
-The provisional persistent LRU caps are 96/72/32/16/8 MiB for T3/T2/T2M/T1/T0. Open/request/
-transaction errors or timeouts return a no-cache path. Unit tests cover private mode and round
-trip; second-boot reuse and quota/LRU soak have not passed the browser gate.
+Worker messages remain `{op:'lod0'|'lod1'|'lod2',cell,profile,buildings,hour,states}`. Initialization
+is sent once after the ready handshake. Replies transfer typed chunk arrays. A failed worker
+uses the same pure generator through the idle scheduler.
 
-Streaming uses 300 m cells, `budgetFor(profile).kitLodRadiusM`, one cell of preload margin and
-provisional +/-8% hysteresis. T0 uses LOD1 through 180 m and then LOD2. One R8 texture has width
-2048 and at least 44,057 texels. `kitBld=4*(RB index+1)+level`; texel zero is reserved. Changed
-texels use update ranges; adjacent levels change by one over 500 ms with complementary 4x4
-ordered dither, then visibility removes the completed outgoing level. The synthetic timeline
-passes; real swap masks, DeltaE and far-cell eviction remain unverified.
+The fade chunk registers before material-library warm. `kitBld=4*(RB index+1)+LOD`; texel zero
+keeps non-kit defaults fully visible. The R8 fade texture is 2048 pixels wide and covers at least
+44,057 indices. Adjacent levels fade over 500 ms with complementary ordered dither, then their
+instance/index visibility changes. Only dirty texels are uploaded. Far cells release geometry,
+owned materials and library leases; returning to a removed cell enqueues fresh residency.
 
-`hourUniform` reads `__hp.dayNight.hours`. Seeded shop hours jitter by +/-0.5 h, and 8% of open
-shops use the authored one-third shutter state at 12:00-13:30. Current half-hour polling can miss
-the exact jittered boundary; LOD1/2 shop emissive state and C2 19:30 coverage still need validation.
-No PointLight is added. Context restoration is not implemented in the retained code: the untested
-republication attempt was removed.
+Cache `hp3d-kitcache` v1 includes source/profile/code, LOD/cell and exact record membership in
+its key; LOD0 also includes shutter states. A partial spawn packet cannot satisfy a full cell.
+LRU reads persist their touch before returning. Caps remain 96/72/32/16/8 MiB for T3/T2/T2M/T1/T0.
+Blocked, quota, request/open timeout and cross-session eviction paths have unit coverage.
+A late open success after blocked/timeout closes its connection. Browser reuse >=90% and build
+reduction require a fixed origin and persistent context; they are not inferred from unit tests.
 
-The proposed hooks were citygen import/gate plus buffer emission guards (+6/-0), and world
-import/gate, prepare before fabric, tick after XB13/before throttle, attach after freeze (+5/-0).
-Their exact attempted hunks/lines and rollback are in `docs/XB2c_REPORT.md`. Final hooked files
-are byte-identical to noibo. When QA is allowed, activation adds only the `gfx.kits` getter;
-`kitsState()` reports profile, cell/building levels, queue, cache, memory, programs and slice/tick p95.
+`hourUniform` reads the existing day/night clock. Shop hours retain seeded +/-0.5 hour jitter.
+The same 8% cohort uses partial shutters at 12:00–13:30 and in the half hour before opening,
+including midnight wrap. The pre-opening duration is provisional: D3-K §7 does not specify it.
+Polling is per game minute. Night emissive consistency across LODs still needs the C2 19:30 gate.
+No PointLight is added.
 
-## Cost (XB2c integration attempt)
+Context restoration marks retained geometry/index/instance arrays and all referenced textures,
+including fade/card data, for reupload. The completion metric is recorded after a real scene
+render, not when upload is scheduled. Unit lifecycle checks pass; the browser 2-second deadline
+is a separate measured gate.
 
-The first T3 smoke used X0d profile T3, selected 37,968 buildings and had zero page errors.
-At Start it had zero cells; afterward one LOD0 cell contained 455 buildings (36.195 MiB geometry,
-0.3125 MiB fallback cards). It added five engine programs after Start. A later interrupted T3
-diagnostic reached 12 LOD2 cells without worker fallback; its native-clock slice p95 was 4.6 ms.
-These incomplete resident sets cannot certify kitCost equality, a worst-view share, steady memory,
-or the required 60-second no-new-program gate. The complete profile/golden rows are NOT RUN.
-No budget, radius, art density, published flag, Pages manifest or asset pin was changed.
+`__hp.gfx.kits` is a QA getter reporting profile, loaded cells/levels, queue, readiness/error,
+cache, memory, programs, slice/tick p95 and recovery/eviction statistics. The QA probe exposes
+private records only through a page-only module route for measurements; no debug production
+export or general gameplay API was added.
 
-Runtime integration handoff (XB2c): the attempted world lines at commit `3b5d0a9` were
-import/gate 85-86, prepare 18138, tick 22586 and attach 22810; citygen lines were import/gate
-49-50, vertex/index guards 887/899, selection 1620 and reset 2206. All are reverted in the
-final tree. Re-locate anchors by name before any follow-up; the report preserves exact hunks.
+## Cost and acceptance (XB2cF)
 
-| Owner | Remaining runtime handoff |
+`docs/XB2c_REPORT.md` contains the current numbers and unresolved gates. The preceding XB2c
+attempt is preserved in external evidence. Full residency, first-frame coverage, all-profile
+share limits, post-Start shader stability, night/swap, cache reuse and context timing must be
+reviewed independently. A green page-error smoke or small initial packet does not certify them.
+
+Legacy sign offsets are now measured from real signAnchor entries against corresponding kit
+facade planes: 651 matches, 649 exceed 0.15 m in absolute distance, 396 unmatched. The full list
+is in the report's gzip evidence; the atlas and sign placements are unchanged.
+
+| Owner | Remaining handoff |
 | --- | --- |
-| XB10 | Review all eight golden looks after readiness, masks and complete residency; retain upstream art/night/DeltaE failures. |
-| XB11 | Use the per-file byte/SHA inventory in XB2c_REPORT for Pages rows; generated modules and full card KTX2 need packaging review. Default flip only after Gate C; no publish/repin performed. |
-| XB5b/G8 | shopfrontSlots supplies facade anchors; public runtime access and legacy sign offsets over 0.15 m remain unmeasured. |
-| XB8 | LOD2 worker accepts record-based layout or footprint/eave input; allocate fade indices above the core range. |
-| XB13 | Continue skipping gfx2=true and gfx_ objects; kit roots/cells use noMerge and gfxSys=buildings. |
-| XH1 | Measure CPU submit, kitsTick and slice duration on PC/phones, GPU time per profile, and iOS memory soak with full resident cards/material pools. |
+| XB10 | Review all eight golden looks after complete residency; retain upstream art/night/DeltaE limitations. |
+| XB11 | Use the existing runtime/data provenance inventory; full card KTX2 and Pages packaging remain outside this fix. Default flip requires Gate C. |
+| XB5b/G8 | Review the measured sign offset list and shopfrontSlots; no new public facade access API is provided. |
+| XB8 | Keep CITYX fade indices beyond the core range and the record-based/direct-footprint LOD2 input contract. |
+| XB13 | Continue skipping gfx2/gfx_ objects; kit roots and cells retain noMerge/gfxSys=buildings. |
+| XH1 | Measure on real hardware; SwiftShader timings do not certify GPU, FPS or phone budgets. |

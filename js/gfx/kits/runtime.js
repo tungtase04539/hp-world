@@ -11,7 +11,15 @@ function sample(a,x){a.push(x);if(a.length>KIT_RUNTIME.sampleCount)a.shift();}
 async function sha(value){const bytes=typeof value==='string'?new TextEncoder().encode(value):value;return [...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(x=>x.toString(16).padStart(2,'0')).join('');}
 export function kitsOn(search=globalThis.location?.search??''){try{return parseGfx2(search).has('kits');}catch{return false;}}
 function off(reason){session={on:false,source:reason,profile:null};console.info('[gfx/kits] OFF: '+reason);return false;}
-function fault(error){const s=session;if(!s?.on)return;s.error=String(error.stack||error);if(!s.loggedError){s.loggedError=true;console.error('[gfx/kits] runtime error (session remains ON)',error);}}
+function settleReady(){
+ const s=session;if(!s?.on||s.readinessSettled)return;
+ s.readinessSettled=true;clearTimeout(s.readyTimer);s.resolveReady(kitsState());
+}
+function fault(error){
+ const s=session;if(!s?.on)return;
+ s.error=String(error?.stack||error);settleReady();
+ if(!s.loggedError){s.loggedError=true;console.error('[gfx/kits] runtime error (session remains ON)',error);}
+}
 function expose(){const s=session,h=hp();if(s?.qa&&h?.gfx&&!Object.hasOwn(h.gfx,'kits'))Object.defineProperty(h.gfx,'kits',{configurable:true,enumerable:true,get:kitsState});}
 export async function prepareKits(ctx={}){
  if(preparation)return preparation;if(decisionMade)return !!session?.on;decisionMade=true;
@@ -32,8 +40,8 @@ export async function prepareKits(ctx={}){
   await Promise.all(shopIndex.value.files.map(async row=>{const item=await read('content/gfx/shopfront/'+row.path);if(item.sha!==row.sha256)throw Error('shopfront SHA mismatch: '+row.path);}));
   const table=planAPI.loadPlanTable(plan),s={on:true,source:'url',profile:null,profileSource:null,D:ctx.D,ctx,files,THREE,warm,shared,emit,facade,shop,budget,device,wet,batch,variant,grammar,planAPI,table,cards,raw,variants,materials:materials.value,residency:residency.value,qa:gate.qaAllowed(),workerAPI,idle,cacheAPI:cache,records:new Map(),selected:new Set(),cells:new Map(),loaded:new Map(),requested:new Set(),queue:[],working:false,uploading:false,uploads:[],slice:[],ticks:[],fades:new Set(),interest:new Set(),center:[0,0],lastScan:-Infinity,lastTick:null,hourUniform:{value:12},lastHour:null,geoBytes:0,multiDraw:false,shadowOn:false,ready:false,error:null,worker:null,workerWait:new Map(),workerSerial:0,signature:{plan:planSource.sha,kits:index.sha,materials:materials.sha,cards:cardSource.sha,code:KIT_RUNTIME.codeVersion},inputs:{raw,variants,catalog:materials.value,residency:residency.value,cards},root:new THREE.Group()};
   s.root.name='gfx_kit_root';s.root.matrixAutoUpdate=false;s.root.userData={gfx2:true,gfxSys:'buildings',noMerge:true};
-  s.scheduler=idle.createIdleScheduler({now:clock,budget:KIT_RUNTIME.sliceBudgetMs,onSlice:x=>sample(s.slice,x.duration)});
-  s.bootReady=new Promise((resolve,reject)=>{s.resolveReady=resolve;s.rejectReady=reject;});s.bootReady.catch(()=>{});
+  s.scheduler=idle.createIdleScheduler({now:clock,requestIdle:null,budget:KIT_RUNTIME.sliceBudgetMs,onSlice:x=>sample(s.slice,x.duration)});
+  s.bootReady=new Promise(resolve=>{s.resolveReady=resolve;});
   s.sentinel=new THREE.MeshBasicMaterial();s.sentinel.name='gfx_kit_bootstrap';
   session=s;
   // The factory is deliberately synchronous, as required by X0d. ready() below
@@ -50,10 +58,17 @@ function workerRequest(message){const s=session;if(!s.worker)return Promise.reje
 async function buildRequest(request){const s=session;if(s.worker){try{return await workerRequest(request);}catch(error){workerFallback(error);}}const generator=s.workerAPI.buildKitSteps(request,s.inputs);return s.scheduler.run(generator);}
 function entryInput(e){return {rec:e.rec};}
 function readHour(){const h=hp()?.dayNight?.hours;return Number.isFinite(h)?((h%24)+24)%24:12;}
-export function kitShopState(id,slot,hour,plugin){const random=purpose=>{let h=2166136261;for(const c of id+':shop:'+slot+':'+purpose){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return (h>>>0)/4294967296;};const jitter=random('hours')-.5,h=((hour-jitter)%24+24)%24,open=(plugin.hours||[]).some(([a,b])=>a<b?h>=a&&h<b:h>=a||h<b),partial=random('lunch')<.08&&open&&hour>=12&&hour<13.5;return {state:partial?'shutterHalf':open?'open':'closed',open,jitter};}
-function shopStates(e,hour){const s=session,out={},family=s.shop.slotFamily(e.rec.kit),previous=[];if(!family)return out;for(const slot of s.shop.shopfrontSlots(e.rec,e.lay)){const chosen=s.shop.chooseFront(e.rec.id,slot.index,family,previous);previous.push(chosen);out[slot.index]={...kitShopState(e.rec.id,slot.index,hour,s.shop.shopfrontData.plugins[chosen.plugin]),plugin:chosen.plugin};}return out;}
+export function kitShopState(id,slot,hour,plugin){
+ const random=purpose=>{let h=2166136261;for(const c of id+':shop:'+slot+':'+purpose){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return (h>>>0)/4294967296;};
+ const jitter=random('hours')-.5,h=((hour-jitter)%24+24)%24,hours=plugin.hours||[];
+ const open=hours.some(([a,b])=>a<b?h>=a&&h<b:h>=a||h<b);
+ const preOpening=!open&&hours.some(([a])=>{const until=(a-h+24)%24;return until>0&&until<=KIT_RUNTIME.preOpenHours;});
+ const partial=random('lunch')<.08&&(preOpening||open&&hour>=12&&hour<13.5);
+ return {state:partial?'shutterHalf':open?'open':'closed',open,preOpening,jitter};
+}
+function shopStates(e,hour){const s=session;if(!e.lay){e.params=s.variant.variantOf(s.variants[e.rec.kit],e.rec.variantSeed,e.rec.k,e.rec.ctx);e.lay=s.grammar.layout(e.rec,s.raw[e.rec.kit],e.params);}const out={},family=s.shop.slotFamily(e.rec.kit),previous=[];if(!family)return out;for(const slot of s.shop.shopfrontSlots(e.rec,e.lay)){const chosen=s.shop.chooseFront(e.rec.id,slot.index,family,previous);previous.push(chosen);out[slot.index]={...kitShopState(e.rec.id,slot.index,hour,s.shop.shopfrontData.plugins[chosen.plugin]),plugin:chosen.plugin};}return out;}
 async function activateKits(){const s=session;if(!s?.on)return null;if(s.activation)return s.activation;s.activation=(async()=>{
- const h=hp(),p=idOf(h?.gfx?.profile);s.profile=profiles.includes(p)?p:s.budget.provisionalProfileFromTier(s.device.TIER);s.profileSource=p?'X0d':'provisionalProfileFromTier';if(!p)console.warn('[gfx/kits] X0d profile unavailable; provisional profile '+s.profile);if(!h?.renderer)throw Error('kit activation requires renderer');s.multiDraw=s.batch.multiDrawSupported(h.renderer);expose();if(Number.isFinite(h.pState?.pos?.x)&&Number.isFinite(h.pState?.pos?.z))s.center=[h.pState.pos.x,h.pState.pos.z];
+ const h=hp(),p=idOf(h?.gfx?.profile);h?.world?.lmProc?.releaseIdle?.();s.profile=profiles.includes(p)?p:s.budget.provisionalProfileFromTier(s.device.TIER);s.profileSource=p?'X0d':'provisionalProfileFromTier';if(!p)console.warn('[gfx/kits] X0d profile unavailable; provisional profile '+s.profile);if(!h?.renderer)throw Error('kit activation requires renderer');s.multiDraw=s.batch.multiDrawSupported(h.renderer);expose();if(Number.isFinite(h.pState?.pos?.x)&&Number.isFinite(h.pState?.pos?.z))s.center=[h.pState.pos.x,h.pState.pos.z];
  s.radius=s.budget.budgetFor(s.profile).kitLodRadiusM;s.shadowOn=s.shadowOn&&KIT_RENDER.shadow[s.profile].live>0;
  const T=s.THREE,width=KIT_RUNTIME.fadeWidth,height=Math.ceil(Math.max(KIT_RUNTIME.fadeMinTexels,s.D.nB+1)/width);s.fadeBytes=new Uint8Array(width*height).fill(170);s.fadeBytes[0]=0;s.fade=new T.DataTexture(s.fadeBytes,width,height,T.RedFormat,T.UnsignedByteType);s.fade.minFilter=s.fade.magFilter=T.NearestFilter;s.fade.generateMipmaps=false;s.fade.needsUpdate=true;
  s.library=await s.shared.sharedMaterialLibrary({renderer:h.renderer,profile:s.profile,catalog:s.materials,residency:s.residency,wetUniform:s.wet.WEATHER_WET_U,registerWarm:s.warm.registerWarm});
@@ -67,26 +82,45 @@ async function activateKits(){const s=session;if(!s?.on)return null;if(s.activat
  s.programsWithChunk=s.library.programKeys();s.emitMaterial=s.emit.createKitEmitMaterial({profile:s.profile,hourUniform:s.hourUniform,fadeTexture:s.fade});s.lod2Material=s.facade.createLod2Material({profile:s.profile,hourUniform:s.hourUniform,wetUniform:s.wet.WEATHER_WET_U,fadeTexture:s.fade});s.depth=s.facade.createKitLodDepthMaterial({profile:s.profile,fadeTexture:s.fade});
  s.cache=await s.cacheAPI.openKitCache(JSON.stringify({...s.signature,profile:s.profile}),globalThis.indexedDB,{profile:s.profile});
  const cardAPI=await import('./cards.js');s.cardRuntime=cardAPI.loadCardCatalog({catalog:s.cards,profile:s.profile,textures:{createDataArrayTexture:(d,w,h,l)=>new T.DataArrayTexture(d,w,h,l)}});s.cardArrays=await s.cardRuntime.arrays;
- s.hourUniform.value=readHour();
+ s.hourUniform.value=readHour();installContextRecovery(h.renderer);
  await s.scheduler.run((function*(){for(const index of s.selected){if(s.D.dead[index])continue;const rec=s.planAPI.recordFromPlan(s.table,s.D,index);if(!rec.kit)continue;let ground=Infinity;for(const [x,z]of rec.footprint)ground=Math.min(ground,s.ctx.groundHeightNoDeck?.(x,z)??0);rec.groundHeight=ground>(s.ctx.LAND_H??2)-1.2?ground:s.ctx.LAND_H??2;
   // Phase-1 refreshPartyEdges demotes newly exposed party walls. Preserve the
   // plan's original front roles, and remove only covers whose live RB edge fell.
   const start=s.D.vStart[index];for(let e=0;e<rec.edgeRoles.length;e++)if(rec.edgeRoles[e]==='party'&&s.D.edge[start+e]!==3){rec.edgeRoles[e]=['side','front','back','party'][s.D.edge[start+e]];delete rec.partyEaves[e];}
-  const params=s.variant.variantOf(s.variants[rec.kit],rec.variantSeed,rec.k,rec.ctx),lay=s.grammar.layout(rec,s.raw[rec.kit],params),key=Math.floor(rec.cx/KIT_RENDER.cellM)+','+Math.floor(rec.cz/KIT_RENDER.cellM),entry={index,rec,params,lay,key,level:2,desired:2,target:2,last:null,available:new Set(),slots:null};entry.slots=shopStates(entry,s.hourUniform.value);s.records.set(index,entry);if(!s.cells.has(key))s.cells.set(key,[]);s.cells.get(key).push(entry);yield 'kit record';
+  const key=Math.floor(rec.cx/KIT_RENDER.cellM)+','+Math.floor(rec.cz/KIT_RENDER.cellM),entry={index,rec,key,level:2,desired:2,target:2,last:null,available:new Set(),slots:null};s.records.set(index,entry);if(!s.cells.has(key))s.cells.set(key,[]);s.cells.get(key).push(entry);yield 'kit record';
  }})());
+ // The spawn cell is needed by Start; background residency must not hold the barrier.
+ s.bootCell=Math.floor(s.center[0]/KIT_RENDER.cellM)+','+Math.floor(s.center[1]/KIT_RENDER.cellM);
+ if(!s.cells.has(s.bootCell))s.bootCell=[...s.cells].sort((a,b)=>cellDistance(a[1],s.center)-cellDistance(b[1],s.center))[0]?.[0];
  // Every selected building gets its distant shell; nearest cells publish first.
  for(const [key,list]of [...s.cells].sort((a,b)=>cellDistance(a[1],s.center)-cellDistance(b[1],s.center)))enqueue('lod2',key,list);
+ const spawnEntries=(s.cells.get(s.bootCell)||[]).slice().sort((a,b)=>
+  Math.hypot(a.rec.cx-s.center[0],a.rec.cz-s.center[1])-Math.hypot(b.rec.cx-s.center[0],b.rec.cz-s.center[1]));
+ enqueue(s.profile==='T0'?'lod1':'lod0',s.bootCell,s.profile==='T0'?spawnEntries:spawnEntries.slice(0,KIT_RUNTIME.initialBuildings));
  s.initialized=true;rescan(...s.center);expose();drain();
- await s.library.warm(h.renderer,h._aerialCam||h.camera,{scene:h.scene,renderTarget:h.post?.scenePass?.sceneRT});
+ await warmKitVariants();s.variantsWarm=true;
+ if(s.loaded.has((s.profile==='T0'?'lod1:':'lod0:')+s.bootCell)){s.ready=true;settleReady();}
+ drain();
  return s.library;
- })().catch(error=>{s.rejectReady(error);fault(error);throw error;});return s.activation;}
+ })().catch(error=>{fault(error);return null;});return s.activation;}
 function cellDistance(list,[x,z]){const e=list[0].rec;return Math.hypot(e.cx-x,e.cz-z);}
-function enqueue(op,key,entries,replace=false){const s=session,id=op+':'+key;if(!entries.length||s.requested.has(id)||!replace&&s.loaded.has(id))return;s.requested.add(id);s.queue.push({op,cell:key,entries,replace,priority:op==='lod2'?0:op==='lod1'?1:2});s.queue.sort((a,b)=>a.priority-b.priority||cellDistance(a.entries,s.center)-cellDistance(b.entries,s.center));}
-function cacheKey(job,states){const s=session;return s.cacheAPI.kitCacheKey({...s.signature,profile:s.profile,lod:Number(job.op.slice(3)),cell:job.cell,hour:job.op==='lod0'?JSON.stringify(states):null});}
-async function drain(){const s=session;if(!s?.initialized||s.working||!s.queue.length)return;s.working=true;const job=s.queue.shift(),id=job.op+':'+job.cell;try{
- const states=Object.fromEntries(job.entries.map(e=>[e.index,e.slots])),key=cacheKey(job,states);let packet=await s.cache.get(key);if(!packet){const began=clock();packet=await buildRequest({op:job.op,cell:job.cell,profile:s.profile,buildings:job.entries.map(entryInput),hour:s.hourUniform.value,states});s.buildMs=(s.buildMs||0)+clock()-began;s.cache.put(key,packet).catch(fault);}else s.cacheBuildHits=(s.cacheBuildHits||0)+1;
- if(job.replace&&s.loaded.has(id)&&job.op==='lod0'){const old=s.loaded.get(id).packet,changed=new Set(packet.entries.map(e=>e.index));packet={...packet,entries:[...old.entries.filter(e=>!changed.has(e.index)),...packet.entries]};}
- await publish(packet,id);s.requested.delete(id);rescan(...s.center);if(!s.queue.length&&!s.requested.size&&!s.ready){await warmKitVariants();s.ready=true;s.resolveReady(kitsState());}
+function enqueue(op,key,entries,replace=false){
+ const s=session,id=op+':'+key;if(!entries.length||s.requested.has(id))return;
+ if(!replace&&s.loaded.has(id)){
+  if(op!=='lod0')return;
+  const loaded=new Set(s.loaded.get(id).indices);entries=entries.filter(e=>!loaded.has(e.index));
+  if(!entries.length)return;replace=true;
+ }
+ s.requested.add(id);s.queue.push({op,cell:key,entries,replace,
+  priority:key===s.bootCell&&op===(s.profile==='T0'?'lod1':'lod0')?0:op==='lod2'?(cellDistance(entries,s.center)<=s.radius[1]+KIT_RENDER.cellM?1:4):op==='lod1'?2:3});
+ s.queue.sort((a,b)=>a.priority-b.priority||cellDistance(a.entries,s.center)-cellDistance(b.entries,s.center));
+}
+function cacheKey(job,states){const s=session;return s.cacheAPI.kitCacheKey({...s.signature,profile:s.profile,lod:Number(job.op.slice(3)),cell:job.cell+':'+job.entries.map(e=>e.index).join(','),hour:job.op==='lod0'?JSON.stringify(states):null});}
+async function drain(){const s=session;if(!s?.initialized||s.contextLost||s.working||!s.queue.length)return;s.working=true;const job=s.queue.shift(),id=job.op+':'+job.cell;try{
+ if(job.op==='lod0')for(const e of job.entries)e.slots=shopStates(e,s.hourUniform.value);
+ const states=Object.fromEntries(job.entries.map(e=>[e.index,e.slots])),key=cacheKey(job,states);let packet=await s.cache.get(key);if(!packet){const began=clock();packet=await buildRequest({op:job.op,cell:job.cell,profile:s.profile,buildings:job.entries.map(entryInput),hour:s.hourUniform.value,states});s.buildMs=(s.buildMs||0)+clock()-began;await s.cache.put(key,packet);}else s.cacheBuildHits=(s.cacheBuildHits||0)+1;
+ if(job.replace&&s.loaded.has(id)&&job.op==='lod0'){const old=s.loaded.get(id).packet,changed=new Set(packet.entries.map(e=>e.index));const entries=[...old.entries.filter(e=>!changed.has(e.index)),...packet.entries];packet={...packet,entries,chunks:entries.flatMap(e=>[...e.chunks,...(e.emit?[e.emit]:[])])};}
+ await publish(packet,id);s.requested.delete(id);rescan(...s.center);if(!s.ready&&s.variantsWarm&&s.loaded.has((s.profile==='T0'?'lod1:':'lod0:')+s.bootCell)){s.ready=true;settleReady();}
  }catch(error){s.requested.delete(id);fault(error);}finally{s.working=false;setTimeout(()=>drain(),0);}}
 function geometry(chunk){const s=session,T=s.THREE,g=new T.BufferGeometry(),names={positions:['position',3],normals:['normal',3],uvs:['uv',2],colors:['color',3],gfxTint:['gfxTint',3],gfxAux:['gfxAux',4],kitBld:['kitBld',1],cardLayer:['cardLayer',1],cardUV:['cardUV',2],cardRect:['cardRect',4],cardMetric:['cardMetric',4],kitWin:['kitWin',1],kitWinFB:['kitWinFB',2],kitNight:['kitNight',4],kitGlow:['kitGlow',4],kitFX:['kitFX',4]};for(const [key,[name,size]]of Object.entries(names))if(chunk[key])g.setAttribute(name,new T.BufferAttribute(chunk[key],size,key==='colors'));g.setIndex(new T.BufferAttribute(chunk.index,1));g.computeBoundingBox();g.computeBoundingSphere();return g;}
 function tag(mesh,lod,cell){const s=session;mesh.name=`gfx_kit_${lod}_${cell.replace(',','_')}_${s.meshSerial=(s.meshSerial||0)+1}`;mesh.userData={...mesh.userData,gfx2:true,gfxSys:'buildings',kitLod:lod,kitCell:cell,noMerge:true};mesh.matrixAutoUpdate=false;mesh.castShadow=s.shadowOn&&lod<2;mesh.receiveShadow=true;mesh.customDepthMaterial=s.depth;}
@@ -104,21 +138,182 @@ function disposeCell(cell){const s=session;s.root.remove(cell.group);for(const a
 function writeFade(e){const s=session,value=Math.round(e.level*85),i=e.index+1;if(s.fadeBytes[i]!==value){s.fadeBytes[i]=value;s.fade.addUpdateRange(i,1);s.fade.needsUpdate=true;}}
 export function kitLodTarget(distance,current,radii,profile='T3'){const h=KIT_RUNTIME.hysteresis,[r0,r1]=radii;if(profile!=='T0'&&(current===0?distance<=r0*(1+h):distance<r0*(1-h)))return 0;if(current<=1?distance<=r1*(1+h):distance<r1*(1-h))return 1;return 2;}
 export function kitFadeStep(level,target,elapsed){const step=Math.max(0,elapsed)/KIT_RUNTIME.fadeMs;return target>level?Math.min(target,level+step):Math.max(target,level-step);}
-function rescan(px,pz){const s=session;if(!s?.initialized)return;const margin=KIT_RENDER.cellM,r1=s.radius[1],interest=new Set();for(const [key,list]of s.cells){const [tx,tz]=key.split(',').map(Number),dx=Math.max(tx*margin-px,0,px-(tx+1)*margin),dz=Math.max(tz*margin-pz,0,pz-(tz+1)*margin);if(Math.hypot(dx,dz)>r1+margin)continue;interest.add(key);for(const e of list){e.desired=kitLodTarget(Math.hypot(e.rec.cx-px,e.rec.cz-pz),e.desired,s.radius,s.profile);if(e.desired<2)enqueue('lod1',key,list);if(s.profile!=='T0'&&Math.hypot(e.rec.cx-px,e.rec.cz-pz)<=s.radius[0]+margin)enqueue('lod0',key,list);startFade(e);}}
- for(const key of s.interest)if(!interest.has(key))for(const e of s.cells.get(key)||[]){e.desired=2;startFade(e);}s.interest=interest;
- for(const cell of s.loaded.values())syncVisibility(cell);
+function cellRange(key,px,pz){
+ const size=KIT_RENDER.cellM,[tx,tz]=key.split(',').map(Number);
+ return Math.hypot(Math.max(tx*size-px,0,px-(tx+1)*size),Math.max(tz*size-pz,0,pz-(tz+1)*size));
+}
+function dropResident(id,cell){
+ const s=session;disposeCell(cell);s.loaded.delete(id);s.evicted=(s.evicted||0)+1;
+ for(const index of cell.indices){const e=s.records.get(index);e.available.delete(cell.lod);
+  if(!e.available.size){e.initial=false;e.level=e.target=2;s.fades.delete(index);writeFade(e);}
+ }
+}
+function rescan(px,pz){
+ const s=session;if(!s?.initialized)return;
+ const margin=KIT_RENDER.cellM,r1=s.radius[1],far=(s.ctx.BUILD_RADIUS??1600)+margin,interest=new Set();
+ for(const [key,list]of s.cells){
+  const distance=cellRange(key,px,pz);
+  if(distance<=far)enqueue('lod2',key,list);
+  if(distance>r1+margin)continue;
+  interest.add(key);
+  for(const e of list){
+   e.desired=kitLodTarget(Math.hypot(e.rec.cx-px,e.rec.cz-pz),e.desired,s.radius,s.profile);
+   if(e.desired<2)enqueue('lod1',key,list);
+   if(s.profile!=='T0'&&Math.hypot(e.rec.cx-px,e.rec.cz-pz)<=s.radius[0]+margin)enqueue('lod0',key,list);
+   startFade(e);
+  }
+ }
+ for(const key of s.interest)if(!interest.has(key))for(const e of s.cells.get(key)||[]){e.desired=2;startFade(e);}
+ s.interest=interest;
+ // Cancel queued work that can no longer become visible. The in-flight job is
+ // disposed on the next scan if the viewer leaves before its publication.
+ s.queue=s.queue.filter(job=>{
+  const keep=job.op==='lod2'?cellRange(job.cell,px,pz)<=far:interest.has(job.cell);
+  if(!keep)s.requested.delete(job.op+':'+job.cell);return keep;
+ });
+ for(const [id,cell]of s.loaded){
+  const key=cell.packet.cell,away=cellRange(key,px,pz)>far;
+  const faded=cell.lod<2&&!interest.has(key)&&cell.indices.every(i=>s.records.get(i).level===2);
+  if(away||faded){dropResident(id,cell);continue;}
+  syncVisibility(cell);
+ }
 }
 function startFade(e){if(!e.initial)return;const s=session,step=Math.sign(e.desired-e.level),adjacent=step>0?Math.floor(e.level)+1:Math.ceil(e.level)-1;if(step&&e.available.has(adjacent)){e.target=adjacent;s.fades.add(e.index);}else if(!step){e.target=e.level;s.fades.delete(e.index);}}
 function visibleAt(e,lod){return e.available.has(lod)&&Math.abs(e.level-lod)<1||e.target===lod&&Math.abs(e.target-e.level)<1;}
 function syncVisibility(cell){const s=session,seen=cell.visibility??(cell.visibility=new Map());for(const index of cell.indices){const e=s.records.get(index),visible=visibleAt(e,cell.lod);if(seen.get(index)===visible)continue;seen.set(index,visible);for(const a of cell.adapters)a.setVisible(index,visible);}for(const a of cell.adapters)a.flush();}
-async function warmKitVariants(){const s=session,h=hp();if(!h?.renderer)return;const render=h.renderer,target=render.getRenderTarget();try{render.setRenderTarget(h.post?.scenePass?.sceneRT??null);await render.compileAsync(h.scene,h._aerialCam||h.camera);render.shadowMap.needsUpdate=true;render.render(h.scene,h._aerialCam||h.camera);}finally{render.setRenderTarget(target);}}
-export function kitsAttach(scene,{shadowOn=false}={}){const s=session;if(!s?.on||s.attached)return;s.attached=true;s.shadowOn=shadowOn;scene.add(s.root);s.root.traverse(o=>{if(o.isMesh)o.castShadow=shadowOn&&s.profile&&KIT_RENDER.shadow[s.profile]?.live>0&&o.userData.kitLod<2;});s.root.updateMatrixWorld(true);}
-export function kitsTick(px,pz,now){const s=session;if(!s?.on)return;expose();if(!s.initialized)return;const begin=clock(),elapsed=s.lastTick===null?0:Math.max(0,now-s.lastTick);s.lastTick=now;s.center[0]=px;s.center[1]=pz;s.hourUniform.value=readHour();
+function installContextRecovery(renderer){
+ const s=session,canvas=renderer.domElement;
+ if(!canvas?.addEventListener)return;
+ canvas.addEventListener('webglcontextlost',event=>{
+  event.preventDefault();s.contextLost=true;s.contextRestoredMs=null;
+ });
+ canvas.addEventListener('webglcontextrestored',()=>{
+  const began=clock();s.contextLost=false;s.contextRestores=(s.contextRestores||0)+1;
+  try{
+   const textures=new Set([s.fade]);
+   for(const cell of s.loaded.values())cell.group.traverse(mesh=>{
+    if(!mesh.isMesh)return;
+    for(const a of Object.values(mesh.geometry.attributes))a.needsUpdate=true;
+    if(mesh.geometry.index)mesh.geometry.index.needsUpdate=true;
+    if(mesh.instanceMatrix)mesh.instanceMatrix.needsUpdate=true;
+    for(const name of ['_matricesTexture','_indirectTexture','_colorsTexture'])if(mesh[name])textures.add(mesh[name]);
+    for(const material of [mesh.material,mesh.customDepthMaterial].flat().filter(Boolean)){
+     for(const uniform of Object.values(material.userData.gfx?.uniforms??material.userData.uniforms??{})){
+      if(uniform.value?.isTexture)textures.add(uniform.value);
+     }
+    }
+   });
+   for(const texture of textures){texture.needsUpdate=true;renderer.initTexture(texture);}
+   s.root.updateMatrixWorld(true);
+   // Measure completion at the next actual world render, after retained geometry
+   // has been uploaded again. Scheduling an upload is not a completed rebuild.
+   const scene=hp().scene,after=scene.onAfterRender;
+   scene.onAfterRender=function(...args){
+    after?.apply(this,args);scene.onAfterRender=after;
+    s.contextRestoredMs=clock()-began;s.contextGeometry=s.loaded.size;
+   };
+   renderer.shadowMap.needsUpdate=true;drain();
+  }catch(error){fault(error);}
+ });
+}
+// Retain representatives for the session: disposing the last material owner
+// after warm-up would discard programs needed by later streamed cells.
+async function warmKitVariants(){
+ const s=session,h=hp(),T=s.THREE,r=h.renderer,camera=h._aerialCam||h.camera;
+ const target=r.getRenderTarget(),sceneRT=h.post?.scenePass?.sceneRT??null;
+ const warmScene=new T.Scene();warmScene.fog=h.scene.fog;warmScene.environment=h.scene.environment;
+ warmScene.environmentIntensity=h.scene.environmentIntensity;
+ h.scene.traverse(o=>{if(o.isLight){const light=o.clone();light.position.copy(o.getWorldPosition(new T.Vector3()));warmScene.add(light);}});
+ const group=new T.Group();group.name='gfx_kit_warm';s.warmGroup=group;
+ const materials=[];
+ try {
+  await h.world?.lmProc?.done;
+  await h.player?.ready;
+  const assets=await import('../../assets.js');
+  assets.updateAssets(1/30,h.pState.pos);
+  while(assets.assetsBusy()){
+   assets.pumpAssetUploads(8);await new Promise(resolve=>setTimeout(resolve,0));
+  }
+  const horizon=h.horizonCity;
+  await horizon?.start();
+  const horizonBegan=clock();
+  let horizonRequested=false;
+  while(horizon?.stats().enabled&&clock()-horizonBegan<10000){
+   if(horizon.ready&&!horizonRequested){horizon.update(camera,h.dayNight?.night??0,.5);horizonRequested=true;}
+   if(horizonRequested&&!horizon.stats().pending)break;
+   await new Promise(resolve=>setTimeout(resolve,10));
+  }
+  // The legacy 1500 ms warm-up can expire before optional actor templates arrive.
+  // Keep their real prop/skin/morph layouts alive with the kit warm representatives.
+  const actors=await h.npc4?.warmupVariants({frame:()=>new Promise(resolve=>setTimeout(resolve,0))})??[];
+  for(const actor of actors){
+   actor.traverse(object=>{object.visible=true;object.frustumCulled=false;});
+   group.add(actor);
+  }
+  s.warmActors=actors.length;
+  r.setRenderTarget(sceneRT);
+  await s.library.warm(r,camera,{scene:warmScene,renderTarget:sceneRT});
+  const pool=s.library.info().pools.find(p=>p.allocated&&/^(albedo|albedoA):/.test(p.key));
+  if(!pool)throw Error('Kit warm-up has no albedo pool');
+  materials.push(s.library.material(pool.key,'opaque'));
+  if(!['T1','T0'].includes(s.profile))materials.push(s.library.material(pool.key,'cut'));
+  const card=s.facade.createFacadeCardMaterial({profile:s.profile,hourUniform:s.hourUniform,
+   wetUniform:s.wet.WEATHER_WET_U,fadeTexture:s.fade});
+  materials.push(s.emitMaterial,card,s.lod2Material);
+  for(const material of materials)for(const variant of ['Mesh','InstancedMesh','BatchedMesh']){
+   const g=new T.BoxGeometry(.1,.1,.1),n=g.attributes.position.count;
+   const attrs={color:3,kitBld:1,kitWin:1,kitWinFB:2,kitNight:4,kitGlow:4,kitFX:4,
+    cardLayer:1,cardUV:2,cardRect:4,cardMetric:4};
+   for(const [name,size]of Object.entries(attrs))g.setAttribute(name,new T.Float32BufferAttribute(new Float32Array(n*size),size));
+   let object;
+   if(variant==='Mesh'){object=new T.Mesh(g,material);s.library.prepare(g);}
+   else if(variant==='InstancedMesh'){
+    object=new T.InstancedMesh(g,material,1);object.setMatrixAt(0,new T.Matrix4());s.library.prepare(object);
+   }else{
+    s.library.prepare(g);object=new T.BatchedMesh(1,n,g.index.count,material);
+    object.addInstance(object.addGeometry(g));object.perObjectFrustumCulled=false;
+    if(material.userData.gfx)s.library.batchParams(object);
+   }
+   object.frustumCulled=false;object.castShadow=s.shadowOn;object.receiveShadow=true;
+   object.customDepthMaterial=s.depth;object.name='gfx_kit_warm_'+variant;
+   group.add(object);
+   // X0d reuses the exact object layout, including instance/batch attributes.
+   s.warm.registerWarm({id:'xb2cf:'+material.customProgramCacheKey()+':'+variant,
+    object,material,targets:['scene'],profiles:[s.profile]});
+  }
+  // Some existing instanced icons allocate their colour feed only on the first
+  // live update. Compile that real material/layout without mutating the icon.
+  h.scene.traverse(source=>{
+   if(!source.isInstancedMesh||source.instanceColor||!source.material?.isMeshBasicMaterial||!source.material.map)return;
+   const object=new T.InstancedMesh(source.geometry,source.material,1);
+   object.setMatrixAt(0,new T.Matrix4());object.setColorAt(0,new T.Color(1,1,1));
+   object.frustumCulled=false;object.receiveShadow=source.receiveShadow;object.castShadow=source.castShadow;
+   object.customDepthMaterial=source.customDepthMaterial;object.name='gfx_kit_warm_late_colour';
+   group.add(object);
+   s.warm.registerWarm({id:'xb2cf:late-colour:'+source.uuid,object,targets:['scene'],profiles:[s.profile]});
+  });
+  warmScene.add(group);group.updateMatrixWorld(true);
+  await r.compileAsync(warmScene,camera);
+  r.shadowMap.needsUpdate=true;r.render(warmScene,camera);
+  await r.compileAsync(h.scene,camera);
+  s.warmVariants=materials.length*3;
+ }finally{warmScene.remove(group);r.setRenderTarget(target);}
+}
+export function kitsAttach(scene,{shadowOn=false}={}){const s=session;if(!s?.on||s.attached)return;s.attached=true;s.shadowOn=shadowOn;scene.add(s.root);s.root.traverse(o=>{if(o.isMesh)o.castShadow=shadowOn&&s.profile&&KIT_RENDER.shadow[s.profile]?.live>0&&o.userData.kitLod<2;});s.root.updateMatrixWorld(true);
+ // Begin once X0d has installed its profile, before the legacy world warm-up.
+ const begin=()=>{if(!hp()?.gfx?.profile){s.activationTimer=setTimeout(begin,25);return;}activateKits().catch(fault);};
+ s.activationTimer=setTimeout(begin,0);
+}
+export function kitsTick(px,pz,now){const s=session;if(!s?.on)return;expose();if(!s.initialized||s.contextLost)return;const begin=clock(),elapsed=s.lastTick===null?0:Math.max(0,now-s.lastTick);s.lastTick=now;s.center[0]=px;s.center[1]=pz;s.hourUniform.value=readHour();
  if(now-s.lastScan>=KIT_RUNTIME.tickRescanMs){s.lastScan=now;rescan(px,pz);drain();}
- if(Math.floor(s.hourUniform.value*2)!==s.lastHour){s.lastHour=Math.floor(s.hourUniform.value*2);for(const key of s.interest){const changed=[];for(const e of s.cells.get(key)){const next=shopStates(e,s.hourUniform.value);if(JSON.stringify(next)!==JSON.stringify(e.slots)){e.slots=next;if(e.available.has(0))changed.push(e);}}if(changed.length)enqueue('lod0',key,changed,true);}}
+ if(Math.floor(s.hourUniform.value*60)!==s.lastHour){s.lastHour=Math.floor(s.hourUniform.value*60);for(const key of s.interest){const changed=[];for(const e of s.cells.get(key)){if(!e.available.has(0))continue;const next=shopStates(e,s.hourUniform.value);if(JSON.stringify(next)!==JSON.stringify(e.slots)){e.slots=next;if(e.available.has(0))changed.push(e);}}if(changed.length)enqueue('lod0',key,changed,true);}}
  const changedCells=new Set();for(const index of s.fades){const e=s.records.get(index),old=e.level;e.level=kitFadeStep(e.level,e.target,elapsed);writeFade(e);if(e.level===e.target){s.fades.delete(index);startFade(e);changedCells.add(e.key);}else if(Math.floor(old)!==Math.floor(e.level)||Math.ceil(old)!==Math.ceil(e.level))changedCells.add(e.key);}
  for(const key of changedCells)for(const lod of [0,1,2]){const cell=s.loaded.get('lod'+lod+':'+key);if(cell)syncVisibility(cell);}sample(s.ticks,clock()-begin);
 }
 export function kitsLibrary(){const s=session;return s?.on?(s.activation??activateKits()).then(()=>s.library):Promise.resolve(null);}
-export function kitsReady(){return session?.bootReady??Promise.resolve(false);}
-export function kitsState(){const s=session;if(!s?.on)return {on:false,profile:null,source:s?.source??'default',multiDraw:false,cells:{lod0:0,lod1:0,lod2:0},buildings:{lod0:0,lod1:0,lod2:0,fading:0},queue:0,sliceMsP95:0,tickMsP95:0,cache:{hits:0,misses:0,bytes:0},geoMiB:0,cardMiB:0,programs:0};const cells={lod0:0,lod1:0,lod2:0},buildings={lod0:0,lod1:0,lod2:0,fading:s.fades.size};for(const c of s.loaded.values())cells['lod'+c.lod]++;for(const e of s.records.values())if(e.initial)buildings['lod'+Math.round(e.level)]++;return {on:true,profile:s.profile,profileSource:s.profileSource,source:s.source,multiDraw:s.multiDraw,cells,buildings,queue:s.requested.size,sliceMsP95:percentile(s.slice),tickMsP95:percentile(s.ticks),cache:s.cache?.stats??{hits:0,misses:0,bytes:0},geoMiB:s.geoBytes/1048576,cardMiB:s.cardRuntime?.stats().MiB??0,programs:hp()?.renderer?.info.programs?.length??0,libraryMiB:s.library?.stats().MiB??0,selected:s.selected.size,ready:s.ready,error:s.error??null,workerFallback:s.workerFallback??null,buildMs:s.buildMs??0,files:s.files,programsWithoutChunk:s.programsWithoutChunk?.length,programsWithChunk:s.programsWithChunk?.length,records:s.records.size};}
+export function kitsReady(){
+ const s=session;if(!s?.on)return Promise.resolve(false);
+ if(!s.readinessSettled&&!s.readyTimer)s.readyTimer=setTimeout(()=>fault(Error('kit readiness timeout after 19000 ms')),19000);
+ return s.bootReady;
+}
+export function kitsState(){const s=session;if(!s?.on)return {on:false,profile:null,source:s?.source??'default',multiDraw:false,cells:{lod0:0,lod1:0,lod2:0},buildings:{lod0:0,lod1:0,lod2:0,fading:0},queue:0,sliceMsP95:0,tickMsP95:0,cache:{hits:0,misses:0,bytes:0},geoMiB:0,cardMiB:0,programs:0};const cells={lod0:0,lod1:0,lod2:0},buildings={lod0:0,lod1:0,lod2:0,fading:s.fades.size};for(const c of s.loaded.values())cells['lod'+c.lod]++;for(const e of s.records.values())if(e.initial)buildings['lod'+Math.round(e.level)]++;return {on:true,profile:s.profile,profileSource:s.profileSource,source:s.source,multiDraw:s.multiDraw,cells,buildings,queue:s.requested.size,sliceMsP95:percentile(s.slice),tickMsP95:percentile(s.ticks),cache:s.cache?.stats??{hits:0,misses:0,bytes:0},geoMiB:s.geoBytes/1048576,cardMiB:s.cardRuntime?.stats().MiB??0,programs:hp()?.renderer?.info.programs?.length??0,libraryMiB:s.library?.stats().MiB??0,selected:s.selected.size,ready:s.ready,error:s.error??null,workerFallback:s.workerFallback??null,buildMs:s.buildMs??0,files:s.files,programsWithoutChunk:s.programsWithoutChunk?.length,programsWithChunk:s.programsWithChunk?.length,records:s.records.size,warmVariants:s.warmVariants??0,bootCell:s.bootCell??null,evicted:s.evicted??0,contextLost:!!s.contextLost,contextRestores:s.contextRestores??0,contextRestoredMs:s.contextRestoredMs??null,contextGeometry:s.contextGeometry??0};}

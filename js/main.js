@@ -1707,6 +1707,7 @@ const _warmup = warmupScene({
   },
 });
 animate();
+{ const { core, flags, warm } = _gfx; if (core && flags.has('kits')) { _gfx.warm = async (...args) => { const result = await warm(...args); await new Promise(resolve => { const timer = setTimeout(resolve, 20000); import('./gfx/kits/runtime.js').then(m => m.kitsReady?.()).catch(() => {}).finally(() => { clearTimeout(timer); resolve(); }); }); return result; }; } }
 (_gfx.core ? _warmup.then(async result => { await _gfx.warm(renderer, camera, scenePass?.sceneRT); return result; }) : _warmup).then(result => {
   _warmOwners = result.retained;
   if (_parityWarmup) {
