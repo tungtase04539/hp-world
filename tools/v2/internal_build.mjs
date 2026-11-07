@@ -35,20 +35,30 @@ export function planI1InternalBuild({repo=root,commit='HEAD',date=new Date(),ove
   return {...planned,internalOnly:true,overlaySha256:digest(JSON.stringify(overlay)),publicManifestSha256:digest(JSON.stringify(publicManifest))};
 }
 
-export function assertI1EvidenceOut(out){
+const inside=(dir,file)=>{const rel=path.relative(dir,file);return rel===''||(!rel.startsWith('..')&&!path.isAbsolute(rel));};
+const SITE_OUT=/(?:^|[\\/])(?:dist|public|docs|_site)(?:[\\/]|$)/;
+/** Any absolute, fresh directory that is outside the source repos and not a
+ * site output folder (box: /work/evidence/..., Windows host: any scratch dir).
+ * Symlinked ancestors are resolved before the repo/site checks. */
+export function assertI1EvidenceOut(out,{repos=[]}={}){
   if(typeof out!=='string'||!out)throw Error('i1_explicit_output_required');
   if(!path.isAbsolute(out))throw Error('i1_absolute_evidence_output_required');
-  const resolved=path.resolve(out),evidence='/work/evidence';
-  if(!resolved.startsWith(evidence+path.sep)||resolved===evidence)throw Error('i1_output_must_be_under_evidence');
+  const resolved=path.resolve(out);
+  if(resolved===path.parse(resolved).root)throw Error('i1_output_must_be_a_subdirectory');
   let p=path.dirname(resolved);
   while(!fs.existsSync(p))p=path.dirname(p);
-  if(!fs.realpathSync(p).startsWith(evidence+path.sep)&&fs.realpathSync(p)!==evidence)throw Error('i1_output_evidence_symlink_escape');
+  const real=path.join(fs.realpathSync(p),path.relative(p,path.dirname(resolved)),path.basename(resolved));
+  for(const candidate of [resolved,real]){
+    if(SITE_OUT.test(candidate))throw Error('i1_output_must_not_be_site_output');
+    for(const repo of [root,...repos])for(const r of new Set([path.resolve(repo),exists(repo)?fs.realpathSync(repo):path.resolve(repo)]))
+      if(inside(r,candidate))throw Error('i1_output_must_be_outside_repo');
+  }
   if(exists(resolved)||exists(resolved+'.build.json'))throw Error('i1_output_must_be_fresh');
   return resolved;
 }
 
 export function buildI1Internal(options={}){
-  const out=assertI1EvidenceOut(options.out),planned=planI1InternalBuild(options);
+  const out=assertI1EvidenceOut(options.out,{repos:options.repo?[options.repo]:[]}),planned=planI1InternalBuild(options);
   if(planned.errors.length){const error=Error('i1_internal_build_refused');error.errors=planned.errors;error.plan=planned;throw error;}
   const hashes=[],tmp=out+'.tmp-'+process.pid;let receiptWritten=false;
   if(fs.existsSync(tmp))throw Error('i1_temporary_output_must_be_fresh');
@@ -71,7 +81,7 @@ export function buildI1Internal(options={}){
     }
     const receipt={internalOnly:true,sha:planned.sha,assetsSha:planned.assetsSha,overlaySha256:planned.overlaySha256,
       publicManifestSha256:planned.publicManifestSha256,summary:summarize(planned.plan),files:hashes};
-    assertI1EvidenceOut(out);
+    assertI1EvidenceOut(out,{repos:[planned.repo]});
     fs.writeFileSync(out+'.build.json',JSON.stringify(receipt,null,2)+'\n',{flag:'wx',mode:0o600});receiptWritten=true;
     fs.renameSync(tmp,out);
     return {...planned,out,receipt,summary:receipt.summary};

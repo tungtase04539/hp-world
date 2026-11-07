@@ -57,9 +57,12 @@ test('I1e refuses missing resources, forbidden payload and provenance violations
 
 test('I1e only writes a fresh explicit evidence directory, preserving existing paths',async t=>{
   const {buildI1Internal}=await implementation('tools/v2/internal_build.mjs');const f=fixture();t.after(f.cleanup);
-  const out=path.join('/work/evidence/i1e','test-build-'+process.pid);t.after(()=>{fs.rmSync(out,{recursive:true,force:true});fs.rmSync(out+'.build.json',{force:true});});
+  const evRoot=fs.mkdtempSync(path.join(os.tmpdir(),'i1e-ev-'));t.after(()=>fs.rmSync(evRoot,{recursive:true,force:true}));const out=path.join(evRoot,'test-build');t.after(()=>{fs.rmSync(out,{recursive:true,force:true});fs.rmSync(out+'.build.json',{force:true});});
   assert.throws(()=>buildI1Internal({repo:f.repo,overlay}),/explicit/);
-  assert.throws(()=>buildI1Internal({repo:f.repo,overlay,out:path.join(f.dir,'dist')}),/evidence/);
+  assert.throws(()=>buildI1Internal({repo:f.repo,overlay,out:'relative/out'}),/absolute/);
+  assert.throws(()=>buildI1Internal({repo:f.repo,overlay,out:path.join(f.repo,'out')}),/outside_repo/);
+  assert.throws(()=>buildI1Internal({repo:f.repo,overlay,out:path.join(root,'out')}),/outside_repo/);
+  assert.throws(()=>buildI1Internal({repo:f.repo,overlay,out:path.join(evRoot,'dist')}),/site_output/);
   const built=buildI1Internal({repo:f.repo,overlay,out,date:new Date(0)});
   assert.deepEqual(built.errors,[]);assert.ok(fs.readFileSync(path.join(out,'lib/decoder.wasm')).equals(Buffer.from([0,97,115,109,1,0,0,0])));
   const index=fs.readFileSync(path.join(out,'index.html'));assert.throws(()=>buildI1Internal({repo:f.repo,overlay,out}),/fresh/);
@@ -80,7 +83,7 @@ test('I1e loopback serve redirects only root requests without a v2 query and ser
 });
 
 test('I1e smoke reports absent internal build before launching Chromium',async t=>{
-  const {runI1Smoke}=await implementation('tools/qa/i1_boot_smoke.mjs');const out=fs.mkdtempSync('/work/evidence/i1e/smoke-input-test-');t.after(()=>fs.rmSync(out,{recursive:true,force:true}));
+  const {runI1Smoke}=await implementation('tools/qa/i1_boot_smoke.mjs');const out=fs.mkdtempSync(path.join(os.tmpdir(),'i1e-smoke-input-test-'));t.after(()=>fs.rmSync(out,{recursive:true,force:true}));
   const result=await runI1Smoke({base:root,internal:path.join(out,'absent'),out,i1Files:'/work/attach/I1e-in/I1_FILES.txt'});
   assert.equal(result.pass,false);assert.equal(result.chromiumLaunches,0);assert.match(result.fatal,/internal.*build/i);
   assert.ok(fs.existsSync(path.join(out,'summary.json')));
@@ -89,7 +92,7 @@ test('I1e smoke reports absent internal build before launching Chromium',async t
 test('I1e smoke refuses tampered artifact and pending host provenance without browser effects',async t=>{
   const {runI1Smoke}=await implementation('tools/qa/i1_boot_smoke.mjs');
   const {createHash}=await import('node:crypto');
-  const out=fs.mkdtempSync('/work/evidence/i1e/smoke-integrity-test-');t.after(()=>fs.rmSync(out,{recursive:true,force:true}));
+  const out=fs.mkdtempSync(path.join(os.tmpdir(),'i1e-smoke-integrity-test-'));t.after(()=>fs.rmSync(out,{recursive:true,force:true}));
   const internal=path.join(out,'internal');fs.mkdirSync(internal);const bytes=Buffer.from('<html>test</html>');fs.writeFileSync(path.join(internal,'index.html'),bytes);
   fs.writeFileSync(internal+'.build.json',JSON.stringify({internalOnly:true,files:[{path:'index.html',bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')}]}));
   const opts={base:root,internal,out:path.join(out,'pending'),i1Files:'/work/attach/I1e-in/I1_FILES.txt'};
@@ -101,7 +104,7 @@ test('I1e smoke refuses tampered artifact and pending host provenance without br
 
 test('I1e smoke timeout cleans a real detached grandchild before returning',{timeout:20000},async t=>{
   const {runI1SmokeChild}=await implementation('tools/qa/i1_boot_smoke.mjs');
-  const out=fs.mkdtempSync('/work/evidence/i1e/smoke-child-test-');t.after(()=>fs.rmSync(out,{recursive:true,force:true}));
+  const out=fs.mkdtempSync(path.join(os.tmpdir(),'i1e-smoke-child-test-'));t.after(()=>fs.rmSync(out,{recursive:true,force:true}));
   const pidFile=path.join(out,'child.pid'),log=path.join(out,'child.log');
   const source="const {spawn}=require('node:child_process');const fs=require('node:fs');const c=spawn(process.execPath,['-e','setInterval(()=>{},1000)'],{detached:true,stdio:'ignore'});fs.writeFileSync(process.argv[1],String(c.pid));setInterval(()=>{},1000);";
   await assert.rejects(runI1SmokeChild(process.execPath,['-e',source,pidFile],{log,timeoutMs:1500}),/child_stopped/);

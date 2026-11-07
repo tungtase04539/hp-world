@@ -20,6 +20,15 @@ timeout 900 node server/scripts/i1_internal.mjs
 timeout 900 node server/scripts/i1_internal.mjs --fixture legacy --out /work/evidence/i1e/cutover-legacy
 ```
 
+Host (Windows) use: `--out` may be any ABSOLUTE, fresh directory outside the repo working tree and outside `dist/`, `public/`, `docs/` or `_site/` folders, for example:
+
+```powershell
+node tools/v2/internal_build.mjs --out C:/Users/Admin/hp-world-work/i1-internal/build1 --json
+node tools/v2/internal_serve.mjs --root C:/Users/Admin/hp-world-work/i1-internal/build1 --port 18221
+```
+
+A relative path, an existing path, or a path inside the repo is refused.
+
 The static URL is `http://127.0.0.1:8177/`; root redirects retain the caller's query and add `v2=1`. Solo is `http://127.0.0.1:8177/index.html?quality=lite&v2=1&server=off`. For online play use the launcher JSON's actual ephemeral `game`/`admin` ports and set `server=ws://127.0.0.1:<game-port>/play` in the same URL. Never copy session tokens into a URL or report. Off rollback is `http://127.0.0.1:8177/index.html?quality=lite&v2=0` and a restarted server with `node server/scripts/i1_internal.mjs --v2=0`; closing the child removes its disposable database/data. Public source/build state does not participate in the rollback.
 
 The proposed browser branch orders public/off, public-like dispatch `?v2=1`, internal explicit-off, internal v2 solo, and internal v2 online modes with lite quality, frozen time/profile, loopback server, and I1c CDP `openGame`. It is partial and has not run: full action/reconnect coverage must still be implemented. Its capture code retains request sizes/hashes, projection, source/asset errors, feature inventory, and nine real registry app screens without saving credentials. It keeps port, food, transport, service, rental/fuel, shared tills, needs/home cost, NPC/origin, fish-to-Sổ, boards/cups/talent, retained solo, and reconnect completion gates false until real committed action evidence exists. An opened screen or refused command cannot mark those actions complete.

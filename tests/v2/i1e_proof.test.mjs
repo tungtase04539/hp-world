@@ -8,10 +8,13 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 import {offGraph,checkOffIsolation,OFF_GRAPH_ALLOWED_EDITS} from '../../tools/qa/i1_offgraph.mjs';
 
 const root=fileURLToPath(new URL('../../',import.meta.url)),base=process.env.I1E_BASE??'/work/base-I1e';
+// These three tests compare against the pre-I1e dispatch tree (box only). In noibo CI no such tree exists and later jobs
+// legitimately edit these files, so they are reported as skipped instead of failing on a missing path.
+const baseOpts=fs.existsSync(path.join(base,'tools/build_pages.mjs'))?{}:{skip:'I1E_BASE (pre-I1e dispatch tree) not present'};
 const hash=v=>createHash('sha256').update(v).digest('hex');
 const evidence=(name,value)=>{if(process.env.I1E_EVIDENCE){fs.mkdirSync(process.env.I1E_EVIDENCE,{recursive:true});fs.writeFileSync(path.join(process.env.I1E_EVIDENCE,name+'.json'),JSON.stringify(value,null,2)+'\n');}};
 
-test('I1e dispatch off graph and producer hooks have no runtime edits in this session',()=>{
+test('I1e dispatch off graph and producer hooks have no runtime edits in this session',baseOpts,()=>{
   const paths=['js/npcs.js','js/main.js','js/v2/world.js','js/shared/v2/shop_sim.js','js/v2/registry.js','js/interior/index.js',
     'tools/build_pages.mjs','tools/pages_manifest.json','index.html','tools/diag.mjs','tools/tour.mjs'];
   const inventory=paths.map(file=>{
@@ -30,7 +33,7 @@ test('I1e dispatch off graph and producer hooks have no runtime edits in this se
   evidence('dispatch-off-source',{kind:'dispatch-I1e-only; cumulative proof still requires host provenance',files:inventory,changed,graphFiles:graph.files.length,graphInventory});
 });
 
-test('I1e shop_sim off consumer fixtures preserve dispatch behavior for every template/tier/time and lifecycle',async()=>{
+test('I1e shop_sim off consumer fixtures preserve dispatch behavior for every template/tier/time and lifecycle',baseOpts,async()=>{
   const current=await import('../../js/interior/shop4.js'),prior=await import(pathToFileURL(path.join(base,'js/interior/shop4.js')));
   const {SHOP_TYPE_META}=await import('../../js/shared/v2/shop_sim.js');
   assert.match(fs.readFileSync(path.join(root,'js/interior/index.js'),'utf8'),/import \{createShop4Scene\} from '\.\/shop4\.js'/);
@@ -60,7 +63,7 @@ test('I1e shop_sim off consumer fixtures preserve dispatch behavior for every te
   evidence('shop-off-fixtures',{kind:'dispatch comparison only; not pre-I1 R1 certification',count:rows.length,rows});
 });
 
-test('I1e public planner output and refusals equal dispatch for identical commit/date',async()=>{
+test('I1e public planner output and refusals equal dispatch for identical commit/date',baseOpts,async()=>{
   const current=await import('../../tools/build_pages.mjs'),prior=await import(pathToFileURL(path.join(base,'tools/build_pages.mjs')));
   const commit=execFileSync('git',['rev-list','--max-parents=0','HEAD'],{cwd:root,encoding:'utf8'}).trim(),date=new Date(0);
   const a=prior.planBuild({repo:base,commit,date}),b=current.planBuild({repo:root,commit,date});

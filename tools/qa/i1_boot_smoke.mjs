@@ -263,7 +263,7 @@ export async function runI1BrowserProtocol(browser,ownerPage,endpoint,options){
 export async function runI1Smoke(options={}){
   const base=path.resolve(options.base??'/work/base-I1e'),internal=path.resolve(options.internal??'/work/evidence/i1e/internal'),out=path.resolve(options.out??'/work/evidence/i1e/boot');
   const i1Files=options.i1Files??'/work/attach/I1e-in/I1_FILES.txt',inputs=options.inputs??'/work/attach/I1e-in';
-  if(!out.startsWith('/work/evidence/'))throw Error('i1_smoke_evidence_output_required');
+  {const rel=path.relative(base,out);if(!path.isAbsolute(out)||rel===''||(!rel.startsWith('..')&&!path.isAbsolute(rel)))throw Error('i1_smoke_evidence_output_required');}
   fs.mkdirSync(out,{recursive:true});
   const summary={startedAt:new Date().toISOString(),base,internal,out,chromiumLaunches:0,aggregate:aggregateState(i1Files,inputs),artifact:internalArtifact(internal),modes:[],diagnostics:null,pass:false,
     requiredActions,performance:'CPU SwiftShader functional evidence only; raw heap is informational.'};
