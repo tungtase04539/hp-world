@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "include": [
+    {"glob":"content/v2/**/*.json","why":"Merged authored v2 rule, NPC, story and collection catalogs; internal owner #18 only"},
+    {"glob":"assets/v2/**/*.svg","why":"Merged original D1/D2 and v2 kit artwork; retain source provenance and all public content checks"},
+    {"glob":"assets/v2/**/*.json","why":"Merged original v2 icon and asset catalogs"},
+    {"glob":"assets/v2/d5/fish/fish-river_05-256.png","why":"Merged original D5 fish artwork"},
+    {"glob":"assets/v2/d5/fish/fish-river_06-256.png","why":"Merged original D5 fish artwork"},
+    {"glob":"assets/v2/d5/fish/fish-river_07-256.png","why":"Merged original D5 fish artwork"},
+    {"glob":"assets/v2/d5/fish/fish-river_08-256.png","why":"Merged original D5 fish artwork"},
+    {"glob":"assets/v2/d5/fish/fish-river_09-256.png","why":"Merged original D5 fish artwork"},
+    {"glob":"assets/v2/d5/fish/fish-river_10-256.png","why":"Merged original D5 fish artwork"},
+    {"glob":"assets/v2/d5/fish/fish-river_11-256.png","why":"Merged original D5 fish artwork"},
+    {"glob":"assets/v2/d5/fish/fish-river_12-256.png","why":"Merged original D5 fish artwork"},
+    {"glob":"assets/v2/d5/fish/fish-river_13-256.png","why":"Merged original D5 fish artwork"},
+    {"glob":"assets/v2/d5/fish/fish-river_14-256.png","why":"Merged original D5 fish artwork"},
+    {"glob":"assets/v2/d5/fish/fish-river_15-256.png","why":"Merged original D5 fish artwork"},
+    {"glob":"assets/v2/d5/fish/fish-river_16-256.png","why":"Merged original D5 fish artwork"},
+    {"glob":"css/v2/**/*.css","why":"Real G14 kit, I1 phone and producer styles"},
+    {"glob":"content/gfx/street_kit.json","why":"Authored geometry referenced by the real v2 transit table"},
+    {"glob":"js/**/*.mjs","why":"Native module and module-worker dependencies, when present","required":false},
+    {"glob":"lib/**/*.wasm","why":"Vendored runtime decoder companions; no substitute binaries"}
+  ],
+  "required": [
+    "index.html", "js/main.js", "js/v2/registry.js", "js/v2/integration/boot.js",
+    "js/v2/integration/jobs.js", "js/v2/phone/kit.js", "js/ui/v2kit.js",
+    "js/net/net_worker.js", "js/facade_atlas_worker.js", "js/horizon_worker.js", "js/shopsign_atlas_worker.js",
+    "lib/jsm/libs/meshopt_decoder.module.js", "lib/jsm/libs/basis/basis_transcoder.js",
+    "lib/jsm/libs/basis/basis_transcoder.wasm", "css/v2/kit.css", "css/v2/i1_phone.css",
+    "assets/v2/D1/icons.svg", "assets/v2/d2-icons.svg", "assets/v2/d2-icons.json", "content/v2/jobs.json",
+    "content/gfx/street_kit.json",
+    "content/v2/economy.json", "content/v2/shops.json", "content/v2/fleet.json",
+    "content/v2/fleet_running.json", "content/v2/needs.json", "content/v2/houses.json",
+    "content/v2/furniture.json", "content/v2/places.json", "content/v2/ranks.json",
+    "content/v2/foods.json", "content/v2/transit.json", "content/v2/transit_geo.json",
+    "content/v2/world_v2.json", "content/v2/objects.json", "content/v2/events.json",
+    "content/v2/world_copy.json", "content/v2/npc_index.json", "content/v2/npc80/anchors.json",
+    "content/v2/npc80/paths.json", "content/v2/so_index.json", "content/v2/origin/origins.json"
+  ]
+}
