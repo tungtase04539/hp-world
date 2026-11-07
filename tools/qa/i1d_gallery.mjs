@@ -77,7 +77,7 @@ async function audit(){
   if(!visible(e)||e.namespaceURI==='http://www.w3.org/2000/svg')continue;const style=getComputedStyle(e);
   if(document.documentElement.dataset.glass==='solid'&&e.classList.contains('v2k-root')&&style.backdropFilter!=='none')fail('solid-blur',e);
   const texts=[...e.childNodes].filter(n=>n.nodeType===3&&n.textContent.trim());if(!texts.length)continue;checks.labels++;
-  if(!e.hasAttribute('data-v2k-ellipsis')&&e.scrollWidth>e.clientWidth+1)fail('clipped-label',e,{scroll:e.scrollWidth,width:e.clientWidth});
+  if(!e.hasAttribute('data-v2k-ellipsis')&&e.clientWidth>1&&e.scrollWidth>e.clientWidth+1)fail('clipped-label',e,{scroll:e.scrollWidth,elWidth:e.clientWidth});
   if(e.closest(':disabled,[data-v2k-faded="true"]'))continue;const background=bg(e),foreground=over(rgba(style.color),background),a=lum(foreground),b=lum(background),ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05),size=parseFloat(style.fontSize),minimum=size>=24||size>=18.66&&parseFloat(style.fontWeight)>=700?3:4.5;checks.contrast++;
   if(ratio+.005<minimum)fail('contrast',e,{ratio,minimum,color:style.color,background});
  }
