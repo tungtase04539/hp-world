@@ -1,5 +1,6 @@
 import {startSo} from '../v2/so_boot.js';
-import {mountJournal} from '../v2/so_view.js';
+import {mountJournal,mountAlbumView,entryPresentation} from '../v2/so_view.js';
+import {mountI1Phone} from '../v2/phone/lifecycle.js';
 
 // Phone chrome already owns the app title; standalone mounts keep their heading.
 export function removePhoneSoHeading(host){
@@ -45,10 +46,46 @@ function nameAreas(host,service,lang){
  observer?.observe(host,{childList:true,subtree:true});
  return ()=>observer?.disconnect();
 }
-export function mount(host,ctx,params={}){
- const service=startSo(ctx),dispose=mountJournal(host,ctx,params,service);
- removePhoneSoHeading(host);
- const stopLabels=nameAreas(host,service,ctx.lang==='en'?'en':'vi');
- return ()=>{stopLabels();dispose();};
+
+/** Replace the actual G16 tile body, retaining its existing button, navigation,
+ * catalog state, virtualization and image/frame leases. No old card is nested. */
+export function mountI1Collection(host,ctx={},params={},album=false){
+ const lang=ctx.lang==='en'?'en':'vi',app=album?'album':'so';
+ return mountI1Phone(host,ctx,params,{app,title:album?(lang==='en'?'Photo album':'Album ảnh'):(lang==='en'?'Hải Phòng journal':'Sổ Hải Phòng'),async initialize(view){
+  const service=view.readyClient?.so??params.service??(!view.integrated?startSo(ctx):null);
+  if(!service)throw Error('so_service_unavailable');await service.ready;if(!view.current())return;
+  const parent=view.content;
+  const dispose=(album?mountAlbumView:mountJournal)(parent,ctx,params,service);view.own(dispose);
+  removePhoneSoHeading(parent);view.own(nameAreas(parent,service,lang));
+  function upgrade(){
+   if(!view.current())return;
+   for(const tile of parent.querySelectorAll(album?'.so16-album-tile':'.so16-entry')){
+    if(tile.dataset.i1Kit)continue;
+    const row=!album&&service.content?.catalog.byId[tile.dataset.entryId];
+    const presentation=row?entryPresentation(row,service.state,service.content.catalog,lang,service.content.labels):null;
+    const art=tile.querySelector(album?'.so16-photo-frame':'.so16-art');
+    const mission=album?tile.querySelector('.so16-photo-badge'):null;
+    const props=album?{state:'open',name:tile.getAttribute('aria-label'),glyphElement:art}:{
+      state:presentation?.state==='locked'?'region-locked':presentation?.state??'unseen',name:presentation?.title,
+      zoneHint:presentation?.hint,record:presentation?.record,glyphElement:art,
+      stamps:row?.page==='am_thuc'?presentation.stamps.map((done,i)=>({done,label:(lang==='en'?['Find a stall','Taste','Learn to cook']:['Tìm quán','Nếm','Học nấu'])[i]})):[],
+    };
+    // Keep the frame/image element itself so the original lease disposer and
+    // browser decode callbacks still refer to the same approved asset.
+    art?.remove();const card=view.kit.render('CollectionTile',props);tile.replaceChildren(card);if(mission)tile.append(mission);tile.dataset.i1Kit='true';
+    if(row?.countsTowardProgress===false)view.node(card.querySelector('.v2k-body'),'p',lang==='en'?'Extra · excluded from %':'Bổ sung · không tính %','v2k-detail');
+   }
+   for(const empty of parent.querySelectorAll('.so16-empty')){
+    if(empty.dataset.i1Kit)continue;const title=empty.textContent;empty.replaceChildren(view.kit.render('EmptyState',{title,body:'',action:false}));empty.dataset.i1Kit='true';
+   }
+   for(const note of parent.querySelectorAll('.so16-storage-note')){
+    if(service.status==='unavailable'&&!note.dataset.i1Error){note.replaceChildren(view.kit.render('ErrorChip',{message:note.textContent}));note.dataset.i1Error='true';const retry=note.querySelector('[data-action="retry"]');if(retry)retry.onclick=()=>view.run(()=>service.refresh());}
+   }
+  }
+  const Observer=view.doc.defaultView?.MutationObserver??globalThis.MutationObserver;
+  if(Observer){const observer=new Observer(upgrade);observer.observe(parent,{childList:true,subtree:true});view.own(()=>observer.disconnect());}
+  view.own(service.subscribe?.(()=>queueMicrotask(upgrade)));upgrade();
+ }});
 }
+export function mount(host,ctx={},params={}){return mountI1Collection(host,ctx,params,false);}
 export default mount;

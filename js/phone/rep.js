@@ -1,7 +1,8 @@
-import {getV2Enabled} from '../v2/registry.js';
+import {mountI1Phone,phoneRequest} from '../v2/phone/lifecycle.js';
 import {BOARDS} from '../shared/v2/rep.js';
 import {freezeData} from '../shared/v2/econ.js';
 import {REP_PROPOSALS} from '../shared/v2/rep/boards.js';
+import {vnWeekday} from '../shared/v2/clock.js';
 
 const homeRule=BOARDS.find(row=>row.id==='nice_home');
 export const TEXT=freezeData({
@@ -93,25 +94,22 @@ const node=(root,tag,content)=>{const element=document.createElement(tag);if(con
 
 // Synchronous cleanup is required by the G0b lazy loader. Async work stays inside.
 export function mount(host,ctx={},params={}) {
- const game=ctx.game??ctx;
- if(!(game.v2?.getV2Enabled?.()??getV2Enabled()))return ()=>{};
- const l=langOf(ctx.lang),root=node(host,'section');root.className='v2-rep';root.lang=l;
- const title=node(root,'h2',TEXT.title[l]);
+ const l=langOf(ctx.lang);
+ return mountI1Phone(host,ctx,params,{app:'rep',title:TEXT.title[l],error:TEXT.failed[l],async initialize(view){
+ const game=view.game,root=view.content;root.classList.add('v2-rep');
  const status=node(root,'p');status.className='v2-rep-status';status.setAttribute('role','status');
- if(!document.querySelector('link[data-rep-css]')){
-  const link=node(document.head,'link');link.rel='stylesheet';link.href=new URL('../../css/v2/rep.css',import.meta.url).href;link.dataset.repCss='';
- }
  let alive=true,generation=0,tab=Object.hasOwn(TEXT.tabs,params.tab)?params.tab:'job_skill',scope=params.scope==='previous'?'previous':'current',job=params.job;
  let catalog=null,pendingVote=null,voting=false;
- const currentAccount=()=>params.current?.()??true;
- const dispose=()=>{alive=false;generation++;root.remove();};
- function button(root,label,action){const b=node(root,'button',label);b.type='button';b.onclick=action;return b;}
+ const currentAccount=()=>view.current()&&(params.current?.()??true);
+ const dispose=()=>{alive=false;generation++;};view.own(dispose);
+ function button(root,label,action){return view.button(root,label,action);}
  function clubLink(root){const b=button(root,TEXT.club[l],()=>ctx.openApp?.('club',{tab:'ranking'}));b.className='v2-rep-club-link';}
  const online=ctx.solo!==true&&params.online!==false&&ctx.online!==false&&game.net?.online!==false&&game.net?.status?.()?.online!==false;
- if(!online){const model=repViewModel({}, {lang:l,online:false});status.textContent=model.title;node(root,'p',model.body).className='v2-rep-card';clubLink(root);return dispose;}
- let transport=params.transport??game.rep?.transport;
+ if(!online){view.card('SoloOnlyCard',{},root);clubLink(root);return;}
+ let transport=game.rep?.transport??params.transport;
+ if(!transport&&view.readyClient?.ports?.request)transport={boards:()=>phoneRequest(view,'/v1/rep'),board:query=>phoneRequest(view,'/v1/rep/board?'+new URLSearchParams(query)),votes:()=>phoneRequest(view,'/v1/rep/votes'),vote:body=>phoneRequest(view,'/v1/rep/vote',body)};
  if(!transport&&params.baseUrl&&params.authHeaders)transport=createRepTransport({...params,current:()=>alive&&currentAccount()});
- if(!transport){status.textContent=TEXT.open[l];clubLink(root);return dispose;}
+ if(!transport)throw Error('rep_transport_unavailable');
  const tabs=node(root,'nav');tabs.className='v2-rep-tabs';tabs.setAttribute('aria-label',TEXT.title[l]);
  const controls=node(root,'div');controls.className='v2-rep-controls';
  const content=node(root,'div');content.className='v2-rep-content';
@@ -133,22 +131,22 @@ export function mount(host,ctx={},params={}) {
   }
  }
  async function cast(target){
-  if(voting||!alive)return;voting=true;drawControls();
+  if(voting||!alive||!currentAccount())return;voting=true;drawControls();
   for(const b of content.querySelectorAll('button'))b.disabled=true;
   try {
    if(!pendingVote||pendingVote.target!==target)pendingVote={target,reqId:globalThis.crypto.randomUUID()};
    await transport.vote(pendingVote);pendingVote=null;
-   if(alive)status.textContent='';
-  } catch(error){if(error.status)pendingVote=null;if(alive)status.textContent=reasonText(error.message,l)??TEXT.failed[l];}
+   if(alive&&currentAccount())status.textContent='';
+  } catch(error){if(error.status)pendingVote=null;if(alive&&currentAccount())status.textContent=reasonText(error.message,l)??TEXT.failed[l];}
   finally {voting=false;if(alive&&currentAccount())await refresh(true);}
  }
  function render(model,voteData){
-  content.replaceChildren();
-  if(model.state==='unavailable')node(content,'p',model.title).className='v2-rep-card';
+  if(!currentAccount())return;view.paint(content,()=>{
+  if(model.state==='unavailable')view.card('LockedNote',{reason:l==='en'?'This board is unavailable in this session.':'Bảng chưa khả dụng trong phiên này.'},content);
   else {
    if(model.podium.length){const podium=node(content,'div');podium.className='v2-rep-podium';podium.setAttribute('aria-label',TEXT.podium[l]);
     for(const row of model.podium){const item=node(podium,'div');item.className='v2-rep-podium-item';node(item,'strong',String(row.rank));node(item,'span',row.name);if(row.club)node(item,'span',row.club);node(item,'span',row.valueText);}}
-   if(!model.rows.length)node(content,'p',TEXT.empty[l]);
+   if(!model.rows.length)view.card('EmptyState',{title:TEXT.empty[l],body:model.footnote,action:false},content);
    const list=node(content,'ol');list.className='v2-rep-rows';
    for(const row of model.rows){const item=node(list,'li');node(item,'span',String(row.rank));node(item,'span',row.name);node(item,'span',row.club??'');node(item,'span',row.valueText);
     if(row.canVote)button(item,TEXT.vote[l],()=>void cast(row.subject));else if(tab==='nice_home'&&row.reasonText)node(item,'small',row.reasonText).className='v2-rep-reason';}
@@ -160,11 +158,12 @@ export function mount(host,ctx={},params={}) {
    for(const row of cardModel.visited){const item=node(visited,'div');node(item,'span',row.name);if(row.canVote)button(item,row.button,()=>void cast(row.target));else if(row.reasonText)node(item,'small',row.reasonText).className='v2-rep-reason';}
   }
   node(content,'p',model.footnote).className='v2-rep-footnote';
+  });
  }
  async function refresh(keepStatus=false){
   const epoch=++generation,activeTab=tab,activeScope=scope;
   if(!alive||!currentAccount())return;
-  if(!keepStatus)status.textContent=TEXT.loading[l];drawControls();
+  if(!keepStatus){status.replaceChildren();view.card('SkeletonRows',{rows:1,elapsedMs:3000},status);}drawControls();
   try {
    if(!catalog)catalog=await transport.boards();
    if(!alive||epoch!==generation||!currentAccount())return;
@@ -173,9 +172,14 @@ export function mount(host,ctx={},params={}) {
    const query={board:activeTab,scope:weekly?activeScope:'all',...(activeTab==='job_skill'?{job}: {})};
    const apiBoard=await transport.board(query),voteData=activeTab==='nice_home'?await transport.votes():null;
    if(!alive||epoch!==generation||!currentAccount())return;
-   const model=repViewModel(apiBoard,{lang:l,tab:activeTab,scope:query.scope});drawControls();render(model,voteData);if(!keepStatus)status.textContent='';
-  } catch {if(alive&&epoch===generation){status.textContent=TEXT.failed[l];content.replaceChildren();button(content,TEXT.retry[l],()=>void refresh());}}
+   const model=repViewModel(apiBoard,{lang:l,tab:activeTab,scope:query.scope});drawControls();render(model,voteData);
+   if(weekly){const day=Number.isSafeInteger(apiBoard.computedAt)?vnWeekday(apiBoard.computedAt):undefined;view.card('WeekStrip',{today:day===0?6:day===undefined?undefined:day-1},content);}
+   // G17 standings are ordinal positions. G14 RankBadge represents a career
+   // rank, which this producer does not return; keep the approved standings.
+   if(!keepStatus)status.textContent='';
+  } catch(error) {if(alive&&epoch===generation&&currentAccount()){view.error(error,refresh);content.replaceChildren();}}
  }
- void refresh();return dispose;
+ await refresh();
+ }});
 }
 export default mount;

@@ -1,6 +1,6 @@
 import {HOME_ACCESS,homeCell,validLayoutV2,furnitureQtyLimit,removeHomePlacement} from '../shared/home.js';
 import {houseDailyCost,housePrice} from '../shared/v2/own.js';
-import {getV2Enabled} from '../v2/registry.js';
+import {mountI1Phone} from '../v2/phone/lifecycle.js';
 import {createSoloHome} from '../v2/solo/home.js';
 import {furnitureArt} from './house-view.js';
 
@@ -14,11 +14,13 @@ export async function loadHomeTables(fetcher=globalThis.fetch){
 }
 /** Explicit host adapter. Online responses remain bound to the account that opened the app. */
 export async function createHomeClient({game,solo=!game?.net?.online,tables,store,wallet,storage,now=Date.now}={}){
-  tables??=await loadHomeTables();
+  const ready=typeof game?.v2?.whenV2Ready==='function'?await game.v2.whenV2Ready(game):null;
+  tables??=ready?.content?.tables??await loadHomeTables();
   let adapter;
   if(solo){
     const registry=typeof game?.v2?.solo==='function'?game.v2:game?.v2?.init?.(game);
     const funds=registry?.solo('wallet');store??=funds?.store;wallet??=funds?.wallet;
+    if(!store&&ready)throw Error('home_adapter_unavailable');
     if(!store){
       const {initSolo}=await import('../v2/solo/index.js');
       const boot=await initSolo({tables,storage,now,registry});
@@ -26,6 +28,7 @@ export async function createHomeClient({game,solo=!game?.net?.online,tables,stor
       store=boot.store;wallet=boot.wallet;
     }
     adapter=registry?.solo('home');
+    if(!adapter&&ready)throw Error('home_adapter_unavailable');
     if(!adapter){adapter=createSoloHome({store,wallet,tables,storage,now});registry?.registerSolo('home',adapter);}
   }
   const account=solo?null:game?.net?.economyAccountId?.();
@@ -60,27 +63,31 @@ const messages={
   pending_action:['Thử lại thao tác đang chờ trước.','Retry the pending action first.'],
 };
 export function mount(host,ctx={},params={}){
-  const doc=host.ownerDocument??document,en=ctx.lang==='en',tr=(vi,english)=>en?english:vi;
+  const en=ctx.lang==='en',tr=(vi,english)=>en?english:vi;
+  return mountI1Phone(host,ctx,params,{app:'house',title:tr('Nhà','House'),async initialize(view){
+  const doc=view.doc;
   let stopped=false,busy=false,client,state,legacy,category='',selection='',cellId='',expandedCategory='ghe';
-  const root=doc.createElement('section');root.className='homeApp g7-house';host.replaceChildren(root);
+  const root=doc.createElement('section');root.className='homeApp g7-house';view.content.append(root);
+  view.own(()=>{stopped=true;root.remove();});
   const add=(parent,tag,text,cls)=>{const node=doc.createElement(tag);if(text!==undefined)node.textContent=text;if(cls)node.className=cls;parent.append(node);return node;};
   let status=add(root,'p',tr('Đang tải nhà…','Loading home…'));status.setAttribute('role','status');
   const label=row=>row?.name?.[en?'en':'vi']??row?.id??'';
   const cellLabel=c=>c?.houseId==='townhouse'?[tr('Tầng 1','Floor 1'),tr('Tầng 2','Floor 2'),tr('Sân thượng','Roof')][Object.values(client.tables.furniture.cells).filter(x=>x.houseId==='townhouse').findIndex(x=>x.id===c.id)]:label(client.tables.houses.rows.find(h=>h.id===c?.houseId));
   const roomLabel=id=>({main:tr('Phòng chính','Main room'),khach:tr('Phòng khách','Living room'),ngu1:tr('Phòng ngủ 1','Bedroom 1'),ngu2:tr('Phòng ngủ 2','Bedroom 2')})[id]??id;
-  const money=n=>Number(n).toLocaleString(en?'en-US':'vi-VN')+' đ';
-  const button=(parent,text,fn,disabled=false)=>{const b=add(parent,'button',text,'pc-btn');b.type='button';b.disabled=disabled;b.onclick=()=>run(fn);return b;};
+  const money=view.kit.money;
+  const button=(parent,text,fn,disabled=false)=>view.button(parent,text,()=>run(fn),{disabled});
   const field=(parent,text,type,value,step=1)=>{const l=add(parent,'label',text),i=add(l,'input',undefined,'pc-input');i.type=type;i.value=String(value);i.step=String(step);i.setAttribute('aria-label',text);return i;};
   const select=(parent,text,rows,value)=>{const l=add(parent,'label',text),s=add(l,'select',undefined,'pc-input');s.setAttribute('aria-label',text);for(const [id,title] of rows){const o=add(s,'option',title);o.value=String(id);}s.value=String(value??rows[0]?.[0]??'');return s;};
-  const error=e=>{status.hidden=false;status.setAttribute('role','alert');status.textContent=messages[e.message]?.[en?1:0]??tr('Chưa thực hiện được. Thử lại nhé.','Could not do that. Please retry.');};
-  async function reload(){state=await client.state();if(stopped)return;legacy=await client.legacy();if(!stopped)render();}
-  async function run(fn){if(stopped||busy)return;busy=true;root.setAttribute('aria-busy','true');try{await fn();}catch(e){if(!stopped)error(e);}finally{busy=false;if(!stopped)root.setAttribute('aria-busy','false');}}
-  async function act(intent){state=await client.act(intent);if(stopped)return;await ctx.game?.home?.refreshV2?.(state);if(!stopped)render();}
+  const error=e=>view.error(e,reload);
+  async function reload(){state=await client.state();if(stopped||!view.current())return;legacy=await client.legacy();if(!stopped&&view.current())render();}
+  async function run(fn){if(stopped||busy)return;busy=true;root.setAttribute('aria-busy','true');try{await fn();}catch(e){if(!stopped&&view.current())error(e);}finally{busy=false;if(!stopped&&view.current())root.setAttribute('aria-busy','false');}}
+  async function act(intent){state=await client.act(intent);if(stopped||!view.current())return;await ctx.game?.home?.refreshV2?.(state);if(!stopped&&view.current())render();}
   function render(){
-    if(stopped)return;root.replaceChildren();status=add(root,'p','');status.hidden=true;status.setAttribute('role','status');
+    if(stopped||!view.current())return;view.paint(root,()=>{status=add(root,'p','');status.hidden=true;status.setAttribute('role','status');
     const {houses,economy,furniture}=client.tables,home=state.activeHome,level=houses.rows.find(r=>r.id===home.houseId),rank=houses.rows.indexOf(level);
     const holds={rent:tr('Đang thuê','Rented'),buy:tr('Đã mua','Owned'),legacy_free:tr('Căn hộ cũ · đã sở hữu','Legacy apartment · owned'),free:tr('Miễn phí','Free')};
     const hero=add(root,'section',undefined,'phoneCard g7-hero');add(hero,'h2',label(level));add(hero,'p',holds[home.hold],'g7-hold');
+    if(home.houseId==='ward_bed')view.card('LockedNote',{reason:tr('Thuê hoặc mua nhà để có thêm chỗ bố trí.','Rent or buy a home for more room.')},hero);
     add(hero,'p',tr('Ví: ','Wallet: ')+money(state.balance),'g7-wallet');
     const quote=houseDailyCost(houses,home.houseId,{hold:home.hold==='rent'?'rent':'buy',playedDays:state.playedDays,minutes:1440});
     add(hero,'p',tr('Phí hôm nay nếu chơi đủ ngày: ','Today’s cost for a qualifying played day: ')+money(quote));
@@ -153,14 +160,16 @@ export function mount(host,ctx={},params={}){
         const next=[...layout,p];if(!validLayoutV2(houses,furniture,home.houseId,next,state.ownedQty))throw Error('bad_layout');
         params={...params,page:'layout'};await act({action:'layout',houseId:home.houseId,layout:next,revision:home.revision});
       }).dataset.coach='home.place';
-    }else add(editor,'p',tr('Chưa có đồ để đặt.','No furniture to place yet.'));
+    }else view.card('EmptyState',{title:tr('Chưa có đồ để đặt.','No furniture to place yet.'),body:tr('Mua nội thất để bố trí nhà.','Buy furniture to decorate your home.'),action:false},editor);
     for(const [index,p] of home.layout.entries()){
       const line=add(editor,'div',undefined,'homeRow'),i=furniture.rows.find(i=>i.id===p.item);add(line,'span','#'+(index+1)+' · '+label(i)+' · '+cellLabel(homeCell(furniture,home.houseId,p.cell)));
       button(line,tr('Cất đồ','Put away'),()=>act({action:'layout',houseId:home.houseId,layout:removeHomePlacement(home.layout,index),revision:home.revision}));
     }
+    });
   }
-  if(!getV2Enabled()){status.textContent=tr('Nhà v2 chưa mở.','Homes v2 is unavailable.');return ()=>{stopped=true;root.remove();};}
-  const ready=run(async()=>{client=await createHomeClient({game:ctx.game,solo:ctx.solo,tables:ctx.tables,store:ctx.store,wallet:ctx.wallet,storage:ctx.storage,now:ctx.now});if(!stopped)await reload();});
-  const dispose=()=>{stopped=true;root.remove();};dispose.ready=ready;return dispose;
+  client=(!view.adapter('home')&&params.api)||await createHomeClient({game:view.game,solo:ctx.solo,tables:params.tables??ctx.tables??view.readyClient?.content?.tables,store:ctx.store,wallet:ctx.wallet,storage:ctx.storage,now:ctx.now});
+  if(!view.current())return;
+  await reload();
+  }});
 }
 export default mount;

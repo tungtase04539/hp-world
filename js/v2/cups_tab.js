@@ -1,3 +1,4 @@
+import {mountI1Phone,phoneRequest} from './phone/lifecycle.js';
 import {freezeData} from '../shared/v2/econ.js';
 import {WEEKLY_CUPS, BOARDS} from '../shared/v2/rep.js';
 import {vnWeekday} from '../shared/v2/clock.js';
@@ -7,7 +8,7 @@ const JOBS = freezeData({banh_da_cua:{vi:'Bánh đa cua',en:'Crab noodle soup'},
 const SHORT = freezeData({job:{vi:'Nghề',en:'Job'},banh_da_cua:{vi:'Nấu',en:'Cook'},giao_hang:{vi:'Giao',en:'Run'},chup_anh:{vi:'Ảnh',en:'Photo'},lai_cau:{vi:'Cẩu',en:'Crane'},fishing:{vi:'Cá',en:'Fish'},chess:{vi:'Cờ',en:'Chess'},delivery_relay:{vi:'Giao',en:'Relay'}});
 const TEXT = freezeData({
   weekly:{vi:'Giải tuần',en:'Weekly cups'},today:{vi:'Hôm nay',en:'Today'},
-  unavailable:{vi:'Sắp mở',en:'Coming soon'},load:{vi:'Đang tải giải tuần…',en:'Loading weekly cups…'},
+  unavailable:{vi:'Giải này chưa khả dụng trong phiên này.',en:'This cup is unavailable in this session.'},load:{vi:'Đang tải giải tuần…',en:'Loading weekly cups…'},
   failed:{vi:'Chưa tải được. Bạn thử lại nhé.',en:'Could not load. Please retry.'},retry:{vi:'Thử lại',en:'Retry'},
   rewards:{vi:'Phần thưởng',en:'Rewards'},decoration:{vi:'Trang trí',en:'Decoration'},title:{vi:'Danh hiệu',en:'Title'},club_points:{vi:'Điểm Hội',en:'Club points'},
   noReward:{vi:'Giải tuần không thưởng tiền.',en:'Weekly cups award no money.'},
@@ -77,47 +78,50 @@ export function cupsFetcher(ctx) {
 
 /** One controller per mounted club app; it owns no timer. The legacy 15-s poll drives refresh. */
 export function createCupsTab(ctx = {},{showTournaments=()=>ctx.openApp?.('club',{tab:'tournaments'})}={}) {
-  const lang=cleanLang(ctx.lang),call=cupsFetcher(ctx);let api,loading,currentHost=null,mode,alive=true,pending=null,offset=0;
+  const lang=cleanLang(ctx.lang);let call=cupsFetcher(ctx),api,loading,currentHost=null,mode,alive=true,pending=null,offset=0,view=null,stop=null,epoch=0,owner;
+  const soloMode=()=>ctx.solo===true||(ctx.game??ctx).net?.online===false;
+  const ownerKey=()=>`${soloMode()?'solo':'online'}:${(ctx.game??ctx).net?.economyAccountId?.()??ctx.net?.economyAccountId?.()??''}`;
   const node=(parent,tag,value)=>{const e=document.createElement(tag);if(value!==undefined)e.textContent=value;parent.append(e);return e;};
-  const button=(parent,key,action,disabled=false)=>{const b=node(parent,'button',text(key,lang));b.type='button';b.className='pc-btn'+(['enter','start'].includes(key)?' primary':'');b.disabled=disabled;b.onclick=action;return b;};
-  function css() {if(document.querySelector('link[data-cups-css]'))return;const l=node(document.head,'link');l.rel='stylesheet';l.href=new URL('../../css/v2/cups.css',import.meta.url).href;l.dataset.cupsCss='';}
-  function onlineOnly(host) {const card=node(host,'article');node(card,'h3',text('onlineTitle',lang));node(card,'p',text('onlineBody',lang));}
-  function error(message) {if(!currentHost?.isConnected)return;let e=currentHost.querySelector('[role=status]');if(!e){e=node(currentHost,'p');e.setAttribute('role','status');}e.textContent=message;}
+  const button=(parent,key,action,disabled=false)=>{const b=view.button(parent,text(key,lang),action,{disabled});if(['enter','start'].includes(key))b.classList.add('primary');return b;};
+  function onlineOnly(host){view.card('SoloOnlyCard',{},host);}
+  function error(message) {if(!view?.current())return;view.error(Error(message),refresh);}
   async function refresh() {
-    if(!alive||!currentHost||mode==='offline'||ctx.solo)return;
+    if(!alive||!view?.current()||!currentHost||mode==='offline'||soloMode())return;
     if(loading)return loading;
-    loading=(async()=>{try{const data=await call();if(data?.ok===false)throw Error(data.error ?? data.code);if(!alive)return;api=data;offset=(numeric(api.serverAt) ?? Date.now())-Date.now();render();}
-      catch{error(text('failed',lang));}finally{loading=null;}})();return loading;
+    const token=epoch,mounted=view;loading=(async()=>{try{const data=await call();if(data?.ok===false)throw Error(data.error ?? data.code);if(!alive||token!==epoch||view!==mounted||!mounted.current())return;api=data;offset=(numeric(api.serverAt) ?? Date.now())-Date.now();render();}
+      catch{if(token===epoch&&mounted.current())error(text('failed',lang));}finally{if(token===epoch)loading=null;}})();return loading;
   }
   async function act(path,body,after) {
-    if(pending){error(text('retry',lang));return;}
+    if(!view?.current())return;if(pending){error(text('retry',lang));return;}
     pending={path,body:{...body,reqId:crypto.randomUUID()},after};await transmit();
   }
   async function transmit() {
-    const intent=pending;if(!intent)return;
+    const intent=pending,token=epoch,mounted=view;if(!intent||!mounted?.current())return;
     try {const data=intent.path==='chess'?await ctx.net.club({kind:'tournament_register',...intent.body}):await call(intent.path,intent.body);
+      if(token!==epoch||view!==mounted||!mounted.current())return;
       if(data?.ok===false) {pending=null;throw Error(data.error ?? data.code);}
-      pending=null;if(loading)await loading;await refresh();if(alive&&currentHost?.isConnected)intent.after?.();
-    } catch(e) {if(e.status>=400&&e.status<500)pending=null;error(e.message==='link_required'?text('google',lang):text('failed',lang));if(pending&&currentHost)button(currentHost,'retry',transmit);}
+      pending=null;if(loading)await loading;await refresh();if(alive&&token===epoch&&mounted.current())intent.after?.();
+    } catch(e) {if(token!==epoch||!mounted.current())return;if(e.status>=400&&e.status<500)pending=null;error(e.message==='link_required'?text('google',lang):text('failed',lang));if(pending&&currentHost)button(currentHost,'retry',transmit);}
   }
   function render() {
-    const host=currentHost;if(!host?.isConnected||!alive)return;host.replaceChildren();host.className='v2-cups';
-    if(ctx.solo||mode==='offline'){onlineOnly(host);return;}
-    if(!api){node(host,'p',text('load',lang));return;}
+    const host=currentHost;if(!host?.isConnected||!alive||!view?.current())return;view.paint(host,()=>{host.className='v2-cups i1-phone-stack';
+    if(soloMode()||mode==='offline'){onlineOnly(host);return;}
+    if(!api){view.card('SkeletonRows',{elapsedMs:3000},host);return;}
     if(pending){node(host,'p',text('retry',lang));button(host,'retry',transmit);}
     if(mode==='ranking'){
       const vm=strongestViewModel(api,{lang}),card=node(host,'article');node(card,'h3',vm.title);node(card,'p',vm.note);
       const list=(parent,rows)=>{const ol=node(parent,'ol');ol.className='v2-cups-ranking';for(const r of rows){const row=node(ol,'li');node(row,'span',String(r.rank)).className='v2-cups-rank';node(row,'span',r.name).className='v2-cups-name';node(row,'strong',r.value).className='v2-cups-value';}};
-      list(card,vm.allTime);const form=node(host,'article');node(form,'h3',vm.formTitle);list(form,vm.form);return;
+      if(vm.allTime.length)list(card,vm.allTime);else view.card('EmptyState',{title:lang==='en'?'No ranked clubs yet':'Chưa có Hội vào bảng',body:vm.note,action:false},card);const form=node(host,'article');node(form,'h3',vm.formTitle);list(form,vm.form);return;
     }
-    const vm=cupsViewModel(api,{lang,nowMs:Date.now()+offset}),strip=node(host,'ol');strip.className='v2-cups-week';strip.setAttribute('aria-label',text('weekly',lang));
-    for(const d of vm.days){const item=node(strip,'li');item.setAttribute('aria-label',`${d.label} · ${d.title}${d.today?' · '+text('today',lang):''}`);node(item,'strong',d.label);node(item,'span',d.short);if(d.today){item.setAttribute('aria-current','date');node(item,'small',text('today',lang));}}
-    if(!vm.googleLinked){const gate=node(host,'article');gate.className='v2-cups-gate';node(gate,'p',text('google',lang));button(gate,'link',()=>{const account=document.getElementById('accountBtn');if(account)account.click();else ctx.openApp?.('settings');});}
-    if(!vm.hasClub)node(host,'p',text('clubRequired',lang));
+    const vm=cupsViewModel(api,{lang,nowMs:Date.now()+offset});
+    const today=vm.days.findIndex(d=>d.today),strip=view.card('WeekStrip',{today:today<0?undefined:today},host);strip.classList.add('v2-cups-week');strip.setAttribute('aria-label',text('weekly',lang));
+    for(const [i,cell]of [...strip.querySelectorAll('.v2k-week-cell')].entries()){const d=vm.days[i];if(!d)continue;cell.setAttribute('aria-label',`${d.label} · ${d.title}${d.today?' · '+text('today',lang):''}`);node(cell,'span',d.short);}
+    if(!vm.googleLinked){const gate=view.card('LockedNote',{reason:text('google',lang)},host);gate.classList.add('v2-cups-gate');button(gate,'link',()=>{const account=document.getElementById('accountBtn');if(account)account.click();else ctx.openApp?.('settings');});}
+    if(!vm.hasClub)view.card('LockedNote',{reason:text('clubRequired',lang)},host);
     const card=node(host,'article');card.className='v2-cups-current';node(card,'p',vm.current.eyebrow);node(card,'h3',vm.current.title);node(card,'p',vm.current.rule);
     if(vm.current.division)node(card,'span',vm.current.division).className='v2-cups-chip';node(card,'p',vm.current.remaining).className='v2-cups-countdown';
     const best=node(card,'p',text('best',lang));node(best,'strong',vm.current.best).className='v2-cups-best';if(vm.current.position)node(card,'p',vm.current.position).className='v2-cups-position';
-    if(!vm.current.available)node(card,'p',text('unavailable',lang));
+    if(!vm.current.available)view.card('LockedNote',{reason:text('unavailable',lang)},card);
     else if(vm.current.kind==='job'||vm.current.kind==='fishing')button(card,'enter',async()=>{const open=()=>ctx.openApp?.('jobs4');if(vm.current.registered)open();else await act('/register',{kind:vm.current.kind},open);},!vm.googleLinked||!vm.hasClub||vm.current.closed);
     const rewards=node(host,'article');rewards.className='v2-cups-rewards';node(rewards,'h3',text('rewards',lang));for(const chip of vm.rewards)node(rewards,'span',chip).className='v2-cups-chip';node(rewards,'p',text('noReward',lang));
     if(vm.chess){const chess=node(host,'article');node(chess,'h3',label('chess',lang));const band=WEEKLY_CUPS.divisions.find(d=>d.id===api.me?.chessDivision);if(band)node(chess,'p',band.title[lang]);
@@ -131,12 +135,23 @@ export function createCupsTab(ctx = {},{showTournaments=()=>ctx.openApp?.('club'
       if(vm.team.started)button(relay,'enter',()=>ctx.openApp?.('jobs4'),!vm.googleLinked||!vm.hasClub||vm.current.kind!=='delivery_relay'||vm.current.closed);
     }else{button(relay,'create',()=>act('/relay/create',{}),!vm.googleLinked||!vm.hasClub);const teams=node(relay,'ul');teams.className='v2-cups-teams';
       for(const team of vm.openTeams){const row=node(teams,'li'),join=button(row,team.creatorName?(lang==='en'?`Join ${team.creatorName}’s team`:`Vào đội của ${team.creatorName}`):'namesPending',()=>act('/relay/join',{teamId:team.id}),!vm.googleLinked||!vm.hasClub||!team.creatorName);join.dataset.teamId=team.id;roster(row,team.members);}
-      if(!vm.openTeams.length)node(relay,'p',text('noTeams',lang));}
+      if(!vm.openTeams.length)view.card('EmptyState',{title:text('noTeams',lang),body:text('clubRequired',lang),action:false},relay);}
     if(vm.lastWeek.length){const previous=node(host,'article');node(previous,'h3',text('lastWeek',lang));for(const row of vm.lastWeek)node(previous,'p',row);}
     node(host,'footer',text('separate',lang));
+    });
   }
-  return Object.freeze({refresh,
-    show(host,tab,{fetch=true}={}){css();alive=true;currentHost=host;mode=tab;render();if(fetch||!api)void refresh();return ()=>{if(currentHost===host)currentHost=null;};},
-    dispose(){alive=false;currentHost=null;pending=null;},
+  return Object.freeze({async refresh(){await stop?.ready;return refresh();},
+    show(host,tab,{fetch=true}={}){
+      stop?.();const nextOwner=ownerKey();if(owner!==nextOwner){owner=nextOwner;api=null;pending=null;offset=0;call=cupsFetcher(ctx);}
+      const token=++epoch;alive=true;mode=tab;loading=null;
+      stop=mountI1Phone(host,ctx,{}, {app:'cups',title:text('weekly',lang),async initialize(mounted){
+        if(token!==epoch||!mounted.current())return;view=mounted;currentHost=mounted.content;
+        if(mounted.readyClient?.ports?.request&&!ctx.net?.cups&&!ctx.cups&&!ctx.game?.cups)call=async(path='',body)=>phoneRequest(mounted,'/v1/cups'+path,body);
+        mounted.own(()=>{if(view===mounted){currentHost=null;view=null;}epoch++;loading=null;});
+        render();if(fetch||!api)await refresh();
+      }});
+      const ownStop=stop;return ()=>{if(stop===ownStop){ownStop();stop=null;}};
+    },
+    dispose(){alive=false;epoch++;stop?.();stop=null;currentHost=null;view=null;pending=null;loading=null;},
   });
 }
