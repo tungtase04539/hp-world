@@ -99,3 +99,8 @@ Không thêm callback frame/rAF hoặc timer mới vào glue; dùng timer 1 Hz c
 Self-review đầy đủ từng acceptance: `/work/evidence/i1f/self_review.md`. `contracts-final.json`, `brand-changed-all.json`, `shared-docs.json`, `diff-stat.txt`, `final-source-hashes.json` và `cleanup-final.json` giữ kiểm cuối. Brand scan các file/phần append I1f có 0 hit; scan toàn repo exit1 do hit cũ ngoài scope. Evidence giữ các lượt thất bại, skip/TODO và các giới hạn coverage; không còn lệnh kiểm đang chạy khi bàn giao.
 
 STATUS: PARTIAL: thiếu producer ports/cap hai chiều, off/isolation và các gate QA chưa đạt; không đề nghị GO.
+
+
+## I1fBFU follow-up (08/11 review, separate evidence)
+
+Báo cáo lịch sử trên giữ nguyên. Base follow-up đã refresh pin landmark offGraph và incoming G4f. `docs/I1fBFU_REPORT.md` ghi kết quả mới (candidate acceptance97/97, food layout251/251), standalone mixed controller cho ship, earned-today chung jobs/counter/tour, full-recipe/catch → async G16 sau commit và hit-area ticket phụ bếp44px. G19 solo work-slot, đầy đủ G4 proofs, G6 solo cup và G5 host vẫn chưa có seam; G0 hiện là soft-cap, chưa đáp ứng yêu cầu hard cutoff. Không suy kết quả follow-up thành việc gate browser lịch sử đã đạt; trạng thái từng T và bằng chứng cuối nằm trong báo cáo follow-up.

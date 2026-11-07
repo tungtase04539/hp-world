@@ -4,7 +4,8 @@ import {createOwnershipState,passiveCap} from '../../shared/v2/own.js';
 import {vnDay,gameHourFloat} from '../../shared/v2/clock.js';
 import {freezeData,ruleError,dailyCap} from '../../shared/v2/econ.js';
 import {applyShopIntent,validateShopIntent,shopFingerprint,shopView,shopAccount,shopIncomeStep,shopIntervalEnd,
- SHOP_TYPE_META,counterShift,recordShopSale,jobEarnedToday,counterPositionOk,shopTrafficFactors,customersPerGameHour} from '../../shared/v2/shop_sim.js';
+ SHOP_TYPE_META,counterShift,recordShopSale,counterPositionOk,shopTrafficFactors,customersPerGameHour} from '../../shared/v2/shop_sim.js';
+import {soloJobHistory} from './jobs4.js';
 import {createSoloPassive,PASSIVE_STORE_KEY} from './passive.js';
 export const SHOP4_STORE_KEY='shop4.state';
 export function createSoloShop4({store,wallet,tables,now=Date.now,position=()=>null,frontDoors=()=>[],hotspots=()=>tables.places?.cartHotspots??[],
@@ -68,7 +69,7 @@ export function createSoloShop4({store,wallet,tables,now=Date.now,position=()=>n
   if(body.kind==='counter_heartbeat'){store.set('shop4.shifts',shifts);return {ok:true,shiftId:body.shiftId};}
   const elapsedS=(time-shift.startedAt)/1000;
   if(!body.events.length||body.events.some(e=>!Number.isFinite(e?.atMs)||e.atMs<0||e.atMs>elapsedS*1000))abort(ruleError('invalid_log'));
-  const history=wallet.history?.(1000000)??[],earned=jobEarnedToday(history.map(r=>({account_id:'solo',source:r.kind,amount:r.direction==='credit'?r.amount:-r.amount,idempotency_key:r.key,created_at:r.at})),'solo',time);
+  const earned=soloJobHistory({store,wallet,at:time}).earnedToday;
   const minutes=Object.values(shifts).filter(r=>r.finished&&r.task.jobId===shift.task.jobId&&vnDay(r.startedAt)===vnDay(time)).reduce((n,r)=>n+r.task.durationS/60,0);
   const result=check(counterShift(tables,adapter,{task:shift.task,events:body.events,elapsedS,afkMs:shift.afkMs,seconds:shift.task.durationS,
    dailyCap:dailyCap(tables.economy,Math.max(0,time-s.accounts.solo.createdAt)),earnedToday:earned,minutesWorkedToday:minutes,customers:shift.task.orders.length,

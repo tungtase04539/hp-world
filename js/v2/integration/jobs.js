@@ -1,14 +1,16 @@
 import {createSoloJobs4} from '../solo/jobs4.js';
 import {createSoloTransportPolicies} from '../solo/transport.js';
 import {createSoloTourPhoto} from '../solo/service_tour.js';
+import {createSoloPortMixed} from '../solo/port.js';
 import {createJobHost} from '../../shared/v2/jobs/host.js';
-import {logLimits} from '../../shared/v2/jobs/score_util.js';
+import {logLimits,eventsHash} from '../../shared/v2/jobs/score_util.js';
 import {portPlugins,portJobContext} from '../../shared/v2/jobs/port/index.js';
 import {createFoodPlugins} from '../../shared/v2/jobs/food/index.js';
 import {createFoodCatalog} from '../../shared/v2/jobs/food/catalog.js';
 import {createTransportPlugins} from '../../shared/v2/jobs/transport/index.js';
 import {servicePlugins} from '../../shared/v2/jobs/service/index.js';
 import {TOUR_ENTRIES} from '../../shared/v2/jobs/service/design.js';
+import {rollCatches} from '../../shared/v2/jobs/service/fish_catch.js';
 import {jobWeather} from '../../shared/v2/jobs/weather_ctx.js';
 import {streetEventsAt} from '../../shared/v2/world/street.js';
 import {zoneOf} from '../../shared/v2/world/objects.js';
@@ -61,7 +63,7 @@ async function install(game,options){
   const online=game.net?.online===true,account=online?ports?.account:'solo';
   if(!online&&(!solo?.store||!solo?.wallet))throw Error('i1_jobs_shared_solo_required');
   if(online&&!ports?.request)throw Error('i1_jobs_http_required');
-  let disposed=false,mode,schedule,operationWeather=null,latest=null,activeRunner=null,stationRoot=null;
+  let disposed=false,mode,schedule,operationWeather=null,operationWind=null,latest=null,activeRunner=null,stationRoot=null;
   const mounted=new Set(),listeners=new Set(),releases=[];
   const current=()=>!disposed&&!signal?.aborted&&(online?ports.current():solo.current?.()!==false);
   const check=()=>{if(!current())fail('session_unavailable');};
@@ -76,7 +78,9 @@ async function install(game,options){
     if(!['fast','vietnam','pho'].includes(next))return jobWeather(null);
     try{
       if(mode!==next){schedule=createWeatherSchedule(weatherScheduleOptions(false,next));mode=next;}
-      return jobWeather(schedule.sample(Math.max(WEATHER_EPOCH,at)));
+      const sample=schedule.sample(Math.max(WEATHER_EPOCH,at));
+      operationWind=sample.wind;
+      return jobWeather(sample);
     }catch{return jobWeather(null);}
   }
   function context(){
@@ -111,7 +115,10 @@ async function install(game,options){
     const producer=transportPolicies[plugin.id]??(plugin.group==='food'?{
       offerContext:()=>({weather:operationWeather?.kind??'clear'}),
     }:plugin.group==='service'?{
-      offerContext:(_q,input)=>({now:input.at,nowMs:input.at,weatherState:operationWeather?.kind,soUnlocked:unlocked()}),
+      offerContext:(_q,input)=>({now:input.at,nowMs:input.at,weatherState:operationWeather?.kind,soUnlocked:unlocked(),
+        ...(plugin.id==='ngu_dan_song'&&Number.isFinite(operationWind)?{
+          weather:{...operationWeather,state:operationWeather?.kind,wind:operationWind},
+        }:{})}),
     }:{});
     const first=options.policies?.[plugin.id];
     return [plugin.id,{
@@ -120,20 +127,71 @@ async function install(game,options){
     }];
   }));
   function operation(fn){
-    check();const previous=operationWeather;operationWeather=weather(now());
-    try{return fn(context());}finally{operationWeather=previous;}
+    check();const previous=operationWeather,previousWind=operationWind;operationWind=null;operationWeather=weather(now());
+    try{return fn(context());}finally{operationWeather=previous;operationWind=previousWind;}
   }
   const engine=solo?createSoloJobs4({store:solo.store,wallet:solo.wallet,tables,plugins,policies,now,
     rng:options.rng??Math.random,onEvent:options.onEvent}):null;
+  const confirming=new Map();
+  async function afterCommit(result,events){
+    if(!so||result.valid!==true)return;
+    if(confirming.has(result.taskId))return confirming.get(result.taskId);
+    const work=(async()=>{
+      // Yield out of the synchronous G2 transaction before G16's async API.
+      // Re-read committed state, including on a replay after an interrupted sync.
+      await Promise.resolve();check();
+      const row=engine.state(account).tasks.find(t=>t.taskId===result.taskId&&t.status==='done');
+      if(!row||row.result.valid!==true)return;
+      const backend=so.api??so.backend??so,proofs=[];
+      if(host.plugin(row.jobId)?.group==='food'){
+        // Use G4's actual completed full-recipe verdict. Prep/NPC/seen-only
+        // work is not evidence of cooking, finding, tasting or a teacher visit.
+        if(eventsHash(events)!==row.eventsHash)return;
+        const scored=host.plugin(row.jobId).score(events,row.task);
+        const read=await backend.state();check();
+        if(read?.ok!==true)fail(read?.error??'so_confirm_unavailable');
+        if(scored.valid)for(const order of scored.orders??[]){
+          const food=catalog.byFood[order.foodId];
+          const stamps=read.data.entries[food?.soId]?.stamps;
+          // G4's learning order is find -> taste -> cook. A seen-only import
+          // cannot skip those stages, or leave an out-of-order hoc stamp.
+          if(food&&order.served&&order.completeRecipe&&Number.isSafeInteger(stamps?.tim)&&stamps.tim>=0&&
+            Number.isSafeInteger(stamps.nem)&&stamps.nem>=stamps.tim&&stamps.nem<=row.finishedAt)
+            proofs.push([food.soId,{kind:'cook'}]);
+        }
+      }
+      if(row.jobId==='ngu_dan_song'){
+        const catches=rollCatches({task:row.task,quality:row.result.quality});
+        if(!Array.isArray(catches))fail(catches.code);
+        // G16 keeps the maximum mass. Coalesce repeated species in this task.
+        const largest=new Map();
+        for(const c of catches)largest.set(c.soId,Math.max(largest.get(c.soId)??0,c.weightG));
+        for(const [id,weightG]of largest)proofs.push([id,{kind:'catch',weightG}]);
+      }
+      const receipt='v2.i1.jobs.confirm.'+result.taskId;
+      for(const [id,proof]of new Map(proofs)){
+        check();if(solo.store.get(receipt)?.[id])continue;
+        if(typeof backend.confirm!=='function')fail('so_confirm_unavailable');
+        const confirmed=await backend.confirm(id,{...proof,serverConfirmed:true,atMs:row.finishedAt});
+        check();if(confirmed?.ok!==true)fail(confirmed?.error??confirmed?.code??'so_confirm_unavailable');
+        // Only integration receipt identity lives here; G16 alone writes Sổ.
+        solo.store.tx(q=>q.set(receipt,{...q.get(receipt),[id]:true}));
+      }
+      if(proofs.length)await so.refresh?.();
+    })();
+    confirming.set(result.taskId,work);
+    try{return await work;}finally{confirming.delete(result.taskId);}
+  }
   const soloAdapter=engine&&Object.freeze({store:solo.store,
     offers:()=>operation(ctx=>engine.offers(account,ctx)),
     accept:(_account,body)=>operation(ctx=>engine.accept(account,body,ctx)),
-    finish:(_account,body)=>operation(ctx=>{
-      const result=engine.finish(account,body,ctx);
+    async finish(_account,body){
+      const result=operation(ctx=>engine.finish(account,body,ctx));
       // G20 alone consumes pendingWallet, also on retry after a failed sync.
       const settled=solo.bridge?.sync();if(settled?.ok===false)options.onError?.(Error(settled.code));
+      await afterCommit(result,body.events);
       return result;
-    }),
+    },
     state:()=>operation(ctx=>engine.state(account,ctx)),
   });
   async function call(path,body){
@@ -159,9 +217,11 @@ async function install(game,options){
     operation(ctx=>{if(['create','start'].includes(op)&&hobbyActive())fail('hobby_active');
       const result=tourEngine[op](account,body,ctx);solo.bridge?.sync();return result;})]))):
     commands('/v1/jobs4/service/tour',['create','state','join','leave','start','submit','cancel']);
-  // G3 has no exported standalone solo mixed controller; do not instantiate
-  // createSoloPortJobs4 merely to obtain shipShift. See I1_CLIENT's producer gap.
-  const ship=online?commands('/v1/jobs4/port',['create','state','join','leave','start','action','submit','cancel']):null;
+  const mixed=solo&&createSoloPortMixed({engine,store:solo.store,tables,now,rng:options.rng??Math.random,onEvent:options.onEvent});
+  const ship=online?commands('/v1/jobs4/port',['create','state','join','leave','start','action','submit','cancel']):
+    Object.freeze(Object.fromEntries(['create','state','join','leave','start','action','submit','cancel'].map(op=>[op,body=>
+      operation(ctx=>{if(['create','start'].includes(op)&&hobbyActive())fail('hobby_active');
+        const result=mixed.shipShift[op](account,body,ctx);solo.bridge?.sync();return result;})])));
   function state(){const value=soloAdapter?soloAdapter.state():latest??{};
     return {...value,active:(value.tasks??value.jobs??[]).find(row=>row.status==='accepted'&&
       (row.expiresAt===undefined||row.expiresAt>now()))??null};}
@@ -243,7 +303,7 @@ async function install(game,options){
     subscribe(fn){listeners.add(fn);return ()=>listeners.delete(fn);},
     sample(){for(const handle of mounted)handle.update();},
     mount:async(root,offer)=>{const run=runner(offer.jobId);await run.start(offer,{root});return run;},
-    mountShip(root,extra={}){check();if(!ship)fail('solo_ship_controller_unavailable');
+    mountShip(root,extra={}){check();
       const lang=root.ownerDocument.documentElement?.lang==='en'?'en':'vi';
       const kit=createV2Kit({doc:root.ownerDocument,tables,lang,tier:game.tier});
       // G3_CLIENT.md: lobby deadlines use absolute UTC, unlike task runners.

@@ -1,5 +1,6 @@
 // Shared tour task/replay boundary plus the synchronous G6/G20 store adapter.
 import {assertSoloStore} from '../../shared/v2/index.js';
+import {soloJobHistory} from './jobs4.js';
 import {freezeData} from '../../shared/v2/econ.js';
 import {gameTime, vnDay} from '../../shared/v2/clock.js';
 import {isMinor} from '../../shared/safety.js';
@@ -152,7 +153,7 @@ export function createSoloTourPhoto({store,tables,now,rng,onEvent,soUnlocked=[]}
     const jobId=TOUR_ROLE_JOBS[member.role],old=rankFor(tables,data,member.role,ctx),done=data.tasks.filter(t=>t.status==='done'&&vnDay(t.finishedAt)===vnDay(at));
     const created=new Date(ctx.accountCreatedAt??at).getTime();
     const inputs=[{accountId:id,role:member.role,npc:false,withdrawn:cancelled||member.withdrawn,verified:ok,evaluation:{...proof,valid:proof.valid&&ok},
-      xp:old.xp,hasVenue:ctx.venues?.includes(jobId)===true,deviceId:null,afkMs,earnedToday:done.reduce((n,t)=>n+(t.result?.money??0),0),
+      xp:old.xp,hasVenue:ctx.venues?.includes(jobId)===true,deviceId:null,afkMs,earnedToday:soloJobHistory({store:q,account:id,at,tasks:data.tasks}).earnedToday,
       minutesWorkedToday:done.filter(t=>t.jobId===jobId).reduce((n,t)=>n+(t.result?.verifiedMinutes??0),0),
       accountAgeMs:Number.isFinite(created)?Math.max(0,at-created):0,playedMinutesToday:active.members[0].playedMinutesStart,isMinor:isMinor(ctx.age),modifiers:active.members[0].modifiers}];
     const npcRole=member.role==='huong_dan'?'tho_anh':'huong_dan';
