@@ -33,7 +33,7 @@ export function treeIdentity(root) {
   for(const file of ['js/main.js','js/assets.js','js/terrain.js','js/weather.js','js/gfx/stats.js','js/gfx/budget.js','tools/qa/gfx/golden_scenes.json','content/gfx/look.json']) {
     const p=path.join(root,file);sourceHashes[file]=fs.existsSync(p)?sha256(fs.readFileSync(p)):null;
   }
-  let commit=null;try{commit=execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim();}catch{const pin=path.join(root,'XB10_BASE');if(fs.existsSync(pin)&&/^[a-f0-9]{40}$/.test(fs.readFileSync(pin,'utf8').trim()))commit=fs.readFileSync(pin,'utf8').trim();}
+  let commit=null;if(process.env.HPW_QA_SOURCE_ONLY!=='1')try{commit=execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim();}catch{const pin=path.join(root,'XB10_BASE');if(fs.existsSync(pin)&&/^[a-f0-9]{40}$/.test(fs.readFileSync(pin,'utf8').trim()))commit=fs.readFileSync(pin,'utf8').trim();}
   const assets=fs.readFileSync(path.join(root,'js/assets.js'),'utf8').match(/ASSETS_SHA\s*=\s*['"]([a-f0-9]{40})/);
   return {commit,assetsSha:assets?.[1]??null,scenesSha256:sourceHashes['tools/qa/gfx/golden_scenes.json'],lookSha256:sourceHashes['content/gfx/look.json'],sourceHashes};
 }

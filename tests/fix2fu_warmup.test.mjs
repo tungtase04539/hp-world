@@ -45,3 +45,35 @@ test('FIX2FU exhaustive readiness never silently accepts a stalled provider at t
   t.mock.timers.tick(100000); await new Promise(yes => setImmediate(yes)); assert.equal(complete, false);
   resolve([]); assert.equal((await pending).reason, 'complete');
 });
+
+test('FIX2FUFU exhaustive=false caps player readiness at 1500ms even with a stalled horizon', async t => {
+  t.mock.timers.enable({apis: ['setTimeout']});
+  for (const timeoutMs of [1500, 9000]) {
+    const f = fixture(1); let done = false, signal;
+    const pending = warmupScene({...f, exhaustive: false, timeoutMs, now: () => 0,
+      frame: () => new Promise(() => {}), variants: options => {signal = options.signal; return new Promise(() => {});}
+    }).then(value => {done = true; return value;});
+    t.mock.timers.tick(1499); await new Promise(yes => setImmediate(yes));
+    assert.equal(done, false); assert.equal(signal.aborted, false);
+    t.mock.timers.tick(1);
+    const result = await pending;
+    assert.equal(result.reason, 'timeout'); assert.equal(result.stats.budgetMs, 1500);
+    assert.equal(result.stats.exhaustive, false); assert.equal(result.stats.horizonReady, false);
+    assert.equal(signal.aborted, true); assert.equal(f.renderer.getRenderTarget(), null);
+  }
+});
+
+test('FIX2FUFU exhaustive=false respects the separate horizon readiness/upload limit', async () => {
+  for (const ready of [false, true]) {
+    const f = fixture(1), polls = []; let time = 0, updated = 0;
+    const horizon = {ready, start() {}, stats() {polls.push(time); return {pending: 1};}};
+    const result = await warmupScene({...f, horizon, exhaustive: false, horizonMs: 300,
+      now: () => time, frame: async () => {time += 100;}, updateLate: () => {updated++;}});
+    assert.equal(result.reason, 'complete'); assert.equal(result.stats.budgetMs, 1500);
+    assert.equal(updated, ready ? 1 : 0);
+    assert.equal(result.stats.horizonReady, ready);
+    assert.equal(time, 700, 'horizon stops at 300ms, followed by four ordinary warm frames');
+    assert.ok(polls.every(at => at <= 300));
+    if (ready) assert.ok(polls.length > 1);
+  }
+});

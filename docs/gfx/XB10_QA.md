@@ -757,3 +757,112 @@ emissive adjustment was omitted.
 
 STATUS: NO-GO — self-control and all RGBA pairs pass; one retained Lê Chân
 screen-program variant still prevents strict T3 base/final GLSL parity.
+
+## FIX2FUFU (2026-11-07)
+
+Parity QA binds `scenePass.sceneRT` immediately after postprocessing setup,
+before `buildWorld`, asset delivery and the asynchronous tour-intro scene
+compiles. T1 keeps its screen target. The same `qaAllowed() && qa=1 &&
+parityActive` gate protects this startup change. Normal warmup keeps its
+1,500 ms deadline and independent horizon limit; `js/warmup.js` is unchanged.
+
+`__hp.parityWarmup` keeps one state object from startup through completion.
+`targetBoundAtMs`, `firstGlbCompile` and `glbCompiles` record native monotonic
+milliseconds, compile owner/URLs, actual target kind/dimensions/colour space,
+renderer tone mapping/output colour space, completion time and state. The
+observer records targets without changing them. Later stage updates preserve
+this startup evidence. Parity opens `world.lmProc.releaseIdle()` directly;
+the idempotent gate no longer needs a premature `hp3d:boot-ready` event that
+could trigger `brand.js` autoStart.
+
+One B1 is run with the same candidate for both roots, as a reproducibility
+control. `HPW_QA_SOURCE_ONLY=1` disables Git identity lookup for this snapshot;
+native source hashes and the external evidence manifest identify the files.
+
+```sh
+HPW_QA_SOURCE_ONLY=1 node tools/qa/gfx/xb10_watchdog.mjs \
+  --mode parity --base . --final . --out /work/evidence/fix2fufu/parity
+```
+
+The single B1 ran 00:49:02–02:00:10 UTC with Chromium 156.0.8078.73/SwiftShader,
+one browser and six sequential fresh contexts. Both roots contain the same
+candidate files: this tests boot reproducibility, not a comparison with the
+unmodified snapshot. The native probe, 24 views, seed, clocks, camera setup,
+strict RGBA/GLSL verdicts and orphan eligibility predicate are unchanged.
+
+| Profile | Exact base/final RGBA | Exact final/control RGBA | Exact base/control RGBA | Equal GLSL base/final; final/control | Settled controls |
+| --- | --- | --- | --- | --- | --- |
+| T1 | 24/24 | 24/24 | 24/24 | 24/24; 24/24 | 24/24 |
+| T3 | 24/24 | 24/24 | 24/24 | 24/24; 24/24 | 24/24 |
+
+**`parity.pass=true`, `selfControl.pass=true`, `deterministicPass=true`**,
+`nondeterministicViews=[]`, `fatal:null`, native CLI and watchdog exit **0**.
+All six warmups finish `stage:"complete"`, horizon ready, without provider
+errors. All 144 captures retain **zero exclusions**; raw and eligible source
+lists are identical. No orphan-policy extension was needed.
+
+The first GLB compile is `assets/lechan.glb`, owner6, in all three T3 boots:
+
+| Boot role | Target bound at (ms) | First GLB compile start (ms) | Complete (ms) | Actual target |
+| --- | --- | --- | --- | --- |
+| base | 2150.0 | 51928.3 | 52885.0 | sceneRT, 320×180 |
+| control | 2232.1 | 46300.4 | 46363.9 | sceneRT, 320×180 |
+| final | 2676.2 | 51210.7 | 51320.3 | sceneRT, 320×180 |
+
+These are native monotonic page times, not the frozen image clock. Each T3
+boot traces four compile calls containing GLB owners, all on sceneRT. Target
+texture `colorSpace:""` is preserved literally in the trace; Three r186 uses
+working linear output for this non-XR render target. T1 traces the screen
+target as expected. No target is rewritten by the observer.
+
+Each T1 boot retains 119 unique source hashes and each T3 boot 156. The complete
+sorted raw lists (one hash per line, final newline) have SHA-256:
+
+| Profile | SHA-256, identical in base/control/final |
+| --- | --- |
+| T1 | `30c60eee09013f7298924eb1c6d2346326ef4260f6c2dcc83422c8d5f73bacef` |
+| T3 | `0081d9073c0d792e30002b856223ee563eaf54679c647c12eb8e2412cc851e3a` |
+
+`source-grep.json` records `rg -n` over all three T3 raw lists: screen hash
+`e36bf988cc6f1b4b4f83eda9587667ebd1cbca3cea1cdd9be80aa9d8ecef60a0` is absent
+(exit1), while the sceneRT hash
+`b8a5e75b815494bd4462aac433a92e6ad563bbce21d1f062490ed694c0f1f6a1` is present
+in each (exit0). Raw linked sources remain in the six native `*-sources.json.gz`
+files. This is source evidence, not a hash exclusion list or a cache reset.
+
+All sessions have zero page/console errors. T3 retains the inherited
+`/assets/n2s/N1_body_male.glb`404 once per boot. Request-failure counts remain
+17/26/30 at T1 and 25/30/32 at T3, with native full-to-lite fallbacks preserved.
+This is software-renderer parity evidence, not full-asset residency or RTX
+performance/colour evidence. The optional day emissive change was omitted.
+Eight native T3 PNG references were retained; the street, Opera House and lake
+views were inspected and show the game world. All contexts/browser/servers
+closed, watchdog `timedOut:false, survivors:[]`; both server ports refused
+connections immediately after B1.
+
+Final regression command:
+
+```sh
+HPW_QA_SOURCE_ONLY=1 node --import ./tests/net/register.mjs --test \
+  --test-concurrency=1 tests/fix2fu*.test.mjs tests/perf1_warmup.test.mjs \
+  tests/gfx_xb10a_*.test.mjs tests/a11_lm_budget.test.mjs \
+  tests/gfx_warmup.test.mjs tests/gfx_x0dfu_warmup.test.mjs
+```
+
+Tests cover all three QA gates, early binding and actual target/time recording,
+first-compile retention, idempotent direct idle release without boot readiness,
+the player 1500ms cap with a stalled horizon, and the separate horizon limit.
+The initial 75-test suite and 20 additional landmark/registry tests passed. An
+aggregate attempt made during B1 had 89/96 pass and seven fixed-port collisions;
+its complete log is retained as `tests-port-conflict.tap`. The final aggregate
+run, after B1 closed its servers, passed **96/96**, zero failures/skips. Syntax
+and diff whitespace checks also pass.
+
+Evidence: `/work/evidence/fix2fufu/` contains `final-analysis.json`,
+`candidate-sources.json`, `candidate-stability.json`, `input.json`,
+`runtime-baseline.diff`, `source-sets/`, `source-set-checks.json`,
+`source-grep.json`, `cleanup.json`, `images.json`, `views/`, test logs and
+native `parity/` watchdog/logs/linked GLSL. Large JSON is gzip-preserved
+byte-exact with roundtrip hashes in `compression.json`.
+
+STATUS: PASS — FIX2FUFU strict B1 RGBA/GLSL and self-control pass at T1/T3.

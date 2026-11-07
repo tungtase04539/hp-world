@@ -19,7 +19,15 @@ export function programSourcesInit() {
     if (window.__xb10ProgramAudit) throw Error('Duplicate parity program observer');
     const compile = renderer.compileAsync, draw = renderer.renderBufferDirect;
     const owners = new Map(), origins = new Map(), drawn = new Set(), records = [], listeners = [];
-    let retained = new Set();
+    let retained = new Set(), trace = null, sceneTarget = null;
+    const now = () => window.__xb10NativeClock?.now() ?? performance.now();
+    const targetInfo = () => {
+      const target = renderer.getRenderTarget();
+      return { kind: target === null ? 'screen' : target === sceneTarget ? 'sceneRT' : 'renderTarget',
+        width: target?.width ?? null, height: target?.height ?? null,
+        colorSpace: target?.texture?.colorSpace ?? renderer.outputColorSpace,
+        toneMapping: renderer.toneMapping, outputColorSpace: renderer.outputColorSpace };
+    };
     const attached = object => {
       for (let node = object; node; node = node.parent) if (node.isScene) return true;
       return false;
@@ -43,16 +51,26 @@ export function programSourcesInit() {
       });
       const entry = { id: records.length, object, materials: [...mats], urls: [...urls].sort(), state: 'pending', removed: false };
       records.push(entry);
+      const compileTrace = trace && entry.urls.length ? { ownerId: entry.id, urls: entry.urls,
+        startedAtMs: now(), target: targetInfo(), state: 'pending' } : null;
+      if (compileTrace) {
+        trace.firstGlbCompile ??= compileTrace;
+        trace.glbCompiles.push(compileTrace);
+      }
       if (entry.urls.length && object.addEventListener && attached(object)) {
         const removed = () => { entry.removed = true; };
         object.addEventListener('removed', removed); listeners.push(() => object.removeEventListener('removed', removed));
       }
       const previous = new Set(renderer.info.programs || []);
-      const failed = error => { entry.state = error?.name === 'AbortError' ? 'cancelled' : 'error'; entry.error = String(error); throw error; };
+      const finished = state => {
+        entry.state = state;
+        if (compileTrace) Object.assign(compileTrace, { state, completedAtMs: now() });
+      };
+      const failed = error => { finished(error?.name === 'AbortError' ? 'cancelled' : 'error'); entry.error = String(error); throw error; };
       try {
         const pending = compile.call(this, object, ...args);
         observe(entry, previous);
-        return Promise.resolve(pending).then(value => { entry.state = 'complete'; return value; }, failed);
+        return Promise.resolve(pending).then(value => { finished('complete'); return value; }, failed);
       } catch (error) { observe(entry, previous); return failed(error); }
     };
     renderer.renderBufferDirect = function(camera, scene, geometry, material, ...args) {
@@ -64,6 +82,7 @@ export function programSourcesInit() {
     const observedCompile = renderer.compileAsync, observedDraw = renderer.renderBufferDirect;
     window.__xb10ProgramAudit = {
       schema: 'hp-xb10-program-owners/1',
+      traceGlbCompiles(state, target) { trace = state; sceneTarget = target; },
       retain(materials) { retained = materials; },
       snapshot(scene) {
         const live = new Set(retained), protectedPrograms = new Set();
@@ -84,6 +103,7 @@ export function programSourcesInit() {
         if (renderer.compileAsync === observedCompile) renderer.compileAsync = compile;
         if (renderer.renderBufferDirect === observedDraw) renderer.renderBufferDirect = draw;
         owners.clear(); origins.clear(); drawn.clear(); records.length = 0; retained = new Set();
+        trace = null; sceneTarget = null;
         delete window.__xb10ProgramAudit; delete window.__xb10ObserveRenderer;
       },
     };
