@@ -112,4 +112,6 @@ append ở EOF. Chưa public/deploy/push.
 I1b tổng thể vẫn PARTIAL vì các handoff upstream và frozen I1c pin; follow-up
 không chứng nhận positive eat premium, ride1.25 hay public activation.
 
+Cập nhật sau gộp: hai đỏ kế thừa ở T4 (G4a 3/4, I1c 5/6) chỉ đúng với snapshot gốc của box; I1fB (9dd00e44) đã làm mới ghim offGraph nên `tests/v2/g4a_isolation.test.mjs` và `tests/v2/i1c_qa.test.mjs` xanh trên noibo.
+
 STATUS: DONE — phạm vi I1bBFU T1–T4 đã xử lý; T4 inherited red đã ghi đúng yêu cầu, pin/helper giữ nguyên.

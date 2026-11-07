@@ -256,6 +256,7 @@ Known gaps / handoff (I1bBFU, 07/11/2026):
 - G4 requires trusted find/taste/teacherNear evidence ports. No merged producer
   provides foodProofs; missing proof fails closed. Fixture proof injection proves
   canonical transactions, not a live acquisition flow.
+- Update after merge: the inherited G4a/I1c offGraph reds recorded above were true for the box snapshot only; I1fB (9dd00e44) refreshed the pin, so both tests are green on noibo.
 - G8 commits counter_submit evidence together with `shop4_counter` wages. Reusing
   it as a second paid G11 meal would double-pay labour. I1 refuses
   `food_shift_already_paid`; an unpaid real-customer order seam is still required.
