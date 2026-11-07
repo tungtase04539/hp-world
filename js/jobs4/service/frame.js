@@ -23,8 +23,10 @@ export function createServiceFrame(options) {
     return { remainingS, secondsLeft: remainingS, remainingMs, elapsedMs: elapsed, durationMs: task.durationMs, provisional: true };
   };
   const qualityModel = quality => ({ quality, value: quality, min: task.grades?.miss ?? SERVICE_DESIGN.scoring.grades.miss, max: task.grades?.perfect ?? SERVICE_DESIGN.scoring.grades.perfect, estimate: true, provisional: true });
-  const timer = kit.render.ShiftTimer(timerModel(0)), quality = kit.render.QualityMeter(qualityModel(task.grades?.miss ?? SERVICE_DESIGN.scoring.grades.miss));
-  timer.className += ' g6-timer'; quality.className += ' g6-quality';
+  // Kit updates repaint their roots, including className. Keep layout on our nodes.
+  const timerElement = kit.render.ShiftTimer(timerModel(0)), qualityElement = kit.render.QualityMeter(qualityModel(task.grades?.miss ?? SERVICE_DESIGN.scoring.grades.miss));
+  const timer = make('div', 'g6-timer'), quality = make('div', 'g6-quality');
+  timer.append(timerElement); quality.append(qualityElement);
   timer.setAttribute('data-service-slot', 'timer'); quality.setAttribute('data-service-slot', 'quality');
   header.append(chip, timer, quality, step);
   const leave = make('button', 'g6-secondary g6-leave', 'Bỏ ca · Esc'); leave.type = 'button'; leave.setAttribute('data-service-action', 'cancel'); leave.setAttribute('data-service-slot', 'leave');
@@ -34,10 +36,12 @@ export function createServiceFrame(options) {
   const settingsRow = make('div', 'g6-settings'); settingsRow.append(left, hold); footer.append(settingsRow);
   const feedbackNode = make('div', 'g6-feedback'); feedbackNode.setAttribute('role', 'status'); feedbackNode.setAttribute('aria-live', 'polite');
   const feedbackShape = make('span', 'g6-feedback-shape'), feedbackWord = make('span', 'g6-feedback-word'); feedbackShape.setAttribute('aria-hidden', 'true'); feedbackNode.append(feedbackShape, feedbackWord);
-  const element = kit.render.MiniGameFrame({ title, header, body, footer, provisional: true });
+  const element = kit.render.MiniGameFrame({ title, headerElement: header, bodyElement: body, footerElement: footer,
+    // Retain aliases for the original structural G6 harness; G14 uses *Element.
+    header, body, footer, provisional: true });
   if (!element || element.nodeType !== 1) throw new TypeError('invalid_kit_element');
   element.className += ' g6-service-frame'; element.setAttribute('data-service-job', task.jobId); element.setAttribute('data-tier', String(tier));
-  // Published G14 permits slots; support renderers that attach them themselves too.
+  // The structural harness may omit slot attachment. Real G14 already owns it.
   for (const slot of [header, body, footer]) if (!element.contains(slot)) element.append(slot);
   element.append(leave, feedbackNode); root.append(element);
   const listen = (target, name, fn, opts) => {
@@ -103,7 +107,7 @@ export function createServiceFrame(options) {
   return Object.freeze({ element, body, header, footer, listen, own, bindHold, setSettings, cancel, dispose,
     get disposed() { return disposed; }, get settings() { return { ...settings }; },
     setStep(text) { if (!disposed) step.textContent = text; },
-    setQuality(value) { if (!disposed && Number.isFinite(value)) kit.update(quality, qualityModel(value)); },
+    setQuality(value) { if (!disposed && Number.isFinite(value)) kit.update(qualityElement, qualityModel(value)); },
     feedback(grade, values = {}) {
       if (disposed) return;
       const model = (task.frame || SERVICE_DESIGN.frame).feedback[grade];
@@ -118,7 +122,7 @@ export function createServiceFrame(options) {
     update(elapsedMs = clock.now()) {
       if (disposed) return;
       if (!Number.isFinite(elapsedMs) || elapsedMs < 0 || elapsedMs < lastMs) throw new RangeError('nonmonotonic_service_clock');
-      lastMs = elapsedMs; kit.update(timer, timerModel(elapsedMs));
+      lastMs = elapsedMs; kit.update(timerElement, timerModel(elapsedMs));
       cameraHandle?.update?.(elapsedMs); sceneHandle?.update?.(elapsedMs, { ...settings });
     },
   });
