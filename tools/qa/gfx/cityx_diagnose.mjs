@@ -1,0 +1,9 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import {inventory} from './cityx_inventory.mjs';
+import {validateCityxDirectory} from './cityx_validate.mjs';
+export function diagnose(dir){
+  const manifest=JSON.parse(fs.readFileSync(path.join(dir,'manifest.json'))),inv=inventory(dir),validation=validateCityxDirectory(dir);
+  return {schema:'hp.gfx.cityx.diagnostics/1',source:'node-only',manifest:{schema:manifest.schema,tiles:manifest.tiles?.length||0},inventorySha256:inv.sha256,profiles:Object.fromEntries(['T3','T2','T2M','T1','T0'].map(p=>[p,{bytes:manifest.tiles?.reduce((n,t)=>n+(t.profileCosts?.[p]?.bytes||0),0)||0}])),validation:{ok:validation.ok,failures:validation.failures}};
+}
+if(process.argv[1]===new URL(import.meta.url).pathname){const i=process.argv.indexOf('--dir');if(i<0)throw Error('Usage: cityx_diagnose.mjs --dir <dir> [--out <json>]');const r=diagnose(process.argv[i+1]),o=process.argv.indexOf('--out');if(o>=0)fs.writeFileSync(process.argv[o+1],JSON.stringify(r,null,2)+'\n');console.log(JSON.stringify(r,null,2));if(!r.validation.ok)process.exitCode=2;}

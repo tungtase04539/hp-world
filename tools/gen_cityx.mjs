@@ -18,7 +18,9 @@ import {decodeRB,heightOf,WALL_PALETTE,ROOF_PALETTE,FLAG} from '../js/buildings_
 import {RB_B64} from '../js/buildings_real.js';
 import {buildFacadeAtlas,MOD,SIGN_CELLS} from '../js/facade_atlas.js';
 import {centroid,absArea,outward,Grid,overlapArea,bbox,clipHalf,segDist,pointInPoly} from './bgeom.mjs';
-import {detailContext,tileSurfaces,facadeDetails} from './cityx_detail.mjs';
+import {detailContext,gfx2DetailContext,tileSurfaces,facadeDetails} from './cityx_detail.mjs';
+import {rules as CITYX_TYPE_RULES} from '../js/gfx/kits/types.js';
+export const CITYX_TYPES=Object.freeze(Object.fromEntries(Object.entries(CITYX_TYPE_RULES.legacyByFamily).map(([k,v])=>[k,Object.freeze({...v})])));
 register('./cityx_node_loader.mjs',import.meta.url);
 const THREE=await import('three');
 const {createCityxPropAssets,cityxPropCost}=await import('../js/cityx_materials.js');
@@ -125,7 +127,7 @@ function query(grid,bb,pad=0){const ids=[];grid.query([bb[0]-pad,bb[1]-pad,bb[2]
 export function csvLine(s){const out=[];let value='',quoted=false;for(let i=0;i<s.length;i++){const c=s[i];if(c==='"'){if(quoted&&s[i+1]==='"'){value+='"';i++;}else quoted=!quoted;}else if(c===','&&!quoted){out.push(value);value='';}else value+=c;}out.push(value);return out;}
 function buffer(){return {position:[],normal:[],uv:[],color:[],aFac:[],aFp:[],index:[]};}
 function vertex(g,p,n,uv,color,fac,fp=[0,0,0,0]){const i=g.position.length/3;g.position.push(...p);g.normal.push(...n);g.uv.push(...uv);g.color.push(...color);g.aFac.push(...fac);g.aFp.push(...fp);return i;}
-function signAllocator(buildings,detail){
+export function signAllocator(buildings,detail){
   const fronts=new Map(),cells=new Map(),neighbourhoods=new Map(),sites=Array.from({length:SIGN_CELLS*4},()=>new Map());
   const radius=CITYX_SIGN_CAP.minDistance;
   const count=(map,key,v)=>map.get(key)?.[v]||0;
@@ -198,7 +200,7 @@ function foundationEdge(a,b,groundAt){
   const first=points[0],last=points.at(-1);
   return points.every(p=>Math.abs(p.y-(first.y*(1-p.t)+last.y*p.t))<.04)?[first,last]:points;
 }
-function extrude(g,b,front,groundAt){
+export function extrude(g,b,front,groundAt){
   const [P,h,style,wall,roof,seed]=b,edges=P.map((p,i)=>foundationEdge(p,P[(i+1)%P.length],groundAt)),base=Math.max(...edges.flat().map(p=>p.y)),top=base+h,fl=Math.max(1,Math.round((h-3.9)/3.3+1));
   const wc=linear(wall),rc=linear(roof),big=style===2||style===3||style===4||style===6||style===7;
   for(let i=0;i<P.length;i++){
@@ -244,8 +246,8 @@ export function roadDeps(extended=false){
     skipWay:ri=>ELEVATED_RI.has(ri)&&!dr.has(ri),deckGapAt:gap,swTypeOf:ri=>SIDEWALK_BY_ROAD[ri]||SIDEWALK_DEFAULT,
     MARKS:marks.ROAD_MARK_EVIDENCE,LABELS:marks.ROAD_MARK_LABELS,OSM_SIGNALS:marks.OSM_SIGNALS,OSM_CROSSINGS:marks.OSM_CROSSINGS,PAVE:marks.ROAD_PAVE_EVIDENCE,MARK_DEFAULT:marks.ROAD_MARK_DEFAULT,PARKS}};
 }
-export async function generate(csvFile,outDir){
-  const started=performance.now(),tiles=new Map(),buildings=[];let sliversDropped=0;
+export async function generate(csvFile,outDir,options={}){
+  const started=performance.now(),tiles=new Map(),buildings=[],sourceRecords=options.collect?new Map():null;let sliversDropped=0;
   // Hash only inputs that affect CITYX output; do not hash the runtime mapdata blob.
   const inputHash=cityxInputsHash();
   const tile=(x,z)=>{const key=`${x},${z}`;if(!tiles.has(key))tiles.set(key,{key,x,z,buildings:[],props:[],junctions:[],meshes:{}});return tiles.get(key);};
@@ -289,7 +291,8 @@ export async function generate(csvFile,outDir){
     const P=[];for(let v=D.vStart[b];v<D.vStart[b+1];v++)P.push([round(D.x[v]),round(D.z[v])]);
     const [x,z]=centroid(P),r=Math.hypot(x,z);if(r<=1600||r>1750||!cityxInBounds(x,z)||isWater(x,z))continue;
     const footprint=outward(P);if(footprintWidth(footprint)<CITYX_MIN_FOOTPRINT_WIDTH){sliversDropped++;continue;}
-    buildings.push([footprint,heightOf(D.floors[b]),D.style[b],WALL_PALETTE[D.wall[b]%WALL_PALETTE.length],ROOF_PALETTE[(D.roof[b]>>4)%ROOF_PALETTE.length],D.seed[b]]);
+    const tuple=[footprint,heightOf(D.floors[b]),D.style[b],WALL_PALETTE[D.wall[b]%WALL_PALETTE.length],ROOF_PALETTE[(D.roof[b]>>4)%ROOF_PALETTE.length],D.seed[b]];buildings.push(tuple);
+    sourceRecords?.set(tuple,{source:'band',rbIndex:b});
   }
   const raw=fs.readFileSync(csvFile),lines=raw.toString('utf8').split(/\r?\n/),hdr=csvLine(lines[0]),ix=k=>hdr.indexOf(k),occupancy=new Grid(32),polys=[];
   const sourceFile=csvFile.replace(/\.csv$/i,'')+'.source.json';
@@ -304,6 +307,7 @@ export async function generate(csvFile,outDir){
   for(const line of sourceLines){
     if(!line)continue;const F=csvLine(line),wkt=F[ix('wkt')],m=wkt.match(/\(\(([^()]*)\)/);if(!m)continue;
     let P=m[1].split(',').map(s=>s.trim().split(/\s+/).map(Number)).map(([lo,la])=>[round((lo-106.68182)*ux),round(-(la-20.85750)*110574)]);P.pop();
+    const originalFootprint=sourceRecords?P.map(p=>p.slice()):null;
     if(P.length<3)continue;let [x,z]=centroid(P);if(Math.hypot(x,z)<=1750||!cityxInBounds(x,z)||waterSD(x,z)<5||groundHeightNoDeck(x,z)<1)continue;
     const isRetail=F[ix('id')]===retailId;
     const BB=bbox(P),near=isRetail?[]:query(segGrid,BB,20);let changed=false;
@@ -330,6 +334,7 @@ export async function generate(csvFile,outDir){
     if(isRetail)style=7;else if(style===4&&area>800)style=2;
     const wall=isRetail?0xe5e1d7:WALL_PALETTE[seed%WALL_PALETTE.length],roof=isRetail?0x89969b:ROOF_PALETTE[(seed>>>8)%ROOF_PALETTE.length];
     const b=[outward(P.map(p=>p.map(round))),round(height),style,wall,roof,seed&65535];buildings.push(b);
+    sourceRecords?.set(b,{source:'overture',uuid:F[ix('id')],geometrySha256:sha(wkt),originalFootprint,height:Number(F[ix('height')])||null,floors:Number(F[ix('num_floors')])||null,tags:{class:F[ix('class')]||null,subtype:F[ix('subtype')]||null,building:F[ix('class')]||null,name:F[ix('name')]||null}});
     if(area>12000&&/retail|commercial/.test(cls))mall.push({x:round(x),z:round(z),area:round(area),label:'Trung tâm thương mại'});
   }
   for(const b of buildings){const bb=bbox(b[0]);for(let x=Math.floor(bb[0]/T);x<=Math.floor(bb[2]/T);x++)for(let z=Math.floor(bb[1]/T);z<=Math.floor(bb[3]/T);z++)if(cityxInBounds((x+.5)*T,(z+.5)*T))tile(x,z).buildings.push(b);}
@@ -345,9 +350,10 @@ export async function generate(csvFile,outDir){
       if(l&&Math.abs(n[1]/l)>.95)roadTriangles.push(P);
     }
   }
-  const detail=detailContext({roads:roadDeps(true).roads,alleys:CITYX_ALLEYS,areas:CITYX_AREAS,buildings,height:groundHeightNoDeck,isWater,nearJunction:full.nearJunction,roadTriangles,triangulate:P=>THREE.ShapeUtils.triangulateShape(P.map(p=>new THREE.Vector2(...p)),[])});
+  const detailBase=detailContext({roads:roadDeps(true).roads,alleys:CITYX_ALLEYS,areas:CITYX_AREAS,buildings,height:groundHeightNoDeck,isWater,nearJunction:full.nearJunction,roadTriangles,triangulate:P=>THREE.ShapeUtils.triangulateShape(P.map(p=>new THREE.Vector2(...p)),[])});
+  const detail=options.gfx2?gfx2DetailContext(detailBase,{bounds:CITYX_BOUNDS,baseHeight:groundHeightNoDeck,waterSD}):detailBase;
   const fronts=signAllocator(buildings,detail);
-  detail.height=reliefHeight(detail);
+  if(!options.gfx2)detail.height=reliefHeight(detail);
   // Foundations use the same diagonals as the authored ground mesh, not an
   // analytic height that could pass above/below its coarse visible triangles.
   const groundAt=(x,z)=>{
@@ -374,10 +380,11 @@ export async function generate(csvFile,outDir){
     }
     }
   }
-  fs.mkdirSync(outDir,{recursive:true});const manifest={version:2,tileSize:T,bounds:CITYX_BOUNDS,coreRadius:1600,
+  if(outDir)fs.mkdirSync(outDir,{recursive:true});const manifest={version:2,tileSize:T,bounds:CITYX_BOUNDS,coreRadius:1600,
     sources:{csvSha256:sha(raw),inputsSha256:inputHash,rbSha256:sha(RB_B64),osmCityxSha256:sha(JSON.stringify([CITYX_ROADS,CITYX_ALLEYS,CITYX_AREAS]))},roadAudit:{coreTrianglesRetained:coreTotal,coreTrianglesCompared:compared,coreOutsideExtension:coreTotal-compared,extraTriangles:extra,missingCoreTriangles:missing,coreRadius:1600,signallingRadius:1600,outerOSMPieces:CITYX_ROADS.length,roadSeam},
     buildings:{bandAndExtension:buildings.length,rawAccepted:sourceCount,clipped,minWidth:CITYX_MIN_FOOTPRINT_WIDTH,sliversDropped},signs:{...CITYX_SIGN_CAP,variants:SIGN_CELLS*4,total:[...fronts.values()].filter(f=>f.sign>=0).length,
       reassigned:[...fronts].filter(([b,f])=>f.sign>=0&&f.sign!==b[5]%(SIGN_CELLS*4)).length,plainAwnings:[...fronts.values()].filter(f=>f.awning).length},relief:CITYX_RELIEF,alleys:{pieces:CITYX_ALLEYS.length,segments:0,navSegments:0,fronts:0},mall,tiles:[]};
+  if(options.collect)return {tiles:[...tiles.values()].sort((a,b)=>a.x-b.x||a.z-b.z).filter(t=>Math.hypot((t.x+.5)*T,(t.z+.5)*T)+T*.71>=1600),buildings,sourceRecords,detail,fronts,groundAt,manifest,source,internals:{buffer,pack,cost,extrude,signAllocator,linear,types,createCityxPropAssets,cityxPropCost,thinNeighbourProps}};
   const propAssets=createCityxPropAssets(),authored=[],meshCosts=new Map();
   for(const t of [...tiles.values()].sort((a,b)=>a.x-b.x||a.z-b.z)){
     if(Math.hypot((t.x+.5)*T,(t.z+.5)*T)+T*.71<1600)continue;
@@ -418,12 +425,19 @@ export async function generate(csvFile,outDir){
     manifest.tiles.push({key:t.key,x:t.x,z:t.z,file,triangles,bytes,calls,tierCosts,downloadBytes:content.length,sha256:sha(content),buildings:t.buildings.length,props:t.props.length});
   }
   propAssets.dispose();fs.writeFileSync(path.join(outDir,'manifest.json'),JSON.stringify(manifest,null,2)+'\n');
-  if(source)fs.writeFileSync(path.join(outDir,'OVERTURE_SOURCE.json'),JSON.stringify(source,null,2)+'\n');
+  if(source&&!options.gfx2)fs.writeFileSync(path.join(outDir,'OVERTURE_SOURCE.json'),JSON.stringify(source,null,2)+'\n');
   console.log(JSON.stringify({tiles:manifest.tiles.length,buildings:manifest.buildings,mall,roads:manifest.roadAudit,downloadMiB:manifest.tiles.reduce((s,t)=>s+t.downloadBytes,0)/1048576,ms:Math.round(performance.now()-started)},null,2));return manifest;
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   const i=process.argv.indexOf('--csv');if(i<0)throw Error('Pass --csv with the existing licensed Overture CSV');
   const o=process.argv.indexOf('--out');
   if(o<0||!process.argv[o+1])throw Error('Pass --out <external draft directory>; copy validated cells only for the final commit');
-  await generate(process.argv[i+1],path.resolve(process.argv[o+1]));
+  if(process.argv.includes('--gfx2')){
+    // Let this module finish evaluation before the standalone adapter asks for
+    // its exported legacy input stage. There is no top-level import cycle.
+    const {buildCityxGfx,CITYX_REGION}=await import('./gfx/cityx_build.mjs');
+    const target=path.resolve(process.argv[o+1]);
+    await generate(process.argv[i+1],target,{gfx2:true});
+    await buildCityxGfx({region:{...CITYX_REGION,csvFile:path.resolve(process.argv[i+1]),outDir:target}});
+  }else await generate(process.argv[i+1],path.resolve(process.argv[o+1]));
 }

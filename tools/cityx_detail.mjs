@@ -1,8 +1,42 @@
 // CITYX-only offline geometry. OSM and Overture coordinates remain in metres.
 // Surface categories address one shared procedural atlas; no per-cell textures.
 import {Grid,bbox,centroid,segDist,pointInPoly,absArea} from './bgeom.mjs';
+import {hash32} from '../js/gfx/kits/variant.js';
+import {STREET_RULES} from '../js/gfx/street/street_data.js';
 export const SURFACE={concrete:0,brick:1,grass:2,soil:3,asphalt:4,pavers:5,curb:6,paint:7};
-export function detailContext({roads,alleys,areas=[],buildings,height,isWater,nearJunction,triangulate,roadTriangles=[]}){
+export const GFX2_RELIEF=Object.freeze({broadAmplitude:3,maxRise:4.8,clearance:24,fade:60,grid:15,edge:22,channel:18/255});
+export const GFX2_STRIDES=Object.freeze({'4,2':4,'5,5':8});
+const ruleValue=(rules,section,key,fallback=0)=>rules?.[section]?.[key]??rules?.ground?.[key]??fallback;
+export function gfx2Awning(record,front,use={},streetRules=STREET_RULES){
+  const family=record?.type?.family||record?.family||'',kit=record?.type?.kit||record?.kit||'';
+  if(!(/^tube(?:_|$)/.test(family)||/^tube_/.test(kit)||family==='fr_shop'||family==='french_shophouse'))return false;
+  const distance=Number(front?.distance??front?.frontDistance);if(!Number.isFinite(distance)||distance>12)return false;
+  const cls=String(record.streetClass||record.class||'T').toUpperCase(),classRule=streetRules?.classes?.[cls]||streetRules?.classes?.T||{};
+  const ground=use.groundUse||use.use||use.ground||'retail',groundRule=streetRules?.ground_uses?.[ground]||streetRules?.ground?.[ground]||{};
+  const mult=streetRules?.families?.tube_house_g2?.mult?.awnings??streetRules?.families?.tube_house_g1?.mult?.awnings??1;
+  const density=Math.max(0,Math.min(1,Number(classRule.awnings??1)*Number(groundRule.awning??0)*Number(mult)));
+  if(!(density>0))return false;
+  // The rank is stable across workers and input order. Callers apply the same
+  // predicate when allocating the finite awning/sign budget.
+  const rank=(hash32(String(record.id||record.sourceId||'gfx2'))>>>0)/4294967296;
+  return rank<density||density>=.95;
+}
+export function gfx2DetailContext(base,options={}){
+  const ctx=detailContext(base),bounds=options.bounds||{minX:-2250,maxX:4050,minZ:-900,maxZ:3150},baseHeight=options.baseHeight||base.height||(()=>0),waterSD=options.waterSD||(()=>Infinity);
+  const relief=GFX2_RELIEF,ease=v=>{const t=Math.max(0,Math.min(1,v));return t*t*(3-2*t);};
+  const broad=(x,z)=>2.4+2.4*Math.sin((x+z*.37)/32);
+  const height=(x,z)=>{
+    const original=baseHeight(x,z),r=Math.hypot(x,z);if(r<1849||waterSD(x,z)<0)return original;
+    const edge=Math.min(x-bounds.minX,bounds.maxX-x,z-bounds.minZ,bounds.maxZ-z),mask=ease(edge/relief.edge)*ease((r-1849)/60);
+    const nearRoad=ctx.query([x,z,x,z],relief.clearance).some(s=>segDist(x,z,...s.a,...s.b)-ctx.width(s.r)<relief.clearance);
+    const nearBuilding=ctx.bg?(()=>{let hit=false;ctx.bg.query([x-relief.clearance,z-relief.clearance,x+relief.clearance,z+relief.clearance],i=>{if(pointInPoly(ctx.buildings[i][0],x,z))hit=true;});return hit;})():false;
+    if(nearRoad||nearBuilding)return original;
+    return original+Math.max(0,Math.min(relief.maxRise,mask*(broad(x,z)+.35*Math.sin((x-z)/17))));
+  };
+  const groundAt=(x,z)=>{const s=relief.grid,x0=Math.floor(x/s)*s,z0=Math.floor(z/s)*s,u=(x-x0)/s,v=(z-z0)/s,a=height(x0,z0),b=height(x0,z0+s),c=height(x0+s,z0+s),d=height(x0+s,z0);return v>=u?a*(1-v)+b*(v-u)+c*u:a*(1-u)+c*v+d*(u-v);};
+  return {...ctx,gfx2:true,relief,strides:GFX2_STRIDES,height,groundAt,waterSD};
+}
+export function detailContext({roads=[],alleys=[],areas=[],buildings=[],height,isWater,nearJunction,triangulate,roadTriangles=[],gfx2=false}){
   const segments=[],grid=new Grid(60),bg=new Grid(40);
   buildings.forEach((b,i)=>bg.insert(i,bbox(b[0])));
   for(const [list,isAlley]of [[roads,false],[alleys,true]])for(const r of list){let start=0;
@@ -70,7 +104,7 @@ export function detailContext({roads,alleys,areas=[],buildings,height,isWater,ne
     let street=45;for(const s of query([x,z,x,z],45))street=Math.min(street,segDist(x,z,...s.a,...s.b)-width(s.r)-(s.alley?1:3));
     const d=Math.min(wall,street),t=Math.max(0,Math.min(1,(d-4)/13)),blend=Math.round(t*t*(3-2*t)*255);blends.set(key,blend);return blend;
   }
-  return {segments,query,width,front,blocked,onCarriageway,carriagewayCrosses,bg,buildings,areas,height,isWater,nearJunction,triangulate,groundBlend};
+  return {segments,query,width,front,blocked,onCarriageway,carriagewayCrosses,bg,buildings,areas,height,isWater,nearJunction,triangulate,groundBlend,gfx2};
 }
 export function detailBuffer(){return {position:[],normal:[],uv:[],color:[],aFac:[],aFp:[],index:[]};}
 function quad(g,P,kind,color=[255,255,255],uv=null){
