@@ -11,7 +11,8 @@
 .g6-step { left:50%; top:24px; transform:translateX(-50%); font-family:var(--font-data); font-size:20px; }
 .g6-quality { position:absolute; right:24px; top:90px; width:144px; min-height:68px; padding:8px; border-radius:12px; box-sizing:border-box; background:var(--glass-solid); border:1px solid var(--line); font-size:13px; }
 /* Wrappers own geometry; the kit still paints every label, value and bar. */
-.g6-service-frame :is(.g6-timer, .g6-quality) > .v2k-root { max-width:none; padding:0; border:0; border-radius:0; background:transparent; }
+.g6-service-frame :is(.g6-timer, .g6-quality) > .v2k-root { max-width:none; padding:0; border:0; border-radius:0; background:transparent; box-shadow:none; }
+.g6-service-frame .g6-quality > .v2k-root { padding:2px 4px; }
 .g6-timer .v2k-body { gap:0; }
 .g6-timer .v2k-timer { justify-content:center; gap:4px; }
 .g6-timer .v2k-state { margin:0; text-align:center; font-size:12px; line-height:16px; }
