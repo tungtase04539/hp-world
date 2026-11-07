@@ -137,19 +137,24 @@ export const WET_ROUGHNESS_GLSL = /* glsl */`
 roughnessFactor = mix(roughnessFactor, mix(roughnessFactor, xb7_row.z, xb7_clothSheen), xb7_w);
 #endif
 `;
+const glassContrastY = Number(ACTOR_LOOK.classes.glass.source.match(/; ambient contrast ceiling Y ([0-9.]+)/)?.[1]);
+if (!(glassContrastY > 0 && glassContrastY <= .02)) throw Error('xb7: missing generated glass contrast bound');
 const CONTRAST_GLSL = /* glsl */`
 // xb7:contrast:ambient
 reflectedLight.indirectSpecular *= xb7_clothSheen;
 #ifdef STANDARD
 if (xb7_actorClass == ${classId('glass')}) {
- // XD1 veh.glass typ #1A2222: linear Y .0148. Preserve the existing dark
- // diffuse ceiling; broad probe reflections must not turn it into grey paint.
- // The low roughness/direct highlights and grazing sky reflection remain.
+ // Budget the actual lit ambient diffuse + specular, not unlit albedo.
+ // Otherwise the hemisphere/environment already exceeds the contrast target
+ // before specular is added. Preserve direct highlights and grazing reflection.
+ float xb7_directY = dot(reflectedLight.directDiffuse + reflectedLight.directSpecular, vec3(0.2126, 0.7152, 0.0722));
+ float xb7_diffuseY = dot(reflectedLight.indirectDiffuse, vec3(0.2126, 0.7152, 0.0722));
  float xb7_specY = dot(reflectedLight.indirectSpecular, vec3(0.2126, 0.7152, 0.0722));
- float xb7_baseY = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
- float xb7_limit = max(0.0, 0.0148 - xb7_baseY);
+ float xb7_limit = max(0.0, ${number(glassContrastY)} - xb7_directY);
  float xb7_grazing = pow(1.0 - clamp(dot(normal, geometryViewDir), 0.0, 1.0), 5.0);
- reflectedLight.indirectSpecular *= mix(min(1.0, xb7_limit / max(xb7_specY, 0.000001)), 1.0, xb7_grazing);
+ float xb7_ambientScale = mix(min(1.0, xb7_limit / max(xb7_diffuseY + xb7_specY, 0.000001)), 1.0, xb7_grazing);
+ reflectedLight.indirectDiffuse *= xb7_ambientScale;
+ reflectedLight.indirectSpecular *= xb7_ambientScale;
 }
 #endif
 `;

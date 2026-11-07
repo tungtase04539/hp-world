@@ -93,6 +93,11 @@ Lambert escape omits detail maps. Base actor fill remains .085 and environment
 intensity .85. Retaining these inputs addresses lighting parity; it is not a
 measurement of phone/GPU cost.
 
+XB7FUFU makes N1's `receiveShadow` false on every tier while actors is enabled.
+This chooses the phone's existing unshadowed material lighting path for PC too;
+source normal/roughness textures and the unmapped scalar clamp remain in use.
+With actors disabled, the original `TIER >= 2` selection still applies.
+
 | Actor class | XD6 row | Wet albedo / saturation / roughness target |
 | --- | --- | --- |
 | paint, metal | vehicle_paint | 1 / 1 / .08 |
@@ -118,8 +123,15 @@ roughness [.02,.06]. XD1 `veh.glass` typ #1A2222 has
 linear Y .0148. Broad ambient specular is bounded by this contrast reference
 away from grazing angles; the sky colour remains in specular, with direct
 highlights and grazing reflection preserved. No diffuse sky tint is added.
-The generator validates this token and records the contrast rule in the
-existing source values, retaining the exported data shape.
+XB7FUFU budgets the actual indirect diffuse plus specular against linear
+Y .015984 (XD1 typ .0148 × 1.08), subtracting the direct-light contribution
+from that budget. This avoids counting the unlit albedo as the lit diffuse.
+Direct highlights and the grazing escape remain. The neutral lit beauty gate
+is now absolute Y [.015,.020], in addition to the existing dark-albedo gate.
+The generator validates the XD1 token and stores `ambient contrast ceiling Y`
+in the existing `classes.glass.source` string. The shader reads that validated
+number; no exported keys, array lengths or types change. Dark-cloth behaviour
+is independent of this glass-only bound.
 
 Contact records kit `kitP.y`, or skinned `transformed.y`, just before projection.
 Immediately before `aomap_fragment` it attenuates indirect diffuse with a
@@ -146,3 +158,28 @@ early profile-dependent light/grid/shadow selection safe. Publish the intended
 profile before evaluating those patches or warming any of their variants.
 The H1 original cheap request remains unavailable after its Standard policy;
 the kit diagnostic fallback is T2 and the GLTF cheap path retains its T1 hint.
+
+For the XB7FUFU host art review, run these **sequentially on Claude's host**:
+
+On a host without `tools/qa/node_modules`, set `PW_PATH=file:///<path>/playwright-core/index.mjs` first (otherwise the tool stops with "Cannot find module playwright-core").
+
+```sh
+node tools/qa/gpulock.mjs run -- node tools/qa/gfx/xb7_fu_shots.mjs \
+  --tree . --env host --port 18220 --render pc --label new \
+  --flags gfx2=core,actors --look-check --out <evidence>/xb7fufu-host
+node tools/qa/gpulock.mjs run -- node tools/qa/gfx/xb7_fu_shots.mjs \
+  --tree . --env host --port 18221 --render phone --label new \
+  --flags gfx2=core,actors --look-check --out <evidence>/xb7fufu-host
+```
+
+Each command captures `look_1000.png` and `look_2100.png` in `new-pc` or
+`new-phone`: a fresh kit hatch windscreen beside a pedestrian whose bottom
+palette is pinned to the existing navy #1f2a3e. The lighting is the ordinary
+clear street at 10:00/21:00, wetness 0, with normal postprocessing. Metadata in
+`look_check.json` records positions, inputs, camera, tier, GPU, profile and DPR.
+PC is 1280×720 DPR1; phone is 390×844 DPR3. These are two frames per render.
+Host ports 18220–18239 and the older 18270–18279 are accepted. `PW_PATH` may point
+to an existing Playwright installation; the tool also resolves the shared main
+checkout on the host and the preinstalled global copy in the box. Inspect the
+windscreen tint, reflection and navy trousers on real GPU. Do not run GPU Chrome
+in the box. `--env box --look-check` checks framing with SwiftShader only.

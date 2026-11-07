@@ -47,6 +47,13 @@ test('XB7 N1 convert exact material expression preserves off and replaces low ti
  const s=src('js/n1_character.js'),expression=s.match(/const out = ([\s\S]*?);\n\s*actorMaterial\(out\)/)[1];const m=new T.MeshStandardMaterial(),run=(TIER,look)=>vm.runInNewContext(expression,{TIER,THREE:T,m,actorLook:()=>look});
  assert.ok(run(1,null).isMeshLambertMaterial);assert.equal(run(3,null),m);try{setActorLookOverride({actors:true,profile:'T1'});assert.ok(run(1,actorLook()).isMeshStandardMaterial);}finally{setActorLookOverride(null);}
 });
+test('XB7FUFU N1 uses the same unshadowed lighting path on PC/phone only under actors',()=>{
+ const expression=src('js/n1_character.js').match(/o\.receiveShadow = ([^;]+);/)[1];
+ for(const TIER of [0,1,2,3])for(const active of [false,true]){
+  const actual=vm.runInNewContext(expression,{TIER,actorLook:()=>active?{}:null});
+  assert.equal(actual,active?false:TIER>=2,`tier ${TIER}, actors ${active}`);
+ }
+});
 test('XB7 direct Lambert kit fallback is a valid wet/contact/registered-patch program',()=>{
  try{
   setActorLookOverride({actors:false});const m=M.kitMaterial({std:false,name:'fallback_direct'});assert.ok(m.isMeshLambertMaterial);

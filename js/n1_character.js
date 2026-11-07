@@ -118,7 +118,7 @@ function loadTemplate(gender, lite, costume = null, split = false, worn = false)
         };
         o.material = Array.isArray(o.material) ? o.material.map(convert) : convert(o.material);
         o.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
-        o.receiveShadow = TIER >= 2;
+        o.receiveShadow = actorLook() ? false : TIER >= 2;
       });
       return gltf;
     });

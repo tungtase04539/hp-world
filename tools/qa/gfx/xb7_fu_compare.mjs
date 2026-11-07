@@ -29,13 +29,16 @@ export function meanColour(img, rect) {
   const colour = sum.map(v => v / pixels);
   return { pixels, sRGB: colour, Lab: rgbLab(colour) };
 }
+export function glassContrastPass({ pixels, albedoDEToDark, albedoY, beautyY }) {
+  return pixels >= 100 && albedoDEToDark <= 1.5 && albedoY <= .0079 && beautyY >= .015 && beautyY <= .020;
+}
 export function analyseBench(file, baselineFile = null) {
   const data = json(file), dir = path.dirname(file), load = (r, key) => png(path.join(dir, r.images[key]));
   const result = { file, errors: data.errors, wet: [], glass: [], darkCloth: [], tierParity: [], offIdentity: [], validInputs: data.rows.every(r => r.inputs.every(i => i.aKitNonzero > 0 && i.vertexColourNonzero > 0 && i.instanceColour.every(v => v > 0) && i.shirt.every(v => v > 0))) };
   result.targets = { source: 'XD1 veh.glass / source PAL.bot[0]', glass: ['#101616', '#1A2222', '#2A3434'].map(hex => {
     const value = parseInt(hex.slice(1), 16), colour = [value >>> 16, value >>> 8 & 255, value & 255];
     return { hex, linearY: y(colour), Lab: rgbLab(colour) };
-  }), navy: { hex: '#1f2a3e', Lab: rgbLab([31, 42, 62]), linearY: y([31, 42, 62]) }, glassToleranceLinearY: .015 };
+  }), navy: { hex: '#1f2a3e', Lab: rgbLab([31, 42, 62]), linearY: y([31, 42, 62]) }, glassBeautyLinearY: [.015, .020] };
   const row = (active, profile, kind, wet) => data.rows.find(r => r.config.active === active && r.config.profile === profile && r.config.kind === kind && r.config.wet === wet);
   for (const active of [false, true]) for (const profile of ['T1', 'T3']) {
     const dry = row(active, profile, 'cloth', 0), wet = row(active, profile, 'cloth', .6);
@@ -51,7 +54,7 @@ export function analyseBench(file, baselineFile = null) {
       const albedoRGB = [0, 1, 2].map(c => mean(ids.map(i => albedo.data[i * 4 + c])));
       const beautyRGB = [0, 1, 2].map(c => mean(ids.map(i => beauty.data[i * 4 + c])));
       const albedoDEToDark = deltaE2000(rgbLab(albedoRGB), rgbLab([16, 22, 22]));
-      result.glass.push({ active, profile, type, pixels: ids.length, beautyY, albedoY, albedoRGB, albedoLab: rgbLab(albedoRGB), albedoDEToDark, beautyLab: rgbLab(beautyRGB), ambientSpecularY, tokenTypY: .0148, delta: Math.abs(beautyY - .0148), pass: ids.length >= 100 && albedoDEToDark <= 1.5 && albedoY <= .0079 && Math.abs(beautyY - .0148) <= .015 });
+      result.glass.push({ active, profile, type, pixels: ids.length, beautyY, albedoY, albedoRGB, albedoLab: rgbLab(albedoRGB), albedoDEToDark, beautyLab: rgbLab(beautyRGB), ambientSpecularY, tokenTypY: .0148, delta: Math.abs(beautyY - .0148), pass: glassContrastPass({ pixels: ids.length, albedoDEToDark, albedoY, beautyY }) });
     }
     const skyDry = row(active, profile, 'clothSky', 0), skyWet = row(active, profile, 'clothSky', .6);
     const navy = maskPixels(load(skyDry, 'part'), 2);
