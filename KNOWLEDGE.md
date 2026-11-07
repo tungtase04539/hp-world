@@ -2288,6 +2288,9 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
 59. **Tài khoản 9Router không có số liệu hạn mức bị tính là "dùng được"** (07/11 17:4x): 4/9 tài khoản trả session/weekly = null ⇒ judge()
     coi wk=0 ⇒ ngưỡng ≥3 tài khoản vẫn đạt, làn bật mãi ⇒ A22 treo y như A20. Sửa: q9watch chỉ tính tài khoản có ĐỦ số liệu session+weekly;
     A22 xếp lại CODEX=x20. Bài học: số liệu thiếu = KHÔNG biết, không phải = 0 (nguyên tắc 7: im lặng không phải thành công).
+60. **Bộ quét REQUIRES "mù" vì `git grep -P` không chạy trên Git for Windows** (07/11 18:0x): lần quét §8e #51 báo sạch nhưng XB2c/XB2cB
+    còn đúng lỗi registerChunk→chunks.js (STALL contract 18:01). Sửa đặc tả; bộ quét dùng `git grep -l -w <ký hiệu>`. Bài học: công cụ kiểm phải tự
+    thử một ca dương tính đã biết trước khi tin kết quả "sạch".
 
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
