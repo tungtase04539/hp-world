@@ -49,3 +49,12 @@ test('XB4c installer keeps game meshes and diagnostics intact and unregisters wa
  assert.equal(pool.visible,true);assert.equal(globalThis.window.__hp.gfx.sentinel,sentinel);assert.deepEqual(Object.keys(globalThis.window.__hp.gfx).sort(),['light','sentinel']);assert.equal(instance.lamps[0].y,11.65);
  instance.dispose();instance.dispose();assert.equal(removed.length,registrations.length);assert.deepEqual(Object.keys(globalThis.window.__hp.gfx),['sentinel']);globalThis.window.__hp=previous;
 });
+
+test('XB4HFUFU overlapping lamp pools and extreme headlights retain hue below the linear cap',()=>{
+ const make=lamps=>{const g=createLightGrid({profile:'T3',caps:{cpuOnly:true}});g.setSources({lamps});g.update({playerPos:{x:0,y:0,z:0},night:1,realDt:1});return g;};
+ const lamp={type:'L_HPS_COBRA',x:0,y:9.4,z:0,seed:0};
+ const one=make([{...lamp,id:'one'}]),many=make(Array.from({length:200},(_,i)=>({...lamp,id:String(i)})));
+ try{const a=one.sample(0,0,0),b=many.sample(0,0,0);assert.ok(Math.max(...b)<=1.5*Math.PI+1e-6);assert.ok(b[0]>b[1]&&b[1]>b[2]);for(let i=1;i<3;i++)near(b[i]/b[0],a[i]/a[0],.02);}
+ finally{one.dispose();many.dispose();}
+ const grid=make([]);try{const source={type:'V_HEAD_HALOGEN',x:0,y:.65,z:0,dirX:0,dirZ:1};const frame=power=>grid.update({night:1,playerPos:{x:0,y:0,z:0},dynamicSources:[{...source,intensity0:power}]});frame(.6);const reference=grid.sample(0,0,3);frame(1e6);assert.deepEqual(grid.sample(0,0,3),reference);}finally{grid.dispose();}
+});

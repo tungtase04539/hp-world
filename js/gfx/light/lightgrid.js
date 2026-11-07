@@ -29,6 +29,11 @@ uniform float gfx4c_exposure;
 uniform float gfx4c_night;
 uniform float gfx4c_hasDynamic;
 uniform float gfx4c_debug;
+// Bound the combined grid + nearest-lamp contribution in linear scene units.
+// One scalar preserves HPS/halogen chromaticity when a source saturates.
+vec3 gfx4c_limit(vec3 gfx4c_rgb, float gfx4c_cap) {
+ return gfx4c_rgb*min(1.0,gfx4c_cap/max(max(gfx4c_rgb.r,gfx4c_rgb.g),max(gfx4c_rgb.b,0.000001)));
+}
 vec3 gfx4c_decode(vec4 gfx4c_g, vec4 gfx4c_w, vec3 gfx4c_p, vec3 gfx4c_n) {
  if(gfx4c_g.g < 0.000001) return vec3(0.0);
  float gfx4c_h=64.0*gfx4c_g.a/gfx4c_g.g-32.0;
@@ -49,7 +54,7 @@ vec3 gfx4c_grid(vec3 gfx4c_worldPos, vec3 gfx4c_worldNormal) {
  if(any(lessThan(gfx4c_uv,vec2(0.0)))||any(greaterThan(gfx4c_uv,vec2(1.0)))) return vec3(0.0);
  vec3 gfx4c_e=gfx4c_decode(texture2D(gfx4c_static,gfx4c_uv)*gfx4c_exposure,texture2D(gfx4c_staticWall,gfx4c_uv)*gfx4c_exposure,gfx4c_worldPos,gfx4c_worldNormal);
  if(gfx4c_hasDynamic>0.5) gfx4c_e+=gfx4c_decode(texture2D(gfx4c_dynamic,gfx4c_uv)*gfx4c_exposure,texture2D(gfx4c_dynamicWall,gfx4c_uv)*gfx4c_exposure,gfx4c_worldPos,gfx4c_worldNormal);
- return gfx4c_e*gfx4c_night;
+ return gfx4c_limit(gfx4c_e*gfx4c_night,1.5*3.14159265359);
 }
 #if GFX4C_SPEC
 uniform vec4 gfx4c_lampPos[4];
@@ -62,7 +67,8 @@ const LIGHT_CODE=/* glsl */`
 vec3 gfx4c_wp=(-vViewPosition-viewMatrix[3].xyz)*mat3(viewMatrix);
 vec3 gfx4c_wn=normalize(normal*mat3(viewMatrix));
 vec3 gfx4c_added=gfx4c_grid(gfx4c_wp,gfx4c_wn);
-reflectedLight.indirectDiffuse+=gfx4c_added*BRDF_Lambert(diffuseColor.rgb);
+vec3 gfx4c_diffuse=gfx4c_added*BRDF_Lambert(diffuseColor.rgb);
+vec3 gfx4c_specular=vec3(0.0);
 #if GFX4C_SPEC && defined(STANDARD)
  if(gfx4c_night>0.0 && gfx4c_debug<0.5) {
   for(int gfx4c_i=0;gfx4c_i<4;gfx4c_i++) {
@@ -87,10 +93,17 @@ reflectedLight.indirectDiffuse+=gfx4c_added*BRDF_Lambert(diffuseColor.rgb);
    float gfx4c_cone=gfx4c_shape.y>=179.0?1.0:1.0-smoothstep(gfx4c_shape.x,gfx4c_shape.y,gfx4c_angle);
    float gfx4c_bat=1.0+gfx4c_shape.z*(1.0-gfx4c_delta.y*gfx4c_delta.y/gfx4c_d2);
    float gfx4c_edge=1.0-smoothstep(gfx4c_shape.w*0.8,gfx4c_shape.w,length(gfx4c_delta.xz));
-   reflectedLight.indirectSpecular+=gfx4c_lampColor[gfx4c_i].rgb*gfx4c_cone*gfx4c_bat*gfx4c_edge/gfx4c_d2*gfx4c_D*gfx4c_G*gfx4c_F/(4.0*gfx4c_nv)*gfx4c_night;
+   gfx4c_specular+=gfx4c_lampColor[gfx4c_i].rgb*gfx4c_cone*gfx4c_bat*gfx4c_edge/gfx4c_d2*gfx4c_D*gfx4c_G*gfx4c_F/(4.0*gfx4c_nv)*gfx4c_night;
   }
  }
 #endif
+// Clamp the sum, so overlapping pools and a narrow GGX peak cannot each
+// spend a separate 1.5x albedo budget. Retain a zero budget on black albedo.
+vec3 gfx4c_budget=1.5*max(diffuseColor.rgb,vec3(0.0));
+vec3 gfx4c_sum=gfx4c_diffuse+gfx4c_specular;
+float gfx4c_scale=min(1.0,min(min(gfx4c_budget.r/max(gfx4c_sum.r,0.000001),gfx4c_budget.g/max(gfx4c_sum.g,0.000001)),gfx4c_budget.b/max(gfx4c_sum.b,0.000001)));
+reflectedLight.indirectDiffuse+=gfx4c_diffuse*gfx4c_scale;
+reflectedLight.indirectSpecular+=gfx4c_specular*gfx4c_scale;
 // QA reads the added irradiance in linear float, independent of the BRDF.
 if(gfx4c_debug>0.5) {
  reflectedLight.directDiffuse=vec3(0.0);reflectedLight.indirectDiffuse=gfx4c_added;
@@ -105,7 +118,7 @@ function insertAfter(source,chunk,code){
 }
 function makePatch(profile,uniforms){
  const pars=`// gfx4c:pars:v1\n#define GFX4C_SPEC ${profile==='T3'?1:0}\n${LIGHTGRID_GLSL}`;
- return {id:'xb4c-light',appliesTo:m=>!!(m?.isMeshLambertMaterial||m?.isMeshPhongMaterial||m?.isMeshStandardMaterial||m?.isMeshPhysicalMaterial),cacheKey:`gfx2:xb4c:v1:${profile}`,uniforms,
+ return {id:'xb4c-light',appliesTo:m=>!!(m?.isMeshLambertMaterial||m?.isMeshPhongMaterial||m?.isMeshStandardMaterial||m?.isMeshPhysicalMaterial),cacheKey:`gfx2:xb4c:v2:${profile}`,uniforms,
   transform(shader){if(shader.fragmentShader.includes('// gfx4c:pars:v1'))return;let fragment=insertAfter(shader.fragmentShader,'common',pars);fragment=insertAfter(fragment,'lights_fragment_end',LIGHT_CODE);shader.fragmentShader=fragment;Object.assign(shader.uniforms,uniforms);},
   xb3Chunks:[{slot:'frag_pars',id:'20-xb4c-light-pars',code:pars,uniforms},{slot:'light_end',id:'20-xb4c-light',code:LIGHT_CODE,uniforms}]};
 }
@@ -211,8 +224,8 @@ function sourceRow(s,groundY){
  let kind=0,radius=s.radius??t.radius??2,inner=t.cone?.innerDeg??(t.cone?.outerDeg??180)*.7,outer=t.cone?.outerDeg??180,power=t.intensity0??s.intensity0??0,bat=t.bat??0;
  let y=s.y??groundY+(t.headH??1);
  if(t.spill){kind=1;radius=Math.hypot(s.width??3.5*t.spill.widthFromOpening,s.depth??t.spill.depthM);power=t.targetsLinear.sidewalk1m5;y=(s.y??groundY)+t.spill.heightM;}
- else if(t.rangeM){kind=2;radius=t.rangeM;power=s.intensity0??1;} // PROVISIONAL (XB10/XH1): headlight irradiance amplitude, XD6 supplies range/colour only.
- else if(s.type==='V_TAIL'){radius=2;power=s.intensity0??.12;inner=outer=180;y=s.y??groundY+.65;} // PROVISIONAL (XB10/XH1): small tail radius/power/head height.
+ else if(t.rangeM){kind=2;radius=t.rangeM;power=Math.min(s.intensity0??1,.6);} // PROVISIONAL (XB10/XH1): headlight irradiance amplitude, XD6 supplies range/colour only.
+ else if(s.type==='V_TAIL'){radius=2;power=s.intensity0??.06;inner=outer=180;y=s.y??groundY+.65;} // PROVISIONAL (XB10/XH1): small tail radius/power/head height; power .06 (XB4HFUFU: .12 read as saturated red wash under cars).
  else if(t.cone?.up){kind=3;power=t.targetsLinear.surface*36;} // PROVISIONAL (XB10/XH1): arch test surface 6m above head (XD6 has no placement/I0).
  return {x:s.x,y,z:s.z,color:color.map(c=>c*intensity),kind,radius,inner,outer,power,bat,dirX:s.dirX??0,dirZ:s.dirZ??1,halfWidth:(s.width??3.5*(t.spill?.widthFromOpening??1))/2,depth:s.depth??t.spill?.depthM??0};
 }
@@ -289,7 +302,7 @@ export function createLightGrid({renderer,profile,caps={}}={}){
    for(let k=0;k<8;k++)accum[k]+=pixel[k]*weight*e;
   }return decode(accum.slice(0,4),accum.slice(4),y-uniforms.gfx4c_groundY.value,[nx,ny,nz]);
  }
- function sample(x,y,z,nx=0,ny=1,nz=0){open();const c=uniforms.gfx4c_center.value,night=uniforms.gfx4c_night.value;if(!night||Math.abs(x-c.x)>SPAN/2||Math.abs(z-c.y)>SPAN/2)return [0,0,0];const a=sampleLayer(staticRows,size,x,y,z,nx,ny,nz),b=dynamicSize?sampleLayer(dynamicRows,dynamicSize,x,y,z,nx,ny,nz):[0,0,0];return a.map((v,i)=>(v+b[i])*night);}
+ function sample(x,y,z,nx=0,ny=1,nz=0){open();const c=uniforms.gfx4c_center.value,night=uniforms.gfx4c_night.value;if(!night||Math.abs(x-c.x)>SPAN/2||Math.abs(z-c.y)>SPAN/2)return [0,0,0];const a=sampleLayer(staticRows,size,x,y,z,nx,ny,nz),b=dynamicSize?sampleLayer(dynamicRows,dynamicSize,x,y,z,nx,ny,nz):[0,0,0];const result=a.map((v,i)=>(v+b[i])*night),scale=Math.min(1,1.5*Math.PI/Math.max(...result,1e-6));return result.map(v=>v*scale);}
  function info(){return {profile:id,format:cap.format,caps:cap,size,spanM:SPAN,texelM:SPAN/size,dynamicSize,attachments:2,encoding:'RGB ground irradiance; A green-weighted height; MRT1 cardinal wall irradiance at 1.5m',center:[uniforms.gfx4c_center.value.x,uniforms.gfx4c_center.value.y],groundY:uniforms.gfx4c_groundY.value,exposure:uniforms.gfx4c_exposure.value,cacheKey:patch.cacheKey};}
  function stats(){const textureBytes=(size*size+dynamicSize*dynamicSize)*2*4*(half?2:1)+(dynamicSize?0:4),bufferBytes=(staticLayer?.bytes()??0)+(dynamicLayer?.bytes()??0);return {...counts,textureBytes,bufferBytes,bytes:textureBytes+bufferBytes};}
  const api={texture:uniforms.gfx4c_static.value,dynTexture:uniforms.gfx4c_dynamic.value,uniforms,patch,setSources,update,sample,stats,info,invalidate(){open();forced=true;},warmMaterials:splat?[splat.material]:[],dispose(){if(disposed)return;disposed=true;rt?.dispose();dynRT?.dispose();zero.dispose();staticLayer?.dispose();dynamicLayer?.dispose();splat?.material.dispose();staticRows=[];dynamicRows=[];if(diagnostic?.light===diagnosticEntry)delete diagnostic.light;}};

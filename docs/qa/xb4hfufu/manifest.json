@@ -1,0 +1,448 @@
+{
+  "job": "XB4HFUFU",
+  "baseSnapshot": "38ccb1c40e803d09ce8edea410acaaa08c782c43",
+  "renderer": "SwiftShader; no real-GPU acceptance",
+  "seed": 314159,
+  "clock": "Date stub 2026-11-06T03:00:00Z; app Clock/Timer dt0 after Start; 8 drive steps +7500ms",
+  "galleryWarning": "Retaken in this box because historical 18 PNG/JSON were not supplied. All 18 nonblank. golden.settle timed out at 90s; QA schedule clock was frozen so signFade.ready stayed false. No settled/GPU acceptance claimed. Final harness uses performance.now() for schedule. Sources captured before last T1-only changes.",
+  "shots": [
+    {
+      "file": "C1_main_T3.png",
+      "scene": "C1",
+      "condition": "main",
+      "pin": "as filed",
+      "date": {
+        "month": 10,
+        "day": 4,
+        "doy": 277,
+        "share": [
+          0.02,
+          0.02
+        ]
+      },
+      "sha256": "0814ab1825641398c26be375bc7e5d5b2a54f60a060532c22e41f2d7a53fc4df",
+      "dimensions": [
+        640,
+        360
+      ],
+      "accepted": false
+    },
+    {
+      "file": "C1_variant_T3.png",
+      "scene": "C1",
+      "condition": "variant",
+      "pin": "as filed",
+      "date": {
+        "month": 10,
+        "day": 4,
+        "doy": 277,
+        "share": [
+          0.02,
+          0.02
+        ]
+      },
+      "sha256": "d96a4710dc67eb36e009b5c1de3e22690b0f87413b7fbcbc80a165fe8b21c00d",
+      "dimensions": [
+        640,
+        360
+      ],
+      "accepted": false
+    },
+    {
+      "file": "C3_main_T3.png",
+      "scene": "C3",
+      "condition": "main",
+      "pin": "as filed",
+      "date": {
+        "month": 10,
+        "day": 4,
+        "doy": 277,
+        "share": [
+          0.02,
+          0.02
+        ]
+      },
+      "sha256": "1ce03f23f91016c310dae27ea2f20582d9b9ec3fec75b1c87f9c6bb39addf918",
+      "dimensions": [
+        640,
+        360
+      ],
+      "accepted": false
+    },
+    {
+      "file": "C4_main_T3.png",
+      "scene": "C4",
+      "condition": "main",
+      "pin": "as filed",
+      "date": {
+        "month": 10,
+        "day": 4,
+        "doy": 277,
+        "share": [
+          0.02,
+          0.02
+        ]
+      },
+      "sha256": "dfca3fdbac571d99e88f95cfd1ecf7942404f527353e55c92b125565d18c9b19",
+      "dimensions": [
+        640,
+        360
+      ],
+      "accepted": false
+    },
+    {
+      "file": "C4_variant_T3.png",
+      "scene": "C4",
+      "condition": "variant",
+      "pin": "as filed",
+      "date": {
+        "month": 6,
+        "day": 20,
+        "doy": 171,
+        "share": [
+          0.8,
+          0.78
+        ]
+      },
+      "sha256": "95158703aab9b498be070e95529391593486ddd7daf6756d2ce7afa5fda67b4b",
+      "dimensions": [
+        640,
+        360
+      ],
+      "accepted": false
+    },
+    {
+      "file": "C4_variant_jun20_T3.png",
+      "scene": "C4",
+      "condition": "variant",
+      "pin": "2026-06-20",
+      "date": {
+        "month": 6,
+        "day": 20,
+        "doy": 171,
+        "share": [
+          0.8,
+          0.78
+        ]
+      },
+      "sha256": "b52245710e2e1c7cf9050e75147a931e025acbba13b74fa75822f649bb838ba4",
+      "dimensions": [
+        640,
+        360
+      ],
+      "accepted": false
+    },
+    {
+      "file": "C5_main_T3.png",
+      "scene": "C5",
+      "condition": "main",
+      "pin": "as filed",
+      "date": {
+        "month": 10,
+        "day": 4,
+        "doy": 277,
+        "share": [
+          0.02,
+          0.02
+        ]
+      },
+      "sha256": "f29594e31788d52df131922293b3a5ede72649cff9628d13a16381193594460b",
+      "dimensions": [
+        640,
+        360
+      ],
+      "accepted": false
+    },
+    {
+      "file": "C6_variant_T3.png",
+      "scene": "C6",
+      "condition": "variant",
+      "pin": "as filed",
+      "date": {
+        "month": 10,
+        "day": 4,
+        "doy": 277,
+        "share": [
+          0.02,
+          0.02
+        ]
+      },
+      "sha256": "f5068f1fecc0ae5d4fe8df77bcda99f00139c44983e9563e76b38cee3301b21e",
+      "dimensions": [
+        640,
+        360
+      ],
+      "accepted": false
+    },
+    {
+      "file": "C8_main_T3.png",
+      "scene": "C8",
+      "condition": "main",
+      "pin": "as filed",
+      "date": {
+        "month": 10,
+        "day": 4,
+        "doy": 277,
+        "share": [
+          0.02,
+          0.02
+        ]
+      },
+      "sha256": "bdeb677115f2b0ffcef16da7e4d728ef4a0574fcf81d5a0602e13cca437ff09d",
+      "dimensions": [
+        640,
+        360
+      ],
+      "accepted": false
+    },
+    {
+      "file": "C1_main_T2M.png",
+      "scene": "C1",
+      "condition": "main",
+      "pin": "as filed",
+      "date": {
+        "month": 10,
+        "day": 4,
+        "doy": 277,
+        "share": [
+          0.02,
+          0.02
+        ]
+      },
+      "sha256": "9db527cc361c5d2c100b593d913a322a5da36d6fcbb3dd9bc6dc7d3a03f1c32a",
+      "dimensions": [
+        390,
+        540
+      ],
+      "accepted": false
+    },
+    {
+      "file": "C1_variant_T2M.png",
+      "scene": "C1",
+      "condition": "variant",
+      "pin": "as filed",
+      "date": {
+        "month": 10,
+        "day": 4,
+        "doy": 277,
+        "share": [
+          0.02,
+          0.02
+        ]
+      },
+      "sha256": "05a92fe8213ae3e87e18b7611b16ca2e388053f74dad11156048d754f141fe15",
+      "dimensions": [
+        390,
+        540
+      ],
+      "accepted": false
+    },
+    {
+      "file": "C3_main_T2M.png",
+      "scene": "C3",
+      "condition": "main",
+      "pin": "as filed",
+      "date": {
+        "month": 10,
+        "day": 4,
+        "doy": 277,
+        "share": [
+          0.02,
+          0.02
+        ]
+      },
+      "sha256": "096b171a66e75a0905c8063774b88cfdca6221f3521dfcaf4327fdd79b00486d",
+      "dimensions": [
+        390,
+        540
+      ],
+      "accepted": false
+    },
+    {
+      "file": "C4_main_T2M.png",
+      "scene": "C4",
+      "condition": "main",
+      "pin": "as filed",
+      "date": {
+        "month": 10,
+        "day": 4,
+        "doy": 277,
+        "share": [
+          0.02,
+          0.02
+        ]
+      },
+      "sha256": "142554beccb0a448ebec61ab41c2291249fb1615694e1987d9dda1b9dbfdcc40",
+      "dimensions": [
+        390,
+        540
+      ],
+      "accepted": false
+    },
+    {
+      "file": "C4_variant_T2M.png",
+      "scene": "C4",
+      "condition": "variant",
+      "pin": "as filed",
+      "date": {
+        "month": 6,
+        "day": 20,
+        "doy": 171,
+        "share": [
+          0.8,
+          0.78
+        ]
+      },
+      "sha256": "baee24a03b757f83d5e8a2432a2ef778d2a9a091b03ae11829348d21509dd53a",
+      "dimensions": [
+        390,
+        540
+      ],
+      "accepted": false
+    },
+    {
+      "file": "C4_variant_jun20_T2M.png",
+      "scene": "C4",
+      "condition": "variant",
+      "pin": "2026-06-20",
+      "date": {
+        "month": 6,
+        "day": 20,
+        "doy": 171,
+        "share": [
+          0.8,
+          0.78
+        ]
+      },
+      "sha256": "baee24a03b757f83d5e8a2432a2ef778d2a9a091b03ae11829348d21509dd53a",
+      "dimensions": [
+        390,
+        540
+      ],
+      "accepted": false
+    },
+    {
+      "file": "C5_main_T2M.png",
+      "scene": "C5",
+      "condition": "main",
+      "pin": "as filed",
+      "date": {
+        "month": 10,
+        "day": 4,
+        "doy": 277,
+        "share": [
+          0.02,
+          0.02
+        ]
+      },
+      "sha256": "da45ea2be0d6ae8322ccf211db5ea997ddd992101b81adddf27bd510fb5c455f",
+      "dimensions": [
+        390,
+        540
+      ],
+      "accepted": false
+    },
+    {
+      "file": "C6_variant_T2M.png",
+      "scene": "C6",
+      "condition": "variant",
+      "pin": "as filed",
+      "date": {
+        "month": 10,
+        "day": 4,
+        "doy": 277,
+        "share": [
+          0.02,
+          0.02
+        ]
+      },
+      "sha256": "b47723b8e3ffbc39cccf7bfc9f1dab3982255894a8bd6cf6126e5d0924c40d94",
+      "dimensions": [
+        390,
+        540
+      ],
+      "accepted": false
+    },
+    {
+      "file": "C8_main_T2M.png",
+      "scene": "C8",
+      "condition": "main",
+      "pin": "as filed",
+      "date": {
+        "month": 10,
+        "day": 4,
+        "doy": 277,
+        "share": [
+          0.02,
+          0.02
+        ]
+      },
+      "sha256": "8337f4f708a456ab30a69b43d1ee8428e858befe51da237ad3fcfba109bc88c3",
+      "dimensions": [
+        390,
+        540
+      ],
+      "accepted": false
+    }
+  ],
+  "sourcesAtPackaging": {
+    "js/gfx/xb4_install.js": "50bc728e1d2d6e4cce614c644e19989ddd6aa62b5b0b20c82ca0085162da6ec2",
+    "js/warmup.js": "5d24c2dbf852f3e44c6846805f070f6656ec6019d1fc9339b6051dff208ba13e",
+    "js/gfx/light/lightgrid.js": "7c2e78aae37eaca43a8db8c199030e50c32e7ad4f2962c55e88b9e9a76a3ffc7",
+    "js/gfx/shadow/csm.js": "092b1294a555176f3005e3cb80d19876ffa34f7be131b3709748e6b319328861",
+    "js/gfx/shadow/index.js": "075dcd79708b38c45c3db7a480ade6bb713d80d0e2c0988a27cff3b2b307bc6c",
+    "js/gfx/light/index.js": "fd26c2f5b83dad3c9d178cd0422ce5d02e62c3aac23b69802dfb912838cf29f9",
+    "tools/qa/gfx/xb4h_check.mjs": "08cfeaaa073a91c7a32bc86a53bb93ad0a1d889ffe1a37e1ab4dc86a32f048b5",
+    "tools/qa/gfx/golden_scenes.json": "af079e14aa480a307207573d404226869aea933a4fc451088f8edce9fde2bc4b",
+    "js/gfx/golden_hook.js": "34ca2a07b48f2e6834f701e832ec3c8eb0abf3406ef20637ba734ba00479da59"
+  },
+  "T3": {
+    "pass": false,
+    "failedCriteria": [
+      "resources",
+      "assets"
+    ],
+    "pageerrors": 0,
+    "ownedLate": 0,
+    "programsStart": 168,
+    "programsEnd": 174,
+    "allSettled": false
+  },
+  "T2M": {
+    "pass": false,
+    "failedCriteria": [
+      "resources",
+      "assets"
+    ],
+    "pageerrors": 0,
+    "ownedLate": 0,
+    "programsStart": 131,
+    "programsEnd": 137,
+    "allSettled": false
+  },
+  "off_T2M_boot": {
+    "file": "off_T2M_boot.png",
+    "sha256": "5f5e331ada56c7e47dd6968c01df68cbc6c9a37c2df1e3ed3e19da919d8b1728",
+    "dimensions": [
+      390,
+      540
+    ],
+    "pass": false,
+    "failedCriteria": [
+      "resources",
+      "assets"
+    ],
+    "accepted": false
+  },
+  "gallerySourceCaveat": "T3 and T2M were captured before the final profile gate while sharedWarm=true, so both used original-only warm representatives. Final code restricts original-only warming to T1; T3/T2M now retain legacy fade representatives. These warm-only representatives are removed before Start. Goldens are not a final-source/settled/GPU acceptance set.",
+  "captureSources": {
+    "baseline": {
+      "js/warmup.js": "867e3a3eccb75ae7b03fe4d087238308c71b1c7bb18c704e78dc053105fa57db",
+      "js/gfx/xb4_install.js": "da61fca28d779e0e12814dda6c759fe70057e742fd996fcac13c01606500d831",
+      "js/gfx/light/lightgrid.js": "1040cf10a6436b3fbaa69f9087b715d0c156b910da87d7a3b038c33c1c20205c",
+      "js/gfx/shadow/cache.js": "4a6a46aeac2a3de71c2f00284abb7cbf1141fe94586a64bad423ee11450aacac"
+    },
+    "finalProgramCount": "final_t1_v2/on_T1 (92 Start / 98 end; current T1 code behaviour)",
+    "toolAfterPackaging": "08cfeaaa073a91c7a32bc86a53bb93ad0a1d889ffe1a37e1ab4dc86a32f048b5"
+  }
+}

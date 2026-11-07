@@ -1,0 +1,224 @@
+{
+  "file": "C1_main_T3.png",
+  "scene": "C1",
+  "condition": "main",
+  "pin": "as filed",
+  "camera": "walk",
+  "state": {
+    "applied": {
+      "sceneId": "C1",
+      "condKey": "main",
+      "camKey": "walk",
+      "condition": {
+        "hour": "17:20",
+        "weather": "clear",
+        "date": "2026-10-04",
+        "label": "Nắng cuối chiều"
+      },
+      "camera": {
+        "eye": [
+          -10.7,
+          3.6,
+          75.6
+        ],
+        "target": [
+          -10.699999999999987,
+          3.6,
+          -24.400000000000006
+        ],
+        "fov": 62,
+        "aspect": 1.7777777777777777
+      },
+      "resetSigns": false,
+      "prepare": {
+        "ms": 0,
+        "ticks": 0,
+        "ready": false,
+        "reason": "no virtual clock"
+      }
+    },
+    "dayNight": {
+      "t": 0.7222222222222223
+    },
+    "weather": {
+      "state": "clear",
+      "wetness": 0,
+      "renderedWetness": 0
+    },
+    "trees": {
+      "month": 10,
+      "day": 4,
+      "doy": 277,
+      "share": [
+        0.02,
+        0.02
+      ]
+    },
+    "camera": {
+      "eye": [
+        -10.7,
+        3.6,
+        75.6
+      ],
+      "matrix": [
+        1,
+        0,
+        1.2434497875801754e-16,
+        0,
+        0,
+        1,
+        0,
+        0,
+        -1.2434497875801754e-16,
+        0,
+        1,
+        0,
+        -10.7,
+        3.6,
+        75.6,
+        1
+      ],
+      "projection": [
+        0.9361572088221665,
+        0,
+        0,
+        0,
+        0,
+        1.664279482350518,
+        0,
+        0,
+        0,
+        0,
+        -1.0000125000781255,
+        -1,
+        0,
+        0,
+        -0.20000125000781255,
+        0
+      ],
+      "fov": 62
+    },
+    "tier": 3,
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "profile": {
+      "id": "T3",
+      "source": "qaProfile",
+      "reason": "permitted diagnostic override"
+    },
+    "paused": false,
+    "hiddenDynamics": [],
+    "clock": {
+      "held": false,
+      "ms": 1793934060000
+    },
+    "queues": {
+      "landmarks": 0,
+      "assets": false,
+      "shopSigns": 3,
+      "cityx": false,
+      "cityxTransitions": 0,
+      "horizon": 0,
+      "cityxError": null,
+      "horizonState": "ready",
+      "landmarkError": null
+    }
+  },
+  "settled": {
+    "frames": 3,
+    "ms": 90003,
+    "settled": false,
+    "calls": 1,
+    "triangles": 1,
+    "samples": [
+      [
+        1,
+        1,
+        1,
+        1175,
+        270,
+        false,
+        0
+      ],
+      [
+        2,
+        1,
+        1,
+        1175,
+        270,
+        false,
+        0
+      ],
+      [
+        3,
+        1,
+        1,
+        1175,
+        270,
+        false,
+        0
+      ]
+    ],
+    "queues": {
+      "landmarks": 0,
+      "assets": false,
+      "shopSigns": 0,
+      "cityx": false,
+      "cityxTransitions": 0,
+      "horizon": 0,
+      "cityxError": null,
+      "horizonState": "ready",
+      "landmarkError": null
+    },
+    "signFade": {
+      "elapsedMs": 0,
+      "ready": false,
+      "drawn": 331
+    },
+    "phases": [
+      "stream",
+      "signFade",
+      "renderStable"
+    ]
+  },
+  "date": {
+    "month": 10,
+    "day": 4,
+    "doy": 277,
+    "share": [
+      0.02,
+      0.02
+    ]
+  },
+  "sha256": "0814ab1825641398c26be375bc7e5d5b2a54f60a060532c22e41f2d7a53fc4df",
+  "dimensions": [
+    640,
+    360
+  ],
+  "renderer": {
+    "tier": 3,
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "viewport": [
+      1280,
+      720
+    ],
+    "msaa": 0,
+    "antialias": false,
+    "profile": {
+      "id": "T3",
+      "source": "qaProfile",
+      "reason": "permitted diagnostic override"
+    }
+  },
+  "sourceProtocol": {
+    "seed": 314159,
+    "freezeDt": false,
+    "exhaustive": true,
+    "width": 1280,
+    "height": 720,
+    "clockMs": 1793934000000,
+    "baseOverlay": false
+  },
+  "toolSha256": "845428abacd464519fc20ab2539d8bbacf8204359040beda528df2c29dad06d1",
+  "captureEvidence": "final_t3/on_T3/summary.json",
+  "accepted": false
+}

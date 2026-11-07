@@ -34,17 +34,17 @@ const contact=o=>!!(o.userData?.contactShadow||o.geometry?.getAttribute?.('aSA')
 export function deferXb4Compiles(renderer,flags) {
  if(!active(flags))return null;
  const descriptor=Object.getOwnPropertyDescriptor(renderer,'compileAsync'),compile=renderer.compileAsync,queue=[];
- let released=false,completed=0,ready,sceneTarget;
+ let released=false,completed=0,ready,sceneTarget,prepareMaterials;
  function compileAtTarget(receiver,args,target){
   const previous=receiver.getRenderTarget();
-  try{receiver.setRenderTarget(sceneTarget&&args[0]===sceneTarget.scene&&target===null?sceneTarget.target:target);return compile.apply(receiver,args);}
+  try{prepareMaterials?.(args[0]);receiver.setRenderTarget(sceneTarget&&args[0]===sceneTarget.scene&&target===null?sceneTarget.target:target);return compile.apply(receiver,args);}
   finally{receiver.setRenderTarget(previous);}
  }
  renderer.compileAsync=function(...args){
   const target=this.getRenderTarget();
   return new Promise((resolve,reject)=>queue.push({receiver:this,args,target,resolve,reject}));
  };
- const api={sceneTarget(scene,target){if(!released&&target)sceneTarget={scene,target};},info:()=>({released,queued:queue.length,completed}),release(){
+ const api={prepareMaterials(fn){prepareMaterials=fn;},sceneTarget(scene,target){if(!released&&target)sceneTarget={scene,target};},info:()=>({released,queued:queue.length,completed}),release(){
   if(released)return ready;released=true;
   if(descriptor)Object.defineProperty(renderer,'compileAsync',descriptor);else delete renderer.compileAsync;
   // Tour previews compile the full world with no explicit target. Under core
@@ -111,11 +111,14 @@ function transformInOrder(shader,renderer,patch,state) {
  * A captured composed hook keeps its captured owner, so the usual prev.call()
  * pattern cannot recurse into a newly assigned hook. Patches run at outer depth.
  * XB7 supplies the optional owner adapter when that package is available. */
-export function installMaterialPatches(Three,patches,{exclude=()=>false,isActorMaterial=()=>false,registerActorPatch}={}) {
+export function installMaterialPatches(Three,patches,{exclude=()=>false,isActorMaterial=()=>false,registerActorPatch,shareOpaquePrograms=false}={}) {
  const root=Three.MeshLambertMaterial.prototype;
  if(installations.has(root))throw Error('XB4H material patches already installed');
+ const classes=shareOpaquePrograms?[...litClasses,'MeshBasicMaterial']:litClasses;
+ const covered=m=>classes.some(n=>m?.['is'+n]);
  const ordered=[...patches].sort((a,b)=>rank(a)-rank(b)),states=new WeakMap(),touched=new Set(),bypasses=[],saved=[];
- const patchKeys=ordered.map(p=>p.cacheKey).sort((a,b)=>b.length-a.length);
+ const alphaKey=shareOpaquePrograms?'gfx4h:alpha:v1':null;
+ const patchKeys=[...ordered.map(p=>p.cacheKey),...(alphaKey?[alphaKey]:[])].sort((a,b)=>b.length-a.length);
  function ownerKey(value){
   // Existing owners often capture key() as a STRING before adding their own
   // suffix. Remove only our known tokens, retaining their subsequent suffix.
@@ -125,15 +128,15 @@ export function installMaterialPatches(Three,patches,{exclude=()=>false,isActorM
    return matched?rest:whole;
   });
  }
- const defaults=new Map(litClasses.map(name=>{
+ const defaults=new Map(classes.map(name=>{
   const proto=Three[name].prototype;
   return [proto,{hook:proto.onBeforeCompile,key:proto.customProgramCacheKey}];
  }));
  let disposed=false,compileCount=0;
  function stateFor(material) {
   let s=states.get(material);if(s)return s;
-  const proto=litClasses.map(n=>Three[n].prototype).find(p=>Object.getPrototypeOf(material)===p)??Three.MeshStandardMaterial.prototype;
-  const base=defaults.get(proto);s={hook:base.hook,key:base.key,depth:0,keyDepth:0,wrapper:null,ownHook:false,ownKey:false};
+  const proto=classes.map(n=>Three[n].prototype).find(p=>Object.getPrototypeOf(material)===p)??Three.MeshStandardMaterial.prototype;
+  const base=defaults.get(proto);s={hook:base.hook,key:base.key,depth:0,keyDepth:0,wrapper:null,ownHook:false,ownKey:false,blend:Three.NormalBlending};
   states.set(material,s);touched.add(new WeakRef(material));return s;
  }
  function originalKey(material,s,fn=s.key) {
@@ -151,7 +154,19 @@ export function installMaterialPatches(Three,patches,{exclude=()=>false,isActorM
    const own=s.hook;
    s.wrapper=function(shader,renderer){
     const receiver=stateFor(this);receiver.depth++;let result;
-    try{result=own.call(this,shader,renderer);if(receiver.depth===1){const sequence={end:''};for(const p of selectedPatches(this,originalKey(this,receiver)))transformInOrder(shader,renderer,p,sequence);compileCount++;}return result;}
+    try{
+     result=own.call(this,shader,renderer);
+     if(receiver.depth===1){
+      if(shareOpaquePrograms){
+       shader.opaque=false;const owner=this;
+       shader.uniforms.gfx4h_opaque={get value(){return receiver.blend===Three.NormalBlending&&!owner.transparent&&!owner.alphaToCoverage?1:0;}};
+       shader.fragmentShader='uniform float gfx4h_opaque;\n'+shader.fragmentShader.replace('#include <opaque_fragment>','if(gfx4h_opaque>0.5) diffuseColor.a=1.0;\n#include <opaque_fragment>');
+      }
+      const sequence={end:''};for(const p of selectedPatches(this,originalKey(this,receiver)))transformInOrder(shader,renderer,p,sequence);
+      compileCount++;
+     }
+     return result;
+    }
     finally{receiver.depth--;}
    };
    // Third-party keys also read onBeforeCompile.toString() outside a key call.
@@ -162,16 +177,26 @@ export function installMaterialPatches(Three,patches,{exclude=()=>false,isActorM
  function compileSetter(fn){if(typeof fn!=='function')throw TypeError('XB4H onBeforeCompile must be a function');const s=stateFor(this);s.hook=fn;s.wrapper=null;s.ownHook=true;}
  function keyGetter(){
   const material=this,s=stateFor(material);if(s.keyDepth)return s.key;
-  if(!s.keyWrapper){const own=s.key;s.keyWrapper=function(){const receiver=stateFor(this),nested=receiver.keyDepth>0,original=originalKey(this,receiver,own);if(nested)return original;const selected=selectedPatches(this,original);return original+(selected.length?'|xb4:'+selected.map(p=>p.cacheKey).join('|'):'');};}
+  if(!s.keyWrapper){const own=s.key;s.keyWrapper=function(){const receiver=stateFor(this),nested=receiver.keyDepth>0,original=originalKey(this,receiver,own);if(nested)return original;const selected=selectedPatches(this,original);return original+((selected.length||alphaKey)?'|xb4:'+[...selected.map(p=>p.cacheKey),...(alphaKey?[alphaKey]:[])].join('|'):'');};}
   return s.keyWrapper;
  }
  function keySetter(fn){if(typeof fn!=='function')throw TypeError('XB4H customProgramCacheKey must be a function');const s=stateFor(this);s.key=fn;s.keyWrapper=null;s.ownKey=true;}
- for(const name of litClasses){
+ for(const name of classes){
   const proto=Three[name].prototype;
   for(const [key,get,set]of [['onBeforeCompile',compileGetter,compileSetter],['customProgramCacheKey',keyGetter,keySetter]]){
    saved.push({proto,key,descriptor:Object.getOwnPropertyDescriptor(proto,key)});
    Object.defineProperty(proto,key,{configurable:true,enumerable:false,get,set});
   }
+ }
+ // Opaque NormalBlending already draws with blending disabled in Three.
+ // Use that same state explicitly; alpha is then a material uniform instead
+ // of an OPAQUE shader define. Transparent owners share the class program,
+ // while their render list, depth writes, blend factors and alpha stay intact.
+ if(shareOpaquePrograms)for(const name of classes){
+  const proto=Three[name].prototype,copy=proto.copy;
+  for(const key of ['blending','copy'])saved.push({proto,key,descriptor:Object.getOwnPropertyDescriptor(proto,key)});
+  Object.defineProperty(proto,'blending',{configurable:true,get(){const s=stateFor(this);return s.blend===Three.NormalBlending&&!this.transparent&&!this.alphaToCoverage?Three.NoBlending:s.blend;},set(v){stateFor(this).blend=v;}});
+  Object.defineProperty(proto,'copy',{configurable:true,writable:true,value:function(source){const blend=states.get(source)?.blend??source.blending;const result=copy.call(this,source);stateFor(this).blend=blend;return result;}});
  }
  const actorOrder=new WeakMap();
  const actorRemovers=[];
@@ -181,7 +206,8 @@ export function installMaterialPatches(Three,patches,{exclude=()=>false,isActorM
  }
  function sweep(scene) {
   scene?.traverse?.(object=>{for(const material of [object.material].flat()){
-   if(!lit(material))continue;
+   if(!covered(material))continue;
+   if(shareOpaquePrograms){const descriptor=Object.getOwnPropertyDescriptor(material,'blending');if(descriptor?.configurable&&'value'in descriptor){stateFor(material).blend=descriptor.value;delete material.blending;}}
    const own=['onBeforeCompile','customProgramCacheKey'].map(key=>({key,descriptor:Object.getOwnPropertyDescriptor(material,key)})).filter(x=>x.descriptor);
    if(!own.length)continue;
    for(const {key,descriptor}of own)if(!descriptor.configurable)throw Error(`XB4H cannot cover nonconfigurable ${key}: ${material.name||material.uuid}`);
@@ -193,9 +219,9 @@ export function installMaterialPatches(Three,patches,{exclude=()=>false,isActorM
    s.hook=hook;s.key=key;s.keyWrapper=null;s.wrapper=null;s.ownHook=true;s.ownKey=true;material.needsUpdate=true;
   }});
  }
- const api={sweep,info:()=>({order:ordered.map(p=>p.id),classes:[...litClasses],bypasses:[...bypasses],compiled:compileCount,actorAdapter:!!registerActorPatch}),
+ const api={sweep,info:()=>({order:ordered.map(p=>p.id),classes:[...classes],bypasses:[...bypasses],compiled:compileCount,actorAdapter:!!registerActorPatch}),
   dispose(){if(disposed)return;disposed=true;for(const remove of actorRemovers)remove();for(const {proto,key,descriptor}of saved.reverse()){if(descriptor)Object.defineProperty(proto,key,descriptor);else delete proto[key];}
-   for(const ref of touched){const m=ref.deref();if(!m)continue;const s=states.get(m);if(s.ownHook)Object.defineProperty(m,'onBeforeCompile',{value:s.hook,writable:true,configurable:true});if(s.ownKey)Object.defineProperty(m,'customProgramCacheKey',{value:s.key,writable:true,configurable:true});}touched.clear();installations.delete(root);}
+   for(const ref of touched){const m=ref.deref();if(!m)continue;const s=states.get(m);if(shareOpaquePrograms)Object.defineProperty(m,'blending',{value:s.blend,writable:true,configurable:true,enumerable:true});if(s.ownHook)Object.defineProperty(m,'onBeforeCompile',{value:s.hook,writable:true,configurable:true});if(s.ownKey)Object.defineProperty(m,'customProgramCacheKey',{value:s.key,writable:true,configurable:true});}touched.clear();installations.delete(root);}
  };
  installations.set(root,api);return api;
 }
@@ -263,7 +289,10 @@ export function installXb4(options={}) {
  });
  const textureAccess={loadArray:async(...args)=>{await texturesReady;return textures.loadArray(...args);}};
  const systems={sky:null,shadows:null,light:null,weatherFx:null};
- if(flags.has('sky'))systems.sky=installSky2({renderer,scene,profile:id,textures:textureAccess,texManifest,registerWarm});
+ // Environment is baked by dayNight on its real cube target before Start.
+ // Warming it again as a post quad creates a program that is never drawn.
+ const skyWarm=registerWarm?entry=>entry.id.endsWith('.env')?()=>{}:registerWarm(entry):undefined;
+ if(flags.has('sky'))systems.sky=installSky2({renderer,scene,profile:id,textures:textureAccess,texManifest,registerWarm:skyWarm});
  if(flags.has('light')){
   tagRoots(scene,hp);
   systems.shadows=installShadows({renderer,scene,camera,sun:dayNight.sun,profile:id,propsLists,world:gfxWorld,registerWarm});
@@ -280,7 +309,15 @@ export function installXb4(options={}) {
  const roster=shadows?.layout.samplers?createXb4ShadowRoster(scene,()=>shadows.cache.invalidate()):null;
  if(weatherFx)setXb4WetState(weatherFx.wet);
  const patches=[...(shadows?.patches??[]),...(sky?.patches??[]),...(light?.patches??[]),...(weatherFx?.patches??[])];
- const materialPatches=installMaterialPatches(THREE,patches);materialPatches.sweep(scene);
+ const materialPatches=installMaterialPatches(THREE,patches,{shareOpaquePrograms:id==='T1'});materialPatches.sweep(scene);
+ compileGates.get(renderer)?.prepareMaterials(materialPatches.sweep);
+ scene.userData.gfx4hSharedWarm=id==='T1';
+ // The replacement owns the sky. Retire the hidden legacy dome so the
+ // all-visible warm pass does not retain its unused view program.
+ if(sky)dayNight.skyDome?.removeFromParent();
+ // Resolve the lazy ground-edge owner before the first lit compile. Its
+ // original key is replaced permanently; warming both retains an idle program.
+ scene.traverse(o=>{for(const m of [o.material].flat())if(m?.name==='landuse_ground')m.onBeforeRender(renderer,scene,camera,o.geometry,o,null);});
  // Build representatives through their owners, outside gameplay/population.
  // The legacy 1.5s warmer can expire before these lazy activity/NPC families.
  // Register real objects so skinning and custom attributes survive warmAll.
@@ -308,7 +345,12 @@ export function installXb4(options={}) {
  const hidePools=()=>{if(light)scene.traverse(o=>{if(POOL_MESH_NAMES.some(re=>re.test(o.name))){o.visible=false;hiddenPools.add(o);}});};
  const snapshotWeather=w=>({...w,now:Number.isFinite(w?.now)?w.now:now()});
  const hooks={...systems,date,hidePools,
-  bindLegacySky(materials){if(!weatherFx||sky)return;for(const material of materials){Object.assign(material.uniforms,legacyFlash);material.fragmentShader='uniform float xb4h_skyAdd, xb4h_flashAz;\n'+material.fragmentShader.replace('col *= uGain;',`col += vec3(xb4h_skyAdd*step(cos(radians(${WEATHER_DATA.lightning.skyAngleDeg.toFixed(1)})),dot(v.xz,vec2(sin(xb4h_flashAz),-cos(xb4h_flashAz)))/max(length(v.xz),1e-8)));\ncol *= uGain;`);material.name+=' XB4H.weather';material.needsUpdate=true;}},
+  bindLegacySky(materials){
+   // setXb4 replaces the cube mesh's material immediately after this callback.
+   // The old view mesh is detached too; release their idle program references.
+   if(sky){if(id==='T1')for(const material of materials)material.dispose();return;}
+   if(!weatherFx)return;for(const material of materials){Object.assign(material.uniforms,legacyFlash);material.fragmentShader='uniform float xb4h_skyAdd, xb4h_flashAz;\n'+material.fragmentShader.replace('col *= uGain;',`col += vec3(xb4h_skyAdd*step(cos(radians(${WEATHER_DATA.lightning.skyAngleDeg.toFixed(1)})),dot(v.xz,vec2(sin(xb4h_flashAz),-cos(xb4h_flashAz)))/max(length(v.xz),1e-8)));\ncol *= uGain;`);material.name+=' XB4H.weather';material.needsUpdate=true;}
+  },
   sunDirection(hours,out){return sunDirectionAt(hours,date().doy,out);},
   weatherLight(w,hours){wx=weatherLight(snapshotWeather(w));keys=lightAt(keyBlend({hours,doy:date().doy}));return {...wx,sun:wx.sunMul+(1-wx.sunMul)*wx.shadowMode,saturation:1-wx.skyDesat};},
   ambient(irradiance,w){const lum=.2126*irradiance[0]+.7152*irradiance[1]+.0722*irradiance[2];for(let c=0;c<3;c++)irradiance[c]=(lum+(irradiance[c]-lum)*(1-w.skyDesat))*w.skyMul*w.ambMul;},

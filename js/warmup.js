@@ -96,9 +96,12 @@ export async function warmupScene({ renderer, scene, camera, renderTarget = null
         const signature = source.uuid + ':' + Object.keys(object.geometry.attributes).join(',');
         if (seen.has(signature)) continue;
         seen.add(signature);
-        // publishLandmark uses transparent material clones, then restores the
-        // original. Keep both real layouts alive across that short fade.
-        for (const mode of ['original', 'fade', 'lit-fade']) {
+        // publishLandmark uses transparent clones only for a late visible
+        // publication. Already published landmarks will not fade again.
+        // T1's shared alpha patch retains their real original class layouts;
+        // the other paths keep the legacy fade representatives as well.
+        const modes=scene.userData?.gfx4hSharedWarm ? ['original'] : ['original','fade','lit-fade'];
+        for (const mode of modes) {
           const material = source.clone();
           if (mode !== 'fade') {
             material.onBeforeCompile = source.onBeforeCompile;

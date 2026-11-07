@@ -1,11 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as THREE from 'three';
-import { installMaterialPatches, installXb4, xb4Xb3Chunks, xb4Date, createXb4ShadowRoster, deferXb4Compiles } from '../js/gfx/xb4_install.js';
-import { createFog2Pass } from '../js/gfx/weather/fog2.js';
-import { createChunks } from '../js/gfx/materials/chunks.js';
-import { createWetState } from '../js/gfx/weather/wetness.js';
-import { createWetInput, setXb4WetState } from '../js/gfx/surfaces/wet_input.js';
+// This suite imports the browser bridge; initialize its Node DOM/Three loader
+// before linking browser modules (including world/weather).
+import './net/register.mjs';
+const THREE=await import('three');
+const { installMaterialPatches, installXb4, xb4Xb3Chunks, xb4Date, createXb4ShadowRoster, deferXb4Compiles }=await import('../js/gfx/xb4_install.js');
+const { createFog2Pass }=await import('../js/gfx/weather/fog2.js');
+const { createChunks }=await import('../js/gfx/materials/chunks.js');
+const { createWetState }=await import('../js/gfx/weather/wetness.js');
+const { createWetInput, setXb4WetState }=await import('../js/gfx/surfaces/wet_input.js');
 
 const classes=['MeshLambertMaterial','MeshPhongMaterial','MeshStandardMaterial','MeshPhysicalMaterial'];
 const descriptors=()=>classes.map(n=>Object.getOwnPropertyDescriptors(THREE[n].prototype));
@@ -139,4 +142,44 @@ test('XB4H tour compiles use the actual scene target while partial and explicit 
  const queued=renderer.compileAsync(world,camera);gate.sceneTarget(world,sceneRT);await gate.release();await queued;
  await renderer.compileAsync(world,camera);await renderer.compileAsync(partial,camera,world);target=explicit;await renderer.compileAsync(world,camera);
  assert.deepEqual(calls,[[world,sceneRT],[world,sceneRT],[partial,null],[world,explicit]]);assert.equal(target,explicit);
+});
+
+// Alpha is the only class parameter being shared; keep blend/depth ownership.
+test('XB4HFUFU T1 class programs share opaque/fade alpha without changing blend semantics',()=>{
+ const opaque=new THREE.MeshLambertMaterial({opacity:.7}),alpha=new THREE.MeshLambertMaterial({transparent:true,opacity:.4});
+ const scene=new THREE.Scene(),g=new THREE.BoxGeometry();scene.add(new THREE.Mesh(g,opaque),new THREE.Mesh(g,alpha));
+ const install=installMaterialPatches(THREE,patches(),{shareOpaquePrograms:true});
+ try{
+  install.sweep(scene);assert.equal(opaque.blending,THREE.NoBlending);assert.equal(alpha.blending,THREE.NormalBlending);assert.equal(opaque.transparent,false);assert.equal(alpha.depthWrite,true);
+  assert.equal(opaque.customProgramCacheKey(),alpha.customProgramCacheKey());
+  const make=()=>({uniforms:{},opaque:false,vertexShader:'#include <common>',fragmentShader:'#include <lights_fragment_end>\n#include <opaque_fragment>'});
+  const a=make(),b=make();opaque.onBeforeCompile(a);alpha.onBeforeCompile(b);assert.equal(a.fragmentShader,b.fragmentShader);assert.equal(a.uniforms.gfx4h_opaque.value,1);assert.equal(b.uniforms.gfx4h_opaque.value,0);
+  opaque.transparent=true;assert.equal(opaque.blending,THREE.NormalBlending);assert.equal(a.uniforms.gfx4h_opaque.value,0);
+  const clone=opaque.clone();assert.equal(clone.blending,THREE.NormalBlending);clone.transparent=false;assert.equal(clone.blending,THREE.NoBlending);clone.customProgramCacheKey=()=>opaque.customProgramCacheKey()+'|copy';assert.equal(clone.customProgramCacheKey().split('gfx4h:alpha:v1').length,2);
+  const custom=new THREE.MeshLambertMaterial({blending:THREE.AdditiveBlending});assert.equal(custom.blending,THREE.AdditiveBlending);const c=make();custom.onBeforeCompile(c);assert.equal(c.uniforms.gfx4h_opaque.value,0);
+ }finally{install.dispose();g.dispose();}
+ assert.equal(opaque.blending,THREE.NormalBlending);assert.equal(alpha.blending,THREE.NormalBlending);
+});
+
+test('XB4HFUFU Basic opaque/fade programs share alpha and restore their descriptors',()=>{
+ const before=Object.getOwnPropertyDescriptors(THREE.MeshBasicMaterial.prototype),install=installMaterialPatches(THREE,patches(),{shareOpaquePrograms:true});
+ const a=new THREE.MeshBasicMaterial({opacity:.7}),b=new THREE.MeshBasicMaterial({transparent:true,opacity:.3});
+ try{
+  assert.equal(a.blending,THREE.NoBlending);assert.equal(b.blending,THREE.NormalBlending);
+  assert.equal(a.customProgramCacheKey(),b.customProgramCacheKey());
+  const s={uniforms:{},opaque:true,vertexShader:'',fragmentShader:'#include <opaque_fragment>'};a.onBeforeCompile(s);
+  assert.equal(s.opaque,false);assert.equal(s.uniforms.gfx4h_opaque.value,1);assert.ok(!s.fragmentShader.includes('// xb4c-grid'));
+  a.transparent=true;assert.equal(s.uniforms.gfx4h_opaque.value,0);assert.equal(a.blending,THREE.NormalBlending);
+ }finally{install.dispose();}
+ assert.deepEqual(Object.getOwnPropertyDescriptors(THREE.MeshBasicMaterial.prototype),before);
+ assert.equal(a.blending,THREE.NormalBlending);
+});
+
+test('XB4HFUFU compile gate prepares late material data descriptors before key lookup',async()=>{
+ const root={},camera={},target={},seen=[];let rt=null,prepared=false;
+ const renderer={getRenderTarget:()=>rt,setRenderTarget:t=>{rt=t;},compileAsync:async object=>{assert.equal(prepared,true);seen.push([object,rt]);}};
+ const gate=deferXb4Compiles(renderer,{has:n=>n==='light'});
+ gate.prepareMaterials(object=>{assert.equal(object,root);prepared=true;});gate.sceneTarget(root,target);
+ const queued=renderer.compileAsync(root,camera);await gate.release();await queued;prepared=false;await renderer.compileAsync(root,camera);
+ assert.deepEqual(seen,[[root,target],[root,target]]);assert.equal(rt,null);
 });

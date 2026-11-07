@@ -252,3 +252,10 @@ test('PERF1 hung NPC delivery does not prevent resident shadow warm-up or upload
   assert.equal(pumps, 1); assert.ok(f.calls.some(call => call.kind === 'depth'));
   t.mock.timers.tick(1500); assert.equal((await pending).reason, 'timeout');
 });
+
+test('XB4HFUFU installed class sharing warms published landmark originals without phantom fade owners',async t=>{
+ const module=await api(t);if(!module)return;const f=fixture();f.mesh.name='lmp_test_wall';f.scene.userData.gfx4hSharedWarm=true;
+ const result=await module.warmupScene({...f,frame:()=>Promise.resolve(),variants:async()=>[],render:()=>f.renderer.render(f.scene,f.camera)});
+ assert.equal(result.reason,'complete');assert.ok([...result.retained].some(m=>m!==f.mesh.material&&m.name===f.mesh.material.name));
+ assert.ok(![...result.retained].some(m=>m.name===f.mesh.material.name&&m.transparent));
+});
