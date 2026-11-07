@@ -1,0 +1,111 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import {execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+
+const root=fileURLToPath(new URL('../../',import.meta.url));
+async function implementation(name){
+  let value;try{value=await import(new URL('../../'+name,import.meta.url));}catch(error){
+    assert.fail('I1e implementation required: '+name+' ('+error.code+')');
+  }return value;
+}
+const fixture=()=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'i1e-build-test-')),repo=path.join(dir,'source');
+  fs.mkdirSync(repo);
+  const git=(...args)=>execFileSync('git',['-C',repo,...args],{encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
+  const write=(p,s)=>{const f=path.join(repo,p);fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,s);};
+  git('init','-q');git('config','user.name','I1e fixture');git('config','user.email','fixture@example.invalid');
+  const glb=Buffer.alloc(64);glb.writeUInt32LE(0x46546c67);glb.writeUInt32LE(2,4);glb.writeUInt32LE(64,8);
+  write('assets/a.glb',glb);write('assets_lite/a.glb',glb);git('add','-A');git('commit','-qm','asset fixture');
+  const pin=git('rev-parse','HEAD');git('rm','-rq','assets','assets_lite');
+  write('index.html','<!doctype html><html><body><script type="module" src="js/main.js"></script></body></html>');
+  write('js/main.js',"import './assets.js'; import './world.js'; import './vehicles.js';\n");
+  write('js/world.js',"export const urls=['assets/a.glb'];\n");write('js/vehicles.js','export const vehicles=[];\n');
+  write('js/glbparts.js','export const GLB_PART_BYTES=1000;\n');
+  write('js/assets.js',`const ASSETS_SHA = '${pin}'; const OVERSIZE=new Set([]); export const IP_REMOVED = new Set([].map((n) => 'assets/' + n + '.glb')); export const urls=[ASSETS_SHA,OVERSIZE];\n`);
+  write('content/v2/jobs.json','{"version":1}');write('assets/v2/test.svg','<svg xmlns="http://www.w3.org/2000/svg"/>');
+  write('css/v2/kit.css','body{color:#111}');write('lib/decoder.wasm',Buffer.from([0,97,115,109,1,0,0,0]));
+  const manifest={include:[{glob:'index.html'},{glob:'js/**/*.js'}]};write('tools/pages_manifest.json',JSON.stringify(manifest));
+  git('add','-A');git('commit','-qm','source fixture');
+  return {dir,repo,write,git,manifest,cleanup:()=>fs.rmSync(dir,{recursive:true,force:true})};
+};
+const overlay={version:1,include:[{glob:'content/v2/**/*.json'},{glob:'assets/v2/**/*.svg'},{glob:'css/v2/*.css'},{glob:'lib/**/*.wasm'}],required:['content/v2/jobs.json','css/v2/kit.css','lib/decoder.wasm']};
+
+test('I1e overlay adds real content, kit and wasm without changing public plan or its policy',async t=>{
+  const {planI1InternalBuild}=await implementation('tools/v2/internal_build.mjs');
+  const {planBuild}=await import('../../tools/build_pages.mjs');const f=fixture();t.after(f.cleanup);
+  const options={repo:f.repo,date:new Date(0)},before=planBuild(options);
+  const actual=planI1InternalBuild({...options,overlay});
+  assert.deepEqual(actual.errors,[]);assert.ok(actual.plan.some(e=>e.path==='content/v2/jobs.json'));
+  assert.ok(actual.plan.some(e=>e.path==='lib/decoder.wasm'&&e.kind==='bin'));
+  assert.deepEqual(planBuild(options).plan,before.plan);assert.deepEqual(planBuild(options).errors,before.errors);
+  assert.equal(before.plan.some(e=>e.path.startsWith('content/v2/')),false);
+  assert.equal(fs.readFileSync(path.join(f.repo,'tools/pages_manifest.json'),'utf8'),JSON.stringify(f.manifest));
+});
+
+test('I1e refuses missing resources, forbidden payload and provenance violations',async t=>{
+  const {planI1InternalBuild}=await implementation('tools/v2/internal_build.mjs');const f=fixture();t.after(f.cleanup);
+  assert.match(planI1InternalBuild({repo:f.repo,overlay:{...overlay,required:[...overlay.required,'content/v2/missing.json']}}).errors.join('\n'),/missing.json/);
+  f.write('content/v2/leak.json','{"source":"Street View"}');f.git('add','-A');f.git('commit','-qm','unsafe fixture');
+  assert.match(planI1InternalBuild({repo:f.repo,overlay}).errors.join('\n'),/Street View/);
+  assert.throws(()=>planI1InternalBuild({repo:f.repo,overlay:{...overlay,deny:[]}}),/overlay/);
+  assert.throws(()=>planI1InternalBuild({repo:f.repo,overlay:{...overlay,include:[{glob:'server/**'}]}}),/overlay/);
+});
+
+test('I1e only writes a fresh explicit evidence directory, preserving existing paths',async t=>{
+  const {buildI1Internal}=await implementation('tools/v2/internal_build.mjs');const f=fixture();t.after(f.cleanup);
+  const out=path.join('/work/evidence/i1e','test-build-'+process.pid);t.after(()=>{fs.rmSync(out,{recursive:true,force:true});fs.rmSync(out+'.build.json',{force:true});});
+  assert.throws(()=>buildI1Internal({repo:f.repo,overlay}),/explicit/);
+  assert.throws(()=>buildI1Internal({repo:f.repo,overlay,out:path.join(f.dir,'dist')}),/evidence/);
+  const built=buildI1Internal({repo:f.repo,overlay,out,date:new Date(0)});
+  assert.deepEqual(built.errors,[]);assert.ok(fs.readFileSync(path.join(out,'lib/decoder.wasm')).equals(Buffer.from([0,97,115,109,1,0,0,0])));
+  const index=fs.readFileSync(path.join(out,'index.html'));assert.throws(()=>buildI1Internal({repo:f.repo,overlay,out}),/fresh/);
+  assert.ok(fs.readFileSync(path.join(out,'index.html')).equals(index));
+});
+
+test('I1e loopback serve redirects only root requests without a v2 query and serves exact source bytes',async t=>{
+  const {startI1InternalServe}=await implementation('tools/v2/internal_serve.mjs');const dir=fs.mkdtempSync(path.join(os.tmpdir(),'i1e-serve-'));
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));const html=Buffer.from('<!doctype html>\r\n<body>Fixture</body>\n');fs.writeFileSync(path.join(dir,'index.html'),html);
+  const server=await startI1InternalServe({root:dir,port:0});t.after(()=>server.close());assert.equal(server.host,'127.0.0.1');
+  const redirect=await fetch(server.url+'/?quality=lite',{redirect:'manual'});assert.equal(redirect.status,302);assert.equal(redirect.headers.get('location'),'/?quality=lite&v2=1');
+  for(const suffix of ['/?v2=0','/index.html?v2=0','/index.html?v2=1','/index.html']){
+    const r=await fetch(server.url+suffix,{redirect:'manual'});assert.equal(r.status,200,suffix);assert.ok(Buffer.from(await r.arrayBuffer()).equals(html));
+  }
+  assert.equal((await fetch(server.url+'/missing.js')).status,404);
+  assert.equal((await fetch(server.url+'/',{method:'POST'})).status,405);
+  await assert.rejects(startI1InternalServe({root:dir,host:'0.0.0.0'}),/loopback/);
+});
+
+test('I1e smoke reports absent internal build before launching Chromium',async t=>{
+  const {runI1Smoke}=await implementation('tools/qa/i1_boot_smoke.mjs');const out=fs.mkdtempSync('/work/evidence/i1e/smoke-input-test-');t.after(()=>fs.rmSync(out,{recursive:true,force:true}));
+  const result=await runI1Smoke({base:root,internal:path.join(out,'absent'),out,i1Files:'/work/attach/I1e-in/I1_FILES.txt'});
+  assert.equal(result.pass,false);assert.equal(result.chromiumLaunches,0);assert.match(result.fatal,/internal.*build/i);
+  assert.ok(fs.existsSync(path.join(out,'summary.json')));
+});
+
+test('I1e smoke refuses tampered artifact and pending host provenance without browser effects',async t=>{
+  const {runI1Smoke}=await implementation('tools/qa/i1_boot_smoke.mjs');
+  const {createHash}=await import('node:crypto');
+  const out=fs.mkdtempSync('/work/evidence/i1e/smoke-integrity-test-');t.after(()=>fs.rmSync(out,{recursive:true,force:true}));
+  const internal=path.join(out,'internal');fs.mkdirSync(internal);const bytes=Buffer.from('<html>test</html>');fs.writeFileSync(path.join(internal,'index.html'),bytes);
+  fs.writeFileSync(internal+'.build.json',JSON.stringify({internalOnly:true,files:[{path:'index.html',bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')}]}));
+  const opts={base:root,internal,out:path.join(out,'pending'),i1Files:'/work/attach/I1e-in/I1_FILES.txt'};
+  const pending=await runI1Smoke(opts);assert.equal(pending.artifact.ok,true);assert.equal(pending.chromiumLaunches,0);assert.equal(pending.pass,false);assert.match(pending.fatal,/provenance/);
+  fs.writeFileSync(path.join(internal,'index.html'),'<html>changed</html>');
+  const changed=await runI1Smoke({...opts,out:path.join(out,'changed')});assert.equal(changed.pass,false);assert.equal(changed.chromiumLaunches,0);assert.match(changed.fatal,/hash mismatch/);
+  assert.deepEqual(changed.artifact.hashMismatches,['index.html']);
+});
+
+test('I1e smoke timeout cleans a real detached grandchild before returning',{timeout:20000},async t=>{
+  const {runI1SmokeChild}=await implementation('tools/qa/i1_boot_smoke.mjs');
+  const out=fs.mkdtempSync('/work/evidence/i1e/smoke-child-test-');t.after(()=>fs.rmSync(out,{recursive:true,force:true}));
+  const pidFile=path.join(out,'child.pid'),log=path.join(out,'child.log');
+  const source="const {spawn}=require('node:child_process');const fs=require('node:fs');const c=spawn(process.execPath,['-e','setInterval(()=>{},1000)'],{detached:true,stdio:'ignore'});fs.writeFileSync(process.argv[1],String(c.pid));setInterval(()=>{},1000);";
+  await assert.rejects(runI1SmokeChild(process.execPath,['-e',source,pidFile],{log,timeoutMs:1500}),/child_stopped/);
+  const pid=Number(fs.readFileSync(pidFile,'utf8')),stat=()=>{try{return fs.readFileSync('/proc/'+pid+'/stat','utf8').split(') ')[1][0];}catch{return null;}};
+  assert.ok(stat()===null||stat()==='Z','detached child must no longer run');
+  const lifecycle=JSON.parse(fs.readFileSync(log+'.lifecycle.json'));assert.deepEqual(lifecycle.remaining,[]);assert.equal(lifecycle.stopped,true);
+});
