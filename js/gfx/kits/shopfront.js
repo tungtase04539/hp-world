@@ -13,7 +13,9 @@ export function makeSlotVars(W,H,family,options={}){
  const pier=options.pier??fam.pier[1],Wo=W-2*pier,Ho=Math.min(H-.45,H*.86,fam===SLOT.families.highrise?3.4:99),r=options.r??fam.r[1],hs=options.hs??fam.hs[1],bp=options.bp??fam.bp[1],sideW=options.sideW??3;
  const mount=options.mount||(H-Ho-.3>=.6?'lintel':'storey1');let sy0,sy1;
  if(mount==='lintel'||mount==='painted'){sy0=Ho+.32;sy1=Math.max(sy0+.5,H-.05);}else if(mount==='roofEdge'){sy0=H+.05;sy1=sy0+Math.min(.9,Math.max(.6,.25*W));}else if(mount==='gate'){sy0=2;sy1=2.5;}else{sy0=H+.15;sy1=sy0+Math.min(1.6,Math.max(.9,.35*W));}
- return {W,H,pier,Wo,Ho,r,hs,bp,sideW,sy0,sy1,sn:mount==='storey1'?bp+.03:0,sw:Math.min(W-.3,6),side:1,shutterToo:0,subLine:sy0-Ho-.3>=.6?1:0,mount,i:0,n:1};
+ const sn=Math.max(options.signClearance||0,mount==='storey1'?bp+.03:0);
+ return {W,H,pier,Wo,Ho,r,hs,bp,sideW,sy0,sy1,sn,sw:Math.min(W-.3,6),side:1,
+  shutterToo:0,subLine:sy0-Ho-.3>=.6?1:0,mount,i:0,n:1};
 }
 function weighted(weights,seed){const entries=Object.entries(weights),total=entries.reduce((s,[,w])=>s+w,0);if(!(total>0))throw Error('D3-K: empty weighted choice');let r=(hash32(seed)/4294967296)*total;for(const [key,w]of entries)if((r-=w)<0)return key;return entries.at(-1)[0];}
 export function chooseFront(buildingId,bay,family,previous=[]){

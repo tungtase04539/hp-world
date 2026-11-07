@@ -13,6 +13,12 @@ const enabled=(r,p)=>!(r.renderClass==='decal'&&(p==='T0'||p==='T1'&&(r.kind==='
 const flatRows={glass:{uid:'flat:glass',renderClass:'glass',tok:'open.glass_window',noTex:true,tint:true},metal:{uid:'flat:metal',renderClass:'metal',tok:'metal.stainless',noTex:true,tint:true}};
 const placementCache=new WeakMap();
 const shopEmission=p=>p.plugin&&(p.emitNight==='backlit'||p.emitNight==='$bladeLit'&&p.shopBladeLit||p.mod==='sign_band'&&p.shape==='plane'&&p.shopFloods);
+// Unpublished railing/door atlases otherwise use the almost-black glass token.
+// Reuse their existing faces as unlit interior previews; authored art is opt-in.
+const interiorPreview=(p,family)=>p.shape==='plane'&&(
+ /balcony|balconette|loggia/.test(p.module||'')&&['cut','glass'].includes(p.material?.row?.renderClass)||
+ family==='port_warehouse'&&p.matRef==='$cladMat'&&p.material?.row?.renderClass==='roof'||
+ p.matRef==='f6.trim.doors');
 function planner({profile,catalog,residency=RESIDENCY,capacities,caps={}}){
  const set=residency?.profiles?.[profile]?.[(caps.astc||caps.etc2)?'phone':'desktop'],skip=set?.extraMipSkip??0,rows=catalog.materials.concat(catalog.decals).filter(r=>enabled(r,profile)),pairs=new Map(),uids=new Map();
  function capacity(key){if(Number.isInteger(capacities))return capacities;if(capacities?.[key]!=null)return capacities[key]?.capacity??capacities[key];return set?.pools?.find(p=>p.key===key)?.capacity??(residency?0:1);}
@@ -84,7 +90,24 @@ export function buildBuildingChunks(input,{profile,catalog,budget={}}){
  if(!Number.isInteger(fadeIndex)||fadeIndex<1||fadeIndex>=4194304)throw Error('Kit fadeIndex must be in [1,4194303] (core index + 1)');
  const encoded=4*fadeIndex,offset=[(hash32(rec.id+':uv-u')&65535)/65536,(hash32(rec.id+':uv-v')&65535)/65536];
  const mainFaces=a.faces.map(f=>({...f,shell:true})),emits=[],covers=[],windowTokens=budget.windowTokens!==false||profile==='T1',openingKeys=new Set(windowTokens?a.emit.filter(p=>p.openingKey).map(p=>p.openingKey):[]);let shellTris=0,moduleTris=0;
- for(const part of a.parts){if(openingKeys.has(part.key)&&part.shape==='plane')continue;const fs=primitiveFaces(part);if(!budget.countOnly&&/balcony|slab|canopy|awn/.test((part.module||'')+' '+(part.mod||'')))for(const f of fs){const n=normalOf(f);if(Math.abs(n[1])>KIT_RENDER.shelterNormalMin)covers.push({vertices:f.vertices,n,d:dot(n,f.vertices[0])});}if(part.night||part.material?.emit||part.material?.row?.renderClass==='emit'||shopEmission(part))emits.push(...fs.map(f=>({...f,part,kind:'emit'})));else mainFaces.push(...fs);}
+ for(const source of a.parts){
+  if(openingKeys.has(source.key)&&source.shape==='plane')continue;
+  const authoredWarehouse=raw.family==='port_warehouse'&&budget.tokenFallbacks===false;
+  const preview=windowTokens&&!authoredWarehouse&&interiorPreview(source,raw.family);
+  const part=preview?{...source,colourRef:null,window:{
+   ...windowSpec(rec.id,source.floor||0,source.bay||0,{family:raw.family}),occupancy:0,
+  }}:source;
+  const fs=primitiveFaces(part);
+  if(!budget.countOnly&&/balcony|slab|canopy|awn/.test((part.module||'')+' '+(part.mod||'')))
+   for(const f of fs){const n=normalOf(f);if(Math.abs(n[1])>KIT_RENDER.shelterNormalMin)
+    covers.push({vertices:f.vertices,n,d:dot(n,f.vertices[0])});}
+  // Preview faces must own their coplanar shell region before changing material.
+  // Otherwise an opaque warehouse wall wins the depth tie over its grey bay.
+  if(preview)mainFaces.push(...fs.map(f=>({...f,part,kind:'emit'})));
+  else if(part.night||part.material?.emit||part.material?.row?.renderClass==='emit'||shopEmission(part))
+   emits.push(...fs.map(f=>({...f,part,kind:'emit'})));
+  else mainFaces.push(...fs);
+ }
  // A whole wall/module face is sheltered when its centroid lies under the authored cover
  // and no more than one ground-storey height below it. Covers use their actual rotated polygon.
  if(!budget.countOnly)for(const f of mainFaces){f.shelter=0;if(f.role==='roof')continue;const c=f.vertices[0].map((_,i)=>f.vertices.reduce((s,v)=>s+v[i],0)/f.vertices.length);
@@ -109,7 +132,13 @@ export function buildBuildingChunks(input,{profile,catalog,budget={}}){
  function append(f,isEmit){
   const part=f.part,source=part?.plugin?shopfrontData:raw,params={...p,...part?.vars};let resolved=part?.material;
   if(!isEmit&&!resolved)resolved=resolveMaterial(f,source,params,catalog);
-  const fallback=!isEmit&&raw.family==='f12_roadside'&&budget.tokenFallbacks!==false&&KIT_RENDER.materialTokenFallbacks[f.matRef];
+  const warehousePanel=raw.family==='port_warehouse'&&part?.matRef==='$cladMat'&&
+   resolved?.row?.renderClass==='roof';
+  const fallback=!isEmit&&budget.tokenFallbacks!==false&&(
+   warehousePanel?KIT_RENDER.warehousePanelToken:
+   raw.family==='port_warehouse'&&part?.matRef==='f6.container'?
+    {...KIT_RENDER.warehousePanelToken,paint:part.colourRef||KIT_RENDER.interiorDark}:
+   raw.family==='f12_roadside'&&KIT_RENDER.materialTokenFallbacks[f.matRef]);
   if(fallback)resolved={...resolved,uid:fallback.uid,row:catalog.materials.find(r=>r.uid===fallback.uid),reason:'token preview '+f.matRef+' ('+resolved.uid+') -> painted mid-tone '+fallback.uid};
   const row=isEmit?flatRows.glass:resolved.row,uid=isEmit?'emit':resolved.uid;if(!isEmit)materialChoices.set(uid,{uid,reason:resolved.reason});
   const placement=isEmit?{poolKey:'emit',kind:'emit'}:materialPlacement(uid,placements),key=placement.poolKey+'/'+placement.kind;
@@ -128,11 +157,13 @@ export function buildBuildingChunks(input,{profile,catalog,budget={}}){
    glow[1]=interior?KIT_RENDER.shopLuxGain[part.shopLux||1]:part.mod==='sign_band'?KIT_RENDER.shopFrontLitGain:KIT_RENDER.shopSignGain;
    if(secure&&interior)glow=[2,KIT_RENDER.shopSecurityGain,1,0];
    if(part.frontState==='closed'&&!interior&&part.shopSignNight&&/sign|led/.test(part.mod||''))glow=[2,KIT_RENDER.shopSignGain,1,0];
+   if(part.matRef==='sign')glow[3]=2; // Keep the blank scheme face in daylight and when closed.
   }
   if(part?.secondary)glow[0]=-1; // Scheduled fixtures have no window curtain attenuation.
   const fx=[win.animation==='blink'&&profile!=='T1'?2:win.animation==='candle'?4:0,KIT_RENDER.nightTVHz,Math.max(...(part?.size||[1])),(hash32(rec.id+':'+part?.key+':fx')&65535)/65536];
   if(raw.family==='f10_suburban')fx[1]=KIT_RENDER.suburbanTVHz[0]+(KIT_RENDER.suburbanTVHz[1]-KIT_RENDER.suburbanTVHz[0])*(hash32(rec.id+':tv:'+part?.key)/4294967296);
   if(win.animation==='blink')fx[1]=KIT_RENDER.obstacleHz;
+  if(win.animation==='leak')fx[0]=6;
   if(part?.mod==='sign_band'&&shopEmission(part))fx[0]=5;
   if(part?.plugin&&part.mod==='led_outline'&&['T3','T2','T2M'].includes(profile))fx[0]=3;
   for(let i=0;i<f.vertices.length;i++){
@@ -145,7 +176,7 @@ export function buildBuildingChunks(input,{profile,catalog,budget={}}){
   let triangles;try{triangles=triangulate(P);}catch(error){error.message+=' '+rec.id+' '+f.key+' '+JSON.stringify(P);throw error;}
   for(const t of triangles){const A=f.vertices[t[0]],B=f.vertices[t[1]],C=f.vertices[t[2]];if(Math.hypot(...cross(sub(B,A),sub(C,A)))<1e-8)continue;const triangle=t.map(i=>start+i);if(dot(cross(sub(B,A),sub(C,A)),n)<0)[triangle[1],triangle[2]]=[triangle[2],triangle[1]];pg.triangles.push(b.index.length/3);b.index.push(...triangle);if(f.shell)shellTris++;else moduleTris++;}
  }
- for(const f of clean.faces)append(f,false);for(const f of emits)append(f,true);
+ for(const f of clean.faces)append(f,f.kind==='emit');for(const f of emits)append(f,true);
  const all=[...groups.values()].map(finish),chunks=all.filter(c=>c.kind!=='emit'),emit=all.find(c=>c.kind==='emit')||finish(buffer('emit','emit'));
  return {id:a.id,chunks,emit,lightGrid:a.lightGrid||[],tris:all.reduce((s,c)=>s+c.tris,0),shellTris,moduleTris,capTris:a.capScope==='modules'?moduleTris:shellTris+moduleTris,capScope:a.capScope||'building',partsByTier:a.partsByTier,cap:a.cap,bytes:all.reduce((s,c)=>s+c.bytes,0),coplanarRemoved:clean.removed,missingAtlasCells:[...missingAtlasCells].sort(),materialChoices:[...materialChoices.values()],decisions:a.decisions};
 }

@@ -24,7 +24,10 @@ export const KIT_RENDER=Object.freeze({
  capReferenceFrontageM:40, // provisional (XB2a): F789 frontage scaling reference until DESIGN supplies a separate reference span per family.
  roofSegments:{T3:[14,6],T2:[14,6],T2M:[10,4],T1:[7,3]}, // provisional (XB2a): subdivision reduction of js/lm/kit.js vnRoof's authored 14x6 reference.
  emitInset:.05, // XD2-f123 §6.
- interiorDark:'#7B7C7D', // XB2aFU: linear albedo luminance .201; existing opening card doubles as a dim, lit back plane.
+ interiorDark:'#808182', // XB2aFUFU: neutral linear albedo .219; small headroom above the .03 decoded PNG floor.
+ warehousePanelToken:{uid:'XD2-F10-12/f10_wall_render_raw',paint:'#7B7C7D'},
+ // XB2aFUFU: an untextured corrugated-metal wall reflects black in the token
+ // sheet. A dielectric preview retains the interior tone until art ingestion.
  materialTokenFallbacks:{
   'f12.container':{uid:'XD2-F10-12/f10_wall_render_raw',paint:'#82999C'},
   'f12.hoarding':{uid:'XD2-F10-12/f10_wall_render_raw',paint:'#7B927D'},
@@ -36,6 +39,9 @@ export const KIT_RENDER=Object.freeze({
  nightChurn:.15, // XD2-f123 §6: fraction re-sampled, not fraction of boolean states flipped.
  nightCurtain:[.4,1],nightTV:.02, // XD2-f123 §6.
  nightColours:{warm:'#FFD9A0',cool:'#E8F4FF',tv:'#BFE6FF'}, // XD2-f123 §6.
+ nightTemperatures:{warm2700:'#FFD1A3',cool5000:'#F3F5FF',cool6000:'#F1F6FF',
+  office4000:'#FFF1DB',altar:'#FF3020'}, // XB2aFUFU: token approximations for XD2-f456 §3/4; not measured lamp spectra.
+ groundNight:{openGain:.8,leakGain:.15,bulbShare:.25,slitWidth:.08}, // f123 night.groundShop; leakage gain/slot width provisional token previews.
  nightTVHz:.3, // XD2-f123 night.common.
  nightBands:{
   house:[[0,5,.08],[5,6,.25],[18,19,.45],[19,22,.7],[22,24,.4]],

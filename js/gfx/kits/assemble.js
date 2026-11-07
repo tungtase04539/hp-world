@@ -214,9 +214,54 @@ export function assembleBuilding({rec,kitRaw,kitNorm,params,lay,profile='T3',cat
  }
  const frames=edgeFrames(rec,lay),thickness=params.wallThickness||kitRaw.modules?.wall_panel?.size?.[2]||kitRaw.modules?.bay_wall?.size?.[2]||KIT_RENDER.wallThickness,inner=insetRing(rec.footprint,frames,thickness),parts=[],faces=[],walls=[],emit=[],decisions=[...norm.invalidFields],dropped=[],used=[],openings=lay.edges.map(()=>[]);
  const heights=[lay.storeys.ground,...lay.storeys.upper],floorStarts=[];let y=0;for(const H of heights){floorStarts.push(y);y+=H;}
- const contextBase={...params,id:rec.id,W:params.bayW||KIT_RENDER.moduleDefaults.bay,H:lay.storeys.ground,D:params.balconyDepth||params['balcony.depth']||KIT_RENDER.moduleDefaults.depth,L:params.bayL||KIT_RENDER.moduleDefaults.length,E:lay.eave,eaveHeight:lay.eave,eaveH:lay.eave,eave:lay.eave,wallThickness:thickness,bayWidth:params.bayWidth||params.bayW||KIT_RENDER.moduleDefaults.bay,frontage:rec.frontage||lay.edges[rec.frontEdge||0].length,ch:params.canopyH||KIT_RENDER.moduleDefaults.canopyH,colH:params['hall.colH']||lay.storeys.ground,colR:params.colR||KIT_RENDER.moduleDefaults.columnR,span:params.span||rec.width||KIT_RENDER.moduleDefaults.span,depth:params.depth||rec.width||KIT_RENDER.moduleDefaults.span,bayW:params.bayW||KIT_RENDER.moduleDefaults.bay,bayL:params.bayL||KIT_RENDER.moduleDefaults.length,rise:params.rise||KIT_RENDER.moduleDefaults.rise,rafterL:params.span||rec.width||KIT_RENDER.moduleDefaults.span,monitorW:params.monitorW||KIT_RENDER.moduleDefaults.monitorW,plinthH:params.plinthH||params.plinth||0,hood:!!params.hood,parapet_solid:params.parapetType==='solid',parapet_rail:params.parapetType==='rail_orig',parapet_breeze:params.parapetType==='breeze',encl_not_glass:params.enclMat!=='glass_alu',cage_ton_flat:params.cageRoof==='ton_flat',cage_ton_slope:params.cageRoof==='ton_slope',gfExtMat:'f4.patchwork',mullionMat:'f5.metal',frameMat:params.wallMat||'f5.render',spandrelMat:stream(rec.id,'spandrel')<KIT_RENDER.spandrelACPShare?'f5.acp':'f5.granite',brick_door:!!params.brick_door,brick_window:!!params.brick_window,door_roller:/roller/.test(params.doorType||''),skylight_ridge_band:params.skylights==='ridge_band',aptDoorCell:params.aptDoorCell??1,aptWinCell:params.aptWinCell??0,acCell:params.acCell??3,railCell:params.railCell??(params.balcony==='glass'?1:params.balcony==='perforated'?2:3),winW:params.winW||KIT_RENDER.moduleDefaults.windowW,glassMat:params.glassMat||'f5.glass_neutral',flatRepaint:!!params.flatRepaint,stair_breeze:true,vent_wall_louvre:params.vents==='wall_louvre',vent_turbines:params.vents==='turbines'};
+ const frontIndex=rec.frontEdge??0,frontBays=lay.edges[frontIndex].bays;
+ let pavilion=null;
+ if(family==='civic'&&params.style==='fr'&&params.pavilion&&frontBays.length){
+  const count=Math.min(frontBays.length,params['pavilion.bays']||1);
+  const start=Math.floor((frontBays.length-count)/2),end=start+count;
+  const x0=frontBays.slice(0,start).reduce((s,b)=>s+b.w,0);
+  const x1=x0+frontBays.slice(start,end).reduce((s,b)=>s+b.w,0);
+  pavilion={start,end,x0,x1,projection:params['pavilion.proj']||.6,
+   extraH:params['pavilion.extraH']||.8,top:params['pavilion.top']||'pediment'};
+  // A projection adds a small shell as well as ornament. Reserve against the
+  // existing cap before moving windows; never leave a half-built pavilion.
+  const plain=assembleBuilding({rec,kitRaw,kitNorm:norm,params:{...params,pavilion:false},
+   lay,profile,catalog,neighbours,hour,state});
+  const reserve=64+count*heights.length*20;
+  if(plain.capTris+reserve>plain.cap){
+   pavilion=null;decisions.push('Civic pavilion omitted: existing kit cap has insufficient headroom');
+  }
+ }
+ const contextBase={...params,id:rec.id,W:params.bayW||KIT_RENDER.moduleDefaults.bay ,
+  H:lay.storeys.ground,
+  D:params.balconyDepth||params['balcony.depth']||KIT_RENDER.moduleDefaults.depth,
+  L:params.bayL||KIT_RENDER.moduleDefaults.length,
+  E:lay.eave,eaveHeight:lay.eave,eaveH:lay.eave,eave:lay.eave,
+  wallThickness:thickness,bayWidth:params.bayWidth||params.bayW||KIT_RENDER.moduleDefaults.bay,
+  frontage:rec.frontage||lay.edges[rec.frontEdge||0].length,
+  ch:params.canopyH||KIT_RENDER.moduleDefaults.canopyH,
+  colH:params['hall.colH']||lay.storeys.ground,colR:params.colR||KIT_RENDER.moduleDefaults.columnR,
+  span:params.span||rec.width||KIT_RENDER.moduleDefaults.span,depth:params.depth||rec.width||KIT_RENDER.moduleDefaults.span,
+  bayW:params.bayW||KIT_RENDER.moduleDefaults.bay,bayL:params.bayL||KIT_RENDER.moduleDefaults.length,
+  rise:params.rise||KIT_RENDER.moduleDefaults.rise,rafterL:params.span||rec.width||KIT_RENDER.moduleDefaults.span,
+  monitorW:params.monitorW||KIT_RENDER.moduleDefaults.monitorW,
+  plinthH:params.plinthH||params.plinth||0,
+  hood:!!params.hood,
+  parapet_solid:params.parapetType==='solid',parapet_rail:params.parapetType==='rail_orig',parapet_breeze:params.parapetType==='breeze',
+  encl_not_glass:params.enclMat!=='glass_alu',cage_ton_flat:params.cageRoof==='ton_flat',cage_ton_slope:params.cageRoof==='ton_slope',
+  gfExtMat:'f4.patchwork',mullionMat:'f5.metal',frameMat:params.wallMat||'f5.render',
+  spandrelMat:stream(rec.id,'spandrel')<KIT_RENDER.spandrelACPShare?'f5.acp':'f5.granite',
+  brick_door:!!params.brick_door,brick_window:!!params.brick_window,door_roller:/roller/.test(params.doorType||''),
+  skylight_ridge_band:params.skylights==='ridge_band',
+  aptDoorCell:params.aptDoorCell??1,aptWinCell:params.aptWinCell??0,
+  acCell:params.acCell??3,railCell:params.railCell??(params.balcony==='glass'?1:params.balcony==='perforated'?2:3),
+  winW:params.winW||KIT_RENDER.moduleDefaults.windowW,glassMat:params.glassMat||'f5.glass_neutral',
+  flatRepaint:!!params.flatRepaint,stair_breeze:true,
+  vent_wall_louvre:params.vents==='wall_louvre',vent_turbines:params.vents==='turbines'};
  function emitFor(part,floor,bay,glass){
-  if(profile==='T0')return;const rules={...NIGHT_RULES[nightRuleIndex({family,...params})],family,...params},normal=part.frame?.out||[0,0,1];emit.push({...part,key:part.key+':emit',openingKey:part.key,tokenCentre:[...part.centre],shape:'plane',size:glass||part.size.slice(0,2),centre:add(part.centre,mul(normal,-KIT_RENDER.emitInset)),matRef:'emit',mode:3,window:windowSpec(rec.id,floor+(rec._floorOffset||0),bay,{...rules,floors:rec._totalFloors||rec.floors,plugin:part.plugin,state,unit:part.module==='STAIR'?'stair':family==='temple'?'hall':undefined}),hour});
+  if(profile==='T0')return;const rules={family,...params},normal=part.frame?.out||[0,0,1];emit.push({...part,key:part.key+':emit',openingKey:part.key,tokenCentre:[...part.centre],shape:'plane',size:glass||part.size.slice(0,2),centre:add(part.centre,mul(normal,-KIT_RENDER.emitInset)),matRef:'emit',mode:3,window:windowSpec(rec.id,floor+(rec._floorOffset||0),bay,{...rules,floors:rec._totalFloors||rec.floors,plugin:part.plugin,state,unit:family==='tube_old'&&floor===0&&!part.plugin?
+    /open/.test(params.front||'')||state==='open'?'groundOpen':'groundLeak':
+    part.module==='STAIR'?'stair':family==='temple'?'hall':undefined}),hour});
  }
  function place(id,edgeIndex,x0,y0,W,H,options={}){
   const m=norm.modules[id];if(!m)return [];const frame=frames[edgeIndex],ctx={...contextBase,W,H,bayWidth:W,frontage:W,...options.vars,...(KIT_RENDER.positionRepairs[family]?{_partPurpose:edgeIndex+':'+options.floor+':'+options.bay}:{})},local=expandModule(norm,id,ctx,profile,state),result=[];used.push(m.source);
@@ -237,7 +282,10 @@ export function assembleBuilding({rec,kitRaw,kitNorm,params,lay,profile='T3',cat
    if(part.source.opt&&params[part.source.opt]===false)continue;
    // The shell owns reveal quads, preventing the authored reveal and the wall reveal sharing a plane.
    if(part.shape==='plane'&&/wall/.test(part.matRef)&&part.centre[2]<0&&(Math.abs(part.rot[0])===90||Math.abs(part.rot[1])===90))continue;
-   const localCentre=add(part.centre,[x0,y0,options.n||0]);if(profile==='T1'&&options.opening&&part.shape==='plane')localCentre[2]=0;
+   const projection=pavilion&&edgeIndex===frontIndex&&
+    options.bay>=pavilion.start&&options.bay<pavilion.end?pavilion.projection:0;
+   const localCentre=add(part.centre,[x0,y0,options.n||projection]);
+   if(profile==='T1'&&options.opening&&part.shape==='plane')localCentre[2]=projection;
    const out={...part,key:edgeIndex+':'+options.floor+':'+options.bay+':'+id+':'+part.key,centre:transform(frame,localCentre),frame,segments:KIT_RENDER.cylinderSegments[profile],role:lay.edges[edgeIndex].role,mode:options.opening?3:undefined,priority:options.opening?0:options.priority??2,module:id,floor:options.floor,bay:options.bay};
    // These jamb/sill backs lie inside the opaque wall, outside the opening.
    // Keeping them creates needless coplanar fragments between adjoining trims.
@@ -248,13 +296,29 @@ export function assembleBuilding({rec,kitRaw,kitNorm,params,lay,profile='T3',cat
   if(options.opening){
    const cells=result.filter(p=>p.shape==='plane'&&Math.abs(p.rot[1])<1&&Math.abs(p.rot[0])<1&&!/railing|rail|cage|wall|steel/.test(String(p.matRef))||p.matRef==='glass');
    const chosen=cells[0];if(chosen){const local=partLocalCentre(chosen,frame),w=chosen.size[0],h=chosen.size[1],x1=Math.max(0,local[0]-w/2),x2=Math.min(lay.edges[edgeIndex].length,local[0]+w/2),yy0=Math.max(floorStarts[options.floor],local[1]-h/2),yy1=Math.min(floorStarts[options.floor]+H,local[1]+h/2);
-    if(x2>x1+EPS&&yy1>yy0+EPS){openings[edgeIndex].push({x0:x1,x1:x2,y0:yy0,y1:yy1,inset:profile==='T1'?0:Math.max(thickness,-local[2]),module:id});chosen.size=[x2-x1,yy1-yy0];chosen.centre=transform(frame,[(x1+x2)/2,(yy0+yy1)/2,profile==='T1'?0:local[2]]);emitFor(chosen,options.floor,options.bay,[x2-x1,yy1-yy0]);}
+    const projection=pavilion&&edgeIndex===frontIndex&&
+     options.bay>=pavilion.start&&options.bay<pavilion.end?pavilion.projection:0;
+    if(x2>x1+EPS&&yy1>yy0+EPS){
+     openings[edgeIndex].push({x0:x1,x1:x2,y0:yy0,y1:yy1,
+      inset:profile==='T1'?0:Math.max(thickness,projection-local[2]),module:id});
+     chosen.size=[x2-x1,yy1-yy0];
+     chosen.centre=transform(frame,[(x1+x2)/2,(yy0+yy1)/2,profile==='T1'?projection:local[2]]);
+     emitFor(chosen,options.floor,options.bay,[x2-x1,yy1-yy0]);
+    }
    }
   }
   return result;
  }
  function partLocalCentre(p,frame){const d=sub(p.centre,frame.origin);return [dot(d,frame.u),d[1],dot(d,frame.out)];}
  const slots=shopfrontSlots(rec,lay),lightGrid=[],previous=[],sfFamily=slotFamily(family);
+ // French balconies overlap the lintel band. The sign face belongs outside the
+ // railing, using the authored balcony depth rather than a new guessed offset.
+ if(family==='fr_shop'&&params.balcony!=='none'){
+  const id=params.balcony==='continuous'?'balcony_continuous':
+   params.balcony==='balconette'?'balconette':'balcony_bay';
+  const depth=norm.modules[id]?.source.size?.[2]||0;
+  for(const slot of slots)slot.vars.signClearance=depth+KIT_RENDER.secondaryInset;
+ }
  for(const slot of slots){if(!sfFamily)continue;const chosen=chooseFront(rec.id,slot.index,sfFamily,previous);previous.push(chosen);const a=assembleFront(slot.vars,chosen.plugin,{profile,state,pick:chosen.pick,family:sfFamily}),frame={...slot.frame,origin:[slot.frame.origin[0],rec.groundHeight??0,slot.frame.origin[2]]},edge=slot.edge,ef=frames[edge],centre=dot(sub(frame.origin,ef.origin),ef.u);
   Object.assign(slot,{plugin:chosen.plugin,pick:chosen.pick,signature:chosen.signature});
   lightGrid.push(...shopLightGrid({...slot,vars:a.vars},chosen.plugin,{profile,state,hour,pick:a.pick,signNight:stream(rec.id,'shop-sign-night:'+slot.index)<shopfrontData.plugins[chosen.plugin].signNight}).map(light=>({...light,slot:slot.index})));
@@ -325,6 +389,34 @@ export function assembleBuilding({rec,kitRaw,kitNorm,params,lay,profile='T3',cat
   for(const i of [0,1])place('stone_lantern',frontEdge,frontLength*(i?1-KIT_RENDER.compound.sideFraction:KIT_RENDER.compound.sideFraction),0,1,1,{floor:0,bay:'lantern:'+i,n});
   if(params.gate){const id=params.gate==='tamquan'?'gate_tamquan':'gate_pillars';place(id,frontEdge,Math.max(0,(frontLength-KIT_RENDER.compound.gateWidth)/2),0,frontLength,lay.storeys.ground,{floor:0,bay:'gate',n:yard});}
  }
+ if(pavilion){
+  const p=pavilion,f=frames[frontIndex],w=p.x1-p.x0,h=lay.eave;
+  const polygon=[[p.x0,p.projection],[p.x1,p.projection],[p.x1,0],[p.x0,0]].map(([u,n])=>{
+   const v=transform(f,[u,0,n]);return [v[0],v[2]];
+  });
+  const pr={...rec,footprint:polygon},pl={...lay,edges:polygon.map((a,i)=>({edge:i,
+   role:i===0?'front':'side',length:Math.hypot(...sub(polygon[(i+1)%4],a)),bays:[]}))};
+  const pf=edgeFrames(pr,pl),innerP=insetRing(polygon,pf,Math.min(thickness,p.projection/3));
+  const holes=openings[frontIndex].filter(o=>o.x0>=p.x0-EPS&&o.x1<=p.x1+EPS)
+   .map(o=>({...o,x0:o.x0-p.x0,x1:o.x1-p.x0}));
+  for(const i of [0,1,3])faces.push(...wallGeometry(pr,pl,pf,innerP,i,0,h,
+   i===0?holes:[],thickness).faces);
+  const at=(u,y,n)=>transform(f,[u,y,n]),top=h+p.extraH;
+  if(p.top==='attic_balustrade'){
+   for(let u=p.x0;u<p.x1-EPS;u++)place('balustrade_fr',frontIndex,u,h,
+    Math.min(1,p.x1-u),1,{floor:heights.length,bay:'pavilion',n:p.projection});
+  }else{
+   const mid=(p.x0+p.x1)/2,A=at(p.x0,h,p.projection),B=at(p.x1,h,p.projection),
+    C=at(mid,top,p.projection),a=at(p.x0,h,0),b=at(p.x1,h,0),c=at(mid,top,0);
+   faces.push(face([A,B,C],f.out,{role:'front',key:'pavilion:pediment'}),
+    face([a,c,b],mul(f.out,-1),{role:'side',key:'pavilion:back'}),
+    face([A,C,c,a],UP,{role:'roof',key:'pavilion:slope:0'}),
+    face([C,B,b,c],UP,{role:'roof',key:'pavilion:slope:1'}));
+   if(p.top==='segmental')decisions.push('Civic segmental pavilion: triangular token silhouette; curved crown remains open');
+  }
+  decisions.push('Civic central pavilion: projected window bays, cut walls and raised crown; corner pavilions remain open');
+ }
+ placeDressing({rec,lay,params,norm,frames,profile,state,parts,decisions});
  for(const edge of lay.edges){const neighbour=neighbours[edge.edge]??rec.partyEaves?.[edge.edge]??0,cover=typeof neighbour==='number'?neighbour:neighbour?.eave??0;
   for(let floor=0;floor<heights.length;floor++){const bottom=Math.max(floorStarts[floor],edge.role==='party'?cover:0),top=floorStarts[floor]+heights[floor];if(top<=bottom+EPS)continue;const g=wallGeometry(rec,lay,frames,inner,edge.edge,bottom,top,openings[edge.edge],thickness);walls.push(g.wall);faces.push(...g.faces);}
   if(lay.storeys.parapet>0&&canonicalRoof(lay.roof.form)==='flat'){const bottom=Math.max(lay.eave,edge.role==='party'?cover:0),top=lay.eave+lay.storeys.parapet;if(top>bottom+EPS){const g=wallGeometry(rec,lay,frames,inner,edge.edge,bottom,top,[],thickness);walls.push(g.wall);faces.push(...g.faces);}}
@@ -340,8 +432,13 @@ export function assembleBuilding({rec,kitRaw,kitNorm,params,lay,profile='T3',cat
   const peak=roof.surfaces.flatMap(f=>f.vertices).reduce((a,b)=>b[1]>a[1]?b:a),r=KIT_RENDER.compound.ridgeSize;
   parts.push({key:'roof-ornament:'+params['ridge.ornament'],shape:'cyl',centre:[peak[0],peak[1]+r,peak[2]],size:[r,r,r*2],rot:[0,0,0],matRef:'x.matte',role:'roof',priority:2,tierMin:'T1',segments:KIT_RENDER.cylinderSegments[profile],module:'ridge-ornament'});
  }
- function secondary(unit,at,index=0,{size,colourRef,frame=frontFrame,...rules}={}){
-  emit.push({key:'light:'+unit+':'+index,shape:'plane',centre:at,size:size||[KIT_RENDER.secondarySize,KIT_RENDER.secondarySize],rot:[0,0,0],frame,matRef:'emit',mode:3,role:'front',colourRef,window:windowSpec(rec.id+':'+unit,0,index,{family,...params,unit,...rules}),secondary:true});
+ function secondary(unit,at,index=0,{size,colourRef,frame=frontFrame,capped=false,...rules}={}){
+  (capped?parts:emit).push({key:'light:'+unit+':'+index,shape:'plane',centre:at,size:size||[KIT_RENDER.secondarySize,KIT_RENDER.secondarySize],rot:[0,0,0],frame,matRef:'emit',mode:3,role:'front',colourRef,window:windowSpec(rec.id+':'+unit,0,index,{family,...params,unit,...rules}),secondary:true,priority:3,tierMin:'T1'});
+ }
+ if(family==='tube_90s'&&!(rec._floorOffset>0)&&
+  stream(rec.id,'ground:doorBulb')<KIT_RENDER.groundNight.bulbShare){
+  secondary('doorBulb',transform(frontFrame,[frontLength/2,lay.storeys.ground-.2,
+   KIT_RENDER.secondaryInset]),0,{capped:true});
  }
  if(family==='highrise_new'&&!rec._secondaryBase){
   for(const e of lay.edges){const f=frames[e.edge];secondary('crown',transform(f,[e.length/2,lay.eave+KIT_RENDER.secondarySize,KIT_RENDER.secondaryInset]),e.edge,{size:[e.length,KIT_RENDER.secondarySize],frame:f});}
@@ -385,3 +482,111 @@ export function assembleBuilding({rec,kitRaw,kitNorm,params,lay,profile='T3',cat
  return {id:rec.id,recIndex:rec.index,parts,faces,walls,roof,emit,...capCounts(kitRaw,faces,parts,emit),cap,partsByTier,decisions:[...new Set(decisions)],dropped,slots,lightGrid,params};
 }
 export function pointInside(p,P){let yes=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>p[1])!==(b[1]>p[1])&&p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0])yes=!yes;}return yes;}
+
+function ringsMeet(A,B){
+ const side=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+ return A.some((a,i)=>B.some((c,j)=>{
+  const b=A[(i+1)%A.length],d=B[(j+1)%B.length];
+  return [0,1].every(k=>Math.max(a[k],b[k])+EPS>=Math.min(c[k],d[k])&&
+   Math.max(c[k],d[k])+EPS>=Math.min(a[k],b[k]))&&
+   side(a,b,c)*side(a,b,d)<=EPS&&side(c,d,a)*side(c,d,b)<=EPS;
+ }));
+}
+const ringContained=(A,B)=>A.every(v=>pointInside(v,B))&&!ringsMeet(A,B);
+
+// Dressing uses supplied parcel polygons. A building footprint is not evidence
+// of a yard or a property boundary; absent context stays an explicit handoff.
+function placeDressing({rec,lay,params:p,norm,frames,profile,state,parts,decisions}){
+ if(rec._floorOffset>0)return; // Yard, boundary and stalls belong to the ground mass.
+ const family=norm.family,front=frames[rec.frontEdge??0],ground=rec.groundHeight??0;
+ function addModule(id,frame,width,tag){
+  const m=norm.modules[id];if(!m)return;
+  // New optional dressing spends the cap computed from the original facade.
+  // It cannot increase a low-profile cap by adding its source module to `used`.
+  for(const source of expandModule(norm,id,{...p,id:rec.id,W:width,H:lay.storeys.ground},profile,state)){
+   if(source.helper)continue;
+   const scale=width/(m.source.size?.[0]||m.source.dims?.[0]||width);
+   const centre=[source.centre[0]*scale,source.centre[1],source.centre[2]],size=[...source.size];
+   if(source.shape!=='cyl')size[0]*=scale;
+   parts.push({...source,centre:transform(frame,centre),size,frame,
+    key:'dressing:'+tag+':'+source.key,role:'front',module:id,
+    segments:KIT_RENDER.cylinderSegments[profile],priority:id==='gate'?2:3});
+  }
+ }
+ const parcel=rec.parcelFootprint;
+ if(family==='fr_villa'){
+  if(!Array.isArray(parcel)||parcel.length<3){
+   decisions.push('Villa parcel boundary deferred: rec.parcelFootprint is unavailable');
+  }else if(profile==='T1'||profile==='T2M'){
+   decisions.push('Villa parcel boundary deferred on T1/T2M: reserved facade capacity');
+  }else if(ringContained(rec.footprint,parcel)){
+   const pl={edges:parcel.map((a,i)=>({edge:i,
+    length:Math.hypot(...sub(parcel[(i+1)%parcel.length],a))}))};
+   const pf=edgeFrames({...rec,footprint:parcel},pl);
+   const frontEdge=rec.parcelFrontEdge??pf.reduce((best,f,i)=>
+    dot(f.out,front.out)>dot(pf[best].out,front.out)?i:best,0);
+   for(const [i,f]of pf.entries()){
+    const L=pl.edges[i].length,gateW=p.gate?.includes('single')?1:3;
+    const gap=i===frontEdge&&L>=gateW+2?[(L-gateW)/2,(L+gateW)/2]:null;
+    const spans=gap?[[0,gap[0]],[gap[1],L]]:[[0,L]];
+    for(const [span,[a,b]]of spans.entries()){
+     const n=Math.floor((b-a)/2.5);if(!n)continue;
+     for(let j=0;j<n;j++)addModule('boundary_wall',
+      {...f,origin:transform(f,[a+j*(b-a)/n,0,0])},(b-a)/n,'boundary:'+i+':'+span+':'+j);
+    }
+    if(gap)addModule('gate',{...f,origin:transform(f,[gap[0],0,0])},gateW,'gate');
+   }
+  }else decisions.push('Villa parcel rejected: building crosses or touches the supplied boundary');
+ }
+ if(family==='port_warehouse'&&p.yard){
+  const yard=rec.yardFootprint||parcel;
+  if(!Array.isArray(yard)||yard.length<3){
+   decisions.push('Warehouse yard deferred: rec.yardFootprint/parcelFootprint is unavailable');
+  }else{
+   const local=yard.map(v=>{const d=[v[0]-front.origin[0],0,v[1]-front.origin[2]];
+    return [dot(d,front.u),dot(d,front.out)];});
+   const min=local[0].map((_,i)=>Math.min(...local.map(v=>v[i])));
+   const max=local[0].map((_,i)=>Math.max(...local.map(v=>v[i])));
+   const rowSpec=norm.source.yard;let count=0;
+   for(let row=0;row<(p.yardRows||1);row++){
+    const spec=(p.yardLayout?.[row]||p.containerMix||'20ft').split('/');
+    const id=spec[0]==='40hc'?'CONTAINER_40HC':spec[0]==='40ft'?'CONTAINER_40':'CONTAINER_20';
+    const size=rowSpec[id].size||[12.19,id==='CONTAINER_40HC'?2.9:2.59,2.44],
+     width=size[0]||12.19,height=size[1]||2.59,depth=size[2]||2.44;
+    const z=min[1]+depth/2+row*(depth+1.2);
+    if(z+depth/2>max[1])break;
+    for(let x=min[0]+width/2;x+width/2<=max[0]&&count<32;x+=width+.3){
+     const corners=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>
+      transform(front,[x+a*(width/2+.05),0,z+b*(depth/2+.05)]));
+     const world=corners.map(v=>[v[0],v[2]]);
+     if(!ringContained(world,yard)||ringsMeet(world,rec.footprint)||
+      world.some(v=>pointInside(v,rec.footprint))||
+      rec.footprint.some(v=>pointInside(v,world)))continue;
+     const levels=Math.max(1,Math.min(4,Number(spec[1])||p.stackHeight||1));
+     for(let level=0;level<levels;level++){
+      const colour=spec[2+level];
+      parts.push({key:'dressing:yard:'+row+':'+count+':'+level,module:'yard-container',
+       shape:'box',centre:transform(front,[x,(level+.5)*height,z]),size:[width,height,depth],
+       rot:[0,0,0],frame:front,matRef:'f6.container',
+       colourRef:colour?.startsWith('#')?colour:p.containerColour,
+       role:'front',priority:3,tierMin:'T1'});
+     }count++;
+    }
+   }
+   decisions.push('Warehouse yard: '+count+' container columns fitted to supplied land; lanes/gate/masts remain open');
+  }
+ }
+ if(family==='market'){
+  // Interior stalls leave the centre aisle free. Outdoor rows belong to XB5.
+  const L=lay.edges[rec.frontEdge??0].length;
+  for(const [i,u]of [L*.2,L*.8].entries()){
+   const n=-3,centre=transform(front,[u,0,n]);
+   const corners=[[-1,-1.5],[1,-1.5],[1,1.5],[-1,1.5]]
+    .map(([x,z])=>transform(front,[u+x,0,n+z]));
+   if(!corners.every(v=>pointInside([v[0],v[2]],rec.footprint)))continue;
+   const frame={...front,origin:[centre[0],ground,centre[2]]};
+   frame.origin=transform(frame,[-1,0,0]);
+   addModule(i?'stall_platform':'stall_counter_wet',frame,2,'market:'+i);
+  }
+ }
+}
