@@ -39,11 +39,17 @@ export function primitiveFaces(p){
  return out;
 }
 export function triangulate(P){
- const sign=area(P)>0?1:-1,ids=P.map((_,i)=>i),out=[],side=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);let guard=P.length*P.length;
+ // Keep all successful legacy triangulations (including their triangle order).
+ // A clipped concave ring may have an overlapping boundary at the cut plane.
+ // Retry from the original indices: a vertex touching an ear must block it.
+ return triangulateRing(P,false)||triangulateRing(P,true);
+}
+function triangulateRing(P,inclusive){
+ const sign=area(P)>0?1:-1,ids=P.map((_,i)=>i),out=[],side=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);let guard=P.length*P.length;const threshold=inclusive?-EPS:EPS;
  // Clipping introduces points in the middle of straight edges. Removing those
  // before ear clipping preserves area and avoids charging redundant triangles.
  for(let changed=true;changed&&ids.length>3;){changed=false;for(let i=0;i<ids.length;i++){const a=P[ids[(i+ids.length-1)%ids.length]],b=P[ids[i]],c=P[ids[(i+1)%ids.length]];if(Math.abs(side(a,b,c))<=EPS&&(a[0]-b[0])*(c[0]-b[0])+(a[1]-b[1])*(c[1]-b[1])<=EPS){ids.splice(i,1);changed=true;break;}}}
- while(ids.length>3&&guard-->0){let found=false;for(let i=0;i<ids.length;i++){const a=ids[(i+ids.length-1)%ids.length],b=ids[i],c=ids[(i+1)%ids.length];if(sign*side(P[a],P[b],P[c])<=EPS)continue;const inside=ids.some(q=>q!==a&&q!==b&&q!==c&&sign*side(P[a],P[b],P[q])>EPS&&sign*side(P[b],P[c],P[q])>EPS&&sign*side(P[c],P[a],P[q])>EPS);if(inside)continue;out.push([a,b,c]);ids.splice(i,1);found=true;break;}if(!found){const i=ids.findIndex((b,i)=>Math.abs(side(P[ids[(i+ids.length-1)%ids.length]],P[b],P[ids[(i+1)%ids.length]]))<=EPS);if(i<0)throw Error('Footprint cannot be triangulated');ids.splice(i,1);}}
+ while(ids.length>3&&guard-->0){let found=false;for(let i=0;i<ids.length;i++){const a=ids[(i+ids.length-1)%ids.length],b=ids[i],c=ids[(i+1)%ids.length];if(sign*side(P[a],P[b],P[c])<=EPS)continue;const inside=ids.some(q=>q!==a&&q!==b&&q!==c&&sign*side(P[a],P[b],P[q])>threshold&&sign*side(P[b],P[c],P[q])>threshold&&sign*side(P[c],P[a],P[q])>threshold);if(inside)continue;out.push([a,b,c]);ids.splice(i,1);found=true;break;}if(!found){const i=ids.findIndex((b,i)=>Math.abs(side(P[ids[(i+ids.length-1)%ids.length]],P[b],P[ids[(i+1)%ids.length]]))<=EPS);if(i<0){if(!inclusive)return null;throw Error('Footprint cannot be triangulated');}ids.splice(i,1);}}
  if(ids.length===3)out.push([...ids]);return out;
 }
 function insetRing(P,frames,thickness){

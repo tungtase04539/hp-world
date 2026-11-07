@@ -1,8 +1,79 @@
 // CITYX-only offline geometry. OSM and Overture coordinates remain in metres.
 // Surface categories address one shared procedural atlas; no per-cell textures.
 import {Grid,bbox,centroid,segDist,pointInPoly,absArea} from './bgeom.mjs';
+import {hash32} from '../js/gfx/kits/variant.js';
+import {STREET_RULES} from '../js/gfx/street/street_data.js';
 export const SURFACE={concrete:0,brick:1,grass:2,soil:3,asphalt:4,pavers:5,curb:6,paint:7};
-export function detailContext({roads,alleys,areas=[],buildings,height,isWater,nearJunction,triangulate,roadTriangles=[]}){
+export const GFX2_RELIEF=Object.freeze({broadAmplitude:3,maxRise:4.8,clearance:24,fade:60,grid:15,edge:22,channel:18/255});
+export const GFX2_STRIDES=Object.freeze({'4,2':4,'5,5':8});
+const ruleValue=(rules,section,key,fallback=0)=>rules?.[section]?.[key]??rules?.ground?.[key]??fallback;
+export function gfx2Awning(record,front,use={},streetRules=STREET_RULES){
+  const family=record?.type?.family||record?.family||'',kit=record?.type?.kit||record?.kit||'';
+  if(!(/^tube(?:_|$)/.test(family)||/^tube_/.test(kit)||family==='fr_shop'||family==='french_shophouse'))return false;
+  const distance=Number(front?.distance??front?.frontDistance);if(!Number.isFinite(distance)||distance>12)return false;
+  const cls=String(record.streetClass||record.class||'T').toUpperCase(),classRule=streetRules?.classes?.[cls]||streetRules?.classes?.T||{};
+  const ground=use.groundUse||use.use||use.ground||'retail',groundRule=streetRules?.ground_uses?.[ground]||streetRules?.ground?.[ground]||{};
+  const familyKey=kit==='tube_old'?'tube_house_g1':kit==='tube_new'?'tube_house_g3':family==='fr_shop'?'french_shop':'tube_house_g2';
+  const mult=streetRules?.families?.[familyKey]?.mult?.awnings??1;
+  const density=Math.max(0,Math.min(1,Number(classRule.awnings??1)*Number(groundRule.awning??0)*Number(mult)));
+  if(!(density>0))return false;
+  // The rank is stable across workers and input order. Callers apply the same
+  // predicate when allocating the finite awning/sign budget.
+  const rank=(hash32(String(record.id||record.sourceId||'gfx2'))>>>0)/4294967296;
+  return rank<density;
+}
+// Seeded value noise; the three wavelengths are 240, 120 and 60 metres.
+export function gfx2Noise(x,z,seed=2){
+  const ease=t=>t*t*(3-2*t),X=Math.floor(x),Z=Math.floor(z),u=ease(x-X),v=ease(z-Z);
+  const h=(a,b)=>hash32(`${seed}:${a},${b}`)/4294967295*2-1,lerp=(a,b,t)=>a+(b-a)*t;
+  return lerp(lerp(h(X,Z),h(X+1,Z),u),lerp(h(X,Z+1),h(X+1,Z+1),u),v);
+}
+export function gfx2DetailContext(base,options={}){
+  const ctx=base.segments?{...base}:detailContext(base),bounds=options.bounds||{minX:-2250,maxX:4050,minZ:-900,maxZ:3150},baseHeight=options.baseHeight||base.height||(()=>0),waterSD=options.waterSD||(()=>Infinity);
+  const relief={...GFX2_RELIEF,...options.relief},ease=v=>{const t=Math.max(0,Math.min(1,v));return t*t*(3-2*t);},cache=new Map();
+  const roadGrid=new Grid(30),tops=options.roadTriangles||[],avenue={vertices:0,lowered:0,impossible:[],maxLowering:0};
+  tops.forEach((p,i)=>roadGrid.insert(i,bbox(p.map(v=>[v[0],v[2]]))));
+  const roadAt=(x,z)=>{let y=Infinity;roadGrid.query([x,z,x,z],i=>{const [a,b,c]=tops[i],d=(b[2]-c[2])*(a[0]-c[0])+(c[0]-b[0])*(a[2]-c[2]);if(Math.abs(d)<1e-10)return;const u=((b[2]-c[2])*(x-c[0])+(c[0]-b[0])*(z-c[2]))/d,v=((c[2]-a[2])*(x-c[0])+(a[0]-c[0])*(z-c[2]))/d;if(u>=-1e-7&&v>=-1e-7&&u+v<=1+1e-7)y=Math.min(y,a[1]*u+b[1]*v+c[1]*(1-u-v));});return y;};
+  const height=(x,z)=>{
+    const key=x+','+z;if(cache.has(key))return cache.get(key);
+    const original=baseHeight(x,z),r=Math.hypot(x,z),reach=relief.clearance+relief.fade;
+    let rise=0;
+    if(r>=1849&&original>=.5&&waterSD(x,z)>=0){
+      let wall=reach,street=reach;
+      ctx.bg.query([x-reach,z-reach,x+reach,z+reach],i=>{const P=ctx.buildings[i][0];if(pointInPoly(P,x,z))wall=0;else for(let j=0;j<P.length;j++)wall=Math.min(wall,segDist(x,z,...P[j],...P[(j+1)%P.length]));});
+      for(const s of ctx.query([x,z,x,z],reach)){const sw=s.alley?1:(s.r.sw??({p:3.64,s:3.5,t:3,r:2}[s.r.c]||0));street=Math.min(street,segDist(x,z,...s.a,...s.b)-ctx.width(s.r)-sw);}
+      const edge=Math.min(x-bounds.minX,bounds.maxX-x,z-bounds.minZ,bounds.maxZ-z);
+      const mask=ease((Math.min(wall,street)-relief.clearance)/relief.fade)*ease(edge/relief.fade)*ease((r-1849)/relief.fade)*ease((waterSD(x,z)-18)/30);
+      const n=.15*gfx2Noise(x/240,z/240,2)+.25*gfx2Noise(x/120,z/120,3)+.6*gfx2Noise(x/60,z/60,4);
+      rise=mask*Math.max(0,Math.min(relief.maxRise,2.4+2*relief.broadAmplitude*n));
+    }
+    const road=roadAt(x,z);
+    let value=original+(Number.isFinite(road)?0:rise);
+    // Every regular terrain triangle uses corners up to sqrt(2)*15 m from
+    // its road intersection. Fit those supporting land vertices to the
+    // nearby carriageway plane, so the 0.5 m oracle sees the same gap.
+    let support=Infinity;
+    if(original>=.5&&!ctx.isWater(x,z))roadGrid.query([x-22,z-22,x+22,z+22],i=>{
+      const P=tops[i],near=P.some((a,j)=>segDist(x,z,a[0],a[2],P[(j+1)%3][0],P[(j+1)%3][2])<=22)||pointInPoly(P.map(v=>[v[0],v[2]]),x,z);
+      if(!near)return;const [a,b,c]=P,d=(b[2]-c[2])*(a[0]-c[0])+(c[0]-b[0])*(a[2]-c[2]);if(Math.abs(d)<1e-8)return;
+      const u=((b[2]-c[2])*(x-c[0])+(c[0]-b[0])*(z-c[2]))/d,v=((c[2]-a[2])*(x-c[0])+(a[0]-c[0])*(z-c[2]))/d,y=a[1]*u+b[1]*v+c[1]*(1-u-v);
+      // Raised bridges retain their independent deck and water masks.
+      if(Math.abs(y-.036-original)<=.1)support=Math.min(support,y-.036);
+    });
+    if(Number.isFinite(support))value=support;
+
+    // The visible ground has a 15 mm lift. Lower only a vertex which would
+    // otherwise approach the carriageway closer than 25 mm; never clamp an
+    // impossible correction into a silently passing value.
+    const target=Number.isFinite(support)?support:Number.isFinite(road)?road-.021-.015:Infinity,lower=(Number.isFinite(road)||Number.isFinite(support)?original:original+rise)-target;
+    if(Number.isFinite(target)&&lower>0){avenue.vertices++;if(lower>.1+1e-8){value=original+rise;avenue.impossible.push({x,z,lower,road:Number.isFinite(road)?road:target+.036,before:value});}else{value=target;avenue.lowered++;avenue.maxLowering=Math.max(avenue.maxLowering,lower);}}
+    cache.set(key,value);return value;
+  };
+  const groundAt=(x,z)=>{const s=relief.grid,x0=Math.floor(x/s)*s,z0=Math.floor(z/s)*s,u=(x-x0)/s,v=(z-z0)/s,a=height(x0,z0),b=height(x0,z0+s),c=height(x0+s,z0+s),d=height(x0+s,z0);return v>=u?a*(1-v)+b*(v-u)+c*u:a*(1-u)+c*v+d*(u-v);};
+  const contour=(x,z)=>{const h=height(x,z),land=!ctx.isWater(x,z)&&h>=.5,blend=ease((h-.5)/4.8);return {kind:land?SURFACE.grass:SURFACE.soil,blend:Math.round(255*blend),color:[Math.round(240+8*blend),Math.round(246+7*blend),Math.round(228+12*blend)]};};
+  return {...ctx,gfx2:true,relief,strides:GFX2_STRIDES,height,groundAt,waterSD,roadAt,avenue,contour};
+}
+export function detailContext({roads=[],alleys=[],areas=[],buildings=[],height,isWater,nearJunction,triangulate,roadTriangles=[],gfx2=false}){
   const segments=[],grid=new Grid(60),bg=new Grid(40);
   buildings.forEach((b,i)=>bg.insert(i,bbox(b[0])));
   for(const [list,isAlley]of [[roads,false],[alleys,true]])for(const r of list){let start=0;
@@ -70,7 +141,7 @@ export function detailContext({roads,alleys,areas=[],buildings,height,isWater,ne
     let street=45;for(const s of query([x,z,x,z],45))street=Math.min(street,segDist(x,z,...s.a,...s.b)-width(s.r)-(s.alley?1:3));
     const d=Math.min(wall,street),t=Math.max(0,Math.min(1,(d-4)/13)),blend=Math.round(t*t*(3-2*t)*255);blends.set(key,blend);return blend;
   }
-  return {segments,query,width,front,blocked,onCarriageway,carriagewayCrosses,bg,buildings,areas,height,isWater,nearJunction,triangulate,groundBlend};
+  return {segments,query,width,front,blocked,onCarriageway,carriagewayCrosses,bg,buildings,areas,height,isWater,nearJunction,triangulate,groundBlend,gfx2};
 }
 export function detailBuffer(){return {position:[],normal:[],uv:[],color:[],aFac:[],aFp:[],index:[]};}
 function quad(g,P,kind,color=[255,255,255],uv=null){
@@ -93,11 +164,12 @@ export function tileSurfaces(t,ctx,T=450){
   const g=detailBuffer(),{height,isWater,width}=ctx,x0=t.x*T,z0=t.z*T,bb=[x0,z0,x0+T,z0+T];
   const local=ctx.query(bb,32),areas=ctx.areas.filter(a=>{const b=bbox(a.pts);return b[0]<bb[2]&&b[2]>bb[0]&&b[1]<bb[3]&&b[3]>bb[1];}),at=(s,d,off=0)=>[s.a[0]+s.dx*d-s.dz*off,s.a[1]+s.dz*d+s.dx*off];
   for(let x=x0;x<x0+T;x+=15)for(let z=z0;z<z0+T;z+=15){
-    const P=[[x,z],[x,z+15],[x+15,z+15],[x+15,z]],kind=height(x+7.5,z+7.5)<1?SURFACE.soil:SURFACE.grass,fac=g.aFac.length;
+    const P=[[x,z],[x,z+15],[x+15,z+15],[x+15,z]],kind=ctx.gfx2?SURFACE.grass:height(x+7.5,z+7.5)<1?SURFACE.soil:SURFACE.grass,fac=g.aFac.length;
     quad(g,P.map(([px,pz])=>[px,height(px,pz)+.015,pz]),kind);
     // Paved alleys/forecourts are separate authored surfaces. The underlying
     // field stays grass even where it fades flat beside streets/buildings.
-    if(kind===SURFACE.grass)P.forEach(([px,pz],i)=>g.aFac[fac+i*4]=ctx.groundBlend(px,pz));
+    if(ctx.gfx2)P.forEach(([px,pz],i)=>{const c=ctx.contour(px,pz);g.aFac[fac+i*4]=c.blend;g.aFac[fac+i*4+2]=c.kind;g.color.splice((fac/4+i)*3,3,...c.color);});
+    else if(kind===SURFACE.grass)P.forEach(([px,pz],i)=>g.aFac[fac+i*4]=ctx.groundBlend(px,pz));
   }
   for(const area of areas)for(const indices of ctx.triangulate?.(area.pts)||[]){
     const P=indices.map(i=>area.pts[i]);if(P.some(p=>Math.hypot(...p)<1760))continue;
