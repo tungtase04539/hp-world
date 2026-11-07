@@ -42,3 +42,39 @@ Polling phiên exec ngoài cùng trả 143; log ứng dụng đã in `{"pass":tr
 Giới hạn/handoff: đây là gallery DOM tĩnh với G14/controller thật, native IndexedDB trong browser và port readiness/clock rõ ràng. Không boot world, không đo FPS/GPU, không thay QA tích hợp I1e hoặc các gate full-suite/public V2GATE lịch sử. G14 còn cần `OrdinalRankBadge`/`CupDivisionBadge`; G19 sở hữu legacy talent strings đang ghi phí cố định 30.000 đ và mô tả cũ. Không sửa producer authority hoặc quy đổi nhiên liệu.
 
 STATUS: PASS — phạm vi follow-up I1dFU (test chức năng và bằng chứng D3); các handoff component/legacy/world nêu trên còn đúng owner.
+
+## I1dFUFU — polish follow-up, 07/11/2026
+
+BASE hộp: `47329e7` (snapshot noibo do hộp cung cấp; không có lịch sử merge gốc). Đọc primer trước khi kiểm tra mã; precondition `.i1-phone .v2-origin-art { display:grid; height:64px;` khớp. Chỉ sửa năm tệp trong allowlist: jobs4, CSS phone, test follow-up, gallery và báo cáo này. Giữ mọi assertion cũ; không thêm asset hoặc dependency.
+
+T1: grep G14 thật xác nhận container hành động là `.v2k-actions` (`js/ui/v2kit.js`). Cleanup thẻ khóa xóa cả container và `[data-action="accept"]`. Trong snapshot này G14 vốn không tạo nút cho locked; dải trống thực tế do `.v2k-offer-card { min-height:132px; }`. CSS phone ghi đè `min-height:0` riêng cho trạng thái locked. Assertion DOM bổ sung kiểm không `button`, không action container, đúng một chip và toàn bộ text chỉ gồm tên + chip bậc + “Nghề này chưa khả dụng”; giữ kiểm cấm `–`/`—`/XP/KN. Baseline cũng đạt assertion DOM mới: hồi quy kích thước được chứng minh bằng gallery, không gọi test đó là BASE-red.
+
+T2: đã kiểm toàn bộ symbol ID của ba sprite hiện có: D1 47, D2 183, UI3 192. Không có bộ O1–O6 hoặc ID riêng cho sáu xuất thân; giữ `d1-app-xuat-than`, không sửa origin.js. Census thô: `/work/evidence/i1dfufu/sprite-ids.json`.
+
+T3: gallery đã có rep/cups/service/till 390px và tỷ số contrast dots thô. Bổ sung `rounds[].coverage390` với số frame/danh sách ảnh mỗi app, `paginationDotContrast` với ngưỡng và minimum toàn bộ/390px/390px ban ngày. Giữ nguyên ma trận và audit cũ; thêm audit nội dung thẻ khóa cùng `lockedJobCards` ghi chiều cao, min-height, số nút/action và text để đối chiếu.
+
+| Kiểm tra | Kết quả | Bằng chứng dưới `/work/evidence/i1dfufu/` |
+| --- | --- | --- |
+| Follow-up BASE, trước/sau bổ sung assertion | 4/4 mỗi lượt, 0 skip | `followup-base.tap`, `followup-strengthened-base.tap` |
+| I1d + G14 + phone icons candidate | **173/173, 0 fail / 0 skip, exit 0** | `focused-final.tap`, `focused-final-status.json` |
+| Producer hồi quy I1dFU candidate | **82/82, 0 fail / 0 skip, exit 0** | `producer-final.tap`, `producer-final-status.json` |
+| Gallery BASE/candidate, cùng một Chromium lifetime | Mỗi round **192 frame, 216 ảnh + 16 contact sheet**; 0 audit / JS / request lỗi; exit 0 | `gallery/summary.json`, `gallery-status.json`, `gallery.log` |
+| Chiều cao thẻ khóa, cùng job/tổ hợp | **256/256 mẫu: 132 → 112px**, giảm 20px; text không đổi, 0 button/action | `gallery-comparison.json`, ảnh `r1/r2-jobs4-detail-*` |
+| Rep / cups / service / till 390px | Mỗi app **8 frame + 8 ảnh** ngày/đêm, blur/solid, full/reduced VI/EN | `gallery/summary.json`: round 2 `coverage390` |
+| Contrast dots tối thiểu | **5,231:1**, cả toàn bộ, 390px và 390px ban ngày; yêu cầu ≥3:1 | Round 2 `paginationDotContrast`, tỷ số thô từng frame |
+
+Các lệnh kiểm tra:
+
+```sh
+node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/v2/i1d_followup.test.mjs
+node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/v2/i1d_*.test.mjs tests/v2/g14_*.test.mjs tests/a14_phone_icons.test.mjs
+node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/v2/g11_ui.test.mjs tests/v2/g12_talk.test.mjs tests/v2/g16d_view.test.mjs tests/v2/g17a_client.test.mjs tests/v2/g8_client.test.mjs tests/v2/g7*.test.mjs tests/v2/g17aFU*.test.mjs
+timeout 1800 node tools/qa/i1d_gallery.mjs --out /work/evidence/i1dfufu/gallery --review
+python3 /work/evidence/i1dfufu/compare_gallery.py
+```
+
+Round 1 dùng runtime/CSS BASE, đã kiểm SHA256 trước khi sửa; `rerun` sau thay đổi tạo round 2 trong cùng Chromium, rồi `finish` sau khi xem ảnh. Cả hai round được giữ nguyên. Đã xem ảnh locked trước/sau, locked EN ban đêm, dots VI/EN, tám ảnh rep/cups/service/till 390px ngày/đêm và bốn contact sheet candidate điện thoại/desktop ngày/đêm. Danh sách và nhận xét: `visual-review.json`; provenance/phạm vi/hash: `baseline.json`, `scope-and-hashes.json`.
+
+Giới hạn giữ nguyên: gallery fixture DOM/controller/G14, không boot world hoặc đo GPU/perf; các handoff G14/G19/I1e và V2GATE trong báo cáo I1dFU vẫn còn hiệu lực. KNOWLEDGE.md nằm ngoài allowlist nên ghi follow-up tại đây.
+
+STATUS: PASS — I1dFUFU, T1–T3.

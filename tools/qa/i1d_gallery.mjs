@@ -9,7 +9,20 @@ import {createI1dServer} from './i1d_server.mjs';
 const root=path.resolve(fileURLToPath(new URL('../../',import.meta.url))),args=process.argv.slice(2),out=path.resolve(args[args.indexOf('--out')+1]??'/work/evidence/i1d/gallery');
 fs.mkdirSync(out,{recursive:true});
 const summary={kind:'static phone fixtures; no world/GPU claim',browserSessions:0,rounds:[],errors:[],requestsFailed:[],pass:false};
-const save=()=>fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify(summary,null,2)+'\n');
+const coverageApps=['rep','cups','service','till'];
+const minimum=values=>values.length?Math.min(...values):null;
+const save=()=>{
+ for(const record of summary.rounds){
+  record.coverage390=Object.fromEntries(coverageApps.map(app=>[app,{
+   frames:record.frames.filter(f=>f.app===app&&f.width===390).length,
+   screenshots:record.shots.filter(s=>s.app===app&&s.width===390&&!s.detail).map(s=>s.file),
+  }]));
+  const dots=record.frames.flatMap(f=>f.dotContrasts),mobile=record.frames.filter(f=>f.width===390);
+  record.paginationDotContrast={minimum:3,samples:dots.length,min:minimum(dots),
+   min390:minimum(mobile.flatMap(f=>f.dotContrasts)),min390Day:minimum(mobile.filter(f=>f.theme==='day').flatMap(f=>f.dotContrasts))};
+ }
+ fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify(summary,null,2)+'\n');
+};
 const authority=await createI1dServer((await loadI1dPrepared()).tables);
 const html=`<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/css/ui3/tokens.css"><link rel="stylesheet" href="/css/ui3/fonts.css"><link rel="stylesheet" href="/css/ui3/components.css"><link rel="stylesheet" href="/css/ui3/apps4.css"><link rel="stylesheet" href="/css/uikit.css"><style>html,body{margin:0;min-width:0;background:var(--bg);color:var(--ink);font-family:var(--font-ui)}body{display:flex;justify-content:center}#phone{box-sizing:border-box;width:min(100%,420px);min-width:0;background:var(--bg);border:1px solid var(--line)}#phoneScreen{min-width:0;overflow-x:visible}#caption{padding:var(--space-3);margin:0;font:600 var(--label-size)/var(--label-line) var(--font-ui);border-bottom:1px solid var(--line)}@media(min-width:960px){body{justify-content:flex-end;padding:24px;box-sizing:border-box}#phone{border-radius:var(--radius-card)}}</style><script type="importmap">{"imports":{"three":"/lib/three.module.js","three/addons/":"/lib/jsm/"}}</script><main id="phone"><p id="caption"></p><section id="phoneScreen"></section></main></html>`;
 const types={'.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.json':'application/json','.woff2':'font/woff2','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp'};
@@ -107,12 +120,17 @@ async function audit(){
  for(const e of host.querySelectorAll('.v2-origin-art')){
   checks.originArt++;if(!visible(e)||!e.querySelector('svg use'))fail('missing-origin-art',e);
  }
+ const lockedJobCards=[];
  for(const e of host.querySelectorAll('.v2k-offer-card[data-state="locked"]')){
   checks.lockedJobs++;
   if(e.querySelectorAll('.v2k-rank').length!==1||e.querySelector('.v2k-rank-badge,.v2k-facts,.v2k-expiry,.v2k-place')||/[–—]|\b(?:XP|KN)\b/.test(e.textContent))fail('locked-job-facts',e);
+  const title=e.querySelector('.v2k-title')?.textContent??'',rank=e.querySelector('.v2k-rank')?.textContent??'',state=document.documentElement.lang==='en'?'This job is unavailable':'Nghề này chưa khả dụng';
+  if(e.querySelector('button,.v2k-actions')||e.querySelectorAll('.u3-chip').length!==1||e.querySelector('.v2k-state')?.textContent!==state||e.textContent!==title+rank+state)fail('locked-job-content',e);
+  const bounds=e.getBoundingClientRect();lockedJobCards.push({jobId:e.dataset.jobId,width:bounds.width,height:bounds.height,
+   minHeight:getComputedStyle(e).minHeight,buttons:e.querySelectorAll('button').length,actions:e.querySelectorAll('.v2k-actions').length,text:e.textContent});
  }
  if(host.querySelector('.v2k-vehicle-card')&&/\b(?:lít|litres|liters)\b/.test(host.querySelector('.v2k-vehicle-card').textContent))fail('fuel-unit',host);
- return {checks,failures,dotContrasts,components:[...new Set([...host.querySelectorAll('.v2k-root')].map(e=>e.className.split(' ').find(c=>c.startsWith('v2k-')&&c!=='v2k-root')))],panel:{width:panel.clientWidth,height:panel.clientHeight},fonts:['Be Vietnam Pro','Baloo 2','Saira Condensed'].map(f=>({family:f,loaded:document.fonts.check('700 16px "'+f+'"','ệ')}))};
+ return {checks,failures,dotContrasts,lockedJobCards,components:[...new Set([...host.querySelectorAll('.v2k-root')].map(e=>e.className.split(' ').find(c=>c.startsWith('v2k-')&&c!=='v2k-root')))],panel:{width:panel.clientWidth,height:panel.clientHeight},fonts:['Be Vietnam Pro','Baloo 2','Saira Condensed'].map(f=>({family:f,loaded:document.fonts.check('700 16px "'+f+'"','ệ')}))};
 }
 const apps=['jobs4','shop4','fleet','house','so','album','rep','origin','npc-contacts','service','cups','till'];
 async function contactSheet(context,shots,name){

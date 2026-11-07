@@ -36,8 +36,12 @@ test('I1dFU actual unavailable G2 offers show one tier and no invented time/pay/
       const card=host.querySelector('[data-job-id="'+offer.jobId+'"]');assert.ok(card,offer.jobId);
       assert.equal(card.querySelector('.v2k-title').textContent,offer.name.vi);
       assert.equal(card.querySelectorAll('.v2k-rank').length,1);
+      assert.equal(card.querySelectorAll('.u3-chip').length,1);
+      assert.equal(card.querySelector('button'),null);
+      assert.equal(card.querySelector('.v2k-actions'),null);
       assert.equal(card.querySelector('.v2k-rank-badge,.v2k-facts,.v2k-expiry,.v2k-place,.v2k-locked-note'),null);
       assert.equal(card.querySelector('.v2k-state').textContent,'Nghề này chưa khả dụng');
+      assert.equal(card.textContent,offer.name.vi+card.querySelector('.v2k-rank').textContent+'Nghề này chưa khả dụng');
       assert.doesNotMatch(card.textContent,/[–—]|\b(?:XP|KN)\b/);
     }
   }finally{stop();}

@@ -95,7 +95,7 @@ export function mount(host, ctx = {}, params = {}) {
             if(!row.available){
               // Locked producers often have no offer/clock/pay snapshot. Keep
               // the name and G14's single tier chip, without invented facts.
-              for(const el of item.querySelectorAll('.v2k-expiry,.v2k-place,.v2k-facts,.v2k-chips,.v2k-state'))el.remove();
+              for(const el of item.querySelectorAll('.v2k-expiry,.v2k-place,.v2k-facts,.v2k-chips,.v2k-state,.v2k-actions,[data-action="accept"]'))el.remove();
               node(item,'p',lang==='en'?'This job is unavailable':'Nghề này chưa khả dụng','v2k-state');
               continue;
             }
