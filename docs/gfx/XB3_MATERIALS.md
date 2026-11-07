@@ -201,7 +201,8 @@ A batch is one InstancedMesh unit quad and one decal-size/target pool. Its first
 ```sh
 node tools/gfx/build_materials.mjs --design <X0e-design> --xd6 <XD6> --out content/gfx --deferrals tools/gfx/catalog_deferrals.json
 node tools/gfx/type_buildings.mjs --core --out <evidence>/typing
-node tools/gfx/material_budget.mjs --types <evidence>/typing/types_core.json.gz --residency reduced --out content/gfx --evidence <evidence>
+node tools/gfx/material_budget.mjs --catalog content/gfx/materials.json --types <evidence>/typing/types_core.json.gz --residency reduced --selection used --jobs 1 --index-cache <external-cache> --out content/gfx --evidence <evidence>
+node tools/gfx/material_budget.mjs --check --types <evidence>/typing/types_core.json.gz --index-cache <external-cache>
 node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/gfx_ktx2.test.mjs tests/gfx_xb3_*.test.mjs
 node tools/qa/gfx/xb3_probe.mjs --smoke
 node tools/qa/gfx/xb3_probe.mjs --ktx2 <encoded-samples> --out <evidence>
@@ -212,9 +213,13 @@ The builder imports X0e normalized rows and retains its UIDs. It rejects missing
 
 The optional `--deferrals <file>` input (API: `deferrals`) defaults to none. For owner decision B of 07/11/2026, use `tools/gfx/catalog_deferrals.json` as shown above. Its schema is `hp.gfx.catalog-deferrals/1`, with UID-keyed `rows` containing `{reason:"DEFERRED_RESIDENCY_BUDGET",by:"owner",at:"2026-11-07"}`. Only that reason code is allowed. A deferred accepted row becomes `{pkg,id,file,reason,refused:true}` and has no provenance row; any UID that is not accepted throws `STALE_DEFERRAL:<uid>`. The builder reads this input through `read()` and records its hash in both documents under source tag `tools/gfx/catalog_deferrals.json`. Omitting the flag preserves fixture behaviour and includes all otherwise accepted rows.
 
-Whenever catalogue rows change, regenerate `content/gfx/material_residency.json` in the same commit: run `type_buildings.mjs --core` and then `material_budget.mjs --catalog content/gfx/materials.json --types <evidence>/typing/types_core.json.gz --residency reduced --out content/gfx --evidence <evidence>`. The plan must cite the new catalogue SHA-256 and report `pass:true`; changing the catalogue alone leaves stale family counts and pool capacities.
+Regenerate `content/gfx/material_residency.json` in the same commit whenever catalogue rows, kit/variant/paint/shopfront JSON, `plan_core_data.js`, `cards_data.js`, or kit code that decides uids changes. Run typing and the commands above; the plan must cite the new source hashes and report `pass:true`. `--check` regenerates the recorded selection and quality option in a temporary directory, compares bytes, and exits 0 if current or 1 with a profile/caps allocation and changed-pool table if stale. Only a differing `XB1/types_core.json.gz` source SHA is tolerated (gzip container differences between platforms); both hashes are printed. Without `--types`, check creates fresh core typing in its temporary directory. It never overwrites the committed residency.
 
-Residency uses all standard/d13 views plus golden positions, XB1's actual core types joined back to its core centroids, family texture upper bounds, all referenced XD5 class variants, matching trims and facade decals, the union of XD5 street ground classes, and every mask pool. Capacity is the per-pool maximum across views, times the largest fitting headroom from 1 to 1.25, rounded up to four and limited to 256 layers. `--residency default` preserves the original plan; `--residency reduced` applies one extra mip skip at T3–T1 and leaves T0 unchanged. The generated JSON records the selected option, per-pool caps and `fits`; the runtime reads the same `extraMipSkip` and selects the matching source mip. The sum of independent pool maxima is intentionally stricter than the single worst view. T0 counts the ground set, leaving kit cards to XB2's own budget.
+Residency defaults to `--selection used`. `kit_use.mjs` imports the actual LOD0/LOD1/LOD2 builders and indexes all kitted core plan records with default build options and paints. LOD0 unions closed and all authored shop states (currently open); LOD1/LOD2 contribute a profile-wide far uid union, including T0 roof leases. For each grid corner the tool counts the surrounding 4×4 cells (300 m each), plus one empty block. Since `R0 × 1.08 < 150 m`, both XB2c readings (disc plus a one-cell ring, or disc expanded by 300 m) fit the block at the nearest corner. Pool capacity is the maximum over **all** these blocks, so it bounds any culling centre. Each block also includes the unchanged XD5 street-ground union, all masks and the XB3 facade-decal reserve for its families. The 39 standard/d13 and golden views are checked separately against every reserved pool and recorded in `worstView` and `views_vs_capacity.json`; `worst` now describes a block and lists its counted `rowUids`. There is no `rowIds` key.
+
+Headroom (largest fit from 1 to 1.25), rounding to four, the 256-layer cap, pool keys, format costs, fallback/table bytes and owner budgets are unchanged. `--residency reduced` applies the existing extra mip skip at T3–T1; `--residency default` restores full resolution. T0 has no LOD0 near set or facade decals but does reserve the far roof set. Kit cards retain their separate XB2 budget. `--selection family` reproduces the former family/view upper bound byte for byte and is for comparison. `--jobs 1` is the supported index mode; multiple builder workers are deliberately unavailable to bound memory. The measured uncached profile builds took 84.27 min with one process, whose peak RSS including serialization was 1414.9 MiB (see `docs/XB3R_REPORT.md`); an external `--index-cache` avoids that cost on identical inputs. Its key hashes the catalogue, plan, cards, every kit/variant/paint/shopfront JSON and transitive kit code inputs, budget and texture rules, profiles, states and sample indices. Never commit the cache. Changing a key input recomputes the index.
+
+A consumer that acquires XB3 rows other than kit chunk uids, ground rows and masks must reserve its own capacity (like XB9 `landmarkCapacities`); the residency no longer reserves every family row. XB2c core kits are covered with the indexed default options. XB8b2 CITYX LOD1 roofs are **not covered by `--check`**, which indexes core plan buildings only: XB8b2 must prove its roof uids are a subset of the profile `far` set or reserve its own capacity like XB9. XB5/XB6 acquire no additional XB3 rows today. A non-default kit art/build option requires a fresh capacity proof.
 
 When the original XB1 typing evidence is unavailable, `--from-residency <recorded-plan.json>` reprices its recorded pool maxima. It verifies the available source hashes, preserves the XB1 source hash and labels the inherited view ranking in `replannedFrom`. It does not rerun spatial selection. Every reduced pool retains its original dimensions in `source`, so `--residency default` can restore the original texture sizes. The CLI emits both capability caps and all per-pool capacities, allocated bytes and `fits`.
 
@@ -226,51 +231,47 @@ Open owner items: X0a compressed-array destination plus `sRGBColorSpace` in `con
 
 ## Measured capacity plan
 
-The table below records the pre-X0eT pool capacities. `docs/X0eT_REPORT.md` contains the current allocation comparison after decision B; the generated residency JSON is authoritative for current capacities.
-
-The committed `reduced` plan fits all ten profile/capability combinations. Desktop and phone capacities differ where their format costs allow different headroom. Each table cell below is desktop / phone capacity. Pool keys use the selected mip dimensions; T0 sizes and capacities are unchanged. The report lists allocated bytes, capability caps and `Fits` for every profile.
+The generated `reduced`/`used` XB3R plan fits all ten combinations. Every entry uses headroom 1.25. Values are desktop / phone allocated layer capacities; zero means the pool is absent. Core far roof leases are included at every profile, including T0. Measured allocation, block/view winners and the family comparison are in `docs/XB3R_REPORT.md`.
 
 | Pool | T3 | T2 | T2M | T1 | T0 |
 |---|---|---|---|---|---|
-| albedo:1024x1024 | 48 / 56 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| albedo:1024x1024 | 28 / 28 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
 | albedo:1024x576 | 4 / 4 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
-| albedo:128x128 | 0 / 0 | 0 / 0 | 0 / 0 | 64 / 64 | 0 / 0 |
-| albedo:128x72 | 0 / 0 | 0 / 0 | 0 / 0 | 16 / 16 | 0 / 0 |
-| albedo:256x144 | 0 / 0 | 0 / 0 | 20 / 20 | 0 / 0 | 0 / 0 |
-| albedo:256x256 | 0 / 0 | 0 / 0 | 192 / 208 | 156 / 156 | 36 / 36 |
-| albedo:512x288 | 20 / 20 | 20 / 24 | 4 / 4 | 0 / 0 | 0 / 0 |
-| albedo:512x512 | 212 / 256 | 240 / 256 | 52 / 56 | 0 / 0 | 0 / 0 |
-| albedoA:1024x1024 | 8 / 12 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
-| albedoA:128x128 | 0 / 0 | 0 / 0 | 0 / 0 | 68 / 68 | 0 / 0 |
-| albedoA:256x256 | 0 / 0 | 0 / 0 | 80 / 88 | 12 / 12 | 0 / 0 |
-| albedoA:512x512 | 84 / 100 | 92 / 108 | 8 / 8 | 0 / 0 | 0 / 0 |
+| albedo:128x128 | 0 / 0 | 0 / 0 | 0 / 0 | 24 / 24 | 0 / 0 |
+| albedo:128x72 | 0 / 0 | 0 / 0 | 0 / 0 | 4 / 4 | 0 / 0 |
+| albedo:256x144 | 0 / 0 | 0 / 0 | 4 / 4 | 0 / 0 | 0 / 0 |
+| albedo:256x256 | 0 / 0 | 0 / 0 | 60 / 60 | 68 / 68 | 40 / 40 |
+| albedo:512x288 | 4 / 4 | 4 / 4 | 4 / 4 | 0 / 0 | 0 / 0 |
+| albedo:512x512 | 60 / 60 | 88 / 88 | 28 / 28 | 0 / 0 | 0 / 0 |
+| albedoA:128x128 | 0 / 0 | 0 / 0 | 0 / 0 | 20 / 20 | 0 / 0 |
+| albedoA:256x256 | 0 / 0 | 0 / 0 | 20 / 20 | 0 / 0 | 0 / 0 |
+| albedoA:512x512 | 20 / 20 | 20 / 20 | 0 / 0 | 0 / 0 | 0 / 0 |
 | decal:albedo:144x256 | 0 / 0 | 0 / 0 | 20 / 20 | 0 / 0 | 0 / 0 |
 | decal:albedo:288x512 | 20 / 20 | 20 / 20 | 0 / 0 | 0 / 0 | 0 / 0 |
-| decal:albedoA:128x128 | 0 / 0 | 0 / 0 | 0 / 0 | 48 / 48 | 0 / 0 |
+| decal:albedoA:128x128 | 0 / 0 | 0 / 0 | 0 / 0 | 60 / 60 | 0 / 0 |
 | decal:albedoA:128x72 | 0 / 0 | 0 / 0 | 0 / 0 | 16 / 16 | 0 / 0 |
-| decal:albedoA:144x256 | 0 / 0 | 0 / 0 | 12 / 16 | 0 / 0 | 0 / 0 |
-| decal:albedoA:256x144 | 0 / 0 | 0 / 0 | 12 / 16 | 0 / 0 | 0 / 0 |
-| decal:albedoA:256x256 | 0 / 0 | 0 / 0 | 48 / 48 | 0 / 0 | 0 / 0 |
-| decal:albedoA:288x512 | 12 / 16 | 12 / 16 | 0 / 0 | 0 / 0 | 0 / 0 |
-| decal:albedoA:512x288 | 12 / 16 | 12 / 16 | 0 / 0 | 0 / 0 | 0 / 0 |
-| decal:albedoA:512x512 | 40 / 48 | 44 / 48 | 0 / 0 | 0 / 0 | 0 / 0 |
+| decal:albedoA:144x256 | 0 / 0 | 0 / 0 | 16 / 16 | 0 / 0 | 0 / 0 |
+| decal:albedoA:256x144 | 0 / 0 | 0 / 0 | 16 / 16 | 0 / 0 | 0 / 0 |
+| decal:albedoA:256x256 | 0 / 0 | 0 / 0 | 60 / 60 | 0 / 0 | 0 / 0 |
+| decal:albedoA:288x512 | 16 / 16 | 16 / 16 | 0 / 0 | 0 / 0 | 0 / 0 |
+| decal:albedoA:512x288 | 16 / 16 | 16 / 16 | 0 / 0 | 0 / 0 | 0 / 0 |
+| decal:albedoA:512x512 | 60 / 60 | 60 / 60 | 0 / 0 | 0 / 0 | 0 / 0 |
 | decal:albedoA:72x128 | 0 / 0 | 0 / 0 | 0 / 0 | 16 / 16 | 0 / 0 |
 | mask:128x128 | 0 / 0 | 0 / 0 | 20 / 20 | 20 / 20 | 20 / 20 |
 | mask:128x72 | 0 / 0 | 0 / 0 | 4 / 4 | 4 / 4 | 4 / 4 |
 | mask:256x144 | 4 / 4 | 4 / 4 | 0 / 0 | 0 / 0 | 0 / 0 |
-| mask:256x256 | 16 / 20 | 20 / 20 | 0 / 0 | 0 / 0 | 0 / 0 |
-| nrao:albedo:1024x1024 | 48 / 56 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| mask:256x256 | 20 / 20 | 20 / 20 | 0 / 0 | 0 / 0 | 0 / 0 |
+| nrao:albedo:1024x1024 | 28 / 28 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
 | nrao:albedo:1024x576 | 4 / 4 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
-| nrao:albedo:128x128 | 0 / 0 | 0 / 0 | 0 / 0 | 64 / 64 | 0 / 0 |
-| nrao:albedo:128x72 | 0 / 0 | 0 / 0 | 0 / 0 | 16 / 16 | 0 / 0 |
-| nrao:albedo:256x144 | 0 / 0 | 0 / 0 | 20 / 20 | 0 / 0 | 0 / 0 |
-| nrao:albedo:256x256 | 0 / 0 | 0 / 0 | 192 / 208 | 156 / 156 | 0 / 0 |
-| nrao:albedo:512x288 | 20 / 20 | 20 / 24 | 4 / 4 | 0 / 0 | 0 / 0 |
-| nrao:albedo:512x512 | 212 / 256 | 240 / 256 | 52 / 56 | 0 / 0 | 0 / 0 |
-| nrao:albedoA:1024x1024 | 8 / 12 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
-| nrao:albedoA:128x128 | 0 / 0 | 0 / 0 | 0 / 0 | 68 / 68 | 0 / 0 |
-| nrao:albedoA:256x256 | 0 / 0 | 0 / 0 | 80 / 88 | 12 / 12 | 0 / 0 |
-| nrao:albedoA:512x512 | 84 / 100 | 92 / 108 | 8 / 8 | 0 / 0 | 0 / 0 |
+| nrao:albedo:128x128 | 0 / 0 | 0 / 0 | 0 / 0 | 24 / 24 | 0 / 0 |
+| nrao:albedo:128x72 | 0 / 0 | 0 / 0 | 0 / 0 | 4 / 4 | 0 / 0 |
+| nrao:albedo:256x144 | 0 / 0 | 0 / 0 | 4 / 4 | 0 / 0 | 0 / 0 |
+| nrao:albedo:256x256 | 0 / 0 | 0 / 0 | 60 / 60 | 68 / 68 | 0 / 0 |
+| nrao:albedo:512x288 | 4 / 4 | 4 / 4 | 4 / 4 | 0 / 0 | 0 / 0 |
+| nrao:albedo:512x512 | 60 / 60 | 88 / 88 | 28 / 28 | 0 / 0 | 0 / 0 |
+| nrao:albedoA:128x128 | 0 / 0 | 0 / 0 | 0 / 0 | 20 / 20 | 0 / 0 |
+| nrao:albedoA:256x256 | 0 / 0 | 0 / 0 | 20 / 20 | 0 / 0 | 0 / 0 |
+| nrao:albedoA:512x512 | 20 / 20 | 20 / 20 | 0 / 0 | 0 / 0 | 0 / 0 |
 
 The shader clamps non-tiling coordinates to texel centres even though the array sampler repeats. `setInstance` rejects a material/pool/program mismatch when passed a mesh; merged BufferGeometry consumers must enforce that grouping before drawing.
 
