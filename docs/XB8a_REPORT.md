@@ -1,6 +1,6 @@
 # XB8a_REPORT — XB8aFUFU (2026-11-07)
 
-STATUS: PARTIAL — capture/diagnosis in progress; final verdict below will identify every unmet gate.
+STATUS: PARTIAL — capture đã dừng, các cổng chưa đạt: flagOffPixels (T1 17/24 PASS, 7/24 FAIL; T3 chưa chụp), journal sau Start (20 chương trình mới / 61 s trên on_T1), fog-C8 non-blank, độ phủ 223–233/449 (chưa đạt 449), thiếu on/off T3 + base_T3/base2_T3 + on_T0/on_T2M/on_T2.
 
 This follow-up edits QA, tests and documentation only. Production, generated data and budgets remain byte-identical to dispatch. All SwiftShader images are **geometry/composition only**; real-GPU colour/timing review belongs to XB8H. Evidence: `/work/evidence/xb8a/`.
 
@@ -185,6 +185,19 @@ node tools/ci_brand_grep.mjs --json
 ```
 
 `waterbfs`: 5/5 PASS. Root-suite dispatch control: 2761 tests, 2633 PASS, 16 FAIL, 111 SKIP, one TODO, exit 1; named failures preserved in `suite-dispatch-failures.json`. Final sweep and named comparison pending. No generators are changed or rerun for this QA-only follow-up.
+
+## Final status (bổ sung khi nghiệm thu, rev/XB8aFUFU)
+
+Lượt codex dừng (exit 0) trước hạn; số ảnh đã lưu ghi 223/449 trong báo cáo này và 233/449 trong tin nhắn cuối của codex (chênh lệch chưa đối soát; tool `--summarize` là nguồn đúng).
+
+- **Boot đầy đủ**: on_T1, off_T1, off_T0, off_T2M, off_T2, base_T1, base2_T1.
+- **missingViews (chưa chụp)**: toàn bộ T3 on/off (night + fog), control base_T3/base2_T3, và ma trận on cho T0, T2M, T2. Hoàn tất bằng `xb8a_shots.mjs --resume` rồi `--summarize` ở lượt QA/host sau; dán danh sách `missingViews` cuối cùng hoặc 449/449 vào báo cáo này.
+- **Cổng flag-off T1**: 7 view vượt ngưỡng nhiễu base-vs-base — pano_055, pano_085, pano_089, pano_150, pano_457, cam_high_center, game_6 (game_6: base vs base2 = 0 px, base vs off = 125 px trong khối 8×19; cây tán lá thay vật xám trên đường). Nguyên nhân CHƯA chẩn đoán (xe/prop/LOD race hay khác thật). Không nới dung sai; giữ FAIL cho tới khi giải thích. Shader pin (SHA trùng) chỉ chứng minh parity mức shader.
+- **Journal sau Start (on_T1)**: FAIL — 20 chương trình mới trong 61 207 ms.
+- **fog-C8 on/off**: heuristic non-blank FAIL (7 màu / std thấp), không đổi giữa các lượt.
+- **T3**: cổng đã re-scope sang khoá do HLOD sở hữu (3 khoá, giới hạn 6) theo spec; bảng 93 khoá có owner, 77 khoá nhãn `other` còn thô. Số re-measure 171 on / 106 off (spec: 170 / 107).
+- **T4**: toạ độ `(1500,300)` trong spec là vị trí mắt camera, không phải vị trí tháp; tháp được chọn nằm ở XZ (2814,1332), cách mắt ~1670 m. Ảnh crop 2x chỉ ~58×54 px (ROI nguồn 29×27) — chỉ đủ kiểm phủ, không đủ để đánh giá màu; góc nhìn dọc 125° của tư thế điện thoại chưa đối chiếu FOV thật của game, nên là ảnh bố cục rộng.
+- **T6**: pha `requires` đã chạy; pha `provides` và brand grep chưa chạy lại cuối cùng; so sánh suite gốc (16 fail kế thừa) do noibo CI đảm nhiệm.
 
 ## Handed off
 
