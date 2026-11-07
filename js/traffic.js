@@ -87,18 +87,19 @@ export function createTraffic(scene, world, opts = {}) {
   // Signal geometry already needed this exact graph and controller at boot.
   // Hand it off once: separate fleets must never share mutable reservations.
   if(reuse)world.roadNet.trafficContext=null;
-  const G = reuse ? prepared.graph : buildRoadGraph(roads, { radius: PLAY_R, margin: 60, groundLevel: 2 + ROAD_TOP, junctions:world.roadNet?.junctions });
-  const { nodes, edges } = G;
+  let G = reuse ? prepared.graph : buildRoadGraph(roads, { radius: PLAY_R, margin: 60, groundLevel: 2 + ROAD_TOP, junctions:world.roadNet?.junctions });
+  let { nodes, edges } = G;
+  let cityxContext = null;
   if(!reuse)separateCarriageways(G,world.roadNet?.junctions||[]);
-  const junctionControl = reuse ? prepared.junctionControl : createJunctionControl(G, world.roadNet);
-  const nodeIn = nodes.map((n) => Math.hypot(n.x, n.z) <= PLAY_R + 30);
-  const noExit=edges.map((e,ei)=>[0,1].map(dir=>{
+  let junctionControl = reuse ? prepared.junctionControl : createJunctionControl(G, world.roadNet);
+  let nodeIn = nodes.map((n) => Math.hypot(n.x, n.z) <= PLAY_R + 30);
+  let noExit=edges.map((e,ei)=>[0,1].map(dir=>{
     const n=nodes[dir?e.a:e.b];
     return !n.out.some(ref=>(ref>>1)!==ei&&(!edges[ref>>1].oneway||edges[ref>>1].oneway===((ref&1)?2:1)));
   }));
   // One-way OSM stubs with no legal return are terminal sinks, rather than
   // U-turn bulbs. Do not create or route road vehicles into a permanent stop.
-  const terminal=edges.map((e,ei)=>[0,1].map(dir=>noExit[ei][dir]&&!directionAllowed(e,dir^1)&&e.kind!=='span'&&e.kind!=='ramp'));
+  let terminal=edges.map((e,ei)=>[0,1].map(dir=>noExit[ei][dir]&&!directionAllowed(e,dir^1)&&e.kind!=='span'&&e.kind!=='ramp'));
   for(let pass=0;pass<edges.length*2;pass++){
     let changed=false;
     for(let ei=0;ei<edges.length;ei++)for(let dir=0;dir<2;dir++){
@@ -317,6 +318,7 @@ export function createTraffic(scene, world, opts = {}) {
       // PLAY_R+30 là lối ra DUY NHẤT ở đỉnh vòng xoắn đông → bản cũ xe hướng bắc bị kill ngay tại (75,−898), span không có xe.
       // Xe chạy ra xa bị loại bởi cull khoảng cách (RB+40) như mọi xe khác.
       if (!nodeIn[far] && a.type !== 'walk' && !e2.elev) continue;
+      if (cityxContext && !cityxContext.routeAllowed(a, ei, d)) continue;
       if (!dirOK(a, e2, d)) continue;                          // không đi ngược chiều đường đôi
       if(a.type!=='walk'&&noExit[ei][d]&&n.out.some(r=>(r>>1)!==a.e&&!noExit[r>>1][r&1]&&dirOK(a,edges[r>>1],r&1)))continue;
       if (a.type === 'walk' && e2.elev) continue;                 // W3-F: người đi bộ không lên cầu nâng
@@ -455,6 +457,7 @@ export function createTraffic(scene, world, opts = {}) {
       place(a, _p);
       const d = Math.hypot(_p.x - px, _p.z - pz);
       if (d < minD || d > maxD) continue;
+      if (cityxContext && !cityxContext.spawnAllowed(a, _p)) continue;
       if (a.type === 'walk' && fp && fp.blocked(_p.x, _p.z)) continue;   // không mọc trong nhà
       if (!hashFree(_p.x, _p.z, a.type === 'car' ? 6 : a.type === 'bike' ? 2.5 : 1)) continue;
       a.h=Math.atan2(_p.tx,_p.tz);
@@ -536,6 +539,7 @@ export function createTraffic(scene, world, opts = {}) {
     return a;
   }
   function removeAgent(a) {
+    if (cityxContext) { junctionControl.release(a); cityxContext.removed(a); }
     a.kill=true;
     for(const s of junctionControl.state.values()) { if(s.owner===a)s.owner=null; s.owners.delete(a); s.movements.delete(a); s.pedestrians.delete(a); }
     const L = a.grp.list; const i = L.indexOf(a); if (i >= 0) { L[i] = L[L.length - 1]; L.pop(); }
@@ -918,6 +922,15 @@ export function createTraffic(scene, world, opts = {}) {
       }
     if(!wasKilled && a.kill)recovered++;
   }
+  function cityxCanRemove(a) {
+    recoverySphere.center.set(a.x,(a.y??2)+1,a.z);
+    if(hasRecoveryView && !recoveryFrustum.intersectsSphere(recoverySphere))return true;
+    if(fp?.boom) {
+      const dx=a.x-observer.x,dy=(a.y??2)+1-observer.y,dz=a.z-observer.z,d=Math.hypot(dx,dy,dz);
+      if(d>12 && fp.boom(observer.x,observer.y,observer.z,dx/d,dy/d,dz/d,d,0)<d-4)return true;
+    }
+    return false;
+  }
   function stepAgent(a, dt, px, pz) {
     const e = edges[a.e];
     if (a.retire?.anchor){stepRetired(a,dt);return;}
@@ -1238,6 +1251,7 @@ export function createTraffic(scene, world, opts = {}) {
     observer.x=camPos?.x??px;observer.y=camPos?.y??playerPos.y+2;observer.z=camPos?.z??pz;
     hasRecoveryView=!!viewCamera?.isCamera;
     if(hasRecoveryView){viewCamera.updateMatrixWorld();recoveryMatrix.multiplyMatrices(viewCamera.projectionMatrix,viewCamera.matrixWorldInverse);recoveryFrustum.setFromProjectionMatrix(recoveryMatrix);}
+    if (cityxContext) cityxContext.beforeUpdate(agents, {removeAgent, canRemove: cityxCanRemove, junctionControl, elapsed, time});
     KIT_U.uKitTime.value = time;
     // Measurement keeps the seeded population and only updates camera LOD.
     if (!opts.frozen) {
@@ -1248,13 +1262,16 @@ export function createTraffic(scene, world, opts = {}) {
       const jump = Math.hypot(px - bubX, pz - bubZ) > RB;
       bubAt = logicMs; refreshBubble(px, pz);
       if(jump)junctionControl.conflicts?.clearCaches?.();
-      if (jump) for (const a of agents.slice()) removeAgent(a);
+      if (jump) for (const a of agents.slice()) {
+        if (cityxContext && !cityxCanRemove(a)) cityxContext.retire(a, 'observer-moved', junctionControl);
+        else removeAgent(a);
+      }
       if (jump) { rebuildHash(); fill(px, pz, SPAWN_NEAR); }
     }
     if (logicMs - lastHash > 100) {
       lastHash = logicMs; rebuildHash(); junctionControl.prepare(agents);
       for (const a of agents) {
-        if(a.retire?.end<0)continue;
+        if(a.retire?.end<0 || cityxContext && cityxContext.isRetiring(a))continue;
         a.lim = Math.min(a.type === 'walk' ? a.walkV : followLimit(a, px, pz), avoidPlayer(a, px, pz, playerPos.y));
         if(!a.next&&!a.retire?.anchor&&edges[a.e].L-a.s<70){
           a.next=chooseNext(a);const e=edges[a.e],en=edges[a.next.e];
@@ -1267,11 +1284,13 @@ export function createTraffic(scene, world, opts = {}) {
     let budget = 12;
     for (let i = agents.length - 1; i >= 0 && budget > 0; i--) {
       const a = agents[i];
+      if (cityxContext && cityxContext.isRetiring(a)) continue;
       const lim = a.type === 'walk' ? RW + 30 : RB + 40;
       const R=a.retire?.anchor;
       if (a.kill || Math.hypot((R?R.x:a.x) - px, (R?R.z:a.z) - pz) > lim) {
         budget--;
-        removeAgent(a);
+        if (cityxContext && !cityxCanRemove(a)) cityxContext.retire(a, 'bubble-retirement', junctionControl);
+        else removeAgent(a);
       }
     }
     if (logicMs - lastFill > 250) { lastFill = logicMs; fill(px, pz, SPAWN_MIN); }
@@ -1284,8 +1303,12 @@ export function createTraffic(scene, world, opts = {}) {
       const div = dd > 330 ? 4 : dd > 180 ? 2 : 1;
       if (div > 1 && (frameNo + i) % div) continue;
       const st = Math.min(a.acc, 0.2); a.acc = 0;
-      stepAgent(a, st, px, pz);
-      if(a.kill){removeAgent(a);i--;}
+      if (cityxContext) cityxContext.step(a, st, () => stepAgent(a, st, px, pz), junctionControl);
+      else stepAgent(a, st, px, pz);
+      if(a.kill){
+        if(cityxContext && !cityxCanRemove(a)){a.kill=false;cityxContext.retire(a,'normal-removal',junctionControl);}
+        else {removeAgent(a);i--;}
+      }
     }
     }
     }
@@ -1319,7 +1342,7 @@ export function createTraffic(scene, world, opts = {}) {
     rebuildHash();
     for (const a of agents) {
       const e = edges[a.e];
-      if (Math.hypot(a.x, a.z) > PLAY_R + 70) r.outside++;
+      if (cityxContext ? !cityxContext.validRegion(a) : Math.hypot(a.x, a.z) > PLAY_R + 70) r.outside++;
       const inJunction = (a.prev && a.s < a.prevRb + 0.5) || (a.next && a.s > e.L - a.rb - 0.5);
       edgePoint(e, a.dir, Math.min(e.L, Math.max(0, a.s)), _q);
       const lat = (a.x - _q.x) * -_q.tz + (a.z - _q.z) * _q.tx;   // dương = bên phải hướng đi
@@ -1386,7 +1409,31 @@ export function createTraffic(scene, world, opts = {}) {
   }
 
   console.info('[traffic] đồ thị:', nodes.length, 'nút,', edges.length, 'cạnh,', G.ms, 'ms — bóng', RB, 'm, trần', JSON.stringify(CAP));
-  return {
+  const api = {
+    installCityx(context) {
+      if(cityxContext)throw Error('CITYX traffic already installed');
+      if(frameNo!==0 || logicMs!==0)throw Error('CITYX install requires zero elapsed simulation updates');
+      // All allocations, projections and validation happen before any live write.
+      const staged=context.stage({graph:G,junctionControl,agents,roads,world,walkCap,
+        caps:CAP,radii:{RB,RW,DRAW_R},groups,parkStats,levelStats});
+      const originals=agents.map(a=>Object.getOwnPropertyDescriptors(a));
+      try {
+        for(let i=0;i<agents.length;i++)Object.assign(agents[i],staged.patches[i]);
+        for(const a of agents)if(a.type!=='walk')staged.junctionControl.noteSpawn(a);
+      } catch(error) {
+        for(let i=0;i<agents.length;i++) {
+          for(const key of Object.keys(agents[i]))if(!(key in originals[i]))delete agents[i][key];
+          Object.defineProperties(agents[i],originals[i]);
+        }
+        throw error;
+      }
+      G=staged.graph;nodes=G.nodes;edges=G.edges;junctionControl=staged.junctionControl;
+      nodeIn=staged.nodeIn;noExit=staged.noExit;terminal=staged.terminal;
+      Object.assign(parkStats,staged.parkStats);Object.assign(levelStats,staged.levelStats);
+      _pkGrid=null;bubEdges=staged.bubEdges;bubAt=-1e9;hmap=staged.hmap;wmap=staged.wmap;
+      api.graph=G;api.junctionControl=junctionControl;cityxContext=context;
+      return {agents:agents.length,walkCap,groups:Object.keys(groups).length};
+    },
     setWalkDensity(value) {
       walkDensity = Number.isFinite(value) ? Math.max(0, Math.min(2, value)) : 1;
       bubAt = -1e9;
@@ -1396,7 +1443,10 @@ export function createTraffic(scene, world, opts = {}) {
       walkCap = Number.isFinite(value) ? Math.max(0, Math.min(CAP.walk, value | 0)) : CAP.walk;
       const walkers=agents.filter(a=>a.type==='walk');
       if(walkers.length>walkCap){walkers.sort((a,b)=>{const A=a.retire?.anchor||a,B=b.retire?.anchor||b;return Math.hypot(A.x-bubX,A.z-bubZ)-Math.hypot(B.x-bubX,B.z-bubZ);});
-        for(const a of walkers.slice(walkCap))removeAgent(a);}
+        for(const a of walkers.slice(walkCap)){
+          if(cityxContext && !cityxCanRemove(a))cityxContext.retire(a, 'walk-cap-retirement', junctionControl);
+          else removeAgent(a);
+        }}
       else if (Math.hypot(bubX, bubZ) < PLAY_R) { refreshBubble(bubX, bubZ); rebuildHash(); fill(bubX, bubZ, SPAWN_NEAR); }
       bubAt = -1e9;
       return walkCap;
@@ -1409,4 +1459,6 @@ export function createTraffic(scene, world, opts = {}) {
     update, graph: G, junctionControl, pushOut, setEnabled, setNight, check, agents, parkStats, levelStats,   // agents: chỉ để chẩn đoán (tool/test), không sửa từ ngoài
     stats: () => ({ ...stats, groups: Object.fromEntries(Object.entries(groups).map(([k, g]) => [k, g.list.length])) }),
   };
+  Object.defineProperty(api,'installCityx',{enumerable:false});
+  return api;
 }
