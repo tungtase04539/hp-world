@@ -191,6 +191,7 @@ if(cardHasFace){
  vec3 cardDU=dFdx(vCardWorld),cardDV=dFdy(vCardWorld);
  vec2 cardSU=dFdx(vCardUV),cardSV=dFdy(vCardUV);
  float cardDet=cardSU.x*cardSV.y-cardSV.x*cardSU.y;
+ if(abs(cardDet)<1e-8)cardDet=cardDet<0.0?-1e-8:1e-8;
  vec3 cardAxisU=normalize((cardDU*cardSV.y-cardDV*cardSU.y)/cardDet);
  vec3 cardAxisV=normalize((-cardDU*cardSV.x+cardDV*cardSU.x)/cardDet);
  vec3 cardRay=cameraPosition-vCardWorld;
