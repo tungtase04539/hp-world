@@ -18,7 +18,7 @@ import {decodeRB,heightOf,WALL_PALETTE,ROOF_PALETTE,FLAG} from '../js/buildings_
 import {RB_B64} from '../js/buildings_real.js';
 import {buildFacadeAtlas,MOD,SIGN_CELLS} from '../js/facade_atlas.js';
 import {centroid,absArea,outward,Grid,overlapArea,bbox,clipHalf,segDist,pointInPoly} from './bgeom.mjs';
-import {detailContext,gfx2DetailContext,tileSurfaces,facadeDetails} from './cityx_detail.mjs';
+import {detailContext,gfx2DetailContext,gfx2Awning,GFX2_STRIDES,tileSurfaces,facadeDetails} from './cityx_detail.mjs';
 import {rules as CITYX_TYPE_RULES} from '../js/gfx/kits/types.js';
 export const CITYX_TYPES=Object.freeze(Object.fromEntries(Object.entries(CITYX_TYPE_RULES.legacyByFamily).map(([k,v])=>[k,Object.freeze({...v})])));
 register('./cityx_node_loader.mjs',import.meta.url);
@@ -37,10 +37,10 @@ export const CITYX_RELIEF=Object.freeze({maxRise:3.2,clearance:24,fade:60,grid:1
 // The runtime's two SHA-guarded exceptions both keep every fourth low-tier
 // prop. All other corrections are authored here, without new runtime rules.
 export const CITYX_TIER0_STRIDE=Object.freeze({'4,2':4,'5,5':4});
-function thinNeighbourProps(tiles,meshCosts,geometries){
+function thinNeighbourProps(tiles,meshCosts,geometries,strides=CITYX_TIER0_STRIDE){
   const target=79500,costs=new Map(),queues=new Map(),removed=new Map();
   const measure=(t,records=t.props)=>{
-    let props=cityxLodRecords(records,0);const stride=CITYX_TIER0_STRIDE[t.key];
+    let props=cityxLodRecords(records,0);const stride=strides[t.key];
     if(stride){const counts=[0,0,0];props=props.filter(p=>counts[p[2]]++%stride===0);}
     return meshCosts.get(t.key).triangles+cityxPropCost(props,geometries).triangles;
   };
@@ -61,7 +61,7 @@ function thinNeighbourProps(tiles,meshCosts,geometries){
     // Keep the already sparse guarded cells intact while an ordinary
     // neighbour can absorb the correction. Balance ordinary neighbours by
     // cost so one stays light enough for its other (possibly guarded) edge.
-    const candidates=pair.filter(t=>queues.get(t.key).length).sort((a,b)=>(CITYX_TIER0_STRIDE[a.key]||1)-(CITYX_TIER0_STRIDE[b.key]||1)||costs.get(b.key)-costs.get(a.key)||a.key.localeCompare(b.key));
+    const candidates=pair.filter(t=>queues.get(t.key).length).sort((a,b)=>(strides[a.key]||1)-(strides[b.key]||1)||costs.get(b.key)-costs.get(a.key)||a.key.localeCompare(b.key));
     const t=candidates[0];let best=null;
     for(const {p}of t?queues.get(t.key):[]){
       const props=t.props.filter(q=>q!==p),triangles=measure(t,props),saving=costs.get(t.key)-triangles;
@@ -71,7 +71,7 @@ function thinNeighbourProps(tiles,meshCosts,geometries){
     const {p,props,triangles}=best;t.props=props;queues.set(t.key,queues.get(t.key).filter(q=>q.p!==p));
     removed.set(t.key,(removed.get(t.key)||0)+1);costs.set(t.key,triangles);
   }
-  return {triangleCap:80000,pairTarget:target,guardedStride:CITYX_TIER0_STRIDE,pairs:pairs.length,
+  return {triangleCap:80000,pairTarget:target,guardedStride:strides,pairs:pairs.length,
     maxPairTriangles:Math.max(...pairs.map(([a,b])=>costs.get(a.key)+costs.get(b.key))),
     thinned:[...removed].map(([key,treesRemoved])=>({key,treesRemoved,triangles:costs.get(key)}))};
 }
@@ -132,12 +132,16 @@ export function signAllocator(buildings,detail){
   const radius=CITYX_SIGN_CAP.minDistance;
   const count=(map,key,v)=>map.get(key)?.[v]||0;
   const add=(map,key,v)=>{if(!map.has(key))map.set(key,new Uint16Array(SIGN_CELLS*4));map.get(key)[v]++;};
-  const ranked=buildings.map(b=>({b,rank:sha(JSON.stringify(b))})).sort((a,b)=>a.rank.localeCompare(b.rank));
+  const ranked=buildings.map(b=>({b,rank:sha(detail.gfx2?String(detail.records?.get(b)?.id||JSON.stringify(b)):JSON.stringify(b))})).sort((a,b)=>a.rank.localeCompare(b.rank));
   for(const {b}of ranked){
     const front=detail.front(b[0]);front.sign=-1;front.awning=false;fronts.set(b,front);
     const a=b[0][front.edge],q=b[0][(front.edge+1)%b[0].length],length=Math.hypot(q[0]-a[0],q[1]-a[1]);
-    if(![0,1,3,4].includes(b[2])||round(front.distance)>18||length<3)continue;
-    front.awning=true;
+    const rec=detail.gfx2?detail.records?.get(b):null;
+    if(detail.gfx2){
+      const family=rec?.type?.family,shophouse=family==='tube'||family==='fr_shop';
+      if(!shophouse||front.distance>12||length<3)continue;
+      front.awning=gfx2Awning(rec,front,{groundUse:rec.groundUse||'retail'});
+    }else{if(![0,1,3,4].includes(b[2])||round(front.distance)>18||length<3)continue;front.awning=true;}
     // A long/rotated building's centre can be far from its visible sign.
     const centre=[(a[0]+q[0])/2-(q[1]-a[1])/length*.035,(a[1]+q[1])/2+(q[0]-a[0])/length*.035];
     const sx=Math.floor(centre[0]/radius),sz=Math.floor(centre[1]/radius);
@@ -247,7 +251,7 @@ export function roadDeps(extended=false){
     MARKS:marks.ROAD_MARK_EVIDENCE,LABELS:marks.ROAD_MARK_LABELS,OSM_SIGNALS:marks.OSM_SIGNALS,OSM_CROSSINGS:marks.OSM_CROSSINGS,PAVE:marks.ROAD_PAVE_EVIDENCE,MARK_DEFAULT:marks.ROAD_MARK_DEFAULT,PARKS}};
 }
 export async function generate(csvFile,outDir,options={}){
-  const started=performance.now(),tiles=new Map(),buildings=[],sourceRecords=options.collect?new Map():null;let sliversDropped=0;
+  const started=performance.now(),tiles=new Map(),buildings=[],sourceRecords=options.collect||options.gfx2?new Map():null;let sliversDropped=0;
   // Hash only inputs that affect CITYX output; do not hash the runtime mapdata blob.
   const inputHash=cityxInputsHash();
   const tile=(x,z)=>{const key=`${x},${z}`;if(!tiles.has(key))tiles.set(key,{key,x,z,buildings:[],props:[],junctions:[],meshes:{}});return tiles.get(key);};
@@ -351,7 +355,14 @@ export async function generate(csvFile,outDir,options={}){
     }
   }
   const detailBase=detailContext({roads:roadDeps(true).roads,alleys:CITYX_ALLEYS,areas:CITYX_AREAS,buildings,height:groundHeightNoDeck,isWater,nearJunction:full.nearJunction,roadTriangles,triangulate:P=>THREE.ShapeUtils.triangulateShape(P.map(p=>new THREE.Vector2(...p)),[])});
-  const detail=options.gfx2?gfx2DetailContext(detailBase,{bounds:CITYX_BOUNDS,baseHeight:groundHeightNoDeck,waterSD}):detailBase;
+  const detail=options.gfx2?gfx2DetailContext(detailBase,{bounds:CITYX_BOUNDS,baseHeight:groundHeightNoDeck,waterSD,roadTriangles}):detailBase;
+  let gfxRecords;
+  if(options.gfx2){
+    const {recordsFromGenerated,CITYX_REGION}=await import('./gfx/cityx_build.mjs');
+    const {prepare,loadKits}=await import('./gfx/xb1_lib/data.mjs');
+    gfxRecords=recordsFromGenerated({buildings,sourceRecords,tiles:[...tiles.values()],groundAt:(x,z)=>detail.groundAt(x,z)+.015,detail},CITYX_REGION);
+    const prepared=prepare(gfxRecords.map(r=>r.src==='band'?r:{...r,id:r.sourceId}),loadKits()).map((r,i)=>({...r,id:gfxRecords[i].id}));detail.records=new Map(prepared.map((r,i)=>[buildings[i],r]));
+  }
   const fronts=signAllocator(buildings,detail);
   if(!options.gfx2)detail.height=reliefHeight(detail);
   // Foundations use the same diagonals as the authored ground mesh, not an
@@ -384,7 +395,7 @@ export async function generate(csvFile,outDir,options={}){
     sources:{csvSha256:sha(raw),inputsSha256:inputHash,rbSha256:sha(RB_B64),osmCityxSha256:sha(JSON.stringify([CITYX_ROADS,CITYX_ALLEYS,CITYX_AREAS]))},roadAudit:{coreTrianglesRetained:coreTotal,coreTrianglesCompared:compared,coreOutsideExtension:coreTotal-compared,extraTriangles:extra,missingCoreTriangles:missing,coreRadius:1600,signallingRadius:1600,outerOSMPieces:CITYX_ROADS.length,roadSeam},
     buildings:{bandAndExtension:buildings.length,rawAccepted:sourceCount,clipped,minWidth:CITYX_MIN_FOOTPRINT_WIDTH,sliversDropped},signs:{...CITYX_SIGN_CAP,variants:SIGN_CELLS*4,total:[...fronts.values()].filter(f=>f.sign>=0).length,
       reassigned:[...fronts].filter(([b,f])=>f.sign>=0&&f.sign!==b[5]%(SIGN_CELLS*4)).length,plainAwnings:[...fronts.values()].filter(f=>f.awning).length},relief:CITYX_RELIEF,alleys:{pieces:CITYX_ALLEYS.length,segments:0,navSegments:0,fronts:0},mall,tiles:[]};
-  if(options.collect)return {tiles:[...tiles.values()].sort((a,b)=>a.x-b.x||a.z-b.z).filter(t=>Math.hypot((t.x+.5)*T,(t.z+.5)*T)+T*.71>=1600),buildings,sourceRecords,detail,fronts,groundAt,manifest,source,internals:{buffer,pack,cost,extrude,signAllocator,linear,types,createCityxPropAssets,cityxPropCost,thinNeighbourProps}};
+  if(options.collect)return {gfxRecords,roadTriangles,tiles:[...tiles.values()].sort((a,b)=>a.x-b.x||a.z-b.z).filter(t=>Math.hypot((t.x+.5)*T,(t.z+.5)*T)+T*.71>=1600),buildings,sourceRecords,detail,fronts,groundAt,manifest,source,internals:{buffer,pack,cost,extrude,signAllocator,linear,types,createCityxPropAssets,cityxPropCost,thinNeighbourProps,signFace}};
   const propAssets=createCityxPropAssets(),authored=[],meshCosts=new Map();
   for(const t of [...tiles.values()].sort((a,b)=>a.x-b.x||a.z-b.z)){
     if(Math.hypot((t.x+.5)*T,(t.z+.5)*T)+T*.71<1600)continue;
@@ -400,7 +411,7 @@ export async function generate(csvFile,outDir,options={}){
       const rise=detail.height(x,z)-groundHeightNoDeck(x,z);
       const nx=detail.height(x-step,z)-detail.height(x+step,z),nz=detail.height(x,z-step)-detail.height(x,z+step),ny=step*2,length=Math.hypot(nx,ny,nz);
       ground.normal.splice(i*3,3,nx/length,ny/length,nz/length);
-      if(ground.aFac[i*4+2]!==2)continue;
+      if(options.gfx2||ground.aFac[i*4+2]!==2)continue;
       // Road-covered vertices with no rise keep the neutral base: grass tint under the deck showed as green seams.
       if(rise<=.001&&ground.aFac[i*4]>0)continue;
       // Keep both ends of the road/footprint transition grass-coloured.
@@ -415,7 +426,7 @@ export async function generate(csvFile,outDir,options={}){
     let meshTriangles=0,meshBytes=0,meshCalls=0;for(const [k,g]of Object.entries(t.meshes)){const c=cost(g);meshTriangles+=c.triangles;meshBytes+=c.bytes;meshCalls++;t.meshes[k]=pack(g);}
     meshCosts.set(t.key,{triangles:meshTriangles,bytes:meshBytes,calls:meshCalls});authored.push(t);
   }
-  manifest.tier0=thinNeighbourProps(authored,meshCosts,propAssets.geometries);
+  manifest.tier0=thinNeighbourProps(authored,meshCosts,propAssets.geometries,options.gfx2?GFX2_STRIDES:CITYX_TIER0_STRIDE);
   for(const t of authored){
     const {triangles:meshTriangles,bytes:meshBytes,calls:meshCalls}=meshCosts.get(t.key);
     // Instance geometries/matrices included conservatively, shared geometry counted per cell.
@@ -437,7 +448,7 @@ if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.ur
     // its exported legacy input stage. There is no top-level import cycle.
     const {buildCityxGfx,CITYX_REGION}=await import('./gfx/cityx_build.mjs');
     const target=path.resolve(process.argv[o+1]);
-    await generate(process.argv[i+1],target,{gfx2:true});
-    await buildCityxGfx({region:{...CITYX_REGION,csvFile:path.resolve(process.argv[i+1]),outDir:target}});
+    const collected=await generate(process.argv[i+1],null,{gfx2:true,collect:true});
+    await buildCityxGfx({region:{...CITYX_REGION,csvFile:path.resolve(process.argv[i+1]),outDir:target},rows:collected.gfxRecords,collected});
   }else await generate(process.argv[i+1],path.resolve(process.argv[o+1]));
 }
