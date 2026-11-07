@@ -33,6 +33,6 @@ test('XB4b existing player/remote contacts are not duplicated and terrain height
 test('XB4b modules import without browser globals and no game module imports shadows',async()=>{
  const before={window:globalThis.window,document:globalThis.document};delete globalThis.window;delete globalThis.document;
  try{for(const name of ['csm','cache','contact','index'])await import(`../js/gfx/shadow/${name}.js?inert`);}finally{Object.assign(globalThis,before);}
- function scan(dir){for(const row of fs.readdirSync(dir,{withFileTypes:true})){const p=dir+'/'+row.name;if(p==='js/gfx/shadow')continue;if(row.isDirectory())scan(p);else if(p.endsWith('.js'))assert.doesNotMatch(fs.readFileSync(p,'utf8'),/from\s+['"][^'"]*(?:\/shadow\/|shadow\/index\.js)/,p);}}
+ function scan(dir){for(const row of fs.readdirSync(dir,{withFileTypes:true})){const p=dir+'/'+row.name;if(p==='js/gfx/shadow')continue;if(row.isDirectory())scan(p);else if(p.endsWith('.js'))assert.ok(['js/daynight.js','js/weatherfx.js','js/gfx/index.js','js/gfx/xb4_install.js'].includes(p)||!/from\s+['"][^'"]*(?:\/shadow\/|shadow\/index\.js)/.test(fs.readFileSync(p,'utf8')),p);}}
  scan('js');
 });

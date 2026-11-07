@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { registerWarm, listWarm, warmAll, warmupAPI } from '../js/gfx/warmup.js';
-import { ShaderMaterial, PerspectiveCamera } from 'three';
+import { ShaderMaterial, PerspectiveCamera, SkinnedMesh, BufferGeometry, Float32BufferAttribute } from 'three';
 
 test('warm registry target binding, persistent material ownership, disposed quad geometries and snapshots', async () => {
   const material=new ShaderMaterial();let matDisposed=0;material.addEventListener('dispose',()=>matDisposed++);
@@ -22,6 +22,19 @@ test('warm registry target binding, persistent material ownership, disposed quad
 test('warm registry restores the previous target even if compilation rejects', async () => {
   const material=new ShaderMaterial(),unregister=registerWarm({id:'test-reject',material,targets:['screen']});let target='old';
   try{await assert.rejects(warmAll({getRenderTarget:()=>target,setRenderTarget:t=>{target=t;},compileAsync:async()=>{throw Error('compile');}},new PerspectiveCamera(),{}),/compile/);assert.equal(target,'old');}finally{unregister();material.dispose();}
+});
+test('warm objects retain skinning/custom attributes and world lighting on both activity targets',async()=>{
+  const geometry=new BufferGeometry(),material=new ShaderMaterial(),object=new SkinnedMesh(geometry,material);
+  geometry.setAttribute('aNpcCloth',new Float32BufferAttribute([0,1,0],1));object.receiveShadow=true;
+  let disposed=0;geometry.addEventListener('dispose',()=>disposed++);
+  const parent={sentinel:true};object.parent=parent;
+  const remove=registerWarm({id:'owned-npc',object,targets:['scene','screen']}),lightingScene={},sceneRT={};let target='saved',calls=0;
+  try{await warmAll({getRenderTarget:()=>target,setRenderTarget:t=>{target=t;},async compileAsync(scene,camera,lighting){
+    const proxy=scene.children[0];assert.ok(proxy.isSkinnedMesh);assert.equal(proxy.geometry,geometry);assert.equal(proxy.material,material);
+    assert.equal(proxy.receiveShadow,true);assert.equal(lighting,lightingScene);assert.equal(target,calls++===0?sceneRT:null);
+  }},new PerspectiveCamera(),{sceneRT,lightingScene});
+  assert.equal(calls,2);assert.equal(target,'saved');assert.equal(object.parent,parent);assert.equal(disposed,0);
+  }finally{remove();geometry.dispose();material.dispose();}
 });
 test('warm factories obey profile filters and retain one owned material until unregister', async () => {
   let made=0,disposed=0,target=null,compiled=0;

@@ -132,3 +132,11 @@ test('XB4H holds early asset/tour compiles until patches exist and preserves eac
  assert.deepEqual(Object.getOwnPropertyDescriptor(renderer,'compileAsync'),descriptor);assert.equal(gate.info().released,true);assert.equal(gate.info().completed,2);
  await gate.release();assert.equal(calls.length,2);
 });
+test('XB4H tour compiles use the actual scene target while partial and explicit targets retain theirs',async()=>{
+ const world={},partial={},camera={},sceneRT={},explicit={},calls=[];let target=null;
+ const renderer={getRenderTarget:()=>target,setRenderTarget:t=>{target=t;},compileAsync:async root=>{calls.push([root,target]);}};
+ const gate=deferXb4Compiles(renderer,{has:n=>n==='light'});
+ const queued=renderer.compileAsync(world,camera);gate.sceneTarget(world,sceneRT);await gate.release();await queued;
+ await renderer.compileAsync(world,camera);await renderer.compileAsync(partial,camera,world);target=explicit;await renderer.compileAsync(world,camera);
+ assert.deepEqual(calls,[[world,sceneRT],[world,sceneRT],[partial,null],[world,explicit]]);assert.equal(target,explicit);
+});

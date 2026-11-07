@@ -14,23 +14,26 @@ const hash=data=>createHash('sha256').update(data).digest('hex'),sleep=ms=>new P
 const views=JSON.parse(fs.readFileSync(path.join(root,'tools/qa/views_std.json'))),golden=JSON.parse(fs.readFileSync(path.join(root,'tools/qa/gfx/golden_scenes.json')));
 const mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.wasm':'application/wasm','.glb':'model/gltf-binary','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.woff2':'font/woff2','.css':'text/css','.ogg':'audio/ogg','.mp3':'audio/mpeg','.wav':'audio/wav'};
 const selected=arg('only')?.split(',');
-const plan=[['base_T1',base,1,null,false],['base_T3',base,3,null,false],['off_T1',root,1,null,false],['off_T3',root,3,null,false],['on_T3',root,3,'T3',true],['on_T2M',root,2,'T2M',true],['on_T1',root,1,'T1',true]].filter(row=>!selected||selected.includes(row[0])).sort((a,b)=>selected?selected.indexOf(a[0])-selected.indexOf(b[0]):0);
+const plan=[['base_T1',base,1,null,false],['base_T3',base,3,null,false],['base2_T1',base,1,null,false],['base2_T3',base,3,null,false],['baseline_on_T1',base,1,'T1',true],['baseline_on_T3',base,3,'T3',true],['off_T1',root,1,null,false],['off_T3',root,3,null,false],['off_T2M',root,2,'T2M',false],['on_T3',root,3,'T3',true],['on_T2M',root,2,'T2M',true],['on_T1',root,1,'T1',true]].filter(row=>selected?selected.includes(row[0]):!/^base2_|^baseline_/.test(row[0])).sort((a,b)=>selected?selected.indexOf(a[0])-selected.indexOf(b[0]):0);
 fs.mkdirSync(out,{recursive:true});
 const run={protocol:'XB4H-1',toolSha256:hash(fs.readFileSync(new URL(import.meta.url))),started:new Date().toISOString(),plan:plan.map(([name])=>name),boots:[],note:'SwiftShader: functional composition and byte identity only. MSAA forced off before target construction; DPR1. Heavy full URLs use supplied lite twins when missing; every alias/missing resource is listed.'};
 const save=()=>fs.writeFileSync(path.join(out,'run.json'),JSON.stringify(run,null,2));save();
 const {chromium}=await import(process.env.PW_PATH||'/usr/local/lib/node_modules/playwright-core/index.mjs');
-let stop=false;
+let stop=false,sharedBrowser;
 for(const [name,tree,tier,profile,on]of plan){
  const dir=path.join(out,name);fs.mkdirSync(dir,{recursive:true});
  const result={name,tree,tier,profile,on,phase:'launch',pageerrors:[],consoleErrors:[],warnings:[],requests:[],aliases:[],identity:[],counts:[],gallery:[],consoleInfo:[],pass:false};run.boots.push(result);
  const checkpoint=phase=>{if(phase)result.phase=phase;fs.writeFileSync(path.join(dir,'summary.json'),JSON.stringify(result,null,2));save();};
- let browser,server,monitor;
+ let browser,context,server,monitor;
  const watchdog=setTimeout(()=>{result.fatal='boot deadline 35 min';checkpoint('timeout');browser?.close().catch(()=>{});},35*60000);
  try{
   server=http.createServer((req,res)=>{
    const rel=decodeURIComponent(new URL(req.url,'http://localhost').pathname),parts=rel.split('/');
    if(parts.includes('..')){res.writeHead(403).end();return;}
    let file=path.join(tree,rel==='/'?'index.html':rel.slice(1));
+   // Explicit sparse snapshot: saved baseline sources, unchanged files from
+   // root. Never infer a Git ancestor in the one-commit box snapshot.
+   if(tree===base&&args.includes('--base-overlay')&&!fs.existsSync(file))file=path.join(root,rel==='/'?'index.html':rel.slice(1));
    if(/^\/assets(?:_lite)?\//.test(rel)){
     const same=path.join(assetRoot,rel.slice(1)),lite=path.join(assetRoot,rel.replace(/^\/assets\//,'/assets_lite/').slice(1));
     if(fs.existsSync(same))file=same;else if(fs.existsSync(lite)){file=lite;result.aliases.push({url:rel,file:path.relative(assetRoot,lite)});}
@@ -42,20 +45,37 @@ for(const [name,tree,tier,profile,on]of plan){
     if(rel==='/lib/three.module.js')s+='\nObject.defineProperty(WebGLRenderTarget.prototype,"samples",{configurable:true,get(){return 0;},set(value){}});\n';
     res.end(s);return;
    }
+   if(args.includes('--trace-rng')&&rel.startsWith('/js/')&&rel.endsWith('.js')){
+    const original=fs.readFileSync(file,'utf8');
+    const source=original.replaceAll('Math.random()',(_match,offset)=>`globalThis.__xb4hTraceRandom(Math.random(),${JSON.stringify(rel+':'+(original.slice(0,offset).split('\n').length))})`);
+    res.end(source);return;
+   }
    fs.createReadStream(file).pipe(res);
   });
   await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;
-  browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/chromium',headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-background-networking','--disable-component-update','--no-first-run','--disable-sync','--disable-features=Translate,MediaRouter,OptimizationHints','--mute-audio','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']});
-  const phone=profile==='T2M',context=await browser.newContext({viewport:{width:phone?390:640,height:phone?844:360},deviceScaleFactor:1,serviceWorkers:'block',isMobile:phone,hasTouch:phone,reducedMotion:args.includes('--stable-start')?'reduce':'no-preference'});
-  await context.addInitScript(()=>{
+  browser=sharedBrowser??await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/chromium',headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-background-networking','--disable-component-update','--no-first-run','--disable-sync','--disable-features=Translate,MediaRouter,OptimizationHints','--mute-audio','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']});
+  if(args.includes('--one-process'))sharedBrowser=browser;
+  const browserSession=await browser.newBrowserCDPSession();
+  result.process={node:process.pid,browser:(await browserSession.send('SystemInfo.getProcessInfo')).processInfo.filter(p=>p.type==='browser').map(p=>p.id),version:browser.version()};await browserSession.detach();
+  const phone=profile==='T2M';context=await browser.newContext({viewport:{width:phone?390:640,height:phone?Number(arg('phone-height',540)):360},deviceScaleFactor:1,serviceWorkers:'block',isMobile:phone,hasTouch:phone,reducedMotion:args.includes('--stable-start')?'reduce':'no-preference'});
+  await context.addInitScript(({exhaustive})=>{
+   // Existing main/warmup QA contract, not a production warmer change. Avoid
+   // comparing two differently expired 1.5s material warm-up rosters.
+   if(exhaustive)window.__xb10NativeClock={parityActive:true};
    let seed=160,engine=160;Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);globalThis.__xb4hEngineRandom=()=>((engine=(Math.imul(engine,1664525)+1013904223)>>>0)/4294967296);
+   globalThis.__xb4hRng={};globalThis.__xb4hTraceRandom=(value,file)=>{const row=__xb4hRng[file]??={count:0,hash:2166136261,first:[]};row.count++;row.hash=Math.imul(row.hash^Math.floor(value*4294967296),16777619)>>>0;if(row.first.length<8)row.first.push(value);return value;};
    const OriginalDate=Date;window.__xb4hClock={ms:OriginalDate.UTC(2026,10,6,3)};
    globalThis.Date=class extends OriginalDate{constructor(...a){super(...(a.length?a:[__xb4hClock.ms]));}static now(){return __xb4hClock.ms;}};
+   // golden_hook also needs a progressing wall clock for its finite stream
+   // gate. Gameplay remains on the stubbed __xb4hClock above; this small QA
+   // facade deliberately omits advance(), so golden captures use the existing
+   // frame scheduler without changing gameplay time.
+   globalThis.__goldenClock={wallNow:()=>OriginalDate.now(),resume(){},hold(){},withVisual(fn){return fn();},state:()=>({held:false,ms:__xb4hClock.ms})};
    const raf=requestAnimationFrame.bind(window),caf=cancelAnimationFrame.bind(window),pending=new Map();let seq=0,paused=false;
    window.requestAnimationFrame=fn=>{const id=++seq,item={fn,native:null};pending.set(id,item);if(!paused)item.native=raf(t=>{if(!paused){pending.delete(id);fn(t);}});return id;};
    window.cancelAnimationFrame=id=>{const item=pending.get(id);if(item?.native)caf(item.native);pending.delete(id);};
    window.__xb4hFrames={pause(){paused=true;for(const item of pending.values())if(item.native)caf(item.native);},resume(){if(!paused)return;paused=false;for(const[id,item]of pending)item.native=raf(t=>{if(!paused){pending.delete(id);item.fn(t);}});}};
-  });
+  },{exhaustive:args.includes('--exhaustive')});
   const page=await context.newPage();page.setDefaultTimeout(240000);
   page.on('pageerror',e=>{result.pageerrors.push(e.stack||String(e));checkpoint();});
   page.on('console',m=>{if(m.type()==='log'||m.type()==='info'){if(result.consoleInfo.length<200){result.consoleInfo.push(m.text().slice(0,500));checkpoint();}}if(m.type()==='error'){result.consoleErrors.push(m.text());checkpoint();}else if(m.type()==='warning'&&result.warnings.length<120){result.warnings.push(m.text());checkpoint();}});
@@ -78,9 +98,16 @@ for(const [name,tree,tier,profile,on]of plan){
     await __hp.world.lmProc?.done;__xb4hFrames.pause();
     const a=await import('/js/assets.js');let quiet=0,ticks=0;
     while(quiet<50&&ticks++<1500){a.updateAssets(1/30,__hp.pState.pos);a.pumpAssetUploads(8);quiet=a.assetsBusy()?0:quiet+1;await new Promise(r=>setTimeout(r,20));}
-    __xb4hFrames.resume();return {fonts,landmarks:__hp.world.lmProc?.pending,assetQuiet:quiet>=50,ticks};
+    __xb4hFrames.resume();return {fonts,landmarks:__hp.world.lmProc?.pending,assetQuiet:quiet>=50,ticks,parityWarmup:__hp.parityWarmup??null};
    });
   }
+  result.readyPrograms=await programs('ready');
+  // Arm BEFORE Start: retaining only surviving programs or waiting three
+  // seconds misses creation/disposal and the first playable frame's compiles.
+  await page.evaluate(()=>{
+   const h=__hp,list=h.renderer.info.programs,push=list.push;window.__xb4hEnvironment=h.scene.environment;window.__xb4hCompiles=[];
+   list.push=function(...values){for(const p of values)__xb4hCompiles.push({id:p.id,name:p.name,cacheKey:p.cacheKey,vertex:h.renderer.getContext().getShaderSource(p.vertexShader),fragment:h.renderer.getContext().getShaderSource(p.fragmentShader)});return push.apply(this,values);};
+  });
   await page.evaluate(()=>{document.querySelector('#appearanceChoice button[data-gender="male"]')?.click();const b=document.getElementById('mpSolo');if(b&&!b.disabled&&getComputedStyle(b).display!=='none')b.click();else document.getElementById('startBtn')?.click();});
   await page.waitForFunction(()=>document.getElementById('titleScreen')?.classList.contains('hidden'),null,{timeout:300000});await page.waitForTimeout(3000);clearInterval(monitor);checkpoint('started +3s');
   result.renderer=await page.evaluate(()=>{const h=__hp,gl=h.renderer.getContext();return {tier:h.tier,gpu:h.gpu,viewport:[h.renderer.domElement.width,h.renderer.domElement.height],msaa:h.post.scenePass?.sceneRT.samples??0,antialias:gl.getContextAttributes().antialias,profile:h.gfx?.profile??null};});
@@ -94,10 +121,6 @@ for(const [name,tree,tier,profile,on]of plan){
   result.startPrograms=await programs('start');
   result.descriptors=await page.evaluate(async()=>{const T=await import('/lib/three.module.js');return Object.fromEntries(['MeshLambertMaterial','MeshPhongMaterial','MeshStandardMaterial','MeshPhysicalMaterial'].map(n=>[n,Object.fromEntries(Object.entries(Object.getOwnPropertyDescriptors(T[n].prototype)).map(([k,d])=>[k,Object.fromEntries(Object.entries(d).map(([p,v])=>[p,typeof v==='function'?v.toString():v]))]))]));});
   result.infoAtStart=await page.evaluate(()=>__hp.gfx?.xb4?.info()??null);checkpoint();
-  await page.evaluate(()=>{
-   const h=__hp,list=h.renderer.info.programs,push=list.push;window.__xb4hEnvironment=h.scene.environment;window.__xb4hCompiles=[];
-   list.push=function(...values){for(const p of values)__xb4hCompiles.push({id:p.id,name:p.name,cacheKey:p.cacheKey,vertex:h.renderer.getContext().getShaderSource(p.vertexShader),fragment:h.renderer.getContext().getShaderSource(p.fragmentShader)});return push.apply(this,values);};
-  });
   await page.evaluate(async()=>{
    const h=__hp;h.pinQuality(true);h.traffic.setEnabled(false);h.camOcclusion(false);h.dayNight.frozen=true;h.player.group.visible=false;
    const [{surfaceY,groundHeightNoDeck},{updateHorizon},{beginSplit}]=await Promise.all([import('/js/world.js'),import('/js/horizon.js'),import('/js/gfx/subsys.js')]);
@@ -132,16 +155,18 @@ for(const [name,tree,tier,profile,on]of plan){
    checkpoint('view '+v.id+' '+hour);
    const pose=await page.evaluate(({v,hour,state})=>__xb4hQA.place(v,hour,state),{v,hour,state});
    const settled=await page.evaluate(()=>__xb4hQA.settle());
+   if(args.includes('--trace-state')&&identity&&(arg('state-views')?.split(',').includes(v.id)??result.identity.length===0)){const state=await page.evaluate(async()=>{const {sceneState}=await import('/tools/qa/gfx/xb4hfu_state.mjs');return sceneState(__hp);});fs.writeFileSync(path.join(dir,`h${hour}-${v.id}.scene.json.gz`),gzipSync(JSON.stringify(state)));}
    const first=await page.evaluate(p=>__xb4hQA.draw(p,true),pose),bytes=Buffer.from(first.png.split(',')[1],'base64'),pixels=decodePng(bytes),id=`h${hour}-${v.id}`;
    if(identity){const second=await page.evaluate(p=>__xb4hQA.draw(p),pose),again=decodePng(Buffer.from(second.png.split(',')[1],'base64'));const floor=comparePixels(pixels,again);fs.writeFileSync(path.join(dir,id+'.rgba.gz'),gzipSync(pixels.data));result.identity.push({id,file:id+'.rgba.gz',width:pixels.width,height:pixels.height,sha256:hash(pixels.data),floor,pose,state:first.state,settled});}
    else result.counts.push({id,hour,weather:state,...first.counts,state:first.state,settled});
+   if(args.includes('--snapshots'))fs.writeFileSync(path.join(dir,id+'.png'),bytes);
    checkpoint();
   }
-  if(!on){for(const v of views)await capture(v,10);for(const v of views.slice(0,6))await capture(v,21);}
+  if(!on&&!args.includes('--no-identity')){for(const v of views)await capture(v,10);for(const v of views.slice(0,6))await capture(v,21);}
   checkpoint('drive 60s');
-  const beforeDrive=await programs('before_drive'),oldKeys=new Set(result.startPrograms.map(p=>p.cacheKey));
+  const beforeDrive=await programs('before_drive'),oldKeys=new Set(result.readyPrograms.map(p=>p.cacheKey));
   const driveStart=Date.now();result.drive=[];
-  for(let i=0;i<8;i++){
+  for(let i=0;i<(args.includes('--no-drive')?0:8);i++){
    const v=views[i*3%views.length],hour=[10,17+20/60,21,5.75][i%4],state=['clear','showers','thunderstorm','fog'][i%4];
    await page.evaluate(({v,hour,state})=>{__xb4hClock.ms+=7500;__xb4hQA.place(v,hour,state);__xb4hFrames.resume();},{v,hour,state});await page.waitForTimeout(7500);
    result.drive.push({view:v.id,hour,state});checkpoint();
@@ -153,6 +178,23 @@ for(const [name,tree,tier,profile,on]of plan){
   result.lateCreationEvents=events.map(({vertex,fragment,...p})=>({...p,vertexSha256:hash(vertex??''),fragmentSha256:hash(fragment??''),xb4Owned:ownedKeys.includes(p.cacheKey)||/gfx4[abcd]_|gfx2:xb4|XB4H/.test(p.cacheKey+' '+p.name+' '+vertex+' '+fragment)}));
   result.ownedLatePrograms=result.lateCreationEvents.filter(p=>p.xb4Owned);
   for(const [i,hour,state]of [[0,10,'clear'],[7,21,'clear'],[2,21,'showers']])await capture(views[i],hour,state,false);
+  if(args.includes('--opera')){
+   checkpoint('opera comparison');
+   await page.evaluate(async data=>{const hook=await import('/js/gfx/golden_hook.js');hook.install(__hp).load(data);__xb4hFrames.resume();await __hp.golden.apply('C1','variant','walk');},golden);
+   const settled=await page.evaluate(()=>__hp.golden.settle({timeoutMs:90000,minFrames:6,stableFrames:3}));
+   const shot=await page.evaluate(()=>{__xb4hFrames.pause();const h=__hp,c=h._aerialCam||h.camera;h.world.updateDynMatrices();const draw=()=>{if(h.post.composer){h.post.scenePass.camera=c;h.post.composer.render(0);}else h.renderer.render(h.scene,c);};draw();return {png:h.renderer.domElement.toDataURL('image/png'),state:h.golden.state(),light:h.gfx?.xb4?.info().light};});
+   fs.writeFileSync(path.join(dir,'opera_21.png'),Buffer.from(shot.png.split(',')[1],'base64'));delete shot.png;result.opera={...shot,settled};checkpoint();
+   if(on){
+    const controls=await page.evaluate(()=>{
+     const h=__hp,c=h._aerialCam||h.camera,bloom=h.bloomPass,render=bloom?.render;
+     // Same frame/camera/exposure, isolate bloom without changing its source.
+     if(bloom)bloom.render=()=>{};
+     try{h.post.scenePass.camera=c;h.post.composer.render(0);return {withoutBloom:h.renderer.domElement.toDataURL('image/png')};}
+     finally{if(bloom)bloom.render=render;}
+    });
+    fs.writeFileSync(path.join(dir,'opera_21_nobloom.png'),Buffer.from(controls.withoutBloom.split(',')[1],'base64'));
+   }
+  }
   if(on&&profile!=='T1'&&!args.includes('--no-gallery')){
    checkpoint('golden setup');await page.evaluate(async data=>{const hook=await import('/js/gfx/golden_hook.js');hook.install(__hp).load(data);__xb4hFrames.resume();},golden);
    const shots=[['C1','main'],['C1','variant'],['C3','main'],['C4','main'],['C4','variant'],['C4','variant','jun20'],['C5','main'],['C6','variant'],['C8','main']];
@@ -168,17 +210,20 @@ for(const [name,tree,tier,profile,on]of plan){
     result.gallery.push({file:filename,scene,condition,pin:pin?'2026-06-20':'as filed',...setup,settled,date:await page.evaluate(()=>__hp.world.trees.getDate())});checkpoint();
    }
   }
-  result.infoAtEnd=await page.evaluate(()=>__hp.gfx?.xb4?.info()??null);result.assetFetch=await page.evaluate(()=>__hp.assetFetchLog?.()??null);result.environmentStable=await page.evaluate(()=>__hp.scene.environment===__xb4hEnvironment);
+  const allEvents=await page.evaluate(()=>__xb4hCompiles);fs.writeFileSync(path.join(dir,'all_late_creation.sources.json.gz'),gzipSync(JSON.stringify(allEvents)));
+  result.allLateCreationEvents=allEvents.map(({vertex,fragment,...p})=>({...p,vertexSha256:hash(vertex??''),fragmentSha256:hash(fragment??''),xb4Owned:ownedKeys.includes(p.cacheKey)||/gfx4[abcd]_|gfx2:xb4|XB4H/.test(p.cacheKey+' '+p.name+' '+vertex+' '+fragment)}));
+  result.ownedLateAtEnd=result.allLateCreationEvents.filter(p=>p.xb4Owned);result.programsAtEnd=await programs('end');
+  result.rng=await page.evaluate(()=>__xb4hRng);result.infoAtEnd=await page.evaluate(()=>__hp.gfx?.xb4?.info()??null);result.assetFetch=await page.evaluate(()=>__hp.assetFetchLog?.()??null);result.environmentStable=await page.evaluate(()=>__hp.scene.environment===__xb4hEnvironment);
   result.diag=await page.evaluate(()=>({world:__hp.diag(),traffic:__hp.traffic.check(),npc4:__hp.npc4?.check()}));
   result.budget=await page.evaluate(async()=>{const {budgetFor}=await import('/js/gfx/budget.js');return budgetFor(__hp.gfx?.profile?.id??'T'+__hp.tier);});
   const lastAssets=new Map((result.assetFetch??[]).map(row=>['/'+row.url.replace(/^\//,''),row]));
   const brokenResources=result.requests.filter(r=>/\.(?:js|mjs|glb)(?:\?|$)/i.test(r.url)&&!(r.error==='net::ERR_ABORTED'&&/\.glb(?:\?|$)/i.test(r.url)&&lastAssets.get(r.url.split('?')[0])?.error===null));
   result.brokenResources=brokenResources;result.failedLastGlb=[...lastAssets.values()].filter(row=>row.error);
-  result.pass=result.pageerrors.length===0&&result.consoleErrors.length===0&&brokenResources.length===0&&result.failedLastGlb.length===0&&result.environmentStable&&(!on||result.infoAtStart?.firstCompile?.passed)&&result.ownedLatePrograms.length===0&&result.identity.every(v=>v.settled.stable&&v.state.error===0&&v.state.projectionError===0);
+  result.pass=result.pageerrors.length===0&&result.consoleErrors.length===0&&brokenResources.length===0&&result.failedLastGlb.length===0&&result.environmentStable&&(!on||result.infoAtStart?.firstCompile?.passed)&&result.ownedLateAtEnd.length===0&&result.identity.every(v=>v.settled.stable&&v.state.error===0&&v.state.projectionError===0);
   checkpoint('complete');
  }catch(error){result.fatal=error.stack||String(error);checkpoint('failed');if(!on)stop=true;}
- finally{clearTimeout(watchdog);clearInterval(monitor);await browser?.close().catch(()=>{});if(server)await new Promise(r=>server.close(r));checkpoint();}
+ finally{clearTimeout(watchdog);clearInterval(monitor);await context?.close().catch(()=>{});if(!sharedBrowser)await browser?.close().catch(()=>{});if(server)await new Promise(r=>server.close(r));checkpoint();}
  if(stop)break;
 }
-run.completed=new Date().toISOString();run.pass=run.boots.length===plan.length&&run.boots.every(b=>b.pass);save();console.log(JSON.stringify({pass:run.pass,boots:run.boots.map(({name,phase,pass,fatal,pageerrors,ownedLatePrograms})=>({name,phase,pass,fatal,pageerrors:pageerrors.length,ownedLate:ownedLatePrograms?.length??null}))},null,2));
+await sharedBrowser?.close();run.completed=new Date().toISOString();run.pass=run.boots.length===plan.length&&run.boots.every(b=>b.pass);save();console.log(JSON.stringify({pass:run.pass,boots:run.boots.map(({name,phase,pass,fatal,pageerrors,ownedLatePrograms})=>({name,phase,pass,fatal,pageerrors:pageerrors.length,ownedLate:ownedLatePrograms?.length??null}))},null,2));
 process.exitCode=run.pass?0:1;

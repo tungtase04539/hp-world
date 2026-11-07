@@ -19,6 +19,7 @@ import { setWaterReflectionSource } from './water/water2.js';
 
 const litClasses=['MeshLambertMaterial','MeshPhongMaterial','MeshStandardMaterial','MeshPhysicalMaterial'];
 const installations=new WeakMap();
+const compileGates=new WeakMap();
 const endInclude='#include <lights_fragment_end>';
 const rank=p=>/^xb4b/.test(p.id)?0:/^xb4a/.test(p.id)?1:/^xb4c/.test(p.id)?2:3;
 const active=flags=>['sky','light','weather'].some(n=>flags?.has?.(n));
@@ -33,24 +34,32 @@ const contact=o=>!!(o.userData?.contactShadow||o.geometry?.getAttribute?.('aSA')
 export function deferXb4Compiles(renderer,flags) {
  if(!active(flags))return null;
  const descriptor=Object.getOwnPropertyDescriptor(renderer,'compileAsync'),compile=renderer.compileAsync,queue=[];
- let released=false,completed=0,ready;
+ let released=false,completed=0,ready,sceneTarget;
+ function compileAtTarget(receiver,args,target){
+  const previous=receiver.getRenderTarget();
+  try{receiver.setRenderTarget(sceneTarget&&args[0]===sceneTarget.scene&&target===null?sceneTarget.target:target);return compile.apply(receiver,args);}
+  finally{receiver.setRenderTarget(previous);}
+ }
  renderer.compileAsync=function(...args){
   const target=this.getRenderTarget();
   return new Promise((resolve,reject)=>queue.push({receiver:this,args,target,resolve,reject}));
  };
- return {info:()=>({released,queued:queue.length,completed}),release(){
+ const api={sceneTarget(scene,target){if(!released&&target)sceneTarget={scene,target};},info:()=>({released,queued:queue.length,completed}),release(){
   if(released)return ready;released=true;
   if(descriptor)Object.defineProperty(renderer,'compileAsync',descriptor);else delete renderer.compileAsync;
+  // Tour previews compile the full world with no explicit target. Under core
+  // that world is drawn into sceneRT, including on T1. Warming the screen too
+  // doubles most lit programs. Partial/explicit-target requests retain theirs.
+  if(sceneTarget)renderer.compileAsync=function(...args){return compileAtTarget(this,args,this.getRenderTarget());};
   ready=Promise.all(queue.map(item=>{
-   const previous=item.receiver.getRenderTarget();let result;
-   try{item.receiver.setRenderTarget(item.target);result=compile.apply(item.receiver,item.args);}
+   let result;
+   try{result=compileAtTarget(item.receiver,item.args,item.target);}
    catch(error){result=Promise.reject(error);}
-   finally{item.receiver.setRenderTarget(previous);}
    return Promise.resolve(result).then(value=>{completed++;item.resolve(value);},error=>{item.reject(error);throw error;});
   }));
   // Owners also observe their original promise; warm() propagates gate errors.
   ready.catch(()=>{});return ready;
- }};
+ }};compileGates.set(renderer,api);return api;
 }
 
 /** Retain the pre-cull static instance matrices. Main-view culling compresses
@@ -239,6 +248,7 @@ export function installXb4(options={}) {
  if(!active(options.flags))return null;
  const {flags,renderer,scene,camera,composer,scenePass,finalPass,hp={},profile='T0',registerWarm}=options;
  const firstCompile=beforeLit(renderer),id=typeof profile==='string'?profile:profile.id;
+ compileGates.get(renderer)?.sceneTarget(scene,scenePass?.sceneRT);
  const dayNight=options.dayNight??hp.dayNight,world=options.world??hp.world??{},weather=options.weather??hp.weather;
  const gfxWorld=Object.assign(Object.create(world),{groundHeight:world.groundHeight??WORLD_API.groundHeight,surfaceY:world.surfaceY??WORLD_API.surfaceY});
  const params=new URLSearchParams(globalThis.location?.search??''),qa=qaAllowed(),propsLists=globalThis.window?.__hpProps?.lists??{};
@@ -271,6 +281,24 @@ export function installXb4(options={}) {
  if(weatherFx)setXb4WetState(weatherFx.wet);
  const patches=[...(shadows?.patches??[]),...(sky?.patches??[]),...(light?.patches??[]),...(weatherFx?.patches??[])];
  const materialPatches=installMaterialPatches(THREE,patches);materialPatches.sweep(scene);
+ // Build representatives through their owners, outside gameplay/population.
+ // The legacy 1.5s warmer can expire before these lazy activity/NPC families.
+ // Register real objects so skinning and custom attributes survive warmAll.
+ const warmOwners=[],ownedWarmEntries=[];
+ function registerOwned(root,family){root.traverse(object=>{
+  if(!object.isMesh||!lit([object.material].flat()[0]))return;
+  const entry={id:`xb4h.${id}.${family}.${ownedWarmEntries.length}`,object,targets:family==='activity'?['scene','screen']:['scene'],profiles:[id]};
+  registerWarm?.(entry);ownedWarmEntries.push({id:entry.id,name:object.name,key:[object.material].flat().map(m=>m.customProgramCacheKey())});
+ });}
+ const ownedReady=(async()=>{
+  const [{createFishMeshes},{createWarmRandom,withWarmRandom}]=await Promise.all([import('../hobby/fish_mesh.js'),import('../warmup.js')]);
+  const random=createWarmRandom();
+  const fish=withWarmRandom(random,()=>createFishMeshes({...hp,scene,camera,renderer,tier:hp.tier??(Number(id.slice(1))||0)}));
+  warmOwners.push(fish);registerOwned(fish.root,'activity');registerOwned(fish.rod,'activity');
+  const groups=await hp.npc4?.warmupVariants({active:()=>true,sync:fn=>withWarmRandom(random,fn),frame:()=>Promise.resolve()})??[];
+  for(const group of groups){warmOwners.push(group);registerOwned(group,'npc');}
+ })();
+ ownedReady.catch(error=>console.error('[XB4H owned warm]',error));
  const chunks=xb4Xb3Chunks(systems),library=options.library??hp.gfx?.materialLibrary;
  if(library)for(const entry of chunks)library.registerChunk(entry.slot,entry);
  const objects=[weatherFx?.lightning.object,weatherFx?.fog2Pass?.wisps?.object].filter(Boolean);for(const object of objects)scene.add(object);
@@ -327,7 +355,7 @@ export function installXb4(options={}) {
  const previousRender=composer?.render;
  if(composer)composer.render=function(...args){prepareRender();return previousRender.apply(this,args);};
  else {const render=renderer.render;renderer.render=function(sc,cam){if(sc===scene)prepareRender();return render.call(this,sc,cam);};}
- const ready=Promise.all([texturesReady,sky?.ready,weatherFx?.ready]).then(async()=>{await library?.ready;while(library?.stats().pendingUploads>0)library.tick();hidePools();warmState='resources ready';});
+ const ready=Promise.all([texturesReady,sky?.ready,weatherFx?.ready,ownedReady]).then(async()=>{await library?.ready;while(library?.stats().pendingUploads>0)library.tick();hidePools();warmState='resources ready';});
  // Eagerly observe a rejected asynchronous input; warm() still propagates it.
  ready.catch(error=>console.error('[XB4H ready]',error));
  function warm(){return warmPromise??=(async()=>{
@@ -364,7 +392,7 @@ export function installXb4(options={}) {
    warmState='done';
   }finally{renderer.setRenderTarget(previous);}
  })();}
- const info=()=>({profile:id,flags:['sky','light','weather'].filter(n=>flags.has(n)),firstCompile,warmState,date:date(),materialPatches:materialPatches.info(),shadowRoster:roster?.info()??null,shadowProgramKeys:[...shadowPrograms].sort(),textures:{instances:textures?1:0,manifest:texManifest?'published rows supplied':'unpublished; subsystem fallbacks'},xb3Chunks:chunks.map(({slot,id})=>({slot,id})),sharedLibrary:!!library,XB7:'absent: actor adapter/classFor reserved for XB7/XB10',hiddenPools:[...hiddenPools].map(o=>({name:o.name,visible:o.visible})),draws,sky:sky?.info()??null,shadow:shadows?.info()??null,light:light?.info()??null,weather:weatherFx?.info()??null});
+ const info=()=>({profile:id,flags:['sky','light','weather'].filter(n=>flags.has(n)),firstCompile,warmState,ownedWarmEntries,date:date(),materialPatches:materialPatches.info(),shadowRoster:roster?.info()??null,shadowProgramKeys:[...shadowPrograms].sort(),textures:{instances:textures?1:0,manifest:texManifest?'published rows supplied':'unpublished; subsystem fallbacks'},xb3Chunks:chunks.map(({slot,id})=>({slot,id})),sharedLibrary:!!library,XB7:'absent: actor adapter/classFor reserved for XB7/XB10',hiddenPools:[...hiddenPools].map(o=>({name:o.name,visible:o.visible})),draws,sky:sky?.info()??null,shadow:shadows?.info()??null,light:light?.info()??null,weather:weatherFx?.info()??null});
  const api={...systems,ready,warm,chunks,date,update,beforeRender:prepareRender,frameEnd(){},info};
  (hp.gfx||={}).xb4={info};
  return api;
