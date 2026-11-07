@@ -21,8 +21,8 @@ const requiredActions=['port-shift','food-shift','transport-shift','service-shif
 
 function args(argv=process.argv.slice(2)){
   const get=(name,fallback)=>{const i=argv.indexOf('--'+name);return i<0?fallback:argv[i+1];};
-  return {base:get('base','/work/base-I1e'),internal:get('internal','/work/evidence/i1e/internal'),out:get('out','/work/evidence/i1e/boot'),i1Files:get('i1-files','/work/attach/I1e-in/I1_FILES.txt'),
-    inputs:get('inputs','/work/attach/I1e-in'),has:name=>argv.includes('--'+name)};
+  return {base:get('base',root),internal:get('internal'),out:get('out'),i1Files:get('i1-files'),
+    inputs:get('inputs'),sourceDiagnostics:argv.includes('--source-diagnostics')};
 }
 
 function aggregateState(i1Files,inputs){
@@ -34,19 +34,24 @@ function aggregateState(i1Files,inputs){
     const json=readJson(path.join(inputs,'I1_FILES.json'));state.manifest={status:json.status,i1Pre:json.i1Pre??null,tags:json.tags??[]};
     if(json.status!=='READY'||!/^[a-f0-9]{40}$/.test(json.i1Pre??'')||!['I1a','I1b','I1c','I1d','I1f'].every(tag=>json.tags?.includes(tag)))
       state.reason??='host cumulative I1_FILES.json has no complete merge provenance';
-    for(const line of fs.readFileSync(path.join(inputs,'SHA256SUMS'),'utf8').trim().split('\n')){
+    for(const line of fs.readFileSync(path.join(inputs,'SHA256SUMS'),'utf8').trim().split('\n').filter(Boolean)){
       const [expected,file]=line.split('  ');const actual=sha256(fs.readFileSync(path.join(inputs,file)));
       state.checksums.push({file,expected,actual,ok:expected===actual});
     }
     if(state.checksums.some(row=>!row.ok))state.reason??='attachment SHA256 mismatch';
     for(const file of ['DISPATCH.md','check.mjs','CONTRACTS.json','I1_FILES.json','SHA256SUMS'])state.provenance.push({file,sha256:sha256(fs.readFileSync(path.join(inputs,file)))});
-    if(!state.reason){
+    if(!text.includes('PENDING')){
       const files=text.trim().split(/\r?\n/).filter(Boolean);
       if(files.some(file=>file.includes('..')||path.isAbsolute(file)||file.includes('\\')))throw Error('invalid cumulative path');
       const graph=offGraph(root);state.offGraph=checkOffIsolation(graph,files);state.allowed=[...OFF_GRAPH_ALLOWED_EDITS];
       state.intersection=files.filter(file=>graph.files.includes(file)).sort();
       if(!state.offGraph.ok)state.reason='cumulative off graph failed';
     }
+    // R3 needs file hashes supplied by provenance, never dispatch HEAD hashes.
+    const producerPins=json.i1PreContent?.sha256??json.i1PreFiles??{};
+    state.producers=['js/npcs.js','js/main.js'].map(file=>({file,expected:producerPins[file]??null,
+      actual:sha256(fs.readFileSync(path.join(root,file)))}));
+    if(state.producers.some(row=>!/^[a-f0-9]{64}$/.test(row.expected??'')||row.expected!==row.actual))state.reason??='pre-I1 R3 file hashes absent or mismatched in supplied provenance';
     state.ready=!state.reason&&text.includes('js/v2/registry.js');
   }catch(error){state.reason=`aggregate input unavailable: ${error.message}`;}
   return state;
@@ -261,14 +266,22 @@ export async function runI1BrowserProtocol(browser,ownerPage,endpoint,options){
 /** A refused artifact or pending host provenance stops before Chromium. A
  * clean view/diagnostic run alone can never certify the full gameplay smoke. */
 export async function runI1Smoke(options={}){
-  const base=path.resolve(options.base??'/work/base-I1e'),internal=path.resolve(options.internal??'/work/evidence/i1e/internal'),out=path.resolve(options.out??'/work/evidence/i1e/boot');
-  const i1Files=options.i1Files??'/work/attach/I1e-in/I1_FILES.txt',inputs=options.inputs??'/work/attach/I1e-in';
-  {const rel=path.relative(base,out);if(!path.isAbsolute(out)||rel===''||(!rel.startsWith('..')&&!path.isAbsolute(rel)))throw Error('i1_smoke_evidence_output_required');}
+  const base=path.resolve(options.base??root),internal=options.internal?path.resolve(options.internal):null;
+  if(typeof options.out!=='string'||!path.isAbsolute(options.out))throw Error('i1_smoke_evidence_output_required');
+  const out=path.resolve(options.out),inputs=options.inputs??null,i1Files=options.i1Files??(inputs?path.join(inputs,'I1_FILES.txt'):null);
+  for(const source of [root,base,internal].filter(Boolean)){
+    const rel=path.relative(source,out);if(rel===''||(!rel.startsWith('..')&&!path.isAbsolute(rel)))throw Error('i1_smoke_evidence_output_required');
+  }
   fs.mkdirSync(out,{recursive:true});
+  const sourceDiagnostics=options.sourceDiagnostics===true;
   const summary={startedAt:new Date().toISOString(),base,internal,out,chromiumLaunches:0,aggregate:aggregateState(i1Files,inputs),artifact:internalArtifact(internal),modes:[],diagnostics:null,pass:false,
-    requiredActions,performance:'CPU SwiftShader functional evidence only; raw heap is informational.'};
-  if(!summary.artifact.ok){summary.fatal=`internal build unavailable: ${summary.artifact.reason}`;save(path.join(out,'summary.json'),summary);return summary;}
-  if(!summary.aggregate.ready){summary.fatal=`aggregate provenance unavailable: ${summary.aggregate.reason}`;save(path.join(out,'summary.json'),summary);return summary;}
+    sourceDiagnostics,coverage:requiredActions.map(name=>({name,pass:false,reason:'Not executed'})),
+    requiredActions,performance:'CPU SwiftShader functional evidence only; no performance conclusion.'};
+  summary.blockers=[];
+  if(!summary.artifact.ok)summary.blockers.push(`internal build unavailable: ${summary.artifact.reason}`);
+  if(!summary.aggregate.ready)summary.blockers.push(`aggregate provenance unavailable: ${summary.aggregate.reason}`);
+  if(summary.blockers.length&&!sourceDiagnostics){summary.fatal=summary.blockers[0];save(path.join(out,'summary.json'),summary);return summary;}
+  if(sourceDiagnostics)summary.diagnosticLimitation='Runs source tree with locally supplied assets; does not certify refused artifact, asset provenance, aggregate or pre-I1 parity.';
   save(path.join(out,'summary.json'),summary);
   const helper='/opt/box/game-shot.mjs';if(!fs.existsSync(helper)){summary.fatal='installed game-shot helper unavailable';save(path.join(out,'summary.json'),summary);return summary;}
   const existing=processRows().filter(row=>/^(?:chromium|chrome)$/.test(row.command));
@@ -283,7 +296,7 @@ export const chromium={...real,launch:async options=>{
  browser.newContext=async options=>{const context=await newContext(options);if(!first)return context;first=false;
  const newPage=context.newPage.bind(context);context.newPage=async()=>{const page=await newPage();const screenshot=page.screenshot.bind(page);let observed=false;
  page.screenshot=async options=>{const result=await screenshot(options);if(!observed&&options.path?.endsWith('/owner/01.png')){observed=true;page.screenshot=screenshot;
- await runI1BrowserProtocol(browser,page,'http://127.0.0.1:${port}',${JSON.stringify({base,internal,out})});}return result;};return page;};return context;};return browser;
+ await runI1BrowserProtocol(browser,page,'http://127.0.0.1:${port}',${JSON.stringify({base,internal:sourceDiagnostics?base:internal,out,sourceDiagnostics})});}return result;};return page;};return context;};return browser;
 }};
 `);
   save(path.join(out,'helper-provenance.json'),{path:helper,sha256:sha256(fs.readFileSync(helper)),i1cLoaderSha256:sha256(fs.readFileSync(new URL('./i1_cdp_loader.mjs',import.meta.url)))});
