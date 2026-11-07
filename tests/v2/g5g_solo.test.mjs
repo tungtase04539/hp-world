@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createSoloTransportJobs4} from '../../js/v2/solo/transport.js';
+import {createSoloTransportJobs4,createSoloTransportPolicies} from '../../js/v2/solo/transport.js';
 import {createLocalSoloStore} from '../../js/v2/solo/store.js';
 import {createSoloWallet} from '../../js/v2/solo/wallet.js';
 import {createSoloJobs4} from '../../js/v2/solo/jobs4.js';
 import {jobWeather} from '../../js/shared/v2/jobs/weather_ctx.js';
 import {GAME_DAY_S,V2_CLOCK_EPOCH_MS} from '../../js/shared/v2/clock.js';
-import {fixture,tables,fleetTables,recording} from './g5g_rules.test.mjs';
+import {fixture,tables,fleetTables,recording} from './helpers/g5g_fixture.mjs';
 const start=Math.ceil(V2_CLOCK_EPOCH_MS+GAME_DAY_S*1000/3);
 function setup(weatherOf, onWeatherFallback) {
   let at=start; const f=fixture(),store=createLocalSoloStore({storage:null}),wallet=createSoloWallet({store,tables,now:()=>at});
@@ -79,4 +79,21 @@ test('G5gcFU G2 solo xe om apprentice remains free; real G9 backend owns fuel an
   assert.equal(fuel.ok,true);assert.equal(fuel.fuel.amount,250);assert.deepEqual(api.fleet.transact(body),fuel);
   const repaired=api.fleet.transact({action:'repair',requestId:'g5g_repair',vehicleId:v.id});
   assert.equal(repaired.ok,true);assert.equal(repaired.repair.free,false);assert.ok(repaired.repair.amount>0);
+});
+test('G5gcFU createSoloTransportPolicies is pure and composes into ONE host createSoloJobs4 (I1f path)',()=>{
+  let at=start; const f=fixture(),store=createLocalSoloStore({storage:null}),wallet=createSoloWallet({store,tables,now:()=>at});
+  wallet.credit('fixture',100000,'fixture');
+  const before=JSON.stringify(store.get('fleet.state')??null);
+  const policies=createSoloTransportPolicies({wallet,tables,fleetTables,transportTable:f.table,plugins:f.plugins,weatherOf:()=>jobWeather({kind:'showers'})});
+  assert.equal(JSON.stringify(store.get('fleet.state')??null),before);assert.ok(Object.isFrozen(policies));
+  assert.deepEqual(Object.keys(policies).sort(),['giao_hang','taxi','xe_om','xe_tai']);
+  const jobs=createSoloJobs4({store,tables,plugins:f.plugins,policies,now:()=>at,rng:()=>42/2**32});
+  const ctx={...f.ctx,canPlay:true,age:'18+',accountCreatedAt:start-96*3600000,playedMinutesToday:0};
+  const o=jobs.offers('solo',ctx).find(x=>x.jobId==='taxi');assert.equal(o.available,true,JSON.stringify(o));assert.equal(o.task.weather.rain,true);
+  const initial=wallet.balance();jobs.accept('solo',{taskId:o.taskId,reqId:1},ctx);assert.equal(wallet.balance(),initial-30000);
+});
+test('G5gcFU solo offer fails closed (unavailable) when the host ctx carries no initialObservation',()=>{
+  const f=setup(),ctx={...f.ctx};delete ctx.initialObservation;
+  const o=f.api.offers('solo',ctx).find(x=>x.jobId==='taxi');
+  assert.equal(o.available,false,JSON.stringify(o));assert.match(JSON.stringify(o),/initial_observation_required/);
 });

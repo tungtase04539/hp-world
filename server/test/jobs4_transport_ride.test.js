@@ -8,7 +8,7 @@ import {createServices} from '../src/game/services.js';
 import {createPassive} from '../src/game/passive.js';
 import {ledger} from '../src/game/quest3_store.js';
 import {shiftPay,dailyCap} from '../../js/shared/v2/econ.js';
-import {fixture,tables} from '../../tests/v2/g5g_rules.test.mjs';
+import {fixture,tables} from '../../tests/v2/helpers/g5g_fixture.mjs';
 const start=Date.parse('2026-11-07T08:00:00Z');let db;
 before(async()=>{db=await createDb({driver:'pglite',pgliteDir:'memory'});await migrate(db);});
 after(async()=>db?.close());

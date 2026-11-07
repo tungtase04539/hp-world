@@ -5,14 +5,14 @@ import {freezeData} from '../../shared/v2/econ.js';
 import {jobWeather} from '../../shared/v2/jobs/weather_ctx.js';
 
 const fail = code => { throw Object.assign(new Error(code), {status: 409}); };
-export function createSoloTransportJobs4({store, wallet, tables, fleetTables, transportTable,
-  now, rng, onEvent, flags, weatherOf, onWeatherFallback, transportLevel, passive,
-  potholeRadiusM, loadingDurationS, port} = {}) {
+/** Pure, synchronous solo policies for ONE host engine (I1f composes these into its single createSoloJobs4).
+ * No store, fleet or engine is created here: the host passes its own wallet; q is the host's transaction. */
+export function createSoloTransportPolicies({wallet, tables, fleetTables, transportTable, plugins,
+  weatherOf, onWeatherFallback, potholeRadiusM, loadingDurationS, port} = {}) {
   transportTable = freezeData(structuredClone(transportTable));
-  const fleet = createSoloFleet({store, wallet, tables: fleetTables, now, transportLevel, passive});
   const price = fleetTables.fleet.taxiApprenticeRental, leaseMs = transportTable.defaults.taxiLeaseMinutes * 60000;
   if (!Number.isSafeInteger(price) || price < 0 || !Number.isFinite(leaseMs) || leaseMs <= 0) throw TypeError('transport_rental_tables');
-  const plugins = createTransportPlugins(transportTable, {jobs: tables.jobs,
+  plugins ??= createTransportPlugins(transportTable, {jobs: tables.jobs,
     ...(potholeRadiusM === undefined ? {} : {potholeRadiusM}), ...(loadingDurationS === undefined ? {} : {loadingDurationS}), ...(port ? {port} : {})});
   const fallback = reason => { try { onWeatherFallback?.(reason); } catch { /* Keep diagnostics out of gameplay. */ } return jobWeather(null); };
   function weather(input) {
@@ -48,6 +48,16 @@ export function createSoloTransportJobs4({store, wallet, tables, fleetTables, tr
   const policies = Object.freeze(Object.fromEntries(plugins.map(p => [p.id, Object.freeze({
     offerContext: (q, input) => ({weather: weather(input), vehicle: vehicle(q, input)}), accept,
   })])));
+  return policies;
+}
+
+export function createSoloTransportJobs4({store, wallet, tables, fleetTables, transportTable,
+  now, rng, onEvent, flags, weatherOf, onWeatherFallback, transportLevel, passive,
+  potholeRadiusM, loadingDurationS, port} = {}) {
+  const fleet = createSoloFleet({store, wallet, tables: fleetTables, now, transportLevel, passive});
+  const plugins = createTransportPlugins(freezeData(structuredClone(transportTable)), {jobs: tables.jobs,
+    ...(potholeRadiusM === undefined ? {} : {potholeRadiusM}), ...(loadingDurationS === undefined ? {} : {loadingDurationS}), ...(port ? {port} : {})});
+  const policies = createSoloTransportPolicies({wallet, tables, fleetTables, transportTable, plugins, weatherOf, onWeatherFallback});
   const jobs = createSoloJobs4({store, tables, plugins, policies, now, rng, onEvent, flags});
   return Object.freeze({...jobs, jobs, fleet, plugins, policies});
 }

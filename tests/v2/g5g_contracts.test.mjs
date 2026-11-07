@@ -26,7 +26,12 @@ test('G5gcFU A5(iv) trusted projection preserves rain without inventing kind', (
   assert.deepEqual(trustedContext({weather: W}).weather, {rain: true});
   assert.deepEqual(jobWeather({rain: true}), {kind: null, rain: false, key: null});
 });
-test('G5gcFU flag off leaves boot, vehicles, wire and ride source identical to dispatch', t => {
+test('G5gcFU flag off: boot, vehicles, wire and ride sources never reference the transport modules', () => {
+  const re = new RegExp(['jobs4/transport','jobs/transport','solo/transport','createTransportServer','createSoloTransportJobs4','createTransportPlugins'].join('|'));
+  for (const p of ['js/main.js','server/src/main.js','js/vehicles.js','js/ride.js','js/shared/constants.js','js/net/net.js','js/shared/protocol.js','js/shared/codec.js'])
+    assert.doesNotMatch(fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8'), re, p);
+});
+test('G5gcFU flag off leaves boot, vehicles, wire and ride source identical to dispatch (when G5G_BASE is supplied)', t => {
   const base = process.env.G5G_BASE ?? '/work/base';
   if (!fs.existsSync(base + '/js/main.js')) return t.skip('ENV: supply G5G_BASE dispatch checkout for source parity');
   for (const p of ['js/main.js','server/src/main.js','js/vehicles.js','js/ride.js','js/shared/constants.js','js/net/net.js','js/shared/protocol.js','js/shared/codec.js']) {

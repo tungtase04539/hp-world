@@ -126,9 +126,10 @@ export async function register(app, opts = {}) {
   if ((opts.enabled ?? app.config?.v2?.enabled ?? parseBool(process.env.V2_ENABLED)) !== true) return;
   const bundle = createTransportServer(opts);
   const service = name => app.has(name) ? app.get(name) : null;
-  app.provide('transportJobs4', bundle);
+  app.provide('jobs4Transport', bundle);
   const services = service('v2services');
   if (services) services.registerProvider('ride', createRideProvider({...opts, now: opts.now ?? (() => app.nowMs?.() ?? Date.now()),
     sessions: () => service('sessions'), ride: () => service('ride')}));
+  else { try { opts.onGap?.('g11_absent'); } catch { /* diagnostics only */ } }
   return bundle;
 }

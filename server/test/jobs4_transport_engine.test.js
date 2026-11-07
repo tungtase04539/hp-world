@@ -11,7 +11,7 @@ import {createSoloTransportJobs4} from '../../js/v2/solo/transport.js';
 import {createLocalSoloStore} from '../../js/v2/solo/store.js';
 import {createSoloWallet} from '../../js/v2/solo/wallet.js';
 import {GAME_DAY_S,V2_CLOCK_EPOCH_MS} from '../../js/shared/v2/clock.js';
-import {fixture,tables,fleetTables,recording} from '../../tests/v2/g5g_rules.test.mjs';
+import {fixture,tables,fleetTables,recording} from '../../tests/v2/helpers/g5g_fixture.mjs';
 const start=Math.ceil(V2_CLOCK_EPOCH_MS+GAME_DAY_S*1000/3);
 let db;
 before(async()=>{db=await createDb({driver:'pglite',pgliteDir:'memory'});await migrate(db);});
@@ -122,13 +122,23 @@ test('G5gcFU flag off register makes zero app/db calls and enabled bundle is pas
   const f=await setup(),bundle=await registerTransport(f.app,{enabled:true,...f.options});
   await registerJobs4(f.app,{enabled:true,tables,...bundle});assert.ok(f.routes.has('/v1/jobs4/accept'));
   assert.equal([...f.routes.keys()].some(p=>p.startsWith('/v1/jobs4/transport')),false);
+  assert.equal(f.app.get('jobs4Transport'),bundle);assert.deepEqual(Object.keys(bundle).sort(),['plugins','policies']);
+});
+
+test('G5gcFU register enabled wires the ride provider into G11 and reports g11_absent when v2services is missing',async()=>{
+  const f=await setup(),providers=[],gaps=[];
+  f.app.provide('v2services',{registerProvider:(name,p)=>providers.push([name,p])});
+  await registerTransport(f.app,{enabled:true,...f.options,onGap:g=>gaps.push(g)});
+  assert.deepEqual(providers.map(p=>p[0]),['ride']);assert.equal(typeof providers[0][1].verify,'function');assert.deepEqual(gaps,[]);
+  const g=await setup();await registerTransport(g.app,{enabled:true,...g.options,onGap:x=>gaps.push(x)});
+  assert.deepEqual(gaps,['g11_absent']);assert.ok(g.app.has('jobs4Transport'));
 });
 
 test('G5gcFU flag off REAL HTTP has no transport routes or services',async()=>{
   const {bootTestServer,getJson}=await import('./helpers/client.mjs');
   const s=await bootTestServer({}, {features:[['transport',{register:app=>registerTransport(app,{enabled:false})}]]});
   try {
-    assert.equal(s.app.has('transportJobs4'),false);assert.equal(s.app.has('jobs4'),false);
+    assert.equal(s.app.has('jobs4Transport'),false);assert.equal(s.app.has('jobs4'),false);
     for(const path of ['/v1/jobs4/transport','/v1/jobs4/transport/accept']) {
       assert.equal((await getJson(s.game+path)).status,404);
       assert.equal((await getJson(s.game+path,{method:'POST',headers:{'content-type':'application/json'},body:'{}'})).status,404);

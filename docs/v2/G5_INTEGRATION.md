@@ -90,7 +90,7 @@ việc 0 đ không gọi ledger. Nghề hành khách/giao hàng ở rank cao đ�
 G9 thật; không tin `ctx.vehicle.owned`. Xe công việc dùng kind từ rank table.
 
 `register(app,opts)` theo quyết định flag G0, disabled không truy cập app/DB.
-Enabled cung cấp `transportJobs4` bundle và đăng ký ride nếu `v2services` đã có.
+Enabled cung cấp `jobs4Transport` bundle ({plugins, policies}) và đăng ký ride nếu `v2services` đã có.
 Hàm này không đăng ký API jobs4: I1 phải đưa bundle vào lần register API đầu.
 Có thể dùng factory trực tiếp theo snippet trên rồi đăng ký provider riêng.
 
@@ -179,3 +179,9 @@ PostgreSQL row locks nhiều connection. Package không thay default boot, wire,
 shared vehicle hooks, migration, content hoặc dependency. I1b/I1f phải nghiệm
 thu WEATHER_SAME_VALUE, observation/geometry/crane ports, runner và observer
 trên game thật trước owner playtest.
+
+## Bàn giao bắt buộc cho I1b / I1f (rev G5gcFUB)
+
+- **Tên service:** `register(app,{enabled:true})` cung cấp `app.provide('jobs4Transport', {plugins, policies})`. Trong chế độ tích hợp, I1b không gọi `register`; nó dùng `createTransportServer().plugins/policies` và `createRideProvider` trực tiếp.
+- **`ctx.initialObservation` do authority cấp:** `makeTask` fail closed bằng `initial_observation_required` nếu ctx thiếu `initialObservation={atMs:0,x,z,v,h}`; offer khi đó `available:false`. Vị trí tin cậy không có `v/h` nên không được bịa quan sát đứng yên. I1b (ctx của `quest3Authority`) và I1f (ctx solo) PHẢI thêm observation này cùng với `weather: W` (`WEATHER_SAME_VALUE`), nếu không mọi offer vận tải đều không khả dụng.
+- **I1f dùng policy thuần, không dùng wrapper:** `createSoloTransportPolicies({wallet, tables, fleetTables, transportTable, plugins?, weatherOf, onWeatherFallback})` trong `js/v2/solo/transport.js` là đồng bộ, không tạo store/fleet/engine, trả map frozen `{offerContext, accept}` theo id plugin. Ghép vào MỘT `createSoloJobs4({store, tables, plugins, policies, ...})` của host (G20 wallet dùng chung). `createSoloTransportJobs4` chỉ là wrapper tiện cho test/demo và gọi chính factory này; I1f không khởi tạo nó.

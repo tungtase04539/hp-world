@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {createV2Kit} from '../../js/ui/v2kit.js';
 import {mountTransportJob,transportMiniGames} from '../../js/jobs4/transport/index.js';
 import {fakeDocument} from './g5aK_callers.test.mjs';
-import {fixture,tables} from './g5g_rules.test.mjs';
+import {fixture,tables} from './helpers/g5g_fixture.mjs';
 for(const id of ['xe_om','giao_hang','taxi','xe_tai'])for(const lang of ['vi','en'])test(`G5gcFU G4 ${id} ${lang}: REAL kit mount/update/cancel/dispose keeps slots and releases resources`,()=>{
   const f=fixture(),doc=fakeDocument(),host=doc.createElement('main');doc.body.append(host);globalThis.document=doc;
   const kit=createV2Kit({doc,tables,lang,tier:1});let at=0,leave=0;const releases={camera:0,controls:0,bounds:0,scene:0};
