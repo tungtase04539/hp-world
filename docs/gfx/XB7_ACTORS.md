@@ -161,6 +161,8 @@ the kit diagnostic fallback is T2 and the GLTF cheap path retains its T1 hint.
 
 For the XB7FUFU host art review, run these **sequentially on Claude's host**:
 
+On a host without `tools/qa/node_modules`, set `PW_PATH=file:///<path>/playwright-core/index.mjs` first (otherwise the tool stops with "Cannot find module playwright-core").
+
 ```sh
 node tools/qa/gpulock.mjs run -- node tools/qa/gfx/xb7_fu_shots.mjs \
   --tree . --env host --port 18220 --render pc --label new \
