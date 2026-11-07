@@ -351,3 +351,5 @@ Remaining work:
 5. Coordinate integration timing: X0eT_GO belongs before XB10b dispatch or after XB10h1 capture, never between them. No GO marker, deployment, publication or push is performed here. Real-GPU validation remains with the host graphics jobs; this box establishes metadata/functionality only.
 
 STATUS: NO-GO: lỗi nền kiểm thử cách ly import KTX2 tại js/gfx/xb4_install.js; yêu cầu toàn suite ingest/KTX2 xanh chưa đạt
+
+GHI CHÚ (duyệt): dòng STATUS NO-GO phản ánh lỗi nền kế thừa (tests/gfx_ktx2.test.mjs chặn import ./textures.js ở js/gfx/xb4_install.js), đỏ cả trên base; X0eT không hồi quy, không đụng hai tệp đó. Coi là "inherited base-red"; sửa ở job chủ XB4/KTX2.
