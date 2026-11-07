@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {assertI1FoodIsolation} from './i1f_isolation.test.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -7,11 +8,7 @@ const root=new URL('../../',import.meta.url);
 const own=['js/shared/v2/jobs/food/banh_da_cua.js','js/shared/v2/jobs/food/banh_mi_que.js','js/jobs4/food/banh_da_cua.js','js/jobs4/food/banh_mi_que.js'];
 test('G4d flag off: no external game/server/phone entry imports pair modules',()=>{
  for(const f of own)assert.ok(fs.existsSync(new URL(f,root)),f);
- function scan(dir){for(const d of fs.readdirSync(new URL(dir,root),{withFileTypes:true})){const f=dir+'/'+d.name;if(d.isDirectory())scan(f);else if(/\.(?:js|mjs|html)$/.test(f)&&!own.includes(f)&&!f.startsWith('tools/qa/')){
-  const s=fs.readFileSync(new URL(f,root),'utf8');
-  assert.doesNotMatch(s,/(?:import|export)[^;\n]*(?:food\/banh_da_cua|food\/banh_mi_que)(?:\.js)?['"]/u,f);
- }}}
- scan('js');scan('server/src');assert.doesNotMatch(fs.readFileSync(new URL('index.html',root),'utf8'),/food\/banh_(?:da_cua|mi_que)\.js/);
+ assertI1FoodIsolation();
 });
 test('G4d pure shared modules, frozen exports, inert mount imports',async()=>{
  for(const f of own){const s=fs.readFileSync(new URL(f,root),'utf8');assert.doesNotMatch(s,/\b(?:fetch|localStorage|setInterval|setTimeout|requestAnimationFrame)\s*\(/,f);
@@ -26,7 +23,5 @@ test('G4d immutable G0 contracts remain byte-identical to dispatch',()=>{
 });
 
 test('G4d no entrypoint imports any jobs4/food/ module',()=>{
- const re=/jobs4\/food\//u;
- function scan(dir){for(const d of fs.readdirSync(new URL(dir,root),{withFileTypes:true})){const f=dir+'/'+d.name;if(f.startsWith('js/jobs4/food/'))continue;if(d.isDirectory())scan(f);else if(/\.(?:js|mjs|html)$/.test(f))assert.doesNotMatch(fs.readFileSync(new URL(f,root),'utf8'),re,f);}}
- scan('js');scan('server/src');assert.doesNotMatch(fs.readFileSync(new URL('index.html',root),'utf8'),re);
+ assertI1FoodIsolation();
 });

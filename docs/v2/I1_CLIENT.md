@@ -31,3 +31,30 @@ Adapter QA bấm Start của picker xuất thân và Đóng của `#v2-story-sce
 Các cổng chưa thể xóa bằng thay đổi I1c: createSession có listener storage ẩn không có disposer; registry template xe không có unregister. I1a chưa có trong BASE I1c nên test online fuel là contract bridge có authority solo thật; full online boot thuộc I1e. Kết quả offgraph, CDP, hai tour BASE và dải nhiễu so với ứng viên của I1cF nằm trong docs/I1c_REPORT.md; không suy từ proof tĩnh thành toàn bộ parity trình duyệt.
 
 R3 áp dụng: không sửa npcs.js/main.js/dot3q.js; missing-content cần đối chiếu tác động producer với BASE, không gọi toàn trang là bất động. Hạng mục phát hành V2GATE phải được orchestrator ghi vào BACKLOG và release checklist: không public build nào được honour ?v2=1 trước khi synchronous content gate qua các producer được merge.
+
+## I1f
+
+`createI1ClientJobs(game,options)` được boot I1c gọi đúng một lần, sau `so.ready`. Promise được giữ theo game context; chỉ công bố `game.jobs4` sau khi tables, catalog, policies và registry adapter đã cài xong. `client.jobs` chính là facade này. Các app lấy `game.jobs4` hoặc `registry.solo('jobs4')`; mở app không tạo authority mới. G14 được truyền trực tiếp vào bốn dispatcher, độc lập I1d.
+
+Solo có một `createSoloJobs4` với 20 plugin thuần: bốn cảng, sáu ẩm thực, bốn vận tải và sáu dịch vụ. Store/wallet là đúng instance của I1c/G20. Không gọi `createSoloPortJobs4`, `createSoloFood`, `createSoloTransportJobs4` hay `createSoloServiceJobs4`. `createSoloTransportPolicies` là factory policy thuần được producer công bố; guard → policy bổ sung → producer, cùng `q`, đồng bộ và producer giữ quyền ghi đè offer keys. Thenable làm rollback.
+
+Facade cung cấp `transport.offers/accept/finish`, `runner(jobId,options)`, `mount(jobId,{offer,root,...})`, `mixed.ship`, `mixed.tour`, `state`, `context`, `update`, `dispose`. `adapter` giữ chữ ký G2 solo `offers(account)`, `accept(account,body)`, `finish(account,body)`, `state(account)`, account cố định `solo`. Online chỉ dùng HTTP qua `createI1ClientPorts`; không có engine local. Runner G2 nhận event gốc qua mount rồi thực hiện normalize/validate/finish thật. Request finish chỉ có taskId/reqId/events. Lifecycle gỡ UI/scene/camera; runner hoàn tất được bỏ khỏi tập tài nguyên phiên. Glue không thêm timer/rAF; update nối nhịp 1 Hz sẵn có của I1c.
+
+G23 `hp3d:v2:station` đi qua snapshot và `actions()` thật của special places; event không tự cấp tọa độ tin cậy. Nghệ sĩ/chụp ảnh/chợ dùng cùng runner; root tạm được gỡ khi đóng. Cờ hobby của kite và `body.hobby-active` chặn mở ca; Board API và các module hobby giữ nguyên.
+
+Mỗi operation solo lấy một W từ schedule với `weatherScheduleOptions(false,game.dayNight.mode,undefined,gameClock)` như display producer. Không đọc URL/debug force/interpolation. W=`jobWeather({kind})` dùng chung cho G2 ctx và G5 `weatherOf(at,input)` đồng bộ: `key` quyết định phụ cấp, `rain` quyết định physics. Đây là handoff `WEATHER_SAME_VALUE` của G5_INTEGRATION; trả pay-rain nhưng physics khô không đạt. Fallback không mưa theo I1a, không tự đặt ngưỡng gió/mưa. Street events dùng cùng time/zone thật và được chuyển vào hai call `shiftModifiers` hiện có.
+
+`solo/jobs4` nhận wallet tùy chọn để tương thích caller cũ. `earnedToday` gọi `jobEarnedToday` trên lịch sử G20 và task đã hoàn thành chưa có receipt `job4:<taskId>` tương ứng. Trừ khỏi projection những task đã có receipt canonical; không cộng pendingWallet hoặc receipt chuyển `solo_pending`/bridge-import lần nữa. Minutes vẫn theo task/job. G20 bridge cũ giữ trách nhiệm settle và retry; không thêm key ví hay công thức lương/cap.
+
+Giới hạn bắt buộc trước playtest đầy đủ:
+
+- G3: `shipShift` nằm trong wrapper có engine. Cần producer tách `createSoloPortShips({store,tables,now,rng,...})` hoặc seam tương đương được công bố; `mixed.ship` solo hiện null và `mount('ca_tau')` báo `i1_jobs_solo_ship_producer_gap`. Online giữ controller HTTP thật.
+- G4/G16: recipe authority cần read/write/proofs đồng bộ trong cùng q; backend G16 chỉ công bố `async confirm(entryId,proof)`. Chưa nối lesson/stamp và không đoán private Sổ key. Cần chủ G4/G16 công bố adapter giao dịch và proof find/taste/teacherNear thật. Wrapper G4 không được gọi theo chỉ dẫn I1f.
+- G6: catch repair/taskView nằm trong `createSoloServiceJobs4`. Cần factory recorder/view độc lập nhận store và task state của engine chung; chưa claim catches/Sổ/board side effects. Chỉ confirmed Sổ entries mở card; am_thuc còn cần đủ ba stamp, không dùng seen/all-unlocked. `createSoloTourPhoto` dùng cùng store và giữ slot chung; cap trong controller mixed vẫn cần chủ G6 đọc lịch sử ví dùng chung.
+- G19: chưa có solo work-slot/talent authority trên store G20; `workSlotPolicy` là seam inject, boot chưa có producer thật để bind. Test guard không chứng minh exclusion G19 trên host.
+- G5/I1e: host chưa công bố đầy đủ observation/geometry/loading/scene/camera ports. `game.jobs4Ports.transport` là điểm nhận port thật; thiếu observation giữ offer đóng, không dựng v/h=0. Fixture đường thẳng/radius/duration chỉ ở test.
+- G20/G8: chiều counter → jobs đã đọc cap chung; chiều jobs → counter còn chưa thấy task projection vì bridge giữ `solo_pending`. Cần seam cap dùng chung được producer cho phép; không claim đủ cap hai chiều.
+
+Gate và bằng chứng cuối nằm trong `docs/I1f_REPORT.md`. Offgraph không được nới pin/guard: hai computed edge đã unknown trên BASE, CLI hiện chưa nhận --base/--out. G4f incoming assertion mới không nằm allowlist; I1b/I1f phải được host serialize hunk isolation khi nhập. V2 tiếp tục chỉ nội bộ, V2GATE và kiểm public baseline là việc orchestrator/I1e.
+
+I1f browser handoff: ở640×360/960×540, origin Start bị đẩy khỏi viewport không có scroll container (G18/I1d shell). QA lưu ảnh/layout và dùng focus+Enter trên nút thật cho lượt sau; sửa QA mới chỉ syntax-check, chưa có four-family/diag/tour browser PASS. Không dùng helper boot exit0 thay cho jobsPass.

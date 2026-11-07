@@ -7,6 +7,7 @@ import {loadV2Story} from '../story_content.js';
 import {mountNeedsHud} from '../needs_hud.js';
 import {installSpecialPlaces} from '../../interior/special/index.js';
 import {openPhone,notify as notifyPhone} from '../../phone/registry.js';
+import {createI1ClientJobs} from './jobs.js';
 
 const sessions=new WeakMap();
 const noop=()=>{};
@@ -23,7 +24,7 @@ export function startI1Client(game,deps={}){
     if(deps.restoreNpc80Options)releases.push(deps.restoreNpc80Options);
     const online=game.net?.online===true,account=online?game.net?.economyAccountId?.(): 'solo';
     const sameIdentity=()=>!!game.net?.online===online&&(!online||game.net?.economyAccountId?.()===account);
-    let disposed=false,warned=false,solo,ports,hud,world,special,so,interval,refreshing=false;
+    let disposed=false,warned=false,solo,ports,jobs,hud,world,special,so,interval,refreshing=false;
     let allowProducers,rejectProducers;
     const producerReady=new Promise((resolve,reject)=>{allowProducers=resolve;rejectProducers=reject;});
     producerReady.catch(noop);
@@ -42,6 +43,7 @@ export function startI1Client(game,deps={}){
       // second startNpc80 invocation. Missing preflight does not touch it.
       if(solo||ports)game.npc80?.dispose?.();
       try{solo?.dispose();}catch{/* storage failure cannot keep listeners alive */}
+      try{jobs?.dispose();}catch{/* job mounts own their UI lifetime */}
       ports?.dispose();for(const release of releases.splice(0).reverse())try{release();}catch{}
     }
     const listen=(target,name,fn)=>{target?.addEventListener?.(name,fn);releases.push(()=>target?.removeEventListener?.(name,fn));};
@@ -73,8 +75,18 @@ export function startI1Client(game,deps={}){
         ...(deps.storage===undefined?{}:{storage:deps.storage})});
       allowProducers();
       so=startSo(game);await so.ready;check();
+      jobs=await createI1ClientJobs(game,{registry,solo,ports,so,content:prepared,
+        now,signal:controller.signal,loadJson:content.json,
+        context:()=>({canPlay:game.canPlay!==false,age:game.ageBand??game.net?.ageBandOf?.()??'18+',
+          accountCreatedAt:game.accountCreatedAt}),
+        stationSnapshot:()=>special?.snapshot,stationActions:()=>special?.actions()??[],stationRoot:()=>game.jobs4Ports?.stationRoot?.(),
+        onEvent:game.v2?.onEvent});check();
       const stationListeners=new Set();
-      listen(events,'hp3d:v2:station',event=>{if(!disposed)for(const callback of stationListeners)try{callback(event.detail);}catch{}});
+      listen(events,'hp3d:v2:station',event=>{
+        if(disposed)return;
+        void jobs.station(event.detail).catch(noop);
+        for(const callback of stationListeners)try{callback(event.detail);}catch{}
+      });
       const uiState=()=>({minigame:game.ui?.isAnyModalOpen?.()??false,dialogue:game.ui?.isDialogueOpen?.()??false,
         currentJob:game.jobs4?.state?.()?.active??null});
       const worldOptions={content:prepared,solo,ports,now,signal:controller.signal,uiState,
@@ -104,6 +116,7 @@ export function startI1Client(game,deps={}){
         if(disposed)return;
         if(!sameIdentity()||!ports.current()){dispose();return;}
         world.sample?.();
+        jobs.update();
         placeNeeds();
         if(solo){hud?.refresh();return;}
         if(refreshing)return;refreshing=true;
@@ -113,7 +126,7 @@ export function startI1Client(game,deps={}){
       releases.push(game.net?.social?.on?.('enabled',()=>{void refresh().catch(noop);})??noop);
       interval=(deps.setInterval??setInterval)(()=>{void refresh().catch(noop);},1000);
       await refresh();check();
-      const client=Object.freeze({enabled:true,solo,ports,world,so,special,hud,content:prepared,signal:controller.signal,
+      const client=Object.freeze({enabled:true,solo,ports,jobs,world,so,special,hud,content:prepared,signal:controller.signal,
         current:()=>!disposed&&sameIdentity(),dispose,
         subscribeStations(fn){stationListeners.add(fn);return ()=>stationListeners.delete(fn);},
         updateShopState(state){if(!disposed)special?.setLotStates(lots(state));},

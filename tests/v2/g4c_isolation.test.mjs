@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {assertI1FoodIsolation} from './i1f_isolation.test.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -13,8 +14,7 @@ test('G4c isolation: both plugins and mounts exist and import with no registrati
  assert.equal(effects,0);
 });
 test('G4c isolation: flag-off boot has no external import of these plugins or mounts',()=>{
- const hits=[];for(const folder of ['js','server/src'])for(const f of walk(new URL(folder,root).pathname)){const rel=path.relative(root.pathname,f).replaceAll('\\','/');if(rel.startsWith('js/jobs4/food/')||rel.startsWith('js/shared/v2/jobs/food/'))continue;if(!/\.(?:js|mjs|html)$/.test(f))continue;const s=fs.readFileSync(f,'utf8');if(/(?:import|from|import\()[^;\n]*(?:jobs\/food|jobs4\/food)\/(?:phu_bep|tra_da)/.test(s))hits.push(rel);}assert.deepEqual(hits,[]);
- assert.doesNotMatch(fs.readFileSync(new URL('index.html',root),'utf8'),/food\/(?:phu_bep|tra_da)/);
+ assertI1FoodIsolation();
 });
 test('G4c isolation: pure rules, lazy mounts, no payments, brands, emoji or SVG copy',()=>{
  for(const p of own){const s=fs.readFileSync(new URL(p,root),'utf8');assert.deepEqual(brandHits(s),[],p);assert.doesNotMatch(s,/\p{Extended_Pictographic}|<(?:text|tspan)\b/u,p);assert.doesNotMatch(s,/\bfetch\s*\(|localStorage|sessionStorage|requestAnimationFrame|setInterval|wallet|ledger|shiftPay|jobXp/,p);if(p.startsWith('js/shared/'))assert.doesNotMatch(s,/\b(?:document|window|navigator)\b|node:|Date\.now|Math\.random|performance\.now/,p);}

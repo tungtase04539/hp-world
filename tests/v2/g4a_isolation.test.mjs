@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {assertI1FoodIsolation} from './i1f_isolation.test.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
@@ -8,13 +9,7 @@ function files(dir){return readdirSync(new URL(dir,root),{withFileTypes:true}).f
 
 const G4D_MOUNTS=['js/jobs4/food/banh_da_cua.js','js/jobs4/food/banh_mi_que.js'];
 test('G4a flag-off has no imports from existing client/server/entry paths',()=>{
- const G4F_ADAPTERS=['server/src/game/jobs4/food.js','js/v2/solo/food.js'];
- for(const p of [...files('js/'),...files('server/src/'),'index.html']){
-  // mount js/jobs4/food/ (G4c, G4d) import replay thuần từ shared; mọi tệp khác vẫn bị quét
-  if(p.startsWith(g4)||p.startsWith('js/jobs4/food/')||G4D_MOUNTS.includes(p)||G4F_ADAPTERS.includes(p)||!/\.(?:js|mjs|html)$/.test(p))continue;
-  const text=readFileSync(new URL(p,root),'utf8');
-  assert.doesNotMatch(text,/(?:import\s*(?:\([^)]*|[^;\n]*)|export[^;\n]*from\s*)['"][^'"]*(?:jobs\/food\/|jobs_food\.json|G4_FOOD_CONTRACTS)/,p);
- }
+ assertI1FoodIsolation();
 });
 
 test('G4a importing rules adds no globals, timers or listeners',()=>{
