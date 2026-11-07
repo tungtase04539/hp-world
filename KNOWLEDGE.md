@@ -2318,6 +2318,10 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
 65. **Hai vòng waker mồ côi (từ 07/11 11:12) nuốt cảnh báo** (08/11): chúng có trước luật tự thoát, chạy mãi, đọc trước final_gate.log, đẩy
     waker.off rồi in vào ống không ai nghe ⇒ A2GR rc=2 01:48 không đánh thức Claude (selfcheck bắt sau 2 giờ). Sửa: giết đúng PID; selfcheck
     mục 4b tự giết vòng waker.sh sống > 32 phút và báo. Bài học: bộ đọc dùng chung vị trí đọc phải có đúng MỘT người đọc.
+66. **Bước soát gộp một lần ghim tài nguyên mà chính việc báo NO-GO** (08/11 A20G): A2GR gộp kiểu "cải thiện một phần" (chỉ mã) nên dấu
+    `NOIBO_MERGED A2GR` thả A20G; A20G tự báo NO-GO (LITE P5–P8 4,2–4,9k tam giác > trần 1,94k) nhưng soát chọn C ⇒ noibo ghim ba53911e.
+    Sửa: luật PIN RULE trong advreview (đổi ASSETS_SHA/ghim kho + báo cáo NO-GO hoặc FOLLOWUP "không ghim" ⇒ không bao giờ C); luật
+    ATTACH/PIN nay nằm ở phần lời nhắc LUÔN hiện (trước đây ATTACH chỉ hiện khi việc có việc phụ thuộc chờ). A22G đo GPU thật quyết giữ/gỡ.
 
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
