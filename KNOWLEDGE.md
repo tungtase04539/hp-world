@@ -450,6 +450,17 @@ node process_osm.mjs     # sinh ../js/mapdata.js + mask_debug.png + log kiểm t
 
 ## 8. Kiểm thử tự động (chạy trước MỌI lần push thay đổi thế giới)
 
+### 8.0 Kiểm thử có chọn lọc + CI noibo (08/11/2026, chủ dự án duyệt)
+- Đo trên noibo 149a2560: bộ đầy đủ chạy tuần tự 47 phút (52 phút kể cả `tests/net/interior_lifecycle` treo), song song 21 phút (server
+  chiếm 74 %; server ở 5 GB chỉ an toàn concurrency 4). 4 tệp chỉ chạy tuần tự (`gfx_xb10a_*`, cổng cố định 18270/18271); 62 tệp hỏng sẵn.
+  Lệnh v2 trong primer thiếu `--import ./tests/net/register.mjs` (35/41 tệp v2 "hỏng" là vì thế); 40 tệp (tests/ai, talent, ds, char, tools/)
+  không lệnh primer nào chạy. Số liệu: hp-world-work/ci/measure/REPORT.md, ci/serial.json.
+- `tools/ci/test_select.mjs` (bản sao cho hộp: box-attach/primer/test_select.mjs): chọn test theo đồ thị import, đọc tệp, test "quét thư
+  mục/git ls-files", tên trùng; thay đổi toàn cục ⇒ chạy đủ. Hộp: `--base "$(git rev-list --max-parents=0 HEAD)" --run`; host: `--base noibo --run`.
+  Chạy lại 30 lần gộp: trung bình 78/1.111 test (7 %), 0 bỏ sót. Việc KHÔNG chạy cả bộ nữa (primer §5, RULES_SPEC "TESTS", HOST_RULES).
+- `phaseD/noibo_ci.mjs`: sau mỗi lần gộp chạy cả bộ song song trong hp-box:2 (--network none, volume Linux hp-ci-w), lọc chập chờn, chạy lại
+  ở sha trước (CI_DRIFT), bisect merge thủ phạm (CI_FAIL … do <TAG>), tự xếp CIFIX<k> (tối đa 2 mở). Lần đầu = mốc (CI_BASELINE).
+
 ```bash
 # Windows (từ Đợt 3 WP8): Chrome HỆ THỐNG headless + GPU thật (ANGLE d3d11) qua playwright-core — tools/qa/launch.mjs.
 # PW_PATH = module playwright-core (mặc định: bản ở scratchpad phiên 04e77d80), CHROME_PATH = chrome.exe.
