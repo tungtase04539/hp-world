@@ -23,10 +23,11 @@ export async function decodeHorizonTile(m) {
     let y=cache.get(key);if(y===undefined){y=Math.max(2,groundHeightNoDeck(x,z));cache.set(key,y);}
     position[i*3+1]+=y;
   }
-  const tile={b,n,x:m.x,z:m.z,landmark};tileCache.set(m.key,tile);
+  if(m.mode==='gfx2'){const [{remapHorizonColours},{HLOD_DATA}]=await Promise.all([import('./gfx/lod/horizon_buffers.js'),import('./gfx/lod/horizon_data.js')]);remapHorizonColours(position,new Int8Array(b,4+n*12,n*3),new Uint8Array(b,4+n*15,n*3),HLOD_DATA);}
+  const tile={b,n,x:m.x,z:m.z,landmark};tileCache.set(m.mode==='gfx2'?`gfx2:${m.key}`:m.key,tile);
   return tile;
 }
-export async function ensureHorizonTile(m){return tileCache.get(m.key)||await decodeHorizonTile(m);}
+export async function ensureHorizonTile(m){return tileCache.get(m.mode==='gfx2'?`gfx2:${m.key}`:m.key)||await decodeHorizonTile(m);}
 export function clearHorizonTileCache(){tileCache.clear();}
 export function mergeHorizonBuffers(entries){
   const total=entries.reduce((sum,t)=>sum+(t.landmarksOnly?t.landmark?.reduce((n,v)=>n+(v?1:0),0)||0:t.n),0),b=new ArrayBuffer(4+total*18),view=new DataView(b);
@@ -50,10 +51,10 @@ export function mergeHorizonBuffers(entries){
 async function onMessage({data:m}) {
   try {
     if(m.kind==='merge') {
-      const entries=m.entries||[],needed=new Set(entries.map(t=>t.key));
+      const entries=m.entries||[],needed=new Set(entries.map(t=>m.mode==='gfx2'?`gfx2:${t.key}`:t.key));
       for(const key of tileCache.keys())if(!needed.has(key))tileCache.delete(key);
       const decoded=[];
-      for(const entry of entries)decoded.push({...entry,...await ensureHorizonTile(entry)});
+      for(const entry of entries)decoded.push({...entry,...await ensureHorizonTile(m.mode==='gfx2'?{...entry,mode:'gfx2'}:entry)});
       const buckets=new Map();
       for(const tile of decoded){const key=tile.group||`r${tile.ring}s${tile.sector}`;let group=buckets.get(key);if(!group)buckets.set(key,group=[]);group.push(tile);}
       const groups=[],transfer=[];
