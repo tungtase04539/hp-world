@@ -2263,6 +2263,12 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
 53. **Monitor hết hạn không giết tiến trình trên Windows** (07/11 11:3x): mỗi lần đặt lại Monitor `waker.sh` (30 phút) để lại vòng cũ chạy tiếp —
     38 vòng song song từ 06/11 13:53, mỗi vòng `wc -l` + `tail` nhật ký 3 MB mỗi 10 giây. Sửa: `phaseD/waker.sh` tự thoát sau 1790 s; đã dừng 38
     vòng mồ côi (Invoke-CimMethod Terminate). Mọi vòng lặp chạy dưới Monitor/tác vụ nền trên máy này phải TỰ có hạn giờ, không trông vào trình bao.
+54. **Đợt asset A20 kẹt 7 ngày vì thiếu gltfpack trên máy** (01–07/11): A8/A12F ghi `NEEDS_MESHOPT.txt` để "Claude nén trên host" nhưng máy chưa
+    từng có gltfpack (gltf-transform `meshopt` KHÔNG tương đương: tự lượng tử hoá, trái `-noq`, không có `-kn/-km/-ke`) ⇒ không ai ghi
+    `A20_STORAGE_READY`, A20/E11 chờ im lặng. Nay: gltfpack 1.3.0 (npm, meshoptimizer) ở `C:/Users/Admin/hp-world-work/tools-bin/gltfpack`
+    (`node .../node_modules/gltfpack/cli.js`), chủ dự án duyệt tải 07/11. Đợt A20 = assets-storage `f5c6ccf7` (138 tệp; A2F/A3F2 nguyên,
+    A8/A12F nén; kiểm cấu trúc bằng scratchpad `a20_packcheck.mjs`). Việc chờ "Claude làm trên host" phải có dấu tay đăng ký (manual_markers.json)
+    để depsweep báo khi kẹt — A20_STORAGE_READY trước đây không đăng ký nên selfcheck không thấy.
 
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
