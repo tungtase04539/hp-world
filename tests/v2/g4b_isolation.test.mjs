@@ -1,4 +1,6 @@
 import test from 'node:test';
+import {offGraph} from '../../tools/qa/i1_offgraph.mjs';
+const integrationEdge=p=>/^(?:js\/v2\/integration\/|server\/src\/game\/v2\/(?:integration|features)\/)/.test(p);
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -13,7 +15,7 @@ const walk=dir=>fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirector
 test('G4b flag off: no incoming production edge and no G4a/G2/G14/world imports',()=>{
   assert.equal(typeof createFoodPresentation,'function');
   for(const dir of ['js','server/src'])for(const p of walk(fileURLToPath(new URL(dir,root)))){
-    const rel=path.relative(new URL('.',root).pathname,p);if(rel.startsWith('js/jobs4/food/'))continue;
+    const rel=path.relative(new URL('.',root).pathname,p);if(integrationEdge(rel)||rel.startsWith('js/jobs4/food/'))continue;
     if(!/\.(?:js|mjs)$/.test(p))continue;
     const s=fs.readFileSync(p,'utf8');assert.doesNotMatch(s,/(?:import|export)[\s\S]{0,150}(?:jobs4\/food\/|jobs_food_look)/,rel);
   }
@@ -48,4 +50,17 @@ test('G4b lazy CSS and isolated reusable stage stay scoped and free of text SVG'
   for(const profile of ['T3','T2','T2M','T1','T0'])assert.ok(stage.includes(profile));
   assert.match(shots,/connectOverCDP/);assert.match(shots,/--helper/);assert.match(shots,/--out/);
   assert.doesNotMatch(shots,/chromium\.launch|video:|tracing\.start/);
+});
+
+test('G4B I1 incoming edges stay behind the verified off graph',()=>{
+ const isFood=p=>p.startsWith('js/jobs4/food/')||p.startsWith('js/shared/v2/jobs/food/');
+ assert.deepEqual(offGraph().files.filter(isFood),[]);
+});
+
+test('G4B I1 synthetic eager default import is rejected',()=>{
+ const isFood=p=>p.startsWith('js/jobs4/food/')||p.startsWith('js/shared/v2/jobs/food/');
+ const read=file=>fs.readFileSync(new URL(file,root),'utf8');
+ const eager=offGraph(undefined,{readFile:file=>read(file)+(file==='js/main.js'?"\nimport './jobs4/food/index.js';\n":'')});
+ assert.ok(eager.edges.some(edge=>edge.file==='js/main.js'&&edge.target==='js/jobs4/food/index.js'&&!edge.gated));
+ assert.throws(()=>assert.deepEqual(eager.files.filter(isFood),[]),assert.AssertionError);
 });

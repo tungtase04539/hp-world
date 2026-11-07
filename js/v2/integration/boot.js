@@ -1,5 +1,6 @@
 import {createI1ClientPorts,createI1Content} from './ports.js';
 import {createI1Solo} from './solo.js';
+import {createI1ClientJobs,prepareI1JobTables} from './jobs.js';
 import {createWorldClock} from '../world.js';
 import {startI1World} from './world.js';
 import {startSo} from '../so_boot.js';
@@ -23,7 +24,7 @@ export function startI1Client(game,deps={}){
     if(deps.restoreNpc80Options)releases.push(deps.restoreNpc80Options);
     const online=game.net?.online===true,account=online?game.net?.economyAccountId?.(): 'solo';
     const sameIdentity=()=>!!game.net?.online===online&&(!online||game.net?.economyAccountId?.()===account);
-    let disposed=false,warned=false,solo,ports,hud,world,special,so,interval,refreshing=false;
+    let disposed=false,warned=false,solo,ports,hud,world,special,so,jobs,interval,refreshing=false;
     let allowProducers,rejectProducers;
     const producerReady=new Promise((resolve,reject)=>{allowProducers=resolve;rejectProducers=reject;});
     producerReady.catch(noop);
@@ -37,7 +38,7 @@ export function startI1Client(game,deps={}){
     function dispose(){
       if(disposed)return;disposed=true;controller.abort();rejectProducers(Error('i1_session_unavailable'));
       if(interval!==undefined)(deps.clearInterval??clearInterval)(interval);
-      for(const producer of [so,special,world,hud])try{producer?.dispose();}catch{/* release remaining owners */}
+      for(const producer of [jobs,so,special,world,hud])try{producer?.dispose();}catch{/* release remaining owners */}
       // This is the existing first-render producer's public lifecycle, never a
       // second startNpc80 invocation. Missing preflight does not touch it.
       if(solo||ports)game.npc80?.dispose?.();
@@ -64,6 +65,7 @@ export function startI1Client(game,deps={}){
         await producerReady;check();return content.json(path);
       }}).catch(noop);
       const prepared=await content.preflight();check();
+      const jobTables=await prepareI1JobTables(prepared.tables,content,prepared.soContent);check();
       const now=deps.now??createWorldClock(game);
       ports=createI1ClientPorts(game,{...deps.ports,fetch:deps.fetch,signal:controller.signal});check();
       if(!online){solo=await createI1Solo({game,registry,tables:prepared.tables,now,storage:deps.storage,eventTarget:events,current:()=>!disposed&&sameIdentity()});check();npcOptions.store=solo.store;}
@@ -73,7 +75,14 @@ export function startI1Client(game,deps={}){
         ...(deps.storage===undefined?{}:{storage:deps.storage})});
       allowProducers();
       so=startSo(game);await so.ready;check();
+      jobs=await createI1ClientJobs(game,{...deps.jobs,prepared:jobTables,solo,ports,so,now,signal:controller.signal,
+        station:()=>special?.snapshot,stationActions:()=>special?.actions()??[]});check();
+      own('jobs4',jobs);
+      if(solo){const registered=registry.registerSolo('jobs4',jobs.solo);if(registered!==true)throw Error('i1_solo_registration:jobs4:'+registered.code);}
       const stationListeners=new Set();
+      stationListeners.add(detail=>{void jobs.station(detail).catch(()=>{
+        try{(deps.warn??console.warn)('[v2] job station unavailable');}catch{/* diagnostics must not escape the event listener */}
+      });});
       listen(events,'hp3d:v2:station',event=>{if(!disposed)for(const callback of stationListeners)try{callback(event.detail);}catch{}});
       const uiState=()=>({minigame:game.ui?.isAnyModalOpen?.()??false,dialogue:game.ui?.isDialogueOpen?.()??false,
         currentJob:game.jobs4?.state?.()?.active??null});
@@ -104,6 +113,7 @@ export function startI1Client(game,deps={}){
         if(disposed)return;
         if(!sameIdentity()||!ports.current()){dispose();return;}
         world.sample?.();
+        jobs.sample();
         placeNeeds();
         if(solo){hud?.refresh();return;}
         if(refreshing)return;refreshing=true;
@@ -113,7 +123,7 @@ export function startI1Client(game,deps={}){
       releases.push(game.net?.social?.on?.('enabled',()=>{void refresh().catch(noop);})??noop);
       interval=(deps.setInterval??setInterval)(()=>{void refresh().catch(noop);},1000);
       await refresh();check();
-      const client=Object.freeze({enabled:true,solo,ports,world,so,special,hud,content:prepared,signal:controller.signal,
+      const client=Object.freeze({enabled:true,solo,ports,world,so,special,hud,jobs,content:prepared,signal:controller.signal,
         current:()=>!disposed&&sameIdentity(),dispose,
         subscribeStations(fn){stationListeners.add(fn);return ()=>stationListeners.delete(fn);},
         updateShopState(state){if(!disposed)special?.setLotStates(lots(state));},
