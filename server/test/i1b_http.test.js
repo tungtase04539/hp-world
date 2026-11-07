@@ -79,7 +79,7 @@ test('I1b real HTTP four families score and pay one durable task; far transport 
   const o=await f.offer(id);assert.equal(o.available,true,JSON.stringify(o));
   const accepted=await f.call('/v1/jobs4/accept',{taskId:o.taskId,reqId:1});assert.equal(accepted.status,200,JSON.stringify(accepted));
   const raw=logs(o.task),events=Array.isArray(raw)?raw:raw.events;
-  f.time(f.now()+Math.max(o.minDurationS*1000,events.at(-1).atMs));
+  f.time(f.now()+Math.ceil(Math.max(o.minDurationS*1000,events.at(-1).atMs)));
   if(id==='giao_hang'){const end=events.filter(e=>e.kind==='tel').at(-1).payload;f.place({x:end.x,z:end.z});}
   const r=await f.call('/v1/jobs4/finish',{taskId:o.taskId,reqId:2,events});assert.equal(r.status,200,JSON.stringify(r));assert.equal(r.body.valid,true,JSON.stringify(r));assert.ok(r.body.money>0);
   const replay=await f.call('/v1/jobs4/finish',{taskId:o.taskId,reqId:2,events});assert.equal(replay.body.replay,true);
@@ -126,7 +126,7 @@ test('I1b trusted street occurrences reach actual accept and settlement with the
  const expected=shiftModifiers(f.c.tables,{jobId:'phu_bep',gameHour:gameHourFloat(at),weather:f.c.weather.sample(at),streetEvents:event});assert.deepEqual(o.modifiers,expected);
  await f.call('/v1/jobs4/accept',{taskId:o.taskId,reqId:1});
  assert.deepEqual((await f.db.one('SELECT modifiers FROM v2_jobs4_task WHERE task_id=$1',[o.taskId])).modifiers,expected);
- const events=solution(o.task);f.time(at+Math.max(o.minDurationS*1000,events.at(-1).atMs));
+ const events=solution(o.task);f.time(at+Math.ceil(Math.max(o.minDurationS*1000,events.at(-1).atMs)));
  const result=await f.call('/v1/jobs4/finish',{taskId:o.taskId,reqId:2,events});assert.equal(result.body.valid,true,JSON.stringify(result));
  const args={rank:o.rank,seconds:result.body.verifiedMinutes*60,quality:result.body.quality,minutesWorkedToday:0,earnedToday:0,dailyCap:f.c.tables.economy.dailyCaps.later,afkMs:0,groupRealPlayers:1};
  assert.equal(result.body.money,shiftPay(f.c.tables.economy,{...args,modifiers:expected}));
@@ -166,7 +166,7 @@ test('I1b real cups reads the paid G2 task once across HTTP finish replay and re
  const entry=await f.call('/v1/cups/register',{kind:'job',reqId:randomUUID()});assert.equal(entry.status,200,JSON.stringify(entry));
  const o=await f.offer('banh_da_cua');assert.equal(o.available,true,JSON.stringify(o));
  await f.call('/v1/jobs4/accept',{taskId:o.taskId,reqId:1});const events=solution(o.task);
- f.time(f.now()+Math.max(o.minDurationS*1000,events.at(-1).atMs));
+ f.time(f.now()+Math.ceil(Math.max(o.minDurationS*1000,events.at(-1).atMs)));
  const done=await f.call('/v1/jobs4/finish',{taskId:o.taskId,reqId:2,events});assert.equal(done.body.valid,true,JSON.stringify(done));assert.ok(done.body.money>0);
  await f.app.get('clubCups').tick();
  const snapshot=()=>f.db.one('SELECT score,revision,detail FROM v2_cup_entry WHERE id=$1',[entry.body.entryId]),before=await snapshot();
