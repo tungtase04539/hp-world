@@ -33,5 +33,44 @@ export const createV2Registry=Object.freeze(()=>{
 });
 
 const registry=createV2Registry();
-export const init=Object.freeze(gameCtx=>registry.init(gameCtx));
+const ready=new WeakMap();
+const clients=new WeakMap();
+const contextMissing=gameCtx=>[
+  !gameCtx?.scene?.isScene&&'scene',!gameCtx?.camera?.isCamera&&'camera',!gameCtx?.renderer&&'renderer',
+].filter(Boolean);
+export const init=Object.freeze(gameCtx=>{
+  const result=registry.init(gameCtx);
+  if(registry.enabled()&&contextMissing(gameCtx).length===0&&!ready.has(gameCtx)){
+    // npcs.js may render before this dynamic import settles. Publish its real
+    // options seam synchronously; the bootstrap replaces this waiting fetch
+    // on the SAME object before releasing content or the shared solo store.
+    const prior=Object.getOwnPropertyDescriptor(gameCtx,'npc80Options'),npc80Options={...gameCtx.npc80Options};
+    let pending,publishError;
+    const waitForBoot=async(...args)=>{
+      const client=await pending;
+      if(client.current?.()!==true||npc80Options.fetch===waitForBoot)throw new Error('i1_input_missing:npc80Options.fetch');
+      return npc80Options.fetch(...args);
+    };
+    npc80Options.fetch=waitForBoot;
+    const restoreNpc80Options=()=>{
+      if(gameCtx.npc80Options!==npc80Options)return;
+      if(prior)Object.defineProperty(gameCtx,'npc80Options',prior);else delete gameCtx.npc80Options;
+    };
+    try{gameCtx.npc80Options=npc80Options;}catch{publishError=new Error('i1_input_missing:writable_npc80Options');}
+    pending=(publishError?Promise.reject(publishError):import('./integration/boot.js')
+      .then(module=>module.startI1Client(gameCtx,{registry,npc80Options,restoreNpc80Options}))).then(client=>{
+      if(!client.enabled)restoreNpc80Options();
+      clients.set(gameCtx,client);return client;
+    });
+    ready.set(gameCtx,pending);pending.catch(()=>{try{restoreNpc80Options();}catch{}});
+  }
+  return result;
+});
 export const getV2Enabled=Object.freeze(()=>registry.enabled());
+export const solo=Object.freeze(name=>registry.solo(name));
+export const whenV2Ready=Object.freeze(gameCtx=>{
+  if(clients.get(gameCtx)?.current?.()===false)return Promise.reject(new Error('i1_session_unavailable:account_changed_or_disposed'));
+  if(gameCtx&&ready.has(gameCtx))return ready.get(gameCtx);
+  if(!registry.enabled())return Promise.resolve(Object.freeze({enabled:false}));
+  return Promise.reject(new Error('i1_input_missing:'+(contextMissing(gameCtx).join(',')||'registry.init(gameCtx)')));
+});
