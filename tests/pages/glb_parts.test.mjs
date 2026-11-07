@@ -166,10 +166,11 @@ test('kế hoạch dựng từ HEAD: bản gốc OVERSIZE được phát hành =
     assert.ok(paths.has(u.replace(/^assets\//, 'assets_lite/')), 'lite nguyên tệp');
     assert.ok(![...paths].some((x) => x.startsWith(u.replace(/^assets\//, 'assets_lite/') + '.part')), 'lite không chia');
   }
-  const lc = p.split.find((s) => s.path === 'assets/lechan.glb');
-  assert.ok(lc, 'lechan (đã bỏ khỏi IP_REMOVED 22/10) được chia phần');
-  assert.deepEqual(lc.parts.map(([x]) => x), ['assets/lechan.glb.part0', 'assets/lechan.glb.part1']);
-  assert.equal(lc.parts.reduce((a, [, n]) => a + n, 0), lc.bytes);
+  const lc = p.plan.find((e) => e.path === 'assets/lechan.glb');
+  assert.ok(lc, 'A20: lechan phát hành nguyên tệp');
+  assert.ok(lc.size <= GLB_PART_BYTES, 'A20: lechan ≤ 24 MiB');
+  assert.ok(!p.split.some((s) => s.path === lc.path), 'lechan không chia phần');
+  for (const s of p.split) assert.equal(s.parts.reduce((a, [, n]) => a + n, 0), s.bytes);
   for (const e of p.plan) assert.ok(e.size <= 25 * MiB, `${e.path} ${e.size}`);
 });
 
