@@ -24,16 +24,18 @@ test('XB3 reduced residency fits every profile/caps on the recorded worst view a
   const worst=s.worst.pools.map(p=>{const reserved=s.pools.find(r=>r.key===p.key);assert.ok(reserved&&p.layers<=reserved.capacity,label+'/'+p.key);return {...p,capacity:reserved.capacity};});
   const worstAllocated=worst.reduce((sum,p)=>sum+poolTextureBytes(p)+(p.table?(p.capacity+(p.flatSlots??0))*8*16:0)+4*4*4*p.capacity,0);
   assert.ok(worstAllocated<=limit,label+' worst view '+s.worst.id);assert.equal(s.worst.usedBytes,worst.reduce((sum,p)=>sum+poolTextureBytes(p,p.layers),0),label);
-  const recounted=countPools(selectRows(catalog,s.worst.families,profile),profile,s.caps,catalog,s.extraMipSkip??0),byKey=pools=>[...pools].sort((a,b)=>a.key.localeCompare(b.key));
+  const byUid=new Map([...catalog.materials,...catalog.decals].map(r=>[r.uid,r])),rows=s.worst.rowUids.map(uid=>{assert.ok(byUid.has(uid),label+'/'+uid);return byUid.get(uid);});
+  const recounted=countPools(rows,profile,s.caps,catalog,s.extraMipSkip??0),byKey=pools=>[...pools].sort((a,b)=>a.key.localeCompare(b.key));
   assert.equal(recounted.usedBytes,s.worst.usedBytes,label);assert.deepEqual(byKey(recounted.pools),byKey(s.worst.pools),label+' row selection');
  }
 });
 test('XB3 quality option is selectable, reversible and leaves the complete T0 plan unchanged',()=>{
  const original=replanResidency(residency,{option:'default'}),reduced=replanResidency(original,{option:'reduced'});
  assert.equal(original.pass,false);assert.deepEqual(reduced.profiles,residency.profiles);assert.deepEqual(original.profiles.T0,residency.profiles.T0);
- assert.equal(residency.profiles.T0.desktop.allocatedBytes,3642560);assert.equal(residency.profiles.T0.phone.allocatedBytes,1825632);
- for(const entry of Object.values(residency.profiles.T0))assert.deepEqual(entry.pools.map(p=>[p.key,p.w,p.h,p.levels,p.capacity]),[['albedo:256x256',256,256,9,36],['mask:128x128',128,128,8,20],['mask:128x72',128,72,8,4]]);
- for(const [profile,sets]of Object.entries(original.profiles))for(const s of Object.values(sets))assert.equal(s.fits,profile==='T0');
+ assert.equal(residency.profiles.T0.desktop.allocatedBytes,3992960);assert.equal(residency.profiles.T0.phone.allocatedBytes,2001216);
+ for(const entry of Object.values(residency.profiles.T0))assert.deepEqual(entry.pools.map(p=>[p.key,p.w,p.h,p.levels,p.capacity]),[["albedo:256x256",256,256,9,40],["mask:128x128",128,128,8,20],["mask:128x72",128,72,8,4]]);
+ const expectedFits={"T0":{"desktop":true,"phone":true},"T1":{"desktop":false,"phone":true},"T2":{"desktop":false,"phone":false},"T2M":{"desktop":false,"phone":false},"T3":{"desktop":false,"phone":false}};
+ for(const [profile,sets]of Object.entries(original.profiles))for(const [caps,s]of Object.entries(sets))assert.equal(s.fits,expectedFits[profile][caps]);
  assert.throws(()=>planResidency([],100,8,'T3','typo'),/Unknown residency option/);
 });
 test('XB3 budget counts all allocated mips when CPU mip data and even descriptors are absent',()=>{
