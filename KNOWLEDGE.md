@@ -13199,3 +13199,32 @@ Station phải kiểm lại runner sau await offers để event G23 không xóa 
 - Targeted12/12 đạt; BASE chỉ copy test mới thất bại vì thiếu implementation module. Off V2 unset/0 khớp116route/5admin/51timer/65subscriber callback; chỉ PONG.serverTime byte5..12 chuẩn hóa theo hai BASE thật. Smoke8x120 là chức năng, không đo perf; finite310s có wage thật và replay, không thay clock/seed/economy. Một development run lỗi internal được giữ làm bằng chứng; các run tiếp theo và nguồn cuối kiểm riêng trong báo cáo.
 - Controller hiện chỉ ordinary nghe_si/sua_xe/tra_da/phu_bep; G11 quote/start/complete/cancel theo kết quả thật, không cài provider giả trong executable. G4 foodProofs/unpaid-order, G5 geometry/ride quality và G6 repair/photo/tour factory vẫn là gap upstream; chưa chứng nhận B1 coverage, u18/group/ownership/passive live. Full200x2h,500CCU và >=5ABBA là I1soak HOST; H1/H3/B1 đợi I1e/g/h, B1 thêm host soak. V2GATE vẫn chặn public activation.
 - Gate bắt buộc chưa xanh: checksum attachment PREFLIGHT_GAPS.md lệch manifest; suite runner BASE/final dừng trước test vì fixture depth tại tests/fixtures/gfx_xb3/design/XD1/data. Không sửa attachment/gate hoặc tool ngoài scope. Supplemental suites có timeout/browser guard, chỉ chẩn đoán; số và failure names cuối nằm docs/I1g_REPORT.md và evidence/i1g/. STATUS PARTIAL cho tới khi khép đủ gate.
+
+## H2Qa (2026-11-07)
+
+- Công cụ mới ở `tools/voice_qa/`, API/host descriptor ở `docs/v2/VOICE_QA.md`, báo cáo `docs/H2Qa_REPORT.md`. H2 là producer riêng chưa viết; H2Qb cần H2 generated + G13-final do orchestrator ghi. Không gọi recognizer/provider thật hay tạo audio sản xuất trong hộp; tests dùng adapter giả và Python worker thật với package stub.
+- Corpus recompute6208 lineId/289991 VI code points/9roles/10emotions,0 N/L cố ý; structural story openings76. Safe ID dùng UTF-8 hex có inverse; ttsText phải giữ script words sau spacing/punctuation/number normalization. So khớp phương ngữ chỉ ở comparison, giữ raw tone metrics riêng.
+- Calibration150 WAV đã duyệt:0 signal-HARD; reference chỉ cho calibration là median−16.121355358115096 LUFS. Baselines frozen theo index.role, production dùng voice_id/H2 target. Historical PRE-MASTER48/150 SOFT(32%), không phải fresh recognizer và không dùng timestamps cho release. Fresh consensus deferred to H2Qb.
+
+|Positive class|Intended detections|Reason|
+|---|---:|---|
+|tail_cut_25|128/150|abrupt_end|
+|tail_cut_40|126/150|abrupt_end|
+|head_cut_20|150/150|text_head_deletion|
+|leading_silence|150/150|leading_silence|
+|trailing_silence|150/150|trailing_silence|
+|internal_silence|150/150|internal_pause|
+|clamp_plus12|150/150|clipped_run|
+|quiet_minus20|150/150|loudness|
+|all_zero|150/150|near_silent|
+|swapped|150/150|text_mixup|
+|appended|150/150|text_extra_speech|
+|identical_pcm|150/150|identical_pcm|
+|clicks|150/150|crackle|
+|noise_bed|150/150|pause_noise|
+|truncated_wav|150/150|decode_failure|
+
+- Tail cuts còn miss22+24: matrix giữ nguyên exact misses, không cho một cờ khác thay intended abrupt_end. Grid toàn cục không đạt đồng thời negative0 + tail recall300/300. Crackle có9 candidate false positives/150 nên vẫn SOFT; noise-bed negative0/positive150 nhưng cũng giữ SOFT cho kiểm tra host. Các lớp text head/mix-up/appended trong box chỉ là transcript fixtures inject rõ, không chứng minh nhận dạng audio thật. Trạng thái H2Qa PARTIAL.
+- Giữ margin scope write-once qua descriptors/owner rounds. Sum durable task costs + remaining client reservations + unack intents, join/dedupe task/request/asset; task đã giảm reservation không trừ lần hai. Ambiguous POST dùng slot trọn đời, không retry; chỉ client recovery. Audio/H2 input/snapshots không overwrite. Client ai33 và tests/ai giữ nguyên.
+- Owner exports partial vẫn xử lý mọi explicit row. Đạt khóa take/hash; bỏ tồn tại qua sample mới; conflict một dòng không chặn dòng khác. New retake cần export/marker hash mới, ended của take cũ không bulk-approve take mới. Wilson dùng denominator explicit n, giữ original random100 outcomes bất biến, không suy rộng sample có ràng buộc ra toàn corpus.
+- Deadline gồm regression, lock wait, load và request;15phút cuối đóng worker/audit/report. Master callable probe và thực thi trong child bounded. Missing/failed STT hoặc calibration fingerprint khác không được mở paid gate. Census unchanged có10 offenders ngoài H2Qa trên cả base/final; host regression vẫn chặn nếu chưa được job có quyền sửa. World/render không đổi nên diag/tour không áp dụng.

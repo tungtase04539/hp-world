@@ -1,0 +1,47 @@
+{
+  "type": "object",
+  "properties": {
+    "format": {
+      "const": "hp.v2.voice_review/1"
+    },
+    "sampleSha": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "lineId": {
+            "type": "string"
+          },
+          "verdict": {
+            "enum": [
+              "đạt",
+              "thu lại",
+              "bỏ"
+            ]
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "lineId",
+          "verdict",
+          "note"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "format",
+    "sampleSha",
+    "rows"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hp.v2.voice_review/1"
+}
