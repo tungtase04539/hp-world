@@ -44,7 +44,9 @@ export function createGroups(engine) {
   async function create(account, body, input) {
     validateIntent(body, ['jobId','role','reqId']);
     await eligibleContext(engine, account, input);
-    const plugin = engine.host.plugin(body.jobId), roles = plugin && roleShares(plugin), at = engine.now();
+    const plugin = engine.host.plugin(body.jobId), selected = plugin?.groupRoles ?? plugin?.roles, at = engine.now();
+    if (!Array.isArray(selected) || !selected.length || new Set(selected).size !== selected.length || selected.some(id => !plugin.roles.includes(id))) fail('bad_request', 400);
+    const roles = roleShares({...plugin, roles: selected});
     if (!Array.isArray(roles) || !roles.some(r => r.id === body.role)) fail('bad_request', 400);
     const deviceKey = await device(engine, account);
     return engine.db.tx(async q => {
@@ -102,6 +104,7 @@ export function createGroups(engine) {
         tasks: (await q.query('SELECT * FROM v2_jobs4_task WHERE group_id=$1 ORDER BY account_id', [group.id])).rows.map(r => ({accountId: r.account_id, ...offerView(r)}))};
       if (group.status !== 'open' || new Date(group.expires_at).getTime() <= at) fail('group_unavailable');
       const tasks = [];
+      const roles = group.roles.map(r => ({...r, npc: !members.some(m => m.role === r.id)}));
       for (const member of members) {
         const id = member.account_id, ctx = contexts.get(id);
         if (!ctx) fail('stale_revision', 409);
@@ -111,7 +114,8 @@ export function createGroups(engine) {
         const {rank} = jobRankState(engine.tables, {jobId: group.job_id, xp: Number(xp.xp), hasVenue: ctx.venues?.includes(group.job_id) === true});
         if (!allowedNow(engine, group.job_id, rank, at)) fail('not_eligible');
         await q.query("UPDATE v2_jobs4_task SET status='cancelled',revision=revision+1 WHERE account_id=$1 AND job_id=$2 AND status='offered'", [id, group.job_id]);
-        const offer = await issueTask(engine, q, id, group.job_id, rank, ctx, at, {id: group.id, role: member.role, seed: Number(group.seed)});
+        const taskCtx = engine.host.plugin(group.job_id)?.groupRoles ? {...ctx, groupRoles: roles} : ctx;
+        const offer = await issueTask(engine, q, id, group.job_id, rank, taskCtx, at, {id: group.id, role: member.role, seed: Number(group.seed)});
         if (offer.ok === false) fail(offer.code ?? 'not_eligible');
         await applyAcceptPolicy(engine, q, {account: id, taskId: offer.taskId, jobId: group.job_id, rank, role: member.role,
           groupId: group.id, reqId: body.reqId, acceptedAt: at, expiresAt: at + 20 * 60000, task: offer.task, ctx: trustedContext(ctx)});
@@ -119,7 +123,6 @@ export function createGroups(engine) {
         await q.query('UPDATE v2_jobs4_group_member SET task_id=$3 WHERE group_id=$1 AND account_id=$2', [group.id, id, offer.taskId]);
         tasks.push({accountId: id, ...offer, status: 'accepted', acceptedAt: at, expiresAt: at + 20 * 60000});
       }
-      const roles = group.roles.map(r => ({...r, npc: !members.some(m => m.role === r.id)}));
       await q.query("UPDATE v2_jobs4_group SET status='running',roles=$2,expires_at=$3 WHERE id=$1", [group.id, JSON.stringify(roles), new Date(at + 20 * 60000)]);
       return {groupId: group.id, status: 'running', roles, tasks};
     });

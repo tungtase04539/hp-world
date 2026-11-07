@@ -47,6 +47,19 @@ function logs(task, grade = 'perfect') {
 }
 const validScore = (task, events) => scoreLog(tables.jobs, fisherPlugin, events, task);
 
+test('G6fFU night_net group slots follow the real roster, including one to four people', () => {
+  for (const count of [1, 2, 3, 4]) {
+    const groupRoles = Array.from({length: 4}, (_, i) => ({id: `keo_luoi_${i + 1}`, npc: i >= count}));
+    for (let i = 0; i < count; i++) {
+      const task = fisherPlugin.makeTask('g6f-roster', 'tho_ca', {...context(23), groupTask: 'night_net', pullers: 4, role: groupRoles[i].id, groupRoles});
+      assert.equal(task.kind, 'service_task', task.code);
+      assert.deepEqual(task.slots.map(({id, npc}) => ({id, npc})), groupRoles);
+    }
+  }
+  assert.deepEqual(fisherPlugin.groupRoles, ['keo_luoi_1', 'keo_luoi_2', 'keo_luoi_3', 'keo_luoi_4']);
+  assert.equal(Object.isFrozen(fisherPlugin.groupRoles), true);
+});
+
 test('G6e plugin is frozen G0 service contract with unique string roles', () => {
   assert.equal(definePlugin(fisherPlugin).id, 'ngu_dan_song');
   assert.equal(fisherPlugin.group, 'service');
