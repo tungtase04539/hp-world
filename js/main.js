@@ -1659,6 +1659,7 @@ if (CITYX_ON) {
     cityx=await createCityx({scene,world,horizon:horizonCity,tier:TIER,renderer,camera,renderTarget:scenePass?.sceneRT});
     window.__hp.cityx=cityx;world.cityx=cityx;
     await cityx?.warmup(scenePass?.sceneRT);
+    if (cityx?.stats) { const result=await (await import('./cityx_traffic.js')).installCityxTraffic({scene,world,traffic,cityx,tier:TIER}); world.cityxTraffic=result; console.info('[cityx traffic]',result.enabled?'enabled':'disabled',result.reason); }
   }catch(error){cityx?.dispose();cityx=null;delete world.cityx;window.__hp.cityx=null;window.__hp.cityxError=error.message;console.error('[cityx]',error);}
 }
 // ẤM MÁY sau màn chờ: compile TOÀN BỘ shader của scene (song song, KHR_parallel_shader_compile)

@@ -161,5 +161,5 @@ export function createCityxLoader({tier,tiles,load,build,publish,remove,retire=n
     stats.buildMaxMs=Math.max(stats.buildMaxMs,now()-begin);
   }
   function dispose(){if(disposed)return;disposed=true;cancel();for(const [k,r]of resident)remove(k,r.value);resident.clear();failures.clear();desired=[];}
-  return {update,pump,dispose,stats:()=>({...stats,disabled,resident:resident.size,retiring:[...resident.values()].filter(r=>r.retiring).length,keys:[...resident.keys()],pending:pending?.tile.key||building?.tile.key||null,...totals(),budget})};
+  return {update,pump,dispose,stats:()=>({...stats,disabled,resident:resident.size,retiring:[...resident.values()].filter(r=>r.retiring).length,keys:[...resident.keys()],retiringKeys:[...resident].filter(([,r])=>r.retiring).map(([key])=>key),pending:pending?.tile.key||building?.tile.key||null,...totals(),budget})};
 }
