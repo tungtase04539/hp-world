@@ -66,17 +66,38 @@
 .g5t-frame .g5t-quality {
   padding: 4px 6px; background: var(--glass-solid); border: 1px solid var(--line); border-radius: var(--radius-key);
 }
-.g5t-frame .g5t-estimate { position: absolute; top: 4px; left: 6px; color: var(--ink-2); font: 500 9px/12px var(--font-ui); }
+.g5t-frame .g5t-estimate { position: absolute; top: 4px; left: 6px; color: var(--ink-2); font: 500 10px/12px var(--font-ui); }
 .g5t-frame .g5t-quality .v2k-quality-meter {
   width: 100%; max-width: none; min-height: 0; padding: 0; border: 0; background: transparent; box-shadow: none;
 }
 .g5t-frame .g5t-quality .v2k-heading { display: none; }
 .g5t-frame .g5t-quality .v2k-body { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 2px 4px; }
-.g5t-frame .g5t-quality .v2k-data { grid-column: 2; font: 600 11px/12px var(--font-data); }
+.g5t-frame .g5t-quality .v2k-data { grid-column: 2; font: 600 12px/12px var(--font-data); }
 .g5t-frame .g5t-quality .v2k-bar { grid-column: 1 / -1; height: 6px; }
-.g5t-frame .g5t-quality .v2k-state { margin: 2px 0 0; font: 600 11px/12px var(--font-ui); }
+.g5t-frame .g5t-quality .v2k-state { margin: 2px 0 0; font: 600 12px/12px var(--font-ui); }
+/* A moving endpoint tick adds a shape cue without changing the kit's fill. */
+.g5t-frame .g5t-quality .v2k-bar-fill { position: relative; }
+.g5t-frame .g5t-quality .v2k-bar-fill::after {
+  content: ''; position: absolute; inset-block: 0; inset-inline-end: 0;
+  inline-size: calc(var(--space-1) / 2); background: var(--ink);
+}
+.g5t-frame .g5t-quality[data-orientation="vertical"] {
+  --g5t-quality-gap: calc(var(--space-1) / 2);
+  display: grid; grid-template-rows: auto minmax(0, 1fr); gap: var(--g5t-quality-gap);
+}
 .g5t-frame .g5t-quality[data-orientation="vertical"] .g5t-estimate { position: static; display: block; text-align: center; }
-.g5t-frame .g5t-quality[data-orientation="vertical"] .v2k-body { display: flex; flex-direction: column; align-items: center; gap: 2px; }
-.g5t-frame .g5t-quality[data-orientation="vertical"] .v2k-data { font-size: 12px; line-height: 14px; }
-.g5t-frame .g5t-quality[data-orientation="vertical"] .v2k-bar { flex: none; width: 110px; max-width: none; height: 12px; margin: 49px 0; transform: rotate(-90deg); }
-.g5t-frame .g5t-quality[data-orientation="vertical"] .v2k-state { text-align: center; }
+.g5t-frame .g5t-quality[data-orientation="vertical"] .v2k-quality-meter {
+  display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: var(--g5t-quality-gap);
+}
+.g5t-frame .g5t-quality[data-orientation="vertical"] .v2k-body {
+  container-type: size; min-height: 0; display: grid; justify-items: center; align-items: center;
+  grid-template-columns: minmax(0, 1fr); grid-template-rows: var(--micro-line) minmax(0, 1fr); gap: var(--g5t-quality-gap);
+}
+.g5t-frame .g5t-quality[data-orientation="vertical"] .v2k-data { grid-column: 1; line-height: var(--micro-line); }
+.g5t-frame .g5t-quality[data-orientation="vertical"] .v2k-bar {
+  /* The body gets the slot's remaining height after its two outer labels.
+     Reserve the data row and gap; rotate exactly the remaining grid row. */
+  width: calc(100cqh - var(--micro-line) - var(--g5t-quality-gap));
+  max-width: none; height: var(--space-3); margin: 0; transform: rotate(-90deg);
+}
+.g5t-frame .g5t-quality[data-orientation="vertical"] .v2k-state { margin: 0; text-align: center; }
