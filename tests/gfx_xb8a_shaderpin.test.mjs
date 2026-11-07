@@ -1,4 +1,4 @@
-// XB8a flag-off pin: the legacy horizon building material patch must stay byte-identical.
+// XB8a flag-off pins: legacy building, terrain and dormant core patches.
 // Hashes in fixtures/gfx_xb8a/base.json were recorded from the unmodified base (noibo 0325efb1).
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -13,6 +13,10 @@ source = source.replace("import { TIER } from './device.js';", 'const TIER=0;')
   .replaceAll("from './horizon_policy.js'", `from '${new URL('../js/horizon_policy.js', import.meta.url).href}'`)
   .replaceAll("from './horizon_silhouette.js'", `from '${new URL('../js/horizon_silhouette.js', import.meta.url).href}'`)
   .replaceAll('import.meta.url', JSON.stringify(base.href));
+// Expose the existing closure only inside this in-memory fixture. Runtime never
+// calls its core=true branch; pinning that branch does not claim it is rendered.
+assert.equal(source.split('  fadeMaterial(material);').length, 2);
+source = source.replace('  fadeMaterial(material);', '  world.__xb8aLegacyFade = fadeMaterial;\n  fadeMaterial(material);');
 const { createHorizonCity } = await import('data:text/javascript;base64,' + Buffer.from(source).toString('base64'));
 const pinned = JSON.parse(await fs.readFile(new URL('./fixtures/gfx_xb8a/base.json', import.meta.url), 'utf8'));
 const sha = s => createHash('sha256').update(s).digest('hex');
@@ -34,3 +38,34 @@ test('flag off: legacy building material vertex+fragment source SHA equals the p
   console.log('PIN ' + JSON.stringify(out));
   assert.deepEqual(out, pinned.legacy);
 });
+
+// Measured from dispatch noibo 4fa5a1fc0e4621c98ef8eaac61a59ec491d8e2ae,
+// with the same stub and closure capture as the pre-existing building pins.
+// Raw measurements: /work/evidence/xb8a/commands/shader-base-pins-verified.log.
+const legacyExtra = {
+  terrain: {
+    off: { v: '6c2450aa938bcefa9b83a0efe0ed9c33e8ac419f152d36c24e925f05f8137279', f: '2c724e829a8b2d10d98db673f3e3fa5c786b252283d979d100e44fc6fae920d4', key: 'horizon-terrain-v1' },
+    cityx: { v: '6c2450aa938bcefa9b83a0efe0ed9c33e8ac419f152d36c24e925f05f8137279', f: 'd61d1602c8c8691ffa18da0ee7cf1c561aa2ea4eb05cceb380bf622aef3c8364', key: 'horizon-terrain-v1-cityx' },
+  },
+  core: {
+    off: { v: '6c2450aa938bcefa9b83a0efe0ed9c33e8ac419f152d36c24e925f05f8137279', f: 'd6edd38f81c21db3ea76ad36104f7f7ebacce1c4d0cf2858c62236ecee98086f', key: 'horizon-core-v1' },
+    cityx: { v: '6c2450aa938bcefa9b83a0efe0ed9c33e8ac419f152d36c24e925f05f8137279', f: '04472fbb6ec1a3385e26782b165f517338f7b28638473ab44c3eff04fe2a5e8a', key: 'horizon-core-v1-cityx' },
+  },
+};
+for (const kind of ['terrain', 'core']) {
+  test(`flag off: legacy ${kind} vertex+fragment source SHA equals the dispatch base`, () => {
+    const world = {}, city = createHorizonCity(new THREE.Scene(), world);
+    const material = new THREE.MeshLambertMaterial();
+    world.__xb8aLegacyFade(material, kind === 'terrain', kind === 'core');
+    const out = {};
+    try {
+      for (const mode of ['off', 'cityx']) {
+        if (mode === 'cityx') city.setCityxHandoff({ uniform: { value: {} }, glsl: 'float cityxNoise(){return 0.;} float cityxFade(vec2 p){return 0.;}\n' });
+        const shader = stub(); material.onBeforeCompile(shader);
+        out[mode] = { v: sha(shader.vertexShader), f: sha(shader.fragmentShader), key: material.customProgramCacheKey() };
+      }
+      console.log(`PIN ${kind} ${JSON.stringify(out)}`);
+      assert.deepEqual(out, legacyExtra[kind]);
+    } finally { material.dispose(); city.dispose(); }
+  });
+}

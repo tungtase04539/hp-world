@@ -19,3 +19,30 @@ test('XB8a worker mode caches are isolated in both orders, core/tall/adjoining b
  assert.equal(calls,4,'one decode per mode per order');
 });
 test('XB8a malformed packed buffers reject without cache publication',async t=>{const original=fetch;t.after(()=>{globalThis.fetch=original;clearHorizonTileCache();});for(const b of [new ArrayBuffer(0),new ArrayBuffer(3),new Uint8Array([9,0,0,0]).buffer]){clearHorizonTileCache();globalThis.fetch=async()=>new Response(b);await assert.rejects(decodeHorizonTile({...hashInput,mode:'gfx2'}),/Invalid HLOD/);}});
+
+test('XB8a late legacy worker response for the same key cannot overwrite or remap the published gfx2 buffer',async t=>{
+ const original={fetch:globalThis.fetch,self:globalThis.self},replies=[];
+ globalThis.self={postMessage:m=>replies.push(m)};
+ const worker=await import('../js/horizon_worker.js?xb8a-late-response');
+ t.after(()=>{Object.assign(globalThis,original);worker.clearHorizonTileCache();});
+ let releaseLegacy,enteredLegacy;const entered=new Promise(resolve=>{enteredLegacy=resolve;});let requests=0;
+ globalThis.fetch=async url=>{requests++;if(url==='fixture:late-legacy'){enteredLegacy();return new Promise(resolve=>{releaseLegacy=()=>resolve(new Response(packed()));});}return new Response(packed());};
+ // Start the old mode first and deliberately deliver it after gfx2 publishes.
+ const late=self.onmessage({data:{...hashInput,url:'fixture:late-legacy',kind:'tile',id:1}});await entered;
+ // This is the dispose/mode-change boundary: the old worker is still in flight,
+ // but its decoded cache must not become the gfx2 entry after the boundary.
+ worker.clearHorizonTileCache();
+ const request={...hashInput,mode:'gfx2'};
+ await self.onmessage({data:{...request,kind:'tile',id:2}});
+ const gfx2=await worker.ensureHorizonTile(request),before=hash(gfx2.b);
+ assert.deepEqual(replies.map(r=>r.id),[2],'gfx2 response is delivered first');
+ assert.equal(hash(replies[0].b),before);assert.equal(requests,2);
+ releaseLegacy();await late;
+ assert.deepEqual(replies.map(r=>r.id),[2,1],'old request responds after gfx2');
+ const legacy=await worker.ensureHorizonTile(hashInput);
+ assert.notEqual(hash(legacy.b),before,'fixture must distinguish legacy from the remapped palette');
+ assert.equal(hash(replies[1].b),hash(legacy.b));
+ assert.strictEqual(await worker.ensureHorizonTile(request),gfx2,'late legacy publication cannot replace the gfx2 cache entry');
+ assert.equal(hash(gfx2.b),before,'cached gfx2 bytes must not be remapped or mutated again');
+ assert.equal(requests,2,'neither cache hit decodes/remaps again');
+});
