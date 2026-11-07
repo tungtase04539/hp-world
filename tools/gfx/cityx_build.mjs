@@ -20,7 +20,6 @@ import {STREET_RULES} from '../../js/gfx/street/street_data.js';
 import {CITYX_ROADS as REGION_ROADS,CITYX_ALLEYS as REGION_ALLEYS,CITYX_AREAS as REGION_AREAS} from '../data/cityx_osm.mjs';
 import {shape,landmarkTest} from './xb1_lib/geometry.mjs';
 import {LM_POLY} from '../../js/landmark_polys.js';
-import {hash32} from '../../js/gfx/kits/variant.js';
 import {pointInPoly} from '../bgeom.mjs';
 import {GFX2_RELIEF,GFX2_STRIDES,tileSurfaces} from '../cityx_detail.mjs';
 import {isWater as terrainWater} from '../../js/terrain.js';
@@ -30,6 +29,19 @@ const sha=b=>createHash('sha256').update(b).digest('hex');
 const stableText=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)&&!(x instanceof Uint8Array)&&!(x instanceof Float32Array)&&!(x instanceof Uint16Array)&&!(x instanceof Uint32Array)?Object.fromEntries(Object.entries(x).sort(([a],[b])=>a.localeCompare(b))):x);
 const finite=x=>Number.isFinite(x);
 const cellKey=(x,z)=>`${Math.floor(x/CITYX_TILE)},${Math.floor(z/CITYX_TILE)}`;
+
+// Spend the download allowance on visible street fronts and prominent buildings.
+// Ranking depends only on source geometry/context; stable IDs break exact ties.
+export const CITYX_LOD1_SHARE=1/256;
+export function cityxLod1Importance(rec){
+  const distance=Number.isFinite(rec.frontDistance)?rec.frontDistance:Infinity;
+  return [rec.lm?1:0,rec.height>=30?1:0,['p','s'].includes(rec.streetClass)&&distance<=12?1:0,
+    distance<=12?1:0,rec.height,rec.frontage||0,-Math.min(distance,1000)];
+}
+export function selectCityxLod1(records,share=CITYX_LOD1_SHARE){
+  const ranked=records.slice().sort((a,b)=>{const A=cityxLod1Importance(a),B=cityxLod1Importance(b);for(let i=0;i<A.length;i++)if(A[i]!==B[i])return B[i]-A[i];return a.id<b.id?-1:a.id>b.id?1:0;});
+  return new Set(ranked.slice(0,Math.ceil(ranked.length*share)).map(r=>r.id));
+}
 
 /** The ownership seam is shared by CITYX, future ring builders and QA. */
 export const CITYX_REGION=Object.freeze({
@@ -229,13 +241,14 @@ export async function buildCityxGfx({region=CITYX_REGION,rows,roads=region.roads
   const propAssets=collected?.internals.createCityxPropAssets();
   for(const {file,bytes}of legacy){
     const cell=JSON.parse(gunzipSync(bytes)),entries=(byCell.get(cell.key)||[]).sort((a,b)=>a.fadeIndex-b.fadeIndex||a.rec.id.localeCompare(b.rec.id));
+    const detailedIds=selectCityxLod1(entries.map(p=>p.rec));
     if(buildGeometry!==true)throw Error('Cell output requires actual XB2 LOD1 T3/T1 and LOD2 buffers');
     const lite=[],full=[],low=[];
     for(const p of entries){const inputRec={rec:p.geometryRec,kitRaw:p.rawKit,params:p.params,lay:p.lay,paints:kits.paints,catalog:materials};
       try{
         const assembly=assembleBuilding({...inputRec,profile:'T1',catalog:materials});
         const l1=buildKitLod(buildLod1Chunks,{...inputRec,assembly},{profile:'T1',cards:runtimeCards,catalog:materials}),f1=buildKitLod(buildLod1Chunks,inputRec,{profile:'T3',cards:runtimeCards,catalog:materials}),l2=buildKitLod(buildLod2Chunks,{...inputRec,assembly},{profile:'T1',catalog:materials});
-        const detailed=(hash32('cityx-download-cut:'+p.rec.id)>>>0)%256===0;
+        const detailed=detailedIds.has(p.rec.id);
         p.retainedLod=detailed?1:2;
         if(detailed){lite.push({id:p.rec.id,rec:p.rec,...l1});full.push({id:p.rec.id,rec:p.rec,...f1});}low.push({id:p.rec.id,rec:p.rec,...l2});
       }catch(error){failures.push({id:p.rec.id,cell:cell.key,error:error.message,fixture:error.cityxFailure});}
@@ -246,7 +259,7 @@ export async function buildCityxGfx({region=CITYX_REGION,rows,roads=region.roads
     const kit={plan:entries.map(p=>({...compactPlan(p,cell),retainedLod:p.retainedLod})),lod1:encodeLod([...low,...lite],'T1'),lod2:encodeLod(low,'T1'),cardKeys};
     let fullLod=encodeLod([...low,...full],'T3');
     kit.lod1.levelById=Object.fromEntries(entries.filter(p=>p.retainedLod===1).map(p=>[p.rec.id,1]));fullLod.levelById=kit.lod1.levelById;
-    geometryCuts.push({key:cell.key,policy:'stable hash modulo 256 keeps LOD1; remaining records use their actual LOD2 shell',built:entries.length,retainedLod1:entries.filter(p=>p.retainedLod===1).length,cutIdsSha256:sha(entries.filter(p=>p.retainedLod===2).map(p=>p.rec.id).sort().join('\n'))});
+    geometryCuts.push({key:cell.key,policy:'importance-ranked per cell: landmark, height >=30m, main-road frontage <=12m, street frontage <=12m, height, frontage, distance, stable ID',requestedShare:CITYX_LOD1_SHARE,built:entries.length,retainedLod1:entries.filter(p=>p.retainedLod===1).length,cutIdsSha256:sha(entries.filter(p=>p.retainedLod===2).map(p=>p.rec.id).sort().join('\n'))});
     if(cell.meshes.buildings){kit.legacyNight={aFac:cell.meshes.buildings.aFac,aFp:cell.meshes.buildings.aFp};if(entries.some(p=>p.rec.src==='band'))kit.legacyBand=cell.meshes.buildings;delete cell.meshes.buildings;}
     // Collision tuples and protected roads/band/mall remain in their legacy slots.
     // Replacement kit buffers own building rendering; do not download both walls.
@@ -265,7 +278,7 @@ export async function buildCityxGfx({region=CITYX_REGION,rows,roads=region.roads
       if(dressing.index.length)cell.meshes.fronts=internals.pack(dressing);
       kit.frontPolicy=t.buildings.map(b=>{const r=detail.records.get(b),f=fronts.get(b);return {id:r.id,sign:f.sign,awning:!!f.awning,family:r.type.family,kit:r.type.kit,streetClass:r.streetClass,distance:Number.isFinite(f.distance)?f.distance:null,edge:f.edge,groundUse:r.groundUse||'retail'};});
       kit.propGround=cell.props.map(p=>groundAt(p[0],p[1]));
-      kit.avenue=detail.avenue;
+      kit.avenue={...detail.avenue,impossible:detail.avenue.impossible.filter(p=>p.x>=cell.x*region.tile&&p.x<=(cell.x+1)*region.tile&&p.z>=cell.z*region.tile&&p.z<=(cell.z+1)*region.tile)};
     }
     const meshCost={triangles:0,bytes:0,calls:0};
     for(const g of Object.values(cell.meshes)){meshCost.calls++;meshCost.triangles+=Buffer.from(g.index.data,'base64').length/globalThis[g.index.type].BYTES_PER_ELEMENT/3;for(const v of Object.values(g))meshCost.bytes+=Buffer.from(v.data,'base64').length;}
@@ -288,7 +301,7 @@ export async function buildCityxGfx({region=CITYX_REGION,rows,roads=region.roads
   if(failures.length)throw Error(`${failures.length} CITYX LOD failures; see failures.json`);
 
   const counts={};for(const p of plans){counts[p.rec.type.family]=(counts[p.rec.type.family]||0)+1;}
-  const manifest={schema:CITYX_GFX_SCHEMA,region:{tile:region.tile,bounds:region.bounds,coreRadius:region.coreRadius,bandRadius:region.bandRadius},tiles,sidecars:sidecars.length,sources:{csvSha256:csvFile&&fs.existsSync(csvFile)?sha(fs.readFileSync(csvFile)):sha(stableText(input)),legacyManifestSha256:sha(fs.readFileSync(path.resolve('content/cityx/manifest.json'))),tools:buildSourceHashes},histograms:{families:counts,renderStyles:diagnostics.renderStyles},e6:{regionCallbacks:{landuse:!!region.landuseAt,water:!!water,roadEmission:!!region.roadEmission},geometryCut:{salt:'cityx-download-cut:',modulo:256,retainedRemainder:0,footprintWorkarounds:plans.filter(p=>p.rec.footprint.length!==p.geometryRec.footprint.length).length},haloMeters:60,relief:{broadAmplitude:3,maxRise:4.8,clearance:24,fade:60,grid:15},stride:{'4,2':4,'5,5':8},signs:{cell:4,neighbourhood:8,minDistance:55},awnings:{streetRulesSha256:sha(stableText(streetRules))}},sharedCards:{file:'cards.json.gz',sha256:sha(sharedCards),downloadBytes:sharedCards.length,fallbackBytes,plannedProfiles:cards.profiles},diagnostics:{...diagnostics,footprintWorkarounds:plans.filter(p=>p.rec.footprint.length!==p.geometryRec.footprint.length).map(p=>({id:p.rec.id,cells:p.rec.cells,reason:'exact duplicate boundary vertex causes 0/0 LOD2 wall frame',sourceVertices:p.rec.footprint.length,geometryVertices:p.geometryRec.footprint.length})),cardCoverage:cards.coverage,cardGate:cards.gate,geometryCuts,profileTotals},legacyKeys:['key','x','z','buildings','props','junctions','meshes','fronts','alleys','nav','kit']};
+  const manifest={schema:CITYX_GFX_SCHEMA,region:{tile:region.tile,bounds:region.bounds,coreRadius:region.coreRadius,bandRadius:region.bandRadius},tiles,sidecars:sidecars.length,sources:{csvSha256:csvFile&&fs.existsSync(csvFile)?sha(fs.readFileSync(csvFile)):sha(stableText(input)),legacyManifestSha256:sha(fs.readFileSync(path.resolve('content/cityx/manifest.json'))),tools:buildSourceHashes},histograms:{families:counts,renderStyles:diagnostics.renderStyles},e6:{regionCallbacks:{landuse:!!region.landuseAt,water:!!water,roadEmission:!!region.roadEmission},geometryCut:{policy:'importance-per-cell/1',share:CITYX_LOD1_SHARE,footprintWorkarounds:plans.filter(p=>p.rec.footprint.length!==p.geometryRec.footprint.length).length},haloMeters:60,relief:{broadAmplitude:3,maxRise:4.8,clearance:24,fade:60,grid:15},stride:{'4,2':4,'5,5':8},signs:{cell:4,neighbourhood:8,minDistance:55},awnings:{streetRulesSha256:sha(stableText(streetRules))}},sharedCards:{file:'cards.json.gz',sha256:sha(sharedCards),downloadBytes:sharedCards.length,fallbackBytes,plannedProfiles:cards.profiles},diagnostics:{...diagnostics,footprintWorkarounds:plans.filter(p=>p.rec.footprint.length!==p.geometryRec.footprint.length).map(p=>({id:p.rec.id,cells:p.rec.cells,reason:'exact duplicate boundary vertex causes 0/0 LOD2 wall frame',sourceVertices:p.rec.footprint.length,geometryVertices:p.geometryRec.footprint.length})),cardCoverage:cards.coverage,cardGate:cards.gate,geometryCuts,profileTotals},legacyKeys:['key','x','z','buildings','props','junctions','meshes','fronts','alleys','nav','kit']};
   fs.writeFileSync(path.join(outDir,'manifest.json'),JSON.stringify(manifest,null,2)+'\n');
   const totalGzip=fs.readdirSync(outDir).filter(f=>/\.json\.gz$/.test(f)).reduce((n,f)=>n+fs.statSync(path.join(outDir,f)).size,0);
   if(totalGzip>60*1048576)throw Error(`CITYX GFX2 download cap exceeded: ${totalGzip} bytes; per-cell sizes are in manifest.json`);

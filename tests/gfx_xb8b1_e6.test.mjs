@@ -67,3 +67,11 @@ test('XB8b1 front geometry measurement rejects a policy without its emitted quad
   assert.deepEqual(measured.failures,['missing allocated front mesh']);
   assert.equal(measured.quads,0);
 });
+
+test('XB8b1 rejected support planes report the per-vertex limit without applying a large fit',()=>{
+  const triangle=[[2800,2.02,600],[3000,2.02,600],[2800,2.02,800]],ctx=detail.gfx2DetailContext(basic(),{baseHeight:()=>2.5,roadTriangles:[triangle],waterSD:()=>1000});
+  ctx.height(2820,620);ctx.height(2820,620);
+  assert.equal(ctx.avenue.limitMeters,.1);assert.equal(ctx.avenue.impossible.length,1);
+  assert.ok(ctx.avenue.impossible[0].lower>.1);assert.equal(ctx.avenue.impossible[0].reason,'lowering-limit');
+  assert.equal(ctx.avenue.maxLowering,0);
+});

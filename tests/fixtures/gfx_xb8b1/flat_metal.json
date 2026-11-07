@@ -1,0 +1,526 @@
+{
+  "cell": "-1,6",
+  "source": {
+    "csvLine": 21121,
+    "id": "04741399-8eb5-427e-9f44-ae3a53ef617f",
+    "wkt": "POLYGON ((106.6793959 20.8291104, 106.6794585 20.8290657, 106.6795155 20.8291352, 106.6794529 20.82918, 106.6793959 20.8291104))"
+  },
+  "rec": {
+    "src": "cityx",
+    "ring": "cityx",
+    "id": "cx:04741399-8eb5-427e-9f44-ae3a53ef617f:6b8c92c9f31f541f:6b8c92c9f31f541f",
+    "sourceId": "04741399-8eb5-427e-9f44-ae3a53ef617f",
+    "seed16": 54771,
+    "footprint": [
+      [
+        -252.17,
+        3139.15
+      ],
+      [
+        -245.66,
+        3144.09
+      ],
+      [
+        -239.73,
+        3136.41
+      ],
+      [
+        -246.24,
+        3131.46
+      ]
+    ],
+    "sourceFootprint": [
+      [
+        -252.17,
+        3139.15
+      ],
+      [
+        -245.66,
+        3144.09
+      ],
+      [
+        -239.73,
+        3136.41
+      ],
+      [
+        -246.24,
+        3131.46
+      ]
+    ],
+    "sourceWktSha256": "b5ad2644ba627d98f206903ae7b19389050ec97f65610edcf969571120324746",
+    "sourceGeometrySha256": "6b8c92c9f31f541f8f568da4caddb300587533c84b5407df42bdd45befadfec3",
+    "sourceHeight": null,
+    "sourceFloors": null,
+    "height": 13.8,
+    "floors": 4,
+    "tags": {
+      "class": null,
+      "subtype": null,
+      "building": null
+    },
+    "rb": null,
+    "wallColour": 14673635,
+    "lm": false,
+    "frenchQuarter": false,
+    "landuse": null,
+    "rowInfo": null,
+    "area": 79.3532000000123,
+    "width": 8.177953526326064,
+    "rectFill": 0.9935400670362275,
+    "longSide": 9.76635441185681,
+    "cx": -245.95007577092855,
+    "cz": 3137.7766833556348,
+    "front": [
+      -242.695,
+      3140.25
+    ],
+    "frontEdge": 1,
+    "frontage": 9.702953158704032,
+    "streetKey": "way:1297897643",
+    "streetClass": "h",
+    "frontDistance": 12.393123952144087,
+    "along": 30.162637580278094,
+    "roadId": 1297897643,
+    "edgeRoles": [
+      "side",
+      "front",
+      "side",
+      "side"
+    ],
+    "sourceExact": true,
+    "cells": [
+      "-1,6"
+    ],
+    "oldCode": 0,
+    "groundHeight": 2.2478831460559534,
+    "collision": [
+      [
+        [
+          -252.17,
+          3139.15
+        ],
+        [
+          -245.66,
+          3144.09
+        ],
+        [
+          -239.73,
+          3136.41
+        ],
+        [
+          -246.24,
+          3131.46
+        ]
+      ],
+      13.8,
+      0,
+      14673635,
+      10197136,
+      54771
+    ],
+    "water": false,
+    "ownership": "cityx",
+    "index": 44067,
+    "type": {
+      "family": "tube",
+      "pins": {}
+    },
+    "kit": "tube_90s",
+    "streetWidth": 24.786247904288174
+  },
+  "kit": "tube_90s",
+  "params": {
+    "floors": 4,
+    "groundH": 4.3,
+    "storeyH": 3.4,
+    "groundUse": "shop",
+    "front": "shutter_white",
+    "paint": "p.brick",
+    "paint2": "p.mosaic",
+    "hueJit": -4,
+    "valJit": 0.01,
+    "age": 1,
+    "upperLayout": [
+      "balc_full_curved",
+      "balc_full_curved",
+      "balc_door_win"
+    ],
+    "win": "t9_windows_a/awning_curve",
+    "balcDoor": "t9_windows_b/wood_louvre",
+    "railing": "t9_railings/iron_scroll",
+    "balconyDepth": 1.1,
+    "columns": "flush_tile",
+    "topper": "flat_parapet",
+    "flatRoof": "roof_flat_concrete",
+    "clutterTank": "tank_h_inox",
+    "clutterSolar": false,
+    "clutterAntenna": true,
+    "clutterPots": true,
+    "balconyClutter": "cage_extension",
+    "ac": 4,
+    "awning": "none"
+  },
+  "lay": {
+    "edges": [
+      {
+        "edge": 0,
+        "length": 8.17212946544537,
+        "role": "side",
+        "bays": [
+          {
+            "w": 4.086064732722685,
+            "kind": "window"
+          },
+          {
+            "w": 4.086064732722685,
+            "kind": "window"
+          }
+        ]
+      },
+      {
+        "edge": 1,
+        "length": 9.702953158704032,
+        "role": "front",
+        "bays": [
+          {
+            "w": 3.234317719568011,
+            "kind": "window"
+          },
+          {
+            "w": 3.234317719568011,
+            "kind": "window"
+          },
+          {
+            "w": 3.234317719568011,
+            "kind": "window"
+          }
+        ]
+      },
+      {
+        "edge": 2,
+        "length": 8.178178281255457,
+        "role": "side",
+        "bays": [
+          {
+            "w": 4.0890891406277285,
+            "kind": "window"
+          },
+          {
+            "w": 4.0890891406277285,
+            "kind": "window"
+          }
+        ]
+      },
+      {
+        "edge": 3,
+        "length": 9.710870197876224,
+        "role": "side",
+        "bays": [
+          {
+            "w": 3.236956732625408,
+            "kind": "window"
+          },
+          {
+            "w": 3.236956732625408,
+            "kind": "window"
+          },
+          {
+            "w": 3.236956732625408,
+            "kind": "window"
+          }
+        ]
+      }
+    ],
+    "storeys": {
+      "ground": 4.2,
+      "upper": [
+        3.2000000000000006,
+        3.2000000000000006,
+        3.2000000000000006
+      ],
+      "parapet": 0.9
+    },
+    "eave": 13.8,
+    "roof": {
+      "form": "flat"
+    },
+    "shopfront": {
+      "edge": 1,
+      "bays": [
+        {
+          "w": 4.851476579352016,
+          "kind": "shopfront",
+          "offset": 2.425738289676008,
+          "W": 4.851476579352016,
+          "H": 4.2,
+          "pier": 0.2,
+          "r": 0.2,
+          "hs": 0,
+          "bp": 1.1,
+          "use": "shop",
+          "mount": "storey1",
+          "sideW": 3,
+          "aN": 1.6,
+          "frame": {
+            "origin": [
+              -244.1775,
+              0,
+              3142.17
+            ],
+            "u": [
+              0.6111541407041114,
+              0,
+              -0.7915116021260958
+            ],
+            "out": [
+              0.7915116021260958,
+              0,
+              0.6111541407041114
+            ]
+          },
+          "anchors": {
+            "opening": {
+              "at": [
+                0,
+                1.806,
+                -0.2
+              ],
+              "size": [
+                4.451476579352016,
+                3.612
+              ]
+            },
+            "shutterBox": {
+              "at": [
+                0,
+                3.762,
+                -0.05000000000000002
+              ],
+              "size": [
+                4.551476579352015,
+                0.3,
+                0.3
+              ]
+            },
+            "awningHinge": {
+              "at": [
+                0,
+                3.662,
+                0.02
+              ],
+              "width": 4.651476579352016
+            },
+            "signBand": {
+              "at": [
+                0,
+                5.15,
+                1.1300000000000001
+              ],
+              "size": [
+                4.551476579352016,
+                1.6000000000000005
+              ]
+            },
+            "bladeL": {
+              "at": [
+                -2.275738289676008,
+                3.412,
+                0.55
+              ],
+              "size": [
+                0.5,
+                1.6
+              ]
+            },
+            "plate": {
+              "at": [
+                -1.7257382896760078,
+                1.6,
+                0.02
+              ],
+              "size": [
+                0.8,
+                0.25
+              ]
+            },
+            "lampPair": {
+              "at": [
+                [
+                  -1.825738289676008,
+                  1.825738289676008
+                ],
+                3.512,
+                0.15
+              ]
+            },
+            "sidewalkBand": {
+              "n": [
+                0.05,
+                1.8
+              ],
+              "u": [
+                -3.2257382896760083,
+                3.2257382896760083
+              ],
+              "doorSpan": [
+                -0.6,
+                0.6
+              ]
+            },
+            "spill": {
+              "at": [
+                0,
+                0,
+                0.8
+              ],
+              "size": [
+                5.051476579352015,
+                3.5
+              ]
+            }
+          }
+        },
+        {
+          "w": 4.851476579352016,
+          "kind": "shopfront",
+          "offset": 7.277214869028024,
+          "W": 4.851476579352016,
+          "H": 4.2,
+          "pier": 0.2,
+          "r": 0.2,
+          "hs": 0,
+          "bp": 1.1,
+          "use": "shop",
+          "mount": "storey1",
+          "sideW": 3,
+          "aN": 1.6,
+          "frame": {
+            "origin": [
+              -241.21249999999998,
+              0,
+              3138.33
+            ],
+            "u": [
+              0.6111541407041114,
+              0,
+              -0.7915116021260958
+            ],
+            "out": [
+              0.7915116021260958,
+              0,
+              0.6111541407041114
+            ]
+          },
+          "anchors": {
+            "opening": {
+              "at": [
+                0,
+                1.806,
+                -0.2
+              ],
+              "size": [
+                4.451476579352016,
+                3.612
+              ]
+            },
+            "shutterBox": {
+              "at": [
+                0,
+                3.762,
+                -0.05000000000000002
+              ],
+              "size": [
+                4.551476579352015,
+                0.3,
+                0.3
+              ]
+            },
+            "awningHinge": {
+              "at": [
+                0,
+                3.662,
+                0.02
+              ],
+              "width": 4.651476579352016
+            },
+            "signBand": {
+              "at": [
+                0,
+                5.15,
+                1.1300000000000001
+              ],
+              "size": [
+                4.551476579352016,
+                1.6000000000000005
+              ]
+            },
+            "bladeL": {
+              "at": [
+                -2.275738289676008,
+                3.412,
+                0.55
+              ],
+              "size": [
+                0.5,
+                1.6
+              ]
+            },
+            "plate": {
+              "at": [
+                -1.7257382896760078,
+                1.6,
+                0.02
+              ],
+              "size": [
+                0.8,
+                0.25
+              ]
+            },
+            "lampPair": {
+              "at": [
+                [
+                  -1.825738289676008,
+                  1.825738289676008
+                ],
+                3.512,
+                0.15
+              ]
+            },
+            "sidewalkBand": {
+              "n": [
+                0.05,
+                1.8
+              ],
+              "u": [
+                -3.2257382896760083,
+                3.2257382896760083
+              ],
+              "doorSpan": [
+                -0.6,
+                0.6
+              ]
+            },
+            "spill": {
+              "at": [
+                0,
+                0,
+                0.8
+              ],
+              "size": [
+                5.051476579352015,
+                3.5
+              ]
+            }
+          }
+        }
+      ],
+      "height": 4.2,
+      "frame": "slot centre at pavement, u along facade, n outward"
+    },
+    "corner": false,
+    "bayRange": [
+      2.5,
+      5
+    ]
+  }
+}

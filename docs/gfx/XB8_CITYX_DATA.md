@@ -188,11 +188,16 @@ owner material/pool/kind/card metadata, bounding box, typed attributes and
 indices. The chunk `bytes` count is actual vertex/index bytes; face-table
 texture bytes are separately measured in profile costs.
 
-The documented download cut retains LOD1 where
-`hash32('cityx-download-cut:'+id) % 256 === 0`, and uses the actual LOD2 shell for
-other buildings. Every accepted record is still built at all three required
-LODs before the cut. This is a substantial detail reduction, not an artwork
-quality acceptance. `levelById` selects level 1 for retained IDs; default is 2.
+The download cut ranks records within each cell by landmark status, height
+>=30 m, main-road frontage <=12 m, any street frontage <=12 m, height,
+frontage length, then road distance; stable ID breaks ties. It retains
+`ceil(cellRecordCount / 256)` LOD1 records, with zero for an empty cell,
+and uses the actual LOD2 shell for other buildings. Per-cell rounding makes
+the measured share differ from the nominal 1/256 quota; the final report
+and `diagnostics.geometryCuts` record exact counts. Every accepted record is
+still built at all three required LODs before the cut. This is a substantial
+detail reduction, not an artwork quality acceptance. `levelById` selects level
+1 for retained IDs; default is 2.
 A common LOD2 batch is shared by T0/T1/T3; selected LOD1 chunks are added for
 higher profiles. The kit fade identity hides the selected buildings' LOD2
 faces. Costs conservatively charge all submitted triangles, including hidden
@@ -265,11 +270,21 @@ The avenue correction records every lowered/impossible vertex and maximum
 lowering, never silently truncates a correction over 0.1 m. The validator
 reports both penetration failures and strict 20–30 mm gap failures at 0.5 m
 samples, including cells 3,-1 and 4,-1. The strict failure count owns the gate.
+The fit uses the emitted `roads` and `roadsBand` surfaces, including the band
+lift. Rejected nearby fits disclose the nearest required correction, signed
+`lower` (negative means raising), the 0.1 m per-vertex limit, and whether the
+water-bank mask prevents a fit. Rejections are counted once per grid vertex;
+they do not exempt a sample from the strict gap gate.
 
 All dry land vertices of height >=0.5 use grass kind; per-vertex colour/cover
 ramps replace the old whole-quad choice. There is no extra shader or draw.
 The validator counts four-neighbour switches, colour-channel steps and all
 15 m slopes, and separately discloses inherited water-bank slopes.
+Land roughness excludes an edge with a water endpoint or an endpoint below
+0.5 m, as authorized by XB8b1FFU. `bankEdges` and `bankSlopeFailures` retain
+those measurements, `allSlopeFailures` counts every edge, and
+`relief.literalAllEdgePass` preserves the original all-edge result. Six relief
+patches must retain range 3.6–4.0 m and RMS slope 5–6%.
 
 Awning eligibility is shophouse front + street/alley distance <=12 m + wall
 span >=3 m, ranked by stable ID and XB5 class/ground-use/family density.
@@ -323,3 +338,9 @@ after the external release gates. XB8c1 can import the Node decoder and rerun
 `cityx_validate --dir ... --legacy ... --csv ...`; it must use measured actual
 costs and disclose unpublished card artwork. HOST owns real GPU/render/phone
 review and full card bake. No Node result here asserts those external gates.
+
+Runtime cards are the **327,680-byte procedural fallback**. Before approving
+these data, **XB8b2/host must require real-GPU phone and PC shots**, at both
+**day 10:00 and night 21:00**, of **a shophouse street and the avenue**. That is
+eight required scene/device/time combinations. Offline geometry and fallback
+texture measurements do not provide visual approval.
