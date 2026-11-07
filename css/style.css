@@ -50,8 +50,8 @@ kbd { background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.35)
 .appearance-modal { position: fixed; inset: 0; z-index: 65; display: grid; place-items: center; padding: 20px; background: #061322b8; color: #fff; }
 .appearance-card { width: min(100%, 420px); max-height: 90vh; overflow-y: auto; border: 1px solid #7093ab; border-radius: 18px; padding: 22px; background: #15354c; text-align: center; }
 .appearance-card p { font-size: 14px; line-height: 1.6; margin: 12px 0; }
-.gpu-warn { margin: 4px auto 12px; max-width: 560px; padding: 8px 12px; border-radius: 8px; background: rgba(255, 196, 0, 0.16);
-  border: 1px solid rgba(255, 196, 0, 0.55); color: #fff3c4; font-size: 13px; line-height: 1.45; text-align: left; }
+.gpu-warn { margin: 4px auto 12px; max-width: 560px; padding: 8px 12px; border-radius: 8px; background: var(--sun-soft);
+  border: 1px solid var(--sun-ink); color: var(--ink); font-size: 13px; line-height: 1.45; text-align: left; }
 
 /* ---------- HUD ---------- */
 /* Safe-area (tai thỏ / thanh home): từng phần tử con tự né bằng max(giá trị cũ, env(...)) —
