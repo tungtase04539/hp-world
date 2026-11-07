@@ -2272,6 +2272,12 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
 55. **Vòng sửa trên nền `box/<X>` không được dùng `--deps`** (07/11 12:24): E5bF (`--base box/E5b --deps both`) chết sau 1 phút — box_codex
     từ chối dựng node_modules từ package-lock của nhánh do relay viết. Cách đúng: `--base noibo` + đính `git diff --binary box/X^ box/X` vào
     attach, bước 0 của đặc tả là `git apply --3way` bản vá đó. vpssync/vpssync2 nay chặn lúc gửi (`STALL jobinvalid … deps-on-box-base`).
+56. **selfcheck chết im lặng ~17 giờ + bộ lấp chỗ trống** (07/11 14:3x): sửa tay selfcheck.mjs tối 06/11 (§8e #47) đặt chú thích `//` trước
+    `} catch (e) {…}` cùng dòng ⇒ lỗi cú pháp; stallwatch chạy selfcheck mỗi 30 phút nhưng chỉ đọc dòng "✗" ⇒ không thấy gì. Sửa: stallwatch báo
+    `STALL selfcheck-crash` khi selfcheck không in dòng ✓/✗; luôn `node --check` sau khi sửa tay (nguyên tắc selfcheck sau thao tác tay).
+    Bộ lấp chỗ `phaseD/box/fillq.mjs` (+18 test): khi VPS còn ô trống > dự phòng (VPS2 2, VPS1 1) và ≥10 phút không có việc găng sẵn sàng, đưa
+    việc "ballast" (`phaseD/jobs/ballast/9xx-<TAG>.job`, tên 9xx luôn xếp sau việc găng; SCOPE không chồng việc đang chạy/xếp; tối đa 4; dừng khi
+    apinew < 300 USD). overflow bỏ qua 9xx khi đẩy sang laptop/host. Đợt đầu: QA1–QA6 (đi tuần, chỉ báo cáo docs/qa/), POL2, TST1.
 
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
