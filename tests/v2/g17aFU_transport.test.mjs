@@ -1,26 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {createTestDocument,turn} from '../../tools/qa/i1d_test_support.mjs';
 import {mount} from '../../js/phone/rep.js';
 
-class FakeNode {
-  constructor(tag) { this.tagName = tag; this.children = []; this.dataset = {}; this.text = ''; }
-  set textContent(value) { this.text = String(value); this.children = []; }
-  get textContent() { return this.text + this.children.map(child => child.textContent).join(' '); }
-  append(...children) { for (const child of children) { child.parent = this; this.children.push(child); } }
-  replaceChildren(...children) { this.children = []; this.text = ''; this.append(...children); }
-  setAttribute() {}
-  remove() {
-    if (this.parent) this.parent.children = this.parent.children.filter(child => child !== this);
-    this.parent = null;
-  }
-}
-
 async function withDom(run) {
-  const saved = globalThis.document, head = new FakeNode('head');
-  globalThis.document = {
-    head, createElement: tag => new FakeNode(tag),
-    querySelector: () => head.children.find(child => child.tagName === 'link' && child.dataset.repCss === ''),
-  };
+  const saved = globalThis.document;
+  globalThis.document = createTestDocument();
   try { await run(); }
   finally {
     if (saved === undefined) delete globalThis.document;
@@ -34,9 +19,9 @@ test('G17aFU phone stays Sắp mở without injected baseUrl or authHeaders', as
   await withDom(async () => {
     const unexpected = () => { assert.fail('missing transport dependencies must not request authentication or HTTP'); };
     for (const params of [{}, {baseUrl: 'https://rep.invalid'}, {authHeaders: unexpected}]) {
-      const host = new FakeNode('div');
+      const host = document.createElement('div');
       const off = mount(host, context(), {...params, fetch: unexpected});
-      try { assert.match(host.textContent, /Sắp mở/); }
+      try { await off.ready;assert.match(host.textContent, /Sắp mở/); }
       finally { off(); }
       assert.equal(host.children.length, 0);
     }
@@ -45,7 +30,7 @@ test('G17aFU phone stays Sắp mở without injected baseUrl or authHeaders', as
 
 test('G17aFU createRepTransport sends no request when auth resolves after unmount', async () => {
   await withDom(async () => {
-    const host = new FakeNode('div'), requests = [];
+    const host = document.createElement('div'), requests = [];
     let releaseHeaders, authCalls = 0;
     // Use mount's real createRepTransport path and its own unmount/current guard.
     const off = mount(host, context(), {
@@ -60,6 +45,7 @@ test('G17aFU createRepTransport sends no request when auth resolves after unmoun
       },
     });
     try {
+      await turn();
       assert.equal(typeof off, 'function');
       assert.equal(authCalls, 1);
       assert.deepEqual(requests, []);

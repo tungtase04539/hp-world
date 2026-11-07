@@ -10,6 +10,15 @@ export const I1_PHONE_KIT_APPS=Object.freeze([
 const styles=new WeakMap();
 const phoneCss=new URL('../../../css/v2/i1_phone.css',import.meta.url).href;
 
+export const phoneMoneyText=value=>String(value).replace(/(\d) (?=đ(?:\s|[.,/]|$))/g,'$1\u00a0');
+function moneyText(root){
+  for(const node of root.childNodes){
+    if(node.nodeType===3)node.textContent=phoneMoneyText(node.textContent);
+    else moneyText(node);
+  }
+  return root;
+}
+
 /** A lease over the actual G14 kit. Neither rules nor formatting are copied. */
 export function createI1PhoneKit({enabled=false,doc=globalThis.document,tables={},lang='vi',tier=2}={}){
   if(!enabled)return Object.freeze({enabled:false,dispose(){}});
@@ -24,8 +33,9 @@ export function createI1PhoneKit({enabled=false,doc=globalThis.document,tables={
   }
   style.count++;
   return Object.freeze({enabled:true,kit,
-    render:(name,props={})=>kit.render[name](props),update:kit.update,glyph:kit.glyph,
-    money:value=>fmtMoney(value,lang),signed:value=>fmtSignedMoney(value,lang),
+    render:(name,props={})=>moneyText(kit.render[name](props)),
+    update:(root,props)=>{kit.update(root,props);return moneyText(root);},glyph:kit.glyph,
+    money:value=>phoneMoneyText(fmtMoney(value,lang)),signed:value=>{const result=fmtSignedMoney(value,lang);return Object.freeze({...result,text:phoneMoneyText(result.text)});},
     decimal:(value,digits=2)=>fmtDecimal(value,digits,lang),timer:value=>fmtTimer(value,lang),
     dispose(){if(disposed)return;disposed=true;if(--style.count===0){style.base?.remove();style.link?.remove();styles.delete(doc);}},
   });

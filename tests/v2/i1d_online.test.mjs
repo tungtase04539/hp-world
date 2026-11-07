@@ -22,9 +22,11 @@ test('I1d online G17/G11: actual vote, cup registration, service settlement and 
   const game=f.game(),ctx={game,lang:'vi',solo:false,openApp:(id)=>{ctx.opened=id;}};
   const {mount}=await import('../../js/phone/rep.js');const stop=mount(host,ctx,{tab:'nice_home'});await stop.ready;
   assert.ok(host.querySelector('.v2k-week-strip'));assert.ok(host.querySelector('.v2k-empty-state'));
+  assert.equal(host.querySelector('.v2k-rank,.v2k-rank-badge'),null,'G17 ordinal standings are not a career rank');
   await click(host.querySelectorAll('button').find(b=>b.textContent==='Bầu'));await until(async()=> (await f.db.one('SELECT count(*)::int n FROM v2_rep_vote')).n===1);
   assert.equal(f.bodies.filter(r=>r.path==='/v1/rep/vote').length,1);assert.match(f.bodies.at(-1).body.reqId,/^[a-f0-9-]{36}$/);stop();
   const {createCupsTab}=await import('../../js/v2/cups_tab.js');const cups=createCupsTab(ctx),hide=cups.show(host,'cups');await cups.refresh();
+  assert.equal(host.querySelector('.v2k-rank,.v2k-rank-badge'),null,'Cup divisions are not a career rank');
   assert.ok(host.querySelector('.v2k-week-strip'));await click(host.querySelectorAll('button').find(b=>b.textContent==='Vào thi'));
   await until(async()=> (await f.db.one('SELECT count(*)::int n FROM v2_cup_entry')).n===1);assert.equal(f.bodies.filter(r=>r.path==='/v1/cups/register').length,1);await until(()=>ctx.opened==='jobs4');hide();cups.dispose();
   const {mountServicePrompt,mountTill}=await import('../../js/v2/services_ui.js');const prompt=mountServicePrompt(host,{game,kind:'eat',seller:{id:f.seller,name:'Bình'}});await prompt.ready;

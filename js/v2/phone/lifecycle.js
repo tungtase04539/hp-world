@@ -45,10 +45,10 @@ export function mountI1Phone(host,ctx={},params={},options={}){
     const b=node(parent,'button',label,'u3-button u3-button-secondary i1-phone-button');b.type='button';b.disabled=disabled;b.dataset.i1Key=key;
     b.onclick=()=>{if(!b.disabled&&current())return run(()=>fn(b));};return b;
   }
-  function paint(parent,fn){
+  function paint(parent,fn,{preserveDetails=true}={}){
     if(!current())return;const focus=parent.contains(doc.activeElement)?doc.activeElement:null,key=focus?.dataset?.i1Key,action=focus?.dataset?.action,top=root.scrollTop,hostTop=host.scrollTop;
     const candidates=()=>[...parent.querySelectorAll('[data-i1-key],[data-action]')].filter(el=>key?el.dataset.i1Key===key:el.dataset.action===action),index=candidates().indexOf(focus);
-    const details=[...parent.querySelectorAll('details')].map(el=>el.open);
+    const details=preserveDetails?[...parent.querySelectorAll('details')].map(el=>el.open):[];
     parent.replaceChildren();fn();
     for(const [i,el]of [...parent.querySelectorAll('details')].entries())if(details[i]!==undefined)el.open=details[i];
     if(key||action){const matches=candidates();(matches[index]??matches[0])?.focus?.({preventScroll:true});}

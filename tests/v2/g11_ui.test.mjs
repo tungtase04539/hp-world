@@ -6,6 +6,7 @@ import {fileURLToPath} from 'node:url';
 import {promptModel,tillModel,sellerToast,buyerToast,mountServicePrompt,mountTill} from '../../js/v2/services_ui.js';
 import {ICON_NAMES} from '../../js/ui3/icon.js';
 import {loadTables} from './harness.mjs';
+import {createTestDocument} from '../../tools/qa/i1d_test_support.mjs';
 const tables=loadTables();
 const fine='Bạn trả cho hệ thống; người bán được hệ thống trả lương ca. Không chuyển tiền giữa người chơi.';
 const samples=[
@@ -34,15 +35,10 @@ test('G11 UI: till 0/50/100 percent, source total from table, money and seller t
  assert.ok(tillModel({till:{total:128500},cap:257000,passiveTotal:tables.shops.passiveTotal},'vi').value.includes('128.500'));
  assert.equal(sellerToast({counted:true,intoTill:38000},'vi'),'Khách thật · +38.000 đ vào két');assert.equal(sellerToast({counted:false,intoTill:38000},'vi'),'');
 });
-class Element{
- constructor(tag){this.tagName=tag;this.children=[];this.style={};this.attributes={};this.listeners={};this.classList={add:()=>{}};this.textContent='';}
- append(...xs){this.children.push(...xs);}appendChild(x){this.append(x);}replaceChildren(...xs){this.children=xs;}
- setAttribute(k,v){this.attributes[k]=String(v);}addEventListener(k,fn){this.listeners[k]=fn;}removeEventListener(k){delete this.listeners[k];}remove(){this.children=[];}
-}
 test('G11 UI: thin renderers use injected API, text nodes, collect, busy and disposal',async()=>{
- const old=globalThis.document;globalThis.document={createElement:t=>new Element(t),createElementNS:(_n,t)=>new Element(t)};
+ const old=globalThis.document;globalThis.document=createTestDocument({lowercaseTags:true});
  try{
-  const host=new Element('host'),calls=[],quote={price:38000,pairLeft:1,blocked:null,details:{dish:'<b>món</b>',satiety:45}};
+  const host=document.createElement('host'),calls=[],quote={price:38000,pairLeft:1,blocked:null,details:{dish:'<b>món</b>',satiety:45}};
   const api={quote:async b=>{calls.push(['quote',b]);return quote;},start:async b=>{calls.push(['start',b]);return {id:'order'};},state:async()=>({till:{shop:60000,fleet:0,total:60000},cap:120000,passiveTotal:tables.shops.passiveTotal}),collect:async b=>{calls.push(['collect',b]);return {amount:60000};},requestId:()=> 'request_0001'};
   const view=mountServicePrompt(host,{kind:'eat',seller:{id:'seller',name:'<b>Tùng</b>'},api,lang:'vi',solo:false});await view.refresh();
   const walk=e=>[e,...e.children.flatMap(walk)],button=walk(host).find(e=>e.tagName==='button'&&!e.disabled);assert.ok(button);await button.listeners.click();assert.equal(calls.filter(x=>x[0]==='start').length,1);assert.ok(walk(host).some(e=>String(e.textContent).includes('<b>')));view.destroy();assert.equal(host.children.length,0);

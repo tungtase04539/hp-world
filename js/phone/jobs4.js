@@ -92,12 +92,16 @@ export function mount(host, ctx = {}, params = {}) {
               place:typeof original.place==='object'?original.place?.[lang]:original.place,distance:original.distance,expires:original.expires,
               mods:original.mods,disabled:view.busy},board);
             item.dataset.taskId=row.taskId??'';item.dataset.jobId=row.jobId;
+            if(!row.available){
+              // Locked producers often have no offer/clock/pay snapshot. Keep
+              // the name and G14's single tier chip, without invented facts.
+              for(const el of item.querySelectorAll('.v2k-expiry,.v2k-place,.v2k-facts,.v2k-chips,.v2k-state'))el.remove();
+              node(item,'p',lang==='en'?'This job is unavailable':'Nghề này chưa khả dụng','v2k-state');
+              continue;
+            }
             const badge=card('RankBadge',{rank:row.rank,state:'small'},item);badge.dataset.level=String(row.level);
             node(item,'p',`${row.level} · ${row.xp} XP`);
             const b=item.querySelector('[data-action="accept"]');if(b){b.dataset.i1Key=row.taskId;b.onclick=()=>view.run(()=>accept(row.taskId));}
-            if(!row.available)card('LockedNote',{reason:row.reason==='sea_closed'?(lang==='en'?'Sea area is not open':'Vùng biển chưa mở'):
-              row.reason==='shift_closed'?(lang==='en'?'Outside your shift hours or rank':'Chưa đúng giờ hoặc bậc nghề'):
-              (lang==='en'?'This job is unavailable in this session.':'Nghề này chưa khả dụng trong phiên này.')},item);
           }
         });
       }catch(e){view.error(e,refresh);}finally{refreshing=false;}

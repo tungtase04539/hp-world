@@ -1,5 +1,6 @@
 import {mountI1Phone} from '../v2/phone/lifecycle.js';
 import {fmtMoney} from '../ui/v2kit.js';
+import {phoneMoneyText} from '../v2/phone/kit.js';
 import { originRow, bonusGroups } from '../shared/v2/story/origins.js';
 
 // Verbatim D1 §11.2, not a second economy/job rule table. Missing O1–O6 and
@@ -40,7 +41,7 @@ export function pickerModel({ origins, economy, jobs, legacy = false, lang = 'vi
     }) };
 }
 
-const node = (tag, parent, value, cls) => { const el = document.createElement(tag); if (value != null) el.textContent = value; if (cls) el.className = cls; parent?.append(el); return el; };
+const node = (tag, parent, value, cls) => { const el = document.createElement(tag); if (value != null) el.textContent = phoneMoneyText(value); if (cls) el.className = cls; parent?.append(el); return el; };
 const button = (parent, label, run) => { const el = node('button', parent, label, 'pc-btn v2-origin-button'); el.type = 'button'; el.onclick = run; return el; };
 export function mount(host, ctx = {}, params = {}) {
   return mountI1Phone(host,ctx,params,{app:'origin',title:ctx.lang==='en'?'Origin':'Xuất thân',async initialize(view){
@@ -73,7 +74,7 @@ export function mount(host, ctx = {}, params = {}) {
     model.cards.forEach((card, i) => {
       const el = node('div', choices, null, 'pc-card v2-origin-card'); radios.push(el); el.dataset.origin = card.id;
       el.setAttribute('role', card.role); el.setAttribute('aria-label', card.name); el.tabIndex = i === selected ? 0 : -1;
-      node('div', el, null, 'v2-origin-art').setAttribute('aria-hidden', 'true');
+      const art=node('div', el, null, 'v2-origin-art');art.setAttribute('aria-hidden', 'true');art.append(view.kit.glyph('d1-app-xuat-than',{size:48}));
       const scroll = node('div', el, null, 'v2-origin-card-copy'); node('h3', scroll, card.name); node('p', scroll, card.hook, 'v2-origin-hook');
       if (mode === 'carousel') fillDetails(scroll, card);
       el.onclick = () => update(i, true);

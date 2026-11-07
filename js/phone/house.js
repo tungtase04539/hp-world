@@ -165,7 +165,7 @@ export function mount(host,ctx={},params={}){
       const line=add(editor,'div',undefined,'homeRow'),i=furniture.rows.find(i=>i.id===p.item);add(line,'span','#'+(index+1)+' · '+label(i)+' · '+cellLabel(homeCell(furniture,home.houseId,p.cell)));
       button(line,tr('Cất đồ','Put away'),()=>act({action:'layout',houseId:home.houseId,layout:removeHomePlacement(home.layout,index),revision:home.revision}));
     }
-    });
+    },{preserveDetails:false});
   }
   client=(!view.adapter('home')&&params.api)||await createHomeClient({game:view.game,solo:ctx.solo,tables:params.tables??ctx.tables??view.readyClient?.content?.tables,store:ctx.store,wallet:ctx.wallet,storage:ctx.storage,now:ctx.now});
   if(!view.current())return;

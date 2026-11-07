@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {createTestDocument,turn} from '../../tools/qa/i1d_test_support.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {createV2Registry} from '../../js/v2/registry.js';
@@ -13,35 +14,7 @@ const state={entries:{},evidence:{fishMaxG:{},missions:{}},toldStories:[]};
 state.progress=soProgress(state,cat);state.rewards=soRewards(state.progress,state,cat);
 const view=()=>import('../../js/v2/so_view.js');
 
-function dom(){
- let doc;
- class Element extends EventTarget{
-  constructor(tag){super();this.tagName=tag.toUpperCase();this.children=[];this.attrs={};this.dataset={};this.style={setProperty(k,v){this[k]=v;},removeProperty(k){delete this[k];}};this.className='';this._text='';this.hidden=false;this.clientWidth=358;this.clientHeight=360;this.scrollTop=0;this.value='';this.classList={add:(...a)=>this.className=[...new Set(this.className.split(' ').filter(Boolean).concat(a))].join(' '),remove:(...a)=>this.className=this.className.split(' ').filter(v=>!a.includes(v)).join(' '),contains:a=>this.className.split(' ').includes(a)};}
-  append(...nodes){for(const node of nodes){if(node==null)continue;const n=typeof node==='string'?doc.createTextNode(node):node;n.parentNode=this;this.children.push(n);}}
-  prepend(node){node.parentNode=this;this.children.unshift(node);}
-  replaceChildren(...nodes){for(const n of this.children)n.parentNode=null;this.children=[];this._text='';this.append(...nodes);}
-  remove(){if(this.parentNode)this.parentNode.children=this.parentNode.children.filter(v=>v!==this);this.parentNode=null;}
-  setAttribute(k,v){this.attrs[k]=String(v);}
-  getAttribute(k){return this.attrs[k]??null;}
-  removeAttribute(k){delete this.attrs[k];if(k==='src')this.src='';}
-  set textContent(v){this.replaceChildren();this._text=String(v??'');}
-  get textContent(){return this._text+this.children.map(n=>n.textContent??'').join('');}
-  get isConnected(){return this===doc.body||this===doc.head||!!this.parentNode?.isConnected;}
-  matches(selector){const s=selector.trim();if(s.startsWith('.'))return this.classList.contains(s.slice(1));if(s.startsWith('#'))return this.id===s.slice(1);
-   const m=/^\[([^=\]]+)(?:=["']?([^"'\]]+)["']?)?\]$/.exec(s);if(m){const key=m[1];let value=this.attrs[key];if(key.startsWith('data-'))value=this.dataset[key.slice(5).replace(/-([a-z])/g,(_,c)=>c.toUpperCase())];return value!==undefined&&(m[2]===undefined||value===m[2]);}
-   return this.tagName.toLowerCase()===s.toLowerCase();}
-  querySelectorAll(s){return this.children.flatMap(n=>[...(n.matches?.(s)?[n]:[]),...(n.querySelectorAll?.(s)??[])]);}
-  querySelector(s){return this.querySelectorAll(s)[0]??null;}
-  closest(s){return this.matches(s)?this:this.parentNode?.closest(s);}
-  focus(){doc.activeElement=this;}
-  click(){if(!this.disabled)this.onclick?.({target:this,preventDefault(){},stopPropagation(){}});}
-  decode(){return Promise.resolve();}
-  getBoundingClientRect(){return {width:this.clientWidth,height:this.clientHeight,top:0,bottom:this.clientHeight};}
-  showModal(){this.open=true;}close(){this.open=false;this.onclose?.();}
- }
- doc={createElement:tag=>new Element(tag),createElementNS:(_ns,tag)=>new Element(tag),createTextNode:text=>({textContent:String(text)}),querySelector:s=>doc.head.querySelector(s)??doc.body.querySelector(s),documentElement:{lang:'vi',dataset:{}},activeElement:null};
- doc.head=new Element('head');doc.body=new Element('body');return doc;
-}
+const dom=createTestDocument;
 async function withDOM(fn){const old=globalThis.document,d=dom();globalThis.document=d;try{return await fn(d);}finally{globalThis.document=old;}}
 
 test('G16d presentation hides unseen names/art, words pending/locked and exact evidence',async()=>{
@@ -91,7 +64,7 @@ test('G16d async phone cleanup prevents stale fetch from writing into a replacem
  await withDOM(async d=>{
   let finish;const game={v2:{getV2Enabled:()=>true},net:{online:false},soOptions:{registry:createV2Registry().init({v2:{buildFlag:true}}),eventTarget:new EventTarget(),content:{catalog:cat,titles:{},authored:async()=>null},backend:{state:()=>new Promise(r=>finish=r)},overlay:false,import:false,setInterval:()=>1,clearInterval(){}}};
   const host=d.createElement('main');d.body.append(host);const dispose=mount(host,{game,lang:'vi'},{});
-  await Promise.resolve();dispose();host.textContent='Màn thay thế';finish({ok:true,data:state});await startSo(game).ready;await new Promise(r=>setImmediate(r));assert.equal(host.textContent,'Màn thay thế');startSo(game).dispose();
+  await turn();dispose();host.textContent='Màn thay thế';finish({ok:true,data:state});await startSo(game).ready;await new Promise(r=>setImmediate(r));assert.equal(host.textContent,'Màn thay thế');startSo(game).dispose();
  });
 });
 test('G16d frame picker previews unlocked style and passes it only to the hanging port',async()=>{
