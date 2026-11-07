@@ -70,13 +70,15 @@ test('G6f real HTTP disabled404/enabled401, no upload route, and service stop re
  const {FEATURES}=await import('../src/main.js');
  for(const enabled of [false,true]){
   const config={...testConfig({TRANSPORT:'ws'}),v2:{enabled}};
-  const {app,game}=await bootTestServer({}, {config,features:FEATURES});
+  let app;
   try{
+   const run=await bootTestServer({}, {config,features:FEATURES});
+   app=run.app;const {game}=run;
    const baselineListeners=enabled?v2bus.size():0;
    const response=await fetch(game+'/v1/jobs4/service/state');assert.equal(response.status,enabled?401:404);
    const upload=await fetch(game+'/v1/jobs4/service/catch',{method:'POST',headers:{'content-type':'application/json'},body:'{}'});assert.equal(upload.status,404);
    if(enabled){assert.ok(app.has('jobs4Service'));assert.ok(baselineListeners>0);}else assert.equal(app.has('jobs4Service'),false);
-  }finally{await app.stop();}
+  }finally{if(app)await app.stop();}
   assert.equal(v2bus.size(),0);
  }
 });
