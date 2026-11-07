@@ -1,6 +1,7 @@
 import {createI1ClientPorts,createI1Content} from './ports.js';
 import {createI1Solo} from './solo.js';
 import {createI1ClientJobs,prepareI1JobTables} from './jobs.js';
+import {installI1Materials} from './materials.js';
 import {createWorldClock} from '../world.js';
 import {startI1World} from './world.js';
 import {startSo} from '../so_boot.js';
@@ -66,6 +67,7 @@ export function startI1Client(game,deps={}){
       }}).catch(noop);
       const prepared=await content.preflight();check();
       const jobTables=await prepareI1JobTables(prepared.tables,content,prepared.soContent);check();
+      releases.push((await installI1Materials(game,{signal:controller.signal})).dispose);check();
       const now=deps.now??createWorldClock(game);
       ports=createI1ClientPorts(game,{...deps.ports,fetch:deps.fetch,signal:controller.signal});check();
       if(!online){solo=await createI1Solo({game,registry,tables:prepared.tables,now,storage:deps.storage,eventTarget:events,current:()=>!disposed&&sameIdentity()});check();npcOptions.store=solo.store;}
