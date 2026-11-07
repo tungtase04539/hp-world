@@ -8,6 +8,11 @@
 .food-frame[data-food-job="phu_bep"] .food-ticket:focus-visible {
   outline:3px solid var(--ink,#2a1b17); outline-offset:-3px;
 }
+.food-frame[data-food-job="phu_bep"] .food-ticket::before {
+  content:''; position:absolute; inset:-4px; clip-path:inset(0 4px); pointer-events:auto;
+}
+/* "Bỏ ca" stays on one line inside the 44px touch target (hud.js positions the box, so no wider min-width). */
+.food-frame[data-food-job="phu_bep"] .food-leave { white-space:nowrap; overflow-wrap:normal; font-size:12px; padding:4px 2px; }
 .food-frame[data-food-job="phu_bep"] .food-hint { overflow:hidden; white-space:nowrap; }
 .food-frame[data-layout="port"][data-food-job="phu_bep"] .food-gauge {
   flex:1 1 0; gap:2px 4px;

@@ -14,6 +14,23 @@ const request = (body, keys) => {
 };
 const ageMs = (ctx, at) => { const created = new Date(ctx.accountCreatedAt ?? at).getTime(); return Number.isFinite(created) ? Math.max(0, at - created) : 0; };
 
+/** G20 receipts plus G2's pending wages, shared by jobs/counter/mixed settle.
+ * Pending/bridge receipts are not wages; jobEarnedToday owns source/day rules. */
+export function soloJobHistory({store, wallet, account = 'solo', at, jobId, tasks} = {}) {
+  tasks ??= store.get('v2.jobs4.account.' + account)?.tasks ?? [];
+  const done = tasks.filter(t => t.status === 'done' && vnDay(t.finishedAt) === vnDay(at));
+  const receipts = wallet?.history?.(Number.MAX_SAFE_INTEGER) ?? Object.values(store.get('v2.wallet')?.receipts ?? {});
+  const doneKeys = new Set(done.map(t => t.taskId));
+  const rows = receipts.filter(r => r.kind !== 'job4_wage' || !doneKeys.has(r.key)).map(r => ({
+    account_id: account, source: r.kind, idempotency_key: r.key,
+    amount: r.direction === 'credit' ? r.amount : -r.amount, created_at: r.at,
+  }));
+  rows.push(...done.map(t => ({account_id: account, source: 'job4_wage', idempotency_key: t.taskId,
+    amount: t.result.money, created_at: t.finishedAt})));
+  return {earnedToday: jobEarnedToday(rows, account, at),
+    minutesWorkedToday: done.filter(t => t.jobId === jobId).reduce((n, t) => n + t.result.verifiedMinutes, 0)};
+}
+
 export const createSoloJobs4 = Object.freeze(({store, wallet, tables, plugins = [], policies = {}, now, rng, onEvent, flags = {}} = {}) => {
   if (assertSoloStore(store) !== true || typeof now !== 'function' || typeof rng !== 'function') throw TypeError('jobs4_solo_dependencies');
   const host = createJobHost({tables, plugins});
@@ -116,18 +133,10 @@ export const createSoloJobs4 = Object.freeze(({store, wallet, tables, plugins = 
     });
   }
   const history = (q, account, state, jobId, at) => {
-    const done = state.tasks.filter(t => t.status === 'done' && vnDay(t.finishedAt) === vnDay(at));
-    const receipts = wallet?.history(Number.MAX_SAFE_INTEGER) ?? Object.values(q.get('v2.wallet')?.receipts ?? {});
-    const doneKeys = new Set(done.map(t => t.taskId));
-    const rows = receipts.filter(r => r.kind !== 'job4_wage' || !doneKeys.has(r.key)).map(r => ({account_id: account, source: r.kind, idempotency_key: r.key,
-      amount: r.direction === 'credit' ? r.amount : -r.amount, created_at: r.at}));
     // G2 only writes pendingWallet; G20 migrate.js:182-188 transfers it as
     // solo_pending, not job4_wage. Project completed tasks as wage rows, never
     // the pending aggregate or bridge-import receipt (which can cross midnight).
-    rows.push(...done.map(t => ({account_id: account, source: 'job4_wage', idempotency_key: t.taskId,
-      amount: t.result.money, created_at: t.finishedAt})));
-    return {earnedToday: jobEarnedToday(rows, account, at),
-      minutesWorkedToday: done.filter(t => t.jobId === jobId).reduce((n, t) => n + t.result.verifiedMinutes, 0)};
+    return soloJobHistory({store: q, wallet, account, at, jobId, tasks: state.tasks});
   };
   function finish(account, body, ctx = {}) {
     request(body, ['taskId','reqId','events']); eligible(ctx); const at = clock();

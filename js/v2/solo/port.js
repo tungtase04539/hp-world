@@ -33,6 +33,15 @@ const wireFailure = code => {
 export function createSoloPortJobs4({ store, tables, now, rng, onEvent, flags = {}, plugins = portPlugins } = {}) {
   if (assertSoloStore(store) !== true || typeof now !== 'function' || typeof rng !== 'function') throw TypeError('port_solo_dependencies');
   const ordinary = createSoloJobs4({ store, tables, plugins, now, rng, onEvent, flags });
+  return createSoloPortMixed({engine: ordinary, store, tables, now, rng, onEvent});
+}
+
+/** Standalone G3 mixed controller over the caller's EXISTING G2 engine/store.
+ * The legacy family factory above retains its API; mixed logic has one owner. */
+export function createSoloPortMixed({engine: ordinary, store, tables, now, rng, onEvent} = {}) {
+  if (assertSoloStore(store) !== true || ordinary?.store !== store ||
+      !['offers','accept','finish','state'].every(name => typeof ordinary[name] === 'function') ||
+      typeof now !== 'function' || typeof rng !== 'function') throw TypeError('port_solo_engine_required');
   const time = () => {
     const value = now(); if (!Number.isFinite(value) || value < 0) fail('service_unavailable', 503);
     return Math.floor(value);
