@@ -18,6 +18,17 @@ test('XB2b worker-thread equality',async()=>{
 test('XB2b cost extension preserves the explicit LOD0 path',async()=>{
  const entries=[{cx:10,cz:0,cell:[0,0],chunks:[{poolKey:'p',kind:'opaque',tris:10,bytes:100}]}],views=[{id:'test',x:0,z:0}];const a=await kitCost({profile:'T1',entries,views}),b=await kitCost({profile:'T1',entries,views,includeLods:true,lodEntries:[]});assert.deepEqual(a.views,b.lod0.views);assert.equal(b.views[0].trisTotal,a.views[0].trisTotal);
 });
+test('XB2b T0 combined cost enforces total-scene limits and retains radius options',async()=>{
+ const chunk={poolKey:'plain',kind:'opaque',tris:500001,bytes:1};
+ const lod={tris:chunk.tris,bytes:1,chunks:[chunk]};
+ const entry={id:'cost-limit',family:'tube_old',cx:1000,cz:0,bbox:{min:[999,0,-1],max:[1001,10,1]},lods:[lod,lod]};
+ const result=await kitCost({profile:'T0',entries:[],views:[{id:'test',x:0,z:0}],includeLods:true,lodEntries:[entry]});
+ assert.equal(result.limits.share,null);
+ assert.ok(result.worstTris.trisTotal>result.limits.tris);
+ assert.equal(result.ok,false);
+ assert.ok(result.fitOption.ownerOptions.some(option=>'lod1RadiusM' in option));
+ assert.ok(result.fitOption.ownerOptions.filter(option=>'fits' in option).every(option=>option.fits===false));
+});
 
 test('XB2b missing party measurement and explicit override follow the LOD0 contract',async()=>{
  const {cardSurfaces}=await import('../js/gfx/kits/cards.js');const input=fixture('tube_old');input.lay.edges[1].role='party';input.lay.edges[1].bays=[];delete input.rec.partyEaves;

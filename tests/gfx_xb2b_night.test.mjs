@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {fixture,families,catalog} from './fixtures/gfx_xb2a/inputs.mjs';
 import {buildBuildingChunks} from '../js/gfx/kits/lod0.js';
-import {buildLod1Chunks,cardWindowCells} from '../js/gfx/kits/lod1.js';
+import {buildLod1Chunks,cardWindowCells,surfaceWindowCells} from '../js/gfx/kits/lod1.js';
 import {planCards} from '../tools/gfx/bake_kit_cards.mjs';
 import {nightSample,nightProbability,NIGHT_RULES} from '../js/gfx/kits/night.js';
 
@@ -39,4 +39,21 @@ for(const family of families)test('XB2b canonical lit-window sets and positions 
    assert.deepEqual(b,a,profile+'/'+hour+' lit sets');
   }
  }
+});
+
+for(const family of families)test('XB2b edge-cell coordinates retain the complete source cell: '+family,async()=>{
+ const input=fixture(family),cells=cardWindowCells(input,{profile:'T3',catalog});
+ // Some compound families have no scheduled opening in this variant. Their
+ // authored edge still exercises the shared rectangle contract explicitly.
+ const cell=cells[0]??{edge:0,x0:0,x1:2,y0:0,y1:2,hash:123,floor:0,bay:0};
+ const surface={edge:cell.edge,x0:(cell.x0+cell.x1)/2,x1:cell.x1,
+  y0:(cell.y0+cell.y1)/2,y1:cell.y1,repeatU:1,repeatV:1};
+ const [mapped]=surfaceWindowCells([cell],surface);
+ assert.deepEqual(mapped.rect,[0,0,1,1]);
+ assert.deepEqual(mapped.fullRect,[-1,-1,2,2]);
+ const uv=mapped.fullRect;
+ assert.equal(surface.x0+uv[0]*(surface.x1-surface.x0),cell.x0);
+ assert.equal(surface.y0+uv[1]*(surface.y1-surface.y0),cell.y0);
+ assert.equal(uv[2]*(surface.x1-surface.x0),cell.x1-cell.x0);
+ assert.equal(mapped.hash,cell.hash);assert.equal(mapped.bay,cell.bay);
 });

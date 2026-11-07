@@ -169,6 +169,8 @@ cardCellSeed=vCardSeed;cardCellFB=vCardFB;cardCellNight=vCardNight;cardCellGlow=
 cardCellTint=vec3(0.0);cardCellFX=vec4(0.0,${KIT_RENDER.nightTVHz},1.0,0.0);
 cardCellUV=fract(vCardUV);
 bool cardHasFace=vCardMetric.x<-.5,cardHasCell=false;
+vec2 cardRayUV=vec2(0.0);
+float cardFaceDepth=0.0;
 vec3 cardMaterialBase=vec3(0.0);
 vec4 cardMaterialPBR=vec4(.75,0.0,0.0,-1e20);
 vec4 cardMaterialWet=vec4(1.0);
@@ -183,6 +185,19 @@ if(cardHasFace){
  vec4 face=cardFaceFetch(faceN*${CARD_FACE_HEADER_TEXELS});
  cardMetricNow=cardFaceFetch(faceN*${CARD_FACE_HEADER_TEXELS}+1);
  vec4 displayInfo=cardFaceFetch(faceN*${CARD_FACE_HEADER_TEXELS}+2);
+ cardFaceDepth=displayInfo.z;
+ // Ray/plane intersection in facade metres. Representative bitmap dimensions
+ // never determine the position or occlusion of this instance's live cells.
+ vec3 cardDU=dFdx(vCardWorld),cardDV=dFdy(vCardWorld);
+ vec2 cardSU=dFdx(vCardUV),cardSV=dFdy(vCardUV);
+ float cardDet=cardSU.x*cardSV.y-cardSV.x*cardSU.y;
+ if(abs(cardDet)<1e-8)cardDet=cardDet<0.0?-1e-8:1e-8;
+ vec3 cardAxisU=normalize((cardDU*cardSV.y-cardDV*cardSU.y)/cardDet);
+ vec3 cardAxisV=normalize((-cardDU*cardSV.x+cardDV*cardSU.x)/cardDet);
+ vec3 cardRay=cameraPosition-vCardWorld;
+ vec3 cardNormal=inverseTransformDirection(normalize(vNormal),viewMatrix);
+ float cardFacing=dot(cardRay,cardNormal);
+ if(abs(cardFacing)>.00001)cardRayUV=vec2(dot(cardRay,cardAxisU),dot(cardRay,cardAxisV))/cardMetricNow.xy/cardFacing;
  for(int patchN=0;patchN<${KIT_RENDER.cardFaceMaxPatches};patchN++){
   if(patchN>=int(face.w+.5))break;
   int at=int(face.z+.5)+patchN*5;
@@ -204,26 +219,28 @@ if(cardHasFace){
   if(cellN>=int(face.y+.5))break;
   int at=int(face.x+.5)+cellN*6;
   vec4 rect=cardFaceFetch(at);
-  if(cardCell(vCardUV,rect)){
+  vec4 cellTint=cardFaceFetch(at+4);
+  vec2 hitUV=vCardUV+cardRayUV*(cellTint.w-cardFaceDepth);
+  if(cardCell(hitUV,rect)&&cellTint.w>=cardCellDepth){
+   vec4 glow=cardFaceFetch(at+3);
+   if(glow.x>2.5)continue;
    vec4 identity=cardFaceFetch(at+1);
    cardCellSeed=identity.x;cardCellFB=identity.yz;
-   cardCellNight=cardFaceFetch(at+2);cardCellGlow=cardFaceFetch(at+3);
-   if(cardCellGlow.x>2.5)continue;
-   vec4 cellTint=cardFaceFetch(at+4);
+   cardCellNight=cardFaceFetch(at+2);cardCellGlow=glow;
    cardCellTint=cellTint.rgb;cardCellDepth=cellTint.w;cardCellFX=cardFaceFetch(at+5);
    vec2 patchUV=(vCardUV-cardPatchRect.xy)/cardPatchRect.zw*cardPatchRepeat;
    cardCellRect=vec4((rect.xy-cardPatchRect.xy)/cardPatchRect.zw*cardPatchRepeat-floor(patchUV),rect.zw/cardPatchRect.zw*cardPatchRepeat);
    cardActualRect=rect;cardHasCell=true;cardCellIndex=at;
-   cardCellUV=(vCardUV-rect.xy)/rect.zw;
-   break;
+   cardCellUV=(hitUV-rect.xy)/rect.zw;
   }
  }
  for(int displayN=0;displayN<${KIT_RENDER.cardFaceMaxWindows};displayN++){
   if(displayN>=int(displayInfo.y+.5))break;
   int at=int(displayInfo.x+.5)+displayN*6;
   vec4 rect=cardFaceFetch(at);
-  if(!cardCell(vCardUV,rect))continue;
   vec4 cellTint=cardFaceFetch(at+4),glow=cardFaceFetch(at+3);
+  vec2 hitUV=vCardUV+cardRayUV*(cellTint.w-cardFaceDepth);
+  if(!cardCell(hitUV,rect))continue;
   if(cellTint.w<cardCellDepth||glow.x>2.5)continue;
   vec4 identity=cardFaceFetch(at+1);
   cardCellSeed=identity.x;cardCellFB=identity.yz;
@@ -232,13 +249,13 @@ if(cardHasFace){
   vec2 patchUV=(vCardUV-cardPatchRect.xy)/cardPatchRect.zw*cardPatchRepeat;
   cardCellRect=vec4((rect.xy-cardPatchRect.xy)/cardPatchRect.zw*cardPatchRepeat-floor(patchUV),rect.zw/cardPatchRect.zw*cardPatchRepeat);
   cardActualRect=rect;cardHasCell=true;cardCellIndex=at;
-  cardCellUV=(vCardUV-rect.xy)/rect.zw;
+  cardCellUV=(hitUV-rect.xy)/rect.zw;
  }
  for(int materialN=0;materialN<${KIT_RENDER.cardFaceMaxMaterials};materialN++){
   if(materialN>=int(cardMetricNow.w+.5))break;
   int at=int(cardMetricNow.z+.5)+materialN*4;
-  if(!cardCell(vCardUV,cardFaceFetch(at)))continue;
   vec4 pbr=cardFaceFetch(at+3);
+  if(!cardCell(vCardUV+cardRayUV*(pbr.w-cardFaceDepth),cardFaceFetch(at)))continue;
   if(pbr.w<cardMaterialPBR.w)continue;
   vec4 colour=cardFaceFetch(at+1);
   cardMaterialBase=colour.rgb;
@@ -351,9 +368,9 @@ export function createCardFaceTable(faces=[]){
   data.set([offset,face.cells.length,offset+face.cells.length*6,face.patches?.length??0],header);
   const materialOffset=offset+face.cells.length*6+(face.patches?.length??0)*5;
   data.set([face.metric[0],face.metric[1],materialOffset,face.materials?.length??0],header+4);
-  data.set([materialOffset+(face.materials?.length??0)*4,face.displays?.length??0,0,0],header+8);
+  data.set([materialOffset+(face.materials?.length??0)*4,face.displays?.length??0,face.depth??0,0],header+8);
   for(const cell of face.cells){
-   data.set(cell.rect,offset*4);
+   data.set(cell.fullRect??cell.rect,offset*4);
    data.set([cell.hash,cell.floor,cell.bay,cell.night[0]],(offset+1)*4);
    data.set(cell.night,(offset+2)*4);
    data.set(cell.glow,(offset+3)*4);
@@ -372,7 +389,7 @@ export function createCardFaceTable(faces=[]){
   }
   if((face.materials?.length??0)>KIT_RENDER.cardFaceMaxMaterials)throw Error('Facade exceeds flat material rectangle limit');
   for(const material of face.materials??[]){
-   data.set(material.rect,offset*4);
+   data.set(material.fullRect??material.rect,offset*4);
    data.set([...material.albedo,material.metal],(offset+1)*4);
    data.set(material.wet,(offset+2)*4);
    data.set([material.rough,material.surface[0],material.surface[1],material.surface[3]],(offset+3)*4);
@@ -380,7 +397,7 @@ export function createCardFaceTable(faces=[]){
   }
   if((face.displays?.length??0)>KIT_RENDER.cardFaceMaxWindows)throw Error('Facade exceeds decorative emit rectangle limit');
   for(const cell of face.displays??[]){
-   data.set(cell.rect,offset*4);
+   data.set(cell.fullRect??cell.rect,offset*4);
    data.set([cell.hash,cell.floor,cell.bay,cell.night[0]],(offset+1)*4);
    data.set(cell.night,(offset+2)*4);
    data.set(cell.glow,(offset+3)*4);
@@ -412,7 +429,11 @@ export const CARD_DEPTH_FRAGMENT_PARS='flat varying float vCardDepthBld;'+KIT_DI
 /** Attach as mesh.customDepthMaterial. Roofs use the same factory with their existing kitBld. */
 export function createKitLodDepthMaterial({profile,level=1,fadeTexture,chunks=createChunks(),registerWarm}={}){
  const owned=!fadeTexture,fade=fadeTexture??new DataTexture(new Uint8Array([85*level]),1,1,RedFormat,UnsignedByteType);if(owned){fade.minFilter=fade.magFilter=NearestFilter;fade.generateMipmaps=false;fade.needsUpdate=true;}
- const uniforms={kitFade:{value:fade},kitFadeWidth:{value:fade.image?.width??1}},m=new MeshDepthMaterial({depthPacking:RGBADepthPacking});m.customProgramCacheKey=()=> 'gfx2:xb2:depth:v1:'+profile+':'+chunks.hash();
+ const uniforms={kitFade:{value:fade},kitFadeWidth:{value:fade.image?.width??1}},m=new MeshDepthMaterial({depthPacking:RGBADepthPacking});
+ // The depth shader only consumes kitBld and the shared fade uniforms. Geometry
+ // chunk hashes therefore create needless shadow programs; keep one fixed depth
+ // family per profile, matching XB3's fixed-program policy.
+ m.customProgramCacheKey=()=> 'gfx2:xb2:depth:v2:'+profile;
  m.userData={gfx2:true,uniforms};m.onBeforeCompile=shader=>{Object.assign(shader.uniforms,uniforms);shader.vertexShader=replace(shader.vertexShader,'common','#include <common>\n'+CARD_DEPTH_VERTEX_PARS);shader.vertexShader=replace(shader.vertexShader,'project_vertex','#include <project_vertex>\nvCardDepthBld=kitBld;');shader.fragmentShader=replace(shader.fragmentShader,'common','#include <common>\n'+CARD_DEPTH_FRAGMENT_PARS);shader.fragmentShader=replace(shader.fragmentShader,'clipping_planes_fragment','#include <clipping_planes_fragment>\nif(!kitFadeKeep(vCardDepthBld,gl_FragCoord.xy))discard;');};
  m.addEventListener('dispose',()=>{if(owned)fade.dispose();});registerWarm?.({id:m.customProgramCacheKey(),material:m,targets:['shadow'],profiles:[profile]});return m;
 }

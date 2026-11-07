@@ -407,7 +407,11 @@ The runtime catalogue now uses deterministic dictionary columns compressed with 
 `cards_data.js` keeps its generated header and default export. `expandCardCatalog` uses built-in
 browser/worker decompression; the planner retains physical dimensions, representatives and area
 tables tool-side. Semantic keys, layer addresses, profile allocation and fallback statistics are
-preserved. This changes packaging, with no density or resident-budget change.
+preserved. This changes packaging, with no density or resident-budget change. Consumers receive
+the usable catalogue only after `await expandCardCatalog(...)` has completed; the generated module
+therefore uses top-level `await` and callers must await their module/catalogue setup before reading
+layers or resident byte totals. Regenerating `cards_data.js` is tool-only: run the bake planner
+with `--plan` (and, for a completed bake, `--from-bake`); do not hand-edit the generated module.
 
 Packing version 2 separates three visible pixel classes in albedo alpha: 128 untinted,
 192 emission and 240 wall tint. Numeric alpha stays 255. Version 1 remains decodable for older
@@ -426,8 +430,10 @@ encoding success is independent of the street ΔE and visible-window gates.
 
 LOD1 face patches address up to four existing array pairs, with no resampling or density change.
 `packLod1Entries` groups bindings deterministically per material and cell and remaps only patch
-bank addresses. Geometry buffers and layer indices retain their identity. The QA renderer and
-`kit_cost` use the same packing helper. Cell size, radii and shares keep the existing policy.
+bank addresses. `mergeLod1Cells` then returns `{cell, chunk, ids}` groups for one mesh per material
+and cell, with merged typed buffers, remapped face/material indices and preserved `kitBld` values.
+It leaves the source chunks reusable. The QA renderer uploads these groups; `kit_cost` counts
+the same material/cell groups. Cell size, radii and shares keep the existing policy.
 
 The follow-up adds canonical stepped walls and terrace roofs, balcony slab rows, French cornice
 prisms, collective/warehouse face cards, tower bands and crown envelopes, civic plinth strips,

@@ -12,6 +12,16 @@ test('XB2b fixed program family and wet/night mirrors',async()=>{
 test('XB2b material warm registration and depth fade stay fixed across instances',async()=>{
  const {createFacadeCardMaterial,createKitLodDepthMaterial}=await import('../js/gfx/materials/facade_card.js');const registrations=[],m=createFacadeCardMaterial({profile:'T3',registerWarm:r=>registrations.push(r)});assert.equal(registrations.length,2);assert.ok(registrations.every(r=>r.material&&r.profiles[0]==='T3'&&r.targets.length===1));const a=m.userData.depthMaterial,b=createKitLodDepthMaterial({profile:'T3',level:2});assert.equal(a.customProgramCacheKey(),b.customProgramCacheKey());assert.equal(a.userData.uniforms.kitFade.value,m.userData.uniforms.kitFade.value);m.dispose();b.dispose();
 });
+test('XB2b depth source and key ignore colour-only chunk registrations',async()=>{
+ const {createKitLodDepthMaterial}=await import('../js/gfx/materials/facade_card.js');
+ const {createChunks}=await import('../js/gfx/materials/chunks.js');
+ const chunks=createChunks();chunks.register('fog',{id:'colour-only',code:'gl_FragColor.rgb*=.9;'});
+ const a=createKitLodDepthMaterial({profile:'T2',chunks}),b=createKitLodDepthMaterial({profile:'T2'});
+ const source=material=>{const shader={uniforms:{},vertexShader:'#include <common>\n#include <project_vertex>',fragmentShader:'#include <common>\n#include <clipping_planes_fragment>'};material.onBeforeCompile(shader);return [shader.vertexShader,shader.fragmentShader];};
+ assert.equal(a.customProgramCacheKey(),b.customProgramCacheKey());
+ assert.deepEqual(source(a),source(b));
+ a.dispose();b.dispose();
+});
 test('XB2b CIEDE2000 uses the published reference pair',async()=>{
  const {deltaE2000}=await import('../tools/qa/gfx/xb2b_probe.mjs');assert.ok(Math.abs(deltaE2000([50,2.6772,-79.7751],[50,0,-82.7485])-2.0425)<.00005);assert.equal(deltaE2000([50,0,0],[50,0,0]),0);
 });
