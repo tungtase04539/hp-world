@@ -2269,6 +2269,9 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     (`node .../node_modules/gltfpack/cli.js`), chủ dự án duyệt tải 07/11. Đợt A20 = assets-storage `f5c6ccf7` (138 tệp; A2F/A3F2 nguyên,
     A8/A12F nén; kiểm cấu trúc bằng scratchpad `a20_packcheck.mjs`). Việc chờ "Claude làm trên host" phải có dấu tay đăng ký (manual_markers.json)
     để depsweep báo khi kẹt — A20_STORAGE_READY trước đây không đăng ký nên selfcheck không thấy.
+55. **Vòng sửa trên nền `box/<X>` không được dùng `--deps`** (07/11 12:24): E5bF (`--base box/E5b --deps both`) chết sau 1 phút — box_codex
+    từ chối dựng node_modules từ package-lock của nhánh do relay viết. Cách đúng: `--base noibo` + đính `git diff --binary box/X^ box/X` vào
+    attach, bước 0 của đặc tả là `git apply --3way` bản vá đó. vpssync/vpssync2 nay chặn lúc gửi (`STALL jobinvalid … deps-on-box-base`).
 
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
