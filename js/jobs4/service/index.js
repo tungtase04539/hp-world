@@ -31,7 +31,7 @@ function frameKit(kit, doc) {
 .g6-service-frame .g6-quality .v2k-data{font-size:13px;line-height:18px}
 .g6-service-frame .g6-quality .v2k-bar{grid-column:1/-1}
 .g6-service-frame .g6-quality .v2k-state{margin:0;font-size:11px;line-height:14px}
-@media(max-width:600px) and (orientation:portrait){.g6-service-frame .g6-timer{min-width:112px}.g6-service-frame .g6-quality{width:112px;padding:4px}}
+@media(max-width:600px) and (orientation:portrait){.g6-service-frame .g6-timer{min-width:112px}.g6-service-frame .g6-quality{width:112px;padding:4px}.g6-service-frame .g6-feedback{left:12px;transform:none;max-width:calc(100% - 148px);box-sizing:border-box}.g6-service-frame .g6-feedback-word{font-size:20px}}
 @media(max-height:500px) and (orientation:landscape){.g6-service-frame .g6-quality{top:68px;width:112px;padding:4px}}
 `;
     doc.head.append(style);
