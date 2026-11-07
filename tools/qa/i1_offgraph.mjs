@@ -30,9 +30,9 @@ export const OFF_GRAPH_ALLOWED_EDITS=Object.freeze(['js/v2/registry.js','js/shar
 const pins=Object.freeze({
   'js/phone/apps.js':'108af0ff701bd6ea88769324a11249621621ee6d318c8a2e155ed3cf559e8aed',
   'js/phone/v2_apps.js':'95bcd8a8b4df912eeb09f26d0904f473d173124f2e9fbcb6f32fbf1cbfa9d3b9',
-  'js/lm/index.js':'4ec4bd759df04ab4b4fd28f2dc3afe6dc76b26d9b63ce9a5e3d34f2f58472d35',
+  'js/lm/index.js':'97d0156272cb6166ffac45e03ec7294fddd9d5a324253fd3d30f1e8f82e3e0de',
   'js/lm/registry.js':'a6a23d6031edad76ecb07b0739239fc51a19dd0c86d98045a52c6638acc31363',
-  'js/lm/idle_build.js':'f658a0598f7fb6dee5f28df43211efc75c8abf40dae1851f088d489d8345fcbb',
+  'js/lm/idle_build.js':'b958fb647f187e91933be83deb51b6c7341c97143809adfb92cdeaa88c89022a',
 });
 const landmarks=Object.freeze(['baotang','dennghe','dentamky','dinhhk','lechan','quanhoa','thptnq','trienlam',
   'nhatho','buudien','ga','chuahang','nhnn','nhahat','_dummy','_dummy2'].map(name=>'js/lm/'+name+'.js'));
