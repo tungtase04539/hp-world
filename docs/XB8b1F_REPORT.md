@@ -138,12 +138,23 @@ fallback use is not a claim that unpublished full artwork fits. HOST owns
 publication and GPU review; b2/c1 must preserve this distinction.
 
 <!-- FINAL_MEASUREMENTS_START -->
-Final A/B generation and validation are still running at this checkpoint.
-The previous complete run measured six patch ranges 3.662–3.958 m and RMS
-slopes 4.999–5.658%, zero dry-land kind switches, 411 water-bank 15 m edges
-above 22%, and 1,599,629 strict avenue-gap failures out of 4,708,326 samples.
-Both requested avenue cells passed. These are explicitly preliminary values;
-the final-source dataset must supersede them before final acceptance.
+**NOT RUN on the final source.** The box ended before the final A/B generation,
+inventory compare and validator finished (no final `validation.json` or
+`inventory.json`). No number below is a final-source measurement; XB8b1FFU
+must supersede this block. Unmet predicates:
+
+- Generator A/B (`gen_cityx --gfx2`, two outputs) and `cityx_inventory --compare`: not completed.
+- `cityx_validate`: no exit-0 run, `measurementCoverage` never true; last complete runs exit 2.
+- `sourceIdentity`: the last full run listed four missing plans (cells -1,6, -3,3, 2,6, 5,6);
+  a later commit retains four seam/bounds pieces but `missingPlans=[]` is unconfirmed.
+- Avenue gap: preliminary 1,599,629 of 4,708,326 samples (~34%) outside 0.02-0.03 m
+  (target <=0.1% over 104 cells); only cells 3,-1 and 4,-1 passed.
+- Relief: six patches passed (range 3.662-3.958 m, RMS slope 4.999-5.658%, zero dry-land
+  kind switches) but 411 water-bank 15 m edges are above 22%.
+- Budget: fits 60 MiB only through the 1/256 LOD1 download cut (uncut 60.07-63.42 MiB);
+  not a visual acceptance.
+- Earlier sample validation reported non-finite LOD2 positions/normals in cells -1,4 and -2,3
+  and an opaque `flat:metal` material failure in cell -1,6; fix on the final source unverified.
 <!-- FINAL_MEASUREMENTS_END -->
 
 ## F2: traffic sidecar regenerated after source edits
