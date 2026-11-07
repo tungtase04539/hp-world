@@ -951,6 +951,12 @@ material, LOD theo TIER, 0 JS mỗi khung. Đợt 1 (8 địa danh GLB gỡ bả
 
 ## 6. Lưu trữ & phân phối asset nặng
 
+**A20 (07/11/2026) — ghim đợt sửa asset:** `ASSETS_SHA = 7e488f9fb56ce25704c1598d50683d8f0e1cac23` (ứng viên `f5c6ccf79bf0094b8bc593ab9b0def054d630782`, A2←A2F, A3←A3F2, A8, A12←A12F). Kiểm độc lập 138 tệp theo MANIFEST, dùng `packed_sha256`/`packed_bytes` khi có; mọi cặp full/lite đầy đủ. `N2_SPLIT_FILES` liệt kê 18 URL `assets/n2s/` để scanner/build/generator không bỏ sót URL nội suy của A12. Sinh `js/assetsizes.js` bằng `tools/gen_assetsizes.mjs`.
+- Một commit kho chỉ xóa 23 blob không còn được `collectGlbUrls` tham chiếu: `flowerbed_a`, `moto`, `npc4_P1…P8` (full/lite), `trienlam`, `viettiep`, `ubnd_hotel_de_ville` (full; lite ba tệp cuối vốn không có). Nhánh cục bộ `assets-quarantine` giữ pin cũ `6fc748d06e09e28d3bfd5fd3ca66cc2aaec644ae`; ứng viên vẫn là commit cha của pin mới.
+- Giữ 6 cặp `LM_REPLACES` cho QA `?lmproc=off` và các GLB IP_REMOVED còn được scanner tham chiếu tĩnh. `release_ban.json` lọc mọi id bị cấm khỏi bản phát hành, kể cả `.partN`; không đồng bộ nguyên kho lên release.
+- Bỏ `baotang`, `quanhoa`, `lechan` khỏi `OVERSIZE` vì hiện ≤24 MiB; giữ 16 actor n2 cũ >24 MiB cho fallback. Không đổi pin audio/horizon. Bảng SHA-256, dung lượng từng tệp và QA: `C:/Users/Admin/hp-world-work/jobs-out/A20/A20_REPORT.md`.
+- Cổng host A20: kiểm kho đủ 100 cặp full/lite; gói GLB riêng có 85 cặp/186 tệp, không id bị cấm. Bốn tour full/lite ngày/đêm (TIER 3/1) và 20 ảnh audit đều 0 lỗi JS/HTTP/request; đổi đồ n2s có garment thật, không fallback. **NO-GO phát hành:** artifact mặc định còn 14 tệp bị cấm; dựng Pages mới có 102 lỗi trùng nguyên văn base. Test multipart còn khóa danh sách OVERSIZE cũ, cần cập nhật trong phạm vi cho phép riêng. Không sửa artifact dùng chung hay mã ngoài A20 để né cổng.
+
 **D8 (24/10/2026) — R2 chuẩn bị, chưa đổi nguồn tải:** bucket riêng tư `phocang-assets`, r2.dev tắt, chưa custom domain.
 `tools/ops/cf_r2_sync.mjs --source <dist> --dry-run` lấy GLB và âm/ảnh lớn từ marker của bản dựng `build_pages` đã qua kiểm provenance;
 `--upload` dùng S3 SigV4, HEAD trước PUT, SHA-256 metadata, key bất biến `releases/<release-sha>/<path>`, không xóa object.
