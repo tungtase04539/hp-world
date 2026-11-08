@@ -1,6 +1,6 @@
 # XB5b4 — hàng xe đỗ pass 6 và kit adapter
 
-Bàn giao planner và visual factory **inactive**; chưa đủ điều kiện GO. Contract test mới đạt 13/13. Diag bắt buộc thất bại vì thiếu keep audit đã có từ base; probe browser mượn cùng phiên dừng ở lifecycle assertion dùng sai baseline tài nguyên. Bản sửa fixture và candidate cuối chưa được raster lại. Brand checker lỗi lexer trên KNOWLEDGE nền. Hai lỗi selector ban đầu đều tái hiện trên base; kết quả selector cuối được ghi bên dưới.
+Bàn giao planner và visual factory **inactive**. Follow-up XB5b4FU đã xác nhận lại browser lifecycle/disposal và shader warm đủ năm profile trong đúng một phiên Chromium SwiftShader/lite; 17/17 contract tests đạt. Điều tra 8 đường × 3 giờ xác nhận đường 0 không vừa footprint theo XD3, đường 12/22 có row hợp lệ. Adapter dùng uniform fit, mũ near có brim/ridge, công bố ba variant tự dựng chờ look approval. Báo cáo follow-up hiện hành: `docs/XB5b4FU_REPORT.md`; các kết quả và lỗi của lượt XB5b4 gốc bên dưới được giữ như lịch sử. Brand lexer KNOWLEDGE nền, world/golden và GPU/Gate B vẫn cần host; diag không là acceptance item của follow-up.
 
 ## Base, đầu vào và phạm vi
 
@@ -33,7 +33,7 @@ Mẫu Node `ROADS_DT[0]` có 124 bay, 120 evidence side-slot, 4 fallback, reques
 
 `buildParkedRows(plan,options)` trả `{meshes,ready,update,frameStats,dispose}`. Reuse geometry riderless thật: scooter/underbone kit, `motorbikeFarGeometry({rider:false})`, `bikeGeometry(true)`; adapter manual có tank/engine/frame/exhaust tự dựng, ebike có bicycle frame/battery/hub/rack, far bicycle diamond frame tự dựng. Không nhầm G5 truck thành bike. Source mix 52/30/8/7/3 được seed và test mọi đường silhouette. Tất cả source types có adapter code; **look của variant tự dựng chưa được final C2/C3/GPU chấp nhận**.
 
-Paint resolve từ BIKE_PAINT; PARKED bit qua optWord tắt lamp, không rider limb. Mũ/áo mưa/cover được seed từ source extras; không brand/livery/font/asset mới. Geometry sau lean/accessory fit trong envelope chung 0,66×1,9×1,5 m; một số trục có thể bị nén. Tests đo vertex thật, finite bounds và nested pitch/roll/scale, giữ caller plan/source geometry nguyên vẹn.
+Paint resolve từ BIKE_PAINT; PARKED bit qua optWord tắt lamp, không rider limb. Mũ/áo mưa/cover được seed từ source extras; không brand/livery/font/asset mới. Geometry sau lean/accessory fit trong envelope chung 0,66×1,9×1,5 m. XB5b4FU thay per-axis fit của lượt gốc bằng một hệ số đồng nhất để giữ tỉ lệ; thêm tối đa 36 tam giác visor/ridge cho hai mũ tại LOD0. Tests đo vertex thật, finite bounds và nested pitch/roll/scale, giữ caller plan/source geometry nguyên vẹn. Số đo gốc bên dưới là snapshot trước follow-up; số hiện hành ở báo cáo FU.
 
 Mỗi cell tối đa hai batch/draw: near và mid/card chung. Near stream theo tập member đang gần; mid resident; không material/draw mỗi xe, không concatenation 67 variants. DrawRange loại nhau theo identity. Near 40/40/25/20/0 m, profile cap vẫn binding; far >120 m chỉ T3/T2/T2M, T1 dừng <=80 m, T0 chỉ mid. Whole row chỉ chuyển card khi mọi member ở band phù hợp; những row trên boundary tiếp tục mid để không mất member.
 
@@ -113,4 +113,4 @@ Probe adapter cùng browser ở snapshot trước refinement đã render T3: nea
 
 Self-review từng acceptance, lệnh/exit/evidence và final scope/brand/append-only checks nằm `/work/evidence/xb5b4/self_review.md`. Không có quyền/người dùng action nào đang chờ duyệt.
 
-STATUS: PARTIAL: diag thiếu audit nền; brand gate lỗi lexer KNOWLEDGE nền; browser lifecycle/all-profile probe cuối chưa xác nhận; world/golden/Gate B thuộc composition/host.
+STATUS: PARTIAL — cập nhật XB5b4FU: browser disposal/all-profile warm đã PASS, 17/17 tests; brand lexer KNOWLEDGE nền và world/golden/Gate B còn mở; diag ngoài acceptance follow-up. Xem docs/XB5b4FU_REPORT.md.
