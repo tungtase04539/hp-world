@@ -2331,6 +2331,10 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     và SPECCHK_NK1 chờ. Sửa: giết đúng 10 container (giữ 3 của lượt soát XB2cFF đang chạy), drop_caches trong máy ảo docker-desktop;
     selfcheck mục 4c tự giết container hp-box:1 sống > 4 giờ (trừ hp-ci-*, phocang-*); advreview bọc lệnh test trong container bằng
     `timeout 1200` và tự dừng container trước khi xong.
+69. **Điều phối viết việc làm lại mà thiếu tệp đính kèm của việc gốc, và bỏ sót một "phiên 2" đã hứa** (08/11): XB2cFF thiếu `XB2-in` ⇒
+    hook kit bị gỡ, XB10b dừng; XB8c1FF thiếu `R0-ov` ⇒ phải dừng và chạy lại; XB5b (XB5 phiên 2 "do Claude viết") chưa từng có ⇒ Gate B trễ.
+    Sửa: XB2cH (hook + XB2-in), XB8c1FF xếp lại có R0-ov, SPEC_XB5b. selfcheck mục 7 so `--attach` của việc hậu tố với việc gốc (đã bắt
+    đúng XB8c1FF); mục 8 báo đặc tả hứa "Next session/phiên 2 (<TAG>)" mà <TAG> chưa có đặc tả/việc. Luật: việc làm lại CHÉP ARGS việc gốc rồi sửa.
 
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
