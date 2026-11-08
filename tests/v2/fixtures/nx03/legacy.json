@@ -1,0 +1,2008 @@
+{
+  "T0": {
+    "stats": {
+      "profile": "T0",
+      "calls": 4,
+      "tris": 124,
+      "texMiB": 0.08333333333333333,
+      "particles": 0,
+      "lights": 0,
+      "remaining": {
+        "calls": 6,
+        "tris": 24876,
+        "texMiB": 2.9166666666666665,
+        "particles": 0,
+        "lights": 0
+      },
+      "geometries": 4,
+      "ownedMaterials": 3,
+      "textures": 1,
+      "disposed": false
+    },
+    "census": {
+      "calls": 4,
+      "tris": 124
+    },
+    "sockets": {
+      "size": "c40",
+      "floor": [
+        0,
+        0,
+        0
+      ],
+      "bottom": [
+        [
+          -1.1295,
+          0,
+          -5.9925
+        ],
+        [
+          1.1295,
+          0,
+          -5.9925
+        ],
+        [
+          -1.1295,
+          0,
+          5.9925
+        ],
+        [
+          1.1295,
+          0,
+          5.9925
+        ]
+      ],
+      "top": [
+        [
+          -1.1295,
+          2.591,
+          -5.9925
+        ],
+        [
+          1.1295,
+          2.591,
+          -5.9925
+        ],
+        [
+          -1.1295,
+          2.591,
+          5.9925
+        ],
+        [
+          1.1295,
+          2.591,
+          5.9925
+        ]
+      ]
+    },
+    "slot": {
+      "size": "c40",
+      "floor": [
+        0,
+        1.39,
+        -5.35
+      ],
+      "bottom": [
+        [
+          -1.1295,
+          1.39,
+          -11.3425
+        ],
+        [
+          1.1295,
+          1.39,
+          -11.3425
+        ],
+        [
+          -1.1295,
+          1.39,
+          0.6425000000000001
+        ],
+        [
+          1.1295,
+          1.39,
+          0.6425000000000001
+        ]
+      ],
+      "top": [
+        [
+          -1.1295,
+          3.981,
+          -11.3425
+        ],
+        [
+          1.1295,
+          3.981,
+          -11.3425
+        ],
+        [
+          -1.1295,
+          3.981,
+          0.6425000000000001
+        ],
+        [
+          1.1295,
+          3.981,
+          0.6425000000000001
+        ]
+      ],
+      "deckY": 1.33
+    },
+    "meshes": [
+      {
+        "name": "iso-shells",
+        "type": "Mesh",
+        "count": 2,
+        "attrs": {
+          "position": {
+            "type": "Float32Array",
+            "size": 3,
+            "normalized": false,
+            "count": 24,
+            "bytes": "c461baf58cc649da2c7771a5f9ce2a91db4e7b42929316b1eacfb003f39663d1"
+          },
+          "normal": {
+            "type": "Float32Array",
+            "size": 3,
+            "normalized": false,
+            "count": 24,
+            "bytes": "cf38d80691f04d52b9686807b830aec77584c7ecdc0ceed56144923548dd5593"
+          },
+          "uv": {
+            "type": "Float32Array",
+            "size": 2,
+            "normalized": false,
+            "count": 24,
+            "bytes": "90b2754d57437c4269d16dfa695faef181e194dfb4576d6e0056f49498b578c5"
+          },
+          "color": {
+            "type": "Float32Array",
+            "size": 3,
+            "normalized": false,
+            "count": 24,
+            "bytes": "a5447f937e6ed3c5e956695372c0a303e3f6e6b923a0016cbab8e5c1e8ba216c"
+          }
+        },
+        "index": "7d2c65fffb490f18b89d5d949a36ac6fe37f052789bdc3ad49759abb3ecd0898",
+        "matrix": "d019ddc82e9df8669e72168348bc7047855a77e73edf9dff73f853648397c349",
+        "instanceColor": "7bd111e118c48e40a5ccea303102f5101f016c64c65e5172915fe7768e5f908a",
+        "bounds": {
+          "min": [
+            -1.218999981880188,
+            0,
+            -3.0290000438690186
+          ],
+          "max": [
+            1.218999981880188,
+            2.5910000801086426,
+            3.0290000438690186
+          ]
+        },
+        "material": {
+          "color": [
+            1,
+            1,
+            1
+          ],
+          "roughness": 0.665,
+          "metalness": 0,
+          "vertexColors": true,
+          "map": {
+            "name": "port-original-iso",
+            "w": 128,
+            "h": 128,
+            "colorSpace": "srgb",
+            "wrapS": 1000,
+            "commands": "374df722b0314e1f69edaee59131898653eb1a0a47e913c9e55bd3d247342a3f"
+          },
+          "normal": null
+        }
+      },
+      {
+        "name": "iso-shells",
+        "type": "Mesh",
+        "count": 1,
+        "attrs": {
+          "position": {
+            "type": "Float32Array",
+            "size": 3,
+            "normalized": false,
+            "count": 24,
+            "bytes": "ee7f95d80eee2362e0cf9bb661ef73c053896143db255c3be0a3610b16c7eaf8"
+          },
+          "normal": {
+            "type": "Float32Array",
+            "size": 3,
+            "normalized": false,
+            "count": 24,
+            "bytes": "cf38d80691f04d52b9686807b830aec77584c7ecdc0ceed56144923548dd5593"
+          },
+          "uv": {
+            "type": "Float32Array",
+            "size": 2,
+            "normalized": false,
+            "count": 24,
+            "bytes": "21957e4bab0594c564666303df93e81af674919511660aa367166fb91629b6aa"
+          },
+          "color": {
+            "type": "Float32Array",
+            "size": 3,
+            "normalized": false,
+            "count": 24,
+            "bytes": "a5447f937e6ed3c5e956695372c0a303e3f6e6b923a0016cbab8e5c1e8ba216c"
+          }
+        },
+        "index": "7d2c65fffb490f18b89d5d949a36ac6fe37f052789bdc3ad49759abb3ecd0898",
+        "matrix": "6ecfa81aaaccdc77cd56939f967cb0f6396be8cf4ab0ab9ff95c60c910dc102e",
+        "instanceColor": "9978201c225aab7442be566340ae06abd4fc3bd896aedc80a35347edfc142af3",
+        "bounds": {
+          "min": [
+            -1.218999981880188,
+            0,
+            -6.0960001945495605
+          ],
+          "max": [
+            1.218999981880188,
+            2.5910000801086426,
+            6.0960001945495605
+          ]
+        },
+        "material": {
+          "color": [
+            1,
+            1,
+            1
+          ],
+          "roughness": 0.665,
+          "metalness": 0,
+          "vertexColors": true,
+          "map": {
+            "name": "port-original-iso",
+            "w": 128,
+            "h": 128,
+            "colorSpace": "srgb",
+            "wrapS": 1000,
+            "commands": "374df722b0314e1f69edaee59131898653eb1a0a47e913c9e55bd3d247342a3f"
+          },
+          "normal": null
+        }
+      },
+      {
+        "name": "",
+        "type": "Mesh",
+        "count": 1,
+        "attrs": {
+          "position": {
+            "type": "Float32Array",
+            "size": 3,
+            "normalized": false,
+            "count": 48,
+            "bytes": "b4f6a1b49515adc47b8ff821dba6295aa425846a8f2604d64a2b71edc7d735c2"
+          },
+          "normal": {
+            "type": "Float32Array",
+            "size": 3,
+            "normalized": false,
+            "count": 48,
+            "bytes": "4343f400ff9d965cf7ff5eeb9f51f5ae3507a4997d6c99e2e4ddc4e1fffe624e"
+          },
+          "uv": {
+            "type": "Float32Array",
+            "size": 2,
+            "normalized": false,
+            "count": 48,
+            "bytes": "5cbd0f3080319609e1712031e82139d1b02b8f6990b6d54c62cfcb621a430986"
+          },
+          "color": {
+            "type": "Float32Array",
+            "size": 3,
+            "normalized": false,
+            "count": 48,
+            "bytes": "bdd1807f5e0dba658fcf37e457e294e246e32e5d1c20f40a8a1faa3d15329d7d"
+          }
+        },
+        "index": "01df634a07d7d4b26838a584a5cf90a63e1b9dc4bae15bd181fe7e589e0bf1c9",
+        "matrix": null,
+        "instanceColor": null,
+        "bounds": {
+          "min": [
+            -24,
+            -1,
+            -3
+          ],
+          "max": [
+            24,
+            0.012000000104308128,
+            3
+          ]
+        },
+        "material": {
+          "color": [
+            1,
+            1,
+            1
+          ],
+          "roughness": 0.875,
+          "metalness": 0,
+          "vertexColors": true,
+          "map": null,
+          "normal": null
+        }
+      },
+      {
+        "name": "",
+        "type": "Mesh",
+        "count": 4,
+        "attrs": {
+          "position": {
+            "type": "Float32Array",
+            "size": 3,
+            "normalized": false,
+            "count": 28,
+            "bytes": "df17695a224e6449f388521f43f32ad77515a6387e36db5ccbf2f78f7c6cb719"
+          },
+          "normal": {
+            "type": "Float32Array",
+            "size": 3,
+            "normalized": false,
+            "count": 28,
+            "bytes": "af0fcbc28dd99c7eea702b6897e234a69a0672f9e78ba7e42991604c9e04aad6"
+          },
+          "uv": {
+            "type": "Float32Array",
+            "size": 2,
+            "normalized": false,
+            "count": 28,
+            "bytes": "436c0a2968d42eb1ee566ab7444feb1c4294408c8ae71eb9a07a8bedc6cd8fb0"
+          },
+          "color": {
+            "type": "Float32Array",
+            "size": 3,
+            "normalized": false,
+            "count": 28,
+            "bytes": "b31790da40a7eca872dc5f6718345c7a2012dcea00e9e496e4785645471f8570"
+          }
+        },
+        "index": "3418301444b00817c89e58048c506f259901f4c4b77e1e3d972445b3d0371e23",
+        "matrix": "acca2a86784189060086ff6dec41df86bd5bb1c3c185fcdd2092d9cf42906a75",
+        "instanceColor": "e9f0cb0fac923549a1e129b036d633646d06b8db2070782a588982210627c9e1",
+        "bounds": {
+          "min": [
+            -0.5,
+            -1,
+            -0.5
+          ],
+          "max": [
+            0.5,
+            1,
+            0.5
+          ]
+        },
+        "material": {
+          "color": [
+            1,
+            1,
+            1
+          ],
+          "roughness": 0.8600000000000001,
+          "metalness": 0,
+          "vertexColors": true,
+          "map": null,
+          "normal": null
+        }
+      }
+    ]
+  },
+  "T1": {
+    "stats": {
+      "profile": "T1",
+      "calls": 4,
+      "tris": 156,
+      "texMiB": 0.08333333333333333,
+      "particles": 0,
+      "lights": 0,
+      "remaining": {
+        "calls": 14,
+        "tris": 69844,
+        "texMiB": 5.916666666666667,
+        "particles": 60,
+        "lights": 0
+      },
+      "geometries": 4,
+      "ownedMaterials": 3,
+      "textures": 1,
+      "disposed": false
+    },
+    "census": {
+      "calls": 4,
+      "tris": 156
+    },
+    "sockets": {
+      "size": "c40",
+      "floor": [
+        0,
+        0,
+        0
+      ],
+      "bottom": [
+        [
+          -1.1295,
+          0,
+          -5.9925
+        ],
+        [
+          1.1295,
+          0,
+          -5.9925
+        ],
+        [
+          -1.1295,
+          0,
+          5.9925
+        ],
+        [
+          1.1295,
+          0,
+          5.9925
+        ]
+      ],
+      "top": [
+        [
+          -1.1295,
+          2.591,
+          -5.9925
+        ],
+        [
+          1.1295,
+          2.591,
+          -5.9925
+        ],
+        [
+          -1.1295,
+          2.591,
+          5.9925
+        ],
+        [
+          1.1295,
+          2.591,
+          5.9925
+        ]
+      ]
+    },
+    "slot": {
+      "size": "c40",
+      "floor": [
+        0,
+        1.39,
+        -5.35
+      ],
+      "bottom": [
+        [
+          -1.1295,
+          1.39,
+          -11.3425
+        ],
+        [
+          1.1295,
+          1.39,
+          -11.3425
+        ],
+        [
+          -1.1295,
+          1.39,
+          0.6425000000000001
+        ],
+        [
+          1.1295,
+          1.39,
+          0.6425000000000001
+        ]
+      ],
+      "top": [
+        [
+          -1.1295,
+          3.981,
+          -11.3425
+        ],
+        [
+          1.1295,
+          3.981,
+          -11.3425
+        ],
+        [
+          -1.1295,
+          3.981,
+          0.6425000000000001
+        ],
+        [
+          1.1295,
+          3.981,
+          0.6425000000000001
+        ]
+      ],
+      "deckY": 1.33
+    },
+    "meshes": [
+      {
+        "name": "iso-shells",
+        "type": "Mesh",
+        "count": 2,
+        "attrs": {
+          "position": {
+            "type": "Float32Array",
+            "size": 3,
+            "normalized": false,
+            "count": 24,
+            "bytes": "c461baf58cc649da2c7771a5f9ce2a91db4e7b42929316b1eacfb003f39663d1"
+          },
+          "normal": {
+            "type": "Float32Array",
+            "size": 3,
+            "normalized": false,
+            "count": 24,
+            "bytes": "cf38d80691f04d52b9686807b830aec77584c7ecdc0ceed56144923548dd5593"
+          },
+          "uv": {
+            "type": "Float32Array",
+            "size": 2,
+            "normalized": false,
+            "count": 24,
+            "bytes": "90b2754d57437c4269d16dfa695faef181e194dfb4576d6e0056f49498b578c5"
+          },
+          "color": {
+            "type": "Float32Array",
+            "size": 3,
+            "normalized": false,
+            "count": 24,
+            "bytes": "a5447f937e6ed3c5e956695372c0a303e3f6e6b923a0016cbab8e5c1e8ba216c"
+          }
+        },
+        "index": "7d2c65fffb490f18b89d5d949a36ac6fe37f052789bdc3ad49759abb3ecd0898",
+        "matrix": "d019ddc82e9df8669e72168348bc7047855a77e73edf9dff73f853648397c349",
+        "instanceColor": "7bd111e118c48e40a5ccea303102f5101f016c64c65e5172915fe7768e5f908a",
+        "bounds": {
+          "min": [
+            -1.218999981880188,
+            0,
+            -3.0290000438690186
+          ],
+          "max": [
+            1.218999981880188,
+            2.5910000801086426,
+            3.0290000438690186
+          ]
+        },
+        "material": {
+          "color": [
+            1,
+            1,
+            1
+          ],
+          "roughness": 0.665,
+          "metalness": 0,
+          "vertexColors": true,
+          "map": {
+            "name": "port-original-iso",
+            "w": 128,
+            "h": 128,
+            "colorSpace": "srgb",
+            "wrapS": 1000,
+            "commands": "374df722b0314e1f69edaee59131898653eb1a0a47e913c9e55bd3d247342a3f"
+          },
+          "normal": null
+        }
+      },
+      {
+        "name": "iso-shells",
+        "type": "Mesh",
+        "count": 1,
+        "attrs": {
+          "position": {
+            "type": "Float32Array",
+            "size": 3,
+            "normalized": false,
+            "count": 24,
+            "bytes": "ee7f95d80eee2362e0cf9bb661ef73c053896143db255c3be0a3610b16c7eaf8"
+          },
+          "normal": {
+            "type": "Float32Array",
+            "size": 3,
+            "normalized": false,
+            "count": 24,
+            "bytes": "cf38d80691f04d52b9686807b830aec77584c7ecdc0ceed56144923548dd5593"
+          },
+          "uv": {
+            "type": "Float32Array",
+            "size": 2,
+            "normalized": false,
+            "count": 24,
+            "bytes": "21957e4bab0594c564666303df93e81af674919511660aa367166fb91629b6aa"
+          },
+          "color": {
+            "type": "Float32Array",
+            "size": 3,
+            "normalized": false,
+            "count": 24,
+            "bytes": "a5447f937e6ed3c5e956695372c0a303e3f6e6b923a0016cbab8e5c1e8ba216c"
+          }
+        },
+        "index": "7d2c65fffb490f18b89d5d949a36ac6fe37f052789bdc3ad49759abb3ecd0898",
+        "matrix": "6ecfa81aaaccdc77cd56939f967cb0f6396be8cf4ab0ab9ff95c60c910dc102e",
+        "instanceColor": "9978201c225aab7442be566340ae06abd4fc3bd896aedc80a35347edfc142af3",
+        "bounds": {
+          "min": [
+            -1.218999981880188,
+            0,
+            -6.0960001945495605
+          ],
+          "max": [
+            1.218999981880188,
+            2.5910000801086426,
+            6.0960001945495605
+          ]
+        },
+        "material": {
+          "color": [
+            1,
+            1,
+            1
+          ],
+          "roughness": 0.665,
+          "metalness": 0,
+          "vertexColors": true,
+          "map": {
+            "name": "port-original-iso",
+            "w": 128,
+            "h": 128,
+            "colorSpace": "srgb",
+            "wrapS": 1000,
+            "commands": "374df722b0314e1f69edaee59131898653eb1a0a47e913c9e55bd3d247342a3f"
+          },
+          "normal": null
+        }
+      },
+      {
+        "name": "",
+        "type": "Mesh",
+        "count": 1,
+        "attrs": {
+          "position": {
+            "type": "Float32Array",
+            "size": 3,
+            "normalized": false,
+            "count": 48,
+            "bytes": "b4f6a1b49515adc47b8ff821dba6295aa425846a8f2604d64a2b71edc7d735c2"
+          },
+          "normal": {
+            "type": "Float32Array",
+            "size": 3,
+            "normalized": false,
+            "count": 48,
+            "bytes": "4343f400ff9d965cf7ff5eeb9f51f5ae3507a4997d6c99e2e4ddc4e1fffe624e"
+          },
+          "uv": {
+            "type": "Float32Array",
+            "size": 2,
+            "normalized": false,
+            "count": 48,
+            "bytes": "5cbd0f3080319609e1712031e82139d1b02b8f6990b6d54c62cfcb621a430986"
+          },
+          "color": {
+            "type": "Float32Array",
+            "size": 3,
+            "normalized": false,
+            "count": 48,
+            "bytes": "bdd1807f5e0dba658fcf37e457e294e246e32e5d1c20f40a8a1faa3d15329d7d"
+          }
+        },
+        "index": "01df634a07d7d4b26838a584a5cf90a63e1b9dc4bae15bd181fe7e589e0bf1c9",
+        "matrix": null,
+        "instanceColor": null,
+        "bounds": {
+          "min": [
+            -24,
+            -1,
+            -3
+          ],
+          "max": [
+            24,
+            0.012000000104308128,
+            3
+          ]
+        },
+        "material": {
+          "color": [
+            1,
+            1,
+            1
+          ],
+          "roughness": 0.875,
+          "metalness": 0,
+          "vertexColors": true,
+          "map": null,
+          "normal": null
+        }
+      },
+      {
+        "name": "",
+        "type": "Mesh",
+        "count": 4,
+        "attrs": {
+          "position": {
+            "type": "Float32Array",
+            "size": 3,
+            "normalized": false,
+            "count": 40,
+            "bytes": "dae5277282c40d92872a0135b9560ebf16a2e1f91c6c6bed04afbefabbf23068"
+          },
+          "normal": {
+            "type": "Float32Array",
+            "size": 3,
+            "normalized": false,
+            "count": 40,
+            "bytes": "7fb04bdf5f6b2eefe7214bfeee646a47ecff20e4c7560d714bf2378f88d34bab"
+          },
+          "uv": {
+            "type": "Float32Array",
+            "size": 2,
+            "normalized": false,
+            "count": 40,
+            "bytes": "dfd0bddaca5b18476e214d66a37524995987359efe094c54f51d64d2c984ee77"
+          },
+          "color": {
+            "type": "Float32Array",
+            "size": 3,
+            "normalized": false,
+            "count": 40,
+            "bytes": "c7de6f41f2595786d0100c0b8ed1ec965629671e44fc4c912830977f1a48b0c5"
+          }
+        },
+        "index": "ce8ddc606029ec48ae039fd394df012a606ca378fab704c422cddd090ed9124a",
+        "matrix": "acca2a86784189060086ff6dec41df86bd5bb1c3c185fcdd2092d9cf42906a75",
+        "instanceColor": "e9f0cb0fac923549a1e129b036d633646d06b8db2070782a588982210627c9e1",
+        "bounds": {
+          "min": [
+            -0.4330126941204071,
+            -1,
+            -0.5
+          ],
+          "max": [
+            0.4330126941204071,
+            1,
+            0.5
+          ]
+        },
+        "material": {
+          "color": [
+            1,
+            1,
+            1
+          ],
+          "roughness": 0.8600000000000001,
+          "metalness": 0,
+          "vertexColors": true,
+          "map": null,
+          "normal": null
+        }
+      }
+    ]
+  },
+  "T2M": {
+    "stats": {
+      "profile": "T2M",
+      "calls": 4,
+      "tris": 188,
+      "texMiB": 0.16666666666666666,
+      "particles": 0,
+      "lights": 0,
+      "remaining": {
+        "calls": 22,
+        "tris": 119812,
+        "texMiB": 11.833333333333334,
+        "particles": 120,
+        "lights": 1
+      },
+      "geometries": 4,
+      "ownedMaterials": 3,
+      "textures": 2,
+      "disposed": false
+    },
+    "census": {
+      "calls": 4,
+      "tris": 188
+    },
+    "sockets": {
+      "size": "c40",
+      "floor": [
+        0,
+        0,
+        0
+      ],
+      "bottom": [
+        [
+          -1.1295,
+          0,
+          -5.9925
+        ],
+        [
+          1.1295,
+          0,
+          -5.9925
+        ],
+        [
+          -1.1295,
+          0,
+          5.9925
+        ],
+        [
+          1.1295,
+          0,
+          5.9925
+        ]
+      ],
+      "top": [
+        [
+          -1.1295,
+          2.591,
+          -5.9925
+        ],
+        [
+          1.1295,
+          2.591,
+          -5.9925
+        ],
+        [
+          -1.1295,
+          2.591,
+          5.9925
+        ],
+        [
+          1.1295,
+          2.591,
+          5.9925
+        ]
+      ]
+    },
+    "slot": {
+      "size": "c40",
+      "floor": [
+        0,
+        1.39,
+        -5.35
+      ],
+      "bottom": [
+        [
+          -1.1295,
+          1.39,
+          -11.3425
+        ],
+        [
+          1.1295,
+          1.39,
+          -11.3425
+        ],
+        [
+          -1.1295,
+          1.39,
+          0.6425000000000001
+        ],
+        [
+          1.1295,
+          1.39,
+          0.6425000000000001
+        ]
+      ],
+      "top": [
+        [
+          -1.1295,
+          3.981,
+          -11.3425
+        ],
+        [
+          1.1295,
+          3.981,
+          -11.3425
+        ],
+        [
+          -1.1295,
+          3.981,
+          0.6425000000000001
+        ],
+        [
+          1.1295,
+          3.981,
+          0.6425000000000001
+        ]
+      ],
+      "deckY": 1.33
+    },
+    "meshes": [
+      {
+        "name": "iso-shells",
+        "type": "Mesh",
+        "count": 2,
+        "attrs": {
+          "position": {
+            "type": "Float32Array",
+            "size": 3,
+            "normalized": false,
+            "count": 24,
+            "bytes": "c461baf58cc649da2c7771a5f9ce2a91db4e7b42929316b1eacfb003f39663d1"
+          },
+          "normal": {
+            "type": "Float32Array",
+            "size": 3,
+            "normalized": false,
+            "count": 24,
+            "bytes": "cf38d80691f04d52b9686807b830aec77584c7ecdc0ceed56144923548dd5593"
+          },
+          "uv": {
+            "type": "Float32Array",
+            "size": 2,
+            "normalized": false,
+            "count": 24,
+            "bytes": "90b2754d57437c4269d16dfa695faef181e194dfb4576d6e0056f49498b578c5"
+          },
+          "color": {
+            "type": "Float32Array",
+            "size": 3,
+            "normalized": false,
+            "count": 24,
+            "bytes": "a5447f937e6ed3c5e956695372c0a303e3f6e6b923a0016cbab8e5c1e8ba216c"
+          }
+        },
+        "index": "7d2c65fffb490f18b89d5d949a36ac6fe37f052789bdc3ad49759abb3ecd0898",
+        "matrix": "d019ddc82e9df8669e72168348bc7047855a77e73edf9dff73f853648397c349",
+        "instanceColor": "7bd111e118c48e40a5ccea303102f5101f016c64c65e5172915fe7768e5f908a",
+        "bounds": {
+          "min": [
+            -1.218999981880188,
+            0,
+            -3.0290000438690186
+          ],
+          "max": [
+            1.218999981880188,
+            2.5910000801086426,
+            3.0290000438690186
+          ]
+        },
+        "material": {
+          "color": [
+            1,
+            1,
+            1
+          ],
+          "roughness": 0.665,
+          "metalness": 0,
+          "vertexColors": true,
+          "map": {
+            "name": "port-original-iso",
+            "w": 128,
+            "h": 128,
+            "colorSpace": "srgb",
+            "wrapS": 1000,
+            "commands": "374df722b0314e1f69edaee59131898653eb1a0a47e913c9e55bd3d247342a3f"
+          },
+          "normal": {
+            "name": "port-original-iso-normal",
+            "bytes": "a0a4907355d1e453378e1a1c2949b18cb82228147b932d39ad3e41f2cc02862e",
+            "w": 128,
+            "h": 128,
+            "colorSpace": ""
+          }
+        }
+      },
+      {
+        "name": "iso-shells",
+        "type": "Mesh",
+        "count": 1,
+        "attrs": {
+          "position": {
+            "type": "Float32Array",
+            "size": 3,
+            "normalized": false,
+            "count": 24,
+            "bytes": "ee7f95d80eee2362e0cf9bb661ef73c053896143db255c3be0a3610b16c7eaf8"
+          },
+          "normal": {
+            "type": "Float32Array",
+            "size": 3,
+            "normalized": false,
+            "count": 24,
+            "bytes": "cf38d80691f04d52b9686807b830aec77584c7ecdc0ceed56144923548dd5593"
+          },
+          "uv": {
+            "type": "Float32Array",
+            "size": 2,
+            "normalized": false,
+            "count": 24,
+            "bytes": "21957e4bab0594c564666303df93e81af674919511660aa367166fb91629b6aa"
+          },
+          "color": {
+            "type": "Float32Array",
+            "size": 3,
+            "normalized": false,
+            "count": 24,
+            "bytes": "a5447f937e6ed3c5e956695372c0a303e3f6e6b923a0016cbab8e5c1e8ba216c"
+          }
+        },
+        "index": "7d2c65fffb490f18b89d5d949a36ac6fe37f052789bdc3ad49759abb3ecd0898",
+        "matrix": "6ecfa81aaaccdc77cd56939f967cb0f6396be8cf4ab0ab9ff95c60c910dc102e",
+        "instanceColor": "9978201c225aab7442be566340ae06abd4fc3bd896aedc80a35347edfc142af3",
+        "bounds": {
+          "min": [
+            -1.218999981880188,
+            0,
+            -6.0960001945495605
+          ],
+          "max": [
+            1.218999981880188,
+            2.5910000801086426,
+            6.0960001945495605
+          ]
+        },
+        "material": {
+          "color": [
+            1,
+            1,
+            1
+          ],
+          "roughness": 0.665,
+          "metalness": 0,
+          "vertexColors": true,
+          "map": {
+            "name": "port-original-iso",
+            "w": 128,
+            "h": 128,
+            "colorSpace": "srgb",
+            "wrapS": 1000,
+            "commands": "374df722b0314e1f69edaee59131898653eb1a0a47e913c9e55bd3d247342a3f"
+          },
+          "normal": {
+            "name": "port-original-iso-normal",
+            "bytes": "a0a4907355d1e453378e1a1c2949b18cb82228147b932d39ad3e41f2cc02862e",
+            "w": 128,
+            "h": 128,
+            "colorSpace": ""
+          }
+        }
+      },
+      {
+        "name": "",
+        "type": "Mesh",
+        "count": 1,
+        "attrs": {
+          "position": {
+            "type": "Float32Array",
+            "size": 3,
+            "normalized": false,
+            "count": 48,
+            "bytes": "b4f6a1b49515adc47b8ff821dba6295aa425846a8f2604d64a2b71edc7d735c2"
+          },
+          "normal": {
+            "type": "Float32Array",
+            "size": 3,
+            "normalized": false,
+            "count": 48,
+            "bytes": "4343f400ff9d965cf7ff5eeb9f51f5ae3507a4997d6c99e2e4ddc4e1fffe624e"
+          },
+          "uv": {
+            "type": "Float32Array",
+            "size": 2,
+            "normalized": false,
+            "count": 48,
+            "bytes": "5cbd0f3080319609e1712031e82139d1b02b8f6990b6d54c62cfcb621a430986"
+          },
+          "color": {
+            "type": "Float32Array",
+            "size": 3,
+            "normalized": false,
+            "count": 48,
+            "bytes": "bdd1807f5e0dba658fcf37e457e294e246e32e5d1c20f40a8a1faa3d15329d7d"
+          }
+        },
+        "index": "01df634a07d7d4b26838a584a5cf90a63e1b9dc4bae15bd181fe7e589e0bf1c9",
+        "matrix": null,
+        "instanceColor": null,
+        "bounds": {
+          "min": [
+            -24,
+            -1,
+            -3
+          ],
+          "max": [
+            24,
+            0.012000000104308128,
+            3
+          ]
+        },
+        "material": {
+          "color": [
+            1,
+            1,
+            1
+          ],
+          "roughness": 0.875,
+          "metalness": 0,
+          "vertexColors": true,
+          "map": null,
+          "normal": null
+        }
+      },
+      {
+        "name": "",
+        "type": "Mesh",
+        "count": 4,
+        "attrs": {
+          "position": {
+            "type": "Float32Array",
+            "size": 3,
+            "normalized": false,
+            "count": 52,
+            "bytes": "9acf8359a26da53f385a972af555c8647f1e6a9297a5c2cdc88f7dcb739b738d"
+          },
+          "normal": {
+            "type": "Float32Array",
+            "size": 3,
+            "normalized": false,
+            "count": 52,
+            "bytes": "0e607835a9f23d731bf7675c1ef7f71ce3cade463a138ac03fd0f623048e65a0"
+          },
+          "uv": {
+            "type": "Float32Array",
+            "size": 2,
+            "normalized": false,
+            "count": 52,
+            "bytes": "cde7cec871099154597e8fb4bd957b0d5377e52821b98f4ef633ae7bea61b66b"
+          },
+          "color": {
+            "type": "Float32Array",
+            "size": 3,
+            "normalized": false,
+            "count": 52,
+            "bytes": "3566b71e0f7a0f8bdd338a11010641bae6cc42f8154104eec94b8e5c2ce4b14a"
+          }
+        },
+        "index": "950584f6409a7f4ed763b12b4c85d2157265b271a0823deb0ff61232fe31cdab",
+        "matrix": "acca2a86784189060086ff6dec41df86bd5bb1c3c185fcdd2092d9cf42906a75",
+        "instanceColor": "e9f0cb0fac923549a1e129b036d633646d06b8db2070782a588982210627c9e1",
+        "bounds": {
+          "min": [
+            -0.5,
+            -1,
+            -0.5
+          ],
+          "max": [
+            0.5,
+            1,
+            0.5
+          ]
+        },
+        "material": {
+          "color": [
+            1,
+            1,
+            1
+          ],
+          "roughness": 0.8600000000000001,
+          "metalness": 0,
+          "vertexColors": true,
+          "map": null,
+          "normal": null
+        }
+      }
+    ]
+  },
+  "T2": {
+    "stats": {
+      "profile": "T2",
+      "calls": 4,
+      "tris": 252,
+      "texMiB": 0.16666666666666666,
+      "particles": 0,
+      "lights": 0,
+      "remaining": {
+        "calls": 44,
+        "tris": 219748,
+        "texMiB": 23.833333333333332,
+        "particles": 240,
+        "lights": 2
+      },
+      "geometries": 4,
+      "ownedMaterials": 3,
+      "textures": 2,
+      "disposed": false
+    },
+    "census": {
+      "calls": 4,
+      "tris": 252
+    },
+    "sockets": {
+      "size": "c40",
+      "floor": [
+        0,
+        0,
+        0
+      ],
+      "bottom": [
+        [
+          -1.1295,
+          0,
+          -5.9925
+        ],
+        [
+          1.1295,
+          0,
+          -5.9925
+        ],
+        [
+          -1.1295,
+          0,
+          5.9925
+        ],
+        [
+          1.1295,
+          0,
+          5.9925
+        ]
+      ],
+      "top": [
+        [
+          -1.1295,
+          2.591,
+          -5.9925
+        ],
+        [
+          1.1295,
+          2.591,
+          -5.9925
+        ],
+        [
+          -1.1295,
+          2.591,
+          5.9925
+        ],
+        [
+          1.1295,
+          2.591,
+          5.9925
+        ]
+      ]
+    },
+    "slot": {
+      "size": "c40",
+      "floor": [
+        0,
+        1.39,
+        -5.35
+      ],
+      "bottom": [
+        [
+          -1.1295,
+          1.39,
+          -11.3425
+        ],
+        [
+          1.1295,
+          1.39,
+          -11.3425
+        ],
+        [
+          -1.1295,
+          1.39,
+          0.6425000000000001
+        ],
+        [
+          1.1295,
+          1.39,
+          0.6425000000000001
+        ]
+      ],
+      "top": [
+        [
+          -1.1295,
+          3.981,
+          -11.3425
+        ],
+        [
+          1.1295,
+          3.981,
+          -11.3425
+        ],
+        [
+          -1.1295,
+          3.981,
+          0.6425000000000001
+        ],
+        [
+          1.1295,
+          3.981,
+          0.6425000000000001
+        ]
+      ],
+      "deckY": 1.33
+    },
+    "meshes": [
+      {
+        "name": "iso-shells",
+        "type": "Mesh",
+        "count": 2,
+        "attrs": {
+          "position": {
+            "type": "Float32Array",
+            "size": 3,
+            "normalized": false,
+            "count": 24,
+            "bytes": "c461baf58cc649da2c7771a5f9ce2a91db4e7b42929316b1eacfb003f39663d1"
+          },
+          "normal": {
+            "type": "Float32Array",
+            "size": 3,
+            "normalized": false,
+            "count": 24,
+            "bytes": "cf38d80691f04d52b9686807b830aec77584c7ecdc0ceed56144923548dd5593"
+          },
+          "uv": {
+            "type": "Float32Array",
+            "size": 2,
+            "normalized": false,
+            "count": 24,
+            "bytes": "90b2754d57437c4269d16dfa695faef181e194dfb4576d6e0056f49498b578c5"
+          },
+          "color": {
+            "type": "Float32Array",
+            "size": 3,
+            "normalized": false,
+            "count": 24,
+            "bytes": "a5447f937e6ed3c5e956695372c0a303e3f6e6b923a0016cbab8e5c1e8ba216c"
+          }
+        },
+        "index": "7d2c65fffb490f18b89d5d949a36ac6fe37f052789bdc3ad49759abb3ecd0898",
+        "matrix": "d019ddc82e9df8669e72168348bc7047855a77e73edf9dff73f853648397c349",
+        "instanceColor": "7bd111e118c48e40a5ccea303102f5101f016c64c65e5172915fe7768e5f908a",
+        "bounds": {
+          "min": [
+            -1.218999981880188,
+            0,
+            -3.0290000438690186
+          ],
+          "max": [
+            1.218999981880188,
+            2.5910000801086426,
+            3.0290000438690186
+          ]
+        },
+        "material": {
+          "color": [
+            1,
+            1,
+            1
+          ],
+          "roughness": 0.665,
+          "metalness": 0,
+          "vertexColors": true,
+          "map": {
+            "name": "port-original-iso",
+            "w": 128,
+            "h": 128,
+            "colorSpace": "srgb",
+            "wrapS": 1000,
+            "commands": "374df722b0314e1f69edaee59131898653eb1a0a47e913c9e55bd3d247342a3f"
+          },
+          "normal": {
+            "name": "port-original-iso-normal",
+            "bytes": "a0a4907355d1e453378e1a1c2949b18cb82228147b932d39ad3e41f2cc02862e",
+            "w": 128,
+            "h": 128,
+            "colorSpace": ""
+          }
+        }
+      },
+      {
+        "name": "iso-shells",
+        "type": "Mesh",
+        "count": 1,
+        "attrs": {
+          "position": {
+            "type": "Float32Array",
+            "size": 3,
+            "normalized": false,
+            "count": 24,
+            "bytes": "ee7f95d80eee2362e0cf9bb661ef73c053896143db255c3be0a3610b16c7eaf8"
+          },
+          "normal": {
+            "type": "Float32Array",
+            "size": 3,
+            "normalized": false,
+            "count": 24,
+            "bytes": "cf38d80691f04d52b9686807b830aec77584c7ecdc0ceed56144923548dd5593"
+          },
+          "uv": {
+            "type": "Float32Array",
+            "size": 2,
+            "normalized": false,
+            "count": 24,
+            "bytes": "21957e4bab0594c564666303df93e81af674919511660aa367166fb91629b6aa"
+          },
+          "color": {
+            "type": "Float32Array",
+            "size": 3,
+            "normalized": false,
+            "count": 24,
+            "bytes": "a5447f937e6ed3c5e956695372c0a303e3f6e6b923a0016cbab8e5c1e8ba216c"
+          }
+        },
+        "index": "7d2c65fffb490f18b89d5d949a36ac6fe37f052789bdc3ad49759abb3ecd0898",
+        "matrix": "6ecfa81aaaccdc77cd56939f967cb0f6396be8cf4ab0ab9ff95c60c910dc102e",
+        "instanceColor": "9978201c225aab7442be566340ae06abd4fc3bd896aedc80a35347edfc142af3",
+        "bounds": {
+          "min": [
+            -1.218999981880188,
+            0,
+            -6.0960001945495605
+          ],
+          "max": [
+            1.218999981880188,
+            2.5910000801086426,
+            6.0960001945495605
+          ]
+        },
+        "material": {
+          "color": [
+            1,
+            1,
+            1
+          ],
+          "roughness": 0.665,
+          "metalness": 0,
+          "vertexColors": true,
+          "map": {
+            "name": "port-original-iso",
+            "w": 128,
+            "h": 128,
+            "colorSpace": "srgb",
+            "wrapS": 1000,
+            "commands": "374df722b0314e1f69edaee59131898653eb1a0a47e913c9e55bd3d247342a3f"
+          },
+          "normal": {
+            "name": "port-original-iso-normal",
+            "bytes": "a0a4907355d1e453378e1a1c2949b18cb82228147b932d39ad3e41f2cc02862e",
+            "w": 128,
+            "h": 128,
+            "colorSpace": ""
+          }
+        }
+      },
+      {
+        "name": "",
+        "type": "Mesh",
+        "count": 1,
+        "attrs": {
+          "position": {
+            "type": "Float32Array",
+            "size": 3,
+            "normalized": false,
+            "count": 48,
+            "bytes": "b4f6a1b49515adc47b8ff821dba6295aa425846a8f2604d64a2b71edc7d735c2"
+          },
+          "normal": {
+            "type": "Float32Array",
+            "size": 3,
+            "normalized": false,
+            "count": 48,
+            "bytes": "4343f400ff9d965cf7ff5eeb9f51f5ae3507a4997d6c99e2e4ddc4e1fffe624e"
+          },
+          "uv": {
+            "type": "Float32Array",
+            "size": 2,
+            "normalized": false,
+            "count": 48,
+            "bytes": "5cbd0f3080319609e1712031e82139d1b02b8f6990b6d54c62cfcb621a430986"
+          },
+          "color": {
+            "type": "Float32Array",
+            "size": 3,
+            "normalized": false,
+            "count": 48,
+            "bytes": "bdd1807f5e0dba658fcf37e457e294e246e32e5d1c20f40a8a1faa3d15329d7d"
+          }
+        },
+        "index": "01df634a07d7d4b26838a584a5cf90a63e1b9dc4bae15bd181fe7e589e0bf1c9",
+        "matrix": null,
+        "instanceColor": null,
+        "bounds": {
+          "min": [
+            -24,
+            -1,
+            -3
+          ],
+          "max": [
+            24,
+            0.012000000104308128,
+            3
+          ]
+        },
+        "material": {
+          "color": [
+            1,
+            1,
+            1
+          ],
+          "roughness": 0.875,
+          "metalness": 0,
+          "vertexColors": true,
+          "map": null,
+          "normal": null
+        }
+      },
+      {
+        "name": "",
+        "type": "Mesh",
+        "count": 4,
+        "attrs": {
+          "position": {
+            "type": "Float32Array",
+            "size": 3,
+            "normalized": false,
+            "count": 76,
+            "bytes": "2ee428157e02615c2f53862b52188c749bce77ccb753a50727ed50ab6ec95fe5"
+          },
+          "normal": {
+            "type": "Float32Array",
+            "size": 3,
+            "normalized": false,
+            "count": 76,
+            "bytes": "5e4ef794d6cefd8ffd910512276bd02a524fe9b01842e65a538a6c9fd39f8cae"
+          },
+          "uv": {
+            "type": "Float32Array",
+            "size": 2,
+            "normalized": false,
+            "count": 76,
+            "bytes": "39d4e63152e6009bee1fb47633d142c76ad22135d4fd8d0479fa153895deb13c"
+          },
+          "color": {
+            "type": "Float32Array",
+            "size": 3,
+            "normalized": false,
+            "count": 76,
+            "bytes": "dc90f6f1960b01ff1b235f01a9c5f950e2681ee588ea14d227f32febad3836dc"
+          }
+        },
+        "index": "026f230f2c85e0fe2e0923dd7ba6d3be31f90ff66b638c4099f7d1569dfd4310",
+        "matrix": "acca2a86784189060086ff6dec41df86bd5bb1c3c185fcdd2092d9cf42906a75",
+        "instanceColor": "e9f0cb0fac923549a1e129b036d633646d06b8db2070782a588982210627c9e1",
+        "bounds": {
+          "min": [
+            -0.5,
+            -1,
+            -0.5
+          ],
+          "max": [
+            0.5,
+            1,
+            0.5
+          ]
+        },
+        "material": {
+          "color": [
+            1,
+            1,
+            1
+          ],
+          "roughness": 0.8600000000000001,
+          "metalness": 0,
+          "vertexColors": true,
+          "map": null,
+          "normal": null
+        }
+      }
+    ]
+  },
+  "T3": {
+    "stats": {
+      "profile": "T3",
+      "calls": 4,
+      "tris": 252,
+      "texMiB": 0.16666666666666666,
+      "particles": 0,
+      "lights": 0,
+      "remaining": {
+        "calls": 56,
+        "tris": 299748,
+        "texMiB": 31.833333333333332,
+        "particles": 400,
+        "lights": 4
+      },
+      "geometries": 4,
+      "ownedMaterials": 3,
+      "textures": 2,
+      "disposed": false
+    },
+    "census": {
+      "calls": 4,
+      "tris": 252
+    },
+    "sockets": {
+      "size": "c40",
+      "floor": [
+        0,
+        0,
+        0
+      ],
+      "bottom": [
+        [
+          -1.1295,
+          0,
+          -5.9925
+        ],
+        [
+          1.1295,
+          0,
+          -5.9925
+        ],
+        [
+          -1.1295,
+          0,
+          5.9925
+        ],
+        [
+          1.1295,
+          0,
+          5.9925
+        ]
+      ],
+      "top": [
+        [
+          -1.1295,
+          2.591,
+          -5.9925
+        ],
+        [
+          1.1295,
+          2.591,
+          -5.9925
+        ],
+        [
+          -1.1295,
+          2.591,
+          5.9925
+        ],
+        [
+          1.1295,
+          2.591,
+          5.9925
+        ]
+      ]
+    },
+    "slot": {
+      "size": "c40",
+      "floor": [
+        0,
+        1.39,
+        -5.35
+      ],
+      "bottom": [
+        [
+          -1.1295,
+          1.39,
+          -11.3425
+        ],
+        [
+          1.1295,
+          1.39,
+          -11.3425
+        ],
+        [
+          -1.1295,
+          1.39,
+          0.6425000000000001
+        ],
+        [
+          1.1295,
+          1.39,
+          0.6425000000000001
+        ]
+      ],
+      "top": [
+        [
+          -1.1295,
+          3.981,
+          -11.3425
+        ],
+        [
+          1.1295,
+          3.981,
+          -11.3425
+        ],
+        [
+          -1.1295,
+          3.981,
+          0.6425000000000001
+        ],
+        [
+          1.1295,
+          3.981,
+          0.6425000000000001
+        ]
+      ],
+      "deckY": 1.33
+    },
+    "meshes": [
+      {
+        "name": "iso-shells",
+        "type": "Mesh",
+        "count": 2,
+        "attrs": {
+          "position": {
+            "type": "Float32Array",
+            "size": 3,
+            "normalized": false,
+            "count": 24,
+            "bytes": "c461baf58cc649da2c7771a5f9ce2a91db4e7b42929316b1eacfb003f39663d1"
+          },
+          "normal": {
+            "type": "Float32Array",
+            "size": 3,
+            "normalized": false,
+            "count": 24,
+            "bytes": "cf38d80691f04d52b9686807b830aec77584c7ecdc0ceed56144923548dd5593"
+          },
+          "uv": {
+            "type": "Float32Array",
+            "size": 2,
+            "normalized": false,
+            "count": 24,
+            "bytes": "90b2754d57437c4269d16dfa695faef181e194dfb4576d6e0056f49498b578c5"
+          },
+          "color": {
+            "type": "Float32Array",
+            "size": 3,
+            "normalized": false,
+            "count": 24,
+            "bytes": "a5447f937e6ed3c5e956695372c0a303e3f6e6b923a0016cbab8e5c1e8ba216c"
+          }
+        },
+        "index": "7d2c65fffb490f18b89d5d949a36ac6fe37f052789bdc3ad49759abb3ecd0898",
+        "matrix": "d019ddc82e9df8669e72168348bc7047855a77e73edf9dff73f853648397c349",
+        "instanceColor": "7bd111e118c48e40a5ccea303102f5101f016c64c65e5172915fe7768e5f908a",
+        "bounds": {
+          "min": [
+            -1.218999981880188,
+            0,
+            -3.0290000438690186
+          ],
+          "max": [
+            1.218999981880188,
+            2.5910000801086426,
+            3.0290000438690186
+          ]
+        },
+        "material": {
+          "color": [
+            1,
+            1,
+            1
+          ],
+          "roughness": 0.665,
+          "metalness": 0,
+          "vertexColors": true,
+          "map": {
+            "name": "port-original-iso",
+            "w": 128,
+            "h": 128,
+            "colorSpace": "srgb",
+            "wrapS": 1000,
+            "commands": "374df722b0314e1f69edaee59131898653eb1a0a47e913c9e55bd3d247342a3f"
+          },
+          "normal": {
+            "name": "port-original-iso-normal",
+            "bytes": "a0a4907355d1e453378e1a1c2949b18cb82228147b932d39ad3e41f2cc02862e",
+            "w": 128,
+            "h": 128,
+            "colorSpace": ""
+          }
+        }
+      },
+      {
+        "name": "iso-shells",
+        "type": "Mesh",
+        "count": 1,
+        "attrs": {
+          "position": {
+            "type": "Float32Array",
+            "size": 3,
+            "normalized": false,
+            "count": 24,
+            "bytes": "ee7f95d80eee2362e0cf9bb661ef73c053896143db255c3be0a3610b16c7eaf8"
+          },
+          "normal": {
+            "type": "Float32Array",
+            "size": 3,
+            "normalized": false,
+            "count": 24,
+            "bytes": "cf38d80691f04d52b9686807b830aec77584c7ecdc0ceed56144923548dd5593"
+          },
+          "uv": {
+            "type": "Float32Array",
+            "size": 2,
+            "normalized": false,
+            "count": 24,
+            "bytes": "21957e4bab0594c564666303df93e81af674919511660aa367166fb91629b6aa"
+          },
+          "color": {
+            "type": "Float32Array",
+            "size": 3,
+            "normalized": false,
+            "count": 24,
+            "bytes": "a5447f937e6ed3c5e956695372c0a303e3f6e6b923a0016cbab8e5c1e8ba216c"
+          }
+        },
+        "index": "7d2c65fffb490f18b89d5d949a36ac6fe37f052789bdc3ad49759abb3ecd0898",
+        "matrix": "6ecfa81aaaccdc77cd56939f967cb0f6396be8cf4ab0ab9ff95c60c910dc102e",
+        "instanceColor": "9978201c225aab7442be566340ae06abd4fc3bd896aedc80a35347edfc142af3",
+        "bounds": {
+          "min": [
+            -1.218999981880188,
+            0,
+            -6.0960001945495605
+          ],
+          "max": [
+            1.218999981880188,
+            2.5910000801086426,
+            6.0960001945495605
+          ]
+        },
+        "material": {
+          "color": [
+            1,
+            1,
+            1
+          ],
+          "roughness": 0.665,
+          "metalness": 0,
+          "vertexColors": true,
+          "map": {
+            "name": "port-original-iso",
+            "w": 128,
+            "h": 128,
+            "colorSpace": "srgb",
+            "wrapS": 1000,
+            "commands": "374df722b0314e1f69edaee59131898653eb1a0a47e913c9e55bd3d247342a3f"
+          },
+          "normal": {
+            "name": "port-original-iso-normal",
+            "bytes": "a0a4907355d1e453378e1a1c2949b18cb82228147b932d39ad3e41f2cc02862e",
+            "w": 128,
+            "h": 128,
+            "colorSpace": ""
+          }
+        }
+      },
+      {
+        "name": "",
+        "type": "Mesh",
+        "count": 1,
+        "attrs": {
+          "position": {
+            "type": "Float32Array",
+            "size": 3,
+            "normalized": false,
+            "count": 48,
+            "bytes": "b4f6a1b49515adc47b8ff821dba6295aa425846a8f2604d64a2b71edc7d735c2"
+          },
+          "normal": {
+            "type": "Float32Array",
+            "size": 3,
+            "normalized": false,
+            "count": 48,
+            "bytes": "4343f400ff9d965cf7ff5eeb9f51f5ae3507a4997d6c99e2e4ddc4e1fffe624e"
+          },
+          "uv": {
+            "type": "Float32Array",
+            "size": 2,
+            "normalized": false,
+            "count": 48,
+            "bytes": "5cbd0f3080319609e1712031e82139d1b02b8f6990b6d54c62cfcb621a430986"
+          },
+          "color": {
+            "type": "Float32Array",
+            "size": 3,
+            "normalized": false,
+            "count": 48,
+            "bytes": "bdd1807f5e0dba658fcf37e457e294e246e32e5d1c20f40a8a1faa3d15329d7d"
+          }
+        },
+        "index": "01df634a07d7d4b26838a584a5cf90a63e1b9dc4bae15bd181fe7e589e0bf1c9",
+        "matrix": null,
+        "instanceColor": null,
+        "bounds": {
+          "min": [
+            -24,
+            -1,
+            -3
+          ],
+          "max": [
+            24,
+            0.012000000104308128,
+            3
+          ]
+        },
+        "material": {
+          "color": [
+            1,
+            1,
+            1
+          ],
+          "roughness": 0.875,
+          "metalness": 0,
+          "vertexColors": true,
+          "map": null,
+          "normal": null
+        }
+      },
+      {
+        "name": "",
+        "type": "Mesh",
+        "count": 4,
+        "attrs": {
+          "position": {
+            "type": "Float32Array",
+            "size": 3,
+            "normalized": false,
+            "count": 76,
+            "bytes": "2ee428157e02615c2f53862b52188c749bce77ccb753a50727ed50ab6ec95fe5"
+          },
+          "normal": {
+            "type": "Float32Array",
+            "size": 3,
+            "normalized": false,
+            "count": 76,
+            "bytes": "5e4ef794d6cefd8ffd910512276bd02a524fe9b01842e65a538a6c9fd39f8cae"
+          },
+          "uv": {
+            "type": "Float32Array",
+            "size": 2,
+            "normalized": false,
+            "count": 76,
+            "bytes": "39d4e63152e6009bee1fb47633d142c76ad22135d4fd8d0479fa153895deb13c"
+          },
+          "color": {
+            "type": "Float32Array",
+            "size": 3,
+            "normalized": false,
+            "count": 76,
+            "bytes": "dc90f6f1960b01ff1b235f01a9c5f950e2681ee588ea14d227f32febad3836dc"
+          }
+        },
+        "index": "026f230f2c85e0fe2e0923dd7ba6d3be31f90ff66b638c4099f7d1569dfd4310",
+        "matrix": "acca2a86784189060086ff6dec41df86bd5bb1c3c185fcdd2092d9cf42906a75",
+        "instanceColor": "e9f0cb0fac923549a1e129b036d633646d06b8db2070782a588982210627c9e1",
+        "bounds": {
+          "min": [
+            -0.5,
+            -1,
+            -0.5
+          ],
+          "max": [
+            0.5,
+            1,
+            0.5
+          ]
+        },
+        "material": {
+          "color": [
+            1,
+            1,
+            1
+          ],
+          "roughness": 0.8600000000000001,
+          "metalness": 0,
+          "vertexColors": true,
+          "map": null,
+          "normal": null
+        }
+      }
+    ]
+  }
+}
