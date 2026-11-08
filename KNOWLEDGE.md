@@ -1,3 +1,9 @@
+## 2026-11-08 STMP1 — hai tem khắc ga/cầu đã được duyệt
+
+- `C_stamp_station.webp` / `C_stamp_bridge.webp` dùng nguyên drop-in Claude Design 07/11, chủ dự án duyệt 08/11: WebP lossless 128×128, 10.332 / 10.566 B; mặt ga vàng, vòm cầu đỏ, nhãn serif thành path. Không có `assets/art/cde/src/` nên SVG chỉ lưu cùng bằng chứng ngoài repo.
+- Sinh ledger bằng `python3 tools/art/package_cde.py --refresh-runtime --approved-stamps <STMP1-in> --approved-date 2026-11-08`: kiểm hash input/copy, cập nhật đúng hai mục runtime/provenance, giữ nguồn A4F trong `supersededA4f`. Không tái nén ảnh; 12 tem khác giữ byte. `assetsizes.js`/service worker chỉ quản lý asset nặng; Pages giữ URL cũ và dùng ledger runtime.
+- Hộ chiếu 14 tem là `createQuestBook` / `PASSPORT_IDS`; Sổ tem tour có 7 tem là consumer khác. Test STMP1 ghim hash master đã duyệt, decode/dimensions và DOM Hộ chiếu 14 ảnh. Ảnh CPU 64/128 px dùng production book với fixture đã thu thập và layout QA, không đổi kích thước UI game. Chi tiết: `docs/STMP1_REPORT.md`, bằng chứng `/work/evidence/stmp1/`.
+
 ## 2026-11-04 A14/A14F — icônes téléphone et port-kit unifiés sur le sprite UI3
 
 - Les enregistrements autorisés utilisent les noms UI3 : friends, activities (calendrier coché), messages, home, wallet, quan, guide ; groups utilise flag (fanion de parcours), distinct de club (bannière de Hội). Aucun nouveau tracé. `js/phone/apps.js` résout les noms via `resolveIconName`; le rendu du téléphone utilise déjà `icon()` de `js/ui3/icon.js`.
@@ -2336,6 +2342,7 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-11-08 STMP1:** Thay nguyên hai WebP tem khắc ga/cầu đã được chủ duyệt, giữ 128×128; package CDE có chế độ refresh ledger/provenance đúng hai ảnh và giữ lịch sử A4F. Hồi quy ghim SHA đầu vào, decode, 14 ảnh trong Hộ chiếu sản xuất; ảnh QA 64/128 px và smoke lite ở `/work/evidence/stmp1/`, báo cáo `docs/STMP1_REPORT.md`.
 - **2026-11-08 CIFIX2:** Khi bỏ skip theo cây BASE trong I1eFUF, `tests/v2/i1e_proof.test.mjs` phải tự import `../net/register.mjs` trước dynamic import shop4 để chạy riêng bằng lệnh CI không có `--import`. Node không đọc import map của index.html: loader có sẵn ánh xạ `three` sang lib/three.module.js thật và register cấp canvas shim. Thiếu harness gây ERR_MODULE_NOT_FOUND, không phải hồi quy shop4; giữ nguyên 192 fixture/hash và các invariant F1, không đổi browser import hay cài npm. Xem `docs/CIFIX2_REPORT.md`.
 - **2026-11-08 XB2bK — GO:** Baker `bakeCards/runBake/bakeSample` nhận `inputs/keys/catalog/page/maxKeys`; `inputs` thay hẳn chọn core/street/family, `keys` lọc trước planner (mặc định tối đa 40 phần tử; khóa lặp bake 1 lần, khóa lạ lỗi; bỏ `keys` giữ danh sách cũ). `xb2b_probe.mjs` export `maxKeys=40` và helper `withPage({reuse:page},run)`: chuyển trang tới harness riêng, gỡ listener/đóng server của nó nhưng không import Playwright/launch/đóng page/context/browser mượn. Bake tuần tự trong 1 Chromium; context nên block service worker. Catalog override phục vụ đúng cho cả browser, ghi JSON+SHA trong evidence; bake chọn lọc luôn sample/unpublished kể cả `all:true`. Fixture base độc lập khớp 62 task/3 family; test 5/5 gồm smoke CPU 2 khóa rồi lặp 1 khóa, launch 1/close 1 và 0 lỗi trang/request. Selector 338 pass/2 fail/20 skip qua 38 tệp; E10 (11 input) và XB2a isolation (`card_details.js`) tái hiện y hệt trên base, 0 lỗi mới. Lệnh/giới hạn: `docs/XB2bK_REPORT.md`; bằng chứng `/work/evidence/xb2bk/`.
 

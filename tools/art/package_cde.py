@@ -3,10 +3,84 @@ import hashlib
 import html
 import json
 import shutil
+import sys
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[2]
+
+
+def refresh_runtime():
+    """Refresh shipped-file ledgers without the historical Windows/Pillow inputs."""
+    import argparse
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--refresh-runtime', action='store_true', required=True)
+    parser.add_argument('--approved-stamps', type=Path, required=True)
+    parser.add_argument('--approved-date', required=True)
+    args = parser.parse_args()
+    if args.approved_stamps and not args.approved_date:
+        parser.error('--approved-stamps requires --approved-date (YYYY-MM-DD)')
+    runtime_path = ROOT / 'docs/art/CDE_runtime.json'
+    provenance_path = ROOT / 'docs/brand/provenance.json'
+    runtime = json.loads(runtime_path.read_text(encoding='utf8'))
+    provenance = json.loads(provenance_path.read_text(encoding='utf8'))
+    approved = {}
+    if args.approved_stamps:
+        source_dir = args.approved_stamps
+        manifest_bytes = (source_dir / 'manifest.json').read_bytes()
+        manifest = json.loads(manifest_bytes)
+        for key in ('station', 'bridge'):
+            name = f'C_stamp_{key}'
+            webp = (source_dir / f'{name}.webp').read_bytes()
+            expected = manifest['files']['dropin'][f'dropin/{name}.webp']
+            digest = hashlib.sha256(webp).hexdigest()
+            if len(webp) != expected['bytes'] or digest != expected['sha256']:
+                raise RuntimeError(f'Approved input hash/size mismatch: {name}')
+            relative = f'assets/art/cde/{name}.webp'
+            if (ROOT / relative).read_bytes() != webp:
+                raise RuntimeError(f'Copy the approved drop-in before refreshing: {relative}')
+            approved[relative] = (name, source_dir)
+        provenance['a4']['approvedRedraw'] = {
+            'task': 'STMP1', 'date': manifest['date'],
+            'approvedDate': args.approved_date, 'author': manifest['by'],
+            'license': 'self-made', 'manifest': 'STMP1-in/manifest.json',
+            'manifestSha256': hashlib.sha256(manifest_bytes).hexdigest(),
+            'checkSha256': hashlib.sha256((source_dir / 'check.json').read_bytes()).hexdigest(),
+            'encoding': 'Approved 128x128 lossless WebP drop-ins, copied without re-encoding.',
+            'sources': manifest['sources'], 'label': manifest['label'],
+            'note': 'Station/bridge per-asset records supersede the historical A4F fallback; other stamps and taxi retain A4 attribution.',
+        }
+    targets = set(approved)
+    for record in runtime['webDerivatives'] + provenance['a4']['assets']:
+        if record['path'] not in targets:
+            continue
+        data = (ROOT / record['path']).read_bytes()
+        if record['path'] in approved and record.get('recovery'):
+            record['supersededA4f'] = {key: record.pop(key) for key in
+                                      ('source', 'sourceSha256', 'contribution', 'recovery')}
+            record['supersededA4f'].update(bytes=record['bytes'], sha256=record['sha256'])
+        record.update(bytes=len(data), sha256=hashlib.sha256(data).hexdigest())
+        if record['path'] in approved and 'width' in record:
+            name, source_dir = approved[record['path']]
+            record.update(source=f'STMP1-in/{name}.svg',
+                          sourceSha256=hashlib.sha256((source_dir / f'{name}.svg').read_bytes()).hexdigest(),
+                          contribution='Claude Design, Phố Cảng, self-made, 07/11/2026; owner approved 08/11/2026. Original engraved redraw; yellow station facade / red bridge arch.',
+                          encoding={'format': 'webp', 'lossless': True, 'reencoded': False})
+    for target, document in ((runtime_path, runtime), (provenance_path, provenance)):
+        text = json.dumps(document, ensure_ascii=False, indent=2) + '\n'
+        if target.read_text(encoding='utf8') != text:
+            target.write_text(text, encoding='utf8')
+    print(json.dumps({'runtimeRecords': len(runtime['webDerivatives']),
+                      'a4Records': len(provenance['a4']['assets']),
+                      'approvedDropins': list(approved)}, ensure_ascii=False))
+
+
+if __name__ == '__main__' and '--refresh-runtime' in sys.argv:
+    refresh_runtime()
+    sys.exit(0)
+
+from PIL import Image, ImageDraw, ImageFont
+
 WORK = Path('C:/Users/Admin/hp-world-work/imgc')
 rows = json.loads((ROOT/'docs/art/CDE_manifest.json').read_text(encoding='utf8'))
 redo_file=ROOT/'docs/art/CDE_replacements.json'
