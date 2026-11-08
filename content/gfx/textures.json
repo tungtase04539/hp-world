@@ -452,6 +452,16 @@
       "sha256": "56224865b04365aefdfda00f6aaa9e53060600c7a7e6243a89801ffa1e2d1264"
     },
     {
+      "path": "assets_lite/gfx/tex/xd2-f789/gfx_xd2_civ_acp_panel_silver.albedo.ktx2",
+      "bytes": 37835,
+      "sha256": "395de53030dbf0c2ce2e314700ac21b21b3342e3219ea44a5af9853d673a87f8"
+    },
+    {
+      "path": "assets_lite/gfx/tex/xd2-f789/gfx_xd2_civ_acp_panel_silver.nrao.ktx2",
+      "bytes": 104798,
+      "sha256": "3f9b8afaf14cb406bab115ba569cb62f86640151c4ce84706d1b2cf20fa8e5d6"
+    },
+    {
       "path": "assets_lite/gfx/tex/xd2-f789/gfx_xd2_civ_atlas_windows_contemporary.albedo.ktx2",
       "bytes": 58915,
       "sha256": "294863951ad4f7f7865739a0995d31d061e6707a0c37314e65c8c5b75785d2e6"
@@ -1625,6 +1635,16 @@
       "path": "assets/gfx/tex/xd2-f456/f6_trim_doors.nrao.ktx2",
       "bytes": 723152,
       "sha256": "e6574479317d3a2f5f4c2f3c19d3b0fe8b7a256b4355f0490e5e0d7bfad8f287"
+    },
+    {
+      "path": "assets/gfx/tex/xd2-f789/gfx_xd2_civ_acp_panel_silver.albedo.ktx2",
+      "bytes": 173278,
+      "sha256": "15d9924a032768eae4c05883ffd331d6dd158ef35659696aa2a379535278b861"
+    },
+    {
+      "path": "assets/gfx/tex/xd2-f789/gfx_xd2_civ_acp_panel_silver.nrao.ktx2",
+      "bytes": 726480,
+      "sha256": "0a94f823e5ae03538bd43229abf3627933ec50038db313da3e27e1c72555f5fe"
     },
     {
       "path": "assets/gfx/tex/xd2-f789/gfx_xd2_civ_atlas_windows_contemporary.albedo.ktx2",
@@ -4503,6 +4523,43 @@
         "visualTextCheck": {
           "by": "Claude Design",
           "at": "2026-11-05",
+          "result": "pass"
+        }
+      }
+    },
+    {
+      "uid": "xd2-f789/gfx_xd2_civ_acp_panel_silver",
+      "kind": "mat",
+      "class": "wall.cladding",
+      "tiling": true,
+      "tileM": 3,
+      "hero": false,
+      "lite": 512,
+      "alphaMeaning": "none",
+      "maps": {
+        "albedo": {
+          "w": 1024,
+          "h": 1024,
+          "levels": 11,
+          "layers": 1,
+          "full": "assets/gfx/tex/xd2-f789/gfx_xd2_civ_acp_panel_silver.albedo.ktx2",
+          "lite": "assets_lite/gfx/tex/xd2-f789/gfx_xd2_civ_acp_panel_silver.albedo.ktx2"
+        },
+        "nrao": {
+          "w": 1024,
+          "h": 1024,
+          "levels": 11,
+          "layers": 1,
+          "full": "assets/gfx/tex/xd2-f789/gfx_xd2_civ_acp_panel_silver.nrao.ktx2",
+          "lite": "assets_lite/gfx/tex/xd2-f789/gfx_xd2_civ_acp_panel_silver.nrao.ktx2"
+        }
+      },
+      "provenance": {
+        "source": "ai:gpt-image-2.5-sunburst",
+        "ledgerTag": "bulk:gfx_xd2_civ_acp_panel_silver",
+        "visualTextCheck": {
+          "by": "Project owner (TASK X0eR)",
+          "at": "2026-11-08",
           "result": "pass"
         }
       }
