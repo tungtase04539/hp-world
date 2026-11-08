@@ -1,0 +1,370 @@
+// NPC5 host entry point. Import is inert; filesystem/process tools load on use.
+import { createHash } from 'node:crypto';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { readGlb } from '../lib/glb_io.mjs';
+
+export const FAMILIES = Object.freeze(['body', 'pilot', 'garments', 'hair', 'overlays', 'headwear', 'props_a', 'props_b']);
+export const FACE = Object.freeze('jawW faceL cheek noseW noseB browR eyeH eyeS lipF chin sag'.split(' '));
+export const BUILD = Object.freeze(['build_slim', 'build_heavy', 'build_athletic']);
+export const LIMIT_MM = Object.freeze({ jawW: 8, faceL: 6, cheek: 5, noseW: 4, noseB: 3, browR: 3, eyeH: 2.5, eyeS: 1.5, lipF: 2, chin: 4, sag: 5 });
+export const JOINT_NAMES = Object.freeze(['Hips', 'LeftUpLeg', 'LeftLeg', 'LeftFoot', 'LeftToeBase', 'RightUpLeg', 'RightLeg', 'RightFoot', 'RightToeBase', 'Spine02', 'Spine01', 'Spine', 'LeftShoulder', 'LeftArm', 'LeftForeArm', 'LeftHand', 'neck', 'Head', 'head_end', 'headfront', 'RightShoulder', 'RightArm', 'RightForeArm', 'RightHand']);
+const MULTIPLIERS = { build_slim: [.94, .97], build_heavy: [1.10, 1.03], build_athletic: [1.02, 1.05] };
+const sha = bytes => createHash('sha256').update(bytes).digest('hex');
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const requireValue = (condition, message) => { if (!condition) throw new Error(message); };
+const COMPONENTS = { 5120: [1, 'getInt8'], 5121: [1, 'getUint8'], 5122: [2, 'getInt16'], 5123: [2, 'getUint16'], 5125: [4, 'getUint32'], 5126: [4, 'getFloat32'] };
+const WIDTH = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 };
+
+export function morphRange(name) {
+  requireValue(FACE.includes(name) || BUILD.includes(name), `MORPH_UNKNOWN: ${name}`);
+  return BUILD.includes(name) ? [0, .7] : [['eyeH', 'sag'].includes(name) ? 0 : -.8, .8];
+}
+
+export function validateMorphWeights(weights) {
+  requireValue(weights && typeof weights === 'object' && !Array.isArray(weights), 'MORPH_WEIGHTS');
+  for (const [name, value] of Object.entries(weights)) {
+    const [min, max] = morphRange(name);
+    requireValue(Number.isFinite(value) && value >= min && value <= max, `MORPH_RANGE: ${name}`);
+  }
+  return true;
+}
+
+export function heightScale(targetMetres, bindCrownMetres) {
+  requireValue(Number.isFinite(targetMetres) && targetMetres > 0 && Number.isFinite(bindCrownMetres) && bindCrownMetres > 0, 'HEIGHT_MEASUREMENT');
+  return Math.max(.90, Math.min(1.06, targetMetres / bindCrownMetres));
+}
+
+export function parseBody(bytes) {
+  const model = readGlb(bytes), { json, bin } = model;
+  requireValue(json.buffers?.length === 1 && !json.buffers[0].uri && !json.extensionsRequired?.length, 'BODY_EXTERNAL_OR_COMPRESSED');
+  const cache = new Map();
+  function data(index) {
+    if (cache.has(index)) return cache.get(index);
+    const a = json.accessors?.[index], v = json.bufferViews?.[a?.bufferView];
+    const component = COMPONENTS[a?.componentType], width = WIDTH[a?.type];
+    requireValue(a && v && !a.sparse && !v.extensions && v.buffer === 0 && component && width && Number.isSafeInteger(a.count) && a.count > 0, 'ACCESSOR_LAYOUT');
+    const [size, getter] = component, stride = v.byteStride ?? size * width;
+    const start = (v.byteOffset ?? 0) + (a.byteOffset ?? 0), end = start + (a.count - 1) * stride + size * width;
+    requireValue(Number.isSafeInteger(start) && start >= 0 && stride >= size * width && end <= bin.length && end <= (v.byteOffset ?? 0) + v.byteLength, 'ACCESSOR_BOUNDS');
+    const values = new Float64Array(a.count * width), raw = Buffer.alloc(a.count * width * size);
+    const view = new DataView(bin.buffer, bin.byteOffset, bin.byteLength);
+    for (let i = 0; i < a.count; i++) for (let k = 0; k < width; k++) {
+      const offset = start + i * stride + k * size;
+      let value = view[getter](offset, true);
+      if (a.normalized) value = Math.max(-1, value / ({ 5120: 127, 5121: 255, 5122: 32767, 5123: 65535 }[a.componentType]));
+      requireValue(Number.isFinite(value), 'NONFINITE_ATTRIBUTE');
+      values[i * width + k] = value;
+      bin.copy(raw, (i * width + k) * size, offset, offset + size);
+    }
+    const result = { a, width, values, raw }; cache.set(index, result); return result;
+  }
+  return { ...model, data };
+}
+
+export function auditRig(source, body) {
+  const a = source.json, b = body.json, sa = a.skins?.[0], sb = b.skins?.[0];
+  requireValue(a.skins?.length === 1 && b.skins?.length === 1, 'RIG_SKIN_COUNT');
+  requireValue(same(sa, sb), 'RIG_PALETTE');
+  const names = sb.joints.map(i => b.nodes[i]?.name);
+  requireValue(same(names, JOINT_NAMES), 'RIG_JOINT_ORDER');
+  requireValue(same(a.nodes, b.nodes), 'RIG_REST_OR_HIERARCHY');
+  requireValue(source.data(sa.inverseBindMatrices).raw.equals(body.data(sb.inverseBindMatrices).raw), 'RIG_BIND');
+  requireValue(same(a.animations, b.animations), 'RIG_CLIPS');
+  for (const animation of a.animations ?? []) for (const sampler of animation.samplers) for (const key of ['input', 'output']) {
+    requireValue(source.data(sampler[key]).raw.equals(body.data(sampler[key]).raw), 'RIG_CLIP_SAMPLES');
+  }
+  return { joints: names.length, inverseBindSha256: sha(body.data(sb.inverseBindMatrices).raw), clips: (b.animations ?? []).map(a => a.name), maxBindError: 0 };
+}
+
+export function seamSourceIds(model) {
+  const p = model.json.meshes[0].primitives[0], pos = model.data(p.attributes.POSITION).values;
+  const joints = model.data(p.attributes.JOINTS_0).values, weights = model.data(p.attributes.WEIGHTS_0).values;
+  const identity = new Set(['Head', 'head_end', 'headfront', 'neck', 'LeftHand', 'RightHand'].map(n => JOINT_NAMES.indexOf(n)));
+  const weld = [], table = new Map();
+  for (let i = 0; i < pos.length; i += 3) {
+    const key = [pos[i], pos[i + 1], pos[i + 2]].map(v => Math.round(v * 1e6)).join(',');
+    if (!table.has(key)) table.set(key, table.size); weld.push(table.get(key));
+  }
+  const selected = Array.from({ length: pos.length / 3 }, (_, i) => {
+    let weight = 0; for (let k = 0; k < 4; k++) if (identity.has(joints[i * 4 + k])) weight += weights[i * 4 + k]; return weight > .30;
+  });
+  const index = model.data(p.indices).values, edges = new Map();
+  for (let at = 0; at < index.length; at += 3) {
+    const tri = [...index.subarray(at, at + 3)], keep = tri.some(i => selected[i]);
+    for (let k = 0; k < 3; k++) {
+      const u = weld[tri[k]], v = weld[tri[(k + 1) % 3]], key = u < v ? `${u},${v}` : `${v},${u}`;
+      edges.set(key, (edges.get(key) ?? 0) | (keep ? 1 : 2));
+    }
+  }
+  const boundary = new Set();
+  for (const [key, flags] of edges) if (flags === 3) for (const value of key.split(',')) boundary.add(+value);
+  return { seams: selected.map((_, i) => i).filter(i => boundary.has(weld[i])), identity: selected.map((v, i) => v ? i : -1).filter(i => i >= 0) };
+}
+
+function sectionGirth(position, indices, height, torso) {
+  const rows = [];
+  for (let at = 0; at < indices.length; at += 3) {
+    if (torso && ![0, 1, 2].every(k => torso[indices[at + k]])) continue;
+    const q = [0, 1, 2].map(k => [...position.subarray(indices[at + k] * 3, indices[at + k] * 3 + 3)]);
+    for (let k = 0; k < 3; k++) {
+      const a = q[k], b = q[(k + 1) % 3];
+      if (!(a[1] <= height && height < b[1] || b[1] <= height && height < a[1])) continue;
+      const t = (height - a[1]) / (b[1] - a[1]), x = a[0] + (b[0] - a[0]) * t, z = a[2] + (b[2] - a[2]) * t;
+      if (Math.abs(x) < .23) rows.push([x, z]);
+    }
+  }
+  rows.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const cross = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+  const chain = values => { const hull = []; for (const p of values) { while (hull.length > 1 && cross(hull.at(-2), hull.at(-1), p) <= 0) hull.pop(); hull.push(p); } return hull.slice(0, -1); };
+  const hull = chain(rows).concat(chain([...rows].reverse()));
+  requireValue(hull.length >= 3, 'GIRTH_EMPTY_SECTION');
+  return hull.reduce((s, p, i) => s + Math.hypot(p[0] - hull[(i + 1) % hull.length][0], p[1] - hull[(i + 1) % hull.length][1]), 0);
+}
+
+export function measureBuilds(model, crown, identityIds = []) {
+  const primitive = model.json.meshes[0].primitives[0], mesh = model.json.meshes[0];
+  const pos = model.data(primitive.attributes.POSITION).values, indices = model.data(primitive.indices).values, identity = new Set(identityIds), measures = {};
+  const js = model.data(primitive.attributes.JOINTS_0).values, ws = model.data(primitive.attributes.WEIGHTS_0).values;
+  const torsoJoints = new Set(['Hips', 'Spine02', 'Spine01', 'Spine', 'LeftUpLeg', 'RightUpLeg'].map(n => JOINT_NAMES.indexOf(n)));
+  const torso = Array.from({ length: pos.length / 3 }, (_, i) => { let w = 0; for (let k = 0; k < 4; k++) if (torsoJoints.has(js[i * 4 + k])) w += ws[i * 4 + k]; return w > .5; });
+  const band = Array.from({ length: pos.length / 3 }, (_, i) => i).filter(i => pos[i * 3 + 1] > crown * .76 && pos[i * 3 + 1] < crown * .79 && !identity.has(i));
+  const width = points => { let lo = Infinity, hi = -Infinity; for (const i of band) { lo = Math.min(lo, points[i * 3]); hi = Math.max(hi, points[i * 3]); } requireValue(hi > lo, 'SHOULDER_EMPTY'); return hi - lo; };
+  for (const name of BUILD) {
+    const delta = model.data(primitive.targets[mesh.extras.targetNames.indexOf(name)].POSITION).values;
+    const moved = Float64Array.from(pos, (v, i) => v + .7 * delta[i]);
+    measures[name] = {};
+    for (const [label, t] of [['chest', .69], ['waist', .58], ['hip', .51]]) measures[name][label] = sectionGirth(moved, indices, crown * t, torso) / sectionGirth(pos, indices, crown * t, torso);
+    measures[name].shoulder = width(moved) / width(pos);
+  }
+  return measures;
+}
+
+export function auditBody({ source: sourceBytes, body: bodyBytes, audit, weights = {}, measured = true }) {
+  validateMorphWeights(weights);
+  const source = parseBody(sourceBytes), body = parseBody(bodyBytes), rig = auditRig(source, body);
+  const profile = body.json.scenes?.[0]?.extras?.n2SharedBody;
+  requireValue(profile?.version === 2 && profile.npcOnly === true && profile.sourceSha256 === sha(sourceBytes), 'NPC_ONLY_V2_PROFILE');
+  const s = source.json.meshes[0].primitives[0], mesh = body.json.meshes[0], p = mesh.primitives[0], cap = mesh.primitives[1];
+  requireValue(mesh.primitives.length === 2 && cap?.extras?.npc5Scalp && cap.extras.offsetM === 0, 'SCALP_CAP');
+  const names = [...FACE, ...BUILD];
+  requireValue(same(mesh.extras?.targetNames, names) && same(mesh.weights, names.map(() => 0)), 'MORPH_NAMES');
+  requireValue(same(mesh.extras?.faceSculptLimitMm, LIMIT_MM), 'MORPH_LIMIT_RECEIPT');
+  for (const name of names) requireValue(same(mesh.extras?.morphRanges?.[name], morphRange(name)), `MORPH_RANGE_RECEIPT: ${name}`);
+  for (const [name, id] of Object.entries(s.attributes)) requireValue(source.data(id).raw.equals(body.data(p.attributes[name]).raw), `SOURCE_VERTEX_BYTES: ${name}`);
+  const sourceMap = body.data(p.attributes._NPC5_SOURCE);
+  requireValue(sourceMap.width === 1 && sourceMap.a.count === source.data(s.attributes.POSITION).a.count && sourceMap.values.every((v, i) => v === i), 'CLASS_A_SOURCE_MAP');
+  const { seams, identity } = seamSourceIds(source);
+  requireValue(audit && audit.sourceSha256 === sha(sourceBytes) && same(audit.protectedSourceIds, seams), 'SEAM_RECEIPT');
+  const sourceIndex = source.data(s.indices).values, keptIndex = body.data(p.indices).values;
+  const removed = new Set(audit.removedTriangleIds);
+  requireValue(removed.size > 0 && removed.size === audit.removedTriangleIds.length && [...removed].every(i => Number.isSafeInteger(i) && i >= 0 && i < sourceIndex.length / 3), 'HAIR_REMOVAL_RECEIPT');
+  const expected = [];
+  for (let i = 0; i < sourceIndex.length; i += 3) if (!removed.has(i / 3)) expected.push(...sourceIndex.subarray(i, i + 3));
+  requireValue(same(expected, [...keptIndex]), 'HAIR_INDICES');
+  const used = new Set(keptIndex);
+  // Some source identity-mask boundaries run through the baked ponytail.
+  // Those old hair vertices remain in the exact source array but are unused.
+  // Biological garment boundary positions and every delta remain protected.
+  const joints = body.data(p.attributes.JOINTS_0).values, ws = body.data(p.attributes.WEIGHTS_0).values;
+  const headJoints = new Set(['Head', 'head_end', 'headfront'].map(n => JOINT_NAMES.indexOf(n)));
+  const headWeight = i => { let sum = 0; for (let k = 0; k < 4; k++) if (headJoints.has(joints[i * 4 + k])) sum += ws[i * 4 + k]; return sum; };
+  let triangles = 0, capBoundaryError = 0;
+  for (const primitive of mesh.primitives) {
+    const count = body.data(primitive.attributes.POSITION).a.count;
+    const js = body.data(primitive.attributes.JOINTS_0), weights = body.data(primitive.attributes.WEIGHTS_0);
+    requireValue(js.width === 4 && weights.width === 4 && js.a.count === count && weights.a.count === count && primitive.attributes.JOINTS_1 === undefined && primitive.attributes.WEIGHTS_1 === undefined, 'FOUR_INFLUENCES');
+    for (let i = 0; i < count; i++) {
+      let sum = 0; for (let k = 0; k < 4; k++) { const j = js.values[i * 4 + k], w = weights.values[i * 4 + k]; requireValue(Number.isInteger(j) && j >= 0 && j < 24 && w >= 0 && w <= 1, 'SKIN_INFLUENCE'); sum += w; }
+      requireValue(Math.abs(sum - 1) <= 1e-4, 'SKIN_WEIGHT_SUM');
+    }
+    requireValue(primitive.targets?.length === names.length && primitive.attributes._ASLOT !== undefined, 'MORPH_OR_ASLOT');
+    const slots = body.data(primitive.attributes._ASLOT);
+    requireValue(slots.width === 4 && slots.a.count === count && slots.values.every((v, i) => v === [10, 4, 11, 3][i % 4]), 'MATERIAL_ASLOT');
+    for (const [ti, name] of names.entries()) {
+      const delta = body.data(primitive.targets[ti].POSITION);
+      requireValue(delta.width === 3 && delta.a.count === count, 'MORPH_LAYOUT');
+      let support = 0;
+      for (let i = 0; i < count; i++) {
+        const norm = Math.hypot(...delta.values.subarray(i * 3, i * 3 + 3));
+        if (norm > 1e-9 && (primitive !== p || used.has(i))) support++;
+        if (FACE.includes(name)) requireValue(norm <= LIMIT_MM[name] / 1000 + 1e-7, `MORPH_SCULPT_LIMIT: ${name}`);
+        if (primitive === p && norm > 1e-9 && FACE.includes(name)) requireValue(headWeight(i) > .30, `MORPH_HEAD_ONLY: ${name}`);
+      }
+      if (primitive === p) {
+        requireValue(support > 0, `MORPH_EMPTY: ${name}`);
+        for (const i of (BUILD.includes(name) ? [...new Set([...seams, ...identity])] : seams)) requireValue(delta.values.subarray(i * 3, i * 3 + 3).every(v => v === 0), `MORPH_PROTECTED_SEAM: ${name}`);
+      }
+    }
+    const index = body.data(primitive.indices);
+    requireValue(index.a.count % 3 === 0 && index.values.every(i => Number.isSafeInteger(i) && i >= 0 && i < count), 'TRIANGLE_INDICES');
+    triangles += index.a.count / 3;
+  }
+  const position = body.data(p.attributes.POSITION).values, capPos = body.data(cap.attributes.POSITION).values;
+  const closed = cap.extras.closedSkull, capIndex = body.data(cap.indices).values, edges = new Map();
+  requireValue(closed && Number.isSafeInteger(closed.vertices) && closed.vertices >= 4 && Number.isSafeInteger(closed.triangles) && closed.triangles >= 4 && closed.vertices <= capPos.length / 3 && closed.triangles * 3 <= capIndex.length, 'CAP_CLOSED_HEADER');
+  for (let at = 0; at < closed.triangles * 3; at += 3) {
+    const tri = [...capIndex.subarray(at, at + 3)];
+    requireValue(new Set(tri).size === 3 && tri.every(i => i < closed.vertices), 'CAP_CLOSED_TRIANGLE');
+    for (let k = 0; k < 3; k++) { const a = tri[k], b = tri[(k + 1) % 3], key = a < b ? `${a},${b}` : `${b},${a}`; edges.set(key, (edges.get(key) ?? 0) + 1); }
+  }
+  requireValue([...edges.values()].every(n => n === 2), 'CAP_CLOSED_TOPOLOGY');
+  for (const [ci, si] of audit.capSeamPairs ?? []) {
+    requireValue(Number.isSafeInteger(ci) && ci >= 0 && ci < capPos.length / 3 && Number.isSafeInteger(si) && si >= 0 && si < position.length / 3, 'CAP_SEAM_INDEX');
+    for (let k = 0; k < 3; k++) capBoundaryError = Math.max(capBoundaryError, Math.abs(capPos[ci * 3 + k] - position[si * 3 + k]));
+    for (let n = 0; n < names.length; n++) {
+      const a = body.data(p.targets[n].POSITION).values, b = body.data(cap.targets[n].POSITION).values;
+      requireValue([0, 1, 2].every(k => a[si * 3 + k] === b[ci * 3 + k]), 'CAP_MORPH_SEAM');
+    }
+  }
+  requireValue(audit.capSeamPairs?.length > 0 && capBoundaryError === 0, 'CAP_POSITION_SEAM');
+  const crown = Math.max(...source.data(s.attributes.POSITION).values.filter((_, i) => i % 3 === 1));
+  requireValue(Math.abs(crown - profile.crownHeightM) < 1e-7, 'CROWN_MEASUREMENT');
+  const measures = measured ? measureBuilds(body, crown, identity) : null;
+  if (measures) for (const [name, values] of Object.entries(measures)) for (const [region, value] of Object.entries(values)) requireValue(Math.abs(value - MULTIPLIERS[name][region === 'shoulder' ? 1 : 0]) < .002, `BUILD_MULTIPLIER: ${name}/${region}=${value}`);
+  const semantic = sha(Buffer.concat(body.json.meshes.flatMap(m => m.primitives.flatMap(p => [body.data(p.indices).raw, ...Object.keys(p.attributes).sort().map(k => body.data(p.attributes[k]).raw), ...p.targets.map(t => body.data(t.POSITION).raw)])).concat([body.data(body.json.skins[0].inverseBindMatrices).raw, Buffer.from(JSON.stringify(body.json.nodes)), Buffer.from(JSON.stringify(body.json.animations))])));
+  return { ...rig, sourceCrownHeightM: crown, sourceVertices: source.data(s.attributes.POSITION).a.count, triangles, removedHairTriangles: removed.size, protectedSeamVertices: seams.length, retainedProtectedSeamVertices: seams.filter(i => used.has(i)).length, closedScalpEdges: edges.size, capBoundaryError, measures, semanticSha256: semantic };
+}
+
+export function parseArgs(args) {
+  const options = {};
+  for (let i = 0; i < args.length; i++) {
+    const key = args[i];
+    requireValue(['--family', '--sources', '--d4', '--upstream', '--out', '--resume'].includes(key) && !Object.hasOwn(options, key.slice(2)), `CLI_OPTION: ${key}`);
+    if (key === '--resume') options.resume = true;
+    else { requireValue(args[i + 1] && !args[i + 1].startsWith('--'), `CLI_VALUE: ${key}`); options[key.slice(2)] = args[++i]; }
+  }
+  requireValue(FAMILIES.includes(options.family) && options.sources && options.d4 && options.out, 'Usage: --family body|pilot|garments|hair|overlays|headwear|props_a|props_b --sources <root> --d4 <root> [--upstream <root>] --out <new-root> [--resume]');
+  return options;
+}
+
+async function launchBlender(executable, args, { timeout, logFile, fs, signal }) {
+  const { spawn } = await import('node:child_process');
+  const output = await fs.open(logFile, 'w');
+  try {
+    await new Promise((resolve, reject) => {
+      const child = spawn(executable, args, { windowsHide: true, stdio: ['ignore', output.fd, output.fd], timeout, killSignal: 'SIGKILL', signal,
+        env: { ...process.env, OMP_NUM_THREADS: '4', OPENBLAS_NUM_THREADS: '4', MKL_NUM_THREADS: '4' } });
+      child.once('error', reject);
+      child.once('close', (code, signal) => code === 0 ? resolve() : reject(new Error(`BLENDER_EXIT: ${code}/${signal}; ${logFile}`)));
+    });
+  } finally { await output.close(); }
+}
+
+export async function buildHost(options, adapters = {}) {
+  requireValue(FAMILIES.includes(options.family) && options.sources && options.d4 && options.out, 'BUILD_OPTIONS');
+  const path = adapters.path ?? await import('node:path'), fs = adapters.fs ?? await import('node:fs/promises');
+  const repo = options.repo ?? fileURLToPath(new URL('../../', import.meta.url));
+  const read = adapters.read ?? (p => fs.readFile(p));
+  const readJSON = async p => JSON.parse(await read(p));
+  const sources = path.resolve(options.sources), d4 = path.resolve(options.d4), out = path.resolve(options.out);
+  const inside = (parent, child) => { const rel = path.relative(parent, child); return rel === '' || rel !== '..' && !rel.startsWith(`..${path.sep}`) && !path.isAbsolute(rel); };
+  requireValue(!inside(repo, out) && !inside(sources, out) && !inside(d4, out) && !inside(out, sources) && !inside(out, d4), 'OUTPUT_MUST_BE_EXTERNAL_AND_DISJOINT');
+  const receipt = await readJSON(path.join(repo, 'content/v2/npc5/body_contract.json'));
+  const contract = await readJSON(path.join(repo, 'content/v2/npc5/source_contract.json'));
+  requireValue(receipt.schema === 'npc5-body/2' && contract.schema === 'npc5-source/1' && same(receipt.rig.jointNames, JOINT_NAMES), 'SOURCE_CONTRACT_SCHEMA');
+  const checkerPaths = [...new Set([...contract.ingestion.map(p => p.path), ...contract.references.map(p => p.path), 'content/v2/npc5/source_contract.json', 'content/v2/look_kit.json', 'content/v2/npc_looks.json', 'content/v2/player_outfits.json', 'content/v2/npc_index.json'])].sort();
+  const inputs = [];
+  for (const pin of receipt.sources) {
+    const bytes = await read(path.join(sources, pin.path));
+    requireValue(sha(bytes) === pin.sha256, `SOURCE_HASH: ${pin.path}`);
+    inputs.push({ path: `n1/${pin.path}`, bytes: bytes.length, sha256: pin.sha256 });
+  }
+  for (const pin of contract.sources.filter(p => p.path.startsWith('D4/'))) {
+    const bytes = await read(path.join(d4, pin.path.slice(3)));
+    requireValue(sha(bytes) === pin.sha256, `D4_HASH: ${pin.path}`); inputs.push({ path: pin.path, bytes: bytes.length, sha256: sha(bytes) });
+  }
+  const tools = [];
+  for (const relative of ['tools/npc5/build_host.mjs', 'tools/npc5/blender/core.py', 'tools/npc5/blender/body.py', 'content/v2/npc5/body_contract.json', 'tools/lib/glb_io.mjs']) {
+    const bytes = await read(path.join(repo, relative)); tools.push({ path: relative, sha256: sha(bytes) });
+  }
+  let upstream = null;
+  if (options.upstream) {
+    const file = path.join(path.resolve(options.upstream), 'MANIFEST.json'), bytes = await read(file), manifest = JSON.parse(bytes);
+    requireValue(manifest.schema === 'npc5-bundle/1', 'UPSTREAM_SCHEMA');
+    for (const entry of [...manifest.parts.map(p => p.file), ...manifest.textures.map(t => t.file)]) {
+      requireValue(/^[A-Za-z0-9_./-]+$/.test(entry.path) && entry.path.split('/').every(v => v && v !== '.' && v !== '..'), 'UPSTREAM_PATH');
+      const b = await read(path.join(path.resolve(options.upstream), entry.path));
+      requireValue(b.length === entry.bytes && sha(b) === entry.sha256, `UPSTREAM_HASH: ${entry.path}`);
+    }
+    upstream = { schema: manifest.schema, sha256: sha(bytes) };
+  }
+  const executable = options.blender ?? process.env.NPC5_BLENDER ?? 'C:/Program Files/Blender Foundation/Blender 5.2/blender.exe';
+  // Tool version is checked with an injected adapter in hermetic tests.
+  const version = adapters.version ? await adapters.version(executable) : await (async () => {
+    const { execFile } = await import('node:child_process');
+    return new Promise((resolve, reject) => execFile(executable, ['--background', '--threads', '4', '--version'], { windowsHide: true, timeout: 60000, maxBuffer: 65536 }, (err, stdout) => err ? reject(err) : resolve(stdout.split(/\r?\n/)[0])));
+  })();
+  requireValue(/^Blender 5\.2\./.test(version), 'BLENDER_VERSION');
+  const blenderSha256 = adapters.version ? (adapters.blenderSha256 ?? null) : sha(await read(executable));
+  const provenance = { schema: 'npc5-build-input/2', family: options.family, seed: 0, roundDecimals: 9, inputs, tools,
+    sourceContractSha256: sha(Buffer.from(JSON.stringify(contract))), upstream, blender: version, blenderSha256, node: process.version, pythonThreads: 4, gpu: 0 };
+  const buildKey = sha(Buffer.from(JSON.stringify(provenance)));
+  const checkpointPath = path.join(out, 'BUILD.json');
+  const exists = async p => { try { await fs.access(p); return true; } catch (e) { if (e.code === 'ENOENT') return false; throw e; } };
+  if (await exists(out)) {
+    if (options.resume && await exists(checkpointPath)) {
+      const checkpoint = await readJSON(checkpointPath);
+      requireValue(checkpoint.buildKey === buildKey && checkpoint.status === 'complete', 'STALE_CHECKPOINT');
+      requireValue(checkpoint.schema === 'npc5-checkpoint/2' && Array.isArray(checkpoint.outputs), 'RESUME_CHECKPOINT_SCHEMA');
+      const manifestBytes = await read(path.join(out, 'MANIFEST.json'));
+      requireValue(sha(manifestBytes) === checkpoint.manifestSha256, 'RESUME_MANIFEST_HASH');
+      const manifest = JSON.parse(manifestBytes);
+      requireValue(manifest.schema === 'npc5-bundle/1' && manifest.family === options.family && manifest.build?.buildKey === buildKey && manifest.sourceContractSha256 === provenance.sourceContractSha256 && Array.isArray(manifest.parts) && manifest.parts.length > 0 && Array.isArray(manifest.textures), 'RESUME_MANIFEST_CONTRACT');
+      const references = [...manifest.parts.flatMap(p => [p.file, p.audit]), ...manifest.textures.map(t => t.file)];
+      const validPath = relative => typeof relative === 'string' && /^[A-Za-z0-9_./-]+$/.test(relative) && relative.split('/').every(v => v && v !== '.' && v !== '..');
+      const validEntry = entry => entry && validPath(entry.path) && Number.isSafeInteger(entry.bytes) && entry.bytes >= 0 && /^[a-f0-9]{64}$/.test(entry.sha256);
+      requireValue(references.every(validEntry) && manifest.parts.every(p => validPath(p.blend)) && checkpoint.outputs.every(validEntry), 'RESUME_OUTPUT_ENTRY');
+      const required = new Set(['FAMILY.json', 'BODY_AUDIT.json', ...checkerPaths, ...references.map(e => e.path), ...manifest.parts.map(p => p.blend)]);
+      const recorded = new Map(checkpoint.outputs.map(e => [e.path, e]));
+      requireValue(recorded.size === checkpoint.outputs.length && recorded.size === required.size && [...required].every(p => recorded.has(p)), 'RESUME_INCOMPLETE_OUTPUTS');
+      for (const entry of references) requireValue(recorded.get(entry.path).bytes === entry.bytes && recorded.get(entry.path).sha256 === entry.sha256, `RESUME_REFERENCE_HASH: ${entry.path}`);
+      for (const entry of checkpoint.outputs) { const bytes = await read(path.join(out, entry.path)); requireValue(bytes.length === entry.bytes && sha(bytes) === entry.sha256, `RESUME_OUTPUT_HASH: ${entry.path}`); }
+      if (options.family === 'body') for (const part of manifest.parts.filter(p => p.variant === 'full')) auditBody({ source: await read(path.join(sources, part.sex === 'M' ? 'assets/N1_Nam.glb' : 'assets/N1_Nu.glb')), body: await read(path.join(out, part.file.path)), audit: await readJSON(path.join(out, part.audit.path)) });
+      return { resumed: true, buildKey, manifest };
+    }
+    requireValue((await fs.readdir(out)).length === 0, options.resume ? 'STALE_OR_INCOMPLETE_CHECKPOINT_USE_NEW_OUTPUT' : 'OUTPUT_NOT_EMPTY');
+  } else await fs.mkdir(out, { recursive: true });
+  const configured = options.timeoutMs ?? Number(process.env.NPC5_CHILD_TIMEOUT_MS ?? 55 * 60 * 1000);
+  const deadline = options.deadlineMs ?? Number(process.env.NPC5_DEADLINE_MS ?? Date.now() + configured + 20 * 60 * 1000);
+  const timeout = Math.min(configured, deadline - Date.now() - 20 * 60 * 1000);
+  requireValue(Number.isFinite(timeout) && timeout >= 1000, 'BUILD_DEADLINE_RESERVE');
+  const contextPath = path.join(out, '.context.json');
+  await fs.writeFile(contextPath, JSON.stringify({ bodyContract: receipt, sourceContract: contract, provenance }));
+  try {
+    const args = ['--background', '--threads', '4', '--factory-startup', '--disable-autoexec', '--python-exit-code', '1', '--python', path.join(repo, 'tools/npc5/blender/core.py'), '--', '--family', options.family, '--sources', sources, '--d4', d4, '--out', out, '--context', contextPath];
+    if (options.upstream) args.push('--upstream', path.resolve(options.upstream));
+    const launch = adapters.launch ?? ((exe, args, opts) => launchBlender(exe, args, { ...opts, fs }));
+    await launch(executable, args, { timeout, windowsHide: true, logFile: path.join(out, 'blender.log'), signal: options.signal });
+    const family = await readJSON(path.join(out, 'FAMILY.json'));
+    const manifest = { schema: 'npc5-bundle/1', family: options.family, sourceContractSha256: provenance.sourceContractSha256,
+      build: { ...provenance, buildKey, pythonTools: family.toolVersions ?? null }, parts: family.parts, textures: family.textures, atlases: [], profiles: [], propIds: [], looks: [], evidence: family.evidence };
+    const audits = {};
+    if (options.family === 'body') for (const part of manifest.parts.filter(p => p.variant === 'full')) audits[part.sex] = auditBody({ source: await read(path.join(sources, part.sex === 'M' ? 'assets/N1_Nam.glb' : 'assets/N1_Nu.glb')), body: await read(path.join(out, part.file.path)), audit: await readJSON(path.join(out, part.audit.path)) });
+    // A standalone checker workspace, outside code: its CLI resolves paths at cwd.
+    const checkerFiles = [];
+    for (const relative of checkerPaths) {
+      const bytes = await read(path.join(repo, relative));
+      const dest = path.join(out, relative); await fs.mkdir(path.dirname(dest), { recursive: true }); await fs.writeFile(dest, bytes);
+      checkerFiles.push({ path: relative, bytes: bytes.length, sha256: sha(bytes) });
+    }
+    const manifestBytes = Buffer.from(JSON.stringify(manifest, null, 2) + '\n');
+    await fs.writeFile(path.join(out, 'MANIFEST.json'), manifestBytes);
+    await fs.writeFile(path.join(out, 'BODY_AUDIT.json'), JSON.stringify(audits, null, 2) + '\n');
+    const outputs = [];
+    for (const entry of [...manifest.parts.map(p => p.file), ...manifest.textures.map(t => t.file), ...manifest.parts.map(p => p.audit)]) {
+      const bytes = await read(path.join(out, entry.path)); requireValue(bytes.length === entry.bytes && sha(bytes) === entry.sha256, `OUTPUT_HASH: ${entry.path}`);
+      if (!outputs.some(o => o.path === entry.path)) outputs.push(entry);
+    }
+    for (const relative of ['FAMILY.json', 'BODY_AUDIT.json', ...new Set(manifest.parts.map(p => p.blend))]) {
+      const bytes = await read(path.join(out, relative)); outputs.push({ path: relative, bytes: bytes.length, sha256: sha(bytes) });
+    }
+    outputs.push(...checkerFiles);
+    await fs.writeFile(checkpointPath, JSON.stringify({ schema: 'npc5-checkpoint/2', status: 'complete', buildKey, manifestSha256: sha(manifestBytes), outputs }, null, 2) + '\n');
+    return { resumed: false, buildKey, manifest, audits };
+  } finally { await fs.unlink(contextPath).catch(() => {}); }
+}
+
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
+  try { const result = await buildHost(parseArgs(process.argv.slice(2))); console.log(`NPC5_BUILD family=${result.manifest.family} parts=${result.manifest.parts.length} resumed=${result.resumed} key=${result.buildKey}`); }
+  catch (error) { console.error(error.stack); process.exitCode = 1; }
+}
