@@ -451,7 +451,7 @@ node process_osm.mjs     # sinh ../js/mapdata.js + mask_debug.png + log kiểm t
 ## 8. Kiểm thử tự động (chạy trước MỌI lần push thay đổi thế giới)
 
 ### 8.0 Kiểm thử có chọn lọc + CI noibo (08/11/2026, chủ dự án duyệt)
-- Đo trên noibo 149a2560: bộ đầy đủ chạy tuần tự 47 phút (52 phút kể cả `tests/net/interior_lifecycle` treo), song song 21 phút (server
+- (08/11: tests/v2 chạy với register ở mọi nơi — §8e #67.) Đo trên noibo 149a2560: bộ đầy đủ chạy tuần tự 47 phút (52 phút kể cả `tests/net/interior_lifecycle` treo), song song 21 phút (server
   chiếm 74 %; server ở 5 GB chỉ an toàn concurrency 4). 4 tệp chỉ chạy tuần tự (`gfx_xb10a_*`, cổng cố định 18270/18271); 62 tệp hỏng sẵn.
   Lệnh v2 trong primer thiếu `--import ./tests/net/register.mjs` (35/41 tệp v2 "hỏng" là vì thế); 40 tệp (tests/ai, talent, ds, char, tools/)
   không lệnh primer nào chạy. Số liệu: hp-world-work/ci/measure/REPORT.md, ci/serial.json.
@@ -2322,6 +2322,10 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     `NOIBO_MERGED A2GR` thả A20G; A20G tự báo NO-GO (LITE P5–P8 4,2–4,9k tam giác > trần 1,94k) nhưng soát chọn C ⇒ noibo ghim ba53911e.
     Sửa: luật PIN RULE trong advreview (đổi ASSETS_SHA/ghim kho + báo cáo NO-GO hoặc FOLLOWUP "không ghim" ⇒ không bao giờ C); luật
     ATTACH/PIN nay nằm ở phần lời nhắc LUÔN hiện (trước đây ATTACH chỉ hiện khi việc có việc phụ thuộc chờ). A22G đo GPU thật quyết giữ/gỡ.
+67. **CI đổ lỗi oan 2 lần vì chạy tests/v2 không có register** (08/11 CIFIX2/CIFIX3): 'three' không tìm thấy khi test v2 nạp mã game.
+    Đo trong container CI (249 tệp v2): 194 đạt cả hai cách, 37 chỉ đạt khi có register, 0 đạt thường mà hỏng khi có ⇒ v2 nay chạy với
+    `--import ./tests/net/register.mjs` ở primer, test_select (cde32d7d) và noibo_ci. Bài học: trước khi để CI tự xếp việc sửa, môi trường
+    CI phải chạy đúng lệnh mà việc dùng — đổi một nơi thì đổi cả ba (primer, test_select, noibo_ci).
 
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
