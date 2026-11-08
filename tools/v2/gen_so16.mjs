@@ -19,21 +19,38 @@ function svgGate(s,name){
 }
 export function generate(input){
  const outputs=new Map(),provenance={};
- const read=p=>{const bytes=fs.readFileSync(path.join(input,p));provenance[p]=sha(bytes);return bytes;};
- const data=p=>JSON.parse(read(p));
+ const read=(p,hashes=provenance)=>{const bytes=fs.readFileSync(path.join(input,p));hashes[p]=sha(bytes);return bytes;};
+ const data=(p,hashes)=>JSON.parse(read(p,hashes));
  const sourceArt=data('D6/data/so_art.json'),sourceSites=data('D6/data/sites.json'),sourceFrames=data('D6/data/frames.json'),layouts=data('D6/data/layouts.json'),plates=data('D6/data/plates.json'),style=data('D6/data/style.json');
  const d2=data('D2/icons.json'),d5=data('D5/data/d2_icons_add.json');
+ // ICN1 is an additive Design source. Keep the historical D2/D5/D6 hashes in art;
+ // the sprite manifest records the new sources alongside those original hashes.
+ const icn1Hashes={},icn1=data('ICN1/data/d2_icons_add.json',icn1Hashes),icn1Art=data('ICN1/data/so_art.json',icn1Hashes);
+ if(icn1.icons.length!==13||new Set(icn1.icons.map(r=>r.id)).size!==13||icn1.icons.some(r=>r.group!=='rare'||!r.id.startsWith('rare-')||r.symbol!==`d2-${r.id}`))throw Error('Design missing/different ICN1 icons');
+ if(icn1Art.rows.length!==13||new Set(icn1Art.rows.map(r=>r.soId)).size!==13||icn1Art.iconGaps.length!==0||sourceArt.iconGaps.length!==13)throw Error('Design missing/different ICN1 art');
+ for(const row of icn1Art.rows){
+  const index=sourceArt.rows.findIndex(r=>r.soId===row.soId),gap=sourceArt.iconGaps.find(g=>g.soId===row.soId);
+  if(index<0||!gap||sourceArt.rows[index].art.icon!==gap.fallbackIcon||row.page!=='rare'||row.art.iconMatch!=='exact'||Object.hasOwn(row,'fallbackIcon')||!icn1.icons.some(r=>r.id===row.art.icon))throw Error(`Design ICN1 art mismatch: ${row.soId}`);
+  sourceArt.rows[index]=row;
+ }
+ sourceArt.iconGaps=icn1Art.iconGaps;
  let sprite=read('D2/assets/d2-icons.svg').toString();svgGate(sprite,'D2/assets/d2-icons.svg');
  const added=[];
  for(const row of [...d5.icons].sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0)){
   const src=`D5/${row.srcFile}`,s=read(src).toString();svgGate(s,src);const m=s.match(/^\s*<svg\b([^>]*)>([\s\S]*)<\/svg>\s*$/);if(!m)throw Error(`Design malformed SVG: ${src}`);
   const attrs=m[1].replace(/\s+(?:xmlns(?::\w+)?|width|height)="[^"]*"/g,'');added.push(`  <symbol id="${row.symbol}"${attrs}>${m[2]}</symbol>`);
  }
+ added.push('<!-- ICN1: 13 self-made rare icons by Claude Design; owner approved 2026-11-08. -->');
+ // Preserve the approved ICN1 source order and every path/attribute byte.
+ for(const row of icn1.icons){
+  const src=`ICN1/${row.srcFile}`,s=read(src,icn1Hashes).toString();svgGate(s,src);const m=s.match(/^\s*<svg\b([^>]*)>([\s\S]*)<\/svg>\s*$/);if(!m)throw Error(`Design malformed SVG: ${src}`);
+  const attrs=m[1].replace(/\s+(?:xmlns(?::\w+)?|width|height)="[^"]*"/g,'');added.push(`  <symbol id="${row.symbol}"${attrs}>${m[2]}</symbol>`);
+ }
  sprite=sprite.replace(/\s*<\/svg>\s*$/,`\n${added.join('\n')}\n</svg>\n`);svgGate(sprite,'merged sprite');
- const symbols=[...sprite.matchAll(/<symbol\b[^>]*\bid="([^"]+)"/g)].map(m=>m[1]);if(symbols.length!==183||new Set(symbols).size!==183)throw Error('Design missing/different D2/D5 symbols');
- const icons=[...d2.icons,...d5.icons].map(({srcFile,...r})=>({...r,...(srcFile?{sourceSrcFile:srcFile}:{}),sourceFile:r.file,file:`assets/v2/d2-icons.svg#${r.symbol}`}));
- if(icons.length!==185||new Set(icons.map(r=>r.id)).size!==185||icons.some(r=>!symbols.includes(r.symbol)||r.aliasOf&&icons.find(a=>a.id===r.aliasOf)?.symbol!==r.symbol))throw Error('Design missing/different manifest icon');
- outputs.set('assets/v2/d2-icons.svg',Buffer.from(sprite));outputs.set('assets/v2/d2-icons.json',json({...d2,sprite:'assets/v2/d2-icons.svg',files:'assets/v2/d2-icons.svg#d2-<id>',counts:{...Object.fromEntries([...new Set(icons.map(r=>r.group))].map(g=>[g,icons.filter(r=>r.group===g).length])),total:185,drawn:183},icons,ingestion:{symbols:183,ids:185,sourceHashes:Object.fromEntries(Object.entries(provenance).filter(([p])=>p.startsWith('D2/')||p.startsWith('D5/')))}}));
+ const symbols=[...sprite.matchAll(/<symbol\b[^>]*\bid="([^"]+)"/g)].map(m=>m[1]);if(symbols.length!==196||new Set(symbols).size!==196)throw Error('Design missing/different D2/D5/ICN1 symbols');
+ const icons=[...d2.icons,...d5.icons,...icn1.icons].map(({srcFile,...r})=>({...r,...(srcFile?{sourceSrcFile:srcFile}:{}),sourceFile:r.file,file:`assets/v2/d2-icons.svg#${r.symbol}`}));
+ if(icons.length!==198||new Set(icons.map(r=>r.id)).size!==198||icons.some(r=>!symbols.includes(r.symbol)||r.aliasOf&&icons.find(a=>a.id===r.aliasOf)?.symbol!==r.symbol))throw Error('Design missing/different manifest icon');
+ outputs.set('assets/v2/d2-icons.svg',Buffer.from(sprite));outputs.set('assets/v2/d2-icons.json',json({...d2,sprite:'assets/v2/d2-icons.svg',files:'assets/v2/d2-icons.svg#d2-<id>',counts:{...Object.fromEntries([...new Set(icons.map(r=>r.group))].map(g=>[g,icons.filter(r=>r.group===g).length])),total:198,drawn:196},icons,ingestion:{symbols:196,ids:198,sourceHashes:{...Object.fromEntries(Object.entries(provenance).filter(([p])=>p.startsWith('D2/')||p.startsWith('D5/'))),...icn1Hashes}}}));
  const assetFiles=files(path.join(input,'D6/assets'));if(assetFiles.length!==173)throw Error('Design missing D6 assets');
  for(const p of assetFiles){const rel=path.relative(path.join(input,'D6'),p).split(path.sep).join('/'),bytes=read('D6/'+rel);svgGate(bytes.toString(),'D6/'+rel);outputs.set(rel.replace('assets/','assets/v2/d6/'),bytes);}
  const landmarkSource=fs.readFileSync(path.join(root,'js/landmarks.js'),'utf8');const cutoff=landmarkSource.indexOf('\n];',landmarkSource.indexOf('export const LANDMARKS'))+3;if(cutoff<3)throw Error('LANDMARKS anchor changed');
@@ -74,7 +91,7 @@ export function generate(input){
  const rules={frameHalfFovFraction:.9,maxDistanceM:300,sizeBands:{small:[.15,.35],medium:[.30,.60],large:[.55,.90]},maxRollDeg:1.5,hours:{day:[[6,18]],night:[[18,24],[0,6]],golden_am:[[6,7]],golden_pm:[[17,18]]},rainThreshold:.15,api:{metadataMaxBytes:16384,maxImportIds:400,albumCapacity:100,imageMaxBytes:60000,tileMaxBytes:8000,imageLongEdge:512,tileWidth:160,tileHeight:160,bodyMaxBytes:107052,captureMaxAgeMs:90000,captureFutureMs:2000,cameraDistanceM:8,sessionMaxAgeMs:2500,ratePerSecond:3,rateBurst:12,albumPostsPerMinute:6,weatherStates:['clear','cloudy','overcast','drizzle','showers','thunderstorm','fog','cold','humid']},proposals:['sizeBands.small/large','maxDistanceM','maxRollDeg','api image/tile byte caps','capture/session/camera validation bounds'],sources:{geometry:'APPROACH_G16 §5.6, CONTRACT revision3; D1 §8',clock:'G0 gameHourFloat (injected), day7175 real seconds',rain:'js/shared/life2.js:.15',api:'CONTRACT revision3; router metadata16384 + encoded60000/8000 =107052'}};
  const prints=art.rows.filter(r=>r.page==='cong_trinh').map(r=>({id:`print.${r.soId.split('.').at(-1)}`,entryId:r.soId,art:r.art.plate,frameId:'tranh_cong_trinh',scaleBarM:r.art.scaleBarM,dims:r.art.dims}));
  const rewardRules=[['tem','frame','missions',1],['tranh_cong_trinh','frame','buildings',1],['ca_ky_luc','frame','weightedCatches',1],['danh_hieu','frame','activeLandmarks',12],['go_cham','frame','buildings',10],['hoa_phuong','frame','flowers',10],['cang_dem','frame','nightMissions',3],['la_bang','frame','missions',30],...[8,16,24].map(n=>[`so_landmarks_${n}`,'title','activeLandmarks',n])].map(([id,type,metric,threshold])=>({id,type,metric,threshold,source:'APPROACH_G16 §5.7',proposal:!['tem','tranh_cong_trinh','ca_ky_luc'].includes(id)}));
- art.provenance={sourceHashes:provenance,repoAnchors:Object.fromEntries(['js/landmarks.js','js/mapdata.js','js/shared/life2.js','js/shared/v2/so.js','js/shared/v2/ids.js','content/v2/so_index.json',...['cong_trinh','chuyen_cu','am_thuc','ca','dieu','do_hiem'].map(n=>`content/v2/so/${n}.json`)].map(p=>[p,sha(fs.readFileSync(path.join(root,p)))])),note:'Read-only supplied self-made art.13 rare drawings still owed by Design; estimates are proposals.'};
+ art.provenance={sourceHashes:provenance,repoAnchors:Object.fromEntries(['js/landmarks.js','js/mapdata.js','js/shared/life2.js','js/shared/v2/so.js','js/shared/v2/ids.js','content/v2/so_index.json',...['cong_trinh','chuyen_cu','am_thuc','ca','dieu','do_hiem'].map(n=>`content/v2/so/${n}.json`)].map(p=>[p,sha(fs.readFileSync(path.join(root,p)))])),note:'Read-only supplied self-made art. ICN1 closes all 13 rare drawings (Claude Design, owner approved 2026-11-08); estimates are proposals.'};
  const frames=relocate(sourceFrames);for(const [id,frame]of Object.entries(frames.frames))frame.cssBorderImage=frame.cssBorderImage.replace(`url(${id}.svg)`,`url(assets/v2/d6/frames/${id}.svg)`);
  const generated={rows:{format:'so16.rows/1',rows:newRows,places},places:{format:'so16.places/1',places},overlay:{format:'so16.overlay/1',patches},art,frames:{format:'so16.frames/1',...frames},layout:{format:'so16.layout/1',layouts:relocate(layouts),plates:relocate(plates),style:relocate(style),rules},rewards:{format:'so16.rewards/1',freeFrames:['vien_kem','vien_trang','polaroid','phim'],rules:rewardRules,prints}};
  for(const [name,value] of Object.entries(generated))outputs.set(`content/v2/so16/${name}.json`,json(value));return outputs;
