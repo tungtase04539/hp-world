@@ -13283,6 +13283,7 @@ Station phải kiểm lại runner sau await offers để event G23 không xóa 
 - Six real duplicate-ring rows and an opaque flat:metal row from -1,6 have small fixtures extracted by exact attached WKT hash. Source/collision geometry remains intact; geometry-only removal is tested for finite buffers and valid indices/materials.
 - Runtime cards remain the 327,680-byte procedural fallback. XB8b2/host must require real-GPU phone+PC shots of a shophouse street and avenue at10:00 and21:00 before approving the data. See `docs/XB8b1F_REPORT.md` FINAL_MEASUREMENTS for actual final predicates and limits.
 
+- XB8b1FFUFU (2026-11-07): lượt sửa này chỉ giao bộ lọc "impossible" (chỉ ghi mặt phẳng hạ trên đất khô) và kiểm `avenueVertexAudit`/`avenueAudit` trong `cityx_validate`; chạy A/B cuối, `cityx_inventory --compare` và `cityx_validate --dir` CHƯA chạy (A dừng ở ô 47/104), nên `docs/XB8b1F_REPORT.md` FINAL_MEASUREMENTS vẫn là NOT RUN và chưa có số avenue gap, gz, LOD1. Kiểm `avenueAudit` chưa từng chạy trên dữ liệu thật — lần đầu có thể đỏ, ghi predicate chưa đạt kèm số đo, không nới ngưỡng. Xem BACKLOG_FU.
 ## CIFIX1 (2026-11-07)
 
 - Test shaderpin T5 luôn đo candidate buildings/terrain/core với immutable pins, CITYX off/on; chỉ đối chiếu archive pre-XB8a ngoài repo khi đầu vào mặc định có mặt, theo điều kiện T5 gốc. Thiếu archive mặc định ghi diagnostic rõ parity chưa đo, không skip/return trước assertion; `XB8A_PRE_BASE` được chỉ định mà thiếu/hỏng phải fail. Không dùng cây candidate làm bằng chứng pre-XB8a và không thay SHA để nhận hồi quy.
