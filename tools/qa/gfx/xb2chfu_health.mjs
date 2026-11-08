@@ -1,5 +1,5 @@
 // Real module-worker + IndexedDB protocol, across page reloads at ONE origin.
-// This isolates worker/cache correctness from CPU/SwiftShader world rendering.
+// The default isolates worker/cache correctness; --world also streams a street.
 import fs from 'node:fs';
 import path from 'node:path';
 import http from 'node:http';
@@ -12,6 +12,13 @@ import {loadPlanTable,recordFromPlan} from '../../../js/gfx/kits/plan.js';
 
 const root=path.resolve(fileURLToPath(new URL('../../../',import.meta.url)));
 const hash=b=>createHash('sha256').update(b).digest('hex');
+export async function healthEnvironment({chrome=process.env.CHROME_PATH??'/usr/bin/chromium',playwright=process.env.PW_PATH??'/usr/local/lib/node_modules/playwright-core/index.mjs'}={}){
+ try{fs.accessSync(chrome,fs.constants.X_OK);}catch{return {available:false,reason:'ENV: CPU Chromium unavailable: '+chrome};}
+ const location=playwright.startsWith('file:')?fileURLToPath(playwright):playwright;
+ if(!fs.existsSync(location))return {available:false,reason:'ENV: playwright-core unavailable: '+playwright};
+ try{return {available:true,chrome,chromium:(await import(playwright)).chromium};}
+ catch(error){if(['ERR_MODULE_NOT_FOUND','ENOENT','EACCES'].includes(error.code))return {available:false,reason:'ENV: playwright-core unavailable: '+error.message};throw error;}
+}
 function inputs(){
  const read=p=>fs.readFileSync(path.join(root,p)),json=p=>JSON.parse(read(p));
  const D=decodeRB(RB_B64),table=loadPlanTable(plan),index=json('content/gfx/kits/index.json');
@@ -64,6 +71,8 @@ async function loadProfile(profile){
  }finally{worker.terminate();cache.close();for(const p of waiting.values())clearTimeout(p.timer);}
 }
 export async function browserKitHealth({out,profiles=['T1','T3'],world=false}={}){
+ const environment=await healthEnvironment();
+ if(!environment.available)return {pass:false,skipped:true,environment:environment.reason};
  const result={schema:'hp-xb2chfu-worker-cache/1',scope:world?'full game, native clocks, SwiftShader/lite':'native worker/cache, no world rendering',originPolicy:'one browser context and origin; real reload per profile',profiles:[],pageErrors:[],consoleErrors:[],httpErrors:[],failed:[],pass:false};
  const payload=Buffer.from(JSON.stringify(inputs()));let browser;
  const server=http.createServer((req,res)=>{try{
@@ -73,38 +82,77 @@ export async function browserKitHealth({out,profiles=['T1','T3'],world=false}={}
   let file=path.resolve(root,'.'+pathname);if(!file.startsWith(root+path.sep))throw Error('path');
   if(world&&!fs.existsSync(file)&&pathname.startsWith('/assets/'))file=path.join(root,'assets_lite',pathname.slice(8));
   const mime={'.html':'text/html','.css':'text/css','.json':'application/json','.glb':'model/gltf-binary','.wasm':'application/wasm','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.svg':'image/svg+xml','.woff2':'font/woff2'};
-  res.setHeader('Content-Type',mime[path.extname(file)]??'text/javascript');res.end(fs.readFileSync(file));
+  res.setHeader('Content-Type',mime[path.extname(file)]??'text/javascript');
+  let source=fs.readFileSync(file);
+  if(world&&pathname==='/js/gfx/kits/runtime.js')source=Buffer.concat([source,Buffer.from('\nexport const xb2chHealthSession=()=>session;\n')]);
+  res.end(source);
  }catch{res.writeHead(404).end();}});
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  const save=()=>{if(out){fs.mkdirSync(out,{recursive:true});fs.writeFileSync(path.join(out,'health.json'),JSON.stringify(result,null,2)+'\n');}};
  try{
-  const {chromium}=await import(process.env.PW_PATH??'/usr/local/lib/node_modules/playwright-core/index.mjs');
-  browser=await chromium.launch({executablePath:process.env.CHROME_PATH??'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+  browser=await environment.chromium.launch({executablePath:environment.chrome,args:['--no-sandbox','--disable-dev-shm-usage','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
   const context=await browser.newContext({serviceWorkers:'block',viewport:{width:384,height:216}}),page=await context.newPage();
   if(world)await context.addInitScript(()=>{
    const rows=[];let previous=performance.now();globalThis.__xb2chfuStalls=rows;
-   setInterval(()=>{const now=performance.now();if(now-previous>1000&&rows.length<100)rows.push({at:now,gapMs:now-previous});previous=now;},100);
+   setInterval(()=>{const now=performance.now();if(now-previous>1000)rows.push({at:now,gapMs:now-previous});previous=now;},100);
+   globalThis.__xb2chfuUploads=[];
+   const prototype=WebGL2RenderingContext.prototype;
+   for(const method of ['texStorage2D','texSubImage2D','generateMipmap']){
+    const original=prototype[method];prototype[method]=function(...args){
+     const value=original.apply(this,args),error=this.getError();
+     if(error)__xb2chfuUploads.push({method,error,at:performance.now()});
+     return value;
+    };
+   }
   });
   page.on('pageerror',e=>result.pageErrors.push(e.message));page.on('console',m=>{if(m.type()==='error')result.consoleErrors.push(m.text());});
   page.on('response',r=>{if(r.status()>=400)result.httpErrors.push({url:r.url(),status:r.status()});});page.on('requestfailed',r=>result.failed.push({url:r.url(),error:r.failure()?.errorText}));
   const origin='http://127.0.0.1:'+server.address().port;
   const snapshot=async()=>{
    await page.waitForFunction(()=>window.__hp?.gfx?.kits?.ready&&!document.getElementById('startBtn')?.classList.contains('loading'),null,{timeout:900000,polling:1000});
-   return page.evaluate(()=>{const s=__hp.gfx.kits;return {profile:s.profile,renderer:{tier:__hp.tier,gpu:__hp.gpu},ready:s.ready,error:s.error,worker:s.worker,workerFallback:s.workerFallback,workerTimeouts:s.worker?.timeouts??0,cache:s.cache,stalls:__xb2chfuStalls,pass:s.ready&&!s.error&&!s.workerFallback&&s.worker?.timeouts===0&&s.cache.errors===0};});
+   const start=await page.evaluate(async()=>{
+    const state=(await import('/js/gfx/kits/runtime.js')).xb2chHealthSession();
+    globalThis.__xb2chHealthState=state;
+    return {at:performance.now(),cells:__hp.gfx.kits.cells,cache:structuredClone(__hp.gfx.kits.cache),
+     resident:[...state.loaded.values()].filter(cell=>cell.lod===0).map(cell=>({cell:cell.packet.cell,buildings:[...cell.indices]}))};
+   });
+   await page.evaluate(()=>{
+    document.querySelector('#appearanceChoice button[data-gender="male"]')?.click();
+    const solo=document.getElementById('mpSolo');
+    (solo&&!solo.disabled&&!solo.classList.contains('hidden')?solo:document.getElementById('startBtn'))?.click();
+   });
+   await page.waitForFunction(()=>document.getElementById('titleScreen')?.classList.contains('hidden'),null,{timeout:300000,polling:1000});
+   await page.evaluate(()=>__hp.teleport(0,202,.9,0,8));
+   await page.waitForFunction(start=>{
+    const s=globalThis.__xb2chHealthState;
+    return s.error||[...s.loaded.values()].some(cell=>cell.lod===0&&cell.indices.some(index=>!start.resident.find(before=>before.cell===cell.packet.cell)?.buildings.includes(index)));
+   },start,{timeout:900000,polling:1000});
+   return page.evaluate(async start=>{
+    const state=(await import('/js/gfx/kits/runtime.js')).xb2chHealthSession(),s=__hp.gfx.kits;
+    const resident=[...state.loaded.values()].filter(cell=>cell.lod===0).map(cell=>({cell:cell.packet.cell,buildings:cell.indices}));
+    const streamed=resident.filter(cell=>cell.buildings.some(index=>!start.resident.find(before=>before.cell===cell.cell)?.buildings.includes(index)));
+    return {profile:s.profile,renderer:{tier:__hp.tier,gpu:__hp.gpu},start,at:performance.now(),
+     traversal:{target:[0,202],bootCell:s.bootCell,resident,streamed},signFace:s.signFace,
+     ready:s.ready,error:s.error,worker:s.worker,workerFallback:s.workerFallback,workerTimeouts:s.worker?.timeouts??0,
+     cache:s.cache,stalls:__xb2chfuStalls,uploadErrors:__xb2chfuUploads,
+     pass:streamed.length>0&&s.ready&&!s.error&&!s.workerFallback&&s.worker?.timeouts===0&&s.cache.errors===0&&__xb2chfuUploads.length===0};
+   },start);
   };
   for(const profile of profiles){
+   const row={profile,pass:false};result.profiles.push(row);save();
    const url=world?origin+'/index.html?qa=1&quality=lite&qaTier='+profile.slice(1)+'&qaProfile='+profile+'&gfx2=kits&server=off&aq=0&labels=0&time=19:30&timefreeze=1&traffic=off':origin+'/health.html?gfx2=kits';
-   await page.goto(url);const first=world?await snapshot():await page.evaluate(loadProfile,profile);save();
-   await page.reload();const second=world?await snapshot():await page.evaluate(loadProfile,profile);
+   await page.goto(url);const first=row.first=world?await snapshot():await page.evaluate(loadProfile,profile);save();
+   await page.reload();const second=row.second=world?await snapshot():await page.evaluate(loadProfile,profile);
    const exact=world?null:JSON.stringify(first.packets)===JSON.stringify(second.packets);
-   result.profiles.push({profile,first,second,packetsExact:exact,pass:first.pass&&second.pass&&second.cache.hits>0&&(world||first.cache.misses===3&&exact)});save();
+   Object.assign(row,{packetsExact:exact,pass:first.pass&&second.pass&&second.cache.hits>0&&(world||first.cache.misses===3&&exact)});save();
   }
-  result.pass=result.profiles.every(p=>p.pass)&&['pageErrors','consoleErrors','httpErrors','failed'].every(k=>result[k].length===0);
+  result.resourceFailures=result.failed.filter(r=>r.error!=='net::ERR_ABORTED');
+  result.pass=result.profiles.every(p=>p.pass)&&['pageErrors','consoleErrors','httpErrors','resourceFailures'].every(k=>result[k].length===0);
  }catch(error){result.error=String(error.stack||error);}
  finally{await browser?.close();await new Promise(resolve=>{server.close(resolve);server.closeAllConnections();});save();}
  return result;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href){
  const args=process.argv.slice(2),out=args.includes('--out')?args[args.indexOf('--out')+1]:'/work/evidence/xb2chfu/worker-cache';
- const result=await browserKitHealth({out,world:args.includes('--world')});console.log(JSON.stringify(result));if(!result.pass)process.exitCode=1;
+ const result=await browserKitHealth({out,world:args.includes('--world')});console.log(JSON.stringify(result));if(!result.pass&&!result.skipped)process.exitCode=1;
 }

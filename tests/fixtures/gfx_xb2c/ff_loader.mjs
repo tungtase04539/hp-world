@@ -7,7 +7,7 @@ export async function load(url, context, next) {
     '\nexport { geometry as testGeometry, warmKitVariants as testWarm, publish as testPublish, installContextRecovery as testRecovery, drain as testDrain };' +
     '\nexport const testWorldDepth = (...args) => warmWorldDepth(...args);' +
     '\nexport const testPrepareJob = job => typeof prepareJob === "function" ? prepareJob(job) : Promise.resolve(null);' +
-    '\nexport { startFade as testStartFade };' +
+    '\nexport { startFade as testStartFade, fault as testFault, off as testOff };' +
     '\nexport const testBatchLibrary = kind => typeof kitBatchLibrary === "function" ? kitBatchLibrary(kind) : session.library;' +
     '\nexport const testSignPlacement = (a,r) => typeof signPlacement === "function" ? signPlacement(a,r) : null;' +
     '\nexport const testInstallSigns = () => { if (typeof installSignAlignment === "function") installSignAlignment(); };' +

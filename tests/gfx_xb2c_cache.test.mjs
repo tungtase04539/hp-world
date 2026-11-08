@@ -126,3 +126,21 @@ test('quota and request timeouts disable cache without rejecting the builder', a
   assert.equal(await timeout.get('a'), null);
   assert.match(timeout.stats.error, /timeout/);
 });
+
+test('cache diagnostics print operation clocks and the main-thread gap without changing the deadline', async () => {
+  let now = 100;
+  const cache = await openKitCache('sig', fakeIDB(), { diagnostics: true, clock: () => now++ });
+  await cache.put('a', { data: new Uint8Array(4) });
+  await cache.get('a');
+  assert.deepEqual(cache.stats.trace.map(r => r.op), ['open', 'scan', 'put', 'get', 'touch']);
+  for (const row of cache.stats.trace) {
+    assert.ok(row.end >= row.start && row.elapsedMs > 0);
+    assert.ok(row.maxGapMs > 0); assert.equal(row.status, 'ok');
+  }
+  cache.close();
+  const timeout = await openKitCache('sig', { open: () => ({}) }, { diagnostics: true, timeoutMs: 10 });
+  assert.equal(timeout.stats.errors, 1);
+  assert.equal(timeout.stats.lastTimeout.op, 'open');
+  assert.equal(timeout.stats.lastTimeout.status, 'kit cache timeout');
+  assert.ok(timeout.stats.lastTimeout.elapsedMs >= 8);
+});

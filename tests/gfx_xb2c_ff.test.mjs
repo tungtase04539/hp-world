@@ -345,6 +345,51 @@ test('T1 kit sign face preserves its night mask and colour while T3 keeps the or
   } finally { window.__hp = old; }
 });
 
+test('T1 shared sign material restores its hooks and recompiles on session fault or off', () => {
+  const old = window.__hp;
+  try {
+    for (const exit of ['fault', 'off']) {
+      const material = new T.MeshLambertMaterial();
+      const compile = shader => { shader.uniforms.uSignGlow = { value: .35 }; };
+      const key = function () { assert.equal(this, material); return 'legacy-sign'; };
+      material.onBeforeCompile = compile; material.customProgramCacheKey = key;
+      const mesh = new T.InstancedMesh(new T.PlaneGeometry(), material, 1);
+      window.__hp = { scene: new T.Scene(), world: { shopSignAtlas: { mesh, signs: [], lru: { owner: [] } }, signAnchor: { at: [] } } };
+      const state = { on: true, profile: 'T1', records: new Map(), readinessSettled: true, loggedError: true };
+      runtime.testSession(state); runtime.testInstallSigns();
+      const active = { uniforms: {} }; material.onBeforeCompile(active);
+      assert.equal(active.uniforms.uSignGlow.value, .42);
+      assert.equal(material.customProgramCacheKey(), 'legacy-sign:xb2chfu:t1-sign-face');
+      const version = material.version;
+      if (exit === 'fault') runtime.testFault(Error('injected after install'));
+      else runtime.testOff('injected after install');
+      assert.equal(material.onBeforeCompile, compile, exit);
+      assert.equal(material.customProgramCacheKey, key, exit);
+      assert.equal(material.customProgramCacheKey(), 'legacy-sign');
+      assert.equal(active.uniforms.uSignGlow.value, .35, 'cached programs retain live uniforms across a key change');
+      assert.equal(material.userData.kitSignFaceGain, undefined);
+      assert.equal(material.version, version + 1, 'restored shader must recompile');
+      const restored = { uniforms: {} }; material.onBeforeCompile(restored);
+      assert.equal(restored.uniforms.uSignGlow.value, .35);
+      runtime.testOff('repeat cleanup');
+      assert.equal(material.version, version + 1, 'cleanup is idempotent');
+      material.dispose(); mesh.geometry.dispose();
+    }
+  } finally { window.__hp = old; }
+});
+
+test('flag-off preparation leaves the shared sign material and shader version inert', async () => {
+  const old = window.__hp, material = new T.MeshLambertMaterial();
+  const compile = material.onBeforeCompile, key = material.customProgramCacheKey, version = material.version;
+  window.__hp = { world: { shopSignAtlas: { mesh: { material } } } };
+  try {
+    const offRuntime = await import('../js/gfx/kits/runtime.js?off-sign-inert');
+    assert.equal(await offRuntime.prepareKits({ search: '' }), false);
+    assert.equal(material.onBeforeCompile, compile);assert.equal(material.customProgramCacheKey, key);
+    assert.equal(material.version, version);assert.equal(material.userData.kitSignFaceGain, undefined);
+  } finally { window.__hp = old;material.dispose(); }
+});
+
 test('context restore rechecks program links before hiding the legacy building again', async () => {
   const old = window.__hp, scene = new T.Scene(), root = new T.Group(), group = new T.Group();
   const mesh = new T.Mesh(new T.BoxGeometry(), new T.MeshBasicMaterial()); group.add(mesh); root.add(group); scene.add(root);

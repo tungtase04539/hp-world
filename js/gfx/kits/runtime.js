@@ -10,14 +10,14 @@ const percentile=a=>{if(!a.length)return 0;const sorted=a.slice().sort((x,y)=>x-
 function sample(a,x){a.push(x);if(a.length>KIT_RUNTIME.sampleCount)a.shift();}
 async function sha(value){const bytes=typeof value==='string'?new TextEncoder().encode(value):value;return [...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(x=>x.toString(16).padStart(2,'0')).join('');}
 export function kitsOn(search=globalThis.location?.search??''){try{return parseGfx2(search).has('kits');}catch{return false;}}
-function off(reason){session={on:false,source:reason,profile:null};console.info('[gfx/kits] OFF: '+reason);return false;}
+function off(reason){session?.undoSignFace?.();session={on:false,source:reason,profile:null};console.info('[gfx/kits] OFF: '+reason);return false;}
 function settleReady(){
  const s=session;if(!s?.on||s.readinessSettled)return;
  s.readinessSettled=true;clearTimeout(s.readyTimer);s.resolveReady(kitsState());
 }
 function fault(error){
  const s=session;if(!s?.on)return;
- s.error=String(error?.stack||error);settleReady();
+ s.undoSignFace?.();s.error=String(error?.stack||error);settleReady();
  if(!s.loggedError){s.loggedError=true;console.error('[gfx/kits] runtime error (session remains ON)',error);}
 }
 function expose(){const s=session,h=hp();if(s?.qa&&h?.gfx&&!Object.hasOwn(h.gfx,'kits'))Object.defineProperty(h.gfx,'kits',{configurable:true,enumerable:true,get:kitsState});}
@@ -129,7 +129,7 @@ async function activateKits(){const s=session;if(!s?.on)return null;if(s.activat
  })().catch(error=>{fault(error);return null;});return s.activation;}
 async function finishWarmup(){
  const s=session;await warmKitVariants();s.variantsWarm=true;
- s.cache=await s.cacheAPI.openKitCache(JSON.stringify({...s.signature,profile:s.profile}),globalThis.indexedDB,{profile:s.profile});
+ s.cache=await s.cacheAPI.openKitCache(JSON.stringify({...s.signature,profile:s.profile}),globalThis.indexedDB,{profile:s.profile,clock,diagnostics:s.qa});
  s.awaitingWarm=false;
  if(s.loaded.has((s.profile==='T0'?'lod1:':'lod0:')+s.bootCell)){s.ready=true;settleReady();}
  drain();
@@ -347,13 +347,25 @@ function installSignAlignment(){
  const material=atlas.mesh.material;
  if(s.profile==='T1'&&!material.userData.kitSignFaceGain){
   material.userData.kitSignFaceGain=1.2;
-  const compile=material.onBeforeCompile,key=material.customProgramCacheKey.bind(material);
-  material.customProgramCacheKey=()=>key()+':xb2chfu:t1-sign-face';
+  const compile=material.onBeforeCompile,key=material.customProgramCacheKey,glowUniforms=new Map();
+  material.customProgramCacheKey=function(){return key.call(this)+':xb2chfu:t1-sign-face';};
   material.onBeforeCompile=function(shader,...args){
    compile.call(this,shader,...args);
-   shader.uniforms.uSignGlow.value*=material.userData.kitSignFaceGain;
+   const glow=shader.uniforms.uSignGlow;
+   glowUniforms.set(glow,glow.value);glow.value*=material.userData.kitSignFaceGain;
   };
   material.needsUpdate=true;
+  s.undoSignFace=()=>{
+   material.onBeforeCompile=compile;
+   material.customProgramCacheKey=key;
+   // Three may reuse an already compiled program after the key is restored.
+   // Restore its live uniform too, even when onBeforeCompile is not called again.
+   for(const [uniform,value]of glowUniforms)uniform.value=value;
+   glowUniforms.clear();
+   delete material.userData.kitSignFaceGain;
+   material.needsUpdate=true;
+   s.undoSignFace=null;
+  };
  }
  s.signPlacements=new Map();
  for(const [index,sign]of atlas.signs.entries()){
@@ -576,4 +588,11 @@ export function kitsReady(){
  if(!s.warmBarrier)s.warmBarrier=(s.activation??activateKits()).then(()=>{if(s.initialized)return finishWarmup();}).catch(fault);
  return s.bootReady;
 }
-export function kitsState(){const s=session;if(!s?.on)return {on:false,profile:null,source:s?.source??'default',multiDraw:false,cells:{lod0:0,lod1:0,lod2:0},buildings:{lod0:0,lod1:0,lod2:0,fading:0},queue:0,sliceMsP95:0,tickMsP95:0,cache:{hits:0,misses:0,bytes:0},geoMiB:0,cardMiB:0,programs:0};const cells={lod0:0,lod1:0,lod2:0},buildings={lod0:0,lod1:0,lod2:0,fading:s.fades.size};for(const c of s.loaded.values())cells['lod'+c.lod]++;for(const e of s.records.values())if(e.initial)buildings['lod'+Math.round(e.level)]++;return {on:true,profile:s.profile,profileSource:s.profileSource,source:s.source,multiDraw:s.multiDraw,cells,buildings,queue:s.requested.size,sliceMsP95:percentile(s.slice),tickMsP95:percentile(s.ticks),cache:s.cache?.stats??{hits:0,misses:0,bytes:0},geoMiB:s.geoBytes/1048576,cardMiB:s.cardRuntime?.stats().MiB??0,programs:hp()?.renderer?.info?.programs?.length??0,libraryMiB:s.library?.stats().MiB??0,selected:s.selected.size,ready:s.ready,error:s.error??null,workerFallback:s.workerFallback??null,worker:s.workerStats??{requests:0,timeouts:0},buildMs:s.buildMs??0,files:s.files,programsWithoutChunk:s.programsWithoutChunk?.length,programsWithChunk:s.programsWithChunk?.length,records:s.records.size,warmVariants:s.warmVariants??0,warmStep:s.warmStep??null,horizonWarm:s.horizonWarm??null,warmErrors:s.warmErrors??[],fallback:{buildings:s.fallback?.size??0,rows:[...(s.fallback??[])].map(([index,reason])=>({index,reason}))},runnable:s.runnable?.size??0,programDiagnostics:[...(s.programDiagnostics?.values()??[])],bootCell:s.bootCell??null,evicted:s.evicted??0,contextLost:!!s.contextLost,contextRestores:s.contextRestores??0,contextRestoredMs:s.contextRestoredMs??null,contextGeometry:s.contextGeometry??0};}
+function signFaceState(){
+ const h=hp(),material=h?.world?.shopSignAtlas?.mesh?.material;
+ if(!material)return null;
+ const properties=h.renderer?.properties?.get(material);
+ return {material:material.name,key:material.customProgramCacheKey(),
+  gain:material.userData.kitSignFaceGain??1,uSignGlow:properties?.uniforms?.uSignGlow?.value??null};
+}
+export function kitsState(){const s=session;if(!s?.on)return {on:false,profile:null,source:s?.source??'default',multiDraw:false,cells:{lod0:0,lod1:0,lod2:0},buildings:{lod0:0,lod1:0,lod2:0,fading:0},queue:0,sliceMsP95:0,tickMsP95:0,cache:{hits:0,misses:0,bytes:0},geoMiB:0,cardMiB:0,programs:0};const cells={lod0:0,lod1:0,lod2:0},buildings={lod0:0,lod1:0,lod2:0,fading:s.fades.size};for(const c of s.loaded.values())cells['lod'+c.lod]++;for(const e of s.records.values())if(e.initial)buildings['lod'+Math.round(e.level)]++;return {on:true,signFace:s.qa?signFaceState():null,profile:s.profile,profileSource:s.profileSource,source:s.source,multiDraw:s.multiDraw,cells,buildings,queue:s.requested.size,sliceMsP95:percentile(s.slice),tickMsP95:percentile(s.ticks),cache:s.cache?.stats??{hits:0,misses:0,bytes:0},geoMiB:s.geoBytes/1048576,cardMiB:s.cardRuntime?.stats().MiB??0,programs:hp()?.renderer?.info?.programs?.length??0,libraryMiB:s.library?.stats().MiB??0,selected:s.selected.size,ready:s.ready,error:s.error??null,workerFallback:s.workerFallback??null,worker:s.workerStats??{requests:0,timeouts:0},buildMs:s.buildMs??0,files:s.files,programsWithoutChunk:s.programsWithoutChunk?.length,programsWithChunk:s.programsWithChunk?.length,records:s.records.size,warmVariants:s.warmVariants??0,warmStep:s.warmStep??null,horizonWarm:s.horizonWarm??null,warmErrors:s.warmErrors??[],fallback:{buildings:s.fallback?.size??0,rows:[...(s.fallback??[])].map(([index,reason])=>({index,reason}))},runnable:s.runnable?.size??0,programDiagnostics:[...(s.programDiagnostics?.values()??[])],bootCell:s.bootCell??null,evicted:s.evicted??0,contextLost:!!s.contextLost,contextRestores:s.contextRestores??0,contextRestoredMs:s.contextRestoredMs??null,contextGeometry:s.contextGeometry??0};}
