@@ -6,14 +6,10 @@
     "assets/gfx/tex/xd2-f789/gfx_xd2_civ_brick_red_paver_yard.nrao.ktx2",
     "assets/gfx/tex/xd2-f789/gfx_xd2_civ_cement_tile_pattern.albedo.ktx2",
     "assets/gfx/tex/xd2-f789/gfx_xd2_civ_cement_tile_pattern.nrao.ktx2",
-    "assets/gfx/tex/xd2-f789/gfx_xd2_civ_washed_stone_beige.albedo.ktx2",
-    "assets/gfx/tex/xd2-f789/gfx_xd2_civ_washed_stone_beige.nrao.ktx2",
     "assets_lite/gfx/tex/xd2-f789/gfx_xd2_civ_brick_red_paver_yard.albedo.ktx2",
     "assets_lite/gfx/tex/xd2-f789/gfx_xd2_civ_brick_red_paver_yard.nrao.ktx2",
     "assets_lite/gfx/tex/xd2-f789/gfx_xd2_civ_cement_tile_pattern.albedo.ktx2",
-    "assets_lite/gfx/tex/xd2-f789/gfx_xd2_civ_cement_tile_pattern.nrao.ktx2",
-    "assets_lite/gfx/tex/xd2-f789/gfx_xd2_civ_washed_stone_beige.albedo.ktx2",
-    "assets_lite/gfx/tex/xd2-f789/gfx_xd2_civ_washed_stone_beige.nrao.ktx2"
+    "assets_lite/gfx/tex/xd2-f789/gfx_xd2_civ_cement_tile_pattern.nrao.ktx2"
   ],
   "releaseAllowed": false,
   "codePinUnchanged": true

@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { readImage, gaussian, toLinear, toSRGB, sharp } from './texproc.mjs';
 import { rgbLab, deltaE2000 } from '../qa/gfx/diet_compare.mjs';
+import { groutGridMetrics } from './grout_grid.mjs';
 
 const clamp = (x, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, x));
 const wrap = (x, n) => ((x % n) + n) % n;
@@ -92,6 +93,12 @@ export function snapPattern(image, periods) {
   }
   return { ...image, data };
 }
+// Stone has three slab pitches, slightly above the old n/3 search ceiling.
+// Keep the cement motif search unchanged; snap stone before any quilting.
+export function snapGroutPattern(image) {
+  const periods = [0, 1].map(axis => estimatePeriod(image, axis, { min: Math.floor((axis ? image.h : image.w) / 8), max: Math.floor((axis ? image.h : image.w) * .45) }));
+  return { image: snapPattern(image, periods), periods };
+}
 // Align a dark vertical channel at its V wrap, with all warping confined to the band.
 export function alignChannel(image, band, { min = .5, max = .8 } = {}) {
   validate(image);
@@ -162,11 +169,14 @@ function gainImage(image, gain) {
 // Quilt a continuous donor across the wrap, with two independent DP cuts in
 // the overlap. RGB is always selected from ONE crop, never averaged. Search
 // only integer translations; no rotation, resampling or reflected glyphs.
-export function quiltSeams(image, { band = 256, gain = 1, mortarWeight = .2, searchStep = 16 } = {}) {
+export function quiltSeams(image, { band = 256, gain = 1, mortarWeight = .2, searchStep = 16, groutPeriods } = {}) {
   validate(image);
   if (!Number.isInteger(band) || band < 4 || band > Math.floor(Math.min(image.w, image.h) / 4) || !Number.isInteger(searchStep) || searchStep < 1 || !Number.isFinite(mortarWeight) || mortarWeight < 0) throw Error('Invalid quilting band/search/cost');
   const { w, h } = image, ox = Math.floor(w / 2), oy = Math.floor(h / 2);
+  if (groutPeriods && (groutPeriods.length !== 2 || groutPeriods.some((p, axis) => !Number.isInteger(p.repeats) || p.repeats < 2 || Math.abs(p.snapped * p.repeats - (axis ? h : w)) > 1e-6))) throw Error('Grout periods must divide the tile into whole pitches');
   let current = halfOffset(image), indices = offsetIndices(Uint32Array.from({ length: w * h }, (_, p) => p), w, h, ox, oy);
+  const grid = groutPeriods ? groutGridMetrics(current) : null;
+  if (grid && !grid.detected) throw Error('Cannot constrain quilt cuts without a detected grout grid');
   const cuts = [];
   for (let axis = 0; axis < 2; axis++) {
     const n = axis ? h : w, lines = axis ? w : h, mid = n - Math.floor(n / 2), core = Math.max(2, Math.floor(band / 4)), overlap = band - core;
@@ -183,32 +193,43 @@ export function quiltSeams(image, { band = 256, gain = 1, mortarWeight = .2, sea
       return sum / count;
     };
     let best = { score: Infinity, normal: 0, tangent: 0 };
-    const tangents = axis ? [0] : Array.from({ length: Math.floor(band / searchStep) * 2 + 1 }, (_, i) => (i - Math.floor(band / searchStep)) * searchStep);
-    for (let normal = band * 2; normal <= n - band * 2; normal += searchStep) for (const tangent of tangents) {
+    // Stone donors must have the SAME joint phase in both axes. An unrestricted
+    // RGB search can delete a whole joint or make a T-junction at either cut.
+    const tangents = axis || groutPeriods ? [0] : Array.from({ length: Math.floor(band / searchStep) * 2 + 1 }, (_, i) => (i - Math.floor(band / searchStep)) * searchStep);
+    const normals = groutPeriods ? Array.from({ length: groutPeriods[axis].repeats - 1 }, (_, i) => Math.round((i + 1) * groutPeriods[axis].snapped)).filter(v => v >= band * 2 && v <= n - band * 2) : Array.from({ length: Math.floor((n - band * 4) / searchStep) + 1 }, (_, i) => band * 2 + i * searchStep);
+    if (!normals.length) throw Error('No phase-aligned grout donor fits the quilting band');
+    for (const normal of normals) for (const tangent of tangents) {
       const value = score(normal, tangent); if (value < best.score) best = { score: value, normal, tangent };
     }
     const coarse = best;
-    for (let normal = Math.max(band * 2, coarse.normal - searchStep); normal <= Math.min(n - band * 2, coarse.normal + searchStep); normal++) for (let tangent = axis ? 0 : coarse.tangent - searchStep; tangent <= (axis ? 0 : coarse.tangent + searchStep); tangent++) {
+    for (let normal = Math.max(band * 2, coarse.normal - (groutPeriods ? 0 : searchStep)); normal <= Math.min(n - band * 2, coarse.normal + (groutPeriods ? 0 : searchStep)); normal++) for (let tangent = axis || groutPeriods ? 0 : coarse.tangent - searchStep; tangent <= (axis || groutPeriods ? 0 : coarse.tangent + searchStep); tangent++) {
       const value = score(normal, tangent); if (value < best.score) best = { score: value, normal, tangent };
     }
     const dx = axis ? best.tangent : best.normal, dy = axis ? best.normal : best.tangent, donor = halfOffset(current, dx, dy), donorIndices = offsetIndices(indices, w, h, dx, dy), paths = [];
     for (const start of [mid - band, mid + core]) {
       const cost = new Float64Array(overlap * lines);
+      const clearance = 12 * n / 1024;
+      const joints = grid?.axes[axis].positions.map(p => p * n / 1024);
+      const allowed = u => !joints || joints.every(j => {
+        const d = Math.abs(u - j), donorD = Math.abs(wrap(u + best.normal, n) - j);
+        return Math.min(d, n - d, donorD, n - donorD) > clearance;
+      });
       for (let v = 0; v < lines; v++) for (let u = 0; u < overlap; u++) {
         const p = pixel(start + u, v); let error = 0;
         for (let c = 0; c < 3; c++) error += (current.data[p * 4 + c] - donor.data[p * 4 + c]) ** 2 / 3;
         // Mortar is darker than these pavers. Penalise cuts through either
         // brick face as well as disagreement between the overlapping crops.
-        cost[v * overlap + u] = error + mortarWeight * Math.max(luma8(current.data, p), luma8(donor.data, p)) ** 2;
+        cost[v * overlap + u] = allowed(start + u) ? error + mortarWeight * Math.max(luma8(current.data, p), luma8(donor.data, p)) ** 2 : 1e12;
       }
       const result = minimumErrorCut(cost, overlap, lines);
+      if (groutPeriods && result.cut.some(u => !allowed(start + u))) throw Error('No quilt cut stays inside the slabs');
       paths.push(Int32Array.from(result.cut, p => p + start));
     }
     const data = new Uint8Array(current.data), nextIndices = new Uint32Array(indices);
     for (let v = 0; v < lines; v++) for (let u = paths[0][v]; u <= paths[1][v]; u++) {
       const p = pixel(u, v); data.set(donor.data.subarray(p * 4, p * 4 + 4), p * 4); nextIndices[p] = donorIndices[p];
     }
-    cuts.push({ axis, donor: { dx, dy }, score: best.score, left: Array.from(paths[0]), right: Array.from(paths[1]), feather: 0 });
+    cuts.push({ axis, donor: { dx, dy }, score: best.score, left: Array.from(paths[0]), right: Array.from(paths[1]), feather: 0, ...(groutPeriods ? { constraint: 'same grout phase; parallel cuts inside slab interiors', clearance: 12 * n / 1024 } : {}) });
     current = { ...current, data }; indices = nextIndices;
   }
   // Duplicate just the wrap sample, not a wide band. This is a hard copy from
@@ -355,10 +376,11 @@ async function main() {
   if (!['feather', 'quilt', 'drain'].includes(method)) throw Error('Unknown seam method');
   if (method === 'drain') {
     if (!['--drain-center', '--drain-width'].every(k => get(k) !== undefined && Number.isFinite(Number(get(k))))) throw Error('Rigid drain requires --drain-center and --drain-width for the straightness gate');
-    if (['--pattern', '--channel', '--prefilter-sigma', '--prefilter-mix', '--prefilter-cutoff'].some(k => args.includes(k))) throw Error('Rigid drain must use the unwarped, unfiltered source strip');
+    if (['--pattern', '--grout', '--channel', '--prefilter-sigma', '--prefilter-mix', '--prefilter-cutoff'].some(k => args.includes(k))) throw Error('Rigid drain must use the unwarped, unfiltered source strip');
   }
   const bytes = await fs.readFile(get('--in')), before = await readImage(bytes), band = Number(get('--band') ?? 128), gain = Number(get('--gain') ?? 1);
   let prepared = before, periods, channel;
+  if (args.includes('--grout')) { if (method !== 'quilt' || args.includes('--pattern')) throw Error('--grout requires quilt without --pattern'); const snapped = snapGroutPattern(before); prepared = snapped.image; periods = snapped.periods; }
   let prefilter;
   if (get('--prefilter-sigma') != null || get('--prefilter-mix') != null) {
     prefilter = { sigma: Number(get('--prefilter-sigma')), mix: Number(get('--prefilter-mix')), mode: get('--prefilter-mode') ?? 'rgb', ...(get('--prefilter-cutoff') ? { cutoff: Number(get('--prefilter-cutoff')) } : {}) };
@@ -366,12 +388,13 @@ async function main() {
   }
   if (args.includes('--pattern')) { periods = [0, 1].map(axis => estimatePeriod(before, axis, { min: Math.floor(before.w / 8), max: Math.floor(before.w / 3) })); prepared = snapPattern(before, periods); }
   if (args.includes('--channel')) { channel = alignChannel(prepared, band); prepared = channel.image; delete channel.image; }
-  const repair = method === 'quilt' ? quiltSeams(prepared, { band, gain }) : method === 'drain' ? rigidDrainSeams(prepared, { band, gain, sourceX: Number(get('--source-x')), stripWidth: Number(get('--strip-width')), offsetX: Number(get('--offset-x')) }) : { image: featherSeams(prepared, { band, gain }) };
+  const repair = method === 'quilt' ? quiltSeams(prepared, { band, gain, ...(args.includes('--grout') ? { groutPeriods: periods } : {}) }) : method === 'drain' ? rigidDrainSeams(prepared, { band, gain, sourceX: Number(get('--source-x')), stripWidth: Number(get('--strip-width')), offsetX: Number(get('--offset-x')) }) : { image: featherSeams(prepared, { band, gain }) };
   const after = repair.image, appearance = appearanceMetrics(before, after, band), ghosting = ghostingMetrics(after, band), insideAppearance = bandAppearanceMetrics(before, after, band, repair.sourceIndices ?? featherSourceCrops(before, band));
   const straightness = get('--drain-center') ? drainStraightness(after, { center: Number(get('--drain-center')), width: Number(get('--drain-width')) }) : undefined;
   const output = path.resolve(get('--out')); if (!output.endsWith('.png')) throw Error('Output must be PNG');
   await fs.mkdir(path.dirname(output), { recursive: true }); await writeChecks(after, output.slice(0, -4));
-  const report = { source: path.resolve(get('--in')), sourceSha256: digest(bytes), output, outputSha256: digest(await fs.readFile(output)), method, band, gain, periods, channel, prefilter, cuts: repair.cuts, strip: repair.strip, appearance, insideAppearance, ghosting, straightness, pass: appearance.pass && ghosting.pass && (straightness?.pass ?? true) };
+  const grout = args.includes('--grout') ? groutGridMetrics(after) : undefined;
+  const report = { source: path.resolve(get('--in')), sourceSha256: digest(bytes), output, outputSha256: digest(await fs.readFile(output)), method, band, gain, periods, channel, prefilter, cuts: repair.cuts, strip: repair.strip, appearance, insideAppearance, ghosting, straightness, grout, pass: appearance.pass && ghosting.pass && (straightness?.pass ?? true) && (grout?.pass ?? true) };
   if (get('--audit')) await fs.writeFile(get('--audit'), JSON.stringify(report, null, 2) + '\n');
   console.log(JSON.stringify(report));
   if (!report.pass) process.exitCode = 1;

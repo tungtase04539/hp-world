@@ -4679,6 +4679,12 @@
       "reason": "look_reference_not_texture"
     },
     {
+      "file": "img/gfx_xd2_civ_washed_stone_beige.png",
+      "pkg": "xd2-f789",
+      "reason": "VISUAL_CHECK_FAIL",
+      "refused": true
+    },
+    {
       "file": "img/gfx_xd2_mkt_concept_concrete_hall.png",
       "id": "gfx_xd2_mkt_concept_concrete_hall",
       "pkg": "xd2-f789",
@@ -10272,27 +10278,6 @@
       "tint": false,
       "tok": "wall.mould_trim",
       "uid": "xd2-f789/gfx_xd2_civ_trim_socialist",
-      "variant": null
-    },
-    {
-      "alphaMeaning": "none",
-      "class": "wall.stone",
-      "detail": false,
-      "family": "civic",
-      "hero": false,
-      "id": "gfx_xd2_civ_washed_stone_beige",
-      "kind": "mat",
-      "lite": 512,
-      "pkg": "xd2-f789",
-      "puddle": true,
-      "renderClass": "wall",
-      "srcH": 2048,
-      "srcW": 2048,
-      "tileM": 1.5,
-      "tiling": true,
-      "tint": false,
-      "tok": "wall.terrazzo_washed",
-      "uid": "xd2-f789/gfx_xd2_civ_washed_stone_beige",
       "variant": null
     },
     {
@@ -16714,7 +16699,7 @@
     },
     {
       "file": "content/gfx/material_repairs.json",
-      "sha256": "c86a5fae0a28187f5ba405992298d2de8fbdb81088af340943e94ba3ce5046e6"
+      "sha256": "4b898e2e9ff47a317ae89c1dba45834d5f0299e909c5a4037f536ecb2e29d39c"
     },
     {
       "file": "design/XD1/data/materials_tk.json",
@@ -16847,8 +16832,7 @@
   ],
   "textureAliases": {
     "civ.floor.cementtile": "xd2-f789/gfx_xd2_civ_cement_tile_pattern",
-    "civ.paver.brick": "xd2-f789/gfx_xd2_civ_brick_red_paver_yard",
-    "civ.stone.washed": "xd2-f789/gfx_xd2_civ_washed_stone_beige"
+    "civ.paver.brick": "xd2-f789/gfx_xd2_civ_brick_red_paver_yard"
   },
   "tokens": [
     {

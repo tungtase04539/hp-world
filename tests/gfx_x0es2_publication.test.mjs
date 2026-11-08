@@ -41,6 +41,14 @@ test('drain coordinates are explicit: original 355.5 maps to half-offset 1379.5'
  r.straightness.center=355.5;assert.ok(publicationDecision(x.row,x.qc,rules,x.probe).reasons.includes('drain_straightness'));
  r.straightness.center=1379.5;r.straightness.maxDeviation=2.001;assert.ok(publicationDecision(x.row,x.qc,rules,x.probe).reasons.includes('drain_straightness'));
 });
+test('stone publication requires the new grid gate even when every historical gate passes',()=>{
+ const x=valid();x.row.uid='xd2-f789/gfx_xd2_civ_washed_stone_beige';
+ for(const list of [x.probe.cases,x.probe.nodeComparisons])for(const c of list)c.uid=x.row.uid;
+ assert.ok(publicationDecision(x.row,x.qc,rules,x.probe).reasons.includes('grout_grid'));
+ // Missing measurements cannot masquerade as an optional non-grid motif.
+ x.row.provenance.seamlessRepair.grout={required:false,applicable:false,pass:null};
+ assert.ok(publicationDecision(x.row,x.qc,rules,x.probe).reasons.includes('grout_grid'));
+});
 test('failed repairs are removed from rows, files, aliases and provenance, with exclusions restored',()=>{
  const ids=REPAIRS.map(r=>'xd2-f789/gfx_xd2_'+r.name),rows=ids.map(uid=>({uid,maps:{albedo:{full:uid+'.af',lite:uid+'.al'},nrao:{full:uid+'.nf',lite:uid+'.nl'}}})),files=rows.flatMap(r=>Object.values(r.maps).flatMap(m=>[m.full,m.lite].map(path=>({path}))));
  const other={uid:'other',maps:{albedo:{full:'other.f',lite:'other.l'}}},base={rows:[other,...rows],files:[{path:'other.f'},{path:'other.l'},...files]},decisions=ids.map((uid,i)=>({uid,status:i===0?'ok':'rejected',reasons:i===0?[]:['ghosting']}));

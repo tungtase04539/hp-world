@@ -6,12 +6,14 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
-import { readImage, readRules, sharp } from './texproc.mjs';
-import { quiltSeams, rigidDrainSeams, estimatePeriod, snapPattern, prefilterLinear,
+import { readImage, readRules, sharp, processPixels, resizeImage } from './texproc.mjs';
+import { quiltSeams, rigidDrainSeams, estimatePeriod, snapPattern, snapGroutPattern, prefilterLinear,
   halfOffset, writeChecks, appearanceMetrics, bandAppearanceMetrics, ghostingMetrics,
   drainStraightness, ingestRulesForSeamless, PUBLICATION_SEAM_MAX } from './make_seamless.mjs';
 import { runRow } from './ingest.mjs';
-import { qualityPass } from './ktx2_verify.mjs';
+import { qualityPass, decodeKtx2, verifyKtx2 } from './ktx2_verify.mjs';
+import { encodeKtx2 } from './ktx2_pack.mjs';
+import { groutGridMetrics, groutGridSummary, groutGridPass, GROUT_MAX_PX } from './grout_grid.mjs';
 import { applyMaterialRepairs, stable } from './build_materials.mjs';
 import { reviewProbe } from '../qa/gfx/ktx2_probe_review.mjs';
 const root=fileURLToPath(new URL('../../',import.meta.url));
@@ -22,7 +24,7 @@ const write=(p,o)=>fs.writeFile(p,serial(o));
 export const REPAIRS=[
   {name:'civ_brick_red_paver_yard',band:256,method:'quilt',gain:1.112,seamFeather:1},
   {name:'civ_cement_tile_pattern',band:32,method:'quilt',pattern:true,mortarWeight:.2,seamFeather:1},
-  {name:'civ_washed_stone_beige',band:256,method:'quilt',stone:true,mortarWeight:0,seamFeather:1,prefilter:{sigma:2,mix:.468,mode:'luma'}},
+  {name:'civ_washed_stone_beige',band:256,method:'quilt',stone:true,grout:true,mortarWeight:0,seamFeather:1,prefilter:{sigma:2,mix:.468,mode:'luma'}},
   // sourceX is in the original image. The detector API uses the half-offset frame.
   {name:'mkt_concrete_floor_stained',band:256,method:'rigid-drain',sourceX:1333,stripWidth:120,offsetX:-1037,originalCenter:355.5,drainWidth:76,seamFeather:1},
 ];
@@ -31,8 +33,9 @@ export function halfOffsetCoordinate(x,size){return ((x-Math.floor(size/2))%size
 function construct(source,recipe){
   let prepared=source,periods;
   if(recipe.pattern){periods=[0,1].map(axis=>estimatePeriod(source,axis,{min:Math.floor(source.w/8),max:Math.floor(source.w/3)}));prepared=snapPattern(source,periods);}
+  if(recipe.grout){const snapped=snapGroutPattern(source);prepared=snapped.image;periods=snapped.periods;}
   if(recipe.prefilter)prepared=prefilterLinear(prepared,recipe.prefilter);
-  const repair=recipe.method==='rigid-drain'?rigidDrainSeams(prepared,recipe):quiltSeams(prepared,recipe);
+  const repair=recipe.method==='rigid-drain'?rigidDrainSeams(prepared,recipe):quiltSeams(prepared,{...recipe,...(recipe.grout?{groutPeriods:periods}:{})});
   return {...repair,periods};
 }
 async function sources(input,out,only){
@@ -47,6 +50,8 @@ async function sources(input,out,only){
     await writeChecks(repair.image,stem);
     const before=await readImage(path.join(input,'img_redraw_seamless',id+'.png'));
     const metrics={appearance:appearanceMetrics(source,repair.image,recipe.band),ghosting:ghostingMetrics(repair.image,recipe.band),insideAppearance:bandAppearanceMetrics(source,repair.image,recipe.band,repair.sourceIndices)};
+    const grid=groutGridMetrics(repair.image,{required:!!recipe.stone});
+    metrics.grout=groutGridSummary(grid);await write(path.join(out,id+'-grid-source.json'),grid);
     if(recipe.method==='rigid-drain')metrics.straightness=drainStraightness(repair.image,{center:halfOffsetCoordinate(recipe.originalCenter,source.w),width:recipe.drainWidth});
     const row=structuredClone(plan.rows.find(r=>r.uid===uid));assert(row);assert.equal(row.hasAlpha,false);
     row.srcFile=stem+'.png';row.srcSha256=hash(await fs.readFile(row.srcFile));
@@ -70,12 +75,54 @@ async function ingest(out,only){
   for(const row of plan.rows.filter(r=>!only||r.uid===only)){
     const rules=row.provenance.seamlessRepair.effectiveRules;assert.deepEqual(rules.quality,canonical.quality);
     const result=await runRow({row,rules,out:path.join(out,'ktx2'),checkDeterminism:true,contacts:true});
+    const {source:sourceGrid,...grout}=await auditGrout(row,out,result.status==='ok'?result.row:null);result.qc.grout=grout;
     const previous=results.findIndex(r=>(r.uid??r.row.uid)===row.uid);if(previous>=0)results.splice(previous,1);results.push(result);results.sort((a,b)=>(a.uid??a.row.uid).localeCompare(b.uid??b.row.uid));
     await write(path.join(out,'ingest-results.json'),results);
     console.log(JSON.stringify({phase:'ingest',uid:row.uid,status:result.status,seam:result.qc.seam.final?.ratio,exposure:result.qc.albedoExposure}));
   }
   const accepted=results.filter(r=>r.status==='ok');
   await write(path.join(out,'ktx2/textures_manifest.json'),{version:1,rulesHash:base.rulesHash,encoder:base.encoder,rows:accepted.map(r=>r.row),files:accepted.flatMap(r=>r.files)});
+}
+// Re-measure the actual source, reference and decoded pixels at publication.
+// A cached green verdict from an older detector cannot admit a row.
+async function auditGrout(row,out,published){
+  const required=!!row.provenance.seamlessRepair.operations.stone,source=await readImage(row.srcFile);
+  assert.equal(hash(await fs.readFile(row.srcFile)),row.srcSha256);
+  const measured=groutGridMetrics(source,{required}),result={source:groutGridSummary(measured)};
+  await write(path.join(out,row.id+'-grid-source.json'),measured);
+  const processed=processPixels(source,row,row.provenance.seamlessRepair.effectiveRules);
+  for(const [variant,size]of [['full',1024],['lite',512]]){
+    const grid=groutGridMetrics(await resizeImage(processed.maps.albedo,size,size,false),{required});
+    result[variant]={processed:groutGridSummary(grid)};
+    await write(path.join(out,row.id+'-grid-'+variant+'-processed.json'),grid);
+    if(published){
+      const decoded=(await decodeKtx2(new Uint8Array(await fs.readFile(path.join(out,'ktx2',published.maps.albedo[variant]))),[0]))[0],decodedGrid=groutGridMetrics(decoded,{required});
+      result[variant].decoded=groutGridSummary(decodedGrid);
+      await write(path.join(out,row.id+'-grid-'+variant+'-decoded.json'),decodedGrid);
+    }
+  }
+  return result;
+}
+// The ordinary ingest stops on its first failed map. Complete the requested
+// stone twins for review in quarantine; never add them to the candidate manifest.
+async function rejected(out){
+  const plan=await json(path.join(out,'plan.json')),results=await json(path.join(out,'ingest-results.json'));
+  for(const result of results.filter(r=>r.status==='quality_reject')){
+    const row=plan.rows.find(r=>r.uid===result.uid);assert(row);
+    const rules=row.provenance.seamlessRepair.effectiveRules,processed=processPixels(await readImage(row.srcFile),row,rules),maps={},files=[],metrics={};
+    for(const [variant,size]of [['full',1024],['lite',512]])for(const map of ['albedo','nrao']){
+      const image=await resizeImage(processed.maps[map],size,size,map!=='albedo');image.hasAlpha=map==='nrao';
+      const bytes=await encodeKtx2([image],map,rules,{tiling:row.tiling}),again=await encodeKtx2([image],map,rules,{tiling:row.tiling});
+      assert.equal(hash(bytes),hash(again));
+      const verification=await verifyKtx2(bytes,image,map,rules,{kind:row.kind,alphaMeaning:processed.qc.alphaMeaning});
+      const rel='quarantine/'+row.id+'.'+variant+'.'+map+'.ktx2',target=path.join(out,'ktx2',rel);await fs.mkdir(path.dirname(target),{recursive:true});await fs.writeFile(target,bytes);
+      metrics[variant]??={};metrics[variant][map]={...verification,deterministic:true};maps[map]??={};maps[map][variant]=rel;files.push({path:rel,sha256:hash(bytes),bytes:bytes.length});
+      console.log(JSON.stringify({phase:'rejected',uid:row.uid,variant,map,pass:verification.pass}));
+    }
+    result.qc.metrics=metrics;result.quarantine={maps,files};
+    const {source:sourceGrid,...grout}=await auditGrout(row,out,result.quarantine);result.qc.grout=grout;
+    await write(path.join(out,'ingest-results.json'),results);
+  }
 }
 // Numeric gate evaluation is deliberately fail-closed, even if stored booleans say pass.
 export function publicationDecision(row,qc,rules,probe){
@@ -85,6 +132,10 @@ export function publicationDecision(row,qc,rules,probe){
   if(!max(qc.albedoExposure,2))reasons.push('exposure');
   if(!max(r.appearance?.mean,2)||!max(r.appearance?.p95,6))reasons.push('owner_source_deltaE');
   if(!min(r.ghosting?.ratio,.85))reasons.push('ghosting');
+  const stone=row.uid.endsWith('/gfx_xd2_civ_washed_stone_beige');
+  if(stone||r.grout){
+    if(!groutGridPass(r.grout,{required:stone})||!['full','lite'].every(v=>['processed','decoded'].every(s=>groutGridPass(qc.grout?.[v]?.[s],{required:stone}))))reasons.push('grout_grid');
+  }
   if(r.operations.method==='rigid-drain'&&(!r.straightness?.detected||!max(r.straightness.maxDeviation,2)||r.operations.originalCenter!==355.5||r.straightness.center!==halfOffsetCoordinate(355.5,row.w)))reasons.push('drain_straightness');
   const albedo=[];
   for(const variant of ['full','lite'])for(const map of ['albedo','nrao']){
@@ -96,7 +147,7 @@ export function publicationDecision(row,qc,rules,probe){
   const cases=probe?.nodeComparisons?.filter(c=>c.uid===row.uid)??[],browserCases=probe?.cases?.filter(c=>c.uid===row.uid)??[];
   const covered=cases.length===10&&['T3','T2','T2M','T1','T0'].every(profile=>['albedo','nrao'].every(map=>cases.filter(c=>c.profile===profile&&c.map===map&&c.pass&&min(Number(c.rgbaPsnr),45)).length===1));
   if(!probe?.pass||!covered||browserCases.length!==10||browserCases.some(c=>!c.pass)||probe.pageErrors?.length||probe.requests?.length)reasons.push('RGBA_readback');
-  return {uid:row.uid,status:reasons.length?'rejected':'ok',reasons,seam:qc.seam?.final?.ratio,exposure:qc.albedoExposure,albedoMinPsnr:albedo.length?Math.min(...albedo):null,rgbaMinPsnr:cases.length?Math.min(...cases.map(c=>Number(c.rgbaPsnr))):null,requiredGpuMinPsnr:45,probeCases:cases.length,deterministic:['full','lite'].every(v=>['albedo','nrao'].every(m=>qc.metrics?.[v]?.[m]?.deterministic===true)),gpuStatus:'SwiftShader functional readback; laptop real-GPU T3/T1 pending',appearance:r.appearance,ghosting:r.ghosting,straightness:r.straightness};
+  return {uid:row.uid,status:reasons.length?'rejected':'ok',reasons,seam:qc.seam?.final?.ratio,exposure:qc.albedoExposure,albedoMinPsnr:albedo.length?Math.min(...albedo):null,rgbaMinPsnr:cases.length?Math.min(...cases.map(c=>Number(c.rgbaPsnr))):null,requiredGpuMinPsnr:45,probeCases:cases.length,deterministic:['full','lite'].every(v=>['albedo','nrao'].every(m=>qc.metrics?.[v]?.[m]?.deterministic===true)),gpuStatus:'SwiftShader functional readback; laptop real-GPU T3/T1 pending',appearance:r.appearance,ghosting:r.ghosting,straightness:r.straightness,grout:{source:r.grout,...qc.grout}};
 }
 export function selectPublication(base,candidate,decisions){
   const targeted=new Set(REPAIRS.map(uidOf));assert.equal(decisions.length,4);assert.equal(new Set(decisions.map(d=>d.uid)).size,4);assert(decisions.every(d=>targeted.has(d.uid)));
@@ -114,7 +165,7 @@ async function sheet(input,out,dest,decisions){
     const r=REPAIRS[y],id='gfx_xd2_'+r.name,d=decisions.find(d=>d.uid===uidOf(r)),fmt=n=>n==null?'pending':Number(n).toFixed(3);
     const lines=[`${r.name}: ${d.status.toUpperCase()}${d.reasons.length?' ('+d.reasons.join(', ')+')':''}`,
       `Sobel ${fmt(d.ghosting.ratio)} | dE ${fmt(d.appearance.mean)} / ${fmt(d.appearance.p95)} | seam ${d.seam??'pending'} | exposure ${fmt(d.exposure)}`,
-      `PSNR min ${fmt(d.albedoMinPsnr)} dB | RGBA ${fmt(d.rgbaMinPsnr)} dB (SwiftShader)${d.straightness?' | drain '+fmt(d.straightness.maxDeviation)+' px':''}`];
+      `PSNR min ${fmt(d.albedoMinPsnr)} dB | RGBA ${fmt(d.rgbaMinPsnr)} dB (SwiftShader)${d.straightness?' | drain '+fmt(d.straightness.maxDeviation)+' px':''} | grout ${d.grout.source?.applicable?(d.reasons.includes('grout_grid')?'FAIL':'PASS'):'N/A'} (${GROUT_MAX_PX}px/1024)`];
     const label=Buffer.from(`<svg width="990" height="80"><rect width="990" height="80" fill="#202020"/>${lines.map((s,i)=>`<text x="10" y="${18+i*21}" font-size="13" fill="${i===0&&d.status!=='ok'?'#ffad99':'white'}">${s}</text>`).join('')}<text x="10" y="76" font-size="11" fill="#cccccc">Owner-approved source</text><text x="515" y="76" font-size="11" fill="#cccccc">X0eS2 half-offset</text></svg>`);panels.push({input:label,left:0,top:y*rowH});
     for(let x=0;x<2;x++){
       const a=await readImage(x?path.join(out,'sources',id+'.png'):path.join(input,'img_redraw',id+'.png')),image=x?halfOffset(a):a;
@@ -131,10 +182,12 @@ async function publish(input,out,dest){
   for(const row of plan.rows){
     const result=results.find(r=>(r.uid??r.row.uid)===row.uid),qc=result?.qc??{},repair=row.provenance.seamlessRepair;
     if(result?.status==='ok'){assert.equal(result.source.sha256,row.srcSha256,'Ingest result uses a stale source');assert.deepEqual(result.input,row,'Ingest result uses a stale recipe');}assert.deepEqual(repair.effectiveRules.quality,rules.quality);
+    const published=candidate.rows.find(r=>r.uid===row.uid),grid=await auditGrout(row,out,published??result?.quarantine);
+    repair.grout=grid.source;qc.grout={full:grid.full,lite:grid.lite};
+    repair.groutToolSha256=hash(await fs.readFile(new URL('./grout_grid.mjs',import.meta.url)));
     for(const c of probe?.nodeComparisons?.filter(c=>c.uid===row.uid)??[]){const m=candidate.rows.find(r=>r.uid===row.uid)?.maps[c.map],f=candidate.files.find(f=>f.path===m?.[c.variant]);assert.equal(c.sourceKtx2Sha256,f?.sha256,'Readback belongs to different KTX2 bytes');}
     const d=publicationDecision(row,qc,rules,probe);decisions.push(d);
-    const published=candidate.rows.find(r=>r.uid===row.uid);
-    if(published){const p=published.provenance.seamlessRepair;p.effectiveRulesHash=hash(JSON.stringify(stable(p.effectiveRules)));p.canonicalRulesHash=base.rulesHash;p.ruleOptions={processing:Object.fromEntries(Object.entries(p.effectiveRules.processing).filter(([k,v])=>JSON.stringify(v)!==JSON.stringify(rules.processing[k]))),encoder:Object.fromEntries(Object.entries(p.effectiveRules.encoder).filter(([k,v])=>JSON.stringify(v)!==JSON.stringify(rules.encoder[k])))};delete p.effectiveRules;p.publication=d;}
+    if(published){const p=published.provenance.seamlessRepair;p.grout=repair.grout;p.groutToolSha256=repair.groutToolSha256;p.effectiveRulesHash=hash(JSON.stringify(stable(p.effectiveRules)));p.canonicalRulesHash=base.rulesHash;p.ruleOptions={processing:Object.fromEntries(Object.entries(p.effectiveRules.processing).filter(([k,v])=>JSON.stringify(v)!==JSON.stringify(rules.processing[k]))),encoder:Object.fromEntries(Object.entries(p.effectiveRules.encoder).filter(([k,v])=>JSON.stringify(v)!==JSON.stringify(rules.encoder[k])))};delete p.effectiveRules;p.publication=d;}
   }
   const {subset,merged}=selectPublication(base,candidate,decisions);
   await fs.mkdir(dest,{recursive:true});await fs.rm(path.join(dest,'ktx2'),{recursive:true,force:true});
@@ -145,12 +198,12 @@ async function publish(input,out,dest){
   assert(REPAIRS.every(r=>candidates.has(uidOf(r))),'Repair metadata missing from the baseline');
   repairs.rejected=REPAIRS.filter(r=>!accepted.has(uidOf(r))).map(r=>{const m=candidates.get(uidOf(r));return {uid:m.uid,pkg:m.pkg,id:m.id,reasons:decisions.find(d=>d.uid===m.uid).reasons};});
   repairs.rows=repairs.rows.filter(r=>accepted.has(r.material.uid));repairs.textureAliases=Object.fromEntries(Object.entries(repairs.textureAliases).filter(([,uid])=>accepted.has(uid)));
-  for(const r of repairs.rows)r.provenance.processing='X0eS2 strict seam/colour/Sobel/encode/RGBA gates; laptop storage and real-GPU integration pending';
+  for(const r of repairs.rows)r.provenance.processing='X0eS2F strict seam/colour/Sobel/grout/encode/RGBA gates; laptop storage and real-GPU integration pending';
   const bytes=serial(stable(repairs)),updated=applyMaterialRepairs(await json(path.join(out,'base-materials.json')),await json(path.join(out,'base-provenance.json')),repairs,{file:'content/gfx/material_repairs.json',sha256:hash(bytes)});
   await fs.writeFile(path.join(root,'content/gfx/material_repairs.json'),bytes);
   for(const [file,value]of [['materials.json',updated.catalog],['provenance.json',updated.provenance]])await write(path.join(root,'content/gfx',file),stable(value));
   await write(path.join(root,'content/gfx/textures.json'),merged);
-  const report={seamExclusiveMax:PUBLICATION_SEAM_MAX,exposureMax:2,albedoMinDb:32,rgbaMinDb:45,deltaEMeanMax:2,deltaEP95Max:6,ghostingMin:.85,drainMaxPx:2,decisions,passing:subset.rows.length,releaseAllowed:false,laptopPending:['storage on noibo pin','ASSETS_SHA repin','check_assets','real-GPU T3 + T1 under gpulock; KTX2 GET > 0; 0 pageerror']};
+  const report={seamExclusiveMax:PUBLICATION_SEAM_MAX,exposureMax:2,albedoMinDb:32,rgbaMinDb:45,deltaEMeanMax:2,deltaEP95Max:6,ghostingMin:.85,drainMaxPx:2,groutMaxPxAt1024:GROUT_MAX_PX,decisions,passing:subset.rows.length,releaseAllowed:false,laptopPending:['storage on noibo pin','ASSETS_SHA repin','check_assets','real-GPU T3 + T1 under gpulock; KTX2 GET > 0; 0 pageerror']};
   await write(path.join(dest,'publication-decisions.json'),report);await write(path.join(dest,'textures_manifest.json'),subset);
   await write(path.join(dest,'storage-handoff.json'),{parent:'current noibo ASSETS_SHA (STORAGE RULE; laptop resolves exact object)',forbiddenParentChain:'15cb7bc3',onlyPaths:subset.files.map(f=>f.path).sort(),releaseAllowed:false,codePinUnchanged:true});
   await sheet(input,out,dest,decisions);
@@ -159,9 +212,10 @@ async function publish(input,out,dest){
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   const args=process.argv.slice(2),get=(k,d)=>args.includes(k)?args[args.indexOf(k)+1]:d,input=path.resolve(get('--input','/work/attach/X0eSF-in')),out=path.resolve(get('--out','/work/evidence/x0es2/build')),dest=path.resolve(get('--dest','docs/X0eS2_out')),phase=get('--phase','all');
-  assert(['all','sources','ingest','probe','publish'].includes(phase));await fs.mkdir(out,{recursive:true});
+  assert(['all','sources','ingest','rejected','probe','publish'].includes(phase));await fs.mkdir(out,{recursive:true});
   if(phase==='all'||phase==='sources'){const only=get('--only');if(only)assert(REPAIRS.some(r=>uidOf(r)===only),'Unknown --only UID');await sources(input,out,only);}
   if(phase==='all'||phase==='ingest'){const only=get('--only');if(only)assert(REPAIRS.some(r=>uidOf(r)===only),'Unknown --only UID');await ingest(out,only);}
+  if(phase==='all'||phase==='rejected')await rejected(out);
   if(phase==='all'||phase==='probe')execFileSync(process.execPath,[path.join(root,'tools/qa/gfx/ktx2_probe.mjs'),'--out',path.join(out,'ktx2'),'--evidence',path.join(out,'probe')],{stdio:'inherit'});
   if(phase==='all'||phase==='publish')if(!await publish(input,out,dest))process.exitCode=1;
 }
