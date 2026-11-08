@@ -4,6 +4,7 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { BRAND_MAP, BRAND_WATCH } from '../js/brands.js';
+import { classifySourceText } from './source_text_context.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const extra = JSON.parse(fs.readFileSync(new URL('./data/brand_denylist_extra.json', import.meta.url), 'utf8'));
@@ -179,11 +180,42 @@ export function validateAllowlist(entries) {
   return entries;
 }
 // Pure per-file scan; callers supply the same validated allowlist used by the CLI.
-export function scanBrandText(rel, text, allow = []) {
+export function scanBrandText(rel, text, allow = [], context = {}) {
   const hits = [], allowed = [], skipped = [], seen = new Set();
   const source = text.normalize('NFC');
-  let scan; try { scan = contextHits(source, brandHits); } catch (error) { throw new Error(`${rel}: ${error.message}`); }
+  const html = /\.html?$/i.test(rel);
+  const classify = () => classifySourceText({path: rel, source, publicPlaces: context.publicPlaces,
+    calibrationDevices: BRAND_WATCH.filter(name => name.length === 6 && name.endsWith('PHONE'))});
+  let classification = html ? classify() : null;
+  let scan;
+  try { scan = contextHits(source, brandHits); }
+  catch (error) {
+    if (!html || classification.errors.length) throw new Error(`${rel}: ${error.message}`);
+    // HTML prose need not be lexically valid JS. Preserve conservative raw
+    // candidates and separately scan its parsed text and inline code below.
+    scan = {hits: brandHits(source).map(h => ({...h, token: h.text, context: 'code'})), skipped: [], state: 'code'};
+  }
   if (rel === 'js/brands.js' || rel === 'js/shopsigns.js') return { hits, allowed, skipped, seen, state: scan.state };
+  classification ||= scan.hits.length ? classify() : {records: [], errors: []};
+  if (html) {
+    for (const r of classification.records.filter(r => r.syntax === 'html')) {
+      // Quote decoded text with an offset map; entities retain the enclosing
+      // source span, while JS quote escapes must not move the reported line.
+      let quoted = '"'; const offsets = [0]; let offset = 0;
+      for (const char of r.text) {
+        const escaped = JSON.stringify(char).slice(1, -1);
+        quoted += escaped; offsets.push(...Array(escaped.length).fill(offset)); offset += char.length;
+      }
+      quoted += '"';
+      const candidates = contextHits(quoted, brandHits).hits;
+      const original = source.slice(r.start, r.end);
+      for (const h of candidates) scan.hits.push({...h, index: r.start + (original === r.text ? offsets[h.index] : 0), context: 'html-text'});
+    }
+    for (const script of classification.scripts || []) {
+      const candidates = contextHits(script.text, brandHits);
+      scan.hits.push(...candidates.hits.map(h => ({...h, index: script.start + h.index})));
+    }
+  }
   const lines = source.split(/\r?\n/), starts = [0];
   for (let i = 0; i < source.length; i++) if (source[i] === '\n') starts.push(i + 1);
   const lineAt = index => { let lo = 0, hi = starts.length; while (lo + 1 < hi) { const m = (lo + hi) >> 1; if (starts[m] <= index) lo = m; else hi = m; } return lo + 1; };
@@ -193,6 +225,10 @@ export function scanBrandText(rel, text, allow = []) {
     const line = lineAt(h.index), text = lines[line - 1];
     const exemptions = allow.filter(e => e.file === rel && e.token.toLowerCase() === h.token.toLowerCase() && (!e.line_sha256 || e.line_sha256 === lineHash(text)));
     if (exemptions.length) { for (const e of exemptions) seen.add(e); allowed.push({ file: rel, line, token: h.token }); continue; }
+    // Preserve lexical candidates and exact-line exceptions. Only proven
+    // non-commercial source spans may remove a candidate; visible UI cannot.
+    const evidence = classification.errors.length ? null : classification.records.find(r => (r.nonCommercial || r.publicPlace) && h.index >= r.start && h.index + h.text.length <= r.end);
+    if (evidence) { skipped.push({file: rel, line, length: h.text.length, context: evidence.context, reason: evidence.reason, start: h.index, end: h.index + h.text.length}); continue; }
     if (!perLine.has(line)) perLine.set(line, { file: rel, line, text, matches: [] });
     const hit = perLine.get(line); if (!hit.matches.includes(h.token)) hit.matches.push(h.token);
   }
