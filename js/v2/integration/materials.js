@@ -1,6 +1,8 @@
 import {parseGfx2} from '../../gfx/flags.js';
+import {isI1V2Enabled} from './boot.js';
 
 const sessions=new WeakMap();
+const unavailableHandles=new WeakMap();
 const freeze=value=>{if(value&&typeof value==='object'){Object.values(value).forEach(freeze);Object.freeze(value);}return value;};
 
 // This is a constructor inventory, not a second material catalogue. No row is
@@ -57,33 +59,41 @@ export const I1_MATERIAL_COVERAGE=freeze([
     classes:['foyer','auditorium','seats','curtain','stage lamps/beams','backdrop','signs','player'],
     gap:'installSpecialPlaces/createNhahatScene/createKit expose no injection; local clones and animated lighting own their state',
     next:'Publish compatible material/geometry and local-lighting ownership seams before adopting the session library.'},
+  {constructor:'createKit',path:'js/interior/special/kit.js',owner:'G23 / XB3',status:'gap',
+    classes:['shared interior primitive batches','per-cell sign atlas','fade clones','light overlays'],
+    gap:'the shared Chosat/Nhahat constructor owns its materials, g23Uv/g23Opacity attributes and atlas; no injection parameter exists',
+    next:'Publish a pre-render geometry/material contract and borrowed-resource lifecycle, then forward it through both scene constructors.'},
 ]);
-
-const enabled=game=>game.v2?.getV2Enabled?.()===true||game.v2?.buildFlag===true||
-  new URLSearchParams(game.v2?.search??globalThis.location?.search??'').get('v2')==='1';
 
 /** Borrow XB9's page-session library, preserving the installed X0d profile.
  * G5 already calls XB7 through kitMaterial at construction. I1 registers no
  * patches and changes no mesh. Unsupported producers remain explicit gaps.
  * The caller owns teardown via the existing I1 AbortSignal (also account switch).
  */
-export function installI1Materials(game,{signal}={}){
+export function installI1Materials(game,{signal,warn=console.warn}={}){
   if(!game||typeof game!=='object')return Promise.reject(Error('i1_materials_input:game'));
-  if(!enabled(game))return Promise.resolve(Object.freeze({enabled:false,library:null,coverage:I1_MATERIAL_COVERAGE,dispose(){}}));
+  if(!isI1V2Enabled(game))return Promise.resolve(Object.freeze({enabled:false,library:null,coverage:I1_MATERIAL_COVERAGE,dispose(){}}));
   if(sessions.has(game))return sessions.get(game);
-  const pending=(async()=>{
+  // A failed optional install may be retried without stacking attached inert
+  // handles. Successful concurrent calls still receive exactly one promise.
+  unavailableHandles.get(game)?.dispose();
+  // Defer until the cache owns pending, including the already-aborted path.
+  const pending=Promise.resolve().then(async()=>{
     const flags=parseGfx2(game.v2?.search??globalThis.location?.search??'');
     const hp=globalThis.window?.__hp??globalThis.__hp;
     const installed=hp?.renderer===game.renderer?hp?.gfx?.profile:null;
     const profile=typeof installed==='string'?installed:installed?.id??null;
     const previous=Object.getOwnPropertyDescriptor(game,'i1Materials');
-    let library=null,disposed=false,actors=false;
+    let library=null,disposed=false,actors=false,errorMessage=null;
+    let availability=!flags.has('materials')?'materials_disabled':profile?'shared':'gfx_profile_unavailable';
     const check=()=>{if(disposed||signal?.aborted)throw Error('i1_materials_session_unavailable');};
-    const handle=Object.freeze({enabled:true,coverage:I1_MATERIAL_COVERAGE,get library(){return library;},
+    const handle=Object.freeze({enabled:true,coverage:I1_MATERIAL_COVERAGE,get library(){return library;},get availability(){return availability;},
       snapshot:()=>freeze({tier:game.tier,profile,materials:flags.has('materials'),actors,disposed,
-        availability:!flags.has('materials')?'materials_disabled':profile?'shared':'gfx_profile_unavailable',
+        availability,error:errorMessage,
         ownedRows:[],ownedLeases:0,warmedByI1:false,coverage:I1_MATERIAL_COVERAGE}),dispose});
     function dispose(){
+      if(sessions.get(game)===pending)sessions.delete(game);
+      if(unavailableHandles.get(game)===handle)unavailableHandles.delete(game);
       if(disposed)return;disposed=true;signal?.removeEventListener('abort',dispose);
       // No usable XB3 injection is published yet, so I1 acquires no rows and
       // creates no materials/warm-up roots. In particular, never release the
@@ -103,8 +113,18 @@ export function installI1Materials(game,{signal}={}){
         const {sharedMaterialLibrary}=await import(new URL('../../gfx/materials/shared.js',import.meta.url).href);check();
         const shared=await sharedMaterialLibrary({renderer:game.renderer,profile});check();library=shared;
       }
-      game.i1Materials=handle;return handle;
-    }catch(error){dispose();throw error;}
-  })();
+    }catch(error){
+      if(sessions.get(game)===pending)sessions.delete(game);
+      if(disposed||signal?.aborted||/^i1_(?:materials_)?session_unavailable\b/.test(error?.message??'')){
+        dispose();throw /^i1_(?:materials_)?session_unavailable\b/.test(error?.message??'')?error:Error('i1_materials_session_unavailable');
+      }
+      // Optional graphics must not prevent jobs/NPCs/world/special places from
+      // starting. No I1 consumer reads or releases this shared pool reference.
+      library=null;actors=false;availability='unavailable';errorMessage=String(error?.message??error);
+      unavailableHandles.set(game,handle);
+      try{warn('[v2] materials unavailable',error);}catch{/* diagnostics cannot abort boot */}
+    }
+    check();game.i1Materials=handle;return handle;
+  });
   sessions.set(game,pending);return pending;
 }

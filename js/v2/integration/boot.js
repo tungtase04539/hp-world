@@ -12,13 +12,18 @@ import {openPhone,notify as notifyPhone} from '../../phone/registry.js';
 
 const sessions=new WeakMap();
 const noop=()=>{};
-const flag=game=>game.v2?.getV2Enabled?.()===true||game.v2?.buildFlag===true||new URLSearchParams(game.v2?.search??globalThis.location?.search??'').get('v2')==='1';
+// Shared with the optional material installer. A function declaration keeps
+// the additive boot/materials ESM cycle safe; neither calls it during import.
+export function isI1V2Enabled(game){
+  return game.v2?.getV2Enabled?.()===true||game.v2?.buildFlag===true||
+    new URLSearchParams(game.v2?.search??globalThis.location?.search??'').get('v2')==='1';
+}
 
 /** Real enabled composition. The returned promise settles after ports/producers
  * are installed; dot3q alone owns startFirstHour and its interactive dialog. */
 export function startI1Client(game,deps={}){
   if(!game||typeof game!=='object')return Promise.reject(Error('i1_input_missing:gameCtx'));
-  if(!flag(game))return Promise.resolve(Object.freeze({enabled:false,dispose:noop}));
+  if(!isI1V2Enabled(game))return Promise.resolve(Object.freeze({enabled:false,dispose:noop}));
   if(sessions.has(game))return sessions.get(game);
   const startup=(async()=>{
     const controller=new AbortController(),releases=[],events=deps.eventTarget??globalThis.window;
@@ -67,7 +72,14 @@ export function startI1Client(game,deps={}){
       }}).catch(noop);
       const prepared=await content.preflight();check();
       const jobTables=await prepareI1JobTables(prepared.tables,content,prepared.soContent);check();
-      releases.push((await installI1Materials(game,{signal:controller.signal})).dispose);check();
+      try{
+        releases.push((await installI1Materials(game,{signal:controller.signal,warn:deps.warn})).dispose);
+      }catch(error){
+        check();
+        if(/^i1_(?:materials_)?session_unavailable\b/.test(error?.message??''))throw error;
+        try{(deps.warn??console.warn)('[v2] materials unavailable',error);}catch{/* optional diagnostics */}
+      }
+      check();
       const now=deps.now??createWorldClock(game);
       ports=createI1ClientPorts(game,{...deps.ports,fetch:deps.fetch,signal:controller.signal});check();
       if(!online){solo=await createI1Solo({game,registry,tables:prepared.tables,now,storage:deps.storage,eventTarget:events,current:()=>!disposed&&sameIdentity()});check();npcOptions.store=solo.store;}

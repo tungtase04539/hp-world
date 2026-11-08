@@ -29,8 +29,10 @@ test('I1h preserves GFX2 switches and accounts for every enabled constructor and
     assert.deepEqual(rows.map(r=>r.constructor).sort(),[
       'createPortProps','createStevedoreProps','createCraneProps','createPilotProps','createWelderProps',
       'createShipTruck','createTruckProps','createGateProps','installTransportVehicles',
-      'startWorldMeshes','createTransitMeshes','createChosatScene','createNhahatScene',
+      'startWorldMeshes','createTransitMeshes','createChosatScene','createNhahatScene','createKit',
     ].sort());
+    assert.equal(rows.filter(row=>row.status==='gap').length,12);
+    assert.equal(rows.filter(row=>row.status==='existing-actor-route').length,2);
     for(const row of rows){
       assert.ok(row.path&&row.owner&&row.next,JSON.stringify(row));
       assert.ok(row.gap||row.material,JSON.stringify(row));
@@ -70,8 +72,10 @@ test('I1h borrows the actual XB9 session library, respects the installed profile
     assert.deepEqual(h.snapshot().ownedRows,[],'all XB3 constructor seams are currently unsupported');
     const conflict=game('?v2=1&gfx2=materials',3);
     globalThis.__hp={renderer:conflict.renderer,gfx:{profile:{id:'T3'}}};
-    await assert.rejects(installI1Materials(conflict),/profile.*T1/i);
-    assert.equal(conflict.i1Materials,undefined);assert.equal(other.i1Materials,second);
+    const warnings=[],inert=await installI1Materials(conflict,{warn:(...args)=>warnings.push(args)});
+    assert.equal(inert.library,null);assert.equal(inert.availability,'unavailable');
+    assert.match(inert.snapshot().error,/profile.*T1/i);assert.equal(warnings.length,1);
+    assert.equal(conflict.i1Materials,inert);assert.equal(other.i1Materials,second);inert.dispose();
     controller.abort();assert.equal(g.i1Materials,undefined);assert.equal(h.library,null);
     assert.notEqual(library.place('wall_plaster_white_c').layer,null,'I1 must not release the XB9/other consumer lease');
     second.dispose();assert.equal(other.i1Materials,undefined);assert.deepEqual(library.stats(),before);
