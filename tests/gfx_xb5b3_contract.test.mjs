@@ -24,6 +24,18 @@ const rows=s=>[...s.items,...s.seats].filter(r=>[4,5].includes(r.pass));
 const plan=s=>finishDressingPlan(s,'T3');
 const groupRows=s=>{const m=new Map();for(const r of rows(s)){if(!m.has(r.groupId))m.set(r.groupId,[]);m.get(r.groupId).push(r);}return m;};
 function shuffled(a){const r=rng('fixture','visit',5),out=[...a];for(let i=out.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[out[i],out[j]]=[out[j],out[i]];}return out;}
+function worldFilteredTrees(){
+  // The net loader stubs world.js. Execute its real OSM loop with an accepting
+  // collision gate instead of importing that stub or copying the pure filter.
+  const source=fs.readFileSync(new URL('js/world.js',root),'utf8');
+  const loop=source.match(/for \(const \[tx, tz\] of TREES\) \{\n[\s\S]*?\n    \}/)?.[0];
+  assert.ok(loop,'find the actual OSM tree loop');
+  const landH=Number(source.match(/^const LAND_H = ([\d.]+);$/m)?.[1]);assert.ok(Number.isFinite(landH));
+  const accepted=[];
+  Function('TREES','groundHeightNoDeck','riverFactor','lmPts','LAND_H','freeSpot','streetTree',loop)(
+   TREES,groundHeightNoDeck,riverFactor,Object.values(LM),landH,()=>true,(x,z)=>accepted.push([x,z]));
+  return accepted;
+}
 const worker=(cells,opts)=>new Promise((resolve,reject)=>{const w=new Worker(new URL(import.meta.url),{workerData:{cells,opts}});w.once('message',resolve);w.once('error',reject);w.once('exit',c=>{if(c)reject(Error('worker exit '+c));});});
 if(!isMainThread){const s=run(world(workerData.opts),bs=>shuffled(bs).filter(b=>workerData.cells.includes(b.cell)));parentPort.postMessage({proposals:collectProposals(s),diagnostics:collectDiagnostics(s)});}
 else {
@@ -222,7 +234,7 @@ else {
   for(const file of ['kerb','seating','stalls']){const src=fs.readFileSync(new URL(`js/gfx/street/${file}.js`,root),'utf8');assert.doesNotMatch(src,/Math\.random|Date\.now|window\.|document\.|from ['"][^'"]*(?:renderer|traffic|actors|facade|parked|clutter)\.js/);}
  });
  test('XB5b3BFU real OSM tree positions become optional sorted frozen anchors without collision inference',()=>{
-  const cases=inputIdentityCases(),expected=[...new Set(TREES.map(([x,z])=>'tree:'+x+':'+z))].sort();
+  const cases=inputIdentityCases(),expected=[...new Set(worldFilteredTrees().map(([x,z])=>'tree:'+x+':'+z))].sort();
   const adaptedSL=world({count:0,sides:cases.sl.sides,SL:{sides:cases.sl.sides}});
   for(const input of [cases.road,cases.sl,adaptedSL]){
    assert.ok(Array.isArray(input.treeAnchors),'world/SL adapter must expose real tree facts');
@@ -313,15 +325,7 @@ else {
   }
  });
  test('XB5b3BFUFU every default anchor passes the actual world OSM pure filter and is marked candidate',()=>{
-  // The net loader stubs world.js. Execute its real OSM loop with an accepting
-  // collision gate instead of importing that stub or copying the pure filter.
-  const source=fs.readFileSync(new URL('js/world.js',root),'utf8');
-  const loop=source.match(/for \(const \[tx, tz\] of TREES\) \{\n[\s\S]*?\n    \}/)?.[0];
-  assert.ok(loop,'find the actual OSM tree loop');
-  const landH=Number(source.match(/^const LAND_H = ([\d.]+);$/m)?.[1]);assert.ok(Number.isFinite(landH));
-  const accepted=[],before=JSON.stringify(TREES);
-  Function('TREES','groundHeightNoDeck','riverFactor','lmPts','LAND_H','freeSpot','streetTree',loop)(
-   TREES,groundHeightNoDeck,riverFactor,Object.values(LM),landH,()=>true,(x,z)=>accepted.push([x,z]));
+  const before=JSON.stringify(TREES),accepted=worldFilteredTrees();
   const expected=[...new Set(accepted.map(([x,z])=>'tree:'+x+':'+z))].sort();
   assert.ok(expected.length>0&&expected.length<TREES.length,'exercise both accepted and rejected real trees');
   const cases=inputIdentityCases();
