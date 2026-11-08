@@ -1,0 +1,42 @@
+# XB5b3 — producer kerb và quán
+
+Hai export `kerbPass={id:4,name:'kerb',run(state)}` và `seatingPass={id:5,name:'seating',run(state)}` nhận state của XB5b1. Chạy theo thứ tự trên state T3 đầy đủ, sau facade nếu facade đã có; gọi `finishDressingPlan(state, profile)` một lần sau các pass. Không nối registry, renderer, flag, legacy mesh/collider hay NPC trong gói này.
+
+```js
+const state = createDressingState(input);
+kerbPass.run(state);
+seatingPass.run(state);
+const plan = finishDressingPlan(state, 'T1');
+```
+
+Mỗi lần đổi `input.hour`, tạo state mới. Các seed hình học, repeats, extra và bin độc lập với seed hiện diện theo giờ. Không tái chạy pass trên state đã có reservation. `seq` chỉ do finish gán cho descriptor mới. Pass 1/2 giữ nguyên dữ liệu/seq trước finish.
+
+## Descriptor và quyền sở hữu
+
+Mỗi mảnh có `id`, `groupId`, `parentGroupId`, `pass`, `kind`, `item`, `side`, `bayId`, `pose`, `scale`, `count:1`, `bucket`, `groundUse`, `shopType`, `hourCurve`, `body`, `geometryBody`, `partTransforms`. Pose dùng mét/radian. Tọa độ y lấy từ `input.groundY`; không cộng cao độ hè cố định.
+
+`geometryBody` là bounds local của hình học riêng. `body` của mảnh đầu mỗi pha là envelope world đầy đủ của nhóm, gồm cả vùng trống nằm giữa các mảnh và footprint nguồn. `canopyBounds` tương tự bao hết tán. `reservePlacement` kiểm cửa không-shop, pano, làn đi bộ, nhà, đường và occupancy T3. Helper kiểm thêm mép vỉa hè, khoảng trống R/H/W, ô `ok/occ`, cột thật (kể cả hai chân cột đôi) và vật cản cao ở cả tán. Envelope AABB của ABI là bảo thủ: có thể loại thêm nhóm trên phố chéo; không nới walkway để đạt mật độ.
+
+`partTransforms` liệt kê `{index,position,scale,pitch,yaw,roll}` tương ứng từng part nguồn. Rotation XYZ của source đổi độ sang radian đúng một lần. Tán được nâng đến đáy 2,6 m và trụ kéo dài trong khi chân giữ ở mặt đất. Consumer phải dùng transform này **thay** transform part nguồn, không áp thêm góc nguồn hay một lượt canopy lift nữa. Đây là mô tả dữ liệu cho owner renderer; chưa có consumer runtime trong gói.
+
+Pass 4 sở hữu mọi umbrella, kể cả extra của `tra_da`. `stall_table_umb` có hai descriptor cùng item/group: body chỉ `partIndices` 0–6, umbrella chỉ 7–8. Phải dựng đúng chỉ mục, không dựng hai lần toàn item. Mỗi descriptor tính một instance cho bucket thật; cap nhóm vẫn nguyên tử. Quán có umbrella sẽ biến mất cả nhóm nếu một mảnh bị loại hoặc cap quán bằng 0.
+
+Pass 5 xuất các mảnh quán ở `seats`, không phải chỉ những vật ngồi được. `layout`, `partIndex`, `repeatIndex`, `rowIndex`, `sourceYaw` cho phép truy nguyên JSON. `tea_kit.supportId/supportTop` trỏ bàn và y bằng đỉnh bàn 0,45 m. Quán nhậu buổi tối trên R/T lặp về hướng kerb và chừa khoảng ngang 0,8 m mỗi 10 m; café hai hàng khi hè ≥3,5 m, với pitch theo footprint nguồn. Café nhìn phố; WATERFRONT nhìn theo normal bên hè ra nước. Góc ±90° của source vẫn lưu trong `sourceYaw`; hướng nhìn của café áp quy tắc văn bản nguồn.
+
+Ghế/đôn/băng có `seatSlots[] = {id,parentId,groupId,pose}`; số slot bằng `people_slots × repeats × rows`. Slot không phải reservation riêng, không cộng đôi cap và không tạo/di chuyển NPC. Closed curve chỉ `stools_stack` xác suất 0,5 hoặc không có quán.
+
+## Facts và thống kê
+
+Carts dùng chosen shop spill hoặc corner thật (hai segment khác road giao endpoint trong 0,25 m, không thẳng hàng). Park gate đọc `side.parkGate` là object hoặc array có tọa độ x/z; không coi boolean/mật độ là cổng. Lọc khoảng cách ≥40 m trên canonical candidates trước occupancy. PARK_EDGE chỉ thử kerb: thân cart không vừa dải 0,7 m trên P/S/T thì loại. Bin 120 L xoay 90° nằm gọn trong dải kerb, bước nguồn 60–90 m. Bollard office/bank/lobby bước 1,5 m.
+
+`stats.kerb.market[]` báo từng side: `freeMetres`, `targetMetres`, `attemptedMetres`, `admissibleMetres`, `acceptedMetres`, `rejectedMetres`, `shortfallMetres`. Free là hợp ô canonical `ok && !occ`; target = 50%. Attempted/accepted là hợp chiều dài bàn sạp 1,8 m, không phải số slot nhân pitch. Admissible loại lỗi hình học, còn occupancy competition nằm trong rejected. Số này mang `planningProfile:'T3'`, trước trim cuối; không phải số mảnh nhìn thấy ở mọi profile. Morning 05≤h<11 ưu tiên target; ngoài khoảng này dùng curve `morning_market`. Pitch market 2,5–3,5 m; umbrella chỉ chọn loại vừa khoảng cách hai hàng xóm canonical.
+
+`stats.dressingRejections` giữ lý do bổ sung ở helper; `plan.rejections` giữ lý do ABI. `stats.seating` báo groups/seatSlots cùng `treeAnchorsUnavailable:true`. Input/1 không xuất tọa độ cây: chỉ hỗ trợ tea ở tọa độ pole thật hoặc corner xác nhận, xác suất class.quan × 0,15 và curve trà. Thiếu tree anchor là phần chưa hoàn thành, không suy ra từ callback hay tạo field input mới.
+
+## Worker và lifecycle
+
+`stalls.js` là module private của hai producer; không import sibling chưa merge. Worker giữ canonical input/choices đầy đủ, lọc `state.bays` theo cell được giao. Slot bên phố thuộc bay canonical gần nhất; side không có facade vẫn được dùng tọa độ pole/corner thật cho trà, không tạo bay. Proposal của side trống có thể được các worker lặp lại và phải dedupe theo ID trước merge; lựa chọn hàng xóm/carts không đọc vị trí của worker trước.
+
+Private `collectProposals(state)` trả tất cả proposal geometry-valid, gồm cả loser occupancy. Merge lại bằng ABI `reservePlacement` trên một state T3 chung; không merge các plan đã trim. `collectDiagnostics/mergeDiagnostics` gộp hợp đồng đo mét và lỗi theo stable group ID rồi tính lại occupancy. Finish mới sort ID và gán seq. Test shard 1/2/4 kiểm SHA256 của toàn bộ plan cho phố trà qua biên cell và chợ sáng, không chỉ hash vị trí.
+
+Cache geometry là Map giới hạn bởi item/part indices; cache nhóm và ledger dùng WeakMap theo state. Không timer, listener, GPU buffer, texture, canvas, material lease hoặc worker do producer tự tạo. Bỏ state/plan là kết thúc đời dữ liệu. Draw-call, submitted triangles, chương trình và GPU Gate B thuộc owner render/composition, chưa được chứng nhận bởi producer thuần.
