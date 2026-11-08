@@ -56,6 +56,8 @@ Hàng có `renderRole:'blank-sign'`, `item:'sign_band'`, `bucket:'signs'`, `wall
 
 Chọn bảo thủ chỉ làm band trống ở tỷ lệ 0,05. Ghi chú nguồn còn nhắc banner “CHO THUÊ” 10 %, nhưng không có join/representation có cấu trúc cho vacant. Không phát sinh banner hay chữ từ ghi chú; câu hỏi về banner riêng, palette và mức phai cụ thể được ghi ở `docs/XB5b2_REPORT.md`.
 
+Câu hỏi mở cho owner (XB5b2BFUFU): có duyệt banner “CHO THUÊ” riêng ở tỷ lệ 10 % không, và mức phai của band vacant phải được biểu diễn bằng palette/substrate/age nào? Cả hai quyết định còn chờ owner; chưa triển khai banner 10 % hoặc mức phai mới.
+
 ## Payload neo được pass 3 đọc
 
 Các payload dưới đây dùng trường opaque `upperAnchors` hiện có của XB5b1; không đòi export hoặc hàm mới từ job chạy song song. Neo trên frontage có `bayId` hoặc được nối với bay gần nhất trong nửa bề rộng bay +0,1 m. Neo trên bay được ưu tiên; ID trùng được dedupe. Pose là world-space, không tự đoán tầng hoặc mái.
