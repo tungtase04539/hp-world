@@ -19,60 +19,7 @@
     "after": "server thumbnail inside frame assets/v2/d6/frames/tem.svg",
     "subjectField": "mission.place → landmark id → assets/v2/d6/vista/<id>(.tile).svg"
   },
-  "iconGaps": [
-    {
-      "soId": "so.rare.r07_quan_co_sut",
-      "fallbackIcon": "rare-dong-xu-co"
-    },
-    {
-      "soId": "so.rare.r11_phao_luoi_go",
-      "fallbackIcon": "rare-phao-cuu-sinh"
-    },
-    {
-      "soId": "so.rare.r12_bua_dong_thuyen",
-      "fallbackIcon": "rare-mo-hinh-tau"
-    },
-    {
-      "soId": "so.rare.r13_the_cong_cang_cu",
-      "fallbackIcon": "rare-ve-tau-cu"
-    },
-    {
-      "soId": "so.rare.r14_moc_cau_mo_hinh",
-      "fallbackIcon": "rare-mo-neo"
-    },
-    {
-      "soId": "so.rare.r15_kinh_han_cu",
-      "fallbackIcon": "rare-ong-nhom"
-    },
-    {
-      "soId": "so.rare.r16_cap_long_com_ca",
-      "fallbackIcon": "rare-am-tra-co"
-    },
-    {
-      "soId": "so.rare.r18_khung_dieu_tre",
-      "fallbackIcon": "kite-canh-cop"
-    },
-    {
-      "soId": "so.rare.r19_dui_trong_le",
-      "fallbackIcon": "rare-tu-va"
-    },
-    {
-      "soId": "so.rare.r22_mam_go_ban_xoi",
-      "fallbackIcon": "dish-xoi"
-    },
-    {
-      "soId": "so.rare.r23_long_chim_tre",
-      "fallbackIcon": "rare-den-long"
-    },
-    {
-      "soId": "so.rare.r28_bien_go_quan_cu",
-      "fallbackIcon": "rare-buu-thiep"
-    },
-    {
-      "soId": "so.rare.r30_ngoi_mai_cu",
-      "fallbackIcon": "rare-binh-gom"
-    }
-  ],
+  "iconGaps": [],
   "rows": [
     {
       "soId": "so.landmarks.passport_station",
@@ -3481,10 +3428,9 @@
         "plateId": "do_hiem",
         "tile": "assets/v2/d6/plates/do_hiem.tile.svg",
         "plateFile": "assets/v2/d6/plates/do_hiem.svg",
-        "icon": "rare-dong-xu-co",
-        "iconMatch": "gap"
-      },
-      "fallbackIcon": "rare-dong-xu-co"
+        "icon": "rare-quan-co-sut",
+        "iconMatch": "exact"
+      }
     },
     {
       "soId": "so.rare.r08_anh_cuoi_den_trang",
@@ -3530,10 +3476,9 @@
         "plateId": "do_hiem",
         "tile": "assets/v2/d6/plates/do_hiem.tile.svg",
         "plateFile": "assets/v2/d6/plates/do_hiem.svg",
-        "icon": "rare-phao-cuu-sinh",
-        "iconMatch": "gap"
-      },
-      "fallbackIcon": "rare-phao-cuu-sinh"
+        "icon": "rare-phao-luoi-go",
+        "iconMatch": "exact"
+      }
     },
     {
       "soId": "so.rare.r12_bua_dong_thuyen",
@@ -3543,10 +3488,9 @@
         "plateId": "do_hiem",
         "tile": "assets/v2/d6/plates/do_hiem.tile.svg",
         "plateFile": "assets/v2/d6/plates/do_hiem.svg",
-        "icon": "rare-mo-hinh-tau",
-        "iconMatch": "gap"
-      },
-      "fallbackIcon": "rare-mo-hinh-tau"
+        "icon": "rare-bua-dong-thuyen",
+        "iconMatch": "exact"
+      }
     },
     {
       "soId": "so.rare.r13_the_cong_cang_cu",
@@ -3556,10 +3500,9 @@
         "plateId": "do_hiem",
         "tile": "assets/v2/d6/plates/do_hiem.tile.svg",
         "plateFile": "assets/v2/d6/plates/do_hiem.svg",
-        "icon": "rare-ve-tau-cu",
-        "iconMatch": "gap"
-      },
-      "fallbackIcon": "rare-ve-tau-cu"
+        "icon": "rare-the-cong-cang-cu",
+        "iconMatch": "exact"
+      }
     },
     {
       "soId": "so.rare.r14_moc_cau_mo_hinh",
@@ -3569,10 +3512,9 @@
         "plateId": "do_hiem",
         "tile": "assets/v2/d6/plates/do_hiem.tile.svg",
         "plateFile": "assets/v2/d6/plates/do_hiem.svg",
-        "icon": "rare-mo-neo",
-        "iconMatch": "gap"
-      },
-      "fallbackIcon": "rare-mo-neo"
+        "icon": "rare-moc-cau-mo-hinh",
+        "iconMatch": "exact"
+      }
     },
     {
       "soId": "so.rare.r15_kinh_han_cu",
@@ -3582,10 +3524,9 @@
         "plateId": "do_hiem",
         "tile": "assets/v2/d6/plates/do_hiem.tile.svg",
         "plateFile": "assets/v2/d6/plates/do_hiem.svg",
-        "icon": "rare-ong-nhom",
-        "iconMatch": "gap"
-      },
-      "fallbackIcon": "rare-ong-nhom"
+        "icon": "rare-kinh-han-cu",
+        "iconMatch": "exact"
+      }
     },
     {
       "soId": "so.rare.r16_cap_long_com_ca",
@@ -3595,10 +3536,9 @@
         "plateId": "do_hiem",
         "tile": "assets/v2/d6/plates/do_hiem.tile.svg",
         "plateFile": "assets/v2/d6/plates/do_hiem.svg",
-        "icon": "rare-am-tra-co",
-        "iconMatch": "gap"
-      },
-      "fallbackIcon": "rare-am-tra-co"
+        "icon": "rare-cap-long-com-ca",
+        "iconMatch": "exact"
+      }
     },
     {
       "soId": "so.rare.r17_den_bao_cau_cang",
@@ -3620,10 +3560,9 @@
         "plateId": "do_hiem",
         "tile": "assets/v2/d6/plates/do_hiem.tile.svg",
         "plateFile": "assets/v2/d6/plates/do_hiem.svg",
-        "icon": "kite-canh-cop",
-        "iconMatch": "gap"
-      },
-      "fallbackIcon": "kite-canh-cop"
+        "icon": "rare-khung-dieu-tre",
+        "iconMatch": "exact"
+      }
     },
     {
       "soId": "so.rare.r19_dui_trong_le",
@@ -3633,10 +3572,9 @@
         "plateId": "do_hiem",
         "tile": "assets/v2/d6/plates/do_hiem.tile.svg",
         "plateFile": "assets/v2/d6/plates/do_hiem.svg",
-        "icon": "rare-tu-va",
-        "iconMatch": "gap"
-      },
-      "fallbackIcon": "rare-tu-va"
+        "icon": "rare-dui-trong-le",
+        "iconMatch": "exact"
+      }
     },
     {
       "soId": "so.rare.r20_qua_cau_long_ga",
@@ -3670,10 +3608,9 @@
         "plateId": "do_hiem",
         "tile": "assets/v2/d6/plates/do_hiem.tile.svg",
         "plateFile": "assets/v2/d6/plates/do_hiem.svg",
-        "icon": "dish-xoi",
-        "iconMatch": "gap"
-      },
-      "fallbackIcon": "dish-xoi"
+        "icon": "rare-mam-go-ban-xoi",
+        "iconMatch": "exact"
+      }
     },
     {
       "soId": "so.rare.r23_long_chim_tre",
@@ -3683,10 +3620,9 @@
         "plateId": "do_hiem",
         "tile": "assets/v2/d6/plates/do_hiem.tile.svg",
         "plateFile": "assets/v2/d6/plates/do_hiem.svg",
-        "icon": "rare-den-long",
-        "iconMatch": "gap"
-      },
-      "fallbackIcon": "rare-den-long"
+        "icon": "rare-long-chim-tre",
+        "iconMatch": "exact"
+      }
     },
     {
       "soId": "so.rare.r24_dia_than_cu",
@@ -3744,10 +3680,9 @@
         "plateId": "do_hiem",
         "tile": "assets/v2/d6/plates/do_hiem.tile.svg",
         "plateFile": "assets/v2/d6/plates/do_hiem.svg",
-        "icon": "rare-buu-thiep",
-        "iconMatch": "gap"
-      },
-      "fallbackIcon": "rare-buu-thiep"
+        "icon": "rare-bien-go-quan-cu",
+        "iconMatch": "exact"
+      }
     },
     {
       "soId": "so.rare.r29_noi_dat_bep_phuong",
@@ -3769,10 +3704,9 @@
         "plateId": "do_hiem",
         "tile": "assets/v2/d6/plates/do_hiem.tile.svg",
         "plateFile": "assets/v2/d6/plates/do_hiem.svg",
-        "icon": "rare-binh-gom",
-        "iconMatch": "gap"
-      },
-      "fallbackIcon": "rare-binh-gom"
+        "icon": "rare-ngoi-mai-cu",
+        "iconMatch": "exact"
+      }
     },
     {
       "soId": "so.landmarks.lm_binhbridge",
@@ -7450,6 +7384,6 @@
       "content/v2/so/dieu.json": "40740dcdd2cdd2660caa7726b17f879c3fc600c50c6ce033d69a4c65a5107e77",
       "content/v2/so/do_hiem.json": "bdd16f7c8e807cc6f1047ae49204e156781a5c7c704404e3925d0ac216f271b3"
     },
-    "note": "Read-only supplied self-made art.13 rare drawings still owed by Design; estimates are proposals."
+    "note": "Read-only supplied self-made art. ICN1 closes all 13 rare drawings (Claude Design, owner approved 2026-11-08); estimates are proposals."
   }
 }
