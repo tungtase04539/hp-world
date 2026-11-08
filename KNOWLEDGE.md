@@ -2366,6 +2366,13 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     ctx.route/routeWebSocket; một tầng redo, F/FU ⇒ GPU_SMOKE_ESCALATE; không gộp ⇒ giữ cho điều phối; tag mới kiểm deps.json.
     Luật: cổng tự động nào cũng phải (a) so với base trước khi đổ lỗi, (b) có test "dữ liệu thật đang có" (đặc tả QA2/I1c, ci/state.json),
     (c) không tự xếp việc tốn tiền mà người điều phối vốn cũng sẽ xếp.
+
+72. **Đổi tên nhánh tích hợp (tonghop → noibo) làm hỏng ngầm luật dọn rác và đường thay daemon** (08/11): `cleanup_work.sh` R1 chỉ xoá
+    worktree "đã gộp vào tonghop" ⇒ 96 worktree đã gộp vào noibo nằm lại, ổ C còn 17 GB (ngưỡng chặn tác tử 15 GB), đĩa 145 % làm mọi lệnh
+    chậm > 2 phút. Sửa: R1 nhận `noibo || tonghop` ⇒ dọn xong còn 66 GB. Cùng ngày, sổ thay daemon do OPS2 sinh ra có hai bẫy mà soát chéo bắt
+    được: `Stop-ByScript('hostq.sh')` khớp cả tiến trình con đang chạy việc (mất .rc ⇒ việc .running không bao giờ được thu) — chỉ dừng gốc
+    (PID có cha không khớp mẫu); `Start-Bounded` bọc 24 h timeout + bỏ MAX_JOBS=8 ⇒ daemon chết sau một ngày, làn laptop còn nửa. Luật: đổi tên
+    nhánh/thư mục ⇒ `grep -rn <tên cũ>` toàn phaseD + tools; thay daemon = dừng gốc, mv (bash đọc dần tệp), khởi động lại y lệnh cũ.
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
 100 s) từ VPS1; systemd `hp-boxq` BUDGET_MB 57344 / CPU_MAX 48 (~9 hộp). Laptop: `phaseD/box/vpssync2.sh` (hàng `queue-vps2/`, dòng nhật ký `(vps2)`),
