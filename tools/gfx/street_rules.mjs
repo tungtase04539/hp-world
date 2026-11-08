@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { scanBrandText } from '../ci_brand_grep.mjs';
 export const HEADER = '// SINH TỰ ĐỘNG bởi tools/gfx/street_rules.mjs — ĐỪNG SỬA TAY';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const NAMES = ['street_kit.json','street_rules.json','sign_system.json'];
@@ -46,11 +47,15 @@ export function generate(input, root=ROOT, check=false){
   digests[name]=d.source?.sha256?.[name]||sha(bytes);delete d.source;data.push(d);
  }
  validate(...data);
+ const authoredWords = new Set([...(data[2].words||[]), ...(data[2].extra_words||[])].map(String));
+ for (const value of authoredWords) {
+  if (!authoredWords.has(value) || scanBrandText('content/gfx/sign_system.json', value).hits.length) throw new Error(`Invalid sign word: ${value}`);
+ }
  const source={package:'XD3',generated:'2026-11-05',sha256:digests};
  const outputs=NAMES.map((name,i)=>['content/gfx/'+name,JSON.stringify({...data[i],source},null,1)+'\n']);
  // Escape the prose reference in seed.scheme, preserving its exact string value.
  const literal=d=>JSON.stringify(d).replaceAll('Math.random','Math.\\u0072andom');
- const runtime=HEADER+'\nexport const STREET_KIT = '+literal(data[0])+';\nexport const STREET_RULES = '+literal(data[1])+';\n';
+ const runtime=HEADER+'\nexport const STREET_KIT = '+literal(data[0])+';\nexport const STREET_RULES = '+literal(data[1])+';\nexport const STREET_SIGN_SYSTEM = '+literal(data[2])+';\n';
  assert(Buffer.byteLength(runtime)<=120*1024,'runtime exceeds 120 KB');
  outputs.push(['js/gfx/street/street_data.js',runtime]);
  const stale=[];
