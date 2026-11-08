@@ -99,6 +99,20 @@ function accessories(b,lod,source){
  }
  return K.parts.length?K.build():null;
 }
+function bodyBounds(source,type,lod,lean){
+ const bounds=new THREE.Box3(),p=source.attributes.position,k=source.attributes.aKit,point=new THREE.Vector3(),rotation=new THREE.Matrix4().makeRotationZ(lean);
+ const stockMirrors=lod===0&&['scooter','underbone','manual_sport'].includes(type);
+ for(const i of source.index.array){
+  if(k.getX(i)===CH.HELM)continue;
+  point.fromBufferAttribute(p,i);
+  // Kit handlebar mirrors have fixed .4/.35/2.08 roughness+metal tags,
+  // above the grips in this source-space box; keep the .5/.7 bar/grips.
+  const x=Math.abs(point.x),rm=k.getW(i);
+  if(stockMirrors&&k.getX(i)===CH.FIX&&(rm<.45||rm>2)&&point.y>1.065&&point.z>.36&&point.z<.5&&x>.15&&x<.33)continue;
+  bounds.expandByPoint(point.applyMatrix4(rotation));
+ }
+ return bounds;
+}
 function realized(b,lod,cache,measurements){
  if(!Number.isInteger(b.paintToken)||b.paintToken<0||b.paintToken>=0x100000000||!Number.isInteger(b.seed)||b.seed<0||b.seed>255)throw Error('Invalid parked paint token/seed '+b.id);
  const paintHex=BIKE_PAINT[b.paintToken%BIKE_PAINT.length];
@@ -108,11 +122,20 @@ function realized(b,lod,cache,measurements){
  if(b.opt!==undefined&&b.opt!==expected)throw Error('Incompatible parked options '+b.id);
  const key=b.type+':'+lod;let source=cache.get(key);
  if(!source){source=clean(variant(b.type,lod));cache.set(key,source);}
+ const body=bodyBounds(source,b.type,lod,b.lean??0);
+ const fitKey=b.type+':fit';let fit=cache.get(fitKey);
+ if(fit===undefined){
+  const nearKey=b.type+':0';let near=cache.get(nearKey);
+  if(!near){near=clean(variant(b.type,0));cache.set(nearKey,near);}
+  const size=(lod===0?body:bodyBounds(near,b.type,0,b.lean??0)).getSize(new THREE.Vector3());
+  fit=Math.min(1,(PARKED_ENVELOPE.width-.02)/size.x,(PARKED_ENVELOPE.height-.02)/size.y,(PARKED_ENVELOPE.depth-.02)/size.z);
+  cache.set(fitKey,fit);
+ }
  const parts=[source.clone()],extra=accessories(b,lod,source);if(extra)parts.push(extra);
  const g=parts.length===1?parts[0]:mergeGeometries(parts,false);if(parts.length>1)parts.forEach(p=>p.dispose());
- g.rotateZ(b.lean??0);g.computeBoundingBox();const bb=g.boundingBox,size=new THREE.Vector3();bb.getSize(size);
- const fit=Math.min(1,(PARKED_ENVELOPE.width-.02)/size.x,(PARKED_ENVELOPE.height-.02)/size.y,(PARKED_ENVELOPE.depth-.02)/size.z);
- g.translate(-(bb.min.x+bb.max.x)/2,-bb.min.y,-(bb.min.z+bb.max.z)/2);g.scale(fit,fit,fit);
+ g.rotateZ(b.lean??0);g.computeBoundingBox();const size=g.boundingBox.getSize(new THREE.Vector3());
+ // Anchor the fitted body in the envelope; mirrors/helmets retain their extent.
+ g.translate(-(body.min.x+body.max.x)/2,-body.min.y,-(body.min.z+body.max.z)/2);g.scale(fit,fit,fit);
  measurements[key]??={sourceTriangles:tris(source),sourceBounds:size.toArray(),fitScale:[fit,fit,fit],adapter:ADAPTERS[b.type]};
  const k=g.attributes.aKit,c=g.attributes.color,paint=new THREE.Color(paintHex),opt=new Float32Array(k.count);
  for(let i=0;i<k.count;i++){
@@ -260,12 +283,12 @@ export function buildParkedRows(plan,options={}){
   for(const m of meshes.splice(0)){m.removeFromParent();m.geometry.dispose();}batches.length=0;
   own.material?.dispose();own.material=null;own.target?.dispose();own.target=null;own.targetBytes=0;
   for(const g of own.temporary)g.dispose();own.temporary.clear();
-  for(const g of cache.values())g.dispose();cache.clear();last=null;
+  for(const g of cache.values())if(g.isBufferGeometry)g.dispose();cache.clear();last=null;
  }
  function resources(){
   const gpuGeometry=meshes.reduce((n,m)=>n+bytes(m.geometry),0),rangeBytes=batches.reduce((n,b)=>n+b.ranges.reduce((s,r)=>s+r.indices.byteLength,0),0);
-  const variantBytes=[...cache.values()].reduce((n,g)=>n+bytes(g),0);
-  return {geometries:meshes.length,buffers:meshes.reduce((n,m)=>n+Object.keys(m.geometry.attributes).length+1,0),variantGeometries:cache.size,textures:own.target?1:0,renderTargets:own.target?1:0,canvases:0,warmRegistrations:warm.length,gpuBytes:gpuGeometry+own.targetBytes,cpuBytes:gpuGeometry+rangeBytes+variantBytes,variantBytes,bakePeakBytes:own.bakePeakBytes};
+  const variants=[...cache.values()].filter(g=>g.isBufferGeometry),variantBytes=variants.reduce((n,g)=>n+bytes(g),0);
+  return {geometries:meshes.length,buffers:meshes.reduce((n,m)=>n+Object.keys(m.geometry.attributes).length+1,0),variantGeometries:variants.length,textures:own.target?1:0,renderTargets:own.target?1:0,canvases:0,warmRegistrations:warm.length,gpuBytes:gpuGeometry+own.targetBytes,cpuBytes:gpuGeometry+rangeBytes+variantBytes,variantBytes,bakePeakBytes:own.bakePeakBytes};
  }
  function validate(){
   if(options.castShadow===true&&(!Number.isSafeInteger(options.shadowPasses)||options.shadowPasses<0))throw Error('Parked shadows require an explicit shadowPasses count');
