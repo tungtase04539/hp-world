@@ -12,8 +12,12 @@ import {rng} from '../js/gfx/street/seed.js';
 import {scanBrandText} from '../tools/ci_brand_grep.mjs';
 import {poles} from '../js/gfx/street/poles.js';
 import {wires} from '../js/gfx/street/wires.js';
-import {buildItemGeometry} from '../js/gfx/street/parts.js';
-import {Matrix4,Euler,Vector3,Quaternion} from 'three';
+
+// Resolve the browser import map with the repository's existing Node loader.
+// Dynamic imports let the documented plain `node --test` command work as well.
+await import('./net/register.mjs');
+const {buildItemGeometry}=await import('../js/gfx/street/parts.js');
+const {Matrix4,Euler,Vector3,Quaternion}=await import('three');
 
 const root=new URL('../',import.meta.url),file=new URL('js/gfx/street/facade.js',root);
 const available=fs.existsSync(file)&&/export const facadePass\b/.test(fs.readFileSync(file,'utf8'));
@@ -89,7 +93,73 @@ if(!isMainThread){
   const port=run({count:120,use:'retail',frame:'band',overlays:['PORT']});assert.ok(port.state.signs.length<a.state.signs.length);
   for(const use of ['residential','gated','market'])assert.equal(run({count:30,use}).state.signs.length,0,use);
   const zero=run({count:30,use:'gated'});assert.equal(rows(zero.state).filter(r=>r.kind==='awning').length,0);
-  const vacant=run({count:12,use:'vacant'});assert.equal(vacant.state.signs.length,0);assert.ok(diagnostics(vacant.state).some(d=>d.reason==='sign-word-join-unavailable'));
+  const vacant=run({count:12,use:'vacant'});assert.equal(vacant.state.signs.length,0);assert.ok(!diagnostics(vacant.state).some(d=>d.reason==='sign-word-join-unavailable'));
+ });
+ test('XB5b2BFU vacant source-rate blank bands have no words and retain reservations/ownership',t=>{
+  const options={use:'vacant',count:240,anchors:false},f=frontageInput(options),before=sha({raw:f.raw,D:f.D}),state=createDressingState(f.input);
+  const proposals=facadePass.run(state),sides=new Map(state.input.sides.map(s=>[s.id,s]));
+  const expected=state.bays.filter(B=>{
+   const C=state.choices[B.id],S=sides.get(B.side);
+   return C.allowSigns&&rng(B.side,B.id+':sign',3)()<Math.min(1,R.ground_uses.vacant.sign*R.classes[S.c.toUpperCase()].signs*(C.multipliers.signs??1));
+  }).map(B=>B.id).sort(compare);
+  const bands=proposals.filter(r=>r.renderRole==='blank-sign');assert.ok(expected.length>0&&expected.length<state.bays.length);
+  assert.deepEqual(bands.map(r=>r.bayId).sort(compare),expected);
+  assert.equal(state.signs.length,0);assert.equal(state.signDescriptors.length,0);
+  assert.ok(!diagnostics(state).some(d=>d.reason==='sign-word-join-unavailable'));
+  for(const row of bands){
+   assert.equal(row.kind,'sign');assert.equal(row.item,'sign_band');assert.equal(row.bucket,'signs');assert.equal(row.wallAttachment,true);
+   assert.equal(Object.hasOwn(row,'sign'),false);assert.equal(Object.hasOwn(row,'words'),false);assert.ok(Object.isFrozen(row));
+   const B=state.bays.find(b=>b.id===row.bayId),pts=vertices(row),width=pts.map(p=>p[0]);
+   assert.ok(Math.abs(Math.max(...width)-Math.min(...width)-(B.width-.1))<.001);
+   assert.ok(state.privateOccupancy.has(row.id));assert.deepEqual(row.legacyIds,[]);
+   const claim=state.ownership.find(o=>o.id===row.id);assert.ok(claim);assert.equal(Object.hasOwn(claim,'signId'),false);assert.equal(claim.replacementId,row.id);assert.equal(claim.ready,false);
+  }
+  assert.equal(sha({raw:f.raw,D:f.D}),before);const plan=finishDressingPlan(state),once=sha(plan);
+  facadePass.run(state);assert.equal(sha(finishDressingPlan(state)),once);finite(plan);
+  for(const profile of ['T2','T2M','T1','T0'])for(const row of rows(finishDressingPlan(state,profile)))assert.deepEqual(row,rows(plan).find(r=>r.id===row.id));
+  const joined=run({...options,count:80,mutate:({bay,x,z,ground})=>bay.upperAnchors.push({id:bay.id+'/blank-face',kind:'sign_face',frame:'band',legacyIds:[7,'blank-legacy'],pose:{x,y:ground+3.1,z,yaw:Math.PI}})});
+  for(const claim of joined.plan.ownership)assert.deepEqual(claim.legacyIds,[7,'blank-legacy']);
+  t.diagnostic(JSON.stringify({vacantBays:state.bays.length,blankBands:bands.length,sourceRate:R.ground_uses.vacant.sign}));
+ });
+ test('XB5b2BFU vacant blank bands obey family/overlay and geometric clearance gates',()=>{
+  for(const overlays of [['WATERFRONT'],['PARK_EDGE']])assert.equal(rows(run({use:'vacant',count:80,overlays,anchors:false}).state).length,0);
+  for(const family of ['pagoda','french_villa','warehouse','civic'])assert.equal(rows(run({use:'vacant',family,count:80,anchors:false}).state).length,0);
+  const french=run({use:'vacant',family:'french_shophouse',count:160});assert.ok(rows(french.state).some(r=>r.renderRole==='blank-sign'));
+  for(const row of rows(french.state).filter(r=>r.renderRole==='blank-sign')){
+   const B=french.state.bays.find(b=>b.id===row.bayId),ys=vertices(row).map(p=>p[1]);
+   assert.ok(Math.max(...ys)<=B.pose.y+B.archImpost-.1+.001);assert.ok(Math.min(...ys)>=B.pose.y+2.6-.001);
+  }
+  assert.ok(!rows(run({use:'vacant',family:'french_shophouse',count:80,archImpost:null}).state).some(r=>r.renderRole==='blank-sign'));
+  const blocked=run({use:'vacant',count:80,callbacks:{groundY:()=>NaN}});assert.ok(blocked.proposals.some(r=>r.renderRole==='blank-sign'));
+  assert.ok(!rows(blocked.state).some(r=>r.renderRole==='blank-sign'));assert.ok(blocked.state.rejections.some(r=>r.reason==='nonfinite-surface'));
+  const landmark=run({use:'vacant',count:80,overlays:['LANDMARK'],callbacks:{nearPano:()=>true}});
+  assert.ok(!rows(landmark.state).some(r=>r.renderRole==='blank-sign'));assert.ok(diagnostics(landmark.state).some(d=>d.reason==='landmark-view'));
+ });
+ test('XB5b2BFU missing source awning tables diagnose exactly the seeded highrise/kiosk/MARKET branches',t=>{
+  for(const [family,use,count] of [['highrise','residential',160],['kiosk_temp','residential',160],['market_hall','market',80]]){
+   assert.equal(Object.hasOwn(R.families[family],'awning_types'),false);
+   const {state,proposals}=run({family,use,count,anchors:false}),expected=[],tarps=[],sides=new Map(state.input.sides.map(s=>[s.id,s]));
+   for(const B of state.bays){
+    const C=state.choices[B.id],r=rng(B.side,B.id+':awning',3),S=sides.get(B.side);
+    if(!C.allowAwning||r()>=Math.min(1,R.ground_uses[C.groundUse].awning*R.classes[S.c.toUpperCase()].awnings*(C.multipliers.awnings??1)))continue;
+    (C.overlays.includes('MARKET')&&r()<R.overlays.MARKET.tarp_tied?tarps:expected).push(B.id);
+   }
+   assert.ok(expected.length>0);assert.deepEqual(diagnostics(state).filter(d=>d.reason==='awning-types-unavailable').map(d=>d.id).sort(compare),expected.sort(compare));
+   const awnings=proposals.filter(r=>r.kind==='awning');assert.deepEqual(awnings.map(r=>r.bayId).sort(compare),tarps.sort(compare));
+   assert.ok(awnings.every(r=>r.item==='awn_tarp_tied'));
+   if(family==='market_hall'){assert.equal(expected.length,21);assert.equal(tarps.length,27);}
+   t.diagnostic(JSON.stringify({family,sourceTable:null,diagnosed:expected.length,tarps:tarps.length}));
+  }
+ });
+ test('XB5b2BFU source reachability keeps vlxd unmapped and sap_cho intentionally unsigned',()=>{
+  const source=JSON.parse(fs.readFileSync(new URL('content/gfx/street_rules.json',root))),types=Object.keys(S.shop_types);
+  assert.equal(types.length,52);assert.deepEqual(R.ground_uses,source.ground_uses);
+  const assigned=new Set(Object.values(R.ground_uses).flatMap(u=>u.shop_types));
+  assert.deepEqual(types.filter(id=>!assigned.has(id)),['vlxd']);assert.equal(assigned.size,51);
+  assert.equal(R.ground_uses.market.sign,0);assert.equal(S.shop_types.sap_cho.words.length,0);
+  assert.deepEqual([...new Set(Object.values(R.ground_uses).filter(u=>u.sign>0).flatMap(u=>u.shop_types))].length,50);
+  const supplied=run({use:'retail',count:80,mutate:({bay})=>{bay.shopType='vlxd';}});
+  assert.ok(supplied.state.decisionDiagnostics['incompatible-shop-type']>0);assert.ok(supplied.state.signs.every(s=>s.shopType!=='vlxd'));
  });
  test('source-conditioned automatic shop/frame reachability and sign/awning probabilities',t=>{
   const found=new Set(),frames=new Set();for(const [use,U] of Object.entries(R.ground_uses)){
@@ -216,11 +286,13 @@ if(!isMainThread){
  });
  test('canonical cell shuffle and real worker_threads 1/2/4 produce identical finished plans',async t=>{
   for(const options of [{count:320,pitch:3,use:'retail',frame:'band'},
-   {count:320,pitch:3,use:'food',frame:'banner',sw:1.4}]){
+   {count:320,pitch:3,use:'food',frame:'banner',sw:1.4},
+   {count:320,pitch:3,use:'vacant',anchors:false}]){
   const main=run(options),cells=[...new Set(main.state.bays.map(b=>b.cell))];assert.ok(cells.length>=4);
   const shuffled=createDressingState(main.input),all=shuffled.bays;
   for(const c of [...cells].reverse()){shuffled.bays=all.filter(b=>b.cell===c);facadePass.run(shuffled);}
   assert.equal(sha(finishDressingPlan(shuffled)),sha(main.plan));
+  if(options.frame)assert.equal(sha(main.plan),options.frame==='band'?'3f82fbeca176065c56ea9395ff226d365c802cb1729cc3b033baad0529a2038b':'9f9b0e5c2c0fb959ac25b44e574406370ef005d1308d067990819119bddf5bd6');
   t.diagnostic(JSON.stringify({fixture:options,canonicalCells:cells.length,mainHash:sha(main.plan),shuffledHash:sha(finishDressingPlan(shuffled))}));
   for(const count of [1,2,4]){
    const chunks=Array.from({length:count},()=>[]);[...cells].reverse().forEach((c,i)=>chunks[i%count].push(c));

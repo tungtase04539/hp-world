@@ -1,9 +1,30 @@
 // Exact COMMON descriptors, with placement-space poses. Canvas ownership belongs to the consumer.
-import {STREET_RULES, STREET_SIGN_SYSTEM} from './street_data.js';
+import {STREET_KIT, STREET_RULES, STREET_SIGN_SYSTEM} from './street_data.js';
 import {rng, uniform, weighted} from './seed.js';
-import {freeze, pointAt, cellAt} from './awnings.js';
+import {freeze, pointAt, cellAt, itemEnvelope} from './awnings.js';
 
 const compare=(a,b)=>a<b?-1:a>b?1:0;
+function legacyIds(anchors,frame,ownerId=null){
+ return [...new Set(anchors.filter(a=>a?.kind==='sign_face'&&a.frame===frame&&(!ownerId||a.ownerId===ownerId))
+  .flatMap(a=>Array.isArray(a.legacyIds)?a.legacyIds:[]).filter(id=>typeof id==='string'&&id.length>0||Number.isSafeInteger(id)&&id>=0))].sort((a,b)=>compare(String(a),String(b)));
+}
+function vacantBand(B,note,anchors){
+ // vacant has no shop/word join. Reuse the authored blank kit rather than
+ // fabricating a shop descriptor, a palette distribution or a rental slogan.
+ const item=STREET_KIT.items.find(i=>i.id===STREET_SIGN_SYSTEM.frames.band.item),E=itemEnvelope(item.id),bounds=E.all;
+ const width=B.width-.1;if(width<=0){note('blank-sign-space-unavailable');return null;}
+ const scale=[width/(bounds.max[0]-bounds.min[0]),1,1],body=E.all;
+ const pose=pointAt(B.pose,-(bounds.min[0]+bounds.max[0])*scale[0]/2);
+ if(B.family==='french_shophouse'){
+  if(!Number.isFinite(B.archImpost)){note('arch-impost-unavailable');return null;}
+  pose.y=Math.min(pose.y,B.pose.y+B.archImpost-.1-bounds.max[1]);
+  if(pose.y+bounds.min[1]<B.pose.y+2.6){note('arch-sign-space-unavailable');return null;}
+ }
+ const id=B.id+'/sign';
+ return {id,pass:3,kind:'sign',bucket:'signs',renderRole:'blank-sign',collection:'facades',item:item.id,
+  side:B.side,cell:cellAt(pose),bayId:B.id,groupId:B.id+'/shop',buildingIndex:B.buildingIndex,
+  pose,scale,body,wallAttachment:true,replacementId:id,legacyIds:legacyIds(anchors,'band')};
+}
 export function signCandidates(state,anchorsFor){
  const sides=new Map(state.input.sides.map(s=>[s.id,s])),base=new Map(state.signDescriptors.map(s=>[s.bayId,s]));
  const candidates=new Map(),notes=new Map(),spatial=new Map(),gates=new Set();
@@ -14,6 +35,14 @@ export function signCandidates(state,anchorsFor){
  };
  for(const B of bays){
   const note=reason=>notes.set(B.id,reason),C=state.choices[B.id],original=base.get(B.id),S=sides.get(B.side);
+  if(C?.allowSigns&&C.groundUse==='vacant'){
+   const r=rng(B.side,B.id+':sign',3);
+   if(r()<Math.min(1,STREET_RULES.ground_uses.vacant.sign*STREET_RULES.classes[S.c.toUpperCase()].signs*(C.multipliers.signs??1))){
+    if(C.gateOnly&&gates.has(B.buildingId)){note('gate-sign-already-selected');continue;}
+    const row=vacantBand(B,note,anchorsFor(B));if(row){candidates.set(B.id,row);if(C.gateOnly)gates.add(B.buildingId);}
+   }
+   continue;
+  }
   if(C?.allowSigns&&!original&&!STREET_SIGN_SYSTEM.shop_types[C.shopType])note('sign-word-join-unavailable');
   if(!C||!original||!C.allowSigns)continue;
   const U=STREET_RULES.ground_uses[C.groundUse],family=STREET_RULES.families[B.family],shop=STREET_SIGN_SYSTEM.shop_types[C.shopType];
@@ -74,8 +103,7 @@ export function signCandidates(state,anchorsFor){
    ...(ownerId?{ownerId,supportId:ownerId}:{})};
   // An adapter may supply actual legacy IDs on a real sign-face anchor. An empty
   // join is intentional: a bay ID must never be guessed to be an atlas row ID.
-  row.legacyIds=[...new Set(anchorsFor(B).filter(a=>a?.kind==='sign_face'&&a.frame===frame&&(!ownerId||a.ownerId===ownerId))
-   .flatMap(a=>Array.isArray(a.legacyIds)?a.legacyIds:[]).filter(id=>typeof id==='string'&&id.length>0||Number.isSafeInteger(id)&&id>=0))].sort((a,b)=>compare(String(a),String(b)));
+  row.legacyIds=legacyIds(anchorsFor(B),frame,ownerId);
   candidates.set(B.id,row);
   const key=Math.floor(B.pose.x/grid)+':'+Math.floor(B.pose.z/grid);if(!spatial.has(key))spatial.set(key,[]);spatial.get(key).push({bay:B,sign});
   if(C.gateOnly)gates.add(B.buildingId);
