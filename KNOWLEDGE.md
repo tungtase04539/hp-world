@@ -460,6 +460,14 @@ node process_osm.mjs     # sinh ../js/mapdata.js + mask_debug.png + log kiểm t
   Chạy lại 30 lần gộp: trung bình 78/1.111 test (7 %), 0 bỏ sót. Việc KHÔNG chạy cả bộ nữa (primer §5, RULES_SPEC "TESTS", HOST_RULES).
 - `phaseD/noibo_ci.mjs`: sau mỗi lần gộp chạy cả bộ song song trong hp-box:2 (--network none, volume Linux hp-ci-w), lọc chập chờn, chạy lại
   ở sha trước (CI_DRIFT), bisect merge thủ phạm (CI_FAIL … do <TAG>), tự xếp CIFIX<k> (tối đa 2 mở). Lần đầu = mốc (CI_BASELINE).
+- NGHIỆM THU TRONG HỘP (08/11, chủ dự án duyệt — giảm vòng làm lại vì "GO" thiếu bằng chứng): box-attach/primer/accept_check.mjs
+  (`node /work/attach/primer/accept_check.mjs --tag <TAG>`; base = commit gốc; spec /work/in/task.md|/in/task.md) trượt khi thiếu
+  docs/<TAG>_REPORT.md hay dòng cuối không phải `STATUS: GO|NO-GO…|PARTIAL…`; với GO: todo/skip mới trong test, test_select --run hỏng,
+  dòng Provides không grep được, /work/evidence/<dir>/ spec nêu mà rỗng, chưa commit, nhánh chỉ docs/**. run.sh (`accept_flow`, sau lượt
+  Codex, TRƯỚC khi xuất patch, env không khoá) chạy nó; trượt (trừ chỉ "uncommitted") và còn ≥ 15 % thời gian ⇒ MỘT vòng sửa
+  (`codex_loop 3` = `resume --last` với đầu ra kiểm; resume trượt ⇒ phiên mới mode 4), rồi kiểm lần 2. Máy chủ: `parseAccept(box.log)` →
+  `accept` trong meta.json + tóm tắt (tham khảo — tác tử sửa được mọi thứ trong hộp). exit_code của lượt giữ theo lượt Codex đầu.
+  Test bash của run.sh (Git Bash) quá 60 s khi laptop 100 % CPU (fork ~1,4 s) — chạy trong hp-box:2 (Linux): xem tests/ai/box_codex.test.mjs.
 
 ```bash
 # Windows (từ Đợt 3 WP8): Chrome HỆ THỐNG headless + GPU thật (ANGLE d3d11) qua playwright-core — tools/qa/launch.mjs.

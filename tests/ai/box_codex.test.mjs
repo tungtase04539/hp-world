@@ -1403,3 +1403,175 @@ test('dropExcludedBlocks bỏ khối dưới --exclude (§8e #50), giữ phần 
   assert.equal(dropExcludedBlocks(p, ['audit/**']).dropped.length, 0);   // ký tự đại diện: không đoán
   assert.equal(dropExcludedBlocks(p, []).text, p);
 });
+
+// ---- 08/11: NGHIỆM THU trong hộp — run.sh accept_flow chạy box-attach/primer/accept_check.mjs sau lượt Codex, trước khi xuất;
+// trượt + còn ≥ 15 % thời gian ⇒ MỘT vòng sửa (codex_loop 3 = resume --last với đầu ra kiểm; resume trượt ⇒ phiên mới, mode 4) ----
+test('parseAccept: hai vòng, vòng sửa, bỏ qua, chỉ uncommitted, dòng giả của tác tử TRƯỚC dòng thật bị đè; không dòng nào ⇒ null', async () => {
+  const { parseAccept } = await import('../../tools/ai/box_codex.mjs');
+  assert.equal(parseAccept('[box 1] codex final exit 0\n'), null);
+  const blog = ['[box 1] accept round 1 exit 0 status GO fails - in 1s', // tác tử tự ghi giả lúc còn chạy
+    '[box 2] accept round 1 exit 1 status GO fails tests_failed,todo_skip in 42s', '[box 3] accept fix round start (left 3000s of 14400s)',
+    '[box 4] accept fix round codex exit 0', '[box 5] accept round 2 exit 0 status GO fails - in 40s'].join('\n');
+  assert.deepEqual(parseAccept(blog), { rounds: [{ round: 1, exit: 1, status: 'GO', fails: ['tests_failed', 'todo_skip'], s: 42 }, { round: 2, exit: 0, status: 'GO', fails: [], s: 40 }],
+    fix: { started: true, left_s: 3000, budget_s: 14400, codex_exit: 0 }, ok: true, status: 'GO', fails: [], skipped: undefined });
+  const skip = parseAccept('[box] accept round 1 exit 1 status GO fails provides_missing in 3s\n[box] accept fix round skipped: 900s left < 15% of 14400s\n');
+  assert.equal(skip.ok, false); assert.deepEqual(skip.fix, { started: false, reason: '900s left < 15% of 14400s' }); assert.deepEqual(skip.fails, ['provides_missing']);
+  const unc = parseAccept('[box] accept round 1 exit 1 status GO fails uncommitted in 3s\n[box] accept: only uncommitted changes, the box commits them at export (no fix round)\n');
+  assert.equal(unc.ok, true); assert.equal(unc.fix.reason, 'only uncommitted');
+  assert.deepEqual(parseAccept('[box] accept round 1 skipped: only 200s left\n'), { rounds: [{ round: 1, skipped: 'only 200s left' }], fix: null, ok: null, status: null, fails: [], skipped: undefined });
+  assert.equal(parseAccept('[box] accept skipped: no accept_check.mjs (primer not attached)\n').skipped, 'no accept_check.mjs (primer not attached)');
+  assert.equal(parseAccept('[box] accept round 1 exit 1 status GO fails x;rm in 3s\n'), null); // ký tự lạ ⇒ không nhận
+});
+
+test('box_codex: BOX_TAG vào hộp; accept vào meta.json + tóm tắt; run.sh: codex_loop 0 cho lượt thật, accept_flow chỉ khi không chạy khô, mode 3/4 dùng ACC_PROMPT', () => {
+  const src = fs.readFileSync(new URL('../../tools/ai/box_codex.mjs', import.meta.url), 'utf8');
+  assert.ok(src.includes("'-e', `BOX_TAG=${tag}`"));
+  assert.match(src, /key_events: keyEvents, accept \}\)/); assert.match(src, /resumes, evidence, proxy, accept,/);
+  const sh = readBox('run.sh');
+  assert.match(sh, /\n  log "codex exec"\n  codex_loop 0\nfi\n/);
+  assert.match(sh, /\n\[ "\$\{BOX_DRY:-0\}" = 0 \] && accept_flow\n/);
+  assert.ok(sh.indexOf('accept_flow\n# ---- accept end') < sh.indexOf('$G diff --binary'), 'nghiệm thu chạy TRƯỚC khi xuất patch');
+  assert.match(sh, /resume --last --json -o "\$OUT\/last\.md" --skip-git-repo-check --dangerously-bypass-approvals-and-sandbox "\$\(cat "\$ACC_PROMPT"\)"/);
+  assert.match(sh, /< \/tmp\/box-accept-fresh\.md >> "\$OUT\/codex\.jsonl"/);
+  assert.ok(!/APINEW_KEY/.test(sh.slice(sh.indexOf('# ---- accept begin'), sh.indexOf('# ---- accept end'))), 'accept_check chạy không có khoá');
+});
+
+test('run.sh codex_loop mode 3: nối lại phiên trượt (không tạm thời) ⇒ phiên mới mode 4 một lần với cùng lời nhắc', { skip: !GITBASH && 'không có bash' }, () => {
+  const sh = readBox('run.sh');
+  const a = sh.indexOf('\nTRANSIENT='), b = sh.indexOf('\ncheckpoint()'), c = sh.indexOf('  ATT=0; WAITED=0'), e = sh.indexOf('\n  done\n', c);
+  assert.ok(a > 0 && b > a && c > b && e > c);
+  const d = tdir('boxacc3-').replace(/\\/g, '/');
+  const h = `set -u
+OUT=${d}/out; W=${d}/w; mkdir -p "$OUT" "$W"; : > "$OUT/codex.jsonl"; : > "$OUT/codex.err"
+log() { echo "[box] $*" >> "$OUT/box.log"; }
+T=600; START=$(date +%s); RESUME_WAIT=30; RESUME_BASE=1; BOX_KEY_POLL_SEC=1
+${sh.slice(a + 1, b)}
+KEYF=${d}/key; APINEW_KEY=keyA; CP=0
+checkpoint() { CP=$((CP + 1)); }
+MODES=
+run_codex() { MODES="$MODES $1"
+  if [ "$1" = 3 ]; then echo '{"type":"error","message":"no rollout found for session"}' >> "$OUT/codex.jsonl"; return 1; fi
+  return 0; }
+set -- 3
+${sh.slice(c, e + 7)}
+echo "CODE=$CODE MODES=$MODES CP=$CP"
+`;
+  fs.writeFileSync(`${d}/h.sh`, h);
+  const r = spawnSync(GITBASH, [`${d}/h.sh`], { encoding: 'utf8', timeout: 60000 });
+  const blog = fs.readFileSync(`${d}/out/box.log`, 'utf8');
+  assert.match(r.stdout, /CODE=0 MODES= 3 4 CP=1/, r.stdout + r.stderr + blog);
+  assert.match(blog, /accept fix: resume failed \(non-transient\), fresh session with the acceptance failures/);
+});
+
+// Khung chạy accept_flow của run.sh (đoạn "# ---- accept begin/end") với accept_check GIẢ (plan.txt: mỗi dòng "<exit> <status> <fails>" cho
+// một lần gọi) và codex_loop giả. elapsed = số giây đã trôi trong ngân sách T.
+const runAcceptFlow = (name, { plan = '0 GO -', T = 3000, elapsed = 0, fixCode = 0, acc = true } = {}) => {
+  const sh = readBox('run.sh');
+  const a = sh.indexOf('# ---- accept begin ----'), b = sh.indexOf('# ---- accept end ----');
+  assert.ok(a > 0 && b > a);
+  const d = tdir(name).replace(/\\/g, '/');
+  fs.mkdirSync(`${d}/acc`); fs.writeFileSync(`${d}/acc/plan.txt`, plan);
+  fs.writeFileSync(`${d}/acc/accept_check.mjs`, `import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+const d = path.dirname(fileURLToPath(import.meta.url));
+const plan = fs.readFileSync(path.join(d, 'plan.txt'), 'utf8').trim().split('\\n');
+const nf = path.join(d, 'n'); const n = fs.existsSync(nf) ? +fs.readFileSync(nf, 'utf8') : 0; fs.writeFileSync(nf, String(n + 1));
+const [code, status, fails] = plan[Math.min(n, plan.length - 1)].split(' ');
+fs.appendFileSync(path.join(d, 'calls.txt'), JSON.stringify({ args: process.argv.slice(2), cwd: process.cwd(), tag: process.env.BOX_TAG ?? null, key: process.env.APINEW_KEY ?? null }) + '\\n');
+console.log(JSON.stringify({ ok: code === '0' }));
+console.log('ACCEPT_SUMMARY ok=' + (code === '0' ? 1 : 0) + ' status=' + status + ' fails=' + fails);
+if (code !== '0') console.log('ACCEPT_FAIL ' + fails + ': tests/x.test.mjs broke');
+process.exit(+code);
+`);
+  const body = sh.slice(a, b).split('/work/attach/primer/accept_check.mjs').join(acc ? `${d}/acc/accept_check.mjs` : `${d}/none/accept_check.mjs`)
+    .split('/work/evidence/accept').join(`${d}/ev/accept`);
+  const h = `set -u
+OUT=${d}/out; W=${d}/w; mkdir -p "$OUT" "$W"
+log() { echo "[box 00:00:00] $*" >> "$OUT/box.log"; }
+T=${T}; START=$(( $(date +%s) - ${elapsed} ))
+left() { echo $(( T - ($(date +%s) - START) )); }
+reap() { :; }
+fail() { echo "FAIL $*"; exit 9; }
+ACC_PROMPT=${d}/prompt.md; BOX_TAG=XB9; APINEW_KEY=sk-secret-key; export APINEW_KEY; unset BOX_DRY
+CODE=0; N=0; MODES=
+codex_loop() { N=$((N + 1)); MODES="$MODES $1"; CODE=${fixCode}; }
+${body}
+echo "CODE=$CODE N=$N MODES=$MODES"
+`;
+  fs.writeFileSync(`${d}/h.sh`, h);
+  const r = spawnSync(GITBASH, [`${d}/h.sh`], { encoding: 'utf8', timeout: 60000 });
+  const rd = (f) => { try { return fs.readFileSync(f, 'utf8'); } catch { return ''; } };
+  return { out: `${r.stdout}${r.stderr}`, blog: rd(`${d}/out/box.log`), prompt: rd(`${d}/prompt.md`),
+    calls: rd(`${d}/acc/calls.txt`).trim().split('\n').filter(Boolean).map((l) => JSON.parse(l)), d };
+};
+
+test('run.sh accept_flow: trượt ⇒ MỘT vòng sửa (mode 3) với đầu ra kiểm, kiểm lại vòng 2; mã thoát lượt giữ theo lượt đầu; không khoá trong env của kiểm', { skip: !GITBASH && 'không có bash' }, async () => {
+  const { parseAccept } = await import('../../tools/ai/box_codex.mjs');
+  const r = runAcceptFlow('boxaccA-', { plan: '1 GO tests_failed\n0 GO -', fixCode: 124 });
+  assert.match(r.out, /CODE=0 N=1 MODES= 3$/m, r.out + r.blog);
+  assert.match(r.prompt, /^BOX ACCEPTANCE CHECK FAILED\./); assert.match(r.prompt, /ACCEPT_FAIL tests_failed: tests\/x\.test\.mjs broke/);
+  assert.match(r.prompt, /--tag XB9/); assert.match(r.prompt, /STATUS: NO-GO/);
+  assert.equal(r.calls.length, 2);
+  for (const c of r.calls) {
+    assert.equal(c.tag, 'XB9'); assert.equal(c.key, null, 'APINEW_KEY không được vào env của accept_check');
+    assert.equal(c.args[0], '--tests-timeout-sec'); assert.ok(+c.args[1] >= 60 && +c.args[1] <= 2400, c.args[1]); assert.equal(c.args[2], '--out');
+  }
+  assert.match(r.blog, /accept fix round codex exit 124/);
+  const p = parseAccept(r.blog);
+  assert.equal(p.ok, true); assert.equal(p.rounds.length, 2); assert.deepEqual(p.rounds[0].fails, ['tests_failed']); assert.equal(p.fix.codex_exit, 124);
+  assert.ok(fs.existsSync(`${r.d}/ev/accept/round1.txt`) && fs.existsSync(`${r.d}/ev/accept/round2.txt`));
+});
+
+test('run.sh accept_flow: không vòng sửa khi đạt / chỉ uncommitted / lỗi môi trường (exit 2) / còn < 15 % thời gian; bỏ qua khi thiếu primer hay hết giờ', { skip: !GITBASH && 'không có bash' }, async () => {
+  const { parseAccept } = await import('../../tools/ai/box_codex.mjs');
+  const pass = runAcceptFlow('boxaccB-', { plan: '0 NO-GO -' });
+  assert.match(pass.out, /N=0 /, pass.out); assert.equal(pass.calls.length, 1); assert.equal(parseAccept(pass.blog).ok, true);
+  const unc = runAcceptFlow('boxaccC-', { plan: '1 GO uncommitted' });
+  assert.match(unc.out, /N=0 /, unc.out); assert.match(unc.blog, /only uncommitted changes/); assert.equal(parseAccept(unc.blog).ok, true);
+  const err = runAcceptFlow('boxaccD-', { plan: '2 none error' });
+  assert.match(err.out, /N=0 /, err.out); assert.equal(parseAccept(err.blog).ok, false);
+  const late = runAcceptFlow('boxaccE-', { plan: '1 GO provides_missing', T: 10000, elapsed: 8600 });
+  assert.match(late.out, /N=0 /, late.out + late.blog); assert.match(late.blog, /accept fix round skipped: 1\d{3}s left < 15% of 10000s/);
+  assert.equal(late.calls.length, 1); assert.equal(parseAccept(late.blog).ok, false);
+  const none = runAcceptFlow('boxaccF-', { acc: false });
+  assert.match(none.blog, /accept skipped: no accept_check\.mjs/); assert.equal(none.calls.length, 0); assert.equal(parseAccept(none.blog).ok, null);
+  const out = runAcceptFlow('boxaccG-', { T: 1000, elapsed: 700 });
+  assert.match(out.blog, /accept round 1 skipped: only \d+s left/); assert.equal(out.calls.length, 0);
+});
+
+const PRIMER = process.env.HP_PRIMER_DIR || 'C:/Users/Admin/hp-world-work/box-attach/primer';
+test('run.sh accept_flow + accept_check.mjs THẬT (primer): GO + test hỏng ⇒ vòng sửa sửa được ⇒ vòng 2 đạt', { skip: (!GITBASH && 'không có bash') || (!fs.existsSync(`${PRIMER}/accept_check.mjs`) && `không có ${PRIMER}/accept_check.mjs (đặt HP_PRIMER_DIR)`) }, async () => {
+  const { parseAccept } = await import('../../tools/ai/box_codex.mjs');
+  const sh = readBox('run.sh');
+  const a = sh.indexOf('# ---- accept begin ----'), b = sh.indexOf('# ---- accept end ----');
+  const d = tdir('boxaccR-').replace(/\\/g, '/'); const W = `${d}/w`; fs.mkdirSync(W);
+  const g = (...x) => execFileSync('git', x, { cwd: W, encoding: 'utf8' });
+  g('init', '-q', '-b', 'main'); g('config', 'user.name', 't'); g('config', 'user.email', 't@t'); g('config', 'core.autocrlf', 'false');
+  fs.mkdirSync(`${W}/js`); fs.writeFileSync(`${W}/js/a.js`, 'export const f = () => 1;\n'); g('add', '-A'); g('commit', '-qm', 'base');
+  fs.mkdirSync(`${W}/tests`); fs.mkdirSync(`${W}/docs`);
+  fs.writeFileSync(`${W}/tests/a.test.mjs`, "import test from 'node:test'; import assert from 'node:assert'; import { f } from '../js/a.js';\ntest('a', () => assert.equal(f(), 2));\n");
+  fs.writeFileSync(`${W}/docs/XB9_REPORT.md`, '# XB9\n\nSTATUS: GO\n'); g('add', '-A'); g('commit', '-qm', 'work');
+  const body = sh.slice(a, b).split('/work/attach/primer/accept_check.mjs').join(`${PRIMER.replace(/\\/g, '/')}/accept_check.mjs`).split('/work/evidence/accept').join(`${d}/ev/accept`);
+  const h = `set -u
+OUT=${d}/out; W=${W}; mkdir -p "$OUT"
+log() { echo "[box 00:00:00] $*" >> "$OUT/box.log"; }
+T=7200; START=$(date +%s)
+left() { echo $(( T - ($(date +%s) - START) )); }
+reap() { :; }
+fail() { echo "FAIL $*"; exit 9; }
+ACC_PROMPT=${d}/prompt.md; BOX_TAG=XB9; unset BOX_DRY
+CODE=0; N=0
+codex_loop() { N=$((N + 1)); ( cd "$W" && printf 'export const f = () => 2;\\n' > js/a.js && git commit -qam fix ); CODE=0; }
+${body}
+echo "CODE=$CODE N=$N"
+`;
+  fs.writeFileSync(`${d}/h.sh`, h);
+  const env = { ...process.env }; delete env.NODE_TEST_CONTEXT;
+  const r = spawnSync(GITBASH, [`${d}/h.sh`], { encoding: 'utf8', timeout: 600000, env });
+  const blog = fs.readFileSync(`${d}/out/box.log`, 'utf8');
+  assert.match(r.stdout, /CODE=0 N=1/, r.stdout + r.stderr + blog);
+  const p = parseAccept(blog);
+  assert.deepEqual(p.rounds.map((x) => [x.exit, x.status, x.fails.join(',')]), [[1, 'GO', 'tests_failed'], [0, 'GO', '']], blog);
+  assert.equal(p.ok, true);
+  assert.match(fs.readFileSync(`${d}/prompt.md`, 'utf8'), /ACCEPT_FAIL tests_failed: .*tests\/a\.test\.mjs/);
+  assert.ok(JSON.parse(fs.readFileSync(`${d}/ev/accept/round2.json`, 'utf8')).ok);
+});

@@ -183,7 +183,9 @@ fake_codex_keyswap() {
   echo "keyswap" > "$OUT/last.md"; printf '%s\n' '{"type":"turn.completed","usage":{"input_tokens":1,"output_tokens":1}}' >> "$OUT/codex.jsonl"
   return 0
 }
+ACC_PROMPT=/tmp/box-accept.md   # vòng sửa nghiệm thu (accept_flow bên dưới): lời nhắc + đầu ra accept_check
 run_codex() { # $1 = 0: lượt đầu (đề /in/task.md); 1: nối lại phiên gần nhất; 2: phiên MỚI tiếp tục từ trạng thái repo (đổi khoá, không nối được)
+              #      3: nối lại phiên gần nhất với lời nhắc $ACC_PROMPT (vòng sửa nghiệm thu); 4: như 3 nhưng phiên MỚI (nối lại trượt)
   MODE=$1; REM=$(left)
   [ "$REM" -gt 60 ] || return 124
   if [ "${BOX_DRY:-0}" = resume ]; then fake_codex "$MODE"; return $?; fi
@@ -198,11 +200,66 @@ run_codex() { # $1 = 0: lượt đầu (đề /in/task.md); 1: nối lại phiê
     { printf '%s\n\n' "NOTE FROM THE BOX: this is a NEW session that continues a task an earlier session already started. The earlier session stopped because its model-API key ran out and could not be resumed under the new key. Do NOT start over. The repository already holds the earlier session's commits (its uncommitted changes were saved in a commit named 'box: lưu tạm trước phiên mới (đổi khoá)'). First inspect: git log --oneline --stat $BASE..HEAD, git status, the task's notes/report files and /work/evidence/; then continue the task below from where it stopped. About $((REM / 60)) minutes of wall time remain; keep the task's time budget, checkpoint and report rules."; cat /in/task.md; } > /tmp/box-fresh.md
     timeout -k 30 "$REM" codex "$@" --json -o "$OUT/last.md" -C "$W" --skip-git-repo-check --dangerously-bypass-approvals-and-sandbox - \
       < /tmp/box-fresh.md >> "$OUT/codex.jsonl" 2>> "$OUT/codex.err" 3>&-
+  elif [ "$MODE" = 3 ]; then
+    timeout -k 30 "$REM" codex "$@" resume --last --json -o "$OUT/last.md" --skip-git-repo-check --dangerously-bypass-approvals-and-sandbox "$(cat "$ACC_PROMPT")" \
+      < /dev/null >> "$OUT/codex.jsonl" 2>> "$OUT/codex.err" 3>&-
+  elif [ "$MODE" = 4 ]; then
+    { cat "$ACC_PROMPT"; printf '\n\nThis is a NEW session (the previous one could not be resumed). The repository holds the earlier work; inspect git log --oneline --stat %s..HEAD first. The original task follows.\n\n' "$BASE"; cat /in/task.md; } > /tmp/box-accept-fresh.md
+    timeout -k 30 "$REM" codex "$@" --json -o "$OUT/last.md" -C "$W" --skip-git-repo-check --dangerously-bypass-approvals-and-sandbox - \
+      < /tmp/box-accept-fresh.md >> "$OUT/codex.jsonl" 2>> "$OUT/codex.err" 3>&-
   else
     P="The previous turn was cut off by a model-API error (HTTP 429/5xx, or the API key ran out and the box switched to another key). Your background processes kept running. Continue the SAME task from where you stopped: first re-check the repository state, running processes and their outputs, then carry on. About $((REM / 60)) minutes of wall time remain; keep the task's time budget, checkpoint and report rules."
     timeout -k 30 "$REM" codex "$@" resume --last --json -o "$OUT/last.md" --skip-git-repo-check --dangerously-bypass-approvals-and-sandbox "$P" \
       < /dev/null >> "$OUT/codex.jsonl" 2>> "$OUT/codex.err" 3>&-
   fi
+}
+# Vòng chạy Codex có nối lại (lỗi API tạm thời / hết khoá). $1 = chế độ lần đầu: 0 = đề gốc, 3 = vòng sửa nghiệm thu. Đặt CODE.
+codex_loop() {
+  ATT=0; WAITED=0; MODE=${1:-0}; FRESH_KID=; SWAPPED=0   # FRESH_KID: khoá đã được mở phiên mới (mỗi khoá tối đa một lần)
+  while :; do
+    load_key
+    WAKE0=$(wake_val)   # mốc đánh thức của lần chạy này
+    log "codex start key $CUR_KID (attempt $ATT, mode $MODE)"
+    N0=$(wc -l < "$OUT/codex.jsonl"); E0=$(wc -c < "$OUT/codex.err")
+    run_codex "$MODE"; CODE=$?
+    log "codex exit $CODE (attempt $ATT)"
+    [ "$CODE" = 0 ] || [ "$CODE" = 124 ] || [ "$CODE" = 137 ] && break
+    ERR=$( { tail -n +$((N0 + 1)) "$OUT/codex.jsonl" | grep -E '"type":"(error|turn\.failed)"' | tail -2; tail -c +$((E0 + 1)) "$OUT/codex.err" | tail -c 2000; } 2>/dev/null)   # chỉ phần lỗi của lần chạy NÀY
+    if printf '%s' "$ERR" | grep -Eq "$QUOTA"; then CLS=quota
+    elif printf '%s' "$ERR" | grep -Eq "$TRANSIENT"; then CLS=transient
+    elif [ "$SWAPPED" = 1 ] && [ "$FRESH_KID" != "$CUR_KID" ] && [ "$ATT" -lt 10 ]; then
+      # Nối lại phiên dưới khoá MỚI trượt vì lỗi không tạm thời ⇒ một phiên mới trong CÙNG repo (việc đã commit giữ nguyên). Được một
+      # lần cho MỖI lần đổi khoá (resume trượt y hệt ở mọi lần đổi A→B→C…), không chỉ lần đầu; trần chung ATT < 10.
+      log "resume under new key failed (non-transient), fresh session in the same repo (key $CUR_KID)"
+      checkpoint; FRESH_KID=$CUR_KID; SWAPPED=0; MODE=2; ATT=$((ATT + 1)); continue
+    elif [ "$MODE" = 3 ]; then   # vòng sửa nghiệm thu: không nối được phiên cũ ⇒ phiên mới với cùng lời nhắc (một lần)
+      log "accept fix: resume failed (non-transient), fresh session with the acceptance failures"
+      checkpoint; MODE=4; ATT=$((ATT + 1)); continue
+    else log "non-transient failure, not resuming"; break; fi
+    log "api failure class=$CLS key $CUR_KID (attempt $ATT)"   # máy chủ đếm dòng này (box_keys.mjs FAIL_PROBE_SH)
+    if [ "$ATT" -ge 10 ]; then log "$CLS failure, no attempts left"; break; fi
+    if [ "$(file_kid)" != "$CUR_KID" ]; then :   # máy chủ đã đổi khoá trước đó ⇒ nối lại ngay
+    elif [ "$CLS" = quota ] && woken; then log "key $CUR_KID topped up (host wake), resume now"   # nạp lại khi Codex còn chạy, rồi lỗi hết tiền
+    elif [ "$CLS" = quota ]; then
+      B=$((RESUME_WAIT - WAITED)); L=$(( $(left) - 600 )); [ "$L" -lt "$B" ] && B=$L
+      if [ "$B" -le 0 ]; then log "quota failure, no budget left to wait for a new key (waited ${WAITED}s, left $(left)s)"; break; fi
+      log "quota failure, waiting up to ${B}s for a new key"
+      S0=$(date +%s); wait_key "$B"; WAITED=$((WAITED + $(date +%s) - S0))
+      if [ "$(file_kid)" = "$CUR_KID" ]; then
+        if woken; then log "quota failure, key $CUR_KID topped up (host wake), resuming"; else log "quota failure, no new key within ${B}s"; break; fi
+      fi
+    else
+      D=$((RESUME_BASE << (ATT < 3 ? ATT : 3))); [ "$D" -gt 900 ] && D=900
+      if [ $((WAITED + D)) -gt "$RESUME_WAIT" ] || [ $(( $(left) - D )) -lt 600 ]; then log "transient failure, no budget left to resume (waited ${WAITED}s, left $(left)s)"; break; fi
+      log "transient failure, resume $((ATT + 1)) after ${D}s"
+      WAKE0=$(wake_val)   # đánh thức tới TRƯỚC lỗi tạm thời này (tín hiệu cũ) không được rút ngắn lần chờ lùi
+      S0=$(date +%s); wait_key "$D"; WAITED=$((WAITED + $(date +%s) - S0))   # khoá đổi hoặc được nạp lại trong lúc chờ ⇒ nối lại sớm
+      [ "$(file_kid)" = "$CUR_KID" ] && woken && log "transient wait cut short: key $CUR_KID topped up (host wake)"
+    fi
+    NK=$(file_kid)
+    if [ "$NK" != "$CUR_KID" ]; then log "key changed $CUR_KID -> $NK"; SWAPPED=1; else SWAPPED=0; fi
+    MODE=1; ATT=$((ATT + 1))
+  done
 }
 if [ "${BOX_DRY:-0}" = chrome ]; then
   # Chạy khô Chrome (box_codex --dry-chrome): không Codex, không relay — game trong Chromium SwiftShader, ngày + đêm ở điểm giữa,
@@ -260,53 +317,57 @@ elif [ "${BOX_DRY:-0}" = 1 ]; then
   CODE=0
 else
   log "codex exec"
-  ATT=0; WAITED=0; MODE=0; FRESH_KID=; SWAPPED=0   # FRESH_KID: khoá đã được mở phiên mới (mỗi khoá tối đa một lần)
-  while :; do
-    load_key
-    WAKE0=$(wake_val)   # mốc đánh thức của lần chạy này
-    log "codex start key $CUR_KID (attempt $ATT, mode $MODE)"
-    N0=$(wc -l < "$OUT/codex.jsonl"); E0=$(wc -c < "$OUT/codex.err")
-    run_codex "$MODE"; CODE=$?
-    log "codex exit $CODE (attempt $ATT)"
-    [ "$CODE" = 0 ] || [ "$CODE" = 124 ] || [ "$CODE" = 137 ] && break
-    ERR=$( { tail -n +$((N0 + 1)) "$OUT/codex.jsonl" | grep -E '"type":"(error|turn\.failed)"' | tail -2; tail -c +$((E0 + 1)) "$OUT/codex.err" | tail -c 2000; } 2>/dev/null)   # chỉ phần lỗi của lần chạy NÀY
-    if printf '%s' "$ERR" | grep -Eq "$QUOTA"; then CLS=quota
-    elif printf '%s' "$ERR" | grep -Eq "$TRANSIENT"; then CLS=transient
-    elif [ "$SWAPPED" = 1 ] && [ "$FRESH_KID" != "$CUR_KID" ] && [ "$ATT" -lt 10 ]; then
-      # Nối lại phiên dưới khoá MỚI trượt vì lỗi không tạm thời ⇒ một phiên mới trong CÙNG repo (việc đã commit giữ nguyên). Được một
-      # lần cho MỖI lần đổi khoá (resume trượt y hệt ở mọi lần đổi A→B→C…), không chỉ lần đầu; trần chung ATT < 10.
-      log "resume under new key failed (non-transient), fresh session in the same repo (key $CUR_KID)"
-      checkpoint; FRESH_KID=$CUR_KID; SWAPPED=0; MODE=2; ATT=$((ATT + 1)); continue
-    else log "non-transient failure, not resuming"; break; fi
-    log "api failure class=$CLS key $CUR_KID (attempt $ATT)"   # máy chủ đếm dòng này (box_keys.mjs FAIL_PROBE_SH)
-    if [ "$ATT" -ge 10 ]; then log "$CLS failure, no attempts left"; break; fi
-    if [ "$(file_kid)" != "$CUR_KID" ]; then :   # máy chủ đã đổi khoá trước đó ⇒ nối lại ngay
-    elif [ "$CLS" = quota ] && woken; then log "key $CUR_KID topped up (host wake), resume now"   # nạp lại khi Codex còn chạy, rồi lỗi hết tiền
-    elif [ "$CLS" = quota ]; then
-      B=$((RESUME_WAIT - WAITED)); L=$(( $(left) - 600 )); [ "$L" -lt "$B" ] && B=$L
-      if [ "$B" -le 0 ]; then log "quota failure, no budget left to wait for a new key (waited ${WAITED}s, left $(left)s)"; break; fi
-      log "quota failure, waiting up to ${B}s for a new key"
-      S0=$(date +%s); wait_key "$B"; WAITED=$((WAITED + $(date +%s) - S0))
-      if [ "$(file_kid)" = "$CUR_KID" ]; then
-        if woken; then log "quota failure, key $CUR_KID topped up (host wake), resuming"; else log "quota failure, no new key within ${B}s"; break; fi
-      fi
-    else
-      D=$((RESUME_BASE << (ATT < 3 ? ATT : 3))); [ "$D" -gt 900 ] && D=900
-      if [ $((WAITED + D)) -gt "$RESUME_WAIT" ] || [ $(( $(left) - D )) -lt 600 ]; then log "transient failure, no budget left to resume (waited ${WAITED}s, left $(left)s)"; break; fi
-      log "transient failure, resume $((ATT + 1)) after ${D}s"
-      WAKE0=$(wake_val)   # đánh thức tới TRƯỚC lỗi tạm thời này (tín hiệu cũ) không được rút ngắn lần chờ lùi
-      S0=$(date +%s); wait_key "$D"; WAITED=$((WAITED + $(date +%s) - S0))   # khoá đổi hoặc được nạp lại trong lúc chờ ⇒ nối lại sớm
-      [ "$(file_kid)" = "$CUR_KID" ] && woken && log "transient wait cut short: key $CUR_KID topped up (host wake)"
-    fi
-    NK=$(file_kid)
-    if [ "$NK" != "$CUR_KID" ]; then log "key changed $CUR_KID -> $NK"; SWAPPED=1; else SWAPPED=0; fi
-    MODE=1; ATT=$((ATT + 1))
-  done
+  codex_loop 0
 fi
 log "codex final exit $CODE"
 reap   # tiến trình nền của tác tử không được sống qua bước xuất
 
 cd "$W" || fail 12 "cd work failed"
+# ---- accept begin ----
+# NGHIỆM THU (08/11, chủ dự án duyệt): sau khi tác tử dừng, TRƯỚC khi xuất patch, chạy accept_check.mjs của primer (đính kèm --attach
+# …/primer) trong chính hộp này, env như lệnh của tác tử (không khoá). Trượt (exit 1, có lỗi khác "uncommitted" — hộp tự commit lúc xuất)
+# và còn ≥ 15 % thời gian ⇒ MỘT vòng sửa: nối lại phiên (`resume --last`, trượt thì phiên mới) với đầu ra của kiểm, rồi kiểm lại lần 2.
+# Máy chủ (box_codex.mjs parseAccept) đọc các dòng "accept …" của box.log vào meta.json + tóm tắt; đầu ra đầy đủ: /work/evidence/accept/.
+# Kết quả chỉ để THAM KHẢO cho soát (tác tử sửa được mọi thứ trong hộp); mã thoát của lượt (exit_code) giữ theo lượt Codex đầu.
+ACC=/work/attach/primer/accept_check.mjs
+ACC_DIR=/work/evidence/accept
+ACC_FAILS=-
+accept_run() { # $1 = vòng (1|2). Trả mã thoát accept_check (0 đạt, 1 trượt, 2 lỗi, 124 quá giờ); 125 = bỏ qua vì hết giờ.
+  R=$1; L=$(left); TO=$((L - 240)); [ "$TO" -gt "${BOX_ACCEPT_MAX_SEC:-2400}" ] && TO=${BOX_ACCEPT_MAX_SEC:-2400}
+  if [ "$TO" -lt 90 ]; then log "accept round $R skipped: only ${L}s left"; return 125; fi
+  mkdir -p "$ACC_DIR"; F="$ACC_DIR/round$R.txt"; S0=$(date +%s)
+  ( cd "$W" && timeout -k 10 "$TO" env -i HOME="$HOME" PATH="$PATH" USER=agent LOGNAME=agent SHELL=/bin/sh TMPDIR=/tmp BOX_TAG="${BOX_TAG:-}" \
+      PW_PATH=/usr/local/lib/node_modules/playwright-core/index.mjs CHROME_PATH=/usr/bin/chromium NODE_PATH=/usr/local/lib/node_modules \
+      node "$ACC" --tests-timeout-sec $((TO - 30)) --out "$ACC_DIR/round$R.json" ) > "$F" 2>&1
+  C=$?
+  SUM=$(grep -E '^ACCEPT_SUMMARY ok=[01] status=[A-Za-z-]+ fails=[a-z_,-]+$' "$F" | tail -1)
+  ST=${SUM#*status=}; ST=${ST%% *}; ACC_FAILS=${SUM#*fails=}
+  [ -n "$SUM" ] || { ST=none; ACC_FAILS=-; }
+  log "accept round $R exit $C status $ST fails $ACC_FAILS in $(( $(date +%s) - S0 ))s"
+  return $C
+}
+accept_flow() {
+  [ -f "$ACC" ] || { log "accept skipped: no accept_check.mjs (primer not attached)"; return 0; }
+  accept_run 1; C=$?
+  [ "$C" = 1 ] || return 0
+  REAL=$(printf '%s\n' "$ACC_FAILS" | tr ',' '\n' | grep -v -e '^uncommitted$' -e '^-$' -e '^$' | wc -l)
+  if [ "$REAL" -eq 0 ]; then log "accept: only uncommitted changes, the box commits them at export (no fix round)"; return 0; fi
+  L=$(left)
+  if [ $((L * 100)) -lt $((T * 15)) ]; then log "accept fix round skipped: ${L}s left < 15% of ${T}s"; return 0; fi
+  { printf '%s\n\n' "BOX ACCEPTANCE CHECK FAILED. After you stopped, the box ran \`node $ACC\` (tag ${BOX_TAG:-?}) and it failed (output below; full copy in $ACC_DIR/round1.txt). Fix these acceptance failures, then re-run accept_check (\`node $ACC --tag ${BOX_TAG:-<TAG>}\`) until it passes. If a failure cannot be fixed honestly, change the LAST line of the report to 'STATUS: NO-GO ...' or 'STATUS: PARTIAL ...' with the reason - never game the check. Your background processes were stopped. Commit everything. About $((L / 60)) minutes of wall time remain; keep the task's time budget and report rules."
+    echo '```'; head -c 8000 "$ACC_DIR/round1.txt"; echo; echo '```'; } > "$ACC_PROMPT"
+  log "accept fix round start (left ${L}s of ${T}s)"
+  FIRST_CODE=$CODE
+  codex_loop 3
+  log "accept fix round codex exit $CODE"
+  CODE=$FIRST_CODE
+  reap
+  cd "$W" || fail 12 "cd work failed"
+  accept_run 2
+  return 0
+}
+[ "${BOX_DRY:-0}" = 0 ] && accept_flow
+# ---- accept end ----
 G="git -c core.hooksPath=/dev/null -c core.fsmonitor=false"
 $G add -A -- . "$ADD_EXCL"
 $G commit -q --no-verify -m "box: thay đổi chưa commit lúc kết thúc lượt" >/dev/null 2>&1 || true

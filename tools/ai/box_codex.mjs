@@ -788,6 +788,30 @@ export async function checkEvidence(outDir, key) {
   return { bytes: st.size, sha256: crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex') };
 }
 
+// 08/11 NGHIỆM THU trong hộp (run.sh accept_flow + box-attach/primer/accept_check.mjs): đọc các dòng "accept …" của box.log (dữ liệu hộp —
+// chỉ lấy theo mẫu cố định; dòng cuối cùng của mỗi loại thắng vì dòng thật của run.sh tới SAU khi tác tử đã bị reap).
+// → null (không có dòng nào: hộp cũ / chạy khô) hoặc { rounds: [{round, exit, status, fails, s} | {round, skipped}], fix: {…}|null, ok }.
+// ok = vòng cuối đạt (exit 0) hoặc chỉ trượt "uncommitted" (hộp tự commit lúc xuất); null nếu không vòng nào chạy được.
+export function parseAccept(blog) {
+  const s = String(blog || ''), last = (re) => [...s.matchAll(re)].at(-1);
+  const rounds = [];
+  for (const r of [1, 2]) {
+    const m = last(new RegExp(`\\] accept round ${r} exit (\\d{1,3}) status ([A-Za-z-]{1,12}) fails ([a-z_,-]{1,300}) in (\\d{1,7})s$`, 'gm'));
+    const k = last(new RegExp(`\\] accept round ${r} skipped: only (-?\\d{1,7})s left$`, 'gm'));
+    if (m && (!k || m.index > k.index)) rounds.push({ round: r, exit: +m[1], status: m[2], fails: m[3] === '-' ? [] : m[3].split(',').filter(Boolean), s: +m[4] });
+    else if (k) rounds.push({ round: r, skipped: `only ${k[1]}s left` });
+  }
+  const noPrimer = /\] accept skipped: no accept_check\.mjs/m.test(s);
+  const start = last(/\] accept fix round start \(left (\d{1,7})s of (\d{1,7})s\)$/gm), skip = last(/\] accept fix round skipped: (\d{1,7})s left < 15% of (\d{1,7})s$/gm);
+  const fexit = last(/\] accept fix round codex exit (\d{1,3})$/gm), onlyUnc = /\] accept: only uncommitted changes/m.test(s);
+  const fix = start ? { started: true, left_s: +start[1], budget_s: +start[2], codex_exit: fexit ? +fexit[1] : null }
+    : skip ? { started: false, reason: `${skip[1]}s left < 15% of ${skip[2]}s` } : onlyUnc ? { started: false, reason: 'only uncommitted' } : null;
+  if (!rounds.length && !noPrimer && !fix) return null;
+  const ran = rounds.filter((r) => !r.skipped), fin = ran.at(-1);
+  const ok = !fin ? null : fin.exit === 0 || (fin.exit === 1 && fin.fails.length > 0 && fin.fails.every((f) => f === 'uncommitted'));
+  return { rounds, fix, ok, status: fin ? fin.status : null, fails: fin ? fin.fails : [], skipped: noPrimer ? 'no accept_check.mjs (primer not attached)' : undefined };
+}
+
 function lastUsage(outDir) {
   const t = readUntrusted(path.join(outDir, 'codex.jsonl'), 512 << 20); let u = null;
   for (const l of t.split('\n')) { if (!l.includes('usage')) continue; try { const j = JSON.parse(l); if (j.type === 'turn.completed' && j.usage) u = j.usage; } catch {} }
@@ -1030,7 +1054,7 @@ async function main() {
     '--mount', `type=bind,src=${inDir},dst=/in,readonly`,
     '-e', 'APINEW_KEY', '-e', `HTTPS_PROXY=${PROXY_URL}`, '-e', `HTTP_PROXY=${PROXY_URL}`, '-e', `https_proxy=${PROXY_URL}`, '-e', `http_proxy=${PROXY_URL}`,
     '-e', 'NO_PROXY=', '-e', 'no_proxy=', '-e', `BOX_MODEL=${model}`, '-e', `BOX_EFFORT=${effort}`, '-e', `BOX_TIMEOUT_SEC=${Math.round(timeoutMin * 60)}`,
-    '-e', `BOX_BASE_URL=${RELAY}`, '-e', `BOX_EVIDENCE_MB=${evidenceMb}`, '-e', `BOX_RESUME_WAIT_SEC=${Math.round(resumeWaitMin * 60)}`,
+    '-e', `BOX_BASE_URL=${RELAY}`, '-e', `BOX_EVIDENCE_MB=${evidenceMb}`, '-e', `BOX_TAG=${tag}`, '-e', `BOX_RESUME_WAIT_SEC=${Math.round(resumeWaitMin * 60)}`,
     ...(dryKeyswap ? ['-e', 'BOX_DRY=keyswap', '-e', `BOX_DRY_QUOTA_KIDS=${pool[0].id} ${pool[1].id}`, '-e', 'BOX_RESUME_BASE_SEC=1', '-e', 'BOX_KEY_POLL_SEC=1'] : dryResume ? ['-e', 'BOX_DRY=resume', '-e', 'BOX_RESUME_BASE_SEC=1'] : dryChrome ? ['-e', 'BOX_DRY=chrome', '-e', `BOX_DRY_QUALITY=${assetsMode === 'full' ? 'full' : 'lite'}`] : dryDeps ? ['-e', 'BOX_DRY=deps', '-e', `BOX_DRY_DEPS_TESTS=${depsTests.join(' ')}`] : dry ? ['-e', 'BOX_DRY=1'] : []), IMG];
   // Khoá chỉ đi qua env của tiến trình docker CLI (không nằm trên dòng lệnh, không ghi tệp).
   const denv = {}; for (const k of ['PATH', 'Path', 'SystemRoot', 'USERPROFILE', 'HOME', 'APPDATA', 'LOCALAPPDATA', 'ProgramData', 'ProgramFiles', 'TEMP', 'TMP', 'DOCKER_HOST', 'DOCKER_CONTEXT']) if (process.env[k]) denv[k] = process.env[k];
@@ -1085,6 +1109,7 @@ async function main() {
   const resumes = (readUntrusted(`${outDir}/box.log`, 8 << 20).match(/\] codex start key [0-9a-f]{8} \(attempt [1-9]/g) || []).length; // mọi lần (khởi) chạy lại Codex
   const codexExit = Number(readUntrusted(`${outDir}/exit_code`, 64).trim() || NaN);
   const boxTree = readUntrusted(`${outDir}/base_tree.txt`, 128).trim();
+  const accept = parseAccept(readUntrusted(`${outDir}/box.log`, 8 << 20)); // nghiệm thu trong hộp (run.sh accept_flow) — tham khảo
   let imp = { reject: unpack.err ? `luồng ra hỏng: ${unpack.err}` : 'không nhập (container lỗi/hết giờ trước khi xuất)' };
   if (!unpack.err && Number.isFinite(codexExit) && !killed) imp = importPatch({ repo, baseSha, tag, model, effort, runDir, outDir, key: secrets, denyPaths: assets ? new Set(assets.files) : null, denyOids: assets ? new Set(assets.oids) : null, depOids, excludes });
   const branch = imp.commit ? `box/${tag}` : null;
@@ -1123,7 +1148,7 @@ async function main() {
     code: Number.isFinite(codexExit) ? codexExit : code, docker_exit: code, killed, egress, reaped_volumes: reaped, in_mb: +inMb.toFixed(1), work_mb: workMb, image: IMG,
     assets: assets ? { mode: assetsMode, sha: assets.sha, store: assets.store, files: assets.files.length, mb: +assetsMb.toFixed(1) } : null,
     out_bytes: rb.outBytes, stream_junk_bytes: unpack.junk_bytes ?? null, stream_ignored: unpack.ignored || [], min_free_gb: rb.minFreeGB,
-    base_tree_match: excludes.length ? null : boxTree === baseTree, resumes, evidence, proxy,
+    base_tree_match: excludes.length ? null : boxTree === baseTree, resumes, evidence, proxy, accept,
     tokens: lastUsage(outDir), last: readUntrusted(`${outDir}/last.md`, 1 << 20).slice(0, 1500), out: outDir };
   fs.mkdirSync(path.dirname(SPEND), { recursive: true });
   if (dryKeyswap) { // máy chủ kiểm, CHỈ bằng id: hộp đã chạy với khoá B, đã commit, không văn bản khoá nào trong nhật ký/meta/tóm tắt
@@ -1140,7 +1165,7 @@ async function main() {
       fresh_fallback: (blog.match(/\] resume under new key failed .*fresh session/g) || []).length === 2,
       no_key_text: !texts.some((t) => secrets.some((k) => t.includes(k))) && keyLeaks.length === 0, files_scanned: scan.length };
     summary.ok = summary.ok && ['swapped', 'confirmed', 'quota_seen', 'started_c', 'committed_c', 'kept_work', 'fresh_fallback', 'no_key_text'].every((k) => summary.dry_keyswap[k] === true);
-  } else writeMeta({ keys: watcher ? watcher.acct : null, key_swaps: watcher ? watcher.swaps : [], key_wakes: watcher ? watcher.wakes : [], key_events: keyEvents });
+  } else writeMeta({ keys: watcher ? watcher.acct : null, key_swaps: watcher ? watcher.swaps : [], key_wakes: watcher ? watcher.wakes : [], key_events: keyEvents, accept });
   if (!dry) fs.appendFileSync(SPEND, JSON.stringify({ at: new Date().toISOString(), tag, model, usd, keys: watcher ? Object.fromEntries(Object.entries(watcher.acct).map(([id, a]) => [id, a.usd ?? null])) : null, key_swaps: watcher ? watcher.swaps.length : 0, minutes, branch, files_changed: summary.files_changed, code: summary.code }) + '\n');
   console.log(JSON.stringify(summary, null, 1));
   process.exitCode = summary.ok ? 0 : 1;
