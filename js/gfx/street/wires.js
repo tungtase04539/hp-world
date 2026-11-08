@@ -108,7 +108,9 @@ export const wires={id:2,name:'wires',run(state){
  for(const {A,B,id,stat}of restoreSpans){
   if(!stat.tangle)continue;
   const scale=stat.landmark?STREET_RULES.overlays.LANDMARK.mult.wires:1;
-  const target=Math.max(stat.n,Math.round(lerp(...stat.range,stat.tangle===2?1:.85)*scale));
+  // Both tangle levels reach the authored upper range; weak-profile trimming
+  // excludes these additions without touching the original strands.
+  const target=Math.max(stat.n,Math.round(stat.range[1]*scale));
   const before=stat.n;
   for(let k=before;k<target;k++){
    const r=rng(A.side,A.slot+':'+B.id+':restore:'+k,2),u=r(),kind=u<.35?'power_lv':u<.7?'telecom':u<.85?'coax':'fibre_drop';
@@ -150,7 +152,9 @@ export const wires={id:2,name:'wires',run(state){
 }};
 export function trimWires(full,profile){
  const cap=STREET_RULES.caps.instances[profile].wire_strands_near,weak=profile==='T1'||profile==='T0';
- return full.filter(w=>(w.strand===undefined||w.strand<cap)&&(!weak||(!w.droop&&!w.tangle))).map(w=>{
+ // Restored mass belongs to T3/T2/T2M. Weak profiles retain the exact old
+ // selection, so additions cannot create new submitted-work overruns.
+ return full.filter(w=>(w.strand===undefined||w.strand<cap)&&(!weak||(!w.droop&&!w.tangle&&!w.restored))).map(w=>{
   const {curve:c,...wire}=w;
   if(c)wire.pts=curve(c.a,c.b,c.sag,w.far?6:WIRE_SEGMENTS[profile],c.spread,c.phase);
   return wire;
