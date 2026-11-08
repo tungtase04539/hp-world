@@ -50,8 +50,8 @@
     },
     {
       "path": "assets/art/cde/C_stamp_station.webp",
-      "bytes": 8264,
-      "sha256": "bf4658f321deed5b29afd54dd8bf220e0cf254afb29985e656eb97b6f5e1544a",
+      "bytes": 10332,
+      "sha256": "d111ec85b2c57fb4979d7883d13878bb0dc2dee4dc04c0758d5045452372ce36",
       "source": "C_stamp_station"
     },
     {
@@ -104,8 +104,8 @@
     },
     {
       "path": "assets/art/cde/C_stamp_bridge.webp",
-      "bytes": 7646,
-      "sha256": "645d837fb40e0752f47858351f78141b0ad93247cff1eb6ef9bb35b1848af547",
+      "bytes": 10566,
+      "sha256": "f2b20cc555c37fde20bb77c11e90395653e21fe9fb45a8614d95923b57e6e85b",
       "source": "C_stamp_bridge"
     },
     {
