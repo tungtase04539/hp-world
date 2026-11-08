@@ -15,6 +15,7 @@ import {SIDEWALK_BY_ROAD,SIDEWALK_DEFAULT} from '../../../js/sidewalks.js';
 import * as MARK from '../../../js/roadmarks.js';
 import {CITYX_ROADS,CITYX_ALLEYS} from '../../data/cityx_osm.mjs';
 import {STREET_RULES} from '../../../js/gfx/street/street_data.js';
+import {Grid,bbox} from '../../bgeom.mjs';
 import {buildFacadeAtlas,MOD,SIGN_CELLS} from '../../../js/facade_atlas.js';
 import {hash32} from '../../../js/gfx/kits/variant.js';
 import {fallbackPixels} from '../../../js/gfx/kits/cards.js';
@@ -102,6 +103,38 @@ export function avenueSamples(cell,grid){
   for(const [key,y]of values){const [x,z]=key.split(',').map(Number),g=heightAt(grid,x,z),gap=y-g;if(!finite(g)){missing++;closeFailures++;continue;}minGap=Math.min(minGap,gap);maxGap=Math.max(maxGap,gap);if(gap<.02-1e-5)failures++;if(gap<.02-1e-5||gap>.03+1e-5){closeFailures++;if(examples.length<8)examples.push({x,z,ground:g,road:y,gap});}}
   return {key:cell.key,samples:values.size,failures,closeFailures,missing,minGap:finite(minGap)?minGap:null,maxGap:finite(maxGap)?maxGap:null,examples};
 }
+// This census uses emitted grid/road vertices, independently of the builder's
+// cached rejected-plane audit. A nearby support corner need not lie on a road.
+export function avenueVertexAudit(grid,triangles,impossible,{baseHeight=groundHeightNoDeck,waterAt=isWater,deckAt=()=>-Infinity}={}){
+  const index=new Grid(30),records=new Map(impossible.map(p=>[`${p.x},${p.z}`,p])),roadValues=new Map();
+  triangles.forEach((p,i)=>index.insert(i,bbox(p.map(v=>[v[0],v[2]]))));
+  const result={gridVertices:grid.size,roadVertices:0,dryRoadVertices:0,closeFailures:0,lowerGapFailures:0,wideGapFailures:0,loweringLimitVertices:0,maxAppliedLowering:0,
+    impossible:{unique:records.size,invalid:0,onGrid:0,offGrid:0,onRoad:0,offRoad:0,gapFailures:0,gapPasses:0,lowerGapFailures:0},
+    landFallback:{maskedRoadVertices:0,withoutLandWouldLower:0,changedMaskedVertices:0,maxMaskedHeightChange:0,bridgeGridVertices:0,bridgeRoadVertices:0,changedBridgeGroundVertices:0,maxBridgeGroundChange:0}};
+  for(const [key,p]of grid){
+    let road=Infinity;index.query([p.x,p.z,p.x,p.z],i=>{const y=triangleHeight(triangles[i],p.x,p.z);if(y!==null)road=Math.min(road,y);});
+    const original=baseHeight(p.x,p.z),dry=original>=.5&&!waterAt(p.x,p.z),change=p.y-.015-original,bridge=finite(deckAt(p.x,p.z));
+    if(bridge){result.landFallback.bridgeGridVertices++;if(Math.abs(change)>1e-5)result.landFallback.changedBridgeGroundVertices++;result.landFallback.maxBridgeGroundChange=Math.max(result.landFallback.maxBridgeGroundChange,Math.abs(change));}
+    if(!finite(road))continue;
+    roadValues.set(key,road);result.roadVertices++;if(dry)result.dryRoadVertices++;
+    if(bridge)result.landFallback.bridgeRoadVertices++;
+    const gap=road-p.y,low=gap<.02-1e-5,wide=gap>.03+1e-5;
+    if(low||wide)result.closeFailures++;if(low)result.lowerGapFailures++;if(wide)result.wideGapFailures++;
+    const lower=original-(road-.036);
+    if(dry){if(lower>.10000001)result.loweringLimitVertices++;result.maxAppliedLowering=Math.max(result.maxAppliedLowering,-change);}
+    else{const mask=result.landFallback;mask.maskedRoadVertices++;if(lower>0&&lower<=.10000001)mask.withoutLandWouldLower++;if(Math.abs(change)>1e-5)mask.changedMaskedVertices++;mask.maxMaskedHeightChange=Math.max(mask.maxMaskedHeightChange,Math.abs(change));}
+  }
+  for(const [key,p]of records){
+    const audit=result.impossible,original=baseHeight(p.x,p.z);
+    if(!(p.lower>0&&original>=.5&&!waterAt(p.x,p.z)))audit.invalid++;
+    if(!grid.has(key)){audit.offGrid++;continue;}audit.onGrid++;
+    if(!roadValues.has(key)){audit.offRoad++;continue;}audit.onRoad++;
+    const gap=roadValues.get(key)-grid.get(key).y;
+    if(gap<.02-1e-5||gap>.03+1e-5)audit.gapFailures++;else audit.gapPasses++;
+    if(gap<.02-1e-5)audit.lowerGapFailures++;
+  }
+  return result;
+}
 function geomCost(meshes){const out={triangles:0,bytes:0,calls:0,faceBytes:0};for(const m of meshes){out.calls++;for(const v of Object.values(m))if(v?.type)out.bytes+=decodeCityxBuffer(v).byteLength;out.triangles+=decodeCityxBuffer(m.index).length/3;
   if(m.cardFaces?.length){const texels=m.cardFaces.reduce((n,f)=>n+3+6*f.cells.length+5*(f.patches?.length||0)+4*(f.materials?.length||0)+6*(f.displays?.length||0),0),width=Math.min(1024,Math.max(1,texels));out.faceBytes+=width*Math.max(1,Math.ceil(texels/width))*16;}}
   return out;
@@ -167,8 +200,9 @@ export async function validateCityxDirectory(dir,{legacy=null,csv=null}={}){
   const rawRoads=rawRoadOracle(),grids=new Map(),policies=new Map(),roads={cells:0,rawTriangles:0,rawMisses:0,failures:[],sourceSegments:CITYX_ROADS.reduce((n,r)=>n+r.pts.length-1,0),alleySegments:CITYX_ALLEYS.reduce((n,r)=>n+r.pts.length-1,0)},styles=[],codes=new Set(),avenue=[],costs=[],profileTotals={},propGround={count:0,maxError:0,missing:0};
   const cards=readGz(path.join(dir,'cards.json.gz')),fallback=fallbackPixels(cards),cardBytes=cards.runtime?Object.values(cards.runtime.sets).reduce((n,s)=>n+Object.values(s).reduce((n,i)=>n+decodeCityxBuffer(i.data).byteLength,0),0):Object.values(fallback.sets).reduce((n,s)=>n+Object.values(s).reduce((n,i)=>n+i.data.byteLength,0),0),props=createCityxPropAssets();
   const frontGeometry={signs:0,awnings:0,quads:0,failures:[],maxPositionError:0};
-  let collisionMismatch=0,datumMax=0,datumCount=0,maxLowering=0,plainLettering=0;
-  const impossibleVertices=new Map(),geometry={buffers:0,values:0,nonFinite:0,indices:0,invalidIndices:0,materialReferences:0,invalidMaterials:0,flatMetalReferences:0,cells:[]};
+  let collisionMismatch=0,datumMax=0,datumCount=0,maxLowering=0,plainLettering=0,impossibleRecords=0;
+  const decks=makeDeckIndex(BRIDGE_WAYS),roadVertexPreservation={vertices:0,changed:0,bankVertices:0,changedBankVertices:0,bridgeDeckVertices:0,changedBridgeDeckVertices:0};
+  const impossibleVertices=new Map(),avenueTriangles=[],geometry={buffers:0,values:0,nonFinite:0,indices:0,invalidIndices:0,materialReferences:0,invalidMaterials:0,flatMetalReferences:0,cells:[]};
   for(const t of manifest.tiles){const doc=readGz(path.join(dir,t.file)),cell=decodeCityxDocument(doc),full=t.fullFile?decodeCityxDocument(readGz(path.join(dir,t.fullFile)),doc):null,old=readGz(path.join(legacy,t.file)),grid=terrainGrid(cell);grids.set(cell.key,grid);
     const bufferCensus=measureKitBuffers(cell,full);geometry.cells.push({key:cell.key,...bufferCensus});add(geometry,bufferCensus);
     if(!equal(cell.buildings,old.buildings))collisionMismatch++;
@@ -196,12 +230,26 @@ export async function validateCityxDirectory(dir,{legacy=null,csv=null}={}){
     for(let i=0;i<cell.props.length;i++){const p=cell.props[i],actual=cell.kit.propGround?.[i],height=heightAt(grid,p[0],p[1]);propGround.count++;if(!finite(actual)||!finite(height))propGround.missing++;else propGround.maxError=Math.max(propGround.maxError,Math.abs(actual-height));}
     for(const p of grid.values()){if(Math.hypot(p.x,p.z)<1849&&!isWater(p.x,p.z)){datumCount++;datumMax=Math.max(datumMax,Math.abs(p.y-.015-groundHeightNoDeck(p.x,p.z)));}maxLowering=Math.max(maxLowering,groundHeightNoDeck(p.x,p.z)+.015-p.y);}
     for(const p of cell.kit.avenue?.impossible||[])impossibleVertices.set(`${p.x},${p.z}`,p);
+    impossibleRecords+=cell.kit.avenue?.impossible?.length||0;
     avenue.push(avenueSamples(cell,grid));
+    for(const kind of ['roads','roadsBand'])avenueTriangles.push(...meshTriangles(cell.meshes[kind]));
+    for(const kind of ['roads','roadsBand']){
+      const mesh=cell.meshes[kind];if(!mesh)continue;
+      const P=decodeCityxBuffer(mesh.position),Q=old.meshes[kind]?decodeCityxBuffer(old.meshes[kind].position):[];
+      for(let i=0;i<P.length;i+=3){
+        const x=P[i],z=P[i+2],changed=P[i]!==Q[i]||P[i+1]!==Q[i+1]||P[i+2]!==Q[i+2],bank=groundHeightNoDeck(x,z)<.5||isWater(x,z),deck=decks.topAt(x,z,0),onDeck=finite(deck)&&Math.abs(P[i+1]-deck)<=.25;
+        roadVertexPreservation.vertices++;if(changed)roadVertexPreservation.changed++;
+        if(bank){roadVertexPreservation.bankVertices++;if(changed)roadVertexPreservation.changedBankVertices++;}
+        if(onDeck){roadVertexPreservation.bridgeDeckVertices++;if(changed)roadVertexPreservation.changedBridgeDeckVertices++;}
+      }
+    }
     const measured=measuredCosts(cell,full,props.geometries,cardBytes),mismatches=[];for(const profile of Object.keys(measured)){for(const k of ['triangles','calls','geometryBytes','faceBytes','bytes','props','stride'])if(measured[profile][k]!==t.profileCosts?.[profile]?.[k])mismatches.push(profile+'.'+k);add(profileTotals[profile]??=( {}),measured[profile]);}
     costs.push({key:t.key,x:t.x,z:t.z,file:t.file,downloadBytes:t.downloadBytes,fullBytes:t.fullBytes||0,profiles:measured,mismatches});
   }
   props.dispose();for(const p of Object.values(profileTotals)){p.residentBytes-=Math.max(0,costs.length-1)*cardBytes;p.cardBytes=cardBytes;}
   const allGrid=new Map();for(const g of grids.values())for(const [k,v]of g)allGrid.set(k,v);
+  const vertexAudit=avenueVertexAudit(allGrid,avenueTriangles,[...impossibleVertices.values()],{deckAt:(x,z)=>decks.topAt(x,z,0)});
+  vertexAudit.roadVertexPreservation=roadVertexPreservation;
   const patches=[];for(const x of [2850,2950])for(const z of [570,670,770]){let lo=Infinity,hi=-Infinity,square=0,count=0;for(let i=0;i<=20;i++)for(let j=0;j<=20;j++){const h=heightAt(allGrid,x+i*5,z+j*5);lo=Math.min(lo,h);hi=Math.max(hi,h);if(i<20&&j<20){square+=((heightAt(allGrid,x+(i+1)*5,z+j*5)-h)/5)**2+((heightAt(allGrid,x+i*5,z+(j+1)*5)-h)/5)**2;count++;}}patches.push({x,z,range:hi-lo,rmsSlope:Math.sqrt(square/count)});}
   const contour={edges:0,landEdges:0,bankEdges:0,bankSlopeFailures:0,switches:0,maxChannelStep:0,maxSlope:0,slopeFailures:0,allSlopeFailures:0};
   for(const p of allGrid.values())for(const [dx,dz]of [[15,0],[0,15]]){const q=allGrid.get(`${p.x+dx},${p.z+dz}`);if(!q)continue;contour.edges++;const slope=Math.abs(p.y-q.y)/15;contour.maxSlope=Math.max(contour.maxSlope,slope);if(slope>.22+1e-6)contour.allSlopeFailures++;if(isWater(p.x,p.z)||isWater(q.x,q.z)||p.y<.5||q.y<.5){contour.bankEdges++;if(slope>.22+1e-6)contour.bankSlopeFailures++;continue;}contour.landEdges++;contour.maxLandSlope=Math.max(contour.maxLandSlope||0,slope);if(slope>.22+1e-6)contour.slopeFailures++;if(p.kind!==q.kind)contour.switches++;for(let k=0;k<3;k++)contour.maxChannelStep=Math.max(contour.maxChannelStep,Math.abs(p.color[k]-q.color[k])/255);}
@@ -214,6 +262,9 @@ export async function validateCityxDirectory(dir,{legacy=null,csv=null}={}){
   const gzBytes=fs.readdirSync(dir).filter(f=>/\.json\.gz$/.test(f)).reduce((n,f)=>n+fs.statSync(path.join(dir,f)).size,0);
   report.measurements={sourceIdentity:sources,geometry,roads,relief:{patches,datumCount,datumMax,propGround},avenue:{cells:avenue,samples:avenue.reduce((n,c)=>n+c.samples,0),failures:avenue.reduce((n,c)=>n+c.failures,0),closeFailures:avenue.reduce((n,c)=>n+c.closeFailures,0),maxLowering,perVertexLimitMeters:.1,impossible:impossibleVertices.size,impossibleVertices:[...impossibleVertices.values()]},contour,awningPolicy:awning,renderStyles:styles,codes:[...codes].sort(),budget:{gzipBytes:gzBytes,cells:costs,pairs,selectableFailures:selectable,profileTotals,sharedCardBytes:cardBytes,plannedCards:cards.profiles}};
   check('finiteGeometry',geometry.buffers>0&&!geometry.nonFinite&&!geometry.invalidIndices&&!geometry.invalidMaterials,'decoded components, indices and material references');
+  report.measurements.avenue.vertexAudit=vertexAudit;
+  report.measurements.avenue.serializedImpossibleRecords=impossibleRecords;
+  check('avenueAudit',vertexAudit.impossible.invalid===0&&vertexAudit.landFallback.changedMaskedVertices===0&&roadVertexPreservation.changed===0,'positive dry-land rejected lowerings and unchanged masked bank/road/deck vertices');
   check('sourceIdentity',raw.total===80994&&sources.unique===53021&&!sources.failures.length&&!sources.missingPlans.length&&!collisionMismatch,'raw join/height/floors/collisions and complete accepted-record coverage');
   check('legacyPreservation',roads.cells===104&&!roads.failures.length&&roads.rawTriangles>0&&!roads.rawMisses,'protected meshes/collision/night changed');
   report.measurements.relief.literalAllEdgePass=contour.allSlopeFailures===0;
