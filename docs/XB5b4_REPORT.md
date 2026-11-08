@@ -1,6 +1,8 @@
 # XB5b4 — hàng xe đỗ pass 6 và kit adapter
 
-Bàn giao planner và visual factory **inactive**; chưa đủ điều kiện GO. Contract test mới đạt 13/13. Diag bắt buộc thất bại vì thiếu keep audit đã có từ base; probe browser mượn cùng phiên dừng ở lifecycle assertion dùng sai baseline tài nguyên. Bản sửa fixture và candidate cuối chưa được raster lại. Brand checker lỗi lexer trên KNOWLEDGE nền. Hai lỗi selector ban đầu đều tái hiện trên base; kết quả selector cuối được ghi bên dưới.
+Cập nhật XB5b4FU: contract **17/17**, hash main/1/2/4 worker giữ nguyên; probe browser chạy lại **5/5 profile PASS**, 54 tile bake có hình, ownership về primed baseline và không có program mới sau warm. Đo 6 đường × 3 giờ giải thích zero ở Quang Trung theo half-bay/lane; Lạch Tray 12h có 2 row hợp lệ. Fit đã đổi sang đồng đều, mũ near thêm vành/gờ, ba variant tự dựng công khai `needsLookApproval:true`. Xem `docs/XB5b4FU_REPORT.md` và `/work/evidence/xb5b4fu/`. Planner/visual factory vẫn **inactive**; world/golden/Gate B thuộc composition/host. Diag thiếu audit là artefact box, không là acceptance item của follow-up; lỗi lexer KNOWLEDGE thuộc host.
+
+Các mục dưới giữ số đo và lỗi **lịch sử XB5b4** trừ chỗ ghi cập nhật FU; các commit/provenance cũ không dùng làm tiền điều kiện follow-up.
 
 ## Base, đầu vào và phạm vi
 
@@ -33,13 +35,13 @@ Mẫu Node `ROADS_DT[0]` có 124 bay, 120 evidence side-slot, 4 fallback, reques
 
 `buildParkedRows(plan,options)` trả `{meshes,ready,update,frameStats,dispose}`. Reuse geometry riderless thật: scooter/underbone kit, `motorbikeFarGeometry({rider:false})`, `bikeGeometry(true)`; adapter manual có tank/engine/frame/exhaust tự dựng, ebike có bicycle frame/battery/hub/rack, far bicycle diamond frame tự dựng. Không nhầm G5 truck thành bike. Source mix 52/30/8/7/3 được seed và test mọi đường silhouette. Tất cả source types có adapter code; **look của variant tự dựng chưa được final C2/C3/GPU chấp nhận**.
 
-Paint resolve từ BIKE_PAINT; PARKED bit qua optWord tắt lamp, không rider limb. Mũ/áo mưa/cover được seed từ source extras; không brand/livery/font/asset mới. Geometry sau lean/accessory fit trong envelope chung 0,66×1,9×1,5 m; một số trục có thể bị nén. Tests đo vertex thật, finite bounds và nested pitch/roll/scale, giữ caller plan/source geometry nguyên vẹn.
+Paint resolve từ BIKE_PAINT; PARKED bit qua optWord tắt lamp, không rider limb. Mũ/áo mưa/cover được seed từ source extras; không brand/livery/font/asset mới. Geometry sau lean/accessory fit trong envelope chung 0,66×1,9×1,5 m. XB5b4FU đã thay fit từng trục bằng một hệ số đồng đều; footprint planner không đổi. Tests đo vertex thật, finite bounds và nested pitch/roll/scale, giữ caller plan/source geometry nguyên vẹn.
 
 Mỗi cell tối đa hai batch/draw: near và mid/card chung. Near stream theo tập member đang gần; mid resident; không material/draw mỗi xe, không concatenation 67 variants. DrawRange loại nhau theo identity. Near 40/40/25/20/0 m, profile cap vẫn binding; far >120 m chỉ T3/T2/T2M, T1 dừng <=80 m, T0 chỉ mid. Whole row chỉ chuyển card khi mọi member ở band phù hợp; những row trên boundary tiếp tục mid để không mất member.
 
 Row card bake actual far geometry qua injected renderer, hai hướng nhìn/row, render-target atlas bounded, không file asset. Restore renderer state trong finally; async lỗi/early dispose/context loss dọn ownership, restore rebake, idempotent disposal gỡ listener/warm registry. Shared kit material/source library không dispose. Failed build và LOD memory overflow dọn mesh trước khi trả lỗi. API chi tiết ở `docs/gfx/XB5b4_API.md`.
 
-Bảng dưới là Node geometry accounting **cuối**, scene synthetic wet60 m có53 member/9 row, camera gần9 m; recording renderer không phải chứng nhận raster/GPU:
+Bảng dưới là Node geometry accounting **cuối của XB5b4, trước FU** (số browser mới trong báo cáo FU), scene synthetic wet60 m có53 member/9 row, camera gần9 m; recording renderer không phải chứng nhận raster/GPU:
 
 | Profile | Near/mid/far identities | Calls | Active tris | Submitted tris | Owned GPU upper B | CPU backing B |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -100,17 +102,16 @@ Exit1. Game vào được, tier1 SwiftShader, traffic invariants wrongSide/offRo
 
 Probe adapter cùng browser ở snapshot trước refinement đã render T3: near52 member/57.278 submitted vs55.062 active, mid7.490, far18 tris/9 rows, cull0,1 draw mỗi band; renderer.info trùng accounting.18 tile bake đều nonempty,3 programs và không thêm program sau warm ở đường T3 đã chạy. `adapter-near.png` được xem, có riderless bike silhouettes thực; đây là ảnh synthetic, không golden game.
 
-**Probe tổng FAIL**: lifecycle assertion đòi renderer.info.memory tuyệt đối0, trong khi r186 giữ DFG_LUT16×16 RG16F (read-only Three source). Một favicon404 cũng được giữ trong browserErrors. Fixture cuối prime shared LUT rồi so ownership baseline và đặt data favicon; **chưa chạy lại** vì phiên Chromium duy nhất đã đóng. Vì vậy không nhận browser lifecycle/all-profile warm hoặc pixel/paint của candidate cuối PASS. Node proof cuối không thay được browser gate đó.
+**Probe lịch sử XB5b4 tổng FAIL**: lifecycle assertion đòi renderer.info.memory tuyệt đối0, trong khi r186 giữ DFG_LUT16×16 RG16F (read-only Three source). Một favicon404 cũng được giữ trong browserErrors. Fixture cuối prime shared LUT rồi so ownership baseline và đặt data favicon; **chưa chạy lại** vì phiên Chromium duy nhất đã đóng. Vì vậy không nhận browser lifecycle/all-profile warm hoặc pixel/paint của candidate cuối PASS. Node proof cuối không thay được browser gate đó.
 
 ## Hành động còn lại của host/composition
 
-1. Upstream cung cấp committed herokit keep đúng provenance rồi chạy diag lại; job này không tạo/tái tạo input không có.
-   Host còn cần xử lý cách brand checker đọc Markdown hoặc nội dung KNOWLEDGE nền theo scope riêng, rồi chạy lại nguyên check.mjs brands.
-2. Chạy corrected adapter browser fixture cuối trong phiên capture của composition, xác nhận all-profile actual counts, owned lifecycle/context restore và shader warm; giữ kết quả FAIL cũ để đối chiếu.
+1. Host xử lý lexer Markdown của brand checker trong scope riêng. Theo XB5b4FU, diag thiếu audit chỉ là artefact `--exclude audit` của box, không dùng làm acceptance item của follow-up; không tạo input audit thay thế.
+2. **Đã khép trong FU:** corrected browser fixture chạy một lần trên 5 profile; count parity, ownership sau dispose, shader warm, T0/T1 và row-card bakes đều PASS. Context restore vẫn được test Node; chưa tuyên browser context-loss PASS. Khi composition thay đổi, đo lại các tài nguyên được chia sẻ trong thế giới thật.
 3. XB5b9 merge wire mass trước composition; XB5b6/XB5b8 admit actual other-producer totals, EVERY300m real-world cell/caps/worst/golden views, texture residency và readiness. Không dùng sample Node để tuyên street total đã đạt.
 4. XB5b8 mới nối pass/factory và legacy suppression theo ID; giữ flag mặc định off. XB5b cuối chụp C2/C3 cùng toàn golden/off matrix, kiểm visibility và bàn giao. Những report XB5 cũ chỉ là snapshot.
 5. DeferredToGateB: GPU frame time/VRAM, look màu/đêm/emissive, real-GPU wire và flag-off T3/T1, combined XB10b/XB2cH,8scene4060+890M phone, OLED Care off trên thiết bị thật, owner review24h. Không gate nào trong danh sách này được đánh PASS bởi box.
 
 Self-review từng acceptance, lệnh/exit/evidence và final scope/brand/append-only checks nằm `/work/evidence/xb5b4/self_review.md`. Không có quyền/người dùng action nào đang chờ duyệt.
 
-STATUS: PARTIAL: diag thiếu audit nền; brand gate lỗi lexer KNOWLEDGE nền; browser lifecycle/all-profile probe cuối chưa xác nhận; world/golden/Gate B thuộc composition/host.
+STATUS: PARTIAL: FU đã khép browser lifecycle/all-profile probe và đạt 17/17 contract; còn activation/world/golden/Gate B và lexer brand checker thuộc composition/host.

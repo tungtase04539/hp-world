@@ -5,10 +5,11 @@ import {createHash} from 'node:crypto';
 import {Worker} from 'node:worker_threads';
 import * as THREE from 'three';
 import {rawInput,normalized,stateFor,run,fakeRenderer} from './fixtures/gfx_xb5b4/input.mjs';
+import {measureRealRoads,realRoadState,ROAD_INDICES,HOURS} from './fixtures/gfx_xb5b4/real_roads.mjs';
 import {createDressingState,finishDressingPlan} from '../js/gfx/street/context.js';
 import {reservePlacement,trimDressing} from '../js/gfx/street/layout.js';
 import {STREET_KIT,STREET_RULES} from '../js/gfx/street/street_data.js';
-import {BIKE_PAINT,OPT,optWord,kitMaterial} from '../js/models_kit.js';
+import {BIKE_PAINT,CH,OPT,optWord,kitMaterial,motorbikeGeometry,motorbikeFarGeometry} from '../js/models_kit.js';
 import {bikeGeometry} from '../js/vehicles.js';
 import {listWarm} from '../js/gfx/warmup.js';
 import {poles} from '../js/gfx/street/poles.js';
@@ -23,6 +24,11 @@ const profiles=['T3','T2','T2M','T1','T0'];
 function ordered(x){if(Array.isArray(x))return x.map(ordered);if(x&&typeof x==='object')return Object.fromEntries(Object.keys(x).sort().map(k=>[k,ordered(x[k])]));return x;}
 function finite(x){if(typeof x==='number')assert.ok(Number.isFinite(x));else if(x&&typeof x==='object'){assert.ok(!(x instanceof Map));for(const v of Object.values(x))finite(v);}else assert.notEqual(typeof x,'function');}
 function canonical(plan){return {bikes:plan.bikes,bikeRows:plan.bikeRows,bikeLods:plan.bikeLods};}
+function oneBike(type='scooter',extras={}){
+ const source=run(parked,rawInput({cells:1,length:15})),b={...source.bikes[0],type,extras:{helmetMirror:false,helmetSeat:false,raincoat:false,cover:false,...extras}};
+ const row={...source.bikeRows.find(r=>r.id===b.rowId),members:[b.id],memberFootprints:[{id:b.id,footprint:b.footprint}]};
+ return {...source,bikes:[b],bikeRows:[row],bikeLods:{near:[b.id],mid:[b.id]}};
+}
 const pointDistance=(p,a,b)=>{const dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dz)/(dx*dx+dz*dz)));return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dz);};
 function disjoint(A,B){for(const P of [A,B])for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],nx=b[1]-a[1],nz=a[0]-b[0],pa=A.map(v=>v[0]*nx+v[1]*nz),pb=B.map(v=>v[0]*nx+v[1]*nz);if(Math.max(...pa)<=Math.min(...pb)+1e-7||Math.max(...pb)<=Math.min(...pa)+1e-7)return true;}return false;}
 async function workerPlan(cells){return new Promise((resolve,reject)=>{let plan;const w=new Worker(new URL('./fixtures/gfx_xb5b4/worker.mjs',import.meta.url),{execArgv:[],workerData:{cells}});w.once('message',p=>{plan=p;});w.once('error',reject);w.once('exit',c=>{if(c||!plan)reject(Error('worker exit '+c));else resolve(plan);});});}
@@ -51,6 +57,7 @@ if(!available){
    merged.stats.parked=stats;const combined=finishDressingPlan(merged,'T3');assert.equal(hash(ordered(combined)),hash(ordered(a)),'full plan workers='+n);
   }
   console.log('XB5b4 canonical full-plan hash='+hash(ordered(a))+' workers=main,1,2,4');
+  assert.equal(hash(ordered(a)),'7ba93b1696a5da05e9c72eb19d90a9567ffd4a7e268f1363f32e8d352e8c2b25');
  });
  test('measured evidence, known zero, counted fallback and EV_BIKE_ROW calibration survive normalization without mutation',()=>{
   const raw=rawInput({cells:1,density:.5}),snapshot=JSON.stringify(raw),state=stateFor(parked,raw);parked.parkedPass.run(state);assert.equal(JSON.stringify(raw),snapshot);
@@ -81,6 +88,32 @@ if(!available){
   const s=stateFor(parked,raw,{poleI:legacy,spans:[legacy]});poles.run(s);wires.run(s);
   assert.ok(s.items.length>0&&s.wires.length>0);const before=hash({items:s.items,wires:s.wires,colliders:s.colliders,seq:s.seq});
   parked.parkedPass.run(s);assert.equal(hash({items:s.items,wires:s.wires,colliders:s.colliders,seq:s.seq}),before);
+ });
+ test('XB5b4FU real-road census preserves authored half-bay zero and at least two parkable rows',()=>{
+  const census=measureRealRoads();assert.equal(new Set(ROAD_INDICES).size,6);assert.equal(new Set(census.rows.map(r=>r.class)).size,4);
+  assert.equal(census.rows.length,ROAD_INDICES.length*HOURS.length);
+  for(const r of census.rows){assert.equal(r.complete,true);assert.ok(r.bays>0);assert.ok(r.peakDensity<=1.3);assert.ok(r.requested>=r.placedBeforeTrim);assert.equal(r.bikes,r.placedBeforeTrim);}
+  for(const hour of HOURS){
+   const r=census.rows.find(r=>r.index===0&&r.hour===hour);assert.ok(r.requested>0);assert.equal(r.bikes,0);assert.equal(r.rows,0);
+   assert.ok(r.bands.every(b=>b.spillAvailable<parked.PARKED_ENVELOPE.depth));
+   assert.ok(r.rejected['open-shop-half']>0);
+  }
+  // XD3 §7/§8 and street_rules passes[5], zones.walk/kerb: even the
+  // narrow-sidewalk kerb fallback is only .7m and cannot straddle the walk lane.
+  assert.equal(parked.PARKED_ENVELOPE.depth,1.9);assert.ok(.7<parked.PARKED_ENVELOPE.depth);
+  for(const angle of [60,75,90])for(const jitter of [-7,0,7]){
+   const a=(angle+jitter)*Math.PI/180,depth=1.9*Math.abs(Math.sin(a))+.66*Math.abs(Math.cos(a));
+   assert.ok(depth>=1.9-1e-7,'no authored pose can fit the narrow kerb band');
+  }
+  const state=realRoadState(12,12),plan=finishDressingPlan(state,'T3');assert.ok(plan.bikeRows.length>=2);assert.ok(plan.bikes.length>=2);
+  for(const b of plan.bikes){
+   assert.equal(b.openShop,false);const S=plan.input.sides.find(s=>s.id===b.side);
+   for(const [x,z] of b.footprint){
+    const lat=(x-S.ax)*S.nx+(z-S.az)*S.nz;
+    assert.ok(lat>=S.xs.curb+.7+S.walkWidth-1e-7&&lat<=S.xs.fac);
+    assert.equal(Math.floor(x/300)+':'+Math.floor(z/300),b.cell);
+   }
+  }
  });
  test('hour 0/7/12/20/23, inverted residential curve, authored night and always exceptions',()=>{
   const got={};for(const h of [0,7,12,20,23]){const s=stateFor(parked,rawInput({cells:1,hour:h,use:'cafe',shopType:'ca_phe'}));parked.parkedPass.run(s);got[h]=s.stats.parked.densities[0];const d=got[h];assert.equal(d.hourFactor,STREET_RULES.hours.cafe[h]);assert.equal(d.nightFactor,h<5||h>=22?.15:1);}
@@ -137,6 +170,63 @@ if(!available){
   const shader={uniforms:{},vertexShader:THREE.ShaderLib.standard.vertexShader,fragmentShader:THREE.ShaderLib.standard.fragmentShader};v.meshes.find(m=>m.userData.lod===1).material.onBeforeCompile(shader);assert.match(shader.vertexShader,/kitBit\(12\.0\).*0\.0/);assert.match(shader.fragmentShader,/texture2D\(uParkedAtlas/);
   assert.ok(renderer.log.some(x=>x[0]==='render'&&x[1]>0&&x[2]===0&&x[3]>0&&x[4]));assert.ok(stats.resources.gpuBytes>0);assert.ok(stats.resources.cpuBytes>0);assert.ok(stats.resources.textures<=1);
   v.dispose();v.dispose();assert.equal(listWarm().length,before);assert.equal(renderer.listenerCount(),0);const after=v.frameStats();assert.equal(after.calls,0);assert.equal(after.resources.gpuBytes,0);assert.equal(after.resources.geometries,0);assert.equal(after.resources.variantGeometries,0);assert.equal(after.resources.textures,0);assert.equal(hash(p),planHash);assert.equal(hash(Array.from(source.attributes.position.array)),sourceHash);assert.equal(sourceDisposed,0);assert.equal(sharedDisposed,0);
+ });
+ test('XB5b4FU motorbike factories remain fresh and later source geometry survives adapter disposal',async()=>{
+  const snapshot=g=>({attributes:Object.fromEntries(Object.entries(g.attributes).sort(([a],[b])=>a.localeCompare(b)).map(([k,a])=>[k,{count:a.count,itemSize:a.itemSize,normalized:a.normalized,data:hash(Array.from(a.array))}])),indexCount:g.index.count,index:hash(Array.from(g.index.array))});
+  const sources=[];let disposed=0;
+  try{
+   for(const make of [()=>motorbikeGeometry('scooter'),()=>motorbikeFarGeometry({rider:false})]){
+    const a=make(),b=make();sources.push(a,b);assert.notEqual(a,b);assert.deepEqual(snapshot(a),snapshot(b));
+    for(const key of Object.keys(a.attributes))assert.notEqual(a.attributes[key].array,b.attributes[key].array,'fresh attribute '+key);
+    assert.notEqual(a.index.array,b.index.array);a.addEventListener('dispose',()=>disposed++);b.addEventListener('dispose',()=>disposed++);
+   }
+   const before=snapshot(sources[0]),p=oneBike(),v=visual.buildParkedRows(p,{renderer:fakeRenderer()});
+   try{await v.ready;v.update({position:p.bikes[0].pose});}finally{v.dispose();}
+   const later=motorbikeGeometry('scooter');sources.push(later);assert.deepEqual(snapshot(later),before);assert.deepEqual(snapshot(sources[0]),before);assert.equal(disposed,0);
+  }finally{sources.forEach(g=>g.dispose());}
+ });
+ test('XB5b4FU uniform fit preserves source proportions and discloses self-made variants awaiting look approval',async()=>{
+  const p=oneBike(),v=visual.buildParkedRows(p,{renderer:fakeRenderer()});
+  try{
+   await v.ready;v.update({position:p.bikes[0].pose});const stats=v.frameStats(),measurement=stats.geometry['scooter:0'];
+   assert.equal(typeof measurement.fitScale,'number');assert.ok(measurement.fitScale>0&&measurement.fitScale<=1);
+   const b=p.bikes[0],g=v.meshes.find(m=>m.userData.lod===0).geometry.clone();
+   try{
+    g.translate(-b.pose.x,-b.pose.y,-b.pose.z);g.rotateY(-b.pose.yaw);g.computeBoundingBox();
+    const size=g.boundingBox.getSize(new THREE.Vector3()).toArray();
+    for(let i=0;i<3;i++)assert.ok(Math.abs(size[i]/measurement.sourceBounds[i]-measurement.fitScale)<.006,'axis '+i+' keeps source proportion');
+   }finally{g.dispose();}
+   assert.deepEqual(stats.missingSourceVariants.map(v=>[v.type,v.part,v.lods,v.needsLookApproval]),[
+    ['manual_sport','body',[0,1],true],['ebike','body',[0,1],true],['bicycle','far',[1],true]]);
+   stats.missingSourceVariants[0].needsLookApproval=false;assert.equal(v.frameStats().missingSourceVariants[0].needsLookApproval,true);
+  }finally{v.dispose();}
+ });
+ test('XB5b4FU helmet brim and ridge use the helmet channel only near with at most forty extra triangles',async()=>{
+  for(const type of Object.keys(STREET_KIT.bike_row.type_mix)){
+   const counts=[];
+   for(const extras of [{},{helmetMirror:true},{helmetSeat:true},{helmetMirror:true,helmetSeat:true}]){
+    const p=oneBike(type,extras),v=visual.buildParkedRows(p,{renderer:fakeRenderer()});
+    try{
+     await v.ready;v.update({position:p.bikes[0].pose});const row=[];
+     for(const lod of [0,1]){
+      const m=v.meshes.find(m=>m.userData.lod===lod),g=m.geometry,k=g.attributes.aKit;
+      const range=m.userData.parkedRanges.find(r=>r.kind==='bike'),first=range.vertexOffset,last=first+range.vertexCount;
+      let triangles=0,details=0;
+      for(let i=0;i<g.index.count;i+=3){const ids=[g.index.getX(i),g.index.getX(i+1),g.index.getX(i+2)];if(ids.every(v=>v>=first&&v<last&&k.getX(v)===CH.HELM))triangles++;}
+      // The visor and ridge use a darker helmet tint within the same material.
+      for(let i=first;i<last;i++)if(k.getX(i)===CH.HELM&&g.attributes.color.getX(i)<.9)details++;
+      row.push(triangles);if(lod===0&&(extras.helmetMirror||extras.helmetSeat))assert.ok(details>0,'near brim/ridge '+type);if(lod===1)assert.equal(details,0);
+     }
+     counts.push(row);
+    }finally{v.dispose();}
+   }
+   const localMirror=['ebike','bicycle'].includes(type),shellNear=48,shellMid=30;
+   for(const [i,mirror,seat] of [[1,1,0],[2,0,1],[3,1,1]]){
+    const added=counts[i][0]-counts[0][0]-shellNear*(seat+(localMirror?mirror:0));
+    assert.ok(added>0&&added<=40);assert.equal(added,20*(mirror+seat));
+    assert.equal(counts[i][1]-counts[0][1],shellMid*(mirror+seat),'no mid detail triangles');
+   }
+  }
  });
  test('mutually exclusive LOD identities, T0 no near, T1 none beyond80m; submitted triangles and <=2 calls/cell with real budgets',async()=>{
   const raw=rawInput({cells:1,length:60,density:1}),state=stateFor(parked,raw);parked.parkedPass.run(state);

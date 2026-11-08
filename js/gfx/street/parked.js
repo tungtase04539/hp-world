@@ -128,6 +128,10 @@ function safe(state,B,S,P,blockers,lo,hi,openShop){
  return null;
 }
 function bands(S,B){
+ // XD3 §8 / passes[5]: intersect the spill with the kerb-side half for an
+ // open shop. Coordinates here run from road centre toward facade, opposite
+ // zones.doc. A narrow/empty intersection must reject the full 1.9m footprint;
+ // the .7m kerb fallback cannot straddle the continuous P/S/T walk lane.
  const openShop=!!B.choice.shopType&&B.choice.hourFactor>0;
  const max=openShop?(S.xs.curb+S.xs.fac)/2:S.xs.fac-.05;
  const min=['p','s','t'].includes(S.c)?S.xs.curb+.7+S.walkWidth:S.xs.curb+.05;

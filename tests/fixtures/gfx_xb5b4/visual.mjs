@@ -1,4 +1,4 @@
-// Used only by the one diagnostic browser, after the game page is closed.
+// Borrow the capture browser after closing its game context; no diagnostic audit.
 const result={done:false,ok:false,profiles:[],bakes:[],errors:[]};window.__xb5b4=result;
 let renderer;
 try{
@@ -10,6 +10,8 @@ try{
  const {warmAll,listWarm}=await import('../../../js/gfx/warmup.js');
  const state=stateFor(parked,rawInput({cells:1,length:60,wet:true}));parked.parkedPass.run(state);
  renderer=new THREE.WebGLRenderer({alpha:true,antialias:false});renderer.setSize(640,360);renderer.setPixelRatio(1);document.body.append(renderer.domElement);
+ const gl=renderer.getContext(),debug=gl.getExtension('WEBGL_debug_renderer_info');
+ result.renderer={version:THREE.REVISION,webgl2:renderer.capabilities.isWebGL2,gpu:debug?gl.getParameter(debug.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER)};
  const render=renderer.render.bind(renderer);
  renderer.render=(scene,camera)=>{
   render(scene,camera);const target=renderer.getRenderTarget();
@@ -34,23 +36,26 @@ try{
   try{
    await adapter.ready;for(const m of adapter.meshes)scene.add(m);
    camera.position.set(focus.x,focus.y+3,focus.z+9);camera.lookAt(focus.x,focus.y+.7,focus.z);camera.updateMatrixWorld(true);
-   await warmAll(renderer,camera,{profile,lightingScene:scene});const programs=renderer.info.programs.length,frames=[];
+   await warmAll(renderer,camera,{profile,lightingScene:scene});const programs=renderer.info.programs.length,warmed=new Set(renderer.info.programs.map(p=>p.id)),frames=[];
    for(const distance of [9,60,150,301]){
     camera.position.set(focus.x,focus.y+3,focus.z+distance);camera.lookAt(focus.x,focus.y+.7,focus.z);camera.updateMatrixWorld(true);adapter.update(camera);renderer.render(scene,camera);
     const s=adapter.frameStats(),actual={calls:renderer.info.render.calls,triangles:renderer.info.render.triangles};
     if(actual.calls!==s.calls||actual.triangles!==s.submittedTriangles)throw Error('Submitted count mismatch '+profile);
-    if(renderer.info.programs.length!==programs)throw Error('New program after warm '+profile);
+    if(renderer.info.programs.some(p=>!warmed.has(p.id)))throw Error('New program after warm '+profile);
     if(!s.budget.ok)throw Error('Parked budget exceeded '+profile);
     if(profile==='T0'&&s.visible.near.length)throw Error('T0 near bikes');
     if(profile==='T1'&&distance>80&&s.calls)throw Error('T1 beyond 80m');
     const ids=[...s.visible.near,...s.visible.mid,...s.visible.far];if(new Set(ids).size!==ids.length)throw Error('LOD identity duplication');
-    frames.push({distance,actual,active:s.activeTriangles,near:s.visible.near.length,mid:s.visible.mid.length,far:s.visible.far.length,resources:s.resources});
+    frames.push({distance,actual,reported:{calls:s.calls,submittedTriangles:s.submittedTriangles},active:s.activeTriangles,near:s.visible.near.length,mid:s.visible.mid.length,far:s.visible.far.length,newPrograms:renderer.info.programs.filter(p=>!warmed.has(p.id)).length,resources:s.resources,budgetComplete:s.budget.complete});
     if(profile==='T3'&&distance===9)result.capture=renderer.domElement.toDataURL('image/png');
    }
-   result.profiles.push({profile,programs,frames});
+   result.profiles.push({profile,programs,frames,geometry:adapter.frameStats().geometry,missingSourceVariants:adapter.frameStats().missingSourceVariants});
   }finally{adapter.dispose();}
   if(listWarm().length!==baselineWarm)throw Error('Warm ownership leak');
-  renderer.render(scene,camera);result.profiles.at(-1).afterDispose={...renderer.info.memory};if(renderer.info.memory.geometries!==baselineMemory.geometries||renderer.info.memory.textures!==baselineMemory.textures)throw Error('Owned GPU resource leak '+profile+' '+JSON.stringify(renderer.info.memory));
+  renderer.render(scene,camera);result.profiles.at(-1).afterDispose={...renderer.info.memory};
+  const owned=adapter.frameStats().resources;result.profiles.at(-1).ownedAfterDispose=owned;
+  if(Object.entries(owned).some(([k,v])=>k!=='bakePeakBytes'&&v!==0))throw Error('Owned adapter resource leak '+profile);
+  if(renderer.info.memory.geometries!==baselineMemory.geometries||renderer.info.memory.textures!==baselineMemory.textures)throw Error('Owned GPU resource leak '+profile+' '+JSON.stringify(renderer.info.memory));
  }
  result.ok=true;
 }catch(error){result.errors.push(String(error.stack??error));}

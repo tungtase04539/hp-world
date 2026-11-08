@@ -11,6 +11,11 @@ import {SESSION_LIMITS} from './cull.js';
 
 const PROFILES=['T3','T2','T2M','T1','T0'],ROW=STREET_KIT.bike_row;
 const ADAPTERS=Object.freeze({scooter:'motorbikeGeometry(scooter, rider:none) / motorbikeFarGeometry(rider:false)',underbone:'motorbikeGeometry(underbone, rider:none) / local open underbone far',manual_sport:'local manual: open kit wheels + tank, engine, frame, exhaust',ebike:'local electric: bicycle frame + battery and rear hub',bicycle:'bikeGeometry(true) / local low-poly diamond frame'});
+const MISSING_SOURCE_VARIANTS=Object.freeze([
+ Object.freeze({type:'manual_sport',part:'body',lods:Object.freeze([0,1]),source:'self-made',needsLookApproval:true}),
+ Object.freeze({type:'ebike',part:'body',lods:Object.freeze([0,1]),source:'self-made',needsLookApproval:true}),
+ Object.freeze({type:'bicycle',part:'far',lods:Object.freeze([1]),source:'self-made',needsLookApproval:true})
+]);
 let serial=0;
 const tris=g=>(g.index?.count??g.attributes.position.count)/3;
 const bytes=g=>Object.values(g.attributes).reduce((n,a)=>n+a.array.byteLength,0)+(g.index?.array.byteLength??0);
@@ -66,10 +71,37 @@ function variant(type,lod){
   K.add(box(.24,.22,.40,0,.60,-.5),paint);
  }return K.build();
 }
-function accessories(b,lod){
+function helmetDetails(K,centre,rx,ry,rz){
+ // Twelve visor triangles plus an eight-triangle ridge prism: 20 per helmet,
+ // at most 40 per bike. Both retain CH.HELM and the shared kit material.
+ const [x,y,z]=centre;
+ K.add(box(rx*1.8,.015,rz*.7,x,y+ry*.3,z+rz*.9),{ch:CH.HELM,r:.4,shade:.62});
+ const ridge=new THREE.BufferGeometry(),w=.014,base=ry*.88,top=ry+.012,a=-rz*.4,b=rz*.4;
+ ridge.setAttribute('position',new THREE.Float32BufferAttribute([
+  -w,base,a,w,base,a,0,top,a,-w,base,b,w,base,b,0,top,b
+ ],3));
+ ridge.setIndex([0,2,1,3,4,5,0,1,4,0,4,3,1,2,5,1,5,4,2,0,3,2,3,5]);
+ ridge.translate(x,y,z);K.add(ridge,{ch:CH.HELM,r:.4,shade:.8});
+}
+function accessories(b,lod,source){
  const K=new Kit(),n=lod===0?8:5;
- if(b.extras.helmetMirror&&(lod===1||!['scooter','underbone','manual_sport'].includes(b.type)))K.add(ell([.23,.95,.36],.12,.11,.14,n,4),{ch:CH.HELM,r:.4});
- if(b.extras.helmetSeat)K.add(ell([0,.98,-.40],.13,.12,.15,n,4),{ch:CH.HELM,r:.4});
+ if(b.extras.helmetMirror){
+  if(lod===1||!['scooter','underbone','manual_sport'].includes(b.type)){
+   const centre=[.23,.95,.36];K.add(ell(centre,.12,.11,.14,n,4),{ch:CH.HELM,r:.4});
+   if(lod===0)helmetDetails(K,centre,.12,.11,.14);
+  }else{
+   // The stock mirror shell is gated inside source geometry. Locate that shell
+   // rather than duplicating private handlebar coordinates from models_kit.
+   const bounds=new THREE.Box3(),p=source.attributes.position,k=source.attributes.aKit,point=new THREE.Vector3();
+   for(let i=0;i<p.count;i++)if(k.getX(i)===CH.HELM&&k.getY(i)===OPT.MIRRORHELM+1)bounds.expandByPoint(point.fromBufferAttribute(p,i));
+   if(bounds.isEmpty())throw Error('Missing stock mirror helmet '+b.type);
+   helmetDetails(K,[(bounds.min.x+bounds.max.x)/2,bounds.max.y-.115,(bounds.min.z+bounds.max.z)/2],.125,.115,.145);
+  }
+ }
+ if(b.extras.helmetSeat){
+  const centre=[0,.98,-.40];K.add(ell(centre,.13,.12,.15,n,4),{ch:CH.HELM,r:.4});
+  if(lod===0)helmetDetails(K,centre,.13,.12,.15);
+ }
  if(b.extras.raincoat)K.add(ell([0,.92,-.5],.22,.045,.27,n,3),{c:Number.parseInt(STREET_KIT.colours['s.tarp_blue'].slice(1),16),r:.8});
  if(b.extras.cover){
   // Original plain draped cover, not a logo or a stock vehicle livery.
@@ -86,12 +118,12 @@ function realized(b,lod,cache,measurements){
  if(b.opt!==undefined&&b.opt!==expected)throw Error('Incompatible parked options '+b.id);
  const key=b.type+':'+lod;let source=cache.get(key);
  if(!source){source=clean(variant(b.type,lod));cache.set(key,source);}
- const parts=[source.clone()],extra=accessories(b,lod);if(extra)parts.push(extra);
+ const parts=[source.clone()],extra=accessories(b,lod,source);if(extra)parts.push(extra);
  const g=parts.length===1?parts[0]:mergeGeometries(parts,false);if(parts.length>1)parts.forEach(p=>p.dispose());
  g.rotateZ(b.lean??0);g.computeBoundingBox();const bb=g.boundingBox,size=new THREE.Vector3();bb.getSize(size);
- const sx=Math.min(1,(PARKED_ENVELOPE.width-.02)/size.x),sy=Math.min(1,(PARKED_ENVELOPE.height-.02)/size.y),sz=Math.min(1,(PARKED_ENVELOPE.depth-.02)/size.z);
- g.translate(-(bb.min.x+bb.max.x)/2,-bb.min.y,-(bb.min.z+bb.max.z)/2);g.scale(sx,sy,sz);
- measurements[key]??={sourceTriangles:tris(source),sourceBounds:size.toArray(),fitScale:[sx,sy,sz],adapter:ADAPTERS[b.type]};
+ const sx=(PARKED_ENVELOPE.width-.02)/size.x,sy=(PARKED_ENVELOPE.height-.02)/size.y,sz=(PARKED_ENVELOPE.depth-.02)/size.z,fitScale=Math.min(1,sx,sy,sz);
+ g.translate(-(bb.min.x+bb.max.x)/2,-bb.min.y,-(bb.min.z+bb.max.z)/2);g.scale(fitScale,fitScale,fitScale);
+ measurements[key]??={sourceTriangles:tris(source),sourceBounds:size.toArray(),fitScale,adapter:ADAPTERS[b.type]};
  const k=g.attributes.aKit,c=g.attributes.color,paint=new THREE.Color(paintHex),opt=new Float32Array(k.count);
  for(let i=0;i<k.count;i++){
   if(k.getZ(i)!==0)throw Error('Rider limb in parked geometry');
@@ -344,7 +376,7 @@ export function buildParkedRows(plan,options={}){
  }
  function frameStats(){
   const empty={profile,calls:0,shadowCalls:0,callsTotal:0,activeTriangles:0,triangles:0,submittedTriangles:0,shadowTriangles:0,shadowSubmittedTriangles:0,visible:{near:[],mid:[],far:[]},cells:[],budget:budget(profile,0,0,0,options.budgetUsage)};
-  return JSON.parse(JSON.stringify({...(!disposed&&!lost&&last?last:empty),resources:resources(),adapters:ADAPTERS,geometry:measurements,lod:policy,plannedMembers:byId.size,plannedRows:rowById.size,missingSourceVariants:[]}));
+  return JSON.parse(JSON.stringify({...(!disposed&&!lost&&last?last:empty),resources:resources(),adapters:ADAPTERS,geometry:measurements,lod:policy,plannedMembers:byId.size,plannedRows:rowById.size,missingSourceVariants:MISSING_SOURCE_VARIANTS}));
  }
  function contextLost(event){event.preventDefault?.();if(disposed)return;lost=true;epoch++;cleanup();}
  function contextRestored(){if(disposed)return;lost=false;schedule();}

@@ -28,7 +28,7 @@ Input chuẩn hóa được đánh dấu `parkedEvidenceVersion:1`, thêm `sides
 
 Mật độ tính đúng source: `bikes_per_m[class] × use.bikes × family/overlay.bikes × hour × night × evidenceFactor`, chặn đỉnh 1,3/m. `evidenceFactor=rho/0.5` khi có số đo; fallback là 1. `0.5` là calibration trong props.js, không phải một hệ số nhân thêm cho mọi cell. Đêm [22,24)∪[0,5) nhân 0,15 trừ `drink_night`/curve `always`. Residential dùng `1-residential[hour]` trong 07–21; ngoài đó bằng 0. Không có `input.hour` thì skip có diagnostic, cần replan khi clock thật đến.
 
-Các block liên tiếp trên cùng side/cell/use dùng RNG theo ID, không theo thứ tự thăm cell. Pitch đề xuất giữa tâm xe là triangular 0,68/0,76/0,95 m; footprint chồng nhau bị loại. Angle 90/75/60, jitter yaw ±7°, lateral ±0,12 m, facing theo run 4–12; gap 0,9–1,4 m sau 6–14 xe đã đặt. Đo footprint sau yaw, không chỉ đo anchor. Envelope dùng chung 0,66×1,9×1,5 m, gồm lean và extras. Xe bị từ chối nếu không giữ được non-shop door 1,2 m, nửa hè phía facade của shop đang mở, pole 0,4 m/tree 0,5 m, walk lane, pano, carriageway hoặc occupancy trước đó. Một số hè thật hẹp không có chỗ hợp lệ; rejected/requested không được tính là xe đã vẽ.
+Các block liên tiếp trên cùng side/cell/use dùng RNG theo ID, không theo thứ tự thăm cell. Pitch đề xuất giữa tâm xe là triangular 0,68/0,76/0,95 m; footprint chồng nhau bị loại. Angle 90/75/60, jitter yaw ±7°, lateral ±0,12 m, facing theo run 4–12; gap 0,9–1,4 m sau 6–14 xe đã đặt. Đo footprint sau yaw, không chỉ đo anchor. Envelope dùng chung 0,66×1,9×1,5 m, gồm lean và extras. Xe bị từ chối nếu không giữ được non-shop door 1,2 m, nửa hè phía facade của shop đang mở, pole 0,4 m/tree 0,5 m, walk lane, pano, carriageway hoặc occupancy trước đó. Một số hè thật hẹp không có chỗ hợp lệ; rejected/requested không được tính là xe đã vẽ. Theo XD3 §7/§8 và `street_rules.passes[5]`, nửa bay phía bó vỉa của shop mở vẫn phải trừ làn đi bộ liên tục P/S/T. Dải kerb 0,7 m không thể chứa footprint sâu 1,9 m hoặc lấn qua làn đi bộ. Đo 6 đường × giờ7/12/20 tại `tests/fixtures/gfx_xb5b4/real_roads.mjs`: Quang Trung (index0, hè3,5 m) giữ0; Lạch Tray (index12, hè6,7 m) có ít nhất2row lúc12h. Xem bảng và phân tích trong `docs/XB5b4FU_REPORT.md`.
 
 ## Dữ liệu đầu ra
 
@@ -61,9 +61,9 @@ visual.dispose();
 | ebike 7% | Bicycle frame thật, battery, hub và rack tự dựng |
 | bicycle 3% | `bikeGeometry(true).clone()`; far diamond frame/bánh low-poly tự dựng |
 
-Các variant manual/electric/far bicycle là nội dung thủ tục tự làm, không phải G5 truck kit. Tất cả semantic source types có đường adapter, nhưng chưa có chứng nhận look C2/C3/GPU. Extras được seed: mũ gương/mũ yên, áo mưa khi wet và cover đêm; near motorbike dùng gate helmet sẵn của kit, các đường khác thêm geometry riêng. Không rider. Shared `kitMaterial` giữ nguyên ownership; `paintToken % BIKE_PAINT.length` chọn đúng paint whitelist, `optWord([OPT.PARKED,...],seed)` tắt head/tail lamp. Explicit paint/opt không khớp bị từ chối.
+Các variant manual/electric/far bicycle là nội dung thủ tục tự làm, không phải G5 truck kit. Tất cả semantic source types có đường adapter, nhưng chưa có chứng nhận look C2/C3/GPU. Extras được seed: mũ gương/mũ yên, áo mưa khi wet và cover đêm; near motorbike dùng gate helmet sẵn của kit, các đường khác thêm geometry riêng. LOD0 có vành mũ12tam giác và gờ8tam giác cho mỗi mũ gương/yên (tối đa40tam giác thêm/xe); LOD1 không thêm chi tiết này. Tất cả giữ `CH.HELM` và cùng material kit. Không rider. Shared `kitMaterial` giữ nguyên ownership; `paintToken % BIKE_PAINT.length` chọn đúng paint whitelist, `optWord([OPT.PARKED,...],seed)` tắt head/tail lamp. Explicit paint/opt không khớp bị từ chối.
 
-Lean và extras được áp dụng trước khi fit tất cả vertex vào envelope; fit có thể nén một trục để giữ clearance. Pose có pitch/roll/scale dùng cùng thứ tự transform với shared layout. Mesh chứa geometry thực của member, không là cube/card giả ở near; không ghép 67 variants rồi collapse theo mỗi instance. Near geometry stream khi tập identity gần đổi, mid resident; mỗi cell tối đa một near mesh + một mesh mid/cards. Không material/draw riêng mỗi xe.
+Lean và extras được áp dụng trước khi fit tất cả vertex vào envelope bằng một hệ số đồng đều `Math.min(1,sx,sy,sz)`; giữ tỷ lệ của geometry nguồn. `geometry[type+':'+lod].fitScale` nay là một số, thay mảng ba hệ số. `sourceBounds` là kích thước sau lean/extras trước fit, theo lần realization đầu tiên của type/LOD; footprint planner vẫn0,66×1,9×1,5 m. Pose có pitch/roll/scale dùng cùng thứ tự transform với shared layout. Mesh chứa geometry thực của member, không là cube/card giả ở near; không ghép 67 variants rồi collapse theo mỗi instance. Near geometry stream khi tập identity gần đổi, mid resident; mỗi cell tối đa một near mesh + một mesh mid/cards. Không material/draw riêng mỗi xe.
 
 Near radius T3/T2/T2M/T1/T0 là 40/40/25/20/0 m, bị chặn thêm bởi profile. Far strip đổi sau 120 m khi cả row nằm trong band, hai hướng nhìn bake từ geometry far riderless thật. T1 cull <=80 m, T0 chỉ mid; mọi profile còn chịu source cull. Một row sát ranh band giữ member mid riêng cho tới khi có thể đổi cả row; không near+mid/far identity duplication.
 
@@ -73,6 +73,16 @@ Atlas là WebGLRenderTarget RGBA + depth, hai tile/row, tile 256×64 (T3/T2), 12
 
 `frameStats()` có calls, shadowCalls/callsTotal, active/submitted/shadow triangles, visible identity từng band, cell costs, resources, source adapter paths/geometry và `budget`. `triangles` giữ alias active; admission dùng **submittedTriangles**, kể cả optional vertices bị gate collapse. Geometry stats ghi lần realization đầu theo type/LOD; actual submitted buffers là số đo đầy đủ. Hai band dùng index drawRange loại nhau.
 
+`missingSourceVariants` giữ ba record tự dựng dưới đây, kể cả khi một profile không dùng LOD tương ứng. Đây là disclosure nguồn/look, không có nghĩa thiếu geometry lúc render. Chỉ final C2/C3 được chấp nhận mới có thể bỏ `needsLookApproval:true`; probe SwiftShader không đóng gate này.
+
+```js
+[
+  {type:'manual_sport', part:'body', lods:[0,1], source:'self-made', needsLookApproval:true},
+  {type:'ebike', part:'body', lods:[0,1], source:'self-made', needsLookApproval:true},
+  {type:'bicycle', part:'far', lods:[1], source:'self-made', needsLookApproval:true}
+]
+```
+
 Budget derives từ `BUDGET`, `SHARES`, `STREET_RULES`, `SESSION_LIMITS`; không tự tạo triangle share T0. Session-2 calls T3/T2/T2M/T1/T0: 29/24/14/11/6; street total 57/48/27/21/12. Session-2 triangles 420k/280k/126k/70k/null. `view.budgetUsage` (hoặc options) phải đưa **chi phí còn lại ngoài adapter**: `{callsStreet,callsPipeline,trianglesStreet,trianglesPipeline}`. Thiếu field dùng reservation pass1/2 để kiểm riêng adapter nhưng `budget.complete=false`; không được nhận world-budget PASS. Mọi input âm/nonfinite bị admission từ chối.
 
 Mặc định không cast shadow. `castShadow:true` cần `shadowPasses` nguyên >=0; depth material và warm registration dùng API kit sẵn. Số draw/tri shadow được tính theo số pass caller khai báo; host phải đo lại pipeline thực, kể cả culling shadow camera.
@@ -81,4 +91,4 @@ Mặc định không cast shadow. `castShadow:true` cần `shadowPasses` nguyên
 
 `ready` là Promise của generation hiện tại, kể cả rebake sau context restore. Context loss ẩn/dọn mesh; restore bake lại. Dispose idempotent, gỡ warm registrations/listeners, dọn owned geometry/card material/render target, ngăn generation cũ publish. Phải await `ready` lại sau restore trước dùng mesh. `bakePeakBytes` là historical high-water, không phải tài nguyên còn sống sau dispose.
 
-Node tests chứng minh ownership/cleanup và renderer-state contract với recording renderer. Browser probe duy nhất đã dừng ở lifecycle assertion T3 sai baseline DFG_LUT; fixture sửa baseline đã có nhưng chưa chạy lại. Không nhận browser lifecycle hoặc all-profile shader PASS cho candidate cuối; xem `docs/XB5b4_REPORT.md` và evidence để biết gate còn mở.
+XB5b4FU đã chạy lại fixture browser một lần trên T3/T2/T2M/T1/T0 bằng Chromium SwiftShader. Cả 5 profile khớp renderer calls/submitted triangles, không thêm program sau warm, 54 tile bake không rỗng, không leak so với primed baseline 0 geometry/1 shared DFG_LUT texture. T0 không near; T1 không vẽ ở khoảng cách >80 m được probe. Node còn kiểm context restore, renderer-state restoration và early/failed disposal; browser probe không phát context-loss thật. Xem `docs/XB5b4FU_REPORT.md`; C2/C3, world-budget và GPU/Gate B vẫn do composition/host xác nhận.
