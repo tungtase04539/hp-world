@@ -1,8 +1,8 @@
 # CIFIX4 — hồi quy đã xanh trên base hiện tại
 
-Ngày kiểm: 2026-11-08. Base hộp: `6f8004fc0c07b7411a15bd985421e36f3b18350a`; cây làm việc sạch trước khi chạy test.
+Ngày kiểm: 2026-11-08. Base hộp: `ff29c3ae0e4e8f2255cd8860e069dfe346a88d18`; cây làm việc sạch trước khi chạy test.
 
-`tests/gfx_xb3r_selection.test.mjs` **đã xanh trên 6f8004fc0c07b7411a15bd985421e36f3b18350a**: chạy đúng lệnh CI, 8 đạt / 0 hỏng / 0 skip, exit 0. Áp dụng mục 1 của nhiệm vụ: giữ nguyên tệp test, mã chạy và manifest đã đúng. Lượt này chỉ ghi nhận kết quả và kiến thức tích hợp.
+`tests/gfx_xb3r_selection.test.mjs` **đã xanh trên ff29c3ae0e4e8f2255cd8860e069dfe346a88d18**: chạy đúng lệnh CI, 8 đạt / 0 hỏng / 0 skip, exit 0. Áp dụng mục 1 của nhiệm vụ: giữ nguyên tệp test, mã chạy và manifest đã đúng. Lượt này chỉ ghi nhận kết quả và kiến thức tích hợp.
 
 ## Nguyên nhân và bằng chứng
 
@@ -19,7 +19,7 @@ Trong nhật ký CI được giao tại `20e2a5b`, assertion `tests/gfx_xb3r_sel
 
 Các cơ chế hiện hữu cũng yêu cầu đồng bộ nguồn: `tools/gfx/material_budget.mjs:161` từ chối tái dùng kết quả nếu nguồn cục bộ đổi; `:176` ghim budget; `:265` chỉ dung sai SHA container gzip XB1. Bẫy cần tránh là coi kiểm hash cục bộ xanh tương đương xác nhận lại mọi phép đo/gate XB2cH.
 
-Không có lịch sử noibo trong hộp để xác định commit đã khôi phục pin; không dựng lại tổ tiên hoặc gán bản sửa hiện tại cho một merge suy đoán. Kết luận giới hạn ở nguyên nhân thể hiện trong tư liệu CI và trạng thái thực tế của base được cấp.
+Lịch sử noibo không có trong hộp nên báo cáo hộp không nêu được commit khôi phục pin. Reviewer đối chiếu trên repo chính: commit đó là `9e3551c0` ("fix(XB2cH): cập nhật pin js/gfx/budget.js trong material_residency.json"), tổ tiên của base `ff29c3ae`, chỉ đổi một dòng của `content/gfx/material_residency.json`. (Base hộp ghi ban đầu là `6f8004fc…` là hash nội bộ của hộp, không có trong repo; đã thay bằng `ff29c3ae`.)
 
 ## Thay đổi
 
@@ -47,8 +47,8 @@ Sau lần chạy cuối, kiểm SHA xác nhận tệp test, manifest và budget 
 Lệnh selector:
 
 ```sh
-node /work/attach/primer/test_select.mjs --base 6f8004fc0c07b7411a15bd985421e36f3b18350a --json
-node /work/attach/primer/test_select.mjs --base 6f8004fc0c07b7411a15bd985421e36f3b18350a --run
+node /work/attach/primer/test_select.mjs --base ff29c3ae0e4e8f2255cd8860e069dfe346a88d18 --json
+node /work/attach/primer/test_select.mjs --base ff29c3ae0e4e8f2255cd8860e069dfe346a88d18 --run
 ```
 
 Chọn 11/1.189 tệp qua phụ thuộc `KNOWLEDGE.md`, không chọn FULL. Kết quả exit 0: **`TEST_SELECT pass=123 fail=0 files=11 ms=148944 skip=5`**; tổng 128 test, 0 TODO. Năm skip đã có: một ca `ring_prep_final_data` cần `R0_OV`, ba ca `build_pages` cần object `ASSETS_SHA`, và một ca REL1 cần hai Git storage object game/audio. Không bỏ qua assertion CIFIX4 hay thay điều kiện môi trường. Log giữ đầy đủ thông báo thiếu Git revision từ các probe trong test; không có test hỏng.
