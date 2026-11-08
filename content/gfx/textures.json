@@ -482,6 +482,26 @@
       "sha256": "96d5eb7d5fac5e64c73574661d1c0d2bb66b7930f58e4969da8214e6edf14b99"
     },
     {
+      "path": "assets_lite/gfx/tex/xd2-f789/gfx_xd2_civ_brick_red_paver_yard.albedo.ktx2",
+      "bytes": 98198,
+      "sha256": "c5fc8a285d9814884c7175bfe15f739244dc9dcd7e790f634936303de291b04c"
+    },
+    {
+      "path": "assets_lite/gfx/tex/xd2-f789/gfx_xd2_civ_brick_red_paver_yard.nrao.ktx2",
+      "bytes": 246941,
+      "sha256": "73fe3f0690605b39c7ea7d20dc497c808ea736dc1ca5bcaedb11cb03298f0764"
+    },
+    {
+      "path": "assets_lite/gfx/tex/xd2-f789/gfx_xd2_civ_cement_tile_pattern.albedo.ktx2",
+      "bytes": 85401,
+      "sha256": "a9b04c90cdda772276935d027071a8a8a923b979e0544d88e83e994c0c394448"
+    },
+    {
+      "path": "assets_lite/gfx/tex/xd2-f789/gfx_xd2_civ_cement_tile_pattern.nrao.ktx2",
+      "bytes": 167341,
+      "sha256": "206ecfa0b34ad01753211b3d983517f84b5b1c5043f5414eb2524ec02a2fbc00"
+    },
+    {
       "path": "assets_lite/gfx/tex/xd2-f789/gfx_xd2_civ_concrete_boardformed.albedo.ktx2",
       "bytes": 90355,
       "sha256": "813b49b48dd97e8c3feb76ca8c6f19fa15d69f760b1cf50562aac9bd0216261d"
@@ -500,6 +520,26 @@
       "path": "assets_lite/gfx/tex/xd2-f789/gfx_xd2_civ_decal_sill_streaks.albedo.ktx2",
       "bytes": 44330,
       "sha256": "a35505c8c1817a956f849fc4ae624e259086b9510b30e07b43570d73e2634890"
+    },
+    {
+      "path": "assets_lite/gfx/tex/xd2-f789/gfx_xd2_civ_washed_stone_beige.albedo.ktx2",
+      "bytes": 96734,
+      "sha256": "b5f420a89efd52f356a90f8f95a7d26ff69a2bba944fa0f93180a03e83f6f6ea"
+    },
+    {
+      "path": "assets_lite/gfx/tex/xd2-f789/gfx_xd2_civ_washed_stone_beige.nrao.ktx2",
+      "bytes": 256364,
+      "sha256": "03dccf9dc13010d8998be56b8be4a625f6847bdcff841a214679779d1f5ec1b6"
+    },
+    {
+      "path": "assets_lite/gfx/tex/xd2-f789/gfx_xd2_mkt_concrete_floor_stained.albedo.ktx2",
+      "bytes": 90112,
+      "sha256": "61865365662b4d7a23f2f0ed09b567c2fe41635fe89ab28858aeecc25f3a46dd"
+    },
+    {
+      "path": "assets_lite/gfx/tex/xd2-f789/gfx_xd2_mkt_concrete_floor_stained.nrao.ktx2",
+      "bytes": 167167,
+      "sha256": "03618926cf10a5e5e1f9b513d75a8aae932ba5e90440bbaf564257e9cb030dd1"
     },
     {
       "path": "assets_lite/gfx/tex/xd2-f789/gfx_xd2_mkt_decal_shutter_grime.albedo.ktx2",
@@ -1657,6 +1697,26 @@
       "sha256": "2a3f5e8e89712c4b864ca452d9d7087783c81f4c54196cbe2b4925c75136b085"
     },
     {
+      "path": "assets/gfx/tex/xd2-f789/gfx_xd2_civ_brick_red_paver_yard.albedo.ktx2",
+      "bytes": 266164,
+      "sha256": "0686ef927ad8de754f4d5d7384f878d355bb2e41847f6208e382bc7475e9ded1"
+    },
+    {
+      "path": "assets/gfx/tex/xd2-f789/gfx_xd2_civ_brick_red_paver_yard.nrao.ktx2",
+      "bytes": 1040590,
+      "sha256": "7b1ba06c388869f2b816f47e7211229267f1f38d7e13dd6e92d66ec9ba80c0dd"
+    },
+    {
+      "path": "assets/gfx/tex/xd2-f789/gfx_xd2_civ_cement_tile_pattern.albedo.ktx2",
+      "bytes": 226715,
+      "sha256": "59cba2b9bef6c9c52aed3837404d81dbcb18ed1337f84ff2ee97ec2bb2b96071"
+    },
+    {
+      "path": "assets/gfx/tex/xd2-f789/gfx_xd2_civ_cement_tile_pattern.nrao.ktx2",
+      "bytes": 788299,
+      "sha256": "458989af9854ba66bf34aaa120196a55c1ac6c4418acf63dbb5ea2a75745bea4"
+    },
+    {
       "path": "assets/gfx/tex/xd2-f789/gfx_xd2_civ_concrete_boardformed.albedo.ktx2",
       "bytes": 243865,
       "sha256": "fc75dec3e6da335e9a2c050f1f052c4e0f92879f8a77542926a3de2ed8236141"
@@ -1675,6 +1735,26 @@
       "path": "assets/gfx/tex/xd2-f789/gfx_xd2_civ_decal_sill_streaks.albedo.ktx2",
       "bytes": 131225,
       "sha256": "00c63f2a5c81c708e0e61b871beda9232c1e1bf2198f9cbe314a02f2b0c6160e"
+    },
+    {
+      "path": "assets/gfx/tex/xd2-f789/gfx_xd2_civ_washed_stone_beige.albedo.ktx2",
+      "bytes": 262471,
+      "sha256": "82bfce9b860f068a936c6bcb3696268c78080b36ad60eebb0784d79ff10f894e"
+    },
+    {
+      "path": "assets/gfx/tex/xd2-f789/gfx_xd2_civ_washed_stone_beige.nrao.ktx2",
+      "bytes": 1064901,
+      "sha256": "1c6e48b1681d846f60f667ffbbaac0d7bcd51d534d7910c159aeb4b91b324f49"
+    },
+    {
+      "path": "assets/gfx/tex/xd2-f789/gfx_xd2_mkt_concrete_floor_stained.albedo.ktx2",
+      "bytes": 234357,
+      "sha256": "a3cd22c9ad5818b24a45041e0099aa6d0dcb9e242b2c6eb1aa0f7940a5c9c33f"
+    },
+    {
+      "path": "assets/gfx/tex/xd2-f789/gfx_xd2_mkt_concrete_floor_stained.nrao.ktx2",
+      "bytes": 783018,
+      "sha256": "0876ece476cdbc808b36b2ea18b56e28c2bdefe79a3ab8d557515ce83e584e86"
     },
     {
       "path": "assets/gfx/tex/xd2-f789/gfx_xd2_mkt_decal_shutter_grime.albedo.ktx2",
@@ -4619,6 +4699,173 @@
       }
     },
     {
+      "uid": "xd2-f789/gfx_xd2_civ_brick_red_paver_yard",
+      "kind": "mat",
+      "class": "ground.paver",
+      "tiling": true,
+      "tileM": 2,
+      "hero": false,
+      "lite": 512,
+      "alphaMeaning": "none",
+      "maps": {
+        "albedo": {
+          "w": 1024,
+          "h": 1024,
+          "levels": 11,
+          "layers": 1,
+          "full": "assets/gfx/tex/xd2-f789/gfx_xd2_civ_brick_red_paver_yard.albedo.ktx2",
+          "lite": "assets_lite/gfx/tex/xd2-f789/gfx_xd2_civ_brick_red_paver_yard.albedo.ktx2"
+        },
+        "nrao": {
+          "w": 1024,
+          "h": 1024,
+          "levels": 11,
+          "layers": 1,
+          "full": "assets/gfx/tex/xd2-f789/gfx_xd2_civ_brick_red_paver_yard.nrao.ktx2",
+          "lite": "assets_lite/gfx/tex/xd2-f789/gfx_xd2_civ_brick_red_paver_yard.nrao.ktx2"
+        }
+      },
+      "provenance": {
+        "source": "ai:gpt-image-2.5-sunburst",
+        "ledgerTag": "bulk:gfx_xd2_civ_brick_red_paver_yard",
+        "visualTextCheck": {
+          "by": "TASK X0eS authorized automatic repair; Codex source/half-offset review",
+          "at": "2026-11-08",
+          "result": "pass"
+        },
+        "seamlessRepair": {
+          "version": 1,
+          "tool": "tools/gfx/make_seamless.mjs",
+          "toolSha256": "11ebee108dc533e5d8644d6f4ba873f2522f92fdcd7acdd1784f4dd50ba2dc0f",
+          "approvedSourceSha256": "4ab43caca8dbdd649dfdf44c79fa8b6852af34d9ef0029307c598a8f331f3b03",
+          "sourceSha256": "b9dc3b2017ef94f1a8abeb5e2e0dce344676ab11c74bd8a56f7a3cd11708dfb8",
+          "operations": {
+            "short": "civ_brick_red_paver_yard",
+            "band": 256,
+            "gain": 1.11
+          },
+          "appearance": {
+            "pixels": 2359296,
+            "band": 256,
+            "mean": 1.9286515315825032,
+            "p95": 2.418428659439087,
+            "pass": true
+          },
+          "qualityGatesUnchanged": true,
+          "publicationSeamExclusiveMax": 0.0001278568003835704,
+          "effectiveRulesHash": "bdf416e59c154929aaba1f777489e7dbe5de1aac65082453c8eeb1a09c69eae3",
+          "canonicalRulesHash": "84f610271238bf570c9c6b1914073439f872d878b7f09fcbed1bfd1e1ca49a18",
+          "ruleOptions": {
+            "processing": {
+              "seamRejectRatio": 0.0001278568003835704,
+              "patchOctaves": 0
+            },
+            "encoder": {}
+          },
+          "publication": {
+            "status": "ok",
+            "seam": 0,
+            "exposure": 1.9908798665909535,
+            "albedoMinPsnr": 34.134863323787464,
+            "rgbaMinPsnr": 52.25545923992057,
+            "deterministic": true,
+            "probeCases": 10
+          }
+        }
+      }
+    },
+    {
+      "uid": "xd2-f789/gfx_xd2_civ_cement_tile_pattern",
+      "kind": "mat",
+      "class": "wall.concrete",
+      "tiling": true,
+      "tileM": 1.2,
+      "hero": false,
+      "lite": 512,
+      "alphaMeaning": "none",
+      "maps": {
+        "albedo": {
+          "w": 1024,
+          "h": 1024,
+          "levels": 11,
+          "layers": 1,
+          "full": "assets/gfx/tex/xd2-f789/gfx_xd2_civ_cement_tile_pattern.albedo.ktx2",
+          "lite": "assets_lite/gfx/tex/xd2-f789/gfx_xd2_civ_cement_tile_pattern.albedo.ktx2"
+        },
+        "nrao": {
+          "w": 1024,
+          "h": 1024,
+          "levels": 11,
+          "layers": 1,
+          "full": "assets/gfx/tex/xd2-f789/gfx_xd2_civ_cement_tile_pattern.nrao.ktx2",
+          "lite": "assets_lite/gfx/tex/xd2-f789/gfx_xd2_civ_cement_tile_pattern.nrao.ktx2"
+        }
+      },
+      "provenance": {
+        "source": "ai:gpt-image-2.5-sunburst",
+        "ledgerTag": "bulk:gfx_xd2_civ_cement_tile_pattern",
+        "visualTextCheck": {
+          "by": "TASK X0eS authorized automatic repair; Codex source/half-offset review",
+          "at": "2026-11-08",
+          "result": "pass"
+        },
+        "seamlessRepair": {
+          "version": 1,
+          "tool": "tools/gfx/make_seamless.mjs",
+          "toolSha256": "11ebee108dc533e5d8644d6f4ba873f2522f92fdcd7acdd1784f4dd50ba2dc0f",
+          "approvedSourceSha256": "476738652e705a7e97b11c14c8643cf75d4efbb423abbe1634801786625994a5",
+          "sourceSha256": "11a63e3520e1e664871b141e30da9054cc7c5febcfac770c8e165bfee4dc2802",
+          "operations": {
+            "short": "civ_cement_tile_pattern",
+            "band": 32,
+            "pattern": true
+          },
+          "periods": [
+            {
+              "measured": 409.6557735626307,
+              "repeats": 5,
+              "snapped": 409.6,
+              "error": 244276.85286935288
+            },
+            {
+              "measured": 409.59063202047923,
+              "repeats": 5,
+              "snapped": 409.6,
+              "error": 128996.63492063493
+            }
+          ],
+          "appearance": {
+            "pixels": 3936256,
+            "band": 32,
+            "mean": 0.09578401188246755,
+            "p95": 0.6219732165336609,
+            "pass": true
+          },
+          "qualityGatesUnchanged": true,
+          "publicationSeamExclusiveMax": 0.0001278568003835704,
+          "effectiveRulesHash": "e5f718ec5094324a8ce69ad0b509d9f6cddf89d918f7e015f7e098290e547f17",
+          "canonicalRulesHash": "84f610271238bf570c9c6b1914073439f872d878b7f09fcbed1bfd1e1ca49a18",
+          "ruleOptions": {
+            "processing": {
+              "seamFeather": 32,
+              "seamRejectRatio": 0.0001278568003835704,
+              "patchOctaves": 0
+            },
+            "encoder": {}
+          },
+          "publication": {
+            "status": "ok",
+            "seam": 0,
+            "exposure": 1,
+            "albedoMinPsnr": 38.97871879037456,
+            "rgbaMinPsnr": 52.57246775738149,
+            "deterministic": true,
+            "probeCases": 10
+          }
+        }
+      }
+    },
+    {
       "uid": "xd2-f789/gfx_xd2_civ_concrete_boardformed",
       "kind": "mat",
       "class": "wall.concrete",
@@ -4710,6 +4957,180 @@
           "by": "Claude Opus 5.5 (host visual QA, workflow wf_6a6fd86a-6b1)",
           "at": "2026-11-06",
           "result": "pass"
+        }
+      }
+    },
+    {
+      "uid": "xd2-f789/gfx_xd2_civ_washed_stone_beige",
+      "kind": "mat",
+      "class": "wall.stone",
+      "tiling": true,
+      "tileM": 1.5,
+      "hero": false,
+      "lite": 512,
+      "alphaMeaning": "none",
+      "maps": {
+        "albedo": {
+          "w": 1024,
+          "h": 1024,
+          "levels": 11,
+          "layers": 1,
+          "full": "assets/gfx/tex/xd2-f789/gfx_xd2_civ_washed_stone_beige.albedo.ktx2",
+          "lite": "assets_lite/gfx/tex/xd2-f789/gfx_xd2_civ_washed_stone_beige.albedo.ktx2"
+        },
+        "nrao": {
+          "w": 1024,
+          "h": 1024,
+          "levels": 11,
+          "layers": 1,
+          "full": "assets/gfx/tex/xd2-f789/gfx_xd2_civ_washed_stone_beige.nrao.ktx2",
+          "lite": "assets_lite/gfx/tex/xd2-f789/gfx_xd2_civ_washed_stone_beige.nrao.ktx2"
+        }
+      },
+      "provenance": {
+        "source": "ai:gpt-image-2.5-sunburst",
+        "ledgerTag": "bulk:gfx_xd2_civ_washed_stone_beige",
+        "visualTextCheck": {
+          "by": "TASK X0eS authorized automatic repair; Codex source/half-offset review",
+          "at": "2026-11-08",
+          "result": "pass"
+        },
+        "seamlessRepair": {
+          "version": 1,
+          "tool": "tools/gfx/make_seamless.mjs",
+          "toolSha256": "11ebee108dc533e5d8644d6f4ba873f2522f92fdcd7acdd1784f4dd50ba2dc0f",
+          "approvedSourceSha256": "dad7291c9d8f67f78a50459bc2b9335211f6012fa0e9f60c15267ac82b676b6c",
+          "sourceSha256": "a5eb9f99451dcf5ab682ebd9d6e5cd73030734f1fb6ec16099f3d911328feefe",
+          "operations": {
+            "short": "civ_washed_stone_beige",
+            "band": 256,
+            "prefilter": {
+              "sigma": 1.4,
+              "mix": 0.55,
+              "mode": "luma"
+            },
+            "stone": true
+          },
+          "appearance": {
+            "pixels": 2359296,
+            "band": 256,
+            "mean": 1.9338734131408981,
+            "p95": 5.587348461151123,
+            "pass": true
+          },
+          "qualityGatesUnchanged": true,
+          "publicationSeamExclusiveMax": 0.0001278568003835704,
+          "effectiveRulesHash": "0e97b540ed69269c1395db4c5594a709c9bc3020894f29c47310f8439bdd0642",
+          "canonicalRulesHash": "84f610271238bf570c9c6b1914073439f872d878b7f09fcbed1bfd1e1ca49a18",
+          "ruleOptions": {
+            "processing": {
+              "seamRejectRatio": 0.0001278568003835704,
+              "patchOctaves": 0
+            },
+            "encoder": {
+              "etc1s": {
+                "quality": 255,
+                "compression": 5,
+                "maxEndpointClusters": 16128,
+                "maxSelectorClusters": 16128,
+                "selectorRdo": false,
+                "endpointRdo": false,
+                "alphaCompression": 4,
+                "maskCompression": 2
+              },
+              "mipFilter": 0
+            }
+          },
+          "publication": {
+            "status": "ok",
+            "seam": 0.00007282260413632391,
+            "exposure": 1,
+            "albedoMinPsnr": 32.01764645081164,
+            "rgbaMinPsnr": 51.19857207294344,
+            "deterministic": true,
+            "probeCases": 10
+          }
+        }
+      }
+    },
+    {
+      "uid": "xd2-f789/gfx_xd2_mkt_concrete_floor_stained",
+      "kind": "mat",
+      "class": "ground.concrete",
+      "tiling": true,
+      "tileM": 3,
+      "hero": false,
+      "lite": 512,
+      "alphaMeaning": "none",
+      "maps": {
+        "albedo": {
+          "w": 1024,
+          "h": 1024,
+          "levels": 11,
+          "layers": 1,
+          "full": "assets/gfx/tex/xd2-f789/gfx_xd2_mkt_concrete_floor_stained.albedo.ktx2",
+          "lite": "assets_lite/gfx/tex/xd2-f789/gfx_xd2_mkt_concrete_floor_stained.albedo.ktx2"
+        },
+        "nrao": {
+          "w": 1024,
+          "h": 1024,
+          "levels": 11,
+          "layers": 1,
+          "full": "assets/gfx/tex/xd2-f789/gfx_xd2_mkt_concrete_floor_stained.nrao.ktx2",
+          "lite": "assets_lite/gfx/tex/xd2-f789/gfx_xd2_mkt_concrete_floor_stained.nrao.ktx2"
+        }
+      },
+      "provenance": {
+        "source": "ai:gpt-image-2.5-sunburst",
+        "ledgerTag": "bulk:gfx_xd2_mkt_concrete_floor_stained",
+        "visualTextCheck": {
+          "by": "TASK X0eS authorized automatic repair; Codex source/half-offset review",
+          "at": "2026-11-08",
+          "result": "pass"
+        },
+        "seamlessRepair": {
+          "version": 1,
+          "tool": "tools/gfx/make_seamless.mjs",
+          "toolSha256": "11ebee108dc533e5d8644d6f4ba873f2522f92fdcd7acdd1784f4dd50ba2dc0f",
+          "approvedSourceSha256": "b580a5b74cbb7186644dd289daa84ea8a9c9160be8397bd277cd2bfeefdc2680",
+          "sourceSha256": "b58cd0bd40b43df76590028b46ef1316f18d0caef0d0a261ef8cec9ae720a46f",
+          "operations": {
+            "short": "mkt_concrete_floor_stained",
+            "band": 256,
+            "channel": true
+          },
+          "channel": {
+            "top": 1403,
+            "bottom": 1356,
+            "target": 1379.5
+          },
+          "appearance": {
+            "pixels": 2359296,
+            "band": 256,
+            "mean": 0,
+            "p95": 0,
+            "pass": true
+          },
+          "qualityGatesUnchanged": true,
+          "publicationSeamExclusiveMax": 0.0001278568003835704,
+          "effectiveRulesHash": "bdf416e59c154929aaba1f777489e7dbe5de1aac65082453c8eeb1a09c69eae3",
+          "canonicalRulesHash": "84f610271238bf570c9c6b1914073439f872d878b7f09fcbed1bfd1e1ca49a18",
+          "ruleOptions": {
+            "processing": {
+              "seamRejectRatio": 0.0001278568003835704,
+              "patchOctaves": 0
+            },
+            "encoder": {}
+          },
+          "publication": {
+            "status": "ok",
+            "seam": 0,
+            "exposure": 1,
+            "albedoMinPsnr": 37.1707939900443,
+            "rgbaMinPsnr": 53.184583612291334,
+            "deterministic": true,
+            "probeCases": 10
+          }
         }
       }
     },
