@@ -1,0 +1,13 @@
+{
+  "sides": [
+    {"ri":31,"si":0,"c":"s","side":1,"ax":0,"az":0,"ux":1,"uz":0,"nx":0,"nz":-1,"L":12,"n":4,"off":0,"ok":[1,1,1,1]},
+    {"ri":31,"si":0,"c":"s","side":-1,"ax":0,"az":0,"ux":1,"uz":0,"nx":0,"nz":1,"L":12,"n":4,"off":0,"ok":[1,1,1,1]},
+    {"ri":32,"si":0,"c":"t","side":1,"ax":20,"az":0,"ux":1,"uz":0,"nx":0,"nz":-1,"L":9,"n":3,"off":0,"ok":[1,1,1]},
+    {"ri":32,"si":0,"c":"t","side":-1,"ax":20,"az":0,"ux":1,"uz":0,"nx":0,"nz":1,"L":9,"n":3,"off":0,"ok":[1,1,1]}
+  ],
+  "facades": [
+    {"id":"wall_a","side":"31:0:1","edge":0,"A":[0,-8],"B":[12,-8],"normal":[0,-1],"family":"tube_house_g1","floors":2,"groundUse":"cafe","bays":[{"id":"bay_a0","x":1.5,"z":-8,"width":3},{"id":"bay_a1","x":4.5,"z":-8,"width":3},{"id":"bay_a2","x":7.5,"z":-8,"width":3},{"id":"bay_a3","x":10.5,"z":-8,"width":3}]},
+    {"id":"wall_b","side":"31:0:-1","edge":0,"A":[0,8],"B":[12,8],"normal":[0,1],"family":"fr_shop","floors":3,"groundUse":"retail","bays":[{"id":"bay_b0","x":1.5,"z":8,"width":3},{"id":"bay_b1","x":4.5,"z":8,"width":3},{"id":"bay_b2","x":7.5,"z":8,"width":3},{"id":"bay_b3","x":10.5,"z":8,"width":3}]},
+    {"id":"wall_c","side":"32:0:1","edge":0,"A":[20,-8],"B":[29,-8],"normal":[0,-1],"family":"single_storey","floors":1,"groundUse":"residential","bays":[{"id":"bay_c0","x":21.5,"z":-8,"width":3},{"id":"bay_c1","x":24.5,"z":-8,"width":3},{"id":"bay_c2","x":27.5,"z":-8,"width":3}]}
+  ]
+}
