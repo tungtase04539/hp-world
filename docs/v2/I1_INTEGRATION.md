@@ -39,7 +39,7 @@ For an unavailable artifact or provenance, use the explicit diagnostic option:
 node tools/qa/i1_boot_smoke.mjs --out /work/evidence/i1efuf/boot --inputs /work/attach/I1e-in --source-diagnostics
 ```
 
-This loads the source tree and locally supplied assets. It cannot certify the refused artifact, attached asset hashes, historical R3 parity or cumulative integration. The source diagnostic summary remains NO-GO whenever those gates are blocked. I1eFUF measured results are recorded below and in `docs/I1eFUF_REPORT.md`.
+This loads the source tree and locally supplied assets. It cannot certify the refused artifact, attached asset hashes, historical R3 parity or cumulative integration. The source diagnostic summary remains NO-GO whenever those gates are blocked. I1eFUF final measured results (all four modes `pass:false`, completion matrix 0 of 12, solo origin Start clipped at 640×360, online `/v1/origin` 404, diag fails on missing `audit/herokit_keep_v1.json`, tour 7 FAIL / 1 PASS / 3 subject-unconfirmed) are in `docs/I1eFUF_REPORT.md`.
 
 The off graph test discovers the integration surface from actual files under client/server integration and server feature directories, plus the two explicitly allowed off-graph edits. It checks no unknown/missing edges, every gated edge and `checkOffIsolation`, including rejection of an unallowed main producer edit. Producer assertions match the R3 hook lines. The 192 shop consumer fixtures remain behavioral checks. Two public planner calls on the same tree must be identical; tolerance tests use exact pinned refusal identities only. Changes to unrelated assets/content are deliberately not pinned.
 
