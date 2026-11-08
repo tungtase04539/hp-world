@@ -1,19 +1,23 @@
+import './net/register.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {createHash} from 'node:crypto';
 import {Worker,isMainThread,parentPort,workerData} from 'node:worker_threads';
-import {Matrix4,MeshBasicMaterial,Vector3,CompressedTexture,Group} from 'three';
 import {createDressingState,finishDressingPlan} from '../js/gfx/street/context.js';
 import {trimDressing} from '../js/gfx/street/layout.js';
 import {rng} from '../js/gfx/street/seed.js';
 import {STREET_KIT,STREET_RULES,STREET_SIGN_SYSTEM} from '../js/gfx/street/street_data.js';
 import {createTokens,poolPlan,rowVariant} from '../js/gfx/materials/tokens.js';
 import {predictFormat,levelBytes} from '../js/gfx/tex_formats.js';
-import {createMaterialLibrary} from '../js/gfx/materials/library.js';
-import {buildItemGeometry} from '../js/gfx/street/parts.js';
 import {scanBrandText} from '../tools/ci_brand_grep.mjs';
 import {inputFor,priorState,profiles,canonical,finiteTree} from './fixtures/gfx_xb5b5/synthetic.mjs';
+
+// Resolve the vendored Three modules after the existing loader is registered,
+// including in workers and with the documented plain `node --test` command.
+const {Matrix4,MeshBasicMaterial,Vector3,CompressedTexture,Group,Object3D,BufferGeometry}=await import('three');
+const {createMaterialLibrary}=await import('../js/gfx/materials/library.js');
+const {buildItemGeometry}=await import('../js/gfx/street/parts.js');
 
 const root=new URL('../',import.meta.url),sha=x=>createHash('sha256').update(typeof x==='string'||Buffer.isBuffer(x)?x:JSON.stringify(canonical(x))).digest('hex');
 const required=[['clutter.js','clutterPass'],['decals.js','decalsPass'],['decal_render.js','buildStreetDecals']];
@@ -255,6 +259,44 @@ if(!isMainThread){
   let geo=0,inst=0;for(const m of f.meshes){assert.ok(m.isInstancedMesh);assert.equal(m.count,1);assert.equal(m.castShadow,false);assert.equal(m.receiveShadow,false);assert.equal(m.material.depthWrite,false);assert.ok(m.geometry.getAttribute('gfxDecal'));assert.ok([...m.instanceMatrix.array].every(Number.isFinite));assert.ok(m.boundingSphere.radius>0);m.geometry.addEventListener('dispose',()=>geo++);m.addEventListener('dispose',()=>inst++);
    const M=new Matrix4();m.getMatrixAt(0,M);const v=new Vector3(0,0,0).applyMatrix4(M);assert.ok(v.y>2&&v.y<2.006);}
   f.update({position:new Vector3(30,3,25)});assert.equal(sha(p),before);f.dispose();f.dispose();assert.equal(geo,4);assert.equal(inst,4);assert.equal(d.refs.release,d.refs.acquire);assert.equal(d.refs.disposed,0);assert.equal(d.leases.size,0);assert.equal(f.frameStats().calls,0);
+ });
+ test('200 unchanged-camera and small-move updates preserve meshes, geometry and instance bytes',async()=>{
+  const source=finishStreetDecalPlan(run({cells:[0,1,2,3,4,5,6,7],count:48})),sourceHash=sha(source);
+  // Published metadata exercises the real batch ABI for synthetic descriptors;
+  // production keeps the original XD3 material IDs and missing-art diagnostics.
+  const plan={...source,decals:source.decals.map(d=>({...d,materialRow:'XD5/dec_ground_oil1'}))};
+  const d=libraryDouble(),camera={position:new Vector3(950,3,25)},f=buildStreetDecals(plan,{...options(d),camera});
+  let geometriesDisposed=0,meshesDisposed=0;
+  const bytes=a=>Buffer.from(a.array.buffer,a.array.byteOffset,a.array.byteLength).toString('hex');
+  const data=()=>f.meshes.map(m=>({name:m.name,count:m.count,visible:m.visible,
+   matrix:bytes(m.instanceMatrix),matrixVersion:m.instanceMatrix.version,
+   index:m.geometry.index&&bytes(m.geometry.index),attributes:Object.entries(m.geometry.attributes).map(([name,a])=>[name,a.version,bytes(a)])}));
+  try{
+   await f.ready;assert.equal(f.meshes.length,8);assert.equal(f.frameStats().rendered,source.decals.length);
+   const meshes=f.meshes.slice(),geometries=meshes.map(m=>m.geometry),matrices=meshes.map(m=>m.instanceMatrix),attributes=meshes.map(m=>Object.entries(m.geometry.attributes));
+   for(const m of meshes){m.geometry.addEventListener('dispose',()=>geometriesDisposed++);m.addEventListener('dispose',()=>meshesDisposed++);}
+   for(const moving of [false,true]){
+    camera.position.x=950;f.update(camera);
+    const before=data(),stats=JSON.stringify(f.frameStats()),refs={...d.refs};
+    // Three's monotonic IDs also catch temporary allocations never published in
+    // meshes. Allocate the two sentinels outside the 200-call interval.
+    const objectBefore=new Object3D(),geometryBefore=new BufferGeometry();
+    for(let i=0;i<200;i++){if(moving)camera.position.x=950+(i%5)*.05;f.update(camera);}
+    const objectAfter=new Object3D(),geometryAfter=new BufferGeometry();
+    try{
+     assert.equal(objectAfter.id,objectBefore.id+1,'no Object3D/mesh construction');
+     assert.equal(geometryAfter.id,geometryBefore.id+1,'no geometry construction');
+    }finally{geometryBefore.dispose();geometryAfter.dispose();}
+    assert.equal(geometriesDisposed,0);assert.equal(meshesDisposed,0);assert.deepEqual(d.refs,refs);
+    assert.equal(f.meshes.length,meshes.length);
+    for(let i=0;i<meshes.length;i++){
+     assert.equal(f.meshes[i],meshes[i]);assert.equal(f.meshes[i].geometry,geometries[i]);assert.equal(f.meshes[i].instanceMatrix,matrices[i]);
+     for(const [name,a] of attributes[i])assert.equal(f.meshes[i].geometry.attributes[name],a);
+    }
+    assert.deepEqual(data(),before);assert.equal(JSON.stringify(f.frameStats()),stats);assert.equal(sha(source),sourceHash);
+   }
+  }finally{f.dispose();}
+  assert.equal(geometriesDisposed,8);assert.equal(meshesDisposed,8);assert.equal(d.leases.size,0);assert.equal(d.refs.release,d.refs.acquire);
  });
  test('pool splits are exact and budget overflow fails before any live publication',async()=>{
   const d=libraryDouble({split:true}),f=buildStreetDecals(visualPlan(4,{second:true}),options(d));await f.ready;assert.equal(f.frameStats().calls,2);assert.equal(f.frameStats().poolSplits,1);assert.equal(f.frameStats().cells[0].pools.length,2);f.dispose();
