@@ -24,6 +24,31 @@ const profiles=['T3','T2','T2M','T1','T0'];
 function ordered(x){if(Array.isArray(x))return x.map(ordered);if(x&&typeof x==='object')return Object.fromEntries(Object.keys(x).sort().map(k=>[k,ordered(x[k])]));return x;}
 function finite(x){if(typeof x==='number')assert.ok(Number.isFinite(x));else if(x&&typeof x==='object'){assert.ok(!(x instanceof Map));for(const v of Object.values(x))finite(v);}else assert.notEqual(typeof x,'function');}
 function canonical(plan){return {bikes:plan.bikes,bikeRows:plan.bikeRows,bikeLods:plan.bikeLods};}
+const mirrorVertices=new Map();
+function stockMirrorVertices(type){
+ if(!mirrorVertices.has(type)){
+  const indices=new Set();
+  if(['scooter','underbone','manual_sport'].includes(type)){
+   const g=motorbikeGeometry(type==='scooter'?'scooter':'underbone',{rider:'none'}),p=g.attributes.position,k=g.attributes.aKit;
+   for(const i of g.index.array)if(k.getX(i)===CH.FIX&&p.getY(i)>1.06&&p.getZ(i)>.35&&p.getZ(i)<.55&&[.4,.35,2.08].some(r=>Math.abs(k.getW(i)-r)<1e-6))indices.add(i);
+   assert.equal(indices.size,144,'only stock mirror stems, shells and faces');g.dispose();
+  }
+  mirrorVertices.set(type,indices);
+ }
+ return mirrorVertices.get(type);
+}
+function assertParkedEnvelope(mesh,b,range={vertexOffset:0,vertexCount:mesh.geometry.attributes.position.count}){
+ const inverse=new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(b.pose.pitch??0,b.pose.yaw,b.pose.roll??0,'YZX')).scale(new THREE.Vector3(...b.scale)).setPosition(b.pose.x,b.pose.y,b.pose.z).invert();
+ const g=mesh.geometry,body=new THREE.Box3(),details=new THREE.Box3(),mirrors=stockMirrorVertices(b.type),E=parked.PARKED_ENVELOPE;
+ for(let i=range.vertexOffset;i<range.vertexOffset+range.vertexCount;i++){
+  const detail=g.attributes.aKit.getX(i)===CH.HELM||(mesh.userData.lod===0&&mirrors.has(i-range.vertexOffset));
+  (detail?details:body).expandByPoint(new THREE.Vector3().fromBufferAttribute(g.attributes.position,i).applyMatrix4(inverse));
+ }
+ const envelope=new THREE.Box3(new THREE.Vector3(-E.width/2,0,-E.depth/2),new THREE.Vector3(E.width/2,E.height,E.depth/2)).expandByScalar(.006);
+ assert.ok(envelope.containsBox(body),b.type+' body stays inside envelope');
+ // Only mirrors/helmets receive an allowance, bounded by their measured extent.
+ if(!details.isEmpty())assert.ok(envelope.expandByVector(details.getSize(new THREE.Vector3())).containsBox(details),b.type+' details exceed envelope by at most their extent');
+}
 const pointDistance=(p,a,b)=>{const dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dz)/(dx*dx+dz*dz)));return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dz);};
 function disjoint(A,B){for(const P of [A,B])for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],nx=b[1]-a[1],nz=a[0]-b[0],pa=A.map(v=>v[0]*nx+v[1]*nz),pb=B.map(v=>v[0]*nx+v[1]*nz);if(Math.max(...pa)<=Math.min(...pb)+1e-7||Math.max(...pb)<=Math.min(...pa)+1e-7)return true;}return false;}
 async function workerPlan(cells){return new Promise((resolve,reject)=>{let plan;const w=new Worker(new URL('./fixtures/gfx_xb5b4/worker.mjs',import.meta.url),{execArgv:[],workerData:{cells}});w.once('message',p=>{plan=p;});w.once('error',reject);w.once('exit',c=>{if(c||!plan)reject(Error('worker exit '+c));else resolve(plan);});});}
@@ -159,7 +184,7 @@ if(!available){
    const focus=p.bikes.find(b=>b.type===type);v.update({position:focus.pose});
    for(const m of v.meshes.filter(m=>m.userData.lod===0&&m.visible))for(const r of m.userData.parkedRanges){const b=p.bikes.find(b=>b.id===r.id),pos=m.geometry.attributes.position,color=m.geometry.attributes.color,paint=new THREE.Color(BIKE_PAINT[b.paintToken%BIKE_PAINT.length]),opt=m.geometry.attributes.aOpt;let painted=false;
     for(let i=r.vertexOffset;i<r.vertexOffset+r.vertexCount;i++){painted||=Math.abs(color.getX(i)-paint.r)<1e-6&&Math.abs(color.getY(i)-paint.g)<1e-6&&Math.abs(color.getZ(i)-paint.b)<1e-6;assert.equal(opt.getX(i),optWord([OPT.PARKED,...(b.extras.helmetMirror?[OPT.MIRRORHELM]:[])],b.seed));}assert.ok(painted,'actual kit paint '+b.id);
-    for(let i=r.vertexOffset;i<r.vertexOffset+r.vertexCount;i++){const dx=pos.getX(i)-b.pose.x,dz=pos.getZ(i)-b.pose.z,c=Math.cos(b.pose.yaw),s=Math.sin(b.pose.yaw);assert.ok(Math.abs(dx*c-dz*s)<=.33+.006);assert.ok(Math.abs(dx*s+dz*c)<=.95+.006);assert.ok(pos.getY(i)>=b.pose.y-.006&&pos.getY(i)<=b.pose.y+1.5+.006);}
+    assertParkedEnvelope(m,b,r);
    }
   }
   const geometry=v.frameStats().geometry;for(const type of Object.keys(STREET_KIT.bike_row.type_mix)){assert.ok(geometry[type+':0'].sourceTriangles>0);assert.ok(geometry[type+':1'].sourceTriangles>0);}
@@ -191,7 +216,7 @@ if(!available){
     try{
      await v.ready;v.update({position:b.pose});const s=v.frameStats();
      for(const m of Object.values(s.geometry)){
-      const expected=Math.min(1,(parked.PARKED_ENVELOPE.width-.02)/m.sourceBounds[0],(parked.PARKED_ENVELOPE.height-.02)/m.sourceBounds[1],(parked.PARKED_ENVELOPE.depth-.02)/m.sourceBounds[2]);
+      const body=s.geometry[type+':0'].bodyBounds,expected=Math.min(1,(parked.PARKED_ENVELOPE.width-.02)/body[0],(parked.PARKED_ENVELOPE.height-.02)/body[1],(parked.PARKED_ENVELOPE.depth-.02)/body[2]);
       assert.deepEqual(m.fitScale,[expected,expected,expected],type+' uniform fit');
      }
      // Check the actual buffers as well as diagnostics: undo the world pose,
@@ -212,6 +237,40 @@ if(!available){
    assert.equal(counts[1][1]-counts[0][1],60,type+' mid shells have no near detail');
   }
  });
+ for(const type of ['scooter','underbone'])test(type+' keeps one body fit and less than 2% body-height change across LODs',async()=>{
+  const source=run(parked,rawInput({cells:1,length:15}),null,'T1'),stock=motorbikeGeometry(type,{rider:'none'}),p0=stock.attributes.position,k0=stock.attributes.aKit;
+  // Identify stock mirror stem/shell/face before any lean, fit or world pose.
+  const bodyIndices=[...new Set(stock.index.array)].filter(i=>k0.getX(i)!==CH.HELM&&!stockMirrorVertices(type).has(i));
+  let sharedFit;
+  try{for(const profile of ['T1','T3','T0']){
+   const b={...structuredClone(source.bikes[0]),type,pose:{x:0,y:0,z:0,yaw:0},scale:[1,1,1],extras:{helmetMirror:true,helmetSeat:true,raincoat:false,cover:false}};
+   const row={...source.bikeRows.find(r=>r.id===b.rowId),members:[b.id],memberFootprints:[{id:b.id,footprint:b.footprint}]};
+   const plan={...source,profile,bikes:[b],bikeRows:[row],bikeLods:{near:profile==='T0'?[]:[b.id],mid:[b.id]}},v=visual.buildParkedRows(plan,{renderer:fakeRenderer()});
+   try{
+    await v.ready;v.update({position:b.pose});const stats=v.frameStats(),mid=stats.geometry[type+':1'].fitScale;
+    const nearBounds=new THREE.Box3(),lean=new THREE.Matrix4().makeRotationZ(b.lean);
+    for(const i of bodyIndices)nearBounds.expandByPoint(new THREE.Vector3().fromBufferAttribute(p0,i).applyMatrix4(lean));
+    const size=nearBounds.getSize(new THREE.Vector3()),expected=Math.min(1,(parked.PARKED_ENVELOPE.width-.02)/size.x,(parked.PARKED_ENVELOPE.height-.02)/size.y,(parked.PARKED_ENVELOPE.depth-.02)/size.z);
+    if(profile!=='T0'){
+     const near=stats.geometry[type+':0'].fitScale,heights=[];
+     for(const lod of [0,1]){
+      const g=v.meshes.find(m=>m.userData.lod===lod).geometry,bounds=new THREE.Box3();
+      const indices=lod===0?bodyIndices:[...new Set(g.index.array)].filter(i=>g.attributes.aKit.getX(i)!==CH.HELM&&g.attributes.aParkedCard.getX(i)===0);
+      for(const i of indices)bounds.expandByPoint(new THREE.Vector3().fromBufferAttribute(g.attributes.position,i));
+      heights.push(bounds.max.y-bounds.min.y);
+      assert.ok(bounds.min.x>=-parked.PARKED_ENVELOPE.width/2-1e-6&&bounds.max.x<=parked.PARKED_ENVELOPE.width/2+1e-6,type+' body width stays inside envelope');
+      assert.ok(bounds.min.y>=-1e-6&&bounds.max.y<=parked.PARKED_ENVELOPE.height+1e-6,type+' body height stays inside envelope');
+      assert.ok(bounds.min.z>=-parked.PARKED_ENVELOPE.depth/2-1e-6&&bounds.max.z<=parked.PARKED_ENVELOPE.depth/2+1e-6,type+' body depth stays inside envelope');
+     }
+     console.log('XB5b4FUFU '+JSON.stringify({type,profile,near,mid,heights,relativeHeightDelta:Math.abs(heights[0]-heights[1])/heights[0]}));
+     for(let axis=0;axis<3;axis++)assert.ok(Math.abs(near[axis]-mid[axis])<1e-6,type+' shared near/mid fit');
+     assert.ok(Math.abs(heights[0]-heights[1])/heights[0]<.02,type+' body-height continuity');
+    }
+    for(const fit of mid){assert.ok(fit>0&&fit<=1);assert.ok(Math.abs(fit-expected)<1e-6,type+' fit is derived from near body even when mid is built first');if(sharedFit!==undefined)assert.ok(Math.abs(fit-sharedFit)<1e-6,type+' fit agrees across profiles');}
+    sharedFit=mid[0];
+   }finally{v.dispose();assert.equal(v.frameStats().resources.variantGeometries,0);}
+  }}finally{stock.dispose();}
+ });
  test('frameStats discloses self-made manual, electric body and far bicycle variants awaiting look approval',async()=>{
   const p=run(parked,rawInput({cells:1,length:15}),null,'T1'),v=visual.buildParkedRows(p);
   try{
@@ -230,10 +289,7 @@ if(!available){
   const source=run(parked,rawInput({cells:1,length:15})),b=structuredClone(source.bikes[0]);b.pose={...b.pose,pitch:.07,roll:-.09,yaw:1.2};b.scale=[.9,1.03,.95];
   const row={...source.bikeRows.find(r=>r.id===b.rowId),members:[b.id],memberFootprints:[{id:b.id,footprint:b.footprint}]};
   const p={...source,bikes:[b],bikeRows:[row],bikeLods:{near:[b.id],mid:[b.id]}},before=hash(p),v=visual.buildParkedRows(p,{renderer:fakeRenderer()});await v.ready;v.update({position:b.pose});
-  const M=new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(b.pose.pitch,b.pose.yaw,b.pose.roll,'YZX')).scale(new THREE.Vector3(...b.scale)).setPosition(b.pose.x,b.pose.y,b.pose.z),bounds=new THREE.Box3();
-  for(const x of [-.33,.33])for(const y of [0,1.5])for(const z of [-.95,.95])bounds.expandByPoint(new THREE.Vector3(x,y,z).applyMatrix4(M));
-  const g=v.meshes.find(m=>m.userData.lod===0).geometry,pos=g.attributes.position;
-  for(let i=0;i<pos.count;i++){const point=new THREE.Vector3().fromBufferAttribute(pos,i);assert.ok(bounds.clone().expandByScalar(.006).containsPoint(point));}
+  assertParkedEnvelope(v.meshes.find(m=>m.userData.lod===0),b);
   v.dispose();assert.equal(hash(p),before);
   for(const patch of [{type:'unknown'},{paint:0xff00ff},{pose:{...b.pose,x:NaN}},{opt:0}]){const bad=visual.buildParkedRows({...p,bikes:[{...b,...patch}]},{renderer:fakeRenderer()});await assert.rejects(bad.ready);assert.equal(bad.meshes.length,0);assert.equal(bad.frameStats().resources.gpuBytes,0);}
  });
