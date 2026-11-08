@@ -575,15 +575,20 @@ function validSvgPath(text) {
 
 function classifyHtml(path, source, places, calibrationDevices) {
   const records = [], signs = [], errors = [], scripts = [], stack = [], voids = new Set(['area','base','br','col','embed','hr','img','input','link','meta','param','source','track','wbr']);
+  // Native document semantics prove prose without trusting a path, id or class.
+  // Foreign/embedded/custom elements and attributes do not inherit this proof.
+  const proseTags = new Set(['p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6']);
+  const phrasingTags = new Set(['a', 'span', 'em', 'strong', 'b', 'i', 'small', 'mark', 'abbr', 'time']);
+  const proseContainers = new Set(['html', 'body', 'main', 'article', 'section', 'div', 'header', 'footer', 'blockquote', ...phrasingTags, ...proseTags]);
   const position = start => ({start, line: source.slice(0, start).split('\n').length, column: start - source.lastIndexOf('\n', start - 1)});
   const decode = text => text.replace(/&(#x[\da-f]+|#\d+|amp|lt|gt|quot|apos|nbsp);/gi, (raw, entity) => {
     if (entity[0] !== '#') return ({amp:'&',lt:'<',gt:'>',quot:'"',apos:"'",nbsp:' '})[entity.toLowerCase()];
     const n = entity[1].toLowerCase() === 'x' ? parseInt(entity.slice(2), 16) : Number(entity.slice(1));
     if (n <= 0 || n > 0x10ffff) throw Error('Invalid HTML character reference'); return String.fromCodePoint(n);
   });
-  const add = (start, end, text, context, reason, nonCommercial = false) => {
+  const add = (start, end, text, context, reason, nonCommercial = false, sinks = null) => {
     const decoded = decode(text);
-    records.push({...position(start), end, text: decoded, syntax: 'html', context, reason, nonSign: context !== 'unknown', nonCommercial, publicPlace: context !== 'html-comment' && places.has(normalizePlace(decoded)), sinks: [{...position(start), end, expression: context}]});
+    records.push({...position(start), end, text: decoded, syntax: 'html', context, reason, nonSign: context !== 'unknown', nonCommercial, publicPlace: context !== 'html-comment' && places.has(normalizePlace(decoded)), sinks: sinks || [{...position(start), end, expression: context}]});
   };
   let i = 0;
   try {
@@ -592,9 +597,16 @@ function classifyHtml(path, source, places, calibrationDevices) {
       if (/^<!doctype\b/i.test(source.slice(i, i + 12))) { const end = source.indexOf('>', i); if (end < 0) throw Error('Unclosed doctype'); i = end + 1; continue; }
       if (source[i] !== '<') {
         const next = source.indexOf('<', i), end = next < 0 ? source.length : next;
-        const ui = stack.some(t => t.ui), context = ui ? 'html-ui' : 'unknown';
-        add(i, end, source.slice(i, end), context, ui ? 'Text within an explicit option/HUD/control element' : 'Unclassified HTML text'); i = end; continue;
+        const ui = stack.some(t => t.ui);
+        const region = stack.findLast(t => t.tag === 'main' || t.tag === 'article');
+        const paragraph = stack.findLast(t => proseTags.has(t.tag));
+        const prose = region && paragraph && paragraph.start > region.start && stack.every(t => t.native && proseContainers.has(t.tag))
+          && stack.filter(t => proseTags.has(t.tag)).length === 1 && stack.slice(stack.indexOf(paragraph) + 1).every(t => phrasingTags.has(t.tag));
+        const context = ui ? 'html-ui' : prose ? 'html-document' : 'unknown';
+        const sinks = prose && !ui ? [region, paragraph].map(t => ({...position(t.start), end: t.end, expression: source.slice(t.start, t.end)})) : null;
+        add(i, end, source.slice(i, end), context, ui ? 'Text within an explicit option/HUD/control element' : prose ? 'Text in a native paragraph/heading within a main/article document region' : 'Unclassified HTML text', false, sinks); i = end; continue;
       }
+      const tagStart = i;
       const name = /^<\/?([a-z][\w:-]*)/i.exec(source.slice(i));
       if (!name) throw Error('Unsupported or malformed HTML tag');
       const closing = source[i + 1] === '/', tag = name[1].toLowerCase(); i += name[0].length;
@@ -636,7 +648,7 @@ function classifyHtml(path, source, places, calibrationDevices) {
         else if (tag === 'script') throw Error('Unsupported inline script type');
         i = m.index + m[0].length; continue;
       }
-      if (!voids.has(tag) && !selfClosing) stack.push({tag, ui});
+      if (!voids.has(tag) && !selfClosing) stack.push({tag, ui, native: !attrs.some(a => a.key === 'is'), start: tagStart, end: i});
     }
     if (stack.length) throw Error('Unclosed HTML element ' + stack.at(-1).tag);
   } catch (error) { errors.push({...position(i), end: i, reason: 'HTML parse error: ' + error.message}); }
