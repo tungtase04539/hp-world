@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {spawnSync} from 'node:child_process';
+import {withFixturePage} from './fixtures/nx08/page.mjs';
 import {fileURLToPath} from 'node:url';
 import { El, makeDocument, makeStorage } from '../net/dom_stub.mjs';
 import { phoneInstaller } from './fixtures/g0b_runtime.mjs';
@@ -40,26 +41,40 @@ test('G9 garage opens Fleet only after the resolved v2 flag; all legacy garage c
   } finally { app.unmount(); v2.init({ v2: { search: '' } }); }
 });
 
-test('G9FU fleet phone entry mounts the real localized fleet app in the phone shell frame', async () => {
-  const url = new URL('../../js/phone/apps.js', import.meta.url);
-  const phone = phoneInstaller(fs.readFileSync(url, 'utf8'), url, resolveIconName);
-  try {
-    v2.init({ v2: { search: '?v2=1' } }); await phone.install(v2);
-    const app = phone.apps.get('fleet'); assert.ok(app); assert.equal(app.solo, true);
-    for (const [lang, title] of [['vi', 'Đội xe'], ['en', 'Fleet']]) {
-      const host = phone.host(); app.mount(host, { lang }); await flush(); await flush();
-      assert.ok(host.children[0].textContent.startsWith(title)); assert.match(host.children[0].className, /u3-apps4/); app.unmount();
+test('G9FU fleet phone entry mounts the real localized fleet app in the phone shell frame', {timeout:60000}, async () => {
+  const url=new URL('../../js/phone/apps.js',import.meta.url);
+  const phone=phoneInstaller(fs.readFileSync(url,'utf8'),url,resolveIconName);
+  try{v2.init({v2:{search:'?v2=1'}});await phone.install(v2);assert.equal(phone.apps.get('fleet')?.solo,true);}finally{v2.init({v2:{search:''}});}
+  await withFixturePage(async(browser,base)=>{
+    for(const [lang,title] of [['vi','Đội xe'],['en','Fleet']]){
+      const context=await browser.newContext({viewport:{width:390,height:540},isMobile:true,hasTouch:true,serviceWorkers:'block'});
+      try{
+        const page=await context.newPage(),errors=[];page.setDefaultTimeout(10000);
+        page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
+        page.on('requestfailed',r=>errors.push(r.url()));page.on('response',r=>{if(r.status()>=400)errors.push(r.url());});
+        await page.goto(`${base}/tests/v2/fixtures/nx08/fleet.html?v2=1&shell=1&lang=${lang}`);
+        const app=page.locator('[data-app=fleet]');
+        await app.getByRole('heading',{name:title,exact:true}).waitFor();
+        await page.waitForFunction(()=>window.g9Phone&&!!document.querySelector('[data-i1-key=refresh]')&&!document.querySelector('[data-app=fleet] [aria-busy=true]'));
+        await app.getByRole('button',{name:lang==='vi'?'Tải lại':'Refresh',exact:true}).click();
+        await page.waitForFunction(()=>document.querySelector('[data-app=fleet]')?.getAttribute('aria-busy')==='false');
+        assert.equal(await page.evaluate(()=>g9Phone.game.v2.getV2Enabled()),true);
+        assert.equal(await app.locator('[data-vehicle-id]').count(),3);
+        await page.evaluate(()=>g9Phone.close());assert.equal(await app.count(),0);
+        assert.deepEqual(errors,[]);
+      }finally{await context.close();}
     }
-  } finally { v2.init({ v2: { search: '' } }); }
+  });
 });
 
 test('G9 phone QA runner fails loudly without CHROME_PATH before loading Playwright', () => {
   for (const chrome of [undefined, '', 'chrome', '/missing-g9-chrome']) {
-    const env = {...process.env, PW_PATH: '/missing-g9-playwright/index.mjs'};
+    const env = {...process.env, PW_PATH: '/missing-g9-playwright/index.mjs'};delete env.NODE_TEST_CONTEXT;
     if (chrome === undefined) delete env.CHROME_PATH;
     else env.CHROME_PATH = chrome;
-    const result = spawnSync(process.execPath, [fileURLToPath(new URL('../../tools/qa/g9_phone.mjs', import.meta.url))], {env, encoding: 'utf8'});
-    assert.equal(result.status, 1);
+    const result = spawnSync(process.execPath, [fileURLToPath(new URL('../../tools/qa/g9_phone.mjs', import.meta.url))], {env, encoding: 'utf8',timeout:10000});
+    assert.equal(result.status, 1);assert.equal(result.error,undefined,'validation child finishes before its deadline');
+    if(process.env.NX08_SESSION){const session=JSON.parse(fs.readFileSync(process.env.NX08_SESSION,'utf8'));const events=fs.readFileSync(session.clientLog,'utf8').split('\n').filter(Boolean).map(line=>JSON.parse(line));assert.equal(events.filter(event=>event.pid===result.pid&&event.event==='launch-request').length,0,'invalid CHROME_PATH never loads the browser bridge');}
     assert.match(result.stderr, chrome ? /CHROME_PATH must be an absolute path/ : /requires CHROME_PATH/);
     assert.doesNotMatch(result.stdout + result.stderr, /SKIP|ERR_MODULE_NOT_FOUND/);
   }

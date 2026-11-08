@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import {catalogueCases} from './v2/fixtures/nx08/catalogue_cases.mjs';
 import { audit, checkPair } from '../tools/check_i18n.mjs';
 import { ageBandFromYear, withdrawAnalytics, detailedConsent, CONSENT_KEY } from '../js/demo.js';
 import { COPY, DEMO_REWARD, POLICY_VERSION } from '../js/demo_content.js';
@@ -14,6 +15,7 @@ test('checker detects missing, empty, damaged text and mismatched slots', () => 
   assert.equal(checkPair({ a: '{NAME}' }, { a: '{USER}' }).length, 1);
   assert.deepEqual(checkPair({ a: 'Bạn có muốn chơi?' }, { a: 'Play?' }), []);
 });
+test('scanner resolves paired local catalogues lexically and rejects mutations',()=>{catalogueCases();});
 test('birth year gate is conservative when birthday is unknown; sends existing protocol bands', () => {
   const now = new Date('2026-10-24T00:00:00Z');
   assert.equal(ageBandFromYear('2011', now), null);
