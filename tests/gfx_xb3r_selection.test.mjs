@@ -124,3 +124,15 @@ test('XB3R committed residency selects used rows, cites the committed catalogue 
  assert.equal(r.sources.find(s=>s.file==='content/gfx/materials.json').sha256,createHash('sha256').update(bytes).digest('hex'));
  noRowIdentities(r);
 });
+
+test('XB3R residency pins every local source even when CITYX is absent',()=>{
+ const r=JSON.parse(fs.readFileSync(new URL('../content/gfx/material_residency.json',import.meta.url)));
+ assert.ok(r.sources.some(s=>s.file==='js/gfx/kits/cards_data.js'),'card catalogue must be pinned');
+ for(const source of r.sources){
+  // XB1 typing is an external generated input, verified by material_budget --check.
+  if(source.file==='XB1/types_core.json.gz')continue;
+  assert.ok(!source.file.startsWith('/')&&!source.file.split(/[\\/]/).includes('..'),'repo-relative source');
+  const bytes=fs.readFileSync(new URL('../'+source.file,import.meta.url));
+  assert.equal(source.sha256,createHash('sha256').update(bytes).digest('hex'),source.file);
+ }
+});

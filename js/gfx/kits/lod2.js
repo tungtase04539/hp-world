@@ -5,7 +5,7 @@ import {edgeFrames,triangulate} from './assemble.js';
 import {canyonAO} from './lod0.js';
 import {emptyChunk,appendQuad,finishChunk,simplifiedRoof} from './lod1.js';
 import {windowSpec} from './night.js';
-const {paintLinear,createTokens}=await import(new URL('../materials/tokens.js',import.meta.url));
+const {paintLinear,createTokens}=await import('../materials/tokens.js');
 import {wallMaterial,partyBase} from './cards.js';
 import {KIT_RENDER} from './render_consts.js';
 /** CITYX/HLOD adapter. index belongs to the caller's global fade allocation, never a tile-local index. */

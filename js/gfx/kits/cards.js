@@ -4,7 +4,7 @@ import {chooseFront,shopfrontSlots,slotFamily} from './shopfront.js';
 import {hash32} from './variant.js';
 import {KIT_RENDER} from './render_consts.js';
 // Keep the same worker-safe module-URL boundary used by XB2a's token consumers.
-const {createTokens}=await import(new URL('../materials/tokens.js',import.meta.url));
+const {createTokens}=await import('../materials/tokens.js');
 const caches=new WeakMap(),tokens=new WeakMap();
 const stable=o=>JSON.stringify(o);
 /** Generated runtime tables use browser/worker built-ins, without a Node or fetch dependency. */
