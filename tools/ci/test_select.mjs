@@ -874,7 +874,9 @@ export function planRuns(root, tests, opts = {}) {
   const reg = fs.existsSync(path.join(root, 'tests/net/register.mjs'));
   const G = [
     { id: 'root', name: 'root+net (register)', cwd: root, pre: reg ? ['--import', './tests/net/register.mjs'] : [], files: [] },
-    { id: 'v2', name: 'v2', cwd: root, pre: [], files: [] },
+    // 08/11: v2 chạy với register như root/net (đo trong container CI: 194 đạt cả hai cách, 37 chỉ đạt khi có register, 0 đạt thường mà hỏng khi có).
+    // Việc CHỌN vẫn tính v2 ở chế độ thường (P) — chọn dư, không chọn thiếu.
+    { id: 'v2', name: 'v2', cwd: root, pre: reg ? ['--import', './tests/net/register.mjs'] : [], files: [] },
     { id: 'pages', name: 'pages+wave7+mapdata', cwd: root, pre: [], files: [] },
     { id: 'other', name: 'other', cwd: root, pre: [], files: [] },
     { id: 'server', name: 'server', cwd: path.join(root, 'server'), pre: [], files: [], strip: 'server/' },

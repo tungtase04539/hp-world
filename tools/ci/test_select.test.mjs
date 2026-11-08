@@ -369,7 +369,7 @@ test('--run: nhóm lệnh, serialOnly, mã thoát và dòng tổng kết', () =>
   const root = mkRepo({
     'tests/net/register.mjs': 'globalThis.__reg = 1;\n',
     'tests/ok.test.mjs': "import test from 'node:test';\nimport assert from 'node:assert';\ntest('reg', () => assert.equal(globalThis.__reg, 1));\n",
-    'tests/v2/bad.test.mjs': "import test from 'node:test';\nimport assert from 'node:assert';\ntest('plain', () => assert.equal(globalThis.__reg, undefined));\ntest('hỏng', () => assert.equal(1, 2));\n",
+    'tests/v2/bad.test.mjs': "import test from 'node:test';\nimport assert from 'node:assert';\ntest('v2 có register (08/11)', () => assert.equal(globalThis.__reg, 1));\ntest('hỏng', () => assert.equal(1, 2));\n",
     'server/test/s.test.js': "const test = require('node:test');\ntest('s', () => {});\n",
     'ser.json': JSON.stringify({ serialOnly: ['server/test/*.test.js'] }),
     ...Object.fromEntries([0, 1, 2, 3].map((i) => [`tests/other/f${i}.test.mjs`, T()])), // để 3/7 test < ngưỡng FULL 50 %
