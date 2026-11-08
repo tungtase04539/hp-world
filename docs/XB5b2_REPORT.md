@@ -147,3 +147,23 @@ Selector cuối chọn 53/1.196 tệp, `full=false` (`selector-final.json`), ho�
 Không có executable/source/ruleset **secscan** trong repo tools, `/work/attach`, `/opt/box`, `/usr/local/bin` hoặc `/usr/bin`; không thể chứng nhận “secscan clean” trong hộp. Cần host chạy gate thật. Đây là giới hạn công cụ có thật; các kiểm bổ sung ở trên không được báo thành secscan PASS. Không có world/render/browser/GPU change, không chạy diag/tour cho pure inactive planning; không dùng dữ liệu CPU để tuyên bố perf/Gate B.
 
 STATUS: PARTIAL: vacant đã có band trống, contract22/22 xanh, selector409 pass/2 lỗi kế thừa; nguồn không định nghĩa ba bảng mái/ground-use vlxd. Brands có lỗi parse kế thừa; secscan host chưa có công cụ trong hộp.
+
+
+## XB5b2BFUFU (2026-11-08) — owner-data recheck
+
+The required owner-data search covered `/work/attach` before any source change. It found **no data** supplying an authoritative `awning_types` table for `highrise`, `kiosk_temp`, or `market_hall`, and no authoritative `vlxd` ground-use assignment. The only matching attachment content is the generic XD3 specification; it does not define weights or a `vlxd` join. Therefore the descriptor-only `awning-types-unavailable` fallback remains in force, and `vlxd` remains unmapped with the generic incompatible-type fallback. No weights, shop-use assignment, banner, or faded-level value was invented.
+
+The strengthened contract test re-confirmed the fallbacks with the required command (before and after the test-only changes):
+
+```text
+node --test tests/gfx_xb5b2_contract.test.mjs
+22 pass, 0 fail, 0 skipped, 0 todo, exit=0
+```
+
+The seeded fallback diagnostics remain exact: `highrise` 6 diagnosed bays, `kiosk_temp` 11, and `market_hall` 21 diagnosed bays plus 27 source-selected `awn_tarp_tied` proposals. The test now also checks source/generated family parity and the absence of awning/support proposals or awning reservations at the missing-table bays. For 80 retail bays supplied as `vlxd`, all 80 receive `incompatible-shop-type` and the resulting choices/proposals exactly match the generic retail fixture. `vlxd` remains the only unmapped type; `sap_cho` remains intentionally unsigned.
+
+Determinism hashes remain unchanged: band `3f82fbeca176065c56ea9395ff226d365c802cb1729cc3b033baad0529a2038b`, banner `9f9b0e5c2c0fb959ac25b44e574406370ef005d1308d067990819119bddf5bd6`, and vacant `1c20dec9fb313694b5d6b171b384bc6e19533769540a87bb577727eb9cc19f0a`; 1/2/4-worker hashes also match.
+
+`docs/gfx/XB5b2_API.md` explicitly keeps the owner question open for a separate 10% `CHO THUÊ` banner and the vacant faded-band level. This follow-up changes only the contract test, API notes, this report, and an EOF appendix in KNOWLEDGE. Runtime producers, the `facadePass` signature, `[poles,wires]` registry, sign atlas/render modules, placement/index/props modules, and generated XD3 data retain their baseline bytes. Baseline: `4b3855128ce6ded3967f8acf25f080156950598e`. Evidence is recorded under `/work/evidence/xb5b2bfufu/`: attachment inventory/search, source hashes, baseline/final contract logs, selector log, and scope/append-only checks. Generator `node tools/gfx/street_rules.mjs --in content/gfx --check` also passed with all source pins unchanged. This is a contract/data recheck; previous package-wide visual/GPU gates remain open. The primer selector run chose 19 files and reported `TEST_SELECT pass=192 fail=1 files=19 skip=14`; the lone `tests/e10_hermetic_census.test.mjs` failure is inherited from the base environment and is recorded in `/work/evidence/xb5b2bfufu/test-select-final.log`.
+
+STATUS: GO — XB5b2BFUFU owner-data recheck complete: no data supplied, fallbacks pinned by green contract22/22, deterministic hashes unchanged; vacant banner/fade choices remain pending.
