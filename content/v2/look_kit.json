@@ -1,0 +1,3003 @@
+{
+ "version": 1,
+ "cloth": {
+  "c-ivory": [
+   "#EDE7DA",
+   "Ngà",
+   "cotton/linen off-white"
+  ],
+  "c-white-pure": [
+   "#F2F1EC",
+   "Trắng bếp",
+   "cook jacket only"
+  ],
+  "c-cream": [
+   "#E3D3B4",
+   "Kem",
+   ""
+  ],
+  "c-sand": [
+   "#CDB892",
+   "Cát",
+   ""
+  ],
+  "c-khaki": [
+   "#B59F7A",
+   "Kaki",
+   ""
+  ],
+  "c-brown-earth": [
+   "#6E4E36",
+   "Nâu đất",
+   ""
+  ],
+  "c-brown-dark": [
+   "#43302A",
+   "Nâu sẫm",
+   ""
+  ],
+  "c-leather": [
+   "#5A3B26",
+   "Da bò",
+   "leather parts only"
+  ],
+  "c-grey-ash": [
+   "#A3A29E",
+   "Xám tro",
+   ""
+  ],
+  "c-grey-slate": [
+   "#5E6366",
+   "Xám chì",
+   ""
+  ],
+  "c-steel": [
+   "#7C8790",
+   "Thép",
+   "metal hardware"
+  ],
+  "c-charcoal": [
+   "#2E3033",
+   "Than",
+   ""
+  ],
+  "c-black-soft": [
+   "#1F1E20",
+   "Đen mềm",
+   "darkest allowed cloth"
+  ],
+  "c-navy": [
+   "#1E2A40",
+   "Xanh than",
+   ""
+  ],
+  "c-indigo": [
+   "#2B3A5C",
+   "Chàm",
+   ""
+  ],
+  "c-workblue": [
+   "#34507A",
+   "Xanh công nhân",
+   ""
+  ],
+  "c-denim": [
+   "#4A6382",
+   "Bò",
+   ""
+  ],
+  "c-denim-light": [
+   "#7891AD",
+   "Bò bạc",
+   ""
+  ],
+  "c-skyblue": [
+   "#9DB8CF",
+   "Xanh trời nhạt",
+   ""
+  ],
+  "c-teal": [
+   "#1B7A80",
+   "Ngọc cảng",
+   "= UI token teal (day)"
+  ],
+  "c-jade": [
+   "#5E9C8C",
+   "Ngọc bích",
+   ""
+  ],
+  "c-moss": [
+   "#59633F",
+   "Rêu",
+   ""
+  ],
+  "c-olive": [
+   "#6F6B3E",
+   "Ô liu",
+   ""
+  ],
+  "c-leaf": [
+   "#7FA05A",
+   "Lá non",
+   ""
+  ],
+  "c-phuong": [
+   "#B8261A",
+   "Đỏ phượng vải",
+   "cloth version of UI accent #CF2B1B (kept >48 from brand list)"
+  ],
+  "c-brick": [
+   "#8E3B2B",
+   "Đỏ gạch",
+   ""
+  ],
+  "c-wine": [
+   "#6A2635",
+   "Đỏ rượu",
+   ""
+  ],
+  "c-rose": [
+   "#C77A86",
+   "Hồng sen",
+   ""
+  ],
+  "c-blush": [
+   "#E7B7B0",
+   "Hồng phấn",
+   ""
+  ],
+  "c-lilac": [
+   "#9C86B0",
+   "Tím hoa cà",
+   ""
+  ],
+  "c-purple-deep": [
+   "#4B3A6B",
+   "Tím than",
+   ""
+  ],
+  "c-mustard": [
+   "#C9962B",
+   "Vàng mù tạt",
+   ""
+  ],
+  "c-sun": [
+   "#E9B949",
+   "Vàng nắng",
+   "cloth version of UI sun"
+  ],
+  "c-ochre": [
+   "#A8743A",
+   "Vàng đất",
+   ""
+  ],
+  "c-oilskin": [
+   "#C9A03C",
+   "Vàng áo mưa",
+   "rubber/PVC only"
+  ],
+  "c-hivis-lime": [
+   "#D4E81E",
+   "Phản quang chanh",
+   "hi-vis fabric + reflective strips only"
+  ],
+  "c-hivis-orange": [
+   "#FF7A00",
+   "Phản quang cam",
+   "hi-vis fabric, life jacket, hard hat only"
+  ]
+ },
+ "skin": {
+  "SK1": [
+   "#E9C3A6",
+   "sáng ấm"
+  ],
+  "SK2": [
+   "#DDB08F",
+   "sáng trung tính"
+  ],
+  "SK3": [
+   "#CFA07C",
+   "trung tính"
+  ],
+  "SK4": [
+   "#BF8B66",
+   "ngăm nhẹ"
+  ],
+  "SK5": [
+   "#A8754F",
+   "ngăm"
+  ],
+  "SK6": [
+   "#8C5C3C",
+   "ngăm đậm"
+  ]
+ },
+ "hairColour": {
+  "HC1": [
+   "#1B1716",
+   "đen tuyền"
+  ],
+  "HC2": [
+   "#2B211C",
+   "đen nâu"
+  ],
+  "HC3": [
+   "#4A3226",
+   "nâu hạt dẻ"
+  ],
+  "HC4": [
+   "#5E2E22",
+   "nâu đỏ nhuộm"
+  ],
+  "HC5": [
+   "#55504C",
+   "muối tiêu (base; grey strands #9A9590 at 45 % coverage in hair luma)"
+  ],
+  "HC6": [
+   "#C9C5BE",
+   "bạc"
+  ],
+  "HC7": [
+   "#7A5636",
+   "nâu vàng nhuộm"
+  ]
+ },
+ "iris": {
+  "EY1": "#2B1D15",
+  "EY2": "#3D2A1C"
+ },
+ "lip": {
+  "LP1": "#B9726A",
+  "LP2": "#A35E58",
+  "LP3": "#8E5450"
+ },
+ "bands": {
+  "Y": {
+   "label": "18–29",
+   "faces": "01–04",
+   "spineDeg": 0,
+   "neckDeg": 0,
+   "kneeDeg": 0,
+   "gait": 1,
+   "ageLayer": "AG0"
+  },
+  "A": {
+   "label": "30–49",
+   "faces": "05–08",
+   "spineDeg": 0,
+   "neckDeg": 0,
+   "kneeDeg": 0,
+   "gait": 1,
+   "ageLayer": "AG1"
+  },
+  "M": {
+   "label": "50–64",
+   "faces": "09–12",
+   "spineDeg": 2,
+   "neckDeg": -2,
+   "kneeDeg": 0,
+   "gait": 0.95,
+   "ageLayer": "AG2"
+  },
+  "E": {
+   "label": "65+",
+   "faces": "13–16",
+   "spineDeg": 7,
+   "neckDeg": -6,
+   "kneeDeg": 4,
+   "gait": 0.85,
+   "ageLayer": "AG3 (80+: AG4)"
+  }
+ },
+ "builds": {
+  "S": {
+   "vi": "gầy",
+   "morph": {
+    "build_slim": 0.7
+   },
+   "girth": 0.94,
+   "shoulder": 0.97
+  },
+  "M": {
+   "vi": "vừa",
+   "morph": {},
+   "girth": 1,
+   "shoulder": 1
+  },
+  "H": {
+   "vi": "đầy đặn",
+   "morph": {
+    "build_heavy": 0.7
+   },
+   "girth": 1.1,
+   "shoulder": 1.03
+  },
+  "A": {
+   "vi": "rắn chắc",
+   "morph": {
+    "build_athletic": 0.7
+   },
+   "girth": 1.02,
+   "shoulder": 1.05
+  }
+ },
+ "faces": [
+  {
+   "id": "FM01",
+   "band": "Y",
+   "desc": "oval, soft jaw, big eyes",
+   "morphs": {
+    "jawW": -0.2,
+    "faceL": 0.1,
+    "cheek": -0.1,
+    "noseW": -0.1,
+    "noseB": 0.1,
+    "eyeS": 0.3,
+    "chin": 0.1
+   },
+   "brow": "BR2",
+   "age": "AG0",
+   "facialHair": "FH0",
+   "mark": "MK0"
+  },
+  {
+   "id": "FM02",
+   "band": "Y",
+   "desc": "square jaw, straight brows",
+   "morphs": {
+    "jawW": 0.5,
+    "cheek": -0.2,
+    "noseW": 0.1,
+    "noseB": 0.2,
+    "browR": 0.3,
+    "eyeH": 0.2
+   },
+   "brow": "BR3",
+   "age": "AG0",
+   "facialHair": "FH0",
+   "mark": "MK0"
+  },
+  {
+   "id": "FM03",
+   "band": "Y",
+   "desc": "long face, high bridge",
+   "morphs": {
+    "faceL": 0.5,
+    "jawW": -0.1,
+    "noseB": 0.4,
+    "cheek": -0.3,
+    "eyeS": -0.1,
+    "chin": 0.3
+   },
+   "brow": "BR1",
+   "age": "AG0",
+   "facialHair": "FH1",
+   "mark": "MK0"
+  },
+  {
+   "id": "FM04",
+   "band": "Y",
+   "desc": "round face, wide nose",
+   "morphs": {
+    "cheek": 0.5,
+    "faceL": -0.3,
+    "noseW": 0.4,
+    "lipF": 0.2,
+    "eyeH": 0.3
+   },
+   "brow": "BR2",
+   "age": "AG0",
+   "facialHair": "FH0",
+   "mark": "MK2"
+  },
+  {
+   "id": "FM05",
+   "band": "A",
+   "desc": "broad cheekbones, hooded eyes",
+   "morphs": {
+    "jawW": 0.3,
+    "cheek": 0.2,
+    "eyeH": 0.5,
+    "browR": 0.2,
+    "noseW": 0.2
+   },
+   "brow": "BR3",
+   "age": "AG1",
+   "facialHair": "FH1",
+   "mark": "MK0"
+  },
+  {
+   "id": "FM06",
+   "band": "A",
+   "desc": "narrow, sharp chin",
+   "morphs": {
+    "jawW": -0.3,
+    "faceL": 0.3,
+    "chin": 0.4,
+    "noseB": 0.3,
+    "cheek": -0.3
+   },
+   "brow": "BR1",
+   "age": "AG1",
+   "facialHair": "FH0",
+   "mark": "MK0"
+  },
+  {
+   "id": "FM07",
+   "band": "A",
+   "desc": "heavy jaw, full lips",
+   "morphs": {
+    "jawW": 0.6,
+    "lipF": 0.4,
+    "noseW": 0.3,
+    "cheek": 0.2,
+    "browR": 0.4
+   },
+   "brow": "BR3",
+   "age": "AG1",
+   "facialHair": "FH4",
+   "mark": "MK0"
+  },
+  {
+   "id": "FM08",
+   "band": "A",
+   "desc": "round, small eyes, flat bridge",
+   "morphs": {
+    "cheek": 0.4,
+    "eyeS": -0.3,
+    "noseB": -0.3,
+    "faceL": -0.2
+   },
+   "brow": "BR2",
+   "age": "AG1",
+   "facialHair": "FH1",
+   "mark": "MK3"
+  },
+  {
+   "id": "FM09",
+   "band": "M",
+   "desc": "square, jowly",
+   "morphs": {
+    "jawW": 0.5,
+    "sag": 0.4,
+    "cheek": 0.3,
+    "eyeH": 0.4,
+    "browR": 0.3
+   },
+   "brow": "BR3",
+   "age": "AG2",
+   "facialHair": "FH0",
+   "mark": "MK0"
+  },
+  {
+   "id": "FM10",
+   "band": "M",
+   "desc": "long, deep-set eyes, weathered",
+   "morphs": {
+    "faceL": 0.4,
+    "browR": 0.5,
+    "eyeS": -0.2,
+    "cheek": -0.3,
+    "sag": 0.3
+   },
+   "brow": "BR3",
+   "age": "AG2",
+   "facialHair": "FH2",
+   "mark": "MK4"
+  },
+  {
+   "id": "FM11",
+   "band": "M",
+   "desc": "oval, gentle, low bridge",
+   "morphs": {
+    "noseB": -0.3,
+    "eyeS": 0.1,
+    "cheek": 0.1,
+    "sag": 0.3
+   },
+   "brow": "BR2",
+   "age": "AG2",
+   "facialHair": "FH0",
+   "mark": "MK2"
+  },
+  {
+   "id": "FM12",
+   "band": "M",
+   "desc": "lean, hollow cheeks, strong nose",
+   "morphs": {
+    "cheek": -0.6,
+    "noseB": 0.4,
+    "noseW": 0.2,
+    "chin": 0.2,
+    "sag": 0.3
+   },
+   "brow": "BR1",
+   "age": "AG2",
+   "facialHair": "FH1",
+   "mark": "MK4"
+  },
+  {
+   "id": "FM13",
+   "band": "E",
+   "desc": "broad, heavy brows, deep lines",
+   "morphs": {
+    "jawW": 0.3,
+    "browR": 0.5,
+    "sag": 0.7,
+    "eyeH": 0.6
+   },
+   "brow": "BR4",
+   "age": "AG3",
+   "facialHair": "FH0",
+   "mark": "MK0"
+  },
+  {
+   "id": "FM14",
+   "band": "E",
+   "desc": "thin, long, sunken eyes",
+   "morphs": {
+    "faceL": 0.4,
+    "cheek": -0.5,
+    "eyeS": -0.2,
+    "sag": 0.6,
+    "chin": 0.2
+   },
+   "brow": "BR4",
+   "age": "AG3",
+   "facialHair": "FH0",
+   "mark": "MK4"
+  },
+  {
+   "id": "FM15",
+   "band": "E",
+   "desc": "round, kind, small nose",
+   "morphs": {
+    "cheek": 0.4,
+    "noseW": -0.1,
+    "eyeH": 0.6,
+    "sag": 0.7,
+    "lipF": -0.2
+   },
+   "brow": "BR4",
+   "age": "AG3",
+   "facialHair": "FH0",
+   "mark": "MK2"
+  },
+  {
+   "id": "FM16",
+   "band": "E",
+   "desc": "very old, narrow, high cheekbones",
+   "morphs": {
+    "jawW": -0.3,
+    "cheek": -0.4,
+    "browR": 0.3,
+    "sag": 0.8
+   },
+   "brow": "BR4",
+   "age": "AG4",
+   "facialHair": "FH3",
+   "mark": "MK0"
+  },
+  {
+   "id": "FF01",
+   "band": "Y",
+   "desc": "oval, big eyes, soft chin",
+   "morphs": {
+    "eyeS": 0.4,
+    "jawW": -0.3,
+    "chin": 0.1,
+    "lipF": 0.1
+   },
+   "brow": "BR2",
+   "age": "AG0",
+   "facialHair": "FH0",
+   "mark": "MK0"
+  },
+  {
+   "id": "FF02",
+   "band": "Y",
+   "desc": "heart, high cheekbones",
+   "morphs": {
+    "jawW": -0.4,
+    "cheek": 0.2,
+    "chin": 0.3,
+    "noseB": 0.2
+   },
+   "brow": "BR2",
+   "age": "AG0",
+   "facialHair": "FH0",
+   "mark": "MK1"
+  },
+  {
+   "id": "FF03",
+   "band": "Y",
+   "desc": "long, straight brows, thin lips",
+   "morphs": {
+    "faceL": 0.4,
+    "browR": 0.1,
+    "lipF": -0.2,
+    "noseB": 0.3
+   },
+   "brow": "BR1",
+   "age": "AG0",
+   "facialHair": "FH0",
+   "mark": "MK0"
+  },
+  {
+   "id": "FF04",
+   "band": "Y",
+   "desc": "round, full cheeks, small nose",
+   "morphs": {
+    "cheek": 0.5,
+    "faceL": -0.3,
+    "noseW": -0.2,
+    "eyeS": 0.2
+   },
+   "brow": "BR2",
+   "age": "AG0",
+   "facialHair": "FH0",
+   "mark": "MK1"
+  },
+  {
+   "id": "FF05",
+   "band": "A",
+   "desc": "oval, hooded eyes, full lips",
+   "morphs": {
+    "eyeH": 0.5,
+    "lipF": 0.4
+   },
+   "brow": "BR1",
+   "age": "AG1",
+   "facialHair": "FH0",
+   "mark": "MK0"
+  },
+  {
+   "id": "FF06",
+   "band": "A",
+   "desc": "round, wide nose, strong brows",
+   "morphs": {
+    "cheek": 0.4,
+    "noseW": 0.4,
+    "browR": 0.3
+   },
+   "brow": "BR3",
+   "age": "AG1",
+   "facialHair": "FH0",
+   "mark": "MK2"
+  },
+  {
+   "id": "FF07",
+   "band": "A",
+   "desc": "angular, long nose",
+   "morphs": {
+    "jawW": 0.2,
+    "faceL": 0.3,
+    "noseB": 0.4,
+    "cheek": -0.3
+   },
+   "brow": "BR1",
+   "age": "AG1",
+   "facialHair": "FH0",
+   "mark": "MK0"
+  },
+  {
+   "id": "FF08",
+   "band": "A",
+   "desc": "soft square, small eyes",
+   "morphs": {
+    "jawW": 0.3,
+    "eyeS": -0.2,
+    "cheek": 0.2
+   },
+   "brow": "BR2",
+   "age": "AG1",
+   "facialHair": "FH0",
+   "mark": "MK3"
+  },
+  {
+   "id": "FF09",
+   "band": "M",
+   "desc": "round, laugh lines",
+   "morphs": {
+    "cheek": 0.5,
+    "sag": 0.3,
+    "eyeH": 0.4
+   },
+   "brow": "BR2",
+   "age": "AG2",
+   "facialHair": "FH0",
+   "mark": "MK4"
+  },
+  {
+   "id": "FF10",
+   "band": "M",
+   "desc": "long, high bridge, thin",
+   "morphs": {
+    "faceL": 0.4,
+    "noseB": 0.3,
+    "cheek": -0.4,
+    "sag": 0.3
+   },
+   "brow": "BR1",
+   "age": "AG2",
+   "facialHair": "FH0",
+   "mark": "MK0"
+  },
+  {
+   "id": "FF11",
+   "band": "M",
+   "desc": "broad, strong jaw",
+   "morphs": {
+    "jawW": 0.5,
+    "browR": 0.2,
+    "sag": 0.4,
+    "lipF": 0.2
+   },
+   "brow": "BR3",
+   "age": "AG2",
+   "facialHair": "FH0",
+   "mark": "MK2"
+  },
+  {
+   "id": "FF12",
+   "band": "M",
+   "desc": "narrow, hollow cheeks, weathered",
+   "morphs": {
+    "cheek": -0.5,
+    "sag": 0.4,
+    "eyeS": -0.1
+   },
+   "brow": "BR1",
+   "age": "AG2",
+   "facialHair": "FH0",
+   "mark": "MK4"
+  },
+  {
+   "id": "FF13",
+   "band": "E",
+   "desc": "round, soft jowls",
+   "morphs": {
+    "cheek": 0.4,
+    "sag": 0.7,
+    "eyeH": 0.6
+   },
+   "brow": "BR4",
+   "age": "AG3",
+   "facialHair": "FH0",
+   "mark": "MK0"
+  },
+  {
+   "id": "FF14",
+   "band": "E",
+   "desc": "small, narrow, delicate",
+   "morphs": {
+    "jawW": -0.3,
+    "faceL": -0.1,
+    "sag": 0.6,
+    "noseW": -0.2
+   },
+   "brow": "BR4",
+   "age": "AG3",
+   "facialHair": "FH0",
+   "mark": "MK1"
+  },
+  {
+   "id": "FF15",
+   "band": "E",
+   "desc": "broad, sun-lined",
+   "morphs": {
+    "jawW": 0.3,
+    "cheek": 0.2,
+    "sag": 0.7
+   },
+   "brow": "BR4",
+   "age": "AG3",
+   "facialHair": "FH0",
+   "mark": "MK4"
+  },
+  {
+   "id": "FF16",
+   "band": "E",
+   "desc": "very old, thin",
+   "morphs": {
+    "cheek": -0.4,
+    "sag": 0.8,
+    "eyeS": -0.2
+   },
+   "brow": "BR4",
+   "age": "AG4",
+   "facialHair": "FH0",
+   "mark": "MK2"
+  }
+ ],
+ "hair": [
+  {
+   "id": "HM01",
+   "sex": "M",
+   "vi": "Húi cua",
+   "desc": "buzz 6 mm, scalp shell only",
+   "helmet": "compress",
+   "hats": true,
+   "tris": {
+    "hero": 600,
+    "l0": 300,
+    "l1": 60
+   }
+  },
+  {
+   "id": "HM02",
+   "sex": "M",
+   "vi": "Rẽ ngôi lệch",
+   "desc": "short side part, 4–6 cm top",
+   "helmet": "compress",
+   "hats": true,
+   "tris": {
+    "hero": 2600,
+    "l0": 900,
+    "l1": 180
+   }
+  },
+  {
+   "id": "HM03",
+   "sex": "M",
+   "vi": "Vuốt dựng",
+   "desc": "textured quiff 6–8 cm front, short sides",
+   "helmet": "compress",
+   "hats": true,
+   "tris": {
+    "hero": 3000,
+    "l0": 1000,
+    "l1": 180
+   }
+  },
+  {
+   "id": "HM04",
+   "sex": "M",
+   "vi": "Mái bằng ngắn",
+   "desc": "crop with straight fringe 3 cm above brow",
+   "helmet": "compress",
+   "hats": true,
+   "tris": {
+    "hero": 2400,
+    "l0": 850,
+    "l1": 160
+   }
+  },
+  {
+   "id": "HM05",
+   "sex": "M",
+   "vi": "Buộc thấp",
+   "desc": "shoulder length tied low at nape",
+   "helmet": "compress",
+   "hats": true,
+   "tris": {
+    "hero": 3400,
+    "l0": 1100,
+    "l1": 200
+   }
+  },
+  {
+   "id": "HM06",
+   "sex": "M",
+   "vi": "Xoăn ngắn",
+   "desc": "short tight curls 3–4 cm",
+   "helmet": "compress",
+   "hats": true,
+   "tris": {
+    "hero": 3600,
+    "l0": 1100,
+    "l1": 200
+   }
+  },
+  {
+   "id": "HM07",
+   "sex": "M",
+   "vi": "Hói đỉnh",
+   "desc": "balding crown, short sides 2 cm",
+   "helmet": "compress",
+   "hats": true,
+   "tris": {
+    "hero": 1600,
+    "l0": 600,
+    "l1": 120
+   }
+  },
+  {
+   "id": "HM08",
+   "sex": "M",
+   "vi": "Hói nhiều",
+   "desc": "mostly bald, thin side/back fringe",
+   "helmet": "compress",
+   "hats": true,
+   "tris": {
+    "hero": 1000,
+    "l0": 400,
+    "l1": 80
+   }
+  },
+  {
+   "id": "HM09",
+   "sex": "M",
+   "vi": "Chải ngược",
+   "desc": "slicked back 5 cm, older style",
+   "helmet": "compress",
+   "hats": true,
+   "tris": {
+    "hero": 2400,
+    "l0": 850,
+    "l1": 160
+   }
+  },
+  {
+   "id": "HM10",
+   "sex": "M",
+   "vi": "Mái dài",
+   "desc": "student mop, fringe to brow",
+   "helmet": "compress",
+   "hats": true,
+   "tris": {
+    "hero": 3200,
+    "l0": 1000,
+    "l1": 180
+   }
+  },
+  {
+   "id": "HM11",
+   "sex": "M",
+   "vi": "Cạo sát",
+   "desc": "shaved 1 mm, stubble texture only",
+   "helmet": "compress",
+   "hats": true,
+   "tris": {
+    "hero": 300,
+    "l0": 150,
+    "l1": 40
+   }
+  },
+  {
+   "id": "HM12",
+   "sex": "M",
+   "vi": "Nửa dài",
+   "desc": "layered to jaw, tucked behind ears",
+   "helmet": "hide",
+   "hats": true,
+   "tris": {
+    "hero": 3800,
+    "l0": 1200,
+    "l1": 200
+   }
+  },
+  {
+   "id": "HF01",
+   "sex": "F",
+   "vi": "Dài thẳng",
+   "desc": "straight to mid-back (lower shoulder blade), cards inside shell",
+   "helmet": "hide",
+   "hats": true,
+   "tris": {
+    "hero": 4000,
+    "l0": 1200,
+    "l1": 200
+   }
+  },
+  {
+   "id": "HF02",
+   "sex": "F",
+   "vi": "Đuôi ngựa cao",
+   "desc": "high ponytail, tail 30 cm",
+   "helmet": "compress",
+   "hats": true,
+   "tris": {
+    "hero": 3400,
+    "l0": 1100,
+    "l1": 200
+   }
+  },
+  {
+   "id": "HF03",
+   "sex": "F",
+   "vi": "Búi thấp",
+   "desc": "low bun at nape Ø 9 cm",
+   "helmet": "compress",
+   "hats": true,
+   "tris": {
+    "hero": 2600,
+    "l0": 900,
+    "l1": 160
+   }
+  },
+  {
+   "id": "HF04",
+   "sex": "F",
+   "vi": "Búi cao",
+   "desc": "top bun Ø 9 cm on crown",
+   "helmet": "hide",
+   "hats": false,
+   "tris": {
+    "hero": 2600,
+    "l0": 900,
+    "l1": 160
+   }
+  },
+  {
+   "id": "HF05",
+   "sex": "F",
+   "vi": "Bob ngang cằm",
+   "desc": "chin bob, side part",
+   "helmet": "compress",
+   "hats": true,
+   "tris": {
+    "hero": 3000,
+    "l0": 1000,
+    "l1": 180
+   }
+  },
+  {
+   "id": "HF06",
+   "sex": "F",
+   "vi": "Tém ngắn",
+   "desc": "pixie 4–6 cm",
+   "helmet": "compress",
+   "hats": true,
+   "tris": {
+    "hero": 2400,
+    "l0": 850,
+    "l1": 160
+   }
+  },
+  {
+   "id": "HF07",
+   "sex": "F",
+   "vi": "Tết một bím",
+   "desc": "single braid to mid-back",
+   "helmet": "compress",
+   "hats": true,
+   "tris": {
+    "hero": 3600,
+    "l0": 1100,
+    "l1": 200
+   }
+  },
+  {
+   "id": "HF08",
+   "sex": "F",
+   "vi": "Dài sóng",
+   "desc": "long soft waves past shoulders",
+   "helmet": "hide",
+   "hats": true,
+   "tris": {
+    "hero": 4000,
+    "l0": 1200,
+    "l1": 200
+   }
+  },
+  {
+   "id": "HF09",
+   "sex": "F",
+   "vi": "Kẹp càng cua",
+   "desc": "twisted up at back of head with claw clip (clip = slot 7 colour)",
+   "helmet": "compress",
+   "hats": true,
+   "tris": {
+    "hero": 3000,
+    "l0": 1000,
+    "l1": 180
+   }
+  },
+  {
+   "id": "HF10",
+   "sex": "F",
+   "vi": "Uốn cụp ngang vai",
+   "desc": "shoulder-length curled-under perm",
+   "helmet": "compress",
+   "hats": true,
+   "tris": {
+    "hero": 3200,
+    "l0": 1000,
+    "l1": 180
+   }
+  },
+  {
+   "id": "HF11",
+   "sex": "F",
+   "vi": "Búi lưới",
+   "desc": "elderly small bun with hair net",
+   "helmet": "compress",
+   "hats": true,
+   "tris": {
+    "hero": 2000,
+    "l0": 700,
+    "l1": 140
+   }
+  },
+  {
+   "id": "HF12",
+   "sex": "F",
+   "vi": "Nửa buộc",
+   "desc": "half-up, rest loose to shoulders",
+   "helmet": "compress",
+   "hats": true,
+   "tris": {
+    "hero": 3600,
+    "l0": 1100,
+    "l1": 200
+   }
+  },
+  {
+   "id": "HF13",
+   "sex": "F",
+   "vi": "Uốn xoăn ngắn",
+   "desc": "short tight perm (older)",
+   "helmet": "compress",
+   "hats": true,
+   "tris": {
+    "hero": 3200,
+    "l0": 1000,
+    "l1": 180
+   }
+  },
+  {
+   "id": "HF14",
+   "sex": "F",
+   "vi": "Đuôi ngựa thấp",
+   "desc": "low ponytail at nape, tail 25 cm",
+   "helmet": "compress",
+   "hats": true,
+   "tris": {
+    "hero": 3200,
+    "l0": 1000,
+    "l1": 180
+   }
+  }
+ ],
+ "garments": [
+  {
+   "id": "G01",
+   "sexes": "MF",
+   "vi": "Áo phông + quần dài",
+   "top": "crew-neck tee",
+   "bottom": "straight trousers",
+   "sleeve": "short (elbow −8 cm)",
+   "hemTopH": 0.52,
+   "hemBottomH": 0.03,
+   "notes": "tee + plain trousers, the everyday base"
+  },
+  {
+   "id": "G02",
+   "sexes": "MF",
+   "vi": "Áo phông + quần soóc",
+   "top": "crew-neck tee",
+   "bottom": "shorts to knee",
+   "sleeve": "short",
+   "hemTopH": 0.52,
+   "hemBottomH": 0.29,
+   "notes": "legs below knee = painted skin (slot 3)"
+  },
+  {
+   "id": "G03",
+   "sexes": "MF",
+   "vi": "Sơ mi cộc tay + quần âu",
+   "top": "short-sleeve shirt, 6 buttons, collar",
+   "bottom": "slacks with belt",
+   "sleeve": "short",
+   "hemTopH": 0.5,
+   "hemBottomH": 0.03,
+   "notes": "tucked (M,F) — belt = trim"
+  },
+  {
+   "id": "G04",
+   "sexes": "MF",
+   "vi": "Sơ mi dài tay xắn",
+   "top": "long-sleeve shirt rolled to mid-forearm",
+   "bottom": "slacks",
+   "sleeve": "rolled 3/4",
+   "hemTopH": 0.5,
+   "hemBottomH": 0.03,
+   "notes": "untucked hem variant flag `untucked`"
+  },
+  {
+   "id": "G05",
+   "sexes": "MF",
+   "vi": "Áo polo + quần kaki",
+   "top": "polo, 2-button placket, ribbed collar",
+   "bottom": "chino",
+   "sleeve": "short",
+   "hemTopH": 0.51,
+   "hemBottomH": 0.03,
+   "notes": "collar + cuffs = trim"
+  },
+  {
+   "id": "G06",
+   "sexes": "MF",
+   "vi": "Áo cánh / bà ba + quần lụa",
+   "top": "F: bà ba blouse, side slits, 5 buttons · M: áo cánh collarless",
+   "bottom": "wide straight trousers",
+   "sleeve": "F long · M short",
+   "hemTopH": 0.47,
+   "hemBottomH": 0.02,
+   "notes": "traditional daily wear; F hem to upper thigh"
+  },
+  {
+   "id": "G07",
+   "sexes": "MF",
+   "vi": "Áo khoác gió + quần dài",
+   "top": "zip windbreaker, stand collar, 2 pockets",
+   "bottom": "trousers",
+   "sleeve": "long",
+   "hemTopH": 0.5,
+   "hemBottomH": 0.03,
+   "notes": "zip/cuffs/reflective piping = trim"
+  },
+  {
+   "id": "G08",
+   "sexes": "MF",
+   "vi": "Bộ bảo hộ hai mảnh",
+   "top": "work jacket, 4 box pockets",
+   "bottom": "cargo trousers, knee pads",
+   "sleeve": "long",
+   "hemTopH": 0.5,
+   "hemBottomH": 0.03,
+   "notes": "reflective bands = trim (c-hivis-lime only)"
+  },
+  {
+   "id": "G09",
+   "sexes": "MF",
+   "vi": "Áo liền quần",
+   "top": "one-piece coverall, front zip",
+   "bottom": "(same piece)",
+   "sleeve": "long",
+   "hemTopH": 0.03,
+   "hemBottomH": 0.03,
+   "notes": "variant `tied`: top half tied at waist over G01 tee (tee = trim slot 2)"
+  },
+  {
+   "id": "G10",
+   "sexes": "MF",
+   "vi": "Đồ thể thao ngắn",
+   "top": "sleeveless/short sports top",
+   "bottom": "running shorts above knee",
+   "sleeve": "none/short",
+   "hemTopH": 0.53,
+   "hemBottomH": 0.33,
+   "notes": "side panel = trim"
+  },
+  {
+   "id": "G11",
+   "sexes": "MF",
+   "vi": "Bộ đồ tập dài",
+   "top": "track jacket, zip",
+   "bottom": "track pants, cuffed ankle",
+   "sleeve": "long",
+   "hemTopH": 0.51,
+   "hemBottomH": 0.03,
+   "notes": "2 side stripes = trim (plain, never 3 stripes)"
+  },
+  {
+   "id": "G12",
+   "sexes": "MF",
+   "vi": "Áo len khoác + sơ mi",
+   "top": "button cardigan over shirt",
+   "bottom": "trousers",
+   "sleeve": "long",
+   "hemTopH": 0.48,
+   "hemBottomH": 0.03,
+   "notes": "shirt collar/cuffs = trim"
+  },
+  {
+   "id": "G13",
+   "sexes": "F",
+   "vi": "Áo dài",
+   "top": "áo dài, mandarin collar, side slits from waist, panels to mid-calf",
+   "bottom": "silk trousers to floor",
+   "sleeve": "long",
+   "hemTopH": 0.15,
+   "hemBottomH": 0.01,
+   "notes": "cloth physics NOT used; panels skinned to UpLeg with 40 % blend to Hips"
+  },
+  {
+   "id": "G14",
+   "sexes": "MF",
+   "vi": "Công sở",
+   "top": "F: blouse + below-knee pencil skirt · M: shirt + waistcoat + slacks",
+   "bottom": "skirt / slacks",
+   "sleeve": "short",
+   "hemTopH": 0.5,
+   "hemBottomH": 0.24,
+   "notes": "M: R=waistcoat, B=shirt; F: hem 0.24H = below knee"
+  },
+  {
+   "id": "G15",
+   "sexes": "F",
+   "vi": "Váy liền suông",
+   "top": "shift dress, below knee, short sleeve",
+   "bottom": "(same piece)",
+   "sleeve": "short",
+   "hemTopH": 0.25,
+   "hemBottomH": 0.25,
+   "notes": "belt optional (trim)"
+  },
+  {
+   "id": "G16",
+   "sexes": "MF",
+   "vi": "Áo nỉ mỏng + quần bò",
+   "top": "thin hoodie, hood down",
+   "bottom": "plain denim trousers (no stitched logos, no patch)",
+   "sleeve": "long",
+   "hemTopH": 0.49,
+   "hemBottomH": 0.03,
+   "notes": "drawstrings = trim"
+  },
+  {
+   "id": "G17",
+   "sexes": "MF",
+   "vi": "Áo bếp",
+   "top": "double-breasted cook jacket, 2×4 buttons",
+   "bottom": "chef trousers",
+   "sleeve": "3/4",
+   "hemTopH": 0.48,
+   "hemBottomH": 0.03,
+   "notes": "buttons + piping = trim"
+  },
+  {
+   "id": "G18",
+   "sexes": "MF",
+   "vi": "Quần yếm",
+   "top": "dungarees over tee",
+   "bottom": "(same piece, straight leg)",
+   "sleeve": "short (tee)",
+   "hemTopH": 0.03,
+   "hemBottomH": 0.03,
+   "notes": "tee = trim slot 2; buckles = c-steel fixed"
+  },
+  {
+   "id": "G19",
+   "sexes": "M",
+   "vi": "Áo the (lễ)",
+   "top": "long dark tunic to knee, 5 buttons, for ceremony days only",
+   "bottom": "white trousers",
+   "sleeve": "long",
+   "hemTopH": 0.28,
+   "hemBottomH": 0.02,
+   "notes": "used only by Ông Năm Đình on lễ-phố events"
+  }
+ ],
+ "overlays": [
+  {
+   "id": "O01",
+   "vi": "Tạp dề yếm dài",
+   "desc": "bib apron, neck strap, waist ties; hem at 0.30H",
+   "bones": "Spine02,Spine,Hips,UpLeg 30 %",
+   "dims": "w 0.56 m, l 0.86 m (H 1.70)",
+   "work": true,
+   "tris": {
+    "hero": 900,
+    "l0": 350,
+    "l1": 80
+   },
+   "channels": "R body, G straps, B pocket"
+  },
+  {
+   "id": "O02",
+   "vi": "Tạp dề ngang hông",
+   "desc": "waist apron, 1 pocket, hem at 0.38H",
+   "bones": "Hips,UpLeg 25 %",
+   "dims": "w 0.50 m, l 0.42 m",
+   "work": true,
+   "tris": {
+    "hero": 600,
+    "l0": 250,
+    "l1": 60
+   },
+   "channels": "R body, G tie, B pocket"
+  },
+  {
+   "id": "O03",
+   "vi": "Tạp dề cao su",
+   "desc": "rubber bib apron to mid-shin, glossy",
+   "bones": "Spine02,Spine,Hips,UpLeg 35 %",
+   "dims": "w 0.60 m, l 1.00 m",
+   "work": true,
+   "tris": {
+    "hero": 900,
+    "l0": 350,
+    "l1": 80
+   },
+   "channels": "R body (c-oilskin / c-black-soft), G straps"
+  },
+  {
+   "id": "O04",
+   "vi": "Áo gile phản quang",
+   "desc": "hi-vis vest, 2 horizontal 50 mm reflective bands, NO text/logo",
+   "bones": "Spine02,Spine",
+   "dims": "torso +12 mm shell",
+   "work": true,
+   "tris": {
+    "hero": 800,
+    "l0": 300,
+    "l1": 70
+   },
+   "channels": "R vest, B bands (reflective)"
+  },
+  {
+   "id": "O05",
+   "vi": "Áo phao",
+   "desc": "foam-block life jacket, 3 front blocks, 2 buckles, collar",
+   "bones": "Spine02,Spine,neck 10 %",
+   "dims": "torso +45 mm",
+   "work": true,
+   "tris": {
+    "hero": 1200,
+    "l0": 450,
+    "l1": 90
+   },
+   "channels": "R shell, G straps, B buckles"
+  },
+  {
+   "id": "O06",
+   "vi": "Tạp dề da hàn + ống tay",
+   "desc": "leather welding apron to knee + forearm sleeves",
+   "bones": "Spine02,Spine,Hips,UpLeg,ForeArm",
+   "dims": "l 0.80 m",
+   "work": true,
+   "tris": {
+    "hero": 1300,
+    "l0": 500,
+    "l1": 90
+   },
+   "channels": "R leather, G straps"
+  },
+  {
+   "id": "O07",
+   "vi": "Áo mưa cánh dơi",
+   "desc": "bat-wing rain poncho, hood, hem 0.40H, translucent look faked (opaque, high spec)",
+   "bones": "Spine02,Arm,ForeArm 50 %,Head 20 % (hood)",
+   "dims": "span 1.30 m",
+   "work": false,
+   "tris": {
+    "hero": 1400,
+    "l0": 500,
+    "l1": 100
+   },
+   "channels": "R shell, B hood edge"
+  },
+  {
+   "id": "O08",
+   "vi": "Ống tay chống nắng",
+   "desc": "sun sleeves wrist→upper arm",
+   "bones": "Arm,ForeArm",
+   "dims": "+4 mm",
+   "work": false,
+   "tris": {
+    "hero": 400,
+    "l0": 160,
+    "l1": 0
+   },
+   "channels": "R sleeve"
+  },
+  {
+   "id": "O09",
+   "vi": "Khăn quàng mỏng",
+   "desc": "light scarf, one loop, ends to chest",
+   "bones": "neck,Spine02",
+   "dims": "l 1.40 m",
+   "work": false,
+   "tris": {
+    "hero": 600,
+    "l0": 220,
+    "l1": 50
+   },
+   "channels": "R scarf, pattern optional"
+  },
+  {
+   "id": "O10",
+   "vi": "Áo chống nắng có mũ",
+   "desc": "long sun jacket with hood down, hem 0.40H",
+   "bones": "Spine02..Hips,Arm,ForeArm",
+   "dims": "+10 mm",
+   "work": false,
+   "tris": {
+    "hero": 1300,
+    "l0": 480,
+    "l1": 100
+   },
+   "channels": "R shell, B zip"
+  },
+  {
+   "id": "O11",
+   "vi": "Gile nhiều túi",
+   "desc": "photographer vest, 8 pockets",
+   "bones": "Spine02,Spine",
+   "dims": "+15 mm",
+   "work": true,
+   "tris": {
+    "hero": 1000,
+    "l0": 380,
+    "l1": 80
+   },
+   "channels": "R vest, B pocket flaps"
+  },
+  {
+   "id": "O12",
+   "vi": "Găng tay vải/da",
+   "desc": "work gloves; replaces hand surface (identity hand hidden under glove)",
+   "bones": "Hand",
+   "dims": "+3 mm",
+   "work": true,
+   "tris": {
+    "hero": 600,
+    "l0": 240,
+    "l1": 0
+   },
+   "channels": "R glove, B cuff"
+  },
+  {
+   "id": "O13",
+   "vi": "Găng tay cao su",
+   "desc": "long rubber gloves to elbow",
+   "bones": "Hand,ForeArm",
+   "dims": "+3 mm",
+   "work": true,
+   "tris": {
+    "hero": 600,
+    "l0": 240,
+    "l1": 0
+   },
+   "channels": "R glove"
+  },
+  {
+   "id": "O14",
+   "vi": "Áo khoác mỏng (lạnh)",
+   "desc": "light zip jacket for cold days, hem 0.50H",
+   "bones": "Spine02..Hips,Arm,ForeArm",
+   "dims": "+12 mm",
+   "work": false,
+   "tris": {
+    "hero": 1200,
+    "l0": 450,
+    "l1": 90
+   },
+   "channels": "R shell, B zip"
+  },
+  {
+   "id": "O15",
+   "vi": "Áo phao ngắn (rét/đêm)",
+   "desc": "short puffer, 5 baffles, hem 0.50H",
+   "bones": "Spine02..Hips,Arm,ForeArm",
+   "dims": "+40 mm",
+   "work": false,
+   "tris": {
+    "hero": 1400,
+    "l0": 500,
+    "l1": 100
+   },
+   "channels": "R shell, G baffle seams"
+  },
+  {
+   "id": "O16",
+   "vi": "Đai lưng đỡ",
+   "desc": "lifting belt 12 cm wide, velcro front",
+   "bones": "Spine,Hips",
+   "dims": "+10 mm",
+   "work": true,
+   "tris": {
+    "hero": 300,
+    "l0": 120,
+    "l1": 0
+   },
+   "channels": "R belt"
+  },
+  {
+   "id": "O17",
+   "vi": "Túi đeo chéo",
+   "desc": "crossbody bag 0.24×0.17×0.06 m",
+   "bones": "Spine02 strap, Hips L body",
+   "dims": "—",
+   "work": false,
+   "tris": {
+    "hero": 500,
+    "l0": 200,
+    "l1": 40
+   },
+   "channels": "R bag, G strap"
+  },
+  {
+   "id": "O18",
+   "vi": "Ba lô",
+   "desc": "backpack 0.30×0.42×0.14 m",
+   "bones": "Spine02 back",
+   "dims": "—",
+   "work": false,
+   "tris": {
+    "hero": 700,
+    "l0": 260,
+    "l1": 60
+   },
+   "channels": "R bag, G straps"
+  },
+  {
+   "id": "O19",
+   "vi": "Thùng giao hàng đeo lưng",
+   "desc": "plain box backpack 0.40×0.40×0.30 m, NO text/logo/stripe",
+   "bones": "Spine02 back",
+   "dims": "—",
+   "work": true,
+   "tris": {
+    "hero": 300,
+    "l0": 120,
+    "l1": 24
+   },
+   "channels": "R box, G straps, B single 30 mm band"
+  },
+  {
+   "id": "O20",
+   "vi": "Thẻ đeo trống",
+   "desc": "blank lanyard card 54×86 mm, cord",
+   "bones": "neck,Spine02 front",
+   "dims": "—",
+   "work": true,
+   "tris": {
+    "hero": 120,
+    "l0": 60,
+    "l1": 0
+   },
+   "channels": "R cord, card = c-ivory fixed, blank"
+  },
+  {
+   "id": "O21",
+   "vi": "Ví đeo hông",
+   "desc": "waist money pouch 0.20×0.12 m",
+   "bones": "Hips front",
+   "dims": "—",
+   "work": true,
+   "tris": {
+    "hero": 300,
+    "l0": 120,
+    "l1": 0
+   },
+   "channels": "R pouch, G belt"
+  },
+  {
+   "id": "O22",
+   "vi": "Thắt lưng đồ nghề",
+   "desc": "tool belt with 3 pouches, hammer loop (no hammer)",
+   "bones": "Hips",
+   "dims": "+30 mm",
+   "work": true,
+   "tris": {
+    "hero": 700,
+    "l0": 260,
+    "l1": 40
+   },
+   "channels": "R pouches, G belt"
+  },
+  {
+   "id": "O23",
+   "vi": "Khăn vắt vai",
+   "desc": "small towel draped on right shoulder 0.30×0.60 m",
+   "bones": "Spine02 R,RightShoulder",
+   "dims": "—",
+   "work": false,
+   "tris": {
+    "hero": 300,
+    "l0": 120,
+    "l1": 0
+   },
+   "channels": "R towel"
+  },
+  {
+   "id": "O24",
+   "vi": "Túi thư da",
+   "desc": "large leather satchel 0.36×0.28×0.10 m, flap",
+   "bones": "Spine02 strap, Hips R body",
+   "dims": "—",
+   "work": true,
+   "tris": {
+    "hero": 600,
+    "l0": 240,
+    "l1": 50
+   },
+   "channels": "R leather, G strap, B buckle"
+  },
+  {
+   "id": "O25",
+   "vi": "Thước dây quàng cổ",
+   "desc": "tailor tape around neck, ends to chest",
+   "bones": "neck",
+   "dims": "l 1.50 m",
+   "work": true,
+   "tris": {
+    "hero": 200,
+    "l0": 80,
+    "l1": 0
+   },
+   "channels": "R tape (c-sun), marks baked luma"
+  },
+  {
+   "id": "O26",
+   "vi": "Túi xách tay",
+   "desc": "handbag on forearm 0.30×0.22×0.12 m",
+   "bones": "LeftForeArm hook",
+   "dims": "—",
+   "work": false,
+   "tris": {
+    "hero": 500,
+    "l0": 200,
+    "l1": 40
+   },
+   "channels": "R bag, B clasp"
+  }
+ ],
+ "foot": [
+  {
+   "id": "F01",
+   "vi": "Dép nhựa đúc",
+   "desc": "moulded foam sandals with perforated upper (generic shape, no marks), skin toes painted",
+   "tris": {
+    "hero": 700,
+    "l0": 240
+   }
+  },
+  {
+   "id": "F02",
+   "vi": "Dép quai hậu",
+   "desc": "strap sandals with heel strap",
+   "tris": {
+    "hero": 800,
+    "l0": 260
+   }
+  },
+  {
+   "id": "F03",
+   "vi": "Giày vải",
+   "desc": "plain canvas lace-up, rubber sole, no stripes/patches",
+   "tris": {
+    "hero": 1000,
+    "l0": 320
+   }
+  },
+  {
+   "id": "F04",
+   "vi": "Giày da",
+   "desc": "plain leather shoe (M derby, F low block heel 30 mm)",
+   "tris": {
+    "hero": 1000,
+    "l0": 320
+   }
+  },
+  {
+   "id": "F05",
+   "vi": "Ủng cao su",
+   "desc": "rubber boots to mid-calf (0.32 m)",
+   "tris": {
+    "hero": 900,
+    "l0": 300
+   }
+  },
+  {
+   "id": "F06",
+   "vi": "Giày bảo hộ",
+   "desc": "safety boot, ankle height, toe cap",
+   "tris": {
+    "hero": 1100,
+    "l0": 340
+   }
+  },
+  {
+   "id": "F07",
+   "vi": "Giày thể thao trơn",
+   "desc": "plain trainer, single-colour upper, white sole, NO stripes/swoosh/logo shapes",
+   "tris": {
+    "hero": 1100,
+    "l0": 340
+   }
+  },
+  {
+   "id": "F08",
+   "vi": "Dép tông",
+   "desc": "flip-flops, thin strap",
+   "tris": {
+    "hero": 500,
+    "l0": 180
+   }
+  },
+  {
+   "id": "F09",
+   "vi": "Giày búp bê",
+   "desc": "flat ballet shoe (F) / slip-on loafer (M)",
+   "tris": {
+    "hero": 800,
+    "l0": 260
+   }
+  }
+ ],
+ "head": [
+  {
+   "id": "W01",
+   "vi": "Nón lá",
+   "desc": "conical leaf hat, 16 rings, chin ribbon (slot 6)",
+   "dims": "Ø 0.44 m, h 0.20 m",
+   "helmet": "swap→helmet; hang on back (Spine02) when riding",
+   "tris": {
+    "hero": 900,
+    "l0": 300,
+    "l1": 40
+   }
+  },
+  {
+   "id": "W02",
+   "vi": "Mũ tai bèo",
+   "desc": "soft bucket hat, 6 cm brim",
+   "dims": "Ø 0.30 m",
+   "helmet": "swap→helmet",
+   "tris": {
+    "hero": 700,
+    "l0": 250,
+    "l1": 40
+   }
+  },
+  {
+   "id": "W03",
+   "vi": "Mũ lưỡi trai trơn",
+   "desc": "plain 6-panel cap, NO front mark; flag `back` = worn backwards",
+   "dims": "brim 7 cm",
+   "helmet": "swap→helmet",
+   "tris": {
+    "hero": 600,
+    "l0": 220,
+    "l1": 40
+   }
+  },
+  {
+   "id": "W04",
+   "vi": "Mũ bảo hộ",
+   "desc": "hard hat, front brim, 4 ribs, NO sticker/text",
+   "dims": "Ø 0.27×0.31 m",
+   "helmet": "swap→helmet (never both)",
+   "tris": {
+    "hero": 700,
+    "l0": 260,
+    "l1": 40
+   }
+  },
+  {
+   "id": "W05",
+   "vi": "Mũ lưỡi trai cứng (thuyền trưởng dân sự)",
+   "desc": "peaked cap, flat top, braid cord = trim, NO badge/insignia",
+   "dims": "Ø 0.28 m",
+   "helmet": "swap→helmet",
+   "tris": {
+    "hero": 800,
+    "l0": 280,
+    "l1": 40
+   }
+  },
+  {
+   "id": "W06",
+   "vi": "Mũ bếp thấp",
+   "desc": "low pleated cook cap 10 cm",
+   "dims": "Ø 0.24 m",
+   "helmet": "swap→helmet",
+   "tris": {
+    "hero": 500,
+    "l0": 200,
+    "l1": 30
+   }
+  },
+  {
+   "id": "W07",
+   "vi": "Khăn trùm bếp",
+   "desc": "tied head bandana, knot at nape",
+   "dims": "—",
+   "helmet": "compress under helmet",
+   "tris": {
+    "hero": 500,
+    "l0": 200,
+    "l1": 30
+   }
+  },
+  {
+   "id": "W08",
+   "vi": "Mũ len",
+   "desc": "knit beanie, folded cuff",
+   "dims": "—",
+   "helmet": "compress under helmet",
+   "tris": {
+    "hero": 500,
+    "l0": 200,
+    "l1": 30
+   }
+  },
+  {
+   "id": "W09",
+   "vi": "Mũ phớt dạ",
+   "desc": "felt fedora, 5 cm brim, band = trim",
+   "dims": "Ø 0.32 m",
+   "helmet": "swap→helmet",
+   "tris": {
+    "hero": 800,
+    "l0": 280,
+    "l1": 40
+   }
+  },
+  {
+   "id": "W10",
+   "vi": "Băng đô",
+   "desc": "sports headband 4 cm",
+   "dims": "—",
+   "helmet": "compress",
+   "tris": {
+    "hero": 200,
+    "l0": 80,
+    "l1": 0
+   }
+  },
+  {
+   "id": "W11",
+   "vi": "Mũ vành rộng",
+   "desc": "wide-brim sun hat (F), 10 cm brim, ribbon",
+   "dims": "Ø 0.42 m",
+   "helmet": "swap→helmet",
+   "tris": {
+    "hero": 900,
+    "l0": 300,
+    "l1": 40
+   }
+  },
+  {
+   "id": "W12",
+   "vi": "Khăn vấn nhung",
+   "desc": "traditional velvet head-wrap (elderly women), black",
+   "dims": "—",
+   "helmet": "swap→helmet",
+   "tris": {
+    "hero": 700,
+    "l0": 260,
+    "l1": 30
+   }
+  },
+  {
+   "id": "W13",
+   "vi": "Mặt nạ hàn lật",
+   "desc": "welding face shield flipped up on head harness",
+   "dims": "0.24×0.30 m",
+   "helmet": "swap→helmet",
+   "tris": {
+    "hero": 800,
+    "l0": 300,
+    "l1": 40
+   }
+  },
+  {
+   "id": "W14",
+   "vi": "Tai nghe bộ đàm",
+   "desc": "one-ear headset with boom mic",
+   "dims": "—",
+   "helmet": "hide under helmet",
+   "tris": {
+    "hero": 300,
+    "l0": 120,
+    "l1": 0
+   }
+  },
+  {
+   "id": "W15",
+   "vi": "Mũ cói",
+   "desc": "woven straw fedora",
+   "dims": "Ø 0.34 m",
+   "helmet": "swap→helmet",
+   "tris": {
+    "hero": 800,
+    "l0": 280,
+    "l1": 40
+   }
+  },
+  {
+   "id": "W16",
+   "vi": "Khăn xếp (lễ)",
+   "desc": "ceremonial pleated turban, black — with G19 only",
+   "dims": "Ø 0.24 m",
+   "helmet": "—",
+   "tris": {
+    "hero": 600,
+    "l0": 220,
+    "l1": 30
+   }
+  }
+ ],
+ "faceAcc": [
+  {
+   "id": "E01",
+   "vi": "Kính cận",
+   "desc": "thin metal rim, rectangular 50×32 mm lens"
+  },
+  {
+   "id": "E02",
+   "vi": "Kính lão",
+   "desc": "tortoise rim, half-moon readers, low on nose"
+  },
+  {
+   "id": "E03",
+   "vi": "Kính râm",
+   "desc": "dark lens; flag `up` = pushed on head"
+  },
+  {
+   "id": "E04",
+   "vi": "Khẩu trang vải",
+   "desc": "cloth face mask (slot 7), worn only in sun/dust ambience"
+  },
+  {
+   "id": "E05",
+   "vi": "Kính bảo hộ",
+   "desc": "clear safety goggles pushed on forehead"
+  }
+ ],
+ "props": [
+  {
+   "id": "kettle",
+   "vi": "Ấm tích",
+   "socket": "RH",
+   "dims": "Ø0.16 h0.18",
+   "tris": "800/250",
+   "notes": "enamel body slot 9, lid knob",
+   "material": "enamel",
+   "slots13to15": [
+    "#EDE7DA",
+    "#1B7A80",
+    "#2E3033"
+   ]
+  },
+  {
+   "id": "iced_tea",
+   "vi": "Cốc trà đá *",
+   "socket": "RH",
+   "dims": "Ø0.07 h0.11",
+   "tris": "300/100",
+   "notes": "reuse roleplay id 1",
+   "material": "plastic",
+   "slots13to15": [
+    "#2E3033",
+    "#5E6366",
+    "#EDE7DA"
+   ]
+  },
+  {
+   "id": "flower_bunch",
+   "vi": "Bó hoa",
+   "socket": "LH",
+   "dims": "0.45 long, head Ø0.22",
+   "tris": "1200/350",
+   "notes": "paper wrap c-cream; flowers generic (no species logos)",
+   "material": "plant",
+   "slots13to15": [
+    "#59633F",
+    "#C77A86",
+    "#E3D3B4"
+   ]
+  },
+  {
+   "id": "shears",
+   "vi": "Kéo tỉa",
+   "socket": "RH",
+   "dims": "0.20",
+   "tris": "300/100",
+   "notes": "",
+   "material": "metal",
+   "slots13to15": [
+    "#7C8790",
+    "#4A4F55",
+    "#C9CED3"
+   ]
+  },
+  {
+   "id": "old_book",
+   "vi": "Sách cũ",
+   "socket": "LH",
+   "dims": "0.15×0.22×0.03",
+   "tris": "200/80",
+   "notes": "blank cover, no title",
+   "material": "paper",
+   "slots13to15": [
+    "#EDE7DA",
+    "#B59F7A",
+    "#2E3033"
+   ]
+  },
+  {
+   "id": "guitar",
+   "vi": "Đàn ghi-ta *",
+   "socket": "BH",
+   "dims": "1.00×0.38×0.10",
+   "tris": "1500/500",
+   "notes": "reuse roleplay id 8; no headstock mark",
+   "material": "wood",
+   "slots13to15": [
+    "#8A6A3A",
+    "#5A3B26",
+    "#C9A46A"
+   ]
+  },
+  {
+   "id": "ladle",
+   "vi": "Muôi",
+   "socket": "RH",
+   "dims": "0.40",
+   "tris": "300/100",
+   "notes": "",
+   "material": "metal",
+   "slots13to15": [
+    "#7C8790",
+    "#4A4F55",
+    "#C9CED3"
+   ]
+  },
+  {
+   "id": "ladle_big",
+   "vi": "Muôi lớn",
+   "socket": "RH",
+   "dims": "0.55",
+   "tris": "300/100",
+   "notes": "canteen",
+   "material": "metal",
+   "slots13to15": [
+    "#7C8790",
+    "#4A4F55",
+    "#C9CED3"
+   ]
+  },
+  {
+   "id": "pestle",
+   "vi": "Chày giã",
+   "socket": "RH",
+   "dims": "0.28 Ø0.05",
+   "tris": "200/80",
+   "notes": "wood",
+   "material": "wood",
+   "slots13to15": [
+    "#8A6A3A",
+    "#5A3B26",
+    "#C9A46A"
+   ]
+  },
+  {
+   "id": "camera_classic",
+   "vi": "Máy ảnh cổ",
+   "socket": "S_CHEST strap / RH",
+   "dims": "0.13×0.08×0.07",
+   "tris": "900/300",
+   "notes": "rangefinder shape, no maker text",
+   "material": "plastic",
+   "slots13to15": [
+    "#2E3033",
+    "#5E6366",
+    "#EDE7DA"
+   ]
+  },
+  {
+   "id": "camera_dslr",
+   "vi": "Máy ảnh lớn",
+   "socket": "S_CHEST strap / BH",
+   "dims": "0.14×0.11×0.08 + lens 0.10",
+   "tris": "1000/320",
+   "notes": "generic; strap colour slot 9",
+   "material": "plastic",
+   "slots13to15": [
+    "#2E3033",
+    "#5E6366",
+    "#EDE7DA"
+   ]
+  },
+  {
+   "id": "camera_tripod",
+   "vi": "Máy ảnh + chân",
+   "socket": "RH (folded tripod on shoulder)",
+   "dims": "tripod 0.60 folded",
+   "tris": "1200/380",
+   "notes": "",
+   "material": "plastic",
+   "slots13to15": [
+    "#2E3033",
+    "#5E6366",
+    "#EDE7DA"
+   ]
+  },
+  {
+   "id": "ticket_pad",
+   "vi": "Tập vé xe",
+   "socket": "LH",
+   "dims": "0.08×0.12",
+   "tris": "100/40",
+   "notes": "blank tickets",
+   "material": "paper",
+   "slots13to15": [
+    "#EDE7DA",
+    "#B59F7A",
+    "#2E3033"
+   ]
+  },
+  {
+   "id": "folded_map",
+   "vi": "Bản đồ giấy",
+   "socket": "BH",
+   "dims": "0.30×0.22 open",
+   "tris": "200/60",
+   "notes": "self-drawn lines only",
+   "material": "paper",
+   "slots13to15": [
+    "#EDE7DA",
+    "#B59F7A",
+    "#2E3033"
+   ]
+  },
+  {
+   "id": "letter_bundle",
+   "vi": "Bó thư",
+   "socket": "LH",
+   "dims": "0.22×0.11×0.06",
+   "tris": "200/80",
+   "notes": "string tied",
+   "material": "paper",
+   "slots13to15": [
+    "#EDE7DA",
+    "#B59F7A",
+    "#2E3033"
+   ]
+  },
+  {
+   "id": "coffee_cup",
+   "vi": "Cốc mang đi trơn",
+   "socket": "RH",
+   "dims": "Ø0.08 h0.12",
+   "tris": "200/80",
+   "notes": "blank sleeve",
+   "material": "paper",
+   "slots13to15": [
+    "#EDE7DA",
+    "#B59F7A",
+    "#2E3033"
+   ]
+  },
+  {
+   "id": "folder",
+   "vi": "Kẹp hồ sơ",
+   "socket": "LH",
+   "dims": "0.24×0.31",
+   "tris": "100/40",
+   "notes": "",
+   "material": "paper",
+   "slots13to15": [
+    "#EDE7DA",
+    "#B59F7A",
+    "#2E3033"
+   ]
+  },
+  {
+   "id": "loupe",
+   "vi": "Kính lúp mắt",
+   "socket": "S_FACE R eye",
+   "dims": "Ø0.03 l0.03",
+   "tris": "150/0",
+   "notes": "worn in eye when working",
+   "material": "plastic",
+   "slots13to15": [
+    "#2E3033",
+    "#5E6366",
+    "#EDE7DA"
+   ]
+  },
+  {
+   "id": "phone",
+   "vi": "Điện thoại *",
+   "socket": "RH",
+   "dims": "0.07×0.15",
+   "tris": "100/40",
+   "notes": "reuse roleplay id 5",
+   "material": "plastic",
+   "slots13to15": [
+    "#2E3033",
+    "#5E6366",
+    "#EDE7DA"
+   ]
+  },
+  {
+   "id": "fabric_roll",
+   "vi": "Cuộn vải",
+   "socket": "LH (under arm)",
+   "dims": "Ø0.10 l0.55",
+   "tris": "200/80",
+   "notes": "slot 6 pattern",
+   "material": "cloth",
+   "slots13to15": [
+    "#B8261A",
+    "#6A2635",
+    "#EDE7DA"
+   ]
+  },
+  {
+   "id": "helmet_hand",
+   "vi": "Mũ bảo hiểm cầm tay",
+   "socket": "LH hook (strap)",
+   "dims": "uses js/helmet.js geometry",
+   "tris": "—",
+   "notes": "same helmet kit as traffic",
+   "material": "plastic",
+   "slots13to15": [
+    "#2E3033",
+    "#5E6366",
+    "#EDE7DA"
+   ]
+  },
+  {
+   "id": "camera_bag",
+   "vi": "Túi máy ảnh",
+   "socket": "O17 variant",
+   "dims": "0.22×0.16×0.12",
+   "tris": "—",
+   "notes": "see O17",
+   "material": "leather",
+   "slots13to15": [
+    "#5A3B26",
+    "#2E3033",
+    "#B59F7A"
+   ]
+  },
+  {
+   "id": "key_ring",
+   "vi": "Chùm chìa khoá",
+   "socket": "RH",
+   "dims": "Ø0.06",
+   "tris": "150/0",
+   "notes": "",
+   "material": "metal",
+   "slots13to15": [
+    "#7C8790",
+    "#4A4F55",
+    "#C9CED3"
+   ]
+  },
+  {
+   "id": "key_ring_big",
+   "vi": "Chùm chìa to",
+   "socket": "Hips L",
+   "dims": "Ø0.12",
+   "tris": "250/0",
+   "notes": "locksmith / temple",
+   "material": "metal",
+   "slots13to15": [
+    "#7C8790",
+    "#4A4F55",
+    "#C9CED3"
+   ]
+  },
+  {
+   "id": "fishing_rod",
+   "vi": "Cần câu *",
+   "socket": "RH, rests on S_SH_R",
+   "dims": "2.40",
+   "tris": "300/100",
+   "notes": "reuse roleplay id 10",
+   "material": "bamboo",
+   "slots13to15": [
+    "#C9A46A",
+    "#8A6A3A",
+    "#E3D3B4"
+   ]
+  },
+  {
+   "id": "cast_net",
+   "vi": "Chài",
+   "socket": "S_SH_L (folded) / BH",
+   "dims": "folded 0.50×Ø0.30",
+   "tris": "600/200",
+   "notes": "",
+   "material": "plant",
+   "slots13to15": [
+    "#59633F",
+    "#C77A86",
+    "#E3D3B4"
+   ]
+  },
+  {
+   "id": "scoop",
+   "vi": "Xẻng xúc hàng khô",
+   "socket": "RH",
+   "dims": "0.30",
+   "tris": "150/60",
+   "notes": "aluminium",
+   "material": "metal",
+   "slots13to15": [
+    "#7C8790",
+    "#4A4F55",
+    "#C9CED3"
+   ]
+  },
+  {
+   "id": "fish_tray",
+   "vi": "Khay cá",
+   "socket": "BH",
+   "dims": "0.55×0.38×0.10",
+   "tris": "400/120",
+   "notes": "fish = D5 species look, 3 placeholders",
+   "material": "metal",
+   "slots13to15": [
+    "#7C8790",
+    "#4A4F55",
+    "#C9CED3"
+   ]
+  },
+  {
+   "id": "ledger",
+   "vi": "Sổ thu",
+   "socket": "LH",
+   "dims": "0.20×0.28×0.02",
+   "tris": "100/40",
+   "notes": "blank",
+   "material": "paper",
+   "slots13to15": [
+    "#EDE7DA",
+    "#B59F7A",
+    "#2E3033"
+   ]
+  },
+  {
+   "id": "wrench",
+   "vi": "Cờ lê *",
+   "socket": "RH",
+   "dims": "0.25",
+   "tris": "150/60",
+   "notes": "reuse roleplay id 7",
+   "material": "metal",
+   "slots13to15": [
+    "#7C8790",
+    "#4A4F55",
+    "#C9CED3"
+   ]
+  },
+  {
+   "id": "bread_tongs",
+   "vi": "Kẹp bánh",
+   "socket": "RH",
+   "dims": "0.24",
+   "tris": "100/40",
+   "notes": "",
+   "material": "metal",
+   "slots13to15": [
+    "#7C8790",
+    "#4A4F55",
+    "#C9CED3"
+   ]
+  },
+  {
+   "id": "hand_fan",
+   "vi": "Quạt nan *",
+   "socket": "RH",
+   "dims": "0.30",
+   "tris": "200/80",
+   "notes": "reuse roleplay id 9",
+   "material": "bamboo",
+   "slots13to15": [
+    "#C9A46A",
+    "#8A6A3A",
+    "#E3D3B4"
+   ]
+  },
+  {
+   "id": "brush_jar",
+   "vi": "Cọ + hũ màu",
+   "socket": "LH jar / RH brush",
+   "dims": "jar Ø0.08",
+   "tris": "300/100",
+   "notes": "paint dabs slot 6",
+   "material": "enamel",
+   "slots13to15": [
+    "#EDE7DA",
+    "#1B7A80",
+    "#2E3033"
+   ]
+  },
+  {
+   "id": "oar",
+   "vi": "Mái chèo",
+   "socket": "BH, rests on S_SH_R",
+   "dims": "2.20",
+   "tris": "200/80",
+   "notes": "wood",
+   "material": "wood",
+   "slots13to15": [
+    "#8A6A3A",
+    "#5A3B26",
+    "#C9A46A"
+   ]
+  },
+  {
+   "id": "rope_coil",
+   "vi": "Cuộn thừng",
+   "socket": "S_SH_L",
+   "dims": "Ø0.40",
+   "tris": "500/150",
+   "notes": "",
+   "material": "bamboo",
+   "slots13to15": [
+    "#C9A46A",
+    "#8A6A3A",
+    "#E3D3B4"
+   ]
+  },
+  {
+   "id": "net_shuttle",
+   "vi": "Kim đan lưới + lưới",
+   "socket": "BH",
+   "dims": "0.20 shuttle + net drape 0.6",
+   "tris": "500/150",
+   "notes": "",
+   "material": "bamboo",
+   "slots13to15": [
+    "#C9A46A",
+    "#8A6A3A",
+    "#E3D3B4"
+   ]
+  },
+  {
+   "id": "rice_tray",
+   "vi": "Mẹt cơm",
+   "socket": "BH",
+   "dims": "Ø0.60 flat basket",
+   "tris": "500/150",
+   "notes": "",
+   "material": "bamboo",
+   "slots13to15": [
+    "#C9A46A",
+    "#8A6A3A",
+    "#E3D3B4"
+   ]
+  },
+  {
+   "id": "mallet",
+   "vi": "Vồ gỗ",
+   "socket": "RH",
+   "dims": "0.35",
+   "tris": "150/60",
+   "notes": "",
+   "material": "wood",
+   "slots13to15": [
+    "#8A6A3A",
+    "#5A3B26",
+    "#C9A46A"
+   ]
+  },
+  {
+   "id": "chart_roll",
+   "vi": "Cuộn hải đồ",
+   "socket": "LH",
+   "dims": "Ø0.06 l0.60",
+   "tris": "100/40",
+   "notes": "self-drawn, no real chart",
+   "material": "paper",
+   "slots13to15": [
+    "#EDE7DA",
+    "#B59F7A",
+    "#2E3033"
+   ]
+  },
+  {
+   "id": "clipboard",
+   "vi": "Bảng kẹp",
+   "socket": "LH",
+   "dims": "0.23×0.32",
+   "tris": "100/40",
+   "notes": "",
+   "material": "wood",
+   "slots13to15": [
+    "#8A6A3A",
+    "#5A3B26",
+    "#C9A46A"
+   ]
+  },
+  {
+   "id": "watering_can",
+   "vi": "Bình tưới",
+   "socket": "RH",
+   "dims": "0.45×0.20×0.30",
+   "tris": "500/150",
+   "notes": "zinc grey c-steel",
+   "material": "metal",
+   "slots13to15": [
+    "#7C8790",
+    "#4A4F55",
+    "#C9CED3"
+   ]
+  },
+  {
+   "id": "whistle",
+   "vi": "Còi đeo cổ",
+   "socket": "S_NECK",
+   "dims": "0.05",
+   "tris": "80/0",
+   "notes": "cord slot 9",
+   "material": "metal",
+   "slots13to15": [
+    "#7C8790",
+    "#4A4F55",
+    "#C9CED3"
+   ]
+  },
+  {
+   "id": "tablet",
+   "vi": "Máy tính bảng trơn",
+   "socket": "LH",
+   "dims": "0.17×0.25",
+   "tris": "100/40",
+   "notes": "blank back",
+   "material": "plastic",
+   "slots13to15": [
+    "#2E3033",
+    "#5E6366",
+    "#EDE7DA"
+   ]
+  },
+  {
+   "id": "room_keys",
+   "vi": "Chìa phòng có thẻ",
+   "socket": "RH",
+   "dims": "tag 0.06",
+   "tris": "120/0",
+   "notes": "plastic tags numbered by texture",
+   "material": "metal",
+   "slots13to15": [
+    "#7C8790",
+    "#4A4F55",
+    "#C9CED3"
+   ]
+  },
+  {
+   "id": "trumpet",
+   "vi": "Kèn trumpet",
+   "socket": "BH",
+   "dims": "0.50",
+   "tris": "900/300",
+   "notes": "generic brass c-sun metallic",
+   "material": "brass",
+   "slots13to15": [
+    "#B8923A",
+    "#7A5A20",
+    "#E9C97A"
+   ]
+  },
+  {
+   "id": "phin_tray",
+   "vi": "Khay phin",
+   "socket": "BH",
+   "dims": "0.32×0.22",
+   "tris": "400/120",
+   "notes": "2 phin cups on saucers",
+   "material": "metal",
+   "slots13to15": [
+    "#7C8790",
+    "#4A4F55",
+    "#C9CED3"
+   ]
+  },
+  {
+   "id": "suitcase",
+   "vi": "Va li kéo",
+   "socket": "RH (handle)",
+   "dims": "0.40×0.60×0.22",
+   "tris": "500/150",
+   "notes": "plain",
+   "material": "plastic",
+   "slots13to15": [
+    "#2E3033",
+    "#5E6366",
+    "#EDE7DA"
+   ]
+  },
+  {
+   "id": "radio",
+   "vi": "Bộ đàm",
+   "socket": "RH / Hips R clip",
+   "dims": "0.06×0.12",
+   "tris": "150/60",
+   "notes": "antenna, plain",
+   "material": "plastic",
+   "slots13to15": [
+    "#2E3033",
+    "#5E6366",
+    "#EDE7DA"
+   ]
+  },
+  {
+   "id": "flashlight",
+   "vi": "Đèn pin",
+   "socket": "RH (night only)",
+   "dims": "0.20",
+   "tris": "100/40",
+   "notes": "emissive cone night TIER≥2",
+   "material": "plastic",
+   "slots13to15": [
+    "#2E3033",
+    "#5E6366",
+    "#EDE7DA"
+   ]
+  },
+  {
+   "id": "binoculars",
+   "vi": "Ống nhòm",
+   "socket": "S_CHEST strap",
+   "dims": "0.12×0.16",
+   "tris": "300/100",
+   "notes": "",
+   "material": "plastic",
+   "slots13to15": [
+    "#2E3033",
+    "#5E6366",
+    "#EDE7DA"
+   ]
+  },
+  {
+   "id": "welding_torch",
+   "vi": "Mỏ hàn",
+   "socket": "RH",
+   "dims": "0.30 + cable 1.0",
+   "tris": "300/100",
+   "notes": "",
+   "material": "metal",
+   "slots13to15": [
+    "#7C8790",
+    "#4A4F55",
+    "#C9CED3"
+   ]
+  },
+  {
+   "id": "water_bottle",
+   "vi": "Chai nước lớn",
+   "socket": "RH",
+   "dims": "Ø0.08 h0.25",
+   "tris": "150/60",
+   "notes": "plain",
+   "material": "plastic",
+   "slots13to15": [
+    "#2E3033",
+    "#5E6366",
+    "#EDE7DA"
+   ]
+  },
+  {
+   "id": "lunch_tiffin",
+   "vi": "Cặp lồng",
+   "socket": "RH",
+   "dims": "Ø0.14 h0.22",
+   "tris": "300/100",
+   "notes": "stacked aluminium tiffin, c-steel",
+   "material": "metal",
+   "slots13to15": [
+    "#7C8790",
+    "#4A4F55",
+    "#C9CED3"
+   ]
+  },
+  {
+   "id": "long_chopsticks",
+   "vi": "Đũa cả",
+   "socket": "RH",
+   "dims": "0.42",
+   "tris": "60/30",
+   "notes": "",
+   "material": "bamboo",
+   "slots13to15": [
+    "#C9A46A",
+    "#8A6A3A",
+    "#E3D3B4"
+   ]
+  },
+  {
+   "id": "temple_keys",
+   "vi": "Chìa đình",
+   "socket": "Hips L",
+   "dims": "ring Ø0.12",
+   "tris": "250/0",
+   "notes": "large iron keys",
+   "material": "metal",
+   "slots13to15": [
+    "#7C8790",
+    "#4A4F55",
+    "#C9CED3"
+   ]
+  },
+  {
+   "id": "kite",
+   "vi": "Diều",
+   "socket": "LH",
+   "dims": "0.70×0.60",
+   "tris": "300/100",
+   "notes": "look from D5 kite set; default plain diamond",
+   "material": "cloth",
+   "slots13to15": [
+    "#B8261A",
+    "#6A2635",
+    "#EDE7DA"
+   ]
+  },
+  {
+   "id": "shuttlecock",
+   "vi": "Quả cầu đá",
+   "socket": "RH",
+   "dims": "Ø0.05 h0.12",
+   "tris": "150/0",
+   "notes": "feathers slot 6",
+   "material": "cloth",
+   "slots13to15": [
+    "#B8261A",
+    "#6A2635",
+    "#EDE7DA"
+   ]
+  },
+  {
+   "id": "folding_chessboard",
+   "vi": "Bàn cờ gấp",
+   "socket": "LH (under arm)",
+   "dims": "0.40×0.20×0.04",
+   "tris": "100/40",
+   "notes": "plain wood",
+   "material": "wood",
+   "slots13to15": [
+    "#8A6A3A",
+    "#5A3B26",
+    "#C9A46A"
+   ]
+  },
+  {
+   "id": "sticky_rice_basket",
+   "vi": "Thúng xôi",
+   "socket": "Hips L (on hip, arm round)",
+   "dims": "Ø0.40 h0.22, lid cloth",
+   "tris": "500/150",
+   "notes": "cloth slot 6",
+   "material": "bamboo",
+   "slots13to15": [
+    "#C9A46A",
+    "#8A6A3A",
+    "#E3D3B4"
+   ]
+  },
+  {
+   "id": "taichi_fan",
+   "vi": "Quạt dưỡng sinh",
+   "socket": "RH",
+   "dims": "0.33 open",
+   "tris": "300/100",
+   "notes": "c-phuong cloth",
+   "material": "cloth",
+   "slots13to15": [
+    "#B8261A",
+    "#6A2635",
+    "#EDE7DA"
+   ]
+  },
+  {
+   "id": "notebook_stack",
+   "vi": "Chồng vở",
+   "socket": "LH",
+   "dims": "0.18×0.25×0.06",
+   "tris": "100/40",
+   "notes": "blank covers",
+   "material": "paper",
+   "slots13to15": [
+    "#EDE7DA",
+    "#B59F7A",
+    "#2E3033"
+   ]
+  },
+  {
+   "id": "hand_megaphone",
+   "vi": "Loa cầm tay trơn",
+   "socket": "RH",
+   "dims": "Ø0.18 l0.28",
+   "tris": "400/120",
+   "notes": "no marks",
+   "material": "plastic",
+   "slots13to15": [
+    "#2E3033",
+    "#5E6366",
+    "#EDE7DA"
+   ]
+  },
+  {
+   "id": "cable_coil",
+   "vi": "Cuộn dây điện",
+   "socket": "S_SH_R",
+   "dims": "Ø0.35",
+   "tris": "400/120",
+   "notes": "",
+   "material": "plastic",
+   "slots13to15": [
+    "#2E3033",
+    "#5E6366",
+    "#EDE7DA"
+   ]
+  },
+  {
+   "id": "carry_pole_veg",
+   "vi": "Gánh rau",
+   "socket": "S_SH_R",
+   "dims": "pole 1.60 + 2 baskets Ø0.45",
+   "tris": "900/280",
+   "notes": "extends roleplay id 3 carry_pole",
+   "material": "bamboo",
+   "slots13to15": [
+    "#C9A46A",
+    "#8A6A3A",
+    "#E3D3B4"
+   ]
+  },
+  {
+   "id": "clothes_hanger",
+   "vi": "Móc áo + áo",
+   "socket": "RH",
+   "dims": "0.42",
+   "tris": "200/60",
+   "notes": "garment slot 6",
+   "material": "cloth",
+   "slots13to15": [
+    "#B8261A",
+    "#6A2635",
+    "#EDE7DA"
+   ]
+  },
+  {
+   "id": "birdcage",
+   "vi": "Lồng chim",
+   "socket": "RH",
+   "dims": "Ø0.30 h0.45",
+   "tris": "700/200",
+   "notes": "bamboo; bird = small generic",
+   "material": "bamboo",
+   "slots13to15": [
+    "#C9A46A",
+    "#8A6A3A",
+    "#E3D3B4"
+   ]
+  },
+  {
+   "id": "booklet",
+   "vi": "Sổ tập lái",
+   "socket": "LH",
+   "dims": "0.10×0.15",
+   "tris": "60/30",
+   "notes": "blank",
+   "material": "paper",
+   "slots13to15": [
+    "#EDE7DA",
+    "#B59F7A",
+    "#2E3033"
+   ]
+  },
+  {
+   "id": "thermos",
+   "vi": "Bình giữ nhiệt",
+   "socket": "RH",
+   "dims": "Ø0.07 h0.22",
+   "tris": "150/60",
+   "notes": "plain",
+   "material": "metal",
+   "slots13to15": [
+    "#7C8790",
+    "#4A4F55",
+    "#C9CED3"
+   ]
+  },
+  {
+   "id": "umbrella",
+   "vi": "Ô che *",
+   "socket": "RH",
+   "dims": "Ø1.00 open",
+   "tris": "600/200",
+   "notes": "reuse roleplay id 12; canopy slot 9",
+   "material": "cloth",
+   "slots13to15": [
+    "#B8261A",
+    "#6A2635",
+    "#EDE7DA"
+   ]
+  }
+ ]
+}
