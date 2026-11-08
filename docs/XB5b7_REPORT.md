@@ -76,3 +76,25 @@ So base dùng GIT_DIR=/work/repo/.git, GIT_WORK_TREE=/work/base-red, GIT_INDEX_F
 API chi tiết: `docs/gfx/XB5b7_API.md`. Self-review bắt buộc và các command/exit cuối được lưu `/work/evidence/xb5b7/self_review.md`. Implementation commit `fe2755b`, hardening `30cfca7`, red proof `a7d24fd`; tài liệu/KNOWLEDGE được commit cùng lượt. accept_check chạy sau commit với `/in/task.md`; kết quả lưu accept-check.log/json. Exit0 của accept_check đối với PARTIAL chỉ xác nhận handoff/report, không biến các gate hỏng ở trên thành PASS.
 
 STATUS: PARTIAL: diag thiếu audit herokit; selector lỗi E10/XB2a; brand gate lỗi lexer KNOWLEDGE kế thừa. Raster thật và Gate B thuộc lượt/host tiếp theo.
+
+## Addendum XB5b7FU — polish mặt sau và upload (2026-11-08)
+
+Base của lượt follow-up: `3aeaff9cf1e1911dcb5cbf2bab0cded8490411d1`. Hai tiền điều kiện `side:THREE.DoubleSide` và `attr.needsUpdate=true` có trong `sign_render.js` trước sửa. Chỉ sửa renderer, `tests/gfx_xb5b7_contract.test.mjs` và addendum này; API `createStreetSignAtlas` / `buildStreetSigns` giữ nguyên, factory chưa nối vào game. Các kết quả/lỗi của lượt XB5b7 ở trên là lịch sử, không phải số đo lại trong follow-up.
+
+- Mỗi đỉnh mang `streetRect = [u0,u1]` của entry. Fragment shader dùng `gl_FrontFacing` để lật `U = u0 + u1 - U` trong đúng ô atlas khi nhìn từ sau; màu diffuse và phát sáng đêm cùng dùng UV đã sửa. Hai biển blade ở các ô khác nhau được kiểm cho cả near/card. Giữ một quad, sáu đỉnh/hai tam giác mỗi mặt và số slot; thêm 48 B buffer mỗi biển mỗi page cho một bản CPU hoặc GPU. Dự trữ bộ nhớ được nâng từ 9 lên 11 float/đỉnh, tính cả CPU/GPU trước admission; cache key shader đổi sang phiên bản 2.
+- Batch nhớ danh sách có thứ tự `[id, kind, uv]` và số đỉnh đã ghi. Chỉ viết buffer/đánh dấu attribute khi danh sách đổi; cập nhật camera trong cùng LOD hoặc night không upload lại. Ẩn/cull cả page rồi hiện lại khôi phục drawRange từ count; cull một phần hoặc đổi LOD ghi lại batch. `clearBatches()` hủy luôn cache; restore tạo buffer mới và upload một lần. Test đo `attribute.version` cho mọi attribute, gồm `streetRect`.
+- Atlas vốn chỉ đặt `texture.needsUpdate` khi bake. Test mới dùng `CanvasTexture` thật, kiểm hai `atlas.update()` rảnh giữ nguyên `texture.version` và số upload; bake thêm entry trên cùng page mới tăng cả hai. Không cần sửa `sign_atlas.js`.
+
+Bằng chứng của lượt này nằm ở `/work/evidence/xb5b7fu/`: `baseline.json`, `baseline-command.log`, `baseline-green.log/json`, `regression-red.log/json`, `focused-green.log/json`. Lệnh nguyên văn `node --test tests/gfx_xb5b7_contract.test.mjs` trên base thiếu ánh xạ bare import `three`; loader có sẵn `tests/net/register.mjs` dùng thư viện vendored, không cài dependency. Với `node --import ./tests/net/register.mjs --test tests/gfx_xb5b7_contract.test.mjs`, baseline đạt 26/26. Bốn test mới chạy trước sửa renderer: 1 pass (atlas đã đúng), 3 fail đúng lỗi rect/upload. Sau sửa đạt 30/30, 0 fail, 0 skip, 0 TODO.
+
+Lượt focused cuối dùng `NODE_OPTIONS=--import=./tests/net/register.mjs node --test tests/gfx_xb5b7_contract.test.mjs`: exit 0, **30 pass / 0 fail / 0 skip / 0 TODO**, gồm kiểm reserve với `maxPages:1`; xem `focused-final.log/json`. Selector chạy `node /work/attach/primer/test_select.mjs --base 3aeaff9cf1e1911dcb5cbf2bab0cded8490411d1 --run`, chọn 49/1202 tệp (`full=no`), exit 1: **`TEST_SELECT pass=415 fail=3 files=49 ms=405277 skip=17`**. Ba failure đã được chạy lại trên archive base và so đúng nội dung assertion trong `inherited-comparison.json`:
+
+- E10 census: 12 external-input entry chưa khai environment contract trên cả base/candidate (`inherited-base.log/json`).
+- XB2a isolation: cạnh có sẵn `js/gfx/street/input.js -> js/gfx/kits/plan.js` (`inherited-base.log/json`).
+- XB5b5 provenance: pin cũ của `js/gfx/street/wires.js` mong SHA256 `95aa1c45…`, base/candidate đều là `010f8a84…` (`inherited-xb5b5-base.log/json`).
+
+Không sửa ba gate ngoài scope; 17 skip thuộc các tệp khác, không được coi là kiểm đầu vào đã đạt. `selector-final.log/json` giữ exit 1 thật; `scope-review.json` xác nhận đúng ba tệp, báo cáo chỉ append, atlas bất biến. `git diff --check` đạt. Mã/test ở commit `550ebea`; rà soát cuối lưu `self-review.md`. Sau khi commit báo cáo, chạy `node /work/attach/primer/accept_check.mjs --tag XB5b7FU --report docs/XB5b7_REPORT.md --out /work/evidence/xb5b7fu/accept-check.json`, lưu stdout ở `accept-check.log`; check với trạng thái PARTIAL chỉ xác nhận handoff, không biến selector/GPU thành PASS.
+
+**Nghiệm thu hình ảnh GPU thật vẫn OPEN, thuộc XB5b8/XB5b.** Không chạy Chromium/đo hiệu năng trong lượt polish này. Host phải dùng `gpulock` kiểm điện thoại **390×844 CSS px, DPR 3** và PC **1280×720**, xác nhận tương phản chữ đã render **≥4,5:1** cả ngày/đêm và nhìn **từ phía sau một biển blade** (chữ đúng chiều, đúng ô, phát sáng khớp chữ). Kiểm shader source và palette không thay cho nghiệm thu hình ảnh sau lighting/tonemap.
+
+STATUS: PARTIAL — polish XB5b7FU hoàn tất, focused 30/30; selector còn 3 lỗi kế thừa đã xác minh trên base. Nghiệm thu GPU thật vẫn mở cho XB5b8/XB5b.

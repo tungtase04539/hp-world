@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
-import {Group} from 'three';
+import {CanvasTexture, DoubleSide, Group, ShaderLib} from 'three';
 import {Worker} from 'node:worker_threads';
 import {createStreetSignAtlas, STREET_SIGN_FONTS} from '../js/gfx/street/sign_atlas.js';
 import {buildStreetSigns, STREET_SIGN_PALETTES} from '../js/gfx/street/sign_render.js';
@@ -216,6 +216,23 @@ test('renderer can arrive through update after build; readiness waits actual ini
   assert.equal(v.coverage().length,1);v.dispose();
 });
 
+test('idle atlas updates leave texture versions and uploads unchanged; a new bake dirties its page', async t => {
+  let uploads=0;
+  const textures=[],r=recording({upload:()=>{uploads++;}}),a=createStreetSignAtlas({...r.options,createTexture(canvas){
+    const texture=new CanvasTexture(canvas);textures.push(texture);return texture;
+  }});
+  t.after(()=>a.dispose());
+  const first=a.request(sign('pho','band','first'));await drain(a);await first.ready;await a.ready;
+  assert.equal(textures.length,1);assert.ok(textures[0].version>1);assert.equal(uploads,1);
+  const versions=()=>textures.map(texture=>texture.version),before=versions();
+  a.update({x:0,z:0});a.update({x:0,z:0});
+  assert.deepEqual(versions(),before);assert.equal(uploads,1);
+  const second=a.request(sign('ca_phe','band','second'));await drain(a);await second.ready;
+  assert.equal(first.entry.page,second.entry.page);assert.ok(textures[0].version>before[0]);assert.equal(uploads,2);
+  const changed=versions();a.update({x:1,z:0});a.update({x:1,z:0});
+  assert.deepEqual(versions(),changed);assert.equal(uploads,2);
+});
+
 test('font failures reject ready and release owned faces without painting fallback glyphs', async () => {
   const r=recording(); let calls=0;
   class BadFace extends r.options.FontFace { async load() { if(++calls===2) throw Error('font failed'); return this; } }
@@ -316,6 +333,77 @@ test('LOD swap has exact coordinates/UVs, per-page draw ranges and day/night pro
     assert.equal(mesh.geometry.getAttribute('streetGlow').getX(0),1);
   }
   assert.deepEqual(v.meshes.map(m=>m.material),materials);assert.deepEqual([...r.warm],warmBefore);v.dispose();
+});
+
+test('blade back faces flip U within each atlas rect for diffuse and night lettering without extra triangles', async t => {
+  const r=recording(),signs=['a','b'].map(id=>sign('ca_phe','blade',id,{substrate:'xd3_t_sign_acrylic'})),v=buildStreetSigns(plan(signs),{...r.options,maxPages:1});
+  t.after(()=>v.dispose());await drain(v.atlas);await v.ready;
+  for(const [distance,kind] of [[0,'near'],[70,'card']]){
+    v.update({x:0,z:distance});
+    const mesh=v.meshes.find(m=>m.visible),g=mesh.geometry,rect=g.getAttribute('streetRect'),uv=g.getAttribute('uv');
+    assert.ok(rect,'each vertex carries the entry U bounds');assert.equal(rect.itemSize,2);assert.equal(rect.count,signs.length*6);
+    assert.equal(mesh.material.side,DoubleSide);assert.equal(g.drawRange.count,12);assert.equal(v.frameStats().trianglesSubmitted,4);
+    for(const [face,s] of signs.entries()){
+      const entry=v.atlas.get(s.id,kind),[u0,,u1]=entry.uv;
+      assert.equal(entry.page,v.atlas.get(signs[0].id,kind).page);
+      assert.ok(u0>0&&u1<1&&Math.abs(u0+u1-1)>.01,'use an inset rect away from the atlas centre');
+      for(let i=face*6;i<(face+1)*6;i++){
+        assert.ok(Math.abs(rect.getX(i)-u0)<1e-7);assert.ok(Math.abs(rect.getY(i)-u1)<1e-7);
+        const backU=rect.getX(i)+rect.getY(i)-uv.getX(i);
+        assert.ok(backU>=u0-1e-7&&backU<=u1+1e-7);
+        assert.ok(Math.abs(backU-(Math.abs(uv.getX(i)-u0)<1e-7?u1:u0))<1e-7);
+      }
+    }
+    const shader={uniforms:{},vertexShader:ShaderLib.lambert.vertexShader,fragmentShader:ShaderLib.lambert.fragmentShader};
+    mesh.material.onBeforeCompile(shader);
+    assert.match(shader.vertexShader,/attribute\s+vec2\s+streetRect\s*;/);
+    assert.match(shader.vertexShader,/vStreetRect\s*=\s*streetRect\s*;/);
+    assert.match(shader.fragmentShader,/varying\s+vec2\s+vStreetRect\s*;/);
+    assert.match(shader.fragmentShader,/vec2\s+streetMapUv\s*=\s*vMapUv\s*;/);
+    assert.match(shader.fragmentShader,/if\s*\(\s*!gl_FrontFacing\s*\)\s*(?:\{\s*)?streetMapUv\.x\s*=\s*vStreetRect\.x\s*\+\s*vStreetRect\.y\s*-\s*streetMapUv\.x\s*;/);
+    assert.match(shader.fragmentShader,/sampledDiffuseColor\s*=\s*texture2D\(\s*map,\s*streetMapUv\s*\)/);
+    assert.match(shader.fragmentShader,/totalEmissiveRadiance\s*\+=\s*texture2D\(\s*map,\s*streetMapUv\s*\)/);
+    assert.doesNotMatch(shader.fragmentShader,/texture2D\(\s*map,\s*vMapUv\s*\)/);
+    assert.ok(v.frameStats().bufferBytes*2<=v.frameStats().reservedBufferBytes);
+  }
+});
+
+test('renderer uploads attributes only when faces or LOD rects change and restores cached draw ranges', async t => {
+  const r=recording(),v=buildStreetSigns(plan([sign('ca_phe','blade','blade')]),r.options);
+  t.after(()=>v.dispose());await drain(v.atlas);await v.ready;
+  assert.equal(v.meshes.length,1,'both representations share a page');
+  const mesh=v.meshes[0],g=mesh.geometry,versions=()=>Object.fromEntries(Object.entries(g.attributes).map(([name,attr])=>[name,attr.version]));
+  v.update({x:0,z:0});const first=versions();v.update({x:0,z:0});
+  assert.deepEqual(versions(),first,'unchanged update must not upload any attribute');assert.equal(g.drawRange.count,6);assert.ok(mesh.visible);
+  v.update({x:1,z:0},{night:1});assert.deepEqual(versions(),first,'camera motion inside the same LOD and night only change uniforms');
+  const shader={uniforms:{},vertexShader:ShaderLib.lambert.vertexShader,fragmentShader:ShaderLib.lambert.fragmentShader};mesh.material.onBeforeCompile(shader);
+  assert.equal(shader.uniforms.streetNight.value,1);
+  const buffers=()=>Object.fromEntries(Object.entries(g.attributes).map(([name,attr])=>[name,[...attr.array]]));
+  const near=buffers();v.update({x:0,z:70});const card=versions();
+  for(const name of Object.keys(first))assert.equal(card[name],first[name]+1,`${name}: changed LOD rewrites its batch`);
+  assert.notDeepEqual(buffers().uv,near.uv);assert.equal(g.drawRange.count,6);
+  v.update({x:0,z:70});assert.deepEqual(versions(),card);
+  v.setVisible(false);assert.equal(g.drawRange.count,0);assert.equal(mesh.visible,false);
+  v.setVisible(true);assert.equal(g.drawRange.count,6);assert.ok(mesh.visible);assert.deepEqual(versions(),card);
+  v.update({x:0,z:400});assert.equal(g.drawRange.count,0);assert.equal(mesh.visible,false);
+  v.update({x:0,z:70});assert.equal(g.drawRange.count,6);assert.ok(mesh.visible);assert.deepEqual(versions(),card);
+  v.update({x:0,z:0});assert.deepEqual(buffers(),near);
+  for(const name of Object.keys(first))assert.equal(versions()[name],card[name]+1);
+  const oldGeometry=g;v.contextLost();const restored=v.restore();await drain(v.atlas);await restored;await v.ready;
+  const fresh=v.meshes[0].geometry;assert.notEqual(fresh,oldGeometry);assert.equal(fresh.drawRange.count,6);
+  for(const [name,attr] of Object.entries(fresh.attributes)){
+    assert.equal(attr.version,1,`${name}: restored batch must write fresh buffers exactly once`);assert.deepEqual([...attr.array],near[name]);
+  }
+});
+
+test('culling a subset on the same page uploads remaining faces and restores the full draw range', async t => {
+  const r=recording(),cutoff=STREET_RULES.caps.lod_radius_m.T0[2],signs=[sign('pho','band','a'),sign('ca_phe','band','b',{pose:{x:cutoff*1.5,y:3,z:0,yaw:.27}})];
+  const v=buildStreetSigns(plan(signs),{...r.options,profile:'T0'});t.after(()=>v.dispose());await drain(v.atlas);await v.ready;
+  assert.equal(v.meshes.length,1);const g=v.meshes[0].geometry,versions=()=>Object.values(g.attributes).map(attr=>attr.version);
+  v.update({x:cutoff*.75,z:0});assert.equal(g.drawRange.count,12);const both=versions();
+  v.update({x:cutoff*.75,z:0});assert.deepEqual(versions(),both);
+  v.update({x:0,z:0});assert.equal(g.drawRange.count,6);assert.deepEqual(versions(),both.map(version=>version+1));
+  v.update({x:cutoff*.75,z:0});assert.equal(g.drawRange.count,12);assert.deepEqual(versions(),both.map(version=>version+2));
 });
 
 test('renderer restores context resources and removes owned listeners/materials/buffers/warm registrations on disposal', async () => {

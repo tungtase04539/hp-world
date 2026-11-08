@@ -24,7 +24,7 @@ export function buildStreetSigns(plan, options = {}) {
   const meshes=[], batches=new Map(), mounts=new Map(), records=new Map(), night={value:0};
   const prefix=options.id??`street.sign-lettering.${++factorySerial}`, warm=options.registerWarm??registerWarm;
   let disposed=false,lost=false,visible=true,camera={x:0,y:0,z:0},revision=0,generation=0;
-  const reservedBufferBytes=signs.length*6*9*Float32Array.BYTES_PER_ELEMENT*(options.maxPages??4)*2;
+  const reservedBufferBytes=signs.length*6*11*Float32Array.BYTES_PER_ELEMENT*(options.maxPages??4)*2;
   const atlas=createStreetSignAtlas({...options,profile,reservedBufferBytes,contextTarget:undefined});
   if(signs.length*(profile==='T0'?1:2)>atlas.frameStats().capacity){atlas.dispose();throw Error('Sign plan exceeds bounded atlas admission capacity');}
   function material(texture,page,geometry){
@@ -32,12 +32,14 @@ export function buildStreetSigns(plan, options = {}) {
     m.name='street-owned-lettering';
     m.onBeforeCompile=shader=>{
       shader.uniforms.streetNight=night;
-      shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nattribute float streetGlow;\nvarying float vStreetGlow;')
-        .replace('#include <begin_vertex>','#include <begin_vertex>\nvStreetGlow = streetGlow;');
-      shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nuniform float streetNight;\nvarying float vStreetGlow;')
-        .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance += texture2D(map, vMapUv).rgb * vStreetGlow * streetNight;');
+      shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nattribute float streetGlow;\nvarying float vStreetGlow;\nattribute vec2 streetRect;\nvarying vec2 vStreetRect;')
+        .replace('#include <begin_vertex>','#include <begin_vertex>\nvStreetGlow = streetGlow;\nvStreetRect = streetRect;');
+      // Mirror within this entry, using the same texel for diffuse colour and night emission.
+      shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nuniform float streetNight;\nvarying float vStreetGlow;\nvarying vec2 vStreetRect;')
+        .replace('#include <map_fragment>','vec2 streetMapUv = vMapUv;\nif (!gl_FrontFacing) streetMapUv.x = vStreetRect.x + vStreetRect.y - streetMapUv.x;\n'+THREE.ShaderChunk.map_fragment.replaceAll('vMapUv','streetMapUv'))
+        .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance += texture2D(map, streetMapUv).rgb * vStreetGlow * streetNight;');
     };
-    m.customProgramCacheKey=()=> 'street-owned-lettering/1';
+    m.customProgramCacheKey=()=> 'street-owned-lettering/2';
     const mesh=new THREE.Mesh(geometry,m);
     let unregister;
     try { unregister=warm({id:prefix+'.page'+page,material:m,object:mesh,targets:['scene'],profiles:[profile]});
@@ -67,12 +69,13 @@ export function buildStreetSigns(plan, options = {}) {
       geometry.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(capacity*3),3));
       geometry.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(capacity*2),2));
       geometry.setAttribute('streetGlow',new THREE.BufferAttribute(new Float32Array(capacity),1));
+      geometry.setAttribute('streetRect',new THREE.BufferAttribute(new Float32Array(capacity*2),2));
       let owned;
       try { owned=material(entry.texture,entry.page,geometry); }catch(error){geometry.dispose();throw error;}
       const {mesh}=owned;
       mesh.name='street-sign-faces-'+entry.page;mesh.castShadow=false;mesh.receiveShadow=false;mesh.frustumCulled=false;
       mesh.userData={gfxSys:'street',gfx2:true,dyn:true,noCull:true,streetCast:false,palettes:STREET_SIGN_PALETTES};
-      batches.set(entry.page,{mesh,unregister:owned.unregister});meshes.push(mesh);mounts.get(entry.page)?.add(mesh);
+      batches.set(entry.page,{mesh,unregister:owned.unregister,key:null,count:0});meshes.push(mesh);mounts.get(entry.page)?.add(mesh);
     }
     for(const rec of records.values()){
       rec.published=readyRecord(rec)&&rec.kinds.every(kind=>batches.has(rec.leases[kind].entry.page));
@@ -82,15 +85,21 @@ export function buildStreetSigns(plan, options = {}) {
     for(const batch of batches.values()){batch.mesh.visible=false;batch.mesh.geometry.setDrawRange(0,0);}
     for(const [page,rows] of groups){
       const batch=batches.get(page);
-      const {mesh}=batch,g=mesh.geometry,p=g.getAttribute('position'),n=g.getAttribute('normal'),u=g.getAttribute('uv'),glow=g.getAttribute('streetGlow');
-      let vertex=0;
-      for(const {rec,entry} of rows){
-        const s=rec.sign,points=corners(s),[u0,v0,u1,v1]=entry.uv,uvs=[[u0,v0],[u1,v0],[u1,v1],[u0,v1]],yaw=s.pose.yaw+(s.blade?Math.PI/2:0);
-        const authored=s.lit&&(['lightbox','cube'].includes(s.frame)||(s.frame==='blade'&&s.substrate==='xd3_t_sign_acrylic'));
-        for(const i of indices){p.setXYZ(vertex,...points[i]);n.setXYZ(vertex,Math.sin(yaw),0,Math.cos(yaw));u.setXY(vertex,...uvs[i]);glow.setX(vertex,authored?1:0);vertex++;}
+      const {mesh}=batch,g=mesh.geometry;
+      // Descriptors are frozen; only selected faces/kinds/rects can change a page's buffers.
+      const key=JSON.stringify(rows.map(({rec,entry})=>[rec.sign.id,rec.shown,entry.uv]));
+      if(batch.key!==key){
+        const p=g.getAttribute('position'),n=g.getAttribute('normal'),u=g.getAttribute('uv'),glow=g.getAttribute('streetGlow'),rect=g.getAttribute('streetRect');
+        let vertex=0;
+        for(const {rec,entry} of rows){
+          const s=rec.sign,points=corners(s),[u0,v0,u1,v1]=entry.uv,uvs=[[u0,v0],[u1,v0],[u1,v1],[u0,v1]],yaw=s.pose.yaw+(s.blade?Math.PI/2:0);
+          const authored=s.lit&&(['lightbox','cube'].includes(s.frame)||(s.frame==='blade'&&s.substrate==='xd3_t_sign_acrylic'));
+          for(const i of indices){p.setXYZ(vertex,...points[i]);n.setXYZ(vertex,Math.sin(yaw),0,Math.cos(yaw));u.setXY(vertex,...uvs[i]);glow.setX(vertex,authored?1:0);rect.setXY(vertex,u0,u1);vertex++;}
+        }
+        for(const attr of [p,n,u,glow,rect])attr.needsUpdate=true;
+        batch.key=key;batch.count=vertex;
       }
-      for(const attr of [p,n,u,glow])attr.needsUpdate=true;
-      g.setDrawRange(0,vertex);mesh.visible=vertex>0;
+      g.setDrawRange(0,batch.count);mesh.visible=batch.count>0;
     }
     revision++;
   }
