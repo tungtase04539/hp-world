@@ -6,14 +6,15 @@ import {createKit,createView,shell,measure,rectMatrix} from './kit.js?d3=2026110
 export const HALL_READABILITY=Object.freeze({hemi:1.3,key:2.8,rim:1.4,floor:'#191615',seat:'#e8a18a',carpet:'#c0403a',seatRim:'#936d50'});
 const COLOURS=['l.stage','l.stage_teal','l.stage_red','l.amber'];
 const nameOf=s=>typeof s==='string'?s:s?.state??'idle';
-export function createNhahatScene({tier=1,cell='nhahat_sanh',now=0,showState='idle',seating=true}={}){
+export function createNhahatScene({tier=1,cell='nhahat_sanh',now=0,showState='idle',seating=true,materialPort}={}){
   if(!Number.isFinite(now)||typeof seating!=='boolean')throw TypeError('invalid_theatre_options');
   let state=nameOf(showState),clock=now,colourIndex=0,colourChangedAt=now,changes=0;
   if(!Object.hasOwn(DATA.theatre.hall.showStates,state))throw TypeError('invalid_show_state');
-  function build(id,t){
+  function build(id,t,options){
     const c=Object.values(DATA.theatre).find(c=>c.id===id);if(!c)throw TypeError('unknown_theatre_cell');
-    const hall=id==='nhahat_khan_phong',kit=createKit(DATA,t),group=new THREE.Group(),curtains=[],stageLights=[],houseLights=[];
+    const hall=id==='nhahat_khan_phong',kit=createKit(DATA,t,options),group=new THREE.Group(),curtains=[],stageLights=[],houseLights=[];
     let curtainOpen=state==='show'?1:0,curtainTarget=curtainOpen,elapsed=0;
+    try{
     shell(kit,c);
     const floor=kit.floor(c,hall?HALL_READABILITY.floor:'#ffffff',hall?'grain':'marble');floor.name='special-floor';group.add(floor);
     const fillLights=[];
@@ -44,7 +45,7 @@ export function createNhahatScene({tier=1,cell='nhahat_sanh',now=0,showState='id
             // Base fixture materials use instance colours; individual animated curtains
             // use the same recipe without the instance-only shader attributes.
             mat.onBeforeCompile=()=>{};mat.vertexColors=false;mat.customProgramCacheKey=()=>`g23-curtain`;
-            const m=new THREE.Mesh(geo,mat);m.position.set(x+p.p[0],o.y+p.p[1],z+p.p[2]);group.add(m);curtains.push({mesh:m,edge:i===0?x:x+w,side:i===0?1:-1,width:p.s[0]});
+            const m=new THREE.Mesh(geo,mat);m.position.set(x+p.p[0],o.y+p.p[1],z+p.p[2]);m.scale.x=1-.82*curtainOpen;m.position.x=(i===0?x:x+w)+(i===0?1:-1)*p.s[0]*m.scale.x/2;kit.bind(m,'fabric',{primitive:'curtain',paint:kit.colour(p.c),feature:'curtain'});group.add(m);curtains.push({mesh:m,edge:i===0?x:x+w,side:i===0?1:-1,width:p.s[0]});
           }
         }else if(prop==='backdrop_scrim'){
           const canvas=document.createElement('canvas');canvas.width=t<=1?1024:2048;canvas.height=t<=1?512:1024;const g=canvas.getContext('2d'),w0=canvas.width,h0=canvas.height;
@@ -52,13 +53,13 @@ export function createNhahatScene({tier=1,cell='nhahat_sanh',now=0,showState='id
           g.fillStyle=kit.colour('wd.dark');for(let i=0;i<12;i++){const xx=i*w0/12;g.fillRect(xx,h0*.62,w0/13,h0*.15);g.beginPath();g.moveTo(xx,h0*.62);g.lineTo(xx+w0/26,h0*.55);g.lineTo(xx+w0/13,h0*.62);g.fill();}
           for(const xx of [w0*.18,w0*.6,w0*.8]){g.fillRect(xx,h0*.28,6,h0*.38);g.beginPath();g.moveTo(xx,h0*.3);g.lineTo(xx+w0*.12,h0*.42);g.lineTo(xx,h0*.35);g.fill();}
           g.fillStyle=kit.colour('fb.teal');g.fillRect(0,h0*.77,w0,h0*.23);g.fillStyle=kit.colour('l.amber');for(let i=0;i<45;i++)g.fillRect(i*67%w0,h0*.8+i%5*9,20,2);
-          const mat=kit.own(new THREE.MeshBasicMaterial({map:kit.texture(canvas),side:THREE.DoubleSide})),geo=kit.own(new THREE.PlaneGeometry(15,7)),m=new THREE.Mesh(geo,mat);m.name='special-harbour-backdrop';m.position.set(x+7.5,o.y+4.2,z+.05);group.add(m);stageLights.push({material:mat,painted:true});
+          const mat=kit.own(new THREE.MeshBasicMaterial({map:kit.texture(canvas),side:THREE.DoubleSide})),geo=kit.own(new THREE.PlaneGeometry(15,7)),m=new THREE.Mesh(geo,mat);m.name='special-harbour-backdrop';m.position.set(x+7.5,o.y+4.2,z+.05);kit.bind(m,'emit',{primitive:'p',feature:'backdrop'});group.add(m);stageLights.push({material:mat,painted:true});
         }else kit.prop(r);
       }
       for(const [z,y]of c.battens){kit.box([11,y,z],[16,.12,.12],'metal','m.black');for(let i=0;i<6;i++){kit.add({t:'c',p:[4.5+i*2.6,y-.18,z],s:[.14,.18,.35],m:'metal',c:'m.black',rx:35});}}
       // All 18 batten faces are a single instanced primitive, independently dimmable.
       const lampGeo=kit.own(new THREE.PlaneGeometry(.28,.28)),lampMat=kit.own(new THREE.MeshBasicMaterial({color:kit.colour(COLOURS[colourIndex]),toneMapped:false,side:THREE.DoubleSide})),lamps=kit.own(new THREE.InstancedMesh(lampGeo,lampMat,18));
-      const dummy=new THREE.Object3D();let n=0;for(const [z,y]of c.battens)for(let i=0;i<6;i++){dummy.position.set(4.5+i*2.6,y-.34,z+.13);dummy.rotation.x=-.8;dummy.updateMatrix();lamps.setMatrixAt(n++,dummy.matrix);}lamps.computeBoundingSphere();group.add(lamps);stageLights.push({material:lampMat});
+      const dummy=new THREE.Object3D();let n=0;for(const [z,y]of c.battens)for(let i=0;i<6;i++){dummy.position.set(4.5+i*2.6,y-.34,z+.13);dummy.rotation.x=-.8;dummy.updateMatrix();lamps.setMatrixAt(n++,dummy.matrix);}lamps.computeBoundingSphere();kit.bind(lamps,'emit',{primitive:'p',feature:'stage-lamp'});group.add(lamps);stageLights.push({material:lampMat});
       for(const p of c.pointsOut.filter(p=>p.act==='perform')){kit.add({t:'c',p:[p.x,1.9,p.z],s:[.025,.025,1.6],m:'metal',c:'m.black'});kit.box([p.x,2.7,p.z],[.2,.06,.06],'metal','m.black');kit.add({t:'p',p:[p.x,1.12,p.z],s:[.35,.35],rx:-90,m:'emit',c:'l.amber'});}
       for(let z=9;z<=24;z+=3){kit.box([.2,4,z],[.22,.3,.22],'emit','l.warm');kit.box([.15,3.8,z],[.12,.4,.25],'metal','m.brass');}
       kit.box([11,.012,9.2],[22,.02,2],'fabric',HALL_READABILITY.carpet);
@@ -92,7 +93,7 @@ export function createNhahatScene({tier=1,cell='nhahat_sanh',now=0,showState='id
       const beamGeo=kit.own(new THREE.CylinderGeometry(.08,1.2,6.8,DATA.budgets.cyl['T'+t],1,true));
       const beamMat=kit.own(new THREE.MeshBasicMaterial({color:kit.colour('l.stage'),transparent:true,opacity:.055,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,toneMapped:false}));
       const beams=kit.own(new THREE.InstancedMesh(beamGeo,beamMat,5));beams.name='special-stage-beams';
-      c.pointsOut.filter(p=>p.act==='perform').forEach((p,i)=>beams.setMatrixAt(i,new THREE.Matrix4().makeTranslation(p.x,4.55,p.z)));beams.computeBoundingSphere();group.add(beams);stageLights.push({beam:beams});
+      c.pointsOut.filter(p=>p.act==='perform').forEach((p,i)=>beams.setMatrixAt(i,new THREE.Matrix4().makeTranslation(p.x,4.55,p.z)));beams.computeBoundingSphere();kit.bind(beams,'emit',{primitive:'c',feature:'stage-beam'});group.add(beams);stageLights.push({beam:beams});
     }
     const positions=hall?[[11,8,3],[11,5,16],[5,5,20],[17,5,20]]:[[6.5,5.7,5.5],[11,5.7,5.5],[4.5,4,1],[17,5,6]];
     for(let i=0;i<cap;i++){
@@ -100,7 +101,7 @@ export function createNhahatScene({tier=1,cell='nhahat_sanh',now=0,showState='id
       light.position.set(...positions[i]);if(stage){light.name='special-stage-key';light.target.position.set(11,1.1,3.7);group.add(light.target);}group.add(light);
       (stage?stageLights:houseLights).push({light,base:stage?240:hall?30:1.2});
     }
-    const fade=[];for(const [p,s]of [[[c.W,.15,c.D/2],[.18,.3,c.D]],[[c.W/2,.15,c.D],[c.W,.3,.18]]]){const geo=kit.own(new THREE.BoxGeometry(...s)),mat=kit.own(new THREE.MeshLambertMaterial({color:kit.colour('w.cream'),transparent:true,opacity:.25})),m=new THREE.Mesh(geo,mat);m.position.set(...p);group.add(m);fade.push(m);}
+    const fade=[];for(const [p,s]of [[[c.W,.15,c.D/2],[.18,.3,c.D]],[[c.W/2,.15,c.D],[c.W,.3,.18]]]){const geo=kit.own(new THREE.BoxGeometry(...s)),mat=kit.own(new THREE.MeshLambertMaterial({color:kit.colour('w.cream'),transparent:true,opacity:.25})),m=new THREE.Mesh(geo,mat);m.position.set(...p);kit.bind(m,'matte',{feature:'cutaway'});group.add(m);fade.push(m);}
     const staticStats=measure(group);
     const lightState=()=>hall?DATA.theatre.hall.showStates[state]:{house:1,stage:1};
     function update(s={}){
@@ -114,9 +115,10 @@ export function createNhahatScene({tier=1,cell='nhahat_sanh',now=0,showState='id
         if(o.beam){o.beam.material.opacity=.055*lights.stage;o.beam.material.color.set(kit.colour(COLOURS[colourIndex]));}
         if(o.light){o.light.intensity=o.base*lights.stage;o.light.color.set(kit.colour(COLOURS[colourIndex]));}if(o.material){if(o.painted)o.material.color.setScalar(lights.stage);else o.material.color.set(kit.colour(COLOURS[colourIndex])).multiplyScalar(lights.stage);}}
     }
-    update();return {cell:c,group,fade,labels:kit.labels,staticStats,update,stats:()=>({showState:state,house:lightState().house,stage:lightState().stage,curtain:curtainOpen,battenColour:COLOURS[colourIndex],colourChanges:changes}),dispose(){kit.dispose();group.clear();}};
+    update();return {cell:c,group,fade,labels:kit.labels,staticStats,update,stats:()=>({...materialPort?kit.stats():{},showState:state,house:lightState().house,stage:lightState().stage,curtain:curtainOpen,battenColour:COLOURS[colourIndex],colourChanges:changes}),dispose(){try{kit.dispose();}finally{group.clear();}}};
+    }catch(error){try{kit.dispose();}finally{group.clear();}throw error;}
   }
-  const view=createView(DATA,{tier,cell,now},build),baseUpdate=view.update;
+  const view=createView(DATA,{tier,cell,now,materialPort},build),baseUpdate=view.update;
   view.setShowState=s=>{const value=nameOf(s);if(!Object.hasOwn(DATA.theatre.hall.showStates,value))throw TypeError('invalid_show_state');state=value;view.update({dt:0});};
   view.update=s=>{
     if(Number.isFinite(s?.now))clock=s.now;
