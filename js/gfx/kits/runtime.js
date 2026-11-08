@@ -72,8 +72,8 @@ export function kitsLegacyGeometry(buffer,g){
  const s=session,values=s?.legacyBuffers.get(buffer);if(!values)return;
  g.setAttribute('kitLegacy',new s.THREE.BufferAttribute(values.slice(0,buffer.n),1));
 }
-function workerFallback(error){const s=session;if(!s)return;s.worker?.terminate();s.worker=null;s.workerFallback=String(error.message||error);for(const p of s.workerWait.values()){clearTimeout(p.timer);p.reject(error);}s.workerWait.clear();}
-function workerRequest(message){const s=session;if(!s.worker)return Promise.reject(Error('worker unavailable'));const id=++s.workerSerial;return new Promise((resolve,reject)=>{const timer=setTimeout(()=>{s.workerWait.delete(id);reject(Error('kit worker timeout'));},KIT_RUNTIME.workerTimeoutMs);s.workerWait.set(id,{resolve,reject,timer});s.worker.postMessage({...message,id});});}
+function workerFallback(error){const s=session;if(!s)return;s.worker?.terminate();s.worker=null;s.workerFallback=String(error.message||error);console.warn('[gfx/kits] worker fallback: '+s.workerFallback);for(const p of s.workerWait.values()){clearTimeout(p.timer);p.reject(error);}s.workerWait.clear();}
+function workerRequest(message){const s=session;if(!s.worker)return Promise.reject(Error('worker unavailable'));const id=++s.workerSerial,began=clock(),stats=s.workerStats??={requests:0,timeouts:0};stats.requests++;stats.last={id,op:message.op,cell:message.cell??null,buildings:message.buildings?.length??0};return new Promise((resolve,reject)=>{const timer=setTimeout(()=>{stats.timeouts++;stats.lastTimeout={...stats.last,elapsedMs:clock()-began};s.workerWait.delete(id);reject(Error('kit worker timeout'));},KIT_RUNTIME.workerTimeoutMs);s.workerWait.set(id,{resolve:packet=>{stats.lastRoundTripMs=clock()-began;stats.lastBuildMs=packet.workerBuildMs??null;resolve(packet);},reject,timer});s.worker.postMessage({...message,id});});}
 async function buildRequest(request){const s=session;if(s.worker){try{return await workerRequest(request);}catch(error){workerFallback(error);}}const generator=s.workerAPI.buildKitSteps(request,s.inputs);return s.scheduler.run(generator);}
 function entryInput(e){return {rec:e.rec};}
 function readHour(){const h=hp()?.dayNight?.hours;return Number.isFinite(h)?((h%24)+24)%24:12;}
@@ -101,7 +101,6 @@ async function activateKits(){const s=session;if(!s?.on)return null;if(s.activat
  s.programsWithChunk=s.library.programKeys();s.emitMaterial=s.emit.createKitEmitMaterial({profile:s.profile,hourUniform:s.hourUniform,fadeTexture:s.fade});s.lod2Material=s.facade.createLod2Material({profile:s.profile,hourUniform:s.hourUniform,wetUniform:s.wet.WEATHER_WET_U,fadeTexture:s.fade});s.depth=s.facade.createKitLodDepthMaterial({profile:s.profile,fadeTexture:s.fade});
  packedMaterial(s.emitMaterial,'emit');packedMaterial(s.lod2Material,'lod2');
  for(const kind of ['emit','card','lod2'])s[kind+'Depth']=packedMaterial(s.facade.createKitLodDepthMaterial({profile:s.profile,fadeTexture:s.fade}),kind);
- s.cache=await s.cacheAPI.openKitCache(JSON.stringify({...s.signature,profile:s.profile}),globalThis.indexedDB,{profile:s.profile});
  const cardAPI=await import('./cards.js');s.cardRuntime=cardAPI.loadCardCatalog({catalog:s.cards,profile:s.profile,textures:{createDataArrayTexture:(d,w,h,l)=>new T.DataArrayTexture(d,w,h,l)}});s.cardArrays=await s.cardRuntime.arrays;
  s.coverageBytes=new Uint8Array(width*height);s.coverage=new T.DataTexture(s.coverageBytes,width,height,T.RedFormat,T.UnsignedByteType);
  s.coverage.minFilter=s.coverage.magFilter=T.NearestFilter;s.coverage.generateMipmaps=false;s.coverage.needsUpdate=true;
@@ -124,13 +123,13 @@ async function activateKits(){const s=session;if(!s?.on)return null;if(s.activat
  // Preparation may overlap the core warm-up, but renderer compiles and cell
  // publication are joined only by kitsReady, after main's await _gfx.warm.
  s.awaitingWarm=true;installSignAlignment();s.initialized=true;rescan(...s.center);expose();
- // Build/cache work uses no renderer. Start it while the core is still warming;
- // the publication half of drain remains behind the explicit warm barrier.
- if(s.queue[0])prepareJob(s.queue[0]);
+ // Core/world warm-up can occupy the main thread longer than the IDB/worker
+ // deadlines. Start their timed work after that barrier, not underneath it.
  return s.library;
  })().catch(error=>{fault(error);return null;});return s.activation;}
 async function finishWarmup(){
  const s=session;await warmKitVariants();s.variantsWarm=true;
+ s.cache=await s.cacheAPI.openKitCache(JSON.stringify({...s.signature,profile:s.profile}),globalThis.indexedDB,{profile:s.profile});
  s.awaitingWarm=false;
  if(s.loaded.has((s.profile==='T0'?'lod1:':'lod0:')+s.bootCell)){s.ready=true;settleReady();}
  drain();
@@ -342,6 +341,20 @@ function signPlacement(anchor,rec){
 function installSignAlignment(){
  const s=session,h=hp(),atlas=h.world?.shopSignAtlas,anchors=h.world?.signAnchor?.at;
  if(!atlas?.mesh||!anchors)return;
+ // T1's streamed sign faces lose some diffuse light against the kit facade.
+ // Lift only their night emission, retaining the atlas mask/colour and all
+ // D3-K lamp gains. OFF never installs this hook; T3 keeps its original face.
+ const material=atlas.mesh.material;
+ if(s.profile==='T1'&&!material.userData.kitSignFaceGain){
+  material.userData.kitSignFaceGain=1.2;
+  const compile=material.onBeforeCompile,key=material.customProgramCacheKey.bind(material);
+  material.customProgramCacheKey=()=>key()+':xb2chfu:t1-sign-face';
+  material.onBeforeCompile=function(shader,...args){
+   compile.call(this,shader,...args);
+   shader.uniforms.uSignGlow.value*=material.userData.kitSignFaceGain;
+  };
+  material.needsUpdate=true;
+ }
  s.signPlacements=new Map();
  for(const [index,sign]of atlas.signs.entries()){
   const anchor=anchors[sign.id],entry=anchor&&s.records.get(anchor[5]);
@@ -563,4 +576,4 @@ export function kitsReady(){
  if(!s.warmBarrier)s.warmBarrier=(s.activation??activateKits()).then(()=>{if(s.initialized)return finishWarmup();}).catch(fault);
  return s.bootReady;
 }
-export function kitsState(){const s=session;if(!s?.on)return {on:false,profile:null,source:s?.source??'default',multiDraw:false,cells:{lod0:0,lod1:0,lod2:0},buildings:{lod0:0,lod1:0,lod2:0,fading:0},queue:0,sliceMsP95:0,tickMsP95:0,cache:{hits:0,misses:0,bytes:0},geoMiB:0,cardMiB:0,programs:0};const cells={lod0:0,lod1:0,lod2:0},buildings={lod0:0,lod1:0,lod2:0,fading:s.fades.size};for(const c of s.loaded.values())cells['lod'+c.lod]++;for(const e of s.records.values())if(e.initial)buildings['lod'+Math.round(e.level)]++;return {on:true,profile:s.profile,profileSource:s.profileSource,source:s.source,multiDraw:s.multiDraw,cells,buildings,queue:s.requested.size,sliceMsP95:percentile(s.slice),tickMsP95:percentile(s.ticks),cache:s.cache?.stats??{hits:0,misses:0,bytes:0},geoMiB:s.geoBytes/1048576,cardMiB:s.cardRuntime?.stats().MiB??0,programs:hp()?.renderer?.info?.programs?.length??0,libraryMiB:s.library?.stats().MiB??0,selected:s.selected.size,ready:s.ready,error:s.error??null,workerFallback:s.workerFallback??null,buildMs:s.buildMs??0,files:s.files,programsWithoutChunk:s.programsWithoutChunk?.length,programsWithChunk:s.programsWithChunk?.length,records:s.records.size,warmVariants:s.warmVariants??0,warmStep:s.warmStep??null,horizonWarm:s.horizonWarm??null,warmErrors:s.warmErrors??[],fallback:{buildings:s.fallback?.size??0,rows:[...(s.fallback??[])].map(([index,reason])=>({index,reason}))},runnable:s.runnable?.size??0,programDiagnostics:[...(s.programDiagnostics?.values()??[])],bootCell:s.bootCell??null,evicted:s.evicted??0,contextLost:!!s.contextLost,contextRestores:s.contextRestores??0,contextRestoredMs:s.contextRestoredMs??null,contextGeometry:s.contextGeometry??0};}
+export function kitsState(){const s=session;if(!s?.on)return {on:false,profile:null,source:s?.source??'default',multiDraw:false,cells:{lod0:0,lod1:0,lod2:0},buildings:{lod0:0,lod1:0,lod2:0,fading:0},queue:0,sliceMsP95:0,tickMsP95:0,cache:{hits:0,misses:0,bytes:0},geoMiB:0,cardMiB:0,programs:0};const cells={lod0:0,lod1:0,lod2:0},buildings={lod0:0,lod1:0,lod2:0,fading:s.fades.size};for(const c of s.loaded.values())cells['lod'+c.lod]++;for(const e of s.records.values())if(e.initial)buildings['lod'+Math.round(e.level)]++;return {on:true,profile:s.profile,profileSource:s.profileSource,source:s.source,multiDraw:s.multiDraw,cells,buildings,queue:s.requested.size,sliceMsP95:percentile(s.slice),tickMsP95:percentile(s.ticks),cache:s.cache?.stats??{hits:0,misses:0,bytes:0},geoMiB:s.geoBytes/1048576,cardMiB:s.cardRuntime?.stats().MiB??0,programs:hp()?.renderer?.info?.programs?.length??0,libraryMiB:s.library?.stats().MiB??0,selected:s.selected.size,ready:s.ready,error:s.error??null,workerFallback:s.workerFallback??null,worker:s.workerStats??{requests:0,timeouts:0},buildMs:s.buildMs??0,files:s.files,programsWithoutChunk:s.programsWithoutChunk?.length,programsWithChunk:s.programsWithChunk?.length,records:s.records.size,warmVariants:s.warmVariants??0,warmStep:s.warmStep??null,horizonWarm:s.horizonWarm??null,warmErrors:s.warmErrors??[],fallback:{buildings:s.fallback?.size??0,rows:[...(s.fallback??[])].map(([index,reason])=>({index,reason}))},runnable:s.runnable?.size??0,programDiagnostics:[...(s.programDiagnostics?.values()??[])],bootCell:s.bootCell??null,evicted:s.evicted??0,contextLost:!!s.contextLost,contextRestores:s.contextRestores??0,contextRestoredMs:s.contextRestoredMs??null,contextGeometry:s.contextGeometry??0};}

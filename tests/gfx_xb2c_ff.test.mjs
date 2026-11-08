@@ -95,7 +95,7 @@ test('citygen keeps a legacy building until its published kit programs are runna
   assert.equal(runtime.kitsState().fallback.buildings, 1);
 });
 
-test('spawn work starts before the renderer barrier and joins exactly once without publishing early', async () => {
+test('spawn work joins exactly once and never publishes before the renderer barrier', async () => {
   let resolveBuild, builds = 0, reads = 0, writes = 0;
   const state = { on: true, initialized: true, awaitingWarm: true, hourUniform: { value: 19.5 },
     signature: {}, profile: 'T3', worker: null, queue: [], cacheAPI: { kitCacheKey },
@@ -231,6 +231,10 @@ test('optional warm-step failures do not prevent kit compilation or readiness', 
   const state = { on: true, THREE: T, profile: 'T1', shadowOn: false, library, facade,
     emitMaterial: material, lod2Material: material, depth: material, warm: { registerWarm() {} },
     hourUniform: { value: 19.5 }, wet: { WEATHER_WET_U: { value: 0 } },
+    cacheAPI: { openKitCache: async () => {
+      assert.ok(steps.includes('kits'), 'timed cache work must follow renderer warm-up');
+      steps.push('cache'); return { stats: { hits: 0, misses: 0 } };
+    } },
     warmErrors: [], programDiagnostics: new Map(), initialized: true, queue: [],
     loaded: new Map([['lod0:0,0', { lod: 0 }]]), records: new Map(), selected: new Set(),
     fades: new Set(), requested: new Set(), slice: [], ticks: [], geoBytes: 0, bootCell: '0,0',
@@ -250,6 +254,8 @@ test('optional warm-step failures do not prevent kit compilation or readiness', 
     assert.ok(state.variantsWarm);
     assert.equal(state.ready, true, 'a failed optional step must not strand the Start barrier');
     assert.ok(steps.indexOf('ready') > steps.indexOf('kits'));
+    assert.ok(steps.indexOf('cache') > steps.indexOf('kits'));
+    assert.ok(steps.indexOf('ready') > steps.indexOf('cache'));
   } finally { window.__hp = previous; material.dispose(); }
 });
 
@@ -309,6 +315,34 @@ test('night sign instances stay attached after atlas updates and return to legac
     state.runnable.clear(); state.fallback.set(2, 'forced link failure'); scene.onBeforeRender();
     assert.ok(Math.abs(mesh.instanceMatrix.array[12] - 8.27) < 1e-5, 'fallback must preserve the legacy board pose');
   } finally { window.__hp = old; mesh.geometry.dispose(); mesh.material.dispose(); }
+});
+
+test('T1 kit sign face preserves its night mask and colour while T3 keeps the original lamp', () => {
+  const old = window.__hp;
+  try {
+    for (const profile of ['T1', 'T3']) {
+      const scene = new T.Scene(), night = { value: 0 }, map = new T.DataTexture();
+      const material = new T.MeshLambertMaterial({ map });
+      material.onBeforeCompile = shader => {
+        shader.uniforms.uSignNight = night;
+        shader.uniforms.uSignGlow = { value: .35 };
+      };
+      const mesh = new T.InstancedMesh(new T.PlaneGeometry(), material, 1);
+      const atlas = { mesh, signs: [], lru: { owner: [] } };
+      window.__hp = { scene, world: { shopSignAtlas: atlas, signAnchor: { at: [] } } };
+      runtime.testSession({ profile, records: new Map() });
+      runtime.testInstallSigns();
+      const shader = { uniforms: {}, fragmentShader: T.ShaderLib.lambert.fragmentShader };
+      material.onBeforeCompile(shader);
+      assert.equal(shader.uniforms.uSignGlow.value, profile === 'T1' ? .42 : .35);
+      assert.equal(shader.uniforms.uSignNight, night, 'the daylight/night mask must remain live');
+      assert.equal(shader.fragmentShader, T.ShaderLib.lambert.fragmentShader);
+      assert.equal(material.map, map, 'retain the original text and board colour');
+      night.value = 1;
+      assert.equal(shader.uniforms.uSignNight.value, 1);
+      material.dispose(); map.dispose(); mesh.geometry.dispose();
+    }
+  } finally { window.__hp = old; }
 });
 
 test('context restore rechecks program links before hiding the legacy building again', async () => {

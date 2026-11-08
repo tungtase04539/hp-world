@@ -16,17 +16,18 @@ const root=process.cwd(),tier=Number(arg('tier','1')),kits=args.includes('--kits
 const out=path.resolve(arg('out','/work/evidence/xb2ch/probe')),frames=Number(arg('frames','8'));
 const settled=args.includes('--settled'),stableFrames=Number(arg('stable-frames','6'));
 const drawSamples=args.includes('--draw-samples'),atomicCamera=args.includes('--atomic-camera');
+const uploadAudit=args.includes('--upload-audit');
 const ids=arg('scenes','C1,C2,C3,C4,C5,C6,C7,C8').split(',');
 const conditions=arg('conditions','day,night').split(',');
 fs.mkdirSync(out,{recursive:true});
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const read=rel=>base?execFileSync('git',['show',base+':'+rel],{maxBuffer:64*1024*1024}):fs.readFileSync(path.join(root,rel));
-const report={schema:'hp-xb2ch-functional/1',base,kits,tier,frames,settled,sourceHashes:{},overrides:[],phase:'boot',views:[],pageErrors:[],consoleErrors:[],warnings:[],missing:[],failed:[],pass:false};
+const report={schema:'hp-xb2ch-functional/1',base,kits,tier,frames,settled,sourceHashes:{},overrides:[],phase:'boot',views:[],pageErrors:[],consoleErrors:[],warnings:[],missing:[],failed:[],httpErrors:[],pass:false};
 report.protocol={seed:314159,viewport:[384,216],msaa:0,drawSettleFrames:6,stableFrames,ids,conditions,
  firstCamera:atomicCamera?'hold across first dependency await':'legacy beginShot before dependency await',
  qaSources:Object.fromEntries(['tools/qa/gfx/xb2ch_probe.mjs','tools/qa/gfx/xb2ch_inspect.mjs','tools/qa/gfx/golden.mjs'].map(file=>[file,sha(fs.readFileSync(path.join(root,file)))]))};
 const save=()=>fs.writeFileSync(path.join(out,'result.json'),JSON.stringify(report,null,2)+'\n');
-const sources=['js/main.js','js/world.js','js/citygen.js','js/gfx/kits/runtime.js','js/gfx/kits/render_consts.js','content/gfx/material_residency.json'];
+const sources=['js/main.js','js/world.js','js/citygen.js','js/npc4.js','js/gfx/kits/runtime.js','js/gfx/kits/worker.js','js/gfx/kits/cache.js','js/gfx/materials/kit_emit.js','js/gfx/materials/facade_card.js','js/gfx/kits/render_consts.js','content/gfx/material_residency.json'];
 for(const rel of sources)report.sourceHashes[rel]=sha(read(rel));
 const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.wasm':'application/wasm','.css':'text/css','.glb':'model/gltf-binary','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.woff2':'font/woff2','.jpg':'image/jpeg','.ktx2':'image/ktx2'};
 let server,browser;
@@ -56,6 +57,21 @@ try{
  browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-background-networking','--mute-audio','--disable-background-timer-throttling','--disable-renderer-backgrounding']});
  const context=await browser.newContext({viewport:{width:384,height:216},deviceScaleFactor:1,serviceWorkers:'block'});
  await context.addInitScript(virtualClockInit,{seed:314159});
+ if(uploadAudit)await context.addInitScript(()=>{
+  globalThis.__xb2chUploads=[];
+  const P=WebGL2RenderingContext.prototype;
+  for(const method of ['texStorage2D','texSubImage2D','generateMipmap']){
+   const original=P[method];P[method]=function(...args){
+    const value=original.apply(this,args),error=this.getError();
+    if(error&&__xb2chUploads.length<80){
+     const src=args.at(-1),textures=[];
+     window.__hp?.scene?.traverse(o=>{for(const material of [o.material].flat().filter(Boolean))for(const [slot,t]of Object.entries(material))if(t?.isTexture&&t.image===src)textures.push({object:o.name,visible:o.visible,material:material.name,slot,uuid:t.uuid});});
+     __xb2chUploads.push({method,error,args:args.map(v=>typeof v==='object'?{type:v?.constructor?.name,width:v?.width,height:v?.height}:v),textures,stack:new Error().stack});
+    }
+    return value;
+   };
+  }
+ });
  await context.addInitScript(()=>{
   // Freeze simulation dt identically; keep rAF streaming and visual-clock control.
   let hp;Object.defineProperty(window,'__hp',{configurable:true,get:()=>hp,set(v){hp=v;for(const type of ['Timer','Clock'])if(v.THREE?.[type])v.THREE[type].prototype.getDelta=()=>0;}});
@@ -72,6 +88,7 @@ try{
  page.on('pageerror',e=>{report.pageErrors.push(e.message);save();});
  page.on('console',m=>{if(m.type()==='error')report.consoleErrors.push(m.text().slice(0,1000));else if(m.type()==='warning'&&report.warnings.length<150)report.warnings.push(m.text().slice(0,600));});
  page.on('requestfailed',r=>report.failed.push({url:r.url(),error:r.failure()?.errorText}));
+ page.on('response',r=>{if(r.status()>=400){report.httpErrors.push({url:r.url(),status:r.status(),resourceType:r.request().resourceType()});save();}});
  const qs=new URLSearchParams({qa:'1',quality:'lite',qaTier:String(tier),server:'off',aq:'0',labels:'0',time:'19:30',timefreeze:'1',weather:'clear',date:'2026-10-04',traffic:'off'});
  if(kits){qs.set('gfx2','kits');qs.set('qaProfile','T'+tier);}
  report.url=origin+'/index.html?'+qs;save();await page.goto(report.url,{waitUntil:'domcontentloaded',timeout:300000});
@@ -146,6 +163,7 @@ try{
   report.views.push(row);save();console.log(JSON.stringify({view:row.id,prepared:row.prepared.ready,samples:row.samples,sha:row.sha256}));
  }
  report.after=await page.evaluate(()=>({kits:__hp.gfx?.kits??null,horizon:__hp.horizonCity.stats(),programs:__hp.renderer.info.programs.map(p=>({key:p.cacheKey,name:p.name})),links:__xb2chLinks,drawPrograms:__xb2chDrawPrograms}));
+ if(uploadAudit)report.uploadAudit=await page.evaluate(()=>__xb2chUploads);
  const old=new Set(report.start.programs.map(p=>p.key));report.programsAfterStart=report.after.programs.filter(p=>!old.has(p.key));
  report.linksAfterStart=report.after.links.slice(report.start.linkCount);
  report.assetFetch=await page.evaluate(()=>{
@@ -162,7 +180,7 @@ try{
   return {data,samples:hash(samples),frontEdges:hash(h.world.fabric.frontEdges),atlas:fabricAtlasInfo()};
  });
  fs.writeFileSync(path.join(out,'behavior.json.gz'),gzipSync(JSON.stringify(report.behavior)));delete report.behavior.atlas;
- report.pass=!report.pageErrors.length&&!report.consoleErrors.length&&!report.missing.length&&!report.resourceFailures.length&&!report.assetFetch.failed.length&&report.views.every(v=>v.prepared.ready&&v.drawSettle.ready&&(!settled||v.settle.ready)&&v.pixels.std>=4)&&(!kits||report.start.kits?.ready===true);
+ report.pass=!report.pageErrors.length&&!report.consoleErrors.length&&!report.missing.length&&!report.httpErrors.length&&!report.resourceFailures.length&&!report.assetFetch.failed.length&&report.views.every(v=>v.prepared.ready&&v.drawSettle.ready&&(!settled||v.settle.ready)&&v.pixels.std>=4)&&(!kits||report.start.kits?.ready===true);
  report.phase='complete';save();
 }catch(e){report.error=String(e.stack||e);save();process.exitCode=1;}
 finally{await browser?.close();if(server)await new Promise(resolve=>{server.close(resolve);server.closeAllConnections();});save();}
