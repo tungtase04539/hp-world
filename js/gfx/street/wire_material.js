@@ -11,6 +11,7 @@ export function wireMaterial(){
  attribute float aSide;
  attribute float aDiameter;
  attribute float aFar;
+ attribute float aEdge;
  attribute vec3 color;
  uniform float uViewport;
  uniform float uOrtho;
@@ -18,6 +19,8 @@ export function wireMaterial(){
  varying float vDist;
  varying float vFar;
  varying vec3 vColour;
+ varying float vEdge;
+ varying float vHalfWidth;
  void main(){
   vec4 mvPosition=modelViewMatrix*vec4(position,1.0);
   vec4 other=modelViewMatrix*vec4(aOther,1.0);
@@ -25,9 +28,13 @@ export function wireMaterial(){
   vec2 perpendicular=normalize(vec2(-direction.y,direction.x)+vec2(1e-10));
   float pixelWorld=2.0*(uOrtho>.5?1.0:max(0.01,-mvPosition.z))/(uViewport*projectionMatrix[1][1]);
   // Keep subpixel near strands legible; coverage still varies with diameter.
-  float width=max(aDiameter,pixelWorld*(aFar>.5?2.25:1.5));
-  mvPosition.xy+=perpendicular*aSide*width*.5;
+  float width=max(aDiameter,pixelWorld*(aFar>.5?3.0:1.5));
+  // A soft fringe integrates the silhouette across pixels without reducing
+  // the inherited coverage floor or changing the authored centreline.
+  float ribbonWidth=width+pixelWorld*3.0;
+  mvPosition.xy+=perpendicular*aSide*ribbonWidth*.5;
   gl_Position=projectionMatrix*mvPosition;
+  vEdge=aEdge*ribbonWidth/pixelWorld*.5;vHalfWidth=width/pixelWorld*.5;
   vCoverage=clamp(aDiameter/width,.85,1.0);vDist=length(mvPosition.xyz);vFar=aFar;vColour=color;
   #include <fog_vertex>
  }`,
@@ -40,9 +47,12 @@ export function wireMaterial(){
  varying float vDist;
  varying float vFar;
  varying vec3 vColour;
+ varying float vEdge;
+ varying float vHalfWidth;
  void main(){
   float blend=smoothstep(.85*uFar,uFar,vDist);
   float alpha=vCoverage*(vFar>.5?.6*blend:1.0-blend)*(1.0-smoothstep(.85*uCull,uCull,vDist));
+  alpha*=1.0-smoothstep(max(0.0,vHalfWidth-.75),vHalfWidth+1.5,abs(vEdge));
   if(alpha<.001)discard;
   gl_FragColor=vec4(vColour,alpha);
   #include <tonemapping_fragment>
