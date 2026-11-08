@@ -1,0 +1,468 @@
+{
+  "version": 1,
+  "rulesHash": "84f610271238bf570c9c6b1914073439f872d878b7f09fcbed1bfd1e1ca49a18",
+  "encoder": {
+    "tag": "v1_50_0_2",
+    "sha256": "dea2778b6d1705b4fdf12053e94cda0ac1cc4340a7e06911778a003ba785808a"
+  },
+  "rows": [
+    {
+      "uid": "xd2-f789/gfx_xd2_civ_brick_red_paver_yard",
+      "kind": "mat",
+      "class": "ground.paver",
+      "tiling": true,
+      "tileM": 2,
+      "hero": false,
+      "lite": 512,
+      "alphaMeaning": "none",
+      "maps": {
+        "albedo": {
+          "w": 1024,
+          "h": 1024,
+          "levels": 11,
+          "layers": 1,
+          "full": "assets/gfx/tex/xd2-f789/gfx_xd2_civ_brick_red_paver_yard.albedo.ktx2",
+          "lite": "assets_lite/gfx/tex/xd2-f789/gfx_xd2_civ_brick_red_paver_yard.albedo.ktx2"
+        },
+        "nrao": {
+          "w": 1024,
+          "h": 1024,
+          "levels": 11,
+          "layers": 1,
+          "full": "assets/gfx/tex/xd2-f789/gfx_xd2_civ_brick_red_paver_yard.nrao.ktx2",
+          "lite": "assets_lite/gfx/tex/xd2-f789/gfx_xd2_civ_brick_red_paver_yard.nrao.ktx2"
+        }
+      },
+      "provenance": {
+        "source": "ai:gpt-image-2.5-sunburst",
+        "ledgerTag": "bulk:gfx_xd2_civ_brick_red_paver_yard",
+        "visualTextCheck": {
+          "by": "TASK X0eS authorized automatic repair; Codex source/half-offset review",
+          "at": "2026-11-08",
+          "result": "pass"
+        },
+        "seamlessRepair": {
+          "version": 3,
+          "tool": "tools/gfx/make_seamless.mjs",
+          "toolSha256": "cfff23b2aed330e5dc189e2ef352109fbcc37e18a6712e9f2ddd6098e4b95f8a",
+          "approvedSourceSha256": "4ab43caca8dbdd649dfdf44c79fa8b6852af34d9ef0029307c598a8f331f3b03",
+          "sourceSha256": "0803d101b31251a4fe6888b88d3a3d7c98d68fc2148e04c5028e0a434478bfeb",
+          "operations": {
+            "name": "civ_brick_red_paver_yard",
+            "band": 256,
+            "method": "quilt",
+            "gain": 1.112,
+            "seamFeather": 1
+          },
+          "appearance": {
+            "pixels": 2359296,
+            "band": 256,
+            "mean": 1.9620805988557062,
+            "p95": 2.4669313430786133,
+            "pass": true
+          },
+          "ghosting": {
+            "method": "mean squared Sobel luma8 / 64, half-offset cross",
+            "band": 256,
+            "inside": 85.10008929583049,
+            "outside": 87.4695507161001,
+            "insidePixels": 1832960,
+            "outsidePixels": 2353156,
+            "ratio": 0.9729110141658304,
+            "min": 0.85,
+            "pass": true
+          },
+          "insideAppearance": {
+            "pixels": 1835008,
+            "band": 256,
+            "reference": "nearest of original and selected source crops",
+            "sourceCrops": 2,
+            "mean": 1.9518055090373756,
+            "p95": 2.4647913566428277,
+            "reportOnly": true
+          },
+          "qualityGatesUnchanged": true,
+          "publicationSeamExclusiveMax": 0.0001278568003835704,
+          "effectiveRulesHash": "2cdcc6608a14e2efdf969684091d452f747b1126c4f03166bdc3b8f41969b443",
+          "canonicalRulesHash": "84f610271238bf570c9c6b1914073439f872d878b7f09fcbed1bfd1e1ca49a18",
+          "ruleOptions": {
+            "processing": {
+              "seamFeather": 1,
+              "seamRejectRatio": 0.0001278568003835704,
+              "patchOctaves": 0
+            },
+            "encoder": {}
+          },
+          "publication": {
+            "uid": "xd2-f789/gfx_xd2_civ_brick_red_paver_yard",
+            "status": "ok",
+            "reasons": [],
+            "seam": 0,
+            "exposure": 1.9977273179215054,
+            "albedoMinPsnr": 33.770248900835796,
+            "rgbaMinPsnr": 52.238069176531084,
+            "requiredGpuMinPsnr": 45,
+            "probeCases": 10,
+            "deterministic": true,
+            "gpuStatus": "SwiftShader functional readback; laptop real-GPU T3/T1 pending",
+            "appearance": {
+              "pixels": 2359296,
+              "band": 256,
+              "mean": 1.9620805988557062,
+              "p95": 2.4669313430786133,
+              "pass": true
+            },
+            "ghosting": {
+              "method": "mean squared Sobel luma8 / 64, half-offset cross",
+              "band": 256,
+              "inside": 85.10008929583049,
+              "outside": 87.4695507161001,
+              "insidePixels": 1832960,
+              "outsidePixels": 2353156,
+              "ratio": 0.9729110141658304,
+              "min": 0.85,
+              "pass": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "uid": "xd2-f789/gfx_xd2_civ_cement_tile_pattern",
+      "kind": "mat",
+      "class": "wall.concrete",
+      "tiling": true,
+      "tileM": 1.2,
+      "hero": false,
+      "lite": 512,
+      "alphaMeaning": "none",
+      "maps": {
+        "albedo": {
+          "w": 1024,
+          "h": 1024,
+          "levels": 11,
+          "layers": 1,
+          "full": "assets/gfx/tex/xd2-f789/gfx_xd2_civ_cement_tile_pattern.albedo.ktx2",
+          "lite": "assets_lite/gfx/tex/xd2-f789/gfx_xd2_civ_cement_tile_pattern.albedo.ktx2"
+        },
+        "nrao": {
+          "w": 1024,
+          "h": 1024,
+          "levels": 11,
+          "layers": 1,
+          "full": "assets/gfx/tex/xd2-f789/gfx_xd2_civ_cement_tile_pattern.nrao.ktx2",
+          "lite": "assets_lite/gfx/tex/xd2-f789/gfx_xd2_civ_cement_tile_pattern.nrao.ktx2"
+        }
+      },
+      "provenance": {
+        "source": "ai:gpt-image-2.5-sunburst",
+        "ledgerTag": "bulk:gfx_xd2_civ_cement_tile_pattern",
+        "visualTextCheck": {
+          "by": "TASK X0eS authorized automatic repair; Codex source/half-offset review",
+          "at": "2026-11-08",
+          "result": "pass"
+        },
+        "seamlessRepair": {
+          "version": 3,
+          "tool": "tools/gfx/make_seamless.mjs",
+          "toolSha256": "cfff23b2aed330e5dc189e2ef352109fbcc37e18a6712e9f2ddd6098e4b95f8a",
+          "approvedSourceSha256": "476738652e705a7e97b11c14c8643cf75d4efbb423abbe1634801786625994a5",
+          "sourceSha256": "fe40e7c96b7c13ed9135fa17e8726f07b70de1b19003b4e39924d810354e990a",
+          "operations": {
+            "name": "civ_cement_tile_pattern",
+            "band": 32,
+            "method": "quilt",
+            "pattern": true,
+            "mortarWeight": 0.2,
+            "seamFeather": 1
+          },
+          "periods": [
+            {
+              "measured": 409.6557735626307,
+              "repeats": 5,
+              "snapped": 409.6,
+              "error": 244276.85286935288
+            },
+            {
+              "measured": 409.59063202047923,
+              "repeats": 5,
+              "snapped": 409.6,
+              "error": 128996.63492063493
+            }
+          ],
+          "appearance": {
+            "pixels": 3936256,
+            "band": 32,
+            "mean": 0.09578401188246755,
+            "p95": 0.6219732165336609,
+            "pass": true
+          },
+          "ghosting": {
+            "method": "mean squared Sobel luma8 / 64, half-offset cross",
+            "band": 32,
+            "inside": 31.507002959473766,
+            "outside": 34.390560979004455,
+            "insidePixels": 257792,
+            "outsidePixels": 3928324,
+            "ratio": 0.9161526320756701,
+            "min": 0.85,
+            "pass": true
+          },
+          "insideAppearance": {
+            "pixels": 258048,
+            "band": 32,
+            "reference": "nearest of original and selected source crops",
+            "sourceCrops": 2,
+            "mean": 0.08389574449952274,
+            "p95": 0.5551313130315243,
+            "reportOnly": true
+          },
+          "qualityGatesUnchanged": true,
+          "publicationSeamExclusiveMax": 0.0001278568003835704,
+          "effectiveRulesHash": "2cdcc6608a14e2efdf969684091d452f747b1126c4f03166bdc3b8f41969b443",
+          "canonicalRulesHash": "84f610271238bf570c9c6b1914073439f872d878b7f09fcbed1bfd1e1ca49a18",
+          "ruleOptions": {
+            "processing": {
+              "seamFeather": 1,
+              "seamRejectRatio": 0.0001278568003835704,
+              "patchOctaves": 0
+            },
+            "encoder": {}
+          },
+          "publication": {
+            "uid": "xd2-f789/gfx_xd2_civ_cement_tile_pattern",
+            "status": "ok",
+            "reasons": [],
+            "seam": 0,
+            "exposure": 1,
+            "albedoMinPsnr": 39.051893872842605,
+            "rgbaMinPsnr": 52.5555014013436,
+            "requiredGpuMinPsnr": 45,
+            "probeCases": 10,
+            "deterministic": true,
+            "gpuStatus": "SwiftShader functional readback; laptop real-GPU T3/T1 pending",
+            "appearance": {
+              "pixels": 3936256,
+              "band": 32,
+              "mean": 0.09578401188246755,
+              "p95": 0.6219732165336609,
+              "pass": true
+            },
+            "ghosting": {
+              "method": "mean squared Sobel luma8 / 64, half-offset cross",
+              "band": 32,
+              "inside": 31.507002959473766,
+              "outside": 34.390560979004455,
+              "insidePixels": 257792,
+              "outsidePixels": 3928324,
+              "ratio": 0.9161526320756701,
+              "min": 0.85,
+              "pass": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "uid": "xd2-f789/gfx_xd2_civ_washed_stone_beige",
+      "kind": "mat",
+      "class": "wall.stone",
+      "tiling": true,
+      "tileM": 1.5,
+      "hero": false,
+      "lite": 512,
+      "alphaMeaning": "none",
+      "maps": {
+        "albedo": {
+          "w": 1024,
+          "h": 1024,
+          "levels": 11,
+          "layers": 1,
+          "full": "assets/gfx/tex/xd2-f789/gfx_xd2_civ_washed_stone_beige.albedo.ktx2",
+          "lite": "assets_lite/gfx/tex/xd2-f789/gfx_xd2_civ_washed_stone_beige.albedo.ktx2"
+        },
+        "nrao": {
+          "w": 1024,
+          "h": 1024,
+          "levels": 11,
+          "layers": 1,
+          "full": "assets/gfx/tex/xd2-f789/gfx_xd2_civ_washed_stone_beige.nrao.ktx2",
+          "lite": "assets_lite/gfx/tex/xd2-f789/gfx_xd2_civ_washed_stone_beige.nrao.ktx2"
+        }
+      },
+      "provenance": {
+        "source": "ai:gpt-image-2.5-sunburst",
+        "ledgerTag": "bulk:gfx_xd2_civ_washed_stone_beige",
+        "visualTextCheck": {
+          "by": "TASK X0eS authorized automatic repair; Codex source/half-offset review",
+          "at": "2026-11-08",
+          "result": "pass"
+        },
+        "seamlessRepair": {
+          "version": 3,
+          "tool": "tools/gfx/make_seamless.mjs",
+          "toolSha256": "cfff23b2aed330e5dc189e2ef352109fbcc37e18a6712e9f2ddd6098e4b95f8a",
+          "approvedSourceSha256": "dad7291c9d8f67f78a50459bc2b9335211f6012fa0e9f60c15267ac82b676b6c",
+          "sourceSha256": "8c4656640db04e243bbcf1f0ca2295deb0676e56093085caebe4dc7e8bbaf236",
+          "operations": {
+            "name": "civ_washed_stone_beige",
+            "band": 256,
+            "method": "quilt",
+            "stone": true,
+            "mortarWeight": 0,
+            "seamFeather": 1,
+            "prefilter": {
+              "sigma": 2,
+              "mix": 0.468,
+              "mode": "luma"
+            }
+          },
+          "appearance": {
+            "pixels": 2359296,
+            "band": 256,
+            "mean": 1.9765488971993181,
+            "p95": 5.797928810119629,
+            "pass": true
+          },
+          "ghosting": {
+            "method": "mean squared Sobel luma8 / 64, half-offset cross",
+            "band": 256,
+            "inside": 105.41378550044494,
+            "outside": 107.55557857764951,
+            "insidePixels": 1832960,
+            "outsidePixels": 2353156,
+            "ratio": 0.9800866388751904,
+            "min": 0.85,
+            "pass": true
+          },
+          "insideAppearance": {
+            "pixels": 1835008,
+            "band": 256,
+            "reference": "nearest of original and selected source crops",
+            "sourceCrops": 2,
+            "mean": 1.9113377576155985,
+            "p95": 5.5441535891875375,
+            "reportOnly": true
+          },
+          "qualityGatesUnchanged": true,
+          "publicationSeamExclusiveMax": 0.0001278568003835704,
+          "effectiveRulesHash": "9586fc041c42aed25afe5447ca9664e0ecbe222af6f195b4a3e892845db7d5a6",
+          "canonicalRulesHash": "84f610271238bf570c9c6b1914073439f872d878b7f09fcbed1bfd1e1ca49a18",
+          "ruleOptions": {
+            "processing": {
+              "seamFeather": 1,
+              "seamRejectRatio": 0.0001278568003835704,
+              "patchOctaves": 0
+            },
+            "encoder": {
+              "etc1s": {
+                "quality": 255,
+                "compression": 5,
+                "maxEndpointClusters": 16128,
+                "maxSelectorClusters": 16128,
+                "selectorRdo": false,
+                "endpointRdo": false,
+                "alphaCompression": 4,
+                "maskCompression": 2
+              },
+              "mipFilter": 0
+            }
+          },
+          "publication": {
+            "uid": "xd2-f789/gfx_xd2_civ_washed_stone_beige",
+            "status": "ok",
+            "reasons": [],
+            "seam": 0.00010633937063966792,
+            "exposure": 1,
+            "albedoMinPsnr": 32.0010050762355,
+            "rgbaMinPsnr": 51.12902644887352,
+            "requiredGpuMinPsnr": 45,
+            "probeCases": 10,
+            "deterministic": true,
+            "gpuStatus": "SwiftShader functional readback; laptop real-GPU T3/T1 pending",
+            "appearance": {
+              "pixels": 2359296,
+              "band": 256,
+              "mean": 1.9765488971993181,
+              "p95": 5.797928810119629,
+              "pass": true
+            },
+            "ghosting": {
+              "method": "mean squared Sobel luma8 / 64, half-offset cross",
+              "band": 256,
+              "inside": 105.41378550044494,
+              "outside": 107.55557857764951,
+              "insidePixels": 1832960,
+              "outsidePixels": 2353156,
+              "ratio": 0.9800866388751904,
+              "min": 0.85,
+              "pass": true
+            }
+          }
+        }
+      }
+    }
+  ],
+  "files": [
+    {
+      "path": "assets/gfx/tex/xd2-f789/gfx_xd2_civ_brick_red_paver_yard.albedo.ktx2",
+      "bytes": 266867,
+      "sha256": "ef07b9e273f61816e075e5476dca58763af16b742b1959167854208bc51bca73"
+    },
+    {
+      "path": "assets/gfx/tex/xd2-f789/gfx_xd2_civ_brick_red_paver_yard.nrao.ktx2",
+      "bytes": 1049922,
+      "sha256": "65861f7279e95fb72f87154fce8cc0d1ad304f259253436b402dc2038dcb33af"
+    },
+    {
+      "path": "assets_lite/gfx/tex/xd2-f789/gfx_xd2_civ_brick_red_paver_yard.albedo.ktx2",
+      "bytes": 98163,
+      "sha256": "3437d7cdad71ff7c9d7e4d163ed40871520a254f73c1b7c489c691225954a800"
+    },
+    {
+      "path": "assets_lite/gfx/tex/xd2-f789/gfx_xd2_civ_brick_red_paver_yard.nrao.ktx2",
+      "bytes": 248476,
+      "sha256": "c8beecb64f0dfb50d08919bcd4876ea7f287aa191cab9b6c9956f9d715478ca1"
+    },
+    {
+      "path": "assets/gfx/tex/xd2-f789/gfx_xd2_civ_cement_tile_pattern.albedo.ktx2",
+      "bytes": 227487,
+      "sha256": "30bcf44e37161bb7d50955fa43116361959eb155f6c8992a13eb3f034a3422e5"
+    },
+    {
+      "path": "assets/gfx/tex/xd2-f789/gfx_xd2_civ_cement_tile_pattern.nrao.ktx2",
+      "bytes": 788934,
+      "sha256": "17310b07a9cfc02da897bc99208bfd9e2a19d9cce4ec7156bb37ff42d12a70ec"
+    },
+    {
+      "path": "assets_lite/gfx/tex/xd2-f789/gfx_xd2_civ_cement_tile_pattern.albedo.ktx2",
+      "bytes": 85624,
+      "sha256": "9e13de8712673aa84a77379c8a4bdcc95208c1782827b016c7bfe37a5b46acfc"
+    },
+    {
+      "path": "assets_lite/gfx/tex/xd2-f789/gfx_xd2_civ_cement_tile_pattern.nrao.ktx2",
+      "bytes": 167290,
+      "sha256": "b1678c2273c3ceea619eb1f18378aa70d57b7b7e5585c71f385263cc6fa9201b"
+    },
+    {
+      "path": "assets/gfx/tex/xd2-f789/gfx_xd2_civ_washed_stone_beige.albedo.ktx2",
+      "bytes": 264038,
+      "sha256": "e82d1828d8dbb1f97f76aa2f20c2c782833e4d7338575d630b4c180bcb7547ee"
+    },
+    {
+      "path": "assets/gfx/tex/xd2-f789/gfx_xd2_civ_washed_stone_beige.nrao.ktx2",
+      "bytes": 1064843,
+      "sha256": "7986c90394165f96fc64339d6f88496ce9af5e8ca220c717af4c936e1c53ba23"
+    },
+    {
+      "path": "assets_lite/gfx/tex/xd2-f789/gfx_xd2_civ_washed_stone_beige.albedo.ktx2",
+      "bytes": 96677,
+      "sha256": "47f205c26581fdf5a450f6abf650dfd7faa63f723c8c3cc8c82aaae9768ad73e"
+    },
+    {
+      "path": "assets_lite/gfx/tex/xd2-f789/gfx_xd2_civ_washed_stone_beige.nrao.ktx2",
+      "bytes": 254523,
+      "sha256": "578d19f2ba50fa7ab81d47da7edd313aac2da00f4f28c72f680797d6f5623938"
+    }
+  ]
+}

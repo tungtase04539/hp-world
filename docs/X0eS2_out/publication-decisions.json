@@ -1,0 +1,159 @@
+{
+  "seamExclusiveMax": 0.0001278568003835704,
+  "exposureMax": 2,
+  "albedoMinDb": 32,
+  "rgbaMinDb": 45,
+  "deltaEMeanMax": 2,
+  "deltaEP95Max": 6,
+  "ghostingMin": 0.85,
+  "drainMaxPx": 2,
+  "decisions": [
+    {
+      "uid": "xd2-f789/gfx_xd2_civ_brick_red_paver_yard",
+      "status": "ok",
+      "reasons": [],
+      "seam": 0,
+      "exposure": 1.9977273179215054,
+      "albedoMinPsnr": 33.770248900835796,
+      "rgbaMinPsnr": 52.238069176531084,
+      "requiredGpuMinPsnr": 45,
+      "probeCases": 10,
+      "deterministic": true,
+      "gpuStatus": "SwiftShader functional readback; laptop real-GPU T3/T1 pending",
+      "appearance": {
+        "pixels": 2359296,
+        "band": 256,
+        "mean": 1.9620805988557062,
+        "p95": 2.4669313430786133,
+        "pass": true
+      },
+      "ghosting": {
+        "method": "mean squared Sobel luma8 / 64, half-offset cross",
+        "band": 256,
+        "inside": 85.10008929583049,
+        "outside": 87.4695507161001,
+        "insidePixels": 1832960,
+        "outsidePixels": 2353156,
+        "ratio": 0.9729110141658304,
+        "min": 0.85,
+        "pass": true
+      }
+    },
+    {
+      "uid": "xd2-f789/gfx_xd2_civ_cement_tile_pattern",
+      "status": "ok",
+      "reasons": [],
+      "seam": 0,
+      "exposure": 1,
+      "albedoMinPsnr": 39.051893872842605,
+      "rgbaMinPsnr": 52.5555014013436,
+      "requiredGpuMinPsnr": 45,
+      "probeCases": 10,
+      "deterministic": true,
+      "gpuStatus": "SwiftShader functional readback; laptop real-GPU T3/T1 pending",
+      "appearance": {
+        "pixels": 3936256,
+        "band": 32,
+        "mean": 0.09578401188246755,
+        "p95": 0.6219732165336609,
+        "pass": true
+      },
+      "ghosting": {
+        "method": "mean squared Sobel luma8 / 64, half-offset cross",
+        "band": 32,
+        "inside": 31.507002959473766,
+        "outside": 34.390560979004455,
+        "insidePixels": 257792,
+        "outsidePixels": 3928324,
+        "ratio": 0.9161526320756701,
+        "min": 0.85,
+        "pass": true
+      }
+    },
+    {
+      "uid": "xd2-f789/gfx_xd2_civ_washed_stone_beige",
+      "status": "ok",
+      "reasons": [],
+      "seam": 0.00010633937063966792,
+      "exposure": 1,
+      "albedoMinPsnr": 32.0010050762355,
+      "rgbaMinPsnr": 51.12902644887352,
+      "requiredGpuMinPsnr": 45,
+      "probeCases": 10,
+      "deterministic": true,
+      "gpuStatus": "SwiftShader functional readback; laptop real-GPU T3/T1 pending",
+      "appearance": {
+        "pixels": 2359296,
+        "band": 256,
+        "mean": 1.9765488971993181,
+        "p95": 5.797928810119629,
+        "pass": true
+      },
+      "ghosting": {
+        "method": "mean squared Sobel luma8 / 64, half-offset cross",
+        "band": 256,
+        "inside": 105.41378550044494,
+        "outside": 107.55557857764951,
+        "insidePixels": 1832960,
+        "outsidePixels": 2353156,
+        "ratio": 0.9800866388751904,
+        "min": 0.85,
+        "pass": true
+      }
+    },
+    {
+      "uid": "xd2-f789/gfx_xd2_mkt_concrete_floor_stained",
+      "status": "rejected",
+      "reasons": [
+        "owner_source_deltaE"
+      ],
+      "seam": 0,
+      "exposure": 1,
+      "albedoMinPsnr": 36.424514510331534,
+      "rgbaMinPsnr": 52.846475694261045,
+      "requiredGpuMinPsnr": 45,
+      "probeCases": 10,
+      "deterministic": true,
+      "gpuStatus": "SwiftShader functional readback; laptop real-GPU T3/T1 pending",
+      "appearance": {
+        "pixels": 2359296,
+        "band": 256,
+        "mean": 1.695739076255896,
+        "p95": 12.970273971557617,
+        "pass": false
+      },
+      "ghosting": {
+        "method": "mean squared Sobel luma8 / 64, half-offset cross",
+        "band": 256,
+        "inside": 63.08614120535467,
+        "outside": 72.86003887939854,
+        "insidePixels": 1832960,
+        "outsidePixels": 2353156,
+        "ratio": 0.8658537955185269,
+        "min": 0.85,
+        "pass": true
+      },
+      "straightness": {
+        "center": 1379.5,
+        "width": 76,
+        "search": 48,
+        "radius": 32,
+        "frame": "half-offset",
+        "method": "paired signed rail gradients, periodic vertical box",
+        "minStrength": 48.82407076923067,
+        "detected": true,
+        "maxDeviation": 0.5,
+        "max": 2,
+        "pass": true
+      }
+    }
+  ],
+  "passing": 3,
+  "releaseAllowed": false,
+  "laptopPending": [
+    "storage on noibo pin",
+    "ASSETS_SHA repin",
+    "check_assets",
+    "real-GPU T3 + T1 under gpulock; KTX2 GET > 0; 0 pageerror"
+  ]
+}

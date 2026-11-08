@@ -493,13 +493,13 @@
     },
     {
       "path": "assets_lite/gfx/tex/xd2-f789/gfx_xd2_civ_cement_tile_pattern.albedo.ktx2",
-      "bytes": 85401,
-      "sha256": "a9b04c90cdda772276935d027071a8a8a923b979e0544d88e83e994c0c394448"
+      "bytes": 85624,
+      "sha256": "9e13de8712673aa84a77379c8a4bdcc95208c1782827b016c7bfe37a5b46acfc"
     },
     {
       "path": "assets_lite/gfx/tex/xd2-f789/gfx_xd2_civ_cement_tile_pattern.nrao.ktx2",
-      "bytes": 167341,
-      "sha256": "206ecfa0b34ad01753211b3d983517f84b5b1c5043f5414eb2524ec02a2fbc00"
+      "bytes": 167290,
+      "sha256": "b1678c2273c3ceea619eb1f18378aa70d57b7b7e5585c71f385263cc6fa9201b"
     },
     {
       "path": "assets_lite/gfx/tex/xd2-f789/gfx_xd2_civ_concrete_boardformed.albedo.ktx2",
@@ -523,23 +523,13 @@
     },
     {
       "path": "assets_lite/gfx/tex/xd2-f789/gfx_xd2_civ_washed_stone_beige.albedo.ktx2",
-      "bytes": 96734,
-      "sha256": "b5f420a89efd52f356a90f8f95a7d26ff69a2bba944fa0f93180a03e83f6f6ea"
+      "bytes": 96677,
+      "sha256": "47f205c26581fdf5a450f6abf650dfd7faa63f723c8c3cc8c82aaae9768ad73e"
     },
     {
       "path": "assets_lite/gfx/tex/xd2-f789/gfx_xd2_civ_washed_stone_beige.nrao.ktx2",
-      "bytes": 256364,
-      "sha256": "03dccf9dc13010d8998be56b8be4a625f6847bdcff841a214679779d1f5ec1b6"
-    },
-    {
-      "path": "assets_lite/gfx/tex/xd2-f789/gfx_xd2_mkt_concrete_floor_stained.albedo.ktx2",
-      "bytes": 90924,
-      "sha256": "5cbc475106e96f05a6908e27c4f68b55962672d0feabb39b1501909445397564"
-    },
-    {
-      "path": "assets_lite/gfx/tex/xd2-f789/gfx_xd2_mkt_concrete_floor_stained.nrao.ktx2",
-      "bytes": 173199,
-      "sha256": "e486e1921652cbbbe5b2b0307f6707856784d44ae915065522536936662dedc4"
+      "bytes": 254523,
+      "sha256": "578d19f2ba50fa7ab81d47da7edd313aac2da00f4f28c72f680797d6f5623938"
     },
     {
       "path": "assets_lite/gfx/tex/xd2-f789/gfx_xd2_mkt_decal_shutter_grime.albedo.ktx2",
@@ -1708,13 +1698,13 @@
     },
     {
       "path": "assets/gfx/tex/xd2-f789/gfx_xd2_civ_cement_tile_pattern.albedo.ktx2",
-      "bytes": 226715,
-      "sha256": "59cba2b9bef6c9c52aed3837404d81dbcb18ed1337f84ff2ee97ec2bb2b96071"
+      "bytes": 227487,
+      "sha256": "30bcf44e37161bb7d50955fa43116361959eb155f6c8992a13eb3f034a3422e5"
     },
     {
       "path": "assets/gfx/tex/xd2-f789/gfx_xd2_civ_cement_tile_pattern.nrao.ktx2",
-      "bytes": 788299,
-      "sha256": "458989af9854ba66bf34aaa120196a55c1ac6c4418acf63dbb5ea2a75745bea4"
+      "bytes": 788934,
+      "sha256": "17310b07a9cfc02da897bc99208bfd9e2a19d9cce4ec7156bb37ff42d12a70ec"
     },
     {
       "path": "assets/gfx/tex/xd2-f789/gfx_xd2_civ_concrete_boardformed.albedo.ktx2",
@@ -1738,23 +1728,13 @@
     },
     {
       "path": "assets/gfx/tex/xd2-f789/gfx_xd2_civ_washed_stone_beige.albedo.ktx2",
-      "bytes": 262471,
-      "sha256": "82bfce9b860f068a936c6bcb3696268c78080b36ad60eebb0784d79ff10f894e"
+      "bytes": 264038,
+      "sha256": "e82d1828d8dbb1f97f76aa2f20c2c782833e4d7338575d630b4c180bcb7547ee"
     },
     {
       "path": "assets/gfx/tex/xd2-f789/gfx_xd2_civ_washed_stone_beige.nrao.ktx2",
-      "bytes": 1064901,
-      "sha256": "1c6e48b1681d846f60f667ffbbaac0d7bcd51d534d7910c159aeb4b91b324f49"
-    },
-    {
-      "path": "assets/gfx/tex/xd2-f789/gfx_xd2_mkt_concrete_floor_stained.albedo.ktx2",
-      "bytes": 236530,
-      "sha256": "568b3bf7b1cca778fe4a59bf97761c4304e2da3281cbac06112da4247625826e"
-    },
-    {
-      "path": "assets/gfx/tex/xd2-f789/gfx_xd2_mkt_concrete_floor_stained.nrao.ktx2",
-      "bytes": 779115,
-      "sha256": "8a2d537be9a54c08190bbfbcf037974e8c5ca5cc4e6b2fceb8a8b21d97630cdc"
+      "bytes": 1064843,
+      "sha256": "7986c90394165f96fc64339d6f88496ce9af5e8ca220c717af4c936e1c53ba23"
     },
     {
       "path": "assets/gfx/tex/xd2-f789/gfx_xd2_mkt_decal_shutter_grime.albedo.ktx2",
@@ -4734,7 +4714,7 @@
           "result": "pass"
         },
         "seamlessRepair": {
-          "version": 2,
+          "version": 3,
           "tool": "tools/gfx/make_seamless.mjs",
           "toolSha256": "cfff23b2aed330e5dc189e2ef352109fbcc37e18a6712e9f2ddd6098e4b95f8a",
           "approvedSourceSha256": "4ab43caca8dbdd649dfdf44c79fa8b6852af34d9ef0029307c598a8f331f3b03",
@@ -4753,15 +4733,6 @@
             "p95": 2.4669313430786133,
             "pass": true
           },
-          "insideAppearance": {
-            "pixels": 1835008,
-            "band": 256,
-            "reference": "nearest of original and selected source crops",
-            "sourceCrops": 2,
-            "mean": 1.9518055090373756,
-            "p95": 2.4647913566428277,
-            "reportOnly": true
-          },
           "ghosting": {
             "method": "mean squared Sobel luma8 / 64, half-offset cross",
             "band": 256,
@@ -4773,30 +4744,17 @@
             "min": 0.85,
             "pass": true
           },
+          "insideAppearance": {
+            "pixels": 1835008,
+            "band": 256,
+            "reference": "nearest of original and selected source crops",
+            "sourceCrops": 2,
+            "mean": 1.9518055090373756,
+            "p95": 2.4647913566428277,
+            "reportOnly": true
+          },
           "qualityGatesUnchanged": true,
           "publicationSeamExclusiveMax": 0.0001278568003835704,
-          "before": {
-            "ghosting": {
-              "method": "mean squared Sobel luma8 / 64, half-offset cross",
-              "band": 256,
-              "inside": 55.1336910192569,
-              "outside": 87.33636543457672,
-              "insidePixels": 1832960,
-              "outsidePixels": 2353156,
-              "ratio": 0.6312798883365177,
-              "min": 0.85,
-              "pass": false
-            },
-            "insideAppearance": {
-              "pixels": 1835008,
-              "band": 256,
-              "reference": "nearest of original and selected source crops",
-              "sourceCrops": 4,
-              "mean": 2.4958954350897207,
-              "p95": 5.778303380796635,
-              "reportOnly": true
-            }
-          },
           "effectiveRulesHash": "2cdcc6608a14e2efdf969684091d452f747b1126c4f03166bdc3b8f41969b443",
           "canonicalRulesHash": "84f610271238bf570c9c6b1914073439f872d878b7f09fcbed1bfd1e1ca49a18",
           "ruleOptions": {
@@ -4808,16 +4766,35 @@
             "encoder": {}
           },
           "publication": {
-            "status": "box-ok",
+            "uid": "xd2-f789/gfx_xd2_civ_brick_red_paver_yard",
+            "status": "ok",
+            "reasons": [],
             "seam": 0,
             "exposure": 1.9977273179215054,
             "albedoMinPsnr": 33.770248900835796,
-            "deterministic": true,
-            "gpuStatus": "laptop GPU check pending",
-            "rgbaMinPsnr": null,
+            "rgbaMinPsnr": 52.238069176531084,
             "requiredGpuMinPsnr": 45,
-            "probeCases": 0,
-            "reasons": []
+            "probeCases": 10,
+            "deterministic": true,
+            "gpuStatus": "SwiftShader functional readback; laptop real-GPU T3/T1 pending",
+            "appearance": {
+              "pixels": 2359296,
+              "band": 256,
+              "mean": 1.9620805988557062,
+              "p95": 2.4669313430786133,
+              "pass": true
+            },
+            "ghosting": {
+              "method": "mean squared Sobel luma8 / 64, half-offset cross",
+              "band": 256,
+              "inside": 85.10008929583049,
+              "outside": 87.4695507161001,
+              "insidePixels": 1832960,
+              "outsidePixels": 2353156,
+              "ratio": 0.9729110141658304,
+              "min": 0.85,
+              "pass": true
+            }
           }
         }
       }
@@ -4858,17 +4835,33 @@
           "result": "pass"
         },
         "seamlessRepair": {
-          "version": 2,
+          "version": 3,
           "tool": "tools/gfx/make_seamless.mjs",
           "toolSha256": "cfff23b2aed330e5dc189e2ef352109fbcc37e18a6712e9f2ddd6098e4b95f8a",
           "approvedSourceSha256": "476738652e705a7e97b11c14c8643cf75d4efbb423abbe1634801786625994a5",
-          "sourceSha256": "11a63e3520e1e664871b141e30da9054cc7c5febcfac770c8e165bfee4dc2802",
+          "sourceSha256": "fe40e7c96b7c13ed9135fa17e8726f07b70de1b19003b4e39924d810354e990a",
           "operations": {
             "name": "civ_cement_tile_pattern",
             "band": 32,
-            "method": "retain",
-            "seamFeather": 32
+            "method": "quilt",
+            "pattern": true,
+            "mortarWeight": 0.2,
+            "seamFeather": 1
           },
+          "periods": [
+            {
+              "measured": 409.6557735626307,
+              "repeats": 5,
+              "snapped": 409.6,
+              "error": 244276.85286935288
+            },
+            {
+              "measured": 409.59063202047923,
+              "repeats": 5,
+              "snapped": 409.6,
+              "error": 128996.63492063493
+            }
+          ],
           "appearance": {
             "pixels": 3936256,
             "band": 32,
@@ -4876,53 +4869,50 @@
             "p95": 0.6219732165336609,
             "pass": true
           },
+          "ghosting": {
+            "method": "mean squared Sobel luma8 / 64, half-offset cross",
+            "band": 32,
+            "inside": 31.507002959473766,
+            "outside": 34.390560979004455,
+            "insidePixels": 257792,
+            "outsidePixels": 3928324,
+            "ratio": 0.9161526320756701,
+            "min": 0.85,
+            "pass": true
+          },
           "insideAppearance": {
             "pixels": 258048,
             "band": 32,
             "reference": "nearest of original and selected source crops",
-            "sourceCrops": 4,
-            "mean": 1.166938443514268,
-            "p95": 4.635046019497798,
+            "sourceCrops": 2,
+            "mean": 0.08389574449952274,
+            "p95": 0.5551313130315243,
             "reportOnly": true
-          },
-          "ghosting": {
-            "method": "mean squared Sobel luma8 / 64, half-offset cross",
-            "band": 32,
-            "inside": 18.61443728008451,
-            "outside": 34.390621235818685,
-            "insidePixels": 257792,
-            "outsidePixels": 3928324,
-            "ratio": 0.541264932448999,
-            "min": 0.85,
-            "pass": false
           },
           "qualityGatesUnchanged": true,
           "publicationSeamExclusiveMax": 0.0001278568003835704,
-          "retainedX0eS": {
-            "version": 1,
-            "tool": "tools/gfx/make_seamless.mjs",
-            "toolSha256": "11ebee108dc533e5d8644d6f4ba873f2522f92fdcd7acdd1784f4dd50ba2dc0f",
-            "approvedSourceSha256": "476738652e705a7e97b11c14c8643cf75d4efbb423abbe1634801786625994a5",
-            "sourceSha256": "11a63e3520e1e664871b141e30da9054cc7c5febcfac770c8e165bfee4dc2802",
-            "operations": {
-              "short": "civ_cement_tile_pattern",
-              "band": 32,
-              "pattern": true
+          "effectiveRulesHash": "2cdcc6608a14e2efdf969684091d452f747b1126c4f03166bdc3b8f41969b443",
+          "canonicalRulesHash": "84f610271238bf570c9c6b1914073439f872d878b7f09fcbed1bfd1e1ca49a18",
+          "ruleOptions": {
+            "processing": {
+              "seamFeather": 1,
+              "seamRejectRatio": 0.0001278568003835704,
+              "patchOctaves": 0
             },
-            "periods": [
-              {
-                "measured": 409.6557735626307,
-                "repeats": 5,
-                "snapped": 409.6,
-                "error": 244276.85286935288
-              },
-              {
-                "measured": 409.59063202047923,
-                "repeats": 5,
-                "snapped": 409.6,
-                "error": 128996.63492063493
-              }
-            ],
+            "encoder": {}
+          },
+          "publication": {
+            "uid": "xd2-f789/gfx_xd2_civ_cement_tile_pattern",
+            "status": "ok",
+            "reasons": [],
+            "seam": 0,
+            "exposure": 1,
+            "albedoMinPsnr": 39.051893872842605,
+            "rgbaMinPsnr": 52.5555014013436,
+            "requiredGpuMinPsnr": 45,
+            "probeCases": 10,
+            "deterministic": true,
+            "gpuStatus": "SwiftShader functional readback; laptop real-GPU T3/T1 pending",
             "appearance": {
               "pixels": 3936256,
               "band": 32,
@@ -4930,73 +4920,17 @@
               "p95": 0.6219732165336609,
               "pass": true
             },
-            "qualityGatesUnchanged": true,
-            "publicationSeamExclusiveMax": 0.0001278568003835704,
-            "effectiveRulesHash": "e5f718ec5094324a8ce69ad0b509d9f6cddf89d918f7e015f7e098290e547f17",
-            "canonicalRulesHash": "84f610271238bf570c9c6b1914073439f872d878b7f09fcbed1bfd1e1ca49a18",
-            "ruleOptions": {
-              "processing": {
-                "seamFeather": 32,
-                "seamRejectRatio": 0.0001278568003835704,
-                "patchOctaves": 0
-              },
-              "encoder": {}
-            },
-            "publication": {
-              "status": "ok",
-              "seam": 0,
-              "exposure": 1,
-              "albedoMinPsnr": 38.97871879037456,
-              "rgbaMinPsnr": 52.57246775738149,
-              "deterministic": true,
-              "probeCases": 10
-            }
-          },
-          "before": {
             "ghosting": {
               "method": "mean squared Sobel luma8 / 64, half-offset cross",
               "band": 32,
-              "inside": 18.61443728008451,
-              "outside": 34.390621235818685,
+              "inside": 31.507002959473766,
+              "outside": 34.390560979004455,
               "insidePixels": 257792,
               "outsidePixels": 3928324,
-              "ratio": 0.541264932448999,
+              "ratio": 0.9161526320756701,
               "min": 0.85,
-              "pass": false
-            },
-            "insideAppearance": {
-              "pixels": 258048,
-              "band": 32,
-              "reference": "nearest of original and selected source crops",
-              "sourceCrops": 4,
-              "mean": 1.166938443514268,
-              "p95": 4.635046019497798,
-              "reportOnly": true
+              "pass": true
             }
-          },
-          "effectiveRulesHash": "e5f718ec5094324a8ce69ad0b509d9f6cddf89d918f7e015f7e098290e547f17",
-          "canonicalRulesHash": "84f610271238bf570c9c6b1914073439f872d878b7f09fcbed1bfd1e1ca49a18",
-          "ruleOptions": {
-            "processing": {
-              "seamFeather": 32,
-              "seamRejectRatio": 0.0001278568003835704,
-              "patchOctaves": 0
-            },
-            "encoder": {}
-          },
-          "publication": {
-            "status": "box-rejected",
-            "seam": 0,
-            "exposure": 1,
-            "albedoMinPsnr": 38.97871879037456,
-            "deterministic": true,
-            "gpuStatus": "laptop GPU check pending",
-            "rgbaMinPsnr": null,
-            "requiredGpuMinPsnr": 45,
-            "probeCases": 0,
-            "reasons": [
-              "ghosting"
-            ]
           }
         }
       }
@@ -5132,129 +5066,58 @@
           "result": "pass"
         },
         "seamlessRepair": {
-          "version": 2,
+          "version": 3,
           "tool": "tools/gfx/make_seamless.mjs",
           "toolSha256": "cfff23b2aed330e5dc189e2ef352109fbcc37e18a6712e9f2ddd6098e4b95f8a",
           "approvedSourceSha256": "dad7291c9d8f67f78a50459bc2b9335211f6012fa0e9f60c15267ac82b676b6c",
-          "sourceSha256": "a5eb9f99451dcf5ab682ebd9d6e5cd73030734f1fb6ec16099f3d911328feefe",
+          "sourceSha256": "8c4656640db04e243bbcf1f0ca2295deb0676e56093085caebe4dc7e8bbaf236",
           "operations": {
             "name": "civ_washed_stone_beige",
             "band": 256,
-            "method": "retain",
+            "method": "quilt",
             "stone": true,
-            "seamFeather": 128
+            "mortarWeight": 0,
+            "seamFeather": 1,
+            "prefilter": {
+              "sigma": 2,
+              "mix": 0.468,
+              "mode": "luma"
+            }
           },
           "appearance": {
             "pixels": 2359296,
             "band": 256,
-            "mean": 1.9338734131408981,
-            "p95": 5.587348461151123,
+            "mean": 1.9765488971993181,
+            "p95": 5.797928810119629,
+            "pass": true
+          },
+          "ghosting": {
+            "method": "mean squared Sobel luma8 / 64, half-offset cross",
+            "band": 256,
+            "inside": 105.41378550044494,
+            "outside": 107.55557857764951,
+            "insidePixels": 1832960,
+            "outsidePixels": 2353156,
+            "ratio": 0.9800866388751904,
+            "min": 0.85,
             "pass": true
           },
           "insideAppearance": {
             "pixels": 1835008,
             "band": 256,
             "reference": "nearest of original and selected source crops",
-            "sourceCrops": 4,
-            "mean": 3.308197676445427,
-            "p95": 8.795848468882115,
+            "sourceCrops": 2,
+            "mean": 1.9113377576155985,
+            "p95": 5.5441535891875375,
             "reportOnly": true
-          },
-          "ghosting": {
-            "method": "mean squared Sobel luma8 / 64, half-offset cross",
-            "band": 256,
-            "inside": 76.16504521114535,
-            "outside": 113.23195403777954,
-            "insidePixels": 1832960,
-            "outsidePixels": 2353156,
-            "ratio": 0.6726462142102846,
-            "min": 0.85,
-            "pass": false
           },
           "qualityGatesUnchanged": true,
           "publicationSeamExclusiveMax": 0.0001278568003835704,
-          "retainedX0eS": {
-            "version": 1,
-            "tool": "tools/gfx/make_seamless.mjs",
-            "toolSha256": "11ebee108dc533e5d8644d6f4ba873f2522f92fdcd7acdd1784f4dd50ba2dc0f",
-            "approvedSourceSha256": "dad7291c9d8f67f78a50459bc2b9335211f6012fa0e9f60c15267ac82b676b6c",
-            "sourceSha256": "a5eb9f99451dcf5ab682ebd9d6e5cd73030734f1fb6ec16099f3d911328feefe",
-            "operations": {
-              "short": "civ_washed_stone_beige",
-              "band": 256,
-              "prefilter": {
-                "sigma": 1.4,
-                "mix": 0.55,
-                "mode": "luma"
-              },
-              "stone": true
-            },
-            "appearance": {
-              "pixels": 2359296,
-              "band": 256,
-              "mean": 1.9338734131408981,
-              "p95": 5.587348461151123,
-              "pass": true
-            },
-            "qualityGatesUnchanged": true,
-            "publicationSeamExclusiveMax": 0.0001278568003835704,
-            "effectiveRulesHash": "0e97b540ed69269c1395db4c5594a709c9bc3020894f29c47310f8439bdd0642",
-            "canonicalRulesHash": "84f610271238bf570c9c6b1914073439f872d878b7f09fcbed1bfd1e1ca49a18",
-            "ruleOptions": {
-              "processing": {
-                "seamRejectRatio": 0.0001278568003835704,
-                "patchOctaves": 0
-              },
-              "encoder": {
-                "etc1s": {
-                  "quality": 255,
-                  "compression": 5,
-                  "maxEndpointClusters": 16128,
-                  "maxSelectorClusters": 16128,
-                  "selectorRdo": false,
-                  "endpointRdo": false,
-                  "alphaCompression": 4,
-                  "maskCompression": 2
-                },
-                "mipFilter": 0
-              }
-            },
-            "publication": {
-              "status": "ok",
-              "seam": 0.00007282260413632391,
-              "exposure": 1,
-              "albedoMinPsnr": 32.01764645081164,
-              "rgbaMinPsnr": 51.19857207294344,
-              "deterministic": true,
-              "probeCases": 10
-            }
-          },
-          "before": {
-            "ghosting": {
-              "method": "mean squared Sobel luma8 / 64, half-offset cross",
-              "band": 256,
-              "inside": 76.16504521114535,
-              "outside": 113.23195403777954,
-              "insidePixels": 1832960,
-              "outsidePixels": 2353156,
-              "ratio": 0.6726462142102846,
-              "min": 0.85,
-              "pass": false
-            },
-            "insideAppearance": {
-              "pixels": 1835008,
-              "band": 256,
-              "reference": "nearest of original and selected source crops",
-              "sourceCrops": 4,
-              "mean": 3.308197676445427,
-              "p95": 8.795848468882115,
-              "reportOnly": true
-            }
-          },
-          "effectiveRulesHash": "0e97b540ed69269c1395db4c5594a709c9bc3020894f29c47310f8439bdd0642",
+          "effectiveRulesHash": "9586fc041c42aed25afe5447ca9664e0ecbe222af6f195b4a3e892845db7d5a6",
           "canonicalRulesHash": "84f610271238bf570c9c6b1914073439f872d878b7f09fcbed1bfd1e1ca49a18",
           "ruleOptions": {
             "processing": {
+              "seamFeather": 1,
               "seamRejectRatio": 0.0001278568003835704,
               "patchOctaves": 0
             },
@@ -5273,174 +5136,35 @@
             }
           },
           "publication": {
-            "status": "box-rejected",
-            "seam": 0.00007282260413632391,
+            "uid": "xd2-f789/gfx_xd2_civ_washed_stone_beige",
+            "status": "ok",
+            "reasons": [],
+            "seam": 0.00010633937063966792,
             "exposure": 1,
-            "albedoMinPsnr": 32.01764645081164,
-            "deterministic": true,
-            "gpuStatus": "laptop GPU check pending",
-            "rgbaMinPsnr": null,
+            "albedoMinPsnr": 32.0010050762355,
+            "rgbaMinPsnr": 51.12902644887352,
             "requiredGpuMinPsnr": 45,
-            "probeCases": 0,
-            "reasons": [
-              "ghosting"
-            ]
-          }
-        }
-      }
-    },
-    {
-      "uid": "xd2-f789/gfx_xd2_mkt_concrete_floor_stained",
-      "kind": "mat",
-      "class": "ground.concrete",
-      "tiling": true,
-      "tileM": 3,
-      "hero": false,
-      "lite": 512,
-      "alphaMeaning": "none",
-      "maps": {
-        "albedo": {
-          "w": 1024,
-          "h": 1024,
-          "levels": 11,
-          "layers": 1,
-          "full": "assets/gfx/tex/xd2-f789/gfx_xd2_mkt_concrete_floor_stained.albedo.ktx2",
-          "lite": "assets_lite/gfx/tex/xd2-f789/gfx_xd2_mkt_concrete_floor_stained.albedo.ktx2"
-        },
-        "nrao": {
-          "w": 1024,
-          "h": 1024,
-          "levels": 11,
-          "layers": 1,
-          "full": "assets/gfx/tex/xd2-f789/gfx_xd2_mkt_concrete_floor_stained.nrao.ktx2",
-          "lite": "assets_lite/gfx/tex/xd2-f789/gfx_xd2_mkt_concrete_floor_stained.nrao.ktx2"
-        }
-      },
-      "provenance": {
-        "source": "ai:gpt-image-2.5-sunburst",
-        "ledgerTag": "bulk:gfx_xd2_mkt_concrete_floor_stained",
-        "visualTextCheck": {
-          "by": "TASK X0eS authorized automatic repair; Codex source/half-offset review",
-          "at": "2026-11-08",
-          "result": "pass"
-        },
-        "seamlessRepair": {
-          "version": 2,
-          "tool": "tools/gfx/make_seamless.mjs",
-          "toolSha256": "cfff23b2aed330e5dc189e2ef352109fbcc37e18a6712e9f2ddd6098e4b95f8a",
-          "approvedSourceSha256": "b580a5b74cbb7186644dd289daa84ea8a9c9160be8397bd277cd2bfeefdc2680",
-          "sourceSha256": "3329a8bfd0f71271fdc0b698a09f03721d8e5bb7d844c6a251e571d62a138a84",
-          "operations": {
-            "name": "mkt_concrete_floor_stained",
-            "band": 256,
-            "method": "rigid-drain",
-            "sourceX": 1333,
-            "stripWidth": 120,
-            "offsetX": -1037,
-            "center": 1379.5,
-            "drainWidth": 76,
-            "seamFeather": 1
-          },
-          "appearance": {
-            "pixels": 2359296,
-            "band": 256,
-            "mean": 1.695739076255896,
-            "p95": 12.970273971557617,
-            "pass": false
-          },
-          "insideAppearance": {
-            "pixels": 1835008,
-            "band": 256,
-            "reference": "nearest of original and selected source crops",
-            "sourceCrops": 2,
-            "mean": 0,
-            "p95": 0,
-            "reportOnly": true
-          },
-          "ghosting": {
-            "method": "mean squared Sobel luma8 / 64, half-offset cross",
-            "band": 256,
-            "inside": 63.08614120535467,
-            "outside": 72.86003887939854,
-            "insidePixels": 1832960,
-            "outsidePixels": 2353156,
-            "ratio": 0.8658537955185269,
-            "min": 0.85,
-            "pass": true
-          },
-          "straightness": {
-            "center": 1379.5,
-            "width": 76,
-            "search": 48,
-            "radius": 32,
-            "frame": "half-offset",
-            "method": "paired signed rail gradients, periodic vertical box",
-            "minStrength": 48.82407076923067,
-            "detected": true,
-            "maxDeviation": 0.5,
-            "max": 2,
-            "pass": true
-          },
-          "qualityGatesUnchanged": true,
-          "publicationSeamExclusiveMax": 0.0001278568003835704,
-          "before": {
+            "probeCases": 10,
+            "deterministic": true,
+            "gpuStatus": "SwiftShader functional readback; laptop real-GPU T3/T1 pending",
+            "appearance": {
+              "pixels": 2359296,
+              "band": 256,
+              "mean": 1.9765488971993181,
+              "p95": 5.797928810119629,
+              "pass": true
+            },
             "ghosting": {
               "method": "mean squared Sobel luma8 / 64, half-offset cross",
               "band": 256,
-              "inside": 36.13767591534386,
-              "outside": 69.69799124284108,
+              "inside": 105.41378550044494,
+              "outside": 107.55557857764951,
               "insidePixels": 1832960,
               "outsidePixels": 2353156,
-              "ratio": 0.518489489739142,
+              "ratio": 0.9800866388751904,
               "min": 0.85,
-              "pass": false
-            },
-            "insideAppearance": {
-              "pixels": 1835008,
-              "band": 256,
-              "reference": "nearest of original and selected source crops",
-              "sourceCrops": 4,
-              "mean": 2.588387482064693,
-              "p95": 6.774402353535072,
-              "reportOnly": true
-            },
-            "straightness": {
-              "center": 355.5,
-              "width": 76,
-              "search": 48,
-              "radius": 32,
-              "frame": "half-offset",
-              "method": "paired signed rail gradients, periodic vertical box",
-              "minStrength": 14.162596923076917,
-              "detected": true,
-              "maxDeviation": 41.5,
-              "max": 2,
-              "pass": false
+              "pass": true
             }
-          },
-          "effectiveRulesHash": "2cdcc6608a14e2efdf969684091d452f747b1126c4f03166bdc3b8f41969b443",
-          "canonicalRulesHash": "84f610271238bf570c9c6b1914073439f872d878b7f09fcbed1bfd1e1ca49a18",
-          "ruleOptions": {
-            "processing": {
-              "seamFeather": 1,
-              "seamRejectRatio": 0.0001278568003835704,
-              "patchOctaves": 0
-            },
-            "encoder": {}
-          },
-          "publication": {
-            "status": "box-rejected",
-            "seam": 0,
-            "exposure": 1,
-            "albedoMinPsnr": 36.424514510331534,
-            "deterministic": true,
-            "gpuStatus": "laptop GPU check pending",
-            "rgbaMinPsnr": null,
-            "requiredGpuMinPsnr": 45,
-            "probeCases": 0,
-            "reasons": [
-              "owner_source_deltaE"
-            ]
           }
         }
       }

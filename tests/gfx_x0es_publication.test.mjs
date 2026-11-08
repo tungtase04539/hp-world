@@ -10,7 +10,15 @@ const approved = {
 };
 for (const [name, sha] of Object.entries(approved)) test('X0eS repair records strict publication gates for ' + name, () => {
   const uid = 'xd2-f789/gfx_xd2_' + name, row = manifest.rows.find(r => r.uid === uid);
-  assert.ok(row, uid + ' is missing');
+  if (!row) {
+    const decisions = JSON.parse(fs.readFileSync(new URL('../docs/X0eS2_out/publication-decisions.json', import.meta.url)));
+    const rejected = decisions.decisions.find(r => r.uid === uid);
+    assert.equal(rejected.status, 'rejected'); assert.ok(rejected.reasons.length);
+    const catalog = JSON.parse(fs.readFileSync(new URL('../content/gfx/materials.json', import.meta.url)));
+    assert.ok(catalog.exclusions.some(r => r.pkg === 'xd2-f789' && r.file === 'img/gfx_xd2_' + name + '.png' && r.reason === 'VISUAL_CHECK_FAIL'));
+    assert.ok(!manifest.files.some(f => f.path.includes('/gfx_xd2_' + name + '.')));
+    return;
+  }
   const repair = row.provenance.seamlessRepair, gate = repair.publication;
   assert.equal(repair.approvedSourceSha256, sha); assert.equal(repair.qualityGatesUnchanged, true);
   assert.ok(gate.seam < .0001278568003835704); assert.ok(gate.exposure <= 2);
@@ -28,6 +36,10 @@ for (const [name, sha] of Object.entries(approved)) test('X0eS repair records st
     assert.equal(gate.gpuStatus, 'laptop GPU check pending'); assert.equal(gate.rgbaMinPsnr, null);
     assert.equal(gate.requiredGpuMinPsnr, 45); assert.equal(gate.probeCases, 0);
   } else {
+    if (repair.version === 3) {
+      assert.ok(repair.ghosting.ratio >= .85); assert.deepEqual(gate.reasons, []); assert.equal(gate.probeCases, 10);
+      assert.match(gate.gpuStatus, /SwiftShader.*real-GPU.*pending/);
+    }
     assert.ok(repair.appearance.mean <= 2); assert.ok(repair.appearance.p95 <= 6);
     assert.equal(gate.status, 'ok'); assert.ok(gate.rgbaMinPsnr >= 45);
   }

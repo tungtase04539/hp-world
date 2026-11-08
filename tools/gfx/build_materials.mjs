@@ -62,6 +62,15 @@ function refine(row,base){
 export function applyMaterialRepairs(catalog,provenance,repairs,source){
  if(repairs.schema!=='hp.gfx.material-repairs/1'||!Array.isArray(repairs.rows))throw Error('INVALID_MATERIAL_REPAIRS');
  const c=structuredClone(catalog),p=structuredClone(provenance),tokens=new Set(c.tokens.map(t=>t.id)),seen=new Set();
+ const rejected=new Set();
+ for(const r of repairs.rejected??[]){
+  if(!r||r.uid!==r.pkg+'/'+r.id||rejected.has(r.uid)||!r.reasons?.length||repairs.rows.some(x=>x.material?.uid===r.uid))throw Error('INVALID_REJECTED_MATERIAL_REPAIR');
+  rejected.add(r.uid);c.materials=c.materials.filter(x=>x.uid!==r.uid);p.rows=p.rows.filter(x=>x.uid!==r.uid);
+  const file='img/'+r.id+'.png';
+  c.exclusions=c.exclusions.filter(x=>!(x.pkg===r.pkg&&x.file===file));
+  c.exclusions.push({pkg:r.pkg,file,reason:'VISUAL_CHECK_FAIL',refused:true});
+ }
+ if(rejected.size){c.textureAliases=Object.fromEntries(Object.entries(c.textureAliases??{}).filter(([,uid])=>!rejected.has(uid)));c.exclusions.sort((a,b)=>(a.pkg+'/'+a.file).localeCompare(b.pkg+'/'+b.file));}
  for(const {material:r,provenance:v}of repairs.rows){
   if(!r||!v||seen.has(r.uid)||r.uid!==r.pkg+'/'+r.id||v.uid!==r.uid||!tokens.has(r.tok)||!Number.isFinite(r.tileM)||r.tileM<=0||v.sourceKind!=='ai'||v.visualTextCheck?.result!=='pass'||!v.visualTextCheck.by||!v.visualTextCheck.at||!v.promptRef||!v.ledgerTag)throw Error('INVALID_MATERIAL_REPAIR_ROW');
   seen.add(r.uid);c.materials=c.materials.filter(x=>x.uid!==r.uid);c.materials.push(r);p.rows=p.rows.filter(x=>x.uid!==r.uid);p.rows.push(v);
