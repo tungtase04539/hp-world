@@ -6,6 +6,7 @@ import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {browserKitHealth,healthEnvironment} from '../tools/qa/gfx/xb2chfu_health.mjs';
+import {KIT_RUNTIME} from '../js/gfx/kits/render_consts.js';
 
 test('health CLI reports explicit ENV skips for missing Chromium or playwright-core',async()=>{
  const tool=fileURLToPath(new URL('../tools/qa/gfx/xb2chfu_health.mjs',import.meta.url));
@@ -22,7 +23,8 @@ test('browser module-worker/cache: same-profile second load hits and never times
  const owned=!process.env.XB2CHF_HEALTH_OUT;
  const out=process.env.XB2CHF_HEALTH_OUT??await fs.mkdtemp(path.join(os.tmpdir(),'xb2chfu-health-'));
  if(owned)t.after(()=>fs.rm(out,{recursive:true,force:true}));
- const result=await browserKitHealth({out});
+ const blockMainMs=KIT_RUNTIME.cacheTimeoutMs+250;
+ const result=await browserKitHealth({out,blockMainMs});
  assert.equal(result.pass,true,JSON.stringify(result));
  assert.deepEqual(result.profiles.map(p=>p.profile),['T1','T3']);
  for(const p of result.profiles){
@@ -30,13 +32,13 @@ test('browser module-worker/cache: same-profile second load hits and never times
   assert.equal(p.first.workerTimeouts+p.second.workerTimeouts,0);
   assert.ok(p.second.cache.hits>0);assert.equal(p.second.cache.errors,0);
   assert.equal(p.packetsExact,true);
+  assert.equal(p.first.mainThreadBlockMs,blockMainMs);
+  assert.ok(p.first.cacheEvents.some(e=>e.op==='put'&&e.phase==='end'&&e.thread==='worker'));
  }
 });
 
 test('browser world cache: reload after streamed LOD0 has hits and no worker/cache/GL timeouts', {timeout:2400000},async t=>{
  const environment=await healthEnvironment();if(environment.skip){t.skip(environment.skip);return;}
- try{await fs.access(new URL('../assets_lite/nhahat.glb',import.meta.url));}
- catch{t.skip('ENV: full lite asset set unavailable');return;}
  const owned=!process.env.XB2CHF_HEALTH_OUT;
  const out=process.env.XB2CHF_HEALTH_OUT?path.join(process.env.XB2CHF_HEALTH_OUT,'world'):await fs.mkdtemp(path.join(os.tmpdir(),'xb2chfufu-world-'));
  if(owned)t.after(()=>fs.rm(out,{recursive:true,force:true}));

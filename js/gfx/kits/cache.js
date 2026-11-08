@@ -30,14 +30,37 @@ export async function openKitCache(signature,indexedDB=globalThis.indexedDB,{pro
   await call('index',()=>new Promise((resolve,reject)=>{const tx=db.transaction('geometry','readonly'),store=tx.objectStore('geometry');if(!store.openCursor){resolve();return;}const cursor=store.openCursor();cursor.onerror=()=>reject(cursor.error);cursor.onsuccess=()=>{const c=cursor.result;if(!c){resolve();return;}rows.set(c.key,{bytes:c.value.bytes,used:c.value.used,signature:c.value.signature});stats.bytes+=c.value.bytes||0;touchClock=Math.max(touchClock,c.value.used||0);c.continue();};}));
  }catch(e){failure(e);}
  return {stats,
-  async get(key){if(disabled){stats.misses++;return null;}try{const row=await call('get',()=>request(db.transaction('geometry','readonly').objectStore('geometry').get(key)));if(!row||row.signature!==signature){stats.misses++;return null;}const used=touch();
+  async get(key){if(disabled){stats.misses++;return null;}try{const row=await call('get',()=>request(db.transaction('geometry','readonly').objectStore('geometry').get(key)));if(!row||row.signature!==signature){stats.misses++;observe?.({op:'get',phase:'miss',at:now(),key,signature,storedSignature:row?.signature??null});return null;}const used=touch();
    // Persist the touch before returning, so the next session evicts the true LRU.
    await call('touch',()=>transaction('readwrite',store=>store.put({...row,used},key)));
    stats.hits++;rows.set(key,{bytes:row.bytes,used,signature});return row.packet;}catch(e){failure(e);stats.misses++;return null;}},
   async put(key,packet){if(disabled)return false;const bytes=bytesOf(packet);if(bytes>capBytes)return false;try{const used=touch(),old=rows.get(key)?.bytes||0,remove=[];let total=stats.bytes-old+bytes;for(const [id,row]of [...rows].sort((a,b)=>a[1].used-b[1].used)){if(total<=capBytes)break;if(id===key)continue;remove.push(id);total-=row.bytes;}
-    await call('put',()=>transaction('readwrite',store=>{for(const id of remove)store.delete(id);store.put({signature,packet,bytes,used},key);}));for(const id of remove)rows.delete(id);rows.set(key,{bytes,used,signature});stats.bytes=total;return true;
+    await call('put',()=>transaction('readwrite',store=>{for(const id of remove)store.delete(id);store.put({signature,packet,bytes,used},key);}));
+    observe?.({op:'put',phase:'stored',at:now(),key,bytes,capBytes,evicted:remove.map(id=>({key:id,bytes:rows.get(id)?.bytes}))});
+    for(const id of remove)rows.delete(id);rows.set(key,{bytes,used,signature});stats.bytes=total;return true;
    }catch(e){failure(e);return false;}},
   async remove(key){if(disabled)return false;try{await call('remove',()=>transaction('readwrite',store=>store.delete(key)));stats.bytes-=rows.get(key)?.bytes||0;rows.delete(key);return true;}catch(e){failure(e);return false;}},
   close(){try{db?.close();}catch{}}
+ };
+}
+
+// Keep IDB requests and their unchanged deadlines on the geometry worker's
+// event loop. A world render must not race an already completed IDB callback.
+export async function openWorkerKitCache(send,signature,{profile='T1',observe,timeOrigin=performance.timeOrigin}={}){
+ const stats={hits:0,misses:0,bytes:0,errors:0};let disabled=false;
+ const call=async(op,args={})=>{
+  try{
+   const reply=await send({op:'cache:'+op,...args});
+   Object.assign(stats,reply.cache.stats);
+   for(const event of reply.cache.events)observe?.(event);
+   return reply.value;
+  }catch(error){disabled=true;stats.errors++;if(op==='get')stats.misses++;stats.error=String(error?.message||error);return op==='get'?null:false;}
+ };
+ await call('open',{signature,profile,timeOrigin});
+ return {stats,
+  async get(key){if(disabled){stats.misses++;return null;}return call('get',{key});},
+  async put(key,packet){return disabled?false:call('put',{key,packet});},
+  async remove(key){return disabled?false:call('remove',{key});},
+  close(){if(!disabled){disabled=true;return call('close');}}
  };
 }

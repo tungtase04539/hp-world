@@ -8,7 +8,26 @@ import {variantOf} from './variant.js';
 import {layout} from './grammar.js';
 import {fallbackPixels} from './cards.js';
 import {KIT_RENDER} from './render_consts.js';
+import {openKitCache} from './cache.js';
 let inputs=null;
+let cache=null,cacheEvents=[];
+export async function receiveKitCacheMessage(message){
+ try{
+  let value;
+  const op=message.op.slice(6);
+  if(op==='open'){
+   cache?.close();cacheEvents=[];
+   cache=await openKitCache(message.signature,globalThis.indexedDB,{profile:message.profile,
+    now:()=>performance.timeOrigin-message.timeOrigin+performance.now(),
+    observe:row=>cacheEvents.push({...row,thread:'worker'})});
+  }else{
+   if(!cache||!['get','put','remove','close'].includes(op))throw Error('Invalid kit cache message');
+   value=await cache[op](message.key,message.packet);
+  }
+  return {ok:true,id:message.id,op:message.op,value,cache:{stats:{...cache.stats},events:cacheEvents.splice(0)}};
+ }catch(error){return {ok:false,id:message.id,op:message.op,error:String(error.stack||error)};}
+}
+const receiveMessage=message=>typeof message?.op==='string'&&message.op.startsWith('cache:')?receiveKitCacheMessage(message):receiveKitMessage(message);
 export function initKitWorker(data){if(!data?.catalog)throw Error('Kit worker initialization needs catalog');inputs=data;return {ok:true,op:'init'};}
 export function kitWorkerInput(building,data=inputs){
  if(building.kitRaw)return building;
@@ -51,6 +70,6 @@ export function* buildKitSteps(message,data=inputs){
 export function buildKitRequest(message,data=inputs){const iterator=buildKitSteps(message,data);let step;do{step=iterator.next();}while(!step.done);return step.value;}
 export function kitTransferables(value){const seen=new Set(),out=new Set();function scan(v){if(!v||typeof v!=='object'||seen.has(v))return;seen.add(v);if(ArrayBuffer.isView(v)){out.add(v.buffer);return;}if(v instanceof ArrayBuffer){out.add(v);return;}for(const x of Object.values(v))scan(x);}scan(value);return [...out];}
 export function receiveKitMessage(message){const began=performance.now();try{const result=message?.op==='init'?{...initKitWorker(message.data),id:message.id}:buildKitRequest(message);return {...result,workerBuildMs:performance.now()-began};}catch(error){return {ok:false,id:message?.id,op:message?.op,cell:message?.cell,error:String(error.stack||error)};}}
-if(typeof globalThis.WorkerGlobalScope!=='undefined'&&globalThis instanceof globalThis.WorkerGlobalScope){globalThis.onmessage=event=>{const result=receiveKitMessage(event.data);globalThis.postMessage(result,kitTransferables(result));};globalThis.postMessage({ok:true,op:'ready'});}
+if(typeof globalThis.WorkerGlobalScope!=='undefined'&&globalThis instanceof globalThis.WorkerGlobalScope){globalThis.onmessage=async event=>{const result=await receiveMessage(event.data);globalThis.postMessage(result,kitTransferables(result));};globalThis.postMessage({ok:true,op:'ready'});}
 // Node exercises the exact browser protocol; this branch is never imported by a browser.
-if(globalThis.process?.versions?.node){const {parentPort}=await import('node:worker_threads');if(parentPort)parentPort.on('message',message=>{const result=receiveKitMessage(message);parentPort.postMessage(result,kitTransferables(result));});}
+if(globalThis.process?.versions?.node){const {parentPort}=await import('node:worker_threads');if(parentPort)parentPort.on('message',async message=>{const result=await receiveMessage(message);parentPort.postMessage(result,kitTransferables(result));});}

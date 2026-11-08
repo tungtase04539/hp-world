@@ -17,6 +17,22 @@ test('worker accepts the documented message and returns transferable chunk array
   await worker.terminate();
 });
 
+test('worker rejects malformed operations and keeps the message loop usable', async t => {
+  const worker = new Worker(new URL('../js/gfx/kits/worker.js', import.meta.url), { type: 'module' });
+  t.after(() => worker.terminate());
+  for (const op of [7, null, 'unknown']) {
+    const reply = once(worker, 'message');
+    worker.postMessage({ id: 'invalid', op });
+    const [message] = await reply;
+    assert.equal(message.ok, false);
+    assert.match(message.error, /Invalid kit worker message/);
+  }
+  const reply = once(worker, 'message');
+  worker.postMessage({ id: 'alive', op: 'init', data: { catalog } });
+  const [message] = await reply;
+  assert.equal(message.ok, true); assert.equal(message.id, 'alive');
+});
+
 test('mixed shop closures reach the emit schedule instead of the worker default closed state', () => {
   const input = fixture('fr_shop');
   assert.ok(input.lay.shopfront.bays.length >= 2);

@@ -129,8 +129,9 @@ async function activateKits(){const s=session;if(!s?.on)return null;if(s.activat
  })().catch(error=>{fault(error);return null;});return s.activation;}
 async function finishWarmup(){
  const s=session;await warmKitVariants();s.variantsWarm=true;
- s.cache=await s.cacheAPI.openKitCache(JSON.stringify({...s.signature,profile:s.profile}),globalThis.indexedDB,{profile:s.profile,now:clock,
-  observe:s.qa?row=>{s.cacheEvents??=[];if(s.cacheEvents.length<2000)s.cacheEvents.push(row);}:undefined});
+ const signature=JSON.stringify({...s.signature,profile:s.profile}),options={profile:s.profile,now:clock,
+  observe:s.qa?row=>{s.cacheEvents??=[];if(s.cacheEvents.length<2000)s.cacheEvents.push(row);}:undefined};
+ s.cache=s.worker?await s.cacheAPI.openWorkerKitCache(workerRequest,signature,options):await s.cacheAPI.openKitCache(signature,globalThis.indexedDB,options);
  s.awaitingWarm=false;
  if(s.loaded.has((s.profile==='T0'?'lod1:':'lod0:')+s.bootCell)){s.ready=true;settleReady();}
  drain();
@@ -297,6 +298,12 @@ function rescan(px,pz){
   const keep=job.op==='lod2'?cellRange(job.cell,px,pz)<=far:interest.has(job.cell);
   if(!keep)s.requested.delete(job.op+':'+job.cell);return keep;
  });
+ // Priorities belong to the current viewer, not the position at enqueue time.
+ // Keep Start's boot barrier; after Start, serve the viewer's detail first.
+ const detailCell=s.ready?Math.floor(px/KIT_RENDER.cellM)+','+Math.floor(pz/KIT_RENDER.cellM):s.bootCell;
+ for(const job of s.queue)job.priority=job.cell===detailCell&&job.op===(s.profile==='T0'?'lod1':'lod0')?0:
+  job.op==='lod2'?(cellDistance(job.entries,[px,pz])<=r1+margin?1:4):job.op==='lod1'?2:3;
+ s.queue.sort((a,b)=>a.priority-b.priority||cellDistance(a.entries,[px,pz])-cellDistance(b.entries,[px,pz]));
  for(const [id,cell]of s.loaded){
   const key=cell.packet.cell,away=cellRange(key,px,pz)>far;
   const faded=cell.lod<2&&!interest.has(key)&&cell.indices.every(i=>s.records.get(i).level===2);

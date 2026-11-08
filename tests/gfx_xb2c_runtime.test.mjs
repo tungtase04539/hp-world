@@ -184,6 +184,19 @@ test('far eviction releases geometry and leases and permits a later rebuild', as
   assert.deepEqual(new Set(state.queue.map(job => job.op)), new Set(['lod0', 'lod1', 'lod2']));
 });
 
+test('viewer movement reprioritizes queued detail ahead of shells from the previous cell', async()=>{
+ const mod=await import('../js/gfx/kits/runtime.js?drain-fault-test');
+ const entry=(index,key,cx)=>({index,key,rec:{cx,cz:5},available:new Set(),initial:false,level:2,target:2,desired:2});
+ const old=entry(0,'0,0',5),near=entry(1,'4,0',1205);
+ const state={on:true,initialized:true,ready:true,profile:'T3',bootCell:'0,0',ctx:{BUILD_RADIUS:1600},radius:[90,450],
+  cells:new Map([['0,0',[old]],['4,0',[near]]]),records:new Map([[0,old],[1,near]]),
+  loaded:new Map(),requested:new Set(['lod2:0,0']),queue:[{op:'lod2',cell:'0,0',entries:[old],priority:1}],
+  interest:new Set(['0,0']),fades:new Set(),center:[1205,5]};
+ mod.testSession(state);mod.testRescan(1205,5);
+ assert.equal(state.queue[0].cell,'4,0');assert.equal(state.queue[0].op,'lod0');
+ assert.ok(state.queue.some(job=>job.cell==='0,0'&&job.op==='lod2'));
+});
+
 test('context recovery reuploads retained geometry and fade before recording a rendered rebuild', async () => {
   const mod = await import('../js/gfx/kits/runtime.js?drain-fault-test');
   const T = await import('three'), scene = new T.Scene(), root = new T.Group(), group = new T.Group();
