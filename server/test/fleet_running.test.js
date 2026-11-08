@@ -1,25 +1,25 @@
 import test, {before, after} from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs/promises';
-import os from 'node:os';
-import path from 'node:path';
 import {createDb} from '../src/db/db.js';
-import {migrate, listMigrations} from '../src/db/migrate.js';
+import {migrate} from '../src/db/migrate.js';
 import {createFleet, loadFleetTables, fleetLedgerKey} from '../src/game/fleet.js';
 import {register as registerV2} from '../src/game/v2/registry.js';
+import {assertHistory, createScopeFixture, REQUIRED} from '../../tests/v2/fixtures/nx07/scopes.mjs';
+import {assertFleetOwned, seedFleetLegacy} from '../../tests/v2/fixtures/nx07/proofs.mjs';
 
 const tables = loadFleetTables(), START = Date.UTC(2026, 10, 5, 17), DAY = 86400000;
-const migrationURL = new URL('../src/db/migrations/240_fleet_running.sql', import.meta.url);
 let db;
 const stops = [];
 before(async () => {
-  db = await createDb({driver: 'pglite', pgliteDir: 'memory'});
-  await migrate(db);
   await registerV2({provide() {}, onStop(fn) {stops.push(fn);}}, {enabled: true, send() {}});
 });
 after(async () => {for (const stop of stops) stop(); await db?.close();});
 
 async function fixture({kind = 'motorbike', money = 50000000, config = tables, buy = true} = {}) {
+  if (!db) {
+    db = await createDb({driver: 'pglite', pgliteDir: 'memory'});
+    await migrate(db);
+  }
   const account = (await db.one("INSERT INTO accounts(age_band) VALUES('18+') RETURNING id")).id;
   await db.query("INSERT INTO job_levels(account_id,job_id,xp,level) VALUES($1,'xeom',100,10)", [account]);
   await db.query(`INSERT INTO wallet_ledger(account_id,idempotency_key,source,amount,balance,balance_version)
@@ -44,44 +44,29 @@ async function snapshot(f) {
   return out;
 }
 
-test('G9r migration 240: real migrate twice, partial-DDL retry, selective backfill, constants, CHECKs and existing RLS', async () => {
-  const sql = await fs.readFile(migrationURL, 'utf8');
-  const constants = /CASE kind WHEN 'car' THEN (\d+) WHEN 'small_truck' THEN (\d+) ELSE (\d+) END/.exec(sql);
-  assert.ok(constants, 'backfill must expose all three fixed tank constants');
-  assert.deepEqual({motorbike: +constants[3], ba_gac: +constants[3], car: +constants[1], small_truck: +constants[2]}, tables.running.tankKm);
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'g9r-migrations-'));
-  let legacy;
-  try {
-    for (const m of listMigrations().filter(m => m.version < 240)) await fs.writeFile(path.join(dir, m.name), m.sql);
-    legacy = await createDb({driver: 'pglite', pgliteDir: 'memory'});
-    await migrate(legacy, {dir});
-    const account = (await legacy.one("INSERT INTO accounts(age_band) VALUES('18+') RETURNING id")).id;
-    await legacy.query('INSERT INTO v2_fleet(account_id) VALUES($1)', [account]);
-    // Simulate a partial DDL deployment, also allowing a nonzero odometer witness.
-    await legacy.exec('ALTER TABLE v2_fleet_vehicles ADD COLUMN odometer_m bigint NOT NULL DEFAULT 0 CHECK (odometer_m >= 0)');
-    const expected = [];
-    for (const kind of Object.keys(tables.running.tankKm)) {
-      for (const [fuel, odo] of [[0, 0], [17, 0], [0, 1]]) {
-        const id = `vehicle.${expected.length + 1}`;
-        await legacy.query('INSERT INTO v2_fleet_vehicles(account_id,vehicle_id,kind,fuel,odometer_m) VALUES($1,$2,$3,$4,$5)', [account, id, kind, fuel, odo]);
-        expected.push({vehicle_id: id, fuel: fuel === 0 && odo === 0 ? tables.running.tankKm[kind] : fuel});
-      }
-    }
-    assert.deepEqual((await migrate(legacy)).applied, ['240_fleet_running.sql']);
-    assert.deepEqual((await migrate(legacy)).applied, []);
-    await legacy.exec(sql); await legacy.exec(sql);
-    const rows = (await legacy.query('SELECT vehicle_id,fuel,wear_carry,used_at FROM v2_fleet_vehicles ORDER BY length(vehicle_id),vehicle_id')).rows;
-    assert.deepEqual(rows.map(row => ({vehicle_id: row.vehicle_id, fuel: Number(row.fuel)})), expected);
-    assert.ok(rows.every(row => Number(row.wear_carry) === 0 && row.used_at === null));
-    assert.equal((await legacy.one('SELECT free_repair_day FROM v2_fleet')).free_repair_day, null);
-    for (const value of ['1', '-0.1', "'NaN'", "'Infinity'"]) {
-      await assert.rejects(legacy.query(`UPDATE v2_fleet_vehicles SET wear_carry=${value} WHERE vehicle_id='vehicle.1'`), /check constraint/);
-    }
-    await assert.rejects(legacy.query("UPDATE v2_fleet_vehicles SET odometer_m=-1 WHERE vehicle_id='vehicle.1'"), /check constraint/);
-    await legacy.query("UPDATE v2_fleet_vehicles SET fuel=999999 WHERE vehicle_id='vehicle.1'");
-    const security = (await legacy.query("SELECT relrowsecurity FROM pg_class WHERE relname IN ('v2_fleet','v2_fleet_vehicles','v2_fleet_receipts','v2_fleet_till')")).rows;
-    assert.equal(security.length, 4); assert.ok(security.every(row => row.relrowsecurity));
-  } finally {await legacy?.close(); await fs.rm(dir, {recursive: true, force: true});}
+test('G9r migration 240: owned proof and catch-up, partial-DDL retry, selective backfill, constants, CHECKs and existing RLS', async t => {
+  const migrations = await createScopeFixture({version: 240});
+  t.after(() => migrations.close());
+  const ownedDir = await migrations.ownedDir(240);
+  for (const stage of ['owned', 'catch-up']) {
+    await t.test(`${stage}: real runner twice and direct SQL twice`, async () => {
+      await migrations.withDb(240, async legacy => {
+        const seeded = await seedFleetLegacy(legacy, tables);
+        const dir = stage === 'owned' ? ownedDir : migrations.fullDir;
+        const first = await migrate(legacy, {dir});
+        if (stage === 'owned') assert.deepEqual(first.applied, [REQUIRED[240]]);
+        await assertHistory(legacy, 240, first.applied);
+        assert.deepEqual((await migrate(legacy, {dir})).applied, []);
+        // Check the first backfill before direct retries can change its witnesses.
+        await assertFleetOwned(legacy, {schema: 'public', tables, seeded});
+        await legacy.exec(migrations.sql(240)); await legacy.exec(migrations.sql(240));
+        // The deliberately tunable oversized tank from the proof is preserved.
+        const repeated = structuredClone(seeded);
+        repeated.expected[0].fuel = 999999;
+        await assertFleetOwned(legacy, {schema: 'public', tables, seeded: repeated});
+      });
+    });
+  }
 });
 
 test('G9r report_use: exact grid for distance, bumps, fractional carry, first/repeated windows and both clamps', async () => {
