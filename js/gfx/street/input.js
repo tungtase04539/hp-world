@@ -4,8 +4,8 @@ import {STYLE, EDGE, infoUse, edgeNormal, signedArea} from '../../buildings_data
 import {loadPlanTable, recordFromPlan} from '../kits/plan.js';
 import corePlan from '../kits/plan_core_data.js';
 import {stableId} from '../kits/signature.js';
-import {ROADS_DT} from '../../mapdata.js';
-import {groundHeightNoDeck, isWater, ELEVATED_RI} from '../../terrain.js';
+import {ROADS_DT, TREES, LM} from '../../mapdata.js';
+import {groundHeightNoDeck, riverFactor, isWater, ELEVATED_RI} from '../../terrain.js';
 import {PANO_CAM} from '../../panoclear.js';
 import {clearDisc, clearanceReady, CLEAR} from '../../clearance.js';
 import {curbLine, facadeLine, sidewalkW, parkingLine} from '../../xsection.js';
@@ -14,6 +14,14 @@ import {sideId} from './seed.js';
 
 const CELL = 3, INDEX = 48;
 const compare = (a,b) => a < b ? -1 : a > b ? 1 : 0;
+const treeLandmarks = Object.values(LM);
+// Mirror world.js's pure OSM-tree gate. The remaining freeSpot check needs the
+// colliders accumulated while building the world, so these are candidates.
+function worldTreeCandidate(x,z){
+ if(Math.abs(groundHeightNoDeck(x,z)-2)>.4)return false;
+ if(riverFactor(x,z)>.01)return false;
+ return !treeLandmarks.some(([lx,lz])=>(x-lx)**2+(z-lz)**2<18*18);
+}
 const kitFamily = Object.freeze({
  tube_old:'tube_house_g1', tube_90s:'tube_house_g2', tube_new:'tube_house_g3',
  fr_shop:'french_shophouse', fr_villa:'french_villa', collective_old:'collective',
@@ -259,6 +267,25 @@ export function prepareStreetInput(input={}, ctx={}){
   hour:Number.isFinite(input.hour)&&input.hour>=0&&input.hour<24?input.hour:null,
   date:copy(input.date??null),weather:copy(input.weather??null),events:copy(input.events??null),lunar:copy(input.lunar??null),
  };
+ // OSM natural=tree supplies positions, not species or runtime tree instances.
+ // Custom supplied sides need explicit anchors; the world/SL road adapter can
+ // read the same map source without changing any pre-existing ABI fields.
+ const defaultTrees=!Object.hasOwn(input,'treeAnchors')&&!Object.hasOwn(ctx,'treeAnchors');
+ const treeSource=choose('treeAnchors',roads===ROADS_DT&&(!input.sides||input.sides===SL.sides)?TREES:undefined);
+ if(Array.isArray(treeSource)){
+  const anchors=new Map();
+  for(const row of treeSource){
+   const x=Array.isArray(row)?row[0]:row?.x,z=Array.isArray(row)?row[1]:row?.z;
+   if(!Number.isFinite(x)||!Number.isFinite(z)||(row?.kind&&row.kind!=='tree'))continue;
+   if(defaultTrees&&!worldTreeCandidate(x,z))continue;
+   const id=typeof row?.id==='string'&&row.id?row.id:'tree:'+x+':'+z;
+   const anchor={id,kind:'tree',x,z,...(defaultTrees||row?.candidate===true?{candidate:true}:{})},prior=anchors.get(id);
+   if(!anchors.has(id))anchors.set(id,anchor);
+   else if(prior&&(prior.x!==x||prior.z!==z))anchors.set(id,null);
+   else if(prior&&anchor.candidate)prior.candidate=true;
+  }
+  normalized.treeAnchors=freeze([...anchors.values()].filter(Boolean).sort((a,b)=>compare(a.id,b.id)));
+ }
  if(input.hour!==undefined && normalized.hour===null)diag('invalid-hour');
  if(normalized.hour===null)note('clock-unavailable');
  if(normalized.events===null)note('events-unavailable');

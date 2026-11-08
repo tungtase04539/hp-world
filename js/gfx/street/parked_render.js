@@ -11,6 +11,11 @@ import {SESSION_LIMITS} from './cull.js';
 
 const PROFILES=['T3','T2','T2M','T1','T0'],ROW=STREET_KIT.bike_row;
 const ADAPTERS=Object.freeze({scooter:'motorbikeGeometry(scooter, rider:none) / motorbikeFarGeometry(rider:false)',underbone:'motorbikeGeometry(underbone, rider:none) / local open underbone far',manual_sport:'local manual: open kit wheels + tank, engine, frame, exhaust',ebike:'local electric: bicycle frame + battery and rear hub',bicycle:'bikeGeometry(true) / local low-poly diamond frame'});
+const MISSING_SOURCE_VARIANTS=Object.freeze([
+ Object.freeze({type:'manual_sport',part:'body',lods:Object.freeze([0,1]),needsLookApproval:true}),
+ Object.freeze({type:'ebike',part:'body',lods:Object.freeze([0,1]),needsLookApproval:true}),
+ Object.freeze({type:'bicycle',part:'far_geometry',lods:Object.freeze([1]),needsLookApproval:true}),
+]);
 let serial=0;
 const tris=g=>(g.index?.count??g.attributes.position.count)/3;
 const bytes=g=>Object.values(g.attributes).reduce((n,a)=>n+a.array.byteLength,0)+(g.index?.array.byteLength??0);
@@ -66,10 +71,27 @@ function variant(type,lod){
   K.add(box(.24,.22,.40,0,.60,-.5),paint);
  }return K.build();
 }
-function accessories(b,lod){
+function accessories(b,lod,source){
  const K=new Kit(),n=lod===0?8:5;
- if(b.extras.helmetMirror&&(lod===1||!['scooter','underbone','manual_sport'].includes(b.type)))K.add(ell([.23,.95,.36],.12,.11,.14,n,4),{ch:CH.HELM,r:.4});
- if(b.extras.helmetSeat)K.add(ell([0,.98,-.40],.13,.12,.15,n,4),{ch:CH.HELM,r:.4});
+ const helmet=(center,rx,ry,rz)=>{
+  // The helmet shell is supplied by the kit where applicable. These two
+  // near-only details keep every helmet on the shared CH.HELM channel: a
+  // small visor/brim and one triangular ridge, 18 triangles per helmet.
+  if(lod!==0)return;
+  K.add(box(rx*1.8,.018,rz*.6,center[0],center[1]+ry*.12,center[2]+rz*.92),{ch:CH.HELM,r:.4,shade:.85});
+  K.add(new THREE.CylinderGeometry(.009,.009,rz*1.4,3,1,true).rotateX(Math.PI/2).translate(center[0],center[1]+ry*.94,center[2]),{ch:CH.HELM,r:.4});
+ };
+ if(b.extras.helmetMirror){
+  const stock=lod===0&&['scooter','underbone','manual_sport'].includes(b.type);
+  if(stock){
+   // Read the riderless source shell so details follow the kit grip position.
+   const bounds=new THREE.Box3(),p=source.attributes.position,k=source.attributes.aKit;
+   for(let i=0;i<k.count;i++)if(k.getX(i)===CH.HELM)bounds.expandByPoint(new THREE.Vector3().fromBufferAttribute(p,i));
+   const center=bounds.getCenter(new THREE.Vector3());center.y=bounds.max.y-.115;
+   helmet(center.toArray(),.125,.115,.145);
+  }else{K.add(ell([.23,.95,.36],.12,.11,.14,n,4),{ch:CH.HELM,r:.4});helmet([.23,.95,.36],.12,.11,.14);}
+ }
+ if(b.extras.helmetSeat){K.add(ell([0,.98,-.40],.13,.12,.15,n,4),{ch:CH.HELM,r:.4});helmet([0,.98,-.40],.13,.12,.15);}
  if(b.extras.raincoat)K.add(ell([0,.92,-.5],.22,.045,.27,n,3),{c:Number.parseInt(STREET_KIT.colours['s.tarp_blue'].slice(1),16),r:.8});
  if(b.extras.cover){
   // Original plain draped cover, not a logo or a stock vehicle livery.
@@ -86,12 +108,12 @@ function realized(b,lod,cache,measurements){
  if(b.opt!==undefined&&b.opt!==expected)throw Error('Incompatible parked options '+b.id);
  const key=b.type+':'+lod;let source=cache.get(key);
  if(!source){source=clean(variant(b.type,lod));cache.set(key,source);}
- const parts=[source.clone()],extra=accessories(b,lod);if(extra)parts.push(extra);
+ const parts=[source.clone()],extra=accessories(b,lod,source);if(extra)parts.push(extra);
  const g=parts.length===1?parts[0]:mergeGeometries(parts,false);if(parts.length>1)parts.forEach(p=>p.dispose());
  g.rotateZ(b.lean??0);g.computeBoundingBox();const bb=g.boundingBox,size=new THREE.Vector3();bb.getSize(size);
- const sx=Math.min(1,(PARKED_ENVELOPE.width-.02)/size.x),sy=Math.min(1,(PARKED_ENVELOPE.height-.02)/size.y),sz=Math.min(1,(PARKED_ENVELOPE.depth-.02)/size.z);
- g.translate(-(bb.min.x+bb.max.x)/2,-bb.min.y,-(bb.min.z+bb.max.z)/2);g.scale(sx,sy,sz);
- measurements[key]??={sourceTriangles:tris(source),sourceBounds:size.toArray(),fitScale:[sx,sy,sz],adapter:ADAPTERS[b.type]};
+ const fit=Math.min(1,(PARKED_ENVELOPE.width-.02)/size.x,(PARKED_ENVELOPE.height-.02)/size.y,(PARKED_ENVELOPE.depth-.02)/size.z);
+ g.translate(-(bb.min.x+bb.max.x)/2,-bb.min.y,-(bb.min.z+bb.max.z)/2);g.scale(fit,fit,fit);
+ measurements[key]??={sourceTriangles:tris(source),sourceBounds:size.toArray(),fitScale:[fit,fit,fit],adapter:ADAPTERS[b.type]};
  const k=g.attributes.aKit,c=g.attributes.color,paint=new THREE.Color(paintHex),opt=new Float32Array(k.count);
  for(let i=0;i<k.count;i++){
   if(k.getZ(i)!==0)throw Error('Rider limb in parked geometry');
@@ -344,7 +366,7 @@ export function buildParkedRows(plan,options={}){
  }
  function frameStats(){
   const empty={profile,calls:0,shadowCalls:0,callsTotal:0,activeTriangles:0,triangles:0,submittedTriangles:0,shadowTriangles:0,shadowSubmittedTriangles:0,visible:{near:[],mid:[],far:[]},cells:[],budget:budget(profile,0,0,0,options.budgetUsage)};
-  return JSON.parse(JSON.stringify({...(!disposed&&!lost&&last?last:empty),resources:resources(),adapters:ADAPTERS,geometry:measurements,lod:policy,plannedMembers:byId.size,plannedRows:rowById.size,missingSourceVariants:[]}));
+  return JSON.parse(JSON.stringify({...(!disposed&&!lost&&last?last:empty),resources:resources(),adapters:ADAPTERS,geometry:measurements,lod:policy,plannedMembers:byId.size,plannedRows:rowById.size,missingSourceVariants:MISSING_SOURCE_VARIANTS}));
  }
  function contextLost(event){event.preventDefault?.();if(disposed)return;lost=true;epoch++;cleanup();}
  function contextRestored(){if(disposed)return;lost=false;schedule();}

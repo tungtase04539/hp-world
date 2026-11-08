@@ -117,3 +117,26 @@ Các lệnh cuối, exit và log chính xác nằm ở `commands.jsonl`; scope/d
 Bàn giao: XB5b6 giảm submitted work/residency mà giữ wire stream sau lượt này; cần xử lý 37 góc T0 mới vượt và các vượt sẵn có. Follow-up wire cần tiếp tục đạt alias AND coverage cả năm source poses. Host cung cấp hero keep hợp lệ và sửa checker Markdown qua owner tương ứng; rerun inherited/environment tests. Composition/XB5b8 và LAST XB5b vẫn cần cổng riêng. GPU tangle_1/2/3, T3/T1 flag-off với noise floor, màu/night/perf/VRAM, full assets, Gate B và owner review đều DEFERRED, chưa PASS.
 
 STATUS: PARTIAL: CPU alias/coverage trượt cả năm pose; T1/T0 vượt reservation, T0 tăng 37 góc vượt; diag/brands/inherited gates còn mở, full-pipeline/warm chưa đo.
+
+## XB5b9FU — bước T0/T1 (2026-11-08)
+
+Follow-up đã giới hạn riêng dây `restored` vào T3/T2/T2M ở trim. Audit world thật xác nhận T1/T0 trùng toàn bộ stream cũ và mọi cell triangle/bounds: T0 461 góc vượt, max 42.068; T1 3 góc vượt, max 59.080; không có góc vượt mới. T3 chưa đổi ở bước này. Test budget đã xanh theo yêu cầu không hồi quy so base, không nâng SESSION_LIMITS; named test 7 pass / 1 fail vì CPU evidence còn cần đo lại. Bằng chứng `/work/evidence/xb5b9fu/`, báo cáo tiếp tại `docs/XB5b9FU_REPORT.md`. Kết quả XB5b9 lịch sử phía trên được giữ nguyên.
+
+STATUS: PARTIAL: task 1 follow-up đạt; cổng alias/coverage đang đo lại, GPU vẫn deferred.
+
+### XB5b9FU — audit mật độ (2026-11-08)
+
+Target tangle-1 lên đầu trên dải class: T3/T2/T2M lần lượt thêm 504/138/9 strand so XB5b9; T1/T0 vẫn trùng stream base cũ. T3/T2/T2M hashes mới là `5fbcfa2cf9970d1217b023a95ac0b8b73eee38442fa309a1cf4732f725130012`, `e66319c74f88112b575d34fab5ef2a162d5fec67a5af9a515ff7c3a15ce38cd0`, `89623b977e2e7eb0d0d6d26aae50fb01e7c44002faa84f73703c1e451c0f1e03`. XB5b6 phải nhận các stream mới này; không có oldWireChanges. Quét rộng mới 16.279 camera: T3/T2/T2M max submitted 259.344/215.300/118.976, không excess; T1/T0 mọi row trùng base. Quét rộng T0 có 506 excess ở cả hai arm, không phải 461 góc của bộ lịch sử. Không nới trần hoặc giấu vượt kế thừa. Số đo alias candidate vẫn đang chạy, chi tiết ở báo cáo FU.
+
+STATUS: PARTIAL: budget/stream follow-up đạt; CPU candidate đang đo, GPU deferred.
+
+
+### XB5b9FU — kết quả cuối (2026-11-08)
+
+Kết quả đầy đủ nằm ở `docs/XB5b9FU_REPORT.md` và `/work/evidence/xb5b9fu/`; các checkpoint phía trên giữ nguyên lịch sử. Quét 16.279 tên camera được xác minh bằng base/candidate ở từng row **trước** gộp các pose trùng: có 14.175 camera ngang khác nhau; T0 đúng 461 góc vượt (506 tên lặp), max42.068; T1 đúng3, max59.080. Không có góc vượt mới. T3/T2/T2M không có excess, không nâng SESSION_LIMITS. `oldWireChanges=[]`, không mất ID/pose/RNG cũ; hash additions/retained stream bàn giao XB5b6 là T3 `5fbcfa2cf9970d1217b023a95ac0b8b73eee38442fa309a1cf4732f725130012`, T2 `e66319c74f88112b575d34fab5ef2a162d5fec67a5af9a515ff7c3a15ce38cd0`, T2M `89623b977e2e7eb0d0d6d26aae50fb01e7c44002faa84f73703c1e451c0f1e03`. T1/T0 khớp byte stream trước XB5b9.
+
+Material cuối giữ near1,8px, alpha floor0,85, core>=0,55 suốt1,5px giữa; far5px/màu linear×0,25. Fringe rộng4,5px được đo nguyên trạng, có tradeoff mềm/đậm thấy trong ảnh CPU; projected tangent và edge interpolation đã sửa trong đúng phần wire. CPU ratios alias/coverage: T3/c2_walk: 1.256466/1.327407; T3/tangle_1: 0.299447/1.020292; T3/tangle_2: 0.880735/1.424487; T3/tangle_3: 0.442054/1.276350; T1/c2_walk: 1.089252/1.454578; T3/c2_walk/PC: 1.426446/1.339334. Gate alias<=0,5 **AND** coverage>=1 vẫn giữ; không nhận GO khi còn hàng đỏ. PC chỉ yêu cầu coverage, không nhận GPU/perf PASS. Camera, props legacy và metric nguyên hash lịch sử; file original runner không được cấp nên protocol phục hồi được ghi rõ, không giả nhận runner byte-identical.
+
+Named: 7 pass / 1 fail, 0 skip/TODO; street/GLSL/XB5b1: 43 pass / 0 fail, 0 skip/TODO; selector: `TEST_SELECT pass=948 fail=13 files=136 ms=699704 skip=17`. Các lỗi inherited E10/XB2a/G17b/G9/world_v2_http và brands/diag ngoài phạm vi giữ nguyên. GPU deferred sang XB5b.
+
+STATUS: PARTIAL: T0/T1 no-regression và old-stream/reservation audit đạt; CPU alias AND coverage chưa đạt đủ năm pose; runner lịch sử thiếu, GPU deferred.
