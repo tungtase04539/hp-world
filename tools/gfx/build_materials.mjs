@@ -57,7 +57,22 @@ function refine(row,base){
  if(row.kind==='card')r.renderClass='cut';
  return r;
 }
-export async function buildMaterials({design,xd6,out,kits=fileURLToPath(new URL('../../content/gfx/kits/',import.meta.url)),deferrals}={}){
+// Explicit metadata overlay for owner-approved redraws whose original design
+// index still refuses the old PNG. Publication quality remains in textures.json.
+export function applyMaterialRepairs(catalog,provenance,repairs,source){
+ if(repairs.schema!=='hp.gfx.material-repairs/1'||!Array.isArray(repairs.rows))throw Error('INVALID_MATERIAL_REPAIRS');
+ const c=structuredClone(catalog),p=structuredClone(provenance),tokens=new Set(c.tokens.map(t=>t.id)),seen=new Set();
+ for(const {material:r,provenance:v}of repairs.rows){
+  if(!r||!v||seen.has(r.uid)||r.uid!==r.pkg+'/'+r.id||v.uid!==r.uid||!tokens.has(r.tok)||!Number.isFinite(r.tileM)||r.tileM<=0||v.sourceKind!=='ai'||v.visualTextCheck?.result!=='pass'||!v.visualTextCheck.by||!v.visualTextCheck.at||!v.promptRef||!v.ledgerTag)throw Error('INVALID_MATERIAL_REPAIR_ROW');
+  seen.add(r.uid);c.materials=c.materials.filter(x=>x.uid!==r.uid);c.materials.push(r);p.rows=p.rows.filter(x=>x.uid!==r.uid);p.rows.push(v);
+  c.exclusions=c.exclusions.filter(x=>!(x.pkg===r.pkg&&x.file==='img/'+r.id+'.png'&&x.reason==='VISUAL_CHECK_FAIL'));
+ }
+ for(const [alias,uid]of Object.entries(repairs.textureAliases??{}))if(!seen.has(uid)||typeof alias!=='string'||!alias)throw Error('INVALID_MATERIAL_REPAIR_ALIAS');
+ c.textureAliases={...c.textureAliases,...repairs.textureAliases};c.materials.sort((a,b)=>a.uid.localeCompare(b.uid));p.rows.sort((a,b)=>a.uid.localeCompare(b.uid));
+ if(source)for(const o of [c,p]){o.sources=o.sources.filter(s=>s.file!==source.file);o.sources.push(source);o.sources.sort((a,b)=>a.file.localeCompare(b.file));}
+ return {catalog:c,provenance:p};
+}
+export async function buildMaterials({design,xd6,out,kits=fileURLToPath(new URL('../../content/gfx/kits/',import.meta.url)),deferrals,repairs}={}){
  const sources=[];
  async function read(file,tag,fallback){try{const b=await fs.readFile(file);sources.push({file:tag,sha256:sha(b)});return JSON.parse(b);}catch(e){if(e.code==='ENOENT'&&fallback!==undefined)return fallback;throw e;}}
  async function inventory(dir,prefix){for(const entry of (await fs.readdir(dir,{withFileTypes:true})).sort((a,b)=>a.name.localeCompare(b.name))){const p=path.join(dir,entry.name),rel=prefix+'/'+entry.name;if(entry.isDirectory())await inventory(p,rel);else if(/\.(json|md)$/i.test(entry.name)){const b=await fs.readFile(p);sources.push({file:rel,sha256:sha(b)});}}}
@@ -122,13 +137,14 @@ export async function buildMaterials({design,xd6,out,kits=fileURLToPath(new URL(
  const render={uploadSlice:{T3:2,T2:2,T2M:1,T1:1,T0:1},detail:{profiles:['T3','T2'],frequency:4,fadeM:[2,10],strength:.35,tokens:DETAIL},t1NearM:25,cutAlphaTest:f123.classes?.cut?.alphaTest??.5,glassEnv:.6,flatMetal:{roughness:f123.classes?.metal?.roughness??.35,metalness:f123.classes?.metal?.metalness??.7},verticalWet:.55,tableRows:8,side:{opaque:'FrontSide',cut:'DoubleSide',decal:'FrontSide'},sources:{uploadSlice:'XB3 provisional',detail:'XB3 provisional',t1NearM:'XD5/SPEC.md#8',cutAlphaTest:'XD2-f123/data/materials.json#classes.cut',glassEnv:'XD2-f123/data/materials.json#classes.glass',flatMetal:'XD2-f123/data/materials.json#classes.metal',verticalWet:'XD6/SPEC.md#5.1',side:'XB3 provisional'},texturePolicy:{runtime:rules.runtime,sizes:rules.sizes}};
  const wet={xd6:wetRows.filter(w=>!tokenById.has(WET_MAP[w.id])).map(w=>w.id).sort(),xd1:tokens.filter(t=>t.wetSource==='xd1').map(t=>t.id)};
  const uniqueSources=[...new Map(sources.map(s=>[s.file,s])).values()].sort((a,b)=>a.file.localeCompare(b.file));
- const catalog={schema:'hp.gfx.materials/1',sources:uniqueSources,tokens,guards:Object.fromEntries(Object.entries(d1.guards??{}).filter(([,v])=>Array.isArray(v))),classMap,materials,decals,render,unmapped:{classes:[],wet},exclusions:exclusions.sort((a,b)=>(a.pkg+'/'+a.file).localeCompare(b.pkg+'/'+b.file)),ambiguities:ambiguities.sort((a,b)=>a.class.localeCompare(b.class)),familyClasses,families,paletteFamilies:Object.fromEntries(Object.entries(PALETTE_FAMILY_NO).map(([k,v])=>[k,kitIndex.kits.filter(f=>v.includes(f.familyNo)).map(f=>f.family)])),wetMapping:WET_MAP};
- const ground={schema:'hp.gfx.provenance/1',sources:uniqueSources,rows:provenance};
+ let catalog={schema:'hp.gfx.materials/1',sources:uniqueSources,tokens,guards:Object.fromEntries(Object.entries(d1.guards??{}).filter(([,v])=>Array.isArray(v))),classMap,materials,decals,render,unmapped:{classes:[],wet},exclusions:exclusions.sort((a,b)=>(a.pkg+'/'+a.file).localeCompare(b.pkg+'/'+b.file)),ambiguities:ambiguities.sort((a,b)=>a.class.localeCompare(b.class)),familyClasses,families,paletteFamilies:Object.fromEntries(Object.entries(PALETTE_FAMILY_NO).map(([k,v])=>[k,kitIndex.kits.filter(f=>v.includes(f.familyNo)).map(f=>f.family)])),wetMapping:WET_MAP};
+ let ground={schema:'hp.gfx.provenance/1',sources:uniqueSources,rows:provenance};
+ if(repairs){const bytes=await fs.readFile(repairs),updated=applyMaterialRepairs(catalog,ground,JSON.parse(bytes),{file:'content/gfx/material_repairs.json',sha256:sha(bytes)});catalog=updated.catalog;ground=updated.provenance;}
  for(const obj of [catalog,ground]){const hits=brandHits(serial(obj));if(hits.length)throw Error('BRAND_HITS:'+JSON.stringify(hits.slice(0,8)));}
  await fs.mkdir(out,{recursive:true});await fs.writeFile(path.join(out,'materials.json'),serial(catalog));await fs.writeFile(path.join(out,'provenance.json'),serial(ground));return catalog;
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  const args=process.argv.slice(2),get=k=>args[args.indexOf(k)+1];
- const c=await buildMaterials({design:get('--design'),xd6:get('--xd6'),out:get('--out'),...(args.includes('--kits')?{kits:get('--kits')}:{}),...(args.includes('--deferrals')?{deferrals:get('--deferrals')}:{})});
+  const c=await buildMaterials({design:get('--design'),xd6:get('--xd6'),out:get('--out'),...(args.includes('--kits')?{kits:get('--kits')}:{}),...(args.includes('--deferrals')?{deferrals:get('--deferrals')}:{}),...(args.includes('--repairs')?{repairs:get('--repairs')}:{})});
  console.log(JSON.stringify({tokens:c.tokens.length,materials:c.materials.length,decals:c.decals.length,exclusions:c.exclusions.length,unmapped:c.unmapped}));
 }

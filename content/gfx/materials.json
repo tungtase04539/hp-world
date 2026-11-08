@@ -4649,18 +4649,6 @@
       "refused": true
     },
     {
-      "file": "img/gfx_xd2_civ_brick_red_paver_yard.png",
-      "pkg": "xd2-f789",
-      "reason": "VISUAL_CHECK_FAIL",
-      "refused": true
-    },
-    {
-      "file": "img/gfx_xd2_civ_cement_tile_pattern.png",
-      "pkg": "xd2-f789",
-      "reason": "VISUAL_CHECK_FAIL",
-      "refused": true
-    },
-    {
       "file": "img/gfx_xd2_civ_concept_hospital.png",
       "id": "gfx_xd2_civ_concept_hospital",
       "pkg": "xd2-f789",
@@ -4691,12 +4679,6 @@
       "reason": "look_reference_not_texture"
     },
     {
-      "file": "img/gfx_xd2_civ_washed_stone_beige.png",
-      "pkg": "xd2-f789",
-      "reason": "VISUAL_CHECK_FAIL",
-      "refused": true
-    },
-    {
       "file": "img/gfx_xd2_mkt_concept_concrete_hall.png",
       "id": "gfx_xd2_mkt_concept_concrete_hall",
       "pkg": "xd2-f789",
@@ -4719,12 +4701,6 @@
       "id": "gfx_xd2_mkt_concept_ward_shed",
       "pkg": "xd2-f789",
       "reason": "look_reference_not_texture"
-    },
-    {
-      "file": "img/gfx_xd2_mkt_concrete_floor_stained.png",
-      "pkg": "xd2-f789",
-      "reason": "VISUAL_CHECK_FAIL",
-      "refused": true
     },
     {
       "file": "img/gfx_xd2_tmp_concept_communal_house.png",
@@ -9853,6 +9829,48 @@
     },
     {
       "alphaMeaning": "none",
+      "class": "ground.paver",
+      "detail": false,
+      "family": "civic",
+      "hero": false,
+      "id": "gfx_xd2_civ_brick_red_paver_yard",
+      "kind": "mat",
+      "lite": 512,
+      "pkg": "xd2-f789",
+      "puddle": true,
+      "renderClass": "ground",
+      "srcH": 2048,
+      "srcW": 2048,
+      "tileM": 2,
+      "tiling": true,
+      "tint": false,
+      "tok": "ground.paver_concrete",
+      "uid": "xd2-f789/gfx_xd2_civ_brick_red_paver_yard",
+      "variant": null
+    },
+    {
+      "alphaMeaning": "none",
+      "class": "wall.concrete",
+      "detail": true,
+      "family": "civic",
+      "hero": false,
+      "id": "gfx_xd2_civ_cement_tile_pattern",
+      "kind": "mat",
+      "lite": 512,
+      "pkg": "xd2-f789",
+      "puddle": true,
+      "renderClass": "wall",
+      "srcH": 2048,
+      "srcW": 2048,
+      "tileM": 1.2,
+      "tiling": true,
+      "tint": false,
+      "tok": "wall.concrete_bare",
+      "uid": "xd2-f789/gfx_xd2_civ_cement_tile_pattern",
+      "variant": null
+    },
+    {
+      "alphaMeaning": "none",
       "class": "wall.tile",
       "detail": false,
       "family": "civic",
@@ -10251,6 +10269,27 @@
       "variant": null
     },
     {
+      "alphaMeaning": "none",
+      "class": "wall.stone",
+      "detail": false,
+      "family": "civic",
+      "hero": false,
+      "id": "gfx_xd2_civ_washed_stone_beige",
+      "kind": "mat",
+      "lite": 512,
+      "pkg": "xd2-f789",
+      "puddle": true,
+      "renderClass": "wall",
+      "srcH": 2048,
+      "srcW": 2048,
+      "tileM": 1.5,
+      "tiling": true,
+      "tint": false,
+      "tok": "wall.terrazzo_washed",
+      "uid": "xd2-f789/gfx_xd2_civ_washed_stone_beige",
+      "variant": null
+    },
+    {
       "alphaMeaning": "cutout",
       "class": "door.glass",
       "detail": false,
@@ -10374,6 +10413,27 @@
       "tint": false,
       "tok": "wall.plaster_paint",
       "uid": "xd2-f789/gfx_xd2_mkt_column_paint_peeling",
+      "variant": null
+    },
+    {
+      "alphaMeaning": "none",
+      "class": "ground.concrete",
+      "detail": true,
+      "family": "market",
+      "hero": false,
+      "id": "gfx_xd2_mkt_concrete_floor_stained",
+      "kind": "mat",
+      "lite": 512,
+      "pkg": "xd2-f789",
+      "puddle": true,
+      "renderClass": "ground",
+      "srcH": 2048,
+      "srcW": 2048,
+      "tileM": 3,
+      "tiling": true,
+      "tint": false,
+      "tok": "ground.concrete_yard",
+      "uid": "xd2-f789/gfx_xd2_mkt_concrete_floor_stained",
       "variant": null
     },
     {
@@ -16668,6 +16728,10 @@
       "sha256": "aff42e75b68ac0fefd42b836bfd8b2fa0bbe4f6143e2471f6b2f877f097692f6"
     },
     {
+      "file": "content/gfx/material_repairs.json",
+      "sha256": "9484b34b63287addcafb694bdaf93c0c094c12df3213d2a4855a98578808239a"
+    },
+    {
       "file": "design/XD1/data/materials_tk.json",
       "sha256": "825e24c0db660e4823eb4e814eb5a3c80125d9a29fbf5eb8cf718907d4757613"
     },
@@ -16796,6 +16860,12 @@
       "sha256": "c7b6e9bf5a162602d4411c1310b86b83324aa3e9d0dc14ba81b82258a2d942fa"
     }
   ],
+  "textureAliases": {
+    "civ.floor.cementtile": "xd2-f789/gfx_xd2_civ_cement_tile_pattern",
+    "civ.paver.brick": "xd2-f789/gfx_xd2_civ_brick_red_paver_yard",
+    "civ.stone.washed": "xd2-f789/gfx_xd2_civ_washed_stone_beige",
+    "mkt.floor.concrete": "xd2-f789/gfx_xd2_mkt_concrete_floor_stained"
+  },
   "tokens": [
     {
       "albedo_lum_linear": {

@@ -323,6 +323,7 @@
             "XD2-F10-12/f12_site_concrete_formwork",
             "XD2-F10-12/f12_temp_ton_patchwork",
             "XD2-f123/xd2_roof_flat_concrete",
+            "xd2-f789/gfx_xd2_civ_washed_stone_beige",
             "XD5/insert_concrete_cover",
             "XD5/insert_drain_channel",
             "XD5/insert_gully_grate",
@@ -368,8 +369,7 @@
             "XD5/road_setts_granite_a",
             "XD5/road_setts_granite_b",
             "XD5/roof_clay_flat_a",
-            "XD5/roof_clay_flat_b",
-            "XD5/wall_terrazzo_wall"
+            "XD5/roof_clay_flat_b"
           ],
           "usedBytes": 4210080,
           "x": -300,
@@ -503,6 +503,7 @@
             "XD2-F10-12/f12_site_concrete_formwork",
             "XD2-F10-12/f12_temp_ton_patchwork",
             "XD2-f123/xd2_roof_flat_concrete",
+            "xd2-f789/gfx_xd2_civ_washed_stone_beige",
             "XD5/insert_concrete_cover",
             "XD5/insert_drain_channel",
             "XD5/insert_gully_grate",
@@ -548,8 +549,7 @@
             "XD5/road_setts_granite_a",
             "XD5/road_setts_granite_b",
             "XD5/roof_clay_flat_a",
-            "XD5/roof_clay_flat_b",
-            "XD5/wall_terrazzo_wall"
+            "XD5/roof_clay_flat_b"
           ],
           "usedBytes": 4210080,
           "x": -150,
@@ -870,6 +870,7 @@
             "XD2-F10-12/f12_site_concrete_formwork",
             "XD2-F10-12/f12_temp_ton_patchwork",
             "XD2-f123/xd2_roof_flat_concrete",
+            "xd2-f789/gfx_xd2_civ_washed_stone_beige",
             "XD5/insert_concrete_cover",
             "XD5/insert_drain_channel",
             "XD5/insert_gully_grate",
@@ -915,8 +916,7 @@
             "XD5/road_setts_granite_a",
             "XD5/road_setts_granite_b",
             "XD5/roof_clay_flat_a",
-            "XD5/roof_clay_flat_b",
-            "XD5/wall_terrazzo_wall"
+            "XD5/roof_clay_flat_b"
           ],
           "usedBytes": 2279856,
           "x": -300,
@@ -1050,6 +1050,7 @@
             "XD2-F10-12/f12_site_concrete_formwork",
             "XD2-F10-12/f12_temp_ton_patchwork",
             "XD2-f123/xd2_roof_flat_concrete",
+            "xd2-f789/gfx_xd2_civ_washed_stone_beige",
             "XD5/insert_concrete_cover",
             "XD5/insert_drain_channel",
             "XD5/insert_gully_grate",
@@ -1095,8 +1096,7 @@
             "XD5/road_setts_granite_a",
             "XD5/road_setts_granite_b",
             "XD5/roof_clay_flat_a",
-            "XD5/roof_clay_flat_b",
-            "XD5/wall_terrazzo_wall"
+            "XD5/roof_clay_flat_b"
           ],
           "usedBytes": 2279856,
           "x": -150,
@@ -1225,7 +1225,7 @@
             "flatSlots": 2,
             "h": 256,
             "key": "albedo:256x256",
-            "layers": 55,
+            "layers": 56,
             "levels": 9,
             "requestedCapacity": 72,
             "source": {
@@ -1540,7 +1540,7 @@
             "flatSlots": 0,
             "h": 256,
             "key": "nrao:albedo:256x256",
-            "layers": 55,
+            "layers": 56,
             "levels": 9,
             "requestedCapacity": 72,
             "source": {
@@ -1626,7 +1626,7 @@
             "tube_old"
           ],
           "id": "block:2,-2",
-          "materials": 167,
+          "materials": 168,
           "pools": [
             {
               "flatSlots": 2,
@@ -1686,7 +1686,7 @@
               "flatSlots": 2,
               "h": 256,
               "key": "albedo:256x256",
-              "layers": 55,
+              "layers": 56,
               "levels": 9,
               "source": {
                 "h": 512,
@@ -1929,7 +1929,7 @@
               "flatSlots": 0,
               "h": 256,
               "key": "nrao:albedo:256x256",
-              "layers": 55,
+              "layers": 56,
               "levels": 9,
               "source": {
                 "h": 512,
@@ -2033,6 +2033,7 @@
             "xd2-f789/gfx_xd2_civ_decal_damp_base",
             "xd2-f789/gfx_xd2_civ_decal_rust_runs",
             "xd2-f789/gfx_xd2_civ_decal_sill_streaks",
+            "xd2-f789/gfx_xd2_civ_washed_stone_beige",
             "xd2-f789/gfx_xd2_tmp_decal_incense_soot",
             "xd2-f789/gfx_xd2_tmp_decal_lichen_spots",
             "xd2-f789/gfx_xd2_tmp_decal_moss_edges",
@@ -2149,7 +2150,7 @@
             "XD5/wall_wood_planks_a",
             "XD5/wall_wood_planks_b"
           ],
-          "usedBytes": 12497136,
+          "usedBytes": 12671952,
           "x": 600,
           "z": -600
         },
@@ -2170,7 +2171,7 @@
             "tube_old"
           ],
           "id": "far_0",
-          "materials": 169,
+          "materials": 170,
           "pools": [
             {
               "flatSlots": 2,
@@ -2230,7 +2231,7 @@
               "flatSlots": 2,
               "h": 256,
               "key": "albedo:256x256",
-              "layers": 53,
+              "layers": 54,
               "levels": 9,
               "source": {
                 "h": 512,
@@ -2473,7 +2474,7 @@
               "flatSlots": 0,
               "h": 256,
               "key": "nrao:albedo:256x256",
-              "layers": 53,
+              "layers": 54,
               "levels": 9,
               "source": {
                 "h": 512,
@@ -2575,6 +2576,7 @@
             "xd2-f789/gfx_xd2_civ_decal_damp_base",
             "xd2-f789/gfx_xd2_civ_decal_rust_runs",
             "xd2-f789/gfx_xd2_civ_decal_sill_streaks",
+            "xd2-f789/gfx_xd2_civ_washed_stone_beige",
             "xd2-f789/gfx_xd2_mkt_decal_floor_stains",
             "xd2-f789/gfx_xd2_mkt_decal_rust_runs_roof",
             "xd2-f789/gfx_xd2_mkt_decal_shutter_grime",
@@ -2695,7 +2697,7 @@
             "XD5/wall_wood_planks_a",
             "XD5/wall_wood_planks_b"
           ],
-          "usedBytes": 12256864,
+          "usedBytes": 12431680,
           "x": 0,
           "z": 0
         }
@@ -2820,7 +2822,7 @@
             "flatSlots": 2,
             "h": 256,
             "key": "albedo:256x256",
-            "layers": 55,
+            "layers": 56,
             "levels": 9,
             "requestedCapacity": 72,
             "source": {
@@ -3135,7 +3137,7 @@
             "flatSlots": 0,
             "h": 256,
             "key": "nrao:albedo:256x256",
-            "layers": 55,
+            "layers": 56,
             "levels": 9,
             "requestedCapacity": 72,
             "source": {
@@ -3221,7 +3223,7 @@
             "tube_old"
           ],
           "id": "block:2,-2",
-          "materials": 167,
+          "materials": 168,
           "pools": [
             {
               "flatSlots": 2,
@@ -3281,7 +3283,7 @@
               "flatSlots": 2,
               "h": 256,
               "key": "albedo:256x256",
-              "layers": 55,
+              "layers": 56,
               "levels": 9,
               "source": {
                 "h": 512,
@@ -3524,7 +3526,7 @@
               "flatSlots": 0,
               "h": 256,
               "key": "nrao:albedo:256x256",
-              "layers": 55,
+              "layers": 56,
               "levels": 9,
               "source": {
                 "h": 512,
@@ -3628,6 +3630,7 @@
             "xd2-f789/gfx_xd2_civ_decal_damp_base",
             "xd2-f789/gfx_xd2_civ_decal_rust_runs",
             "xd2-f789/gfx_xd2_civ_decal_sill_streaks",
+            "xd2-f789/gfx_xd2_civ_washed_stone_beige",
             "xd2-f789/gfx_xd2_tmp_decal_incense_soot",
             "xd2-f789/gfx_xd2_tmp_decal_lichen_spots",
             "xd2-f789/gfx_xd2_tmp_decal_moss_edges",
@@ -3744,7 +3747,7 @@
             "XD5/wall_wood_planks_a",
             "XD5/wall_wood_planks_b"
           ],
-          "usedBytes": 9729536,
+          "usedBytes": 9860648,
           "x": 600,
           "z": -600
         },
@@ -3765,7 +3768,7 @@
             "tube_old"
           ],
           "id": "far_0",
-          "materials": 169,
+          "materials": 170,
           "pools": [
             {
               "flatSlots": 2,
@@ -3825,7 +3828,7 @@
               "flatSlots": 2,
               "h": 256,
               "key": "albedo:256x256",
-              "layers": 53,
+              "layers": 54,
               "levels": 9,
               "source": {
                 "h": 512,
@@ -4068,7 +4071,7 @@
               "flatSlots": 0,
               "h": 256,
               "key": "nrao:albedo:256x256",
-              "layers": 53,
+              "layers": 54,
               "levels": 9,
               "source": {
                 "h": 512,
@@ -4170,6 +4173,7 @@
             "xd2-f789/gfx_xd2_civ_decal_damp_base",
             "xd2-f789/gfx_xd2_civ_decal_rust_runs",
             "xd2-f789/gfx_xd2_civ_decal_sill_streaks",
+            "xd2-f789/gfx_xd2_civ_washed_stone_beige",
             "xd2-f789/gfx_xd2_mkt_decal_floor_stains",
             "xd2-f789/gfx_xd2_mkt_decal_rust_runs_roof",
             "xd2-f789/gfx_xd2_mkt_decal_shutter_grime",
@@ -4290,7 +4294,7 @@
             "XD5/wall_wood_planks_a",
             "XD5/wall_wood_planks_b"
           ],
-          "usedBytes": 9565736,
+          "usedBytes": 9696848,
           "x": 0,
           "z": 0
         }
@@ -4298,7 +4302,7 @@
     },
     "T2": {
       "desktop": {
-        "allocatedBytes": 110279296,
+        "allocatedBytes": 113076736,
         "capacityLimited": false,
         "caps": {
           "bptc": true,
@@ -4343,16 +4347,16 @@
         "overBytes": 0,
         "pools": [
           {
-            "allocatedBytes": 30777728,
-            "capacity": 88,
+            "allocatedBytes": 32176704,
+            "capacity": 92,
             "capacityLimited": false,
-            "fallbackBytes": 5632,
+            "fallbackBytes": 5888,
             "flatSlots": 2,
             "h": 512,
             "key": "albedo:512x512",
-            "layers": 70,
+            "layers": 71,
             "levels": 10,
-            "requestedCapacity": 88,
+            "requestedCapacity": 92,
             "source": {
               "h": 1024,
               "key": "albedo:1024x1024",
@@ -4360,7 +4364,7 @@
               "w": 1024
             },
             "table": true,
-            "tableBytes": 11520,
+            "tableBytes": 12032,
             "target": {
               "block": [
                 4,
@@ -4373,7 +4377,7 @@
               "name": "BC7",
               "transcoder": 7
             },
-            "textureBytes": 30760576,
+            "textureBytes": 32158784,
             "w": 512,
             "worstCountView": "block:2,-2"
           },
@@ -4658,16 +4662,16 @@
             "worstCountView": "block:-7,-4"
           },
           {
-            "allocatedBytes": 30766208,
-            "capacity": 88,
+            "allocatedBytes": 32164672,
+            "capacity": 92,
             "capacityLimited": false,
-            "fallbackBytes": 5632,
+            "fallbackBytes": 5888,
             "flatSlots": 0,
             "h": 512,
             "key": "nrao:albedo:512x512",
-            "layers": 70,
+            "layers": 71,
             "levels": 10,
-            "requestedCapacity": 88,
+            "requestedCapacity": 92,
             "source": {
               "h": 1024,
               "key": "nrao:albedo:1024x1024",
@@ -4688,7 +4692,7 @@
               "name": "BC7",
               "transcoder": 7
             },
-            "textureBytes": 30760576,
+            "textureBytes": 32158784,
             "w": 512,
             "worstCountView": "block:2,-2"
           },
@@ -4787,7 +4791,7 @@
             "tube_old"
           ],
           "id": "block:0,-1",
-          "materials": 186,
+          "materials": 187,
           "pools": [
             {
               "flatSlots": 2,
@@ -4820,7 +4824,7 @@
               "flatSlots": 2,
               "h": 512,
               "key": "albedo:512x512",
-              "layers": 69,
+              "layers": 70,
               "levels": 10,
               "source": {
                 "h": 1024,
@@ -5063,7 +5067,7 @@
               "flatSlots": 0,
               "h": 512,
               "key": "nrao:albedo:512x512",
-              "layers": 69,
+              "layers": 70,
               "levels": 10,
               "source": {
                 "h": 1024,
@@ -5166,6 +5170,7 @@
             "xd2-f789/gfx_xd2_civ_decal_damp_base",
             "xd2-f789/gfx_xd2_civ_decal_rust_runs",
             "xd2-f789/gfx_xd2_civ_decal_sill_streaks",
+            "xd2-f789/gfx_xd2_civ_washed_stone_beige",
             "xd2-f789/gfx_xd2_mkt_decal_floor_stains",
             "xd2-f789/gfx_xd2_mkt_decal_rust_runs_roof",
             "xd2-f789/gfx_xd2_mkt_decal_shutter_grime",
@@ -5302,7 +5307,7 @@
             "XD5/wall_wood_planks_a",
             "XD5/wall_wood_planks_b"
           ],
-          "usedBytes": 84433472,
+          "usedBytes": 85132576,
           "x": 0,
           "z": -300
         },
@@ -5323,7 +5328,7 @@
             "tube_old"
           ],
           "id": "cam_spawn",
-          "materials": 186,
+          "materials": 187,
           "pools": [
             {
               "flatSlots": 2,
@@ -5356,7 +5361,7 @@
               "flatSlots": 2,
               "h": 512,
               "key": "albedo:512x512",
-              "layers": 69,
+              "layers": 70,
               "levels": 10,
               "source": {
                 "h": 1024,
@@ -5599,7 +5604,7 @@
               "flatSlots": 0,
               "h": 512,
               "key": "nrao:albedo:512x512",
-              "layers": 69,
+              "layers": 70,
               "levels": 10,
               "source": {
                 "h": 1024,
@@ -5702,6 +5707,7 @@
             "xd2-f789/gfx_xd2_civ_decal_damp_base",
             "xd2-f789/gfx_xd2_civ_decal_rust_runs",
             "xd2-f789/gfx_xd2_civ_decal_sill_streaks",
+            "xd2-f789/gfx_xd2_civ_washed_stone_beige",
             "xd2-f789/gfx_xd2_mkt_decal_floor_stains",
             "xd2-f789/gfx_xd2_mkt_decal_rust_runs_roof",
             "xd2-f789/gfx_xd2_mkt_decal_shutter_grime",
@@ -5838,13 +5844,13 @@
             "XD5/wall_wood_planks_a",
             "XD5/wall_wood_planks_b"
           ],
-          "usedBytes": 84433472,
+          "usedBytes": 85132576,
           "x": 0,
           "z": 60
         }
       },
       "phone": {
-        "allocatedBytes": 91565312,
+        "allocatedBytes": 93663648,
         "capacityLimited": false,
         "caps": {
           "astc": true,
@@ -5889,16 +5895,16 @@
         "overBytes": 0,
         "pools": [
           {
-            "allocatedBytes": 15397440,
-            "capacity": 88,
+            "allocatedBytes": 16097312,
+            "capacity": 92,
             "capacityLimited": false,
-            "fallbackBytes": 5632,
+            "fallbackBytes": 5888,
             "flatSlots": 2,
             "h": 512,
             "key": "albedo:512x512",
-            "layers": 70,
+            "layers": 71,
             "levels": 10,
-            "requestedCapacity": 88,
+            "requestedCapacity": 92,
             "source": {
               "h": 1024,
               "key": "albedo:1024x1024",
@@ -5906,7 +5912,7 @@
               "w": 1024
             },
             "table": true,
-            "tableBytes": 11520,
+            "tableBytes": 12032,
             "target": {
               "block": [
                 4,
@@ -5919,7 +5925,7 @@
               "name": "ETC2_RGB",
               "transcoder": 0
             },
-            "textureBytes": 15380288,
+            "textureBytes": 16079392,
             "w": 512,
             "worstCountView": "block:2,-2"
           },
@@ -6204,16 +6210,16 @@
             "worstCountView": "block:-7,-4"
           },
           {
-            "allocatedBytes": 30766208,
-            "capacity": 88,
+            "allocatedBytes": 32164672,
+            "capacity": 92,
             "capacityLimited": false,
-            "fallbackBytes": 5632,
+            "fallbackBytes": 5888,
             "flatSlots": 0,
             "h": 512,
             "key": "nrao:albedo:512x512",
-            "layers": 70,
+            "layers": 71,
             "levels": 10,
-            "requestedCapacity": 88,
+            "requestedCapacity": 92,
             "source": {
               "h": 1024,
               "key": "nrao:albedo:1024x1024",
@@ -6234,7 +6240,7 @@
               "name": "ASTC_4x4",
               "transcoder": 10
             },
-            "textureBytes": 30760576,
+            "textureBytes": 32158784,
             "w": 512,
             "worstCountView": "block:2,-2"
           },
@@ -6333,7 +6339,7 @@
             "tube_old"
           ],
           "id": "block:0,-1",
-          "materials": 186,
+          "materials": 187,
           "pools": [
             {
               "flatSlots": 2,
@@ -6366,7 +6372,7 @@
               "flatSlots": 2,
               "h": 512,
               "key": "albedo:512x512",
-              "layers": 69,
+              "layers": 70,
               "levels": 10,
               "source": {
                 "h": 1024,
@@ -6609,7 +6615,7 @@
               "flatSlots": 0,
               "h": 512,
               "key": "nrao:albedo:512x512",
-              "layers": 69,
+              "layers": 70,
               "levels": 10,
               "source": {
                 "h": 1024,
@@ -6712,6 +6718,7 @@
             "xd2-f789/gfx_xd2_civ_decal_damp_base",
             "xd2-f789/gfx_xd2_civ_decal_rust_runs",
             "xd2-f789/gfx_xd2_civ_decal_sill_streaks",
+            "xd2-f789/gfx_xd2_civ_washed_stone_beige",
             "xd2-f789/gfx_xd2_mkt_decal_floor_stains",
             "xd2-f789/gfx_xd2_mkt_decal_rust_runs_roof",
             "xd2-f789/gfx_xd2_mkt_decal_shutter_grime",
@@ -6848,7 +6855,7 @@
             "XD5/wall_wood_planks_a",
             "XD5/wall_wood_planks_b"
           ],
-          "usedBytes": 69898304,
+          "usedBytes": 70422632,
           "x": 0,
           "z": -300
         },
@@ -6869,7 +6876,7 @@
             "tube_old"
           ],
           "id": "cam_spawn",
-          "materials": 186,
+          "materials": 187,
           "pools": [
             {
               "flatSlots": 2,
@@ -6902,7 +6909,7 @@
               "flatSlots": 2,
               "h": 512,
               "key": "albedo:512x512",
-              "layers": 69,
+              "layers": 70,
               "levels": 10,
               "source": {
                 "h": 1024,
@@ -7145,7 +7152,7 @@
               "flatSlots": 0,
               "h": 512,
               "key": "nrao:albedo:512x512",
-              "layers": 69,
+              "layers": 70,
               "levels": 10,
               "source": {
                 "h": 1024,
@@ -7248,6 +7255,7 @@
             "xd2-f789/gfx_xd2_civ_decal_damp_base",
             "xd2-f789/gfx_xd2_civ_decal_rust_runs",
             "xd2-f789/gfx_xd2_civ_decal_sill_streaks",
+            "xd2-f789/gfx_xd2_civ_washed_stone_beige",
             "xd2-f789/gfx_xd2_mkt_decal_floor_stains",
             "xd2-f789/gfx_xd2_mkt_decal_rust_runs_roof",
             "xd2-f789/gfx_xd2_mkt_decal_shutter_grime",
@@ -7384,7 +7392,7 @@
             "XD5/wall_wood_planks_a",
             "XD5/wall_wood_planks_b"
           ],
-          "usedBytes": 69898304,
+          "usedBytes": 70422632,
           "x": 0,
           "z": 60
         }
@@ -7554,7 +7562,7 @@
             "flatSlots": 2,
             "h": 256,
             "key": "albedo:256x256",
-            "layers": 50,
+            "layers": 51,
             "levels": 9,
             "requestedCapacity": 64,
             "source": {
@@ -7939,7 +7947,7 @@
             "flatSlots": 0,
             "h": 256,
             "key": "nrao:albedo:256x256",
-            "layers": 50,
+            "layers": 51,
             "levels": 9,
             "requestedCapacity": 64,
             "source": {
@@ -8026,7 +8034,7 @@
             "tube_old"
           ],
           "id": "block:0,-1",
-          "materials": 186,
+          "materials": 187,
           "pools": [
             {
               "flatSlots": 2,
@@ -8059,7 +8067,7 @@
               "flatSlots": 2,
               "h": 256,
               "key": "albedo:256x256",
-              "layers": 49,
+              "layers": 50,
               "levels": 9,
               "source": {
                 "h": 512,
@@ -8356,7 +8364,7 @@
               "flatSlots": 0,
               "h": 256,
               "key": "nrao:albedo:256x256",
-              "layers": 49,
+              "layers": 50,
               "levels": 9,
               "source": {
                 "h": 512,
@@ -8513,6 +8521,7 @@
             "xd2-f789/gfx_xd2_civ_decal_damp_base",
             "xd2-f789/gfx_xd2_civ_decal_rust_runs",
             "xd2-f789/gfx_xd2_civ_decal_sill_streaks",
+            "xd2-f789/gfx_xd2_civ_washed_stone_beige",
             "xd2-f789/gfx_xd2_mkt_decal_floor_stains",
             "xd2-f789/gfx_xd2_mkt_decal_rust_runs_roof",
             "xd2-f789/gfx_xd2_mkt_decal_shutter_grime",
@@ -8649,7 +8658,7 @@
             "XD5/wall_wood_planks_a",
             "XD5/wall_wood_planks_b"
           ],
-          "usedBytes": 31898176,
+          "usedBytes": 32072992,
           "x": 0,
           "z": -300
         },
@@ -8670,7 +8679,7 @@
             "tube_old"
           ],
           "id": "far_0",
-          "materials": 186,
+          "materials": 187,
           "pools": [
             {
               "flatSlots": 2,
@@ -8703,7 +8712,7 @@
               "flatSlots": 2,
               "h": 256,
               "key": "albedo:256x256",
-              "layers": 49,
+              "layers": 50,
               "levels": 9,
               "source": {
                 "h": 512,
@@ -9000,7 +9009,7 @@
               "flatSlots": 0,
               "h": 256,
               "key": "nrao:albedo:256x256",
-              "layers": 49,
+              "layers": 50,
               "levels": 9,
               "source": {
                 "h": 512,
@@ -9157,6 +9166,7 @@
             "xd2-f789/gfx_xd2_civ_decal_damp_base",
             "xd2-f789/gfx_xd2_civ_decal_rust_runs",
             "xd2-f789/gfx_xd2_civ_decal_sill_streaks",
+            "xd2-f789/gfx_xd2_civ_washed_stone_beige",
             "xd2-f789/gfx_xd2_mkt_decal_floor_stains",
             "xd2-f789/gfx_xd2_mkt_decal_rust_runs_roof",
             "xd2-f789/gfx_xd2_mkt_decal_shutter_grime",
@@ -9293,7 +9303,7 @@
             "XD5/wall_wood_planks_a",
             "XD5/wall_wood_planks_b"
           ],
-          "usedBytes": 31898176,
+          "usedBytes": 32072992,
           "x": 0,
           "z": 0
         }
@@ -9461,7 +9471,7 @@
             "flatSlots": 2,
             "h": 256,
             "key": "albedo:256x256",
-            "layers": 50,
+            "layers": 51,
             "levels": 9,
             "requestedCapacity": 64,
             "source": {
@@ -9846,7 +9856,7 @@
             "flatSlots": 0,
             "h": 256,
             "key": "nrao:albedo:256x256",
-            "layers": 50,
+            "layers": 51,
             "levels": 9,
             "requestedCapacity": 64,
             "source": {
@@ -9933,7 +9943,7 @@
             "tube_old"
           ],
           "id": "block:0,-1",
-          "materials": 186,
+          "materials": 187,
           "pools": [
             {
               "flatSlots": 2,
@@ -9966,7 +9976,7 @@
               "flatSlots": 2,
               "h": 256,
               "key": "albedo:256x256",
-              "layers": 49,
+              "layers": 50,
               "levels": 9,
               "source": {
                 "h": 512,
@@ -10263,7 +10273,7 @@
               "flatSlots": 0,
               "h": 256,
               "key": "nrao:albedo:256x256",
-              "layers": 49,
+              "layers": 50,
               "levels": 9,
               "source": {
                 "h": 512,
@@ -10420,6 +10430,7 @@
             "xd2-f789/gfx_xd2_civ_decal_damp_base",
             "xd2-f789/gfx_xd2_civ_decal_rust_runs",
             "xd2-f789/gfx_xd2_civ_decal_sill_streaks",
+            "xd2-f789/gfx_xd2_civ_washed_stone_beige",
             "xd2-f789/gfx_xd2_mkt_decal_floor_stains",
             "xd2-f789/gfx_xd2_mkt_decal_rust_runs_roof",
             "xd2-f789/gfx_xd2_mkt_decal_shutter_grime",
@@ -10556,7 +10567,7 @@
             "XD5/wall_wood_planks_a",
             "XD5/wall_wood_planks_b"
           ],
-          "usedBytes": 25567296,
+          "usedBytes": 25698408,
           "x": 0,
           "z": -300
         },
@@ -10577,7 +10588,7 @@
             "tube_old"
           ],
           "id": "far_0",
-          "materials": 186,
+          "materials": 187,
           "pools": [
             {
               "flatSlots": 2,
@@ -10610,7 +10621,7 @@
               "flatSlots": 2,
               "h": 256,
               "key": "albedo:256x256",
-              "layers": 49,
+              "layers": 50,
               "levels": 9,
               "source": {
                 "h": 512,
@@ -10907,7 +10918,7 @@
               "flatSlots": 0,
               "h": 256,
               "key": "nrao:albedo:256x256",
-              "layers": 49,
+              "layers": 50,
               "levels": 9,
               "source": {
                 "h": 512,
@@ -11064,6 +11075,7 @@
             "xd2-f789/gfx_xd2_civ_decal_damp_base",
             "xd2-f789/gfx_xd2_civ_decal_rust_runs",
             "xd2-f789/gfx_xd2_civ_decal_sill_streaks",
+            "xd2-f789/gfx_xd2_civ_washed_stone_beige",
             "xd2-f789/gfx_xd2_mkt_decal_floor_stains",
             "xd2-f789/gfx_xd2_mkt_decal_rust_runs_roof",
             "xd2-f789/gfx_xd2_mkt_decal_shutter_grime",
@@ -11200,7 +11212,7 @@
             "XD5/wall_wood_planks_a",
             "XD5/wall_wood_planks_b"
           ],
-          "usedBytes": 25567296,
+          "usedBytes": 25698408,
           "x": 0,
           "z": 0
         }
@@ -11265,7 +11277,7 @@
             "flatSlots": 2,
             "h": 512,
             "key": "albedo:512x512",
-            "layers": 50,
+            "layers": 51,
             "levels": 10,
             "requestedCapacity": 64,
             "source": {
@@ -11650,7 +11662,7 @@
             "flatSlots": 0,
             "h": 512,
             "key": "nrao:albedo:512x512",
-            "layers": 50,
+            "layers": 51,
             "levels": 10,
             "requestedCapacity": 64,
             "source": {
@@ -11842,7 +11854,7 @@
             "tube_old"
           ],
           "id": "block:0,-1",
-          "materials": 186,
+          "materials": 187,
           "pools": [
             {
               "flatSlots": 2,
@@ -11929,7 +11941,7 @@
               "flatSlots": 2,
               "h": 512,
               "key": "albedo:512x512",
-              "layers": 49,
+              "layers": 50,
               "levels": 10,
               "source": {
                 "h": 1024,
@@ -12226,7 +12238,7 @@
               "flatSlots": 0,
               "h": 512,
               "key": "nrao:albedo:512x512",
-              "layers": 49,
+              "layers": 50,
               "levels": 10,
               "source": {
                 "h": 1024,
@@ -12329,6 +12341,7 @@
             "xd2-f789/gfx_xd2_civ_decal_damp_base",
             "xd2-f789/gfx_xd2_civ_decal_rust_runs",
             "xd2-f789/gfx_xd2_civ_decal_sill_streaks",
+            "xd2-f789/gfx_xd2_civ_washed_stone_beige",
             "xd2-f789/gfx_xd2_mkt_decal_floor_stains",
             "xd2-f789/gfx_xd2_mkt_decal_rust_runs_roof",
             "xd2-f789/gfx_xd2_mkt_decal_shutter_grime",
@@ -12465,7 +12478,7 @@
             "XD5/wall_wood_planks_a",
             "XD5/wall_wood_planks_b"
           ],
-          "usedBytes": 127556160,
+          "usedBytes": 128255264,
           "x": 0,
           "z": -300
         },
@@ -12486,7 +12499,7 @@
             "tube_old"
           ],
           "id": "cam_spawn",
-          "materials": 186,
+          "materials": 187,
           "pools": [
             {
               "flatSlots": 2,
@@ -12573,7 +12586,7 @@
               "flatSlots": 2,
               "h": 512,
               "key": "albedo:512x512",
-              "layers": 49,
+              "layers": 50,
               "levels": 10,
               "source": {
                 "h": 1024,
@@ -12870,7 +12883,7 @@
               "flatSlots": 0,
               "h": 512,
               "key": "nrao:albedo:512x512",
-              "layers": 49,
+              "layers": 50,
               "levels": 10,
               "source": {
                 "h": 1024,
@@ -12973,6 +12986,7 @@
             "xd2-f789/gfx_xd2_civ_decal_damp_base",
             "xd2-f789/gfx_xd2_civ_decal_rust_runs",
             "xd2-f789/gfx_xd2_civ_decal_sill_streaks",
+            "xd2-f789/gfx_xd2_civ_washed_stone_beige",
             "xd2-f789/gfx_xd2_mkt_decal_floor_stains",
             "xd2-f789/gfx_xd2_mkt_decal_rust_runs_roof",
             "xd2-f789/gfx_xd2_mkt_decal_shutter_grime",
@@ -13109,7 +13123,7 @@
             "XD5/wall_wood_planks_a",
             "XD5/wall_wood_planks_b"
           ],
-          "usedBytes": 127556160,
+          "usedBytes": 128255264,
           "x": 0,
           "z": 60
         }
@@ -13172,7 +13186,7 @@
             "flatSlots": 2,
             "h": 512,
             "key": "albedo:512x512",
-            "layers": 50,
+            "layers": 51,
             "levels": 10,
             "requestedCapacity": 64,
             "source": {
@@ -13557,7 +13571,7 @@
             "flatSlots": 0,
             "h": 512,
             "key": "nrao:albedo:512x512",
-            "layers": 50,
+            "layers": 51,
             "levels": 10,
             "requestedCapacity": 64,
             "source": {
@@ -13749,7 +13763,7 @@
             "tube_old"
           ],
           "id": "block:0,-1",
-          "materials": 186,
+          "materials": 187,
           "pools": [
             {
               "flatSlots": 2,
@@ -13836,7 +13850,7 @@
               "flatSlots": 2,
               "h": 512,
               "key": "albedo:512x512",
-              "layers": 49,
+              "layers": 50,
               "levels": 10,
               "source": {
                 "h": 1024,
@@ -14133,7 +14147,7 @@
               "flatSlots": 0,
               "h": 512,
               "key": "nrao:albedo:512x512",
-              "layers": 49,
+              "layers": 50,
               "levels": 10,
               "source": {
                 "h": 1024,
@@ -14236,6 +14250,7 @@
             "xd2-f789/gfx_xd2_civ_decal_damp_base",
             "xd2-f789/gfx_xd2_civ_decal_rust_runs",
             "xd2-f789/gfx_xd2_civ_decal_sill_streaks",
+            "xd2-f789/gfx_xd2_civ_washed_stone_beige",
             "xd2-f789/gfx_xd2_mkt_decal_floor_stains",
             "xd2-f789/gfx_xd2_mkt_decal_rust_runs_roof",
             "xd2-f789/gfx_xd2_mkt_decal_shutter_grime",
@@ -14372,7 +14387,7 @@
             "XD5/wall_wood_planks_a",
             "XD5/wall_wood_planks_b"
           ],
-          "usedBytes": 102240320,
+          "usedBytes": 102764648,
           "x": 0,
           "z": -300
         },
@@ -14393,7 +14408,7 @@
             "tube_old"
           ],
           "id": "cam_spawn",
-          "materials": 186,
+          "materials": 187,
           "pools": [
             {
               "flatSlots": 2,
@@ -14480,7 +14495,7 @@
               "flatSlots": 2,
               "h": 512,
               "key": "albedo:512x512",
-              "layers": 49,
+              "layers": 50,
               "levels": 10,
               "source": {
                 "h": 1024,
@@ -14777,7 +14792,7 @@
               "flatSlots": 0,
               "h": 512,
               "key": "nrao:albedo:512x512",
-              "layers": 49,
+              "layers": 50,
               "levels": 10,
               "source": {
                 "h": 1024,
@@ -14880,6 +14895,7 @@
             "xd2-f789/gfx_xd2_civ_decal_damp_base",
             "xd2-f789/gfx_xd2_civ_decal_rust_runs",
             "xd2-f789/gfx_xd2_civ_decal_sill_streaks",
+            "xd2-f789/gfx_xd2_civ_washed_stone_beige",
             "xd2-f789/gfx_xd2_mkt_decal_floor_stains",
             "xd2-f789/gfx_xd2_mkt_decal_rust_runs_roof",
             "xd2-f789/gfx_xd2_mkt_decal_shutter_grime",
@@ -15016,7 +15032,7 @@
             "XD5/wall_wood_planks_a",
             "XD5/wall_wood_planks_b"
           ],
-          "usedBytes": 102240320,
+          "usedBytes": 102764648,
           "x": 0,
           "z": 60
         }
@@ -15167,7 +15183,7 @@
     },
     {
       "file": "content/gfx/materials.json",
-      "sha256": "b1a78e9262d414a8544ed7b509c124260f167eea2d9ef344dce33d42a615bae3"
+      "sha256": "c574badbd2562a23b4c4642dc255bac013d3c3e173332baa99923e164bb32b2b"
     },
     {
       "file": "content/gfx/shopfront/index.json",
@@ -15199,7 +15215,7 @@
     },
     {
       "file": "js/gfx/budget.js",
-      "sha256": "8d66cddb6c54faa1eef59f1e1d2142c36dd75a846bcdaac2c86a566f5e7035ed"
+      "sha256": "7ed942afa76e05c83262ee9407024132ead22a5681489f86690989aee12d4461"
     },
     {
       "file": "js/gfx/kits/assemble.js",
@@ -15211,7 +15227,7 @@
     },
     {
       "file": "js/gfx/kits/cards_data.js",
-      "sha256": "9efeb3d33a92d6bd5619f04aad1c08e83a56a2127c7e5d2c5a78040f7a737164"
+      "sha256": "0cbd4fa701bfa52c431af5d5c9548e5bb33895673893db0938b6f0004cdc013f"
     },
     {
       "file": "js/gfx/kits/cards.js",
@@ -15219,7 +15235,7 @@
     },
     {
       "file": "js/gfx/kits/dialects.js",
-      "sha256": "0871717d725e42cf8d4800aaa7103ebf7d42a200c1cecf19d64f8a3b8588b421"
+      "sha256": "9a3a16a67a619830afe70e406037789dbd11b3b7a76cd1aae5eef69471e3a074"
     },
     {
       "file": "js/gfx/kits/expr.js",
