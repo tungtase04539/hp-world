@@ -1,0 +1,590 @@
+{
+  "schema": "hp.gfx.xb8c1.ledger/1",
+  "date": "2026-11-08",
+  "base": "962d4e2b8bc0cab158bdf1563744e7c87b3a1164",
+  "status": "NO-GO",
+  "complete": false,
+  "blocker": {
+    "owner": "XB2b card baker",
+    "code": "BAKER_SINGLE_SESSION_AND_DELTA_SELECTION_UNSUPPORTED",
+    "call": "bakeCards({out, families:[kitRaw.family], all:false, page:suppliedPage, inputs:[input], keys:[keys[0]], catalog, maxKeys:1})",
+    "guardError": "XB8C1_BAKER_SESSION_NOT_REUSED: bakeCards attempted chromium.launch despite a supplied page; guard prevented an extra browser",
+    "guardOnly": true,
+    "realBrowserLaunches": 0,
+    "optionReads": {
+      "page": 0,
+      "inputs": 0,
+      "keys": 0,
+      "catalog": 0,
+      "maxKeys": 0
+    },
+    "requiredContract": "Bake selected caller-provided ring inputs/key subset (<=40), use an existing caller page/session or hand it over without closing it; no internal second browser and no unrelated core rebuild."
+  },
+  "inputValidation": {
+    "attachmentsVerified": 21,
+    "overture": [
+      {
+        "path": "overture/ov_ring.csv",
+        "bytes": 91889960,
+        "sha256": "32fb2fbd593a86c1d8a3f146bc033448ea143fa0adb9a966e048061343ab8c11",
+        "expectedBytes": 91889960,
+        "expectedSha256": "32fb2fbd593a86c1d8a3f146bc033448ea143fa0adb9a966e048061343ab8c11",
+        "ok": true
+      },
+      {
+        "path": "overture/ov_ring.source.json",
+        "bytes": 962,
+        "sha256": "65cee6816c4ea0af150d39551a7f5caeff7818bf3e9464589a37bcf3eb97c7c9",
+        "expectedBytes": 962,
+        "expectedSha256": "65cee6816c4ea0af150d39551a7f5caeff7818bf3e9464589a37bcf3eb97c7c9",
+        "ok": true
+      }
+    ],
+    "manifestRepoFilesVerified": 16,
+    "optionalBundleEntriesNotRequired": 2,
+    "logical": [
+      {
+        "name": "sectors",
+        "schema": "hp.ring.sectors/1",
+        "keys": [
+          "schema",
+          "tile",
+          "sectors"
+        ],
+        "counts": {
+          "sectors": 1632
+        },
+        "ok": true
+      },
+      {
+        "name": "roads",
+        "schema": "hp.ring.roads/1",
+        "keys": [
+          "schema",
+          "roads",
+          "alleys",
+          "areas"
+        ],
+        "counts": {
+          "roads": 4806,
+          "alleys": 12106,
+          "areas": 308
+        },
+        "ok": true
+      },
+      {
+        "name": "graph",
+        "schema": "hp.ring.graph/1",
+        "keys": [
+          "schema",
+          "nodes",
+          "edges"
+        ],
+        "counts": {
+          "nodes": 35748,
+          "edges": 45212
+        },
+        "ok": true
+      },
+      {
+        "name": "water",
+        "schema": "hp.ring.water/1",
+        "keys": [
+          "schema",
+          "polygons"
+        ],
+        "counts": {
+          "polygons": 557
+        },
+        "ok": true
+      },
+      {
+        "name": "features",
+        "schema": "hp.ring.features/1",
+        "keys": [
+          "schema",
+          "landuse",
+          "places",
+          "poi",
+          "rail"
+        ],
+        "counts": {
+          "landuse": 731,
+          "places": 277,
+          "poi": 1805,
+          "rail": 64
+        },
+        "ok": true
+      },
+      {
+        "name": "buildings_summary",
+        "schema": "hp.ring.buildings_summary/1",
+        "keys": [
+          "schema",
+          "ownership",
+          "rings",
+          "sectors",
+          "tagRules",
+          "amenities",
+          "crossCheck"
+        ],
+        "counts": {
+          "sectors": 1632,
+          "tagRules": 32
+        },
+        "ok": true
+      },
+      {
+        "name": "budget_estimate",
+        "schema": "hp.ring.budget/1",
+        "keys": [
+          "schema",
+          "note",
+          "calibration",
+          "caps",
+          "totals",
+          "pagesFileLimitBytes",
+          "growth",
+          "features",
+          "predictions",
+          "proposal",
+          "neighbourhoodRule",
+          "combinedResident",
+          "crossRingAdjacent"
+        ],
+        "counts": {
+          "caps": 4,
+          "features": 1632,
+          "predictions": 1632,
+          "proposal": 8,
+          "combinedResident": 4
+        },
+        "ok": true
+      }
+    ],
+    "sourcePinChecks": [
+      {
+        "name": "R0b.csvSha",
+        "actual": "32fb2fbd593a86c1d8a3f146bc033448ea143fa0adb9a966e048061343ab8c11",
+        "expected": "32fb2fbd593a86c1d8a3f146bc033448ea143fa0adb9a966e048061343ab8c11",
+        "ok": true
+      },
+      {
+        "name": "R0b.sourceSha",
+        "actual": "65cee6816c4ea0af150d39551a7f5caeff7818bf3e9464589a37bcf3eb97c7c9",
+        "expected": "65cee6816c4ea0af150d39551a7f5caeff7818bf3e9464589a37bcf3eb97c7c9",
+        "ok": true
+      },
+      {
+        "name": "source.csvSha",
+        "actual": "32fb2fbd593a86c1d8a3f146bc033448ea143fa0adb9a966e048061343ab8c11",
+        "expected": "32fb2fbd593a86c1d8a3f146bc033448ea143fa0adb9a966e048061343ab8c11",
+        "ok": true
+      },
+      {
+        "name": "source.rows",
+        "actual": 437119,
+        "expected": 437119,
+        "ok": true
+      }
+    ],
+    "historicalPinDrifts": [
+      {
+        "owner": "R0a",
+        "file": "tools/gen_cityx.mjs",
+        "expected": "3721cb33ff1b5c2a64b9b7cd0ef5aad12cc9d146002679100f1f59633a11ad94",
+        "actual": "f8f46a09bffdded44b06c356967d6ba05f9e875a27cc861ad667ed1b2fc809c6",
+        "match": false
+      },
+      {
+        "owner": "R0b",
+        "file": "tools/gfx/xb1_lib/data.mjs",
+        "expected": "f3886a45706abc3eb550ad6001a97f25efae0f0aa320293d256a8b81b477b0c2",
+        "actual": "d8c526f40a9511bc7765da04e5d0453e0bb525ac45b8d2bf30c00f0b5ef7da49",
+        "match": false
+      },
+      {
+        "owner": "R0b",
+        "file": "js/gfx/kits/signature.js",
+        "expected": "563ebad01633a4b306530d89d472fec3dc1c8306007e3d9842cbbc5ff9e10b60",
+        "actual": "c81baed3739b23d3b3607a6865f6c5e519a7f348b89594e5f0bb18c42087e816",
+        "match": false
+      }
+    ]
+  },
+  "coverage": {
+    "bboxRows": 437119,
+    "bboxRowsAreNot10kmCount": true,
+    "sectors": {
+      "total": 1632,
+      "A": 532,
+      "B": 1100,
+      "cityx": 104,
+      "world": {
+        "in": 1251,
+        "partial": 65,
+        "out": 316
+      }
+    },
+    "ringCellsProcessed": 0,
+    "ringFootprintsTyped": 0,
+    "ringFootprintsBuilt": 0,
+    "wholeRingCardPlanComplete": false,
+    "timedBakeKeys": 0,
+    "bakeKeysPlanned": false,
+    "environmentFrames": 0,
+    "pairedLegacyCells": 0,
+    "pairedRingCells": 0,
+    "workersStarted": 0,
+    "chromeSessionsStarted": 0
+  },
+  "pilot": {
+    "evidence": "preflight/api_pilot.json",
+    "fixture": {
+      "source": "tests/fixtures/gfx_xb8b1/records.json[0]",
+      "sha256": "a5a00bf6c03cdb45b4b5d3c4bdc7db34f7ab067dbb205818666308611b26ab15"
+    },
+    "checks": [
+      {
+        "call": "buildCityxGfx({region:CITYX_REGION,rows:[row],buildGeometry:true})",
+        "pass": true,
+        "ms": 199.761033,
+        "planCount": 1,
+        "lods": {
+          "lod1T3": {
+            "tris": 16,
+            "bytes": 3850,
+            "chunks": 4
+          },
+          "lod1T1": {
+            "tris": 16,
+            "bytes": 3850,
+            "chunks": 4
+          },
+          "lod2": {
+            "tris": 10,
+            "bytes": 3514,
+            "chunks": 1
+          }
+        }
+      },
+      {
+        "call": "planCards({inputs:[input]})",
+        "pass": true,
+        "ms": 6.528141000000005,
+        "uniqueKeys": 9,
+        "sets": 2
+      },
+      {
+        "call": "bakeCards(options)",
+        "pass": false,
+        "ms": 3860.3444360000003,
+        "error": "Error: XB8C1_BAKER_SESSION_NOT_REUSED: bakeCards attempted chromium.launch despite a supplied page; guard prevented an extra browser\n    at Object.launch (file:///work/evidence/xb8c1/preflight/guard_chromium.mjs:5:9)\n    at withPage (file:///work/repo/tools/qa/gfx/xb2b_probe.mjs:29:29)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async bakeSample (file:///work/repo/tools/qa/gfx/xb2b_probe.mjs:83:15)\n    at async file:///work/evidence/xb8c1/preflight/api_pilot.mjs:38:7"
+      }
+    ],
+    "maxRssKiB": 593560
+  },
+  "r0Reference": {
+    "measured": false,
+    "ownership": {
+      "rows": 437119,
+      "coreOwned": 25478,
+      "outside": 60390,
+      "A": 150502,
+      "B": 200749
+    },
+    "eligible": {
+      "A": 145076,
+      "B": 195599
+    },
+    "estimatedCosts": {
+      "A": {
+        "cells": 532,
+        "downloadBytes": 185564477.09,
+        "downloadMiB": 176.96807583808894,
+        "cellsOverFileLimit": 0,
+        "tiers": [
+          {
+            "tier": 0,
+            "triangles": 10378137.14,
+            "bytes": 661405071.3,
+            "residentBytesOverFileLimit": 0
+          },
+          {
+            "tier": 1,
+            "triangles": 14147188.88,
+            "bytes": 666374510.29,
+            "residentBytesOverFileLimit": 0
+          },
+          {
+            "tier": 2,
+            "triangles": 19988976.43,
+            "bytes": 671292587.41,
+            "residentBytesOverFileLimit": 0
+          },
+          {
+            "tier": 3,
+            "triangles": 25598461.69,
+            "bytes": 676818043.47,
+            "residentBytesOverFileLimit": 0
+          }
+        ]
+      },
+      "B": {
+        "cells": 1100,
+        "downloadBytes": 288528003.4,
+        "downloadMiB": 275.1617464065548,
+        "cellsOverFileLimit": 0,
+        "tiers": [
+          {
+            "tier": 0,
+            "triangles": 17041836.72,
+            "bytes": 1059594645.23,
+            "residentBytesOverFileLimit": 0
+          },
+          {
+            "tier": 1,
+            "triangles": 23672506.55,
+            "bytes": 1069986843.63,
+            "residentBytesOverFileLimit": 0
+          },
+          {
+            "tier": 2,
+            "triangles": 33887595.11,
+            "bytes": 1078977660.04,
+            "residentBytesOverFileLimit": 0
+          },
+          {
+            "tier": 3,
+            "triangles": 43562128.92,
+            "bytes": 1089749316.54,
+            "residentBytesOverFileLimit": 0
+          }
+        ]
+      }
+    },
+    "estimateDeltasStatus": "NOT_MEASURED_AFTER_MANDATORY_API_STOP",
+    "referenceEvidence": "preflight/r0_reference.json"
+  },
+  "cardState": {
+    "published": false,
+    "sets": 108,
+    "keys": 4989,
+    "wholeRingPlan": false,
+    "runtimeFallback": "unpublished token fallback",
+    "allocatedBytesMeasured": false,
+    "plannedLibraryBytesMeasured": false
+  },
+  "xb1r": {
+    "onBase": true,
+    "status": "NOT_MEASURED_AFTER_MANDATORY_API_STOP",
+    "diagnosticGate": false,
+    "budgetEffect": false,
+    "rows": []
+  },
+  "profileVerdicts": {
+    "T3": {
+      "fits": false,
+      "status": "FAIL_MISSING_MEASUREMENTS",
+      "tier": 3,
+      "shareProfile": "T3",
+      "legacyCellCeiling": 20,
+      "kitLodRadiusM": [
+        90,
+        450
+      ],
+      "missing": [
+        "whole-ring geometry p95",
+        "synchronized water+sky+HLOD frame sums",
+        "allocated environment/card/resident geometry bytes",
+        "worst-position needCells",
+        "paired legacy/ring stream-in p95"
+      ],
+      "runtimeRowEmitted": false
+    },
+    "T2": {
+      "fits": false,
+      "status": "FAIL_MISSING_MEASUREMENTS",
+      "tier": 2,
+      "shareProfile": "T2",
+      "legacyCellCeiling": 12,
+      "kitLodRadiusM": [
+        70,
+        400
+      ],
+      "missing": [
+        "whole-ring geometry p95",
+        "synchronized water+sky+HLOD frame sums",
+        "allocated environment/card/resident geometry bytes",
+        "worst-position needCells",
+        "paired legacy/ring stream-in p95"
+      ],
+      "runtimeRowEmitted": false
+    },
+    "T2M": {
+      "fits": false,
+      "status": "FAIL_MISSING_MEASUREMENTS",
+      "tier": 1,
+      "shareProfile": "T2M",
+      "legacyCellCeiling": 6,
+      "kitLodRadiusM": [
+        40,
+        300
+      ],
+      "missing": [
+        "whole-ring geometry p95",
+        "synchronized water+sky+HLOD frame sums",
+        "allocated environment/card/resident geometry bytes",
+        "worst-position needCells",
+        "paired legacy/ring stream-in p95"
+      ],
+      "runtimeRowEmitted": false
+    },
+    "T1": {
+      "fits": false,
+      "status": "FAIL_MISSING_MEASUREMENTS",
+      "tier": 1,
+      "shareProfile": "T1",
+      "legacyCellCeiling": 6,
+      "kitLodRadiusM": [
+        25,
+        250
+      ],
+      "missing": [
+        "whole-ring geometry p95",
+        "synchronized water+sky+HLOD frame sums",
+        "allocated environment/card/resident geometry bytes",
+        "worst-position needCells",
+        "paired legacy/ring stream-in p95"
+      ],
+      "runtimeRowEmitted": false
+    },
+    "T0": {
+      "fits": false,
+      "status": "FAIL_MISSING_MEASUREMENTS",
+      "tier": 0,
+      "shareProfile": "T1",
+      "legacyCellCeiling": 4,
+      "kitLodRadiusM": [
+        null,
+        180
+      ],
+      "missing": [
+        "whole-ring geometry p95",
+        "synchronized water+sky+HLOD frame sums",
+        "allocated environment/card/resident geometry bytes",
+        "worst-position needCells",
+        "paired legacy/ring stream-in p95"
+      ],
+      "runtimeRowEmitted": false
+    }
+  },
+  "sourceFingerprints": {
+    "content/gfx/cell_mix.json": "95c140b46b922bab2b272a1f2d83fb989b5c2821716c81b7a57de6be5551d27b",
+    "content/gfx/kits/civic.json": "e77d2287e74e319bd1fdfbb19d6597ec048fc0890c0b1ac15b7d25b038276ad9",
+    "content/gfx/kits/collective_old.json": "a27c39a20f1796d2f38f4f5e17ca5e7f2c284ac196be42e16dd05e03bda13bf9",
+    "content/gfx/kits/f10_suburban.json": "37d4255190412de395274d6f82b3fe464e9557b5b9b12f0c5eeafb003a5105b4",
+    "content/gfx/kits/f11_estate.json": "2854360a89313d4c240526bcd86e6665d214e014f7bd58e78612e5c1f8dcce07",
+    "content/gfx/kits/f12_roadside.json": "9d48764d0b27c745133a587fa9e2646b4912c9159f43174bfd5db1bf8937f2f4",
+    "content/gfx/kits/fr_shop.json": "875d5e5c3637d28f1abc431abc7d30d81e1aa38b82ee48d509f7e34b3bda0459",
+    "content/gfx/kits/fr_villa.json": "aa8e1d04523e762e0e3c58c97eb5c3208c10429426a26c3e7ccb24507db1cda4",
+    "content/gfx/kits/highrise_new.json": "208f224bcd53ffa15a142eebe2ef9593abc870b1e7c0fcbd9f52100c6deeccdf",
+    "content/gfx/kits/index.json": "9513d562faa2d175ce5baf52329821f206adc593ab953cc372ea695f277871b5",
+    "content/gfx/kits/market.json": "6657208093d7becfa91262500989dfc917d811d3e9dec2789362dfd5fedc1146",
+    "content/gfx/kits/port_warehouse.json": "6bdd0ce0748a31bc512c393bd27c47c71b1acd83b545c5d78a45c8b5eaf894e2",
+    "content/gfx/kits/temple.json": "f71847b152b35a1112fa79aeeacdf6ee6a977eff0d45a9b1b3713ec6f9288944",
+    "content/gfx/kits/tube_90s.json": "ba29a6049bf78075e51dc963b0d0466690ec535d144acd829bac4f58c59a71fb",
+    "content/gfx/kits/tube_new.json": "ba61d61ac6fc06c75b5183ca6189fc3ef62900a636cbf364ddf9f47a66ed5bc0",
+    "content/gfx/kits/tube_old.json": "aff42e75b68ac0fefd42b836bfd8b2fa0bbe4f6143e2471f6b2f877f097692f6",
+    "content/gfx/kits/variant/civic.json": "f5609e07b5f285e38f4d1002954a3ed7ecab061a055dd0c353e5c705286ec467",
+    "content/gfx/kits/variant/collective_old.json": "d9fc01dd41bda7d77796f21ba63aa55365409e73457e3edbe82276bcc498531c",
+    "content/gfx/kits/variant/f10_suburban.json": "1c601c3043dc1b9b709c000d82b5683178f7661753c3d28f46e3498548d1bf9d",
+    "content/gfx/kits/variant/f11_estate.json": "48d5d822259510dd31ab46cb3de17822b3f7557e98f2b78c7176bfc3201015e5",
+    "content/gfx/kits/variant/f12_roadside.json": "823da7089a883d1085c715019a7ae220e753b3902b373f095f515b4114f6f71f",
+    "content/gfx/kits/variant/fr_shop.json": "a1c84c698a3f8aea440781f6fae760fdfc624f011b2f3a6473578f5545a5b2a4",
+    "content/gfx/kits/variant/fr_villa.json": "553a1602c90a15159ac1ee3e8818f75c2b6aa334b4f99c5d5d45996ae70ccb2d",
+    "content/gfx/kits/variant/highrise_new.json": "bc0322a03e9f5c22acf9b5770afbd5f6f35460bc04821b3a7244837730af0cb2",
+    "content/gfx/kits/variant/market.json": "1d51b196a9e795197543edd88cee1dbf1886473b30e9652e983dbfc015bab8ac",
+    "content/gfx/kits/variant/paints.json": "b1380028c6b15ba7835b21d47a6abf96b38959f6198d45bd19c08302081d11cb",
+    "content/gfx/kits/variant/port_warehouse.json": "16fd330b8d7b4647dc7700191510ebbc614029ed3d9ef7e0cbbcd7860e97cb29",
+    "content/gfx/kits/variant/temple.json": "efe761cdbe76e5294b4359dc7184ef81097bb5dea505c86186c6fb28ed5034df",
+    "content/gfx/kits/variant/tube_90s.json": "ea8f60acba1a1f1d305a7e405cddb8c720192cd3aa626f909481567532c215bd",
+    "content/gfx/kits/variant/tube_new.json": "7b3eda4bba170b356bf5f349d386b777ecb41693eba5c7ef0f8033ef4cd82f2b",
+    "content/gfx/kits/variant/tube_old.json": "d80a06f3bcf3cb214f1c1b1bd1996fb326a86df597978cb0fae34f40d21b4b05",
+    "content/gfx/material_residency.json": "dad75c6a2bb79b66081222714bb0aed1e82ffe05a0e7be5a2ce2cd115ba23dd2",
+    "content/gfx/materials.json": "b1a78e9262d414a8544ed7b509c124260f167eea2d9ef344dce33d42a615bae3",
+    "content/gfx/type_rules.json": "a21c39b0675bb80c168f156ce35c06d817322aaff21bf0f49f853b3204858a29",
+    "js/assets.js": "9b5ef3b6a2dfeba6f56fd6b3c64cdd53894ff83c71bc81e4723f1113a2e72007",
+    "js/buildings_real.js": "6bdec7763c879fa7ff9d95eae67e98a3558b2ffc2ea5e7d8d9f89f556a89eaec",
+    "js/cityx_policy.js": "d2791e7f45969665e3848c6d0aa2b71ce216c58cd4e2859266055cc4bfd9b0bd",
+    "js/gfx/budget.js": "8d66cddb6c54faa1eef59f1e1d2142c36dd75a846bcdaac2c86a566f5e7035ed",
+    "js/gfx/flags.js": "75ada36548ebe0402206650cdabab7fd64694437677e742fb913c8a0570cdd9a",
+    "js/gfx/kits/assemble.js": "fd4110653ae3cfc7a642d78eae04169beb9a06227e8d47a7882425ec27135374",
+    "js/gfx/kits/cards.js": "9bdbe0f55157183067afe0472d8228ee869915022de46d3816e56f53fd7bcff7",
+    "js/gfx/kits/cards_data.js": "8c1994678cb8075f11cf99cdb4c40bc8aab22d1825d3a1d57335916f94031aed",
+    "js/gfx/kits/grammar.js": "555d9d0d5c8cff8779b46d519a8a380f4186dfaa5e9755c74b8a5fec45c87b4b",
+    "js/gfx/kits/lod0.js": "6b45dd88a9329a133ad6a3e8a262a9702fd7b94179654a02a829e130950f2e20",
+    "js/gfx/kits/lod1.js": "7b4b03bbee505e99e4c7462be2835f516bcaf01f2d7e2fcac4b0f7bf915535be",
+    "js/gfx/kits/lod2.js": "18740b3f404fe608021e6050026570325dff7546c5b03bad025e29d7210f8905",
+    "js/gfx/kits/render_consts.js": "b45413ac90e50464b95122937f3feec8b628c4a42c5282ea974b9c2172acc60c",
+    "js/gfx/kits/signature.js": "c81baed3739b23d3b3607a6865f6c5e519a7f348b89594e5f0bb18c42087e816",
+    "js/gfx/kits/types.js": "69520ec31edb1f6cc256f34c97c8a9c9ce61444233024d5b9904e72fa3878978",
+    "js/gfx/kits/variant.js": "606009adcdc77615a4ac5f7d9af8542920fee5257880bb620cf24a2d679453af",
+    "js/gfx/profile.js": "8247a919e7261dbef29d9cf40f126b3184111acd2baa9fd72cddb9f05a01e5c2",
+    "js/gfx/sky/index.js": "b74e5e979b443c15265393468b13c964163bcd5c8ed6a3c25d2d62079e39078c",
+    "js/gfx/subsys.js": "1d970c4750277ac4d2dfeae10916b3d1be3ec7662263351f81fa1bb394ca2381",
+    "js/gfx/water/water2.js": "c4074d66f3d6b457f80652a8402208d044993a4ed724bb093bcf55eb22d75982",
+    "js/gfx/xb4_install.js": "50bc728e1d2d6e4cce614c644e19989ddd6aa62b5b0b20c82ca0085162da6ec2",
+    "js/herokit_data.js": "39c0916d4fd4a9e291d9b3e61068f264d9f89b222996f559ece03e999dce1f72",
+    "js/horizon_city.js": "0b33f25eb1c524ddb02b825374b4234c3ec98c1c34eb42fb2ea880f93d41879d",
+    "js/mapdata.js": "d46ee4661d6eda89176df0f5f1d8015a1a04d9375938c6fe9b23c0d9d61d9fe0",
+    "js/terrain.js": "407b30bcb8e10db07556e126d966dcad260d7108292ace617e830c2dacfc5cc1",
+    "tools/data/ring/MANIFEST.json": "5b8d6b9760531e33fc32401dd88ff1dd1ae0f8db59f40b192861f8f6c12026b6",
+    "tools/data/ring/SOURCE.json": "36b65b6dd8571a26695c8fbae7363e0e1e6e8c522778f6a7972f821d9290788e",
+    "tools/data/ring_budget.mjs": "2b02ed1be3f8f52f52bd9eb85ed428f97160d2b32c38e0a6b2368e57a3a7ea34",
+    "tools/data/ring_common.mjs": "34eb3f8c70bb89409fa7dec0664fabfb7f26c8f5845b10eda4929885c7bfaf6c",
+    "tools/gfx/bake_kit_cards.mjs": "2de99b3438a052bcb20fb5f01e84568e64b615fd1f0dbc31bcb8bfe77446c0b9",
+    "tools/gfx/cityx_build.mjs": "e774b5983b9158aa0036c6a67c3e7571906728c4d3f066dd80748cd5d2a9ce11",
+    "tools/gfx/cityx_schema.mjs": "a4d85d8a7fd226b90927ab400e78de1c8422f0a3d69273c3b04b72f544ab4014",
+    "tools/gfx/xb1_lib/cellmix.mjs": "de06dec6ee62e2f770c7fd2504e33df3f91f3405c01523504b13138f168e6dff",
+    "tools/gfx/xb1_lib/data.mjs": "d8c526f40a9511bc7765da04e5d0453e0bb525ac45b8d2bf30c00f0b5ef7da49",
+    "tools/gfx/xb1_lib/geometry.mjs": "cfc229b6cf111db62e057df14bd254dbfc822ae5f2ed005e5ca7d4edb5878469",
+    "tools/qa/gfx/xb2b_bake.html": "5ca9d62487c5827f60c358f3efb9401ad18af64305d9b9bf666068a26c75bdaf",
+    "tools/qa/gfx/xb2b_probe.mjs": "870923a3c9ccf85e2929f87ef51d17779d2c3456587c48e47a2b41be89d46c1b"
+  },
+  "dataFingerprints": {
+    "BUDGET": "4944518282a5db35c2380b3d5d0153ac7d75b7b8e3f5eea891976d5c04a79fdc",
+    "SHARES": "e466dd4438075f391144e80df5bd93df0293366cadbe3a2c2893eb2095d0d44d",
+    "kitRadii": "4f630ce5d32f9ca86560768d06d7e0a48c8e48ecc4ade2d960a722573682a75c",
+    "KIT_RENDER": "836dd0bd18b083c2ae911ed72c36ecfb993f184cc0ca27b755f8f281725c1c3b"
+  },
+  "runtimeBudgetAppend": false,
+  "acceptance": {
+    "1": "FAIL_NOT_IMPLEMENTED_AFTER_API_STOP",
+    "2": "FAIL_NOT_RUN_AFTER_API_STOP",
+    "3": "FAIL_MISSING_MEASUREMENTS_AND_TOOL",
+    "4": "INCOMPLETE_SEE_REPORT_AND_SELF_REVIEW"
+  },
+  "hostRequired": [
+    "upstream baker contract fix",
+    "rerun XB8c1 complete scale and probes",
+    "full texture bake/publication after X0e ingestion",
+    "Gate C",
+    "XH2 and stale-hash check",
+    "real GPU/XH3 and physical phone stream timings",
+    "R1 decision on storage/LOD"
+  ],
+  "regressions": {
+    "selectorCommand": "NODE_OPTIONS=--max-old-space-size=1536 node /work/attach/primer/test_select.mjs --base 962d4e2b8bc0cab158bdf1563744e7c87b3a1164 --run --concurrency 1",
+    "selectorExitCode": 0,
+    "pass": 112,
+    "fail": 0,
+    "files": 11,
+    "skip": 8,
+    "evidence": "checks/selected-tests.log",
+    "chromiumSessions": 1,
+    "chromiumPurpose": "Selected unchanged E9 bundled-font raster regression only; no c1 bake/environment/stream session. The API pilot launched no browser.",
+    "inPageGameDiagnostics": "NOT_RUN_API_STOP",
+    "newC1Tests": 0
+  }
+}

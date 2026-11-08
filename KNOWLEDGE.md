@@ -13287,3 +13287,9 @@ Station phải kiểm lại runner sau await offers để event G23 không xóa 
 ## CIFIX1 (2026-11-07)
 
 - Test shaderpin T5 luôn đo candidate buildings/terrain/core với immutable pins, CITYX off/on; chỉ đối chiếu archive pre-XB8a ngoài repo khi đầu vào mặc định có mặt, theo điều kiện T5 gốc. Thiếu archive mặc định ghi diagnostic rõ parity chưa đo, không skip/return trước assertion; `XB8A_PRE_BASE` được chỉ định mà thiếu/hỏng phải fail. Không dùng cây candidate làm bằng chứng pre-XB8a và không thay SHA để nhận hồi quy.
+
+## XB8c1 (2026-11-08)
+
+- NO-GO tại API pilot theo điều kiện dừng của task: `bakeCards` chuyển options tới `runBake({out,families,ktx2,all})`, làm mất page/inputs/keys/catalog/maxKeys; `bakeSample` tự đọc core và `withPage` luôn mở rồi đóng Chromium riêng. Launch guard trong evidence chứng minh lời gọi bỏ qua cả năm option (getter 0), chặn browser trước khi mở. XB2b phải cấp API chọn đúng delta key và mượn/trả phiên sống; c1 không sửa owner hoặc dựng baker thứ hai.
+- 21 attachment và 21 REQUIRES đạt; CSV licensed 91.889.960 B/SHA `32fb2fbd593a86c1d8a3f146bc033448ea143fa0adb9a966e048061343ab8c11`, 437.119 hàng bbox (không phải count10km). 16 tệp R0 repo khớp manifest, bảy logical đọc bằng readRing; hai bulk bundle tùy chọn không cần. Historical pins gen_cityx/data/signature đã lệch ở dispatch; không nhận typing parity chỉ từ SHA payload.
+- Fixture builder/planCards đạt, nhưng0ô ring/0geometry ring/0bake key/0probe frame; cả năm profile fits:false vì thiếu bằng chứng. Ledger summary và ring-ready ghi rõ incomplete/NO-GO; không thêm RING_BUDGET số giả, runtime import, ring content hoặc đổi budget/share/radius/assets. XB1R có trên base, chẩn đoán cellMix chưa đo. Báo cáo `docs/XB8c1_REPORT.md`; raw/guard/self-review `/work/evidence/xb8c1/`. Cần owner API rồi chạy lại toàn c1 trước XH3/R1; Gate C/full texture bake/GPU/phone vẫn HOST_REQUIRED.
