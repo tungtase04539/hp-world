@@ -80,6 +80,10 @@ A crash after confirm and before durable ack repeats the same G16 confirmation. 
 
 G20 may keep a failed disk write in RAM and set `persistent:false`. Recorder checks before/after writes, reports failure, and never reports that catch/ack saved. Its methods then refuse the degraded store. Recover storage and recreate the shared G20 store from durable storage before retrying; recorder does not erase the RAM copy or change G20 recovery policy. If G2's own commit failed to persist, recorder cannot manufacture a durable G2 receipt. No cross-tab lock or multi-recorder in-flight lock is added; durable identities/G16 idempotence protect replays.
 
+## Wrapper requires a persistent store
+
+`createSoloServiceJobs4` now goes through the recorder, so a store that reports `persistent:false` (for example `localStorage` blocked or missing, see `createLocalSoloStore`) makes `state()` throw `service_records_unavailable`, and `finish()` throws after G2 has already committed and paid. The old wrapper kept working in memory in that case. This is intentional (the recorder must not claim saved catches on a degraded store); G2's done receipt stays, so a later `repair()` on a recovered store recovers the catch. I1 must wire the wrapper only on a persistent store, or catch `service_records_unavailable` itself, before it goes live. No live caller exists today.
+
 ## Existing-engine example
 
 ```js
