@@ -28,7 +28,7 @@ export async function prepareKits(ctx={}){
   const files=[],fetched=new Map(),fetcher=ctx.fetch??globalThis.fetch;
   const read=async(path,json=true)=>{if(fetched.has(path))return fetched.get(path);const response=await fetcher(new URL('../../../'+path,import.meta.url));if(!response.ok)throw Error(path+': HTTP '+response.status);const text=await response.text(),hash=await sha(text);files.push({path,bytes:new TextEncoder().encode(text).byteLength,sha256:hash});const item={value:json?JSON.parse(text):text,sha:hash};fetched.set(path,item);return item;};
   const [planModule,cardModule,planAPI,variant,grammar,workerAPI,idle,cache,THREE,warm,shared,emit,facade,shop,budget,device,wet,gate,batch,RB]=await Promise.all([
-   import('./plan_core_data.js'),import('./cards_data.js'),import('./plan.js'),import('./variant.js'),import('./grammar.js'),import('./worker.js'),import('../../lm/idle_build.js'),import('./cache.js'),import(new URL('../../../lib/three.module.js',import.meta.url).href),import('../warmup.js'),import(new URL('../materials/shared.js',import.meta.url).href),import(new URL('../materials/kit_emit.js',import.meta.url).href),import(new URL('../materials/facade_card.js',import.meta.url).href),import('./shopfront.js'),import('../budget.js'),import('../../device.js'),import('../../weather.js'),import('../../qagate.js'),import('./batch.js'),import('../../buildings_real.js')]);
+   import('./plan_core_data.js'),import('./cards_data.js'),import('./plan.js'),import('./variant.js'),import('./grammar.js'),import('./worker.js'),import('../../lm/idle_build.js'),import('./cache.js'),import('../../../lib/three.module.js'),import('../warmup.js'),import('../materials/shared.js'),import('../materials/kit_emit.js'),import('../materials/facade_card.js'),import('./shopfront.js'),import('../budget.js'),import('../../device.js'),import('../../weather.js'),import('../../qagate.js'),import('./batch.js'),import('../../buildings_real.js')]);
   const plan=ctx.plan??planModule.default,cards=ctx.cards??cardModule.default;
   const [index,materials,residency,shopIndex,rules,planSource,cardSource]=await Promise.all([read('content/gfx/kits/index.json'),read('content/gfx/materials.json'),read('content/gfx/material_residency.json'),read('content/gfx/shopfront/index.json'),read('content/gfx/type_rules.json'),read('js/gfx/kits/plan_core_data.js',false),read('js/gfx/kits/cards_data.js',false)]);
   const rbSha=ctx.rbSha??await sha(RB.RB_B64);
@@ -421,13 +421,47 @@ function installContextRecovery(renderer){
 }
 // Retain representatives for the session: disposing the last material owner
 // after warm-up would discard programs needed by later streamed cells.
-async function warmStep(step,action){
+async function warmStep(step,action,timeoutMs=KIT_RUNTIME.warmStepTimeoutMs){
  const s=session;s.warmStep=step;
  let timer;
- try{return await Promise.race([Promise.resolve().then(action),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error(step+' warm timeout')),KIT_RUNTIME.warmStepTimeoutMs);})]);}catch(error){
+ try{return await Promise.race([Promise.resolve().then(action),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error(step+' warm timeout')),timeoutMs);})]);}catch(error){
   s.warmErrors??=[];s.warmErrors.push({step,error:String(error?.message||error)});
   console.warn('[gfx/kits] optional warm '+step+': '+String(error?.message||error));return null;
  }finally{clearTimeout(timer);}
+}
+async function warmHorizon(h,camera){
+ const s=session,horizon=h.horizonCity;
+ if(!horizon)return;
+ await horizon.start();
+ // start() is idempotent and can return while its first worker is still busy.
+ // Wait for the terrain AND the requested silhouette, rather than that call.
+ while(horizon.stats().enabled){
+  const stats=horizon.stats();
+  if(stats.state==='error')throw Error('horizon: '+stats.errors.join('; '));
+  if(horizon.ready){
+   horizon.update(camera,h.dayNight?.night??0,.5);
+   if(!horizon.stats().pending){s.horizonWarm=horizon.stats();return;}
+  }
+  await new Promise(resolve=>setTimeout(resolve,10));
+ }
+ s.horizonWarm=horizon.stats();
+}
+function warmWorldDepth(h,camera){
+ const r=h.renderer,objects=new Map(),shadows=[];
+ const show=o=>{if(!o||objects.has(o))return;objects.set(o,[o.visible,o.frustumCulled]);o.visible=true;o.frustumCulled=false;};
+ h.scene.traverse(o=>{
+  if(o.isMesh)for(let parent=o;parent;parent=parent.parent)show(parent);
+  if(o.castShadow&&o.shadow?.camera){const shadow=o.shadow,c=shadow.camera;shadows.push([shadow,c.clone(),shadow.matrix.clone(),shadow.needsUpdate,shadow.autoUpdate]);shadow.needsUpdate=true;
+   if(c.isOrthographicCamera){c.left=c.bottom=-6000;c.right=c.top=6000;c.far=Math.max(c.far,16000);c.updateProjectionMatrix();}}
+ });
+ try{h.scene.updateMatrixWorld(true);r.shadowMap.needsUpdate=true;r.render(h.scene,camera);}
+ finally{
+  for(const [o,[visible,culled]]of objects){o.visible=visible;o.frustumCulled=culled;}
+  for(const [s,c,matrix,needsUpdate,autoUpdate]of shadows){s.camera.copy(c);s.matrix.copy(matrix);s.needsUpdate=needsUpdate;s.autoUpdate=autoUpdate;}
+  // The warm draw used expanded shadow bounds. Refresh the restored bounds on
+  // the next visible render, including when automatic updates are disabled.
+  r.shadowMap.needsUpdate=true;
+ }
 }
 function programRunnable(material,renderer){
  const collection=renderer.properties?.get(material)?.programs;
@@ -475,13 +509,7 @@ async function warmKitVariants(){
    const assets=await import('../../assets.js');assets.updateAssets(1/30,h.pState.pos);
    const began=clock();while(assets.assetsBusy()&&clock()-began<10000){assets.pumpAssetUploads(8);await new Promise(resolve=>setTimeout(resolve,0));}
    }),
-   warmStep('horizon',async()=>{
-   const horizon=h.horizonCity;await horizon?.start();const began=clock();let requested=false;
-   while(horizon?.stats().enabled&&clock()-began<10000){
-    if(horizon.ready&&!requested){horizon.update(camera,h.dayNight?.night??0,.5);requested=true;}
-    if(requested&&!horizon.stats().pending)break;await new Promise(resolve=>setTimeout(resolve,10));
-   }
-   }),
+   warmStep('horizon',()=>warmHorizon(h,camera),KIT_RUNTIME.workerTimeoutMs),
    warmStep('npc4',()=>h.npc4?.warmupVariants({frame:()=>new Promise(resolve=>setTimeout(resolve,0))}))
   ]);
   const actors=actorRows??[];
@@ -515,7 +543,7 @@ async function warmKitVariants(){
   }
   warmScene.add(group);group.updateMatrixWorld(true);
   s.warmStep='kit layouts';await r.compileAsync(warmScene,camera);r.shadowMap.needsUpdate=true;r.render(warmScene,camera);
-  s.warmStep='world';await r.compileAsync(h.scene,camera);s.warmVariants=layouts.length;s.variantsWarm=true;s.warmStep='done';
+  s.warmStep='world';await r.compileAsync(h.scene,camera);warmWorldDepth(h,camera);s.warmVariants=layouts.length;s.variantsWarm=true;s.warmStep='done';
  }finally{s.warming=false;warmScene.remove(group);r.setRenderTarget(target);}
 }
 export function kitsAttach(scene,{shadowOn=false}={}){const s=session;if(!s?.on||s.attached)return;s.attached=true;s.shadowOn=shadowOn;scene.add(s.root);s.root.traverse(o=>{if(o.isMesh)o.castShadow=shadowOn&&s.profile&&KIT_RENDER.shadow[s.profile]?.live>0&&o.userData.kitLod<2;});s.root.updateMatrixWorld(true);
@@ -535,4 +563,4 @@ export function kitsReady(){
  if(!s.warmBarrier)s.warmBarrier=(s.activation??activateKits()).then(()=>{if(s.initialized)return finishWarmup();}).catch(fault);
  return s.bootReady;
 }
-export function kitsState(){const s=session;if(!s?.on)return {on:false,profile:null,source:s?.source??'default',multiDraw:false,cells:{lod0:0,lod1:0,lod2:0},buildings:{lod0:0,lod1:0,lod2:0,fading:0},queue:0,sliceMsP95:0,tickMsP95:0,cache:{hits:0,misses:0,bytes:0},geoMiB:0,cardMiB:0,programs:0};const cells={lod0:0,lod1:0,lod2:0},buildings={lod0:0,lod1:0,lod2:0,fading:s.fades.size};for(const c of s.loaded.values())cells['lod'+c.lod]++;for(const e of s.records.values())if(e.initial)buildings['lod'+Math.round(e.level)]++;return {on:true,profile:s.profile,profileSource:s.profileSource,source:s.source,multiDraw:s.multiDraw,cells,buildings,queue:s.requested.size,sliceMsP95:percentile(s.slice),tickMsP95:percentile(s.ticks),cache:s.cache?.stats??{hits:0,misses:0,bytes:0},geoMiB:s.geoBytes/1048576,cardMiB:s.cardRuntime?.stats().MiB??0,programs:hp()?.renderer?.info?.programs?.length??0,libraryMiB:s.library?.stats().MiB??0,selected:s.selected.size,ready:s.ready,error:s.error??null,workerFallback:s.workerFallback??null,buildMs:s.buildMs??0,files:s.files,programsWithoutChunk:s.programsWithoutChunk?.length,programsWithChunk:s.programsWithChunk?.length,records:s.records.size,warmVariants:s.warmVariants??0,warmStep:s.warmStep??null,warmErrors:s.warmErrors??[],fallback:{buildings:s.fallback?.size??0,rows:[...(s.fallback??[])].map(([index,reason])=>({index,reason}))},runnable:s.runnable?.size??0,programDiagnostics:[...(s.programDiagnostics?.values()??[])],bootCell:s.bootCell??null,evicted:s.evicted??0,contextLost:!!s.contextLost,contextRestores:s.contextRestores??0,contextRestoredMs:s.contextRestoredMs??null,contextGeometry:s.contextGeometry??0};}
+export function kitsState(){const s=session;if(!s?.on)return {on:false,profile:null,source:s?.source??'default',multiDraw:false,cells:{lod0:0,lod1:0,lod2:0},buildings:{lod0:0,lod1:0,lod2:0,fading:0},queue:0,sliceMsP95:0,tickMsP95:0,cache:{hits:0,misses:0,bytes:0},geoMiB:0,cardMiB:0,programs:0};const cells={lod0:0,lod1:0,lod2:0},buildings={lod0:0,lod1:0,lod2:0,fading:s.fades.size};for(const c of s.loaded.values())cells['lod'+c.lod]++;for(const e of s.records.values())if(e.initial)buildings['lod'+Math.round(e.level)]++;return {on:true,profile:s.profile,profileSource:s.profileSource,source:s.source,multiDraw:s.multiDraw,cells,buildings,queue:s.requested.size,sliceMsP95:percentile(s.slice),tickMsP95:percentile(s.ticks),cache:s.cache?.stats??{hits:0,misses:0,bytes:0},geoMiB:s.geoBytes/1048576,cardMiB:s.cardRuntime?.stats().MiB??0,programs:hp()?.renderer?.info?.programs?.length??0,libraryMiB:s.library?.stats().MiB??0,selected:s.selected.size,ready:s.ready,error:s.error??null,workerFallback:s.workerFallback??null,buildMs:s.buildMs??0,files:s.files,programsWithoutChunk:s.programsWithoutChunk?.length,programsWithChunk:s.programsWithChunk?.length,records:s.records.size,warmVariants:s.warmVariants??0,warmStep:s.warmStep??null,horizonWarm:s.horizonWarm??null,warmErrors:s.warmErrors??[],fallback:{buildings:s.fallback?.size??0,rows:[...(s.fallback??[])].map(([index,reason])=>({index,reason}))},runnable:s.runnable?.size??0,programDiagnostics:[...(s.programDiagnostics?.values()??[])],bootCell:s.bootCell??null,evicted:s.evicted??0,contextLost:!!s.contextLost,contextRestores:s.contextRestores??0,contextRestoredMs:s.contextRestoredMs??null,contextGeometry:s.contextGeometry??0};}

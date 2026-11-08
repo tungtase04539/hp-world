@@ -13,6 +13,29 @@ import { kitCacheKey } from '../js/gfx/kits/cache.js';
 register('./fixtures/gfx_xb2c/ff_loader.mjs', import.meta.url);
 const runtime = await import('../js/gfx/kits/runtime.js?ff-test');
 
+test('world depth warm reaches hidden parents and restores their state after a draw failure', () => {
+  const scene = new T.Scene(), parent = new T.Group(), mesh = new T.Mesh(new T.BoxGeometry());
+  parent.visible = false; mesh.visible = false; parent.add(mesh); scene.add(parent);
+  const light = new T.DirectionalLight(); light.castShadow = true; scene.add(light);
+  const camera = light.shadow.camera.clone(), matrix = light.shadow.matrix.clone();
+  const renderer = { shadowMap: { needsUpdate: false }, render() {
+    assert.equal(parent.visible, true); assert.equal(mesh.visible, true);
+    assert.equal(mesh.frustumCulled, false);
+    assert.equal(light.shadow.camera.left, -6000);
+    light.shadow.matrix.makeTranslation(1, 2, 3);
+    throw Error('injected draw failure');
+  } };
+  assert.throws(() => runtime.testWorldDepth({ scene, renderer }, new T.PerspectiveCamera()), /injected draw failure/);
+  assert.equal(parent.visible, false); assert.equal(mesh.visible, false);
+  assert.equal(mesh.frustumCulled, true);
+  for (const key of ['left', 'right', 'top', 'bottom', 'near', 'far'])
+    assert.equal(light.shadow.camera[key], camera[key]);
+  assert.deepEqual(light.shadow.camera.projectionMatrix.elements, camera.projectionMatrix.elements);
+  assert.deepEqual(light.shadow.matrix.elements, matrix.elements);
+  assert.equal(renderer.shadowMap.needsUpdate, true);
+  mesh.geometry.dispose(); mesh.material.dispose();
+});
+
 // Three r186 supplies position/normal/uv even when a shader does not use them.
 // Batched transforms and morphs are texture-backed; an instance matrix is four
 // locations, instanceColor one, and skinIndex/skinWeight one each.

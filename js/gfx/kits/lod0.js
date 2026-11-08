@@ -7,7 +7,7 @@ import {hash32} from './variant.js';
 import {KIT_RENDER} from './render_consts.js';
 import {NIGHT_RULES,nightRuleIndex,windowKey,windowSpec} from './night.js';
 import {shopfrontData} from './shopfront.js';
-const [{createTokens,poolPlan},{stripUV}]=await Promise.all([import(new URL('../materials/tokens.js',import.meta.url)),import(new URL('../materials/trim.js',import.meta.url))]);
+const [{createTokens,poolPlan},{stripUV}]=await Promise.all([import('../materials/tokens.js'),import('../materials/trim.js')]);
 const sub=(a,b)=>a.map((x,i)=>x-b[i]),dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=a=>{const l=Math.hypot(...a)||1;return a.map(x=>x/l);};
 const enabled=(r,p)=>!(r.renderClass==='decal'&&(p==='T0'||p==='T1'&&(r.kind==='poster'||r.use?.startsWith('ground'))));
 const flatRows={glass:{uid:'flat:glass',renderClass:'glass',tok:'open.glass_window',noTex:true,tint:true},metal:{uid:'flat:metal',renderClass:'metal',tok:'metal.stainless',noTex:true,tint:true}};
@@ -151,7 +151,7 @@ export function buildBuildingChunks(input,{profile,catalog,budget={}}){
   const start=b.positions.length/3,mat=isEmit?0:Math.max(0,b.uids.indexOf(uid));let mi=mat;if(!isEmit&&!b.uids.includes(uid)){mi=b.uids.length;b.uids.push(uid);}
   const tuple=[uid,...tint,...aux].join('|');let pg=b.paramGroups.find(g=>g.key===tuple);if(!pg){pg={key:tuple,uid,paintHex,shelter,mode,offset:[...offset],vertices:[],triangles:[]};b.paramGroups.push(pg);}
   const rules={...NIGHT_RULES[nightRuleIndex({family:raw.family,...p})],family:raw.family,...p},win=part?.window?{...part.window}:{hash:windowKey(rec.id),floor:part?.floor||0,bay:part?.bay||0,rule:nightRuleIndex(rules),occupancy:raw.family==='f10_suburban'?p.nightOccupancy??1:1,coolShare:rules.coolShare,tvShare:rules.tvShare??KIT_RENDER.nightTV};
-  const spec=part?.window||windowSpec(rec.id,part?.floor||0,part?.bay||0,{...rules,floors:rec.floors,plugin:part?.plugin,state:input.state||'closed'});
+  const spec=part?.window||windowSpec(rec.id,part?.floor||0,part?.bay||0,{...rules,floors:rec.floors,plugin:part?.plugin,state:part?.frontState||input.state||'closed'});
   Object.assign(win,spec);let glow=part?.emitDisabled?[3,0,0,0]:win.office?[1,1,0,win.cleaning?1:0]:part?.night&&!part.plugin?[2,1,1,0]:[0,win.gain??1,0,0];
   if(part?.plugin){const interior=part.mod==='interior',secure=part.frontState==='closed'&&['shutter_perf','glass_alu'].includes(part.closure)&&!part.vars?.shutterToo;
    glow[1]=interior?KIT_RENDER.shopLuxGain[part.shopLux||1]:part.mod==='sign_band'?KIT_RENDER.shopFrontLitGain:KIT_RENDER.shopSignGain;

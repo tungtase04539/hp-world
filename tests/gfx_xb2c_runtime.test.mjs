@@ -76,7 +76,7 @@ test('an ON session remains ON and excludes a phase-1 dead building', async () =
   assert.equal(mod.kitsState().on, true);
 });
 
-test('hooks keep one once-evaluated gate and guard runtime calls',{todo:'XB2cFF: hook citygen/world/main chưa nối (xem phaseD/jobs/XB2cFF-FOLLOWUP.md); bỏ todo khi job hook đáp'},() => {
+test('hooks keep one once-evaluated gate and guard runtime calls',() => {
   for (const file of ['js/world.js', 'js/citygen.js']) {
     const source = fs.readFileSync(new URL('../' + file, import.meta.url), 'utf8');
     assert.ok(/const _KITS\s*=\s*kitsOn\(\)/.test(source), file);
@@ -221,13 +221,13 @@ test('context recovery reuploads retained geometry and fade before recording a r
   } finally { window.__hp = previous; geometry.dispose(); material.dispose(); fade.dispose(); texture.dispose(); }
 });
 
-test('the one-line Start wrapper preserves warm order and fails soft within 20 seconds',{todo:'XB2cFF: hook citygen/world/main chưa nối (xem phaseD/jobs/XB2cFF-FOLLOWUP.md); bỏ todo khi job hook đáp'},async () => {
+test('the one-line Start wrapper waits for readiness without a timer bypass', async () => {
   const vm = await import('node:vm');
   const source = fs.readFileSync(new URL('../js/main.js', import.meta.url), 'utf8');
   const line = source.split('\n').find(line => line.includes("import('./gfx/kits/runtime.js')"));
   assert.ok(line, 'Start barrier is missing');
-  for (const mode of ['on', 'off', 'no-core', 'import-error', 'timeout']) {
-    const calls = [], timers = new Map();
+  for (const mode of ['on', 'off', 'no-core', 'import-error']) {
+    const calls = [];
     let release;
     const readiness = new Promise(resolve => { release = resolve; });
     const gfx = { core: mode !== 'no-core', flags: { has: () => mode !== 'off' },
@@ -237,22 +237,18 @@ test('the one-line Start wrapper preserves warm order and fails soft within 20 s
       load() {
         calls.push('import');
         if (mode === 'import-error') return Promise.reject(Error('unavailable'));
-        if (mode === 'timeout') return new Promise(() => {});
         return Promise.resolve({ kitsReady: () => { calls.push('ready'); return readiness; } });
       },
-      setTimeout(fn, ms) { assert.ok(ms > 0 && ms <= 20000); timers.set(1, fn); return 1; },
-      clearTimeout(id) { timers.delete(id); },
+      setTimeout() { assert.fail('Start must not bypass readiness on a timer'); },
     });
     let completed = false;
     const run = gfx.warm().then(value => { completed = true; return value; });
-    for (let i = 0; i < 8; i++) await Promise.resolve();
+    if (mode === 'import-error') { await assert.rejects(run, /unavailable/); continue; }
+    for (let i = 0; i < 32; i++) await Promise.resolve();
     assert.equal(calls[0], 'warm');
     if (mode === 'on') {
       assert.equal(completed, false); assert.deepEqual(calls, ['warm', 'import', 'ready']); release();
-    } else if (mode === 'timeout') {
-      assert.equal(completed, false); for (const fn of timers.values()) fn();
-    } else if (mode === 'off' || mode === 'no-core') assert.deepEqual(calls, ['warm']);
+    } else assert.deepEqual(calls, ['warm']);
     assert.equal(await run, 17);
-    if (mode !== 'timeout') assert.equal(timers.size, 0);
   }
 });

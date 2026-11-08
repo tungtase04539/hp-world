@@ -69,7 +69,9 @@ if(vKitFX.x>3.5&&vKitFX.x<4.5)flicker=0.8+0.2*sin(kitTime*9.0+vKitFX.w*6.2831853
 if(vKitFX.x>4.5&&vKitFX.x<5.5)flicker=clamp(1.0-length(vKitUV-vec2(0.5,0.8)),0.25,1.0);
 if(vKitFX.x>5.5)lit*=1.0-step(${KIT_RENDER.groundNight.slitWidth},fract(vKitUV.x*8.0));
 bool signFace=vKitGlow.w>1.5;
-float curtain=vKitGlow.x< -0.5||signFace?1.0:randomN.z;
+// D3-K interiors use card x lamp colour x lux gain, without residential curtains.
+bool shopFace=vKitNight.x>=${NIGHT_RULES.findIndex(r=>r.plugin)}.0&&vKitNight.x<${NIGHT_RULES.findIndex(r=>r.plugin)+NIGHT_RULES.filter(r=>r.plugin).length}.0;
+float curtain=vKitGlow.x< -0.5||signFace||shopFace?1.0:randomN.z;
 vec3 unlit=signFace?vKitTint:kitInterior;
 diffuseColor.rgb=mix(unlit,colourN*curtain*vKitGlow.y*flicker,lit);`);
  };

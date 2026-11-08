@@ -145,7 +145,7 @@ bool kitFadeKeep(float encoded,vec2 pixel) {
 
 // Runtime choices only; authored geometry, radii and budget tables above stay binding.
 export const KIT_RUNTIME = Object.freeze({
- codeVersion:'xb2cf-2', // provisional (XB2c): persistent packet ABI.
+ codeVersion:'xb2ch-1', // XB2cH: invalidate packets with the old per-building shop schedule.
  signAttachM:.05, // provisional (XB2cFF): offset from the actual facade, below the 0.15 m gate.
  initialBuildings:4, // bounded nearest-first spawn packet; remaining cell records keep streaming.
  preOpenHours:.5, // D3-K §7 pre-opening branch; 30-minute interval is provisional (duration unspecified).

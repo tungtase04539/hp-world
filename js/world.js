@@ -82,6 +82,8 @@ import { CB_WALLS, cbFitFence, cbWallPieces } from './anchorwalls.js';   // E3b:
 import { dietOn, applyDiet, dietTick } from './gfx/diet/index.js';
 import { clearedZone, hdAcross, HD_A, HD_U, HD_N, HD_L, hdScatterBox } from './hdzone.js';
 import * as RB_PARCEL_DATA from './buildings_real.js';   // thiếu RB_PARCELS ở bản cũ ⇒ không có khe
+import { kitsOn, prepareKits, kitsAttach, kitsTick } from './gfx/kits/runtime.js';
+const _KITS = kitsOn();
 
 // Thế giới dựng từ dữ liệu OpenStreetMap thật của Hải Phòng (tỉ lệ 1:10,
 // trung tâm phóng đại 2.2x). Mọi con phố trung tâm là phố thật.
@@ -18133,6 +18135,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
         if (hit) { D0.dead[b] = 1; nK++; }
       }
       world.synthNearCellKilled = nK; world.synthNearCellStats = { over: nOver, front: nFront, core: nCore, ms: Math.round((performance.now() - _tK) * 10) / 10 }; }
+    if (_KITS) await prepareKits({ scene, D: fabricData(), BUILD_RADIUS, groundHeightNoDeck, LAND_H });
     _fab = buildRealFabric(scene, { groundHeightNoDeck, landH: LAND_H, reject: fabricReject, maxR: BUILD_RADIUS, facadeMats });
     _fabCollide = _fab.collide;
     world.fabric = _fab;
@@ -22580,6 +22583,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
     signalViewer.x = px; signalViewer.z = pz;
     const now = performance.now();
     if (_diet) dietTick(px, pz, now);
+    if (_KITS) kitsTick(px, pz, now);
     if (now - _farHideAt < 500) return;
     _farHideAt = now;
     const L = world.farHideList, R2 = FAR_HIDE * FAR_HIDE;
@@ -22803,6 +22807,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
     // (d) từ đây renderer không duyệt cây ma trận nữa — xem world.updateDynMatrices
     scene.matrixWorldAutoUpdate = false;
     world.refreshDynRoots();
+    if (_KITS) kitsAttach(scene, { shadowOn });
   };
 
   return world;

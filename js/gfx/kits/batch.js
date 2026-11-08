@@ -1,7 +1,7 @@
 // Main-thread bridge. Each XB3 per-instance parameter tuple needs its own geometry/instance.
 import * as DefaultTHREE from 'three';
 import {KIT_RENDER} from './render_consts.js';
-const {createKitEmitMaterial}=await import(new URL('../materials/kit_emit.js',import.meta.url));
+const {createKitEmitMaterial}=await import('../materials/kit_emit.js');
 const logged=new Set(),emitMaterials=new WeakMap();
 export function multiDrawSupported(renderer){return !!renderer?.extensions?.has?.('WEBGL_multi_draw');}
 const attrs={positions:['position',3],normals:['normal',3],uvs:['uv',2],colors:['color',3],gfxTint:['gfxTint',3],gfxAux:['gfxAux',4],kitBld:['kitBld',1],kitWin:['kitWin',1],kitWinFB:['kitWinFB',2],kitNight:['kitNight',4],kitGlow:['kitGlow',4],kitFX:['kitFX',4]};

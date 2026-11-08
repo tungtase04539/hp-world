@@ -1,4 +1,8 @@
-# XB2cFF — báo cáo runtime kit
+# XB2c — runtime kit và các vòng follow-up
+
+XB2cH (2026-11-08) đã nối lại hook sau `?gfx2=kits` trên snapshot noibo `8bf4d27`. Binding XB2-in đã có và kiểm đủ 79/79 SHA/byte; bốn hook test không còn TODO. Start chờ kit ready sau core warm; night dùng state từng bay và gain D3-K. Specifier import đã tĩnh để selector theo được. OFF T1 đạt strict; T3 còn1pixel lệch. ON T1/T3 Start/horizon và0link sau Start đạt trong C2; night T3 đạt4ROI, T1 signsRight0,799673<0,8. Selector cuối1865pass/17fail/38skip/1TODO nền,278file; hook/package42/42 không TODO. Báo cáo hiện hành, identity, residency, kết quả test và cổng review ở [XB2cH_REPORT.md](XB2cH_REPORT.md). Phần bên dưới giữ nguyên số liệu/lịch sử XB2cFF; các câu “binding thiếu” và “hook hoàn nguyên” mô tả lượt cũ.
+
+## Lịch sử XB2cFF
 
 Ngày chạy: 2026-11-08. Base là root `9d540d537cc6dcb5d23051d705e3095c5c3ddbd6`; commit áp hai patch ban đầu là `647a96a`. Các commit tiếp theo gồm tái sinh danh mục thẻ `c1bc41e`, đóng gói attribute và kiểm link, sửa warm/barrier/cache/sign/context, rồi cổng residency LOD ở `56095e0` và `c73fbc9`. Không push, không đổi `ASSETS_SHA`, không thêm asset hay dependency.
 
@@ -71,4 +75,4 @@ Các kiểm tra chỉ review GPU thật còn lại: ANGLE/D3D11 hoặc GPU tươ
 
 Inventory ở `runtime-files.json`: `plan_core_data.js` 1,101,193 B và `cards_data.js` 49,327 B; hook patch ở `hooks-applied-before-identity-revert.patch`, stat cuối ở `diff-stat-final.txt`. Evidence ở `/work/evidence/xb2cff/` khoảng 13 MB, dưới trần 300 MB. Không có file asset, node_modules, symlink, key hoặc thay đổi `ASSETS_SHA` trong patch.
 
-STATUS: NO-GO: thiếu binding XB2-in; hook hoàn nguyên vì identity chưa đủ; còn residency/LOD/cache/context và xác nhận GPU thật
+STATUS: NO-GO: XB2cH strict OFF T3 lệch1pixel; night T1 signsRight=0,799673<0,8; selector17lỗi nền

@@ -140,7 +140,8 @@ vec3 cardNightColour(float floorN,float bayN){
  if(cardCellFX.x>3.5&&cardCellFX.x<4.5)flicker=0.8+0.2*sin(cardTime*9.0+cardCellFX.w*6.28318530718);
  if(cardCellFX.x>4.5&&cardCellFX.x<5.5)flicker=clamp(1.0-length(cardCellUV-vec2(.5,.8)),.25,1.0);
  bool signFace=cardCellGlow.w>1.5;
- float curtain=cardCellGlow.x<-.5||signFace?1.0:draw.z;
+ bool shopFace=cardCellNight.x>=${NIGHT_RULES.findIndex(r=>r.plugin)}.0&&cardCellNight.x<${NIGHT_RULES.findIndex(r=>r.plugin)+NIGHT_RULES.filter(r=>r.plugin).length}.0;
+ float curtain=cardCellGlow.x<-.5||signFace||shopFace?1.0:draw.z;
  cardCellLit=float(draw.x<probability)*cardDusk();
  if(cardCellFX.x>5.5)cardCellLit*=1.0-step(${KIT_RENDER.groundNight.slitWidth},fract(cardCellUV.x*8.0));
  return colour*curtain*cardCellGlow.y*flicker*cardCellLit;

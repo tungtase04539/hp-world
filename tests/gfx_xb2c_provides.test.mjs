@@ -32,7 +32,7 @@ test('XB2c new modules have no forbidden browser/runtime imports at module scope
   assert.doesNotMatch(worker, /(?:from|import\s*\()\s*['"](?:\.\.\/)+materials\/(?:library|shared)\.js/);
 });
 
-test('XB2c integration Provides connect citygen and world',{todo:'XB2cFF: hook citygen/world/main chưa nối (xem phaseD/jobs/XB2cFF-FOLLOWUP.md); bỏ todo khi job hook đáp'},()=>{
+test('XB2c integration Provides connect citygen and world',()=>{
  assert.ok(/from ['"]\.\/gfx\/kits\/runtime\.js['"]/.test(read('js/citygen.js')),'citygen runtime import');
  assert.ok(/kitsTick\(/.test(read('js/world.js')),'world kitsTick hook');
 });

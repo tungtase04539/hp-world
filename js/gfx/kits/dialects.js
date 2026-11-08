@@ -3,7 +3,7 @@ import {evalExpr} from './expr.js';
 import {hash32} from './variant.js';
 import {KIT_RENDER} from './render_consts.js';
 // Explicit module URLs work in both the offline Node loader and native module workers.
-const {createTokens}=await import(new URL('../materials/tokens.js',import.meta.url));
+const {createTokens}=await import('../materials/tokens.js');
 const ranks={T0:0,T1:1,T2M:2,T2:3,T3:4};
 const partFields=new Set('t p s m tex c fit rx ry rz double cell tier tiers when if state night rep billboard note opt tint flipX arc fn args alphaTest texScale stripe backing emitNight opacity'.split(' '));
 const moduleFields=new Set('id vi desc size dims vars parts tris tri generator anchors W ground note slot slot_box atlas canopy cell_by every tier wall floorH floors roof windows inset atlasCell states repeat variants T1 anchor clutter columns fence place projection trim decal goods light night perRoof sharedWith shopfrontSlot zone ref spacing height fx shape style when closure texClosed glazed awnN'.split(' '));
