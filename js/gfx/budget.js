@@ -59,3 +59,261 @@ export function evaluate(profile, sample = {}, opts = {}) {
   return {pass:sample.n===0?false:rows.every(r=>r.ok!==false),profile,targetFps:b.targetFps,
     ...(opts.profileSource?{profileSource:opts.profileSource}:{}),rows,shares:allocations};
 }
+
+// XB8c1: offline measured ring admission; no runtime consumer before R1.
+export const RING_BUDGET = freeze({
+  "T3": {
+    "residentCells": 0,
+    "calls": 0,
+    "tris": 0,
+    "residentMiB": 0,
+    "streamInMsPerCell": 0,
+    "needCells": 12,
+    "fits": false,
+    "source": {
+      "schema": "hp.gfx.ring-budget/1",
+      "profile": "T3",
+      "shareProfile": "T3",
+      "tier": 3,
+      "provisional": "CPU SwiftShader; XH3 and Gate C required",
+      "units": {
+        "calls": "draw calls remaining",
+        "tris": "triangles remaining",
+        "residentMiB": "MiB remaining",
+        "streamInMsPerCell": "CPU ms per paired decode/build/publish"
+      },
+      "environmentMeasured": false,
+      "memoryMeasured": false,
+      "environmentP95": {
+        "calls": 0,
+        "tris": 0
+      },
+      "perCell": {
+        "calls": 0,
+        "tris": 0,
+        "geometryBytes": 0
+      },
+      "sharedCardBytes": 0,
+      "fallbackCardBytes": 0,
+      "memoryBytes": 0,
+      "memoryPass": false,
+      "pairedLegacyP95Ms": 0,
+      "streamPass": false,
+      "deficitCells": 12,
+      "errors": [
+        "missing synchronized environment frames",
+        "missing environment allocated bytes",
+        "missing/invalid ring cell calls",
+        "missing/invalid ring cell tris",
+        "missing/invalid ring cell geometryBytes",
+        "missing planned shared card bytes",
+        "ten paired ring/legacy cells required",
+        "incomplete whole-ring evidence"
+      ]
+    }
+  },
+  "T2": {
+    "residentCells": 0,
+    "calls": 0,
+    "tris": 0,
+    "residentMiB": 0,
+    "streamInMsPerCell": 0,
+    "needCells": 9,
+    "fits": false,
+    "source": {
+      "schema": "hp.gfx.ring-budget/1",
+      "profile": "T2",
+      "shareProfile": "T2",
+      "tier": 2,
+      "provisional": "CPU SwiftShader; XH3 and Gate C required",
+      "units": {
+        "calls": "draw calls remaining",
+        "tris": "triangles remaining",
+        "residentMiB": "MiB remaining",
+        "streamInMsPerCell": "CPU ms per paired decode/build/publish"
+      },
+      "environmentMeasured": false,
+      "memoryMeasured": false,
+      "environmentP95": {
+        "calls": 0,
+        "tris": 0
+      },
+      "perCell": {
+        "calls": 0,
+        "tris": 0,
+        "geometryBytes": 0
+      },
+      "sharedCardBytes": 0,
+      "fallbackCardBytes": 0,
+      "memoryBytes": 0,
+      "memoryPass": false,
+      "pairedLegacyP95Ms": 0,
+      "streamPass": false,
+      "deficitCells": 9,
+      "errors": [
+        "missing synchronized environment frames",
+        "missing environment allocated bytes",
+        "missing/invalid ring cell calls",
+        "missing/invalid ring cell tris",
+        "missing/invalid ring cell geometryBytes",
+        "missing planned shared card bytes",
+        "ten paired ring/legacy cells required",
+        "incomplete whole-ring evidence"
+      ]
+    }
+  },
+  "T2M": {
+    "residentCells": 0,
+    "calls": 0,
+    "tris": 0,
+    "residentMiB": 0,
+    "streamInMsPerCell": 0,
+    "needCells": 7,
+    "fits": false,
+    "source": {
+      "schema": "hp.gfx.ring-budget/1",
+      "profile": "T2M",
+      "shareProfile": "T2M",
+      "tier": 1,
+      "provisional": "CPU SwiftShader; XH3 and Gate C required",
+      "units": {
+        "calls": "draw calls remaining",
+        "tris": "triangles remaining",
+        "residentMiB": "MiB remaining",
+        "streamInMsPerCell": "CPU ms per paired decode/build/publish"
+      },
+      "environmentMeasured": false,
+      "memoryMeasured": false,
+      "environmentP95": {
+        "calls": 0,
+        "tris": 0
+      },
+      "perCell": {
+        "calls": 0,
+        "tris": 0,
+        "geometryBytes": 0
+      },
+      "sharedCardBytes": 0,
+      "fallbackCardBytes": 0,
+      "memoryBytes": 0,
+      "memoryPass": false,
+      "pairedLegacyP95Ms": 0,
+      "streamPass": false,
+      "deficitCells": 7,
+      "errors": [
+        "missing synchronized environment frames",
+        "missing environment allocated bytes",
+        "missing/invalid ring cell calls",
+        "missing/invalid ring cell tris",
+        "missing/invalid ring cell geometryBytes",
+        "missing planned shared card bytes",
+        "ten paired ring/legacy cells required",
+        "incomplete whole-ring evidence"
+      ]
+    }
+  },
+  "T1": {
+    "residentCells": 0,
+    "calls": 0,
+    "tris": 0,
+    "residentMiB": 0,
+    "streamInMsPerCell": 0,
+    "needCells": 6,
+    "fits": false,
+    "source": {
+      "schema": "hp.gfx.ring-budget/1",
+      "profile": "T1",
+      "shareProfile": "T1",
+      "tier": 1,
+      "provisional": "CPU SwiftShader; XH3 and Gate C required",
+      "units": {
+        "calls": "draw calls remaining",
+        "tris": "triangles remaining",
+        "residentMiB": "MiB remaining",
+        "streamInMsPerCell": "CPU ms per paired decode/build/publish"
+      },
+      "environmentMeasured": false,
+      "memoryMeasured": false,
+      "environmentP95": {
+        "calls": 0,
+        "tris": 0
+      },
+      "perCell": {
+        "calls": 0,
+        "tris": 0,
+        "geometryBytes": 0
+      },
+      "sharedCardBytes": 0,
+      "fallbackCardBytes": 0,
+      "memoryBytes": 0,
+      "memoryPass": false,
+      "pairedLegacyP95Ms": 0,
+      "streamPass": false,
+      "deficitCells": 6,
+      "errors": [
+        "missing synchronized environment frames",
+        "missing environment allocated bytes",
+        "missing/invalid ring cell calls",
+        "missing/invalid ring cell tris",
+        "missing/invalid ring cell geometryBytes",
+        "missing planned shared card bytes",
+        "ten paired ring/legacy cells required",
+        "incomplete whole-ring evidence"
+      ]
+    }
+  },
+  "T0": {
+    "residentCells": 0,
+    "calls": 0,
+    "tris": 0,
+    "residentMiB": 0,
+    "streamInMsPerCell": 0,
+    "needCells": 4,
+    "fits": false,
+    "source": {
+      "schema": "hp.gfx.ring-budget/1",
+      "profile": "T0",
+      "shareProfile": "T1",
+      "tier": 0,
+      "provisional": "CPU SwiftShader; XH3 and Gate C required",
+      "units": {
+        "calls": "draw calls remaining",
+        "tris": "triangles remaining",
+        "residentMiB": "MiB remaining",
+        "streamInMsPerCell": "CPU ms per paired decode/build/publish"
+      },
+      "environmentMeasured": false,
+      "memoryMeasured": false,
+      "environmentP95": {
+        "calls": 0,
+        "tris": 0
+      },
+      "perCell": {
+        "calls": 0,
+        "tris": 0,
+        "geometryBytes": 0
+      },
+      "sharedCardBytes": 0,
+      "fallbackCardBytes": 0,
+      "memoryBytes": 0,
+      "memoryPass": false,
+      "pairedLegacyP95Ms": 0,
+      "streamPass": false,
+      "deficitCells": 4,
+      "errors": [
+        "missing synchronized environment frames",
+        "missing environment allocated bytes",
+        "missing/invalid ring cell calls",
+        "missing/invalid ring cell tris",
+        "missing/invalid ring cell geometryBytes",
+        "missing planned shared card bytes",
+        "ten paired ring/legacy cells required",
+        "incomplete whole-ring evidence"
+      ]
+    }
+  }
+});
+export function ringBudgetFor(profile) {
+  if (!PROFILES.includes(profile)) throw new RangeError(`Unknown profile: ${profile}`);
+  return RING_BUDGET[profile];
+}

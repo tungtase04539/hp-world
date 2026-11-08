@@ -1,0 +1,67 @@
+{
+  "schema": "hp.gfx.xb8c1-ledger/1",
+  "base": "483473bf8ba605afe9df937cd3a1821156fde5ee",
+  "baseMessage": "base",
+  "fingerprints": {
+    "sources": "133bd24ad84e3daf1ee3c21be3ed0cad8160c32a0cbaaaf9626ea71be474d12e",
+    "budget": "423f99448b07d1f53982e20942714923e66f9118ebe866ba24b45f9bcafbe6a5",
+    "shares": "e466dd4438075f391144e80df5bd93df0293366cadbe3a2c2893eb2095d0d44d",
+    "radii": "7afdf85e067ab35c03526be2b7fad26f5babf239335533745277e87966b32d3e",
+    "lod": "9502d3bcead51514d9be49dc4d2bbdb071c21c9965a5bad4427b64fd749da723",
+    "ring": "5b8d6b9760531e33fc32401dd88ff1dd1ae0f8db59f40b192861f8f6c12026b6"
+  },
+  "coverage": {
+    "expectedCells": 1632,
+    "completedCells": 0,
+    "inputComplete": false,
+    "geometryComplete": false,
+    "cardsComplete": false,
+    "bakeComplete": false,
+    "environmentComplete": false,
+    "streamComplete": false,
+    "complete": false
+  },
+  "scope": "whole-ring",
+  "missingInputs": [
+    "/work/attach/R0-ov/overture/ov_ring.csv",
+    "/work/attach/R0-ov/overture/ov_ring.source.json",
+    "/work/attach/R0-ov/MANIFEST.json"
+  ],
+  "failure": "Error: Required licensed ring inputs missing: /work/attach/R0-ov/overture/ov_ring.csv, /work/attach/R0-ov/overture/ov_ring.source.json, /work/attach/R0-ov/MANIFEST.json\n    at verifyInputs (file:///work/repo/tools/gfx/ring_scale.mjs:44:30)\n    at runScale (file:///work/repo/tools/gfx/ring_scale.mjs:150:27)\n    at file:///work/repo/tools/gfx/ring_scale.mjs:188:26",
+  "profiles": {
+    "T3": {},
+    "T2": {},
+    "T2M": {},
+    "T1": {},
+    "T0": {}
+  },
+  "rawEvidence": "ledger.json, scale/checkpoints/*.json.gz, scale/probe/probe.json under /work/evidence/xb8c1ff",
+  "extrapolation": {
+    "used": false,
+    "reason": "No projected geometry or missing input may open the ring gate"
+  },
+  "familyCap": {
+    "scope": "not measured",
+    "reason": "raw ring input unavailable"
+  },
+  "baseBudget": {
+    "bytes": 4762,
+    "sha256": "8d66cddb6c54faa1eef59f1e1d2142c36dd75a846bcdaac2c86a566f5e7035ed"
+  },
+  "inputAudit": "ring-input-audit.json",
+  "status": "NO-GO: licensed R0-ov raw CSV/manifest missing",
+  "artReview": {
+    "scope": "existing core data, no ring geometry",
+    "cards": 6,
+    "bakePass": true,
+    "reviewPass": false,
+    "browserSessions": 1,
+    "worldMeasured": false,
+    "evidence": "art/probe.json",
+    "notes": [
+      "Neutral albedo/nrao PNG and KTX2 bake verified for six core keys.",
+      "Near/far day/night images are blank in upstream harness; retained as failed evidence.",
+      "Three nonblank neutral card PNGs attached separately; no art acceptance."
+    ]
+  }
+}
