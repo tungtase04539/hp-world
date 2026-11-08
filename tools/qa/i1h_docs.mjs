@@ -10,20 +10,20 @@ export function i1hClientSection(){
   const cell=value=>String(value??'').replaceAll('|','\\|').replaceAll('\n',' ');
   return `## I1h
 
-STATUS: PARTIAL. ${converted} converted, ${gaps} gaps, ${existing} on the XB7 kitMaterial route (${rows.length} constructors).
-The original inventory omitted the G23 shared constructor \`createKit\`; its explicit row below accounts for the twelfth unsupported seam. No gap is a completed material change.
+STATUS: PARTIAL. ${converted} converted, ${gaps} gaps, ${existing} on the XB7 kitMaterial route (${rows.length} constructor).
+Danh mục gốc bỏ sót constructor dùng chung của G23 là \`createKit\`; dòng riêng bên dưới tính nó là khe chưa hỗ trợ thứ mười hai. Không có gap nào là thay material đã hoàn tất.
 
-Generated from \`I1_MATERIAL_COVERAGE\` by \`node --import ./tests/net/register.mjs tools/qa/i1h_docs.mjs\`; \`--check\` verifies freshness.
+Bảng sinh từ \`I1_MATERIAL_COVERAGE\` bằng \`node --import ./tests/net/register.mjs tools/qa/i1h_docs.mjs\`; \`--check\` kiểm bảng còn mới. Nội dung ô là dữ liệu định danh nên giữ tiếng Anh.
 
 | Constructor / source | Status / material or unsupported seam | Owner | Next step |
 | --- | --- | --- | --- |
 ${rows.map(row=>`| \`${row.constructor}\` — \`${row.path}\` | ${cell(row.status)}${row.material?' — '+cell(row.material):''}; ${cell(row.gap)} | ${cell(row.owner)} | ${cell(row.next)} |`).join('\n')}
 
-\`installI1Materials(game,{signal,warn})\` uses boot's exported \`isI1V2Enabled\` predicate, attaches one handle and returns the same pending promise for concurrent successful installation. Disposal and rejection remove only the current pending cache entry. A retry after disposal or abort creates a fresh handle. A library or actor-look failure emits one optional warning, attaches an inert handle with \`availability:'unavailable'\`, and lets jobs, NPCs, world and special places continue. Session aborts still propagate. The failed optional installation is retryable; XB9's own rejected input promise remains its page-session responsibility.
+\`installI1Materials(game,{signal,warn})\` dùng hàm \`isI1V2Enabled\` do boot xuất, gắn một handle và trả cùng một promise đang chờ cho các lần cài đồng thời thành công. Dispose hoặc reject chỉ xoá đúng mục cache đang chờ đó; cài lại sau dispose/abort tạo handle mới. Khi thư viện hoặc actor-look lỗi, hệ thống cảnh báo tuỳ chọn đúng một lần, gắn handle rỗng với \`availability:'unavailable'\` và cho job, NPC, thế giới, nơi đặc biệt tiếp tục chạy. Abort của phiên vẫn được ném tiếp. Lần cài tuỳ chọn thất bại có thể thử lại; promise đầu vào bị reject của XB9 vẫn do phiên trang của XB9 chịu trách nhiệm.
 
-The retained \`sharedMaterialLibrary\` reference has a texture-pool cost shared with the other GFX2 consumers. I1 itself never reads or releases it: it acquires zero rows/leases, creates no material, and performs no warm-up. QA alone reads library diagnostics and compares object identities. Disposing I1 must never release another consumer's lease or dispose the session library. Keeping this borrow is not evidence of constructor integration or a zero-cost claim.
+Tham chiếu \`sharedMaterialLibrary\` còn giữ có chi phí texture-pool dùng chung với các bên dùng GFX2 khác. Bản thân I1 không bao giờ đọc hay trả nó: không lấy dòng/lease nào, không tạo material, không warm-up. Chỉ QA đọc chẩn đoán thư viện và so sánh danh tính đối tượng. Dispose I1 không bao giờ được trả lease của bên khác hay huỷ thư viện phiên. Giữ khoản mượn này không phải bằng chứng đã tích hợp constructor hay chi phí bằng không.
 
-\`tools/qa/i1h_materials.mjs\` uses the installed game-shot owner and the I1c CDP adapter for unchanged diag/tour, captures live coverage/identities and renderer counts, and evaluates the existing COMMON budget, duplicate and warm-up gates at qaTier 0–3. Missing observations remain null/PARTIAL. CPU times are labelled **not a GPU certificate**. Named upstream tickets and actual results are in \`docs/I1h_REPORT.md\`; H1 still needs real GPU review and the unsupported producer seams.
+\`tools/qa/i1h_materials.mjs\` dùng chủ game-shot đã cài và bộ chuyển CDP của I1c cho diag/tour không đổi, ghi coverage/danh tính sống và số đếm renderer, rồi đánh giá cổng COMMON budget, trùng lặp và warm-up hiện có ở qaTier 0–3. Quan sát thiếu giữ null/PARTIAL. Thời gian CPU ghi rõ **not a GPU certificate**. Ticket thượng nguồn và kết quả thật nằm trong \`docs/I1h_REPORT.md\`; H1 vẫn cần duyệt GPU thật và các khe producer chưa hỗ trợ.
 `;
 }
 
