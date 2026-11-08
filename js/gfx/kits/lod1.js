@@ -6,7 +6,7 @@ import {cardSurfaces,cardAddress,cardTint,partyBase} from './cards.js';
 import {KIT_RENDER} from './render_consts.js';
 import {windowSpec,NIGHT_RULES,nightRuleIndex} from './night.js';
 import {mergeCoplanarRoofFaces} from './card_roof.js';
-const {paintLinear,clampLum}=await import(new URL('../materials/tokens.js',import.meta.url));
+const {paintLinear,clampLum}=await import('../materials/tokens.js');
 export function emptyChunk(poolKey,kind){return {poolKey,kind,uids:[],positions:[],normals:[],uvs:[],colors:[],gfxMat:[],gfxTint:[],gfxAux:[],kitBld:[],cardLayer:[],cardUV:[],cardRect:[],cardMetric:[],kitWin:[],kitWinFB:[],kitNight:[],kitGlow:[],index:[],paramGroups:[],bbox:{min:[Infinity,Infinity,Infinity],max:[-Infinity,-Infinity,-Infinity]}};}
 export function finishChunk(c){for(const k of ['positions','normals','uvs','gfxTint','gfxAux','kitBld','cardLayer','cardUV','cardRect','cardMetric','kitWin','kitWinFB','kitNight','kitGlow'])c[k]=new Float32Array(c[k]);c.colors=new Uint8Array(c.colors);c.gfxMat=new Uint16Array(c.gfxMat);c.index=new (c.positions.length/3>65535?Uint32Array:Uint16Array)(c.index);c.tris=c.index.length/3;c.bytes=Object.values(c).reduce((n,v)=>n+(ArrayBuffer.isView(v)?v.byteLength:0),0);return c;}
 export function appendQuad(c,vertices,normal,{encoded,tint=[1,1,1],color=[255,255,255],ao,layer=0,uv=[[0,0],[1,0],[1,1],[0,1]],rect=KIT_RENDER.cardWindowRect,metric=[1,1,0,0],win,aux=[0,3,0,0]}={}){

@@ -1,12 +1,12 @@
 # XB2 kit geometry contract
 
-Tóm tắt: bộ dựng độc lập, chưa nối vào game. Giữ bảng biến thể XB1, dùng vật liệu XB3 và ô 300 m. Các khác biệt thiết kế và phần hình học chưa hoàn chỉnh được ghi ở Open; xem docs/XB2aFUFU_REPORT.md và các báo cáo lịch sử trước khi tích hợp.
+Tóm tắt: bộ dựng dùng bảng biến thể XB1, vật liệu XB3 và ô 300 m. XB2cH nối runtime sau cờ `?gfx2=kits`; mặc định tắt. Các khác biệt thiết kế và phần hình học chưa hoàn chỉnh được ghi ở Open; xem docs/XB2aFUFU_REPORT.md và docs/XB2cH_REPORT.md trước Gate B.
 
 ## Data path
 
 `loadCore + prepare → assign → variantOf → layout → assembleBuilding → buildBuildingChunks → createKitCellBatch`.
 
-Only `batch.js` and `materials/kit_emit.js` import Three. Other kit modules accept data and produce deterministic records/typed arrays in module workers. The generated plan is inert: no game import was added.
+The pure builders accept data and produce deterministic records/typed arrays in module workers. `batch.js` and `materials/kit_emit.js` use Three; the gated runtime loads it during preparation. The generated plan is inert until the `?gfx2=kits` runtime loads it.
 
 An offline or worker caller supplies `{rec, kitRaw, params, lay}`; `params` is the XB1 variant result, and `lay` is the XB1 layout for that same record. `assembleBuilding({...input, profile, catalog, neighbours?, hour?, state?})` returns the world-space parts, wall/roof faces, window emit records, slots, cap, counts and decisions. `rec.groundHeight` defaults to zero. `neighbours` may override party-edge eaves; plan records already carry them. For chunking, call `buildBuildingChunks(input, {profile, catalog, budget})`; an optional `input.assembly` reuses an existing assembly without mutating it. Changing the profile requires a matching assembly.
 
@@ -80,7 +80,7 @@ Reuse the exact variant/plan inputs, `shopfrontSlots` anchors and `windowLit` id
 
 ## For XB2c
 
-Worker-safe modules are expr/dialects/assemble/skeleton/shopfront/night/lod0/plan/render_consts and existing XB1 pure dependencies. Runtime data paths: `content/gfx/kits/<family>.json`, `content/gfx/kits/variant/<family>.json`, variant/paints.json, `content/gfx/shopfront/{shopfront_slot,shopfront_plugins}.json`, `content/gfx/materials.json`, `content/gfx/material_residency.json`, and `js/gfx/kits/plan_core_data.js`. Native JSON module imports are used for shared shop/paint/residency/night data; pure XB3 token/trim dependencies and the batch emit factory use awaited native module-URL imports (top-level await), so wait for module evaluation before use; resolve fetch URLs with `new URL(...,import.meta.url)` in the worker loader. References/generators in attachments are never runtime dependencies.
+Worker-safe modules are expr/dialects/assemble/skeleton/shopfront/night/lod0/plan/render_consts and existing XB1 pure dependencies. Runtime data paths: `content/gfx/kits/<family>.json`, `content/gfx/kits/variant/<family>.json`, variant/paints.json, `content/gfx/shopfront/{shopfront_slot,shopfront_plugins}.json`, `content/gfx/materials.json`, `content/gfx/material_residency.json`, and `js/gfx/kits/plan_core_data.js`. Native JSON module imports are used for shared shop/paint/residency/night data; pure XB3 token/trim dependencies and the batch emit factory use awaited literal import specifiers (top-level await), so wait for module evaluation before use. Fetch URLs still resolve with `new URL(...,import.meta.url)`. References/generators in attachments are never runtime dependencies.
 
 Call `library.acquire`, drain `tick`, remap layers, prepare, add and flush before showing a cell. Register shared-library fade chunks before warm-up. `kitBld=4*fadeIndex+lodLevel`; core fadeIndex is RB index+1, texel zero reserved. Future CITYX/ring ranges start strictly above the core count. LOD0 including emit uses level0; XB2b must encode levels1/2, including XB3 roof chunks. Fade texels store continuous L in R8 as round(L*85), 3=hidden. KIT_DITHER_GLSL uses `kitFade`/`kitFadeWidth`, clamps texture coordinates and always keeps encoded values [0,4). Missing attributes on non-kit meshes therefore keep all fragments. When replacing/resizing the fade texture, update both `kitFade.value` and `kitFadeWidth.value`; these are uniforms and do not change the program key. Bayer phases complement adjacent LODs without gaps/overlap. Use a global texture of at least count+1 texels, width≤2048.
 
@@ -88,7 +88,7 @@ Batched parameters are per instance, so reserve for parameter groups, not just h
 
 ## Open
 
-Selected authored ornaments now include French shop balconies/consoles/pilasters/string courses/parapets, villa quoins/veranda, civic cornice/fins/stairs, tower crown members, and temple burner/stone lanterns/gate members/ridge ornament. Full placement still needs French retrofit/projecting wings, real parcel data and low-tier villa boundaries, subtype-specific crown silhouettes, warehouse yard lanes/gates/masts and full compound layout, civic corner/curved pavilions, complete market dressing, temple helper roofs and multiple halls, F12 scaffold/net/crane/yard/foundation/sag, and complete per-family facade decal/clutter distributions. These need continuation before visual sign-off. Two F10/F11 parts have overwritten numeric positions in design JSON; their original positions are recovered from the reference generator at lines179/245 and should be corrected by DESIGN at source. The historical XB3 static test bans literal consumer imports across all js, which is wider than this task’s no-existing-consumer boundary. Native module-URL imports retain the required dependency; our static audit separately proves the real boundary. Reflex hip wavefront split events and shallow inset polygons still need continuation. F11 row-wide design/end-cap overrides remain open because no row endpoint context is supplied.
+Selected authored ornaments now include French shop balconies/consoles/pilasters/string courses/parapets, villa quoins/veranda, civic cornice/fins/stairs, tower crown members, and temple burner/stone lanterns/gate members/ridge ornament. Full placement still needs French retrofit/projecting wings, real parcel data and low-tier villa boundaries, subtype-specific crown silhouettes, warehouse yard lanes/gates/masts and full compound layout, civic corner/curved pavilions, complete market dressing, temple helper roofs and multiple halls, F12 scaffold/net/crane/yard/foundation/sag, and complete per-family facade decal/clutter distributions. These need continuation before visual sign-off. Two F10/F11 parts have overwritten numeric positions in design JSON; their original positions are recovered from the reference generator at lines179/245 and should be corrected by DESIGN at source. XB2cH uses literal import specifiers so the selector can follow every consumer edge. XB2a/XB3 static guards admit only the explicitly listed kit consumers and still reject unrelated importers. Reflex hip wavefront split events and shallow inset polygons still need continuation. F11 row-wide design/end-cap overrides remain open because no row endpoint context is supplied.
 
 The previous collective six-column, highrise three-bay/.5 spandrel and 3.8 m cap-divisor selectors are named provisional entries in `KIT_RENDER`, along with roof/clutter alignment and family night-band defaults. Authored expression values remain in source JSON; mathematical indices and unit conversions are not design selectors.
 
@@ -172,7 +172,7 @@ Regenerate reviewed fixtures with `node tools/gfx/kit_hashes.mjs`. Two independe
 
 XB2b is a standalone candidate, **not an integration approval**. `cards_data.js` is generated and
 `published: false`. The measured gates and outstanding family rules are in `docs/XB2b_REPORT.md`.
-No existing game module imports the new builders or materials.
+XB2b was delivered without game imports. XB2cH now loads its builders through the gated runtime described below.
 
 `node tools/gfx/bake_kit_cards.mjs --plan --out js/gfx/kits/cards_data.js` uses `normalizeKit`,
 `recordFromPlan`, `variantOf` and `layout`. The catalogue has a stable source-SHA dictionary,
@@ -466,8 +466,10 @@ and the sample bake's actual source dictionary as separate provenance records.
 
 ## Runtime
 
-The candidate XB2cFF runtime connects kits behind the existing `?gfx2=kits` opt-in. The final tree keeps the flag inert because the required flag-OFF identity gate was not completed. The candidate hook delta was `citygen.js` nine lines, `world.js` five, and `main.js` one Start-barrier line; it is retained outside the repo in `/work/evidence/xb2cff/hooks-applied-before-identity-revert.patch`.
-The candidate Citygen hook keeps legacy geometry and building metadata until a published kit
+XB2cH restores the runtime hooks behind the existing `?gfx2=kits` opt-in. With no flag,
+imports remain inert and no kit preparation, worker, storage, renderer resource or tick runs.
+The hook delta is `citygen.js` nine lines, `world.js` five, and `main.js` one Start-barrier line.
+The Citygen hook keeps legacy geometry and building metadata until a published kit
 program passes real `LINK_STATUS`, location-budget and diagnostics checks. A failed link or
 context restore leaves the legacy facade visible and records `fallback`.
 
@@ -486,13 +488,19 @@ the requested coarse LOD is still streaming.
 
 Warm keeps the actual Mesh/BatchedMesh, emit, card, LOD2 and depth/shadow variants. Player,
 assets, horizon and npc4 steps have independent bounded errors; optional 404s do not block kit
-warm or readiness. `kitsReady` is joined by the one-line Start wrapper with a 20 s deadline.
+warm or readiness. The one-line Start wrapper joins `kitsReady` after core warm, without
+a timer bypass. Horizon warm waits for ready terrain and pending silhouettes to drain.
+World depth warm uses real world meshes, including hidden parents, and restores their
+visibility/culling and shadow camera/matrix state before normal rendering resumes.
 Context loss clears coverage, reuploads retained arrays/textures and recompiles before hiding
 legacy geometry again.
 
 Shop states read the existing game hour and preserve seeded +/-0.5 hour jitter and the 8% partial
-shutter cohort. The pre-opening branch is provisional at 30 minutes; the missing binding D3-K
-attachment still needs confirmation. No PointLights are added. The T1 C2 targeted run at 56095e0 measured all six selected
+shutter cohort. D3-K slot/plugin inputs were checked against every SHA256 in the XB2-in
+manifest for XB2cH; the unspecified pre-opening interval remains provisional at 30 minutes.
+Each bay's own state drives its opening. Shop interiors use the binding lux gains without
+the residential window-curtain multiplier. Packet cache ABI is `xb2ch-1`.
+No PointLights are added. The historical T1 C2 targeted run at 56095e0 measured all six selected
 same-pose luminance ratios above 0.8x OFF, but only one LOD0 bay was resident; full night
 coverage remains open.
 
@@ -503,7 +511,8 @@ links, zero failures and maximum 15 locations. Its `kitCost` matches all three s
 views and observed share ratios remain below the provisional T1 share. The same box run measured
 `sliceMsP95=38.7` and `tickMsP95=97.6` at C2_night, cache `0/7` hits/misses with an IndexedDB timeout, and
 no resident LOD0/LOD1 pair for the swap probe. These are handoff measurements, not acceptance
-claims. See `docs/XB2c_REPORT.md` for the exact evidence and remaining GPU-only checks.
+claims. See `docs/XB2cH_REPORT.md` for the current hookup/identity evidence and review gates;
+`docs/XB2c_REPORT.md` retains the XB2cFF history.
 
 | Owner | Remaining handoff |
 | --- | --- |

@@ -15199,11 +15199,11 @@
     },
     {
       "file": "js/gfx/budget.js",
-      "sha256": "8d66cddb6c54faa1eef59f1e1d2142c36dd75a846bcdaac2c86a566f5e7035ed"
+      "sha256": "7ed942afa76e05c83262ee9407024132ead22a5681489f86690989aee12d4461"
     },
     {
       "file": "js/gfx/kits/assemble.js",
-      "sha256": "dab51884000d922ad35c85300ebfc0d5e0501f1a06299ecb61f79a473f5851ff"
+      "sha256": "fd4110653ae3cfc7a642d78eae04169beb9a06227e8d47a7882425ec27135374"
     },
     {
       "file": "js/gfx/kits/card_roof.js",
@@ -15211,15 +15211,15 @@
     },
     {
       "file": "js/gfx/kits/cards_data.js",
-      "sha256": "8c1994678cb8075f11cf99cdb4c40bc8aab22d1825d3a1d57335916f94031aed"
+      "sha256": "9efeb3d33a92d6bd5619f04aad1c08e83a56a2127c7e5d2c5a78040f7a737164"
     },
     {
       "file": "js/gfx/kits/cards.js",
-      "sha256": "9bdbe0f55157183067afe0472d8228ee869915022de46d3816e56f53fd7bcff7"
+      "sha256": "499bb1c5b0fab8ce7ebc76861c409be79d579adb56b4015cd92c6dd975f45f1c"
     },
     {
       "file": "js/gfx/kits/dialects.js",
-      "sha256": "e1d0a62ed7f93876d736786c04ba39e262df0fcb63407fb235a6a856bfd348a4"
+      "sha256": "0871717d725e42cf8d4800aaa7103ebf7d42a200c1cecf19d64f8a3b8588b421"
     },
     {
       "file": "js/gfx/kits/expr.js",
@@ -15231,15 +15231,15 @@
     },
     {
       "file": "js/gfx/kits/lod0.js",
-      "sha256": "6b45dd88a9329a133ad6a3e8a262a9702fd7b94179654a02a829e130950f2e20"
+      "sha256": "00fa98bfc1de9cb1099740a29a0e4037b16b0cd4868e94ba00222773dd490292"
     },
     {
       "file": "js/gfx/kits/lod1.js",
-      "sha256": "7b4b03bbee505e99e4c7462be2835f516bcaf01f2d7e2fcac4b0f7bf915535be"
+      "sha256": "804fb1fe4051da00297d81f99b61eed4a9cda05eaefd8d1f12fe110672ce98b0"
     },
     {
       "file": "js/gfx/kits/lod2.js",
-      "sha256": "18740b3f404fe608021e6050026570325dff7546c5b03bad025e29d7210f8905"
+      "sha256": "26917f589212503f8a915b799da033e273504629251ca289d9babf820e3950a2"
     },
     {
       "file": "js/gfx/kits/night.js",
@@ -15255,7 +15255,7 @@
     },
     {
       "file": "js/gfx/kits/render_consts.js",
-      "sha256": "b45413ac90e50464b95122937f3feec8b628c4a42c5282ea974b9c2172acc60c"
+      "sha256": "9a031ec15c1b5642fdb558556706f1891ddbc21c42d405e32cb829076186fa20"
     },
     {
       "file": "js/gfx/kits/shopfront.js",

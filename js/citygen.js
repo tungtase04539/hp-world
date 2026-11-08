@@ -46,6 +46,9 @@ import { ROADS_DT } from './mapdata.js';
 import { ROAD_HW, roadHW, sidewalkW, SIDEWALK_TOP } from './xsection.js';   // W3-A: lòng/vỉa RIÊNG từng phố (roadGrid)
 import { PANO_CAM } from './panoclear.js';
 import { heroAt, heroTall, heroProg, heroWall, heroAccent, heroFlags, heroFocus, buildHero, HP, HF, linRGB, liftHex, hexLum } from './herokit.js';   // W5-A HERO-KIT
+import * as _kitRuntime from './gfx/kits/runtime.js';
+const { kitsOn, kitsSkip } = _kitRuntime;
+const _KITS = kitsOn();
 
 // E3bFFUFU: tọa độ mét, ghim với tâm diện tích RB trong tests/e3b_polish.test.mjs.
 // Không dùng RB index: thứ tự footprint có thể đổi khi sinh lại dữ liệu.
@@ -882,6 +885,8 @@ class GBuf {
     this.P = g(this.P, 3); this.Nn = g(this.Nn, 3); this.U = g(this.U, 2); this.Cc = g(this.Cc, 3); this.F = g(this.F, 4); this.FP = g(this.FP, 4); this.cap = c;
   }
   v(x, y, z, nx, ny, nz, u, w, col, f0, f1, f2, f3) {
+    if (this.skip) return 0;
+    if (_KITS) _kitRuntime.kitsLegacyVertex?.(this);
     if (this.n >= this.cap) this.growV();
     const i = this.n, i3 = i * 3, i2 = i * 2, i4 = i * 4;
     this.P[i3] = x; this.P[i3 + 1] = y; this.P[i3 + 2] = z;
@@ -893,6 +898,7 @@ class GBuf {
     return this.n++;
   }
   t(a, b, c) {
+    if (this.skip) return;
     if (this.ni + 3 > this.icap) { const B = new Uint32Array(this.icap * 2); B.set(this.I); this.I = B; this.icap *= 2; }
     this.I[this.ni++] = a; this.I[this.ni++] = b; this.I[this.ni++] = c;
   }
@@ -924,6 +930,7 @@ class GBuf {
     const idx = this.n < 65536 ? Uint16Array.from(this.I.subarray(0, this.ni)) : this.I.slice(0, this.ni);
     g.setIndex(new THREE.BufferAttribute(idx, 1));
     g.computeBoundingSphere(); g.computeBoundingBox();
+    if (_KITS) _kitRuntime.kitsLegacyGeometry?.(this, g);
     return g;
   }
 }
@@ -1613,6 +1620,7 @@ export function buildRealFabric(scene, ctx) {
     // chi tiết gần chỉ cho nhà trong vùng chơi (+50 m): ngoài đó người chơi không bao giờ tới gần (ngân sách tam giác)
     const M = tileOf(CX[b], CZ[b]), DT = CX[b] * CX[b] + CZ[b] * CZ[b] < DET_RMAX * DET_RMAX ? detOf(CX[b], CZ[b]) : null;
     const NT = DT ? nearOf(CX[b], CZ[b]) : null;   // W5-B
+    const _KIT_BUILD = _KITS && kitsSkip(b, { main: M, detail: DT, near: NT }); M.skip = _KIT_BUILD; if (DT) DT.skip = _KIT_BUILD; if (NT) NT.skip = _KIT_BUILD;
     // khung OBB theo cạnh dài nhất
     let best = 0, ux = 1, uz = 0;
     for (let i = 0; i < n; i++) { const j = (i + 1) % n, L = Math.hypot(X[j] - X[i], Z[j] - Z[i]); if (L > best) { best = L; ux = (X[j] - X[i]) / L; uz = (Z[j] - Z[i]) / L; } }
@@ -2198,6 +2206,7 @@ export function buildRealFabric(scene, ctx) {
       for (const t of [0.22, 0.78]) steelPost(M, lx + (rx2 - lx) * t - fnx * 0.06, lz + (rz2 - lz) * t - fnz * 0.06, yRf, yb, 0.09, fnx, fnz, s8);
       st.tris += 12; st.bill = (st.bill || 0) + 1;
     }
+    M.skip = false; if (DT) DT.skip = false; if (NT) NT.skip = false;
     st.built++;
   }
   return { tiles, dtiles, ntiles };

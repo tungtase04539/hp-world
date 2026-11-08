@@ -2,7 +2,7 @@
 import {assembleBuilding,edgeFrames,primitiveFaces} from './assemble.js';
 import {buildBuildingChunks} from './lod0.js';
 import {KIT_RENDER} from './render_consts.js';
-const {paintLinear,clampLum}=await import(new URL('../materials/tokens.js',import.meta.url));
+const {paintLinear,clampLum}=await import('../materials/tokens.js');
 
 const srgb=x=>x<=.0031308?12.92*x:1.055*Math.max(0,x)**(1/2.4)-.055;
 
