@@ -4,6 +4,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
+// Standalone CI needs the browser import map and canvas shim before loading shop4.
+import '../net/register.mjs';
 import {offGraph,checkOffIsolation,OFF_GRAPH_ALLOWED_EDITS} from '../../tools/qa/i1_offgraph.mjs';
 
 const root=fileURLToPath(new URL('../../',import.meta.url));
