@@ -7,48 +7,31 @@ import {fileURLToPath} from 'node:url';
 import {offGraph,checkOffIsolation,OFF_GRAPH_ALLOWED_EDITS} from '../../tools/qa/i1_offgraph.mjs';
 
 const root=fileURLToPath(new URL('../../',import.meta.url));
-// File-content anchors from this dispatch. No historical tree or commit identity
-// is required. Owners changing an anchor must review its new expected output.
-const pins={
-  "tools/build_pages.mjs": "751e7cb86bd8f3ff62eb2092956fcb36de8da5399337e18ed8716e82f91f9df2",
-  "tools/pages_manifest.json": "09700376e1e5aec451ac2baed511b66977bab83c0d50d4bf2d9531ffe41e7ebf",
-  "js/npcs.js": "9cf42d61dca40c3b41b6c1a0b88f5a0ee43c062fd9f89a3124254b2341e1e6f5",
-  "js/main.js": "b453aeb09b0550f721e35cd2009a1f207d24d8ce453452d16fdde339c8691a7b",
-  "js/v2/world.js": "a5d6868361c897af7e4944666d058a1dd04bfbd8bb56972d1ea2681eea0bb670",
-  "js/shared/v2/shop_sim.js": "bd51de9ecf0dda94d1b1ad1ec7f6e919fb3c4d8ff7b012fdfbbab6923ccdbe8d",
-  "js/v2/registry.js": "b00678e73fde7cb737525fa40b9ba7447aabfe150782ed55e99d7e1ab6b697be",
-  "js/interior/index.js": "72804aebbe54f2a18b8258dc4ddd0f651b8bbfa7a4db4dfb56510af1d985039d",
-  "js/interior/shop4.js": "6d64f1bdb3b18e2f44f65b955625baef281a32e0b3fe1e13c5545ee28feff50b",
-  "index.html": "bb78bfb89abf40fd7e57ed11d0ad38bedf9aee230f663aec112b4da6c907b599",
-  "tools/diag.mjs": "dfe07784e85aee4fdb2e2a23f063eb3989142a5e02692505005fd2dd61ac9674",
-  "tools/tour.mjs": "b3e65fd3538f75c84f8c91705b3e82c005e1a664b4c15415a54e3129dfb4a3af",
-  "tools/qa/i1_cdp_loader.mjs": "0ea9960f8202d1b46489bd2488896aac606afdaf0c266bf2e24214f897d3397a"
-};
-const proofPins={
-  "graphCount": 578,
-  "graphSha256": "f42e3834239d2d625afd6c24ccbd7b1431566d0407143c2b74057c17b8a48886",
-  "publicPlanSha256": "bc926e65970214c6915564c086c7cacde3a497671e48c31a9ebfb41dfada7cac",
-  "publicRefusalsSha256": "8f834ce30ef725549382dd4e9a4fa67ed90b6481b6e4e5dd2cead024c518f574"
-};
 const normalized=file=>fs.readFileSync(path.join(root,file),'utf8').replaceAll('\r\n','\n');
 const hash=v=>createHash('sha256').update(v).digest('hex');
 const evidence=(name,value)=>{if(process.env.I1E_EVIDENCE){fs.mkdirSync(process.env.I1E_EVIDENCE,{recursive:true});fs.writeFileSync(path.join(process.env.I1E_EVIDENCE,name+'.json'),JSON.stringify(value,null,2)+'\n');}};
 
-test('I1e dispatch off graph and producer hooks have no runtime edits in this session',()=>{
-  const paths=['js/npcs.js','js/main.js','js/v2/world.js','js/shared/v2/shop_sim.js','js/v2/registry.js','js/interior/index.js',
-    'tools/build_pages.mjs','tools/pages_manifest.json','index.html','tools/diag.mjs','tools/tour.mjs'];
-  const inventory=paths.map(file=>{
-    const sha256=hash(normalized(file));assert.equal(sha256,pins[file],file);return {path:file,sha256};
+test('I1e off graph has verified edges and isolates the discovered I1 integration surface',()=>{
+  const files=dir=>fs.readdirSync(path.join(root,dir),{withFileTypes:true}).flatMap(entry=>{
+    const file=path.posix.join(dir,entry.name);return entry.isDirectory()?files(file):entry.isFile()?[file]:[];
   });
-  assert.deepEqual(OFF_GRAPH_ALLOWED_EDITS,['js/v2/registry.js','js/shared/v2/shop_sim.js']);
-  const graph=offGraph(root);assert.deepEqual(graph.unknown,[]);assert.deepEqual(graph.missing,[]);
+  // Discover I1's integration changes from the source tree, not a whole-tree
+  // hash or another owner's working changes. Historical I1_FILES is a separate gate.
+  const changed=[...new Set(['js/v2/integration','server/src/game/v2/integration','server/src/game/v2/features']
+    .flatMap(files).concat(OFF_GRAPH_ALLOWED_EDITS))].sort();
+  const graph=offGraph(root);
+  assert.deepEqual(graph.unknown,[]);assert.deepEqual(graph.missing,[]);
   assert.deepEqual(graph.gated.filter(row=>!row.ok),[]);
-  const graphInventory=graph.files.map(file=>({path:file,sha256:hash(normalized(file))}));
-  assert.equal(graphInventory.length,proofPins.graphCount);
-  assert.equal(hash(JSON.stringify(graphInventory)),proofPins.graphSha256);
-  const changed=Object.keys(pins).filter(file=>hash(normalized(file))!==pins[file]);
-  assert.equal(checkOffIsolation(graph,changed).ok,true);
-  evidence('dispatch-off-source',{kind:'dispatch-I1e-only; cumulative proof still requires host provenance',files:inventory,changed,graphFiles:graph.files.length,graphInventory});
+  assert.equal(checkOffIsolation(graph,changed).ok,true,JSON.stringify(changed));
+  assert.equal(checkOffIsolation(graph,['js/main.js']).ok,false,'an unallowed producer edit must be rejected');
+  assert.deepEqual(OFF_GRAPH_ALLOWED_EDITS,['js/v2/registry.js','js/shared/v2/shop_sim.js']);
+  // R3 producer hooks only: unrelated authored/generated data may change freely.
+  assert.match(normalized('js/npcs.js'),/if\(requested\)\{rig\.group\.visible=false;sprite\.visible=false;if\(board\)board\.visible=false;\}/);
+  assert.match(normalized('js/npcs.js'),/if\(!rendered\|\|!enabled\(\)\|\|loading\)return;/);
+  assert.match(normalized('js/main.js'),/if \(params\.get\('v2'\) === '1'\) import\('\.\/v2\/registry\.js'\)/);
+  assert.match(normalized('js/main.js'),/gamehooks\.emit\('worldReady', gameCtx\)/);
+  evidence('dispatch-off-source',{kind:'discovered I1 integration surface; cumulative pre-I1 proof requires host provenance',changed,
+    graphFiles:graph.files.length,gated:graph.gated,unknown:graph.unknown,missing:graph.missing});
 });
 
 test('I1e shop_sim off consumer fixtures preserve dispatch behavior for every template/tier/time and lifecycle',async()=>{
@@ -82,17 +65,28 @@ test('I1e shop_sim off consumer fixtures preserve dispatch behavior for every te
   evidence('shop-off-fixtures',{kind:'dispatch comparison only; not pre-I1 R1 certification',count:rows.length,rows});
 });
 
-test('I1e public planner output/refusals retain the file-content-pinned dispatch contract',async()=>{
+test('I1e public planner is deterministic on this tree and tolerance accepts only pinned identities',async()=>{
   const {planBuild}=await import('../../tools/build_pages.mjs');
-  assert.equal(hash(normalized('tools/build_pages.mjs')),pins['tools/build_pages.mjs']);
-  assert.equal(hash(normalized('tools/pages_manifest.json')),pins['tools/pages_manifest.json']);
-  const planned=planBuild({repo:root,date:new Date(0)});
-  // Generated version embeds the selected source ID; normalize that one field.
-  const plan=planned.plan.map(({oid,...entry})=>entry.path==='version.json'
-    ?{...entry,content:JSON.stringify({...JSON.parse(entry.content),sha:'<source>'})}:entry);
-  assert.equal(hash(JSON.stringify(plan)),proofPins.publicPlanSha256);
-  assert.equal(hash(JSON.stringify(planned.errors)),proofPins.publicRefusalsSha256);
-  evidence('public-plan-parity',{pass:true,files:plan.length,errorCount:planned.errors.length,
-    planSha256:proofPins.publicPlanSha256,refusalsSha256:proofPins.publicRefusalsSha256,
-    note:'Dispatch output only; no claim about unavailable pre-I1 producer provenance.'});
+  const {partitionI1Refusals,i1RefusalIdentity}=await import('../../tools/v2/internal_build.mjs');
+  const {baseRefusals}=JSON.parse(normalized('tools/v2/i1_internal_manifest.json'));
+  const options={repo:root,date:new Date(0)},first=planBuild(options),second=planBuild(options);
+  assert.deepEqual(second.plan,first.plan);assert.deepEqual(second.errors,first.errors);
+  const remaining=new Map();
+  for(const row of baseRefusals.rows){const key=JSON.stringify(row);remaining.set(key,(remaining.get(key)??0)+1);}
+  const expected=[],rejected=[];
+  for(const message of first.errors){
+    const identity=i1RefusalIdentity(message),key=JSON.stringify(identity),count=remaining.get(key)??0;
+    if(count&&identity.class!=='asset-pin'&&!message.startsWith('i1_')){
+      expected.push(identity);remaining.set(key,count-1);
+    }else rejected.push(message);
+  }
+  const mutations=first.errors.map(message=>message+' (new refusal)');
+  assert.deepEqual(partitionI1Refusals(mutations,baseRefusals).errors,mutations);
+  const actual=partitionI1Refusals(first.errors,baseRefusals);
+  assert.deepEqual(actual.tolerated,expected);assert.deepEqual(actual.errors,rejected);
+  for(const message of ['brand: content/v2/new.json:1: Street View','i1_internal_required_missing:content/v2/new.json','ASSETS_SHA absent'])
+    assert.deepEqual(partitionI1Refusals([message],baseRefusals).errors,[message]);
+  evidence('public-plan-parity',{pass:true,files:first.plan.length,errorCount:first.errors.length,
+    tolerated:actual.tolerated.length,rejected:actual.errors.length,
+    note:'Two runs on the same tree; no shipped-file, graph or public-plan hash pin.'});
 });

@@ -160,3 +160,41 @@ test('I1e smoke timeout cleans a real detached grandchild before returning',{tim
   assert.ok(stat()===null||stat()==='Z','detached child must no longer run');
   const lifecycle=JSON.parse(fs.readFileSync(log+'.lifecycle.json'));assert.deepEqual(lifecycle.remaining,[]);assert.equal(lifecycle.stopped,true);
 });
+
+test('I1e aggregate null inputs fail closed and smoke writes a result without Chromium',async t=>{
+  const {aggregateState,runI1Smoke}=await implementation('tools/qa/i1_boot_smoke.mjs');
+  const out=fs.mkdtempSync(path.join(os.tmpdir(),'i1e-null-inputs-'));t.after(()=>fs.rmSync(out,{recursive:true,force:true}));
+  for(const values of [[null,null],[null,out],[path.join(out,'I1_FILES.txt'),null]]){
+    const state=aggregateState(...values);assert.equal(state.ready,false);assert.match(state.reason,/not supplied/);
+    assert.equal(state.preI1.reason,'T4 NO-GO: pre-I1 producer hashes not supplied');
+  }
+  const result=await runI1Smoke({out});assert.equal(result.chromiumLaunches,0);assert.equal(result.pass,false);
+  assert.match(result.aggregate.reason,/not supplied/);assert.ok(fs.existsSync(path.join(out,'summary.json')));
+});
+
+test('I1e aggregate uses only explicit I1_PRE_FILES.json and checks the host merge metadata',async t=>{
+  const {aggregateState}=await implementation('tools/qa/i1_boot_smoke.mjs');
+  const {createHash}=await import('node:crypto'),hash=bytes=>createHash('sha256').update(bytes).digest('hex');
+  const out=fs.mkdtempSync(path.join(os.tmpdir(),'i1e-ready-inputs-'));t.after(()=>fs.rmSync(out,{recursive:true,force:true}));
+  const {inputs,i1Files}=pendingInputs(out);
+  const metadata={status:'READY',i1Pre:'1'.repeat(40),noibo:'2'.repeat(40),tags:['I1a','I1b','I1c','I1d','I1f'],merges:[]};
+  const pins=Object.fromEntries(['js/npcs.js','js/main.js'].map(file=>[file,hash(fs.readFileSync(path.join(root,file)))]));
+  const writeMetadata=value=>fs.writeFileSync(path.join(inputs,'I1_FILES.json'),JSON.stringify(value));
+  fs.writeFileSync(i1Files,'js/v2/registry.js\njs/shared/v2/shop_sim.js\n');writeMetadata(metadata);
+  const absent=aggregateState(i1Files,inputs);assert.equal(absent.ready,false);
+  assert.equal(absent.reason,'T4 NO-GO: pre-I1 producer hashes not supplied');
+  writeMetadata({...metadata,i1PreFiles:pins,i1PreContent:{sha256:pins}});
+  assert.equal(aggregateState(i1Files,inputs).preI1.ok,false,'undocumented fields are ignored');
+  writeMetadata(metadata);const preFile=path.join(inputs,'I1_PRE_FILES.json');fs.writeFileSync(preFile,JSON.stringify(pins));
+  const present=aggregateState(i1Files,inputs);assert.equal(present.ready,true);assert.equal(present.preI1.ok,true);
+  assert.equal(present.provenance.some(row=>row.file==='I1_PRE_FILES.json'),true);
+  writeMetadata({...metadata,status:'PENDING'});assert.equal(aggregateState(i1Files,inputs).ready,false);
+  writeMetadata({...metadata,tags:metadata.tags.join(',')});assert.equal(aggregateState(i1Files,inputs).ready,false);
+  writeMetadata({...metadata,tags:['I1a']});assert.equal(aggregateState(i1Files,inputs).ready,false);
+  writeMetadata({...metadata,i1Pre:null});assert.equal(aggregateState(i1Files,inputs).ready,false);
+  writeMetadata(metadata);fs.writeFileSync(preFile,JSON.stringify({...pins,'js/main.js':'0'.repeat(64)}));
+  assert.match(aggregateState(i1Files,inputs).reason,/hashes missing or mismatched/);
+  fs.writeFileSync(preFile,JSON.stringify({...pins,extra:[pins['js/main.js']]}));
+  assert.match(aggregateState(i1Files,inputs).reason,/invalid I1_PRE_FILES.json schema/);
+  fs.writeFileSync(preFile,'[]');assert.match(aggregateState(i1Files,inputs).reason,/invalid I1_PRE_FILES.json schema/);
+});
