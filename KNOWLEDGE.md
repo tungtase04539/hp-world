@@ -2326,6 +2326,11 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     Đo trong container CI (249 tệp v2): 194 đạt cả hai cách, 37 chỉ đạt khi có register, 0 đạt thường mà hỏng khi có ⇒ v2 nay chạy với
     `--import ./tests/net/register.mjs` ở primer, test_select (cde32d7d) và noibo_ci. Bài học: trước khi để CI tự xếp việc sửa, môi trường
     CI phải chạy đúng lệnh mà việc dùng — đổi một nơi thì đổi cả ba (primer, test_select, noibo_ci).
+68. **10 container soát việc treo nhiều ngày làm hàng host đứng** (08/11): test treo (vd tests/net/interior_lifecycle) trong `docker run --rm`
+    của bước soát không bao giờ thoát; 10 cái (06/11 16:34 → 08/11 08:30) + bộ đệm máy ảo Docker giữ RAM, laptop còn 4,1 GB < 6 GB nên X0eR
+    và SPECCHK_NK1 chờ. Sửa: giết đúng 10 container (giữ 3 của lượt soát XB2cFF đang chạy), drop_caches trong máy ảo docker-desktop;
+    selfcheck mục 4c tự giết container hp-box:1 sống > 4 giờ (trừ hp-ci-*, phocang-*); advreview bọc lệnh test trong container bằng
+    `timeout 1200` và tự dừng container trước khi xong.
 
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
