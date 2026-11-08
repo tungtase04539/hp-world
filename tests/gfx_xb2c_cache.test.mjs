@@ -126,3 +126,17 @@ test('quota and request timeouts disable cache without rejecting the builder', a
   assert.equal(await timeout.get('a'), null);
   assert.match(timeout.stats.error, /timeout/);
 });
+
+test('cache observations use the injected clock for open/get/put and preserve deadlines', async () => {
+ let clock=700;const events=[];
+ const cache=await openKitCache('sig',fakeIDB(),{now:()=>++clock,observe:row=>events.push(row)});
+ const packet={data:new Uint8Array([1,2,3])};
+ await cache.put('key',packet);assert.deepEqual(await cache.get('key'),packet);cache.close();
+ for(const op of ['open','index','get','put','touch']){
+  const start=events.find(e=>e.op===op&&e.phase==='start'),end=events.find(e=>e.op===op&&e.phase==='end');
+  assert.ok(start&&end,op);assert.equal(end.start,start.at);assert.ok(end.at>=start.at);
+ }
+ const timeout=await openKitCache('sig',{open:()=>({})},{timeoutMs:10,now:()=>++clock,observe:row=>events.push(row)});
+ assert.match(timeout.stats.error,/kit cache timeout/);
+ assert.ok(events.some(e=>e.op==='open'&&e.phase==='error'&&e.error==='kit cache timeout'));
+});
