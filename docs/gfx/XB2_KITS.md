@@ -463,3 +463,60 @@ probe renderer/count model; `bake-source-equivalence.json` records the prior fil
 their actual bake hashes, the exact one-call replacements and unchanged bake function bodies.
 The final probe uses current source hashes. The generated module keeps current planner sources
 and the sample bake's actual source dictionary as separate provenance records.
+
+## Runtime
+
+The candidate XB2cFF runtime connects kits behind the existing `?gfx2=kits` opt-in. The final tree keeps the flag inert because the required flag-OFF identity gate was not completed. The candidate hook delta was `citygen.js` nine lines, `world.js` five, and `main.js` one Start-barrier line; it is retained outside the repo in `/work/evidence/xb2cff/hooks-applied-before-identity-revert.patch`.
+The candidate Citygen hook keeps legacy geometry and building metadata until a published kit
+program passes real `LINK_STATUS`, location-budget and diagnostics checks. A failed link or
+context restore leaves the legacy facade visible and records `fallback`.
+
+Import is inert. `prepareKits` performs the plan/RB/catalogue SHA checks and makes one ON/OFF
+decision. The active profile comes from X0d. The worker receives `{op,cell,profile,buildings,
+hour,states}` and transfers typed chunk arrays; the idle scheduler is the main-thread fallback.
+The shared XB3 material library owns the kit pools. Packed `kitIdentity`/`kitCard` feeds remove
+unused card/window attributes before and after XB3 preparation. Geometry without `kitBld` keeps
+fade index zero; later packages must preserve that rule.
+
+LOD radii remain `budgetFor(profile).kitLodRadiusM`: T3 `[90,450]`, T2M `[40,300]`, T1
+`[25,250]`, and T0 `[null,180]`, with the existing hysteresis. The R8 fade texture reserves
+index zero, uses adjacent 500 ms ordered-dither transitions, and releases far cells. The final
+fix also prevents a resident detailed facade from being replaced by a nearby coarse shell while
+the requested coarse LOD is still streaming.
+
+Warm keeps the actual Mesh/BatchedMesh, emit, card, LOD2 and depth/shadow variants. Player,
+assets, horizon and npc4 steps have independent bounded errors; optional 404s do not block kit
+warm or readiness. `kitsReady` is joined by the one-line Start wrapper with a 20 s deadline.
+Context loss clears coverage, reuploads retained arrays/textures and recompiles before hiding
+legacy geometry again.
+
+Shop states read the existing game hour and preserve seeded +/-0.5 hour jitter and the 8% partial
+shutter cohort. The pre-opening branch is provisional at 30 minutes; the missing binding D3-K
+attachment still needs confirmation. No PointLights are added. The T1 C2 targeted run at 56095e0 measured all six selected
+same-pose luminance ratios above 0.8x OFF, but only one LOD0 bay was resident; full night
+coverage remains open.
+
+## Cost and acceptance (XB2cFF)
+
+The candidate focused kit suite at b9c46fa is 37/37 with no skips or TODOs. After the intentional hook revert the final suite is 33 pass/4 integration failures, without skips or TODOs. T1 forced-16 box evidence at `t1-ab0.json` on `ab0d57a` has 194
+links, zero failures and maximum 15 locations. Its `kitCost` matches all three sampled
+views and observed share ratios remain below the provisional T1 share. The same box run measured
+`sliceMsP95=38.7` and `tickMsP95=97.6` at C2_night, cache `0/7` hits/misses with an IndexedDB timeout, and
+no resident LOD0/LOD1 pair for the swap probe. These are handoff measurements, not acceptance
+claims. See `docs/XB2c_REPORT.md` for the exact evidence and remaining GPU-only checks.
+
+| Owner | Remaining handoff |
+| --- | --- |
+| XB10 | Review all eight golden looks after complete residency; check night and LOD appearance. |
+| XB11 | Keep the runtime/data provenance inventory; full card KTX2 and Pages packaging remain open. |
+| XB5b/G8 | Review the measured sign offset list and `shopfrontSlots` anchors. |
+| XB8 | Keep the record-based LOD2 input contract and CITYX fade indices. |
+| XB13 | Continue skipping gfx2 kit roots during far-hide and merge passes. |
+| XH1 | Measure GPU submit/frame time, VRAM, phone CPU and memory soak on real hardware. |
+
+Historical XB2cF/pre-alignment measurement: 651 matches, 649 exceeded 0.15 m and 396 were
+unmatched. These rejected-attempt numbers are not final XB2cFF placement results. Runtime now
+aligns each live atlas instance with the matching footprint edge (including corner side faces)
+and restores the original pose on fallback; the probe reads the rendered instance matrix.
+See the current report for the post-fix measured subset and remaining unmeasured signs. XB11 must
+retain the generated module byte sizes and provenance inventory; the default flip still requires Gate C.
