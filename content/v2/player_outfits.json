@@ -1,0 +1,676 @@
+{
+ "version": 1,
+ "cosmetic_only": true,
+ "gameplay_modifiers": {},
+ "lookIdRange": "base 64–83, Thợ cả 96–115 (proposed; G0 confirms in content/v2)",
+ "outfits": [
+  {
+   "key": "boc_xep",
+   "id": "po_boc_xep",
+   "lookId": 64,
+   "lookIdThoCa": 96,
+   "job": "Bốc xếp",
+   "garment": "G08",
+   "palette": {
+    "top": "c-navy",
+    "bottom": "c-navy",
+    "trim": "c-hivis-lime"
+   },
+   "overlays": [
+    {
+     "id": "O04",
+     "colour": "c-hivis-orange"
+    },
+    {
+     "id": "O12",
+     "colour": "c-cream"
+    },
+    {
+     "id": "O16",
+     "colour": "c-black-soft"
+    }
+   ],
+   "foot": {
+    "id": "F06",
+    "colour": "c-brown-dark"
+   },
+   "head": {
+    "id": "W04",
+    "colour": "c-ivory"
+   },
+   "thoCa": {
+    "trim": "c-sun",
+    "decal": "craft_mark",
+    "decalSizeMm": 70,
+    "decalAt": "left chest (Spine02 front, +0.06 m left of sternum)"
+   },
+   "notes": "origin Thợ cảng starter = O12 + W04 only (worn over any clothes)"
+  },
+  {
+   "key": "lai_cau",
+   "id": "po_lai_cau",
+   "lookId": 65,
+   "lookIdThoCa": 97,
+   "job": "Lái cẩu container",
+   "garment": "G09",
+   "palette": {
+    "top": "c-indigo",
+    "bottom": "c-indigo",
+    "trim": "c-hivis-lime"
+   },
+   "overlays": [
+    {
+     "id": "O04",
+     "colour": "c-hivis-lime"
+    }
+   ],
+   "foot": {
+    "id": "F06",
+    "colour": "c-black-soft"
+   },
+   "head": {
+    "id": "W04",
+    "colour": "c-sun"
+   },
+   "thoCa": {
+    "trim": "c-sun",
+    "decal": "craft_mark",
+    "decalSizeMm": 70,
+    "decalAt": "left chest (Spine02 front, +0.06 m left of sternum)"
+   },
+   "notes": ""
+  },
+  {
+   "key": "hoa_tieu",
+   "id": "po_hoa_tieu",
+   "lookId": 66,
+   "lookIdThoCa": 98,
+   "job": "Hoa tiêu",
+   "garment": "G03",
+   "palette": {
+    "top": "c-ivory",
+    "bottom": "c-navy",
+    "trim": "c-navy"
+   },
+   "overlays": [
+    {
+     "id": "O05",
+     "colour": "c-hivis-orange"
+    }
+   ],
+   "foot": {
+    "id": "F04",
+    "colour": "c-black-soft"
+   },
+   "head": null,
+   "thoCa": {
+    "trim": "c-sun",
+    "decal": "craft_mark",
+    "decalSizeMm": 70,
+    "decalAt": "left chest (Spine02 front, +0.06 m left of sternum)"
+   },
+   "notes": "NO epaulettes, NO insignia, NO peaked cap (avoid authority look)"
+  },
+  {
+   "key": "tho_han",
+   "id": "po_tho_han",
+   "lookId": 67,
+   "lookIdThoCa": 99,
+   "job": "Thợ hàn tàu",
+   "garment": "G08",
+   "palette": {
+    "top": "c-moss",
+    "bottom": "c-moss",
+    "trim": "c-steel"
+   },
+   "overlays": [
+    {
+     "id": "O06",
+     "colour": "c-leather"
+    },
+    {
+     "id": "O12",
+     "colour": "c-leather"
+    }
+   ],
+   "foot": {
+    "id": "F06",
+    "colour": "c-brown-dark"
+   },
+   "head": {
+    "id": "W13",
+    "colour": "c-charcoal"
+   },
+   "thoCa": {
+    "trim": "c-sun",
+    "decal": "craft_mark",
+    "decalSizeMm": 70,
+    "decalAt": "left chest (Spine02 front, +0.06 m left of sternum)"
+   },
+   "notes": ""
+  },
+  {
+   "key": "dau_bep",
+   "id": "po_dau_bep",
+   "lookId": 68,
+   "lookIdThoCa": 100,
+   "job": "Phụ bếp / Đầu bếp",
+   "garment": "G17",
+   "palette": {
+    "top": "c-white-pure",
+    "bottom": "c-charcoal",
+    "trim": "c-teal"
+   },
+   "overlays": [
+    {
+     "id": "O01",
+     "colour": "c-teal"
+    }
+   ],
+   "foot": {
+    "id": "F07",
+    "colour": "c-black-soft"
+   },
+   "head": {
+    "id": "W06",
+    "colour": "c-white-pure"
+   },
+   "thoCa": {
+    "trim": "c-sun",
+    "decal": "craft_mark",
+    "decalSizeMm": 70,
+    "decalAt": "left chest (Spine02 front, +0.06 m left of sternum)"
+   },
+   "notes": "Học việc–Thợ: W07 bandana instead of W06"
+  },
+  {
+   "key": "banh_da_cua",
+   "id": "po_banh_da_cua",
+   "lookId": 69,
+   "lookIdThoCa": 101,
+   "job": "Bánh đa cua",
+   "garment": "G01",
+   "palette": {
+    "top": "c-brick",
+    "bottom": "c-charcoal",
+    "trim": "c-ivory"
+   },
+   "overlays": [
+    {
+     "id": "O01",
+     "colour": "c-cream"
+    }
+   ],
+   "foot": {
+    "id": "F02",
+    "colour": "c-brown-dark"
+   },
+   "head": {
+    "id": "W07",
+    "colour": "c-phuong"
+   },
+   "thoCa": {
+    "trim": "c-sun",
+    "decal": "craft_mark",
+    "decalSizeMm": 70,
+    "decalAt": "left chest (Spine02 front, +0.06 m left of sternum)"
+   },
+   "notes": ""
+  },
+  {
+   "key": "nem_cua_be",
+   "id": "po_nem_cua_be",
+   "lookId": 70,
+   "lookIdThoCa": 102,
+   "job": "Nem cua bể",
+   "garment": "G04",
+   "palette": {
+    "top": "c-cream",
+    "bottom": "c-black-soft",
+    "trim": "c-wine"
+   },
+   "overlays": [
+    {
+     "id": "O02",
+     "colour": "c-wine"
+    }
+   ],
+   "foot": {
+    "id": "F09",
+    "colour": "c-black-soft"
+   },
+   "head": {
+    "id": "W07",
+    "colour": "c-wine"
+   },
+   "thoCa": {
+    "trim": "c-sun",
+    "decal": "craft_mark",
+    "decalSizeMm": 70,
+    "decalAt": "left chest (Spine02 front, +0.06 m left of sternum)"
+   },
+   "notes": ""
+  },
+  {
+   "key": "banh_mi_que",
+   "id": "po_banh_mi_que",
+   "lookId": 71,
+   "lookIdThoCa": 103,
+   "job": "Bánh mì que",
+   "garment": "G01",
+   "palette": {
+    "top": "c-mustard",
+    "bottom": "c-denim",
+    "trim": "c-ivory"
+   },
+   "overlays": [
+    {
+     "id": "O02",
+     "colour": "c-charcoal"
+    }
+   ],
+   "foot": {
+    "id": "F07",
+    "colour": "c-charcoal"
+   },
+   "head": {
+    "id": "W03",
+    "colour": "c-charcoal"
+   },
+   "thoCa": {
+    "trim": "c-sun",
+    "decal": "craft_mark",
+    "decalSizeMm": 70,
+    "decalAt": "left chest (Spine02 front, +0.06 m left of sternum)"
+   },
+   "notes": ""
+  },
+  {
+   "key": "tra_da",
+   "id": "po_tra_da",
+   "lookId": 72,
+   "lookIdThoCa": 104,
+   "job": "Trà đá",
+   "garment": "G05",
+   "palette": {
+    "top": "c-jade",
+    "bottom": "c-khaki",
+    "trim": "c-ivory"
+   },
+   "overlays": [
+    {
+     "id": "O02",
+     "colour": "c-indigo"
+    }
+   ],
+   "foot": {
+    "id": "F01",
+    "colour": "c-ivory"
+   },
+   "head": {
+    "id": "W01",
+    "colour": "c-sand"
+   },
+   "thoCa": {
+    "trim": "c-sun",
+    "decal": "craft_mark",
+    "decalSizeMm": 70,
+    "decalAt": "left chest (Spine02 front, +0.06 m left of sternum)"
+   },
+   "notes": ""
+  },
+  {
+   "key": "ca_phe",
+   "id": "po_ca_phe",
+   "lookId": 73,
+   "lookIdThoCa": 105,
+   "job": "Cà phê",
+   "garment": "G04",
+   "palette": {
+    "top": "c-ivory",
+    "bottom": "c-black-soft",
+    "trim": "c-brown-earth"
+   },
+   "overlays": [
+    {
+     "id": "O02",
+     "colour": "c-brown-dark"
+    }
+   ],
+   "foot": {
+    "id": "F04",
+    "colour": "c-brown-dark"
+   },
+   "head": null,
+   "thoCa": {
+    "trim": "c-sun",
+    "decal": "craft_mark",
+    "decalSizeMm": 70,
+    "decalAt": "left chest (Spine02 front, +0.06 m left of sternum)"
+   },
+   "notes": ""
+  },
+  {
+   "key": "xe_om",
+   "id": "po_xe_om",
+   "lookId": 74,
+   "lookIdThoCa": 106,
+   "job": "Xe ôm",
+   "garment": "G07",
+   "palette": {
+    "top": "c-olive",
+    "bottom": "c-khaki",
+    "trim": "c-charcoal"
+   },
+   "overlays": [],
+   "foot": {
+    "id": "F02",
+    "colour": "c-brown-dark"
+   },
+   "head": {
+    "id": "W03",
+    "colour": "c-khaki"
+   },
+   "thoCa": {
+    "trim": "c-sun",
+    "decal": "craft_mark",
+    "decalSizeMm": 70,
+    "decalAt": "left chest (Spine02 front, +0.06 m left of sternum)"
+   },
+   "notes": "helmet auto-swaps on mount (js/helmet.js)"
+  },
+  {
+   "key": "giao_hang",
+   "id": "po_giao_hang",
+   "lookId": 75,
+   "lookIdThoCa": 107,
+   "job": "Giao hàng",
+   "garment": "G07",
+   "palette": {
+    "top": "c-indigo",
+    "bottom": "c-black-soft",
+    "trim": "c-hivis-lime"
+   },
+   "overlays": [
+    {
+     "id": "O19",
+     "colour": "c-charcoal"
+    }
+   ],
+   "foot": {
+    "id": "F07",
+    "colour": "c-charcoal"
+   },
+   "head": null,
+   "thoCa": {
+    "trim": "c-sun",
+    "decal": "craft_mark",
+    "decalSizeMm": 70,
+    "decalAt": "left chest (Spine02 front, +0.06 m left of sternum)"
+   },
+   "notes": "colours checked against BRAND_COLORS (no green/orange delivery look)"
+  },
+  {
+   "key": "taxi",
+   "id": "po_taxi",
+   "lookId": 76,
+   "lookIdThoCa": 108,
+   "job": "Taxi",
+   "garment": "G04",
+   "palette": {
+    "top": "c-ivory",
+    "bottom": "c-charcoal",
+    "trim": "c-indigo"
+   },
+   "overlays": [],
+   "foot": {
+    "id": "F04",
+    "colour": "c-black-soft"
+   },
+   "head": null,
+   "thoCa": {
+    "trim": "c-sun",
+    "decal": "craft_mark",
+    "decalSizeMm": 70,
+    "decalAt": "left chest (Spine02 front, +0.06 m left of sternum)"
+   },
+   "notes": ""
+  },
+  {
+   "key": "xe_tai",
+   "id": "po_xe_tai",
+   "lookId": 77,
+   "lookIdThoCa": 109,
+   "job": "Xe tải cảng",
+   "garment": "G01",
+   "palette": {
+    "top": "c-charcoal",
+    "bottom": "c-denim",
+    "trim": "c-hivis-orange"
+   },
+   "overlays": [
+    {
+     "id": "O04",
+     "colour": "c-hivis-lime"
+    }
+   ],
+   "foot": {
+    "id": "F06",
+    "colour": "c-black-soft"
+   },
+   "head": {
+    "id": "W03",
+    "colour": "c-ochre"
+   },
+   "thoCa": {
+    "trim": "c-sun",
+    "decal": "craft_mark",
+    "decalSizeMm": 70,
+    "decalAt": "left chest (Spine02 front, +0.06 m left of sternum)"
+   },
+   "notes": ""
+  },
+  {
+   "key": "chup_anh",
+   "id": "po_chup_anh",
+   "lookId": 78,
+   "lookIdThoCa": 110,
+   "job": "Chụp ảnh",
+   "garment": "G04",
+   "palette": {
+    "top": "c-cream",
+    "bottom": "c-brown-dark",
+    "trim": "c-leather"
+   },
+   "overlays": [
+    {
+     "id": "O11",
+     "colour": "c-khaki"
+    }
+   ],
+   "foot": {
+    "id": "F03",
+    "colour": "c-grey-slate"
+   },
+   "head": null,
+   "thoCa": {
+    "trim": "c-sun",
+    "decal": "craft_mark",
+    "decalSizeMm": 70,
+    "decalAt": "left chest (Spine02 front, +0.06 m left of sternum)"
+   },
+   "notes": ""
+  },
+  {
+   "key": "huong_dan",
+   "id": "po_huong_dan",
+   "lookId": 79,
+   "lookIdThoCa": 111,
+   "job": "Hướng dẫn viên phố cổ",
+   "garment": "G05",
+   "palette": {
+    "top": "c-teal",
+    "bottom": "c-sand",
+    "trim": "c-ivory"
+   },
+   "overlays": [
+    {
+     "id": "O17",
+     "colour": "c-brown-earth"
+    },
+    {
+     "id": "O20",
+     "colour": "c-phuong"
+    }
+   ],
+   "foot": {
+    "id": "F07",
+    "colour": "c-ivory"
+   },
+   "head": {
+    "id": "W03",
+    "colour": "c-teal"
+   },
+   "thoCa": {
+    "trim": "c-sun",
+    "decal": "craft_mark",
+    "decalSizeMm": 70,
+    "decalAt": "left chest (Spine02 front, +0.06 m left of sternum)"
+   },
+   "notes": ""
+  },
+  {
+   "key": "sua_xe",
+   "id": "po_sua_xe",
+   "lookId": 80,
+   "lookIdThoCa": 112,
+   "job": "Sửa xe",
+   "garment": "G09",
+   "palette": {
+    "top": "c-workblue",
+    "bottom": "c-workblue",
+    "trim": "c-ivory"
+   },
+   "overlays": [
+    {
+     "id": "O22",
+     "colour": "c-leather"
+    }
+   ],
+   "foot": {
+    "id": "F06",
+    "colour": "c-brown-dark"
+   },
+   "head": null,
+   "thoCa": {
+    "trim": "c-sun",
+    "decal": "craft_mark",
+    "decalSizeMm": 70,
+    "decalAt": "left chest (Spine02 front, +0.06 m left of sternum)"
+   },
+   "notes": "variant tied (coverall at waist over white tee)"
+  },
+  {
+   "key": "ban_cho",
+   "id": "po_ban_cho",
+   "lookId": 81,
+   "lookIdThoCa": 113,
+   "job": "Bán hàng chợ",
+   "garment": "G06",
+   "palette": {
+    "top": "c-ochre",
+    "bottom": "c-charcoal",
+    "trim": "c-cream"
+   },
+   "overlays": [
+    {
+     "id": "O21",
+     "colour": "c-leather"
+    }
+   ],
+   "foot": {
+    "id": "F01",
+    "colour": "c-charcoal"
+   },
+   "head": {
+    "id": "W01",
+    "colour": "c-sand"
+   },
+   "thoCa": {
+    "trim": "c-sun",
+    "decal": "craft_mark",
+    "decalSizeMm": 70,
+    "decalAt": "left chest (Spine02 front, +0.06 m left of sternum)"
+   },
+   "notes": ""
+  },
+  {
+   "key": "ngu_dan",
+   "id": "po_ngu_dan",
+   "lookId": 82,
+   "lookIdThoCa": 114,
+   "job": "Ngư dân sông",
+   "garment": "G04",
+   "palette": {
+    "top": "c-grey-ash",
+    "bottom": "c-moss",
+    "trim": "c-khaki"
+   },
+   "overlays": [
+    {
+     "id": "O03",
+     "colour": "c-oilskin"
+    }
+   ],
+   "foot": {
+    "id": "F05",
+    "colour": "c-black-soft"
+   },
+   "head": {
+    "id": "W02",
+    "colour": "c-khaki"
+   },
+   "thoCa": {
+    "trim": "c-sun",
+    "decal": "craft_mark",
+    "decalSizeMm": 70,
+    "decalAt": "left chest (Spine02 front, +0.06 m left of sternum)"
+   },
+   "notes": ""
+  },
+  {
+   "key": "nghe_si",
+   "id": "po_nghe_si",
+   "lookId": 83,
+   "lookIdThoCa": 115,
+   "job": "Nghệ sĩ đường phố",
+   "garment": "G04",
+   "palette": {
+    "top": "c-black-soft",
+    "bottom": "c-black-soft",
+    "trim": "c-sun"
+   },
+   "overlays": [
+    {
+     "id": "O09",
+     "colour": "c-mustard"
+    }
+   ],
+   "foot": {
+    "id": "F04",
+    "colour": "c-black-soft"
+   },
+   "head": {
+    "id": "W09",
+    "colour": "c-charcoal"
+   },
+   "thoCa": {
+    "trim": "c-sun",
+    "decal": "craft_mark",
+    "decalSizeMm": 70,
+    "decalAt": "left chest (Spine02 front, +0.06 m left of sternum)"
+   },
+   "notes": "free job (no Chủ rank) — Thợ cả variant still exists"
+  }
+ ]
+}
