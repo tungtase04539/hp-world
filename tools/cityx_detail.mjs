@@ -60,7 +60,7 @@ export function gfx2DetailContext(base,options={}){
       const u=((b[2]-c[2])*(x-c[0])+(c[0]-b[0])*(z-c[2]))/d,v=((c[2]-a[2])*(x-c[0])+(a[0]-c[0])*(z-c[2]))/d,y=a[1]*u+b[1]*v+c[1]*(1-u-v);
       const target=y-.036,change=original-target;
       if(land&&Math.abs(change)<=avenue.limitMeters+1e-8)support=Math.min(support,target);
-      else if(!rejected||Math.abs(change)<Math.abs(rejected.lower))rejected={x,z,lower:change,road:y,before:original,reason:land?(change>0?'lowering-limit':'raising-limit'):'water-bank-mask'};
+      else if(land&&change>0&&(!rejected||change<rejected.lower))rejected={x,z,lower:change,road:y,before:original,reason:'lowering-limit'};
     });
     if(Number.isFinite(support))value=support;
 
@@ -69,7 +69,8 @@ export function gfx2DetailContext(base,options={}){
     // impossible correction into a silently passing value.
     const target=Number.isFinite(support)?support:Number.isFinite(road)&&land?road-.021-.015:Infinity,lower=(Number.isFinite(road)||Number.isFinite(support)?original:original+rise)-target;
     // A rejected support fit used to disappear from the audit entirely. Each
-    // cached vertex now records its nearest rejected plane and the hard limit.
+    // cached dry-land vertex records its nearest rejected lowering plane.
+    // Raising fits and water-bank masks are not impossible lowerings.
     if(!Number.isFinite(support)&&rejected)avenue.impossible.push(rejected);
     if(Number.isFinite(target)&&lower>0){avenue.vertices++;if(lower>avenue.limitMeters+1e-8){value=original+rise;if(!rejected)avenue.impossible.push({x,z,lower,road:Number.isFinite(road)?road:target+.036,before:value,reason:'lowering-limit'});}else{value=target;avenue.lowered++;avenue.maxLowering=Math.max(avenue.maxLowering,lower);}}
     cache.set(key,value);return value;

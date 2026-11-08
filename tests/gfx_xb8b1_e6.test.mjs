@@ -75,3 +75,31 @@ test('XB8b1 rejected support planes report the per-vertex limit without applying
   assert.ok(ctx.avenue.impossible[0].lower>.1);assert.equal(ctx.avenue.impossible[0].reason,'lowering-limit');
   assert.equal(ctx.avenue.maxLowering,0);
 });
+
+test('XB8b1 impossible lowerings exclude raised bridge planes and water-bank vertices',()=>{
+  const triangle=[[2800,7,600],[3000,7,600],[2800,7,800]];
+  const dry=detail.gfx2DetailContext(basic(),{baseHeight:()=>2,roadTriangles:[triangle],waterSD:()=>1000});
+  assert.equal(dry.height(2820,620),2,'a raised deck must not pull the ground up');
+  assert.equal(dry.avenue.impossible.length,0,'a rejected raising fit is not an impossible lowering');
+  for(const y of [-4,2.5]){
+    const bank=detail.gfx2DetailContext({...basic(),isWater:()=>true},{baseHeight:()=>y,roadTriangles:[triangle.map(p=>[p[0],2.02,p[2]])],waterSD:()=>-1});
+    assert.equal(bank.height(2820,620),y,'land-only fallback preserves the water-bank height');
+    assert.equal(bank.avenue.impossible.length,0,'masked water is not an impossible dry-land lowering');
+    assert.equal(bank.avenue.lowered,0);
+  }
+});
+
+test('XB8b1 vertex audit distinguishes measured road failures, nearby supports and masked banks',async()=>{
+  const {avenueVertexAudit}=await import('../tools/qa/gfx/cityx_validate.mjs');
+  const triangles=[[[0,2.02,0],[30,2.02,0],[0,2.02,30]]],grid=new Map([
+    ['0,0',{x:0,z:0,y:2.515}],['15,0',{x:15,z:0,y:1.999}],['0,15',{x:0,z:15,y:-3.985}],['30,30',{x:30,z:30,y:2.515}]
+  ]);
+  const impossible=[{x:0,z:0,lower:.516},{x:30,z:30,lower:.516}];
+  const audit=avenueVertexAudit(grid,triangles,impossible,{baseHeight:(x,z)=>z===15?-4:x===15?2:2.5,waterAt:(x,z)=>z===15,deckAt:(x,z)=>z===15?7:-Infinity});
+  assert.equal(audit.roadVertices,3);assert.equal(audit.closeFailures,2);assert.equal(audit.loweringLimitVertices,1);
+  assert.equal(audit.impossible.gapFailures,1);assert.equal(audit.impossible.offRoad,1);assert.equal(audit.impossible.invalid,0);
+  assert.equal(audit.landFallback.maskedRoadVertices,1);assert.equal(audit.landFallback.changedMaskedVertices,0);
+  assert.equal(audit.landFallback.bridgeRoadVertices,1);assert.equal(audit.landFallback.changedBridgeGroundVertices,0);
+  grid.get('0,15').y-=.05;
+  assert.equal(avenueVertexAudit(grid,triangles,impossible,{baseHeight:()=>-4,waterAt:()=>true}).landFallback.changedMaskedVertices,3);
+});
