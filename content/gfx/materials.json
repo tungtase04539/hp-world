@@ -4643,12 +4643,6 @@
       "reason": "emit_owned_by_xb2_xb4c"
     },
     {
-      "file": "img/gfx_xd2_civ_acp_panel_silver.png",
-      "pkg": "xd2-f789",
-      "reason": "VISUAL_CHECK_FAIL",
-      "refused": true
-    },
-    {
       "file": "img/gfx_xd2_civ_brick_red_paver_yard.png",
       "pkg": "xd2-f789",
       "reason": "VISUAL_CHECK_FAIL",
@@ -4689,12 +4683,6 @@
       "id": "gfx_xd2_civ_concept_school_socialist",
       "pkg": "xd2-f789",
       "reason": "look_reference_not_texture"
-    },
-    {
-      "file": "img/gfx_xd2_civ_washed_stone_beige.png",
-      "pkg": "xd2-f789",
-      "reason": "VISUAL_CHECK_FAIL",
-      "refused": true
     },
     {
       "file": "img/gfx_xd2_mkt_concept_concrete_hall.png",
@@ -9726,6 +9714,41 @@
       "variant": null
     },
     {
+      "alphaMeaning": "none",
+      "class": "wall.cladding",
+      "detail": false,
+      "family": "civic",
+      "hero": false,
+      "id": "gfx_xd2_civ_acp_panel_silver",
+      "kind": "mat",
+      "lite": 512,
+      "pkg": "xd2-f789",
+      "provenance": {
+        "date": "2026-11-08",
+        "ledgerTag": "bulk:gfx_xd2_civ_acp_panel_silver",
+        "model": "gpt-image-2.5-sunburst",
+        "processing": "X0e texproc + KTX2 (84f610271238bf570c9c6b1914073439f872d878b7f09fcbed1bfd1e1ca49a18)",
+        "promptRef": "xd2-f789/gfx_xd2_civ_acp_panel_silver",
+        "sourceKind": "ai",
+        "uid": "xd2-f789/gfx_xd2_civ_acp_panel_silver",
+        "visualTextCheck": {
+          "at": "2026-11-08",
+          "by": "Codex X0eRF visual review",
+          "result": "pass"
+        }
+      },
+      "puddle": false,
+      "renderClass": "metal",
+      "srcH": 2048,
+      "srcW": 2048,
+      "tileM": 3,
+      "tiling": true,
+      "tint": false,
+      "tok": "metal.steel_painted",
+      "uid": "xd2-f789/gfx_xd2_civ_acp_panel_silver",
+      "variant": null
+    },
+    {
       "alphaMeaning": "cutout",
       "class": "door.glass",
       "detail": false,
@@ -10248,6 +10271,41 @@
       "tint": false,
       "tok": "wall.mould_trim",
       "uid": "xd2-f789/gfx_xd2_civ_trim_socialist",
+      "variant": null
+    },
+    {
+      "alphaMeaning": "none",
+      "class": "wall.stone",
+      "detail": false,
+      "family": "civic",
+      "hero": false,
+      "id": "gfx_xd2_civ_washed_stone_beige",
+      "kind": "mat",
+      "lite": 512,
+      "pkg": "xd2-f789",
+      "provenance": {
+        "date": "2026-11-08",
+        "ledgerTag": "bulk:gfx_xd2_civ_washed_stone_beige",
+        "model": "gpt-image-2.5-sunburst",
+        "processing": "X0e texproc + KTX2 (84f610271238bf570c9c6b1914073439f872d878b7f09fcbed1bfd1e1ca49a18)",
+        "promptRef": "xd2-f789/gfx_xd2_civ_washed_stone_beige",
+        "sourceKind": "ai",
+        "uid": "xd2-f789/gfx_xd2_civ_washed_stone_beige",
+        "visualTextCheck": {
+          "at": "2026-11-08",
+          "by": "Codex X0eRF visual review",
+          "result": "pass"
+        }
+      },
+      "puddle": true,
+      "renderClass": "wall",
+      "srcH": 2048,
+      "srcW": 2048,
+      "tileM": 1.5,
+      "tiling": true,
+      "tint": false,
+      "tok": "wall.terrazzo_washed",
+      "uid": "xd2-f789/gfx_xd2_civ_washed_stone_beige",
       "variant": null
     },
     {
@@ -16668,8 +16726,40 @@
       "sha256": "aff42e75b68ac0fefd42b836bfd8b2fa0bbe4f6143e2471f6b2f877f097692f6"
     },
     {
+      "file": "design/XD1/data/concept_frames.json",
+      "sha256": "0ad3745ebc630656a6de97556dd093635cf9ca250b6ea143aefb8a45fb31d40b"
+    },
+    {
+      "file": "design/XD1/data/interior_rigs.json",
+      "sha256": "97f4375e7c006894e6e7fa9a05f8efc37d22e286aa1a2bcb830ccc905237074f"
+    },
+    {
+      "file": "design/XD1/data/lamps.json",
+      "sha256": "3c1fd2366e66a647105dd10d900aa855c40d6ba6f1ff7f940d50efcc034475d0"
+    },
+    {
+      "file": "design/XD1/data/lighting_keys.json",
+      "sha256": "1a6f619157c72aa50a1d38f506bd47a5457c1255e54f7db5aeed2e3311a10489"
+    },
+    {
       "file": "design/XD1/data/materials_tk.json",
       "sha256": "825e24c0db660e4823eb4e814eb5a3c80125d9a29fbf5eb8cf718907d4757613"
+    },
+    {
+      "file": "design/XD1/data/materials_tokens.json",
+      "sha256": "825e24c0db660e4823eb4e814eb5a3c80125d9a29fbf5eb8cf718907d4757613"
+    },
+    {
+      "file": "design/XD1/data/palettes.json",
+      "sha256": "5bd2c034824f11d3538197bad4a1293d8d61a8a2fa7b0bfd4d6ad188a161ef19"
+    },
+    {
+      "file": "design/XD1/GATE_A.md",
+      "sha256": "0bf1bcffbb268178f0b2bfa0d634cd631da60a813a56b6b3421dbb7118e22707"
+    },
+    {
+      "file": "design/XD1/index.json",
+      "sha256": "d41d70475903f86311272f6ed9f3a5c1437c2ea48c56d0c6e5127386bf11e865"
     },
     {
       "file": "design/XD1/SPEC.md",
@@ -16678,6 +16768,22 @@
     {
       "file": "design/XD2-F10-12/img/index.json",
       "sha256": "1407de81afc458c2925f84bd8332a0dbefbfa5183e095b2cec25a039446d3987"
+    },
+    {
+      "file": "design/XD2-F10-12/kits/_shared_materials.json",
+      "sha256": "ad6b2733530ba93154cda0f0481bb7668c3129919ec45e19121c3847c32d20ad"
+    },
+    {
+      "file": "design/XD2-F10-12/kits/f10_suburban.json",
+      "sha256": "37d4255190412de395274d6f82b3fe464e9557b5b9b12f0c5eeafb003a5105b4"
+    },
+    {
+      "file": "design/XD2-F10-12/kits/f11_estate.json",
+      "sha256": "2854360a89313d4c240526bcd86e6665d214e014f7bd58e78612e5c1f8dcce07"
+    },
+    {
+      "file": "design/XD2-F10-12/kits/f12_roadside.json",
+      "sha256": "9d48764d0b27c745133a587fa9e2646b4912c9159f43174bfd5db1bf8937f2f4"
     },
     {
       "file": "design/XD2-F10-12/listing.json",
@@ -16696,12 +16802,32 @@
       "sha256": "8be272e1c604359a99b3da60cada526d0260ba98eacb37cd18964b40271c21cd"
     },
     {
+      "file": "design/XD2-f123/data/fr_shop.json",
+      "sha256": "875d5e5c3637d28f1abc431abc7d30d81e1aa38b82ee48d509f7e34b3bda0459"
+    },
+    {
+      "file": "design/XD2-f123/data/fr_villa.json",
+      "sha256": "aa8e1d04523e762e0e3c58c97eb5c3208c10429426a26c3e7ccb24507db1cda4"
+    },
+    {
       "file": "design/XD2-f123/data/materials.json",
       "sha256": "fa3011f309f51557c80350bf192fea1de6bff1030d0bc14401aa98b2431e7032"
     },
     {
       "file": "design/XD2-f123/data/report.json",
       "sha256": "9ecb0b5957c3295da19604c4cad42822a96e829d690270347d82bab56094889a"
+    },
+    {
+      "file": "design/XD2-f123/data/tube_90s.json",
+      "sha256": "ba29a6049bf78075e51dc963b0d0466690ec535d144acd829bac4f58c59a71fb"
+    },
+    {
+      "file": "design/XD2-f123/data/tube_new.json",
+      "sha256": "ba61d61ac6fc06c75b5183ca6189fc3ef62900a636cbf364ddf9f47a66ed5bc0"
+    },
+    {
+      "file": "design/XD2-f123/data/tube_old.json",
+      "sha256": "aff42e75b68ac0fefd42b836bfd8b2fa0bbe4f6143e2471f6b2f877f097692f6"
     },
     {
       "file": "design/XD2-f123/img/index.json",
@@ -16712,12 +16838,44 @@
       "sha256": "d93a1e3aad2f3361b33359af0589fc69eacb15754cd6952efbb33d3318014b38"
     },
     {
+      "file": "design/XD2-f123/prompts/meta.json",
+      "sha256": "e70abd37cf29291f48da55d6618d8e65793eab332df989d935c2bb1c5589732f"
+    },
+    {
+      "file": "design/XD2-f123/prompts/qc_metrics.json",
+      "sha256": "0ac1283de59b69d434fba8c9b29507affdbf4f3d290ba097eed52958787dc01e"
+    },
+    {
+      "file": "design/XD2-f123/prompts/qc.json",
+      "sha256": "5a2634f5a5999774f60f2155617d12866708a592925095045ac193402fc04bd1"
+    },
+    {
+      "file": "design/XD2-f123/prompts/seam_fix.json",
+      "sha256": "00202acb61a678d6cbabfbaa4de618516ed522facca9d82a5d74a7a3c4e91f50"
+    },
+    {
       "file": "design/XD2-f123/SPEC.md",
       "sha256": "28237f7c9dc6f01eab64f7f638b1b584d7c9b5d996cb43406a4187505d36c899"
     },
     {
+      "file": "design/XD2-f456/data/kits/collective_old.json",
+      "sha256": "a27c39a20f1796d2f38f4f5e17ca5e7f2c284ac196be42e16dd05e03bda13bf9"
+    },
+    {
+      "file": "design/XD2-f456/data/kits/highrise_new.json",
+      "sha256": "208f224bcd53ffa15a142eebe2ef9593abc870b1e7c0fcbd9f52100c6deeccdf"
+    },
+    {
+      "file": "design/XD2-f456/data/kits/port_warehouse.json",
+      "sha256": "6bdd0ce0748a31bc512c393bd27c47c71b1acd83b545c5d78a45c8b5eaf894e2"
+    },
+    {
       "file": "design/XD2-f456/data/materials_f456.json",
       "sha256": "531f8353061900a3e68d2726cd56336fbc4109e14ec5fd74b4140ae6642ba577"
+    },
+    {
+      "file": "design/XD2-f456/data/ref_report.json",
+      "sha256": "9f4422f3c413cb89d6f5db79d84307eb94c0c6a77f04eecb02b36b3ee383138e"
     },
     {
       "file": "design/XD2-f456/index.json",
@@ -16732,20 +16890,36 @@
       "sha256": "4a93c6358248fd34d92aad8be423e698ce0a3765d3474786cb5f2aa326ff6348"
     },
     {
+      "file": "design/xd2-f789/data/kits/civic.json",
+      "sha256": "e77d2287e74e319bd1fdfbb19d6597ec048fc0890c0b1ac15b7d25b038276ad9"
+    },
+    {
+      "file": "design/xd2-f789/data/kits/market.json",
+      "sha256": "6657208093d7becfa91262500989dfc917d811d3e9dec2789362dfd5fedc1146"
+    },
+    {
+      "file": "design/xd2-f789/data/kits/temple.json",
+      "sha256": "f71847b152b35a1112fa79aeeacdf6ee6a977eff0d45a9b1b3713ec6f9288944"
+    },
+    {
       "file": "design/xd2-f789/data/tk_extra.json",
       "sha256": "cab736e128f6a9146efabd67195d752558ab0a8b0650d41093044fa659f6f93f"
     },
     {
+      "file": "design/xd2-f789/data/tokens_extra.json",
+      "sha256": "cab736e128f6a9146efabd67195d752558ab0a8b0650d41093044fa659f6f93f"
+    },
+    {
       "file": "design/xd2-f789/index.json",
-      "sha256": "0d0e13349186d3945410c772627eca61701ca692accaf007ae3d88193bdc0d3c"
+      "sha256": "78f65b22568c01244d73a7a7328948c0d7f2bbd6fab2a7689049e95e0066ccf9"
     },
     {
       "file": "design/xd2-f789/listing.json",
-      "sha256": "9bddfb9c2002da6404526fb68bf57e21e5c05665d5282518cd831d57b9a4885c"
+      "sha256": "6bd0c2314d3216be3615f9d5d2d1766aa1f5ff76d7a7e6abfdd607b42d1b2bff"
     },
     {
       "file": "design/xd2-f789/qc/textcheck.json",
-      "sha256": "56187e1cb84cc07ad343218af6a8eb8c9363018de7b6f87e8ce715868b6b1e23"
+      "sha256": "9a6d3f0353d6f4a9f6ebbd257d75f044314b6db86be099d81ae7f37b0e3a53bb"
     },
     {
       "file": "design/xd2-f789/SPEC.md",
@@ -16768,6 +16942,10 @@
       "sha256": "f8c0e04aedc9a6422891f9db9b207f0d5c7502d14e270898387f7255d3819d0a"
     },
     {
+      "file": "design/XD5/data/tokens.json",
+      "sha256": "f8c0e04aedc9a6422891f9db9b207f0d5c7502d14e270898387f7255d3819d0a"
+    },
+    {
       "file": "design/XD5/index.json",
       "sha256": "8c68ad499f580aa769413c85593d205078b87c7cb7c1c90fd167259f66c010db"
     },
@@ -16780,6 +16958,22 @@
       "sha256": "dde89149194e55cdc7718dd3222ed6c035969f74049f0dcbae38b38e9abc8dc2"
     },
     {
+      "file": "design/XD6/data/seam_check.json",
+      "sha256": "ae769db46040a2e57091ce383855a3530efa14fc9a8ea385ca0cd7488b36350c"
+    },
+    {
+      "file": "design/XD6/data/xd6_look.json",
+      "sha256": "6a4d4fe5e398b36c9faaf5f5b3a5bcaec44c343196a11aa6aac131d38add37b6"
+    },
+    {
+      "file": "design/XD6/index.json",
+      "sha256": "b6caa2384e5bb08d2933d1872d23f9d8bd88705d3aeb0861a148e5352db6a95a"
+    },
+    {
+      "file": "design/XD6/SPEC.md",
+      "sha256": "c7b6e9bf5a162602d4411c1310b86b83324aa3e9d0dc14ba81b82258a2d942fa"
+    },
+    {
       "file": "js/gfx/budget.js",
       "sha256": "8d66cddb6c54faa1eef59f1e1d2142c36dd75a846bcdaac2c86a566f5e7035ed"
     },
@@ -16788,8 +16982,16 @@
       "sha256": "4025a8dc9a7e98db4cacd7c4e22792229363ba57866359a07cb8cd3fb6ececbc"
     },
     {
+      "file": "XD6/data/seam_check.json",
+      "sha256": "ae769db46040a2e57091ce383855a3530efa14fc9a8ea385ca0cd7488b36350c"
+    },
+    {
       "file": "XD6/data/xd6_look.json",
       "sha256": "6a4d4fe5e398b36c9faaf5f5b3a5bcaec44c343196a11aa6aac131d38add37b6"
+    },
+    {
+      "file": "XD6/index.json",
+      "sha256": "b6caa2384e5bb08d2933d1872d23f9d8bd88705d3aeb0861a148e5352db6a95a"
     },
     {
       "file": "XD6/SPEC.md",

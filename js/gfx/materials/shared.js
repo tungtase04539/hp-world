@@ -1,5 +1,6 @@
 // One refcounted XB3 pool set for every GFX2 consumer in this page session.
-import { createMaterialLibrary } from './library.js';
+import { createMaterialLibrary, facadeCladdingRows } from './library.js';
+export { facadeCladdingRows } from './library.js';
 import { createTokens, poolPlan } from './tokens.js';
 import { BUDGET } from '../budget.js';
 let sessionProfile,sessionPromise,inputPromise;
@@ -67,7 +68,7 @@ export function sharedMaterialLibrary(options={}){
    const {createTextureSystem}=await import('../textures.js');
    textures=createTextureSystem({renderer:options.renderer,profile,budget:{profiles:BUDGET,rules:catalog.render.texturePolicy},manifest:texManifest});ownsTextures=true;await textures.ready;
   }
-  const rows=options.rows??(inputs.mapping?landmarkRows(inputs.mapping,catalog,texManifest).ids:[]);
+  const rows=[...new Set([...(options.rows??(inputs.mapping?landmarkRows(inputs.mapping,catalog,texManifest).ids:[])),...facadeCladdingRows(catalog,texManifest)])];
   const capacityPlan=landmarkCapacities({profile,catalog,residency,rows,caps:textures?.info().caps??{}});
   const wetUniform=options.wetUniform??(await import(new URL('../../weather.js',import.meta.url).href)).WEATHER_WET_U;
   const registerWarm=options.registerWarm??(await import(new URL('../warmup.js',import.meta.url).href)).registerWarm;

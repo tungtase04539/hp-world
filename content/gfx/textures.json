@@ -512,6 +512,16 @@
       "sha256": "a35505c8c1817a956f849fc4ae624e259086b9510b30e07b43570d73e2634890"
     },
     {
+      "path": "assets_lite/gfx/tex/xd2-f789/gfx_xd2_civ_washed_stone_beige.albedo.ktx2",
+      "bytes": 95213,
+      "sha256": "b97a6b6fdd6da28a1022b39f6beea2ee9ee1cefc3b7a013c978b994e210ac30b"
+    },
+    {
+      "path": "assets_lite/gfx/tex/xd2-f789/gfx_xd2_civ_washed_stone_beige.nrao.ktx2",
+      "bytes": 254385,
+      "sha256": "2f75f38b2920917f311358f982b06121311254e69db87f8c2260e78ae471b98e"
+    },
+    {
       "path": "assets_lite/gfx/tex/xd2-f789/gfx_xd2_mkt_decal_shutter_grime.albedo.ktx2",
       "bytes": 47118,
       "sha256": "0c01e19089870c79720517ce1ad746415cc4667199f11d98b68414e5a5e939fa"
@@ -1695,6 +1705,16 @@
       "path": "assets/gfx/tex/xd2-f789/gfx_xd2_civ_decal_sill_streaks.albedo.ktx2",
       "bytes": 131225,
       "sha256": "00c63f2a5c81c708e0e61b871beda9232c1e1bf2198f9cbe314a02f2b0c6160e"
+    },
+    {
+      "path": "assets/gfx/tex/xd2-f789/gfx_xd2_civ_washed_stone_beige.albedo.ktx2",
+      "bytes": 256632,
+      "sha256": "847f946de9f3a21570a110932b455aeb6215447c2e3bc508361181e45c1a5e48"
+    },
+    {
+      "path": "assets/gfx/tex/xd2-f789/gfx_xd2_civ_washed_stone_beige.nrao.ktx2",
+      "bytes": 1036204,
+      "sha256": "b060d7ae048fb13185a520b2b128da5401a7ad65aaa914bc42f02cf519ad4705"
     },
     {
       "path": "assets/gfx/tex/xd2-f789/gfx_xd2_mkt_decal_shutter_grime.albedo.ktx2",
@@ -4766,6 +4786,43 @@
         "visualTextCheck": {
           "by": "Claude Opus 5.5 (host visual QA, workflow wf_6a6fd86a-6b1)",
           "at": "2026-11-06",
+          "result": "pass"
+        }
+      }
+    },
+    {
+      "uid": "xd2-f789/gfx_xd2_civ_washed_stone_beige",
+      "kind": "mat",
+      "class": "wall.stone",
+      "tiling": true,
+      "tileM": 1.5,
+      "hero": false,
+      "lite": 512,
+      "alphaMeaning": "none",
+      "maps": {
+        "albedo": {
+          "w": 1024,
+          "h": 1024,
+          "levels": 11,
+          "layers": 1,
+          "full": "assets/gfx/tex/xd2-f789/gfx_xd2_civ_washed_stone_beige.albedo.ktx2",
+          "lite": "assets_lite/gfx/tex/xd2-f789/gfx_xd2_civ_washed_stone_beige.albedo.ktx2"
+        },
+        "nrao": {
+          "w": 1024,
+          "h": 1024,
+          "levels": 11,
+          "layers": 1,
+          "full": "assets/gfx/tex/xd2-f789/gfx_xd2_civ_washed_stone_beige.nrao.ktx2",
+          "lite": "assets_lite/gfx/tex/xd2-f789/gfx_xd2_civ_washed_stone_beige.nrao.ktx2"
+        }
+      },
+      "provenance": {
+        "source": "ai:gpt-image-2.5-sunburst",
+        "ledgerTag": "bulk:gfx_xd2_civ_washed_stone_beige",
+        "visualTextCheck": {
+          "by": "Codex X0eRF visual review",
+          "at": "2026-11-08",
           "result": "pass"
         }
       }

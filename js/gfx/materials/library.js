@@ -8,10 +8,19 @@ import { createChunks } from './chunks.js';
 import { createCityMaterial,fixedState,assertOptions } from './city_pbr.js';
 import { createDecalBatch } from './decal.js';
 export { rowVariant,poolPlan } from './tokens.js';
+export const ACP_CLADDING_UID='xd2-f789/gfx_xd2_civ_acp_panel_silver';
+export function facadeCladdingRows(catalog,manifest,search=globalThis.location?.search??''){
+ if(new URLSearchParams(search).get('gfx2')!=='1')return [];
+ const row=catalog.materials.find(r=>r.uid===ACP_CLADDING_UID),published=manifest?.rows?.find(r=>r.uid===ACP_CLADDING_UID);
+ const files=new Set((manifest?.files??[]).map(f=>f.path));
+ return row?.class==='wall.cladding'&&row.renderClass==='metal'&&row.tiling===true&&published&&
+  ['albedo','nrao'].every(map=>['full','lite'].every(variant=>files.has(published.maps?.[map]?.[variant])))?[row.uid]:[];
+}
 export function createMaterialLibrary({renderer,profile,catalog,residency,capacities,texManifest,textures,wetUniform={value:0},msaa=false,registerWarm}={}){
  const budget=budgetFor(profile),tokens=createTokens(catalog),chunks=createChunks(),policy=catalog.render.texturePolicy;
  const pairs=new Map(),rowPairs=new Map(),materials=new Map(),leases=new WeakSet(),uploads=[],decalMeshes=new Set(),warmObjects=[],batchTables=new Map();
  let disposed=false,warmed=false,textureSystem=textures,ownsTextures=false,caps=textures?.info?.().caps??{},diagnostic;
+ const claddingBindings=new Map();
  const flatRows={glass:{id:'flat:glass',uid:'flat:glass',tok:'open.glass_window',renderClass:'glass',tileM:1,tiling:true,noTex:true,tint:true},metal:{id:'flat:metal',uid:'flat:metal',tok:'metal.stainless',renderClass:'metal',tileM:1,tiling:true,noTex:true,tint:true}};
  let flatPair,defaultId;
  function open(){if(disposed)throw Error('Material library disposed');}
@@ -138,6 +147,35 @@ export function createMaterialLibrary({renderer,profile,catalog,residency,capaci
   }catch(error){for(const e of entries)if(!e.flat){const p=pairs.get(e.poolKey);p.color.release(e.uid);if(e.normal)p.normal.release(e.uid);}throw error;}
  }
  function release(lease){open();if(!leases.has(lease))throw Error('Unknown or already released material lease');leases.delete(lease);for(const e of lease.slots)if(!e.flat){const p=pairs.get(e.poolKey);p.color.release(e.uid);if(e.normal)p.normal.release(e.uid);}}
+ function bindFacadeCladding(material,cell){
+  open();if(claddingBindings.has(material))return claddingBindings.get(material);
+  if(material?.name!=='fabric_mat'||!Number.isInteger(cell)||cell<0)throw Error('ACP requires the existing fabric ACP cell');
+  const row=rowOf(ACP_CLADDING_UID),p=place(row.uid),pair=rowPairs.get(row.uid);
+  if(p.layer===null||pair.fallback||pair.tokenRows.has(row.uid))throw Error('Acquire published ACP before binding its facade');
+  const compile=material.onBeforeCompile,key=material.customProgramCacheKey;
+  material.onBeforeCompile=function(shader,...args){
+   compile.call(this,shader,...args);
+   const anchor='diffuseColor.rgb *= col * roofVar;';
+   if(shader.fragmentShader.split(anchor).length!==2)throw Error('ACP facade shader anchor changed');
+   shader.uniforms.gfxAcpAlbedo={get value(){return pair.color.texture;}};
+   shader.uniforms.gfxAcpNrao={get value(){return pair.normal?.texture??pair.color.texture;}};
+   shader.fragmentShader='uniform highp sampler2DArray gfxAcpAlbedo;\nuniform highp sampler2DArray gfxAcpNrao;\n'+shader.fragmentShader;
+   // U_ACP already separates cladding, windows and frames. Only its WALL
+   // membership samples this row; authored windows/signs/geometry stay intact.
+   shader.fragmentShader=shader.fragmentShader.replace(anchor,`
+  if(abs(m-${cell}.0)<0.5){
+    vec3 acpUV=vec3(fract(vec2(q.x*4.0,hh)/${Number(row.tileM).toFixed(8)}),${p.layer}.0);
+    vec3 acp=texture(gfxAcpAlbedo,acpUV).rgb;
+    float acpAO=${pair.normal?'texture(gfxAcpNrao,acpUV).a':'1.0'};
+    col=mix(col,acp*weather*dirt*acpAO,clamp(wW/sum,0.0,1.0));
+  }
+  ${anchor}`);
+  };
+  material.customProgramCacheKey=function(){return key.call(this)+':acp-cladding-v1:'+cell+':'+p.layer+':'+row.tileM;};
+  material.needsUpdate=true;
+  const binding={uid:row.uid,cell,poolKey:p.poolKey,layer:p.layer,restore(){material.onBeforeCompile=compile;material.customProgramCacheKey=key;material.needsUpdate=true;claddingBindings.delete(material);}};
+  claddingBindings.set(material,binding);return binding;
+ }
  function tick(n=catalog.render.uploadSlice[profile]){open();if(!Number.isInteger(n)||n<0)throw Error('Upload slice must be a non-negative integer');let done=0;while(uploads.length&&done<n){const {pair:p,normal}=uploads[0];p.color.tick(1);if(normal)p.normal.tick(1);uploads.shift();done++;}return done;}
  function material(poolKey,kind='opaque',opts={}){open();const pair=pairs.get(poolKey);if(!pair||!pair.color||pair.mapKind==='mask')throw Error('Unknown/unready material pool '+poolKey);if((pair.mapKind==='decal')!==(kind==='decal'))throw Error('Pool/program mismatch '+poolKey+':'+kind);
   const state=fixedState(kind,profile,msaa,catalog.render);assertOptions(opts,state);const key=poolKey+'/'+kind;
@@ -221,6 +259,6 @@ export function createMaterialLibrary({renderer,profile,catalog,residency,capaci
  function info(){return {profile,caps:{...caps},extraMipSkip:residencySet()?.extraMipSkip??0,warmed,pools:[...pairs.values()].map(p=>({key:p.key,capacity:p.color?.capacity??capacityFor(p),target:p.color?.target.name??predictFormat(p.sourceKind,caps).name,nrao:p.nrao,allocated:!!p.color,fallback:!!p.fallback,uploadPath:p.color?.bytes().uploadPath??null})),fallbackPools:[...pairs.values()].filter(p=>p.fallback).map(p=>p.key),programKeys:programKeys()};}
  function registerChunk(slot,def){chunks.register(slot,def);for(const m of materials.values())m.needsUpdate=true;}
  function maskArray(){open();return [...pairs.values()].filter(p=>p.mapKind==='mask'&&capacityFor(p)>0).map(p=>{initializePair(p);const useTokens=!p.fallback&&p.tokenMask&&p.color.slots.some(s=>s.refs&&p.tokenRows.has(s.id));return {poolKey:p.key,texture:useTokens?p.tokenMask.texture:p.color.texture};});}
- const library={ready,profile,catalog,place,acquire,release,tick,material,prepare,setInstance,batchParams,registerChunk,programKeys,warm,stats,info,maskArray,wet:{uniform:wetUniform,set(w){if(!Number.isFinite(w))throw Error('Invalid wetness');wetUniform.value=Math.max(0,Math.min(1,w));}},decalBatch(kind,capacity){const mesh=createDecalBatch({library,tokens,kind,capacity,profile});if(mesh)decalMeshes.add(mesh);return mesh;},dispose(){if(disposed)return;disposed=true;for(const m of decalMeshes){m.geometry.dispose();m.dispose();}for(const p of pairs.values()){p.color?.dispose();p.normal?.dispose();p.tokenMask?.dispose();}materials.forEach(m=>m.dispose());for(const b of batchTables.values())b.api.texture.dispose();batchTables.clear();if(ownsTextures)textureSystem.dispose();if(typeof window!=='undefined'&&window.__hp?.gfx?.mat===diagnostic)delete window.__hp.gfx.mat;}};
+ const library={ready,profile,catalog,place,acquire,release,tick,material,prepare,setInstance,batchParams,bindFacadeCladding,registerChunk,programKeys,warm,stats,info,maskArray,wet:{uniform:wetUniform,set(w){if(!Number.isFinite(w))throw Error('Invalid wetness');wetUniform.value=Math.max(0,Math.min(1,w));}},decalBatch(kind,capacity){const mesh=createDecalBatch({library,tokens,kind,capacity,profile});if(mesh)decalMeshes.add(mesh);return mesh;},dispose(){if(disposed)return;disposed=true;for(const b of [...claddingBindings.values()])b.restore();for(const m of decalMeshes){m.geometry.dispose();m.dispose();}for(const p of pairs.values()){p.color?.dispose();p.normal?.dispose();p.tokenMask?.dispose();}materials.forEach(m=>m.dispose());for(const b of batchTables.values())b.api.texture.dispose();batchTables.clear();if(ownsTextures)textureSystem.dispose();if(typeof window!=='undefined'&&window.__hp?.gfx?.mat===diagnostic)delete window.__hp.gfx.mat;}};
  diagnostic={info,stats};if(typeof window!=='undefined'&&window.__hp?.gfx)window.__hp.gfx.mat=diagnostic;return library;
 }

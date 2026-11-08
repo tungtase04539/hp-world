@@ -7,6 +7,7 @@ export async function landmarkMaterialPass({scene,world,state,THREE,scheduler}){
   import('../../lm/kit.js'),import('../../lm/idle_build.js'),import(new URL('../materials/tokens.js',import.meta.url).href)]);
  const inputs=await shared.loadMaterialInputs(),{catalog,mapping}=inputs;
  const selected=shared.landmarkRows(mapping,catalog,inputs.texManifest),tokens=tokensAPI.createTokens(catalog);
+ const cladding=shared.facadeCladdingRows(catalog,inputs.texManifest);
  const catalogSha=await workerAPI.sourceHash(JSON.stringify(catalog));
  const pending=new Map(),localRaw=new Map(),published=new Map();let library=null,active=false,activation=null;
  let resolveReady,rejectReady;const ready=new Promise((resolve,reject)=>{resolveReady=resolve;rejectReady=reject;});ready.catch(()=>{});
@@ -37,6 +38,12 @@ export async function landmarkMaterialPass({scene,world,state,THREE,scheduler}){
    if(!hp?.renderer||!hp.gfx?.profile)throw Error('XB9 activation needs installed X0d profile and renderer');
    library=await shared.sharedMaterialLibrary({...inputs,renderer:hp.renderer,profile:hp.gfx.profile,rows:selected.ids,registerWarm:warm.registerWarm});
    library.landmarkLease=await library.acquire(selected.ids);while(library.tick());
+   if(cladding.length){
+    const [{fabricMaterial},{MOD}]=await Promise.all([import('../../citygen.js'),import('../../facade_atlas.js')]);
+    library.claddingLease=await library.acquire(cladding);while(library.tick());
+    const {uid,cell,poolKey,layer}=library.bindFacadeCladding(fabricMaterial(),MOD.U_ACP);
+    diagnostic.cladding={uid,cell,poolKey,layer};
+   }
    // X0d's factory contract is synchronous. The explicit async warmMaterials
    // hook is also exposed for the main owner; never display an unwarmed mesh.
    const target=hp.post?.scenePass?.sceneRT??null,previous=hp.renderer.getRenderTarget();
