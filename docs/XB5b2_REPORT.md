@@ -92,4 +92,58 @@ Calls/programs/submitted/shadow triangles, CPU backing của atlas và world tex
 - XB5b9 phải merge trước composition; XB5b6/7 dựng chi phí/factory/glyph, XB5b8 activation và readiness/legacy coverage; XB5b là acceptance/handoff cuối. Không xem báo cáo cũ hoặc tag merged là completed gate.
 - DeferredToGateB, **chưa PASS**: actual glyph raster/bounds/crops, OFF/ON golden matrices, full-world submitted budgets/warm programs, GPU wire/flag-off T3+T1, colour/night look, kết hợp gfx2=1 qua XB10b+XB2cH, RTX4060/890M/phone/thiết bị iOS với OLED Care off và owner review. Không claim timing/VRAM từ hộp.
 
-STATUS: PARTIAL: thiếu bảng loại mái cho một số family/nhánh MARKET và join biển vacant trong nguồn bất biến; gate brands lỗi parse KNOWLEDGE kế thừa. Pass 3 khả dụng, registry chưa kích hoạt.
+Trạng thái XB5b2 ở thời điểm báo cáo gốc: PARTIAL, thiếu bảng mái và biểu diễn vacant; gate brands lỗi parse KNOWLEDGE kế thừa. Kết quả follow-up ở phần tiếp theo thay thế kết luận về vacant, không xoá các bằng chứng/lỗi gốc.
+
+## XB5b2BFU (2026-11-08) — vacant trống và chốt hợp đồng thiếu dữ liệu
+
+Baseline của hộp: `bc18a707bb19955226e1e2791e5a7a84d3058ffe`, chứa `facadePass` và hai module signs/awnings. Candidate implementation ở commit `61bc348`, commit sau chỉ chốt kết quả báo cáo. Primer được đọc trước. Precondition 18/18 đạt với loader repo `--import ./tests/net/register.mjs`; lệnh plain ban đầu thiếu phân giải bare import `three`. Test nay tự nạp loader sẵn có trước dynamic import geometry, nên lệnh acceptance `node --test tests/gfx_xb5b2_contract.test.mjs` chạy trực tiếp, cả worker dùng cùng loader. Không cài dependency.
+
+Phạm vi sửa runtime chỉ `signs.js` và hai chỗ ở `facade.js` nhận hàng không có descriptor chữ. Vacant dùng `.05 × class.signs × family/overlay.signs` và stream `bayId+':sign'` hiện có; đặt kit `sign_band` trống với geometry/màu nguồn, rộng bay trừ 0,1 m. Hàng `kind:'sign', renderRole:'blank-sign', bucket:'signs'` đi qua resolver, occupancy, caps, stable sequence và ownership như các hàng khác. Không có `sign`/`words` hoặc shop type giả; không đẩy vào glyph/atlas, không giảm guard chữ có nguồn. Ownership bỏ trường `signId` khi không có descriptor, giữ replacement/legacy IDs thật và `ready:false`.
+
+### Task 1/2: đối chiếu nguồn, không phỏng đoán
+
+Nguồn đọc: ba JSON XD3 tại `content/gfx/`, generator sở hữu dữ liệu `tools/gfx/street_rules.mjs`, và `/work/attach/XB5b2-in/XD3_SPEC.md`. Không có attachment mới chứa bảng/assignment bổ sung. `source-gaps.json` giữ nguyên các record nguồn, `generator-check.json` chứng minh output vẫn khớp generator; không có generated file hoặc source pin nào thay đổi.
+
+- **Mái:** highrise/kiosk_temp/market_hall thật sự không có `awning_types`. Áp dụng ngoại lệ được đề bài cho phép: diagnostic `awning-types-unavailable` chỉ cho đúng bay thắng chọn mái, và với MARKET còn phải thua phép chọn bạt `.5`. Test kiểm tập ID theo seed: highrise 6/160 diagnostic; kiosk_temp 11/160; MARKET 27 bạt +21 diagnostic/80. Không thể đặt mái ở nhánh thiếu bảng mà vẫn bảo toàn nguồn. API ghi đây là hành vi quy định đến khi owner thêm bảng qua generator.
+- **Vacant:** fixture 240 bay cho 11 band trống đúng toàn bộ tập ID thắng xác suất nguồn; không có descriptor chữ/diagnostic word join. Kit gốc có mặt trống; không thêm tỷ lệ frame/palette hay mức phai tự chọn. French impost, overlay/family gates, clearance, cap/profile subset, caller immutability và legacy join được kiểm.
+- **`vlxd`:** có words/alt/sub/frame/palette nguồn nhưng không xuất hiện trong bất kỳ `ground_uses[*].shop_types` nào; supplied incompatible type vẫn bị diagnose và chọn lại theo nguồn. Theo ràng buộc “only as far as the source data defines”, chưa tự gán retail/tech. Có 51/52 type được gán ground use (gồm `sap_cho` cố ý không có biển), 50/52 tự sinh biển có chữ. Không tuyên bố 52/52 khi nguồn không cho phép.
+
+**Câu hỏi owner còn mở, không chặn implementation bảo thủ:** có cần banner vacant riêng ở 10 % như ghi chú “CHO THUÊ”, banner đó trống hay có join chữ có cấu trúc, và palette/substrate/age cụ thể nào biểu diễn mức phai? Hiện chỉ band kit trống ở 5 %, không banner/chữ. Owner dữ liệu cũng cần chốt ground use của `vlxd` và ba bảng mái nếu muốn đóng các khoảng trống đó.
+
+### Task 3/4: handoff và gate kế thừa
+
+API đã có đúng section **Anchors the consumer adapter must supply (XB5b6/7/8)**: upper/roof slots world-space thật; flag/event join; sign-owner instance/pose; legacy ID join đến replacement ready. Probe live `live-road0.json`: 124 bay, 107 biển, 8 mái, 124 upper và 124 roof diagnostic, 4 thiếu owner; upper clutter/flag/tank/cart/kiosk faces đều 0. Không tạo neo từ số tầng hoặc bay ID.
+
+Gate `check.mjs brands` được giữ nguyên. Cả base/candidate của hộp này tái hiện `KNOWLEDGE.md: Unterminated string at 2398300` (`brand-inherited.json`); offset `2397377` trong báo cáo gốc thuộc snapshot cũ. Scanner không đổi. Brand-delta dùng cùng `scanBrandText` và allowlist nguyên trạng cho sáu tệp đổi (KNOWLEDGE chỉ appendix), **0 hit mới**, không có parse error ở phần mới (`brand-delta.json`). Không có file mới trong repo ở lượt này.
+
+### Xác nhận và bằng chứng follow-up
+
+Bằng chứng lưu dần ở `/work/evidence/xb5b2bfu/`; các lệnh chính:
+
+```sh
+node --test --test-reporter=tap tests/gfx_xb5b2_contract.test.mjs
+node tools/gfx/street_rules.mjs --in content/gfx --check
+node --test --test-reporter=tap tests/gfx_street_data.test.mjs
+node /work/attach/primer/test_select.mjs --base bc18a70 --run
+node /work/attach/XB5b2-in/check.mjs brands --base bc18a70
+node /work/evidence/xb5b2bfu/check-delta.mjs
+git diff --check
+```
+
+| Gate | Kết quả / bằng chứng |
+| --- | --- |
+| Precondition | 18 pass, 0 fail/skip/TODO; `baseline-contract-loader.tap`. Log lệnh plain chưa có loader giữ riêng. |
+| Red trên file trước sửa | Copy đúng test cuối vào archive base: **19 pass /3 fail**, 0 skip/TODO, exit1. Ba lỗi đều ở hành vi vacant mới, không lỗi import/dependency (`red-final.tap`). |
+| Toàn vẹn cây red | 6.666 tệp tracked; 6.657 tệp không phải test byte-identical; tám `.cmd` ngoài phạm vi chỉ khác CRLF do archive; chỉ test contract được thay, hash copy đúng test cuối (`red-integrity.json`). |
+| Green acceptance trực tiếp | **22 pass, 0 fail/skip/TODO**, exit0 (`green-contract.tap`). |
+| Determinism | Hash band cũ `3f82fbec…2038b`, banner cũ `9f9b0e5c…f5bd6` giữ nguyên và được assert. Vacant main/shuffle/1/2/4 worker cùng `1c20dec9fb313694b5d6b171b384bc6e19533769540a87bb577727eb9cc19f0a`. |
+| Generated data | Generator `--check` exit0; data contract **3/3**, không skip (`generator-check.json`, `data-check.tap`). |
+| Scope / pins / append-only | Sáu tệp đúng phạm vi; 2.755.268 byte KNOWLEDGE gốc nguyên vẹn, chỉ một appendix EOF; pass1/2, registry, place/index/props, generator/data/ABI/scanner giữ byte (`scope-and-pins.json`). |
+| Brand-delta / SVG-network-emoji guard | 0 hit mới / 0 vi phạm; brands CLI còn lỗi parse kế thừa giống base. |
+| Supplemental security diff checks | Không có private-key marker, credential literal, dynamic code hoặc network mới trong các dòng code/test thêm; `security-supplement.json`. **Không thay thế secscan host.** |
+
+Selector cuối chọn 53/1.196 tệp, `full=false` (`selector-final.json`), hoàn tất exit1 với dòng chính xác **`TEST_SELECT pass=409 fail=2 files=53 ms=514759 skip=18`** (`selector-final.log`). Cả hai lỗi đã replay base/candidate và cùng tên/thông báo: E10 census có 12 external-input entries kế thừa, và XB2a isolation `js/gfx/street/input.js -> js/gfx/kits/plan.js` (`inherited-{base,candidate}.tap`, `inherited-comparison.json`). Không có lỗi mới, không sửa test/module ngoài phạm vi; 18 skip môi trường/kế thừa không tính thành bằng chứng mới đạt.
+
+Không có executable/source/ruleset **secscan** trong repo tools, `/work/attach`, `/opt/box`, `/usr/local/bin` hoặc `/usr/bin`; không thể chứng nhận “secscan clean” trong hộp. Cần host chạy gate thật. Đây là giới hạn công cụ có thật; các kiểm bổ sung ở trên không được báo thành secscan PASS. Không có world/render/browser/GPU change, không chạy diag/tour cho pure inactive planning; không dùng dữ liệu CPU để tuyên bố perf/Gate B.
+
+STATUS: PARTIAL: vacant đã có band trống, contract22/22 xanh, selector409 pass/2 lỗi kế thừa; nguồn không định nghĩa ba bảng mái/ground-use vlxd. Brands có lỗi parse kế thừa; secscan host chưa có công cụ trong hộp.

@@ -35,7 +35,7 @@ function run(state){
   const anchorsFor=anchorsByBay(state),signs=signCandidates(state,anchorsFor);
   run={visited:new Set(),anchorsFor,signs,diagnostics:new Map(),proposals:new Map()};runs.set(state,run);
   // The exact schema stays frozen; pose is now the actual face pose (including blades).
-  state.signDescriptors=freeze([...signs.candidates.values()].map(r=>r.sign).sort((a,b)=>compare(a.id,b.id)));
+  state.signDescriptors=freeze([...signs.candidates.values()].map(r=>r.sign).filter(Boolean).sort((a,b)=>compare(a.id,b.id)));
  }
  const note=(id,reason)=>run.diagnostics.set(id+'|'+reason,{id,reason}),sides=new Map(state.input.sides.map(s=>[s.id,s]));
  const reserve=row=>{run.proposals.set(row.id,freeze(row));reservePlacement(state,row);};
@@ -52,7 +52,7 @@ function run(state){
   if(state.choices[B.id].overlays.includes('LANDMARK')&&candidates.some(row=>landmarkBlocked(state.input,row))){note(B.id,'landmark-view');continue;}
   for(const row of candidates)reserve(row);
   if(sign){
-   state.ownership.push(freeze({id:sign.id,signId:sign.sign.id,replacementId:sign.id,legacyIds:sign.legacyIds,ready:false,...(sign.ownerId?{ownerId:sign.ownerId}:{})}));
+   state.ownership.push(freeze({id:sign.id,...(sign.sign?{signId:sign.sign.id}:{}),replacementId:sign.id,legacyIds:sign.legacyIds,ready:false,...(sign.ownerId?{ownerId:sign.ownerId}:{})}));
   }
  }
  state.ownership.sort((a,b)=>compare(a.id,b.id));
