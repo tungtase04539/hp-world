@@ -1,0 +1,168 @@
+{
+  "options": {
+    "modules": [
+      {
+        "family": "fixture",
+        "module": "partial",
+        "profile": "T3",
+        "state": "closed",
+        "receiverFaces": [
+          {
+            "id": "surface",
+            "positions": [
+              [
+                -0.5,
+                -0.5,
+                0
+              ],
+              [
+                0.5,
+                -0.5,
+                0
+              ],
+              [
+                0.5,
+                0.5,
+                0
+              ],
+              [
+                -0.5,
+                0.5,
+                0
+              ]
+            ],
+            "normal": [
+              0,
+              0,
+              1
+            ]
+          }
+        ],
+        "occluderTriangles": [
+          [
+            [
+              0,
+              -0.75,
+              0.25
+            ],
+            [
+              0.8,
+              -0.75,
+              0.25
+            ],
+            [
+              0.8,
+              0.75,
+              0.25
+            ]
+          ],
+          [
+            [
+              0,
+              -0.75,
+              0.25
+            ],
+            [
+              0.8,
+              0.75,
+              0.25
+            ],
+            [
+              0,
+              0.75,
+              0.25
+            ]
+          ]
+        ]
+      }
+    ],
+    "kitGeometry": "2222222222222222222222222222222222222222222222222222222222222222",
+    "config": {
+      "rays": 64,
+      "maxDistanceM": 1,
+      "epsilonM": 0.00001,
+      "seed": 1729,
+      "chartSize": 4,
+      "representation": "atlas-r8"
+    }
+  },
+  "expected": {
+    "atlas": {
+      "channels": 1,
+      "data": "////////8/P7+/Pz////////8/P7+/Pz////////19fbx9vb////////SEhINFBQ////////ODgcMExM////////ODgcMExM",
+      "encoding": "base64",
+      "filter": "linear",
+      "gutter": 1,
+      "height": 6,
+      "mipmaps": false,
+      "neutralUV": [
+        0.125,
+        0.25
+      ],
+      "width": 12
+    },
+    "config": {
+      "chartSize": 4,
+      "epsilonM": 0.00001,
+      "maxDistanceM": 1,
+      "rays": 64,
+      "representation": "atlas-r8",
+      "seed": 1729
+    },
+    "kitGeometry": "2222222222222222222222222222222222222222222222222222222222222222",
+    "modules": [
+      {
+        "family": "fixture",
+        "key": "af41495b2e0313b71b2926eabbdc547a74c904f1a89530d017a17070d18b0cd0",
+        "lookupKey": "2a61a486b9e3189c2779705437d3a0f4a306cf2b46034c6cbc2e6fe48b494ced",
+        "module": "partial",
+        "profile": "T3",
+        "receivers": [
+          {
+            "id": "surface",
+            "localUV": {
+              "min": [
+                -1,
+                0
+              ],
+              "origin": [
+                -0.5,
+                -0.5,
+                0
+              ],
+              "span": [
+                1,
+                1
+              ],
+              "u": [
+                0,
+                -1,
+                0
+              ],
+              "v": [
+                1,
+                0,
+                0
+              ]
+            },
+            "rect": [
+              7,
+              1,
+              4,
+              4
+            ]
+          }
+        ],
+        "signature": "{\"family\":\"fixture\",\"module\":\"partial\",\"occluderTriangles\":[[[0,-0.75,0.25],[0,0.75,0.25],[0.8,0.75,0.25]],[[0,-0.75,0.25],[0.8,-0.75,0.25],[0.8,0.75,0.25]]],\"profile\":\"T3\",\"receiverFaces\":[{\"id\":\"surface\",\"normal\":[0,0,1],\"positions\":[[-0.5,-0.5,0],[0.5,-0.5,0],[0.5,0.5,0],[-0.5,0.5,0]]}],\"state\":\"closed\"}",
+        "state": "closed"
+      }
+    ],
+    "payloadSha256": "69955cf2ca8756476a921a647b9f48a2b765d61ffcf437a4b4ac3fdb951513b7",
+    "representation": "atlas-r8",
+    "schema": "hp.kit-ao/1",
+    "sources": {
+      "kind": "explicit-canonical",
+      "kitGeometry": "2222222222222222222222222222222222222222222222222222222222222222"
+    }
+  }
+}
