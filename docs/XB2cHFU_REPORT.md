@@ -1,0 +1,78 @@
+# XB2cHFU — sign luminance, worker/cache health, OFF identity noise
+
+Date: 2026-11-08. Baseline is the supplied one-commit noibo snapshot containing XB2cH. Preconditions are file contents: P1=2 matching lines, P2=1, P3=2 / exactly one `kitsState` export; all pass. No ancestry gate was used. Raw captures, failed attempts, commands and summaries are under `/work/evidence/xb2chfu/`.
+
+This follow-up keeps `prepareKits(ctx)`, the existing `kitsState()` keys, Activities and chess Board API v1. Worker diagnostics are additive. `js/mapdata.js`, assets, `ASSETS_SHA`, package files, D3-K gains/radii/budgets and the packet ABI `xb2ch-1` are unchanged. `protected-files.json` records the content checks. No packages were installed and nothing was pushed.
+
+## Changes and measurements
+
+T1's streamed legacy sign atlas now applies a **1.2 face-emission multiplier** only while the kit runtime is active. It preserves the atlas text, board colour, alpha/night mask and the live night uniform; daylight remains unaffected because that uniform is zero. D3-K gains stay 0.9 sign / 0.7 front-lit / 0.55, 0.8, 1.1 interior / 0.15 security; the global lighting and all other profiles retain their gains. The material hook stays in `runtime.js`; no packet/geometry ABI change is needed. A regression test fails on the baseline (.35 rather than .42) and passes on the candidate, including unchanged T3/mask/texture checks.
+
+Failed/insufficient attempts are retained: sign-marker-only backing stayed 0.799673×OFF (`night-attempt-t1.json`); a softened T1 curtain reached 0.804274 (`night-curtain-t1.json`); unity curtain reached 0.816874 (`night-curtain-full-t1.json`). Those curtain/material changes were discarded. Read-only ray inspection (`pixel-inspection.json`) identifies the near French-shop card/shell and the legacy atlas face in the right-hand band. The final atlas-face measurement passes all four regions; signsRight reaches **0.8558308197524334**, above the 0.82 target (`night-final-t1.json`, `on-sign-face-t1/`). Measurement uses the original 384×216 C2 night pose at **19:30**, with sRGB decoding and the arithmetic mean of linear Rec.709 luminance. The fixed rectangles are:
+
+| Region | `[x,y,w,h]` | Final T1 ON/OFF | Final T3 ON/OFF |
+| --- | --- | --- | --- |
+| shopsLeft | `[42,102,130,31]` | 1.246636132592 | pending |
+| signsLeft | `[43,67,132,42]` | 1.040940299336 | pending |
+| shopsRight | `[330,82,54,75]` | 0.957491678845 | pending |
+| signsRight | `[330,27,54,55]` | 0.855830819752 | pending |
+
+The original 0.799673 result remains a failure; no rounding or ROI changes are used. `xb2ch_compare.mjs` remains strict.
+
+Timed cache/build work now starts after renderer warm-up. Previously activation opened IndexedDB and submitted a speculative worker build while synchronous renderer warm-up could block their completion callbacks beyond their deadlines. Cache and worker deadlines remain **1500 ms / 30000 ms**. The baseline T1 capture reproduces a disabled cache (`kit cache timeout`, 0 hits / 22 misses). Runtime diagnostics now print worker request size, native round-trip/build times, timeout counts and fallback reason instead of leaving the fallback observable only through state.
+
+The old standalone capture creates a new origin and browser context on each invocation, so those runs also cannot demonstrate persistent cache reuse. The new browser health test uses one origin/context and a real page reload, real module workers and IndexedDB, four nearest core buildings and all three LODs. It hashes the returned typed arrays. `worker-cache/health.json` and `worker-cache-summary.json` record:
+
+| Profile | First load hits/misses | Second load hits/misses | Worker timeouts | Cached geometry |
+| --- | --- | --- | --- | --- |
+| T1 | 0 / 3 | 3 / 0 | 0 / 0 | byte exact |
+| T3 | 0 / 3 | 3 / 0 | 0 / 0 | byte exact |
+
+Both loads have zero cache errors and no page/console/HTTP/request errors. This isolated test is separate from full-world rendering. The native-clock full-game reload also passes at the title/Start readiness barrier in both profiles (`world-cache/health.json`): first load 0 hits / 2 misses, second load 1 hit / 1 miss, zero cache errors, worker timeouts or fallbacks. This is a readiness snapshot, not a completed street traversal. Native event-loop gap diagnostics reach 18.783 s at T1 and 31.489 s at T3 on the software renderer; these explain why timed callbacks can lose their budget during rendering and are not GPU performance measurements. A later fixed-camera T1 traversal still records a 1500 ms cache timeout; that limitation is retained explicitly.
+
+The source-level cause of the three GL upload warning types is NPC warm-source ownership: a cancelled/failed core warm-up calls `disposeTemplate`, which closes its ImageBitmaps, but the resolved `warmSources` promise kept those released sources. The later kit warm-up called `warmupVariants` again. Closed images have zero dimensions and detached data, producing `texStorage2D` 1281, `texSubImage2D` 1281 and `generateMipmap` 1282. The cache is now invalidated when its sources are released, so the next owner decodes live sources. Both lifetime regression tests fail against the unchanged baseline source and pass on the candidate. The baseline T3 audit records exactly 18 upload errors: six per API, with zero-dimension texture storage and closed ImageBitmap inputs (`baseline-gl-audit.json`, `on-base-t3-audit/result.json`). The final candidate T1 audit records zero GL errors (`on-sign-face-t1/result.json`); its worker has 18 requests, zero timeouts, no fallback, last worker build 2987.2 ms and last round trip 8110.4 ms. These durations describe the box only. The probe now logs every failed request and response >=400 with full URL/status/resource type. Baseline T1/T3 and candidate T1 record zero HTTP >=400 responses and zero non-aborted resource failures; the raw `requestfailed` rows retain their full URLs for aborted NPC/landmark/audio fetches (`http-capture-initial.json`). Both native-clock reload profiles have empty HTTP-error and request-failure lists. The two earlier GPU-host 404 URLs were not supplied and do not reproduce here; their exact identity remains unverified, so no host-404 fix is claimed.
+
+## T3 OFF repeat policy
+
+The required full 16-view matrices use no `gfx2` parameter, seed 314159, the same atomic-camera protocol, frozen day/night/environment, six stable completed renders and eight recorded real frames per view. Draw calls/triangles, camera, environment and behavior remain exact requirements. No tolerance was added to `xb2ch_compare.mjs`.
+
+Two clean baseline matrices (`off-base-t3-r2`, `off-base-t3-r3`) are complete and functional pass. Their strict comparison is 16/16 PNG exact with all count/camera/environment/behavior gates exact (`off-base-r2-r3-strict.json`). The third baseline matrix and two candidate matrices are pending. `off-base-t3-r1` is retained as an excluded diagnostic: a misplaced Node test option accidentally launched the small browser health test concurrently for about ten seconds near C7/C8. That run is not counted toward the three clean baseline repeats; it is replaced in full. The affected test passed, but this execution error is not hidden.
+
+A renderer-noise rule will be justified here only if the clean baseline-only repeats reproduce the one-LSB variation. Until then the strict PNG gate remains open.
+
+## Tests
+
+The initial focused kit/cache/worker tests pass 21/21; hook/import guard tests pass 29/29. The additional non-browser selection passes 96 with 5 explicit environment/asset skips and zero failures. New warm-source tests pass 2/2 and fail 2/2 on baseline. The cache-order assertion also fails on baseline. A later material/card/runtime/lifetime selection passes 50 with one existing explicit street-browser skip and zero failures (`curtain-focused.log`). The final runtime/lifetime selection passes 16/16 with zero skips/TODO (`final-runtime-lifetime.log`). Final focused/selector results are pending.
+
+Required selector command:
+
+```sh
+node /work/attach/primer/test_select.mjs --base "$(git rev-list --max-parents=0 HEAD)" --run
+node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/gfx_xb2c_*.test.mjs tests/gfx_xb2a_provides.test.mjs tests/gfx_xb3_static.test.mjs
+```
+
+Baseline-owned groups permitted by the task are E3c1, G3c, X0a static targets, X0aF, E10, D5, G9, G17b and `world_v2_http`. Actual selected failures and their unchanged-source/baseline evidence will be listed after the final selector run. `waterbfs.log` passes 5/5. No GPU timing conclusions are drawn from any box duration.
+
+## Gate B — exact reviewer checklist on a real GPU
+
+**All box images are SwiftShader with lite assets. They are functional/measurement evidence and are not visual sign-off. The following checklist is unrun and makes no hardware code claim.**
+
+1. Use a host checkout with the pinned FULL and LITE assets and the normal hardware Chrome. Run every browser through `gpulock`; keep one browser active for each paired lane. Record Chrome version, actual `__hp.gpu`, `__hp.tier`, `__hp.gfx.profile`, viewport, context DPR, renderer DPR and drawing-buffer size. Require hardware ANGLE/D3D11; reject SwiftShader, llvmpipe, WARP and other software adapters. Do not use box MSAA/lite substitutions.
+2. Capture **1280×720 DPR1** (T3) and **390×844 DPR3** (touch, T1). On each device capture the same camera on a busy core shopping street at **10:00** and **21:00**, clear weather/date pinned, both URL-without-`gfx2` OFF and `?gfx2=kits` ON. Keep quality/profile, camera, exposure and all lighting budgets identical within each pair. Save actual URLs and native PNGs. The measured C2 box eye is `[0,3.6,202]`, yaw `0.9`, pitch `0`, FOV `62`; the reviewer may choose another street but must save and reuse its exact pose across the pair.
+3. Let normal streaming finish while traversing that street, then require **at least ten resident LOD0 cells** on the ON run (`__hp.gfx.kits.cells.lod0 >= 10`). Save the full `kitsState()` snapshot and resident cell/building list at each capture. If the lane cannot reach ten under unchanged budgets, record the coverage gate as failed; a spawn-only capture does not satisfy it.
+4. Before world/kit shader creation, instrument `WebGL2RenderingContext.linkProgram` on the QA page. After each real link read `getProgramParameter(program, LINK_STATUS)`, `getProgramInfoLog`, active attributes and their actual locations. Count matrix columns and attribute-array elements: `mat4 instanceMatrix` consumes four locations, `mat3` three; include instancing, skinning and any Three defaults. Require all links true, no Shader Error, and **every occupied location < 16 / at most 16 locations**, even on hardware advertising more. An attribute-name count or SwiftShader link is insufficient. Save the raw program/attribute rows and kit `programDiagnostics`; require zero program/legacy fallbacks.
+5. At night inspect readable sign faces, the four shop/sign bands, shop interiors, closing/security-light states, front-lit/backlit/LED balance, and sign-to-facade alignment. Check both sidewalk directions and LOD0→LOD1 transitions for flashes, holes, double signs and abrupt brightness changes. In daylight inspect facade colour/material response, silhouettes, depth/shadows, text/awning placement and phone readability. Record a separate reviewer decision for every device/time/ON–OFF pair; luminance/count gates alone do not approve the look.
+6. Capture `requestfailed` and every `response.status >= 400` with full URL/status/resource type, plus page/console/GL errors. Specifically audit the two earlier host-only console 404s: identify their URLs and whether they are optional; do not silently ignore an unspecified 404. Reload the same profile/origin twice, save cache hits/errors and worker timeout diagnostics, and require second-load hits > 0 and zero worker timeouts. This is not a claim that the older browser-cache ≥90% or context-restore gates have been met.
+
+For the link audit, report both the number of occupied locations and their highest index. At each successful link, use `getActiveAttrib`, `getAttribLocation`, the attribute's array `size`, and matrix column count; collect `location + element * columns + column` for every element/column. A successful link whose names fit in sixteen entries can still violate the location rule. Keep the hardware link log and the exact renderer string alongside the visual decisions.
+
+The existing hardware capture entry point can acquire the lock and requested sizes (create an external views JSON with the saved street pose and the two numeric time fractions `0.4166666666666667` and `0.875`):
+
+```sh
+node tools/qa/gpulock.mjs run -- node tools/qa/gfx/xb9_boot.mjs --gpu --root . --tier 3 --flag gfx2=kits --width 1280 --height 720 --dpr 1 --views ../xb2chfu-gpu/views.json --limit 2 --out ../xb2chfu-gpu/pc-on
+node tools/qa/gpulock.mjs run -- node tools/qa/gfx/xb9_boot.mjs --gpu --phone --root . --tier 1 --flag gfx2=kits --width 390 --height 844 --dpr 3 --views ../xb2chfu-gpu/views.json --limit 2 --out ../xb2chfu-gpu/phone-on
+```
+
+Repeat each with `--flag ""` and distinct `pc-off` / `phone-off` output directories. The existing capture entry point alone does not assert ten-cell residency, install the link audit, record every full failed URL, or perform a persistent-context reload; the reviewer must supply those observations before approving Gate B. Reject any nonempty `assetFallbacks` list on the hardware lane that is meant to use full assets. Require the reported renderer DPR to equal the requested 1/3 and save the actual buffer size; a requested mobile context DPR3 by itself is insufficient if renderer policy caps it.
+
+STATUS: NO-GO: T3 luminance, clean OFF repeats and selector in progress; earlier host-only 404 URLs unverified

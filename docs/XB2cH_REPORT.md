@@ -123,4 +123,6 @@ Cần host có GPU thật: ANGLE/D3D11 với giới hạn16,0 Shader Error và m
 
 Các cổng XB2cFF khác chưa được công nhận lại: full runtime residency/coverage≥97%, share/cost đủ profile, drive dài không program mới, LOD swap monotonic/no-hole/DeltaE, cache browser≥90%, context restore≤2s, giải thích upload warnings và full-art. Sinh material residency là kiểm kê UID/capacity tĩnh, không thay thế bằng chứng runtime residence.
 
-STATUS: NO-GO: strict OFF T3 lệch1pixel; night T1 signsRight=0,799673<0,8; selector17lỗi nền
+Follow-up XB2cHFU (2026-11-08): xem `docs/XB2cHFU_REPORT.md` cho phép đo lại và bằng chứng mới. T1 signsRight nay0,8558308197524334×OFF (4/4ROI); nguyên nhân upload GL và warm-cache đã có sửa/hồi quy. Ma trận OFF lặp, T3 và selector đang hoàn tất; kết quả lịch sử ở trên được giữ nguyên.
+
+STATUS: NO-GO: XB2cHFU đang hoàn tất OFF/T3/selector; hai URL404host cũ chưa xác định
