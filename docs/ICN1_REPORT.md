@@ -1,6 +1,6 @@
 # ICN1F — 13 biểu tượng đồ hiếm
 
-Ngày: 2026-11-08. Base hộp của ICN1 là snapshot `9ac5bda710990dd5ec16d5b69b23064f669cd17f`, không phải merge-base. True merge-base được giao là `a844ac50`; các object lịch sử này không có trong checkout hiện tại. Base hộp ICN1F là `b59ab6f579a397199a0833815558c79d44954afa`, bản sao `box/ICN1` (`rv/ICN1`).
+Ngày: 2026-11-08. Base hộp của ICN1 là snapshot `9ac5bda710990dd5ec16d5b69b23064f669cd17f`, không phải merge-base. True merge-base được giao là `a844ac50`; các object lịch sử này không có trong checkout hiện tại. Base hộp ICN1F là `d432798c6c8424997ea2da30f3467bd653d24292` (`rv/ICN1`; sha snapshot nội bộ của hộp không có trong repo chính).
 
 Lịch sử ICN1: commit triển khai được báo cáo là `b6138f3436b6ad10401f0bd9c277c687530ecdd1`. 13 hình tự làm của Claude Design từ `/work/attach/ICN1-in/` đã được chủ dự án duyệt ngày 08/11. Test ICN1 đạt 3/3, whitelist UI3 đạt 6/6; báo cáo trước ghi contact sheet 43 hình ở 64/128 px, so 26 cặp với nguồn đạt sai số tối đa 1/255 ở 64 px và 0 ở 128 px. Các bằng chứng đó thuộc lượt ICN1 (`/work/evidence/icn1/`), không phải phép đo mới của ICN1F. Trạng thái trước là NO-GO vì ba assertion G16a/D6 cũ, không phải vì hình đã duyệt.
 
