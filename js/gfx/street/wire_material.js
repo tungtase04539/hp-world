@@ -24,14 +24,17 @@ export function wireMaterial(){
  void main(){
   vec4 mvPosition=modelViewMatrix*vec4(position,1.0);
   vec4 other=modelViewMatrix*vec4(aOther,1.0);
-  vec2 direction=other.xy-mvPosition.xy;
+  // The ribbon normal follows the projected segment. A view-space tangent
+  // points across receding wires and makes their apparent width vary on pan.
+  vec2 direction=uOrtho>.5?other.xy-mvPosition.xy:
+   other.xy/max(0.01,-other.z)-mvPosition.xy/max(0.01,-mvPosition.z);
   vec2 perpendicular=normalize(vec2(-direction.y,direction.x)+vec2(1e-10));
   float pixelWorld=2.0*(uOrtho>.5?1.0:max(0.01,-mvPosition.z))/(uViewport*projectionMatrix[1][1]);
   // Keep subpixel near strands legible; coverage still varies with diameter.
-  float width=max(aDiameter,pixelWorld*(aFar>.5?3.0:1.5));
+  float width=max(aDiameter,pixelWorld*(aFar>.5?3.0:1.75));
   // A soft fringe integrates the silhouette across pixels without reducing
   // the inherited coverage floor or changing the authored centreline.
-  float ribbonWidth=width+pixelWorld*3.0;
+  float ribbonWidth=width+pixelWorld*6.0;
   mvPosition.xy+=perpendicular*aSide*ribbonWidth*.5;
   gl_Position=projectionMatrix*mvPosition;
   vEdge=aEdge*ribbonWidth/pixelWorld*.5;vHalfWidth=width/pixelWorld*.5;
@@ -52,7 +55,7 @@ export function wireMaterial(){
  void main(){
   float blend=smoothstep(.85*uFar,uFar,vDist);
   float alpha=vCoverage*(vFar>.5?.6*blend:1.0-blend)*(1.0-smoothstep(.85*uCull,uCull,vDist));
-  alpha*=1.0-smoothstep(max(0.0,vHalfWidth-.75),vHalfWidth+1.5,abs(vEdge));
+  alpha*=1.0-smoothstep(max(0.0,vHalfWidth-.875),vHalfWidth+3.0,abs(vEdge));
   if(alpha<.001)discard;
   gl_FragColor=vec4(vColour,alpha);
   #include <tonemapping_fragment>

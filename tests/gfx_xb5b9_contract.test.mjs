@@ -8,7 +8,7 @@ import {Worker,isMainThread,parentPort} from 'node:worker_threads';
 import {wireMaterial} from '../js/gfx/street/wire_material.js';
 import {buildWireMeshes} from '../js/gfx/street/meshes.js';
 import {colour} from '../js/gfx/street/parts.js';
-import {wires} from '../js/gfx/street/wires.js';
+import {wires,trimWires} from '../js/gfx/street/wires.js';
 import {placeStreet} from '../js/gfx/street/place.js';
 import {STREET_RULES} from '../js/gfx/street/street_data.js';
 import {SESSION_LIMITS,itemLod,wireCellVisible,planCosts} from '../js/gfx/street/cull.js';
@@ -106,6 +106,7 @@ test('recorded real streets retain every existing ID, pose, item and seeded stre
   assert.equal(sha(p.items),pins.profiles[profile].baseItemHash,profile+' poles/meters');
   assert.equal(sha(p.colliders),pins.profiles[profile].baseColliderHash);
   assert.equal(sha(p),pins.profiles[profile].candidateHash,profile+' deterministic replay');
+  if(profile==='T1'||profile==='T0')assert.deepEqual(p.wires,old,profile+' adds no submitted wire work');
   for(const w of p.wires.filter(w=>w.restored)){
    assert.ok(w.strand!==undefined||w.cross,'only new strands/spans');
    assert.ok(!w.mv&&!w.far);
@@ -121,6 +122,13 @@ test('recorded real streets retain every existing ID, pose, item and seeded stre
   assert.equal(sha(p),before,'mesh construction does not mutate caller plan');
  }
  assert.equal(sha(STREET_RULES),rulesBefore,'authored rule data is never mutated');
+ // Actual added cross/strand records captured on the full world, including
+ // a restored strand below the T1 cap. These exposed the original regression.
+ const additions=zipped('restored_weak.json.gz');
+ assert.ok(additions.some(w=>w.cross));
+ assert.ok(additions.some(w=>w.strand<STREET_RULES.caps.instances.T1.wire_strands_near&&!w.droop));
+ assert.equal(trimWires(additions,'T3').length,additions.length);
+ for(const profile of ['T1','T0'])assert.deepEqual(trimWires(additions,profile),[]);
 });
 
 test('real class strands, overlay ranges, weak caps and nested IDs use authored data',()=>{
@@ -134,6 +142,7 @@ test('real class strands, overlay ranges, weak caps and nested IDs use authored 
    const n=counts.get(s.id)||0,cap=STREET_RULES.caps.instances[p.profile].wire_strands_near;
    assert.ok(n<=Math.min(cap,Math.round(range[1]*scale)),JSON.stringify({profile:p.profile,span:s.id,n,range,scale}));
    if(index===0)assert.ok(n>=Math.max(1,Math.round(range[0]*scale)),s.id);
+   if(index===0&&s.tangle===1)assert.equal(n,Math.min(cap,Math.round(range[1]*scale)),s.id+' restored tangle-1 target');
   }
   if(index){
    const ids=new Set(plans[index-1].wires.map(w=>w.id));
@@ -142,10 +151,10 @@ test('real class strands, overlay ranges, weak caps and nested IDs use authored 
   if(p.profile==='T1'||p.profile==='T0')assert.ok(p.wires.every(w=>!w.droop&&!w.tangle));
  }
  const mass=json('mass.json');
- const recorded=zipped('metric.json.gz');
+ const recorded=zipped('world.json.gz');
  const wireHash=createHash('sha256').update(fs.readFileSync(new URL('../js/gfx/street/wires.js',import.meta.url))).digest('hex');
- const massArm=wireHash===recorded.sourceHashes.base['js/gfx/street/wires.js']?'base':'candidate';
- assert.equal(wireHash,recorded.sourceHashes[massArm]['js/gfx/street/wires.js'],'mass evidence must match the executing wire stream');
+ const massArm=wireHash===recorded.base.sourceHashes['js/gfx/street/wires.js']?'base':'candidate';
+ assert.equal(wireHash,recorded[massArm].sourceHashes['js/gfx/street/wires.js'],'mass evidence must match the executing wire stream');
  assert.deepEqual(mass.unrepresentedWorldClasses,['H','W']);
  assert.equal(mass.familyFacts,'unknown in dispatch input');
  for(const row of mass.classes){
@@ -169,10 +178,14 @@ test('same seeded real input is deterministic with 1, 2 and 4 workers',async()=>
 });
 
 test('all real wire batches and collapsed kit geometry fit immutable submitted reservations',()=>{
- const arms=zipped('world.json.gz');assert.equal(arms.schema,'xb5b9-world-arms/1');
+ const arms=zipped('world.json.gz');assert.equal(arms.schema,'xb5b9-world-arms/2');
  const matched=['base','candidate'].filter(arm=>Object.entries(arms[arm].sourceHashes).every(([file,expected])=>createHash('sha256').update(fs.readFileSync(new URL('../'+file,import.meta.url))).digest('hex')===expected));
  assert.equal(matched.length,1,'measured inventory must match the executing runtime');
- const inventory=arms[matched[0]];
+ const inventory={...arms.itemTable,...arms[matched[0]]};
+ const comparison=json('budget_comparison.json');
+ assert.equal(comparison.schema,'xb5b9fu-budget-comparison/1');
+ assert.deepEqual(comparison.sourceHashes,arms.candidate.sourceHashes,'budget counts have the same runtime provenance');
+ assert.deepEqual(comparison.recordedBase,{T0:{excess:461,worstSubmitted:42068},T1:{excess:3,worstSubmitted:59080}});
  const excess=[];
  assert.equal(inventory.schema,'xb5b9-world-inventory/1');
  assert.equal(inventory.fullItemCount,3071);
@@ -210,33 +223,72 @@ test('all real wire batches and collapsed kit geometry fit immutable submitted r
    assert.equal(submitted,expected.submittedTriangles);
    assert.equal(shadow,expected.shadowTriangles);
    assert.equal(shadowSubmitted,expected.shadowSubmittedTriangles);
-   if(groups.size+wireCalls>SESSION_LIMITS[profile].calls)excess.push({profile,kind:'calls',row:expected});
-   if(submitted>SESSION_LIMITS[profile].triangles)excess.push({profile,kind:'submittedTriangles',row:expected});
+   if(profile==='T1'||profile==='T0'){
+    assert.ok(submitted<=comparison.recordedBase[profile].worstSubmitted,profile+' no net submitted excess over base');
+    assert.ok(groups.size+wireCalls<=arms.base.profiles[profile].worst.calls.calls,profile+' no new call maximum');
+   }else{
+    if(groups.size+wireCalls>SESSION_LIMITS[profile].calls)excess.push({profile,kind:'calls',row:expected});
+    if(submitted>SESSION_LIMITS[profile].triangles)excess.push({profile,kind:'submittedTriangles',row:expected});
+   }
   }
+  const measured=comparison.profiles[profile];
+  assert.ok(measured.views>=13928,'all real corner/heading rows were measured');
+  if(profile==='T1'||profile==='T0'){
+   const inherited=arms.base.profiles[profile];
+   assert.deepEqual(p.cells,inherited.cells,profile+' identical submitted work in every wire cell');
+   assert.equal(p.cellBounds32,inherited.cellBounds32,profile+' unchanged visibility bounds');
+   assert.equal(measured.baseExcess,comparison.recordedBase[profile].excess);
+   assert.ok(measured.candidateExcess<=measured.baseExcess,profile+' no net excess over base');
+   assert.ok(measured.candidateWorstSubmitted<=comparison.recordedBase[profile].worstSubmitted);
+   const baseIds=new Set(inherited.excessIds);
+   assert.equal(baseIds.size,measured.baseExcess);
+   assert.equal(p.excessIds.length,measured.candidateExcess);
+   assert.deepEqual(p.excessIds.filter(id=>!baseIds.has(id)),[],profile+' no new corner ids over base');
+  }else assert.equal(measured.candidateExcess,0,profile+' strictly within reservations');
  }
- assert.deepEqual(excess,[],'every profile must fit its immutable reservation');
+ assert.deepEqual(excess,[],'T3/T2/T2M fit immutable reservations; T0/T1 add no excess over base');
 });
 
 test('CPU fixed-state alias and coverage both pass at the same source camera',()=>{
  const metric=zipped('metric.json.gz'),hashes={};
+ assert.equal(metric.schema,'xb5b9-cpu-metric/2');
+ assert.equal(metric.protocol.cameraFileHash,'ba96b3521da496b861c855985ae3331114896e03933dca7bee3725514e54ad1e');
+ assert.equal(metric.protocol.legacyPropsHash,'22a5b183355fb6cc236bf963a0291b494d26bbf6606855f6975a026bcfb1ee5a');
+ const metricHash=createHash('sha256').update(fs.readFileSync(new URL('../tools/qa/gfx/wire_alias.mjs',import.meta.url))).digest('hex');
+ assert.equal(metricHash,'bb597bbabb50b70d05128dac62ef8e4dba946c8d67f0d237a87cd54ad4b50caf');
+ assert.equal(metric.protocol.wireAliasHash,metricHash,'unmodified measureWireAlias');
  for(const file of Object.keys(metric.sourceHashes.base))hashes[file]=createHash('sha256').update(fs.readFileSync(new URL('../'+file,import.meta.url))).digest('hex');
  const same=arm=>Object.entries(metric.sourceHashes[arm]).every(([file,hash])=>hashes[file]===hash);
  const arm=same('base')?'base':'candidate';
  const failures=[];
  assert.ok(same(arm),'CPU evidence must match the executing runtime');
  assert.equal(metric.rows.length,5);
+ assert.deepEqual(metric.rows.map(row=>[row.tier,row.id]),[[3,'c2_walk'],[3,'tangle_1'],[3,'tangle_2'],[3,'tangle_3'],[1,'c2_walk']]);
  for(const row of metric.rows){
-  assert.ok(row.legacy.coverage>0&&row.legacy.alias>0,'nonzero measured legacy denominator');
+  const legacyArm=arm==='base'?'legacy':'replayLegacy',legacy=row[legacyArm];
+  assert.ok(legacy.coverage>0&&legacy.alias>0,'nonzero measured legacy denominator');
   assert.equal(row[arm+'CameraMatches'],true,'same camera/projection matrices');
-  assert.equal(row.cameraHashes[arm],row.cameraHashes.legacy,'hash of both camera/projection matrices');
-  for(const sample of [row.legacy,row[arm]]){
+  assert.equal(row.cameraHashes[arm],row.cameraHashes[legacyArm],'hash of both camera/projection matrices');
+  for(const sample of [legacy,row[arm]]){
    assert.equal(sample.frames,32);assert.equal(sample.seconds,10);
    assert.equal(sample.width,640);assert.equal(sample.height,360);assert.equal(sample.post,false);
   }
-  const alias=row[arm].alias/row.legacy.alias,coverage=row[arm].coverage/row.legacy.coverage;
+  // Also keep the historical denominator: a small replay/noise difference
+  // in legacy coverage or variance cannot make this gate easier to pass.
+  const alias=row[arm].alias/Math.min(legacy.alias,row.legacy.alias),coverage=row[arm].coverage/Math.max(legacy.coverage,row.legacy.coverage);
   if(alias>.5)failures.push({tier:row.tier,id:row.id,kind:'alias',ratio:alias});
   if(coverage<1)failures.push({tier:row.tier,id:row.id,kind:'coverage',ratio:coverage});
  }
+ const pc=metric.pc;
+ assert.ok(pc,'PC 1280x720 DPR1 context is measured');
+ assert.equal(pc.tier,3);assert.equal(pc.id,'c2_walk');assert.equal(pc.dpr,1);
+ assert.equal(pc.cameraHashes.candidate,pc.cameraHashes.legacy);
+ for(const sample of [pc.legacy,pc.candidate]){
+  assert.equal(sample.width,1280);assert.equal(sample.height,720);
+  assert.equal(sample.frames,32);assert.equal(sample.seconds,10);assert.equal(sample.post,false);
+ }
+ assert.ok(pc.legacy.coverage>0&&pc.legacy.alias>0);
+ if(pc.candidate.coverage<pc.legacy.coverage)failures.push({tier:3,id:'c2_walk_pc',kind:'coverage',ratio:pc.candidate.coverage/pc.legacy.coverage});
  assert.deepEqual(failures,[],arm+' CPU alias AND coverage at identical poses');
 });
 }

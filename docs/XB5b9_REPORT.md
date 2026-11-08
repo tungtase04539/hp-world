@@ -117,3 +117,7 @@ Các lệnh cuối, exit và log chính xác nằm ở `commands.jsonl`; scope/d
 Bàn giao: XB5b6 giảm submitted work/residency mà giữ wire stream sau lượt này; cần xử lý 37 góc T0 mới vượt và các vượt sẵn có. Follow-up wire cần tiếp tục đạt alias AND coverage cả năm source poses. Host cung cấp hero keep hợp lệ và sửa checker Markdown qua owner tương ứng; rerun inherited/environment tests. Composition/XB5b8 và LAST XB5b vẫn cần cổng riêng. GPU tangle_1/2/3, T3/T1 flag-off với noise floor, màu/night/perf/VRAM, full assets, Gate B và owner review đều DEFERRED, chưa PASS.
 
 STATUS: PARTIAL: CPU alias/coverage trượt cả năm pose; T1/T0 vượt reservation, T0 tăng 37 góc vượt; diag/brands/inherited gates còn mở, full-pipeline/warm chưa đo.
+
+## XB5b9FU — cập nhật ngân sách 2026-11-08
+
+Follow-up `docs/XB5b9FU_REPORT.md` đã giới hạn addition `restored` ở T3/T2/T2M. Đo 13.928 góc/profile: T0 461 góc vượt, worst 42.068; T1 3 góc vượt, worst 59.080; không có góc vượt mới so base. Mọi wire cũ giữ hash, T3/T2/T2M giữ stream XB5b9. Các hàng lịch sử trên không bị viết lại. Alias/coverage đang đo tiếp ở báo cáo follow-up.
