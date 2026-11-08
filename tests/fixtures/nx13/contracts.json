@@ -1,0 +1,96 @@
+{
+  "schema": "nx13-contract-input/1",
+  "reviewNoibo": "2020841b9755a4df8750080b664d95657c4a9dac",
+  "sourceTaskSha256": "0d5ff16f422ed360dd6214055bb796bd0649ca50a5c0d10c8ca3e87b5b67bb4a",
+  "sourceFactsSha256": "fd32a3ab276ecc15e2d7a345ef1a5038327f93347f799ff66a9ae2e3cddc6509",
+  "historicalOnlyRequires": [
+    {
+      "path": "js/citygen.js",
+      "regex": "export function buildRealFabric\\("
+    },
+    {
+      "path": "js/citygen.js",
+      "regex": "if \\(claimOverlapFrac\\(pts, null, skipK\\) > 0\\.2\\)"
+    },
+    {
+      "path": "js/claims.js",
+      "regex": "export function claimOverlapFrac\\("
+    },
+    {
+      "path": "js/claims.js",
+      "regex": "export function claimsAll\\("
+    },
+    {
+      "path": "js/cellsink.js",
+      "regex": "h\\.it\\.removed = 'hero'; nHero\\+\\+;"
+    },
+    {
+      "path": "js/cellsink.js",
+      "regex": "r\\.hz \\+ 0\\.5, r\\.rot, 'cell'"
+    },
+    {
+      "path": "js/anchorwalls.js",
+      "regex": "export function cbWallPieces\\("
+    },
+    {
+      "path": "js/world.js",
+      "regex": "const cbWallRun = \\(pts0, tex, name\\) =>"
+    },
+    {
+      "path": "js/world.js",
+      "regex": "world\\.rbData = fabricData\\(\\); world\\.rbGrid = _fab\\.grid;"
+    },
+    {
+      "path": "js/world.js",
+      "regex": "g\\.name = 'toa_yte_ndc'"
+    },
+    {
+      "path": "js/rbdata.js",
+      "regex": "export function rbGrid\\("
+    },
+    {
+      "path": "js/buildings_real.js",
+      "regex": "export const RB_PARCELS\\b"
+    },
+    {
+      "path": "tools/qa/e3b/shots.mjs",
+      "regex": "hospital:\\s*\\[-950, 470,"
+    },
+    {
+      "path": "tools/check_herokit.mjs",
+      "regex": "export (async )?function checkHerokit\\("
+    }
+  ],
+  "regressionProvides": [
+    {
+      "path": "js/ownerpins.js",
+      "regex": "export const OWNER_PINS\\b"
+    },
+    {
+      "path": "js/ownerpins.js",
+      "regex": "export function matchOwnerPins\\("
+    },
+    {
+      "path": "js/claims.js",
+      "regex": "export function shapesOverlapFrac\\("
+    },
+    {
+      "path": "js/anchorwalls.js",
+      "regex": "export function cbStripSpans\\("
+    },
+    {
+      "path": "js/claims.js",
+      "regex": "export function shapesContain\\("
+    }
+  ],
+  "runtimeMode": "regression-only-no-strip-queue",
+  "runtimeModeSource": {
+    "path": "docs/E3c1_REPORT.md",
+    "lines": [
+      44,
+      48
+    ],
+    "reportSha256": "137f3298046b44456635fb1f70d43a30eea33207b5351d50db6a6acfb17c7eb7",
+    "originalStatus": "PARTIAL; do not upgrade visual/runtime gates"
+  }
+}
