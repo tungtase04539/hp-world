@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
-import {Group} from 'three';
+import {Group, DoubleSide, ShaderLib, Texture} from 'three';
 import {Worker} from 'node:worker_threads';
 import {createStreetSignAtlas, STREET_SIGN_FONTS} from '../js/gfx/street/sign_atlas.js';
 import {buildStreetSigns, STREET_SIGN_PALETTES} from '../js/gfx/street/sign_render.js';
@@ -318,6 +318,82 @@ test('LOD swap has exact coordinates/UVs, per-page draw ranges and day/night pro
   assert.deepEqual(v.meshes.map(m=>m.material),materials);assert.deepEqual([...r.warm],warmBefore);v.dispose();
 });
 
+test('blade back faces flip U within each near/card atlas rect for diffuse and emissive lettering', async () => {
+  const r=recording(), signs=['blade-a','blade-b'].map(id=>sign('ca_phe','blade',id,{substrate:'xd3_t_sign_acrylic'}));
+  const v=buildStreetSigns(plan(signs),r.options);
+  try {
+    await drain(v.atlas);await v.ready;
+    for(const [distance,kind] of [[0,'near'],[70,'card']]) {
+      v.update({position:{x:0,z:distance}});
+      assert.equal(v.frameStats().trianglesSubmitted,4,'two triangles per blade, including rear views');
+      for(const mesh of v.meshes.filter(m=>m.visible)) {
+        const rect=mesh.geometry.getAttribute('streetRect');assert.ok(rect,'per-face atlas U bounds');
+        assert.equal(rect.itemSize,2);assert.equal(rect.count,mesh.geometry.getAttribute('position').count);
+        let vertex=0;
+        for(const s of signs) {
+          const entry=v.atlas.get(s.id,kind);if(entry.texture!==mesh.material.map)continue;
+          for(let i=0;i<6;i++,vertex++) {
+            assert.ok(Math.abs(rect.getX(vertex)-entry.uv[0])<1e-7);
+            assert.ok(Math.abs(rect.getY(vertex)-entry.uv[2])<1e-7);
+          }
+        }
+        assert.equal(vertex,mesh.geometry.drawRange.count);assert.equal(mesh.material.side,DoubleSide);
+        const shader={uniforms:{},vertexShader:ShaderLib.lambert.vertexShader,fragmentShader:ShaderLib.lambert.fragmentShader};
+        mesh.material.onBeforeCompile(shader);
+        assert.match(shader.vertexShader,/attribute\s+vec2\s+streetRect\s*;/);
+        assert.match(shader.vertexShader,/vStreetRect\s*=\s*streetRect\s*;/);
+        assert.match(shader.fragmentShader,/varying\s+vec2\s+vStreetRect\s*;/);
+        assert.match(shader.fragmentShader,/vec2\s+streetUv\s*=\s*vMapUv\s*;/);
+        assert.match(shader.fragmentShader,/if\s*\(\s*!gl_FrontFacing\s*\)\s*streetUv\.x\s*=\s*vStreetRect\.x\s*\+\s*vStreetRect\.y\s*-\s*streetUv\.x\s*;/);
+        assert.equal([...shader.fragmentShader.matchAll(/texture2D\(\s*map,\s*streetUv\s*\)/g)].length,2,'diffuse and night glow use the same flipped UV');
+      }
+    }
+  } finally {v.dispose();}
+});
+
+test('unchanged shown faces skip attribute uploads; LOD/ID changes upload and hidden batches restore draw ranges', async () => {
+  for(const profile of profiles) {
+    const r=recording(), [near,,cull]=STREET_RULES.caps.lod_radius_m[profile];
+    const v=buildStreetSigns(plan([sign('pho','band','a'),sign('pho','band','b',{pose:{x:cull*2,y:3,z:0,yaw:0}})]),{...r.options,profile});
+    const versions=()=>v.meshes.map(m=>Object.fromEntries(Object.entries(m.geometry.attributes).map(([name,a])=>[name,a.version])));
+    const assertUploaded=before=>{
+      for(const [i,m] of v.meshes.entries())if(m.visible)for(const [name,a] of Object.entries(m.geometry.attributes))
+        assert.ok(a.version>before[i][name],profile+' changed '+name);
+    };
+    try {
+      await drain(v.atlas);await v.ready;const first=versions();
+      v.update({position:{x:0,z:0}},{night:0});v.update({position:{x:1,z:1}},{night:1});
+      assert.deepEqual(versions(),first,profile+' unchanged across two updates and night change');
+      if(profile!=='T0') {
+        v.update({position:{x:0,z:near+1}});assertUploaded(first);assert.equal(v.visibility('a').card,true);
+        const cards=versions();v.update({position:{x:0,z:near+2}});assert.deepEqual(versions(),cards);
+      }
+      const beforeSwap=versions();v.update({position:{x:cull*2,z:0}});assertUploaded(beforeSwap);
+      assert.equal(v.frameStats().trianglesSubmitted,2,'same face count, different ID');
+      assert.ok(v.meshes.filter(m=>m.visible).every(m=>m.geometry.getAttribute('position').getX(0)>cull));
+      const shown=versions(), ranges=v.meshes.map(m=>m.geometry.drawRange.count);
+      v.setVisible(false);assert.ok(v.meshes.every(m=>!m.visible&&m.geometry.drawRange.count===0));
+      v.setVisible(true);assert.deepEqual(v.meshes.map(m=>m.geometry.drawRange.count),ranges);assert.deepEqual(versions(),shown);
+      v.update({position:{x:cull*4,z:0}});assert.equal(v.frameStats().trianglesSubmitted,0);
+      v.update({position:{x:cull*2,z:0}});assert.deepEqual(v.meshes.map(m=>m.geometry.drawRange.count),ranges);assert.deepEqual(versions(),shown);
+    } finally {v.dispose();}
+  }
+});
+
+test('atlas updates leave texture upload versions unchanged until new lettering is baked', async () => {
+  const r=recording(),textures=[],a=createStreetSignAtlas({...r.options,createTexture(canvas){const t=new Texture(canvas);textures.push(t);return t;}});
+  const versions=()=>textures.map(t=>t.version);
+  try {
+    const one=a.request(sign('pho','band','one'));await drain(a);await one.ready;await a.ready;
+    const first=versions();assert.ok(first.length>0&&first.every(n=>n>0));
+    a.update({position:{x:0,z:0}});a.update({position:{x:1,z:1}},{night:1});assert.deepEqual(versions(),first);
+    const two=a.request(sign('pho','band','two'));await drain(a);await two.ready;
+    assert.equal(textures.length,first.length,'new rect shares the existing page');
+    assert.ok(versions().some((n,i)=>n>first[i]),'new lettering dirties its texture');
+    const baked=versions();a.update();a.update();assert.deepEqual(versions(),baked);
+  } finally {a.dispose();}
+});
+
 test('renderer restores context resources and removes owned listeners/materials/buffers/warm registrations on disposal', async () => {
   const r=recording(), listeners=new Map(), target={addEventListener:(n,fn)=>listeners.set(n,fn),removeEventListener:(n,fn)=>{assert.equal(listeners.get(n),fn);listeners.delete(n);}};
   const v=buildStreetSigns(plan([sign()]),{...r.options,contextTarget:target}); await drain(v.atlas); await v.ready;
@@ -326,6 +402,9 @@ test('renderer restores context resources and removes owned listeners/materials/
   listeners.get('webglcontextlost')({preventDefault(){}}); assert.deepEqual(v.coverage(),[]);
   listeners.get('webglcontextrestored')(); await drain(v.atlas); await v.ready; assert.equal(v.coverage().length,1); assert.ok(disposed.includes('geometry')&&disposed.includes('material'));
   assert.deepEqual(parent.children,v.meshes);
+  const attributes=v.meshes.filter(m=>m.visible).flatMap(m=>Object.values(m.geometry.attributes));
+  assert.ok(attributes.length>0&&attributes.every(a=>a.version>0),'restored buffers upload even for unchanged face IDs/rects');
+  const versions=attributes.map(a=>a.version);v.update();v.update();assert.deepEqual(attributes.map(a=>a.version),versions);
   v.dispose(); assert.equal(listeners.size,0); assert.equal(r.warm.size,0); assert.ok(r.textures.every(t=>t.disposed===1));assert.equal(parent.children.length,0);
 });
 
