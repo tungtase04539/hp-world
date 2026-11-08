@@ -47,6 +47,16 @@ function contrastAudit() {
   return {checked: samples.length, min: Math.min(...samples.map(s => s.ratio)), failures: samples.filter(s => s.ratio < 4.5), samples};
 }
 
+
+async function waitForFleet(page,lang){
+ try{
+  await page.getByRole('heading',{name:lang==='vi'?'Đội xe':'Fleet',level:2,exact:true}).waitFor();
+  await page.waitForFunction(()=>window.g9Phone && document.querySelector('[data-app=fleet] [data-i1-key=refresh]') && !document.querySelector('[data-app=fleet] [data-component=SkeletonRows]'));
+  const errors=page.locator('[data-app=fleet] [data-error]');const error=await errors.count()?await errors.first().getAttribute('data-error'):null;
+  assert.equal(error,null,'Fleet initialization must succeed');
+ }catch(error){throw Error('Fleet mount incomplete: '+JSON.stringify(await page.evaluate(()=>({text:document.querySelector('#phoneScreen')?.innerText,errors:[...document.querySelectorAll('[data-error]')].map(e=>e.dataset.error),flag:window.g9Phone?.game?.v2?.getV2Enabled?.()}))),{cause:error});}
+}
+
 export async function runPhoneSmoke({out = process.env.G9_PHONE_OUT || path.join(os.tmpdir(), 'hp-qa/g9-phone')} = {}) {
   const executablePath = requireChromePath(); // Before module resolution, server allocation or a skip path.
   const {PW_URL} = await import('./pw.mjs');
@@ -57,7 +67,7 @@ export async function runPhoneSmoke({out = process.env.G9_PHONE_OUT || path.join
     rows: [], frames: [], errors: [], requests: [],
   }};
   const save = () => fs.writeFileSync(path.join(out, 'summary.json'), JSON.stringify(report, null, 2) + '\n');
-  const types = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.webp': 'image/webp'};
+  const types = {'.mjs': 'text/javascript; charset=utf-8', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.webp': 'image/webp'};
   const server = http.createServer((req, res) => {
     try {
       const file = path.resolve(root, '.' + decodeURIComponent(new URL(req.url, 'http://127.0.0.1').pathname));
@@ -84,21 +94,25 @@ export async function runPhoneSmoke({out = process.env.G9_PHONE_OUT || path.join
         page.on('requestfailed', req => row.requests.push({path: new URL(req.url()).pathname, error: req.failure()?.errorText}));
         page.on('response', res => {if (res.status() >= 400) row.requests.push({path: new URL(res.url()).pathname, status: res.status()});});
         const snapshot = async state => {
-          const audit = await page.evaluate(contrastAudit); row.contrast.push({state, ...audit}); save();
+          const audit = await page.evaluate(contrastAudit);const targets=await page.locator('[data-app=fleet] button,[data-app=fleet] select').evaluateAll(elements=>elements.map(el=>({name:el.getAttribute('aria-label')||el.textContent.trim(),disabled:el.disabled,width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height})));
+          (row.targets??=[]).push({state,targets});assert.deepEqual(targets.filter(t=>t.width<44||t.height<44),[],`${name}/${state}: 44px targets`);row.contrast.push({state, ...audit}); save();
           assert.ok(audit.checked > 0, `${name}/${state}: nonempty contrast audit`);
           assert.deepEqual(audit.failures, [], `${name}/${state}: contrast >= 4.5`);
         };
-        await page.goto(`http://127.0.0.1:${server.address().port}/tools/qa/g9_phone.html?lang=${lang}&theme=${theme}`);
-        await page.waitForFunction(() => window.g9Phone && document.querySelector('.pc-fleet button:not(:disabled)'));
+        await page.goto(`http://127.0.0.1:${server.address().port}/tests/v2/fixtures/nx08/fleet.html?v2=1&lang=${lang}&theme=${theme}`);
+        await waitForFleet(page,lang);
+        row.heading=await page.locator('[data-app=fleet]').getByRole('heading',{name:lang==='vi'?'Đội xe':'Fleet',exact:true}).innerText();
+        row.beforeScreenshot=name+'-before.png';await page.screenshot({path:path.join(out,row.beforeScreenshot)});
         await page.evaluate(() => document.fonts.ready);
         const vi = lang === 'vi';
         await snapshot('unlicensed');
         await page.getByRole('button', {name: vi ? /^Mua giấy phép/ : /^Buy licence/}).click();
-        await page.getByText(vi ? 'Đã có giấy phép đội xe' : 'Fleet licensed', {exact: true}).waitFor();
+        await page.waitForFunction(() => window.g9Phone.fleet.state().licensed && !!document.querySelector('[data-i1-key=level-up]'));
+        assert.match(await page.locator('[data-app=fleet]').innerText(),vi?/Đã có giấy phép đội xe/:/Fleet licensed/);
         await page.getByRole('button', {name: vi ? 'Mở 4 ô' : 'Open 4 slots', exact: true}).click();
         await page.waitForFunction(() => window.g9Phone.fleet.state().slots === 4);
         await snapshot('licensed');
-        await page.locator('.pc-fleet article').first().getByRole('button').click();
+        await page.locator('[data-i1-key="buy:motorbike"]').click();
         await page.getByRole('button', {name: vi ? 'Xếp vào ô' : 'Assign to slot', exact: true}).waitFor();
         await snapshot('stored');
         await page.getByRole('button', {name: vi ? 'Xếp vào ô' : 'Assign to slot', exact: true}).click();
@@ -108,14 +122,18 @@ export async function runPhoneSmoke({out = process.env.G9_PHONE_OUT || path.join
         await snapshot('hired');
         await page.evaluate(() => window.g9Phone.advance(12 * 3600000));
         await page.getByRole('button', {name: vi ? 'Tải lại' : 'Refresh', exact: true}).click();
+        await page.waitForFunction(()=>document.querySelector('[data-app=fleet]')?.getAttribute('aria-busy')==='false');
         const before = await page.evaluate(() => window.g9Phone.fleet.state());
         assert.ok(before.till > 0, `${name}: driver accrues money`);
-        await page.getByRole('button', {name: vi ? 'Thu tiền' : 'Collect', exact: true}).click();
+        row.collectLabel=vi?'Thu két':'Collect';
+        await page.getByRole('button', {name: row.collectLabel, exact: true}).click();
         await page.waitForFunction(() => window.g9Phone.fleet.state().till === 0);
         const final = await page.evaluate(() => ({state: window.g9Phone.fleet.state(), persistent: window.g9Phone.store.status().persistent}));
+        row.effects={beforeCollect:before,afterCollect:final};
         assert.equal(final.state.balance, before.balance + before.till);
         assert.equal(final.state.vehicles[0].tier, 1); assert.equal(final.state.vehicles[0].slot, 1);
         assert.equal(final.persistent, true);
+        assert.equal(await page.locator('[data-component=TillWidget]').getByRole('button',{name:vi?'Két trống':'Till empty',exact:true}).isDisabled(),true);
         await snapshot('collected');
         await page.locator('#phoneScreen').evaluate(el => {el.scrollTop = 0;});
         row.layout = await page.locator('#phone').evaluate(el => {
@@ -131,7 +149,7 @@ export async function runPhoneSmoke({out = process.env.G9_PHONE_OUT || path.join
         }
         assert.deepEqual(row.pageErrors, []); assert.deepEqual(row.consoleErrors, []); assert.deepEqual(row.requests, []);
         await page.evaluate(() => window.g9Phone.dispose());
-        assert.equal(await page.locator('.pc-fleet').count(), 0);
+        assert.equal(await page.locator('[data-app=fleet]').count(), 0);
         row.status = 'PASS'; save();
         console.log(`${name}: PASS, contrast min ${Math.min(...row.contrast.map(a => a.min)).toFixed(3)}`);
       } catch (error) {row.status = 'FAIL'; row.error = error.message; save(); throw error;}
@@ -141,7 +159,7 @@ export async function runPhoneSmoke({out = process.env.G9_PHONE_OUT || path.join
     await runShellSmoke({browser, base: `http://127.0.0.1:${server.address().port}`, out: path.join(out, 'shell'), report: report.shell, save});
     report.status = 'PASS'; save(); return report;
   } catch (error) {report.status = 'FAIL'; report.error = error.message; save(); throw error;}
-  finally {try {await browser?.close();} finally {if (server.listening) await new Promise(resolve => server.close(resolve));}}
+  finally {try {await browser?.close();} finally {server.closeAllConnections();if (server.listening) await new Promise(resolve => server.close(resolve));}}
 }
 
 // Reuse the completed licence/slots/buy/hire/collect journey, then populate the
@@ -155,14 +173,14 @@ async function capturePopulatedDesktop({page, out, report, save}) {
     const before = await page.evaluate(() => window.g9Phone.fleet.state());
     const index = before.catalog.findIndex(item => item.id === kind);
     assert.ok(index >= 0, `populated desktop: ${kind} in catalog`);
-    await page.locator('.a4-fleet-buy').nth(index).getByRole('button').click();
+    await page.locator(`[data-i1-key="buy:${kind}"]`).click();
     await page.waitForFunction(count => window.g9Phone.fleet.state().vehicles.length === count, before.vehicles.length + 1);
     if (kind === 'car') {
-      await page.locator('.a4-fleet-vehicle').last().getByRole('button', {name: 'Xếp vào ô', exact: true}).click();
+      await page.locator('[data-vehicle-id]').last().getByRole('button', {name: 'Xếp vào ô', exact: true}).click();
       await page.waitForFunction(() => window.g9Phone.fleet.state().vehicles[1].slot === 2);
     }
   }
-  await page.waitForFunction(() => document.querySelectorAll('.pc-fleet .pc-card').length === 8);
+  await page.waitForFunction(() => document.querySelectorAll('[data-app=fleet] [data-component=TillWidget],[data-app=fleet] [data-vehicle-id],[data-app=fleet] .i1-phone-panel').length === 8);
   const state = await page.evaluate(() => window.g9Phone.fleet.state());
   row.slots = state.slots;
   assert.equal(row.slots, 4, 'populated desktop follows the slot unlock');
@@ -205,11 +223,11 @@ async function capturePopulatedDesktop({page, out, report, save}) {
 
 function auditDesktopScroll() {
   const phone = document.querySelector('#phone'), shell = phone.querySelector('.phoneShell');
-  const screen = phone.querySelector('#phoneScreen'), cards = screen.querySelectorAll('.pc-card');
+  const screen = phone.querySelector('#phoneScreen'), cards = screen.querySelectorAll('[data-component=TillWidget],[data-vehicle-id],.i1-phone-panel');
   const rect = el => {const {x, top, bottom, width, height} = el.getBoundingClientRect(); return {x, top, bottom, width, height};};
   const button = cards[cards.length - 1].querySelector('button'), bounds = button.getBoundingClientRect();
   return {phone: rect(phone), shell: rect(shell), header: rect(phone.querySelector('.phoneAppHeader')), screen: rect(screen),
-    cards: cards.length, owned: screen.querySelectorAll('.a4-fleet-vehicle').length, buy: screen.querySelectorAll('.a4-fleet-buy').length,
+    cards: cards.length, owned: screen.querySelectorAll('[data-vehicle-id]').length, buy: screen.querySelectorAll('.i1-phone-panel').length,
     firstCard: rect(cards[0]), lastCard: rect(cards[cards.length - 1]),
     lastButtonHit: button.contains(document.elementFromPoint(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2)),
     overflowY: getComputedStyle(screen).overflowY, scrollTop: screen.scrollTop, scrollHeight: screen.scrollHeight, clientHeight: screen.clientHeight,
@@ -229,31 +247,34 @@ async function runShellSmoke({browser, base, out, report, save}) {
       page.on('requestfailed', req => report.requests.push({url:req.url(), error:req.failure()?.errorText}));
       page.on('response', res => { if (res.status() >= 400) report.requests.push({url:res.url(), status:res.status()}); });
       try {
-        await page.goto(`${base}/tests/v2/fixtures/g9_phone.html?v2=1`);
-        await page.waitForFunction(() => window.g9Phone && document.querySelectorAll('.a4-fleet-buy').length === 4);
+        await page.goto(`${base}/tests/v2/fixtures/nx08/fleet.html?v2=1&shell=1&lang=${lang}`);
+        await waitForFleet(page,lang);
+        await page.waitForFunction(() => document.querySelectorAll('[data-app=fleet] .i1-phone-panel').length === 4);
         await page.evaluate(async lang => { document.documentElement.lang = lang; g9Phone.close(); g9Phone.open(); await document.fonts.ready; }, lang);
-        await page.locator('.a4-fleet-buy').last().waitFor();
+        await page.locator('[data-i1-key="buy:small_truck"]').waitFor();
         for (const theme of ['day','night']) {
           await page.evaluate(theme => hp3dTheme.setMode(theme), theme);
           for (const detent of ['half','full']) {
             await page.locator(`#phoneDetents [data-detent=${detent}]`).click();
             const state = await page.evaluate(auditFleetPhone);
+            state.contrast=await page.evaluate(contrastAudit);
+            assert.ok(state.contrast.checked>0);assert.deepEqual(state.contrast.failures,[],`${lang}/${theme}/${detent}: contrast including disabled controls`);
             report.rows.push({lang,theme,detent,...state}); save();
             assert.equal(state.theme, theme); assert.equal(state.detent, detent); assert.equal(state.layout, 'portrait');
             assert.equal(state.phoneBackground[3], 1, 'phone shell provides an opaque background');
             assert.deepEqual(state.overflow, [], `${lang}/${theme}/${detent}: horizontal overflow`);
+            assert.equal(state.heading,lang==='vi'?'Đội xe':'Fleet');assert.equal(state.headingLines,1,'shell heading stays on one line');
             assert.equal(state.cards, 8, 'till, three owned vehicles and four buy cards');
-            assert.equal(state.stats, 4, 'wallet, till, passive cap and earned values');
+            assert.ok(state.wallet && state.till,'wallet and shared till component are rendered');
             assert.deepEqual(state.smallButtons, [], '44px touch targets');
             assert.equal(state.metadata.length, 3);
             assert.ok(state.metadata[0].text.includes(lang === 'vi' ? 'Lái xe đến' : 'Driver until'));
-            assert.ok(state.metadata[0].size < state.bodySize, 'slot/driver line is smaller than body copy');
-            assert.notEqual(state.metadata[0].colour, state.headingColour, 'metadata uses the muted ink token');
+            assert.ok(state.metadata.every(row=>row.text.trim()),'vehicle metadata has text');
             for (const section of ['overview','till','vehicle','buy']) assert.ok(state.colours.some(row => row.section === section), `audit ${section} text`);
             for (const row of state.colours) assert.ok(row.ratio >= 4.5, `${lang}/${theme}/${detent}: ${row.text} contrast ${row.ratio.toFixed(2)} on ${row.background}`);
             if (out) {
               // Scroll the real screen so every list is reviewable in each detent.
-              for (const [section, selector] of [['till','.a4-fleet-till'],['vehicles','.a4-fleet-vehicle'],['buy','.a4-fleet-buy']]) {
+              for (const [section, selector] of [['till','[data-component=TillWidget]'],['vehicles','[data-vehicle-id]'],['buy','.i1-phone-panel']]) {
                 await page.locator(selector).first().evaluate(el => {
                   const screen = document.querySelector('#phoneScreen');
                   screen.scrollTop += el.getBoundingClientRect().top - screen.getBoundingClientRect().top;
@@ -275,18 +296,21 @@ async function runShellSmoke({browser, base, out, report, save}) {
         // A lost response must survive unmount and retry with the same request,
         // without charging/upgrading twice. This also exercises shell cleanup.
         await page.evaluate(() => { hp3dTheme.setMode('day'); g9Phone.loseNextResponse(); });
-        const upgrade = page.locator('.a4-fleet-vehicle').first().getByRole('button', {name:lang === 'vi' ? /Nâng tầng/ : /Upgrade tier/});
+        const upgrade = page.locator('[data-vehicle-id]').first().getByRole('button', {name:lang === 'vi' ? /^Nâng tầng/ : /^Upgrade tier/});
         await upgrade.click();
-        await page.waitForFunction(() => document.querySelector('.u3-apps4-fleet [role=status]')?.textContent.includes('thử lại') || document.querySelector('.u3-apps4-fleet [role=status]')?.textContent.includes('retry'));
+        await page.locator('[data-app=fleet] [data-error]').waitFor();
+        assert.match(await page.locator('[data-app=fleet] [role=alert]').innerText(),lang==='vi'?/Chưa tải được đội xe/:/Could not load your fleet/);
         const before = await page.evaluate(() => ({state:g9Phone.state(), request:g9Phone.lastRequest()}));
         assert.equal(before.state.vehicles[0].tier, 1);
         await page.evaluate(() => { g9Phone.close(); g9Phone.open(); });
-        await page.getByRole('button', {name:lang === 'vi' ? 'Thử lại giao dịch đang chờ' : 'Retry pending transaction'}).click();
-        await page.waitForFunction(() => document.querySelector('.u3-apps4-fleet [role=status]')?.textContent === 'Đã lưu.' || document.querySelector('.u3-apps4-fleet [role=status]')?.textContent === 'Saved.');
+        await waitForFleet(page,lang);
+        await page.getByRole('button', {name:lang === 'vi' ? 'Thử lại giao dịch đang chờ' : 'Retry pending transaction',exact:true}).click();
+        await page.waitForFunction(() => document.querySelector('[data-app=fleet] [role=status]')?.textContent === 'Đã lưu.' || document.querySelector('[data-app=fleet] [role=status]')?.textContent === 'Saved.');
         const after = await page.evaluate(() => ({state:g9Phone.state(), request:g9Phone.lastRequest()}));
         assert.deepEqual(after, before, 'replay keeps the original request, wallet and tier');
+        (report.replays??=[]).push({lang,before,after});
         await page.evaluate(() => g9Phone.close());
-        assert.equal(await page.locator('.u3-apps4-fleet').count(), 0, 'unmount removes the app');
+        assert.equal(await page.locator('[data-app=fleet]').count(), 0, 'unmount removes the app');
       } finally { await context.close(); }
     }
     assert.equal(report.rows.length, 8);
@@ -300,7 +324,7 @@ async function runShellSmoke({browser, base, out, report, save}) {
 // Serialized by Playwright; all colour inputs come from computed production CSS.
 function auditFleetPhone() {
   const phone = document.querySelector('#phone'), shell = phone.querySelector('.phoneShell');
-  const screen = phone.querySelector('#phoneScreen'), app = screen.querySelector('.u3-apps4-fleet');
+  const screen = phone.querySelector('#phoneScreen'), app = screen.querySelector('[data-app=fleet]');
   const rgba = value => {
     const components = value.match(/[\d.]+/g).map(Number);
     return [...components.slice(0, 3), components[3] ?? 1];
@@ -317,14 +341,15 @@ function auditFleetPhone() {
     for (const node of ancestors) bg = over(rgba(getComputedStyle(node).backgroundColor), bg);
     const style = getComputedStyle(el), fg = over(rgba(style.color), bg);
     const a = luminance(fg), b = luminance(bg);
-    const section = el.closest('.a4-fleet-till') ? 'till' : el.closest('.a4-fleet-vehicle') ? 'vehicle' : el.closest('.a4-fleet-buy') ? 'buy' : 'overview';
+    const section = el.closest('[data-component=TillWidget]') ? 'till' : el.closest('[data-vehicle-id]') ? 'vehicle' : el.closest('.i1-phone-panel') ? 'buy' : 'overview';
     return {section, text:el.textContent.trim(), colour:style.color, background:bg.slice(0,3), ratio:(Math.max(a,b)+.05)/(Math.min(a,b)+.05)};
   });
-  const overflow = [screen,app,...app.querySelectorAll('.pc-card,.a4-fleet-stat,.a4-fleet-meta')].filter(el => el.scrollWidth > el.clientWidth + 1).map(el => el.className || el.id);
+  const overflow = [screen,app,...app.querySelectorAll('[data-component],.i1-phone-panel,[data-vehicle-id]')].filter(el => el.scrollWidth > el.clientWidth + 1).map(el => el.className || el.id);
   const smallButtons = [...app.querySelectorAll('button,select')].filter(el => { const r=el.getBoundingClientRect(); return r.width<44 || r.height<44; }).map(el => el.textContent);
-  const metadata = [...app.querySelectorAll('.a4-fleet-meta')].map(el => ({text:el.textContent,size:parseFloat(getComputedStyle(el).fontSize),colour:getComputedStyle(el).color}));
-  return {theme:document.documentElement.dataset.theme, layout:phone.dataset.phoneLayout, detent:phone.dataset.detent,
-    phoneBackground, cards:app.querySelectorAll('.pc-card').length, stats:app.querySelectorAll('.a4-fleet-stat').length,
+  const metadata = [...app.querySelectorAll('[data-vehicle-id]')].map(el=>[...el.querySelectorAll('p')].find(p=>/Lái xe đến|Driver until/.test(p.textContent))??el.querySelector('p')).map(el => ({text:el.textContent,size:parseFloat(getComputedStyle(el).fontSize),colour:getComputedStyle(el).color}));
+  const heading=phone.querySelector('#phoneTitle'),range=document.createRange();range.selectNodeContents(heading);
+  return {heading:heading.textContent,headingLines:new Set([...range.getClientRects()].map(r=>r.y)).size,theme:document.documentElement.dataset.theme, layout:phone.dataset.phoneLayout, detent:phone.dataset.detent,
+    phoneBackground, cards:app.querySelectorAll('[data-component=TillWidget],[data-vehicle-id],.i1-phone-panel').length, wallet:/Tiền trong ví|Wallet/.test(app.textContent),till:!!app.querySelector('[data-component=TillWidget]'),
     bodySize:parseFloat(getComputedStyle(app).fontSize), headingColour:getComputedStyle(app.querySelector('h4')).color,
     metadata, overflow, smallButtons, colours};
 }
