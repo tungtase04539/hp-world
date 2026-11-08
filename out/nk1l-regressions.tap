@@ -1,0 +1,401 @@
+TAP version 13
+# Subtest: F5 solo cast, Escape, restart and cast immediately succeeds through the real LIFE2 receipt path
+ok 1 - F5 solo cast, Escape, restart and cast immediately succeeds through the real LIFE2 receipt path
+  ---
+  duration_ms: 42.515921
+  type: 'test'
+  ...
+# Subtest: F5 live online receipt at the same spot resumes without another cast command
+ok 2 - F5 live online receipt at the same spot resumes without another cast command
+  ---
+  duration_ms: 7.494119
+  type: 'test'
+  ...
+# Subtest: F6 fishing layer includes only loaded zones and clusters by water; far is never visible
+ok 3 - F6 fishing layer includes only loaded zones and clusters by water; far is never visible
+  ---
+  duration_ms: 2.398826
+  type: 'test'
+  ...
+# Subtest: F6 directory starts with the nearest hero and its primary directions button
+ok 4 - F6 directory starts with the nearest hero and its primary directions button
+  ---
+  duration_ms: 19.773079
+  type: 'test'
+  ...
+# Subtest: F15 far directory name deep-link routes to the clicked stand, not the nearest bank
+ok 5 - F15 far directory name deep-link routes to the clicked stand, not the nearest bank
+  ---
+  duration_ms: 24.468152
+  type: 'test'
+  ...
+# Subtest: F17 first nearby cast poll loads only the remote renderer without any fishing session
+ok 6 - F17 first nearby cast poll loads only the remote renderer without any fishing session
+  ---
+  duration_ms: 3.35922
+  type: 'test'
+  ...
+# Subtest: release once, authoritative nibbles, hook, runs, reel once, catch then ready
+ok 7 - release once, authoritative nibbles, hook, runs, reel once, catch then ready
+  ---
+  duration_ms: 4.348578
+  type: 'test'
+  ...
+# Subtest: late tap asks authority immediately and shows its miss; unsynced cannot hook or reel
+ok 8 - late tap asks authority immediately and shows its miss; unsynced cannot hook or reel
+  ---
+  duration_ms: 0.315128
+  type: 'test'
+  ...
+# Subtest: run cannot be bypassed by continued holding; unsynced reeling pauses and resumes
+ok 9 - run cannot be bypassed by continued holding; unsynced reeling pauses and resumes
+  ---
+  duration_ms: 0.392612
+  type: 'test'
+  ...
+# Subtest: a cast failure retrieves the float, and late HTTP completion cannot revive cleanup
+ok 10 - a cast failure retrieves the float, and late HTTP completion cannot revive cleanup
+  ---
+  duration_ms: 0.796737
+  type: 'test'
+  ...
+# Subtest: all exits release pose, hold, HUD and scene without a cleanup command
+ok 11 - all exits release pose, hold, HUD and scene without a cleanup command
+  ---
+  duration_ms: 3.326569
+  type: 'test'
+  ...
+# Subtest: off bank and far cannot start, cityx is gated; no gear never poses
+ok 12 - off bank and far cannot start, cityx is gated; no gear never poses
+  ---
+  duration_ms: 0.195153
+  type: 'test'
+  ...
+# Subtest: bite bounds and factors; integer sampling has exactly the declared fish weights
+ok 13 - bite bounds and factors; integer sampling has exactly the declared fish weights
+  ---
+  duration_ms: 0.818608
+  type: 'test'
+  ...
+# Subtest: cast rod curve reaches ready, backswing, release with stable hand arrays
+ok 14 - cast rod curve reaches ready, backswing, release with stable hand arrays
+  ---
+  duration_ms: 0.358028
+  type: 'test'
+  ...
+# Subtest: frame source has no allocation constructs and 10000 warmed sim steps stay below 64 KiB
+ok 15 - frame source has no allocation constructs and 10000 warmed sim steps stay below 64 KiB
+  ---
+  duration_ms: 148.699141
+  type: 'test'
+  ...
+# Subtest: clock missing before the first cast shows unsynced and sends nothing until synchronization
+ok 16 - clock missing before the first cast shows unsynced and sends nothing until synchronization
+  ---
+  duration_ms: 0.437516
+  type: 'test'
+  ...
+# N1 lite max rod grip error (metres) 0.010312173975950342
+# Subtest: procedural hold reaches palm contacts, is reversible and riding wins
+ok 17 - procedural hold reaches palm contacts, is reversible and riding wins
+  ---
+  duration_ms: 62.48306
+  type: 'test'
+  ...
+# Subtest: N1 full male/female hold and release after clip update
+ok 18 - N1 full male/female hold and release after clip update # SKIP
+  ---
+  duration_ms: 0.178704
+  type: 'test'
+  ...
+# Subtest: N1 lite male/female hold and release after clip update
+ok 19 - N1 lite male/female hold and release after clip update
+  ---
+  duration_ms: 343.324346
+  type: 'test'
+  ...
+# Subtest: F18 procedural wrist mode reaches the anatomical wrist while default still reaches the palm
+ok 20 - F18 procedural wrist mode reaches the anatomical wrist while default still reaches the palm
+  ---
+  duration_ms: 1.756428
+  type: 'test'
+  ...
+# Subtest: registered kite provider owns interaction, directory, opening, remote state and lease; check-in/unmount stop it
+ok 21 - registered kite provider owns interaction, directory, opening, remote state and lease; check-in/unmount stop it
+  ---
+  duration_ms: 70.065725
+  type: 'test'
+  ...
+# Subtest: without provider legacy kite still paints, offers flying and renews its lease
+ok 22 - without provider legacy kite still paints, offers flying and renews its lease
+  ---
+  duration_ms: 6.717108
+  type: 'test'
+  ...
+# Subtest: count and local display progress work online without sending progress to the server
+ok 23 - count and local display progress work online without sending progress to the server
+  ---
+  duration_ms: 2.525104
+  type: 'test'
+  ...
+# Subtest: every exit releases pose, hold, HUD and camera; return finishes and repeated stop is harmless
+ok 24 - every exit releases pose, hold, HUD and camera; return finishes and repeated stop is harmless
+  ---
+  duration_ms: 27.573648
+  type: 'test'
+  ...
+# Subtest: offline flight sends no stop; progress stays in memory without J12a
+ok 25 - offline flight sends no stop; progress stays in memory without J12a
+  ---
+  duration_ms: 21.586653
+  type: 'test'
+  ...
+# Subtest: standalone fallback fetches remote leases, linked provider does not duplicate polling
+ok 26 - standalone fallback fetches remote leases, linked provider does not duplicate polling
+  ---
+  duration_ms: 2.320512
+  type: 'test'
+  ...
+# Subtest: late lease completion is followed by exactly one stop, never a resurrected flight
+ok 27 - late lease completion is followed by exactly one stop, never a resurrected flight
+  ---
+  duration_ms: 0.911962
+  type: 'test'
+  ...
+# Subtest: lease rejection ends flight and does not leak a renewal timer
+ok 28 - lease rejection ends flight and does not leak a renewal timer
+  ---
+  duration_ms: 1.565552
+  type: 'test'
+  ...
+# Subtest: installer consumes all optional J12a hooks and read-only solo / GET ownership fallbacks
+ok 29 - installer consumes all optional J12a hooks and read-only solo / GET ownership fallbacks
+  ---
+  duration_ms: 2.436788
+  type: 'test'
+  ...
+# Subtest: rig palm hook may return void; absent hook uses the exact local fallback
+ok 30 - rig palm hook may return void; absent hook uses the exact local fallback
+  ---
+  duration_ms: 0.732307
+  type: 'test'
+  ...
+# Subtest: tangle holds for 0.8 seconds, returns in two seconds and gates the next launch for five seconds without consuming gear
+ok 31 - tangle holds for 0.8 seconds, returns in two seconds and gates the next launch for five seconds without consuming gear
+  ---
+  duration_ms: 1.112055
+  type: 'test'
+  ...
+# Subtest: entering another scene during the return hides the kite immediately without another lease stop
+ok 32 - entering another scene during the return hides the kite immediately without another lease stop
+  ---
+  duration_ms: 2.057961
+  type: 'test'
+  ...
+# Subtest: legacy square pin (discover) offers a route to the generated opera spot once the old prompt is gone
+ok 33 - legacy square pin (discover) offers a route to the generated opera spot once the old prompt is gone
+  ---
+  duration_ms: 0.880564
+  type: 'test'
+  ...
+# Subtest: steady wind reaches its equilibrium in six seconds
+ok 34 - steady wind reaches its equilibrium in six seconds
+  ---
+  duration_ms: 5.734814
+  type: 'test'
+  ...
+# Subtest: light wind stalls, falls and lands; reeling supplies real apparent wind
+ok 35 - light wind stalls, falls and lands; reeling supplies real apparent wind
+  ---
+  duration_ms: 9.386751
+  type: 'test'
+  ...
+# Subtest: steering is bounded, changes azimuth, costs elevation and line stays within 3–60 m
+ok 36 - steering is bounded, changes azimuth, costs elevation and line stays within 3–60 m
+  ---
+  duration_ms: 8.324619
+  type: 'test'
+  ...
+# Subtest: a low pass over the polar obstacle bin tangles, with no false obstacle beyond 60 m
+ok 37 - a low pass over the polar obstacle bin tangles, with no false obstacle beyond 60 m
+  ---
+  duration_ms: 0.428299
+  type: 'test'
+  ...
+# Subtest: high flight achievement latches after eight continuous seconds, never after broken intervals
+ok 38 - high flight achievement latches after eight continuous seconds, never after broken intervals
+  ---
+  duration_ms: 4.962773
+  type: 'test'
+  ...
+# Subtest: wind is deterministic, normalized and bounded by the published gust formula
+ok 39 - wind is deterministic, normalized and bounded by the published gust formula
+  ---
+  duration_ms: 5.919269
+  type: 'test'
+  ...
+# Subtest: 10,000 active simulation steps retain less than 64 KiB after GC
+ok 40 - 10,000 active simulation steps retain less than 64 KiB after GC
+  ---
+  duration_ms: 127.063816
+  type: 'test'
+  ...
+# Subtest: marked per-frame paths use reusable state, with no allocation expressions
+ok 41 - marked per-frame paths use reusable state, with no allocation expressions
+  ---
+  duration_ms: 2.648784
+  type: 'test'
+  ...
+# Subtest: a failed three-second launch really falls in marginal wind, and a stronger pull can rescue it
+ok 42 - a failed three-second launch really falls in marginal wind, and a stronger pull can rescue it
+  ---
+  duration_ms: 7.362151
+  type: 'test'
+  ...
+# Subtest: both adapters satisfy v1; a new major is refused
+ok 43 - both adapters satisfy v1; a new major is refused
+  ---
+  duration_ms: 4.688732
+  type: 'test'
+  ...
+# Subtest: actual host call order: select, targets, move, animate, result
+ok 44 - actual host call order: select, targets, move, animate, result
+  ---
+  duration_ms: 5.928407
+  type: 'test'
+  ...
+# Subtest: fixture exercises the host promotion contract, including cancellation
+ok 45 - fixture exercises the host promotion contract, including cancellation
+  ---
+  duration_ms: 2.511126
+  type: 'test'
+  ...
+# Subtest: saved chess preference falls back at a human-occupied xiangqi table
+ok 46 - saved chess preference falls back at a human-occupied xiangqi table
+  ---
+  duration_ms: 0.229448
+  type: 'test'
+  ...
+# Subtest: instant authority reconcile clears an older effect before replacing slots
+ok 47 - instant authority reconcile clears an older effect before replacing slots
+  ---
+  duration_ms: 0.286806
+  type: 'test'
+  ...
+# Subtest: API v1 shape, fixed coordinates for both orientations, stable starting ids and labels
+ok 48 - API v1 shape, fixed coordinates for both orientations, stable starting ids and labels
+  ---
+  duration_ms: 536.44321
+  type: 'test'
+  ...
+# Subtest: tap targets, one reply, thinking surrounds the reply and lasts at least 450ms
+ok 49 - tap targets, one reply, thinking surrounds the reply and lasts at least 450ms
+  ---
+  duration_ms: 459.264999
+  type: 'test'
+  ...
+# Subtest: EP target and effect capture the pawn on its actual square
+ok 50 - EP target and effect capture the pawn on its actual square
+  ---
+  duration_ms: 4.669826
+  type: 'test'
+  ...
+# Subtest: promotion selection, cancellation, typed underpromotion and absent-picker Queen fallback
+ok 51 - promotion selection, cancellation, typed underpromotion and absent-picker Queen fallback
+  ---
+  duration_ms: 43.731509
+  type: 'test'
+  ...
+# Subtest: castling sends the delayed rook and knight checks send the long-axis elbow
+ok 52 - castling sends the delayed rook and knight checks send the long-axis elbow
+  ---
+  duration_ms: 10.675727
+  type: 'test'
+  ...
+# Subtest: terminal rules report player-relative outcomes, labels, mating word and record keys
+ok 53 - terminal rules report player-relative outcomes, labels, mating word and record keys
+  ---
+  duration_ms: 25.145255
+  type: 'test'
+  ...
+# Subtest: automatic fifty rule and threefold from forced replies flow through host.result
+ok 54 - automatic fifty rule and threefold from forced replies flow through host.result
+  ---
+  duration_ms: 1835.335219
+  type: 'test'
+  ...
+# Subtest: timed clocks flag on tick outside frame work, including insufficient opponent material
+ok 55 - timed clocks flag on tick outside frame work, including insufficient opponent material
+  ---
+  duration_ms: 116.283033
+  type: 'test'
+  ...
+# Subtest: save/resume validates every move, clocks and original piece ids; future options do not corrupt an active save
+ok 56 - save/resume validates every move, clocks and original piece ids; future options do not corrupt an active save
+  ---
+  duration_ms: 473.025004
+  type: 'test'
+  ...
+# Subtest: offer draw accepts a losing elder, politely declines equality early and rate limits repeated offers
+ok 57 - offer draw accepts a losing elder, politely declines equality early and rate limits repeated offers
+  ---
+  duration_ms: 902.316274
+  type: 'test'
+  ...
+# Subtest: resign/dispose cancel in-flight work, including a promotion picker; missing host helpers and broken storage are safe
+ok 58 - resign/dispose cancel in-flight work, including a promotion picker; missing host helpers and broken storage are safe
+  ---
+  duration_ms: 506.642915
+  type: 'test'
+  ...
+# Subtest: the elder pays the time spent considering a draw, then the player clock resumes
+ok 59 - the elder pays the time spent considering a draw, then the player clock resumes
+  ---
+  duration_ms: 10.340582
+  type: 'test'
+  ...
+# Subtest: draw-offer cooldown survives leaving and resuming the same v1 game
+ok 60 - draw-offer cooldown survives leaving and resuming the same v1 game
+  ---
+  duration_ms: 911.324259
+  type: 'test'
+  ...
+# Subtest: a clock flag already detected takes precedence over a same-frame resign
+ok 61 - a clock flag already detected takes precedence over a same-frame resign
+  ---
+  duration_ms: 11.034407
+  type: 'test'
+  ...
+# Subtest: FENs with several Queens on the same rank get distinct, persistent host ids
+ok 62 - FENs with several Queens on the same rank get distinct, persistent host ids
+  ---
+  duration_ms: 2.729836
+  type: 'test'
+  ...
+# Subtest: review: snapshot keeps identity between changes; start position shows before Start without input, clock or save
+ok 63 - review: snapshot keeps identity between changes; start position shows before Start without input, clock or save
+  ---
+  duration_ms: 461.837391
+  type: 'test'
+  ...
+# Subtest: review: errors use the host vocabulary; a failed elder search falls back to a legal reply instead of hanging
+ok 64 - review: errors use the host vocabulary; a failed elder search falls back to a legal reply instead of hanging
+  ---
+  duration_ms: 453.996466
+  type: 'test'
+  ...
+# Subtest: one Activities launcher routes world interactions and cleans up both activity families
+ok 65 - one Activities launcher routes world interactions and cleans up both activity families
+  ---
+  duration_ms: 3.217796
+  type: 'test'
+  ...
+1..65
+# tests 65
+# suites 0
+# pass 64
+# fail 0
+# cancelled 0
+# skipped 1
+# todo 0
+# duration_ms 9970.619523

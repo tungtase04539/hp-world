@@ -1,0 +1,52 @@
+{
+  "ok": true,
+  "restored": true,
+  "source": "js/npc5/assets.js",
+  "originalHash": "cb196e661f2f6020b3ea74286e2920e6ecc269dd63e17ed164b085351fe2c4b3",
+  "mutants": [
+    {
+      "name": "payload-plus-one",
+      "killed": true,
+      "exit": 1,
+      "intendedFailure": true,
+      "test": "exact resident/payload boundaries reject one byte over and permit equality; live transitions count their union",
+      "mutantHash": "025b1662a2ede8a50f694f26909b231e2df6e9c6fa759d541dc05f4ad8ef58ad",
+      "restoredHash": "cb196e661f2f6020b3ea74286e2920e6ecc269dd63e17ed164b085351fe2c4b3",
+      "restored": true
+    },
+    {
+      "name": "resident-plus-one",
+      "killed": true,
+      "exit": 1,
+      "intendedFailure": true,
+      "test": "exact resident/payload boundaries reject one byte over and permit equality; live transitions count their union",
+      "mutantHash": "d610cfe46b5418fe5e409f6e932fbab7fbf2b0013a0cea0377a7196a7749d750",
+      "restoredHash": "cb196e661f2f6020b3ea74286e2920e6ecc269dd63e17ed164b085351fe2c4b3",
+      "restored": true
+    },
+    {
+      "name": "resident-strict-boundary",
+      "killed": true,
+      "exit": 1,
+      "intendedFailure": true,
+      "test": "exact resident/payload boundaries reject one byte over and permit equality; live transitions count their union",
+      "mutantHash": "4a36b0ebb0699818cecb0cdda3425988b03fcd9d270884f911f64d854089a1bd",
+      "restoredHash": "cb196e661f2f6020b3ea74286e2920e6ecc269dd63e17ed164b085351fe2c4b3",
+      "restored": true
+    },
+    {
+      "name": "file-hash-check",
+      "killed": true,
+      "exit": 1,
+      "intendedFailure": true,
+      "test": "a valid GLB with changed vertex bytes still fails its declared content hash",
+      "mutantHash": "40de8423a386c0c21ffe1a0789ef0fe7533272169409b7f1cd34578a428a5bf1",
+      "restoredHash": "cb196e661f2f6020b3ea74286e2920e6ecc269dd63e17ed164b085351fe2c4b3",
+      "restored": true
+    }
+  ],
+  "baselineExit": 0,
+  "restoredExit": 0,
+  "restoredHash": "cb196e661f2f6020b3ea74286e2920e6ecc269dd63e17ed164b085351fe2c4b3",
+  "gitDiffClean": true
+}

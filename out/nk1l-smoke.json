@@ -1,0 +1,1338 @@
+{
+  "ok": true,
+  "baseline": "7d0d49632851159918f46447fdd99bd4a0996d9c",
+  "fixture": "Existing procedural NK1l geometry; canonical D4 identity/palette. No production-art or performance claim.",
+  "protectedBefore": {
+    "tests/npc5/nk1l.test.mjs": "a1f56fb27fa450de55cb44cd6650afce134641ac1b13e47b0e9ef3009dab7ab2",
+    "tests/npc5/fixtures/nk1l/recipe.json": "a4d626a3367fb208d6bd71dc7fc8b19f44bada5ea5afda4ad0fbb911c83b97d8",
+    "tests/j13a_contract.test.mjs": "a4f29763b93218ce58dcf444ed76f21c2721796d8a0e6cf2f52bbed23004205e",
+    "tests/j13b_adapter.test.mjs": "12da06b079d65ae6d72bd657d95a3527ac52aa110b5953c41a4445462812d6ba",
+    "tests/fixtures/j13a_standing_adapter.mjs": "aa29ab0399d5faf06bb6f7b3656734d12ec747a79bb9e089cada9a730bd03381",
+    "js/act3d/seat.js": "f621e545622d261d8516b20dae3cc4c6c70d7327abd47e0053ecf187f226144d",
+    "js/act3d/chess-game.js": "b018bde66181990eedff0356454adaacb07d49c15faf72a09e380f7730600878",
+    "js/act3d/board-boot.js": "962df362fc7f0bce8cdb9a339cef8096c8ee6acb6d4e106463569f8c4ece96bb",
+    "js/phone/activities.js": "5d024f7fe7e27bfa67167238fe189311d1885cf865402c3723712a6abe2845ab",
+    "js/life.js": "3dec6dee6686fd6539a654f754925e490ed8e2646d0fcb6f42289c2207e04c02",
+    "js/life2.js": "3b6b1274c30be3259271c88c2e9ffa14e85301705a3c756cd3542cc6c51f0a13",
+    "js/player_hold.js": "85c9b5634548ab664a2ebda456af03f9129371c33371a8728bfa49a32c2e3a64",
+    "js/npc5/renderer.js": "f32aa0fef1f394898bcc9a29972f759af058326c4bb3154b506e10950a541950",
+    "js/npc5/assets.js": "cb196e661f2f6020b3ea74286e2920e6ecc269dd63e17ed164b085351fe2c4b3",
+    "js/npc5/packed_tint.js": "211bcd01ac3f8e7d6965c7bee03c531fc96989ea1ca3034123121fb1e63c3a19",
+    "js/npc5/rig.js": "1f5fa531d609088c4280186677729c926ab6d3e21bf2d271dfa0aa452d557b18",
+    "js/npc5/lod.js": "e08ba006bf4e772c0bb2dbf0474f81de9463a5ac8b604c9d18ecfe7f2bdddc09"
+  },
+  "pageerrors": [],
+  "consoleErrors": [],
+  "consoleWarnings": [],
+  "failedRequests": [
+    {
+      "url": "http://127.0.0.1:45879/fixture/envelope.glb?smokeFetch=22",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:45879/fixture/grip.glb?smokeFetch=24",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:45879/fixture/envelope.glb?smokeFetch=30",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:45879/fixture/head.glb?smokeFetch=31",
+      "error": "net::ERR_ABORTED"
+    }
+  ],
+  "httpErrors": [],
+  "screenshots": [
+    "nk1l-tier-0.png",
+    "nk1l-tier-1.png",
+    "nk1l-tier-2.png",
+    "nk1l-tier-3.png",
+    "nk1l-activities.png"
+  ],
+  "regressions": {
+    "files": [
+      "tests/j12a_hold.test.mjs",
+      "tests/j12a_kite_hook.test.mjs",
+      "tests/j12aF_integration.test.mjs",
+      "tests/j12a_fish_state.test.mjs",
+      "tests/j12b_kite_sim.test.mjs",
+      "tests/j12b_kite_session.test.mjs",
+      "tests/j13a_contract.test.mjs",
+      "tests/j13b_adapter.test.mjs",
+      "tests/phone_activities.test.mjs"
+    ],
+    "exit": 0,
+    "counts": {
+      "tests": 65,
+      "pass": 64,
+      "fail": 0,
+      "skipped": 1,
+      "todo": 0
+    },
+    "skipped": [
+      "ok 18 - N1 full male/female hold and release after clip update # SKIP"
+    ],
+    "log": "nk1l-regressions.tap"
+  },
+  "chromium": "156.0.8078.73",
+  "device": {
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "vendor": "Google Inc. (Google)",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+  },
+  "tiers": [
+    {
+      "tier": 0,
+      "id": "npc.n01_linh",
+      "palette": [
+        [
+          0.010960094006488246,
+          0.1946178304415758,
+          0.21586050011389926
+        ],
+        [
+          0.6104955708078648,
+          0.4793201831008268,
+          0.2874408377269175
+        ],
+        [
+          0.846873231509858,
+          0.799102738014409,
+          0.7011018919329731
+        ],
+        [
+          0.7230551289219693,
+          0.43415363617474895,
+          0.27467731206038465
+        ],
+        [
+          0.06847816984440017,
+          0.03189603307301153,
+          0.019382360956935723
+        ],
+        [
+          0.1559264637078274,
+          0.07618538148130785,
+          0.03688945040110004
+        ],
+        [
+          0.4793201831008268,
+          0.019382360956935723,
+          0.010329823029626936
+        ],
+        [
+          0.846873231509858,
+          0.799102738014409,
+          0.7011018919329731
+        ],
+        [
+          0.846873231509858,
+          0.799102738014409,
+          0.7011018919329731
+        ],
+        [
+          0.1559264637078274,
+          0.07618538148130785,
+          0.03688945040110004
+        ],
+        [
+          0.3662525955988395,
+          0.1119324278369056,
+          0.09758734714186246
+        ],
+        [
+          0.046665086336880095,
+          0.02315336617811041,
+          0.011612245179743885
+        ],
+        [
+          0.14702726649759498,
+          0.39675523072562685,
+          0.41254261348390375
+        ],
+        [
+          0.027320891639074894,
+          0.0295568344378088,
+          0.033104766570885055
+        ],
+        [
+          0.1119324278369056,
+          0.12477181756095049,
+          0.13286832155381798
+        ],
+        [
+          0.846873231509858,
+          0.799102738014409,
+          0.7011018919329731
+        ]
+      ],
+      "transitions": [
+        {
+          "distance": 12,
+          "lod": "l1",
+          "visiblePixels": 3392
+        },
+        {
+          "distance": 2,
+          "lod": "l1",
+          "visiblePixels": 3392
+        },
+        {
+          "distance": 70,
+          "lod": "proxy",
+          "visiblePixels": 3888
+        },
+        {
+          "distance": 20,
+          "lod": "l1",
+          "visiblePixels": 3392
+        }
+      ],
+      "wristErrors": [
+        2.796241936271794e-13,
+        2.8509600450218674e-13
+      ],
+      "initialPixels": 3392,
+      "finalPixels": 3392,
+      "assets": {
+        "disposed": false,
+        "tier": 0,
+        "residentBytes": 3220,
+        "heroBytes": 0,
+        "peakResidentBytes": 5012,
+        "geometryBytes": 1544,
+        "pendingBytes": 0,
+        "pendingFileBytes": 0,
+        "peakPendingFileBytes": 10792,
+        "auxiliaryTextureBytes": 3200,
+        "rawPayloadBytes": 16016,
+        "transferPayloadBytes": 16016,
+        "transferPayloadEstimated": true,
+        "firstPayload": {
+          "bytes": 10792,
+          "files": [
+            "fixture/envelope.glb",
+            "fixture/head.glb"
+          ],
+          "lod": "proxy",
+          "tier": 0
+        },
+        "cache": [
+          {
+            "key": "t:C",
+            "refs": 1,
+            "bytes": 20,
+            "pending": false,
+            "hero": false,
+            "kind": "texture"
+          },
+          {
+            "key": "g:4ef5bc608b88caf486183d3b6a179db9e430c5f11c0e43e24682d05e996cae46",
+            "refs": 1,
+            "bytes": 0,
+            "pending": false,
+            "hero": false,
+            "kind": "geometry"
+          },
+          {
+            "key": "Symbol(npc5-bone-1)",
+            "refs": 1,
+            "bytes": 2304,
+            "pending": false,
+            "hero": false,
+            "kind": "bone-rgba32f"
+          },
+          {
+            "key": "aux:morph:F|l1|lite|lite-l1-0:0:0:1:2:3:0",
+            "refs": 1,
+            "bytes": 896,
+            "pending": false,
+            "hero": false,
+            "kind": "morph-rgba32f-array"
+          }
+        ],
+        "merged": [
+          {
+            "key": "F|l1|lite|lite-l1-0:0:0:1:2:3",
+            "refs": 1,
+            "bytes": 1260
+          }
+        ]
+      },
+      "screenshotLod": "l1"
+    },
+    {
+      "tier": 1,
+      "id": "npc.n01_linh",
+      "palette": [
+        [
+          0.010960094006488246,
+          0.1946178304415758,
+          0.21586050011389926
+        ],
+        [
+          0.6104955708078648,
+          0.4793201831008268,
+          0.2874408377269175
+        ],
+        [
+          0.846873231509858,
+          0.799102738014409,
+          0.7011018919329731
+        ],
+        [
+          0.7230551289219693,
+          0.43415363617474895,
+          0.27467731206038465
+        ],
+        [
+          0.06847816984440017,
+          0.03189603307301153,
+          0.019382360956935723
+        ],
+        [
+          0.1559264637078274,
+          0.07618538148130785,
+          0.03688945040110004
+        ],
+        [
+          0.4793201831008268,
+          0.019382360956935723,
+          0.010329823029626936
+        ],
+        [
+          0.846873231509858,
+          0.799102738014409,
+          0.7011018919329731
+        ],
+        [
+          0.846873231509858,
+          0.799102738014409,
+          0.7011018919329731
+        ],
+        [
+          0.1559264637078274,
+          0.07618538148130785,
+          0.03688945040110004
+        ],
+        [
+          0.3662525955988395,
+          0.1119324278369056,
+          0.09758734714186246
+        ],
+        [
+          0.046665086336880095,
+          0.02315336617811041,
+          0.011612245179743885
+        ],
+        [
+          0.14702726649759498,
+          0.39675523072562685,
+          0.41254261348390375
+        ],
+        [
+          0.027320891639074894,
+          0.0295568344378088,
+          0.033104766570885055
+        ],
+        [
+          0.1119324278369056,
+          0.12477181756095049,
+          0.13286832155381798
+        ],
+        [
+          0.846873231509858,
+          0.799102738014409,
+          0.7011018919329731
+        ]
+      ],
+      "transitions": [
+        {
+          "distance": 12,
+          "lod": "l1",
+          "visiblePixels": 3392
+        },
+        {
+          "distance": 2,
+          "lod": "hero",
+          "visiblePixels": 3888,
+          "gripErrorM": 1.0082888561982242e-14
+        },
+        {
+          "distance": 70,
+          "lod": "proxy",
+          "visiblePixels": 3888
+        },
+        {
+          "distance": 20,
+          "lod": "l1",
+          "visiblePixels": 3392
+        }
+      ],
+      "wristErrors": [
+        2.796241936271794e-13,
+        2.8509600450218674e-13
+      ],
+      "initialPixels": 3392,
+      "finalPixels": 3392,
+      "assets": {
+        "disposed": false,
+        "tier": 1,
+        "residentBytes": 3228,
+        "heroBytes": 8,
+        "peakResidentBytes": 5020,
+        "geometryBytes": 1544,
+        "pendingBytes": 0,
+        "pendingFileBytes": 0,
+        "peakPendingFileBytes": 10792,
+        "auxiliaryTextureBytes": 3200,
+        "rawPayloadBytes": 24656,
+        "transferPayloadBytes": 24656,
+        "transferPayloadEstimated": true,
+        "firstPayload": {
+          "bytes": 5568,
+          "files": [
+            "fixture/envelope.glb"
+          ],
+          "lod": "l1",
+          "tier": 1
+        },
+        "cache": [
+          {
+            "key": "Symbol(npc5-bone-1)",
+            "refs": 1,
+            "bytes": 2304,
+            "pending": false,
+            "hero": false,
+            "kind": "bone-rgba32f"
+          },
+          {
+            "key": "t:garment",
+            "refs": 0,
+            "bytes": 4,
+            "pending": false,
+            "hero": true,
+            "kind": "texture"
+          },
+          {
+            "key": "t:luma",
+            "refs": 0,
+            "bytes": 4,
+            "pending": false,
+            "hero": true,
+            "kind": "texture"
+          },
+          {
+            "key": "t:C",
+            "refs": 1,
+            "bytes": 20,
+            "pending": false,
+            "hero": false,
+            "kind": "texture"
+          },
+          {
+            "key": "g:4ef5bc608b88caf486183d3b6a179db9e430c5f11c0e43e24682d05e996cae46",
+            "refs": 1,
+            "bytes": 0,
+            "pending": false,
+            "hero": false,
+            "kind": "geometry"
+          },
+          {
+            "key": "aux:morph:F|l1|lite|lite-l1-0:0:0:1:2:3:0",
+            "refs": 1,
+            "bytes": 896,
+            "pending": false,
+            "hero": false,
+            "kind": "morph-rgba32f-array"
+          }
+        ],
+        "merged": [
+          {
+            "key": "F|l1|lite|lite-l1-0:0:0:1:2:3",
+            "refs": 1,
+            "bytes": 1260
+          }
+        ]
+      },
+      "screenshotLod": "hero"
+    },
+    {
+      "tier": 2,
+      "id": "npc.n01_linh",
+      "palette": [
+        [
+          0.010960094006488246,
+          0.1946178304415758,
+          0.21586050011389926
+        ],
+        [
+          0.6104955708078648,
+          0.4793201831008268,
+          0.2874408377269175
+        ],
+        [
+          0.846873231509858,
+          0.799102738014409,
+          0.7011018919329731
+        ],
+        [
+          0.7230551289219693,
+          0.43415363617474895,
+          0.27467731206038465
+        ],
+        [
+          0.06847816984440017,
+          0.03189603307301153,
+          0.019382360956935723
+        ],
+        [
+          0.1559264637078274,
+          0.07618538148130785,
+          0.03688945040110004
+        ],
+        [
+          0.4793201831008268,
+          0.019382360956935723,
+          0.010329823029626936
+        ],
+        [
+          0.846873231509858,
+          0.799102738014409,
+          0.7011018919329731
+        ],
+        [
+          0.846873231509858,
+          0.799102738014409,
+          0.7011018919329731
+        ],
+        [
+          0.1559264637078274,
+          0.07618538148130785,
+          0.03688945040110004
+        ],
+        [
+          0.3662525955988395,
+          0.1119324278369056,
+          0.09758734714186246
+        ],
+        [
+          0.046665086336880095,
+          0.02315336617811041,
+          0.011612245179743885
+        ],
+        [
+          0.14702726649759498,
+          0.39675523072562685,
+          0.41254261348390375
+        ],
+        [
+          0.027320891639074894,
+          0.0295568344378088,
+          0.033104766570885055
+        ],
+        [
+          0.1119324278369056,
+          0.12477181756095049,
+          0.13286832155381798
+        ],
+        [
+          0.846873231509858,
+          0.799102738014409,
+          0.7011018919329731
+        ]
+      ],
+      "transitions": [
+        {
+          "distance": 12,
+          "lod": "l0",
+          "visiblePixels": 3888
+        },
+        {
+          "distance": 2,
+          "lod": "hero",
+          "visiblePixels": 3888,
+          "gripErrorM": 1.0082888561982242e-14
+        },
+        {
+          "distance": 70,
+          "lod": "proxy",
+          "visiblePixels": 3888
+        },
+        {
+          "distance": 40,
+          "lod": "l1",
+          "visiblePixels": 3392
+        }
+      ],
+      "wristErrors": [
+        2.796241936271794e-13,
+        2.8509600450218674e-13
+      ],
+      "initialPixels": 3392,
+      "finalPixels": 3392,
+      "assets": {
+        "disposed": false,
+        "tier": 2,
+        "residentBytes": 3228,
+        "heroBytes": 8,
+        "peakResidentBytes": 5916,
+        "geometryBytes": 1544,
+        "pendingBytes": 0,
+        "pendingFileBytes": 0,
+        "peakPendingFileBytes": 10792,
+        "auxiliaryTextureBytes": 3200,
+        "rawPayloadBytes": 24656,
+        "transferPayloadBytes": 24656,
+        "transferPayloadEstimated": true,
+        "firstPayload": {
+          "bytes": 5568,
+          "files": [
+            "fixture/envelope.glb"
+          ],
+          "lod": "l1",
+          "tier": 2
+        },
+        "cache": [
+          {
+            "key": "Symbol(npc5-bone-1)",
+            "refs": 1,
+            "bytes": 2304,
+            "pending": false,
+            "hero": false,
+            "kind": "bone-rgba32f"
+          },
+          {
+            "key": "t:garment",
+            "refs": 0,
+            "bytes": 4,
+            "pending": false,
+            "hero": true,
+            "kind": "texture"
+          },
+          {
+            "key": "t:luma",
+            "refs": 0,
+            "bytes": 4,
+            "pending": false,
+            "hero": true,
+            "kind": "texture"
+          },
+          {
+            "key": "t:C",
+            "refs": 1,
+            "bytes": 20,
+            "pending": false,
+            "hero": false,
+            "kind": "texture"
+          },
+          {
+            "key": "g:4ef5bc608b88caf486183d3b6a179db9e430c5f11c0e43e24682d05e996cae46",
+            "refs": 1,
+            "bytes": 0,
+            "pending": false,
+            "hero": false,
+            "kind": "geometry"
+          },
+          {
+            "key": "aux:morph:F|l1|full|full-l1-0:0:0:1:2:3:0",
+            "refs": 1,
+            "bytes": 896,
+            "pending": false,
+            "hero": false,
+            "kind": "morph-rgba32f-array"
+          }
+        ],
+        "merged": [
+          {
+            "key": "F|l1|full|full-l1-0:0:0:1:2:3",
+            "refs": 1,
+            "bytes": 1260
+          }
+        ]
+      },
+      "screenshotLod": "hero"
+    },
+    {
+      "tier": 3,
+      "id": "npc.n01_linh",
+      "palette": [
+        [
+          0.010960094006488246,
+          0.1946178304415758,
+          0.21586050011389926
+        ],
+        [
+          0.6104955708078648,
+          0.4793201831008268,
+          0.2874408377269175
+        ],
+        [
+          0.846873231509858,
+          0.799102738014409,
+          0.7011018919329731
+        ],
+        [
+          0.7230551289219693,
+          0.43415363617474895,
+          0.27467731206038465
+        ],
+        [
+          0.06847816984440017,
+          0.03189603307301153,
+          0.019382360956935723
+        ],
+        [
+          0.1559264637078274,
+          0.07618538148130785,
+          0.03688945040110004
+        ],
+        [
+          0.4793201831008268,
+          0.019382360956935723,
+          0.010329823029626936
+        ],
+        [
+          0.846873231509858,
+          0.799102738014409,
+          0.7011018919329731
+        ],
+        [
+          0.846873231509858,
+          0.799102738014409,
+          0.7011018919329731
+        ],
+        [
+          0.1559264637078274,
+          0.07618538148130785,
+          0.03688945040110004
+        ],
+        [
+          0.3662525955988395,
+          0.1119324278369056,
+          0.09758734714186246
+        ],
+        [
+          0.046665086336880095,
+          0.02315336617811041,
+          0.011612245179743885
+        ],
+        [
+          0.14702726649759498,
+          0.39675523072562685,
+          0.41254261348390375
+        ],
+        [
+          0.027320891639074894,
+          0.0295568344378088,
+          0.033104766570885055
+        ],
+        [
+          0.1119324278369056,
+          0.12477181756095049,
+          0.13286832155381798
+        ],
+        [
+          0.846873231509858,
+          0.799102738014409,
+          0.7011018919329731
+        ]
+      ],
+      "transitions": [
+        {
+          "distance": 12,
+          "lod": "l0",
+          "visiblePixels": 3888
+        },
+        {
+          "distance": 2,
+          "lod": "hero",
+          "visiblePixels": 3888,
+          "gripErrorM": 1.0082888561982242e-14
+        },
+        {
+          "distance": 70,
+          "lod": "proxy",
+          "visiblePixels": 3888
+        },
+        {
+          "distance": 40,
+          "lod": "l1",
+          "visiblePixels": 3392
+        }
+      ],
+      "wristErrors": [
+        2.796241936271794e-13,
+        2.8509600450218674e-13
+      ],
+      "initialPixels": 3392,
+      "finalPixels": 3392,
+      "assets": {
+        "disposed": false,
+        "tier": 3,
+        "residentBytes": 3228,
+        "heroBytes": 8,
+        "peakResidentBytes": 5916,
+        "geometryBytes": 1544,
+        "pendingBytes": 0,
+        "pendingFileBytes": 0,
+        "peakPendingFileBytes": 10792,
+        "auxiliaryTextureBytes": 3200,
+        "rawPayloadBytes": 24656,
+        "transferPayloadBytes": 24656,
+        "transferPayloadEstimated": true,
+        "firstPayload": {
+          "bytes": 5568,
+          "files": [
+            "fixture/envelope.glb"
+          ],
+          "lod": "l1",
+          "tier": 3
+        },
+        "cache": [
+          {
+            "key": "Symbol(npc5-bone-1)",
+            "refs": 1,
+            "bytes": 2304,
+            "pending": false,
+            "hero": false,
+            "kind": "bone-rgba32f"
+          },
+          {
+            "key": "t:garment",
+            "refs": 0,
+            "bytes": 4,
+            "pending": false,
+            "hero": true,
+            "kind": "texture"
+          },
+          {
+            "key": "t:luma",
+            "refs": 0,
+            "bytes": 4,
+            "pending": false,
+            "hero": true,
+            "kind": "texture"
+          },
+          {
+            "key": "t:C",
+            "refs": 1,
+            "bytes": 20,
+            "pending": false,
+            "hero": false,
+            "kind": "texture"
+          },
+          {
+            "key": "g:4ef5bc608b88caf486183d3b6a179db9e430c5f11c0e43e24682d05e996cae46",
+            "refs": 1,
+            "bytes": 0,
+            "pending": false,
+            "hero": false,
+            "kind": "geometry"
+          },
+          {
+            "key": "aux:morph:F|l1|full|full-l1-0:0:0:1:2:3:0",
+            "refs": 1,
+            "bytes": 896,
+            "pending": false,
+            "hero": false,
+            "kind": "morph-rgba32f-array"
+          }
+        ],
+        "merged": [
+          {
+            "key": "F|l1|full|full-l1-0:0:0:1:2:3",
+            "refs": 1,
+            "bytes": 1260
+          }
+        ]
+      },
+      "screenshotLod": "hero"
+    }
+  ],
+  "shader": [
+    {
+      "tier": 0,
+      "format": "PartTint",
+      "material": "MeshLambertMaterial",
+      "day": [
+        0,
+        0,
+        0
+      ],
+      "night": [
+        0,
+        0,
+        0
+      ],
+      "dark": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "tier": 0,
+      "format": "GarmentTint",
+      "material": "MeshLambertMaterial",
+      "day": [
+        0,
+        0,
+        0
+      ],
+      "night": [
+        0,
+        0,
+        0
+      ],
+      "dark": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "tier": 1,
+      "format": "PartTint",
+      "material": "MeshLambertMaterial",
+      "day": [
+        0,
+        0,
+        0
+      ],
+      "night": [
+        0,
+        0,
+        0
+      ],
+      "dark": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "tier": 1,
+      "format": "GarmentTint",
+      "material": "MeshLambertMaterial",
+      "day": [
+        0,
+        0,
+        0
+      ],
+      "night": [
+        0,
+        0,
+        0
+      ],
+      "dark": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "tier": 2,
+      "format": "PartTint",
+      "material": "MeshStandardMaterial",
+      "day": [
+        0,
+        0,
+        0
+      ],
+      "night": [
+        51,
+        102,
+        153
+      ],
+      "dark": [
+        51,
+        102,
+        153
+      ]
+    },
+    {
+      "tier": 2,
+      "format": "GarmentTint",
+      "material": "MeshStandardMaterial",
+      "day": [
+        0,
+        0,
+        0
+      ],
+      "night": [
+        51,
+        102,
+        153
+      ],
+      "dark": [
+        51,
+        102,
+        153
+      ]
+    },
+    {
+      "tier": 3,
+      "format": "PartTint",
+      "material": "MeshPhysicalMaterial",
+      "day": [
+        0,
+        0,
+        0
+      ],
+      "night": [
+        51,
+        102,
+        153
+      ],
+      "dark": [
+        51,
+        102,
+        153
+      ]
+    },
+    {
+      "tier": 3,
+      "format": "GarmentTint",
+      "material": "MeshPhysicalMaterial",
+      "day": [
+        0,
+        0,
+        0
+      ],
+      "night": [
+        51,
+        102,
+        153
+      ],
+      "dark": [
+        51,
+        102,
+        153
+      ]
+    }
+  ],
+  "board": {
+    "apiVersion": 1,
+    "storeVersion": 1,
+    "moduleExports": [
+      "apiVersion",
+      "available",
+      "createGame"
+    ],
+    "requiredExports": [
+      "validateAdapter",
+      "createBoardHost",
+      "createBoardInput",
+      "initialGameChoice"
+    ],
+    "hostMethods": [
+      "setPieces",
+      "animateMove",
+      "result",
+      "pickPromotion",
+      "status",
+      "announce",
+      "thinking",
+      "error",
+      "record",
+      "now"
+    ],
+    "fixtureValidated": true
+  },
+  "tabs": [
+    "Đời sống phố",
+    "Câu cá & diều",
+    "Bàn cờ"
+  ],
+  "selectedTabs": [
+    "Đời sống phố",
+    "Câu cá & diều",
+    "Bàn cờ"
+  ],
+  "fetches": [
+    {
+      "url": "http://127.0.0.1:45879/fixture/envelope.glb?smokeFetch=0",
+      "aborted": true,
+      "status": 200,
+      "bodyUsed": true,
+      "bodyLocked": false
+    },
+    {
+      "url": "http://127.0.0.1:45879/fixture/head.glb?smokeFetch=1",
+      "aborted": true,
+      "status": 200,
+      "bodyUsed": true,
+      "bodyLocked": false
+    },
+    {
+      "url": "http://127.0.0.1:45879/fixture/head.glb?smokeFetch=2",
+      "aborted": true,
+      "status": 200,
+      "bodyUsed": true,
+      "bodyLocked": false
+    },
+    {
+      "url": "http://127.0.0.1:45879/fixture/envelope.glb?smokeFetch=3",
+      "aborted": true,
+      "status": 200,
+      "bodyUsed": true,
+      "bodyLocked": false
+    },
+    {
+      "url": "http://127.0.0.1:45879/fixture/head.glb?smokeFetch=4",
+      "aborted": true,
+      "status": 200,
+      "bodyUsed": true,
+      "bodyLocked": false
+    },
+    {
+      "url": "http://127.0.0.1:45879/fixture/envelope.glb?smokeFetch=5",
+      "aborted": true,
+      "status": 200,
+      "bodyUsed": true,
+      "bodyLocked": false
+    },
+    {
+      "url": "http://127.0.0.1:45879/fixture/garment.png?smokeFetch=6",
+      "aborted": true,
+      "status": 200,
+      "bodyUsed": true,
+      "bodyLocked": false
+    },
+    {
+      "url": "http://127.0.0.1:45879/fixture/luma.png?smokeFetch=7",
+      "aborted": true,
+      "status": 200,
+      "bodyUsed": true,
+      "bodyLocked": false
+    },
+    {
+      "url": "http://127.0.0.1:45879/fixture/head.glb?smokeFetch=8",
+      "aborted": true,
+      "status": 200,
+      "bodyUsed": true,
+      "bodyLocked": false
+    },
+    {
+      "url": "http://127.0.0.1:45879/fixture/grip.glb?smokeFetch=9",
+      "aborted": true,
+      "status": 200,
+      "bodyUsed": true,
+      "bodyLocked": false
+    },
+    {
+      "url": "http://127.0.0.1:45879/fixture/envelope.glb?smokeFetch=10",
+      "aborted": true,
+      "status": 200,
+      "bodyUsed": true,
+      "bodyLocked": false
+    },
+    {
+      "url": "http://127.0.0.1:45879/fixture/head.glb?smokeFetch=11",
+      "aborted": true,
+      "status": 200,
+      "bodyUsed": true,
+      "bodyLocked": false
+    },
+    {
+      "url": "http://127.0.0.1:45879/fixture/envelope.glb?smokeFetch=12",
+      "aborted": true,
+      "status": 200,
+      "bodyUsed": true,
+      "bodyLocked": false
+    },
+    {
+      "url": "http://127.0.0.1:45879/fixture/head.glb?smokeFetch=13",
+      "aborted": true,
+      "status": 200,
+      "bodyUsed": true,
+      "bodyLocked": false
+    },
+    {
+      "url": "http://127.0.0.1:45879/fixture/grip.glb?smokeFetch=14",
+      "aborted": true,
+      "status": 200,
+      "bodyUsed": true,
+      "bodyLocked": false
+    },
+    {
+      "url": "http://127.0.0.1:45879/fixture/envelope.glb?smokeFetch=15",
+      "aborted": true,
+      "status": 200,
+      "bodyUsed": true,
+      "bodyLocked": false
+    },
+    {
+      "url": "http://127.0.0.1:45879/fixture/head.glb?smokeFetch=16",
+      "aborted": true,
+      "status": 200,
+      "bodyUsed": true,
+      "bodyLocked": false
+    },
+    {
+      "url": "http://127.0.0.1:45879/fixture/garment.png?smokeFetch=17",
+      "aborted": true,
+      "status": 200,
+      "bodyUsed": true,
+      "bodyLocked": false
+    },
+    {
+      "url": "http://127.0.0.1:45879/fixture/luma.png?smokeFetch=18",
+      "aborted": true,
+      "status": 200,
+      "bodyUsed": true,
+      "bodyLocked": false
+    },
+    {
+      "url": "http://127.0.0.1:45879/fixture/grip.glb?smokeFetch=19",
+      "aborted": true,
+      "status": 200,
+      "bodyUsed": true,
+      "bodyLocked": false
+    },
+    {
+      "url": "http://127.0.0.1:45879/fixture/envelope.glb?smokeFetch=20",
+      "aborted": true,
+      "status": 200,
+      "bodyUsed": true,
+      "bodyLocked": false
+    },
+    {
+      "url": "http://127.0.0.1:45879/fixture/head.glb?smokeFetch=21",
+      "aborted": true,
+      "status": 200,
+      "bodyUsed": true,
+      "bodyLocked": false
+    },
+    {
+      "url": "http://127.0.0.1:45879/fixture/envelope.glb?smokeFetch=22",
+      "aborted": true,
+      "status": 200,
+      "bodyUsed": true,
+      "bodyLocked": false
+    },
+    {
+      "url": "http://127.0.0.1:45879/fixture/head.glb?smokeFetch=23",
+      "aborted": true,
+      "status": 200,
+      "bodyUsed": true,
+      "bodyLocked": false
+    },
+    {
+      "url": "http://127.0.0.1:45879/fixture/grip.glb?smokeFetch=24",
+      "aborted": true,
+      "status": 200,
+      "bodyUsed": true,
+      "bodyLocked": false
+    },
+    {
+      "url": "http://127.0.0.1:45879/fixture/envelope.glb?smokeFetch=25",
+      "aborted": true,
+      "status": 200,
+      "bodyUsed": true,
+      "bodyLocked": false
+    },
+    {
+      "url": "http://127.0.0.1:45879/fixture/head.glb?smokeFetch=26",
+      "aborted": true,
+      "status": 200,
+      "bodyUsed": true,
+      "bodyLocked": false
+    },
+    {
+      "url": "http://127.0.0.1:45879/fixture/garment.png?smokeFetch=27",
+      "aborted": true,
+      "status": 200,
+      "bodyUsed": true,
+      "bodyLocked": false
+    },
+    {
+      "url": "http://127.0.0.1:45879/fixture/luma.png?smokeFetch=28",
+      "aborted": true,
+      "status": 200,
+      "bodyUsed": true,
+      "bodyLocked": false
+    },
+    {
+      "url": "http://127.0.0.1:45879/fixture/grip.glb?smokeFetch=29",
+      "aborted": true,
+      "status": 200,
+      "bodyUsed": true,
+      "bodyLocked": false
+    },
+    {
+      "url": "http://127.0.0.1:45879/fixture/envelope.glb?smokeFetch=30",
+      "aborted": true,
+      "status": 200,
+      "bodyUsed": true,
+      "bodyLocked": false
+    },
+    {
+      "url": "http://127.0.0.1:45879/fixture/head.glb?smokeFetch=31",
+      "aborted": true,
+      "status": 200,
+      "bodyUsed": true,
+      "bodyLocked": false
+    },
+    {
+      "url": "http://127.0.0.1:45879/fixture/envelope.glb?smokeFetch=32",
+      "aborted": true,
+      "status": 200,
+      "bodyUsed": true,
+      "bodyLocked": false
+    },
+    {
+      "url": "http://127.0.0.1:45879/fixture/head.glb?smokeFetch=33",
+      "aborted": true,
+      "status": 200,
+      "bodyUsed": true,
+      "bodyLocked": false
+    },
+    {
+      "url": "http://127.0.0.1:45879/fixture/grip.glb?smokeFetch=34",
+      "aborted": true,
+      "status": 200,
+      "bodyUsed": true,
+      "bodyLocked": false
+    }
+  ],
+  "expectedAborts": [
+    {
+      "url": "http://127.0.0.1:45879/fixture/envelope.glb?smokeFetch=22",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:45879/fixture/grip.glb?smokeFetch=24",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:45879/fixture/envelope.glb?smokeFetch=30",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:45879/fixture/head.glb?smokeFetch=31",
+      "error": "net::ERR_ABORTED"
+    }
+  ],
+  "protectedAfter": {
+    "tests/npc5/nk1l.test.mjs": "a1f56fb27fa450de55cb44cd6650afce134641ac1b13e47b0e9ef3009dab7ab2",
+    "tests/npc5/fixtures/nk1l/recipe.json": "a4d626a3367fb208d6bd71dc7fc8b19f44bada5ea5afda4ad0fbb911c83b97d8",
+    "tests/j13a_contract.test.mjs": "a4f29763b93218ce58dcf444ed76f21c2721796d8a0e6cf2f52bbed23004205e",
+    "tests/j13b_adapter.test.mjs": "12da06b079d65ae6d72bd657d95a3527ac52aa110b5953c41a4445462812d6ba",
+    "tests/fixtures/j13a_standing_adapter.mjs": "aa29ab0399d5faf06bb6f7b3656734d12ec747a79bb9e089cada9a730bd03381",
+    "js/act3d/seat.js": "f621e545622d261d8516b20dae3cc4c6c70d7327abd47e0053ecf187f226144d",
+    "js/act3d/chess-game.js": "b018bde66181990eedff0356454adaacb07d49c15faf72a09e380f7730600878",
+    "js/act3d/board-boot.js": "962df362fc7f0bce8cdb9a339cef8096c8ee6acb6d4e106463569f8c4ece96bb",
+    "js/phone/activities.js": "5d024f7fe7e27bfa67167238fe189311d1885cf865402c3723712a6abe2845ab",
+    "js/life.js": "3dec6dee6686fd6539a654f754925e490ed8e2646d0fcb6f42289c2207e04c02",
+    "js/life2.js": "3b6b1274c30be3259271c88c2e9ffa14e85301705a3c756cd3542cc6c51f0a13",
+    "js/player_hold.js": "85c9b5634548ab664a2ebda456af03f9129371c33371a8728bfa49a32c2e3a64",
+    "js/npc5/renderer.js": "f32aa0fef1f394898bcc9a29972f759af058326c4bb3154b506e10950a541950",
+    "js/npc5/assets.js": "cb196e661f2f6020b3ea74286e2920e6ecc269dd63e17ed164b085351fe2c4b3",
+    "js/npc5/packed_tint.js": "211bcd01ac3f8e7d6965c7bee03c531fc96989ea1ca3034123121fb1e63c3a19",
+    "js/npc5/rig.js": "1f5fa531d609088c4280186677729c926ab6d3e21bf2d271dfa0aa452d557b18",
+    "js/npc5/lod.js": "e08ba006bf4e772c0bb2dbf0474f81de9463a5ac8b604c9d18ecfe7f2bdddc09"
+  }
+}
