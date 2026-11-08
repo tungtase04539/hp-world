@@ -10,6 +10,8 @@ import {poles} from '../js/gfx/street/poles.js';
 import {wires} from '../js/gfx/street/wires.js';
 import {rng} from '../js/gfx/street/seed.js';
 import {world,immutable} from './fixtures/gfx_xb5b3/pavement.mjs';
+import {treeTeaOptions,inputIdentityCases} from './fixtures/gfx_xb5b3/tree_tea.mjs';
+import {TREES} from '../js/mapdata.js';
 const root=new URL('../',import.meta.url),hash=x=>createHash('sha256').update(typeof x==='string'||Buffer.isBuffer(x)?x:JSON.stringify(x)).digest('hex');
 const ready=['kerb','seating'].every(n=>fs.existsSync(new URL(`js/gfx/street/${n}.js`,root)));
 let kerbPass,seatingPass,collectProposals,collectDiagnostics,mergeDiagnostics;
@@ -216,5 +218,96 @@ else {
   const input=world(),before=JSON.stringify(input);immutable(input);const p=plan(run(input));assert.equal(JSON.stringify(input),before);assert.ok(Object.isFrozen(p));
   const walk=x=>{if(typeof x==='number')assert.ok(Number.isFinite(x));else if(x&&typeof x==='object'){assert.ok(!(x instanceof Map));for(const v of Object.values(x))walk(v);}else assert.notEqual(typeof x,'function');};walk(p);
   for(const file of ['kerb','seating','stalls']){const src=fs.readFileSync(new URL(`js/gfx/street/${file}.js`,root),'utf8');assert.doesNotMatch(src,/Math\.random|Date\.now|window\.|document\.|from ['"][^'"]*(?:renderer|traffic|actors|facade|parked|clutter)\.js/);}
+ });
+ test('XB5b3BFU real OSM tree positions become optional sorted frozen anchors without collision inference',()=>{
+  const cases=inputIdentityCases(),expected=[...new Set(TREES.map(([x,z])=>'tree:'+x+':'+z))].sort();
+  const adaptedSL=world({count:0,sides:cases.sl.sides,SL:{sides:cases.sl.sides}});
+  for(const input of [cases.road,cases.sl,adaptedSL]){
+   assert.ok(Array.isArray(input.treeAnchors),'world/SL adapter must expose real tree facts');
+   assert.deepEqual(input.treeAnchors.map(t=>t.id),expected);
+   assert.ok(Object.isFrozen(input.treeAnchors));assert.ok(!Object.hasOwn(input,'trees'),'keep the pre-existing parked input independent');
+   for(const T of input.treeAnchors){assert.equal(T.kind,'tree');assert.ok(Object.isFrozen(T));assert.ok(TREES.some(([x,z])=>x===T.x&&z===T.z));}
+  }
+  const source=[...TREES.slice(0,4),TREES[0],{id:'ambiguous',x:1,z:2},{id:'ambiguous',x:3,z:4},[NaN,0],{x:0,z:0,kind:'pole'}],before=JSON.stringify(source);
+  const prepare=treeAnchors=>world({count:1,treeAnchors,obstHit:()=>{throw Error('cannot enumerate trees from collision queries');}});
+  const a=prepare(source),b=prepare([...source].reverse());
+  assert.equal(JSON.stringify(source),before);assert.ok(!Object.isFrozen(source));assert.equal(hash(a.treeAnchors),hash(b.treeAnchors));
+  assert.equal(a.treeAnchors.length,4);assert.deepEqual(a.treeAnchors.map(t=>[t.x,t.z]).sort(),TREES.slice(0,4).slice().sort());
+  assert.ok(!Object.hasOwn(cases.supplied,'treeAnchors'),'custom sides must not inherit unrelated world coordinates');
+ });
+ test('XB5b3BFU pre-existing input fields and nonempty pass 1/2 bytes match captured base pins',()=>{
+  const baseline=JSON.parse(fs.readFileSync(new URL('tests/fixtures/gfx_xb5b3/input_before_tree.json',root),'utf8'));
+  for(const [name,input] of Object.entries(inputIdentityCases(treeTeaOptions().treeAnchors))){
+   const old=Object.fromEntries(Object.entries(input).filter(([key])=>key!=='treeAnchors')),bytes=JSON.stringify(old),pin=baseline[name];
+   assert.deepEqual(Object.keys(old),pin.keys,name);assert.equal(Buffer.byteLength(bytes),pin.bytes,name);assert.equal(hash(bytes),pin.sha256,name);
+   const s=createDressingState(input);poles.run(s);wires.run(s);
+   assert.equal(s.items.length,pin.pass12Items);assert.equal(s.wires.length,pin.pass12Wires);
+   assert.equal(hash({items:s.items,wires:s.wires,colliders:s.colliders,seq:s.seq}),pin.pass12Sha256,name);
+  }
+  assert.ok(baseline.supplied.pass12Items>0&&baseline.supplied.pass12Wires>0,'identity includes real earlier-pass output');
+ });
+ test('XB5b3BFU positive tea at source trees reserves complete groups and a shared pass-4 umbrella',()=>{
+  const opts=treeTeaOptions(),before=JSON.stringify(opts),input=world(opts),s=run(input),groups=[...groupRows(s).values()].filter(g=>g.some(r=>r.anchorKind==='tree'));
+  assert.equal(groups.length,4,'positive tree-tea fixture must actually place tea');
+  assert.equal(JSON.stringify(opts),before);assert.ok(!Object.hasOwn(s.stats.seating,'treeAnchorsUnavailable'));
+  assert.ok(groups.some(g=>g.some(r=>r.pass===4&&r.kind==='umbrella')));
+  for(const g of groups){
+   const source=input.treeAnchors.find(t=>t.id===g[0].anchorId),table=g.find(r=>r.item==='table_low_blue');
+   assert.ok(source&&table);assert.ok(TREES.some(([x,z])=>x===source.x&&z===source.z));
+   assert.ok(Math.hypot(source.x-table.pose.x,source.z-table.pose.z)<3);
+   assert.ok(g.every(r=>r.anchorId===source.id&&r.anchorKind==='tree'&&r.layout==='tra_da'&&r.groundUse==='tea'&&r.shopType==='tra'&&r.hourCurve==='tea'));
+   assert.equal(g.filter(r=>Number.isInteger(r.partIndex)).length,RULES.quan_sets.tra_da.items.length);
+   assert.equal(g.reduce((n,r)=>n+(r.seatSlots?.length||0),0),RULES.quan_sets.tra_da.people_slots);
+   for(const pass of [4,5])if(g.some(r=>r.pass===pass))assert.ok(g.some(r=>r.pass===pass&&r.body.space==='world'));
+  }
+  const bare=run(world({...opts,facades:[]}));assert.equal(bare.bays.length,0);assert.ok(bare.seats.some(r=>r.anchorKind==='tree'));assert.ok(bare.seats.every(r=>!r.bayId));
+  const p=plan(s);assert.equal(new Set(rows(p).map(r=>r.id)).size,rows(p).length);assert.ok(p.seats.some(r=>r.anchorKind==='tree'));
+ });
+ test('XB5b3BFU blocked tree tea rejects the full floor, canopy and occupied pavement atomically',()=>{
+  const opts=treeTeaOptions(),clear=run(world(opts)),g=[...groupRows(clear).values()].find(g=>g.some(r=>r.anchorKind==='tree'&&r.kind==='umbrella'));
+  assert.ok(g,'blocked fixture needs a positive tree group including its umbrella');
+  const gid=g[0].groupId,body=g[0].body,canopy=g.find(r=>r.kind==='umbrella').canopyBounds;
+  const bodyPoint=[body.max[0]-.1,body.max[2]-.1],canopyPoint=[canopy.min[0]+.05,canopy.max[2]-.05];
+  assert.ok(canopyPoint[0]<body.min[0],'canopy test reaches beyond the body envelope');
+  for(const [point,reason] of [[bodyPoint,'ground-obstacle'],[canopyPoint,'canopy-obstacle']]){
+   const blocked=run(world({...opts,obstHit:(x,z)=>Math.hypot(x-point[0],z-point[1])<.25}));
+   assert.ok(!rows(blocked).some(r=>r.groupId===gid),reason);
+   assert.ok(blocked.stats.dressingRejections.some(r=>r.id===gid&&r.reason===reason),reason);
+  }
+  const occupied=run(world({...opts,sides:opts.sides.map(S=>({...S,occ:Array(S.n).fill(4)}))}));
+  assert.ok(!rows(occupied).some(r=>r.anchorKind==='tree'));assert.ok(occupied.stats.dressingRejections.some(r=>r.id===gid&&r.reason==='canonical-occupancy'));
+ });
+ test('XB5b3BFU tree candidates use class.quan times 0.15 and the independent source tea curve',async()=>{
+  const {quanGroups}=await import('../js/gfx/street/stalls.js');let present=0,absent=0;
+  for(const c of ['p','s','t','r','h','w'])for(const hour of [null,2,7,17,23]){
+   const opts=treeTeaOptions(),input=world({...opts,hour,sides:opts.sides.map(S=>({...S,c}))}),state=createDressingState(input);
+   const expected=[];
+   for(const S of input.sides)for(const T of input.treeAnchors){
+    const along=T.x-S.ax,lateral=T.z-S.az;if(along<0||along>S.L||lateral<S.xs.curb||lateral>S.xs.fac)continue;
+    const id=S.id+'/tree/'+T.id;
+    if(hour!==null&&rng(S.id,id+':tea',5)()<RULES.classes[c.toUpperCase()].quan*.15&&rng(S.id,id+':hour',5)()<RULES.hours.tea[Math.floor(hour)])expected.push(id+'/quan');
+   }
+   const actual=quanGroups(state).filter(g=>g.rows.some(r=>r.anchorKind==='tree')).map(g=>g.id);
+   assert.deepEqual(actual,expected.sort(),`${c} hour=${hour}`);present+=actual.length;absent+=input.treeAnchors.length-actual.length;
+  }
+  assert.ok(present>0&&absent>0,'exercise both sides of the source thresholds');
+ });
+ test('XB5b3BFU missing, empty, unrelated and legacy tree facts remain distinct',()=>{
+  const missing=run(world({count:1,hour:17,poleI:[]}));assert.equal(missing.stats.seating.treeAnchorsUnavailable,true);assert.ok(!missing.seats.some(r=>r.anchorKind==='tree'));
+  const opts=treeTeaOptions(),empty=run(world({...opts,treeAnchors:[]}));assert.ok(!Object.hasOwn(empty.stats.seating,'treeAnchorsUnavailable'));assert.ok(!rows(empty).some(r=>r.anchorKind==='tree'));
+  const outside=run(world({...opts,sides:opts.sides.map(S=>({...S,az:S.az-100}))}));assert.ok(!rows(outside).some(r=>r.anchorKind==='tree'));
+  for(const callback of ['inBuilding','onCarriage','nearPano']){const blocked=run(world({...opts,[callback]:()=>true}));assert.ok(!rows(blocked).some(r=>r.anchorKind==='tree'),callback);}
+ });
+ test('XB5b3BFU tree tea keeps full-plan hash parity across shuffled input and 1/2/4 worker shards',async t=>{
+  const opts=treeTeaOptions(),input=world(opts),s=run(input),expected=hash(plan(s));
+  assert.ok(s.seats.some(r=>r.anchorKind==='tree'));assert.equal(hash(plan(run(input,shuffled))),expected);
+  assert.equal(hash(plan(run(world({...opts,treeAnchors:[...opts.treeAnchors].reverse(),sides:[...opts.sides].reverse(),facades:[...opts.facades].reverse()})))),expected);
+  const cells=shuffled([...new Set(input.bays.map(b=>b.cell))]);assert.ok(cells.length>=4);
+  for(const n of [1,2,4]){
+   const parts=await Promise.all(Array.from({length:n},(_,i)=>worker(cells.filter((_,j)=>j%n===i),opts))),merged=createDressingState(input);
+   for(const row of shuffled([...new Map(parts.flatMap(p=>p.proposals).map(r=>[r.id,r])).values()]))reservePlacement(merged,row);
+   mergeDiagnostics(merged,parts.map(p=>p.diagnostics));
+   assert.equal(hash(plan(merged)),expected,`tree workers=${n}`);t.diagnostic(`tree workers=${n} full-plan-sha256=${expected}`);
+  }
  });
 }
