@@ -83,6 +83,7 @@
 .so16-verdict p{margin:6px 0}.so16-verdict button{min-height:44px;margin:4px}
 .so16-timer{position:absolute;right:0;bottom:8px;min-height:44px;pointer-events:auto}
 [data-theme=night] .so16-art>img{filter:brightness(.86) saturate(.92)}
+[data-theme=night] .so16-art>.so16-d2{color:#2A1B17}
 [data-theme=night] .so16-page-strip{filter:invert(.88) hue-rotate(180deg)}
 @media(min-width:1280px) and (min-height:760px){
  .so16-phone{width:740px!important;height:min(844px,calc(100dvh - 48px))!important}

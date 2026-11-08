@@ -19,9 +19,9 @@
     "dish": 42,
     "fish": 22,
     "kite": 14,
-    "rare": 30,
-    "total": 185,
-    "drawn": 183
+    "rare": 43,
+    "total": 198,
+    "drawn": 196
   },
   "icons": [
     {
@@ -2824,11 +2824,232 @@
       "source": "D5",
       "sourceSrcFile": "assets/icons_d2_gap/dish-mien-ga.svg",
       "sourceFile": "assets/icons/dish-mien-ga.svg"
+    },
+    {
+      "id": "rare-quan-co-sut",
+      "file": "assets/v2/d2-icons.svg#d2-rare-quan-co-sut",
+      "symbol": "d2-rare-quan-co-sut",
+      "group": "rare",
+      "vi": "Quân cờ tướng sứt góc",
+      "meaning": "Chipped xiangqi piece",
+      "usedBy": [
+        "G16",
+        "G7",
+        "G18"
+      ],
+      "tint": "sun",
+      "source": "ICN1",
+      "sourceSrcFile": "rare-quan-co-sut.svg",
+      "sourceFile": "assets/icons/rare-quan-co-sut.svg"
+    },
+    {
+      "id": "rare-phao-luoi-go",
+      "file": "assets/v2/d2-icons.svg#d2-rare-phao-luoi-go",
+      "symbol": "d2-rare-phao-luoi-go",
+      "group": "rare",
+      "vi": "Phao lưới gỗ",
+      "meaning": "Wooden net float",
+      "usedBy": [
+        "G16",
+        "G7",
+        "G18"
+      ],
+      "tint": "sun",
+      "source": "ICN1",
+      "sourceSrcFile": "rare-phao-luoi-go.svg",
+      "sourceFile": "assets/icons/rare-phao-luoi-go.svg"
+    },
+    {
+      "id": "rare-bua-dong-thuyen",
+      "file": "assets/v2/d2-icons.svg#d2-rare-bua-dong-thuyen",
+      "symbol": "d2-rare-bua-dong-thuyen",
+      "group": "rare",
+      "vi": "Búa đóng thuyền cũ",
+      "meaning": "Old boatbuilding hammer",
+      "usedBy": [
+        "G16",
+        "G7",
+        "G18"
+      ],
+      "tint": "sun",
+      "source": "ICN1",
+      "sourceSrcFile": "rare-bua-dong-thuyen.svg",
+      "sourceFile": "assets/icons/rare-bua-dong-thuyen.svg"
+    },
+    {
+      "id": "rare-the-cong-cang-cu",
+      "file": "assets/v2/d2-icons.svg#d2-rare-the-cong-cang-cu",
+      "symbol": "d2-rare-the-cong-cang-cu",
+      "group": "rare",
+      "vi": "Thẻ ra vào cổng cảng cũ",
+      "meaning": "Old port access card",
+      "usedBy": [
+        "G16",
+        "G7",
+        "G18"
+      ],
+      "tint": "sun",
+      "source": "ICN1",
+      "sourceSrcFile": "rare-the-cong-cang-cu.svg",
+      "sourceFile": "assets/icons/rare-the-cong-cang-cu.svg"
+    },
+    {
+      "id": "rare-moc-cau-mo-hinh",
+      "file": "assets/v2/d2-icons.svg#d2-rare-moc-cau-mo-hinh",
+      "symbol": "d2-rare-moc-cau-mo-hinh",
+      "group": "rare",
+      "vi": "Móc cẩu mô hình",
+      "meaning": "Model crane hook",
+      "usedBy": [
+        "G16",
+        "G7",
+        "G18"
+      ],
+      "tint": "sun",
+      "source": "ICN1",
+      "sourceSrcFile": "rare-moc-cau-mo-hinh.svg",
+      "sourceFile": "assets/icons/rare-moc-cau-mo-hinh.svg"
+    },
+    {
+      "id": "rare-kinh-han-cu",
+      "file": "assets/v2/d2-icons.svg#d2-rare-kinh-han-cu",
+      "symbol": "d2-rare-kinh-han-cu",
+      "group": "rare",
+      "vi": "Kính hàn cũ",
+      "meaning": "Old welding goggles",
+      "usedBy": [
+        "G16",
+        "G7",
+        "G18"
+      ],
+      "tint": "sun",
+      "source": "ICN1",
+      "sourceSrcFile": "rare-kinh-han-cu.svg",
+      "sourceFile": "assets/icons/rare-kinh-han-cu.svg"
+    },
+    {
+      "id": "rare-cap-long-com-ca",
+      "file": "assets/v2/d2-icons.svg#d2-rare-cap-long-com-ca",
+      "symbol": "d2-rare-cap-long-com-ca",
+      "group": "rare",
+      "vi": "Cặp lồng cơm ca",
+      "meaning": "Shift meal carrier",
+      "usedBy": [
+        "G16",
+        "G7",
+        "G18"
+      ],
+      "tint": "sun",
+      "source": "ICN1",
+      "sourceSrcFile": "rare-cap-long-com-ca.svg",
+      "sourceFile": "assets/icons/rare-cap-long-com-ca.svg"
+    },
+    {
+      "id": "rare-khung-dieu-tre",
+      "file": "assets/v2/d2-icons.svg#d2-rare-khung-dieu-tre",
+      "symbol": "d2-rare-khung-dieu-tre",
+      "group": "rare",
+      "vi": "Khung diều tre đầu tiên",
+      "meaning": "First split-cane kite frame",
+      "usedBy": [
+        "G16",
+        "G7",
+        "G18"
+      ],
+      "tint": "sun",
+      "source": "ICN1",
+      "sourceSrcFile": "rare-khung-dieu-tre.svg",
+      "sourceFile": "assets/icons/rare-khung-dieu-tre.svg"
+    },
+    {
+      "id": "rare-dui-trong-le",
+      "file": "assets/v2/d2-icons.svg#d2-rare-dui-trong-le",
+      "symbol": "d2-rare-dui-trong-le",
+      "group": "rare",
+      "vi": "Dùi trống ngày lễ",
+      "meaning": "Festival drumstick",
+      "usedBy": [
+        "G16",
+        "G7",
+        "G18"
+      ],
+      "tint": "sun",
+      "source": "ICN1",
+      "sourceSrcFile": "rare-dui-trong-le.svg",
+      "sourceFile": "assets/icons/rare-dui-trong-le.svg"
+    },
+    {
+      "id": "rare-mam-go-ban-xoi",
+      "file": "assets/v2/d2-icons.svg#d2-rare-mam-go-ban-xoi",
+      "symbol": "d2-rare-mam-go-ban-xoi",
+      "group": "rare",
+      "vi": "Mâm gỗ bán xôi",
+      "meaning": "Wooden sticky-rice tray",
+      "usedBy": [
+        "G16",
+        "G7",
+        "G18"
+      ],
+      "tint": "sun",
+      "source": "ICN1",
+      "sourceSrcFile": "rare-mam-go-ban-xoi.svg",
+      "sourceFile": "assets/icons/rare-mam-go-ban-xoi.svg"
+    },
+    {
+      "id": "rare-long-chim-tre",
+      "file": "assets/v2/d2-icons.svg#d2-rare-long-chim-tre",
+      "symbol": "d2-rare-long-chim-tre",
+      "group": "rare",
+      "vi": "Lồng chim tre",
+      "meaning": "Split-cane birdcage",
+      "usedBy": [
+        "G16",
+        "G7",
+        "G18"
+      ],
+      "tint": "sun",
+      "source": "ICN1",
+      "sourceSrcFile": "rare-long-chim-tre.svg",
+      "sourceFile": "assets/icons/rare-long-chim-tre.svg"
+    },
+    {
+      "id": "rare-bien-go-quan-cu",
+      "file": "assets/v2/d2-icons.svg#d2-rare-bien-go-quan-cu",
+      "symbol": "d2-rare-bien-go-quan-cu",
+      "group": "rare",
+      "vi": "Biển gỗ quán cũ",
+      "meaning": "Old wooden shop sign",
+      "usedBy": [
+        "G16",
+        "G7",
+        "G18"
+      ],
+      "tint": "sun",
+      "source": "ICN1",
+      "sourceSrcFile": "rare-bien-go-quan-cu.svg",
+      "sourceFile": "assets/icons/rare-bien-go-quan-cu.svg"
+    },
+    {
+      "id": "rare-ngoi-mai-cu",
+      "file": "assets/v2/d2-icons.svg#d2-rare-ngoi-mai-cu",
+      "symbol": "d2-rare-ngoi-mai-cu",
+      "group": "rare",
+      "vi": "Viên ngói mái cũ",
+      "meaning": "Old roof tile",
+      "usedBy": [
+        "G16",
+        "G7",
+        "G18"
+      ],
+      "tint": "sun",
+      "source": "ICN1",
+      "sourceSrcFile": "rare-ngoi-mai-cu.svg",
+      "sourceFile": "assets/icons/rare-ngoi-mai-cu.svg"
     }
   ],
   "ingestion": {
-    "symbols": 183,
-    "ids": 185,
+    "symbols": 196,
+    "ids": 198,
     "sourceHashes": {
       "D2/icons.json": "fc625ec7fb6c2af8f40436bea996fdcb5a3f5c3b046ec43cb372cfee955a877c",
       "D5/data/d2_icons_add.json": "fdbed89eb5535a1453fa61bb223813717f55c5914a10119d2238c3b49edba437",
@@ -2856,7 +3077,22 @@
       "D5/assets/icons_d2_gap/kite-may-ngang.svg": "f3b0ae2917494885d46182a943a8bee6da4a3b95ac4018b0a2e87e55062f88bb",
       "D5/assets/icons_d2_gap/kite-nep-song.svg": "9823d107a1a88836462630ccbd0e82ddce71a42247bcf2076d2a5381963ab06f",
       "D5/assets/icons_d2_gap/kite-sao-cang.svg": "4e4252cca21c26b2d4686252e257b75589ae5e7096d0ff1b24dd013c229eb284",
-      "D5/assets/icons_d2_gap/kite-thuyen-giay.svg": "b990c12b733d3ff3fc30f51caac6c98b480f50bb079083fa0ed62c0af94d35a1"
+      "D5/assets/icons_d2_gap/kite-thuyen-giay.svg": "b990c12b733d3ff3fc30f51caac6c98b480f50bb079083fa0ed62c0af94d35a1",
+      "ICN1/data/d2_icons_add.json": "be8d43b33558d26079b8a9e6e8408943d39c9020115c7a16d27a9b12c4b77efe",
+      "ICN1/data/so_art.json": "92b56413489c56b38e64fed3aded1ccc5dee9a691513d3db595e527c1d5daf50",
+      "ICN1/rare-quan-co-sut.svg": "0b3d776f47bafd6dc089030676834fda3e7e9fb40610d22efe06bd024767b9cd",
+      "ICN1/rare-phao-luoi-go.svg": "37e9360be016315d847aeb4d24e0a00b28abb183b8ad6d46a7f91d88aaadf760",
+      "ICN1/rare-bua-dong-thuyen.svg": "6a1890885ab46cb839c709ea367330d72acf1afe9874a371146b317a651cc116",
+      "ICN1/rare-the-cong-cang-cu.svg": "b1348579cef25ee34ebc89c4653ac4f1486c226c9de3fd5512606cea7bbb75a7",
+      "ICN1/rare-moc-cau-mo-hinh.svg": "b48fbc320b8c23883399f9905e30be0ee8c5d9d67478694e6ddb9f1f60b919d6",
+      "ICN1/rare-kinh-han-cu.svg": "0c5c9e1b9557fed49e94482db8b8484664b27a0d232d50aac52ba6d460253cc3",
+      "ICN1/rare-cap-long-com-ca.svg": "fce020c37aa57f9baabd970e00f540f831880edacf7efcdd5d6e07d2b3941f01",
+      "ICN1/rare-khung-dieu-tre.svg": "23c94e6bd1a79bbc74a75f50e9b24d324d245b7184eaf2e67848f00f45458ddf",
+      "ICN1/rare-dui-trong-le.svg": "9c38a6c617df1e04407c4ffa6baf4b343f61e1e1f3cc2c7fe837445ecd4bed2f",
+      "ICN1/rare-mam-go-ban-xoi.svg": "0f42bd77a93ce4df37bb76fdfc63502aa349e2fb7fbd12c3c22baab05bb8b385",
+      "ICN1/rare-long-chim-tre.svg": "ce4fe077ca61841045f9a4fc0da272664a9c6f0c3dd0666183f8a853c9518d66",
+      "ICN1/rare-bien-go-quan-cu.svg": "4a9c17edbfacb0c85900d411a70aaea78f9b364b18f1d8ca1092b88a03d74f79",
+      "ICN1/rare-ngoi-mai-cu.svg": "0b64c09b64675f168f4eacba9827c3153a52bf0a2fce5ac5600a69ccc762ffe6"
     }
   }
 }

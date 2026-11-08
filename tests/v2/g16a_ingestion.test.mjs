@@ -6,14 +6,24 @@ function assertExistingImportGraph(all,base=root){
  const tracked=all.filter(p=>p.endsWith('.js')&&!p.startsWith('js/shared/v2/so16/')&&!g16Feature(p)&&p.replace(/^\.\//,'')!=='js/shared/v2/jobs/service/photo_geom.js');
  for(const p of tracked){const src=fs.readFileSync(new URL(p,base),'utf8');assert.doesNotMatch(src,/(?:from\s*|import\s*\()\s*['"][^'"]*(?:so16\/|d2-icons\.svg)/,p);}
 }
-test('G16a generator: all182 exact outputs reproducible from committed source fixture without attachments',async()=>{
+test('G16a generator: all182 exact outputs reproducible with ICN1,196 symbols,198 IDs and0 gaps',async()=>{
  const {generate}=await import('../../tools/v2/gen_so16.mjs');const f=read('tests/v2/fixtures/g16a_sources.json');const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'g16a-source-'));
  const write=(p,b)=>{fs.mkdirSync(path.dirname(path.join(tmp,p)),{recursive:true});fs.writeFileSync(path.join(tmp,p),b);};
  try{
   for(const [p,s]of Object.entries(f.rawJson)){assert.equal(sha(s),f.inputs[p]);write(p,s);}
   for(const p of Object.keys(f.svgs))write('D6/'+p,fs.readFileSync(new URL(p.replace('assets/','assets/v2/d6/'),root)));
-  for(const [p,s]of Object.entries(f.d5Vectors))write(p,s);write('D2/assets/d2-icons.svg',f.d2Sprite);
+  for(const [p,s]of Object.entries({...f.d5Vectors,...f.icn1Vectors})){assert.equal(sha(s),f.inputs[p],p);write(p,s);}write('D2/assets/d2-icons.svg',f.d2Sprite);
   const a=generate(tmp),b=generate(tmp);assert.equal(a.size,182);assert.deepEqual([...a.keys()],[...b.keys()]);for(const [p,bytes]of a){assert.ok(bytes.equals(b.get(p)),p);assert.ok(bytes.equals(fs.readFileSync(new URL(p,root))),p);}
+  const sprite=a.get('assets/v2/d2-icons.svg').toString(),manifest=JSON.parse(a.get('assets/v2/d2-icons.json')),art=JSON.parse(a.get('content/v2/so16/art.json'));
+  assert.equal([...sprite.matchAll(/<symbol\b/g)].length,196);assert.equal(manifest.icons.length,198);assert.deepEqual(art.iconGaps,[]);
+  assert.equal(Object.keys(f.icn1Vectors).length,13);assert.equal(f.icn1Art.rows.length,13);assert.deepEqual(f.icn1Art.iconGaps,[]);
+  for(const row of f.icn1Art.rows){assert.equal(row.art.iconMatch,'exact');assert.equal(Object.hasOwn(row,'fallbackIcon'),false);assert.ok(f.icn1Manifest.icons.some(icon=>icon.id===row.art.icon));}
+  for(const [p,s]of Object.entries(f.rawJson).filter(([p])=>p.startsWith('ICN1/')))assert.equal(manifest.ingestion.sourceHashes[p],sha(s),p);
+  for(const [p,s]of Object.entries(f.icn1Vectors))assert.equal(manifest.ingestion.sourceHashes[p],sha(s),p);
+  // A stale or incomplete ICN1 source must fail before the CLI can overwrite outputs.
+  const rareVector=Object.keys(f.icn1Vectors)[0];write(rareVector,'<svg><text>bad</text></svg>');assert.throws(()=>generate(tmp),/Design unsafe SVG/);write(rareVector,f.icn1Vectors[rareVector]);
+  const rareArt='ICN1/data/so_art.json';write(rareArt,JSON.stringify({...f.icn1Art,rows:f.icn1Art.rows.slice(1)}));assert.throws(()=>generate(tmp),/ICN1/);write(rareArt,f.rawJson[rareArt]);
+  fs.unlinkSync(path.join(tmp,rareVector));assert.throws(()=>generate(tmp),/ENOENT/);write(rareVector,f.icn1Vectors[rareVector]);
   const bad='D5/assets/icons_d2_gap/dish-mien-ga.svg';write(bad,'<svg><text>bad</text></svg>');assert.throws(()=>generate(tmp),/Design unsafe SVG/);
  }finally{fs.rmSync(tmp,{recursive:true,force:true});}
 });
