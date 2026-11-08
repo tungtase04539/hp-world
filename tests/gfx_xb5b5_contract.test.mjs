@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {createHash} from 'node:crypto';
 import {Worker,isMainThread,parentPort,workerData} from 'node:worker_threads';
-import {Matrix4,MeshBasicMaterial,Vector3,CompressedTexture,Group} from 'three';
+import {Matrix4,MeshBasicMaterial,Vector3,CompressedTexture,Group,BufferGeometry,InstancedMesh} from 'three';
 import {createDressingState,finishDressingPlan} from '../js/gfx/street/context.js';
 import {trimDressing} from '../js/gfx/street/layout.js';
 import {rng} from '../js/gfx/street/seed.js';
@@ -259,6 +259,57 @@ if(!isMainThread){
  test('pool splits are exact and budget overflow fails before any live publication',async()=>{
   const d=libraryDouble({split:true}),f=buildStreetDecals(visualPlan(4,{second:true}),options(d));await f.ready;assert.equal(f.frameStats().calls,2);assert.equal(f.frameStats().poolSplits,1);assert.equal(f.frameStats().cells[0].pools.length,2);f.dispose();
   const e=libraryDouble({split:true}),limited=buildStreetDecals(visualPlan(4,{second:true}),{...options(e),maxCalls:1});await assert.rejects(limited.ready,/budget|call/i);assert.equal(limited.meshes.length,0);assert.equal(e.leases.size,0);limited.dispose();
+ });
+ test('decal updates preserve allocations and instance bytes for stable cells in each context epoch',async t=>{
+  // The supplied clutter.js is a planner. Exercise the existing visual ABI
+  // here without claiming coverage of a nonexistent clutter-render factory.
+  const source=finishStreetDecalPlan(run({cells:[0,1,2,3,4,5,6,7],count:48}));
+  const sourceHash=sha(source),plan={...source,decals:source.decals.map(d=>({...d,materialRow:'XD5/dec_ground_oil1'}))};
+  const injected=libraryDouble(),visual=buildStreetDecals(plan,options(injected));
+  const camera={position:new Vector3(30,3,25)},sentinels=[];
+  const geometryDispose=t.mock.method(BufferGeometry.prototype,'dispose');
+  const meshDispose=t.mock.method(InstancedMesh.prototype,'dispose');
+  const bytes=a=>Buffer.from(new Uint8Array(a.array.buffer,a.array.byteOffset,a.array.byteLength));
+  const snapshot=()=>visual.meshes.map(m=>({name:m.name,count:m.count,visible:m.visible,
+   matrix:bytes(m.instanceMatrix),matrixVersion:m.instanceMatrix.version,index:bytes(m.geometry.index),
+   attributes:Object.fromEntries(Object.entries(m.geometry.attributes).map(([name,a])=>[name,{bytes:bytes(a),version:a.version}]))}));
+  try{
+   await visual.ready;
+   assert.equal(visual.meshes.length,8);assert.equal(visual.frameStats().rendered,117);
+   for(let epoch=0;epoch<2;epoch++){
+    if(epoch){
+     const previous=visual.meshes[0];
+     injected.canvas.dispatchEvent(new Event('webglcontextlost',{cancelable:true}));
+     assert.equal(visual.meshes.length,0);
+     injected.canvas.dispatchEvent(new Event('webglcontextrestored'));await visual.ready;
+     assert.notEqual(visual.meshes[0],previous);
+    }
+    for(const move of [false,true]){
+     camera.position.set(30,3,25);visual.update(camera);
+     const meshes=visual.meshes.slice(),geometries=meshes.map(m=>m.geometry),before=snapshot();
+     const stats=JSON.stringify(visual.frameStats()),refs={...injected.refs};
+     const disposed=[geometryDispose.mock.callCount(),meshDispose.mock.callCount()];
+     // Three r186's monotonically assigned IDs also catch temporary resources
+     // that never reach visual.meshes. Sentinels are outside the update loop.
+     const objectId=new Group().id,firstGeometry=new BufferGeometry();sentinels.push(firstGeometry);
+     for(let i=0;i<200;i++){
+      if(move)camera.position.x=30+(i%20)*.01;
+      visual.update(camera);
+     }
+     const lastObjectId=new Group().id,lastGeometry=new BufferGeometry();sentinels.push(lastGeometry);
+     assert.equal(lastObjectId,objectId+1,'no new mesh/Object3D during 200 updates');
+     assert.equal(lastGeometry.id,firstGeometry.id+1,'no new geometry during 200 updates');
+     assert.deepEqual([geometryDispose.mock.callCount(),meshDispose.mock.callCount()],disposed);
+     assert.deepEqual(injected.refs,refs,'no batch preparation or lease churn');
+     assert.equal(visual.meshes.length,meshes.length);
+     for(let i=0;i<meshes.length;i++){assert.equal(visual.meshes[i],meshes[i]);assert.equal(visual.meshes[i].geometry,geometries[i]);}
+     assert.deepEqual(snapshot(),before,'ordering, counts, visibility and all instance/geometry bytes');
+     assert.equal(JSON.stringify(visual.frameStats()),stats,'frameStats bytes');
+    }
+   }
+   assert.equal(sha(source),sourceHash,'source descriptors are unchanged');
+  }finally{visual.dispose();for(const geometry of sentinels)geometry.dispose();}
+  assert.equal(injected.leases.size,0);assert.equal(injected.refs.acquire,injected.refs.release);
  });
  test('context loss/restore and disposal during async acquire cannot publish stale meshes',async()=>{
   const d=libraryDouble(),f=buildStreetDecals(visualPlan(2),options(d));await f.ready;const original=f.meshes[0],parent=new Group();parent.add(original);let disposed=0;original.geometry.addEventListener('dispose',()=>disposed++);
