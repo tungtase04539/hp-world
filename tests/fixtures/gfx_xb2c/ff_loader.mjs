@@ -11,6 +11,7 @@ export async function load(url, context, next) {
     '\nexport const testBatchLibrary = kind => typeof kitBatchLibrary === "function" ? kitBatchLibrary(kind) : session.library;' +
     '\nexport const testSignPlacement = (a,r) => typeof signPlacement === "function" ? signPlacement(a,r) : null;' +
     '\nexport const testInstallSigns = () => { if (typeof installSignAlignment === "function") installSignAlignment(); };' +
+    '\nexport { fault as testFault, off as testOff };' +
     '\nexport const testReplacement = (index, enabled) => { if (typeof setReplacement === "function") setReplacement(index, enabled); };' +
     '\nexport const testFinishWarm = async () => { if (typeof finishWarmup === "function") return finishWarmup(); await warmKitVariants(); };' +
     '\nexport function testSession(value) { session = value; }\n' };

@@ -4,6 +4,14 @@ Date: 2026-11-08. Baseline is the supplied one-commit noibo snapshot containing 
 
 This follow-up keeps `prepareKits(ctx)`, the existing `kitsState()` keys, Activities and chess Board API v1. Worker diagnostics are additive. `js/mapdata.js`, assets, `ASSETS_SHA`, package files, D3-K gains/radii/budgets and the packet ABI `xb2ch-1` are unchanged. `protected-files.json` records the content checks. No packages were installed and nothing was pushed.
 
+## XB2cHFUFU execution (2026-11-08)
+
+P1–P4 pass by file contents (`preconditions.json`). This box has lite assets, Chromium and playwright-core; server dependencies are supplied, root node_modules is absent. Prior evidence directories and the r2/r3 captures are absent from this container, so three complete base-only matrices r4/r5/r6 and two branch matrices will be captured serially. New raw evidence is written incrementally to `/work/evidence/xb2chfufu/`. No browser/test overlaps will be counted as clean repeats.
+
+Small hardening is implemented: the T1 sign hook saves/restores the original shader hooks and invalidates the material on fault/OFF, with an isolated glow uniform. T3 and OFF do not install the gain. Cache diagnostics record runtime-clock open/index/get/touch/put/remove events. The health lane now selects a character, enters solo, streams an initially unloaded LOD0 cell different from the Start cell plus six real world renders, and reloads at the same origin/context. Missing Chromium/playwright produces an explicit ENV skip. These changes are awaiting their serial verification slot. Selector planning (no tests launched) selects 165/1194 files, with no full-suite fallback. All OFF matrices retain the same probe/inspector/golden source hashes; the additional ON/cache diagnostics will be applied only after identity capture.
+
+The following historical results remain labelled until remeasurement; this follow-up will replace each unfinished result and the final status.
+
 ## Changes and measurements
 
 T1's streamed legacy sign atlas now applies a **1.2 face-emission multiplier** only while the kit runtime is active. It preserves the atlas text, board colour, alpha/night mask and the live night uniform; daylight remains unaffected because that uniform is zero. D3-K gains stay 0.9 sign / 0.7 front-lit / 0.55, 0.8, 1.1 interior / 0.15 security; the global lighting and all other profiles retain their gains. The material hook stays in `runtime.js`; no packet/geometry ABI change is needed. A regression test fails on the baseline (.35 rather than .42) and passes on the candidate, including unchanged T3/mask/texture checks.
@@ -31,6 +39,25 @@ The old standalone capture creates a new origin and browser context on each invo
 Both loads have zero cache errors and no page/console/HTTP/request errors. This isolated test is separate from full-world rendering. The native-clock full-game reload also passes at the title/Start readiness barrier in both profiles (`world-cache/health.json`): first load 0 hits / 2 misses, second load 1 hit / 1 miss, zero cache errors, worker timeouts or fallbacks. This is a readiness snapshot, not a completed street traversal. Native event-loop gap diagnostics reach 18.783 s at T1 and 31.489 s at T3 on the software renderer; these explain why timed callbacks can lose their budget during rendering and are not GPU performance measurements. A later fixed-camera T1 traversal still records a 1500 ms cache timeout; that limitation is retained explicitly.
 
 The source-level cause of the three GL upload warning types is NPC warm-source ownership: a cancelled/failed core warm-up calls `disposeTemplate`, which closes its ImageBitmaps, but the resolved `warmSources` promise kept those released sources. The later kit warm-up called `warmupVariants` again. Closed images have zero dimensions and detached data, producing `texStorage2D` 1281, `texSubImage2D` 1281 and `generateMipmap` 1282. The cache is now invalidated when its sources are released, so the next owner decodes live sources. Both lifetime regression tests fail against the unchanged baseline source and pass on the candidate. The baseline T3 audit records exactly 18 upload errors: six per API, with zero-dimension texture storage and closed ImageBitmap inputs (`baseline-gl-audit.json`, `on-base-t3-audit/result.json`). The final candidate T1 audit records zero GL errors (`on-sign-face-t1/result.json`); its worker has 18 requests, zero timeouts, no fallback, last worker build 2987.2 ms and last round trip 8110.4 ms. These durations describe the box only. The probe now logs every failed request and response >=400 with full URL/status/resource type. Baseline T1/T3 and candidate T1 record zero HTTP >=400 responses and zero non-aborted resource failures; the raw `requestfailed` rows retain their full URLs for aborted NPC/landmark/audio fetches (`http-capture-initial.json`). Both native-clock reload profiles have empty HTTP-error and request-failure lists. The two earlier GPU-host 404 URLs were not supplied and do not reproduce here; their exact identity remains unverified, so no host-404 fix is claimed.
+
+The first two new base captures agree at C4_night pixel(91,107): `[232,200,128,255]`, with the entire C4 PNG exact (`base-r4-r5-c4-early.json`). The third clean base capture r6 now reproduces a difference at the identical pixel: `[230,198,124,255]`, against r4/r5 `[232,200,128,255]`. Its entire image differs by exactly one pixel, RGB deltas `[2,2,4]`, alpha exact (`base-c4-three-repeats.json`). This supersedes the earlier two-run diagnostic: the current renderer variance is wider than the historical one blue LSB, and strict failure will be retained. An explicit, default-OFF named CLI renderer-noise rule will be calibrated only to these baseline observations; all counts and other pixels remain exact.
+
+Full r4–r5 strict comparison passes: **16/16 PNG exact, all 128 frame draw/triangle counts exact, behavior/camera/environment/protocol/renderer exact** (`base-r4-r5-strict.json`).
+
+Full r4–r6 comparison retains the strict failure: 15/16 PNG exact, only C4_night differs as above; all 128 draw/triangle samples, behavior, camera, environment and protocol are exact. The explicit `--allow-swiftshader-c4-noise` run passes, prints its rule and channel envelope, and keeps `identical:false` for the affected PNG (`base-r4-r6-{strict,noise-rule}.json`). No image is edited.
+
+Full base r6–branch r1 comparison: **15/16 strict PNG exact**, sole C4_night difference at(91,107), branch RGBA `[231,198,126,255]`; all 128 counts, behavior/camera/environment/protocol/renderer exact. The independently calibrated named noise rule passes without widening its envelope (`base-r6-branch-r1-{strict,noise-rule}.json`).
+
+## XB2cHFUFU clean serial matrices
+
+Every row below is a new full capture in this box. They run serially with no other browser/test active; HTTP errors refer to response status >=400.
+
+| Capture | Views | Functional pass | HTTP error URLs | Evidence |
+| --- | ---: | --- | ---: | --- |
+| off-base-t3-r4 | 16 | true | 0 | `off-base-t3-r4/result.json` |
+| off-base-t3-r5 | 16 | true | 0 | `off-base-t3-r5/result.json` |
+| off-base-t3-r6 | 16 | true | 0 | `off-base-t3-r6/result.json` |
+| off-branch-t3-r1 | 16 | true | 0 | `off-branch-t3-r1/result.json` |
 
 ## T3 OFF repeat policy
 

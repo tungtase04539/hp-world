@@ -99,6 +99,8 @@ function extentReason(state,group,body,canopy){
     const offsets=P.kind===2?[-1.1,0,1.1]:[0],T=P.S||S;
     if(offsets.some(d=>Math.hypot(x-P.x-d*T.ux,z-P.z-d*T.uz)<.22+EPS))return isCanopy?'canopy-pole':'pole';
    }
+   // world.streetTree reserves a 0.55m trunk; include the 0.1m sampling margin.
+   for(const T of I.treeAnchors||[])if(Math.hypot(x-T.x,z-T.z)<.55+.1+EPS)return isCanopy?'canopy-tree':'tree';
   }
  }
  return null;
@@ -195,6 +197,13 @@ export function gateFacts(S){
  const rows=Array.isArray(S.parkGate)?S.parkGate:S.parkGate?[S.parkGate]:[];
  return rows.filter(p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.z)).map(p=>({id:typeof p.id==='string'?p.id:S.id+'/gate/'+p.x+':'+p.z,along:(p.x-S.ax)*S.ux+(p.z-S.az)*S.uz,kind:'park-gate'})).filter(p=>p.along>=0&&p.along<=S.L);
 }
+function treeFacts(input,S){
+ return (input.treeAnchors||[]).flatMap(T=>{
+  const along=(T.x-S.ax)*S.ux+(T.z-S.az)*S.uz,lateral=(T.x-S.ax)*S.nx+(T.z-S.az)*S.nz;
+  if(along<0||along>S.L||lateral<S.xs.curb||lateral>S.xs.fac||input.inBuilding(T.x,T.z)||input.onCarriage(T.x,T.z)||input.nearPano(T.x,T.z))return [];
+  return [{id:S.id+'/tree/'+T.id,sourceId:T.id,along,lateral,kind:'tree'}];
+ });
+}
 export function quanGroups(state){
  if(CACHE.has(state))return CACHE.get(state);
  const groups=[],sides=new Map(state.input.sides.map(S=>[S.id,S]));
@@ -210,17 +219,21 @@ export function quanGroups(state){
   if(rng(B.side,B.id+':open',5)()>=probability)continue;
   const g=expandQuan(state,S,B,C,layout,base,id);if(g)groups.push(g);
  }
- // Only existing pole coordinates and confirmed geometric corners are enumerable
- // in input/1. No invented tree locations from density/evidence counts.
+ // Enumerate source coordinates only; collision callbacks can reject facts,
+ // never create them. Ownership still uses the nearest canonical bay.
  for(const S of state.input.sides){
-  const facts=[...cornerFacts(state.input,S),...state.input.poleI.filter(p=>p.S?.id===S.id).map(p=>({id:S.id+'/pole/'+p.x+':'+p.z,along:(p.x-S.ax)*S.ux+(p.z-S.az)*S.uz,lateral:(p.x-S.ax)*S.nx+(p.z-S.az)*S.nz,kind:'pole'}))];
+  const facts=[...cornerFacts(state.input,S),...state.input.poleI.filter(p=>p.S?.id===S.id).map(p=>({id:S.id+'/pole/'+p.x+':'+p.z,along:(p.x-S.ax)*S.ux+(p.z-S.az)*S.uz,lateral:(p.x-S.ax)*S.nx+(p.z-S.az)*S.nz,kind:'pole'})),...treeFacts(state.input,S)];
   for(const fact of facts){
    const B=nearestBay(state,S,fact.along),C=choiceOf(state,B)??{overlays:S.overlays||[],allowUmbrellas:true,hourCurve:'tea'};
    if(!owns(state,B)||(B&&!permitted(B,C,state.hour))||state.hour===null||C.overlays.includes('PARK_EDGE'))continue;
    if(rng(S.id,fact.id+':tea',5)()>=classOf(S).quan*.15)continue;
    const factor=STREET_RULES.hours.tea[Math.floor(state.hour)];if(rng(S.id,fact.id+':hour',5)()>=factor)continue;
-   const P=at(S,fact.along+(fact.kind==='pole'?1.5:0),fact.kind==='pole'?fact.lateral+1.4:S.xs.fac),base={...P,y:state.input.groundY(P.x,P.z),yaw:yawOf(S)},id=fact.id+'/quan';
-   const g=expandQuan(state,S,B,C,'tra_da',base,id,fact.kind);if(g){for(const row of g.rows){row.groundUse='tea';row.shopType='tra';row.hourCurve='tea';}groups.push(g);}
+   const nearTrunk=fact.kind==='pole'||fact.kind==='tree';
+   // A tree's trunk is wider than a pole. Leave another source footprint depth
+   // behind it; the unchanged full-envelope checks still decide admissibility.
+   const lateralGap=1.4+(fact.kind==='tree'?STREET_RULES.quan_sets.tra_da.footprint_m[1]:0);
+   const P=at(S,fact.along+(nearTrunk?1.5:0),nearTrunk?fact.lateral+lateralGap:S.xs.fac),base={...P,y:state.input.groundY(P.x,P.z),yaw:yawOf(S)},id=fact.id+'/quan';
+   const g=expandQuan(state,S,B,C,'tra_da',base,id,fact.kind);if(g){for(const row of g.rows){row.groundUse='tea';row.shopType='tra';row.hourCurve='tea';if(fact.kind==='tree')row.anchorId=fact.sourceId;}groups.push(g);}
   }
  }
  groups.sort((a,b)=>compare(a.id,b.id));CACHE.set(state,groups);return groups;
@@ -234,7 +247,7 @@ export function refreshAccounting(state){
   const attemptedMetres=union(m.attempts.flatMap(a=>a.intervals)),admissibleMetres=union(m.attempts.filter(a=>d.groups.get(a.id)?.admissible).flatMap(a=>a.intervals)),acceptedMetres=union(m.attempts.filter(a=>accepted.has(a.id)).flatMap(a=>a.intervals));
   return {side:m.side,freeMetres:m.freeMetres,targetMetres:m.targetMetres,attemptedMetres,admissibleMetres,acceptedMetres,rejectedMetres:attemptedMetres-acceptedMetres,shortfallMetres:Math.max(0,m.targetMetres-acceptedMetres)};
  })};
- state.stats.seating={treeAnchorsUnavailable:true,groups:new Set(state.seats.map(r=>r.groupId)).size,seatSlots:state.seats.reduce((n,r)=>n+(r.seatSlots?.length||0),0)};
+ state.stats.seating={...(!Array.isArray(state.input.treeAnchors)?{treeAnchorsUnavailable:true}:{}),groups:new Set(state.seats.map(r=>r.groupId)).size,seatSlots:state.seats.reduce((n,r)=>n+(r.seatSlots?.length||0),0)};
  state.stats.dressingRejections=[...d.groups.values()].filter(g=>!g.admissible).map(({id,reason})=>({id,reason})).sort((a,b)=>compare(a.id,b.id));
 }
 

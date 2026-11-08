@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { checkPurity } from '../../tools/v2/purity_check.mjs';
 import * as api from '../../js/shared/v2/index.js';
 import { brandHits } from '../../tools/ci_brand_grep.mjs';
 import { loadTables, createMemorySoloStore, runTask, replayLog, fakeHost } from './harness.mjs';
@@ -34,16 +36,19 @@ test('all seven content envelopes, localized text, ids, ranges and zero placemen
   assert.deepEqual(tables.economy.services.map(r=>r.pairCap),Object.values(api.SERVICE_PAIR_CAPS));
 });
 test('shared modules stay pure, frozen exports and no live imports',()=>{
+  const root=new URL('../../',import.meta.url),entries=[];
   function scan(dir){
     for(const entry of fs.readdirSync(dir,{withFileTypes:true})){
       if(entry.isDirectory())scan(new URL(entry.name+'/',dir));
       else if(entry.isFile()&&/\.(?:js|mjs)$/.test(entry.name)){
-        const file=new URL(entry.name,dir),source=fs.readFileSync(file,'utf8');
-        assert.doesNotMatch(source,/\b(?:document|window|fetch|localStorage)\b|node:|Date\.now|Math\.random/,file.pathname);
+        const file=new URL(entry.name,dir);
+        entries.push(fileURLToPath(file).slice(fileURLToPath(root).length));
       }
     }
   }
   scan(new URL('../../js/shared/v2/',import.meta.url));
+  const purity=checkPurity({entries,readSource:file=>fs.readFileSync(new URL(file,root),'utf8')});
+  assert.equal(purity.ok,true,JSON.stringify(purity.violations,null,2));
   for(const [key,v]of Object.entries(api))if(v&&(typeof v==='object'||typeof v==='function'))assert.ok(Object.isFrozen(v),key);
 });
 test('one holder, account limits, recorded debit refund exactly once, HQ protected',()=>{

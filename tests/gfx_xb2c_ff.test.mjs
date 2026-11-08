@@ -298,7 +298,7 @@ test('legacy boards attach within fifteen centimetres of their matching kit faca
 test('night sign instances stay attached after atlas updates and return to legacy on a failed kit', () => {
   const old = window.__hp, scene = new T.Scene(), mesh = new T.InstancedMesh(new T.PlaneGeometry(), new T.MeshBasicMaterial(), 1);
   const matrix = new T.Matrix4().makeTranslation(8.27, 3.4, 6); mesh.setMatrixAt(0, matrix);
-  const state = { runnable: new Set([2]), fallback: new Map(),
+  const state = { on: true, runnable: new Set([2]), fallback: new Map(),
     records: new Map([[2, { index: 2, rec: { footprint: [[0,0],[8,0],[8,12],[0,12]] } }]]) };
   const atlas = { mesh, signs: [{ id: 0, x: 8.27, y: 3.4, z: 6 }], lru: { owner: [0] } };
   window.__hp = { scene, world: { shopSignAtlas: atlas, signAnchor: { at: [[8.27, 3.4, 6, Math.PI/2, 4, 2]] } } };
@@ -330,7 +330,7 @@ test('T1 kit sign face preserves its night mask and colour while T3 keeps the or
       const mesh = new T.InstancedMesh(new T.PlaneGeometry(), material, 1);
       const atlas = { mesh, signs: [], lru: { owner: [] } };
       window.__hp = { scene, world: { shopSignAtlas: atlas, signAnchor: { at: [] } } };
-      runtime.testSession({ profile, records: new Map() });
+      runtime.testSession({ on: true, profile, records: new Map() });
       runtime.testInstallSigns();
       const shader = { uniforms: {}, fragmentShader: T.ShaderLib.lambert.fragmentShader };
       material.onBeforeCompile(shader);
@@ -395,4 +395,35 @@ test('context restore keeps legacy visible for a compiled shell whose nearby det
     assert.equal(state.runnable.has(2), false);
     assert.equal(group.parent, root);
   } finally { window.__hp = old; mesh.geometry.dispose(); mesh.material.dispose(); state.coverage.dispose(); state.fade.dispose(); }
+});
+
+
+test('sign face hook restores shared material after a session fault or OFF decision', () => {
+ const previous=window.__hp;
+ try{
+  for(const profile of ['T1','T3'])for(const end of ['fault','off']){
+   const material=new T.MeshLambertMaterial(),glow={value:.35},night={value:1};
+   const compile=shader=>{shader.uniforms.uSignGlow=glow;shader.uniforms.uSignNight=night;};
+   material.onBeforeCompile=compile;
+   const key=material.customProgramCacheKey,originalKey=key.call(material),scene=new T.Scene();
+   const mesh=new T.InstancedMesh(new T.PlaneGeometry(),material,1);
+   window.__hp={scene,world:{shopSignAtlas:{mesh,signs:[],lru:{owner:[]}},signAnchor:{at:[]}}};
+   const state={on:true,profile,records:new Map(),readinessSettled:true,loggedError:true};
+   runtime.testSession(state);runtime.testInstallSigns();
+   const shader={uniforms:{}};material.onBeforeCompile(shader);
+   assert.equal(shader.uniforms.uSignGlow.value,profile==='T1'?.42:.35);
+   assert.equal(glow.value,.35,'must not mutate the original shared uniform');
+   const installedVersion=material.version;
+   if(end==='fault')runtime.testFault(Error('injected after sign installation'));
+   else runtime.testOff('test end');
+   assert.equal(material.onBeforeCompile,compile);
+   assert.equal(material.customProgramCacheKey,key);
+   assert.equal(material.customProgramCacheKey(),originalKey);
+   assert.equal(material.userData.kitSignFaceGain,undefined);
+   assert.equal(material.version,installedVersion+(profile==='T1'?1:0),'undo must request a shader update');
+   const restored={uniforms:{}};material.onBeforeCompile(restored);
+   assert.equal(restored.uniforms.uSignGlow.value,.35);assert.equal(restored.uniforms.uSignNight,night);
+   mesh.geometry.dispose();material.dispose();
+  }
+ }finally{window.__hp=previous;}
 });
