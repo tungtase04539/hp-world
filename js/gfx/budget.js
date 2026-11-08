@@ -59,3 +59,222 @@ export function evaluate(profile, sample = {}, opts = {}) {
   return {pass:sample.n===0?false:rows.every(r=>r.ok!==false),profile,targetFps:b.targetFps,
     ...(opts.profileSource?{profileSource:opts.profileSource}:{}),rows,shares:allocations};
 }
+
+// XB8c1: offline measured ring admission; no runtime consumer before R1.
+export const RING_BUDGET = freeze({
+  "T3": {
+    "residentCells": 0,
+    "calls": 43,
+    "tris": -793637,
+    "residentMiB": 17.55049254099532,
+    "streamInMsPerCell": 1799,
+    "needCells": 12,
+    "fits": false,
+    "source": {
+      "schema": "hp.gfx.ring-budget/1",
+      "profile": "T3",
+      "shareProfile": "T3",
+      "tier": 3,
+      "provisional": "CPU SwiftShader; XH3 and Gate C required",
+      "units": {
+        "calls": "draw calls remaining",
+        "tris": "triangles remaining",
+        "residentMiB": "MiB remaining",
+        "streamInMsPerCell": "CPU ms per paired decode/build/publish"
+      },
+      "environmentP95": {
+        "calls": 22,
+        "tris": 1393637
+      },
+      "perCell": {
+        "calls": 5,
+        "tris": 8055,
+        "geometryBytes": 2988370
+      },
+      "sharedCardBytes": 1153706304,
+      "fallbackCardBytes": 458752,
+      "memoryBytes": 1153706304,
+      "memoryPass": false,
+      "pairedLegacyP95Ms": 1176.6999999955297,
+      "streamPass": false,
+      "deficitCells": 12,
+      "errors": [
+        "environment allocation is a lower bound or unverified",
+        "incomplete whole-ring evidence"
+      ]
+    }
+  },
+  "T2": {
+    "residentCells": 0,
+    "calls": 28,
+    "tris": -993637,
+    "residentMiB": -33.609834607442195,
+    "streamInMsPerCell": 1255.5,
+    "needCells": 9,
+    "fits": false,
+    "source": {
+      "schema": "hp.gfx.ring-budget/1",
+      "profile": "T2",
+      "shareProfile": "T2",
+      "tier": 2,
+      "provisional": "CPU SwiftShader; XH3 and Gate C required",
+      "units": {
+        "calls": "draw calls remaining",
+        "tris": "triangles remaining",
+        "residentMiB": "MiB remaining",
+        "streamInMsPerCell": "CPU ms per paired decode/build/publish"
+      },
+      "environmentP95": {
+        "calls": 22,
+        "tris": 1393637
+      },
+      "perCell": {
+        "calls": 5,
+        "tris": 8055,
+        "geometryBytes": 2988370
+      },
+      "sharedCardBytes": 1153706304,
+      "fallbackCardBytes": 458752,
+      "memoryBytes": 1153706304,
+      "memoryPass": false,
+      "pairedLegacyP95Ms": 858.2000000029802,
+      "streamPass": false,
+      "deficitCells": 9,
+      "errors": [
+        "environment allocation is a lower bound or unverified",
+        "incomplete whole-ring evidence"
+      ]
+    }
+  },
+  "T2M": {
+    "residentCells": 0,
+    "calls": 11,
+    "tris": -269971,
+    "residentMiB": -12.928854306538895,
+    "streamInMsPerCell": 1905.3999999985099,
+    "needCells": 7,
+    "fits": false,
+    "source": {
+      "schema": "hp.gfx.ring-budget/1",
+      "profile": "T2M",
+      "shareProfile": "T2M",
+      "tier": 1,
+      "provisional": "CPU SwiftShader; XH3 and Gate C required",
+      "units": {
+        "calls": "draw calls remaining",
+        "tris": "triangles remaining",
+        "residentMiB": "MiB remaining",
+        "streamInMsPerCell": "CPU ms per paired decode/build/publish"
+      },
+      "environmentP95": {
+        "calls": 15,
+        "tris": 449971
+      },
+      "perCell": {
+        "calls": 4,
+        "tris": 7938,
+        "geometryBytes": 2928732
+      },
+      "sharedCardBytes": 289549632,
+      "fallbackCardBytes": 458752,
+      "memoryBytes": 289549632,
+      "memoryPass": false,
+      "pairedLegacyP95Ms": 757.5,
+      "streamPass": false,
+      "deficitCells": 7,
+      "errors": [
+        "environment allocation is a lower bound or unverified",
+        "incomplete whole-ring evidence"
+      ]
+    }
+  },
+  "T1": {
+    "residentCells": 0,
+    "calls": 3,
+    "tris": -349971,
+    "residentMiB": -21.42885812123616,
+    "streamInMsPerCell": 1129.3000000044703,
+    "needCells": 6,
+    "fits": false,
+    "source": {
+      "schema": "hp.gfx.ring-budget/1",
+      "profile": "T1",
+      "shareProfile": "T1",
+      "tier": 1,
+      "provisional": "CPU SwiftShader; XH3 and Gate C required",
+      "units": {
+        "calls": "draw calls remaining",
+        "tris": "triangles remaining",
+        "residentMiB": "MiB remaining",
+        "streamInMsPerCell": "CPU ms per paired decode/build/publish"
+      },
+      "environmentP95": {
+        "calls": 15,
+        "tris": 449971
+      },
+      "perCell": {
+        "calls": 4,
+        "tris": 7938,
+        "geometryBytes": 2928732
+      },
+      "sharedCardBytes": 73510464,
+      "fallbackCardBytes": 458752,
+      "memoryBytes": 73510464,
+      "memoryPass": false,
+      "pairedLegacyP95Ms": 854.6999999955297,
+      "streamPass": false,
+      "deficitCells": 6,
+      "errors": [
+        "incomplete environment probe",
+        "environment allocation is a lower bound or unverified",
+        "incomplete whole-ring evidence"
+      ]
+    }
+  },
+  "T0": {
+    "residentCells": 0,
+    "calls": 4,
+    "tris": -247662,
+    "residentMiB": -17.88171513875325,
+    "streamInMsPerCell": 1150.3999999985099,
+    "needCells": 4,
+    "fits": false,
+    "source": {
+      "schema": "hp.gfx.ring-budget/1",
+      "profile": "T0",
+      "shareProfile": "T1",
+      "tier": 0,
+      "provisional": "CPU SwiftShader; XH3 and Gate C required",
+      "units": {
+        "calls": "draw calls remaining",
+        "tris": "triangles remaining",
+        "residentMiB": "MiB remaining",
+        "streamInMsPerCell": "CPU ms per paired decode/build/publish"
+      },
+      "environmentP95": {
+        "calls": 8,
+        "tris": 287662
+      },
+      "perCell": {
+        "calls": 1,
+        "tris": 7883,
+        "geometryBytes": 2867124
+      },
+      "sharedCardBytes": 73510464,
+      "fallbackCardBytes": 458752,
+      "memoryBytes": 73510464,
+      "memoryPass": false,
+      "pairedLegacyP95Ms": 948.3999999985099,
+      "streamPass": false,
+      "deficitCells": 4,
+      "errors": [
+        "environment allocation is a lower bound or unverified",
+        "incomplete whole-ring evidence"
+      ]
+    }
+  }
+});
+export function ringBudgetFor(profile) {
+  if (!PROFILES.includes(profile)) throw new RangeError(`Unknown profile: ${profile}`);
+  return RING_BUDGET[profile];
+}
