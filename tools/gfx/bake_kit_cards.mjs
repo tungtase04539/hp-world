@@ -1,4 +1,6 @@
 // Offline card planning/baking; generated binaries are evidence, never game source assets.
+// bakeCards({inputs,keys,catalog,page,maxKeys=40,...}) delegates to xb2b_probe.mjs.
+// Share a session with its withPage({bake:true}, async page => { ...bakes({page}) });
 import fs from 'node:fs';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
@@ -19,10 +21,10 @@ const round=x=>Math.round(x*1e6)/1e6,ceil4=x=>Math.max(KIT_RENDER.cardDimensionB
 export function coreInputs(){const {D}=loadCore(),table=loadPlanTable(packed),kits=loadKits(),inputs=[];for(let b=0;b<table.count;b++){const rec=recordFromPlan(table,D,b);if(!rec.type.kitted||!rec.kit)continue;const kitRaw=kits.raw[rec.kit],params=variantOf(kits.variants[rec.kit],rec.variantSeed,rec.k,rec.ctx);inputs.push({rec,kitRaw,params,lay:layout(rec,kitRaw,params),paints:kits.paints});}return {inputs,count:table.count,kits};}
 function memory(sets,density,caps){return sets.reduce((bytes,s)=>{const w=Math.max(1,ceil4(s.widthM*64)*density/64)|0,h=Math.max(1,ceil4(s.heightM*64)*density/64)|0,levels=mipCount(w,h);return bytes+['albedoA','nrao'].reduce((n,map)=>n+chainBytes(w,h,levels,predictFormat(map,caps),s.layers.length),0);},0);}
 /** Catalogue equality includes actual surface dimensions and source hashes, without wall-clock fields. */
-export async function planCards({inputs,materials,published=false,baked}={}){
+export async function planCards({inputs,materials,keys,published=false,baked}={}){
  materials??=read('content/gfx/materials.json');const core=inputs?null:coreInputs();inputs??=core.inputs;
- const byKey=new Map(),byFamily={},dimensions=new Map();let wallArea=0,surfaces=0;
- for(const input of inputs){normalizeKit(input.kitRaw);for(const s of cardSurfaces(input,{catalog:materials})){const area=(s.x1-s.x0)*(s.y1-s.y0);wallArea+=area;surfaces++;let l=byKey.get(s.key);if(!l){l={key:s.key,family:s.family,style:s.style,wall:s.wall,wallClass:s.wallClass,window:s.window,bayKind:s.bayKind,storey:s.storey,closure:s.closure,age:s.age,bayWidthM:s.bayWidthM,storeyHeightM:s.storeyHeightM,windowRects:s.windowRects,albedo:s.albedo,tint:s.tintable,wet:s.wet,rough:s.rough,insetScaleM:KIT_RENDER.cardInsetM,representative:{index:input.rec.index,edge:s.edge,bay:s.bay,floor:s.floor},areaM2:0};byKey.set(s.key,l);dimensions.set(s.key,{maxW:0,maxH:0,minW:Infinity,minH:Infinity});}
+ const selected=keys===undefined?null:new Set(keys),byKey=new Map(),byFamily={},dimensions=new Map();let wallArea=0,surfaces=0;
+ for(const input of inputs){normalizeKit(input.kitRaw);for(const s of cardSurfaces(input,{catalog:materials})){if(selected&&!selected.has(s.key))continue;const area=(s.x1-s.x0)*(s.y1-s.y0);wallArea+=area;surfaces++;let l=byKey.get(s.key);if(!l){l={key:s.key,family:s.family,style:s.style,wall:s.wall,wallClass:s.wallClass,window:s.window,bayKind:s.bayKind,storey:s.storey,closure:s.closure,age:s.age,bayWidthM:s.bayWidthM,storeyHeightM:s.storeyHeightM,windowRects:s.windowRects,albedo:s.albedo,tint:s.tintable,wet:s.wet,rough:s.rough,insetScaleM:KIT_RENDER.cardInsetM,representative:{index:input.rec.index,edge:s.edge,bay:s.bay,floor:s.floor},areaM2:0};byKey.set(s.key,l);dimensions.set(s.key,{maxW:0,maxH:0,minW:Infinity,minH:Infinity});}
   l.areaM2+=area;const d=dimensions.get(s.key);d.maxW=Math.max(d.maxW,s.bayWidthM);d.maxH=Math.max(d.maxH,s.storeyHeightM);d.minW=Math.min(d.minW,s.bayWidthM);d.minH=Math.min(d.minH,s.storeyHeightM);
  }}
  const grouped=new Map();for(const l of [...byKey.values()].sort((a,b)=>a.key.localeCompare(b.key))){const d=dimensions.get(l.key);l.dimensions=Object.fromEntries(Object.entries(d).map(([k,v])=>[k,round(v)]));l.bayWidthM=round(l.bayWidthM);l.storeyHeightM=round(l.storeyHeightM);l.areaM2=round(l.areaM2);
@@ -56,6 +58,7 @@ export function catalogModule(catalog){
   +"import {expandCardCatalog} from './cards.js';\n"
   +'export default await expandCardCatalog('+JSON.stringify(packed)+');\n';
 }
+/** Select keys before planning/packing; borrowed pages stay open (see withPage). */
 export async function bakeCards(options={}){
  const {runBake}=await import('../qa/gfx/xb2b_probe.mjs');return runBake(options);
 }

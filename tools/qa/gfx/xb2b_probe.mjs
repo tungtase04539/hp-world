@@ -1,4 +1,19 @@
-/** One CPU Chromium at a time. All rasters and logs stay outside the repository. */
+/**
+ * One CPU Chromium at a time. All rasters and logs stay outside the repository.
+ *
+ * The public baker API accepts `inputs`, `keys`, `catalog`, `maxKeys` and a
+ * caller-owned Playwright `page`. `withPage({reuse: page, bake:true}, run)`
+ * navigates that page to the local bake harness; it never imports Playwright,
+ * launches a browser, or closes the caller's page/context/browser. Listeners
+ * and the temporary server are released on success or failure. Bakes sharing
+ * a page must run sequentially; its context should block service workers.
+ * Example: withPage({bake:true}, async page => { await bakeCards({page,...a});
+ *   await bakeCards({page,...b}); return {pass:true}; });
+ * Explicit inputs replace core/street/family selection; keys filter before
+ * packing (duplicates count toward maxKeys, then bake once; unknown keys fail).
+ * Omitted keys retain the uncapped legacy bake. Catalog is a material object,
+ * served to the browser as well as used for planning. Custom bakes stay samples.
+ */
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import http from 'node:http';
@@ -18,16 +33,28 @@ import {createHash} from 'node:crypto';
 import {KIT_RENDER} from '../../../js/gfx/kits/render_consts.js';
 const root=path.resolve(fileURLToPath(new URL('../../../',import.meta.url)));
 const read=async p=>JSON.parse(await fs.readFile(p,'utf8'));
+export const maxKeys=40;
 export async function probeSourceShas(){
  const files=['tools/qa/gfx/xb2b_probe.html','tools/qa/gfx/xb2b_probe.mjs','js/gfx/kits/cards.js','js/gfx/kits/card_details.js','js/gfx/kits/lod1.js','js/gfx/kits/lod2.js','js/gfx/materials/facade_card.js'];
  return Object.fromEntries(await Promise.all(files.map(async file=>[file,createHash('sha256').update(await fs.readFile(path.join(root,file))).digest('hex')])));
 }
-export async function withPage({out='/work/evidence/xb2b/probe',bake=false,ktx2='/work/evidence/xb2b/ktx2',cardRoot='/work/evidence/xb2b/cards'}={},run){
+export async function withPage({out='/work/evidence/xb2b/probe',bake=false,ktx2='/work/evidence/xb2b/ktx2',cardRoot='/work/evidence/xb2b/cards',reuse:reusePage,catalog:materialsOverride}={},run){
  await fs.mkdir(out,{recursive:true});const logs=[],errors=[],requests=[],httpErrors=[];
- const server=http.createServer(async(req,res)=>{try{const u=new URL(req.url,'http://local'),prefix='/__xb2b/',kp='/__xb2b_ktx2/',cp='/__xb2b_cards/',base=u.pathname.startsWith(cp)?cardRoot:u.pathname.startsWith(kp)?ktx2:u.pathname.startsWith(prefix)?out:root,rel=decodeURIComponent(u.pathname.slice(u.pathname.startsWith(cp)?cp.length:u.pathname.startsWith(kp)?kp.length:u.pathname.startsWith(prefix)?prefix.length:1)),file=path.resolve(base,rel);if(!file.startsWith(base+path.sep)){res.writeHead(403).end();return;}const data=await fs.readFile(file);res.setHeader('Content-Type',({'.mjs':'text/javascript','.js':'text/javascript','.json':'application/json','.html':'text/html','.wasm':'application/wasm','.png':'image/png','.ktx2':'image/ktx2'})[path.extname(file)]??'application/octet-stream');res.end(data);}catch{res.writeHead(404).end();}});
- await new Promise(r=>server.listen(0,'127.0.0.1',r));const {chromium}=await import(process.env.PW_PATH??'/usr/local/lib/node_modules/playwright-core/index.mjs');let browser;
- try{browser=await chromium.launch({executablePath:process.env.CHROME_PATH??'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const context=await browser.newContext({serviceWorkers:'block',viewport:{width:512,height:512}}),page=await context.newPage();page.on('console',m=>logs.push({type:m.type(),text:m.text()}));page.on('pageerror',e=>errors.push(e.stack));page.on('response',r=>{if(r.status()>=400)httpErrors.push({url:r.url(),status:r.status()});});page.on('requestfailed',r=>requests.push({url:r.url(),error:r.failure()?.errorText}));await page.goto('http://127.0.0.1:'+server.address().port+'/tools/qa/gfx/xb2b_'+(bake?'bake':'probe')+'.html');await page.waitForFunction(()=>window.xb2bReady===true,null,{timeout:120000});const result=await run(page);result.pageErrors=errors;result.requestFailures=requests;result.httpErrors=httpErrors;result.consoleErrors=logs.filter(r=>r.type==='error');result.pass&&=errors.length===0&&requests.length===0&&httpErrors.length===0&&result.consoleErrors.length===0;await fs.writeFile(path.join(out,bake?'bake_console.json':'console.json'),JSON.stringify(logs,null,2));return result;}
- finally{await fs.writeFile(path.join(out,bake?'bake_console.json':'console.json'),JSON.stringify(logs,null,2));await browser?.close();await new Promise(r=>server.close(r));await fs.writeFile(path.join(out,'page_errors.json'),JSON.stringify({errors,requests,httpErrors},null,2));}
+ const catalogBytes=materialsOverride===undefined?null:Buffer.from(JSON.stringify(materialsOverride));
+ const server=http.createServer(async(req,res)=>{try{const u=new URL(req.url,'http://local');
+   if(catalogBytes&&u.pathname==='/content/gfx/materials.json'){res.setHeader('Content-Type','application/json');res.end(catalogBytes);return;}
+   const prefix='/__xb2b/',kp='/__xb2b_ktx2/',cp='/__xb2b_cards/',base=u.pathname.startsWith(cp)?cardRoot:u.pathname.startsWith(kp)?ktx2:u.pathname.startsWith(prefix)?out:root,rel=decodeURIComponent(u.pathname.slice(u.pathname.startsWith(cp)?cp.length:u.pathname.startsWith(kp)?kp.length:u.pathname.startsWith(prefix)?prefix.length:1)),file=path.resolve(base,rel);if(!file.startsWith(base+path.sep)){res.writeHead(403).end();return;}const data=await fs.readFile(file);res.setHeader('Content-Type',({'.mjs':'text/javascript','.js':'text/javascript','.json':'application/json','.html':'text/html','.wasm':'application/wasm','.png':'image/png','.ktx2':'image/ktx2'})[path.extname(file)]??'application/octet-stream');res.end(data);
+  }catch{res.writeHead(404).end();}});
+ await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve);});let browser,page=reusePage;
+ const listeners={console:m=>logs.push({type:m.type(),text:m.text()}),pageerror:e=>errors.push(e.stack),response:r=>{if(r.status()>=400)httpErrors.push({url:r.url(),status:r.status()});},requestfailed:r=>requests.push({url:r.url(),error:r.failure()?.errorText})};
+ try{if(!page){const {chromium}=await import(process.env.PW_PATH??'/usr/local/lib/node_modules/playwright-core/index.mjs');browser=await chromium.launch({executablePath:process.env.CHROME_PATH??'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const context=await browser.newContext({serviceWorkers:'block',viewport:{width:512,height:512}});page=await context.newPage();}
+  for(const [event,listener]of Object.entries(listeners))page.on(event,listener);
+  await page.goto('http://127.0.0.1:'+server.address().port+'/tools/qa/gfx/xb2b_'+(bake?'bake':'probe')+'.html');await page.waitForFunction(()=>window.xb2bReady===true,null,{timeout:120000});const result=await run(page);result.pageErrors=errors;result.requestFailures=requests;result.httpErrors=httpErrors;result.consoleErrors=logs.filter(r=>r.type==='error');result.pass&&=errors.length===0&&requests.length===0&&httpErrors.length===0&&result.consoleErrors.length===0;return result;
+ }finally{
+  if(page)for(const [event,listener]of Object.entries(listeners))page.off(event,listener);
+  try{await fs.writeFile(path.join(out,bake?'bake_console.json':'console.json'),JSON.stringify(logs,null,2));}
+  finally{try{await browser?.close();}finally{await new Promise(r=>server.close(r));await fs.writeFile(path.join(out,'page_errors.json'),JSON.stringify({errors,requests,httpErrors},null,2));}}
+ }
 }
 export async function streetInputs(){const {inputs}=coreInputs();return inputs.filter(i=>['tube_old','tube_90s','fr_shop'].includes(i.kitRaw.family)&&i.rec.floors>=2&&i.lay.edges.some(e=>e.role==='front'&&e.bays.some(b=>!b.kind.startsWith('filler')))).sort((a,b)=>Math.hypot(a.rec.cx,a.rec.cz-193)-Math.hypot(b.rec.cx,b.rec.cz-193)).slice(0,16);}
 /** CIEDE2000, Sharma et al. Test reference pair = 2.0425. */
@@ -61,9 +88,9 @@ export async function runProbe({out='/work/evidence/xb2b/probe',smoke=false,cata
  if(!smoke){for(const p of result.profiles){p.deltaE=[];for(const f of p.frames){if(p.profile==='T0')continue;const far=f.phase==='far',name=p.profile+'_'+(far?'far_':'')+f.condition+'_'+f.angle,a=path.join(out,name+'_l'+(far?1:0)+'.png'),b=path.join(out,name+'_l'+(far?2:1)+'.png');p.deltaE.push({phase:f.phase,condition:f.condition,angle:f.angle,...await comparePng(a,b,out,name)});}if(override)result.pass&&=p.deltaE.filter(d=>d.phase!=='far').every(d=>d.pass)&&!p.fallback;}}
  await fs.writeFile(path.join(out,smoke?'smoke.json':'probe.json'),JSON.stringify(result,null,2)+'\n');return result;
 }
-export async function runBake({out='/work/evidence/xb2b/cards',families=['tube_old','tube_90s','fr_shop'],ktx2='/work/evidence/xb2b/ktx2',all=false}={}){
+export async function runBake(options={}){
  // Implemented below; import is inert, so planCards never starts Chromium.
- const {bakeSample}=await import('./xb2b_probe.mjs');return bakeSample({out,families,ktx2,all});
+ const {bakeSample}=await import('./xb2b_probe.mjs');return bakeSample(options);
 }
 /** Extra gate for data packed in albedo alpha; X0e's albedo gate scores RGB only. */
 export async function verifyCardCodes(bytes,images){
@@ -72,15 +99,26 @@ export async function verifyCardCodes(bytes,images){
   rows.push({layer,level:decoded.level,interior,mismatch,allMismatch,maxAlphaError,pass:interior>0&&mismatch===0});
  }}return {pass:rows.every(r=>r.pass),rows};
 }
-export async function bakeSample({out,families,ktx2,all}){
- await fs.mkdir(out,{recursive:true});const inputs=(all?coreInputs().inputs:await streetInputs()).filter(i=>all||families.includes(i.kitRaw.family)),materials=await read(path.join(root,'content/gfx/materials.json')),catalog=await planCards({inputs,materials});
+export async function bakeSample(options={}){
+ const {out='/work/evidence/xb2b/cards',families=['tube_old','tube_90s','fr_shop'],ktx2='/work/evidence/xb2b/ktx2',all=false,inputs:providedInputs,keys:requestedKeys,catalog:catalogOverride,page,maxKeys:limit=maxKeys}=options;
+ if(!Number.isInteger(limit)||limit<1)throw Error('maxKeys must be a positive integer');
+ if(requestedKeys!==undefined&&!Array.isArray(requestedKeys))throw Error('keys must be an array of surface key strings');
+ if(requestedKeys!==undefined&&requestedKeys.some(key=>typeof key!=='string'||!key))throw Error('keys must be an array of surface key strings');
+ if(requestedKeys!==undefined&&requestedKeys.length>limit)throw Error(`keys length ${requestedKeys.length} exceeds maxKeys ${limit}`);
+ if(providedInputs!==undefined&&!Array.isArray(providedInputs))throw Error('inputs must be an array of kit inputs');
+ await fs.mkdir(out,{recursive:true});const materials=catalogOverride===undefined?await read(path.join(root,'content/gfx/materials.json')):catalogOverride;
+ if(!materials||typeof materials!=='object')throw Error('catalog must be a material catalog object');
+ const inputs=providedInputs!==undefined?providedInputs.slice():(all?coreInputs().inputs:await streetInputs()).filter(i=>all||families.includes(i.kitRaw.family));
+ const selected=requestedKeys===undefined?null:new Set(requestedKeys),catalog=await planCards({inputs,materials,keys:requestedKeys});
  if(all&&!catalog.gate.pass)throw Error(catalog.gate.reason);
- const byKey=new Map();for(const input of inputs)for(const surface of cardSurfaces(input,{catalog:materials}))if(!byKey.has(surface.key))byKey.set(surface.key,{input,surface});
+ const byKey=new Map();for(const input of inputs)for(const surface of cardSurfaces(input,{catalog:materials}))if((!selected||selected.has(surface.key))&&!byKey.has(surface.key))byKey.set(surface.key,{input,surface});
+ if(selected)for(const key of selected)if(!byKey.has(key))throw Error('Unknown surface key in keys: '+key);
+ if(catalogOverride!==undefined){const bytes=JSON.stringify(materials);catalog.sources.materials=createHash('sha256').update(bytes).digest('hex');await fs.writeFile(path.join(out,'materials.json'),bytes);}
  await fs.writeFile(path.join(out,'source_shas.json'),JSON.stringify(catalog.sources,null,2)+'\n');
  const tasks=catalog.sets.flatMap(set=>set.layers.map(l=>({...byKey.get(l.key),name:set.id+'_'+l.layer,w:set.full.w,h:set.full.h,insetScaleM:l.insetScaleM})));
  let manifest;try{manifest=await read(path.join(ktx2,'textures_manifest.json'));for(const f of manifest.files)f.path='/__xb2b_ktx2/'+f.path;for(const r of manifest.rows)for(const m of Object.values(r.maps))for(const v of ['full','lite'])m[v]='/__xb2b_ktx2/'+m[v];}catch{manifest={version:1,files:[],rows:[]};}
  const records=[],baked=new Map(),rules=await readRules(),hash=b=>createHash('sha256').update(b).digest('hex');
- const result=await withPage({out,bake:true,ktx2},async page=>{
+ const result=await withPage({out,bake:true,ktx2,catalog:catalogOverride,reuse:page},async page=>{
   // Persist every card as it finishes; keep only a single card's readbacks in the browser transport.
   const results=[];for(const task of tasks){const r=await page.evaluate(task=>window.runBake({tasks:[task],manifest:task.manifest}),{...task,manifest});if(!r.pass)throw Error('Bake shader errors: '+JSON.stringify(r.shaderErrors));const l=r.layers[0],maps={};
    for(const map of ['albedoA','nrao']){const data=new Uint8Array(l.maps[map]),repeat=new Uint8Array(l.maps['repeat_'+map]),flip=b=>{const d=new Uint8Array(b.length);for(let y=0;y<l.h;y++)d.set(b.subarray(y*l.w*4,(y+1)*l.w*4),(l.h-y-1)*l.w*4);return d;},png=await sharp(flip(data),{raw:{width:l.w,height:l.h,channels:4}}).png().toBuffer(),png2=await sharp(flip(repeat),{raw:{width:l.w,height:l.h,channels:4}}).png().toBuffer();
@@ -96,6 +134,6 @@ export async function bakeSample({out,families,ktx2,all}){
    }}
   for(let first=0;first<set.layers.length;first+=32){const layers=set.layers.slice(first,first+32),panels=[];for(const [i,l]of layers.entries())for(const [j,map]of ['albedoA','nrao'].entries()){const original=await readImage(path.join(out,baked.get(l.key).maps[map].file)),rgb=new Uint8Array(original.w*original.h*3);for(let p=0;p<original.w*original.h;p++)rgb.set(original.data.subarray(p*4,p*4+3),p*3);const im=await sharp(rgb,{raw:{width:original.w,height:original.h,channels:3}}).resize(128,128,{fit:'contain'}).png().toBuffer();panels.push({input:im,left:(i%4*2+j)*128,top:Math.floor(i/4)*128});}const contact='contact_'+set.id+(first?'_'+first/32:'')+'.png';await sharp({create:{width:1024,height:Math.ceil(layers.length/4)*128,channels:3,background:'#202833'}}).composite(panels).png().toFile(path.join(out,contact));contacts.push({path:contact,set:set.id,first,count:layers.length});}
  }
- catalog.published=false;catalog.bake={sample:!all,files,contacts,records,encode,sourceManifest:hash(JSON.stringify(manifest))};await fs.writeFile(path.join(out,'catalog.json'),JSON.stringify(catalog,null,2)+'\n');const summary={...result,pass:result.pass&&encode.every(e=>e.pass),cards:records.length,pngDeterminism:records.every(r=>Object.values(r.maps).every(m=>m.deterministic)),ktxDeterminism:encode.every(e=>e.deterministic),bakeMs:records.map(r=>r.bakeMs),encodeMs:encode.map(r=>r.encodeVerifyMs),files,catalog:path.join(out,'catalog.json')};await fs.writeFile(path.join(out,'bake.json'),JSON.stringify(summary,null,2)+'\n');return summary;
+ catalog.published=false;catalog.bake={sample:!all||providedInputs!==undefined||requestedKeys!==undefined||catalogOverride!==undefined,files,contacts,records,encode,sourceManifest:hash(JSON.stringify(manifest))};await fs.writeFile(path.join(out,'catalog.json'),JSON.stringify(catalog,null,2)+'\n');const summary={...result,pass:result.pass&&encode.every(e=>e.pass),cards:records.length,pngDeterminism:records.every(r=>Object.values(r.maps).every(m=>m.deterministic)),ktxDeterminism:encode.every(e=>e.deterministic),bakeMs:records.map(r=>r.bakeMs),encodeMs:encode.map(r=>r.encodeVerifyMs),files,catalog:path.join(out,'catalog.json')};await fs.writeFile(path.join(out,'bake.json'),JSON.stringify(summary,null,2)+'\n');return summary;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href){const args=process.argv.slice(2),get=(k,d)=>args.includes(k)?args[args.indexOf(k)+1]:d;const result=await runProbe({out:get('--out','/work/evidence/xb2b/probe'),smoke:args.includes('--smoke'),catalog:get('--catalog')});console.log(JSON.stringify({pass:result.pass,profiles:result.profiles,shaderErrors:result.shaderErrors,pageErrors:result.pageErrors}));if(!result.pass)process.exitCode=1;}
