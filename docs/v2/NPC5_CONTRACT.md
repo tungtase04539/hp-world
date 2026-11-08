@@ -51,3 +51,9 @@ Profile khai báo `id,tier,partIds,textureIds,heroTextureIds,transitionTextureId
 Các rule nhận diện §10 được kiểm dữ liệu: uniqueness theo vùng và toàn bộ, có silhouette+colour tại30m/390px, tính lại luminance đêm hoặc cue authored hợp lệ, outfit không có identity. Dòng `visualStatus` chỉ là thiết kế: NK1o kiểm nhận diện trong game ngày/đêm/mưa; NK1p kiểm resident/payload/regression trên GPU thật. NK1a không đổi renderer/world/player/npc4, không phát hành GLB/PNG/KTX và không thay asset pin. Hai build D4 không cung cấp chứng cứ binary assets, A4 phần đó còn dành host asset lane.
 
 Meshy: 0 credits of 1,878 (resets 24/11). Reason: kit parts must share the N1 24-joint skin, the A12 garment topology/UVs and the PackedTint masks; Meshy returns unrigged meshes with arbitrary topology and baked colour, unusable for class A/B, hair or overlays; hats/props are simple D4-dimensioned solids built procedurally. Any later Meshy use needs a new approach with a per-part credit estimate.
+
+## Family manifest minimum
+
+NK1c/NK1b/NK1e..j dùng `schema:"npc5-bundle/1"`, ghim `sourceContractSha256` như trên và khai báo ít nhất một trong hai mảng `textures`/`parts` khác rỗng. Giữ đủ các mảng `parts`, `textures`, `atlases`, `propIds`, `looks`; mảng không dùng để `[]`. NK1c chỉ có texture được để `parts:[]`; family có part vẫn khai báo mọi texture mà part tham chiếu, cùng full/lite twin và metadata kiểm tra tương ứng.
+
+Chỉ `--mode family` cho phép `profiles:[]` hoặc bỏ trường `profiles`. Khi đó vẫn kiểm từng part/texture/atlas và tính toàn bộ texture theo `allocationId`, đủ mip, tối đa96 MiB (T3); bỏ vòng resident/payload theo tier và trả metrics gồm `profiles:0,declaredTextureBytes` (cùng `looks`). Có profile thì giữ nguyên mọi kiểm tra theo tier. Receipt vẫn là `{ok,errors,metrics,attestation}`, thành công chỉ nhận `family-subset`. `bundle` vẫn đòi80 look, đủ catalogue/69 prop và profile T0..3; `pilot` vẫn đòi sáu look, `world` vẫn cần profile và evidence cảnh.

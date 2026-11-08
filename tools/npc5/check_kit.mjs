@@ -546,7 +546,7 @@ export function validateBundle(manifest, inputs = {}) {
     errors.push(...source.errors.map(e => ({ ...e, path: `source.${e.path}` })));
     if (!source.ok) return finish(errors, metrics);
     if (manifest.sourceContractSha256 !== hash(Buffer.from(JSON.stringify(contract)))) issue(errors, 'SOURCE_CONTRACT_HASH', 'sourceContractSha256');
-    const { parts, textures, atlases, profiles } = manifest;
+    const { parts, textures, atlases, profiles = mode === 'family' ? [] : undefined } = manifest;
     if (![parts, textures, atlases, profiles, manifest.propIds, manifest.looks].every(Array.isArray)) return finish([...errors, { code: 'BUNDLE_ARRAYS', path: 'manifest' }], metrics);
     unique(parts, 'id', errors, 'parts'); unique(textures, 'id', errors, 'textures'); unique(atlases, 'id', errors, 'atlases'); unique(profiles, 'id', errors, 'profiles'); unique(manifest.looks, 'id', errors, 'looks');
     const logicalParts = new Set();
@@ -570,7 +570,13 @@ export function validateBundle(manifest, inputs = {}) {
       if (bytes) decodedTextures.set(texture.id, measureTexture(bytes, texture, errors, p));
       try { textureSize(texture); } catch (e) { issue(errors, e.message, p); }
     }
-    try { residentBytes(textures); } catch (e) { issue(errors, e.message, 'textures'); }
+    try {
+      const declaredTextureBytes = residentBytes(textures);
+      if (mode === 'family' && !profiles.length) {
+        metrics.declaredTextureBytes = declaredTextureBytes;
+        if (declaredTextureBytes > TEXTURE_CAPS[3]) issue(errors, 'RESIDENT_TEXTURE_CAP', 'textures', { actual: declaredTextureBytes, cap: TEXTURE_CAPS[3] });
+      }
+    } catch (e) { issue(errors, e.message, 'textures'); }
     for (const part of parts) {
       const p = `parts.${part.id}`, table = TABLES[part.kind];
       const known = part.kind === 'body' ? ['N1_body_male', 'N1_body_female'].includes(part.designId) : part.kind === 'classB' ? ['G13', 'G14', 'G15', 'G19', 'G09_tied'].includes(part.designId) : part.kind === 'headwear' && part.designId === 'helmet' || kit[table]?.some(x => x.id === part.designId);
@@ -659,7 +665,10 @@ export function validateBundle(manifest, inputs = {}) {
     }
     for (const id of manifest.propIds) if (!parts.some(p => p.kind === 'prop' && p.designId === id)) issue(errors, 'UNRESOLVED_PROP', 'propIds', id);
     for (const part of parts.filter(p => p.kind === 'prop')) if (!propSet.has(part.designId)) issue(errors, 'UNLISTED_PROP', 'parts', part.designId);
-    if (!profiles.length) issue(errors, 'PROFILE_COVERAGE', 'profiles');
+    if (!profiles.length) {
+      if (mode === 'family') metrics.profiles = 0;
+      else issue(errors, 'PROFILE_COVERAGE', 'profiles');
+    }
     for (const profile of profiles) {
       const p = `profiles.${profile.id}`, tier = profile.tier;
       if (!Number.isInteger(tier) || tier < 0 || tier > 3) { issue(errors, 'TIER', p); continue; }
@@ -728,7 +737,7 @@ export function validateBundle(manifest, inputs = {}) {
       metrics.profiles.push({ id: profile.id, tier, residentBytes: resident, heroBytes: hero, payloadBytes: payload });
     }
     if (mode === 'pilot' && !equal([...manifest.looks.map(l => l.d4Id)].sort(), ['coba', 'tour_minh', 'dieu_bt', 'captain', 'hue_nhanghi', 'sau_bien3'].sort())) issue(errors, 'PILOT_COVERAGE', 'looks');
-    if (mode === 'family' && !parts.length) issue(errors, 'EMPTY_FAMILY', 'parts');
+    if (mode === 'family' && !parts.length && !textures.length) issue(errors, 'EMPTY_FAMILY', 'parts');
     if (mode === 'world' && !manifest.worldEvidence?.renderer) issue(errors, 'WORLD_EVIDENCE', 'worldEvidence');
   } catch (error) { issue(errors, 'MALFORMED_BUNDLE', 'bundle', error.message); }
   return finish(errors, metrics, mode === 'bundle' ? 'full-bundle' : `${mode}-subset`);

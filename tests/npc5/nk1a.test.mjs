@@ -278,6 +278,168 @@ if (exists) {
     resultHas(run(ctx, 'pilot'), 'PILOT_COVERAGE'); resultHas(run(ctx, 'world'), 'WORLD_EVIDENCE');
   });
 
+  await test('NK1aFU family minimum: texture-only families pass without tier profiles', () => {
+    const ctx = context(), r = run(ctx);
+    assert.equal(r.ok, true, JSON.stringify(r.errors));
+    assert.equal(r.attestation, 'family-subset');
+    assert.deepEqual(r.metrics, { looks: [], profiles: 0, declaredTextureBytes: 10 });
+    const omitted = context(); delete omitted.manifest.profiles;
+    assert.deepEqual(run(omitted), r, 'family profiles may be omitted or empty');
+    const withProfile = context(); withProfile.manifest.profiles.push(profile(withProfile));
+    assert.equal(run(withProfile).ok, true, JSON.stringify(run(withProfile).errors));
+    assert.equal(run(withProfile).metrics.profiles[0].residentBytes, 10);
+  });
+
+  await test('NK1aFU family minimum: part-only families pass without tier profiles', async t => {
+    for (const [kind, id] of [['prop', 'kettle'], ['garment', 'G01']]) await t.test(kind, () => {
+      const ctx = context(); partPair(ctx, kind, id);
+      const r = run(ctx);
+      assert.equal(r.ok, true, JSON.stringify(r.errors));
+      assert.equal(r.attestation, 'family-subset');
+      assert.deepEqual(r.metrics, { looks: [], profiles: 0, declaredTextureBytes: 10 });
+      assert.ok(ctx.manifest.parts.length, 'parts retain their required tint textures');
+    });
+  });
+
+  await test('NK1aFU family minimum: empty parts and textures still fail EMPTY_FAMILY', () => {
+    const ctx = context(); ctx.manifest.textures = [];
+    const r = run(ctx); resultHas(r, 'EMPTY_FAMILY');
+    assert.deepEqual(r.errors.map(e => e.code), ['EMPTY_FAMILY']);
+    assert.deepEqual(r.metrics, { looks: [], profiles: 0, declaredTextureBytes: 0 });
+    assert.equal(r.attestation, null);
+  });
+
+  await test('NK1aFU family minimum: texture checks still reject every violation without parts or profiles', async t => {
+    const mutations = [
+      ['missing mip', ctx => { texture(ctx, 'mipped', 4, 4).mips.pop(); }, 'MIP_CHAIN'],
+      ['overlapping atlas', ctx => {
+        const atlas = texture(ctx, 'atlas', 16, 16); atlas.samplerMaxLevel = 1;
+        ctx.manifest.atlases.push({ id: 'A', textureId: atlas.id, maxMip: 1, tiles: [
+          { id: 'one', mips: [{ x: 1, y: 1, width: 4, height: 4, gutter: 1 }, { x: 1, y: 1, width: 2, height: 2, gutter: 1 }] },
+          { id: 'two', mips: [{ x: 9, y: 1, width: 4, height: 4, gutter: 1 }, { x: 3, y: 1, width: 2, height: 2, gutter: 1 }] },
+        ] });
+      }, 'ATLAS_OVERLAP'],
+      ['missing gutter', ctx => {
+        const atlas = texture(ctx, 'atlas', 4, 4); atlas.samplerMaxLevel = 0;
+        ctx.manifest.atlases.push({ id: 'A', textureId: atlas.id, maxMip: 0,
+          tiles: [{ id: 'one', mips: [{ x: 1, y: 1, width: 1, height: 1, gutter: 0 }] }] });
+      }, 'ATLAS_GUTTER_OR_MIP'],
+      ['file hash', ctx => { ctx.manifest.textures[0].file.sha256 = '0'.repeat(64); }, 'HASH_MISMATCH'],
+      ['content hash', ctx => { ctx.manifest.textures[0].contentSha256 = '0'.repeat(64); }, 'TEXTURE_HASH'],
+      ['file bytes', ctx => { ctx.manifest.textures[0].file.bytes++; }, 'HASH_MISMATCH'],
+      ['unsafe path', ctx => { ctx.manifest.textures[0].file.path = '../escape.raw'; }, 'UNSAFE_PATH'],
+      ['duplicate id', ctx => { ctx.manifest.textures.push(clone(ctx.manifest.textures[0])); }, 'DUPLICATE_OR_INVALID_ID'],
+      ['conflicting allocation', ctx => {
+        const copy = texture(ctx, 'mask_copy', 2, 2); copy.allocationId = 'mask';
+      }, 'ALLOCATION_CONFLICT'],
+    ];
+    for (const [label, mutate, code] of mutations) await t.test(label, () => {
+      const ctx = context(); mutate(ctx);
+      const r = run(ctx); resultHas(r, code);
+      assert.equal(r.attestation, null);
+      assert.ok(r.errors.every(e => !['EMPTY_FAMILY', 'PROFILE_COVERAGE'].includes(e.code)), JSON.stringify(r.errors));
+      resultHas(run(ctx, 'bundle'), 'BUNDLE_LOOK_COVERAGE');
+    });
+  });
+
+  await test('NK1aFU family minimum: parts keep geometry, skin, morph, hash, twin and triangle checks', async t => {
+    const cases = [
+      ['part hash', () => { const ctx = family(); ctx.manifest.parts[0].file.sha256 = '0'.repeat(64); return ctx; }, 'HASH_MISMATCH'],
+      ['skin', () => family('garment', 'G01', 'l0', 1, 'M', { weightSum: .99 }), 'SKIN_WEIGHT_SUM'],
+      ['morph', () => { const ctx = family('garment', 'G01'); ctx.manifest.parts[0].morphs.build_slim = .71; return ctx; }, 'MORPH_RANGE'],
+      ['measured triangles', () => { const ctx = family(); ctx.manifest.parts[0].triangles++; return ctx; }, 'TRIANGLE_MEASUREMENT'],
+      ['kit row cap', () => family('prop', 'kettle', 'l0', 10000), 'PART_TRIANGLE_CAP'],
+      ['category cap', () => family('garment', 'G01', 'l0', 3001), 'CATEGORY_TRIANGLE_CAP'],
+      ['missing twin', () => { const ctx = family(); ctx.manifest.parts.pop(); return ctx; }, 'MISSING_TWIN'],
+    ];
+    for (const [label, make, code] of cases) await t.test(label, () => {
+      const ctx = make(); ctx.manifest.profiles = [];
+      const r = run(ctx); resultHas(r, code);
+      assert.ok(r.errors.every(e => e.code !== 'PROFILE_COVERAGE'), JSON.stringify(r.errors));
+    });
+  });
+
+  await test('NK1aFU family minimum: allocation identity counts shared textures once and separate copies over 96 MiB', () => {
+    const ctx = context(), cap = 96 * 1048576;
+    ctx.manifest.textures = [];
+    // One compact PNG has a 1 MiB base plus its mip chain; declarations share
+    // the same encoded buffer so the regression needs no large binary fixture.
+    const t = texture(ctx, 'large', 512, 512), encoded = png(512, 512);
+    t.encoding = 'png'; t.mipGeneration = 'complete-gpu-chain';
+    t.file = file(ctx.files, 'fixtures/nk1a/large.png', encoded); t.contentSha256 = digest(encoded);
+    const size = 1398100; assert.equal(residentBytes([t]), size);
+    for (let i = 1; i < 72; i++) ctx.manifest.textures.push({ ...t, id: `copy_${i}`, allocationId: `copy_${i}` });
+    texture(ctx, 'cap_tail', 1, 1, 'other', 'r8', cap - size * 72);
+    ctx.manifest.textures.push({ ...t, id: 'shared_alias' });
+    const valid = run(ctx);
+    assert.equal(valid.ok, true, JSON.stringify(valid.errors));
+    assert.deepEqual(valid.metrics, { looks: [], profiles: 0, declaredTextureBytes: cap });
+    ctx.manifest.textures.push({ ...t, id: 'extra_allocation', allocationId: 'extra_allocation' });
+    const r = run(ctx); resultHas(r, 'RESIDENT_TEXTURE_CAP');
+    assert.deepEqual(r.errors, [{ code: 'RESIDENT_TEXTURE_CAP', path: 'textures', detail: { actual: cap + size, cap } }]);
+    assert.equal(r.metrics.declaredTextureBytes, cap + size);
+    resultHas(run(ctx, 'bundle'), 'PROFILE_COVERAGE');
+  });
+
+  await test('NK1aFU family minimum: declared texture budget rejects exactly T3 cap +1 byte', () => {
+    const ctx = context(), cap = 96 * 1048576;
+    texture(ctx, 'resident_extra', 1, 1, 'other', 'r8', cap - 10 + 1);
+    const r = run(ctx); resultHas(r, 'RESIDENT_TEXTURE_CAP');
+    assert.deepEqual(r.errors, [{ code: 'RESIDENT_TEXTURE_CAP', path: 'textures', detail: { actual: cap + 1, cap } }]);
+    assert.equal(r.metrics.declaredTextureBytes, cap + 1);
+  });
+
+  await test('NK1aFU family minimum: bundle, pilot and world retain mandatory profiles and coverage', async t => {
+    for (const parts of [false, true]) for (const mode of ['bundle', 'pilot', 'world']) await t.test(`${mode}/${parts ? 'parts' : 'textures'}`, () => {
+      const ctx = context(); if (parts) partPair(ctx, 'prop', 'kettle');
+      ctx.manifest.worldEvidence = { renderer: 'fixture-renderer' };
+      const r = run(ctx, mode); resultHas(r, 'PROFILE_COVERAGE');
+      assert.equal(r.attestation, null);
+      if (mode === 'pilot') resultHas(r, 'PILOT_COVERAGE');
+      if (mode === 'bundle') for (const code of ['BUNDLE_LOOK_COVERAGE', 'BUNDLE_PART_COVERAGE', 'MISSING_PROP']) resultHas(r, code);
+    });
+    for (const mode of ['family', 'bundle', 'pilot', 'world']) await t.test(`${mode}/invalid profiles`, () => {
+      const ctx = context(); ctx.manifest.profiles = null; resultHas(run(ctx, mode), 'BUNDLE_ARRAYS');
+    });
+    const ctx = family(); ctx.manifest.profiles[0].payloadFiles = [];
+    resultHas(run(ctx), 'UNCOUNTED_PAYLOAD');
+  });
+
+  await test('NK1aFU family minimum: CLI preserves receipt shape and exits 0 or 1 for family manifests', async t => {
+    const cases = [
+      ['texture-only', context, 0],
+      ['part-only', () => { const ctx = context(); partPair(ctx, 'prop', 'kettle'); return ctx; }, 0],
+      ['empty', () => { const ctx = context(); ctx.manifest.textures = []; return ctx; }, 1, 'EMPTY_FAMILY'],
+      ['bad hash', () => { const ctx = context(); ctx.manifest.textures[0].file.sha256 = '0'.repeat(64); return ctx; }, 1, 'HASH_MISMATCH'],
+    ];
+    for (const [label, make, status, code] of cases) await t.test(label, () => {
+      const ctx = make();
+      // Supply fixture buffers to the CLI reader in memory and capture its
+      // writes, keeping all synthetic GLB/texture bytes off disk and Git.
+      const script = `import fs from 'node:fs/promises'; import { pathToFileURL } from 'node:url'; import { syncBuiltinESMExports } from 'node:module';
+        const { manifest, entries, modulePath } = JSON.parse(process.argv[1]);
+        const files = new Map(entries.map(([p, b]) => [p, Buffer.from(b, 'base64')]));
+        const readFile = fs.readFile.bind(fs), lstat = fs.lstat.bind(fs);
+        fs.readFile = async (p, ...args) => p === 'MANIFEST.json' || p.endsWith('/MANIFEST.json') ? JSON.stringify(manifest) : files.has(p) ? files.get(p) : readFile(p, ...args);
+        fs.lstat = async p => [...files.keys()].some(f => f === p || f.startsWith(p + '/')) ? { isSymbolicLink: () => false } : lstat(p);
+        fs.mkdir = async () => {};
+        fs.writeFile = async (_p, data) => process.stderr.write('RECEIPT:' + data);
+        syncBuiltinESMExports();
+        process.argv = [process.execPath, modulePath, '--mode', 'family', '--input', 'MANIFEST.json', '--out', 'RECEIPT.json'];
+        await import(pathToFileURL(modulePath).href);`;
+      const entries = [...ctx.files].filter(([p]) => p.startsWith('fixtures/nk1a/')).map(([p, bytes]) => [path.join(root, p), Buffer.from(bytes).toString('base64')]);
+      const r = spawnSync(process.execPath, ['--input-type=module', '-e', script,
+        JSON.stringify({ manifest: ctx.manifest, entries, modulePath: fileURLToPath(moduleUrl) })], { cwd: root, encoding: 'utf8', timeout: 15000 });
+      assert.equal(r.status, status, r.stderr);
+      assert.match(r.stderr, /^RECEIPT:/);
+      const receipt = JSON.parse(r.stderr.slice('RECEIPT:'.length));
+      assert.deepEqual(Object.keys(receipt), ['ok', 'errors', 'metrics', 'attestation']);
+      assert.deepEqual(JSON.parse(r.stdout), { ok: status === 0, mode: 'family', errors: receipt.errors.length, attestation: status === 0 ? 'family-subset' : null });
+      if (code) resultHas(receipt, code);
+      else assert.deepEqual(receipt.metrics, { looks: [], profiles: 0, declaredTextureBytes: 10 });
+    });
+  });
+
   await test('every numeric lower kit-row cap rejects +1 triangle, including hero and class B', async t => {
     const rows = contract.partBudgets.filter(p => p.cap !== null);
     assert.ok(rows.length > 350);
