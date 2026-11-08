@@ -11,8 +11,10 @@ const sha=b=>createHash('sha256').update(b).digest('hex');
 const out=path.join(process.env.NX09_OUT||path.join(os.tmpdir(),'nx09'),process.env.NX09_RUN||'test');fs.mkdirSync(out,{recursive:true});
 const write=(name,value)=>fs.writeFileSync(path.join(out,name),JSON.stringify(value,null,2)+'\n');
 
-test('NX09 disabled/default/aborted mounts allocate no DOM, CSS, scene or input',async()=>{
-  const {mountCrane}=await import('../../js/jobs4/port/crane.js');
+test('NX09 disabled/default/aborted mounts allocate no DOM, CSS, scene or input',async t=>{
+  let mountCrane;
+  try{({mountCrane}=await import('../../js/jobs4/port/crane.js'));}
+  catch(e){if(e?.code==='ERR_MODULE_NOT_FOUND'&&/'three'/.test(e.message)){t.skip('crane.js needs a bare "three" resolver (node_modules/three)');return;}throw e;}
   const controller=new AbortController();controller.abort();const original=globalThis.document;
   let accesses=0,domAccesses=0;globalThis.document=new Proxy({},{get(){domAccesses++;throw Error('inactive mount allocated DOM/CSS');}});
   try{
