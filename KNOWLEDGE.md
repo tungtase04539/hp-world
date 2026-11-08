@@ -2336,6 +2336,11 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     Sửa: XB2cH (hook + XB2-in), XB8c1FF xếp lại có R0-ov, SPEC_XB5b. selfcheck mục 7 so `--attach` của việc hậu tố với việc gốc (đã bắt
     đúng XB8c1FF); mục 8 báo đặc tả hứa "Next session/phiên 2 (<TAG>)" mà <TAG> chưa có đặc tả/việc. Luật: việc làm lại CHÉP ARGS việc gốc rồi sửa.
 
+70. **Laptop vào Modern Standby (ngắt mạng) khi màn hình tắt — dây chuyền đứng 11:42–16:20 và 16:51–18:33** (08/11): ASUS ProArt P16 chỉ có
+    S0 Low Power Idle; `SetThreadExecutionState(ES_SYSTEM_REQUIRED)` KHÔNG chặn được (chỉ yêu cầu MÀN HÌNH mới chặn). Chủ dự án chọn "màn đen
+    khi rảnh": `phaseD/blackidle.ps1` — rảnh ≥ 5 phút ⇒ cửa sổ đen toàn màn hình (OLED đen = tắt điểm ảnh, không lưu ảnh) + ES_DISPLAY_REQUIRED;
+    chạm phím/chuột là tắt; đang giữ khoá gpulock thì KHÔNG che (Chrome bị che sẽ ngừng vẽ) mà chỉ giữ màn hình. Kiểm: Get-WinEvent System id 506/507.
+    Kèm: waker.sh thoát ở 28 phút (trước khi Monitor 30 phút hết hạn) nên không còn đọc dòng nào khi không ai nghe.
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
 100 s) từ VPS1; systemd `hp-boxq` BUDGET_MB 57344 / CPU_MAX 48 (~9 hộp). Laptop: `phaseD/box/vpssync2.sh` (hàng `queue-vps2/`, dòng nhật ký `(vps2)`),
