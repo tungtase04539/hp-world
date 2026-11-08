@@ -1483,7 +1483,7 @@ if (code !== '0') console.log('ACCEPT_FAIL ' + fails + ': tests/x.test.mjs broke
 process.exit(+code);
 `);
   const body = sh.slice(a, b).split('/work/attach/primer/accept_check.mjs').join(acc ? `${d}/acc/accept_check.mjs` : `${d}/none/accept_check.mjs`)
-    .split('/work/evidence/accept').join(`${d}/ev/accept`);
+    .split('/work/evidence/accept').join(`${d}/ev/accept`).split('ACC_TMPS="/tmp /work"').join(`ACC_TMPS="${d}/tmpa"`);
   const h = `set -u
 OUT=${d}/out; W=${d}/w; mkdir -p "$OUT" "$W"
 log() { echo "[box 00:00:00] $*" >> "$OUT/box.log"; }
@@ -1550,7 +1550,7 @@ test('run.sh accept_flow + accept_check.mjs THẬT (primer): GO + test hỏng �
   fs.mkdirSync(`${W}/tests`); fs.mkdirSync(`${W}/docs`);
   fs.writeFileSync(`${W}/tests/a.test.mjs`, "import test from 'node:test'; import assert from 'node:assert'; import { f } from '../js/a.js';\ntest('a', () => assert.equal(f(), 2));\n");
   fs.writeFileSync(`${W}/docs/XB9_REPORT.md`, '# XB9\n\nSTATUS: GO\n'); g('add', '-A'); g('commit', '-qm', 'work');
-  const body = sh.slice(a, b).split('/work/attach/primer/accept_check.mjs').join(`${PRIMER.replace(/\\/g, '/')}/accept_check.mjs`).split('/work/evidence/accept').join(`${d}/ev/accept`);
+  const body = sh.slice(a, b).split('/work/attach/primer/accept_check.mjs').join(`${PRIMER.replace(/\\/g, '/')}/accept_check.mjs`).split('/work/evidence/accept').join(`${d}/ev/accept`).split('ACC_TMPS="/tmp /work"').join(`ACC_TMPS="${d}/tmpa"`);
   const h = `set -u
 OUT=${d}/out; W=${W}; mkdir -p "$OUT"
 log() { echo "[box 00:00:00] $*" >> "$OUT/box.log"; }
@@ -1574,4 +1574,67 @@ echo "CODE=$CODE N=$N"
   assert.equal(p.ok, true);
   assert.match(fs.readFileSync(`${d}/prompt.md`, 'utf8'), /ACCEPT_FAIL tests_failed: .*tests\/a\.test\.mjs/);
   assert.ok(JSON.parse(fs.readFileSync(`${d}/ev/accept/round2.json`, 'utf8')).ok);
+});
+
+// 08/11 vòng sửa 1: accept_check chạy test NGAY TRONG cây làm việc ⇒ trước mỗi vòng hộp commit phần dở của tác tử, sau vòng reap
+// (tiến trình test/Chromium sót) rồi đưa cây về đúng commit đó (rác test không lọt vào patch); worktree base tạm bị bỏ dở được dọn.
+test('run.sh accept_flow: commit việc dở trước kiểm, reap + khôi phục cây SAU mỗi vòng (trước vòng sửa), dọn acc-base-* sót', { skip: !GITBASH && 'không có bash' }, async () => {
+  const { parseAccept } = await import('../../tools/ai/box_codex.mjs');
+  const sh = readBox('run.sh');
+  const a = sh.indexOf('# ---- accept begin ----'), b = sh.indexOf('# ---- accept end ----');
+  assert.ok(sh.slice(a, b).includes('ACC_TMPS="/tmp /work"'));
+  const d = tdir('boxaccT-').replace(/\\/g, '/'); const W = `${d}/w`; fs.mkdirSync(W); fs.mkdirSync(`${d}/acc`);
+  const g = (...x) => execFileSync('git', x, { cwd: W, encoding: 'utf8' });
+  g('init', '-q', '-b', 'main'); g('config', 'user.name', 't'); g('config', 'user.email', 't@t'); g('config', 'core.autocrlf', 'false');
+  fs.mkdirSync(`${W}/js`); fs.writeFileSync(`${W}/js/a.js`, 'export const f = 1;\n'); fs.writeFileSync(`${W}/.gitignore`, 'node_modules/\n'); g('add', '-A'); g('commit', '-qm', 'base');
+  fs.mkdirSync(`${W}/node_modules/p`, { recursive: true }); fs.writeFileSync(`${W}/node_modules/p/index.js`, 'dep\n');   // bị ignore: phải còn nguyên
+  // việc DỞ của tác tử (chưa commit): sửa + tệp mới
+  fs.writeFileSync(`${W}/js/a.js`, 'export const f = 2; // agent\n'); fs.writeFileSync(`${W}/js/agent.js`, 'export const g = 1;\n');
+  fs.mkdirSync(`${d}/tmpa/acc-base-stale/wt`, { recursive: true }); fs.writeFileSync(`${d}/tmpa/acc-base-stale/wt/x`, 'x');
+  // accept_check GIẢ: mỗi lần ghi rác vào cây (sửa tệp theo dõi, tệp mới, commit lạc) rồi trượt lần 1, đạt lần 2
+  fs.writeFileSync(`${d}/acc/accept_check.mjs`, `import fs from 'node:fs'; import { execFileSync } from 'node:child_process';
+const nf = ${JSON.stringify(`${d}/acc/n`)}; const n = fs.existsSync(nf) ? +fs.readFileSync(nf, 'utf8') : 0; fs.writeFileSync(nf, String(n + 1));
+fs.appendFileSync(${JSON.stringify(`${d}/seq`)}, 'ACC' + (n + 1) + ' status=' + execFileSync('git', ['status', '--porcelain'], { encoding: 'utf8' }).trim().split('\\n').filter(Boolean).length + '\\n');
+fs.writeFileSync('js/a.js', 'DEBRIS from test ' + n + '\\n'); fs.mkdirSync('tests', { recursive: true }); fs.writeFileSync('tests/debris_' + n + '.txt', 'x');
+if (n === 1) { fs.writeFileSync('stray.txt', 's'); execFileSync('git', ['add', 'stray.txt']); execFileSync('git', ['commit', '-qm', 'stray commit by a test']); }
+console.log('ACCEPT_SUMMARY ok=' + (n ? 1 : 0) + ' status=GO fails=' + (n ? '-' : 'tests_failed')); process.exit(n ? 0 : 1);
+`);
+  const body = sh.slice(a, b).split('/work/attach/primer/accept_check.mjs').join(`${d}/acc/accept_check.mjs`).split('/work/evidence/accept').join(`${d}/ev/accept`)
+    .split('ACC_TMPS="/tmp /work"').join(`ACC_TMPS="${d}/tmpa"`);
+  const h = `set -u
+OUT=${d}/out; W=${W}; mkdir -p "$OUT"
+log() { echo "[box 00:00:00] $*" >> "$OUT/box.log"; }
+T=7200; START=$(date +%s)
+left() { echo $(( T - ($(date +%s) - START) )); }
+reap() { echo REAP >> ${d}/seq; }
+fail() { echo "FAIL $*"; exit 9; }
+ACC_PROMPT=${d}/prompt.md; BOX_TAG=XB9; unset BOX_DRY
+CODE=0; N=0
+codex_loop() { N=$((N + 1)); echo "CODEX a.js=$(cat "$W/js/a.js" | head -1) status=$(cd "$W" && git status --porcelain | wc -l)" >> ${d}/seq; CODE=0; }
+${body}
+echo "CODE=$CODE N=$N"
+`;
+  fs.writeFileSync(`${d}/h.sh`, h);
+  const r = spawnSync(GITBASH, [`${d}/h.sh`], { encoding: 'utf8', timeout: 120000 });
+  const blog = fs.readFileSync(`${d}/out/box.log`, 'utf8'), seq = fs.readFileSync(`${d}/seq`, 'utf8').trim().split('\n');
+  assert.match(r.stdout, /CODE=0 N=1/, r.stdout + r.stderr + blog);
+  // kiểm chạy trên cây SẠCH; reap sau mỗi vòng, TRƯỚC phiên sửa; phiên sửa thấy cây đã khôi phục (việc của tác tử, không rác)
+  assert.deepEqual(seq.map((l) => l.replace(/ a\.js=.*status=/, ' status=')), ['ACC1 status=0', 'REAP', 'CODEX status=0', 'REAP', 'ACC2 status=0', 'REAP'], seq.join('\n'));
+  assert.match(seq[2], /a\.js=export const f = 2; \/\/ agent/);
+  assert.equal(g('log', '--format=%s', '-1', 'HEAD~0').trim(), 'box: thay đổi chưa commit trước nghiệm thu');
+  assert.equal(g('show', 'HEAD:js/agent.js'), 'export const g = 1;\n');
+  // sau vòng 2: commit lạc của test bị bỏ, rác bị xoá, cây sạch, node_modules (ignore) còn nguyên
+  assert.equal(g('status', '--porcelain').trim(), ''); assert.equal(fs.existsSync(`${W}/stray.txt`), false); assert.equal(fs.existsSync(`${W}/tests`), false);
+  assert.equal(fs.readFileSync(`${W}/js/a.js`, 'utf8'), 'export const f = 2; // agent\n');
+  assert.equal(fs.readFileSync(`${W}/node_modules/p/index.js`, 'utf8'), 'dep\n');
+  assert.equal(fs.existsSync(`${d}/tmpa/acc-base-stale`), false);
+  assert.match(blog, /accept: restored the tree after the check \(\d+ status lines\)/); assert.match(blog, /accept: restored the tree after the check \(\d+ status lines, HEAD moved\)/);
+  assert.match(fs.readFileSync(`${d}/prompt.md`, 'utf8'), /tests_preexisting also fail on the base commit - they are NOT yours/);
+  assert.equal(parseAccept(blog).ok, true);
+});
+
+test('run.sh accept_flow: cây không phải git ⇒ không khôi phục (không mất việc), vẫn reap sau mỗi vòng', { skip: !GITBASH && 'không có bash' }, () => {
+  const r = runAcceptFlow('boxaccU-', { plan: '1 GO tests_failed\n0 GO -' });
+  assert.match(r.out, /N=1 /, r.out + r.blog);
+  assert.match(r.blog, /accept: no git HEAD, tree restore off/); assert.doesNotMatch(r.blog, /restored the tree/);
 });

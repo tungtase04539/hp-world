@@ -332,6 +332,32 @@ cd "$W" || fail 12 "cd work failed"
 ACC=/work/attach/primer/accept_check.mjs
 ACC_DIR=/work/evidence/accept
 ACC_FAILS=-
+AG="git -c core.hooksPath=/dev/null -c core.fsmonitor=false"
+ACC_TMPS="/tmp /work"   # nơi accept_check đặt worktree base tạm (acc-base-*): dọn nếu nó bị giết giữa chừng
+ACC_HEAD=
+# accept_check chạy test của nhánh NGAY TRONG cây làm việc: test ghi vào cây (tests/j12b_spots.test.mjs ghi rồi khôi phục
+# js/shared/kite_spots.js…) hay bị giết giữa chừng để lại rác mà `git add -A` lúc xuất sẽ gom vào patch; tiến trình test (node --test con,
+# Chromium) ở nhóm riêng nên timeout không giết hết. Trước mỗi vòng: commit phần chưa commit (bước xuất vốn cũng làm) ⇒ cây sạch. Sau vòng:
+# reap rồi đưa cây về đúng commit đó (reset --hard + clean -fd, KHÔNG -x: node_modules/asset bị ignore giữ nguyên). Không có HEAD / cây
+# không sạch được ⇒ không khôi phục (không bao giờ xoá việc của tác tử).
+acc_pre() {
+  ACC_HEAD=
+  { $AG -C "$W" add -A -- . "${ADD_EXCL:-:(exclude,glob)**/node_modules/**}" && $AG -C "$W" commit -q --no-verify -m "box: thay đổi chưa commit trước nghiệm thu"; } >/dev/null 2>&1
+  ACC_H=$($AG -C "$W" rev-parse -q --verify HEAD 2>/dev/null) || { log "accept: no git HEAD, tree restore off"; return 0; }
+  if [ -n "$($AG -C "$W" status --porcelain --untracked-files=all 2>/dev/null | head -1)" ]; then log "accept: tree not clean before the check, tree restore off"; return 0; fi
+  ACC_HEAD=$ACC_H
+}
+acc_post() {
+  reap
+  cd "$W" || fail 12 "cd work failed"
+  for ACC_D in $ACC_TMPS; do rm -rf "$ACC_D"/acc-base-* 2>/dev/null; done; $AG -C "$W" worktree prune >/dev/null 2>&1
+  [ -n "$ACC_HEAD" ] || return 0
+  ACC_N=$($AG -C "$W" status --porcelain --untracked-files=all 2>/dev/null | wc -l); ACC_H=$($AG -C "$W" rev-parse -q --verify HEAD 2>/dev/null)
+  if [ "$ACC_N" -gt 0 ] || [ "$ACC_H" != "$ACC_HEAD" ]; then
+    $AG -C "$W" reset -q --hard "$ACC_HEAD" >/dev/null 2>&1; $AG -C "$W" clean -fdq >/dev/null 2>&1
+    log "accept: restored the tree after the check ($ACC_N status lines$([ "$ACC_H" = "$ACC_HEAD" ] || echo ', HEAD moved'))"
+  fi
+}
 accept_run() { # $1 = vòng (1|2). Trả mã thoát accept_check (0 đạt, 1 trượt, 2 lỗi, 124 quá giờ); 125 = bỏ qua vì hết giờ.
   R=$1; L=$(left); TO=$((L - 240)); [ "$TO" -gt "${BOX_ACCEPT_MAX_SEC:-2400}" ] && TO=${BOX_ACCEPT_MAX_SEC:-2400}
   if [ "$TO" -lt 90 ]; then log "accept round $R skipped: only ${L}s left"; return 125; fi
@@ -348,13 +374,13 @@ accept_run() { # $1 = vòng (1|2). Trả mã thoát accept_check (0 đạt, 1 tr
 }
 accept_flow() {
   [ -f "$ACC" ] || { log "accept skipped: no accept_check.mjs (primer not attached)"; return 0; }
-  accept_run 1; C=$?
+  acc_pre; accept_run 1; C=$?; acc_post   # reap TRƯỚC vòng sửa: không để test/Chromium sót sống qua phiên Codex
   [ "$C" = 1 ] || return 0
   REAL=$(printf '%s\n' "$ACC_FAILS" | tr ',' '\n' | grep -v -e '^uncommitted$' -e '^-$' -e '^$' | wc -l)
   if [ "$REAL" -eq 0 ]; then log "accept: only uncommitted changes, the box commits them at export (no fix round)"; return 0; fi
   L=$(left)
   if [ $((L * 100)) -lt $((T * 15)) ]; then log "accept fix round skipped: ${L}s left < 15% of ${T}s"; return 0; fi
-  { printf '%s\n\n' "BOX ACCEPTANCE CHECK FAILED. After you stopped, the box ran \`node $ACC\` (tag ${BOX_TAG:-?}) and it failed (output below; full copy in $ACC_DIR/round1.txt). Fix these acceptance failures, then re-run accept_check (\`node $ACC --tag ${BOX_TAG:-<TAG>}\`) until it passes. If a failure cannot be fixed honestly, change the LAST line of the report to 'STATUS: NO-GO ...' or 'STATUS: PARTIAL ...' with the reason - never game the check. Your background processes were stopped. Commit everything. About $((L / 60)) minutes of wall time remain; keep the task's time budget and report rules."
+  { printf '%s\n\n' "BOX ACCEPTANCE CHECK FAILED. After you stopped, the box ran \`node $ACC\` (tag ${BOX_TAG:-?}) and it failed (output below; full copy in $ACC_DIR/round1.txt). Fix these acceptance failures, then re-run accept_check (\`node $ACC --tag ${BOX_TAG:-<TAG>}\`) until it passes. If a failure cannot be fixed honestly, change the LAST line of the report to 'STATUS: NO-GO ...' or 'STATUS: PARTIAL ...' with the reason - never game the check. ACCEPT_WARN lines are not failures; files under tests_preexisting also fail on the base commit - they are NOT yours, do not fix them. The box committed your uncommitted changes as 'box: thay đổi chưa commit trước nghiệm thu', then restored the tree after the check; your background processes were stopped. Commit everything. About $((L / 60)) minutes of wall time remain; keep the task's time budget and report rules."
     echo '```'; head -c 8000 "$ACC_DIR/round1.txt"; echo; echo '```'; } > "$ACC_PROMPT"
   log "accept fix round start (left ${L}s of ${T}s)"
   FIRST_CODE=$CODE
@@ -363,7 +389,7 @@ accept_flow() {
   CODE=$FIRST_CODE
   reap
   cd "$W" || fail 12 "cd work failed"
-  accept_run 2
+  acc_pre; accept_run 2; acc_post
   return 0
 }
 [ "${BOX_DRY:-0}" = 0 ] && accept_flow

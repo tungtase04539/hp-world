@@ -468,6 +468,12 @@ node process_osm.mjs     # sinh ../js/mapdata.js + mask_debug.png + log kiểm t
   (`codex_loop 3` = `resume --last` với đầu ra kiểm; resume trượt ⇒ phiên mới mode 4), rồi kiểm lần 2. Máy chủ: `parseAccept(box.log)` →
   `accept` trong meta.json + tóm tắt (tham khảo — tác tử sửa được mọi thứ trong hộp). exit_code của lượt giữ theo lượt Codex đầu.
   Test bash của run.sh (Git Bash) quá 60 s khi laptop 100 % CPU (fork ~1,4 s) — chạy trong hp-box:2 (Linux): xem tests/ai/box_codex.test.mjs.
+  Vòng sửa 1 (08/11, §8e #71): chỉ test MỚI hỏng mới trượt — tệp hỏng được chạy lại trên base trong `git worktree` tạm (/tmp, rồi /work;
+  node_modules/asset bị ignore link sang), hỏng cả ở base ⇒ ACCEPT_WARN tests_preexisting ("không phải của bạn, đừng sửa"); FULL quá giờ chỉ
+  cảnh báo; test chạy trong nhóm tiến trình riêng (quá giờ / SIGTERM ⇒ giết cả nhóm). Chỉ-docs mà GO chỉ trượt khi spec khai phạm vi có mã
+  (`# SCOPE:` / "May create only:"); việc REPORT-ONLY (QA1–QA6) GO hợp lệ. Provides: dòng trần `path :: regex` trong mục "Provides" được kiểm;
+  mục văn xuôi (`foo(opts)`, `{a,b}.js`) chỉ cảnh báo. run.sh: commit việc dở TRƯỚC mỗi vòng kiểm, reap + `reset --hard`/`clean -fd` (không -x)
+  về đúng commit đó SAU mỗi vòng (rác test không vào patch; tiến trình sót chết trước vòng sửa), dọn acc-base-* sót.
 
 ```bash
 # Windows (từ Đợt 3 WP8): Chrome HỆ THỐNG headless + GPU thật (ANGLE d3d11) qua playwright-core — tools/qa/launch.mjs.
@@ -2349,6 +2355,17 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     khi rảnh": `phaseD/blackidle.ps1` — rảnh ≥ 5 phút ⇒ cửa sổ đen toàn màn hình (OLED đen = tắt điểm ảnh, không lưu ảnh) + ES_DISPLAY_REQUIRED;
     chạm phím/chuột là tắt; đang giữ khoá gpulock thì KHÔNG che (Chrome bị che sẽ ngừng vẽ) mà chỉ giữ màn hình. Kiểm: Get-WinEvent System id 506/507.
     Kèm: waker.sh thoát ở 28 phút (trước khi Monitor 30 phút hết hạn) nên không còn đọc dòng nào khi không ai nghe.
+
+71. **Cổng nghiệm thu / cổng khói GPU mới đẻ ra vòng sửa trả tiền giả và lỗ an toàn** (08/11, phản biện TASK A+C): accept_check trượt vì 27 tệp
+    noibo đã đỏ sẵn (vòng sửa bảo tác tử sửa test không liên quan hoặc đổi GO→NO-GO làm kẹt REQUIRES `STATUS: GO`), vì việc REPORT-ONLY (QA1–6)
+    đúng đặc tả kết thúc GO, vì `foo(opts)` bị dịch thành regex; chạy test ngay trong cây ⇒ rác vào patch. gpusmoke: Playwright thêm
+    `--no-sandbox` khi không đặt `chromiumSandbox: true`; Chrome ngầm cho loopback đi thẳng (bỏ qua proxy chết) ⇒ trang tới được MỌI cổng
+    127.0.0.1 (9Router…); việc làm lại không giới hạn tầng (Tc→Tcc→…), xếp cả khi bị loại / ADV_SKIP / song sinh đã gộp; tag mới G12cc bị
+    depsd đọc thành G12c. Sửa: so với base (worktree), cảnh báo thay trượt khi không phải lỗi của việc, khôi phục cây sau kiểm; sandbox +
+    `--proxy-bypass-list=<-loopback>;127.0.0.1:<cổng>` (THỨ TỰ quan trọng — đảo lại thì chính cổng gốc cũng hỏng; đo bằng Chrome thật) +
+    ctx.route/routeWebSocket; một tầng redo, F/FU ⇒ GPU_SMOKE_ESCALATE; không gộp ⇒ giữ cho điều phối; tag mới kiểm deps.json.
+    Luật: cổng tự động nào cũng phải (a) so với base trước khi đổ lỗi, (b) có test "dữ liệu thật đang có" (đặc tả QA2/I1c, ci/state.json),
+    (c) không tự xếp việc tốn tiền mà người điều phối vốn cũng sẽ xếp.
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
 100 s) từ VPS1; systemd `hp-boxq` BUDGET_MB 57344 / CPU_MAX 48 (~9 hộp). Laptop: `phaseD/box/vpssync2.sh` (hàng `queue-vps2/`, dòng nhật ký `(vps2)`),
