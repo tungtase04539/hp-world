@@ -1,3 +1,7 @@
+# XB5b8FFU — sửa các phát hiện sau XB5b8F
+
+**Trạng thái hiện hành: PARTIAL.** Mã đã sửa reservation tăng dần, planner worker với giới hạn host slice, batching biển, coverage trước placement và overlay obstacle thật. Giữ mặc định OFF; giới hạn/scanner/kits/mapdata/pass1/2 không đổi. Phần dưới “XB5b8F” là lịch sử, kể cả các lỗi và số đo cũ. Kết quả cuối FFU được ghi sau “Ghi chú duyệt”.
+
 # XB5b8F — vòng sửa sau review
 
 **Chưa đủ điều kiện merge/activation.** Import isolation, ABI migration và giữ tài nguyên tĩnh đã sửa. Budget Node có đủ hàng đo nhưng vượt giới hạn thật; suppression trước placement và timing đầy đủ toàn thế giới còn thiếu. `?gfx2` vẫn mặc định OFF. Không sửa giới hạn, scanner, producers ngoài allowlist, kits, asset hay cờ mặc định.
@@ -65,3 +69,84 @@ STATUS: NO-GO: budget vượt giới hạn thật; suppression trước placemen
 - Bằng chứng seq 1/2/4 worker chỉ là fixture chuẩn tắc được chia theo shard, KHÔNG chứng minh chia độc lập trên thế giới thật.
 - Bộ chọn test (129/1227) hết giờ 1200 s, chưa phải PASS; i1e_proof hết giờ cả ứng viên lẫn base.
 - Ảnh chụp `SL.obst` truyền cho GS (props.js) khiến vật chiếm chỗ của GS không đến được các bước đặt đồ cũ sau đó (quán cà phê, xe đẩy, khung A đọc `obst` thật ở props.js ~1254–1299) — việc của vòng theo dõi.
+
+## XB5b8FFU — kết quả trên snapshot hộp 09/11
+
+Base: `1c4f67206bf5151aba382307e25846e4e4537c51`; candidate code `a7eda62`, props/hook riêng `104ce8b`, actual-owner restore regression `bbaf894`. Primer `/work/attach/primer/PROJECT_PRIMER.md` và task `/in/task.md` là nguồn kiểm. Evidence hiện hành: `/work/evidence/xb5b8ffu/`; ảnh OFF: `/work/evidence/shots/xb5b8ffu-off/`. Không dùng evidence lịch sử chưa được cấp lại để kết luận FFU.
+
+### 1. Reservation và thời gian planner
+
+`layout.js` duy trì proposals theo spatial bucket, group và cell; chỉ resolve thành phần liên thông vừa chạm. Published rows dùng append/swap-removal; rejections/counts cập nhật tăng dần; groups chỉ sắp khi đọc. Không filter/sort toàn bộ collection trên mỗi reservation. Finalizer vẫn sắp stable-ID/seq. Chạy Node toàn thế giới, cùng source `worldSource()`, đủ tám pass:
+
+| Pass | Lần 1 (ms) | Lần 2 (ms) | Count T3 |
+|---|---:|---:|---:|
+| 1 | 15.68 | 15.24 | 3277 |
+| 2 | 684.83 | 641.82 | 35395 |
+| 3 | 13615.03 | 11937.22 | 7785 |
+| 4 | 250305.54 | 233373.29 | 2174 |
+| 5 | 13502.57 | 11324.42 | 20 |
+| 6 | 1585.57 | 1414.14 | 85 |
+| 7 | 16434.07 | 18440.30 | 451 |
+| 8 | 7971.42 | 2728.76 | 4930 |
+
+Prepare lần 2:3127.66ms, tổng293898.86ms; slice đồng bộ lớn nhất233373.70ms. Không gọi đường đồng bộ đó là đạt300ms. Vì pass2–8 vượt300ms, runtime >256bays hoãn **cả tám pass** tới update và dùng module worker; fixture nhỏ giữ đường cũ. `timing.mjs`, `timing.log`, `timing-2.log`, `planner-timing.json` giữ số thô.
+
+`createStreetPlannerWorker` dùng cùng producers/finalizer. Callback riêng của world đi qua batch64 + ACK; cache câu trả lời, chạy tới không còn missing query rồi mới publish. Input8rows/message, output64/nested32, host yield giữa messages và khoảng4ms khi trả lời query. Hard assertion300ms kiểm từng operation và accumulated segment trước resolve; test ép bound âm chứng minh fail closed. Exact obstacle buckets và RB dead-copy chạy trong worker; custom surface/road/claims vẫn dùng host bridge. `adaptInput` giữ road surface trước `releaseClearance`, có regression sau release. Native terrain/open-water/default-featured shortcut chỉ bật cho **offline no-road/empty-claims model**, không bật trên live world.
+
+Native Chromium module-worker probe dùng mặc định `new Worker(new URL('./place.js',import.meta.url),{type:'module'})`: deep-equal plan đồng bộ, 2legacy items/1wire/1decal,1241host samples,max1.60ms,0errors (`browser-worker.json`). Không cần import-map workaround trong worker. Fixture Node kiểm toàn-plan equality, legacy seed, cancellation/replacement, custom callbacks, obstacle bucket, dead flags không mutate host và terrain shortcut. Đây chưa phải chứng minh whole live-world readiness/render upload hay frame-time300ms.
+
+Full-world worker lần11 **exit0**: tổng237304.22ms,prepare3741.75ms,4queryrounds,57.372host samples, **max14.36ms≤300ms**. Pass1–8 cuối trong worker(ms):20.77/2981.95/10894.66/143292.14/6955.79/949.25/12551.10/3100.48; đây là thời gian CPU trong worker, không phải host slice. Counts bằng bảng đồng bộ. Assert legacy items SHA `76201aed87bf7b928001e265d3dd7004c984acd229c2f6443c02971d1ea11c4c`, trimmedT3wires SHA `75095194158749ea9753f12ae9fd90e16e828c1ed255d46d1ef9f1f847d5c02c` bằng đúng synchronous legacy boundary. `timing-worker-11.log`, `worker-world.json`.
+
+Hash canonical emission trước/sau: `b3a926a51a17e37f0b8b44480fa9740a49714aa6c20835440299b129f67eafb6`; seq `0305da99892900d9c5160696275c09eb2f8a7e0bf2961c531503556a7468fb92`. Các test pass1/2 so dispatch đủ5profile vẫn đạt; renderer source pin gốc được reconstruct quanh đúng sign-array integration, không repin. Proof1/2/4workers vẫn là fixture canonical rồi chia emission, không nhận độc lập mọi boundary thế giới.
+
+### 2. Batching và world budget
+
+`render.js` dùng `streetSignPacking` chung với Node model: giữ kích thước pixel/thuật toán cấp atlas, nguồn shard≤4pages, gộp pages thành texture-array≤64layers và geometry theo layer. Biển ở nhiều cell có thể chia sẻ draw; measurement vẫn ghi contribution theo cell thật. Giữ UV, entry mirroring, night glow, face size và toàn chữ catalogue. `Material.clone()` không copy hook nên clone mới copy đúng source `onBeforeCompile`. Tài nguyên array/geometry/material/readback thuộc owner và được dispose; không sửa kits/sign_atlas/cull.
+
+Browser raster:16T1lightbox cards, source4draws→array1draw,32triangles,16visible, **maxPixelDiff0/changedChannels0**,0shader/page/consoleerrors. Ảnh `sign-plain.png`/`sign-array.png` đã xem; cùng chữ TRÀ, màu/chiều/kích thước. Đây là proof cards tại camera30m, không phải đủ9frame/52shop/tất cả near/night/GPU. New regression dùng Three objects thật, đếm1draw/32tris và dispose array1lần. Fails-on-base: source cũ reject `Pinned sign atlas capacity/budget exceeded` cho16cards; candidate đạt (`array-red.log`, `array-green.log`, `array-regression-2.log`). XB5b6 renderer suite20/20, gồm submitted/shadow equality/lifecycle.
+
+Lệnh cuối trên code đã commit: `timeout 1200s node tools/gfx/street_budget.mjs --profile all --json`, **exit0**, **270871.22ms**. Duyệt đủ19.504/19.504cells,19.348empty,156active×5profile=**780/780cost rows**,0missing,**0failures**;240golden rows explicitN/A. `world-budget-final.json.gz`, `world-budget-final.log`, `world-budget-final.exit`, `world-budget-final-summary.json` giữ toàn kết quả. Lần trước cũng exit0/464849ms (`world-budget.json.gz`) nhưng trước multi-cell packing cuối; chỉ dùng lượt cuối làm kết luận. Lượt dừng chủ động giữ riêng `world-budget-stopped.*`, không tính PASS.
+
+| Profile | Max session calls / limit | Max street calls / limit | Max session tris / limit | Max street tris / limit | Max batch.kitCalls / limit |
+|---|---:|---:|---:|---:|---:|
+| T3 | 7 / 29 | 13 / 57 | 4970 / 420000 | 42840 / 900000 | 11 / 13 |
+| T2 | 7 / 24 | 13 / 48 | 4580 / 280000 | 33798 / 600000 | 11 / 13 |
+| T2M | 7 / 14 | 13 / 27 | 3452 / 126000 | 16866 / 270000 | 11 / 13 |
+| T1 | 4 / 11 | 10 / 21 | 1566 / 70000 | 9216 / 150000 | 9 / 13 |
+| T0 | 4 / 6 | 7 / 12 | 474 / null | 17070 / null | 6 / 13 |
+
+Mỗi max trong bảng có thể thuộc cell khác; JSON giữ cell và IDs. T1 max session ở `-1:-2`, street ở `-4:0`; T2 max street ở `-3:0`. T0 vẫn không có triangle share, whole-world ceiling400.000 không đổi. Giới hạn T1 áp dụng được với model này sau batching, không cần đổi giới hạn hay quyết định ngoại lệ.
+
+Không tăng `DRESSING_LIMITS`, `SESSION_LIMITS`, pool caps, share hoặc sửa scanner. Mutation test giữ actual1600>800, caps×2, omitted/duplicate/cost/per-pass/batch rows, missingcells và n=0 đều reject. Node gate đo topology tại camera tâm từng cell; golden/correlated full-pipeline rows vẫn explicitN/A. Không coi exit0 là đủ mọi cell đang nhìn trong một camera, texture resident thế giới thật hay GPU certificate.
+
+### 3. Coverage trước placement và phục hồi
+
+`createLegacyPlacementGate.place(category,side,slot,run)` hỏi coverage **trước** push vào lists/occ/obst/colliders. Khi planner pending, queue các candidate; plan tới replay uncovered, covered chờ readiness. Lỗi/lost/dispose xóa overlay rồi replay covered một lần qua sink emit delta meshes thật, ground/colors/collider bindings. Props: café stools/umbrellas, café+ambient carts, A-frames/bins; streetlife: market umbrella/tarp, stalls/produce, vendor stools/roadstrip và terrace café stools/canopy. NPC anchors tạo ngoài callback nên replay không nhân người. `marketT` bắt giá trị mỗi vòng để closure muộn không trượt vị trí.
+
+Tests gọi source closures thật: từng category seating/umbrellas/carts/standees không có initial mutations, restore sinh rows/mesh và collider, repeated restore không nhân bản; chợ kiểm umbrellas/stalls/seating, terrace kiểm seating/umbrella; NPC arrays giữ nguyên qua replay. Pending/uncovered test và readiness/context/disposal cũ vẫn đạt. Đây không phải full-world count parity sau khi bikes/people muộn đã chiếm chỗ: replay kiểm lại obstacle hiện hành nên có thể bỏ candidate thực sự bị chặn.
+
+### 4. Reservations tới obst thật
+
+Ngay sau `buildStreetDressing`, props gọi `GS.mergeReservations(obst)`; grid thật có overlay GS thay thế được. `hit`/`rectHit` thấy reservations; snapshots dành planner/people loại overlay để tránh tự chặn. Plan async tới cập nhật overlay trước replay; failure/lost/dispose clear overlay giữ nguyên legacy obstacles. Test nhận actual GS body, xác nhận grid thật chặn còn snapshot không chặn; context loss trả đúng grid legacy.
+
+Giới hạn rõ: với thế giới deferred, categories đồng bộ **ngoài gate** (ví dụ hydrant/xe muộn) đã chạy trước khi worker plan có kết quả; merge không dời chúng ngược thời gian. Các slots thuộc yêu cầu café/carts/A-frame/market được giữ queue tới khi có plan/overlay. Không khẳng định toàn bộ legacy thế giới có reservation ngay lúc worker còn pending.
+
+### 5. Selector, sampler và smoke
+
+Các nhóm≤5file, timeout590s; tệp health riêng timeout585s, kill-after10s. Không chạy full suite. Hai nhóm bổ sung do docs/KNOWLEDGE: `e9_xq_labels`+`solo_public`23/23. Selector cuối129files.
+
+TEST_SELECT pass=1295 fail=4 files=129 skip=20;128files hoàn tất,1file health chỉ2case đầu đạt và world-cache timeout585s. Số pass đã tính2case đầu của health; timeout không phải PASS và không đổi thành skip. `test-summary.json` ghi phép thay thế kết quả rerun để không đếm lặp. Initial completed batches1224pass/12fail/20skip/122files giữ lịch sử; batch4 timeout590s không cộng vào số đó.
+
+4failure tái hiện cùng tên trên root base (`preexisting-base-1.log`, `preexisting-base-portrait.log`): E10 census inputlist, XB2a static isolation, XB5b5 immutablewires pin và G3c portrait clipped. Không sửa ngoài phạm vi. Intermediate8renderer failures đã sửa và suite cuối20/20; voice host trước timeout90s nay23/23 dưới300s/test. Contract cuối45/45 (44XB5b8+hook1), thêm array regression1/1 và actualGS startup-failure/replay1/1; source-pin reconstruction1/1. `contract-final-3.log`, `batching-final.log`, `array-regression-2.log`, `startup-restore.log`, `remaining-*`, `batches-progress.log`, `extra-batches-progress.log`, `selected-docs-extra.log`. Một harness cũ đã ghi đè `batch-01..04.log` và `batches.json` bằng extra batches: nguồn tổng hợp original là `batches-progress.log`; không dùng logs bị ghi đè làm bằng chứng original.
+
+Health `gfx_xb2c_health`: ENV guard và module-worker/cache đạt, world streamed-LOD0/cache chưa xong; owned Chrome/test processes đã dọn. Không né bằng ENV giả hay skip. OFF game-shot exit0: vào game,0pageerror/consoleerror/JS-GLBfailure được gate tính/lastGLBfail,1request GLB bị abort khi đổi nhân vật nhưng retry cuối đạt,67consolewarnings,ảnh không trống (std69.4),640×360; đã xem nhân vật ở quảng trường Nhà hát. Không nhận FPS/perf SwiftShader; không chạy Windows/GPU-only diag/tour trong hộp.
+
+Read-only linked sampler probe đúng T1card/lod2: **13bare,15shadow+environment**, linkedtrue,GLerror0; MAX fragment/vertex/combined32/32/64. Vẫn chưa có contextMAX16 reviewer; cần host capture đúng program/light/map ở máy đó. Kits không sửa. `browser-probe.json`, `browser-probe-5.log`.
+
+Code+test trước docs: official brands11checks0fail, provides4checks0fail. Khi cập nhật KNOWLEDGE, official brand parser lỗi `Unterminated string` trên cả base và candidate; bổ sung mới scan bằng cùng scanner0hits (`brand-supplement.json`), không sửa scanner. Final scan13changed files còn lại0hits; API prose từng làm parser báo unterminated possessive, đã viết lại câu và scan đạt (`brand-api.json`, `brand-api-final.json`, `final-scan.json`). Protected9sources+wholekits không đổi; selector cuối vẫn129files,0newskip/TODO. Scope attachment cũ chưa biết allowlist mở rộng layout/streetlife/render và quy tắc§10; task hiện hành thắng, không sửa attachment để làm xanh.
+
+Các lần worker/benchmark thất bại hoặc chủ động dừng được giữ đầy đủ (`timing-worker*.log`): heap failure, exact callback RPC quá lớn trước khi thêm snapshot, một OOM do chồng heavy jobs ở lần đầu; cgroup oom_kill1 không tăng sau đó. Lần10 chạy đủpass/maxhost15.71ms nhưng assertion của **script đo** so finaltrimmedT3wires với untrimmedlegacyOnly state; không phải chứng minh hash đạt. Lần11 dùng `trimWires(T3)` để so đúng cùng boundary. Không có package install, asset addition, child agent hay push.
+
+Acceptance sau commit `be08caf` bằng `node /work/attach/primer/accept_check.mjs --tag XB5b8FFU --spec /in/task.md --report docs/XB5b8_REPORT.md` đạt **ok=1,status=PARTIAL,fails=[],warns=[],uncommitted=0,todo_skip=0**; `acceptance.log`/`acceptance.exit` lưu trong evidence. Kiểm lại cùng lệnh sau commit ghi kết quả này. Với STATUS PARTIAL, đây là structural acceptance, không được tính là lượt chạy lại selector. XD3 art readiness, real ON world, đầy đủ OFF matrix và host GPU/GateB vẫn mở; mặc định OFF.
+
+STATUS: PARTIAL: năm finding đã có sửa/proof, world-budget exit0; health world-cache timeout, ON/XD3/GPU/MAX16 chưa chứng nhận.

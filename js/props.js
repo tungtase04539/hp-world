@@ -647,9 +647,12 @@ function withViewEvidence(base) {
   };
 }
 function makeCircleGrid(cell = 8, source = null) {
+  let streetReservations = null;
   const map = source ? new Map([...source].map(([key, rows]) => [key, rows.slice()])) : new Map(), key = (i, j) => (i + 8192) * 16384 + (j + 8192);
   return {
     snapshot() { return makeCircleGrid(cell, map); },
+    streetSnapshot() { return { cell, buckets: [...map].map(([k, rows]) => [k, rows.slice()]) }; },
+    setStreetReservations(rows) { streetReservations = rows?.length ? makeCircleGrid(cell) : null; for (const r of rows || []) streetReservations.add(r.x, r.z, r.r); },
     add(x, z, r) {
       for (let i = Math.floor((x - r) / cell); i <= Math.floor((x + r) / cell); i++)
         for (let j = Math.floor((z - r) / cell); j <= Math.floor((z + r) / cell); j++) {
@@ -657,6 +660,7 @@ function makeCircleGrid(cell = 8, source = null) {
         }
     },
     hit(x, z, pad = 0) {
+      if (streetReservations?.hit(x, z, pad)) return true;
       const a = map.get(key(Math.floor(x / cell), Math.floor(z / cell))); if (!a) return false;
       for (let i = 0; i < a.length; i += 3) { const r = a[i + 2] + pad; if ((a[i] - x) ** 2 + (a[i + 1] - z) ** 2 < r * r) return true; }
       return false;
@@ -664,6 +668,7 @@ function makeCircleGrid(cell = 8, source = null) {
     // W3-E: có vòng tròn nào chạm HÌNH CHỮ NHẬT (tâm cx,cz; trục dọc u; nửa dài ha, nửa rộng hb)? — thân ô tô đỗ (hit() chỉ thử
     // 1 điểm: phản biện W3-E đo 25 xe đỗ trùm hàng chợ lấn lòng đường nằm cách tâm xe 1-2,5 m dọc thân)
     rectHit(cx, cz, ux, uz, ha, hb) {
+      if (streetReservations?.rectHit(cx, cz, ux, uz, ha, hb)) return true;
       const R = Math.hypot(ha, hb);
       for (let i = Math.floor((cx - R) / cell); i <= Math.floor((cx + R) / cell); i++)
         for (let j = Math.floor((cz - R) / cell); j <= Math.floor((cz + R) / cell); j++) {
@@ -1128,8 +1133,10 @@ export function buildProps(ctx) {
   // chân cột/đèn/tủ/cờ/kính đèn theo mặt đang vẽ (dây điện bên dưới neo vào đỉnh cột → phải gán TRƯỚC 6.3)
   groundAll([poleI, poleLampI, trafoI, cobraI, ornI, glassI, cabI, flagI, kioskI]);
   const tPoles = performance.now();
-  const GS = STREET_ON ? buildStreetDressing({ SL: { ...SL, obst: SL.obst.snapshot() }, poleI, poleLampI, trafoI, spans, glassI }, ctx) : null;
+  const GS = STREET_ON ? buildStreetDressing({ SL: { ...SL, obst: SL.obst.snapshot() }, poleI, poleLampI, trafoI, spans, glassI,
+    workerBuildings: fp?.D === rbData() && fp.grid === rbGrid() ? Array.from(fp.D.dead) : null }, ctx) : null;
   const streetColliderStart = GS ? ctx.colliders?.length ?? 0 : 0;
+  if (GS) { GS.mergeReservations(obst); SL.placeLegacy = GS.placeLegacy; }
 
   // ---------------------------------------------------------------------------------------------------------------
   // 6.3 DÂY ĐIỆN: mỗi nhịp 6-30 sợi võng ngẫu nhiên + dây vào nhà 2 bên + cuộn rối gần cột; 1 LineSegments
@@ -1226,6 +1233,7 @@ export function buildProps(ctx) {
   // 6.4 QUÁN VỈA HÈ / XE ĐẨY / BIỂN ĐỨNG / THÙNG RÁC / TRỤ CỨU HOẢ (neo mặt tiền, trước xe máy để xe máy né)
   // ---------------------------------------------------------------------------------------------------------------
   const stoolI = [], paraI = [], cartI = [], aframeI = [], binI = [], hydI = [], sitI = [], standI = [], walkI = [];
+  const legacyPeopleObst = GS ? obst.snapshot() : null;
   const FOOD = [[95.9, 40.2], [185, 94.5], [33.7, -229.6], [40.5, -340.6], [355.9, -243], [-429.1, 73.9], [461.4, 20.8], [-459.1, 255.3], [591.5, 50.1], [-325.2, 513.1], [-143.5, 601.5], [347.3, 513.3], [-49, -627.1], [650.3, -5.6], [-405, 528.9], [-357.2, -619.9], [-298.5, -704.8], [-400.7, -688.1], [-245.3, -766], [-783.2, 185.2], [724.5, -395.6], [-47.8, 842.8], [-825, -274.3], [-935, -96.6], [656.4, 779.3], [929.7, -442.6], [-50.2, -1080.8], [-427, 943], [-450, 940]];
   // 1) cụm quán đã biết (FOOD, từ pano): ô hợp lệ gần nhất trong 30 m
   for (const [fx, fz] of FOOD) {
@@ -1251,10 +1259,10 @@ export function buildProps(ctx) {
       const u = hash3(S.ax + kk, S.az + j, 52);
       const lat = Math.max(X.curb + 0.55, lat0 - u * Math.max(0, sw - 1.6));
       const [x, z] = cellPos(S, kk, lat, (u - 0.5) * 1.4);
-      if (inBuilding(x, z) || obst.hit(x, z, 0.55) || !clearPt(x, z, 1.6)) continue;   // W2-A: bộ bàn ghế + khách ~1,1 m (+ lề)
+      if (inBuilding(x, z) || (GS ? legacyPeopleObst : obst).hit(x, z, 0.55) || !clearPt(x, z, 1.6)) continue;   // W2-A: bộ bàn ghế + khách ~1,1 m (+ lề)
       const rot = hash3(x, z, 53) * 6.28;
-      stoolI.push({ x, z, heading: rot });
-      S.occ[kk] |= OCC_SHOP;
+      const seat = () => { if (obst.hit(x, z, 0.55)) return; stoolI.push({ x, z, heading: rot }); S.occ[kk] |= OCC_SHOP; };
+      if (GS) GS.placeLegacy('seating', S, kk, seat); else seat();
       // khách ngồi 1-3 người quanh bàn
       const nSit = 1 + ((hash3(x, z, 54) * 2.6) | 0);
       const seats = [[0.52, 0.05], [-0.5, -0.06], [0.04, 0.55], [-0.05, -0.53]];
@@ -1265,14 +1273,20 @@ export function buildProps(ctx) {
         // quay mặt vào bàn
         sitI.push({ x: wx, z: wz, heading: headZ(x - wx, z - wz), yo: -0.03 });
       }
-      if ((j === 0 || hash3(x, z, 55) < (cafe ? 0.7 : 0.35)) && clearPt(x + S.ux * 0.4, z + S.uz * 0.4, 1.8)) paraI.push({ x: x + S.ux * 0.4, z: z + S.uz * 0.4, heading: rot, cafe });
+      if ((j === 0 || hash3(x, z, 55) < (cafe ? 0.7 : 0.35)) && clearPt(x + S.ux * 0.4, z + S.uz * 0.4, 1.8)) {
+        const umbrella = () => paraI.push({ x: x + S.ux * 0.4, z: z + S.uz * 0.4, heading: rot, cafe });
+        if (GS) GS.placeLegacy('umbrellas', S, kk, umbrella); else umbrella();
+      }
     }
     // 1 xe đẩy cạnh cụm quán (40%)
     if (hash3(S.ax, S.az + k, 56) < 0.4) {
       const kk = Math.min(S.n - 1, k + 2);
       if (S.ok[kk] && !(S.occ[kk] & OCC_POLE)) {
         const [x, z] = cellPos(S, kk, parkingLine(S));
-        if (!inBuilding(x, z) && !obst.hit(x, z, 0.7) && clearPt(x, z, 1.2)) { cartI.push({ x, z, heading: Math.atan2(S.ux, S.uz) }); S.occ[kk] |= OCC_SHOP; obst.add(x, z, 0.8); ctx.addCollider(x, z, 0.6); }
+        const cart = () => {
+          if (!inBuilding(x, z) && !obst.hit(x, z, 0.7) && clearPt(x, z, 1.2)) { cartI.push({ x, z, heading: Math.atan2(S.ux, S.uz) }); S.occ[kk] |= OCC_SHOP; obst.add(x, z, 0.8); ctx.addCollider(x, z, 0.6); }
+        };
+        if (GS) GS.placeLegacy('carts', S, kk, cart); else cart();
       }
     }
   }
@@ -1290,13 +1304,23 @@ export function buildProps(ctx) {
       if (!open && h1 < pFood) { placeFood(S, k, 2 + ((h2 * 4) | 0)); continue; }
       // xe đẩy hàng rong
       const pCart = (cl & 2) ? 0.03 : 0.004;
-      if (!open && h2 < pCart && !obst.hit(x, z, 0.7) && clearPt(x, z, 1.2)) { cartI.push({ x, z, heading: Math.atan2(S.ux, S.uz) + (h3 < 0.5 ? 0 : Math.PI) }); S.occ[k] |= OCC_SHOP; obst.add(x, z, 0.8); ctx.addCollider(x, z, 0.6); if (h3 < 0.7) standI.push({ x: x + S.ux * 0.9, z: z + S.uz * 0.9, heading: Math.atan2(-S.nx, -S.nz) }); continue; }
+      if (!open && h2 < pCart) {
+        const cart = () => {
+          if (obst.hit(x, z, 0.7) || !clearPt(x, z, 1.2)) return false;
+          cartI.push({ x, z, heading: Math.atan2(S.ux, S.uz) + (h3 < 0.5 ? 0 : Math.PI) }); S.occ[k] |= OCC_SHOP; obst.add(x, z, 0.8); ctx.addCollider(x, z, 0.6); return true;
+        };
+        const placed = GS ? GS.placeLegacy('carts', S, k, cart) : cart();
+        if (placed) { if (h3 < 0.7) standI.push({ x: x + S.ux * 0.9, z: z + S.uz * 0.9, heading: Math.atan2(-S.nx, -S.nz) }); continue; }
+      }
       // biển đứng chữ A trước cửa hàng
       const pA = (cl & 8) ? 0.06 : 0.012;
       if (!open && h3 < pA) {
         const lat = facadeLine(S) - 0.45;
         const [ax2, az2] = cellPos(S, k, lat, (h1 - 0.5) * 2);
-        if (!inBuilding(ax2, az2) && !obst.hit(ax2, az2, 0.4) && clearPt(ax2, az2, 0.4)) { aframeI.push({ x: ax2, z: az2, heading: Math.atan2(-S.nx, -S.nz) + (h2 - 0.5) * 0.5, cell: (hash3(ax2, az2, 64) * 8) | 0 }); S.occ[k] |= OCC_SHOP; }
+        const standee = () => {
+          if (!inBuilding(ax2, az2) && !obst.hit(ax2, az2, 0.4) && clearPt(ax2, az2, 0.4)) { aframeI.push({ x: ax2, z: az2, heading: Math.atan2(-S.nx, -S.nz) + (h2 - 0.5) * 0.5, cell: (hash3(ax2, az2, 64) * 8) | 0 }); S.occ[k] |= OCC_SHOP; }
+        };
+        if (GS) GS.placeLegacy('standees', S, k, standee); else standee();
         continue;
       }
     }
@@ -1310,9 +1334,12 @@ export function buildProps(ctx) {
       const e = S.ev[k], cl = e ? e[6] : 0;
       const hb = hash3(x, z, 71);
       if (hb < ((cl & 4) ? 0.06 : 0.03)) {
-        if (obst.hit(x, z, 0.45) || !clearPt(x, z, 0.4)) continue;   // W2-A: không trên nhựa, ≥ 3,4 m camera pano
+        const bin = () => {
+        if (obst.hit(x, z, 0.45) || !clearPt(x, z, 0.4)) return;   // W2-A: không trên nhựa, ≥ 3,4 m camera pano
         binI.push({ x, z, heading: Math.atan2(-S.nx, -S.nz), col: pick([0x2f7d3e, 0x2f7d3e, 0xe07a1f, 0xe8c12c, 0x2b6cb3], hash3(x, z, 72)) });
         ctx.addCollider(x, z, 0.35); obst.add(x, z, 0.45); S.occ[k] |= OCC_SHOP;
+        };
+        if (GS) GS.placeLegacy('bins', S, k, bin); else bin();
       } else if (hb > 1 - ((cl & 32) ? 0.03 : 0.006)) {
         if (obst.hit(x, z, 0.3) || !clearPt(x, z, 0.3)) continue;
         hydI.push({ x, z, heading: 0 }); obst.add(x, z, 0.3); S.occ[k] |= OCC_SHOP;
@@ -2085,7 +2112,8 @@ export function buildProps(ctx) {
   // W3-E: chợ (ô dù/bạt · sạp/mẹt/sọt/bạt đất/bao tải/ghế đẩu · giá áo/hoa/chậu cây/nội thất/bàn thờ/đồ chơi/hàng chồng),
   // cờ treo nhà, băng rôn, cổng chào — js/streetlife.js
   for (const m of buildStreetLifeMeshes({ G, inst, LITE }, LIFE)) if (m) m.userData.streetLife = true;
-  if (aframeI.length) {
+  function emitAframes(list) {
+    if (!list.length) return;
     const aTex = aframeTexture();
     const aMat = new THREE.MeshLambertMaterial({ map: aTex, side: THREE.DoubleSide });
     aMat.onBeforeCompile = (sh) => {
@@ -2093,11 +2121,12 @@ export function buildProps(ctx) {
         .replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_MAP\n vMapUv = vMapUv * vec2(0.25, 0.5) + vec2(mod(aCell, 4.0) * 0.25, (1.0 - floor(aCell / 4.0)) * 0.5);\n#endif');
     };
     aMat.customProgramCacheKey = () => 'hp_props_aframe_v1';
-    inst('props_aframes', modelAFrame(), aMat, aframeI, { rMax: NEAR_CL * 0.7, extra: (m, list) => {
+    inst('props_aframes', modelAFrame(), aMat, list, { rMax: NEAR_CL * 0.7, extra: (m, list) => {
       const a = new Float32Array(list.length); list.forEach((it, i) => { a[i] = it.cell; });
       m.geometry.setAttribute('aCell', new THREE.InstancedBufferAttribute(a, 1));
     } });
   }
+  emitAframes(aframeI);
   // cờ treo cột đèn đại lộ
   if (flagI.length) {
     const cv = document.createElement('canvas'); cv.width = 128; cv.height = 86;
@@ -2165,6 +2194,24 @@ export function buildProps(ctx) {
     pools = inst('props_lamp_pools', pg, pm, list, { rMax: 600, cast: false });
     if (pools) { pools.receiveShadow = false; pools.renderOrder = 3; pools.visible = false; pools.userData.poolMat = pm; }
   }
+  if (GS) GS.setLegacyReplaySink((run) => {
+    const lists = { stoolI, paraI, cartI, aframeI, binI, overI: LIFE.overI, groundI: LIFE.groundI };
+    const starts = Object.fromEntries(Object.entries(lists).map(([k, rows]) => [k, rows.length]));
+    const colliderStart = ctx.colliders?.length ?? 0;
+    run();
+    const delta = Object.fromEntries(Object.entries(lists).map(([k, rows]) => [k, rows.slice(starts[k])]));
+    groundAll(Object.values(delta));
+    for (const it of delta.stoolI) it.col = pick([0xd8322a, 0xd8322a, 0x2a62c4, 0x2a62c4, 0x2f9a4c, 0xe8e2d4], hash3(it.x, it.z, 141));
+    for (const it of delta.paraI) if (it.col === undefined) it.col = pick([0xd8322a, 0x2a62c4, 0xe8a42c, 0x2f9a4c, 0xe8e2d4, 0xc0392b], hash3(it.x, it.z, 142));
+    for (const it of delta.cartI) it.col = pick([0x2a62c4, 0xd8322a, 0xe8e2d4, 0x2f9a4c, 0xe8a42c], hash3(it.x, it.z, 143));
+    inst('props_clutter', variants([modelStoolSet(), modelParasol(), modelCart(), modelBin(), modelHydrant(), modelCabinet()]), matClut,
+      [tag(delta.stoolI, 0), tag(delta.paraI, 1), tag(delta.cartI, 2), tag(delta.binI, 3)].flat(), { rMax: NEAR_CL, color: (it) => it.col });
+    if (delta.overI.length || delta.groundI.length) buildStreetLifeMeshes({ G, inst, LITE }, { ...LIFE, overI: delta.overI, groundI: delta.groundI,
+      spillI: [], greenI: [], flagsHouse: [], banners: [], gates: [], posts: [], vines: [], stats: {} });
+    emitAframes(delta.aframeI);
+    GS.bindLegacyColliders({ seating: delta.stoolI, umbrellas: delta.paraI, carts: delta.cartI, standees: delta.aframeI, bins: delta.binI,
+      stalls: delta.groundI, people: [...sitI, ...standI] }, ctx.colliders || [], colliderStart);
+  });
   const tInst = performance.now();
 
   // ---------------------------------------------------------------------------------------------------------------

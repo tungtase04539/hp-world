@@ -17,14 +17,52 @@ function clone(value){
 }
 function frozen(x){if(x&&typeof x==='object'&&!Object.isFrozen(x)){Object.values(x).forEach(frozen);Object.freeze(x);}return x;}
 function privateState(state){
- let p=PRIVATE.get(state);if(!p){p={proposals:new Map(),buckets:new Map(),accepted:new Set(),rejected:new Map(),invalidGroups:new Set(),legacy:[]};PRIVATE.set(state,p);state.privateOccupancy??=new Map();}return p;
+ let p=PRIVATE.get(state);
+ if(!p){
+  p={proposals:new Map(),buckets:new Map(),byGroup:new Map(),byCell:new Map(),accepted:new Set(),rejected:new Map(),invalidGroups:new Set(),
+   published:new Map(),positions:new Map(),groupRows:new Map(),dirtyReasons:true,dirtyGroups:true};
+  PRIVATE.set(state,p);state.privateOccupancy??=new Map();
+  const reasons=[];let groups=[];p.reasons=reasons;
+  Object.defineProperty(state,'rejections',{enumerable:true,configurable:true,get(){
+   return reasons;
+  }});
+  Object.defineProperty(state,'groups',{enumerable:true,configurable:true,get(){
+   if(p.dirtyGroups){groups=[...p.groupRows].map(([id,members])=>({id,members:[...members].sort(compare)})).sort((a,b)=>compare(a.id,b.id));p.dirtyGroups=false;}return groups;
+  }});
+  state.rejectionCounts={};
+ }
+ return p;
+}
+function rejection(state,p,id,row){
+ const old=p.rejected.get(id),rows=p.reasons;
+ let lo=0,hi=rows.length;while(lo<hi){const mid=(lo+hi)>>>1;if(compare(rows[mid].id,id)<0)lo=mid+1;else hi=mid;}
+ if(old){const n=--state.rejectionCounts[old.reason];if(!n)delete state.rejectionCounts[old.reason];rows.splice(lo,1);}
+ if(row){p.rejected.set(id,row);state.rejectionCounts[row.reason]=(state.rejectionCounts[row.reason]||0)+1;rows.splice(lo,0,row);}else p.rejected.delete(id);
 }
 function note(state,id,reason,detail=null){
- const p=privateState(state);p.rejected.set(id,{id,reason,...(detail?{detail}:{} )});publishReasons(state,p);return false;
+ const p=privateState(state);rejection(state,p,id,{id,reason,...(detail?{detail}:{} )});return false;
 }
-function publishReasons(state,p){
- state.rejections=[...p.rejected.values()].sort((a,b)=>compare(a.id,b.id)||compare(a.reason,b.reason));state.rejectionCounts={};
- for(const row of state.rejections)state.rejectionCounts[row.reason]=(state.rejectionCounts[row.reason]||0)+1;
+// O(1) append/swap removal. Producers can read the current arrays immediately;
+// stable-ID ordering is applied by the existing finalizer, never per reservation.
+function publishRow(state,p,v,on){
+ const id=v.row.id;if(p.published.has(id)===on)return;
+ const change=(key,row)=>{
+  let positions=p.positions.get(key);if(!positions)p.positions.set(key,positions=new Map());
+  const rows=state[key]??(state[key]=[]);
+  if(on){positions.set(id,rows.length);rows.push(row);}
+  else{const at=positions.get(id),last=rows.pop();positions.delete(id);
+   if(at<rows.length){rows[at]=last;positions.set(key==='signs'?p.signPlacements.get(last):last.id,at);
+   }
+  }
+ };
+ change(v.target,v.row);
+ if(v.row.sign){p.signPlacements??=new Map();p.signPlacements.set(v.row.sign,id);change('signs',v.row.sign);}
+ if(v.bucket!=='decals')change('occupancy',v.occupancy);
+ if(v.row.groupId){
+  let members=p.groupRows.get(v.group);if(on){if(!members)p.groupRows.set(v.group,members=new Set());members.add(id);}
+  else{members?.delete(id);if(!members?.size)p.groupRows.delete(v.group);}p.dirtyGroups=true;
+ }
+ if(on)p.published.set(id,v);else p.published.delete(id);
 }
 function category(c){
  if(c.bucket)return Object.hasOwn(PRIORITY,c.bucket)?c.bucket:null;
@@ -89,38 +127,28 @@ function conflicts(A,B){
  if(A.bucket==='decals'||B.bucket==='decals')return false;
  return A.volumes.some(a=>B.volumes.some(b=>overlaps(a,b)));
 }
-function collectionRows(state,p){
- for(const key of COLLECTIONS)if(key!=='groups'&&key!=='signs'){
-  const ownIds=new Set([...p.proposals.keys()]);state[key]=(state[key]||[]).filter(row=>!ownIds.has(row.id));
- }
- const rows=[...p.proposals.values()].filter(v=>p.accepted.has(v.row.id)).sort((a,b)=>compare(a.row.id,b.row.id));
- for(const v of rows)state[v.target].push(v.row);
- state.signs=rows.filter(v=>v.row.sign).map(v=>v.row.sign);
- state.groups=[...new Map(rows.filter(v=>v.row.groupId).map(v=>[v.group,{id:v.group,members:rows.filter(r=>r.group===v.group).map(r=>r.row.id).sort(compare)}])).values()];
- state.occupancy=rows.filter(v=>v.bucket!=='decals').map(v=>frozen({id:v.row.id,groupId:v.row.groupId,cell:v.row.cell,bounds:v.volumes.map(q=>[...q.lo,...q.hi])}));
- publishReasons(state,p);
-}
 // Resolve only the connected spatial component touched by a new reservation. Retaining
 // geometry-valid proposals makes later high-priority arrivals independent of visit order.
 function resolve(state,p,inserted){
  const component=new Set(),queue=[inserted];
  while(queue.length){
   const v=queue.pop();if(component.has(v.row.id))continue;component.add(v.row.id);
-  for(const row of p.proposals.values())if(row.group===v.group&&!component.has(row.row.id))queue.push(row);
+  for(const id of p.byGroup.get(v.group)||[])if(!component.has(id))queue.push(p.proposals.get(id));
   for(const key of keys(v.box))for(const id of p.buckets.get(key)||[]){const other=p.proposals.get(id);if(other&&!component.has(id)&&conflicts(v,other))queue.push(other);}
  }
- const groups=new Map();for(const id of component){const v=p.proposals.get(id);if(!groups.has(v.group))groups.set(v.group,[]);groups.get(v.group).push(v);p.accepted.delete(id);p.rejected.delete(id);}
+ const groups=new Map();for(const id of component){const v=p.proposals.get(id);if(!groups.has(v.group))groups.set(v.group,[]);groups.get(v.group).push(v);p.accepted.delete(id);rejection(state,p,id,null);}
  const order=[...groups.entries()].sort(([a,A],[b,B])=>Math.min(...A.map(v=>PRIORITY[v.bucket]))-Math.min(...B.map(v=>PRIORITY[v.bucket]))||Math.min(...A.map(v=>v.row.priority??0))-Math.min(...B.map(v=>v.row.priority??0))||compare(a,b));
  const winners=[];
  for(const [group,rows] of order){
   const blocker=p.invalidGroups.has(group)?'atomic-group':rows.some(v=>winners.some(w=>conflicts(v,w)))?'private-occupancy':null;
-  for(const row of rows)if(blocker)p.rejected.set(row.row.id,{id:row.row.id,reason:blocker});else p.accepted.add(row.row.id);
+  for(const row of rows)if(blocker)rejection(state,p,row.row.id,{id:row.row.id,reason:blocker});else p.accepted.add(row.row.id);
   if(!blocker)winners.push(...rows);
  }
- collectionRows(state,p);
+ for(const id of component)publishRow(state,p,p.proposals.get(id),p.accepted.has(id));
 }
 function geometricReason(state,row,volumes,wall){
- const input=state.input,own=Number.isInteger(row.buildingIndex)?row.buildingIndex:input.bays.find(B=>B.id===row.bayId)?.buildingIndex;
+ const input=state.input,p=privateState(state);p.bayById??=new Map(input.bays.map(B=>[B.id,B]));
+ const own=Number.isInteger(row.buildingIndex)?row.buildingIndex:p.bayById.get(row.bayId)?.buildingIndex;
  for(let i=0;i<volumes.length;i++){
   const V=volumes[i],canopy=i>0||row.canopy===true;
   for(const [x,z] of samples(V)){
@@ -177,22 +205,27 @@ export function reservePlacement(state,candidate){
   const canopy=volume(row.canopyBounds,pose,row.scale);
   volumes=[body,canopy].filter(Boolean);if(!volumes.length)return note(state,id,'missing-footprint');
   const reason=geometricReason(state,row,volumes,wall);if(reason){
-   if(row.groupId){p.invalidGroups.add(row.groupId);for(const old of p.proposals.values())if(old.group===row.groupId){p.accepted.delete(old.row.id);p.rejected.set(old.row.id,{id:old.row.id,reason:'atomic-group'});}collectionRows(state,p);}
+   if(row.groupId){p.invalidGroups.add(row.groupId);for(const oldId of p.byGroup.get(row.groupId)||[]){p.accepted.delete(oldId);rejection(state,p,oldId,{id:oldId,reason:'atomic-group'});publishRow(state,p,p.proposals.get(oldId),false);}}
    return note(state,id,reason);
   }
   if(row.sign){
-   const canonical=state.signDescriptors.find(s=>s.id===row.sign.id);
+   if(p.descriptors!==state.signDescriptors){p.descriptors=state.signDescriptors;p.signById=new Map(p.descriptors.map(s=>[s.id,s]));}
+   const canonical=p.signById.get(row.sign.id);
    if(!canonical||JSON.stringify(canonical)!==JSON.stringify(row.sign))return note(state,id,'incompatible-sign');
    row.sign=canonical;
   }
   const cell=Math.floor(pose.x/300)+':'+Math.floor(pose.z/300);
   if(row.cell!==undefined&&row.cell!==cell)return note(state,id,'cell-mismatch');row.cell=cell;
-  if(row.side&&!state.input.sides.some(S=>S.id===row.side))return note(state,id,'unknown-side');
+  p.sideIds??=new Set(state.input.sides.map(S=>S.id));
+  if(row.side&&!p.sideIds.has(row.side))return note(state,id,'unknown-side');
   delete row.seq;row.bucket=bucket;row.count=row.count??1;
   if(!Number.isInteger(row.count)||row.count<1)return note(state,id,'invalid-count');
   const box=[Math.min(...volumes.map(V=>V.box[0])),Math.min(...volumes.map(V=>V.box[1])),Math.max(...volumes.map(V=>V.box[2])),Math.max(...volumes.map(V=>V.box[3]))];
   const item={row:frozen(row),bucket,target:target(row,bucket),group:row.groupId??id,volumes,box};
-  p.proposals.set(id,item);for(const k of keys(box)){if(!p.buckets.has(k))p.buckets.set(k,new Set());p.buckets.get(k).add(id);}
+  item.occupancy=frozen({id,groupId:row.groupId,cell:row.cell,bounds:volumes.map(q=>[...q.lo,...q.hi])});
+  p.proposals.set(id,item);
+  for(const [index,k]of [[p.byGroup,item.group],[p.byCell,row.cell]]){if(!index.has(k))index.set(k,new Set());index.get(k).add(id);}
+  for(const k of keys(box)){if(!p.buckets.has(k))p.buckets.set(k,new Set());p.buckets.get(k).add(id);}
   state.privateOccupancy.set(id,frozen({id,groupId:item.group,cell:row.cell,bounds:volumes.map(V=>[...V.lo,...V.hi]),fullT3:true}));
   resolve(state,p,item);return p.accepted.has(id);
  }catch(e){return note(state,id,'invalid-geometry',e.message);}
@@ -212,7 +245,7 @@ function bucketFor(row,key){
 }
 export function trimDressing(state,profile='T3'){
  const stop=PROFILES.indexOf(profile);if(stop<0)throw Error('Unknown profile '+profile);
- const p=privateState(state),groups=new Map(),rejections=[...state.rejections],rejectionCounts={...state.rejectionCounts},capReasons=[];
+ const groups=new Map(),rejections=[...state.rejections],rejectionCounts={...state.rejectionCounts},capReasons=[];
  for(const key of COLLECTIONS)if(key!=='groups'&&key!=='signs')for(const row of state[key]||[]){
   const group=row.groupId??row.id;if(!groups.has(group))groups.set(group,[]);groups.get(group).push({key,row,bucket:bucketFor(row,key)});
  }

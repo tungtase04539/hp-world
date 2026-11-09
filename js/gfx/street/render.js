@@ -4,7 +4,7 @@ import {buildKitMeshes,buildWireMeshes,buildDressingMeshes,updateDressingMeshes,
 import {buildStreetSigns} from './sign_render.js';
 import {buildParkedRows} from './parked_render.js';
 import {buildStreetDecals} from './decal_render.js';
-import {STREET_RULES} from './street_data.js';
+import {STREET_RULES,STREET_SIGN_SYSTEM} from './street_data.js';
 import {itemLod,wireCellVisible,validateDressingCaps,bindDressingCosts,dressingAdmission} from './cull.js';
 import {updateWireMaterial} from './wire_material.js';
 // The existing XB3 boundary is lazy, and is crossed only for an injected
@@ -35,6 +35,127 @@ function policyError(stats){
  if(stats.poolSplits)throw Error('Street decals exceed one material pool per cell');
 }
 
+// Atlas pages retain the authored pixel size. One array layer per resident
+// page lets a cell submit every sign with one material and one draw call.
+export function streetSignPacking(plan){
+ const profile=plan.profile,A=STREET_SIGN_SYSTEM.lettering.atlas,[long,short]=A.band_px[profile];
+ const size=['T0','T1'].includes(profile)?512:A.page_px,unit=profile==='T0'?short:short/2,grid=size/unit;
+ const cells=new Map(),entries=new Map(),shards=[];let pageCount=0;
+ for(const sign of [...plan.signs].sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0)){
+  // Nearby cells may share an array submission; ownership/costs still name
+  // each sign's real cell. Bound each array to 64 source pages.
+  let cell=[...cells.values()].at(-1);
+  if(!cell||cell.shards.reduce((n,s)=>n+s.pages.length,0)>=60)cells.set(cells.size,cell={index:cells.size,pages:[],shards:[]});
+  let shard=cell.shards.at(-1);if(!shard){shard={signs:[],pages:[]};cell.shards.push(shard);shards.push(shard);}
+  // Use the exact allocation order and dimensions of createStreetSignAtlas.
+  const allocate=(pages,kind)=>{
+   const scale=kind==='card'&&profile!=='T0'?.5:1;
+   const dims=sign.frame==='blade'?[short,long]:sign.frame==='standee'?[long/2,long]:sign.frame==='cube'?[long/2,long/2]:[long,short];
+   const [w,h]=dims.map(n=>n*scale/unit);
+   for(let i=0;;i++){
+    pages[i]??=new Uint8Array(grid*grid);
+    for(let y=0;y<=grid-h;y++)for(let x=0;x<=grid-w;x++){
+     let free=true;for(let yy=y;free&&yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)if(pages[i][yy*grid+xx]){free=false;break;}
+     if(!free)continue;for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)pages[i][yy*grid+xx]=1;return i;
+    }
+   }
+  };
+  const trial=shard.pages.map(p=>p.slice());
+  for(const kind of profile==='T0'?['card']:['near','card'])allocate(trial,kind);
+  if(trial.length>4){shard={signs:[],pages:[]};cell.shards.push(shard);shards.push(shard);}
+  shard.signs.push(sign);
+  for(const kind of profile==='T0'?['card']:['near','card'])allocate(shard.pages,kind);
+  for(const kind of profile==='T0'?['card']:['near','card'])entries.set(sign.id+'|'+kind,cell.index);
+ }
+ for(const c of cells.values()){c.pageCount=c.shards.reduce((n,s)=>n+s.pages.length,0);pageCount+=c.pageCount;}
+ return {cells,shards,entries,size,pages:pageCount,textureBytes:pageCount*size*size*4};
+}
+function buildBatchedSigns(plan,options){
+ const packing=streetSignPacking(plan),meshes=[],sources=[],records=new Map(),owned=[],night={value:0};
+ let disposed=false,resource=null;
+ const ready=Promise.resolve().then(async()=>{
+  try{
+   // A single owned readback canvas supports native/Offscreen atlas canvases
+   // and adapters. Source shards are released as each cell is copied, so the
+   // bake peak is bounded by four atlas pages rather than a city's canvases.
+   const readback=document.createElement('canvas');readback.width=readback.height=packing.size;
+   const reader=readback.getContext('2d',{willReadFrequently:true});
+   let cpuBytes=packing.size*packing.size*4;owned.push({dispose(){readback.width=readback.height=0;}});
+   const bounds=new Map();let sourceIndex=0;
+   for(const [cell,c]of packing.cells){
+    const rows=c.shards.flatMap(s=>s.signs),pages=[],stride=packing.size*packing.size*4;
+    const data=new Uint8Array(c.pageCount*stride);let template=null;
+    for(const shard of c.shards){
+     const source=buildStreetSigns({...plan,signs:shard.signs},{...options,
+      registerWarm:()=>()=>{},contextTarget:undefined,id:(options.id??'street')+'.source'+sourceIndex++});sources.push(source);
+     await source.ready;if(disposed)throw Error('Disposed sign array');
+     if(!template){
+      const original=source.meshes[0].material;template=original.clone();
+      // Three's Material.copy omits these hooks. Retain the real lettering
+      // shader (entry mirroring and night glow) when owning the array material.
+      template.onBeforeCompile=original.onBeforeCompile;
+     }
+     const byTexture=new Map();
+     for(const sign of shard.signs){
+      bounds.set(sign.id,source.bounds(sign.id));
+      for(const kind of plan.profile==='T0'?['card']:['near','card']){
+       const entry=source.atlas.get(sign.id,kind);if(!entry)throw Error('Missing array sign source '+sign.id);
+       let layer=byTexture.get(entry.texture);
+       if(layer===undefined){
+        layer=pages.length;byTexture.set(entry.texture,layer);pages.push(true);
+        const canvas=entry.texture.image;
+        let pixels;
+        if(options.readPagePixels)pixels=options.readPagePixels(canvas);
+        else{reader.clearRect(0,0,packing.size,packing.size);reader.drawImage(canvas,0,0);pixels=reader.getImageData(0,0,packing.size,packing.size).data;}
+        data.set(pixels,layer*stride);
+       }
+       records.set(sign.id+'|'+kind,{...entry,texture:null,page:c.index,layer});
+      }
+     }
+     source.dispose();sources.pop();
+    }
+    const gl=options.renderer?.getContext?.(),limit=gl?.getParameter(gl.MAX_ARRAY_TEXTURE_LAYERS)??256;
+    if(pages.length>limit)throw Error('Street sign array exceeds device layers');
+    const texture=new THREE.DataArrayTexture(data,packing.size,packing.size,pages.length);texture.colorSpace=THREE.SRGBColorSpace;
+    texture.minFilter=THREE.LinearFilter;texture.magFilter=THREE.LinearFilter;texture.generateMipmaps=false;texture.needsUpdate=true;owned.push(texture);cpuBytes+=data.byteLength;
+    // Array uploads have flipY=false. Reverse the copied canvas rows so the
+    // original atlas UV convention (bottom-left) remains exactly the same.
+    const rowBytes=packing.size*4,tmp=new Uint8Array(rowBytes);
+    for(let layer=0;layer<pages.length;layer++)for(let y=0;y<packing.size/2;y++){
+     const a=layer*stride+y*rowBytes,b=layer*stride+(packing.size-1-y)*rowBytes;tmp.set(data.subarray(a,a+rowBytes));data.copyWithin(a,b,b+rowBytes);data.set(tmp,b);
+    }
+    const geometry=new THREE.BufferGeometry(),count=rows.length*6;
+    for(const [key,n]of [['position',3],['normal',3],['uv',2],['streetRect',2],['streetGlow',1],['streetLayer',1]])geometry.setAttribute(key,new THREE.BufferAttribute(new Float32Array(count*n),n));
+    const material=template,compile=template.onBeforeCompile;
+    material.map=texture;material.onBeforeCompile=shader=>{
+     compile(shader);shader.uniforms.streetNight=night;
+     shader.uniforms.streetPages={value:texture};
+     shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nattribute float streetLayer;\nvarying float vStreetLayer;')
+      .replace('#include <begin_vertex>','#include <begin_vertex>\nvStreetLayer=streetLayer;');
+     shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nuniform highp sampler2DArray streetPages;\nvarying float vStreetLayer;')
+      .replaceAll('texture2D( map, streetUv )','texture(streetPages, vec3(streetUv, vStreetLayer))')
+      .replaceAll('texture2D(map, streetUv)','texture(streetPages, vec3(streetUv, vStreetLayer))');
+    };
+    material.customProgramCacheKey=()=> 'street-owned-lettering/2/array/1';
+    const mesh=new THREE.Mesh(geometry,material);mesh.name='street-sign-arrays-'+c.index;mesh.frustumCulled=false;mesh.receiveShadow=false;
+    mesh.userData={gfxSys:'street',gfx2:true,dyn:true,noCull:true,streetCast:false};meshes.push(mesh);
+   }
+   api.bounds=id=>bounds.get(id);
+   resource={textureBytes:packing.textureBytes,cpuBytes,canvasCount:1,pages:packing.pages,arrayTextures:meshes.length,bufferBytes:meshes.reduce((n,m)=>n+bytes(m.geometry),0)};
+   for(const source of sources)source.dispose();sources.length=0;
+   // Keep immutable entry rectangles/layers, release the source canvas textures.
+   for(const [id,entry]of records)records.set(id,{...entry,texture:null});
+   return api;
+  }catch(error){api.dispose();throw error;}
+ });ready.catch(()=>{});
+ const api={meshes,ready,atlas:{get:(id,kind)=>records.get(id+'|'+kind)},bounds:()=>null,
+  update(camera,view){if(view.night!==undefined)night.value=view.night;},
+  frameStats:()=>({...resource,planned:plan.signs.length,readyIds:resource?plan.signs.length:0,canvases:resource?.canvasCount??0,warmRegistrations:0}),
+  dispose(){if(disposed)return;disposed=true;for(const source of sources)source.dispose();sources.length=0;
+   for(const mesh of meshes){mesh.removeFromParent();mesh.geometry.dispose();mesh.material.dispose();}for(const texture of owned)texture.dispose();owned.length=0;meshes.length=0;records.clear();}};
+ return api;
+}
+
 function selectedSign(local,sign,camera,profile){
  const bounds=local.children.signs.bounds(sign.id),box=new THREE.Box3(new THREE.Vector3(...bounds.min),new THREE.Vector3(...bounds.max));
  const lod=dressingLod({bounds:box},camera,profile);if(lod<0)return null;
@@ -55,6 +176,7 @@ function updateSignRanges(local,camera,profile){
  for(const mesh of child.meshes){
   const page=Number(mesh.name.slice(mesh.name.lastIndexOf('-')+1)),rows=groups.get(page)??[],g=mesh.geometry;
   const position=g.attributes.position,normal=g.attributes.normal,uv=g.attributes.uv,rect=g.attributes.streetRect,glow=g.attributes.streetGlow;
+  const layer=g.attributes.streetLayer;
   if(!position||!normal||!uv||!rect||!glow)throw Error('Unsupported lettering buffer ABI');
   let vertex=0;
   for(const {sign,entry}of rows){
@@ -62,10 +184,10 @@ function updateSignRanges(local,camera,profile){
    const points=[[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]].map(([x,y])=>[sign.pose.x+c*x+s*.002,sign.pose.y+y,sign.pose.z-s*x+c*.002]);
    const uvs=[[u0,v0],[u1,v0],[u1,v1],[u0,v1]],lit=sign.lit&&(['lightbox','cube'].includes(sign.frame)||(sign.frame==='blade'&&sign.substrate==='xd3_t_sign_acrylic'));
    for(const i of [0,1,2,0,2,3]){
-    position.setXYZ(vertex,...points[i]);normal.setXYZ(vertex,Math.sin(yaw),0,Math.cos(yaw));uv.setXY(vertex,...uvs[i]);rect.setXY(vertex,u0,u1);glow.setX(vertex,lit?1:0);vertex++;
+    position.setXYZ(vertex,...points[i]);normal.setXYZ(vertex,Math.sin(yaw),0,Math.cos(yaw));uv.setXY(vertex,...uvs[i]);rect.setXY(vertex,u0,u1);glow.setX(vertex,lit?1:0);layer?.setX(vertex,entry.layer??0);vertex++;
    }
   }
-  for(const attribute of [position,normal,uv,rect,glow])attribute.needsUpdate=true;
+  for(const attribute of [position,normal,uv,rect,glow,layer].filter(Boolean))attribute.needsUpdate=true;
   g.setDrawRange(0,vertex);mesh.visible=vertex>0;
  }
 }
@@ -164,7 +286,7 @@ export function buildStreetVisuals(plan,options={}){
     if(plan.signs?.length){
      const actualFaces=new Set((plan.facades??[]).filter(r=>r.renderRole==='sign-face').map(r=>r.id));
      local.signPlan={...plan,signs:plan.signs.map(s=>s.blade&&actualFaces.has(s.id)?Object.freeze({...s,pose:Object.freeze({...s.pose,yaw:s.pose.yaw-Math.PI/2})}):s)};
-     local.children.signs=buildStreetSigns(local.signPlan,{...options.signs,renderer:childRenderer,profile,registerWarm:warm,contextTarget:childrenTarget,id:id+'.'+token+'.signs'});
+     local.children.signs=buildBatchedSigns(local.signPlan,{...options.signs,renderer:childRenderer,profile,registerWarm:warm,contextTarget:childrenTarget,id:id+'.'+token+'.signs'});
     }
     if(plan.bikes?.length||plan.bikeRows?.length)local.children.bikes=buildParkedRows(plan,{...options.bikes,renderer:childRenderer,profile,
      castShadow:options.castShadow===true&&!['T0','T1'].includes(profile),shadowPasses:shadowCount({},options)});

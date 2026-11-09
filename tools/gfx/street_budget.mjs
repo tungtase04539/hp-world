@@ -43,26 +43,6 @@ const viewFor=id=>{const [x,z]=id.split(':').map(Number);return {x:(x+.5)*CELL,z
 const zero=()=>({calls:0,triangles:0,submittedTriangles:0,shadowCalls:0,shadowTriangles:0,shadowSubmittedTriangles:0,visible:0});
 const bikeTopology=new Map(),bikeSources=new Map(),bikeMeasurements={};
 let bikeAPI;
-function signPages(plan){
- const profile=plan.profile,A=STREET_SIGN_SYSTEM.lettering.atlas,[long,short]=A.band_px[profile];
- const size=['T0','T1'].includes(profile)?512:A.page_px,unit=profile==='T0'?short:short/2,grid=size/unit,pages=[],entries=new Map();
- for(const sign of [...plan.signs].sort((a,b)=>a.id<b.id?-1:1))for(const kind of profile==='T0'?['card']:['near','card']){
-  const scale=kind==='card'&&profile!=='T0'?.5:1;
-  const dims=sign.frame==='blade'?[short,long]:sign.frame==='standee'?[long/2,long]:sign.frame==='cube'?[long/2,long/2]:[long,short];
-  const [w,h]=dims.map(n=>n*scale/unit);let page=-1;
-  for(let i=0;page<0;i++){
-   pages[i]??=new Uint8Array(grid*grid);
-   for(let y=0;y<=grid-h&&page<0;y++)for(let x=0;x<=grid-w;x++){
-    let free=true;for(let yy=y;free&&yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)if(pages[i][yy*grid+xx]){free=false;break;}
-    if(!free)continue;
-    for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)pages[i][yy*grid+xx]=1;
-    page=i;break;
-   }
-  }
-  entries.set(sign.id+'|'+kind,page);
- }
- return {entries,pages:pages.length,textureBytes:pages.length*size*size*4};
-}
 /** Exact submitted topology: cull's kit model plus the executing parked
  * geometry functions, fixed sign quads/atlas slots and ground-decal quads.
  * No fonts, pixels or mocked GPU readiness are needed to count triangles. */
@@ -84,7 +64,8 @@ async function costDressingPart(plan,view){
   let g=groups.get(key);if(!g){g={...zero(),cell,pass};groups.set(key,g);}
   g.triangles+=active;g.submittedTriangles+=submitted;g.visible+=n;
  };
- const atlas=signPages(plan);
+ const {streetSignPacking}=await import('../../js/gfx/street/render.js');
+ const atlas=streetSignPacking(plan);
  const actualFaces=new Set(plan.facades.filter(r=>r.renderRole==='sign-face').map(r=>r.id));
  for(const sign of plan.signs){
   const [w,h]=sign.size,{x,y,z}=sign.pose;
@@ -166,7 +147,7 @@ export async function worldSource(){
   import('../../js/terrain.js'),import('../../js/mapdata.js'),import('../../js/clearance.js'),
   import('../../js/props.js?streetBudgetInput'),import('../../js/gfx/street/index.js')]);
  initClearance({ROADS_DT,groundHeight:terrain.groundHeightNoDeck,LAND_H:2,isWater:terrain.isWater});
- const colliders=[],ctx={...terrain,ROADS_DT,LAND_H:2,scene:{add(){}},footprints:{D,grid},planTable:table,
+ const colliders=[],ctx={...terrain,ROADS_DT,LAND_H:2,streetWorkerTerrainGround:true,scene:{add(){}},footprints:{D,grid},planTable:table,
   colliders,addCollider(x,z,r){colliders.push({x,z,r});}};
  const legacy=buildProps(ctx),adapted=adaptInput({...legacy,hour:12},ctx),input=adapted.preparedStreetInput;
  const expectedCells=[];
@@ -183,7 +164,11 @@ export async function worldSource(){
  for(const B of input.bays)active.add(B.cell);
  for(const id of active)if(!expectedCells.includes(id))expectedCells.push(id);
  const legacyState=placeStreet(adapted,{legacyOnly:true});
- return {kind:'real-world',input,legacyInput:adapted.legacyInput,legacyState,expectedCells:expectedCells.sort(compare),active,measure:nodeDressingCosts,
+ const {claimsAll}=await import('../../js/claims.js');
+ // This offline source has no custom clearance/claims; live world adapters
+ // keep their injected callbacks on the exact host bridge.
+ if(claimsAll().length)throw Error('Offline street source requires an empty claim registry');
+ return {kind:'real-world',input,legacyInput:adapted.legacyInput,workerBuildings:Array.from(D.dead),workerTerrainGround:adapted.workerTerrainGround,workerOpenTerrain:true,workerFeaturedEmpty:true,workerObstacles:adapted.workerObstacles,legacyState,expectedCells:expectedCells.sort(compare),active,measure:nodeDressingCosts,
   facts:{bounds:WORLD_BOUNDS,rbBuildings:D.nB,planBuildings:table.count,compatible:table.count===D.nB,
    input:input.completeness,hour:12,poles:legacy.poleI.length,lamps:legacy.poleLampI.length,trafos:legacy.trafoI.length,spans:legacy.spans.length,
    model:'actual props placement through tPoles, RB footprints, authored market evidence, terrain/road clearance; no runtime landmark/tree colliders',

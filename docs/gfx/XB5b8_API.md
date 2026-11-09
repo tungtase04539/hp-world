@@ -1,9 +1,9 @@
 # XB5b8 street activation API
 
-Candidate status is NO-GO; see `docs/XB5b8_REPORT.md`. The default street flag
-remains unchanged. Full producer readiness needs the missing upstream XD3 decal
-catalogue/art. The Node topology gate now measures every active cell, but
-real call-budget excess still makes the CLI exit 1.
+See `docs/XB5b8_REPORT.md` for the current XB5b8FFU checks and open gates. The
+default street flag remains OFF. Full producer readiness still needs the
+upstream XD3 decal catalogue/art. Node topology admission and actual renderer
+readiness are separate checks; an offline exit 0 does not publish missing art.
 
 `PASSES` contains the actual eight imported pass objects in numeric order:
 poles (1), wires (2), facade (3), kerb (4), seating (5), parked (6), clutter (7),
@@ -20,14 +20,36 @@ queries from the exact pass-1/2 callback stream. Options are `profile`,
 `staticPlan` (an in-process earlier plan for scheduled refresh), `cells` (owned
 300m cells with full canonical input retained), `stateOnly` (internal budget seam before finalization), `legacyOnly`,
 `legacyState` (cached pass-1/2 state), and `onPass` timing observer.
-`placeStreetAsync` uses the same generator/finalizer and accepts `yieldTask`;
-large runtime inputs defer passes 3–8 until update and yield between passes
-and every 16 facade bays. This does not yet bound every real-world slice. A cell window must include relevant neighbouring
+`placeStreetAsync` uses the same generator/finalizer and accepts `yieldTask`.
+Reservations update spatial, cell and group indices plus the affected output
+rows; finalization owns stable collection ordering. Large runtime inputs
+(more than 256 bays) defer all eight passes until update and use
+`createStreetPlannerWorker`; small fixtures retain the synchronous path. A cell window must include relevant neighbouring
 ownership; the current proof compares only two real cell windows with canonical
 planning, not every world boundary. `staticPlan` uses weak ownership of full-T3
 facade proposals, including those omitted by weak profiles. Mobile faces and
 explicit holiday flags are reevaluated, while permanent facade choices remain
 fixed.
+
+`createStreetPlannerWorker({workerFactory?, maxSliceMs=300, yieldTask?,
+onLegacy?, onMetrics?, onProgress?, onSlice?})` returns
+`{plan(input,{profile,refresh}), stats(), dispose()}`. The module worker runs
+`serveStreetPlanner(port)` and the same producers/finalizer. It publishes a
+confirmed legacy seed before the complete plan. Missing injected callback
+answers travel through the host in batches of 64 with acknowledgements;
+provisional plans never become visible. Input/output messages are bounded and
+the host yields between batches/messages. Host operations and accumulated
+segments assert at 300 ms and reject readiness on excess; `stats()` reports the
+observed maximum. This bound covers the planner transport and its callbacks,
+not the entire world build, renderer upload, or a GPU frame.
+
+The production adapter transfers an owned RB dead-flag copy only for the
+canonical RB/grid identity, and exact legacy obstacle buckets excluding the
+GS overlay. Normalizer spatial queries use the same 48m indices. Custom
+surface/clearance callbacks remain on the host; road queries retain the real
+surface even after `releaseClearance`. The offline source explicitly permits
+native terrain/open-water/default-featured shortcuts only for its no-road,
+empty-claim model. Those shortcuts are not enabled for the live world.
 
 `adaptInput(input, ctx)` retains legacy `SL` callbacks for passes 1/2 and calls
 `prepareStreetInput`/`prepareParkedInput` for real footprints, frontage/bay data,
@@ -48,12 +70,26 @@ retains original limits and unions visibility IDs. Actual geometry/material
 identity and zero allocation through stationary day/night are tested. No WebGL restore, warm-program, whole-world
 resource or GPU certificate is claimed by Node lifecycle tests.
 
-Coverage maps successful replacement groups to category/3m-slot keys. It binds
+Coverage maps replacement groups to category/3m-slot keys. `placeLegacy(category,
+side,slot,run)` queries coverage **before** list, occupancy, collider and mesh
+mutation. Pending planning queues candidates; completion replays uncovered
+slots, while covered slots wait for readiness failure, context loss or disposal.
+`setLegacyReplaySink` emits restored props/market delta meshes with their ground
+heights and collider bindings. Replay is once per queued placement and leaves
+NPC creation outside the replay closures. Props cafes, terrace cafes, carts,
+A-frames, bins, market canopies/stalls/vendor stools use this gate.
+
+`mergeReservations(realObst)` replaces a GS overlay on the actual legacy grid
+after construction and after each deferred plan, before queued placements
+replay. Both `hit` and `rectHit` see the overlay; planning snapshots exclude it
+to prevent self-blocking. Failure/context loss/disposal clear only the overlay.
+On the deferred path, synchronous legacy categories outside this gate finish
+before the worker plan; they are not retroactively moved by this API.
+
+The adapter also binds
 legacy cull masks and collider records, restores only its own detached circles,
 and leaves supports independently rejected by final legacy emission detached.
-Failure/disposal/context loss clear coverage. This currently occurs **after
-legacy placement**; strict suppression at the placement source remains
-incomplete. People, market NPCs, cars, moving actors, hydrants, cabinets, lamps
+Failure/disposal/context loss clear coverage. People, market NPCs, cars, moving actors, hydrants, cabinets, lamps
 and pools are outside the replacement map. Production sign ownership is used
 only where upstream anchors supply explicit matching legacy IDs; an empty join
 keeps the legacy sign.
@@ -63,6 +99,15 @@ null path allocates no additional coverage array, atlas or canvas. The predicate
 uses actual generic sign IDs in the existing ready/visibility path; null restores
 those IDs. It changes no catalogue/anchor/XB2/G8 data and never hides the atlas
 mesh wholesale.
+
+`streetSignPacking(plan)` in `render.js` is shared with Node topology costing.
+It retains authored atlas pixels and allocation order, shards sources at four
+pages, then copies pages into owned texture arrays of at most 64 layers. One
+merged geometry per array carries per-face layer, UV, mirrored-entry and night
+glow attributes. Visible cells share submissions while costs retain the real
+cell of each sign. Source shaders, fonts, sign words and face dimensions remain
+unchanged. Disposal releases the owned arrays, geometry/materials and readback
+canvas; the shared material library stays owned by its existing caller.
 
 `checkStreetBudget({profiles, cells})` returns a Promise. Defaults cover all five
 profiles and every 300m cell in real `WORLD_BOUNDS`, using `rbData`, `rbGrid`, the

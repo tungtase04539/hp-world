@@ -1,10 +1,10 @@
 import * as THREE from 'three';
-import {clearDisc} from '../../clearance.js';
+import {clearDisc,onCarriage} from '../../clearance.js';
 import {TIER,GPU_NAME} from '../../device.js';
 import {qaAllowed} from '../../qagate.js';
 import {STREET_ON,STREET_WIRES} from './flag.js';
 import {streetProfile} from './profile.js';
-import {placeStreet,placeStreetAsync,STREET_PASS_IDS} from './place.js';
+import {placeStreet,createStreetPlannerWorker,STREET_PASS_IDS} from './place.js';
 import {prepareStreetInput} from './input.js';
 import {prepareParkedInput} from './parked.js';
 import {buildKitMeshes,buildWireMeshes} from './meshes.js';
@@ -12,7 +12,7 @@ import {streetMaterials} from './materials.js';
 import {updateWireMaterial} from './wire_material.js';
 import {itemLod,wireCellVisible,validateDressingCaps,dressingAdmission} from './cull.js';
 import {STREET_SIGN_SYSTEM} from './street_data.js';
-import {trimWires} from './wires.js';
+import {groundHeightNoDeck} from '../../terrain.js';
 export {STREET_ON,streetMaterials};
 
 const sideId=S=>S.id??`${S.ri}:${S.si}:${S.side}`;
@@ -26,10 +26,23 @@ export function adaptInput(input,ctx={}){
   openReal:SL.openReal,obstHit:(x,z,r)=>SL.obst.hit(x,z,r),
   groundY:(x,z)=>Math.max(ctx.groundHeightNoDeck(x,z),ctx.LAND_H)+(SL.onCarriage(x,z)?.11:.18),
   featured:SL.featured,wideAt:(...p)=>SL.roadIdx.wideAt(...p),crossSection:SL.XS}:input;
+ // world releases the clearance singleton immediately after buildProps.
+ // Deferred queries must retain the exact road surface used during placement.
+ if(SL?.onCarriage===onCarriage&&typeof ctx.roadSurfaceAt==='function'){
+  const surface=ctx.roadSurfaceAt,carriage=(x,z)=>{const s=surface(x,z);return s>.05&&s<.2;};
+  legacy.onCarriage=carriage;
+  legacy.groundY=(x,z)=>Math.max(ctx.groundHeightNoDeck(x,z),ctx.LAND_H)+(carriage(x,z)?.11:.18);
+  legacy.clearDisc=(x,z,r=0,panoR=3)=>{
+   if(carriage(x,z)||SL.nearPano(x,z,panoR+r))return false;
+   if(r>0)for(let k=0;k<8;k++){const a=k*Math.PI/4;if(carriage(x+Math.cos(a)*r,z+Math.sin(a)*r))return false;}
+   return true;
+  };
+ }
  const groundY=ctx.surfaceY??input.surfaceY??input.groundY;
  const preparedStreetInput=prepareParkedInput(prepareStreetInput({...legacy,...(groundY?{groundY}:{} )},ctx),
   ctx.streetDensityAt?{densityAt:ctx.streetDensityAt}:{});
- return {...legacy,...(groundY?{groundY}:{}),legacyInput:legacy,preparedStreetInput};
+ const workerTerrainGround=ctx.streetWorkerTerrainGround===true&&!!SL&&!groundY&&!ctx.roadSurfaceAt&&ctx.groundHeightNoDeck===groundHeightNoDeck&&ctx.LAND_H===2;
+ return {...legacy,...(groundY?{groundY}:{}),workerTerrainGround,workerObstacles:SL?.obst.streetSnapshot?.()??null,legacyInput:legacy,preparedStreetInput};
 }
 
 function categories(row){
@@ -136,25 +149,61 @@ export function retainedStreetVisuals(plan,options,factory){
  replacePlan(plan);return api;
 }
 
+// A candidate is queued before touching a legacy list, collider or occupancy.
+// Pending canonical planning also queues candidates: once the plan arrives,
+// uncovered slots replay immediately; covered slots stay parked until failure.
+export function createLegacyPlacementGate({pending,covered,onReplay=run=>run()}){
+ const queued=new Map();let failed=false,replaying=false;
+ const api={place(category,S,k,run){
+   if(!failed&&!replaying&&(pending()||covered(category,S,k))){
+    const key=category+'|'+sideId(S)+'|'+k,rows=queued.get(key)??[];rows.push({category,S,k,run});queued.set(key,rows);return true;
+   }
+   return run();
+  },reconcile(failure=false){
+   failed=failure;const work=[];
+   for(const [key,rows]of queued)if(failure||!pending()&&!covered(rows[0].category,rows[0].S,rows[0].k)){queued.delete(key);work.push(...rows);}
+   if(!work.length)return;replaying=true;
+   try{onReplay(()=>{for(const row of work)row.run();},[...new Set(work.map(r=>r.category))]);}finally{replaying=false;}
+  },stats:()=>({queued:[...queued.values()].reduce((n,r)=>n+r.length,0),failed}),clear(){queued.clear();}};
+ return api;
+}
+function streetReservationCircles(plan,groundY){
+ const rows=[...plan.colliders];
+ for(const row of [...plan.items,...plan.seats,...plan.bikes,...plan.facades]){
+  if(legacyItem(row)||row.wallAttachment||row.attachment==='wall')continue;
+  const body=row.body??row.bodyFootprint;if(!body?.min||!body.max)continue;
+  const p=pose(row),scale=row.scale??[1,1,1],world=body.space==='world',lo=body.min,hi=body.max;
+  const minY=world?lo[1]:p.y+lo[1]*scale[1],maxY=world?hi[1]:p.y+hi[1]*scale[1],ground=groundY(p.x,p.z);
+  if(minY>ground+2.6||maxY<ground+.05)continue;
+  const x=world?(lo[0]+hi[0])/2:p.x+((lo[0]+hi[0])*Math.cos(p.yaw??0)*scale[0]+(lo[2]+hi[2])*Math.sin(p.yaw??0)*scale[2])/2;
+  const z=world?(lo[2]+hi[2])/2:p.z+(-(lo[0]+hi[0])*Math.sin(p.yaw??0)*scale[0]+(lo[2]+hi[2])*Math.cos(p.yaw??0)*scale[2])/2;
+  rows.push({x,z,r:Math.hypot((hi[0]-lo[0])*(world?1:scale[0]),(hi[2]-lo[2])*(world?1:scale[2]))/2});
+ }
+ return rows;
+}
 /** Synchronous owner; GPU work starts only when a real renderer is available.
  * Failed/pending generations keep the established pole/wire renderer and all
  * uncovered legacy placements. No shared material/library is disposed here. */
 export function buildStreetDressing(input,ctx){
  const profile=ctx.streetProfile??streetProfile(),adapted=adaptInput(input,ctx),base=adapted.preparedStreetInput;
  const deferred=base.bays.length>256;
- const seed=deferred?placeStreet(adapted,{profile,legacyOnly:true}):null;
- let plan=deferred?{version:1,profile,input:{hour:base.hour,date:base.date,weather:base.weather},items:seed.items,wires:trimWires(seed.wires,profile),colliders:seed.colliders,
-  stats:seed.stats,facades:[],signs:[],seats:[],bikes:[],bikeRows:[],decals:[],groups:[],ownership:[],bikeLods:{near:[],mid:[]},passIds:STREET_PASS_IDS,
-  passCounts:{1:seed.items.length,2:trimWires(seed.wires,profile).length,3:0,4:0,5:0,6:0,7:0,8:0}}:placeStreet(adapted,{profile});
+ // Large worlds plan every pass in a worker. No synchronous wire seed is
+ // allowed here: pass 2 alone exceeds the 300 ms host budget on the full world.
+ let plan=deferred?{version:1,profile,input:{hour:base.hour,date:base.date,weather:base.weather},items:[],wires:[],colliders:[],
+  stats:{},facades:[],signs:[],seats:[],bikes:[],bikeRows:[],decals:[],groups:[],ownership:[],bikeLods:{near:[],mid:[]},passIds:STREET_PASS_IDS,
+  passCounts:Object.fromEntries(STREET_PASS_IDS.map(id=>[id,0]))}:placeStreet(adapted,{profile});
+ let planner=null;
  let staticPlan=deferred?null:plan,needsInitialPlan=deferred,planning=false,planEpoch=0,disposed=false,current=null,pending=null,epoch=0,failure=null,lost=false;
  const geometryKey=visualKey;
  let geometry=geometryKey(plan);
  const legacyPlan={...plan,items:plan.items.filter(legacyItem)};
  for(const c of legacyPlan.colliders){ctx.addCollider?.(c.x,c.z,c.r);input.SL?.obst.add(c.x,c.z,c.r);}
- const kit=buildKitMeshes(legacyPlan),wires=STREET_WIRES?buildWireMeshes(legacyPlan):[],fallback=[...kit.batches,...wires].map(b=>b.mesh);
+ let kit=buildKitMeshes(legacyPlan),wires=STREET_WIRES?buildWireMeshes(legacyPlan):[];
+ const fallback=[...kit.batches,...wires].map(b=>b.mesh);
  const meshes=[...fallback];for(const mesh of fallback)ctx.scene.add(mesh);
  const dir=new THREE.Vector3(),last=new THREE.Vector3(Infinity,Infinity,Infinity),lastDir=new THREE.Vector3(),matrix=new THREE.Matrix4(),quat=new THREE.Quaternion(),axis=new THREE.Vector3(0,1,0),scale=new THREE.Vector3(1,1,1),position=new THREE.Vector3();
- const legacyBatches=[],legacyColliders=[],coverageMap=new Map(),coverageIds=new Set(),updates=[];
+ const legacyBatches=[],legacyColliders=[],coverageMap=new Map(),plannedCoverage=new Map(),coverageIds=new Set(),updates=[];
+ let obstacleGrid=null,replaySink=run=>run();
  let hiddenWires=false,hiddenKit=false,force=true,legacyChanged=false,clockKey=null,nightStep=-1,cameraNow,atlas=null,readyFlag=false,frame=null,replans=0,builds=0;
  let resolveFirst,rejectFirst;
  const firstReady=new Promise((yes,no)=>{resolveFirst=yes;rejectFirst=no;});firstReady.catch(()=>{});
@@ -195,19 +244,28 @@ export function buildStreetDressing(input,ctx){
   }
   legacyChanged=true;syncAtlas();
  }
+ function rebuildPlannedCoverage(){
+  plannedCoverage.clear();
+  for(const row of [...plan.items,...plan.facades,...plan.seats,...plan.bikes])for(const cat of categories(row)){
+   const k=slotAt(pose(row),cat);if(!k)continue;
+   if(!plannedCoverage.has(k))plannedCoverage.set(k,new Set());plannedCoverage.get(k).add(row.groupId??row.id);
+  }
+ }
+ const placementGate=createLegacyPlacementGate({pending:()=>needsInitialPlan||planning,
+  covered:(cat,S,k)=>!failure&&plannedCoverage.has(key(cat,S,k)),onReplay:(run,categories)=>replaySink(run,categories)});
+ rebuildPlannedCoverage();
+ function mergeReservations(grid=obstacleGrid){
+  obstacleGrid=grid;if(!grid)return;
+  grid.setStreetReservations(failure||lost||disposed?null:streetReservationCircles(plan,base.groundY));
+ }
  function setCoverage(on){
   readyFlag=on;coverageMap.clear();coverageIds.clear();
   if(on){
-   for(const row of [...plan.items,...plan.facades,...plan.seats,...plan.bikes])for(const cat of categories(row)){
-    // A frontage may be wider than a street slot. Own the actual placed slot,
-    // not its nearest frontage's centre (which would leave duplicate stalls).
-    const k=slotAt(pose(row),cat);if(!k)continue;
-    if(!coverageMap.has(k))coverageMap.set(k,new Set());coverageMap.get(k).add(row.groupId??row.id);
-   }
+   for(const [k,ids]of plannedCoverage)coverageMap.set(k,ids);
    const signs=new Set(plan.signs.map(s=>s.id));
    for(const owner of plan.ownership)if(signs.has(owner.signId??owner.id))for(const id of owner.legacyIds??[])coverageIds.add(id);
   }
-  reconcile();
+  reconcile();mergeReservations();placementGate.reconcile(!!failure||lost||disposed);
  }
  const atlasPredicate=id=>readyFlag&&coverageIds.has(id);
  function syncAtlas(){
@@ -280,7 +338,7 @@ export function buildStreetDressing(input,ctx){
  function update(camera){
   if(disposed)return;const start=performance.now();cameraNow=camera;publish();syncAtlas();
   const f=facts(),nextKey=factKey(f);
-  if(needsInitialPlan&&!planning){clockKey=nextKey;refresh(f);}
+  if(needsInitialPlan&&!planning&&!failure){clockKey=nextKey;refresh(f);}
   else if(clockKey===null){clockKey=nextKey;if(nextKey!==factKey(base))refresh(f);}
   else if(nextKey!==clockKey){clockKey=nextKey;refresh(f);}
   const renderer=ctx.renderer??globalThis.window?.__hp?.renderer;
@@ -316,20 +374,31 @@ export function buildStreetDressing(input,ctx){
   const preparedStreetInput=Object.freeze({...base,...f});
   if(deferred){
    const token=++planEpoch;planning=true;
-   placeStreetAsync({...adapted,preparedStreetInput},{profile,staticPlan,legacyState:seed,yieldTask:async()=>{
-    await new Promise(resolve=>setTimeout(resolve,0));
-    if(disposed||token!==planEpoch)throw Error('Stale street planning');
-   }}).then(next=>{
+   try{planner??=createStreetPlannerWorker({canonicalSpatial:true,...ctx.streetPlannerOptions,maxSliceMs:300,onLegacy:acceptLegacy});}
+   catch(error){planning=false;failure={phase:'planning',message:error.message};mergeReservations();placementGate.reconcile(true);rejectFirst(error);return;}
+   planner.plan({...adapted,preparedStreetInput},{profile,refresh:!!staticPlan}).then(next=>{
     if(disposed||token!==planEpoch)return;
     planning=false;needsInitialPlan=false;staticPlan??=next;acceptPlan(next);force=true;if(cameraNow)update(cameraNow);
-   }).catch(error=>{if(disposed||token!==planEpoch)return;planning=false;failure={phase:'planning',message:error.message};rejectFirst(error);});
+   }).catch(error=>{if(disposed||token!==planEpoch)return;planning=false;failure={phase:'planning',message:error.message};mergeReservations();placementGate.reconcile(true);rejectFirst(error);});
    return;
   }
   acceptPlan(placeStreet({...adapted,preparedStreetInput},{profile,staticPlan}));
  }
+ function acceptLegacy(seed){
+  if(disposed||legacyPlan.items.length)return;
+  Object.assign(legacyPlan,seed);
+  kit=buildKitMeshes(legacyPlan);wires=STREET_WIRES?buildWireMeshes(legacyPlan):[];
+  fallback.push(...[...kit.batches,...wires].map(b=>b.mesh));
+  for(const mesh of fallback)ctx.scene.add(mesh);
+  meshes.splice(0,meshes.length,...fallback);
+  for(const c of seed.colliders){ctx.addCollider?.(c.x,c.z,c.r);input.SL?.obst.add(c.x,c.z,c.r);}
+  force=true;
+ }
  function acceptPlan(next){
   const nextGeometry=geometryKey(next);
   plan=next;
+  if(deferred)acceptLegacy(next);
+  rebuildPlannedCoverage();mergeReservations();placementGate.reconcile(false);
   if(nextGeometry!==geometry){
    geometry=nextGeometry;
    if(current){
@@ -350,7 +419,7 @@ export function buildStreetDressing(input,ctx){
    if(b.mesh.castShadow){legacy.shadowTriangles+=b.activeTriangles;legacy.shadowSubmittedTriangles+=kit.costs.variants[b.lod][b.key]*b.mesh.count;}}
   for(const b of wires)if(b.mesh.visible){legacy.calls++;legacy.triangles+=b.triangles;legacy.submittedTriangles+=b.triangles;materials.wires.calls++;materials.wires.triangles+=b.triangles;materials.wires.submittedTriangles+=b.triangles;}
   return {materials,...(frame??legacy),profile,tier:TIER,gpu:GPU_NAME,ready:readyFlag,contextLost:lost,failure,passIds:STREET_PASS_IDS,passCounts:plan.passCounts,
-   legacyCoverage:{slots:coverageMap.size,signIds:coverageIds.size,retiredColliders:legacyColliders.filter(c=>c.retired).length},planning,needsInitialPlan,replans,builds};
+   planner:planner?.stats()??null,legacyCoverage:{slots:coverageMap.size,signIds:coverageIds.size,retiredColliders:legacyColliders.filter(c=>c.retired).length},planning,needsInitialPlan,replans,builds};
  }
  function stats(){const sorted=[...updates].sort((a,b)=>a-b);return {...plan.stats,profile,passIds:STREET_PASS_IDS,passCounts:plan.passCounts,frame:frameStats(),updateMedianMs:sorted.length?sorted[Math.floor(sorted.length/2)]:null,updateSamples:sorted.length};}
  function setVisible(kind,on){if(!qaAllowed())return;if(kind==='wires')hiddenWires=!on;else if(kind==='kit')hiddenKit=!on;else return;force=true;if(cameraNow)update(cameraNow);}
@@ -367,13 +436,13 @@ export function buildStreetDressing(input,ctx){
   for(let i=start;i<colliders.length;i++){const collider=colliders[i],k=collider.x+':'+collider.z,keys=at.get(k);if(keys?.length&&!people.has(k))legacyColliders.push({collider,keys:[...new Set(keys)],x:collider.x,z:collider.z});}
   reconcile();
  }
- function contextLost(event){event?.preventDefault?.();if(disposed)return;lost=true;epoch++;removeCurrent();failure={phase:'context',message:'Street context lost'};force=true;}
+ function contextLost(event){event?.preventDefault?.();if(disposed)return;lost=true;failure={phase:'context',message:'Street context lost'};epoch++;removeCurrent();force=true;}
  function restore(){if(disposed)return Promise.reject(Error('Street dressing disposed'));lost=false;failure=null;force=true;if(cameraNow)update(cameraNow);return ready;}
  function dispose(){
-  if(disposed)return;disposed=true;epoch++;planEpoch++;removeCurrent();atlas?.setStreetCoverage?.(null);atlas=null;
+  if(disposed)return;disposed=true;epoch++;planEpoch++;planner?.dispose();removeCurrent();atlas?.setStreetCoverage?.(null);atlas=null;
   rejectFirst(Error('Street dressing disposed before readiness'));
   for(const mesh of fallback){mesh.removeFromParent();mesh.geometry.dispose();mesh.dispose?.();}
-  meshes.length=0;legacyBatches.length=0;legacyColliders.length=0;
+  meshes.length=0;legacyBatches.length=0;legacyColliders.length=0;placementGate.clear();
   const target=ctx.renderer?.domElement??listenedTarget;target?.removeEventListener('webglcontextlost',contextLost);target?.removeEventListener('webglcontextrestored',onRestored);
   if(globalThis.window?.__hp?.gfx?.street===api)delete window.__hp.gfx.street;
  }
@@ -382,6 +451,7 @@ export function buildStreetDressing(input,ctx){
  listenedTarget?.addEventListener('webglcontextlost',contextLost);listenedTarget?.addEventListener('webglcontextrestored',onRestored);
  const api={get plan(){return plan;},get visualOwner(){return current;},meshes,get ready(){return ready;},update,stats,frameStats,setVisible,dispose,restore,contextLost,
   covers:(cat,S,k)=>readyFlag&&coverageMap.has(key(cat,S,k)),coverage:()=>[...coverageMap].map(([slot,ids])=>({slot,ids:[...ids].sort(),ready:true})),
+  placeLegacy:placementGate.place,mergeReservations,setLegacyReplaySink(fn){replaySink=fn;},legacyPlacementStats:placementGate.stats,
   bindLegacyBatch,bindLegacyColliders,takeLegacyChange(){const value=legacyChanged;legacyChanged=false;return value;}};
  return api;
 }
