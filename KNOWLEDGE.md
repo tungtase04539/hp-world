@@ -2342,6 +2342,8 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-11-09 XB5b6F:** Mỗi khi `js/gfx/street/meshes.js` hoặc `cull.js` đổi, phải đo lại và tái sinh pins/sourceHashes XB5b9; kiểm submitted reservations trước khi đổi pin, không nới trần. Đo mới14175 camera/profile giữ toàn bộ wire/pole hashes và không thêm overflow; inventory gate đã xanh, XB5b9 còn7/8 vì thiếu runner CPU32 đã ghim, XB5b6 vẫn20/20. Xem `docs/XB5b6FU_REPORT.md`.
+
 - **2026-11-08 XB5b9FUFU (CPU32):** Dây dùng kernel Gaussian cắt mềm về zero tại mép ribbon và uniform hỗ trợ viền theo profile; T0/T1 giữ footprint hẹp. Coil chỉ đổi hình vẽ thành dây võng hở giữa hai điểm sứ, không mutate placement/ID/stream; giữ bounds submission Float32 của hình học authored. Công thức và trạng thái ở mục XB5b9FUFU cuối sổ, `docs/XB5b9FUFU_REPORT.md`; chưa đo GPU thật.
 - **2026-11-09 CIFIX8:** regression NX08 cần bootstrap tự động trong helper `child.mjs` khi CI chạy từng tệp không có `session.env`; tái dùng phiên ngoài, chỉ dọn owner do mình tạo. Cups dùng nút `i1-phone-button`, nên CSS phải bao gồm class này cho primary/disabled/team; WeekStrip G14 có grid bên trong, wrapper cups để block. Giữ nguyên assertion/44px/contrast4,5. Chi tiết `docs/CIFIX8_REPORT.md`.
 
