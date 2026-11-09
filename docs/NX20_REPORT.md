@@ -69,3 +69,30 @@ Brand scan cuối `timeout 120s node tools/ci_brand_grep.mjs --json` và BASE đ
 Tự phê bình: bộ acceptance tổng chưa xanh; integrity negatives chứng minh loader từ chối input hỏng, còn các mutations trên projection/runtime chứng minh consumer thực sự đọc dữ liệu. Những negative khác hình học quá lớn ban đầu cho failure không hữu ích đã bị loại khỏi bằng chứng đạt, thay bằng callback trả tên mesh khác và reporter giới hạn phần in lỗi; equality snapshot vẫn đầy đủ. Chỉ red replay đúng assertion và các lượt cuối thành công được dùng làm chứng cứ. Kết quả không chứng nhận scene/render/performance hoặc đóng mục NK1.
 
 STATUS: PARTIAL: cần owner xử lý provenance stale trong generated output G4b/G5a và chạy lại acceptance default/strict; không nới các check.
+
+## Fix round — NX20F (2026-11-09)
+
+Đã tái sinh `content/v2/jobs_food_look.json` và `content/v2/jobs_transport.json` bằng generator hiện tại, offline, từ raw inputs được `resolveNx20Inputs('g4b')` / `resolveNx20Inputs('g5a')` xác minh. CLI chạy chế độ ghi (không `--check`): G4b dùng `--input <verified-input> --out <evidence-output>`, G5a dùng `--input <verified-input> --out-root <evidence-output>`. Chỉ sao chép hai JSON đã kiểm vào repo; SVG G4b sinh ra byte-equal với asset hiện tại và không được ghi vào repo.
+
+Diff được kiểm bằng Git, so cấu trúc JSON và so toàn bộ byte: chỉ bốn SHA-256 đổi, gồm `source.roomSourceHash`, `source.dishSpriteHash` và `provenance.sources` của `content/v2/places.json`, `js/shared/constants.js`. Mọi byte ngoài bốn giá trị này giữ nguyên; không đổi gameplay, test/fixture, generator hay runtime. Activities “Đời sống phố / Câu cá & diều / Bàn cờ”, chess Board host API v1 và fishing/kite split giữ nguyên.
+
+Hai test dữ liệu trên snapshot hộp `1b8a875b7de143c263de156d6ebb449ce45bbdc8` tái hiện đúng hai lỗi đã báo (**7 pass / 2 fail**); sau tái sinh đạt **9/9**. Nghiệm thu NX20 đạt **87/87 ở cả `HP_TEST_STRICT=0` và `=1`**, mỗi lượt 0 fail/cancelled/skip/TODO, exit 0:
+
+```sh
+for strict in 0 1; do
+  HP_TEST_STRICT="$strict" node --import ./tests/net/register.mjs --test --test-concurrency=1 --test-reporter=tap \
+    tests/gfx_street_data.test.mjs tests/gfx_xb8a_shaderpin.test.mjs \
+    tests/v2/g15d_transit.test.mjs tests/v2/g2d_host.test.mjs \
+    tests/v2/g4b_data.test.mjs tests/v2/g5a_data.test.mjs \
+    tests/v2/g5b_integration.test.mjs tests/v2/g5d_acceptance.test.mjs \
+    tests/v2/g7_rules.test.mjs tests/nx20_hermetic_inputs.test.mjs
+done
+```
+
+Bằng chứng riêng tại `/work/evidence/nx20f/`: `provenance-diff.json`, `content-provenance.patch`, generator command JSON, TAP và command/count JSON của baseline, targeted và hai lượt acceptance. `jobs/NX20.md` không có trong snapshot/attachment được cấp; danh sách nghiệm thu được đối chiếu từ chín consumer trong báo cáo NX20 và regression NX20, khớp 87 tests. Selector chọn 443/1228 tệp (`full=no`); hộp không có `node_modules/` hoặc `server/node_modules/`, không cài phụ thuộc. Kết quả 87/87 trên đây là nghiệm thu NX20, không phải toàn bộ suite dự án.
+
+Kiểm tra bàn giao đầy đủ đã chạy sau commit: `TEST_SELECT pass=2163 fail=579 files=443 ms=1164516 skip=12`. `accept_check` exit 1, phân loại 189 tệp lỗi cả trên base và báo `tests/v2/g6f_contract.test.mjs` là lỗi mới. Điều tra xác nhận lỗi quy thuộc: hai tệp server `jobs4_service_core`/`jobs4_service_flag` nhập test G6f, hook DB thiếu `@electric-sql/pglite` làm cả test nhập lỗi `hookFailed`. Cùng hai importer chạy trên checkout base bất biến tái hiện chính ba tên G6f/cùng lỗi thiếu PGlite; chạy riêng G6f bằng runner selector ba lượt đều 3/3. Xem `g6f-importers.log`, `g6f-base-importers.tap`, `g6f-selector-isolated.json`, `accept-check.json`. Không sửa checker/test hoặc cài phụ thuộc để che lỗi. Lượt kiểm metadata `accept_check --no-tests` trước đó không thay thế kết quả kiểm đầy đủ và không đủ để kết luận GO.
+
+Box round 1 tiếp tục trả `ACCEPT_FAIL tests_failed` cho `tests/v2/g6f_contract.test.mjs`, với 2163 pass / 579 fail / 12 skip qua 443 tệp; bản đầy đủ ở `/work/evidence/accept/round1.txt`. Theo chỉ dẫn phản hồi, hạ trạng thái thành PARTIAL vì nghiệm thu tổng chưa xanh. Thiếu PGlite không thể khắc phục trong hộp không có phụ thuộc, cấm cài gói; 189 tệp `tests_preexisting` giữ nguyên. Hai JSON vẫn chỉ đổi bốn hash provenance; kết quả acceptance NX20 87/87 ở cả strict=0/1 được giữ làm bằng chứng riêng, không dùng để tuyên bố toàn bộ kiểm tra đã đạt.
+
+STATUS: PARTIAL — accept_check còn báo tests_failed tại tests/v2/g6f_contract.test.mjs do hook server thiếu @electric-sql/pglite; đã tái hiện qua cùng importer trên base. NX20 strict=0/1 đều 87/87.
