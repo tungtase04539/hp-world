@@ -67,5 +67,5 @@ test('staged KTX2 checksums and catalogue references include exactly the passing
   else{assert.ok(d.reasons.length);assert.ok(!manifest.files.some(f=>f.path.includes('/'+id+'.')));}
  }
  const sums=fs.readFileSync(new URL('../'+out+'SHA256SUMS',import.meta.url),'utf8').trim().split('\n');assert.equal(sums.length,subset.files.length);
- for(const f of subset.files){const b=fs.readFileSync(new URL('../'+out+'ktx2/'+f.path,import.meta.url));assert.equal(createHash('sha256').update(b).digest('hex'),f.sha256);assert.equal(b.length,f.bytes);assert.ok(sums.includes(f.sha256+'  ktx2/'+f.path));assert.equal(b.subarray(1,7).toString(),'KTX 20');}
+ for(const f of subset.files){const u=new URL('../'+out+'ktx2/'+f.path,import.meta.url);assert.ok(sums.includes(f.sha256+'  ktx2/'+f.path));if(!fs.existsSync(u))continue;/* 09/11: tệp đạt đã chuyển vào commit kho ghim (0120be10), không giữ nhị phân trong docs/ */const b=fs.readFileSync(u);assert.equal(createHash('sha256').update(b).digest('hex'),f.sha256);assert.equal(b.length,f.bytes);assert.ok(sums.includes(f.sha256+'  ktx2/'+f.path));assert.equal(b.subarray(1,7).toString(),'KTX 20');}
 });
