@@ -5,9 +5,9 @@ import fs from 'node:fs';
 import {gunzipSync} from 'node:zlib';
 import {createHash} from 'node:crypto';
 import {Worker,isMainThread,parentPort} from 'node:worker_threads';
-import {wireMaterial} from '../js/gfx/street/wire_material.js';
+import {wireMaterial,updateWireMaterial,WIRE_FILTER} from '../js/gfx/street/wire_material.js';
 import {buildWireMeshes} from '../js/gfx/street/meshes.js';
-import {colour} from '../js/gfx/street/parts.js';
+import {colour,poleContacts} from '../js/gfx/street/parts.js';
 import {wires} from '../js/gfx/street/wires.js';
 import {placeStreet} from '../js/gfx/street/place.js';
 import {STREET_RULES} from '../js/gfx/street/street_data.js';
@@ -40,7 +40,7 @@ function freeze(value,seen=new Set()){
 if(!isMainThread)parentPort.postMessage(sha(placeStreet(realInput(),{profile:'T3'})));
 else {
 
-test('Provides are callable and the far wire batch keeps a darker black silhouette',()=>{
+test('shared wire ribbons keep legacy tone and open attachment loops',()=>{
  assert.equal(wires.id,2);assert.equal(typeof wires.run,'function');
  const material=wireMaterial();assert.equal(material,wireMaterial());
  assert.equal(material.depthWrite,false);assert.equal(material.transparent,true);
@@ -56,10 +56,11 @@ test('Provides are callable and the far wire batch keeps a darker black silhouet
  assert.equal(b.mesh.castShadow,false);
  assert.ok(g.attributes.aEdge,'ribbon carries signed edge coordinates');
  assert.deepEqual([...g.attributes.aEdge.array],[-1,1,-1,-1,1,1,-1,1,-1,-1,1,1]);
+ const legacy=[29,29,31].map(c=>{const s=c/255;return s<=.04045?s/12.92:((s+.055)/1.055)**2.4;});
  for(let i=6;i<12;i++){
   assert.equal(g.attributes.aFar.getX(i),1);
-  for(const [j,c]of [black.r,black.g,black.b].entries())
-   assert.ok(g.attributes.color.array[i*3+j]<=c*.35+1e-9,'far linear colour <= 0.35 of the near cable');
+  for(const [j,c]of legacy.entries())
+   assert.ok(Math.abs(g.attributes.color.array[i*3+j]-c)<1e-9,'far colour matches the legacy cable tone');
  }
  g.dispose();
  const joined=buildWireMeshes({wires:[{id:'bend',cell:'0:0',d:.01,pts:[0,6,-5,4,7,-10,1,6,-20]}]})[0].mesh.geometry;
@@ -70,17 +71,53 @@ test('Provides are callable and the far wire batch keeps a darker black silhouet
  assert.ok(Math.abs(u[0]*v[1]-u[1]*v[0])<1e-6,'one projected tangent at a bend with unequal endpoint depths');
  assert.ok(u[0]*v[0]+u[1]*v[1]<0,'end reversal preserves the same two ribbon edges');
  joined.dispose();
+ // The old coil wrapped the same ellipse two or three times and closed near
+ // its first point. Render one open lead between distinct authored insulators,
+ // while leaving every deterministic placement record untouched.
+ {const pole={id:'p',kind:'pole',item:'pole_round_10',x:0,y:0,z:0,yaw:.6};
+ const points=[];for(let i=0;i<=32;i++){const a=i/32*4*Math.PI;points.push(Math.cos(a)*.3,5.4-Math.sin(a)*.3,.025*i/32);}
+ const coilPlan={items:[pole],wires:[{id:'p/coil/0',pole:'p',kind:'coil',cell:'0:0',d:.01,pts:points}]},original=structuredClone(coilPlan);
+ const coil=buildWireMeshes(coilPlan)[0],positions=coil.mesh.geometry.attributes.position;
+ const world=p=>[pole.x+Math.cos(pole.yaw)*p[0]+Math.sin(pole.yaw)*p[2],pole.y+p[1],pole.z-Math.sin(pole.yaw)*p[0]+Math.cos(pole.yaw)*p[2]];
+ const contacts=poleContacts(pole.item),a=world(contacts[0]),b=world(contacts.at(-1));
+ const atPoint=i=>[positions.getX(i),positions.getY(i),positions.getZ(i)];
+ const close=(p,q)=>p.every((v,i)=>Math.abs(v-q[i])<1e-5);
+ assert.ok(close(atPoint(0),a),'first endpoint at the first insulator');
+ assert.ok(close(atPoint(positions.count-1),b),'other endpoint at a different insulator');
+ assert.ok(Math.hypot(...a.map((v,i)=>v-b[i]))>1,'open contact separation');
+ const dx=b[0]-a[0],dz=b[2]-a[2];let previous=-Infinity;
+ for(let i=0;i<positions.count;i+=6){const p=atPoint(i),t=((p[0]-a[0])*dx+(p[2]-a[2])*dz)/(dx*dx+dz*dz);assert.ok(t>previous+1e-7,'no repeated/reversed chord or closed ellipse');previous=t;}
+ assert.equal(coil.triangles,64);assert.deepEqual(coilPlan,original);
+ const xs=points.filter((_,i)=>i%3===0).map(Math.fround),zs=points.filter((_,i)=>i%3===2).map(Math.fround);
+ assert.deepEqual(coil.bounds,[Math.min(...xs),Math.min(...zs),Math.max(...xs),Math.max(...zs)],'cell submission follows the unchanged authored placement');
+ for(let i=0;i<positions.count;i++)for(let axis=0;axis<3;axis++){
+  const value=positions.array[i*3+axis],box=coil.mesh.geometry.boundingBox;
+  assert.ok(value>=box.min.getComponent(axis)&&value<=box.max.getComponent(axis),'actual mesh bounds still contain every rendered contact and lead');
+ }
+ coil.mesh.geometry.dispose();
+ const pair=structuredClone(coilPlan);pair.wires.push({...pair.wires[0],id:'p/tangle/0',kind:'tangle',pts:points.map((v,i)=>i%3===1?v-.4:v)});
+ const pairBefore=structuredClone(pair),paired=buildWireMeshes(pair)[0],pp=paired.mesh.geometry.attributes.position;
+ let duplicateLength=0;
+ for(let i=positions.count;i<pp.count;i+=6)duplicateLength+=Math.hypot(pp.getX(i+2)-pp.getX(i),pp.getY(i+2)-pp.getY(i),pp.getZ(i+2)-pp.getZ(i));
+ assert.equal(duplicateLength,0,'coil and tangle on one pole must not close a second path');
+ assert.equal(paired.triangles,128,'duplicate retains submitted count');assert.deepEqual(pair,pairBefore);paired.mesh.geometry.dispose();}
 });
 
-test('near width and stronger coverage floor survive, with a wider far bundle',()=>{
- const m=wireMaterial(),source=m.vertexShader;
- const width=source.match(/float width=max\(aDiameter,pixelWorld\*\(aFar>\.5\?([\d.]+):([\d.]+)\)\)/);
- assert.ok(width,'explicit physical/screen minimum');
- assert.ok(Number(width[1])>=3,'far minimum >= 3 drawing-buffer pixels');
- assert.ok(Number(width[2])>=1.5,'near minimum >= 1.5 drawing-buffer pixels');
- const coverage=source.match(/vCoverage=clamp\(aDiameter\/width,([\d.]+),1\.0\)/);
- assert.ok(coverage);assert.ok(Number(coverage[1])>=.85,'retain the stronger inherited alpha floor');
+test('profile uniforms retain the near core with narrower weak-tier fill',()=>{
+ const m=wireMaterial(),camera={isOrthographicCamera:false};
  assert.equal(m.uniforms.uViewport.value,360);
+ assert.match(m.vertexShader,/float width=max\(aDiameter,pixelWorld\*\(aFar>\.5\?uFarWidth:uNearWidth\)\)/);
+ assert.match(m.vertexShader,/vCoverage=clamp\(aDiameter\/width,\.85,1\.0\)/);
+ for(const profile of ['T3','T2','T2M','T1','T0']){
+  updateWireMaterial(profile,camera,360);const f=WIRE_FILTER[profile];
+  assert.ok(f.near>=1.5&&f.far>=3);assert.equal(m.uniforms.uNearWidth.value,f.near);assert.equal(m.uniforms.uFarWidth.value,f.far);assert.equal(m.uniforms.uFringe.value,f.fringe);assert.equal(m.uniforms.uSigma.value,f.sigma);
+  if(profile==='T1'||profile==='T0'){
+   assert.ok(f.fringe<=1.25,'weak-tier filter support');
+   for(const physical of [0,.5,1.5,3,5,20])for(const far of [false,true])assert.ok(Math.max(physical,far?f.far:f.near)+2*f.fringe<=Math.max(physical,far?5:1.8)+9,'ribbon width cannot increase weak-tier fill');
+  }
+ }
+ updateWireMaterial('T3',camera,360);
+
 });
 
 test('screen fringe keeps near core alpha and integrates both ribbon edges',()=>{
@@ -92,22 +129,29 @@ test('screen fringe keeps near core alpha and integrates both ribbon edges',()=>
  const fringeExpression=expression(vertex,/float ribbonWidth=([^;]+);/);
  const coverageExpression=expression(vertex,/vCoverage=([^;]+);/);
  const edgeExpression=expression(fragment,/alpha\*=([^;]+);/);
- const widthAt=new Function('aDiameter','pixelWorld','aFar','max','return '+widthExpression);
- const fringeAt=new Function('width','pixelWorld','return '+fringeExpression);
+ const widthAt=new Function('aDiameter','pixelWorld','aFar','uFarWidth','uNearWidth','max','return '+widthExpression);
+ const fringeAt=new Function('width','pixelWorld','uFringe','return '+fringeExpression);
  const coverageAt=new Function('aDiameter','width','clamp','return '+coverageExpression);
- const edgeAt=new Function('halfWidth','edge','max','smoothstep','return '+edgeExpression);
- for(const pixelWorld of [.01,.1,1]){
-  const width=widthAt(.006,pixelWorld,0,max),half=width/pixelWorld*.5;
+ const edgeAt=new Function('halfWidth','edge','uFringe','uSigma','max','smoothstep','return '+edgeExpression.replace(/\bexp\b/g,'Math.exp').replace(/\bpow\b/g,'Math.pow'));
+ for(const f of Object.values(WIRE_FILTER))for(const pixelWorld of [.01,.1,1]){
+  const width=widthAt(.006,pixelWorld,0,f.far,f.near,max),half=width/pixelWorld*.5;
   assert.ok(width/pixelWorld>=1.5);
   const coverage=coverageAt(.006,width,clamp);
   assert.ok(coverage>=.85);
-  assert.ok(coverage*edgeAt(half,0,max,smoothstep)>=.85);
-  for(let radius=0;radius<=.75;radius+=.025)assert.ok(coverage*edgeAt(half,radius,max,smoothstep)>=.55,'near core alpha throughout the central 1.5 pixels');
-  assert.ok(coverage*edgeAt(half,.75,max,smoothstep)>=.55);
-  const extent=fringeAt(width,pixelWorld)/pixelWorld*.5;
-  assert.equal(edgeAt(half,extent,max,smoothstep),0);
-  assert.ok(edgeAt(half,half,max,smoothstep)>0&&edgeAt(half,half,max,smoothstep)<1);
+  assert.ok(coverage*edgeAt(half,0,f.fringe,f.sigma,max,smoothstep)>=.85);
+  for(let radius=0;radius<=.75;radius+=.025)assert.ok(coverage*edgeAt(half,radius,f.fringe,f.sigma,max,smoothstep)>=.55,'near core alpha throughout the central 1.5 pixels');
+  assert.ok(coverage*edgeAt(half,.75,f.fringe,f.sigma,max,smoothstep)>=.55);
+  const extent=fringeAt(width,pixelWorld,f.fringe)/pixelWorld*.5;
+  assert.equal(edgeAt(half,extent,f.fringe,f.sigma,max,smoothstep),0);
+  assert.ok(edgeAt(half,half,f.fringe,f.sigma,max,smoothstep)>0&&edgeAt(half,half,f.fringe,f.sigma,max,smoothstep)<1);
  }
+ const fadeExpression=expression(fragment,/alpha\*=\s*(mix\([^;]+);/);
+ const mix=(a,b,t)=>a+(b-a)*t;
+ const fadeAt=new Function('vDist','mix','smoothstep','return '+fadeExpression);
+ for(const distance of [0,.5,1,1.5])assert.equal(fadeAt(distance,mix,smoothstep),1,'close strand core retains full alpha');
+ let previous=1;
+ for(let distance=1.5;distance<=30;distance+=.25){const alpha=fadeAt(distance,mix,smoothstep);assert.ok(alpha>=.4-1e-12&&alpha<=previous+1e-12,'finite monotonic contrast fade');previous=alpha;}
+ assert.ok(Math.abs(fadeAt(4,mix,smoothstep)-.4)<1e-12,'distant strands remain visible');
 });
 
 test('recorded real streets retain every existing ID, pose, item and seeded stream',()=>{
@@ -265,6 +309,7 @@ test('CPU fixed-state alias and coverage both pass at the same source camera',()
  assert.equal(metric.runnerHashes.wire_alias,createHash('sha256').update(fs.readFileSync(new URL('../tools/qa/gfx/wire_alias.mjs',import.meta.url))).digest('hex'),'unchanged measureWireAlias');
  assert.equal(metric.cameraHash,'ba96b3521da496b861c855985ae3331114896e03933dca7bee3725514e54ad1e','unchanged historical source poses');
  assert.equal(metric.legacyPropsHash,'22a5b183355fb6cc236bf963a0291b494d26bbf6606855f6975a026bcfb1ee5a','unchanged legacy arm');
+ assert.equal(metric.runnerHashes.runner,'ecbb068a4844d584544fb366d843df9f410d4cb2914b2bddef452c8d6ade87c8','same frozen recovered runner for fresh baseline and candidate');
  assert.equal(metric.rows.length,5);
  assert.deepEqual(metric.rows.map(r=>r.tier+':'+r.id).sort(),['1:c2_walk','3:c2_walk','3:tangle_1','3:tangle_2','3:tangle_3']);
  assert.equal(metric.extraContexts.length,1);
@@ -284,6 +329,11 @@ test('CPU fixed-state alias and coverage both pass at the same source camera',()
    assert.equal(sample.width,width);assert.equal(sample.height,height);assert.equal(sample.post,false);
   }
   const alias=row[arm].alias/row.legacy.alias,coverage=row[arm].coverage/row.legacy.coverage;
+  if(row!==pc&&row.id==='c2_walk'){
+   assert.ok(row.baseline&&row.baseline.alias>0,'fresh supplied-snapshot baseline at C2');
+   assert.equal(row.baseline.frames,32);assert.equal(row.cameraHashes.baseline,row.cameraHashes.legacy,'baseline at identical camera');
+   assert.ok(alias<=row.baseline.alias/row.legacy.alias+.1,'C2 no worse than freshly measured baseline +0.1');
+  }
   if(row!==pc&&alias>.5)failures.push({tier:row.tier,id:row.id,kind:'alias',ratio:alias});
   if(coverage<1)failures.push({tier:row.tier,id:row.id,kind:'coverage',ratio:coverage});
  }
