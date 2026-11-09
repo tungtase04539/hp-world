@@ -13575,6 +13575,6 @@ NX05 (08/11): G15c producer có NX05_WORLD_MATERIAL_V1 + materialPort tuỳ ch�
 
 ## XB10b (2026-11-09)
 
-- XB10bF dispatch root `0b1403ba48abd4a4a5087792b1d152eb71c9b155`: inputs32/32, bundle REQUIRES43/43 và task file contracts49/49 đạt. Import thật xác nhận đủ tám callable street pass và world gọi prepareKits; hai blocker triển khai của lượt trước đã hết.
-- Gate nghiệm thu vẫn STALL theo TASK: docs/gfx/XB5b_HANDOFF.md status PARTIAL (owner ghi268offline excess,0/240ONcell); docs/XB2cHFU_REPORT.md vẫn NO-GO, ghi T3/OFF/selector và hardening chờ xác minh. Không làm thay owner; chưa tạo registry/overlay/binding, không chạy acceptance browser hoặc nhận các kết quả cũ thành phép đo mới.
-- Membership thật gfx2=1 đủ14key và streetEnabled=true, nên XB10_ON=gfx2=1. gfx2=1,street chỉ street/core, warning unknown1, không dùng. Bằng chứng hash/import và288count rows UNMEASURED ở /work/evidence/xb10b/; docs/XB10b_REPORT.md ghi PARTIAL. no GPU timing, colour or Gate B claim.
+- XB10bF dispatch root `0b1403ba48abd4a4a5087792b1d152eb71c9b155`: inputs 32/32, bundle REQUIRES 43/43 và task file contracts 49/49 đạt. Import thật xác nhận đủ tám callable street pass và world gọi prepareKits; hai blocker triển khai của lượt trước đã hết.
+- Gate nghiệm thu vẫn STALL theo TASK: docs/gfx/XB5b_HANDOFF.md status PARTIAL (owner ghi 268 offline excess, 0/240 ON cell); docs/XB2cHFU_REPORT.md vẫn NO-GO, ghi T3/OFF/selector và hardening chờ xác minh. Không làm thay owner; chưa tạo registry/overlay/binding, không chạy acceptance browser hoặc nhận các kết quả cũ thành phép đo mới.
+- Membership thật gfx2=1 đủ 14 key và streetEnabled=true, nên XB10_ON=gfx2=1. gfx2=1,street chỉ street/core, warning unknown1, không dùng. Bằng chứng hash/import và 288 count rows UNMEASURED ở /work/evidence/xb10b/; docs/XB10b_REPORT.md ghi PARTIAL. no GPU timing, colour or Gate B claim.
