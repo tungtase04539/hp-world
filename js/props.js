@@ -721,6 +721,7 @@ function cullUpdate(camera, force = false) {
     for (let i = 0; i < n; i++) {
       const dx = px[i] - cx, dz = pz[i] - cz, d2 = dx * dx + dz * dz;
       if (d2 > r1 || d2 < r0) continue;
+      if (t.streetMask?.[i]) continue;
       // sau lưng camera (góc > ~100°) và đủ xa → bỏ (camera xoay nhanh → cập nhật ngay ở khung kế)
       if (!topDown && d2 > kb && dx * fx + dz * fz < -0.18 * Math.sqrt(d2)) continue;
       const X = px[i], Z = pz[i];
@@ -1127,6 +1128,7 @@ export function buildProps(ctx) {
   groundAll([poleI, poleLampI, trafoI, cobraI, ornI, glassI, cabI, flagI, kioskI]);
   const tPoles = performance.now();
   const GS = STREET_ON ? buildStreetDressing({ SL, poleI, poleLampI, trafoI, spans, glassI }, ctx) : null;
+  const streetColliderStart = GS ? ctx.colliders?.length ?? 0 : 0;
 
   // ---------------------------------------------------------------------------------------------------------------
   // 6.3 DÂY ĐIỆN: mỗi nhịp 6-30 sợi võng ngẫu nhiên + dây vào nhà 2 bên + cuộn rối gần cột; 1 LineSegments
@@ -1341,6 +1343,8 @@ export function buildProps(ctx) {
   const LIFE = placeStreetLife(SL);
   { let w = 0; for (const p of paraI) if (!p.dead) paraI[w++] = p; paraI.length = w; }   // dù nhỏ nằm dưới tán hiên quán
   const tShops = performance.now();
+  if (GS) GS.bindLegacyColliders({ seating: stoolI, umbrellas: [...paraI, ...LIFE.overI.filter(p => [0, 1, 4].includes(p.v))],
+    carts: cartI, standees: aframeI, bins: binI, stalls: LIFE.groundI.filter(p => p.v === 0), people: [...sitI, ...standI] }, ctx.colliders || [], streetColliderStart);
 
   // ---------------------------------------------------------------------------------------------------------------
   // 6.5 XE MÁY ĐỖ: hàng 2-25 chiếc vuông góc/xiên 70-90° tại parkingLine, mật độ theo bằng chứng; ngân sách lấy mẫu đều
@@ -1958,6 +1962,7 @@ export function buildProps(ctx) {
     if (material.userData.depth) m.customDepthMaterial = material.userData.depth;
     scene.add(m); meshes.push(m); drawGroups++;
     cullRegister(m, rMin, rMax, keepBehind);
+    if (GS) GS.bindLegacyBatch(CULL[CULL.length - 1], list);
     return m;
   }
   const tag = (list, v) => { for (const it of list) it.v = v; return list; };
@@ -2169,7 +2174,7 @@ export function buildProps(ctx) {
     // freezeStatic gán castShadow cho MỌI mesh không trong suốt → trả lại ý định của ta (LOD xa/kính/cờ không đổ bóng).
     // Gán MỖI khung (20 phép gán): freezeStatic có thể chạy SAU khung đầu (khởi động bất đồng bộ / làm nóng shader).
     for (const m of meshes) m.castShadow = m.userData.propCast;
-    cullUpdate(camera);
+    cullUpdate(camera, GS ? GS.takeLegacyChange() : false);
     const gI = glow ? glow.emissiveIntensity / 1.6 : 0;      // daynight: lampGlow = đêm·1,6
     matGlow.emissiveIntensity = gI * 1.9;
     if (camera.isOrthographicCamera) cableMat.uniforms.uFar.value = 4000;   // ảnh vệ tinh (aerial): không cắt theo khoảng cách
