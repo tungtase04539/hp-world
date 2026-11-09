@@ -117,16 +117,265 @@ test('touch-fit loads immediately after lean-hud with the same deferred styleshe
   assert.match(read('index.html'), /<link rel="stylesheet" href="css\/lean-hud\.css" data-game-css disabled>\s*<link rel="stylesheet" href="css\/ui3\/touch-fit\.css" data-game-css disabled>/);
 });
 
-test('every J11 CSS rule excludes the desktop HUD', () => {
-  const files=['css/map2.css','css/phone.css','css/phone-quests.css','css/ui3/act-hobby.css','css/ui3/apps4.css','css/ui3/outgame.css','css/ui3/touch-fit.css'];
-  for(const file of files){
-    const css=(file.endsWith('touch-fit.css')?read(file):section(file)).replace(/\/\*[\s\S]*?\*\//g,'');
-    assert.ok(css.length,file+' must contain the portrait fix');
-    assert.doesNotMatch(css,/body\.hud-pc/,file);
-    for(const match of css.matchAll(/([^{}]+)\{/g)){
-      const selector=match[1].trim();if(selector.startsWith('@'))continue;
-      assert.ok(selector.includes(portrait)||selector.includes('body.touch:not(.touch-pc)'),`${file}: ${selector}`);
+test('every J11 CSS rule excludes the desktop HUD', t => {
+  const followup = '/* F1bFUFU review: the layer panel scrolls, so fade its lower edge and keep rows whole. */';
+  // Reviewed structural runs, not a list of permitted selectors. EOF is an
+  // explicit boundary only for blocks that currently finish their stylesheet.
+  // map2's followup is separately required; phone's G1 clock starts an independent
+  // run. Unknown rules within a run are always checked, regardless of guard.
+  const ownership = [
+    { file: 'css/map2.css', blocks: [
+      ['/* J11 — portrait controls leave a readable map between filters and place sheet. */', followup],
+      [followup, 'EOF']
+    ] },
+    { file: 'css/phone.css', blocks: [['/* J11 — leave a clear scroll end above the detent footer and safe area. */', 'CLOCK']] },
+    { file: 'css/phone-quests.css', blocks: [["/* J11 — keep the next stop's direction above the portrait half-sheet fade. */", 'EOF']] },
+    { file: 'css/ui3/act-hobby.css', blocks: [['/* J11 — a single scroll owner on portrait; default gear and Cast fit together. */', 'EOF']] },
+    { file: 'css/ui3/apps4.css', blocks: [['/* J11 — only the theme row needs the longer automatic label. */', 'EOF']] },
+    { file: 'css/ui3/outgame.css', blocks: [['/* J11 — explain the required first choice without preselecting a character. */', 'EOF']] },
+    { file: 'css/ui3/touch-fit.css', whole: true }
+  ];
+
+  for (const { file, blocks, whole } of ownership) {
+    const source = read(file).replace(/\r\n?/g, '\n'), tokens = [], stack = [];
+    const fail = (kind, detail, at = 0) => assert.fail(`J11 ${kind}: ${file}:${source.slice(0, at).split('\n').length}: ${detail}`);
+    // A small fail-closed lexer for this test's CSS subset. Strings/comments are
+    // atomic, so braces, commas and guard text inside them never become syntax.
+    for (let i = 0; i < source.length;) {
+      const start = i, c = source[i]; let kind = 'punct';
+      if (/\s/.test(c)) { kind = 'space'; while (/\s/.test(source[++i] || '') && i < source.length) {} }
+      else if (source.startsWith('/*', i)) {
+        kind = 'comment'; const end = source.indexOf('*/', i + 2);
+        if (end < 0) fail('syntax', 'unclosed comment', start); i = end + 2;
+      } else if (c === '"' || c === "'") {
+        kind = 'string'; i++;
+        while (i < source.length && source[i] !== c) {
+          if (source[i] === '\\') i += 2;
+          else { if (source[i] === '\n') fail('syntax', 'newline in string', start); i++; }
+        }
+        if (i >= source.length) fail('syntax', 'unclosed string', start); i++;
+      } else if (/[-_a-zA-Z]/.test(c)) {
+        kind = 'ident'; i++; while (/[-_a-zA-Z0-9]/.test(source[i] || '') && i < source.length) i++;
+      } else i++;
+      const token = { kind, value: source.slice(start, i), start, end: i, index: tokens.length };
+      tokens.push(token);
+      if (kind !== 'punct') continue;
+      if ('([{'.includes(c)) stack.push(token);
+      if (')]}'.includes(c)) {
+        const open = stack.pop();
+        if (!open || '([{'.indexOf(open.value) !== ')]}'.indexOf(c)) fail('syntax', `unmatched ${c}`, start);
+        open.close = token.index;
+      }
     }
+    if (stack.length) fail('syntax', `unclosed ${stack.at(-1).value}`, stack.at(-1).start);
+    const noise = token => token.kind === 'space' || token.kind === 'comment';
+    const significant = (a, b) => tokens.slice(a, b).filter(token => !noise(token));
+    const raw = (a, b) => a < b ? source.slice(tokens[a].start, tokens[b - 1].end).trim() : '';
+    const canonical = (a, b) => significant(a, b).map(token => token.value).join('');
+    const split = (a, b, delimiter) => {
+      const ranges = []; let start = a;
+      for (let i = a; i < b; i++) {
+        if (tokens[i].value === delimiter && tokens[i].kind === 'punct') { ranges.push([start, i]); start = i + 1; }
+        else if (tokens[i].close !== undefined) i = tokens[i].close;
+      }
+      ranges.push([start, b]); return ranges;
+    };
+    const cssNodes = (a, b) => {
+      const nodes = [];
+      for (let i = a; i < b;) {
+        if (tokens[i].kind === 'space') { i++; continue; }
+        if (tokens[i].kind === 'comment') { nodes.push({ kind: 'comment', a: i, b: i + 1 }); i++; continue; }
+        const start = i;
+        while (i < b && !['{', ';'].includes(tokens[i].value)) {
+          if (tokens[i].close !== undefined) i = tokens[i].close;
+          i++;
+        }
+        if (i === b) fail('syntax', 'unclassified rule without block: ' + raw(start, b), tokens[start].start);
+        const atRule = tokens[start].value === '@';
+        if (tokens[i].value === ';') {
+          if (!atRule) fail('syntax', 'unclassified statement: ' + raw(start, i), tokens[start].start);
+          nodes.push({ kind: 'statement', a: start, h: i, b: i + 1 }); i++;
+        } else {
+          const end = tokens[i].close;
+          nodes.push({ kind: atRule ? 'at' : 'rule', a: start, h: i, body: i + 1, end, b: end + 1 }); i = end + 1;
+        }
+      }
+      return nodes;
+    };
+    const declarations = node => {
+      for (let i = node.body; i < node.end; i++) {
+        if (tokens[i].value === '{' && tokens[i].kind === 'punct') fail('syntax', 'nested style rule is unsupported', tokens[i].start);
+      }
+      for (const [a, b] of split(node.body, node.end, ';')) {
+        const parts = significant(a, b); if (!parts.length) continue;
+        if (parts[0].kind !== 'ident' || parts[1]?.value !== ':' || parts.length < 3)
+          fail('syntax', 'unclassified declaration: ' + raw(a, b), parts[0].start);
+      }
+    };
+
+    // Parse selector lists and compounds rather than searching selector text.
+    // Only :is/:where contribute positive alternatives. :not can supply the
+    // exact .touch-pc exclusion; :has and other negated text supply no guard.
+    const selectorList = (a, b, relative = false) => split(a, b, ',').map(([start, end]) => {
+      const compounds = [], links = []; let i = start;
+      const skip = () => { while (i < end && noise(tokens[i])) i++; };
+      skip(); const memberStart = i;
+      if (relative && ['>', '+', '~'].includes(tokens[i]?.value)) { i++; skip(); }
+      while (i < end) {
+        const atoms = [];
+        while (i < end && tokens[i].kind !== 'space' && !['>', '+', '~'].includes(tokens[i].value)) {
+          const token = tokens[i], value = token.value;
+          if (token.kind === 'comment') { i++; continue; }
+          if (token.kind === 'ident' || value === '*') {
+            if (atoms.length) fail('syntax', 'type must start its compound: ' + raw(start, end), token.start);
+            atoms.push({ key: 'tag:' + value }); i++;
+          }
+          else if (value === '#' || value === '.') {
+            const name = tokens[i + 1];
+            if (name?.kind !== 'ident' || name.start !== token.end) fail('unsupported selector', raw(start, end), token.start);
+            atoms.push({ key: (value === '#' ? 'id:' : 'class:') + name.value }); i += 2;
+          } else if (value === '[') {
+            const parts = significant(i + 1, token.close);
+            const name = parts[0];
+            if (name?.kind !== 'ident') fail('unsupported selector', raw(i, token.close + 1), token.start);
+            let attrValue;
+            if (parts.length > 1) {
+              let pos = 1;
+              if (['~', '|', '^', '$', '*'].includes(parts[pos].value)) pos++;
+              const equal = parts[pos++], attr = parts[pos++], flag = parts[pos++];
+              if (equal?.value !== '=' || !['ident', 'string'].includes(attr?.kind) ||
+                  (pos > 4 && parts[1].end !== equal.start) ||
+                  (flag && (flag.kind !== 'ident' || !['i', 's'].includes(flag.value) || flag.start === attr.end)) || pos < parts.length)
+                fail('unsupported selector', raw(i, token.close + 1), token.start);
+              if (parts[1].value === '=' && !flag) attrValue = attr.kind === 'string' ? attr.value.slice(1, -1) : attr.value;
+            }
+            atoms.push({ key: 'attr:' + name.value, attrValue }); i = token.close + 1;
+          } else if (value === ':') {
+            const double = tokens[i + 1]?.value === ':'; i += double ? 2 : 1;
+            const name = tokens[i++];
+            if (name?.kind !== 'ident') fail('unsupported selector', raw(start, end), token.start);
+            let args;
+            if (tokens[i]?.value === '(') {
+              if (double || !['is', 'where', 'not', 'has'].includes(name.value)) fail('unsupported selector', ':' + name.value, token.start);
+              args = selectorList(i + 1, tokens[i].close, name.value === 'has'); i = tokens[i].close + 1;
+            } else {
+              if (['is', 'where', 'not', 'has'].includes(name.value)) fail('syntax', 'missing function arguments: :' + name.value, token.start);
+              const supported = double
+                ? 'before after first-letter first-line marker selection backdrop placeholder file-selector-button -webkit-scrollbar -webkit-scrollbar-thumb -webkit-scrollbar-track -webkit-scrollbar-corner'
+                : 'before after active any-link autofill checked default defined disabled empty enabled first-child first-of-type focus focus-visible focus-within fullscreen hover indeterminate invalid last-child last-of-type link only-child only-of-type open optional placeholder-shown read-only read-write required root scope target user-invalid user-valid valid visited';
+              if (!supported.split(' ').includes(name.value)) fail('unsupported selector', ':' + name.value, token.start);
+            }
+            atoms.push({ pseudo: name.value, args });
+          } else fail('unsupported selector', raw(start, end), token.start);
+        }
+        if (!atoms.length || atoms.filter(atom => atom.key?.startsWith('tag:')).length > 1) fail('syntax', 'invalid selector: ' + raw(start, end), tokens[start].start);
+        compounds.push(atoms); skip();
+        if (i < end) {
+          let link = ' ';
+          if (['>', '+', '~'].includes(tokens[i].value)) { link = tokens[i++].value; skip(); }
+          if (i === end) fail('syntax', 'trailing combinator: ' + raw(start, end), tokens[start].start);
+          links.push(link);
+        }
+      }
+      if (!compounds.length) fail('syntax', 'empty selector-list member', tokens[start]?.start);
+      return { compounds, links, text: raw(memberStart, end), at: tokens[memberStart].start };
+    });
+    const guarded = state => state.safe ||
+      (state.keys.has('id:phone') && state.keys.has('class:phoneNative') && state.keys.has('portrait')) ||
+      (state.keys.has('tag:body') && state.keys.has('class:touch') && state.keys.has('not:touch-pc'));
+    const states = atoms => {
+      let result = [{ keys: new Set(), safe: false }];
+      for (const atom of atoms) {
+        if (atom.key) for (const state of result) {
+          state.keys.add(atom.key);
+          if (atom.key === 'attr:data-phone-layout' && atom.attrValue === 'portrait') state.keys.add('portrait');
+        }
+        else if (atom.pseudo === 'not' && atom.args?.some(arg => arg.compounds.length === 1 && arg.compounds[0].length === 1 && arg.compounds[0][0].key === 'class:touch-pc'))
+          for (const state of result) state.keys.add('not:touch-pc');
+        else if (['is', 'where'].includes(atom.pseudo) && atom.args) {
+          const choices = atom.args.flatMap(arg => arg.compounds.length === 1 ? states(arg.compounds[0]) : [{ keys: new Set(), safe: safeSelector(arg, guarded) }]);
+          if (result.length * choices.length > 256) fail('unsupported selector', 'too many functional alternatives');
+          result = result.flatMap(left => choices.map(right => ({ keys: new Set([...left.keys, ...right.keys]), safe: left.safe || right.safe })));
+        }
+      }
+      return result;
+    };
+    const safeSelector = (selector, predicate) => {
+      let safe = false;
+      selector.compounds.forEach((atoms, i) => {
+        // A sibling can leave the guarded subtree. Fail closed on that form.
+        if (['+', '~'].includes(selector.links[i - 1])) safe = false;
+        safe ||= states(atoms).every(predicate);
+      });
+      return safe;
+    };
+    const desktop = selector => selector.compounds.some(atoms => states(atoms).some(state => state.keys.has('tag:body') && state.keys.has('class:hud-pc')) || atoms.some(atom => atom.args?.some(desktop)));
+    const keys = selector => new Set(selector.compounds.flatMap(atoms => atoms.flatMap(atom => atom.key ? [atom.key] : ['is', 'where'].includes(atom.pseudo) ? (atom.args || []).flatMap(arg => [...keys(arg)]) : [])));
+    // Targets come from the subject compound, not from the ancestor guard.
+    // This also prevents a shared `body`/`#phone` ancestor from claiming clocks.
+    const targetKeys = selector => new Set(selector.compounds.at(-1).flatMap(atom => atom.key ? [atom.key] : ['is', 'where'].includes(atom.pseudo) ? (atom.args || []).flatMap(arg => [...targetKeys(arg)]) : []));
+    const check = selector => {
+      if (desktop(selector)) fail('desktop HUD', selector.text, selector.at);
+      if (!safeSelector(selector, guarded)) fail('guard', selector.text, selector.at);
+    };
+    const rules = nodes => nodes.flatMap(node => {
+      if (node.kind === 'comment') return [];
+      if (node.kind === 'rule') {
+        declarations(node); return selectorList(node.a, node.h);
+      }
+      const header = canonical(node.a, node.h), name = significant(node.a, node.h)[1]?.value;
+      if (node.kind !== 'at') fail('unsupported at-rule', raw(node.a, node.h), tokens[node.a].start);
+      if (['media', 'supports', 'container', 'layer'].includes(name)) {
+        if (name !== 'layer' && significant(node.a, node.h).length <= 2) fail('syntax', 'empty @' + name + ' prelude', tokens[node.a].start);
+        return rules(cssNodes(node.body, node.end));
+      }
+      if (name === 'keyframes' || name === '-webkit-keyframes') {
+        const prelude = significant(node.a, node.h);
+        if (prelude.length !== 3 || prelude[2].kind !== 'ident') fail('syntax', 'invalid keyframes name', tokens[node.a].start);
+        const steps = cssNodes(node.body, node.end);
+        if (!steps.length) fail('syntax', 'empty keyframes', tokens[node.a].start);
+        for (const step of steps) {
+          if (step.kind === 'comment') continue;
+          if (step.kind !== 'rule' || !/^(?:from|to|(?:\d+(?:\.\d+)?|\.\d+)%)(?:,(?:from|to|(?:\d+(?:\.\d+)?|\.\d+)%))*$/.test(canonical(step.a, step.h))) fail('syntax', 'invalid keyframe step: ' + raw(step.a, step.h), tokens[step.a].start);
+          declarations(step);
+        }
+        return []; // Keyframe steps are declarations, never element selectors.
+      }
+      fail('unsupported at-rule', header, tokens[node.a].start);
+    });
+
+    const nodes = cssNodes(0, tokens.length), inventory = [], ownedTargets = new Set();
+    const marker = text => {
+      const found = nodes.map((node, i) => node.kind === 'comment' && raw(node.a, node.b) === text ? i : -1).filter(i => i >= 0);
+      if (found.length !== 1) fail('ownership', `start marker must occur once: ${text}`);
+      return found[0];
+    };
+    let afterClock;
+    const runs = whole ? [[0, nodes.length, 'whole stylesheet', 'EOF']] : blocks.map(([start, end]) => {
+      const from = marker(start) + 1; let to = nodes.length;
+      if (end === 'CLOCK') {
+        to = nodes.findIndex((node, i) => i >= from && node.kind === 'rule' && canonical(node.a, node.h) === '[data-pho-clock-well]');
+        if (to < 0) fail('ownership', 'missing independent clock boundary [data-pho-clock-well]');
+        afterClock = to;
+      } else if (end !== 'EOF') to = marker(end);
+      if (to <= from) fail('ownership', `empty owned block: ${start}`);
+      return [from, to, start, end];
+    });
+    for (const [from, to, start, end] of runs) {
+      const selectors = rules(nodes.slice(from, to));
+      if (!selectors.length) fail('ownership', `empty owned block: ${start}`);
+      for (const selector of selectors) { check(selector); for (const key of targetKeys(selector)) ownedTargets.add(key); }
+      inventory.push({ start, end, selectors: selectors.map(selector => ({ line: source.slice(0, selector.at).split('\n').length, selector: selector.text })) });
+    }
+    if (afterClock !== undefined) {
+      for (const node of nodes.slice(afterClock)) if (node.kind === 'comment' && /^\/\* J11\b/.test(raw(node.a, node.b))) fail('ownership', 'unclassified J11 marker after clock boundary', tokens[node.a].start);
+      for (const selector of rules(nodes.slice(afterClock))) {
+        if ([...keys(selector)].some(key => ownedTargets.has(key))) check(selector);
+        else if (!safeSelector(selector, state => state.keys.has('attr:data-pho-clock-well')))
+          fail('ownership', 'unclassified rule after clock boundary: ' + selector.text, selector.at);
+      }
+    }
+    t.diagnostic('J11_INVENTORY ' + JSON.stringify({ file, blocks: inventory }));
   }
 });
 
