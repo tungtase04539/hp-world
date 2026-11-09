@@ -25,10 +25,11 @@ không được thay nguồn để phục vụ nghiệm thu. Các module golden/
 đọc; `runProbe` không được gọi vì nó tự mở browser. Hàm camera/conditions và
 standard-view được dùng trực tiếp từ nguồn đã ghim.
 
-OFF có 9 boot độc lập: base/base-repeat/final × T3 absent/T3 zero/T1 absent.
+XB5bBFU chạy mới từ đầu, không inspector/resume/handover. OFF có 9 boot độc lập: base/base-repeat/final × T3 absent/T3 zero/T1 absent.
 Mỗi boot đi qua 16 golden walk và 24 standard views. ON có 5 boot, mỗi profile
 48 source cells. PC 640×360; phone 195×422, giữ đúng tỷ lệ 390×844 và override
 yaw/fov của nguồn. Mỗi context chặn service worker và đóng trước context sau.
+Thêm 5 boot baseline OFF native-clock, mỗi profile đủ48 pose gồm bike/high, trước ON tương ứng. Baseline lấy programs từ completed count window cùng profile/pose/viewport; không lấy số linked GLSL thay cho programs của budget.
 Một Chromium SwiftShader duy nhất; diag nguyên bản mượn qua adapter loader/CDP
 tạm trong evidence. `openBorrowedGame` không có launcher và yêu cầu endpoint
 `XB5B_CDP`. Không thay assertion, stdout/stderr hay exit của diag.
@@ -48,11 +49,9 @@ Count windows giữ clock/dynamics gốc, lấy 6 completed frames và ghi từn
 cùng p95, shadow và resource estimate; draw observer ON đối chiếu main/shadow
 thực với số liệu owner. Screenshot mới tạm dừng lịch frame;
 không dùng thời gian CPU hộp làm gate GPU. Sau khi đủ 48 đường đã warm,
-drive 60 giây phải không thêm program-source hash. Thiếu baseline program cùng
-profile/pose hoặc thiếu memory measurement giữ FAIL. Inventory OFF chỉ có
-T3/T1 walk/std, vì vậy hiện không cung cấp baseline cho mọi hàng ON:
-T2/T2M/T0 và bike/high không thể được chứng nhận programsOverBase từ dữ liệu
-này. T0 không có triangle share.
+drive 60 giây phải không thêm program-source hash. Thiếu baseline cùng profile/pose/viewport giữ programsOverBase FAIL với reason rõ trong mỗi hàng; không mượn profile hoặc pose khác. `programBaselines` giữ240 hàng (null + reason khi vắng). T0 không có triangle share. Khi owner readiness lỗi, runner vẫn thử đủ48 pose và60s drive mỗi profile, ghi readinessError/cost/visibility FAIL; một owner không có plan không thể được coi là empty-world PASS.
+
+`visibility.json.gz` gom X8 C2/C3/C5/C8 và giữ planned/eligible/rendered/closed/policyDisabled, lý do và nguồn authored. Glyph bounds/crops ở glyphs/bounds.json.gz và glyphs/marks_{modern,friendly,condensed,painted}.png.
 
 `world-budget.json.gz` giữ nguyên stdout JSON của đúng một lần gọi
 `street_budget.mjs --profile all --json`; nội dung được chép vào handoff JSON
@@ -61,6 +60,8 @@ Checkpoint `boots/*.json.gz`, linked GLSL gzip, ảnh, glyph bounds/crops và
 manifest SHA256 nằm cùng evidence. Deadline nội bộ 230 phút để còn thời gian
 ghi kết quả PARTIAL trước timeout lệnh 240 phút. Mọi ô chưa đo phải được nhận
 diện bằng expected/measured và boot error, không được coi như số 0 đạt chuẩn.
+
+Runner tự bọc mọi Playwright launch/launchPersistentContext/launchServer để chặn lần mở thứ hai, theo dõi PID browser parent qua /proc (không đếm renderer/GPU subprocess), ghi browser-audit.json và chấm one-browser kể cả khi caller nuốt lỗi launch. Audit capture kết thúc sau browser.close; chỉ sau đó mới chạy selector/tests. Replay chỉ chấp nhận audit đúng hash do runner đã ghi, không thay số đếm từ audit ngoài.
 
 Atlas evidence là trang riêng trong cùng browser, dùng factory thật và upload
 WebGL thật. 51 type có biển + policy không biển của `sap_cho` bao phủ 52 type;
@@ -72,15 +73,6 @@ tổng hợp từ font700 đã có. Kết quả này không duyệt màu/emissiv
 đợi `NOIBO_MERGED XB5b` và XB2cH, thêm REQUIRES `STREET_PASS_IDS`,
 `runStreetAcceptance`, `hp.gfx.street.handoff/1`. Không sửa file XB10b.
 
-`options.resume`/`XB5B_RESUME` nhận checkpoint có CDP của browser còn sống,
-hash output budget/diag và source pins, cùng `completedBoots` có hash gzip,
-`closed:true`, profile/viewport/pixel hash khớp. Có thể đổi thứ tự boot qua
-`order` nhưng phải giữ nguyên cả 14 ID. Đây không phải cơ chế khởi động lại
-browser đã chết. Mọi context của lần capture nối tiếp vẫn tuần tự. Đường
-resume boot hoàn tất và các sửa ON sau capture chưa được kiểm browser trong
-lượt này; không dùng chúng như bằng chứng đạt acceptance.
+`options.resume`/`XB5B_RESUME` và runner attach CDP từ bên ngoài đã bỏ; dùng chúng sẽ reject trước khi ghi evidence hoặc mở browser. Diag vẫn mượn đúng browser loopback của capture bằng `borrowDiagnosticGame`; không có launcher/fallback. Regression kiểm attach/navigation/newPage thất bại đóng context, không đóng browser parent, endpoint ngoài loopback bị từ chối và lỗi được truyền nguyên. Capture được chạy detached dưới timeout, không nối lại tiến trình đã chết.
 
-`options.browserAudit`/`XB5B_BROWSER_AUDIT` trong replay nhận audit ngoài repo
-`hp.xb5b.browser-audit/1`; số browser toàn lượt không được nhỏ hơn số capture.
-Handoff giữ cả captureBrowserProcesses, browserProcesses và hash audit; hơn1
-là gate one-browser FAIL. Audit của lượt này ghi2 do selector E9 tự launch.
+`runStreetAcceptance(options)` và schema `hp.gfx.street.handoff/1` giữ tương thích; `base`, `out`, `inputDir`, replay vẫn có. `options.browserAudit`/`XB5B_BROWSER_AUDIT` trong replay chỉ có thể chỉ tới audit khớp hash runner đã lưu.

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {runStreetAcceptance, foldVerdicts, excessOverNoise, visibilityPolicy, diagVerdict, validateHandoff, acceptancePlan} from '../tools/qa/gfx/xb5b_accept.mjs';
+import {runStreetAcceptance, foldVerdicts, excessOverNoise, visibilityPolicy, diagVerdict, validateHandoff, acceptancePlan, createBrowserAudit, borrowDiagnosticGame} from '../tools/qa/gfx/xb5b_accept.mjs';
 
 const fixture = JSON.parse(fs.readFileSync(new URL('./fixtures/gfx_xb5b/recorded.json', import.meta.url)));
 const sample = () => ({...structuredClone(fixture.metadata), pixels:Uint8Array.from(fixture.pixels)});
@@ -9,6 +9,61 @@ const sample = () => ({...structuredClone(fixture.metadata), pixels:Uint8Array.f
 test('actual acceptance export is callable and rejects an absent pristine base before launching', async () => {
   assert.equal(typeof runStreetAcceptance, 'function');
   await assert.rejects(runStreetAcceptance({base:'/missing-xb5b-base'}), /base|pristine/i);
+});
+test('obsolete resume and external attach reject before reading checkpoints or launching', async () => {
+  for(const option of [{resume:'/missing-checkpoint'},{cdp:'http://127.0.0.1:9222'}]){
+    await assert.rejects(runStreetAcceptance({...option,base:'/missing-base'}),/Resume\/external CDP attach removed/);
+  }
+});
+test('one-browser audit blocks a second launch even after the first closes and fails the folded run', async () => {
+  let calls=0,pids=[];
+  const original=async()=>{calls++;pids=[42];return {close:async()=>{pids=[];}};};
+  const pw={chromium:{launch:original,launchPersistentContext:original},firefox:{launch:original}};
+  const owner=createBrowserAudit(pw,{readProcesses:()=>pids});
+  try{
+    const browser=await pw.chromium.launch();await browser.close();
+    await assert.rejects(pw.chromium.launch(),/One-browser gate/);
+    await assert.rejects(pw.chromium.launchPersistentContext(),/One-browser gate/);
+    await assert.rejects(pw.firefox.launch(),/One-browser gate/);
+    assert.equal(calls,1,'blocked attempts never reach Playwright');
+  }finally{
+    const audit=owner.finish();
+    assert.equal(audit.observedBrowserProcesses,1);assert.equal(audit.blockedLaunchAttempts,3);
+    assert.equal(audit.allBrowsersClosed,true);assert.equal(audit.status,'FAIL');
+    assert.equal(foldVerdicts([{id:'one-browser',status:audit.status}],['one-browser']).status,'PARTIAL');
+    assert.equal(pw.chromium.launch,original,'guard releases its methods after capture');
+  }
+});
+test('audit counts sequential browser parent PIDs, distinguishes closure and rejects preexisting browsers', async () => {
+  for(const extra of [false,true]){
+    let pids=[];const pw={chromium:{launch:async()=>{pids=[8];return {};}}};
+    const owner=createBrowserAudit(pw,{readProcesses:()=>pids});
+    await pw.chromium.launch();
+    if(extra){pids=[9];owner.sample();}
+    pids=[];const audit=owner.finish();
+    assert.equal(audit.observedBrowserProcesses,extra?2:1);assert.equal(audit.maxConcurrent,1);
+    assert.equal(audit.status,extra?'FAIL':'PASS');assert.equal(audit.allBrowsersClosed,true);
+  }
+  assert.throws(()=>createBrowserAudit({}, {readProcesses:()=>[10]}),/previous browsers closed/);
+});
+test('diag attach borrows one loopback browser, closes only its context and propagates attach/navigation failures', async () => {
+  let attached=0,closed=0;
+  const pg={on(){},goto:async()=>{},waitForFunction:async()=>{},evaluate:async()=>({tier:0,gpu:'software'})};
+  const ctx={newPage:async()=>pg,close:async()=>{closed++;}};
+  const chromium={launch:()=>assert.fail('diag must never launch'),connectOverCDP:async endpoint=>{assert.equal(endpoint,'http://127.0.0.1:9222');attached++;return {newContext:async()=>ctx,close:()=>assert.fail('diag cannot close the parent browser')};}};
+  for(const endpoint of [undefined,'http://example.test:9222','http://127.0.0.1:9222/path'])await assert.rejects(borrowDiagnosticGame(chromium,endpoint),/loopback/);
+  assert.equal(attached,0);
+  const game=await borrowDiagnosticGame(chromium,'http://127.0.0.1:9222',{port:8000});
+  assert.equal(game.tier,0);assert.deepEqual(game.errors,[]);await game.close();assert.equal(closed,1);
+  pg.goto=async()=>{throw Error('navigation failed');};
+  await assert.rejects(borrowDiagnosticGame(chromium,'http://127.0.0.1:9222'),/navigation failed/);
+  assert.equal(closed,2);
+  ctx.newPage=async()=>{throw Error('page failed');};
+  await assert.rejects(borrowDiagnosticGame(chromium,'http://127.0.0.1:9222'),/page failed/);
+  assert.equal(closed,3);
+  chromium.connectOverCDP=async()=>{throw Error('attach failed');};
+  await assert.rejects(borrowDiagnosticGame(chromium,'http://127.0.0.1:9222'),/attach failed/);
+  assert.equal(closed,3);
 });
 test('verdict folding fails closed for empty, missing, duplicate and swallowed diag failures', () => {
   const good={id:'identity',status:'PASS'};
@@ -62,6 +117,12 @@ test('matrix is nine OFF boots and five ON boots with immutable 48 source cells 
   assert.equal(p.off.length,9); assert.equal(p.on.length,5);
   for(const b of p.off)assert.equal(b.poses.length,40);
   for(const b of p.on)assert.equal(b.poses.length,48);
+  assert.equal(p.baselines.length,5);
+  for(const b of p.baselines){
+    assert.equal(b.native,true);assert.equal(b.role,'base');assert.equal(b.flag,null);
+    const on=p.on.find(o=>o.profile===b.profile);
+    assert.deepEqual(b.poses,on.poses);assert.deepEqual(b.viewport,on.viewport);
+  }
   assert.deepEqual(p.on.map(b=>b.profile),['T3','T2','T2M','T1','T0']);
   assert.ok(p.on.find(b=>b.profile==='T2M').poses.every(p=>p.render==='phone'));
   assert.deepEqual(await acceptancePlan(),p,'repeat planning preserves source and ordering');
