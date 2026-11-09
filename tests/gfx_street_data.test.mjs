@@ -5,6 +5,7 @@ import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {STREET_KIT,STREET_RULES} from '../js/gfx/street/street_data.js';
 import {validate,HEADER} from '../tools/gfx/street_rules.mjs';
+import {resolveNx20Inputs} from './helpers/nx20_inputs.mjs';
 const pins={
  "street_kit": {
   "sha256": "1979ee48daba85e54f7f211618e1f15ec2a0be2b4960cc2174994572d4a4302f",
@@ -20,20 +21,22 @@ const pins={
  }
 };
 const sha=s=>createHash('sha256').update(s).digest('hex');
-test('XD3 pinned source values and counts, with optional original attachment comparison',()=>{
+test('XD3 pinned source values and counts, with checked original source comparison',t=>{
+ const input=resolveNx20Inputs('xd3',{override:process.env.XD3_INPUT});t.after(input.dispose);
  const values=[];
  for(const [name,pin]of Object.entries(pins)){
   const d=JSON.parse(fs.readFileSync(new URL('../content/gfx/'+name+'.json',import.meta.url)));
   assert.equal(d.source.sha256[name+'.json'],pin.sha256);assert.equal(d.source.package,'XD3');assert.equal(d.source.generated,'2026-11-05');delete d.source;
   assert.equal(sha(JSON.stringify(d)),pin.semantic);values.push(d);
-  const attachment='/work/attach/XB5-in/data/'+name+'.json';if(fs.existsSync(attachment))assert.deepEqual(d,JSON.parse(fs.readFileSync(attachment)));
+  const original=fs.readFileSync(input.dir+'/'+name+'.json');
+  assert.equal(sha(original),pin.sha256);assert.deepEqual(d,JSON.parse(original));
  }
  assert.equal(values[0].items.length,67);assert.equal(Object.keys(values[0].material_classes).length,17);
  assert.equal(Object.keys(values[1].classes).length,6);assert.equal(Object.keys(values[1].caps.instances).length,5);
  assert.deepEqual(STREET_KIT,values[0]);assert.deepEqual(STREET_RULES,values[1]);validate(...values);
 });
 test('generated content is byte-stable and runtime has header and size bound',()=>{
- execFileSync(process.execPath,['tools/gfx/street_rules.mjs','--in','content/gfx','--check']);
+ execFileSync(process.execPath,['tools/gfx/street_rules.mjs','--in','content/gfx','--check'],{timeout:30000});
  const b=fs.readFileSync(new URL('../js/gfx/street/street_data.js',import.meta.url));assert.ok(b.length<=120*1024);assert.ok(b.toString().startsWith(HEADER+'\n'));
 });
 test('validation rejects unresolved references and non-increasing radii',()=>{
