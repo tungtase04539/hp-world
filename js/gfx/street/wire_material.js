@@ -1,9 +1,18 @@
 import * as THREE from 'three';
 import {WIRE_RADIUS} from './wires.js';
+// Widths and fringe extents are drawing-buffer pixels. Weak profiles stay
+// narrower; distance attenuation applies to both the core and its faint fringe.
+export const WIRE_STYLE=Object.freeze({
+ T3:Object.freeze({near:1.5,far:3,fringe:10,distance:1,tail:.75,thinAlpha:.5}),
+ T2:Object.freeze({near:1.5,far:3,fringe:4.5,distance:4,tail:.45,thinAlpha:.1}),
+ T2M:Object.freeze({near:1.5,far:3,fringe:4,distance:4,tail:.3,thinAlpha:.1}),
+ T1:Object.freeze({near:1.5,far:3,fringe:3.5,distance:4,tail:.18,thinAlpha:.1}),
+ T0:Object.freeze({near:1.5,far:3,fringe:3,distance:4,tail:.18,thinAlpha:.1}),
+});
 let shared;
 export function wireMaterial(){
  if(shared)return shared;
- shared=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,fog:true,uniforms:THREE.UniformsUtils.merge([THREE.UniformsLib.fog,{uViewport:{value:360},uFar:{value:120},uCull:{value:250},uOrtho:{value:0}}]),
+ shared=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,fog:true,uniforms:THREE.UniformsUtils.merge([THREE.UniformsLib.fog,{uViewport:{value:360},uFar:{value:120},uCull:{value:250},uOrtho:{value:0},uNearWidth:{value:1.5},uFarWidth:{value:3},uFringe:{value:10},uDistance:{value:1},uTail:{value:.75},uThinAlpha:{value:.5}}]),
  vertexShader:`
  #include <common>
  #include <fog_pars_vertex>
@@ -15,6 +24,9 @@ export function wireMaterial(){
  attribute vec3 color;
  uniform float uViewport;
  uniform float uOrtho;
+ uniform float uNearWidth;
+ uniform float uFarWidth;
+ uniform float uFringe;
  varying float vCoverage;
  varying float vDist;
  varying float vFar;
@@ -30,10 +42,10 @@ export function wireMaterial(){
   vec2 perpendicular=normalize(vec2(-direction.y,direction.x)+vec2(1e-10));
   float pixelWorld=2.0*(uOrtho>.5?1.0:max(0.01,-mvPosition.z))/(uViewport*projectionMatrix[1][1]);
   // Keep subpixel near strands legible; coverage still varies with diameter.
-  float width=max(aDiameter,pixelWorld*(aFar>.5?5.0:1.8));
-  // Extend the filtered silhouette without thinning its authored core. The
-  // smooth fringe reaches zero at the actual ribbon edge in drawing-buffer pixels.
-  float ribbonWidth=width+pixelWorld*9.0;
+  float width=max(aDiameter,pixelWorld*(aFar>.5?uFarWidth:uNearWidth));
+  // A faint fringe filters subpixel motion without painting a solid dark band.
+  // Its support ends exactly at the ribbon edge.
+  float ribbonWidth=width+pixelWorld*(2.0*uFringe);
   mvPosition.xy+=perpendicular*aSide*ribbonWidth*.5;
   gl_Position=projectionMatrix*mvPosition;
   vEdge=aEdge*ribbonWidth/pixelWorld*.5;vHalfWidth=width/pixelWorld*.5;
@@ -48,6 +60,10 @@ export function wireMaterial(){
  #include <fog_pars_fragment>
  uniform float uFar;
  uniform float uCull;
+ uniform float uFringe;
+ uniform float uDistance;
+ uniform float uTail;
+ uniform float uThinAlpha;
  varying float vCoverage;
  varying float vDist;
  varying float vFar;
@@ -58,7 +74,10 @@ export function wireMaterial(){
   float blend=smoothstep(.85*uFar,uFar,vDist);
   float alpha=vCoverage*(vFar>.5?.6*blend:1.0-blend)*(1.0-smoothstep(.85*uCull,uCull,vDist));
   float halfWidth=vHalfWidth*gl_FragCoord.w,edge=abs(vEdge)*gl_FragCoord.w;
-  alpha*=1.0-smoothstep(max(0.0,halfWidth-.75),halfWidth+4.5,edge);
+  float core=1.0-smoothstep(max(0.0,halfWidth-.25),halfWidth+.75,edge);
+  float fringe=uTail*(1.0-smoothstep(halfWidth,halfWidth+uFringe,edge));
+  // Preserve distant thin strands while attenuating broad projected bundles.
+  alpha*=max(core,fringe)*clamp(uDistance/max(vDist,1.0),mix(uThinAlpha,.1,smoothstep(.75,2.0,halfWidth)),1.0);
   if(alpha<.001)discard;
   gl_FragColor=vec4(vColour,alpha);
   #include <tonemapping_fragment>
@@ -66,4 +85,4 @@ export function wireMaterial(){
   #include <fog_fragment>
  }`});shared.name='gfx_street_wires';return shared;
 }
-export function updateWireMaterial(profile,camera,height){const m=wireMaterial();m.uniforms.uViewport.value=height;m.uniforms.uOrtho.value=camera.isOrthographicCamera?1:0;m.uniforms.uFar.value=camera.isOrthographicCamera?4000:WIRE_RADIUS[profile][0];m.uniforms.uCull.value=camera.isOrthographicCamera?4000:WIRE_RADIUS[profile][1];}
+export function updateWireMaterial(profile,camera,height){const m=wireMaterial(),s=WIRE_STYLE[profile];m.uniforms.uNearWidth.value=s.near;m.uniforms.uFarWidth.value=s.far;m.uniforms.uFringe.value=s.fringe;m.uniforms.uDistance.value=s.distance;m.uniforms.uTail.value=s.tail;m.uniforms.uThinAlpha.value=s.thinAlpha;m.uniforms.uViewport.value=height;m.uniforms.uOrtho.value=camera.isOrthographicCamera?1:0;m.uniforms.uFar.value=camera.isOrthographicCamera?4000:WIRE_RADIUS[profile][0];m.uniforms.uCull.value=camera.isOrthographicCamera?4000:WIRE_RADIUS[profile][1];}

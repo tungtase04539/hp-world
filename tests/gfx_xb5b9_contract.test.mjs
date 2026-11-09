@@ -5,7 +5,8 @@ import fs from 'node:fs';
 import {gunzipSync} from 'node:zlib';
 import {createHash} from 'node:crypto';
 import {Worker,isMainThread,parentPort} from 'node:worker_threads';
-import {wireMaterial} from '../js/gfx/street/wire_material.js';
+import {PerspectiveCamera} from 'three';
+import {wireMaterial,updateWireMaterial,WIRE_STYLE} from '../js/gfx/street/wire_material.js';
 import {buildWireMeshes} from '../js/gfx/street/meshes.js';
 import {colour} from '../js/gfx/street/parts.js';
 import {wires} from '../js/gfx/street/wires.js';
@@ -40,7 +41,7 @@ function freeze(value,seen=new Set()){
 if(!isMainThread)parentPort.postMessage(sha(placeStreet(realInput(),{profile:'T3'})));
 else {
 
-test('Provides are callable and the far wire batch keeps a darker black silhouette',()=>{
+test('Provides are callable; far cables retain the legacy tone and loops stay open',()=>{
  assert.equal(wires.id,2);assert.equal(typeof wires.run,'function');
  const material=wireMaterial();assert.equal(material,wireMaterial());
  assert.equal(material.depthWrite,false);assert.equal(material.transparent,true);
@@ -59,7 +60,7 @@ test('Provides are callable and the far wire batch keeps a darker black silhouet
  for(let i=6;i<12;i++){
   assert.equal(g.attributes.aFar.getX(i),1);
   for(const [j,c]of [black.r,black.g,black.b].entries())
-   assert.ok(g.attributes.color.array[i*3+j]<=c*.35+1e-9,'far linear colour <= 0.35 of the near cable');
+   assert.ok(g.attributes.color.array[i*3+j]>=c*.85&&g.attributes.color.array[i*3+j]<=c,'far cable stays close to the legacy tone');
  }
  g.dispose();
  const joined=buildWireMeshes({wires:[{id:'bend',cell:'0:0',d:.01,pts:[0,6,-5,4,7,-10,1,6,-20]}]})[0].mesh.geometry;
@@ -70,17 +71,39 @@ test('Provides are callable and the far wire batch keeps a darker black silhouet
  assert.ok(Math.abs(u[0]*v[1]-u[1]*v[0])<1e-6,'one projected tangent at a bend with unequal endpoint depths');
  assert.ok(u[0]*v[0]+u[1]*v[1]<0,'end reversal preserves the same two ribbon edges');
  joined.dispose();
+ const pts=[];for(let i=0;i<=48;i++){const a=i/16*2*Math.PI;pts.push(Math.cos(a)*.4,6-Math.sin(a)*.4,.025*i/48);}
+ const coilPlan={items:[{id:'pole',kind:'pole',item:'pole_round_10',x:0,y:0,z:0,yaw:0}],wires:[{id:'service/coil',pole:'pole',cell:'0:0',kind:'coil',d:.008,pts}]},saved=structuredClone(coilPlan);
+ const loop=buildWireMeshes(coilPlan)[0],attr=loop.mesh.geometry.attributes.position;
+ const start=[attr.getX(0),attr.getY(0),attr.getZ(0)],last=[attr.getX(attr.count-1),attr.getY(attr.count-1),attr.getZ(attr.count-1)];
+ assert.ok(Math.hypot(...start.map((v,i)=>v-last[i]))>.25,'ends are separated, not a 2.5cm closed loop');
+ let length=0;for(let i=0;i<attr.count;i+=6)length+=Math.hypot(attr.getX(i+2)-attr.getX(i),attr.getY(i+2)-attr.getY(i),attr.getZ(i+2)-attr.getZ(i));
+ assert.ok(length<2*Math.PI*.4,'no duplicated second or third turn');
+ assert.ok(Math.abs(start[1]-8.8)<1e-5&&Math.abs(last[1]-8.8)<1e-5,'both ends sit on the lower insulators');
+ assert.ok(Math.abs(start[2]+.35)<1e-5&&Math.abs(last[2]-.45)<1e-5,'two different insulators, no closing secant');
+ for(let i=0;i<attr.count;i++)assert.ok(Math.hypot(attr.getX(i),attr.getZ(i))>.25,'the jumper bows clear of the pole shaft');
+ assert.deepEqual(coilPlan,saved);assert.equal(loop.triangles,96);
+ assert.deepEqual(loop.bounds,[-Math.fround(.4),0,Math.fround(.4),Math.fround(.025)]);
+ loop.mesh.geometry.dispose();
 });
 
-test('near width and stronger coverage floor survive, with a wider far bundle',()=>{
- const m=wireMaterial(),source=m.vertexShader;
- const width=source.match(/float width=max\(aDiameter,pixelWorld\*\(aFar>\.5\?([\d.]+):([\d.]+)\)\)/);
- assert.ok(width,'explicit physical/screen minimum');
- assert.ok(Number(width[1])>=3,'far minimum >= 3 drawing-buffer pixels');
- assert.ok(Number(width[2])>=1.5,'near minimum >= 1.5 drawing-buffer pixels');
- const coverage=source.match(/vCoverage=clamp\(aDiameter\/width,([\d.]+),1\.0\)/);
- assert.ok(coverage);assert.ok(Number(coverage[1])>=.85,'retain the stronger inherited alpha floor');
- assert.equal(m.uniforms.uViewport.value,360);
+test('profile widths keep the near core and never increase weak ribbon fill',()=>{
+ const m=wireMaterial(),camera=new PerspectiveCamera();
+ for(const profile of ['T3','T2','T2M','T1','T0']){
+  updateWireMaterial(profile,camera,720);const u=m.uniforms;
+  assert.equal(u.uViewport.value,720);
+  assert.equal(u.uNearWidth.value,WIRE_STYLE[profile].near);
+  assert.equal(u.uFarWidth.value,WIRE_STYLE[profile].far);
+  assert.equal(u.uFringe.value,WIRE_STYLE[profile].fringe);
+  assert.equal(u.uThinAlpha.value,WIRE_STYLE[profile].thinAlpha);
+  assert.ok(u.uNearWidth.value>=1.5);assert.ok(u.uFarWidth.value>=3);
+  assert.ok(u.uNearWidth.value<1.8&&u.uFarWidth.value<5,'narrower cores');
+  if(['T0','T1'].includes(profile))for(const diameter of [.006,.01,.18,.42])for(const pixelWorld of [.001,.01,.1,1])for(const far of [false,true]){
+   const before=Math.max(diameter/pixelWorld,far?5:1.8)+9;
+   const after=Math.max(diameter/pixelWorld,far?u.uFarWidth.value:u.uNearWidth.value)+2*u.uFringe.value;
+   assert.ok(after<before,'strictly smaller raster support at every physical diameter/depth');
+  }
+ }
+ updateWireMaterial('T3',camera,360);
 });
 
 test('screen fringe keeps near core alpha and integrates both ribbon edges',()=>{
@@ -88,25 +111,27 @@ test('screen fringe keeps near core alpha and integrates both ribbon edges',()=>
  const max=Math.max,clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
  const smoothstep=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
  const expression=(source,pattern)=>{const match=source.match(pattern);assert.ok(match,'required ribbon expression '+pattern);return match[1];};
- const widthExpression=expression(vertex,/float width=([^;]+);/);
- const fringeExpression=expression(vertex,/float ribbonWidth=([^;]+);/);
- const coverageExpression=expression(vertex,/vCoverage=([^;]+);/);
- const edgeExpression=expression(fragment,/alpha\*=([^;]+);/);
- const widthAt=new Function('aDiameter','pixelWorld','aFar','max','return '+widthExpression);
- const fringeAt=new Function('width','pixelWorld','return '+fringeExpression);
- const coverageAt=new Function('aDiameter','width','clamp','return '+coverageExpression);
- const edgeAt=new Function('halfWidth','edge','max','smoothstep','return '+edgeExpression);
- for(const pixelWorld of [.01,.1,1]){
-  const width=widthAt(.006,pixelWorld,0,max),half=width/pixelWorld*.5;
-  assert.ok(width/pixelWorld>=1.5);
+ const widthAt=new Function('aDiameter','pixelWorld','aFar','max','uNearWidth','uFarWidth','return '+expression(vertex,/float width=([^;]+);/));
+ const fringeAt=new Function('width','pixelWorld','uFringe','return '+expression(vertex,/float ribbonWidth=([^;]+);/));
+ const coverageAt=new Function('aDiameter','width','clamp','return '+expression(vertex,/vCoverage=([^;]+);/));
+ const coreAt=new Function('halfWidth','edge','max','smoothstep','return '+expression(fragment,/float core=([^;]+);/));
+ const tailAt=new Function('halfWidth','edge','smoothstep','uFringe','uTail','return '+expression(fragment,/float fringe=([^;]+);/));
+ const mix=(a,b,t)=>a+(b-a)*t;
+ const alphaAt=new Function('core','fringe','vDist','uDistance','max','clamp','halfWidth','uThinAlpha','mix','smoothstep','return '+expression(fragment,/alpha\*=([^;]+);/));
+ for(const style of Object.values(WIRE_STYLE))for(const pixelWorld of [.01,.1,1]){
+  const width=widthAt(.006,pixelWorld,0,max,style.near,style.far),half=width/pixelWorld*.5;
   const coverage=coverageAt(.006,width,clamp);
-  assert.ok(coverage>=.85);
-  assert.ok(coverage*edgeAt(half,0,max,smoothstep)>=.85);
-  for(let radius=0;radius<=.75;radius+=.025)assert.ok(coverage*edgeAt(half,radius,max,smoothstep)>=.55,'near core alpha throughout the central 1.5 pixels');
-  assert.ok(coverage*edgeAt(half,.75,max,smoothstep)>=.55);
-  const extent=fringeAt(width,pixelWorld)/pixelWorld*.5;
-  assert.equal(edgeAt(half,extent,max,smoothstep),0);
-  assert.ok(edgeAt(half,half,max,smoothstep)>0&&edgeAt(half,half,max,smoothstep)<1);
+  const edgeAt=(edge,distance=1)=>coverage*alphaAt(coreAt(half,edge,max,smoothstep),tailAt(half,edge,smoothstep,style.fringe,style.tail),distance,style.distance,max,clamp,half,style.thinAlpha,mix,smoothstep);
+  assert.ok(coverage>=.85);assert.ok(edgeAt(0)>=.85);
+  for(let radius=0;radius<=.75;radius+=.025)assert.ok(edgeAt(radius)>=.55,'core remains visible throughout the central 1.5 pixels');
+  const extent=fringeAt(width,pixelWorld,style.fringe)/pixelWorld*.5;
+  assert.equal(edgeAt(extent),0);
+  assert.ok(edgeAt(half)>0&&edgeAt(half)<coverage);
+  assert.ok(edgeAt(half+1,20)<coverage*.5,'distant fringe remains below half the full near coverage');
+  assert.ok(edgeAt(0,80)<edgeAt(0,1),'distance attenuation preserves the close core');
+  const distant=width=>alphaAt(1,0,80,style.distance,max,clamp,width,style.thinAlpha,mix,smoothstep);
+  if(style.thinAlpha>.1)assert.ok(distant(.75)>distant(2)*3,'thin strands survive while broad bundles fade');
+  else assert.equal(distant(.75),distant(2),'weak profiles keep the original distance fade');
  }
 });
 
