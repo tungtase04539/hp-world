@@ -2342,6 +2342,7 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-11-09 XB5b6FFU:** Đo lại đủ CPU32 năm pose + context PC bằng runner attach đã ghim `ecbb068a…` trên meshes/cull hiện tại; mọi cổng đạt, XB5b9 8/8 và XB5b6 20/20. Chỉ tái sinh metric với SHA nguồn thật, giữ nguyên legacy denominator/baseline, camera, ngưỡng và toàn bộ wire stream; xem `docs/XB5b6FFU_REPORT.md`.
 - **2026-11-09 XB5b6F:** Mỗi khi `js/gfx/street/meshes.js` hoặc `cull.js` đổi, phải đo lại và tái sinh pins/sourceHashes XB5b9; kiểm submitted reservations trước khi đổi pin, không nới trần. Đo mới 14,175 camera/profile giữ toàn bộ wire/pole hashes và không thêm overflow; inventory gate đã xanh, XB5b9 còn 7/8 vì thiếu runner CPU32 đã ghim, XB5b6 vẫn 20/20. Xem `docs/XB5b6FU_REPORT.md`.
 - **2026-11-09 CIFIX9:** X0eS2F đổi alias trong `dialects.js`, catalogue và residency nhưng chưa rebake `ao_sample_data.js`, làm AO1a báo `Stale AO kitGeometry`. Closure AO bao gồm cả residency do `lod0.js` import, còn `consumed` ghim thêm catalogue; ba mẫu có hình học/atlas không đổi vẫn phải chạy lại baker để cập nhật nguồn, lookupKey và payload. Giữ validator/test nguyên vẹn; xem `docs/CIFIX9_REPORT.md` và ghi chú AO1a.
 
