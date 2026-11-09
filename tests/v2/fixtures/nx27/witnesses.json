@@ -1,0 +1,252 @@
+{
+  "sidewalk": {
+    "x": -6,
+    "z": 57.5,
+    "offset": 0.25,
+    "ground": 2,
+    "noDeck": 2,
+    "water": false,
+    "nearest": {
+      "ri": 378,
+      "segment": 1,
+      "c": "s",
+      "hw": 7,
+      "sw": 3.5,
+      "distance": 7.658572968021022
+    },
+    "proof": {
+      "ok": true,
+      "reason": "current_sidewalk",
+      "offset": 0.25,
+      "noDeck": 2,
+      "ground": 2,
+      "ri": 378,
+      "segment": 1,
+      "c": "s",
+      "hw": 7,
+      "sw": 3.5,
+      "distance": 7.658572968021022
+    }
+  },
+  "roundedJunction": {
+    "x": -30.182209014892578,
+    "z": 63.77681223551432,
+    "offset": 0.12600000202655792,
+    "ground": 2,
+    "noDeck": 2,
+    "water": false,
+    "nearest": {
+      "ri": 219,
+      "segment": 0,
+      "c": "s",
+      "hw": 5,
+      "sw": 3.5,
+      "distance": 5.578878040823645
+    },
+    "bands": [
+      {
+        "ri": 219,
+        "c": "s",
+        "hw": 5,
+        "sw": 3.5,
+        "distance": 5.578878040823645,
+        "road": false,
+        "elevated": false
+      },
+      {
+        "ri": 378,
+        "c": "s",
+        "hw": 7,
+        "sw": 3.5,
+        "distance": 8.771988044671705,
+        "road": false,
+        "elevated": false
+      },
+      {
+        "ri": 378,
+        "c": "s",
+        "hw": 7,
+        "sw": 3.5,
+        "distance": 8.731289970135595,
+        "road": false,
+        "elevated": false
+      }
+    ],
+    "junction": {
+      "x": -35,
+      "z": 79,
+      "rad": 27.608613975305605
+    },
+    "proof": {
+      "ok": false,
+      "reason": "not_sidewalk_surface",
+      "offset": 0.12600000202655792,
+      "noDeck": 2,
+      "ground": 2
+    }
+  },
+  "gap": {
+    "x": -634.0299886067709,
+    "z": 2.1102777322133384,
+    "offset": 0.12150000035762787,
+    "ground": 2,
+    "noDeck": 2,
+    "water": false,
+    "nearest": {
+      "ri": 221,
+      "segment": 1,
+      "c": "r",
+      "hw": 3.05,
+      "sw": 2.4,
+      "distance": 3.4274033791498595
+    },
+    "bands": [
+      {
+        "ri": 82,
+        "c": "t",
+        "hw": 4,
+        "sw": 3,
+        "distance": 4.277072041698095,
+        "road": false,
+        "elevated": false
+      },
+      {
+        "ri": 221,
+        "c": "r",
+        "hw": 3.05,
+        "sw": 2.4,
+        "distance": 3.4274033791498595,
+        "road": false,
+        "elevated": false
+      }
+    ],
+    "junction": null,
+    "proof": {
+      "ok": false,
+      "reason": "not_sidewalk_surface",
+      "offset": 0.12150000035762787,
+      "noDeck": 2,
+      "ground": 2
+    }
+  },
+  "centreline": {
+    "x": -631.5,
+    "z": 200.5,
+    "offset": 0.12600000202655792,
+    "ground": 2,
+    "noDeck": 2,
+    "water": false,
+    "nearest": {
+      "ri": 0,
+      "segment": 0,
+      "c": "s",
+      "hw": 5,
+      "sw": 3.5,
+      "distance": 0
+    },
+    "sourceRi": 0,
+    "proof": {
+      "ok": false,
+      "reason": "not_sidewalk_surface",
+      "offset": 0.12600000202655792,
+      "noDeck": 2,
+      "ground": 2
+    }
+  },
+  "water": {
+    "x": -1284.5,
+    "z": -480.5,
+    "offset": 0.12999999523162842,
+    "ground": 2.05,
+    "noDeck": -3,
+    "water": true,
+    "nearest": {
+      "ri": 52,
+      "segment": 0,
+      "c": "p",
+      "hw": 8.2,
+      "sw": 5.5,
+      "distance": 0
+    },
+    "sourceRi": 52,
+    "proof": {
+      "ok": false,
+      "reason": "water_or_deck",
+      "offset": 0.12999999523162842,
+      "noDeck": -3,
+      "ground": 2.05
+    }
+  },
+  "zeroSidewalk": {
+    "x": -711,
+    "z": -307,
+    "offset": 0.10999999940395355,
+    "ground": 2,
+    "noDeck": 2,
+    "water": false,
+    "nearest": {
+      "ri": 608,
+      "segment": 0,
+      "c": "h",
+      "hw": 1.5,
+      "sw": 0,
+      "distance": 0
+    },
+    "sourceRi": 608,
+    "proof": {
+      "ok": false,
+      "reason": "not_sidewalk_surface",
+      "offset": 0.10999999940395355,
+      "noDeck": 2,
+      "ground": 2
+    }
+  },
+  "elevated": {
+    "x": -48.35,
+    "z": -1315.2,
+    "offset": 0,
+    "ground": 2,
+    "noDeck": 2,
+    "water": false,
+    "nearest": {
+      "ri": 242,
+      "segment": 6,
+      "c": "s",
+      "hw": 5,
+      "sw": 3.5,
+      "distance": 2.173207767821024
+    },
+    "bridgeKind": "span",
+    "bridgeRi": [
+      242
+    ],
+    "deckY": 18.2,
+    "proof": {
+      "ok": false,
+      "reason": "not_sidewalk_surface",
+      "offset": 0,
+      "noDeck": 2,
+      "ground": 2
+    }
+  },
+  "outside": {
+    "x": 48001,
+    "z": 24801,
+    "offset": 0,
+    "ground": -0.09102143966561549,
+    "noDeck": -0.09102143966561549,
+    "water": true,
+    "nearest": {
+      "ri": 56,
+      "segment": 0,
+      "c": "t",
+      "hw": 4,
+      "sw": 3,
+      "distance": 50266.5937974715
+    },
+    "proof": {
+      "ok": false,
+      "reason": "outside_rendered_core"
+    }
+  }
+}
