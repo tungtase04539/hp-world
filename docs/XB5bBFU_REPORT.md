@@ -5,6 +5,8 @@ bằng một tiến trình detached bình thường. Box dừng capture trước
 273/360 pose OFF đã lưu, chưa chạy baseline, ON, warm-drive hoặc X8. Không
 ghép lượt capture khác, không bịa số đo hoặc đổi các gate thiếu thành PASS.
 
+Lưu ý (reviewer): SHA dưới đây là ảnh chụp 1 commit trong hộp; base thật của noibo/hàng đợi là `1fb2eb43`.
+
 Base snapshot: `acd0345f7892191f7429808a3b377767ae25a3ab`, tree
 `b77b0aea215c0a7a695eedc2981816f29753f1be`. Preconditions được kiểm bằng nội
 dung: export `runStreetAcceptance` và `hp.gfx.street.handoff/1` đều có.
