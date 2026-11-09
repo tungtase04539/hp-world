@@ -665,6 +665,10 @@ export function newStreetLifeStats() {
 const CAM_R = CLEAR.PANO_R + 0.05, UMB_R = 1.45, UMB_SQ_R = 1.63, GR = [0.78, 1.1, 0.85, 1.05, 0.6, 0.25];
 export function placeStreetLife(P) {
   const { sides, CELL, cellPos, hash3, inBuilding, obst, flat, roadIdx, nearPano, onCarriage, XS, OCC } = P;
+  const placeLegacy = (category, S, k, place) => {
+    if (P.streetCoverage?.deferLegacy(category, S, k, place)) return;
+    place();
+  };
   const T0 = performance.now();
   const st = P.st;
   const overI = [];    // ô dù tròn (v0) / ô vuông (v1) / bạt (v2) / bạt sọc (v3) / ô vuông MỘT MÀU hiên quán (v4 — Đ3-W5-C)
@@ -762,14 +766,19 @@ export function placeStreetLife(P) {
         const v = hash3(x, z, 307) < 0.15 ? 1 : 0;   // 1 = ô vuông (nửa đường chéo 1,63 m — góc xoay ngẫu nhiên)
         if (!okAt(S, x, z, (v ? UMB_SQ_R : UMB_R) * sc) || obst.hit(x, z, 0.9)) return false;
         if (P.poleInRect && P.poleInRect(x, z, S.ux, S.uz, UMB_R * sc * 0.8, UMB_R * sc * 0.8)) return false;   // cột điện/đèn xuyên tán (phản biện W5-C)
-        overI.push({ x, z, heading: hash3(x, z, 306) * 6.28, v, col: pick(UMB, hash3(x, z, 308)), sc: [sc, 0.92 + hash3(x, z, 309) * 0.16, sc] });
-        obst.add(x, z, 0.05); st.umbrellas++; placed++;
+        placeLegacy('umbrellas', S, k, () => {
+          if (P.streetCoverage && obst.hit(x, z, 0.9)) return;
+          overI.push({ x, z, heading: hash3(x, z, 306) * 6.28, v, col: pick(UMB, hash3(x, z, 308)), sc: [sc, 0.92 + hash3(x, z, 309) * 0.16, sc] });
+          obst.add(x, z, 0.05); st.umbrellas++; placed++;
+        });
         // phố chợ dày: ô thứ 2 chồng mép (rừng ô) trên dải lòng đường
         if (lv === 3 && hash3(x, z, 310) < 0.35) {
           const [x2, z2] = P2(hw - 0.45, dt + 1.95);
           if (okAt(S, x2, z2, UMB_R * sc, true) && !obst.hit(x2, z2, 0.9)) {
+            placeLegacy('umbrellas', S, k, () => {
             overI.push({ x: x2, z: z2, heading: hash3(x2, z2, 306) * 6.28, v: 0, col: pick(UMB, hash3(x2, z2, 308)), sc: [sc, 1.05, sc], road: 1 }); obst.add(x2, z2, 0.05); st.umbrellas++;
-            stallsRoad.push({ x: x2, z: z2, heading: Math.atan2(S.ux, S.uz), len: 0.8, hw: 0.3, kind: 'umb' });   // cán ô trên dải lòng đường: xe lách (phản biện r2)
+            stallsRoad.push({ x: x2, z: z2, heading: Math.atan2(S.ux, S.uz), len: 0.8, hw: 0.3, kind: 'umb' });
+            });   // cán ô trên dải lòng đường: xe lách (phản biện r2)
           }
         }
         return true;
@@ -783,9 +792,11 @@ export function placeStreetLife(P) {
         if (!rectClear(xm, zm, S.ux, S.uz, S.nx, S.nz, wid / 2, depth / 2 + 0.05) || inBuilding(xm, zm) || inBuilding(xf, zf)
           || obst.hit(xf + S.ux * 1.4, zf + S.uz * 1.4, 0.35) || obst.hit(xf - S.ux * 1.4, zf - S.uz * 1.4, 0.35) || P.onCarriageFast(xm, zm)
           || (P.poleInRect && P.poleInRect(xm, zm, S.ux, S.uz, wid / 2, depth / 2))) return false;   // cột xuyên bạt (phản biện W5-C)
-        overI.push({ x: xb, z: zb, heading: H, v: hash3(xb, zb, 314) < 0.35 ? 3 : 2, col: pick(TARP, hash3(xb, zb, 313)), sc: [wid / 3, 1, depth] });
-        for (const s2 of [-1, 1]) { const px = xf + S.ux * s2 * (wid / 2 - 0.05), pz = zf + S.uz * s2 * (wid / 2 - 0.05); obst.add(px, pz, 0.12); }   // 2 cọc trước
-        st.tarps++; placed++;
+        placeLegacy('umbrellas', S, k, () => {
+          overI.push({ x: xb, z: zb, heading: H, v: hash3(xb, zb, 314) < 0.35 ? 3 : 2, col: pick(TARP, hash3(xb, zb, 313)), sc: [wid / 3, 1, depth] });
+          for (const s2 of [-1, 1]) { const px = xf + S.ux * s2 * (wid / 2 - 0.05), pz = zf + S.uz * s2 * (wid / 2 - 0.05); obst.add(px, pz, 0.12); }
+          st.tarps++; placed++;
+        });
         return true;
       };
       if (theme === 'umb' && hu < (lv === 1 ? 0.9 : 0.85)) {
@@ -809,19 +820,22 @@ export function placeStreetLife(P) {
         const [x, z] = P2(latG, 0.25 + (gu - 0.5) * 0.4);
         if (okAt(S, x, z, GR[gv] * gs) && !obst.hit(x, z, 0.55)) {
           const tcol = gv === 0 ? pick(GTARP, hash3(x, z, 317)) : gv === 3 ? pick(GTARP, hash3(x, z, 318)) : 0xffffff;
-          groundI.push({ x, z, heading: H + (hash3(x, z, 319) - 0.5) * 0.3, v: gv, col: tcol, sc: [gs, gv === 0 ? 1 : gs, gs] });
-          obst.add(x, z, 0.6); P.addCollider(x, z, 0.5); st.ground++; placed++;
+          placeLegacy('stalls', S, k, () => {
+            if (P.streetCoverage && obst.hit(x, z, 0.55)) return;
+            groundI.push({ x, z, heading: H + (hash3(x, z, 319) - 0.5) * 0.3, v: gv, col: tcol, sc: [gs, gv === 0 ? 1 : gs, gs] });
+            obst.add(x, z, 0.6); P.addCollider(x, z, 0.5); if (P.streetCoverage) S.occ[k] |= OCC.MKT; st.ground++; placed++;
+          });
           // mức 3 vỉa ≥ 2,4 m: thêm 1 món sát mặt tiền (bao tải/mẹt/sọt — hàng phủ kín hè)
           if (lv === 3 && sw >= 2.4) {
             const [x3, z3] = P2(X.fac - 0.55, -1.15);
             const v3 = hash3(x3, z3, 331) < 0.45 ? 4 : hash3(x3, z3, 332) < 0.75 ? 1 : 2;
-            if (okAt(S, x3, z3, GR[v3]) && !obst.hit(x3, z3, 0.45)) { groundI.push({ x: x3, z: z3, heading: H + (hash3(x3, z3, 333) - 0.5) * 0.4, v: v3, col: 0xffffff }); obst.add(x3, z3, 0.5); st.ground++; }
+            if (okAt(S, x3, z3, GR[v3]) && !obst.hit(x3, z3, 0.45)) { placeLegacy('stalls', S, k, () => { groundI.push({ x: x3, z: z3, heading: H + (hash3(x3, z3, 333) - 0.5) * 0.4, v: v3, col: 0xffffff }); obst.add(x3, z3, 0.5); st.ground++; }); }
             // Đ3-W4-B (AUDIT4 D5 "chợ thưa hàng" 124 mức 4/092/450): món THỨ BA phía kia dọc phố (55%) — ảnh 124/446/184 hàng phủ
             // kín từ mặt tiền ra mép (sọt/mẹt/bao chồng sát nhau), bản W3-E còn khoảng hè trống giữa các sạp
             if (hash3(x, z, 336) < 0.55) {
               const [x4, z4] = P2(X.fac - 0.6 - hash3(x, z, 337) * 0.3, 1.2);
               const v4 = hash3(x4, z4, 338) < 0.4 ? 2 : hash3(x4, z4, 339) < 0.7 ? 1 : 4;
-              if (okAt(S, x4, z4, GR[v4]) && !obst.hit(x4, z4, 0.45)) { groundI.push({ x: x4, z: z4, heading: H + (hash3(x4, z4, 340) - 0.5) * 0.5, v: v4, col: 0xffffff }); obst.add(x4, z4, 0.5); st.ground++; }
+              if (okAt(S, x4, z4, GR[v4]) && !obst.hit(x4, z4, 0.45)) { placeLegacy('stalls', S, k, () => { groundI.push({ x: x4, z: z4, heading: H + (hash3(x4, z4, 340) - 0.5) * 0.5, v: v4, col: 0xffffff }); obst.add(x4, z4, 0.5); st.ground++; }); }
             }
           }
           // Đ3-W5-C: mức 3 VỈA HẸP (< 2,4 m — 446/124/492 vỉa 1,6-2 m): món chính đứng giữa vỉa, dải SÁT MẶT TIỀN trước đây
@@ -832,7 +846,7 @@ export function placeStreetLife(P) {
               const [xf, zf] = P2(X.fac - 0.42, dt);
               const vf = hash3(xf, zf, sd + 2) < 0.4 ? 4 : hash3(xf, zf, sd + 3) < 0.6 ? 1 : 2;
               const gsf = 0.8 + hash3(xf, zf, sd + 4) * 0.15;
-              if (okAt(S, xf, zf, GR[vf] * gsf) && !obst.hit(xf, zf, 0.4)) { groundI.push({ x: xf, z: zf, heading: H + (hash3(xf, zf, sd + 5) - 0.5) * 0.5, v: vf, col: 0xffffff, sc: [gsf, gsf, gsf] }); obst.add(xf, zf, 0.45); st.ground++; st.mkFacade = (st.mkFacade || 0) + 1; }
+              if (okAt(S, xf, zf, GR[vf] * gsf) && !obst.hit(xf, zf, 0.4)) { placeLegacy('stalls', S, k, () => { groundI.push({ x: xf, z: zf, heading: H + (hash3(xf, zf, sd + 5) - 0.5) * 0.5, v: vf, col: 0xffffff, sc: [gsf, gsf, gsf] }); obst.add(xf, zf, 0.45); st.ground++; }); st.mkFacade = (st.mkFacade || 0) + 1; }
             }
           }
           // người bán ngồi ghế đẩu phía mặt tiền, quay ra đường
@@ -870,9 +884,11 @@ export function placeStreetLife(P) {
         const [x, z] = P2(hw - 0.55, 0.9);
         const rv = hash3(x, z, 326) < 0.5 ? 3 : hash3(x, z, 327) < 0.75 ? 1 : 4;
         if (okAt(S, x, z, GR[rv], true) && !obst.hit(x, z, 0.55)) {
+          placeLegacy('stalls', S, k, () => {
           groundI.push({ x, z, heading: H + Math.PI / 2 + (hash3(x, z, 328) - 0.5) * 0.4, v: rv, col: pick(GTARP, hash3(x, z, 329)), road: 1 });
           obst.add(x, z, 0.6); st.roadStrip++; stripUsed = true;
           stallsRoad.push({ x, z, heading: Math.atan2(S.ux, S.uz), len: 2.2, hw: 0.6, kind: 'stall' });
+          });
         }
       }
       // (4) Đ3-W5-C XE MÁY TRONG CHỢ (graders 446/492/189/124: "chợ đông xe máy" — ảnh thật xe đỗ SÁT MÉP LÒNG ĐƯỜNG trước sạp,
@@ -1057,16 +1073,19 @@ export function placeStreetLife(P) {
           }
           if (!own && (S.occ[kk] & OCC.SHOP)) continue;   // ô đồ cửa hàng khác (biển A, chậu, hàng) — không chen bàn mới
           const rot = own ? own.heading : hash3(ux, uz, 375) * 6.28;
-          if (!own) L.stoolI.push({ x: ux, z: uz, heading: rot });
+          if (!own) placeLegacy('seating', S, kk, () => L.stoolI.push({ x: ux, z: uz, heading: rot }));
           const nSit = own ? 0 : 1 + ((hash3(ux, uz, 376) * 2.7) | 0), cs = Math.cos(rot), sn = Math.sin(rot);
           for (let q = 0; q < nSit; q++) {
             const [sx, sz] = SEATS[(q + ((hash3(ux, uz, 377) * 4) | 0)) % 4];
             const wx = ux + sx * cs + sz * sn, wz = uz - sx * sn + sz * cs;
             L.sitI.push({ x: wx, z: wz, heading: Math.atan2(ux - wx, uz - wz), yo: -0.03, sp: 1 });
           }
+          const terraceSlot = kk;
+          placeLegacy('umbrellas', S, terraceSlot, () => {
           if (L.paraI) for (const pa of L.paraI) if ((pa.x - ux) ** 2 + (pa.z - uz) ** 2 < 2.25) pa.dead = 1;   // dù nhỏ quán cũ dưới tán lớn → bỏ
           overI.push({ x: ux, z: uz, heading: Math.atan2(S.ux, S.uz), v: 4, col: hash3(ux, uz, 378) < pRed ? pick(RED, hash3(ux, uz, 379)) : pick(MIX, hash3(ux, uz, 379)), sc: [sc, 0.98 + hash3(ux, uz, 380) * 0.08, sc] });
-          obst.add(ux, uz, 0.8); S.occ[kk] |= OCC.SHOP; placed++; st.umbrellas++;
+          obst.add(ux, uz, 0.8); S.occ[terraceSlot] |= OCC.SHOP; placed++; st.umbrellas++;
+          });
         }
         if (placed) { st.terraces++; st.terraceCells += placed; }
         k += n + 1;
