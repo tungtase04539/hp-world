@@ -13577,3 +13577,8 @@ NX05 (08/11): G15c producer có NX05_WORLD_MATERIAL_V1 + materialPort tuỳ ch�
 ## XB5b (2026-11-09)
 
 - **2026-11-09 XB5bBFU:** Acceptance chạy fresh detached, bỏ resume/external attach; diag chỉ mượn browser loopback. Runner sở hữu launch guard + PID browser-parent audit, chặn launch thứ hai và đóng capture trước selector/tests. Thêm240 baseline native-clock cùng profile/pose/viewport cho programsOverBase (5profile, cả bike/high), tách khỏi9boot OFF identity; thiếu baseline vẫn FAIL. Xem `docs/XB5b_REPORT.md`, `docs/gfx/XB5b_HANDOFF.md` và evidence `/work/evidence/xb5bbfu/`; không thay runtime/flags/registry.
+## XB10b (2026-11-09)
+
+- XB10bF dispatch root `0b1403ba48abd4a4a5087792b1d152eb71c9b155`: inputs 32/32, bundle REQUIRES 43/43 và task file contracts 49/49 đạt. Import thật xác nhận đủ tám callable street pass và world gọi prepareKits; hai blocker triển khai của lượt trước đã hết.
+- Gate nghiệm thu vẫn STALL theo TASK: docs/gfx/XB5b_HANDOFF.md status PARTIAL (owner ghi 268 offline excess, 0/240 ON cell); docs/XB2cHFU_REPORT.md vẫn NO-GO, ghi T3/OFF/selector và hardening chờ xác minh. Không làm thay owner; chưa tạo registry/overlay/binding, không chạy acceptance browser hoặc nhận các kết quả cũ thành phép đo mới.
+- Membership thật gfx2=1 đủ 14 key và streetEnabled=true, nên XB10_ON=gfx2=1. gfx2=1,street chỉ street/core, warning unknown1, không dùng. Bằng chứng hash/import và 288 count rows UNMEASURED ở /work/evidence/xb10b/; docs/XB10b_REPORT.md ghi PARTIAL. no GPU timing, colour or Gate B claim.
