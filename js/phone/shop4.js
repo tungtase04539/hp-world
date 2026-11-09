@@ -1,4 +1,4 @@
-import {mountI1Phone,unwrapPhoneResult} from '../v2/phone/lifecycle.js';
+import {mountI1Phone,unwrapPhoneResult,phoneEnabled} from '../v2/phone/lifecycle.js';
 import {PriceBandModel} from '../ui/v2kit.js';
 import {createSoloShop4} from '../v2/solo/shop4.js';
 import {basePrice,helperLimit,usableLevel} from '../shared/v2/shop_sim.js';
@@ -7,7 +7,29 @@ import {cleanQuanName} from '../shared/quan.js';
 import {isBrand,brandWatchHit} from '../brands.js';
 import {mountQueue} from './shop4_queue.js';
 import {gameHourFloat} from '../shared/v2/clock.js';
+import {isV2Enabled} from '../v2/registry.js';
+import {createSoloPassive} from '../v2/solo/passive.js';
 const clients=new WeakMap();
+const retainedClients=new WeakMap();
+const enabled=ctx=>{
+ const game=ctx.game??ctx,v2=game.v2;
+ // An initialized registry's explicit OFF decision wins over the page query.
+ if(typeof v2?.getV2Enabled==='function')return v2.getV2Enabled()===true;
+ if(typeof v2?.enabled==='function')return v2.enabled()===true;
+ return phoneEnabled(ctx)||isV2Enabled({search:v2?.search??globalThis.location?.search??'',buildFlag:v2?.buildFlag});
+};
+
+// A mount owns a handle/lease, while the registry owns the shared adapter. Old
+// direct prepare callers without a signal retain one handle until dispose().
+function clientHandle(core,lease,params,live,onRelease=()=>{}){
+ let disposed=false;
+ const dispose=()=>{if(disposed)return;disposed=true;params.signal?.removeEventListener('abort',dispose);lease?.release();onRelease();};
+ const current=()=>{if(!disposed&&(!live()||params.signal?.aborted||params.current?.()===false))dispose();return !disposed;};
+ const check=()=>{if(!current())throw Error('account_changed');};
+ params.signal?.addEventListener('abort',dispose,{once:true});
+ const api={...core,current,dispose,state(){check();return core.state();},command(body){check();return core.command(body);}};
+ if(!current())throw Error('account_changed');return api;
+}
 export const SHOP4_TEXT=Object.freeze({
  vi:{title:'Cửa hàng của bạn',loading:'Đang tải cửa hàng…',queue:'Hàng chờ',wallet:'Ví',till:'Két',collect:'Thu két',buyCart:'Mua xe đẩy',rent:'Thuê',buy:'Mua',open:'Mở cửa',close:'Đóng cửa',menu:'Mặt hàng và giá',hours:'Giờ mở cửa',save:'Lưu',helper:'Người phụ việc',upgrade:'Nâng cấp',level:'Cấp cửa hàng',available:'Chỗ còn trống',empty:'Bạn chưa có chỗ bán. Thuê một sạp chợ hoặc mua xe đẩy để bắt đầu.',counter:'Tự đứng quầy',enter:'Vào cửa hàng',restock:'Nhập 10 phần nguyên liệu',decor:'Đặt đồ từ kho',notices:'Thông báo',refresh:'Tải lại',retry:'Thử lại giao dịch đang chờ',next:'Xem thêm',fee:'Chi phí mỗi ngày mở',unavailable:'Chưa tải được cửa hàng. Bạn thử lại nhé.',saved:'Đã lưu.',counter_unavailable:'Ca đứng quầy đang được chuẩn bị.',insufficient_funds:'Ví chưa đủ tiền.',price_out_of_band:'Giá cần nằm trong khoảng cho phép.',helper_limit:'Số người phụ việc vượt giới hạn cấp cửa hàng.',play_day_required:'Chơi đủ 10 phút hôm nay để mở lại cửa hàng.',place_invalid:'Chọn vỉa hè trống, cách xe khác ít nhất 15 m và không chắn cửa.',pending:'Hãy thử lại giao dịch đang chờ trước.',notice7:'Cửa hàng đã lâu chưa hoạt động. Hãy trở lại mở bán để giữ chỗ.',notice12:'Chỗ bán sắp được thu hồi. Hãy trở lại mở bán để giữ chỗ.',soloQueue:'Chơi một mình: các mặt tiền còn trống và không có hàng chờ.'},
  en:{title:'Your shops',loading:'Loading shops…',queue:'Queue',wallet:'Wallet',till:'Till',collect:'Collect till',buyCart:'Buy cart',rent:'Rent',buy:'Buy',open:'Open',close:'Close',menu:'Menu and price',hours:'Opening hours',save:'Save',helper:'Helpers',upgrade:'Upgrade',level:'Shop level',available:'Available places',empty:'You have no shop yet. Rent a market stall or buy a cart to begin.',counter:'Work the counter',enter:'Enter shop',restock:'Stock 10 ingredient portions',decor:'Place an item from storage',notices:'Notices',refresh:'Refresh',retry:'Retry pending transaction',next:'Show more',fee:'Cost per open day',unavailable:'Could not load shops. Please retry.',saved:'Saved.',counter_unavailable:'Counter shifts are being prepared.',insufficient_funds:'Your wallet has insufficient funds.',price_out_of_band:'Choose a price within the allowed band.',helper_limit:'Too many helpers for this shop level.',play_day_required:'Play for 10 minutes today to reopen the shop.',place_invalid:'Choose a clear sidewalk, at least 15 m from other carts and clear of doors.',pending:'Retry the pending transaction first.',notice7:'Your shop has been inactive. Return and sell to keep the place.',notice12:'Your place will soon be reclaimed. Return and sell to keep it.',soloQueue:'Solo: fronts are vacant and no queue is needed.'},
@@ -21,28 +43,78 @@ export async function prepareShop4(ctx,params={},readyClient){
  const game=ctx.game??ctx;
  // Integrated mounts always supply the real readiness result. The separately
  // exported producer client also supports direct callers without a world ctx.
- if(readyClient){
+ if(readyClient?.content?.tables){
   const ready=readyClient,adapter=!game.net?.online?game.v2.solo?.('shop4'):null;
-  if(adapter)return {adapter,tables:ready.content.tables,account:'solo',current:ready.current,
-   state:()=>adapter.state(),command:body=>adapter.command(body)};
+  if(adapter){
+   if(!enabled(ctx)||params.signal?.aborted||ready.current?.()===false)throw Error('shop4_adapter_unavailable');
+   if(ready.signal)params={...params,signal:params.signal?AbortSignal.any([params.signal,ready.signal]):ready.signal};
+   const {acquireShopGeometry}=await import('../v2/shop_geometry.js');
+   if(params.signal?.aborted||ready.current?.()===false)throw Error('shop4_adapter_unavailable');
+   const live=()=>enabled(ctx)&&!game.net?.online&&ready.current?.()!==false;
+   const lease=acquireShopGeometry(game,{enabled:true,signal:params.signal,current:live});
+   try{return clientHandle({adapter,tables:ready.content.tables,account:'solo',state:()=>adapter.state(),command:body=>adapter.command(body)},lease,params,live);}
+   catch(error){lease.release();throw error;}
+  }
   if(params.api)return params.api;
   if(!game.net?.online||!ready.ports?.request)throw Error('shop4_adapter_unavailable');
   const request=async body=>unwrapPhoneResult(await ready.ports.request({method:body?'POST':'GET',path:'/v1/shop4'+(body?'/command':''),...(body?{body}:{})}));
   return {tables:ready.content.tables,account:ready.ports.account,current:ready.current,state:()=>request(),command:request};
  }
  if(params.api)return params.api;
- if(clients.has(game)){const existing=await clients.get(game);if(existing.current?.()!==false)return existing;clients.delete(game);}
+ // Resolve the flag before fetching tables, initializing G20, or reading the
+ // geometry property. Explicit API test ports above keep their existing path.
+ if(!enabled(ctx)||params.signal?.aborted)throw Error('shop4_adapter_unavailable');
+ if(!params.signal&&retainedClients.has(game)){
+  const old=retainedClients.get(game);if(old.current())return old;retainedClients.delete(game);
+ }
+ const solo=ctx.solo??!game.net?.online,owner=solo?'solo':(ctx.net??game.net)?.economyAccountId?.();
+ const live=()=>enabled(ctx)&&(solo?!game.net?.online:!!game.net?.online&&(ctx.net??game.net)?.economyAccountId?.()===owner);
+ let lease;
+ if(solo){
+  const {acquireShopGeometry}=await import('../v2/shop_geometry.js');
+  if(!live()||params.signal?.aborted)throw Error('shop4_adapter_unavailable');
+  lease=acquireShopGeometry(game,{enabled:true,signal:params.signal,current:live});
+ }
+ let clientPending,counted=false;
+ const releaseClient=()=>{
+  if(!counted)return;counted=false;
+  if(--clientPending.refs===0){clientPending.value?.release?.();if(clients.get(game)===clientPending)clients.delete(game);}
+ };
+ try{
+ if(clients.has(game)){const old=clients.get(game);if(old.owner!==owner||old.solo!==solo)clients.delete(game);}
+ if(!clients.has(game)){
  const pending=(async()=>{
-  const tables=Object.fromEntries(await Promise.all(['economy','shops','fleet','jobs','places'].map(async name=>{const r=await fetch(new URL(`../../content/v2/${name}.json`,import.meta.url));if(!r.ok)throw Error('unavailable');return [name,await r.json()];})));
+  const tables=params.tables??ctx.tables??Object.fromEntries(await Promise.all(['economy','shops','fleet','jobs','places'].map(async name=>{const r=await fetch(new URL(`../../content/v2/${name}.json`,import.meta.url));if(!r.ok)throw Error('unavailable');return [name,await r.json()];})));
   if(ctx.solo??!game.net?.online){
-   const {initSolo}=await import('../v2/solo/index.js'),shared=await initSolo({tables});if(!shared.ok)throw Error('unavailable');
+   if(!live()||!lease.ports.inUse())throw Error('account_changed');
    // Boot supplies the registry MODULE; init(game) returns its SoloStore registry.
    const registry=typeof game.v2?.registerSolo==='function'?game.v2:game.v2?.init?.(game);
-   const adapter=registry?.solo?.('shop4')??createSoloShop4({store:shared.store,wallet:shared.wallet,tables,registry,
-    position:()=>{const p=game.pState?.pos;return p?{x:p.x,z:p.z,at:Date.now(),room:game.interior?.snapshot?.location,sidewalk:game.shop4Geometry?.sidewalk?.(p.x,p.z)===true}:null;},
-    frontDoors:()=>game.shop4Geometry?.frontDoors?.()??[],hotspots:()=>game.shop4Geometry?.hotspots?.()??[]});
-   game.shop4=adapter;
-   return {tables,adapter,account:'solo',current:()=>!game.net?.online,state:()=>adapter.state(),command:b=>adapter.command(b)};
+   const {initSolo}=await import('../v2/solo/index.js'),now=params.now??Date.now;
+   const shared=registry?.solo?.('wallet')??await initSolo({tables,registry,now,storage:params.storage});
+   if(shared.ok===false||!live()||!lease.ports.inUse())throw Error('unavailable');
+   let passive=registry?.solo?.('passive')??createSoloPassive({store:shared.store,tables,now,wallet:{balance:shared.wallet.balance,credit:(amount,key)=>shared.wallet.credit(key,amount,'till_collect')}});
+   if(registry&&!registry.solo('passive')){const result=registry.registerSolo('passive',passive);if(result!==true)throw Error('shop4_adapter_unavailable');passive=registry.solo('passive');}
+   const geometry=lease.ports;
+   let adapter=registry?.solo?.('shop4');
+   if(!adapter){
+    let commandAt;
+    const shopNow=()=>commandAt??now();
+    const explicit=params.position?(await import('../v2/shop_geometry.js')).shopGeometryPositionPorts(params.position):null;
+    const shop=createSoloShop4({store:shared.store,wallet:shared.wallet,tables,now:shopNow,passive,
+     capSources:[()=>registry?.solo?.('fleet')?.capSource?.()??{}],weather:()=>game.weather?.current?.state??'clear',
+     position:explicit?.position??(()=>{const p=game.pState?.pos;return geometry.position(()=>p?{x:p.x,z:p.z,at:shopNow(),room:game.interior?.snapshot?.location,sidewalk:game.shop4Geometry?.sidewalk?.(p.x,p.z)===true}:null);}),
+     frontDoors:explicit?.frontDoors??geometry.frontDoors,hotspots:explicit?.hotspots??geometry.hotspots});
+    const listeners=new Set(),publish=state=>{for(const fn of listeners)try{fn(state);}catch{}};
+    const command=body=>{
+     const previous=commandAt;commandAt=now();
+     try{const result=shop.command(body);if(result.ok)publish(result.state);return result;}finally{commandAt=previous;}
+    };
+    adapter={...shop,soloShared:shared,command,transact:command,state(){const state=shop.state();publish(state);return state;},subscribe(fn){listeners.add(fn);return ()=>listeners.delete(fn);}};
+    if(registry){const result=registry.registerSolo('shop4',adapter);if(result!==true)throw Error('shop4_adapter_unavailable');adapter=registry.solo('shop4');}
+   }
+   const prior=Object.getOwnPropertyDescriptor(game,'shop4');game.shop4=adapter;
+   return {tables,adapter,account:'solo',live,refs:0,state:()=>adapter.state(),command:b=>adapter.command(b),
+    release(){if(game.shop4===adapter){if(prior)Object.defineProperty(game,'shop4',prior);else delete game.shop4;}}};
   }
   const net=ctx.net??game.net,account=net?.economyAccountId?.();if(!account)throw Error('unavailable');
   // Reuse the existing session module's shared refresh lock/store; never read or log credentials here.
@@ -57,8 +129,15 @@ export async function prepareShop4(ctx,params={},readyClient){
    catch{throw Error('network');}
    if(!current())throw Error('account_changed');if(!response.ok)throw Error(result.error??'unavailable');return result;
   };
-  return {tables,account,current,state:()=>request(),command:request};
- })().catch(error=>{clients.delete(game);throw error;});clients.set(game,pending);return pending;
+  return {tables,account,live:()=>live()&&current(),refs:0,state:()=>request(),command:request};
+ })();pending.refs=0;pending.owner=owner;pending.solo=solo;clients.set(game,pending);
+ pending.then(core=>{pending.value=core;if(!pending.refs)core.release?.();},()=>{if(clients.get(game)===pending)clients.delete(game);});
+ }
+ clientPending=clients.get(game);clientPending.refs++;counted=true;
+ const core=await clientPending;
+ const api=clientHandle(core,lease,params,()=>live()&&core.live(),releaseClient);
+ if(!params.signal)retainedClients.set(game,api);return api;
+ }catch(error){lease?.release();releaseClient();throw error;}
 }
 export function mount(host,ctx={},params={}){
  const lang=ctx.lang==='en'?'en':'vi';
@@ -132,7 +211,7 @@ export function mount(host,ctx={},params={}){
   });
  }
  view.own(()=>{alive=false;clearInterval(poll);clearInterval(heartbeat);queueOff?.();});
- api=await prepareShop4(ctx,params,view.readyClient);if(!current())return;
+ api=await prepareShop4(ctx,{...params,signal:view.signal,current:view.current},view.readyClient);view.own(()=>api.dispose?.());if(!current())return;
  try{pending=JSON.parse(sessionStorage.getItem(pendingKey()));}catch{}
  await reload();if(current())poll=setInterval(()=>{if(!busy&&!root.contains(document.activeElement))void reload();},15000);
  }});
