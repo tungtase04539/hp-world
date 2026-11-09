@@ -1,0 +1,228 @@
+{
+  "provenance": {
+    "source": "Actual dispatch base T1 C1/variant/walk, 2026-11-09; full raster and all hashes retained losslessly, no crop/camera changes.",
+    "sourceRow": "fixture-source-row.json",
+    "sourceRowSha256": "ec51304915ba3f008a708467a15ccfaec131fe9d1c88ac833a7141c8fa6ea30a",
+    "image": "acceptance/off/base_T1_absent/C1_variant_walk.png",
+    "imageSha256": "9a1c4f644c61d3d612228645bcf491fd3957d81a58fc052d797918af7883c6d0",
+    "rgbaSha256": "debb71efe93df08d14ff209193b5afdd1b710787e0f11ccd46eee855efe5b3fe",
+    "encoding": "full decoded RGBA bytes compressed with Brotli; program SHA-256 strings packed as 32-byte hashes in base64",
+    "control": "The unit control duplicates this one capture. It is not an independent base-repeat/final capture or an accepted OFF gate. Test mutations are counterexamples only.",
+    "sessionPageerrors": [
+      "Failed to resolve module specifier '/lib/three.core.js'"
+    ],
+    "policies": "Visibility rows normalize authored COMMON/street_rules policies, not measured world visibility.",
+    "sourcePngCopy": "fixture-source.png"
+  },
+  "inheritedFailures": [
+    {
+      "id": "world-budget/T3/-1:-1/batch.kitCalls",
+      "pass": false,
+      "inherited": true,
+      "cell": "-1:-1",
+      "profile": "T3",
+      "row": "batch.kitCalls",
+      "actual": 23,
+      "limit": 13,
+      "reason": "excess",
+      "worstIDs": [
+        "10:2:-1/0/1",
+        "10:2:-1/0/1/coil/0",
+        "10:2:-1/0/1/cross/restore/1",
+        "10:2:-1/0/1/drop/-3",
+        "10:2:-1/0/1/drop/-4",
+        "10:2:-1/0/1/drop/1",
+        "10:2:-1/0/1/meters",
+        "10:2:-1/0/1/tangle/0",
+        "10:2:-1/0/1~10:3:-1/0/1/far",
+        "10:2:-1/0/1~10:3:-1/0/1/far/1",
+        "10:2:-1/0/1~10:3:-1/0/1/far/2",
+        "10:2:-1/0/1~10:3:-1/0/1/mv/0",
+        "10:2:-1/0/1~10:3:-1/0/1/mv/1",
+        "10:2:-1/0/1~10:3:-1/0/1/mv/2",
+        "10:2:-1/0/1~10:3:-1/0/1/strand/0",
+        "10:2:-1/0/1~10:3:-1/0/1/strand/1"
+      ]
+    },
+    {
+      "id": "diag",
+      "pass": false,
+      "inherited": true,
+      "reason": "unmodified diag exit 1: committed audit keep missing"
+    }
+  ],
+  "identity": {
+    "pose": "C1/variant/walk",
+    "profile": "T1",
+    "viewport": {
+      "width": 195,
+      "height": 422
+    },
+    "hidePolicy": "golden_hook source dynamics hidden; HUD hidden",
+    "condition": {
+      "hour": "21:00",
+      "weather": "clear",
+      "date": "2026-10-04",
+      "label": "Đêm quang"
+    },
+    "camera": {
+      "eye": [
+        -10.7,
+        3.6,
+        75.6
+      ],
+      "matrix": [
+        0.9873397295536407,
+        0,
+        0.1586198551409742,
+        0,
+        0,
+        1,
+        0,
+        0,
+        -0.1586198551409742,
+        0,
+        0.9873397295536407,
+        0,
+        -10.7,
+        3.6,
+        75.6,
+        1
+      ],
+      "projection": [
+        2.164102564102565,
+        0,
+        0,
+        0,
+        0,
+        1.0000000000000002,
+        0,
+        0,
+        0,
+        0,
+        -1.000006666688889,
+        -1,
+        0,
+        0,
+        -0.6000020000066667,
+        0
+      ],
+      "fov": 90
+    },
+    "stateSchema": "hp.gfx.street.identity-state/1",
+    "identityComplete": true,
+    "sceneSha256": "30628ffa9998b85c41230f7513a488ca1413193c74178fdf703ef16684f29770",
+    "colliderSha256": "49eb2284efe8f4f3247b52e96e7ea8343be56ab94a1defb1c6c2955fb9e57031",
+    "drawSha256": "20adeda3cf712299798958de2bce67ca50657a640afdf66eeb1d014e864171c5",
+    "allocations": {
+      "streetMeshes": 0,
+      "streetGpuBytes": 0,
+      "streetAtlasPages": 0,
+      "streetApi": false,
+      "observedStreetAllocations": []
+    },
+    "settled": true,
+    "programSourcesPacked": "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",
+    "pixels": {
+      "width": 195,
+      "height": 422,
+      "file": "identity.rgba.br",
+      "sha256": "debb71efe93df08d14ff209193b5afdd1b710787e0f11ccd46eee855efe5b3fe"
+    }
+  },
+  "visibility": {
+    "eligible": {
+      "profile": "T3",
+      "category": "signs",
+      "required": true,
+      "planned": 2,
+      "eligible": 2,
+      "rendered": 1,
+      "policyDisabled": 0
+    },
+    "disabled": [
+      {
+        "profile": "T3",
+        "category": "stalls",
+        "required": true,
+        "planned": 2,
+        "eligible": 0,
+        "rendered": 0,
+        "policyDisabled": 2,
+        "policy": {
+          "kind": "closed",
+          "source": "content/gfx/street_rules.json#overlays/MARKET",
+          "reason": "market stalls only 05–11 h"
+        }
+      },
+      {
+        "profile": "T0",
+        "category": "quan",
+        "required": true,
+        "planned": 2,
+        "eligible": 0,
+        "rendered": 0,
+        "policyDisabled": 2,
+        "cap": 0,
+        "policy": {
+          "kind": "zero-cap",
+          "source": "content/gfx/street_rules.json#caps/instances/T0/quan_items",
+          "reason": "T0 quan cap 0"
+        }
+      },
+      {
+        "profile": "T1",
+        "category": "decals",
+        "required": true,
+        "planned": 2,
+        "eligible": 0,
+        "rendered": 0,
+        "policyDisabled": 2,
+        "policy": {
+          "kind": "T1-decal",
+          "source": "js/gfx/materials/decal.js",
+          "reason": "T1 ground decals excluded by XB3"
+        }
+      }
+    ]
+  },
+  "diag": {
+    "exitCode": 1,
+    "completed": true,
+    "borrowedBrowser": true,
+    "stdout": "VẤN ĐỀ:\nherokit: không đọc được tệp keep audit/herokit_keep_v1.json (keep phải là tệp cam kết trong audit/): Command failed: git show HEAD:audit/herokit_keep_v1.json\nfatal: path 'audit/herokit_keep_v1.json' does not exist in 'HEAD'\n → chạy: node tools/gen_herokit.mjs audit/pano_read_v1 audit/fp_plan.json\n",
+    "stderr": "",
+    "sourceSha256": "dfe07784e85aee4fdb2e2a23f063eb3989142a5e02692505005fd2dd61ac9674",
+    "stdoutExcerpt": true,
+    "sourceUnchanged": true
+  },
+  "handoff": {
+    "gates": [
+      {
+        "id": "recorded-inherited",
+        "pass": false
+      }
+    ],
+    "worldBudget": {
+      "complete": false,
+      "ok": false
+    },
+    "hashes": {
+      "base": "fc38d7935efdd4c83c0c646bcf2d4b1465157bee",
+      "input": {},
+      "source": {},
+      "plan": null,
+      "evidence": {}
+    },
+    "passCounts": null,
+    "profiles": [],
+    "coverage": [],
+    "rejections": [],
+    "glyphs": {
+      "pass": false
+    },
+    "identity": {
+      "pass": false
+    }
+  }
+}
