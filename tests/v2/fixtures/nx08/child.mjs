@@ -1,6 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {spawn} from 'node:child_process';
+import {before,after} from 'node:test';
+import {startSharedSession} from './bootstrap.mjs';
+
+let stopSession;
+before(async()=>{stopSession=await startSharedSession();},{timeout:90000});
+after(async()=>{await stopSession?.();},{timeout:25000});
+
 export async function runChild(name,args,{cwd=process.cwd(),timeout=240000,env={}}={}){
  const childEnv={...process.env,...env};delete childEnv.NODE_TEST_CONTEXT;
  if(args.includes('--test')&&!args.some(arg=>arg.startsWith('--test-reporter')))args=['--test-reporter=tap',...args];

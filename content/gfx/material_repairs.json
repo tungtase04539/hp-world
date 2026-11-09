@@ -1,0 +1,106 @@
+{
+  "rejected": [
+    {
+      "id": "gfx_xd2_civ_washed_stone_beige",
+      "pkg": "xd2-f789",
+      "reasons": [
+        "ingest",
+        "owner_source_deltaE",
+        "grout_grid",
+        "full_albedo",
+        "albedo_PSNR",
+        "RGBA_readback"
+      ],
+      "uid": "xd2-f789/gfx_xd2_civ_washed_stone_beige"
+    },
+    {
+      "id": "gfx_xd2_mkt_concrete_floor_stained",
+      "pkg": "xd2-f789",
+      "reasons": [
+        "owner_source_deltaE"
+      ],
+      "uid": "xd2-f789/gfx_xd2_mkt_concrete_floor_stained"
+    }
+  ],
+  "rows": [
+    {
+      "material": {
+        "alphaMeaning": "none",
+        "class": "ground.paver",
+        "detail": false,
+        "family": "civic",
+        "hero": false,
+        "id": "gfx_xd2_civ_brick_red_paver_yard",
+        "kind": "mat",
+        "lite": 512,
+        "pkg": "xd2-f789",
+        "puddle": true,
+        "renderClass": "ground",
+        "srcH": 2048,
+        "srcW": 2048,
+        "tileM": 2,
+        "tiling": true,
+        "tint": false,
+        "tok": "ground.paver_concrete",
+        "uid": "xd2-f789/gfx_xd2_civ_brick_red_paver_yard",
+        "variant": null
+      },
+      "provenance": {
+        "date": "2026-11-08",
+        "ledgerTag": "bulk:gfx_xd2_civ_brick_red_paver_yard",
+        "model": "gpt-image-2.5-sunburst",
+        "processing": "X0eS2F strict seam/colour/Sobel/grout/encode/RGBA gates; laptop storage and real-GPU integration pending",
+        "promptRef": "xd2-f789/gfx_xd2_civ_brick_red_paver_yard",
+        "sourceKind": "ai",
+        "uid": "xd2-f789/gfx_xd2_civ_brick_red_paver_yard",
+        "visualTextCheck": {
+          "at": "2026-11-08",
+          "by": "Owner-approved X0eSF sources; Codex text review (seam gates separate)",
+          "result": "pass"
+        }
+      }
+    },
+    {
+      "material": {
+        "alphaMeaning": "none",
+        "class": "wall.concrete",
+        "detail": true,
+        "family": "civic",
+        "hero": false,
+        "id": "gfx_xd2_civ_cement_tile_pattern",
+        "kind": "mat",
+        "lite": 512,
+        "pkg": "xd2-f789",
+        "puddle": true,
+        "renderClass": "wall",
+        "srcH": 2048,
+        "srcW": 2048,
+        "tileM": 1.2,
+        "tiling": true,
+        "tint": false,
+        "tok": "wall.concrete_bare",
+        "uid": "xd2-f789/gfx_xd2_civ_cement_tile_pattern",
+        "variant": null
+      },
+      "provenance": {
+        "date": "2026-11-08",
+        "ledgerTag": "bulk:gfx_xd2_civ_cement_tile_pattern",
+        "model": "gpt-image-2.5-sunburst",
+        "processing": "X0eS2F strict seam/colour/Sobel/grout/encode/RGBA gates; laptop storage and real-GPU integration pending",
+        "promptRef": "xd2-f789/gfx_xd2_civ_cement_tile_pattern",
+        "sourceKind": "ai",
+        "uid": "xd2-f789/gfx_xd2_civ_cement_tile_pattern",
+        "visualTextCheck": {
+          "at": "2026-11-08",
+          "by": "Owner-approved X0eSF sources; Codex text review (seam gates separate)",
+          "result": "pass"
+        }
+      }
+    }
+  ],
+  "schema": "hp.gfx.material-repairs/1",
+  "textureAliases": {
+    "civ.floor.cementtile": "xd2-f789/gfx_xd2_civ_cement_tile_pattern",
+    "civ.paver.brick": "xd2-f789/gfx_xd2_civ_brick_red_paver_yard"
+  }
+}

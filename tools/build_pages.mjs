@@ -36,11 +36,12 @@ import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { collectGlbUrls, releaseGlbUrls, releaseBanReasons, releaseBanReason, releaseBanErrors, parseAssetsSha, parseIpRemoved, parseOversize, parseGlbPartBytes, splitPlan, GLB_PARTS_FILE, liteOf } from './asset_urls.mjs';
-import { isAllowedSignText } from './pano_loop/sign_generic.mjs';
+import { GENERIC_SIGN_WORDS, isAllowedSignText } from './pano_loop/sign_generic.mjs';
 import { assertProductionState } from './audio_production_gate.mjs';
 import { checkReleaseAssetRefs } from './release_asset_refs.mjs';
 import { brandHead } from './ui3_brand_head.mjs';
 import { scanBrandText, validateAllowlist } from './ci_brand_grep.mjs';
+import { classifySourceText, normalizePlace, publicPlacesFromSources } from './source_text_context.mjs';
 
 export const DEFAULT_OUT = 'C:/Users/Admin/hp-world-work/pages/dist';
 export function siteNetworkSource(file, src, site) {
@@ -263,19 +264,40 @@ export function signCallLiterals(src, shipped = null) {
   }
   return out;
 }
-const globalSignOk = (t, rules) => isAllowedSignText(t) || rules.signTextAllowed?.has(t);
+const sourceSignOk = (t, rules) => rules.publicPlaces === undefined ? isAllowedSignText(t) : GENERIC_SIGN_WORDS.has(t) || rules.publicPlaces.has(normalizePlace(t));
+const globalSignOk = (t, rules) => sourceSignOk(t, rules) || rules.signTextAllowed?.has(t);
 const signOk = (p, t, rules) => globalSignOk(t, rules) || rules.signTextScoped?.get(p)?.has(t);
 const signCallOk = (p, t, rules) => signOk(p, t, rules) || globalSignOk(t.toLocaleUpperCase('vi'), rules);
 // Chuỗi giống chữ biển chưa duyệt của MỘT tệp → { known: [chuỗi có trong baseline], fresh: [chuỗi mới] } (không trùng)
-export function signFindings(p, src, rules, shipped = null) {
+export function signFindings(p, src, rules, shipped = null, context = null) {
   const base = (rules.signBaseline || new Map()).get(p) || new Set();
   const known = new Set(), fresh = new Set();
+  context ||= classifySourceText({path: p, source: src, publicPlaces: rules.publicPlaces});
+  // Raw helpers remain lexical APIs. Relief belongs only to a particular span;
+  // another occurrence of the same text (or a flow into a sign) is still checked.
+  const norm = t => normSign(t);
   for (const t of signLikeLiterals(src, shipped)) {
+    const occurrences = context.records.filter(r => norm(r.text) === t);
+    if (occurrences.length && occurrences.every(r => r.nonSign)) continue;
     if (signOk(p, t, rules)) continue;
     (base.has(signHash(t)) ? known : fresh).add(t);
   }
+  if (/\.html?$/i.test(p)) for (const record of context.records) {
+    const t = norm(record.text);
+    if (record.nonSign || (t.match(/\p{L}/gu) || []).length < 3 || /\p{Ll}/u.test(t) || !/[^\x00-\x7f]|\s/.test(t) || signOk(p, t, rules)) continue;
+    (base.has(signHash(t)) ? known : fresh).add(t);
+  }
+  // Keep the old direct-call coverage, including unsupported source forms.
   for (const t of signCallLiterals(src, shipped)) {
     if (known.has(t) || signCallOk(p, t, rules)) continue;
+    (base.has(signHash(t)) ? known : fresh).add(t);
+  }
+  for (const record of context.signs) {
+    // Original-source flow is authoritative: minification may fold constants.
+    // Unknown/escaped inputs cannot be approved by a textual allow entry.
+    if (record.unknown) continue; // checkContent reports unresolved sinks with locations.
+    const t = norm(record.text);
+    if (signCallOk(p, t, rules)) continue;
     (base.has(signHash(t)) ? known : fresh).add(t);
   }
   return { known: [...known], fresh: [...fresh] };
@@ -316,13 +338,18 @@ export function checkContent(p, src, rules, orig = null) {
     try { arr = m && JSON.parse(m[1].replace(/([[,:-])\.(\d)/g, '$10.$2')); } catch (e) { arr = null; }
     if (!Array.isArray(arr)) errors.push(`${p}: không đọc được SHOP_SIGNS (đổi dạng? cập nhật build_pages checkContent)`);
     else {
-      const bad = [...new Set(arr.map((e) => e[3]).filter((t) => !isAllowedSignText(t)))];
+      const bad = [...new Set(arr.map((e) => e[3]).filter((t) => !sourceSignOk(t, rules)))];
       if (bad.length) errors.push(`${p}: ${bad.length} chữ biển hiệu KHÔNG phải từ chung (tên kinh doanh thật?): ${bad.slice(0, 5).join(' | ')} — chạy lại node tools/pano_loop/gen_shopsigns.mjs`);
     }
   }
   let signKnown = 0;
   if (/\.(js|html)$/.test(p)) {
-    const sf = orig != null ? signFindings(p, orig, rules, src) : signFindings(p, src, rules);
+    const source = orig ?? src;
+    const context = classifySourceText({path: p, source, publicPlaces: rules.publicPlaces});
+    const sf = signFindings(p, source, rules, orig != null ? src : null, context);
+    for (const finding of [...context.errors, ...context.signs.filter(s => s.unknown)]) {
+      errors.push(`${p}:${finding.line}:${finding.column}: source-context: ${finding.reason}`);
+    }
     signKnown = sf.known.length;
     if (sf.fresh.length) errors.push(`${p}: ${sf.fresh.length} chữ MỚI giống chữ biển hiệu nhưng KHÔNG phải từ chung: ${sf.fresh.slice(0, 6).map((t) => `'${t}'`).join(' | ')} — biển hiệu chỉ dùng TỪ CHUNG theo loại (tools/pano_loop/sign_generic.mjs), không tên cửa hàng/người thật. Nếu là từ chung/khẩu hiệu/địa danh công cộng: thêm vào tools/pages_manifest.json "signTextAllowed".`);
   }
@@ -670,6 +697,16 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
   if (signBaseline === null) signBaseline = byPath.has(SIGN_BASELINE_PATH) ? JSON.parse(show(SIGN_BASELINE_PATH)) : { files: {} };
   rules.signBaseline = parseSignBaseline(signBaseline);
   const errors = [];
+  try {
+    const input = {};
+    for (const [key, file] of [['landmarkSigns', 'tools/pano_loop/sign_generic.mjs'], ['landmarks', 'js/landmarks.js'], ['soIndex', 'content/v2/so_index.json']]) {
+      if (byPath.has(file)) input[key] = show(file);
+    }
+    rules.publicPlaces = publicPlacesFromSources(input);
+  } catch (error) {
+    rules.publicPlaces = new Set();
+    errors.push('source-context: ' + error.message);
+  }
   // Brand policy and source come from the selected commit, never the working
   // tree. Minimal repositories with no policy get zero exceptions.
   let brandAllow = [];
@@ -853,7 +890,7 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
     if (e.kind === 'code' && /^js\/.+\.js$/.test(e.path)) {
       brandFiles.add(e.path);
       try {
-        const scan = scanBrandText(e.path, src, brandAllow);
+        const scan = scanBrandText(e.path, src, brandAllow, {publicPlaces: rules.publicPlaces});
         for (const hit of scan.hits) for (const token of hit.matches) errors.push(`brand: ${hit.file}:${hit.line}: ${token}`);
         for (const entry of scan.seen) brandSeen.add(entry);
       } catch (err) { errors.push('brand: ' + err.message); }

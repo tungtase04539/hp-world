@@ -20,14 +20,14 @@ test('XB3 committed catalogue: source coverage, provenance and class resolution'
  function scan(o){if(!o||typeof o!=='object')return; for(const [k,v]of Object.entries(o)){assert.ok(!['desc','meaning','label','note'].includes(k),k);scan(v);}}
  scan(c);scan(p);assert.deepEqual(brandHits(raw),[]);assert.deepEqual(brandHits(pRaw),[]);
  assert.ok(c.sources.every(s=>/^[a-f0-9]{64}$/.test(s.sha256)));
- const failedIds=['gfx_xd2_civ_acp_panel_silver','gfx_xd2_civ_brick_red_paver_yard','gfx_xd2_civ_cement_tile_pattern','gfx_xd2_civ_washed_stone_beige','gfx_xd2_mkt_concrete_floor_stained'];
+ const failedIds=['gfx_xd2_civ_acp_panel_silver','gfx_xd2_civ_washed_stone_beige','gfx_xd2_mkt_concrete_floor_stained'];
  const expected=failedIds.map(id=>({pkg:'xd2-f789',file:'img/'+id+'.png',reason:'VISUAL_CHECK_FAIL',refused:true}));
  const byFile=(a,b)=>a.file.localeCompare(b.file);
  assert.deepEqual(c.exclusions.filter(r=>r.pkg==='xd2-f789'&&r.refused).sort(byFile),expected.sort(byFile));
  assert.ok(!c.exclusions.some(r=>r.reason==='NO_VISUAL_CHECK'));
  assert.ok(!c.exclusions.some(r=>r.reason==='DEFERRED_RESIDENCY_BUDGET'));
  const f789=[...c.materials,...c.decals].filter(r=>r.pkg==='xd2-f789');
- assert.equal(f789.length,83);
+ assert.equal(f789.length,85);
  for(const r of f789)assert.ok(checks.has(r.uid),r.uid);
 });
 test('XB3 builder is byte deterministic and refuses unchecked visuals',async()=>{

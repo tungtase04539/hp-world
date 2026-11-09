@@ -147,3 +147,36 @@ Kiểm nghiệm thu sau commit: `node /work/attach/primer/accept_check.mjs --tag
 Chỉ đổi input/stalls, test và fixture thuộc XB5b3, API/report và append mục KNOWLEDGE này. Không thay renderer/registry/flags/assets/NPC, không cài dependency, không tạo agent, không push. Diag/render/GPU: N/A cho producer inactive; không suy kết luận hiệu năng từ CPU trong hộp.
 
 STATUS: GO: hoàn tất tea-tree trong phạm vi follow-up; 24/24 contract, byte-identity và worker 1/2/4 đạt; chỉ còn lỗi test/brand kế thừa đã đối chiếu.
+
+
+## Follow-up XB5b3BFUFU
+
+Ngày 2026-11-08. Base snapshot `b073097451856d5ae33d4c656eb7aa9daa8e1c69`. Đọc primer trước repo; xác nhận ba tiền điều kiện bằng nội dung, không dùng git log/ancestry. Bản gốc có 24/24 contract đạt, 0 skip/todo (`base-contract.log`).
+
+Đã dùng phương án thu hẹp input được spec cho phép: helper private trong `js/gfx/street/input.js` phản chiếu ba phép lọc cao độ/sông/bán kính địa danh ở vòng OSM của world. Giữ 201/211 neo mặc định; loại 9 cây do `riverFactor > 0.01`, 1 cây `(-141.9, 326.8)` vì cách địa danh dưới 18 m. Mọi neo mặc định có `candidate:true`; nguồn explicit không bị lọc theo world, giữ cờ qua chuẩn hóa/gộp trùng độc lập thứ tự. API nêu rõ gate runtime `resolveCollisions(p, 0.5)` và ngưỡng dịch chuyển `< 0.3 m`, phụ thuộc trạng thái world nên không thể suy lại từ dữ liệu thuần.
+
+Không tách module ngoài allowlist hoặc import toàn bộ street/input vào world; world/terrain/mapdata không sửa. Không đổi renderer, thứ tự gọi collision/plant, collider hay dữ liệu sinh tự động. Hai test mới đối chiếu bằng vòng OSM thật đọc từ source với gate collision chấp nhận, kiểm cả ROADS_DT/SL/alias, cờ candidate, nguồn explicit/context, null/rỗng, round-trip/gộp trùng và không mutate caller. Hai test đều trượt trên base trước khi sửa input (`base-red.log`).
+
+**Xung đột ràng buộc chưa thể khép:** spec vừa yêu cầu lọc mặc định vừa yêu cầu 24 test cũ đạt không đổi. Test `XB5b3BFU real OSM tree positions become optional sorted frozen anchors without collision inference` tại bản gốc tính `expected` từ toàn bộ TREES (211 điểm), bắt ba adapter mặc định khớp đúng danh sách đó. Bộ lọc đúng phải chỉ còn 201 điểm. Thân 24 test và fixture/pin cũ được giữ nguyên, không sửa assertion hoặc thay nguồn fixture để che xung đột. Vì vậy đây là lỗi assertion mới so với base, không ghi thành lỗi kế thừa. Muốn cả suite đạt cần đổi duy nhất expectation của test này sang cùng bộ lọc; đó vượt ràng buộc “unchanged” hiện tại.
+
+Kiểm thử contract bắt buộc (`timeout 900s node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/gfx_xb5b3_contract.test.mjs`) hoàn tất sau 62 s, exit 1: **25 pass / 1 fail / 0 skip / 0 todo**. Trong đó 2/2 test mới đạt, 23/24 test cũ đạt; failure duy nhất là assertion tập raw nêu trên. Các pin field cũ và pass 1/2 vẫn đạt, full-plan tree qua worker 1/2/4 giữ SHA256 `5087d948809b49948ab6b1b5cfe159c5a303fab60529a5b9c7e0f3e20a890d59`. `base-red.log`: 0 pass / 2 fail / 0 skip / 0 todo, xác nhận hai test mới phát hiện đúng thiếu sót trên base. Chi tiết ở `candidate-contract.log`, `candidate-contract-result.json`.
+
+Selector bắt buộc (`timeout 1200s node /work/attach/primer/test_select.mjs --base "$(git rev-list --max-parents=0 HEAD)" --run`) hoàn tất, exit 1, chọn 54/1205 tệp, full=false:
+
+```text
+TEST_SELECT pass=448 fail=4 files=54 ms=433075 skip=17
+```
+
+Có 3 lỗi kế thừa và 1 lỗi assertion BFU mới. Ba failure kế thừa được chạy riêng cùng tên trên base sạch và candidate (`inherited-{base,candidate}.tap`, `inherited-comparison.json`), cùng exit 1 và cùng nội dung lỗi:
+
+1. `E10 every pinned Git, host or box input declares its environment contract`: cùng 12 input chưa khai báo môi trường.
+2. `XB2a static isolation: only admitted kit clients, pure workers, brands and allowlist`: cùng cạnh `js/gfx/street/input.js -> js/gfx/kits/plan.js` đã có sẵn.
+3. `immutable authored provenance, pass1/2 bytes, source words and no caller mutation`: pin wires kỳ vọng `95aa1c45…`, thực tế base/candidate `010f8a84…`; không sửa dây hoặc pin.
+
+Failure BFU raw-anchors là **mới so với base** và được ghi riêng, không gộp vào ba lỗi kế thừa. Không sửa test ngoài phạm vi. Các skip môi trường không được coi là PASS.
+
+`scope-check.json` xác nhận đúng 5 tệp thay đổi; KNOWLEDGE/report giữ nguyên toàn bộ prefix base; world/terrain/mapdata/stalls và cả ba fixture giữ nguyên SHA256. Thân 24 test gốc có cùng SHA256 `e0fa1af8959df1e814cceef6333399b323d7b4e663d10684bb92cdcaa9d9d834`. `baseline.json` và `candidate-anchors.json` lưu đủ tập điểm và lý do loại. Syntax checks và `git diff --check` đạt. Chỉ producer input inactive thay đổi; không chạy game/diag/tour hoặc suy kết luận GPU/hiệu năng trong hộp. Không cài dependency, tạo agent, push hoặc sửa đường dẫn cấm.
+
+Bằng chứng ở `/work/evidence/xb5b3bfufu/`. Kiểm nghiệm thu được chạy sau commit với `node /work/attach/primer/accept_check.mjs --tag XB5b3BFUFU --report docs/XB5b3_REPORT.md --spec /in/task.md --tests-timeout-sec 1200 --out /work/evidence/xb5b3bfufu/accept.json`; log/kết quả lưu `accept.log`/`accept.json`. Trạng thái PARTIAL phản ánh xung đột assertion; không tuyên bố các gate GO đã đạt.
+
+STATUS: PARTIAL — đã lọc đúng và đánh dấu candidate; assertion BFU cũ đòi tập raw xung đột yêu cầu lọc mặc định.

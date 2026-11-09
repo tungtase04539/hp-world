@@ -521,8 +521,10 @@ test('lưới nội dung: khoá / ảnh base64 / máy chủ ảnh Google / C:/Us
     'css/h.css': '-----BEGIN RSA PRIVATE KEY-----',
   };
   for (const [p, src] of Object.entries(bad)) assert.ok(checkContent(p, src, rules).errors.length, `phải cấm: ${p}`);
-  const ok = { 'js/a.js': "image.src = 'data:image/avif;base64," + 'A'.repeat(430) + "';", 'js/b.js': "const desk-top = 1; const task = 'sk-1';" };
+  const ok = { 'js/a.js': "image.src = 'data:image/avif;base64," + 'A'.repeat(430) + "';", 'js/b.js': "const deskTop = 1; const task = 'sk-1';" };
   for (const [p, src] of Object.entries(ok)) assert.deepEqual(checkContent(p, src, rules).errors, [], p);
+  // The short sk-1 token is safe; a malformed identifier must still fail closed.
+  assert.match(checkContent('js/b.js', "const desk-top = 1; const task = 'sk-1';", rules).errors.join('\n'), /JavaScript parse error/);
 });
 
 test('lưới nội dung: SAU khi gỡ chú thích "audit/" / Street View / Google bị cấm ở MỌI tệp; chỉ cụm ghi công đã duyệt qua', () => {

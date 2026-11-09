@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { openKitCache, kitCacheKey } from '../js/gfx/kits/cache.js';
+import { openKitCache, openWorkerKitCache, kitCacheKey } from '../js/gfx/kits/cache.js';
 
 function fakeIDB({ fail = false, quota = false } = {}) {
   const rows = new Map();
@@ -40,6 +40,7 @@ function fakeIDB({ fail = false, quota = false } = {}) {
     return tx;
   };
   return {
+    seed(key, row) { rows.set(key, row); },
     open() {
       if (fail) throw new Error('private mode');
       const r = {};
@@ -139,4 +140,71 @@ test('cache observations use the injected clock for open/get/put and preserve de
  const timeout=await openKitCache('sig',{open:()=>({})},{timeoutMs:10,now:()=>++clock,observe:row=>events.push(row)});
  assert.match(timeout.stats.error,/kit cache timeout/);
  assert.ok(events.some(e=>e.op==='open'&&e.phase==='error'&&e.error==='kit cache timeout'));
+});
+
+test('worker cache RPC preserves packets and persistent hits and reports quota failures', async t => {
+ const original=Object.getOwnPropertyDescriptor(globalThis,'indexedDB');
+ t.after(()=>{if(original)Object.defineProperty(globalThis,'indexedDB',original);else delete globalThis.indexedDB;});
+ globalThis.indexedDB=fakeIDB();
+ const {receiveKitCacheMessage}=await import('../js/gfx/kits/worker.js');
+ const send=async message=>{
+  const reply=await receiveKitCacheMessage(message);
+  if(!reply.ok)throw Error(reply.error);
+  return structuredClone(reply);
+ };
+ const events=[],packet={data:new Uint8Array([1,2,3,4])};
+ let cache=await openWorkerKitCache(send,'rpc-sig',{observe:row=>events.push(row)});
+ assert.equal(await cache.put('key',packet),true);
+ assert.deepEqual(await cache.get('key'),packet);
+ assert.equal(cache.stats.hits,1);assert.equal(cache.stats.errors,0);
+ assert.ok(events.some(e=>e.op==='put'&&e.phase==='end'&&e.thread==='worker'));
+ await cache.close();
+ cache=await openWorkerKitCache(send,'rpc-sig');
+ assert.deepEqual(await cache.get('key'),packet);assert.equal(cache.stats.hits,1);
+ await cache.close();
+ globalThis.indexedDB=fakeIDB({quota:true});
+ cache=await openWorkerKitCache(send,'rpc-sig');
+ assert.equal(await cache.put('key',packet),false);
+ assert.match(cache.stats.error,/QuotaExceededError/);assert.equal(cache.stats.errors,1);
+ await cache.close();
+});
+
+test('worker cache transport failure disables persistence and records a failed read as a miss', async()=>{
+ const cache=await openWorkerKitCache(async message=>{
+  if(message.op==='cache:open')return {cache:{stats:{hits:0,misses:0,bytes:0,errors:0},events:[]}};
+  throw Error('worker unavailable');
+ },'sig');
+ assert.equal(await cache.get('key'),null);
+ assert.equal(cache.stats.errors,1);assert.equal(cache.stats.misses,1);
+ assert.match(cache.stats.error,/worker unavailable/);
+ assert.equal(await cache.put('key',{data:new Uint8Array(4)}),false);
+ assert.equal(await cache.get('key'),null);assert.equal(cache.stats.misses,2);
+});
+
+test('corrupt cache metadata fails soft without escaping the IndexedDB callback', async () => {
+ for (const row of [null, {bytes:'broken',used:1,signature:'sig'}, {bytes:-4,used:1,signature:'sig'}]) {
+  const db=fakeIDB();db.seed('broken',row);
+  const cache=await openKitCache('sig',db,{timeoutMs:20});
+  assert.equal(await cache.get('broken'),null);
+  assert.ok(cache.stats.errors>0);
+  assert.ok(Number.isFinite(cache.stats.bytes));
+  cache.close();
+ }
+});
+
+test('overlapping worker cache writes preserve the byte cap across reopen', async t => {
+ const original=Object.getOwnPropertyDescriptor(globalThis,'indexedDB');
+ t.after(()=>{if(original)Object.defineProperty(globalThis,'indexedDB',original);else delete globalThis.indexedDB;});
+ globalThis.indexedDB=fakeIDB();
+ const {receiveKitCacheMessage}=await import('../js/gfx/kits/worker.js');
+ const send=async message=>{const reply=await receiveKitCacheMessage(message);if(!reply.ok)throw Error(reply.error);return reply;};
+ let cache=await openWorkerKitCache(send,'overlap',{profile:'T0'});
+ const packet={data:new Uint8Array(6*1048576)};
+ assert.deepEqual(await Promise.all([cache.put('first',packet),cache.put('second',packet)]),[true,true]);
+ await cache.close();
+ cache=await openWorkerKitCache(send,'overlap',{profile:'T0'});
+ assert.equal(cache.stats.bytes,6*1048576,'persisted rows must stay under the 8 MiB T0 cap');
+ assert.equal(await cache.get('first'),null);
+ assert.deepEqual(await cache.get('second'),packet);
+ await cache.close();
 });

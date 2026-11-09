@@ -135,8 +135,10 @@ if(!isMainThread){
   const landmark=run({use:'vacant',count:80,overlays:['LANDMARK'],callbacks:{nearPano:()=>true}});
   assert.ok(!rows(landmark.state).some(r=>r.renderRole==='blank-sign'));assert.ok(diagnostics(landmark.state).some(d=>d.reason==='landmark-view'));
  });
- test('XB5b2BFU missing source awning tables diagnose exactly the seeded highrise/kiosk/MARKET branches',t=>{
+ test('XB5b2BFUFU missing owner awning tables retain seeded diagnostic-only fallbacks',t=>{
+  const source=JSON.parse(fs.readFileSync(new URL('content/gfx/street_rules.json',root)));
   for(const [family,use,count] of [['highrise','residential',160],['kiosk_temp','residential',160],['market_hall','market',80]]){
+   assert.deepEqual(R.families[family],source.families[family]);
    assert.equal(Object.hasOwn(R.families[family],'awning_types'),false);
    const {state,proposals}=run({family,use,count,anchors:false}),expected=[],tarps=[],sides=new Map(state.input.sides.map(s=>[s.id,s]));
    for(const B of state.bays){
@@ -147,19 +149,30 @@ if(!isMainThread){
    assert.ok(expected.length>0);assert.deepEqual(diagnostics(state).filter(d=>d.reason==='awning-types-unavailable').map(d=>d.id).sort(compare),expected.sort(compare));
    const awnings=proposals.filter(r=>r.kind==='awning');assert.deepEqual(awnings.map(r=>r.bayId).sort(compare),tarps.sort(compare));
    assert.ok(awnings.every(r=>r.item==='awn_tarp_tied'));
+   const missing=new Set(expected);
+   assert.ok(!proposals.some(r=>missing.has(r.bayId)&&['awning','facade_support'].includes(r.kind)));
+   const missingGroups=new Set(expected.map(id=>id+'/awning'));
+   assert.ok(![...state.privateOccupancy.values()].some(r=>missingGroups.has(r.groupId)));
    if(family==='market_hall'){assert.equal(expected.length,21);assert.equal(tarps.length,27);}
    t.diagnostic(JSON.stringify({family,sourceTable:null,diagnosed:expected.length,tarps:tarps.length}));
   }
  });
- test('XB5b2BFU source reachability keeps vlxd unmapped and sap_cho intentionally unsigned',()=>{
+ test('XB5b2BFUFU unassigned vlxd uses the generic source fallback; sap_cho remains unsigned',()=>{
   const source=JSON.parse(fs.readFileSync(new URL('content/gfx/street_rules.json',root))),types=Object.keys(S.shop_types);
   assert.equal(types.length,52);assert.deepEqual(R.ground_uses,source.ground_uses);
   const assigned=new Set(Object.values(R.ground_uses).flatMap(u=>u.shop_types));
   assert.deepEqual(types.filter(id=>!assigned.has(id)),['vlxd']);assert.equal(assigned.size,51);
   assert.equal(R.ground_uses.market.sign,0);assert.equal(S.shop_types.sap_cho.words.length,0);
   assert.deepEqual([...new Set(Object.values(R.ground_uses).filter(u=>u.sign>0).flatMap(u=>u.shop_types))].length,50);
-  const supplied=run({use:'retail',count:80,mutate:({bay})=>{bay.shopType='vlxd';}});
-  assert.ok(supplied.state.decisionDiagnostics['incompatible-shop-type']>0);assert.ok(supplied.state.signs.every(s=>s.shopType!=='vlxd'));
+  const supplied=run({use:'retail',count:80,mutate:({bay})=>{bay.shopType='vlxd';}}),generic=run({use:'retail',count:80});
+  assert.equal(supplied.state.decisionDiagnostics['incompatible-shop-type'],80);
+  assert.ok(supplied.state.signs.length>0);
+  for(const C of Object.values(supplied.state.choices)){
+   assert.equal(C.groundUse,'retail');assert.ok(R.ground_uses.retail.shop_types.includes(C.shopType));
+  }
+  assert.deepEqual(supplied.state.choices,generic.state.choices);
+  assert.deepEqual(supplied.proposals,generic.proposals);
+  assert.ok(supplied.state.signs.every(s=>s.shopType!=='vlxd'));
  });
  test('source-conditioned automatic shop/frame reachability and sign/awning probabilities',t=>{
   const found=new Set(),frames=new Set();for(const [use,U] of Object.entries(R.ground_uses)){
