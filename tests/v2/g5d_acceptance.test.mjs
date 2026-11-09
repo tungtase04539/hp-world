@@ -9,6 +9,8 @@ import { scoreLog } from '../../js/shared/v2/jobs_api.js';
 import { telemetryMetrics, validateTransportEvents } from '../../js/shared/v2/jobs/transport/common.js';
 import { shiftModifiers } from '../../js/shared/v2/jobs/rank.js';
 import { PORT_DESIGN } from '../../js/shared/v2/jobs/port/design.js';
+import {resolveNx20Inputs} from '../helpers/nx20_inputs.mjs';
+import {envSkip} from '../helpers/env_gate.mjs';
 
 const tables = loadTables(undefined, ['jobs', 'jobs_transport', 'economy', 'needs']);
 const detail = tables.jobs_transport, clone = structuredClone;
@@ -317,12 +319,20 @@ test('G5d mountGiaoHang/mountXeTai regressions: injected monotonic observations,
   }
 });
 
-test('G5d source/table/layout contracts and G0 named modifier-port fixture; flag-off bytes equal archive root', async () => {
+test('G5d source/table/layout contracts and G0 named modifier-port fixture; optional historical archive root', async t => {
   const m = await modules();
   for (const name of ['makeGiaoHangPlugin', 'makeXeTaiPlugin', 'planRoute', 'mountGiaoHang', 'mountXeTai']) assert.equal(typeof m[name], 'function', name);
-  const base = '/work/base';
-  for (const file of ['index.html', 'js/main.js', 'js/vehicles.js', 'js/shared/constants.js', 'js/ride.js', 'js/input.js', 'js/v2/registry.js', 'js/phone/apps.js', 'js/shared/v2/jobs/transport/common.js', 'js/shared/v2/jobs/port/design.js', 'js/jobs4/port/props.js']) {
-    if (fs.existsSync(base + '/' + file)) assert.deepEqual(fs.readFileSync(new URL('../../' + file, import.meta.url)), fs.readFileSync(base + '/' + file), file);
+  const base = process.env.G5D_HISTORY_BASE;
+  if (base === undefined) {
+    t.diagnostic('G5D_HISTORY_BASE: dispatch-root parity unrequested; ' + (envSkip('G5D_HISTORY_BASE', {missing:['explicit dispatch-root archive'], owner:'G5d', hint:'set G5D_HISTORY_BASE to request historical equality'}) || 'ENV G5D_HISTORY_BASE: absent opt-in (owner G5d)'));
+  } else {
+    assert.ok(base.trim(), 'G5D_HISTORY_BASE: empty explicit path');
+    for (const file of ['index.html', 'js/main.js', 'js/vehicles.js', 'js/shared/constants.js', 'js/ride.js', 'js/input.js', 'js/v2/registry.js', 'js/phone/apps.js', 'js/shared/v2/jobs/transport/common.js', 'js/shared/v2/jobs/port/design.js', 'js/jobs4/port/props.js']) {
+      let original;
+      try { original = fs.readFileSync(base + '/' + file); }
+      catch (error) { throw Error('G5D_HISTORY_BASE/' + file + ': ' + error.message); }
+      assert.deepEqual(fs.readFileSync(new URL('../../' + file, import.meta.url)), original, file);
+    }
   }
   for (const file of ['route', 'giao_hang', 'xe_tai']) {
     const source = fs.readFileSync(new URL(`../../js/shared/v2/jobs/transport/${file}.js`, import.meta.url), 'utf8');
@@ -332,8 +342,9 @@ test('G5d source/table/layout contracts and G0 named modifier-port fixture; flag
   assert.deepEqual(modifierPort.read({ jobId: 'giao_hang', gameHour: 10, weather: 'rain' }), [.1, .15]);
   assert.deepEqual(modifierPort.read({ jobId: 'giao_hang', gameHour: 13, weather: 'rain' }), [.15]);
   assert.deepEqual(modifierPort.read({ jobId: 'xe_tai', gameHour: 12, weather: 'rain' }), [.1]);
-  const attach = '/work/attach/G5d-in';
-  if (fs.existsSync(attach)) for (const name of ['giao_hang', 'xe_tai']) {
+  const input = resolveNx20Inputs('g5d', {override:process.env.G5D_INPUT}); t.after(input.dispose);
+  const attach = input.dir;
+  for (const name of ['giao_hang', 'xe_tai']) {
     const svg = fs.readFileSync(`${attach}/d5/assets/layouts/${name}.svg`, 'utf8'), row = detail.transportDetails[name];
     assert.equal(createHash('sha256').update(svg).digest('hex'), row.layout.sha256);
     assert.deepEqual(svg.match(/viewBox="([^"]+)"/)[1].split(/\s+/).map(Number), row.layout.viewBox);

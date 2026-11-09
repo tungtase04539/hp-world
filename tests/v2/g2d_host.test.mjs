@@ -73,7 +73,7 @@ test('G2d validation fails closed, handles thenables and preserves earlier flags
 });
 
 test('G2d dummy evaluation exactly matches the fixture recorded before source edits', () => {
-  // /work/evidence/g2d/dummy_base_fixture.json, recorded on the snapshot base.
+  // dummy_base_fixture.json, recorded on the snapshot base.
   const expected = {valid: true, quality: 1.25, flags: [], verifiedMinutes: 4};
   const host = hostFor({});
   for (const ctx of [{}, {position: {x: 1, z: 2}}, {position: {x: 1, z: 2}, perform() {}, questSupported() { return true; }}]) assert.deepEqual(host.evaluate({...input, ctx}), expected);

@@ -1,4 +1,4 @@
-import test from 'node:test';
+import test, {after} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -8,16 +8,18 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { ROADS_DT } from '../../js/mapdata.js';
 import { loadTables } from './harness.mjs';
+import {resolveNx20Inputs} from '../helpers/nx20_inputs.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const input = process.env.HPW_G5A_ATTACH || '/work/attach/G5a-in';
-const skip = fs.existsSync(input) ? false : 'inputs absent (set HPW_G5A_ATTACH)';
+const source = resolveNx20Inputs('g5a', {override:process.env.HPW_G5A_ATTACH});
+after(source.dispose);
+const input = source.dir;
 const hash = b => crypto.createHash('sha256').update(b).digest('hex');
 const read = p => JSON.parse(fs.readFileSync(p, 'utf8'));
 const table = () => loadTables(undefined, ['jobs_transport']).jobs_transport;
 const jobs = ['xe_om', 'giao_hang', 'taxi', 'xe_tai'];
 function run(args) {
-  const r = spawnSync(process.execPath, ['tools/v2/gen_g5_data.mjs', '--input', input, ...args], { cwd: root, encoding: 'utf8' });
+  const r = spawnSync(process.execPath, ['tools/v2/gen_g5_data.mjs', '--input', input, ...args], { cwd: root, encoding: 'utf8', timeout:30000 });
   assert.equal(r.status, 0, r.stderr || r.stdout);
   return r;
 }
@@ -28,7 +30,7 @@ function segmentDistance(p, a, b) {
   return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dz);
 }
 
-test('G5a regression: generator --check verifies the actual generated owner G5 table without writing', { skip }, () => {
+test('G5a regression: generator --check verifies the actual generated owner G5 table without writing', () => {
   run(['--out-root', root, '--check']);
   const output = path.join(root, 'content/v2/jobs_transport.json');
   const before = fs.readFileSync(output), stat = fs.statSync(output);
@@ -41,14 +43,14 @@ test('G5a regression: generator --check verifies the actual generated owner G5 t
     run(['--out-root', dir]);
     assert.equal(hash(fs.readFileSync(path.join(dir, 'content/v2/jobs_transport.json'))), hash(before));
     fs.appendFileSync(path.join(dir, 'content/v2/jobs_transport.json'), ' ');
-    const bad = spawnSync(process.execPath, ['tools/v2/gen_g5_data.mjs', '--input', input, '--out-root', dir, '--check'], { cwd: root, encoding: 'utf8' });
+    const bad = spawnSync(process.execPath, ['tools/v2/gen_g5_data.mjs', '--input', input, '--out-root', dir, '--check'], { cwd: root, encoding: 'utf8', timeout:30000 });
     assert.equal(bad.status, 1);
     assert.match(bad.stderr, /stale/);
     assert.ok(fs.readFileSync(path.join(dir, 'content/v2/jobs_transport.json'), 'utf8').endsWith(' '));
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
-test('G5a table owns exactly four jobs, all 23 patched stops and 120 source door frames', { skip }, () => {
+test('G5a table owns exactly four jobs, all 23 patched stops and 120 source door frames', () => {
   const t = table();
   assert.equal(t.version, 1); assert.equal(t.owner, 'G5');
   assert.deepEqual(Object.keys(t.rowOwners).sort(), [...jobs].sort());
@@ -133,7 +135,7 @@ test('G5a directed road simplification preserves endpoints, every shared junctio
   assert.deepEqual(synthetic.segments[0].points[1], [1, .1]);
 });
 
-test('G5a provenance verifies every attachment hash, map blob, four layout parses, defaults and D5 extraction', { skip }, () => {
+test('G5a provenance verifies every attachment hash, map blob, four layout parses, defaults and D5 extraction', () => {
   const t = table(), d5 = read(`${input}/d5/data/minigames.json`);
   for (const [p, h] of Object.entries(t.provenance.inputs)) assert.equal(h, hash(fs.readFileSync(`${input}/${p}`)), p);
   const map = fs.readFileSync(path.join(root, 'js/mapdata.js'));

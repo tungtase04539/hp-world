@@ -92,7 +92,7 @@ test('G15d stop arrivals use patched 23-stop data and route03 Sân Lạch Tray; 
     rows[0].arrivalMs + plan.cycleS * 1000 - rows[2].arrivalMs].map(ms => Math.round(ms / (GAME_DAY_S * 1000) * 1440)).sort((a, b) => a - b);
   assert.deepEqual(sortedGaps, [30, 60, 60]);
   const wait = stopBoard(tables, stopId, epoch, 1).rows[0];
-  assert.equal(wait.waitMs, wait.arrivalMs - epoch); assert.match(wait.gameClock, /^\d\d:\d\d$/);
+  assert.equal(wait.waitMs, wait.arrivalMs - epoch); assert.match(wait.gameClock, /^[0-9]{2}:[0-9]{2}$/);
   assert.equal(stopBoard(tables, stopId, dwell, 1).rows[0].dwelling, true);
   assert.equal(stopBoard(tables, stopId, Math.ceil(arrival.departureMs), 1).rows[0].dwelling, false);
 });

@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import * as THREE from '../lib/three.module.js';
+import {envSkip} from './helpers/env_gate.mjs';
 const base = new URL('../js/horizon_city.js', import.meta.url);
 async function shaderHarness(base) {
   let source = await fs.readFile(base, 'utf8');
@@ -47,7 +48,7 @@ test('flag off: legacy building material vertex+fragment source SHA equals the p
 // js/horizon_city.js touches only look/dispose wiring). They were measured at
 // dispatch root 4fa5a1fc (which already contains XB8a), same stub and closure
 // capture as the building pins above.
-// Raw measurements: /work/evidence/xb8a/commands/shader-base-pins-verified.log.
+// Raw measurements: XB8a report, commands/shader-base-pins-verified.log.
 const legacyExtra = {
   terrain: {
     off: { v: '6c2450aa938bcefa9b83a0efe0ed9c33e8ac419f152d36c24e925f05f8137279', f: '2c724e829a8b2d10d98db673f3e3fa5c786b252283d979d100e44fc6fae920d4', key: 'horizon-terrain-v1' },
@@ -78,16 +79,16 @@ for (const kind of ['terrain', 'core']) {
 
 test('legacy shaders equal immutable pins and any supplied pre-XB8a archive', async t => {
   const { pathToFileURL } = await import('node:url');
-  const file = new URL('js/horizon_city.js', pathToFileURL((process.env.XB8A_PRE_BASE || '/work/base-pre').replace(/\/$/, '') + '/'));
-  // XB8aFUFU T5 requests archive parity only "If ... exists". Always check
-  // candidate pins; an explicitly configured archive must be readable.
-  let preAvailable = true;
-  try { await fs.access(file); } catch (error) {
-    if (error.code !== 'ENOENT' || process.env.XB8A_PRE_BASE) throw error;
-    preAvailable = false;
-    t.diagnostic('ENV XB8aFUFU T5: optional pre-XB8a archive absent at ' + file.pathname + '; archive parity unmeasured; candidate immutable pins checked.');
+  const requested = process.env.XB8A_PRE_BASE !== undefined;
+  let pre = null;
+  if (!requested) {
+    t.diagnostic('XB8A_PRE_BASE: historical parity unrequested; ' + (envSkip('XB8A_PRE_BASE', {missing:['explicit pre-XB8a source tree'], owner:'XB8a', hint:'set XB8A_PRE_BASE to request archive parity'}) || 'ENV XB8A_PRE_BASE: absent opt-in (owner XB8a)'));
+  } else {
+    assert.ok(process.env.XB8A_PRE_BASE.trim(), 'XB8A_PRE_BASE: empty explicit source path');
+    const file = new URL('js/horizon_city.js', pathToFileURL(process.env.XB8A_PRE_BASE.replace(/\/$/, '') + '/'));
+    try { pre = await shaderHarness(file); }
+    catch (error) { throw Error('XB8A_PRE_BASE/js/horizon_city.js: ' + error.message); }
   }
-  const pre = preAvailable ? await shaderHarness(file) : null;
   function measure(factory, kind) {
     const world = {}, captured = [], proto = THREE.Material.prototype;
     const previous = Object.getOwnPropertyDescriptor(proto, 'onBeforeCompile');

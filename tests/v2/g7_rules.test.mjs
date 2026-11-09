@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {HOME_GRID,FURNITURE,validLayout,HOME_LEVELS,validLayoutV2,legacyLayoutToV2,homeCostHolding,homeShortTarget,furnitureQtyLimit,applyHomeAction,initialHomeV2,homeMoveV2,validateHomeIntent} from '../../js/shared/home.js';
 import {loadTables,seededRandom} from './harness.mjs';
+import {resolveNx20Inputs} from '../helpers/nx20_inputs.mjs';
 const {houses,economy}=loadTables();
 // Tiny injected table exercises the rule boundary without a runtime content loader.
 const cells=Object.fromEntries(houses.rows.flatMap((r,i)=>(i===3?['test_lower','test_upper','test_roof']:['test_'+r.id]).map(id=>[id,{id,houseId:r.id,W:12,D:10,H:3,grid:i?{x:0,z:0,w:12,d:10}:null,reserved:[[0,0]],rects:[],walls:[['band','slot:wall','B',0,12,.1,3,{}]],ceiling:[['c1','slot:ceiling',3,3]],rooms:[{id:'main'}]}])));
@@ -65,7 +66,7 @@ test('G7 added rules are host-independent; homes do not enter G0 lot paths',()=>
 test('G7 generated D3 catalog: exact 166 IDs/parts, six legacy footprints, G0 home IDs, starter sets and reserved cells',async t=>{
  const {scanBrandText}=await import('../../tools/ci_brand_grep.mjs');
  const table=JSON.parse(fs.readFileSync(new URL('../../content/v2/furniture.json',import.meta.url),'utf8'));
- const sourceRoot=process.env.G7_D3_DATA??'/work/attach/G7-in/D3/data';
+ const input=resolveNx20Inputs('g7',{override:process.env.G7_D3_DATA});t.after(input.dispose);const sourceRoot=input.dir;
  assert.equal(table.rows.length,166);assert.equal(new Set(table.rows.map(r=>r.id)).size,166);
  assert.equal(table.owner,'G7');assert.equal(table.version,1);
  const text=JSON.stringify(table);assert.deepEqual(scanBrandText('content/v2/furniture.json',JSON.stringify(table,null,2)).hits,[]);assert.doesNotMatch(text,/\p{Extended_Pictographic}/u);
@@ -76,7 +77,6 @@ test('G7 generated D3 catalog: exact 166 IDs/parts, six legacy footprints, G0 ho
  const {homeStarterLayout}=await import('../../js/shared/home.js');
  for(const h of houses.rows){const starter=homeStarterLayout(table,h.id),owned={};for(const p of starter)owned[p.item]=(owned[p.item]??0)+1;assert.ok(validLayoutV2(houses,table,h.id,starter,owned),h.id);}
  for(const c of Object.values(table.cells))for(const [x,z] of c.reserved??[]){assert.equal(validLayoutV2(houses,table,c.houseId,[{item:'home_chair',cell:c.id,x,z,rotation:0}],{home_chair:1}),false,c.id);}
- if(!fs.existsSync(sourceRoot+'/furniture.json')){t.diagnostic('D3 exact-source comparison unavailable outside the supplied attachment');return;}
  const source=JSON.parse(fs.readFileSync(sourceRoot+'/furniture.json','utf8'));
  assert.deepEqual(table.rows.map(r=>r.id),source.items.map(r=>r.id));
  for(const i of source.items){const r=table.rows.find(r=>r.id===i.id);assert.deepEqual(r.parts,i.parts);assert.deepEqual(r.flags,i.flags);assert.deepEqual(r.tris,i.tris);assert.equal(r.price,i.price);}

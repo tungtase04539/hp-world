@@ -22,8 +22,8 @@
       "D5/assets/icons/heat-flame.svg": "baa8b479313f24cf7d671f3c72bbd45433d4a57ae1889c6b042a5160c0eda66b",
       "D5/assets/icons/drip-drop.svg": "77f8e22629bffe1fa4626d14b96d6b04ccb2e86dcd29bc856d2f33cab5132773"
     },
-    "roomSourceHash": "ec7afee010fd4a691f85c9f68f55fac3bb3ec4600b6c1c2c50f648557b1a5bb4",
-    "dishSpriteHash": "9eae7386ba0614dbdb0a058a83cecf451ff605cd5b67cd525f8419107b65ea59"
+    "roomSourceHash": "a483192c7302a96ed80f65858aca7c4a93f52731eb0209cf9a430f100945fdfc",
+    "dishSpriteHash": "14851c4b37fb5c4d052618d66ad70f4d67d54d44577caa5f962ecb10df42b8b8"
   },
   "tokens": {
     "fd.banh_da_do": "#9E4A2E",

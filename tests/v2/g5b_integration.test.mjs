@@ -1,9 +1,11 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { readFileSync, existsSync, writeFileSync, mkdtempSync, rmSync, mkdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { join } from 'node:path';
+import { join, dirname } from 'node:path';
+import {resolveNx20Inputs} from '../helpers/nx20_inputs.mjs';
+import {envSkip} from '../helpers/env_gate.mjs';
 import { tmpdir } from 'node:os';
 import * as THREE from 'three';
 import * as vehicles from '../../js/vehicles.js';
@@ -11,32 +13,44 @@ import * as constants from '../../js/shared/constants.js';
 import { kitMaterial } from '../../js/models_kit.js';
 
 const repoRoot=fileURLToPath(new URL('../../',import.meta.url));
-const git=(...args)=>spawnSync('git',['-C',repoRoot,...args],{encoding:'utf8'});
+const git=(...args)=>spawnSync('git',['-C',repoRoot,...args],{encoding:'utf8',timeout:30000,maxBuffer:8*1024*1024});
 let baseline,baselineTemp;
 after(()=>{if(baselineTemp)rmSync(baselineTemp,{recursive:true,force:true});});
-function baselineTree(){
+function baselineTree(t){
   if(baseline)return baseline;
-  const unavailable=reason=>baseline={reason:'G5b baseline unavailable: '+reason};
-  if(process.env.G5B_BASE){
+  const supplied=process.env.G5B_BASE!==undefined,refSupplied=process.env.G5B_BASE_REF!==undefined;
+  if(!supplied&&!refSupplied){
+    t.diagnostic('G5B_BASE/G5B_BASE_REF: history unrequested; '+(envSkip('G5B_BASE/G5B_BASE_REF',{missing:['explicit pre-G5b source'],owner:'G5b',hint:'supply G5B_BASE or G5B_BASE_REF for two-source parity and the implementation-line bound'})||'ENV G5B_BASE/G5B_BASE_REF: absent opt-in (owner G5b)'));
+    return null;
+  }
+  const fail=message=>{throw Error('G5B_BASE/G5B_BASE_REF: '+message);};
+  if(supplied&&refSupplied)fail('supply exactly one historical input');
+  if(supplied){
     const dir=process.env.G5B_BASE;
-    return existsSync(join(dir,'js/vehicles.js'))?baseline={dir,ref:'G5B_BASE'}:unavailable('G5B_BASE has no js/vehicles.js: '+dir);
+    if(!dir.trim()||!existsSync(join(dir,'js/vehicles.js')))fail('G5B_BASE/js/vehicles.js is missing: '+dir);
+    return baseline={dir,ref:'G5B_BASE'};
   }
-  // Git resolves a worktree's .git file itself. Never assume a box-only archive path.
-  let target=process.env.G5B_BASE_REF;
-  if(!target){
-    const added=git('log','--first-parent','--diff-filter=A','-1','--format=%H','--','js/v2/vehicle_kit.js');
-    if(added.status!==0||!added.stdout.trim())return unavailable('cannot locate the G5b introduction in this repository history');
-    target=added.stdout.trim()+'^';
-  }
-  const common=git('merge-base','HEAD',target);
-  if(common.status!==0||!common.stdout.trim())return unavailable('no ancestor for '+target+' (root-only or shallow checkout); supply G5B_BASE_REF or G5B_BASE for an actual baseline');
-  const ref=common.stdout.trim();
-  if(git('cat-file','-e',ref+':js/vehicles.js').status!==0)return unavailable(ref+' has no legacy vehicle tree');
-  const archive=spawnSync('git',['-C',repoRoot,'archive','--format=tar',ref,'js','lib','content','tests/net'],{maxBuffer:128*1024*1024});
-  if(archive.status!==0)return unavailable('git archive '+ref+': '+String(archive.stderr||archive.error));
+  const target=process.env.G5B_BASE_REF;
+  if(!target.trim())fail('G5B_BASE_REF is empty');
+  const resolved=git('rev-parse','--verify',target+'^{commit}');
+  if(resolved.status!==0)fail('G5B_BASE_REF cannot resolve '+target+': '+resolved.stderr);
+  const ref=resolved.stdout.trim();
+  const listing=git('ls-tree','-r','-z',ref,'--','js','lib','content','tests/net');
+  if(listing.status!==0)fail('G5B_BASE_REF tree unavailable: '+listing.stderr);
+  const entries=listing.stdout.split('\0').filter(Boolean).map(row=>{
+    const match=/^(100644|100755) blob ([0-9a-f]+)\t(.+)$/.exec(row);
+    if(!match)fail('non-regular historical member: '+row);
+    const name=match[3];
+    if(name.startsWith('/')||name.includes('\\')||name.split('/').some(p=>p==='..'||p==='.'))fail('unsafe historical member: '+name);
+    return {name,oid:match[2]};
+  });
+  if(!entries.some(e=>e.name==='js/vehicles.js'))fail('G5B_BASE_REF/js/vehicles.js is missing');
   baselineTemp=mkdtempSync(join(tmpdir(),'g5b-baseline-'));
-  const extract=spawnSync('tar',['-xf','-','-C',baselineTemp],{cwd:repoRoot,input:archive.stdout});
-  if(extract.status!==0)return unavailable('cannot extract the Git baseline archive: '+String(extract.stderr||extract.error));
+  for(const {name,oid} of entries){
+    const blob=spawnSync('git',['-C',repoRoot,'cat-file','blob',oid],{maxBuffer:16*1024*1024,timeout:30000});
+    if(blob.status!==0)fail(name+': unreadable Git blob');
+    const file=join(baselineTemp,name);mkdirSync(dirname(file),{recursive:true});writeFileSync(file,blob.stdout);
+  }
   return baseline={dir:baselineTemp,ref};
 }
 
@@ -145,12 +159,16 @@ async function snapshot(){
   return {constants:{SPEED:Object.fromEntries(Object.entries(C.SPEED).filter(([k])=>!['ba_gac','small_truck','container_tractor'].includes(k))),ACCEL:Object.fromEntries(Object.entries(C.ACCEL).filter(([k])=>!['ba_gac','small_truck','container_tractor'].includes(k))),MODE_VMAX:C.MODE_VMAX,SEATS:C.SEATS,VMODE_KIND:C.VMODE_KIND},frames,events,legacyHooks:a.vehicles.map(v=>[typeof v.v2onBump,typeof v.v2after])};
 }
 
-test('G5b flag off: actual BASE/current constants, geometry attributes, templates, callbacks, transforms and rides deep-equal',t=>{
-  const base=baselineTree();if(base.reason){t.skip(base.reason);return;}t.diagnostic('baseline '+base.ref);
-  const run=cwd=>{const r=spawnSync(process.execPath,['--import','./tests/net/register.mjs','--input-type=module'],{cwd,input:`const snapshot=${snapshot.toString()}; console.log(JSON.stringify(await snapshot()));`,encoding:'utf8',maxBuffer:32*1024*1024});assert.equal(r.status,0,r.stderr);return JSON.parse(r.stdout.trim().split('\n').at(-1));};
-  const old=run(base.dir),candidate=run(repoRoot);assert.deepEqual(candidate,old);
+test('G5b flag off: actual current constants, geometry attributes, templates, callbacks, transforms and rides deep-equal legacy fixture',t=>{
+  const input=resolveNx20Inputs('g5b');t.after(input.dispose);
+  const expected=JSON.parse(readFileSync(join(input.dir,'legacy-snapshot.json'),'utf8'));
+  const run=cwd=>{const r=spawnSync(process.execPath,['--import','./tests/net/register.mjs','--input-type=module'],{cwd,input:`const snapshot=${snapshot.toString()}; console.log(JSON.stringify(await snapshot()));`,encoding:'utf8',maxBuffer:32*1024*1024,timeout:30000});assert.equal(r.status,0,'G5B snapshot '+cwd+': '+r.stderr);return JSON.parse(r.stdout.trim().split('\n').at(-1));};
+  const candidate=run(repoRoot);assert.deepEqual(candidate,expected);
+  assert.equal(expected.frames.length,5);assert.equal(expected.events.length,35);
   assert.deepEqual(candidate.legacyHooks,Array.from({length:5},()=>['undefined','undefined']));
-  if(process.env.G5B_EVIDENCE)writeFileSync(process.env.G5B_EVIDENCE+'/flag_off.json',JSON.stringify({pass:true,vehicles:5,snapshots:old.frames.length,rideEvents:old.events.length,normalization:'Object identity, uuid/id, CRLF to LF in function source only; same function against both trees',baseline:base.ref,oldConstants:old.constants},null,2)+'\n');
+  const base=baselineTree(t);
+  if(base){t.diagnostic('baseline '+base.ref);const old=run(base.dir);assert.deepEqual(old,expected);assert.deepEqual(candidate,old);}
+  if(process.env.G5B_EVIDENCE)writeFileSync(process.env.G5B_EVIDENCE+'/flag_off.json',JSON.stringify({pass:true,vehicles:5,snapshots:expected.frames.length,rideEvents:expected.events.length,normalization:'Object identity, uuid/id, CRLF to LF in function source only; same function against both trees',baseline:base?.ref||'checked pre-G5b contract fixture',oldConstants:expected.constants},null,2)+'\n');
 });
 
 test('G5b hooks: bounded shared diff and no default boot installer import; wire car bit changes in isolation',t=>{
@@ -158,7 +176,7 @@ test('G5b hooks: bounded shared diff and no default boot installer import; wire 
   const net=readFileSync(new URL('../../js/net/net.js',import.meta.url),'utf8');
   assert.match(net,/wireKindOf\(v.type\)\s*===\s*'car'\s*\|\|\s*v.type\s*===\s*'bike'/);
   assert.equal(constants.wireKindOf('ba_gac'),'motorbike');assert.equal(constants.wireKindOf('small_truck'),'car');assert.equal(constants.wireKindOf('container_tractor'),'car');assert.equal(constants.wireKindOf('bike'),'bike');
-  const base=baselineTree();if(base.reason){t.skip(base.reason);return;}t.diagnostic('baseline '+base.ref);
+  const base=baselineTree(t);if(!base)return;t.diagnostic('baseline '+base.ref);
   const r=git('diff','--no-index','--ignore-cr-at-eol','--numstat',join(base.dir,'js/vehicles.js'),join(repoRoot,'js/vehicles.js'));assert.ok(r.status===0||(r.status===1&&r.stdout.trim()),r.stderr||'missing Git diff statistics');
   const [add=0,del=0]=r.stdout.trim().split(/\s+/).map(Number);assert.ok(add+del<=14,`vehicles.js added+deleted implementation lines ${add}+${del}`);
 });
