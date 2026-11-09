@@ -1,0 +1,5 @@
+## NX21 (2026-11-09)
+
+- Isolation nghề cảng dùng `tests/helpers/nx21_port_isolation.mjs` version 1 từ cả G3a/G3c: đồ thị entry thật của I1, guard proof/parser sản xuất, unknown/missing fail closed, registry tắt với host hợp lệ và import producer thật trong tiến trình mới có spy. Import trong integration đã guard là hợp lệ; refactor props giữ hợp đồng không cần đổi hash.
+- Hồi quy luôn kiểm frozen PORT_DESIGN/API, packet thiết kế đã duyệt, slot G14, disabled/no-op/disposal và cap/hình học/bố trí tại port. Rectangle double kiểm thuật toán bố trí, không chứng minh CSS/render/GPU. Cache proof chỉ dùng khi mọi source đã đọc giữ nguyên; unknown/missing luôn parse lại.
+- Audit lịch sử opt-in riêng bằng `HP_G3A_BASE` hoặc `NX21_HISTORICAL_ROOT`; input xung đột/thiếu/hỏng phải throw ở cả hai strict mode. Vắng opt-in chỉ diagnostic, không dùng envSkip. Chín pin cũ chỉ xác minh boundary lịch sử; không tạo tag hoặc coi candidate là lịch sử. Directory history so sánh source boundary đã khai báo, không đòi inventory phụ; current isolation chạy không có Git. Báo cáo: docs/NX21_REPORT.md.
