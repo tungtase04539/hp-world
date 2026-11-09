@@ -46,7 +46,7 @@ export function startSo(ctx){
  const registry=options.registry??init(game),events=options.eventTarget??globalThis.window;
  const controller=new AbortController(),listeners=new Set(),pending=new Set(),shots=new Set();
  const now=options.now??Date.now;
- let interval,overlay,binding,storage,importing,selected=null,status='loading',lastError=null,state=null,content,backend,disposed=false;
+ let interval,overlay,binding,storage,importing,selected=null,status='loading',lastError=null,state=null,content,backend,disposed=false,foodLearning=null;
  const metrics={shots:0,saved:0,claims:0,visits:0};
  const current=()=>!disposed&&!controller.signal.aborted&&flag(game)&&identity(game,options)===owner&&!!game.net?.online===online;
  const emit=()=>{for(const fn of [...listeners])try{fn(service);}catch{}};
@@ -65,6 +65,14 @@ export function startSo(ctx){
   get state(){return current()?state:null;},get status(){return current()?status:'unavailable';},
   get error(){return current()?lastError:'unavailable';},get missionId(){return selected;},
   get api(){return backend;},get signal(){return controller.signal;},
+  get foodLearning(){return current()?foodLearning:null;},
+  // Trusted jobs host binds only after ready/import; Sổ boot never awaits jobs.
+  bindFoodLearning(learning){
+   if(!current()||online||!learning?.enabled)return ()=>{};
+   if(foodLearning&&foodLearning!==learning)foodLearning.dispose();
+   foodLearning=learning;emit();
+   return ()=>{if(foodLearning===learning){foodLearning=null;emit();}};
+  },
   subscribe(fn){listeners.add(fn);return ()=>listeners.delete(fn);},
   selectMission(id){if(!current()||!content?.catalog.byId[id]||content.catalog.byId[id].kind!=='mission')return false;selected=id;overlay?.update();emit();return true;},
   clearMission(){if(!current())return;selected=null;overlay?.update();emit();},
@@ -86,7 +94,7 @@ export function startSo(ctx){
    events?.removeEventListener?.('pagehide',teardown);
    events?.removeEventListener?.('hp-game-teardown',teardown);
    options.signal?.removeEventListener('abort',teardown);
-   overlay?.dispose();backend?.dispose?.();
+   foodLearning?.dispose();foodLearning=null;overlay?.dispose();backend?.dispose?.();
    if(binding?.service===service)binding.service=null;
    state=null;status='unavailable';lastError='unavailable';emit();listeners.clear();
   },

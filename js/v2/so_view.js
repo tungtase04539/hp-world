@@ -144,9 +144,102 @@ function dayLabel(ms,lang){return new Intl.DateTimeFormat(lang==='en'?'en-GB':'v
 export function mountJournal(host,ctx,params,service){
  const base=shell(host,service,ctx,tr(ctx.lang,'Sổ Hải Phòng','Hải Phòng Journal'));if(!base)return ()=>{};
  const {root,lang}=base;let disposed=false,page=params?.page??null,entryId=params?.entryId??null,zone='all',filter='all',pageClean=()=>{},detailGeneration=0;
+ let lessonRoot=null,lessonMount=null,lessonEntry=null,restoreJournal=null,foodActionPending=false;
  const metrics={fetches:0,active:0,max:0,retained:0,maxRetained:0};service.journalTiles=metrics;
  const spread=node(root,'div',null,'so16-spread'),index=node(spread,'aside',null,'so16-index'),book=node(spread,'section',null,'so16-book');
  const retry=action(root,tr(lang,'Thử lại','Retry'),()=>service.refresh(),'refresh');retry.hidden=true;
+ function releaseLesson(){
+  const mount=lessonMount,overlay=lessonRoot;lessonMount=lessonRoot=lessonEntry=null;
+  mount?.dispose();overlay?.remove();restoreJournal?.();restoreJournal=null;
+ }
+ const learningError=code=>tr(lang,{
+  npc_absent:'Hãy đến gần người bán trong giờ làm việc.',teacher_absent:'Hãy đến gần người hướng dẫn trong giờ làm việc.',
+  recipe_stage_required:'Tìm quán và nếm món trước khi học.',work_slot_conflict:'Hãy kết thúc việc hoặc hoạt động đang làm trước.',
+  lesson_busy:'Bạn đang học một món khác.',lesson_abandoned:'Lượt học trước đã dừng. Bạn có thể bắt đầu lại.',
+  submission_pending:'Bài đã gửi đang chờ xác nhận. Hãy thử hoàn tất lại.',
+ }[code]??'Chưa thực hiện được. Hãy thử lại; thao tác đã lưu sẽ được tiếp tục.',{
+  npc_absent:'Approach the seller during working hours.',teacher_absent:'Approach the teacher during working hours.',
+  recipe_stage_required:'Find and taste the food before learning.',work_slot_conflict:'Finish your current work or activity first.',
+  lesson_busy:'Another lesson is in progress.',lesson_abandoned:'The previous lesson ended. You can start again.',
+  submission_pending:'Your saved submission awaits confirmation. Retry finishing.',
+ }[code]??'Could not continue. Retry to resume your saved action.');
+ function learningDetail(sheet,row,cleanups){
+  const learning=service.foodLearning;if(!learning?.enabled)return;
+  const food=learning.catalog.foods.find(food=>food.soId===row.id);
+  if(!food)return;
+  const section=node(sheet,'section',null,'so16-food-learning');section.dataset.foodId=food.id;
+  const guide=node(section,'p',null,'so16-muted'),status=node(section,'p');status.setAttribute('role','status');
+  const controls=node(section,'div'),buttons=[];
+  const learned=node(section,'p',tr(lang,'Đã học món · có thể đưa vào thực đơn.','Food learned · available for your menu.'),'so16-reward');
+  learned.dataset.foodLearning='learned';
+  let closed=false;
+  const focus=()=>{if(!disposed&&service.current())Array.from(book.querySelectorAll('.so16-food-learning button'))
+   .find(button=>!button.hidden&&!button.disabled)?.focus?.();};
+  async function run(kind,button){
+   if(foodActionPending||button.disabled)return;
+   foodActionPending=true;update();status.textContent=tr(lang,'Đang lưu…','Saving…');
+   try{
+    const snapshot=learning.describe(food.id),id=snapshot.lesson?.lessonId;
+    const result=await (kind==='finish'?learning.finishLesson(id):learning[kind==='learn'?'startLesson':kind](food.id));
+    if(disposed||!service.current()||entryId!==row.id){
+     // A detached detail cannot retain the input slot after its start reply.
+     if(kind==='learn'&&result.ok)void learning.abortLesson(result.lessonId);
+     return;
+    }
+    if(!result.ok){if(!closed)status.textContent=learningError(result.code);return;}
+    if(kind==='learn'){
+     releaseLesson();
+     const overlay=node(document.body,'section');overlay.dataset.foodLearningLesson=result.lessonId;
+     overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label',tr(lang,'Học nấu món','Cooking lesson'));
+     Object.assign(overlay.style,{position:'fixed',inset:'0',zIndex:'120',pointerEvents:'auto'});
+     lessonRoot=overlay;lessonEntry=row.id;
+     // Keep Sổ mounted for post-commit refresh, while its opaque phone shell
+     // yields the visible work area and focus to the existing G4 presentation.
+     const journalHost=host.closest?.('#phone')??root,wasHidden=journalHost.hidden;
+     journalHost.hidden=true;restoreJournal=()=>{journalHost.hidden=wasHidden;};
+     const mounted=learning.mountLesson(overlay,result.lessonId,{onClose(){
+      if(lessonRoot===overlay){lessonMount=lessonRoot=lessonEntry=null;overlay.remove();}
+      restoreJournal?.();restoreJournal=null;
+      if(!disposed&&service.current()){render();queueMicrotask(focus);}
+     }});
+     if(!mounted.ok){overlay.remove();lessonRoot=lessonEntry=null;restoreJournal?.();restoreJournal=null;status.textContent=learningError(mounted.code);}
+     else lessonMount=mounted;
+    }else queueMicrotask(focus);
+   }catch{if(!closed)status.textContent=learningError('unavailable');}
+   finally{foodActionPending=false;if(!closed)update();else learning.sample();}
+  }
+  for(const [id,label,glyph]of [['find',tr(lang,'Tìm món','Find food'),'search'],['taste',tr(lang,'Nếm món','Taste food'),'bowl'],['learn',tr(lang,'Học nấu với người hướng dẫn','Learn with the teacher'),'guide'],['finish',tr(lang,'Thử hoàn tất bài đã gửi','Retry saved submission'),'refresh']]){
+   const button=action(controls,label,()=>run(id,button),glyph,id==='learn');button.dataset.foodLearning=id;
+   button.style.minHeight='44px';button.style.minWidth='44px';buttons.push(button);
+  }
+  const directions=action(section,tr(lang,'Chỉ đường tới người bán','Directions to seller'),async()=>{
+   const view=learning.describe(food.id),target=view.stamps?.[1]?view.teacher:view.seller;
+   if(!target||![target.x,target.z].every(Number.isFinite))return;
+   const {setDestination}=await import('../map2/index.js');if(disposed||!service.current())return;
+   setDestination({id:'npc.'+target.id,x:target.x,z:target.z,label:text(target.name,lang),kind:'npc'});ctx.openApp?.('maps');
+  },'navigate');directions.style.minHeight='44px';
+  function update(){
+   if(closed||disposed)return;
+   const view=learning.describe(food.id),stamps=view.stamps??[],pending=view.lesson?.status==='submitting';
+   learned.hidden=!view.learned;
+   for(const button of buttons){
+    const id=button.dataset.foodLearning;
+    button.hidden=id==='finish'?!pending:view.learned||(id==='find'?!!stamps[0]:id==='taste'?!!stamps[1]:false);
+    button.style.display=button.hidden?'none':'';
+    button.disabled=foodActionPending||!view.ok||(id==='find'?!view.nearSeller:id==='taste'?!stamps[0]||!view.nearSeller:
+     id==='learn'?!stamps[1]||!view.nearTeacher||pending:id==='finish'?!pending:false);
+   }
+   const actor=stamps[1]?view.teacher:view.seller;
+   if(actor){
+    const hours=actor.hours.map(([from,to])=>from+'–'+to).join(', ');
+    guide.textContent=(stamps[1]?tr(lang,'Người hướng dẫn: ','Teacher: '):tr(lang,'Người bán: ','Seller: '))+text(actor.name,lang)+
+     tr(lang,' · giờ làm ',' · working hours ')+hours+(actor.atWork?'':tr(lang,' · hiện chưa ở quầy',' · currently away from the stall'));
+    directions.textContent=stamps[1]?tr(lang,'Chỉ đường tới người hướng dẫn','Directions to teacher'):tr(lang,'Chỉ đường tới người bán','Directions to seller');
+   }else guide.textContent=tr(lang,'Đang chuẩn bị học món…','Preparing food learning…');
+   if(!foodActionPending&&view.error&&!status.textContent)status.textContent=learningError(view.error);
+  }
+  const unsubscribe=learning.subscribe(update);cleanups.push(()=>{closed=true;unsubscribe();});update();
+ }
  function renderIndex(){
   index.replaceChildren();const state=service.state,catalog=service.content?.catalog;if(!catalog)return;
   const overall=state?.progress?.overall??{confirmed:0,total:281,pct:0},pending=Object.values(state?.entries??{}).filter(e=>e.state==='seen_unconfirmed').length;
@@ -219,6 +312,7 @@ export function mountJournal(host,ctx,params,service){
   if(presentation.hint)node(sheet,'p',presentation.hint);
   if(row.art.dims&&presentation.showArt)node(sheet,'p',tr(lang,'Thước ','Scale ')+number(row.art.scaleBarM,lang)+' m · '+tr(lang,'Rộng ','Width ')+number(row.art.dims.w,lang)+' m · '+tr(lang,'Cao ','Height ')+number(row.art.dims.h,lang)+' m'+(row.art.dims.src.startsWith('est')?tr(lang,' · ước tính',' · estimated'):''),'so16-scale');
   if(row.page==='am_thuc')for(const [i,name]of (lang==='en'?['Find a stall','Taste','Learn to cook']:['Tìm quán','Nếm','Học nấu']).entries())node(sheet,'p',(presentation.stamps[i]?tr(lang,'Đạt · ','Done · '):tr(lang,'Chưa · ','Pending · '))+name,'so16-stamp-word');
+  if(row.page==='am_thuc')learningDetail(sheet,row,cleanups);
   if(presentation.record)node(sheet,'p',presentation.record,'so16-record');
   const prose=node(sheet,'div',null,'so16-prose');
   const gen=++detailGeneration;
@@ -255,6 +349,7 @@ export function mountJournal(host,ctx,params,service){
  }
  function render(){
   if(disposed)return;
+  if(lessonRoot&&(!service.current()||entryId!==lessonEntry))releaseLesson();
   base.status();retry.hidden=service.status!=='unavailable'&&service.importResult?.ok!==false;
   if(!service.current()){pageClean();index.replaceChildren();book.replaceChildren();return;}
   const catalog=service.content?.catalog;pageClean();pageClean=()=>{};book.replaceChildren();renderIndex();
@@ -263,7 +358,7 @@ export function mountJournal(host,ctx,params,service){
   if(entryId)renderDetail(catalog,service.state);else renderGrid(catalog,service.state);
  }
  const unsubscribe=service.subscribe(render);render();service.ready.then(()=>{if(!disposed)render();});
- return ()=>{if(disposed)return;disposed=true;detailGeneration++;unsubscribe();pageClean();base.dispose();root.remove();};
+ return ()=>{if(disposed)return;disposed=true;releaseLesson();detailGeneration++;unsubscribe();pageClean();base.dispose();root.remove();};
 }
 
 const weatherNames={clear:['Trời quang','Clear'],cloudy:['Nhiều mây','Cloudy'],overcast:['Âm u','Overcast'],drizzle:['Mưa phùn','Drizzle'],showers:['Mưa rào','Showers'],thunderstorm:['Dông','Storm'],fog:['Sương','Fog'],cold:['Gió mùa lạnh','Cold'],humid:['Nóng oi','Humid']};

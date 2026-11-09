@@ -24,6 +24,7 @@ import {createTraDaPresentation} from '../../jobs4/food/tra_da.js';
 import {mountTransportJob} from '../../jobs4/transport/index.js';
 import {mountServiceJob} from '../../jobs4/service/index.js';
 import {createV2Kit} from '../../ui/v2kit.js';
+import {createFoodLearning} from './food_learning.js';
 
 const sessions=new WeakMap();
 const fail=(code,status=409)=>{throw Object.assign(Error(code),{status});};
@@ -47,7 +48,10 @@ export async function prepareI1JobTables(tables,content,soContent){
     .filter(row=>cardIds.has(row.id)||row.page==='am_thuc')
     .map(async row=>[row.id,await soContent.authored(row)])));
   const prose=Object.freeze({get:id=>authored.get(id)??null});
-  return Object.freeze({tables:all,tuning,catalog,prose});
+  // Boot already validated this cache before Sổ/jobs start. Do not reach for
+  // game.i1Client here: boot publishes it only after both services are ready.
+  const npc=typeof content.preflight==='function'?(await content.preflight()).npc:undefined;
+  return Object.freeze({tables:all,tuning,catalog,prose,npc});
 }
 
 /** One ordinary engine. Mixed tour uses the producer's existing G2 reservations.
@@ -63,7 +67,7 @@ async function install(game,options){
   const online=game.net?.online===true,account=online?ports?.account:'solo';
   if(!online&&(!solo?.store||!solo?.wallet))throw Error('i1_jobs_shared_solo_required');
   if(online&&!ports?.request)throw Error('i1_jobs_http_required');
-  let disposed=false,mode,schedule,operationWeather=null,operationWind=null,latest=null,activeRunner=null,stationRoot=null;
+  let disposed=false,mode,schedule,operationWeather=null,operationWind=null,latest=null,activeRunner=null,stationRoot=null,foodLearning=null;
   const mounted=new Set(),listeners=new Set(),releases=[];
   const current=()=>!disposed&&!signal?.aborted&&(online?ports.current():solo.current?.()!==false);
   const check=()=>{if(!current())fail('session_unavailable');};
@@ -71,6 +75,7 @@ async function install(game,options){
   // activity's hold/pose controller is replaced by the jobs host.
   const hobbyActive=()=>options.hobbyActive?.()===true||['hobby-active','kite-active'].some(name=>
     globalThis.document?.body?.classList?.contains(name)===true);
+  const checkLearning=()=>{if(foodLearning?.busy())fail('lesson_busy');};
   // Optional host input only. Solo talent currently publishes no active slots;
   // never derive one from its selected primaryRole or persist this read.
   function checkTalentWorkSlot(){
@@ -130,7 +135,7 @@ async function install(game,options){
     const first=options.policies?.[plugin.id];
     return [plugin.id,{
       offerContext(q,input){checkTalentWorkSlot();return {...sync(first?.offerContext?.(q,input)??{}),...sync(producer.offerContext?.(q,input)??{})};},
-      accept(q,input){if(hobbyActive())fail('hobby_active');checkTalentWorkSlot();sync(first?.accept?.(q,input));return sync(producer.accept?.(q,input));},
+      accept(q,input){checkLearning();if(hobbyActive())fail('hobby_active');checkTalentWorkSlot();sync(first?.accept?.(q,input));return sync(producer.accept?.(q,input));},
     }];
   }));
   function operation(fn){
@@ -191,7 +196,7 @@ async function install(game,options){
   }
   const soloAdapter=engine&&Object.freeze({store:solo.store,
     offers:()=>operation(ctx=>engine.offers(account,ctx)),
-    accept:(_account,body)=>operation(ctx=>engine.accept(account,body,ctx)),
+    accept:(_account,body)=>operation(ctx=>{checkLearning();return engine.accept(account,body,ctx);}),
     async finish(_account,body){
       const result=operation(ctx=>engine.finish(account,body,ctx));
       // G20 alone consumes pendingWallet, also on retry after a failed sync.
@@ -221,19 +226,19 @@ async function install(game,options){
   const tourEngine=solo&&createSoloTourPhoto({store:solo.store,tables,now,rng:options.rng??Math.random,
     soUnlocked:unlocked,onEvent:options.onEvent});
   const tour=solo?Object.freeze(Object.fromEntries(['create','state','join','leave','start','submit','cancel'].map(op=>[op,body=>
-    operation(ctx=>{if(['create','start'].includes(op)&&hobbyActive())fail('hobby_active');
+    operation(ctx=>{if(['create','start','join'].includes(op))checkLearning();if(['create','start'].includes(op)&&hobbyActive())fail('hobby_active');
       const result=tourEngine[op](account,body,ctx);solo.bridge?.sync();return result;})]))):
     commands('/v1/jobs4/service/tour',['create','state','join','leave','start','submit','cancel']);
   const mixed=solo&&createSoloPortMixed({engine,store:solo.store,tables,now,rng:options.rng??Math.random,onEvent:options.onEvent});
   const ship=online?commands('/v1/jobs4/port',['create','state','join','leave','start','action','submit','cancel']):
     Object.freeze(Object.fromEntries(['create','state','join','leave','start','action','submit','cancel'].map(op=>[op,body=>
-      operation(ctx=>{if(['create','start'].includes(op)&&hobbyActive())fail('hobby_active');
+      operation(ctx=>{if(['create','start','join'].includes(op))checkLearning();if(['create','start'].includes(op)&&hobbyActive())fail('hobby_active');
         const result=mixed.shipShift[op](account,body,ctx);solo.bridge?.sync();return result;})])));
   function state(){const value=soloAdapter?soloAdapter.state():latest??{};
     return {...value,active:(value.tasks??value.jobs??[]).find(row=>row.status==='accepted'&&
       (row.expiresAt===undefined||row.expiresAt>now()))??null};}
   function runner(jobId){
-    check();if(!host.plugin(jobId))fail('unknown_job');
+    check();checkLearning();if(!host.plugin(jobId))fail('unknown_job');
     if(activeRunner&&!activeRunner.snapshot().result)fail('runner_busy');
     activeRunner?.dispose();let ui,viewRoot,transportMount,serviceMount,dead=false,origin=null,capture=null;
     const removeStation=()=>{if(viewRoot&&viewRoot===stationRoot){stationRoot.remove();stationRoot=null;}};
@@ -278,7 +283,7 @@ async function install(game,options){
       }}});
     const facade=Object.freeze({
       async start(offer,args){
-        try{check();if(hobbyActive())fail('hobby_active');if(offer.jobId!==jobId)fail('runner_job_mismatch');
+        try{check();checkLearning();if(hobbyActive())fail('hobby_active');if(offer.jobId!==jobId)fail('runner_job_mismatch');
           // Check the missing host seam before G2 accepts (and before G5 can
           // charge a rental). G2 has no cancel operation to undo an acceptance.
           if(host.plugin(jobId).group==='transport'){
@@ -305,19 +310,38 @@ async function install(game,options){
     activeRunner=facade;return facade;
   }
   const client=Object.freeze({host,transport,runner});
-  const result=Object.freeze({tables,plugins,catalog,client,transport,runner,solo:soloAdapter,
+  // Sổ readiness includes legacy import. The reverse binding below is
+  // synchronous, so startSo never waits on jobs and boot has no await cycle.
+  if(!online&&game.v2?.getV2Enabled?.()===true&&so?.enabled===true){
+    await so.ready;check();
+    foodLearning=createFoodLearning(game,{solo,so,tables,catalog,plugins:food,npc:prepared.npc,now,
+      rng:options.rng??Math.random,signal,isCurrent:current,
+      checkWork(){
+        check();checkTalentWorkSlot();
+        const running=activeRunner?.snapshot();
+        if(hobbyActive()||state().active||running?.taskId&&!running.result||mounted.size||context().legacyJobAccepted===true||
+          (solo.store.get('v2.service.tourPhoto.solo')?.shifts??[]).some(s=>['open','running'].includes(s.status)))fail('work_slot_conflict');
+        return true;
+      }});
+    await foodLearning.ready;
+    try{check();releases.push(so.bindFoodLearning?.(foodLearning)??(()=>{}));}
+    catch(error){foodLearning.dispose();throw error;}
+  }
+  const result=Object.freeze({tables,plugins,catalog,client,transport,runner,solo:soloAdapter,foodLearning,
     store:solo?.store,wallet:solo?.wallet,tour,ship,context,state,current,
     subscribe(fn){listeners.add(fn);return ()=>listeners.delete(fn);},
-    sample(){for(const handle of mounted)handle.update();},
+    sample(){for(const handle of mounted)handle.update();foodLearning?.sample();},
     mount:async(root,offer)=>{const run=runner(offer.jobId);await run.start(offer,{root});return run;},
-    mountShip(root,extra={}){check();
+    mountShip(root,extra={}){check();checkLearning();
       const lang=root.ownerDocument.documentElement?.lang==='en'?'en':'vi';
       const kit=createV2Kit({doc:root.ownerDocument,tables,lang,tier:game.tier});
       // G3_CLIENT.md: lobby deadlines use absolute UTC, unlike task runners.
       const view=mountShipLobby({...extra,enabled:true,root,kit,lang,transport:ship,accountId:account,signal,clock:{nowMs:now}});
-      releases.push(()=>view.dispose());return view;},
+      if(!foodLearning?.enabled){releases.push(()=>view.dispose());return view;}
+      const handle=Object.freeze({...view,dispose(){mounted.delete(handle);view.dispose();}});
+      mounted.add(handle);releases.push(()=>handle.dispose());return handle;},
     async station(detail){
-      check();if(!servicePlugins.some(p=>p.id===detail?.station)||hobbyActive())return false;
+      check();checkLearning();if(!servicePlugins.some(p=>p.id===detail?.station)||hobbyActive())return false;
       const actual=options.station?.()??game.i1Client?.special?.snapshot;
       const actions=options.stationActions?.()??game.i1Client?.special?.actions?.()??[];
       if(!actual||!actions.length)return false;
@@ -336,7 +360,7 @@ async function install(game,options){
       stationRoot.style.cssText='position:fixed;inset:0;z-index:100;pointer-events:auto';globalThis.document.body.append(stationRoot);
       const run=runner(offer.jobId);try{await run.start(offer,{root:stationRoot});return true;}catch(error){stationRoot?.remove();throw error;}
     },
-    dispose(){if(disposed)return;disposed=true;activeRunner?.dispose();for(const release of releases.splice(0).reverse())release();
+    dispose(){if(disposed)return;disposed=true;foodLearning?.dispose();activeRunner?.dispose();for(const release of releases.splice(0).reverse())release();
       mounted.clear();listeners.clear();stationRoot?.remove();},
   });
   const abort=()=>result.dispose();signal?.addEventListener('abort',abort,{once:true});

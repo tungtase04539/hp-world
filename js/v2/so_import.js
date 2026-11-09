@@ -14,14 +14,48 @@ function mergeEntry(a,b){
  if(!a)return structuredClone(b);
  if(a.state==='seen_unconfirmed'&&b.state==='confirmed')return structuredClone(b);
  const out=structuredClone(a);
- if(a.stamps||b.stamps)out.stamps={...b.stamps,...a.stamps};
+ if(a.page==='am_thuc'&&a.state==='confirmed'){
+  // Shared stamps win. An older source can only extend their ordered prefix;
+  // a later shared find must never acquire an older taste/cook timestamp.
+  const stamps={...a.stamps};let previous=0;
+  for(const key of ['tim','nem','hoc']){
+   const at=stamps[key]??b.stamps?.[key];
+   if(!Number.isSafeInteger(at)||at<previous)break;
+   stamps[key]=at;previous=at;
+  }
+  if(Object.keys(stamps).length)out.stamps=stamps;
+ }
  return out;
+}
+function orderedFood(entry){
+ if(entry.page!=='am_thuc')return true;
+ const stamps=entry.stamps??{};let missing=false,previous=0;
+ if(entry.state==='seen_unconfirmed'&&Object.keys(stamps).length)return false;
+ for(const key of ['tim','nem','hoc']){
+  const at=stamps[key];if(at===undefined){missing=true;continue;}
+  if(missing||!Number.isSafeInteger(at)||at<previous)return false;previous=at;
+ }
+ return true;
 }
 export function readSoMarks({storage,store,catalog,accountId='solo'}={}){
  const ids=new Set(),entries={},unmapped=[];
  const add=(key,value)=>{
   let projected=value;
-  if(key===SO_KEY)projected=soloEntries(value,accountId);
+  if(key===SO_KEY){
+   projected=soloEntries(value,accountId);
+   if(plain(projected?.entries)){
+    const clean={};
+    for(const [id,e]of Object.entries(projected.entries)){
+     if(Object.hasOwn(catalog.byId,id)&&catalog.byId[id].page===e?.page&&id===e?.id&&validateSoEntry(e)===true&&orderedFood(e))clean[id]=e;
+     else{
+      unmapped.push({source:key,key:id,reason:'invalid_entry_or_food_order'});
+      // Known malformed food marks remain seen, never a recipe entitlement.
+      if(catalog.byId[id]?.page==='am_thuc')ids.add(id);
+     }
+    }
+    projected={entries:clean};
+   }
+  }
   if(key==='hp3d.life2.solo.v1'&&plain(value))projected={...(value.stamps===undefined?{}:{stamps:value.stamps}),...(value.items===undefined?{}:{items:value.items})};
   if(key==='hp3d.progress.v1'&&plain(value))projected=Object.fromEntries(['discovered','titles','photoSpots','flowerIdx','flowers'].filter(k=>Object.hasOwn(value,k)).map(k=>[k,value[k]]));
   if(projected===undefined||projected===null)return;
@@ -29,7 +63,7 @@ export function readSoMarks({storage,store,catalog,accountId='solo'}={}){
   if(mapped?.ok===false){unmapped.push({source:key,key:'malformed'});return;}
   for(const id of mapped.ids)ids.add(id);unmapped.push(...mapped.unmapped);
   if(key===SO_KEY)for(const [id,e]of Object.entries(projected.entries??{})){
-   if(Object.hasOwn(catalog.byId,id)&&id===e?.id&&validateSoEntry(e)===true)entries[id]=mergeEntry(entries[id],e);
+   if(Object.hasOwn(catalog.byId,id)&&id===e?.id&&validateSoEntry(e)===true&&orderedFood(e))entries[id]=mergeEntry(entries[id],e);
   }
  };
  // Prefer the supplied SoloStore logical entry, then merge older standalone data.
@@ -56,8 +90,11 @@ export async function importSoMarks({storage,store,catalog,api,accountId,online,
  if(Object.hasOwn(marker.accounts,accountId)&&marker.accounts[accountId]===hash)return {ok:true,skipped:true,unmapped:marks.unmapped};
  let result;
  try{
+  // Hashing yields to the host. Re-read the shared logical document directly
+  // before the solo backend's synchronous commit, retaining newer shared data.
+  const latest=online?marks:readSoMarks({storage,store,catalog,accountId});
   result=online?await api.command({action:'import',requestId:requestId(),ids:marks.ids}):
-   await api.importLocal(marks,requestId());
+   await api.importLocal(latest,requestId());
  }catch{return unavailable();}
  if(!result?.ok||!isCurrent())return !isCurrent()?unavailable():result;
  try{
