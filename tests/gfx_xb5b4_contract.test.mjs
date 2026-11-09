@@ -25,6 +25,15 @@ function ordered(x){if(Array.isArray(x))return x.map(ordered);if(x&&typeof x==='
 function finite(x){if(typeof x==='number')assert.ok(Number.isFinite(x));else if(x&&typeof x==='object'){assert.ok(!(x instanceof Map));for(const v of Object.values(x))finite(v);}else assert.notEqual(typeof x,'function');}
 function canonical(plan){return {bikes:plan.bikes,bikeRows:plan.bikeRows,bikeLods:plan.bikeLods};}
 const pointDistance=(p,a,b)=>{const dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dz)/(dx*dx+dz*dz)));return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dz);};
+function mirrorVertices(type){
+ if(!['scooter','underbone','manual_sport'].includes(type))return new Set();
+ const stock=type==='manual_sport'?'underbone':type,bare=motorbikeGeometry(stock,{handlebars:false}),full=motorbikeGeometry(stock),k=full.attributes.aKit;
+ // The kit appends the handlebar before CH.HELM. Its bar/grips use .5/.7;
+ // mirror stalks, shells and faces use .4/.35/2.08 (roughness + 2*metal).
+ const start=Array.from({length:bare.attributes.aKit.count},(_,i)=>i).filter(i=>bare.attributes.aKit.getX(i)!==CH.HELM).length,mirrors=new Set();
+ for(let i=start;i<k.count;i++)if(k.getX(i)!==CH.HELM&&(k.getW(i)<.45||k.getW(i)>2))mirrors.add(i);
+ bare.dispose();full.dispose();return mirrors;
+}
 function disjoint(A,B){for(const P of [A,B])for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],nx=b[1]-a[1],nz=a[0]-b[0],pa=A.map(v=>v[0]*nx+v[1]*nz),pb=B.map(v=>v[0]*nx+v[1]*nz);if(Math.max(...pa)<=Math.min(...pb)+1e-7||Math.max(...pb)<=Math.min(...pa)+1e-7)return true;}return false;}
 async function workerPlan(cells){return new Promise((resolve,reject)=>{let plan;const w=new Worker(new URL('./fixtures/gfx_xb5b4/worker.mjs',import.meta.url),{execArgv:[],workerData:{cells}});w.once('message',p=>{plan=p;});w.once('error',reject);w.once('exit',c=>{if(c||!plan)reject(Error('worker exit '+c));else resolve(plan);});});}
 if(!available){
@@ -151,6 +160,7 @@ if(!available){
  });
  test('real riderless variant geometry, finite bounded silhouettes, paint and PARKED attributes; no generic prop substitution',async()=>{
   const p=run(parked,rawInput({cells:4,length:240,wet:true})),renderer=fakeRenderer(),before=listWarm().length,v=visual.buildParkedRows(p,{renderer});await v.ready;
+  const mirrorsByType=new Map(Object.keys(STREET_KIT.bike_row.type_mix).map(type=>[type,mirrorVertices(type)]));
   const stats=v.frameStats();assert.deepEqual(Object.keys(stats.adapters).sort(),Object.keys(STREET_KIT.bike_row.type_mix).sort());assert.match(stats.adapters.manual_sport,/local.*manual/);assert.match(stats.adapters.ebike,/local.*electric/);assert.match(stats.adapters.bicycle,/bikeGeometry/);
   assert.ok(v.meshes.length>0);for(const m of v.meshes){const g=m.geometry;assert.ok(g.boundingBox&&!g.boundingBox.isEmpty());for(const a of Object.values(g.attributes))for(const n of a.array)assert.ok(Number.isFinite(n));const k=g.getAttribute('aKit'),o=g.getAttribute('aOpt');for(let i=0;i<k.count;i++){assert.equal(k.getZ(i),0);assert.equal(Math.floor(o.getX(i)/4096)%2,1);}}
   const planHash=hash(p),source=bikeGeometry(true),sourceHash=hash(Array.from(source.attributes.position.array));let sourceDisposed=0,sharedDisposed=0;
@@ -159,7 +169,13 @@ if(!available){
    const focus=p.bikes.find(b=>b.type===type);v.update({position:focus.pose});
    for(const m of v.meshes.filter(m=>m.userData.lod===0&&m.visible))for(const r of m.userData.parkedRanges){const b=p.bikes.find(b=>b.id===r.id),pos=m.geometry.attributes.position,color=m.geometry.attributes.color,paint=new THREE.Color(BIKE_PAINT[b.paintToken%BIKE_PAINT.length]),opt=m.geometry.attributes.aOpt;let painted=false;
     for(let i=r.vertexOffset;i<r.vertexOffset+r.vertexCount;i++){painted||=Math.abs(color.getX(i)-paint.r)<1e-6&&Math.abs(color.getY(i)-paint.g)<1e-6&&Math.abs(color.getZ(i)-paint.b)<1e-6;assert.equal(opt.getX(i),optWord([OPT.PARKED,...(b.extras.helmetMirror?[OPT.MIRRORHELM]:[])],b.seed));}assert.ok(painted,'actual kit paint '+b.id);
-    for(let i=r.vertexOffset;i<r.vertexOffset+r.vertexCount;i++){const dx=pos.getX(i)-b.pose.x,dz=pos.getZ(i)-b.pose.z,c=Math.cos(b.pose.yaw),s=Math.sin(b.pose.yaw);assert.ok(Math.abs(dx*c-dz*s)<=.33+.006);assert.ok(Math.abs(dx*s+dz*c)<=.95+.006);assert.ok(pos.getY(i)>=b.pose.y-.006&&pos.getY(i)<=b.pose.y+1.5+.006);}
+    for(let i=r.vertexOffset;i<r.vertexOffset+r.vertexCount;i++){
+     const dx=pos.getX(i)-b.pose.x,dz=pos.getZ(i)-b.pose.z,c=Math.cos(b.pose.yaw),s=Math.sin(b.pose.yaw),detail=m.geometry.attributes.aKit.getX(i)===CH.HELM||mirrorsByType.get(b.type).has(i-r.vertexOffset);
+     // Only mirrors/helmets can exceed the body envelope, by at most one
+     // detail's .30m extent per axis, rotated with the kickstand lean.
+     const padding=detail?.30*(Math.abs(Math.cos(b.lean))+Math.abs(Math.sin(b.lean))):0;
+     assert.ok(Math.abs(dx*c-dz*s)<=.33+padding+.006);assert.ok(Math.abs(dx*s+dz*c)<=.95+padding+.006);assert.ok(pos.getY(i)>=b.pose.y-padding-.006&&pos.getY(i)<=b.pose.y+1.5+padding+.006);
+    }
    }
   }
   const geometry=v.frameStats().geometry;for(const type of Object.keys(STREET_KIT.bike_row.type_mix)){assert.ok(geometry[type+':0'].sourceTriangles>0);assert.ok(geometry[type+':1'].sourceTriangles>0);}
@@ -185,18 +201,20 @@ if(!available){
   for(const type of Object.keys(STREET_KIT.bike_row.type_mix)){
    const counts=[];
    for(const helmets of [false,true]){
-    const b={...structuredClone(source.bikes[0]),type,extras:{helmetMirror:helmets,helmetSeat:helmets,raincoat:false,cover:false}};
+    const b={...structuredClone(source.bikes[0]),type,pose:{x:0,y:0,z:0,yaw:0},extras:{helmetMirror:helmets,helmetSeat:helmets,raincoat:false,cover:false}};
     const row={...source.bikeRows.find(r=>r.id===b.rowId),members:[b.id],memberFootprints:[{id:b.id,footprint:b.footprint}]};
     const p={...source,bikes:[b],bikeRows:[row],bikeLods:{near:[b.id],mid:[b.id]}},v=visual.buildParkedRows(p);
     try{
      await v.ready;v.update({position:b.pose});const s=v.frameStats();
-     for(const m of Object.values(s.geometry)){
-      const expected=Math.min(1,(parked.PARKED_ENVELOPE.width-.02)/m.sourceBounds[0],(parked.PARKED_ENVELOPE.height-.02)/m.sourceBounds[1],(parked.PARKED_ENVELOPE.depth-.02)/m.sourceBounds[2]);
-      assert.deepEqual(m.fitScale,[expected,expected,expected],type+' uniform fit');
-     }
      // Check the actual buffers as well as diagnostics: undo the world pose,
      // then compare all three measured dimensions to the same source ratio.
      const inverse=new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(b.pose.pitch??0,b.pose.yaw,b.pose.roll??0,'YZX')).scale(new THREE.Vector3(...b.scale)).setPosition(b.pose.x,b.pose.y,b.pose.z).invert();
+     const near=v.meshes.find(m=>m.userData.lod===0).geometry,body=new THREE.Box3(),mirrors=mirrorVertices(type),fit=s.geometry[type+':0'].fitScale[0];
+     for(const i of near.index.array)if(near.attributes.aKit.getX(i)!==CH.HELM&&!mirrors.has(i))body.expandByPoint(new THREE.Vector3().fromBufferAttribute(near.attributes.position,i).applyMatrix4(inverse).divideScalar(fit));
+     const bodySize=body.getSize(new THREE.Vector3()),expected=Math.min(1,(parked.PARKED_ENVELOPE.width-.02)/bodySize.x,(parked.PARKED_ENVELOPE.height-.02)/bodySize.y,(parked.PARKED_ENVELOPE.depth-.02)/bodySize.z);
+     for(const m of Object.values(s.geometry)){
+      assert.deepEqual(m.fitScale,[fit,fit,fit],type+' one uniform fit for all LODs');assert.ok(Math.abs(fit-expected)<1e-6,type+' near body envelope fit');
+     }
      for(const mesh of v.meshes){
       const bounds=new THREE.Box3(),position=mesh.geometry.attributes.position,measurement=s.geometry[type+':'+mesh.userData.lod];
       for(let i=0;i<position.count;i++)bounds.expandByPoint(new THREE.Vector3().fromBufferAttribute(position,i).applyMatrix4(inverse));
@@ -210,6 +228,34 @@ if(!available){
    const nearShells=['ebike','bicycle'].includes(type)?96:48,details=counts[1][0]-counts[0][0]-nearShells;
    assert.ok(details>0&&details<=40,type+' visor/ridge triangle budget');assert.equal(details,36);
    assert.equal(counts[1][1]-counts[0][1],60,type+' mid shells have no near detail');
+  }
+ });
+ test('scooter and underbone fit on the near body once for all LODs; realized body heights differ by less than 2%',async()=>{
+  const source=run(parked,rawInput({cells:1,length:15}),null,'T1');
+  for(const type of ['scooter','underbone']){
+   const mirrors=mirrorVertices(type),sourceCounts={};let commonFit;
+   for(const extras of [{helmetMirror:false,helmetSeat:false,raincoat:false,cover:false},{helmetMirror:true,helmetSeat:true,raincoat:false,cover:false},{helmetMirror:true,helmetSeat:true,raincoat:true,cover:true}])for(const profile of ['T1','T3','T0']){
+    const b={...structuredClone(source.bikes[0]),type,pose:{x:0,y:0,z:0,yaw:0},scale:[1,1,1],extras};
+    const row={...source.bikeRows.find(r=>r.id===b.rowId),members:[b.id],memberFootprints:[{id:b.id,footprint:b.footprint}]};
+    const p={...source,profile,bikes:[b],bikeRows:[row],bikeLods:{near:profile==='T0'?[]:[b.id],mid:[b.id]}},v=visual.buildParkedRows(p,{renderer:fakeRenderer()});
+    try{
+     await v.ready;v.update({position:b.pose});const geometry=v.frameStats().geometry,mid=geometry[type+':1'].fitScale;
+     commonFit??=mid[0];assert.ok(commonFit>0&&commonFit<=1);
+     for(const value of mid)assert.ok(Math.abs(value-commonFit)<1e-6,type+' same body fit across profiles/accessories');
+     if(profile==='T0')continue;
+     const near=geometry[type+':0'].fitScale;
+     for(let axis=0;axis<3;axis++)assert.ok(Math.abs(near[axis]-mid[axis])<1e-6,type+' near/mid fit axis '+axis);
+     const heights=[];
+     for(const lod of [0,1]){
+      const g=v.meshes.find(m=>m.userData.lod===lod).geometry,position=g.attributes.position,k=g.attributes.aKit,bounds=new THREE.Box3();
+      sourceCounts[lod]??=position.count;
+      for(const i of g.index.array)if(i<sourceCounts[lod]&&k.getX(i)!==CH.HELM&&!(lod===0&&mirrors.has(i)))bounds.expandByPoint(new THREE.Vector3().fromBufferAttribute(position,i));
+      heights.push(bounds.getSize(new THREE.Vector3()).y);
+     }
+     const delta=Math.abs(heights[0]-heights[1])/heights[0];assert.ok(delta<.02,type+' realized body height delta '+delta);
+     if(!extras.helmetMirror&&profile==='T1')console.log('XB5b4FUFU '+JSON.stringify({type,fit:commonFit,bodyHeights:heights,heightDelta:delta}));
+    }finally{v.dispose();}
+   }
   }
  });
  test('frameStats discloses self-made manual, electric body and far bicycle variants awaiting look approval',async()=>{
