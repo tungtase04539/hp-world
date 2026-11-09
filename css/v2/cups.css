@@ -17,7 +17,8 @@
 .v2-cups-countdown { font-size: 18px; line-height: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .v2-cups-best { display: block; margin-top: 4px; font-size: 32px; line-height: 38px; font-variant-numeric: tabular-nums; }
 .v2-cups-position { font-size: 22px; line-height: 28px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.v2-cups-week { padding: 0; margin: 0; display: block; list-style: none; }
+.v2-cups-week { padding: 0; margin: 0; display: block; width: 100%; list-style: none; }
+.v2-cups-week .v2k-week { width: 100%; }
 .v2-cups-week li { padding: 6px 0; min-width: 0; text-align: center; border-radius: 6px; white-space: nowrap; overflow-wrap: normal; }
 .v2-cups-week span, .v2-cups-week small { display: block; font-size: 12px; line-height: 18px; white-space: nowrap; }
 .v2-cups-week strong { display: block; }
