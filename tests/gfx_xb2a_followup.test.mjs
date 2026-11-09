@@ -34,9 +34,18 @@ test('XB2aFU clipping removes redundant edge points and resolves folded miter fa
  const a=assembleBuilding(fixture('tube_90s',2)),backs=a.parts.filter(p=>p.omitBack);assert.ok(backs.length);for(const p of backs)assert.equal(primitiveFaces(p).length,5,'buried trim back is omitted');
 });
 
-test('XB2aFU T1 reveals flatten for kit windows, D3-K slots and roadside shells',()=>{
+test('XB2aFU T1 reveals flatten except French party-lot depth retained by XB2aART',()=>{
  for(const family of families){const f=fixture(family);f.params.groundUse='shop';f.rec.rb.useName='shop';f.lay=layout(f.rec,f.kitRaw,f.params);const a=assembleBuilding({...f,profile:'T1'});
-  assert.ok(a.faces.every(f=>!f.reveal),family);for(const w of a.walls)assert.ok(w.openings.every(o=>o.inset===0),family);
+  if(family==='fr_shop'){
+   // Flattening these holes removes 30% of RB939's side coverage when its
+   // party walls are covered. X12 keeps the authored opening depth at T1.
+   assert.equal(a.faces.filter(f=>f.reveal).length,21);
+   for(const w of a.walls)for(const o of w.openings)
+    assert.equal(o.inset,o.module==='D3-K'?.3:.4,family+'/'+o.module);
+  }else{
+   assert.ok(a.faces.every(f=>!f.reveal),family);
+   for(const w of a.walls)assert.ok(w.openings.every(o=>o.inset===0),family);
+  }
  }
  const tone=paintLinear(KIT_RENDER.interiorDark),lum=.2126*tone[0]+.7152*tone[1]+.0722*tone[2];assert.ok(lum>=.15&&lum<=.25);
  const f=fixture('tube_old'),a=assembleBuilding(f),b=buildBuildingChunks({...f,assembly:a},{profile:'T3',catalog});assert.ok(b.emit.tris>0);

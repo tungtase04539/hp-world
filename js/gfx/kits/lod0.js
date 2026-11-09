@@ -1,5 +1,4 @@
 // Worker-safe geometry buffers. Pool selection delegates to XB3's pure X0e-backed planner.
-import RESIDENCY from '../../../content/gfx/material_residency.json' with {type:'json'};
 import PAINTS from '../../../content/gfx/kits/variant/paints.json' with {type:'json'};
 import {assembleBuilding,primitiveFaces,triangulate} from './assemble.js';
 import {resolveMaterial} from './dialects.js';
@@ -7,7 +6,12 @@ import {hash32} from './variant.js';
 import {KIT_RENDER} from './render_consts.js';
 import {NIGHT_RULES,nightRuleIndex,windowKey,windowSpec} from './night.js';
 import {shopfrontData} from './shopfront.js';
-const [{createTokens,poolPlan},{stripUV}]=await Promise.all([import('../materials/tokens.js'),import('../materials/trim.js')]);
+// Residency pins the generated cards. Pool addresses are a separate owner boundary;
+// keeping that policy outside the static geometry closure avoids a source-hash cycle.
+const [{default:RESIDENCY},{createTokens,poolPlan},{stripUV}]=await Promise.all([
+ import('../../../content/gfx/material_residency.json',{with:{type:'json'}}),
+ import('../materials/tokens.js'),import('../materials/trim.js')
+]);
 const sub=(a,b)=>a.map((x,i)=>x-b[i]),dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=a=>{const l=Math.hypot(...a)||1;return a.map(x=>x/l);};
 const enabled=(r,p)=>!(r.renderClass==='decal'&&(p==='T0'||p==='T1'&&(r.kind==='poster'||r.use?.startsWith('ground'))));
 const flatRows={glass:{uid:'flat:glass',renderClass:'glass',tok:'open.glass_window',noTex:true,tint:true},metal:{uid:'flat:metal',renderClass:'metal',tok:'metal.stainless',noTex:true,tint:true}};
@@ -86,6 +90,29 @@ function finish(b){
 }
 function buffer(poolKey,kind){return {poolKey,kind,uids:[],positions:[],normals:[],uvs:[],colors:[],gfxMat:[],gfxTint:[],gfxAux:[],kitBld:[],index:[],kitWin:[],kitWinFB:[],kitNight:[],kitGlow:[],kitFX:[],min:[Infinity,Infinity,Infinity],max:[-Infinity,-Infinity,-Infinity],paramGroups:[]};}
 export function buildBuildingChunks(input,{profile,catalog,budget={}}){
+ // Final clipping can add triangles. Spend detail against those actual counts,
+ // protecting the immediately lower profile's actual retained keys.
+ if(!budget.artCapChecked&&profile!=='T0'&&(['fr_villa','fr_shop','civic','highrise_new','temple'].includes(input.kitRaw.family)||input.assembly?.components)&&input.assembly?.cap!==Infinity){
+  let assembly=input.assembly??assembleBuilding({...input,profile,catalog});
+  const checked={...budget,countOnly:true,artCapChecked:true};
+  let counts=buildBuildingChunks({...input,assembly},{profile,catalog,budget:checked});
+  if(counts.capTris>counts.cap){
+   const previous={T3:'T2',T2:'T2M',T2M:'T1'}[profile],protectedKeys=new Set(previous?
+    buildBuildingChunks({...input,assembly:undefined},{profile:previous,catalog,budget:{...budget,countOnly:true}}).parts:[]);
+   const candidates=assembly.parts.filter(p=>p.priority>0&&!p.massing&&!protectedKeys.has(p.key))
+    .sort((a,b)=>b.priority-a.priority||b.key.localeCompare(a.key));
+   let parts=assembly.parts.slice(),next=0;
+   while(counts.capTris>counts.cap&&next<candidates.length){
+    let target=counts.capTris-counts.cap+16;
+    do{const part=candidates[next++];parts=parts.filter(p=>p!==part);
+     target-=part.shape==='plane'?2:part.shape==='cyl'?(part.segments??12)*4:12;
+    }while(target>0&&next<candidates.length);
+    assembly={...assembly,parts};counts=buildBuildingChunks({...input,assembly},{profile,catalog,budget:checked});
+   }
+  }
+  return buildBuildingChunks({...input,assembly},{profile,catalog,budget:{...budget,artCapChecked:true}});
+ }
+
  const a=input.assembly||assembleBuilding({...input,profile,catalog}),raw=input.kitRaw,rec=input.rec,p=a.params||input.params||{},tokens=budget.countOnly?null:createTokens(catalog),placements={profile,catalog,residency:budget.residency===undefined?RESIDENCY:budget.residency,capacities:budget.capacities,caps:budget.caps||{}},groups=new Map(),missingAtlasCells=new Set(),materialChoices=new Map(),fadeIndex=rec.fadeIndex??(rec.index+1);
  if(!Number.isInteger(fadeIndex)||fadeIndex<1||fadeIndex>=4194304)throw Error('Kit fadeIndex must be in [1,4194303] (core index + 1)');
  const encoded=4*fadeIndex,offset=[(hash32(rec.id+':uv-u')&65535)/65536,(hash32(rec.id+':uv-v')&65535)/65536];
@@ -122,12 +149,12 @@ export function buildBuildingChunks(input,{profile,catalog,budget={}}){
  // Let whole modules own their coplanar regions, then cut the independent shell
  // around them. Larger module faces first avoid fragmenting a box around a
  // cylinder cap or a small trim face; a cap audit counts the resulting triangles.
- mainFaces.sort((a,b)=>Number(b.part?.matRef==='sign')-Number(a.part?.matRef==='sign')||Number(!!b.part)-Number(!!a.part)||(a.part&&b.part?areaOf(b)-areaOf(a):0));
+ mainFaces.sort((a,b)=>Number(b.part?.matRef==='sign')-Number(a.part?.matRef==='sign')||Number(!!b.part&&!b.shell)-Number(!!a.part&&!a.shell)||(a.part&&b.part?areaOf(b)-areaOf(a):0));
  const clean=disjointFaces(mainFaces);
  // Full-core cap audits share clipping/triangulation with upload, but allocate no
  // vertex attributes or material tables. Counts still include every emitted face.
  if(budget.countOnly){let emitTris=0;for(const f of [...clean.faces,...emits]){const n=normalOf(f),axis=n.map(Math.abs).indexOf(Math.max(...n.map(Math.abs))),axes=[0,1,2].filter(i=>i!==axis),P=f.vertices.map(v=>axes.map(i=>v[i]));let triangles;try{triangles=triangulate(P);}catch(error){error.message+=' '+rec.id+' '+f.key+' '+JSON.stringify(P);throw error;}for(const t of triangles){const A=f.vertices[t[0]],B=f.vertices[t[1]],C=f.vertices[t[2]];if(Math.hypot(...cross(sub(B,A),sub(C,A)))<1e-8)continue;if(f.shell)shellTris++;else moduleTris++;if(f.kind==='emit')emitTris++;}}
-  return {id:a.id,tris:shellTris+moduleTris,shellTris,moduleTris,emitTris,capTris:a.capScope==='modules'?moduleTris:shellTris+moduleTris,capScope:a.capScope||'building',cap:a.cap,parts:a.parts.map(p=>p.key),roofMethod:a.roof.method};
+  return {id:a.id,tris:shellTris+moduleTris,shellTris,moduleTris,emitTris,capTris:a.capScope==='modules'?moduleTris:shellTris+moduleTris,capScope:a.capScope||'building',cap:a.cap,parts:a.parts.map(p=>p.key),roofMethod:a.roof?.method};
  }
  function append(f,isEmit){
   const part=f.part,source=part?.plugin?shopfrontData:raw,params={...p,...part?.vars};let resolved=part?.material;

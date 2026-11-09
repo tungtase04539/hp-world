@@ -101,7 +101,7 @@ async function activateKits(){const s=session;if(!s?.on)return null;if(s.activat
  s.programsWithChunk=s.library.programKeys();s.emitMaterial=s.emit.createKitEmitMaterial({profile:s.profile,hourUniform:s.hourUniform,fadeTexture:s.fade});s.lod2Material=s.facade.createLod2Material({profile:s.profile,hourUniform:s.hourUniform,wetUniform:s.wet.WEATHER_WET_U,fadeTexture:s.fade});s.depth=s.facade.createKitLodDepthMaterial({profile:s.profile,fadeTexture:s.fade});
  packedMaterial(s.emitMaterial,'emit');packedMaterial(s.lod2Material,'lod2');
  for(const kind of ['emit','card','lod2'])s[kind+'Depth']=packedMaterial(s.facade.createKitLodDepthMaterial({profile:s.profile,fadeTexture:s.fade}),kind);
- const cardAPI=await import('./cards.js');s.cardRuntime=cardAPI.loadCardCatalog({catalog:s.cards,profile:s.profile,textures:{createDataArrayTexture:(d,w,h,l)=>new T.DataArrayTexture(d,w,h,l)}});s.cardArrays=await s.cardRuntime.arrays;
+ const cardAPI=await import('./cards.js');s.cardRuntime=cardAPI.loadCardCatalog({catalog:s.cards,planSources:s.table.sources,profile:s.profile,textures:{createDataArrayTexture:(d,w,h,l)=>new T.DataArrayTexture(d,w,h,l)}});s.cardArrays=await s.cardRuntime.arrays;
  s.coverageBytes=new Uint8Array(width*height);s.coverage=new T.DataTexture(s.coverageBytes,width,height,T.RedFormat,T.UnsignedByteType);
  s.coverage.minFilter=s.coverage.magFilter=T.NearestFilter;s.coverage.generateMipmaps=false;s.coverage.needsUpdate=true;
  installLegacyMaterial(h.world?.fabric?.material);

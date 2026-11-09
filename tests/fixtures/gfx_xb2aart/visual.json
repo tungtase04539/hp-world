@@ -1,0 +1,13 @@
+[
+ {"name":"villa_L","family":"fr_villa","params":{"plan":"L"}},
+ {"name":"villa_T","family":"fr_villa","params":{"plan":"T"}},
+ {"name":"villa_tower","family":"fr_villa","params":{"plan":"tower_corner"}},
+ {"name":"shop_added","family":"fr_shop","params":{"retrofit":"added_floor"}},
+ {"name":"civic_U","family":"civic","params":{"programme":"school","plan":"U","style":"fr","pavilion":true,"pavilion.top":"segmental","cornerPavilions":true}},
+ {"name":"crown_frame","family":"highrise_new","params":{"crown":"frame","crownH":6,"corner":"solid"}},
+ {"name":"crown_fins","family":"highrise_new","params":{"crown":"fins","crownH":6,"corner":"solid"}},
+ {"name":"crown_slope","family":"highrise_new","params":{"crown":"sloped_glass","crownH":6,"corner":"solid"}},
+ {"name":"crown_bar","family":"highrise_new","params":{"crown":"rooftop_bar","crownH":6,"corner":"solid"}},
+ {"name":"temple_cong","family":"temple","params":{"style":"dinh","plan":"cong","gate":"tamquan","hall.bays":5,"hall.bayW":3.2,"hall.depth":9}},
+ {"name":"temple_chua","family":"temple","params":{"style":"chua","roof":"double","bell":true,"stupas":3,"gate":"tamquan","hall.bays":5,"hall.bayW":3.2,"hall.depth":9}}
+]

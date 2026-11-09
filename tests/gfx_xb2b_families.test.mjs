@@ -30,19 +30,20 @@ for(const family of families)test('XB2b family topology, ceiling, party and roof
   }
   if(family==='collective_old'||family==='port_warehouse')assert.equal(built.walls.length,4);
   if(family==='highrise_new'){
-   assert.equal(built.walls.length,4*Math.ceil(input.rec.floors/4));
+   // The pinned chamfered tower has eight edges and a separate parapet band.
+   assert.equal(built.walls.length,8*(Math.ceil(input.rec.floors/4)+1));
    assert.ok(built.features.some(f=>f.kind==='crown-card-envelope'));
   }
   if(family==='tube_90s')assert.equal(built.features.filter(f=>f.kind==='balcony-row').length,input.rec.floors-1);
   if(family==='fr_shop')assert.ok(built.features.some(f=>f.kind==='cornice-prism'));
-  if(family==='civic')assert.equal(built.features.filter(f=>f.kind==='plinth-strip').length,4);
+  if(family==='civic')assert.equal(built.features.filter(f=>f.kind==='plinth-strip').length,14);
   const reference=assembleBuilding({...input,profile:family==='temple'?'T1':profile,catalog}).roof;
   const roof=simplifiedRoof(input,{profile,catalog,level:1}).roof;
   assert.equal(roof.form,reference.form);
   assert.deepEqual(roof.faces.filter(f=>f.surface).map(f=>f.vertices),reference.faces.filter(f=>f.surface).map(f=>f.vertices));
   const party=fixture(family);
   party.lay.edges[1].role='party';party.rec.edgeRoles[1]='party';party.lay.edges[1].bays=[];
-  party.rec.partyEaves={1:party.lay.eave};
+  party.rec.partyEaves={1:party.lay.eave+(party.lay.storeys.parapet??0)};
   const hidden=buildLod1Chunks(party,{profile,cards,catalog});
   assert.ok(!hidden.walls.some(w=>w.edge===1));
   assert.ok(!hidden.chunks.flatMap(c=>c.cardFaces??[]).flatMap(f=>f.cells).some(c=>c.edge===1));

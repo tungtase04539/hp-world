@@ -5,6 +5,9 @@ import {layout as footprintLayout} from './grammar.js';
 import {assemble as assembleFront,shopfrontSlots,slotFamily,chooseFront,shopfrontData,shopLightGrid} from './shopfront.js';
 import {KIT_RENDER} from './render_consts.js';
 import {convexSkeleton} from './skeleton.js';
+import {buildingMassing,componentInputs,convexInset,clipBayFaces,clipFootprintFaces,streetFrame} from './massing.js';
+import {highriseCrown} from './highrise.js';
+import {templeStructure} from './temple.js';
 import {nightRuleIndex,windowKey,windowSpec,NIGHT_RULES,nightBrightness} from './night.js';
 const EPS=1e-8,UP=[0,1,0],TAU=2*Math.PI;
 const add=(a,b)=>a.map((x,i)=>x+b[i]),sub=(a,b)=>a.map((x,i)=>x-b[i]),mul=(a,k)=>a.map(x=>x*k),dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
@@ -16,12 +19,13 @@ function face(vertices,normal,meta={}){return {vertices:orient(vertices,normal),
 /** The winding/outward calculation is the one in XB1 grammar.layout's slot frame. */
 export function edgeFrames(rec,lay){
  const P=rec.footprint,winding=P.reduce((sum,a,i)=>sum+a[0]*P[(i+1)%P.length][1]-P[(i+1)%P.length][0]*a[1],0);
- return lay.edges.map(e=>{const a=P[e.edge],b=P[(e.edge+1)%P.length],dx=(b[0]-a[0])/e.length,dz=(b[1]-a[1])/e.length,outward=winding>0?[dz,0,-dx]:[-dz,0,dx];return {origin:[a[0],rec.groundHeight??0,a[1]],u:[dx,0,dz],out:outward,edge:e.edge};});
+ return lay.edges.map(e=>{const a=P[e.edge],b=P[(e.edge+1)%P.length],dx=(b[0]-a[0])/e.length,dz=(b[1]-a[1])/e.length,outward=winding>0?[dz,0,-dx]:[-dz,0,dx];return {origin:[a[0],rec.groundHeight??0,a[1]],u:[dx,0,dz],out:outward,edge:e.edge,length:e.length};});
 }
 const transform=(f,p)=>add(f.origin,add(mul(f.u,p[0]),[f.out[0]*p[2],p[1],f.out[2]*p[2]]));
 function rotate(p,rot){let [x,y,z]=p;const [rx,ry,rz]=rot.map(d=>d*Math.PI/180);let c=Math.cos(rz),s=Math.sin(rz);[x,y]=[c*x-s*y,s*x+c*y];c=Math.cos(ry);s=Math.sin(ry);[x,z]=[c*x+s*z,-s*x+c*z];c=Math.cos(rx);s=Math.sin(rx);return [x,c*y-s*z,s*y+c*z];}
 function partTransform(p,q){const r=rotate(q,p.rot||[0,0,0]),f=p.frame;return f?add(p.centre,add(mul(f.u,r[0]),add(mul(UP,r[1]),mul(f.out,r[2])))):add(p.centre,r);}
 export function primitiveFaces(p){
+ if(p.shape==='mesh')return p.meshFaces.map(f=>({...f,part:p,shell:!!p.shell,key:p.key+':'+f.key}));
  const s=p.size,meta={part:p,key:p.key,matRef:p.matRef,texRef:p.texRef,colourRef:p.colourRef,cell:p.cell,mode:p.mode,role:p.role,reveal:!!p.reveal,shelter:p.shelter||0},out=[];
  const push=(verts,n)=>{if(p.omitBack&&n[0]===0&&n[1]===0&&n[2]===-1)return;const wanted=unit(sub(partTransform(p,n),p.centre));out.push(face(verts.map(q=>partTransform(p,q)),wanted,meta));};
  if(p.shape==='plane'){const [w,h]=s;push([[-w/2,-h/2,0],[w/2,-h/2,0],[w/2,h/2,0],[-w/2,h/2,0]],[0,0,1]);}
@@ -70,19 +74,24 @@ function wallGeometry(rec,lay,frames,inner,edge,bottom,top,openings,thickness){
  }
  return {wall:{edge,length:L,bottom,top,thickness,outerStart,outerEnd,innerStart,innerEnd,bays:e.bays,openings:holes,panels},faces};
 }
-const canonicalRoof=form=>/sawtooth/i.test(form)?'sawtooth':/monitor/i.test(form)?'monitor':/mansard/i.test(form)?'mansard':/vnRoof|curved|single|double|triple/i.test(form)?'vnRoof':/hip|pyramid/i.test(form)?'hip_tile':/gable|ngoi/i.test(form)?'gable':/mono|lean|shed/i.test(form)?'shed':'flat';
+export const canonicalRoof=form=>/sawtooth/i.test(form)?'sawtooth':/monitor/i.test(form)?'monitor':/mansard/i.test(form)?'mansard':/vnRoof|curved|single|double|triple/i.test(form)?'vnRoof':/hip|pyramid/i.test(form)?'hip_tile':/gable|ngoi/i.test(form)?'gable':/mono|lean|shed/i.test(form)?'shed':'flat';
 function clipAt(poly,axis,value,keepAbove){const out=[];for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],da=(a[axis]-value)*(keepAbove?1:-1),db=(b[axis]-value)*(keepAbove?1:-1);if(da>=-EPS)out.push(a);if((da>EPS&&db<-EPS)||(da<-EPS&&db>EPS))out.push(lerp(a,b,da/(da-db)));}return out;}
 function splitBy(poly,axis,breaks){let polys=[poly];for(const value of breaks){polys=polys.flatMap(q=>{if(Math.min(...q.map(p=>p[axis]))>=value-EPS||Math.max(...q.map(p=>p[axis]))<=value+EPS)return [q];return [clipAt(q,axis,value,false),clipAt(q,axis,value,true)].filter(p=>p.length>=3&&Math.abs(area(p))>EPS);});}return polys;}
 function distanceEdge(p,a,b){const d=[b[0]-a[0],b[1]-a[1]],l=d[0]*d[0]+d[1]*d[1],t=l?Math.max(0,Math.min(1,((p[0]-a[0])*d[0]+(p[1]-a[1])*d[1])/l)):0;return Math.hypot(p[0]-a[0]-d[0]*t,p[1]-a[1]-d[1]*t);}
 export function roofGeometry(rec,lay,frame,params,profile){
- const P=rec.footprint.map(p=>{const d=[p[0]-frame.origin[0],0,p[1]-frame.origin[2]];return [dot(d,frame.u),dot(d,frame.out)];}),xs=P.map(p=>p[0]),zs=P.map(p=>p[1]),lo=[Math.min(...xs),Math.min(...zs)],hi=[Math.max(...xs),Math.max(...zs)],span=hi.map((x,i)=>x-lo[i]),axis=span[0]<=span[1]?0:1,along=1-axis,middle=(lo[axis]+hi[axis])/2,half=span[axis]/2;
+ const P=rec.footprint.map(p=>{const d=[p[0]-frame.origin[0],0,p[1]-frame.origin[2]];return [dot(d,frame.u),dot(d,frame.out)];}),xs=P.map(p=>p[0]),zs=P.map(p=>p[1]),lo=[Math.min(...xs),Math.min(...zs)],hi=[Math.max(...xs),Math.max(...zs)],span=hi.map((x,i)=>x-lo[i]),axis=lay.roof.axis??(span[0]<=span[1]?0:1),along=1-axis,middle=(lo[axis]+hi[axis])/2,half=span[axis]/2;
  const form=canonicalRoof(lay.roof.form),skeleton=form==='hip_tile'?convexSkeleton(P):null,pitch=(form==='mansard'?params['mansard.pitch']??KIT_RENDER.mansardPitch:lay.roof.pitch??params.roofPitch??params.pitch??KIT_RENDER.roofPitch)*Math.PI/180,slope=Math.tan(pitch),base=lay.eave,thick=KIT_RENDER.roofThickness,breaks=[[],[]];
  if(['gable','hip_tile','mansard','monitor'].includes(form))breaks[axis].push(middle);
  if(form==='hip_tile'&&!skeleton){breaks[along].push((lo[along]+hi[along])/2);for(let i=1;i<KIT_RENDER.hipSubdivisions;i++)for(let a=0;a<2;a++)breaks[a].push(lo[a]+span[a]*i/KIT_RENDER.hipSubdivisions);}
  if(form==='mansard'){const run=Math.min(half,(params.upperH||lay.storeys.upper[0]||lay.storeys.ground)/slope);breaks[axis].push(lo[axis]+run,hi[axis]-run);}
  if(form==='sawtooth'){for(let x=lo[axis]+KIT_RENDER.sawtoothSpan;x<hi[axis]-EPS;x+=KIT_RENDER.sawtoothSpan)breaks[axis].push(x);for(let x=lo[axis]+KIT_RENDER.sawtoothSpan*Math.tan(KIT_RENDER.sawtoothSteep*Math.PI/180)/(Math.tan(KIT_RENDER.sawtoothShallow*Math.PI/180)+Math.tan(KIT_RENDER.sawtoothSteep*Math.PI/180));x<hi[axis]-EPS;x+=KIT_RENDER.sawtoothSpan)breaks[axis].push(x);}
  if(form==='monitor')breaks[axis].push(middle-half*KIT_RENDER.monitorWidthFraction,middle+half*KIT_RENDER.monitorWidthFraction);
- if(form==='vnRoof'){const [ns,nt]=KIT_RENDER.roofSegments[profile];for(let j=1;j<ns;j++)breaks[along].push(lo[along]+span[along]*j/ns);for(let j=1;j<nt;j++)breaks[axis].push(lo[axis]+span[axis]*j/nt);}
+ if(form==='vnRoof'){
+  const [ns,nt]=KIT_RENDER.roofSegments[profile];
+  for(let j=1;j<ns;j++)breaks[along].push(lo[along]+span[along]*j/ns);
+  for(let j=1;j<nt;j++)breaks[axis].push(lo[axis]+span[axis]*j/nt);
+  breaks[axis].push(middle); // split the odd middle strip at its actual ridge
+ }
  const polygons=skeleton?skeleton.polygons:[];if(!skeleton)for(const t of triangulate(P)){for(const q of splitBy(t.map(i=>P[i]),0,[...new Set(breaks[0])].sort((a,b)=>a-b)))for(const r of splitBy(q,1,[...new Set(breaks[1])].sort((a,b)=>a-b)))polygons.push(r);}
  const height=(p,region)=>{const a=p[axis],edgeDistance=Math.max(0,Math.min(a-lo[axis],hi[axis]-a));
   if(form==='flat')return 0;if(form==='shed')return (a-lo[axis])*slope;if(form==='gable')return edgeDistance*slope;
@@ -91,7 +100,8 @@ export function roofGeometry(rec,lay,frame,params,profile){
   if(form==='sawtooth'){const start=lo[axis]+Math.floor((region[axis]-lo[axis])/KIT_RENDER.sawtoothSpan)*KIT_RENDER.sawtoothSpan,t=a-start,peak=KIT_RENDER.sawtoothSpan*Math.tan(KIT_RENDER.sawtoothSteep*Math.PI/180)/(Math.tan(KIT_RENDER.sawtoothShallow*Math.PI/180)+Math.tan(KIT_RENDER.sawtoothSteep*Math.PI/180));return t<=peak?t*Math.tan(KIT_RENDER.sawtoothShallow*Math.PI/180):(KIT_RENDER.sawtoothSpan-t)*Math.tan(KIT_RENDER.sawtoothSteep*Math.PI/180);}
   if(form==='monitor'){if(Math.abs(region[axis]-middle)<half*KIT_RENDER.monitorWidthFraction-EPS)return edgeDistance*slope+KIT_RENDER.monitorRise;return edgeDistance*slope;}
   const q=Math.abs(a-middle)/Math.max(EPS,half),rise=params['roofParams.rise']??params.rise??span[axis]*KIT_RENDER.templeRise,lift=params['roofParams.lift']??params.lift??KIT_RENDER.roofLift,flare=params['roofParams.flare']??params.flare??KIT_RENDER.roofFlare,sag=params['roofParams.sag']??params.sag??KIT_RENDER.roofSag,c=Math.abs(p[along]-(lo[along]+hi[along])/2)/Math.max(EPS,span[along]/2);
-  return rise*(1-q)*(1-flare*q)-sag*rise*q*(1-q)+lift*q*q*c*c;
+  const roofH=rise*(1-q)*(1-flare*q)-sag*rise*q*(1-q)+lift*q*q*c*c;
+  return params._roofCutM==null?roofH:Math.min(roofH,params._roofCutM);
  };
  const faces=[],surfaces=[],edgeMap=new Map(),key=p=>p.map(x=>x.toFixed(6)).join(',');
  for(const poly of polygons){const region=[poly.reduce((s,p)=>s+p[0],0)/poly.length,poly.reduce((s,p)=>s+p[1],0)/poly.length];for(let j=1;j<poly.length-1;j++){
@@ -112,7 +122,7 @@ function moduleFor(family,params,edge,bay,floor,index){
  if(family==='tube_old'){if(!floor&&front)return 'shopfront';return front&&floor&&/door|loggia/.test(params.upperLayout?.[floor-1]||'')?'door_upper':front?'window_single':'window_small';}
  if(family==='tube_90s')return !floor&&front?'shopfront':front&&floor&&/balc/.test(params.upperLayout?.[floor-1]||'')?'balc_door':'window_single';
  if(family==='tube_new')return !floor&&front?'shopfront':'glazing_bay';
- if(family==='fr_shop')return !floor&&front?'shopfront':'tall_window';
+ if(family==='fr_shop')return params._artModern?'added_floor':!floor&&front?'shopfront':'tall_window';
  if(family==='fr_villa')return !floor&&front&&index===0?'entry_door':'arch_window';
  if(family==='collective_old'){if(bay.kind==='stair')return 'STAIR';const flats=params.flatStates||[],cols=Math.max(1,Math.round((params.flats_top||KIT_RENDER.collectiveFallbackColumns)));return flats[(floor*cols+Math.floor(index/2))%Math.max(1,flats.length)]||(!floor?'GF_ROOM':'ORIG_WIN');}
  if(family==='highrise_new'){if(floor<(params.podium||0))return 'PODIUM_BAY';if(!front)return 'CORE_WALL';if(params.facade==='CW')return 'CW';if(params.facade==='RIBBON')return 'RIBBON';if(params.facade==='FRAME_GRID')return 'GRID';if(params.facade==='APT_LOGGIA')return 'APT_LOGGIA';return bay.kind==='window'?'APT_WIN':index%KIT_RENDER.highrisePatternBays===KIT_RENDER.highriseACBay?'APT_AC':'APT_BALC';}
@@ -127,9 +137,9 @@ function moduleFor(family,params,edge,bay,floor,index){
 const PREVIOUS_PROFILE={T2M:'T1',T2:'T2M',T3:'T2'};
 // A cap may remove additional detail, but must preserve every part kept below this profile.
 function capProtected(input,tris,cap){const previous=PREVIOUS_PROFILE[input.profile];return tris>cap&&previous?new Set(assembleBuilding({...input,profile:previous}).parts.map(p=>p.key)):null;}
-function partTris(p){if(p.shape==='plane')return 2;if(p.shape==='cyl')return (p.segments||12)*4;return p.wedge?8:p.omitBack?10:12;}
+function partTris(p){if(p.shape==='mesh')return p.meshFaces.reduce((n,f)=>n+f.vertices.length-2,0);if(p.shape==='plane')return 2;if(p.shape==='cyl')return (p.segments||12)*4;return p.wedge?8:p.omitBack?10:12;}
 function capCounts(raw,faces,parts,emit){
- const shellTris=faces.reduce((s,f)=>s+f.vertices.length-2,0),moduleTris=parts.reduce((s,p)=>s+partTris(p),0)+emit.length*2;
+ const shellTris=faces.reduce((s,f)=>s+f.vertices.length-2,0)+parts.filter(p=>p.shell).reduce((s,p)=>s+partTris(p),0),moduleTris=parts.filter(p=>!p.shell).reduce((s,p)=>s+partTris(p),0)+emit.length*2;
  return {shellTris,moduleTris,tris:shellTris+moduleTris,capTris:raw.budget?moduleTris:shellTris+moduleTris,capScope:raw.budget?'modules':'building'};
 }
 function capFor(raw,profile,frontage,used,params){
@@ -141,14 +151,20 @@ function capFor(raw,profile,frontage,used,params){
  return cap;
 }
 function roofSource(raw,p,rec,lay){const params={...p};if(raw.family==='f11_estate'&&p.style==='indochine'&&p.styleRoofMat)params.roofMat=p.styleRoofMat;if(raw.family==='f12_roadside'&&p.subkit==='temporary'&&p.subkitAge!=null)params.age=p.subkitAge;
- const pinned=rec.type?.pins?.roof;let form=lay.roof.form;if(pinned&&canonicalRoof(pinned)!==canonicalRoof(form))form=pinned;if(raw.family==='temple'&&!pinned)form='vnRoof';return {params,lay:{...lay,roof:{...lay.roof,form}}};}
+ const pinned=rec._artRoofForm??rec.type?.pins?.roof;let form=lay.roof.form;
+ if(pinned&&canonicalRoof(pinned)!==canonicalRoof(form))form=pinned;
+ if(raw.family==='temple'&&!pinned)form='vnRoof';
+ // F5's authored crown and roof plant sit on a flat deck. A legacy RB shed or
+ // gable pin otherwise encloses the crown and erases its drawn silhouette.
+ if(raw.family==='highrise_new')form=KIT_RENDER.artHighrise.roofForm;
+ return {params,lay:{...lay,roof:{...lay.roof,form}}};}
 function splitMassing(input,polygon,splitFloor,label){
  const {rec,lay,params,profile,kitRaw}=input,heights=[lay.storeys.ground,...lay.storeys.upper],lowerH=heights.slice(0,splitFloor),upperH=heights.slice(splitFloor),splitY=lowerH.reduce((a,b)=>a+b,0);
  if(!upperH.length)return null;
  const lowerParams={...params,roofClutter:{},clutterTank:'none',clutterSolar:false,clutterPots:false,clutterAntenna:false},upperParams={...params,podium:0};
  const lowerLay={...lay,eave:splitY,storeys:{ground:lowerH[0],upper:lowerH.slice(1),parapet:0},roof:{form:'flat'},rearStep:null};
  const oldFrames=edgeFrames(rec,lay),front=oldFrames[rec.frontEdge??0],upperEdges=polygon.map((a,i)=>{const b=polygon[(i+1)%polygon.length],mid=[(a[0]+b[0])/2,(a[1]+b[1])/2],d=[b[0]-a[0],b[1]-a[1]],L=Math.hypot(...d);return oldFrames.map((f,j)=>({j,score:Math.abs(dot([d[0]/L,0,d[1]/L],f.u))<KIT_RENDER.frameAlignment?Infinity:Math.abs(dot([mid[0]-f.origin[0],0,mid[1]-f.origin[2]],f.out))})).sort((a,b)=>a.score-b.score||a.j-b.j)[0];}),newFront=upperEdges.findIndex(e=>e.j===(rec.frontEdge??0));
- const upperRec={...rec,_massing:true,_floorOffset:(rec._floorOffset||0)+splitFloor,_totalFloors:rec._totalFloors||rec.floors,footprint:polygon,frontEdge:newFront>=0?newFront:0,edgeRoles:upperEdges.map(e=>Number.isFinite(e.score)?rec.edgeRoles[e.j]:'back'),partyEaves:Object.fromEntries(upperEdges.map((e,i)=>[i,Math.max(0,(rec.partyEaves?.[e.j]??0)-splitY)])),floors:upperH.length,groundHeight:(rec.groundHeight??0)+splitY};
+ const upperRec={...rec,_massing:true,_floorOffset:(rec._floorOffset||0)+splitFloor,_totalFloors:rec._totalFloors||rec.floors,footprint:polygon,frontEdge:newFront>=0?newFront:0,edgeRoles:upperEdges.map(e=>Number.isFinite(e.score)?rec.edgeRoles[e.j]:'back'),partyEaves:Object.fromEntries(upperEdges.map((e,i)=>[i,Math.max(0,(rec.partyEaves?.[e.j]??0)-splitY)])),_artOriginalEdges:rec._artOriginalEdges?upperEdges.map(e=>rec._artOriginalEdges[e.j]):undefined,floors:upperH.length,groundHeight:(rec.groundHeight??0)+splitY};
  const upperLay=footprintLayout(upperRec,kitRaw,upperParams);upperLay.storeys={ground:upperH[0],upper:upperH.slice(1),parapet:lay.storeys.parapet};upperLay.eave=upperH.reduce((a,b)=>a+b,0);upperLay.roof=lay.roof;upperLay.shopfront=null;upperLay.rearStep=null;
  const lo=assembleBuilding({...input,rec:{...rec,_massing:true,_secondaryBase:true,_totalFloors:rec._totalFloors||rec.floors,floors:lowerH.length},params:lowerParams,lay:lowerLay}),hi=assembleBuilding({...input,rec:upperRec,params:upperParams,lay:upperLay,neighbours:{}});
  for(const [name,a]of [['base',lo],['upper',hi]]){for(const p of [...a.parts,...a.emit]){p.key=label+':'+name+':'+p.key;if(p.openingKey)p.openingKey=label+':'+name+':'+p.openingKey;if(name==='upper')p.floor=(p.floor??0)+splitFloor;}for(const f of a.faces)f.key=label+':'+name+':'+f.key;}
@@ -207,11 +223,15 @@ export function assembleBuilding({rec,kitRaw,kitNorm,params,lay,profile='T3',cat
  if(!rec?.footprint?.length||!lay||!catalog)throw Error('assembleBuilding requires footprint, layout and catalogue');
  const norm=kitNorm||normalizeKit(kitRaw),family=kitRaw.family,source=roofSource(kitRaw,params,rec,lay);params=source.params;lay=source.lay;
  if(profile==='T0')return {id:rec.id,parts:[],faces:[],walls:[],roof:{form:canonicalRoof(lay.roof.form),faces:[]},emit:[],tris:0,cap:0,partsByTier:{},decisions:[],dropped:[]};
+ if(!rec._artPart&&!rec._artSkip){
+  const composition=buildingMassing({rec,kitRaw,params,lay});
+  if(composition?.parts.length)return composedBuilding({rec,kitRaw,kitNorm:norm,params,lay,profile,catalog,neighbours,hour,state},composition);
+ }
  if(family==='f12_roadside')return roadsideBuilding({rec,kitRaw,kitNorm:norm,params,lay,profile,state,hour});
  if(!rec._massing){
   const input={rec,kitRaw,kitNorm:norm,params,lay,profile,catalog,neighbours,hour,state};
   if(family==='highrise_new'&&(rec.area??Math.abs(area(rec.footprint)))>=KIT_RENDER.podium.area&&rec.floors>=KIT_RENDER.podium.floors&&stream(rec.id,'podium:setback')<KIT_RENDER.podium.probability){
-   const depth=KIT_RENDER.podium.min+(KIT_RENDER.podium.max-KIT_RENDER.podium.min)*stream(rec.id,'podium:depth'),polygon=insetRing(rec.footprint,edgeFrames(rec,lay),depth);
+   const depth=KIT_RENDER.podium.min+(KIT_RENDER.podium.max-KIT_RENDER.podium.min)*stream(rec.id,'podium:depth'),polygon=(rec._artPart?convexInset(rec._artEnvelope??rec.footprint,depth):null)??insetRing(rec.footprint,edgeFrames(rec,lay),depth);
    if(Math.abs(area(polygon))>EPS&&polygon.every(p=>pointInside(p,rec.footprint))){const a=splitMassing(input,polygon,Math.min(rec.floors-1,Math.max(1,params.podium||1)),'podium-setback');if(a)return a;}
   }
   if(lay.rearStep&&rec.floors>1){const frame=edgeFrames(rec,lay)[rec.frontEdge??0],local=rec.footprint.map(p=>[dot([p[0]-frame.origin[0],0,p[1]-frame.origin[2]],frame.u),-dot([p[0]-frame.origin[0],0,p[1]-frame.origin[2]],frame.out)]),clipped=clipAt(local,1,lay.rearStep.depthFrom,false),polygon=clipped.map(p=>[frame.origin[0]+frame.u[0]*p[0]-frame.out[0]*p[1],frame.origin[2]+frame.u[2]*p[0]-frame.out[2]*p[1]]);
@@ -220,9 +240,10 @@ export function assembleBuilding({rec,kitRaw,kitNorm,params,lay,profile='T3',cat
  }
  const frames=edgeFrames(rec,lay),thickness=params.wallThickness||kitRaw.modules?.wall_panel?.size?.[2]||kitRaw.modules?.bay_wall?.size?.[2]||KIT_RENDER.wallThickness,inner=insetRing(rec.footprint,frames,thickness),parts=[],faces=[],walls=[],emit=[],decisions=[...norm.invalidFields],dropped=[],used=[],openings=lay.edges.map(()=>[]);
  const heights=[lay.storeys.ground,...lay.storeys.upper],floorStarts=[];let y=0;for(const H of heights){floorStarts.push(y);y+=H;}
+ if(rec._artNoFacade)lay={...lay,edges:lay.edges.map(edge=>({...edge,bays:[]}))};
  const frontIndex=rec.frontEdge??0,frontBays=lay.edges[frontIndex].bays;
  let pavilion=null;
- if(family==='civic'&&params.style==='fr'&&params.pavilion&&frontBays.length){
+ if(family==='civic'&&params.style==='fr'&&params.pavilion&&frontBays.length&&!rec._artSkip&&!rec._artPart){
   const count=Math.min(frontBays.length,params['pavilion.bays']||1);
   const start=Math.floor((frontBays.length-count)/2),end=start+count;
   const x0=frontBays.slice(0,start).reduce((s,b)=>s+b.w,0);
@@ -233,10 +254,9 @@ export function assembleBuilding({rec,kitRaw,kitNorm,params,lay,profile='T3',cat
   // existing cap before moving windows; never leave a half-built pavilion.
   const plain=assembleBuilding({rec,kitRaw,kitNorm:norm,params:{...params,pavilion:false},
    lay,profile,catalog,neighbours,hour,state});
-  const reserve=64+count*heights.length*20;
-  if(plain.capTris+reserve>plain.cap){
-   pavilion=null;decisions.push('Civic pavilion omitted: existing kit cap has insufficient headroom');
-  }
+  // Valid authored pavilions use composedBuilding above. A degenerate surveyed
+  // intersection must keep the plain RB envelope, rather than project outside it.
+  pavilion=null;decisions.push('Civic pavilion fallback: invalid surveyed composition');
  }
  const contextBase={...params,id:rec.id,W:params.bayW||KIT_RENDER.moduleDefaults.bay ,
   H:lay.storeys.ground,
@@ -270,16 +290,20 @@ export function assembleBuilding({rec,kitRaw,kitNorm,params,lay,profile='T3',cat
     part.module==='STAIR'?'stair':family==='temple'?'hall':undefined}),hour});
  }
  function place(id,edgeIndex,x0,y0,W,H,options={}){
-  const m=norm.modules[id];if(!m)return [];const frame=frames[edgeIndex],ctx={...contextBase,W,H,bayWidth:W,frontage:W,...options.vars,...(KIT_RENDER.positionRepairs[family]?{_partPurpose:edgeIndex+':'+options.floor+':'+options.bay}:{})},local=expandModule(norm,id,ctx,profile,state),result=[];used.push(m.source);
+  const m=norm.modules[id];if(!m)return [];const frame=frames[edgeIndex],ctx={...contextBase,W,H,bayWidth:W,frontage:W,...options.vars,...(KIT_RENDER.positionRepairs[family]?{_partPurpose:edgeIndex+':'+options.floor+':'+options.bay}:{})},local=expandModule(norm,id,ctx,profile,state),result=[];if(!options.capPrunableExtra)used.push(m.source);
   for(const part of local){
    if(part.helper){decisions.push(family+'/'+id+': helper '+part.helper.fn+' is represented by the footprint roof/shell where applicable');continue;}
-   if((profile==='T1'||profile==='T2M')&&Math.abs(part.rot[1])===90&&/railing|rail|cage/.test(String(part.texRef||part.matRef)))continue;
+   const frenchBalcony=family==='fr_shop'&&/^(?:balconette|balcony_bay|balcony_continuous)$/.test(id);
+   if((profile==='T1'||profile==='T2M')&&!frenchBalcony&&Math.abs(part.rot[1])===90&&/railing|rail|cage/.test(String(part.texRef||part.matRef)))continue;
    if(part.matRef==='glass'&&norm.dialect==='f789'){
     // The authored thin glass box marks the opening. Cards retain it on low profiles.
     part.shape='plane';part.size=part.size.slice(0,2);if(profile==='T1'||profile==='T2M'){part.matRef='facadeCard';part.texRef=m.source.atlasCell?.split('#')[0]||null;}
    }else if((profile==='T1'||profile==='T2M')&&part.matRef==='glass')continue;
-   if(profile==='T1'&&/console|capital|pilaster|vent_band|pergola/.test(id))continue;
-   if(profile==='T1'&&part.shape==='box'&&(options.opening||/window|door|shopfront|parapet|balustrade|sill|architrave|coping|trim|cornice|eave|hood|frame|WIN|CW|GRID|RIBBON/.test(id))){
+   if(profile==='T1'&&/console|capital|pilaster|vent_band|pergola/.test(id)&&!(family==='fr_shop'&&id==='pilaster'))continue;
+   const keepDepth=family==='fr_villa'&&id==='eave'||family==='fr_shop'&&
+    (id==='cornice'||id==='pilaster'||id==='balconette'||id==='balcony_bay'||options.opening)||
+    family==='civic'&&(id==='gallery_bay'||id==='cornice_fr'||id==='win_soc_hood');
+   if(profile==='T1'&&!keepDepth&&part.shape==='box'&&(options.opening||/window|door|shopfront|parapet|balustrade|sill|architrave|coping|trim|cornice|eave|hood|frame|WIN|CW|GRID|RIBBON/.test(id))){
     part.centre[2]+=(part.size[2]||0)/2;part.size=part.size.slice(0,2);part.shape='plane';part.rot=[0,0,0];
    }
    if(profile==='T1'&&family==='collective_old'&&(lay.edges[edgeIndex].role!=='front'||part.shape!=='plane'&&!/GF_EXT|HANGING/.test(id)))continue;
@@ -290,9 +314,11 @@ export function assembleBuilding({rec,kitRaw,kitNorm,params,lay,profile='T3',cat
    if(part.shape==='plane'&&/wall/.test(part.matRef)&&part.centre[2]<0&&(Math.abs(part.rot[0])===90||Math.abs(part.rot[1])===90))continue;
    const projection=pavilion&&edgeIndex===frontIndex&&
     options.bay>=pavilion.start&&options.bay<pavilion.end?pavilion.projection:0;
-   const localCentre=add(part.centre,[x0,y0,options.n||projection]);
-   if(profile==='T1'&&options.opening&&part.shape==='plane')localCentre[2]=projection;
+   const localCentre=add(part.centre,[x0,y0,(options.n||projection)+
+    (id==='added_floor'?KIT_RENDER.artFrench.addedSetbackM:0)]);
+   if(profile==='T1'&&family!=='fr_shop'&&options.opening&&part.shape==='plane')localCentre[2]=projection;
    const out={...part,key:edgeIndex+':'+options.floor+':'+options.bay+':'+id+':'+part.key,centre:transform(frame,localCentre),frame,segments:KIT_RENDER.cylinderSegments[profile],role:lay.edges[edgeIndex].role,mode:options.opening?3:undefined,priority:options.opening?0:options.priority??2,module:id,floor:options.floor,bay:options.bay};
+   if(frenchBalcony){out.massing=true;out.priority=0;}
    // These jamb/sill backs lie inside the opaque wall, outside the opening.
    // Keeping them creates needless coplanar fragments between adjoining trims.
    if(norm.dialect==='f123'&&options.opening&&part.matRef==='trim'&&part.shape==='box'&&part.rot.every(v=>v===0)&&localCentre[2]-part.size[2]/2<=0)out.omitBack=true;
@@ -300,17 +326,39 @@ export function assembleBuilding({rec,kitRaw,kitNorm,params,lay,profile='T3',cat
    result.push(out);parts.push(out);
   }
   if(options.opening){
+   if(rec._artPart)for(const part of result){
+    part.priority=2;
+    if(family==='civic'&&id==='gallery_bay'){
+     part.priority=0;part.massing=true;
+    }
+   }
    const cells=result.filter(p=>p.shape==='plane'&&Math.abs(p.rot[1])<1&&Math.abs(p.rot[0])<1&&!/railing|rail|cage|wall|steel/.test(String(p.matRef))||p.matRef==='glass');
    const chosen=cells[0];if(chosen){const local=partLocalCentre(chosen,frame),w=chosen.size[0],h=chosen.size[1],x1=Math.max(0,local[0]-w/2),x2=Math.min(lay.edges[edgeIndex].length,local[0]+w/2),yy0=Math.max(floorStarts[options.floor],local[1]-h/2),yy1=Math.min(floorStarts[options.floor]+H,local[1]+h/2);
+    // Window trim is detail; the canonical opening and the component shell are
+    // protected. Additional wings must spend the existing building allowance.
+    if(rec._artPart)chosen.priority=0;
     const projection=pavilion&&edgeIndex===frontIndex&&
      options.bay>=pavilion.start&&options.bay<pavilion.end?pavilion.projection:0;
     if(x2>x1+EPS&&yy1>yy0+EPS){
      openings[edgeIndex].push({x0:x1,x1:x2,y0:yy0,y1:yy1,
-      inset:profile==='T1'?0:Math.max(thickness,projection-local[2]),module:id});
+      inset:profile==='T1'&&family!=='fr_shop'?0:Math.max(thickness,projection-local[2]),module:id});
      chosen.size=[x2-x1,yy1-yy0];
-     chosen.centre=transform(frame,[(x1+x2)/2,(yy0+yy1)/2,profile==='T1'?projection:local[2]]);
-     emitFor(chosen,options.floor,options.bay,[x2-x1,yy1-yy0]);
+     chosen.centre=transform(frame,[(x1+x2)/2,(yy0+yy1)/2,profile==='T1'&&family!=='fr_shop'?projection:local[2]]);
+     emitFor(chosen,options.floor,typeof options.bay==='number'?options.bay+(rec._bayOffset??0):options.bay,[x2-x1,yy1-yy0]);
     }
+   }
+  }
+  if(rec._artPart)for(const part of result){
+   if(options.opening&&part.priority>0&&!part.massing&&id!=='gallery_bay'){
+    const fs=primitiveFaces(part),outer=Math.max(...fs.flatMap(f=>f.vertices).map(p=>dot(sub(p,frame.origin),frame.out)));
+    if(outer>EPS){const shift=mul(frame.out,-outer);part.centre=add(part.centre,shift);
+     if(part.shape==='mesh')part.meshFaces=part.meshFaces.map(f=>({...f,vertices:f.vertices.map(p=>add(p,shift))}));
+    }
+   }
+   if(part.shape==='plane'&&part.priority===0)continue;
+   const fs=primitiveFaces(part),project=p=>dot(sub(p,frame.origin),frame.u);
+   if(fs.some(f=>f.vertices.some(p=>project(p)<x0-EPS||project(p)>x0+W+EPS))){
+    part.meshFaces=clipBayFaces(fs,frame,x0,x0+W);part.shape='mesh';
    }
   }
   return result;
@@ -328,7 +376,7 @@ export function assembleBuilding({rec,kitRaw,kitNorm,params,lay,profile='T3',cat
  for(const slot of slots){if(!sfFamily)continue;const chosen=chooseFront(rec.id,slot.index,sfFamily,previous);previous.push(chosen);const a=assembleFront(slot.vars,chosen.plugin,{profile,state,pick:chosen.pick,family:sfFamily}),frame={...slot.frame,origin:[slot.frame.origin[0],rec.groundHeight??0,slot.frame.origin[2]]},edge=slot.edge,ef=frames[edge],centre=dot(sub(frame.origin,ef.origin),ef.u);
   Object.assign(slot,{plugin:chosen.plugin,pick:chosen.pick,signature:chosen.signature});
   lightGrid.push(...shopLightGrid({...slot,vars:a.vars},chosen.plugin,{profile,state,hour,pick:a.pick,signNight:stream(rec.id,'shop-sign-night:'+slot.index)<shopfrontData.plugins[chosen.plugin].signNight}).map(light=>({...light,slot:slot.index})));
-  openings[edge].push({x0:centre-a.vars.Wo/2,x1:centre+a.vars.Wo/2,y0:a.vars.hs,y1:a.vars.Ho,inset:profile==='T1'?0:a.vars.r,module:'D3-K'});
+  openings[edge].push({x0:centre-a.vars.Wo/2,x1:centre+a.vars.Wo/2,y0:a.vars.hs,y1:a.vars.Ho,inset:profile==='T1'&&family!=='fr_shop'?0:a.vars.r,module:'D3-K'});
   if(profile!=='T1'){const low=assembleFront(slot.vars,chosen.plugin,{profile:'T1',state,pick:chosen.pick,family:sfFamily});for(const p of low.parts.filter(p=>p.mod==='pool'))a.parts.push({...p,emitDisabled:true});}
   for(const p of a.parts){const out={...p,key:'shop:'+slot.index+':'+p.key,centre:transform(frame,p.centre),frame,role:'front',priority:1,mode:p.shape==='plane'?3:0,plugin:chosen.plugin,frontState:state,closure:a.pick.closure,shopLux:shopfrontData.plugins[chosen.plugin].lux,shopFloods:!!chosen.pick.floods,shopBladeLit:!!chosen.pick.blade||/^(khach_san|karaoke)$/.test(chosen.plugin),shopSignNight:stream(rec.id,'shop-sign-night:'+slot.index)<shopfrontData.plugins[chosen.plugin].signNight,module:'D3-K',floor:0,bay:slot.index};parts.push(out);if(p.mod==='interior'&&p.t==='p')emitFor(out,0,slot.index,p.size);}
  }
@@ -343,7 +391,9 @@ export function assembleBuilding({rec,kitRaw,kitNorm,params,lay,profile='T3',cat
     }
     if(family==='f10_suburban'&&bi>0&&params.windowsPerBay===0)continue;
     const id=moduleFor(family,params,edge,bay,floor,bi);if(!id||!norm.modules[id])continue;
-    const src=norm.modules[id].source,dims=src.size||src.dims,nominal=Array.isArray(dims)&&typeof dims[0]==='number'?dims[0]:bay.w,opening=/^win_|window|door|glazing|shopfront|WIN|BALC|CAGE|ENCLOSED|HANGING|STAIR|CW|RIBBON|GRID|CORE|PODIUM|kiosk|vent|panels|lattice|gallery/.test(id),width=norm.dialect==='f123'?Math.min(nominal,bay.w-2*thickness):bay.w;
+    const src=norm.modules[id].source,dims=src.size||src.dims,nominal=Array.isArray(dims)&&typeof dims[0]==='number'?dims[0]:bay.w,
+     opening=/^win_|window|door|glazing|shopfront|WIN|BALC|CAGE|ENCLOSED|HANGING|STAIR|CW|RIBBON|GRID|CORE|PODIUM|kiosk|vent|panels|lattice|gallery|added_floor/.test(id),
+     width=norm.dialect==='f123'?Math.min(nominal,bay.w-2*thickness):bay.w;
     const sill=norm.dialect==='f123'&&/window/.test(id)?KIT_RENDER.windowSill:family==='f10_suburban'&&id==='window'?params.sillHeight??KIT_RENDER.windowSill:family==='f11_estate'&&id==='window'?Math.max(0,(H-KIT_RENDER.estateWindowH)/2):0;
     const localVars={};if(family==='collective_old'){
      const flat=Math.floor(bi/2),key='flat:'+edge.edge+':'+floor+':'+flat;for(const name of ['cageCell','cageDepth','cageRoof','enclMat','hangDepth','winCell','doorCell']){const spec=kitRaw.params[name];if(!spec)continue;if(spec.dist==='uniform_int')localVars[name]=spec.min+Math.floor(stream(rec.id,key+':'+name)*(spec.max-spec.min+1));else if(spec.dist==='uniform')localVars[name]=spec.min+stream(rec.id,key+':'+name)*(spec.max-spec.min);else if(spec.values){let u=stream(rec.id,key+':'+name),sum=Object.values(spec.values).reduce((s,v)=>s+v,0);for(const [value,w]of Object.entries(spec.values)){u-=w/sum;if(u<=0){localVars[name]=Number.isFinite(+value)?+value:value;break;}}}}
@@ -357,7 +407,7 @@ export function assembleBuilding({rec,kitRaw,kitNorm,params,lay,profile='T3',cat
     }
    }
    if(edge.role==='front'){
-    const id=family==='fr_shop'?'cornice':family==='fr_villa'?'eave':null;if(id)place(id,edge.edge,offset,lay.eave,bay.w,1,{floor:heights.length,bay:bi});
+    const id=family==='fr_shop'&&!params._artModern?'cornice':family==='fr_villa'?'eave':null;if(id)place(id,edge.edge,offset,lay.eave,bay.w,1,{floor:heights.length,bay:bi});
    }
    offset+=bay.w;
   }
@@ -366,7 +416,7 @@ export function assembleBuilding({rec,kitRaw,kitNorm,params,lay,profile='T3',cat
  // keys keep a newly selected ornament from disturbing facade or clutter seeds.
  for(const edge of lay.edges){if(edge.role==='party')continue;let offset=0;
   for(const [bi,bay]of edge.bays.entries()){
-   if(edge.role==='front'&&family==='fr_shop'){
+   if(edge.role==='front'&&family==='fr_shop'&&!params._artModern){
     for(let floor=1;floor<heights.length;floor++){
      const bottom=floorStarts[floor],H=heights[floor],o={floor,bay:bi};
      const balcony={continuous:'balcony_continuous',per_bay:'balcony_bay',balconette:'balconette',centre_only:'balcony_bay'}[params.balcony];
@@ -387,9 +437,29 @@ export function assembleBuilding({rec,kitRaw,kitNorm,params,lay,profile='T3',cat
   }
  }
  const frontEdge=rec.frontEdge??0,frontLength=lay.edges[frontEdge].length;
+ if(family==='fr_shop'&&!rec._artPart){
+  const f=frames[rec.frontEdge??0],W=lay.edges[rec.frontEdge??0].length,c=KIT_RENDER.artRetrofit;
+  const add=(key,shape,centre,size,matRef,extra={})=>parts.push({key:'retrofit:'+key,shape,centre:transform(f,centre),size,rot:[0,0,0],frame:f,
+   matRef,role:'front',priority:2,tierMin:'T1',module:'retrofit',...extra});
+  if(params.retrofit==='tin_awning')add('tin_awning','box',[W/2,lay.storeys.ground+.1,c.awningDepth/2],
+   [W*c.awningFraction,c.awningThickness,c.awningDepth],'roof',{texRef:'roof_ton_rust',rot:[-c.awningPitch,0,0]});
+  if(params.retrofit==='ac_cluster')for(let i=0;i<c.acCount;i++)place('ac_unit',rec.frontEdge??0,
+   W/2+(i-(c.acCount-1)/2),lay.storeys.ground+.4,1,1,{floor:1,bay:'ac:'+i,capPrunableExtra:true});
+  if(params.retrofit==='closed_balcony'&&heights.length>1)add('closed_balcony','box',
+   [W/2,lay.storeys.ground+c.closedH/2,c.closedDepth/2],[Math.min(c.closedWidth,W*.8),c.closedH,c.closedDepth],
+   'glass',{priority:1});
+ }
  if(family==='fr_villa'&&params.veranda&&params.veranda!=='none')place(params.veranda.startsWith('arcade')?'arcade_bay':'porch',frontEdge,frontLength/2,0,frontLength,lay.storeys.ground,{floor:0,bay:'veranda'});
- if(family==='civic'&&params.stairTower)place('stair_tower',frontEdge,0,0,params.bay||contextBase.W,lay.eave,{floor:0,bay:'stair'});
- if(family==='temple'){
+ if(family==='civic'&&params._artStair)for(let floor=0;floor<heights.length;floor++)
+  place('stair_tower',frontEdge,0,floorStarts[floor],params.bay||contextBase.W,heights[floor],{floor,bay:'stair'});
+ if(family==='civic'&&rec._artPart&&!rec._artNoFacade&&params.plinthH>0)for(const edge of lay.edges){
+  const bottom=edge.role==='party'?rec.partyEaves?.[edge.edge]??0:0,H=params.plinthH;
+  if(bottom>=H)continue;
+  parts.push({key:'massing:plinth:'+edge.edge,shape:'plane',centre:transform(frames[edge.edge],[edge.length/2,(bottom+H)/2,KIT_RENDER.secondaryInset]),
+   size:[edge.length,H-bottom],rot:[0,0,0],frame:frames[edge.edge],matRef:'stone',texRef:'civ.stone.washed',role:edge.role,
+   priority:0,massing:true,tierMin:'T1',module:'plinth'});
+ }
+ if(family==='temple'&&!rec._artPart){
   const yard=params.yard||KIT_RENDER.moduleDefaults.depth,n=yard*KIT_RENDER.compound.yardFraction;
   place('incense_burner',frontEdge,frontLength/2,0,1,1,{floor:0,bay:'incense',n});
   for(const i of [0,1])place('stone_lantern',frontEdge,frontLength*(i?1-KIT_RENDER.compound.sideFraction:KIT_RENDER.compound.sideFraction),0,1,1,{floor:0,bay:'lantern:'+i,n});
@@ -427,12 +497,14 @@ export function assembleBuilding({rec,kitRaw,kitNorm,params,lay,profile='T3',cat
   for(let floor=0;floor<heights.length;floor++){const bottom=Math.max(floorStarts[floor],edge.role==='party'?cover:0),top=floorStarts[floor]+heights[floor];if(top<=bottom+EPS)continue;const g=wallGeometry(rec,lay,frames,inner,edge.edge,bottom,top,openings[edge.edge],thickness);walls.push(g.wall);faces.push(...g.faces);}
   if(lay.storeys.parapet>0&&canonicalRoof(lay.roof.form)==='flat'){const bottom=Math.max(lay.eave,edge.role==='party'?cover:0),top=lay.eave+lay.storeys.parapet;if(top>bottom+EPS){const g=wallGeometry(rec,lay,frames,inner,edge.edge,bottom,top,[],thickness);walls.push(g.wall);faces.push(...g.faces);}}
  }
- const frontFrame=frames[rec.frontEdge??0],roof=roofGeometry(rec,lay,frontFrame,params,profile);faces.push(...roof.faces);
+ const frontFrame=frames[rec.frontEdge??0],roof=roofGeometry(rec,lay,frontFrame,params,profile);
+ if(rec._artTiers>1){
+  const tiers=tierRoofGeometry({rec,lay,params},profile);roof.faces.push(...tiers.faces);roof.surfaces.push(...tiers.surfaces);
+ }
+ faces.push(...roof.faces);
+ let crownTop=null,crownAnchors=[];
  if(family==='highrise_new'&&!rec._secondaryBase){
-  const h=params.crownH||KIT_RENDER.moduleDefaults.rise,t=KIT_RENDER.compound.crownRailThickness;
-  for(const e of lay.edges){const frame=frames[e.edge],n=params.crown==='fins'?Math.max(1,Math.floor(e.length/KIT_RENDER.compound.crownFinSpacing)):1;
-   for(let i=0;i<n;i++){const fin=params.crown==='fins',size=fin?[t,h,t]:[e.length,params.crown==='open_frame'?t:h,t],centre=transform(frame,[e.length*(i+.5)/n,lay.eave+(params.crown==='open_frame'?h:h/2),0]);parts.push({key:'crown:'+e.edge+':'+i,shape:profile==='T1'?'plane':'box',centre,size:profile==='T1'?size.slice(0,2):size,rot:[0,0,0],frame,matRef:'f5.metal',role:e.role,priority:2,tierMin:'T1',module:'crown'});}
-  }
+  const crown=highriseCrown({rec,lay,params,frames,profile});parts.push(...crown.parts);crownTop=crown.top;crownAnchors=crown.anchors;
  }
  if(family==='temple'&&params['ridge.ornament']&&params['ridge.ornament']!=='none'){
   const peak=roof.surfaces.flatMap(f=>f.vertices).reduce((a,b)=>b[1]>a[1]?b:a),r=KIT_RENDER.compound.ridgeSize;
@@ -448,10 +520,11 @@ export function assembleBuilding({rec,kitRaw,kitNorm,params,lay,profile='T3',cat
  }
  if(family==='highrise_new'&&!rec._secondaryBase){
   for(const e of lay.edges){const f=frames[e.edge];secondary('crown',transform(f,[e.length/2,lay.eave+KIT_RENDER.secondarySize,KIT_RENDER.secondaryInset]),e.edge,{size:[e.length,KIT_RENDER.secondarySize],frame:f});}
-  if(lay.eave>=KIT_RENDER.obstacleHeight)for(const [i,p]of rec.footprint.entries())secondary('obstacle',[p[0],(rec.groundHeight??0)+lay.eave+params.crownH,p[1]],i,{colourRef:'#FF3020'});
+  if((crownTop??lay.eave)-(rec.groundHeight??0)>=KIT_RENDER.obstacleHeight)for(const [i,p]of rec.footprint.entries())
+   secondary('obstacle',[p[0],crownTop??(rec.groundHeight??0)+lay.eave,p[1]],i,{colourRef:'#FF3020'});
   if(params.crown==='rooftop_bar')secondary('bar',transform(frontFrame,[lay.edges[frontFrame.edge].length/2,lay.eave+KIT_RENDER.secondarySize,0]),0,{size:[lay.edges[frontFrame.edge].length/2,KIT_RENDER.secondarySize]});
  }
- if(family==='temple'){
+ if(family==='temple'&&!rec._artPart){
   const L=lay.edges[frontFrame.edge].length,yard=params.yard||KIT_RENDER.moduleDefaults.depth;
   for(const i of [0,1])secondary('lantern',transform(frontFrame,[L*(i?1-KIT_RENDER.secondarySideFraction:KIT_RENDER.secondarySideFraction),KIT_RENDER.lanternHeight,yard/2]),i);
   if(params.style==='mieu')secondary('candle',transform(frontFrame,[L/2,KIT_RENDER.candleHeight,KIT_RENDER.secondaryInset]));
@@ -478,14 +551,114 @@ export function assembleBuilding({rec,kitRaw,kitNorm,params,lay,profile='T3',cat
   }
  }
  for(const c of clutterCandidates.sort((a,b)=>a.order-b.order).slice(0,KIT_RENDER.clutterLimit[profile]))parts.push(...c.parts);
- for(const f of faces){if(f.role==='roof'){f.matRef='roof';f.texRef=params.styleRoofMat||params.roofMat||params['roof.mat']||params.roofToken||params.token||(/^mkt\.roof/.test(params.roof||'')?params.roof:null);f.colourRef=params.roofTintTon;}else{const front=f.role==='front';f.matRef=family==='collective_old'?(params.subtype==='panel'?'f4.panel':'f4.wall'):family==='highrise_new'?params.wallMat||'f5.render':family==='port_warehouse'?params.wallMat||'f6.block':family==='f10_suburban'?(front?params.wallFront:params.wallSide==='same'?params.wallFront:params.wallSide)||'wall':family==='f11_estate'?params.wall||'f11.paint':family==='f12_roadside'&&kitRaw.materials?.[params.wall]?params.wall:'wall';f.texRef=f.texRef||params.wall||null;f.colourRef=params.paint||params.palette||params.wallTint;}}
+ for(const f of faces){if(f.role==='roof'){f.matRef='roof';f.texRef=params.styleRoofMat||params.roofMat||params['roof.mat']||params.roofToken||params.token||(/^mkt\.roof/.test(params.roof||'')?params.roof:null);f.colourRef=params.roofTintTon;}else{const front=f.role==='front';f.matRef=family==='collective_old'?(params.subtype==='panel'?'f4.panel':'f4.wall'):family==='highrise_new'?(params.corner==='glazed'&&rec._artOriginalEdges?.[f.edge]===-1?params.glassMat||'f5.glass_neutral':params.wallMat||'f5.render'):family==='port_warehouse'?params.wallMat||'f6.block':family==='f10_suburban'?(front?params.wallFront:params.wallSide==='same'?params.wallFront:params.wallSide)||'wall':family==='f11_estate'?params.wall||'f11.paint':family==='f12_roadside'&&kitRaw.materials?.[params.wall]?params.wall:'wall';f.texRef=f.texRef||params.wall||null;f.colourRef=params.paint||params.palette||params.wallTint;}}
  // Quantities and refs are resolved before geometry upload; keep explicit substitution reasons.
- for(const p of parts){const r=resolveMaterial(p,p.plugin?shopfrontData:kitRaw,{...params,...p.vars},catalog);p.material=r;p.shelter=0;if(r.reason)decisions.push(r.reason);}
+ for(const p of parts){if(p.shape==='mesh')continue;const r=resolveMaterial(p,p.plugin?shopfrontData:kitRaw,{...params,...p.vars},catalog);p.material=r;p.shelter=0;if(r.reason)decisions.push(r.reason);}
 
  let cap=capFor(kitRaw,profile,rec.frontage||lay.edges[rec.frontEdge||0].length,used,params)+slots.length*shopfrontData.budgets.trisPerFront.ambient[profile],tri=capCounts(kitRaw,faces,parts,emit).capTris;
- if(tri>cap){const protectedKeys=capProtected({rec,kitRaw,kitNorm:norm,params,lay,profile,catalog,neighbours,hour,state},tri,cap);for(const p of [...parts].sort((a,b)=>b.priority-a.priority||b.key.localeCompare(a.key))){if(tri<=cap)break;if(p.priority===0||protectedKeys?.has(p.key))continue;const i=parts.indexOf(p);parts.splice(i,1);tri-=partTris(p);dropped.push({key:p.key,reason:'kit cap'});}}
+ if(tri>cap&&!rec._artPart){const protectedKeys=capProtected({rec,kitRaw,kitNorm:norm,params,lay,profile,catalog,neighbours,hour,state},tri,cap);for(const p of [...parts].sort((a,b)=>b.priority-a.priority||b.key.localeCompare(a.key))){if(tri<=cap)break;if(p.priority===0||protectedKeys?.has(p.key))continue;const i=parts.indexOf(p);parts.splice(i,1);tri-=partTris(p);dropped.push({key:p.key,reason:'kit cap'});}}
  const partsByTier={};for(const p of parts)partsByTier[p.tierMin||'T1']=(partsByTier[p.tierMin||'T1']||0)+1;
- return {id:rec.id,recIndex:rec.index,parts,faces,walls,roof,emit,...capCounts(kitRaw,faces,parts,emit),cap,partsByTier,decisions:[...new Set(decisions)],dropped,slots,lightGrid,params};
+ return {id:rec.id,recIndex:rec.index,parts,faces,walls,roof,emit,...capCounts(kitRaw,faces,parts,emit),cap,partsByTier,decisions:[...new Set(decisions)],dropped,slots,lightGrid,params,anchors:crownAnchors};
+}
+// Curved skirts retain the ridge explicitly, including the odd T1 7 x 3 grid.
+export function tierRoofGeometry({rec,lay,params},profile){
+ const faces=[],surfaces=[],P=rec.footprint,mid=P.reduce((s,p)=>s.map((x,k)=>x+p[k]/P.length),[0,0]);
+ for(let tier=1;tier<(rec._artTiers??1);tier++){
+  const scale=Math.max(.35,1-tier*KIT_RENDER.artTemple.skirtInset/Math.max(1,Math.sqrt(Math.abs(area(P))))),
+   poly=P.map(q=>q.map((v,k)=>mid[k]+(v-mid[k])*scale)),r={...rec,footprint:poly},
+   l={...lay,eave:lay.eave+tier*KIT_RENDER.artTemple.skirtH,edges:poly.map((q,j)=>({...lay.edges[j],length:Math.hypot(...sub(poly[(j+1)%poly.length],q))}))},
+   p={...params,_roofCutM:tier===rec._artTiers-1?undefined:KIT_RENDER.artTemple.skirtH},roof=roofGeometry(r,l,edgeFrames(r,l)[r.frontEdge??0],p,profile);
+  for(const face of roof.faces){face.key='roof_skirt:'+tier;face.texRef=params.roofToken??params.token;face.colourRef=params.roofTintTon;}
+  faces.push(...roof.faces);surfaces.push(...roof.surfaces);
+ }return {faces,surfaces};
+}
+// A composition keeps each component's canonical window identities and roof mesh.
+// Shell meshes are protected massing keys; ornament is still pruned by the original cap.
+function composedBuilding(input,composition){
+ const {rec,kitRaw,params,lay,profile,catalog}=input;
+ const plain=assembleBuilding({...input,rec:{...rec,_artSkip:true}}),parts=plain.parts.filter(p=>p.key.startsWith('dressing:')||
+  p.module==='retrofit'||p.module==='ac_unit'&&String(p.bay).startsWith('ac:')),
+  faces=[],walls=[],emit=[],components=[],decisions=[...plain.decisions],dropped=[];
+ if(kitRaw.family==='temple'){
+  const yard=composition.parts.find(p=>p.key==='yard'||p.key==='pond');
+  if(yard){
+   const frame=streetFrame({...rec,footprint:yard.polygon,frontEdge:0}),groups=new Map();
+   for(const p of plain.parts.filter(p=>p.module==='incense_burner'||p.module==='stone_lantern')){
+    const key=p.module+':'+p.bay;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(p);
+   }
+   for(const group of groups.values()){
+    const source=group.flatMap(primitiveFaces).flatMap(f=>f.vertices),lo=[0,1,2].map(k=>Math.min(...source.map(v=>v[k]))),
+     hi=[0,1,2].map(k=>Math.max(...source.map(v=>v[k]))),fraction=group[0].module==='incense_burner'?.5:
+      String(group[0].bay).endsWith('0')?.2:.8,
+     target=frame.world([frame.lo[0]+frame.width*fraction,(frame.lo[1]+frame.hi[1])/2]),
+     shift=[target[0]-(lo[0]+hi[0])/2,(rec.groundHeight??0)-lo[1],target[1]-(lo[2]+hi[2])/2];
+    for(const p of group){
+     const meshFaces=clipFootprintFaces(primitiveFaces(p).map(f=>({...f,vertices:f.vertices.map(v=>add(v,shift))})),yard.polygon,triangulate);
+     if(meshFaces.length)parts.push({...p,key:'yard:'+p.key,shape:'mesh',meshFaces,centre:add(p.centre,shift)});
+    }
+   }
+  }
+ }
+ const inputs=componentInputs(input,composition);
+ for(let i=0;i<inputs.length;i++){
+  const child=inputs[i],spec=composition.parts[i],prefix='massing:'+spec.key+':';
+  const a=spec.structure?templeStructure({...child,profile},spec,{roofGeometry,edgeFrames,primitiveFaces,triangulate}):
+   assembleBuilding({...child,kitNorm:input.kitNorm,profile,catalog,hour:input.hour,state:input.state,neighbours:{}});
+  if(spec.top){
+   const fr=edgeFrames(child.rec,child.lay)[child.rec.frontEdge??0],P=child.rec.footprint,
+    local=P.map(p=>[dot([p[0]-fr.origin[0],0,p[1]-fr.origin[2]],fr.u),dot([p[0]-fr.origin[0],0,p[1]-fr.origin[2]],fr.out)]),
+    x0=Math.min(...local.map(v=>v[0])),x1=Math.max(...local.map(v=>v[0])),z0=Math.min(...local.map(v=>v[1])),z1=Math.max(...local.map(v=>v[1])),
+    h=child.lay.eave,H=spec.top.height,half=(x1-x0)/2,mid=(x0+x1)/2,
+    segments=spec.top.form==='segmental'?KIT_RENDER.artCivic.arcSegments[profile]:2,
+    radius=(half*half+H*H)/(2*H),arc=[];
+   for(let j=0;j<=segments;j++){
+    const x=x0+(x1-x0)*j/segments,y=spec.top.form==='segmental'?Math.sqrt(Math.max(0,radius*radius-(x-mid)**2))-(radius-H):H*(1-Math.abs(x-mid)/half);
+    arc.push([x,h+Math.max(0,y)]);
+   }
+   if(spec.top.form==='attic_balustrade')for(const p of arc)p[1]=h+H;
+   const at=(p,z)=>transform(fr,[p[0],p[1],z]);
+   for(let j=1;j<arc.length;j++){
+    const A=arc[j-1],B=arc[j],a0=at([A[0],h],z1),b0=at([B[0],h],z1),a1=at(A,z1),b1=at(B,z1),a2=at(A,z0),b2=at(B,z0);
+    a.faces.push(face([a0,b0,b1,a1],fr.out,{key:'pavilion:'+spec.top.form,matRef:'wall',role:'front'}),
+     face([a2,b2,at([B[0],h],z0),at([A[0],h],z0)],mul(fr.out,-1),{key:'pavilion:back',matRef:'wall',role:'side'}),
+     face([a1,b1,b2,a2],UP,{key:'pavilion:top',matRef:'roof',role:'roof',surface:true}));
+   }
+   a.roof.faces.push(...a.faces.filter(f=>f.key?.startsWith('pavilion:')));a.roof.surfaces=a.roof.faces.filter(f=>f.surface);
+  }
+  // Acute surveyed corners can put the old fixed-thickness inner miter outside
+  // RB. Every new ground component is clipped to the real outer envelope.
+  a.faces=a.faces.flatMap(f=>f.role==='roof'?[f]:clipFootprintFaces([f],rec.footprint,triangulate));
+  for(const p of a.parts){
+   const fs=primitiveFaces(p);
+   if(!fs.some(f=>f.vertices.some(v=>v[1]<(rec.groundHeight??0)+2.5)))continue;
+   p.meshFaces=clipFootprintFaces(fs,rec.footprint,triangulate);p.shape='mesh';
+  }
+  const vertices=a.faces.flatMap(f=>f.vertices);if(!vertices.length)continue;
+  const min=[0,1,2].map(k=>Math.min(...vertices.map(v=>v[k]))),max=[0,1,2].map(k=>Math.max(...vertices.map(v=>v[k])));
+  parts.push({key:'massing:'+spec.key,shape:'mesh',meshFaces:a.faces,shell:true,massing:true,priority:0,tierMin:'T1',module:'massing',matRef:'wall',
+   centre:min.map((v,k)=>(v+max[k])/2),size:min.map((v,k)=>max[k]-v),rot:[0,0,0],role:'front'});
+  for(const p of [...a.parts,...a.emit]){p.key=prefix+p.key;if(p.openingKey)p.openingKey=prefix+p.openingKey;}
+  parts.push(...a.parts);emit.push(...a.emit);walls.push(...a.walls);components.push({key:spec.key,input:child,assembly:a});
+  decisions.push(...a.decisions);dropped.push(...a.dropped);
+ }
+ const roofFaces=components.flatMap(c=>c.assembly.roof.faces),roof={...(components.find(c=>c.assembly.roof.faces.length)?.assembly.roof??components[0].assembly.roof),faces:roofFaces,surfaces:roofFaces.filter(f=>f.surface)};
+ const cap=plain.cap;let tris=capCounts(kitRaw,faces,parts,emit).capTris;
+ const protectedKeys=capProtected(input,tris,cap);
+ for(const p of [...parts].sort((a,b)=>b.priority-a.priority||b.key.localeCompare(a.key))){
+  if(tris<=cap)break;if(p.priority===0||p.massing||protectedKeys?.has(p.key))continue;
+  parts.splice(parts.indexOf(p),1);tris-=partTris(p);dropped.push({key:p.key,reason:'composed building cap'});
+ }
+ if(tris>cap&&PREVIOUS_PROFILE[profile]){
+  const lower=assembleBuilding({...input,profile:PREVIOUS_PROFILE[profile]}),byKey=new Map(lower.parts.map(p=>[p.key,p]));
+  for(let i=parts.length-1;i>=0&&tris>cap;i--){
+   const p=parts[i],low=byKey.get(p.key);
+   if(p.massing||p.priority===0||!low||partTris(p)<=partTris(low))continue;
+   tris-=partTris(p)-partTris(low);parts[i]={...low};dropped.push({key:p.key,reason:'detail reduced to nested lower-profile geometry'});
+  }
+ }
+ const partsByTier={};for(const p of parts)partsByTier[p.tierMin||'T1']=(partsByTier[p.tierMin||'T1']||0)+1;
+ return {...plain,parts,faces,walls,emit,roof,components,composition,partsByTier,dropped,...capCounts(kitRaw,faces,parts,emit),cap,
+  decisions:[...new Set([...decisions,...composition.fallbacks])],anchors:composition.anchors??[],lightGrid:components.flatMap(c=>c.assembly.lightGrid??[])};
 }
 export function pointInside(p,P){let yes=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>p[1])!==(b[1]>p[1])&&p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0])yes=!yes;}return yes;}
 
@@ -503,7 +676,7 @@ const ringContained=(A,B)=>A.every(v=>pointInside(v,B))&&!ringsMeet(A,B);
 // Dressing uses supplied parcel polygons. A building footprint is not evidence
 // of a yard or a property boundary; absent context stays an explicit handoff.
 function placeDressing({rec,lay,params:p,norm,frames,profile,state,parts,decisions}){
- if(rec._floorOffset>0)return; // Yard, boundary and stalls belong to the ground mass.
+ if(rec._floorOffset>0||rec._artPart)return; // Yard, boundary and stalls belong to the ground mass.
  const family=norm.family,front=frames[rec.frontEdge??0],ground=rec.groundHeight??0;
  function addModule(id,frame,width,tag){
   const m=norm.modules[id];if(!m)return;

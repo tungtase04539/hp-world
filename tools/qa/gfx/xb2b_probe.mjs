@@ -56,7 +56,11 @@ export async function withPage({out='/work/evidence/xb2b/probe',bake=false,ktx2=
   finally{try{await browser?.close();}finally{await new Promise(r=>server.close(r));await fs.writeFile(path.join(out,'page_errors.json'),JSON.stringify({errors,requests,httpErrors},null,2));}}
  }
 }
-export async function streetInputs(){const {inputs}=coreInputs();return inputs.filter(i=>['tube_old','tube_90s','fr_shop'].includes(i.kitRaw.family)&&i.rec.floors>=2&&i.lay.edges.some(e=>e.role==='front'&&e.bays.some(b=>!b.kind.startsWith('filler')))).sort((a,b)=>Math.hypot(a.rec.cx,a.rec.cz-193)-Math.hypot(b.rec.cx,b.rec.cz-193)).slice(0,16);}
+export async function streetInputs(families){
+ const {inputs}=coreInputs(),selected=families??['tube_old','tube_90s','fr_shop'];
+ return inputs.filter(i=>selected.includes(i.kitRaw.family)&&(families||i.rec.floors>=2)&&i.lay.edges.some(e=>e.role==='front'&&e.bays.some(b=>!b.kind.startsWith('filler'))))
+  .sort((a,b)=>Math.hypot(a.rec.cx,a.rec.cz-193)-Math.hypot(b.rec.cx,b.rec.cz-193)).slice(0,families?1:16);
+}
 /** CIEDE2000, Sharma et al. Test reference pair = 2.0425. */
 export function deltaE2000(a,b){
  const [L1,a1,b1]=a,[L2,a2,b2]=b,pi=Math.PI,rad=x=>x*pi/180,deg=x=>x*180/pi,C1=Math.hypot(a1,b1),C2=Math.hypot(a2,b2),Cm=(C1+C2)/2,G=.5*(1-Math.sqrt(Cm**7/(Cm**7+25**7))),A1=(1+G)*a1,A2=(1+G)*a2,c1=Math.hypot(A1,b1),c2=Math.hypot(A2,b2),h=(x,y)=>{const d=deg(Math.atan2(y,x));return d<0?d+360:d;},h1=h(A1,b1),h2=h(A2,b2),dL=L2-L1,dC=c2-c1;
@@ -76,9 +80,9 @@ async function compareDrawCounts(result,inputs,cards,manifest,smoke){
   row.countsPass=true;for(const [i,f]of row.frames.entries())for(const measured of f.levels){const expected=models[measured.level].views[i];measured.expected={calls:expected.callsMain,tris:expected.trisMain};measured.countsPass=measured.calls===expected.callsMain&&measured.tris===expected.trisMain;row.countsPass&&=measured.countsPass;}result.pass&&=row.countsPass;
  }
 }
-export async function runProbe({out='/work/evidence/xb2b/probe',smoke=false,catalog:override,ktx2='/work/evidence/xb2b/ktx2',qa={}}={}){
+export async function runProbe({out='/work/evidence/xb2b/probe',smoke=false,catalog:override,ktx2='/work/evidence/xb2b/ktx2',qa={},families}={}){
  const manifest=await sampleManifest(ktx2);
- const inputs=await streetInputs(),cards=override?await read(override):(await import('../../../js/gfx/kits/cards_data.js')).default;
+ const inputs=await streetInputs(families),cards=override?await read(override):(await import('../../../js/gfx/kits/cards_data.js')).default;
  if(override){cards.published=true;for(const set of cards.sets)for(const m of Object.values(set.files??{}))for(const v of ['full','lite'])m[v]='/__xb2b_cards/'+m[v];}
  const result=await withPage({out,cardRoot:override?path.dirname(override):undefined},page=>page.evaluate(async data=>{try{return await window.runProbe(data);}catch(e){return {...window.xb2bPartial,pass:false,qaError:e.stack};}},{inputs,cards,smoke,manifest,qa}));
  result.sourceShas=await probeSourceShas();result.catalogMode={override:!!override,published:cards.published,sample:!!cards.bake?.sample,bakeVerified:cards.bake?.encode?.every(r=>r.pass)??null,plannerGate:cards.gate};
@@ -136,4 +140,4 @@ export async function bakeSample(options={}){
  }
  catalog.published=false;catalog.bake={sample:!all||providedInputs!==undefined||requestedKeys!==undefined||catalogOverride!==undefined,files,contacts,records,encode,sourceManifest:hash(JSON.stringify(manifest))};await fs.writeFile(path.join(out,'catalog.json'),JSON.stringify(catalog,null,2)+'\n');const summary={...result,pass:result.pass&&encode.every(e=>e.pass),cards:records.length,pngDeterminism:records.every(r=>Object.values(r.maps).every(m=>m.deterministic)),ktxDeterminism:encode.every(e=>e.deterministic),bakeMs:records.map(r=>r.bakeMs),encodeMs:encode.map(r=>r.encodeVerifyMs),files,catalog:path.join(out,'catalog.json')};await fs.writeFile(path.join(out,'bake.json'),JSON.stringify(summary,null,2)+'\n');return summary;
 }
-if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href){const args=process.argv.slice(2),get=(k,d)=>args.includes(k)?args[args.indexOf(k)+1]:d;const result=await runProbe({out:get('--out','/work/evidence/xb2b/probe'),smoke:args.includes('--smoke'),catalog:get('--catalog')});console.log(JSON.stringify({pass:result.pass,profiles:result.profiles,shaderErrors:result.shaderErrors,pageErrors:result.pageErrors}));if(!result.pass)process.exitCode=1;}
+if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href){const args=process.argv.slice(2),get=(k,d)=>args.includes(k)?args[args.indexOf(k)+1]:d;const result=await runProbe({out:get('--out','/work/evidence/xb2b/probe'),smoke:args.includes('--smoke'),catalog:get('--catalog'),families:get('--families')?.split(',')});console.log(JSON.stringify({pass:result.pass,profiles:result.profiles,shaderErrors:result.shaderErrors,pageErrors:result.pageErrors}));if(!result.pass)process.exitCode=1;}

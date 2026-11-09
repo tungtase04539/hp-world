@@ -1,5 +1,36 @@
 // Geometry constants: binding values cite the design; other choices are explicitly provisional.
 export const KIT_RENDER=Object.freeze({
+ artTemple:{mieuDepth:4,mieuYard:2,mieuH:3,hallDepth:8.5,modernDepth:10,frontDepth:6,
+  sanctuaryDepth:6,linkDepth:3,linkWidth:3,linkWidthFraction:.22,sanctuaryWidth:.35,
+  yardDepth:6,gateDepth:3,gateWidth:9,gateH:5.2,modernGateH:7,ancestorsDepth:5,gardenDepth:4,
+  hallWidthFraction:.74,podiumMin:.9,podiumMax:1.5,yardH:.04,sideBarM:3,sideBarHeight:.7,
+  bellM:3.2,bellH:3.2,sideWidthFraction:.2,bonsaiFraction:.32,statueM:1.6,statueH:3.6,
+  stupaM:2.2,stupaTierH:.9,stupaTaper:.83,stupaTierWeights:[.35,.45,.2],stupaPlanWeights:[.65,.2,.15],
+  skirtH:1.1,skirtInset:.6,pillarM:.8,gateBeamH:.7,bellRadius:.45,bellMetalH:.9,statueWhite:'#ECE8DE',pondDepth:.3},
+ // provisional (XB2aART), XD2-f789 §4: zone minima/fractions and uniform packing;
+ // source modules supply gate/bell/stupa/skirt/statue sizes and authored tier/plan weights.
+ artHighrise:{roofForm:'flat',parapetH:1.2,frameH:3.6,memberM:.4,frameSpan:6,frameBeamH:1.2,
+  finH:[4,8],finSpacing:1.5,finWidth:.24,finDepth:.6,slopedH:[6,9],slopeDegrees:[25,35],
+  barSetback:2,canopyH:.2,barTreeAnchors:4,screenArea:[.3,.6],screenH:[3,4.5],
+  tanks:[2,6],tankR:.5,tankH:2.5,bmuH:.15,antennas:3,antennaH:3,antennaWidth:.08,antennaSpacing:1.2,
+  chamferM:1.5,glazedCornerM:2,glazedRevealM:.25},
+ // provisional (XB2aART), XD2-f456 §3 and highrise_new roof/crown modules: member width,
+ // frame span, fin width, canopy and antenna spacing; the remaining ranges are authored.
+ artScreenClipIterations:24, // provisional (XB2aART), XD2-f456 §3: numerical fit to 30–60% of the actual roof polygon.
+ artCivic:{schoolDepth:7.8,hospitalDepth:12,maxBarFraction:.28,minPlanWidth:15,minPlanDepth:12,
+  linkFraction:.45,projection:.9,extraH:1.2,joinM:.1,stairWidthFraction:.2,stairExtraH:1.2,
+  crownWidth:12,crownDepth:12,crownFraction:.4,crownBaseH:.6,crownPitch:29,
+  arcSegments:{T3:12,T2:10,T2M:8,T1:6},gallerySlabMaxH:.3,surveyRoofStep:.35},
+ // provisional (XB2aART), XD2-f789 §2: minimum hosts, fractions and arc tessellation;
+ // school depth, hospital depth, projection/extra height and crown dimensions follow prose/modules.
+ artIdentityStride:1024, // provisional (XB2aART), XD2-f123 §3: stable bay range per massing component.
+ artFrench:{minWidth:7,minDepth:5,barFraction:.65,wingFraction:.36,avantDepth:.6,
+  avantMin:.8,avantMax:1.5,towerM:3,addedSetbackM:1,minAddedArea:4,cantedBayM:2.5},
+ // provisional (XB2aART), XD2-f123 §3 fr_shop/fr_villa: composition fractions/minimum host sizes;
+ // projection, tower, setback and canted-bay sizes are the cited authored dimensions.
+ artRetrofit:{awningDepth:1.3,awningThickness:.08,awningPitch:10,awningFraction:.8,acCount:3,closedWidth:3.8,closedH:2.4,closedDepth:1.1},
+ // provisional (XB2aART), XD2-f123 §3 fr_shop: dimensions only where the authored module has no field.
+
  cardBudgetMiB:{T3:24,T2:24,T2M:8,T1:4}, // GFX_BUILD_PLAN XB2 acceptance; T0 uses T1 (XB2b decision).
  cardDensity:{T3:64,T2:64,T2M:32,T1:16,T0:16}, // T3/T2/T1: XB2b binding floor in px/metre; T2M provisional (XB2b).
  cardDimensionBlock:16, // provisional (XB2b): FULL/LITE/T1 base dimensions all divisible by compressed block width.

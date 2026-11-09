@@ -52,6 +52,21 @@ Meshes use `gfx_kit_l0_<tx>_<tz>_<pool>_<kind>`, `gfxSys='buildings'`, `gfx2=tru
 
 Regenerate with `node tools/gfx/kit_plan.mjs --core --out js/gfx/kits/plan_core_data.js` whenever `js/buildings_real.js`, `content/gfx/kits/**`, `content/gfx/type_rules.json`, XB1 code or xsection widths change. Sources hash RB_B64 UTF-8, the kit index, rules, XB1 code inputs, xsection, and every variant-directory JSON including paints. The source dictionary includes both individual variant hashes and an aggregate hash so variant-only edits invalidate caches. Generation checks every record against offline XB1 and includes no timestamp.
 
+The plan also records `sources.kitGeometry`: SHA256 of the sorted `path:sha256` lines for
+all files in the static import closure of `lod0.js` and `cards.js` (excluding the existing
+`xb1Files`), all `content/gfx/kits/**` files and shopfront JSON. The generator discovers
+imports recursively. Regenerate plan and catalogue whenever any of those geometry, placement,
+card-surface or authored inputs changes. `cards.sources.kitFiles` must equal the entire plan
+source dictionary and `cards.sources.plan` must equal the plan file SHA. `loadCardCatalog`
+accepts optional `planSources`; a mismatch selects both token maps with `reason:'stale'`
+before any texture load. The runtime supplies these sources; its existing cache signature
+already includes the plan file SHA. `--plan --from-bake` refuses stale recorded plan sources.
+
+LOD0 loads the residency pool-address policy at its asynchronous owner boundary. That
+policy pins cards and stays outside the static geometry closure, avoiding the cycle
+`residency -> cards -> plan -> kitGeometry -> residency`. Static geometry dependencies
+remain hashed; changing residency still requires the separate XB3 checks after merge.
+
 ## Cost
 
 `node tools/gfx/kit_cost.mjs --all --out /work/evidence/xb2a/cost.json` evaluates the 39 standard/extended views plus eight golden walk cameras. Missing headings use a full circle and are marked upper bounds. All budget values/shares/radii come from `budget.js`; T0 has no invented share. LOD1/2 and their materials are excluded. Box CPU assembly median/p95 are regression data only. The standard table conservatively counts whole building bounds; the probe uses `drawBatchesFor` and the `drawBatches` option of `kitCost` to reproduce Three cell/instance sphere culling exactly for each rendering mode. Shadows are analytic resident LOD0 caster accounting, not a GPU shadow-pass measurement. The probe also rejects frames with no pixel differing from the first pixel (T0 intentionally has no LOD0 geometry). The table below records the XB2a baseline; current follow-up measurements are in `docs/XB2aFUFU_REPORT.md`. `--core-caps` additionally audits all 44,056 records with exact post-clipping counts, checks adjacent-tier nesting and exits 2 if any profile exceeds .5%. It can be combined with `--all`. `budget.countOnly=true` is a QA path returning counts/part keys instead of upload buffers; fixture tests compare it to the full buffer path.
@@ -88,7 +103,20 @@ Batched parameters are per instance, so reserve for parameter groups, not just h
 
 ## Open
 
-Selected authored ornaments now include French shop balconies/consoles/pilasters/string courses/parapets, villa quoins/veranda, civic cornice/fins/stairs, tower crown members, and temple burner/stone lanterns/gate members/ridge ornament. Full placement still needs French retrofit/projecting wings, real parcel data and low-tier villa boundaries, subtype-specific crown silhouettes, warehouse yard lanes/gates/masts and full compound layout, civic corner/curved pavilions, complete market dressing, temple helper roofs and multiple halls, F12 scaffold/net/crane/yard/foundation/sag, and complete per-family facade decal/clutter distributions. These need continuation before visual sign-off. Two F10/F11 parts have overwritten numeric positions in design JSON; their original positions are recovered from the reference generator at lines179/245 and should be corrected by DESIGN at source. XB2cH uses literal import specifiers so the selector can follow every consumer edge. XB2a/XB3 static guards admit only the explicitly listed kit consumers and still reject unrelated importers. Reflex hip wavefront split events and shallow inset polygons still need continuation. F11 row-wide design/end-cap overrides remain open because no row endpoint context is supplied.
+XB2aART implements carved French wings/towers/retrofits/canted corners, civic plans and
+central/corner/curved pavilions, five highrise crown silhouettes and temple compounds.
+LOD1/LOD2 consume the same massing; the catalogue is regenerated and remains unpublished.
+Measured acceptance and any failures are recorded in `docs/XB2aART_REPORT.md`.
+
+Still open: reflex hip wavefront split events (the degenerate/concave fallback remains),
+market lean-to rows, F12 site-stage detail and tube/collective roof/balcony clutter distributions.
+Warehouse yard lanes/gates/floodmasts require supplied yard/parcel polygons; core has none.
+Villa low-tier boundaries and real parcel/yard data belong to the data package. F11 row-wide
+end caps have no core assignments or endpoint context. DESIGN numeric-p recovery must fix
+source JSON. Hourly colour temperatures/lamp spectra have no source data. Light-grid ingestion
+is XB4c, legacy shop signs XB5b/G8, trees/gardens XB6 and texture/atlas ingestion X0e/XB3.
+Card publication, full-art KTX2, measured LOD cost regressions, inherited card-memory
+failures and real-GPU/phone review remain host gates. No budget is changed here.
 
 The previous collective six-column, highrise three-bay/.5 spandrel and 3.8 m cap-divisor selectors are named provisional entries in `KIT_RENDER`, along with roof/clutter alignment and family night-band defaults. Authored expression values remain in source JSON; mathematical indices and unit conversions are not design selectors.
 
@@ -529,3 +557,34 @@ aligns each live atlas instance with the matching footprint edge (including corn
 and restores the original pose on fallback; the probe reads the rendered instance matrix.
 See the current report for the post-fix measured subset and remaining unmeasured signs. XB11 must
 retain the generated module byte sizes and provenance inventory; the default flip still requires Gate C.
+
+
+## XB2aART
+
+`massing.js` intersects component plans with the real RB polygon in the street frame.
+Ground-level geometry is clipped against that envelope. French avant-corps recess the
+flanks; L/T wings, corner towers, added modern storeys and canted corner bays keep their
+own roofs and stable floor/bay offsets. Civic plans retain non-convex surveyed outlines,
+using roof breaks there; convex footprints host the authored wings and pavilions.
+Pavilion eligibility uses the post-clipping count and prunes detail before massing.
+
+F5 podium/setback was already present on base. New crowns, mechanical screens, tanks,
+rail and antennas use existing F5 rows and the original variant draw. The authored F5
+flat deck takes precedence over incompatible RB shed/gable pins so an open crown remains
+open. Temple optional zones are removed in the specified order and each compound exports
+survived/dropped parts and tree/bonsai anchors. No tree mesh, lettering or emblem is made.
+Curved roofs keep an explicit ridge, including the odd T1 7 × 3 grid's middle-strip split.
+
+LOD1 builds component walls in their exact card-key/edge frames and merges the existing
+pools. Villa roofs remain complete; temple roofs keep every hall/gate/bell/tier, with fewer
+segments. LOD2 merges component envelopes, roofs and crown/plant tops into existing colour
+chunks. T0 uses the same massing as T1. These changes add no material catalogue row or program.
+The measured LOD1/LOD2 costs and five highrise T3 sample-colour comparisons fail their
+acceptance gates; implementation here is not visual or budget sign-off. See the report.
+
+The sample baker expands compounds into their canonical component inputs before cropping;
+use `bakeCards` for these families. `xb2b_probe.mjs --families <comma-list> --catalog <sample>`
+filters the street fixture without changing its cameras or ΔE computation.
+`xb2aart_silhouette.mjs --root <tree> --out <evidence.json>` measures fixed 0.10 m coverage
+and depth. `--neighbours fr_shop,fr_villa,civic,highrise_new,temple` uses 0.5 m front/top hashes
+plus the original paint/material tuple. Outputs and previews belong outside Git.

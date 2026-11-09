@@ -117,8 +117,12 @@ test('XB2aFUFU central civic pavilions and market stalls keep caps and tier nest
    assert.ok(b.capTris<=b.cap,f.kitRaw.family+'/'+profile);
    for(const key of previous)assert.ok(a.parts.some(p=>p.key===key));previous=a.parts.map(p=>p.key);
    if(f===civic){
-    assert.ok(a.faces.some(f=>f.key==='pavilion:pediment'));
-    assert.ok(a.emit.some(p=>p.tokenCentre[2]<-.5),'projected pavilion windows remain visible');
+    const central=a.components.find(c=>c.key==='pavilion:central');
+    assert.ok(central.assembly.faces.some(f=>f.key==='pavilion:pediment'));
+    assert.ok(a.parts.some(p=>p.key==='massing:pavilion:central'&&p.massing));
+    const windows=a.emit.filter(p=>p.key.startsWith('massing:pavilion:central:')&&p.tokenCentre);
+    assert.ok(windows.length,'recessed flanks retain the central pavilion openings');
+    assert.ok(windows.every(p=>p.tokenCentre[2]>=-.05),'pavilion stays inside RB');
    }else{
     assert.ok(a.parts.some(p=>p.module==='stall_platform'));
     assert.ok(a.parts.some(p=>p.module==='stall_counter_wet'));

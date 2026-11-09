@@ -6,6 +6,7 @@ import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
 import {gzipSync} from 'node:zlib';
+import {isDeepStrictEqual} from 'node:util';
 import {loadCore,loadKits} from './xb1_lib/data.mjs';
 import packed from '../../js/gfx/kits/plan_core_data.js';
 import {loadPlanTable,recordFromPlan} from '../../js/gfx/kits/plan.js';
@@ -13,6 +14,7 @@ import {variantOf} from '../../js/gfx/kits/variant.js';
 import {layout} from '../../js/gfx/kits/grammar.js';
 import {normalizeKit} from '../../js/gfx/kits/dialects.js';
 import {cardSurfaces} from '../../js/gfx/kits/cards.js';
+import {buildingMassing,componentInputs} from '../../js/gfx/kits/massing.js';
 import {KIT_RENDER} from '../../js/gfx/kits/render_consts.js';
 import {predictFormat,chainBytes,mipCount} from '../../js/gfx/tex_formats.js';
 const root=new URL('../../',import.meta.url),read=p=>JSON.parse(fs.readFileSync(new URL(p,root))),sha=b=>createHash('sha256').update(b).digest('hex'),source=p=>sha(fs.readFileSync(new URL(p,root)));
@@ -22,6 +24,8 @@ export function coreInputs(){const {D}=loadCore(),table=loadPlanTable(packed),ki
 function memory(sets,density,caps){return sets.reduce((bytes,s)=>{const w=Math.max(1,ceil4(s.widthM*64)*density/64)|0,h=Math.max(1,ceil4(s.heightM*64)*density/64)|0,levels=mipCount(w,h);return bytes+['albedoA','nrao'].reduce((n,map)=>n+chainBytes(w,h,levels,predictFormat(map,caps),s.layers.length),0);},0);}
 /** Catalogue equality includes actual surface dimensions and source hashes, without wall-clock fields. */
 export async function planCards({inputs,materials,keys,published=false,baked}={}){
+ if(baked&&(!isDeepStrictEqual(baked.sources?.kitFiles,packed.sources)||baked.sources?.plan!==source('js/gfx/kits/plan_core_data.js')))
+  throw Error('Stale bake: recorded plan sources differ from the current plan; re-bake before --from-bake');
  materials??=read('content/gfx/materials.json');const core=inputs?null:coreInputs();inputs??=core.inputs;
  const selected=keys===undefined?null:new Set(keys),byKey=new Map(),byFamily={},dimensions=new Map();let wallArea=0,surfaces=0;
  for(const input of inputs){normalizeKit(input.kitRaw);for(const s of cardSurfaces(input,{catalog:materials})){if(selected&&!selected.has(s.key))continue;const area=(s.x1-s.x0)*(s.y1-s.y0);wallArea+=area;surfaces++;let l=byKey.get(s.key);if(!l){l={key:s.key,family:s.family,style:s.style,wall:s.wall,wallClass:s.wallClass,window:s.window,bayKind:s.bayKind,storey:s.storey,closure:s.closure,age:s.age,bayWidthM:s.bayWidthM,storeyHeightM:s.storeyHeightM,windowRects:s.windowRects,albedo:s.albedo,tint:s.tintable,wet:s.wet,rough:s.rough,insetScaleM:KIT_RENDER.cardInsetM,representative:{index:input.rec.index,edge:s.edge,bay:s.bay,floor:s.floor},areaM2:0};byKey.set(s.key,l);dimensions.set(s.key,{maxW:0,maxH:0,minW:Infinity,minH:Infinity});}
@@ -60,7 +64,15 @@ export function catalogModule(catalog){
 }
 /** Select keys before planning/packing; borrowed pages stay open (see withPage). */
 export async function bakeCards(options={}){
- const {runBake}=await import('../qa/gfx/xb2b_probe.mjs');return runBake(options);
+ const {runBake,streetInputs}=await import('../qa/gfx/xb2b_probe.mjs');
+ const inputs=options.inputs??(options.all?coreInputs().inputs:await streetInputs(options.families));
+ // The existing baker crops in its input edge frame. Supply the exact component
+ // frame for a wing/hall, keeping that building's canonical seed and identities.
+ const expand=input=>{
+  const composition=buildingMassing(input);
+  return composition?.parts.length?componentInputs(input,composition).flatMap(expand):[input];
+ };
+ return runBake({...options,inputs:inputs.flatMap(expand)});
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href){const args=process.argv.slice(2),get=(k,d)=>args.includes(k)?args[args.indexOf(k)+1]:d;if(!args.includes('--plan')&&!args.includes('--bake'))throw Error('Use --plan [--out catalog.js] or --bake --out <evidence> [--families tube_old,tube_90s,fr_shop]');
  if(args.includes('--plan')){const c=await planCards({published:args.includes('--published'),baked:get('--from-bake')?JSON.parse(fs.readFileSync(get('--from-bake'),'utf8')):undefined}),out=get('--out','js/gfx/kits/cards_data.js');fs.mkdirSync(path.dirname(out),{recursive:true});fs.writeFileSync(out,out.endsWith('.js')?catalogModule(c):JSON.stringify(c,null,2)+'\n');console.log(JSON.stringify({coverage:c.coverage,gate:c.gate,profiles:c.profiles},null,2));if(!c.gate.pass)process.exitCode=2;}

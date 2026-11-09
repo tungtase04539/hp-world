@@ -117,8 +117,11 @@ export function standardViews(){const v=d13Views(read('tools/qa/views_std.json')
 if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href){
  const args=process.argv.slice(2);if(!args.includes('--all')&&!args.includes('--core-caps'))throw Error('Use --all and/or --core-caps --out report.json');
  const out=args.includes('--out')?args[args.indexOf('--out')+1]:'/work/evidence/xb2afu/cost.json',result={schema:'hp.gfx.kitcost/1',profiles:[]};
+ // Offline boxes may isolate profiles without changing any view, radius or cap.
+ const selectedProfiles=args.includes('--profile')?[args[args.indexOf('--profile')+1]]:PROFILES;
+ if(selectedProfiles.some(p=>!PROFILES.includes(p)))throw Error('Unknown --profile');
  const save=()=>{fs.mkdirSync(path.dirname(out),{recursive:true});fs.writeFileSync(out,JSON.stringify(result)+'\n');};
  if(args.includes('--core-caps'))result.coreCaps=auditCoreCaps({onProgress:row=>console.log(JSON.stringify({auditProgress:row})),onProfile:(partial,row)=>{result.coreCaps=partial;save();console.log(JSON.stringify({auditProfile:row.profile,overCap:row.overCap.length,total:row.total,fraction:row.fraction,nestingFailures:row.nestingFailures.length,ok:row.ok}));}});
- if(args.includes('--all')){const views=standardViews();for(const profile of PROFILES){const row=await kitCost({profile,views,includeLods:!args.includes('--lod0-only')});if(args.includes('--lod0-only'))row.fitOption=await fittingRadius(row,views);result.profiles.push(row);save();console.log(JSON.stringify({profile,assembled:row.entries.length,worstCalls:row.worstCalls,worstTris:row.worstTris,limits:row.limits,assembly:row.assembly,overCap:row.overCap.length,ok:row.ok}));}}
+ if(args.includes('--all')){const views=standardViews();for(const profile of selectedProfiles){const row=await kitCost({profile,views,includeLods:!args.includes('--lod0-only')});if(args.includes('--lod0-only'))row.fitOption=await fittingRadius(row,views);result.profiles.push(row);save();console.log(JSON.stringify({profile,assembled:row.entries.length,worstCalls:row.worstCalls,worstTris:row.worstTris,limits:row.limits,assembly:row.assembly,overCap:row.overCap.length,ok:row.ok}));}}
  save();process.exitCode=result.profiles.every(p=>p.ok)&&(result.coreCaps?.ok??true)?0:2;
 }

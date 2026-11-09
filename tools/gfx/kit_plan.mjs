@@ -14,6 +14,44 @@ import {roadHW,sidewalkW} from '../../js/xsection.js';
 import {loadPlanTable,recordFromPlan} from '../../js/gfx/kits/plan.js';
 import {KIT_RENDER} from '../../js/gfx/kits/render_consts.js';
 const root=new URL('../../',import.meta.url),sha=x=>createHash('sha256').update(x).digest('hex'),file=p=>fs.readFileSync(new URL(p,root));
+// Shared with the existing XB1 digest. Geometry follows imports rather than a module hand list.
+const XB1_PATHS=['js/gfx/kits/types.js','js/gfx/kits/grammar.js','js/gfx/kits/variant.js',
+ 'js/gfx/kits/signature.js','tools/gfx/xb1_lib/data.mjs','tools/gfx/xb1_lib/geometry.mjs',
+ 'tools/gfx/xb1_lib/colour.mjs'];
+/** Hash the static LOD0/card import closure plus all authored kit/shopfront inputs.
+ * Literal dynamic imports at the material-owner boundary are deliberately not static edges.
+ * rootPath is injectable for temporary-copy regression tests and offline evidence.
+ */
+export function kitGeometry(rootPath=root){
+ const base=rootPath instanceof URL?rootPath:pathToFileURL(path.resolve(rootPath)+path.sep);
+ const excluded=new Set(XB1_PATHS),visited=new Set(),files=new Set();
+ function visit(name){
+  if(visited.has(name))return;visited.add(name);
+  const url=new URL(name,base),bytes=fs.readFileSync(url);
+  if(!excluded.has(name))files.add(name);
+  if(!/\.(?:m?js)$/.test(name))return;
+  const source=bytes.toString('utf8').replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*|'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|`(?:\\.|[^`\\])*`/g,
+   token=>token.startsWith('//')||token.startsWith('/*')?token.replace(/[^\n]/g,' '):token);
+  const imports=[...source.matchAll(/^\s*import\s+(?:[^;]*?\s+from\s*)?['"]([^'"\n]+)['"]/gm),
+   ...source.matchAll(/^\s*export\s+(?:\*|\{[^}]*\})\s*(?:as\s+\w+\s+)?from\s*['"]([^'"\n]+)['"]/gm)];
+  for(const match of imports){
+   if(!match[1].startsWith('.'))continue;
+   const relative=path.posix.normalize(path.posix.join(path.posix.dirname(name),match[1]));
+   if(relative.startsWith('../'))throw Error('Geometry import outside project: '+relative);
+   visit(relative);
+  }
+ }
+ for(const entry of ['js/gfx/kits/lod0.js','js/gfx/kits/cards.js'])visit(entry);
+ function authored(dir,jsonOnly=false){
+  for(const item of fs.readdirSync(new URL(dir+'/',base),{withFileTypes:true}).sort((a,b)=>a.name.localeCompare(b.name))){
+   const name=dir+'/'+item.name;if(item.isDirectory())authored(name,jsonOnly);
+   else if(item.isFile()&&(!jsonOnly||name.endsWith('.json')))files.add(name);
+  }
+ }
+ authored('content/gfx/kits');authored('content/gfx/shopfront',true);
+ const sorted=[...files].filter(p=>!excluded.has(p)).sort();
+ return {sha256:sha(sorted.map(p=>p+':'+sha(fs.readFileSync(new URL(p,base)))).join('\n')),files:sorted};
+}
 function dictionary(){const values=[],map=new Map();return {values,index(x){const s=JSON.stringify(x);if(!map.has(s)){map.set(s,values.length);values.push(x);}return map.get(s);}};}
 function neighbours(records,eaves){
  const grid=new Map(),out=new Map(),cell=30,tol=KIT_RENDER.partyTolerance;
@@ -35,9 +73,9 @@ export function generatePlan({out='js/gfx/kits/plan_core_data.js',verify=true}={
   for(let j=D.vStart[b];j<D.vStart[b+1];j++){roleBytes[j>>2]|=D.edge[j]<<((j&3)*2);if(D.edge[j]===3)partyList.push(party.get(b+':'+(j-D.vStart[b]))||0);}
  }
  const partyBuffer=Buffer.alloc(partyList.length*4);partyList.forEach((v,i)=>partyBuffer.writeFloatLE(v,i*4));
- const xb1Paths=['js/gfx/kits/types.js','js/gfx/kits/grammar.js','js/gfx/kits/variant.js','js/gfx/kits/signature.js','tools/gfx/xb1_lib/data.mjs','tools/gfx/xb1_lib/geometry.mjs','tools/gfx/xb1_lib/colour.mjs'];
+ const xb1Paths=XB1_PATHS;
  const variantFiles=Object.fromEntries(fs.readdirSync(new URL('content/gfx/kits/variant/',root)).filter(p=>p.endsWith('.json')).sort().map(p=>[p,sha(file('content/gfx/kits/variant/'+p))]));
- const sources={rb:sha(RB_B64),kits:sha(file('content/gfx/kits/index.json')),type_rules:sha(file('content/gfx/type_rules.json')),xb1:sha(xb1Paths.map(p=>p+':'+sha(file(p))).join('\n')),xb1Files:Object.fromEntries(xb1Paths.map(p=>[p,sha(file(p))])),xsection:sha(file('js/xsection.js')),variant_tables:sha(JSON.stringify(variantFiles)),variantFiles};
+ const sources={rb:sha(RB_B64),kits:sha(file('content/gfx/kits/index.json')),type_rules:sha(file('content/gfx/type_rules.json')),xb1:sha(xb1Paths.map(p=>p+':'+sha(file(p))).join('\n')),xb1Files:Object.fromEntries(xb1Paths.map(p=>[p,sha(file(p))])),xsection:sha(file('js/xsection.js')),variant_tables:sha(JSON.stringify(variantFiles)),variantFiles,kitGeometry:kitGeometry().sha256};
  const module={schema:'hp.gfx.kitplan/1',count:D.nB,vertices:D.x.length,layoutSidewalkWidth:KIT_RENDER.layoutSidewalkWidth,kits:names,sources,contexts:contexts.values,types:types.values,data:data.toString('base64'),roles:roleBytes.toString('base64'),party:partyBuffer.toString('base64')};
  let mismatches=0,checked=0;if(verify){const table=loadPlanTable(module);for(let b=0;b<D.nB;b++){const ref=offline[b],r=recordFromPlan(table,D,b);try{assert.deepEqual(r.ctx,ref.ctx);assert.equal(r.variantSeed,ref.variantSeed);assert.equal(r.k,assigned[b].k);if(ref.type.kitted){const raw=kits.raw[assigned[b].kit],v=kits.variants[assigned[b].kit],p=variantOf(v,r.variantSeed,r.k,r.ctx),pRef=variantOf(v,ref.variantSeed,assigned[b].k,ref.ctx);assert.deepEqual(p,pRef);assert.deepEqual(layout(r,raw,p),layout(ref,raw,pRef));}checked++;}catch(error){mismatches++;if(mismatches<4)console.error(ref.id,error.message);}}}
  if(mismatches)throw Error('Plan parity mismatches: '+mismatches);
