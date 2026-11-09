@@ -15167,7 +15167,7 @@
     },
     {
       "file": "content/gfx/materials.json",
-      "sha256": "b1a78e9262d414a8544ed7b509c124260f167eea2d9ef344dce33d42a615bae3"
+      "sha256": "2ca5ba38c7fb27263f2addc3a5e8a5c19cc992db1a5223e8eac8f334e0564564"
     },
     {
       "file": "content/gfx/shopfront/index.json",
@@ -15211,7 +15211,7 @@
     },
     {
       "file": "js/gfx/kits/cards_data.js",
-      "sha256": "9efeb3d33a92d6bd5619f04aad1c08e83a56a2127c7e5d2c5a78040f7a737164"
+      "sha256": "8bf9797ac38ad160b6c663d860f3f51bcc225ffa2b4648325c58362493e6c3ce"
     },
     {
       "file": "js/gfx/kits/cards.js",
@@ -15219,7 +15219,7 @@
     },
     {
       "file": "js/gfx/kits/dialects.js",
-      "sha256": "0871717d725e42cf8d4800aaa7103ebf7d42a200c1cecf19d64f8a3b8588b421"
+      "sha256": "9a3a16a67a619830afe70e406037789dbd11b3b7a76cd1aae5eef69471e3a074"
     },
     {
       "file": "js/gfx/kits/expr.js",
