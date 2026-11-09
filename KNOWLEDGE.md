@@ -2373,6 +2373,13 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     được: `Stop-ByScript('hostq.sh')` khớp cả tiến trình con đang chạy việc (mất .rc ⇒ việc .running không bao giờ được thu) — chỉ dừng gốc
     (PID có cha không khớp mẫu); `Start-Bounded` bọc 24 h timeout + bỏ MAX_JOBS=8 ⇒ daemon chết sau một ngày, làn laptop còn nửa. Luật: đổi tên
     nhánh/thư mục ⇒ `grep -rn <tên cũ>` toàn phaseD + tools; thay daemon = dừng gốc, mv (bash đọc dần tệp), khởi động lại y lệnh cũ.
+
+73. **Ghim kho bẩn lọt vào noibo qua commit TỔ TIÊN của một vòng sửa** (09/11): X0eS2F dựng trên chuỗi rv/X0eS2 → box/X0eSF → rv/X0eS, nên
+    gộp nó kéo theo 2bb08dd0 (X0eS) ghim ASSETS_SHA 8dd7e1ca — commit kho nằm trên A20G/X0eR/X0eRF đã loại (48 tệp npc4 P5–P8 nặng hơn,
+    gạch đỏ còn vệt mờ). Người soát chỉ soi diff của việc mình, STORAGE RULE không bật. Sửa: dựng lại commit kho 0120be10 = 50c4ff49 + 8 tệp
+    đạt (SHA256 khớp), đưa assets-storage về đó (đỉnh cũ giữ ở refs/hp/rejected/storage-0911), ghim lại noibo 0959827c, check_assets ĐỦ +
+    478/478 texture có mặt; gỡ KTX2 khỏi docs/ của kho mã. Tự phát hiện: selfcheck mục 9 — ghim noibo chứa sha nào trong
+    `phaseD/storage_rejected.txt` ⇒ báo. Luật: việc nối tiếp nhánh của việc bị loại phải so ASSETS_SHA với noibo, không chỉ diff của mình.
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
 100 s) từ VPS1; systemd `hp-boxq` BUDGET_MB 57344 / CPU_MAX 48 (~9 hộp). Laptop: `phaseD/box/vpssync2.sh` (hàng `queue-vps2/`, dòng nhật ký `(vps2)`),
