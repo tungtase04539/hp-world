@@ -172,7 +172,7 @@ export function mountTalentApp(container,deps={}) {
    const title=name(chapterTitles[chapter],lang);
    root.append(el('p',`${lang==='vi'?'Xong chương':'Finish chapter'} ${chapter}${title?' · '+title:''} ${lang==='vi'?'để mở nhánh.':'to unlock this branch.'}`));
   }
-  if(!preview&&(soloV2?soloTrialEligible(snapshot):(snapshot.milestones.includes('story.6.3.claimed')||deps.game?.tourQuest==='story.6.3')&&!snapshot.milestones.includes('talent.trial.chosen')))root.append(button(t('choose'),()=>send('choose_branch',{branchId:branch}),busy||!!pending));
+  if(!preview&&(soloV2?soloTrialEligible(snapshot):(snapshot.milestones.includes('story.6.3.claimed')||deps.game?.tourQuest==='story.6.3')&&!snapshot.milestones.includes('talent.trial.chosen')))root.append(button(t('choose'),()=>send('choose_branch',{branchId:branch}),busy||!!pending||!snapshot.unlockedBranches.includes(branch)));
   const layout=el('div',undefined,'talent-layout'),list=el('ol',undefined,'talent-tree');list.setAttribute('aria-label',branchName(branch));
   const nodes=catalog.nodes.filter(n=>n.branchId===branch).sort((a,b)=>a.tier-b.tier);
   if(!selected||!nodes.some(node=>node.id===selected))selected=(nodes.find(node=>eligibility(node,snapshot,catalog.nodes,preview?allocation:snapshot.nodes)==='available')||nodes[0])?.id;
