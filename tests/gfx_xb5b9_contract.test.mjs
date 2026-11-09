@@ -60,7 +60,7 @@ test('Provides are callable; far cables retain the legacy tone and loops stay op
  for(let i=6;i<12;i++){
   assert.equal(g.attributes.aFar.getX(i),1);
   for(const [j,c]of [black.r,black.g,black.b].entries())
-   assert.ok(g.attributes.color.array[i*3+j]>=c*.85&&g.attributes.color.array[i*3+j]<=c,'far cable stays close to the legacy tone');
+   assert.ok(Math.abs(g.attributes.color.array[i*3+j]-c*.25)<1e-8,'far cable uses the dark legacy multiplier, without a luminous fringe');
  }
  g.dispose();
  const joined=buildWireMeshes({wires:[{id:'bend',cell:'0:0',d:.01,pts:[0,6,-5,4,7,-10,1,6,-20]}]})[0].mesh.geometry;
@@ -95,6 +95,7 @@ test('profile widths keep the near core and never increase weak ribbon fill',()=
   assert.equal(u.uFarWidth.value,WIRE_STYLE[profile].far);
   assert.equal(u.uFringe.value,WIRE_STYLE[profile].fringe);
   assert.equal(u.uThinAlpha.value,WIRE_STYLE[profile].thinAlpha);
+  assert.equal(u.uLowLight.value,profile==='T3'?1:0);
   assert.ok(u.uNearWidth.value>=1.5);assert.ok(u.uFarWidth.value>=3);
   assert.ok(u.uNearWidth.value<1.8&&u.uFarWidth.value<5,'narrower cores');
   if(['T0','T1'].includes(profile))for(const diameter of [.006,.01,.18,.42])for(const pixelWorld of [.001,.01,.1,1])for(const far of [false,true]){
@@ -106,6 +107,14 @@ test('profile widths keep the near core and never increase weak ribbon fill',()=
  updateWireMaterial('T3',camera,360);
 });
 
+test('T3 keeps a narrow faint fringe and a visible core at street distances',()=>{
+ const s=WIRE_STYLE.T3;
+ assert.ok(s.fringe>=4&&s.fringe<=6,'T3 support stays near T2, never a ten-pixel halo');
+ assert.ok(s.tail<=.3,'fringe cannot replace the core with a bright broad band');
+ assert.ok(s.distance>=WIRE_STYLE.T2.distance,'near street wires do not fade sooner than T2');
+ assert.ok(s.thinAlpha>=.4,'thin wire cores remain legible beyond the near distance');
+});
+
 test('screen fringe keeps near core alpha and integrates both ribbon edges',()=>{
  const material=wireMaterial(),vertex=material.vertexShader,fragment=material.fragmentShader;
  const max=Math.max,clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
@@ -113,15 +122,15 @@ test('screen fringe keeps near core alpha and integrates both ribbon edges',()=>
  const expression=(source,pattern)=>{const match=source.match(pattern);assert.ok(match,'required ribbon expression '+pattern);return match[1];};
  const widthAt=new Function('aDiameter','pixelWorld','aFar','max','uNearWidth','uFarWidth','return '+expression(vertex,/float width=([^;]+);/));
  const fringeAt=new Function('width','pixelWorld','uFringe','return '+expression(vertex,/float ribbonWidth=([^;]+);/));
- const coverageAt=new Function('aDiameter','width','clamp','return '+expression(vertex,/vCoverage=([^;]+);/));
- const coreAt=new Function('halfWidth','edge','max','smoothstep','return '+expression(fragment,/float core=([^;]+);/));
+ const coverageAt=new Function('aDiameter','width','clamp','mix','lowLight','return '+expression(vertex,/vCoverage=([^;]+);/));
+ const coreAt=new Function('halfWidth','edge','max','smoothstep','mix','uLowLight','return '+expression(fragment,/float core=([^;]+);/));
  const tailAt=new Function('halfWidth','edge','smoothstep','uFringe','uTail','return '+expression(fragment,/float fringe=([^;]+);/));
  const mix=(a,b,t)=>a+(b-a)*t;
- const alphaAt=new Function('core','fringe','vDist','uDistance','max','clamp','halfWidth','uThinAlpha','mix','smoothstep','return '+expression(fragment,/alpha\*=([^;]+);/));
+ const alphaAt=new Function('core','fringe','vDist','uDistance','max','clamp','halfWidth','uThinAlpha','mix','smoothstep','lowLight','uLowLight','return '+expression(fragment,/alpha\*=([^;]+);/));
  for(const style of Object.values(WIRE_STYLE))for(const pixelWorld of [.01,.1,1]){
   const width=widthAt(.006,pixelWorld,0,max,style.near,style.far),half=width/pixelWorld*.5;
-  const coverage=coverageAt(.006,width,clamp);
-  const edgeAt=(edge,distance=1)=>coverage*alphaAt(coreAt(half,edge,max,smoothstep),tailAt(half,edge,smoothstep,style.fringe,style.tail),distance,style.distance,max,clamp,half,style.thinAlpha,mix,smoothstep);
+  const coverage=coverageAt(.006,width,clamp,mix,0);
+  const edgeAt=(edge,distance=1)=>coverage*alphaAt(coreAt(half,edge,max,smoothstep,mix,style===WIRE_STYLE.T3?1:0),tailAt(half,edge,smoothstep,style.fringe,style.tail),distance,style.distance,max,clamp,half,style.thinAlpha,mix,smoothstep,0,style===WIRE_STYLE.T3?1:0);
   assert.ok(coverage>=.85);assert.ok(edgeAt(0)>=.85);
   for(let radius=0;radius<=.75;radius+=.025)assert.ok(edgeAt(radius)>=.55,'core remains visible throughout the central 1.5 pixels');
   const extent=fringeAt(width,pixelWorld,style.fringe)/pixelWorld*.5;
@@ -129,7 +138,7 @@ test('screen fringe keeps near core alpha and integrates both ribbon edges',()=>
   assert.ok(edgeAt(half)>0&&edgeAt(half)<coverage);
   assert.ok(edgeAt(half+1,20)<coverage*.5,'distant fringe remains below half the full near coverage');
   assert.ok(edgeAt(0,80)<edgeAt(0,1),'distance attenuation preserves the close core');
-  const distant=width=>alphaAt(1,0,80,style.distance,max,clamp,width,style.thinAlpha,mix,smoothstep);
+  const distant=width=>alphaAt(1,0,80,style.distance,max,clamp,width,style.thinAlpha,mix,smoothstep,0,style===WIRE_STYLE.T3?1:0);
   if(style.thinAlpha>.1)assert.ok(distant(.75)>distant(2)*3,'thin strands survive while broad bundles fade');
   else assert.equal(distant(.75),distant(2),'weak profiles keep the original distance fade');
  }

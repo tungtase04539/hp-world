@@ -49,7 +49,7 @@ export function buildWireMeshes(plan){
  const result=[];
  for(const [cell,wires]of cells){
   const n=wires.reduce((s,w)=>s+(w.pts.length/3-1)*6,0),pos=new Float32Array(n*3),other=new Float32Array(n*3),side=new Float32Array(n),edge=new Float32Array(n),d=new Float32Array(n),far=new Float32Array(n),colors=new Float32Array(n*3);let v=0;
-  for(const w of wires){const col=colour(w.mv?'s.cable_grey':'s.cable');if(w.far)col.multiplyScalar(.9);
+  for(const w of wires){const col=colour(w.mv?'s.cable_grey':'s.cable');if(w.far)col.multiplyScalar(.25);
    const pts=points(w);
    // Both adjoining quads use the same tangent at their shared point. Separate
    // segment normals leave hard gaps/overlaps that a side fringe cannot filter.
