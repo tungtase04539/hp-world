@@ -2,6 +2,9 @@ import './net/register.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import {spawnSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+const spawnLifecycle=()=>spawnSync(process.execPath,[fileURLToPath(new URL('./fixtures/gfx_xb5b8/lifecycle-resources.mjs',import.meta.url))],{encoding:'utf8',timeout:30000,maxBuffer:1048576});
 import * as placement from '../js/gfx/street/place.js';
 
 test('XB5b8 registers the eight actual producers in numeric order', () => {
@@ -61,19 +64,21 @@ test('post-XB5b9 dispatch items/wires/colliders remain byte-identical for all fi
  proof('dispatch-stream.json',evidence);
 });
 
-test('main and shuffled placement identities agree across 1/2/4 nonempty workers (scope-local seq excluded)',async()=>{
+test('main and shuffled placement identities agree across 1/2/4 nonempty workers including canonical global seq',async()=>{
  const {Worker}=await import('node:worker_threads'),{integrated,canonical}=await fixture();
- const input=integrated(7,3),cells=[...new Set(input.bays.map(b=>b.cell))],expected=canonical(placement.placeStreet(input));
+ const input=integrated(7,3),cells=[...new Set(input.bays.map(b=>b.cell))],full=placement.placeStreet(input),sequence=placement.streetSequence(full),expected=canonical(full);
  assert.ok(cells.length>=4,'four nonempty worker partitions');
  const evidence=[];
  for(const count of [1,2,4]){
   const groups=Array.from({length:count},()=>[]);[...cells].reverse().forEach((cell,i)=>groups[i%count].push(cell));
   const promises=groups.map(cells=>cells.length?new Promise((resolve,reject)=>{
-   const worker=new Worker(new URL('./fixtures/gfx_xb5b8/worker.mjs',import.meta.url),{workerData:{cells,shuffle:true},execArgv:['--import',new URL('./net/register.mjs',import.meta.url).href]});
+   const worker=new Worker(new URL('./fixtures/gfx_xb5b8/worker.mjs',import.meta.url),{workerData:{cells,shuffle:true,sequence},execArgv:['--import',new URL('./net/register.mjs',import.meta.url).href]});
    worker.once('message',resolve);worker.once('error',reject);worker.once('exit',code=>{if(code)reject(Error('worker exit '+code));});
   }):Promise.resolve([]));
-  const rows=(await Promise.all(promises)).flat().sort((a,b)=>a[1].id.localeCompare(b[1].id));
-  assert.deepEqual(rows,expected);evidence.push({workers:count,nonemptyWorkers:groups.filter(g=>g.length).length,hash:await sha(rows),rows:rows.length,scope:'placement records; scope-local seq excluded'});
+  const shards=await Promise.all(promises);
+  for(const shard of shards)for(const [,row]of shard)if(row.seq!==undefined)assert.equal(row.seq,sequence[row.id],'global seq in shard '+row.id);
+  const rows=shards.flat().sort((a,b)=>a[1].id.localeCompare(b[1].id));
+  assert.deepEqual(rows,expected);evidence.push({workers:count,nonemptyWorkers:groups.filter(g=>g.length).length,hash:await sha(rows),rows:rows.length,scope:'all placement records including canonical global seq'});
  }
  proof('worker-hashes.json',evidence);
 });
@@ -133,9 +138,11 @@ test('stationary dayNight/weather/date changes refresh deterministically and rea
  const {world}=await import('./fixtures/gfx_xb5b3/pavement.mjs'),{buildStreetDressing}=await import('../js/gfx/street/index.js'),{stream,integrated}=await fixture();
  const dayNight={t:7/24},env=await environment('T0'),a=buildStreetDressing(world({count:1,length:30,baysPerSide:3,hour:7,use:'tea',shop:'tra'}),{...env,dayNight});
  await a.ready;const first=JSON.stringify(stream(a.plan)),camera={position:{x:40,y:3,z:40}};
- a.update(camera);const count=a.frameStats().refreshes;
+ a.update(camera);const count=a.frameStats().refreshes,owner=a.visualOwner,staticOwner=owner.parts[0],staticMeshes=[...staticOwner.meshes],staticGeometry=staticMeshes.map(m=>m.geometry),staticMaterials=staticMeshes.map(m=>m.material);
  for(let i=0;i<5;i++)a.update(camera);assert.equal(a.frameStats().refreshes,count);
  dayNight.t=23/24;a.update(camera);await a.ready;assert.equal(a.plan.input.hour,23);assert.equal(JSON.stringify(stream(a.plan)),first);
+ assert.equal(a.visualOwner,owner);assert.equal(owner.parts[0],staticOwner);assert.deepEqual(staticOwner.meshes,staticMeshes);
+ assert.deepEqual(staticOwner.meshes.map(m=>m.geometry),staticGeometry);assert.deepEqual(staticOwner.meshes.map(m=>m.material),staticMaterials);
  a.update(camera,{date:'2026-11-09',weather:{wet:1}});await a.ready;assert.equal(a.plan.input.weather.wet,1);assert.equal(a.plan.input.date,'2026-11-09');
  a.dispose();
  const failed=buildStreetDressing(integrated(),await environment());await assert.rejects(failed.ready,/decal art unavailable/);
@@ -219,6 +226,14 @@ test('CLI exits one for actual caps doubled and default enumeration contains eve
  assert.equal(result.status,1,result.stderr);const audit=JSON.parse(result.stdout),excess=audit.failures.find(f=>f.row==='caps.clutter');
  assert.equal(excess.actual,1600);assert.equal(excess.limit,800);assert.equal(audit.ok,false);
  proof('budget-cli-mutation.json',{args,exit:result.status,expectedWorldCells:cells.length,excess});
+ const omissions=[];
+ for(const [fixture,row]of [['budget-omitted-cells.mjs','cells'],['budget-omitted-cost.mjs','calls']]){
+  const args=['tools/gfx/street_budget.mjs','--profile','T3','--json','--fixture','tests/fixtures/gfx_xb5b8/'+fixture];
+  const child=spawnSync(process.execPath,args,{cwd:fileURLToPath(new URL('..',import.meta.url)),encoding:'utf8',timeout:30000,maxBuffer:4*1024*1024});
+  assert.equal(child.status,1,child.stderr);const audit=JSON.parse(child.stdout);assert.equal(audit.ok,false);assert.equal(audit.complete,false);
+  assert.ok(audit.failures.some(f=>f.row===row));omissions.push({fixture,exit:child.status,failures:audit.failures});
+ }
+ proof('budget-cli-omissions.json',omissions);
 });
 
 test('OFF import and the exact props boot hook allocate zero new street geometry/material/atlas resources',async()=>{
@@ -228,4 +243,81 @@ test('OFF import and the exact props boot hook allocate zero new street geometry
   assert.equal(result.status,0,result.stderr);rows.push(JSON.parse(result.stdout));
  }
  proof('off-resources.json',rows);
+});
+
+test('stationary day/night and weather/date refresh retains owner with zero geometry/material allocations',()=>{
+ const result=spawnLifecycle();assert.equal(result.status,0,result.stderr);const row=JSON.parse(result.stdout);
+ assert.equal(row.ownerUnchanged,true);assert.equal(row.newGeometry,0);assert.equal(row.newMaterial,0);proof('static-owner-allocations.json',row);
+});
+
+test('legacy placement gates every category before live occupancy/colliders and restores on readiness failure',async t=>{
+ const {beginStreetLegacyPlacement,createStreetCoverage}=await import('../js/gfx/street/index.js');
+ const props=fs.readFileSync(new URL('../js/props.js',import.meta.url),'utf8');
+ const makeGrid=new Function(props.slice(props.indexOf('function makeCircleGrid('),props.indexOf('// =====================================================================================================================\n// 5.'))+'; return makeCircleGrid;')();
+ const rows=[];
+ for(const [cat,item,pass,bit] of [['seating','stool_low',5,2],['umbrellas','umb_round',4,2],['carts','cart_food',4,2],['standees','sign_standee',4,2],['bins','bin_pedal',4,2],['stalls','stall_fruit',4,32],['bikes',null,6,4]])await t.test(cat,()=>{
+  const S={id:'7:0:1',ri:7,si:0,side:1,ax:0,az:0,ux:1,uz:0,nx:0,nz:1,L:24,n:8,off:0,xs:{curb:6,fac:12},occ:new Uint8Array(8)};
+  S.occ[0]=1;const live=S.occ,obst=makeGrid(),cols=[],calls=[];
+  const SL={sides:[S],obst,XS:s=>s.xs,OCC:{POLE:1,SHOP:2,BIKE:4,PED:8,CAR:16,MKT:32}};
+  const ctx={colliders:cols,addCollider:(x,z,r)=>{calls.push([x,z,r]);cols.push({x,z,r});}};SL.addCollider=ctx.addCollider;
+  const owned={x:4.5,z:8,v:cat==='stalls'?0:undefined},uncovered={x:16.5,z:8},people=[{x:8,z:9}],cars=[{x:10,z:2}],hydrants=[{x:21,z:8}];
+  const plan={input:{sides:[S]},items:[{id:'replacement',item,pass,kind:cat==='bikes'?'bike':'body',side:S.id,pose:{...owned,y:2}}]};
+  const coverage=createStreetCoverage();coverage.replace(plan,true);assert.equal(coverage.matches(cat,owned),true);
+  const transaction=beginStreetLegacyPlacement({SL,ctx,makeGrid},coverage),list=[];
+  // Execute the original deterministic proposals. None can write the live
+  // occupancy buffer or call the world's collider port during this phase.
+  for(const [row,k]of [[owned,1],[uncovered,5]]){list.push(row);S.occ[k]|=bit;obst.add(row.x,row.z,.45);ctx.addCollider(row.x,row.z,.35);}
+  assert.equal(live[1],0);assert.equal(live[5],0);assert.equal(calls.length,0);
+  transaction.commit({categories:[[cat,list]],keep:[...people,...cars,...hydrants]});
+  assert.equal(S.occ,live);assert.equal(live[0],1);assert.equal(live[1]&bit,0);assert.equal(live[5]&bit,bit);
+  assert.deepEqual(list,[uncovered]);assert.equal(obst.hit(owned.x,owned.z),false);assert.equal(obst.hit(uncovered.x,uncovered.z),true);
+  assert.deepEqual(calls,[[uncovered.x,uncovered.z,.35]]);assert.deepEqual(people,[{x:8,z:9}]);assert.deepEqual(cars,[{x:10,z:2}]);assert.deepEqual(hydrants,[{x:21,z:8}]);
+  coverage.replace(plan,false);transaction.sync(coverage);
+  assert.deepEqual(list,[owned,uncovered]);assert.equal(live[1]&bit,bit);assert.equal(obst.hit(owned.x,owned.z),true);assert.equal(cols.length,2);
+  coverage.replace(plan,true);transaction.sync(coverage);
+  assert.deepEqual(list,[uncovered]);assert.equal(live[1]&bit,0);assert.equal(cols[1].x,1e7);
+  coverage.replace(plan,false);transaction.sync(coverage);assert.equal(cols.length,2);assert.equal(cols[1].x,owned.x);
+  rows.push({category:cat,coveredBeforeReady:1,liveCoveredReservations:0,restored:1,duplicateColliders:0});
+ });
+ proof('legacy-placement-categories.json',rows);
+});
+
+test('legacy gate preserves same-slot utility/market variants and restores an aborted proposal transaction',async()=>{
+ const {beginStreetLegacyPlacement,createStreetCoverage}=await import('../js/gfx/street/index.js');
+ const source=fs.readFileSync(new URL('../js/props.js',import.meta.url),'utf8'),makeGrid=new Function(source.slice(source.indexOf('function makeCircleGrid('),source.indexOf('// =====================================================================================================================\n// 5.'))+'; return makeCircleGrid;')();
+ const S={id:'s',ax:0,az:0,ux:1,uz:0,nx:0,nz:1,L:12,n:4,off:0,xs:{curb:6,fac:12},occ:new Uint8Array(4)},obst=makeGrid(),cols=[];
+ const SL={sides:[S],obst,XS:s=>s.xs,OCC:{SHOP:2,MKT:32,BIKE:4}},ctx={colliders:cols,addCollider:(x,z,r)=>cols.push({x,z,r})};SL.addCollider=ctx.addCollider;
+ const table={x:4.5,z:8,v:0},basket={x:4.8,z:8,v:1},hyd={x:4.6,z:9};
+ const coverage=createStreetCoverage(),plan={input:{sides:[S]},items:[{id:'table',pass:4,item:'stall_food',side:'s',pose:{x:4.5,y:2,z:8}}]};coverage.replace(plan,true);
+ const live=S.occ,transaction=beginStreetLegacyPlacement({SL,ctx,makeGrid},coverage),list=[table,basket];
+ for(const row of list){obst.add(row.x,row.z,.5);ctx.addCollider(row.x,row.z,.3);}S.occ[1]=34;
+ transaction.commit({categories:[['stalls',list]],keep:[hyd]});
+ assert.deepEqual(list,[basket]);assert.equal(live[1],34);assert.equal(cols.length,1);assert.equal(cols[0].x,basket.x);
+ coverage.replace(plan,false);transaction.sync();assert.deepEqual(list,[table,basket]);assert.equal(cols.length,2);
+ const before=[...live],port=ctx.addCollider,abort=beginStreetLegacyPlacement({SL,ctx,makeGrid},coverage);
+ S.occ[2]=32;ctx.addCollider(7.5,8,.5);abort.abort();assert.equal(S.occ,live);assert.deepEqual([...live],before);assert.equal(ctx.addCollider,port);assert.equal(cols.length,2);
+});
+
+test('actual legacy world proposals preserve people/cars/hydrants and restore all placements and colliders',()=>{
+ const result=spawnSync(process.execPath,['--import',fileURLToPath(new URL('./net/register.mjs',import.meta.url)),fileURLToPath(new URL('./fixtures/gfx_xb5b8/legacy-placement.mjs',import.meta.url))],{encoding:'utf8',timeout:100000,maxBuffer:4*1024*1024});
+ assert.equal(result.status,0,result.stderr);const row=JSON.parse(result.stdout);
+ assert.equal(row.restored,true);for(const n of Object.values(row.planned))assert.ok(n>0);assert.ok(row.restoredColliders>0);
+ proof('legacy-world.json',row);
+});
+
+test('Node sign/card topology costs agree with the composed renderer for T1/T0',async()=>{
+ const {world}=await import('./fixtures/gfx_xb5b3/pavement.mjs'),{checkStreetBudget}=await import('../tools/gfx/street_budget.mjs'),{buildStreetVisuals}=await import('../js/gfx/street/render.js');
+ const {frontageInput}=await import('./fixtures/gfx_xb5b2/frontages.mjs'),{input}=frontageInput({count:8,frame:'band',hour:7}),evidence=[];
+ for(const profile of ['T1','T0']){
+  const plan=placement.placeStreet(input,{profile,cells:['0:0']}),api=buildStreetVisuals(plan,await environment(profile));
+  assert.ok(plan.signs.length>0);await api.ready;
+  try{
+   api.update({position:{x:150,y:2,z:150},isOrthographicCamera:true},{shadowPasses:1});
+   const live=api.frameStats(),audit=await checkStreetBudget({input,profiles:[profile],cells:['0:0'],expectedCells:['0:0']}),node=audit.results[profile].cells[0].cost;
+   for(const key of ['calls','triangles','submittedTriangles'])assert.equal(node[key],live[key],profile+' '+key);
+   for(const pass of [3,6,8])for(const key of ['calls','triangles','submittedTriangles'])assert.equal(node.perPass[pass][key],live.perPass[pass][key],profile+' pass '+pass+' '+key);
+   evidence.push({profile,calls:node.calls,submitted:node.submittedTriangles,signs:plan.signs.length});
+  }finally{api.dispose();}
+ }
+ proof('node-renderer-cost-parity.json',evidence);
 });

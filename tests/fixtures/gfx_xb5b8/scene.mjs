@@ -31,6 +31,6 @@ export function stream(plan){
 }
 export function canonical(plan){
  return ['items','wires','facades','signs','seats','bikes','bikeRows','decals'].flatMap(key=>(plan[key]??[]).map(row=>{
-  const value={...row};delete value.seq;return [key,value];
+  return [key,{...row}];
  })).sort((a,b)=>a[1].id.localeCompare(b[1].id));
 }

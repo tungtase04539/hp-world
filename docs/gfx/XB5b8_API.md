@@ -1,62 +1,59 @@
-# XB5b8 — activation API (candidate, not accepted)
+# XB5b8 — activation API (BF follow-up)
 
-`placeStreet(input, {profile, cells})` registers the actual eight pass objects.
-`STREET_PASS_IDS` is frozen and checked against that registry. Shared dressing state and
-finalizers own session 2; the private adapter association retains dispatch pass 1/2
-callbacks and the original item/wire order. `cells` selects owned results while retaining
-complete sides and a neighbouring cell ring. A subset has local sequence ranks; full
-byte equality of sharded sequence fields is not certified.
+`placeStreet(input, {profile, cells, sequence})` runs the actual eight pass objects.
+`STREET_PASS_IDS` is frozen and checked against that registry. Pass 1/2 retain the
+original callbacks, IDs, coordinates and wire stream. `streetSequence(fullT3Plan)`
+returns canonical global ranks; shards accept this table or compute it once from
+the full input. Missing ranks fail. Complete sides retain canonical choices; a
+16 m reservation halo bounds producer work. Immutable legacy streams and trimmed
+wire profiles are cached; `createStreetState`/`finishStreetState` reuse one state
+across the five profiles.
 
-`adaptInput(input, ctx)` consumes the shipped `prepareStreetInput` ABI. `surfaceY`
-is used for new ground dressing; dispatch pole/wire callbacks keep their original
-height policy. `buildStreetDressing` returns `plan`, `meshes`, `ready`, `update`,
-`stats`, `frameStats`, `setVisible` and `dispose`. `frameStats` adds pass IDs/counts,
-readiness, failure and refresh count. Renderer readiness and the visual module import are deferred until injection
-or enabled-path `__hp.renderer`; QA publishes only `__hp.gfx.street`. The exact OFF
-boot hook and import are tested with resource constructors counted; both absent
-flag and `gfx2=0` allocate zero new street resources. This is not an OFF pixel gate.
+`adaptInput(input, ctx)` uses `prepareStreetInput`, real frontages and `surfaceY`.
+`buildStreetDressing` preserves `plan`, `meshes`, `ready`, `update`, `stats`,
+`frameStats`, `setVisible` and `dispose`; `visualOwner` exposes lifecycle identity.
+The visual import/readiness remain deferred to an injected renderer or enabled
+runtime. Absent gfx2 / gfx2=0 allocates no new street rendering resources.
 
-The clock is real `dayNight.t`; date comes from `world.trees.getDate()` or an explicit
-port; wet/dry and weather state come from the rendered weather. The adapter checks
-facts while stationary and replans on relevant changes. It does not sample random time.
-Static placement IDs are stable, but the current visual factory is rebuilt on an
-actual plan change: static-resource retention across timed changes remains open.
+The owner separates static pass 1–3 / bins / bollards from scheduled pieces.
+Content signatures retain unchanged leases and geometry across hour, weather and
+date updates. Sign lighting uses the real night uniform. Combined costs, cell
+batch limits and shared resource use are still checked. This retains static
+resources; it does not certify full-world renderer readiness.
 
-`createStreetCoverage()` holds successful category/side/3m-slot ownership and generic
-legacy sign IDs. Readiness failure, context loss and disposal clear coverage.
-`registerLegacy(entries)` retains original lists and matching collider references;
-`bindLegacy(mesh, rows)` adds a reversible instance mask. A disabled collider uses
-the existing detached-coordinate convention and restores its exact coordinates.
-Only actual table variants join stall coverage; baskets, sacks, ground heaps, people
-and road stalls remain legacy. This adapter still generates legacy placements and
-occupancy before readiness, so it does not satisfy the placement-prevention clause.
+`createStreetCoverage()` owns category/side/3 m slot and generic sign IDs.
+`beginLegacyPlacement({SL,ctx,makeGrid})` snapshots prospective slot coverage
+before the original generators. Their occupancy, obstacle and collider writes
+are private proposals, preserving deterministic actor/car decisions. Commit
+skips covered live rows and reservations; shared claims keep surviving owners.
+Fallback instance buffers retain the proposals. `registerLegacy` and `bindLegacy`
+synchronize lists and masks; failure, context loss, plan withdrawal or disposal
+restore exact rows/claims/colliders. Road stalls, non-table market variants,
+people, hydrants and cars remain independent. The disabled branch keeps the
+pinned legacy source and does not construct a transaction.
 
-`createShopSignAtlas(...)` adds `setStreetCoverage(predicateOrNull)`. The predicate
-receives the catalogue ID and existing sign descriptor. It changes existing ready
-bits only; null is the original path and repeated null is a no-op. Exceptions clear
-coverage. Catalogue/anchors/pixels/textures are not replaced.
+`createShopSignAtlas().setStreetCoverage(predicateOrNull)` still changes only
+matched ready bits; null restores the original catalogue and buffers.
 
-`checkStreetBudget({profiles, cells})` returns a Promise for `hp.street.budget/1`.
-Defaults cover all five profiles and every 300m rectangle cell intersecting `WORLD`,
-including empty cells. The canonical Node input comes from actual `rbData/rbGrid`,
-core plan and `prepareStreetInput`; cells never truncate canonical neighbour facts.
-One worker processes cells sequentially and releases plans. The completed box run
-visited 19398 cells/profile (19063 empty); each profile has 151 measured active cells
-and 184 active cells without measurements. The audit exits 1 and remains incomplete. Per-cell timeout (30s)
-or the 18-minute audit deadline produces explicit missing-measurement errors.
-`coverage.evaluated` counts visited cells, including recorded failures; `complete`
-requires all measurements, source input, views and correlated world samples.
+`checkStreetBudget({profiles, cells})` returns `hp.street.budget/2`. Four workers
+cover every active 300 m cell in WORLD; all empty cells have explicit zero-cost
+references. Each worker executes the original props prefix for legacy poles and
+spans, with RB footprints, the core plan and terrain. It reuses one producer state
+per cell for all profiles. Missing rows/timeouts fail closed. The Node model
+combines `dressingCosts` with actual parked topology, authored sign atlas packing,
+and the STREET_KIT RGBA decal quad topology. T0/T1 ground decals remain disabled.
+Live decal art publication and glyph raster quality are outside this Node model.
 
-The audit calls real `dressingCosts`, checks authored caps, 13 kit + 2 bike + 1 decal
-batches, session 2 and whole-street submitted triangles/calls, and reports shadows
-separately. T0 has no triangle share; its world ceiling remains 400000 triangles.
-Golden cameras/conditions use immutable `resolveCamera`/`conditionToHook`, including
-phone overrides. Missing live atlas/card/decal cost models and full-pipeline samples
-fail. No estimated triangle replacement, limit multiplier or empty-world success is
-allowed. Current default world audit cannot be an acceptance certificate.
+All required atlas pages are counted even if they exceed the unchanged renderer
+four-page maximum; excess is an explicit failure, never an omitted measurement.
+The sweep records transformed awning cloth, pole feet and wire centreline minima
+with IDs/points. Any clearance or budget violation returns exit 1. Submitted and
+shadow triangles remain separate; T0 has no invented street triangle share.
+Golden/full-world renderer rows are explicitly `not-applicable` with reasons in
+real Node runs. Fixture ports still require their evidence so omissions fail.
 
-Explicit fixture/host ports (`input`, `measure`, `worldSamples`, `expectedCells`,
-`mutatePlan`, `bounds`, `deadlineMs`, `onProgress`) support negative tests and future
-measured handoff; they do not change source limits. CLI `--fixture <module>` loads
-a module exporting `budgetFixture()`, used by the actual-counts-times-two mutation.
-CLI returns 0 only for complete passing rows; any excess or missing measurement is 1.
+CLI: `timeout 1200s node tools/gfx/street_budget.mjs --profile all --json`.
+Fixture/host ports: `input`, `measure`, `worldSamples`, `expectedCells`,
+`mutatePlan`, `bounds`, `deadlineMs`, `onProgress`; `--fixture` imports an explicit
+`budgetFixture()` module. No port changes authored caps or converts an excess
+into a pass. Actual atlas and T2M wire failures remain acceptance blockers.

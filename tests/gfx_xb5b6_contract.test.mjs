@@ -14,6 +14,9 @@ import {empty,item,sign,mixed,decal,producerState,producerPlan,rendererDouble,li
 import {recording,deferred} from './fixtures/gfx_xb5b7/recording.mjs';
 import {piece,shape} from '../js/gfx/street/stalls.js';
 
+// Frozen dispatch pass-1/2 projection; the eight-pass plan adds independent fields.
+const dispatchStream=p=>({items:p.items.filter(r=>!r.pass||r.pass<=2),wires:p.wires,colliders:p.colliders});
+const dispatchHashes={T3:'878292b374f7276e9482dc0f0fe8a43ed2e7b1e1d679b254c28da785e2f96e9b',T2:'5f309ab1f93c325c1fbf33a3bffcba7382549a74f88965cd11c439b02811c06d',T2M:'3a072ff1ac6f4d39f213ade45216fed223fa1b7a71e62ba3680910dd965b7e9e',T1:'c8403cc9ae708a38e901a678171489fa1e947a82a24ed82bfe9df971a52fa649',T0:'255ce1a7f8fc61f4ece13d1c758abcb0693f7a5d756f2dd8ce1416c645c8539b'};
 const root = new URL('../', import.meta.url);
 const render = fs.existsSync(new URL('js/gfx/street/render.js', root))
   ? await import('../js/gfx/street/render.js') : {};
@@ -283,7 +286,7 @@ test('real producer composition refuses absent XD3 decal art, preserves all requ
  assert.equal(api.meshes.length,0);assert.equal(environment.leases.size,0);
  t.diagnostic('unavailable source rows='+JSON.stringify(missing));
  if(process.env.XB5B6_EVIDENCE)fs.writeFileSync(process.env.XB5B6_EVIDENCE+'/source-art-blocker.json',JSON.stringify({passCounts:p.passCounts,decals:p.decals.length,missing,injectedMissingManifest},null,2));
- const {PASSES}=await import('../js/gfx/street/place.js');assert.deepEqual(PASSES.map(p=>p.id),[1,2]);
+ const {PASSES}=await import('../js/gfx/street/place.js');assert.deepEqual(PASSES.map(p=>p.id),[1,2,3,4,5,6,7,8]);
 });
 
 test('synchronous warm objects cover lit/depth/point-shadow/LOD/night and stable program keys',async()=>{
@@ -367,8 +370,8 @@ test('measured post-XB5b9 real span fixture stays byte-identical across all prof
  const base=process.env.XB5B6_BASE_ROOT,original=base?(await import(new URL('js/gfx/street/place.js','file://'+base+'/'))).placeStreet:null,evidence=[];
  for(const profile of ['T3','T2','T2M','T1','T0']){
   const plan=placeStreet(input,{profile}),stream=JSON.stringify(plan.wires),again=placeStreet(input,{profile});
-  assert.equal(sha(plan),pins.profiles[profile].candidateHash);assert.equal(JSON.stringify(again),JSON.stringify(plan));
-  if(original)assert.equal(JSON.stringify(original(input,{profile})),JSON.stringify(plan));
+  assert.equal(sha(dispatchStream(plan)),dispatchHashes[profile]);assert.equal(JSON.stringify(dispatchStream(again)),JSON.stringify(dispatchStream(plan)));
+  if(original)assert.equal(JSON.stringify(dispatchStream(original(input,{profile}))),JSON.stringify(dispatchStream(plan)));
   evidence.push({profile,wires:plan.wires.length,wireHash:sha(stream),items:plan.items.length,planHash:sha(plan),baseCompared:!!original});
  }
  if(process.env.XB5B6_EVIDENCE)fs.writeFileSync(process.env.XB5B6_EVIDENCE+'/real-stream.json',JSON.stringify(evidence,null,2));

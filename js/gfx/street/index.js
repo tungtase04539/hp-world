@@ -9,7 +9,70 @@ import {TIER,GPU_NAME} from '../../device.js';
 export {STREET_ON};
 export {streetMaterials} from './materials.js';
 let visualModule;
-const loadVisuals=()=>visualModule??=import('./render.js');
+const loadVisuals=()=>visualModule??=Promise.all([import('./render.js'),import('./cull.js')]).then(([render,cull])=>({...render,dressingAdmission:cull.dressingAdmission}));
+// Static and scheduled producers have separate visual leases under one owner.
+// A signature covers rendered content, excluding sequence and clock flags.
+const visualKeys=['items','wires','facades','signs','seats','bikes','bikeRows','decals'];
+function visualSlice(plan,staticPart){
+ const out={...plan},staticRow=(key,row)=>{
+  const pass=row.pass??(key==='wires'?2:key==='signs'||key==='facades'?3:1);
+  return pass<=3||pass===4&&['bin','bollard'].includes(row.kind);
+ };
+ for(const key of visualKeys)out[key]=(plan[key]??[]).filter(row=>staticRow(key,row)===staticPart);
+ // Lighting uses the real night uniform. The supported emitter types are
+ // fixed geometry; their time flag must not force a new lettering atlas.
+ out.signs=out.signs.map(s=>({...s,lit:true}));
+ const bikes=new Set(out.bikes.map(b=>b.id));
+ out.bikeLods=Object.fromEntries(Object.entries(plan.bikeLods??{}).map(([k,ids])=>[k,ids.filter(id=>bikes.has(id))]));
+ out.input={...plan.input,bays:[...(plan.input?.bays??[]),...visualKeys.filter(k=>k!=='decals').flatMap(k=>plan[k]??[])]};
+ return out;
+}
+const visualSignature=plan=>JSON.stringify(visualKeys.map(k=>plan[k]),(key,value)=>key==='seq'||key==='lit'?undefined:value);
+const costKeys=['calls','triangles','submittedTriangles','shadowCalls','shadowTriangles','shadowSubmittedTriangles','visible'];
+const sumCosts=rows=>Object.fromEntries(costKeys.map(k=>[k,rows.reduce((n,r)=>n+(typeof r?.[k]==='number'?r[k]:0),0)]));
+function retainVisualOwner(build,admit,options){
+ let parts=[],disposed=false,work=Promise.resolve(),epoch=0;
+ const meshes=[],sync=()=>meshes.splice(0,meshes.length,...parts.flatMap(p=>p.visual.meshes));
+ function frameStats(){
+  const rows=parts.map(p=>p.visual.frameStats());if(!rows.length)return undefined;
+  const total=sumCosts(rows),street=sumCosts(rows.map(r=>r.street)),cells=new Map();
+  for(const r of rows)for(const c of r.cells){const prev=cells.get(c.cell);cells.set(c.cell,prev?{...sumCosts([prev,c]),cell:c.cell,kitCalls:prev.kitCalls+c.kitCalls,bikeCalls:prev.bikeCalls+c.bikeCalls,decalCalls:prev.decalCalls+c.decalCalls}:c);}
+  const resources={};for(const row of rows)for(const [k,v]of Object.entries(row.resources))if(typeof v==='number')resources[k]=(resources[k]??0)+v;
+  for(const key of ['limitBytes','sharedTextureBytes','sharedCpuBackingBytes'])resources[key]=Math.max(...rows.map(r=>r.resources[key]??0));
+  resources.fits=rows.every(r=>r.resources.fits)&&resources.textureBytes+resources.sharedTextureBytes<=resources.limitBytes&&resources.cpuBackingBytes+resources.sharedCpuBackingBytes<=resources.limitBytes;
+  const budget=admit(options.profile,total,street,{});
+  budget.cellChecks=[...cells.values()].map(c=>({cell:c.cell,kitCalls:c.kitCalls,bikeCalls:c.bikeCalls,decalCalls:c.decalCalls,ok:c.kitCalls<=13&&c.bikeCalls<=2&&c.decalCalls<=1}));
+  budget.ok&&=budget.cellChecks.every(c=>c.ok);
+  return {...rows[0],...total,street,cells:[...cells.values()],resources,budget,ready:rows.every(r=>r.ready),
+   callsTotal:total.calls+total.shadowCalls,trianglesPipeline:total.submittedTriangles+total.shadowSubmittedTriangles,
+   perPass:Object.fromEntries(STREET_PASS_IDS.map(id=>{const parts=rows.map(r=>r.perPass[id]);return [id,{...sumCosts(parts),...Object.fromEntries(['textureBytes','canvases','renderTargets','canvasAndPixelBackingBytes','cpuBackingBytes','bakePeakBytes','leaseSlots'].map(k=>[k,parts.reduce((n,p)=>n+(p?.[k]??0),0)])),sharedLibraryTextureBytes:Math.max(...parts.map(p=>p?.sharedLibraryTextureBytes??0))}];})),
+   diagnostics:Object.fromEntries(['signs','bikes','decals'].map(k=>[k,rows.map(r=>r.diagnostics?.[k]).find(Boolean)??null]))};
+ }
+ const api={meshes,get parts(){return parts.map(p=>p.visual);},
+  get ready(){return work.then(()=>Promise.all(parts.map(p=>p.visual.ready))).then(()=>{sync();return api;});},
+  refresh(next){
+   const token=++epoch,created=[];
+   work=(async()=>{
+    try{
+     const proposed=[true,false].map(staticPart=>{
+      const plan=visualSlice(next,staticPart),signature=visualSignature(plan),old=parts.find(p=>p.staticPart===staticPart);
+      if(old?.signature===signature)return old;
+      const part={staticPart,signature,visual:build(plan,options)};created.push(part);return part;
+     });
+     await Promise.all(proposed.map(p=>p.visual.ready));
+     if(disposed||token!==epoch)throw Error('Stale street refresh');
+     for(const p of parts)if(!proposed.includes(p))p.visual.dispose();
+     parts=proposed;sync();return api;
+    }catch(error){for(const p of created)p.visual.dispose();throw error;}
+   })();work.catch(()=>{});return work;
+  },
+  update(camera,view){
+   for(const p of parts)p.visual.update(camera,view);sync();
+   const stats=frameStats();if(stats&&(!stats.budget.ok||!admit(options.profile,stats,stats.street,view).ok||!stats.resources.fits))throw Error('Combined street visual budget exceeded');
+  },frameStats,
+  dispose(){if(disposed)return;disposed=true;epoch++;for(const p of parts)p.visual.dispose();parts=[];meshes.length=0;}
+ };return api;
+}
 
 // Keep the dispatch adapter solely for pass 1/2. Ground dressing uses surfaceY.
 function legacyInput(input,ctx){
@@ -99,6 +162,83 @@ export function createStreetCoverage(){
  };
 }
 
+// Legacy generators run against private proposal occupancy. Only the commit
+// below can reserve a live slot or install a collider; fallback rows remain
+// available for the existing instance buffers and exact restoration.
+export function beginStreetLegacyPlacement({SL,ctx,makeGrid},coverage){
+ const sides=SL.sides,obst=SL.obst,base={...obst},oldCollider=ctx.addCollider,oldSL=SL.addCollider;
+ const states=sides.map(S=>({S,live:S.occ,before:S.occ.slice()})),obstacles=[],colliders=[];
+ const categories=['seating','umbrellas','carts','standees','bins','stalls','bikes'];
+ // Snapshot the category/slot decision before any legacy generator runs.
+ const decisions=new Map(sides.map(S=>[S,Array.from({length:S.n},(_,k)=>categories.reduce((mask,cat,i)=>mask|(coverage.has(cat,S,k)?1<<i:0),0))]));
+ const initial={matches(cat,row){
+  const i=categories.indexOf(cat);if(i<0||row.road||cat==='stalls'&&row.v!==undefined&&row.v!==0||cat==='umbrellas'&&row.v!==undefined&&![0,1,4].includes(row.v))return false;
+  return slots(row).some(([S,k])=>decisions.get(S)[k]&(1<<i));
+ }};
+ let overlay=makeGrid(),entries=[],preserved=[],finished=false,ledger=initial;
+ for(const s of states){s.proposal=s.before.slice();s.S.occ=s.proposal;}
+ obst.add=(x,z,r)=>{obstacles.push({x,z,r});overlay.add(x,z,r);};
+ obst.hit=(...p)=>base.hit(...p)||overlay.hit(...p);
+ obst.rectHit=(...p)=>base.rectHit(...p)||overlay.rectHit(...p);
+ ctx.addCollider=SL.addCollider=(x,z,r)=>colliders.push({x,z,r,object:null});
+ const at=(p)=>p.x+','+p.z;
+ const sideGrid=new Map();
+ for(const S of sides){const X=SL.XS(S),pad=X.fac+1;
+  for(let x=Math.floor((Math.min(S.ax,S.ax+S.ux*S.L)-pad)/300);x<=Math.floor((Math.max(S.ax,S.ax+S.ux*S.L)+pad)/300);x++)
+   for(let z=Math.floor((Math.min(S.az,S.az+S.uz*S.L)-pad)/300);z<=Math.floor((Math.max(S.az,S.az+S.uz*S.L)+pad)/300);z++){
+    const key=x+':'+z,rows=sideGrid.get(key)??[];rows.push(S);sideGrid.set(key,rows);
+   }
+ }
+ function slots(row){
+  if(row.road)return [];
+  const p=position(row),out=[];
+  for(const S of sideGrid.get(Math.floor(p.x/300)+':'+Math.floor(p.z/300))??[]){
+   const dx=p.x-S.ax,dz=p.z-S.az,t=dx*S.ux+dz*S.uz,l=dx*S.nx+dz*S.nz,X=SL.XS(S),k=Math.floor((t-S.off)/3);
+   if(k>=0&&k<S.n&&t>=0&&t<=S.L&&l>=X.curb-.4&&l<=X.fac+.4)out.push([S,k]);
+  }
+  return out;
+ }
+ function sync(next=coverage){
+  ledger=next;if(!finished)return;
+  const removed=new Set(),kept=new Set(),claims=new Map(sides.map(S=>[S,new Map()]));
+  const claim=(row,bits,hidden)=>{for(const [S,k]of slots(row)){
+   const m=claims.get(S),c=m.get(k)??{removed:0,kept:0};c[hidden?'removed':'kept']|=bits;m.set(k,c);
+  }};
+  for(const e of entries){
+   e.list.length=0;
+   for(const row of e.rows){const hidden=ledger.matches(e.cat,row);(hidden?removed:kept).add(at(position(row)));
+    claim(row,e.cat==='bikes'?SL.OCC.BIKE:e.cat==='stalls'?SL.OCC.MKT:e.cat==='umbrellas'?SL.OCC.SHOP|SL.OCC.MKT:SL.OCC.SHOP,hidden);
+    if(!hidden)e.list.push(row);
+   }
+  }
+  // Mixed market variants, utility furniture and people remain independent
+  // owners. Shared bits are removed only when no surviving owner needs them.
+  for(const row of preserved){kept.add(at(position(row)));claim(row,SL.OCC.SHOP|SL.OCC.MKT,false);}
+  for(const s of states)for(let k=0;k<s.live.length;k++){
+   const c=claims.get(s.S).get(k),managed=s.proposal[k]&~s.before[k],hidden=c?c.removed&~c.kept:0;
+   s.live[k]=(s.live[k]&~managed)|(managed&~hidden);
+  }
+  overlay=makeGrid();
+  for(const op of obstacles)if(!removed.has(at(op))||kept.has(at(op)))overlay.add(op.x,op.z,op.r);
+  for(const op of colliders){const hidden=removed.has(at(op))&&!kept.has(at(op));
+   if(!op.object&&!hidden){const start=ctx.colliders?.length??0;oldCollider?.(op.x,op.z,op.r);op.object=ctx.colliders?.[start]??null;}
+   if(op.object){op.object.x=hidden?1e7:op.x;op.object.z=op.z;}
+  }
+ }
+ return {
+  commit({categories,keep=[]}){
+   if(finished)throw Error('Legacy placement already committed');
+   entries=categories.map(([cat,list])=>({cat,list,rows:[...list]}));preserved=keep;
+   for(const s of states)s.S.occ=s.live;
+   ctx.addCollider=oldCollider;SL.addCollider=oldSL;obst.add=base.add;finished=true;sync(initial);
+  },
+  sync,
+  abort(){for(const s of states)s.S.occ=s.live;Object.assign(obst,base);ctx.addCollider=oldCollider;SL.addCollider=oldSL;},
+  stageBuffers(){for(const e of entries)e.list.splice(0,e.list.length,...e.rows);},
+  snapshot(){return {categories:entries.map(e=>({category:e.cat,candidates:e.rows.length,placed:e.list.length})),colliders:colliders.filter(c=>c.object&&c.object.x!==1e7).length};}
+ };
+}
+
 function meshCategory(name,row){
  if(/^props_bike(?:_|s_)/.test(name))return 'bikes';
  if(name==='props_clutter')return ['seating','umbrellas','carts','bins',null,null][row.v]??null;
@@ -123,6 +263,8 @@ export function buildStreetDressing(input={},ctx={}){
  let runtime=null,lastKey=null,lastCamera=null,lastView={},coverageDirty=false,refreshes=0,atlas=null,lost=false;
  let forceVisual=true,lastVisual=null,updates=[];
  let canvas=null;
+ const prospective=createStreetCoverage(),transactions=[];let fallback=false;
+ const legacyLedger=()=>coverage.ready?coverage:transactions.length&&!fallback&&!failure&&!disposed?prospective:coverage;
  const coverage=createStreetCoverage(),meshes=[],lists=[],bindings=[],colliders=[],newColliders=[];
  const colliderStart=ctx.colliders?.length??0,hidden={kit:false,wires:!STREET_WIRES};
  // A twin transformer replaces the old centre support with two actual shafts.
@@ -137,19 +279,20 @@ export function buildStreetDressing(input={},ctx={}){
  const initialReady=new Promise((resolve,reject)=>{resolveReady=resolve;rejectReady=reject;});initialReady.catch(()=>{});
  const signPredicate=id=>coverage.sign(id);
  function syncLegacy(){
-  for(const {list,rows,cat}of lists){list.length=0;for(const row of rows)if(!coverage.matches(cat,row))list.push(row);}
+  const ledger=legacyLedger();for(const t of transactions)t.sync(ledger);
+  for(const {list,rows,cat}of lists){list.length=0;for(const row of rows)if(!ledger.matches(cat,row))list.push(row);}
   for(const binding of bindings)for(let i=0;i<binding.rows.length;i++){
    const row=binding.parents?.[i]??binding.rows[i],cat=binding.parents?'stalls':meshCategory(binding.mesh.name,row);
-   binding.mask[i]=coverage.matches(cat,row)?1:0;
+   binding.mask[i]=ledger.matches(cat,row)?1:0;
   }
-  for(const {object,x,z,cat,row}of colliders){object.x=coverage.matches(cat,row)?1e7:x;object.z=z;}
+  for(const {object,x,z,cat,row}of colliders){object.x=ledger.matches(cat,row)?1e7:x;object.z=z;}
   for(const {object,x,z}of twinCentres){object.x=coverage.ready?1e7:x;object.z=z;}
   for(const row of newColliders)row.object.x=coverage.ready&&row.active?row.x:1e7;
   coverageDirty=true;
   if(atlas)atlas.setStreetCoverage(coverage.ready?signPredicate:null);
   ctx.onCoverage?.(coverage.snapshot());
  }
- function publishCoverage(on){coverage.replace(activePlan,on);syncLegacy();}
+ function publishCoverage(on){fallback=!on;coverage.replace(activePlan,on);syncLegacy();}
  function addPlanColliders(){
   for(const row of newColliders){row.active=false;row.object.x=1e7;}
   for(const c of plan.colliders??[]){
@@ -184,7 +327,7 @@ export function buildStreetDressing(input={},ctx={}){
   if(disposed||token!==generation){visual.dispose();return;}
   const old=current;current=visual;plan=activePlan=next;meshes.splice(0,meshes.length,...visual.meshes);
   for(const mesh of meshes)ctx.scene?.add(mesh);
-  old?.dispose();pending=null;pendingWork=null;failure=null;forceVisual=true;
+  if(old!==visual)old?.dispose();pending=null;pendingWork=null;failure=null;forceVisual=true;
   addPlanColliders();
   publishCoverage(true);resolveReady(api);
  }
@@ -195,13 +338,13 @@ export function buildStreetDressing(input={},ctx={}){
    canvas?.addEventListener?.('webglcontextrestored',onRestored);
   }
   const token=++generation;
-  pendingWork=loadVisuals().then(({buildStreetVisuals})=>{
+  pendingWork=loadVisuals().then(({buildStreetVisuals,dressingAdmission})=>{
    if(token!==generation||disposed)return;
-   const visual=buildStreetVisuals(next,{profile,renderer,library:ctx.library,materialOptions:ctx.materialOptions,
+   const visual=current??retainVisualOwner(buildStreetVisuals,dressingAdmission,{profile,renderer,library:ctx.library,materialOptions:ctx.materialOptions,
     signs:ctx.signs,bikes:ctx.bikes,decals:ctx.decals,texManifest:ctx.texManifest,registerWarm:ctx.registerWarm,
     castShadow:ctx.castShadow===true,shadowPasses:ctx.shadowPasses??0});
    pending=visual;
-   return visual.ready.then(()=>mount(visual,next,token));
+   return visual.refresh(next).then(()=>mount(visual,next,token));
   }).catch(error=>{if(token!==generation||disposed)return;fail(error,'ready');throw error;});
   pendingWork.catch(()=>{});
  }
@@ -229,12 +372,9 @@ export function buildStreetDressing(input={},ctx={}){
    lastKey=R.key;
    const nextInput=retainLegacyStreetInput({...prepared,...R.facts},legacy);
    try{plan=placeStreet(nextInput,{profile});refreshes++;}catch(error){fail(error,'plan');return;}
-   // Cancel stale asynchronous work. The previous ready owner survives until
-   // the replacement is admitted; failure restores its legacy coverage.
-   if(pending){generation++;pending.dispose();pending=null;}
+   if(pending&&pending!==current){generation++;pending.dispose();pending=null;}
    failure=null;
-   const renderer=ctx.renderer??runtime?.renderer;
-   if(renderer)start(plan,renderer);
+   const renderer=ctx.renderer??runtime?.renderer;if(renderer)start(plan,renderer);
   }else if(!current&&!pendingWork&&!pending&&!failure&&(ctx.renderer??runtime?.renderer))start(plan,ctx.renderer??runtime.renderer);
   if(!current||lost)return;
   try{
@@ -268,7 +408,7 @@ export function buildStreetDressing(input={},ctx={}){
   return {...frame,...street,session2:frame?{calls:frame.calls,triangles:frame.triangles,submittedTriangles:frame.submittedTriangles}:null,
    materials,profile,tier:TIER,gpu:GPU_NAME,ready:coverage.ready,failure,passIds:STREET_PASS_IDS,passCounts:plan.passCounts,refreshes};
  }
- const api={get plan(){return plan;},meshes,get ready(){
+ const api={get plan(){return plan;},get visualOwner(){return current;},meshes,get ready(){
    if(failure)return Promise.reject(Error(failure.message));
    return pendingWork?.then(()=>api)??(pending??current)?.ready.then(()=>api)??initialReady;
   },coverage,
@@ -276,12 +416,14 @@ export function buildStreetDressing(input={},ctx={}){
   frameStats,
   stats:()=>{const times=[...updates].sort((a,b)=>a-b);return {...plan.stats,profile,frame:frameStats(),coverage:coverage.snapshot(),updateMedianMs:times.length?times[Math.floor(times.length/2)]:null,updateSamples:times.length};},
   setVisible(kind,on){if(!qaAllowed()||!(kind in hidden))return;hidden[kind]=!on;forceVisual=true;if(lastCamera)update(lastCamera,lastView);},
+  beginLegacyPlacement(options){const transaction=beginStreetLegacyPlacement(options,!fallback&&!failure&&!disposed&&!coverage.ready?prospective:coverage);transactions.push(transaction);return transaction;},
+  stageLegacyBuffers(){for(const t of transactions)t.stageBuffers();},
   coverageChanged(){const value=coverageDirty;coverageDirty=false;return value;},
   registerLegacy(entries){
    const candidates=(ctx.colliders??[]).slice(colliderStart);
    const at=new Map();for(const object of candidates){const key=object.x.toFixed(4)+','+object.z.toFixed(4);const rows=at.get(key)??[];rows.push(object);at.set(key,rows);}
    for(const [cat,list]of entries){const rows=[...list];lists.push({cat,list,rows});
-    if(['bins','carts','stalls'].includes(cat))for(const row of rows)for(const object of at.get(row.x.toFixed(4)+','+row.z.toFixed(4))??[])
+    if(!transactions.length&&['bins','carts','stalls'].includes(cat))for(const row of rows)for(const object of at.get(row.x.toFixed(4)+','+row.z.toFixed(4))??[])
      if(Math.abs(object.x-row.x)<.001&&Math.abs(object.z-row.z)<.001&&object.r<=.6&&!colliders.some(c=>c.object===object))colliders.push({object,x:object.x,z:object.z,cat,row});
    }
    // Produce is a child of a real legacy table. Only the table's raised top
@@ -298,7 +440,7 @@ export function buildStreetDressing(input={},ctx={}){
    if(mesh.name!=='props_market_produce'&&!rows.some(row=>meshCategory(mesh.name,row)))return;
    const mask=new Uint8Array(rows.length);mesh.userData.streetCoverage=mask;
    bindings.push({mesh,rows:[...rows],mask});
-   for(let i=0;i<rows.length;i++)mask[i]=coverage.matches(meshCategory(mesh.name,rows[i]),rows[i])?1:0;
+   for(let i=0;i<rows.length;i++)mask[i]=legacyLedger().matches(meshCategory(mesh.name,rows[i]),rows[i])?1:0;
   },
   dispose(){
    if(disposed)return;disposed=true;generation++;publishCoverage(false);unlisten();pending?.dispose();current?.dispose();pending=current=null;pendingWork=null;meshes.length=0;
@@ -314,6 +456,7 @@ export function buildStreetDressing(input={},ctx={}){
   try{plan=placeStreet(retainLegacyStreetInput({...prepared,...R.facts},legacy),{profile});start(plan,ctx.renderer);}
   catch(error){fail(error,'plan');}
  }
+ prospective.replace(plan,!bootError);
  return api;
 }
 export {STREET_RULES};

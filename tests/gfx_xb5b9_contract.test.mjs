@@ -13,6 +13,9 @@ import {placeStreet} from '../js/gfx/street/place.js';
 import {STREET_RULES} from '../js/gfx/street/street_data.js';
 import {SESSION_LIMITS,itemLod,wireCellVisible,planCosts} from '../js/gfx/street/cull.js';
 
+// Frozen dispatch pass-1/2 projection; the eight-pass plan adds independent fields.
+const dispatchStream=p=>({items:p.items.filter(r=>!r.pass||r.pass<=2),wires:p.wires,colliders:p.colliders});
+const dispatchHashes={T3:'878292b374f7276e9482dc0f0fe8a43ed2e7b1e1d679b254c28da785e2f96e9b',T2:'5f309ab1f93c325c1fbf33a3bffcba7382549a74f88965cd11c439b02811c06d',T2M:'3a072ff1ac6f4d39f213ade45216fed223fa1b7a71e62ba3680910dd965b7e9e',T1:'c8403cc9ae708a38e901a678171489fa1e947a82a24ed82bfe9df971a52fa649',T0:'255ce1a7f8fc61f4ece13d1c758abcb0693f7a5d756f2dd8ce1416c645c8539b'};
 const fixtureURL=new URL('./fixtures/gfx_xb5b9/',import.meta.url);
 const json=name=>JSON.parse(fs.readFileSync(new URL(name,fixtureURL),'utf8'));
 const zipped=name=>{
@@ -37,7 +40,7 @@ function freeze(value,seen=new Set()){
  if(!value||typeof value!=='object'||seen.has(value))return value;
  seen.add(value);for(const v of Object.values(value))freeze(v,seen);return Object.freeze(value);
 }
-if(!isMainThread)parentPort.postMessage(sha(placeStreet(realInput(),{profile:'T3'})));
+if(!isMainThread)parentPort.postMessage(sha(dispatchStream(placeStreet(realInput(),{profile:'T3'}))));
 else {
 
 test('shared wire ribbons keep legacy tone and open attachment loops',()=>{
@@ -160,9 +163,9 @@ test('recorded real streets retain every existing ID, pose, item and seeded stre
   const input=freeze(realInput()),p=placeStreet(input,{profile}),old=p.wires.filter(w=>!w.restored);
   assert.equal(old.length,pins.profiles[profile].baseWireCount);
   assert.equal(sha(old),pins.profiles[profile].baseWireHash,profile+' old wires');
-  assert.equal(sha(p.items),pins.profiles[profile].baseItemHash,profile+' poles/meters');
+  assert.equal(sha(dispatchStream(p).items),pins.profiles[profile].baseItemHash,profile+' poles/meters');
   assert.equal(sha(p.colliders),pins.profiles[profile].baseColliderHash);
-  assert.equal(sha(p),pins.profiles[profile].candidateHash,profile+' deterministic replay');
+  assert.equal(sha(dispatchStream(p)),dispatchHashes[profile],profile+' deterministic replay');
   for(const w of p.wires.filter(w=>w.restored)){
    assert.ok(w.strand!==undefined||w.cross,'only new strands/spans');
    assert.ok(!w.mv&&!w.far);
@@ -213,7 +216,7 @@ test('real class strands, overlay ranges, weak caps and nested IDs use authored 
 });
 
 test('same seeded real input is deterministic with 1, 2 and 4 workers',async()=>{
- const expected=sha(placeStreet(realInput(),{profile:'T3'}));
+ const expected=sha(dispatchStream(placeStreet(realInput(),{profile:'T3'})));
  for(const workers of [1,2,4]){
   const hashes=await Promise.all(Array.from({length:workers},()=>new Promise((resolve,reject)=>{
    const worker=new Worker(new URL(import.meta.url));worker.once('message',resolve);worker.once('error',reject);

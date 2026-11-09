@@ -31,7 +31,7 @@ else {
    const upper=new Map(plans[i-1].items.map(p=>[p.id,p]));for(const p of plans[i].items)assert.deepEqual(p,upper.get(p.id));
    const wires=new Set(plans[i-1].wires.map(w=>w.id));for(const w of plans[i].wires)assert.ok(wires.has(w.id),w.id);
   }
-  assert.deepEqual(PASSES.map(p=>p.id),[1,2]);
+  assert.deepEqual(PASSES.map(p=>p.id),[1,2,3,4,5,6,7,8]);
  });
  test('evidence poles retain positions, allowed types, and reject blocked twin shafts',()=>{
   const input=sceneInput(),plan=placeStreet(input,{profile:'T3'}),ps=plan.items.filter(p=>p.kind==='pole');

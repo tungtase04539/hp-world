@@ -1223,6 +1223,11 @@ export function buildProps(ctx) {
   // ---------------------------------------------------------------------------------------------------------------
   // 6.4 QUÁN VỈA HÈ / XE ĐẨY / BIỂN ĐỨNG / THÙNG RÁC / TRỤ CỨU HOẢ (neo mặt tiền, trước xe máy để xe máy né)
   // ---------------------------------------------------------------------------------------------------------------
+  // Query GS coverage before legacy placement. The draft keeps actor/car
+  // decisions intact; covered rows never reserve the live occupancy/colliders.
+  const legacyPlacement = GS ? GS.beginLegacyPlacement({ SL, ctx, makeGrid: makeCircleGrid }) : null;
+  const { stoolI, paraI, cartI, aframeI, binI, hydI, sitI, standI, walkI, LIFE, tShops, bikeRows, keepRow, bikeI, nBikes, bikeCov, tBikes, carI, coachI, coveredI, carRej, carRejPts, QA_PTS, carCand, keepCar, nCars, nLotCars, tCars } = (() => {
+  try {
   const stoolI = [], paraI = [], cartI = [], aframeI = [], binI = [], hydI = [], sitI = [], standI = [], walkI = [];
   const FOOD = [[95.9, 40.2], [185, 94.5], [33.7, -229.6], [40.5, -340.6], [355.9, -243], [-429.1, 73.9], [461.4, 20.8], [-459.1, 255.3], [591.5, 50.1], [-325.2, 513.1], [-143.5, 601.5], [347.3, 513.3], [-49, -627.1], [650.3, -5.6], [-405, 528.9], [-357.2, -619.9], [-298.5, -704.8], [-400.7, -688.1], [-245.3, -766], [-783.2, 185.2], [724.5, -395.6], [-47.8, 842.8], [-825, -274.3], [-935, -96.6], [656.4, 779.3], [929.7, -442.6], [-50.2, -1080.8], [-427, 943], [-450, 940]];
   // 1) cụm quán đã biết (FOOD, từ pano): ô hợp lệ gần nhất trong 30 m
@@ -1902,6 +1907,18 @@ export function buildProps(ctx) {
   // chân mọi đồ vỉa hè còn lại theo mặt đang vẽ (ô tô: yRoad riêng; dây đèn trang trí: y nền riêng)
   groundAll([...bikeI, bikeCov, stoolI, paraI, cartI, aframeI, binI, hydI, cabI, walkI, standI, sitI,
     LIFE.overI, LIFE.groundI, LIFE.spillI, LIFE.flagsHouse, LIFE.banners, LIFE.gates, LIFE.posts, LIFE.vines || [], LIFE.greenI || []]);   // + bụi/chậu cây (Đợt 7)
+  return { stoolI, paraI, cartI, aframeI, binI, hydI, sitI, standI, walkI, LIFE, tShops, bikeRows, keepRow, bikeI, nBikes, bikeCov, tBikes, carI, coachI, coveredI, carRej, carRejPts, QA_PTS, carCand, keepCar, nCars, nLotCars, tCars };
+  } catch (error) { legacyPlacement?.abort(); throw error; }
+  })();
+  if (legacyPlacement) {
+    legacyPlacement.commit({ categories: [
+      ['seating', stoolI], ['umbrellas', paraI], ['carts', cartI], ['standees', aframeI], ['bins', binI],
+      ...bikeI.map(list => ['bikes', list]), ['bikes', bikeCov], ['stalls', LIFE.groundI], ['umbrellas', LIFE.overI],
+    ], keep: [...hydI, ...cabI, ...walkI, ...standI, ...sitI, ...carI.flat(), ...coachI, ...coveredI,
+      ...LIFE.spillI, ...LIFE.greenI, ...LIFE.posts, ...stoolI.filter(row => row.cl)] });
+    // Retained proposals supply reversible instance buffers, not live claims.
+    GS.stageLegacyBuffers();
+  }
   const tPeds = performance.now();
 
   // ---------------------------------------------------------------------------------------------------------------
