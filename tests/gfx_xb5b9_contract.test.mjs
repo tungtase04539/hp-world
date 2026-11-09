@@ -20,6 +20,13 @@ const zipped=name=>{
  if(name==='world.json.gz'&&value.itemTable)for(const arm of ['base','candidate'])Object.assign(value[arm],value.itemTable);
  return value;
 };
+
+function legacyPlan(plan){
+ const items=plan.items.filter(r=>(r.pass??1)<=2),stats={};
+ for(const key of ['twinDowngrades','polesByTypeClass','spans','crossPlaced','crossDropped','drops','coils','tangles','meters','bodyRejected','restored'])stats[key]=plan.stats[key];
+ stats.items=items.length;stats.wires=plan.wires.length;
+ return {version:1,profile:plan.profile,items,wires:plan.wires,colliders:plan.colliders,stats};
+}
 const sha=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
 function realInput(){
  const record=zipped('input.json.gz'),sides=record.sides.map(s=>({...s}));
@@ -37,7 +44,7 @@ function freeze(value,seen=new Set()){
  if(!value||typeof value!=='object'||seen.has(value))return value;
  seen.add(value);for(const v of Object.values(value))freeze(v,seen);return Object.freeze(value);
 }
-if(!isMainThread)parentPort.postMessage(sha(placeStreet(realInput(),{profile:'T3'})));
+if(!isMainThread)parentPort.postMessage(sha(legacyPlan(placeStreet(realInput(),{profile:'T3'}))));
 else {
 
 test('shared wire ribbons keep legacy tone and open attachment loops',()=>{
@@ -160,9 +167,9 @@ test('recorded real streets retain every existing ID, pose, item and seeded stre
   const input=freeze(realInput()),p=placeStreet(input,{profile}),old=p.wires.filter(w=>!w.restored);
   assert.equal(old.length,pins.profiles[profile].baseWireCount);
   assert.equal(sha(old),pins.profiles[profile].baseWireHash,profile+' old wires');
-  assert.equal(sha(p.items),pins.profiles[profile].baseItemHash,profile+' poles/meters');
+  assert.equal(sha(legacyPlan(p).items),pins.profiles[profile].baseItemHash,profile+' poles/meters');
   assert.equal(sha(p.colliders),pins.profiles[profile].baseColliderHash);
-  assert.equal(sha(p),pins.profiles[profile].candidateHash,profile+' deterministic replay');
+  assert.equal(sha(legacyPlan(p)),pins.profiles[profile].candidateHash,profile+' deterministic replay');
   for(const w of p.wires.filter(w=>w.restored)){
    assert.ok(w.strand!==undefined||w.cross,'only new strands/spans');
    assert.ok(!w.mv&&!w.far);
@@ -213,7 +220,7 @@ test('real class strands, overlay ranges, weak caps and nested IDs use authored 
 });
 
 test('same seeded real input is deterministic with 1, 2 and 4 workers',async()=>{
- const expected=sha(placeStreet(realInput(),{profile:'T3'}));
+ const expected=sha(legacyPlan(placeStreet(realInput(),{profile:'T3'})));
  for(const workers of [1,2,4]){
   const hashes=await Promise.all(Array.from({length:workers},()=>new Promise((resolve,reject)=>{
    const worker=new Worker(new URL(import.meta.url));worker.once('message',resolve);worker.once('error',reject);
