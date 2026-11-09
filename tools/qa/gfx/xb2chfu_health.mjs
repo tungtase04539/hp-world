@@ -12,6 +12,43 @@ import {loadPlanTable,recordFromPlan} from '../../../js/gfx/kits/plan.js';
 
 const root=path.resolve(fileURLToPath(new URL('../../../',import.meta.url)));
 const hash=b=>createHash('sha256').update(b).digest('hex');
+const horizonInputs=new Set(JSON.parse(fs.readFileSync(path.join(root,'content/horizon/manifest.json'))).files.map(row=>'/'+row.path));
+export function optionalHealthAsset(pathname){
+ return /^\/assets(?:_lite)?\/.*\.glb$/i.test(pathname)||/^\/assets(?:_lite)?\/audio\/.*\.(?:ogg|mp3|wav)$/i.test(pathname)||horizonInputs.has(pathname);
+}
+export function classifyHealthErrors({httpErrors,failed,consoleDetails},optionalPaths){
+ const optionalAssetErrors=httpErrors.filter(row=>row.status===404&&optionalPaths.has(new URL(row.url).pathname));
+ const optionalURLs=new Set(optionalAssetErrors.map(row=>row.url));
+ const optionalConsole=row=>optionalURLs.has(row.url)||/^asset load assets(?:_lite)?\/[^:]+: bỏ cuộc/.test(row.text)&&[...optionalPaths].some(p=>row.text.includes(p.slice(1)));
+ return {resourceFailures:failed.filter(row=>row.error!=='net::ERR_ABORTED'),optionalAssetErrors,
+  unexpectedHttpErrors:httpErrors.filter(row=>!optionalAssetErrors.includes(row)),
+  optionalConsoleErrors:consoleDetails.filter(optionalConsole),unexpectedConsoleErrors:consoleDetails.filter(row=>!optionalConsole(row))};
+}
+// A Node-side deadline also covers page.evaluate/renderer stalls. Browser-side
+// Playwright timers alone cannot interrupt a busy renderer or a lost callback.
+export async function healthDeadline(action,ms,label){
+ let timer;
+ try{return await Promise.race([Promise.resolve().then(action),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('health deadline: '+label+' ('+ms+' ms)')),ms);})]);}
+ finally{clearTimeout(timer);}
+}
+export function installHealthFrames(){
+ const nativeRAF=requestAnimationFrame.bind(globalThis),nativeCancel=cancelAnimationFrame.bind(globalThis),frames=new Map();
+ let held=false,serial=0;
+ const schedule=row=>{row.native=nativeRAF(at=>{row.native=null;if(held)return;frames.delete(row.id);row.callback(at);});};
+ globalThis.requestAnimationFrame=callback=>{const row={id:++serial,callback};frames.set(row.id,row);schedule(row);return row.id;};
+ globalThis.cancelAnimationFrame=id=>{const row=frames.get(id);if(row?.native!=null)nativeCancel(row.native);frames.delete(id);};
+ const gate=globalThis.__xb2chfuFrames={hold(){held=true;},resume(){held=false;for(const row of frames.values())if(row.native===null)schedule(row);},get held(){return held;}};
+ // Stop at the actual boot barrier, before the first costly title-world draw.
+ // Native timers, workers, IDB and Start's animation keep running.
+ globalThis.addEventListener('hp3d:boot-ready',()=>gate.hold(),{once:true});
+}
+export function renderHealthFrames(){
+ return new Promise(resolve=>{
+  const scene=__hp.scene,previous=scene.onAfterRender;let frames=0;
+  scene.onAfterRender=function(...args){previous?.apply(this,args);if(++frames>=6){scene.onAfterRender=previous;__xb2chfuFrames.hold();resolve(frames);}};
+  __xb2chfuFrames.resume();
+ });
+}
 export async function healthEnvironment(){
  const chrome=process.env.CHROME_PATH??'/usr/bin/chromium',playwright=process.env.PW_PATH??'/usr/local/lib/node_modules/playwright-core/index.mjs';
  if(!fs.existsSync(chrome))return {skip:'ENV: CPU Chromium unavailable ('+chrome+')'};
@@ -79,15 +116,15 @@ async function loadProfile({profile,blockMainMs=0}){
  }finally{await cache.close();worker.terminate();for(const p of waiting.values())clearTimeout(p.timer);}
 }
 export async function browserKitHealth({out,profiles=['T1','T3'],world=false,modelRoot=root,blockMainMs=0}={}){
- const result={schema:'hp-xb2chfu-worker-cache/1',scope:world?'full game, native clocks, SwiftShader/lite':'native worker/cache, no world rendering',originPolicy:'one browser context and origin; real reload per profile',profiles:[],pageErrors:[],consoleErrors:[],httpErrors:[],failed:[],pass:false};
+ const result={schema:'hp-xb2chfu-worker-cache/1',scope:world?'full game, native clocks, SwiftShader/lite':'native worker/cache, no world rendering',originPolicy:'one browser context and origin; real reload per profile',profiles:[],stages:[],pageErrors:[],consoleErrors:[],httpErrors:[],failed:[],pass:false};
  const environment=await healthEnvironment();
  if(environment.skip)return {...result,skip:environment.skip};
  const payload=Buffer.from(JSON.stringify(inputs())),optionalPaths=new Set(),consoleDetails=[];let browser,page;
- // Meshy models/audio are external inputs, not kit geometry/cache inputs. Keep
+ // Meshy models/audio and manifest-listed horizon blobs are external inputs,
+ // not kit geometry/cache inputs. Keep
  // their absent URLs visible and exercise the game's existing procedural actors.
  // Missing shipped code, kit textures, malformed models and other HTTP errors
  // remain failures. modelRoot allows the CI input set to be reproduced locally.
- const externalAsset=p=>/^\/assets(?:_lite)?\/.*\.glb$/i.test(p)||/^\/assets\/audio\/.*\.(?:ogg|mp3|wav)$/i.test(p);
  const server=http.createServer((req,res)=>{try{
   const pathname=decodeURIComponent(new URL(req.url,'http://local').pathname);
   if(pathname==='/health.html'){res.setHeader('Content-Type','text/html');res.end('<!doctype html><link rel="icon" href="data:,"><title>Kit worker/cache health</title>');return;}
@@ -96,7 +133,7 @@ export async function browserKitHealth({out,profiles=['T1','T3'],world=false,mod
   const models=world&&/^\/assets(?:_lite)?\/.*\.glb$/i.test(pathname);
   if(models)file=path.resolve(modelRoot,'.'+pathname);
   if(world&&!fs.existsSync(file)&&pathname.startsWith('/assets/'))file=path.join(models?modelRoot:root,'assets_lite',pathname.slice(8));
-  if(world&&!fs.existsSync(file)&&externalAsset(pathname))optionalPaths.add(pathname);
+  if(world&&!fs.existsSync(file)&&optionalHealthAsset(pathname))optionalPaths.add(pathname);
   const mime={'.html':'text/html','.css':'text/css','.json':'application/json','.glb':'model/gltf-binary','.wasm':'application/wasm','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.svg':'image/svg+xml','.woff2':'font/woff2'};
   res.setHeader('Content-Type',mime[path.extname(file)]??'text/javascript');
   let data=fs.readFileSync(file);
@@ -105,18 +142,26 @@ export async function browserKitHealth({out,profiles=['T1','T3'],world=false,mod
  }catch{res.writeHead(404).end();}});
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  const save=()=>{if(out){fs.mkdirSync(out,{recursive:true});fs.writeFileSync(path.join(out,'health.json'),JSON.stringify(result,null,2)+'\n');}};
+ const began=performance.now(),worldDeadlineMs=780000;
+ const stageLimits={renderer:120000,'start-ready':120000,streaming:60000,'six-renders':60000};let currentLoad;
+ if(world)result.deadlines={totalMs:worldDeadlineMs,defaultStageMs:30000,...stageLimits};
+ const stage=async(name,action)=>{
+  const row={...currentLoad,name,startMs:performance.now()-began};result.stages.push(row);save();
+  try{
+   const remaining=worldDeadlineMs-(performance.now()-began);
+   if(world&&remaining<=0)throw Error('health deadline: total world budget');
+   const value=await (world?healthDeadline(action,Math.min(stageLimits[name]??30000,remaining),currentLoad.profile+'/'+currentLoad.load+'/'+name):action());row.ok=true;return value;
+  }
+  catch(error){row.ok=false;row.error=String(error);throw error;}
+  finally{row.durationMs=performance.now()-began-row.startMs;save();}
+ };
  try{
   browser=await environment.chromium.launch({executablePath:environment.chrome,args:['--no-sandbox','--disable-dev-shm-usage','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
   const context=await browser.newContext({serviceWorkers:'block',viewport:{width:384,height:216}});page=await context.newPage();
+  if(world)await context.addInitScript(installHealthFrames);
   if(world)await context.addInitScript(()=>{
    // Native clocks/IDB/workers keep running while the CPU renderer is held.
    // Resume for actual post-stream renders; this is not a performance lane.
-   const nativeRAF=requestAnimationFrame.bind(globalThis),nativeCancel=cancelAnimationFrame.bind(globalThis),frames=new Map();
-   let held=false,serial=0;
-   const schedule=row=>{row.native=nativeRAF(at=>{row.native=null;if(held)return;frames.delete(row.id);row.callback(at);});};
-   globalThis.requestAnimationFrame=callback=>{const row={id:++serial,callback};frames.set(row.id,row);schedule(row);return row.id;};
-   globalThis.cancelAnimationFrame=id=>{const row=frames.get(id);if(row?.native!==null)nativeCancel(row?.native);frames.delete(id);};
-   globalThis.__xb2chfuFrames={hold(){held=true;},resume(){held=false;for(const row of frames.values())if(row.native===null)schedule(row);}};
    const rows=[];let previous=performance.now();globalThis.__xb2chfuStalls=rows;
    setInterval(()=>{const now=performance.now();if(rows.length<20000)rows.push({start:previous,at:now,gapMs:now-previous});previous=now;},100);
    globalThis.__xb2chfuUploads=[];
@@ -129,17 +174,20 @@ export async function browserKitHealth({out,profiles=['T1','T3'],world=false,mod
   page.on('response',r=>{if(r.status()>=400)result.httpErrors.push({url:r.url(),status:r.status(),resourceType:r.request().resourceType()});});page.on('requestfailed',r=>result.failed.push({url:r.url(),error:r.failure()?.errorText,resourceType:r.resourceType()}));
   const origin='http://127.0.0.1:'+server.address().port;
   const snapshot=async()=>{
-   await page.waitForFunction(()=>!!window.__hp?.renderer,null,{timeout:900000,polling:1000});
+   await stage('renderer',()=>page.waitForFunction(()=>!!window.__hp?.renderer,null,{timeout:120000,polling:1000}));
    // Same explicit software-renderer substitution as the fixed-camera probe.
    // This lane checks streaming/cache correctness, never GPU MSAA/performance.
-   await page.evaluate(()=>{const rt=__hp.post?.scenePass?.sceneRT;if(rt?.samples){rt.samples=0;rt.dispose();}});
-   await page.waitForFunction(()=>window.__hp?.gfx?.kits?.ready&&!document.getElementById('startBtn')?.classList.contains('loading'),null,{timeout:900000,polling:1000});
-   await page.evaluate(()=>{
+   await stage('renderer-policy',()=>page.evaluate(()=>{const rt=__hp.post?.scenePass?.sceneRT;if(rt?.samples){rt.samples=0;rt.dispose();}}));
+   await stage('start-ready',()=>page.waitForFunction(()=>{
+    const kits=window.__hp?.gfx?.kits;if(kits?.error||kits?.workerFallback)throw Error(kits.error||kits.workerFallback);
+    return kits?.ready&&!document.getElementById('startBtn')?.classList.contains('loading');
+   },null,{timeout:120000,polling:1000}));
+   await stage('start-click',()=>page.evaluate(()=>{
     document.querySelector('#appearanceChoice button[data-gender="male"]')?.click();
     const solo=document.getElementById('mpSolo');(solo&&!solo.disabled&&!solo.classList.contains('hidden')?solo:document.getElementById('startBtn'))?.click();
-   });
-   await page.waitForFunction(()=>document.getElementById('titleScreen')?.classList.contains('hidden'),null,{timeout:300000,polling:1000});
-   const target=await page.evaluate(async()=>{
+   }));
+   await stage('title-hidden',()=>page.waitForFunction(()=>document.getElementById('titleScreen')?.classList.contains('hidden'),null,{timeout:30000,polling:1000}));
+   const target=await stage('target',()=>page.evaluate(async()=>{
     const {xb2chHealthSession}=await import('/js/gfx/kits/runtime.js'),runtime=xb2chHealthSession();
     const {WORLD_BOUNDS}=await import('/js/world.js'),{KIT_RENDER}=await import('/js/gfx/kits/render_consts.js');
     globalThis.__xb2chfuRuntime=runtime;
@@ -160,12 +208,15 @@ export async function browserKitHealth({out,profiles=['T1','T3'],world=false,mod
     __hp.teleport(rec.cx,rec.cz,.9,0,.1);__hp.pinQuality(true);
     __hp.world.updateFarHide(rec.cx,rec.cz);
     return {cell,position:[rec.cx,rec.cz],bootCell:runtime.bootCell,cellBuildings:entries.length,neighbourBuildings:neighbours};
-   });
-   await page.waitForFunction(cell=>globalThis.__xb2chfuRuntime.loaded.has('lod0:'+cell),target.cell,{timeout:300000,polling:1000});
+   }));
+   await stage('streaming',()=>page.waitForFunction(cell=>{
+    const s=globalThis.__xb2chfuRuntime;if(s.error||s.workerFallback)throw Error(s.error||s.workerFallback);
+    return s.loaded.has('lod0:'+cell);
+   },target.cell,{timeout:60000,polling:1000}));
    // Observe real post-Start world renders, then require completed writes. Merely
    // seeing Start ready (or a queued LOD0 upload) does not prove cache reuse.
-   await page.evaluate(()=>new Promise(resolve=>{const scene=__hp.scene,previous=scene.onAfterRender;let frames=0;scene.onAfterRender=function(...args){previous?.apply(this,args);if(++frames>=6){scene.onAfterRender=previous;resolve();}};__xb2chfuFrames.resume();}));
-   return page.evaluate(async target=>{
+   const renderedFrames=await stage('six-renders',()=>page.evaluate(renderHealthFrames));
+   return stage('snapshot',()=>page.evaluate(async ({target,renderedFrames})=>{
     const {xb2chHealthSession}=await import('/js/gfx/kits/runtime.js'),runtime=xb2chHealthSession(),s=__hp.gfx.kits;
     const events=(runtime.cacheEvents??[]).map(row=>{
      if(row.phase==='start')return row;
@@ -173,40 +224,41 @@ export async function browserKitHealth({out,profiles=['T1','T3'],world=false,mod
      return {...row,longestMainThreadGapMs:Math.max(0,...gaps.map(g=>g.gapMs))};
     });
     const loaded=[...runtime.loaded].map(([id,c])=>({id,lod:c.lod,indices:c.indices}));
+    const predicates={ready:s.ready,titleHidden:document.getElementById('titleScreen').classList.contains('hidden'),sixRenders:renderedFrames===6,lod0:s.cells.lod0>=1,targetResident:runtime.loaded.has('lod0:'+target.cell),beyondBoot:target.cell!==runtime.bootCell,noRuntimeError:!s.error,noWorkerFallback:!s.workerFallback,noWorkerTimeout:s.worker?.timeouts===0,noCacheError:s.cache.errors===0,noUploadError:__xb2chfuUploads.length===0};
     return {profile:s.profile,renderer:{tier:__hp.tier,gpu:__hp.gpu},titleHidden:document.getElementById('titleScreen').classList.contains('hidden'),
-     cells:s.cells,loaded,traversal:target,boxOverrides:{msaa:0,framesHeldWhileStreaming:true},ready:s.ready,error:s.error,worker:s.worker,workerFallback:s.workerFallback,workerTimeouts:s.worker?.timeouts??0,
+     cells:s.cells,loaded,traversal:target,renderedFrames,boxOverrides:{msaa:0,framesHeldWhileStreaming:true,framesHeldAtBootReady:true,framesHeldAfterRenders:__xb2chfuFrames.held},ready:s.ready,error:s.error,worker:s.worker,workerFallback:s.workerFallback,workerTimeouts:s.worker?.timeouts??0,
      cache:s.cache,cacheEvents:events,stalls:__xb2chfuStalls,uploadErrors:__xb2chfuUploads,
-     pass:s.ready&&s.cells.lod0>=1&&runtime.loaded.has('lod0:'+target.cell)&&target.cell!==runtime.bootCell&&!s.error&&!s.workerFallback&&s.worker?.timeouts===0&&s.cache.errors===0&&__xb2chfuUploads.length===0};
-   },target);
+     predicates,pass:Object.values(predicates).every(Boolean)};
+   },{target,renderedFrames}));
   };
   for(const profile of profiles){
    const url=world?origin+'/index.html?qa=1&quality=lite&qaTier='+profile.slice(1)+'&qaProfile='+profile+'&gfx2=kits&server=off&aq=0&labels=0&time=19:30&timefreeze=1&traffic=off':origin+'/health.html?gfx2=kits';
-   await page.goto(url,{waitUntil:'domcontentloaded',timeout:300000});const first=world?await snapshot():await page.evaluate(loadProfile,{profile,blockMainMs});
+   currentLoad={profile,load:'cold'};
+   await stage('navigate',()=>page.goto(url,{waitUntil:'domcontentloaded',timeout:300000}));const first=world?await snapshot():await page.evaluate(loadProfile,{profile,blockMainMs});
    const row={profile,first};result.profiles.push(row);save();
-   await page.reload({waitUntil:'domcontentloaded',timeout:300000});const second=world?await snapshot():await page.evaluate(loadProfile,{profile,blockMainMs});
+   currentLoad={profile,load:'reload'};
+   await stage('reload',()=>page.reload({waitUntil:'domcontentloaded',timeout:300000}));const second=world?await snapshot():await page.evaluate(loadProfile,{profile,blockMainMs});
    const exact=world?null:JSON.stringify(first.packets)===JSON.stringify(second.packets);
    Object.assign(row,{second,packetsExact:exact,pass:first.pass&&second.pass&&second.cache.hits>0&&(world||first.cache.misses===3&&exact)});save();
   }
   // Reload cancels in-flight optional fetches. Keep their full URLs in failed,
   // while requiring no completed HTTP error and no non-aborted request failure.
-  result.resourceFailures=result.failed.filter(row=>row.error!=='net::ERR_ABORTED');
-  result.optionalAssetErrors=result.httpErrors.filter(row=>row.status===404&&optionalPaths.has(new URL(row.url).pathname));
-  const optionalURLs=new Set(result.optionalAssetErrors.map(row=>row.url));
-  result.unexpectedHttpErrors=result.httpErrors.filter(row=>!result.optionalAssetErrors.includes(row));
-  const optionalConsole=row=>optionalURLs.has(row.url)||/^asset load assets(?:_lite)?\/[^:]+: bỏ cuộc/.test(row.text)&&[...optionalPaths].some(p=>row.text.includes(p.slice(1)));
-  result.optionalConsoleErrors=consoleDetails.filter(optionalConsole);
-  result.unexpectedConsoleErrors=consoleDetails.filter(row=>!optionalConsole(row));
-  result.pass=result.profiles.every(p=>p.pass)&&['pageErrors','unexpectedConsoleErrors','unexpectedHttpErrors','resourceFailures'].every(k=>result[k].length===0);
+  Object.assign(result,classifyHealthErrors({...result,consoleDetails},optionalPaths));
+  result.predicates={profiles:result.profiles.every(p=>p.pass),...Object.fromEntries(['pageErrors','unexpectedConsoleErrors','unexpectedHttpErrors','resourceFailures'].map(k=>[k,result[k].length===0]))};
+  result.pass=Object.values(result.predicates).every(Boolean);
  }catch(error){
   result.error=String(error.stack||error);
   if(world&&page&&!page.isClosed())try{
-   result.failureSnapshot=await page.evaluate(async()=>{
+   result.failureSnapshot=await healthDeadline(()=>page.evaluate(async()=>{
     const {xb2chHealthSession}=await import('/js/gfx/kits/runtime.js');
     return {kits:window.__hp?.gfx?.kits,cacheEvents:xb2chHealthSession()?.cacheEvents,stalls:globalThis.__xb2chfuStalls,uploadErrors:globalThis.__xb2chfuUploads};
-   });
+   }),5000,'failure snapshot');
   }catch(snapshotError){result.snapshotError=String(snapshotError);}
  }
- finally{await browser?.close();await new Promise(resolve=>{server.close(resolve);server.closeAllConnections();});save();}
+ finally{
+  Object.assign(result,classifyHealthErrors({...result,consoleDetails},optionalPaths));
+  await browser?.close();await new Promise(resolve=>{server.close(resolve);server.closeAllConnections();});result.durationMs=performance.now()-began;save();
+ }
  return result;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href){
