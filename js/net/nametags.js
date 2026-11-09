@@ -374,7 +374,8 @@ export function createNameTags({ scene, maxTags = 24, maxRings = 96, renderOrder
   // Renderer xóa updateRanges sau upload; đẩy lại cùng range đã cấp sẵn ở lúc dựng.
   function markRange(attr, n) {
     const u = attr.hpUpdateRange;
-    u.count = n; attr.updateRanges.length = 0; attr.updateRanges.push(u);
+    // Retain queued storage, and restore the range if the renderer cleared it.
+    u.count = n; attr.updateRanges[0] = u; attr.updateRanges.length = 1;
     attr.needsUpdate = true;
   }
 

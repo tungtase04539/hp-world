@@ -841,7 +841,9 @@ function sortTagScore(arr, n) {
 // Tải một đoạn instance bằng updateRanges công khai; tái dùng range cấp sẵn sau mỗi upload.
 function markRange(ib, n) {
   const u = ib.hpUpdateRange;
-  u.count = n; ib.updateRanges.length = 0; ib.updateRanges.push(u);
+  // Keep queued storage between frames; clearing then pushing can allocate a
+  // new backing array. Index 0 also restores the range after renderer upload.
+  u.count = n; ib.updateRanges[0] = u; ib.updateRanges.length = 1;
   ib.needsUpdate = true;
 }
 

@@ -3011,6 +3011,34 @@
       }
     },
     {
+      "date": "2026-11-08",
+      "ledgerTag": "bulk:gfx_xd2_civ_brick_red_paver_yard",
+      "model": "gpt-image-2.5-sunburst",
+      "processing": "X0eS2F strict seam/colour/Sobel/grout/encode/RGBA gates; laptop storage and real-GPU integration pending",
+      "promptRef": "xd2-f789/gfx_xd2_civ_brick_red_paver_yard",
+      "sourceKind": "ai",
+      "uid": "xd2-f789/gfx_xd2_civ_brick_red_paver_yard",
+      "visualTextCheck": {
+        "at": "2026-11-08",
+        "by": "Owner-approved X0eSF sources; Codex text review (seam gates separate)",
+        "result": "pass"
+      }
+    },
+    {
+      "date": "2026-11-08",
+      "ledgerTag": "bulk:gfx_xd2_civ_cement_tile_pattern",
+      "model": "gpt-image-2.5-sunburst",
+      "processing": "X0eS2F strict seam/colour/Sobel/grout/encode/RGBA gates; laptop storage and real-GPU integration pending",
+      "promptRef": "xd2-f789/gfx_xd2_civ_cement_tile_pattern",
+      "sourceKind": "ai",
+      "uid": "xd2-f789/gfx_xd2_civ_cement_tile_pattern",
+      "visualTextCheck": {
+        "at": "2026-11-08",
+        "by": "Owner-approved X0eSF sources; Codex text review (seam gates separate)",
+        "result": "pass"
+      }
+    },
+    {
       "date": "2026-11-06",
       "ledgerTag": "bulk:gfx_xd2_civ_ceramic_tile_terracotta_split",
       "model": "gpt-image-2.5-sunburst",
@@ -9036,6 +9064,10 @@
     {
       "file": "content/gfx/kits/tube_old.json",
       "sha256": "aff42e75b68ac0fefd42b836bfd8b2fa0bbe4f6143e2471f6b2f877f097692f6"
+    },
+    {
+      "file": "content/gfx/material_repairs.json",
+      "sha256": "4b898e2e9ff47a317ae89c1dba45834d5f0299e909c5a4037f536ecb2e29d39c"
     },
     {
       "file": "design/XD1/data/materials_tk.json",
