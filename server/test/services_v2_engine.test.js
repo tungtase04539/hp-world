@@ -13,6 +13,7 @@ import {vnDay} from '../../js/shared/v2/clock.js';
 import {shiftPay,dailyCap} from '../../js/shared/v2/econ.js';
 import {passiveCap} from '../../js/shared/v2/own.js';
 import {S2C} from '../../js/shared/protocol.js';
+import {seedEarnedToday} from './fixtures/nx10/receipts.mjs';
 const tables=loadTables(),jobIds={eat:'phu_bep',ride:'xe_om',repair:'sua_xe',photo:'chup_anh',tour:'huong_dan',fleet_rental:'taxi'};
 const rid=()=>crypto.randomUUID();
 function bonusFixture(kind,{quality=1,earnedToday=0,minutesWorkedToday=0,afkMs=0,accountAgeHours=240}={}){
@@ -91,11 +92,19 @@ test('G11 flag off: zero app calls, no provide, GET/POST 404',async()=>{
  }finally{if(prev===undefined)delete process.env.V2_ENABLED;else process.env.V2_ENABLED=prev;}
 });
 test('G11 engine and HTTP: transactional providers, caps, identity, safety, replay, rollback and leases',async t=>{
- let time=Date.now();const now=()=>time;
+ let time=Date.parse('2026-11-05T08:00:00Z');const now=()=>time;
  const s=await bootTestServer({INVITE_REQUIRED:'false',QUEST3_ENABLED:'true'},{features:[...FEATURES,['api/services',{register:app=>feature.register(app,{enabled:true,now})}]]});
  t.after(()=>s.app.stop());const db=s.app.db,auths=[];
  for(const name of ['KhachA','ChuB','ChuC','KhachD']){const auth=await guest(s,name);auths.push(auth);const p=await connectPlayer(s,name,{auth});await p.c.op(S2C.SNAPSHOT);}
  const [A,B,C,D]=auths.map(x=>x.account.id),headers={authorization:'Bearer '+auths[0].accessToken},http=(body,h=headers)=>post(s,'/v1/services',body,h);
+ // Account age and every injected scenario clock share a deterministic origin.
+ await db.query('UPDATE accounts SET created_at=$2 WHERE id=ANY($1::uuid[])',[[A,B,C,D],new Date(time-24*3600000)]);
+ const assertClock=async scenario=>{
+  const sellers=(await db.query('SELECT created_at FROM accounts WHERE id=ANY($1::uuid[])',[[A,B,C,D]])).rows;
+  for(const seller of sellers)assert.ok(new Date(seller.created_at).getTime()<=time,`${scenario}: seller created after injected now`);
+  t.diagnostic('NX10_SCENARIO_CLOCK '+JSON.stringify({scenario,now:new Date(time),sellerCreatedAt:sellers.map(seller=>seller.created_at)}));
+ };
+ t.beforeEach(child=>assertClock(child.name));
  const api=s.app.get('v2services');assert.ok(api);assert.ok(s.app.get('v2passive'));
  await db.exec('CREATE TEMP TABLE g11_effect(order_id uuid PRIMARY KEY, kind text NOT NULL);');
  for(const id of [A,B,C,D])await db.query("INSERT INTO wallet_ledger(account_id,idempotency_key,source,amount,balance,balance_version,created_at) VALUES($1,$2,'fixture',1000000,1000000,1,$3)",[id,'fixture:'+id,new Date(time)]);
@@ -180,7 +189,11 @@ test('G11 engine and HTTP: transactional providers, caps, identity, safety, repl
   const count=events.length,r=await done('eat');assert.equal(r.intoTill,1);const filled=events.slice(count).find(e=>e.kind==='v2.till.filled');assert.deepEqual(filled.payload,{accountId:B,shopId:'shop_1',amount:1});
  });
  await t.test('rental lease spans sellers and VN midnight; allows after 24h',async()=>{
-  await clear();time=Date.parse('2026-11-05T16:50:00Z');const r=await done('fleet_rental');time+=20*60000;assert.notEqual(vnDay(time),'2026-11-05');await assert.rejects(start('fleet_rental',A,C),/rental_active/);time+=24*3600000;const o=await start('fleet_rental',A,C);await svc.cancel(A,{orderId:o.id});assert.equal(r.buyerEffect,true);
+  await clear();const savedTime=time;
+  try{
+   time=Date.parse('2026-11-05T16:50:00Z');await assertClock('rental VN midnight');
+   const r=await done('fleet_rental');time+=20*60000;assert.notEqual(vnDay(time),'2026-11-05');await assert.rejects(start('fleet_rental',A,C),/rental_active/);time+=24*3600000;const o=await start('fleet_rental',A,C);await svc.cancel(A,{orderId:o.id});assert.equal(r.buyerEffect,true);
+  }finally{time=savedTime;refresh();}
  });
  await t.test('G2cFU jobs4 active seconds share service decay by job, seller and Vietnamese completion day',async()=>{
   await clear();const savedTime=time,taskIds=[];
@@ -192,6 +205,7 @@ test('G11 engine and HTTP: transactional providers, caps, identity, safety, repl
      [account,'j4:'+rid(),job,status,finished,seconds]);taskIds.push(row.id);
   };
   try{
+   await assertClock('jobs4 VN midnight');
    await seed();await seed({finished:'2026-11-05T17:00:00.001Z'}); // 239.5 minutes, just below the next decay step.
    for(const ignored of [{finished:'2026-11-05T16:59:59.999Z'},{finished:'2026-11-06T17:00:00Z'},
     {finished:null},{status:'cancelled'},{status:'accepted'},{account:C},{job:jobIds.repair}])await seed({...ignored,seconds:86400});
@@ -213,18 +227,31 @@ test('G11 engine and HTTP: transactional providers, caps, identity, safety, repl
   const expired=await start();time+=ORDER_TTL_MS;await assert.rejects(svc.complete(A,{orderId:expired.id,requestId:rid()}),/expired/);assert.equal((await db.one('SELECT status FROM v2_service_order WHERE id=$1',[expired.id])).status,'expired');assert.equal((await db.one('SELECT count(*)::int n FROM g11_effect WHERE order_id=$1',[expired.id])).n,0);const next=await start();await svc.cancel(A,{orderId:next.id});
   const row=await db.one('SELECT extract(epoch FROM completed_at)*1000 AS ms FROM v2_service_order WHERE id=$1',[o.id]);assert.equal(Number(row.ms),time-ORDER_TTL_MS);
  });
- await t.test('G11FUFU ride uses earnedToday from shared ledger and persists only the capped wage',async()=>{
-  await clear();
+ await t.test('G11FUFU ride uses earnedToday from shared ledger and persists only the capped wage',async t=>{
+  const savedTime=time,savedSeller=await db.one('SELECT created_at FROM accounts WHERE id=$1',[B]);
+  try{for(const [index,ageHours] of [24,tables.economy.dailyCaps.firstAgeHours].entries())await t.test(`NX10 seller age ${ageHours}h`,async t=>{
+  await clear();time=savedTime+index*86400000;refresh();
+  await db.query('UPDATE accounts SET created_at=$2 WHERE id=$1',[B,new Date(time-ageHours*3600000)]);
+  await assertClock(`ride cap ${ageHours}h`);
   const seller=await db.one('SELECT created_at FROM accounts WHERE id=$1',[B]);
   const cap=dailyCap(tables.economy,time-new Date(seller.created_at).getTime());
-  await db.query("INSERT INTO wallet_ledger(account_id,idempotency_key,source,amount,balance,balance_version,created_at) VALUES($1,$2,'job_wage',$3,1000000,300,$4)",[B,'fixture:ridecap:'+rid(),cap,new Date(time)]);
+  t.diagnostic('NX10_CLOCK_WITNESS '+JSON.stringify({now:new Date(time).toISOString(),sellerCreatedAt:new Date(seller.created_at).toISOString(),ageMs:time-new Date(seller.created_at).getTime(),cap}));
+  assert.ok(cap>0,'valid seller age must produce the configured cap');
+  const seeded=await seedEarnedToday(db,{accountId:B,earnedToday:cap,tables,clock:now,prefix:`fixture:nx10:engine:ridecap:${ageHours}`,jobId:jobIds.ride});
   const receipt=await done('ride');
   assert.equal(receipt.counted,true);assert.ok(receipt.earnedToday>=cap);
   const expected=shiftPay(tables.economy,{rank:'hoc_viec',seconds:300,quality:1.25,earnedToday:receipt.earnedToday,dailyCap:cap});
   assert.equal(receipt.sellerGets,expected);
   const wage=await db.one('SELECT amount FROM wallet_ledger WHERE idempotency_key=$1',['svc_wage:'+receipt.orderId]);assert.equal(wage.amount,expected);
   const log=await db.one('SELECT seller_got,receipt FROM v2_service_log WHERE order_id=$1',[receipt.orderId]);assert.equal(log.seller_got,expected);assert.equal(log.receipt.sellerGets,expected);
+  const beforeReplay=await db.one('SELECT count(*)::int n FROM wallet_ledger');
   const replay=await svc.complete(A,{orderId:receipt.orderId});assert.equal(replay.replay,true);assert.equal(replay.sellerGets,expected);
+  const afterReplay=await db.one('SELECT count(*)::int n FROM wallet_ledger');assert.equal(afterReplay.n,beforeReplay.n);
+  assert.equal((await db.one('SELECT count(*)::int n FROM v2_service_log WHERE order_id=$1',[receipt.orderId])).n,1);
+  t.diagnostic('NX10_CAP_ASSERTIONS '+JSON.stringify({ageHours,cap,total:seeded.total,limit:seeded.limit,
+   chunks:seeded.rows.map(({amount,balance,balance_version,created_at})=>({amount,balance,balance_version,created_at})),
+   expected,wage:wage.amount,serviceLog:log.seller_got,replayWage:replay.sellerGets,ledgerRowsBeforeReplay:beforeReplay.n,ledgerRowsAfterReplay:afterReplay.n}));
+  });}finally{time=savedTime;await db.query('UPDATE accounts SET created_at=$2 WHERE id=$1',[B,savedSeller.created_at]);refresh();}
  });
  await t.test('all done orders have exactly one effect; order lease timestamps follow injected clock',async()=>{
   const bad=await db.one("SELECT count(*)::int n FROM v2_service_order o LEFT JOIN g11_effect e ON e.order_id=o.id WHERE o.status='done' AND e.order_id IS NULL");assert.equal(bad.n,0);

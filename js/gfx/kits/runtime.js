@@ -10,14 +10,14 @@ const percentile=a=>{if(!a.length)return 0;const sorted=a.slice().sort((x,y)=>x-
 function sample(a,x){a.push(x);if(a.length>KIT_RUNTIME.sampleCount)a.shift();}
 async function sha(value){const bytes=typeof value==='string'?new TextEncoder().encode(value):value;return [...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(x=>x.toString(16).padStart(2,'0')).join('');}
 export function kitsOn(search=globalThis.location?.search??''){try{return parseGfx2(search).has('kits');}catch{return false;}}
-function off(reason){session={on:false,source:reason,profile:null};console.info('[gfx/kits] OFF: '+reason);return false;}
+function off(reason){session?.undoSignFace?.();session={on:false,source:reason,profile:null};console.info('[gfx/kits] OFF: '+reason);return false;}
 function settleReady(){
  const s=session;if(!s?.on||s.readinessSettled)return;
  s.readinessSettled=true;clearTimeout(s.readyTimer);s.resolveReady(kitsState());
 }
 function fault(error){
  const s=session;if(!s?.on)return;
- s.error=String(error?.stack||error);settleReady();
+ s.error=String(error?.stack||error);s.undoSignFace?.();settleReady();
  if(!s.loggedError){s.loggedError=true;console.error('[gfx/kits] runtime error (session remains ON)',error);}
 }
 function expose(){const s=session,h=hp();if(s?.qa&&h?.gfx&&!Object.hasOwn(h.gfx,'kits'))Object.defineProperty(h.gfx,'kits',{configurable:true,enumerable:true,get:kitsState});}
@@ -129,7 +129,8 @@ async function activateKits(){const s=session;if(!s?.on)return null;if(s.activat
  })().catch(error=>{fault(error);return null;});return s.activation;}
 async function finishWarmup(){
  const s=session;await warmKitVariants();s.variantsWarm=true;
- s.cache=await s.cacheAPI.openKitCache(JSON.stringify({...s.signature,profile:s.profile}),globalThis.indexedDB,{profile:s.profile});
+ s.cache=await s.cacheAPI.openKitCache(JSON.stringify({...s.signature,profile:s.profile}),globalThis.indexedDB,{profile:s.profile,now:clock,
+  observe:s.qa?row=>{s.cacheEvents??=[];if(s.cacheEvents.length<2000)s.cacheEvents.push(row);}:undefined});
  s.awaitingWarm=false;
  if(s.loaded.has((s.profile==='T0'?'lod1:':'lod0:')+s.bootCell)){s.ready=true;settleReady();}
  drain();
@@ -340,6 +341,7 @@ function signPlacement(anchor,rec){
 }
 function installSignAlignment(){
  const s=session,h=hp(),atlas=h.world?.shopSignAtlas,anchors=h.world?.signAnchor?.at;
+ if(!s?.on||s.error)return;
  if(!atlas?.mesh||!anchors)return;
  // T1's streamed sign faces lose some diffuse light against the kit facade.
  // Lift only their night emission, retaining the atlas mask/colour and all
@@ -347,13 +349,18 @@ function installSignAlignment(){
  const material=atlas.mesh.material;
  if(s.profile==='T1'&&!material.userData.kitSignFaceGain){
   material.userData.kitSignFaceGain=1.2;
-  const compile=material.onBeforeCompile,key=material.customProgramCacheKey.bind(material);
-  material.customProgramCacheKey=()=>key()+':xb2chfu:t1-sign-face';
+  const compile=material.onBeforeCompile,key=material.customProgramCacheKey;
+  material.customProgramCacheKey=function(){return key.call(this)+':xb2chfu:t1-sign-face';};
   material.onBeforeCompile=function(shader,...args){
    compile.call(this,shader,...args);
-   shader.uniforms.uSignGlow.value*=material.userData.kitSignFaceGain;
+   shader.uniforms.uSignGlow={value:shader.uniforms.uSignGlow.value*material.userData.kitSignFaceGain};
   };
   material.needsUpdate=true;
+  s.undoSignFace=()=>{
+   material.onBeforeCompile=compile;material.customProgramCacheKey=key;
+   delete material.userData.kitSignFaceGain;material.needsUpdate=true;
+   s.undoSignFace=null;
+  };
  }
  s.signPlacements=new Map();
  for(const [index,sign]of atlas.signs.entries()){
