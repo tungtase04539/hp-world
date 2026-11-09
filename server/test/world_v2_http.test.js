@@ -1,10 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { FEATURES, startServer } from '../src/main.js';
-import { testConfig, getJson } from './helpers/client.mjs';
-import { guest, connectPlayer, Client, clk, sleep, post } from './core_util.mjs';
-import { register, loadWorldTables } from '../src/api/world_v2.js';
-import { nullLogger } from '../src/log.js';
+import { getJson } from './helpers/client.mjs';
+import { guest, joinTicket, Client, sleep, post } from './core_util.mjs';
+import { loadWorldTables } from '../src/api/world_v2.js';
+import { bootWorld as boot, stopWorld } from './fixtures/nx11/world_fixture.mjs';
 import { ACTION, ACTION_RESULT, CAPS, EVENT, S2C, SYS } from '../../js/shared/protocol.js';
 import { streetScheduleForDay } from '../../js/shared/v2/world/street.js';
 import { GAME_DAY_S, V2_CLOCK_EPOCH_MS as EPOCH } from '../../js/shared/v2/clock.js';
@@ -13,52 +12,57 @@ import { zoneOf } from '../../js/shared/v2/world/objects.js';
 const eventCount=(who,type,area=null)=>who.c.all.filter(m=>m.op===S2C.EVENT&&m.type===type&&(!area||m.args[0]===Number(area.slice(1)))).length;
 const until=async fn=>{for(let k=0;k<100;k++){if(fn())return;await sleep(20);}assert.fail('accepted state/lifecycle wait timed out');};
 
-async function boot(enabled=true,include=true,tables=loadWorldTables()) {
-  const config={...testConfig({TRANSPORT:'ws',INVITE_REQUIRED:'false',QUEST3_ENABLED:'true'}),v2:{enabled}};
-  let world;
-  const observed={timers:[],subscriptions:{}};
-  const inspect={register(app){const on=app.bus.on;app.bus.on=(key,fn)=>{observed.subscriptions[key]=(observed.subscriptions[key]??0)+1;return on(key,fn);};
-    for(const method of ['every','after','loop']){const original=app.timers[method];app.timers[method]=(...args)=>{observed.timers.push([method,...args.filter(v=>typeof v!=='function')]);return original(...args);};}}};
-  const features=[['g15-inspect',inspect],...FEATURES,...(include?[['api/world_v2',{register:async app=>{world=await register(app,{tables});}}]]:[])];
-  const app=await startServer({config,log:nullLogger,ports:{game:0,admin:0},features});
-  return {app,world,observed,game:`http://127.0.0.1:${app.ports.game}`,ws:`ws://127.0.0.1:${app.ports.game}`};
-}
-
 test('G15b live flag off: 404 world routes, identical base timer/subscriber/route counts and16 benches',async()=>{
   const before=process.env.V2_ENABLED;delete process.env.V2_ENABLED;
   try{
-    let baseline;
-    for(const include of [false,true]){
-      const s=await boot(false,include);
+    let baseline,baselineGraph;
+    for(const includeRegistry of [false,true]){
+      const s=await boot({enabled:false,includeRegistry});
       try{
-        const snapshot={routes:s.app.http.routes,timers:s.observed.timers,subscriptions:s.observed.subscriptions,count:s.app.timers.count};
-        if(baseline)assert.deepEqual(snapshot,baseline);else baseline=snapshot;
+        const snapshot=s.observed.snapshot();
+        if(baseline){
+          assert.notDeepEqual(s.graph,baselineGraph,'reference omits the registry; production keeps it gated off');
+          assert.equal(s.graph.filter(name=>name==='game/v2').length,1);
+          assert.equal(baselineGraph.includes('game/v2'),false);
+          assert.deepEqual(snapshot,baseline);
+        }else{baseline=snapshot;baselineGraph=s.graph;}
         assert.equal((await getJson(s.game+'/v1/world/state')).status,404);
         assert.equal((await post(s,'/v1/world/buy',{})).status,404);
         assert.equal(activeBenches().length,16);assert.equal(s.app.has('worldV2'),false);
-      }finally{await s.app.stop();}
+        assert.equal(snapshot.provideAttempts,0);assert.deepEqual(snapshot.worldRoutes,[]);
+        assert.equal(snapshot.schedulerTimers,0);assert.deepEqual(snapshot.schedulerSubscriptions,[]);
+        console.log('NX11 flag-off snapshot:',JSON.stringify({includeRegistry,graph:s.graph,benches:16,...snapshot}));
+      }finally{await stopWorld(s);}
     }
-    console.log('G15b off parity:',JSON.stringify({timers:baseline.count,registeredTimerNames:baseline.timers.length,subscriberKinds:Object.keys(baseline.subscriptions).length,routes:baseline.routes.length,benches:16}));
+    console.log('G15b off parity:',JSON.stringify({timers:baseline.liveTimers,registeredTimerNames:baseline.timers.length,subscriberKinds:Object.keys(baseline.subscriptions).length,routes:baseline.routes.length,benches:16}));
   }finally{if(before===undefined)delete process.env.V2_ENABLED;else process.env.V2_ENABLED=before;setBenchesV2(false);}
 });
 
 test('G15b REAL HTTP + connected V2 clients: accepted derived area, identical state, one start/end; unrelated/stale/cleared/reconnect excluded',async()=>{
-  const tables=loadWorldTables(),s=await boot(true,true,tables),clients=[];
+  // Expected schedule/geometry comes from canonical data. Production's world
+  // wrapper loads those tables itself; this fixture injects no tables option.
+  const tables=loadWorldTables(),s=await boot(),clients=[];
   try{
+    assert.equal(s.startup.provideAttempts,1);assert.equal(s.startup.provided,1);assert.equal(s.startup.rejected,0);
+    assert.equal(s.world,s.app.get('worldV2'));
+    assert.deepEqual(s.startup.worldRoutes,['GET /v1/world/state','POST /v1/world/buy']);
+    assert.equal(s.startup.schedulerTimers,1);
+    assert.deepEqual(s.startup.schedulerSubscriptions,['player:join','player:leave','social:caps','conn:close']);
+    assert.equal(s.startup.liveSchedulerTimers,1);assert.equal(s.startup.liveSchedulerSubscriptions,4);
     assert.equal(activeBenches().length,82);
     assert.equal((await getJson(s.game+'/v1/world/state')).status,401);
     const realBase=s.app.nowMs(),day=Math.ceil((realBase-EPOCH)/(GAME_DAY_S*1000))+1;
     const occurrence=streetScheduleForDay(tables,'K1',day).find(e=>e.startHour>0)??streetScheduleForDay(tables,'K2',day).find(e=>e.startHour>0);
     assert.ok(occurrence);const start=Math.ceil(EPOCH+(day*24+occurrence.startHour)*GAME_DAY_S*1000/24),end=Math.ceil(EPOCH+(day*24+occurrence.endHour)*GAME_DAY_S*1000/24);
-    const clock={phase:'before'};
-    s.app.nowMs=()=>clock.phase==='before'?realBase+(performance.now()-perfBase):clock.phase==='start'?start:clock.phase==='after'?start+3001:end;
-    const perfBase=performance.now();
+    const clock=s.clock;clock.start=start;clock.end=end;
     // Real accepted movement positions: trusted saved spawn, then STATE through
     // the unchanged gateway Validator. No direct entity/area assignment.
     async function player(name,area,caps=CAPS.V2|CAPS.SOCIAL1){
       const auth=await guest(s,name),seed=tables.transit_geo.zones.find(z=>z.id===area).seeds[0];
       await s.app.db.query('UPDATE characters SET pos_x=$1,pos_z=$2,yaw=0 WHERE account_id=$3',[seed[0],seed[1],auth.account.id]);
-      const who=await connectPlayer(s,name,{auth});who.auth=auth;clients.push(who);await who.c.op(S2C.SNAPSHOT);
+      const joined=await joinTicket(s,auth.accessToken);assert.equal(joined.status,200);
+      const who={c:await Client.open(s.ws+'/play'),auth};clients.push(who);
+      who.c.hello(joined.body.ticket);who.welcome=await who.c.op(S2C.WELCOME);await who.c.op(S2C.WORLD);who.c.ready();await who.c.op(S2C.SNAPSHOT);
       who.c.action(1,ACTION.CAPS,0,caps);const ack=await who.c.wait(m=>m.op===S2C.EVENT&&m.type===EVENT.ACTION_RESULT&&m.args[0]===1);assert.equal(ack.args[1],ACTION_RESULT.OK);
       const session=s.app.get('sessions').get(auth.account.id);who.session=session;who.position=who.welcome.spawn;
       who.send=()=>who.c.state({x:who.position.x,z:who.position.z,clientMs:Math.floor(s.app.nowMs())&65535});who.send();await until(()=>session.lastAcceptT>=session.connectedAt);
@@ -86,6 +90,17 @@ test('G15b REAL HTTP + connected V2 clients: accepted derived area, identical st
       const [sa,sb]=await Promise.all([getJson(s.game+'/v1/world/state',{headers:headers(a)}),getJson(s.game+'/v1/world/state',{headers:headers(b)})]);
       assert.equal(sa.status,200);assert.deepEqual(sa.body,sb.body);assert.deepEqual(Object.keys(sa.body).sort(),['epochMs','events','version']);
       assert.ok(sa.body.events.some(e=>e.id===occurrence.id));assert.equal(starts,1);
+      // Exercise the real registry with its existing service. This allocates
+      // no second scheduler and must leave the first service/routes intact.
+      const beforeDuplicate=s.observed.snapshot();
+      assert.throws(()=>s.app.provide('worldV2',s.app.get('worldV2')),/^Error: service worldV2 already provided$/);
+      assert.equal(s.app.get('worldV2'),s.world);
+      const afterDuplicate=s.observed.snapshot();
+      for(const key of ['routes','timers','subscriptions','liveTimers','schedulerTimers','schedulerSubscriptions'])assert.deepEqual(afterDuplicate[key],beforeDuplicate[key],`duplicate must not add ${key}`);
+      const stillWorks=await getJson(s.game+'/v1/world/state',{headers:headers(a)});
+      assert.equal(stillWorks.status,200);assert.deepEqual(stillWorks.body,sa.body);
+      console.log('NX11 production provider:',JSON.stringify({graph:s.graph,benches:82,startup:s.startup,
+        duplicate:{...afterDuplicate,sameService:s.app.get('worldV2')===s.world,httpStatus:stillWorks.status}}));
       await scheduler.tick();await sleep(80);
       assert.equal(eventCount(a,EVENT.V2_STREET_START,area)-counts.get(a).start,1);assert.equal(eventCount(b,EVENT.V2_STREET_START,area)-counts.get(b).start,1);
       for(const [label,w] of [['unrelated',unrelated],['stale',stale],['cleared',cleared],['legacy',legacy]])assert.equal(eventCount(w,EVENT.V2_STREET_START,area)-counts.get(w).start,0,`${label} must not receive ${area}`);
@@ -102,7 +117,11 @@ test('G15b REAL HTTP + connected V2 clients: accepted derived area, identical st
       assert.deepEqual(enda.args,endb.args);assert.equal(ends,1);await sleep(80);
       assert.equal(eventCount(a,EVENT.V2_STREET_END,area)-counts.get(a).end,1);assert.equal(eventCount(b,EVENT.V2_STREET_END,area)-counts.get(b).end,1);
       assert.equal(resumedClient.all.filter(m=>m.op===S2C.EVENT&&m.type===EVENT.V2_STREET_END).length,0);
-      console.log('G15b connected truth:',JSON.stringify({area,eventId:occurrence.id,clients:clients.length,identicalState:true,startPushes:starts,endPushes:ends,source:'gateway accepted STATE; no assigned area/client zone'}));
+      for(const [label,w] of [['unrelated',unrelated],['stale',stale],['cleared',cleared],['legacy',legacy]])assert.equal(eventCount(w,EVENT.V2_STREET_END,area)-counts.get(w).end,0,`${label} must not receive end for ${area}`);
+      await scheduler.stop();await scheduler.start();await Promise.all([scheduler.tick(),scheduler.tick()]);await sleep(80);
+      assert.equal(starts,1);assert.equal(ends,1,'restart/replay must not emit a second end');
+      assert.equal(eventCount(a,EVENT.V2_STREET_END,area)-counts.get(a).end,1);assert.equal(eventCount(b,EVENT.V2_STREET_END,area)-counts.get(b).end,1);
+      console.log('G15b connected truth:',JSON.stringify({area,eventId:occurrence.id,clients:clients.length,identicalState:true,startPushes:starts,endPushes:ends,restartReplay:true,exclusions:['unrelated','stale','cleared','legacy','reconnect'],source:'gateway accepted STATE; no assigned area/client zone'}));
     }finally{off1();off2();await scheduler.stop();}
-  }finally{for(const who of clients)await who.c.terminate();await s.app.stop();setBenchesV2(false);}
+  }finally{await stopWorld(s,clients);}
 });

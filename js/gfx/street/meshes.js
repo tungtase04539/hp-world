@@ -27,14 +27,18 @@ export function buildWireMeshes(plan){
  const cells=new Map();for(const wire of plan.wires){if(!cells.has(wire.cell))cells.set(wire.cell,[]);cells.get(wire.cell).push(wire);}
  const result=[];
  for(const [cell,wires]of cells){
-  const n=wires.reduce((s,w)=>s+(w.pts.length/3-1)*6,0),pos=new Float32Array(n*3),other=new Float32Array(n*3),side=new Float32Array(n),d=new Float32Array(n),far=new Float32Array(n),colors=new Float32Array(n*3);let v=0;
-  for(const w of wires){const col=colour(w.mv?'s.cable_grey':'s.cable');if(w.far)col.multiplyScalar(.5);
+  const n=wires.reduce((s,w)=>s+(w.pts.length/3-1)*6,0),pos=new Float32Array(n*3),other=new Float32Array(n*3),side=new Float32Array(n),edge=new Float32Array(n),d=new Float32Array(n),far=new Float32Array(n),colors=new Float32Array(n*3);let v=0;
+  for(const w of wires){const col=colour(w.mv?'s.cable_grey':'s.cable');if(w.far)col.multiplyScalar(.25);
+   // Both adjoining quads use the same tangent at their shared point. Separate
+   // segment normals leave hard gaps/overlaps that a side fringe cannot filter.
+   const tangent=(index,sign)=>{const prev=Math.max(0,index-3),next=Math.min(w.pts.length-3,index+3);return [0,1,2].map(k=>w.pts[index+k]+sign*(w.pts[next+k]-w.pts[prev+k]));};
    for(let i=0;i<w.pts.length-3;i+=3){const a=w.pts.slice(i,i+3),b=w.pts.slice(i+3,i+6);
+    const start=tangent(i,1),endOther=tangent(i+3,-1);
     // End vertices reverse direction, so reverse their side signs as well.
-    for(const [end,s]of [[0,-1],[0,1],[1,1],[1,1],[0,1],[1,-1]]){pos.set(end?b:a,v*3);other.set(end?a:b,v*3);side[v]=s;d[v]=w.d;far[v]=w.far?1:0;colors.set([col.r,col.g,col.b],v*3);v++;}
+    for(const [end,s]of [[0,-1],[0,1],[1,1],[1,1],[0,1],[1,-1]]){pos.set(end?b:a,v*3);other.set(end?endOther:start,v*3);side[v]=s;edge[v]=end?-s:s;d[v]=w.d;far[v]=w.far?1:0;colors.set([col.r,col.g,col.b],v*3);v++;}
    }
   }
-  const g=new THREE.BufferGeometry();for(const [name,array,size]of [['position',pos,3],['aOther',other,3],['aSide',side,1],['aDiameter',d,1],['aFar',far,1],['color',colors,3]])g.setAttribute(name,new THREE.BufferAttribute(array,size));g.computeBoundingSphere();g.computeBoundingBox();
+  const g=new THREE.BufferGeometry();for(const [name,array,size]of [['position',pos,3],['aOther',other,3],['aSide',side,1],['aEdge',edge,1],['aDiameter',d,1],['aFar',far,1],['color',colors,3]])g.setAttribute(name,new THREE.BufferAttribute(array,size));g.computeBoundingSphere();g.computeBoundingBox();
   const mesh=tag(new THREE.Mesh(g,wireMaterial()),'wire_'+cell.replace(':','_'));mesh.renderOrder=2;result.push({mesh,cell,triangles:n/3,bounds:[g.boundingBox.min.x,g.boundingBox.min.z,g.boundingBox.max.x,g.boundingBox.max.z]});
  }
  return result;

@@ -1,0 +1,15 @@
+{
+  "schema": "npc5-hair-samples/1",
+  "purpose": "Minimum regression witness for the visible fringe card beside the female right eye; not exhaustive biological segmentation or appearance acceptance.",
+  "sourceSha256": "09249d7d3b5aa0217b463502075d81e42f8d1b3b2fd0ca98cfc6001127214cfb",
+  "sex": "female",
+  "samples": [
+    {
+      "sourceTriangle": 19733,
+      "vertices": [3111, 2533, 2537],
+      "cpuFrontPixel": [411, 310],
+      "sampleRgba": [44, 31, 25, 255],
+      "samplePositionM": [0.047465625, 1.4839282394409181, 0.10575595324158933]
+    }
+  ]
+}

@@ -44,7 +44,7 @@ function loop(state,P,r,tangle,index){
  state.stats[tangle?'tangles':'coils']++;
 }
 export const wires={id:2,name:'wires',run(state){
- const input=state.input,runLengths=new Map();
+ const input=state.input,runLengths=new Map(),restoreSpans=[];
  for(const [a,b]of input.spans||[]){
   const A=state.byLegacy.get(a),B=state.byLegacy.get(b);if(!A||!B)continue;
   const r=rng(A.side,A.slot+':'+B.id,2),id=A.id+'~'+B.id,L=Math.hypot(B.x-A.x,B.z-A.z);
@@ -56,6 +56,7 @@ export const wires={id:2,name:'wires',run(state){
   const range=A.C.wires.strands,tangle=Math.max(a.tangle||0,b.tangle||0),lo=tangle===2?lerp(...range,.85):tangle===1?lerp(...range,.25):range[0],hi=tangle===1?lerp(...range,.75):range[1];
   const landmark=!!input.featured((A.x+B.x)/2,(A.z+B.z)/2),n=Math.max(1,Math.round((Math.floor(uniform(r,[lo,hi+1])))*(landmark?STREET_RULES.overlays.LANDMARK.mult.wires:1)));
   state.stats.spans.push({id,class:A.C.id,n,range,landmark,tangle});
+  restoreSpans.push({A,B,id,stat:state.stats.spans.at(-1)});
   let maxSpread=0;
   for(let k=0;k<n;k++){
    const u=r(),kind=u<.35?'power_lv':u<.7?'telecom':u<.85?'coax':'fibre_drop';
@@ -101,10 +102,59 @@ export const wires={id:2,name:'wires',run(state){
    const meter=addItem(state,P,item,'meters','meter');meter.y+=.065;state.stats.meters++;
   }
  }
+ // Finish the original streams, including meters, before adding any mass.
+ // Every old ID, point, sequence number and random draw stays unchanged.
+ const restored=state.stats.restored={strands:0,crossSpans:0,crossByClass:{}};
+ for(const {A,B,id,stat}of restoreSpans){
+  if(!stat.tangle)continue;
+  const scale=stat.landmark?STREET_RULES.overlays.LANDMARK.mult.wires:1;
+  // Both tangle levels reach the authored upper range; weak-profile trimming
+  // excludes these additions without touching the original strands.
+  const target=Math.max(stat.n,Math.round(stat.range[1]*scale));
+  const before=stat.n;
+  for(let k=before;k<target;k++){
+   const r=rng(A.side,A.slot+':'+B.id+':restore:'+k,2),u=r(),kind=u<.35?'power_lv':u<.7?'telecom':u<.85?'coax':'fibre_drop';
+   const height=P=>kind==='power_lv'?P.top-uniform(r,W.attach.power_y_from_top):uniform(r,W.attach.telecom_y);
+   const count=state.wires.length;
+   strand(state,id+'/strand/'+k,[A.x,A.y+height(A),A.z],[B.x,B.y+height(B),B.z],kind,r,{span:id,strand:k,restored:true});
+   if(state.wires.length>count){stat.n++;restored.strands++;}
+  }
+ }
+ // Fill only a measured class deficit, using the real connected run length.
+ // Unknown building families are left unknown: the legacy input has no family
+ // facts, so no estate multiplier or replacement facade is inferred here.
+ const groups=new Map(),crossCounts=new Map();
+ for(const w of state.wires)if(w.cross)crossCounts.set(w.pole,(crossCounts.get(w.pole)||0)+1);
+ for(const P of state.anchors){
+  const length=runLengths.get(P.id)||0;if(!length)continue;
+  const key=P.C.id;if(!groups.has(key))groups.set(key,{anchors:[],expected:0,placed:0});
+  const g=groups.get(key),scale=input.featured(P.x,P.z)?STREET_RULES.overlays.LANDMARK.mult.wires:1;
+  g.anchors.push(P);g.expected+=length*P.C.wires.cross_per_100m/100*scale;
+ }
+ for(const P of state.anchors){const g=groups.get(P.C.id);if(g)g.placed+=crossCounts.get(P.id)||0;}
+ for(const [key,g]of groups){
+  const target=Math.round(g.expected),row=restored.crossByClass[key]={expected:g.expected,target,before:g.placed,added:0,missing:0};
+  // Separate streams distribute retries over eligible real opposite facades.
+  const candidates=g.anchors.map(P=>({P,r:rng(P.side,P.slot+':cross-restore',2)}));
+  for(let attempt=0;attempt<8&&g.placed<target;attempt++)for(const {P,r}of candidates){
+   if(g.placed>=target)break;
+   const f=facade(input,P,uniform(r,[-10,10]),true),S=P.S;
+   if(!f||input.wideAt((P.x+f.x)/2,(P.z+f.z)/2,S.ri,5)||input.featured((P.x+f.x)/2,(P.z+f.z)/2))continue;
+   const a=[P.x,P.y+6.8,P.z],b=[f.x,input.groundY(f.x,f.z)+6.0,f.z];
+   let sag=Math.hypot(b[0]-a[0],b[2]-a[2])*.035,pts;
+   for(let j=0;j<12;j++){pts=curve(a,b,sag,64);if(crossClear(state,pts))break;if(j<6)sag*=.5;else b[1]=input.groundY(f.x,f.z)+6.8;}
+   if(!crossClear(state,pts))continue;
+   addWire(state,P.id+'/cross/restore/'+attempt,'telecom',uniform(r,W.strand_diam_m.telecom),curve(a,b,sag,16),{cross:true,pole:P.id,restored:true,curve:{a,b,sag,spread:0,phase:0}});
+   state.stats.crossPlaced++;restored.crossSpans++;row.added++;g.placed++;
+  }
+  row.missing=Math.max(0,target-g.placed);
+ }
 }};
 export function trimWires(full,profile){
  const cap=STREET_RULES.caps.instances[profile].wire_strands_near,weak=profile==='T1'||profile==='T0';
- return full.filter(w=>(w.strand===undefined||w.strand<cap)&&(!weak||(!w.droop&&!w.tangle))).map(w=>{
+ // Restored mass belongs to T3/T2/T2M. Weak profiles retain the exact old
+ // selection, so additions cannot create new submitted-work overruns.
+ return full.filter(w=>(w.strand===undefined||w.strand<cap)&&(!weak||(!w.droop&&!w.tangle&&!w.restored))).map(w=>{
   const {curve:c,...wire}=w;
   if(c)wire.pts=curve(c.a,c.b,c.sag,w.far?6:WIRE_SEGMENTS[profile],c.spread,c.phase);
   return wire;

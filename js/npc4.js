@@ -866,11 +866,15 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
       // each prop/pose through setModel; never enter population or traffic maps.
       const loaded = await prefetchWarmup();
       if (loaded.some(entry => entry.error)) {
+        // Released ImageBitmaps must not remain in the prefetch Promise. A
+        // later owner (the kit warm barrier) needs live sources, not width=0
+        // images from an earlier cancelled/failed warm-up.
+        warmSources = undefined;
         for (const entry of loaded) if (entry.value) disposeTemplate(entry.value.scene);
         throw loaded.find(entry => entry.error).error;
       }
       const [source, rider] = loaded.map(entry => entry.value);
-      if (signal?.aborted || dead) { disposeTemplate(source.scene); disposeTemplate(rider.scene); return []; }
+      if (signal?.aborted || dead) { warmSources = undefined; disposeTemplate(source.scene); disposeTemplate(rider.scene); return []; }
       const selected = new Map();
       for (const role of roles) selected.set(`${role.prop || ''}:${role.loop === 'ride'}`, role);
       selected.set('helmet:true', { id: '11', base: 'P1', loop: 'ride', prop: 'helmet' });

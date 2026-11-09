@@ -1,5 +1,6 @@
 import {assertSoloStore} from '../../shared/v2/index.js';
-import {confirmEntry,importSeen,soProgress,validateSoEntry} from '../../shared/v2/so.js';
+import {confirmEntry,importSeen,soProgress,validateSoEntry,FOOD_STAMPS} from '../../shared/v2/so.js';
+import {ruleError} from '../../shared/v2/econ.js';
 import {scoreMissionShot} from '../../shared/v2/so16/missions.js';
 import {soRewards} from '../../shared/v2/so16/rewards.js';
 import {resolveSoPlace} from '../../shared/v2/so16/places.js';
@@ -7,6 +8,8 @@ import {validateSoRequest,validateSoResponse} from '../../shared/v2/so16/api.js'
 import {failure,unavailable,intent} from '../so_http.js';
 
 const KEY='hp3d.v2.so.v1',DB='hp3d-v2-album';
+export const SO_FOOD_TX_VERSION = 1;
+const standaloneStores=new WeakSet();
 const clone=v=>structuredClone(v);
 const goodTime=n=>Number.isSafeInteger(n)&&n>=0;
 const plain=v=>v&&typeof v==='object'&&!Array.isArray(v);
@@ -18,6 +21,10 @@ const accepted=(kind,data,catalog)=>{
  return valid===true?{ok:true,data}:failure(valid.code,503);
 };
 const persistent=store=>{try{return typeof store?.status!=='function'||store.status().persistent===true;}catch{return false;}};
+const sync=value=>{
+ if(typeof value?.then==='function'){Promise.resolve(value).catch(()=>{});throw Error('synchronous_transaction_required');}
+ return value;
+};
 
 /** Durable fallback local to this feature. A refused write throws out the
  * complete synchronous transaction; it never pretends a memory copy was saved. */
@@ -39,6 +46,7 @@ export function createStandaloneSoStore({storage}={}){
   },
   status(){return {persistent:true,key:KEY};},
  };
+ standaloneStores.add(store);
  return Object.freeze(store);
 }
 
@@ -148,7 +156,7 @@ export function createSoloSo({store,now=Date.now,catalog,position,hour,weather,a
  const usable=()=>alive()&&assertSoloStore(store)===true&&catalog?.rows&&persistent(store);
  const options=()=>({signal,alive});
  const root=tx=>{
-  const value=tx.get(KEY)??{version:1,accounts:{}};
+  const value=sync(tx.get(KEY))??{version:1,accounts:{}};
   if(!plain(value))throw Error('invalid_so_store');
   if(!plain(value.accounts))value.accounts={};
   if(!own(value.accounts,accountId)){
@@ -166,6 +174,28 @@ export function createSoloSo({store,now=Date.now,catalog,position,hour,weather,a
   return {entries,progress,rewards:soRewards(progress,{entries,evidence},catalog),toldStories:[...new Set(state.toldStories)].sort(),evidence};
  };
  const read=()=>root(store).state;
+ // G4 owns recipe transitions; these ports only project and persist G16's
+ // learning entries under the caller's existing G0 transaction.
+ const foodReady=q=>{
+  if(q!==store||accountId!=='solo'||standaloneStores.has(store)||!usable()||sync(isCurrent())!==true)return false;
+  const status=sync(store.status?.());
+  return status?.persistent===true&&typeof status.key==='string'&&status.key!==KEY;
+ };
+ const learning=state=>{
+  const view=importSeen({entries:state.entries},[],now());
+  if(view?.ok===false||validateSoResponse('state',dto(state),catalog)!==true)throw Error('invalid_recipe_state');
+  for(const e of Object.values(view.entries))if(e.page==='am_thuc'){
+   let missing=false,previous=0;
+   if(e.state==='seen_unconfirmed'&&Object.keys(e.stamps??{}).length)throw Error('invalid_recipe_state');
+   for(const stamp of FOOD_STAMPS){
+    const at=e.stamps?.[stamp];
+    if(at===undefined){missing=true;continue;}
+    if(missing||!goodTime(at)||at<previous)throw Error('invalid_recipe_state');
+    previous=at;
+   }
+  }
+  return clone(view);
+ };
  const peek=body=>{
   const receipt=read().receipts[body.requestId];
   if(!receipt)return null;
@@ -222,6 +252,43 @@ export function createSoloSo({store,now=Date.now,catalog,position,hour,weather,a
  const api={
   mode:'solo',available:true,store,
   persistence:()=>{try{return store.status?.()??{persistent:null,provided:true};}catch{return {persistent:false};}},
+  foodAdapter({proofs}={}){
+   try{
+    if(!foodReady(store)||!['find','taste','teacherNear'].every(name=>typeof proofs?.[name]==='function'))return ruleError('unavailable');
+   }catch{return ruleError('unavailable');}
+   return Object.freeze({
+    read(q){
+     try{if(!foodReady(q))return ruleError('unavailable');return learning(root(q).state);}catch{return ruleError('unavailable');}
+    },
+    write(q,next){
+     try{
+      if(!foodReady(q))return ruleError('unavailable');
+      if(!plain(next)||Reflect.ownKeys(next).length!==1||!own(next,'entries')||!plain(next.entries))return ruleError('invalid_recipe_state');
+      const {value,state}=root(q),current=learning(state),clean=importSeen(next,[],now());
+      if(clean?.ok===false||intent(clean)!==intent(next))return ruleError('invalid_recipe_state');
+      if(Object.keys(current.entries).some(id=>!own(next.entries,id)))return ruleError('invalid_recipe_state');
+      let changed=null;
+      for(const [id,e] of Object.entries(next.entries)){
+       if(validateSoEntry(e)!==true||catalog.byId[id]?.page!==e.page)return ruleError('invalid_recipe_state');
+       const old=current.entries[id];
+       if(intent(old)===intent(e))continue;
+       if(e.page!=='am_thuc'||changed!==null||e.state!=='confirmed')return ruleError('invalid_recipe_state');
+       const added=FOOD_STAMPS.filter(stamp=>old?.stamps?.[stamp]===undefined&&e.stamps?.[stamp]!==undefined);
+       if(added.length!==1)return ruleError('invalid_recipe_state');
+       const index=FOOD_STAMPS.indexOf(added[0]),at=e.stamps[added[0]];
+       if(!goodTime(at)||at>now()||FOOD_STAMPS.slice(0,index).some(stamp=>!goodTime(old?.stamps?.[stamp]))||index>0&&at<old.stamps[FOOD_STAMPS[index-1]])return ruleError('invalid_recipe_state');
+       const expected=confirmEntry(current,id,{kind:['find','taste','cook'][index],stamp:added[0],atMs:at,serverConfirmed:true});
+       if(expected?.ok===false||intent(expected.entries[id])!==intent(e))return ruleError('invalid_recipe_state');
+       changed=id;
+      }
+      if(changed!==null){state.entries[changed]=clone(next.entries[changed]);sync(q.set(KEY,value));}
+      if(!foodReady(q))throw Error('unavailable');
+      return Object.freeze({ok:true});
+     }catch{throw Object.assign(Error('unavailable'),{code:'unavailable'});}
+    },
+    proofs,
+   });
+  },
   async state(){
    if(!usable())return unavailable();
    try{return accepted('state',dto(read()),catalog);}catch{return unavailable();}

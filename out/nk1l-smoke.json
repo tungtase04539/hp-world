@@ -1,0 +1,1539 @@
+{
+  "ok": true,
+  "chromium": "156.0.8078.73",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "stages": [
+    {
+      "name": "l1",
+      "samples": [
+        {
+          "tier": 0,
+          "format": "PartTint",
+          "colour": [
+            3,
+            45,
+            50,
+            255
+          ]
+        },
+        {
+          "tier": 1,
+          "format": "PartTint",
+          "colour": [
+            3,
+            45,
+            50,
+            255
+          ]
+        },
+        {
+          "tier": 2,
+          "format": "PartTint",
+          "colour": [
+            5,
+            47,
+            52,
+            255
+          ]
+        },
+        {
+          "tier": 3,
+          "format": "PartTint",
+          "colour": [
+            5,
+            47,
+            52,
+            255
+          ]
+        }
+      ],
+      "actors": [
+        {
+          "slot": "smoke",
+          "lookId": "npc.n01_linh",
+          "requested": "l1",
+          "lod": "l1",
+          "policy": "mid",
+          "generation": 1,
+          "pending": false,
+          "error": null,
+          "calls": 1,
+          "triangles": 2,
+          "rig": {
+            "joints": 24,
+            "sockets": 12,
+            "scale": 0.9815950231075856,
+            "gait": 1,
+            "clip": "Walk",
+            "extraCalls": 0,
+            "extraTriangles": 0
+          },
+          "signature": "teal polo + red lanyard cord + tan crossbody bag"
+        },
+        {
+          "slot": "smoke",
+          "lookId": "npc.n01_linh",
+          "requested": "l1",
+          "lod": "l1",
+          "policy": "mid",
+          "generation": 1,
+          "pending": false,
+          "error": null,
+          "calls": 1,
+          "triangles": 2,
+          "rig": {
+            "joints": 24,
+            "sockets": 12,
+            "scale": 0.9815950231075856,
+            "gait": 1,
+            "clip": "Walk",
+            "extraCalls": 0,
+            "extraTriangles": 0
+          },
+          "signature": "teal polo + red lanyard cord + tan crossbody bag"
+        },
+        {
+          "slot": "smoke",
+          "lookId": "npc.n01_linh",
+          "requested": "l1",
+          "lod": "l1",
+          "policy": "mid",
+          "generation": 1,
+          "pending": false,
+          "error": null,
+          "calls": 1,
+          "triangles": 2,
+          "rig": {
+            "joints": 24,
+            "sockets": 12,
+            "scale": 0.9815950231075856,
+            "gait": 1,
+            "clip": "Walk",
+            "extraCalls": 0,
+            "extraTriangles": 0
+          },
+          "signature": "teal polo + red lanyard cord + tan crossbody bag"
+        },
+        {
+          "slot": "smoke",
+          "lookId": "npc.n01_linh",
+          "requested": "l1",
+          "lod": "l1",
+          "policy": "mid",
+          "generation": 1,
+          "pending": false,
+          "error": null,
+          "calls": 1,
+          "triangles": 2,
+          "rig": {
+            "joints": 24,
+            "sockets": 12,
+            "scale": 0.9815950231075856,
+            "gait": 1,
+            "clip": "Walk",
+            "extraCalls": 0,
+            "extraTriangles": 0
+          },
+          "signature": "teal polo + red lanyard cord + tan crossbody bag"
+        }
+      ]
+    },
+    {
+      "name": "l0",
+      "samples": [
+        {
+          "tier": 0,
+          "format": "PartTint",
+          "colour": [
+            3,
+            45,
+            50,
+            255
+          ]
+        },
+        {
+          "tier": 1,
+          "format": "PartTint",
+          "colour": [
+            3,
+            45,
+            50,
+            255
+          ]
+        },
+        {
+          "tier": 2,
+          "format": "PartTint",
+          "colour": [
+            5,
+            47,
+            52,
+            255
+          ]
+        },
+        {
+          "tier": 3,
+          "format": "PartTint",
+          "colour": [
+            5,
+            47,
+            52,
+            255
+          ]
+        }
+      ],
+      "actors": [
+        {
+          "slot": "smoke",
+          "lookId": "npc.n01_linh",
+          "requested": "l1",
+          "lod": "l1",
+          "policy": "mid",
+          "generation": 1,
+          "pending": false,
+          "error": null,
+          "calls": 1,
+          "triangles": 2,
+          "rig": {
+            "joints": 24,
+            "sockets": 12,
+            "scale": 0.9815950231075856,
+            "gait": 1,
+            "clip": "Walk",
+            "extraCalls": 0,
+            "extraTriangles": 0
+          },
+          "signature": "teal polo + red lanyard cord + tan crossbody bag"
+        },
+        {
+          "slot": "smoke",
+          "lookId": "npc.n01_linh",
+          "requested": "l1",
+          "lod": "l1",
+          "policy": "near",
+          "generation": 1,
+          "pending": false,
+          "error": null,
+          "calls": 1,
+          "triangles": 2,
+          "rig": {
+            "joints": 24,
+            "sockets": 12,
+            "scale": 0.9815950231075856,
+            "gait": 1,
+            "clip": "Walk",
+            "extraCalls": 0,
+            "extraTriangles": 0
+          },
+          "signature": "teal polo + red lanyard cord + tan crossbody bag"
+        },
+        {
+          "slot": "smoke",
+          "lookId": "npc.n01_linh",
+          "requested": "l0",
+          "lod": "l0",
+          "policy": "near",
+          "generation": 2,
+          "pending": false,
+          "error": null,
+          "calls": 2,
+          "triangles": 4,
+          "rig": {
+            "joints": 24,
+            "sockets": 12,
+            "scale": 0.9815950231075856,
+            "gait": 1,
+            "clip": "Walk",
+            "extraCalls": 0,
+            "extraTriangles": 0
+          },
+          "signature": "teal polo + red lanyard cord + tan crossbody bag"
+        },
+        {
+          "slot": "smoke",
+          "lookId": "npc.n01_linh",
+          "requested": "l0",
+          "lod": "l0",
+          "policy": "near",
+          "generation": 2,
+          "pending": false,
+          "error": null,
+          "calls": 2,
+          "triangles": 4,
+          "rig": {
+            "joints": 24,
+            "sockets": 12,
+            "scale": 0.9815950231075856,
+            "gait": 1,
+            "clip": "Walk",
+            "extraCalls": 0,
+            "extraTriangles": 0
+          },
+          "signature": "teal polo + red lanyard cord + tan crossbody bag"
+        }
+      ]
+    },
+    {
+      "name": "hero",
+      "samples": [
+        {
+          "tier": 0,
+          "format": "PartTint",
+          "colour": [
+            3,
+            45,
+            50,
+            255
+          ]
+        },
+        {
+          "tier": 1,
+          "format": "GarmentTint",
+          "colour": [
+            3,
+            45,
+            50,
+            255
+          ]
+        },
+        {
+          "tier": 1,
+          "format": "PartTint",
+          "colour": [
+            112,
+            5,
+            2,
+            255
+          ]
+        },
+        {
+          "tier": 2,
+          "format": "GarmentTint",
+          "colour": [
+            5,
+            47,
+            52,
+            255
+          ]
+        },
+        {
+          "tier": 2,
+          "format": "PartTint",
+          "colour": [
+            111,
+            7,
+            5,
+            255
+          ]
+        },
+        {
+          "tier": 3,
+          "format": "GarmentTint",
+          "colour": [
+            5,
+            47,
+            52,
+            255
+          ]
+        },
+        {
+          "tier": 3,
+          "format": "PartTint",
+          "colour": [
+            111,
+            7,
+            5,
+            255
+          ]
+        }
+      ],
+      "actors": [
+        {
+          "slot": "smoke",
+          "lookId": "npc.n01_linh",
+          "requested": "l1",
+          "lod": "l1",
+          "policy": "near",
+          "generation": 1,
+          "pending": false,
+          "error": null,
+          "calls": 1,
+          "triangles": 2,
+          "rig": {
+            "joints": 24,
+            "sockets": 12,
+            "scale": 0.9815950231075856,
+            "gait": 1,
+            "clip": "Walk",
+            "extraCalls": 0,
+            "extraTriangles": 0
+          },
+          "signature": "teal polo + red lanyard cord + tan crossbody bag"
+        },
+        {
+          "slot": "smoke",
+          "lookId": "npc.n01_linh",
+          "requested": "hero",
+          "lod": "hero",
+          "policy": "near",
+          "generation": 2,
+          "pending": false,
+          "error": null,
+          "calls": 2,
+          "triangles": 4,
+          "rig": {
+            "joints": 24,
+            "sockets": 12,
+            "scale": 0.9815950231075856,
+            "gait": 1,
+            "clip": "Walk",
+            "extraCalls": 0,
+            "extraTriangles": 0
+          },
+          "signature": "teal polo + red lanyard cord + tan crossbody bag"
+        },
+        {
+          "slot": "smoke",
+          "lookId": "npc.n01_linh",
+          "requested": "hero",
+          "lod": "hero",
+          "policy": "near",
+          "generation": 3,
+          "pending": false,
+          "error": null,
+          "calls": 2,
+          "triangles": 4,
+          "rig": {
+            "joints": 24,
+            "sockets": 12,
+            "scale": 0.9815950231075856,
+            "gait": 1,
+            "clip": "Walk",
+            "extraCalls": 0,
+            "extraTriangles": 0
+          },
+          "signature": "teal polo + red lanyard cord + tan crossbody bag"
+        },
+        {
+          "slot": "smoke",
+          "lookId": "npc.n01_linh",
+          "requested": "hero",
+          "lod": "hero",
+          "policy": "near",
+          "generation": 3,
+          "pending": false,
+          "error": null,
+          "calls": 2,
+          "triangles": 4,
+          "rig": {
+            "joints": 24,
+            "sockets": 12,
+            "scale": 0.9815950231075856,
+            "gait": 1,
+            "clip": "Walk",
+            "extraCalls": 0,
+            "extraTriangles": 0
+          },
+          "signature": "teal polo + red lanyard cord + tan crossbody bag"
+        }
+      ]
+    },
+    {
+      "name": "proxy",
+      "samples": [
+        {
+          "tier": 0,
+          "format": "PartTint",
+          "colour": [
+            3,
+            45,
+            50,
+            255
+          ]
+        },
+        {
+          "tier": 1,
+          "format": "PartTint",
+          "colour": [
+            3,
+            45,
+            50,
+            255
+          ]
+        },
+        {
+          "tier": 2,
+          "format": "PartTint",
+          "colour": [
+            5,
+            47,
+            52,
+            255
+          ]
+        },
+        {
+          "tier": 3,
+          "format": "PartTint",
+          "colour": [
+            5,
+            47,
+            52,
+            255
+          ]
+        }
+      ],
+      "actors": [
+        {
+          "slot": "smoke",
+          "lookId": "npc.n01_linh",
+          "requested": "proxy",
+          "lod": "proxy",
+          "policy": "far",
+          "generation": 2,
+          "pending": false,
+          "error": null,
+          "calls": 1,
+          "triangles": 4,
+          "rig": {
+            "joints": 24,
+            "sockets": 12,
+            "scale": 0.9815950231075856,
+            "gait": 1,
+            "clip": "Walk",
+            "extraCalls": 0,
+            "extraTriangles": 0
+          },
+          "signature": "teal polo + red lanyard cord + tan crossbody bag"
+        },
+        {
+          "slot": "smoke",
+          "lookId": "npc.n01_linh",
+          "requested": "proxy",
+          "lod": "proxy",
+          "policy": "far",
+          "generation": 3,
+          "pending": false,
+          "error": null,
+          "calls": 1,
+          "triangles": 4,
+          "rig": {
+            "joints": 24,
+            "sockets": 12,
+            "scale": 0.9815950231075856,
+            "gait": 1,
+            "clip": "Walk",
+            "extraCalls": 0,
+            "extraTriangles": 0
+          },
+          "signature": "teal polo + red lanyard cord + tan crossbody bag"
+        },
+        {
+          "slot": "smoke",
+          "lookId": "npc.n01_linh",
+          "requested": "proxy",
+          "lod": "proxy",
+          "policy": "far",
+          "generation": 4,
+          "pending": false,
+          "error": null,
+          "calls": 1,
+          "triangles": 4,
+          "rig": {
+            "joints": 24,
+            "sockets": 12,
+            "scale": 0.9815950231075856,
+            "gait": 1,
+            "clip": "Walk",
+            "extraCalls": 0,
+            "extraTriangles": 0
+          },
+          "signature": "teal polo + red lanyard cord + tan crossbody bag"
+        },
+        {
+          "slot": "smoke",
+          "lookId": "npc.n01_linh",
+          "requested": "proxy",
+          "lod": "proxy",
+          "policy": "far",
+          "generation": 4,
+          "pending": false,
+          "error": null,
+          "calls": 1,
+          "triangles": 4,
+          "rig": {
+            "joints": 24,
+            "sockets": 12,
+            "scale": 0.9815950231075856,
+            "gait": 1,
+            "clip": "Walk",
+            "extraCalls": 0,
+            "extraTriangles": 0
+          },
+          "signature": "teal polo + red lanyard cord + tan crossbody bag"
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    "out/nk1l-l1.png",
+    "out/nk1l-hero.png",
+    "out/nk1l-activities.png"
+  ],
+  "pageerrors": [],
+  "consoleErrors": [],
+  "consoleWarnings": [
+    {
+      "phase": "game",
+      "message": "Service Worker registration blocked by Playwright"
+    },
+    {
+      "phase": "game",
+      "message": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+    },
+    {
+      "phase": "game",
+      "message": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+    },
+    {
+      "phase": "game",
+      "message": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+    },
+    {
+      "phase": "game",
+      "message": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+    },
+    {
+      "phase": "game",
+      "message": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+    },
+    {
+      "phase": "game",
+      "message": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+    },
+    {
+      "phase": "game",
+      "message": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+    },
+    {
+      "phase": "game",
+      "message": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+    },
+    {
+      "phase": "game",
+      "message": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+    },
+    {
+      "phase": "game",
+      "message": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+    },
+    {
+      "phase": "game",
+      "message": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+    },
+    {
+      "phase": "game",
+      "message": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+    },
+    {
+      "phase": "game",
+      "message": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+    },
+    {
+      "phase": "game",
+      "message": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+    },
+    {
+      "phase": "game",
+      "message": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+    },
+    {
+      "phase": "game",
+      "message": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+    },
+    {
+      "phase": "game",
+      "message": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+    },
+    {
+      "phase": "game",
+      "message": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+    },
+    {
+      "phase": "game",
+      "message": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+    },
+    {
+      "phase": "game",
+      "message": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+    },
+    {
+      "phase": "game",
+      "message": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+    },
+    {
+      "phase": "game",
+      "message": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+    },
+    {
+      "phase": "game",
+      "message": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+    },
+    {
+      "phase": "game",
+      "message": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+    },
+    {
+      "phase": "game",
+      "message": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+    },
+    {
+      "phase": "game",
+      "message": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+    },
+    {
+      "phase": "game",
+      "message": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+    },
+    {
+      "phase": "game",
+      "message": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+    },
+    {
+      "phase": "game",
+      "message": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+    },
+    {
+      "phase": "game",
+      "message": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+    },
+    {
+      "phase": "game",
+      "message": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+    },
+    {
+      "phase": "game",
+      "message": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+    },
+    {
+      "phase": "game",
+      "message": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+    },
+    {
+      "phase": "game",
+      "message": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+    },
+    {
+      "phase": "game",
+      "message": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+    },
+    {
+      "phase": "game",
+      "message": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+    },
+    {
+      "phase": "game",
+      "message": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+    },
+    {
+      "phase": "game",
+      "message": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+    },
+    {
+      "phase": "game",
+      "message": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+    },
+    {
+      "phase": "game",
+      "message": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+    },
+    {
+      "phase": "game",
+      "message": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+    },
+    {
+      "phase": "game",
+      "message": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+    },
+    {
+      "phase": "game",
+      "message": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+    },
+    {
+      "phase": "game",
+      "message": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+    },
+    {
+      "phase": "game",
+      "message": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+    },
+    {
+      "phase": "game",
+      "message": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+    },
+    {
+      "phase": "game",
+      "message": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+    },
+    {
+      "phase": "game",
+      "message": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+    },
+    {
+      "phase": "game",
+      "message": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+    },
+    {
+      "phase": "game",
+      "message": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+    },
+    {
+      "phase": "game",
+      "message": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+    },
+    {
+      "phase": "game",
+      "message": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+    },
+    {
+      "phase": "game",
+      "message": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+    },
+    {
+      "phase": "game",
+      "message": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+    },
+    {
+      "phase": "game",
+      "message": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+    },
+    {
+      "phase": "game",
+      "message": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+    },
+    {
+      "phase": "game",
+      "message": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+    },
+    {
+      "phase": "game",
+      "message": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+    },
+    {
+      "phase": "game",
+      "message": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+    },
+    {
+      "phase": "game",
+      "message": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+    },
+    {
+      "phase": "game",
+      "message": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+    },
+    {
+      "phase": "game",
+      "message": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+    },
+    {
+      "phase": "game",
+      "message": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+    },
+    {
+      "phase": "game",
+      "message": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+    },
+    {
+      "phase": "game",
+      "message": "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+    },
+    {
+      "phase": "game",
+      "message": "THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported."
+    }
+  ],
+  "requestFailures": [
+    {
+      "phase": "fixture",
+      "url": "http://127.0.0.1:33113/fixture/head.glb",
+      "error": "net::ERR_ABORTED",
+      "aborted": true
+    },
+    {
+      "phase": "fixture",
+      "url": "http://127.0.0.1:33113/fixture/envelope.glb",
+      "error": "net::ERR_ABORTED",
+      "aborted": true
+    },
+    {
+      "phase": "fixture",
+      "url": "http://127.0.0.1:33113/fixture/envelope.glb",
+      "error": "net::ERR_ABORTED",
+      "aborted": true
+    },
+    {
+      "phase": "fixture",
+      "url": "http://127.0.0.1:33113/fixture/envelope.glb",
+      "error": "net::ERR_ABORTED",
+      "aborted": true
+    },
+    {
+      "phase": "fixture",
+      "url": "http://127.0.0.1:33113/fixture/envelope.glb",
+      "error": "net::ERR_ABORTED",
+      "aborted": true
+    }
+  ],
+  "httpErrors": [],
+  "board": {
+    "fixture": "tests/j13b_adapter.test.mjs",
+    "expectedExports": [
+      "apiVersion",
+      "available",
+      "createGame"
+    ],
+    "actual": {
+      "exports": [
+        "apiVersion",
+        "available",
+        "createGame"
+      ],
+      "apiVersion": 1,
+      "available": true,
+      "instanceVersion": 1,
+      "gridVersion": 1,
+      "pieceSetVersion": 1,
+      "pieces": 32
+    }
+  },
+  "protectedSha256": {
+    "js/npc5/renderer.js": "f32aa0fef1f394898bcc9a29972f759af058326c4bb3154b506e10950a541950",
+    "js/npc5/assets.js": "cb196e661f2f6020b3ea74286e2920e6ecc269dd63e17ed164b085351fe2c4b3",
+    "js/npc5/packed_tint.js": "211bcd01ac3f8e7d6965c7bee03c531fc96989ea1ca3034123121fb1e63c3a19",
+    "js/npc5/lod.js": "e08ba006bf4e772c0bb2dbf0474f81de9463a5ac8b604c9d18ecfe7f2bdddc09",
+    "js/npc5/rig.js": "1f5fa531d609088c4280186677729c926ab6d3e21bf2d271dfa0aa452d557b18",
+    "js/phone/activities.js": "5d024f7fe7e27bfa67167238fe189311d1885cf865402c3723712a6abe2845ab",
+    "js/act3d/chess-game.js": "b018bde66181990eedff0356454adaacb07d49c15faf72a09e380f7730600878",
+    "tests/j13b_adapter.test.mjs": "12da06b079d65ae6d72bd657d95a3527ac52aa110b5953c41a4445462812d6ba",
+    "tests/fixtures/j13b_host.mjs": "64945e06c6f4c94331c23dabd2a3a412686a55677e6773d8516ef84d422861a8",
+    "js/player_hold.js": "85c9b5634548ab664a2ebda456af03f9129371c33371a8728bfa49a32c2e3a64",
+    "js/hobby/kite_session.js": "cbcd470c4c012ec8fef781def5cef1b9f6acc91f77172c990f8649314f4aad34",
+    "tests/npc5/nk1l.test.mjs": "a1f56fb27fa450de55cb44cd6650afce134641ac1b13e47b0e9ef3009dab7ab2",
+    "tests/npc5/fixtures/nk1l/recipe.json": "a4d626a3367fb208d6bd71dc7fc8b19f44bada5ea5afda4ad0fbb911c83b97d8"
+  },
+  "servedSha256": {
+    "js/npc5/assets.js": "cb196e661f2f6020b3ea74286e2920e6ecc269dd63e17ed164b085351fe2c4b3",
+    "js/npc5/renderer.js": "f32aa0fef1f394898bcc9a29972f759af058326c4bb3154b506e10950a541950",
+    "js/npc5/packed_tint.js": "211bcd01ac3f8e7d6965c7bee03c531fc96989ea1ca3034123121fb1e63c3a19",
+    "js/npc5/lod.js": "e08ba006bf4e772c0bb2dbf0474f81de9463a5ac8b604c9d18ecfe7f2bdddc09",
+    "js/npc5/rig.js": "1f5fa531d609088c4280186677729c926ab6d3e21bf2d271dfa0aa452d557b18",
+    "js/player_hold.js": "85c9b5634548ab664a2ebda456af03f9129371c33371a8728bfa49a32c2e3a64",
+    "js/phone/activities.js": "5d024f7fe7e27bfa67167238fe189311d1885cf865402c3723712a6abe2845ab",
+    "js/act3d/chess-game.js": "b018bde66181990eedff0356454adaacb07d49c15faf72a09e380f7730600878",
+    "tests/fixtures/j13b_host.mjs": "64945e06c6f4c94331c23dabd2a3a412686a55677e6773d8516ef84d422861a8"
+  },
+  "note": "Procedural functional fixture and lite game; SwiftShader is not GPU/performance evidence.",
+  "regressions": {
+    "files": [
+      "tests/j12a_hold.test.mjs",
+      "tests/j12a_kite_hook.test.mjs",
+      "tests/j12bG_pose.test.mjs",
+      "tests/j12bH_pose.test.mjs",
+      "tests/j12b_kite_session.test.mjs",
+      "tests/phone_activities.test.mjs",
+      "tests/j13b_adapter.test.mjs"
+    ],
+    "pass": 49,
+    "fail": 0,
+    "skipped": 1,
+    "skips": [
+      "ok 2 - N1 full male/female hold and release after clip update # SKIP"
+    ]
+  },
+  "fixture": {
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "webgl2": true,
+    "canonicalId": "npc.n01_linh",
+    "palettes": [
+      [
+        [
+          0.010960094006488246,
+          0.1946178304415758,
+          0.21586050011389926
+        ],
+        [
+          0.6104955708078648,
+          0.4793201831008268,
+          0.2874408377269175
+        ],
+        [
+          0.846873231509858,
+          0.799102738014409,
+          0.7011018919329731
+        ],
+        [
+          0.7230551289219693,
+          0.43415363617474895,
+          0.27467731206038465
+        ],
+        [
+          0.06847816984440017,
+          0.03189603307301153,
+          0.019382360956935723
+        ],
+        [
+          0.1559264637078274,
+          0.07618538148130785,
+          0.03688945040110004
+        ],
+        [
+          0.4793201831008268,
+          0.019382360956935723,
+          0.010329823029626936
+        ],
+        [
+          0.846873231509858,
+          0.799102738014409,
+          0.7011018919329731
+        ],
+        [
+          0.846873231509858,
+          0.799102738014409,
+          0.7011018919329731
+        ],
+        [
+          0.1559264637078274,
+          0.07618538148130785,
+          0.03688945040110004
+        ],
+        [
+          0.3662525955988395,
+          0.1119324278369056,
+          0.09758734714186246
+        ],
+        [
+          0.046665086336880095,
+          0.02315336617811041,
+          0.011612245179743885
+        ],
+        [
+          0.14702726649759498,
+          0.39675523072562685,
+          0.41254261348390375
+        ],
+        [
+          0.027320891639074894,
+          0.0295568344378088,
+          0.033104766570885055
+        ],
+        [
+          0.1119324278369056,
+          0.12477181756095049,
+          0.13286832155381798
+        ],
+        [
+          0.846873231509858,
+          0.799102738014409,
+          0.7011018919329731
+        ]
+      ],
+      [
+        [
+          0.010960094006488246,
+          0.1946178304415758,
+          0.21586050011389926
+        ],
+        [
+          0.6104955708078648,
+          0.4793201831008268,
+          0.2874408377269175
+        ],
+        [
+          0.846873231509858,
+          0.799102738014409,
+          0.7011018919329731
+        ],
+        [
+          0.7230551289219693,
+          0.43415363617474895,
+          0.27467731206038465
+        ],
+        [
+          0.06847816984440017,
+          0.03189603307301153,
+          0.019382360956935723
+        ],
+        [
+          0.1559264637078274,
+          0.07618538148130785,
+          0.03688945040110004
+        ],
+        [
+          0.4793201831008268,
+          0.019382360956935723,
+          0.010329823029626936
+        ],
+        [
+          0.846873231509858,
+          0.799102738014409,
+          0.7011018919329731
+        ],
+        [
+          0.846873231509858,
+          0.799102738014409,
+          0.7011018919329731
+        ],
+        [
+          0.1559264637078274,
+          0.07618538148130785,
+          0.03688945040110004
+        ],
+        [
+          0.3662525955988395,
+          0.1119324278369056,
+          0.09758734714186246
+        ],
+        [
+          0.046665086336880095,
+          0.02315336617811041,
+          0.011612245179743885
+        ],
+        [
+          0.14702726649759498,
+          0.39675523072562685,
+          0.41254261348390375
+        ],
+        [
+          0.027320891639074894,
+          0.0295568344378088,
+          0.033104766570885055
+        ],
+        [
+          0.1119324278369056,
+          0.12477181756095049,
+          0.13286832155381798
+        ],
+        [
+          0.846873231509858,
+          0.799102738014409,
+          0.7011018919329731
+        ]
+      ],
+      [
+        [
+          0.010960094006488246,
+          0.1946178304415758,
+          0.21586050011389926
+        ],
+        [
+          0.6104955708078648,
+          0.4793201831008268,
+          0.2874408377269175
+        ],
+        [
+          0.846873231509858,
+          0.799102738014409,
+          0.7011018919329731
+        ],
+        [
+          0.7230551289219693,
+          0.43415363617474895,
+          0.27467731206038465
+        ],
+        [
+          0.06847816984440017,
+          0.03189603307301153,
+          0.019382360956935723
+        ],
+        [
+          0.1559264637078274,
+          0.07618538148130785,
+          0.03688945040110004
+        ],
+        [
+          0.4793201831008268,
+          0.019382360956935723,
+          0.010329823029626936
+        ],
+        [
+          0.846873231509858,
+          0.799102738014409,
+          0.7011018919329731
+        ],
+        [
+          0.846873231509858,
+          0.799102738014409,
+          0.7011018919329731
+        ],
+        [
+          0.1559264637078274,
+          0.07618538148130785,
+          0.03688945040110004
+        ],
+        [
+          0.3662525955988395,
+          0.1119324278369056,
+          0.09758734714186246
+        ],
+        [
+          0.046665086336880095,
+          0.02315336617811041,
+          0.011612245179743885
+        ],
+        [
+          0.14702726649759498,
+          0.39675523072562685,
+          0.41254261348390375
+        ],
+        [
+          0.027320891639074894,
+          0.0295568344378088,
+          0.033104766570885055
+        ],
+        [
+          0.1119324278369056,
+          0.12477181756095049,
+          0.13286832155381798
+        ],
+        [
+          0.846873231509858,
+          0.799102738014409,
+          0.7011018919329731
+        ]
+      ],
+      [
+        [
+          0.010960094006488246,
+          0.1946178304415758,
+          0.21586050011389926
+        ],
+        [
+          0.6104955708078648,
+          0.4793201831008268,
+          0.2874408377269175
+        ],
+        [
+          0.846873231509858,
+          0.799102738014409,
+          0.7011018919329731
+        ],
+        [
+          0.7230551289219693,
+          0.43415363617474895,
+          0.27467731206038465
+        ],
+        [
+          0.06847816984440017,
+          0.03189603307301153,
+          0.019382360956935723
+        ],
+        [
+          0.1559264637078274,
+          0.07618538148130785,
+          0.03688945040110004
+        ],
+        [
+          0.4793201831008268,
+          0.019382360956935723,
+          0.010329823029626936
+        ],
+        [
+          0.846873231509858,
+          0.799102738014409,
+          0.7011018919329731
+        ],
+        [
+          0.846873231509858,
+          0.799102738014409,
+          0.7011018919329731
+        ],
+        [
+          0.1559264637078274,
+          0.07618538148130785,
+          0.03688945040110004
+        ],
+        [
+          0.3662525955988395,
+          0.1119324278369056,
+          0.09758734714186246
+        ],
+        [
+          0.046665086336880095,
+          0.02315336617811041,
+          0.011612245179743885
+        ],
+        [
+          0.14702726649759498,
+          0.39675523072562685,
+          0.41254261348390375
+        ],
+        [
+          0.027320891639074894,
+          0.0295568344378088,
+          0.033104766570885055
+        ],
+        [
+          0.1119324278369056,
+          0.12477181756095049,
+          0.13286832155381798
+        ],
+        [
+          0.846873231509858,
+          0.799102738014409,
+          0.7011018919329731
+        ]
+      ]
+    ]
+  },
+  "holdAndShader": {
+    "hold": [
+      {
+        "tier": 0,
+        "side": "left",
+        "error": 1.7772239894833365e-16
+      },
+      {
+        "tier": 0,
+        "side": "right",
+        "error": 1.1443916996305594e-16
+      },
+      {
+        "tier": 0,
+        "side": "left",
+        "error": 1.7772239894833365e-16
+      },
+      {
+        "tier": 0,
+        "side": "right",
+        "error": 1.1443916996305594e-16
+      },
+      {
+        "tier": 1,
+        "side": "left",
+        "error": 1.1443916996305594e-16
+      },
+      {
+        "tier": 1,
+        "side": "right",
+        "error": 2.7755575615628914e-17
+      },
+      {
+        "tier": 1,
+        "side": "left",
+        "error": 1.1443916996305594e-16
+      },
+      {
+        "tier": 1,
+        "side": "right",
+        "error": 2.7755575615628914e-17
+      },
+      {
+        "tier": 2,
+        "side": "left",
+        "error": 2.7755575615628914e-17
+      },
+      {
+        "tier": 2,
+        "side": "right",
+        "error": 1.1443916996305594e-16
+      },
+      {
+        "tier": 2,
+        "side": "left",
+        "error": 2.7755575615628914e-17
+      },
+      {
+        "tier": 2,
+        "side": "right",
+        "error": 1.1443916996305594e-16
+      },
+      {
+        "tier": 3,
+        "side": "left",
+        "error": 1.1443916996305594e-16
+      },
+      {
+        "tier": 3,
+        "side": "right",
+        "error": 1.7772239894833365e-16
+      },
+      {
+        "tier": 3,
+        "side": "left",
+        "error": 1.1443916996305594e-16
+      },
+      {
+        "tier": 3,
+        "side": "right",
+        "error": 1.7772239894833365e-16
+      }
+    ],
+    "cone": [
+      {
+        "tier": 2,
+        "dark": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "brightLit": [
+          122,
+          5,
+          3,
+          255
+        ],
+        "brightUnlit": [
+          122,
+          5,
+          3,
+          255
+        ]
+      },
+      {
+        "tier": 3,
+        "dark": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "brightLit": [
+          122,
+          5,
+          3,
+          255
+        ],
+        "brightUnlit": [
+          122,
+          5,
+          3,
+          255
+        ]
+      }
+    ],
+    "garmentT0": [
+      102,
+      139,
+      132,
+      255
+    ]
+  },
+  "lifecycle": {
+    "released": true,
+    "errors": [],
+    "allocations": [
+      {
+        "disposed": true,
+        "tier": 0,
+        "residentBytes": 0,
+        "heroBytes": 0,
+        "peakResidentBytes": 5012,
+        "geometryBytes": 0,
+        "pendingBytes": 0,
+        "pendingFileBytes": 0,
+        "peakPendingFileBytes": 5568,
+        "auxiliaryTextureBytes": 0,
+        "rawPayloadBytes": 10792,
+        "transferPayloadBytes": 10792,
+        "transferPayloadEstimated": true,
+        "firstPayload": {
+          "bytes": 5568,
+          "files": [
+            "fixture/envelope.glb"
+          ],
+          "lod": "l1",
+          "tier": 0
+        },
+        "cache": [],
+        "merged": []
+      },
+      {
+        "disposed": true,
+        "tier": 1,
+        "residentBytes": 0,
+        "heroBytes": 0,
+        "peakResidentBytes": 5036,
+        "geometryBytes": 0,
+        "pendingBytes": 0,
+        "pendingFileBytes": 0,
+        "peakPendingFileBytes": 10792,
+        "auxiliaryTextureBytes": 0,
+        "rawPayloadBytes": 21901,
+        "transferPayloadBytes": 21901,
+        "transferPayloadEstimated": true,
+        "firstPayload": {
+          "bytes": 5568,
+          "files": [
+            "fixture/envelope.glb"
+          ],
+          "lod": "l1",
+          "tier": 1
+        },
+        "cache": [],
+        "merged": []
+      },
+      {
+        "disposed": true,
+        "tier": 2,
+        "residentBytes": 0,
+        "heroBytes": 0,
+        "peakResidentBytes": 5932,
+        "geometryBytes": 0,
+        "pendingBytes": 0,
+        "pendingFileBytes": 0,
+        "peakPendingFileBytes": 10792,
+        "auxiliaryTextureBytes": 0,
+        "rawPayloadBytes": 21901,
+        "transferPayloadBytes": 21901,
+        "transferPayloadEstimated": true,
+        "firstPayload": {
+          "bytes": 5568,
+          "files": [
+            "fixture/envelope.glb"
+          ],
+          "lod": "l1",
+          "tier": 2
+        },
+        "cache": [],
+        "merged": []
+      },
+      {
+        "disposed": true,
+        "tier": 3,
+        "residentBytes": 0,
+        "heroBytes": 0,
+        "peakResidentBytes": 5932,
+        "geometryBytes": 0,
+        "pendingBytes": 0,
+        "pendingFileBytes": 0,
+        "peakPendingFileBytes": 10792,
+        "auxiliaryTextureBytes": 0,
+        "rawPayloadBytes": 21901,
+        "transferPayloadBytes": 21901,
+        "transferPayloadEstimated": true,
+        "firstPayload": {
+          "bytes": 5568,
+          "files": [
+            "fixture/envelope.glb"
+          ],
+          "lod": "l1",
+          "tier": 3
+        },
+        "cache": [],
+        "merged": []
+      }
+    ],
+    "programsCompiled": true
+  },
+  "game": {
+    "entered": true,
+    "tier": 1,
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+  },
+  "tabs": [
+    "Đời sống phố",
+    "Câu cá & diều",
+    "Bàn cờ"
+  ],
+  "protectedUnchanged": true
+}
