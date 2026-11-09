@@ -17,14 +17,23 @@ function clone(value){
 }
 function frozen(x){if(x&&typeof x==='object'&&!Object.isFrozen(x)){Object.values(x).forEach(frozen);Object.freeze(x);}return x;}
 function privateState(state){
- let p=PRIVATE.get(state);if(!p){p={proposals:new Map(),buckets:new Map(),accepted:new Set(),rejected:new Map(),invalidGroups:new Set(),legacy:[]};PRIVATE.set(state,p);state.privateOccupancy??=new Map();}return p;
+ let p=PRIVATE.get(state);if(!p){p={proposals:new Map(),buckets:new Map(),groups:new Map(),accepted:new Set(),rejected:new Map(),invalidGroups:new Set(),prefix:new Map()};PRIVATE.set(state,p);state.privateOccupancy??=new Map();}return p;
+}
+// Arrays retain the public ABI. Only changed rows are spliced at a binary-searched
+// position; reservations never rebuild/sort the world collections or diagnostics.
+function position(rows,id,start=0,key=r=>r.id){
+ let hi=rows.length;while(start<hi){const mid=(start+hi)>>>1;if(compare(key(rows[mid]),id)<0)start=mid+1;else hi=mid;}return start;
+}
+function rejection(state,p,id,value){
+ const old=p.rejected.get(id);if(old){
+  state.rejections.splice(position(state.rejections,id),1);
+  if(!--state.rejectionCounts[old.reason])delete state.rejectionCounts[old.reason];
+ }
+ if(value){p.rejected.set(id,value);state.rejections.splice(position(state.rejections,id),0,value);state.rejectionCounts[value.reason]=(state.rejectionCounts[value.reason]||0)+1;}
+ else p.rejected.delete(id);
 }
 function note(state,id,reason,detail=null){
- const p=privateState(state);p.rejected.set(id,{id,reason,...(detail?{detail}:{} )});publishReasons(state,p);return false;
-}
-function publishReasons(state,p){
- state.rejections=[...p.rejected.values()].sort((a,b)=>compare(a.id,b.id)||compare(a.reason,b.reason));state.rejectionCounts={};
- for(const row of state.rejections)state.rejectionCounts[row.reason]=(state.rejectionCounts[row.reason]||0)+1;
+ const p=privateState(state);rejection(state,p,id,{id,reason,...(detail?{detail}:{} )});return false;
 }
 function category(c){
  if(c.bucket)return Object.hasOwn(PRIORITY,c.bucket)?c.bucket:null;
@@ -89,35 +98,52 @@ function conflicts(A,B){
  if(A.bucket==='decals'||B.bucket==='decals')return false;
  return A.volumes.some(a=>B.volumes.some(b=>overlaps(a,b)));
 }
-function collectionRows(state,p){
- for(const key of COLLECTIONS)if(key!=='groups'&&key!=='signs'){
-  const ownIds=new Set([...p.proposals.keys()]);state[key]=(state[key]||[]).filter(row=>!ownIds.has(row.id));
+function accepted(state,p,v,on){
+ const id=v.row.id;if(p.accepted.has(id)===on)return;
+ const rows=state[v.target]??(state[v.target]=[]);
+ if(!p.prefix.has(v.target))p.prefix.set(v.target,rows.length);
+ const i=position(rows,id,p.prefix.get(v.target));
+ if(on){p.accepted.add(id);rows.splice(i,0,v.row);}else{p.accepted.delete(id);rows.splice(i,1);}
+ if(v.row.sign){
+  const i=position(state.signs,id,0,s=>s.id); // descriptors share their placement ID
+  if(on)state.signs.splice(i,0,v.row.sign);else state.signs.splice(i,1);
  }
- const rows=[...p.proposals.values()].filter(v=>p.accepted.has(v.row.id)).sort((a,b)=>compare(a.row.id,b.row.id));
- for(const v of rows)state[v.target].push(v.row);
- state.signs=rows.filter(v=>v.row.sign).map(v=>v.row.sign);
- state.groups=[...new Map(rows.filter(v=>v.row.groupId).map(v=>[v.group,{id:v.group,members:rows.filter(r=>r.group===v.group).map(r=>r.row.id).sort(compare)}])).values()];
- state.occupancy=rows.filter(v=>v.bucket!=='decals').map(v=>frozen({id:v.row.id,groupId:v.row.groupId,cell:v.row.cell,bounds:v.volumes.map(q=>[...q.lo,...q.hi])}));
- publishReasons(state,p);
+ if(v.bucket!=='decals'){
+  const i=position(state.occupancy,id);
+  if(on)state.occupancy.splice(i,0,frozen({id,groupId:v.row.groupId,cell:v.row.cell,bounds:v.volumes.map(q=>[...q.lo,...q.hi])}));
+  else state.occupancy.splice(i,1);
+ }
 }
-// Resolve only the connected spatial component touched by a new reservation. Retaining
-// geometry-valid proposals makes later high-priority arrivals independent of visit order.
+function publishGroups(state,p,groups){
+ for(const group of groups){
+  const members=[...p.groups.get(group)].filter(id=>p.accepted.has(id)).sort(compare);
+  const old=p.groupRows?.get(group);
+  if(old)state.groups.splice(position(state.groups,old.members[0],0,g=>g.members[0]),1);
+  p.groupRows??=new Map();p.groupRows.delete(group);
+  if(members.some(id=>p.proposals.get(id).row.groupId)){
+   const row={id:group,members};state.groups.splice(position(state.groups,members[0],0,g=>g.members[0]),0,row);p.groupRows.set(group,row);
+  }
+ }
+}
+// Resolve only the connected spatial component touched by a new reservation.
+// The 8m cell index and group index include losing proposals, preserving order
+// independence when a later higher-priority group displaces an earlier one.
 function resolve(state,p,inserted){
  const component=new Set(),queue=[inserted];
  while(queue.length){
   const v=queue.pop();if(component.has(v.row.id))continue;component.add(v.row.id);
-  for(const row of p.proposals.values())if(row.group===v.group&&!component.has(row.row.id))queue.push(row);
+  for(const id of p.groups.get(v.group))if(!component.has(id))queue.push(p.proposals.get(id));
   for(const key of keys(v.box))for(const id of p.buckets.get(key)||[]){const other=p.proposals.get(id);if(other&&!component.has(id)&&conflicts(v,other))queue.push(other);}
  }
- const groups=new Map();for(const id of component){const v=p.proposals.get(id);if(!groups.has(v.group))groups.set(v.group,[]);groups.get(v.group).push(v);p.accepted.delete(id);p.rejected.delete(id);}
+ const groups=new Map();for(const id of component){const v=p.proposals.get(id);if(!groups.has(v.group))groups.set(v.group,[]);groups.get(v.group).push(v);rejection(state,p,id,null);}
  const order=[...groups.entries()].sort(([a,A],[b,B])=>Math.min(...A.map(v=>PRIORITY[v.bucket]))-Math.min(...B.map(v=>PRIORITY[v.bucket]))||Math.min(...A.map(v=>v.row.priority??0))-Math.min(...B.map(v=>v.row.priority??0))||compare(a,b));
  const winners=[];
  for(const [group,rows] of order){
   const blocker=p.invalidGroups.has(group)?'atomic-group':rows.some(v=>winners.some(w=>conflicts(v,w)))?'private-occupancy':null;
-  for(const row of rows)if(blocker)p.rejected.set(row.row.id,{id:row.row.id,reason:blocker});else p.accepted.add(row.row.id);
+  for(const row of rows){accepted(state,p,row,!blocker);if(blocker)rejection(state,p,row.row.id,{id:row.row.id,reason:blocker});}
   if(!blocker)winners.push(...rows);
  }
- collectionRows(state,p);
+ publishGroups(state,p,groups.keys());
 }
 function geometricReason(state,row,volumes,wall){
  const input=state.input,own=Number.isInteger(row.buildingIndex)?row.buildingIndex:input.bays.find(B=>B.id===row.bayId)?.buildingIndex;
@@ -177,11 +203,12 @@ export function reservePlacement(state,candidate){
   const canopy=volume(row.canopyBounds,pose,row.scale);
   volumes=[body,canopy].filter(Boolean);if(!volumes.length)return note(state,id,'missing-footprint');
   const reason=geometricReason(state,row,volumes,wall);if(reason){
-   if(row.groupId){p.invalidGroups.add(row.groupId);for(const old of p.proposals.values())if(old.group===row.groupId){p.accepted.delete(old.row.id);p.rejected.set(old.row.id,{id:old.row.id,reason:'atomic-group'});}collectionRows(state,p);}
+   if(row.groupId){p.invalidGroups.add(row.groupId);for(const id of p.groups.get(row.groupId)||[]){accepted(state,p,p.proposals.get(id),false);rejection(state,p,id,{id,reason:'atomic-group'});}if(p.groups.has(row.groupId))publishGroups(state,p,[row.groupId]);}
    return note(state,id,reason);
   }
   if(row.sign){
-   const canonical=state.signDescriptors.find(s=>s.id===row.sign.id);
+   if(p.descriptors!==state.signDescriptors){p.descriptors=state.signDescriptors;p.signById=new Map(state.signDescriptors.map(s=>[s.id,s]));}
+   const canonical=p.signById.get(row.sign.id);
    if(!canonical||JSON.stringify(canonical)!==JSON.stringify(row.sign))return note(state,id,'incompatible-sign');
    row.sign=canonical;
   }
@@ -192,7 +219,7 @@ export function reservePlacement(state,candidate){
   if(!Number.isInteger(row.count)||row.count<1)return note(state,id,'invalid-count');
   const box=[Math.min(...volumes.map(V=>V.box[0])),Math.min(...volumes.map(V=>V.box[1])),Math.max(...volumes.map(V=>V.box[2])),Math.max(...volumes.map(V=>V.box[3]))];
   const item={row:frozen(row),bucket,target:target(row,bucket),group:row.groupId??id,volumes,box};
-  p.proposals.set(id,item);for(const k of keys(box)){if(!p.buckets.has(k))p.buckets.set(k,new Set());p.buckets.get(k).add(id);}
+  p.proposals.set(id,item);if(!p.groups.has(item.group))p.groups.set(item.group,new Set());p.groups.get(item.group).add(id);for(const k of keys(box)){if(!p.buckets.has(k))p.buckets.set(k,new Set());p.buckets.get(k).add(id);}
   state.privateOccupancy.set(id,frozen({id,groupId:item.group,cell:row.cell,bounds:volumes.map(V=>[...V.lo,...V.hi]),fullT3:true}));
   resolve(state,p,item);return p.accepted.has(id);
  }catch(e){return note(state,id,'invalid-geometry',e.message);}

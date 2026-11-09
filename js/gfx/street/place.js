@@ -40,7 +40,13 @@ export function placeStreet(input,options={}){
 export async function placeStreetAsync(input,options={}){
  const pause=options.yieldTask??(()=>new Promise(resolve=>setTimeout(resolve,0)));
  const steps=streetPlanSteps(input,options);let step;
- do{await pause();step=steps.next();}while(!step.done);return step.value;
+ const now=options.now??(()=>performance.now()),limit=options.maxSliceMs??300;
+ if(!(limit>0))throw Error('Positive street planning slice limit required');
+ do{
+  await pause();const start=now();step=steps.next();const ms=now()-start;
+  options.onSlice?.({ms,done:step.done});
+  if(ms>limit){steps.return();throw Error('Street planning slice '+ms.toFixed(2)+'ms exceeds '+limit+'ms');}
+ }while(!step.done);return step.value;
 }
 function* streetPlanSteps(input,{profile='T3',staticPlan=null,cells=null,stateOnly=false,legacyOnly=false,legacyState=null,onPass=null}={}){
  if(!STREET_RULES.caps.instances[profile])throw new Error('Unknown profile '+profile);
