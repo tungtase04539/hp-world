@@ -2342,6 +2342,8 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-11-09 XB5b8FFU:** Reservation cập nhật theo ô8m và group, không publish/sort toàn collections mỗi lần. Seq0305da99 và pass1/2 giữ nguyên. Sign composition giữ atlas4page, ghép14page vào1draw qua14sampler; budget CLI toàn19.504cell×5profile đủ780row,0excess,exit0, T1max9/11calls. Coverage journal hoãn placement trước push/obst, replay theo category khi readiness lỗi; props đưa GS colliders về obst thật. Planner fullworld chạy hết nhưng pass4≈244,5s, hardgate300ms vẫn FAIL; lỗi planning không tự retry mỗi frame, restore/facts đổi mới thử lại; defaultOFF, chưa GO activation. Không đổi kits/limits/scanner/mapdata. Xem docs/XB5b8_REPORT.md phầnFFU và /work/evidence/xb5b8ffu/.
+
 - **2026-11-09 XB5b6F:** Mỗi khi `js/gfx/street/meshes.js` hoặc `cull.js` đổi, phải đo lại và tái sinh pins/sourceHashes XB5b9; kiểm submitted reservations trước khi đổi pin, không nới trần. Đo mới 14,175 camera/profile giữ toàn bộ wire/pole hashes và không thêm overflow; inventory gate đã xanh, XB5b9 còn 7/8 vì thiếu runner CPU32 đã ghim, XB5b6 vẫn 20/20. Xem `docs/XB5b6FU_REPORT.md`.
 - **2026-11-09 XB2aR1:** Chỉ sửa hướng mặt rìa/đầu hồi mái `tower_corner`: tích có hướng dùng cạnh world nên dấu hiệu chỉnh là `-sign(area(rec.footprint))`. Giữ footprint clockwise đã đúng; đóng lỗ sky của fixture counterclockwise mà không thêm tam giác/chunk. Test raster 0,025 m kiểm hip/cross_gable, T3/T2/T2M/T1, cả hai winding và street frame xoay. Đổi nguồn assembly phải sinh lại residency bằng `material_budget.mjs`, sau đó AO bằng `bake_kit_ao.mjs`; không thêm chuỗi kitGeometry vào plan. Xem `docs/XB2aR1_REPORT.md`.
 

@@ -43,26 +43,8 @@ const viewFor=id=>{const [x,z]=id.split(':').map(Number);return {x:(x+.5)*CELL,z
 const zero=()=>({calls:0,triangles:0,submittedTriangles:0,shadowCalls:0,shadowTriangles:0,shadowSubmittedTriangles:0,visible:0});
 const bikeTopology=new Map(),bikeSources=new Map(),bikeMeasurements={};
 let bikeAPI;
-function signPages(plan){
- const profile=plan.profile,A=STREET_SIGN_SYSTEM.lettering.atlas,[long,short]=A.band_px[profile];
- const size=['T0','T1'].includes(profile)?512:A.page_px,unit=profile==='T0'?short:short/2,grid=size/unit,pages=[],entries=new Map();
- for(const sign of [...plan.signs].sort((a,b)=>a.id<b.id?-1:1))for(const kind of profile==='T0'?['card']:['near','card']){
-  const scale=kind==='card'&&profile!=='T0'?.5:1;
-  const dims=sign.frame==='blade'?[short,long]:sign.frame==='standee'?[long/2,long]:sign.frame==='cube'?[long/2,long/2]:[long,short];
-  const [w,h]=dims.map(n=>n*scale/unit);let page=-1;
-  for(let i=0;page<0;i++){
-   pages[i]??=new Uint8Array(grid*grid);
-   for(let y=0;y<=grid-h&&page<0;y++)for(let x=0;x<=grid-w;x++){
-    let free=true;for(let yy=y;free&&yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)if(pages[i][yy*grid+xx]){free=false;break;}
-    if(!free)continue;
-    for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)pages[i][yy*grid+xx]=1;
-    page=i;break;
-   }
-  }
-  entries.set(sign.id+'|'+kind,page);
- }
- return {entries,pages:pages.length,textureBytes:pages.length*size*size*4};
-}
+const {streetSignChunks,streetSignBatch}=await import('../../js/gfx/street/render.js');
+function signPages(plan){return streetSignChunks(plan.signs,plan.profile);}
 /** Exact submitted topology: cull's kit model plus the executing parked
  * geometry functions, fixed sign quads/atlas slots and ground-decal quads.
  * No fonts, pixels or mocked GPU readiness are needed to count triangles. */
@@ -94,7 +76,7 @@ async function costDressingPart(plan,view){
   const lod=dressingLod({bounds},camera,profile);if(lod<0)continue;
   const kind=lod===0&&!['T0','T1'].includes(profile)?'near':'card';
   cost.visible[sign.id]=kind;
-  add('sign|'+atlas.entries.get(sign.id+'|'+kind),sign.cell,3,2);
+  add('sign|'+streetSignBatch(atlas.entries.get(sign.id+'|'+kind)),sign.cell,3,2);
  }
  if(plan.bikes.length){
   bikeAPI??=await import('../../js/gfx/street/parked_render.js?streetBudgetTopology');

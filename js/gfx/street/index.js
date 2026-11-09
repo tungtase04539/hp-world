@@ -136,6 +136,24 @@ export function retainedStreetVisuals(plan,options,factory){
  replacePlan(plan);return api;
 }
 
+/** Placement journal: defer candidate callbacks until coverage is known, then
+ * execute only uncovered slots. A failed owner replays suppressed callbacks once.
+ * Callbacks own placement/occupancy, and a flush observer uploads their new rows. */
+export function legacyPlacementJournal(covers){
+ const entries=[];let pending=true,failed=false,observer=null,flushing=false;
+ function flush(){
+  if(pending||flushing)return;flushing=true;let changed=false;
+  try{for(const row of entries)if(!row.done&&(failed||!covers(row.category,row.side,row.slot))){row.done=true;row.place();changed=true;}}
+  finally{flushing=false;}
+  if(changed)observer?.();
+ }
+ return {defer(category,side,slot,place){
+  if(failed||!pending&&!covers(category,side,slot))return false;
+  entries.push({category,side,slot,place,done:false});return true;
+ },settle(ok){pending=false;failed=!ok;flush();},onFlush(fn){observer=fn;},
+ stats(){return {pending,queued:entries.filter(r=>!r.done).length,replayed:entries.filter(r=>r.done).length};}};
+}
+
 /** Synchronous owner; GPU work starts only when a real renderer is available.
  * Failed/pending generations keep the established pole/wire renderer and all
  * uncovered legacy placements. No shared material/library is disposed here. */
@@ -159,6 +177,7 @@ export function buildStreetDressing(input,ctx){
  let resolveFirst,rejectFirst;
  const firstReady=new Promise((yes,no)=>{resolveFirst=yes;rejectFirst=no;});firstReady.catch(()=>{});
  let ready=firstReady;
+ const placements=legacyPlacementJournal((cat,S,k)=>coverageMap.has(key(cat,S,k)));
  const key=(cat,S,k)=>cat+'|'+sideId(S)+'|'+k;
  function slotAt(p,cat){
   let best=null,score=Infinity;
@@ -208,6 +227,7 @@ export function buildStreetDressing(input,ctx){
    for(const owner of plan.ownership)if(signs.has(owner.signId??owner.id))for(const id of owner.legacyIds??[])coverageIds.add(id);
   }
   reconcile();
+  if(on)placements.settle(true);
  }
  const atlasPredicate=id=>readyFlag&&coverageIds.has(id);
  function syncAtlas(){
@@ -261,7 +281,7 @@ export function buildStreetDressing(input,ctx){
  }
  function failed(error,token){
   if(disposed||token!==epoch)return;
-  failure={message:error.message,phase:'activation'};removeCurrent();rejectFirst(error);force=true;
+  failure={message:error.message,phase:'activation'};removeCurrent();placements.settle(false);rejectFirst(error);force=true;
  }
  function publish(){if(qaAllowed()&&globalThis.window?.__hp){window.__hp.gfx||={};window.__hp.gfx.street=api;}}
  function updateFallback(camera,view){
@@ -280,7 +300,7 @@ export function buildStreetDressing(input,ctx){
  function update(camera){
   if(disposed)return;const start=performance.now();cameraNow=camera;publish();syncAtlas();
   const f=facts(),nextKey=factKey(f);
-  if(needsInitialPlan&&!planning){clockKey=nextKey;refresh(f);}
+  if(needsInitialPlan&&!planning&&!failure){clockKey=nextKey;refresh(f);}
   else if(clockKey===null){clockKey=nextKey;if(nextKey!==factKey(base))refresh(f);}
   else if(nextKey!==clockKey){clockKey=nextKey;refresh(f);}
   const renderer=ctx.renderer??globalThis.window?.__hp?.renderer;
@@ -306,7 +326,7 @@ export function buildStreetDressing(input,ctx){
      if(!mesh.parent)ctx.scene.add(mesh);
      const wire=mesh.name.includes('wire');if(wire?!STREET_WIRES||hiddenWires:hiddenKit)mesh.visible=false;
     }
-   }catch(error){failure={message:error.message,phase:'update'};removeCurrent();}
+   }catch(error){failure={message:error.message,phase:'update'};removeCurrent();placements.settle(false);}
   }
   updateFallback(camera,view);
   if(qaAllowed()&&updates.length<1000)updates.push(performance.now()-start);
@@ -322,7 +342,7 @@ export function buildStreetDressing(input,ctx){
    }}).then(next=>{
     if(disposed||token!==planEpoch)return;
     planning=false;needsInitialPlan=false;staticPlan??=next;acceptPlan(next);force=true;if(cameraNow)update(cameraNow);
-   }).catch(error=>{if(disposed||token!==planEpoch)return;planning=false;failure={phase:'planning',message:error.message};rejectFirst(error);});
+   }).catch(error=>{if(disposed||token!==planEpoch)return;planning=false;failure={phase:'planning',message:error.message};placements.settle(false);rejectFirst(error);});
    return;
   }
   acceptPlan(placeStreet({...adapted,preparedStreetInput},{profile,staticPlan}));
@@ -350,7 +370,7 @@ export function buildStreetDressing(input,ctx){
    if(b.mesh.castShadow){legacy.shadowTriangles+=b.activeTriangles;legacy.shadowSubmittedTriangles+=kit.costs.variants[b.lod][b.key]*b.mesh.count;}}
   for(const b of wires)if(b.mesh.visible){legacy.calls++;legacy.triangles+=b.triangles;legacy.submittedTriangles+=b.triangles;materials.wires.calls++;materials.wires.triangles+=b.triangles;materials.wires.submittedTriangles+=b.triangles;}
   return {materials,...(frame??legacy),profile,tier:TIER,gpu:GPU_NAME,ready:readyFlag,contextLost:lost,failure,passIds:STREET_PASS_IDS,passCounts:plan.passCounts,
-   legacyCoverage:{slots:coverageMap.size,signIds:coverageIds.size,retiredColliders:legacyColliders.filter(c=>c.retired).length},planning,needsInitialPlan,replans,builds};
+   legacyPlacement:placements.stats(),legacyCoverage:{slots:coverageMap.size,signIds:coverageIds.size,retiredColliders:legacyColliders.filter(c=>c.retired).length},planning,needsInitialPlan,replans,builds};
  }
  function stats(){const sorted=[...updates].sort((a,b)=>a-b);return {...plan.stats,profile,passIds:STREET_PASS_IDS,passCounts:plan.passCounts,frame:frameStats(),updateMedianMs:sorted.length?sorted[Math.floor(sorted.length/2)]:null,updateSamples:sorted.length};}
  function setVisible(kind,on){if(!qaAllowed())return;if(kind==='wires')hiddenWires=!on;else if(kind==='kit')hiddenKit=!on;else return;force=true;if(cameraNow)update(cameraNow);}
@@ -367,10 +387,10 @@ export function buildStreetDressing(input,ctx){
   for(let i=start;i<colliders.length;i++){const collider=colliders[i],k=collider.x+':'+collider.z,keys=at.get(k);if(keys?.length&&!people.has(k))legacyColliders.push({collider,keys:[...new Set(keys)],x:collider.x,z:collider.z});}
   reconcile();
  }
- function contextLost(event){event?.preventDefault?.();if(disposed)return;lost=true;epoch++;removeCurrent();failure={phase:'context',message:'Street context lost'};force=true;}
+ function contextLost(event){event?.preventDefault?.();if(disposed)return;lost=true;epoch++;removeCurrent();failure={phase:'context',message:'Street context lost'};placements.settle(false);force=true;}
  function restore(){if(disposed)return Promise.reject(Error('Street dressing disposed'));lost=false;failure=null;force=true;if(cameraNow)update(cameraNow);return ready;}
  function dispose(){
-  if(disposed)return;disposed=true;epoch++;planEpoch++;removeCurrent();atlas?.setStreetCoverage?.(null);atlas=null;
+  if(disposed)return;disposed=true;epoch++;planEpoch++;removeCurrent();placements.settle(false);atlas?.setStreetCoverage?.(null);atlas=null;
   rejectFirst(Error('Street dressing disposed before readiness'));
   for(const mesh of fallback){mesh.removeFromParent();mesh.geometry.dispose();mesh.dispose?.();}
   meshes.length=0;legacyBatches.length=0;legacyColliders.length=0;
@@ -382,6 +402,6 @@ export function buildStreetDressing(input,ctx){
  listenedTarget?.addEventListener('webglcontextlost',contextLost);listenedTarget?.addEventListener('webglcontextrestored',onRestored);
  const api={get plan(){return plan;},get visualOwner(){return current;},meshes,get ready(){return ready;},update,stats,frameStats,setVisible,dispose,restore,contextLost,
   covers:(cat,S,k)=>readyFlag&&coverageMap.has(key(cat,S,k)),coverage:()=>[...coverageMap].map(([slot,ids])=>({slot,ids:[...ids].sort(),ready:true})),
-  bindLegacyBatch,bindLegacyColliders,takeLegacyChange(){const value=legacyChanged;legacyChanged=false;return value;}};
+  deferLegacy:placements.defer,onLegacyFlush:placements.onFlush,bindLegacyBatch,bindLegacyColliders,takeLegacyChange(){const value=legacyChanged;legacyChanged=false;return value;}};
  return api;
 }

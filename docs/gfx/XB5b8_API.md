@@ -3,7 +3,7 @@
 Candidate status is NO-GO; see `docs/XB5b8_REPORT.md`. The default street flag
 remains unchanged. Full producer readiness needs the missing upstream XD3 decal
 catalogue/art. The Node topology gate now measures every active cell, but
-real call-budget excess still makes the CLI exit 1.
+the topology CLI now exits 0 after page batching. Full-world planner slices still fail the 300 ms gate (XB5b8FFU).
 
 `PASSES` contains the actual eight imported pass objects in numeric order:
 poles (1), wires (2), facade (3), kerb (4), seating (5), parked (6), clutter (7),
@@ -22,7 +22,7 @@ queries from the exact pass-1/2 callback stream. Options are `profile`,
 `legacyState` (cached pass-1/2 state), and `onPass` timing observer.
 `placeStreetAsync` uses the same generator/finalizer and accepts `yieldTask`;
 large runtime inputs defer passes 3–8 until update and yield between passes
-and every 16 facade bays. This does not yet bound every real-world slice. A cell window must include relevant neighbouring
+and every 16 facade bays. It reports `onSlice` and rejects a step exceeding `maxSliceMs` (default 300). This is an after-step assertion, not preemption: full-world producer/finalizer work still needs slicing or an exact worker adapter. A failed deferred plan replays legacy and is not retried every frame; explicit restore or changed facts may retry. A cell window must include relevant neighbouring
 ownership; the current proof compares only two real cell windows with canonical
 planning, not every world boundary. `staticPlan` uses weak ownership of full-T3
 facade proposals, including those omitted by weak profiles. Mobile faces and
@@ -51,9 +51,7 @@ resource or GPU certificate is claimed by Node lifecycle tests.
 Coverage maps successful replacement groups to category/3m-slot keys. It binds
 legacy cull masks and collider records, restores only its own detached circles,
 and leaves supports independently rejected by final legacy emission detached.
-Failure/disposal/context loss clear coverage. This currently occurs **after
-legacy placement**; strict suppression at the placement source remains
-incomplete. People, market NPCs, cars, moving actors, hydrants, cabinets, lamps
+Failure/disposal/context loss clear coverage. `deferLegacy(category, side, slot, callback)` journals placement before array/occupancy/collider writes, waits for readiness, and replays uncovered or failed slots once. `onLegacyFlush` lets props emit appended rows through its existing factories. Cafés, carts, A-frames, market and terraces query this path; people remain independent. GS collider circles are merged into the real props obstacle grid after construction. People, market NPCs, cars, moving actors, hydrants, cabinets, lamps
 and pools are outside the replacement map. Production sign ownership is used
 only where upstream anchors supply explicit matching legacy IDs; an empty join
 keeps the legacy sign.
@@ -96,3 +94,5 @@ The optional `source` measurement seam and CLI `--fixture file.json` are for
 small deterministic fixtures. Their output is labelled `fixture`, never a
 real-world certificate. Fixtures exercise unchanged limits: actual 240 clutter
 instances against limit 120 fail; limits are never multiplied.
+
+XB5b8FFU lettering composition keeps each child atlas bounded to four pages, then submits up to 14 resident page textures in one draw. The same packing/batch functions drive Node topology costs. The fixed shader uses 14 fragment sampler units with no shadow/environment map on lettering. Aggregate resident resource admission still applies across children and both visual owners; no plan bytes, caps or budgets change.
