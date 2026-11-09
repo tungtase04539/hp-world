@@ -9,7 +9,7 @@ import {itemLod,wireCellVisible,validateDressingCaps,bindDressingCosts,dressingA
 import {updateWireMaterial} from './wire_material.js';
 // The existing XB3 boundary is lazy, and is crossed only for an injected
 // renderer. Pure plan/cost imports must not initialize a material library.
-const materialAPI=()=>Promise.all([import(new URL('../materials/shared.js',import.meta.url)),import(new URL('../materials/tokens.js',import.meta.url))]);
+const materialAPI=()=>Promise.all([import(new URL('../materials/shared.js',import.meta.url).href),import(new URL('../materials/tokens.js',import.meta.url).href)]);
 import {registerWarm} from '../warmup.js';
 import {budgetFor} from '../budget.js';
 
