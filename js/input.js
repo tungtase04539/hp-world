@@ -10,7 +10,57 @@ export const input = {
   interact: false,           // edge-triggered, tiêu thụ bằng consumeInteract()
   escape: false,             // edge-triggered (Esc), tiêu thụ bằng consumeEscape()
   isTouch: false,
+  claimContextActions,
 };
+
+// Only contextual actions are leased. The G5 document-capture handler remains
+// the keyboard translator; a window-bubble key must never dispatch it again.
+let contextOwner = null;
+const contextEditable = el => !!el && (['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName) || el.isContentEditable ||
+  el.closest?.('[contenteditable="true"], [contenteditable=""], [contenteditable="plaintext-only"]'));
+function contextBlocked(owner) {
+  const doc = globalThis.document;
+  const modal = !!doc?.querySelector?.('dialog[open]') || [...(doc?.querySelectorAll?.('[aria-modal="true"]') || [])].some(el =>
+    !el.hidden && !el.classList?.contains('hidden') && (typeof el.getClientRects !== 'function' || el.getClientRects().length > 0));
+  return !owner.focused || contextEditable(globalThis.document?.activeElement) ||
+    modal || !!doc?.getElementById?.('chatBox')?.classList?.contains('open') || !!owner.isBlocked?.();
+}
+
+export function claimContextActions(actions, options = {}) {
+  if (!actions || Object.keys(actions).length !== 2 || ['C1', 'C2'].some(k => typeof actions[k] !== 'function')) throw Error('input_context_actions_required');
+  if (contextOwner) throw Error('input_context_busy');
+  if (options.signal?.aborted) throw Error('input_context_aborted');
+  const owner = { actions: { C1: actions.C1, C2: actions.C2 }, focused: globalThis.document?.hasFocus?.() !== false, isBlocked: options.isInputBlocked };
+  const win = globalThis.window;
+  let released = false;
+  const blur = () => { owner.focused = false; releaseKeys({ actionsOnly: true }); };
+  const focus = () => { owner.focused = true; };
+  const release = () => {
+    if (released) return; released = true;
+    win?.removeEventListener?.('blur', blur);
+    win?.removeEventListener?.('focus', focus);
+    win?.removeEventListener?.('pagehide', release);
+    options.signal?.removeEventListener('abort', release);
+    if (contextOwner !== owner) return;
+    contextOwner = null;
+    releaseKeys({ actionsOnly: true });
+  };
+  contextOwner = owner;
+  releaseKeys({ actionsOnly: true });
+  win?.addEventListener?.('blur', blur);
+  win?.addEventListener?.('focus', focus);
+  win?.addEventListener?.('pagehide', release);
+  options.signal?.addEventListener('abort', release, { once: true });
+  return release;
+}
+
+function contextAction(name) {
+  const owner = contextOwner;
+  if (!owner) return false;
+  // A blocked claim still consumes the touch edge. Never replay it on release.
+  if (!contextBlocked(owner)) owner.actions[name]();
+  return true;
+}
 
 const keys = {};
 const DEFAULT_BINDINGS = Object.freeze({forward:'KeyW',back:'KeyS',left:'KeyA',right:'KeyD',jump:'Space',interact:'KeyE'});
@@ -63,8 +113,11 @@ export function setJoystick(x, y) { joyX = clamp1(x); joyY = clamp1(y); recomput
 export function setThrottle(v) { throttle = clamp1(v); recompute(); }
 export function setAutoRun(on) { autoRun = !!on; recompute(); }
 export function isAutoRun() { return autoRun; }
-export function pressJump() { input.jump = true; _jumpAt = performance.now(); }
-export function pressInteract(vehicle = false) { input.interact = true; vehicleInteract = vehicle === true; }
+export function pressJump() { if (contextAction('C2')) return; input.jump = true; _jumpAt = performance.now(); }
+export function pressInteract(vehicle = false) {
+  if (vehicle !== true && contextAction('C1')) return;
+  input.interact = true; vehicleInteract = vehicle === true;
+}
 
 // Hiện điều khiển cảm ứng (body.touch đẩy khung chat ra khỏi vùng joystick trên tablet — css/style.css).
 export function showTouchUI() {
@@ -109,21 +162,26 @@ const typing = (e) => { const t = e.target; return !!document.querySelector('#de
 let _chatKeyCb = null;
 export function onChatKey(fn) { _chatKeyCb = fn; }
 // Thả mọi phím đang giữ (mở ô chat khi đang giữ W → nhân vật không được tự chạy tiếp; D1-14: cả tự chạy/ga).
-export function releaseKeys() {
+export function releaseKeys(options = {}) {
+  const actionsOnly = options?.actionsOnly === true;
+  input.jump = false; input.interact = false; vehicleInteract = false; _jumpAt = -1e9;
+  if (actionsOnly) return;
   for (const k in keys) keys[k] = false;
   joyX = 0; joyY = 0; throttle = 0; autoRun = false;
   recompute();
-  input.jump = false; input.interact = false; vehicleInteract = false;
 }
 
 // Run after the input state used by releaseKeys has been initialized.
 loadSavedBindings();
 
 export function initInput() {
-  window.addEventListener('keydown',hideTouchUIOnPCInput,{capture:true});
-  window.addEventListener('pointermove',hideTouchUIOnPCInput,{capture:true,passive:true});
-  window.addEventListener('keydown', (e) => {
-    if (e.repeat || typing(e)) return;
+  const win = window, cleanups = [];
+  const listen = (type, fn, options) => { win.addEventListener(type, fn, options); cleanups.push(() => win.removeEventListener(type, fn, options)); };
+  listen('keydown',hideTouchUIOnPCInput,{capture:true});
+  listen('pointermove',hideTouchUIOnPCInput,{capture:true,passive:true});
+  listen('keydown', (e) => {
+    if (contextOwner && e.code === 'Escape' && !e.repeat && !typing(e)) input.escape = true; // Esc luôn đóng bảng/cine, kể cả khi lease đang chặn
+    if (e.repeat || typing(e) || contextOwner && (contextEditable(e.target) || contextBlocked(contextOwner))) return;
     hideTouchUIOnPCInput(e);
     if (_chatKeyCb && (e.code === 'KeyT' || e.code === 'Slash') && !e.ctrlKey && !e.altKey && !e.metaKey) {
       let used = false;
@@ -131,20 +189,24 @@ export function initInput() {
       if (used) { e.preventDefault(); return; }
     }
     keys[e.code] = true;
-    if (e.code === bindings.jump) { pressJump(); e.preventDefault(); }
-    if (e.code === bindings.interact || e.code === 'Enter') input.interact = true;
+    if (e.code === bindings.jump) { if (!contextOwner) pressJump(); e.preventDefault(); }
+    if (e.code === bindings.interact || e.code === 'Enter') {
+      if (!contextOwner) input.interact = true;
+      else e.preventDefault();
+    }
     if (e.code === 'Escape') input.escape = true;
     if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)) e.preventDefault();
     recompute();
   });
-  window.addEventListener('keyup', (e) => { keys[e.code] = false; recompute(); });
-  window.addEventListener('pointerdown', hideTouchUIOnPCInput, {capture:true, passive:true});
-  window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; recompute(); });
+  listen('keyup', (e) => { keys[e.code] = false; recompute(); });
+  listen('pointerdown', hideTouchUIOnPCInput, {capture:true, passive:true});
+  listen('blur', () => { for (const k in keys) keys[k] = false; recompute(); if (contextOwner) releaseKeys({ actionsOnly: true }); });
 
   // D1-14: joystick/nút cảm ứng do js/ui/touch.js dựng và điều khiển. Ở đây chỉ bật UI cảm ứng.
   // Hiện điều khiển cảm ứng khi CON TRỎ CHÍNH là ngón tay (điện thoại/tablet). Laptop có màn cảm ứng nhưng
   // dùng chuột: chỉ hiện khi có touchstart THẬT (joystick từng che góc màn laptop + prompt E thành ✦).
   const coarsePrimary = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches && !matchMedia('(pointer: fine)').matches);
   if (IS_MOBILE || coarsePrimary) showTouchUI();
-  else if (HAS_TOUCH) window.addEventListener('touchstart', showTouchUI, { passive: true });
+  else if (HAS_TOUCH) listen('touchstart', showTouchUI, { passive: true });
+  return () => { for (const off of cleanups.splice(0)) off(); };
 }

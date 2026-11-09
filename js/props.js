@@ -646,9 +646,10 @@ function withViewEvidence(base) {
     return r;
   };
 }
-function makeCircleGrid(cell = 8) {
-  const map = new Map(), key = (i, j) => (i + 8192) * 16384 + (j + 8192);
+function makeCircleGrid(cell = 8, source = null) {
+  const map = source ? new Map([...source].map(([key, rows]) => [key, rows.slice()])) : new Map(), key = (i, j) => (i + 8192) * 16384 + (j + 8192);
   return {
+    snapshot() { return makeCircleGrid(cell, map); },
     add(x, z, r) {
       for (let i = Math.floor((x - r) / cell); i <= Math.floor((x + r) / cell); i++)
         for (let j = Math.floor((z - r) / cell); j <= Math.floor((z + r) / cell); j++) {
@@ -721,6 +722,7 @@ function cullUpdate(camera, force = false) {
     for (let i = 0; i < n; i++) {
       const dx = px[i] - cx, dz = pz[i] - cz, d2 = dx * dx + dz * dz;
       if (d2 > r1 || d2 < r0) continue;
+      if (t.streetMask?.[i]) continue;
       // sau lưng camera (góc > ~100°) và đủ xa → bỏ (camera xoay nhanh → cập nhật ngay ở khung kế)
       if (!topDown && d2 > kb && dx * fx + dz * fz < -0.18 * Math.sqrt(d2)) continue;
       const X = px[i], Z = pz[i];
@@ -1126,7 +1128,16 @@ export function buildProps(ctx) {
   // chân cột/đèn/tủ/cờ/kính đèn theo mặt đang vẽ (dây điện bên dưới neo vào đỉnh cột → phải gán TRƯỚC 6.3)
   groundAll([poleI, poleLampI, trafoI, cobraI, ornI, glassI, cabI, flagI, kioskI]);
   const tPoles = performance.now();
-  const GS = STREET_ON ? buildStreetDressing({ SL, poleI, poleLampI, trafoI, spans, glassI }, ctx) : null;
+  const GS = STREET_ON ? buildStreetDressing({ SL: { ...SL, obst: SL.obst.snapshot() }, poleI, poleLampI, trafoI, spans, glassI }, ctx) : null;
+  const streetColliderStart = GS ? ctx.colliders?.length ?? 0 : 0;
+  if (GS) {
+    for (const c of GS.plan.colliders) obst.add(c.x, c.z, c.r);
+    SL.streetCoverage = GS;
+  }
+  const placeLegacy = (category, S, k, place) => {
+    if (GS && GS.deferLegacy(category, S, k, place)) return;
+    place();
+  };
 
   // ---------------------------------------------------------------------------------------------------------------
   // 6.3 DÂY ĐIỆN: mỗi nhịp 6-30 sợi võng ngẫu nhiên + dây vào nhà 2 bên + cuộn rối gần cột; 1 LineSegments
@@ -1250,8 +1261,11 @@ export function buildProps(ctx) {
       const [x, z] = cellPos(S, kk, lat, (u - 0.5) * 1.4);
       if (inBuilding(x, z) || obst.hit(x, z, 0.55) || !clearPt(x, z, 1.6)) continue;   // W2-A: bộ bàn ghế + khách ~1,1 m (+ lề)
       const rot = hash3(x, z, 53) * 6.28;
-      stoolI.push({ x, z, heading: rot });
-      S.occ[kk] |= OCC_SHOP;
+      placeLegacy('seating', S, kk, () => {
+        if (GS && obst.hit(x, z, 0.55)) return;
+        stoolI.push({ x, z, heading: rot });
+        S.occ[kk] |= OCC_SHOP;
+      });
       // khách ngồi 1-3 người quanh bàn
       const nSit = 1 + ((hash3(x, z, 54) * 2.6) | 0);
       const seats = [[0.52, 0.05], [-0.5, -0.06], [0.04, 0.55], [-0.05, -0.53]];
@@ -1262,14 +1276,14 @@ export function buildProps(ctx) {
         // quay mặt vào bàn
         sitI.push({ x: wx, z: wz, heading: headZ(x - wx, z - wz), yo: -0.03 });
       }
-      if ((j === 0 || hash3(x, z, 55) < (cafe ? 0.7 : 0.35)) && clearPt(x + S.ux * 0.4, z + S.uz * 0.4, 1.8)) paraI.push({ x: x + S.ux * 0.4, z: z + S.uz * 0.4, heading: rot, cafe });
+      if ((j === 0 || hash3(x, z, 55) < (cafe ? 0.7 : 0.35)) && clearPt(x + S.ux * 0.4, z + S.uz * 0.4, 1.8)) placeLegacy('umbrellas', S, kk, () => paraI.push({ x: x + S.ux * 0.4, z: z + S.uz * 0.4, heading: rot, cafe }));
     }
     // 1 xe đẩy cạnh cụm quán (40%)
     if (hash3(S.ax, S.az + k, 56) < 0.4) {
       const kk = Math.min(S.n - 1, k + 2);
       if (S.ok[kk] && !(S.occ[kk] & OCC_POLE)) {
         const [x, z] = cellPos(S, kk, parkingLine(S));
-        if (!inBuilding(x, z) && !obst.hit(x, z, 0.7) && clearPt(x, z, 1.2)) { cartI.push({ x, z, heading: Math.atan2(S.ux, S.uz) }); S.occ[kk] |= OCC_SHOP; obst.add(x, z, 0.8); ctx.addCollider(x, z, 0.6); }
+        if (!inBuilding(x, z) && !obst.hit(x, z, 0.7) && clearPt(x, z, 1.2)) placeLegacy('carts', S, kk, () => { if (GS && obst.hit(x, z, 0.7)) return; cartI.push({ x, z, heading: Math.atan2(S.ux, S.uz) }); S.occ[kk] |= OCC_SHOP; obst.add(x, z, 0.8); ctx.addCollider(x, z, 0.6); });
       }
     }
   }
@@ -1287,13 +1301,13 @@ export function buildProps(ctx) {
       if (!open && h1 < pFood) { placeFood(S, k, 2 + ((h2 * 4) | 0)); continue; }
       // xe đẩy hàng rong
       const pCart = (cl & 2) ? 0.03 : 0.004;
-      if (!open && h2 < pCart && !obst.hit(x, z, 0.7) && clearPt(x, z, 1.2)) { cartI.push({ x, z, heading: Math.atan2(S.ux, S.uz) + (h3 < 0.5 ? 0 : Math.PI) }); S.occ[k] |= OCC_SHOP; obst.add(x, z, 0.8); ctx.addCollider(x, z, 0.6); if (h3 < 0.7) standI.push({ x: x + S.ux * 0.9, z: z + S.uz * 0.9, heading: Math.atan2(-S.nx, -S.nz) }); continue; }
+      if (!open && h2 < pCart && !obst.hit(x, z, 0.7) && clearPt(x, z, 1.2)) { placeLegacy('carts', S, k, () => { if (GS && obst.hit(x, z, 0.7)) return; cartI.push({ x, z, heading: Math.atan2(S.ux, S.uz) + (h3 < 0.5 ? 0 : Math.PI) }); S.occ[k] |= OCC_SHOP; obst.add(x, z, 0.8); ctx.addCollider(x, z, 0.6); }); if (h3 < 0.7) standI.push({ x: x + S.ux * 0.9, z: z + S.uz * 0.9, heading: Math.atan2(-S.nx, -S.nz) }); continue; }
       // biển đứng chữ A trước cửa hàng
       const pA = (cl & 8) ? 0.06 : 0.012;
       if (!open && h3 < pA) {
         const lat = facadeLine(S) - 0.45;
         const [ax2, az2] = cellPos(S, k, lat, (h1 - 0.5) * 2);
-        if (!inBuilding(ax2, az2) && !obst.hit(ax2, az2, 0.4) && clearPt(ax2, az2, 0.4)) { aframeI.push({ x: ax2, z: az2, heading: Math.atan2(-S.nx, -S.nz) + (h2 - 0.5) * 0.5, cell: (hash3(ax2, az2, 64) * 8) | 0 }); S.occ[k] |= OCC_SHOP; }
+        if (!inBuilding(ax2, az2) && !obst.hit(ax2, az2, 0.4) && clearPt(ax2, az2, 0.4)) placeLegacy('standees', S, k, () => { if (GS && obst.hit(ax2, az2, 0.4)) return; aframeI.push({ x: ax2, z: az2, heading: Math.atan2(-S.nx, -S.nz) + (h2 - 0.5) * 0.5, cell: (hash3(ax2, az2, 64) * 8) | 0 }); S.occ[k] |= OCC_SHOP; });
         continue;
       }
     }
@@ -1341,6 +1355,8 @@ export function buildProps(ctx) {
   const LIFE = placeStreetLife(SL);
   { let w = 0; for (const p of paraI) if (!p.dead) paraI[w++] = p; paraI.length = w; }   // dù nhỏ nằm dưới tán hiên quán
   const tShops = performance.now();
+  if (GS) GS.bindLegacyColliders({ seating: stoolI, umbrellas: [...paraI, ...LIFE.overI.filter(p => [0, 1, 4].includes(p.v))],
+    carts: cartI, standees: aframeI, bins: binI, stalls: LIFE.groundI.filter(p => p.v === 0), people: [...sitI, ...standI] }, ctx.colliders || [], streetColliderStart);
 
   // ---------------------------------------------------------------------------------------------------------------
   // 6.5 XE MÁY ĐỖ: hàng 2-25 chiếc vuông góc/xiên 70-90° tại parkingLine, mật độ theo bằng chứng; ngân sách lấy mẫu đều
@@ -1958,6 +1974,7 @@ export function buildProps(ctx) {
     if (material.userData.depth) m.customDepthMaterial = material.userData.depth;
     scene.add(m); meshes.push(m); drawGroups++;
     cullRegister(m, rMin, rMax, keepBehind);
+    if (GS) GS.bindLegacyBatch(CULL[CULL.length - 1], list);
     return m;
   }
   const tag = (list, v) => { for (const it of list) it.v = v; return list; };
@@ -2079,7 +2096,8 @@ export function buildProps(ctx) {
   // W3-E: chợ (ô dù/bạt · sạp/mẹt/sọt/bạt đất/bao tải/ghế đẩu · giá áo/hoa/chậu cây/nội thất/bàn thờ/đồ chơi/hàng chồng),
   // cờ treo nhà, băng rôn, cổng chào — js/streetlife.js
   for (const m of buildStreetLifeMeshes({ G, inst, LITE }, LIFE)) if (m) m.userData.streetLife = true;
-  if (aframeI.length) {
+  function emitAFrames(rows) {
+    if (!rows.length) return;
     const aTex = aframeTexture();
     const aMat = new THREE.MeshLambertMaterial({ map: aTex, side: THREE.DoubleSide });
     aMat.onBeforeCompile = (sh) => {
@@ -2087,10 +2105,29 @@ export function buildProps(ctx) {
         .replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_MAP\n vMapUv = vMapUv * vec2(0.25, 0.5) + vec2(mod(aCell, 4.0) * 0.25, (1.0 - floor(aCell / 4.0)) * 0.5);\n#endif');
     };
     aMat.customProgramCacheKey = () => 'hp_props_aframe_v1';
-    inst('props_aframes', modelAFrame(), aMat, aframeI, { rMax: NEAR_CL * 0.7, extra: (m, list) => {
+    inst('props_aframes', modelAFrame(), aMat, rows, { rMax: NEAR_CL * 0.7, extra: (m, list) => {
       const a = new Float32Array(list.length); list.forEach((it, i) => { a[i] = it.cell; });
       m.geometry.setAttribute('aCell', new THREE.InstancedBufferAttribute(a, 1));
     } });
+  }
+  emitAFrames(aframeI);
+  if (GS) {
+    const lists = [stoolI, paraI, cartI, aframeI, LIFE.overI, LIFE.groundI];
+    const emitted = lists.map(list => list.length);
+    GS.onLegacyFlush(() => {
+      const [stools, parasols, carts, aframes, overI, groundI] = lists.map((list, i) => {
+        const rows = list.slice(emitted[i]); emitted[i] = list.length; return rows;
+      });
+      groundAll([stools, parasols, carts, aframes, overI, groundI]);
+      for (const it of stools) it.col = pick([0xd8322a, 0xd8322a, 0x2a62c4, 0x2a62c4, 0x2f9a4c, 0xe8e2d4], hash3(it.x, it.z, 141));
+      for (const it of parasols) if (it.col === undefined) it.col = pick([0xd8322a, 0x2a62c4, 0xe8a42c, 0x2f9a4c, 0xe8e2d4, 0xc0392b], hash3(it.x, it.z, 142));
+      for (const it of carts) it.col = pick([0x2a62c4, 0xd8322a, 0xe8e2d4, 0x2f9a4c, 0xe8a42c], hash3(it.x, it.z, 143));
+      const rows = [tag(stools, 0), tag(parasols.filter(it => !it.dead), 1), tag(carts, 2)].flat();
+      if (rows.length) inst('props_clutter', variants([modelStoolSet(), modelParasol(), modelCart(), modelBin(), modelHydrant(), modelCabinet()]), matClut, rows, { rMax: NEAR_CL, color: it => it.col });
+      emitAFrames(aframes);
+      if (overI.length || groundI.length) buildStreetLifeMeshes({ G, inst, LITE }, { ...LIFE, overI, groundI, spillI: [], greenI: [], flagsHouse: [], banners: [], gates: [], posts: [], vines: [], stats: {} });
+      GS.bindLegacyColliders({ seating: stools, umbrellas: [...parasols, ...overI], carts, standees: aframes, stalls: groundI, people: [...sitI, ...standI] }, ctx.colliders || [], streetColliderStart);
+    });
   }
   // cờ treo cột đèn đại lộ
   if (flagI.length) {
@@ -2169,7 +2206,7 @@ export function buildProps(ctx) {
     // freezeStatic gán castShadow cho MỌI mesh không trong suốt → trả lại ý định của ta (LOD xa/kính/cờ không đổ bóng).
     // Gán MỖI khung (20 phép gán): freezeStatic có thể chạy SAU khung đầu (khởi động bất đồng bộ / làm nóng shader).
     for (const m of meshes) m.castShadow = m.userData.propCast;
-    cullUpdate(camera);
+    cullUpdate(camera, GS ? GS.takeLegacyChange() : false);
     const gI = glow ? glow.emissiveIntensity / 1.6 : 0;      // daynight: lampGlow = đêm·1,6
     matGlow.emissiveIntensity = gI * 1.9;
     if (camera.isOrthographicCamera) cableMat.uniforms.uFar.value = 4000;   // ảnh vệ tinh (aerial): không cắt theo khoảng cách

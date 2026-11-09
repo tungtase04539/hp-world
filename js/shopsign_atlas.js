@@ -231,6 +231,19 @@ diffuseColor.a = vSignFade;`).replace('#include <emissivemap_fragment>', `totalE
     lastUploadBytes: 0, uploadBytes: 0, maxRasterMs: 0, frameStart: 0, frameEnd: 0, drawCalls: 1 };
   let worker = null, painter = null, inFlight = 0, disposed = false, warming = true, warmResolve = null, warmScheduled = false;
   const clock = options.clock || performance;
+  // Opt-in only: the default path allocates no coverage array, atlas or canvas.
+  let streetCoverage = null;
+  function setStreetCoverage(predicateOrNull) {
+    if (predicateOrNull !== null && typeof predicateOrNull !== 'function') throw new TypeError('Street coverage must be a predicate or null');
+    if (streetCoverage === predicateOrNull) return;
+    streetCoverage = predicateOrNull;
+    if (disposed) return;
+    for (let cell = 0; cell < layout.capacity; cell++) {
+      const id = lru.owner[cell];
+      const value = id >= 0 && ready[cell] && !(streetCoverage && streetCoverage(signs[id].id)) ? 1 : 0;
+      if (visible.array[cell] !== value) { visible.array[cell] = value; visible.needsUpdate = true; }
+    }
+  }
   function receive(packet) {
     inFlight--;
     if (disposed) return;
@@ -285,7 +298,7 @@ diffuseColor.a = vSignFade;`).replace('#include <emissivemap_fragment>', `totalE
     }
     for (let k = 0; k < 16; k++) mesh.instanceMatrix.array[cell * 16 + k] = transforms[id * 16 + k];
     born.array[cell] = now / 1000 - (warming || residency.wanted[id] === 2 ? 0.35 : 0);
-    ready[cell] = 1; busy[cell] = 0; visible.array[cell] = 1; visible.needsUpdate = true;
+    ready[cell] = 1; busy[cell] = 0; visible.array[cell] = streetCoverage && streetCoverage(signs[id].id) ? 0 : 1; visible.needsUpdate = true;
     if (cell >= mesh.count) mesh.count = cell + 1;
     mesh.instanceMatrix.needsUpdate = true; born.needsUpdate = true; stats.drawn++;
   }
@@ -361,8 +374,9 @@ diffuseColor.a = vSignFade;`).replace('#include <emissivemap_fragment>', `totalE
   }
   // @endframe
   scene.onBeforeRender = beforeRender; scene.add(mesh);
-  return { stats, signs, layout, lru, residency, mesh, texture, update,
+  return { stats, signs, layout, lru, residency, mesh, texture, update, setStreetCoverage,
     dispose() {
+      streetCoverage = null;
       disposed = true;
       if (worker) worker.terminate();
       if (scene.onBeforeRender === beforeRender) scene.onBeforeRender = previous;
