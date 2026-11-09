@@ -13,9 +13,14 @@ export const createSoloFood=ruleFunction(({store,tables,catalog,plugins,rng,now,
   const valid=assertSoloStore(store);if(valid!==true)return valid;
   if(!['read','write'].every(key=>typeof so?.[key]==='function')||
     !['find','taste','teacherNear'].every(key=>typeof so?.proofs?.[key]==='function'))return ruleError('unavailable');
+  const available=()=>{try{return typeof store.status!=='function'||synchronous(store.status())?.persistent===true;}catch{return false;}};
+  const required=value=>{if(value?.ok===false)throw Object.assign(Error(value.code),{code:value.code});return value;};
+  if(!available())return ruleError('unavailable');
   const key='v2.food.solo';
   const authority=createFoodAuthority({tables,catalog,plugins,rng,now,
-    transaction:(account,fn)=>synchronous(store.tx(q=>{
+    transaction:(account,fn)=>{
+     if(!available())throw Object.assign(Error('unavailable'),{code:'unavailable'});
+     const result=synchronous(store.tx(q=>{
       const load=()=>{
         const current=synchronous(q.get(key));
         if(current===undefined)return {version:1,receipts:{}};
@@ -33,8 +38,15 @@ export const createSoloFood=ruleFunction(({store,tables,catalog,plugins,rng,now,
           const data=structuredClone(load());data.receipts[id]=structuredClone(receipt);return synchronous(q.set(key,data));
         }
       };
-      return synchronous(fn(tx));
-    })),
+      const result=synchronous(fn(tx));
+      // Session validity can change inside an injected port. Recheck G16 before
+      // leaving q, and persistence again after G0 has attempted its commit.
+      required(synchronous(so.read(q)));
+      return result;
+     }));
+     if(!available())throw Object.assign(Error('unavailable'),{code:'unavailable'});
+     return result;
+    },
     // tx carries no guessed Sổ storage API. All proof/storage adapters close
     // over the exact q of this same store transaction, including rollback.
     proofs:{

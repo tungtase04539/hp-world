@@ -12,6 +12,8 @@ import fs from 'fs';
 import path from 'path';
 import { spawn, spawnSync, execFileSync } from 'child_process';
 import { guardText } from './ds_min.mjs';
+import { StringDecoder } from 'node:string_decoder';
+import { createUsageJournal } from './codex_usage_journal.mjs';
 
 const CODEX = 'C:/Users/Admin/AppData/Roaming/npm/node_modules/@openai/codex/node_modules/@openai/codex-win32-x64/vendor/x86_64-pc-windows-msvc/bin/codex.exe';
 const HOME = 'C:/Users/Admin/.codex-hp';
@@ -38,31 +40,102 @@ const SANDBOX = arg('sandbox', 'bypass');
 const args = ['exec', '-m', arg('model', 'gpt-6.1-sol'), ...(SANDBOX === 'bypass' ? ['--dangerously-bypass-approvals-and-sandbox'] : ['-s', SANDBOX]), '-C', cwd, '--json', '-o', out + '.last.md', '--skip-git-repo-check', '-'];
 if (arg('add-dir')) args.splice(1, 0, '--add-dir', arg('add-dir'));
 const t0 = Date.now();
-const child = spawn(CODEX, args, { cwd, env, windowsHide: true });
-child.stdin.on('error', () => {});
-child.stdin.end(task, 'utf8');
-const ev = fs.createWriteStream(out + '.jsonl');
-let usage = null, buf = '';
+let child, ev, journal, journalFailed = false;
+let usage = null, buf = '', se = '';
+let timer = null, doneTimer = null, stuckAfterDone = false, aborted = false, finished = false;
+let parserEnded = false, discardLine = false;
+let turnFailed = false;
+const decoder = new StringDecoder('utf8');
+const MAX_EVENT_BYTES = 1024 * 1024;
+function journalFailure(e) {
+  if (journalFailed) return;
+  journalFailed = true;
+  // Do not put a provider event or an IO exception's path/content in the result.
+  se += `\n[oa_codex] usage journal failed (${e?.code === 'EEXIST' ? 'collision' : 'persistence'})`;
+  if (child) killTree();
+}
+function note(code) { try { journal?.diagnostic(code); } catch (e) { journalFailure(e); } }
+function eventLine(line, final = false) {
+  if (!line.trim()) return;
+  let j;
+  try { j = JSON.parse(line); } catch { note(final ? 'incomplete_event' : 'invalid_event_json'); return; }
+  const u = j?.usage || (j?.msg && j.msg.info && j.msg.info.total_token_usage) || (j?.payload && j.payload.usage);
+  if (u) usage = u; // Preserve the legacy latest-object contract, including unknown semantics.
+  if (j?.type === 'turn.failed') turnFailed = true;
+  try { journal?.observe(j); } catch (e) { journalFailure(e); }
+  // Lượt đã xong mà codex.exe không thoát (gặp 24/10 ở char-n1v3) → chờ 2 phút rồi dừng cả cây.
+  if (j?.type === 'turn.completed' && !doneTimer) doneTimer = setTimeout(() => { se += '\n[oa_codex] lượt xong nhưng không thoát — dừng cây'; stuckAfterDone = true; killTree(); }, 120000);
+}
+function parseChunk(text) {
+  let start = 0;
+  while (start < text.length) {
+    const end = text.indexOf('\n', start);
+    const part = text.slice(start, end < 0 ? text.length : end);
+    if (!discardLine) {
+      if (Buffer.byteLength(buf) + Buffer.byteLength(part) > MAX_EVENT_BYTES) {
+        buf = ''; discardLine = true; note('stream_line_too_long');
+      } else buf += part;
+    }
+    if (end < 0) break;
+    if (!discardLine) eventLine(buf);
+    buf = ''; discardLine = false; start = end + 1;
+  }
+}
+function drainParser() {
+  if (parserEnded) return;
+  parserEnded = true;
+  parseChunk(decoder.end());
+  if (!discardLine) eventLine(buf, true);
+  buf = '';
+}
 // Giết cả cây tiến trình (tác tử hay để lại http.server/Chrome con giữ ống stdout → 'close' không bao giờ tới; sự cố sóng B Đợt 3, 24/10).
 const killTree = () => { try { spawnSync('taskkill', ['/T', '/F', '/PID', String(child.pid)], { windowsHide: true }); } catch {} try { child.kill(); } catch {} };
-let doneTimer = null, stuckAfterDone = false;
-child.stdout.on('data', (d) => { ev.write(d); buf += d; let i; while ((i = buf.indexOf('\n')) >= 0) { const l = buf.slice(0, i); buf = buf.slice(i + 1);
-  try { const j = JSON.parse(l); const u = j.usage || (j.msg && j.msg.info && j.msg.info.total_token_usage) || (j.payload && j.payload.usage); if (u) usage = u;
-    // Lượt đã xong mà codex.exe không thoát (gặp 24/10 ở char-n1v3) → chờ 2 phút rồi dừng cả cây.
-    if (j.type === 'turn.completed' && !doneTimer) doneTimer = setTimeout(() => { se += '\n[oa_codex] lượt xong nhưng không thoát — dừng cây'; stuckAfterDone = true; killTree(); }, 120000); } catch {} } });
-let se = ''; child.stderr.on('data', (d) => (se += d));
-const timer = setTimeout(() => { se += '\n[oa_codex] hết giờ — dừng'; killTree(); }, Number(arg('timeout-min', '180')) * 60000);
-let finished = false;
-// codex.exe đã thoát nhưng cháu còn giữ ống → sau 10 s tự kết thúc, đóng đầu ống của mình.
-child.on('exit', (code) => setTimeout(() => { if (!finished) { child.stdout.destroy(); child.stderr.destroy(); finish(code); } }, 10000));
-child.on('close', (code) => finish(code));
+try {
+  // Exclusive durable start BEFORE spawn, stdin, or truncation of the raw log.
+  journal = createUsageJournal({ path: out + '.usage.jsonl', io: fs, now: () => Date.now() });
+} catch (e) { journalFailure(e); }
+if (journalFailed) finish(null);
+else {
+  ev = fs.createWriteStream(out + '.jsonl');
+  child = spawn(CODEX, args, { cwd, env, windowsHide: true });
+  child.stdin.on('error', () => {});
+  child.stdout.on('data', (d) => { if (parserEnded) return; parseChunk(decoder.write(d)); ev.write(d); });
+  child.stdout.on('end', drainParser);
+  child.stderr.on('data', (d) => (se += d));
+  timer = setTimeout(() => { se += '\n[oa_codex] hết giờ — dừng'; aborted = true; killTree(); }, Number(arg('timeout-min', '180')) * 60000);
+  // codex.exe đã thoát nhưng cháu còn giữ ống → sau 10 s tự kết thúc, đóng đầu ống của mình.
+  child.on('exit', (code, signal) => {
+    if (signal && !stuckAfterDone) aborted = true;
+    // Exit can precede a final queued data event: only the bounded fallback/close
+    // drains an unterminated line. Complete newline records are already fsynced.
+    setTimeout(() => { if (!finished) { child.stdout.destroy(); child.stderr.destroy(); finish(code); } }, 10000);
+  });
+  child.on('close', (code, signal) => { if (signal && !stuckAfterDone) aborted = true; finish(code); });
+  child.on('error', () => { se += '\n[oa_codex] child spawn failed'; finish(null); });
+  child.stdin.end(task, 'utf8');
+}
 function finish(code) {
   if (finished) return; finished = true;
-  clearTimeout(timer); clearTimeout(doneTimer); ev.end();
+  drainParser();
+  clearTimeout(timer); clearTimeout(doneTimer); ev?.end();
   if (stuckAfterDone && fs.existsSync(out + '.last.md')) code = 0; // lượt đã hoàn tất, chỉ là thoát kẹt (taskkill trả mã 1, không phải null)
-  let last = ''; try { last = fs.readFileSync(out + '.last.md', 'utf8'); } catch {}
-  fs.appendFileSync(path.join(WORK, 'codex_spend.jsonl'), JSON.stringify({ at: new Date().toISOString(), tag, model: arg('model', 'gpt-6.1-sol'), usage, ms: Date.now() - t0, code }) + '\n');
-  const ok = code === 0 && !!last;
+  let last = ''; if (child) { try { last = fs.readFileSync(out + '.last.md', 'utf8'); } catch {} }
+  const state = aborted ? 'aborted'
+    : journalFailed || turnFailed || (code !== 0 && code !== null) || (code === 0 && !last) ? 'failed'
+      : code === 0 && !!last ? 'completed' : 'unknown';
+  try { journal?.terminal({ state, code }); }
+  catch (e) { journalFailure(e); }
+  if (journalFailed && code === 0) code = 1;
+  try {
+    fs.appendFileSync(path.join(WORK, 'codex_spend.jsonl'), JSON.stringify({ at: new Date().toISOString(), tag, model: arg('model', 'gpt-6.1-sol'), usage, ms: Date.now() - t0, code }) + '\n');
+  } catch {
+    // Disk failure can affect both files. Still return the one legacy result;
+    // an unavailable spend file cannot erase already acknowledged observations.
+    journalFailed = true;
+    if (code === 0) code = 1;
+    se += '\n[oa_codex] legacy spend append failed';
+  }
+  const ok = !journalFailed && code === 0 && !!last;
   console.log(JSON.stringify({ ok, ms: Date.now() - t0, usage, last: last.slice(0, 1500), out, ...(ok ? {} : { code, stderrTail: se.slice(-800) }) }));
   process.exitCode = ok ? 0 : 1;
   setTimeout(() => process.exit(process.exitCode), 3000).unref();

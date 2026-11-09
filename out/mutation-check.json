@@ -1,0 +1,48 @@
+{
+  "ok": true,
+  "restored": true,
+  "treeClean": true,
+  "source": "js/npc5/assets.js",
+  "beforeSha256": "cb196e661f2f6020b3ea74286e2920e6ecc269dd63e17ed164b085351fe2c4b3",
+  "command": [
+    "/usr/local/bin/node",
+    "--import",
+    "./tests/net/register.mjs",
+    "--test",
+    "--test-concurrency=1",
+    "--test-reporter=tap",
+    "tests/npc5/nk1l.test.mjs"
+  ],
+  "mutants": {
+    "payload-plus-one": {
+      "killed": true,
+      "exit": 1,
+      "expectedTest": "exact resident/payload boundaries reject one byte over and permit equality",
+      "sha256": "025b1662a2ede8a50f694f26909b231e2df6e9c6fa759d541dc05f4ad8ef58ad",
+      "log": "mutant-payload-plus-one.log"
+    },
+    "resident-plus-one": {
+      "killed": true,
+      "exit": 1,
+      "expectedTest": "exact resident/payload boundaries reject one byte over and permit equality",
+      "sha256": "3993bf07c110261e93daa18258f3dc29416761ed0675c31c7f0030c0f6e9b387",
+      "log": "mutant-resident-plus-one.log"
+    },
+    "resident-strict-boundary": {
+      "killed": true,
+      "exit": 1,
+      "expectedTest": "exact resident/payload boundaries reject one byte over and permit equality",
+      "sha256": "fd2f95a97cbe2189b1ba3de61217e97cf4b8ebcd18c905810069c6f4aaa88aeb",
+      "log": "mutant-resident-strict-boundary.log"
+    },
+    "file-hash-check": {
+      "killed": true,
+      "exit": 1,
+      "expectedTest": "a valid GLB with changed vertex bytes still fails its declared content hash",
+      "sha256": "84ef931af1cf459da310e59e8fe55f5e16602ce78bd031318906aa3635e2fe40",
+      "log": "mutant-file-hash-check.log"
+    }
+  },
+  "finalTestsPassed": true,
+  "afterSha256": "cb196e661f2f6020b3ea74286e2920e6ecc269dd63e17ed164b085351fe2c4b3"
+}

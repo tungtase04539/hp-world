@@ -4649,18 +4649,6 @@
       "refused": true
     },
     {
-      "file": "img/gfx_xd2_civ_brick_red_paver_yard.png",
-      "pkg": "xd2-f789",
-      "reason": "VISUAL_CHECK_FAIL",
-      "refused": true
-    },
-    {
-      "file": "img/gfx_xd2_civ_cement_tile_pattern.png",
-      "pkg": "xd2-f789",
-      "reason": "VISUAL_CHECK_FAIL",
-      "refused": true
-    },
-    {
       "file": "img/gfx_xd2_civ_concept_hospital.png",
       "id": "gfx_xd2_civ_concept_hospital",
       "pkg": "xd2-f789",
@@ -9849,6 +9837,48 @@
       "tint": false,
       "tok": "wall.concrete_bare",
       "uid": "xd2-f789/gfx_xd2_civ_breeze_block_geo",
+      "variant": null
+    },
+    {
+      "alphaMeaning": "none",
+      "class": "ground.paver",
+      "detail": false,
+      "family": "civic",
+      "hero": false,
+      "id": "gfx_xd2_civ_brick_red_paver_yard",
+      "kind": "mat",
+      "lite": 512,
+      "pkg": "xd2-f789",
+      "puddle": true,
+      "renderClass": "ground",
+      "srcH": 2048,
+      "srcW": 2048,
+      "tileM": 2,
+      "tiling": true,
+      "tint": false,
+      "tok": "ground.paver_concrete",
+      "uid": "xd2-f789/gfx_xd2_civ_brick_red_paver_yard",
+      "variant": null
+    },
+    {
+      "alphaMeaning": "none",
+      "class": "wall.concrete",
+      "detail": true,
+      "family": "civic",
+      "hero": false,
+      "id": "gfx_xd2_civ_cement_tile_pattern",
+      "kind": "mat",
+      "lite": 512,
+      "pkg": "xd2-f789",
+      "puddle": true,
+      "renderClass": "wall",
+      "srcH": 2048,
+      "srcW": 2048,
+      "tileM": 1.2,
+      "tiling": true,
+      "tint": false,
+      "tok": "wall.concrete_bare",
+      "uid": "xd2-f789/gfx_xd2_civ_cement_tile_pattern",
       "variant": null
     },
     {
@@ -16668,6 +16698,10 @@
       "sha256": "aff42e75b68ac0fefd42b836bfd8b2fa0bbe4f6143e2471f6b2f877f097692f6"
     },
     {
+      "file": "content/gfx/material_repairs.json",
+      "sha256": "4b898e2e9ff47a317ae89c1dba45834d5f0299e909c5a4037f536ecb2e29d39c"
+    },
+    {
       "file": "design/XD1/data/materials_tk.json",
       "sha256": "825e24c0db660e4823eb4e814eb5a3c80125d9a29fbf5eb8cf718907d4757613"
     },
@@ -16796,6 +16830,10 @@
       "sha256": "c7b6e9bf5a162602d4411c1310b86b83324aa3e9d0dc14ba81b82258a2d942fa"
     }
   ],
+  "textureAliases": {
+    "civ.floor.cementtile": "xd2-f789/gfx_xd2_civ_cement_tile_pattern",
+    "civ.paver.brick": "xd2-f789/gfx_xd2_civ_brick_red_paver_yard"
+  },
   "tokens": [
     {
       "albedo_lum_linear": {

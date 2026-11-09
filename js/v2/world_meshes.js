@@ -124,6 +124,7 @@ function makeAtlas(tables, tier, doc) {
   const canvas = doc?.createElement?.('canvas');
   if (!canvas?.getContext) return { texture: null, rect: () => [0,0,1,1], bytes: 0, dispose() {} };
   const entries = ['plain','water','bottles','board','notices','ferry','fuel','bay','court','net', ...tables.transit.positions.filter(s => s.kind === 'bus_stop').map(s => s.id)];
+  try {
   const cols = 4, slotW = tier <= 1 ? 128 : 256, slotH = tier <= 1 ? 64 : 128;
   canvas.width = cols * slotW; canvas.height = 2 ** Math.ceil(Math.log2(Math.ceil(entries.length / cols) * slotH));
   const o = canvas.getContext('2d'), rects = new Map();
@@ -153,12 +154,13 @@ function makeAtlas(tables, tier, doc) {
     o.restore();
   }
   const texture = new THREE.CanvasTexture(canvas); texture.colorSpace=THREE.SRGBColorSpace;texture.generateMipmaps=false;texture.minFilter=THREE.LinearFilter;
-  return { texture, rect:key=>rects.get(key)||rects.get('plain'), bytes:canvas.width*canvas.height*4, dispose(){texture.dispose();canvas.width=canvas.height=1;} };
+  return { texture, rect:key=>rects.get(key)||rects.get('plain'), bytes:canvas.width*canvas.height*4, dispose(){try{texture.dispose();}finally{canvas.width=canvas.height=1;}} };
+  } catch(error) { canvas.width=canvas.height=1;throw error; }
 }
 
 function materials(atlas, low) {
   const out={};
-  for(const key of ['concrete','metal','soft','glass','sign','emit']) {
+  try { for(const key of ['concrete','metal','soft','glass','sign','emit']) {
     const m=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8,metalness:0,side:THREE.DoubleSide,...(key==='glass'&&!low?{transparent:true,opacity:.35,depthWrite:false}:{}),...(['sign','emit'].includes(key)?{map:atlas.texture,alphaTest:.2,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}:{}),...(key==='emit'?{emissive:0xffffff,emissiveIntensity:0,emissiveMap:atlas.texture}:{})});
     m.name=`g15.street.${key}`;
     m.forceSinglePass=true;
@@ -168,17 +170,43 @@ function materials(atlas, low) {
       if(key==='emit')shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance*=vColor.rgb;');
     };
     m.customProgramCacheKey=()=>`g15-surface-${key}`;out[key]=m;
-  }
+  } } catch(error) { Object.values(out).forEach(m=>m.dispose()); throw error; }
   return out;
 }
 const geometryBytes = g => Object.values(g.attributes).reduce((n,a)=>n+a.array.byteLength,0)+(g.index?.array.byteLength||0);
 
-export function startWorldMeshes(ctx, gameCtx, { document:doc=globalThis.document } = {}) {
+// NX05_WORLD_MATERIAL_V1: the supplied port is ready and synchronous. The
+// renderer owns these descriptors and resources, never the supplied port.
+const materialStateKeys=['side','shadowSide','transparent','opacity','depthWrite','depthTest','alphaTest','alphaToCoverage','premultipliedAlpha','polygonOffset','polygonOffsetFactor','polygonOffsetUnits','forceSinglePass','vertexColors','flatShading','fog','toneMapped'];
+const isThenable = value => value != null && typeof value.then === 'function';
+function synchronousResult(value, method){
+  if(isThenable(value)){Promise.resolve(value).catch(()=>{});throw new TypeError(`world_material_${method}_must_be_synchronous`);}
+}
+function checkedBinding(value, key) {
+  if(isThenable(value)) {
+    // A broken async port is rejected immediately; release a late result too.
+    Promise.resolve(value).then(v=>v?.release?.()).catch(()=>{});
+    throw new TypeError('world_material_binding_must_be_synchronous');
+  }
+  if(!value?.material?.isMaterial || !['converted','local'].includes(value.route) ||
+    typeof value.update!=='function' || typeof value.release!=='function' ||
+    (['concrete','metal','soft'].includes(key)&&value.route!=='converted')) {
+    if(typeof value?.release==='function')synchronousResult(value.release(),'release');throw new TypeError('invalid_world_material_binding');
+  }
+  let released=false;
+  return {material:value.material,route:value.route,update(state){
+    synchronousResult(value.update(state),'update');
+  },release(){if(released)return;released=true;synchronousResult(value.release(),'release');}};
+}
+
+export function startWorldMeshes(ctx, gameCtx, { document:doc=globalThis.document, materialPort } = {}) {
+  if(isThenable(materialPort)){Promise.resolve(materialPort).catch(()=>{});throw new TypeError('invalid_world_material_port');}
+  if(materialPort!=null&&(materialPort.version!==1||typeof materialPort.bind!=='function'||typeof materialPort.dispose!=='function'))throw new TypeError('invalid_world_material_port');
   const plan=streetPlacementPlan(ctx.tables), profile=streetProfile(ctx.tier), low=profile==='T1';
-  const root=new THREE.Group();root.name='g15-street';root.userData={gfxSys:'street',noCull:true};ctx.scene.add(root);
-  const atlas=makeAtlas(ctx.tables,ctx.tier,doc), mats=materials(atlas,low), primitivePool=new Map(), cells=new Map();
+  const root=new THREE.Group();root.name='g15-street';root.userData={gfxSys:'street',noCull:true};
+  const primitivePool=new Map(), cells=new Map();let atlas,mats={};
   const recipes=new Map();let disposed=false,lastKey='';
-  const stats={profile,cellM:STREET_CELL_M,placementCount:plan.length,legacyMeshSitesAdded:0,sellerOnlySites:plan.filter(p=>p.sellerOnly).length,objects:[],cells:[],calls:0,triangles:0,geometryBytes:0,textureBytes:atlas.bytes,primitiveBytes:0};
+  const stats={profile,cellM:STREET_CELL_M,placementCount:plan.length,legacyMeshSitesAdded:0,sellerOnlySites:plan.filter(p=>p.sellerOnly).length,objects:[],cells:[],calls:0,triangles:0,geometryBytes:0,textureBytes:0,primitiveBytes:0,materialRoutes:{converted:0,local:0},bindingCount:0,ownedAdapterClones:0,adapterAttributeBytes:0};
   const primitive = p => {
     const key=JSON.stringify([p.t,p.s,p.seg,p.open]);if(primitivePool.has(key))return primitivePool.get(key);
     let g;
@@ -190,7 +218,8 @@ export function startWorldMeshes(ctx, gameCtx, { document:doc=globalThis.documen
     } else throw new Error(`street_part_type:${p.t}`);
     if(g.index){const indexed=g;g=g.toNonIndexed();indexed.dispose();}g.clearGroups();primitivePool.set(key,g);return g;
   };
-  try { for(const row of plan){
+  try { atlas=makeAtlas(ctx.tables,ctx.tier,doc);mats=materials(atlas,low);stats.textureBytes=atlas.bytes;ctx.scene.add(root);
+    for(const row of plan){
     const parts=streetModelParts(ctx.tables,row,ctx.tier);recipes.set(row.id,parts);
     const budget=ctx.tables.transit_geo.kit.models[row.modelId]?.budget;
     const radius=budget?.visibleM[low?'T1/T0':'T3/T2']??(row.modelId==='footpath_decal'?200:low?100:200);
@@ -198,9 +227,19 @@ export function startWorldMeshes(ctx, gameCtx, { document:doc=globalThis.documen
     stats.objects.push({id:row.id,modelId:row.modelId,sellerOnly:!!row.sellerOnly,radiusM:radius,triangles:partsTriangles(parts),ceiling:budget?.tris[profile]??null,cell:row.cell,sourceClasses:[...new Set(parts.map(p=>p.m))]});
     if(!cells.has(row.cell))cells.set(row.cell,{rows:[],signature:null,meshes:[]});cells.get(row.cell).rows.push(row);
   } } catch(error) { releaseResources(); throw error; }
-  function clearCell(cell){for(const m of cell.meshes){root.remove(m);m.geometry.dispose();}cell.meshes=[];}
-  function rebuild(cell, selected){
-    clearCell(cell);const groups=new Map();
+  function clearMeshes(meshes){
+    const errors=[];
+    for(const {mesh,binding}of meshes){
+      try{root.remove(mesh);}catch(e){errors.push(e);}
+      try{binding?.release();}catch(e){errors.push(e);}
+      try{mesh.geometry.dispose();}catch(e){errors.push(e);}
+    }
+    if(errors.length)throw new AggregateError(errors,'world_material_release_failed');
+  }
+  function clearCell(cell){const meshes=cell.meshes;cell.meshes=[];clearMeshes(meshes);}
+  function rebuild(cell, selected, hour){
+    const groups=new Map(),staged=[];
+    try {
     for(const row of selected){
       let ground;
       if(row.surface==='water_deck') ground=0;
@@ -213,34 +252,64 @@ export function startWorldMeshes(ctx, gameCtx, { document:doc=globalThis.documen
         const transform=world.clone().multiply(local), normal=new THREE.Matrix3().getNormalMatrix(transform);
         const hex=STREET_KIT.colours[p.c]||(p.c?.startsWith('#')?p.c:p.c==='paper'?'#ECE8E0':p.c==='net'?'#5C6166':STREET_KIT.colours['s.glass_cart']);
         const colour=new THREE.Color(hex), cls=STREET_KIT.material_classes[p.m]||{},surface=[low&&p.m==='inox'?.5:cls.rough??.8,low&&p.m==='inox'?.6:cls.metal??0];
-        groups.get(key).push({g,transform,normal,colour,surface,row,ground,rect:atlas.rect(p.atlas||'plain')});
+        groups.get(key).push({g,transform,normal,colour,surface,row,ground,paintHex:hex,partId:p.id,sourceClass:p.m,atlasKey:p.atlas||'plain',rect:atlas.rect(p.atlas||'plain')});
       }
     }
     for(const [key,entries]of groups){
-      const count=entries.reduce((n,e)=>n+e.g.attributes.position.count,0),position=new Float32Array(count*3),normals=new Float32Array(count*3),uv=new Float32Array(count*2),colors=new Float32Array(count*3),surfaces=new Float32Array(count*2);let at=0;
+      const count=entries.reduce((n,e)=>n+e.g.attributes.position.count,0),position=new Float32Array(count*3),normals=new Float32Array(count*3),uv=new Float32Array(count*2),colors=new Float32Array(count*3),surfaces=new Float32Array(count*2),paint=materialPort?new Array(count):null,rects=[];let at=0;
       const v=new THREE.Vector3(),n=new THREE.Vector3();
-      for(const e of entries){const a=e.g.attributes;for(let i=0;i<a.position.count;i++,at++){
+      for(const e of entries){const a=e.g.attributes;
+        if(materialPort)rects.push(Object.freeze({start:at,count:a.position.count,key:e.atlasKey,rect:Object.freeze([...e.rect]),sourceId:e.row.id,partId:e.partId,sourceClass:e.sourceClass}));
+        for(let i=0;i<a.position.count;i++,at++){
         v.fromBufferAttribute(a.position,i).applyMatrix4(e.transform);
         if(e.row.surface==='bank_water_access'){const r=e.row,dx=r.to[0]-r.from[0],dz=r.to[1]-r.from[1],t=((v.x-r.from[0])*dx+(v.z-r.from[1])*dz)/(dx*dx+dz*dz);const bank=gameCtx.surfaceY(r.from[0],r.from[1],gameCtx.pState?.pos.y)+.04;v.y+=(bank+(.675-bank)*t)-.64;}
         else if(e.row.modelId==='footpath_decal')v.y+=gameCtx.surfaceY(v.x,v.z,gameCtx.pState?.pos.y)-e.ground;
         position.set([v.x,v.y,v.z],at*3);n.fromBufferAttribute(a.normal,i).applyMatrix3(e.normal).normalize();normals.set([n.x,n.y,n.z],at*3);colors.set([e.colour.r,e.colour.g,e.colour.b],at*3);surfaces.set(e.surface,at*2);uv.set([e.rect[0]+a.uv.getX(i)*e.rect[2],e.rect[1]+a.uv.getY(i)*e.rect[3]],at*2);
+        if(paint)paint[at]=e.paintHex;
       }}
       const g=new THREE.BufferGeometry();for(const [name,array,size]of [['position',position,3],['normal',normals,3],['uv',uv,2],['color',colors,3],['aSurface',surfaces,2]])g.setAttribute(name,new THREE.BufferAttribute(array,size));g.computeBoundingBox();g.computeBoundingSphere();
-      const mesh=new THREE.Mesh(g,mats[key]);mesh.name=`g15-cell:${selected[0].cell}:${key}`;mesh.userData={gfxSys:'street',noCull:true,cell:selected[0].cell,materialClass:key};mesh.castShadow=false;mesh.receiveShadow=true;root.add(mesh);cell.meshes.push(mesh);
+      const mesh=new THREE.Mesh(g,mats[key]);mesh.name=`g15-cell:${selected[0].cell}:${key}`;mesh.userData={gfxSys:'street',noCull:true,cell:selected[0].cell,materialClass:key};mesh.castShadow=false;mesh.receiveShadow=true;
+      const item={mesh,binding:null};staged.push(item);
+      if(materialPort){
+        const descriptor=Object.freeze({owner:root,cell:selected[0].cell,class:key,profile,tier:ctx.tier,
+          paint:Object.freeze(paint),surface:Object.freeze(Array.from(surfaces)),uv:g.attributes.uv,aSurface:g.attributes.aSurface,
+          atlas:Object.freeze({texture:atlas.texture,rects:Object.freeze(rects)}),
+          fixedState:Object.freeze(Object.fromEntries(materialStateKeys.map(k=>[k,mats[key][k]]))),
+          feature:['sign','emit'].includes(key)?'atlas':key==='glass'?'glass':'surface',legacyMaterial:mats[key]});
+        item.binding=checkedBinding(materialPort.bind(mesh,descriptor),key);mesh.material=item.binding.material;item.binding.update({hour});
+      }
     }
+    }catch(error){try{clearMeshes(staged);}catch(cleanup){throw new AggregateError([error,cleanup],'world_material_rebuild_failed');}throw error;}
+    // Commit only a complete cell. Failed staging leaves its old meshes and
+    // signature usable; update's position key is committed only on success.
+    try { clearCell(cell);for(const {mesh}of staged)root.add(mesh);cell.meshes=staged; }
+    catch(error){cell.signature=null;try{clearMeshes(staged);}catch(cleanup){throw new AggregateError([error,cleanup],'world_material_commit_failed');}throw error;}
+  }
+  function refreshStats(){
+    stats.cells=[...cells.entries()].filter(([,c])=>c.meshes.length).map(([id,c])=>({id,calls:c.meshes.length,triangles:c.meshes.reduce((n,{mesh})=>n+mesh.geometry.attributes.position.count/3,0)}));
+    const items=[...cells.values()].flatMap(c=>c.meshes);
+    stats.calls=stats.cells.reduce((n,c)=>n+c.calls,0);stats.triangles=stats.cells.reduce((n,c)=>n+c.triangles,0);stats.geometryBytes=items.reduce((n,{mesh})=>n+geometryBytes(mesh.geometry),0);stats.primitiveBytes=[...primitivePool.values()].reduce((n,g)=>n+geometryBytes(g),0);
+    stats.materialRoutes={converted:0,local:0};for(const {binding}of items)stats.materialRoutes[binding?.route||'local']++;
+    stats.bindingCount=items.filter(i=>i.binding).length;stats.ownedAdapterClones=new Set(items.filter(i=>i.mesh.material.userData.nx05WorldClone).map(i=>i.mesh.material)).size;
+    stats.adapterAttributeBytes=items.reduce((n,{mesh})=>n+Object.entries(mesh.geometry.attributes).filter(([k])=>k.startsWith('gfx')).reduce((s,[,a])=>s+a.array.byteLength,0)+(mesh.material.userData.nx05WorldClone&&mesh.geometry.attributes.nx05Paint?mesh.geometry.attributes.color.array.byteLength:0),0);
   }
   function update(force=false){
     if(disposed)return;const p=ctx.player.pos(),key=`${Math.floor(p.x)}:${Math.floor(p.z)}`;
     const hour=gameHourFloat(ctx.nowMs());mats.emit.emissiveIntensity=hour>=18||hour<6?1:0;
-    if(!force&&key===lastKey)return;lastKey=key;
-    for(const cell of cells.values()){
+    for(const cell of cells.values())for(const {binding}of cell.meshes)binding?.update({hour});
+    if(!force&&key===lastKey)return;
+    try { for(const cell of cells.values()){
       const selected=cell.rows.filter(r=>Math.hypot(r.pose.x-p.x,r.pose.z-p.z)<=r.radius),signature=selected.map(r=>r.id).join('|');
-      if(signature===cell.signature)continue;cell.signature=signature;rebuild(cell,selected);
-    }
-    stats.cells=[...cells.entries()].filter(([,c])=>c.meshes.length).map(([id,c])=>({id,calls:c.meshes.length,triangles:c.meshes.reduce((n,m)=>n+m.geometry.attributes.position.count/3,0)}));
-    stats.calls=stats.cells.reduce((n,c)=>n+c.calls,0);stats.triangles=stats.cells.reduce((n,c)=>n+c.triangles,0);stats.geometryBytes=[...cells.values()].flatMap(c=>c.meshes).reduce((n,m)=>n+geometryBytes(m.geometry),0);stats.primitiveBytes=[...primitivePool.values()].reduce((n,g)=>n+geometryBytes(g),0);
+      if(signature===cell.signature)continue;rebuild(cell,selected,hour);cell.signature=signature;
+    }lastKey=key;}catch(error){lastKey='';throw error;}finally{refreshStats();}
   }
-  function releaseResources(){if(disposed)return;disposed=true;for(const cell of cells.values())clearCell(cell);root.removeFromParent();for(const g of primitivePool.values())g.dispose();primitivePool.clear();Object.values(mats).forEach(m=>m.dispose());atlas.dispose();}
+  function releaseResources(){
+    if(disposed)return;disposed=true;const errors=[],clean=fn=>{try{fn();}catch(e){errors.push(e);}};
+    for(const cell of cells.values())clean(()=>clearCell(cell));
+    clean(()=>root.removeFromParent());for(const g of primitivePool.values())clean(()=>g.dispose());primitivePool.clear();
+    Object.values(mats).forEach(m=>clean(()=>m.dispose()));clean(()=>atlas?.dispose());stats.textureBytes=0;refreshStats();
+    if(errors.length)throw new AggregateError(errors,'world_material_dispose_failed');
+  }
   try { update(true); } catch(error){releaseResources();throw error;}
   return {root,plan,update,stats:()=>structuredClone(stats),dispose:releaseResources};
 }

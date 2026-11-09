@@ -62,7 +62,7 @@ export function resolveMaterial(part,kitRaw,params={},catalog){
  if(typeof cell==='string'&&cell.includes('#')){const [head,tail]=cell.split('#');tex=tex||head;cell=/^[0-9]+$/.test(tail)?Number(tail):tail;}
  if(typeof cell==='string'&&cell.startsWith('$'))cell=params[cell.slice(1)]??0;
  const pkg=family==='D3-K'?null:/^(tube_|fr_)/.test(family)?'XD2-f123':/^(collective_old|highrise_new|port_warehouse)$/.test(family)?'XD2-f456':/^f1[012]_/.test(family)?'XD2-F10-12':null;
- const candidates=[tex,mat].filter(v=>typeof v==='string');let row;
+ const candidates=[catalog.textureAliases?.[tex],catalog.textureAliases?.[part.colourRef],tex,mat].filter(v=>typeof v==='string');let row;
  for(let id of candidates){if(id.startsWith('$'))continue;for(const key of [pkg&&pkg+'/'+id,pkg==='XD2-f123'&&pkg+'/xd2_'+id,id])if(key&&ids.has(key)){row=ids.get(key);break;}if(row)break;}
  if(!row&&typeof tex==='string'&&part.matRef==='trim'&&params.trimSet){row=ids.get('XD2-f123/xd2_'+params.trimSet);cell=cell??tex;}
  if(!row&&(mat==='glass'||mat==='facadeCard'&&family==='civic'&&/^civ\.atlas\.win/.test(tex)))return {uid:'flat:glass',row:{uid:'flat:glass',renderClass:'glass',tok:'open.glass_window',noTex:true,tint:true},cell,reason:tex?'unpublished window atlas -> opaque flat glass token':null};

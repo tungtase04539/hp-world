@@ -11,6 +11,11 @@ import {SESSION_LIMITS} from './cull.js';
 
 const PROFILES=['T3','T2','T2M','T1','T0'],ROW=STREET_KIT.bike_row;
 const ADAPTERS=Object.freeze({scooter:'motorbikeGeometry(scooter, rider:none) / motorbikeFarGeometry(rider:false)',underbone:'motorbikeGeometry(underbone, rider:none) / local open underbone far',manual_sport:'local manual: open kit wheels + tank, engine, frame, exhaust',ebike:'local electric: bicycle frame + battery and rear hub',bicycle:'bikeGeometry(true) / local low-poly diamond frame'});
+const MISSING_SOURCE_VARIANTS=Object.freeze([
+ Object.freeze({type:'manual_sport',part:'body',lods:Object.freeze([0,1]),needsLookApproval:true}),
+ Object.freeze({type:'ebike',part:'body',lods:Object.freeze([0,1]),needsLookApproval:true}),
+ Object.freeze({type:'bicycle',part:'far_geometry',lods:Object.freeze([1]),needsLookApproval:true}),
+]);
 let serial=0;
 const tris=g=>(g.index?.count??g.attributes.position.count)/3;
 const bytes=g=>Object.values(g.attributes).reduce((n,a)=>n+a.array.byteLength,0)+(g.index?.array.byteLength??0);
@@ -66,16 +71,47 @@ function variant(type,lod){
   K.add(box(.24,.22,.40,0,.60,-.5),paint);
  }return K.build();
 }
-function accessories(b,lod){
+function accessories(b,lod,source){
  const K=new Kit(),n=lod===0?8:5;
- if(b.extras.helmetMirror&&(lod===1||!['scooter','underbone','manual_sport'].includes(b.type)))K.add(ell([.23,.95,.36],.12,.11,.14,n,4),{ch:CH.HELM,r:.4});
- if(b.extras.helmetSeat)K.add(ell([0,.98,-.40],.13,.12,.15,n,4),{ch:CH.HELM,r:.4});
+ const helmet=(center,rx,ry,rz)=>{
+  // The helmet shell is supplied by the kit where applicable. These two
+  // near-only details keep every helmet on the shared CH.HELM channel: a
+  // small visor/brim and one triangular ridge, 18 triangles per helmet.
+  if(lod!==0)return;
+  K.add(box(rx*1.8,.018,rz*.6,center[0],center[1]+ry*.12,center[2]+rz*.92),{ch:CH.HELM,r:.4,shade:.85});
+  K.add(new THREE.CylinderGeometry(.009,.009,rz*1.4,3,1,true).rotateX(Math.PI/2).translate(center[0],center[1]+ry*.94,center[2]),{ch:CH.HELM,r:.4});
+ };
+ if(b.extras.helmetMirror){
+  const stock=lod===0&&['scooter','underbone','manual_sport'].includes(b.type);
+  if(stock){
+   // Read the riderless source shell so details follow the kit grip position.
+   const bounds=new THREE.Box3(),p=source.attributes.position,k=source.attributes.aKit;
+   for(let i=0;i<k.count;i++)if(k.getX(i)===CH.HELM)bounds.expandByPoint(new THREE.Vector3().fromBufferAttribute(p,i));
+   const center=bounds.getCenter(new THREE.Vector3());center.y=bounds.max.y-.115;
+   helmet(center.toArray(),.125,.115,.145);
+  }else{K.add(ell([.23,.95,.36],.12,.11,.14,n,4),{ch:CH.HELM,r:.4});helmet([.23,.95,.36],.12,.11,.14);}
+ }
+ if(b.extras.helmetSeat){K.add(ell([0,.98,-.40],.13,.12,.15,n,4),{ch:CH.HELM,r:.4});helmet([0,.98,-.40],.13,.12,.15);}
  if(b.extras.raincoat)K.add(ell([0,.92,-.5],.22,.045,.27,n,3),{c:Number.parseInt(STREET_KIT.colours['s.tarp_blue'].slice(1),16),r:.8});
  if(b.extras.cover){
   // Original plain draped cover, not a logo or a stock vehicle livery.
   K.add(ell([0,.73,-.06],.29,.49,.88,n,4),{c:Number.parseInt(STREET_KIT.colours['fb.indigo'].slice(1),16),r:.9});
  }
  return K.parts.length?K.build():null;
+}
+function bodyBounds(source,type,lod,lean){
+ const bounds=new THREE.Box3(),p=source.attributes.position,k=source.attributes.aKit,point=new THREE.Vector3(),rotation=new THREE.Matrix4().makeRotationZ(lean);
+ const stockMirrors=lod===0&&['scooter','underbone','manual_sport'].includes(type);
+ for(const i of source.index.array){
+  if(k.getX(i)===CH.HELM)continue;
+  point.fromBufferAttribute(p,i);
+  // Kit handlebar mirrors have fixed .4/.35/2.08 roughness+metal tags,
+  // above the grips in this source-space box; keep the .5/.7 bar/grips.
+  const x=Math.abs(point.x),rm=k.getW(i);
+  if(stockMirrors&&k.getX(i)===CH.FIX&&(rm<.45||rm>2)&&point.y>1.065&&point.z>.36&&point.z<.5&&x>.15&&x<.33)continue;
+  bounds.expandByPoint(point.applyMatrix4(rotation));
+ }
+ return bounds;
 }
 function realized(b,lod,cache,measurements){
  if(!Number.isInteger(b.paintToken)||b.paintToken<0||b.paintToken>=0x100000000||!Number.isInteger(b.seed)||b.seed<0||b.seed>255)throw Error('Invalid parked paint token/seed '+b.id);
@@ -86,12 +122,21 @@ function realized(b,lod,cache,measurements){
  if(b.opt!==undefined&&b.opt!==expected)throw Error('Incompatible parked options '+b.id);
  const key=b.type+':'+lod;let source=cache.get(key);
  if(!source){source=clean(variant(b.type,lod));cache.set(key,source);}
- const parts=[source.clone()],extra=accessories(b,lod);if(extra)parts.push(extra);
+ const body=bodyBounds(source,b.type,lod,b.lean??0);
+ const fitKey=b.type+':fit';let fit=cache.get(fitKey);
+ if(fit===undefined){
+  const nearKey=b.type+':0';let near=cache.get(nearKey);
+  if(!near){near=clean(variant(b.type,0));cache.set(nearKey,near);}
+  const size=(lod===0?body:bodyBounds(near,b.type,0,b.lean??0)).getSize(new THREE.Vector3());
+  fit=Math.min(1,(PARKED_ENVELOPE.width-.02)/size.x,(PARKED_ENVELOPE.height-.02)/size.y,(PARKED_ENVELOPE.depth-.02)/size.z);
+  cache.set(fitKey,fit);
+ }
+ const parts=[source.clone()],extra=accessories(b,lod,source);if(extra)parts.push(extra);
  const g=parts.length===1?parts[0]:mergeGeometries(parts,false);if(parts.length>1)parts.forEach(p=>p.dispose());
- g.rotateZ(b.lean??0);g.computeBoundingBox();const bb=g.boundingBox,size=new THREE.Vector3();bb.getSize(size);
- const sx=Math.min(1,(PARKED_ENVELOPE.width-.02)/size.x),sy=Math.min(1,(PARKED_ENVELOPE.height-.02)/size.y),sz=Math.min(1,(PARKED_ENVELOPE.depth-.02)/size.z);
- g.translate(-(bb.min.x+bb.max.x)/2,-bb.min.y,-(bb.min.z+bb.max.z)/2);g.scale(sx,sy,sz);
- measurements[key]??={sourceTriangles:tris(source),sourceBounds:size.toArray(),fitScale:[sx,sy,sz],adapter:ADAPTERS[b.type]};
+ g.rotateZ(b.lean??0);g.computeBoundingBox();const size=g.boundingBox.getSize(new THREE.Vector3());
+ // Anchor the fitted body in the envelope; mirrors/helmets retain their extent.
+ g.translate(-(body.min.x+body.max.x)/2,-body.min.y,-(body.min.z+body.max.z)/2);g.scale(fit,fit,fit);
+ measurements[key]??={sourceTriangles:tris(source),sourceBounds:size.toArray(),fitScale:[fit,fit,fit],adapter:ADAPTERS[b.type]};
  const k=g.attributes.aKit,c=g.attributes.color,paint=new THREE.Color(paintHex),opt=new Float32Array(k.count);
  for(let i=0;i<k.count;i++){
   if(k.getZ(i)!==0)throw Error('Rider limb in parked geometry');
@@ -238,12 +283,12 @@ export function buildParkedRows(plan,options={}){
   for(const m of meshes.splice(0)){m.removeFromParent();m.geometry.dispose();}batches.length=0;
   own.material?.dispose();own.material=null;own.target?.dispose();own.target=null;own.targetBytes=0;
   for(const g of own.temporary)g.dispose();own.temporary.clear();
-  for(const g of cache.values())g.dispose();cache.clear();last=null;
+  for(const g of cache.values())if(g.isBufferGeometry)g.dispose();cache.clear();last=null;
  }
  function resources(){
   const gpuGeometry=meshes.reduce((n,m)=>n+bytes(m.geometry),0),rangeBytes=batches.reduce((n,b)=>n+b.ranges.reduce((s,r)=>s+r.indices.byteLength,0),0);
-  const variantBytes=[...cache.values()].reduce((n,g)=>n+bytes(g),0);
-  return {geometries:meshes.length,buffers:meshes.reduce((n,m)=>n+Object.keys(m.geometry.attributes).length+1,0),variantGeometries:cache.size,textures:own.target?1:0,renderTargets:own.target?1:0,canvases:0,warmRegistrations:warm.length,gpuBytes:gpuGeometry+own.targetBytes,cpuBytes:gpuGeometry+rangeBytes+variantBytes,variantBytes,bakePeakBytes:own.bakePeakBytes};
+  const variants=[...cache.values()].filter(g=>g.isBufferGeometry),variantBytes=variants.reduce((n,g)=>n+bytes(g),0);
+  return {geometries:meshes.length,buffers:meshes.reduce((n,m)=>n+Object.keys(m.geometry.attributes).length+1,0),variantGeometries:variants.length,textures:own.target?1:0,renderTargets:own.target?1:0,canvases:0,warmRegistrations:warm.length,gpuBytes:gpuGeometry+own.targetBytes,cpuBytes:gpuGeometry+rangeBytes+variantBytes,variantBytes,bakePeakBytes:own.bakePeakBytes};
  }
  function validate(){
   if(options.castShadow===true&&(!Number.isSafeInteger(options.shadowPasses)||options.shadowPasses<0))throw Error('Parked shadows require an explicit shadowPasses count');
@@ -344,7 +389,7 @@ export function buildParkedRows(plan,options={}){
  }
  function frameStats(){
   const empty={profile,calls:0,shadowCalls:0,callsTotal:0,activeTriangles:0,triangles:0,submittedTriangles:0,shadowTriangles:0,shadowSubmittedTriangles:0,visible:{near:[],mid:[],far:[]},cells:[],budget:budget(profile,0,0,0,options.budgetUsage)};
-  return JSON.parse(JSON.stringify({...(!disposed&&!lost&&last?last:empty),resources:resources(),adapters:ADAPTERS,geometry:measurements,lod:policy,plannedMembers:byId.size,plannedRows:rowById.size,missingSourceVariants:[]}));
+  return JSON.parse(JSON.stringify({...(!disposed&&!lost&&last?last:empty),resources:resources(),adapters:ADAPTERS,geometry:measurements,lod:policy,plannedMembers:byId.size,plannedRows:rowById.size,missingSourceVariants:MISSING_SOURCE_VARIANTS}));
  }
  function contextLost(event){event.preventDefault?.();if(disposed)return;lost=true;epoch++;cleanup();}
  function contextRestored(){if(disposed)return;lost=false;schedule();}
