@@ -8,6 +8,34 @@ import { event as audioEvent } from '../audio.js';
 import {EMOTES,emoteAllowed} from '../shared/emotes.js';
 import {MODE} from '../shared/constants.js';
 
+// Only an enabled I1 host can prepare/borrow the instance owned by openPhoto.
+// Tokens stay in this module; late/expired preparatory shows never open a UI.
+const jobPreparations = new WeakMap();
+const prepareJob = Symbol('photo4.prepare'), openJob = Symbol('photo4.borrow');
+export function preparePhotoJobMode(game, { enabled, signal, timeoutMs = 8000 } = {}) {
+  if (enabled !== true) return Promise.reject(Error('photo_job_disabled'));
+  if (typeof game.openPhoto !== 'function') return Promise.reject(Error('photo_entry_unavailable'));
+  if (signal?.aborted) return Promise.reject(Error('photo_session_unavailable'));
+  if (jobPreparations.has(game)) return Promise.reject(Error('photo_prepare_busy'));
+  return new Promise((resolve, reject) => {
+    const request = { token: {}, instance: null };
+    let settled = false;
+    const finish = error => {
+      if (settled) return; settled = true; clearTimeout(timer);
+      signal?.removeEventListener('abort', abort);
+      if (jobPreparations.get(game) === request) jobPreparations.delete(game);
+      if (error) reject(error); else resolve(request.instance);
+    };
+    const abort = () => finish(Error('photo_session_unavailable'));
+    const timer = setTimeout(() => finish(Error('photo_ready_timeout')), Math.min(30000, Math.max(1, timeoutMs)));
+    jobPreparations.set(game, request); signal?.addEventListener('abort', abort, { once: true });
+    Promise.resolve().then(() => game.openPhoto({ [prepareJob]: request.token })).then(() => {
+      // openPhoto deliberately swallows errors. Its return is never readiness.
+      finish(request.instance ? null : Error('photo_registration_unavailable'));
+    }, () => finish(Error('photo_entry_unavailable')));
+  });
+}
+
 // Camera always stays within a 12 m sphere around the live authoritative avatar.
 // GROUP uploads bind a server-issued capture ticket; the renderer supplies no
 // movement/quest position evidence.
@@ -19,6 +47,7 @@ export function createPhotoMode({ ctx, entitlements, lang }) {
   const root = document.createElement('section'); root.className = 'd4-photo u3-photo4'; root.hidden = true;
   root.setAttribute('aria-label','Phố Cảng'); document.body.append(root);
   let active = false, yaw = 0, pitch = .12, distance = 7, filter = 'none', frame = '', selectedTitle = '', pending = false, generation = 0, shootingMode='photo';
+  let jobAdapter, jobLease = null, encoding = false, destroyed = false;
   const camera = ctx.camera.clone(), filters = { none:'none', warm:'sepia(0.12) saturate(1.04)', soft:'saturate(0.88) contrast(0.96)', phuong:'sepia(0.35) saturate(1.7) hue-rotate(-22deg)', sunset:'sepia(0.6) saturate(1.5) hue-rotate(-8deg) brightness(1.08)', film:'grayscale(0.6) sepia(0.45) contrast(1.15)', harbor:'saturate(1.12) contrast(1.06)' };
   const labelImages=new Map();let captureLabels=null;
   async function prepareLabels(){
@@ -50,9 +79,9 @@ export function createPhotoMode({ ctx, entitlements, lang }) {
     controlsTarget=controls;
     button(tr('Đóng tuỳ chọn','Close options'),'close',()=>{controls.hidden=true;optionsButton.setAttribute('aria-expanded','false');optionsButton.focus();});
     if(!firstPerson){
-      field(tr('Xoay ngang','Orbit'),'range',-Math.PI,Math.PI,yaw,v=>yaw=v);
-      field(tr('Góc nhìn','Elevation'),'range',-.2,1.15,pitch,v=>pitch=v);
-      field(tr('Khoảng cách (2–12 m)','Distance (2–12 m)'),'range',2,12,distance,v=>distance=v);
+      field(tr('Xoay ngang','Orbit'),'range',-Math.PI,Math.PI,yaw,v=>{yaw=v;moveJobOrbit();});
+      field(tr('Góc nhìn','Elevation'),'range',-.2,1.15,pitch,v=>{pitch=v;moveJobOrbit();});
+      field(tr('Khoảng cách (2–12 m)','Distance (2–12 m)'),'range',2,12,distance,v=>{distance=v;moveJobOrbit();});
     }
     const l=document.createElement('label');l.className='pc-field';l.textContent=tr('Bộ lọc nhẹ','Gentle filter');const s=document.createElement('select');s.className='pc-input';
     for(const [v,name] of [['none',tr('Tự nhiên','Natural')],['phuong',tr('Phượng','Flamboyant')],['sunset',tr('Hoàng hôn','Sunset')],['film',tr('Phim cũ','Film')],['harbor',tr('Đêm cảng','Harbour night')],['warm',tr('Ấm nhẹ','Warm')],['soft',tr('Dịu','Soft')]]){const o=document.createElement('option');o.value=v;o.textContent=name;s.append(o);}s.value=filter;s.onchange=()=>{filter=s.value;document.body.style.setProperty('--d4-photo-filter',filters[filter]);for(const input of filterChoices.querySelectorAll('input'))input.checked=input.value===filter;};l.append(s);controls.append(l);
@@ -62,13 +91,13 @@ export function createPhotoMode({ ctx, entitlements, lang }) {
     choice(tr('Khung đã nhận','Owned frame'),owned.filter(id=>id.startsWith('d4_frame_')),frame,v=>frame=v);
     choice(tr('Danh hiệu đã nhận','Owned title'),owned.filter(id=>id.startsWith('d4_title_')),selectedTitle,v=>selectedTitle=v);
     controlsTarget=dock;
-    if(!firstPerson){const zoom=choices(dock,tr('Thu phóng','Zoom'),[['wide','0,5'],['normal','1×'],['close','2']],distance>=10?'wide':distance<=4?'close':'normal',value=>{distance=({wide:12,normal:7,close:3.5})[value];});zoom.classList.add('a4-photo-zoom');}
-    if(!firstPerson){const modes=choices(dock,tr('Chế độ chụp','Photo mode'),[['photo',tr('Ảnh','Photo')],['portrait',tr('Chân dung','Portrait')],['selfie',tr('Tự sướng','Selfie')]],shootingMode,value=>{shootingMode=value;distance=value==='photo'?7:3.5;pitch=value==='selfie'?.2:.12;yaw=value==='selfie'?Math.PI:0;render();});modes.classList.add('a4-photo-modes');}
+    if(!firstPerson){const zoom=choices(dock,tr('Thu phóng','Zoom'),[['wide','0,5'],['normal','1×'],['close','2']],distance>=10?'wide':distance<=4?'close':'normal',value=>{distance=({wide:12,normal:7,close:3.5})[value];moveJobOrbit();});zoom.classList.add('a4-photo-zoom');}
+    if(!firstPerson){const modes=choices(dock,tr('Chế độ chụp','Photo mode'),[['photo',tr('Ảnh','Photo')],['portrait',tr('Chân dung','Portrait')],['selfie',tr('Tự sướng','Selfie')]],shootingMode,value=>{shootingMode=value;distance=value==='photo'?7:3.5;pitch=value==='selfie'?.2:.12;yaw=value==='selfie'?Math.PI:0;moveJobOrbit();render();});modes.classList.add('a4-photo-modes');}
     const filterChoices=choices(dock,tr('Bộ lọc','Filters'),[['none',tr('Gốc','Natural')],['phuong',tr('Phượng','Flamboyant')],['sunset',tr('Hoàng hôn','Sunset')],['film',tr('Phim cũ','Film')],['harbor',tr('Đêm cảng','Harbour night')]],filter,value=>{filter=value;s.value=value;document.body.style.setProperty('--d4-photo-filter',filters[filter]);});filterChoices.classList.add('a4-photo-filters');
     for(const input of filterChoices.querySelectorAll('input')){const image=node(input.nextElementSibling,'img',null,'a4-filter-preview');image.alt='';image.style.filter=filters[input.value];if(previewImage)image.src=previewImage;input.nextElementSibling.prepend(image);}
     const shutterRow=node(dock,'div',null,'a4-photo-shutter-row');controlsTarget=shutterRow;
     const library=button(tr('Thư viện','Library'),'history',()=>{render();const sheet=root.querySelector('.a4-photo-gallery');sheet.hidden=false;root.querySelector('.a4-photo-library').setAttribute('aria-expanded','true');sheet.querySelector('button').focus();});library.classList.add('a4-photo-library');library.setAttribute('aria-label',tr('Thư viện, '+gallery.length+' ảnh','Library, '+gallery.length+' photos'));library.setAttribute('aria-expanded','false');
-    const shutter=button('','camera',async()=>{if(pending||shutter.disabled)return;shutter.disabled=true;status.textContent=tr('Đang lưu…','Saving…');const token=generation;try{const labels=await prepareLabels();if(!active||token!==generation)return;captureLabels=labels;pending=true;}catch{status.textContent=tr('Chưa tải được chữ ký ảnh. Thử lại nhé.','Could not load the photo signature. Please retry.');}finally{shutter.disabled=false;}});shutter.classList.add('a4-shutter');shutter.setAttribute('aria-label',tr('Chụp và lưu ảnh có chữ ký Phố Cảng','Capture and save signed Phố Cảng photo'));
+    const shutter=button('','camera',async()=>{if(pending||jobLease&&encoding||shutter.disabled)return;shutter.disabled=true;status.textContent=tr('Đang lưu…','Saving…');const token=generation;try{const labels=await prepareLabels();if(!active||token!==generation)return;captureLabels=labels;pending=true;}catch{status.textContent=tr('Chưa tải được chữ ký ảnh. Thử lại nhé.','Could not load the photo signature. Please retry.');}finally{shutter.disabled=false;}});shutter.classList.add('a4-shutter');shutter.setAttribute('aria-label',tr('Chụp và lưu ảnh có chữ ký Phố Cảng','Capture and save signed Phố Cảng photo'));
     const pose=button(tr('Tạo dáng','Pose'),'pose',()=>{poses.hidden=!poses.hidden;pose.setAttribute('aria-expanded',String(!poses.hidden));});pose.classList.add('a4-photo-pose');pose.setAttribute('aria-expanded','false');
     const poses=node(root,'div',null,'a4-photo-poses');poses.hidden=true;controlsTarget=poses;
     const mode=ctx.pState?.mounted?MODE.MOTO:ctx.pState?.sit?MODE.SIT:MODE.WALK;
@@ -80,6 +109,7 @@ export function createPhotoMode({ ctx, entitlements, lang }) {
     if(groupCapture)status.textContent=tr('Ảnh nhiệm vụ nhóm · chỉ ảnh lượt này được gửi cho nhóm.','Group task photo · only this capture is shared with your group.');
   }
   const offFrame=on('frame',()=>{
+    if(jobLease){if(!jobLease.current()){jobLease.dispose();return;}constrain(camera.position);camera.aspect=ctx.renderer.domElement.width/ctx.renderer.domElement.height;camera.updateProjectionMatrix();return;}
     if(!active)return;if(firstPerson){camera.aspect=ctx.renderer.domElement.width/ctx.renderer.domElement.height;camera.updateProjectionMatrix();return;}const p=ctx.pState.pos;
     const dx=Math.sin(yaw)*Math.cos(pitch)*distance,dy=Math.sin(pitch)*distance,dz=Math.cos(yaw)*Math.cos(pitch)*distance;
     camera.position.set(p.x+dx,p.y+1.7+dy,p.z+dz);
@@ -89,11 +119,16 @@ export function createPhotoMode({ ctx, entitlements, lang }) {
     camera.aspect=ctx.renderer.domElement.width/ctx.renderer.domElement.height;camera.updateProjectionMatrix();camera.lookAt(anchor);
   });
   const offRender=on('rendered',()=>{
-    if(!active||!pending)return;pending=false;const epoch=generation,photoLandmark=landmarkId,tags=tourTag?['tour']:[];
+    if(!active||!pending)return;pending=false;const epoch=generation,photoLandmark=landmarkId,tags=typeof jobLease!=='undefined'&&jobLease?[...jobLease.tags]:tourTag?['tour']:[];
     void audioEvent('job.photo.shutter');
     try {
       const source=ctx.renderer.domElement,canvas=document.createElement('canvas');canvas.width=source.width;canvas.height=source.height;
-      const g=canvas.getContext('2d');g.filter=filters[filter];g.drawImage(source,0,0);g.filter='none';
+      const lease=typeof jobLease==='undefined'?null:jobLease,ticket=lease?.ticket;
+      const valid=()=>!lease||jobLease===lease&&lease.current()&&lease.ticket===ticket;
+      // Trusted UTC and geometry are copied at the same boundary as the pixels.
+      const g=canvas.getContext('2d');g.filter=filters[filter];
+      const leaseShot=lease?snapshot(lease.captureNow()):null;
+      g.drawImage(source,0,0);g.filter='none';
       const margin=Math.max(16,canvas.width*.02),size=Math.max(18,canvas.width*.025),tokens=getComputedStyle(root);
       const color=name=>tokens.getPropertyValue(`--${name}`).trim();
       g.fillStyle=color('bg-deep');g.fillRect(0,canvas.height-size*2.8-margin,canvas.width,size*2.8+margin);
@@ -104,9 +139,11 @@ export function createPhotoMode({ ctx, entitlements, lang }) {
       if(selectedTitle&&entitlements().includes(selectedTitle)){const row=selectedTitle==='d4_title_lamplighter'?1:Number(selectedTitle.slice(9))+1;if(Number.isInteger(row)&&row>=1&&row<=31)label(row,canvas.height-margin-size*.85,size*.6/32);}
       if(frame&&entitlements().includes(frame)){g.strokeStyle=color(frame==='d4_frame_leaf'?'green':'sun');g.lineWidth=Math.max(4,margin*.3);g.strokeRect(margin*.5,margin*.5,canvas.width-margin,canvas.height-margin);if(frame==='d4_frame_window'){g.beginPath();g.moveTo(canvas.width/2,margin*.5);g.lineTo(canvas.width/2,margin*2);g.stroke();}if(frame==='d4_frame_notebook'){g.setLineDash([6,8]);g.strokeRect(margin,margin,canvas.width-2*margin,canvas.height-2*margin);}}
       const capture=groupCapture;
-      let shot=null;try{if(ctx.v2?.getV2Enabled())shot=Object.freeze({version:1,capturedAtMs:Date.now(),width:canvas.width,height:canvas.height,position:Object.freeze({x:ctx.pState.pos.x,y:ctx.pState.pos.y,z:ctx.pState.pos.z}),camera:Object.freeze({x:camera.position.x,y:camera.position.y,z:camera.position.z,qx:camera.quaternion.x,qy:camera.quaternion.y,qz:camera.quaternion.z,qw:camera.quaternion.w,fov:camera.fov}),landmarkId:photoLandmark??null,tags:Object.freeze([...tags])});}catch{}
-      canvas.toBlob(async blob=>{if(!blob||!active||generation!==epoch)return;const photo=rememberPhoto(blob,{tags,landmarkId:photoLandmark});
-        try{if(shot&&ctx.v2?.getV2Enabled())window.dispatchEvent(new CustomEvent('hp-photo-shot',{detail:Object.freeze({...shot,photoId:photo.photoId,blob})}));}catch{}
+      let shot=leaseShot;try{if(!lease&&ctx.v2?.getV2Enabled())shot=Object.freeze({version:1,capturedAtMs:Date.now(),width:canvas.width,height:canvas.height,position:Object.freeze({x:ctx.pState.pos.x,y:ctx.pState.pos.y,z:ctx.pState.pos.z}),camera:Object.freeze({x:camera.position.x,y:camera.position.y,z:camera.position.z,qx:camera.quaternion.x,qy:camera.quaternion.y,qz:camera.quaternion.z,qw:camera.quaternion.w,fov:camera.fov}),landmarkId:photoLandmark??null,tags:Object.freeze([...tags])});}catch{}
+      if(lease)encoding=true;
+      canvas.toBlob(async blob=>{if(lease&&generation===epoch)encoding=false;if(!blob){lease?.cancelCapture();return;}if(!active||generation!==epoch||!valid())return;const photo=rememberPhoto(blob,{tags,landmarkId:photoLandmark});
+        try{if(!lease){if(shot&&ctx.v2?.getV2Enabled())window.dispatchEvent(new CustomEvent('hp-photo-shot',{detail:Object.freeze({...shot,photoId:photo.photoId,blob})}));}
+          else if(shot&&ctx.v2?.getV2Enabled()&&valid()){const detail=Object.freeze({...shot,photoId:photo.photoId,blob});window.dispatchEvent(new CustomEvent('hp-photo-shot',{detail}));if(valid())lease.commit(detail);}}catch{}
         const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`Pho-Cang-${new Date().toISOString().replace(/[:.]/g,'-')}.png`;a.click();ctx.resident?.signal('photo:saved');gallery.push({url,name:a.download});while(gallery.length>8)URL.revokeObjectURL(gallery.shift().url);root.querySelector('.a4-photo-library')?.setAttribute('aria-label',tr('Thư viện, '+gallery.length+' ảnh','Library, '+gallery.length+' photos'));status.textContent=tr('Ảnh đã lưu.','Photo saved.');
         if(capture)try {
           const thumb=document.createElement('canvas');thumb.width=384;thumb.height=216;thumb.getContext('2d').drawImage(canvas,0,0,384,216);
@@ -115,9 +152,83 @@ export function createPhotoMode({ ctx, entitlements, lang }) {
           window.dispatchEvent(new CustomEvent('hp3d:talent-group-photo',{detail:{instanceId:capture.instanceId,photoId:result.data.id}}));
         }catch{if(active&&generation===epoch)status.textContent=tr('Ảnh đã lưu tại máy; chưa gửi được cho nhóm. Hãy thử lại.','Photo saved locally; could not send it to the group. Please retry.');}
       },'image/png');
-    }catch{status.textContent=tr('Chưa lưu được ảnh. Hãy thử lại.','Could not save. Please try again.');}
+    }catch{if(typeof jobLease!=='undefined'&&jobLease){encoding=false;jobLease.cancelCapture();}status.textContent=tr('Chưa lưu được ảnh. Hãy thử lại.','Could not save. Please try again.');}
   });
-  function hide(){active=false;pending=false;generation++;previewOff();previewOff=()=>{};ctx.photoMode=null;root.hidden=true;document.body.classList.remove('d4-photograph');document.body.style.removeProperty('--d4-photo-filter');ctx.releaseKeys?.();if(returnFocus?.isConnected)returnFocus.focus();}
+  function hide(){hideOwned(true);}
+  function hideOwned(restore){const focused=root.contains(document.activeElement);active=false;pending=false;encoding=false;generation++;previewOff();previewOff=()=>{};jobLease?.cancelCapture();if(!jobLease)ctx.photoMode=null;root.hidden=true;document.body.classList.remove('d4-photograph');document.body.style.removeProperty('--d4-photo-filter');if(restore)ctx.releaseKeys?.();if(restore&&(!jobLease||focused)&&returnFocus?.isConnected)returnFocus.focus();}
   const key=e=>{if(!active)return;if(e.key==='Escape'){e.preventDefault();const sheet=root.querySelector('.a4-photo-controls:not([hidden]),.a4-photo-poses:not([hidden]),.a4-photo-gallery:not([hidden])');if(sheet){sheet.hidden=true;for(const b of root.querySelectorAll('[aria-expanded=true]'))b.setAttribute('aria-expanded','false');root.querySelector('button').focus();}else hide();}if(e.key==='Tab'){const controls=[...root.querySelectorAll('button,a,input,select')].filter(n=>!n.disabled&&n.getClientRects().length),first=controls[0],last=controls.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}}};document.addEventListener('keydown',key);
-  return {show(options={}){returnFocus=document.activeElement;options={...ctx.tourPhoto,...options};groupCapture=options.groupCapture?{instanceId:options.groupCapture.instanceId,captureId:options.groupCapture.captureId}:null;tourTag=Array.isArray(options.tags)&&options.tags.includes('tour');landmarkId=typeof options.landmarkId==='string'?options.landmarkId:undefined;firstPerson=!!ctx.fpv?.selected;if(firstPerson){ctx.fpv.copyEyeCamera(camera);camera.userData.fpv=true;}else camera.userData.fpv=false;ctx.releaseKeys?.();active=true;ctx.photoMode={camera};root.hidden=false;document.body.classList.add('d4-photograph');document.body.style.setProperty('--d4-photo-filter',filters[filter]);previewImage=null;render();previewOff();previewOff=on('rendered',()=>{previewOff();previewOff=()=>{};if(!active)return;try{const thumb=document.createElement('canvas');thumb.width=104;thumb.height=104;thumb.getContext('2d').drawImage(ctx.renderer.domElement,0,0,104,104);previewImage=thumb.toDataURL('image/webp',.65);for(const image of root.querySelectorAll('.a4-filter-preview'))image.src=previewImage;}catch{}});root.querySelector('button').focus();},hide,destroy(){hide();offFrame();offRender();for(const photo of gallery)URL.revokeObjectURL(photo.url);gallery=[];document.removeEventListener('keydown',key);root.remove();}};
+  function snapshot(capturedAtMs) {
+    return Object.freeze({version:1,capturedAtMs,width:ctx.renderer.domElement.width,height:ctx.renderer.domElement.height,
+      position:Object.freeze({x:ctx.pState.pos.x,y:ctx.pState.pos.y,z:ctx.pState.pos.z}),
+      camera:Object.freeze({x:camera.position.x,y:camera.position.y,z:camera.position.z,qx:camera.quaternion.x,qy:camera.quaternion.y,qz:camera.quaternion.z,qw:camera.quaternion.w,fov:camera.fov}),
+      landmarkId:landmarkId??null,tags:Object.freeze(jobLease?[...jobLease.tags]:tourTag?['tour']:[])});
+  }
+  function moveJobOrbit(){
+    if(!jobLease?.current())return;
+    const p=ctx.pState.pos,next=camera.clone(),anchor=new THREE.Vector3(p.x,p.y+1.7,p.z);
+    next.position.set(p.x+Math.sin(yaw)*Math.cos(pitch)*distance,p.y+1.7+Math.sin(pitch)*distance,p.z+Math.cos(yaw)*Math.cos(pitch)*distance);
+    constrain(next.position);next.lookAt(anchor);
+    jobLease.setPose({camera:{x:next.position.x,y:next.position.y,z:next.position.z,qx:next.quaternion.x,qy:next.quaternion.y,qz:next.quaternion.z,qw:next.quaternion.w}});
+  }
+  function constrain(position) {
+    const p=ctx.pState.pos,anchor=new THREE.Vector3(p.x,p.y+1.7,p.z),next=position.clone(),delta=next.clone().sub(anchor);
+    if(delta.length()>12)next.copy(anchor).add(delta.setLength(12));
+    next.y=Math.max(next.y,ctx.surfaceY(next.x,next.z)+.5);
+    if(![next.x,next.y,next.z].every(Number.isFinite)||next.distanceTo(anchor)>12+1e-8)throw Error('photo_camera_surface_unreachable');
+    position.copy(next);
+  }
+  function makeJobAdapter() {
+    return Object.freeze({
+      available:()=>!destroyed&&!active&&!jobLease,
+      borrow({current,captureNow,onCapture,focus}) {
+        if(destroyed||active||jobLease)throw Error('photo_camera_busy');
+        const initial=camera.position.clone();constrain(initial);
+        const prior={mode:ctx.photoMode,camera:camera.clone(),tourTag,landmarkId,firstPerson,groupCapture,returnFocus,yaw,pitch,distance};
+        const mode={camera};let ended=false,resolveCapture,rejectCapture;
+        const lease={token:{},ticket:{},tags:[],
+          current:()=>!ended&&jobLease===lease&&ctx.photoMode===mode&&current(),
+          captureNow,
+          cancelCapture(){lease.ticket={};pending=false;encoding=false;generation++;rejectCapture?.(Error('photo_capture_cancelled'));resolveCapture=rejectCapture=null;},
+          commit(detail){if(!lease.current())return;onCapture(detail);resolveCapture?.(detail);resolveCapture=rejectCapture=null;},
+          read(){if(!lease.current())return null;return snapshot(undefined);},
+          setPose(patch){
+            if(!lease.current())throw Error('photo_lease_unavailable');
+            const c=patch?.camera??{},next=camera.position.clone(),q=camera.quaternion.clone();
+            for(const [key,value]of Object.entries(c))if(!['x','y','z','qx','qy','qz','qw','fov'].includes(key)||!Number.isFinite(value))throw Error('photo_pose_invalid');
+            for(const k of ['x','y','z'])if(k in c)next[k]=c[k];
+            for(const [i,k]of ['qx','qy','qz','qw'].entries())if(k in c)q[['x','y','z','w'][i]]=c[k];
+            const fov=c.fov??camera.fov;
+            if(q.lengthSq()<1e-12||!(fov>0&&fov<180))throw Error('photo_pose_invalid');
+            if(patch?.tags!==undefined&&(!Array.isArray(patch.tags)||patch.tags.some(t=>typeof t!=='string'||t.length>128)||patch.tags.length>64||new Set(patch.tags).size!==patch.tags.length))throw Error('photo_pose_invalid');
+            constrain(next);q.normalize();
+            // Player position is evidence from the avatar; a framing patch
+            // never moves it, even when G6 supplies task.view.position.
+            lease.cancelCapture();camera.position.copy(next);camera.quaternion.copy(q);camera.fov=fov;camera.updateProjectionMatrix();
+            if(typeof patch?.landmarkId==='string'||patch?.landmarkId===null)landmarkId=patch.landmarkId;
+            if(patch?.tags)lease.tags=[...patch.tags];
+            const delta=camera.position.clone().sub(new THREE.Vector3(ctx.pState.pos.x,ctx.pState.pos.y+1.7,ctx.pState.pos.z));
+            distance=Math.max(2,delta.length());pitch=Math.max(-.2,Math.min(1.15,Math.asin(delta.y/Math.max(.001,delta.length()))));yaw=Math.atan2(delta.x,delta.z);
+          },
+          async open(){
+            if(!lease.current())throw Error('photo_lease_unavailable');
+            lease.cancelCapture();
+            const result=new Promise((resolve,reject)=>{resolveCapture=resolve;rejectCapture=reject;});result.catch(()=>{});
+            await ctx.openPhoto({[openJob]:lease.token});
+            if(!lease.current()||!active){lease.cancelCapture();throw Error('photo_open_unavailable');}
+            return result;
+          },
+          dispose(){
+            if(ended)return;const owned=jobLease===lease&&ctx.photoMode===mode;
+            if(jobLease===lease)hideOwned(owned);
+            if(owned){camera.copy(prior.camera);ctx.photoMode=prior.mode;}
+            lease.cancelCapture();ended=true;
+            if(jobLease===lease){jobLease=null;if(owned){tourTag=prior.tourTag;landmarkId=prior.landmarkId;firstPerson=prior.firstPerson;groupCapture=prior.groupCapture;returnFocus=prior.returnFocus;yaw=prior.yaw;pitch=prior.pitch;distance=prior.distance;}}
+          },
+        };
+        jobLease=lease;ctx.photoMode=mode;camera.position.copy(initial);tourTag=false;landmarkId=undefined;groupCapture=null;firstPerson=false;camera.userData.fpv=false;returnFocus=focus;
+        return Object.freeze({read:lease.read,setPose:lease.setPose,open:lease.open,dispose:lease.dispose,current:lease.current});
+      },
+    });
+  }
+  return {show(options={}){if(Object.hasOwn(options,prepareJob)){const request=jobPreparations.get(ctx);if(request&&request.token===options[prepareJob]&&!destroyed)request.instance=jobAdapter??=makeJobAdapter();return;}const borrowed=Object.hasOwn(options,openJob);if(borrowed){if(!jobLease?.current()||jobLease.token!==options[openJob])return;}else jobLease?.dispose();returnFocus=document.activeElement;options=borrowed?{landmarkId,tags:jobLease.tags}:{...ctx.tourPhoto,...options};groupCapture=options.groupCapture?{instanceId:options.groupCapture.instanceId,captureId:options.groupCapture.captureId}:null;tourTag=Array.isArray(options.tags)&&options.tags.includes('tour');landmarkId=typeof options.landmarkId==='string'?options.landmarkId:undefined;firstPerson=!borrowed&&!!ctx.fpv?.selected;if(firstPerson){ctx.fpv.copyEyeCamera(camera);camera.userData.fpv=true;}else camera.userData.fpv=false;ctx.releaseKeys?.();active=true;if(!borrowed)ctx.photoMode={camera};root.hidden=false;document.body.classList.add('d4-photograph');document.body.style.setProperty('--d4-photo-filter',filters[filter]);previewImage=null;render();previewOff();previewOff=on('rendered',()=>{previewOff();previewOff=()=>{};if(!active)return;try{const thumb=document.createElement('canvas');thumb.width=104;thumb.height=104;thumb.getContext('2d').drawImage(ctx.renderer.domElement,0,0,104,104);previewImage=thumb.toDataURL('image/webp',.65);for(const image of root.querySelectorAll('.a4-filter-preview'))image.src=previewImage;}catch{}});root.querySelector('button').focus();},hide,destroy(){const borrowed=!!jobLease;jobLease?.dispose();destroyed=true;if(!borrowed)hide();offFrame();offRender();for(const photo of gallery)URL.revokeObjectURL(photo.url);gallery=[];document.removeEventListener('keydown',key);root.remove();}};
 }
