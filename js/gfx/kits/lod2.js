@@ -53,11 +53,27 @@ export function buildLod2Chunks(input,{profile='T3',catalog=input.catalog??MATER
    /^(?:porch|arcade_bay|eave|chimney|retrofit|roof-tank|roof-antenna)$/.test(part.module??'')||/^awn_/.test(part.mod??'')||
    part.plugin&&part.mod==='pool');
   for(const part of selected)for(const face of primitiveFaces(part)){
-   if(Math.abs(face.normal[1])<.25)continue;
+   if(face.normal[1]<.25)continue;
    appendQuad(c,face.vertices,face.normal,{encoded:roof.encoded,color:rgb,tint:wallRGB,metric:[0,0,0,0]});
   }
  }
  // Roof colour uses the same token's expected mean, never a sun-baked value.
- for(const r of roof.chunks){const out=emptyChunk('kitlod2','lod2');for(let i=0;i<r.index.length;i+=3){const ids=Array.from(r.index.slice(i,i+3)),v=ids.map(j=>Array.from(r.positions.slice(j*3,j*3+3))),n=Array.from(r.normals.slice(ids[0]*3,ids[0]*3+3)),row=catalog.materials.find(m=>m.uid===r.uids[r.gfxMat[ids[0]]]),mean=input.colours?.roof??styleColours?.roof??(row?tokens.token(row.tok).albedo_srgb.typ:'#888888');appendQuad(out,v,n,{encoded:roof.encoded,color:[255,255,255],tint:paintLinear(mean),metric:[0,0,0,0]});}const off=c.positions.length/3,triOff=c.index.length/3;c.paramGroups.push(...out.paramGroups.map(g=>({...g,vertices:g.vertices.map(v=>v+off),triangles:g.triangles.map(t=>t+triOff)})));for(const k of ['positions','normals','uvs','colors','gfxMat','gfxTint','gfxAux','kitBld','cardLayer','cardUV','cardRect','cardMetric','kitWin','kitWinFB','kitNight','kitGlow'])c[k].push(...out[k]);c.index.push(...out.index.map(x=>x+off));for(let a=0;a<3;a++){c.bbox.min[a]=Math.min(c.bbox.min[a],out.bbox.min[a]);c.bbox.max[a]=Math.max(c.bbox.max[a],out.bbox.max[a]);}}
+ for(const r of roof.chunks){
+  // Share each source vertex/index directly. A paramGroup is a material group,
+  // not a polygon; retriangulating it joins unrelated roof facets.
+  const offset=c.positions.length/3,triangleOffset=c.index.length/3;
+  for(let v=0;v<r.positions.length/3;v++){
+   const row=catalog.materials.find(m=>m.uid===r.uids[r.gfxMat[v]]),
+    mean=input.colours?.roof??styleColours?.roof??(row?tokens.token(row.tok).albedo_srgb.typ:'#888888');
+   c.positions.push(...r.positions.slice(v*3,v*3+3));c.normals.push(...r.normals.slice(v*3,v*3+3));c.uvs.push(...r.uvs.slice(v*2,v*2+2));
+   c.colors.push(255,255,255);c.gfxMat.push(0);c.gfxTint.push(...paintLinear(mean));c.gfxAux.push(0,3,0,0);c.kitBld.push(roof.encoded);
+   c.cardLayer.push(0);c.cardUV.push(...r.uvs.slice(v*2,v*2+2));c.cardRect.push(...KIT_RENDER.cardWindowRect);c.cardMetric.push(0,0,0,0);
+   c.kitWin.push(0);c.kitWinFB.push(0,0);c.kitNight.push(0,0,.55,.02);c.kitGlow.push(0,1,0,0);
+  }
+  c.index.push(...Array.from(r.index,v=>v+offset));
+  c.paramGroups.push(...r.paramGroups.map(g=>({...g,vertices:g.vertices.map(v=>v+offset),triangles:g.triangles.map(t=>t+triangleOffset)})));
+  for(let axis=0;axis<3;axis++){c.bbox.min[axis]=Math.min(c.bbox.min[axis],r.bbox.min[axis]);c.bbox.max[axis]=Math.max(c.bbox.max[axis],r.bbox.max[axis]);}
+ }
+
  const chunk=finishChunk(c);return {id:rec.id,lod:2,chunks:[chunk],emit:{tris:0},tris:chunk.tris,bytes:chunk.bytes,roofForm:roof.roof.form};
 }

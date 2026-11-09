@@ -2,15 +2,15 @@
 export const KIT_RENDER=Object.freeze({
  artTemple:{mieuDepth:4,mieuYard:2,mieuH:3,hallDepth:8.5,modernDepth:10,frontDepth:6,
   sanctuaryDepth:6,linkDepth:3,linkWidth:3,linkWidthFraction:.22,sanctuaryWidth:.35,
-  yardDepth:6,gateDepth:3,gateWidth:9,gateH:5.2,modernGateH:7,ancestorsDepth:5,gardenDepth:4,
+  yardDepth:4,gateDepth:3,gateWidth:9,gateH:5.2,modernGateH:7,ancestorsDepth:5,gardenDepth:4,
   hallWidthFraction:.74,podiumMin:.9,podiumMax:1.5,yardH:.04,sideBarM:3,sideBarHeight:.7,
   bellM:3.2,bellH:3.2,sideWidthFraction:.2,bonsaiFraction:.32,statueM:1.6,statueH:3.6,
   stupaM:2.2,stupaTierH:.9,stupaTaper:.83,stupaTierWeights:[.35,.45,.2],stupaPlanWeights:[.65,.2,.15],
   skirtH:1.1,skirtInset:.6,pillarM:.8,gateBeamH:.7,bellRadius:.45,bellMetalH:.9,statueWhite:'#ECE8DE',pondDepth:.3},
  // provisional (XB2aART), XD2-f789 §4: zone minima/fractions and uniform packing;
  // source modules supply gate/bell/stupa/skirt/statue sizes and authored tier/plan weights.
- artHighrise:{roofForm:'flat',parapetH:1.2,frameH:3.6,memberM:.4,frameSpan:6,frameBeamH:1.2,
-  finH:[4,8],finSpacing:1.5,finWidth:.24,finDepth:.6,slopedH:[6,9],slopeDegrees:[25,35],
+ artHighrise:{roofForm:'flat',parapetH:1.2,frameH:3.6,memberM:.4,frameSpan:6,frameBeamH:.45,
+  finH:[4,8],finSpacing:1.5,finWidth:.55,finDepth:.9,slopedH:[6,9],slopeDegrees:[25,35],
   barSetback:2,canopyH:.2,barTreeAnchors:4,screenArea:[.3,.6],screenH:[3,4.5],
   tanks:[2,6],tankR:.5,tankH:2.5,bmuH:.15,antennas:3,antennaH:3,antennaWidth:.08,antennaSpacing:1.2,
   chamferM:1.5,glazedCornerM:2,glazedRevealM:.25},
@@ -25,7 +25,7 @@ export const KIT_RENDER=Object.freeze({
  // school depth, hospital depth, projection/extra height and crown dimensions follow prose/modules.
  artIdentityStride:1024, // provisional (XB2aART), XD2-f123 §3: stable bay range per massing component.
  artFrench:{minWidth:7,minDepth:5,barFraction:.65,wingFraction:.36,avantDepth:.6,
-  avantMin:.8,avantMax:1.5,towerM:3,addedSetbackM:1,minAddedArea:4,cantedBayM:2.5},
+  avantMin:.8,avantMax:1.5,towerM:3,addedSetbackM:1.05,minAddedArea:4,cantedBayM:2.5},
  // provisional (XB2aART), XD2-f123 §3 fr_shop/fr_villa: composition fractions/minimum host sizes;
  // projection, tower, setback and canted-bay sizes are the cited authored dimensions.
  artRetrofit:{awningDepth:1.3,awningThickness:.08,awningPitch:10,awningFraction:.8,acCount:3,closedWidth:3.8,closedH:2.4,closedDepth:1.1},

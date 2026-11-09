@@ -7,6 +7,7 @@ import {KIT_RENDER} from './render_consts.js';
 import {templeStructure} from './temple.js';
 import {windowSpec,NIGHT_RULES,nightRuleIndex} from './night.js';
 import {mergeCoplanarRoofFaces} from './card_roof.js';
+import {clipFootprintFaces} from './massing.js';
 const {paintLinear,clampLum}=await import('../materials/tokens.js');
 export function emptyChunk(poolKey,kind){return {poolKey,kind,uids:[],positions:[],normals:[],uvs:[],colors:[],gfxMat:[],gfxTint:[],gfxAux:[],kitBld:[],cardLayer:[],cardUV:[],cardRect:[],cardMetric:[],kitWin:[],kitWinFB:[],kitNight:[],kitGlow:[],index:[],paramGroups:[],bbox:{min:[Infinity,Infinity,Infinity],max:[-Infinity,-Infinity,-Infinity]}};}
 export function finishChunk(c){for(const k of ['positions','normals','uvs','gfxTint','gfxAux','kitBld','cardLayer','cardUV','cardRect','cardMetric','kitWin','kitWinFB','kitNight','kitGlow'])c[k]=new Float32Array(c[k]);c.colors=new Uint8Array(c.colors);c.gfxMat=new Uint16Array(c.gfxMat);c.index=new (c.positions.length/3>65535?Uint32Array:Uint16Array)(c.index);c.tris=c.index.length/3;c.bytes=Object.values(c).reduce((n,v)=>n+(ArrayBuffer.isView(v)?v.byteLength:0),0);return c;}
@@ -23,15 +24,19 @@ export function simplifiedRoof(input,{profile,catalog,level=1}={}){
  const roofProfile=kitRaw.family==='temple'||profile==='T0'?'T1':profile;
  const source=input.colours?null:roofProfile===profile&&input.assembly?input.assembly:assembleBuilding({...input,profile:roofProfile,catalog});
  const roof=source?.roof??roofGeometry(rec,lay,frame,p,roofProfile),texRef=p.styleRoofMat||p.roofMat||p['roof.mat']||p.roofToken||p.token||(/^mkt\.roof/.test(p.roof||'')?p.roof:null);
- const roofFaces=roof.faces.filter(f=>f.surface||level===1&&
+ const roofFaces=roof.faces.filter(f=>(level===1&&rec.type?.pins?.roof||(f.normal?.[1]??0)>-.25)&&(f.surface||level===1&&
   (['fr_villa','fr_shop','civic','highrise_new','temple'].includes(kitRaw.family)||
-   Math.abs(f.normal[1])<.1&&Math.max(...f.vertices.map(v=>v[1]))-Math.min(...f.vertices.map(v=>v[1]))>KIT_RENDER.roofThickness*2));
+   Math.abs(f.normal[1])<.1&&Math.max(...f.vertices.map(v=>v[1]))-Math.min(...f.vertices.map(v=>v[1]))>KIT_RENDER.roofThickness*2)));
  if(source?.massing)roofFaces.push(...source.faces.filter(f=>f.surface&&f.role==='roof'&&Math.max(...f.vertices.map(v=>v[1]))<(rec.groundHeight??0)+lay.eave-1e-4));
  // roofSource may resolve a pinned/style material before returning the assembly.
  // Keep that face's colour too; resolving again from the caller's params can turn
  // the band into the wall paint (notably an indochine roof).
  const canonical=roofFaces.map(f=>({...f,matRef:f.matRef??'roof',texRef:f.texRef??texRef,colourRef:f.colourRef??source?.params?.roofTintTon??p.roofTintTon,role:'roof'}));
- const faces=kitRaw.family==='tube_old'&&rec.footprint.length>4?mergeCoplanarRoofFaces(canonical):canonical;
+ // The roof triangulator splits planar facets at construction lines. Those
+ // lines do not belong in a distant envelope. Explicit survey pins retain
+ // their authored vertices; the returned canonical roof stays unchanged.
+ const faces=level===1&&rec.type?.pins?.roof?canonical:mergeCoplanarRoofFaces(canonical.map(f=>({...f,_surface:f.surface,surface:true})))
+  .map(({_surface,...f})=>({...f,surface:_surface}));
  const built=buildBuildingChunks({...input,assembly:{id:rec.id,params:p,faces,parts:[],emit:[],cap:Infinity,partsByTier:{}}},{profile,catalog,budget:input.budget});
  // Take XB2a's actual encoding rather than deriving a second RB-index rule.
  const donor=built.chunks.length?built:source?buildBuildingChunks({...input,assembly:source},{profile,catalog,budget:input.budget}):built;
@@ -227,14 +232,17 @@ export function lod1Silhouettes(input,assembly,{profile,catalog,encoded,room=Inf
     faces.push({...f,part:undefined,matRef:'wall',texRef:null,colourRef:KIT_RENDER.interiorDark});
  }
  if(family==='fr_shop'){
-  faces.push(...assembly.faces.filter(f=>f.reveal||f.interior));
-  for(const part of assembly.parts.filter(p=>p.plugin))for(const f of primitiveFaces(part)){
-   if(Math.abs(f.normal.reduce((n,x,i)=>n+x*part.frame.out[i],0))>.5)continue;
-   faces.push({...f,part:undefined,matRef:'wall',texRef:null,colourRef:input.params.paint});
+  // The card already carries every window/front. Retain the depth envelope at
+  // its two ends, instead of repeating four reveal faces for each opening.
+  for(const frame of edgeFrames(input.rec,input.lay)){
+   const edge=input.lay.edges[frame.edge],bottom=partyBase(input,edge);
+   if(bottom>=input.lay.eave)continue;
+   const depth=Math.max(KIT_RENDER.wallThickness,...assembly.walls.filter(w=>w.edge===frame.edge)
+    .flatMap(w=>w.openings.map(o=>o.inset??0)));
+   const point=(x,y,n)=>[frame.origin[0]+frame.u[0]*x+frame.out[0]*n,frame.origin[1]+y,frame.origin[2]+frame.u[2]*x+frame.out[2]*n];
+   for(const x of [0,edge.length])faces.push({vertices:[point(x,bottom,0),point(x,input.lay.eave,0),point(x,input.lay.eave,-depth),point(x,bottom,-depth)],
+    normal:frame.u.map(v=>v*(x===0?-1:1)),matRef:'wall',texRef:null,colourRef:input.params.paint,role:edge.role});
   }
-  for(const part of assembly.parts.filter(p=>/tall_window|string_course|parapet|arch_window|keystone/.test(p.module??'')))
-   for(const f of primitiveFaces(part))if(part.frame&&Math.abs(f.normal.reduce((n,x,i)=>n+x*part.frame.out[i],0))<.5)
-    faces.push({...f,part:undefined,matRef:'wall',texRef:null,colourRef:input.params.paint});
   parts.push(...assembly.parts.filter(p=>p.module==='retrofit'));
   // Projecting balcony slabs/solid rails retain their side silhouette, including
   // narrow party-wall lots where cards alone would collapse to a thin plane.
@@ -308,7 +316,42 @@ export function lod1Silhouettes(input,assembly,{profile,catalog,encoded,room=Inf
   features.push({kind:'roadside-'+input.params.subkit,sourceBoxes:selected.length,tris:selected.reduce((n,p)=>n+(p.shape==='box'?12:2),0)});
  }
  if(!faces.length&&!parts.length)return {chunks:[],features};
- const built=buildBuildingChunks({...input,assembly:{...assembly,faces,parts,emit:[]}},{profile,catalog,budget:input.budget});
+ // Repeated gallery/window trim has already been baked into the wall card.
+ // A continuous row needs only its outer box to keep side/top coverage.
+ const envelopeParts=[],rows=new Map();
+ for(const part of parts){
+  if(part.frame&&part.size.length===3&&['box','mesh'].includes(part.shape)&&
+   /^(?:gallery|win_soc_hood|cornice_fr|balcony_bay|balconette|balcony_continuous|pilaster)/.test(part.module??'')){
+   // Keep slabs, rails and columns separate. The facade card carries the
+   // repeated column rhythm; only the two end columns affect a row's outline.
+   const key=[part.frame.edge,part.floor,part.module,part.matRef,
+    part.size[0]<.5&&part.size[1]>1?'column':part.size[1]<.35?'slab':'body'].join('|');
+   const row=rows.get(key)??[];row.push(part);rows.set(key,row);
+  }else envelopeParts.push(part.shape==='cyl'?{...part,segments:4}:part);
+ }
+ for(const row of rows.values()){
+  const first=row[0],fr=first.frame;
+  if(first.size[0]<.5&&first.size[1]>1){
+   const ordered=row.filter(p=>primitiveFaces(p).length).sort((a,b)=>
+    fr.u.reduce((n,v,k)=>n+v*(a.centre[k]-b.centre[k]),0));
+   if(ordered.length)envelopeParts.push(ordered[0]);
+   if(ordered.length>1)envelopeParts.push(ordered.at(-1));
+   continue;
+  }
+  const points=row.flatMap(primitiveFaces).flatMap(f=>f.vertices);
+  if(!points.length)continue;
+  const
+   local=points.map(v=>[(v[0]-fr.origin[0])*fr.u[0]+(v[2]-fr.origin[2])*fr.u[2],v[1]-fr.origin[1],(v[0]-fr.origin[0])*fr.out[0]+(v[2]-fr.origin[2])*fr.out[2]]),
+   lo=[0,1,2].map(k=>Math.min(...local.map(v=>v[k]))),hi=[0,1,2].map(k=>Math.max(...local.map(v=>v[k]))),mid=lo.map((v,k)=>(v+hi[k])/2);
+  const envelope={...first,shape:'box',rot:[0,0,0],key:'lod1:row:'+first.key,size:lo.map((v,k)=>hi[k]-v),
+   centre:[fr.origin[0]+fr.u[0]*mid[0]+fr.out[0]*mid[2],fr.origin[1]+mid[1],fr.origin[2]+fr.u[2]*mid[0]+fr.out[2]*mid[2]]};
+  if(lo[1]<2.5&&input.rec._artPart){
+   envelope.meshFaces=clipFootprintFaces(primitiveFaces(envelope),input.rec._artEnvelope??input.rec.footprint,triangulate);
+   envelope.shape='mesh';
+  }
+  envelopeParts.push(envelope);
+ }
+ const built=buildBuildingChunks({...input,assembly:{...assembly,faces,parts:envelopeParts,emit:[]}},{profile,catalog,budget:input.budget});
  for(const chunk of built.chunks){chunk.kitSurface='silhouette';for(let v=0;v<chunk.kitBld.length;v++)chunk.kitBld[v]=encoded;}
  return {chunks:built.chunks,features};
 }
@@ -329,7 +372,7 @@ export function buildLod1Chunks(input,{profile='T3',cards,catalog}={}){
   const root=dressing.length||family==='fr_villa'&&rec.parcelFootprint?
    lod1Silhouettes(input,{...assembly,components:undefined,faces:[],parts:dressing,emit:[],cap:Infinity},
     {profile,catalog,encoded:4*(rec.fadeIndex??rec.index+1)+1}):{chunks:[],features:[]};
-  const chunks=mergeLod1Cells([...children,{rec,chunks:root.chunks}]).map(group=>group.chunk);
+  const chunks=mergeLod1Cells([...children,{rec,chunks:root.chunks}],{pack:false}).map(group=>group.chunk);
   return {id:rec.id,lod:1,chunks,emit:{tris:0},walls:children.flatMap((c,i)=>c.walls.map(w=>({...w,component:c.key,componentEdge:w.edge,edge:componentEdge(assembly.components[i],w.edge)}))),
    tris:chunks.reduce((n,c)=>n+c.tris,0),bytes:chunks.reduce((n,c)=>n+c.bytes,0),roofForm:assembly.roof.form,
    features:[...children.flatMap(c=>c.features),...root.features],composition:assembly.composition,decisions:children.flatMap(c=>c.decisions)};
@@ -345,7 +388,8 @@ export function buildLod1Chunks(input,{profile='T3',cards,catalog}={}){
  const catalogCards=cards?.schema?cards:cards?.catalog;
  if(!catalogCards)throw Error('LOD1 needs planned card metadata');
  const required=cardSurfaces(input,{catalog}),cells=cardWindowCells(input,{profile,catalog,assembly});
- const partBuffers=buildBuildingChunks({...input,assembly:{...assembly,faces:[]}},{profile,catalog,budget:input.budget});
+ // Material rectangles need the shell's coplanar cuts and occlusion too.
+ const partBuffers=buildBuildingChunks({...input,assembly:family==='highrise_new'?assembly:{...assembly,faces:[]}},{profile,catalog,budget:input.budget});
  const materialCells=cardMaterialCells(input,{profile,catalog,assembly,built:partBuffers});
  const displays=cardDisplayCells(input,{profile,catalog,assembly,built:partBuffers,openings:cells});
  const address=key=>cards?.layerOf?cards.layerOf(key):cardAddress(catalogCards,key);
@@ -441,7 +485,8 @@ export function buildLod1Chunks(input,{profile='T3',cards,catalog}={}){
  }
  const main=[...groups.values()].map(finishChunk).concat(roof.chunks);
  const shellTris=main.reduce((n,c)=>n+c.tris,0),silhouettes=lod1Silhouettes(input,assembly,{profile,catalog,encoded:roof.encoded,room:family==='tube_old'?Math.max(0,16-shellTris):Infinity});
- const chunks=main.concat(silhouettes.chunks);
+ const chunks=['fr_shop','fr_villa','civic','highrise_new','temple'].includes(family)?
+  mergeLod1Cells([{rec,chunks:main.concat(silhouettes.chunks)}],{pack:false}).map(group=>group.chunk):main.concat(silhouettes.chunks);
  const tris=chunks.reduce((n,c)=>n+c.tris,0);
  if(/^tube_|^fr_/.test(family))decisions.push('Clutter cards require measured atlas item crops; deferred');
  if(family==='tube_old'&&tris>16)decisions.push('Canonical stepped/non-quadrilateral shell exceeds the 16-triangle rectangular-prism rule: '+tris);
@@ -491,8 +536,10 @@ export function packLod1Entries(entries,{cellM=KIT_RENDER.cardLodCellM}={}){
 /** Upload one mesh for each material/cell. Per-building kitBld values, material
  * slots and face-table indices are remapped explicitly; source buffers stay
  * reusable by the worker/cache. This is also the submitted-geometry cost unit. */
-export function mergeLod1Cells(entries,{cellM=KIT_RENDER.cardLodCellM}={}){
- const packed=packLod1Entries(entries,{cellM}),groups=new Map();
+export function mergeLod1Cells(entries,{cellM=KIT_RENDER.cardLodCellM,pack=true}={}){
+ // Keep building-local pools exact: greedy bank unions made before all cell
+ // entries arrive can prevent compatible neighbours from sharing a draw.
+ const packed=pack?packLod1Entries(entries,{cellM}):entries,groups=new Map();
  for(const entry of packed){
   const rec=entry.rec??entry,cell=[Math.floor(rec.cx/cellM),Math.floor(rec.cz/cellM)];
   for(const chunk of entry.chunks){

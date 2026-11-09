@@ -42,11 +42,11 @@ export function templeStructure(input,spec,{roofGeometry,edgeFrames,primitiveFac
   for(let tier=0;tier<tiers;tier++){
    const size=base*taper**tier,h=c.stupaTierH,y=tier*h;
    if(shape===4){box('stupa:tier:'+tier,cx,y+h*.43,cz,size*.8,h*.86,size*.8,'stone');box('stupa:corbel:'+tier,cx,y+h*.93,cz,size,h*.14,size,'stone');}
-   else{
-    const P=Array.from({length:shape},(_,i)=>{const a=2*Math.PI*i/shape;return frame.world([cx+Math.cos(a)*size/2,cz+Math.sin(a)*size/2]);});
-    const vertices=P.map(q=>[q[0],ground+y+h,q[1]]),sign=signedArea(P)>0?1:-1;
-    for(let i=0;i<shape;i++){const a=P[i],b=P[(i+1)%shape],L=Math.hypot(b[0]-a[0],b[1]-a[1]);faces.push({key:'stupa:tier:'+tier+':'+i,vertices:[[a[0],ground+y,a[1]],[b[0],ground+y,b[1]],vertices[(i+1)%shape],vertices[i]],normal:[(b[1]-a[1])*sign/L,0,(a[0]-b[0])*sign/L],matRef:'stone',role:'front'});}
-    faces.push({key:'stupa:top:'+tier,vertices,normal:[0,1,0],matRef:'stone',role:'roof',surface:true});
+   else for(const [band,radius,bottom,top]of [['tier',size*.4,y,y+h*.86],['corbel',size*.5,y+h*.86,y+h]]){
+    const P=Array.from({length:shape},(_,i)=>{const a=2*Math.PI*i/shape;return frame.world([cx+Math.cos(a)*radius,cz+Math.sin(a)*radius]);});
+    const vertices=P.map(q=>[q[0],ground+top,q[1]]),sign=signedArea(P)>0?1:-1;
+    for(let i=0;i<shape;i++){const a=P[i],b=P[(i+1)%shape],L=Math.hypot(b[0]-a[0],b[1]-a[1]);faces.push({key:'stupa:'+band+':'+tier+':'+i,vertices:[[a[0],ground+bottom,a[1]],[b[0],ground+bottom,b[1]],vertices[(i+1)%shape],vertices[i]],normal:[(b[1]-a[1])*sign/L,0,(a[0]-b[0])*sign/L],matRef:'stone',role:'front'});}
+    faces.push({key:'stupa:'+band+':top:'+tier,vertices,normal:[0,1,0],matRef:'stone',role:'roof',surface:true});
    }
   }
   cylinder('stupa:finial',cx,tiers*c.stupaTierH+.3,cz,0,.18,.6,'stone');

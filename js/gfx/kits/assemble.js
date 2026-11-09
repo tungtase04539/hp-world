@@ -100,7 +100,10 @@ export function roofGeometry(rec,lay,frame,params,profile){
   if(form==='sawtooth'){const start=lo[axis]+Math.floor((region[axis]-lo[axis])/KIT_RENDER.sawtoothSpan)*KIT_RENDER.sawtoothSpan,t=a-start,peak=KIT_RENDER.sawtoothSpan*Math.tan(KIT_RENDER.sawtoothSteep*Math.PI/180)/(Math.tan(KIT_RENDER.sawtoothShallow*Math.PI/180)+Math.tan(KIT_RENDER.sawtoothSteep*Math.PI/180));return t<=peak?t*Math.tan(KIT_RENDER.sawtoothShallow*Math.PI/180):(KIT_RENDER.sawtoothSpan-t)*Math.tan(KIT_RENDER.sawtoothSteep*Math.PI/180);}
   if(form==='monitor'){if(Math.abs(region[axis]-middle)<half*KIT_RENDER.monitorWidthFraction-EPS)return edgeDistance*slope+KIT_RENDER.monitorRise;return edgeDistance*slope;}
   const q=Math.abs(a-middle)/Math.max(EPS,half),rise=params['roofParams.rise']??params.rise??span[axis]*KIT_RENDER.templeRise,lift=params['roofParams.lift']??params.lift??KIT_RENDER.roofLift,flare=params['roofParams.flare']??params.flare??KIT_RENDER.roofFlare,sag=params['roofParams.sag']??params.sag??KIT_RENDER.roofSag,c=Math.abs(p[along]-(lo[along]+hi[along])/2)/Math.max(EPS,span[along]/2);
-  const roofH=rise*(1-q)*(1-flare*q)-sag*rise*q*(1-q)+lift*q*q*c*c;
+  // A monotone slope eases into the lifted eave; the ridge is a straight line.
+  // The former sum could turn uphill again near q=1 and fold skirt layers.
+  const eaveLift=Math.min(rise*.45,lift*c*c),curve=Math.max(1,1+flare+sag),
+   roofH=eaveLift+(rise-eaveLift)*(1-q)**curve;
   return params._roofCutM==null?roofH:Math.min(roofH,params._roofCutM);
  };
  const faces=[],surfaces=[],edgeMap=new Map(),key=p=>p.map(x=>x.toFixed(6)).join(',');
@@ -111,7 +114,7 @@ export function roofGeometry(rec,lay,frame,params,profile){
  }}
  for(const rows of edgeMap.values()){
   if(rows.length===2){const [a,b]=rows;if(Math.abs(a.va[1]-(key(a.a)===key(b.a)?b.va[1]:b.vb[1]))<EPS)continue;const va=key(a.a)===key(b.a)?b.va:b.vb,vb=key(a.b)===key(b.b)?b.vb:b.va;faces.push(face([a.va,a.vb,vb,va],unit(cross(sub(a.vb,a.va),sub(vb,a.va))),{surface:false,role:'roof',matRef:'roof',mode:2}));}
-  else if(rows.length===1){const r=rows[0],a=transform(frame,[r.a[0],base,r.a[1]]),b=transform(frame,[r.b[0],base,r.b[1]]),n=unit(cross(sub(r.vb,r.va),UP));faces.push(face([r.va,r.vb,b,a],n,{surface:false,role:'roof',matRef:'roof',mode:2}));}
+  else if(rows.length===1){const r=rows[0],a=transform(frame,[r.a[0],base,r.a[1]]),b=transform(frame,[r.b[0],base,r.b[1]]),n=mul(unit(cross(sub(r.vb,r.va),UP)),Math.sign(area(P)));faces.push(face([r.va,r.vb,b,a],n,{surface:false,role:'roof',matRef:'roof',mode:2}));}
  }
  const levels=new Map();for(const f of faces)for(const p of f.vertices){const k=p[0].toFixed(6)+','+p[2].toFixed(6);if(!levels.has(k))levels.set(k,new Set());levels.get(k).add(p[1]);}
  for(const f of faces){const vs=[];for(let i=0;i<f.vertices.length;i++){const a=f.vertices[i],b=f.vertices[(i+1)%f.vertices.length];vs.push(a);if(Math.hypot(a[0]-b[0],a[2]-b[2])<EPS&&Math.abs(a[1]-b[1])>EPS){const ys=[...levels.get(a[0].toFixed(6)+','+a[2].toFixed(6))].filter(y=>y>Math.min(a[1],b[1])+EPS&&y<Math.max(a[1],b[1])-EPS).sort((x,y)=>(b[1]>a[1]?1:-1)*(x-y));for(const y of ys)vs.push([a[0],y,a[2]]);}}f.vertices=vs;}
@@ -459,6 +462,17 @@ export function assembleBuilding({rec,kitRaw,kitNorm,params,lay,profile='T3',cat
    size:[edge.length,H-bottom],rot:[0,0,0],frame:frames[edge.edge],matRef:'stone',texRef:'civ.stone.washed',role:edge.role,
    priority:0,massing:true,tierMin:'T1',module:'plinth'});
  }
+ if(family==='temple'&&params._artHall)for(const edge of lay.edges){
+  if(edge.role==='party')continue;
+  const fr=frames[edge.edge],H=lay.eave,r=Math.min(.16,edge.length/12);let x=0;
+  for(let bay=0;bay<=edge.bays.length;bay++){
+   const at=Math.max(r,Math.min(edge.length-r,x));
+   parts.push({key:'hall:bay-column:'+edge.edge+':'+bay,shape:'box',centre:transform(fr,[at,H/2,-r]),
+    size:[r*2,H,r*2],rot:[0,0,0],frame:fr,matRef:'wood',colourRef:'#49362D',role:edge.role,
+    priority:0,massing:true,tierMin:'T1',module:'hall-bay-column'});
+   x+=edge.bays[bay]?.w??0;
+  }
+ }
  if(family==='temple'&&!rec._artPart){
   const yard=params.yard||KIT_RENDER.moduleDefaults.depth,n=yard*KIT_RENDER.compound.yardFraction;
   place('incense_burner',frontEdge,frontLength/2,0,1,1,{floor:0,bay:'incense',n});
@@ -566,7 +580,7 @@ export function tierRoofGeometry({rec,lay,params},profile){
  for(let tier=1;tier<(rec._artTiers??1);tier++){
   const scale=Math.max(.35,1-tier*KIT_RENDER.artTemple.skirtInset/Math.max(1,Math.sqrt(Math.abs(area(P))))),
    poly=P.map(q=>q.map((v,k)=>mid[k]+(v-mid[k])*scale)),r={...rec,footprint:poly},
-   l={...lay,eave:lay.eave+tier*KIT_RENDER.artTemple.skirtH,edges:poly.map((q,j)=>({...lay.edges[j],length:Math.hypot(...sub(poly[(j+1)%poly.length],q))}))},
+   l={...lay,eave:lay.eave+tier*(KIT_RENDER.artTemple.skirtH+KIT_RENDER.roofThickness+.05),edges:poly.map((q,j)=>({...lay.edges[j],length:Math.hypot(...sub(poly[(j+1)%poly.length],q))}))},
    p={...params,_roofCutM:tier===rec._artTiers-1?undefined:KIT_RENDER.artTemple.skirtH},roof=roofGeometry(r,l,edgeFrames(r,l)[r.frontEdge??0],p,profile);
   for(const face of roof.faces){face.key='roof_skirt:'+tier;face.texRef=params.roofToken??params.token;face.colourRef=params.roofTintTon;}
   faces.push(...roof.faces);surfaces.push(...roof.surfaces);
@@ -608,7 +622,9 @@ function composedBuilding(input,composition){
    const fr=edgeFrames(child.rec,child.lay)[child.rec.frontEdge??0],P=child.rec.footprint,
     local=P.map(p=>[dot([p[0]-fr.origin[0],0,p[1]-fr.origin[2]],fr.u),dot([p[0]-fr.origin[0],0,p[1]-fr.origin[2]],fr.out)]),
     x0=Math.min(...local.map(v=>v[0])),x1=Math.max(...local.map(v=>v[0])),z0=Math.min(...local.map(v=>v[1])),z1=Math.max(...local.map(v=>v[1])),
-    h=child.lay.eave,H=spec.top.height,half=(x1-x0)/2,mid=(x0+x1)/2,
+    // Lift a segmental crown above the host roof, including its ridge and skin.
+    h=spec.top.form==='segmental'?Math.max(child.lay.eave,...plain.roof.surfaces.flatMap(f=>f.vertices.map(v=>v[1]-(child.rec.groundHeight??0))))+.05:child.lay.eave,
+    H=spec.top.height,half=(x1-x0)/2,mid=(x0+x1)/2,
     segments=spec.top.form==='segmental'?KIT_RENDER.artCivic.arcSegments[profile]:2,
     radius=(half*half+H*H)/(2*H),arc=[];
    for(let j=0;j<=segments;j++){
@@ -617,6 +633,11 @@ function composedBuilding(input,composition){
    }
    if(spec.top.form==='attic_balustrade')for(const p of arc)p[1]=h+H;
    const at=(p,z)=>transform(fr,[p[0],p[1],z]);
+   if(h>child.lay.eave+.001)for(const edge of child.lay.edges){
+    const ef=edgeFrames(child.rec,child.lay)[edge.edge],point=(x,y)=>transform(ef,[x,y,0]);
+    a.faces.push(face([point(0,child.lay.eave),point(edge.length,child.lay.eave),point(edge.length,h),point(0,h)],ef.out,
+     {key:'pavilion:raised-collar',matRef:'wall',role:edge.role}));
+   }
    for(let j=1;j<arc.length;j++){
     const A=arc[j-1],B=arc[j],a0=at([A[0],h],z1),b0=at([B[0],h],z1),a1=at(A,z1),b1=at(B,z1),a2=at(A,z0),b2=at(B,z0);
     a.faces.push(face([a0,b0,b1,a1],fr.out,{key:'pavilion:'+spec.top.form,matRef:'wall',role:'front'}),

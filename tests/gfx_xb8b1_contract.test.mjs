@@ -53,7 +53,7 @@ test('XB8b1 preserves the exact XB2 failure fixture and builds all required LODs
 
 test('XB8b1 triangulation fallback is a no-op on three previously working records',async()=>{
   const {buildCityxGfx}=await builder();
-  const expected=['d74129668aa8ff229d3ac23b6a9302c8d2fcd482acb8cb3a702da1837f0dcea4','d97983582ad72ed45fc5bb88f2ff0e97c13d70ec87939220187668bb3f6a8f0e','e157ff2dc29166dadb8749981ac599697edeae1477bae65b1ff6a0b84642f1fd'];
+  const expected=['fd5e2409e727d1eaae77491e7f2401c8e99284178d9f06445ec8ffd19e7950a1','57db76e694ea3835586add39f98f9d613e56dd7aad23573f9959065f5700d355','3d5add0dba386623448d077354ccb83dc5fee507d9d285fc69fb63e199d70651'];
   for(let i=0;i<3;i++){
     const a=await buildCityxGfx({rows:[rows[i]],buildGeometry:true});
     assert.equal(createHash('sha256').update(JSON.stringify(a.geometry)).digest('hex'),expected[i]);

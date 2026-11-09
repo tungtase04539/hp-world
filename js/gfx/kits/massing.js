@@ -193,7 +193,7 @@ function authoredMassing(input){
      {roof:{form:'flat'},top:{form:p['pavilion.top']??'pediment',height:extra}});
    }
    if(corner)for(const side of [0,1]){
-    const x0=side?hi[0]-bay:lo[0];rect('pavilion:corner:'+side,x0,lo[1],x0+bay,lo[1]+b,
+    const width=Math.min(bay*1.5,W/4),x0=side?hi[0]-width:lo[0];rect('pavilion:corner:'+side,x0,lo[1],x0+width,lo[1]+b,
      {heights:raised(extra),roof:{form:'hip',pitch:lay.roof.pitch??27}});
    }
   }
@@ -220,8 +220,8 @@ function authoredMassing(input){
    const upper=clipHalf(polygon.map(frame.local),1,cut,true).map(frame.world);
    if(upper.length>=3&&Math.abs(signedArea(upper))>=cfg.minAddedArea){
     parts.push({key:'original',polygon,heights:lower,roof:{form:'flat'},secondaryBase:true});
-    parts.push({key:'added_floor',polygon:upper,heights:[top],bottom:lower.reduce((a,b)=>a+b,0),floorOffset:lower.length,roof:{form:'flat'},noShop:true,
-     params:{_artModern:true,wall:'tn_paint_smooth',win:'t9_windows_a/alu_blue',
+    parts.push({key:'added_floor',polygon:upper,heights:[top],bottom:lower.reduce((a,b)=>a+b,0),floorOffset:lower.length,roof:{form:'flat'},parapet:.18,noShop:true,
+     params:{_artModern:true,wall:'tn_paint_smooth',paint:'#64747C',win:'t9_windows_a/alu_blue',
       balcony:'none',pilasters:'none',consoles:false,parapet:'none'}});
     return {kind:'shop:added_floor',parts,canted,fallbacks};
    }fallbacks.push('added_floor: insufficient upper footprint');
@@ -304,6 +304,8 @@ function templePlan(input,frame){
  for(let i=anchors.length-1;i>=0;i--)if(!contains([anchors[i].at[0],anchors[i].at[2]])){
   fallbacks.push(anchors[i].kind+': anchor outside surveyed footprint');anchors.splice(i,1);
  }
+ const axis=frame.world([(lo[0]+hi[0])/2,lo[1]]);
+ anchors.push({kind:'axis',visible:false,at:[axis[0],rec.groundHeight??0,axis[1]],yaw:skew});
  return {kind:'temple:'+style,parts:parts.filter(p=>p.polygon.length>=3),anchors,fallbacks,dropped,survived,plan,axisSkew:skew};
 }
 export function intersectConvex(P,clip){
