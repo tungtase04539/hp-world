@@ -1,0 +1,408 @@
+{
+  "schema": "hp.xb5b6.dispatch/1",
+  "functions": {
+    "buildKitMeshes": "a4d0e84553a634f967eaa1eaef83d6d9b70346a57be812dd1d771745832718d0",
+    "buildWireMeshes": "6747c3b5d365806e379b1707683466706a66db71beb4cb07ad70341d1ec91bef",
+    "tag": "2057fb9b606de9148dfb8ada821f7fbcc5e1a7c1e867c321c469d0da5e333e21",
+    "itemLod": "814be81bf4ddaa0ccfea9466f1993f2b218357f9ed978a577aadabf66e20827f",
+    "wireCellVisible": "bc8e4ba13d70168feb144119a77b3ee2c0ca6c076cc2b36384c030e54273fae1",
+    "streetMaterials": "68e4fd9982a825191f92654b6e8b3cd1a14a0937ce6dfbaf24869d56ae80cf11"
+  },
+  "profiles": {
+    "T3": {
+      "stream": "dd85e87aa801acdbc701c53cb18c95c3ae1b734cfce9db6d781c800db9ce0f23",
+      "items": 12,
+      "wires": 93,
+      "wireCells": 4,
+      "kit": "ed45fa6af258cd5b2a35d0d67b5a8f7056de7b847e1836975788f5f73a432264",
+      "ribbons": "a4b6ecc5fdc386d64be89cf3ecbec6e8316c7a10be5b5292d79bff48341aa2e8",
+      "views": [
+        {
+          "profile": "T3",
+          "calls": 1,
+          "triangles": 24,
+          "submittedTriangles": 120,
+          "materials": {
+            "opaque": {
+              "calls": 1,
+              "triangles": 24,
+              "submittedTriangles": 120
+            },
+            "emit": {
+              "calls": 0,
+              "triangles": 0,
+              "submittedTriangles": 0
+            },
+            "wires": {
+              "calls": 0,
+              "triangles": 0,
+              "submittedTriangles": 0
+            }
+          }
+        },
+        {
+          "profile": "T3",
+          "calls": 2,
+          "triangles": 1102,
+          "submittedTriangles": 2376,
+          "materials": {
+            "opaque": {
+              "calls": 1,
+              "triangles": 106,
+              "submittedTriangles": 1380
+            },
+            "emit": {
+              "calls": 0,
+              "triangles": 0,
+              "submittedTriangles": 0
+            },
+            "wires": {
+              "calls": 1,
+              "triangles": 996,
+              "submittedTriangles": 996
+            }
+          }
+        },
+        {
+          "profile": "T3",
+          "calls": 0,
+          "triangles": 0,
+          "submittedTriangles": 0,
+          "materials": {
+            "opaque": {
+              "calls": 0,
+              "triangles": 0,
+              "submittedTriangles": 0
+            },
+            "emit": {
+              "calls": 0,
+              "triangles": 0,
+              "submittedTriangles": 0
+            },
+            "wires": {
+              "calls": 0,
+              "triangles": 0,
+              "submittedTriangles": 0
+            }
+          }
+        }
+      ]
+    },
+    "T2": {
+      "stream": "8b747f6b72a3d83b314f4ccbe5fea74a73f0a9efa10f5c6e9adcf9c500ec0699",
+      "items": 12,
+      "wires": 87,
+      "wireCells": 4,
+      "kit": "ed45fa6af258cd5b2a35d0d67b5a8f7056de7b847e1836975788f5f73a432264",
+      "ribbons": "05bc86e73cbb83bf1716edfc1fae91668716e5e362371cbf979295e02536aa54",
+      "views": [
+        {
+          "profile": "T2",
+          "calls": 0,
+          "triangles": 0,
+          "submittedTriangles": 0,
+          "materials": {
+            "opaque": {
+              "calls": 0,
+              "triangles": 0,
+              "submittedTriangles": 0
+            },
+            "emit": {
+              "calls": 0,
+              "triangles": 0,
+              "submittedTriangles": 0
+            },
+            "wires": {
+              "calls": 0,
+              "triangles": 0,
+              "submittedTriangles": 0
+            }
+          }
+        },
+        {
+          "profile": "T2",
+          "calls": 2,
+          "triangles": 974,
+          "submittedTriangles": 2248,
+          "materials": {
+            "opaque": {
+              "calls": 1,
+              "triangles": 106,
+              "submittedTriangles": 1380
+            },
+            "emit": {
+              "calls": 0,
+              "triangles": 0,
+              "submittedTriangles": 0
+            },
+            "wires": {
+              "calls": 1,
+              "triangles": 868,
+              "submittedTriangles": 868
+            }
+          }
+        },
+        {
+          "profile": "T2",
+          "calls": 0,
+          "triangles": 0,
+          "submittedTriangles": 0,
+          "materials": {
+            "opaque": {
+              "calls": 0,
+              "triangles": 0,
+              "submittedTriangles": 0
+            },
+            "emit": {
+              "calls": 0,
+              "triangles": 0,
+              "submittedTriangles": 0
+            },
+            "wires": {
+              "calls": 0,
+              "triangles": 0,
+              "submittedTriangles": 0
+            }
+          }
+        }
+      ]
+    },
+    "T2M": {
+      "stream": "dedc21d1f2373aa081e44e3d69f96b25bec7b8f559a30e694d7dabee79351e62",
+      "items": 12,
+      "wires": 71,
+      "wireCells": 4,
+      "kit": "ed45fa6af258cd5b2a35d0d67b5a8f7056de7b847e1836975788f5f73a432264",
+      "ribbons": "7f4172467db642672b1cb5e7a63f23fb32c8e4a7d34e434e1e6ae68d6cc45a61",
+      "views": [
+        {
+          "profile": "T2M",
+          "calls": 0,
+          "triangles": 0,
+          "submittedTriangles": 0,
+          "materials": {
+            "opaque": {
+              "calls": 0,
+              "triangles": 0,
+              "submittedTriangles": 0
+            },
+            "emit": {
+              "calls": 0,
+              "triangles": 0,
+              "submittedTriangles": 0
+            },
+            "wires": {
+              "calls": 0,
+              "triangles": 0,
+              "submittedTriangles": 0
+            }
+          }
+        },
+        {
+          "profile": "T2M",
+          "calls": 2,
+          "triangles": 568,
+          "submittedTriangles": 760,
+          "materials": {
+            "opaque": {
+              "calls": 1,
+              "triangles": 48,
+              "submittedTriangles": 240
+            },
+            "emit": {
+              "calls": 0,
+              "triangles": 0,
+              "submittedTriangles": 0
+            },
+            "wires": {
+              "calls": 1,
+              "triangles": 520,
+              "submittedTriangles": 520
+            }
+          }
+        },
+        {
+          "profile": "T2M",
+          "calls": 0,
+          "triangles": 0,
+          "submittedTriangles": 0,
+          "materials": {
+            "opaque": {
+              "calls": 0,
+              "triangles": 0,
+              "submittedTriangles": 0
+            },
+            "emit": {
+              "calls": 0,
+              "triangles": 0,
+              "submittedTriangles": 0
+            },
+            "wires": {
+              "calls": 0,
+              "triangles": 0,
+              "submittedTriangles": 0
+            }
+          }
+        }
+      ]
+    },
+    "T1": {
+      "stream": "635ec28e6685829b877c78e365a8ab235bf4811bc8e2ea4dbcbe867b215043cb",
+      "items": 12,
+      "wires": 48,
+      "wireCells": 4,
+      "kit": "ed45fa6af258cd5b2a35d0d67b5a8f7056de7b847e1836975788f5f73a432264",
+      "ribbons": "b7859de8641943db04f2ee7091fb3630ef2261f0637a6c598754e79fcc08f414",
+      "views": [
+        {
+          "profile": "T1",
+          "calls": 0,
+          "triangles": 0,
+          "submittedTriangles": 0,
+          "materials": {
+            "opaque": {
+              "calls": 0,
+              "triangles": 0,
+              "submittedTriangles": 0
+            },
+            "emit": {
+              "calls": 0,
+              "triangles": 0,
+              "submittedTriangles": 0
+            },
+            "wires": {
+              "calls": 0,
+              "triangles": 0,
+              "submittedTriangles": 0
+            }
+          }
+        },
+        {
+          "profile": "T1",
+          "calls": 2,
+          "triangles": 292,
+          "submittedTriangles": 484,
+          "materials": {
+            "opaque": {
+              "calls": 1,
+              "triangles": 48,
+              "submittedTriangles": 240
+            },
+            "emit": {
+              "calls": 0,
+              "triangles": 0,
+              "submittedTriangles": 0
+            },
+            "wires": {
+              "calls": 1,
+              "triangles": 244,
+              "submittedTriangles": 244
+            }
+          }
+        },
+        {
+          "profile": "T1",
+          "calls": 0,
+          "triangles": 0,
+          "submittedTriangles": 0,
+          "materials": {
+            "opaque": {
+              "calls": 0,
+              "triangles": 0,
+              "submittedTriangles": 0
+            },
+            "emit": {
+              "calls": 0,
+              "triangles": 0,
+              "submittedTriangles": 0
+            },
+            "wires": {
+              "calls": 0,
+              "triangles": 0,
+              "submittedTriangles": 0
+            }
+          }
+        }
+      ]
+    },
+    "T0": {
+      "stream": "d4f12a2c2b2ab374b5c0f24eac045d3d2912cc85b272ed044c0caad96633b79f",
+      "items": 12,
+      "wires": 36,
+      "wireCells": 4,
+      "kit": "ed45fa6af258cd5b2a35d0d67b5a8f7056de7b847e1836975788f5f73a432264",
+      "ribbons": "706780aff0a18b54456d5c9e2490fe9b0f341ba746cb65a2655a6e2d92b7d1fc",
+      "views": [
+        {
+          "profile": "T0",
+          "calls": 0,
+          "triangles": 0,
+          "submittedTriangles": 0,
+          "materials": {
+            "opaque": {
+              "calls": 0,
+              "triangles": 0,
+              "submittedTriangles": 0
+            },
+            "emit": {
+              "calls": 0,
+              "triangles": 0,
+              "submittedTriangles": 0
+            },
+            "wires": {
+              "calls": 0,
+              "triangles": 0,
+              "submittedTriangles": 0
+            }
+          }
+        },
+        {
+          "profile": "T0",
+          "calls": 2,
+          "triangles": 252,
+          "submittedTriangles": 1008,
+          "materials": {
+            "opaque": {
+              "calls": 1,
+              "triangles": 72,
+              "submittedTriangles": 828
+            },
+            "emit": {
+              "calls": 0,
+              "triangles": 0,
+              "submittedTriangles": 0
+            },
+            "wires": {
+              "calls": 1,
+              "triangles": 180,
+              "submittedTriangles": 180
+            }
+          }
+        },
+        {
+          "profile": "T0",
+          "calls": 0,
+          "triangles": 0,
+          "submittedTriangles": 0,
+          "materials": {
+            "opaque": {
+              "calls": 0,
+              "triangles": 0,
+              "submittedTriangles": 0
+            },
+            "emit": {
+              "calls": 0,
+              "triangles": 0,
+              "submittedTriangles": 0
+            },
+            "wires": {
+              "calls": 0,
+              "triangles": 0,
+              "submittedTriangles": 0
+            }
+          }
+        }
+      ]
+    }
+  }
+}
