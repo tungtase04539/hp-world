@@ -60,3 +60,8 @@ Base shader task tiếp theo: `shader-linked.mjs/json` gọi đúng factory + pa
 Validation final đang tổng hợp. Selector đầu (127/1227, full=no) timeout 1200 s trước dòng tổng; giữ nguyên `test-select.log` và biên bản timeout browser. Không xem timeout là PASS. `i1e_proof` đầy đủ timeout 180 s ở cả candidate và base, có thiếu revision trong archive; graph subtest chạy riêng. Không chạy toàn suite.
 
 STATUS: NO-GO: budget vượt giới hạn thật; suppression trước placement và full-world timing chưa đạt.
+
+## Ghi chú duyệt (09/11, vòng sửa)
+- Bằng chứng seq 1/2/4 worker chỉ là fixture chuẩn tắc được chia theo shard, KHÔNG chứng minh chia độc lập trên thế giới thật.
+- Bộ chọn test (129/1227) hết giờ 1200 s, chưa phải PASS; i1e_proof hết giờ cả ứng viên lẫn base.
+- Ảnh chụp `SL.obst` truyền cho GS (props.js) khiến vật chiếm chỗ của GS không đến được các bước đặt đồ cũ sau đó (quán cà phê, xe đẩy, khung A đọc `obst` thật ở props.js ~1254–1299) — việc của vòng theo dõi.
