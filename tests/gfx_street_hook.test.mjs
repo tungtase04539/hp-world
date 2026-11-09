@@ -5,8 +5,10 @@ import fs from 'node:fs';
 import {createHash} from 'node:crypto';
 await import('../js/gfx/street/index.js');
 const replacements=[
+ ['function makeCircleGrid(cell = 8) {\n  const map = new Map(), key', 'function makeCircleGrid(cell = 8, source = null) {\n  const map = source ? new Map([...source].map(([key, rows]) => [key, rows.slice()])) : new Map(), key'],
+ ['  return {\n    add(x, z, r) {', '  return {\n    snapshot() { return makeCircleGrid(cell, map); },\n    add(x, z, r) {'],
  ["import * as THREE from 'three';", "import { STREET_ON, buildStreetDressing } from './gfx/street/index.js';\nimport * as THREE from 'three';"],
- ['  const tPoles = performance.now();', '  const tPoles = performance.now();\n  const GS = STREET_ON ? buildStreetDressing({ SL, poleI, poleLampI, trafoI, spans, glassI }, ctx) : null;\n  const streetColliderStart = GS ? ctx.colliders?.length ?? 0 : 0;'],
+ ['  const tPoles = performance.now();', '  const tPoles = performance.now();\n  const GS = STREET_ON ? buildStreetDressing({ SL: { ...SL, obst: SL.obst.snapshot() }, poleI, poleLampI, trafoI, spans, glassI }, ctx) : null;\n  const streetColliderStart = GS ? ctx.colliders?.length ?? 0 : 0;'],
  ['  for (const [A, B] of spans) {','  for (const [A, B] of (GS ? [] : spans)) {'],
  ['  for (const P of [...poleI, ...poleLampI, ...trafoI]) {','  for (const P of (GS ? [] : [...poleI, ...poleLampI, ...trafoI])) {'],
  ['  const furnNear = [tag(poleI, 0), tag(poleLampI, 1), tag(trafoI, 2), tag(cobraI, 3), tag(posts, 4)].flat();','  const furnNear = [tag(GS ? [] : poleI, 0), tag(GS ? [] : poleLampI, 1), tag(GS ? [] : trafoI, 2), tag(cobraI, 3), tag(posts, 4)].flat();'],
@@ -28,5 +30,5 @@ test('only the pinned GS-guarded hook changes legacy props',()=>{
  assert.equal((source.match(/buildStreetDressing\(/g)||[]).length,1);
  assert.match(source,/const GS = STREET_ON \? buildStreetDressing\([\s\S]+?\) : null;/);
  // Eight logical hook lines changed/added; replacement removals add five in git numstat.
- assert.ok(replacements.length<=12);
+ assert.equal(replacements.length,14);
 });

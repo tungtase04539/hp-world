@@ -22,7 +22,9 @@ export function shuffledInput(){
 // occupancy, including parents in neighbouring cells; no window is a new city.
 export function shard(cells){
  const plan=placeStreet(input(),{cells:null});
- return Object.fromEntries(collections.map(k=>[k,plan[k].filter(r=>cells.includes(r.cell??Math.floor(r.x/300)+':'+Math.floor(r.z/300)))]));
+ const globalIds=[...new Set(collections.filter(k=>k!=='signs').flatMap(k=>plan[k].map(r=>r.id)))].sort();
+ const part=Object.fromEntries(collections.map(k=>[k,plan[k].filter(r=>cells.includes(r.cell??Math.floor(r.x/300)+':'+Math.floor(r.z/300)))]));
+ part.canonicalSeq=Object.fromEntries(collections.filter(k=>k!=='signs').flatMap(k=>part[k].map(r=>[r.id,globalIds.indexOf(r.id)])));return part;
 }
 export function controlFactory(){
  const instances=[];

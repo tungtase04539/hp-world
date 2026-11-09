@@ -646,9 +646,10 @@ function withViewEvidence(base) {
     return r;
   };
 }
-function makeCircleGrid(cell = 8) {
-  const map = new Map(), key = (i, j) => (i + 8192) * 16384 + (j + 8192);
+function makeCircleGrid(cell = 8, source = null) {
+  const map = source ? new Map([...source].map(([key, rows]) => [key, rows.slice()])) : new Map(), key = (i, j) => (i + 8192) * 16384 + (j + 8192);
   return {
+    snapshot() { return makeCircleGrid(cell, map); },
     add(x, z, r) {
       for (let i = Math.floor((x - r) / cell); i <= Math.floor((x + r) / cell); i++)
         for (let j = Math.floor((z - r) / cell); j <= Math.floor((z + r) / cell); j++) {
@@ -1127,7 +1128,7 @@ export function buildProps(ctx) {
   // chân cột/đèn/tủ/cờ/kính đèn theo mặt đang vẽ (dây điện bên dưới neo vào đỉnh cột → phải gán TRƯỚC 6.3)
   groundAll([poleI, poleLampI, trafoI, cobraI, ornI, glassI, cabI, flagI, kioskI]);
   const tPoles = performance.now();
-  const GS = STREET_ON ? buildStreetDressing({ SL, poleI, poleLampI, trafoI, spans, glassI }, ctx) : null;
+  const GS = STREET_ON ? buildStreetDressing({ SL: { ...SL, obst: SL.obst.snapshot() }, poleI, poleLampI, trafoI, spans, glassI }, ctx) : null;
   const streetColliderStart = GS ? ctx.colliders?.length ?? 0 : 0;
 
   // ---------------------------------------------------------------------------------------------------------------

@@ -18,13 +18,44 @@ if(PASSES.length!==STREET_PASS_IDS.length||PASSES.some((pass,i)=>pass.id!==STREE
 // original proposals with the in-process plan handle for scheduled replans.
 // Weak ownership releases them when that plan is no longer retained.
 const staticByPlan=new WeakMap();
+const canonicalByInput=new WeakMap();
 const scheduledFacade=row=>row.item==='flag_holder'||['cart','kiosk'].includes(row.sign?.frame);
+function* facadeSteps(state){
+ const bays=state.bays,ordered=[...bays].sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);let rows=[];
+ try{
+  // signCandidates still sees the complete canonical input and descriptors on
+  // its first call. Only the producer's visited bay loop is sliced.
+  for(let i=0;i<ordered.length||i===0;i+=16){state.bays=ordered.slice(i,i+16);rows=facadePass.run(state);yield;}
+ }finally{state.bays=bays;}
+ return rows;
+}
 // Pass API: run(state), stable id, no profile decisions during generation.
 // state.items/wires contain the full T3 order; trimming happens only after all passes.
-export function placeStreet(input,{profile='T3',staticPlan=null,cells=null,stateOnly=false}={}){
+export function placeStreet(input,options={}){
+ const steps=streetPlanSteps(input,options);let step;
+ do{step=steps.next();}while(!step.done);return step.value;
+}
+// Identical generator and finalizer in both paths. The browser gives input,
+// rendering and readiness callbacks a turn between every planning pass.
+export async function placeStreetAsync(input,options={}){
+ const pause=options.yieldTask??(()=>new Promise(resolve=>setTimeout(resolve,0)));
+ const steps=streetPlanSteps(input,options);let step;
+ do{await pause();step=steps.next();}while(!step.done);return step.value;
+}
+function* streetPlanSteps(input,{profile='T3',staticPlan=null,cells=null,stateOnly=false,legacyOnly=false,legacyState=null,onPass=null}={}){
  if(!STREET_RULES.caps.instances[profile])throw new Error('Unknown profile '+profile);
- const normalized=input.preparedStreetInput??prepareParkedInput(prepareStreetInput(input));
- const state=createDressingState(normalized);
+ // Unadapted legacy callbacks may be a finite replay tape. They belong only
+ // to passes 1/2. New producers need their own RB/terrain queries; live callers
+ // supply the explicit preparedStreetInput boundary through adaptInput.
+ const raw=input.schema||input.preparedStreetInput||!input.spans?input:
+  Object.fromEntries(Object.entries(input).filter(([,value])=>typeof value!=='function'));
+ const normalized=input.preparedStreetInput??prepareParkedInput(prepareStreetInput(raw));
+ const cacheable=Object.isFrozen(normalized)&&Object.isFrozen(normalized.bays);
+ let template=cacheable&&canonicalByInput.get(normalized);
+ if(!template){template=createDressingState(normalized);if(cacheable)canonicalByInput.set(normalized,template);}
+ const state={...template,items:[],wires:[],anchors:[],byLegacy:new Map(),colliders:[],seq:0,
+  stats:structuredClone(template.stats),facades:[],signs:[],bikes:[],bikeRows:[],decals:[],seats:[],groups:[],ownership:[],privateOccupancy:new Map(),occupancy:[],
+  rejections:[],rejectionCounts:{},passIds:[...template.passIds],passCounts:{...template.passCounts}};
  // Cell jobs keep the full canonical input (choices, adjacent palettes, cart
  // spacing and callback indices). Only ownership is restricted to the window.
  // Callers evaluating a core cell must include its neighbouring cells here.
@@ -32,10 +63,19 @@ export function placeStreet(input,{profile='T3',staticPlan=null,cells=null,state
  // The legacy adapter and its callback defaults are a separate, exact boundary.
  // New ground objects use surfaceY; existing wires retain the dispatch callbacks.
  state.input=input.legacyInput??(input.schema==='hp.street.input/1'?input:{inBuilding:()=>false,onCarriage:()=>false,nearPano:()=>false,clearDisc:()=>true,openReal:()=>false,obstHit:()=>false,groundY:()=>0,featured:()=>false,wideAt:()=>false,crossSection:S=>({fac:S.w/2+S.sw}),...input});
- poles.run(state);wires.run(state);
- const legacyItems=[...state.items],legacyWires=trimWires(state.wires,profile),legacyIds=new Set(legacyItems.map(row=>row.id));
+ const run=pass=>{const start=performance.now(),value=pass.run(state);onPass?.({id:pass.id,ms:performance.now()-start});return value;};
+ if(legacyState){
+  for(const key of ['items','wires','anchors','colliders'])state[key]=[...legacyState[key]];
+  state.byLegacy=new Map(legacyState.byLegacy);state.stats=structuredClone(legacyState.stats);state.seq=legacyState.seq;
+ }else{yield;run(poles);yield;run(wires);yield;}
+ if(legacyOnly)return state;
+ const legacyItems=[...state.items],fullLegacyWires=state.wires,legacyWires=trimWires(state.wires,profile),legacyIds=new Set(legacyItems.map(row=>row.id));
+ // Passes 3–7 do not read wires. Keep this immutable legacy stream outside
+ // their reservation publisher, which otherwise copies every cable on each
+ // reservation. Restore before decals/finalization; bytes and seq are intact.
+ state.wires=[];
  state.input=normalized;
- let staticRows;
+ let staticRows;const facadeStart=performance.now();
  if(staticPlan){
   // Keep permanent proposals (including low-profile blockers), but ask the
   // actual producer to reevaluate mobile faces and explicit holiday flags.
@@ -61,18 +101,19 @@ export function placeStreet(input,{profile='T3',staticPlan=null,cells=null,state
   const probe=createDressingState(normalized);probe.bays=facadeBays;
   probe.choices=Object.freeze({...state.choices,...Object.fromEntries(facadeBays.map(B=>[B.id,B.choice]))});
   probe.signDescriptors=facadeBays.map(B=>B.sign).filter(Boolean);
-  const fresh=facadePass.run(probe),rows=[...fixed,...fresh.filter(scheduledFacade)];
+  const fresh=yield* facadeSteps(probe),rows=[...fixed,...fresh.filter(scheduledFacade)];
   state.stats.facade=probe.stats.facade;
   state.signDescriptors=rows.map(row=>row.sign).filter(Boolean);
-  for(const row of rows)reservePlacement(state,row);
+  for(const [index,row] of rows.entries()){reservePlacement(state,row);if(index%16===15)yield;}
   const fixedIds=new Set(fixed.map(row=>row.id)),timedIds=new Set(fresh.filter(scheduledFacade).map(row=>row.id));
   state.ownership.push(...(saved?.ownership??staticPlan.ownership).filter(row=>fixedIds.has(row.id)).map(row=>({...row,ready:false})),
    ...probe.ownership.filter(row=>timedIds.has(row.id)).map(row=>({...row,ready:false})));
   staticRows={rows,ownership:[...state.ownership],bays:templates??new Map(state.bays.map(B=>[B.id,B]))};
  }else{
   const bays=new Map(state.bays.map(B=>[B.id,B]));
-  staticRows={rows:facadePass.run(state),ownership:[...state.ownership],bays};
+  staticRows={rows:yield* facadeSteps(state),ownership:[...state.ownership],bays};
  }
+ onPass?.({id:3,ms:performance.now()-facadeStart});yield;
  // Kerb/seating enumerate every side, including sides without a bay owner.
  // Restrict that enumeration to sides which can reach the requested cells.
  // Indexed lookup, .some (corner neighbours), .map, callbacks and all bays
@@ -86,9 +127,10 @@ export function placeStreet(input,{profile='T3',staticPlan=null,cells=null,state
   }));
   const sides=new Proxy(normalized.sides,{get(target,key,receiver){return key===Symbol.iterator?visits[Symbol.iterator].bind(visits):Reflect.get(target,key,receiver);}});
   state.input={...normalized,sides};
-  try{kerbPass.run(state);seatingPass.run(state);}finally{state.input=normalized;}
- }else{kerbPass.run(state);seatingPass.run(state);}
- for(const pass of [parkedPass,clutterPass,decalsPass])pass.run(state);
+  try{run(kerbPass);yield;run(seatingPass);yield;}finally{state.input=normalized;}
+ }else{run(kerbPass);yield;run(seatingPass);yield;}
+ for(const pass of [parkedPass,clutterPass]){run(pass);yield;}
+ state.wires=fullLegacyWires;run(decalsPass);yield;
  if(stateOnly)return state;
  const result=finishStreetDecalPlan(state,profile);
  // finishDressingPlan owns new sequences and profile trimming. It sorts all

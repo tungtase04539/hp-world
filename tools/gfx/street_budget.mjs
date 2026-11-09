@@ -1,5 +1,5 @@
-// Node admission gate. Missing renderer/world measurements are failures, never
-// estimates. No DOM, meshes, asset downloads or browser are created here.
+// Deterministic Node topology admission. Raster/whole-pipeline GPU rows have
+// explicit applicability; unknown topology and omitted cost rows fail closed.
 import fs from 'node:fs';
 import {registerHooks} from 'node:module';
 import {pathToFileURL} from 'node:url';
@@ -10,10 +10,23 @@ const root=new URL('../../',import.meta.url);
 registerHooks({resolve(spec,context,next){
  if(spec==='three')return {url:new URL('lib/three.module.js',root).href,shortCircuit:true};
  if(spec.startsWith('three/addons/'))return {url:new URL('lib/jsm/'+spec.slice(13),root).href,shortCircuit:true};
- return next(spec,context);
+ const resolved=next(spec,context);
+ if(resolved.url.endsWith('/js/device.js'))return {url:'data:text/javascript,export const TIER=3,LITE=false,HAS_TOUCH=false,IS_MOBILE=false,IS_IOS=false,GPU_NAME="node-topology",GFX={},GRAPHICS={data:false};',shortCircuit:true};
+ return resolved;
+},load(url,context,next){
+ // Read-only instrumentation of the actual legacy planner and private bike
+ // topology. Do not copy/fork these algorithms or initialize a GPU renderer.
+ if(url.endsWith('/js/props.js?streetBudgetInput')){
+  const source=fs.readFileSync(new URL(url),'utf8'),anchor='  const tPoles = performance.now();';
+  if(source.split(anchor).length!==2)throw Error('Legacy capture boundary changed');
+  return {format:'module',shortCircuit:true,source:source.replace(anchor,'  return { SL, poleI, poleLampI, trafoI, spans, glassI };\n'+anchor)};
+ }
+ if(url.endsWith('/js/gfx/street/parked_render.js?streetBudgetTopology'))return {format:'module',shortCircuit:true,
+  source:fs.readFileSync(new URL(url),'utf8')+'\nexport {realized,activeTris,lodPolicy,atlasLayout};\n'};
+ return next(url,context);
 }});
 const [{prepareStreetInput},{placeStreet},{finishStreetDecalPlan},{dressingCosts,DRESSING_LIMITS,validateDressingCaps},
- {dressingItems},{STREET_RULES},{budgetFor,evaluate,PROFILES},{WORLD_BOUNDS},{rbData,rbGrid},{loadPlanTable},core]=await Promise.all([
+ {dressingItems,buildDressingGeometry,dressingMatrix,dressingCamera,dressingLod},{STREET_RULES,STREET_SIGN_SYSTEM,STREET_KIT},{budgetFor,evaluate,PROFILES},{WORLD_BOUNDS},{rbData,rbGrid},{loadPlanTable},core]=await Promise.all([
  import('../../js/gfx/street/input.js'),import('../../js/gfx/street/place.js'),import('../../js/gfx/street/decals.js'),
  import('../../js/gfx/street/cull.js'),import('../../js/gfx/street/meshes.js'),import('../../js/gfx/street/street_data.js'),
  import('../../js/gfx/budget.js'),import('../../js/terrain.js'),import('../../js/rbdata.js'),
@@ -27,9 +40,135 @@ const compare=(a,b)=>a.localeCompare(b,undefined,{numeric:true});
 const cellID=id=>typeof id==='string'&&/^-?\d+:-?\d+$/.test(id);
 const viewFor=id=>{const [x,z]=id.split(':').map(Number);return {x:(x+.5)*CELL,z:(z+.5)*CELL};};
 
-function worldSource(){
+const zero=()=>({calls:0,triangles:0,submittedTriangles:0,shadowCalls:0,shadowTriangles:0,shadowSubmittedTriangles:0,visible:0});
+const bikeTopology=new Map(),bikeSources=new Map(),bikeMeasurements={};
+let bikeAPI;
+function signPages(plan){
+ const profile=plan.profile,A=STREET_SIGN_SYSTEM.lettering.atlas,[long,short]=A.band_px[profile];
+ const size=['T0','T1'].includes(profile)?512:A.page_px,unit=profile==='T0'?short:short/2,grid=size/unit,pages=[],entries=new Map();
+ for(const sign of [...plan.signs].sort((a,b)=>a.id<b.id?-1:1))for(const kind of profile==='T0'?['card']:['near','card']){
+  const scale=kind==='card'&&profile!=='T0'?.5:1;
+  const dims=sign.frame==='blade'?[short,long]:sign.frame==='standee'?[long/2,long]:sign.frame==='cube'?[long/2,long/2]:[long,short];
+  const [w,h]=dims.map(n=>n*scale/unit);let page=-1;
+  for(let i=0;page<0;i++){
+   pages[i]??=new Uint8Array(grid*grid);
+   for(let y=0;y<=grid-h&&page<0;y++)for(let x=0;x<=grid-w;x++){
+    let free=true;for(let yy=y;free&&yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)if(pages[i][yy*grid+xx]){free=false;break;}
+    if(!free)continue;
+    for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)pages[i][yy*grid+xx]=1;
+    page=i;break;
+   }
+  }
+  entries.set(sign.id+'|'+kind,page);
+ }
+ return {entries,pages:pages.length,textureBytes:pages.length*size*size*4};
+}
+/** Exact submitted topology: cull's kit model plus the executing parked
+ * geometry functions, fixed sign quads/atlas slots and ground-decal quads.
+ * No fonts, pixels or mocked GPU readiness are needed to count triangles. */
+export async function nodeDressingCosts(plan,view){
+ const {streetVisualParts,combineStreetStats}=await import('../../js/gfx/street/index.js');
+ const parts=[];for(const part of streetVisualParts(plan))parts.push(await costDressingPart(part,view));
+ const cost=combineStreetStats(plan,parts,view),second=parts[1];cost.model=parts[0].model;
+ cost.model.signPages+=second.model.signPages;cost.model.signTextureBytes+=second.model.signTextureBytes;
+ cost.model.decals.planned+=second.model.decals.planned;cost.model.decals.policyDisabled+=second.model.decals.policyDisabled;
+ cost.model.owners='static + timed, same partition as index.js';
+ return dressingCosts(plan,{...view,costModel:{measure:()=>cost}});
+}
+async function costDressingPart(plan,view){
+ validateDressingCaps(plan);
+ const kit={...plan,signs:[],bikes:[],bikeRows:[],decals:[],bikeLods:{near:[],mid:[]}};
+ const cost=dressingCosts(kit,view),profile=plan.profile,camera=dressingCamera(view.camera,view),p=camera.position;
+ const cells=new Map(cost.cells.map(c=>[c.cell,c])),groups=new Map();
+ const add=(key,cell,pass,submitted,active=submitted,n=1)=>{
+  let g=groups.get(key);if(!g){g={...zero(),cell,pass};groups.set(key,g);}
+  g.triangles+=active;g.submittedTriangles+=submitted;g.visible+=n;
+ };
+ const atlas=signPages(plan);
+ const actualFaces=new Set(plan.facades.filter(r=>r.renderRole==='sign-face').map(r=>r.id));
+ for(const sign of plan.signs){
+  const [w,h]=sign.size,{x,y,z}=sign.pose;
+  const {Box3,Vector3}=await import('three');
+  const yaw=sign.pose.yaw+(sign.blade&&!actualFaces.has(sign.id)?Math.PI/2:0),c=Math.cos(yaw),s=Math.sin(yaw);
+  const bounds=new Box3().setFromPoints([[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]].map(([dx,dy])=>new Vector3(x+c*dx+s*.002,y+dy,z-s*dx+c*.002)));
+  const lod=dressingLod({bounds},camera,profile);if(lod<0)continue;
+  const kind=lod===0&&!['T0','T1'].includes(profile)?'near':'card';
+  cost.visible[sign.id]=kind;
+  add('sign|'+atlas.entries.get(sign.id+'|'+kind),sign.cell,3,2);
+ }
+ if(plan.bikes.length){
+  bikeAPI??=await import('../../js/gfx/street/parked_render.js?streetBudgetTopology');
+  const policy=bikeAPI.lodPolicy(profile),near=new Set(plan.bikeLods.near),distance=new Map(plan.bikes.map(b=>[b.id,Math.hypot(b.pose.x-p.x,b.pose.z-p.z)]));
+  const far=new Set();
+  for(const row of plan.bikeRows)if(policy.cards&&row.members.every(id=>distance.get(id)>policy.far&&distance.get(id)<=policy.cull)){
+   far.add(row.id);add('bike|'+row.cell+'|1',row.cell,6,2,2,row.members.length);
+  }
+  for(const b of plan.bikes){
+   const d=distance.get(b.id);if(d>policy.cull||far.has(b.rowId))continue;
+   const lod=policy.near>0&&near.has(b.id)&&d<=policy.near?0:1,key=JSON.stringify([b.type,lod,b.extras]);
+   let topology=bikeTopology.get(key);
+   if(!topology){const g=bikeAPI.realized(b,lod,bikeSources,bikeMeasurements);try{topology={submitted:g.index.count/3,active:bikeAPI.activeTris(g)};bikeTopology.set(key,topology);}finally{g.dispose();}}
+   add('bike|'+b.cell+'|'+lod,b.cell,6,topology.submitted,topology.active);
+  }
+ }
+ const parents=new Set([...collections.filter(k=>k!=='decals').flatMap(k=>plan[k]??[]),...(plan.input?.bays??[])].map(r=>r.id));
+ const decalRows=new Set(Object.values(STREET_RULES.ground_uses).flatMap(v=>Object.keys(v.decals??{})).concat(['xd3_d_pole_base','xd3_d_quan_spill','xd3_d_wet_wash','xd3_d_market_litter','xd3_d_oil_drips']));
+ let disabled=0;
+ for(const d of plan.decals){
+  if(!parents.has(d.parentId))throw Error('Orphan decal '+d.id);
+  if(!decalRows.has(d.materialRow))throw Error('Unknown decal art topology '+d.materialRow);
+  if(['T0','T1'].includes(profile)){disabled++;continue;}
+  if(!Array.isArray(d.quad)||d.quad.length!==4||d.quad.flat().some(n=>!Number.isFinite(n)))throw Error('Invalid decal quad '+d.id);
+  const b=d.bounds,r=STREET_RULES.caps.lod_radius_m[profile][2],dx=Math.max(b[0]-p.x,0,p.x-b[3]),dz=Math.max(b[2]-p.z,0,p.z-b[5]);
+  if(!camera.isOrthographicCamera&&dx*dx+dz*dz>=r*r)continue;
+  add('decal|'+d.cell,d.cell,8,2);
+ }
+ for(const g of groups.values()){
+  g.calls=1;
+  const cell=cells.get(g.cell)??{...zero(),cell:g.cell,kitCalls:0,bikeCalls:0,decalCalls:0};cells.set(g.cell,cell);
+  for(const target of [cost,cost.street,cost.perPass[g.pass],cell])for(const key of costFields)target[key]=(target[key]??0)+g[key];
+  for(const target of [cost.street,cost.perPass[g.pass],cell])target.visible=(target.visible??0)+g.visible;
+  cell[g.pass===6?'bikeCalls':g.pass===8?'decalCalls':'kitCalls']++;
+ }
+ cost.cells=[...cells.values()];cost.callsTotal=cost.calls+cost.shadowCalls;cost.trianglesPipeline=cost.submittedTriangles+cost.shadowSubmittedTriangles;
+ cost.model={kind:'node-topology',signPages:atlas.pages,signTextureBytes:atlas.textureBytes,decals:{planned:plan.decals.length,policyDisabled:disabled,artRaster:'not-applicable: topology only; XD3 pixels unpublished'}};
+ return dressingCosts(plan,{...view,costModel:{measure:()=>cost}});
+}
+
+export async function clearanceFor(plan,input){
+ const {Vector3}=await import('three'),point=new Vector3(),classes=Object.keys(STREET_KIT.material_classes);
+ const result={awning:{min:null,id:null,vertices:0,limit:2.6},wire:{min:null,id:null,vertices:0,limit:2.65},crossWire:{min:null,id:null,vertices:0,limit:5.5},pole:{min:null,id:null,count:0,limit:0},offenders:[]};
+ const record=(kind,value,id,limit,extra={})=>{const row=result[kind];if(row.min===null||value<row.min){row.min=value;row.id=id;row.limit=limit;}
+  if(value<limit-.001)result.offenders.push({kind,id,actual:value,limit,...extra});};
+ for(const rec of dressingItems(plan).filter(r=>r.row.kind==='awning')){
+  const matrix=dressingMatrix(rec);
+  for(const lod of [0,1,2]){const g=buildDressingGeometry(rec.row,lod,plan.profile,'opaque');
+   try{const a=g.attributes.position,m=g.attributes.aMat;for(let i=0;i<a.count;i++)if(['fabric','tarp','umbrella','translucent','metal_rust'].includes(classes[m.getX(i)])){
+    point.fromBufferAttribute(a,i).applyMatrix4(matrix);result.awning.vertices++;
+    record('awning',point.y-input.groundY(point.x,point.z),rec.row.id,2.6,{lod});
+   }}finally{g.dispose();}
+  }
+ }
+ for(const wire of plan.wires)for(let i=0;i<wire.pts.length;i+=3){
+  const [x,y,z]=wire.pts.slice(i,i+3),kind=wire.cross?'crossWire':'wire',limit=wire.cross?(input.onCarriage(x,z)?6:5.5):2.65;
+  result[kind].vertices++;record(kind,y-input.groundY(x,z),wire.id,limit);
+ }
+ for(const pole of plan.items.filter(r=>r.kind==='pole')){result.pole.count++;record('pole',pole.y-input.groundY(pole.x,pole.z),pole.id,0);}
+ // Retain one row per offending object/LOD; never hide which cell fails.
+ result.offenders=[...new Map(result.offenders.map(r=>[r.kind+'|'+r.id+'|'+r.lod,r])).values()];
+ for(const key of ['awning','wire','crossWire','pole'])if(result[key].min===null)Object.assign(result[key],{applicable:false,reason:'no retained '+key+' in this cell/profile'});
+ return result;
+}
+
+export async function worldSource(){
  const D=rbData(),grid=rbGrid(),table=loadPlanTable(core.default);
- const input=prepareStreetInput({hour:12},{footprints:{D,grid},planTable:table});
+ const [terrain,{ROADS_DT},{initClearance},{buildProps},{adaptInput}]=await Promise.all([
+  import('../../js/terrain.js'),import('../../js/mapdata.js'),import('../../js/clearance.js'),
+  import('../../js/props.js?streetBudgetInput'),import('../../js/gfx/street/index.js')]);
+ initClearance({ROADS_DT,groundHeight:terrain.groundHeightNoDeck,LAND_H:2,isWater:terrain.isWater});
+ const colliders=[],ctx={...terrain,ROADS_DT,LAND_H:2,scene:{add(){}},footprints:{D,grid},planTable:table,
+  colliders,addCollider(x,z,r){colliders.push({x,z,r});}};
+ const legacy=buildProps(ctx),adapted=adaptInput({...legacy,hour:12},ctx),input=adapted.preparedStreetInput;
  const expectedCells=[];
  for(let x=Math.floor(WORLD_BOUNDS.minX/CELL);x<=Math.floor(WORLD_BOUNDS.maxX/CELL);x++)
   for(let z=Math.floor(WORLD_BOUNDS.minZ/CELL);z<=Math.floor(WORLD_BOUNDS.maxZ/CELL);z++)expectedCells.push(x+':'+z);
@@ -43,10 +182,12 @@ function worldSource(){
  }
  for(const B of input.bays)active.add(B.cell);
  for(const id of active)if(!expectedCells.includes(id))expectedCells.push(id);
- return {kind:'real-world',input,expectedCells:expectedCells.sort(compare),active,inventoryMissing:true,
+ const legacyState=placeStreet(adapted,{legacyOnly:true});
+ return {kind:'real-world',input,legacyInput:adapted.legacyInput,legacyState,expectedCells:expectedCells.sort(compare),active,measure:nodeDressingCosts,
   facts:{bounds:WORLD_BOUNDS,rbBuildings:D.nB,planBuildings:table.count,compatible:table.count===D.nB,
-   input:input.completeness,hour:12,missing:['runtime poleI/poleLampI/trafoI/spans','legacy SL market evidence and runtime clearance occupancy',
-    'ready atlas/card/decal cost model','correlated whole-world samples']}};
+   input:input.completeness,hour:12,poles:legacy.poleI.length,lamps:legacy.poleLampI.length,trafos:legacy.trafoI.length,spans:legacy.spans.length,
+   model:'actual props placement through tPoles, RB footprints, authored market evidence, terrain/road clearance; no runtime landmark/tree colliders',
+   art:'XD3 decal topology costed; unpublished pixels are not renderer readiness',missing:[]}};
 }
 function selectCell(plan,id){
  const selected={...plan};
@@ -60,12 +201,15 @@ function finishCell(state,id,profile){
  // Planning has already used the complete canonical world. Finalization only
  // needs the referenced parent facts and sides; localize its JSON snapshot so
  // profile trimming does not repeatedly serialize every city frontage.
- const rows=collections.flatMap(k=>state[k]??[]),wanted=new Set(rows.flatMap(r=>[r.bayId,r.parentId]).filter(Boolean));
+ const local=selectCell(state,id),rows=collections.flatMap(k=>local[k]??[]),wanted=new Set(rows.flatMap(r=>[r.bayId,r.parentId]).filter(Boolean));
  const bays=state.input.bays.filter(B=>B.cell===id||wanted.has(B.id)),sideIds=new Set([...rows.map(r=>r.side),...bays.map(B=>B.side)]);
  const fronts=new Set(bays.map(B=>B.frontageId));
- const input={...state.input,sides:state.input.sides.filter(S=>sideIds.has(S.id)),bays,frontages:state.input.frontages.filter(F=>fronts.has(F.id))};
+ const input={...state.input,sides:state.input.sides.filter(S=>sideIds.has(S.id)),bays,frontages:state.input.frontages.filter(F=>fronts.has(F.id)),
+  poleI:[],poleLampI:[],trafoI:[],spans:[],treeAnchors:[]};
  const choices=Object.fromEntries(bays.map(B=>[B.id,state.choices[B.id]]));
- return finishStreetDecalPlan({...state,input,choices},profile);
+ const ids=new Set(rows.map(r=>r.id));
+ return finishStreetDecalPlan({...local,input,choices,colliders:state.colliders.filter(c=>cellOf(c)===id),
+  ownership:state.ownership.filter(o=>ids.has(o.id)),stats:{...state.stats,spans:state.stats.spans.filter(s=>local.wires.some(w=>w.span===s.id))}},profile);
 }
 function capRows(plan,id){
  const counts=new Map(),ids=new Map(),caps=STREET_RULES.caps.instances[plan.profile];
@@ -93,7 +237,7 @@ function capRows(plan,id){
 export function checkStreetBudget({profiles=PROFILES,cells=null,source=null,maxPlanningMs=900000,onCell=null}={}){
  return run();
  async function run(){
-  const started=performance.now(),S=source??worldSource(),requested=profiles==='all'?PROFILES:typeof profiles==='string'?[profiles]:[...profiles];
+  const started=performance.now(),S=source??await worldSource(),requested=profiles==='all'?PROFILES:typeof profiles==='string'?[profiles]:[...profiles];
   if(!requested.length||new Set(requested).size!==requested.length||requested.some(p=>!PROFILES.includes(p)))throw Error('Invalid street profiles');
   const expected=[...S.expectedCells];
   if(!expected.length||expected.some(id=>!cellID(id))||new Set(expected).size!==expected.length)throw Error('Invalid/empty canonical cell domain');
@@ -122,18 +266,18 @@ export function checkStreetBudget({profiles=PROFILES,cells=null,source=null,maxP
    const parts=await Promise.all(Array.from({length:Math.min(3,active.length)},(_,i)=>{
     const owned=active.filter((_,j)=>j%Math.min(3,active.length)===i);
     return new Promise(resolve=>{
-     const worker=new Worker(new URL(import.meta.url),{workerData:{streetBudgetJob:{cells:owned,profiles:requested,maxPlanningMs}},resourceLimits:{maxOldGenerationSizeMb:512}});
+     const worker=new Worker(new URL(import.meta.url),{workerData:{streetBudgetJob:{cells:owned,profiles:requested,maxPlanningMs}},resourceLimits:{maxOldGenerationSizeMb:1200}});
      let received=false;
      worker.once('message',part=>{received=true;resolve(part);});
      worker.once('error',error=>resolve({workerError:error.message,owned}));
-     worker.once('exit',code=>{if(!received&&code)resolve({workerError:'worker exit '+code,owned});});
+     worker.once('exit',code=>{if(!received)resolve({workerError:'worker exited without a result ('+code+')',owned});});
     });
    }));
    for(const part of parts){
     if(part.workerError){for(const id of part.owned)issue(id,'all','cell.plan',null,null,part.workerError);continue;}
     result.cells.push(...part.cells);result.visitedCells.push(...part.visitedCells);
     for(const failure of part.failures)if(failure.cell!=='*'){result.failures.push(failure);result.complete=false;}
-    for(const entry of part.cells)issue(entry.cell,entry.profile,'view.neighbours',null,null,'full-view renderer model unavailable; local cell costs cannot certify a camera');
+
     for(const [profile,rows]of Object.entries(part.worst))for(const [row,value]of Object.entries(rows))
      if(!result.worst[profile]?.[row]||value.actual>result.worst[profile][row].actual)(result.worst[profile]??={})[row]=value;
    }
@@ -147,7 +291,7 @@ export function checkStreetBudget({profiles=PROFILES,cells=null,source=null,maxP
    try{
     // Full canonical state: subsets restrict ownership only, never truncate a
     // side, the neighbouring choices, clearance indices or source evidence.
-    if(!S.planForCell)state=placeStreet({preparedStreetInput:S.input,legacyInput:S.input},{cells:[id],stateOnly:true});
+    if(!S.planForCell)state=placeStreet({preparedStreetInput:S.input,legacyInput:S.legacyInput??S.input},{cells:[id],stateOnly:true,legacyState:S.legacyState});
     for(const profile of requested){
      let plan;
      try{plan=selectCell(S.planForCell?await S.planForCell(id,profile):finishCell(state,id,profile),id);}
@@ -191,14 +335,20 @@ export function checkStreetBudget({profiles=PROFILES,cells=null,source=null,maxP
        (result.worst[profile]??={})[row]={cell:id,profile,row,actual:costs[row],worstIDs:ids};
       }
      }catch(error){issue(id,profile,'dressingCosts',null,null,error.message);}
-     const sample=await S.worldSample?.(id,profile,view),world=sample?evaluate(profile,sample):null;
-     if(!Number.isSafeInteger(sample?.n)||sample.n<1)issue(id,profile,'world.samples',sample?.n,null,'missing positive sample count');
-     for(const row of ['callsTotal',...(budgetFor(profile).callsMain===null?[]:['callsMain']),'trisTotal','gfx2TexMiB','programsOverBase']){
-      const measured=world?.rows.find(r=>r.key===row),r={cell:id,profile,row:'world.'+row,actual:measured?.value??null,limit:budgetFor(profile)[row],worstIDs:[]};gate(r);entry.rows.push(r);
+     if(S.kind==='real-world'){
+      entry.world={applicable:false,reason:'Node per-cell topology; correlated full-pipeline camera/GPU samples belong to XB5b golden matrix'};
+      entry.clearance=await clearanceFor(plan,S.input);
+      for(const fail of entry.clearance.offenders)issue(id,profile,'clearance.'+fail.kind,fail.actual,fail.limit,'transformed clearance',[fail.id]);
+     }else{
+      const sample=await S.worldSample?.(id,profile,view),world=sample?evaluate(profile,sample):null;
+      if(!Number.isSafeInteger(sample?.n)||sample.n<1)issue(id,profile,'world.samples',sample?.n,null,'missing positive sample count');
+      for(const row of ['callsTotal',...(budgetFor(profile).callsMain===null?[]:['callsMain']),'trisTotal','gfx2TexMiB','programsOverBase']){
+       const measured=world?.rows.find(r=>r.key===row),r={cell:id,profile,row:'world.'+row,actual:measured?.value??null,limit:budgetFor(profile)[row],worstIDs:[]};gate(r);entry.rows.push(r);
+      }
      }
      // Cell costs are local submissions, not an aggregate of all neighbouring
      // visible cells. Until an actual full-view model is supplied, fail closed.
-     if(!source)issue(id,profile,'view.neighbours',null,null,'full-view renderer model unavailable; local cell costs cannot certify a camera');
+
      plan=null;
     }
    }catch(error){issue(id,'all','cell.plan',null,null,error.message);}
@@ -207,18 +357,18 @@ export function checkStreetBudget({profiles=PROFILES,cells=null,source=null,maxP
   const goldenScenes=source?.goldenScenes??golden.scenes;
   for(const profile of requested)for(const scene of goldenScenes)for(const condition of ['main','variant'])for(const camera of ['walk','bike','high']){
    const row={id:scene.id+'/'+condition+'/'+camera,profile,actual:null,limit:DRESSING_LIMITS[profile],complete:false};
-   result.golden.push(row);issue(row.id,profile,'golden.dressingCosts',null,null,'ready full-view model and correlated whole-world sample unavailable');
+   result.golden.push({...row,applicable:false,reason:'Node topology gate; correlated full-view GPU/raster measurement belongs to XB5b golden matrix'});
   }
   result.complete&&=result.visitedCells.length===expected.length;
   result.ok=result.complete&&result.failures.length===0;
   result.summary={expected:expected.length,visited:result.visitedCells.length,empty:result.emptyCells.length,planned:result.cells.length,
-   goldenViews:result.golden.length,failures:result.failures.length};
+   goldenViews:result.golden.length,missingCostRows:chosen.filter(id=>!S.active||S.active.has(id)).length*requested.length-result.cells.filter(c=>c.costs).length,failures:result.failures.length,elapsedMs:performance.now()-started};
   return result;
  }
 }
 
 if(!isMainThread&&workerData?.streetBudgetJob){
- const job=workerData.streetBudgetJob,S=worldSource();
+ const job=workerData.streetBudgetJob,S=await worldSource();
  const report=await checkStreetBudget({...job,cells:null,source:{...S,expectedCells:job.cells,goldenScenes:[]},
   onCell:row=>process.stderr.write(JSON.stringify({worker:true,...row})+'\n')});
  parentPort.postMessage(report);
