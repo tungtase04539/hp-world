@@ -167,12 +167,13 @@ export function mountTalentApp(container,deps={}) {
    if(!unlocked){b.dataset.locked='true';const lock=icon('lock-talents',{size:14});lock.classList.add('talent-branch-lock');top.replaceChildren(well,lock);}
    const description=!unlocked?(lang==='vi'?'Mở ở chương ':'Opens in chapter ')+branchChapter(id):available?(lang==='vi'?'Học được bậc ':'Tier available: ')+available.tier:count?`${count}/5 ${lang==='vi'?'bậc':'tiers'}`:lang==='vi'?'Chưa học':'Not learned';
    const caption=el('span',description,'talent-branch-count');if(unlocked&&available)caption.classList.add('is-available');b.append(top,el('span',branchName(id),'talent-branch-name'),caption);b.setAttribute('aria-label',`${branchName(id)} · ${count}/5 · ${description}`);cards.append(b);}root.append(cards);
-  if(!snapshot.unlockedBranches.includes(branch)&&!preview){
+  const trialOpen=!preview&&(soloV2?soloTrialEligible(snapshot):(snapshot.milestones.includes('story.6.3.claimed')||deps.game?.tourQuest==='story.6.3')&&!snapshot.milestones.includes('talent.trial.chosen'));
+  if(!snapshot.unlockedBranches.includes(branch)&&!preview&&!trialOpen){
    const chapter=branchChapter(branch);
    const title=name(chapterTitles[chapter],lang);
    root.append(el('p',`${lang==='vi'?'Xong chương':'Finish chapter'} ${chapter}${title?' · '+title:''} ${lang==='vi'?'để mở nhánh.':'to unlock this branch.'}`));
   }
-  if(!preview&&(soloV2?soloTrialEligible(snapshot):(snapshot.milestones.includes('story.6.3.claimed')||deps.game?.tourQuest==='story.6.3')&&!snapshot.milestones.includes('talent.trial.chosen')))root.append(button(t('choose'),()=>send('choose_branch',{branchId:branch}),busy||!!pending||!snapshot.unlockedBranches.includes(branch)));
+  if(trialOpen)root.append(button(t('choose'),()=>send('choose_branch',{branchId:branch}),busy||!!pending));
   const layout=el('div',undefined,'talent-layout'),list=el('ol',undefined,'talent-tree');list.setAttribute('aria-label',branchName(branch));
   const nodes=catalog.nodes.filter(n=>n.branchId===branch).sort((a,b)=>a.tier-b.tier);
   if(!selected||!nodes.some(node=>node.id===selected))selected=(nodes.find(node=>eligibility(node,snapshot,catalog.nodes,preview?allocation:snapshot.nodes)==='available')||nodes[0])?.id;
