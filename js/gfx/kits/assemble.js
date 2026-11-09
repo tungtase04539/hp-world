@@ -101,7 +101,8 @@ export function roofGeometry(rec,lay,frame,params,profile){
  }}
  for(const rows of edgeMap.values()){
   if(rows.length===2){const [a,b]=rows;if(Math.abs(a.va[1]-(key(a.a)===key(b.a)?b.va[1]:b.vb[1]))<EPS)continue;const va=key(a.a)===key(b.a)?b.va:b.vb,vb=key(a.b)===key(b.b)?b.vb:b.va;faces.push(face([a.va,a.vb,vb,va],unit(cross(sub(a.vb,a.va),sub(vb,a.va))),{surface:false,role:'roof',matRef:'roof',mode:2}));}
-  else if(rows.length===1){const r=rows[0],a=transform(frame,[r.a[0],base,r.a[1]]),b=transform(frame,[r.b[0],base,r.b[1]]),n=unit(cross(sub(r.vb,r.va),UP));faces.push(face([r.va,r.vb,b,a],n,{surface:false,role:'roof',matRef:'roof',mode:2}));}
+  // tower_corner gables must face out; the cross product uses world-space edges.
+  else if(rows.length===1){const r=rows[0],a=transform(frame,[r.a[0],base,r.a[1]]),b=transform(frame,[r.b[0],base,r.b[1]]),n=mul(unit(cross(sub(r.vb,r.va),UP)),params.plan==='tower_corner'?-Math.sign(area(rec.footprint)):1);faces.push(face([r.va,r.vb,b,a],n,{surface:false,role:'roof',matRef:'roof',mode:2}));}
  }
  const levels=new Map();for(const f of faces)for(const p of f.vertices){const k=p[0].toFixed(6)+','+p[2].toFixed(6);if(!levels.has(k))levels.set(k,new Set());levels.get(k).add(p[1]);}
  for(const f of faces){const vs=[];for(let i=0;i<f.vertices.length;i++){const a=f.vertices[i],b=f.vertices[(i+1)%f.vertices.length];vs.push(a);if(Math.hypot(a[0]-b[0],a[2]-b[2])<EPS&&Math.abs(a[1]-b[1])>EPS){const ys=[...levels.get(a[0].toFixed(6)+','+a[2].toFixed(6))].filter(y=>y>Math.min(a[1],b[1])+EPS&&y<Math.max(a[1],b[1])-EPS).sort((x,y)=>(b[1]>a[1]?1:-1)*(x-y));for(const y of ys)vs.push([a[0],y,a[2]]);}}f.vertices=vs;}

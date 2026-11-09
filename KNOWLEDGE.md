@@ -2342,6 +2342,8 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-11-09 XB2aR1:** Chỉ sửa hướng mặt rìa/đầu hồi mái `tower_corner`: tích có hướng dùng cạnh world nên dấu hiệu chỉnh là `-sign(area(rec.footprint))`. Giữ footprint clockwise đã đúng; đóng lỗ sky của fixture counterclockwise mà không thêm tam giác/chunk. Test raster 0,025 m kiểm hip/cross_gable, T3/T2/T2M/T1, cả hai winding và street frame xoay. Đổi nguồn assembly phải sinh lại residency bằng `material_budget.mjs`, sau đó AO bằng `bake_kit_ao.mjs`; không thêm chuỗi kitGeometry vào plan. Xem `docs/XB2aR1_REPORT.md`.
+
 - **2026-11-09 CIFIX9:** X0eS2F đổi alias trong `dialects.js`, catalogue và residency nhưng chưa rebake `ao_sample_data.js`, làm AO1a báo `Stale AO kitGeometry`. Closure AO bao gồm cả residency do `lod0.js` import, còn `consumed` ghim thêm catalogue; ba mẫu có hình học/atlas không đổi vẫn phải chạy lại baker để cập nhật nguồn, lookupKey và payload. Giữ validator/test nguyên vẹn; xem `docs/CIFIX9_REPORT.md` và ghi chú AO1a.
 
 - **2026-11-08 XB5b9FUFU (CPU32):** Dây dùng kernel Gaussian cắt mềm về zero tại mép ribbon và uniform hỗ trợ viền theo profile; T0/T1 giữ footprint hẹp. Coil chỉ đổi hình vẽ thành dây võng hở giữa hai điểm sứ, không mutate placement/ID/stream; giữ bounds submission Float32 của hình học authored. Công thức và trạng thái ở mục XB5b9FUFU cuối sổ, `docs/XB5b9FUFU_REPORT.md`; chưa đo GPU thật.
