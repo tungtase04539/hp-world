@@ -1,0 +1,5 @@
+## NX22 (2026-11-09)
+
+- Kiểm tra J11 phải dùng các khối cấu trúc có ranh giới đã kiểm kê, không coi mọi CSS sau bình luận J11 là của J11: `phone.css` có khối đồng hồ G1 độc lập theo sau; `map2.css` còn có khối F1bFUFU phải được yêu cầu riêng. Giữ toàn bộ `touch-fit.css` trong phạm vi. Ranh giới mất/đổi tên, khối rỗng và quy tắc không phân loại được phải báo lỗi; quy tắc thêm trong khối và đích J11 xuất hiện sau đồng hồ vẫn phải được kiểm tra.
+- Chứng minh guard cho từng thành viên selector-list và mọi nhánh `:is()`/`:where()`, theo token/cấu trúc thay vì chuỗi con. Chuỗi con giống guard trong giá trị thuộc tính, bình luận, `:not()` hay `:has()` không chứng minh guard; riêng `:not(.touch-pc)` ràng buộc đúng compound `body.touch`. Phân biệt nhóm at-rule, keyframe và selector phần tử; cú pháp chưa hỗ trợ phải báo lỗi rõ.
+- Regression/mutation phải chạy chính consumer qua `J11_ROOT` trên bản sao tạm, kiểm tra đúng tên assertion và thông báo lỗi của assertion đó, có deadline và đối chiếu LF/CRLF. Giữ ca hợp lệ với đồng hồ desktop và mutation riêng cho 44px, scroll padding, mặt nước 140px; bỏ `NODE_TEST_CONTEXT` khi mở một tiến trình `node --test` con mới.

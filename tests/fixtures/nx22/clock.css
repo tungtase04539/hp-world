@@ -1,0 +1,4 @@
+/* An independent clock declaration remains outside J11 ownership. */
+[data-pho-clock-well]{border-color:var(--sun)}
+body.hud-pc [data-pho-clock-well]:hover{outline-color:var(--sun)}
+[data-pho-clock-well][data-note=".phoneTrayFooter"]{text-decoration-color:var(--sun)}

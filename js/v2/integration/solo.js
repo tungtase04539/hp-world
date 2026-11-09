@@ -44,10 +44,31 @@ export function createI1Solo(options={}){
     return tables.jobs.rows.some(row=>row.group==='transport'&&ranks[row.id]==='chu')?10:0;
   }}=options;
   if(!registry?.registerSolo||!game||typeof game!=='object')throw TypeError('i1_solo_registry_required');
+  if(registry.enabled?.()!==true||game.net?.online===true)return Promise.resolve(Object.freeze({enabled:false,dispose(){}}));
   if(instances.has(game))return instances.get(game);
   const pending=(async()=>{
-    let disposed=false;
-    const shared=await initSolo({tables,now,storage,registry});
+    let disposed=false,shared,geometryLease,observation,needs,releaseHome;
+    const shopListeners=new Set();
+    function dispose(){
+      if(disposed)return;disposed=true;options.signal?.removeEventListener('abort',dispose);
+      for(const release of [()=>observation?.dispose(),()=>needs?.close(),()=>releaseHome?.(),()=>geometryLease?.release()])try{release();}catch{}
+      shopListeners.clear();instances.delete(game);
+      if(shared?.attached){attachSoloFunds(null);attachSoloLifeWallet(null);}
+    }
+    const current=()=>{
+      if(!disposed&&(registry.enabled?.()!==true||game.net?.online===true||options.signal?.aborted||options.current?.()===false))dispose();
+      return !disposed;
+    };
+    const check=()=>{if(!current())throw Error('i1_solo_session_unavailable');};
+    options.signal?.addEventListener('abort',dispose,{once:true});
+    try{
+    check();
+    // The off branch above never loads D7/map/building data or acquires hooks.
+    const {acquireShopGeometry,shopGeometryPositionPorts}=await import('../shop_geometry.js');check();
+    geometryLease=acquireShopGeometry(game,{enabled:true,current,signal:options.signal});
+    const geometry=geometryLease.ports;
+    const explicit=options.position?shopGeometryPositionPorts(options.position):null;
+    shared=registry.solo('shop4')?.soloShared??await initSolo({tables,now,storage,registry});check();
     if(!shared.ok)throw Error(`i1_solo_unavailable:${shared.code}`);
     const {store,wallet,bridge}=shared,adapters={wallet:registry.solo('wallet')};
     function register(name,adapter){
@@ -56,37 +77,43 @@ export function createI1Solo(options={}){
       // G0 freezes a facade copy. Retain precisely what every view receives.
       return adapters[name]=registry.solo(name);
     }
-    const current=()=>!disposed&&(options.current?.()??true);
     const checkedWallet={balance:wallet.balance,credit(amount,key){
       const result=wallet.credit(key,amount,'till_collect');
       if(result?.then||result?.ok!==true)throw Error(result?.code??'solo_credit_failed');
       return result;
     }};
-    const passive=register('passive',createSoloPassive({store,tables,now,wallet:checkedWallet}));
+    const passive=adapters.passive=registry.solo('passive')??register('passive',createSoloPassive({store,tables,now,wallet:checkedWallet}));
     const home=register('home',createSoloHome({store,wallet,tables,now,storage}));
     const fleet=register('fleet',createSoloFleet({store,wallet,tables,now,transportLevel,passive}));
-    const position=options.position??(()=>{
+    // G8 samples command time before requesting position. A wall clock read
+    // later in that synchronous command would look like future evidence.
+    let commandAt;
+    const shopNow=()=>commandAt??now();
+    const position=explicit?.position??(()=>{
       const p=game.pState?.pos;
-      return p?{x:p.x,z:p.z,at:now(),room:game.interior?.snapshot?.location,
-        sidewalk:game.shop4Geometry?.sidewalk?.(p.x,p.z)===true}:null;
+      return geometry.position(()=>p?{x:p.x,z:p.z,at:shopNow(),room:game.interior?.snapshot?.location,
+        sidewalk:game.shop4Geometry?.sidewalk?.(p.x,p.z)===true}:null);
     });
-    const shopListeners=new Set();
-    const shop=createSoloShop4({store,wallet,tables,now,passive,position,
-      frontDoors:()=>game.shop4Geometry?.frontDoors?.()??[],hotspots:()=>game.shop4Geometry?.hotspots?.()??tables.places?.cartHotspots??[],
+    const existingShop=registry.solo('shop4');
+    if(existingShop&&existingShop.store!==store)throw Error('i1_solo_shop_store_mismatch');
+    const shop=existingShop??createSoloShop4({store,wallet,tables,now:shopNow,passive,position,
+      frontDoors:explicit?.frontDoors??geometry.frontDoors,hotspots:explicit?.hotspots??geometry.hotspots,
       capSources:[fleet.capSource],weather:()=>game.weather?.current?.state??'clear'});
     const publish=state=>{for(const fn of shopListeners)try{fn(state);}catch{}};
     const command=body=>{
       if(!current())return unavailable();
-      const result=shop.command(body);if(result.ok)publish(result.state);return result;
+      const previous=commandAt;commandAt=now();
+      try{const result=shop.command(body);if(result.ok)publish(result.state);return result;}
+      finally{commandAt=previous;}
     };
-    register('shop4',{...shop,state(){if(!current())return unavailable();const result=shop.state();publish(result);return result;},
+    if(existingShop)adapters.shop4=existingShop;else register('shop4',{...shop,state(){if(!current())return unavailable();const result=shop.state();publish(result);return result;},
       command,transact:command,subscribe(fn){shopListeners.add(fn);return ()=>shopListeners.delete(fn);}});
-    const observation=needsObservation(game,now,options.eventTarget??globalThis.window);
-    const needs=register('needs',createSoloNeeds({store,wallet,tables,now,context:()=>({
+    observation=needsObservation(game,now,options.eventTarget??globalThis.window);
+    needs=register('needs',createSoloNeeds({store,wallet,tables,now,context:()=>({
       online:current(),bench:game.pState?.sit===true,...observation.sample(),
       ...(options.needsContext?.()??{}),
     })}));
-    const releaseHome=needs.registerSource('home',createSoloHomeCostSource({tables}));
+    releaseHome=needs.registerSource('home',createSoloHomeCostSource({tables}));
     register('npc',{store,current,state:()=>game.npc80?.snapshot?.()??null,
       subscribe:fn=>game.npc80?.subscribe?.(fn)??(()=>{}),refresh:()=>game.npc80?.refresh?.()});
     // Delegate to dot3q's existing authority/save and picker. No second origin
@@ -106,10 +133,9 @@ export function createI1Solo(options={}){
     register('world',{store,wallet,...createSoloWorld({tables,store,wallet,nowMs:now,
       player:{pos:()=>game.pState?.pos,vehicleClass:()=>game.pState?.mounted?.type},fuel,emit})});
     const result=Object.freeze({store,wallet,bridge,adapters:Object.freeze(adapters),fuel,emit,current,
-      status:shared.status,dispose(){if(disposed)return;observation.dispose();needs.close();releaseHome();shopListeners.clear();disposed=true;
-        if(shared.attached){attachSoloFunds(null);attachSoloLifeWallet(null);}
-      }});
+      status:shared.status,dispose});
     return result;
+    }catch(error){dispose();throw error;}
   })();
-  instances.set(game,pending);return pending;
+  instances.set(game,pending);pending.catch(()=>{if(instances.get(game)===pending)instances.delete(game);});return pending;
 }
