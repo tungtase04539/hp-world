@@ -43,7 +43,7 @@ if(!isMainThread){
  test('XB5b2 imported facadePass is callable, behavioural and registry remains inert',()=>{
   need();assert.equal(facadePass.id,3);assert.equal(facadePass.name,'facade');
   const {state}=run();assert.ok(rows(state).length>0);assert.ok(rows(state).every(r=>r.pass===3&&!Object.hasOwn(r,'seq')));
-  assert.match(fs.readFileSync(new URL('js/gfx/street/place.js',root),'utf8'),/PASSES=Object.freeze\(\[poles,wires\]\)/);
+  assert.match(fs.readFileSync(new URL('js/gfx/street/place.js',root),'utf8'),/PASSES=Object.freeze\(\[poles,wires,facadePass,kerbPass,seatingPass,parkedPass,clutterPass,decalsPass\]\)/);
   for(const name of ['facade','signs','awnings']){
    const p=new URL('js/gfx/street/'+name+'.js',root);if(!fs.existsSync(p))continue;
    const src=fs.readFileSync(p,'utf8');assert.doesNotMatch(src,/sign_atlas|sign_render|Math\.random|\bfetch\s*\(/);
