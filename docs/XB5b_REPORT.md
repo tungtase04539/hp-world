@@ -225,3 +225,24 @@ Tất cả browser đã đóng. Không có tuyên bố perf theo CPU hộp. Fina
 checker chỉ xác nhận hình thức báo cáo PARTIAL, không biến các gate FAIL thành PASS.
 
 STATUS: PARTIAL: thiếu ma trận và vi phạm một-browser do điều phối XB5b; offline budget, raster và diag trượt; ON/identity/Gate B chưa được nghiệm thu.
+
+## XB5bBFU follow-up — fresh capture (2026-11-09)
+
+This follow-up started the final runner from scratch as one detached command. The box stopped it during `final_T3_absent` before the runner could finalize. The checkpoint has 7 started OFF boots: six complete 40-pose boots and 33/40 final poses, for **273/360** saved images. It has no baseline, ON, warm-drive or X8 browser row. The original audit therefore remains FAIL (`launchAttempts=1`, `observedBrowserProcesses=1`, `maxConcurrent=1`, `allBrowsersClosed=false`); an external check later found zero browser parents but does not replace the runner-owned audit.
+
+| Gate | Measured result |
+| --- | --- |
+| OFF identity | 33/120 triples have all three PNGs; 0 metadata-valid comparisons; 0 PASS. The remaining 87 triples are incomplete. |
+| ON / baseline | 0/240 ON windows and 0/240 native-clock baselines. Every missing baseline keeps `programsOverBase` FAIL with reason: no completed baseline for the exact profile/pose/viewport. |
+| C4 / drive / X8 | 30 C4 rows are UNMEASURED; 0/5 60-second drives; 0/270 C2/C3/C5/C8 visibility rows. |
+| Glyph evidence | 50 PASS, 9 FAIL, 1 policy-disabled. Bounds and crops for `Ể/Ộ/Ỗ/Ữ` exist for modern, friendly, condensed and painted styles. |
+| Offline budget | Current invocation exit 0, complete/ok true, 19,504 cells, 780 cost rows, 0 failures/0 excess. The inherited 268 excess remains a renderer/composition owner item. |
+| Diag | Exit 1 because `audit/herokit_keep_v1.json` is missing; assertions and output are preserved. |
+
+The raw checkpoint, PNGs, glyph bounds/crops, visibility missing-row inventory and compact schema/1 handoff are under `/work/evidence/xb5bbfu/acceptance/`. The full reviewed handoff is `acceptance/review-handoff.json.gz`; it retains the budget JSON and every missing expected row. The four glyph crop files are `glyphs/marks_modern.png`, `marks_friendly.png`, `marks_condensed.png` and `marks_painted.png`. Visibility evidence records C2/C3/C5/C8 expected categories with `planned/eligible/rendered/closed/policyDisabled` unmeasured and FAIL-closed.
+
+Post-capture checks ran only after `/proc` showed no Chromium parent. The named runner test passed 11/11 with no skip/TODO. The selected suite reported `TEST_SELECT pass=281 fail=1 files=27 ms=437078 skip=14`; the sole failure is inherited E10 and also fails on the base (`tests/npc5/nk1b.test.mjs: host path`). The new regression test is red on the pristine base because `borrowDiagnosticGame` is intentionally absent there. The brands control reports the same `Unterminated string at 2408657` parser error on base and candidate; this is the base-equivalent inherited scanner issue.
+
+Owners: acceptance owner must complete the matrix and close the runner audit; street renderer/composition owns the historical 268 excess; lettering/sign-atlas owns the nine raster rejects; repository audit owns missing herokit evidence; E10/scanner owners own inherited test/parser findings. GPU timing/VRAM, full-art and Gate B remain deferred.
+
+STATUS: PARTIAL: capture stopped at 273/360 OFF; ON, baselines, C4, drive and visibility are unmeasured; identity, audit, diag and glyph gates remain incomplete.

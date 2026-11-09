@@ -31,6 +31,44 @@ const deferredToGateB=Object.freeze([
   '8 scenes on4060+890M phone', 'iPhone bench OLED Care off', 'owner review within24h of link',
 ]);
 
+// Count browser parents, never renderer/GPU/crashpad subprocesses. The launch
+// guard owns its counters; an imported audit cannot lower the observed count.
+function browserParents() {
+  return fs.readdirSync('/proc').filter(n=>/^\d+$/.test(n)).flatMap(n=>{
+    try{const argv=fs.readFileSync('/proc/'+n+'/cmdline','utf8').split('\0').filter(Boolean);
+      return /^(chromium|chrome|chrome-headless-shell)$/.test(path.basename(argv[0]??''))&&!argv.some(a=>a.startsWith('--type='))?[Number(n)]:[];
+    }catch{return [];}
+  });
+}
+
+export function createBrowserAudit(playwright,{readProcesses=browserParents,onChange=()=>{}}={}) {
+  const seen=new Set(),restores=[],audit={schema:'hp.xb5b.browser-audit/1',scope:'acceptance capture through browser close; tests run afterward',ownerPid:process.pid,startedAt:new Date().toISOString(),limit:1,launchAttempts:0,blockedLaunchAttempts:0,observedBrowserProcesses:0,maxConcurrent:0,processIds:[],events:[],allBrowsersClosed:false,status:'FAIL'};
+  let launched=false,finished=false;
+  const sample=()=>{
+    const pids=readProcesses();for(const pid of pids)if(!seen.has(pid)){seen.add(pid);audit.events.push({at:new Date().toISOString(),pid,event:'browser-parent-observed'});}
+    audit.observedBrowserProcesses=seen.size;audit.processIds=[...seen];audit.maxConcurrent=Math.max(audit.maxConcurrent,pids.length);
+    audit.allBrowsersClosed=finished&&pids.length===0;
+    audit.status=audit.launchAttempts===1&&!audit.blockedLaunchAttempts&&seen.size===1&&audit.allBrowsersClosed?'PASS':'FAIL';
+    onChange(structuredClone(audit));return pids;
+  };
+  if(sample().length)throw Error('Acceptance requires all previous browsers closed');
+  for(const name of ['chromium','firefox','webkit'])for(const method of ['launch','launchPersistentContext','launchServer']){
+    const type=playwright[name];if(typeof type?.[method]!=='function')continue;
+    const original=type[method];
+    type[method]=async function(...args){
+      audit.launchAttempts++;
+      if(launched||name!=='chromium'||method!=='launch'){
+        audit.blockedLaunchAttempts++;audit.events.push({at:new Date().toISOString(),event:'launch-blocked',name,method});sample();
+        throw Error('One-browser gate: second/unsupported browser launch attempted');
+      }
+      launched=true;sample();try{return await original.apply(this,args);}finally{sample();}
+    };
+    restores.push(()=>{type[method]=original;});
+  }
+  const timer=setInterval(sample,1000);timer.unref();
+  return {sample,snapshot:()=>structuredClone(audit),finish(){finished=true;audit.finishedAt=new Date().toISOString();clearInterval(timer);sample();for(const restore of restores)restore();return structuredClone(audit);}};
+}
+
 export function foldVerdicts(rows, required) {
   const failures=[],seen=new Set();
   if(!Array.isArray(rows)||!Array.isArray(required)||!required.length)return {status:'PARTIAL',failures:['missing gate inventory']};
@@ -99,7 +137,7 @@ export function validateHandoff(h) {
   if(!deferredToGateB.every(x=>h?.deferredToGateB?.includes(x)))errors.push('deferredToGateB');
   if(h?.streetDefault!=='OFF'||!['GO','PARTIAL'].includes(h?.status))errors.push('status/default');
   if(!h?.downstream?.dependencies?.includes('XB2cH')||!h.downstream.dependencies.includes('XB5b')||!h.downstream.waitFor?.includes('NOIBO_MERGED XB5b')||!['STREET_PASS_IDS','runStreetAcceptance','hp.gfx.street.handoff/1'].every(x=>h.downstream.requires?.includes(x)))errors.push('downstream');
-  if(h?.status==='GO'&&(!Array.isArray(h.gates)||foldVerdicts(h.gates,['provenance','flags','offline-budget','off','on','warm-drive','visibility','glyphs','diag']).status!=='GO'))errors.push('GO without passing gates');
+  if(h?.status==='GO'&&(!Array.isArray(h.gates)||foldVerdicts(h.gates,['provenance','flags','offline-budget','off','program-baselines','on','warm-drive','visibility','glyphs','diag','one-browser','capture-completion']).status!=='GO'))errors.push('GO without passing gates');
   return errors;
 }
 
@@ -112,8 +150,9 @@ export async function acceptancePlan() {
   const off=[];
   for(const role of ['base','base-repeat','final'])for(const [profile,flag] of [['T3',null],['T3','0'],['T1',null]])off.push({id:`${role}_${profile}_${flag??'absent'}`,role,profile,flag,render:render(profile),viewport:viewport(profile),poses:[...golden(profile).filter(v=>v.cam==='walk'),...standard.map(v=>({...v,standard:true}))]});
   return {schema:'hp.xb5b.acceptance-plan/1',sourceSchema:source.schema,seed:source.boot.seed,off,
+    baselines:PROFILES.map(profile=>({id:'baseline_'+profile,role:'base',profile,flag:null,native:true,render:render(profile),viewport:viewport(profile),poses:golden(profile)})),
     on:PROFILES.map(profile=>({id:'on_'+profile,role:'final',profile,flag:'street',render:render(profile),viewport:viewport(profile),poses:golden(profile)})),
-    cpuScale:{pc:.5,phone:.5,sourcePhone:[390,844],drawingDpr:1},source,required:['provenance','flags','offline-budget','off','on','warm-drive','visibility','glyphs','diag']};
+    cpuScale:{pc:.5,phone:.5,sourcePhone:[390,844],drawingDpr:1},source,required:['provenance','flags','offline-budget','off','program-baselines','on','warm-drive','visibility','glyphs','diag','one-browser','capture-completion']};
 }
 
 function deadline(promise,ms,label) {
@@ -195,15 +234,22 @@ async function enter(page,ms=300000) {
 
 /** Only the temporary diag loader calls this; it cannot launch a browser. */
 export async function openBorrowedGame(options={}) {
-  if(!process.env.XB5B_CDP)throw Error('diag requires the acceptance browser');
   const {chromium}=await import(process.env.PW_PATH||'/usr/local/lib/node_modules/playwright-core/index.mjs');
-  const browser=await chromium.connectOverCDP(process.env.XB5B_CDP);
-  const ctx=await browser.newContext({viewport:{width:640,height:360},serviceWorkers:'block'}),pg=await ctx.newPage(),log=observePage(pg);
+  return borrowDiagnosticGame(chromium,process.env.XB5B_CDP,options);
+}
+
+// Private diag transport only: no runner resume or externally supplied attach.
+export async function borrowDiagnosticGame(chromium,endpoint,options={}) {
+  if(!/^http:\/\/127\.0\.0\.1:\d+$/.test(endpoint??''))throw Error('diag requires the loopback acceptance browser');
+  const browser=await chromium.connectOverCDP(endpoint);
+  let ctx;
   try{
+    ctx=await browser.newContext({viewport:{width:640,height:360},serviceWorkers:'block'});
+    const pg=await ctx.newPage(),log=observePage(pg);
     await pg.goto(`http://127.0.0.1:${options.port}/index.html?quality=lite&qa=1&server=off&aq=0${options.extra||''}`,{waitUntil:'domcontentloaded',timeout:180000});
     const state=await enter(pg);
     return {pg,...state,get errors(){return [...log.pageErrors,...log.consoleErrors];},close:()=>ctx.close()};
-  }catch(error){await ctx.close();throw error;}
+  }catch(error){await ctx?.close();throw error;}
 }
 
 async function runDiag(out,port,cdp) {
@@ -267,7 +313,7 @@ async function identityInPage() {
 
 async function boot(browser,spec,server,source,out) {
   const mobile=spec.render==='phone',ctx=await browser.newContext({viewport:spec.viewport,hasTouch:mobile,isMobile:mobile,deviceScaleFactor:1,serviceWorkers:'block'});
-  const parity=spec.flag!=='street';
+  const parity=spec.flag!=='street'&&!spec.native;
   await ctx.addInitScript(programSourcesInit);
   if(parity)await ctx.addInitScript(virtualClockInit,{seed:source.boot.seed});
   else await ctx.addInitScript(seed=>{let state=seed>>>0;Math.random=()=>{state=(Math.imul(1664525,state)+1013904223)>>>0;return state/4294967296;};try{localStorage.setItem('hp3d.coach.enabled','false');}catch{}},source.boot.seed);
@@ -344,6 +390,7 @@ async function streetSampleInPage() {
   const {DRESSING_LIMITS,validateDressingCaps}=await import('/js/gfx/street/cull.js');
   const {STREET_RULES}=await import('/js/gfx/street/street_data.js');
   const frame=owner.frameStats(),plan=owner.plan,cam=h._aerialCam||h.camera,THREE=h.THREE;
+  if(!plan)return {frame,partCosts:[],caps:[],visibility:{},limits:DRESSING_LIMITS[new URLSearchParams(location.search).get('qaProfile')],planSha256:null,passIds:null,passCounts:null,error:'Street owner has no published plan; readiness failure is not an empty-world PASS'};
   const caps=Array.from(validateDressingCaps(plan),([key,count])=>({key,count,limit:STREET_RULES.caps.instances[plan.profile][key.split('|').at(-1)]}));
   const partCosts=(owner.visualOwner?.owners??[]).filter(Boolean).map(part=>part.frameStats());
   const frustum=new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
@@ -412,23 +459,25 @@ function costVerdict(sample) {
 async function onPose(page,spec,pose,out,baseline) {
   await deadline(applyGoldenCell(page,pose),120000,'apply live source pose');
   await deadline(page.waitForFunction(()=>{const s=__hp.gfx?.street?.frameStats();return !!s&&(s.ready||s.failure);},null,{timeout:120000}),121000,'street pose readiness');
-  const pins=await readPins(page),pinFailures=pinIssues(pins,pose);
   // Preserve every completed frame, including transient maxima, for literal caps.
   await page.evaluate(()=>{window.__xb5bFrames=[];window.__xb5bFrameOff=__hp.hooks.on('rendered',()=>{window.__xb5bFrames.push({world:__hp.gfx.stats.sample(),street:__hp.gfx.street.frameStats(),draws:window.__xb5bDrawRows().filter(r=>r.street)});});});
   let measured;
   try{measured=await deadline(collectWindow(page,{frames:6,deadlineMs:180000}),275000,'count window');}
   finally{await page.evaluate(()=>window.__xb5bFrameOff?.());}
+  const pins=await readPins(page),pinFailures=pinIssues(pins,pose);
   const frames=await page.evaluate(()=>window.__xb5bFrames),sample=await deadline(page.evaluate(streetSampleInPage),60000,'street costs');
   const costs=costVerdict(sample),world=evaluateWindow(spec.profile,measured.w,measured.bytes,baseline,{software:true,memoryAudit:measured.memoryAudit,profileSource:measured.profileSource});
   const required=({C2:['wires','signs','awnings','parkedRows','seating'],C3:['umbrellas','stalls'],C5:['awnings'],C8:['upperClutter']})[pose.scene]??[];
-  const visibility=required.map(category=>visibilityPolicy(sample.visibility[category]));
+  const visibility=required.map(category=>visibilityPolicy(sample.visibility[category]??{category,profile:spec.profile,reason:'no published visibility counts'}));
+  const baselineReason=baseline?null:'No completed native-clock OFF baseline for this exact profile/pose/viewport';
+  if(baselineReason){const row=world.rows.find(r=>r.key==='programsOverBase');if(row){row.status='FAIL';row.reason=baselineReason;}}
   const transient=frames.map(f=>costVerdict({...sample,frame:f.street}));
   const submissions=frames.map(f=>{
     const total=pass=>({calls:f.draws.filter(r=>r.pass===pass).length,triangles:f.draws.filter(r=>r.pass===pass).reduce((n,r)=>n+r.submittedTriangles,0)});
     const main=total('main'),shadow=total('shadow'),other=total('other'),reported=f.street?.street;
     return {main,shadow,other,status:other.calls===0&&reported&&main.calls===reported.calls&&main.triangles===reported.submittedTriangles&&shadow.calls===reported.shadowCalls&&shadow.triangles===reported.shadowSubmittedTriangles?'PASS':'FAIL',reason:'actual draw submissions must reconcile with composed whole-street main/shadow rows'};
   });
-  const record={pose:pose.id,profile:spec.profile,pins,pinFailures,measured,sample,costs,world,visibility,frames,transient,submissions,
+  const record={pose:pose.id,profile:spec.profile,pins,pinFailures,baseline:baseline??null,baselineReason,measured,sample,costs,world,visibility,frames,transient,submissions,
     status:frames.length>=6&&!pinFailures.length&&costs.status==='PASS'&&world.countPass&&visibility.every(v=>v.status==='PASS')&&transient.every(r=>r.status==='PASS')&&submissions.every(r=>r.status==='PASS')?'PASS':'FAIL'};
   // Counts above were native-clock samples. Freeze only the screenshot phase,
   // then restore traffic and normal scheduling before the next count window.
@@ -440,7 +489,15 @@ async function onPose(page,spec,pose,out,baseline) {
   return record;
 }
 
-async function drive(page,spec) {
+async function baselinePose(page,spec,pose,out) {
+  await deadline(applyGoldenCell(page,pose),120000,'baseline source pose');
+  const measured=await deadline(collectWindow(page,{frames:6,deadlineMs:180000}),275000,'baseline completed window');
+  const pins=await readPins(page),pinFailures=pinIssues(pins,pose),programs=await parityProgramSources(page);
+  for(const p of programs.rawPrograms){const file=path.join(out,'programs',p.sha256+'.json.gz');if(!fs.existsSync(file))zip(file,p);}
+  return {pose:pose.id,profile:spec.profile,viewport:spec.viewport,pins,pinFailures,measured,programs:measured.w.programs,programSources:programs.rawPrograms.map(p=>p.sha256).sort(),source:'same-profile/pose/viewport native-clock dispatch OFF completed window',status:measured.completed>=6&&!pinFailures.length&&finite(measured.w.programs)?'PASS':'FAIL'};
+}
+
+async function drive(page,spec,warmed) {
   // All 48 source paths must already have been visited; the drive repeats their
   // source poses with active simulation. No acceptance-only position is added.
   const before=(await parityProgramSources(page)).rawPrograms.map(p=>p.sha256),start=Date.now(),rows=[];
@@ -452,7 +509,7 @@ async function drive(page,spec) {
     const programs=(await parityProgramSources(page)).rawPrograms.map(p=>p.sha256);
     rows.push({atMs:Date.now()-start,programs,newSources:programs.filter(p=>!before.includes(p))});
   }
-  return {profile:spec.profile,elapsedMs:Date.now()-start,before,rows,status:rows.length&&rows.every(r=>!r.newSources.length)?'PASS':'FAIL',kind:'native simulation drive between immutable source poses; software count evidence'};
+  return {profile:spec.profile,elapsedMs:Date.now()-start,before,rows,warmed,status:warmed&&rows.length&&rows.every(r=>!r.newSources.length)?'PASS':'FAIL',reason:warmed?null:'Not every source path completed with street ready',kind:'native simulation drive between immutable source poses; software count evidence'};
 }
 
 export async function captureGlyphs(browser,server,out) {
@@ -526,7 +583,7 @@ function compareOff(plan,boots,out) {
     const verdict=excessOverNoise(...samples);
     rows.push({profile:candidate.profile,flag:candidate.flag,pose:pose.id,roles:ids,artifacts:found.map(r=>r?.png??null),...verdict});
   }
-  return {id:'off',status:rows.length===120&&rows.every(r=>r.status==='PASS')?'PASS':'FAIL',expectedBoots:9,observedBoots:boots.filter(b=>!b.id.startsWith('on_')).length,rows};
+  return {id:'off',status:rows.length===120&&rows.every(r=>r.status==='PASS')?'PASS':'FAIL',expectedBoots:9,observedBoots:boots.filter(b=>plan.off.some(s=>s.id===b.id)).length,rows};
 }
 
 function evidenceManifest(out) {
@@ -555,7 +612,10 @@ function handoff(result) {
     worldBudget:result.worldBudget,
     coverage:PROFILES.map(profile=>{const b=result.boots.find(b=>b.id==='on_'+profile);return {profile,status:b?.poses?.length===48?'RECORDED':'UNMEASURED',expected:48,measured:b?.poses.length??0,rows:(b?.poses??[]).map(r=>({pose:r.pose,visibility:r.visibility??null,legacy:r.sample?.legacyCoverage??null,coverage:r.sample?.coverage??null}))};}),
     rejections:{runtime:PROFILES.map(profile=>{const b=result.boots.find(b=>b.id==='on_'+profile);return {profile,status:b?.poses?.length===48?'RECORDED':'UNMEASURED',rows:(b?.poses??[]).map(r=>({pose:r.pose,counts:r.sample?.rejectionCounts??null}))};}),offlineInput:result.worldBudget?.data?.facts?.input??null},
-    profiles,glyphs:result.glyphs??{status:'FAIL',reason:'not measured'},identity:result.off??{status:'FAIL',reason:'not measured'},diag:result.diag??{status:'FAIL',reason:'not run'},warmDrive:result.drives,
+    profiles,programBaselines:{expected:240,rows:result.plan.baselines.flatMap(spec=>spec.poses.map(p=>{
+      const row=result.boots.find(b=>b.id===spec.id)?.poses.find(r=>r.pose===p.id);
+      return {profile:spec.profile,pose:p.id,viewport:spec.viewport,status:row?.status??'FAIL',programs:row?.status==='PASS'?row.programs:null,source:row?.source??null,reason:row?.status==='PASS'?null:row?.error??'Missing or invalid native-clock baseline for this exact profile/pose/viewport',file:'boots/'+spec.id+'.json.gz'};
+    }))},glyphs:result.glyphs??{status:'FAIL',reason:'not measured'},identity:result.off??{status:'FAIL',reason:'not measured'},diag:result.diag??{status:'FAIL',reason:'not run'},warmDrive:result.drives,
     gates:result.gates,browserProcesses:result.browserProcesses,captureBrowserProcesses:result.captureBrowserProcesses??result.browserProcesses,browserAudit:result.browserAudit??null,runner:{sha256:result.runnerSha256,captureSha256:result.captureRunnerSha256??result.runnerSha256,replay:result.replay??null},manifest:{file:'manifest.json',sha256:result.manifest.sha256,bytes:result.manifest.bytes},
     deferredToGateB:[...deferredToGateB],downstream:{waitFor:'NOIBO_MERGED XB5b plus XB2cH',dependencies:['XB5b','XB2cH'],requires:['STREET_PASS_IDS','runStreetAcceptance','hp.gfx.street.handoff/1'],owner:'orchestrator; XB10b files unchanged'}};
 }
@@ -583,13 +643,13 @@ async function replayAcceptance(base,out,inputDir,file,browserAuditFile) {
     {id:'warm-drive',status:result.drives.length===5&&result.drives.every(r=>r.status==='PASS')?'PASS':'FAIL',expected:5,measured:result.drives.length},
     {id:'visibility',status:rows.length===240&&visibility.length>0&&visibility.every(r=>r.status==='PASS')?'PASS':'FAIL',measured:visibility.length},
     {id:'capture-completion',status:saved.fatal||saved.closeError?'FAIL':'PASS',error:saved.fatal??saved.closeError??null}];
-  if(browserAuditFile){
-    const audit=JSON.parse(fs.readFileSync(browserAuditFile));
-    if(audit.schema!=='hp.xb5b.browser-audit/1'||!Number.isSafeInteger(audit.observedBrowserProcesses)||audit.observedBrowserProcesses<saved.browserProcesses)throw Error('Invalid whole-job browser audit');
-    result.captureBrowserProcesses=saved.browserProcesses;result.browserProcesses=audit.observedBrowserProcesses;
-    result.browserAudit={...audit,file:browserAuditFile,sha256:shaFile(browserAuditFile)};
-    result.gates.push({id:'one-browser',status:audit.observedBrowserProcesses===1?'PASS':'FAIL',observed:audit.observedBrowserProcesses,limit:1});
-  }
+  const auditFile=browserAuditFile??path.join(out,'browser-audit.json');
+  if(!saved.browserAudit?.sha256||shaFile(auditFile)!==saved.browserAudit.sha256)throw Error('Runner-owned browser audit mismatch');
+  const audit=JSON.parse(fs.readFileSync(auditFile));
+  result.browserProcesses=audit.observedBrowserProcesses;result.captureBrowserProcesses=saved.captureBrowserProcesses;
+  result.browserAudit={...audit,file:auditFile,sha256:shaFile(auditFile)};
+  result.gates.push({id:'one-browser',status:audit.status==='PASS'&&audit.observedBrowserProcesses===1&&audit.launchAttempts===1&&!audit.blockedLaunchAttempts&&audit.allBrowsersClosed?'PASS':'FAIL',observed:audit.observedBrowserProcesses,limit:1});
+  result.gates.push({id:'program-baselines',status:result.boots.filter(b=>b.id.startsWith('baseline_')).flatMap(b=>b.poses).filter(r=>r.status==='PASS').length===240?'PASS':'FAIL'});
   result.verdict=foldVerdicts(result.gates,plan.required);write(path.join(out,'identity.json'),result.off);result.manifest=evidenceManifest(out);
   write(path.join(out,'review-manifest.json'),result.manifest);
   const final=handoff(result);final.manifest.file='review-manifest.json';
@@ -601,44 +661,22 @@ async function replayAcceptance(base,out,inputDir,file,browserAuditFile) {
 }
 
 export async function runStreetAcceptance(options={}) {
+  if(options.resume||options.cdp||process.env.XB5B_RESUME||process.env.XB5B_CDP)throw Error('Resume/external CDP attach removed: start a fresh acceptance process');
   if(!options.base||!fs.existsSync(path.join(options.base,'index.html')))throw Error('A pristine dispatch --base tree is required');
   const base=path.resolve(options.base),out=path.resolve(options.out??'/work/evidence/xb5b/acceptance'),inputDir=path.resolve(options.inputDir??'/work/attach/XB5b-in');
   if(base===ROOT||out.startsWith(ROOT+path.sep))throw Error('Pristine base and evidence must be outside candidate tree');
   fs.mkdirSync(out,{recursive:true});
   const replayFile=options.replay??process.env.XB5B_REPLAY;
   if(replayFile)return replayAcceptance(base,out,inputDir,path.resolve(replayFile),options.browserAudit??process.env.XB5B_BROWSER_AUDIT);
-  const resumeFile=options.resume??process.env.XB5B_RESUME;
-  const resume=resumeFile?JSON.parse(fs.readFileSync(resumeFile,'utf8')):null;
-  const stopAt=resume?Date.parse(resume.deadline):Date.now()+230*60000;
-  if(!Number.isFinite(stopAt)||Date.now()>=stopAt)throw Error('Missing/expired acceptance deadline');
+  const stopAt=Date.now()+230*60000;
   const plan=await acceptancePlan(),source=provenance(base,inputDir);
   const result={schema:'hp.xb5b.acceptance/1',startedAt:new Date().toISOString(),runnerSha256:shaFile(fileURLToPath(import.meta.url)),deadline:new Date(stopAt).toISOString(),plan,provenance:source,boots:[],drives:[],gates:[source],browserProcesses:0,phase:'provenance'};
   const checkpoint=()=>write(path.join(out,'summary.json'),result);
   write(path.join(out,'plan.json'),plan);write(path.join(out,'provenance.json'),source);checkpoint();
   if(source.status!=='PASS')throw Error('Pristine source/input provenance failed: '+source.failures.join(', '));
-  if(resume?.completedBoots){
-    for(const saved of resume.completedBoots){
-      const file=path.resolve(out,saved.file),spec=[...plan.off,...plan.on].find(b=>b.id===saved.id);
-      if(!file.startsWith(out+path.sep)||!spec||shaFile(file)!==saved.sha256)throw Error('Resume boot provenance mismatch');
-      const record=JSON.parse(gunzipSync(fs.readFileSync(file)));
-      if(record.id!==spec.id||record.profile!==spec.profile||record.flag!==spec.flag||!equal(record.viewport,spec.viewport)||record.closed!==true)throw Error('Resume requires a completed matching boot');
-      if(record.softwareOverrides?.msaa!==0)throw Error('Resume capture policy mismatch');
-      for(const row of record.poses){
-        if(!spec.poses.some(p=>p.id===(row.poseKey??row.pose)))throw Error('Resume unexpected pose');
-        if(row.png&&shaFile(path.join(out,row.png.file))!==row.png.sha256)throw Error('Resume pixel hash mismatch');
-      }
-      result.boots.push(record);
-    }
-    result.drives=resume.drives??[];
-  }
   console.log('XB5B offline budget: all profiles, once');result.phase='offline-budget';checkpoint();
   let run,data;
-  if(resume){
-    if(resume.schema!=='hp.xb5b.resume/1'||resume.provenance.sourceSha256!==source.sourceSha256||!equal(resume.provenance.inputs,source.inputs)||resume.provenance.baseCommit!==source.baseCommit)throw Error('Resume source/input mismatch');
-    const raw=gunzipSync(fs.readFileSync(path.join(out,'world-budget.json.gz')));
-    if(sha(raw)!==resume.offlineOnce.sha256)throw Error('Resume budget stdout hash mismatch');
-    data=JSON.parse(raw);run=resume.offlineOnce;result.worldBudget={...run,data};result.resume={file:resumeFile,previousRunnerSha256:resume.previousRunnerSha256,reason:resume.reason};
-  }else{
+  {
     const raw=path.join(out,'world-budget.json');run=await child(process.execPath,['tools/gfx/street_budget.mjs','--profile','all','--json'],{log:path.join(out,'world-budget.log'),out:raw,ms:1800000});
     try{data=JSON.parse(fs.readFileSync(raw,'utf8'));}catch(error){data={schema:'hp.street.budget/1',complete:false,ok:false,error:'invalid/missing JSON: '+error.message};}
     result.worldBudget={...run,data,sha256:shaFile(raw),file:'world-budget.json.gz'};
@@ -647,40 +685,30 @@ export async function runStreetAcceptance(options={}) {
   result.gates.push({id:'offline-budget',status:run.exitCode===0&&data.complete===true&&data.ok===true?'PASS':'FAIL',exitCode:run.exitCode,complete:data.complete,failures:data.failures?.length??null});
   // Keep the complete JSON in the handoff, but not in every progress rewrite.
   const worldData=result.worldBudget.data;delete result.worldBudget.data;checkpoint();
-  const servers={},pw=await import(process.env.PW_PATH||'/usr/local/lib/node_modules/playwright-core/index.mjs');let browser;
+  const servers={},pw=await import(process.env.PW_PATH||'/usr/local/lib/node_modules/playwright-core/index.mjs');let browser,audit;
   try{
+    audit=createBrowserAudit(pw,{onChange:value=>write(path.join(out,'browser-audit.json'),value)});
     servers.base=await serve(base,ROOT);servers.final=await serve(ROOT,ROOT);
     // CDP is loopback-only. The adapter connects to this sole launch.
     const portServer=http.createServer();await new Promise(r=>portServer.listen(0,'127.0.0.1',r));const debugPort=portServer.address().port;await new Promise(r=>portServer.close(r));
-    browser=resume?await pw.chromium.connectOverCDP(resume.cdp):await pw.chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/chromium',headless:true,
+    browser=await pw.chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/chromium',headless:true,
       args:['--no-sandbox','--disable-dev-shm-usage','--use-angle=swiftshader','--enable-unsafe-swiftshader','--remote-debugging-address=127.0.0.1','--remote-debugging-port='+debugPort,'--disable-background-timer-throttling','--disable-renderer-backgrounding'],timeout:60000});
-    result.browserProcesses++;result.browserVersion=browser.version();result.browserLaunchesThisInvocation=resume?0:1;checkpoint();
-    if(resume)for(const context of browser.contexts())for(const page of context.pages())await page.close();
+    result.browserVersion=browser.version();audit.sample();result.browserProcesses=audit.snapshot().observedBrowserProcesses;result.browserLaunchesThisInvocation=audit.snapshot().launchAttempts;checkpoint();
     console.log('XB5B glyphs in the shared browser');result.phase='glyphs';checkpoint();
     try{
-      if(resume?.glyphs){
-        const file=path.join(out,'glyphs/summary.json');
-        if(shaFile(file)!==resume.glyphs.sha256)throw Error('Resume glyph hash mismatch');
-        result.glyphs=JSON.parse(fs.readFileSync(file,'utf8'));
-      }else result.glyphs=await captureGlyphs(browser,servers.final,out);
+      result.glyphs=await captureGlyphs(browser,servers.final,out);
     }catch(error){result.glyphs={id:'glyphs',status:'FAIL',error:error.stack};}
     result.gates.push({id:'glyphs',status:result.glyphs.status});
     const flags=result.glyphs.api?.flags;
     result.gates.push({id:'flags',status:flags&&flags.default===false&&equal(Object.values(flags.cases),[false,false,false,true,true])?'PASS':'FAIL',measured:flags??null});checkpoint();
     console.log('XB5B unmodified diag borrows browser');result.phase='diag';checkpoint();
-    if(resume){
-      if(resume.diag.sourceSha256!==shaFile(path.join(ROOT,'tools/diag.mjs'))||resume.diag.outputSha256!==shaFile(path.join(out,'diag/output.log')))throw Error('Resume diag source/output mismatch');
-      result.diag=diagVerdict({...resume.diag,reusedWithinSameBrowser:true});
-    }else result.diag=await runDiag(out,servers.final.port,'http://127.0.0.1:'+debugPort);
+    result.diag=await runDiag(out,servers.final.port,'http://127.0.0.1:'+debugPort);
     result.gates.push(result.diag);checkpoint();
     // A disconnected CDP client must not leave a page alongside the next boot.
-    if(!resume)for(const context of browser.contexts())await context.close();
+    for(const context of browser.contexts())await context.close();
     const baselines=new Map();
-    for(const record of result.boots)if(record.id.startsWith('base_')&&record.flag===null)for(const row of record.poses)if(row.programSources)baselines.set(record.profile+'|'+row.poseKey,{profile:record.profile,programs:row.programSources.length,source:'same-profile dispatch OFF source set'});
-    const inventory=[...plan.off,...plan.on],order=resume?.order??inventory.map(b=>b.id);
-    if(order.length!==inventory.length||new Set(order).size!==inventory.length||order.some(id=>!inventory.some(b=>b.id===id)))throw Error('Resume order must retain the complete boot inventory');
-    for(const spec of order.map(id=>inventory.find(b=>b.id===id))){
-      if(result.boots.some(b=>b.id===spec.id))continue;
+    const inventory=[...plan.off,...plan.baselines.flatMap((spec,i)=>[spec,plan.on[i]])];
+    for(const spec of inventory){
       if(Date.now()>=stopAt)throw Error('Acceptance internal 230-minute deadline; remaining rows unmeasured');
       result.phase=spec.id;console.log('XB5B boot '+spec.id);checkpoint();
       const server=servers[spec.role==='final'?'final':'base'],game=await boot(browser,spec,server,plan.source,out);result.boots.push(game.record);checkpoint();
@@ -689,21 +717,22 @@ export async function runStreetAcceptance(options={}) {
         if(spec.flag==='street'){
           // Await the published factory, including its rejected readiness; a
           // present owner with zero counts cannot pass as a ready empty street.
-          await deadline(game.page.evaluate(async()=>{const s=__hp.gfx?.street;if(!s)throw Error('Street owner missing');await s.ready;const f=s.frameStats();if(!f.ready)throw Error(JSON.stringify(f));}),180000,'ON readiness');
+          try{await deadline(game.page.evaluate(async()=>{const s=__hp.gfx?.street;if(!s)throw Error('Street owner missing');await s.ready;const f=s.frameStats();if(!f.ready)throw Error(JSON.stringify(f));}),180000,'ON readiness');}
+          catch(error){game.record.readinessError=error.stack;game.checkpoint();}
         }
         for(const [index,pose]of spec.poses.entries()){
           if(Date.now()>=stopAt)throw Error('Acceptance internal deadline; remaining poses unmeasured');
           console.log('XB5B pose '+spec.id+'/'+pose.id);game.record.currentPose=pose.id;game.checkpoint();
           try{
-            const row=spec.flag==='street'?await onPose(game.page,spec,pose,out,baselines.get(spec.profile+'|'+pose.id)):await offPose(game.page,spec,pose,index,plan.source,out);
+            const row=spec.flag==='street'?await onPose(game.page,spec,pose,out,baselines.get(spec.profile+'|'+pose.id)):spec.native?await baselinePose(game.page,spec,pose,out):await offPose(game.page,spec,pose,index,plan.source,out);
             game.record.poses.push(row);
-            if(spec.role==='base'&&spec.flag===null&&row.programSources)baselines.set(spec.profile+'|'+pose.id,{profile:spec.profile,programs:row.programSources.length,source:'same-profile dispatch OFF source set'});
+            if(spec.native&&row.status==='PASS')baselines.set(spec.profile+'|'+pose.id,{profile:spec.profile,pose:pose.id,viewport:spec.viewport,programs:row.programs,source:row.source,programSources:row.programSources,file:'boots/'+spec.id+'.json.gz'});
           }catch(error){game.record.poses.push({poseKey:pose.id,pose:pose.id,profile:spec.profile,status:'FAIL',error:error.stack});}
           game.checkpoint();checkpoint();
         }
         if(spec.flag==='street'){
-          if(game.record.poses.length===48&&game.record.poses.every(r=>r.sample?.frame?.ready))result.drives.push(await drive(game.page,spec));
-          else result.drives.push({profile:spec.profile,status:'FAIL',reason:'not every path warmed; no drive certificate'});
+          const warmed=game.record.poses.length===48&&game.record.poses.every(r=>r.sample?.frame?.ready&&r.measured?.completed>=6);
+          result.drives.push(await drive(game.page,spec,warmed));checkpoint();
         }
       }catch(error){game.record.error=error.stack;}
       finally{
@@ -719,9 +748,16 @@ export async function runStreetAcceptance(options={}) {
     result.gates.push({id:'visibility',status:onRows.length===240&&visibility.length>0&&visibility.every(r=>r.status==='PASS')?'PASS':'FAIL',rows:visibility.length});
   }catch(error){result.fatal=error.stack;}
   finally{
-    if(browser&&!resume)await deadline(browser.close(),30000,'browser close').catch(error=>{result.closeError=error.message;});
+    if(browser)await deadline(browser.close(),30000,'browser close').catch(error=>{result.closeError=error.message;});
+    if(audit){const value=audit.finish();result.browserProcesses=value.observedBrowserProcesses;result.captureBrowserProcesses=value.observedBrowserProcesses;result.browserAudit={...value,file:'browser-audit.json',sha256:shaFile(path.join(out,'browser-audit.json'))};}
     for(const server of Object.values(servers)){result['server'+server.port]={liteSubstitutions:[...server.substitutions],missing:[...server.missing]};await server.close();}
   }
+  const baselineRows=result.boots.filter(b=>b.id.startsWith('baseline_')).flatMap(b=>b.poses);
+  result.gates.push({id:'program-baselines',status:baselineRows.length===240&&baselineRows.every(r=>r.status==='PASS')?'PASS':'FAIL',expected:240,measured:baselineRows.filter(r=>finite(r.programs)).length,valid:baselineRows.filter(r=>r.status==='PASS').length});
+  result.gates.push({id:'one-browser',status:result.browserAudit?.status??'FAIL',observed:result.browserProcesses,limit:1});
+  result.gates.push({id:'capture-completion',status:!result.fatal&&!result.closeError&&result.boots.length===19&&result.boots.every(b=>b.closed&&b.poses.length===(b.id.startsWith('base_')||b.id.startsWith('base-repeat_')||b.id.startsWith('final_')?40:48))?'PASS':'FAIL',error:result.fatal??result.closeError??null});
+  const visibilityRows=result.boots.filter(b=>b.id.startsWith('on_')).flatMap(b=>b.poses.flatMap(r=>(r.visibility??[]).map(v=>({pose:r.pose,...v}))));
+  zip(path.join(out,'visibility.json.gz'),{schema:'hp.xb5b.visibility/1',rows:visibilityRows});
   // Even a deadline or failed readiness must produce all expected OFF verdicts.
   if(!result.off){result.off=compareOff(plan,result.boots,out);write(path.join(out,'identity.json'),result.off);result.gates.push({id:'off',status:result.off.status});}
   result.worldBudget.data=worldData;result.verdict=foldVerdicts(result.gates,plan.required);result.phase='complete';result.finishedAt=new Date().toISOString();

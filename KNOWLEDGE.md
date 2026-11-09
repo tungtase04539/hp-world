@@ -13573,3 +13573,7 @@ NX05 (08/11): G15c producer có NX05_WORLD_MATERIAL_V1 + materialPort tuỳ ch�
 - NX28 cần sửa riêng phép tính origin=readClock()-elapsed.nowMs() trong integration/jobs.js: hai lần đọc khác nhau có thể biến envelope G6 nguyên thành số lẻ và G2 invalid_envelope. Probe base/candidate giống nhau; browser PNG/album/close/reopen/deliver/abort đã đi hết nhưng không nhận scoring/GPU/full-world GO. Xem docs/NX26_REPORT.md và evidence nx26.
 ```
 
+
+## XB5b (2026-11-09)
+
+- **2026-11-09 XB5bBFU:** Acceptance chạy fresh detached, bỏ resume/external attach; diag chỉ mượn browser loopback. Runner sở hữu launch guard + PID browser-parent audit, chặn launch thứ hai và đóng capture trước selector/tests. Thêm240 baseline native-clock cùng profile/pose/viewport cho programsOverBase (5profile, cả bike/high), tách khỏi9boot OFF identity; thiếu baseline vẫn FAIL. Xem `docs/XB5b_REPORT.md`, `docs/gfx/XB5b_HANDOFF.md` và evidence `/work/evidence/xb5bbfu/`; không thay runtime/flags/registry.
