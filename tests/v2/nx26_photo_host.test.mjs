@@ -101,7 +101,7 @@ test('NX26 location feedback precedes G2 acceptance; nearby evidence is always t
   f.game.pState.pos.set(100000,0,100000);const before=f.game.pState.pos.clone();
   await assert.rejects(f.client.jobs.runner('chup_anh').start(offer,{root:f.root}),/photo_location_required/);
   assert.deepEqual(f.game.pState.pos,before);assert.equal(f.client.jobs.state().active,null);
-  assert.match(f.messages.at(-1),/Tới .* rồi nhận việc/);
+  assert.match(f.messages.at(-1),/Quá xa điểm chụp.*hãy lại gần hơn/);
   f.nearby(offer.task);f.game.pState.pos.x+=1.25;const actual=f.game.pState.pos.clone();
   const r=f.client.jobs.runner('chup_anh');await r.start(offer,{root:f.root});
   const shots=shotEvents(f);await poseAndOpen(f,offer.task);await f.shutter();await f.encode();

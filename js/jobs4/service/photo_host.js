@@ -47,7 +47,10 @@ export function createPhotoJobHost(game, options = {}) {
     const {task,root}=args,p=game.pState?.pos,c=task.view?.camera,v=task.view?.position;
     if(!p||![p.x,p.y,p.z,c?.x,c?.y,c?.z,v?.x,v?.z].every(Number.isFinite))throw Error('photo_location_unavailable');
     if(Math.hypot(c.x-p.x,c.y-p.y-1.7,c.z-p.z)>12||Math.hypot(v.x-p.x,v.z-p.z)>12){
-      const message=`Tới ${task.checkinName?.vi??'điểm chụp'} (${Math.round(v.x)}, ${Math.round(v.z)}) rồi nhận việc.`;
+      const en=root?.ownerDocument?.documentElement?.lang==='en';
+      const where=en?task.checkinName?.en??task.checkinName?.vi:task.checkinName?.vi;
+      const message=en?`Too far from the photo spot${where?` (${where})`:''}. Walk closer, then take the job.`
+        :`Quá xa điểm chụp${where?` (${where})`:''}, hãy lại gần hơn rồi nhận việc.`;
       const error=Object.assign(Error(`photo_location_required: ${message}`),
         {code:'photo_location_required',position:{x:v.x,z:v.z}});
       game.ui?.toast?.(message);throw error;

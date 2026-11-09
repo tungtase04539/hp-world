@@ -29,7 +29,11 @@ export function preparePhotoJobMode(game, { enabled, signal, timeoutMs = 8000 } 
     const abort = () => finish(Error('photo_session_unavailable'));
     const timer = setTimeout(() => finish(Error('photo_ready_timeout')), Math.min(30000, Math.max(1, timeoutMs)));
     jobPreparations.set(game, request); signal?.addEventListener('abort', abort, { once: true });
-    Promise.resolve().then(() => game.openPhoto({ [prepareJob]: request.token })).then(() => {
+    // openPhoto toasts on any failure; a boot-time warm-up must stay silent (readiness reports it).
+    const ui = game.ui, toast = ui?.toast;
+    if (typeof toast === 'function') ui.toast = () => {};
+    const unmute = () => { if (ui && ui.toast !== toast && toast) ui.toast = toast; };
+    Promise.resolve().then(() => game.openPhoto({ [prepareJob]: request.token })).finally(unmute).then(() => {
       // openPhoto deliberately swallows errors. Its return is never readiness.
       finish(request.instance ? null : Error('photo_registration_unavailable'));
     }, () => finish(Error('photo_entry_unavailable')));
