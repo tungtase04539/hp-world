@@ -9,9 +9,11 @@ import {STREET_KIT as KIT,STREET_RULES as RULES,STREET_SIGN_SYSTEM as SIGNS} fro
 import {poles} from '../js/gfx/street/poles.js';
 import {wires} from '../js/gfx/street/wires.js';
 import {rng} from '../js/gfx/street/seed.js';
-import {world,immutable} from './fixtures/gfx_xb5b3/pavement.mjs';
+import {world,immutable,emptyFP} from './fixtures/gfx_xb5b3/pavement.mjs';
 import {treeTeaOptions,inputIdentityCases} from './fixtures/gfx_xb5b3/tree_tea.mjs';
-import {TREES} from '../js/mapdata.js';
+import {TREES,LM} from '../js/mapdata.js';
+import {groundHeightNoDeck,riverFactor} from '../js/terrain.js';
+import {prepareStreetInput} from '../js/gfx/street/input.js';
 const root=new URL('../',import.meta.url),hash=x=>createHash('sha256').update(typeof x==='string'||Buffer.isBuffer(x)?x:JSON.stringify(x)).digest('hex');
 const ready=['kerb','seating'].every(n=>fs.existsSync(new URL(`js/gfx/street/${n}.js`,root)));
 let kerbPass,seatingPass,collectProposals,collectDiagnostics,mergeDiagnostics;
@@ -22,6 +24,18 @@ const rows=s=>[...s.items,...s.seats].filter(r=>[4,5].includes(r.pass));
 const plan=s=>finishDressingPlan(s,'T3');
 const groupRows=s=>{const m=new Map();for(const r of rows(s)){if(!m.has(r.groupId))m.set(r.groupId,[]);m.get(r.groupId).push(r);}return m;};
 function shuffled(a){const r=rng('fixture','visit',5),out=[...a];for(let i=out.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[out[i],out[j]]=[out[j],out[i]];}return out;}
+function worldFilteredTrees(){
+  // The net loader stubs world.js. Execute its real OSM loop with an accepting
+  // collision gate instead of importing that stub or copying the pure filter.
+  const source=fs.readFileSync(new URL('js/world.js',root),'utf8');
+  const loop=source.match(/for \(const \[tx, tz\] of TREES\) \{\n[\s\S]*?\n    \}/)?.[0];
+  assert.ok(loop,'find the actual OSM tree loop');
+  const landH=Number(source.match(/^const LAND_H = ([\d.]+);$/m)?.[1]);assert.ok(Number.isFinite(landH));
+  const accepted=[];
+  Function('TREES','groundHeightNoDeck','riverFactor','lmPts','LAND_H','freeSpot','streetTree',loop)(
+   TREES,groundHeightNoDeck,riverFactor,Object.values(LM),landH,()=>true,(x,z)=>accepted.push([x,z]));
+  return accepted;
+}
 const worker=(cells,opts)=>new Promise((resolve,reject)=>{const w=new Worker(new URL(import.meta.url),{workerData:{cells,opts}});w.once('message',resolve);w.once('error',reject);w.once('exit',c=>{if(c)reject(Error('worker exit '+c));});});
 if(!isMainThread){const s=run(world(workerData.opts),bs=>shuffled(bs).filter(b=>workerData.cells.includes(b.cell)));parentPort.postMessage({proposals:collectProposals(s),diagnostics:collectDiagnostics(s)});}
 else {
@@ -220,7 +234,7 @@ else {
   for(const file of ['kerb','seating','stalls']){const src=fs.readFileSync(new URL(`js/gfx/street/${file}.js`,root),'utf8');assert.doesNotMatch(src,/Math\.random|Date\.now|window\.|document\.|from ['"][^'"]*(?:renderer|traffic|actors|facade|parked|clutter)\.js/);}
  });
  test('XB5b3BFU real OSM tree positions become optional sorted frozen anchors without collision inference',()=>{
-  const cases=inputIdentityCases(),expected=[...new Set(TREES.map(([x,z])=>'tree:'+x+':'+z))].sort();
+  const cases=inputIdentityCases(),expected=[...new Set(worldFilteredTrees().map(([x,z])=>'tree:'+x+':'+z))].sort();
   const adaptedSL=world({count:0,sides:cases.sl.sides,SL:{sides:cases.sl.sides}});
   for(const input of [cases.road,cases.sl,adaptedSL]){
    assert.ok(Array.isArray(input.treeAnchors),'world/SL adapter must expose real tree facts');
@@ -308,6 +322,37 @@ else {
    for(const row of shuffled([...new Map(parts.flatMap(p=>p.proposals).map(r=>[r.id,r])).values()]))reservePlacement(merged,row);
    mergeDiagnostics(merged,parts.map(p=>p.diagnostics));
    assert.equal(hash(plan(merged)),expected,`tree workers=${n}`);t.diagnostic(`tree workers=${n} full-plan-sha256=${expected}`);
+  }
+ });
+ test('XB5b3BFUFU every default anchor passes the actual world OSM pure filter and is marked candidate',()=>{
+  const before=JSON.stringify(TREES),accepted=worldFilteredTrees();
+  const expected=[...new Set(accepted.map(([x,z])=>'tree:'+x+':'+z))].sort();
+  assert.ok(expected.length>0&&expected.length<TREES.length,'exercise both accepted and rejected real trees');
+  const cases=inputIdentityCases();
+  const alias=world({count:0,sides:cases.sl.sides,SL:{sides:cases.sl.sides},groundHeightNoDeck:()=>99,isWater:()=>true,
+   obstHit:()=>{throw Error('the pure adapter cannot resolve runtime tree collisions');}});
+  for(const input of [cases.road,cases.sl,alias]){
+   assert.deepEqual(input.treeAnchors.map(t=>t.id),expected,'default anchors equal the world pure-filter set');
+   assert.ok(Object.isFrozen(input.treeAnchors));
+   for(const T of input.treeAnchors){assert.equal(T.candidate,true);assert.ok(Object.isFrozen(T));}
+  }
+  assert.equal(JSON.stringify(TREES),before,'never mutate generated source positions');
+ });
+ test('XB5b3BFUFU explicit tree facts retain caller authority, candidate flags and source precedence',()=>{
+  const [x,z]=LM.opera,source=[{id:'caller-tree',kind:'tree',x,z,candidate:true}],before=JSON.stringify(source);
+  const ctx={footprints:emptyFP(),treeAnchors:source},raw={roadIndices:[],panoSpots:[]};
+  const fromContext=prepareStreetInput(raw,ctx);
+  assert.deepEqual(fromContext.treeAnchors,source,'explicit facts are not reinterpreted as default world trees');
+  const plain=prepareStreetInput({...raw,treeAnchors:[[x,z]]},ctx);
+  assert.deepEqual(plain.treeAnchors,[{id:'tree:'+x+':'+z,kind:'tree',x,z}]);
+  assert.deepEqual(prepareStreetInput({...raw,treeAnchors:[]},ctx).treeAnchors,[]);
+  assert.ok(!Object.hasOwn(prepareStreetInput({...raw,treeAnchors:null},ctx),'treeAnchors'));
+  assert.equal(JSON.stringify(source),before);assert.ok(!Object.isFrozen(source));assert.ok(!Object.isFrozen(source[0]));
+  const roundTrip=prepareStreetInput({...raw,treeAnchors:fromContext.treeAnchors},{footprints:emptyFP()});
+  assert.deepEqual(roundTrip.treeAnchors,source,'normalizing a candidate again must retain its flag');
+  const duplicates=[source[0],{...source[0],candidate:false}];
+  for(const treeAnchors of [duplicates,[...duplicates].reverse()]){
+   assert.deepEqual(prepareStreetInput({...raw,treeAnchors},ctx).treeAnchors,source,'duplicate candidate flags merge conservatively in either order');
   }
  });
 }
