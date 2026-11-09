@@ -89,7 +89,21 @@ export function startI1Client(game,deps={}){
         ...(deps.storage===undefined?{}:{storage:deps.storage})});
       allowProducers();
       so=startSo(game);await so.ready;check();
+      // Photo4 is lazy on the default path. Only enabled I1 sessions prepare
+      // its existing openPhoto instance, without displaying a second camera.
+      const {createPhotoJobHost}=await import('../../jobs4/service/photo_host.js');check();
+      let latestJobClock=null;
+      const sourceJobClock=deps.jobs?.clock??(()=>performance.now());
+      const sampleJobClock=()=>{
+        const value=sourceJobClock();
+        latestJobClock={value,utc:now()};return value;
+      };
+      const photoHost=createPhotoJobHost(game,{serviceMount:deps.jobs?.serviceMount,signal:controller.signal,
+        current:()=>!disposed&&sameIdentity(),sampleClock:sampleJobClock,latestClock:()=>latestJobClock});
+      releases.push(photoHost.dispose);own('photoJobHost',photoHost);
+      await photoHost.ready;check();
       jobs=await createI1ClientJobs(game,{...deps.jobs,prepared:jobTables,solo,ports,so,now,signal:controller.signal,
+        clock:sampleJobClock,serviceMount:photoHost.serviceMount,
         station:()=>special?.snapshot,stationActions:()=>special?.actions()??[]});check();
       own('jobs4',jobs);
       if(solo){const registered=registry.registerSolo('jobs4',jobs.solo);if(registered!==true)throw Error('i1_solo_registration:jobs4:'+registered.code);}
