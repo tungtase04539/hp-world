@@ -3,7 +3,7 @@ import {appTabs} from '../../ui3/apps3.js';
 import {mountGroupView,mountGroupSession} from '../group/view.js';
 import {describeEffect} from './effects.js';
 import {branchChapter,chapterTitles} from '../../shared/talent/core.js';
-import {BRANCHES,validateCatalog,validateSnapshot,eligibility,spent,commandBody,createSoloAdapter} from './model.js';
+import {BRANCHES,validateCatalog,validateSnapshot,eligibility,spent,commandBody,createSoloAdapter,soloTrialEligible} from './model.js';
 import {text} from './strings.js';
 const cleanups=new Set();
 const asset=id=>new URL(`../../../assets/talent/${id}.svg`,import.meta.url).href;
@@ -47,6 +47,7 @@ export function mountTalentApp(container,deps={}) {
  let focusKey=null,accountChanged=false,groupPanels=[],groupSessions=[],groupAccount=null,groupPolling=false,showXpHelp=false;
  const clearGroups=()=>{for(const panel of groupPanels)panel.destroy();groupPanels=[];};
  let adapter=deps.talents;
+ const soloV2=deps.solo&&deps.game?.v2?.getV2Enabled?.()===true;
  const root=el('section',undefined,'talent-app pc-kit u3-apps3');root.lang=lang;root.dataset.coach='app.talents';container.replaceChildren(root);
  deps.shell?.setHeader({action:{label:lang==='vi'?'Về XP':'About XP',icon:'info-talents',onClick:()=>{if(alive){showXpHelp=!showXpHelp;render();}}}});
  const button=(label,fn,disabled=false)=>{const b=el('button',label,'talent-button');b.dataset.focus=encodeURIComponent(label);b.type='button';b.disabled=disabled;b.onclick=fn;return b;};
@@ -62,7 +63,7 @@ export function mountTalentApp(container,deps={}) {
  async function load(){
   const token=++epoch;busy=true;say('loading');
   try {
-   if(deps.solo){catalog=validateCatalog(await (typeof deps.soloCatalog==='function'?deps.soloCatalog():deps.soloCatalog));let storage=deps.storage;try{storage??=globalThis.localStorage;}catch{}adapter=createSoloAdapter(storage,catalog);}
+   if(deps.solo){catalog=validateCatalog(await (typeof deps.soloCatalog==='function'?deps.soloCatalog():deps.soloCatalog));let storage=deps.storage;try{storage??=globalThis.localStorage;}catch{}adapter=createSoloAdapter(storage,catalog,undefined,soloV2?{enabled:true,content:deps.game?.quest3Content}:undefined);}
    if(!adapter?.catalog||!adapter?.state||!adapter?.command)throw Error('service_unavailable');
    const [c,s]=await Promise.all([adapter.catalog(),adapter.state()]);if(!alive||token!==epoch)return;
    const failure=[c,s].find(value=>value?.ok===false);if(failure)throw Error(failure.code||'service_unavailable');
@@ -171,7 +172,7 @@ export function mountTalentApp(container,deps={}) {
    const title=name(chapterTitles[chapter],lang);
    root.append(el('p',`${lang==='vi'?'Xong chương':'Finish chapter'} ${chapter}${title?' · '+title:''} ${lang==='vi'?'để mở nhánh.':'to unlock this branch.'}`));
   }
-  if(!preview&&(snapshot.milestones.includes('story.6.3.claimed')||deps.game?.tourQuest==='story.6.3')&&!snapshot.milestones.includes('talent.trial.chosen'))root.append(button(t('choose'),()=>send('choose_branch',{branchId:branch}),busy||!!pending));
+  if(!preview&&(soloV2?soloTrialEligible(snapshot):(snapshot.milestones.includes('story.6.3.claimed')||deps.game?.tourQuest==='story.6.3')&&!snapshot.milestones.includes('talent.trial.chosen')))root.append(button(t('choose'),()=>send('choose_branch',{branchId:branch}),busy||!!pending));
   const layout=el('div',undefined,'talent-layout'),list=el('ol',undefined,'talent-tree');list.setAttribute('aria-label',branchName(branch));
   const nodes=catalog.nodes.filter(n=>n.branchId===branch).sort((a,b)=>a.tier-b.tier);
   if(!selected||!nodes.some(node=>node.id===selected))selected=(nodes.find(node=>eligibility(node,snapshot,catalog.nodes,preview?allocation:snapshot.nodes)==='available')||nodes[0])?.id;
