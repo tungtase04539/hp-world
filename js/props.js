@@ -719,6 +719,7 @@ function cullUpdate(camera, force = false) {
     const { mesh, attrs, px, pz, n, r0, r1, kb, idx } = t;
     let k = 0, lo = -1, hi = 0, x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
     for (let i = 0; i < n; i++) {
+      if (mesh.userData.streetCoverage?.[i]) continue;
       const dx = px[i] - cx, dz = pz[i] - cz, d2 = dx * dx + dz * dz;
       if (d2 > r1 || d2 < r0) continue;
       // sau lưng camera (góc > ~100°) và đủ xa → bỏ (camera xoay nhanh → cập nhật ngay ở khung kế)
@@ -1144,7 +1145,7 @@ export function buildProps(ctx) {
     }
   };
   let nCables = 0;
-  for (const [A, B] of (GS ? [] : spans)) {
+  for (const [A, B] of spans) {
     const arr = cableArr;
     const hs = hash3(A.x, A.z, 33);
     const yA = A.y, yB = B.y;
@@ -1167,7 +1168,7 @@ export function buildProps(ctx) {
     }
   }
   // dây vào nhà (2 bên phố) + cuộn rối quanh cột
-  for (const P of (GS ? [] : [...poleI, ...poleLampI, ...trafoI])) {
+  for (const P of [...poleI, ...poleLampI, ...trafoI]) {
     const arr = cableArr;
     const S = P.S, nxA = -S.nx, nzA = -S.nz, y0 = P.y;
     const nDrop = P.tangle >= 2 ? 4 + ((hash3(P.x, P.z, 41) * 5) | 0) : 1 + ((hash3(P.x, P.z, 41) * 3) | 0);
@@ -1957,6 +1958,7 @@ export function buildProps(ctx) {
     m.userData.propCast = cast;
     if (material.userData.depth) m.customDepthMaterial = material.userData.depth;
     scene.add(m); meshes.push(m); drawGroups++;
+    if (GS) GS.bindLegacy(m, list);
     cullRegister(m, rMin, rMax, keepBehind);
     return m;
   }
@@ -2047,7 +2049,7 @@ export function buildProps(ctx) {
   // (đèn gang 3 cầu vườn hoa / 2 cầu ven hồ / 5 cầu quảng trường Nhà hát + trạm biến áp kiốt — vài trăm instance);
   // cọc băng rôn = cọc dây đèn (scale y)
   for (const p of LIFE.posts) posts.push(p);
-  const furnNear = [tag(GS ? [] : poleI, 0), tag(GS ? [] : poleLampI, 1), tag(GS ? [] : trafoI, 2), tag(cobraI, 3), tag(posts, 4)].flat();
+  const furnNear = [tag(poleI, 0), tag(poleLampI, 1), tag(trafoI, 2), tag(cobraI, 3), tag(posts, 4)].flat();
   const postGeo = () => mergeParts([finish(cyl(0.07, 0.09, 3.6, 6, 0, 1.8, 0), 0x5a5f66)]);
   inst('props_furniture', variants([modelPole(), modelPoleLamp(), modelTransformer(), modelCobra(), postGeo()]), matPole, furnNear, { rMax: NEAR_POLE, color: poleTint });
   const furn2 = [...ornI.map((o) => ({ ...o, v: o.globes === 2 ? 1 : o.globes === 5 ? 2 : 0 })), ...kioskI.map((k) => ({ ...k, v: 3 }))];
@@ -2058,7 +2060,7 @@ export function buildProps(ctx) {
   // KÍNH ĐÈN / CẦU ĐÈN / BÓNG ĐÈN DÂY (1 draw call, không đổ bóng)
   const glowList = [
     ...glassI.filter((g) => g.reach === LAMP_REACH).map((g) => ({ ...g, v: 0 })),
-    ...(GS ? [] : glassI.filter((g) => g.reach !== LAMP_REACH)).map((g) => ({ ...g, v: 1 })),
+    ...glassI.filter((g) => g.reach !== LAMP_REACH).map((g) => ({ ...g, v: 1 })),
     ...ornI.filter((o) => o.globes !== 2 && o.globes !== 5).map((o) => ({ x: o.x, z: o.z, y: o.y, heading: o.heading, v: 2 })),
     ...bulbs.map((b) => ({ ...b, v: 3 })),
   ];
@@ -2160,6 +2162,10 @@ export function buildProps(ctx) {
     if (pools) { pools.receiveShadow = false; pools.renderOrder = 3; pools.visible = false; pools.userData.poolMat = pm; }
   }
   const tInst = performance.now();
+  if (GS) GS.registerLegacy([
+    ['seating', stoolI], ['umbrellas', paraI], ['carts', cartI], ['standees', aframeI], ['bins', binI],
+    ...bikeI.map(list => ['bikes', list]), ['bikes', bikeCov], ['stalls', LIFE.groundI], ['umbrellas', LIFE.overI],
+  ]);
 
   // ---------------------------------------------------------------------------------------------------------------
   // 6.9 CẬP NHẬT MỖI KHUNG: cull theo camera (scene.onBeforeRender), dây điện theo ô, vũng sáng đêm, thời gian người đi
@@ -2169,7 +2175,10 @@ export function buildProps(ctx) {
     // freezeStatic gán castShadow cho MỌI mesh không trong suốt → trả lại ý định của ta (LOD xa/kính/cờ không đổ bóng).
     // Gán MỖI khung (20 phép gán): freezeStatic có thể chạy SAU khung đầu (khởi động bất đồng bộ / làm nóng shader).
     for (const m of meshes) m.castShadow = m.userData.propCast;
-    cullUpdate(camera);
+    if (GS) {
+      cullUpdate(camera, GS.coverageChanged());
+      for (const mesh of cableMeshes) mesh.visible = !GS.legacyCoverage;
+    } else cullUpdate(camera);
     const gI = glow ? glow.emissiveIntensity / 1.6 : 0;      // daynight: lampGlow = đêm·1,6
     matGlow.emissiveIntensity = gI * 1.9;
     if (camera.isOrthographicCamera) cableMat.uniforms.uFar.value = 4000;   // ảnh vệ tinh (aerial): không cắt theo khoảng cách

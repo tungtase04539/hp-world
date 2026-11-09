@@ -230,6 +230,23 @@ diffuseColor.a = vSignFade;`).replace('#include <emissivemap_fragment>', `totalE
     pending: 0, drawn: 0, evictions: 0, overflow: 0, worker: false, workerErrors: 0, frameJobs: 0, lastFrameMs: 0, maxFrameMs: 0,
     lastUploadBytes: 0, uploadBytes: 0, maxRasterMs: 0, frameStart: 0, frameEnd: 0, drawCalls: 1 };
   let worker = null, painter = null, inFlight = 0, disposed = false, warming = true, warmResolve = null, warmScheduled = false;
+  // Opt-in only. Keep the existing atlas, residency, pixels and catalogue IDs.
+  let streetCoverage = null;
+  function streetCovered(id) {
+    if (!streetCoverage) return false;
+    try { return streetCoverage(signs[id].id, signs[id]) === true; }
+    catch (_) { setStreetCoverage(null); return false; }
+  }
+  function setStreetCoverage(predicateOrNull) {
+    if (predicateOrNull !== null && typeof predicateOrNull !== 'function') throw new TypeError('Street coverage must be callable or null');
+    if (disposed || streetCoverage === predicateOrNull) return;
+    streetCoverage = predicateOrNull;
+    for (let cell = 0; cell < layout.capacity; cell++) {
+      const id = lru.owner[cell];
+      visible.array[cell] = id >= 0 && ready[cell] && !streetCovered(id) ? 1 : 0;
+    }
+    visible.needsUpdate = true;
+  }
   const clock = options.clock || performance;
   function receive(packet) {
     inFlight--;
@@ -285,7 +302,7 @@ diffuseColor.a = vSignFade;`).replace('#include <emissivemap_fragment>', `totalE
     }
     for (let k = 0; k < 16; k++) mesh.instanceMatrix.array[cell * 16 + k] = transforms[id * 16 + k];
     born.array[cell] = now / 1000 - (warming || residency.wanted[id] === 2 ? 0.35 : 0);
-    ready[cell] = 1; busy[cell] = 0; visible.array[cell] = 1; visible.needsUpdate = true;
+    ready[cell] = 1; busy[cell] = 0; visible.array[cell] = streetCoverage && streetCovered(id) ? 0 : 1; visible.needsUpdate = true;
     if (cell >= mesh.count) mesh.count = cell + 1;
     mesh.instanceMatrix.needsUpdate = true; born.needsUpdate = true; stats.drawn++;
   }
@@ -336,6 +353,10 @@ diffuseColor.a = vSignFade;`).replace('#include <emissivemap_fragment>', `totalE
     nowUniform.value = start / 1000;
     residency.select(camera.position.x, camera.position.z);
     pump(renderer, start);
+    if (streetCoverage) for (let cell = 0; cell < layout.capacity; cell++) {
+      const id = lru.owner[cell], value = id >= 0 && ready[cell] && !streetCovered(id) ? 1 : 0;
+      if (visible.array[cell] !== value) { visible.array[cell] = value; visible.needsUpdate = true; }
+    }
     // freezeStatic assigns shadows to opaque meshes; boards are a translucent
     // fade over the existing facade box, never an additional shadow caster.
     mesh.castShadow = false;
@@ -361,8 +382,9 @@ diffuseColor.a = vSignFade;`).replace('#include <emissivemap_fragment>', `totalE
   }
   // @endframe
   scene.onBeforeRender = beforeRender; scene.add(mesh);
-  return { stats, signs, layout, lru, residency, mesh, texture, update,
+  return { stats, signs, layout, lru, residency, mesh, texture, update, setStreetCoverage,
     dispose() {
+      setStreetCoverage(null);
       disposed = true;
       if (worker) worker.terminate();
       if (scene.onBeforeRender === beforeRender) scene.onBeforeRender = previous;
