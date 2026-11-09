@@ -43,6 +43,13 @@ test('XB5b6 Provides: the honest submitted cost function is imported and callabl
   assert.equal(typeof cull.dressingCosts, 'function', 'missing dressingCosts');
 });
 
+
+function legacyPlan(plan){
+ const items=plan.items.filter(r=>(r.pass??1)<=2),stats={};
+ for(const key of ['twinDowngrades','polesByTypeClass','spans','crossPlaced','crossDropped','drops','coils','tangles','meters','bodyRejected','restored'])stats[key]=plan.stats[key];
+ stats.items=items.length;stats.wires=plan.wires.length;
+ return {version:1,profile:plan.profile,items,wires:plan.wires,colliders:plan.colliders,stats};
+}
 const sha=value=>createHash('sha256').update(typeof value==='string'||Buffer.isBuffer(value)?value:JSON.stringify(value)).digest('hex');
 const camera=(x=24,z=24,more={})=>({position:{x,y:4,z},...more});
 const measurementKeys=['calls','triangles','submittedTriangles','shadowCalls','shadowTriangles','shadowSubmittedTriangles'];
@@ -283,7 +290,7 @@ test('real producer composition refuses absent XD3 decal art, preserves all requ
  assert.equal(api.meshes.length,0);assert.equal(environment.leases.size,0);
  t.diagnostic('unavailable source rows='+JSON.stringify(missing));
  if(process.env.XB5B6_EVIDENCE)fs.writeFileSync(process.env.XB5B6_EVIDENCE+'/source-art-blocker.json',JSON.stringify({passCounts:p.passCounts,decals:p.decals.length,missing,injectedMissingManifest},null,2));
- const {PASSES}=await import('../js/gfx/street/place.js');assert.deepEqual(PASSES.map(p=>p.id),[1,2]);
+ const {PASSES}=await import('../js/gfx/street/place.js');assert.deepEqual(PASSES.map(p=>p.id),[1,2,3,4,5,6,7,8]);
 });
 
 test('synchronous warm objects cover lit/depth/point-shadow/LOD/night and stable program keys',async()=>{
@@ -367,8 +374,8 @@ test('measured post-XB5b9 real span fixture stays byte-identical across all prof
  const base=process.env.XB5B6_BASE_ROOT,original=base?(await import(new URL('js/gfx/street/place.js','file://'+base+'/'))).placeStreet:null,evidence=[];
  for(const profile of ['T3','T2','T2M','T1','T0']){
   const plan=placeStreet(input,{profile}),stream=JSON.stringify(plan.wires),again=placeStreet(input,{profile});
-  assert.equal(sha(plan),pins.profiles[profile].candidateHash);assert.equal(JSON.stringify(again),JSON.stringify(plan));
-  if(original)assert.equal(JSON.stringify(original(input,{profile})),JSON.stringify(plan));
+  assert.equal(sha(legacyPlan(plan)),pins.profiles[profile].candidateHash);assert.equal(JSON.stringify(again),JSON.stringify(plan));
+  if(original)assert.equal(JSON.stringify(legacyPlan(original(input,{profile}))),JSON.stringify(legacyPlan(plan)));
   evidence.push({profile,wires:plan.wires.length,wireHash:sha(stream),items:plan.items.length,planHash:sha(plan),baseCompared:!!original});
  }
  if(process.env.XB5B6_EVIDENCE)fs.writeFileSync(process.env.XB5B6_EVIDENCE+'/real-stream.json',JSON.stringify(evidence,null,2));

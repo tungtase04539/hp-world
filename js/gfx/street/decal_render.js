@@ -5,7 +5,7 @@ import {SESSION_LIMITS} from './cull.js';
 import {STREET_RULES} from './street_data.js';
 
 // Same public XB3 boundary used by existing independent graphics consumers.
-const {createDecalBatch}=await import(new URL('../materials/decal.js',import.meta.url));
+const {createDecalBatch}=await import(new URL('../materials/decal.js',import.meta.url).href);
 const compare=(a,b)=>a<b?-1:a>b?1:0;
 const collections=['items','wires','facades','bikes','bikeRows','seats'];
 const BIAS=.002;
