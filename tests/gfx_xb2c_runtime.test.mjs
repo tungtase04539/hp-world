@@ -197,6 +197,79 @@ test('viewer movement reprioritizes queued detail ahead of shells from the previ
  assert.ok(state.queue.some(job=>job.cell==='0,0'&&job.op==='lod2'));
 });
 
+test('detail enqueued between rescans keeps viewer priority and the pre-Start barrier in every profile', async()=>{
+ const mod=await import('../js/gfx/kits/runtime.js?drain-fault-test');
+ const boot=[{index:0,rec:{cx:5,cz:5}}],viewer=[{index:1,rec:{cx:1205,cz:5}}];
+ for(const profile of ['T0','T1','T2M','T2','T3'])for(const ready of [false,true]){
+  const detail=profile==='T0'?'lod1':'lod0';
+  const state={profile,ready,bootCell:'0,0',center:[1205,5],radius:[90,450],queue:[],requested:new Set(),loaded:new Map()};
+  mod.testSession(state);
+  mod.testEnqueue('lod2','4,0',viewer);
+  mod.testEnqueue(detail,'4,0',viewer);
+  mod.testEnqueue(detail,'0,0',boot);
+  assert.equal(state.queue[0].cell,ready?'4,0':'0,0',profile+' ready='+ready);
+  assert.equal(state.queue[0].op,detail);
+  assert.equal(state.queue[0].priority,0);
+  assert.equal(state.queue.find(j=>j.op==='lod2').priority,1,'shell base tier must stay unchanged');
+ }
+});
+
+test('worker send failure and deadline terminate transport and clear all pending requests',async t=>{
+ const mod=await import('../js/gfx/kits/runtime.js?drain-fault-test');
+ const {KIT_RUNTIME}=await import('../js/gfx/kits/render_consts.js');
+ t.mock.timers.enable({apis:['setTimeout']});
+ for(const mode of ['send','deadline']){
+  let terminated=0;
+  const state={worker:{postMessage(){if(mode==='send')throw Error('DataCloneError');},terminate(){terminated++;}},workerSerial:0,workerWait:new Map()};
+  mod.testSession(state);
+  const pending=mod.testWorkerRequest({op:'cache:get',key:'a'});
+  const rejected=assert.rejects(pending,mode==='send'?/DataCloneError/:/kit worker timeout/);
+  if(mode==='deadline')t.mock.timers.tick(KIT_RUNTIME.workerTimeoutMs);
+  await rejected;
+  assert.equal(state.workerWait.size,0,mode);
+  assert.equal(state.worker,null,mode);
+  assert.equal(terminated,1,mode);
+  t.mock.timers.tick(KIT_RUNTIME.workerTimeoutMs);
+  assert.equal(state.workerStats.timeouts,mode==='deadline'?1:0,'no orphan deadline');
+ }
+});
+
+test('corrupt cached packets are evicted and rebuilt before publication',async()=>{
+ const mod=await import('../js/gfx/kits/runtime.js?drain-fault-test');
+ const {buildKitRequest}=await import('../js/gfx/kits/worker.js');
+ const rec={id:'b',index:0,seed:7,cx:2,cz:2,footprint:[[0,0],[4,0],[4,4],[0,4]],eave:4,floors:1,baysPerFace:[1,1,1,1],colours:{wall:'#999999',roof:'#555555'}};
+ const good=buildKitRequest({op:'lod2',profile:'T1',cell:'0,0',buildings:[rec]});
+ const badPosition=structuredClone(good);badPosition.chunks[0].positions[0]=NaN;
+ const badIndex=structuredClone(good);badIndex.chunks[0].index[0]=65535;
+ const badShape=structuredClone(good);badShape.chunks[0].normals=new Float32Array(1);
+ for(const cached of [{}, {...good,cell:'1,0'}, {...good,entries:[]}, badPosition,badIndex,badShape,good]){
+  let builds=0;const removed=[],stored=[];
+  const state={profile:'T1',signature:{},hourUniform:{value:12},cacheAPI:{kitCacheKey:()=> 'key'},
+   cache:{get:async()=>cached,remove:async key=>removed.push(key),put:async(key,packet)=>stored.push(packet)},
+   workerAPI:{*buildKitSteps(){builds++;return good;}},scheduler:{async run(g){return g.next().value;}}};
+  mod.testSession(state);
+  assert.equal(await mod.testPrepareJob({op:'lod2',cell:'0,0',entries:[{index:0,rec}]}),good);
+  assert.equal(builds,cached===good?0:1);
+  assert.deepEqual(removed,cached===good?[]:['key']);
+  assert.deepEqual(stored,cached===good?[]:[good]);
+ }
+});
+
+test('unaltered builder packets remain usable from cache for all families, LODs and profiles',async()=>{
+ const mod=await import('../js/gfx/kits/runtime.js?drain-fault-test');
+ const {fixture,catalog,families}=await import('./fixtures/gfx_xb2a/inputs.mjs');
+ const {buildKitRequest}=await import('../js/gfx/kits/worker.js');
+ const {planCards}=await import('../tools/gfx/bake_kit_cards.mjs');
+ const inputs=families.map(family=>fixture(family)),cards=await planCards({inputs,materials:catalog});
+ for(const input of inputs)for(const profile of ['T0','T1','T2M','T2','T3'])for(const op of ['lod0','lod1','lod2']){
+  const entry={index:input.rec.index,rec:input.rec,lay:{}};
+  const packet=structuredClone(buildKitRequest({op,profile,cell:'0,0',buildings:[input],catalog,cards,hour:12}));
+  mod.testSession({profile,signature:{},hourUniform:{value:12},shop:{slotFamily:()=>null},cacheAPI:{kitCacheKey:()=> 'key'},
+   cache:{get:async()=>packet,remove:async()=>assert.fail('valid packet rejected: '+input.kitRaw.family+'/'+profile+'/'+op)}});
+  assert.equal(await mod.testPrepareJob({op,cell:'0,0',entries:[entry]}),packet);
+ }
+});
+
 test('context recovery reuploads retained geometry and fade before recording a rendered rebuild', async () => {
   const mod = await import('../js/gfx/kits/runtime.js?drain-fault-test');
   const T = await import('three'), scene = new T.Scene(), root = new T.Group(), group = new T.Group();

@@ -40,6 +40,7 @@ function fakeIDB({ fail = false, quota = false } = {}) {
     return tx;
   };
   return {
+    seed(key, row) { rows.set(key, row); },
     open() {
       if (fail) throw new Error('private mode');
       const r = {};
@@ -178,4 +179,32 @@ test('worker cache transport failure disables persistence and records a failed r
  assert.match(cache.stats.error,/worker unavailable/);
  assert.equal(await cache.put('key',{data:new Uint8Array(4)}),false);
  assert.equal(await cache.get('key'),null);assert.equal(cache.stats.misses,2);
+});
+
+test('corrupt cache metadata fails soft without escaping the IndexedDB callback', async () => {
+ for (const row of [null, {bytes:'broken',used:1,signature:'sig'}, {bytes:-4,used:1,signature:'sig'}]) {
+  const db=fakeIDB();db.seed('broken',row);
+  const cache=await openKitCache('sig',db,{timeoutMs:20});
+  assert.equal(await cache.get('broken'),null);
+  assert.ok(cache.stats.errors>0);
+  assert.ok(Number.isFinite(cache.stats.bytes));
+  cache.close();
+ }
+});
+
+test('overlapping worker cache writes preserve the byte cap across reopen', async t => {
+ const original=Object.getOwnPropertyDescriptor(globalThis,'indexedDB');
+ t.after(()=>{if(original)Object.defineProperty(globalThis,'indexedDB',original);else delete globalThis.indexedDB;});
+ globalThis.indexedDB=fakeIDB();
+ const {receiveKitCacheMessage}=await import('../js/gfx/kits/worker.js');
+ const send=async message=>{const reply=await receiveKitCacheMessage(message);if(!reply.ok)throw Error(reply.error);return reply;};
+ let cache=await openWorkerKitCache(send,'overlap',{profile:'T0'});
+ const packet={data:new Uint8Array(6*1048576)};
+ assert.deepEqual(await Promise.all([cache.put('first',packet),cache.put('second',packet)]),[true,true]);
+ await cache.close();
+ cache=await openWorkerKitCache(send,'overlap',{profile:'T0'});
+ assert.equal(cache.stats.bytes,6*1048576,'persisted rows must stay under the 8 MiB T0 cap');
+ assert.equal(await cache.get('first'),null);
+ assert.deepEqual(await cache.get('second'),packet);
+ await cache.close();
 });

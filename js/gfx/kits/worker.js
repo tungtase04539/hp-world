@@ -11,7 +11,14 @@ import {KIT_RENDER} from './render_consts.js';
 import {openKitCache} from './cache.js';
 let inputs=null;
 let cache=null,cacheEvents=[];
-export async function receiveKitCacheMessage(message){
+// Async message handlers can overlap. Serialize cache state/LRU transactions,
+// including open/close, without retaining the previous packet in the tail.
+let cacheQueue=Promise.resolve();
+export function receiveKitCacheMessage(message){
+ const result=cacheQueue.then(()=>handleKitCacheMessage(message));
+ cacheQueue=result.then(()=>{},()=>{});return result;
+}
+async function handleKitCacheMessage(message){
  try{
   let value;
   const op=message.op.slice(6);

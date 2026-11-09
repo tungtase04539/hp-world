@@ -11,7 +11,7 @@ function request(req){return new Promise((resolve,reject)=>{req.onsuccess=()=>re
 export async function openKitCache(signature,indexedDB=globalThis.indexedDB,{profile='T1',capBytes=KIT_RUNTIME.cacheMiB[profile]*1048576,timeoutMs=KIT_RUNTIME.cacheTimeoutMs,now=()=>performance.now(),observe}={}){
  const stats={hits:0,misses:0,bytes:0,errors:0},rows=new Map();let db,disabled=false,touchClock=0;
  const touch=()=>touchClock=Math.max(Date.now(),touchClock+1);
- const failure=e=>{stats.errors++;stats.error=String(e?.message||e);disabled=true;try{db?.close();}catch{}};
+ const failure=e=>{stats.errors++;stats.error=String(e?.message||e);disabled=true;rows.clear();stats.bytes=0;try{db?.close();}catch{}};
  const timed=async(op,fn)=>{
   const start=now();observe?.({op,phase:'start',at:start});
   try{const value=await bounded(fn,timeoutMs),at=now();observe?.({op,phase:'end',at,start,ms:at-start});return value;}
@@ -27,7 +27,13 @@ export async function openKitCache(signature,indexedDB=globalThis.indexedDB,{pro
    req.onblocked=()=>reject(Error('kit cache blocked'));
   });});
   db.onversionchange=()=>{failure(Error('kit cache version changed'));};
-  await call('index',()=>new Promise((resolve,reject)=>{const tx=db.transaction('geometry','readonly'),store=tx.objectStore('geometry');if(!store.openCursor){resolve();return;}const cursor=store.openCursor();cursor.onerror=()=>reject(cursor.error);cursor.onsuccess=()=>{const c=cursor.result;if(!c){resolve();return;}rows.set(c.key,{bytes:c.value.bytes,used:c.value.used,signature:c.value.signature});stats.bytes+=c.value.bytes||0;touchClock=Math.max(touchClock,c.value.used||0);c.continue();};}));
+  await call('index',()=>new Promise((resolve,reject)=>{const tx=db.transaction('geometry','readonly'),store=tx.objectStore('geometry');if(!store.openCursor){resolve();return;}const cursor=store.openCursor();cursor.onerror=()=>reject(cursor.error);cursor.onsuccess=()=>{try{
+   if(disabled)return;
+   const c=cursor.result;if(!c){resolve();return;}
+   const row=c.value;
+   if(!row||!Number.isSafeInteger(row.bytes)||row.bytes<0||!Number.isFinite(row.used)||typeof row.signature!=='string')throw Error('Invalid kit cache metadata');
+   rows.set(c.key,{bytes:row.bytes,used:row.used,signature:row.signature});stats.bytes+=row.bytes;touchClock=Math.max(touchClock,row.used);c.continue();
+  }catch(error){reject(error);}};}));
  }catch(e){failure(e);}
  return {stats,
   async get(key){if(disabled){stats.misses++;return null;}try{const row=await call('get',()=>request(db.transaction('geometry','readonly').objectStore('geometry').get(key)));if(!row||row.signature!==signature){stats.misses++;observe?.({op:'get',phase:'miss',at:now(),key,signature,storedSignature:row?.signature??null});return null;}const used=touch();

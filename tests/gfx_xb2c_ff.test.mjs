@@ -259,6 +259,14 @@ test('optional warm-step failures do not prevent kit compilation or readiness', 
   } finally { window.__hp = previous; material.dispose(); }
 });
 
+test('publication releases its material lease when texture upload fails', async () => {
+  let released=0;
+  const lease={slots:[]};
+  runtime.testSession({THREE:T,library:{acquire:async()=>lease,tick(){throw Error('upload failed');},release(value){assert.equal(value,lease);released++;}}});
+  await assert.rejects(runtime.testPublish({op:'lod0',cell:'0,0',entries:[{chunks:[{uids:['test']}]}]},'lod0:0,0'),/upload failed/);
+  assert.equal(released,1);
+});
+
 test('LOD1 shops use the current open state and cache it independently of the closed facade', async () => {
   const requestLog = [], entry = { index: 1, rec: { id: 'night-shop', kit: 'tube_old' }, lay: {} };
   const state = { on: true, initialized: true, profile: 'T1', signature: {}, bootCell: '0,0',
