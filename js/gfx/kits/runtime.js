@@ -73,7 +73,16 @@ export function kitsLegacyGeometry(buffer,g){
  g.setAttribute('kitLegacy',new s.THREE.BufferAttribute(values.slice(0,buffer.n),1));
 }
 function workerFallback(error){const s=session;if(!s)return;s.worker?.terminate();s.worker=null;s.workerFallback=String(error.message||error);console.warn('[gfx/kits] worker fallback: '+s.workerFallback);for(const p of s.workerWait.values()){clearTimeout(p.timer);p.reject(error);}s.workerWait.clear();}
-function workerRequest(message){const s=session;if(!s.worker)return Promise.reject(Error('worker unavailable'));const id=++s.workerSerial,began=clock(),stats=s.workerStats??={requests:0,timeouts:0};stats.requests++;stats.last={id,op:message.op,cell:message.cell??null,buildings:message.buildings?.length??0};return new Promise((resolve,reject)=>{const timer=setTimeout(()=>{stats.timeouts++;stats.lastTimeout={...stats.last,elapsedMs:clock()-began};s.workerWait.delete(id);reject(Error('kit worker timeout'));},KIT_RUNTIME.workerTimeoutMs);s.workerWait.set(id,{resolve:packet=>{stats.lastRoundTripMs=clock()-began;stats.lastBuildMs=packet.workerBuildMs??null;resolve(packet);},reject,timer});s.worker.postMessage({...message,id});});}
+function workerRequest(message){
+ const s=session;if(!s.worker)return Promise.reject(Error('worker unavailable'));
+ const id=++s.workerSerial,began=clock(),stats=s.workerStats??={requests:0,timeouts:0};stats.requests++;
+ const request=stats.last={id,op:message.op,cell:message.cell??null,buildings:message.buildings?.length??0};
+ return new Promise((resolve,reject)=>{
+  const timer=setTimeout(()=>{stats.timeouts++;stats.lastTimeout={...request,elapsedMs:clock()-began};workerFallback(Error('kit worker timeout'));},KIT_RUNTIME.workerTimeoutMs);
+  s.workerWait.set(id,{resolve:packet=>{stats.lastRoundTripMs=clock()-began;stats.lastBuildMs=packet.workerBuildMs??null;resolve(packet);},reject,timer});
+  try{s.worker.postMessage({...message,id});}catch(error){workerFallback(error);}
+ });
+}
 async function buildRequest(request){const s=session;if(s.worker){try{return await workerRequest(request);}catch(error){workerFallback(error);}}const generator=s.workerAPI.buildKitSteps(request,s.inputs);return s.scheduler.run(generator);}
 function entryInput(e){return {rec:e.rec};}
 function readHour(){const h=hp()?.dayNight?.hours;return Number.isFinite(h)?((h%24)+24)%24:12;}
@@ -129,13 +138,19 @@ async function activateKits(){const s=session;if(!s?.on)return null;if(s.activat
  })().catch(error=>{fault(error);return null;});return s.activation;}
 async function finishWarmup(){
  const s=session;await warmKitVariants();s.variantsWarm=true;
- s.cache=await s.cacheAPI.openKitCache(JSON.stringify({...s.signature,profile:s.profile}),globalThis.indexedDB,{profile:s.profile,now:clock,
-  observe:s.qa?row=>{s.cacheEvents??=[];if(s.cacheEvents.length<2000)s.cacheEvents.push(row);}:undefined});
+ const signature=JSON.stringify({...s.signature,profile:s.profile}),options={profile:s.profile,now:clock,
+  observe:s.qa?row=>{s.cacheEvents??=[];if(s.cacheEvents.length<2000)s.cacheEvents.push(row);}:undefined};
+ s.cache=s.worker?await s.cacheAPI.openWorkerKitCache(workerRequest,signature,options):await s.cacheAPI.openKitCache(signature,globalThis.indexedDB,options);
  s.awaitingWarm=false;
  if(s.loaded.has((s.profile==='T0'?'lod1:':'lod0:')+s.bootCell)){s.ready=true;settleReady();}
  drain();
 }
 function cellDistance(list,[x,z]){const e=list[0].rec;return Math.hypot(e.cx-x,e.cz-z);}
+function jobPriority(job,center){
+ const s=session,detailCell=s.ready?Math.floor(center[0]/KIT_RENDER.cellM)+','+Math.floor(center[1]/KIT_RENDER.cellM):s.bootCell;
+ return job.cell===detailCell&&job.op===(s.profile==='T0'?'lod1':'lod0')?0:
+  job.op==='lod2'?(cellDistance(job.entries,center)<=s.radius[1]+KIT_RENDER.cellM?1:4):job.op==='lod1'?2:3;
+}
 function enqueue(op,key,entries,replace=false){
  const s=session,id=op+':'+key;if(!entries.length||s.requested.has(id))return;
  if(!replace&&s.loaded.has(id)){
@@ -143,17 +158,53 @@ function enqueue(op,key,entries,replace=false){
   const loaded=new Set(s.loaded.get(id).indices);entries=entries.filter(e=>!loaded.has(e.index));
   if(!entries.length)return;replace=true;
  }
- s.requested.add(id);s.queue.push({op,cell:key,entries,replace,
-  priority:key===s.bootCell&&op===(s.profile==='T0'?'lod1':'lod0')?0:op==='lod2'?(cellDistance(entries,s.center)<=s.radius[1]+KIT_RENDER.cellM?1:4):op==='lod1'?2:3});
+ const job={op,cell:key,entries,replace};job.priority=jobPriority(job,s.center);
+ s.requested.add(id);s.queue.push(job);
  s.queue.sort((a,b)=>a.priority-b.priority||cellDistance(a.entries,s.center)-cellDistance(b.entries,s.center));
 }
 function cacheKey(job,states){const s=session;return s.cacheAPI.kitCacheKey({...s.signature,profile:s.profile,lod:Number(job.op.slice(3)),cell:job.cell+':'+job.entries.map(e=>e.index).join(','),hour:job.op!=='lod2'?JSON.stringify(states):null});}
+function validCachedPacket(packet,job){
+ try{
+ if(!packet||packet.ok!==true||packet.op!==job.op||packet.cell!==job.cell||packet.profile!==session.profile||!Array.isArray(packet.entries)||packet.entries.length!==job.entries.length||!Array.isArray(packet.chunks))return false;
+ const chunks=new Set(packet.chunks);
+ for(let i=0;i<packet.entries.length;i++){
+  const e=packet.entries[i],expected=job.entries[i];
+  if(!e||e.index!==expected.index||e.id!==expected.rec.id||!Array.isArray(e.chunks))return false;
+  for(const c of e.chunks)chunks.add(c);if(e.emit)chunks.add(e.emit);
+ }
+ const published=job.op==='lod0'?packet.entries.flatMap(e=>[...e.chunks,...(e.emit?[e.emit]:[])]):packet.groups?.map(g=>g?.chunk);
+ if(!Array.isArray(published)||published.length!==packet.chunks.length||published.some((c,i)=>c!==packet.chunks[i]))return false;
+ const sizes={normals:3,uvs:2,colors:3,gfxMat:1,gfxTint:3,gfxAux:4,kitBld:1,cardLayer:1,cardUV:2,cardRect:4,cardMetric:4,kitWin:1,kitWinFB:2,kitNight:4,kitGlow:4,kitFX:4};
+ for(const c of chunks){
+  if(!c||!(c.positions instanceof Float32Array)||c.positions.length%3||!(c.index instanceof Uint16Array||c.index instanceof Uint32Array)||c.index.length%3||c.tris!==c.index.length/3||!Number.isSafeInteger(c.bytes)||c.bytes<0||!Array.isArray(c.uids)||typeof c.poolKey!=='string'||!['opaque','cut','decal','mask','emit','card','lod2'].includes(c.kind))return false;
+  const n=c.positions.length/3;
+  if(!c.positions.every(Number.isFinite)||!c.index.every(i=>i<n))return false;
+  for(const [key,size]of Object.entries(sizes)){
+   const a=c[key];if(a===undefined)continue;
+   // Optional identity feeds follow the builder ABI (some temple window IDs
+   // contain NaN). Validate their layout without changing authored semantics.
+   if(!ArrayBuffer.isView(a)||typeof a.every!=='function'||a.length&&typeof a[0]!=='number'||a.length!==n*size&&!(!a.length&&key.startsWith('card')))return false;
+  }
+  if(!['normals','uvs','colors','gfxMat','gfxTint','gfxAux','kitBld'].every(key=>c[key]))return false;
+  if(!['emit','card','lod2'].includes(c.kind)){
+   if(!c.gfxMat.every(i=>i<c.uids.length)||!Array.isArray(c.paramGroups)||c.tris>0&&!c.paramGroups.length)return false;
+   if(!c.paramGroups.every(g=>g&&c.uids.includes(g.uid)&&Array.isArray(g.vertices)&&Array.isArray(g.triangles)&&g.vertices.every(v=>Number.isInteger(v)&&v>=0&&v<n)&&g.triangles.every(t=>Number.isInteger(t)&&t>=0&&t<c.tris)))return false;
+  }
+  if(c.kind==='card'&&(!Array.isArray(c.cardSets)||!Array.isArray(c.cardFaces)))return false;
+ }
+ return true;
+ }catch{return false;}
+}
 function prepareJob(job){
  const s=session;if(job.prepared)return job.prepared;
  job.prepared=(async()=>{
   if(job.op!=='lod2')for(const e of job.entries)e.slots=shopStates(e,s.hourUniform.value);
   const states=Object.fromEntries(job.entries.map(e=>[e.index,e.slots])),key=cacheKey(job,states);
   let packet=await s.cache.get(key);
+  if(packet&&!validCachedPacket(packet,job)){
+   s.cacheCorrupt=(s.cacheCorrupt||0)+1;await s.cache.remove(key);packet=null;
+   console.warn('[gfx/kits] invalid cached packet; rebuilding '+job.op+':'+job.cell);
+  }
   if(!packet){const began=clock();packet=await buildRequest({op:job.op,cell:job.cell,profile:s.profile,
    buildings:job.entries.map(entryInput),hour:s.hourUniform.value,states});s.buildMs=(s.buildMs||0)+clock()-began;
    await s.cache.put(key,packet);
@@ -249,13 +300,14 @@ function setReplacement(index,enabled,reason){
 function tag(mesh,lod,cell){const s=session;mesh.name=`gfx_kit_${lod}_${cell.replace(',','_')}_${s.meshSerial=(s.meshSerial||0)+1}`;mesh.userData={...mesh.userData,gfx2:true,gfxSys:'buildings',kitLod:lod,kitCell:cell,noMerge:true};mesh.matrixAutoUpdate=false;mesh.castShadow=s.shadowOn&&lod<2;mesh.receiveShadow=true;mesh.customDepthMaterial=lod===0&&mesh.material.userData.kitEmit?s.emitDepth:lod===1&&mesh.material.userData.kitPacked==='card'?s.cardDepth:lod===2?s.lod2Depth:s.depth;}
 function cardAdapter(chunk,mesh){const T=session.THREE,all=chunk.index,hidden=new Set();let dirty=true;return {mesh,setVisible(index,visible){const wasVisible=!hidden.has(index);if(visible)hidden.delete(index);else hidden.add(index);if(wasVisible!==visible)dirty=true;},flush(){if(!dirty)return;dirty=false;const selected=[];for(let i=0;i<all.length;i+=3){const index=Math.floor(chunk.kitBld[all[i]]/4)-1;if(!hidden.has(index))selected.push(all[i],all[i+1],all[i+2]);}mesh.geometry.setIndex(new T.BufferAttribute(new all.constructor(selected),1));mesh.visible=selected.length>0;},dispose(){mesh.geometry.dispose();}};}
 async function publish(packet,id){const s=session,T=s.THREE,lod=Number(packet.op.slice(3)),group=new T.Group(),adapters=[],leases=[],owned=[];group.name='gfx_kit_cell_'+id.replaceAll(':','_').replace(',','_');group.matrixAutoUpdate=false;group.userData={gfx2:true,gfxSys:'buildings',noMerge:true};
+ try{
  const uidList=lod===0?[...new Set(packet.entries.flatMap(e=>e.chunks.flatMap(c=>c.uids)))]:[...new Set((packet.groups||[]).filter(g=>!['card','lod2'].includes(g.chunk.kind)).flatMap(g=>g.chunk.uids))];const lease=uidList.length?await s.library.acquire(uidList):null;if(lease)leases.push(lease);while(s.library.tick(1)){await s.scheduler.run((function*(){yield 'kit texture upload';})());}
  const iterator=(function*(){
   if(lod===0){const groups=new Map();for(const entry of packet.entries)for(const chunk of [...entry.chunks,...(entry.emit?[entry.emit]:[])]){if(!chunk.tris)continue;const k=chunk.poolKey+'/'+chunk.kind;if(!groups.has(k))groups.set(k,[]);groups.get(k).push({entry,chunk});}
    for(const parts of groups.values()){const first=parts[0].chunk,capacity={vertices:parts.reduce((n,p)=>n+p.chunk.positions.length/3,0),indices:parts.reduce((n,p)=>n+p.chunk.index.length,0),buildings:parts.reduce((n,p)=>n+(p.chunk.kind==='emit'?1:(p.chunk.paramGroups?.length||1)),0)};const batch=s.batch.createKitCellBatch({THREE:T,library:kitBatchLibrary(first.kind),profile:s.profile,cell:{tx:Number(packet.cell.split(',')[0]),tz:Number(packet.cell.split(',')[1])},poolKey:first.poolKey,kind:first.kind,capacity,multiDraw:s.multiDraw,renderer:hp().renderer,emitMaterial:s.emitMaterial});tag(batch.mesh,lod,packet.cell);group.add(batch.mesh);adapters.push({mesh:batch.mesh,setVisible:(index,v)=>{const e=s.records.get(index);if(e&&batch.has(e.rec.id))batch.setVisible(e.rec.id,v);},flush:batch.flush,dispose:batch.dispose});
     for(const {entry,chunk}of parts){batch.add(entry.id,chunk,lease);yield 'kit batch add';}batch.flush();yield 'kit batch flush';}
   }else for(const g of packet.groups||[]){const chunk=g.chunk;if(!chunk.tris)continue;let mesh,adapter;if(['card','lod2'].includes(chunk.kind)){const material=chunk.kind==='lod2'?s.lod2Material:s.facade.createFacadeCardMaterial({profile:s.profile,cards:{banks:chunk.cardSets.map(id=>s.cardArrays[id])},faces:chunk.cardFaces,hourUniform:s.hourUniform,wetUniform:s.wet.WEATHER_WET_U,fadeTexture:s.fade});if(chunk.kind==='card')owned.push(material);packedMaterial(material,chunk.kind);mesh=new T.Mesh(geometry(chunk),material);adapter=cardAdapter(chunk,mesh);}else{const geo=s.batch.chunkGeometry(T,chunk,lease);kitBatchLibrary(chunk.kind).prepare(geo);mesh=new T.Mesh(geo,s.library.material(chunk.poolKey,chunk.kind));adapter=cardAdapter(chunk,mesh);}tag(mesh,lod,packet.cell);adapters.push(adapter);group.add(mesh);yield 'kit card mesh';}
- })();try{await s.scheduler.run(iterator);
+ })();await s.scheduler.run(iterator);
   const runnable=await compileKitGroup(group);
   if(!runnable){for(const entry of packet.entries)setReplacement(entry.index,false,'kit program LINK_STATUS=false');throw Error('kit program is not runnable');}
   const old=s.loaded.get(id);s.root.add(group);group.updateMatrixWorld(true);const item={group,adapters,leases,owned,packet,lod,indices:packet.entries.map(e=>e.index),bytes:packet.chunks.reduce((n,c)=>n+c.bytes,0)};s.loaded.set(id,item);s.geoBytes+=item.bytes;if(old)disposeCell(old);for(const index of item.indices){const entry=s.records.get(index);entry.available.add(lod);startFade(entry);}syncVisibility(item);for(const index of item.indices)setReplacement(index,s.records.get(index).initial===true);
@@ -297,6 +349,10 @@ function rescan(px,pz){
   const keep=job.op==='lod2'?cellRange(job.cell,px,pz)<=far:interest.has(job.cell);
   if(!keep)s.requested.delete(job.op+':'+job.cell);return keep;
  });
+ // Priorities belong to the current viewer, not the position at enqueue time.
+ // Keep Start's boot barrier; after Start, serve the viewer's detail first.
+ for(const job of s.queue)job.priority=jobPriority(job,[px,pz]);
+ s.queue.sort((a,b)=>a.priority-b.priority||cellDistance(a.entries,[px,pz])-cellDistance(b.entries,[px,pz]));
  for(const [id,cell]of s.loaded){
   const key=cell.packet.cell,away=cellRange(key,px,pz)>far;
   const faded=cell.lod<2&&!interest.has(key)&&cell.indices.every(i=>s.records.get(i).level===2);
