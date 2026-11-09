@@ -180,6 +180,7 @@ export function initInput() {
   listen('keydown',hideTouchUIOnPCInput,{capture:true});
   listen('pointermove',hideTouchUIOnPCInput,{capture:true,passive:true});
   listen('keydown', (e) => {
+    if (contextOwner && e.code === 'Escape' && !e.repeat && !typing(e)) input.escape = true; // Esc luôn đóng bảng/cine, kể cả khi lease đang chặn
     if (e.repeat || typing(e) || contextOwner && (contextEditable(e.target) || contextBlocked(contextOwner))) return;
     hideTouchUIOnPCInput(e);
     if (_chatKeyCb && (e.code === 'KeyT' || e.code === 'Slash') && !e.ctrlKey && !e.altKey && !e.metaKey) {

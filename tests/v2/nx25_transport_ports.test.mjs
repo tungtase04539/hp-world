@@ -410,3 +410,13 @@ test('NX25 real G5 mount/readPose validates producer wire DTO, retains cadence/t
   assert.equal(mount.state.error, 'observation_invalid');
   mount.dispose(); s.frames(40); s.pressInteract(); assert.equal(s.consumeInteract(), true);
 });
+
+test('NX25 Esc still closes modal/cine while a blocked lease is held', async t => {
+  const s = await setup(t); s.frame.mount(); s.consumeEscape();
+  s.doc.modal = true; s.key('Escape', 'Escape'); assert.equal(s.consumeEscape(), true); assert.equal(s.consumeEscape(), false);
+  s.frame.update({ chatOpen: true }); s.key('Escape', 'Escape'); assert.equal(s.consumeEscape(), true);
+  s.key('Escape', 'Escape', { repeat: true }); assert.equal(s.consumeEscape(), false);
+  s.doc.modal = false; s.frame.update({ chatOpen: false, focused: true });
+  const el = s.doc.createElement('input'); s.doc.body.append(el); el.focus(); s.key('Escape', 'Escape'); assert.equal(s.consumeEscape(), false, 'typing in a field keeps Esc with the field');
+  assert.deepEqual(s.actions, []);
+});
