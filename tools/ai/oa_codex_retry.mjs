@@ -8,7 +8,7 @@ import path from 'node:path';
 import { spawn, execFile } from 'node:child_process';
 import { performance } from 'node:perf_hooks';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { pathToFileURL } from 'node:url';
+import { pathToFileURL, fileURLToPath } from 'node:url';
 import { createRetryDeadline } from './retry_deadline.mjs';
 
 const QUERY_TIMEOUT_MS = 10000;
@@ -169,8 +169,14 @@ export function createProcessAdapter({ platform, execPath, spawn, execFile, kill
     } catch (error) { finish(error); }
   });
   return {
-    queryRunning: ({ timeoutMs, remainingMs = () => timeoutMs, signal }) => command('powershell', ['-NoProfile', '-Command',
-      "$ErrorActionPreference = 'Stop'; (Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'node.exe' -and $_.CommandLine -match 'oa_codex\\.mjs' }).Count"], Math.min(timeoutMs, remainingMs()), signal),
+    queryRunning: async ({ timeoutMs, remainingMs = () => timeoutMs, signal }) => {
+      const budget = Math.min(timeoutMs, remainingMs());
+      if (platform === 'win32') return command('powershell', ['-NoProfile', '-Command',
+        "$ErrorActionPreference = 'Stop'; (Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'node.exe' -and $_.CommandLine -match 'oa_codex\\.mjs' }).Count"], budget, signal);
+      // sys.mjs owns the ps format and command-line filters on POSIX hosts.
+      return command(execPath, [fileURLToPath(new URL('../../phaseD/sys.mjs', import.meta.url)),
+        'count', '--type', 'node', '--match', 'oa_codex\\.mjs'], budget, signal);
+    },
     runChild: (args, { timeoutMs, remainingMs = () => timeoutMs, signal }) => new Promise((resolve) => {
       let child, executionTimer, cleanupTimer, closed = false, stopping = false, settled = false;
       let stdout = '', stderr = '', status = null, exitSignal = null, spawnError = null, cause = null;
