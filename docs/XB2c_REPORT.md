@@ -1,5 +1,11 @@
 # XB2c — runtime kit và các vòng follow-up
 
+<!-- GBG3 evidence -->
+## GBG3 — calibrated real-GPU follow-up
+
+GBG3 remeasured all 16 OFF T3 views using 3 independent BASE boots and the final candidate. Capture audits and BASE final states pass; candidate numeric PASS=0/16, deterministic PASS=false. Night T1 signsRight=0.8754422854097954, gate>=0.8, overall night PASS. See [GBG3_REPORT.md](GBG3_REPORT.md) and its full per-metric/ROI evidence. Broader XB2c gates remain open.
+<!-- /GBG3 evidence -->
+
 ## GBG2 host measurement (2026-11-10)
 
 Three fixed-final BASE boots per tier ran on RTX4060/D3D11 with the GBG1FUFU reset formula and exactly eight completed renders per shot. T3 A/A has 13/16, 13/16 and 14/16 exact views (134, 89 and 195 different pixels). T1 has 16/16 exact views in all three pairs, but all three capture audits retain UNKNOWN possible-browser PIDs and FAIL. Reset clocks and pass settings alone do not establish deterministic final state. Candidate and BASE/candidate rows are blocked by the recipe, without retries or tolerance. Separate current T1 night: 4/4 ROI PASS, signsRight=0.875442285410, both input audits PASS. Full tables, audits and raw evidence are in [GBG2_REPORT.md](GBG2_REPORT.md), `jobs-out/GBG2/summary.json` and `aa-native-t{3,1}/`. Historical strict FAIL and the broader XB2cH gates remain open.
@@ -87,4 +93,6 @@ Inventory ở `runtime-files.json`: `plan_core_data.js` 1,101,193 B và `cards_d
 
 Historical status (superseded by GBG1): STATUS: NO-GO: XB2cH strict OFF T3 lệch1pixel; night T1 signsRight=0,799673<0,8; selector17lỗi nền
 
-STATUS: NO-GO: GBG2 BASE A/A strict T3 pixels and capture audits fail; candidate identity remains unmeasured; night T1 PASS; broader XB2c gates remain open; see docs/GBG2_REPORT.md
+Historical status (superseded by GBG3): STATUS: NO-GO: GBG2 BASE A/A strict T3 pixels and capture audits fail; candidate identity remains unmeasured; night T1 PASS; broader XB2c gates remain open; see docs/GBG2_REPORT.md
+
+STATUS: NO-GO: GBG3 calibrated OFF T3 remains failed; broader XB2c gates remain open; see docs/GBG3_REPORT.md

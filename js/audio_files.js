@@ -47,7 +47,7 @@ export class FileAudio {
     this.fetch = options.fetch || globalThis.fetch.bind(globalThis); this.clock = options.clock || (() => performance.now()/1000);
     this.entries = catalog.entries.filter(entry => productionEnabled(entry.kind, entry.role)); this.cache = new Map(); this.pending = new Map(); this.failed = new Map(); this.sources = new Set();
     this.events = []; this.bytes = 0; this.pcm = 0; this.encoded = 0; this.reserved = 0; this.generation = 0;
-    this.speech = new SpeechPolicy(); this.decks = []; this.loops = new Map(); this.loopPending = new Set(); this.musicId = null; this.candidate = null;
+    this.speech = new SpeechPolicy(this.random); this.decks = []; this.loops = new Map(); this.loopPending = new Set(); this.musicId = null; this.candidate = null;
     this.task = false; this.hidden = false; this.destroyed = false; this.musicBusy = false; this.voiceToken = 0; this.nextStinger = 0; this.ducking = false;
     let stored; try { stored = JSON.parse(localStorage.getItem('hp.audio.v1')); } catch {}
     this.settings = settingsFrom(stored); this.buses = {};
