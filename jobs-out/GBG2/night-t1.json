@@ -1,0 +1,96 @@
+{
+  "schema": "hp-xb2ch-night/1",
+  "off": "C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\wt\\GBG2\\jobs-out\\GBG2\\night-t1-off",
+  "on": "C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\wt\\GBG2\\jobs-out\\GBG2\\night-t1-on",
+  "tier": 1,
+  "camera": true,
+  "environment": true,
+  "method": "384x216 fixed rectangles, sRGB decode, linear Rec709 arithmetic mean, gate ON >= 0.8 * OFF at 19:30",
+  "rows": [
+    {
+      "id": "shopsLeft",
+      "roi": [
+        42,
+        102,
+        130,
+        31
+      ],
+      "off": {
+        "mean": 0.06819266196596017,
+        "pixels": 4030,
+        "litOver02": 241
+      },
+      "on": {
+        "mean": 0.084904034157535,
+        "pixels": 4030,
+        "litOver02": 325
+      },
+      "ratio": 1.2450611504199185,
+      "pass": true
+    },
+    {
+      "id": "signsLeft",
+      "roi": [
+        43,
+        67,
+        132,
+        42
+      ],
+      "off": {
+        "mean": 0.08571201579219112,
+        "pixels": 5544,
+        "litOver02": 670
+      },
+      "on": {
+        "mean": 0.09094772300206647,
+        "pixels": 5544,
+        "litOver02": 785
+      },
+      "ratio": 1.0610848684572922,
+      "pass": true
+    },
+    {
+      "id": "shopsRight",
+      "roi": [
+        330,
+        82,
+        54,
+        75
+      ],
+      "off": {
+        "mean": 0.16090962909843626,
+        "pixels": 4050,
+        "litOver02": 565
+      },
+      "on": {
+        "mean": 0.14875514096631337,
+        "pixels": 4050,
+        "litOver02": 560
+      },
+      "ratio": 0.9244638857212989,
+      "pass": true
+    },
+    {
+      "id": "signsRight",
+      "roi": [
+        330,
+        27,
+        54,
+        55
+      ],
+      "off": {
+        "mean": 0.3017568993670646,
+        "pixels": 2970,
+        "litOver02": 1525
+      },
+      "on": {
+        "mean": 0.2641707496200767,
+        "pixels": 2970,
+        "litOver02": 1204
+      },
+      "ratio": 0.8754422854097954,
+      "pass": true
+    }
+  ],
+  "pass": true
+}
