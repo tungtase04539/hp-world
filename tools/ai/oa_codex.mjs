@@ -3,37 +3,39 @@
 //   node tools/ai/oa_codex.mjs --cwd <worktree> --task-file <đề> [--model gpt-6-sol] [--tag tên] [--timeout-min 180] [--add-dir <dir>]
 // In MỘT dòng JSON {ok, ms, usage, last, out}. Câu trả lời cuối: <out>.last.md; sự kiện: <out>.jsonl.
 // Hàng rào:
-//  - Codex bản npm 0.162.1 gọi ĐÍCH DANH (máy có app Codex 0.135 riêng trên PATH); CODEX_HOME RIÊNG C:/Users/Admin/.codex-hp
-//    (config.toml: approval never, sandbox workspace-write, mạng bật, ghi được: hp-world-work, hp-world/.git, TEMP). Đăng nhập API key ở đó.
+//  - HPW_CODEX_BIN selects the installed CLI; phaseD/env.mjs selects its account
+//    and work roots. On this Mac the default account is ~/.codex-mac.
 //  - HPW_NO_PUSH=1 (git hook pre-push của repo chặn) + HPW_NO_DEPLOY=1 (tools/deploy_pages.mjs chặn). Không truyền key Claude/DeepSeek.
 //  - --cwd PHẢI là worktree dưới hp-world-work (không chạy trong checkout chính).
-//  - Đề qua stdin; lá chắn bí mật guardText; sổ C:/Users/Admin/hp-world-work/openai/codex_spend.jsonl (token theo sự kiện, để đối chiếu bill).
+//  - Đề qua stdin; lá chắn bí mật guardText; sổ HPW_WORK/openai/codex_spend.jsonl.
 import fs from 'fs';
 import path from 'path';
 import { spawn, spawnSync, execFileSync } from 'child_process';
 import { guardText } from './ds_min.mjs';
 import { StringDecoder } from 'node:string_decoder';
 import { createUsageJournal } from './codex_usage_journal.mjs';
+import { HPW_WORK, HPW_CODEX_BIN, resolveAccount, MAC_HOST_RULES } from '../../phaseD/env.mjs';
 
-const CODEX = 'C:/Users/Admin/AppData/Roaming/npm/node_modules/@openai/codex/node_modules/@openai/codex-win32-x64/vendor/x86_64-pc-windows-msvc/bin/codex.exe';
-const HOME = 'C:/Users/Admin/.codex-hp';
-const WORK = 'C:/Users/Admin/hp-world-work/openai';
+const CODEX = HPW_CODEX_BIN;
+const ACCOUNT_HOME = process.env.HP_CODEX_HOME || resolveAccount(process.env.HPW_CODEX_LANE || 'mac').home;
+const WORK = path.join(HPW_WORK, 'openai');
 function arg(n, d) { const i = process.argv.indexOf(`--${n}`); return i > 0 ? process.argv[i + 1] : d; }
 
 const cwd = path.resolve(arg('cwd', ''));
-const top = execFileSync('git', ['rev-parse', '--show-toplevel'], { cwd, encoding: 'utf8' }).trim().replace(/\\/g, '/');
-if (!/hp-world-work\//i.test(top)) { console.error(`oa_codex: --cwd phải là worktree dưới hp-world-work (đang: ${top})`); process.exit(2); }
+const top = execFileSync('git', ['rev-parse', '--show-toplevel'], { cwd, encoding: 'utf8', timeout: 15000 }).trim();
+const relative = path.relative(path.resolve(HPW_WORK), path.resolve(top));
+if (!relative || relative === '..' || relative.startsWith('..' + path.sep) || path.isAbsolute(relative)) { console.error('oa_codex: --cwd must be a worktree under HPW_WORK'); process.exit(2); }
 const task0 = arg('task-file') ? fs.readFileSync(arg('task-file'), 'utf8') : arg('task');
 if (!task0) { console.error('oa_codex: thiếu --task / --task-file'); process.exit(2); }
 let task;
-try { task = guardText(task0, 'oa_codex'); } catch (e) { console.error(`oa_codex: ${e.message}`); process.exit(3); }
+try { task = (process.platform === 'darwin' ? MAC_HOST_RULES : '') + guardText(task0, 'oa_codex'); } catch (e) { console.error(`oa_codex: ${e.message}`); process.exit(3); }
 const tag = arg('tag', 'codex').replace(/[^\w.-]/g, '_');
 const out = path.join(WORK, 'codex', `${new Date().toISOString().replace(/[:.]/g, '-')}-${tag}`);
 fs.mkdirSync(path.dirname(out), { recursive: true });
 
 const env = {};
 for (const [k, v] of Object.entries(process.env)) if (!/^(ANTHROPIC_|CLAUDE|DEEPSEEK|OPENAI_|CODEX_|HPWORLD_GPU_LOCK)/i.test(k)) env[k] = v;
-Object.assign(env, { CODEX_HOME: HOME, HPW_NO_PUSH: '1', HPW_NO_DEPLOY: '1' });
+Object.assign(env, { CODEX_HOME: ACCOUNT_HOME, HPW_NO_PUSH: '1', HPW_NO_DEPLOY: '1' });
 // Codex 0.162 KHÔNG có sandbox ghi trên Windows (tính năng windows sandbox: đã gỡ / đang phát triển) → workspace-write tụt về chỉ đọc.
 // Chủ dự án 24/10/2026 chọn "chạy thẳng trên Windows": bỏ sandbox; hàng rào còn lại = worktree-only + HPW_NO_PUSH (hook) + HPW_NO_DEPLOY + đề có luật.
 const SANDBOX = arg('sandbox', 'bypass');
@@ -89,7 +91,15 @@ function drainParser() {
   buf = '';
 }
 // Giết cả cây tiến trình (tác tử hay để lại http.server/Chrome con giữ ống stdout → 'close' không bao giờ tới; sự cố sóng B Đợt 3, 24/10).
-const killTree = () => { try { spawnSync('taskkill', ['/T', '/F', '/PID', String(child.pid)], { windowsHide: true }); } catch {} try { child.kill(); } catch {} };
+const killTree = () => {
+  if (!Number.isSafeInteger(child?.pid) || child.pid <= 1) return;
+  if (process.platform === 'win32') {
+    try { spawnSync('taskkill', ['/T', '/F', '/PID', String(child.pid)], { windowsHide: true, timeout: 10000 }); } catch {}
+  } else {
+    try { process.kill(-child.pid, 'SIGKILL'); } catch (e) { if (e.code !== 'ESRCH') throw e; }
+  }
+  try { child.kill(); } catch {}
+};
 try {
   // Exclusive durable start BEFORE spawn, stdin, or truncation of the raw log.
   journal = createUsageJournal({ path: out + '.usage.jsonl', io: fs, now: () => Date.now() });
@@ -97,7 +107,7 @@ try {
 if (journalFailed) finish(null);
 else {
   ev = fs.createWriteStream(out + '.jsonl');
-  child = spawn(CODEX, args, { cwd, env, windowsHide: true });
+  child = spawn(CODEX, args, { cwd, env, windowsHide: true, detached: process.platform !== 'win32' });
   child.stdin.on('error', () => {});
   child.stdout.on('data', (d) => { if (parserEnded) return; parseChunk(decoder.write(d)); ev.write(d); });
   child.stdout.on('end', drainParser);

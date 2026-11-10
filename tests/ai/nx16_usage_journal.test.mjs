@@ -72,7 +72,7 @@ class MemoryFS {
   }
 }
 
-function boot({ io = new MemoryFS(), source = fs.readFileSync(runnerPath, 'utf8'), now = 100000, argv = [], env = {}, guard = t => t, top = '/tmp/hp-world-work/nx16' } = {}) {
+function boot({ io = new MemoryFS(), source = fs.readFileSync(runnerPath, 'utf8'), now = 100000, argv = [], env = {}, guard = t => t, top = '/tmp/hp-world-work/nx16', platform = 'win32' } = {}) {
   const child = new EventEmitter(); child.pid = 10;
   for (const name of ['stdin', 'stdout', 'stderr']) {
     child[name] = new EventEmitter();
@@ -84,10 +84,12 @@ function boot({ io = new MemoryFS(), source = fs.readFileSync(runnerPath, 'utf8'
   class FakeDate extends Date { constructor(...a) { super(...(a.length ? a : [now])); } static now() { return now; } }
   const fakeProcess = {
     argv: ['node', 'oa_codex.mjs', '--cwd', '/tmp/hp-world-work/nx16', '--task', 'synthetic task', ...argv],
-    env, exitCode: undefined, exit: code => { throw Object.assign(new Error('fake exit'), { exitCode: code }); }
+    env, platform, kill: (...args) => treeKills.push(['posix', args]), exitCode: undefined, exit: code => { throw Object.assign(new Error('fake exit'), { exitCode: code }); }
   };
   const bindings = {
     fs: io, path, StringDecoder,
+    HPW_WORK: '/tmp/hp-world-work', HPW_CODEX_BIN: '/fixture/bin/codex',
+    resolveAccount: () => ({ home: '/fixture/.codex-mac' }), MAC_HOST_RULES: 'MAC FIXTURE RULES\n\n',
     spawn: (exe, args, options) => { spawns.push({ exe, args, options, durableAtSpawn: Buffer.from(io.prefix()) }); return child; },
     spawnSync: (...args) => { treeKills.push(args); return { status: 0 }; },
     execFileSync: () => top,
@@ -101,7 +103,8 @@ function boot({ io = new MemoryFS(), source = fs.readFileSync(runnerPath, 'utf8'
     "import { spawn, spawnSync, execFileSync } from 'child_process';": 'const { spawn, spawnSync, execFileSync } = __host;',
     "import { guardText } from './ds_min.mjs';": 'const { guardText } = __host;',
     "import { StringDecoder } from 'node:string_decoder';": 'const { StringDecoder } = __host;',
-    "import { createUsageJournal } from './codex_usage_journal.mjs';": 'const { createUsageJournal } = __host;'
+    "import { createUsageJournal } from './codex_usage_journal.mjs';": 'const { createUsageJournal } = __host;',
+    "import { HPW_WORK, HPW_CODEX_BIN, resolveAccount, MAC_HOST_RULES } from '../../phaseD/env.mjs';": 'const { HPW_WORK, HPW_CODEX_BIN, resolveAccount, MAC_HOST_RULES } = __host;'
   };
   for (const [a, b] of Object.entries(imports)) source = source.replace(a, b);
   assert.doesNotMatch(source, /^import /m, 'harness must bind every import explicitly');
@@ -583,16 +586,25 @@ test('NX16 recovery restores observed thread context and reports partial counter
   assert.deepEqual(j.snapshot().known, got.known, 'returned views cannot mutate accounting state');
 });
 
+test('Mac runner prepends host rules and stops only its owned POSIX group', () => {
+  const r = boot({ platform: 'darwin' });
+  assert.equal(r.child.input.task, 'MAC FIXTURE RULES\n\nsynthetic task');
+  assert.equal(r.spawns[0].options.detached, true);
+  r.emit(turn('mac-turn')); r.last(); r.tick(120000); r.child.emit('close', 1);
+  assert.deepEqual(json(r.treeKills), [['posix', [-10, 'SIGKILL']]]);
+  assert.equal(r.logs[0].ok, true);
+});
+
 test('NX16 existing guard, cwd, environment, flags and stuck-child cleanup stay intact', () => {
   assert.throws(() => boot({ top: '/tmp/unapproved' }), { exitCode: 2 });
   assert.throws(() => boot({ guard() { throw new Error('synthetic guard rejection'); } }), { exitCode: 3 });
   const r = boot({ guard: t => t + ' guarded', argv: ['--model', 'synthetic-model', '--sandbox', 'workspace-write', '--add-dir', '/tmp/extra'],
     env: { ANTHROPIC_SYNTHETIC: 'test', CLAUDE_SYNTHETIC: 'test', DEEPSEEK_SYNTHETIC: 'test', OPENAI_SYNTHETIC: 'test', CODEX_SYNTHETIC: 'test', HPWORLD_GPU_LOCK: 'test', KEEP_SYNTHETIC: 'test' } });
   const spawn = r.spawns[0];
-  assert.deepEqual(json(spawn.options.env), { KEEP_SYNTHETIC: 'test', CODEX_HOME: ['C:', 'Users', 'Admin', '.codex-hp'].join('/'), HPW_NO_PUSH: '1', HPW_NO_DEPLOY: '1' });
+  assert.deepEqual(json(spawn.options.env), { KEEP_SYNTHETIC: 'test', CODEX_HOME: '/fixture/.codex-mac', HPW_NO_PUSH: '1', HPW_NO_DEPLOY: '1' });
   assert.equal(spawn.options.windowsHide, true);
   assert.equal(spawn.options.cwd, '/tmp/hp-world-work/nx16');
-  assert.ok(spawn.exe.endsWith('/bin/codex.exe'));
+  assert.equal(spawn.exe, '/fixture/bin/codex');
   assert.equal(r.child.input.task, 'synthetic task guarded');
   assert.deepEqual(json(spawn.args.slice(0, 8)), ['exec', '--add-dir', '/tmp/extra', '-m', 'synthetic-model', '-s', 'workspace-write', '-C']);
   assert.ok(spawn.args.includes('--json')); assert.ok(spawn.args.includes('--skip-git-repo-check'));
