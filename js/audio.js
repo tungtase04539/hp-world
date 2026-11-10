@@ -1,5 +1,6 @@
 import { FileAudio, pilotEnabled, productionEnabled } from './audio_files.js';
 import { settingsFrom } from './audio_policy.js';
+let audioSeed=0x41554449;const Math=Object.create(globalThis.Math,{random:{value:()=>((audioSeed=(globalThis.Math.imul(audioSeed,1664525)+1013904223)>>>0)/4294967296)}});
 let fileAudio = null, fileTier = 1, effectBus = null, ambienceBus = null;
 let outdoorEffects = null, outdoorAmbience = null, lastEnvironment = {};
 let storedSettings;
@@ -115,7 +116,7 @@ export function initAudio() {
       master.disconnect(); master.connect(limiter); limiter.connect(ctx.destination);
     }
     captureOutput = limiter || master;
-    fileAudio = new FileAudio(ctx, master, fileTier);
+    fileAudio = new FileAudio(ctx, master, fileTier, {random:Math.random});
     fileAudio.unlock();
     fileAudio.setDucking(externalDucking);
     muted = fileAudio.settings.muted;

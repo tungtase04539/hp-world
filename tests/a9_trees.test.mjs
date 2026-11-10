@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import http from 'node:http';
 import { createHash } from 'node:crypto';
+import { assertTreeContract } from './helpers/nx36a_tree_contract.mjs';
 await import('./net/register.mjs');
 const THREE = await import('three');
 const { ROADS_DT } = await import('../js/mapdata.js');
@@ -26,6 +27,16 @@ const BASE_TRIS = [538,550,642,722,540,574,550,450,248,290,384,1642,264,140,136,
 const BASE_STREET_TOTAL = 3905718;
 const BASE_SITE_HASH = '7a61c3a638092e06bf8064c923a20585ab4d9847e9fd5682b0ae696c74a0dfc1';
 const BASE_RECORD_HASH = '5b4d3cab2ffcfcdf1de218a27b6f985321f77068f8bc0a5b1148ddfd55d26fc3';
+const historical = JSON.parse(fs.readFileSync(new URL('./fixtures/nx36a/history.json', import.meta.url), 'utf8'));
+const approvedChange = JSON.parse(fs.readFileSync(new URL('./fixtures/nx36a/approved-change.json', import.meta.url), 'utf8'));
+
+test('historical A9 proof keeps both original digests, counts and old-kit total', () => {
+  assert.equal(historical.sites.length,7474);
+  assert.equal(historical.records.length,7440);
+  assert.equal(hash(JSON.stringify(historical.sites)),BASE_SITE_HASH);
+  assert.equal(hash(JSON.stringify(historical.records.map(({x,z,sp,kit})=>[x,z,sp,kit]))),BASE_RECORD_HASH);
+  assert.equal(historical.records.reduce((n,r)=>n+BASE_TRIS[r.kit],0),BASE_STREET_TOTAL);
+});
 // Count connected leaf components, not vertices/4: a palm frond has several quads but is one cluster.
 function clusters(geo) {
   const kinds = geo.attributes.aKind.array, indices = geo.index.array;
@@ -85,27 +96,40 @@ test('leaf vertex tints do not amplify the atlas into yellow patches', () => {
   }
 });
 
-test('J5 corridor sites, all placement records and total TIER 1 triangles retain the base contract', async () => {
-  const m = await load(1,'street'), sites=[];
-  // Same fixture as tests/j5_fidelity.test.mjs, independent of its unavailable facade_fp.json.
-  m.plantStreetTrees({ROADS_DT,R:1600,landH:2,groundHeightNoDeck:()=>2,isWater:()=>false,
-    colliders:[],addCollider:(x,z,r)=>sites.push({x,z,r})});
-  assert.equal(sites.length,7474); assert.equal(hash(JSON.stringify(sites)),BASE_SITE_HASH);
-  for (const [pano,x,z,n] of [['320',-37.8,1064.8,2],['062',-265.5,-521,15],['183',-504.8,-463.4,6],
-    ['217',-61.9,-879.6,3],['218',-60.4,-809.1,13],['220',-57.8,-686.6,23],['322',-53.1,986.1,21],
-    ['547',-595.6,-216.2,15],['549',-594.5,-267,15]]) {
-    assert.equal(sites.filter(p=>Math.hypot(p.x-x,p.z-z)<40).length,n,`pano_${pano}`);
+test('J5 corridor sites, all placement records and total TIER 1 triangles retain the base contract', async t => {
+  const captures = [];
+  for (const tag of ['street','street-repeat']) {
+    const m = await load(1,tag), sites=[];
+    const approvedRoot = approvedChange.records.added[0];
+    assert.equal(m.trunkNear(approvedRoot.x,approvedRoot.z,.05),false,'fresh module has no inherited trunk grid');
+    // Same fixture as tests/j5_fidelity.test.mjs, independent of its unavailable facade_fp.json.
+    m.plantStreetTrees({ROADS_DT,R:1600,landH:2,groundHeightNoDeck:()=>2,isWater:()=>false,
+      colliders:[],addCollider:(x,z,r)=>sites.push({x,z,r})});
+    assert.equal(sites.length,7474);
+    for (const [pano,x,z,n] of [['320',-37.8,1064.8,2],['062',-265.5,-521,15],['183',-504.8,-463.4,6],
+      ['217',-61.9,-879.6,3],['218',-60.4,-809.1,13],['220',-57.8,-686.6,23],['322',-53.1,986.1,21],
+      ['547',-595.6,-216.2,15],['549',-594.5,-267,15]]) {
+      assert.equal(sites.filter(p=>Math.hypot(p.x-x,p.z-z)<40).length,n,`pano_${pano}`);
+    }
+    const scene = new THREE.Scene(), sys = m.buildTrees(scene,{ROADS_DT,R:1600,groundHeight:()=>2,facade:false});
+    assert.equal(sys.recs.length,7440);
+    const kitCosts = sys.kits.map((k,i) => {
+      if (!k) return null;
+      assert.equal(k.tris,k.geo.index.count/3,`kit ${i}: cost is measured from real indexed geometry`);
+      for (const attr of Object.values(k.geo.attributes)) assert.ok(attr.array.every(Number.isFinite));
+      return { sp:m.KIT_DEFS[i].sp, triangles:k.geo.index.count/3 };
+    });
+    const cost = assertTreeContract({ sites, records:sys.recs, kitCosts, baseKitCosts:BASE_TRIS, historical, approvedChange });
+    for (const r of sys.recs) {
+      assert.ok(r.full >= m.CROWN[r.sp][0]);
+      assert.equal(m.trunkNear(r.x,r.z,.05),true,'final trunk grid contains every retained root');
+    }
+    captures.push({ sites, records:sys.recs, kitCosts, baseKitCosts:BASE_TRIS, cost });
   }
-  const scene = new THREE.Scene(), sys = m.buildTrees(scene,{ROADS_DT,R:1600,groundHeight:()=>2,facade:false});
-  assert.equal(sys.recs.length,7440);
-  assert.equal(hash(JSON.stringify(sys.recs.map(({x,z,sp,kit})=>[x,z,sp,kit]))),BASE_RECORD_HASH);
-  const before=sys.recs.reduce((n,r)=>n+BASE_TRIS[r.kit],0), after=sys.recs.reduce((n,r)=>n+sys.kits[r.kit].tris,0);
-  assert.equal(before,BASE_STREET_TOTAL);
-  assert.ok(after <= before*1.05, `${before} -> ${after}`);
-  for (const r of sys.recs) {
-    assert.ok(r.full >= m.CROWN[r.sp][0]);
-    assert.equal(m.trunkNear(r.x,r.z,.05),true,'final trunk grid contains every retained root');
-  }
+  assert.deepEqual(captures[0],captures[1],'fresh modules reproduce sites, final attributes/identities and indexed costs');
+  t.diagnostic(`NX36a sites=${captures[0].cost.siteCount} records=${captures[0].cost.recordCount} old-kit=${captures[0].cost.counterfactual} indexed=${captures[0].cost.triangles} cap=${captures[0].cost.cap}`);
+  // The scope regression captures real A9 output for its checker mutations and fresh-process comparison.
+  if (process.env.NX36A_CAPTURE_FILE) fs.writeFileSync(process.env.NX36A_CAPTURE_FILE,JSON.stringify(captures[0]));
 });
 
 test('trunkNear keeps strict radius semantics, negative coordinates and grid boundaries', async () => {
