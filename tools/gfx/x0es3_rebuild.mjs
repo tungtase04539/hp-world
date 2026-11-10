@@ -9,7 +9,7 @@ import { execFileSync } from 'node:child_process';
 import { readImage, readRules, processPixels, resizeImage, sharp } from './texproc.mjs';
 import { appearanceMetrics, ghostingMetrics, drainStraightness, halfOffset,
   writeChecks, ingestRulesForSeamless, PUBLICATION_SEAM_MAX } from './make_seamless.mjs';
-import { repairStone, repairMarket } from './x0es3_repairs.mjs';
+import { repairStone, repairMarket, redetectDrainRails } from './x0es3_repairs.mjs';
 import { groutGridMetrics, groutGridSummary } from './grout_grid.mjs';
 import { encodeKtx2 } from './ktx2_pack.mjs';
 import { verifyKtx2, decodeKtx2 } from './ktx2_verify.mjs';
@@ -63,9 +63,12 @@ async function measure(image, stone, out, stem) {
   const result = { grout: groutGridSummary(grid), ghosting: ghostingMetrics(image, image.w / 8) };
   if (!stone) {
     const scale = image.w / 2048;
-    result.straightness = drainStraightness(image, { center: halfOffsetCoordinate(355.5 * scale, image.w), width: 76 * scale,
-      search: Math.max(3, Math.round(48 * scale)), radius: Math.round(32 * scale) });
+    const options = { center: halfOffsetCoordinate(355.5 * scale, image.w), width: 76 * scale,
+      search: Math.max(3, Math.round(48 * scale)), radius: Math.round(32 * scale) };
+    result.straightness = redetectDrainRails(image, options);
+    result.signedRailStraightness = drainStraightness(image, options);
     delete result.straightness.centers;
+    delete result.signedRailStraightness.centers;
   }
   return result;
 }
@@ -82,7 +85,7 @@ async function sources(input, out) {
     const repeat = stone ? repairStone(source) : repairMarket(source);
     assert.deepEqual(repeat.image.data, repair.image.data, 'Independent source regeneration');
     const measured = await measure(repair.image, stone, out, row.id + '-source');
-    row.provenance.seamlessRepair = { version: 4, tool: 'tools/gfx/x0es3_repairs.mjs', toolSha256: identity,
+    row.provenance.seamlessRepair = { version: 5, tool: 'tools/gfx/x0es3_repairs.mjs', toolSha256: identity,
       approvedSourceSha256: sha(bytes), sourceSha256: row.srcSha256, operations: repair.operations,
       appearance: appearanceMetrics(source, repair.image, 256), ...measured,
       effectiveRules: ingestRulesForSeamless(await readRules(), repair.operations), qualityGatesUnchanged: true,
@@ -148,7 +151,7 @@ async function sheet(input, out, dest, decisions) {
       <text x="10" y="18" font-size="14" fill="#ffbd99">${name}: ${d.status.toUpperCase()}</text>
       <text x="10" y="39" font-size="12" fill="white">dE ${fmt(d.appearance.mean)} / ${fmt(d.appearance.p95)} | Sobel ${fmt(d.ghosting.ratio)} | PSNR min ${fmt(d.albedoMinPsnr)} | RGBA ${fmt(d.rgbaMinPsnr)}</text>
       <text x="10" y="59" font-size="11" fill="white">${d.reasons.join(', ') || 'All measured gates pass; laptop storage/GPU pending'}</text>
-      <text x="10" y="76" font-size="11" fill="#cccccc">Owner-approved source</text><text x="515" y="76" font-size="11" fill="#cccccc">X0eS3 candidate, half-offset (NOT published if rejected)</text></svg>`);
+      <text x="10" y="76" font-size="11" fill="#cccccc">Owner-approved source</text><text x="515" y="76" font-size="11" fill="#cccccc">X0eS3F candidate, half-offset (NOT published if rejected)</text></svg>`);
     panels.push({ input: label, left: 0, top: y * rowHeight });
     for (let x = 0; x < 2; x++) {
       const a = await readImage(x ? path.join(out, 'sources/gfx_xd2_' + name + '.png') : sourcePath(input, name)), image = x ? halfOffset(a) : a;

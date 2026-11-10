@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { repairStone, repairMarket } from '../tools/gfx/x0es3_repairs.mjs';
+import { repairStone, repairMarket, redetectDrainRails } from '../tools/gfx/x0es3_repairs.mjs';
 import { strictDecision, differenceRegions } from '../tools/gfx/x0es3_rebuild.mjs';
 import { groutGridMetrics } from '../tools/gfx/grout_grid.mjs';
 import { readRules } from '../tools/gfx/texproc.mjs';
@@ -25,6 +25,11 @@ test('repointing fixes a wavy integer-pitch grout lattice and preserves slab int
   assert.deepEqual(source.data, before, 'Approved source is immutable');
   assert.equal(groutGridMetrics(fixed.image).pass, true);
   assert.equal(fixed.operations.wholeImageFilter, false);
+  // The approved mortar has a warm brown trough, not a neutral grey line.
+  const joint = fixed.joints.find(j => j.axis === 0 && j.center > 64 && j.center < 448);
+  const sample = (x, y) => fixed.image.data.subarray((y * w + x) * 4, (y * w + x) * 4 + 3);
+  const center = sample(joint.center, 120), shoulder = sample(joint.center + 2, 120);
+  assert.ok(center[0] - center[2] >= 18 && shoulder[0] - shoulder[2] >= 18, 'Mortar hue must remain warm across its width');
   assert.ok(fixed.periods.every(p => p.repeats === 3 && p.snapped * 3 === w));
   for (let y = 64; y < 448; y++) for (let x = 64; x < 448; x++) {
     if (fixed.joints.some(j => Math.abs((j.axis ? y : x) - j.center) <= 10)) continue;
@@ -38,6 +43,48 @@ test('market rejects unsafe donors and never accepts a differently sized source'
   assert.throws(() => repairMarket(rgba(64, 64, () => [100, 100, 100, 255])), /approved 2048px/);
   const image = { w: 2048, h: 2048, data: new Uint8Array(0) };
   for (const concreteOffset of [-1271, -160, 0, 200, 534, NaN]) assert.throws(() => repairMarket(image, { concreteOffset }), /donor/);
+  for (const feather of [0, -1, 33, NaN]) assert.throws(() => repairMarket(image, { feather }), /feather/);
+});
+
+test('market feathers the stain boundary while replacing every old slot with opaque donor pixels', () => {
+  const source = rgba(2048, 2048, (x, y) => {
+    const stain = Math.round(10 * Math.sin(y / 83) + 8 * Math.cos((x + y) / 47));
+    const value = x >= 1333 && x < 1453 ? 35 + y % 22 : (x < 800 ? 120 : 142) + stain;
+    return [value + 5, value, value - 8, 255];
+  }), before = source.data.slice(), fixed = repairMarket(source);
+  assert.deepEqual(source.data, before);
+  const cut = fixed.cuts.at(-1), dx = cut.donor.dx;
+  let blended = 0;
+  for (let y = 256; y < 1792; y += 17) {
+    for (let x = 1333; x < 1453; x++) {
+      const p = (y * 2048 + x) * 4, q = p + dx * 4;
+      assert.deepEqual(fixed.image.data.subarray(p, p + 4), before.subarray(q, q + 4), 'No old-drain ghosts');
+    }
+    for (let x = 1254; x < 1531; x++) {
+      const p = (y * 2048 + x) * 4, q = p + dx * 4, value = fixed.image.data[p];
+      if (value > Math.min(before[p], before[q]) && value < Math.max(before[p], before[q])) blended++;
+    }
+    for (const x of [500, 1200, 1600]) {
+      const p = (y * 2048 + x) * 4;
+      assert.deepEqual(fixed.image.data.subarray(p, p + 4), before.subarray(p, p + 4));
+    }
+  }
+  assert.ok(blended > 100, 'The donor boundary must contain real transitional pixels');
+});
+
+test('rail redetection measures processed pixels and rejects a bend, translation or erased drain', () => {
+  const make = (bend = 0, shift = 0, contrast = 100) => rgba(256, 256, (x, y) => {
+    const dx = shift + Math.round(bend * Math.sin(y * Math.PI / 64));
+    const value = x === 84 + dx || x === 116 + dx ? 170 - contrast : 170;
+    return [value, value, value, 255];
+  });
+  // Coordinates refer to the half-offset image, including its wrapped rows.
+  const measure = image => redetectDrainRails(image, { center: 228, width: 32, search: 6, radius: 2 });
+  assert.equal(measure(make()).pass, true);
+  for (const image of [make(4), make(0, 3), make(0, 0, 0)]) assert.equal(measure(image).pass, false);
+  const curved = measure(make(4));
+  assert.ok(curved.maxDeviation >= 4); assert.equal(curved.centers.length, 256);
+  assert.equal(curved.max, 2 * 256 / 2048, 'Physical straightness limit is unchanged');
 });
 
 test('colour diagnosis uses the original spatial pixels and accounts for both drain strips', () => {
