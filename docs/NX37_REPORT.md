@@ -169,4 +169,4 @@ không tuyên bố đã chạy lại nguồn lịch sử r160 từ attachment ho
 - Regression hành vi replay trong closure BASE riêng phải đỏ ở gate buildings thật; runner con bỏ NODE_TEST_* kế thừa và chứng minh ba test E3 đã thực thi. Controls sửa bản sao mesh capture thật, không chạy generator hoặc cập nhật golden HEAD.
 ```
 
-STATUS: PARTIAL: đang hoàn tất selector và tự kiểm cuối
+STATUS: GO
