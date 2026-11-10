@@ -1,0 +1,29 @@
+{
+  "schema": "npc5-pilot/1",
+  "status": "blocked",
+  "ownerLook": "pending",
+  "automatedAssets": "not-built",
+  "agentLook": "not-reviewed",
+  "scope": "Six-look source plan and upstream input gate only. This receipt does not attest complete pilot assets.",
+  "rows": [5, 8, 14, 37, 46, 51],
+  "upstreamManifestSha256": "8e1419b8791477947122925499adc68723266b9bfd02b077e6d9534191f3f8e8",
+  "blockers": [
+    {
+      "contract": "NK1b verified v2 body outputs",
+      "code": "NK1B_VISIBLE_HAIR",
+      "sourceTriangle": 19733,
+      "vertices": [3111, 2533, 2537],
+      "affected": ["body_female_hero_full", "body_female_hero_lite"],
+      "detail": "Both supplied female bodies still render the known visible hair card. NK1b documents these outputs as unaccepted for ingestion."
+    }
+  ],
+  "missingDeliverables": [
+    "Actual six-look skinned geometry and NK1c masks on verified NK1b bodies",
+    "tools/npc5/blender/pilot.py build_family",
+    "Two clean pilot builds and emitted asset hash comparison",
+    "Real GPU studio frames, source comparisons, contact sheet and index",
+    "Pose, build, face, penetration and attachment integration review"
+  ],
+  "downstreamGate": "NK1e-NK1j remain held until the orchestrator logs OWNER_APPROVED NK1-pilot in final_gate.log",
+  "rejectedLookRoute": "D4 design, owner #28; builders do not invent replacement looks"
+}

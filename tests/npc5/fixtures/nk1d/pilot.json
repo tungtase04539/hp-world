@@ -1,0 +1,1872 @@
+{
+  "schema": "npc5-pilot-fixture/1",
+  "purpose": "Frozen D4 six-row planner fixture; contains no asset or visual acceptance evidence.",
+  "looks": {
+    "version": 1,
+    "design": "D4",
+    "provenance": "self-made (Claude Design, owner #28)",
+    "heightUnit": "m",
+    "slots": [
+      "top",
+      "bottom",
+      "trim",
+      "skin",
+      "hair",
+      "overlayA",
+      "overlayB",
+      "headwear",
+      "footwear",
+      "prop",
+      "lip",
+      "iris",
+      "patternInk"
+    ],
+    "npcs": [
+      {
+        "n": 5,
+        "id": "coba",
+        "name": "Cô Ba",
+        "zone": "K1",
+        "sex": "F",
+        "age": 52,
+        "band": "M",
+        "build": "H",
+        "heightM": 1.55,
+        "face": "FF09",
+        "skin": "SK4",
+        "hair": "HF03",
+        "hairColour": "HC5",
+        "garment": "G06",
+        "variant": null,
+        "palette": {
+          "top": "c-skyblue",
+          "bottom": "c-black-soft",
+          "trim": "c-ivory"
+        },
+        "pattern": "PT0",
+        "overlays": [
+          {
+            "id": "O01",
+            "colour": "c-phuong"
+          }
+        ],
+        "foot": {
+          "id": "F01",
+          "colour": "c-ivory"
+        },
+        "head": {
+          "id": "W01",
+          "colour": "c-sand",
+          "flag": null
+        },
+        "faceAcc": null,
+        "facialHair": "FH0",
+        "prop": "ladle",
+        "prop2": null,
+        "signature": "sky bà ba + red bib apron + nón lá",
+        "rain": "R",
+        "cold": {
+          "id": "O14",
+          "colour": "c-grey-slate"
+        },
+        "extra": {},
+        "nightL": 0.493,
+        "contrastTB": 0.446,
+        "slotHex": {
+          "0": "#9DB8CF",
+          "1": "#1F1E20",
+          "2": "#EDE7DA",
+          "3": "#BF8B66",
+          "4": "#55504C",
+          "5": "#B8261A",
+          "6": null,
+          "7": "#CDB892",
+          "8": "#EDE7DA",
+          "9": null,
+          "10": "#8E5450",
+          "11": "#3D2A1C"
+        }
+      },
+      {
+        "n": 8,
+        "id": "tour_minh",
+        "name": "Minh",
+        "zone": "K1",
+        "sex": "M",
+        "age": 22,
+        "band": "Y",
+        "build": "S",
+        "heightM": 1.72,
+        "face": "FM01",
+        "skin": "SK2",
+        "hair": "HM10",
+        "hairColour": "HC2",
+        "garment": "G01",
+        "variant": null,
+        "palette": {
+          "top": "c-mustard",
+          "bottom": "c-denim",
+          "trim": "c-ivory"
+        },
+        "pattern": "PT0",
+        "overlays": [
+          {
+            "id": "O18",
+            "colour": "c-moss"
+          }
+        ],
+        "foot": {
+          "id": "F07",
+          "colour": "c-ivory"
+        },
+        "head": null,
+        "faceAcc": null,
+        "facialHair": "FH0",
+        "prop": "folded_map",
+        "prop2": null,
+        "signature": "mustard tee + moss backpack + paper map",
+        "rain": "U:c-teal",
+        "cold": {
+          "id": "O14",
+          "colour": "c-moss"
+        },
+        "extra": {},
+        "nightL": 0.401,
+        "contrastTB": 0.224,
+        "slotHex": {
+          "0": "#C9962B",
+          "1": "#4A6382",
+          "2": "#EDE7DA",
+          "3": "#DDB08F",
+          "4": "#2B211C",
+          "5": "#59633F",
+          "6": null,
+          "7": null,
+          "8": "#EDE7DA",
+          "9": null,
+          "10": "#8E5450",
+          "11": "#2B1D15"
+        }
+      },
+      {
+        "n": 14,
+        "id": "dieu_bt",
+        "name": "Cô Diệu",
+        "zone": "K2",
+        "sex": "F",
+        "age": 44,
+        "band": "A",
+        "build": "M",
+        "heightM": 1.6,
+        "face": "FF08",
+        "skin": "SK3",
+        "hair": "HF03",
+        "hairColour": "HC2",
+        "garment": "G13",
+        "variant": null,
+        "palette": {
+          "top": "c-indigo",
+          "bottom": "c-ivory",
+          "trim": "c-sun"
+        },
+        "pattern": "PT0",
+        "overlays": [],
+        "foot": {
+          "id": "F09",
+          "colour": "c-ivory"
+        },
+        "head": null,
+        "faceAcc": null,
+        "facialHair": "FH0",
+        "prop": "folder",
+        "prop2": null,
+        "signature": "indigo áo dài with gold collar trim + low bun",
+        "rain": "U:c-indigo",
+        "cold": {
+          "id": "O09",
+          "colour": "c-ivory"
+        },
+        "extra": {},
+        "nightL": 0.263,
+        "contrastTB": 0.759,
+        "slotHex": {
+          "0": "#2B3A5C",
+          "1": "#EDE7DA",
+          "2": "#E9B949",
+          "3": "#CFA07C",
+          "4": "#2B211C",
+          "5": null,
+          "6": null,
+          "7": null,
+          "8": "#EDE7DA",
+          "9": null,
+          "10": "#8E5450",
+          "11": "#2B1D15"
+        }
+      },
+      {
+        "n": 37,
+        "id": "captain",
+        "name": "Ông Khải",
+        "zone": "K4",
+        "sex": "M",
+        "age": 70,
+        "band": "E",
+        "build": "H",
+        "heightM": 1.7,
+        "face": "FM13",
+        "skin": "SK3",
+        "hair": "HM01",
+        "hairColour": "HC6",
+        "garment": "G03",
+        "variant": null,
+        "palette": {
+          "top": "c-ivory",
+          "bottom": "c-navy",
+          "trim": "c-navy"
+        },
+        "pattern": "PT0",
+        "overlays": [],
+        "foot": {
+          "id": "F04",
+          "colour": "c-black-soft"
+        },
+        "head": {
+          "id": "W05",
+          "colour": "c-ivory",
+          "flag": null
+        },
+        "faceAcc": null,
+        "facialHair": "FH4",
+        "prop": "chart_roll",
+        "prop2": null,
+        "signature": "white peaked cap (no badge) + full grey beard + chart roll",
+        "rain": "U:c-navy",
+        "cold": {
+          "id": "O14",
+          "colour": "c-navy"
+        },
+        "extra": {
+          "fh": "FH4"
+        },
+        "nightL": 0.802,
+        "contrastTB": 0.779,
+        "slotHex": {
+          "0": "#EDE7DA",
+          "1": "#1E2A40",
+          "2": "#1E2A40",
+          "3": "#CFA07C",
+          "4": "#C9C5BE",
+          "5": null,
+          "6": null,
+          "7": "#EDE7DA",
+          "8": "#1F1E20",
+          "9": null,
+          "10": "#A35E58",
+          "11": "#3D2A1C"
+        }
+      },
+      {
+        "n": 46,
+        "id": "hue_nhanghi",
+        "name": "Chị Huệ",
+        "zone": "K5",
+        "sex": "F",
+        "age": 42,
+        "band": "A",
+        "build": "H",
+        "heightM": 1.59,
+        "face": "FF06",
+        "skin": "SK3",
+        "hair": "HF12",
+        "hairColour": "HC2",
+        "garment": "G15",
+        "variant": null,
+        "palette": {
+          "top": "c-jade",
+          "bottom": "c-jade",
+          "trim": "c-ivory"
+        },
+        "pattern": "PT3",
+        "overlays": [],
+        "foot": {
+          "id": "F02",
+          "colour": "c-brown-earth"
+        },
+        "head": null,
+        "faceAcc": null,
+        "facialHair": "FH0",
+        "prop": "room_keys",
+        "prop2": null,
+        "signature": "jade floral dress + half-up hair + room keys",
+        "rain": "R",
+        "cold": {
+          "id": "O14",
+          "colour": "c-ivory"
+        },
+        "extra": {},
+        "nightL": 0.401,
+        "contrastTB": 0,
+        "slotHex": {
+          "0": "#5E9C8C",
+          "1": "#5E9C8C",
+          "2": "#EDE7DA",
+          "3": "#CFA07C",
+          "4": "#2B211C",
+          "5": null,
+          "6": null,
+          "7": null,
+          "8": "#6E4E36",
+          "9": null,
+          "10": "#A35E58",
+          "11": "#2B1D15"
+        }
+      },
+      {
+        "n": 51,
+        "id": "sau_bien3",
+        "name": "Chú Thắng",
+        "zone": "K6",
+        "sex": "M",
+        "age": 54,
+        "band": "M",
+        "build": "H",
+        "heightM": 1.72,
+        "face": "FM10",
+        "skin": "SK5",
+        "hair": "HM04",
+        "hairColour": "HC5",
+        "garment": "G08",
+        "variant": null,
+        "palette": {
+          "top": "c-navy",
+          "bottom": "c-navy",
+          "trim": "c-hivis-lime"
+        },
+        "pattern": "PT0",
+        "overlays": [
+          {
+            "id": "O04",
+            "colour": "c-hivis-orange"
+          },
+          {
+            "id": "O12",
+            "colour": "c-cream"
+          }
+        ],
+        "foot": {
+          "id": "F06",
+          "colour": "c-brown-dark"
+        },
+        "head": {
+          "id": "W04",
+          "colour": "c-ivory",
+          "flag": null
+        },
+        "faceAcc": null,
+        "facialHair": "FH2",
+        "prop": "clipboard",
+        "prop2": null,
+        "signature": "white hard hat + orange hi-vis vest + moustache + clipboard",
+        "rain": "P:c-oilskin",
+        "cold": {
+          "id": "O15",
+          "colour": "c-navy"
+        },
+        "extra": {
+          "fh": "FH2"
+        },
+        "nightL": 0.802,
+        "contrastTB": 0,
+        "slotHex": {
+          "0": "#1E2A40",
+          "1": "#1E2A40",
+          "2": "#D4E81E",
+          "3": "#A8754F",
+          "4": "#55504C",
+          "5": "#FF7A00",
+          "6": "#E3D3B4",
+          "7": "#EDE7DA",
+          "8": "#43302A",
+          "9": null,
+          "10": "#B9726A",
+          "11": "#3D2A1C"
+        }
+      }
+    ]
+  },
+  "kit": {
+    "version": 1,
+    "cloth": {
+      "c-ivory": [
+        "#EDE7DA",
+        "Ngà",
+        "cotton/linen off-white"
+      ],
+      "c-white-pure": [
+        "#F2F1EC",
+        "Trắng bếp",
+        "cook jacket only"
+      ],
+      "c-cream": [
+        "#E3D3B4",
+        "Kem",
+        ""
+      ],
+      "c-sand": [
+        "#CDB892",
+        "Cát",
+        ""
+      ],
+      "c-khaki": [
+        "#B59F7A",
+        "Kaki",
+        ""
+      ],
+      "c-brown-earth": [
+        "#6E4E36",
+        "Nâu đất",
+        ""
+      ],
+      "c-brown-dark": [
+        "#43302A",
+        "Nâu sẫm",
+        ""
+      ],
+      "c-leather": [
+        "#5A3B26",
+        "Da bò",
+        "leather parts only"
+      ],
+      "c-grey-ash": [
+        "#A3A29E",
+        "Xám tro",
+        ""
+      ],
+      "c-grey-slate": [
+        "#5E6366",
+        "Xám chì",
+        ""
+      ],
+      "c-steel": [
+        "#7C8790",
+        "Thép",
+        "metal hardware"
+      ],
+      "c-charcoal": [
+        "#2E3033",
+        "Than",
+        ""
+      ],
+      "c-black-soft": [
+        "#1F1E20",
+        "Đen mềm",
+        "darkest allowed cloth"
+      ],
+      "c-navy": [
+        "#1E2A40",
+        "Xanh than",
+        ""
+      ],
+      "c-indigo": [
+        "#2B3A5C",
+        "Chàm",
+        ""
+      ],
+      "c-workblue": [
+        "#34507A",
+        "Xanh công nhân",
+        ""
+      ],
+      "c-denim": [
+        "#4A6382",
+        "Bò",
+        ""
+      ],
+      "c-denim-light": [
+        "#7891AD",
+        "Bò bạc",
+        ""
+      ],
+      "c-skyblue": [
+        "#9DB8CF",
+        "Xanh trời nhạt",
+        ""
+      ],
+      "c-teal": [
+        "#1B7A80",
+        "Ngọc cảng",
+        "= UI token teal (day)"
+      ],
+      "c-jade": [
+        "#5E9C8C",
+        "Ngọc bích",
+        ""
+      ],
+      "c-moss": [
+        "#59633F",
+        "Rêu",
+        ""
+      ],
+      "c-olive": [
+        "#6F6B3E",
+        "Ô liu",
+        ""
+      ],
+      "c-leaf": [
+        "#7FA05A",
+        "Lá non",
+        ""
+      ],
+      "c-phuong": [
+        "#B8261A",
+        "Đỏ phượng vải",
+        "cloth version of UI accent #CF2B1B (kept >48 from brand list)"
+      ],
+      "c-brick": [
+        "#8E3B2B",
+        "Đỏ gạch",
+        ""
+      ],
+      "c-wine": [
+        "#6A2635",
+        "Đỏ rượu",
+        ""
+      ],
+      "c-rose": [
+        "#C77A86",
+        "Hồng sen",
+        ""
+      ],
+      "c-blush": [
+        "#E7B7B0",
+        "Hồng phấn",
+        ""
+      ],
+      "c-lilac": [
+        "#9C86B0",
+        "Tím hoa cà",
+        ""
+      ],
+      "c-purple-deep": [
+        "#4B3A6B",
+        "Tím than",
+        ""
+      ],
+      "c-mustard": [
+        "#C9962B",
+        "Vàng mù tạt",
+        ""
+      ],
+      "c-sun": [
+        "#E9B949",
+        "Vàng nắng",
+        "cloth version of UI sun"
+      ],
+      "c-ochre": [
+        "#A8743A",
+        "Vàng đất",
+        ""
+      ],
+      "c-oilskin": [
+        "#C9A03C",
+        "Vàng áo mưa",
+        "rubber/PVC only"
+      ],
+      "c-hivis-lime": [
+        "#D4E81E",
+        "Phản quang chanh",
+        "hi-vis fabric + reflective strips only"
+      ],
+      "c-hivis-orange": [
+        "#FF7A00",
+        "Phản quang cam",
+        "hi-vis fabric, life jacket, hard hat only"
+      ]
+    },
+    "skin": {
+      "SK1": [
+        "#E9C3A6",
+        "sáng ấm"
+      ],
+      "SK2": [
+        "#DDB08F",
+        "sáng trung tính"
+      ],
+      "SK3": [
+        "#CFA07C",
+        "trung tính"
+      ],
+      "SK4": [
+        "#BF8B66",
+        "ngăm nhẹ"
+      ],
+      "SK5": [
+        "#A8754F",
+        "ngăm"
+      ],
+      "SK6": [
+        "#8C5C3C",
+        "ngăm đậm"
+      ]
+    },
+    "hairColour": {
+      "HC1": [
+        "#1B1716",
+        "đen tuyền"
+      ],
+      "HC2": [
+        "#2B211C",
+        "đen nâu"
+      ],
+      "HC3": [
+        "#4A3226",
+        "nâu hạt dẻ"
+      ],
+      "HC4": [
+        "#5E2E22",
+        "nâu đỏ nhuộm"
+      ],
+      "HC5": [
+        "#55504C",
+        "muối tiêu (base; grey strands #9A9590 at 45 % coverage in hair luma)"
+      ],
+      "HC6": [
+        "#C9C5BE",
+        "bạc"
+      ],
+      "HC7": [
+        "#7A5636",
+        "nâu vàng nhuộm"
+      ]
+    },
+    "iris": {
+      "EY1": "#2B1D15",
+      "EY2": "#3D2A1C"
+    },
+    "lip": {
+      "LP1": "#B9726A",
+      "LP2": "#A35E58",
+      "LP3": "#8E5450"
+    },
+    "bands": {
+      "Y": {
+        "label": "18–29",
+        "faces": "01–04",
+        "spineDeg": 0,
+        "neckDeg": 0,
+        "kneeDeg": 0,
+        "gait": 1,
+        "ageLayer": "AG0"
+      },
+      "A": {
+        "label": "30–49",
+        "faces": "05–08",
+        "spineDeg": 0,
+        "neckDeg": 0,
+        "kneeDeg": 0,
+        "gait": 1,
+        "ageLayer": "AG1"
+      },
+      "M": {
+        "label": "50–64",
+        "faces": "09–12",
+        "spineDeg": 2,
+        "neckDeg": -2,
+        "kneeDeg": 0,
+        "gait": 0.95,
+        "ageLayer": "AG2"
+      },
+      "E": {
+        "label": "65+",
+        "faces": "13–16",
+        "spineDeg": 7,
+        "neckDeg": -6,
+        "kneeDeg": 4,
+        "gait": 0.85,
+        "ageLayer": "AG3 (80+: AG4)"
+      }
+    },
+    "builds": {
+      "S": {
+        "vi": "gầy",
+        "morph": {
+          "build_slim": 0.7
+        },
+        "girth": 0.94,
+        "shoulder": 0.97
+      },
+      "M": {
+        "vi": "vừa",
+        "morph": {},
+        "girth": 1,
+        "shoulder": 1
+      },
+      "H": {
+        "vi": "đầy đặn",
+        "morph": {
+          "build_heavy": 0.7
+        },
+        "girth": 1.1,
+        "shoulder": 1.03
+      },
+      "A": {
+        "vi": "rắn chắc",
+        "morph": {
+          "build_athletic": 0.7
+        },
+        "girth": 1.02,
+        "shoulder": 1.05
+      }
+    },
+    "faces": [
+      {
+        "id": "FM01",
+        "band": "Y",
+        "desc": "oval, soft jaw, big eyes",
+        "morphs": {
+          "jawW": -0.2,
+          "faceL": 0.1,
+          "cheek": -0.1,
+          "noseW": -0.1,
+          "noseB": 0.1,
+          "eyeS": 0.3,
+          "chin": 0.1
+        },
+        "brow": "BR2",
+        "age": "AG0",
+        "facialHair": "FH0",
+        "mark": "MK0"
+      },
+      {
+        "id": "FM10",
+        "band": "M",
+        "desc": "long, deep-set eyes, weathered",
+        "morphs": {
+          "faceL": 0.4,
+          "browR": 0.5,
+          "eyeS": -0.2,
+          "cheek": -0.3,
+          "sag": 0.3
+        },
+        "brow": "BR3",
+        "age": "AG2",
+        "facialHair": "FH2",
+        "mark": "MK4"
+      },
+      {
+        "id": "FM13",
+        "band": "E",
+        "desc": "broad, heavy brows, deep lines",
+        "morphs": {
+          "jawW": 0.3,
+          "browR": 0.5,
+          "sag": 0.7,
+          "eyeH": 0.6
+        },
+        "brow": "BR4",
+        "age": "AG3",
+        "facialHair": "FH0",
+        "mark": "MK0"
+      },
+      {
+        "id": "FF06",
+        "band": "A",
+        "desc": "round, wide nose, strong brows",
+        "morphs": {
+          "cheek": 0.4,
+          "noseW": 0.4,
+          "browR": 0.3
+        },
+        "brow": "BR3",
+        "age": "AG1",
+        "facialHair": "FH0",
+        "mark": "MK2"
+      },
+      {
+        "id": "FF08",
+        "band": "A",
+        "desc": "soft square, small eyes",
+        "morphs": {
+          "jawW": 0.3,
+          "eyeS": -0.2,
+          "cheek": 0.2
+        },
+        "brow": "BR2",
+        "age": "AG1",
+        "facialHair": "FH0",
+        "mark": "MK3"
+      },
+      {
+        "id": "FF09",
+        "band": "M",
+        "desc": "round, laugh lines",
+        "morphs": {
+          "cheek": 0.5,
+          "sag": 0.3,
+          "eyeH": 0.4
+        },
+        "brow": "BR2",
+        "age": "AG2",
+        "facialHair": "FH0",
+        "mark": "MK4"
+      }
+    ],
+    "hair": [
+      {
+        "id": "HM01",
+        "sex": "M",
+        "vi": "Húi cua",
+        "desc": "buzz 6 mm, scalp shell only",
+        "helmet": "compress",
+        "hats": true,
+        "tris": {
+          "hero": 600,
+          "l0": 300,
+          "l1": 60
+        }
+      },
+      {
+        "id": "HM04",
+        "sex": "M",
+        "vi": "Mái bằng ngắn",
+        "desc": "crop with straight fringe 3 cm above brow",
+        "helmet": "compress",
+        "hats": true,
+        "tris": {
+          "hero": 2400,
+          "l0": 850,
+          "l1": 160
+        }
+      },
+      {
+        "id": "HM10",
+        "sex": "M",
+        "vi": "Mái dài",
+        "desc": "student mop, fringe to brow",
+        "helmet": "compress",
+        "hats": true,
+        "tris": {
+          "hero": 3200,
+          "l0": 1000,
+          "l1": 180
+        }
+      },
+      {
+        "id": "HF03",
+        "sex": "F",
+        "vi": "Búi thấp",
+        "desc": "low bun at nape Ø 9 cm",
+        "helmet": "compress",
+        "hats": true,
+        "tris": {
+          "hero": 2600,
+          "l0": 900,
+          "l1": 160
+        }
+      },
+      {
+        "id": "HF12",
+        "sex": "F",
+        "vi": "Nửa buộc",
+        "desc": "half-up, rest loose to shoulders",
+        "helmet": "compress",
+        "hats": true,
+        "tris": {
+          "hero": 3600,
+          "l0": 1100,
+          "l1": 200
+        }
+      }
+    ],
+    "garments": [
+      {
+        "id": "G01",
+        "sexes": "MF",
+        "vi": "Áo phông + quần dài",
+        "top": "crew-neck tee",
+        "bottom": "straight trousers",
+        "sleeve": "short (elbow −8 cm)",
+        "hemTopH": 0.52,
+        "hemBottomH": 0.03,
+        "notes": "tee + plain trousers, the everyday base"
+      },
+      {
+        "id": "G03",
+        "sexes": "MF",
+        "vi": "Sơ mi cộc tay + quần âu",
+        "top": "short-sleeve shirt, 6 buttons, collar",
+        "bottom": "slacks with belt",
+        "sleeve": "short",
+        "hemTopH": 0.5,
+        "hemBottomH": 0.03,
+        "notes": "tucked (M,F) — belt = trim"
+      },
+      {
+        "id": "G06",
+        "sexes": "MF",
+        "vi": "Áo cánh / bà ba + quần lụa",
+        "top": "F: bà ba blouse, side slits, 5 buttons · M: áo cánh collarless",
+        "bottom": "wide straight trousers",
+        "sleeve": "F long · M short",
+        "hemTopH": 0.47,
+        "hemBottomH": 0.02,
+        "notes": "traditional daily wear; F hem to upper thigh"
+      },
+      {
+        "id": "G08",
+        "sexes": "MF",
+        "vi": "Bộ bảo hộ hai mảnh",
+        "top": "work jacket, 4 box pockets",
+        "bottom": "cargo trousers, knee pads",
+        "sleeve": "long",
+        "hemTopH": 0.5,
+        "hemBottomH": 0.03,
+        "notes": "reflective bands = trim (c-hivis-lime only)"
+      },
+      {
+        "id": "G13",
+        "sexes": "F",
+        "vi": "Áo dài",
+        "top": "áo dài, mandarin collar, side slits from waist, panels to mid-calf",
+        "bottom": "silk trousers to floor",
+        "sleeve": "long",
+        "hemTopH": 0.15,
+        "hemBottomH": 0.01,
+        "notes": "cloth physics NOT used; panels skinned to UpLeg with 40 % blend to Hips"
+      },
+      {
+        "id": "G15",
+        "sexes": "F",
+        "vi": "Váy liền suông",
+        "top": "shift dress, below knee, short sleeve",
+        "bottom": "(same piece)",
+        "sleeve": "short",
+        "hemTopH": 0.25,
+        "hemBottomH": 0.25,
+        "notes": "belt optional (trim)"
+      }
+    ],
+    "overlays": [
+      {
+        "id": "O01",
+        "vi": "Tạp dề yếm dài",
+        "desc": "bib apron, neck strap, waist ties; hem at 0.30H",
+        "bones": "Spine02,Spine,Hips,UpLeg 30 %",
+        "dims": "w 0.56 m, l 0.86 m (H 1.70)",
+        "work": true,
+        "tris": {
+          "hero": 900,
+          "l0": 350,
+          "l1": 80
+        },
+        "channels": "R body, G straps, B pocket"
+      },
+      {
+        "id": "O04",
+        "vi": "Áo gile phản quang",
+        "desc": "hi-vis vest, 2 horizontal 50 mm reflective bands, NO text/logo",
+        "bones": "Spine02,Spine",
+        "dims": "torso +12 mm shell",
+        "work": true,
+        "tris": {
+          "hero": 800,
+          "l0": 300,
+          "l1": 70
+        },
+        "channels": "R vest, B bands (reflective)"
+      },
+      {
+        "id": "O07",
+        "vi": "Áo mưa cánh dơi",
+        "desc": "bat-wing rain poncho, hood, hem 0.40H, translucent look faked (opaque, high spec)",
+        "bones": "Spine02,Arm,ForeArm 50 %,Head 20 % (hood)",
+        "dims": "span 1.30 m",
+        "work": false,
+        "tris": {
+          "hero": 1400,
+          "l0": 500,
+          "l1": 100
+        },
+        "channels": "R shell, B hood edge"
+      },
+      {
+        "id": "O09",
+        "vi": "Khăn quàng mỏng",
+        "desc": "light scarf, one loop, ends to chest",
+        "bones": "neck,Spine02",
+        "dims": "l 1.40 m",
+        "work": false,
+        "tris": {
+          "hero": 600,
+          "l0": 220,
+          "l1": 50
+        },
+        "channels": "R scarf, pattern optional"
+      },
+      {
+        "id": "O12",
+        "vi": "Găng tay vải/da",
+        "desc": "work gloves; replaces hand surface (identity hand hidden under glove)",
+        "bones": "Hand",
+        "dims": "+3 mm",
+        "work": true,
+        "tris": {
+          "hero": 600,
+          "l0": 240,
+          "l1": 0
+        },
+        "channels": "R glove, B cuff"
+      },
+      {
+        "id": "O14",
+        "vi": "Áo khoác mỏng (lạnh)",
+        "desc": "light zip jacket for cold days, hem 0.50H",
+        "bones": "Spine02..Hips,Arm,ForeArm",
+        "dims": "+12 mm",
+        "work": false,
+        "tris": {
+          "hero": 1200,
+          "l0": 450,
+          "l1": 90
+        },
+        "channels": "R shell, B zip"
+      },
+      {
+        "id": "O15",
+        "vi": "Áo phao ngắn (rét/đêm)",
+        "desc": "short puffer, 5 baffles, hem 0.50H",
+        "bones": "Spine02..Hips,Arm,ForeArm",
+        "dims": "+40 mm",
+        "work": false,
+        "tris": {
+          "hero": 1400,
+          "l0": 500,
+          "l1": 100
+        },
+        "channels": "R shell, G baffle seams"
+      },
+      {
+        "id": "O18",
+        "vi": "Ba lô",
+        "desc": "backpack 0.30×0.42×0.14 m",
+        "bones": "Spine02 back",
+        "dims": "—",
+        "work": false,
+        "tris": {
+          "hero": 700,
+          "l0": 260,
+          "l1": 60
+        },
+        "channels": "R bag, G straps"
+      }
+    ],
+    "foot": [
+      {
+        "id": "F01",
+        "vi": "Dép nhựa đúc",
+        "desc": "moulded foam sandals with perforated upper (generic shape, no marks), skin toes painted",
+        "tris": {
+          "hero": 700,
+          "l0": 240
+        }
+      },
+      {
+        "id": "F02",
+        "vi": "Dép quai hậu",
+        "desc": "strap sandals with heel strap",
+        "tris": {
+          "hero": 800,
+          "l0": 260
+        }
+      },
+      {
+        "id": "F04",
+        "vi": "Giày da",
+        "desc": "plain leather shoe (M derby, F low block heel 30 mm)",
+        "tris": {
+          "hero": 1000,
+          "l0": 320
+        }
+      },
+      {
+        "id": "F06",
+        "vi": "Giày bảo hộ",
+        "desc": "safety boot, ankle height, toe cap",
+        "tris": {
+          "hero": 1100,
+          "l0": 340
+        }
+      },
+      {
+        "id": "F07",
+        "vi": "Giày thể thao trơn",
+        "desc": "plain trainer, single-colour upper, white sole, NO stripes/swoosh/logo shapes",
+        "tris": {
+          "hero": 1100,
+          "l0": 340
+        }
+      },
+      {
+        "id": "F09",
+        "vi": "Giày búp bê",
+        "desc": "flat ballet shoe (F) / slip-on loafer (M)",
+        "tris": {
+          "hero": 800,
+          "l0": 260
+        }
+      }
+    ],
+    "head": [
+      {
+        "id": "W01",
+        "vi": "Nón lá",
+        "desc": "conical leaf hat, 16 rings, chin ribbon (slot 6)",
+        "dims": "Ø 0.44 m, h 0.20 m",
+        "helmet": "swap→helmet; hang on back (Spine02) when riding",
+        "tris": {
+          "hero": 900,
+          "l0": 300,
+          "l1": 40
+        }
+      },
+      {
+        "id": "W04",
+        "vi": "Mũ bảo hộ",
+        "desc": "hard hat, front brim, 4 ribs, NO sticker/text",
+        "dims": "Ø 0.27×0.31 m",
+        "helmet": "swap→helmet (never both)",
+        "tris": {
+          "hero": 700,
+          "l0": 260,
+          "l1": 40
+        }
+      },
+      {
+        "id": "W05",
+        "vi": "Mũ lưỡi trai cứng (thuyền trưởng dân sự)",
+        "desc": "peaked cap, flat top, braid cord = trim, NO badge/insignia",
+        "dims": "Ø 0.28 m",
+        "helmet": "swap→helmet",
+        "tris": {
+          "hero": 800,
+          "l0": 280,
+          "l1": 40
+        }
+      }
+    ],
+    "faceAcc": [],
+    "props": [
+      {
+        "id": "ladle",
+        "vi": "Muôi",
+        "socket": "RH",
+        "dims": "0.40",
+        "tris": "300/100",
+        "notes": "",
+        "material": "metal",
+        "slots13to15": [
+          "#7C8790",
+          "#4A4F55",
+          "#C9CED3"
+        ]
+      },
+      {
+        "id": "folded_map",
+        "vi": "Bản đồ giấy",
+        "socket": "BH",
+        "dims": "0.30×0.22 open",
+        "tris": "200/60",
+        "notes": "self-drawn lines only",
+        "material": "paper",
+        "slots13to15": [
+          "#EDE7DA",
+          "#B59F7A",
+          "#2E3033"
+        ]
+      },
+      {
+        "id": "folder",
+        "vi": "Kẹp hồ sơ",
+        "socket": "LH",
+        "dims": "0.24×0.31",
+        "tris": "100/40",
+        "notes": "",
+        "material": "paper",
+        "slots13to15": [
+          "#EDE7DA",
+          "#B59F7A",
+          "#2E3033"
+        ]
+      },
+      {
+        "id": "chart_roll",
+        "vi": "Cuộn hải đồ",
+        "socket": "LH",
+        "dims": "Ø0.06 l0.60",
+        "tris": "100/40",
+        "notes": "self-drawn, no real chart",
+        "material": "paper",
+        "slots13to15": [
+          "#EDE7DA",
+          "#B59F7A",
+          "#2E3033"
+        ]
+      },
+      {
+        "id": "clipboard",
+        "vi": "Bảng kẹp",
+        "socket": "LH",
+        "dims": "0.23×0.32",
+        "tris": "100/40",
+        "notes": "",
+        "material": "wood",
+        "slots13to15": [
+          "#8A6A3A",
+          "#5A3B26",
+          "#C9A46A"
+        ]
+      },
+      {
+        "id": "room_keys",
+        "vi": "Chìa phòng có thẻ",
+        "socket": "RH",
+        "dims": "tag 0.06",
+        "tris": "120/0",
+        "notes": "plastic tags numbered by texture",
+        "material": "metal",
+        "slots13to15": [
+          "#7C8790",
+          "#4A4F55",
+          "#C9CED3"
+        ]
+      },
+      {
+        "id": "umbrella",
+        "vi": "Ô che *",
+        "socket": "RH",
+        "dims": "Ø1.00 open",
+        "tris": "600/200",
+        "notes": "reuse roleplay id 12; canopy slot 9",
+        "material": "cloth",
+        "slots13to15": [
+          "#B8261A",
+          "#6A2635",
+          "#EDE7DA"
+        ]
+      }
+    ],
+    "approvedPropIds": [
+      "kettle",
+      "iced_tea",
+      "flower_bunch",
+      "shears",
+      "old_book",
+      "guitar",
+      "ladle",
+      "ladle_big",
+      "pestle",
+      "camera_classic",
+      "camera_dslr",
+      "camera_tripod",
+      "ticket_pad",
+      "folded_map",
+      "letter_bundle",
+      "coffee_cup",
+      "folder",
+      "loupe",
+      "phone",
+      "fabric_roll",
+      "helmet_hand",
+      "camera_bag",
+      "key_ring",
+      "key_ring_big",
+      "fishing_rod",
+      "cast_net",
+      "scoop",
+      "fish_tray",
+      "ledger",
+      "wrench",
+      "bread_tongs",
+      "hand_fan",
+      "brush_jar",
+      "oar",
+      "rope_coil",
+      "net_shuttle",
+      "rice_tray",
+      "mallet",
+      "chart_roll",
+      "clipboard",
+      "watering_can",
+      "whistle",
+      "tablet",
+      "room_keys",
+      "trumpet",
+      "phin_tray",
+      "suitcase",
+      "radio",
+      "flashlight",
+      "binoculars",
+      "welding_torch",
+      "water_bottle",
+      "lunch_tiffin",
+      "long_chopsticks",
+      "temple_keys",
+      "kite",
+      "shuttlecock",
+      "folding_chessboard",
+      "sticky_rice_basket",
+      "taichi_fan",
+      "notebook_stack",
+      "hand_megaphone",
+      "cable_coil",
+      "carry_pole_veg",
+      "clothes_hanger",
+      "birdcage",
+      "booklet",
+      "thermos",
+      "umbrella"
+    ]
+  },
+  "contract": {
+    "schema": "npc5-source/1",
+    "sockets": [
+      {
+        "id": "S_HEAD_TOP",
+        "bone": "Head",
+        "offset": [
+          0,
+          0.115,
+          0.005
+        ]
+      },
+      {
+        "id": "S_FACE",
+        "bone": "headfront",
+        "offset": [
+          0,
+          0.035,
+          0.01
+        ]
+      },
+      {
+        "id": "S_NECK",
+        "bone": "neck",
+        "offset": [
+          0,
+          0.04,
+          0.06
+        ]
+      },
+      {
+        "id": "S_CHEST",
+        "bone": "Spine02",
+        "offset": [
+          0,
+          0.06,
+          0.14
+        ]
+      },
+      {
+        "id": "S_BACK",
+        "bone": "Spine02",
+        "offset": [
+          0,
+          0.05,
+          -0.15
+        ]
+      },
+      {
+        "id": "S_SH_R",
+        "bone": "RightShoulder",
+        "offset": [
+          0.06,
+          0.05,
+          0
+        ]
+      },
+      {
+        "id": "S_SH_L",
+        "bone": "LeftShoulder",
+        "offset": [
+          -0.06,
+          0.05,
+          0
+        ]
+      },
+      {
+        "id": "S_RH",
+        "bone": "RightHand",
+        "offset": null,
+        "grip": "setHold",
+        "diameterM": 0.023
+      },
+      {
+        "id": "S_LH",
+        "bone": "LeftHand",
+        "offset": null,
+        "grip": "setHold",
+        "diameterM": 0.023
+      },
+      {
+        "id": "S_HIP_L",
+        "bone": "Hips",
+        "offset": [
+          -0.18,
+          0,
+          0.02
+        ]
+      },
+      {
+        "id": "S_HIP_R",
+        "bone": "Hips",
+        "offset": [
+          0.18,
+          0,
+          0.02
+        ]
+      },
+      {
+        "id": "S_FOREARM_L",
+        "bone": "LeftForeArm",
+        "offset": [
+          0,
+          0.12,
+          0.04
+        ]
+      }
+    ],
+    "bindings": [
+      {
+        "row": 5,
+        "canonicalId": "npc.n05_co_ba",
+        "d4Id": "coba",
+        "sex": "F",
+        "zone": "K1",
+        "legacyIds": [
+          "coba"
+        ],
+        "legacyRefs": [
+          {
+            "file": "js/npcs.js",
+            "id": "coba",
+            "kind": "npc"
+          }
+        ],
+        "aliases": [],
+        "join": "row; sex/zone/id/legacy cross-check; never display name",
+        "authoredStates": [
+          "WORK",
+          "WORK+RIDING",
+          "WORK+COLD",
+          "WORK+COLD+RIDING",
+          "COMMUTE",
+          "COMMUTE+RIDING",
+          "COMMUTE+COLD",
+          "COMMUTE+COLD+RIDING",
+          "OFF_SHIFT",
+          "OFF_SHIFT+RIDING",
+          "OFF_SHIFT+COLD",
+          "OFF_SHIFT+COLD+RIDING"
+        ]
+      },
+      {
+        "row": 8,
+        "canonicalId": "npc.n08_minh",
+        "d4Id": "tour_minh",
+        "sex": "M",
+        "zone": "K1",
+        "legacyIds": [
+          "tour_minh"
+        ],
+        "legacyRefs": [
+          {
+            "file": "js/shared/quest3_catalog.js",
+            "id": "tour_minh",
+            "kind": "npc"
+          }
+        ],
+        "aliases": [],
+        "join": "row; sex/zone/id/legacy cross-check; never display name",
+        "authoredStates": [
+          "WORK",
+          "WORK+RIDING",
+          "WORK+RAIN",
+          "WORK+RAIN+RIDING",
+          "WORK+COLD",
+          "WORK+COLD+RIDING",
+          "WORK+COLD+RAIN",
+          "WORK+COLD+RAIN+RIDING",
+          "COMMUTE",
+          "COMMUTE+RIDING",
+          "COMMUTE+RAIN",
+          "COMMUTE+RAIN+RIDING",
+          "COMMUTE+COLD",
+          "COMMUTE+COLD+RIDING",
+          "COMMUTE+COLD+RAIN",
+          "COMMUTE+COLD+RAIN+RIDING",
+          "OFF_SHIFT",
+          "OFF_SHIFT+RIDING",
+          "OFF_SHIFT+RAIN",
+          "OFF_SHIFT+RAIN+RIDING",
+          "OFF_SHIFT+COLD",
+          "OFF_SHIFT+COLD+RIDING",
+          "OFF_SHIFT+COLD+RAIN",
+          "OFF_SHIFT+COLD+RAIN+RIDING"
+        ]
+      },
+      {
+        "row": 14,
+        "canonicalId": "npc.n14_co_dieu",
+        "d4Id": "dieu_bt",
+        "sex": "F",
+        "zone": "K2",
+        "legacyIds": [],
+        "legacyRefs": [],
+        "aliases": [],
+        "join": "row; sex/zone/id/legacy cross-check; never display name",
+        "authoredStates": [
+          "WORK",
+          "WORK+RIDING",
+          "WORK+RAIN",
+          "WORK+RAIN+RIDING",
+          "WORK+COLD",
+          "WORK+COLD+RIDING",
+          "WORK+COLD+RAIN",
+          "WORK+COLD+RAIN+RIDING",
+          "COMMUTE",
+          "COMMUTE+RIDING",
+          "COMMUTE+RAIN",
+          "COMMUTE+RAIN+RIDING",
+          "COMMUTE+COLD",
+          "COMMUTE+COLD+RIDING",
+          "COMMUTE+COLD+RAIN",
+          "COMMUTE+COLD+RAIN+RIDING",
+          "OFF_SHIFT",
+          "OFF_SHIFT+RIDING",
+          "OFF_SHIFT+RAIN",
+          "OFF_SHIFT+RAIN+RIDING",
+          "OFF_SHIFT+COLD",
+          "OFF_SHIFT+COLD+RIDING",
+          "OFF_SHIFT+COLD+RAIN",
+          "OFF_SHIFT+COLD+RAIN+RIDING"
+        ]
+      },
+      {
+        "row": 37,
+        "canonicalId": "npc.n37_ong_khai",
+        "d4Id": "captain",
+        "sex": "M",
+        "zone": "K4",
+        "legacyIds": [
+          "captain",
+          "20"
+        ],
+        "legacyRefs": [
+          {
+            "file": "js/npc_talk_data.js",
+            "id": "captain",
+            "kind": "npc"
+          },
+          {
+            "file": "js/npc_talk_data.js",
+            "id": "20",
+            "kind": "voice_role"
+          }
+        ],
+        "aliases": [],
+        "join": "row; sex/zone/id/legacy cross-check; never display name",
+        "authoredStates": [
+          "WORK",
+          "WORK+RIDING",
+          "WORK+RAIN",
+          "WORK+RAIN+RIDING",
+          "WORK+COLD",
+          "WORK+COLD+RIDING",
+          "WORK+COLD+RAIN",
+          "WORK+COLD+RAIN+RIDING",
+          "COMMUTE",
+          "COMMUTE+RIDING",
+          "COMMUTE+RAIN",
+          "COMMUTE+RAIN+RIDING",
+          "COMMUTE+COLD",
+          "COMMUTE+COLD+RIDING",
+          "COMMUTE+COLD+RAIN",
+          "COMMUTE+COLD+RAIN+RIDING",
+          "OFF_SHIFT",
+          "OFF_SHIFT+RIDING",
+          "OFF_SHIFT+RAIN",
+          "OFF_SHIFT+RAIN+RIDING",
+          "OFF_SHIFT+COLD",
+          "OFF_SHIFT+COLD+RIDING",
+          "OFF_SHIFT+COLD+RAIN",
+          "OFF_SHIFT+COLD+RAIN+RIDING"
+        ]
+      },
+      {
+        "row": 46,
+        "canonicalId": "npc.n46_chi_hue",
+        "d4Id": "hue_nhanghi",
+        "sex": "F",
+        "zone": "K5",
+        "legacyIds": [],
+        "legacyRefs": [],
+        "aliases": [],
+        "join": "row; sex/zone/id/legacy cross-check; never display name",
+        "authoredStates": [
+          "WORK",
+          "WORK+RIDING",
+          "WORK+COLD",
+          "WORK+COLD+RIDING",
+          "COMMUTE",
+          "COMMUTE+RIDING",
+          "COMMUTE+COLD",
+          "COMMUTE+COLD+RIDING",
+          "OFF_SHIFT",
+          "OFF_SHIFT+RIDING",
+          "OFF_SHIFT+COLD",
+          "OFF_SHIFT+COLD+RIDING"
+        ]
+      },
+      {
+        "row": 51,
+        "canonicalId": "npc.n51_chu_thang",
+        "d4Id": "sau_bien3",
+        "sex": "M",
+        "zone": "K6",
+        "legacyIds": [
+          "sau_bien3"
+        ],
+        "legacyRefs": [
+          {
+            "file": "docs/story2/TRUYEN_V2.md",
+            "id": "sau_bien3",
+            "kind": "npc"
+          },
+          {
+            "file": "js/shared/quest3_catalog.js",
+            "id": "sau_bien3",
+            "kind": "npc"
+          }
+        ],
+        "aliases": [],
+        "join": "row; sex/zone/id/legacy cross-check; never display name",
+        "authoredStates": [
+          "WORK",
+          "WORK+RIDING",
+          "WORK+RAIN",
+          "WORK+RAIN+RIDING",
+          "WORK+COLD",
+          "WORK+COLD+RIDING",
+          "WORK+COLD+RAIN",
+          "WORK+COLD+RAIN+RIDING",
+          "COMMUTE",
+          "COMMUTE+RIDING",
+          "COMMUTE+RAIN",
+          "COMMUTE+RAIN+RIDING",
+          "COMMUTE+COLD",
+          "COMMUTE+COLD+RIDING",
+          "COMMUTE+COLD+RAIN",
+          "COMMUTE+COLD+RAIN+RIDING",
+          "OFF_SHIFT",
+          "OFF_SHIFT+RIDING",
+          "OFF_SHIFT+RAIN",
+          "OFF_SHIFT+RAIN+RIDING",
+          "OFF_SHIFT+COLD",
+          "OFF_SHIFT+COLD+RIDING",
+          "OFF_SHIFT+COLD+RAIN",
+          "OFF_SHIFT+COLD+RAIN+RIDING"
+        ]
+      }
+    ],
+    "recognition": [
+      {
+        "row": 5,
+        "authoredSignature": "sky bà ba + red bib apron + nón lá",
+        "silhouette": {
+          "kind": "headwear",
+          "designId": "W01"
+        },
+        "colour": "c-skyblue",
+        "distanceM": 30,
+        "phoneWidthPx": 390,
+        "nightCues": [],
+        "visualStatus": "authored; game recognition pending NK1o"
+      },
+      {
+        "row": 8,
+        "authoredSignature": "mustard tee + moss backpack + paper map",
+        "silhouette": {
+          "kind": "overlay",
+          "designId": "O18"
+        },
+        "colour": "c-mustard",
+        "distanceM": 30,
+        "phoneWidthPx": 390,
+        "nightCues": [],
+        "visualStatus": "authored; game recognition pending NK1o"
+      },
+      {
+        "row": 14,
+        "authoredSignature": "indigo áo dài with gold collar trim + low bun",
+        "silhouette": {
+          "kind": "prop",
+          "designId": "folder"
+        },
+        "colour": "c-indigo",
+        "distanceM": 30,
+        "phoneWidthPx": 390,
+        "nightCues": [],
+        "visualStatus": "authored; game recognition pending NK1o"
+      },
+      {
+        "row": 37,
+        "authoredSignature": "white peaked cap (no badge) + full grey beard + chart roll",
+        "silhouette": {
+          "kind": "headwear",
+          "designId": "W05"
+        },
+        "colour": "c-ivory",
+        "distanceM": 30,
+        "phoneWidthPx": 390,
+        "nightCues": [],
+        "visualStatus": "authored; game recognition pending NK1o"
+      },
+      {
+        "row": 46,
+        "authoredSignature": "jade floral dress + half-up hair + room keys",
+        "silhouette": {
+          "kind": "prop",
+          "designId": "room_keys"
+        },
+        "colour": "c-jade",
+        "distanceM": 30,
+        "phoneWidthPx": 390,
+        "nightCues": [],
+        "visualStatus": "authored; game recognition pending NK1o"
+      },
+      {
+        "row": 51,
+        "authoredSignature": "white hard hat + orange hi-vis vest + moustache + clipboard",
+        "silhouette": {
+          "kind": "headwear",
+          "designId": "W04"
+        },
+        "colour": "c-navy",
+        "distanceM": 30,
+        "phoneWidthPx": 390,
+        "nightCues": [],
+        "visualStatus": "authored; game recognition pending NK1o"
+      }
+    ],
+    "propBindings": [
+      {
+        "id": "ladle",
+        "sourceSocket": "RH",
+        "sockets": [
+          "S_RH"
+        ],
+        "twoHanded": false,
+        "material": "metal",
+        "slots13to15": [
+          "#7C8790",
+          "#4A4F55",
+          "#C9CED3"
+        ],
+        "dimensions": "0.40"
+      },
+      {
+        "id": "folded_map",
+        "sourceSocket": "BH",
+        "sockets": [
+          "S_RH",
+          "S_LH"
+        ],
+        "twoHanded": true,
+        "secondGrip": "grip_L",
+        "material": "paper",
+        "slots13to15": [
+          "#EDE7DA",
+          "#B59F7A",
+          "#2E3033"
+        ],
+        "dimensions": "0.30×0.22 open"
+      },
+      {
+        "id": "folder",
+        "sourceSocket": "LH",
+        "sockets": [
+          "S_LH"
+        ],
+        "twoHanded": false,
+        "material": "paper",
+        "slots13to15": [
+          "#EDE7DA",
+          "#B59F7A",
+          "#2E3033"
+        ],
+        "dimensions": "0.24×0.31"
+      },
+      {
+        "id": "chart_roll",
+        "sourceSocket": "LH",
+        "sockets": [
+          "S_LH"
+        ],
+        "twoHanded": false,
+        "material": "paper",
+        "slots13to15": [
+          "#EDE7DA",
+          "#B59F7A",
+          "#2E3033"
+        ],
+        "dimensions": "Ø0.06 l0.60"
+      },
+      {
+        "id": "clipboard",
+        "sourceSocket": "LH",
+        "sockets": [
+          "S_LH"
+        ],
+        "twoHanded": false,
+        "material": "wood",
+        "slots13to15": [
+          "#8A6A3A",
+          "#5A3B26",
+          "#C9A46A"
+        ],
+        "dimensions": "0.23×0.32"
+      },
+      {
+        "id": "room_keys",
+        "sourceSocket": "RH",
+        "sockets": [
+          "S_RH"
+        ],
+        "twoHanded": false,
+        "material": "metal",
+        "slots13to15": [
+          "#7C8790",
+          "#4A4F55",
+          "#C9CED3"
+        ],
+        "dimensions": "tag 0.06"
+      },
+      {
+        "id": "umbrella",
+        "sourceSocket": "RH",
+        "sockets": [
+          "S_RH"
+        ],
+        "twoHanded": false,
+        "material": "cloth",
+        "slots13to15": [
+          "#B8261A",
+          "#6A2635",
+          "#EDE7DA"
+        ],
+        "dimensions": "Ø1.00 open"
+      }
+    ]
+  }
+}
