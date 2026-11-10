@@ -5,8 +5,13 @@ import os from 'node:os';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {execFileSync,spawnSync} from 'node:child_process';
-import {fileURLToPath} from 'node:url';
+import {fileURLToPath,pathToFileURL} from 'node:url';
 import {gitHas} from '../helpers/env_gate.mjs';
+// Windows without Developer Mode cannot create symlinks (EPERM): skip there, fail everywhere else.
+function trySymlink(t,target,file,type){
+  try{fs.symlinkSync(target,file,type);return true;}
+  catch(e){if(process.platform==='win32'&&e.code==='EPERM'){t.skip('symlink needs privilege on win32');return false;}throw e;}
+}
 
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const cli=path.join(root,'tools/v2/internal_build.mjs');
@@ -61,7 +66,7 @@ function runCli(f,{out=path.join(f.dir,'manifest'),quality='lite',args=[],omit=[
   assert.equal(filtered[filtered.indexOf('--repo')+1],f.repo);
   assert.match(f.codeCommit,/^[a-f0-9]{40}$/);
   assert.equal(filtered[filtered.indexOf('--commit')+1],f.codeCommit);
-  return {...spawnSync(process.execPath,[...(preload?['--import',preload]:[]),cli,...filtered,...args],{encoding:'utf8',timeout:60000,maxBuffer:1024*1024}),out};
+  return {...spawnSync(process.execPath,[...(preload?['--import',pathToFileURL(preload).href]:[]),cli,...filtered,...args],{encoding:'utf8',timeout:60000,maxBuffer:1024*1024}),out};
 }
 function noPair(out){
   assert.equal(fs.existsSync(path.join(out,'manifest.json')),false,out);
@@ -158,7 +163,7 @@ test('NX48 symlink file and linked directory are refused on Linux',async t=>{
   for(const kind of ['file','directory'])await t.test(kind,async st=>{
     const {createI1AssetManifest}=await implementation(),f=fixture(st);
     const p=kind==='file'?'assets_lite/nx48_a.glb':'assets_lite/nested',file=path.join(f.assetRoot,p),target=path.join(f.dir,'link-target');
-    fs.renameSync(file,target);fs.symlinkSync(target,file,kind==='file'?'file':'dir');
+    fs.renameSync(file,target);if(!trySymlink(st,target,file,kind==='file'?'file':'dir'))return;
     assert.match(createI1AssetManifest(f.options).inventory.errors.join('\n'),/symlink/);
     refused(runCli(f),/symlink/);
   });
@@ -177,7 +182,7 @@ test('NX48 storage tree must contain a regular blob for every expected path',asy
   },/pinned_file_missing/);
   const {createI1AssetManifest}=await implementation(),f=fixture(t),file=path.join(f.repo,'assets_lite/nx48_a.glb');
   for(const p of f.files)f.write(p,f.payload);fs.unlinkSync(file);
-  fs.symlinkSync('../absent',file,'file');
+  if(!trySymlink(t,'../absent',file,'file'))return;
   f.git('add','-A');f.git('commit','-qm','nonregular storage');const pin=f.git('rev-parse','HEAD');
   f.write('js/assets.js',fs.readFileSync(path.join(f.repo,'js/assets.js'),'utf8').replace(f.pin,pin));saveCode(f);
   assert.match(createI1AssetManifest(f.options).inventory.errors.join('\n'),/pinned_nonregular/);
@@ -383,7 +388,7 @@ test('NX48 CLI linked output ancestors cannot bypass repo, asset or site guards'
   const f=fixture(t),safe=path.join(f.dir,'safe');fs.mkdirSync(safe);
   const site=path.join(f.dir,'docs');fs.mkdirSync(site);
   for(const [name,target]of [['repo',f.repo],['assets',f.assetRoot],['site',site],['safe',safe]]){
-    const link=path.join(f.dir,'linked-'+name);fs.symlinkSync(target,link,'dir');
+    const link=path.join(f.dir,'linked-'+name);if(!trySymlink(t,target,link,'dir'))return;
     refused(runCli(f,{out:path.join(link,'new-parent','pair')}),/outside_repo|site_output|output_parent_invalid/);
     assert.equal(fs.existsSync(path.join(target,'new-parent')),false);
   }
