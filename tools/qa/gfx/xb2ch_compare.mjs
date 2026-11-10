@@ -1,17 +1,47 @@
 // Compare independent functional captures without rounding pixel/count deltas.
 import fs from 'node:fs';
 import path from 'node:path';
+import {createHash} from 'node:crypto';
+import {gunzipSync} from 'node:zlib';
 import { comparePng, decodePng } from './png.mjs';
+import { compareHardwareIdentity } from './gbg3_identity.mjs';
+import { compareHardwareStreet } from './gbg3_street.mjs';
 
 const [mode,a,b,out,...options]=process.argv.slice(2);
-if(!['identity','night'].includes(mode)||!a||!b||!out)throw Error('Use: identity|night BEFORE AFTER OUTPUT.json');
+if(!['identity','night','calibrated-identity','calibrated-street'].includes(mode)||!a||!b||!out)throw Error('Use: identity|night BEFORE AFTER OUTPUT.json; calibrated-identity|calibrated-street BASE1 CANDIDATE OUTPUT.json BASE2 BASE3 [BASE4 ...]');
 const noiseOption='--allow-swiftshader-c4-noise';
-if(options.some(o=>o!==noiseOption)||options.length>1||mode!=='identity'&&options.length)throw Error('Unknown comparison option');
+if(!mode.startsWith('calibrated-')&&(options.some(o=>o!==noiseOption)||options.length>1||mode!=='identity'&&options.length))throw Error('Unknown comparison option');
 const allowNoise=options.includes(noiseOption);
 const read=dir=>JSON.parse(fs.readFileSync(path.join(dir,'result.json')));
-const A=read(a),B=read(b),same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const A=mode.startsWith('calibrated-')?null:read(a),B=mode.startsWith('calibrated-')?null:read(b),same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 let result;
-if(mode==='identity'){
+if(mode.startsWith('calibrated-')){
+ const directories=[a,...options].map(d=>path.resolve(d));
+ if(directories.length<3||new Set([...directories,path.resolve(b)]).size!==directories.length+1)throw Error('Three or more independent BASE directories and a separate candidate required');
+ const street=mode==='calibrated-street';
+ const load=dir=>{
+  if(!street)return read(dir);
+  const matrix=JSON.parse(fs.readFileSync(path.join(dir,'matrix.json'))),poses=[];
+  for(const boot of matrix.boots.filter(b=>b.id.startsWith('on_'))){
+   const record=JSON.parse(gunzipSync(fs.readFileSync(path.join(dir,boot.file))));
+   for(const p of record.poses)poses.push({profile:p.profile,pose:p.pose,status:p.status,pins:p.pins,png:p.png,error:p.error,costs:p.costs,pinFailures:p.pinFailures,
+    measured:p.measured?{gpu:p.measured.gpu,tier:p.measured.tier,completed:p.measured.completed,w:p.measured.w}:null,
+    world:{rows:p.world?.rows},sample:{planSha256:p.sample?.planSha256,passIds:p.sample?.passIds}});
+  }
+  return {matrix,poses};
+ };
+ const reports=directories.map(load),candidate=load(b),dirs=new Map([...reports.map((r,i)=>[r,directories[i]]),[candidate,path.resolve(b)]]),cache=new Map();
+ const image=(r,id)=>{
+  const v=street?id:r.views.find(v=>v.id===id),relative=street?v.png.file:id+'.png',file=path.resolve(dirs.get(r),relative);
+  if(!file.startsWith(dirs.get(r)+path.sep))throw Error('PNG path escapes capture directory');
+  if(!cache.has(file)){const data=fs.readFileSync(file);cache.set(file,{digest:createHash('sha256').update(data).digest('hex'),decoded:decodePng(data)});}
+  const {digest,decoded}=cache.get(file),expected=street?v.png.sha256:v.sha256;
+  if(digest!==expected)throw Error('Recorded PNG hash differs: '+relative);
+  if(street){const viewport=r.matrix.plan.on.find(p=>p.profile===v.profile)?.viewport;if(decoded.width!==viewport?.width||decoded.height!==viewport?.height)throw Error('Street PNG viewport mismatch');}
+  return decoded;
+ };
+ result={...(street?compareHardwareStreet:compareHardwareIdentity)(reports,candidate,image),baseDirectories:directories,candidateDirectory:path.resolve(b)};
+}else if(mode==='identity'){
  const counts=v=>v.samples.map(({calls,triangles})=>({calls,triangles}));
  const views=A.views.map(x=>{
   const y=B.views.find(y=>y.id===x.id);

@@ -2,13 +2,31 @@ import { originRow, bonusGroups, originBonusActive, starterItems } from '../../s
 import { chapterGates, stateEventForStep, busEventForStep, taskPay } from '../../shared/v2/story/gates.js';
 import { chapterClaims } from '../../shared/v2/story/side_arcs.js';
 import { setV2StoryFlag, v2StoryFlags } from '../../shared/v2/story/flags.js';
-import { rankOf } from '../../shared/v2/econ.js';
+import { freezeData } from '../../shared/v2/econ.js';
 import { vnDay } from '../../shared/v2/clock.js';
-import { LEGACY_MAPS } from '../../shared/v2/ids.js';
+import { getV2Enabled, solo } from '../registry.js';
+import { createSoloStoryFactsReader } from './story_facts.js';
 
 /** Solo authority, injected into the existing quest save/runtime by useV2. */
-export function createSoloOrigin({ getState, save, tables, now = Date.now }) {
+export function createSoloOrigin({ getState, save, tables, now = Date.now, storyContext, registry = { enabled: getV2Enabled, solo } }) {
   let api, lastAt = now(), wasActive = false, pendingS = 0;
+  const snapshots = new WeakSet();
+  const enabled = () => {
+    try { return storyContext !== undefined || registry.enabled() === true; }
+    catch { return true; } // A failing flag resolver must not restore legacy done gates.
+  };
+  const readFacts = createSoloStoryFactsReader({ getState, tables, getDurableState: () => api?.getDurableState?.(),
+    context: () => {
+      if (storyContext !== undefined) {
+        const host = storyContext();
+        return { store: host?.store, solo: name => host?.solo?.(name) };
+      }
+      if (registry.enabled() !== true) return null;
+      const store = registry.solo('wallet')?.store, owner = registry.solo('origin');
+      if (!owner || ('store' in owner && owner.store !== store) ||
+          ('current' in owner && owner.current() !== true) || !snapshots.has(owner.state())) return null;
+      return { store, solo: name => registry.solo(name) };
+    } });
   const played = () => (getState().v2?.playedS ?? 0) + pendingS;
   const legacy = () => getState().v2?.legacy ?? !!(getState().updatedAt || getState().onboarding?.finished ||
     getState().onboarding?.spawnAtStation === false || Object.keys(getState().quests ?? {}).length);
@@ -17,9 +35,11 @@ export function createSoloOrigin({ getState, save, tables, now = Date.now }) {
     attach(questApi) { api = questApi; },
     state() {
       const origin = getState().v2?.origin ?? null, row = originRow(tables, origin);
-      return { origin, legacyAccount: legacy(), mentor: row?.mentor ?? null, items: structuredClone(getState().v2?.items ?? []),
+      const snapshot = { origin, legacyAccount: legacy(), mentor: row?.mentor ?? null, items: structuredClone(getState().v2?.items ?? []),
         bonus: { groups: bonusGroups(tables, origin), remainingS: row ? Math.max(0, tables.economy.origin.firstPlayedHours * 3600 - played()) : 0,
           active: (tables.jobs?.rows ?? []).some(job => adapter.originBonus(job.id)) } };
+      snapshots.add(snapshot);
+      return snapshot;
     },
     choose(origin) {
       if (getState().v2?.origin) return { ok: false, error: 'already_chosen', data: adapter.state() };
@@ -56,16 +76,14 @@ export function createSoloOrigin({ getState, save, tables, now = Date.now }) {
       return result;
     },
     facts() {
-      const ranks = {};
-      for (const [old, id] of Object.entries(LEGACY_MAPS.jobs)) {
-        const job = tables.jobs.rows.find(row => row.id === id), level = getState().jobs?.[old]?.level;
-        const rank = rankOf(level, { rankCap: job?.rankCap });
-        if (job && typeof rank === 'string') ranks[id] = rank;
-      }
-      const ps = progress();
-      return { origin: getState().v2?.origin ?? null,
-        chaptersDone: chapterClaims(tables.chapters ?? []).filter(row => ps.some(p => p.questId === row.lastQuestId && ['done', 'claimed'].includes(p.status))).map(row => row.chapter),
-        ranks, relLevels: null, qualityShifts: null, owns: null, reputation: null, shopLevel: null };
+      const facts = readFacts();
+      if (enabled()) return facts;
+      try {
+        const ps = progress();
+        return freezeData({ ...facts,
+          chaptersDone: chapterClaims(tables.chapters ?? []).filter(row => ps.some(p => p.questId === row.lastQuestId && ['done', 'claimed'].includes(p.status))).map(row => row.chapter),
+        });
+      } catch { return facts; }
     },
     v2State() {
       const facts = adapter.facts();
