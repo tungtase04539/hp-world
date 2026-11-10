@@ -1,0 +1,18 @@
+{
+  "cmd": "C:\\Program Files\\nodejs\\node.exe",
+  "args": [
+    "--import",
+    "./tests/net/register.mjs",
+    "--test",
+    "--test-concurrency=1",
+    "--test-timeout=120000",
+    "--test-reporter=tap",
+    "tests/v2/nx21_port_isolation.test.mjs"
+  ],
+  "startedAt": "2026-11-10T11:00:11.199Z",
+  "finishedAt": "2026-11-10T11:01:11.351Z",
+  "timeoutMs": 360000,
+  "timedOut": false,
+  "code": 1,
+  "signal": null
+}
