@@ -178,6 +178,18 @@ test('NX34a I1 owned sessions share normalized scope and release only at the las
   assert.ok(h.bytes()===bytes);assert.equal(h.timers.size,0);
 });
 
+test('NX34a I1 server trusted mid-session still gets an owned session',async t=>{
+  const h=harness(t),{game,net}=onlineGame();
+  net.cfg={...cfg,untrusted:true};
+  const before=createI1ClientPorts(game);
+  assert.equal(h.window.listeners.size,0,'still untrusted: no session');
+  assert.equal((await before.request({path:'/v1/shop4'})).ok,false);before.dispose();
+  h.mem.set('hp3d.serverTrust',JSON.stringify(['nx34a.test']));h.mem.set('hp3d.server','https://nx34a.test');
+  const a=createI1ClientPorts(game,{fetch:async()=>response({ok:true})});
+  assert.equal(h.window.listeners.size,1,'owned session created after trust');
+  assert.equal((await a.request({path:'/v1/shop4'})).ok,true);a.dispose();assert.equal(h.window.listeners.size,0);
+});
+
 test('NX34a I1 borrowed option and host sessions remain caller-owned on dispose, abort and account change',async t=>{
   const h=harness(t),host=h.session(),{game,net,account:change}=onlineGame();
   const a=createI1ClientPorts(game,{session:host}),external=trackedAbort();net.session=host;

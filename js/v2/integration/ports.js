@@ -122,6 +122,8 @@ export function createI1ClientPorts(game,options={}){
   const sourceConfig=online?(options.config??net?.cfg??resolveServer()):null;
   const usesNetConfig=online&&!options.config&&!!net?.cfg;
   const config=sourceConfig?{...sourceConfig}:null,scope=sessionScope(config);
+  // net.cfg.untrusted is a snapshot: trustServer() mid-session only updates the trust list, so re-read it.
+  if(config?.untrusted&&usesNetConfig){const live=resolveServer();if(live&&!live.untrusted&&sessionScope(live)===scope)config.untrusted=false;}
   let session=options.session??net?.session,releaseSession=()=>{},stopReason,ownedEntry,leaseCurrent;
   if(online&&!session&&config&&!config.untrusted&&scope&&!options.signal?.aborted){
     const owner=net.economyAccountId?.()??null;
