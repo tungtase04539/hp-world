@@ -109,30 +109,63 @@ export function createI1Content({fetch:http=globalThis.fetch,signal,timeoutMs=30
 }
 
 const sessions=new WeakMap();
+// createSession uses http for requests and origin as the exact storage key.
+// URL normalization shares equivalent endpoints, never different storage keys.
+const sessionScope=config=>{
+  try{return JSON.stringify([new URL(config.http).href,String(config.origin)]);}catch{return null;}
+};
 /** Same createSession/resolveServer pattern as origin.js:54-63. No credential
  * copy/store, private net.qFetch, synthetic STATS or global transport patch. */
 export function createI1ClientPorts(game,options={}){
-  const controller=new AbortController(),pending=new Set(),online=game.net?.online===true;
+  const net=game.net,controller=new AbortController(),pending=new Set(),online=net?.online===true;
   const http=options.fetch??globalThis.fetch,timeoutMs=options.timeoutMs??5000;
-  const config=online?(options.config??resolveServer()):null;
-  let session=options.session;
-  if(online&&!session&&config&&!config.untrusted){
-    if(!sessions.has(game.net))sessions.set(game.net,createSession(config));
-    session=sessions.get(game.net);
+  const sourceConfig=online?(options.config??net?.cfg??resolveServer()):null;
+  const usesNetConfig=online&&!options.config&&!!net?.cfg;
+  const config=sourceConfig?{...sourceConfig}:null,scope=sessionScope(config);
+  let session=options.session??net?.session,releaseSession=()=>{},stopReason,ownedEntry,leaseCurrent;
+  if(online&&!session&&config&&!config.untrusted&&scope&&!options.signal?.aborted){
+    const owner=net.economyAccountId?.()??null;
+    const entries=sessions.get(net)??new Map();
+    // An observed host/account/config replacement retires obsolete ports.
+    // Explicit ports for still-live scopes retain independent shared leases.
+    for(const old of [...entries.values()])for(const current of [...old.members])current();
+    let entry=entries.get(scope);
+    if(!entry||entry.owner!==owner){
+      entry={session:createSession(config),refs:0,scope,owner,members:new Set()};entries.set(scope,entry);
+    }
+    sessions.set(net,entries);
+    entry.refs++;session=entry.session;ownedEntry=entry;
+    let released=false;
+    releaseSession=()=>{
+      if(released)return;released=true;
+      entry.members.delete(leaseCurrent);
+      if(--entry.refs===0){
+        entry.session.dispose();if(entries.get(scope)===entry)entries.delete(scope);
+        if(!entries.size&&sessions.get(net)===entries)sessions.delete(net);
+      }
+    };
   }
   const account=online?(game.net?.economyAccountId?.()??session?.account?.id??null):'solo';
   const identity=()=>game.net?.online===true?(game.net.economyAccountId?.()??session?.account?.id??null):'solo';
-  const bindingMatches=()=>!!game.net?.online===online&&identity()===account&&(!online||session?.account?.id===account);
-  const dispose=reason=>{if(!controller.signal.aborted)controller.abort(new Error(reason??'disposed'));};
+  const bindingMatches=()=>game.net===net&&!!net?.online===online&&sessionScope(sourceConfig)===scope&&
+    (!usesNetConfig||sessionScope(net.cfg)===scope)&&
+    identity()===account&&(!online||session?.account?.id===account);
+  const dispose=reason=>{
+    if(controller.signal.aborted)return;
+    stopReason=reason??'disposed';controller.abort(new Error(stopReason));
+    options.signal?.removeEventListener('abort',externalAbort);releaseSession();
+  };
   const externalAbort=()=>dispose('aborted');
   options.signal?.addEventListener('abort',externalAbort,{once:true});
   if(options.signal?.aborted)externalAbort();
   function current(){
+    if(controller.signal.aborted)return false;
     if(!bindingMatches()){dispose('account_changed');return false;}
     return !controller.signal.aborted;
   }
+  if(ownedEntry&&!controller.signal.aborted){leaseCurrent=()=>current();ownedEntry.members.add(leaseCurrent);}
   async function request({method='GET',path,body,binary=false,signal,expectedIdentity,expectedAccount}={}){
-    if(!current())return failure(bindingMatches()?'aborted':'account_changed');
+    if(!current())return failure(stopReason==='account_changed'?'account_changed':'aborted');
     if((expectedIdentity!==undefined&&expectedIdentity!==account)||(expectedAccount!==undefined&&expectedAccount!==account))return failure('account_changed');
     if(!online||!config||config.untrusted||!session)return failure('unavailable',503);
     if(typeof path!=='string'||!path.startsWith('/')||path.startsWith('//'))return failure('invalid_path',400);
@@ -156,7 +189,10 @@ export function createI1ClientPorts(game,options={}){
       return {ok,data:ok?data:null,error:ok?null:data?.code??data?.error??`http_${response.status}`,status:response.status};
     })();
     try{return await Promise.race([work,aborted]);}
-    catch{return failure(!bindingMatches()?'account_changed':timeout.signal.aborted?'timeout':combined.aborted?'aborted':'network');}
+    catch{
+      if(!controller.signal.aborted&&!bindingMatches())dispose('account_changed');
+      return failure(stopReason==='account_changed'?'account_changed':timeout.signal.aborted?'timeout':combined.aborted?'aborted':'network');
+    }
     finally{clearTimeout(timer);combined.removeEventListener('abort',onAbort);pending.delete(marker);}
   }
   const dataCall=async(path,body)=>{
@@ -166,6 +202,6 @@ export function createI1ClientPorts(game,options={}){
   return Object.freeze({request,account,online,identity,current,signal:controller.signal,pending:()=>pending.size,
     worldBuy:(kind,body)=>dataCall('/v1/world/buy',{...body,kind}),
     fleet:body=>dataCall('/v1/fleet',body),needs:()=>request({method:'POST',path:'/v1/v2/needs',body:{action:'state'}}),
-    dispose(reason){dispose(reason);options.signal?.removeEventListener('abort',externalAbort);},
+    dispose,
   });
 }
