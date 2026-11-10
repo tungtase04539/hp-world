@@ -1,0 +1,1032 @@
+{
+  "format": "nx46.original-source-paths/1",
+  "icons": [
+    {
+      "id": "job-boc-xep",
+      "symbol": "d2-job-boc-xep",
+      "sourceFile": "assets/icons/job-boc-xep.svg"
+    },
+    {
+      "id": "job-lai-cau",
+      "symbol": "d2-job-lai-cau",
+      "sourceFile": "assets/icons/job-lai-cau.svg"
+    },
+    {
+      "id": "job-hoa-tieu",
+      "symbol": "d2-job-hoa-tieu",
+      "sourceFile": "assets/icons/job-hoa-tieu.svg"
+    },
+    {
+      "id": "job-tho-han",
+      "symbol": "d2-job-tho-han",
+      "sourceFile": "assets/icons/job-tho-han.svg"
+    },
+    {
+      "id": "job-dau-bep",
+      "symbol": "d2-job-dau-bep",
+      "sourceFile": "assets/icons/job-dau-bep.svg"
+    },
+    {
+      "id": "job-banh-da-cua",
+      "symbol": "d2-job-banh-da-cua",
+      "sourceFile": "assets/icons/job-banh-da-cua.svg"
+    },
+    {
+      "id": "job-nem-cua-be",
+      "symbol": "d2-job-nem-cua-be",
+      "sourceFile": "assets/icons/job-nem-cua-be.svg"
+    },
+    {
+      "id": "job-banh-mi-que",
+      "symbol": "d2-job-banh-mi-que",
+      "sourceFile": "assets/icons/job-banh-mi-que.svg"
+    },
+    {
+      "id": "job-tra-da",
+      "symbol": "d2-job-tra-da",
+      "sourceFile": "assets/icons/job-tra-da.svg"
+    },
+    {
+      "id": "job-ca-phe",
+      "symbol": "d2-job-ca-phe",
+      "sourceFile": "assets/icons/job-ca-phe.svg"
+    },
+    {
+      "id": "job-xe-om",
+      "symbol": "d2-job-xe-om",
+      "sourceFile": "assets/icons/job-xe-om.svg"
+    },
+    {
+      "id": "job-giao-hang",
+      "symbol": "d2-job-giao-hang",
+      "sourceFile": "assets/icons/job-giao-hang.svg"
+    },
+    {
+      "id": "job-taxi",
+      "symbol": "d2-job-taxi",
+      "sourceFile": "assets/icons/job-taxi.svg"
+    },
+    {
+      "id": "job-xe-tai",
+      "symbol": "d2-job-xe-tai",
+      "sourceFile": "assets/icons/job-xe-tai.svg"
+    },
+    {
+      "id": "job-chup-anh",
+      "symbol": "d2-job-chup-anh",
+      "sourceFile": "assets/icons/job-chup-anh.svg"
+    },
+    {
+      "id": "job-huong-dan-vien",
+      "symbol": "d2-job-huong-dan-vien",
+      "sourceFile": "assets/icons/job-huong-dan-vien.svg"
+    },
+    {
+      "id": "job-sua-xe",
+      "symbol": "d2-job-sua-xe",
+      "sourceFile": "assets/icons/job-sua-xe.svg"
+    },
+    {
+      "id": "job-ban-hang-cho",
+      "symbol": "d2-job-ban-hang-cho",
+      "sourceFile": "assets/icons/job-ban-hang-cho.svg"
+    },
+    {
+      "id": "job-ngu-dan",
+      "symbol": "d2-job-ngu-dan",
+      "sourceFile": "assets/icons/job-ngu-dan.svg"
+    },
+    {
+      "id": "job-nghe-si",
+      "symbol": "d2-job-nghe-si",
+      "sourceFile": "assets/icons/job-nghe-si.svg"
+    },
+    {
+      "id": "tier-hoc-viec",
+      "symbol": "d2-tier-hoc-viec",
+      "sourceFile": "assets/icons/tier-hoc-viec.svg"
+    },
+    {
+      "id": "tier-tho",
+      "symbol": "d2-tier-tho",
+      "sourceFile": "assets/icons/tier-tho.svg"
+    },
+    {
+      "id": "tier-tho-ca",
+      "symbol": "d2-tier-tho-ca",
+      "sourceFile": "assets/icons/tier-tho-ca.svg"
+    },
+    {
+      "id": "tier-chu",
+      "symbol": "d2-tier-chu",
+      "sourceFile": "assets/icons/tier-chu.svg"
+    },
+    {
+      "id": "need-bung-no",
+      "symbol": "d2-need-bung-no",
+      "sourceFile": "assets/icons/need-bung-no.svg"
+    },
+    {
+      "id": "need-suc",
+      "symbol": "d2-need-suc",
+      "sourceFile": "assets/icons/need-suc.svg"
+    },
+    {
+      "id": "buff-sang-khoai",
+      "symbol": "d2-buff-sang-khoai",
+      "sourceFile": "assets/icons/buff-sang-khoai.svg"
+    },
+    {
+      "id": "need-ngu",
+      "symbol": "d2-need-ngu",
+      "sourceFile": "assets/icons/need-ngu.svg"
+    },
+    {
+      "id": "need-nghi",
+      "symbol": "d2-need-nghi",
+      "sourceFile": "assets/icons/need-nghi.svg"
+    },
+    {
+      "id": "status-uot",
+      "symbol": "d2-status-uot",
+      "sourceFile": "assets/icons/status-uot.svg"
+    },
+    {
+      "id": "status-nang",
+      "symbol": "d2-status-nang",
+      "sourceFile": "assets/icons/status-nang.svg"
+    },
+    {
+      "id": "status-ao-mua",
+      "symbol": "d2-status-ao-mua",
+      "sourceFile": "assets/icons/status-ao-mua.svg"
+    },
+    {
+      "id": "evt-mua-rao",
+      "symbol": "d2-evt-mua-rao",
+      "sourceFile": "assets/icons/evt-mua-rao.svg"
+    },
+    {
+      "id": "evt-tau-vao-cang",
+      "symbol": "d2-evt-tau-vao-cang",
+      "sourceFile": "assets/icons/evt-tau-vao-cang.svg"
+    },
+    {
+      "id": "evt-xe-chet-may",
+      "symbol": "d2-evt-xe-chet-may",
+      "sourceFile": "assets/icons/evt-xe-chet-may.svg"
+    },
+    {
+      "id": "evt-khach-lac",
+      "symbol": "d2-evt-khach-lac",
+      "sourceFile": "assets/icons/evt-khach-lac.svg"
+    },
+    {
+      "id": "evt-dam-cuoi",
+      "symbol": "d2-evt-dam-cuoi",
+      "sourceFile": "assets/icons/evt-dam-cuoi.svg"
+    },
+    {
+      "id": "evt-cho-phien",
+      "symbol": "d2-evt-cho-phien",
+      "sourceFile": "assets/icons/evt-cho-phien.svg"
+    },
+    {
+      "id": "evt-ca-ve-ben",
+      "symbol": "d2-evt-ca-ve-ben",
+      "sourceFile": "assets/icons/evt-ca-ve-ben.svg"
+    },
+    {
+      "id": "evt-ket-xe",
+      "symbol": "d2-evt-ket-xe",
+      "sourceFile": "assets/icons/evt-ket-xe.svg"
+    },
+    {
+      "id": "evt-mat-dien",
+      "symbol": "d2-evt-mat-dien",
+      "sourceFile": "assets/icons/evt-mat-dien.svg"
+    },
+    {
+      "id": "evt-le-den-dinh",
+      "symbol": "d2-evt-le-den-dinh",
+      "sourceFile": "assets/icons/evt-le-den-dinh.svg"
+    },
+    {
+      "id": "evt-chim-meo",
+      "symbol": "d2-evt-chim-meo",
+      "sourceFile": "assets/icons/evt-chim-meo.svg"
+    },
+    {
+      "id": "evt-dem-nhac",
+      "symbol": "d2-evt-dem-nhac",
+      "sourceFile": "assets/icons/evt-dem-nhac.svg"
+    },
+    {
+      "id": "tr-xe-buyt",
+      "symbol": "d2-tr-xe-buyt",
+      "sourceFile": "assets/icons/tr-xe-buyt.svg"
+    },
+    {
+      "id": "tr-tram-buyt",
+      "symbol": "d2-tr-tram-buyt",
+      "sourceFile": "assets/icons/tr-tram-buyt.svg"
+    },
+    {
+      "id": "tr-pha",
+      "symbol": "d2-tr-pha",
+      "sourceFile": "assets/icons/tr-pha.svg"
+    },
+    {
+      "id": "tr-do",
+      "symbol": "d2-tr-do",
+      "sourceFile": "assets/icons/tr-do.svg"
+    },
+    {
+      "id": "tr-ben",
+      "symbol": "d2-tr-ben",
+      "sourceFile": "assets/icons/tr-ben.svg"
+    },
+    {
+      "id": "tr-cay-xang",
+      "symbol": "d2-tr-cay-xang",
+      "sourceFile": "assets/icons/tr-cay-xang.svg"
+    },
+    {
+      "id": "tr-binh-xang",
+      "symbol": "d2-tr-binh-xang",
+      "sourceFile": "assets/icons/tr-binh-xang.svg"
+    },
+    {
+      "id": "tr-di-bo",
+      "symbol": "d2-tr-di-bo",
+      "sourceFile": "assets/icons/tr-di-bo.svg"
+    },
+    {
+      "id": "tr-xe-dap",
+      "symbol": "d2-tr-xe-dap",
+      "sourceFile": "assets/icons/tr-xe-dap.svg"
+    },
+    {
+      "id": "tr-xe-may",
+      "symbol": "d2-tr-xe-may",
+      "sourceFile": "assets/icons/tr-xe-may.svg"
+    },
+    {
+      "id": "tr-o-to",
+      "symbol": "d2-tr-o-to",
+      "sourceFile": "assets/icons/tr-o-to.svg"
+    },
+    {
+      "id": "tr-ba-gac",
+      "symbol": "d2-tr-ba-gac",
+      "sourceFile": "assets/icons/tr-ba-gac.svg"
+    },
+    {
+      "id": "tr-ve",
+      "symbol": "d2-tr-ve",
+      "sourceFile": "assets/icons/tr-ve.svg"
+    },
+    {
+      "id": "tr-tuyen-vong",
+      "symbol": "d2-tr-tuyen-vong",
+      "sourceFile": "assets/icons/tr-tuyen-vong.svg"
+    },
+    {
+      "id": "tr-lich-gio",
+      "symbol": "d2-tr-lich-gio",
+      "sourceFile": "assets/icons/tr-lich-gio.svg"
+    },
+    {
+      "id": "svc-an-quan",
+      "symbol": "d2-svc-an-quan",
+      "sourceFile": "assets/icons/svc-an-quan.svg"
+    },
+    {
+      "id": "svc-cho-khach",
+      "symbol": "d2-svc-cho-khach",
+      "sourceFile": "assets/icons/svc-cho-khach.svg"
+    },
+    {
+      "id": "svc-sua-xe",
+      "symbol": "d2-job-sua-xe",
+      "sourceFile": "assets/icons/job-sua-xe.svg"
+    },
+    {
+      "id": "svc-chup-anh-rieng",
+      "symbol": "d2-svc-chup-anh-rieng",
+      "sourceFile": "assets/icons/svc-chup-anh-rieng.svg"
+    },
+    {
+      "id": "svc-thue-xe",
+      "symbol": "d2-svc-thue-xe",
+      "sourceFile": "assets/icons/svc-thue-xe.svg"
+    },
+    {
+      "id": "svc-dan-tour",
+      "symbol": "d2-svc-dan-tour",
+      "sourceFile": "assets/icons/svc-dan-tour.svg"
+    },
+    {
+      "id": "svc-khach-that",
+      "symbol": "d2-svc-khach-that",
+      "sourceFile": "assets/icons/svc-khach-that.svg"
+    },
+    {
+      "id": "svc-cua-hang",
+      "symbol": "d2-svc-cua-hang",
+      "sourceFile": "assets/icons/svc-cua-hang.svg"
+    },
+    {
+      "id": "svc-doi-xe",
+      "symbol": "d2-svc-doi-xe",
+      "sourceFile": "assets/icons/svc-doi-xe.svg"
+    },
+    {
+      "id": "svc-xuong",
+      "symbol": "d2-svc-xuong",
+      "sourceFile": "assets/icons/svc-xuong.svg"
+    },
+    {
+      "id": "obj-ghe-da",
+      "symbol": "d2-need-nghi",
+      "sourceFile": "assets/icons/need-nghi.svg"
+    },
+    {
+      "id": "obj-tra-da-via-he",
+      "symbol": "d2-obj-tra-da-via-he",
+      "sourceFile": "assets/icons/obj-tra-da-via-he.svg"
+    },
+    {
+      "id": "obj-xe-day",
+      "symbol": "d2-obj-xe-day",
+      "sourceFile": "assets/icons/obj-xe-day.svg"
+    },
+    {
+      "id": "obj-may-ban-nuoc",
+      "symbol": "d2-obj-may-ban-nuoc",
+      "sourceFile": "assets/icons/obj-may-ban-nuoc.svg"
+    },
+    {
+      "id": "obj-voi-nuoc",
+      "symbol": "d2-obj-voi-nuoc",
+      "sourceFile": "assets/icons/obj-voi-nuoc.svg"
+    },
+    {
+      "id": "obj-bang-tin",
+      "symbol": "d2-obj-bang-tin",
+      "sourceFile": "assets/icons/obj-bang-tin.svg"
+    },
+    {
+      "id": "obj-cua",
+      "symbol": "d2-obj-cua",
+      "sourceFile": "assets/icons/obj-cua.svg"
+    },
+    {
+      "id": "obj-da-cau",
+      "symbol": "d2-obj-da-cau",
+      "sourceFile": "assets/icons/obj-da-cau.svg"
+    },
+    {
+      "id": "dish-banh-da-cua",
+      "symbol": "d2-dish-banh-da-cua",
+      "sourceFile": "assets/icons/dish-banh-da-cua.svg"
+    },
+    {
+      "id": "dish-nem-cua-be",
+      "symbol": "d2-dish-nem-cua-be",
+      "sourceFile": "assets/icons/dish-nem-cua-be.svg"
+    },
+    {
+      "id": "dish-banh-mi-que",
+      "symbol": "d2-dish-banh-mi-que",
+      "sourceFile": "assets/icons/dish-banh-mi-que.svg"
+    },
+    {
+      "id": "dish-tra-da",
+      "symbol": "d2-dish-tra-da",
+      "sourceFile": "assets/icons/dish-tra-da.svg"
+    },
+    {
+      "id": "dish-ca-phe-den",
+      "symbol": "d2-dish-ca-phe-den",
+      "sourceFile": "assets/icons/dish-ca-phe-den.svg"
+    },
+    {
+      "id": "dish-bac-xiu",
+      "symbol": "d2-dish-bac-xiu",
+      "sourceFile": "assets/icons/dish-bac-xiu.svg"
+    },
+    {
+      "id": "dish-ca-phe-muoi",
+      "symbol": "d2-dish-ca-phe-muoi",
+      "sourceFile": "assets/icons/dish-ca-phe-muoi.svg"
+    },
+    {
+      "id": "dish-bun-ca-cay",
+      "symbol": "d2-dish-bun-ca-cay",
+      "sourceFile": "assets/icons/dish-bun-ca-cay.svg"
+    },
+    {
+      "id": "dish-com-ben",
+      "symbol": "d2-dish-com-ben",
+      "sourceFile": "assets/icons/dish-com-ben.svg"
+    },
+    {
+      "id": "dish-banh-duc-tau",
+      "symbol": "d2-dish-banh-duc-tau",
+      "sourceFile": "assets/icons/dish-banh-duc-tau.svg"
+    },
+    {
+      "id": "dish-banh-beo",
+      "symbol": "d2-dish-banh-beo",
+      "sourceFile": "assets/icons/dish-banh-beo.svg"
+    },
+    {
+      "id": "dish-lau-cua-dong",
+      "symbol": "d2-dish-lau-cua-dong",
+      "sourceFile": "assets/icons/dish-lau-cua-dong.svg"
+    },
+    {
+      "id": "dish-bun-tom",
+      "symbol": "d2-dish-bun-tom",
+      "sourceFile": "assets/icons/dish-bun-tom.svg"
+    },
+    {
+      "id": "dish-banh-gio",
+      "symbol": "d2-dish-banh-gio",
+      "sourceFile": "assets/icons/dish-banh-gio.svg"
+    },
+    {
+      "id": "dish-che",
+      "symbol": "d2-dish-che",
+      "sourceFile": "assets/icons/dish-che.svg"
+    },
+    {
+      "id": "dish-oc-luoc",
+      "symbol": "d2-dish-oc-luoc",
+      "sourceFile": "assets/icons/dish-oc-luoc.svg"
+    },
+    {
+      "id": "dish-ca-thu-mot-nang",
+      "symbol": "d2-dish-ca-thu-mot-nang",
+      "sourceFile": "assets/icons/dish-ca-thu-mot-nang.svg"
+    },
+    {
+      "id": "dish-banh-cuon",
+      "symbol": "d2-dish-banh-cuon",
+      "sourceFile": "assets/icons/dish-banh-cuon.svg"
+    },
+    {
+      "id": "dish-mien-luon",
+      "symbol": "d2-dish-mien-luon",
+      "sourceFile": "assets/icons/dish-mien-luon.svg"
+    },
+    {
+      "id": "dish-pho",
+      "symbol": "d2-dish-pho",
+      "sourceFile": "assets/icons/dish-pho.svg"
+    },
+    {
+      "id": "dish-com-rang",
+      "symbol": "d2-dish-com-rang",
+      "sourceFile": "assets/icons/dish-com-rang.svg"
+    },
+    {
+      "id": "dish-nuoc-mia",
+      "symbol": "d2-dish-nuoc-mia",
+      "sourceFile": "assets/icons/dish-nuoc-mia.svg"
+    },
+    {
+      "id": "dish-banh-bao",
+      "symbol": "d2-dish-banh-bao",
+      "sourceFile": "assets/icons/dish-banh-bao.svg"
+    },
+    {
+      "id": "dish-xoi",
+      "symbol": "d2-dish-xoi",
+      "sourceFile": "assets/icons/dish-xoi.svg"
+    },
+    {
+      "id": "dish-ghe-hap",
+      "symbol": "d2-dish-ghe-hap",
+      "sourceFile": "assets/icons/dish-ghe-hap.svg"
+    },
+    {
+      "id": "dish-muc-nuong",
+      "symbol": "d2-dish-muc-nuong",
+      "sourceFile": "assets/icons/dish-muc-nuong.svg"
+    },
+    {
+      "id": "dish-cha-ca",
+      "symbol": "d2-dish-cha-ca",
+      "sourceFile": "assets/icons/dish-cha-ca.svg"
+    },
+    {
+      "id": "dish-kem-que",
+      "symbol": "d2-dish-kem-que",
+      "sourceFile": "assets/icons/dish-kem-que.svg"
+    },
+    {
+      "id": "dish-nuoc-dua",
+      "symbol": "d2-dish-nuoc-dua",
+      "sourceFile": "assets/icons/dish-nuoc-dua.svg"
+    },
+    {
+      "id": "dish-bun-dau",
+      "symbol": "d2-dish-bun-dau",
+      "sourceFile": "assets/icons/dish-bun-dau.svg"
+    },
+    {
+      "id": "fish-ca-ro",
+      "symbol": "d2-fish-ca-ro",
+      "sourceFile": "assets/icons/fish-ca-ro.svg"
+    },
+    {
+      "id": "fish-ca-chep",
+      "symbol": "d2-fish-ca-chep",
+      "sourceFile": "assets/icons/fish-ca-chep.svg"
+    },
+    {
+      "id": "fish-ca-diec",
+      "symbol": "d2-fish-ca-diec",
+      "sourceFile": "assets/icons/fish-ca-diec.svg"
+    },
+    {
+      "id": "fish-ca-tram",
+      "symbol": "d2-fish-ca-tram",
+      "sourceFile": "assets/icons/fish-ca-tram.svg"
+    },
+    {
+      "id": "fish-ca-doi",
+      "symbol": "d2-fish-ca-doi",
+      "sourceFile": "assets/icons/fish-ca-doi.svg"
+    },
+    {
+      "id": "fish-ca-bong",
+      "symbol": "d2-fish-ca-bong",
+      "sourceFile": "assets/icons/fish-ca-bong.svg"
+    },
+    {
+      "id": "fish-ca-tre",
+      "symbol": "d2-fish-ca-tre",
+      "sourceFile": "assets/icons/fish-ca-tre.svg"
+    },
+    {
+      "id": "fish-ca-me",
+      "symbol": "d2-fish-ca-me",
+      "sourceFile": "assets/icons/fish-ca-me.svg"
+    },
+    {
+      "id": "fish-ca-ro-phi",
+      "symbol": "d2-fish-ca-ro-phi",
+      "sourceFile": "assets/icons/fish-ca-ro-phi.svg"
+    },
+    {
+      "id": "fish-ca-qua",
+      "symbol": "d2-fish-ca-qua",
+      "sourceFile": "assets/icons/fish-ca-qua.svg"
+    },
+    {
+      "id": "fish-ca-vuoc",
+      "symbol": "d2-fish-ca-vuoc",
+      "sourceFile": "assets/icons/fish-ca-vuoc.svg"
+    },
+    {
+      "id": "fish-ca-chinh",
+      "symbol": "d2-fish-ca-chinh",
+      "sourceFile": "assets/icons/fish-ca-chinh.svg"
+    },
+    {
+      "id": "fish-ca-lang",
+      "symbol": "d2-fish-ca-lang",
+      "sourceFile": "assets/icons/fish-ca-lang.svg"
+    },
+    {
+      "id": "fish-ca-thoi-loi",
+      "symbol": "d2-fish-ca-thoi-loi",
+      "sourceFile": "assets/icons/fish-ca-thoi-loi.svg"
+    },
+    {
+      "id": "fish-ca-keo",
+      "symbol": "d2-fish-ca-keo",
+      "sourceFile": "assets/icons/fish-ca-keo.svg"
+    },
+    {
+      "id": "fish-ca-he",
+      "symbol": "d2-fish-ca-he",
+      "sourceFile": "assets/icons/fish-ca-he.svg"
+    },
+    {
+      "id": "kite-canh-cop",
+      "symbol": "d2-kite-canh-cop",
+      "sourceFile": "assets/icons/kite-canh-cop.svg"
+    },
+    {
+      "id": "kite-canh-en",
+      "symbol": "d2-kite-canh-en",
+      "sourceFile": "assets/icons/kite-canh-en.svg"
+    },
+    {
+      "id": "kite-buom",
+      "symbol": "d2-kite-buom",
+      "sourceFile": "assets/icons/kite-buom.svg"
+    },
+    {
+      "id": "kite-ca-chep",
+      "symbol": "d2-kite-ca-chep",
+      "sourceFile": "assets/icons/kite-ca-chep.svg"
+    },
+    {
+      "id": "kite-sao",
+      "symbol": "d2-kite-sao",
+      "sourceFile": "assets/icons/kite-sao.svg"
+    },
+    {
+      "id": "kite-canh-phuong",
+      "symbol": "d2-kite-canh-phuong",
+      "sourceFile": "assets/icons/kite-canh-phuong.svg"
+    },
+    {
+      "id": "kite-con-cua",
+      "symbol": "d2-kite-con-cua",
+      "sourceFile": "assets/icons/kite-con-cua.svg"
+    },
+    {
+      "id": "kite-hai-au",
+      "symbol": "d2-kite-hai-au",
+      "sourceFile": "assets/icons/kite-hai-au.svg"
+    },
+    {
+      "id": "rare-tem-cu",
+      "symbol": "d2-rare-tem-cu",
+      "sourceFile": "assets/icons/rare-tem-cu.svg"
+    },
+    {
+      "id": "rare-ve-tau-cu",
+      "symbol": "d2-rare-ve-tau-cu",
+      "sourceFile": "assets/icons/rare-ve-tau-cu.svg"
+    },
+    {
+      "id": "rare-hai-do",
+      "symbol": "d2-rare-hai-do",
+      "sourceFile": "assets/icons/rare-hai-do.svg"
+    },
+    {
+      "id": "rare-chia-khoa-co",
+      "symbol": "d2-rare-chia-khoa-co",
+      "sourceFile": "assets/icons/rare-chia-khoa-co.svg"
+    },
+    {
+      "id": "rare-thu-cu",
+      "symbol": "d2-rare-thu-cu",
+      "sourceFile": "assets/icons/rare-thu-cu.svg"
+    },
+    {
+      "id": "rare-la-ban",
+      "symbol": "d2-rare-la-ban",
+      "sourceFile": "assets/icons/rare-la-ban.svg"
+    },
+    {
+      "id": "rare-dong-ho-quyt",
+      "symbol": "d2-rare-dong-ho-quyt",
+      "sourceFile": "assets/icons/rare-dong-ho-quyt.svg"
+    },
+    {
+      "id": "rare-den-bao",
+      "symbol": "d2-rare-den-bao",
+      "sourceFile": "assets/icons/rare-den-bao.svg"
+    },
+    {
+      "id": "rare-ong-nhom",
+      "symbol": "d2-rare-ong-nhom",
+      "sourceFile": "assets/icons/rare-ong-nhom.svg"
+    },
+    {
+      "id": "rare-mo-neo",
+      "symbol": "d2-rare-mo-neo",
+      "sourceFile": "assets/icons/rare-mo-neo.svg"
+    },
+    {
+      "id": "rare-tu-va",
+      "symbol": "d2-rare-tu-va",
+      "sourceFile": "assets/icons/rare-tu-va.svg"
+    },
+    {
+      "id": "rare-dong-xu-co",
+      "symbol": "d2-rare-dong-xu-co",
+      "sourceFile": "assets/icons/rare-dong-xu-co.svg"
+    },
+    {
+      "id": "rare-anh-den-trang",
+      "symbol": "d2-rare-anh-den-trang",
+      "sourceFile": "assets/icons/rare-anh-den-trang.svg"
+    },
+    {
+      "id": "rare-ban-do-pho-co",
+      "symbol": "d2-rare-ban-do-pho-co",
+      "sourceFile": "assets/icons/rare-ban-do-pho-co.svg"
+    },
+    {
+      "id": "rare-ve-xem-hat",
+      "symbol": "d2-rare-ve-xem-hat",
+      "sourceFile": "assets/icons/rare-ve-xem-hat.svg"
+    },
+    {
+      "id": "rare-quat-giay",
+      "symbol": "d2-rare-quat-giay",
+      "sourceFile": "assets/icons/rare-quat-giay.svg"
+    },
+    {
+      "id": "rare-non-la",
+      "symbol": "d2-rare-non-la",
+      "sourceFile": "assets/icons/rare-non-la.svg"
+    },
+    {
+      "id": "rare-am-tra-co",
+      "symbol": "d2-rare-am-tra-co",
+      "sourceFile": "assets/icons/rare-am-tra-co.svg"
+    },
+    {
+      "id": "rare-chuong-xe-dap",
+      "symbol": "d2-rare-chuong-xe-dap",
+      "sourceFile": "assets/icons/rare-chuong-xe-dap.svg"
+    },
+    {
+      "id": "rare-buu-thiep",
+      "symbol": "d2-rare-buu-thiep",
+      "sourceFile": "assets/icons/rare-buu-thiep.svg"
+    },
+    {
+      "id": "rare-mo-hinh-tau",
+      "symbol": "d2-rare-mo-hinh-tau",
+      "sourceFile": "assets/icons/rare-mo-hinh-tau.svg"
+    },
+    {
+      "id": "rare-binh-gom",
+      "symbol": "d2-rare-binh-gom",
+      "sourceFile": "assets/icons/rare-binh-gom.svg"
+    },
+    {
+      "id": "rare-hoa-phuong-ep",
+      "symbol": "d2-rare-hoa-phuong-ep",
+      "sourceFile": "assets/icons/rare-hoa-phuong-ep.svg"
+    },
+    {
+      "id": "rare-dia-than",
+      "symbol": "d2-rare-dia-than",
+      "sourceFile": "assets/icons/rare-dia-than.svg"
+    },
+    {
+      "id": "rare-radio-cu",
+      "symbol": "d2-rare-radio-cu",
+      "sourceFile": "assets/icons/rare-radio-cu.svg"
+    },
+    {
+      "id": "rare-may-anh-phim",
+      "symbol": "d2-rare-may-anh-phim",
+      "sourceFile": "assets/icons/rare-may-anh-phim.svg"
+    },
+    {
+      "id": "rare-coi-tau",
+      "symbol": "d2-rare-coi-tau",
+      "sourceFile": "assets/icons/rare-coi-tau.svg"
+    },
+    {
+      "id": "rare-phao-cuu-sinh",
+      "symbol": "d2-rare-phao-cuu-sinh",
+      "sourceFile": "assets/icons/rare-phao-cuu-sinh.svg"
+    },
+    {
+      "id": "rare-den-long",
+      "symbol": "d2-rare-den-long",
+      "sourceFile": "assets/icons/rare-den-long.svg"
+    },
+    {
+      "id": "rare-so-thuyen-truong",
+      "symbol": "d2-rare-so-thuyen-truong",
+      "sourceFile": "assets/icons/rare-so-thuyen-truong.svg"
+    },
+    {
+      "id": "fish-ca-me-hoa",
+      "symbol": "d2-fish-ca-me-hoa",
+      "sourceFile": "assets/icons/fish-ca-me-hoa.svg",
+      "sourceSrcFile": "assets/icons_d2_gap/fish-ca-me-hoa.svg"
+    },
+    {
+      "id": "fish-ca-troi",
+      "symbol": "d2-fish-ca-troi",
+      "sourceFile": "assets/icons/fish-ca-troi.svg",
+      "sourceSrcFile": "assets/icons_d2_gap/fish-ca-troi.svg"
+    },
+    {
+      "id": "fish-ca-chim-trang",
+      "symbol": "d2-fish-ca-chim-trang",
+      "sourceFile": "assets/icons/fish-ca-chim-trang.svg",
+      "sourceSrcFile": "assets/icons_d2_gap/fish-ca-chim-trang.svg"
+    },
+    {
+      "id": "fish-ca-muong",
+      "symbol": "d2-fish-ca-muong",
+      "sourceFile": "assets/icons/fish-ca-muong.svg",
+      "sourceSrcFile": "assets/icons_d2_gap/fish-ca-muong.svg"
+    },
+    {
+      "id": "fish-ca-chach",
+      "symbol": "d2-fish-ca-chach",
+      "sourceFile": "assets/icons/fish-ca-chach.svg",
+      "sourceSrcFile": "assets/icons_d2_gap/fish-ca-chach.svg"
+    },
+    {
+      "id": "fish-ca-sac-ran",
+      "symbol": "d2-fish-ca-sac-ran",
+      "sourceFile": "assets/icons/fish-ca-sac-ran.svg",
+      "sourceSrcFile": "assets/icons_d2_gap/fish-ca-sac-ran.svg"
+    },
+    {
+      "id": "kite-sao-cang",
+      "symbol": "d2-kite-sao-cang",
+      "sourceFile": "assets/icons/kite-sao-cang.svg",
+      "sourceSrcFile": "assets/icons_d2_gap/kite-sao-cang.svg"
+    },
+    {
+      "id": "kite-nep-song",
+      "symbol": "d2-kite-nep-song",
+      "sourceFile": "assets/icons/kite-nep-song.svg",
+      "sourceSrcFile": "assets/icons_d2_gap/kite-nep-song.svg"
+    },
+    {
+      "id": "kite-canh-hoa",
+      "symbol": "d2-kite-canh-hoa",
+      "sourceFile": "assets/icons/kite-canh-hoa.svg",
+      "sourceSrcFile": "assets/icons_d2_gap/kite-canh-hoa.svg"
+    },
+    {
+      "id": "kite-la-bang",
+      "symbol": "d2-kite-la-bang",
+      "sourceFile": "assets/icons/kite-la-bang.svg",
+      "sourceSrcFile": "assets/icons_d2_gap/kite-la-bang.svg"
+    },
+    {
+      "id": "kite-may-ngang",
+      "symbol": "d2-kite-may-ngang",
+      "sourceFile": "assets/icons/kite-may-ngang.svg",
+      "sourceSrcFile": "assets/icons_d2_gap/kite-may-ngang.svg"
+    },
+    {
+      "id": "kite-thuyen-giay",
+      "symbol": "d2-kite-thuyen-giay",
+      "sourceFile": "assets/icons/kite-thuyen-giay.svg",
+      "sourceSrcFile": "assets/icons_d2_gap/kite-thuyen-giay.svg"
+    },
+    {
+      "id": "dish-com-ca",
+      "symbol": "d2-dish-com-ca",
+      "sourceFile": "assets/icons/dish-com-ca.svg",
+      "sourceSrcFile": "assets/icons_d2_gap/dish-com-ca.svg"
+    },
+    {
+      "id": "dish-com-binh-dan",
+      "symbol": "d2-dish-com-binh-dan",
+      "sourceFile": "assets/icons/dish-com-binh-dan.svg",
+      "sourceSrcFile": "assets/icons_d2_gap/dish-com-binh-dan.svg"
+    },
+    {
+      "id": "dish-bun-rieu",
+      "symbol": "d2-dish-bun-rieu",
+      "sourceFile": "assets/icons/dish-bun-rieu.svg",
+      "sourceSrcFile": "assets/icons_d2_gap/dish-bun-rieu.svg"
+    },
+    {
+      "id": "dish-bun-oc",
+      "symbol": "d2-dish-bun-oc",
+      "sourceFile": "assets/icons/dish-bun-oc.svg",
+      "sourceSrcFile": "assets/icons_d2_gap/dish-bun-oc.svg"
+    },
+    {
+      "id": "dish-banh-da-tron",
+      "symbol": "d2-dish-banh-da-tron",
+      "sourceFile": "assets/icons/dish-banh-da-tron.svg",
+      "sourceSrcFile": "assets/icons_d2_gap/dish-banh-da-tron.svg"
+    },
+    {
+      "id": "dish-bun-cha",
+      "symbol": "d2-dish-bun-cha",
+      "sourceFile": "assets/icons/dish-bun-cha.svg",
+      "sourceSrcFile": "assets/icons_d2_gap/dish-bun-cha.svg"
+    },
+    {
+      "id": "dish-sui-din",
+      "symbol": "d2-dish-sui-din",
+      "sourceFile": "assets/icons/dish-sui-din.svg",
+      "sourceSrcFile": "assets/icons_d2_gap/dish-sui-din.svg"
+    },
+    {
+      "id": "dish-banh-duc-lac",
+      "symbol": "d2-dish-banh-duc-lac",
+      "sourceFile": "assets/icons/dish-banh-duc-lac.svg",
+      "sourceSrcFile": "assets/icons_d2_gap/dish-banh-duc-lac.svg"
+    },
+    {
+      "id": "dish-banh-ran",
+      "symbol": "d2-dish-banh-ran",
+      "sourceFile": "assets/icons/dish-banh-ran.svg",
+      "sourceSrcFile": "assets/icons_d2_gap/dish-banh-ran.svg"
+    },
+    {
+      "id": "dish-chao",
+      "symbol": "d2-dish-chao",
+      "sourceFile": "assets/icons/dish-chao.svg",
+      "sourceSrcFile": "assets/icons_d2_gap/dish-chao.svg"
+    },
+    {
+      "id": "dish-banh-goi",
+      "symbol": "d2-dish-banh-goi",
+      "sourceFile": "assets/icons/dish-banh-goi.svg",
+      "sourceSrcFile": "assets/icons_d2_gap/dish-banh-goi.svg"
+    },
+    {
+      "id": "dish-mien-ga",
+      "symbol": "d2-dish-mien-ga",
+      "sourceFile": "assets/icons/dish-mien-ga.svg",
+      "sourceSrcFile": "assets/icons_d2_gap/dish-mien-ga.svg"
+    },
+    {
+      "id": "rare-quan-co-sut",
+      "symbol": "d2-rare-quan-co-sut",
+      "sourceFile": "assets/icons/rare-quan-co-sut.svg",
+      "sourceSrcFile": "rare-quan-co-sut.svg"
+    },
+    {
+      "id": "rare-phao-luoi-go",
+      "symbol": "d2-rare-phao-luoi-go",
+      "sourceFile": "assets/icons/rare-phao-luoi-go.svg",
+      "sourceSrcFile": "rare-phao-luoi-go.svg"
+    },
+    {
+      "id": "rare-bua-dong-thuyen",
+      "symbol": "d2-rare-bua-dong-thuyen",
+      "sourceFile": "assets/icons/rare-bua-dong-thuyen.svg",
+      "sourceSrcFile": "rare-bua-dong-thuyen.svg"
+    },
+    {
+      "id": "rare-the-cong-cang-cu",
+      "symbol": "d2-rare-the-cong-cang-cu",
+      "sourceFile": "assets/icons/rare-the-cong-cang-cu.svg",
+      "sourceSrcFile": "rare-the-cong-cang-cu.svg"
+    },
+    {
+      "id": "rare-moc-cau-mo-hinh",
+      "symbol": "d2-rare-moc-cau-mo-hinh",
+      "sourceFile": "assets/icons/rare-moc-cau-mo-hinh.svg",
+      "sourceSrcFile": "rare-moc-cau-mo-hinh.svg"
+    },
+    {
+      "id": "rare-kinh-han-cu",
+      "symbol": "d2-rare-kinh-han-cu",
+      "sourceFile": "assets/icons/rare-kinh-han-cu.svg",
+      "sourceSrcFile": "rare-kinh-han-cu.svg"
+    },
+    {
+      "id": "rare-cap-long-com-ca",
+      "symbol": "d2-rare-cap-long-com-ca",
+      "sourceFile": "assets/icons/rare-cap-long-com-ca.svg",
+      "sourceSrcFile": "rare-cap-long-com-ca.svg"
+    },
+    {
+      "id": "rare-khung-dieu-tre",
+      "symbol": "d2-rare-khung-dieu-tre",
+      "sourceFile": "assets/icons/rare-khung-dieu-tre.svg",
+      "sourceSrcFile": "rare-khung-dieu-tre.svg"
+    },
+    {
+      "id": "rare-dui-trong-le",
+      "symbol": "d2-rare-dui-trong-le",
+      "sourceFile": "assets/icons/rare-dui-trong-le.svg",
+      "sourceSrcFile": "rare-dui-trong-le.svg"
+    },
+    {
+      "id": "rare-mam-go-ban-xoi",
+      "symbol": "d2-rare-mam-go-ban-xoi",
+      "sourceFile": "assets/icons/rare-mam-go-ban-xoi.svg",
+      "sourceSrcFile": "rare-mam-go-ban-xoi.svg"
+    },
+    {
+      "id": "rare-long-chim-tre",
+      "symbol": "d2-rare-long-chim-tre",
+      "sourceFile": "assets/icons/rare-long-chim-tre.svg",
+      "sourceSrcFile": "rare-long-chim-tre.svg"
+    },
+    {
+      "id": "rare-bien-go-quan-cu",
+      "symbol": "d2-rare-bien-go-quan-cu",
+      "sourceFile": "assets/icons/rare-bien-go-quan-cu.svg",
+      "sourceSrcFile": "rare-bien-go-quan-cu.svg"
+    },
+    {
+      "id": "rare-ngoi-mai-cu",
+      "symbol": "d2-rare-ngoi-mai-cu",
+      "sourceFile": "assets/icons/rare-ngoi-mai-cu.svg",
+      "sourceSrcFile": "rare-ngoi-mai-cu.svg"
+    }
+  ]
+}
