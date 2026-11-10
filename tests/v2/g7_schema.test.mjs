@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createDb} from '../../server/src/db/db.js';
+import {withSchemaDb} from './fixtures/nx75/lifetime.mjs';
 import {migrate} from '../../server/src/db/migrate.js';
 
 const homes=['v2_home_active','v2_home_furniture','v2_home_layout','v2_home_owned','v2_home_presence','v2_home_receipts','v2_home_starters'];
@@ -8,7 +8,7 @@ const homes=['v2_home_active','v2_home_furniture','v2_home_layout','v2_home_owne
 // 222 is already applied and deliberately schema-qualified. Moving these tables
 // to the migration search_path requires a NEW migration, not an edit to 222.
 for(const mode of ['public','game'])test(`G7 schema: ${mode} migrations keep all seven homes in game; game mode installs server_only`,async t=>{
-  const db=await createDb({driver:'pglite',pgliteDir:'memory'});t.after(()=>db.close());
+  return withSchemaDb(t, async db=>{
   if(mode==='game'){
     await db.exec('CREATE SCHEMA game; CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE hp_game; SET search_path=game,pg_catalog,pg_temp;');
     db.schema='game';
@@ -25,4 +25,5 @@ for(const mode of ['public','game'])test(`G7 schema: ${mode} migrations keep all
   // Public development mode enables RLS in 222 but does not run the game-role
   // hardening hook. Document this exception instead of inventing a policy.
   else assert.deepEqual(policies,[]);
+  });
 });
