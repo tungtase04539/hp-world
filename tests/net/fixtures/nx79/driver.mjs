@@ -4,12 +4,12 @@ import path from 'node:path';
 import {run} from 'node:test';
 import {tap} from 'node:test/reporters';
 import {finished} from 'node:stream/promises';
-import {fileURLToPath} from 'node:url';
+import {fileURLToPath, pathToFileURL} from 'node:url';
 
 const session = process.env.NX79_SESSION;
 const controller = new AbortController();
 const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('NODE_TEST_') && key !== 'NODE_OPTIONS'));
-const instrument = fileURLToPath(new URL('./instrument.mjs', import.meta.url));
+const instrument = pathToFileURL(fileURLToPath(new URL('./instrument.mjs', import.meta.url))).href;
 const events = () => {
   try { return fs.readFileSync(path.join(session, 'events.jsonl'), 'utf8').trim().split('\n').filter(Boolean).map(JSON.parse); }
   catch (error) { if (error.code === 'ENOENT') return []; throw error; }

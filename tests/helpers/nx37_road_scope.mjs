@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {spawn} from 'node:child_process';
-import {fileURLToPath} from 'node:url';
+import {fileURLToPath, pathToFileURL} from 'node:url';
 import {nearBuffer} from '../../tools/qa/cd12c/scope.mjs';
 
 const roadIndices = [104, 406, 407, 590, 591, 592, 593];
@@ -93,7 +93,7 @@ export async function runRoadScopeChild({
   const env = Object.fromEntries(Object.entries({...process.env, ...overrides}).filter(([key]) =>
     !key.startsWith('NODE_TEST_') && key !== 'NODE_OPTIONS' && key !== 'NX37_CHILD_DIR'));
   env.NX37_CHILD_DIR = directory;
-  const command = [process.execPath, '--import', fileURLToPath(new URL('../net/fixtures/nx79/child-owner.mjs', import.meta.url)), ...args];
+  const command = [process.execPath, '--import', pathToFileURL(fileURLToPath(new URL('../net/fixtures/nx79/child-owner.mjs', import.meta.url))).href, ...args];
   fs.writeFileSync(path.join(directory, 'input.json'), JSON.stringify({directory, owner: process.pid, command}));
   let stdout = '', stderr = '', child, code, exitSignal, spawnError, reason, forced = false;
   let closeResolve, stopFailedResolve, terminationCode;
