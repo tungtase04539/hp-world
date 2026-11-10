@@ -332,6 +332,16 @@ async function run() {
     const stale = await api.acquireGpu('stale marker', 1000); stale();
     fs.writeFileSync(api.SERVER_LIVE, 'live'); process.env.HPWORLD_ALLOW_GPU_WHILE_LIVE = '1';
     const allowed = await api.acquireGpu('explicit bypass', 1000); allowed();
+  } else if (scenario === 'stale-gate') {
+    const gate = lock() + '.transitions', old = new Date(Date.now() - 120000);
+    for (const [name, ticket] of [[process.pid + '-' + 'a'.repeat(48), 'ticket-1'], ['junk-entry', 'x']]) {
+      fs.mkdirSync(path.join(gate, name), { recursive: true }); fs.mkdirSync(path.join(gate, name, ticket), { recursive: true });
+      fs.utimesSync(path.join(gate, name), old, old);
+    }
+    const rel = await api.acquireGpu('stale gate', 3000); const dir = rel.lockDir;
+    fs.mkdirSync(path.join(gate, process.pid + '-' + 'b'.repeat(48), 'ticket-1'), { recursive: true });
+    const old2 = new Date(Date.now() - 120000); fs.utimesSync(path.join(gate, process.pid + '-' + 'b'.repeat(48)), old2, old2);
+    rel(); assert.ok(!fs.existsSync(dir), 'release must not leak the lock behind a stale gate entry');
   } else if (scenario === 'exits') {
     for (const action of ['exit', 'SIGINT', 'SIGTERM']) for (const lost of [false, true]) {
       const h = await held(); let b;

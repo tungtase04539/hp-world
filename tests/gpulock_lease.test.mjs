@@ -25,6 +25,7 @@ const cases = [
   ['a queued child never switches to a replacement parent generation', 'parent-wait'],
   ['a lost child cannot delete a replacement parent or its child', 'child-release'],
   ['server-live wait, stale markers and timeout retain their behavior', 'server'],
+  ['stale or unparseable gate entries expire and never wedge acquire or release', 'stale-gate'],
   ['exit and both signal handlers clean up only their own generation', 'exits'],
   ['CLI forwards generation metadata and preserves nested child exit codes', 'cli'],
 ];

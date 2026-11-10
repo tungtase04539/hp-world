@@ -67,7 +67,8 @@ const reapable = owner => owner.pid && !alive(owner.pid) || Date.now() - owner.m
 function removeUnique(dir, parent, pattern) {
   const absolute = path.resolve(dir);
   if (path.dirname(absolute) !== path.resolve(parent) || !pattern.test(path.basename(absolute))) throw new Error('gpulock: invalid cleanup target');
-  fs.rmSync(absolute, { recursive: true, force: true });
+  try { fs.rmSync(absolute, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }); return true; }
+  catch { return false; } // transient EBUSY/EPERM: leave it; the gate ages it out
 }
 
 // A short filesystem bakery gate serializes *synchronous* ownership transitions
@@ -79,6 +80,9 @@ function removeUnique(dir, parent, pattern) {
 const inTransition = new Set();
 const BUSY = Symbol('transition busy');
 const claimPattern = /^\d+-[a-f0-9]{48}$/;
+// A transition takes milliseconds; an older gate entry is stale (hung waiter,
+// reused PID, unparseable name) and must not wedge the GPU forever.
+const GATE_STALE_MS = 30000;
 function transition(slot, action, waitMs = 0) {
   if (inTransition.has(slot)) return action();
   const gate = `${lockFor(slot)}.transitions`;
@@ -88,8 +92,16 @@ function transition(slot, action, waitMs = 0) {
   const participants = () => {
     const entries = [];
     for (const name of fs.readdirSync(gate)) {
+      const dir = path.join(gate, name);
+      let age;
+      try { age = Date.now() - fs.statSync(dir).mtimeMs; } catch { continue; }
+      if (age > GATE_STALE_MS) {
+        if (claimPattern.test(name)) removeUnique(dir, gate, claimPattern);
+        else try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }); } catch {}
+        continue;
+      }
       if (!claimPattern.test(name)) { entries.push({ name, ticket: null }); continue; }
-      const dir = path.join(gate, name), pid = Number(name.split('-')[0]);
+      const pid = Number(name.split('-')[0]);
       if (!alive(pid)) { removeUnique(dir, gate, claimPattern); continue; }
       try {
         const ticket = fs.readdirSync(dir).find(n => /^ticket-\d+$/.test(n));
@@ -240,7 +252,8 @@ export async function acquireGpu(who = 'unknown', timeoutMs = 3 * 60 * 60 * 1000
   let inherited; // Capture once; a waiting child never switches to a replacement parent.
   for (;;) {
     await waitServerIdle(who, Math.max(0, timeoutMs - (Date.now() - t0)));
-    const rel = transition(slot, () => {
+    let rel;
+    try { rel = transition(slot, () => {
       if (inherited === undefined) inherited = inheritedOwner(slot);
       if (inherited && !parentsMatch(inherited.parents)) inherited = null;
       if (inherited) {
@@ -259,10 +272,10 @@ export async function acquireGpu(who = 'unknown', timeoutMs = 3 * 60 * 60 * 1000
         }
       }
       return null;
-    });
+    }); } catch { rel = BUSY; } // gate trouble is retried until the timeout
     if (rel && rel !== BUSY) return rel;
     if (Date.now() - t0 > timeoutMs) throw new Error('gpulock: hết thời gian chờ khoá GPU');
-    await new Promise(r => setTimeout(r, gpuWaitPollMs()));
+    await new Promise(r => setTimeout(r, gpuWaitPollMs() + Math.random() * (process.env.HPW_GPU_WAIT_POLL_MS ? 100 : 2000)));
   }
 }
 
