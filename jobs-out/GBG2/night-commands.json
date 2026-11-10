@@ -1,0 +1,67 @@
+[
+  {
+    "name": "night-t1-off",
+    "args": [
+      "tools/qa/gfx/xb2ch_probe.mjs",
+      "--gpu",
+      "--asset-root",
+      "C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\wt\\GBG2\\jobs-out\\GBG2\\assets-cache",
+      "--tier",
+      "1",
+      "--atomic-camera",
+      "--settled",
+      "--frames",
+      "8",
+      "--scenes",
+      "C2",
+      "--conditions",
+      "night",
+      "--out",
+      "C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\wt\\GBG2\\jobs-out\\GBG2\\night-t1-off"
+    ],
+    "status": 0,
+    "startedAt": "2026-11-10T10:35:09.863Z",
+    "finishedAt": "2026-11-10T10:35:45.585Z",
+    "timeoutMs": 1200000
+  },
+  {
+    "name": "night-t1-on",
+    "args": [
+      "tools/qa/gfx/xb2ch_probe.mjs",
+      "--gpu",
+      "--asset-root",
+      "C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\wt\\GBG2\\jobs-out\\GBG2\\assets-cache",
+      "--tier",
+      "1",
+      "--atomic-camera",
+      "--settled",
+      "--frames",
+      "8",
+      "--scenes",
+      "C2",
+      "--conditions",
+      "night",
+      "--out",
+      "C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\wt\\GBG2\\jobs-out\\GBG2\\night-t1-on",
+      "--kits"
+    ],
+    "status": 0,
+    "startedAt": "2026-11-10T10:35:45.588Z",
+    "finishedAt": "2026-11-10T10:36:32.134Z",
+    "timeoutMs": 1200000
+  },
+  {
+    "name": "night-t1-compare",
+    "args": [
+      "tools/qa/gfx/xb2ch_compare.mjs",
+      "night",
+      "C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\wt\\GBG2\\jobs-out\\GBG2\\night-t1-off",
+      "C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\wt\\GBG2\\jobs-out\\GBG2\\night-t1-on",
+      "C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\wt\\GBG2\\jobs-out\\GBG2\\night-t1.json"
+    ],
+    "status": 0,
+    "startedAt": "2026-11-10T10:36:32.135Z",
+    "finishedAt": "2026-11-10T10:36:32.268Z",
+    "timeoutMs": 1200000
+  }
+]

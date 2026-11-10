@@ -1,0 +1,37 @@
+[
+  {
+    "name": "planner-injected",
+    "args": [
+      "jobs-out/GBG2/planner-offline.mjs"
+    ],
+    "status": 0,
+    "signal": null,
+    "timeoutMs": 120000,
+    "startedAt": "2026-11-10T10:36:34.109Z",
+    "finishedAt": "2026-11-10T10:36:34.351Z"
+  },
+  {
+    "name": "planner-timing",
+    "args": [
+      "tools/gfx/street_timing.mjs",
+      "C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\wt\\GBG2\\jobs-out\\GBG2\\planner-timing.json"
+    ],
+    "status": 1,
+    "signal": null,
+    "timeoutMs": 1200000,
+    "startedAt": "2026-11-10T10:36:34.352Z",
+    "finishedAt": "2026-11-10T10:38:27.072Z"
+  },
+  {
+    "name": "gbg1-clock-tests",
+    "args": [
+      "--test",
+      "tests/gfx_gbg1_gpu.test.mjs"
+    ],
+    "status": 0,
+    "signal": null,
+    "timeoutMs": 120000,
+    "startedAt": "2026-11-10T10:38:27.074Z",
+    "finishedAt": "2026-11-10T10:38:27.420Z"
+  }
+]
