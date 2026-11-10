@@ -9,7 +9,7 @@ export function createShopCartMaterials(){
       const transparent=params.opacity<1;
       const material=new THREE.MeshStandardMaterial({...params,vertexColors:true,
         transparent,depthWrite:!transparent,side:THREE.DoubleSide});
-      material.name='shop-cart/'+token;material.forceSinglePass=true;
+      material.name='shop-cart/'+token;if(!transparent)material.forceSinglePass=true;
       materials.set(token,material);
     }
   }catch(error){for(const material of materials.values())material.dispose();throw error;}
