@@ -13590,3 +13590,9 @@ NX05 (08/11): G15c producer có NX05_WORLD_MATERIAL_V1 + materialPort tuỳ ch�
 - Báo cáo và bằng chứng host: `docs/GBG1_REPORT.md`, `jobs-out/GBG1/`; giữ các kết quả box cũ làm lịch sử và đối chứng lỗi kiểm thử với đúng SHA noibo, không suy toàn bộ Gate B đạt từ một phần đo.
 - Strict OFF T1 đạt 16/16; T3 ba cặp chỉ 11/16, 13/16, 15/16 ảnh exact. Pixel C4_night (91,107) bằng [36,35,31,255] ở cả sáu ảnh hardware, nhưng các repeat candidate có audit PASS vẫn lệch 262/54 pixel ở góc khác: có biến thiên capture cùng nguồn, chưa chứng minh riêng lỗi GPU. Một audit OFF base vẫn có PID chưa rõ loại; giữ FAIL và toàn bộ lượt gốc/thu lại, không lặp đến khi xanh hoặc dùng tolerance.
 - Watchdog QA `xb10_watchdog.mjs` phải lấy PID/parent/creation bằng CIM trên Windows; `/proc` gây ENOENT sau spawn và giữ timer/child sống. Giữ nguyên kiểm tra ownership/PID reuse và deadline; ba test watchdog đạt sau nhánh Windows, normal-exit case đỏ trên base. Selector host đặt Node test timeout 120 s; module I1e/build-pages vượt deadline được dừng theo ownership, giữ lỗi và bằng chứng riêng. Lượt cuối hoàn tất `TEST_SELECT pass=329 fail=60 files=45 ms=1041457 skip=3`, full=false; không gọi timeout là PASS hoặc tự suy mọi lỗi đỏ đều có trên base.
+
+
+## NK1d (2026-11-10)
+
+- Mac NK1dd dừng NO-GO: hai archive `box-attach/NK1-mac/host-inputs-NK1d.tar` và `nk1b-out.tar` chưa được cấp; không có facts/EXECUTION/checker hoặc verified body output. Sáu Requires symbol có thật nhưng không thay thế input nhị phân. Không tạo geometry hoặc pilot_contract validated.
+- Acceptance witness mới có đúng một host skip dưới NPC5_HOST guard; FEATURE assertion đỏ cả candidate và untouched detached BASE, host bật rõ đỏ vì thiếu actual pilot manifest. Đây chưa phải integration/visual acceptance. Không có capture/GPU/owner-view claim; NK1e–j giữ owner gate. Báo cáo `docs/NK1d_REPORT.md`, evidence `jobs-out/NK1dd/`.

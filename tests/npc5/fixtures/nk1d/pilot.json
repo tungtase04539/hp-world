@@ -1,0 +1,16 @@
+{
+  "assetPin": "50c4ff4912ca9628497000cc06d615891e62acff",
+  "pilots": [
+    { "n": 5, "id": "coba" },
+    { "n": 8, "id": "tour_minh" },
+    { "n": 14, "id": "dieu_bt" },
+    { "n": 37, "id": "captain" },
+    { "n": 46, "id": "hue_nhanghi" },
+    { "n": 51, "id": "sau_bien3" }
+  ],
+  "provisions": [
+    { "path": "tools/npc5/pilot.mjs", "symbol": "CLI --build / --capture" },
+    { "path": "tools/npc5/blender/pilot.py", "symbol": "def build_family(" },
+    { "path": "content/v2/npc5/pilot_contract.json", "symbol": "status validated; ownerLook pending" }
+  ]
+}
