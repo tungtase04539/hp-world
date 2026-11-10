@@ -9,7 +9,26 @@ import {applyHunks} from '../tools/gfx/apply_migration.mjs';
 const root=path.resolve(process.env.X0A_TEST_TREE||fileURLToPath(new URL('..',import.meta.url))),target='186';
 const manifest=()=>JSON.parse(fs.readFileSync(path.join(root,'docs/gfx/X0a_migration.json'),'utf8'));
 test('X0a target revision',async()=>assert.equal((await import(pathToFileURL(path.join(root,'lib/three.module.js')).href)).REVISION,target));
-test('X0a all static shader targets exist',async()=>{const r=await audit({three:path.join(root,'lib/three.module.js'),tree:root});assert.deepEqual(r.targets.filter(t=>t.status==='missing'),[]);});
+test('X0a all static shader targets exist',async()=>{
+ const r=await audit({three:path.join(root,'lib/three.module.js'),tree:root});assert.deepEqual(r.targets.filter(t=>t.status==='missing'),[]);
+ assert.equal(r.revision,target);assert.equal(r.resolution,'complete');assert.deepEqual(r.unresolved,[]);
+ for(const [file,line,producer]of [
+  ['js/gfx/surfaces/ground.js',12,'js/landuse.js'],
+  ['js/gfx/surfaces/road.js',38,'js/roadtex.js'],
+  ['js/gfx/surfaces/road.js',43,'js/roadtex.js'],
+  ['js/gfx/surfaces/road.js',52,'js/roadtex.js'],
+  ['js/cityx_materials.js',50,'js/citygen.js'],
+  ['js/act3d/chess-fx.js',21,'js/post.js'],
+ ]){
+  const row=r.targets.find(t=>t.file===file&&t.line===line);assert.equal(row?.status,'self',file+':'+line);
+  assert.ok(row.provenance.producers.some(p=>p.file===producer&&p.line>0&&p.role==='transform'),JSON.stringify(row));
+  assert.deepEqual(row.provenance.consumer,{file,line,receiver:row.receiver});assert.match(row.provenance.ordering,/input before consumer/);
+ }
+ const ground=r.targets.find(t=>t.file==='js/gfx/surfaces/ground.js'&&t.line===12);
+ assert.ok(ground.provenance.producers.some(p=>p.role==='hook call'&&p.file===ground.file&&p.line===10));
+ const ink=r.targets.find(t=>t.file==='js/act3d/chess-fx.js'&&t.line===21);
+ assert.ok(ink.provenance.producers.some(p=>p.file==='js/main.js'&&p.line===125&&p.activation?.some(a=>a.file==='js/main.js'&&a.line===945)));
+});
 test('X0a WebGL2 only, deferred owner text is explicit',()=>{
  let hunks=[];try{hunks=manifest();}catch{}
  const bad=[];for(const f of files(path.join(root,'js'))){const src=fs.readFileSync(f,'utf8'),file=path.relative(root,f);for(const m of webgl1Matches(src)){
@@ -48,6 +67,18 @@ test('X0a extractor tracks aliases, replaceAll, split/join and global assignment
  const r=extract(source);assert.deepEqual(r.map(t=>t.operation),['replaceAll','split','assignment','assignment']);assert.equal(r[0].target,'#include <common>');assert.equal(r[1].regex.pattern,'#include <map_fragment>');
  const missing=checkTargets(extract("s.vertexShader=s.vertexShader.replace('#include <gone>','#include <gone>');"),{ShaderChunk:{},ShaderLib:{}},insertedTexts("s.vertexShader=s.vertexShader.replace('#include <gone>','#include <gone>');",'fixture'));
  assert.equal(missing[0].status,'missing');
+});
+test('NX14 real ground target producer and previous-hook mutations stay missing',async()=>{
+ const T=await import(pathToFileURL(path.join(root,'lib/three.module.js')).href),file='js/gfx/surfaces/ground.js';
+ const sources=new Map(files(path.join(root,'js')).map(f=>[path.relative(root,f).split(path.sep).join('/'),fs.readFileSync(f,'utf8')]));
+ const original=sources.get(file),run=(source,producer=sources.get('js/landuse.js'))=>{
+  const context={sources:new Map(sources).set(file,source).set('js/landuse.js',producer)};
+  return checkTargets(extract(source,file,context),T,[]).find(t=>t.line===12);
+ };
+ assert.equal(run(original).status,'self');
+ assert.equal(run(original.replace(".replace('vec3 luClass(float c,'", ".replace('vec3 absentLuClass(float c,'")).status,'missing');
+ assert.equal(run(original,sources.get('js/landuse.js').replace('vec3 luClass(float c,','vec3 renamedLuClass(float c,')).status,'missing');
+ assert.equal(run(original.replace('prev.call(mat,sh,r);','')).status,'missing');
 });
 test('X0a WebGL1 scan excludes comments and ordinary shader/asset strings',()=>{
  assert.deepEqual(webgl1Matches("// isWebGL2 gl1\nconst a='base64gl1'; const b='texture2D(map, uv)';"),[]);
