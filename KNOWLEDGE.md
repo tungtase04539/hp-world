@@ -13582,3 +13582,8 @@ NX05 (08/11): G15c producer có NX05_WORLD_MATERIAL_V1 + materialPort tuỳ ch�
 - XB10bF dispatch root `0b1403ba48abd4a4a5087792b1d152eb71c9b155`: inputs 32/32, bundle REQUIRES 43/43 và task file contracts 49/49 đạt. Import thật xác nhận đủ tám callable street pass và world gọi prepareKits; hai blocker triển khai của lượt trước đã hết.
 - Gate nghiệm thu vẫn STALL theo TASK: docs/gfx/XB5b_HANDOFF.md status PARTIAL (owner ghi 268 offline excess, 0/240 ON cell); docs/XB2cHFU_REPORT.md vẫn NO-GO, ghi T3/OFF/selector và hardening chờ xác minh. Không làm thay owner; chưa tạo registry/overlay/binding, không chạy acceptance browser hoặc nhận các kết quả cũ thành phép đo mới.
 - Membership thật gfx2=1 đủ 14 key và streetEnabled=true, nên XB10_ON=gfx2=1. gfx2=1,street chỉ street/core, warning unknown1, không dùng. Bằng chứng hash/import và 288 count rows UNMEASURED ở /work/evidence/xb10b/; docs/XB10b_REPORT.md ghi PARTIAL. no GPU timing, colour or Gate B claim.
+
+## NK1d (2026-11-10)
+
+- Lượt host `mac/NK1d`, BASE `433f29fb31f08504640c06474356f834e1619163`: thiếu đúng thư mục nhập `jobs-out/SPEC_NK1/host-inputs/NK1d` và manifest `jobs-out/NK1b/out/MANIFEST.json`. Sáu Requires symbol/schema có trong repo không thay thế được body v2 và source đã kiểm hash. Báo cáo `docs/NK1d_REPORT.md`, bằng chứng `/Users/macstudio/hp-world-work/jobs-out/NK1d/` ghi NO-GO và các cổng chưa chạy.
+- Không tạo pilot receipt validated, geometry thay thế hoặc ảnh giả. NK1b vẫn cần owner sửa hair/card/cap và chứng minh bảo toàn face/neck theo báo cáo upstream trước khi NK1d dùng body. Owner look vẫn pending; NK1e–NK1j tiếp tục held tới khi orchestrator ghi `OWNER_APPROVED NK1-pilot`.
