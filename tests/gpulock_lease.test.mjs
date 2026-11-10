@@ -12,7 +12,7 @@ const helper = new URL('../tools/qa/gpulock.mjs', import.meta.url).href;
 const cases = [
   ['release keeps replacement B after A loses its generation', 'release'],
   ['heartbeat cannot refresh a replacement generation', 'heartbeat'],
-  ['seven public exports and private paths preserve their contracts', 'contracts'],
+  ['all 7 public exports and private paths preserve their contracts', 'contracts'],
   ['48 repeated releases restore exactly the owned process listeners', 'listeners'],
   ['reaping revalidates a delayed observation before retiring a directory', 'reap-race'],
   ['reaping rechecks the heartbeat age after claiming an observed generation', 'reap-refresh'],
@@ -22,6 +22,7 @@ const cases = [
   ['both GPUs, slot 2 and the safety downgrade preserve serialization', 'slots'],
   ['nested sequential descendants and concurrent siblings use child generations', 'children'],
   ['a disappearing parent during child acquisition falls back safely', 'parent-race'],
+  ['a queued child never switches to a replacement parent generation', 'parent-wait'],
   ['a lost child cannot delete a replacement parent or its child', 'child-release'],
   ['server-live wait, stale markers and timeout retain their behavior', 'server'],
   ['exit and both signal handlers clean up only their own generation', 'exits'],
@@ -38,7 +39,7 @@ for (const [name, scenario] of cases) {
     assert.match(path.basename(absolute), /^nx35-lease-/);
     const env = { ...process.env };
     for (const key of Object.keys(env)) {
-      if (/^HPWORLD_GPU_LOCK|^HPW_GPU|^HPWORLD_ALLOW_GPU_WHILE_LIVE$/.test(key)) delete env[key];
+      if (/^HPWORLD_GPU_LOCK|^HPW_GPU|^HPWORLD_ALLOW_GPU_WHILE_LIVE$|^(?:TMP|TEMP|TMPDIR|LOCALAPPDATA)$|^NX35_/i.test(key)) delete env[key];
     }
     Object.assign(env, {
       TMP: root, TEMP: root, TMPDIR: root, LOCALAPPDATA: root,

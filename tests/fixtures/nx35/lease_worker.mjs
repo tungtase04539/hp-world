@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { spawn } from 'node:child_process';
+import childProcess, { spawn } from 'node:child_process';
+import { syncBuiltinESMExports } from 'node:module';
 import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
@@ -44,6 +45,14 @@ globalThis.setInterval = (fn, ms, ...args) => {
 };
 globalThis.clearInterval = timer => { if (!beats.delete(timer)) realClear(timer); };
 globalThis.setTimeout = (fn, ms, ...args) => realTimeout(fn, fastServer && ms === 15000 ? 5 : ms, ...args);
+if (scenario === 'cli-entry') {
+  // Execute the real CLI entry point with bounded subprocesses. No production
+  // test API is needed; this adapter only supplies local process/time limits.
+  const nativeSpawn = childProcess.spawn;
+  childProcess.spawn = (cmd, args, options) => nativeSpawn(cmd, args, { ...options, cwd, timeout: 8000, windowsHide: true });
+  syncBuiltinESMExports();
+  process.argv = [process.execPath, fileURLToPath(helper), ...process.argv.slice(3)];
+}
 const api = await import(helper);
 for (const p of [api.GPU_SLOTS_OVERRIDE, api.SERVER_LIVE]) inside(p);
 const lock = (gpu = 'igpu', n = 1) => path.join(root, gpu === 'dgpu' ? 'hpworld_gpu_dgpu.lock' : 'hpworld_gpu.lock') + (n === 1 ? '' : `.${n}`);
@@ -68,7 +77,7 @@ function inherit(dir, pid = process.pid, generation = token(dir), withDir = fals
   if (withDir) process.env[key + '_DIR'] = dir; else delete process.env[key + '_DIR'];
 }
 const clearInheritance = () => {
-  for (const key of Object.keys(process.env)) if (/^HPWORLD_GPU_LOCK/.test(key)) delete process.env[key];
+  for (const key of Object.keys(process.env)) if (/^HPWORLD_GPU_LOCK/i.test(key)) delete process.env[key];
 };
 const children = new Set();
 function launch(mode = 'holder', extra = {}, args = []) {
@@ -109,7 +118,11 @@ async function timedOut(promise) { await assert.rejects(promise, /gpulock:/); }
 
 async function run() {
   if (scenario === 'holder') {
+    const start = process.env.NX35_BARRIER === '1' ? new Promise(resolve => process.once('message', m => {
+      assert.equal(m.action, 'go'); resolve();
+    })) : Promise.resolve();
     process.send({ type: 'started' });
+    await start;
     const rel = await api.acquireGpu('isolated holder', 5000);
     process.send({ type: 'ready', dir: rel.lockDir, token: token(rel.lockDir), pid: process.pid });
     process.on('message', m => {
@@ -154,7 +167,11 @@ async function run() {
     assert.deepEqual(api.gpuChromeArgs(), ['--force_low_power_gpu', '--hpw-slot=igpu']);
     const rel = await api.acquireGpu(); assert.equal(typeof rel, 'function'); assert.equal(rel.lockDir, lock());
     assert.match(token(rel.lockDir), /^[\da-f-]{32,}$/); const a = token(rel.lockDir); rel();
-    const next = await api.acquireGpu(); assert.notEqual(token(next.lockDir), a); next();
+    const next = await api.acquireGpu(); assert.notEqual(token(next.lockDir), a);
+    const old = new Date(Date.now() - 60000); fs.utimesSync(next.lockDir, old, old);
+    for (const beat of [...beats]) beat.fn();
+    assert.ok(fs.statSync(next.lockDir).mtimeMs > old.getTime(), 'owned generation still receives its heartbeat');
+    next();
     assert.ok(!fs.existsSync(lock()));
   } else if (scenario === 'listeners') {
     const events = ['exit', 'SIGINT', 'SIGTERM'];
@@ -171,6 +188,12 @@ async function run() {
       remove(rel.lockDir);
     }
     assert.equal(beats.size, 0);
+    const a = await api.acquireGpu('independent A', 1000, 'igpu');
+    const b = await api.acquireGpu('independent B', 1000, 'dgpu');
+    const bListeners = events.map(e => process.listeners(e).at(-1));
+    a(); assert.deepEqual(events.map(e => process.listenerCount(e)), baseline.map(n => n + 1));
+    events.forEach((e, i) => assert.ok(process.listeners(e).includes(bListeners[i])));
+    b(); assert.deepEqual(events.map(e => process.listenerCount(e)), baseline);
     console.log(`LISTENERS cycles=48 baseline=${baseline} final=${events.map(e => process.listenerCount(e))} timers=${beats.size}`);
     for (const e of events) process.removeListener(e, outsider);
   } else if (scenario === 'reap-race' || scenario === 'reap-refresh') {
@@ -191,10 +214,13 @@ async function run() {
     assert.equal(owner(dir), b, 'replacement/fresh generation survives delayed reap');
   } else if (scenario === 'reap-policy') {
     const dead = launch('pid-only'); await dead.done; children.delete(dead);
-    for (const [text, age] of [[record(dead.pid), 0], ['unparseable legacy record', 21 * 60000], [record(process.pid), 4 * 3600000]]) {
+    for (const [text, age] of [[record(dead.pid), 0], [`legacy pid=${dead.pid}`, 0], ['unparseable legacy record', 21 * 60000], [record(process.pid), 4 * 3600000]]) {
       makeOwner(lock(), text, age);
       const rel = await api.acquireGpu('reaper', 1000); assert.notEqual(owner(lock()), text); rel();
     }
+    makeOwner(lock(), 'missing identity'); fs.unlinkSync(ownerPath(lock()));
+    const expired = new Date(Date.now() - 21 * 60000); fs.utimesSync(lock(), expired, expired);
+    const absent = await api.acquireGpu('expired unreadable identity', 1000); assert.ok(token(absent.lockDir)); absent();
     makeOwner(lock(), record()); await timedOut(api.acquireGpu('fresh live', 0));
     remove(lock()); makeOwner(lock(), 'fresh malformed'); await timedOut(api.acquireGpu('fresh malformed', 0));
   } else if (scenario === 'tokens') {
@@ -211,16 +237,22 @@ async function run() {
     process.env.HPW_GPU_SLOTS = '2'; inherit(lock(), process.pid, 'stale');
     const fallback = await api.acquireGpu('ordinary slot fallback', 1000); assert.equal(fallback.lockDir, lock('igpu', 2)); fallback();
   } else if (scenario === 'contenders') {
-    for (const gpu of ['igpu', 'dgpu']) {
-      const a = launch('holder', { HPW_GPU: gpu }), b = launch('holder', { HPW_GPU: gpu });
-      await message(a, 'started'); await message(b, 'started');
+    for (const gpu of ['igpu', 'dgpu']) for (const capacity of [1, 2]) {
+      if (capacity === 1) makeOwner(lock(gpu), 'expired malformed contested owner', 21 * 60000);
+      const contenders = Array.from({ length: capacity + 1 }, () => launch('holder', {
+        HPW_GPU: gpu, HPW_GPU_SLOTS: String(capacity), NX35_BARRIER: '1',
+      }));
+      for (const child of contenders) await message(child, 'started');
+      for (const child of contenders) child.send({ action: 'go' });
       const end = Date.now() + 4000;
-      while (![a, b].some(p => p.messages.some(m => m.type === 'ready'))) { assert.ok(Date.now() < end); await sleep(10); }
+      while (contenders.filter(p => p.messages.some(m => m.type === 'ready')).length < capacity) { assert.ok(Date.now() < end); await sleep(10); }
       await sleep(350);
-      const admitted = [a, b].filter(p => p.messages.some(m => m.type === 'ready'));
-      assert.equal(admitted.length, 1, 'never admit both contenders into one slot');
-      const winner = admitted[0], waiter = winner === a ? b : a;
-      await finish(winner); await message(waiter, 'ready'); await finish(waiter);
+      const admitted = contenders.filter(p => p.messages.some(m => m.type === 'ready'));
+      assert.equal(admitted.length, capacity, 'never exceed capacity or admit two contenders into one slot');
+      assert.equal(new Set(admitted.map(p => p.messages.find(m => m.type === 'ready').dir)).size, capacity);
+      const waiter = contenders.find(p => !admitted.includes(p));
+      await finish(admitted[0]); await message(waiter, 'ready'); await finish(waiter);
+      for (const child of admitted.slice(1)) await finish(child);
     }
   } else if (scenario === 'slots') {
     process.env.HPW_GPU_SLOTS = '2';
@@ -249,19 +281,46 @@ async function run() {
     assert.ok(!b.messages.some(m => m.type === 'ready'));
     await finish(a.child); await message(b, 'ready'); await finish(b); parent();
   } else if (scenario === 'parent-race') {
+    for (const stage of ['before-mkdir', 'after-mkdir', 'before-owner-write']) {
+      clearInheritance();
+      const parent = await api.acquireGpu('parent', 1000); inherit(parent.lockDir);
+      const mkdir = fs.mkdirSync, write = fs.writeFileSync; let injected = false;
+      const disappear = () => { injected = true; parent(); };
+      fs.mkdirSync = (dir, ...args) => {
+        const child = path.resolve(dir) === path.join(lock(), 'child');
+        if (child && !injected && stage === 'before-mkdir') disappear();
+        const result = mkdir(dir, ...args);
+        if (child && !injected && stage === 'after-mkdir') disappear();
+        return result;
+      };
+      fs.writeFileSync = (file, ...args) => {
+        if (path.resolve(file) === ownerPath(path.join(lock(), 'child')) && !injected && stage === 'before-owner-write') disappear();
+        return write(file, ...args);
+      };
+      let rel;
+      try { rel = await api.acquireGpu('parent vanished', 2000); }
+      finally { fs.mkdirSync = mkdir; fs.writeFileSync = write; }
+      assert.ok(injected, stage); assert.equal(rel.lockDir, lock(), stage); rel();
+    }
+  } else if (scenario === 'parent-wait') {
+    process.env.HPW_GPU_SLOTS = '2';
     const parent = await api.acquireGpu('parent', 1000); inherit(parent.lockDir);
-    const mkdir = fs.mkdirSync; let injected = false;
-    fs.mkdirSync = (dir, ...args) => {
-      if (path.resolve(dir) === path.join(lock(), 'child') && !injected) { injected = true; parent(); }
-      return mkdir(dir, ...args);
-    };
-    let rel;
-    try { rel = await api.acquireGpu('parent vanished', 2000); } finally { fs.mkdirSync = mkdir; }
-    assert.ok(injected); assert.equal(rel.lockDir, lock()); rel();
+    const blocker = await api.acquireGpu('first child', 1000);
+    const queued = launch('holder'); await message(queued, 'started'); await sleep(350);
+    assert.ok(!queued.messages.some(m => m.type === 'ready'), 'inherited siblings cannot escape to free slot 2');
+    const b = replace(parent.lockDir); makeOwner(path.join(lock(), 'child'));
+    const c = owner(path.join(lock(), 'child'));
+    const next = await message(queued, 'ready'); assert.equal(next.dir, lock('igpu', 2));
+    blocker(); parent(); await finish(queued);
+    assert.equal(owner(lock()), b); assert.equal(owner(path.join(lock(), 'child')), c);
   } else if (scenario === 'child-release') {
     const parent = await api.acquireGpu('parent', 1000); inherit(parent.lockDir);
     const child = await api.acquireGpu('child', 1000); const b = replace(parent.lockDir);
     makeOwner(path.join(lock(), 'child')); const c = owner(path.join(lock(), 'child'));
+    const old = new Date(Date.now() - 60000); fs.utimesSync(lock(), old, old); fs.utimesSync(path.join(lock(), 'child'), old, old);
+    const times = [fs.statSync(lock()).mtimeMs, fs.statSync(path.join(lock(), 'child')).mtimeMs];
+    for (const beat of [...beats]) beat.fn();
+    assert.deepEqual([fs.statSync(lock()).mtimeMs, fs.statSync(path.join(lock(), 'child')).mtimeMs], times);
     child(); parent(); assert.equal(owner(lock()), b); assert.equal(owner(path.join(lock(), 'child')), c);
   } else if (scenario === 'server') {
     fastServer = true;
@@ -283,7 +342,7 @@ async function run() {
       else assert.ok(!fs.existsSync(h.dir));
     }
   } else if (scenario === 'cli') {
-    const cli = spawn(process.execPath, [fileURLToPath(helper), 'run', '--gpu', 'dgpu', '--', process.execPath, fileURLToPath(helper), 'run', '--', process.execPath, script, 'cli-leaf'], {
+    const cli = spawn(process.execPath, [script, 'cli-entry', 'run', '--gpu', 'dgpu', '--', process.execPath, script, 'cli-entry', 'run', '--', process.execPath, script, 'cli-leaf'], {
       cwd, env: { ...process.env }, timeout: 10000, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'],
     });
     children.add(cli); let err = ''; cli.stderr.on('data', x => { err += x; }); cli.stdout.resume();
