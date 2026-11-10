@@ -42,6 +42,7 @@ export async function createComposition() {
   async function finish() {
     clear(); if (!context) return null;
     const { library, port, ledger } = context;
+    const before = memory();
     port.dispose(); port.dispose();
     check(ledger.releases === 1, 'port must return exactly one real library lease');
     check(library.stats().pools.every(p => p.used === 0), 'acquired pool rows retained');
@@ -49,6 +50,8 @@ export async function createComposition() {
     library.dispose(); context = null; result.after = draw(); result.finalLedger = { ...ledger };
     // Preserve measurements and let the caller report the failed gate while
     // still measuring the next profile in this SAME browser session.
+    result.resources = { before, textures: { before: before.textures, after: result.after.memory.textures,
+      disposed: before.textures - result.after.memory.textures } };
     result.resourceCheckPass = result.after.memory.geometries === 0 && result.after.memory.textures === 0;
     return result;
   }

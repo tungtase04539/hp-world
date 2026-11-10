@@ -74,6 +74,10 @@ export async function openGame(options) {
     catch (error) { summary.shutdownError = String(error); game.errors.push('NX18 cleanup: ' + String(error)); }
     save();
   }
+  if (summary.shutdown?.final?.resourceCheckPass === false) {
+    summary.compositionPass = false;
+    game.errors.push('NX18 shutdown GPU resources retained: ' + JSON.stringify(summary.shutdown.final.after.memory));
+  }
   // diag receives this exact game object and runs all its original assertions.
   summary.phase = 'diag'; save();
   const close = game.close;
