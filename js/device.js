@@ -63,7 +63,9 @@ const RE_SOFT = /SwiftShader|llvmpipe|Software|Basic Render|Microsoft Basic|Mesa
 // Đo 21/10/2026: máy i5-12400F + RTX 5060 (quán net), Chrome 155 "WebGL: Software only" (SwANGLE) → fps rất thấp kể cả Nhẹ.
 export const SOFTWARE_GL = RE_SOFT.test(GPU_NAME);
 // GPU rời mạnh → TIER 3 (Radeon RX/Pro/VII là card rời; "Radeon(TM) 890M Graphics" là iGPU → KHÔNG khớp)
-const RE_DGPU = /NVIDIA|GeForce|\bRTX\b|Radeon (RX|Pro|VII)|Radeon\(TM\) (RX|Pro)|Apple M\d|Arc\(TM\) [AB]\d{3}|Intel.*Arc/i;
+// Safari exposes the generic "Apple GPU" instead of Chrome's "Apple M…"/Metal.
+// The iOS safety default below takes priority over this GPU classification.
+const RE_DGPU = /NVIDIA|GeForce|\bRTX\b|Radeon (RX|Pro|VII)|Radeon\(TM\) (RX|Pro)|Apple (?:M\d|GPU)|Arc\(TM\) [AB]\d{3}|Intel.*Arc/i;
 // GPU di động/iGPU cũ thật sự yếu → TIER 1
 const RE_WEAK = /Mali-[T4-7]\d*|Mali-G[1-5]\d\b|Adreno(\(TM\))? [1-5]\d\d\b|PowerVR|Intel\(R\) HD Graphics [2-5]\d{3}|\bGMA\b/i;
 const RE_MODERN_MOBILE = /Adreno.*[6-9]\d\d|Mali-G(?:6\d|7\d|8\d)|Immortalis|Apple GPU/i;
