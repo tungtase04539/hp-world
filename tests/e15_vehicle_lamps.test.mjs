@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {register} from 'node:module';
 import {readFileSync} from 'node:fs';
+import {assertLampDelta} from './helpers/nx36b_lamp_contract.mjs';
 register('./net/loader.mjs',import.meta.url);
 const M=await import('../js/models_kit.js'),T=await import('../lib/three.module.js');
 const BASE={sedan:2044,hatch:2100,suv:2080,mpv:2128,van:2128,truck:998,scooter_1:1052,scooter_2:1072,underbone_1:1176,underbone_2:1196,bigscooter_1:1100,bigscooter_2:1120};
@@ -26,7 +27,13 @@ for(const [name,make,bike] of cases)test(`E15 ${name}: structured proud head/tai
  if(bike&&1200-BASE[name]<10)assert.ok(M.triCount(g)<=BASE[name]);
  assert.deepEqual(g.groups,[]);assert.deepEqual(Object.keys(g.attributes).sort(),['aKit','color','normal','position']);g.dispose();
 });
-function capture(std){const sh={uniforms:{},vertexShader:T.ShaderLib[std?'standard':'lambert'].vertexShader,fragmentShader:T.ShaderLib[std?'standard':'lambert'].fragmentShader};M.kitMaterial({std}).onBeforeCompile(sh);return sh;}
+function capturePair(std){
+ const vendor=T.ShaderLib[std?'standard':'lambert'];
+ const unpatched={uniforms:{},vertexShader:vendor.vertexShader,fragmentShader:vendor.fragmentShader};
+ const patched={...unpatched,uniforms:{}};M.kitMaterial({std}).onBeforeCompile(patched);
+ return {unpatched,patched};
+}
+function capture(std){return capturePair(std).patched;}
 test('E15FU clear head glass has cool tint, smooth highlights and a separate dark gasket',()=>{
  for(const [name,make] of cases){
   const g=make(),p=g.attributes.position,k=g.attributes.aKit,n=g.attributes.normal,c=g.attributes.color;
@@ -62,7 +69,8 @@ test('E15 allowed shader statements are pinned; interfaces and texture reads equ
  const literal=JSON.parse(readFileSync(new URL('../tools/qa/e15/lamp_statements.json',import.meta.url),'utf8'));
  for(const [a,b,want] of literal){const lo=src.indexOf(a),hi=src.indexOf(b,lo);assert.ok(lo>=0&&hi>lo);assert.equal(src.slice(lo,hi),want,a);}
  const old=JSON.parse(readFileSync(new URL('../tools/qa/e15/lamp_shader_base.json',import.meta.url),'utf8'));
- for(const std of [false,true]){const sh=capture(std),s=sh.vertexShader+'\n'+sh.fragmentShader;assert.deepEqual([...s.matchAll(/\b(?:uniform|varying|attribute)\s+[^;]+;|\b(?:texture\w*|discard)\b/g)].map(x=>x[0]),old[std].interface);assert.deepEqual(Object.keys(sh.uniforms).sort(),old[std].uniforms);}
+ const history=JSON.parse(readFileSync(new URL('./fixtures/nx36b/history_interface.json',import.meta.url),'utf8'));
+ for(const std of [false,true])assertLampDelta({...capturePair(std),historicalPatched:old[std],historicalVendor:history.rows[std],label:std?'standard':'lambert'});
 });
 
 test('E15 every emitted geometry channel decodes through the PARKED gate; amber stays off',()=>{

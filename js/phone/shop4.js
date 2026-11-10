@@ -11,6 +11,19 @@ import {isV2Enabled} from '../v2/registry.js';
 import {createSoloPassive} from '../v2/solo/passive.js';
 const clients=new WeakMap();
 const retainedClients=new WeakMap();
+const sessionScope=cfg=>{try{return JSON.stringify([new URL(cfg.http).href,String(cfg.origin)]);}catch{return null;}};
+// Consume late provider failures, and settle our wait without requiring a
+// borrowed API, dynamic import or fetch implementation to honour cancellation.
+async function awaitShop(promise,signal,check){
+ let abort;
+ const stopped=new Promise((_,reject)=>{
+  abort=()=>reject(Error('account_changed'));
+  signal?.addEventListener('abort',abort,{once:true});if(signal?.aborted)abort();
+ });
+ try{const value=await Promise.race([promise,stopped]);check();return value;}
+ catch(error){check();throw error;}
+ finally{signal?.removeEventListener('abort',abort);}
+}
 const enabled=ctx=>{
  const game=ctx.game??ctx,v2=game.v2;
  // An initialized registry's explicit OFF decision wins over the page query.
@@ -22,12 +35,14 @@ const enabled=ctx=>{
 // A mount owns a handle/lease, while the registry owns the shared adapter. Old
 // direct prepare callers without a signal retain one handle until dispose().
 function clientHandle(core,lease,params,live,onRelease=()=>{}){
- let disposed=false;
- const dispose=()=>{if(disposed)return;disposed=true;params.signal?.removeEventListener('abort',dispose);lease?.release();onRelease();};
+ let disposed=false;const controller=new AbortController();
+ const dispose=()=>{if(disposed)return;disposed=true;controller.abort();params.signal?.removeEventListener('abort',dispose);lease?.release();onRelease();};
  const current=()=>{if(!disposed&&(!live()||params.signal?.aborted||params.current?.()===false))dispose();return !disposed;};
  const check=()=>{if(!current())throw Error('account_changed');};
  params.signal?.addEventListener('abort',dispose,{once:true});
- const api={...core,current,dispose,state(){check();return core.state();},command(body){check();return core.command(body);}};
+ const call=fn=>{check();const result=fn(controller.signal);return result?.then?awaitShop(result,controller.signal,check):result;};
+ const {release:releaseCore,...publicCore}=core;
+ const api={...publicCore,current,dispose,state:()=>call(signal=>core.state(signal)),command:body=>call(signal=>core.command(body,signal))};
  if(!current())throw Error('account_changed');return api;
 }
 export const SHOP4_TEXT=Object.freeze({
@@ -48,7 +63,8 @@ export async function prepareShop4(ctx,params={},readyClient){
   if(adapter){
    if(!enabled(ctx)||params.signal?.aborted||ready.current?.()===false)throw Error('shop4_adapter_unavailable');
    if(ready.signal)params={...params,signal:params.signal?AbortSignal.any([params.signal,ready.signal]):ready.signal};
-   const {acquireShopGeometry}=await import('../v2/shop_geometry.js');
+   const checkReady=()=>{if(!enabled(ctx)||params.signal?.aborted||params.current?.()===false||ready.current?.()===false)throw Error('shop4_adapter_unavailable');};
+   const {acquireShopGeometry}=await awaitShop(import('../v2/shop_geometry.js'),params.signal,checkReady);
    if(params.signal?.aborted||ready.current?.()===false)throw Error('shop4_adapter_unavailable');
    const live=()=>enabled(ctx)&&!game.net?.online&&ready.current?.()!==false;
    const lease=acquireShopGeometry(game,{enabled:true,signal:params.signal,current:live});
@@ -57,8 +73,12 @@ export async function prepareShop4(ctx,params={},readyClient){
   }
   if(params.api)return params.api;
   if(!game.net?.online||!ready.ports?.request)throw Error('shop4_adapter_unavailable');
-  const request=async body=>unwrapPhoneResult(await ready.ports.request({method:body?'POST':'GET',path:'/v1/shop4'+(body?'/command':''),...(body?{body}:{})}));
-  return {tables:ready.content.tables,account:ready.ports.account,current:ready.current,state:()=>request(),command:request};
+  const request=async(body,signal)=>unwrapPhoneResult(await ready.ports.request({method:body?'POST':'GET',path:'/v1/shop4'+(body?'/command':''),...(body?{body}:{}),
+   signal:params.signal?AbortSignal.any([params.signal,signal]):signal}));
+  const account=ready.ports.account,net=game.net;
+  if(ready.signal)params={...params,signal:params.signal?AbortSignal.any([params.signal,ready.signal]):ready.signal};
+  return clientHandle({tables:ready.content.tables,account,state:signal=>request(undefined,signal),command:request},null,params,
+   ()=>enabled(ctx)&&game.net===net&&net.online&&net.economyAccountId?.()===account&&ready.current?.()!==false);
  }
  if(params.api)return params.api;
  // Resolve the flag before fetching tables, initializing G20, or reading the
@@ -67,30 +87,44 @@ export async function prepareShop4(ctx,params={},readyClient){
  if(!params.signal&&retainedClients.has(game)){
   const old=retainedClients.get(game);if(old.current())return old;retainedClients.delete(game);
  }
- const solo=ctx.solo??!game.net?.online,owner=solo?'solo':(ctx.net??game.net)?.economyAccountId?.();
- const live=()=>enabled(ctx)&&(solo?!game.net?.online:!!game.net?.online&&(ctx.net??game.net)?.economyAccountId?.()===owner);
+ const net=ctx.net??game.net,solo=ctx.solo??!game.net?.online,owner=solo?'solo':net?.economyAccountId?.(),scope=solo?null:sessionScope(net?.cfg);
+ const live=()=>enabled(ctx)&&(solo?!game.net?.online:!!game.net?.online&&(ctx.net??game.net)===net&&net.economyAccountId?.()===owner&&sessionScope(net.cfg)===scope);
  let lease;
  if(solo){
-  const {acquireShopGeometry}=await import('../v2/shop_geometry.js');
+  const {acquireShopGeometry}=await awaitShop(import('../v2/shop_geometry.js'),params.signal,()=>{
+   if(!live()||params.signal?.aborted||params.current?.()===false)throw Error('shop4_adapter_unavailable');
+  });
   if(!live()||params.signal?.aborted)throw Error('shop4_adapter_unavailable');
   lease=acquireShopGeometry(game,{enabled:true,signal:params.signal,current:live});
  }
- let clientPending,counted=false;
+ let clientPending,counted=false,handleDispose;
  const releaseClient=()=>{
   if(!counted)return;counted=false;
-  if(--clientPending.refs===0){clientPending.value?.release?.();if(clients.get(game)===clientPending)clients.delete(game);}
+  clientPending.handles.delete(handleDispose);
+  if(--clientPending.refs===0){clientPending.controller.abort();clientPending.releaseCore();if(clients.get(game)===clientPending)clients.delete(game);}
  };
  try{
- if(clients.has(game)){const old=clients.get(game);if(old.owner!==owner||old.solo!==solo)clients.delete(game);}
+ if(clients.has(game)){
+  const old=clients.get(game);
+  if(old.owner!==owner||old.solo!==solo||old.net!==net||old.scope!==scope){old.retire();if(clients.get(game)===old)clients.delete(game);}
+ }
  if(!clients.has(game)){
+ const controller=new AbortController();
+ const check=()=>{if(controller.signal.aborted||!live())throw Error('account_changed');};
  const pending=(async()=>{
-  const tables=params.tables??ctx.tables??Object.fromEntries(await Promise.all(['economy','shops','fleet','jobs','places'].map(async name=>{const r=await fetch(new URL(`../../content/v2/${name}.json`,import.meta.url));if(!r.ok)throw Error('unavailable');return [name,await r.json()];})));
-  if(ctx.solo??!game.net?.online){
+  check();
+  const tables=params.tables??ctx.tables??Object.fromEntries(await awaitShop(Promise.all(['economy','shops','fleet','jobs','places'].map(async name=>{
+   const r=await awaitShop(fetch(new URL(`../../content/v2/${name}.json`,import.meta.url),{signal:controller.signal}),controller.signal,check);
+   if(!r.ok)throw Error('unavailable');return [name,await awaitShop(r.json(),controller.signal,check)];
+  })),controller.signal,check));
+  check();
+  if(solo){
    if(!live()||!lease.ports.inUse())throw Error('account_changed');
    // Boot supplies the registry MODULE; init(game) returns its SoloStore registry.
    const registry=typeof game.v2?.registerSolo==='function'?game.v2:game.v2?.init?.(game);
-   const {initSolo}=await import('../v2/solo/index.js'),now=params.now??Date.now;
-   const shared=registry?.solo?.('wallet')??await initSolo({tables,registry,now,storage:params.storage});
+   const {initSolo}=await awaitShop(import('../v2/solo/index.js'),controller.signal,check),now=params.now??Date.now;
+   const shared=registry?.solo?.('wallet')??await awaitShop(initSolo({tables,registry,now,storage:params.storage}),controller.signal,check);
+   check();
    if(shared.ok===false||!live()||!lease.ports.inUse())throw Error('unavailable');
    let passive=registry?.solo?.('passive')??createSoloPassive({store:shared.store,tables,now,wallet:{balance:shared.wallet.balance,credit:(amount,key)=>shared.wallet.credit(key,amount,'till_collect')}});
    if(registry&&!registry.solo('passive')){const result=registry.registerSolo('passive',passive);if(result!==true)throw Error('shop4_adapter_unavailable');passive=registry.solo('passive');}
@@ -99,7 +133,8 @@ export async function prepareShop4(ctx,params={},readyClient){
    if(!adapter){
     let commandAt;
     const shopNow=()=>commandAt??now();
-    const explicit=params.position?(await import('../v2/shop_geometry.js')).shopGeometryPositionPorts(params.position):null;
+    const explicit=params.position?(await awaitShop(import('../v2/shop_geometry.js'),controller.signal,check)).shopGeometryPositionPorts(params.position):null;
+    check();
     const shop=createSoloShop4({store:shared.store,wallet:shared.wallet,tables,now:shopNow,passive,
      capSources:[()=>registry?.solo?.('fleet')?.capSource?.()??{}],weather:()=>game.weather?.current?.state??'clear',
      position:explicit?.position??(()=>{const p=game.pState?.pos;return geometry.position(()=>p?{x:p.x,z:p.z,at:shopNow(),room:game.interior?.snapshot?.location,sidewalk:game.shop4Geometry?.sidewalk?.(p.x,p.z)===true}:null);}),
@@ -112,32 +147,59 @@ export async function prepareShop4(ctx,params={},readyClient){
     adapter={...shop,soloShared:shared,command,transact:command,state(){const state=shop.state();publish(state);return state;},subscribe(fn){listeners.add(fn);return ()=>listeners.delete(fn);}};
     if(registry){const result=registry.registerSolo('shop4',adapter);if(result!==true)throw Error('shop4_adapter_unavailable');adapter=registry.solo('shop4');}
    }
-   const prior=Object.getOwnPropertyDescriptor(game,'shop4');game.shop4=adapter;
+   check();const prior=Object.getOwnPropertyDescriptor(game,'shop4');game.shop4=adapter;
    return {tables,adapter,account:'solo',live,refs:0,state:()=>adapter.state(),command:b=>adapter.command(b),
-    release(){if(game.shop4===adapter){if(prior)Object.defineProperty(game,'shop4',prior);else delete game.shop4;}}};
+    release(){if(clients.get(game)===pending&&game.shop4===adapter){if(prior)Object.defineProperty(game,'shop4',prior);else delete game.shop4;}}};
   }
-  const net=ctx.net??game.net,account=net?.economyAccountId?.();if(!account)throw Error('unavailable');
-  // Reuse the existing session module's shared refresh lock/store; never read or log credentials here.
-  const {createSession}=await import('../net/session.js'),session=createSession(net.cfg);
-  const current=()=>net.online&&net.economyAccountId()===account;
-  const request=async body=>{
-   if(!current())throw Error('account_changed');
-   if(typeof net.shop4==='function'){const r=await net.shop4(body,account);return r.data??r;}
-   const token=await session.accessToken();if(!current()||session.account?.id!==account||!token)throw Error('unauthorized');
-   let response,result;
-   try{response=await fetch(net.cfg.http+'/v1/shop4'+(body?'/command':''),{method:body?'POST':'GET',headers:{authorization:'Bearer '+token,'content-type':'application/json'},...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(15000)});result=await response.json();}
-   catch{throw Error('network');}
-   if(!current())throw Error('account_changed');if(!response.ok)throw Error(result.error??'unavailable');return result;
+  const account=owner;if(!account)throw Error('unavailable');
+  const config=net.cfg?{...net.cfg}:null,requests=new Map();let session=null,released=false;
+  const release=()=>{
+   if(released)return;released=true;controller.abort();
+   for(const [request,timer]of requests){request.abort();clearTimeout(timer);}requests.clear();
+   session?.dispose();session=null;
   };
-  return {tables,account,live:()=>live()&&current(),refs:0,state:()=>request(),command:request};
- })();pending.refs=0;pending.owner=owner;pending.solo=solo;clients.set(game,pending);
- pending.then(core=>{pending.value=core;if(!pending.refs)core.release?.();},()=>{if(clients.get(game)===pending)clients.delete(game);});
+  const current=()=>!released&&!controller.signal.aborted&&live();
+  const checkRequest=()=>{if(!current()){release();throw Error('account_changed');}};
+  const request=async(body,callerSignal)=>{
+   checkRequest();
+   const lifetime=callerSignal?AbortSignal.any([controller.signal,callerSignal]):controller.signal;
+   if(typeof net.shop4==='function'){const r=await awaitShop(net.shop4(body,account),lifetime,checkRequest);return r.data??r;}
+   // Only the legacy HTTP fallback owns auth. Delegated net.shop4, ready I1,
+   // solo registry adapters and explicit APIs never allocate a session here.
+   if(!session){
+    const {createSession}=await awaitShop(import('../net/session.js'),lifetime,checkRequest);
+    checkRequest();session??=createSession(config);
+   }
+   const token=await awaitShop(session.accessToken(),lifetime,checkRequest);
+   if(session.account?.id!==account||!token)throw Error('unauthorized');
+   const owned=new AbortController(),timer=setTimeout(()=>owned.abort(),15000);
+   requests.set(owned,timer);const signal=AbortSignal.any([lifetime,owned.signal]);
+   let response,result;
+   try{
+    response=await awaitShop(fetch(config.http+'/v1/shop4'+(body?'/command':''),{method:body?'POST':'GET',headers:{authorization:'Bearer '+token,'content-type':'application/json'},...(body?{body:JSON.stringify(body)}:{}),signal}),signal,checkRequest);
+    result=await awaitShop(response.json(),signal,checkRequest);
+   }catch{checkRequest();throw Error('network');}
+   finally{clearTimeout(timer);requests.delete(owned);}
+   checkRequest();if(!response.ok)throw Error(result.error??'unavailable');return result;
+  };
+  return {tables,account,live:current,state:signal=>request(undefined,signal),command:request,release};
+ })();pending.refs=0;pending.owner=owner;pending.solo=solo;pending.net=net;pending.scope=scope;pending.controller=controller;pending.handles=new Set();
+ let released=false;pending.releaseCore=()=>{if(!released&&pending.value){released=true;pending.value.release?.();}};
+ pending.retire=()=>{controller.abort();for(const dispose of [...pending.handles])dispose();pending.releaseCore();};
+ clients.set(game,pending);
+ pending.then(core=>{pending.value=core;if(!pending.refs)pending.releaseCore();},()=>{controller.abort();if(clients.get(game)===pending)clients.delete(game);});
  }
  clientPending=clients.get(game);clientPending.refs++;counted=true;
- const core=await clientPending;
- const api=clientHandle(core,lease,params,()=>live()&&core.live(),releaseClient);
+ params.signal?.addEventListener('abort',releaseClient,{once:true});
+ const core=await awaitShop(clientPending,params.signal,()=>{if(!live()||params.current?.()===false)throw Error('account_changed');});
+ params.signal?.removeEventListener('abort',releaseClient);
+ let api;
+ api=clientHandle(core,lease,params,()=>live()&&core.live(),()=>{
+  releaseClient();if(retainedClients.get(game)===api)retainedClients.delete(game);
+ });
+ handleDispose=api.dispose;clientPending.handles.add(handleDispose);
  if(!params.signal)retainedClients.set(game,api);return api;
- }catch(error){lease?.release();releaseClient();throw error;}
+ }catch(error){params.signal?.removeEventListener('abort',releaseClient);lease?.release();releaseClient();throw error;}
 }
 export function mount(host,ctx={},params={}){
  const lang=ctx.lang==='en'?'en':'vi';
