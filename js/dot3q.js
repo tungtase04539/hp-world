@@ -10,6 +10,9 @@ import { photoHeading } from './quest3_adapters.js';
 import { icon } from './ui/port-kit.js';
 
 const HINTS_KEY = 'hp3d.quest3.hints';
+// i18n has no unsubscribe port. One dispatcher retains only live owners.
+const languageOwners = new Set();
+let languageSubscribed = false;
 const copy = (vi, en) => tx({ vi, en });
 const button = (host, label, run) => {
   const b = document.createElement('button'); b.type = 'button'; b.className = 'pc-btn'; b.textContent = label;
@@ -108,25 +111,104 @@ export async function init(ctx) {
   }
   const v2BookData = () => ({ catalog: catalog(), progress: progress(), chapters: v2Content?.chapters ?? [], sides: v2Content?.sides ?? [],
     gates: solo ? v2Origin?.v2State().v2Gates ?? {} : data?.v2Gates ?? {}, origin: v2Origin?.state()?.origin ?? null, gameHour: Math.floor(ctx.dayNight.hours) });
-  let book, story, photo;
-  async function openPhoto(options={}) {
-    try {
-      // Online catalogs omit already claimed achievements; load their public
-      // labels so owned titles never degrade to internal IDs in the photo UI.
-      if (!ctx.quest3Content.collections) {
-        const response=await fetch('./content/dot3q/collections.json',{signal:AbortSignal.timeout(5000)});
-        if (!response.ok) throw new Error('cosmetic_labels_unavailable');
-        ctx.quest3Content.collections=await response.json();
-      }
-      if (!photo) {
-        const { createPhotoMode } = await import('./ui/photo4.js');
-        photo = createPhotoMode({ ctx, lang: () => lang, entitlements: () => online ? (data?.entitlements ?? []).map(x => typeof x === 'string' ? x : x.item_id) : solo.state.entitlements });
-      }
-      const tourPhoto=ctx.tourPhoto;
-      menu.hidden = true; book?.hide(); v2Scene?.hide(); story?.hide({keepTour:!!tourPhoto}); photo.show({...tourPhoto,...options});
-    } catch (_) { ctx.ui.toast(copy('Chưa mở được chế độ ảnh, bạn thử lại nhé.','Could not open photography. Please try again.')); }
+  let book, story, photo, photoLoading, photoOpening;
+  const photoEntries = new Map(['openPhoto','preparePhoto'].map(key => [key, Object.getOwnPropertyDescriptor(ctx,key)]));
+  const photoOwner = () => !destroyed && ctx.openPhoto === openPhoto && ctx.preparePhoto === preparePhoto;
+  const photoUnavailable = () => Error('photo_session_unavailable');
+  function requirePhotoOwner() { if (!photoOwner()) throw photoUnavailable(); }
+  // Both entries wait for the same instance. A waiter owns only its wait;
+  // the last departing waiter cancels the load and prevents a late commit.
+  function photoInstance(signal,interactive=false) {
+    try { requirePhotoOwner(); if (signal?.aborted) throw photoUnavailable(); }
+    catch (error) { return Promise.reject(error); }
+    if (photo) return Promise.resolve(photo);
+    let load = photoLoading;
+    if (!load) photoLoading = load = {controller:new AbortController(),waiters:new Set(),started:false};
+    const waiting = new Promise((resolve,reject) => {
+      const finish = (error,instance) => {
+        if (!load.waiters.delete(finish)) return;
+        signal?.removeEventListener('abort',abort);
+        if (!load.waiters.size && photoLoading === load) { photoLoading = null; load.controller.abort(); }
+        if (error) reject(error); else resolve(instance);
+      };
+      finish.interactive = interactive;
+      const abort = () => finish(photoUnavailable());
+      load.waiters.add(finish); signal?.addEventListener('abort',abort,{once:true});
+    });
+    if (!load.started) {
+      load.started = true;
+      const check = () => {
+        requirePhotoOwner();
+        if (photoLoading !== load || load.controller.signal.aborted || !load.waiters.size) throw photoUnavailable();
+        if (!clientV2Enabled(ctx) && ![...load.waiters].some(waiter => waiter.interactive)) throw Error('photo_job_disabled');
+      };
+      const initialize = async () => {
+        check();
+        // Online catalogs omit already claimed achievements; load their public
+        // labels so owned titles never degrade to internal IDs in the photo UI.
+        let collections = ctx.quest3Content.collections;
+        if (!collections) {
+          const timer = setTimeout(() => load.controller.abort(),5000);
+          try {
+            const response = await fetch('./content/dot3q/collections.json',{signal:load.controller.signal}); check();
+            if (!response.ok) throw new Error('cosmetic_labels_unavailable');
+            collections = await response.json(); check();
+          } finally { clearTimeout(timer); }
+        }
+        const {createPhotoMode} = await import('./ui/photo4.js'); check();
+        ctx.quest3Content.collections = collections;
+        photo = createPhotoMode({ctx,current:photoOwner,lang:() => lang,
+          entitlements:() => online ? (data?.entitlements ?? []).map(x => typeof x === 'string' ? x : x.item_id) : solo.state.entitlements});
+        return photo;
+      };
+      initialize().then(instance => {
+        for (const finish of [...load.waiters]) finish(null,instance);
+      },error => {
+        for (const finish of [...load.waiters]) finish(error);
+      });
+    }
+    return waiting;
+  }
+  async function preparePhoto({signal}={}) {
+    requirePhotoOwner();
+    if (!clientV2Enabled(ctx)) throw Error('photo_job_disabled');
+    const instance = await photoInstance(signal);
+    requirePhotoOwner(); if (signal?.aborted) throw photoUnavailable();
+    if (!clientV2Enabled(ctx)) throw Error('photo_job_disabled');
+    return instance.prepareJobAdapter();
+  }
+  function openPhoto(options={}) {
+    if (photoOpening) return photoOpening;
+    const opening = (async () => {
+      try {
+        const instance = await photoInstance(undefined,true); requirePhotoOwner();
+        // The old private preparation token also stays outside the interactive
+        // path, including menu/story hides and intentional-open diagnostics.
+        if (instance.prepareJob(options)) return;
+        const tourPhoto=ctx.tourPhoto;
+        menu.hidden = true; book?.hide(); v2Scene?.hide(); story?.hide({keepTour:!!tourPhoto}); instance.show({...tourPhoto,...options});
+      } catch (_) { if (photoOwner()) ctx.ui.toast(copy('Chưa mở được chế độ ảnh, bạn thử lại nhé.','Could not open photography. Please try again.')); }
+    })();
+    photoOpening = opening;
+    const finish = () => { if (photoOpening === opening) photoOpening = null; };
+    opening.then(finish,finish);
+    return opening;
   }
   ctx.openPhoto = openPhoto;
+  ctx.preparePhoto = preparePhoto;
+  function destroyPhoto() {
+    if (photoLoading) {
+      const load = photoLoading; photoLoading = null; load.controller.abort();
+      for (const finish of [...load.waiters]) finish(photoUnavailable());
+    }
+    photo?.destroy(); photo = null;
+    for (const [key,prior] of photoEntries) {
+      const owned = key === 'openPhoto' ? openPhoto : preparePhoto;
+      if (ctx[key] === owned) {
+        if (prior) Object.defineProperty(ctx,key,prior); else delete ctx[key];
+      }
+    }
+  }
   async function openStory(id,compact=false) {
     try {
       if (v2Enabled && (typeof id !== 'string' || /^(v2story|v2side|v2vp)\./.test(id))) {
@@ -356,9 +438,12 @@ export async function init(ctx) {
       else entered.delete(lm.id);
     }
   }));
-  onLangChange(() => { deskX = Infinity; launcher.title = copy('Menu nhiệm vụ', 'Quest menu'); book?.setLanguage(lang); panel.setLanguage(lang); render(); if (!menu.hidden) renderMenu(); });
+  if (!languageSubscribed) { languageSubscribed = true; onLangChange(() => { for (const update of languageOwners) update(); }); }
+  const updateLanguage = () => { deskX = Infinity; launcher.title = copy('Menu nhiệm vụ', 'Quest menu'); book?.setLanguage(lang); panel.setLanguage(lang); render(); if (!menu.hidden) renderMenu(); };
+  languageOwners.add(updateLanguage); off.push(() => languageOwners.delete(updateLanguage));
   launcher.title = copy('Menu nhiệm vụ', 'Quest menu'); launcher.setAttribute('aria-label', launcher.title);
-  document.addEventListener('keydown', e => { if (e.key === 'Escape'&&!ctx.photoMode) { menu.hidden = true; book?.hide(); v2Scene?.hide(); story?.hide({keepTour:!!ctx.tourQuest}); render(); } });
+  const questKey = e => { if (!destroyed && e.key === 'Escape'&&!ctx.photoMode) { menu.hidden = true; book?.hide(); v2Scene?.hide(); story?.hide({keepTour:!!ctx.tourQuest}); render(); } };
+  document.addEventListener('keydown',questKey); off.push(() => document.removeEventListener('keydown',questKey));
   return Object.freeze({
     phoneSnapshot: () => bookData(false),
     start() {
@@ -392,6 +477,6 @@ export async function init(ctx) {
       })().catch(unavailable);
       else if (ctx.story30) openStory(ctx.returning?undefined:'story.1.1',true);
     },
-    destroy() { destroyed = true; started = false; firstHour?.destroy(); v2Scene?.destroy(); resident?.destroy();for (const fn of off) fn(); story?.destroy(); photo?.destroy(); host.remove(); launcher.remove(); },
+    destroy() { if (destroyed) return; destroyed = true; started = false; destroyPhoto(); firstHour?.destroy(); v2Scene?.destroy(); resident?.destroy();for (const fn of off) fn(); story?.destroy(); book?.destroy(); host.remove(); launcher.remove(); },
   });
 }
