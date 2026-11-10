@@ -1,0 +1,12 @@
+(node:53560) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+GBG1 boot baseline_T3 {"gpu":"ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11)","tier":3}
+GBG1 baseline_T3/C1_main_walk PASS
+GBG1 baseline_T3/C1_main_bike PASS
+GBG1 baseline_T3/C1_main_high PASS
+GBG1 baseline_T3/C1_variant_walk PASS
+GBG1 baseline_T3/C1_variant_bike PASS
+GBG1 baseline_T3/C1_variant_high PASS
+GBG1 baseline_T3/C2_main_walk PASS
+GBG1 baseline_T3/C2_main_bike PASS
+GBG1 baseline_T3/C2_main_high PASS

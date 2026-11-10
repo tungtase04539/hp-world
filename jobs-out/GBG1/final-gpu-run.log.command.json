@@ -1,0 +1,18 @@
+{
+  "cmd": "node",
+  "args": [
+    "tools/qa/gpulock.mjs",
+    "run",
+    "--gpu",
+    "dgpu",
+    "--",
+    "node",
+    "jobs-out/GBG1/final-gpu.mjs"
+  ],
+  "startedAt": "2026-11-10T04:38:10.734Z",
+  "finishedAt": "2026-11-10T05:21:32.277Z",
+  "timeoutMs": 21600000,
+  "timedOut": false,
+  "code": 1,
+  "signal": null
+}

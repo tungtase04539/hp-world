@@ -1,0 +1,12 @@
+{
+  "args": [
+    "jobs-out/GBG1/inherited-tests.mjs",
+    "server"
+  ],
+  "log": "inherited-server-run.log",
+  "cwd": "C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\wt\\GBG1",
+  "code": 0,
+  "startedAt": "2026-11-10T05:29:05.645Z",
+  "finishedAt": "2026-11-10T05:29:24.366Z",
+  "timeoutMs": 1200000
+}

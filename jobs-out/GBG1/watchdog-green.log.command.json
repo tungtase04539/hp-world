@@ -1,0 +1,17 @@
+{
+  "cmd": "node",
+  "args": [
+    "--import",
+    "./tests/net/register.mjs",
+    "--test",
+    "--test-concurrency=1",
+    "--test-timeout=60000",
+    "tests/fix2fu_watchdog.test.mjs"
+  ],
+  "startedAt": "2026-11-10T05:38:13.122Z",
+  "finishedAt": "2026-11-10T05:38:25.416Z",
+  "timeoutMs": 120000,
+  "timedOut": false,
+  "code": 0,
+  "signal": null
+}

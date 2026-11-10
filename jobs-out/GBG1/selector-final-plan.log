@@ -1,0 +1,407 @@
+TEST_SELECT_INFO base=433f29fb31f08504640c06474356f834e1619163 changed=213 selected=45/1239 full=no graph_ms=750 parsed=3702 reparsed=3
+{
+ "base": "433f29fb31f08504640c06474356f834e1619163",
+ "changed": [
+  "KNOWLEDGE.md",
+  "docs/GBG1_REPORT.md",
+  "docs/XB2c_REPORT.md",
+  "docs/XB5b_REPORT.md",
+  "jobs-out/GBG1/.gitignore",
+  "jobs-out/GBG1/analyze-pixels.mjs",
+  "jobs-out/GBG1/audit-recapture-run.log",
+  "jobs-out/GBG1/audit-recapture-run.log.command.json",
+  "jobs-out/GBG1/audit-recapture.mjs",
+  "jobs-out/GBG1/audit-recaptures.json",
+  "jobs-out/GBG1/base-repeat-t3-r2.json",
+  "jobs-out/GBG1/base-repeat-t3-r2.log",
+  "jobs-out/GBG1/base-repeat-t3-r3.json",
+  "jobs-out/GBG1/base-repeat-t3-r3.log",
+  "jobs-out/GBG1/base-worktree.log",
+  "jobs-out/GBG1/base-worktree.log.command.json",
+  "jobs-out/GBG1/bounded.mjs",
+  "jobs-out/GBG1/browser-watch.log",
+  "jobs-out/GBG1/browser-watch.log.command.json",
+  "jobs-out/GBG1/browser-watch.mjs",
+  "jobs-out/GBG1/capture-sources.json",
+  "jobs-out/GBG1/dependencies-final.log",
+  "jobs-out/GBG1/dependencies-final.log.command.json",
+  "jobs-out/GBG1/dependencies.json",
+  "jobs-out/GBG1/dependencies.log",
+  "jobs-out/GBG1/dependencies.log.command.json",
+  "jobs-out/GBG1/dependencies.mjs",
+  "jobs-out/GBG1/driver.mjs",
+  "jobs-out/GBG1/final-gpu-phases.json",
+  "jobs-out/GBG1/final-gpu-run.log",
+  "jobs-out/GBG1/final-gpu-run.log.command.json",
+  "jobs-out/GBG1/final-gpu.mjs",
+  "jobs-out/GBG1/final-repeat-t3-r2.json",
+  "jobs-out/GBG1/final-repeat-t3-r3.json",
+  "jobs-out/GBG1/identity-browser-observations.jsonl",
+  "jobs-out/GBG1/identity-commands.json",
+  "jobs-out/GBG1/identity-run.log",
+  "jobs-out/GBG1/identity-run.log.command.json",
+  "jobs-out/GBG1/identity-t1.json",
+  "jobs-out/GBG1/identity-t1.log",
+  "jobs-out/GBG1/identity-t3-r1.json",
+  "jobs-out/GBG1/identity-t3-r1.log",
+  "jobs-out/GBG1/identity-t3-r2.json",
+  "jobs-out/GBG1/identity-t3-r2.log",
+  "jobs-out/GBG1/identity-t3-r3.json",
+  "jobs-out/GBG1/identity-t3-r3.log",
+  "jobs-out/GBG1/inherited-browser-base.tap",
+  "jobs-out/GBG1/inherited-browser-final.tap",
+  "jobs-out/GBG1/inherited-browser-run.log",
+  "jobs-out/GBG1/inherited-browser-run.log.command.json",
+  "jobs-out/GBG1/inherited-browser.json",
+  "jobs-out/GBG1/inherited-server-base.tap",
+  "jobs-out/GBG1/inherited-server-final.tap",
+  "jobs-out/GBG1/inherited-server-run.log",
+  "jobs-out/GBG1/inherited-server-run.log.command.json",
+  "jobs-out/GBG1/inherited-server.json",
+  "jobs-out/GBG1/inherited-static-base.tap",
+  "jobs-out/GBG1/inherited-static-final.tap",
+  "jobs-out/GBG1/inherited-static-run.log",
+  "jobs-out/GBG1/inherited-static-run.log.command.json",
+  "jobs-out/GBG1/inherited-static.json",
+  "jobs-out/GBG1/inherited-tests.mjs",
+  "jobs-out/GBG1/new-test-green-final.log",
+  "jobs-out/GBG1/new-test-green-final.log.command.json",
+  "jobs-out/GBG1/new-test-green.log",
+  "jobs-out/GBG1/new-test-green.log.command.json",
+  "jobs-out/GBG1/new-test-on-base-final.log",
+  "jobs-out/GBG1/new-test-on-base-final.log.command.json",
+  "jobs-out/GBG1/new-test-on-base.log",
+  "jobs-out/GBG1/new-test-on-base.log.command.json",
+  "jobs-out/GBG1/new-test-red.log",
+  "jobs-out/GBG1/new-test-red.log.command.json",
+  "jobs-out/GBG1/night-commands.json",
+  "jobs-out/GBG1/night-run.log",
+  "jobs-out/GBG1/night-run.log.command.json",
+  "jobs-out/GBG1/night-t1.json",
+  "jobs-out/GBG1/night-t1.log",
+  "jobs-out/GBG1/off-base-t1.log",
+  "jobs-out/GBG1/off-base-t1/behavior.json.gz",
+  "jobs-out/GBG1/off-base-t1/chrome-processes.jsonl",
+  "jobs-out/GBG1/off-base-t1/result.json",
+  "jobs-out/GBG1/off-base-t3-r1.log",
+  "jobs-out/GBG1/off-base-t3-r1/behavior.json.gz",
+  "jobs-out/GBG1/off-base-t3-r1/chrome-processes.jsonl",
+  "jobs-out/GBG1/off-base-t3-r1/result.json",
+  "jobs-out/GBG1/off-base-t3-r2.log",
+  "jobs-out/GBG1/off-base-t3-r2/behavior.json.gz",
+  "jobs-out/GBG1/off-base-t3-r2/chrome-processes.jsonl",
+  "jobs-out/GBG1/off-base-t3-r2/result.json",
+  "jobs-out/GBG1/off-base-t3-r3.log",
+  "jobs-out/GBG1/off-base-t3-r3/behavior.json.gz",
+  "jobs-out/GBG1/off-base-t3-r3/chrome-processes.jsonl",
+  "jobs-out/GBG1/off-base-t3-r3/result.json",
+  "jobs-out/GBG1/off-final-t1.log",
+  "jobs-out/GBG1/off-final-t1/behavior.json.gz",
+  "jobs-out/GBG1/off-final-t1/chrome-processes.jsonl",
+  "jobs-out/GBG1/off-final-t1/result.json",
+  "jobs-out/GBG1/off-final-t3-r1.log",
+  "jobs-out/GBG1/off-final-t3-r1/behavior.json.gz",
+  "jobs-out/GBG1/off-final-t3-r1/chrome-processes.jsonl",
+  "jobs-out/GBG1/off-final-t3-r1/result.json",
+  "jobs-out/GBG1/off-final-t3-r2.log",
+  "jobs-out/GBG1/off-final-t3-r2/behavior.json.gz",
+  "jobs-out/GBG1/off-final-t3-r2/chrome-processes.jsonl",
+  "jobs-out/GBG1/off-final-t3-r2/result.json",
+  "jobs-out/GBG1/off-final-t3-r3.log",
+  "jobs-out/GBG1/off-final-t3-r3/behavior.json.gz",
+  "jobs-out/GBG1/off-final-t3-r3/chrome-processes.jsonl",
+  "jobs-out/GBG1/off-final-t3-r3/result.json",
+  "jobs-out/GBG1/on-final-t1.log",
+  "jobs-out/GBG1/on-final-t1/behavior.json.gz",
+  "jobs-out/GBG1/on-final-t1/chrome-processes.jsonl",
+  "jobs-out/GBG1/on-final-t1/result.json",
+  "jobs-out/GBG1/pixel-analysis.log",
+  "jobs-out/GBG1/pixel-analysis.log.command.json",
+  "jobs-out/GBG1/post-base-repeat-t3-r2.log",
+  "jobs-out/GBG1/post-base-repeat-t3-r3.log",
+  "jobs-out/GBG1/post-final-repeat-t3-r2.log",
+  "jobs-out/GBG1/post-final-repeat-t3-r3.log",
+  "jobs-out/GBG1/post-identity-t1.log",
+  "jobs-out/GBG1/post-identity-t3-r1.log",
+  "jobs-out/GBG1/post-identity-t3-r2.log",
+  "jobs-out/GBG1/post-identity-t3-r3.log",
+  "jobs-out/GBG1/post-night-t1.log",
+  "jobs-out/GBG1/prepare-final.log",
+  "jobs-out/GBG1/prepare-final.log.command.json",
+  "jobs-out/GBG1/prepare.log",
+  "jobs-out/GBG1/prepare.log.command.json",
+  "jobs-out/GBG1/probe-audit-attempts/initial-comparisons/base-repeat-t3-r2.json",
+  "jobs-out/GBG1/probe-audit-attempts/initial-comparisons/base-repeat-t3-r3.json",
+  "jobs-out/GBG1/probe-audit-attempts/initial-comparisons/identity-t1.json",
+  "jobs-out/GBG1/probe-audit-attempts/initial-comparisons/identity-t3-r1.json",
+  "jobs-out/GBG1/probe-audit-attempts/initial-comparisons/identity-t3-r2.json",
+  "jobs-out/GBG1/probe-audit-attempts/initial-comparisons/identity-t3-r3.json",
+  "jobs-out/GBG1/probe-audit-attempts/initial-comparisons/night-t1.json",
+  "jobs-out/GBG1/probe-audit-attempts/off-base-t1/behavior.json.gz",
+  "jobs-out/GBG1/probe-audit-attempts/off-base-t1/capture.log",
+  "jobs-out/GBG1/probe-audit-attempts/off-base-t1/chrome-processes.jsonl",
+  "jobs-out/GBG1/probe-audit-attempts/off-base-t1/result.json",
+  "jobs-out/GBG1/probe-audit-attempts/off-base-t3-r1/behavior.json.gz",
+  "jobs-out/GBG1/probe-audit-attempts/off-base-t3-r1/capture.log",
+  "jobs-out/GBG1/probe-audit-attempts/off-base-t3-r1/chrome-processes.jsonl",
+  "jobs-out/GBG1/probe-audit-attempts/off-base-t3-r1/result.json",
+  "jobs-out/GBG1/probe-audit-attempts/off-base-t3-r2/behavior.json.gz",
+  "jobs-out/GBG1/probe-audit-attempts/off-base-t3-r2/capture.log",
+  "jobs-out/GBG1/probe-audit-attempts/off-base-t3-r2/chrome-processes.jsonl",
+  "jobs-out/GBG1/probe-audit-attempts/off-base-t3-r2/result.json",
+  "jobs-out/GBG1/probe-audit-attempts/off-final-t3-r3/behavior.json.gz",
+  "jobs-out/GBG1/probe-audit-attempts/off-final-t3-r3/capture.log",
+  "jobs-out/GBG1/probe-audit-attempts/off-final-t3-r3/chrome-processes.jsonl",
+  "jobs-out/GBG1/probe-audit-attempts/off-final-t3-r3/result.json",
+  "jobs-out/GBG1/provenance.json",
+  "jobs-out/GBG1/report-build.log",
+  "jobs-out/GBG1/report-build.log.command.json",
+  "jobs-out/GBG1/report.mjs",
+  "jobs-out/GBG1/selector-final-plan.json",
+  "jobs-out/GBG1/selector-final-plan.log",
+  "jobs-out/GBG1/selector-final-plan.log.command.json",
+  "jobs-out/GBG1/selector-intervention.json",
+  "jobs-out/GBG1/selector-plan.log",
+  "jobs-out/GBG1/selector-plan.log.command.json",
+  "jobs-out/GBG1/sharp-install.log",
+  "jobs-out/GBG1/sharp-install.log.command.json",
+  "jobs-out/GBG1/street-budgets.csv",
+  "jobs-out/GBG1/street-cells.csv",
+  "jobs-out/GBG1/street-complete-run.log",
+  "jobs-out/GBG1/street-complete-run.log.command.json",
+  "jobs-out/GBG1/street-final-gpu.log",
+  "jobs-out/GBG1/street-final-gpu.log.command.json",
+  "jobs-out/GBG1/street-final-run.log",
+  "jobs-out/GBG1/street-final-run.log.command.json",
+  "jobs-out/GBG1/street-gpu-run.log",
+  "jobs-out/GBG1/street-gpu-run.log.command.json",
+  "jobs-out/GBG1/street-run.log",
+  "jobs-out/GBG1/street-run.log.command.json",
+  "jobs-out/GBG1/street/boots/baseline_T0.json.gz",
+  "jobs-out/GBG1/street/boots/baseline_T1.json.gz",
+  "jobs-out/GBG1/street/boots/baseline_T2.json.gz",
+  "jobs-out/GBG1/street/boots/baseline_T2M.json.gz",
+  "jobs-out/GBG1/street/boots/baseline_T3.json.gz",
+  "jobs-out/GBG1/street/boots/on_T0.json.gz",
+  "jobs-out/GBG1/street/boots/on_T1.json.gz",
+  "jobs-out/GBG1/street/boots/on_T2.json.gz",
+  "jobs-out/GBG1/street/boots/on_T2M.json.gz",
+  "jobs-out/GBG1/street/boots/on_T3.json.gz",
+  "jobs-out/GBG1/street/browser-audit.json",
+  "jobs-out/GBG1/street/chrome-processes.jsonl",
+  "jobs-out/GBG1/street/matrix.json",
+  "jobs-out/GBG1/strict-pixels.json",
+  "jobs-out/GBG1/summarize.mjs",
+  "jobs-out/GBG1/summary-build.log",
+  "jobs-out/GBG1/summary-build.log.command.json",
+  "jobs-out/GBG1/summary.json",
+  "jobs-out/GBG1/test-commands.json",
+  "jobs-out/GBG1/test-select-attempt1.log",
+  "jobs-out/GBG1/test-select-attempt1.log.command.json",
+  "jobs-out/GBG1/test-select.log",
+  "jobs-out/GBG1/test-select.log.command.json",
+  "jobs-out/GBG1/tests-after-gpu-run.log",
+  "jobs-out/GBG1/tests-after-gpu-run.log.command.json",
+  "jobs-out/GBG1/tests-after-gpu.mjs",
+  "jobs-out/GBG1/validate-final.mjs",
+  "jobs-out/GBG1/watchdog-green.log",
+  "jobs-out/GBG1/watchdog-green.log.command.json",
+  "jobs-out/GBG1/watchdog-on-base.log",
+  "jobs-out/GBG1/watchdog-on-base.log.command.json",
+  "jobs-out/GBG1/webpush-install.log",
+  "jobs-out/GBG1/webpush-install.log.command.json",
+  "tests/gfx_gbg1_gpu.test.mjs",
+  "tools/qa/gfx/xb10_perf_golden.mjs",
+  "tools/qa/gfx/xb10_watchdog.mjs",
+  "tools/qa/gfx/xb2ch_probe.mjs",
+  "tools/qa/gfx/xb5b_accept.mjs"
+ ],
+ "selected": [
+  {
+   "file": "server/test/fix_chat_report_anchor.test.js",
+   "reason": "name: 'report' (jobs-out/GBG1/report.mjs)"
+  },
+  {
+   "file": "server/test/i1g_capture.test.js",
+   "reason": "name: 'capture' (jobs-out/GBG1/probe-audit-attempts/off-base-t1/capture.log)"
+  },
+  {
+   "file": "server/test/report_escalation.test.js",
+   "reason": "name: 'report' (jobs-out/GBG1/report.mjs)"
+  },
+  {
+   "file": "tests/a14_phone_icons.test.mjs",
+   "reason": "dep: tests/a14_phone_icons.test.mjs => KNOWLEDGE.md [register]"
+  },
+  {
+   "file": "tests/a1_release_guard.test.mjs",
+   "reason": "dep: tests/a1_release_guard.test.mjs ~> tools/check_assets.mjs =>>* KNOWLEDGE.md [register]"
+  },
+  {
+   "file": "tests/ai/ds_bestof.test.mjs",
+   "reason": "dep: tests/ai/ds_bestof.test.mjs -> tools/ai/ds_bestof.mjs -> tools/ai/ds_lib.mjs =>> tests/gfx_gbg1_gpu.test.mjs"
+  },
+  {
+   "file": "tests/ai/ds_fanout.test.mjs",
+   "reason": "dep: tests/ai/ds_fanout.test.mjs -> tools/ai/ds_fanout.mjs -> tools/ai/ds_lib.mjs =>> tests/gfx_gbg1_gpu.test.mjs"
+  },
+  {
+   "file": "tests/ai/ds_panel.test.mjs",
+   "reason": "dep: tests/ai/ds_panel.test.mjs -> tools/ai/ds_panel.mjs -> tools/ai/ds_lib.mjs =>> tests/gfx_gbg1_gpu.test.mjs"
+  },
+  {
+   "file": "tests/ai/ds_pano_ab.test.mjs",
+   "reason": "dep: tests/ai/ds_pano_ab.test.mjs -> tools/qa/ab_select.mjs -> tools/ai/ds_lib.mjs =>> tests/gfx_gbg1_gpu.test.mjs"
+  },
+  {
+   "file": "tests/ai/ds_safety.test.mjs",
+   "reason": "dep: tests/ai/ds_safety.test.mjs -> tools/ai/ds_bestof.mjs -> tools/ai/ds_lib.mjs =>> tests/gfx_gbg1_gpu.test.mjs"
+  },
+  {
+   "file": "tests/e10_hermetic_census.test.mjs",
+   "reason": "dep: tests/e10_hermetic_census.test.mjs => tests/gfx_gbg1_gpu.test.mjs [register]"
+  },
+  {
+   "file": "tests/e9_xq_labels.test.mjs",
+   "reason": "dep: tests/e9_xq_labels.test.mjs -> tools/qa/e9/check.mjs => KNOWLEDGE.md [register]"
+  },
+  {
+   "file": "tests/fix2fu_programs.test.mjs",
+   "reason": "dep: tests/fix2fu_programs.test.mjs -> tools/qa/gfx/xb10_probe.mjs -> tools/qa/gfx/xb10_perf_golden.mjs [register]"
+  },
+  {
+   "file": "tests/fix2fu_watchdog.test.mjs",
+   "reason": "dep: tests/fix2fu_watchdog.test.mjs -> tools/qa/gfx/xb10_watchdog.mjs [register]"
+  },
+  {
+   "file": "tests/gfx_ao1a_bake.test.mjs",
+   "reason": "dep: tests/gfx_ao1a_bake.test.mjs ~> tools/gfx/bake_kit_ao.mjs =>> tools/qa/gfx/xb10_perf_golden.mjs [register]"
+  },
+  {
+   "file": "tests/gfx_capture_gate.test.mjs",
+   "reason": "name: 'capture' (jobs-out/GBG1/probe-audit-attempts/off-base-t1/capture.log)"
+  },
+  {
+   "file": "tests/gfx_gbg1_gpu.test.mjs",
+   "reason": "changed"
+  },
+  {
+   "file": "tests/gfx_ktx2.test.mjs",
+   "reason": "dep: tests/gfx_ktx2.test.mjs ~> tools/gfx/xb1_lib/acceptance.mjs => KNOWLEDGE.md [register]"
+  },
+  {
+   "file": "tests/gfx_x0es2_publication.test.mjs",
+   "reason": "dep: tests/gfx_x0es2_publication.test.mjs -> tools/gfx/x0es2_rebuild.mjs -> tools/gfx/ingest.mjs ~> tools/gfx/bake_kit_ao.mjs =>> tools/qa/gfx/xb10_perf_golden.mjs [register]"
+  },
+  {
+   "file": "tests/gfx_xb10a_bundle.test.mjs",
+   "reason": "dep: tests/gfx_xb10a_bundle.test.mjs -> tools/qa/gfx/xb10_perf_golden.mjs [register]"
+  },
+  {
+   "file": "tests/gfx_xb10a_control.test.mjs",
+   "reason": "dep: tests/gfx_xb10a_control.test.mjs -> tools/qa/gfx/xb10_probe.mjs -> tools/qa/gfx/xb10_perf_golden.mjs [register]"
+  },
+  {
+   "file": "tests/gfx_xb10a_followup.test.mjs",
+   "reason": "dep: tests/gfx_xb10a_followup.test.mjs -> tools/qa/gfx/xb10_perf_golden.mjs [register]"
+  },
+  {
+   "file": "tests/gfx_xb10a_perf.test.mjs",
+   "reason": "dep: tests/gfx_xb10a_perf.test.mjs -> tools/qa/gfx/xb10_perf_golden.mjs [register]"
+  },
+  {
+   "file": "tests/gfx_xb10a_probe.test.mjs",
+   "reason": "dep: tests/gfx_xb10a_probe.test.mjs -> tools/qa/gfx/xb10_perf_golden.mjs [register]"
+  },
+  {
+   "file": "tests/gfx_xb10a_residual.test.mjs",
+   "reason": "dep: tests/gfx_xb10a_residual.test.mjs -> tools/qa/gfx/xb10_probe.mjs -> tools/qa/gfx/xb10_perf_golden.mjs [register]"
+  },
+  {
+   "file": "tests/gfx_xb5b_accept.test.mjs",
+   "reason": "dep: tests/gfx_xb5b_accept.test.mjs -> tools/qa/gfx/xb5b_accept.mjs [register]"
+  },
+  {
+   "file": "tests/j13aG_captured.test.mjs",
+   "reason": "name: 'capture' (jobs-out/GBG1/probe-audit-attempts/off-base-t1/capture.log)"
+  },
+  {
+   "file": "tests/pages/build_pages.test.mjs",
+   "reason": "dep: tests/pages/build_pages.test.mjs =>* KNOWLEDGE.md"
+  },
+  {
+   "file": "tests/pages/rel2_release_blockers.test.mjs",
+   "reason": "dep: tests/pages/rel2_release_blockers.test.mjs =>* KNOWLEDGE.md"
+  },
+  {
+   "file": "tests/pol1_provenance.test.mjs",
+   "reason": "name: 'provenance' (jobs-out/GBG1/provenance.json)"
+  },
+  {
+   "file": "tests/pol1_report.test.mjs",
+   "reason": "name: 'report' (jobs-out/GBG1/report.mjs)"
+  },
+  {
+   "file": "tests/ring_prep_final_data.test.mjs",
+   "reason": "dep: tests/ring_prep_final_data.test.mjs =>* KNOWLEDGE.md [register]"
+  },
+  {
+   "file": "tests/ring_prep_osm_data.test.mjs",
+   "reason": "dep: tests/ring_prep_osm_data.test.mjs => tests/gfx_gbg1_gpu.test.mjs [register]"
+  },
+  {
+   "file": "tests/solo_public.test.mjs",
+   "reason": "dep: tests/solo_public.test.mjs => KNOWLEDGE.md [register]"
+  },
+  {
+   "file": "tests/v2/g16a_ingestion.test.mjs",
+   "reason": "dep: tests/v2/g16a_ingestion.test.mjs =>* KNOWLEDGE.md"
+  },
+  {
+   "file": "tests/v2/g3a_isolation.test.mjs",
+   "reason": "dep: tests/v2/g3a_isolation.test.mjs -> tests/helpers/nx21_port_isolation.mjs => docs/GBG1_REPORT.md"
+  },
+  {
+   "file": "tests/v2/g3c_isolation.test.mjs",
+   "reason": "dep: tests/v2/g3c_isolation.test.mjs -> tests/helpers/nx21_port_isolation.mjs => docs/GBG1_REPORT.md"
+  },
+  {
+   "file": "tests/v2/g4d_isolation.test.mjs",
+   "reason": "dep: tests/v2/g4d_isolation.test.mjs ~> tools/qa/gfx/xb10_perf_golden.mjs"
+  },
+  {
+   "file": "tests/v2/i1e_activation.test.mjs",
+   "reason": "dep: tests/v2/i1e_activation.test.mjs ~> tools/qa/e9/check.mjs => KNOWLEDGE.md"
+  },
+  {
+   "file": "tests/v2/i1h_qa.test.mjs",
+   "reason": "dep: tests/v2/i1h_qa.test.mjs -> tools/qa/i1h_materials.mjs ~> tools/qa/i1_offparity.mjs -> tools/qa/i1_offgraph.mjs =>> tools/qa/gfx/xb10_perf_golden.mjs"
+  },
+  {
+   "file": "tests/v2/nx21_port_isolation.test.mjs",
+   "reason": "dep: tests/v2/nx21_port_isolation.test.mjs -> tests/helpers/nx21_port_isolation.mjs => docs/GBG1_REPORT.md"
+  },
+  {
+   "file": "tests/voice_qa/contracts.test.mjs",
+   "reason": "dep: tests/voice_qa/contracts.test.mjs -> tools/voice_qa/cli.mjs -> tools/voice_qa/host.mjs =>> tools/qa/gfx/xb10_perf_golden.mjs"
+  },
+  {
+   "file": "tests/voice_qa/host.test.mjs",
+   "reason": "dep: tests/voice_qa/host.test.mjs -> tools/voice_qa/cli.mjs -> tools/voice_qa/host.mjs =>> tools/qa/gfx/xb10_perf_golden.mjs"
+  },
+  {
+   "file": "tests/world_fix2_contrast.test.mjs",
+   "reason": "dep: tests/world_fix2_contrast.test.mjs -> tools/qa/sign_contrast_probe.mjs -> tools/qa/gfx/xb10_probe.mjs -> tools/qa/gfx/xb10_perf_golden.mjs [register]"
+  },
+  {
+   "file": "tests/x0a_capture.test.mjs",
+   "reason": "name: 'capture' (jobs-out/GBG1/probe-audit-attempts/off-base-t1/capture.log)"
+  }
+ ],
+ "full": false,
+ "total": 1239,
+ "selectedBeforeFull": 45,
+ "graphMs": 750,
+ "parsed": 3702,
+ "reparsed": 3
+}

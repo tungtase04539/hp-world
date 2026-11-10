@@ -1,5 +1,21 @@
 # XB5b — Golden street acceptance và bàn giao
 
+## GBG1 host follow-up (2026-11-10)
+
+Real RTX4060/D3D11 measurement: 240/240 cells have calls/triangles/frame time, 0/240 pass all gates. URL gfx2=street is ON; rejected planning and fallback are explicitly recorded, never counted as active dressing.
+
+| Profile | Rows / 48 | Measured calls/tris/frame | Active street | PASS | FAIL | Max calls | Max tris | Max frame p95 ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| T3 | 48 | 48 | 0 | 0 | 48 | 900 | 5,015,493 | 34.5 |
+| T2 | 48 | 48 | 0 | 0 | 48 | 729 | 3,209,318 | 35 |
+| T2M | 48 | 48 | 0 | 0 | 48 | 557 | 1,244,417 | 32.1 |
+| T1 | 48 | 48 | 0 | 0 | 48 | 555 | 1,230,951 | 32.3 |
+| T0 | 48 | 48 | 0 | 0 | 48 | 400 | 981,422 | 32.2 |
+
+Evidence: jobs-out/GBG1/street-cells.csv, street/matrix.json and street/boots/*.json.gz. Strict OFF and the complete host report are in [GBG1_REPORT.md](GBG1_REPORT.md).
+
+Historical box measurements below remain unchanged.
+
 **PARTIAL. Chưa nghiệm thu golden street; street giữ OFF mặc định.** Runner và
 handoff đã có, nhưng ma trận browser thiếu sau lỗi điều phối của lượt XB5b.
 Ngân sách offline, diag và raster factory cũng có lỗi đo được. Không có chứng
@@ -224,7 +240,7 @@ scratch archive250MiB cùng tmp dưới10MiB; không quá80MiB evidence/1GiB scr
 Tất cả browser đã đóng. Không có tuyên bố perf theo CPU hộp. Final acceptance
 checker chỉ xác nhận hình thức báo cáo PARTIAL, không biến các gate FAIL thành PASS.
 
-STATUS: PARTIAL: thiếu ma trận và vi phạm một-browser do điều phối XB5b; offline budget, raster và diag trượt; ON/identity/Gate B chưa được nghiệm thu.
+Historical status (superseded by GBG1): STATUS: PARTIAL: thiếu ma trận và vi phạm một-browser do điều phối XB5b; offline budget, raster và diag trượt; ON/identity/Gate B chưa được nghiệm thu.
 
 ## XB5bBFU follow-up — fresh capture (2026-11-09)
 
@@ -245,4 +261,6 @@ Post-capture checks ran only after `/proc` showed no Chromium parent. The named 
 
 Owners: acceptance owner must complete the matrix and close the runner audit; street renderer/composition owns the historical 268 excess; lettering/sign-atlas owns the nine raster rejects; repository audit owns missing herokit evidence; E10/scanner owners own inherited test/parser findings. GPU timing/VRAM, full-art and Gate B remain deferred.
 
-STATUS: PARTIAL: capture stopped at 273/360 OFF; ON, baselines, C4, drive and visibility are unmeasured; identity, audit, diag and glyph gates remain incomplete.
+Historical status (superseded by GBG1): STATUS: PARTIAL: capture stopped at 273/360 OFF; ON, baselines, C4, drive and visibility are unmeasured; identity, audit, diag and glyph gates remain incomplete.
+
+STATUS: NO-GO: GBG1 street activation/planning and measured budget rows fail; see docs/GBG1_REPORT.md

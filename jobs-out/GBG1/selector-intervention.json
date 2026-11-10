@@ -1,0 +1,10 @@
+{
+  "at": "2026-11-10T05:35:56.868Z",
+  "reason": "Windows FIX2FU watchdog uses /proc; all three assertions failed and retained live timers/children, preventing selector completion. Stop this owned selector tree and rerun with per-file deadline.",
+  "process": {
+    "ProcessId": 47592,
+    "ParentProcessId": 36980,
+    "CommandLine": "node  C:/Users/Admin/hp-world-work/box-attach/primer/test_select.mjs --base noibo --run --concurrency 1",
+    "CreationDate": "/Date(1794288709709)/"
+  }
+}

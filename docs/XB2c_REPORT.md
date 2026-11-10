@@ -1,5 +1,11 @@
 # XB2c — runtime kit và các vòng follow-up
 
+## GBG1 host follow-up (2026-11-10)
+
+RTX4060/D3D11: T3 three repeated strict base/candidate matrices FAIL; night T1 signsRight=0.875442285410 (4/4 ROI PASS). Current inherited-error comparisons and full per-view evidence are in [GBG1_REPORT.md](GBG1_REPORT.md), jobs-out/GBG1/summary.json and identity-t3-r{1,2,3}.json. Historical box failure counts are not relabelled as current results. Broader residency/coverage, cache, context restore and full-art gates listed by XB2cH remain outside this host leftovers measurement.
+
+Historical box measurements below remain unchanged.
+
 XB2cH (2026-11-08) đã nối lại hook sau `?gfx2=kits` trên snapshot noibo `8bf4d27`. Binding XB2-in đã có và kiểm đủ 79/79 SHA/byte; bốn hook test không còn TODO. Start chờ kit ready sau core warm; night dùng state từng bay và gain D3-K. Specifier import đã tĩnh để selector theo được. OFF T1 đạt strict; T3 còn1pixel lệch. ON T1/T3 Start/horizon và0link sau Start đạt trong C2; night T3 đạt4ROI, T1 signsRight0,799673<0,8. Selector cuối1865pass/17fail/38skip/1TODO nền,278file; hook/package42/42 không TODO. Báo cáo hiện hành, identity, residency, kết quả test và cổng review ở [XB2cH_REPORT.md](XB2cH_REPORT.md). Phần bên dưới giữ nguyên số liệu/lịch sử XB2cFF; các câu “binding thiếu” và “hook hoàn nguyên” mô tả lượt cũ.
 
 ## Lịch sử XB2cFF
@@ -75,4 +81,6 @@ Các kiểm tra chỉ review GPU thật còn lại: ANGLE/D3D11 hoặc GPU tươ
 
 Inventory ở `runtime-files.json`: `plan_core_data.js` 1,101,193 B và `cards_data.js` 49,327 B; hook patch ở `hooks-applied-before-identity-revert.patch`, stat cuối ở `diff-stat-final.txt`. Evidence ở `/work/evidence/xb2cff/` khoảng 13 MB, dưới trần 300 MB. Không có file asset, node_modules, symlink, key hoặc thay đổi `ASSETS_SHA` trong patch.
 
-STATUS: NO-GO: XB2cH strict OFF T3 lệch1pixel; night T1 signsRight=0,799673<0,8; selector17lỗi nền
+Historical status (superseded by GBG1): STATUS: NO-GO: XB2cH strict OFF T3 lệch1pixel; night T1 signsRight=0,799673<0,8; selector17lỗi nền
+
+STATUS: NO-GO: GBG1 strict OFF FAIL; night T1 PASS; unresolved capture audit; see docs/GBG1_REPORT.md

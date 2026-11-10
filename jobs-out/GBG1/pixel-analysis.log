@@ -1,0 +1,141 @@
+[
+  {
+    "file": "identity-t3-r1.json",
+    "pass": false,
+    "diff": [
+      {
+        "view": "C2_night",
+        "pixels": 55
+      },
+      {
+        "view": "C4_night",
+        "pixels": 52
+      },
+      {
+        "view": "C7_night",
+        "pixels": 75
+      },
+      {
+        "view": "C8_day",
+        "pixels": 31
+      },
+      {
+        "view": "C8_night",
+        "pixels": 27
+      }
+    ]
+  },
+  {
+    "file": "identity-t3-r2.json",
+    "pass": false,
+    "diff": [
+      {
+        "view": "C1_night",
+        "pixels": 82
+      },
+      {
+        "view": "C7_day",
+        "pixels": 153
+      },
+      {
+        "view": "C8_night",
+        "pixels": 27
+      }
+    ]
+  },
+  {
+    "file": "identity-t3-r3.json",
+    "pass": false,
+    "diff": [
+      {
+        "view": "C3_night",
+        "pixels": 54
+      }
+    ]
+  },
+  {
+    "file": "base-repeat-t3-r2.json",
+    "pass": false,
+    "diff": [
+      {
+        "view": "C2_night",
+        "pixels": 55
+      },
+      {
+        "view": "C4_night",
+        "pixels": 52
+      },
+      {
+        "view": "C7_night",
+        "pixels": 75
+      },
+      {
+        "view": "C8_day",
+        "pixels": 31
+      },
+      {
+        "view": "C8_night",
+        "pixels": 27
+      }
+    ]
+  },
+  {
+    "file": "base-repeat-t3-r3.json",
+    "pass": false,
+    "diff": [
+      {
+        "view": "C2_night",
+        "pixels": 55
+      },
+      {
+        "view": "C4_night",
+        "pixels": 52
+      },
+      {
+        "view": "C7_night",
+        "pixels": 75
+      },
+      {
+        "view": "C8_day",
+        "pixels": 31
+      },
+      {
+        "view": "C8_night",
+        "pixels": 27
+      }
+    ]
+  },
+  {
+    "file": "final-repeat-t3-r2.json",
+    "pass": false,
+    "diff": [
+      {
+        "view": "C1_night",
+        "pixels": 82
+      },
+      {
+        "view": "C7_day",
+        "pixels": 153
+      },
+      {
+        "view": "C8_night",
+        "pixels": 27
+      }
+    ]
+  },
+  {
+    "file": "final-repeat-t3-r3.json",
+    "pass": false,
+    "diff": [
+      {
+        "view": "C3_night",
+        "pixels": 54
+      }
+    ]
+  },
+  {
+    "file": "identity-t1.json",
+    "pass": true,
+    "diff": []
+  }
+]
