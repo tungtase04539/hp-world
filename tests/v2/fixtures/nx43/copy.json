@@ -1,0 +1,970 @@
+{
+  "vi:false": {
+    "role": "radiogroup",
+    "confirmNeeded": false,
+    "title": "Bạn đến Hải Phòng thế nào?",
+    "sub": "Chọn một xuất thân. Mọi nghề vẫn mở cho mọi người, tiền khởi đầu như nhau: 150.000 đ.",
+    "cards": [
+      {
+        "id": "sinh_vien",
+        "role": "radio",
+        "name": "Sinh viên",
+        "mentor": "Minh",
+        "hook": "Năm cuối, máy ảnh cũ và cả thành phố để khám phá.",
+        "rows": [
+          {
+            "label": "Người dẫn",
+            "value": "Minh"
+          },
+          {
+            "label": "Bắt đầu ở",
+            "value": "Nhà hát – Quán hoa"
+          },
+          {
+            "label": "Nghề gợi ý",
+            "value": "Hướng dẫn viên / chụp ảnh"
+          },
+          {
+            "label": "Đồ mang theo",
+            "value": "Máy ảnh cũ"
+          },
+          {
+            "label": "Đã quen",
+            "value": "Khoa, Anh Phúc, Bác Trực"
+          },
+          {
+            "label": "Ưu đãi",
+            "value": "+10 % kinh nghiệm nhóm nghề Dịch vụ trong 10 giờ chơi đầu"
+          }
+        ],
+        "confirm": "Bắt đầu với Sinh viên",
+        "confirmation": {
+          "title": "Chọn Sinh viên? Chỉ chọn một lần.",
+          "accept": "Chọn",
+          "review": "Xem lại"
+        }
+      },
+      {
+        "id": "dan_chai",
+        "role": "radio",
+        "name": "Dân chài",
+        "mentor": "Chú Lộc",
+        "hook": "Lớn lên bên sông Tam Bạc, quen nước quen gió.",
+        "rows": [
+          {
+            "label": "Người dẫn",
+            "value": "Chú Lộc"
+          },
+          {
+            "label": "Bắt đầu ở",
+            "value": "Tam Bạc – Chợ Sắt"
+          },
+          {
+            "label": "Nghề gợi ý",
+            "value": "Ngư dân sông"
+          },
+          {
+            "label": "Đồ mang theo",
+            "value": "Cần câu tre + 10 mồi"
+          },
+          {
+            "label": "Đã quen",
+            "value": "Cô Hoà, Bác Hải, Bảo"
+          },
+          {
+            "label": "Ưu đãi",
+            "value": "+10 % kinh nghiệm nhóm nghề Dịch vụ trong 10 giờ chơi đầu"
+          }
+        ],
+        "confirm": "Bắt đầu với Dân chài",
+        "confirmation": {
+          "title": "Chọn Dân chài? Chỉ chọn một lần.",
+          "accept": "Chọn",
+          "review": "Xem lại"
+        }
+      },
+      {
+        "id": "van_phong",
+        "role": "radio",
+        "name": "Dân văn phòng",
+        "mentor": "Chị Hồng",
+        "hook": "Bỏ bàn giấy, muốn tự làm một thứ của riêng mình.",
+        "rows": [
+          {
+            "label": "Người dẫn",
+            "value": "Chị Hồng"
+          },
+          {
+            "label": "Bắt đầu ở",
+            "value": "Phố cổ Hoàng Văn Thụ"
+          },
+          {
+            "label": "Nghề gợi ý",
+            "value": "Bán hàng chợ / cà phê"
+          },
+          {
+            "label": "Đồ mang theo",
+            "value": "Xe đạp"
+          },
+          {
+            "label": "Đã quen",
+            "value": "Anh Quang, Bà Quỳnh, Chị Lan"
+          },
+          {
+            "label": "Ưu đãi",
+            "value": "+10 % kinh nghiệm nhóm Dịch vụ và Ẩm thực trong 10 giờ chơi đầu"
+          }
+        ],
+        "confirm": "Bắt đầu với Dân văn phòng",
+        "confirmation": {
+          "title": "Chọn Dân văn phòng? Chỉ chọn một lần.",
+          "accept": "Chọn",
+          "review": "Xem lại"
+        }
+      },
+      {
+        "id": "tho_cang",
+        "role": "radio",
+        "name": "Thợ cảng",
+        "mentor": "Chú Thắng",
+        "hook": "Đôi tay quen hàng nặng, tai quen còi tàu.",
+        "rows": [
+          {
+            "label": "Người dẫn",
+            "value": "Chú Thắng"
+          },
+          {
+            "label": "Bắt đầu ở",
+            "value": "Cảng Hoàng Diệu"
+          },
+          {
+            "label": "Nghề gợi ý",
+            "value": "Bốc xếp"
+          },
+          {
+            "label": "Đồ mang theo",
+            "value": "Găng tay + mũ bảo hộ"
+          },
+          {
+            "label": "Đã quen",
+            "value": "Anh Mạnh, Chị Duyên, Bác Bảy"
+          },
+          {
+            "label": "Ưu đãi",
+            "value": "+10 % kinh nghiệm nhóm nghề Cảng trong 10 giờ chơi đầu"
+          }
+        ],
+        "confirm": "Bắt đầu với Thợ cảng",
+        "confirmation": {
+          "title": "Chọn Thợ cảng? Chỉ chọn một lần.",
+          "accept": "Chọn",
+          "review": "Xem lại"
+        }
+      },
+      {
+        "id": "bep_que",
+        "role": "radio",
+        "name": "Người bếp quê",
+        "mentor": "Cô Nụ",
+        "hook": "Mang theo con dao bếp và công thức của mẹ.",
+        "rows": [
+          {
+            "label": "Người dẫn",
+            "value": "Cô Nụ"
+          },
+          {
+            "label": "Bắt đầu ở",
+            "value": "Nhà hát – Quán hoa"
+          },
+          {
+            "label": "Nghề gợi ý",
+            "value": "Phụ bếp / bánh đa cua"
+          },
+          {
+            "label": "Đồ mang theo",
+            "value": "Bộ dao bếp"
+          },
+          {
+            "label": "Đã quen",
+            "value": "Cô Ba, Chị Nga, Cô Kim"
+          },
+          {
+            "label": "Ưu đãi",
+            "value": "+10 % kinh nghiệm nhóm nghề Ẩm thực trong 10 giờ chơi đầu"
+          }
+        ],
+        "confirm": "Bắt đầu với Người bếp quê",
+        "confirmation": {
+          "title": "Chọn Người bếp quê? Chỉ chọn một lần.",
+          "accept": "Chọn",
+          "review": "Xem lại"
+        }
+      },
+      {
+        "id": "tai_xe",
+        "role": "radio",
+        "name": "Tài xế",
+        "mentor": "Chú Lâm",
+        "hook": "Thuộc đường hơn thuộc tên phố.",
+        "rows": [
+          {
+            "label": "Người dẫn",
+            "value": "Chú Lâm"
+          },
+          {
+            "label": "Bắt đầu ở",
+            "value": "Ga – Lương Khánh Thiện"
+          },
+          {
+            "label": "Nghề gợi ý",
+            "value": "Xe ôm / giao hàng"
+          },
+          {
+            "label": "Đồ mang theo",
+            "value": "3 ngày thuê xe máy miễn phí"
+          },
+          {
+            "label": "Đã quen",
+            "value": "Chị Bình, Anh Hiền, Anh Đạt"
+          },
+          {
+            "label": "Ưu đãi",
+            "value": "+10 % kinh nghiệm nhóm nghề Vận tải trong 10 giờ chơi đầu"
+          }
+        ],
+        "confirm": "Bắt đầu với Tài xế",
+        "confirmation": {
+          "title": "Chọn Tài xế? Chỉ chọn một lần.",
+          "accept": "Chọn",
+          "review": "Xem lại"
+        }
+      }
+    ]
+  },
+  "vi:true": {
+    "role": "radiogroup",
+    "confirmNeeded": true,
+    "title": "Bạn ở phố từ trước — kể lại chuyện của mình nhé",
+    "sub": "Chọn một xuất thân. Mọi nghề vẫn mở cho mọi người, tiền khởi đầu như nhau: 150.000 đ. Không mất gì đã có.",
+    "cards": [
+      {
+        "id": "sinh_vien",
+        "role": "radio",
+        "name": "Sinh viên",
+        "mentor": "Minh",
+        "hook": "Năm cuối, máy ảnh cũ và cả thành phố để khám phá.",
+        "rows": [
+          {
+            "label": "Người dẫn",
+            "value": "Minh"
+          },
+          {
+            "label": "Bắt đầu ở",
+            "value": "Nhà hát – Quán hoa"
+          },
+          {
+            "label": "Nghề gợi ý",
+            "value": "Hướng dẫn viên / chụp ảnh"
+          },
+          {
+            "label": "Đồ mang theo",
+            "value": "Máy ảnh cũ"
+          },
+          {
+            "label": "Đã quen",
+            "value": "Khoa, Anh Phúc, Bác Trực"
+          },
+          {
+            "label": "Ưu đãi",
+            "value": "+10 % kinh nghiệm nhóm nghề Dịch vụ trong 10 giờ chơi đầu"
+          }
+        ],
+        "confirm": "Bắt đầu với Sinh viên",
+        "confirmation": {
+          "title": "Chọn Sinh viên? Chỉ chọn một lần.",
+          "accept": "Chọn",
+          "review": "Xem lại"
+        }
+      },
+      {
+        "id": "dan_chai",
+        "role": "radio",
+        "name": "Dân chài",
+        "mentor": "Chú Lộc",
+        "hook": "Lớn lên bên sông Tam Bạc, quen nước quen gió.",
+        "rows": [
+          {
+            "label": "Người dẫn",
+            "value": "Chú Lộc"
+          },
+          {
+            "label": "Bắt đầu ở",
+            "value": "Tam Bạc – Chợ Sắt"
+          },
+          {
+            "label": "Nghề gợi ý",
+            "value": "Ngư dân sông"
+          },
+          {
+            "label": "Đồ mang theo",
+            "value": "Cần câu tre + 10 mồi"
+          },
+          {
+            "label": "Đã quen",
+            "value": "Cô Hoà, Bác Hải, Bảo"
+          },
+          {
+            "label": "Ưu đãi",
+            "value": "+10 % kinh nghiệm nhóm nghề Dịch vụ trong 10 giờ chơi đầu"
+          }
+        ],
+        "confirm": "Bắt đầu với Dân chài",
+        "confirmation": {
+          "title": "Chọn Dân chài? Chỉ chọn một lần.",
+          "accept": "Chọn",
+          "review": "Xem lại"
+        }
+      },
+      {
+        "id": "van_phong",
+        "role": "radio",
+        "name": "Dân văn phòng",
+        "mentor": "Chị Hồng",
+        "hook": "Bỏ bàn giấy, muốn tự làm một thứ của riêng mình.",
+        "rows": [
+          {
+            "label": "Người dẫn",
+            "value": "Chị Hồng"
+          },
+          {
+            "label": "Bắt đầu ở",
+            "value": "Phố cổ Hoàng Văn Thụ"
+          },
+          {
+            "label": "Nghề gợi ý",
+            "value": "Bán hàng chợ / cà phê"
+          },
+          {
+            "label": "Đồ mang theo",
+            "value": "Xe đạp"
+          },
+          {
+            "label": "Đã quen",
+            "value": "Anh Quang, Bà Quỳnh, Chị Lan"
+          },
+          {
+            "label": "Ưu đãi",
+            "value": "+10 % kinh nghiệm nhóm Dịch vụ và Ẩm thực trong 10 giờ chơi đầu"
+          }
+        ],
+        "confirm": "Bắt đầu với Dân văn phòng",
+        "confirmation": {
+          "title": "Chọn Dân văn phòng? Chỉ chọn một lần.",
+          "accept": "Chọn",
+          "review": "Xem lại"
+        }
+      },
+      {
+        "id": "tho_cang",
+        "role": "radio",
+        "name": "Thợ cảng",
+        "mentor": "Chú Thắng",
+        "hook": "Đôi tay quen hàng nặng, tai quen còi tàu.",
+        "rows": [
+          {
+            "label": "Người dẫn",
+            "value": "Chú Thắng"
+          },
+          {
+            "label": "Bắt đầu ở",
+            "value": "Cảng Hoàng Diệu"
+          },
+          {
+            "label": "Nghề gợi ý",
+            "value": "Bốc xếp"
+          },
+          {
+            "label": "Đồ mang theo",
+            "value": "Găng tay + mũ bảo hộ"
+          },
+          {
+            "label": "Đã quen",
+            "value": "Anh Mạnh, Chị Duyên, Bác Bảy"
+          },
+          {
+            "label": "Ưu đãi",
+            "value": "+10 % kinh nghiệm nhóm nghề Cảng trong 10 giờ chơi đầu"
+          }
+        ],
+        "confirm": "Bắt đầu với Thợ cảng",
+        "confirmation": {
+          "title": "Chọn Thợ cảng? Chỉ chọn một lần.",
+          "accept": "Chọn",
+          "review": "Xem lại"
+        }
+      },
+      {
+        "id": "bep_que",
+        "role": "radio",
+        "name": "Người bếp quê",
+        "mentor": "Cô Nụ",
+        "hook": "Mang theo con dao bếp và công thức của mẹ.",
+        "rows": [
+          {
+            "label": "Người dẫn",
+            "value": "Cô Nụ"
+          },
+          {
+            "label": "Bắt đầu ở",
+            "value": "Nhà hát – Quán hoa"
+          },
+          {
+            "label": "Nghề gợi ý",
+            "value": "Phụ bếp / bánh đa cua"
+          },
+          {
+            "label": "Đồ mang theo",
+            "value": "Bộ dao bếp"
+          },
+          {
+            "label": "Đã quen",
+            "value": "Cô Ba, Chị Nga, Cô Kim"
+          },
+          {
+            "label": "Ưu đãi",
+            "value": "+10 % kinh nghiệm nhóm nghề Ẩm thực trong 10 giờ chơi đầu"
+          }
+        ],
+        "confirm": "Bắt đầu với Người bếp quê",
+        "confirmation": {
+          "title": "Chọn Người bếp quê? Chỉ chọn một lần.",
+          "accept": "Chọn",
+          "review": "Xem lại"
+        }
+      },
+      {
+        "id": "tai_xe",
+        "role": "radio",
+        "name": "Tài xế",
+        "mentor": "Chú Lâm",
+        "hook": "Thuộc đường hơn thuộc tên phố.",
+        "rows": [
+          {
+            "label": "Người dẫn",
+            "value": "Chú Lâm"
+          },
+          {
+            "label": "Bắt đầu ở",
+            "value": "Ga – Lương Khánh Thiện"
+          },
+          {
+            "label": "Nghề gợi ý",
+            "value": "Xe ôm / giao hàng"
+          },
+          {
+            "label": "Đồ mang theo",
+            "value": "3 ngày thuê xe máy miễn phí"
+          },
+          {
+            "label": "Đã quen",
+            "value": "Chị Bình, Anh Hiền, Anh Đạt"
+          },
+          {
+            "label": "Ưu đãi",
+            "value": "+10 % kinh nghiệm nhóm nghề Vận tải trong 10 giờ chơi đầu"
+          }
+        ],
+        "confirm": "Bắt đầu với Tài xế",
+        "confirmation": {
+          "title": "Chọn Tài xế? Chỉ chọn một lần.",
+          "accept": "Chọn",
+          "review": "Xem lại"
+        }
+      }
+    ]
+  },
+  "en:false": {
+    "role": "radiogroup",
+    "confirmNeeded": false,
+    "title": "How did you come to Hải Phòng?",
+    "sub": "Choose an origin. Every job stays open to everyone, with the same starting money: 150.000 đ.",
+    "cards": [
+      {
+        "id": "sinh_vien",
+        "role": "radio",
+        "name": "Student",
+        "mentor": "Minh",
+        "hook": "An old camera and a whole city to discover.",
+        "rows": [
+          {
+            "label": "Mentor",
+            "value": "Minh"
+          },
+          {
+            "label": "Start at",
+            "value": "Nhà hát – Quán hoa (opera house and flower pavilion)"
+          },
+          {
+            "label": "Suggested jobs",
+            "value": "Tour guide / Photographer"
+          },
+          {
+            "label": "Bring along",
+            "value": "Old camera"
+          },
+          {
+            "label": "Already know",
+            "value": "Khoa, Anh Phúc, Bác Trực"
+          },
+          {
+            "label": "Bonus",
+            "value": "+10 % job experience in Service for the first 10 played hours"
+          }
+        ],
+        "confirm": "Start as Student",
+        "confirmation": {
+          "title": "Choose Student? You can choose only once.",
+          "accept": "Choose",
+          "review": "Review"
+        }
+      },
+      {
+        "id": "dan_chai",
+        "role": "radio",
+        "name": "Fishing family",
+        "mentor": "Chú Lộc",
+        "hook": "At home with the river and its changing winds.",
+        "rows": [
+          {
+            "label": "Mentor",
+            "value": "Chú Lộc"
+          },
+          {
+            "label": "Start at",
+            "value": "Tam Bạc – Chợ Sắt (riverside and market)"
+          },
+          {
+            "label": "Suggested jobs",
+            "value": "River fisher"
+          },
+          {
+            "label": "Bring along",
+            "value": "Bamboo rod + 10 bait"
+          },
+          {
+            "label": "Already know",
+            "value": "Cô Hoà, Bác Hải, Bảo"
+          },
+          {
+            "label": "Bonus",
+            "value": "+10 % job experience in Service for the first 10 played hours"
+          }
+        ],
+        "confirm": "Start as Fishing family",
+        "confirmation": {
+          "title": "Choose Fishing family? You can choose only once.",
+          "accept": "Choose",
+          "review": "Review"
+        }
+      },
+      {
+        "id": "van_phong",
+        "role": "radio",
+        "name": "Office worker",
+        "mentor": "Chị Hồng",
+        "hook": "Leaving the desk to build something of your own.",
+        "rows": [
+          {
+            "label": "Mentor",
+            "value": "Chị Hồng"
+          },
+          {
+            "label": "Start at",
+            "value": "Hoàng Văn Thụ old quarter"
+          },
+          {
+            "label": "Suggested jobs",
+            "value": "Market seller / Coffee maker"
+          },
+          {
+            "label": "Bring along",
+            "value": "Bicycle"
+          },
+          {
+            "label": "Already know",
+            "value": "Anh Quang, Bà Quỳnh, Chị Lan"
+          },
+          {
+            "label": "Bonus",
+            "value": "+10 % job experience in Service and Food for the first 10 played hours"
+          }
+        ],
+        "confirm": "Start as Office worker",
+        "confirmation": {
+          "title": "Choose Office worker? You can choose only once.",
+          "accept": "Choose",
+          "review": "Review"
+        }
+      },
+      {
+        "id": "tho_cang",
+        "role": "radio",
+        "name": "Port worker",
+        "mentor": "Chú Thắng",
+        "hook": "Hands used to heavy work and ears tuned to ships.",
+        "rows": [
+          {
+            "label": "Mentor",
+            "value": "Chú Thắng"
+          },
+          {
+            "label": "Start at",
+            "value": "Cảng Hoàng Diệu (port)"
+          },
+          {
+            "label": "Suggested jobs",
+            "value": "Stevedore"
+          },
+          {
+            "label": "Bring along",
+            "value": "Gloves + hardhat"
+          },
+          {
+            "label": "Already know",
+            "value": "Anh Mạnh, Chị Duyên, Bác Bảy"
+          },
+          {
+            "label": "Bonus",
+            "value": "+10 % job experience in Port for the first 10 played hours"
+          }
+        ],
+        "confirm": "Start as Port worker",
+        "confirmation": {
+          "title": "Choose Port worker? You can choose only once.",
+          "accept": "Choose",
+          "review": "Review"
+        }
+      },
+      {
+        "id": "bep_que",
+        "role": "radio",
+        "name": "Home cook",
+        "mentor": "Cô Nụ",
+        "hook": "A kitchen knife and recipes from home.",
+        "rows": [
+          {
+            "label": "Mentor",
+            "value": "Cô Nụ"
+          },
+          {
+            "label": "Start at",
+            "value": "Nhà hát – Quán hoa (opera house and flower pavilion)"
+          },
+          {
+            "label": "Suggested jobs",
+            "value": "Kitchen worker / Crab noodle cook"
+          },
+          {
+            "label": "Bring along",
+            "value": "Kitchen knife roll"
+          },
+          {
+            "label": "Already know",
+            "value": "Cô Ba, Chị Nga, Cô Kim"
+          },
+          {
+            "label": "Bonus",
+            "value": "+10 % job experience in Food for the first 10 played hours"
+          }
+        ],
+        "confirm": "Start as Home cook",
+        "confirmation": {
+          "title": "Choose Home cook? You can choose only once.",
+          "accept": "Choose",
+          "review": "Review"
+        }
+      },
+      {
+        "id": "tai_xe",
+        "role": "radio",
+        "name": "Driver",
+        "mentor": "Chú Lâm",
+        "hook": "You know the turns before you know the street names.",
+        "rows": [
+          {
+            "label": "Mentor",
+            "value": "Chú Lâm"
+          },
+          {
+            "label": "Start at",
+            "value": "Station – Lương Khánh Thiện"
+          },
+          {
+            "label": "Suggested jobs",
+            "value": "Motorbike rider / Delivery worker"
+          },
+          {
+            "label": "Bring along",
+            "value": "3 real days of free motorbike rental"
+          },
+          {
+            "label": "Already know",
+            "value": "Chị Bình, Anh Hiền, Anh Đạt"
+          },
+          {
+            "label": "Bonus",
+            "value": "+10 % job experience in Transport for the first 10 played hours"
+          }
+        ],
+        "confirm": "Start as Driver",
+        "confirmation": {
+          "title": "Choose Driver? You can choose only once.",
+          "accept": "Choose",
+          "review": "Review"
+        }
+      }
+    ]
+  },
+  "en:true": {
+    "role": "radiogroup",
+    "confirmNeeded": true,
+    "title": "You were here before — tell your story",
+    "sub": "Choose an origin. Every job stays open to everyone, with the same starting money: 150.000 đ. You keep everything you already have.",
+    "cards": [
+      {
+        "id": "sinh_vien",
+        "role": "radio",
+        "name": "Student",
+        "mentor": "Minh",
+        "hook": "An old camera and a whole city to discover.",
+        "rows": [
+          {
+            "label": "Mentor",
+            "value": "Minh"
+          },
+          {
+            "label": "Start at",
+            "value": "Nhà hát – Quán hoa (opera house and flower pavilion)"
+          },
+          {
+            "label": "Suggested jobs",
+            "value": "Tour guide / Photographer"
+          },
+          {
+            "label": "Bring along",
+            "value": "Old camera"
+          },
+          {
+            "label": "Already know",
+            "value": "Khoa, Anh Phúc, Bác Trực"
+          },
+          {
+            "label": "Bonus",
+            "value": "+10 % job experience in Service for the first 10 played hours"
+          }
+        ],
+        "confirm": "Start as Student",
+        "confirmation": {
+          "title": "Choose Student? You can choose only once.",
+          "accept": "Choose",
+          "review": "Review"
+        }
+      },
+      {
+        "id": "dan_chai",
+        "role": "radio",
+        "name": "Fishing family",
+        "mentor": "Chú Lộc",
+        "hook": "At home with the river and its changing winds.",
+        "rows": [
+          {
+            "label": "Mentor",
+            "value": "Chú Lộc"
+          },
+          {
+            "label": "Start at",
+            "value": "Tam Bạc – Chợ Sắt (riverside and market)"
+          },
+          {
+            "label": "Suggested jobs",
+            "value": "River fisher"
+          },
+          {
+            "label": "Bring along",
+            "value": "Bamboo rod + 10 bait"
+          },
+          {
+            "label": "Already know",
+            "value": "Cô Hoà, Bác Hải, Bảo"
+          },
+          {
+            "label": "Bonus",
+            "value": "+10 % job experience in Service for the first 10 played hours"
+          }
+        ],
+        "confirm": "Start as Fishing family",
+        "confirmation": {
+          "title": "Choose Fishing family? You can choose only once.",
+          "accept": "Choose",
+          "review": "Review"
+        }
+      },
+      {
+        "id": "van_phong",
+        "role": "radio",
+        "name": "Office worker",
+        "mentor": "Chị Hồng",
+        "hook": "Leaving the desk to build something of your own.",
+        "rows": [
+          {
+            "label": "Mentor",
+            "value": "Chị Hồng"
+          },
+          {
+            "label": "Start at",
+            "value": "Hoàng Văn Thụ old quarter"
+          },
+          {
+            "label": "Suggested jobs",
+            "value": "Market seller / Coffee maker"
+          },
+          {
+            "label": "Bring along",
+            "value": "Bicycle"
+          },
+          {
+            "label": "Already know",
+            "value": "Anh Quang, Bà Quỳnh, Chị Lan"
+          },
+          {
+            "label": "Bonus",
+            "value": "+10 % job experience in Service and Food for the first 10 played hours"
+          }
+        ],
+        "confirm": "Start as Office worker",
+        "confirmation": {
+          "title": "Choose Office worker? You can choose only once.",
+          "accept": "Choose",
+          "review": "Review"
+        }
+      },
+      {
+        "id": "tho_cang",
+        "role": "radio",
+        "name": "Port worker",
+        "mentor": "Chú Thắng",
+        "hook": "Hands used to heavy work and ears tuned to ships.",
+        "rows": [
+          {
+            "label": "Mentor",
+            "value": "Chú Thắng"
+          },
+          {
+            "label": "Start at",
+            "value": "Cảng Hoàng Diệu (port)"
+          },
+          {
+            "label": "Suggested jobs",
+            "value": "Stevedore"
+          },
+          {
+            "label": "Bring along",
+            "value": "Gloves + hardhat"
+          },
+          {
+            "label": "Already know",
+            "value": "Anh Mạnh, Chị Duyên, Bác Bảy"
+          },
+          {
+            "label": "Bonus",
+            "value": "+10 % job experience in Port for the first 10 played hours"
+          }
+        ],
+        "confirm": "Start as Port worker",
+        "confirmation": {
+          "title": "Choose Port worker? You can choose only once.",
+          "accept": "Choose",
+          "review": "Review"
+        }
+      },
+      {
+        "id": "bep_que",
+        "role": "radio",
+        "name": "Home cook",
+        "mentor": "Cô Nụ",
+        "hook": "A kitchen knife and recipes from home.",
+        "rows": [
+          {
+            "label": "Mentor",
+            "value": "Cô Nụ"
+          },
+          {
+            "label": "Start at",
+            "value": "Nhà hát – Quán hoa (opera house and flower pavilion)"
+          },
+          {
+            "label": "Suggested jobs",
+            "value": "Kitchen worker / Crab noodle cook"
+          },
+          {
+            "label": "Bring along",
+            "value": "Kitchen knife roll"
+          },
+          {
+            "label": "Already know",
+            "value": "Cô Ba, Chị Nga, Cô Kim"
+          },
+          {
+            "label": "Bonus",
+            "value": "+10 % job experience in Food for the first 10 played hours"
+          }
+        ],
+        "confirm": "Start as Home cook",
+        "confirmation": {
+          "title": "Choose Home cook? You can choose only once.",
+          "accept": "Choose",
+          "review": "Review"
+        }
+      },
+      {
+        "id": "tai_xe",
+        "role": "radio",
+        "name": "Driver",
+        "mentor": "Chú Lâm",
+        "hook": "You know the turns before you know the street names.",
+        "rows": [
+          {
+            "label": "Mentor",
+            "value": "Chú Lâm"
+          },
+          {
+            "label": "Start at",
+            "value": "Station – Lương Khánh Thiện"
+          },
+          {
+            "label": "Suggested jobs",
+            "value": "Motorbike rider / Delivery worker"
+          },
+          {
+            "label": "Bring along",
+            "value": "3 real days of free motorbike rental"
+          },
+          {
+            "label": "Already know",
+            "value": "Chị Bình, Anh Hiền, Anh Đạt"
+          },
+          {
+            "label": "Bonus",
+            "value": "+10 % job experience in Transport for the first 10 played hours"
+          }
+        ],
+        "confirm": "Start as Driver",
+        "confirmation": {
+          "title": "Choose Driver? You can choose only once.",
+          "accept": "Choose",
+          "review": "Review"
+        }
+      }
+    ]
+  }
+}
