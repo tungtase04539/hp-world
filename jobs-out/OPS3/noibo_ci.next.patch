@@ -1,0 +1,294 @@
+diff --git a/noibo_ci.mjs b/noibo_ci.mjs
+index de01eaa2fe..781a6e62fd 100644
+--- a/noibo_ci.mjs
++++ b/noibo_ci.mjs
+@@ -27,11 +27,13 @@
+ // |  --files a,b: chỉ các tệp này (thử; không ghi state)  |  --list: in kế hoạch theo nhóm, không docker; có tệp test không nhóm nào nhận ⇒ mã 1.
+ import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'; import zlib from 'node:zlib'; import crypto from 'node:crypto';
+ import { execFileSync, spawn, spawnSync } from 'node:child_process'; import { fileURLToPath, pathToFileURL } from 'node:url';
++import readline from 'node:readline';
+ 
+ const SELF = fileURLToPath(import.meta.url).replace(/\\/g, '/');
+-const W = 'C:/Users/Admin/hp-world-work', PD = `${W}/phaseD`, REPO = 'C:/Users/Admin/hp-world', REPO_GIT = `${REPO}/.git`;
++const WORKER = process.argv[2] === '--remote-worker';
++const W = WORKER ? '/srv/hp/work' : 'C:/Users/Admin/hp-world-work', PD = `${W}/phaseD`, REPO = WORKER ? '/srv/hp/repo' : 'C:/Users/Admin/hp-world', REPO_GIT = `${REPO}/.git`;
+ // khoá một phiên bản, dấu container luôn ở ci/ thật (dùng chung cả khi --sandbox); phần còn lại đổi được bằng --sandbox <thư mục>
+-const CI0 = `${W}/ci`, PIDF = `${CI0}/noibo_ci.pid`, RUNFILE = `${CI0}/running`;
++const CI0 = `${W}/ci`, PIDF = `${CI0}/noibo_ci.pid`, RUNFILE = WORKER ? `${path.posix.dirname(SELF)}/running` : `${CI0}/running`;
+ const SPEC_QUEUES = [`${PD}/box/queue-vps2`, `${PD}/box/queue-vps`, `${PD}/box/queue2`, `${PD}/jobs/queue`];   // chỉ đọc: tìm đặc tả gốc của tag
+ let L = `${PD}/final_gate.log`, CI = CI0, STATE = `${CI}/state.json`, RUNS = `${CI}/runs`, SERIAL = `${CI}/serial.json`, BASEF = `${CI}/baseline_failures.txt`;
+ let JOBS = `${PD}/jobs`, ATT = `${W}/box-attach`, QV2 = `${PD}/box/queue-vps2`, QUEUES = SPEC_QUEUES, SANDBOX = false;
+@@ -39,6 +41,7 @@ let JOBS = `${PD}/jobs`, ATT = `${W}/box-attach`, QV2 = `${PD}/box/queue-vps2`,
+ const IMAGE = process.env.CI_IMAGE || 'hp-box:2', AGENT_UID = 10001, WVOL = 'hp-ci-w', CONC = 8, BROWSER_CONC = 2, CAP = 2, KEEP_DAYS = 3;
+ const FILE_TIMEOUT_S = Number(process.env.CI_FILE_TIMEOUT_S || 900), RUN_TIMEOUT_MIN = Number(process.env.CI_RUN_TIMEOUT_MIN || 240);
+ const MIN_FREE_MB = Number(process.env.CI_MIN_FREE_MB || 6000), MIN_DISK_GB = 15, ENV_STOP = 2, BIG = 40, SAMPLE = 12, ENV_SAMPLE = 10;
++const REMOTE_CONC = Math.max(1, Math.min(16, Math.floor(Number(process.env.CI_CONCURRENCY) || 16)));
+ const GIT_ENV = ['GIT_CONFIG_COUNT=1', 'GIT_CONFIG_KEY_0=safe.directory', 'GIT_CONFIG_VALUE_0=*', 'GIT_OPTIONAL_LOCKS=0'].flatMap((e) => ['-e', e]);
+ const hm = () => new Date().toTimeString().slice(0, 5), rd = (f) => { try { return fs.readFileSync(f, 'utf8'); } catch { return ''; } };
+ const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), s7 = (s) => String(s || '?').slice(0, 7);
+@@ -368,6 +371,7 @@ const CHECKOUT_SH = [
+   'rm -rf .git/refs .git/packed-refs; mkdir -p .git/refs/heads .git/refs/tags',
+   'cp -r /repo.git/refs/. .git/refs/ 2>/dev/null || true; find .git/refs -name "*.lock" -delete 2>/dev/null || true',
+   'cp /repo.git/packed-refs .git/packed-refs 2>/dev/null || true',
++  ...(WORKER ? ['git update-ref refs/heads/noibo "$1"'] : []), // chỉ volume CI; noibo trên mirror vẫn do vpssync2 quản lý
+   'git checkout -q -f --detach "$1"', 'git clean -q -ffdx -e node_modules', 'test "$(git rev-parse HEAD)" = "$1"',
+   'git update-index -q --refresh >/dev/null 2>&1 || true',
+   'echo "HPCI_HEAD=$(git rev-parse HEAD) HPCI_DIRTY=$(git status --porcelain --untracked-files=no | wc -l)"'].join('\n');
+@@ -449,7 +453,7 @@ async function prepDeps(sha, st) {
+     }
+     mounts.push('--mount', `type=volume,source=${vol},target=${dir ? `/w/${dir}` : '/w'}/node_modules,readonly`);
+     if (st.deps[name]?.hash === hash && volKey[vol] && volKey[vol] === st.deps[name].key) continue;
+-    BD ??= await import(pathToFileURL(`${REPO}/tools/ai/box_deps.mjs`).href);
++    BD ??= await import(pathToFileURL(WORKER ? `${path.posix.dirname(SELF)}/box_deps.mjs` : `${REPO}/tools/ai/box_deps.mjs`).href);
+     if (volKey[vol] === undefined) volKey[vol] = readVolKey(vol);
+     BNODE ??= BD.nodeVersionOfImage(BD.builderImage());
+     if (!BNODE) throw new Error('deps: không đọc được NODE_VERSION của ảnh dựng box_deps');
+@@ -474,8 +478,8 @@ async function prepDeps(sha, st) {
+ }
+ 
+ function container(sha, dir, mounts) {
+-  const name = `hp-ci-${s7(sha)}-${process.pid}-${Date.now() % 1e6}`;
+-  const args = ['run', '--rm', '--init', '--name', name, '--label', 'hp-ci=1', '--network', 'none', '--cpus', String(CONC), '--memory', '5g', '--memory-swap', '5g',
++  const name = WORKER ? path.posix.basename(path.posix.dirname(SELF)) : `hp-ci-${s7(sha)}-${process.pid}-${Date.now() % 1e6}`;
++  const args = ['run', '--rm', '--init', '--name', name, '--label', 'hp-ci=1', '--network', 'none', '--cpus', String(WORKER ? REMOTE_CONC : CONC), '--memory', '5g', '--memory-swap', '5g',
+     '--pids-limit', '8192', '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges', '--user', `${AGENT_UID}:${AGENT_UID}`, '--entrypoint', 'node', '-w', '/w',
+     '--mount', `type=volume,source=${WVOL},target=/w`, '--mount', `type=bind,source=${REPO_GIT},target=/repo.git,readonly`, '--mount', `type=bind,source=${dir},target=/out`,
+     '--mount', `type=bind,source=${SELF},target=/ci/noibo_ci.mjs,readonly`, ...mounts, ...GIT_ENV, IMAGE, '/ci/noibo_ci.mjs', '--runner', '/out/plan.json'];
+@@ -512,14 +516,21 @@ function pack(dir, info) {
+   for (const x of info) if (!isBad(x.status)) fs.rmSync(`${dir}/f/${x.n}.log`, { force: true });
+ }
+ // Một lượt container trên sha. Trạng thái đã xét skip theo mốc đếm st.counts (của lần đạt gần nhất, KHÔNG phải sha này).
+-async function suite(sha, dir, st, { only = null, byId = false, conc = CONC } = {}) {
++function makeSuitePlan(sha, st, { only = null, byId = false, conc = CONC } = {}) {
++  const ser = readSerial(), nb = new Set(ser.notBrowser), br = new Set([...browserTests(sha)].filter((f) => !nb.has(f)));
++  const entries = buildPlan(listTests(sha), { serialOnly: ser.serialOnly, strict: ser.strict, browser: br, only, byId, durations: st.durations || {} });
++  return { sha, conc, serverConc: 4, browserConc: Math.min(conc, ser.browserConc), fileTimeoutS: FILE_TIMEOUT_S, entries };
++}
++async function localSuite(sha, dir, st, opts = {}) {
+   st.imageId = imageCheck();
+   checkout(sha);
+-  const mounts = await prepDeps(sha, st), ser = readSerial(), nb = new Set(ser.notBrowser), br = new Set([...browserTests(sha)].filter((f) => !nb.has(f)));
+-  const entries = buildPlan(listTests(sha), { serialOnly: ser.serialOnly, strict: ser.strict, browser: br, only, byId, durations: st.durations || {} });
++  const mounts = await prepDeps(sha, st), plan = makeSuitePlan(sha, st, opts), { entries, conc } = plan;
+   fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
+-  fs.writeFileSync(`${dir}/plan.json`, JSON.stringify({ sha, conc, serverConc: 4, browserConc: Math.min(conc, ser.browserConc), fileTimeoutS: FILE_TIMEOUT_S, entries }));
++  fs.writeFileSync(`${dir}/plan.json`, JSON.stringify(plan));
+   const t0 = Date.now(), c = entries.length ? await container(sha, dir, mounts) : { code: 0 };
++  return finishSuite(sha, dir, st, entries, c, conc, t0);
++}
++function finishSuite(sha, dir, st, entries, c, conc, t0) {
+   if (entries.length && !fs.existsSync(`${dir}/DONE`) && !rd(`${dir}/results.ndjson`)) throw new Error(`docker: container ${c.timedOut ? 'quá giờ' : `thoát ${c.code}`}${c.err ? ` ${c.err}` : ''}: ${rd(`${dir}/container.log`).trim().slice(-200)}`);
+   const info = collect(dir, entries), r = { info, status: judgeSkips(info, st.counts || {}), seconds: Math.round((Date.now() - t0) / 1000), entries, dir };
+   if (c.timedOut) r.note = `container quá ${RUN_TIMEOUT_MIN} phút — đã gỡ`;
+@@ -527,6 +538,161 @@ async function suite(sha, dir, st, { only = null, byId = false, conc = CONC } =
+   pack(dir, info);
+   return r;
+ }
++
++// VPS2: chỉ chuyển SHA ghim + runner tin cậy; parser/CIFIX luôn ở laptop. Không ghi refs/heads/noibo.
++const VPS2 = { target: 'root@160.22.106.84', key: 'C:/Users/Admin/.ssh/hp_vps_ed25519' };
++const SSH_ARGS = ['-p', '6032', '-i', VPS2.key, '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=15', '-o', 'ServerAliveInterval=30', '-o', 'ServerAliveCountMax=2'];
++const shq = (s) => `'${String(s).replace(/'/g, `'"'"'`)}'`;
++const shellCmd = (args) => args.map(shq).join(' ');
++class RemoteHostError extends Error { constructor(stage) { super(`docker: VPS2 ${stage}`); this.stage = stage; } }
++// Injectable exec: argv (không shell laptop), stdin, thời hạn và trần output. Tuyệt đối không log argv/env/stderr SSH.
++export function ciExec(cmd, args, { timeout = 120000, input = null, stdinFile = null, stdoutFile = null, env = process.env, maxBytes = 16 << 20 } = {}) {
++  return new Promise((resolve) => {
++    let p, bytes = 0, timedOut = false, over = false, chunks = [], fd = null;
++    if (stdoutFile) fd = fs.openSync(stdoutFile, 'w');
++    try { p = spawn(cmd, args, { env, windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] }); }
++    catch { if (fd !== null) fs.closeSync(fd); resolve({ code: null }); return; }
++    const timer = setTimeout(() => { timedOut = true; p.kill(); }, timeout);
++    p.stdout.on('data', (b) => {
++      bytes += b.length;
++      if (bytes > maxBytes) { over = true; p.kill(); return; }
++      try { if (fd !== null) fs.writeSync(fd, b); else chunks.push(b); } catch { over = true; p.kill(); }
++    });
++    p.stderr.resume(); // đường lỗi có thể chứa khoá/URL: không đưa ra nhật ký hoặc thông báo lỗi
++    p.stdin.on('error', () => {});
++    p.on('error', () => {});
++    p.on('close', (code) => { clearTimeout(timer); if (fd !== null) fs.closeSync(fd); resolve({ code, timedOut, over, stdout: Buffer.concat(chunks).toString('utf8') }); });
++    if (stdinFile) { const source = fs.createReadStream(stdinFile); source.on('error', () => p.kill()); p.on('close', () => source.destroy()); source.pipe(p.stdin); }
++    else p.stdin.end(input);
++  });
++}
++// Fetch từ bundle (delta với noibo của mirror): cùng SSH của vpssync2, không cần vượt pre-push HPW_NO_PUSH của tác tử.
++async function syncCommit(sha, ref, root, repo, exec, ssh) {
++  const probe = await ssh(`if git -C /srv/hp/repo cat-file -e ${shq(`${sha}^{commit}`)} 2>/dev/null; then git -C /srv/hp/repo update-ref ${shq(ref)} ${shq(sha)} && echo HPCI_PRESENT; else git -C /srv/hp/repo rev-parse refs/heads/noibo; fi`, { timeout: 60000 });
++  if (probe.code !== 0 || probe.timedOut || probe.over) throw new RemoteHostError('git');
++  if (probe.stdout.trim() === 'HPCI_PRESENT') return;
++  const anchor = probe.stdout.trim(); if (!/^[0-9a-f]{40}$/.test(anchor)) throw new RemoteHostError('git');
++  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'hp-ci-sync-'));
++  const g = async (args) => { const r = await exec('git', args, { timeout: 180000 }); if (r.code !== 0 || r.timedOut || r.over) throw new RemoteHostError('git'); return r.stdout.trim(); };
++  try {
++    await g(['-C', repo, 'cat-file', '-e', `${anchor}^{commit}`]);
++    const objects = await g(['-C', repo, 'rev-parse', '--path-format=absolute', '--git-path', 'objects']);
++    if (!path.isAbsolute(objects)) throw new RemoteHostError('git');
++    await g(['init', '--bare', '-q', scratch]);
++    fs.writeFileSync(path.join(scratch, 'objects/info/alternates'), objects.replace(/\\/g, '/') + '\n');
++    await g(['-C', scratch, 'update-ref', ref, sha]);
++    const bundle = path.join(scratch, 'pin.bundle');
++    await g(['-C', scratch, 'bundle', 'create', bundle, ref, `^${anchor}`]);
++    const r = await ssh(`umask 077; mkdir -p ${shq(root)} && cat > ${shq(`${root}/pin.bundle`)} && { umask 022; git -c core.sharedRepository=all -C /srv/hp/repo fetch -q --no-tags ${shq(`${root}/pin.bundle`)} ${shq(`${ref}:${ref}`)}; } && test "$(git -C /srv/hp/repo rev-parse ${shq(ref)})" = ${shq(sha)}`, { timeout: 180000, stdinFile: bundle });
++    if (r.code !== 0 || r.timedOut || r.over) throw new RemoteHostError('git');
++  } finally { fs.rmSync(scratch, { recursive: true, force: true }); }
++}
++const remoteFiles = () => Object.fromEntries([
++  ['noibo_ci.mjs', SELF], ['box_deps.mjs', `${REPO}/tools/ai/box_deps.mjs`],
++  ['box/Dockerfile.2', `${REPO}/tools/ai/box/Dockerfile.2`], ['box/deps-build.mjs', `${REPO}/tools/ai/box/deps-build.mjs`],
++].map(([n, f]) => [n, fs.readFileSync(f, 'utf8')]));
++const UPLOAD_JS = `const fs=require('fs'),p=require('path');let b='';process.stdin.setEncoding('utf8');process.stdin.on('data',c=>b+=c);process.stdin.on('end',()=>{const j=JSON.parse(b),d=process.argv[1];fs.mkdirSync(d,{recursive:true,mode:0o700});for(const [n,v] of Object.entries(j)){if(!['noibo_ci.mjs','box_deps.mjs','box/Dockerfile.2','box/deps-build.mjs','out/plan.json'].includes(n))throw Error('name');const f=p.join(d,n);fs.mkdirSync(p.dirname(f),{recursive:true});fs.writeFileSync(f,v,{mode:n==='noibo_ci.mjs'||n==='out/plan.json'?0o644:0o600})}fs.chmodSync(d+'/out',0o777)});`;
++function artifactNames(plan) { return ['DONE', 'container.log', 'results.ndjson', ...plan.entries.flatMap((e) => [`f/${e.n}.log`, `j/${e.n}.xml`])]; }
++export async function importRemoteArtifacts(streamFile, dir, plan) {
++  const allowed = new Set(artifactNames(plan)), seen = new Set(); let meta = null, end = false;
++  const lines = readline.createInterface({ input: fs.createReadStream(streamFile), crlfDelay: Infinity });
++  try {
++    for await (const line of lines) {
++      if (end) throw new RemoteHostError('artifacts');
++      const x = JSON.parse(line);
++      if (x.meta) { if (meta || seen.size) throw new RemoteHostError('artifacts'); meta = x.meta; continue; }
++      if (x.end === plan.sha) { end = true; continue; }
++      if (!meta || !allowed.has(x.name) || seen.has(x.name) || typeof x.data !== 'string' || !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(x.data)) throw new RemoteHostError('artifacts');
++      seen.add(x.name); const f = path.join(dir, x.name); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, Buffer.from(x.data, 'base64'));
++    }
++    if (!end || meta?.sha !== plan.sha || !/^sha256:[0-9a-f]{64}$/.test(meta.imageId || '') || !meta.container || !seen.has('container.log') || (plan.entries.length && !seen.has('results.ndjson') && !seen.has('DONE'))) throw new RemoteHostError('artifacts');
++    return meta;
++  } catch { throw new RemoteHostError('artifacts'); }
++  finally { lines.close(); }
++}
++export function createRemoteRunner({ exec = ciExec, local = localSuite, plan = makeSuitePlan, files = remoteFiles, finish = finishSuite,
++  logLine = log, resourceCheck = resourcesFor, requested = process.env.CI_HOST, repo = REPO, recordFile = RUNFILE } = {}) {
++  let host = requested === 'vps2' ? 'vps2' : 'laptop';
++  const ssh = async (cmd, opts = {}) => exec('ssh', [...SSH_ARGS, VPS2.target, cmd], opts);
++  return {
++    get host() { return host; },
++    async run(sha, dir, st, opts = {}) {
++      if (!/^[0-9a-f]{40}$/.test(sha)) throw new Error('worktree: CI cần SHA đầy đủ');
++      if (host === 'vps2') {
++        const p = plan(sha, st, { ...opts, conc: Math.max(1, Math.min(16, opts.conc ?? REMOTE_CONC)) });
++        for (let attempt = 1; attempt <= 2; attempt++) {
++          const name = `hp-ci-${s7(sha)}-${crypto.randomBytes(8).toString('hex')}`, root = `/srv/hp/work/ci/ops3/${name}`, ref = `refs/heads/hp-ci/${name}`;
++          const t0 = Date.now(), transport = `${dir}/remote-artifacts.ndjson`;
++          let stage = 'git', failed = null;
++          const checked = async (r) => { const v = await r; if (v.code !== 0 || v.timedOut || v.over) throw new RemoteHostError(stage); return v; };
++          try {
++            fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
++            fs.writeFileSync(`${dir}/plan.json`, JSON.stringify(p));
++            // Ref riêng của lượt: vpssync2 đổi noibo đồng thời cũng không đổi SHA đang kiểm.
++            await syncCommit(sha, ref, root, repo, exec, ssh);
++            stage = 'upload';
++            await checked(ssh(shellCmd(['node', '-e', UPLOAD_JS, root]), { input: JSON.stringify({ ...files(), 'out/plan.json': JSON.stringify(p) }), timeout: 60000 }));
++            if (recordFile) fs.writeFileSync(recordFile, JSON.stringify({ name, host: 'vps2', root, ref, pid: process.pid, sha }));
++            stage = 'ssh/docker';
++            const worker = shellCmd(['env', 'CI_HOST=laptop', `HP_WORK=/srv/hp/work`, `CI_IMAGE=${IMAGE}`, `CI_CONCURRENCY=${REMOTE_CONC}`, `CI_FILE_TIMEOUT_S=${FILE_TIMEOUT_S}`, `CI_RUN_TIMEOUT_MIN=${RUN_TIMEOUT_MIN}`,
++              'timeout', '--signal=TERM', '--kill-after=60s', `${RUN_TIMEOUT_MIN * 60 + 3600}s`, 'flock', '-n', '/srv/hp/work/ci/noibo-ci.lock', 'node', `${root}/noibo_ci.mjs`, '--remote-worker', `${root}/out/plan.json`]);
++            await checked(ssh(`trap ${shq(`docker rm -f ${shq(name)} >/dev/null 2>&1 || true`)} EXIT HUP INT TERM; ${worker}`, { timeout: (RUN_TIMEOUT_MIN * 60 + 3660) * 1000 }));
++            stage = 'download';
++            await checked(ssh(shellCmd(['node', `${root}/noibo_ci.mjs`, '--remote-export', `${root}/out/plan.json`]), { timeout: 180000, stdoutFile: transport, maxBytes: 512 << 20 }));
++            const meta = await importRemoteArtifacts(transport, dir, p);
++            st.imageId = meta.imageId; st.deps = meta.deps;
++            return finish(sha, dir, st, p.entries, meta.container, p.conc, t0);
++          } catch (e) { failed = e instanceof RemoteHostError ? e.stage : stage; }
++          finally {
++            // Chỉ tài nguyên tên ngẫu nhiên của lượt này. CANCEL ngăn worker bắt đầu test sau khi mất SSH.
++            await ssh(`if test -d ${shq(root)}; then touch ${shq(`${root}/CANCEL`)}; fi; docker rm -f ${shq(name)} >/dev/null 2>&1 || true; git -C /srv/hp/repo update-ref -d ${shq(ref)} ${shq(sha)}; flock -n /srv/hp/work/ci/noibo-ci.lock sh -c ${shq(`rm -rf -- ${shq(root)}`)}`, { timeout: 60000 }).catch(() => {});
++            fs.rmSync(transport, { force: true });
++            if (recordFile) { try { if (JSON.parse(rd(recordFile)).name === name) fs.rmSync(recordFile, { force: true }); } catch {} }
++          }
++          if (attempt === 2) { host = 'laptop'; logLine(`CI_HOST_FALLBACK vps2 -> laptop failures=2 stage=${failed}`); }
++        }
++      }
++      const busy = resourceCheck('laptop'); if (busy) throw new Error(`docker: fallback laptop — ${busy}`);
++      return local(sha, dir, st, opts);
++    },
++  };
++}
++let suiteRunner = null;
++const getSuiteRunner = () => suiteRunner ??= createRemoteRunner();
++const suite = (...args) => getSuiteRunner().run(...args); // lượt chính, rerun, prev và bisect đều đi cùng đường
++async function remoteWorker(planFile) {
++  const root = path.posix.dirname(SELF), plan = JSON.parse(rd(planFile));
++  let stage = 'plan';
++  try {
++    if (!/^[0-9a-f]{40}$/.test(plan.sha)) throw new Error('worktree');
++    setSandbox(`${root}/sandbox`);
++    stage = 'resources'; const busy = resourcesFor('worker'); if (busy) throw new Error('resources');
++    stage = 'image';
++    const st = { imageId: imageCheck() };
++    stage = 'checkout';
++    checkout(plan.sha);
++    stage = 'deps';
++    const mounts = await prepDeps(plan.sha, st);
++    if (fs.existsSync(`${root}/CANCEL`)) throw new Error('cancelled');
++    stage = 'container';
++    const c = plan.entries.length ? await container(plan.sha, path.posix.dirname(planFile), mounts) : { code: 0 };
++    if (plan.entries.length && !rd(`${path.posix.dirname(planFile)}/DONE`) && !rd(`${path.posix.dirname(planFile)}/results.ndjson`)) throw new Error('docker');
++    fs.writeFileSync(`${root}/result.json`, JSON.stringify({ sha: plan.sha, imageId: st.imageId, deps: st.deps || {}, container: c }));
++  } catch { console.log(`HPCI_REMOTE_ERROR stage=${stage}`); process.exitCode = 71; }
++}
++async function remoteExport(planFile) {
++  const root = path.posix.dirname(planFile), plan = JSON.parse(rd(planFile));
++  // Container chỉ ghi /out; metadata worker ở ngoài mount đó.
++  console.log(JSON.stringify({ meta: JSON.parse(rd(`${path.posix.dirname(root)}/result.json`)) }));
++  for (const name of artifactNames(plan)) {
++    const f = `${root}/${name}`, parent = path.posix.dirname(f);
++    if (!fs.existsSync(f)) continue;
++    if (!fs.lstatSync(parent).isDirectory() || fs.lstatSync(parent).isSymbolicLink() || !fs.lstatSync(f).isFile()) throw new Error('artifact type');
++    const fd = fs.openSync(f, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW);
++    try { console.log(JSON.stringify({ name, data: fs.readFileSync(fd).toString('base64') })); } finally { fs.closeSync(fd); }
++  }
++  console.log(JSON.stringify({ end: plan.sha }));
++}
+ const counts = (status) => { const v = Object.values(status); return { pass: v.filter((s) => s === 'pass').length, fail: v.filter((s) => s === 'fail').length, skip: v.filter((s) => s === 'skip').length }; };
+ 
+ // Đặc tả gốc của tag: --task-file của việc mang --tag <TAG> trong các hàng; không có ⇒ phaseD/jobs/<TAG>.md.
+@@ -764,11 +930,13 @@ async function cycle(tip, st) {
+ function pruneRuns() {
+   for (const d of readdir(RUNS)) { const p = `${RUNS}/${d}`; try { if (Date.now() - fs.statSync(p).mtimeMs > KEEP_DAYS * 86400e3) fs.rmSync(p, { recursive: true, force: true }); } catch {} }
+ }
+-function resources() {
+-  const free = Math.round(os.freemem() / 2 ** 20); if (free < MIN_FREE_MB) return `RAM trống ${free} MB < ${MIN_FREE_MB} — chờ`;
+-  try { const s = fs.statfsSync('C:/'), gb = (s.bavail * s.bsize) / 2 ** 30; if (gb < MIN_DISK_GB) return `ổ C còn ${gb.toFixed(1)} GB < ${MIN_DISK_GB} — chờ`; } catch {}
++function resourcesFor(host, { freeMb = Math.round(os.freemem() / 2 ** 20), statfs = fs.statfsSync } = {}) {
++  if (host !== 'vps2' && freeMb < MIN_FREE_MB) return `RAM trống ${freeMb} MB < ${MIN_FREE_MB} — chờ`;
++  const disk = host === 'worker' ? '/srv/hp/work' : 'C:/', minDisk = host === 'vps2' ? 1 : MIN_DISK_GB;
++  try { const s = statfs(disk), gb = (s.bavail * s.bsize) / 2 ** 30; if (gb < minDisk) return `ổ ${disk} còn ${gb.toFixed(1)} GB < ${minDisk} — chờ`; } catch {}
+   return null;
+ }
++const resources = () => resourcesFor(getSuiteRunner().host);
+ function takeLock() {
+   const old = Number(rd(PIDF).trim());
+   if (old && old !== process.pid) {
+@@ -785,6 +953,14 @@ function cleanupStale() {   // container của lần chạy trước của CHÍN
+   let j = null; try { j = JSON.parse(rd(RUNFILE)); } catch {} if (!j?.name || !/^hp-ci-/.test(j.name)) return;
+   let alive = false; try { process.kill(j.pid, 0); alive = j.pid !== process.pid; } catch {}
+   if (alive) return;
++  if (j.host === 'vps2') {
++    // Record cũ chỉ được dọn đúng tên của nó, kể cả khởi động lại với CI_HOST=laptop.
++    if (!/^hp-ci-[0-9a-f]{7}-[0-9a-f]{16}$/.test(j.name)) return;
++    const cmd = `if test "$(docker inspect --format '{{index .Config.Labels "hp-ci"}}' ${shq(j.name)} 2>/dev/null)" = 1; then docker rm -f ${shq(j.name)}; fi`;
++    const r = spawnSync('ssh', [...SSH_ARGS, VPS2.target, cmd], { windowsHide: true, timeout: 60000, stdio: 'ignore' });
++    if (r.status !== 0) return;
++    fs.rmSync(RUNFILE, { force: true }); return;
++  }
+   const i = docker(['inspect', '--format', '{{index .Config.Labels "hp-ci"}}', j.name]);
+   if (i.status === 0 && i.stdout.trim() === '1') { docker(['rm', '-f', j.name], 60000); console.log(`${hm()} gỡ container sót ${j.name}`); }
+   fs.rmSync(RUNFILE, { force: true });
+@@ -807,7 +983,8 @@ function setSandbox(d) {
+   for (const x of [CI, JOBS, ATT, QV2]) fs.mkdirSync(x, { recursive: true });
+ }
+ // chỉ cho noibo_ci.test.mjs: đường ghi CIFIX trong thư mục tạm (không docker; git chỉ đọc)
+-export const _test = { setSandbox, flushPending, reviewFixes, loadState, saveState, paths: () => ({ L, STATE, JOBS, ATT, QV2 }) };
++export const _test = { setSandbox, flushPending, reviewFixes, loadState, saveState, collect, pack, finishSuite, resourcesFor, cycle,
++  setRunner: (r) => { suiteRunner = r; }, paths: () => ({ L, STATE, JOBS, ATT, QV2 }) };
+ 
+ async function main(A) {
+   DRY = A.includes('--dry');
+@@ -870,4 +1047,6 @@ async function main(A) {
+ 
+ const ARGV = process.argv.slice(2);
+ if (ARGV[0] === '--runner') await runner(ARGV[1]);
+-else if (process.argv[1] && /(^|[\\/])noibo_ci\.mjs$/.test(process.argv[1])) await main(ARGV);
++else if (ARGV[0] === '--remote-worker') await remoteWorker(ARGV[1]);
++else if (ARGV[0] === '--remote-export') await remoteExport(ARGV[1]);
++else if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) await main(ARGV);
