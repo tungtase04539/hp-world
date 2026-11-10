@@ -1,0 +1,54 @@
+{
+  "at": "2026-11-10T11:14:43.677Z",
+  "recordedIdentities": [
+    {
+      "pid": 54896,
+      "created": "2026-11-10T10:39:10.6643680Z"
+    },
+    {
+      "pid": 57724,
+      "created": "2026-11-10T10:39:51.1212320Z"
+    },
+    {
+      "pid": 43872,
+      "created": "2026-11-10T10:40:05.9988970Z"
+    },
+    {
+      "pid": 25856,
+      "created": "2026-11-10T10:40:46.4565770Z"
+    },
+    {
+      "pid": 17640,
+      "created": "2026-11-10T10:40:46.6095640Z"
+    },
+    {
+      "pid": 53784,
+      "created": "2026-11-10T10:47:32.1704500Z"
+    },
+    {
+      "pid": 42836,
+      "created": "2026-11-10T10:47:32.9041270Z"
+    },
+    {
+      "pid": 32960,
+      "created": "2026-11-10T11:01:11.3839810Z"
+    },
+    {
+      "pid": 36852,
+      "created": "2026-11-10T11:01:11.7537140Z"
+    },
+    {
+      "pid": 49964,
+      "created": "2026-11-10T11:01:11.8165030Z"
+    },
+    {
+      "pid": 49592,
+      "created": "2026-11-10T11:01:13.7028760Z"
+    }
+  ],
+  "liveRecorded": [],
+  "reusedPids": [],
+  "liveMarked": [],
+  "scope": "Recorded selector/baseline Pages identities plus task-specific I1e roots/descendants only; no unrelated process action",
+  "status": "PASS"
+}

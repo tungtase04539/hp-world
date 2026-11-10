@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "captureCommit": "208ebdba1b7b14196051df58a61ba14e4840ae87",
+  "baselineFixture": "tests/net/traffic_cd12c_base_tables.json",
+  "baselineFixtureSHA256": "f9014b74ea24381a1b926c5882e78c6a9a36d880bb7ddcef4fac214d715f8fbf",
+  "outerFixture": "tests/net/traffic_cd12c_outer_mesh.json",
+  "outerFixtureSHA256": "2f161c2d03df5b2e1b5f75571163412cdeef6a2a5bb2475248b2fd4103ee081f",
+  "buildingsFileSHA256": "4d801ecb848dd35c142fd503611ba21bbe20bc013bea0406d3b016e8789f69d2",
+  "outsideBufferFixture": "tests/fixtures/nx37/outside_buffer_pin.json",
+  "outsideBufferFixtureSHA256": "c98ddfd6c405c7e12546e2c2f6f17830f9da6df719ead53fcb4544dc9c5af1e8",
+  "role": "Historical road-operation snapshot; buildingsFileSHA256 records the original input, not a constraint on later house writers."
+}

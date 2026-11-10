@@ -1,0 +1,13 @@
+{
+  "cmd": "node",
+  "args": [
+    "--max-old-space-size=1536",
+    "jobs-out/GBG2/profile-analysis.mjs"
+  ],
+  "startedAt": "2026-11-10T10:39:41.305Z",
+  "finishedAt": "2026-11-10T10:39:45.069Z",
+  "timeoutMs": 180000,
+  "timedOut": false,
+  "code": 0,
+  "signal": null
+}

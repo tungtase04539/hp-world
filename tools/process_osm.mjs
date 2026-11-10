@@ -2,6 +2,16 @@
 // Phép chiếu: 1:1 MÉT THẬT — không thu nhỏ, không kính lúp (yêu cầu 2026-07-05)
 import fs from 'fs';
 import { osmTraffic } from '../js/traffic_rules.js';
+import { publicMapText } from './site_publication.mjs';
+
+// Publication-only replay needs no external OSM inputs. The normal generation
+// path below applies the exact same filter before writing the generated module.
+if (process.argv.includes('--public-labels-only')) {
+  const target=new URL('../js/mapdata.js',import.meta.url), before=fs.readFileSync(target,'utf8');
+  const after=publicMapText(before);fs.writeFileSync(target,after);
+  console.log(`SENS1 map labels: ${before===after?'already clear; byte-identical':'redacted'}`);
+  process.exit(0);
+}
 
 const LON0 = 106.68182, LAT0 = 20.85750; // Nhà hát lớn THẬT (OSM way/242055606) = gốc
 const UX = 111320 * Math.cos(LAT0 * Math.PI / 180);
@@ -1144,5 +1154,5 @@ export const WATER = ${JSON.stringify(WATER)};
 export const BRIDGE_WAYS = ${JSON.stringify(BRIDGE_WAYS)};
 export const BEACHES = ${JSON.stringify(BEACHES)};
 `;
-fs.writeFileSync(new URL('../js/mapdata.js', import.meta.url), out);   // relative (portable Win/Linux)
+fs.writeFileSync(new URL('../js/mapdata.js', import.meta.url), publicMapText(out));   // relative (portable Win/Linux)
 console.log(`mapdata.js: ${(out.length / 1024).toFixed(0)}KB`);

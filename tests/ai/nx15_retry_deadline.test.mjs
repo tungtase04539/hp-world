@@ -438,6 +438,7 @@ test('NX15 production process query has hidden bounded PowerShell and reports qu
   assert.equal(command.options.killSignal, 'SIGKILL');
   assert.match(command.args.at(-1), /Get-CimInstance Win32_Process/); assert.match(command.args.at(-1), /oa_codex/);
   assert.match(command.args.at(-1), /\$ErrorActionPreference = 'Stop'/);
+  assert.deepEqual(command.args, ['-NoProfile', '-Command', "$ErrorActionPreference = 'Stop'; (Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'node.exe' -and $_.CommandLine -match 'oa_codex\\.mjs' }).Count"]);
   assert.equal(normal.clock.timers.size, 0);
   const failed = await simulatedProcess({ queryError: new Error('CIM query failed') });
   await assert.rejects(failed.adapter.queryRunning({ timeoutMs: 100 }), /CIM query failed/);
@@ -630,7 +631,7 @@ async function executeCLI(argv, options = {}, signalPhase) {
     ["import { spawn, execFile } from 'node:child_process';", 'const { spawn, execFile } = host.childProcess;'],
     ["import { performance } from 'node:perf_hooks';", 'const performance = { now: host.clock.now };'],
     ["import { setTimeout as sleep } from 'node:timers/promises';", 'const sleep = host.sleep;'],
-    ["import { pathToFileURL } from 'node:url';", 'const pathToFileURL = host.pathToFileURL;'],
+    ["import { pathToFileURL, fileURLToPath } from 'node:url';", 'const { pathToFileURL, fileURLToPath } = host;'],
     ["import { createRetryDeadline } from './retry_deadline.mjs';", 'const createRetryDeadline = host.createRetryDeadline;'],
   ];
   let source = wrapperSource;
@@ -638,7 +639,7 @@ async function executeCLI(argv, options = {}, signalPhase) {
     assert.ok(source.includes(before), before); source = source.replace(before, after);
   }
   const imports = { io: host.io, path, childProcess, clock, createRetryDeadline,
-    moduleURL: 'file:///fixture/oa_codex_retry.mjs', pathToFileURL: (name) => ({ href: `file://${name}` }),
+    moduleURL: 'file:///fixture/oa_codex_retry.mjs', pathToFileURL: (name) => ({ href: `file://${name}` }), fileURLToPath,
     sleep: (ms, _value, { signal } = {}) => new Promise((resolve, reject) => {
       signal?.throwIfAborted();
       const onAbort = () => { clock.clearTimer(timer); reject(new Error('fixture sleep aborted')); };
@@ -696,6 +697,11 @@ test('NX15 production watchdog stops a real owned Node FAKE child ignoring its t
     setTimer: setTimeout, clearTimer: clearTimeout,
     execFile(file, args, options, done) {
       if (file === 'powershell') { done(null, '0'); return; }
+      if (process.platform !== 'win32' && file === process.execPath) {
+        assert.match(args[0], /phaseD\/sys\.mjs$/);
+        assert.deepEqual(args.slice(1), ['count', '--type', 'node', '--match', 'oa_codex\\.mjs']);
+        done(null, '0'); return;
+      }
       // On a Windows test host the tree command remains injected. Only this
       // one owned Node FAKE is really killed; host tree smoke is separate.
       assert.equal(file, 'taskkill'); assert.deepEqual(args, ['/T', '/F', '/PID', String(owned.pid)]);
