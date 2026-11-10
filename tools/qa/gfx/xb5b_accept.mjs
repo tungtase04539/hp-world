@@ -33,7 +33,24 @@ const deferredToGateB=Object.freeze([
 
 // Count browser parents, never renderer/GPU/crashpad subprocesses. The launch
 // guard owns its counters; an imported audit cannot lower the observed count.
+const windowsChromeKinds=new Map();
+export function classifyWindowsChrome(rows,known=new Map()) {
+  const observations=rows.map(row=>{
+    const pid=Number(row.ProcessId),parent=Number(row.ParentProcessId),created=row.created??'';
+    const key=pid+'|'+parent+'|'+created,command=row.CommandLine;
+    const type=command?command.match(/--type=([^\s"]+)/)?.[1]??'browser':known.get(key)??'UNKNOWN';
+    if(command)known.set(key,type);
+    return {pid,parent,created,type,commandAvailable:!!command,cached:!command&&known.has(key)};
+  });
+  return {parents:observations.filter(r=>r.type==='browser'||r.type==='UNKNOWN').map(r=>r.pid),observations};
+}
 function browserParents() {
+  if(process.platform==='win32'){
+    const raw=execFileSync('powershell.exe',['-NoProfile','-Command',`@(Get-CimInstance Win32_Process -Filter "name='chrome.exe'" | Select-Object ProcessId,ParentProcessId,CommandLine,@{n='created';e={$_.CreationDate.ToUniversalTime().ToString('o')}}) | ConvertTo-Json -Compress`],{encoding:'utf8',timeout:10000}).trim();
+    const data=raw?JSON.parse(raw):[],result=classifyWindowsChrome(Array.isArray(data)?data:[data],windowsChromeKinds);
+    if(process.env.HPW_CHROME_AUDIT)fs.appendFileSync(process.env.HPW_CHROME_AUDIT,JSON.stringify({at:new Date().toISOString(),...result})+'\n');
+    return result.parents;
+  }
   return fs.readdirSync('/proc').filter(n=>/^\d+$/.test(n)).flatMap(n=>{
     try{const argv=fs.readFileSync('/proc/'+n+'/cmdline','utf8').split('\0').filter(Boolean);
       return /^(chromium|chrome|chrome-headless-shell)$/.test(path.basename(argv[0]??''))&&!argv.some(a=>a.startsWith('--type='))?[Number(n)]:[];
@@ -65,7 +82,7 @@ export function createBrowserAudit(playwright,{readProcesses=browserParents,onCh
     };
     restores.push(()=>{type[method]=original;});
   }
-  const timer=setInterval(sample,1000);timer.unref();
+  const timer=setInterval(sample,process.platform==='win32'?5000:1000);timer.unref();
   return {sample,snapshot:()=>structuredClone(audit),finish(){finished=true;audit.finishedAt=new Date().toISOString();clearInterval(timer);sample();for(const restore of restores)restore();return structuredClone(audit);}};
 }
 
@@ -332,15 +349,15 @@ async function boot(browser,spec,server,source,out) {
   try{
     await deadline(page.goto(record.url,{waitUntil:'domcontentloaded',timeout:300000}),301000,'navigation');
     Object.assign(record,await enter(page));
-    await deadline(page.evaluate(()=>{window.__xb10StandardLens={fov:__hp.camera.fov,near:__hp.camera.near,far:__hp.camera.far};__hp.pinQuality(true);
-      const rt=__hp.post?.scenePass?.sceneRT;if(rt?.samples){rt.samples=0;rt.dispose();}
-    }),30000,'quality pin');
-    record.softwareOverrides={msaa:0,dpr:1,viewport:spec.viewport};
+    await deadline(page.evaluate(hardware=>{window.__xb10StandardLens={fov:__hp.camera.fov,near:__hp.camera.near,far:__hp.camera.far};__hp.pinQuality(true);
+      const rt=__hp.post?.scenePass?.sceneRT;if(!hardware&&rt?.samples){rt.samples=0;rt.dispose();}
+    },!!spec.hardware),30000,'quality pin');
+    record.softwareOverrides=spec.hardware?null:{msaa:0,dpr:1,viewport:spec.viewport};
     await page.addStyleTag({content:'body>*:not(#scene),body>*:not(#scene) *{visibility:hidden!important}'});
     await page.evaluate(installDrawObserver);
     if(parity)await page.evaluate(async()=>{await import('/js/gfx/golden_hook.js');if(!__hp.golden)throw Error('Golden install missing');});
     else {
-      record.configuration=await configureSession(page,{profile:spec.profile,software:true});
+      record.configuration=await configureSession(page,{profile:spec.profile,software:!spec.hardware});
       await page.evaluate(()=>{
         const r=__hp.renderer,shadow=r.shadowMap.render,draw=r.renderBufferDirect;let inShadow=0;
         r.shadowMap.render=function(){inShadow++;try{return shadow.apply(this,arguments);}finally{inShadow--;}};
@@ -457,16 +474,19 @@ function costVerdict(sample) {
 }
 
 async function onPose(page,spec,pose,out,baseline) {
+  const began=Date.now(),steps={};
   await deadline(applyGoldenCell(page,pose),120000,'apply live source pose');
+  steps.applyMs=Date.now()-began;
   await deadline(page.waitForFunction(()=>{const s=__hp.gfx?.street?.frameStats();return !!s&&(s.ready||s.failure);},null,{timeout:120000}),121000,'street pose readiness');
   // Preserve every completed frame, including transient maxima, for literal caps.
   await page.evaluate(()=>{window.__xb5bFrames=[];window.__xb5bFrameOff=__hp.hooks.on('rendered',()=>{window.__xb5bFrames.push({world:__hp.gfx.stats.sample(),street:__hp.gfx.street.frameStats(),draws:window.__xb5bDrawRows().filter(r=>r.street)});});});
   let measured;
-  try{measured=await deadline(collectWindow(page,{frames:6,deadlineMs:180000}),275000,'count window');}
+  try{measured=await deadline(collectWindow(page,{frames:spec.frames??6,deadlineMs:180000,cooperativeYield:!!spec.hardware}),275000,'count window');}
   finally{await page.evaluate(()=>window.__xb5bFrameOff?.());}
+  steps.windowMs=Date.now()-began-steps.applyMs;
   const pins=await readPins(page),pinFailures=pinIssues(pins,pose);
   const frames=await page.evaluate(()=>window.__xb5bFrames),sample=await deadline(page.evaluate(streetSampleInPage),60000,'street costs');
-  const costs=costVerdict(sample),world=evaluateWindow(spec.profile,measured.w,measured.bytes,baseline,{software:true,memoryAudit:measured.memoryAudit,profileSource:measured.profileSource});
+  const costs=costVerdict(sample),world=evaluateWindow(spec.profile,measured.w,measured.bytes,baseline,{software:!spec.hardware,memoryAudit:measured.memoryAudit,profileSource:measured.profileSource});
   const required=({C2:['wires','signs','awnings','parkedRows','seating'],C3:['umbrellas','stalls'],C5:['awnings'],C8:['upperClutter']})[pose.scene]??[];
   const visibility=required.map(category=>visibilityPolicy(sample.visibility[category]??{category,profile:spec.profile,reason:'no published visibility counts'}));
   const baselineReason=baseline?null:'No completed native-clock OFF baseline for this exact profile/pose/viewport';
@@ -477,7 +497,7 @@ async function onPose(page,spec,pose,out,baseline) {
     const main=total('main'),shadow=total('shadow'),other=total('other'),reported=f.street?.street;
     return {main,shadow,other,status:other.calls===0&&reported&&main.calls===reported.calls&&main.triangles===reported.submittedTriangles&&shadow.calls===reported.shadowCalls&&shadow.triangles===reported.shadowSubmittedTriangles?'PASS':'FAIL',reason:'actual draw submissions must reconcile with composed whole-street main/shadow rows'};
   });
-  const record={pose:pose.id,profile:spec.profile,pins,pinFailures,baseline:baseline??null,baselineReason,measured,sample,costs,world,visibility,frames,transient,submissions,
+  const record={pose:pose.id,profile:spec.profile,pins,pinFailures,baseline:baseline??null,baselineReason,measured,sample,costs,world,visibility,frames,transient,submissions,steps,
     status:frames.length>=6&&!pinFailures.length&&costs.status==='PASS'&&world.countPass&&visibility.every(v=>v.status==='PASS')&&transient.every(r=>r.status==='PASS')&&submissions.every(r=>r.status==='PASS')?'PASS':'FAIL'};
   // Counts above were native-clock samples. Freeze only the screenshot phase,
   // then restore traffic and normal scheduling before the next count window.
@@ -491,7 +511,19 @@ async function onPose(page,spec,pose,out,baseline) {
 
 async function baselinePose(page,spec,pose,out) {
   await deadline(applyGoldenCell(page,pose),120000,'baseline source pose');
-  const measured=await deadline(collectWindow(page,{frames:6,deadlineMs:180000}),275000,'baseline completed window');
+  if(spec.hardware){
+    // The baseline supplies the program-count budget only. Identity GLSL/pixels
+    // are captured separately; avoid exporting every linked shader at every cell.
+    const measured=await page.evaluate(async frames=>{
+      const h=__hp,start=performance.now();let off;
+      try{await new Promise((resolve,reject)=>{let n=0;const timer=setTimeout(()=>{off?.();reject(Error('baseline frames timeout'));},180000);off=h.hooks.on('rendered',()=>{if(++n>=frames){off();clearTimeout(timer);resolve();}});});
+        const elapsedMs=performance.now()-start;return {completed:frames,elapsedMs,tier:h.tier,gpu:h.gpu,w:h.gfx.stats.window(elapsedMs)};
+      }finally{off?.();}
+    },spec.frames??60);
+    const pins=await readPins(page),pinFailures=pinIssues(pins,pose);
+    return {pose:pose.id,profile:spec.profile,viewport:spec.viewport,pins,pinFailures,measured,programs:measured.w.programs,source:'same-profile/pose/viewport native-clock OFF completed window; program count only',status:measured.completed>=60&&!pinFailures.length&&finite(measured.w.programs)?'PASS':'FAIL'};
+  }
+  const measured=await deadline(collectWindow(page,{frames:spec.frames??6,deadlineMs:180000}),275000,'baseline completed window');
   const pins=await readPins(page),pinFailures=pinIssues(pins,pose),programs=await parityProgramSources(page);
   for(const p of programs.rawPrograms){const file=path.join(out,'programs',p.sha256+'.json.gz');if(!fs.existsSync(file))zip(file,p);}
   return {pose:pose.id,profile:spec.profile,viewport:spec.viewport,pins,pinFailures,measured,programs:measured.w.programs,programSources:programs.rawPrograms.map(p=>p.sha256).sort(),source:'same-profile/pose/viewport native-clock dispatch OFF completed window',status:measured.completed>=6&&!pinFailures.length&&finite(measured.w.programs)?'PASS':'FAIL'};
@@ -569,6 +601,61 @@ export async function captureGlyphs(browser,server,out) {
       fontSynthesis:'Be Vietnam Pro 800 synthesized from bundled 700; no downloaded fonts',worldVisibility:false};
     zip(path.join(out,'glyphs','bounds.json.gz'),{rows,glyphs});write(path.join(out,'glyphs','summary.json'),result);return result;
   }finally{await ctx.close();}
+}
+
+export function gpuCellVerdict(row) {
+  const failures=[];
+  if(row?.status!=='PASS')failures.push('XB5b count/visibility/submission gate');
+  if(!row?.measured?.gpu||/swiftshader|software|llvmpipe|unknown/i.test(row.measured.gpu))failures.push('hardware GPU missing');
+  if(!(row?.measured?.completed>=60)||!finite(row?.measured?.w?.frameP95))failures.push('60 completed frames and frame time required');
+  if(!row?.world?.rows?.length||row.world.rows.some(r=>!['PASS','N/A'].includes(r.status)))failures.push('world budget failed or unmeasured');
+  return {status:failures.length?'FAIL':'PASS',failures};
+}
+
+/** Hardware lane of the XB5b runner; same cells, native simulation and literal budgets. */
+export async function runStreetGpuMatrix(options={}) {
+  if(!process.env.HPWORLD_GPU_LOCK&&!process.env.HPWORLD_GPU_LOCK_DGPU)throw Error('Run through node tools/qa/gpulock.mjs run --');
+  const {acquireGpu,gpuChromeArgs}=await import('../gpulock.mjs'),release=await acquireGpu('GBG1 XB5b matrix',120000);
+  const out=path.resolve(options.out),base=path.resolve(options.base),assets=path.resolve(options.assets??ROOT);
+  const plan=await acceptancePlan(),result={schema:'hp.gbg1.street-gpu/1',startedAt:new Date().toISOString(),base:git(ROOT,'rev-parse','noibo'),source:git(ROOT,'rev-parse','HEAD'),frames:60,rows:[],boots:[],plan};
+  const save=()=>write(path.join(out,'matrix.json'),result),servers={};let browser,audit;
+  try{
+    const {PW_URL}=await import('../pw.mjs'),pw=await import(PW_URL);
+    fs.mkdirSync(out,{recursive:true});process.env.HPW_CHROME_AUDIT=path.join(out,'chrome-processes.jsonl');
+    audit=createBrowserAudit(pw,{onChange:a=>write(path.join(out,'browser-audit.json'),a)});
+    servers.base=await serve(base,assets);servers.final=await serve(ROOT,assets);
+    browser=await pw.chromium.launch({executablePath:process.env.CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,timeout:60000,args:['--use-angle=d3d11','--enable-gpu','--ignore-gpu-blocklist',...gpuChromeArgs(),'--disable-gpu-vsync','--disable-frame-rate-limit','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']});
+    result.browserVersion=browser.version();audit.sample();save();
+    const baselines=new Map();
+    for(let i=0;i<plan.on.length;i++)for(const original of [plan.baselines[i],plan.on[i]]){
+      const spec={...original,hardware:true,frames:60},game=await boot(browser,spec,servers[spec.role==='base'?'base':'final'],plan.source,out);
+      result.boots.push({id:spec.id,file:'boots/'+spec.id+'.json.gz',error:game.record.error??null});save();
+      console.log('GBG1 boot '+spec.id+' '+JSON.stringify({gpu:game.record.gpu,tier:game.record.tier,error:game.record.error}));
+      if(game.error)continue;
+      try{
+        if(!game.record.gpu||/swiftshader|software|unknown/i.test(game.record.gpu))throw Error('Hardware renderer required');
+        if(spec.flag==='street')try{await deadline(game.page.evaluate(async()=>{if(!__hp.gfx?.street)throw Error('Street owner missing');await __hp.gfx.street.ready;}),180000,'street ready');}
+        catch(error){game.record.readinessError=error.stack;result.boots.at(-1).readinessError=error.stack;game.checkpoint();save();}
+        for(const pose of spec.poses){
+          let row;console.log('GBG1 begin '+spec.id+'/'+pose.id);
+          try{
+            row=spec.native?await baselinePose(game.page,spec,pose,out):await onPose(game.page,spec,pose,out,baselines.get(spec.profile+'|'+pose.id));
+            if(spec.native&&row.status==='PASS')baselines.set(spec.profile+'|'+pose.id,{profile:spec.profile,pose:pose.id,viewport:spec.viewport,programs:row.programs,source:row.source});
+          }catch(error){row={pose:pose.id,profile:spec.profile,status:'FAIL',error:error.stack};}
+          game.record.poses.push(row);game.checkpoint();
+          if(!spec.native){const verdict=gpuCellVerdict(row);result.rows.push({profile:spec.profile,pose:pose.id,...verdict,countStatus:row.status,calls:row.measured?.w?.callsP95??null,triangles:row.measured?.w?.trisP95??null,frameP95:row.measured?.w?.frameP95??null,gpuP95:row.measured?.w?.gpuP95??null,gpu:row.measured?.gpu??null,tier:row.measured?.tier??null,completed:row.measured?.completed??0,budget:row.world?.rows??null,costs:row.costs??null,pinFailures:row.pinFailures??null,error:row.error??null});}
+          console.log('GBG1 '+spec.id+'/'+pose.id+' '+row.status);save();
+        }
+      }catch(error){game.record.error=error.stack;result.boots.at(-1).error=error.stack;}
+      finally{game.record.closed=true;game.checkpoint();await deadline(game.ctx.close(),30000,'close context');save();}
+    }
+  }catch(error){result.error=error.stack;}
+  finally{
+    await browser?.close();if(audit)result.browserAudit=audit.finish();
+    for(const [key,server]of Object.entries(servers)){result[key+'Assets']={substitutions:[...server.substitutions],missing:[...server.missing]};await server.close();}
+    release();
+  }
+  result.finishedAt=new Date().toISOString();result.status=result.rows.length===240&&result.rows.every(r=>r.status==='PASS')&&result.browserAudit?.status==='PASS'&&!result.error&&!result.boots.some(b=>b.error)?'GO':'NO-GO';save();return result;
 }
 
 function compareOff(plan,boots,out) {

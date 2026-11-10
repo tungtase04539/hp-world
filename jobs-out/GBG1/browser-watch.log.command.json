@@ -1,0 +1,13 @@
+{
+  "cmd": "node",
+  "args": [
+    "jobs-out/GBG1/browser-watch.mjs",
+    "49648"
+  ],
+  "startedAt": "2026-11-10T04:33:04.426Z",
+  "finishedAt": "2026-11-10T04:33:49.309Z",
+  "timeoutMs": 3660000,
+  "timedOut": false,
+  "code": 1,
+  "signal": null
+}

@@ -1,0 +1,2625 @@
+(node:22136) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+TEST_SELECT_INFO base=433f29fb31f08504640c06474356f834e1619163 changed=213 selected=45/1239 full=no graph_ms=627 parsed=3702 reparsed=0
+TEST_SELECT_SERIAL mặc định trong mã (1 mẫu serialOnly)
+TEST_SELECT_RUN [root+net (register)] 26 tệp, concurrency=1
+✔ A14: no remaining old icon folder or sprite references outside documentation history (5345.3043ms)
+✔ A14: obsolete icon files are deleted and not published (1.5091ms)
+✔ A14: app registrations use the intended UI3 symbols (24.4827ms)
+✔ A14: every launcher has distinct resolved symbols and pictures, including all registered entries (19.8322ms)
+✔ A14: group route, clapping hands and chair are original, distinct UI3 geometry (1.919ms)
+✔ A14: effective phone home Wallet icon remains a wallet after canonical route merge (0.1349ms)
+✔ A14: every literal registered icon resolves, including registration owners outside the allowlist (771.946ms)
+✔ A14: port-kit preserves labelled/decorative SVG semantics through the UI3 helper (1.2711ms)
+✔ A14: static UI glyphs resolve to the shared themed sprite (4.4002ms)
+✔ release excludes all 13 IP, all 6 LM and manual ids, retaining pending flowerbed and NPC catalog (2.0994ms)
+✔ pending does not ban; A5 can promote flowerbed to ids without silently overriding a ban (0.2807ms)
+✔ registry is parsed as text; comments cannot introduce or hide a replacement (0.1231ms)
+✔ missing/invalid release policy or changed source syntax fails closed (0.4297ms)
+✔ hard guard rejects injected files even with no loader reference: full, lite and parts (1.4833ms)
+✖ build plan checks manifest-injected banned files and intentionally omitted LM literals (4737.3921ms)
+✔ check_assets --release refuses an actual unlisted lite part before checking storage (130.1604ms)
+✔ current policy locks all copyright IDs and keeps flowerbed pending state consistent with runtime (238.9393ms)
+✔ E10 census rules detect external inputs without mistaking URLs for host paths (0.9118ms)
+✔ E10 census allow entries still name a flagged in-scope file (1.0166ms)
+✖ E10 every pinned Git, host or box input declares its environment contract (21.4259ms)
+✔ E9 label em and full name: Tướng (1.0129ms)
+✔ E9 label em and full name: Sĩ (0.1727ms)
+✔ E9 label em and full name: Tượng (0.0902ms)
+✔ E9 label em and full name: Xe (0.0676ms)
+✔ E9 label em and full name: Pháo (0.0848ms)
+✔ E9 label em and full name: Mã (0.0763ms)
+✔ E9 label em and full name: Tốt (0.0818ms)
+✔ E9 Vietnamese ink contrast red day (0.2358ms)
+✔ E9 Vietnamese ink contrast red night (0.0905ms)
+✔ E9 Vietnamese ink contrast black day (0.122ms)
+✔ E9 Vietnamese ink contrast black night (0.077ms)
+✔ E9 exact CJK preload remains one literal (1.6485ms)
+﹣ E9 real-font atlas keeps full-height ink inside .93R with contrast >=7.46 (0.0521ms) # set CHROME_PATH and PW_PATH for the bundled-font raster check
+✔ FIX2FU only cancelled GLB owners without a live owner or submitted draw are excluded (7.4877ms)
+✔ FIX2FU orphan GLSL stays in raw evidence; another live program with identical source protects the hash (6.3747ms)
+✔ FIX2FU unrelated programs created inside GLB compilation retain unknown ownership (4.44ms)
+✔ FIX2FU external watchdog terminates a blocked child event loop and records a failed partial run (4575.3832ms)
+✔ FIX2FU idle watchdog also kills owned descendants with separate process groups (5909.2794ms)
+✔ FIX2FU watchdog preserves the probe exit and summary on normal completion (2442.4257ms)
+✔ AO1a: real baker, geometric occlusion and portable worker/order bytes (259.7338ms)
+✔ AO1a: BVH agrees with independent brute force, closed boundaries and degenerate rays (27.297ms)
+✔ AO1a: both representations map real cleaned receivers, clipped vertices and rigid frames (472.3178ms)
+✔ AO1a: generated default data imports inertly and validates against current real inputs (67.0182ms)
+✔ AO1a: real coplanar clipping keeps source charts; unknown and ambiguous owners stay neutral (52.4392ms)
+✔ AO1a: helper-expanded shop occurrence, conservative cutout policy and sibling isolation (79.5298ms)
+✔ AO1a: committed partial bytes use integer sampling without clock or transcendental functions (7.2183ms)
+✔ X0aF CIEDE2000 matches published reference pairs and identity (0.6819ms)
+✖ X0aF parity refuses mismatched noise tier, MSAA, state and incomplete captures (1.1142ms)
+✔ GBG1 hardware matrix fails closed without timing, counts or hardware (0.7235ms)
+✔ GBG1 hardware matrix requires the gpulock CLI before allocating a browser (0.6391ms)
+✔ Windows audit retains a proven child type when CIM loses its command line at exit (0.6262ms)
+✔ format priorities match the vendored r186 table for every capability subset (1.078ms)
+✔ block rounding and actual mip buffers agree with X0b textureBytes for every target (0.676ms)
+✔ profile variants derive their dimensions from the owner budget, preserve aspect and never upscale (0.958ms)
+✔ float processing fixes the periodic boundary and removes a fitted ground lighting plane (116.2064ms)
+✔ normal convention, alpha precedence, masks and five measured trim strips (24.0566ms)
+Mode: ETC1S Quality 255, Level 1
+Mode: ETC1S Quality 255, Level 1
+Mode: UASTC LDR Level 2
+Mode: UASTC LDR Level 2
+Mode: ETC1S Quality 255, Level 2
+Mode: ETC1S Quality 255, Level 2
+Mode: ETC1S Quality 255, Level 1
+Mode: UASTC LDR Level 2
+Mode: ETC1S Quality 255, Level 4
+✔ 64px encode, runtime decode, headers, quality, array and deterministic byte identity (801.1231ms)
+✔ encoder factory also runs inside a worker thread (254.1822ms)
+✔ xd2-f789 style package: the row is refused without a qc/textcheck.json record and accepted with one (2.5558ms)
+✔ adapters cover listing entries, exclude look references and refuse missing visual provenance (0.6893ms)
+✔ incremental keys include every processing input, and pool accounts for encoder memory (11.8949ms)
+✔ numeric map resizing never associates roughness or normals with AO (2.1568ms)
+START test/paint
+Mode: ETC1S Quality 255, Level 1
+Mode: UASTC LDR Level 2
+Mode: ETC1S Quality 255, Level 1
+Mode: UASTC LDR Level 2
+OK test/paint
+SKIP test/paint
+START test/paint
+Mode: ETC1S Quality 255, Level 1
+Mode: UASTC LDR Level 2
+Mode: ETC1S Quality 255, Level 1
+Mode: UASTC LDR Level 2
+OK test/paint
+SKIP test/paint
+START test/paint_two
+Mode: ETC1S Quality 255, Level 1
+Mode: UASTC LDR Level 2
+Mode: ETC1S Quality 255, Level 1
+Mode: UASTC LDR Level 2
+OK test/paint_two
+SKIP test/paint_two
+✔ worker ingestion verifies before publication and resumes unchanged rows from cache (1742.7854ms)
+✔ immutable storage checker: absent, paired, missing twin, hash mismatch, unsafe path (462.9273ms)
+✖ vendor integrity, inert runtime imports, game isolation and WebGL2-only new code (664.054ms)
+✔ publication refuses each strict gate, missing coverage and falsely green stored verdicts (1.9932ms)
+✔ drain coordinates are explicit: original 355.5 maps to half-offset 1379.5 (0.2668ms)
+✔ stone publication requires the new grid gate even when every historical gate passes (0.2019ms)
+✔ failed repairs are removed from rows, files, aliases and provenance, with exclusions restored (6.1745ms)
+✔ staged KTX2 checksums and catalogue references include exactly the passing rows (11.1731ms)
+✔ XB10a complete synthetic technical bundle needs every profile and measured candidate GPU time (1639.7295ms)
+✔ XB10a bundle valid differs from complete; requireComplete never hides missing technical gates (614.0653ms)
+✔ XB10a bundle rejects missing cell, mismatched hash and stale candidate (936.7012ms)
+✔ XB10a software and null budget PASS cannot yield complete evidence (474.0523ms)
+✖ XB10a traversal, absolute paths, duplicate inventory and symlink escapes are invalid (1098.2193ms)
+✔ XB10a Gate B binds authentic eight-scene owner export to candidate, bundle and host review (174.1725ms)
+✔ XB10a full raw ABBA control may exceed budget; null applicable candidate row remains unmeasured despite aggregate pass (758.7495ms)
+✔ XB10a software raw windows retain count rows and prohibit timing PASS (445.5665ms)
+✔ XB10a staged round1 root validates original relative manifests without rebasing (642.7694ms)
+✔ XB10a written owner acceptance requires round 2, exact original quote/file/hash and host binding (348.3902ms)
+✔ XB10a raw URL readback rejects mislabeled flags and cannot be omitted for completion (706.6934ms)
+✔ XB10a performance rejects a baseline from another cell or a failed raw record (843.4522ms)
+✔ XB10a runProbe reports two final-tree boots per profile and preserves exact/control failures separately (1159.2041ms)
+✔ XB10a cell paint uses a private seed and restores the parent RNG on success and throw (2.6541ms)
+✔ XB10a cell paint injection rejects a missing or repeated exact anchor (2.406ms)
+✔ XB10a cell atlas audit hashes actual RGBA, deduplicates shared pages and retains unreadable pages (17.9298ms)
+✔ XB10a deterministic parity needs all 48 unique expected views even when measured controls are nondeterministic (1.7499ms)
+✔ XB10a deterministic parity rejects a deterministic regression and missing or unsettled controls (0.5716ms)
+✔ XB10a runProbe retains page-only injection provenance, per-capture hashes and supplementary verdict (1514.5034ms)
+✔ XB10a runProbe fails closed before navigation when the cell-paint anchor drifts (461.5442ms)
+✔ XB10a leaf catalog uses observed name/reference and refuses a zero UUID, mismatched selector or wrong raw bytes (1.8179ms)
+✔ XB10a ambiguous catalog names fail; exact references account for distinct textures sharing a zero UUID (0.3611ms)
+✔ XB10a compressed-array catalogs also resolve name/reference and preserve allocation arithmetic (0.2868ms)
+✖ XB10a existing golden CLI resolves finite C1 world coordinates and HH:MM (96.6698ms)
+✖ XB10a existing golden CLI records 48 distinct condition/camera cells and live dynamics (102.4649ms)
+✖ XB10a golden flags reach both URLs and keyed raw windows (91.3441ms)
+✖ XB10a flags reach both legacy URLs; empty flags preserve d13/std defaults byte for byte (88.6736ms)
+✖ XB10a legacy omitted options preserve tier, viewport, default d13 and five ABBA groups (86.242ms)
+✔ XB10a exactly three date leaves change; E10 camera ownership remains untouched (2.7309ms)
+✔ XB10a helper preserves phone overrides before resolving bike eye/target and selection (30.0139ms)
+✔ XB10a standard orbit warmup keeps the player anchor and actual projection (103.5254ms)
+✔ XB10a atlas/stream gate requires consecutive quiet frames after every late install or queue change (0.966ms)
+✔ XB10a rendered gate detects unscheduled atlas prefetch despite empty pending and stable total counters (1.6741ms)
+✔ XB10a rendered gate deadline retains unsettled facade state and removes its frame listener (6.7996ms)
+✔ XB10a self-parity labels preserve the independent exact base/final result and never waive a failing control (1.8999ms)
+✔ XB10a parity clock restores real timing and scene dt before count reuse (2.9119ms)
+✔ XB10a probe parity is always 24 views at exactly T1+T3; smoke limits counts only (2.9589ms)
+✔ XB10a explicit allocation accounting preserves raw estimates and checks correction arithmetic (4.8538ms)
+✔ XB10a memory cannot pass as initialized zero, unknown textures or compressed-array undercount (0.7945ms)
+✔ XB10a unknown texture metadata preserves readable dimensions/labels and leaves released images unknown (0.7683ms)
+✔ XB10a actual count audit names each unknown texture once with its scene reference (15.4322ms)
+✔ XB10a combined check contract rejects missing checks, invented successes and failed checks (0.6116ms)
+✔ XB10a bbox diagnostic uses homogeneous projection and keeps uncertain bounds conservatively (0.675ms)
+✔ XB10a held-frame audit hashes real GPU bytes and preserves half-float intermediates and GL bindings (8.0756ms)
+✔ XB10a unreadable GPU levels retain their error and restore GL state; disabled audit reads nothing (1.5105ms)
+✔ XB10a half-float readback retains exact binary16 words instead of rounding them to bytes (4.1461ms)
+✔ XB10a GPU-only geometry attributes remain unknown without aborting the held-frame diagnostic (1.532ms)
+✔ XB10a released texture images retain missing dimensions; implicit lighting textures are audited too (1.0897ms)
+✔ XB10a draw observer forwards every original call and resets history at each game frame (1.0319ms)
+✔ XB10a observer failures cannot interrupt an already submitted draw (0.8098ms)
+✔ XB10a unavailable CPU raycasts retain candidate errors without losing the GPU diagnostic (1.2551ms)
+✔ XB10a audit exceptions remain evidence and cannot mask exact or failing image/control comparisons (1735.9854ms)
+✔ actual acceptance export is callable and rejects an absent pristine base before launching (1.5739ms)
+✔ obsolete resume and external attach reject before reading checkpoints or launching (0.3536ms)
+✔ one-browser audit blocks a second launch even after the first closes and fails the folded run (1.4848ms)
+✔ audit counts sequential browser parent PIDs, distinguishes closure and rejects preexisting browsers (0.3759ms)
+✔ diag attach borrows one loopback browser, closes only its context and propagates attach/navigation failures (1.2567ms)
+✔ verdict folding fails closed for empty, missing, duplicate and swallowed diag failures (0.2113ms)
+✔ decoded pixels use noise of this pose/profile only, without mutating recorded input (1.4843ms)
+✔ missing data, projection/camera mismatch, foreign noise and allocation all fail before subtraction (7.0725ms)
+✔ eligible X8 categories require measured rendered content; authored exclusions retain their reasons (0.639ms)
+✔ matrix is nine OFF boots and five ON boots with immutable 48 source cells and 24 standard views (35.2394ms)
+✔ committed handoff JSON has the declared schema, hashes, counts and downstream waiting contract (3.4525ms)
+✔ G1 every captured slot clears both home ranks by at least 6 mm (0.6537ms)
+✔ G1 zero captured discs leave the 390×844 portrait frame, including upper layers and either seat (5.066ms)
+✔ G1 capture animation and settled pose retain the ninth piece stack height (reduced=false) (13.1927ms)
+✔ G1 capture animation and settled pose retain the ninth piece stack height (reduced=true) (4.3017ms)
+✔ POL1 provenance: root kite PNGs and actual HUD URLs each have one raw-byte SHA-256 row (355.6501ms)
+✔ POL1 provenance preserves four historic pin hashes and fish/pin attribution (1.7935ms)
+✔ POL1 historical G8cFUFU section: all original paths and pre-fix chronology (4.7024ms)
+✔ R0b manifest and all R0a checksums; bundle checks are opt-in (133.4014ms)
+✔ all sectors are merged; every candidate belongs to its sector and ring zone (105.5787ms)
+✔ every new R0b text is name-safe and committed additions fit 4 MiB (402.8229ms)
+﹣ attached inputs and recorded CSV hash, when explicitly enabled (0.3639ms) # R0_OV not set
+✔ all R0a manifest hashes, schemas, logical files and optional bundle (464.6989ms)
+✔ piece geometry stays within the midpoint tolerance of a sector and its radial seam (276.7098ms)
+✔ every new R0a text file is free of denylist hits; payload and fixture caps (929.8581ms)
+✔ 24 deterministic terrain sectors exactly match the committed Int16 grid (42.1189ms)
+✔ feature containment, public names, centroid and large amenity polygon contract (1.6151ms)
+✔ connectivity ranks by length and breaks equal lengths by smallest node id (0.6054ms)
+﹣ attach-gated full CITYX parity and every input checksum (0.1791ms) # R0_ATTACH not set
+✔ Tier 2 directed connectivity follows both one-way encodings (43.9786ms)
+✔ solo follows URL, remembered server and explicit off (1.5225ms)
+✔ public Pages pins solo independently of server URL or storage (8.2971ms)
+✔ 2010 is blocked in 2026, 2009 accepted; front door agrees (2.4974ms)
+✔ solo VI/EN has no internal promises and covers storage and hosting (6.326ms)
+✔ site rewrite retains email and service subdomains for future main domain (2.1924ms)
+✔ bundled OFL copyright exception stays limited to one file and one hit (20.9517ms)
+✔ release notebook preserves UTF-8 activity names and recent numeric ranges (8.0099ms)
+✔ public content overrides require QA; netprobe is not published (8.6461ms)
+✔ SW waits for old tabs then deletes only obsolete hpworld caches (4.2415ms)
+✔ front door waits for boot-ready and character resumes start (6.4671ms)
+✔ FIX2 mask oracle gives WCAG 21:1 and erodes both classes by one pixel (3.4648ms)
+✔ FIX2 dark coloured foliage never becomes black sign-background samples (0.7456ms)
+✔ capture inspection imports real namespaces, records zero velocity, and leaves state/horizon untouched (6.7637ms)
+✔ r160 fixture: absent surfaceY export degrades with its module path (3.2678ms)
+✔ r160 fixture: rejected dynamic import for surfaceY preserves the cause (2.6226ms)
+✔ r160 fixture: absent groundHeightNoDeck export degrades with its module path (1.337ms)
+✔ r160 fixture: rejected dynamic import for groundHeightNoDeck preserves the cause (2.6374ms)
+✔ r160 fixture: absent updateHorizon export degrades with its module path (1.4126ms)
+✔ r160 fixture: rejected dynamic import for updateHorizon preserves the cause (1.2111ms)
+✔ r160 fixture: all five absent capabilities are readable and serialize as unknown (1.2829ms)
+✔ r160 fixture: a missing horizon module reports import failure instead of crashing capture (3.8234ms)
+✔ a real zero fog density is available and is not replaced by a fallback (1.1082ms)
+✔ r160 fixture: absent hp.dayNight.clearAirFogDensity is named without a TypeError (1.1294ms)
+✔ capture treats clearAirFogDensity=undefined as unknown instead of substituting zero (0.9458ms)
+✔ capture treats clearAirFogDensity=null as unknown instead of substituting zero (0.6714ms)
+✔ capture treats clearAirFogDensity=NaN as unknown instead of substituting zero (0.7814ms)
+✔ capture treats clearAirFogDensity=Infinity as unknown instead of substituting zero (0.446ms)
+✔ capture treats clearAirFogDensity=0 as unknown instead of substituting zero (0.3187ms)
+✔ r160 fixture: absent hp.pState.vy is named without a TypeError (0.345ms)
+✔ capture treats vy=undefined as unknown instead of substituting zero (0.8295ms)
+✔ capture treats vy=null as unknown instead of substituting zero (0.9155ms)
+✔ capture treats vy=NaN as unknown instead of substituting zero (0.9863ms)
+✔ capture treats vy=Infinity as unknown instead of substituting zero (1.1559ms)
+✔ capture treats vy=0 as unknown instead of substituting zero (1.0883ms)
+✔ a throwing numeric getter and a failing height query have readable causes (1.6062ms)
+✔ projection equality includes exactly 1e-6 and excludes a larger difference (0.3394ms)
+✔ the real comparator rejects projection mismatch while camera and other conditions match (0.3634ms)
+✔ projection cannot pass with undefined metadata (0.1138ms)
+✔ projection cannot pass with null metadata (0.075ms)
+✔ projection cannot pass with  metadata (0.0379ms)
+✔ projection cannot pass with NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN metadata (0.041ms)
+✔ projection cannot pass with Infinity,Infinity,Infinity,Infinity metadata (0.0272ms)
+✔ projection cannot pass with 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 metadata (0.03ms)
+✔ a degraded r160 capture cannot pass the comparator even with matching projection (0.8435ms)
+✔ new capture protocol requires support metadata; old snapshots cannot prove projection match (0.9207ms)
+ℹ tests 197
+ℹ suites 0
+ℹ pass 184
+ℹ fail 10
+ℹ cancelled 0
+ℹ skipped 3
+ℹ todo 0
+ℹ duration_ms 56631.2722
+
+✖ failing tests:
+
+test at tests\a1_release_guard.test.mjs:69:1
+✖ build plan checks manifest-injected banned files and intentionally omitted LM literals (4737.3921ms)
+  Error: Thiếu esbuild (gỡ chú thích bản phát hành): cd tools/qa && npm ci
+      at esbuild (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tools/build_pages.mjs:369:56)
+      at jsRefs (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tools/build_pages.mjs:439:16)
+      at htmlRefs (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tools/build_pages.mjs:452:30)
+      at checkRefs (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tools/build_pages.mjs:460:70)
+      at planBuild (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tools/build_pages.mjs:932:16)
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/a1_release_guard.test.mjs:87:19)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+
+test at tests\e10_hermetic_census.test.mjs:79:1
+✖ E10 every pinned Git, host or box input declares its environment contract (21.4259ms)
+  AssertionError [ERR_ASSERTION]: Ungated external inputs:
+  tests/npc5/nk1b.test.mjs: host path
+  + actual - expected
+  
+  + [
+  +   'tests/npc5/nk1b.test.mjs: host path'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/e10_hermetic_census.test.mjs:83:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'tests/npc5/nk1b.test.mjs: host path' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\gfx_capture_gate.test.mjs:25:1
+✖ X0aF parity refuses mismatched noise tier, MSAA, state and incomplete captures (1.1142ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   'camera differs: base matrix missing or not 16 elements'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/gfx_capture_gate.test.mjs:26:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'camera differs: base matrix missing or not 16 elements' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\gfx_ktx2.test.mjs:215:1
+✖ vendor integrity, inert runtime imports, game isolation and WebGL2-only new code (664.054ms)
+  Error: ENOENT: no such file or directory, open 'C:\C:\Users\Admin\hp-world-work\phaseD\jobs\wt\GBG1\tools\gfx\basis_node.mjs'
+      at Object.readFileSync (node:fs:441:20)
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/gfx_ktx2.test.mjs:224:19)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    errno: -4058,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: 'C:\\C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\wt\\GBG1\\tools\\gfx\\basis_node.mjs'
+  }
+
+test at tests\gfx_xb10a_bundle.test.mjs:36:1
+✖ XB10a traversal, absolute paths, duplicate inventory and symlink escapes are invalid (1098.2193ms)
+  Error: EPERM: operation not permitted, symlink 'C:\etc\hostname' -> 'C:\Users\Admin\AppData\Local\Temp\xb10-bundle-jNzlfa\source\js\assets.js'
+      at Object.symlinkSync (node:fs:1869:11)
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/gfx_xb10a_bundle.test.mjs:43:103)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    errno: -4048,
+    code: 'EPERM',
+    syscall: 'symlink',
+    path: 'C:\\etc\\hostname',
+    dest: 'C:\\Users\\Admin\\AppData\\Local\\Temp\\xb10-bundle-jNzlfa\\source\\js\\assets.js'
+  }
+
+test at tests\gfx_xb10a_perf.test.mjs:17:1
+✖ XB10a existing golden CLI resolves finite C1 world coordinates and HH:MM (96.6698ms)
+  AssertionError [ERR_ASSERTION]: golden teleport must contain finite world coordinates
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/gfx_xb10a_perf.test.mjs:20:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.start (node:internal/test_runner/test:1096:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\gfx_xb10a_perf.test.mjs:26:1
+✖ XB10a existing golden CLI records 48 distinct condition/camera cells and live dynamics (102.4649ms)
+  AssertionError [ERR_ASSERTION]: (node:51388) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+  --import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("C%3A%5C%5CUsers%5C%5CAdmin%5C%5Chp-world-work%5C%5CphaseD%5C%5Cjobs%5C%5Cwt%5C%5CGBG1%5C%5Ctests%5C%5Cfixtures%5C%5Cgfx_xb10a%5C%5Cmock_loader.mjs", pathToFileURL("./"));'
+  (Use `node --trace-warnings ...` to show where the warning was created)
+  
+  node:internal/modules/run_main:107
+      triggerUncaughtException(
+      ^
+  Error [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'c:'
+      at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)
+      at defaultLoad (node:internal/modules/esm/load:78:3)
+      at nextLoad (node:internal/modules/esm/hooks:785:28)
+      at AsyncLoaderHooksOnLoaderHookWorker.load (node:internal/modules/esm/hooks:410:26)
+      at ModuleLoader.load (node:internal/modules/esm/loader:760:37)
+      at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:504:31)
+      at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)
+      at afterResolve (node:internal/modules/esm/loader:603:52)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async node:internal/modules/esm/loader:628:21 {
+    code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'
+  }
+  
+  Node.js v24.15.0
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/gfx_xb10a_perf.test.mjs:28:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\gfx_xb10a_perf.test.mjs:39:1
+✖ XB10a golden flags reach both URLs and keyed raw windows (91.3441ms)
+  AssertionError [ERR_ASSERTION]: (node:52628) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+  --import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("C%3A%5C%5CUsers%5C%5CAdmin%5C%5Chp-world-work%5C%5CphaseD%5C%5Cjobs%5C%5Cwt%5C%5CGBG1%5C%5Ctests%5C%5Cfixtures%5C%5Cgfx_xb10a%5C%5Cmock_loader.mjs", pathToFileURL("./"));'
+  (Use `node --trace-warnings ...` to show where the warning was created)
+  
+  node:internal/modules/run_main:107
+      triggerUncaughtException(
+      ^
+  Error [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'c:'
+      at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)
+      at defaultLoad (node:internal/modules/esm/load:78:3)
+      at nextLoad (node:internal/modules/esm/hooks:785:28)
+      at AsyncLoaderHooksOnLoaderHookWorker.load (node:internal/modules/esm/hooks:410:26)
+      at ModuleLoader.load (node:internal/modules/esm/loader:760:37)
+      at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:504:31)
+      at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)
+      at afterResolve (node:internal/modules/esm/loader:603:52)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async node:internal/modules/esm/loader:628:21 {
+    code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'
+  }
+  
+  Node.js v24.15.0
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/gfx_xb10a_perf.test.mjs:41:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\gfx_xb10a_perf.test.mjs:48:1
+✖ XB10a flags reach both legacy URLs; empty flags preserve d13/std defaults byte for byte (88.6736ms)
+  AssertionError [ERR_ASSERTION]: (node:40312) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+  --import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("C%3A%5C%5CUsers%5C%5CAdmin%5C%5Chp-world-work%5C%5CphaseD%5C%5Cjobs%5C%5Cwt%5C%5CGBG1%5C%5Ctests%5C%5Cfixtures%5C%5Cgfx_xb10a%5C%5Cmock_loader.mjs", pathToFileURL("./"));'
+  (Use `node --trace-warnings ...` to show where the warning was created)
+  
+  node:internal/modules/run_main:107
+      triggerUncaughtException(
+      ^
+  Error [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'c:'
+      at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)
+      at defaultLoad (node:internal/modules/esm/load:78:3)
+      at nextLoad (node:internal/modules/esm/hooks:785:28)
+      at AsyncLoaderHooksOnLoaderHookWorker.load (node:internal/modules/esm/hooks:410:26)
+      at ModuleLoader.load (node:internal/modules/esm/loader:760:37)
+      at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:504:31)
+      at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)
+      at afterResolve (node:internal/modules/esm/loader:603:52)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async node:internal/modules/esm/loader:628:21 {
+    code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'
+  }
+  
+  Node.js v24.15.0
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/gfx_xb10a_perf.test.mjs:51:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\gfx_xb10a_perf.test.mjs:56:1
+✖ XB10a legacy omitted options preserve tier, viewport, default d13 and five ABBA groups (86.242ms)
+  AssertionError [ERR_ASSERTION]: (node:43580) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+  --import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("C%3A%5C%5CUsers%5C%5CAdmin%5C%5Chp-world-work%5C%5CphaseD%5C%5Cjobs%5C%5Cwt%5C%5CGBG1%5C%5Ctests%5C%5Cfixtures%5C%5Cgfx_xb10a%5C%5Cmock_loader.mjs", pathToFileURL("./"));'
+  (Use `node --trace-warnings ...` to show where the warning was created)
+  
+  node:internal/modules/run_main:107
+      triggerUncaughtException(
+      ^
+  Error [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'c:'
+      at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)
+      at defaultLoad (node:internal/modules/esm/load:78:3)
+      at nextLoad (node:internal/modules/esm/hooks:785:28)
+      at AsyncLoaderHooksOnLoaderHookWorker.load (node:internal/modules/esm/hooks:410:26)
+      at ModuleLoader.load (node:internal/modules/esm/loader:760:37)
+      at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:504:31)
+      at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)
+      at afterResolve (node:internal/modules/esm/loader:603:52)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async node:internal/modules/esm/loader:628:21 {
+    code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'
+  }
+  
+  Node.js v24.15.0
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/gfx_xb10a_perf.test.mjs:58:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+TEST_SELECT_RUN [v2] 7 tệp, concurrency=1
+✔ G16a generator: all182 exact outputs reproducible with ICN1,196 symbols,198 IDs and0 gaps (916.8462ms)
+✔ G16a purity and flag off: frozen exports, parsed-only data and unchanged existing import graph (973.9177ms)
+✔ G16a purity negative: a non-feature file importing so16/ or d2-icons.svg must fail (8.0449ms)
+✖ G3a current port integration boundary: default graph, flag, inert imports and contracts (2723.3818ms)
+✔ G3a historical executable equality audit is explicit opt-in (0.3309ms)
+ℹ NX21 history unrequested (strict=0): set HP_G3A_BASE or NX21_HISTORICAL_ROOT to audit the historical boundary; current invariants ran independently
+✖ G3c current port integration boundary: default graph, flag, inert imports and contracts (2708.9197ms)
+✔ G3c historical delivered G3a bytes audit is explicit opt-in (0.3449ms)
+ℹ NX21 history unrequested (strict=0): set HP_G3A_BASE or NX21_HISTORICAL_ROOT to audit the historical boundary; current invariants ran independently
+✔ G4d flag off: no external game/server/phone entry imports pair modules (662.3153ms)
+✔ G4d pure shared modules, frozen exports, inert mount imports (24.1676ms)
+✔ G4d immutable G0 contracts remain byte-identical to dispatch (2.5496ms)
+✔ G4d no entrypoint imports any jobs4/food/ module (641.7823ms)
+✔ G4D I1 incoming edges stay behind the verified off graph (2501.785ms)
+✔ G4D I1 synthetic eager default import is rejected (2336.6206ms)
+fatal: Needed a single revision
+✖ I1e overlay adds real content, kit and wasm without changing public plan or its policy (5229.8745ms)
+✖ I1e refuses missing resources, forbidden payload and provenance violations (2476.5455ms)
+✖ I1e exact pinned public refusals pass; a new refusal, duplicate or required gap still aborts (1642.7731ms)
+✖ I1e attached GLBs require an externally pinned manifest and exact bytes (3116.6324ms)
+✖ I1e only writes a fresh explicit evidence directory, preserving existing paths (3006.3603ms)
+✔ I1e loopback serve redirects only root requests without a v2 query and serves exact source bytes (77.4899ms)
+✔ I1e smoke reports absent internal build before launching Chromium (43.289ms)
+✔ I1e smoke refuses tampered artifact and pending host provenance without browser effects (18.5922ms)
+✖ I1e smoke timeout cleans a real detached grandchild before returning (128.2367ms)
+✔ I1e aggregate null inputs fail closed and smoke writes a result without Chromium (2.5279ms)
+✔ I1e aggregate uses only explicit I1_PRE_FILES.json and checks the host merge metadata (19248.7097ms)
+✔ I1h QA refuses missing live identity and missing off/warm evidence (1.1085ms)
+✔ I1h QA cannot exit green after a diagnostic, runtime or owner failure (0.3751ms)
+✔ I1h QA fails duplicated roots and excess post-warm programs without inventing timings (0.7792ms)
+✖ G3a current port integration boundary: default graph, flag, inert imports and contracts (2332.075ms)
+✔ G3a historical executable equality audit is explicit opt-in (0.3312ms)
+ℹ NX21 history unrequested (strict=0): set HP_G3A_BASE or NX21_HISTORICAL_ROOT to audit the historical boundary; current invariants ran independently
+✖ G3c current port integration boundary: default graph, flag, inert imports and contracts (510.2528ms)
+✔ G3c historical delivered G3a bytes audit is explicit opt-in (0.1889ms)
+ℹ NX21 history unrequested (strict=0): set HP_G3A_BASE or NX21_HISTORICAL_ROOT to audit the historical boundary; current invariants ran independently
+✖ NX21 ordinary G3a/G3c consumers need no historical revision (4711.054ms)
+✔ NX21 shared executable isolation contract is version 1 (0.1218ms)
+▶ NX21 mutations and positive controls execute through BOTH old consumers
+  ✔ unguarded-transitive / G3a (1732.4153ms)
+  ✔ unguarded-transitive / G3c (243.5542ms)
+  ✔ unguarded-shared-crane / G3a (1704.3718ms)
+  ✔ unguarded-shared-crane / G3c (307.8389ms)
+  ✔ registry-guard-removed / G3a (2043.6735ms)
+  ✔ registry-guard-removed / G3c (334.248ms)
+  ✖ registry-flag-defeated / G3a (1959.5099ms)
+  ✖ registry-flag-defeated / G3c (512.7461ms)
+  ✖ eager-registration / G3a (1905.2722ms)
+  ✖ eager-registration / G3c (514.3788ms)
+  ✖ eager-mount / G3a (496.3573ms)
+  ✖ eager-mount / G3c (487.5668ms)
+  ✖ frame-slot / G3a (492.4614ms)
+  ✖ frame-slot / G3c (498.8676ms)
+  ✖ frame-api-removal / G3a (537.8337ms)
+  ✖ frame-api-removal / G3c (758.4315ms)
+  ✖ frame-layout / G3a (618.0107ms)
+  ✖ frame-layout / G3c (618.5818ms)
+  ✖ design-cap / G3a (538.3172ms)
+  ✖ design-cap / G3c (567.8202ms)
+  ✖ producer-cap-breach / G3a (496.3004ms)
+  ✖ producer-cap-breach / G3c (563.211ms)
+  ✔ unknown-live-edge / G3a (1975.682ms)
+  ✔ unknown-live-edge / G3c (1797.0101ms)
+  ✔ unknown-inline-entry-edge / G3a (0.3307ms)
+  ✔ unknown-inline-entry-edge / G3c (0.2626ms)
+  ✔ missing-live-module / G3a (1648.861ms)
+  ✔ missing-live-module / G3c (1640.1081ms)
+  ✖ guarded-enabled-only-import / G3a (552.7288ms)
+  ✖ guarded-enabled-only-import / G3c (504.2093ms)
+  ✖ innocuous-props-implementation / G3a (487.4106ms)
+  ✖ innocuous-props-implementation / G3c (504.28ms)
+  ✖ crane-layout-bounds / G3a (479.6608ms)
+  ✖ crane-layout-bounds / G3c (579.004ms)
+  ✖ CRLF-text / G3a (576.0323ms)
+  ✖ CRLF-text / G3c (507.3918ms)
+✖ NX21 mutations and positive controls execute through BOTH old consumers (29216.8909ms)
+✖ NX21 source export has no Git, tags, ancestors or git executable (9442.2261ms)
+✔ NX21 historical opt-in precedes environment gating; bad explicit inputs always throw (679.2422ms)
+✔ NX21 historical source comparison needs neither Git nor an invented inventory (12.2844ms)
+✖ NX21 writes its complete executable proof matrix (2.4287ms)
+ℹ tests 74
+ℹ suites 0
+ℹ pass 36
+ℹ fail 38
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 422311.6557
+
+✖ failing tests:
+
+test at tests\v2\g3a_isolation.test.mjs:13:1
+✖ G3a current port integration boundary: default graph, flag, inert imports and contracts (2723.3818ms)
+  AssertionError [ERR_ASSERTION]: NX21_PROBE: G3a: 
+  node:internal/modules/esm/load:195
+      throw new ERR_UNSUPPORTED_ESM_URL_SCHEME(parsed, schemes);
+            ^
+  
+  Error [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'c:'
+      at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)
+      at defaultLoadSync (node:internal/modules/esm/load:142:3)
+      at #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:12)
+      at #loadSync (node:internal/modules/esm/loader:796:49)
+      at ModuleLoader.load (node:internal/modules/esm/loader:762:26)
+      at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:504:31)
+      at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)
+      at afterResolve (node:internal/modules/esm/loader:603:52)
+      at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:609:12)
+      at node:internal/modules/esm/loader:628:32 {
+    code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'
+  }
+  
+  Node.js v24.15.0
+  
+      at check (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/helpers/nx21_port_isolation.mjs:16:44)
+      at assertPortIsolation (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/helpers/nx21_port_isolation.mjs:126:11)
+      at assertG3aIsolation (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/g3a_isolation.test.mjs:6:10)
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/g3a_isolation.test.mjs:14:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.start (node:internal/test_runner/test:1096:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple',
+    probeExitCode: 1,
+    probeSignal: null
+  }
+
+test at tests\v2\g3c_isolation.test.mjs:13:1
+✖ G3c current port integration boundary: default graph, flag, inert imports and contracts (2708.9197ms)
+  AssertionError [ERR_ASSERTION]: NX21_PROBE: G3c: 
+  node:internal/modules/esm/load:195
+      throw new ERR_UNSUPPORTED_ESM_URL_SCHEME(parsed, schemes);
+            ^
+  
+  Error [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'c:'
+      at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)
+      at defaultLoadSync (node:internal/modules/esm/load:142:3)
+      at #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:12)
+      at #loadSync (node:internal/modules/esm/loader:796:49)
+      at ModuleLoader.load (node:internal/modules/esm/loader:762:26)
+      at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:504:31)
+      at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)
+      at afterResolve (node:internal/modules/esm/loader:603:52)
+      at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:609:12)
+      at node:internal/modules/esm/loader:628:32 {
+    code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'
+  }
+  
+  Node.js v24.15.0
+  
+      at check (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/helpers/nx21_port_isolation.mjs:16:44)
+      at assertPortIsolation (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/helpers/nx21_port_isolation.mjs:126:11)
+      at assertG3cIsolation (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/g3c_isolation.test.mjs:6:10)
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/g3c_isolation.test.mjs:14:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.start (node:internal/test_runner/test:1096:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple',
+    probeExitCode: 1,
+    probeSignal: null
+  }
+
+test at tests\v2\i1e_activation.test.mjs:45:1
+✖ I1e overlay adds real content, kit and wasm without changing public plan or its policy (5229.8745ms)
+  Error: Thiếu esbuild (gỡ chú thích bản phát hành): cd tools/qa && npm ci
+      at esbuild (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tools/build_pages.mjs:369:56)
+      at jsRefs (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tools/build_pages.mjs:439:16)
+      at htmlRefs (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tools/build_pages.mjs:452:30)
+      at checkRefs (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tools/build_pages.mjs:460:70)
+      at planBuild (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tools/build_pages.mjs:932:16)
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/i1e_activation.test.mjs:48:55)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3)
+
+test at tests\v2\i1e_activation.test.mjs:57:1
+✖ I1e refuses missing resources, forbidden payload and provenance violations (2476.5455ms)
+  Error: Thiếu esbuild (gỡ chú thích bản phát hành): cd tools/qa && npm ci
+      at esbuild (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tools/build_pages.mjs:369:56)
+      at jsRefs (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tools/build_pages.mjs:439:16)
+      at htmlRefs (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tools/build_pages.mjs:452:30)
+      at checkRefs (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tools/build_pages.mjs:460:70)
+      at planBuild (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tools/build_pages.mjs:932:16)
+      at planI1InternalBuild (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tools/v2/internal_build.mjs:97:17)
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/i1e_activation.test.mjs:59:16)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+
+test at tests\v2\i1e_activation.test.mjs:66:1
+✖ I1e exact pinned public refusals pass; a new refusal, duplicate or required gap still aborts (1642.7731ms)
+  Error: Thiếu esbuild (gỡ chú thích bản phát hành): cd tools/qa && npm ci
+      at esbuild (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tools/build_pages.mjs:369:56)
+      at jsRefs (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tools/build_pages.mjs:439:16)
+      at htmlRefs (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tools/build_pages.mjs:452:30)
+      at checkRefs (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tools/build_pages.mjs:460:70)
+      at planBuild (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tools/build_pages.mjs:932:16)
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/i1e_activation.test.mjs:70:55)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+
+test at tests\v2\i1e_activation.test.mjs:85:1
+✖ I1e attached GLBs require an externally pinned manifest and exact bytes (3116.6324ms)
+  Error: Thiếu esbuild (gỡ chú thích bản phát hành): cd tools/qa && npm ci
+      at esbuild (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tools/build_pages.mjs:369:56)
+      at jsRefs (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tools/build_pages.mjs:439:16)
+      at htmlRefs (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tools/build_pages.mjs:452:30)
+      at checkRefs (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tools/build_pages.mjs:460:70)
+      at planBuild (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tools/build_pages.mjs:932:16)
+      at planI1InternalBuild (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tools/v2/internal_build.mjs:97:17)
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/i1e_activation.test.mjs:96:11)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+
+test at tests\v2\i1e_activation.test.mjs:106:1
+✖ I1e only writes a fresh explicit evidence directory, preserving existing paths (3006.3603ms)
+  Error: Thiếu esbuild (gỡ chú thích bản phát hành): cd tools/qa && npm ci
+      at esbuild (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tools/build_pages.mjs:369:56)
+      at jsRefs (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tools/build_pages.mjs:439:16)
+      at htmlRefs (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tools/build_pages.mjs:452:30)
+      at checkRefs (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tools/build_pages.mjs:460:70)
+      at planBuild (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tools/build_pages.mjs:932:16)
+      at planI1InternalBuild (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tools/v2/internal_build.mjs:97:17)
+      at buildI1Internal (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tools/v2/internal_build.mjs:139:93)
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/i1e_activation.test.mjs:114:15)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+
+test at tests\v2\i1e_activation.test.mjs:153:1
+✖ I1e smoke timeout cleans a real detached grandchild before returning (128.2367ms)
+  Error: ENOENT: no such file or directory, scandir 'C:\proc'
+      at Object.readdirSync (node:fs:1570:26)
+      at processRows (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tools/qa/i1_boot_smoke.mjs:285:13)
+      at Timeout.collect [as _onTimeout] (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tools/qa/i1_boot_smoke.mjs:300:16)
+      at listOnTimeout (node:internal/timers:605:17)
+      at process.processTimers (node:internal/timers:541:7) {
+    errno: -4058,
+    code: 'ENOENT',
+    syscall: 'scandir',
+    path: 'C:\\proc'
+  }
+
+test at tests\v2\g3a_isolation.test.mjs:13:1
+✖ G3a current port integration boundary: default graph, flag, inert imports and contracts (2332.075ms)
+  AssertionError [ERR_ASSERTION]: NX21_PROBE: G3a: 
+  node:internal/modules/esm/load:195
+      throw new ERR_UNSUPPORTED_ESM_URL_SCHEME(parsed, schemes);
+            ^
+  
+  Error [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'c:'
+      at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)
+      at defaultLoadSync (node:internal/modules/esm/load:142:3)
+      at #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:12)
+      at #loadSync (node:internal/modules/esm/loader:796:49)
+      at ModuleLoader.load (node:internal/modules/esm/loader:762:26)
+      at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:504:31)
+      at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)
+      at afterResolve (node:internal/modules/esm/loader:603:52)
+      at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:609:12)
+      at node:internal/modules/esm/loader:628:32 {
+    code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'
+  }
+  
+  Node.js v24.15.0
+  
+      at check (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/helpers/nx21_port_isolation.mjs:16:44)
+      at assertPortIsolation (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/helpers/nx21_port_isolation.mjs:126:11)
+      at assertG3aIsolation (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/g3a_isolation.test.mjs:6:10)
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/g3a_isolation.test.mjs:14:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.start (node:internal/test_runner/test:1096:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple',
+    probeExitCode: 1,
+    probeSignal: null
+  }
+
+test at tests\v2\g3c_isolation.test.mjs:13:1
+✖ G3c current port integration boundary: default graph, flag, inert imports and contracts (510.2528ms)
+  AssertionError [ERR_ASSERTION]: NX21_PROBE: G3c: 
+  node:internal/modules/esm/load:195
+      throw new ERR_UNSUPPORTED_ESM_URL_SCHEME(parsed, schemes);
+            ^
+  
+  Error [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'c:'
+      at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)
+      at defaultLoadSync (node:internal/modules/esm/load:142:3)
+      at #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:12)
+      at #loadSync (node:internal/modules/esm/loader:796:49)
+      at ModuleLoader.load (node:internal/modules/esm/loader:762:26)
+      at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:504:31)
+      at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)
+      at afterResolve (node:internal/modules/esm/loader:603:52)
+      at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:609:12)
+      at node:internal/modules/esm/loader:628:32 {
+    code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'
+  }
+  
+  Node.js v24.15.0
+  
+      at check (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/helpers/nx21_port_isolation.mjs:16:44)
+      at assertPortIsolation (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/helpers/nx21_port_isolation.mjs:126:11)
+      at assertG3cIsolation (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/g3c_isolation.test.mjs:6:10)
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/g3c_isolation.test.mjs:14:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple',
+    probeExitCode: 1,
+    probeSignal: null
+  }
+
+test at tests\v2\nx21_port_isolation.test.mjs:38:1
+✖ NX21 ordinary G3a/G3c consumers need no historical revision (4711.054ms)
+  AssertionError [ERR_ASSERTION]: TAP version 13
+  # Subtest: G3a current port integration boundary: default graph, flag, inert imports and contracts
+  not ok 1 - G3a current port integration boundary: default graph, flag, inert imports and contracts
+    ---
+    duration_ms: 2078.3788
+    type: 'test'
+    location: 'C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\wt\\GBG1\\tests\\v2\\g3a_isolation.test.mjs:13:1'
+    failureType: 'testCodeFailure'
+    error: |-
+      NX21_PROBE: G3a: 
+      node:internal/modules/esm/load:195
+          throw new ERR_UNSUPPORTED_ESM_URL_SCHEME(parsed, schemes);
+                ^
+      
+      Error [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'c:'
+          at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)
+          at defaultLoadSync (node:internal/modules/esm/load:142:3)
+          at #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:12)
+          at #loadSync (node:internal/modules/esm/loader:796:49)
+          at ModuleLoader.load (node:internal/modules/esm/loader:762:26)
+          at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:504:31)
+          at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)
+          at afterResolve (node:internal/modules/esm/loader:603:52)
+          at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:609:12)
+          at node:internal/modules/esm/loader:628:32 {
+        code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'
+      }
+      
+      Node.js v24.15.0
+      
+    code: 'ERR_ASSERTION'
+    name: 'AssertionError'
+    expected: true
+    actual: false
+    operator: '=='
+    stack: |-
+      throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)
+      defaultLoadSync (node:internal/modules/esm/load:142:3)
+      #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:12)
+      #loadSync (node:internal/modules/esm/loader:796:49)
+      ModuleLoader.load (node:internal/modules/esm/loader:762:26)
+      ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:504:31)
+      #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)
+      afterResolve (node:internal/modules/esm/loader:603:52)
+      ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:609:12)
+      node:internal/modules/esm/loader:628:32 {
+      check (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/helpers/nx21_port_isolation.mjs:16:44)
+      assertPortIsolation (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/helpers/nx21_port_isolation.mjs:126:11)
+      assertG3aIsolation (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/g3a_isolation.test.mjs:6:10)
+      TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/g3a_isolation.test.mjs:14:9)
+      Test.runInAsyncScope (node:async_hooks:227:14)
+      Test.run (node:internal/test_runner/test:1201:25)
+      Test.start (node:internal/test_runner/test:1096:17)
+      startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+    ...
+  # Subtest: G3a historical executable equality audit is explicit opt-in
+  ok 2 - G3a historical executable equality audit is explicit opt-in
+    ---
+    duration_ms: 0.2907
+    type: 'test'
+    ...
+  # NX21 history unrequested (strict=0): set HP_G3A_BASE or NX21_HISTORICAL_ROOT to audit the historical boundary; current invariants ran independently
+  # Subtest: G3c current port integration boundary: default graph, flag, inert imports and contracts
+  not ok 3 - G3c current port integration boundary: default graph, flag, inert imports and contracts
+    ---
+    duration_ms: 2236.4575
+    type: 'test'
+    location: 'C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\wt\\GBG1\\tests\\v2\\g3c_isolation.test.mjs:13:1'
+    failureType: 'testCodeFailure'
+    error: |-
+      NX21_PROBE: G3c: 
+      node:internal/modules/esm/load:195
+          throw new ERR_UNSUPPORTED_ESM_URL_SCHEME(parsed, schemes);
+                ^
+      
+      Error [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'c:'
+          at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)
+          at defaultLoadSync (node:internal/modules/esm/load:142:3)
+          at #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:12)
+          at #loadSync (node:internal/modules/esm/loader:796:49)
+          at ModuleLoader.load (node:internal/modules/esm/loader:762:26)
+          at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:504:31)
+          at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)
+          at afterResolve (node:internal/modules/esm/loader:603:52)
+          at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:609:12)
+          at node:internal/modules/esm/loader:628:32 {
+        code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'
+      }
+      
+      Node.js v24.15.0
+      
+    code: 'ERR_ASSERTION'
+    name: 'AssertionError'
+    expected: true
+    actual: false
+    operator: '=='
+    stack: |-
+      throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)
+      defaultLoadSync (node:internal/modules/esm/load:142:3)
+      #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:12)
+      #loadSync (node:internal/modules/esm/loader:796:49)
+      ModuleLoader.load (node:internal/modules/esm/loader:762:26)
+      ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:504:31)
+      #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)
+      afterResolve (node:internal/modules/esm/loader:603:52)
+      ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:609:12)
+      node:internal/modules/esm/loader:628:32 {
+      check (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/helpers/nx21_port_isolation.mjs:16:44)
+      assertPortIsolation (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/helpers/nx21_port_isolation.mjs:126:11)
+      assertG3cIsolation (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/g3c_isolation.test.mjs:6:10)
+      TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/g3c_isolation.test.mjs:14:9)
+      Test.runInAsyncScope (node:async_hooks:227:14)
+      Test.run (node:internal/test_runner/test:1201:25)
+      Test.start (node:internal/test_runner/test:1096:17)
+      startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+    ...
+  # Subtest: G3c historical delivered G3a bytes audit is explicit opt-in
+  ok 4 - G3c historical delivered G3a bytes audit is explicit opt-in
+    ---
+    duration_ms: 0.2732
+    type: 'test'
+    ...
+  # NX21 history unrequested (strict=0): set HP_G3A_BASE or NX21_HISTORICAL_ROOT to audit the historical boundary; current invariants ran independently
+  1..4
+  # tests 4
+  # suites 0
+  # pass 2
+  # fail 2
+  # cancelled 0
+  # skipped 0
+  # todo 0
+  # duration_ms 4653.4491
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/nx21_port_isolation.test.mjs:40:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\v2\nx21_port_isolation.test.mjs:95:13
+✖ registry-flag-defeated / G3a (1959.5099ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /NX21_REGISTRY_OFF/. Input:
+  
+  'NX21_PROBE: G3a: \n' +
+    'node:internal/modules/esm/load:195\r\n' +
+    '    throw new ERR_UNSUPPORTED_ESM_URL_SCHEME(parsed, schemes);\r\n' +
+    '          ^\r\n' +
+    '\r\n' +
+    "Error [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'c:'\r\n" +
+    '    at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)\r\n' +
+    '    at defaultLoadSync (node:internal/modules/esm/load:142:3)\r\n' +
+    '    at #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:12)\r\n' +
+    '    at #loadSync (node:internal/modules/esm/loader:796:49)\r\n' +
+    '    at ModuleLoader.load (node:internal/modules/esm/loader:762:26)\r\n' +
+    '    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:504:31)\r\n' +
+    '    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)\r\n' +
+    '    at afterResolve (node:internal/modules/esm/loader:603:52)\r\n' +
+    '    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:609:12)\r\n' +
+    '    at node:internal/modules/esm/loader:628:32 {\r\n' +
+    "  code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'\r\n" +
+    '}\r\n' +
+    '\r\n' +
+    'Node.js v24.15.0\r\n'
+  
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/nx21_port_isolation.test.mjs:103:87)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/nx21_port_isolation.test.mjs:95:5)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "NX21_PROBE: G3a: \nnode:internal/modules/esm/load:195\r\n    throw new ERR_UNSUPPORTED_ESM_URL_SCHEME(parsed, schemes);\r\n          ^\r\n\r\nError [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'c:'\r\n    at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)\r\n    at defaultLoadSync (node:internal/modules/esm/load:142:3)\r\n    at #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:12)\r\n    at #loadSync (node:internal/modules/esm/loader:796:49)\r\n    at ModuleLoader.load (node:internal/modules/esm/loader:762:26)\r\n    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:504:31)\r\n    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)\r\n    at afterResolve (node:internal/modules/esm/loader:603:52)\r\n    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:609:12)\r\n    at node:internal/modules/esm/loader:628:32 {\r\n  code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'\r\n}\r\n\r\nNode.js v24.15.0\r\n",
+    expected: /NX21_REGISTRY_OFF/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests\v2\nx21_port_isolation.test.mjs:95:13
+✖ registry-flag-defeated / G3c (512.7461ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /NX21_REGISTRY_OFF/. Input:
+  
+  'NX21_PROBE: G3c: \n' +
+    'node:internal/modules/esm/load:195\r\n' +
+    '    throw new ERR_UNSUPPORTED_ESM_URL_SCHEME(parsed, schemes);\r\n' +
+    '          ^\r\n' +
+    '\r\n' +
+    "Error [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'c:'\r\n" +
+    '    at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)\r\n' +
+    '    at defaultLoadSync (node:internal/modules/esm/load:142:3)\r\n' +
+    '    at #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:12)\r\n' +
+    '    at #loadSync (node:internal/modules/esm/loader:796:49)\r\n' +
+    '    at ModuleLoader.load (node:internal/modules/esm/loader:762:26)\r\n' +
+    '    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:504:31)\r\n' +
+    '    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)\r\n' +
+    '    at afterResolve (node:internal/modules/esm/loader:603:52)\r\n' +
+    '    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:609:12)\r\n' +
+    '    at node:internal/modules/esm/loader:628:32 {\r\n' +
+    "  code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'\r\n" +
+    '}\r\n' +
+    '\r\n' +
+    'Node.js v24.15.0\r\n'
+  
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/nx21_port_isolation.test.mjs:103:87)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/nx21_port_isolation.test.mjs:95:5)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "NX21_PROBE: G3c: \nnode:internal/modules/esm/load:195\r\n    throw new ERR_UNSUPPORTED_ESM_URL_SCHEME(parsed, schemes);\r\n          ^\r\n\r\nError [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'c:'\r\n    at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)\r\n    at defaultLoadSync (node:internal/modules/esm/load:142:3)\r\n    at #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:12)\r\n    at #loadSync (node:internal/modules/esm/loader:796:49)\r\n    at ModuleLoader.load (node:internal/modules/esm/loader:762:26)\r\n    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:504:31)\r\n    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)\r\n    at afterResolve (node:internal/modules/esm/loader:603:52)\r\n    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:609:12)\r\n    at node:internal/modules/esm/loader:628:32 {\r\n  code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'\r\n}\r\n\r\nNode.js v24.15.0\r\n",
+    expected: /NX21_REGISTRY_OFF/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests\v2\nx21_port_isolation.test.mjs:95:13
+✖ eager-registration / G3a (1905.2722ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /NX21_EAGER_IMPORT:[\s\S]*registration.registerPhoneApp[\s\S]*js\/jobs4\/port\/props.js/. Input:
+  
+  'NX21_PROBE: G3a: \n' +
+    'node:internal/modules/esm/load:195\r\n' +
+    '    throw new ERR_UNSUPPORTED_ESM_URL_SCHEME(parsed, schemes);\r\n' +
+    '          ^\r\n' +
+    '\r\n' +
+    "Error [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'c:'\r\n" +
+    '    at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)\r\n' +
+    '    at defaultLoadSync (node:internal/modules/esm/load:142:3)\r\n' +
+    '    at #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:12)\r\n' +
+    '    at #loadSync (node:internal/modules/esm/loader:796:49)\r\n' +
+    '    at ModuleLoader.load (node:internal/modules/esm/loader:762:26)\r\n' +
+    '    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:504:31)\r\n' +
+    '    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)\r\n' +
+    '    at afterResolve (node:internal/modules/esm/loader:603:52)\r\n' +
+    '    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:609:12)\r\n' +
+    '    at node:internal/modules/esm/loader:628:32 {\r\n' +
+    "  code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'\r\n" +
+    '}\r\n' +
+    '\r\n' +
+    'Node.js v24.15.0\r\n'
+  
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/nx21_port_isolation.test.mjs:103:87)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/nx21_port_isolation.test.mjs:95:5)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "NX21_PROBE: G3a: \nnode:internal/modules/esm/load:195\r\n    throw new ERR_UNSUPPORTED_ESM_URL_SCHEME(parsed, schemes);\r\n          ^\r\n\r\nError [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'c:'\r\n    at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)\r\n    at defaultLoadSync (node:internal/modules/esm/load:142:3)\r\n    at #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:12)\r\n    at #loadSync (node:internal/modules/esm/loader:796:49)\r\n    at ModuleLoader.load (node:internal/modules/esm/loader:762:26)\r\n    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:504:31)\r\n    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)\r\n    at afterResolve (node:internal/modules/esm/loader:603:52)\r\n    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:609:12)\r\n    at node:internal/modules/esm/loader:628:32 {\r\n  code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'\r\n}\r\n\r\nNode.js v24.15.0\r\n",
+    expected: /NX21_EAGER_IMPORT:[\s\S]*registration.registerPhoneApp[\s\S]*js\/jobs4\/port\/props.js/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests\v2\nx21_port_isolation.test.mjs:95:13
+✖ eager-registration / G3c (514.3788ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /NX21_EAGER_IMPORT:[\s\S]*registration.registerPhoneApp[\s\S]*js\/jobs4\/port\/props.js/. Input:
+  
+  'NX21_PROBE: G3c: \n' +
+    'node:internal/modules/esm/load:195\r\n' +
+    '    throw new ERR_UNSUPPORTED_ESM_URL_SCHEME(parsed, schemes);\r\n' +
+    '          ^\r\n' +
+    '\r\n' +
+    "Error [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'c:'\r\n" +
+    '    at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)\r\n' +
+    '    at defaultLoadSync (node:internal/modules/esm/load:142:3)\r\n' +
+    '    at #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:12)\r\n' +
+    '    at #loadSync (node:internal/modules/esm/loader:796:49)\r\n' +
+    '    at ModuleLoader.load (node:internal/modules/esm/loader:762:26)\r\n' +
+    '    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:504:31)\r\n' +
+    '    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)\r\n' +
+    '    at afterResolve (node:internal/modules/esm/loader:603:52)\r\n' +
+    '    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:609:12)\r\n' +
+    '    at node:internal/modules/esm/loader:628:32 {\r\n' +
+    "  code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'\r\n" +
+    '}\r\n' +
+    '\r\n' +
+    'Node.js v24.15.0\r\n'
+  
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/nx21_port_isolation.test.mjs:103:87)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/nx21_port_isolation.test.mjs:95:5)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "NX21_PROBE: G3c: \nnode:internal/modules/esm/load:195\r\n    throw new ERR_UNSUPPORTED_ESM_URL_SCHEME(parsed, schemes);\r\n          ^\r\n\r\nError [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'c:'\r\n    at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)\r\n    at defaultLoadSync (node:internal/modules/esm/load:142:3)\r\n    at #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:12)\r\n    at #loadSync (node:internal/modules/esm/loader:796:49)\r\n    at ModuleLoader.load (node:internal/modules/esm/loader:762:26)\r\n    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:504:31)\r\n    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)\r\n    at afterResolve (node:internal/modules/esm/loader:603:52)\r\n    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:609:12)\r\n    at node:internal/modules/esm/loader:628:32 {\r\n  code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'\r\n}\r\n\r\nNode.js v24.15.0\r\n",
+    expected: /NX21_EAGER_IMPORT:[\s\S]*registration.registerPhoneApp[\s\S]*js\/jobs4\/port\/props.js/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests\v2\nx21_port_isolation.test.mjs:95:13
+✖ eager-mount / G3a (496.3573ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /NX21_EAGER_IMPORT:[\s\S]*DOM.create/. Input:
+  
+  'NX21_PROBE: G3a: \n' +
+    'node:internal/modules/esm/load:195\r\n' +
+    '    throw new ERR_UNSUPPORTED_ESM_URL_SCHEME(parsed, schemes);\r\n' +
+    '          ^\r\n' +
+    '\r\n' +
+    "Error [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'c:'\r\n" +
+    '    at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)\r\n' +
+    '    at defaultLoadSync (node:internal/modules/esm/load:142:3)\r\n' +
+    '    at #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:12)\r\n' +
+    '    at #loadSync (node:internal/modules/esm/loader:796:49)\r\n' +
+    '    at ModuleLoader.load (node:internal/modules/esm/loader:762:26)\r\n' +
+    '    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:504:31)\r\n' +
+    '    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)\r\n' +
+    '    at afterResolve (node:internal/modules/esm/loader:603:52)\r\n' +
+    '    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:609:12)\r\n' +
+    '    at node:internal/modules/esm/loader:628:32 {\r\n' +
+    "  code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'\r\n" +
+    '}\r\n' +
+    '\r\n' +
+    'Node.js v24.15.0\r\n'
+  
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/nx21_port_isolation.test.mjs:103:87)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/nx21_port_isolation.test.mjs:95:5)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "NX21_PROBE: G3a: \nnode:internal/modules/esm/load:195\r\n    throw new ERR_UNSUPPORTED_ESM_URL_SCHEME(parsed, schemes);\r\n          ^\r\n\r\nError [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'c:'\r\n    at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)\r\n    at defaultLoadSync (node:internal/modules/esm/load:142:3)\r\n    at #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:12)\r\n    at #loadSync (node:internal/modules/esm/loader:796:49)\r\n    at ModuleLoader.load (node:internal/modules/esm/loader:762:26)\r\n    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:504:31)\r\n    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)\r\n    at afterResolve (node:internal/modules/esm/loader:603:52)\r\n    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:609:12)\r\n    at node:internal/modules/esm/loader:628:32 {\r\n  code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'\r\n}\r\n\r\nNode.js v24.15.0\r\n",
+    expected: /NX21_EAGER_IMPORT:[\s\S]*DOM.create/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests\v2\nx21_port_isolation.test.mjs:95:13
+✖ eager-mount / G3c (487.5668ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /NX21_EAGER_IMPORT:[\s\S]*DOM.create/. Input:
+  
+  'NX21_PROBE: G3c: \n' +
+    'node:internal/modules/esm/load:195\r\n' +
+    '    throw new ERR_UNSUPPORTED_ESM_URL_SCHEME(parsed, schemes);\r\n' +
+    '          ^\r\n' +
+    '\r\n' +
+    "Error [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'c:'\r\n" +
+    '    at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)\r\n' +
+    '    at defaultLoadSync (node:internal/modules/esm/load:142:3)\r\n' +
+    '    at #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:12)\r\n' +
+    '    at #loadSync (node:internal/modules/esm/loader:796:49)\r\n' +
+    '    at ModuleLoader.load (node:internal/modules/esm/loader:762:26)\r\n' +
+    '    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:504:31)\r\n' +
+    '    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)\r\n' +
+    '    at afterResolve (node:internal/modules/esm/loader:603:52)\r\n' +
+    '    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:609:12)\r\n' +
+    '    at node:internal/modules/esm/loader:628:32 {\r\n' +
+    "  code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'\r\n" +
+    '}\r\n' +
+    '\r\n' +
+    'Node.js v24.15.0\r\n'
+  
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/nx21_port_isolation.test.mjs:103:87)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/nx21_port_isolation.test.mjs:95:5)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "NX21_PROBE: G3c: \nnode:internal/modules/esm/load:195\r\n    throw new ERR_UNSUPPORTED_ESM_URL_SCHEME(parsed, schemes);\r\n          ^\r\n\r\nError [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'c:'\r\n    at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)\r\n    at defaultLoadSync (node:internal/modules/esm/load:142:3)\r\n    at #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:12)\r\n    at #loadSync (node:internal/modules/esm/loader:796:49)\r\n    at ModuleLoader.load (node:internal/modules/esm/loader:762:26)\r\n    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:504:31)\r\n    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)\r\n    at afterResolve (node:internal/modules/esm/loader:603:52)\r\n    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:609:12)\r\n    at node:internal/modules/esm/loader:628:32 {\r\n  code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'\r\n}\r\n\r\nNode.js v24.15.0\r\n",
+    expected: /NX21_EAGER_IMPORT:[\s\S]*DOM.create/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests\v2\nx21_port_isolation.test.mjs:95:13
+✖ frame-slot / G3a (492.4614ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /NX21_FRAME_SLOTS:[\s\S]*missing stage/. Input:
+  
+  'NX21_PROBE: G3a: \n' +
+    'node:internal/modules/esm/load:195\r\n' +
+    '    throw new ERR_UNSUPPORTED_ESM_URL_SCHEME(parsed, schemes);\r\n' +
+    '          ^\r\n' +
+    '\r\n' +
+    "Error [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'c:'\r\n" +
+    '    at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)\r\n' +
+    '    at defaultLoadSync (node:internal/modules/esm/load:142:3)\r\n' +
+    '    at #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:12)\r\n' +
+    '    at #loadSync (node:internal/modules/esm/loader:796:49)\r\n' +
+    '    at ModuleLoader.load (node:internal/modules/esm/loader:762:26)\r\n' +
+    '    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:504:31)\r\n' +
+    '    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)\r\n' +
+    '    at afterResolve (node:internal/modules/esm/loader:603:52)\r\n' +
+    '    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:609:12)\r\n' +
+    '    at node:internal/modules/esm/loader:628:32 {\r\n' +
+    "  code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'\r\n" +
+    '}\r\n' +
+    '\r\n' +
+    'Node.js v24.15.0\r\n'
+  
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/nx21_port_isolation.test.mjs:103:87)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/nx21_port_isolation.test.mjs:95:5)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "NX21_PROBE: G3a: \nnode:internal/modules/esm/load:195\r\n    throw new ERR_UNSUPPORTED_ESM_URL_SCHEME(parsed, schemes);\r\n          ^\r\n\r\nError [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'c:'\r\n    at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)\r\n    at defaultLoadSync (node:internal/modules/esm/load:142:3)\r\n    at #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:12)\r\n    at #loadSync (node:internal/modules/esm/loader:796:49)\r\n    at ModuleLoader.load (node:internal/modules/esm/loader:762:26)\r\n    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:504:31)\r\n    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)\r\n    at afterResolve (node:internal/modules/esm/loader:603:52)\r\n    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:609:12)\r\n    at node:internal/modules/esm/loader:628:32 {\r\n  code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'\r\n}\r\n\r\nNode.js v24.15.0\r\n",
+    expected: /NX21_FRAME_SLOTS:[\s\S]*missing stage/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests\v2\nx21_port_isolation.test.mjs:95:13
+✖ frame-slot / G3c (498.8676ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /NX21_FRAME_SLOTS:[\s\S]*missing stage/. Input:
+  
+  'NX21_PROBE: G3c: \n' +
+    'node:internal/modules/esm/load:195\r\n' +
+    '    throw new ERR_UNSUPPORTED_ESM_URL_SCHEME(parsed, schemes);\r\n' +
+    '          ^\r\n' +
+    '\r\n' +
+    "Error [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'c:'\r\n" +
+    '    at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)\r\n' +
+    '    at defaultLoadSync (node:internal/modules/esm/load:142:3)\r\n' +
+    '    at #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:12)\r\n' +
+    '    at #loadSync (node:internal/modules/esm/loader:796:49)\r\n' +
+    '    at ModuleLoader.load (node:internal/modules/esm/loader:762:26)\r\n' +
+    '    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:504:31)\r\n' +
+    '    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)\r\n' +
+    '    at afterResolve (node:internal/modules/esm/loader:603:52)\r\n' +
+    '    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:609:12)\r\n' +
+    '    at node:internal/modules/esm/loader:628:32 {\r\n' +
+    "  code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'\r\n" +
+    '}\r\n' +
+    '\r\n' +
+    'Node.js v24.15.0\r\n'
+  
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/nx21_port_isolation.test.mjs:103:87)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/nx21_port_isolation.test.mjs:95:5)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "NX21_PROBE: G3c: \nnode:internal/modules/esm/load:195\r\n    throw new ERR_UNSUPPORTED_ESM_URL_SCHEME(parsed, schemes);\r\n          ^\r\n\r\nError [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'c:'\r\n    at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)\r\n    at defaultLoadSync (node:internal/modules/esm/load:142:3)\r\n    at #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:12)\r\n    at #loadSync (node:internal/modules/esm/loader:796:49)\r\n    at ModuleLoader.load (node:internal/modules/esm/loader:762:26)\r\n    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:504:31)\r\n    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)\r\n    at afterResolve (node:internal/modules/esm/loader:603:52)\r\n    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:609:12)\r\n    at node:internal/modules/esm/loader:628:32 {\r\n  code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'\r\n}\r\n\r\nNode.js v24.15.0\r\n",
+    expected: /NX21_FRAME_SLOTS:[\s\S]*missing stage/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests\v2\nx21_port_isolation.test.mjs:95:13
+✖ frame-api-removal / G3a (537.8337ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /NX21_PRODUCER_IMPORT:[\s\S]*createPortFrame/. Input:
+  
+  'NX21_PROBE: G3a: \n' +
+    'node:internal/modules/esm/load:195\r\n' +
+    '    throw new ERR_UNSUPPORTED_ESM_URL_SCHEME(parsed, schemes);\r\n' +
+    '          ^\r\n' +
+    '\r\n' +
+    "Error [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'c:'\r\n" +
+    '    at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)\r\n' +
+    '    at defaultLoadSync (node:internal/modules/esm/load:142:3)\r\n' +
+    '    at #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:12)\r\n' +
+    '    at #loadSync (node:internal/modules/esm/loader:796:49)\r\n' +
+    '    at ModuleLoader.load (node:internal/modules/esm/loader:762:26)\r\n' +
+    '    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:504:31)\r\n' +
+    '    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)\r\n' +
+    '    at afterResolve (node:internal/modules/esm/loader:603:52)\r\n' +
+    '    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:609:12)\r\n' +
+    '    at node:internal/modules/esm/loader:628:32 {\r\n' +
+    "  code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'\r\n" +
+    '}\r\n' +
+    '\r\n' +
+    'Node.js v24.15.0\r\n'
+  
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/nx21_port_isolation.test.mjs:103:87)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/nx21_port_isolation.test.mjs:95:5)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "NX21_PROBE: G3a: \nnode:internal/modules/esm/load:195\r\n    throw new ERR_UNSUPPORTED_ESM_URL_SCHEME(parsed, schemes);\r\n          ^\r\n\r\nError [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'c:'\r\n    at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)\r\n    at defaultLoadSync (node:internal/modules/esm/load:142:3)\r\n    at #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:12)\r\n    at #loadSync (node:internal/modules/esm/loader:796:49)\r\n    at ModuleLoader.load (node:internal/modules/esm/loader:762:26)\r\n    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:504:31)\r\n    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)\r\n    at afterResolve (node:internal/modules/esm/loader:603:52)\r\n    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:609:12)\r\n    at node:internal/modules/esm/loader:628:32 {\r\n  code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'\r\n}\r\n\r\nNode.js v24.15.0\r\n",
+    expected: /NX21_PRODUCER_IMPORT:[\s\S]*createPortFrame/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests\v2\nx21_port_isolation.test.mjs:95:13
+✖ frame-api-removal / G3c (758.4315ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /NX21_PRODUCER_IMPORT:[\s\S]*createPortFrame/. Input:
+  
+  'NX21_PROBE: G3c: \n' +
+    'node:internal/modules/esm/load:195\r\n' +
+    '    throw new ERR_UNSUPPORTED_ESM_URL_SCHEME(parsed, schemes);\r\n' +
+    '          ^\r\n' +
+    '\r\n' +
+    "Error [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'c:'\r\n" +
+    '    at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)\r\n' +
+    '    at defaultLoadSync (node:internal/modules/esm/load:142:3)\r\n' +
+    '    at #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:12)\r\n' +
+    '    at #loadSync (node:internal/modules/esm/loader:796:49)\r\n' +
+    '    at ModuleLoader.load (node:internal/modules/esm/loader:762:26)\r\n' +
+    '    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:504:31)\r\n' +
+    '    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)\r\n' +
+    '    at afterResolve (node:internal/modules/esm/loader:603:52)\r\n' +
+    '    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:609:12)\r\n' +
+    '    at node:internal/modules/esm/loader:628:32 {\r\n' +
+    "  code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'\r\n" +
+    '}\r\n' +
+    '\r\n' +
+    'Node.js v24.15.0\r\n'
+  
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/nx21_port_isolation.test.mjs:103:87)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/nx21_port_isolation.test.mjs:95:5)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "NX21_PROBE: G3c: \nnode:internal/modules/esm/load:195\r\n    throw new ERR_UNSUPPORTED_ESM_URL_SCHEME(parsed, schemes);\r\n          ^\r\n\r\nError [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'c:'\r\n    at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)\r\n    at defaultLoadSync (node:internal/modules/esm/load:142:3)\r\n    at #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:12)\r\n    at #loadSync (node:internal/modules/esm/loader:796:49)\r\n    at ModuleLoader.load (node:internal/modules/esm/loader:762:26)\r\n    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:504:31)\r\n    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)\r\n    at afterResolve (node:internal/modules/esm/loader:603:52)\r\n    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:609:12)\r\n    at node:internal/modules/esm/loader:628:32 {\r\n  code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'\r\n}\r\n\r\nNode.js v24.15.0\r\n",
+    expected: /NX21_PRODUCER_IMPORT:[\s\S]*createPortFrame/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests\v2\nx21_port_isolation.test.mjs:95:13
+✖ frame-layout / G3a (618.0107ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /NX21_FRAME_SLOTS:[\s\S]*frame layout/. Input:
+  
+  'NX21_PROBE: G3a: \n' +
+    'node:internal/modules/esm/load:195\r\n' +
+    '    throw new ERR_UNSUPPORTED_ESM_URL_SCHEME(parsed, schemes);\r\n' +
+    '          ^\r\n' +
+    '\r\n' +
+    "Error [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'c:'\r\n" +
+    '    at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)\r\n' +
+    '    at defaultLoadSync (node:internal/modules/esm/load:142:3)\r\n' +
+    '    at #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:12)\r\n' +
+    '    at #loadSync (node:internal/modules/esm/loader:796:49)\r\n' +
+    '    at ModuleLoader.load (node:internal/modules/esm/loader:762:26)\r\n' +
+    '    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:504:31)\r\n' +
+    '    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)\r\n' +
+    '    at afterResolve (node:internal/modules/esm/loader:603:52)\r\n' +
+    '    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:609:12)\r\n' +
+    '    at node:internal/modules/esm/loader:628:32 {\r\n' +
+    "  code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'\r\n" +
+    '}\r\n' +
+    '\r\n' +
+    'Node.js v24.15.0\r\n'
+  
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/nx21_port_isolation.test.mjs:103:87)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/nx21_port_isolation.test.mjs:95:5)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "NX21_PROBE: G3a: \nnode:internal/modules/esm/load:195\r\n    throw new ERR_UNSUPPORTED_ESM_URL_SCHEME(parsed, schemes);\r\n          ^\r\n\r\nError [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'c:'\r\n    at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)\r\n    at defaultLoadSync (node:internal/modules/esm/load:142:3)\r\n    at #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:12)\r\n    at #loadSync (node:internal/modules/esm/loader:796:49)\r\n    at ModuleLoader.load (node:internal/modules/esm/loader:762:26)\r\n    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:504:31)\r\n    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)\r\n    at afterResolve (node:internal/modules/esm/loader:603:52)\r\n    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:609:12)\r\n    at node:internal/modules/esm/loader:628:32 {\r\n  code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'\r\n}\r\n\r\nNode.js v24.15.0\r\n",
+    expected: /NX21_FRAME_SLOTS:[\s\S]*frame layout/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests\v2\nx21_port_isolation.test.mjs:95:13
+✖ frame-layout / G3c (618.5818ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /NX21_FRAME_SLOTS:[\s\S]*frame layout/. Input:
+  
+  'NX21_PROBE: G3c: \n' +
+    'node:internal/modules/esm/load:195\r\n' +
+    '    throw new ERR_UNSUPPORTED_ESM_URL_SCHEME(parsed, schemes);\r\n' +
+    '          ^\r\n' +
+    '\r\n' +
+    "Error [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'c:'\r\n" +
+    '    at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)\r\n' +
+    '    at defaultLoadSync (node:internal/modules/esm/load:142:3)\r\n' +
+    '    at #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:12)\r\n' +
+    '    at #loadSync (node:internal/modules/esm/loader:796:49)\r\n' +
+    '    at ModuleLoader.load (node:internal/modules/esm/loader:762:26)\r\n' +
+    '    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:504:31)\r\n' +
+    '    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)\r\n' +
+    '    at afterResolve (node:internal/modules/esm/loader:603:52)\r\n' +
+    '    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:609:12)\r\n' +
+    '    at node:internal/modules/esm/loader:628:32 {\r\n' +
+    "  code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'\r\n" +
+    '}\r\n' +
+    '\r\n' +
+    'Node.js v24.15.0\r\n'
+  
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/nx21_port_isolation.test.mjs:103:87)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/nx21_port_isolation.test.mjs:95:5)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "NX21_PROBE: G3c: \nnode:internal/modules/esm/load:195\r\n    throw new ERR_UNSUPPORTED_ESM_URL_SCHEME(parsed, schemes);\r\n          ^\r\n\r\nError [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'c:'\r\n    at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)\r\n    at defaultLoadSync (node:internal/modules/esm/load:142:3)\r\n    at #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:12)\r\n    at #loadSync (node:internal/modules/esm/loader:796:49)\r\n    at ModuleLoader.load (node:internal/modules/esm/loader:762:26)\r\n    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:504:31)\r\n    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)\r\n    at afterResolve (node:internal/modules/esm/loader:603:52)\r\n    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:609:12)\r\n    at node:internal/modules/esm/loader:628:32 {\r\n  code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'\r\n}\r\n\r\nNode.js v24.15.0\r\n",
+    expected: /NX21_FRAME_SLOTS:[\s\S]*frame layout/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests\v2\nx21_port_isolation.test.mjs:95:13
+✖ design-cap / G3a (538.3172ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /NX21_DESIGN_DATA:[\s\S]*caps\/layouts/. Input:
+  
+  'NX21_PROBE: G3a: \n' +
+    'node:internal/modules/esm/load:195\r\n' +
+    '    throw new ERR_UNSUPPORTED_ESM_URL_SCHEME(parsed, schemes);\r\n' +
+    '          ^\r\n' +
+    '\r\n' +
+    "Error [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'c:'\r\n" +
+    '    at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)\r\n' +
+    '    at defaultLoadSync (node:internal/modules/esm/load:142:3)\r\n' +
+    '    at #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:12)\r\n' +
+    '    at #loadSync (node:internal/modules/esm/loader:796:49)\r\n' +
+    '    at ModuleLoader.load (node:internal/modules/esm/loader:762:26)\r\n' +
+    '    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:504:31)\r\n' +
+    '    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)\r\n' +
+    '    at afterResolve (node:internal/modules/esm/loader:603:52)\r\n' +
+    '    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:609:12)\r\n' +
+    '    at node:internal/modules/esm/loader:628:32 {\r\n' +
+    "  code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'\r\n" +
+    '}\r\n' +
+    '\r\n' +
+    'Node.js v24.15.0\r\n'
+  
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/nx21_port_isolation.test.mjs:103:87)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/nx21_port_isolation.test.mjs:95:5)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "NX21_PROBE: G3a: \nnode:internal/modules/esm/load:195\r\n    throw new ERR_UNSUPPORTED_ESM_URL_SCHEME(parsed, schemes);\r\n          ^\r\n\r\nError [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'c:'\r\n    at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)\r\n    at defaultLoadSync (node:internal/modules/esm/load:142:3)\r\n    at #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:12)\r\n    at #loadSync (node:internal/modules/esm/loader:796:49)\r\n    at ModuleLoader.load (node:internal/modules/esm/loader:762:26)\r\n    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:504:31)\r\n    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)\r\n    at afterResolve (node:internal/modules/esm/loader:603:52)\r\n    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:609:12)\r\n    at node:internal/modules/esm/loader:628:32 {\r\n  code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'\r\n}\r\n\r\nNode.js v24.15.0\r\n",
+    expected: /NX21_DESIGN_DATA:[\s\S]*caps\/layouts/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests\v2\nx21_port_isolation.test.mjs:95:13
+✖ design-cap / G3c (567.8202ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /NX21_DESIGN_DATA:[\s\S]*caps\/layouts/. Input:
+  
+  'NX21_PROBE: G3c: \n' +
+    'node:internal/modules/esm/load:195\r\n' +
+    '    throw new ERR_UNSUPPORTED_ESM_URL_SCHEME(parsed, schemes);\r\n' +
+    '          ^\r\n' +
+    '\r\n' +
+    "Error [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'c:'\r\n" +
+    '    at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)\r\n' +
+    '    at defaultLoadSync (node:internal/modules/esm/load:142:3)\r\n' +
+    '    at #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:12)\r\n' +
+    '    at #loadSync (node:internal/modules/esm/loader:796:49)\r\n' +
+    '    at ModuleLoader.load (node:internal/modules/esm/loader:762:26)\r\n' +
+    '    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:504:31)\r\n' +
+    '    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)\r\n' +
+    '    at afterResolve (node:internal/modules/esm/loader:603:52)\r\n' +
+    '    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:609:12)\r\n' +
+    '    at node:internal/modules/esm/loader:628:32 {\r\n' +
+    "  code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'\r\n" +
+    '}\r\n' +
+    '\r\n' +
+    'Node.js v24.15.0\r\n'
+  
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/nx21_port_isolation.test.mjs:103:87)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/nx21_port_isolation.test.mjs:95:5)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "NX21_PROBE: G3c: \nnode:internal/modules/esm/load:195\r\n    throw new ERR_UNSUPPORTED_ESM_URL_SCHEME(parsed, schemes);\r\n          ^\r\n\r\nError [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'c:'\r\n    at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)\r\n    at defaultLoadSync (node:internal/modules/esm/load:142:3)\r\n    at #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:12)\r\n    at #loadSync (node:internal/modules/esm/loader:796:49)\r\n    at ModuleLoader.load (node:internal/modules/esm/loader:762:26)\r\n    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:504:31)\r\n    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)\r\n    at afterResolve (node:internal/modules/esm/loader:603:52)\r\n    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:609:12)\r\n    at node:internal/modules/esm/loader:628:32 {\r\n  code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'\r\n}\r\n\r\nNode.js v24.15.0\r\n",
+    expected: /NX21_DESIGN_DATA:[\s\S]*caps\/layouts/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests\v2\nx21_port_isolation.test.mjs:95:13
+✖ producer-cap-breach / G3a (496.3004ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /NX21_CAP_CENSUS/. Input:
+  
+  'NX21_PROBE: G3a: \n' +
+    'node:internal/modules/esm/load:195\r\n' +
+    '    throw new ERR_UNSUPPORTED_ESM_URL_SCHEME(parsed, schemes);\r\n' +
+    '          ^\r\n' +
+    '\r\n' +
+    "Error [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'c:'\r\n" +
+    '    at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)\r\n' +
+    '    at defaultLoadSync (node:internal/modules/esm/load:142:3)\r\n' +
+    '    at #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:12)\r\n' +
+    '    at #loadSync (node:internal/modules/esm/loader:796:49)\r\n' +
+    '    at ModuleLoader.load (node:internal/modules/esm/loader:762:26)\r\n' +
+    '    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:504:31)\r\n' +
+    '    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)\r\n' +
+    '    at afterResolve (node:internal/modules/esm/loader:603:52)\r\n' +
+    '    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:609:12)\r\n' +
+    '    at node:internal/modules/esm/loader:628:32 {\r\n' +
+    "  code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'\r\n" +
+    '}\r\n' +
+    '\r\n' +
+    'Node.js v24.15.0\r\n'
+  
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/nx21_port_isolation.test.mjs:103:87)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/nx21_port_isolation.test.mjs:95:5)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "NX21_PROBE: G3a: \nnode:internal/modules/esm/load:195\r\n    throw new ERR_UNSUPPORTED_ESM_URL_SCHEME(parsed, schemes);\r\n          ^\r\n\r\nError [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'c:'\r\n    at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)\r\n    at defaultLoadSync (node:internal/modules/esm/load:142:3)\r\n    at #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:12)\r\n    at #loadSync (node:internal/modules/esm/loader:796:49)\r\n    at ModuleLoader.load (node:internal/modules/esm/loader:762:26)\r\n    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:504:31)\r\n    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)\r\n    at afterResolve (node:internal/modules/esm/loader:603:52)\r\n    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:609:12)\r\n    at node:internal/modules/esm/loader:628:32 {\r\n  code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'\r\n}\r\n\r\nNode.js v24.15.0\r\n",
+    expected: /NX21_CAP_CENSUS/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests\v2\nx21_port_isolation.test.mjs:95:13
+✖ producer-cap-breach / G3c (563.211ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /NX21_CAP_CENSUS/. Input:
+  
+  'NX21_PROBE: G3c: \n' +
+    'node:internal/modules/esm/load:195\r\n' +
+    '    throw new ERR_UNSUPPORTED_ESM_URL_SCHEME(parsed, schemes);\r\n' +
+    '          ^\r\n' +
+    '\r\n' +
+    "Error [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'c:'\r\n" +
+    '    at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)\r\n' +
+    '    at defaultLoadSync (node:internal/modules/esm/load:142:3)\r\n' +
+    '    at #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:12)\r\n' +
+    '    at #loadSync (node:internal/modules/esm/loader:796:49)\r\n' +
+    '    at ModuleLoader.load (node:internal/modules/esm/loader:762:26)\r\n' +
+    '    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:504:31)\r\n' +
+    '    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)\r\n' +
+    '    at afterResolve (node:internal/modules/esm/loader:603:52)\r\n' +
+    '    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:609:12)\r\n' +
+    '    at node:internal/modules/esm/loader:628:32 {\r\n' +
+    "  code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'\r\n" +
+    '}\r\n' +
+    '\r\n' +
+    'Node.js v24.15.0\r\n'
+  
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/nx21_port_isolation.test.mjs:103:87)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/nx21_port_isolation.test.mjs:95:5)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "NX21_PROBE: G3c: \nnode:internal/modules/esm/load:195\r\n    throw new ERR_UNSUPPORTED_ESM_URL_SCHEME(parsed, schemes);\r\n          ^\r\n\r\nError [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'c:'\r\n    at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)\r\n    at defaultLoadSync (node:internal/modules/esm/load:142:3)\r\n    at #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:12)\r\n    at #loadSync (node:internal/modules/esm/loader:796:49)\r\n    at ModuleLoader.load (node:internal/modules/esm/loader:762:26)\r\n    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:504:31)\r\n    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)\r\n    at afterResolve (node:internal/modules/esm/loader:603:52)\r\n    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:609:12)\r\n    at node:internal/modules/esm/loader:628:32 {\r\n  code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'\r\n}\r\n\r\nNode.js v24.15.0\r\n",
+    expected: /NX21_CAP_CENSUS/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests\v2\nx21_port_isolation.test.mjs:95:13
+✖ guarded-enabled-only-import / G3a (552.7288ms)
+  AssertionError [ERR_ASSERTION]: ifError got unwanted exception: NX21_PROBE: G3a: 
+  node:internal/modules/esm/load:195
+      throw new ERR_UNSUPPORTED_ESM_URL_SCHEME(parsed, schemes);
+            ^
+  
+  Error [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'c:'
+      at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)
+      at defaultLoadSync (node:internal/modules/esm/load:142:3)
+      at #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:12)
+      at #loadSync (node:internal/modules/esm/loader:796:49)
+      at ModuleLoader.load (node:internal/modules/esm/loader:762:26)
+      at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:504:31)
+      at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)
+      at afterResolve (node:internal/modules/esm/loader:603:52)
+      at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:609:12)
+      at node:internal/modules/esm/loader:628:32 {
+    code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'
+  }
+  
+  Node.js v24.15.0
+  
+      at check (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/helpers/nx21_port_isolation.mjs:16:44)
+      at assertPortIsolation (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/helpers/nx21_port_isolation.mjs:126:11)
+      at assertG3aIsolation (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/g3a_isolation.test.mjs:6:10)
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/nx21_port_isolation.test.mjs:97:28)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.start (node:internal/test_runner/test:1096:17)
+      at TestContext.test (node:internal/test_runner/test:377:20)
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/nx21_port_isolation.test.mjs:95:13)
+      at async Test.run (node:internal/test_runner/test:1208:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: AssertionError [ERR_ASSERTION]: NX21_PROBE: G3a: 
+    node:internal/modules/esm/load:195
+        throw new ERR_UNSUPPORTED_ESM_URL_SCHEME(parsed, schemes);
+              ^
+    
+    Error [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'c:'
+        at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)
+        at defaultLoadSync (node:internal/modules/esm/load:142:3)
+        at #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:12)
+        at #loadSync (node:internal/modules/esm/loader:796:49)
+        at ModuleLoader.load (node:internal/modules/esm/loader:762:26)
+        at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:504:31)
+        at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)
+        at afterResolve (node:internal/modules/esm/loader:603:52)
+        at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:609:12)
+        at node:internal/modules/esm/loader:628:32 {
+      code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'
+    }
+    
+    Node.js v24.15.0
+    
+        at check (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/helpers/nx21_port_isolation.mjs:16:44)
+        at assertPortIsolation (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/helpers/nx21_port_isolation.mjs:126:11)
+        at assertG3aIsolation (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/g3a_isolation.test.mjs:6:10)
+        at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/nx21_port_isolation.test.mjs:97:28)
+        at Test.runInAsyncScope (node:async_hooks:227:14)
+        at Test.run (node:internal/test_runner/test:1201:25)
+        at Test.start (node:internal/test_runner/test:1096:17)
+        at TestContext.test (node:internal/test_runner/test:377:20)
+        at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/nx21_port_isolation.test.mjs:95:13)
+        at async Test.run (node:internal/test_runner/test:1208:7),
+    expected: null,
+    operator: 'ifError',
+    diff: 'simple'
+  }
+
+test at tests\v2\nx21_port_isolation.test.mjs:95:13
+✖ guarded-enabled-only-import / G3c (504.2093ms)
+  AssertionError [ERR_ASSERTION]: ifError got unwanted exception: NX21_PROBE: G3c: 
+  node:internal/modules/esm/load:195
+      throw new ERR_UNSUPPORTED_ESM_URL_SCHEME(parsed, schemes);
+            ^
+  
+  Error [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'c:'
+      at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)
+      at defaultLoadSync (node:internal/modules/esm/load:142:3)
+      at #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:12)
+      at #loadSync (node:internal/modules/esm/loader:796:49)
+      at ModuleLoader.load (node:internal/modules/esm/loader:762:26)
+      at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:504:31)
+      at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)
+      at afterResolve (node:internal/modules/esm/loader:603:52)
+      at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:609:12)
+      at node:internal/modules/esm/loader:628:32 {
+    code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'
+  }
+  
+  Node.js v24.15.0
+  
+      at check (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/helpers/nx21_port_isolation.mjs:16:44)
+      at assertPortIsolation (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/helpers/nx21_port_isolation.mjs:126:11)
+      at assertG3cIsolation (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/g3c_isolation.test.mjs:6:10)
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/nx21_port_isolation.test.mjs:97:28)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.start (node:internal/test_runner/test:1096:17)
+      at TestContext.test (node:internal/test_runner/test:377:20)
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/nx21_port_isolation.test.mjs:95:13)
+      at async Test.run (node:internal/test_runner/test:1208:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: AssertionError [ERR_ASSERTION]: NX21_PROBE: G3c: 
+    node:internal/modules/esm/load:195
+        throw new ERR_UNSUPPORTED_ESM_URL_SCHEME(parsed, schemes);
+              ^
+    
+    Error [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'c:'
+        at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)
+        at defaultLoadSync (node:internal/modules/esm/load:142:3)
+        at #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:12)
+        at #loadSync (node:internal/modules/esm/loader:796:49)
+        at ModuleLoader.load (node:internal/modules/esm/loader:762:26)
+        at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:504:31)
+        at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)
+        at afterResolve (node:internal/modules/esm/loader:603:52)
+        at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:609:12)
+        at node:internal/modules/esm/loader:628:32 {
+      code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'
+    }
+    
+    Node.js v24.15.0
+    
+        at check (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/helpers/nx21_port_isolation.mjs:16:44)
+        at assertPortIsolation (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/helpers/nx21_port_isolation.mjs:126:11)
+        at assertG3cIsolation (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/g3c_isolation.test.mjs:6:10)
+        at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/nx21_port_isolation.test.mjs:97:28)
+        at Test.runInAsyncScope (node:async_hooks:227:14)
+        at Test.run (node:internal/test_runner/test:1201:25)
+        at Test.start (node:internal/test_runner/test:1096:17)
+        at TestContext.test (node:internal/test_runner/test:377:20)
+        at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/nx21_port_isolation.test.mjs:95:13)
+        at async Test.run (node:internal/test_runner/test:1208:7),
+    expected: null,
+    operator: 'ifError',
+    diff: 'simple'
+  }
+
+test at tests\v2\nx21_port_isolation.test.mjs:95:13
+✖ innocuous-props-implementation / G3a (487.4106ms)
+  AssertionError [ERR_ASSERTION]: ifError got unwanted exception: NX21_PROBE: G3a: 
+  node:internal/modules/esm/load:195
+      throw new ERR_UNSUPPORTED_ESM_URL_SCHEME(parsed, schemes);
+            ^
+  
+  Error [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'c:'
+      at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)
+      at defaultLoadSync (node:internal/modules/esm/load:142:3)
+      at #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:12)
+      at #loadSync (node:internal/modules/esm/loader:796:49)
+      at ModuleLoader.load (node:internal/modules/esm/loader:762:26)
+      at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:504:31)
+      at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)
+      at afterResolve (node:internal/modules/esm/loader:603:52)
+      at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:609:12)
+      at node:internal/modules/esm/loader:628:32 {
+    code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'
+  }
+  
+  Node.js v24.15.0
+  
+      at check (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/helpers/nx21_port_isolation.mjs:16:44)
+      at assertPortIsolation (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/helpers/nx21_port_isolation.mjs:126:11)
+      at assertG3aIsolation (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/g3a_isolation.test.mjs:6:10)
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/nx21_port_isolation.test.mjs:97:28)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.start (node:internal/test_runner/test:1096:17)
+      at TestContext.test (node:internal/test_runner/test:377:20)
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/nx21_port_isolation.test.mjs:95:13)
+      at async Test.run (node:internal/test_runner/test:1208:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: AssertionError [ERR_ASSERTION]: NX21_PROBE: G3a: 
+    node:internal/modules/esm/load:195
+        throw new ERR_UNSUPPORTED_ESM_URL_SCHEME(parsed, schemes);
+              ^
+    
+    Error [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'c:'
+        at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)
+        at defaultLoadSync (node:internal/modules/esm/load:142:3)
+        at #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:12)
+        at #loadSync (node:internal/modules/esm/loader:796:49)
+        at ModuleLoader.load (node:internal/modules/esm/loader:762:26)
+        at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:504:31)
+        at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)
+        at afterResolve (node:internal/modules/esm/loader:603:52)
+        at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:609:12)
+        at node:internal/modules/esm/loader:628:32 {
+      code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'
+    }
+    
+    Node.js v24.15.0
+    
+        at check (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/helpers/nx21_port_isolation.mjs:16:44)
+        at assertPortIsolation (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/helpers/nx21_port_isolation.mjs:126:11)
+        at assertG3aIsolation (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/g3a_isolation.test.mjs:6:10)
+        at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/nx21_port_isolation.test.mjs:97:28)
+        at Test.runInAsyncScope (node:async_hooks:227:14)
+        at Test.run (node:internal/test_runner/test:1201:25)
+        at Test.start (node:internal/test_runner/test:1096:17)
+        at TestContext.test (node:internal/test_runner/test:377:20)
+        at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/nx21_port_isolation.test.mjs:95:13)
+        at async Test.run (node:internal/test_runner/test:1208:7),
+    expected: null,
+    operator: 'ifError',
+    diff: 'simple'
+  }
+
+test at tests\v2\nx21_port_isolation.test.mjs:95:13
+✖ innocuous-props-implementation / G3c (504.28ms)
+  AssertionError [ERR_ASSERTION]: ifError got unwanted exception: NX21_PROBE: G3c: 
+  node:internal/modules/esm/load:195
+      throw new ERR_UNSUPPORTED_ESM_URL_SCHEME(parsed, schemes);
+            ^
+  
+  Error [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'c:'
+      at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)
+      at defaultLoadSync (node:internal/modules/esm/load:142:3)
+      at #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:12)
+      at #loadSync (node:internal/modules/esm/loader:796:49)
+      at ModuleLoader.load (node:internal/modules/esm/loader:762:26)
+      at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:504:31)
+      at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)
+      at afterResolve (node:internal/modules/esm/loader:603:52)
+      at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:609:12)
+      at node:internal/modules/esm/loader:628:32 {
+    code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'
+  }
+  
+  Node.js v24.15.0
+  
+      at check (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/helpers/nx21_port_isolation.mjs:16:44)
+      at assertPortIsolation (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/helpers/nx21_port_isolation.mjs:126:11)
+      at assertG3cIsolation (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/g3c_isolation.test.mjs:6:10)
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/nx21_port_isolation.test.mjs:97:28)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.start (node:internal/test_runner/test:1096:17)
+      at TestContext.test (node:internal/test_runner/test:377:20)
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/nx21_port_isolation.test.mjs:95:13)
+      at async Test.run (node:internal/test_runner/test:1208:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: AssertionError [ERR_ASSERTION]: NX21_PROBE: G3c: 
+    node:internal/modules/esm/load:195
+        throw new ERR_UNSUPPORTED_ESM_URL_SCHEME(parsed, schemes);
+              ^
+    
+    Error [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'c:'
+        at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)
+        at defaultLoadSync (node:internal/modules/esm/load:142:3)
+        at #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:12)
+        at #loadSync (node:internal/modules/esm/loader:796:49)
+        at ModuleLoader.load (node:internal/modules/esm/loader:762:26)
+        at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:504:31)
+        at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)
+        at afterResolve (node:internal/modules/esm/loader:603:52)
+        at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:609:12)
+        at node:internal/modules/esm/loader:628:32 {
+      code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'
+    }
+    
+    Node.js v24.15.0
+    
+        at check (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/helpers/nx21_port_isolation.mjs:16:44)
+        at assertPortIsolation (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/helpers/nx21_port_isolation.mjs:126:11)
+        at assertG3cIsolation (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/g3c_isolation.test.mjs:6:10)
+        at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/nx21_port_isolation.test.mjs:97:28)
+        at Test.runInAsyncScope (node:async_hooks:227:14)
+        at Test.run (node:internal/test_runner/test:1201:25)
+        at Test.start (node:internal/test_runner/test:1096:17)
+        at TestContext.test (node:internal/test_runner/test:377:20)
+        at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/nx21_port_isolation.test.mjs:95:13)
+        at async Test.run (node:internal/test_runner/test:1208:7),
+    expected: null,
+    operator: 'ifError',
+    diff: 'simple'
+  }
+
+test at tests\v2\nx21_port_isolation.test.mjs:95:13
+✖ crane-layout-bounds / G3a (479.6608ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /NX21_CRANE_BOUNDS/. Input:
+  
+  'NX21_PROBE: G3a: \n' +
+    'node:internal/modules/esm/load:195\r\n' +
+    '    throw new ERR_UNSUPPORTED_ESM_URL_SCHEME(parsed, schemes);\r\n' +
+    '          ^\r\n' +
+    '\r\n' +
+    "Error [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'c:'\r\n" +
+    '    at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)\r\n' +
+    '    at defaultLoadSync (node:internal/modules/esm/load:142:3)\r\n' +
+    '    at #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:12)\r\n' +
+    '    at #loadSync (node:internal/modules/esm/loader:796:49)\r\n' +
+    '    at ModuleLoader.load (node:internal/modules/esm/loader:762:26)\r\n' +
+    '    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:504:31)\r\n' +
+    '    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)\r\n' +
+    '    at afterResolve (node:internal/modules/esm/loader:603:52)\r\n' +
+    '    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:609:12)\r\n' +
+    '    at node:internal/modules/esm/loader:628:32 {\r\n' +
+    "  code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'\r\n" +
+    '}\r\n' +
+    '\r\n' +
+    'Node.js v24.15.0\r\n'
+  
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/nx21_port_isolation.test.mjs:103:87)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/nx21_port_isolation.test.mjs:95:5)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "NX21_PROBE: G3a: \nnode:internal/modules/esm/load:195\r\n    throw new ERR_UNSUPPORTED_ESM_URL_SCHEME(parsed, schemes);\r\n          ^\r\n\r\nError [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'c:'\r\n    at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)\r\n    at defaultLoadSync (node:internal/modules/esm/load:142:3)\r\n    at #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:12)\r\n    at #loadSync (node:internal/modules/esm/loader:796:49)\r\n    at ModuleLoader.load (node:internal/modules/esm/loader:762:26)\r\n    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:504:31)\r\n    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)\r\n    at afterResolve (node:internal/modules/esm/loader:603:52)\r\n    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:609:12)\r\n    at node:internal/modules/esm/loader:628:32 {\r\n  code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'\r\n}\r\n\r\nNode.js v24.15.0\r\n",
+    expected: /NX21_CRANE_BOUNDS/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests\v2\nx21_port_isolation.test.mjs:95:13
+✖ crane-layout-bounds / G3c (579.004ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /NX21_CRANE_BOUNDS/. Input:
+  
+  'NX21_PROBE: G3c: \n' +
+    'node:internal/modules/esm/load:195\r\n' +
+    '    throw new ERR_UNSUPPORTED_ESM_URL_SCHEME(parsed, schemes);\r\n' +
+    '          ^\r\n' +
+    '\r\n' +
+    "Error [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'c:'\r\n" +
+    '    at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)\r\n' +
+    '    at defaultLoadSync (node:internal/modules/esm/load:142:3)\r\n' +
+    '    at #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:12)\r\n' +
+    '    at #loadSync (node:internal/modules/esm/loader:796:49)\r\n' +
+    '    at ModuleLoader.load (node:internal/modules/esm/loader:762:26)\r\n' +
+    '    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:504:31)\r\n' +
+    '    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)\r\n' +
+    '    at afterResolve (node:internal/modules/esm/loader:603:52)\r\n' +
+    '    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:609:12)\r\n' +
+    '    at node:internal/modules/esm/loader:628:32 {\r\n' +
+    "  code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'\r\n" +
+    '}\r\n' +
+    '\r\n' +
+    'Node.js v24.15.0\r\n'
+  
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/nx21_port_isolation.test.mjs:103:87)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/nx21_port_isolation.test.mjs:95:5)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "NX21_PROBE: G3c: \nnode:internal/modules/esm/load:195\r\n    throw new ERR_UNSUPPORTED_ESM_URL_SCHEME(parsed, schemes);\r\n          ^\r\n\r\nError [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'c:'\r\n    at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)\r\n    at defaultLoadSync (node:internal/modules/esm/load:142:3)\r\n    at #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:12)\r\n    at #loadSync (node:internal/modules/esm/loader:796:49)\r\n    at ModuleLoader.load (node:internal/modules/esm/loader:762:26)\r\n    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:504:31)\r\n    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)\r\n    at afterResolve (node:internal/modules/esm/loader:603:52)\r\n    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:609:12)\r\n    at node:internal/modules/esm/loader:628:32 {\r\n  code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'\r\n}\r\n\r\nNode.js v24.15.0\r\n",
+    expected: /NX21_CRANE_BOUNDS/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests\v2\nx21_port_isolation.test.mjs:95:13
+✖ CRLF-text / G3a (576.0323ms)
+  AssertionError [ERR_ASSERTION]: ifError got unwanted exception: NX21_PROBE: G3a: 
+  node:internal/modules/esm/load:195
+      throw new ERR_UNSUPPORTED_ESM_URL_SCHEME(parsed, schemes);
+            ^
+  
+  Error [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'c:'
+      at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)
+      at defaultLoadSync (node:internal/modules/esm/load:142:3)
+      at #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:12)
+      at #loadSync (node:internal/modules/esm/loader:796:49)
+      at ModuleLoader.load (node:internal/modules/esm/loader:762:26)
+      at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:504:31)
+      at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)
+      at afterResolve (node:internal/modules/esm/loader:603:52)
+      at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:609:12)
+      at node:internal/modules/esm/loader:628:32 {
+    code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'
+  }
+  
+  Node.js v24.15.0
+  
+      at check (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/helpers/nx21_port_isolation.mjs:16:44)
+      at assertPortIsolation (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/helpers/nx21_port_isolation.mjs:126:11)
+      at assertG3aIsolation (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/g3a_isolation.test.mjs:6:10)
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/nx21_port_isolation.test.mjs:97:28)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.start (node:internal/test_runner/test:1096:17)
+      at TestContext.test (node:internal/test_runner/test:377:20)
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/nx21_port_isolation.test.mjs:95:13)
+      at async Test.run (node:internal/test_runner/test:1208:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: AssertionError [ERR_ASSERTION]: NX21_PROBE: G3a: 
+    node:internal/modules/esm/load:195
+        throw new ERR_UNSUPPORTED_ESM_URL_SCHEME(parsed, schemes);
+              ^
+    
+    Error [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'c:'
+        at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)
+        at defaultLoadSync (node:internal/modules/esm/load:142:3)
+        at #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:12)
+        at #loadSync (node:internal/modules/esm/loader:796:49)
+        at ModuleLoader.load (node:internal/modules/esm/loader:762:26)
+        at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:504:31)
+        at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)
+        at afterResolve (node:internal/modules/esm/loader:603:52)
+        at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:609:12)
+        at node:internal/modules/esm/loader:628:32 {
+      code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'
+    }
+    
+    Node.js v24.15.0
+    
+        at check (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/helpers/nx21_port_isolation.mjs:16:44)
+        at assertPortIsolation (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/helpers/nx21_port_isolation.mjs:126:11)
+        at assertG3aIsolation (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/g3a_isolation.test.mjs:6:10)
+        at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/nx21_port_isolation.test.mjs:97:28)
+        at Test.runInAsyncScope (node:async_hooks:227:14)
+        at Test.run (node:internal/test_runner/test:1201:25)
+        at Test.start (node:internal/test_runner/test:1096:17)
+        at TestContext.test (node:internal/test_runner/test:377:20)
+        at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/nx21_port_isolation.test.mjs:95:13)
+        at async Test.run (node:internal/test_runner/test:1208:7),
+    expected: null,
+    operator: 'ifError',
+    diff: 'simple'
+  }
+
+test at tests\v2\nx21_port_isolation.test.mjs:95:13
+✖ CRLF-text / G3c (507.3918ms)
+  AssertionError [ERR_ASSERTION]: ifError got unwanted exception: NX21_PROBE: G3c: 
+  node:internal/modules/esm/load:195
+      throw new ERR_UNSUPPORTED_ESM_URL_SCHEME(parsed, schemes);
+            ^
+  
+  Error [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'c:'
+      at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)
+      at defaultLoadSync (node:internal/modules/esm/load:142:3)
+      at #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:12)
+      at #loadSync (node:internal/modules/esm/loader:796:49)
+      at ModuleLoader.load (node:internal/modules/esm/loader:762:26)
+      at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:504:31)
+      at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)
+      at afterResolve (node:internal/modules/esm/loader:603:52)
+      at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:609:12)
+      at node:internal/modules/esm/loader:628:32 {
+    code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'
+  }
+  
+  Node.js v24.15.0
+  
+      at check (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/helpers/nx21_port_isolation.mjs:16:44)
+      at assertPortIsolation (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/helpers/nx21_port_isolation.mjs:126:11)
+      at assertG3cIsolation (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/g3c_isolation.test.mjs:6:10)
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/nx21_port_isolation.test.mjs:97:28)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.start (node:internal/test_runner/test:1096:17)
+      at TestContext.test (node:internal/test_runner/test:377:20)
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/nx21_port_isolation.test.mjs:95:13)
+      at async Test.run (node:internal/test_runner/test:1208:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: AssertionError [ERR_ASSERTION]: NX21_PROBE: G3c: 
+    node:internal/modules/esm/load:195
+        throw new ERR_UNSUPPORTED_ESM_URL_SCHEME(parsed, schemes);
+              ^
+    
+    Error [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'c:'
+        at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)
+        at defaultLoadSync (node:internal/modules/esm/load:142:3)
+        at #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:12)
+        at #loadSync (node:internal/modules/esm/loader:796:49)
+        at ModuleLoader.load (node:internal/modules/esm/loader:762:26)
+        at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:504:31)
+        at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)
+        at afterResolve (node:internal/modules/esm/loader:603:52)
+        at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:609:12)
+        at node:internal/modules/esm/loader:628:32 {
+      code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'
+    }
+    
+    Node.js v24.15.0
+    
+        at check (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/helpers/nx21_port_isolation.mjs:16:44)
+        at assertPortIsolation (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/helpers/nx21_port_isolation.mjs:126:11)
+        at assertG3cIsolation (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/g3c_isolation.test.mjs:6:10)
+        at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/nx21_port_isolation.test.mjs:97:28)
+        at Test.runInAsyncScope (node:async_hooks:227:14)
+        at Test.run (node:internal/test_runner/test:1201:25)
+        at Test.start (node:internal/test_runner/test:1096:17)
+        at TestContext.test (node:internal/test_runner/test:377:20)
+        at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/nx21_port_isolation.test.mjs:95:13)
+        at async Test.run (node:internal/test_runner/test:1208:7),
+    expected: null,
+    operator: 'ifError',
+    diff: 'simple'
+  }
+
+test at tests\v2\nx21_port_isolation.test.mjs:109:1
+✖ NX21 source export has no Git, tags, ancestors or git executable (9442.2261ms)
+  AssertionError [ERR_ASSERTION]: TAP version 13
+  # Subtest: G3a current port integration boundary: default graph, flag, inert imports and contracts
+  not ok 1 - G3a current port integration boundary: default graph, flag, inert imports and contracts
+    ---
+    duration_ms: 2450.0596
+    type: 'test'
+    location: 'C:\\Users\\Admin\\AppData\\Local\\Temp\\nx21-source-nRZd2S\\tests\\v2\\g3a_isolation.test.mjs:13:1'
+    failureType: 'testCodeFailure'
+    error: |-
+      NX21_PROBE: G3a: 
+      node:internal/modules/esm/load:195
+          throw new ERR_UNSUPPORTED_ESM_URL_SCHEME(parsed, schemes);
+                ^
+      
+      Error [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'c:'
+          at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)
+          at defaultLoadSync (node:internal/modules/esm/load:142:3)
+          at #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:12)
+          at #loadSync (node:internal/modules/esm/loader:796:49)
+          at ModuleLoader.load (node:internal/modules/esm/loader:762:26)
+          at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:504:31)
+          at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)
+          at afterResolve (node:internal/modules/esm/loader:603:52)
+          at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:609:12)
+          at node:internal/modules/esm/loader:628:32 {
+        code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'
+      }
+      
+      Node.js v24.15.0
+      
+    code: 'ERR_ASSERTION'
+    name: 'AssertionError'
+    expected: true
+    actual: false
+    operator: '=='
+    stack: |-
+      throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)
+      defaultLoadSync (node:internal/modules/esm/load:142:3)
+      #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:12)
+      #loadSync (node:internal/modules/esm/loader:796:49)
+      ModuleLoader.load (node:internal/modules/esm/loader:762:26)
+      ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:504:31)
+      #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)
+      afterResolve (node:internal/modules/esm/loader:603:52)
+      ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:609:12)
+      node:internal/modules/esm/loader:628:32 {
+      check (file:///C:/Users/Admin/AppData/Local/Temp/nx21-source-nRZd2S/tests/helpers/nx21_port_isolation.mjs:16:44)
+      assertPortIsolation (file:///C:/Users/Admin/AppData/Local/Temp/nx21-source-nRZd2S/tests/helpers/nx21_port_isolation.mjs:126:11)
+      assertG3aIsolation (file:///C:/Users/Admin/AppData/Local/Temp/nx21-source-nRZd2S/tests/v2/g3a_isolation.test.mjs:6:10)
+      TestContext.<anonymous> (file:///C:/Users/Admin/AppData/Local/Temp/nx21-source-nRZd2S/tests/v2/g3a_isolation.test.mjs:14:9)
+      Test.runInAsyncScope (node:async_hooks:227:14)
+      Test.run (node:internal/test_runner/test:1201:25)
+      Test.start (node:internal/test_runner/test:1096:17)
+      startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+    ...
+  # Subtest: G3a historical executable equality audit is explicit opt-in
+  ok 2 - G3a historical executable equality audit is explicit opt-in
+    ---
+    duration_ms: 0.276
+    type: 'test'
+    ...
+  # NX21 history unrequested (strict=0): set HP_G3A_BASE or NX21_HISTORICAL_ROOT to audit the historical boundary; current invariants ran independently
+  # Subtest: G3c current port integration boundary: default graph, flag, inert imports and contracts
+  not ok 3 - G3c current port integration boundary: default graph, flag, inert imports and contracts
+    ---
+    duration_ms: 2414.6312
+    type: 'test'
+    location: 'C:\\Users\\Admin\\AppData\\Local\\Temp\\nx21-source-nRZd2S\\tests\\v2\\g3c_isolation.test.mjs:13:1'
+    failureType: 'testCodeFailure'
+    error: |-
+      NX21_PROBE: G3c: 
+      node:internal/modules/esm/load:195
+          throw new ERR_UNSUPPORTED_ESM_URL_SCHEME(parsed, schemes);
+                ^
+      
+      Error [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'c:'
+          at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)
+          at defaultLoadSync (node:internal/modules/esm/load:142:3)
+          at #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:12)
+          at #loadSync (node:internal/modules/esm/loader:796:49)
+          at ModuleLoader.load (node:internal/modules/esm/loader:762:26)
+          at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:504:31)
+          at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)
+          at afterResolve (node:internal/modules/esm/loader:603:52)
+          at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:609:12)
+          at node:internal/modules/esm/loader:628:32 {
+        code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'
+      }
+      
+      Node.js v24.15.0
+      
+    code: 'ERR_ASSERTION'
+    name: 'AssertionError'
+    expected: true
+    actual: false
+    operator: '=='
+    stack: |-
+      throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)
+      defaultLoadSync (node:internal/modules/esm/load:142:3)
+      #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:12)
+      #loadSync (node:internal/modules/esm/loader:796:49)
+      ModuleLoader.load (node:internal/modules/esm/loader:762:26)
+      ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:504:31)
+      #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:555:36)
+      afterResolve (node:internal/modules/esm/loader:603:52)
+      ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:609:12)
+      node:internal/modules/esm/loader:628:32 {
+      check (file:///C:/Users/Admin/AppData/Local/Temp/nx21-source-nRZd2S/tests/helpers/nx21_port_isolation.mjs:16:44)
+      assertPortIsolation (file:///C:/Users/Admin/AppData/Local/Temp/nx21-source-nRZd2S/tests/helpers/nx21_port_isolation.mjs:126:11)
+      assertG3cIsolation (file:///C:/Users/Admin/AppData/Local/Temp/nx21-source-nRZd2S/tests/v2/g3c_isolation.test.mjs:6:10)
+      TestContext.<anonymous> (file:///C:/Users/Admin/AppData/Local/Temp/nx21-source-nRZd2S/tests/v2/g3c_isolation.test.mjs:14:9)
+      Test.runInAsyncScope (node:async_hooks:227:14)
+      Test.run (node:internal/test_runner/test:1201:25)
+      Test.start (node:internal/test_runner/test:1096:17)
+      startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+    ...
+  # Subtest: G3c historical delivered G3a bytes audit is explicit opt-in
+  ok 4 - G3c historical delivered G3a bytes audit is explicit opt-in
+    ---
+    duration_ms: 0.2788
+    type: 'test'
+    ...
+  # NX21 history unrequested (strict=0): set HP_G3A_BASE or NX21_HISTORICAL_ROOT to audit the historical boundary; current invariants ran independently
+  1..4
+  # tests 4
+  # suites 0
+  # pass 2
+  # fail 2
+  # cancelled 0
+  # skipped 0
+  # todo 0
+  # duration_ms 5309.42
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/nx21_port_isolation.test.mjs:115:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\v2\nx21_port_isolation.test.mjs:164:1
+✖ NX21 writes its complete executable proof matrix (2.4287ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(matrix.some(row => row.case === 'no-git-source-export'))
+  
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/v2/nx21_port_isolation.test.mjs:165:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+TEST_SELECT_RUN [pages+wave7+mapdata] 2 tệp, concurrency=1
+✖ tests\pages\build_pages.test.mjs (319311.5145ms)
+✔ REL2 R1: facade provenance is owner-recorded and passes the shipped-content guard (5.9239ms)
+✖ REL2 R2: only exact non-sign literals in js/act3d/chess-set-data.js are allowed (1.4701ms)
+✖ REL2 R3: only exact non-sign literals in js/act3d/textures.js are allowed (0.7716ms)
+✖ REL2 R4: only exact non-sign literals in js/guide.js are allowed (0.8472ms)
+✖ REL2 OTHER ACT1F: only exact non-sign literals in js/act3d/chess-pieces.js are allowed (0.7556ms)
+✖ REL2 scoped sign exceptions never allow the same literal in another file (1.7655ms)
+✔ REL2 scoped sign entries reject missing fields, non-exact paths and shop-sign producers (1.5802ms)
+✔ REL2 preserves all 389 legacy global sign strings and their global semantics (5.8859ms)
+✔ REL2 R5: the float icon and all concatenated fishing icons ship (3.4217ms)
+✔ REL2 R6: the fishing icon and every fish ID used by the module have shipped artwork (5.0801ms)
+✖ REL2 fishing source has no missing module or static asset reference (0.4762ms)
+✔ REL2 kite runtime URLs all ship with exact PNG provenance and exact HUD icon includes (4.8939ms)
+✖ REL2 R7: the real planBuild text path strips fixture references from the release (91760.418ms)
+✔ REL2 R7 dev: the QA branch still resolves a fixture exporting createGame (4.5895ms)
+✔ REL2 R7: qaOnlyStrip requires exactly one original-source match and a quote-free replacement (15.7604ms)
+✖ REL2 R7 guard: all shipped references resolving into tests/ are refused, even unreferenced modules (1843.8927ms)
+✖ REL2 R7 guard: an exact include cannot ship a file under tests/ (1460.6743ms)
+✔ REL2: fishing map pins built by concatenation in js/life2.js are in the release plan (1.4817ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 9
+ℹ fail 10
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 414716.7728
+
+✖ failing tests:
+
+test at tests\pages\build_pages.test.mjs:1:1
+✖ tests\pages\build_pages.test.mjs (319311.5145ms)
+  'test failed'
+
+test at tests\pages\rel2_release_blockers.test.mjs:38:3
+✖ REL2 R2: only exact non-sign literals in js/act3d/chess-set-data.js are allowed (1.4701ms)
+  Error: js/act3d/chess-set-data.js: esbuild không đọc được (Thiếu esbuild (gỡ chú thích bản phát hành): cd tools/qa && npm ci) — không thể gỡ chú thích, không dựng
+      at tx (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tools/build_pages.mjs:388:11)
+      at releaseText (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tools/build_pages.mjs:424:17)
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/pages/rel2_release_blockers.test.mjs:39:42)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3)
+
+test at tests\pages\rel2_release_blockers.test.mjs:38:3
+✖ REL2 R3: only exact non-sign literals in js/act3d/textures.js are allowed (0.7716ms)
+  Error: js/act3d/textures.js: esbuild không đọc được (Thiếu esbuild (gỡ chú thích bản phát hành): cd tools/qa && npm ci) — không thể gỡ chú thích, không dựng
+      at tx (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tools/build_pages.mjs:388:11)
+      at releaseText (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tools/build_pages.mjs:424:17)
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/pages/rel2_release_blockers.test.mjs:39:42)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+
+test at tests\pages\rel2_release_blockers.test.mjs:38:3
+✖ REL2 R4: only exact non-sign literals in js/guide.js are allowed (0.8472ms)
+  Error: js/guide.js: esbuild không đọc được (Thiếu esbuild (gỡ chú thích bản phát hành): cd tools/qa && npm ci) — không thể gỡ chú thích, không dựng
+      at tx (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tools/build_pages.mjs:388:11)
+      at releaseText (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tools/build_pages.mjs:424:17)
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/pages/rel2_release_blockers.test.mjs:39:42)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+
+test at tests\pages\rel2_release_blockers.test.mjs:38:3
+✖ REL2 OTHER ACT1F: only exact non-sign literals in js/act3d/chess-pieces.js are allowed (0.7556ms)
+  Error: js/act3d/chess-pieces.js: esbuild không đọc được (Thiếu esbuild (gỡ chú thích bản phát hành): cd tools/qa && npm ci) — không thể gỡ chú thích, không dựng
+      at tx (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tools/build_pages.mjs:388:11)
+      at releaseText (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tools/build_pages.mjs:424:17)
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/pages/rel2_release_blockers.test.mjs:39:42)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+
+test at tests\pages\rel2_release_blockers.test.mjs:53:1
+✖ REL2 scoped sign exceptions never allow the same literal in another file (1.7655ms)
+  Error: js/x.js: esbuild không đọc được (Thiếu esbuild (gỡ chú thích bản phát hành): cd tools/qa && npm ci) — không thể gỡ chú thích, không dựng
+      at tx (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tools/build_pages.mjs:388:11)
+      at releaseText (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tools/build_pages.mjs:424:17)
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/pages/rel2_release_blockers.test.mjs:59:54)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+
+test at tests\pages\rel2_release_blockers.test.mjs:123:1
+✖ REL2 fishing source has no missing module or static asset reference (0.4762ms)
+  Error: js/hobby/fish_world.js: esbuild không đọc được (Thiếu esbuild (gỡ chú thích bản phát hành): cd tools/qa && npm ci) — không thể gỡ chú thích, không dựng
+      at tx (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tools/build_pages.mjs:388:11)
+      at releaseText (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tools/build_pages.mjs:424:17)
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/pages/rel2_release_blockers.test.mjs:124:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+
+test at tests\pages\rel2_release_blockers.test.mjs:156:1
+✖ REL2 R7: the real planBuild text path strips fixture references from the release (91760.418ms)
+  Error: Thiếu esbuild (gỡ chú thích bản phát hành): cd tools/qa && npm ci
+      at esbuild (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tools/build_pages.mjs:369:56)
+      at jsRefs (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tools/build_pages.mjs:439:16)
+      at htmlRefs (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tools/build_pages.mjs:452:30)
+      at checkRefs (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tools/build_pages.mjs:460:70)
+      at planBuild (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tools/build_pages.mjs:932:16)
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/pages/rel2_release_blockers.test.mjs:157:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+
+test at tests\pages\rel2_release_blockers.test.mjs:217:1
+✖ REL2 R7 guard: all shipped references resolving into tests/ are refused, even unreferenced modules (1843.8927ms)
+  Error: Thiếu esbuild (gỡ chú thích bản phát hành): cd tools/qa && npm ci
+      at esbuild (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tools/build_pages.mjs:369:56)
+      at jsRefs (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tools/build_pages.mjs:439:16)
+      at htmlRefs (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tools/build_pages.mjs:452:30)
+      at checkRefs (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tools/build_pages.mjs:460:70)
+      at planBuild (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tools/build_pages.mjs:932:16)
+      at Object.plan (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/pages/rel2_release_blockers.test.mjs:214:44)
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/pages/rel2_release_blockers.test.mjs:227:17)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+
+test at tests\pages\rel2_release_blockers.test.mjs:231:1
+✖ REL2 R7 guard: an exact include cannot ship a file under tests/ (1460.6743ms)
+  Error: Thiếu esbuild (gỡ chú thích bản phát hành): cd tools/qa && npm ci
+      at esbuild (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tools/build_pages.mjs:369:56)
+      at jsRefs (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tools/build_pages.mjs:439:16)
+      at htmlRefs (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tools/build_pages.mjs:452:30)
+      at checkRefs (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tools/build_pages.mjs:460:70)
+      at planBuild (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tools/build_pages.mjs:932:16)
+      at Object.plan (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/pages/rel2_release_blockers.test.mjs:214:44)
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/pages/rel2_release_blockers.test.mjs:233:15)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+TEST_SELECT_RUN [other] 7 tệp, concurrency=1
+✔ kiểm thử chấp nhận của Opus chọn đúng: c3 (đúng + gọn); c1 sai bị loại; tệp chấp nhận bị gỡ; patch ghi ra (3341.7228ms)
+✔ KHÔNG có kiểm thử chấp nhận: chỉ dựa test tự viết + diff nhỏ → chọn nhầm c1 (bài học: phải có test độc lập) (3072.8744ms)
+✔ suite: lệnh suite hỏng → ứng viên tụt hạng; không ai đạt chấp nhận → selected null, bestEffort có (5904.1187ms)
+✔ đa dạng bằng ĐỀ: tasks (mỗi ứng viên một đề) và diverse (lẻ không spec, chẵn có spec) (2362.3362ms)
+✔ rankCandidates: không đổi gì xếp cuối; chấp nhận false sau; own+suite > suite > own > không; rồi ít dòng; rồi thứ tự (0.3835ms)
+✔ fixTask: chứa nguyên văn finding, spec (nếu có), yêu cầu test hồi quy và JSON cuối (0.2159ms)
+✔ CLI: --finding + --accept + --accept-file src=dest (lặp được) → MỘT dòng JSON; mã 0 khi có ứng viên được chọn (3641.7805ms)
+✔ song song có trần: 4 việc read, concurrency 2 → tối đa 2 chạy cùng lúc, kết quả đúng thứ tự (1454.0568ms)
+✔ edit: mỗi việc một bản sao riêng từ src; bản gốc không đổi; có diff, lessons (1216.4374ms)
+✔ edit không có src (và không dedicated) → lỗi riêng việc đó, việc khác vẫn chạy (1241.4799ms)
+✔ hai việc edit dùng chung một cwd → từ chối trước khi chạy (295.5815ms)
+✔ kiểm tra đầu vào: id trùng, profile lạ, thiếu task, model khác flash (6.95ms)
+✔ truyền đúng cho ds_cc: --model flash, --no-lessons mặc định, deny chung + riêng, max-turns; usage/usd cộng dồn (431.4182ms)
+✔ CLI: --jobs tệp JSON (taskFile tương đối), in MỘT dòng JSON, mã thoát 1 khi có việc hỏng (318.7282ms)
+✔ LENSES có 3 lăng kính mặc định (0.9297ms)
+✔ reviewTask: tiêu đề, tệp diff, lăng kính, phạm vi, schema; brief là danh sách soi THÊM, chèn nguyên văn (0.279ms)
+✔ mergeFindings: gộp KHÁC lăng kính khi cùng tệp ±12 dòng hoặc lời gần giống; giữ mức nặng nhất; D1.. theo mức (1.622ms)
+✔ mergeFindings: CÙNG lăng kính thì không gộp (0.673ms)
+✔ panel: 3 lăng kính song song, 1 người không ra JSON → cứu bằng salvageFn; gộp + tổng chi phí + panel.json (1831.6259ms)
+✔ panel: salvage:false → không cứu; lenses tuỳ chọn (tên hoặc {name, lens}) (724.4616ms)
+✔ CLI: in MỘT dòng JSON; --lens-file; mã thoát 0 khi mọi người phản biện ra JSON (250.4149ms)
+✔ pano_ab_prompt: v3-ab, định nghĩa v3 nguyên văn, không có from mồi thứ tự (2.6001ms)
+✔ normalizeAb: bare string, alias same, kẹp strength, thiếu thành phần → lỗi (0.9753ms)
+✔ decodeCall + combineView: đổi X/Y thành after/before, điểm, verdict, consistent, regression (0.3635ms)
+✔ signTestP + wilson: đúng số tham chiếu SPEC (0.7198ms)
+✔ orderBias: đếm X/Y/same, pX, cờ lệch thứ tự (0.3141ms)
+✔ aggregate: improved/inconclusive/regressed, biên minWin, controls CI, strataFails (1.7556ms)
+✔ make_triptych: order rule, khoá, manifest, hình học khung, resume, samples, seed, force (3057.4457ms)
+✔ splitTriptych: 3 khung, sai cỡ → lỗi "triptych size" (1487.4986ms)
+✔ runAb: call file theo vị trí, cfg/cache, --limit, --force, summary tự chạy (2093.8755ms)
+✔ runAb: --limit cắt sau cache; thiếu tham số → reject; seed mismatch → reject chữ seed (1558.5723ms)
+✔ runAb: thử lại tối đa 3 request, cộng usd cả lần hỏng; unit hỏng → _failed.json (1124.6724ms)
+✔ runAb: HPW_AB_CHAT_STUB → stub true, cfg có |stub (765.1816ms)
+✔ ab_select selectViews: affected/control, cờ strata chỉ khi có, phân tầng + cap + seed tất định (1.0097ms)
+✔ ab_select CLI: mask xám, heuristic trừ trời, missing; in JSON cuối (2075.8605ms)
+✔ fb_probe: dải mặt tiền, medianS/V, chromaShare, speckle, hueBins, ratio; cỡ sai → skipped (1562.8576ms)
+✔ vegetation tuỳ chọn: normalize/decode/combine/aggregate + primary (2.1437ms)
+✔ secretPath: .env*, server/data, khoá → chặn; mẫu, danh sách lọc, node_modules → cho (1.018ms)
+✔ prepWorkdir mặc định (worktree) và copy: KHÔNG chép .env / server/data thật / *.pem bị gitignore (724.2575ms)
+✔ prepWorkdir TỪ CHỐI khi bản sao sẽ chứa bí mật (không tạo dest); exclude gỡ được; copy từ worktree bị từ chối (1123.3679ms)
+✔ runDsCc: đề chứa bí mật → ném lỗi lá chắn, KHÔNG chạy ds_cc; IP nội bộ được che (107.6801ms)
+✔ fanout: một việc có bí mật trong đề → chỉ việc đó hỏng, việc khác vẫn chạy (169.3434ms)
+✔ bestOf: tự cấm Read tệp chấp nhận + thư mục của nó ở mọi ứng viên; mặc định bản sao là worktree (1643.188ms)
+✔ ds_cc thật: --model khác flash → thoát lỗi trước khi đọc key; đề có bí mật → thoát lỗi (275.5617ms)
+✔ ds_min.chat: mô hình khác deepseek-flash → ném lỗi (không gọi mạng) (0.5294ms)
+✔ CLI ds_bestof mặc định --mode worktree (không còn copy cả cây) (1395.3526ms)
+✔ all 16 Provides and all 5 Requires: source regex + actual runtime, schemas and run guide (29.1106ms)
+✔ minimal dry fixture valid, generated rejects unresolved inputs (5.0136ms)
+✔ generated exact payload, no changed script words, selected take and casting (2.646ms)
+✖ safe IDs Unicode round-trip collision detection, no truncation and unsafe paths (2.6661ms)
+✔ build dry text copies reject duplicates and unequal copies; corpus self-scores without mutation (797.4831ms)
+✔ brand Markdown globs are comments, retain original line and prohibited fixture hit (18.5522ms)
+✔ validator fails closed with field paths for malformed producer shapes, never throws (1.039ms)
+✔ all new JavaScript modules parse without importing execution-only worker entrypoints (1286.7697ms)
+✔ nested producer objects reject unknown fields, secret settings and malformed payloads with field paths (1.7833ms)
+✖ containment rejects a generation root reached through a symlink ancestor (3.7645ms)
+✔ a producer retake cannot disguise script deletion as audio-tag removal (0.7195ms)
+✔ zero-submit preflight fails missing marker/config/dry and source clamp drift (461.4909ms)
+✔ write-once scope, new descriptor/lost journal cannot refresh allowance, missing scope fails (579.3772ms)
+✔ concurrent preflights serialize scope creation and generation mutex never steals live/ambiguous lock (533.5961ms)
+✔ dead generation mutex crash recovery, torn final result ignored and middle corruption refused (10.1083ms)
+✔ real CLI preflight descriptor loads, regression runs before QA, fake H2Qb handoff and independent audit (592.3323ms)
+✔ host refuses calibration gaps and changed scope before recognition/paid (341.4142ms)
+✔ H2Qc owner handoff, zero changed rows page, replay and no generation without thu lại (1291.4483ms)
+✔ append-only journal recovery leaves torn segment bytes untouched and records recovery (26.9887ms)
+✔ deleting a shared journal with an existing scope is zero-submit preflight failure (282.2266ms)
+✔ complete fake end-to-end random100 handoff passes audit; missing QA row is independently rejected (9326.4381ms)
+✔ owner explicit rejection retakes only that line, preserves first-take hashes and prior snapshots (1565.7191ms)
+✔ H2 authoritative script and story-order bytes must all appear in final record (291.5156ms)
+✔ two concurrent dead-lock recoveries serialize and never rename a newly live generation lock (251.3923ms)
+✔ run descriptor exact bytes are sealed; editing deadline is refused (204.6981ms)
+✔ preflight reserve leaves no descriptor when task scan consumes production reserve (111.0007ms)
+✔ H2Q_HOST_RUN missing configured Python makes real worker tests fail, never silently skip (155.8304ms)
+✔ CLI benchmark uses local hash-correct approved inputs, SOFT-only secondary and shared result journal (2152.213ms)
+✔ production calibration gate requires complete counts and identical recognizer/input fingerprint (1552.1371ms)
+✔ host preflight rejects credential fields and audit cannot overwrite protected or frozen paths (490.9991ms)
+✔ mastering callable probe is isolated, bounded, and never runs the callable (578.1527ms)
+✔ CLI host calibration runs injected fresh variant recognition, saves intended-reason matrix and stays PARTIAL (54628.6742ms)
+✔ a failed calibration worker checkpoints partial evidence without launching corruption or paid stages (2020.2567ms)
+✔ owner retake priority stops all lower-priority paid requests when the first reservation cannot fit (691.7159ms)
+ℹ tests 80
+ℹ suites 0
+ℹ pass 78
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 127431.8195
+
+✖ failing tests:
+
+test at tests\voice_qa\contracts.test.mjs:14:1
+✖ safe IDs Unicode round-trip collision detection, no truncation and unsafe paths (2.6661ms)
+  Error: EPERM: operation not permitted, symlink 'C:\Users\Admin\AppData\Local\Temp\voice-qa-ziYqKo' -> 'C:\Users\Admin\AppData\Local\Temp\voice-qa-ziYqKo\escape'
+      at async Object.symlink (node:internal/fs/promises:1002:10)
+      at async TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/voice_qa/contracts.test.mjs:14:677)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    errno: -4048,
+    code: 'EPERM',
+    syscall: 'symlink',
+    path: 'C:\\Users\\Admin\\AppData\\Local\\Temp\\voice-qa-ziYqKo',
+    dest: 'C:\\Users\\Admin\\AppData\\Local\\Temp\\voice-qa-ziYqKo\\escape'
+  }
+
+test at tests\voice_qa\contracts.test.mjs:24:1
+✖ containment rejects a generation root reached through a symlink ancestor (3.7645ms)
+  Error: EPERM: operation not permitted, symlink 'C:\Users\Admin\AppData\Local\Temp\voice-qa-JHltJS\real' -> 'C:\Users\Admin\AppData\Local\Temp\voice-qa-JHltJS\alias'
+      at async Object.symlink (node:internal/fs/promises:1002:10)
+      at async TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/tests/voice_qa/contracts.test.mjs:27:5)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    errno: -4048,
+    code: 'EPERM',
+    syscall: 'symlink',
+    path: 'C:\\Users\\Admin\\AppData\\Local\\Temp\\voice-qa-JHltJS\\real',
+    dest: 'C:\\Users\\Admin\\AppData\\Local\\Temp\\voice-qa-JHltJS\\alias'
+  }
+TEST_SELECT_RUN [server] 3 tệp, concurrency=1
+✔ the reporter's own line as chatRef → not marked; window centred on the target's recent lines (2017.4008ms)
+✔ a third party's line as chatRef → not marked, the third party's far-away line is not in the context (77.4704ms)
+✔ a 2-hour-old target line as chatRef → not marked; the window is now (target's fresh lines included) (65.4547ms)
+✔ the target's own fresh line as chatRef → that line is marked (unchanged) (63.6678ms)
+✔ filter-flag reports still mark the flagged line of the target (132.0715ms)
+✔ I1g committed wallet/passive receipts roundtrip, reconcile, dedupe retries and exclude rollback (1699.0433ms)
+✔ I1g delayed commits/backdated passive keys and zero applied cap receipts are retained once (29.9357ms)
+✔ I1g bounded admission honours backpressure and close drains accepted work exactly once (85.0662ms)
+✔ I1g writer failures and receipt bounds fail closed without an unhandled rejection (11.9323ms)
+✔ I1g capture is disabled without explicit harness opt-in, before touching any dependency (0.3265ms)
+✔ I1g real G2 task settlement records durable quality/rank/group/u18/cap metadata and one wage after replay (55.9797ms)
+✔ I1g G11 settlement rollback/refusal then concurrent replay reconciles both wallets and passive without counting client claims (61.9211ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ D0-6: three NEW reporters with evidence → one 10-minute mute, every counted report escalated, one owner alert (1867.5826ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ D0-6: with NO trusted reporter the target never climbs the ladder, even with prior mutes (1417.3694ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ D0-6: ONE trusted counted reporter brings the ladder back (prior mutes → 24 h), escalated + exactly one alert (1415.0175ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ D0-6: two reporters are below the threshold; three accounts sharing ONE public IP count once (1491.7436ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ D0-6: reports without evidence never count, even from three old distinct reporters (1444.0203ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ D0-6: two concurrent reports reaching the threshold produce exactly ONE sanction row (1441.906ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ D0-6: a report arriving while another check is in flight is not lost (checks are serialized, not skipped) (1746.9109ms)
+config: CHAT_FREE_* là bí danh Đợt 0 của TRUST_L1_* — đang dùng cho ngưỡng mức 1/2; hãy chuyển sang TRUST_L1_* / TRUST_L2_* (mức 2 ở production không bao giờ thấp hơn mặc định).
+✔ D0-6 retention: chat_log 14 days, report context 30/90 days, dismissed 90, actioned 365 — sanctions survive (1353.9539ms)
+✔ D0-6 admin queue: an escalated open report sorts above self-harm flags and newer plain reports (1320.7507ms)
+✔ D0-6 POLICY: retention constants frozen at the §0.1 values (0.397ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 19912.2055
+TEST_SELECT_FAILED tests/a1_release_guard.test.mjs
+TEST_SELECT_FAILED tests/e10_hermetic_census.test.mjs
+TEST_SELECT_FAILED tests/gfx_capture_gate.test.mjs
+TEST_SELECT_FAILED tests/gfx_ktx2.test.mjs
+TEST_SELECT_FAILED tests/gfx_xb10a_bundle.test.mjs
+TEST_SELECT_FAILED tests/gfx_xb10a_perf.test.mjs
+TEST_SELECT_FAILED tests/pages/build_pages.test.mjs
+TEST_SELECT_FAILED tests/pages/rel2_release_blockers.test.mjs
+TEST_SELECT_FAILED tests/v2/g3a_isolation.test.mjs
+TEST_SELECT_FAILED tests/v2/g3c_isolation.test.mjs
+TEST_SELECT_FAILED tests/v2/i1e_activation.test.mjs
+TEST_SELECT_FAILED tests/v2/nx21_port_isolation.test.mjs
+TEST_SELECT_FAILED tests/voice_qa/contracts.test.mjs
+TEST_SELECT pass=329 fail=60 files=45 ms=1041457 skip=3

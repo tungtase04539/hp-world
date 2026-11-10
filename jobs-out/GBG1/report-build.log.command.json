@@ -1,0 +1,12 @@
+{
+  "cmd": "node",
+  "args": [
+    "jobs-out/GBG1/report.mjs"
+  ],
+  "startedAt": "2026-11-10T06:08:27.683Z",
+  "finishedAt": "2026-11-10T06:08:27.774Z",
+  "timeoutMs": 30000,
+  "timedOut": false,
+  "code": 0,
+  "signal": null
+}

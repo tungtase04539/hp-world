@@ -3,10 +3,16 @@
 // rAF, provider, CDP evaluation or browser.close never returns.
 import fs from 'node:fs';
 import path from 'node:path';
-import {spawn} from 'node:child_process';
+import {spawn, execFileSync} from 'node:child_process';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 
 function processes() {
+  if (process.platform === 'win32') {
+    const raw = execFileSync('powershell.exe', ['-NoProfile', '-Command', "@(Get-CimInstance Win32_Process | Select-Object ProcessId,ParentProcessId,@{n='start';e={if($_.CreationDate){$_.CreationDate.ToUniversalTime().ToString('o')}else{''}}}) | ConvertTo-Json -Compress"], {encoding: 'utf8', timeout: 10000}).trim();
+    const data = raw ? JSON.parse(raw) : [];
+    return new Map((Array.isArray(data) ? data : [data]).map(row => [Number(row.ProcessId),
+      {pid: Number(row.ProcessId), parent: Number(row.ParentProcessId), start: row.start, state: 'R'}]));
+  }
   const rows = new Map();
   for (const pid of fs.readdirSync('/proc').filter(p => /^\d+$/.test(p))) {
     try {

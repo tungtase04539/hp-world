@@ -1,0 +1,40 @@
+{
+  "group": "server",
+  "results": [
+    {
+      "side": "base",
+      "code": 0,
+      "files": [
+        "server/test/world_v2_http.test.js"
+      ],
+      "summary": [
+        "# tests 2",
+        "# pass 2",
+        "# fail 0",
+        "# skipped 0",
+        "# todo 0",
+        "# duration_ms 9558.4032"
+      ],
+      "failures": [],
+      "log": "jobs-out\\GBG1\\inherited-server-base.tap"
+    },
+    {
+      "side": "final",
+      "code": 0,
+      "files": [
+        "server/test/world_v2_http.test.js"
+      ],
+      "summary": [
+        "# tests 2",
+        "# pass 2",
+        "# fail 0",
+        "# skipped 0",
+        "# todo 0",
+        "# duration_ms 8492.9508"
+      ],
+      "failures": [],
+      "log": "jobs-out\\GBG1\\inherited-server-final.tap"
+    }
+  ],
+  "sameFailures": true
+}
