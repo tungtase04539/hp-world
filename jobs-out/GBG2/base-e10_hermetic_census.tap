@@ -1,0 +1,1 @@
+{"cmd":"C:\\Program Files\\nodejs\\node.exe","args":["--import","./tests/net/register.mjs","--test","--test-concurrency=1","--test-timeout=120000","--test-reporter=tap","tests/e10_hermetic_census.test.mjs"],"startedAt":"2026-11-10T10:59:25.210Z","finishedAt":"2026-11-10T10:59:26.885Z","timeoutMs":360000,"timedOut":false,"code":1,"signal":null}

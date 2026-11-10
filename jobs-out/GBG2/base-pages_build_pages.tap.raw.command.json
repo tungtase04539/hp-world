@@ -1,0 +1,16 @@
+{
+  "cmd": "C:\\Program Files\\nodejs\\node.exe",
+  "args": [
+    "--test",
+    "--test-concurrency=1",
+    "--test-timeout=120000",
+    "--test-reporter=tap",
+    "tests/pages/build_pages.test.mjs"
+  ],
+  "startedAt": "2026-11-10T11:01:11.738Z",
+  "finishedAt": "2026-11-10T11:07:13.084Z",
+  "timeoutMs": 360000,
+  "timedOut": true,
+  "code": 1,
+  "signal": null
+}

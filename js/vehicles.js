@@ -298,9 +298,26 @@ const TEMPLATES = {
   car: { maker: makeCar, speed: 13.89, accel: 2.6, brake: 6.5, rev: 3, wb: 2.6, steer: 0.41, yawCap: 1.2, nameKey: 'vCar', land: true, r: 1.25 },
 };
 const V2_TEMPLATES = new Map();
+export const VEHICLE_TEMPLATE_LEASE_VERSION = 1;
 export function registerVehicleTemplate(type, tpl) {
-  if (typeof type !== 'string' || !type || type in TEMPLATES || V2_TEMPLATES.has(type) || typeof tpl?.maker !== 'function') return false;
-  V2_TEMPLATES.set(type, tpl); return true;
+  return acquireVehicleTemplate(type, tpl) !== null;
+}
+// A registration owns an entry, not the template's resources. Spawned vehicles
+// retain their own state; releasing a template never disposes their meshes.
+export function acquireVehicleTemplate(type, tpl) {
+  if (typeof type !== 'string' || !type || type in TEMPLATES || V2_TEMPLATES.has(type) || typeof tpl?.maker !== 'function') return null;
+  // A maker getter may register this type while validation is running.
+  if (V2_TEMPLATES.has(type)) return null;
+  const entry = { tpl };
+  V2_TEMPLATES.set(type, entry);
+  return Object.freeze({ release() {
+    if (V2_TEMPLATES.get(type) !== entry) return false;
+    return V2_TEMPLATES.delete(type);
+  } });
+}
+export function unregisterVehicleTemplate(type, tpl) {
+  const entry = V2_TEMPLATES.get(type);
+  return !!entry && entry.tpl === tpl && V2_TEMPLATES.delete(type);
 }
 export function createVehicles(scene, groundHeight, waterHeight, spawns, resolveCollisions, opts = {}) {
   const R = opts.playRadius || Infinity;
@@ -443,7 +460,7 @@ export function createVehicles(scene, groundHeight, waterHeight, spawns, resolve
 
   // Gọi/sinh thêm một phương tiện tại chỗ (nút "gọi xe máy")
   function spawn(type, x, z, heading = 0) {
-    const t = TEMPLATES[type] || V2_TEMPLATES.get(type);
+    const t = TEMPLATES[type] || V2_TEMPLATES.get(type)?.tpl;
     if (!t) return null;
     const built = t.maker(scene);
     const y = t.land ? groundHeight(x, z) : waterLevelAt(x, z) + 0.1;

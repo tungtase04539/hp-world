@@ -1,0 +1,20 @@
+{
+  "evidenceIntegrity": "PASS",
+  "acceptance": "NO-GO",
+  "checks": [
+    "protected source hashes, runtime/threshold/asset/pin diff unchanged",
+    "six complete BASE boots, 96 hash-verified PNGs, eight renders/shot, blocked candidates preserved",
+    "four diagnostic rejections in kerb/pass4; original full-world final assertion fails after all eight passes",
+    "original T1 night ROIs pass with both input audits PASS",
+    "eight targeted exact-BASE comparisons; named failures and timeout limits retained without green relabelling",
+    "required selected run, new red/green evidence and all final NO-GO status lines present"
+  ],
+  "bytes": 70971789,
+  "selector": "TEST_SELECT pass=218 fail=38 files=28 ms=1209084 skip=3",
+  "limits": [
+    "candidate/identity blocked by BASE failures",
+    "native planner records are diagnostic with profiling overhead",
+    "no 240-cell rerun or broader Gate B certification"
+  ],
+  "at": "2026-11-10T11:16:27.535Z"
+}
