@@ -80,6 +80,15 @@ function extentReason(state,group,body,canopy){
   const aligned=bounds(vertices.map(([x,y,z])=>[(x-S.ax)*S.ux+(z-S.az)*S.uz,y,(x-S.ax)*S.nx+(z-S.az)*S.nz]));
   const local=samples(aligned);if(!local)return 'footprint-too-large';
   const points=local.map(([t,l])=>{const p=at(S,t,l);return [p.x,p.z];});
+  // Conservative broad phase in the sampled world envelope. Keep the original
+  // subtraction order (including pole offsets) and the exact distance test.
+  const area=bounds(points.map(([x,z])=>[x,0,z]));
+  const poles=[...I.poleI,...I.poleLampI,...I.trafoI].filter(P=>{
+   const T=P.S||S;
+   return (P.kind===2?[-1.1,0,1.1]:[0]).some(d=>
+    area.min[0]-P.x-d*T.ux<=.22+EPS&&area.max[0]-P.x-d*T.ux>=-.22-EPS&&
+    area.min[2]-P.z-d*T.uz<=.22+EPS&&area.max[2]-P.z-d*T.uz>=-.22-EPS);
+  });
   for(const [x,z] of points){
    const along=(x-S.ax)*S.ux+(z-S.az)*S.uz,lat=(x-S.ax)*S.nx+(z-S.az)*S.nz;
    if(along<0||along>S.L||lat>S.xs.fac+EPS||lat<S.xs.curb-(isCanopy?.3:0)-EPS)return 'pavement-edge';
@@ -95,7 +104,7 @@ function extentReason(state,group,body,canopy){
    }
    // Tall trunks/poles can also pierce a canopy; ABI body tests alone miss that.
    if(I.obstHit(x,z,.1,group.rows[0]))return isCanopy?'canopy-obstacle':'ground-obstacle';
-   for(const P of [...I.poleI,...I.poleLampI,...I.trafoI]){
+   for(const P of poles){
     const offsets=P.kind===2?[-1.1,0,1.1]:[0],T=P.S||S;
     if(offsets.some(d=>Math.hypot(x-P.x-d*T.ux,z-P.z-d*T.uz)<.22+EPS))return isCanopy?'canopy-pole':'pole';
    }

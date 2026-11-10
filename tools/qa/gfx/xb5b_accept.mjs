@@ -33,8 +33,14 @@ const deferredToGateB=Object.freeze([
 
 // Count browser parents, never renderer/GPU/crashpad subprocesses. The launch
 // guard owns its counters; an imported audit cannot lower the observed count.
-const windowsChromeKinds=new Map();
-export function classifyWindowsChrome(rows,known=new Map()) {
+const chromeIdentity=row=>row.pid+'|'+row.parent+'|'+row.created;
+// CIM keeps 100ns precision. Do not truncate creation times to milliseconds
+// when checking ancestry, or confuse a reused PID with its earlier identity.
+function chromeTime(value) {
+  const m=String(value??'').match(/^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)(?:\.(\d{1,9}))?Z$/);
+  return m&&Number.isFinite(Date.parse(value))?m[1]+'.'+(m[2]??'').padEnd(9,'0')+'Z':null;
+}
+export function classifyWindowsChrome(rows,known=new Map(),launch) {
   const observations=rows.map(row=>{
     const pid=Number(row.ProcessId),parent=Number(row.ParentProcessId),created=row.created??'';
     const key=pid+'|'+parent+'|'+created,command=row.CommandLine;
@@ -42,14 +48,44 @@ export function classifyWindowsChrome(rows,known=new Map()) {
     if(command)known.set(key,type);
     return {pid,parent,created,type,commandAvailable:!!command,cached:!command&&known.has(key)};
   });
+  if(launch){
+    const byPid=new Map(observations.map(row=>[row.pid,row]));
+    // The launch window comes from Node's millisecond clock; compare it at
+    // that precision. Identity and parent/child order below retain CIM ticks.
+    const after=Date.parse(launch.after),before=Date.parse(launch.before??new Date().toISOString());
+    if(!launch.root&&Number.isFinite(after)&&Number.isFinite(before)){
+      const roots=observations.filter(row=>row.parent===launch.ownerPid&&row.type==='browser'&&row.commandAvailable&&
+        chromeTime(row.created)&&Date.parse(row.created)>=after&&Date.parse(row.created)<=before);
+      if(roots.length===1)launch.root={...roots[0]};
+    }
+    const children=launch.children??=new Set(),visiting=new Set();
+    const owned=row=>{
+      if(!row||visiting.has(row.pid)||!chromeTime(row.created))return false;
+      if(launch.root&&chromeIdentity(row)===chromeIdentity(launch.root))return row.type==='browser';
+      // An explicit browser command is never hidden as a subprocess.
+      if(row.type==='browser')return false;
+      const key=chromeIdentity(row);if(children.has(key))return true;
+      const parent=byPid.get(row.parent);visiting.add(row.pid);
+      const yes=parent&&chromeTime(parent.created)&&chromeTime(row.created)>=chromeTime(parent.created)&&owned(parent);
+      visiting.delete(row.pid);if(yes)children.add(key);return !!yes;
+    };
+    for(const row of observations){
+      row.owned=owned(row);
+      if(row.owned&&row.type==='UNKNOWN')row.type='owned-child';
+      row.commandLine=rows.find(r=>Number(r.ProcessId)===row.pid)?.CommandLine??null;
+    }
+    const foreign=observations.filter(row=>!row.owned);
+    // A surviving owned child keeps the launch open even after its root exits.
+    return {parents:[...new Set([...(observations.some(row=>row.owned)?[launch.root.pid]:[]),...foreign.map(row=>row.pid)])],observations,foreign};
+  }
   return {parents:observations.filter(r=>r.type==='browser'||r.type==='UNKNOWN').map(r=>r.pid),observations};
 }
-function browserParents() {
+function browserParents(launch,known) {
   if(process.platform==='win32'){
     const raw=execFileSync('powershell.exe',['-NoProfile','-Command',`@(Get-CimInstance Win32_Process -Filter "name='chrome.exe'" | Select-Object ProcessId,ParentProcessId,CommandLine,@{n='created';e={$_.CreationDate.ToUniversalTime().ToString('o')}}) | ConvertTo-Json -Compress`],{encoding:'utf8',timeout:10000}).trim();
-    const data=raw?JSON.parse(raw):[],result=classifyWindowsChrome(Array.isArray(data)?data:[data],windowsChromeKinds);
+    const data=raw?JSON.parse(raw):[],result=classifyWindowsChrome(Array.isArray(data)?data:[data],known,launch);
     if(process.env.HPW_CHROME_AUDIT)fs.appendFileSync(process.env.HPW_CHROME_AUDIT,JSON.stringify({at:new Date().toISOString(),...result})+'\n');
-    return result.parents;
+    return result;
   }
   return fs.readdirSync('/proc').filter(n=>/^\d+$/.test(n)).flatMap(n=>{
     try{const argv=fs.readFileSync('/proc/'+n+'/cmdline','utf8').split('\0').filter(Boolean);
@@ -58,14 +94,19 @@ function browserParents() {
   });
 }
 
-export function createBrowserAudit(playwright,{readProcesses=browserParents,onChange=()=>{}}={}) {
+export function createBrowserAudit(playwright,{readProcesses,onChange=()=>{}}={}) {
+  const launch={ownerPid:process.pid},known=new Map();
+  readProcesses??=()=>browserParents(launch,known);
   const seen=new Set(),restores=[],audit={schema:'hp.xb5b.browser-audit/1',scope:'acceptance capture through browser close; tests run afterward',ownerPid:process.pid,startedAt:new Date().toISOString(),limit:1,launchAttempts:0,blockedLaunchAttempts:0,observedBrowserProcesses:0,maxConcurrent:0,processIds:[],events:[],allBrowsersClosed:false,status:'FAIL'};
-  let launched=false,finished=false;
+  let launched=false,finished=false;const foreign=new Map();
   const sample=()=>{
-    const pids=readProcesses();for(const pid of pids)if(!seen.has(pid)){seen.add(pid);audit.events.push({at:new Date().toISOString(),pid,event:'browser-parent-observed'});}
+    const result=readProcesses(launch),pids=Array.isArray(result)?result:result.parents;
+    for(const row of result.foreign??[])foreign.set(chromeIdentity(row),row);
+    audit.foreignProcesses=[...foreign.values()];
+    for(const pid of pids)if(!seen.has(pid)){seen.add(pid);audit.events.push({at:new Date().toISOString(),pid,event:'browser-parent-observed'});}
     audit.observedBrowserProcesses=seen.size;audit.processIds=[...seen];audit.maxConcurrent=Math.max(audit.maxConcurrent,pids.length);
     audit.allBrowsersClosed=finished&&pids.length===0;
-    audit.status=audit.launchAttempts===1&&!audit.blockedLaunchAttempts&&seen.size===1&&audit.allBrowsersClosed?'PASS':'FAIL';
+    audit.status=audit.launchAttempts===1&&!audit.blockedLaunchAttempts&&!foreign.size&&seen.size===1&&audit.allBrowsersClosed?'PASS':'FAIL';
     onChange(structuredClone(audit));return pids;
   };
   if(sample().length)throw Error('Acceptance requires all previous browsers closed');
@@ -78,7 +119,8 @@ export function createBrowserAudit(playwright,{readProcesses=browserParents,onCh
         audit.blockedLaunchAttempts++;audit.events.push({at:new Date().toISOString(),event:'launch-blocked',name,method});sample();
         throw Error('One-browser gate: second/unsupported browser launch attempted');
       }
-      launched=true;sample();try{return await original.apply(this,args);}finally{sample();}
+      launched=true;sample();launch.after=new Date().toISOString();
+      try{return await original.apply(this,args);}finally{launch.before=new Date().toISOString();sample();}
     };
     restores.push(()=>{type[method]=original;});
   }
