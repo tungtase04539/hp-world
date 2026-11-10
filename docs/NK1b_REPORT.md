@@ -1,3 +1,143 @@
+# NK1bFUdcFF — round 7, scalp-only source edit allowance
+
+**NO-GO.** The source+cap union remains invalid and the four CPU views are
+rejected. The female hand independently makes the requested global manifold
+union impossible under the scalp-only source edit allowance. This is a real
+geometry/appearance failure, separate from Mac base/environment test failures.
+The following older NK1b report is historical, not a claim about this round.
+
+Fixed base: `0ed513bc29fc3bdec6c5f07badfd125d2079e228`. The exact returned evidence
+root is `/Users/macstudio/hp-world-work/jobs-out/NK1bFUdcFF/`; its final report is
+`NK1bFUdcFF_REPORT.md`. No generated binary asset is committed or accepted.
+
+## Reproducible full partition
+
+`body.py::partition_source` visits all 29,900 source ordinals per sex. It does
+not infer biology from whether an output vertex survived. The v2 method is:
+
+1. Sample ten interior barycentric UV points per triangle (positive integer
+   barycentric numerators summing to six), from the original albedo. Skin
+   affinity uses R>130, R−G>24, G−B>8. Brown affinity uses R<145, R≥G−3,
+   G≥B−3, R−G<60 and G−B<38. A fraction is the number of matching samples / 10.
+2. Define eye height as source crown minus .147 m male / .140 m female. The
+   head volume is |x|<.14 m and y>eye−.20 m; source head weight >.30 or height
+   above eye+.04 admits head triangles. The posterior female ponytail also
+   includes |x|<.13, z<−.065, y>crown−.85 and brown fraction≥.4. Head eligibility
+   is independent of the old A12 ponytail cut.
+3. For angle θ=atan2(z−.014,x), hairline height is eye+.048+
+   .032·max(sin θ,0)^2−.105·max(−sin θ,0)^2. Above-line triangles and brown
+   triangles supply hair seeds. Warm skin samples in face/neck/ear envelopes
+   supply biological seeds; all hand-weight>.30 triangles are biological.
+   Eye/brow/nostril/lip ellipses are guarded only behind the anterior skin
+   envelope (z<.108 male / .104 female), so a projecting fringe is not kept
+   merely because it overlaps an eye rectangle. Ear and neck warm-chroma
+   guards use R−G>38 and G−B>9. Exact ellipses/envelopes are in the function.
+4. Traverse every original-index/UV component. An entirely eligible component
+   with mean brown affinity>.80 and mean skin affinity<.15 supplies hair
+   seeds unless it contains a sparse biological witness. Record mixed witness
+   components explicitly. Build the surface graph only across welded edges
+   with exactly two incident faces; use micrometre welds matching Node's
+   `Math.round`, and edge cost centroid distance × (1+12·opposing affinity).
+   Two Dijkstra passes select the nearer skin/hair seed. Unreachable eligible
+   faces use their explicit anatomical initial label; non-head clothing is
+   `other`. Every fallback is counted.
+5. Apply the independent pinned sparse source witnesses. Optional rendered
+   corrections must enumerate exact ordinals; this candidate has no hidden
+   heuristic correction pass. Compare the entire resulting sequence with the
+   committed `pinnedPartition.runs` count/label table BEFORE deleting indices.
+   Missing, malformed or mismatched tables fail the build. Delete precisely
+   label 2, retain labels 1 and 3. Labels 0 are never a default for unlisted
+   rows. The host independently expands and hashes the table.
+
+All 59,800 rows have a label; zero are unreviewed for ordinal coverage. That
+coverage is not proof of correct semantics. The coloured head and whole-body
+front/side renders were inspected and rejected: fringe pieces and damaged
+female ear/temple/collar silhouettes remain. `renderReview.status` is explicitly
+`rejected` in the committed table. `requireScalpQuality` rejects that status;
+it cannot convert complete coverage into visual acceptance. No owner approval
+is claimed. The formal ratios are 100% classified biological retention and
+0% classified hair retention; actual semantic acceptance is **FAIL**.
+
+Label SHA-256 (one byte per original ordinal):
+
+- Male: `41a66ad13f3c7476688280d56ed17d041b2f2b8ef9b86deb3b4c7e2ec115d69b`.
+- Female: `fb02afa71e32d22a9c23d547bd616dd8c4c45156f6f421ffcf1c0ad5ff96dce4`.
+
+`source-partition.json` contains every ordinal, label, retained flag, counts,
+source/index/component/label SHA and canonical JSON SHA. Cyan is biological,
+red hair, slate other; magenta would be unreviewed. The host checks every
+sparse ear/temple/neck/hand/face witness, witness 19733 absent, and all indexed
+biological A12 boundary vertices against actual GLB indices.
+
+## Round 7 source mask and immutable-region proof
+
+This candidate makes **zero deliberate biological/clothing retopology edits**. The exact
+scalp edit masks and edited ordinal lists are empty, recorded per sex in
+`scalp-mask.json`. Only reviewed hair index rows are removed. Every original
+attribute array remains byte-identical, including unused source hair vertices.
+No source hand, ear, neck, UV or weight is repaired outside the permission.
+These deletion counts are label-relative: the rejected semantic partition
+does not prove that every actual skin triangle survived.
+
+`auditSourceTriangles` hashes every original triangle's uint32 source indices
+and raw per-corner bytes of every original attribute, sorted by attribute name.
+`source-triangle-hash-diff.json` returns all 59,800 before/after hash pairs,
+mask membership, partition labels and indexed flags. Payload changes and
+rendered presence are separate: zero payload changes outside the mask, zero
+non-hair removals outside the mask, and all reviewed hair removals counted.
+An unused original hair array is never described as still rendered.
+
+The mask validator pins source/index hashes and rejects any ordinal whose
+centroid is below the documented hairline, outside the head/skull envelope or
+without head weighting. It then requires whole-triangle containment by one
+cap face with affine depth in each front/side CPU camera. This conservative
+coverage proof cannot be fooled by three point samples landing on unrelated
+cap fragments. The new regression supplies a non-scalp triangle through a
+forged mask; base incorrectly accepts it. A second mutant is above the
+hairline but uncovered by the cap; the new gate rejects it. An empty edit
+mask does not claim that a nonempty retopology has been achieved.
+
+## Cap, texture and strict audit
+
+The detached ellipsoid is replaced with patches sewn to directed retained
+source boundaries. Large loops use their measured nonplanar radius/height
+ring to loft to a horizontal crown tangent, with skull height bounded beneath
+the original hair crown; small holes use tangent patches. Open chains and
+pinches remain explicit. This candidate still fails the union and silhouette
+checks; the loft must not be treated as an accepted skull reconstruction.
+
+The strict audit counts the entire welded source+cap union, including inherited
+open/non-manifold edges, winding and vertex links, duplicate/degenerate cap
+faces, unmatched cut edges, attachment and source/cap normal angles. No source
+exemption is applied. The normal limit is round 7's ≤.35 radians; boundary gap
+must remain <.5 mm. The original closed-overlapping-shell regression remains
+and separately fails on base and passes here.
+
+Rebaking happens after geometry selection. The cap and retained forehead use
+one sampled original forehead swatch. A 35 mm smoothstep blends non-dark
+forehead texels; dark fringe pixels receive full replacement. Protection is
+computed from the original pre-override footprint and restored after all UV
+writes. Actual embedded PNG pixels and original/rebaked eye/brow/mouth/ear
+hashes are checked. Numeric texture swatch agreement does not override the
+rejected visible seams.
+
+## Why the new source allowance cannot achieve global GO
+
+The pinned female source has three hand edges of incidence four. One edge
+uses source vertices 38606/38627, near y=.80 m, with biological triangles
+29690, 29700, 29733, 29747; every corner has hand weight exactly 1. All are
+outside the scalp mask and retained with exact payloads. Adding cap faces
+cannot reduce incidence four to incidence two. A scalp-only source edit also
+cannot change these hand triangles. `source-obstruction.json` gives the exact
+source pins, indices, coordinates and weights. The host global-manifold gate
+therefore cannot reach 17/17 under the current permission. This obstruction
+does not excuse this candidate's own remaining scalp and visual defects.
+
+The full return report records final commands/exits, literal TEST_SELECT,
+base/env comparisons, all actual metrics and the two-clean-build hashes.
+
+---
+
 # NK1b — NPC-only scalp v2 và nền morph/rig chung
 
 Kết quả **PARTIAL**: đã có builder CPU, receipt v2, rig/morph và hai lần xuất xác định; scalp thực tế chưa đạt chất lượng để nhập kho asset. Ảnh cuối còn tóc/card ở trán, thái dương, gáy và lộ chỗ nối cap, rõ nhất ở nữ. Không chuyển tiếp các body này như asset đã nghiệm thu.

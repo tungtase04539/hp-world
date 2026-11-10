@@ -129,38 +129,42 @@ changed by this offline builder.
 
 ## Scalp, morphs and class A transfer
 
-The builder samples source albedo in UV space with fixed anatomical eye/mouth,
-ear and neck guards. Four samples per triangle and aggregate UV-island
-classification identify dark hair and pale edges of hair cards. Source bone
-weights constrain the region; posterior strands can extend below the head
-palette's mask. An anatomical crown/side/back hairline supplies an additional
-guard. Hair triangle
-indices are removed, original vertex/UV/normal/weight arrays stay byte-identical,
-and a new skin cap has fresh UVs, procedural skin pixels and a G-channel stubble
-mask. Its skin surface has zero shell offset. The scalp uses a closed skull
-surface and source-boundary stitches selected from the original skin pixels
-before rebaking; source cards are not assumed manifold. The closed skull's
-core edge incidence is audited independently of the source stitches.
-Source hair vertices that lose all indices remain unused in the original array
-so the class A source-index mapping stays exact. They are not rendered geometry.
-The measured scalp quality gate in the report remains authoritative.
+The source partition visits every ordinal, traverses UV components and a
+manifold-edge geodesic graph, then checks its complete label sequence against
+the committed source-pinned table before removing any hair indices. Its exact
+colour/anatomical thresholds, safeguards and limitations are documented at the
+start of `docs/NK1b_REPORT.md`. Full ordinal coverage and rendered semantic
+acceptance are separate gates. The current table was rendered and **rejected**;
+`requireScalpQuality` must reject it.
 
-Retained head UV triangles are rasterized to replace photo-baked fringe pixels
-using the pinned cheek skin sample. Eye, brow, nostril, lip and ear windows are
-protected. The rasterizer restores the union of protected pixels after all
-triangles, including overlapping UV islands. The audit records that union's
-original/rebaked hashes as well as the changed-pixel count and full image/mask
-hashes. This operation writes new NPC textures; it never writes a player source.
+The detached ellipsoid is replaced by retained-boundary patches and a measured
+ring loft with a horizontal crown tangent. The strict source+cap audit includes
+all source defects: global edge incidence, winding and vertex links, cut-edge
+coverage/gap, cap degeneration/duplicates, attachment and normal continuity.
+It does not exempt the original female hand's non-manifold edges. The accepted
+normal limit is ≤.35 rad, and the cut gap must be <.5 mm.
 
-The current scalp is **not accepted for asset ingestion**. CPU inspection of
-the final outputs shows retained fringe/card fragments, exposed joins and an
-oversized cap silhouette, particularly on the female source. There are only
-two copied source-boundary vertices per cap; the closed skull core is not a
-manifold union with every source boundary. Attribute-byte preservation proves
-that source vertices were not edited; it does not prove that every biological
-face/neck triangle remains rendered. The structural validator's success and
-`family-subset` checker result must not be interpreted as complete hair removal
-or appearance acceptance. See the report's FAIL gates and final CPU images.
+`auditSourceTriangles({source,body,audit,includeRows})` returns per-triangle
+payload hash differences and separate indexed-presence counts. Source payloads
+include original vertex IDs and every original per-corner attribute. The exact
+round 7 edit mask is source/index-pinned; a nonempty mask must pass an independent
+above-hairline/head-envelope check and conservative whole-triangle cap coverage
+in the front/side CPU cameras. This candidate has empty source edit masks: it
+changes no biological/clothing source triangles and removes only table-labelled
+hair indices. Source arrays, UVs and weights remain exact.
+
+Retained head UVs are rebaked with an original forehead sample and a 35 mm
+smoothstep blend. The cap uses the same sample. Original pre-override eye,
+brow, nostril, mouth and ear protection is restored after all writes, including
+overlapping UV islands; original/rebaked hashes and actual embedded PNG pixels
+are audited. Texture swatch agreement cannot establish an invisible seam.
+
+This scalp is **not accepted for asset ingestion**. CPU images show ear/temple
+and collar defects, residual fragments and visible joins. The strict global
+union and normal checks fail. The scalp-only source allowance cannot repair
+the immutable female hand's four-face edges, so host 17/17 is unreachable under
+the current permission. No body is presented as accepted. Exact final evidence
+and limits are in `NK1bFUdcFF_REPORT.md` in the returned job folder.
 
 Every retained original primitive carries `_NPC5_SOURCE`, preserving original
 vertex numbering. Class A consumers inherit the three body deltas by this
