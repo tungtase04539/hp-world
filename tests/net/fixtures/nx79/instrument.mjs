@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import childProcess from 'node:child_process';
 import {registerHooks, syncBuiltinESMExports} from 'node:module';
-import {fileURLToPath} from 'node:url';
+import {fileURLToPath, pathToFileURL} from 'node:url';
 
 const session = process.env.NX79_SESSION;
 const original = 'tests/net/nx37_road_scope.test.mjs';
@@ -31,7 +31,7 @@ if (session) {
       const real = childProcess[name];
       childProcess[name] = function(command, args, options) {
         if (!args?.includes(consumer)) return real.call(this, command, args, options);
-        const explicit = ['--import', here, ...args];
+        const explicit = ['--import', pathToFileURL(here).href, ...args];
         event('nested-command', {command, args: explicit, api: name, directory: options?.env?.NX37_CHILD_DIR || null});
         if (name === 'spawnSync') {
           const result = real.call(this, command, explicit, options);
