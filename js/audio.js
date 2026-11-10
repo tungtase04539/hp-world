@@ -1,5 +1,12 @@
 import { FileAudio, pilotEnabled, productionEnabled } from './audio_files.js';
 import { settingsFrom } from './audio_policy.js';
+// Audio callbacks own their stream; QA can replay it without consuming world RNG.
+const deterministicAudio = !!globalThis.__hpDeterministic || new URLSearchParams(globalThis.location?.search ?? '').get('qa') === '1';
+let audioSeed = deterministicAudio ? 0x41554449 : globalThis.crypto.getRandomValues(new Uint32Array(1))[0];
+function rng() {
+  audioSeed = (Math.imul(audioSeed, 1664525) + 1013904223) >>> 0;
+  return audioSeed / 4294967296;
+}
 let fileAudio = null, fileTier = 1, effectBus = null, ambienceBus = null;
 let outdoorEffects = null, outdoorAmbience = null, lastEnvironment = {};
 let storedSettings;
@@ -55,7 +62,7 @@ export function captureStream() {
 //  - máy xe máy của chính người chơi: sóng răng cưa lọc thấp, cao độ theo tốc độ; gió rít khi chạy nhanh;
 //  - nhạc ngũ cung giữ lại nhưng nhỏ hơn (nền, không lấn tiếng phố).
 // CPU thấp: các nguồn liên tục là node cố định (chỉ đổi gain/tần số mỗi khung); sự kiện (chim, còi) tạo vài
-// oscillator ngắn mỗi giây. Ngẫu nhiên ở đây là Math.random — chỉ âm thanh, không ảnh hưởng vị trí/ảnh QA.
+// oscillator ngắn mỗi giây. Ngẫu nhiên dùng rng riêng của audio, không ảnh hưởng vị trí/ảnh QA.
 let ctx = null;
 let master = null, musicGain = null, waveGain = null;
 let humGain = null, buzzGain = null, buzzFilter = null, insectGain = null, windGain = null;
@@ -76,7 +83,7 @@ export function setInterior(active){
  if(interiorMode){for(const gain of [engGain,windGain,waveGain,humGain,buzzGain,insectGain,rainGain,weatherWindGain,_sqG])if(gain)gain.gain.value=0;setVehicleFeel(null);}
  fileAudio?.setInterior(interiorMode);
  if(indoorSource){indoorSource.stop();indoorSource.disconnect();indoorSource=null;indoorGain.disconnect();indoorGain=null;}
- if(interiorMode&&ctx&&(!fileAudio||productionEnabled('ambience'))){const buffer=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate),data=buffer.getChannelData(0);let smooth=0;for(let i=0;i<data.length;i++){smooth=smooth*.98+(Math.random()*2-1)*.02;data[i]=smooth;}indoorSource=ctx.createBufferSource();indoorSource.buffer=buffer;indoorSource.loop=true;indoorGain=ctx.createGain();indoorGain.gain.value=.035;indoorSource.connect(indoorGain);indoorGain.connect(ambienceBus);indoorSource.start();}
+ if(interiorMode&&ctx&&(!fileAudio||productionEnabled('ambience'))){const buffer=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate),data=buffer.getChannelData(0);let smooth=0;for(let i=0;i<data.length;i++){smooth=smooth*.98+(rng()*2-1)*.02;data[i]=smooth;}indoorSource=ctx.createBufferSource();indoorSource.buffer=buffer;indoorSource.loop=true;indoorGain=ctx.createGain();indoorGain.gain.value=.035;indoorSource.connect(indoorGain);indoorGain.connect(ambienceBus);indoorSource.start();}
 }
 let started = false;
 let rainGain = null, weatherWindGain = null;
@@ -94,7 +101,7 @@ function makeNoise(seconds, brown) {
   const d = buf.getChannelData(0);
   let last = 0;
   for (let i = 0; i < len; i++) {
-    const w = Math.random() * 2 - 1;
+    const w = rng() * 2 - 1;
     if (brown) { last = (last + 0.02 * w) / 1.02; d[i] = last * 3.5; } else d[i] = w;
   }
   return buf;
@@ -115,7 +122,7 @@ export function initAudio() {
       master.disconnect(); master.connect(limiter); limiter.connect(ctx.destination);
     }
     captureOutput = limiter || master;
-    fileAudio = new FileAudio(ctx, master, fileTier);
+    fileAudio = new FileAudio(ctx, master, fileTier, {random:rng});
     fileAudio.unlock();
     fileAudio.setDucking(externalDucking);
     muted = fileAudio.settings.muted;
@@ -225,7 +232,7 @@ function note(freq, when, dur, type = 'triangle', vol = 1, dest = null) {
 
 // Primary horn path: immediate oscillators; old recordings remain catalogued.
 // This function also renders the exact production graph in OfflineAudioContext QA.
-export function synthesizeHorn(context, destination, { kind = 'motorcycle', variant, when = context.currentTime, volume = .16, position, tier = 1, random = Math.random } = {}) {
+export function synthesizeHorn(context, destination, { kind = 'motorcycle', variant, when = context.currentTime, volume = .16, position, tier = 1, random = rng } = {}) {
   const index = variant == null ? Math.floor(random() * 3) : Math.max(0, Math.min(2, variant));
   const low = kind === 'bus' || kind === 'ship';
   const duration = (kind === 'ship' ? [1.8, 2.1, 2.4] : kind === 'bus' ? [.6, .9, 1.3] : [.12, .3, .7])[index];
@@ -282,11 +289,11 @@ function horn(when, vol, variant = 0) {
 }
 // Chim: chuỗi 2-5 tiếng "chíp" quét tần số nhanh
 function birdCall(when, vol) {
-  const n = 2 + Math.floor(Math.random() * 4), f0 = 2600 + Math.random() * 1800;
+  const n = 2 + Math.floor(rng() * 4), f0 = 2600 + rng() * 1800;
   for (let i = 0; i < n; i++) {
-    const t = when + i * (0.09 + Math.random() * 0.07);
+    const t = when + i * (0.09 + rng() * 0.07);
     const o = ctx.createOscillator(); o.type = 'sine';
-    o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f0 * (1.25 + Math.random() * 0.4), t + 0.06);
+    o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f0 * (1.25 + rng() * 0.4), t + 0.06);
     const g = ctx.createGain();
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
     o.connect(g); g.connect(outdoorEffects); o.start(t); o.stop(t + 0.1);
@@ -360,17 +367,17 @@ export function updateAudio(dt, env = {}) {
   // còi: xe bị chắn (traffic.js) + lác đác theo mật độ ban ngày
   if (now - _hornAt > 0.45 && now >= Math.max(hornTimes.get('motorcycle') || 0, hornTimes.get('car') || 0, hornTimes.get('bus') || 0)) {
     const pAmb = dt * 0.35 * traffic * (0.3 + 0.7 * day);
-    if (env.honk > 0 || Math.random() < pAmb) {
+    if (env.honk > 0 || rng() < pAmb) {
       _hornAt = now;
-      const vol = 0.05 + 0.08 * Math.random() * (env.honk > 0 ? 1.6 : traffic);
+      const vol = 0.05 + 0.08 * rng() * (env.honk > 0 ? 1.6 : traffic);
       horn(now, vol, 0);
-      if (Math.random() < 0.55) horn(now + 0.22, vol, 0);   // "bíp bíp"
+      if (rng() < 0.55) horn(now + 0.22, vol, 0);   // "bíp bíp"
     }
   }
   // chim ban ngày (công viên nhiều hơn, phố ồn ít hơn)
-  if (day > 0.4 && now - _birdAt > 0.6 && Math.random() < dt * 0.5 * day * (1 - 0.7 * traffic) * (1 + 2 * (env.green || 0))) {
+  if (day > 0.4 && now - _birdAt > 0.6 && rng() < dt * 0.5 * day * (1 - 0.7 * traffic) * (1 + 2 * (env.green || 0))) {
     _birdAt = now;
-    birdCall(now + 0.03, 0.025 + 0.03 * Math.random());
+    birdCall(now + 0.03, 0.025 + 0.03 * rng());
   }
 
   // lên lịch nốt nhạc (lookahead 0.3s)
@@ -425,7 +432,7 @@ function proceduralSfx(kind) {
       [523, 659, 784, 1046, 784, 1046, 1318].forEach((f, i) => note(f, t0 + i * 0.14, 0.5, 'triangle', 0.6));
       break;
     case 'talk':
-      note(440 + Math.random() * 120, t0, 0.08, 'square', 0.12);
+      note(440 + rng() * 120, t0, 0.08, 'square', 0.12);
       break;
     case 'click':
       note(660, t0, 0.06, 'square', 0.15);
