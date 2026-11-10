@@ -95,7 +95,7 @@ function transition(slot, action, waitMs = 0) {
       const dir = path.join(gate, name);
       let age;
       try { age = Date.now() - fs.statSync(dir).mtimeMs; } catch { continue; }
-      if (age > GATE_STALE_MS) {
+      if (age > GATE_STALE_MS && dir !== mine) {
         if (claimPattern.test(name)) removeUnique(dir, gate, claimPattern);
         else try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }); } catch {}
         continue;
@@ -272,7 +272,10 @@ export async function acquireGpu(who = 'unknown', timeoutMs = 3 * 60 * 60 * 1000
         }
       }
       return null;
-    }); } catch { rel = BUSY; } // gate trouble is retried until the timeout
+    }); } catch (e) { // transient gate trouble is retried until the timeout
+      if (!['EBUSY', 'EPERM', 'ENOTEMPTY', 'ENOENT'].includes(e?.code)) throw e;
+      rel = BUSY;
+    }
     if (rel && rel !== BUSY) return rel;
     if (Date.now() - t0 > timeoutMs) throw new Error('gpulock: hết thời gian chờ khoá GPU');
     await new Promise(r => setTimeout(r, gpuWaitPollMs() + Math.random() * (process.env.HPW_GPU_WAIT_POLL_MS ? 100 : 2000)));
