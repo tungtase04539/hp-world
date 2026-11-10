@@ -76,10 +76,31 @@ test('REL2 scoped sign entries reject missing fields, non-exact paths and shop-s
   }
 });
 
-test('REL2 preserves all 389 legacy global sign strings and their global semantics', () => {
+test('REL2 preserves legacy global signs except the approved SENS1 retirements', () => {
   const strings = MANIFEST.signTextAllowed.filter(e => typeof e === 'string');
-  assert.equal(strings.length, 389);
-  assert.equal(createHash('sha256').update(JSON.stringify(strings)).digest('hex'), '8e3be558d77985fab5ce90225e9ff259c1e0165c61432d51fbe47381cab8750b');
+  // SENS1 owner decision: retire these exact unit names and allow two generic
+  // signs. Reconstruct the immutable REL2 pin to preserve every other byte/order.
+  const retired = [
+    [24, 'BAN CHỈ HUY QUÂN SỰ QUẬN LÊ CHÂN'],
+    [48, 'BỘ TƯ LỆNH — CÔNG TY HÀNG HẢI'],
+    [69, 'CHI CỤC KIỂM ĐỊNH HẢI QUAN 2'],
+    [86, 'CÔNG AN THÀNH PHỐ HẢI PHÒNG'],
+    [105, 'CỬA HÀNG XĂNG DẦU — BỘ TƯ LỆNH'],
+    [110, 'DOANH TRẠI QUÂN ĐỘI NHÂN DÂN VIỆT NAM'],
+    [168, 'KHU TẬP THỂ QUÂN ĐỘI — NGÕ 126A HẠ LÝ'],
+    [198, 'NHÀ KHÁCH HẢI QUÂN'],
+    [199, 'NHÀ KHÁCH QUÂN KHU 3'],
+    [202, 'NHÀ MÁY X46'],
+    [203, 'NHÀ MÁY X46 - HẢI QUÂN'],
+    [237, 'QUÂN CHỦNG HẢI QUÂN'],
+  ];
+  const generic = ['NHÀ KHÁCH', 'TRỤ SỞ CƠ QUAN'];
+  for (const [, text] of retired) assert.ok(!strings.includes(text), text);
+  for (const text of generic) assert.ok(strings.includes(text), text);
+  assert.equal(strings.length, 389 - retired.length + generic.length);
+  const restored = strings.filter(text => !generic.includes(text));
+  for (const [index, text] of retired) restored.splice(index, 0, text);
+  assert.equal(createHash('sha256').update(JSON.stringify(restored)).digest('hex'), '8e3be558d77985fab5ce90225e9ff259c1e0165c61432d51fbe47381cab8750b');
   const text = 'REL2 TEST LABEL', source = `const label=${JSON.stringify(text)};`;
   const base = {include: [{glob: 'js/**/*.js'}]};
   assert.ok(signFindings('js/x.js', source, compileRules(base)).fresh.length);
