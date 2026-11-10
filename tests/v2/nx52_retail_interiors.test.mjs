@@ -287,20 +287,26 @@ test('invalid type/level/tier and material ports use the shared errors', async (
 });
 
 function borrowedPort({failAt = Infinity, releaseThrows = false} = {}) {
-  const records = [], materials = [], events = [], live = new Set();
-  let binds = 0, portDisposals = 0, failedRoot;
+  const records = [], materials = [], events = [], live = new Set(), observed = new Set();
+  let binds = 0, portDisposals = 0, borrowedDisposals = 0, failedRoot;
   const failure = Error('nth_bind_failure');
   const port = {version: 1, dispose() { portDisposals++; }, bind(mesh, descriptor) {
     binds++;
     const owned = new Set([mesh.geometry, mesh.material, mesh.material.map, mesh.material.normalMap].filter(Boolean));
-    for (const resource of owned) resource.addEventListener('dispose', () => { events.push({event: 'dispose', resource, live: live.size}); });
+    // A class material can serve both box and cylinder batches. Observe its
+    // disposal once, rather than adding one listener per binding of that input.
+    for (const resource of owned) if (!observed.has(resource)) {
+      observed.add(resource);
+      resource.addEventListener('dispose', () => { events.push({event: 'dispose', resource, live: live.size}); });
+    }
     if (binds === failAt) { failedRoot = records[0]?.mesh.parent; throw failure; }
     const material = new THREE.MeshBasicMaterial(); material.userData.gfx = true; materials.push(material);
+    material.addEventListener('dispose', () => { borrowedDisposals++; });
     for (const name of ['gfxLayer', 'gfxTint', 'gfxAux']) mesh.geometry.setAttribute(name, new THREE.Float32BufferAttribute([0, 0, 0, 0], 4));
     const record = {mesh, descriptor, owned, released: 0}; records.push(record); live.add(record);
     return {material, route: 'converted', release() { record.released++; live.delete(record); events.push({event: 'release', record}); if (releaseThrows) throw Error('release_failure'); }};
   }};
-  return {port, records, live, events, failure, get failedRoot() { return failedRoot; }, get portDisposals() { return portDisposals; }, cleanup() { for (const m of materials) m.dispose(); }};
+  return {port, records, live, events, failure, get failedRoot() { return failedRoot; }, get portDisposals() { return portDisposals; }, get borrowedDisposals() { return borrowedDisposals; }, cleanup() { for (const m of materials) m.dispose(); }};
 }
 test('two concurrent kits borrow one port; either can be removed and disposed twice while the sibling remains usable', () => {
   for (const first of ['a', 'b']) {
@@ -322,7 +328,10 @@ test('two concurrent kits borrow one port; either can be removed and disposed tw
       assert.deepEqual(traverseCounts(kits[other].root), kits[other].counts);
       assert.ok(p.records.filter(r => r.descriptor.cellId === first).every(r => r.released === 1));
       assert.ok(p.records.filter(r => r.descriptor.cellId === other).every(r => r.released === 0));
+      const survivingInputs = new Set(p.records.filter(r => r.descriptor.cellId === other).flatMap(r => [...r.owned]));
+      assert.ok(p.events.filter(e => e.event === 'dispose').every(e => !survivingInputs.has(e.resource)), 'sibling inputs remain live');
       assert.equal(p.portDisposals, 0);
+      assert.equal(p.borrowedDisposals, 0, 'port-owned converted materials survive kit disposal');
       kits[other].dispose(); kits[other].dispose();
       assert.equal(parent.children.length, 0); assert.equal(p.live.size, 0);
       assert.ok(p.records.every(r => r.released === 1));
@@ -334,6 +343,7 @@ test('two concurrent kits borrow one port; either can be removed and disposed tw
         assert.ok(lastRelease < firstDispose, 'all bindings release before their borrowed inputs');
       }
       assert.equal(p.portDisposals, 0);
+      assert.equal(p.borrowedDisposals, 0);
     } finally { for (const kit of Object.values(kits)) kit.dispose(); p.cleanup(); }
   }
 });
@@ -354,6 +364,7 @@ test('Nth bind failure cleans partial root and releases prior bindings before ev
       assert.ok(disposals.every(e => e.live === 0), 'no resources released before bindings');
       assert.ok(p.failedRoot?.isGroup); assert.equal(p.failedRoot.children.length, 0); assert.equal(p.failedRoot.parent, null);
       assert.equal(p.portDisposals, 0);
+      assert.equal(p.borrowedDisposals, 0);
     } finally { for (const restore of patches.reverse()) restore(); p.cleanup(); }
   }
   const p = borrowedPort({releaseThrows: true});
@@ -363,6 +374,7 @@ test('Nth bind failure cleans partial root and releases prior bindings before ev
     assert.throws(() => kit.dispose(), /release_failure/);
     assert.equal(kit.root.children.length, 0); assert.equal(kit.root.parent, null); assert.equal(parent.children.length, 0);
     assert.equal(p.live.size, 0); assert.equal(p.portDisposals, 0); kit.dispose();
+    assert.equal(p.borrowedDisposals, 0);
   } finally { p.cleanup(); }
 });
 
