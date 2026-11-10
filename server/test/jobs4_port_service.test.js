@@ -8,7 +8,7 @@ import { createPortShips, register, finalizeDue } from '../src/game/jobs4/port.j
 import { createJobs4 } from '../src/game/jobs4/index.js';
 import { createV2Bus } from '../src/game/v2/bus.js';
 import { validateBusEvent } from '../../js/shared/v2/bus_events.js';
-import { realMsUntilGameHour } from '../../js/shared/v2/clock.js';
+import { V2_CLOCK_EPOCH_MS, realMsUntilGameHour } from '../../js/shared/v2/clock.js';
 import { loadTables, replayLog } from '../../tests/v2/harness.mjs';
 import { stevedorePlugin, scoreStevedoreRole } from '../../js/shared/v2/jobs/port/stevedore.js';
 import { shipStevedoreReplayTask, shipRolePlugin, gradeShipSignal } from '../../js/shared/v2/jobs/port/ship_shift.js';
@@ -32,7 +32,8 @@ before(async () => { db = await createDb({ driver: 'pglite', pgliteDir: 'memory'
 after(async () => { await db?.close(); });
 
 async function fixture(count = 2, extra = {}) {
-  let at = Date.now(); at = Math.ceil(at + realMsUntilGameHour(at, 8));
+  // A complete round must stay in the VN day containing its seeded history.
+  let at = Math.ceil(V2_CLOCK_EPOCH_MS + realMsUntilGameHour(V2_CLOCK_EPOCH_MS, 8));
   const ids = [], contexts = new Map(), sessions = new Map(), devices = new Map(), played = new Map();
   for (let i = 0; i < count; i++) {
     const id = (await db.one("INSERT INTO accounts(age_band,created_at) VALUES('18+',$1) RETURNING id", [new Date(at - 7 * 86400000)])).id;
@@ -290,7 +291,7 @@ test('G3g authority AFK and u18 limit at start/submit/finalization; u18 boosts o
 });
 
 test('G3g real replay uses jobs3 + jobs4 daily income and own G2 completed-job minutes', async () => {
-  const f = await fixture(); await f.setup();
+  const f = await fixture(2, { seedOf: () => 'nx84-daily-income' }); await f.setup();
   for (const [source, amount] of [['job_wage', 1750000],['job4_wage',1750000]]) await db.query('INSERT INTO wallet_ledger(account_id,idempotency_key,source,amount,balance,balance_version,created_at) VALUES($1,$2,$3,$4,0,1,$5)', [f.ids[0],source + f.ids[0],source,amount,new Date(f.now())]);
   await db.query("INSERT INTO v2_jobs4_task(account_id,task_id,job_id,rank,seed,task,status,expires_at,min_duration_s,finished_at,active_seconds) VALUES($1,$2,'boc_xep','hoc_viec','1','{}','done',$3,0,$3,9000)", [f.ids[0],'j4:' + randomUUID(),new Date(f.now())]);
   await stevedoreRound(f);
