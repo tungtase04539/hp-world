@@ -20,7 +20,7 @@ const inputs = [
 // Copy the actual generator and its local dependencies, not a reimplementation.
 // Missing tracked code/data is an error; only absent external inputs may skip.
 const pipeline = [
-  'tools/process_osm.mjs', 'tools/street_fit.mjs', 'tools/bgeom.mjs',
+  'tools/process_osm.mjs', 'tools/site_publication.mjs', 'tools/street_fit.mjs', 'tools/bgeom.mjs',
   'tools/debugmask.mjs', 'tools/pano_loop/list_full_551.json',
   'js/traffic_rules.js', 'js/xsection.js', 'js/landmark_polys.js',
 ];

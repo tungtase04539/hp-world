@@ -1,5 +1,9 @@
 # XB2c — runtime kit và các vòng follow-up
 
+## GBG2 host measurement (2026-11-10)
+
+Three fixed-final BASE boots per tier ran on RTX4060/D3D11 with the GBG1FUFU reset formula and exactly eight completed renders per shot. T3 A/A has 13/16, 13/16 and 14/16 exact views (134, 89 and 195 different pixels). T1 has 16/16 exact views in all three pairs, but all three capture audits retain UNKNOWN possible-browser PIDs and FAIL. Reset clocks and pass settings alone do not establish deterministic final state. Candidate and BASE/candidate rows are blocked by the recipe, without retries or tolerance. Separate current T1 night: 4/4 ROI PASS, signsRight=0.875442285410, both input audits PASS. Full tables, audits and raw evidence are in [GBG2_REPORT.md](GBG2_REPORT.md), `jobs-out/GBG2/summary.json` and `aa-native-t{3,1}/`. Historical strict FAIL and the broader XB2cH gates remain open.
+
 ## GBG1 host follow-up (2026-11-10)
 
 RTX4060/D3D11: T3 three repeated strict base/candidate matrices FAIL; night T1 signsRight=0.875442285410 (4/4 ROI PASS). Current inherited-error comparisons and full per-view evidence are in [GBG1_REPORT.md](GBG1_REPORT.md), jobs-out/GBG1/summary.json and identity-t3-r{1,2,3}.json. Historical box failure counts are not relabelled as current results. Broader residency/coverage, cache, context restore and full-art gates listed by XB2cH remain outside this host leftovers measurement.
@@ -83,4 +87,4 @@ Inventory ở `runtime-files.json`: `plan_core_data.js` 1,101,193 B và `cards_d
 
 Historical status (superseded by GBG1): STATUS: NO-GO: XB2cH strict OFF T3 lệch1pixel; night T1 signsRight=0,799673<0,8; selector17lỗi nền
 
-STATUS: NO-GO: GBG1 strict OFF FAIL; night T1 PASS; unresolved capture audit; see docs/GBG1_REPORT.md
+STATUS: NO-GO: GBG2 BASE A/A strict T3 pixels and capture audits fail; candidate identity remains unmeasured; night T1 PASS; broader XB2c gates remain open; see docs/GBG2_REPORT.md
