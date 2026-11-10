@@ -1,0 +1,293 @@
+{
+  "before": "2026-11-10T03:44:04.860Z",
+  "after": "2026-11-10T03:57:44.053Z",
+  "chromium": "156.0.8078.73",
+  "tier": 1,
+  "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "serviceWorkers": "block",
+  "viewport": [
+    640,
+    360
+  ],
+  "pairs": 8,
+  "eyeDelta": 0,
+  "quaternionDelta": 0,
+  "diagnostics": [
+    {
+      "phase": "before",
+      "diag": [],
+      "pageerrors": [],
+      "consoleErrors": [],
+      "httpErrors": [],
+      "failedRequests": [
+        {
+          "url": "http://127.0.0.1:42223/assets_lite/N1_Nam.glb",
+          "error": "net::ERR_ABORTED"
+        }
+      ],
+      "assetFetch": [
+        {
+          "url": "assets_lite/lechan.glb",
+          "started": 1794282248397,
+          "done": 1794282248408,
+          "bytes": 1492196,
+          "error": null
+        },
+        {
+          "url": "assets_lite/N1_Nam.glb",
+          "started": 1794282248515,
+          "done": 1794282248551,
+          "bytes": 4455124,
+          "error": null
+        }
+      ]
+    },
+    {
+      "phase": "after",
+      "diag": [],
+      "pageerrors": [],
+      "consoleErrors": [],
+      "httpErrors": [],
+      "failedRequests": [],
+      "assetFetch": [
+        {
+          "url": "assets_lite/lechan.glb",
+          "started": 1794283067780,
+          "done": 1794283067790,
+          "bytes": 1492196,
+          "error": null
+        },
+        {
+          "url": "assets_lite/N1_Nam.glb",
+          "started": 1794283067790,
+          "done": 1794283067889,
+          "bytes": 4455124,
+          "error": null
+        }
+      ]
+    }
+  ],
+  "contrast": {
+    "method": "WCAG sRGB luminance of screenshot; source glyph/board interiors projected at recorded camera, median per class",
+    "foregroundPixels": 898,
+    "backgroundPixels": 5281,
+    "foregroundLuminance": 0.7610542435774051,
+    "backgroundLuminance": 0.0176764328408184,
+    "ratio": 11.984293638600667
+  },
+  "digests": {
+    "SENS1F-before-I036.png": "b9e496fbd6f4767aa2c49106e17156e707e02446144c1abc409baa9ff70d6af6",
+    "SENS1F-before-I036-side.png": "974dea88deb81a1114533829ce214ec1da0d3509b1028389879804e0119326b5",
+    "SENS1F-before-I036-quay.png": "05c8ef9f012304a9327b0d432d5bd89735ed012a18f6cc3460c68220ed1bd193",
+    "SENS1F-before-I061.png": "1ccb490c3988dab807bea6ae8812c8c641c20e1e7511a6d71b001200ebb743b2",
+    "SENS1F-before-I062.png": "7a01a1d09c09af333813d056a90081f085c5d7a77b70e86d954d7e8b30e8a22f",
+    "SENS1F-before-I063.png": "8ceb07fa9cf6762ca5aedfb01455cbaf8db398521b526eac5fe072c1e9425e63",
+    "SENS1F-before-I061-night.png": "d28542ba3664703eff41aa461593b1dc67735382056be3b2e13f2a3d59c01719",
+    "SENS1F-before-I036-overview.png": "63f56ff414184abfa0719028e3015944bc64b0f989551939f63fb82bfc6dbfc3",
+    "SENS1F-after-I036.png": "70404a02a6eaf4503a42868f1cf37aefa463fee8c42c5a0335b93ea834144e39",
+    "SENS1F-after-I036-side.png": "323c6d70cd64ca903971a186bd80159b58691d21d2769073ff57092ddf45217f",
+    "SENS1F-after-I036-quay.png": "9883a63025da5494e957df51f15e801660d3fb4ebb4b341be6b740faa354bb69",
+    "SENS1F-after-I061.png": "b5e900d96b328ade83dc1b1f41239ddd6ac5154d44101aedec480b7022de94d6",
+    "SENS1F-after-I062.png": "28ea986cd647d2121924472e7871f9f9663d4d63017c173e222b975c3dc85e5f",
+    "SENS1F-after-I063.png": "74e125856e158dda56130441b53848e859a0fe9d243f00601a5ca6f0d316c928",
+    "SENS1F-after-I061-night.png": "0e574c51f9412f761e362d1f4cc7878d009a9cfb5020dfb747b7530c7e8e3d3b",
+    "SENS1F-after-I036-overview.png": "6c1ee29b62347ea0d59c741bb2388aee43eefa8be54e8672c66b3a9157799596"
+  },
+  "pass": true,
+  "contrastDayNight": {
+    "I061": {
+      "ratio": 4.91024616314584,
+      "groups": {
+        "foreground": {
+          "n": 898,
+          "medianRGB": [
+            134.0,
+            139.0,
+            146.0
+          ],
+          "medianLuminance": 0.2560889290858976
+        },
+        "background": {
+          "n": 5281,
+          "medianRGB": [
+            29,
+            29,
+            30
+          ],
+          "medianLuminance": 0.012336778832651437
+        }
+      },
+      "method": "same recorded camera and source-interior sample positions on native daytime/night PNG"
+    },
+    "I061-night": {
+      "ratio": 11.984293638600667,
+      "groups": {
+        "foreground": {
+          "n": 898,
+          "medianRGB": [
+            227.0,
+            226.0,
+            224.0
+          ],
+          "medianLuminance": 0.7610542435774051
+        },
+        "background": {
+          "n": 5281,
+          "medianRGB": [
+            31,
+            37,
+            40
+          ],
+          "medianLuminance": 0.0176764328408184
+        }
+      },
+      "method": "same recorded camera and source-interior sample positions on native daytime/night PNG"
+    }
+  },
+  "imageStats": [
+    {
+      "phase": "before",
+      "id": "I036",
+      "size": [
+        640,
+        360
+      ],
+      "luminanceStd": 0.1935559199855325
+    },
+    {
+      "phase": "before",
+      "id": "I036-side",
+      "size": [
+        640,
+        360
+      ],
+      "luminanceStd": 0.2200400344428259
+    },
+    {
+      "phase": "before",
+      "id": "I036-quay",
+      "size": [
+        640,
+        360
+      ],
+      "luminanceStd": 0.21116002243978405
+    },
+    {
+      "phase": "before",
+      "id": "I061",
+      "size": [
+        640,
+        360
+      ],
+      "luminanceStd": 0.24374613161192288
+    },
+    {
+      "phase": "before",
+      "id": "I062",
+      "size": [
+        640,
+        360
+      ],
+      "luminanceStd": 0.1919088471688408
+    },
+    {
+      "phase": "before",
+      "id": "I063",
+      "size": [
+        640,
+        360
+      ],
+      "luminanceStd": 0.19772570657277494
+    },
+    {
+      "phase": "before",
+      "id": "I061-night",
+      "size": [
+        640,
+        360
+      ],
+      "luminanceStd": 0.10521663445783795
+    },
+    {
+      "phase": "before",
+      "id": "I036-overview",
+      "size": [
+        640,
+        360
+      ],
+      "luminanceStd": 0.24313129766389338
+    },
+    {
+      "phase": "after",
+      "id": "I036",
+      "size": [
+        640,
+        360
+      ],
+      "luminanceStd": 0.22444344887160245
+    },
+    {
+      "phase": "after",
+      "id": "I036-side",
+      "size": [
+        640,
+        360
+      ],
+      "luminanceStd": 0.2681445286980836
+    },
+    {
+      "phase": "after",
+      "id": "I036-quay",
+      "size": [
+        640,
+        360
+      ],
+      "luminanceStd": 0.3017157417871886
+    },
+    {
+      "phase": "after",
+      "id": "I061",
+      "size": [
+        640,
+        360
+      ],
+      "luminanceStd": 0.31448696031983087
+    },
+    {
+      "phase": "after",
+      "id": "I062",
+      "size": [
+        640,
+        360
+      ],
+      "luminanceStd": 0.22065501466202952
+    },
+    {
+      "phase": "after",
+      "id": "I063",
+      "size": [
+        640,
+        360
+      ],
+      "luminanceStd": 0.17531478597176983
+    },
+    {
+      "phase": "after",
+      "id": "I061-night",
+      "size": [
+        640,
+        360
+      ],
+      "luminanceStd": 0.1213845172682583
+    },
+    {
+      "phase": "after",
+      "id": "I036-overview",
+      "size": [
+        640,
+        360
+      ],
+      "luminanceStd": 0.28497183784746843
+    }
+  ]
+}

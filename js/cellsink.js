@@ -368,9 +368,9 @@ const OPEN_VETO = { H: 4, CELLS: 30, THIN: 3.5, FILL: 0.3 };
 // token (đã bỏ số đuôi) → công trình danh tính. Khớp ĐÚNG token; tiền tố dài khớp startsWith.
 const CIVIC_EXACT = new Set(['ubnd', 'ub', 'nvh', 'cdc', 'hcdc', 'bv', 'bvps', 'cho', 'den', 'dinh', 'chua', 'yte', 'svd',
   'bidv', 'msb', 'acb', 'vib', 'scb', 'vab', 'vcb', 'baoviet', 'gate', 'cong', 'tt', 'thuvien', 'school', 'truong', 'cdkt']);
-const CIVIC_PREFIX = ['congso', 'conso', 'coquan', 'truso', 'chicucthue', 'sotuphap', 'thanhdoan', 'danguy', 'banchqs',
+const CIVIC_PREFIX = ['congso', 'conso', 'coquan', 'truso', 'chicucthue', 'sotuphap', 'thanhdoan', 'danguy',
   'vanhoa', 'nhahoi', 'hoitruong', 'congvu', 'dienluc', 'tramyte', 'ytehongbang', 'benhvien', 'truongcong', 'mamnon', 'thpt',
-  'thcs', 'nhatho', 'chocon', 'market', 'bazaar', 'khachsan', 'nhakhach', 'haiquan', 'hanghai', 'cangvu', 'beboi',
+  'thcs', 'nhatho', 'chocon', 'market', 'bazaar', 'khachsan', 'nhakhach', 'hanghai', 'cangvu', 'beboi',
   'khandai', 'newschool', 'skyline', 'legend',
   'congthu', 'dinhphap', 'congty'];   // công thự / dinh thự Pháp (công sở thời Pháp) + khuôn viên công ty có cổng-cờ
 // cao ốc văn phòng/kính có tên (5-7 tầng, thấp hơn TOWER_H) — dáng riêng nhìn từ pano → giữ như tháp
@@ -382,7 +382,7 @@ const HERIT_RE = /phap|bietthu|biethu|villa|colonial|arcade|mansard|manoir|turre
 // ghi đè tay theo tên đầy đủ (đối chiếu pano: công trình đứng riêng có danh tính / nhà nhầm token)
 const NAME_KIND = {
   nhahang_bocong_hd: 'civic',     // nhà hàng bo cong đứng giữa bãi giải toả Hoàng Diệu (pano_015-021)
-  x46_gate: 'civic', tambac_phothuyen: 'house', cb_lam_block: 'house',
+  tambac_phothuyen: 'house', cb_lam_block: 'house',
   tt_vanhoa: 'civic', samnec: 'house', pico_bachdang: 'house',
   tb_tapthe_cho: 'house', w4_maytinh_hanghai: 'house',   // 'cho'/'hanghai' ở đây là tên phố/tiệm, không phải chợ/cơ quan
   tb_goldstar: 'civic', tb_goldstar_thap: 'civic',       // bệnh viện quốc tế (pano_537-540)
@@ -391,7 +391,6 @@ const NAME_KIND = {
   tb_fiin_wing: 'civic', tb_antra_wing: 'civic',          // cánh VP sau cổng tb_fiin_cong / tb_antra_cong
   // nhà RIÊNG dựng đúng ảnh (không phải dãy sinh tự động) — fabric chung không tái tạo được
   w5_cafe_gach_dth: 'bespoke',                            // quán cà phê tường gạch hoa thông gió (pano_048_h090)
-  v2_haithanh_bld: 'civic',                               // khối VP 5T sau cổng 3 cột cờ (cùng khuôn viên v2_cong_haithanh)
   w5_phonglan_bld: 'tower',                               // cao ốc kính 6T có tên (pano_048)
 };
 // token bỏ số nhà đuôi (kể cả '17a', '246b'): 'w5_cdc17a' → ['w', 'cdc']
