@@ -1,6 +1,7 @@
 // G23 D3 renderer: instanced primitives, original procedural canvases, owned resources.
 import * as THREE from 'three';
 import {makeHumanoid} from '../../character.js';
+export const SPECIAL_MATERIAL_PORT_VERSION = 1;
 const DEG=Math.PI/180;
 export const checkTier=tier=>{if(!Number.isInteger(tier)||tier<0||tier>3)throw TypeError('invalid_tier');return tier;};
 export const rectMatrix=r=>new THREE.Matrix4().makeTranslation(r.x+r.w/2,r.o?.y??0,r.z+r.d/2)
@@ -29,8 +30,41 @@ function recipe(name,tier) {
   }else {for(let i=0;i<150;i++){g.fillStyle=i%2?'rgba(0,0,0,.025)':'rgba(255,255,255,.04)';g.fillRect(i*53%128,i*79%128,3,3);}}
   return c;
 }
-export function createKit(data,tier) {
-  checkTier(tier);const resources=new Set(),batches=new Map(),materials=new Map(),labels=[],occluders=[];
+export function createKit(data,tier,{materialPort,cellId}={}) {
+  checkTier(tier);
+  if(materialPort!=null&&(materialPort.version!==SPECIAL_MATERIAL_PORT_VERSION||typeof materialPort.bind!=='function'||typeof materialPort.then==='function'||typeof cellId!=='string'||!cellId))throw TypeError('invalid_special_material_port');
+  const resources=new Set(),batches=new Map(),materials=new Map(),labels=[],occluders=[],bindings=[];
+  const routes={converted:0,local:0};let disposed=false;
+  function dispose(){if(disposed)return;disposed=true;let failure;
+    // Bindings borrow maps/geometry owned below. Release them before their inputs.
+    for(const release of bindings.splice(0).reverse())try{release();}catch(error){failure??=error;}
+    for(const r of resources)try{r.dispose?.();}catch(error){failure??=error;}
+    resources.clear();if(failure)throw failure;
+  }
+  function bind(mesh,materialClass,{primitive='b',paint,feature='direct'}={}){
+    if(!materialPort)return mesh;
+    if(disposed)throw Error('special_kit_disposed');
+    let binding;
+    try{
+      const material=mesh.material,g=mesh.geometry;
+      mesh.updateMatrix();
+      const state=Object.freeze(Object.fromEntries(['transparent','opacity','depthWrite','side','forceSinglePass','blending','toneMapped','roughness','metalness','alphaTest'].filter(k=>material[k]!==undefined).map(k=>[k,material[k]])));
+      const descriptor=Object.freeze({cellId,materialClass,tier,primitive,feature,paint:Object.freeze((Array.isArray(paint)?paint:[paint??'#'+material.color.getHexString()]).map(c=>'#'+new THREE.Color(c).getHexString())),
+        g23Taper:g.getAttribute('g23Taper')??null,g23Uv:g.getAttribute('g23Uv')??null,g23Opacity:g.getAttribute('g23Opacity')??null,map:material.map??null,normal:material.normalMap??null,state});
+      binding=materialPort.bind(mesh,descriptor);
+      if(binding&&typeof binding.then==='function'){
+        Promise.resolve(binding).then(late=>late?.release?.(),()=>{}).catch(()=>{});
+        binding=null;throw TypeError('special_material_bind_must_be_synchronous');
+      }
+      if(!binding?.material?.isMaterial||!['converted','local'].includes(binding.route)||typeof binding.release!=='function')throw TypeError('invalid_special_material_binding');
+      if(binding.route==='local'&&binding.material!==material)throw TypeError('special_local_material_must_be_retained');
+      if(material.isMeshStandardMaterial&&binding.route!=='converted')throw TypeError('special_standard_material_requires_conversion');
+      if(binding.route==='converted'&&(!binding.material.userData?.gfx||mesh.instanceColor||!['gfxLayer','gfxTint','gfxAux'].every(k=>g.getAttribute(k))))throw TypeError('invalid_special_material_conversion');
+      mesh.material=binding.material;mesh.userData.__specialMaterialRoute=binding.route;let live=true;
+      bindings.push(()=>{if(live){live=false;binding.release();}});routes[binding.route]++;return mesh;
+    }catch(error){try{binding?.release?.();}catch{}try{dispose();}catch{}throw error;}
+  }
+  const stats=()=>({materialRoutes:{...routes},liveBindings:bindings.length});
   const colour=token=>data.materials.colours[token]??token;
   const own=r=>{resources.add(r);return r;};
   const texture=(c,repeat=false)=>{const t=own(new THREE.CanvasTexture(c));t.colorSpace=THREE.SRGBColorSpace;t.minFilter=THREE.LinearFilter;t.generateMipmaps=false;if(repeat)t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;};
@@ -88,16 +122,19 @@ export function createKit(data,tier) {
     const mat=own(new THREE.MeshStandardMaterial({map:texture(recipe(kind,tier),true),color:colour(token),roughness:.6}));
     const geo=own(new THREE.PlaneGeometry(cell.W,cell.D));const uv=geo.attributes.uv;
     const tile=kind==='marble'?2.4:kind==='cement_tile'?.8:1;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*cell.W/tile,uv.getY(i)*cell.D/tile);
-    const mesh=new THREE.Mesh(geo,mat);mesh.rotation.x=-Math.PI/2;mesh.position.set(cell.W/2,0,cell.D/2);return mesh;
+    const mesh=new THREE.Mesh(geo,mat);mesh.rotation.x=-Math.PI/2;mesh.position.set(cell.W/2,0,cell.D/2);return bind(mesh,'floor',{primitive:'floor',paint:colour(token),feature:'floor'});
   }
   function lightPools(points,{colour:token='l.warm',opacity=.25}={}){
     const [c,g]=canvas(64,64),grad=g.createRadialGradient(32,32,0,32,32,32);
     grad.addColorStop(0,'rgba(255,255,255,1)');grad.addColorStop(.35,'rgba(255,255,255,.55)');grad.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=grad;g.fillRect(0,0,64,64);
     const mat=own(new THREE.MeshBasicMaterial({map:texture(c),color:colour(token),transparent:true,opacity,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}));
     const geo=own(new THREE.PlaneGeometry(1,1)),mesh=own(new THREE.InstancedMesh(geo,mat,points.length)),dummy=new THREE.Object3D();
-    points.forEach(([x,y,z,diameter=2],i)=>{dummy.position.set(x,y,z);dummy.rotation.x=-Math.PI/2;dummy.scale.set(diameter,diameter,1);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);});mesh.computeBoundingSphere();return mesh;
+    points.forEach(([x,y,z,diameter=2],i)=>{dummy.position.set(x,y,z);dummy.rotation.x=-Math.PI/2;dummy.scale.set(diameter,diameter,1);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);});mesh.computeBoundingSphere();return bind(mesh,'lightPool',{primitive:'p',feature:'light-pool'});
   }
   function build(root){
+    if(materialPort&&disposed)throw Error('special_kit_disposed');
+    const inserted=[];
+    try{
     for(const [key,items]of batches){
       const [primitive,cls,fading]=key.split(':'),geo=own(primitive==='b'?new THREE.BoxGeometry(1,1,1):primitive==='c'?new THREE.CylinderGeometry(1,1,1,data.budgets.cyl['T'+tier]):new THREE.PlaneGeometry(1,1));
       geo.setAttribute('color',new THREE.Float32BufferAttribute(new Float32Array(geo.attributes.position.count*3).fill(1),3));
@@ -119,9 +156,17 @@ export function createKit(data,tier) {
         occluders.push({opacity,bounds:items.map(i=>geo.boundingBox.clone().applyMatrix4(i.matrix).expandByScalar(2)),kinds:items.map(i=>i.fade)});
       }
       const mesh=own(new THREE.InstancedMesh(geo,mat,items.length));mesh.name='d3:'+key;
-      items.forEach((item,i)=>{mesh.setMatrixAt(i,item.matrix);mesh.setColorAt(i,new THREE.Color(item.colour));});mesh.computeBoundingSphere();root.add(mesh);
+      items.forEach((item,i)=>mesh.setMatrixAt(i,item.matrix));mesh.computeBoundingSphere();bind(mesh,cls,{primitive,paint:items.map(i=>i.colour),feature:fading?'fade':'batch'});
+      // XB3 receives paint through gfxTint. Legacy G23 keeps its instanceColor
+      // attribute, which is deliberately installed only after a local bind.
+      if(!materialPort||mesh.userData.__specialMaterialRoute==='local')items.forEach((item,i)=>mesh.setColorAt(i,new THREE.Color(item.colour)));
+      inserted.push(mesh);root.add(mesh);
     }
     return root;
+    }catch(error){
+      if(materialPort){for(const mesh of inserted)root.remove(mesh);try{dispose();}catch{}}
+      throw error;
+    }
   }
   const sight=new THREE.Ray(),direction=new THREE.Vector3(),hit=new THREE.Vector3();
   function occlude(camera,player){
@@ -133,11 +178,11 @@ export function createKit(data,tier) {
       if(changed)opacity.needsUpdate=true;
     }
   }
-  const dispose=()=>{for(const r of resources)r.dispose?.();resources.clear();};
-  return {add,box,prop,sign,label,floor,lightPools,build,own,colour,texture,labels,material,occlude,occluders,dispose};
+  return {add,box,prop,sign,label,floor,lightPools,build,own,colour,texture,labels,material,bind,stats,occlude,occluders,dispose};
 }
 
-export function createView(data,{tier=1,cell,now=0},buildCell){
+export function createView(data,{tier=1,cell,now=0,materialPort},buildCell){
+  if(materialPort!=null&&(materialPort.version!==SPECIAL_MATERIAL_PORT_VERSION||typeof materialPort.bind!=='function'||typeof materialPort.then==='function'))throw TypeError('invalid_special_material_port');
   checkTier(tier);const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(43,16/9,.1,120);
   scene.background=new THREE.Color('#172c32');
   const hemi=new THREE.HemisphereLight(...data.lights.day.hemi),sun=new THREE.DirectionalLight(...data.lights.day.sun.slice(0,2));sun.position.set(3,12,8);scene.add(hemi,sun);
@@ -146,7 +191,7 @@ export function createView(data,{tier=1,cell,now=0},buildCell){
   // blob already owns a material; retain it so disposal releases that instance.
   const cloned=new Map();actor.group.traverse(o=>{if(o.isSkinnedMesh&&o.material){if(!cloned.has(o.material))cloned.set(o.material,o.material.clone());o.material=cloned.get(o.material);}if(o.customDepthMaterial)o.customDepthMaterial=o.customDepthMaterial.clone();});
   scene.add(actor.group);actor.group.name='special-player';
-  let current=null,disposed=false,portrait=false,player={x:.8,z:16.5,y:0,yaw:90},time=typeof now==='number'?now:0;
+  let current=null,disposed=false,cellEpoch=0,portrait=false,player={x:.8,z:16.5,y:0,yaw:90},time=typeof now==='number'?now:0;
   const size=new THREE.Vector2(640,360),target=new THREE.Vector3(),offset=new THREE.Vector3(),sightTarget=new THREE.Vector3();
   const resources=new Set(),skeletons=new Set();
   const ringGeo=new THREE.RingGeometry(.4,.45,20),ringMat=new THREE.MeshBasicMaterial({color:'#cf2b1b',side:THREE.DoubleSide,transparent:true,opacity:.8,depthWrite:false}),rings=new THREE.InstancedMesh(ringGeo,ringMat,24);
@@ -160,10 +205,16 @@ export function createView(data,{tier=1,cell,now=0},buildCell){
     for(const m of current.fade??[]){m.material.opacity=.25;m.material.transparent=true;}
   }
   function setCell(id){if(disposed)return;if(current?.cell.id===id)return;
-    if(current){current.dispose();scene.remove(current.group);}current=buildCell(id,tier);current.group.name='special-cell:'+id;scene.add(current.group);
-    const entry=current.cell.pointsOut.find(p=>p.act==='leave'||p.id==='door'||p.id==='toLeft')??{x:.8,z:16.5};player={x:entry.x,z:entry.z,y:0,yaw:entry.yaw??90};update({now:time,player});
+    const token=++cellEpoch;
+    const previous=current;current=null;if(previous){scene.remove(previous.group);previous.dispose();}
+    if(disposed||token!==cellEpoch)return;
+    const created=buildCell(id,tier,{materialPort,cellId:id});
+    if(disposed||token!==cellEpoch){created.dispose();return;}
+    current=created;current.group.name='special-cell:'+id;scene.add(current.group);
+    try{const entry=current.cell.pointsOut.find(p=>p.act==='leave'||p.id==='door'||p.id==='toLeft')??{x:.8,z:16.5};player={x:entry.x,z:entry.z,y:0,yaw:entry.yaw??90};update({now:time,player});}
+    catch(error){if(current===created)current=null;scene.remove(created.group);created.dispose();throw error;}
   }
-  function rebuild(){if(disposed||!current)return;const id=current.cell.id,p={...player};current.dispose();scene.remove(current.group);current=null;setCell(id);update({player:p});}
+  function rebuild(){if(disposed||!current)return;const id=current.cell.id,p={...player};const previous=current;current=null;scene.remove(previous.group);previous.dispose();setCell(id);update({player:p});}
   function update(state={}){if(disposed)return;
     if(state.cell&&state.cell!==current?.cell.id)setCell(state.cell);
     if(Number.isFinite(state.now))time=state.now;if(state.player){if(![state.player.x,state.player.z].every(Number.isFinite))throw TypeError('invalid_player');player={...state.player};}
@@ -179,12 +230,13 @@ export function createView(data,{tier=1,cell,now=0},buildCell){
     renderer.setRenderTarget(null);try{renderer.render(scene,camera);}finally{renderer.toneMapping=tone;renderer.toneMappingExposure=exposure;}
   }
   function stats(){let calls=0,triangles=0;scene.traverseVisible(o=>{if(o.isMesh){calls++;triangles+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3*(o.isInstancedMesh?o.count:1);}});return {tier,cell:current?.cell.id,calls,triangles,static:current?.staticStats,labels:[...(current?.labels??[])],...(current?.stats?.()??{})};}
-  function dispose(){if(disposed)return;disposed=true;current?.dispose();
+  function dispose(){if(disposed)return;disposed=true;++cellEpoch;let failure;
+    try{current?.dispose();}catch(error){failure=error;}
     actor.disposeHelmet?.();actor.group.traverse(o=>{if(o.geometry)resources.add(o.geometry);for(const m of [o.material,o.customDepthMaterial])if(m){resources.add(m);for(const t of Object.values(m))if(t?.isTexture)resources.add(t);}if(o.skeleton)skeletons.add(o.skeleton);});
-    for(const s of skeletons)s.dispose();for(const r of resources)r.dispose?.();resources.clear();scene.clear();current=null;
+    for(const s of skeletons)s.dispose();for(const r of resources)r.dispose?.();resources.clear();scene.clear();current=null;if(failure)throw failure;
   }
   const view={scene,camera,update,setCell,rebuild,render,resize,dispose,stats,setMarkers,get cell(){return current?.cell;},get current(){return current;},get currentPlayer(){return player;},get time(){return time;},hemi,sun};
-  setCell(cell);return view;
+  try{setCell(cell);return view;}catch(error){dispose();throw error;}
 }
 export function measure(group){let calls=0,triangles=0;group.traverseVisible(o=>{if(o.isMesh){calls++;triangles+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3*(o.isInstancedMesh?o.count:1);}});return {calls,triangles};}
 export function shell(kit,c){

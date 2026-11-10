@@ -19,9 +19,10 @@ const copyLots=input=>{
   }));
 };
 
-export function installSpecialPlaces(game,{enabled,lotStates={},openPhone,eventsTable,eventSeed,now=Date.now,shopsTable,npcFill=true,seating=true}={}){
+export function installSpecialPlaces(game,{enabled,lotStates={},openPhone,eventsTable,eventSeed,now=Date.now,shopsTable,npcFill=true,seating=true,materialPort}={}){
   if(!(enabled??isV2Enabled({search:globalThis.location?.search??''})))return null;
   if(!game?.interior?.transition||!game.interior.adopt||typeof now!=='function'||typeof npcFill!=='boolean'||typeof seating!=='boolean')throw TypeError('invalid_special_host');
+  if(materialPort!=null&&(materialPort.version!==1||typeof materialPort.bind!=='function'||typeof materialPort.then==='function'))throw TypeError('invalid_special_material_port');
   const places=specialPlaces(),seed=eventSeed??DEFAULT_EVENT_SEED,doc=globalThis.document,win=globalThis.window;
   const tr=(vi,en)=>doc?.documentElement?.lang==='en'?en:vi;
   const label=(vi,en)=>`<b>E</b> — ${tr(vi,en)}`;
@@ -201,7 +202,7 @@ export function installSpecialPlaces(game,{enabled,lotStates={},openPhone,events
   }
   async function changeCell(id){
     if(dead||changing||!view||!layout.cellById(id))return;const token=epoch,source=cell;changing=true;
-    try{await game.interior.transition(()=>{if(token!==epoch||!view)return;schedulePanel?.remove();schedulePanel=null;cell=id;view.setCell(id);keys.clear();occupied.clear();setPlayer({...entryFor(id,source),y:0});refreshShow();});}finally{if(token===epoch)changing=false;}
+    try{await game.interior.transition(()=>{if(token!==epoch||!view)return;schedulePanel?.remove();schedulePanel=null;view.setCell(id);if(token!==epoch||dead||!view)return;cell=id;keys.clear();occupied.clear();setPlayer({...entryFor(id,source),y:0});refreshShow();});}catch(error){if(token===epoch)cleanup();throw error;}finally{if(token===epoch)changing=false;}
   }
   async function enter(id){
     if(dead||busy||place||game.interior.active)return false;const target=specialPlaceById(id);if(!target)return false;
@@ -212,8 +213,9 @@ export function installSpecialPlaces(game,{enabled,lotStates={},openPhone,events
       await game.interior.transition(()=>{
         if(token!==epoch||dead||game.interior.active)return;
         if(game.pState?.mounted)game.dismountNow?.();game.releaseKeys?.();place=target;cell=target.module==='nhahat'?'nhahat_sanh':target.cell;
-        const options={tier:game.tier??0,cell,now:time()},factory=target.module==='chosat'?marketModule.createChosatScene:theatreModule.createNhahatScene;
-        view=factory(target.module==='chosat'?{...options,lots:sceneLots(),npcFill}:{...options,showState:override??emptyShow(),seating});
+        const options={tier:game.tier??0,cell,now:time(),materialPort},factory=target.module==='chosat'?marketModule.createChosatScene:theatreModule.createNhahatScene;
+        const created=factory(target.module==='chosat'?{...options,lots:sceneLots(),npcFill}:{...options,showState:override??emptyShow(),seating});
+        if(token!==epoch||dead){created.dispose();return;}view=created;
         player={...entryFor(cell),y:0};lastFrame=null;view.update({player});game.interior.adopt({render:frame,leave});mountPanel();
         listen(win,'keydown',keydown,true);listen(win,'keyup',keyup,true);listen(win,'blur',()=>keys.clear());
         startShowClock();paintActions();
@@ -232,7 +234,9 @@ export function installSpecialPlaces(game,{enabled,lotStates={},openPhone,events
   async function leave(){
     if(leaving)return leaving;
     const token=++epoch,door=place?.door;
-    if(!view){busy=false;return;}
+    // A bind may re-enter leave before the constructor returns its scene.
+    // Clear the pending place too; the enter epoch releases that late scene.
+    if(!view){cleanup();busy=false;return;}
     busy=true;changing=true;keys.clear();game.releaseKeys?.();
     leaving=Promise.resolve(game.interior.transition(()=>{if(token===epoch)exitAt(door);}));
     try{await leaving;}finally{leaving=null;if(token===epoch)busy=false;}
