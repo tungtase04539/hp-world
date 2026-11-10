@@ -1,0 +1,7 @@
+{
+  "parent": "current noibo ASSETS_SHA (STORAGE RULE; laptop resolves exact object)",
+  "observedPin": "0120be106238e95d8db230ce960061a1defa15ec",
+  "onlyPaths": [],
+  "releaseAllowed": false,
+  "instructions": "No passing rows: no storage commit, catalogue edit or repin."
+}
