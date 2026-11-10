@@ -1,5 +1,10 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import {spawn} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
 import {nearBuffer} from '../../tools/qa/cd12c/scope.mjs';
 
 const roadIndices = [104, 406, 407, 590, 591, 592, 593];
@@ -69,4 +74,126 @@ export function assertRoadScope({historical, baseline, current, data, primitives
     outsideBuckets: Object.keys(outside).length,
     outsidePrimitives: Object.values(outside).reduce((n, row) => n + row.count, 0),
   };
+}
+
+// NX79: lifecycle of the existing capture's nested runner. The checker above
+// remains synchronous and takes exactly the same explicit proof inputs.
+const e3Names = [
+  'E3 scope: export and road-index contracts remain local',
+  'E3 scope: changed mesh tiles intersect only the permitted buffers',
+  'E3 scope: no changed primitive vertex crosses radius 1550 m',
+];
+export async function runRoadScopeChild({
+  args = ['--import', './tests/net/register.mjs', '--test', '--test-concurrency=1', '--test-reporter=tap',
+    'tests/net/traffic_cd12c_mapdata_scope.test.mjs'],
+  expectedNames = e3Names, signal, onResult, env: overrides = {},
+} = {}) {
+  assert.equal(args.some(arg => /^--test-(?:name-pattern|skip-pattern|only)(?:=|$)/.test(arg)), false, 'child argv cannot filter tests');
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'nx37-child-'));
+  const env = Object.fromEntries(Object.entries({...process.env, ...overrides}).filter(([key]) =>
+    !key.startsWith('NODE_TEST_') && key !== 'NODE_OPTIONS' && key !== 'NX37_CHILD_DIR'));
+  env.NX37_CHILD_DIR = directory;
+  const command = [process.execPath, '--import', fileURLToPath(new URL('../net/fixtures/nx79/child-owner.mjs', import.meta.url)), ...args];
+  fs.writeFileSync(path.join(directory, 'input.json'), JSON.stringify({directory, owner: process.pid, command}));
+  let stdout = '', stderr = '', child, code, exitSignal, spawnError, reason, forced = false;
+  let closeResolve, stopFailedResolve, terminationCode;
+  const stopFailed = new Promise(resolve => { stopFailedResolve = resolve; });
+  const closed = new Promise(resolve => { closeResolve = resolve; });
+  const started = Date.now();
+  let childExited = false;
+  const workers = () => {
+    const file = path.join(directory, 'workers.jsonl');
+    if (!fs.existsSync(file)) return [];
+    return fs.readFileSync(file, 'utf8').trim().split('\n').filter(Boolean).map(JSON.parse);
+  };
+  const alive = pid => {
+    try { process.kill(pid, 0); return true; } catch (error) { if (error.code === 'ESRCH') return false; throw error; }
+  };
+  const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+  const liveWorkers = () => workers().filter(e => e.type === 'start' && e.pid !== child?.pid && alive(e.pid));
+  const send = (pid, sig) => { try { process.kill(pid, sig); } catch (error) { if (error.code !== 'ESRCH') throw error; } };
+  let stopping;
+  const stop = why => {
+    reason ||= why;
+    if (stopping) return stopping;
+    stopping = (async () => {
+      // Terminate the workers first so their controller can reap them and
+      // drain the real TAP streams. No process outside this invocation is used.
+      for (const worker of liveWorkers()) send(worker.pid, 'SIGTERM');
+      const grace = Date.now() + 750;
+      while (child && !childExited && Date.now() < grace) await wait(10);
+      if (child && !childExited) child.kill('SIGTERM');
+      const deadline = Date.now() + 1000;
+      while ((child && !childExited || liveWorkers().length) && Date.now() < deadline) {
+        for (const worker of liveWorkers()) send(worker.pid, 'SIGTERM');
+        await wait(10);
+      }
+      if (child && !childExited || liveWorkers().length) {
+        forced = true;
+        for (const worker of liveWorkers()) send(worker.pid, 'SIGKILL');
+        if (child && !childExited) child.kill('SIGKILL');
+      }
+      await Promise.race([closed, wait(1000).then(() => { throw Error('NX37 child close exceeded teardown bound'); })]);
+      const reapUntil = Date.now() + 1000;
+      while (liveWorkers().length && Date.now() < reapUntil) await wait(10);
+      assert.equal(liveWorkers().length, 0, 'NX37 child workers must be reaped');
+    })();
+    stopping.catch(stopFailedResolve);
+    return stopping;
+  };
+  const aborted = () => { void stop(new Error('NX37 child aborted', {cause: signal?.reason})); };
+  const terminated = () => { terminationCode = 143; void stop(new Error('NX37 owner terminated')); };
+  const interrupted = () => { terminationCode = 130; void stop(new Error('NX37 owner interrupted')); };
+  let timer;
+  let result;
+  try {
+    child = spawn(command[0], command.slice(1), {cwd: fileURLToPath(new URL('../../', import.meta.url)), env,
+      stdio: ['ignore', 'pipe', 'pipe']});
+    child.once('error', error => { spawnError = error; });
+    child.once('exit', () => { childExited = true; });
+    child.once('close', (status, sig) => { code = status; exitSignal = sig; closeResolve(); });
+    const append = key => chunk => {
+      if (key === 'stdout') stdout += chunk; else stderr += chunk;
+      if (stdout.length + stderr.length > 4 * 1024 * 1024) void stop(new Error('NX37 child output limit exceeded'));
+    };
+    child.stdout.on('data', append('stdout')); child.stderr.on('data', append('stderr'));
+    process.once('SIGTERM', terminated); process.once('SIGINT', interrupted);
+    signal?.addEventListener('abort', aborted, {once: true});
+    timer = setTimeout(() => { void stop(new Error('NX37 child deadline exceeded')); }, 100_000);
+    if (signal?.aborted) aborted();
+    const teardownError = await Promise.race([closed.then(() => null), stopFailed]);
+    if (teardownError) throw teardownError;
+    if (stopping) await stopping;
+    // close belongs to the controller; independently require every recorded
+    // worker to have exited before releasing its per-invocation input tree.
+    if (liveWorkers().length) await stop(new Error('NX37 child left unfinished workers'));
+    const journal = workers();
+    const names = [...stdout.matchAll(/^ok \d+ - (.+)$/gm)].map(match => match[1]);
+    result = {status: code, error: spawnError, pid: child.pid, command, directory, code, signal: exitSignal, durationMs: Date.now() - started,
+      forced, reason: reason?.message ?? null, workers: journal, names, stdout, stderr};
+    assert.ifError(spawnError);
+    assert.ifError(reason);
+    assert.equal(forced, false, 'NX37 child forced teardown');
+    assert.equal(code, 0, `existing production-capture scope test failed; exit ${code}, signal ${exitSignal}:\n${stdout}\n${stderr}`);
+    assert.equal(exitSignal, null, `existing capture child signal ${exitSignal}`);
+    assert.match(stdout, new RegExp(`# tests ${expectedNames.length}\\b`), 'complete child TAP named-test inventory');
+    assert.match(stdout, /# skipped 0\b/);
+    assert.match(stdout, new RegExp(`# pass ${expectedNames.length}\\b`));
+    assert.match(stdout, /# fail 0\b/);
+    assert.match(stdout, /# cancelled 0\b/);
+    assert.match(stdout, /# todo 0\b/);
+    assert.match(stdout, new RegExp(`^1\\.\\.${expectedNames.length}$`, 'm'));
+    assert.doesNotMatch(stdout, /^not ok |^ok .*# (?:SKIP|TODO)\b/gm);
+    assert.deepEqual(names, expectedNames, 'complete child named-test inventory');
+    assert.equal(journal.filter(e => e.type === 'start').length, journal.filter(e => e.type === 'exit').length,
+      'every child worker must record exit');
+    return result;
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener('abort', aborted);
+    process.removeListener('SIGTERM', terminated); process.removeListener('SIGINT', interrupted);
+    fs.rmSync(directory, {recursive: true, force: true});
+    if (result) onResult?.(result);
+    if (terminationCode) process.exit(terminationCode);
+  }
 }
