@@ -6,14 +6,34 @@ import { createPortProps } from './props.js';
 import { PORT_DESIGN } from '../../shared/v2/jobs/port/design.js';
 import { freezeData } from '../../shared/v2/econ.js';
 
-export const createPilotProps = Object.freeze(({task,profile='T1',design=PORT_DESIGN,materialFactory,canvasFactory}={}) => {
+export const PORT_CONSUMER_MATERIAL_VERSION = 1;
+export const createPilotProps = Object.freeze(({task,profile='T1',design=PORT_DESIGN,materialFactory,materialPort,canvasFactory}={}) => {
   if(!task?.vessel||!design.budgets.classes.profiles.includes(profile)) throw TypeError('invalid_pilot_props');
+  const thenable=value=>value!=null&&typeof value.then==='function';
+  if(materialPort!=null&&(thenable(materialPort)||materialPort.version!==1||typeof materialPort.bind!=='function'||typeof materialPort.dispose!=='function'))throw TypeError('invalid_material_port');
+  if(materialPort!=null&&materialFactory!=null)throw TypeError('exclusive_material_ports');
+  if(materialPort!=null&&'profile'in materialPort&&materialPort.profile!==profile)throw TypeError('material_port_profile');
+  const routes=new WeakMap(),commonPort=materialPort==null?undefined:{version:1,dispose:materialPort.dispose,bind(mesh,descriptor){
+    const binding=materialPort.bind(mesh,descriptor);routes.set(mesh,{name:descriptor.id,binding});return binding;
+  }};
   const root=new THREE.Group(); root.name='port-pilot-scene';
   const geometries=new Set(),materials=new Set(),textures=new Set(), perProp=[];
   let disposed=false;
+  let common;
+  const drop=g=>{geometries.delete(g);g.dispose();};
+  const dispose=()=>{
+    if(disposed)return;disposed=true;
+    const errors=[],attempt=fn=>{try{fn();}catch(error){errors.push(error);}};
+    attempt(()=>root.removeFromParent());attempt(()=>root.clear());attempt(()=>common?.dispose());
+    for(const g of geometries)attempt(()=>g.dispose());for(const t of textures)attempt(()=>t.dispose());for(const m of materials)attempt(()=>m.dispose());
+    geometries.clear();materials.clear();textures.clear();
+    if(errors.length)throw new AggregateError(errors,'pilot_dispose_cleanup');
+  };
+  try{
   const low=profile==='T0', fine=['T3','T2'].includes(profile), count={calls:0,tris:0,texMiB:0,particles:0,lights:0};
   const colour=id=>design.props.colours[id] ?? ({'wd.light':'#B89466','s.bamboo':'#B89466','fb.cream':'#E6E4DE','fb.sun':'#E8B13A'}[id] ?? id);
   const paint=(geometry,col)=>{
+    geometries.add(geometry);
     const c=new THREE.Color(colour(col)), arr=[];
     for(let i=0;i<geometry.attributes.position.count;i++) arr.push(c.r,c.g,c.b);
     geometry.setAttribute('color',new THREE.Float32BufferAttribute(arr,3)); return geometry;
@@ -35,7 +55,7 @@ export const createPilotProps = Object.freeze(({task,profile='T1',design=PORT_DE
   }
   function mesh(parts,mat,parent,name) {
     if(!parts.length) return null;
-    const g=mergeGeometries(parts); for(const p of parts) p.dispose();
+    const g=mergeGeometries(parts); if(g)geometries.add(g);for(const p of parts)drop(p);
     if(!g) throw Error('pilot_geometry_merge');
     geometries.add(g);
     const m=new THREE.Mesh(g,mat); m.name=name; parent.add(m);
@@ -61,7 +81,7 @@ export const createPilotProps = Object.freeze(({task,profile='T1',design=PORT_DE
       triangle(A,V,W,cols.hull);triangle(A,C,V,cols.hull);
       triangle(W,C0,A0,cols.bootTop);triangle(W,V,C0,cols.bootTop);
     }
-    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));g.setAttribute('color',new THREE.Float32BufferAttribute(colours,3));g.computeVertexNormals();
+    const g=new THREE.BufferGeometry();geometries.add(g);g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));g.setAttribute('color',new THREE.Float32BufferAttribute(colours,3));g.computeVertexNormals();
     // match primitive geometries' indexed attribute layout for merging
     g.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(positions.length/3*2),2));
     g.setIndex(Array.from({length:positions.length/3},(_,i)=>i)); return g;
@@ -126,7 +146,7 @@ export const createPilotProps = Object.freeze(({task,profile='T1',design=PORT_DE
   const cap=Object.fromEntries(Object.entries(sharedAllowance).map(([k,v])=>[k,v[profile]]));
   // Reserve the complete own scene before handing the remaining share to common props.
   // No factory receives a second, independent whole-scene budget.
-  const common=createPortProps({profile,design,materialFactory,canvasFactory,
+  common=createPortProps({profile,design,materialFactory,materialPort:commonPort,canvasFactory,
     remainingBudget:{calls:cap.calls-count.calls-(low?4:5),tris:cap.tris-count.tris-design.props.props.pilot_ladder.tris[profile]-task.buoys.length*design.props.props.buoy_port.tris[profile],texMiB:cap.texMiB,particles:0,lights:0}});
   root.add(common.root);
   const quay=common.quay({lengthM:task.berth.quayLengthM,withFenders:false});
@@ -163,7 +183,7 @@ export const createPilotProps = Object.freeze(({task,profile='T1',design=PORT_DE
     const top=north?3.4:2.8;
     const lamp=box(.3,.3,.3,x,top,z,north?'port.super_white':ink);
     // At T0 a two-triangle lens replaces a box, keeping every buoy under 40 tris.
-    if(low) {lamp.dispose(); const lens=new THREE.PlaneGeometry(.2,.2);lens.translate(x,top,z);bodies.push(paint(lens,north?'port.super_white':ink));}
+    if(low) {drop(lamp); const lens=new THREE.PlaneGeometry(.2,.2);lens.translate(x,top,z);bodies.push(paint(lens,north?'port.super_white':ink));}
     else lamps.push(lamp);
     labelPositions.push({x,y:top+.4,z,number:b.number,side:b.side});
     const total=bodies.reduce((n,g)=>n+(g.index?.count??g.attributes.position.count)/3,0)-start+(low?0:12)+2;
@@ -239,7 +259,7 @@ export const createPilotProps = Object.freeze(({task,profile='T1',design=PORT_DE
     // Merge ropes into the same draw as the rungs, not additional rope objects.
     const old=rungMesh.geometry;
     const rope=[box(ld.ropeDia,task.vessel.freeboardM,ld.ropeDia,-ld.stepW/2,task.vessel.freeboardM/2,0,'s.bamboo'),box(ld.ropeDia,task.vessel.freeboardM,ld.ropeDia,ld.stepW/2,task.vessel.freeboardM/2,0,'s.bamboo')];
-    const merged=mergeGeometries([old,...rope]);geometries.add(merged);geometries.delete(old);old.dispose();rope.forEach(g=>g.dispose());rungMesh.geometry=merged;count.tris+=24;
+    const merged=mergeGeometries([old,...rope]);geometries.add(merged);drop(old);rope.forEach(drop);rungMesh.geometry=merged;count.tris+=24;
   }
   perProp.push({kind:'pilot_ladder',tris:rungMesh.geometry.index.count/3,ceiling:design.props.props.pilot_ladder.tris[profile]});
   const water=new THREE.Group();root.add(water);water.name='stage-local-water';
@@ -285,13 +305,14 @@ export const createPilotProps = Object.freeze(({task,profile='T1',design=PORT_DE
   };
   function swellSeconds(){return task.ladder.periodMs/1000;}
   const stats=()=>{
-    const c=common.stats();return freezeData({profile,...Object.fromEntries(Object.keys(count).map(k=>[k,count[k]+c[k]])),perProp:structuredClone(perProp),disposed});
+    const c=common.stats(),unsupported=new Set();let surfaces=0;
+    root.traverse(mesh=>{if(!mesh.isMesh&&!mesh.isLine&&!mesh.isPoints)return;const binding=routes.get(mesh);if(binding?.binding.route==='converted')return;
+      unsupported.add(binding?.name??(mesh.name||mesh.parent?.name||mesh.type));if(!binding)surfaces++;});
+    const materialCoverage={version:PORT_CONSUMER_MATERIAL_VERSION,bindings:c.bindings??0,converted:c.routes?.converted??0,
+      local:{bindings:c.routes?.local??0,surfaces,routes:[...unsupported]},unsupported:[...unsupported]};
+    return freezeData({profile,...Object.fromEntries(Object.keys(count).map(k=>[k,count[k]+c[k]])),perProp:structuredClone(perProp),disposed,materialCoverage});
   };
   const budget=stats();for(const k of Object.keys(count)) if(budget[k]>cap[k]) throw Error('pilot_scene_budget:'+k);
-  const dispose=()=>{
-    if(disposed)return;disposed=true;common.dispose();root.removeFromParent();root.clear();
-    for(const g of geometries)g.dispose();for(const m of materials)m.dispose();for(const t of textures)t.dispose();
-    geometries.clear();materials.clear();textures.clear();
-  };
   return Object.freeze({root,ship,pilotBoat,tug,ladder,update:Object.freeze(update),updateView:Object.freeze(updateView),stats:Object.freeze(stats),dispose:Object.freeze(dispose)});
+  }catch(error){try{dispose();}catch(cleanup){throw new AggregateError([error,cleanup],'pilot_build_cleanup');}throw error;}
 });
