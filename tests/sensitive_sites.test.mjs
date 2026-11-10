@@ -59,34 +59,100 @@ test('SENS1: all 13 decisions build deterministically; withheld sites build noth
   assert.deepEqual(GENERAL_SITES.map(s => s.id).sort(),
     ['I036','I037','I038','I058','I059','I061','I062','I063','I072','I117','P011','P055','P061']);
   for (const site of GENERAL_SITES) {
-    const a = sitePlan(site.id), b = sitePlan(site.id);
-    assert.deepEqual(a, b, site.id);
-    assert.ok(Object.isFrozen(a));
-    const first = buildGeneralSite(site.id, { THREE, groundHeight: () => 2 });
-    const second = buildGeneralSite(site.id, { THREE, groundHeight: () => 2 });
-    const geometry = g => {
-      g.updateMatrixWorld(true);
-      const meshes = [];
-      g.traverse(o => { if (o.isMesh) {
-        assert.equal(o.geometry.type, 'BoxGeometry', site.id);
-        assert.equal(o.material.map, null, site.id);
-        meshes.push({ name:o.name, position:[...o.geometry.attributes.position.array],
-          index:[...o.geometry.index.array], matrix:[...o.matrixWorld.elements] });
-      } });
-      return meshes;
-    };
-    assert.deepEqual(geometry(first), geometry(second), site.id);
-    if (site.blocked) {
-      assert.equal(a.parts.length, 0, site.id);
-      assert.equal(first.children.length, 0, site.id);
-    } else {
-      assert.ok(first.children.length >= 6, site.id);
-      assert.ok(a.parts.some(p => p.kind === 'gate'), site.id);
-      assert.ok(a.parts.some(p => p.kind === 'mass'), site.id);
-      assert.ok(a.parts.every(p => ['wall','gate','mass','roof','window','sign','canopy','pump'].includes(p.kind)));
-      assert.ok(a.parts.filter(p => p.text).every(p => ['NHÀ KHÁCH','CÂY XĂNG','TRỤ SỞ CƠ QUAN'].includes(p.text)));
+    for (const tier of [0, 1, 2, 3]) {
+      const a = sitePlan(site.id, tier), b = sitePlan(site.id, tier);
+      assert.deepEqual(a, b, site.id);
+      assert.ok(Object.isFrozen(a));
+      const first = buildGeneralSite(site.id, { THREE, groundHeight: () => 2, tier });
+      const second = buildGeneralSite(site.id, { THREE, groundHeight: () => 2, tier });
+      const geometry = g => {
+        g.updateMatrixWorld(true);
+        const meshes = [];
+        g.traverse(o => { if (o.isMesh) {
+          assert.ok(['BoxGeometry', 'CylinderGeometry', 'IcosahedronGeometry'].includes(o.geometry.type), site.id);
+          meshes.push({ name:o.name, position:[...o.geometry.attributes.position.array],
+            index:o.geometry.index ? [...o.geometry.index.array] : null, matrix:[...o.matrixWorld.elements] });
+        } });
+        return meshes;
+      };
+      assert.deepEqual(geometry(first), geometry(second), site.id);
+      if (site.blocked) {
+        assert.equal(a.parts.length, 0, site.id);
+        assert.equal(first.children.length, 0, site.id);
+      } else {
+        assert.ok(first.children.length >= 6, site.id);
+        assert.ok(a.parts.some(p => p.kind === 'gate'), site.id);
+        assert.ok(a.parts.some(p => p.kind === 'mass'), site.id);
+        assert.ok(a.parts.every(p => ['wall','gate','mass','roof','sign','canopy','pump','yard','cap','parapet','cornice','plinth','bed','trunk','tree','sill'].includes(p.kind)));
+        assert.ok(a.parts.filter(p => p.text).every(p => ['NHÀ KHÁCH','CÂY XĂNG','TRỤ SỞ CƠ QUAN'].includes(p.text)));
+      }
     }
   }
+});
+
+// SAT over BOTH rings' edge normals catches crossed rectangles even when no
+// corner lies inside the other ring. Include wall coping thickness in the test.
+function ringGap(A, B) {
+  let gap = -Infinity;
+  for (const ring of [A, B]) for (let i = 0; i < ring.length; i++) {
+    const a = ring[i], b = ring[(i + 1) % ring.length];
+    const dx = b[0] - a[0], dz = b[1] - a[1], len = Math.hypot(dx, dz);
+    const pa = A.map(p => (p[0] * dz - p[1] * dx) / len);
+    const pb = B.map(p => (p[0] * dz - p[1] * dx) / len);
+    gap = Math.max(gap, Math.min(...pa) - Math.max(...pb), Math.min(...pb) - Math.max(...pa));
+  }
+  return gap;
+}
+
+test('SENS1F: all compound and annex rings are disjoint, including wall caps', async () => {
+  const { GENERAL_ENVELOPES, siteRing } = await import('../js/general_sites.js');
+  assert.ok(ringGap([[-5,-1],[5,-1],[5,1],[-5,1]], [[-1,-5],[1,-5],[1,5],[-1,5]]) < 0, 'cross without contained corners');
+  for (let i = 0; i < GENERAL_ENVELOPES.length; i++) for (let j = i + 1; j < GENERAL_ENVELOPES.length; j++) {
+    const a = GENERAL_ENVELOPES[i], b = GENERAL_ENVELOPES[j];
+    assert.ok(ringGap(siteRing(a, .25), siteRing(b, .25)) > 0, `${a.id}@${a.x},${a.z} vs ${b.id}@${b.x},${b.z}`);
+  }
+  const { generalizedFootprint } = await import('../js/general_sites.js');
+  const { decodeRB } = await import('../js/buildings_data.js');
+  const { RB_B64 } = await import('../js/buildings_real.js');
+  const D = decodeRB(RB_B64);
+  // These source footprints are in the vacated strip of the old SE annex.
+  for (const index of [12126, 12133, 12138]) {
+    const ring = [];
+    for (let v = D.vStart[index]; v < D.vStart[index + 1]; v++) ring.push([D.x[v], D.z[v]]);
+    assert.ok(generalizedFootprint(ring), `source footprint ${index} stays suppressed`);
+  }
+});
+
+test('SENS1F: guesthouse sign has large glyphs and measured accessible source contrast', async () => {
+  const { SIGN_STYLE, sitePlan, buildGeneralSite } = await import('../js/lm/general_compound.js');
+  const THREE = await import('../lib/three.module.js');
+  const lum = hex => {
+    const rgb = hex.slice(1).match(/../g).map(v => parseInt(v, 16) / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
+    return rgb[0] * .2126 + rgb[1] * .7152 + rgb[2] * .0722;
+  };
+  assert.ok((lum(SIGN_STYLE.foreground) + .05) / (lum(SIGN_STYLE.background) + .05) >= 4.5);
+  const plan = sitePlan('I061'), mass = plan.parts.find(p => p.kind === 'mass'), sign = plan.parts.find(p => p.kind === 'sign');
+  assert.ok(sign.size[0] >= mass.size[0] * .6);
+  assert.ok(sign.size[1] >= 1.4);
+  const draws = [], nightMaterials = [];
+  const canvasFactory = () => ({ getContext: () => ({ fillRect() {}, fillText(text, x, y, maxWidth) { draws.push({text, font:this.font, maxWidth}); } }) });
+  const g = buildGeneralSite('I061', { THREE, groundHeight: () => 2, nightMaterials, canvasFactory });
+  const facade = g.children.find(m => m.name.endsWith('_mass')).material[4];
+  const board = g.children.find(m => m.name.endsWith('_sign')).material;
+  for (const m of [facade, board]) { assert.ok(m.map?.isCanvasTexture); assert.ok(m.emissiveMap?.isCanvasTexture); assert.ok(nightMaterials.includes(m)); assert.equal(m.emissiveIntensity, 0); }
+  assert.notEqual(facade.emissiveMap, facade.map, 'only glass lights up');
+  assert.equal(draws[0].text, 'NHÀ KHÁCH');
+  assert.ok(parseInt(draws[0].font.match(/(\d+)px/)[1]) >= board.map.image.height * .7);
+  facade.dispose(); board.dispose();
+  assert.ok(!nightMaterials.includes(facade) && !nightMaterials.includes(board));
+  assert.match(read('js/world.js'), /nightMaterials: world\.signMats/);
+});
+
+test('SENS1F: fountain bowl is suppressed at its final nudged position before geometry/collision', () => {
+  const world = read('js/world.js');
+  const block = world.slice(world.indexOf('const FOUNT ='), world.indexOf("'fountain_water'"));
+  assert.match(block, /const \[x, z\] = nd;\s*\/\/[^\n]*\n\s*if \(generalizedAt\(x, z, 2\.2\)\) continue;/);
+  assert.ok(block.indexOf('generalizedAt(x, z, 2.2)') < block.indexOf('new THREE.CylinderGeometry'));
 });
 
 test('SENS1: withheld proposal names cannot return when the parent approval is flipped', async () => {

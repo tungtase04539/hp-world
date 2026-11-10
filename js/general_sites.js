@@ -3,7 +3,7 @@
 const freeze = v => { if (v && typeof v === 'object') { Object.values(v).forEach(freeze); Object.freeze(v); } return v; };
 export const GENERAL_SITES = freeze([
   { id:'I036', kind:'compound', x:-617.4, z:-802.8, yaw:-.2014, w:68, d:40, h:7,
-    annexes:[{x:-587,z:-765,yaw:-.7854,w:36,d:32,h:7}, {x:-487,z:-514,yaw:.552,w:58,d:18,h:7}] },
+    annexes:[{x:-595,z:-758,yaw:-.7854,w:18,d:22,h:7}, {x:-487,z:-514,yaw:.552,w:58,d:18,h:7}] },
   { id:'I037', kind:'guesthouse', x:-104, z:-806, yaw:Math.PI/2, w:26, d:24, h:14 },
   { id:'I038', kind:'office', x:963.5, z:-462.7, yaw:-.0232, w:40, d:24, h:10 },
   { id:'I058', kind:'housing', x:-662.5, z:-147.4, yaw:.12, w:24, d:16, h:7 },
@@ -19,6 +19,12 @@ export const GENERAL_SITES = freeze([
 ]);
 export const GENERAL_ENVELOPES = freeze(GENERAL_SITES.filter(s => !s.blocked).flatMap(s =>
   [s, ...(s.annexes || [])].map(b => ({ id:s.id, ...b }))));
+// Shrinking the replacement must not resurrect source buildings or lot gates
+// in the vacated strip. This is a clearing mask only, never a rendered wall.
+export const GENERAL_RETIRED_ENVELOPES = freeze([
+  { id:'I036', x:-587, z:-765, yaw:-.7854, w:36, d:32 },
+]);
+const clearEnvelopes = [...GENERAL_ENVELOPES, ...GENERAL_RETIRED_ENVELOPES];
 // The generated entrance at this frontage sits outside the old building's
 // footprint. Suppress its pillars/rail as well, without clearing nearby houses.
 export const GENERAL_FRONTAGES = freeze([
@@ -32,7 +38,7 @@ export function siteContains(b, x, z, margin=0) {
   const [u,v]=localSitePoint(b,x,z);
   return Math.abs(u)<=b.w/2+margin && Math.abs(v)<=b.d/2+margin;
 }
-export const generalizedAt = (x,z,margin=0) => GENERAL_ENVELOPES.some(b => siteContains(b,x,z,margin));
+export const generalizedAt = (x,z,margin=0) => clearEnvelopes.some(b => siteContains(b,x,z,margin));
 export const siteRing = (b,margin=0) => {
   const c=Math.cos(b.yaw), s=Math.sin(b.yaw), w=b.w/2+margin, d=b.d/2+margin;
   return [[-w,-d],[w,-d],[w,d],[-w,d]].map(([u,v]) => [b.x+u*c+v*s,b.z-u*s+v*c]);
@@ -41,7 +47,7 @@ export const siteRing = (b,margin=0) => {
 // centroid and every corner outside. Used before every fabric/kit build.
 export function generalizedFootprint(P) {
   if (!P.length) return false;
-  return GENERAL_ENVELOPES.some(b => {
+  return clearEnvelopes.some(b => {
     const Q=P.map(([x,z])=>localSitePoint(b,x,z)), w=b.w/2, d=b.d/2;
     const axes=[[1,0],[0,1]];
     for(let i=0;i<Q.length;i++){const a=Q[i],c=Q[(i+1)%Q.length];axes.push([a[1]-c[1],c[0]-a[0]]);}
@@ -57,7 +63,7 @@ export function generalizedFootprint(P) {
 export function publicWallPieces(pieces, margin=3) {
   return pieces.flatMap(p => {
     let spans=[[0,1]];
-    for(const b of GENERAL_ENVELOPES) {
+    for(const b of clearEnvelopes) {
       const a=localSitePoint(b,p.ax,p.az), c=localSitePoint(b,p.bx,p.bz);
       let lo=0,hi=1;
       for(const [axis,half] of [[0,b.w/2+margin],[1,b.d/2+margin]]) {

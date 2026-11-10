@@ -1,6 +1,6 @@
 import { createTrafficSignals } from './traffic_signals.js';
 import { trafficNow, nextSignalTick } from './traffic_rules.js';
-import { GENERAL_ENVELOPES, GENERAL_FRONTAGES, generalizedAt, generalizedFootprint, publicWallPieces, siteRing } from './general_sites.js';
+import { GENERAL_ENVELOPES, GENERAL_RETIRED_ENVELOPES, GENERAL_FRONTAGES, generalizedAt, generalizedFootprint, publicWallPieces, siteRing } from './general_sites.js';
 import { buildGeneralSites } from './lm/general_compound.js';
 import { plantStory2Tree } from './lm/story2.js';
 import * as THREE from 'three';
@@ -13,7 +13,7 @@ import { makeCellSink, realBuildings } from './cellsink.js';
 import { initClearance, sweepAssemblies, flushClearance, releaseClearance, onCarriageDisc, nearPano as clrNearPano, nudgeDisc as clrNudge, corridorPen as clrCorridorPen } from './clearance.js';   // Đợt 3 W2-A: khoảng trống phố/camera pano
 import { FLAG as RB_FLAG } from './buildings_data.js';
 import { registerModel, shrinkTexturesForMobile, assetURL, IP_REMOVED } from './assets.js';
-import { IS_MOBILE, LITE } from './device.js';
+import { IS_MOBILE, LITE, TIER } from './device.js';
 import {
   WORLD_BOUNDS, LM, LM_DIR, LM_FACE, EXTRAS, TREES, PARKS, RAIL, DT_BOX, ROADS_DT, BRIDGES, BUILDINGS,
   groundHeight, groundHeightNoDeck, isWater, landAt, riverFactor,
@@ -1778,6 +1778,8 @@ export async function buildWorld(scene, prog = () => {}) {
       const nd = clrNudge(x0, z0, 2.1, 16, (px, pz) => !clrNearPano(px, pz, 8) && !isWater(px, pz) && Math.abs(groundHeightNoDeck(px, pz) - LAND_H) < 0.4 && !_fpAt(px, pz, 2.2) && !_onStreet(px, pz, 2.1));
       if (!nd) continue;
       const [x, z] = nd;
+      // The nudge can move the entire bowl into a replacement site's gate.
+      if (generalizedAt(x, z, 2.2)) continue;
       const gy = groundHeight(x, z); if (gy < LAND_H - 0.5 || isWater(x, z)) continue;
       const wall = new THREE.CylinderGeometry(2.0, 2.1, 0.55, 22); wall.translate(x, gy + 0.27, z); stoneG.push(wall);
       const inner = new THREE.CylinderGeometry(1.7, 1.7, 0.5, 22); inner.translate(x, gy + 0.24, z); // lòng
@@ -2266,11 +2268,8 @@ export async function buildWorld(scene, prog = () => {}) {
     const P=[]; for(let v=generalData.vStart[b];v<generalData.vStart[b+1];v++) P.push([generalData.x[v],generalData.z[v]]);
     if (generalizedFootprint(P)) { generalData.dead[b]=1; world.generalizedFootprints.push(b); }
   }
-  world.generalSites = buildGeneralSites(scene, { THREE, groundHeight, addCollider, claimPoly,
-    signMaterial: text => new THREE.MeshLambertMaterial({ map: makeTex(512,80,(g,w,h) => {
-      g.fillStyle='#52666e';g.fillRect(0,0,w,h);g.fillStyle='#ffffff';
-      g.font='bold 38px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText(text,w/2,h/2,w-20);
-    },'general-sign|'+text) }) });
+  world.generalSites = buildGeneralSites(scene, { THREE, groundHeight, addCollider, claimPoly, tier: TIER,
+    nightMaterials: world.signMats || (world.signMats = []) });
   const _cells = makeCellSink(THREE, scene, addCollider, FEATURED_CLEAR, colliders, makeTex);
   const signLightboxes = [];
   {
@@ -17816,7 +17815,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
     { const _par = buildParcels(scene, { groundHeightNoDeck, landH: LAND_H, D: world.rbData, grid: world.rbGrid, cellKept: world.cellKept, maxR: BUILD_RADIUS,
       surfaceAt: world.roadNet && world.roadNet.surfaceAt,
       // BV Việt Tiệp tự dựng rào + 3 cổng (khối 'bvviettiep' sau) → bỏ rào/cổng dữ liệu trong khuôn viên + dải 7 m tới mép sau vỉa hè
-      skipRings: [...GENERAL_ENVELOPES.map(b => siteRing(b, 3)), ...GENERAL_FRONTAGES.map(b => siteRing(b)), ...(LM_POLY.bvviettiep ? [expandPoly(LM_POLY.bvviettiep, 7)] : [])] });
+      skipRings: [...GENERAL_ENVELOPES.map(b => siteRing(b, 3)), ...GENERAL_RETIRED_ENVELOPES.map(b => siteRing(b, 3)), ...GENERAL_FRONTAGES.map(b => siteRing(b)), ...(LM_POLY.bvviettiep ? [expandPoly(LM_POLY.bvviettiep, 7)] : [])] });
       world.parcels = _par;
       if (_par.segs.length) { const _rc = world.resolveCollisions; world.resolveCollisions = (p, pr = 0.45) => { _rc(p, pr); _par.collide(p, pr); }; } }
   }

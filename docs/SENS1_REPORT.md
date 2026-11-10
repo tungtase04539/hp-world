@@ -1,6 +1,6 @@
 # SENS1 — khái quát địa điểm nhóm D
 
-Nền: `910970f23d558ac4c4c7ba15c7116cb864b8eaec` (`base`, bản sao noibo). Mã và ảnh: commit `174516f`; guard bổ sung ID: `7b0bf1e`. Áp dụng quyết định chủ dự án 10/11, ưu tiên quyết định giữ nguyên cảng so với đề xuất trong LMAUDIT1 §4. Không push.
+Nền noibo thực: `1f5aa89622d1b69498c1d6780237a238d413cc44`. SHA `910970f23d558ac4c4c7ba15c7116cb864b8eaec` trong lệnh/log bên dưới chỉ là snapshot gốc của hộp SENS1, không phải SHA noibo. Mã và ảnh: commit `174516f`; guard bổ sung ID: `7b0bf1e`. Áp dụng quyết định chủ dự án 10/11, ưu tiên quyết định giữ nguyên cảng so với đề xuất trong LMAUDIT1 §4. Không push.
 
 | Điểm | Thay đổi | Tệp chính |
 |---|---|---|
