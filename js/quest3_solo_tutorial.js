@@ -11,6 +11,13 @@ const fresh = options => ({ version: VERSION, onboarding: initialOnboarding(opti
   entitlements: [], passport: [], voucher: true, updatedAt: 0 });
 const checksum = text => { let n = 2166136261; for (let i = 0; i < text.length; i++) n = Math.imul(n ^ text.charCodeAt(i), 16777619); return (n >>> 0).toString(16).padStart(8, '0'); };
 const memoryStorage = () => { const data = new Map(); return { getItem: key => data.get(key) ?? null, setItem: (key, value) => data.set(key, value) }; };
+const freezeSnapshot = value => {
+  if (value && typeof value === 'object') {
+    for (const child of Object.values(value)) freezeSnapshot(child);
+    Object.freeze(value);
+  }
+  return value;
+};
 const pack = data => { const payload = JSON.stringify(data); return JSON.stringify({ version: VERSION, payload, checksum: checksum(payload) }); };
 const unpack = raw => {
   const box = JSON.parse(raw);
@@ -26,25 +33,38 @@ const upgradeStory = data => {
 };
 
 export function createTutorialSolo({ questFactory, storage, onStorageError, onQuota = () => {}, now = Date.now, returning = false, savedPosition = null } = {}) {
+  let volatile = false;
   if (storage === undefined) {
-    try { storage = globalThis.localStorage ?? memoryStorage(); }
+    try {
+      storage = globalThis.localStorage;
+      if (storage == null) { storage = memoryStorage(); volatile = true; }
+    }
     catch (error) {
       if (typeof onStorageError !== 'function') throw error;
       storage = onStorageError(error);
     }
   }
-  let state, v2Provider;
-  try { state = storage.getItem(SOLO_SAVE_KEY) ? unpack(storage.getItem(SOLO_SAVE_KEY)) : fresh({ returning, savedPosition }); }
+  let state, v2Provider, loaded = false, durable = null, durableSnapshot = null;
+  try {
+    const raw = storage.getItem(SOLO_SAVE_KEY);
+    if (raw) { state = unpack(raw); loaded = true; }
+    else state = fresh({ returning, savedPosition });
+  }
   catch (e) { let backup = null; try { backup = storage.getItem(SOLO_SAVE_KEY); } catch (_) {} onQuota({ reason: 'corrupt', backup }); state = fresh({ returning, savedPosition }); }
   state = upgradeStory(state);
+  const rememberDurable = () => {
+    durable = state;
+    durableSnapshot = freezeSnapshot(structuredClone(durable));
+  };
+  if (loaded && !volatile) rememberDurable();
   function save(next) {
     const value = pack({ ...next, updatedAt: now() });
-    try { storage.setItem(SOLO_SAVE_KEY, value); state = unpack(value); return { ok: true, state }; }
+    try { storage.setItem(SOLO_SAVE_KEY, value); state = unpack(value); if (!volatile) rememberDurable(); return { ok: true, state }; }
     catch (e) {
       onQuota({ reason: 'quota', backup: value });
       // Opt-in solo sessions remain playable when browser storage is blocked.
       // The old no-provider quota result remains exactly the same.
-      if (v2Provider) { storage = memoryStorage(); storage.setItem(SOLO_SAVE_KEY, value); state = unpack(value); return { ok: true, state, memoryOnly: true }; }
+      if (v2Provider) { storage = memoryStorage(); volatile = true; storage.setItem(SOLO_SAVE_KEY, value); state = unpack(value); return { ok: true, state, memoryOnly: true }; }
       return { ok: false, reason: 'quota', backup: value, state };
     }
   }
@@ -62,6 +82,7 @@ export function createTutorialSolo({ questFactory, storage, onStorageError, onQu
       if (!quests) await (loading ??= import('./quest3_solo.js').then(m => { quests = m.createQuestMethods(options); Object.assign(api, quests); }).catch(e => { loading = null; throw e; }));
     },
     get state() { return state; },
+    getDurableState() { return durableSnapshot; },
     exportSave: () => pack(state),
     save,
     act(action) { const r = tutorialTransition(state.onboarding, action); return finish(r.state, r.rewards); },
