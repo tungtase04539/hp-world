@@ -1,0 +1,32 @@
+✖ remote host contract: CI_HOST=vps2 exposes the remote runner (fails on base) (1.6101ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 109.5989
+
+✖ failing tests:
+
+test at ..\..\..\noibo_ci.next.test.mjs:51:1
+✖ remote host contract: CI_HOST=vps2 exposes the remote runner (fails on base) (1.6101ms)
+  AssertionError [ERR_ASSERTION]: CI_HOST=vps2 must select a remote runner, not laptop Docker
+  + actual - expected
+
+  + 'undefined'
+  - 'function'
+
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/noibo_ci.next.test.mjs:52:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.start (node:internal/test_runner/test:1096:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
