@@ -47,10 +47,11 @@ export const cupsViewModel = Object.freeze((api = {},{lang='vi',nowMs}={})=>{
   const openTeams=(api.openTeams ?? []).filter(t=>me.club && t.clubId===me.club.id && !t.startedAt && t.members?.length<4).map(t=>({id:t.id,creatorName:t.creatorName ?? '',members:t.members.map(m=>({name:m.name ?? ''}))}));
   return freezeData({weekKey:api.weekKey ?? '',days:daysModel,current:{kind:KINDS[kind]?kind:null,jobId:current.jobId ?? null,
     eyebrow:`${text('weekly',lang)} · ${periods[kind]?.[lang] ?? ''}`,title:kind==='job'?`${label(kind,lang)}: ${JOBS[current.jobId]?.[lang] ?? ''}`:label(kind,lang),rule:rules[kind]?.[lang] ?? '',
-    division:division ? `${lang==='en'?'Division':'Bảng'} ${division.title[lang]}` : '',remaining,best:scoreLabel(kind,numeric(own?.score),lang),
+    division:division ? `${lang==='en'?'Division':'Bảng'} ${division.title[lang]}` : '',divisionRow:division??null,remaining,best:scoreLabel(kind,numeric(own?.score),lang),
     position:pos?.rank ? lang==='en'?`Your club is ${pos.rank} / ${pos.count}`:`Hội bạn đang thứ ${pos.rank} / ${pos.count}` : '',available:current.available!==false,
     registered:!!own,closed:end!==null&&at>=end},googleLinked:me.googleLinked===true,hasClub:!!me.club,team,openTeams,
     chess:chess?{tournamentId:chess.tournamentId,state:chess.state,registered:!!me.entries?.some(e=>e.kind==='chess'),registrationOpen:chess.state==='registration'&&chessEnd!==null&&at<chessEnd}:null,
+    chessDivisionRow:WEEKLY_CUPS.divisions.find(d=>d.id===me.chessDivision)??null,
     rewards:(api.rewards?.kinds ?? ['decoration','title','club_points']).filter(k=>['decoration','title','club_points'].includes(k)).map(k=>text(k,lang)),
     lastWeek:(api.lastWeek ?? []).map(r=>`${label(r.kind,lang)} · ${lang==='en'?'Club':'Hội'} ${r.club?.name ?? ''} ${lang==='en'?'place':'hạng'} ${r.rank ?? 1} · ${scoreLabel(r.kind,numeric(r.value),lang)}`),
     online:{title:text('onlineTitle',lang),body:text('onlineBody',lang)}});
@@ -110,7 +111,7 @@ export function createCupsTab(ctx = {},{showTournaments=()=>ctx.openApp?.('club'
     if(pending){node(host,'p',text('retry',lang));button(host,'retry',transmit);}
     if(mode==='ranking'){
       const vm=strongestViewModel(api,{lang}),card=node(host,'article');node(card,'h3',vm.title);node(card,'p',vm.note);
-      const list=(parent,rows)=>{const ol=node(parent,'ol');ol.className='v2-cups-ranking';for(const r of rows){const row=node(ol,'li');node(row,'span',String(r.rank)).className='v2-cups-rank';node(row,'span',r.name).className='v2-cups-name';node(row,'strong',r.value).className='v2-cups-value';}};
+      const list=(parent,rows)=>{const ol=node(parent,'ol');ol.className='v2-cups-ranking';for(const r of rows){const row=node(ol,'li'),rank=node(row,'span');rank.className='v2-cups-rank';view.card('OrdinalRankBadge',{position:r.rank},rank);node(row,'span',r.name).className='v2-cups-name';node(row,'strong',r.value).className='v2-cups-value';}};
       if(vm.allTime.length)list(card,vm.allTime);else view.card('EmptyState',{title:lang==='en'?'No ranked clubs yet':'Chưa có Hội vào bảng',body:vm.note,action:false},card);const form=node(host,'article');node(form,'h3',vm.formTitle);list(form,vm.form);return;
     }
     const vm=cupsViewModel(api,{lang,nowMs:Date.now()+offset});
@@ -119,12 +120,12 @@ export function createCupsTab(ctx = {},{showTournaments=()=>ctx.openApp?.('club'
     if(!vm.googleLinked){const gate=view.card('LockedNote',{reason:text('google',lang)},host);gate.classList.add('v2-cups-gate');button(gate,'link',()=>{const account=document.getElementById('accountBtn');if(account)account.click();else ctx.openApp?.('settings');});}
     if(!vm.hasClub)view.card('LockedNote',{reason:text('clubRequired',lang)},host);
     const card=node(host,'article');card.className='v2-cups-current';node(card,'p',vm.current.eyebrow);node(card,'h3',vm.current.title);node(card,'p',vm.current.rule);
-    if(vm.current.division)node(card,'span',vm.current.division).className='v2-cups-chip';node(card,'p',vm.current.remaining).className='v2-cups-countdown';
+    view.card('CupDivisionBadge',{division:vm.current.divisionRow},card);node(card,'p',vm.current.remaining).className='v2-cups-countdown';
     const best=node(card,'p',text('best',lang));node(best,'strong',vm.current.best).className='v2-cups-best';if(vm.current.position)node(card,'p',vm.current.position).className='v2-cups-position';
     if(!vm.current.available)view.card('LockedNote',{reason:text('unavailable',lang)},card);
     else if(vm.current.kind==='job'||vm.current.kind==='fishing')button(card,'enter',async()=>{const open=()=>ctx.openApp?.('jobs4');if(vm.current.registered)open();else await act('/register',{kind:vm.current.kind},open);},!vm.googleLinked||!vm.hasClub||vm.current.closed);
     const rewards=node(host,'article');rewards.className='v2-cups-rewards';node(rewards,'h3',text('rewards',lang));for(const chip of vm.rewards)node(rewards,'span',chip).className='v2-cups-chip';node(rewards,'p',text('noReward',lang));
-    if(vm.chess){const chess=node(host,'article');node(chess,'h3',label('chess',lang));const band=WEEKLY_CUPS.divisions.find(d=>d.id===api.me?.chessDivision);if(band)node(chess,'p',band.title[lang]);
+    if(vm.chess){const chess=node(host,'article');node(chess,'h3',label('chess',lang));view.card('CupDivisionBadge',{division:vm.chessDivisionRow},chess);
       if(vm.chess.registrationOpen&&!vm.chess.registered)button(chess,'enter',()=>act('chess',{tournamentId:vm.chess.tournamentId},showTournaments),!vm.googleLinked||!vm.hasClub);
       else button(chess,'tournaments',showTournaments);
     }
