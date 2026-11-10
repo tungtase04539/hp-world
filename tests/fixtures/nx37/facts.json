@@ -1,0 +1,39 @@
+{
+  "base": "463b212f5bc91895c3710e77c5081f0ad416c148",
+  "historicalRef": "208ebdba1b7b14196051df58a61ba14e4840ae87",
+  "sourceFiles": {
+    "tools/qa/cd12c/base_tables.mjs": "5ef1d552e4191268ea46d7f73dae7c795da2cbabe1cce3545aa6085719ca088f",
+    "tools/qa/cd12c/scope.mjs": "0b6871c20e08e580e4c788675792e88a1e9b60af155a632d9e4af03d797df96e",
+    "js/mapdata.js": "d46ee4661d6eda89176df0f5f1d8015a1a04d9375938c6fe9b23c0d9d61d9fe0",
+    "js/roadmarks.js": "8c6b5cb365a61182784bd6ef88efe03b5edcafedf19c37062576a1d0de0e905d",
+    "js/roadgraph.js": "7c699fec58f20a3364df083ed32c5cf875e0a23e6050a07904c076b3e75b8d45",
+    "js/traffic_lanes.js": "5caa23b9417cf0860ee3120a5b7129289e8450aedd9e62bb93e7acda08951e42",
+    "js/traffic_control.js": "5c62820f7faa0741327e415c8e445edd7271ecf813e9e52b4d14b0b6d4247f0e",
+    "js/roadnet.js": "6e437ab730bab8504da30ff677d349ad49f5ebc20160b85771accfc81d4ec6e0",
+    "js/buildings_real.js": "4d801ecb848dd35c142fd503611ba21bbe20bc013bea0406d3b016e8789f69d2",
+    "tests/net/loader.mjs": "97c232fed07e1c564dd51938dc366a7c40a7737ab0873df6babf904bfdfdee8f",
+    "tests/net/register.mjs": "43d39a5a0ac9e8a1edff0efee6aa4f2d8bdfd2a98edf3a2727821a88405e1025",
+    "lib/three.module.js": "1a17cb79ec8ee4693cb1245f705a9083a4afa9e0bf2b294e9bc22dade77df53c",
+    "tools/qa/cd10/geometry_hash.mjs": "6fd80c543627c43d0242715ca9a0b9b7e210890a3c1ba171fdf4489baf6f5194",
+    "tools/qa/cd12c/overlap.mjs": "f121ab23fbfca9caa299548c6f2eb58455050421076cfeff07739948b1f149ee",
+    "js/xsection.js": "b720b65994a2ff392bb9d8bb7aa79f8d6f45ef21182924fd14cf80c2d70d6587",
+    "js/traffic_rules.js": "ff14378bbfa3b8bb19ce2a1d0bfdfe6fd5fbdd1fc71e5e201d183d8a872aaaa5",
+    "js/traffic_movements.js": "33e757c52668f1e905e955dd8a8b71821fa9dacb29b81a5510a3ab909fff450d",
+    "js/traffic_boxes.js": "3f0e981e3fb231b3399fb7759fa68256987c4fa6d16a5679c62a6af9081a3b80",
+    "js/signal_plan.js": "db04bbeed8883f342466c1eb91b66f17c36680b532d4f7c804ec86961679aac1",
+    "js/signal_display.js": "10e347287be4aa6f5d904911c706040d4d6ff63a969c0a9177861b2fd38e4a1b",
+    "js/traffic_path.js": "5470e0d099cf0e675e49301674962331efc85e51840d7e7460a09b16b51f6333",
+    "js/traffic_cache.js": "3a56599234b038220d139b0a3ad19ccae5a299286c3c157f845931a98c28bcb0",
+    "js/signal_corridors.js": "64e39b21c4fbdb49205b4e5f8ebf12b43f1ece416bb32095f7434568879c7d99"
+  },
+  "historicalCaptureComparedToCommittedFixture": {
+    "differences": [],
+    "allFieldsMatch": true
+  },
+  "baselineFixtureSha256": "f9014b74ea24381a1b926c5882e78c6a9a36d880bb7ddcef4fac214d715f8fbf",
+  "outerFixtureSha256": "2f161c2d03df5b2e1b5f75571163412cdeef6a2a5bb2475248b2fd4103ee081f",
+  "primitiveKeys": 123,
+  "outsidePrimitiveCount": 149440,
+  "liveOutsideMultisetsEqualHistorical": true,
+  "method": "Capture original 208ebdba1 with its own complete imported source closure and r160 vendor; reproduce original baseline tables before deriving this pin. Repeat with current noibo/r186. Both outside-80m multisets match exactly. No HEAD baseline refresh."
+}
