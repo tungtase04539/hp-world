@@ -129,38 +129,44 @@ changed by this offline builder.
 
 ## Scalp, morphs and class A transfer
 
-The builder samples source albedo in UV space with fixed anatomical eye/mouth,
-ear and neck guards. Four samples per triangle and aggregate UV-island
-classification identify dark hair and pale edges of hair cards. Source bone
-weights constrain the region; posterior strands can extend below the head
-palette's mask. An anatomical crown/side/back hairline supplies an additional
-guard. Hair triangle
-indices are removed, original vertex/UV/normal/weight arrays stay byte-identical,
-and a new skin cap has fresh UVs, procedural skin pixels and a G-channel stubble
-mask. Its skin surface has zero shell offset. The scalp uses a closed skull
-surface and source-boundary stitches selected from the original skin pixels
-before rebaking; source cards are not assumed manifold. The closed skull's
-core edge incidence is audited independently of the source stitches.
+The builder partitions every source ordinal with
+`nk1b-total-uv-geodesic/1`: four UV samples, all original-index/UV components,
+anatomical/rig guards and two surface-geodesic seed distances. The female
+posterior hair region extends below the A12 Head mask. Independent sparse
+hair/skin/ear/temple/hand witnesses constrain the result; the fixture also pins
+the complete label-byte hash. The full recipe, thresholds, disconnected
+fallback counts and known visual failures are in `docs/NK1b_REPORT.md`.
+Every ordinal gets a biological/hair/other row, indexed status and counts/SHA.
+This proves reproducible coverage, not independent manual semantic acceptance.
+Hair indices are removed and original vertex/UV/normal/weight arrays stay
+byte-identical. The cap uses retained boundary positions/normals and Hermite
+patches, fresh UVs, forehead-sampled skin pixels and a G-channel stubble mask.
+It has zero shell offset and no detached ellipsoid or standalone closed core.
+The strict audit checks the entire welded source+cap union, including inherited
+source defects; a closed shell or a positional stitch cannot establish a sewn
+manifold surface. `auditBody({source,body,audit,requireScalpQuality:true})`
+rejects incomplete classification, lost biological triangles, indexed verified
+hair, unresolved A12 usage, topology, gap and normal-continuity failures.
 Source hair vertices that lose all indices remain unused in the original array
 so the class A source-index mapping stays exact. They are not rendered geometry.
 The measured scalp quality gate in the report remains authoritative.
 
 Retained head UV triangles are rasterized to replace photo-baked fringe pixels
-using the pinned cheek skin sample. Eye, brow, nostril, lip and ear windows are
+using the sampled forehead skin. Eye, brow, nostril, lip and ear windows are
 protected. The rasterizer restores the union of protected pixels after all
 triangles, including overlapping UV islands. The audit records that union's
 original/rebaked hashes as well as the changed-pixel count and full image/mask
 hashes. This operation writes new NPC textures; it never writes a player source.
 
-The current scalp is **not accepted for asset ingestion**. CPU inspection of
-the final outputs shows retained fringe/card fragments, exposed joins and an
-oversized cap silhouette, particularly on the female source. There are only
-two copied source-boundary vertices per cap; the closed skull core is not a
-manifold union with every source boundary. Attribute-byte preservation proves
-that source vertices were not edited; it does not prove that every biological
-face/neck triangle remains rendered. The structural validator's success and
-`family-subset` checker result must not be interpreted as complete hair removal
-or appearance acceptance. See the report's FAIL gates and final CPU images.
+The current scalp is **not accepted for asset ingestion**. All 59,800 source
+ordinals are classified, every classified biological triangle is indexed and
+every cut edge is matched with zero measured gap. Nevertheless, CPU images
+show fragments and exposed joins; global topology and normal continuity fail.
+The source itself contains immutable four-incident female hand skin edges;
+adding a cap cannot make those manifold. Candidate cap defects are recorded
+separately. The `complete` partition flag is a coverage flag and must not be
+interpreted as complete hair removal or appearance acceptance. See the current
+Mac section of the report and `source-obstruction.json` in returned evidence.
 
 Every retained original primitive carries `_NPC5_SOURCE`, preserving original
 vertex numbering. Class A consumers inherit the three body deltas by this
@@ -212,7 +218,9 @@ Exactly one declared host-evidence test skips with
 after that guard. With `NPC5_HOST=1`, it audits both sexes and both twins in two
 fresh output roots, checks unchanged v1 hashes, and runs a small CPU Blender
 fixture through the public kernel. A pinned source-triangle witness also rejects
-a known visible female fringe card in any run/twin. That witness is a minimum
-regression guard, not exhaustive hair/skin segmentation. The final host run
-currently fails this assertion; see `scalp-quality.json` and the report.
+a known visible female fringe card in any run/twin. The host test additionally
+checks the full partition hash/counts, all biological boundary usage, original
+protected pixel hashes and the strict global source+cap union. The witness is
+removed, but the final strict scalp-quality assertion still fails; see
+`scalp-quality.json`, `union-audit.json` and the report.
 Binary outputs, QA images and logs stay outside the code branch.

@@ -1,4 +1,142 @@
-# NK1b — NPC-only scalp v2 và nền morph/rig chung
+# NK1bFUdcF — Mac fix round, 2026-11-10
+
+Current result: **NO-GO**. The source partition now has an explicit classification
+for all 59,800 source triangles; the ellipsoid has been replaced by patches
+fitted to kept boundary coordinates and normals. Both sexes have zero unmatched
+cut edges and zero measured cut gap. The complete source+cap union is still
+nonmanifold, its join normals are discontinuous, and CPU images still show
+fragments, exposed joins and an unacceptable silhouette. These outputs are
+diagnostic candidates, not accepted assets. Algorithmic coverage and retained
+classification counts do not establish correct semantic segmentation.
+
+Base is fixed at `0ed513bc29fc3bdec6c5f07badfd125d2079e228`, branch
+`mac/NK1bFUdcF`. Reference commit `1e726a2d07` was inspected and its strict union
+audit, sparse witnesses and protection-before-override logic retained. Its
+branch name was unavailable. No branch merge, push, deploy, GPU use, Meshy use,
+credential access or child agent was involved.
+
+All returned evidence is directly under
+`/Users/macstudio/hp-world-work/jobs-out/NK1bFUdcF/`: `source-partition.json`,
+`union-audit.json`, `source-obstruction.json`, `scalp-quality.json`,
+`verification-summary.json`, `GLB-PNG-SHA256SUMS.txt`, `host-final.log`,
+`hermetic.log`, and `out-{male,female}-{front,side}.png`. Final test counts,
+commands, exits, selector line, build hashes and the acceptance matrix are in
+`NK1bFUdcF_REPORT.md` in that folder. The historical Windows report below is
+retained as history, not current evidence.
+
+## Reproducible full partition and hairline
+
+`body.py::partition_source` implements `nk1b-total-uv-geodesic/1`. It does not
+classify just the sparse witness list. A fresh `build_host.mjs --family body`
+run with the pinned N1/D4 inputs executes the following complete recipe:
+
+1. Read the original 29,900 triangle ordinals per sex without reordering them.
+   Sample each UV triangle at barycentrics `(1/3,1/3,1/3)`, `(.6,.2,.2)`,
+   `(.2,.6,.2)`, `(.2,.2,.6)`. Skin affinity is the fraction with `R>135`,
+   `R-G>20`, `G-B>8`. Brown hair affinity requires `max(R,G,B)<140`,
+   `R>=G-3`, `G>=B-3`, `R-G<65`.
+2. Derive eye height from measured crown minus .147 m male/.140 m female.
+   Use the source Head/neck/hand weights and explicit face, depth, ear, temple,
+   nose and lip guards in the function. Posterior female hair includes the
+   volume down to crown minus .85 m, independent of the A12 Head mask. Skin,
+   hair and retained clothing/shoes (`other`) receive explicit initial labels;
+   nothing defaults to unreviewed. These are anatomical decisions, not claims
+   that the scan contains a complete hidden skull beneath its hair.
+3. Visit every original-index/UV component (3,814 male, 9,688 female). Pure
+   brown components above .85 affinity and below .20 skin affinity supply hair
+   seeds unless they contain a biological witness. Witnesses never promote
+   an entire mixed chart to a certified semantic class.
+4. Weld for analysis at exactly the Node audit's 1 micrometre integer key
+   `floor(float64(position)*1e6+.5)`. Build the triangle dual graph only across
+   edges with exactly two incident source triangles. Run two deterministic
+   multi-source Dijkstra traversals. Edge length is centroid distance; crossing
+   opposing colour affinity costs `length*(1+8*max(0,opposing-affinity))`.
+   This follows the source surface instead of jumping from an overhanging
+   fringe sheet to a spatially nearby cheek. Nearest seed distance decides the
+   class, with biological ties. Source-geometry anatomical labels cover the
+   disconnected fallback triangles (36 male, 90 female). These fallbacks are
+   explicitly counted and are not omitted from the partition.
+5. Apply the independent sparse hair/skin/ear/temple/hand witnesses last. Keep
+   every biological and other triangle; remove every hair triangle. Record
+   `[ordinal,label,isIndexed]` for **every** ordinal, source/index SHA-256,
+   label-byte SHA-256, UV component hash, counts and method receipts. The small
+   `partitionExpected` fixture pins the resulting full label sequence; it is
+   a reproducibility pin, not an independent 59,800-triangle manual review.
+
+| Full ordinal partition | Male | Female |
+|---|---:|---:|
+| Source triangles | 29,900 | 29,900 |
+| Unreviewed rows | 0 | 0 |
+| Biological / kept | 3,729 / 3,729 | 2,245 / 2,245 |
+| Hair / kept | 4,382 / 0 | 12,123 / 0 |
+| Other / kept | 21,789 / 21,789 | 15,532 / 15,532 |
+| Original A12 boundary vertices | 220 | 790 |
+| Classified biological boundary / indexed | 90 / 90 | 127 / 127 |
+| Boundary touching unreviewed triangles | 0 | 0 |
+
+Female witness 19733 is not indexed. The complete classification is automatic
+and **visually rejected**: dark fragments remain in the CPU shots. In
+particular, a count of zero indexed triangles *labelled* hair must not be
+reported as proof that no real hair remains. Ear/temple witness triangles and
+their protected pixels are retained; the side shot still fails appearance.
+
+## Boundary patches, protected pixels and the immutable source obstruction
+
+`source_cut_boundary` derives directed cuts from the full partition. It also
+includes inherited open head edges above eye minus .08 m. `scalp_cap` splits
+pinched trails into simple cycles and creates Hermite patches whose boundary
+positions/normals are copied from kept source skin. The crown's center and
+height use the kept skin bounds and cut span; this is no longer the detached,
+hard-coded ellipsoid. Open trails share component interpolation. Their
+remaining defects are recorded, never waived by the union audit.
+
+All original source arrays, rig/binds/clips and A12 boundary deltas remain
+unchanged. Forehead RGB sampling and rebaking happen after the geometry decision.
+The protected eye/brow/mouth/ear pixel footprint is computed from the legacy
+kept geometry **before** annotation overrides and restored after painting.
+Both its pinned hash and the union of old/new feature pixels are checked on
+the actual embedded PNGs. Matching forehead tone is not a seam acceptance test.
+
+The strict audit still counts **all** union edges and vertex links, winding,
+cut coverage, gap, cap degeneracy/duplicates, detached components and every
+source/cap normal pair. It has no inherited-source exemption. The original
+female source alone has three hand edges of incidence four, with every incident
+vertex weighted 1.0 to the hand. One edge is source vertices 38606/38627,
+incident to source triangles 29690, 29700, 29733 and 29747. All four are skin
+and stay indexed. `source-obstruction.json` lists exact endpoints, source hash,
+indices and weights using the same Node weld as the strict audit.
+
+An additive cap cannot reduce incidence four to the required incidence two.
+Thus the combination of immutable biological triangles and a globally manifold
+union is impossible on these pins without a separately authorized source
+topology repair. The candidate also has its own unresolved cap boundaries,
+join defects and visible artifacts; these are not blamed on the source or
+classified as Mac environment failures. No quality gate or tolerance was
+relaxed. The regression rejects both a closed overlapping shell and an
+inherited nonmanifold biological source; on base the former fails with
+`Missing expected exception: FEATURE: closed overlapping cap must fail the
+source+cap union audit`.
+
+`NK1bFUdc.md` and `APPROACH_NK1.md` were not present in the supplied checkout or
+input archives. Their staged location was requested. The supplied task text,
+`EXECUTION.md`, contracts and historical evidence were used; this report does
+not claim to have read missing files or verified unseen requirements.
+
+Final Mac host test: **16 pass / 1 fail / 0 skip**, with the failure at the
+strict global manifold/normal gate after all output checks and the small CPU
+fixture. Hermetic: **16 pass / 0 fail / 1 host skip**. Both clean builds complete
+and all 4 GLB + 10 PNG outputs per build are byte-identical; decoded blend
+content also matches. The new overlapping-union regression fails on the fixed
+base and passes here. Literal selected-test result (not a full-suite run):
+
+```text
+TEST_SELECT pass=765 fail=20 files=28 ms=576275 skip=12
+```
+
+Failed selected files are compared on pristine base in the returned report.
+They do not excuse the deliverable's failed geometry and visual gates.
+
+## Historical NK1b — NPC-only scalp v2 và nền morph/rig chung
 
 Kết quả **PARTIAL**: đã có builder CPU, receipt v2, rig/morph và hai lần xuất xác định; scalp thực tế chưa đạt chất lượng để nhập kho asset. Ảnh cuối còn tóc/card ở trán, thái dương, gáy và lộ chỗ nối cap, rõ nhất ở nữ. Không chuyển tiếp các body này như asset đã nghiệm thu.
 
@@ -136,3 +274,5 @@ Owner tiếp theo: NK1b follow-up phải giải quyết phân loại tóc/skin t
 Meshy: 0 credits of 1,878 (resets 24/11). Reason: kit parts must share the N1 24-joint skin, the A12 garment topology/UVs and the PackedTint masks; Meshy returns unrigged meshes with arbitrary topology and baked colour, unusable for class A/B, hair or overlays; hats/props are simple D4-dimensioned solids built procedurally. Any later Meshy use needs a new approach with a per-part credit estimate.
 
 STATUS: PARTIAL: final host test phát hiện tóc/card còn render và cap join lộ; chưa chứng minh đầy đủ biological face/neck preservation; A2 còn lỗi nền và hai lượt selector cuối hết timeout.
+
+Current fix round NK1bFUdcF: STATUS: NO-GO: strict global union and join normals fail; CPU appearance is rejected; immutable biological source edges also prevent additive-only global manifold repair.

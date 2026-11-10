@@ -139,7 +139,150 @@ export function measureBuilds(model, crown, identityIds = []) {
   return measures;
 }
 
-export function auditBody({ source: sourceBytes, body: bodyBytes, audit, weights = {}, measured = true }) {
+// Audit the welded source + cap union. A closed standalone shell is insufficient.
+function auditScalpUnion(model, primitive, cap, seamPairs, source, removed) {
+  const table = new Map();
+  const weld = values => {
+    const ids = [];
+    for (let at = 0; at < values.length; at += 3) {
+      const key = [0, 1, 2].map(k => Math.round(values[at + k] * 1e6)).join(',');
+      if (!table.has(key)) table.set(key, table.size);
+      ids.push(table.get(key));
+    }
+    return ids;
+  };
+  const sw = weld(model.data(primitive.attributes.POSITION).values), cw = weld(model.data(cap.attributes.POSITION).values);
+  const edges = new Map(), sourceUse = new Map(), capUse = new Map(), sourceRows = [], capRows = [];
+  const parent = cw.map((_, i) => i), root = i => parent[i] === i ? i : (parent[i] = root(parent[i]));
+  const firstCap = new Map();
+  for (const [i, v] of cw.entries()) { if (firstCap.has(v)) parent[root(i)] = root(firstCap.get(v)); else firstCap.set(v, i); }
+  const use = (map, w, i) => { if (!map.has(w)) map.set(w, new Set()); map.get(w).add(i); };
+  function scan(part, ids, kind, uses, rows) {
+    const index = model.data(part.indices).values;
+    for (let at = 0; at < index.length; at += 3) {
+      const original = [...index.subarray(at, at + 3)], tri = original.map(i => ids[i]); rows.push(tri);
+      if (kind === 1) for (let k = 1; k < 3; k++) parent[root(original[k])] = root(original[0]);
+      for (let k = 0; k < 3; k++) {
+        use(uses, tri[k], original[k]);
+        const a = tri[k], b = tri[(k + 1) % 3], key = a < b ? a + ',' + b : b + ',' + a;
+        if (!edges.has(key)) edges.set(key, { counts: [0, 0], directions: [0, 0], ends: [a, b] });
+        const edge = edges.get(key); edge.counts[kind]++; edge.directions[kind] += a < b ? 1 : -1;
+      }
+    }
+  }
+  scan(primitive, sw, 0, sourceUse, sourceRows); scan(cap, cw, 1, capUse, capRows);
+  const originalEdges = new Map();
+  const originalPrimitive = source.json.meshes[0].primitives[0], originalIndex = source.data(originalPrimitive.indices).values;
+  for (let at = 0; at < originalIndex.length; at += 3) for (let k = 0; k < 3; k++) {
+    const a = sw[originalIndex[at + k]], b = sw[originalIndex[at + (k + 1) % 3]], key = a < b ? a + ',' + b : b + ',' + a;
+    if (!originalEdges.has(key)) originalEdges.set(key, { count: 0, flags: 0, ends: [a, b] });
+    const edge = originalEdges.get(key); edge.count++; edge.flags |= removed.has(at / 3) ? 2 : 1;
+  }
+  const cutEdges = [...originalEdges.entries()].filter(([key, e]) => e.flags === 3 && edges.get(key)?.counts[0] === 1);
+  const unmatchedCutEdges = cutEdges.filter(([key]) => edges.get(key)?.counts[1] !== 1).length;
+  let boundaryEdges = 0, nonManifoldEdges = 0, windingMismatchEdges = 0, joinedEdges = 0;
+  let unionBoundaryEdges = 0, unionNonManifoldEdges = 0, unionWindingErrors = 0;
+  const joinVertices = new Set(), attached = new Set(), examples = [];
+  for (const [key, edge] of edges) {
+    const [s, c] = edge.counts;
+    if (s + c === 1) unionBoundaryEdges++;
+    if (s + c > 2) unionNonManifoldEdges++;
+    if (s + c === 2 && edge.directions[0] + edge.directions[1] !== 0) unionWindingErrors++;
+    if (!c) continue;
+    if (s + c === 1) boundaryEdges++;
+    if (s + c > 2) nonManifoldEdges++;
+    if (s + c === 2 && edge.directions[0] + edge.directions[1] !== 0) windingMismatchEdges++;
+    if (s === 1 && c === 1) {
+      joinedEdges++;
+      for (const v of edge.ends) { joinVertices.add(v); for (const i of capUse.get(v)) attached.add(root(i)); }
+    }
+    if ((s + c !== 2 || edge.directions[0] + edge.directions[1] !== 0) && examples.length < 12) examples.push({ edge: key, source: s, cap: c });
+  }
+  let degenerateCapTriangles = 0, duplicateCapTriangles = 0;
+  const capKeys = new Set(), capIndex = model.data(cap.indices).values, capPoints = model.data(cap.attributes.POSITION).values;
+  for (let at = 0; at < capIndex.length; at += 3) {
+    const ids = [...capIndex.subarray(at, at + 3)], key = ids.map(i => cw[i]).sort((a, b) => a - b).join(',');
+    if (capKeys.has(key)) duplicateCapTriangles++; capKeys.add(key);
+    const [a, b, c] = ids.map(i => [...capPoints.subarray(i * 3, i * 3 + 3)]);
+    const u = b.map((v, k) => v - a[k]), v = c.map((value, k) => value - a[k]);
+    const cross = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+    if (cross.reduce((sum, value) => sum + value * value, 0) <= 1e-16) degenerateCapTriangles++;
+  }
+  const components = new Set([...capUse.values()].flatMap(ids => [...ids].map(root)));
+  const detachedComponents = [...components].filter(i => !attached.has(i)).length;
+  const covered = new Set(seamPairs.map(([ci, si]) => cw[ci] === sw[si] ? sw[si] : -1));
+  const missingSeamVertices = [...joinVertices].filter(i => !covered.has(i)).length;
+  let maxNormalAngleRad = 0, maxSourceJoinNormalAngleRad = 0, nonManifoldJoinVertices = 0, unionNonManifoldVertices = 0;
+  const sn = model.data(primitive.attributes.NORMAL).values, cn = model.data(cap.attributes.NORMAL).values;
+  const links = new Map([...new Set([...sourceRows, ...capRows].flat())].map(v => [v, new Map()]));
+  for (const tri of [...sourceRows, ...capRows]) for (let k = 0; k < 3; k++) {
+    const link = links.get(tri[k]); if (!link) continue;
+    const a = tri[(k + 1) % 3], b = tri[(k + 2) % 3];
+    if (!link.has(a)) link.set(a, []); if (!link.has(b)) link.set(b, []);
+    link.get(a).push(b); link.get(b).push(a);
+  }
+  for (const [v, link] of links) {
+    const seen = new Set(), todo = [link.keys().next().value];
+    while (todo.length) { const i = todo.pop(); if (seen.has(i)) continue; seen.add(i); for (const nb of link.get(i) ?? []) todo.push(nb); }
+    if ([...link.values()].some(n => n.length !== 2) || seen.size !== link.size) {
+      unionNonManifoldVertices++; if (joinVertices.has(v)) nonManifoldJoinVertices++;
+    }
+    if (!joinVertices.has(v)) continue;
+    for (const si of sourceUse.get(v)) for (const sj of sourceUse.get(v)) {
+      const a = [...sn.subarray(si * 3, si * 3 + 3)], b = [...sn.subarray(sj * 3, sj * 3 + 3)];
+      const norm = Math.hypot(...a) * Math.hypot(...b);
+      const cosine = norm > 0 ? a.reduce((sum, value, k) => sum + value * b[k], 0) / norm : -1;
+      maxSourceJoinNormalAngleRad = Math.max(maxSourceJoinNormalAngleRad, Math.acos(Math.max(-1, Math.min(1, cosine))));
+    }
+    for (const si of sourceUse.get(v)) for (const ci of capUse.get(v)) {
+      const a = [...sn.subarray(si * 3, si * 3 + 3)], b = [...cn.subarray(ci * 3, ci * 3 + 3)];
+      const norm = Math.hypot(...a) * Math.hypot(...b);
+      const cosine = norm > 0 ? a.reduce((sum, value, k) => sum + value * b[k], 0) / norm : -1;
+      maxNormalAngleRad = Math.max(maxNormalAngleRad, Math.acos(Math.max(-1, Math.min(1, cosine))));
+    }
+  }
+  const capBoundaryVertices = new Set([...edges.values()].filter(e => e.counts[1] === 1).flatMap(e => e.ends));
+  const position = model.data(primitive.attributes.POSITION).values, capPosition = model.data(cap.attributes.POSITION).values;
+  const capBoundaryPoints = [...capBoundaryVertices].map(v => [...capPosition.subarray(capUse.get(v).values().next().value * 3, capUse.get(v).values().next().value * 3 + 3)]);
+  const cutVertices = new Set(cutEdges.flatMap(([, e]) => e.ends)); let maxBoundaryGapM = cutVertices.size && !capBoundaryPoints.length ? null : 0;
+  for (const v of cutVertices) {
+    if (maxBoundaryGapM === null) break;
+    const i = sourceUse.get(v).values().next().value, p = [...position.subarray(i * 3, i * 3 + 3)];
+    maxBoundaryGapM = Math.max(maxBoundaryGapM, Math.min(...capBoundaryPoints.map(q => Math.hypot(...q.map((value, k) => value - p[k])))));
+  }
+  return { weldedToleranceM: .000001, boundaryEdges, nonManifoldEdges, nonManifoldJoinVertices,
+    cutEdges: cutEdges.length, unmatchedCutEdges, maxBoundaryGapM, degenerateCapTriangles, duplicateCapTriangles, unionBoundaryEdges, unionNonManifoldEdges, unionWindingErrors, unionNonManifoldVertices,
+    sourceBoundaryEdges: [...originalEdges.values()].filter(e => e.count === 1).length,
+    sourceNonManifoldEdges: [...originalEdges.values()].filter(e => e.count > 2).length,
+    windingMismatchEdges, detachedComponents, joinedEdges, missingSeamVertices, maxNormalAngleRad, maxSourceJoinNormalAngleRad,
+    manifold: degenerateCapTriangles === 0 && duplicateCapTriangles === 0 && unionBoundaryEdges === 0 && unionNonManifoldEdges === 0 && unionWindingErrors === 0 && unionNonManifoldVertices === 0 && unmatchedCutEdges === 0 && boundaryEdges === 0 && nonManifoldEdges === 0 && nonManifoldJoinVertices === 0 && windingMismatchEdges === 0 && detachedComponents === 0 && joinedEdges > 0 && missingSeamVertices === 0,
+    normalsContinuous: unmatchedCutEdges === 0 && missingSeamVertices === 0 && maxNormalAngleRad < 1e-4, examples };
+}
+
+function auditTriangleRegions(source, primitive, audit, removed, seams, used) {
+  const index = source.data(primitive.indices).values, rows = audit.sourceTriangleAudit?.triangles;
+  if (!rows) return { complete: false, missing: true, unreviewed: index.length / 3 };
+  requireValue(audit.sourceTriangleAudit.schema === 'npc5-source-triangle-audit/1' && audit.sourceTriangleAudit.sourceSha256 === audit.sourceSha256 && rows.length === index.length / 3, 'TRIANGLE_REGION_SOURCE');
+  const canonical = Buffer.alloc(index.length * 4); index.forEach((v, i) => canonical.writeUInt32LE(v, i * 4));
+  requireValue(audit.sourceTriangleAudit.sourceIndexSha256 === sha(canonical), 'TRIANGLE_REGION_INDEX');
+  const counts = Array.from({ length: 4 }, () => ({ total: 0, kept: 0 })), incident = new Map();
+  for (const [i, row] of rows.entries()) {
+    requireValue(row.length === 3 && row[0] === i && Number.isInteger(row[1]) && row[1] >= 0 && row[1] < 4 && row[2] === !removed.has(i), 'TRIANGLE_REGION_ROW');
+    counts[row[1]].total++; if (row[2]) counts[row[1]].kept++;
+    for (let k = 0; k < 3; k++) { const v = index[i * 3 + k]; incident.set(v, (incident.get(v) ?? 0) | (1 << row[1])); }
+  }
+  const boundaryRows = seams.map(i => [i, used.has(i), incident.get(i) ?? 0]);
+  if (audit.a12Boundary) requireValue(same(boundaryRows, audit.a12Boundary.vertices), 'TRIANGLE_BOUNDARY_USAGE');
+  const biologicalBoundary = boundaryRows.filter(r => r[2] & 2), unresolvedBoundary = boundaryRows.filter(r => r[2] & 1);
+  return { complete: counts[0].total === 0 && counts[1].total > 0 && counts[2].total > 0 && audit.sourceTriangleAudit.reviewStatus === 'complete', sourceTriangles: rows.length, unreviewed: counts[0].total,
+    biological: { ...counts[1], keptRatio: counts[1].total ? counts[1].kept / counts[1].total : 1 },
+    hair: { ...counts[2], keptRatio: counts[2].total ? counts[2].kept / counts[2].total : 0 }, other: counts[3],
+    boundary: { originalVertices: seams.length, retainedVertices: boundaryRows.filter(r => r[1]).length,
+      biologicalVertices: biologicalBoundary.length, biologicalRetained: biologicalBoundary.filter(r => r[1]).length,
+      unresolvedVertices: unresolvedBoundary.length } };
+}
+
+export function auditBody({ source: sourceBytes, body: bodyBytes, audit, weights = {}, measured = true, requireScalpQuality = false }) {
   validateMorphWeights(weights);
   const source = parseBody(sourceBytes), body = parseBody(bodyBytes), rig = auditRig(source, body);
   const profile = body.json.scenes?.[0]?.extras?.n2SharedBody;
@@ -201,13 +344,15 @@ export function auditBody({ source: sourceBytes, body: bodyBytes, audit, weights
   }
   const position = body.data(p.attributes.POSITION).values, capPos = body.data(cap.attributes.POSITION).values;
   const closed = cap.extras.closedSkull, capIndex = body.data(cap.indices).values, edges = new Map();
-  requireValue(closed && Number.isSafeInteger(closed.vertices) && closed.vertices >= 4 && Number.isSafeInteger(closed.triangles) && closed.triangles >= 4 && closed.vertices <= capPos.length / 3 && closed.triangles * 3 <= capIndex.length, 'CAP_CLOSED_HEADER');
+  if (closed) {
+  requireValue(Number.isSafeInteger(closed.vertices) && closed.vertices >= 4 && Number.isSafeInteger(closed.triangles) && closed.triangles >= 4 && closed.vertices <= capPos.length / 3 && closed.triangles * 3 <= capIndex.length, 'CAP_CLOSED_HEADER');
   for (let at = 0; at < closed.triangles * 3; at += 3) {
     const tri = [...capIndex.subarray(at, at + 3)];
     requireValue(new Set(tri).size === 3 && tri.every(i => i < closed.vertices), 'CAP_CLOSED_TRIANGLE');
     for (let k = 0; k < 3; k++) { const a = tri[k], b = tri[(k + 1) % 3], key = a < b ? `${a},${b}` : `${b},${a}`; edges.set(key, (edges.get(key) ?? 0) + 1); }
   }
   requireValue([...edges.values()].every(n => n === 2), 'CAP_CLOSED_TOPOLOGY');
+  } else requireValue(cap.extras.sourceBoundaryPatch === true, 'CAP_PATCH_HEADER');
   for (const [ci, si] of audit.capSeamPairs ?? []) {
     requireValue(Number.isSafeInteger(ci) && ci >= 0 && ci < capPos.length / 3 && Number.isSafeInteger(si) && si >= 0 && si < position.length / 3, 'CAP_SEAM_INDEX');
     for (let k = 0; k < 3; k++) capBoundaryError = Math.max(capBoundaryError, Math.abs(capPos[ci * 3 + k] - position[si * 3 + k]));
@@ -217,12 +362,23 @@ export function auditBody({ source: sourceBytes, body: bodyBytes, audit, weights
     }
   }
   requireValue(audit.capSeamPairs?.length > 0 && capBoundaryError === 0, 'CAP_POSITION_SEAM');
+  const scalpUnion = auditScalpUnion(body, p, cap, audit.capSeamPairs ?? [], source, removed);
+  const sourceRegions = auditTriangleRegions(source, s, audit, removed, seams, used);
+  const qualityFailures = [];
+  if (!scalpUnion.manifold) qualityFailures.push('SCALP_UNION_NOT_MANIFOLD');
+  if (!scalpUnion.normalsContinuous) qualityFailures.push('SCALP_NORMAL_CONTINUITY_UNPROVED');
+  if (scalpUnion.maxBoundaryGapM === null || scalpUnion.maxBoundaryGapM >= .0005) qualityFailures.push('SCALP_BOUNDARY_GAP');
+  if (!sourceRegions.complete) qualityFailures.push('SCALP_TRIANGLE_REVIEW_INCOMPLETE');
+  if (sourceRegions.biological && sourceRegions.biological.kept !== sourceRegions.biological.total) qualityFailures.push('SCALP_BIOLOGICAL_TRIANGLE_REMOVED');
+  if (sourceRegions.hair?.kept) qualityFailures.push('SCALP_VERIFIED_HAIR_INDEXED');
+  if (sourceRegions.boundary?.unresolvedVertices || sourceRegions.boundary && sourceRegions.boundary.biologicalVertices !== sourceRegions.boundary.biologicalRetained) qualityFailures.push('SCALP_A12_BOUNDARY_UNRESOLVED');
+  if (requireScalpQuality) requireValue(qualityFailures.length === 0, qualityFailures.join('; '));
   const crown = Math.max(...source.data(s.attributes.POSITION).values.filter((_, i) => i % 3 === 1));
   requireValue(Math.abs(crown - profile.crownHeightM) < 1e-7, 'CROWN_MEASUREMENT');
   const measures = measured ? measureBuilds(body, crown, identity) : null;
   if (measures) for (const [name, values] of Object.entries(measures)) for (const [region, value] of Object.entries(values)) requireValue(Math.abs(value - MULTIPLIERS[name][region === 'shoulder' ? 1 : 0]) < .002, `BUILD_MULTIPLIER: ${name}/${region}=${value}`);
   const semantic = sha(Buffer.concat(body.json.meshes.flatMap(m => m.primitives.flatMap(p => [body.data(p.indices).raw, ...Object.keys(p.attributes).sort().map(k => body.data(p.attributes[k]).raw), ...p.targets.map(t => body.data(t.POSITION).raw)])).concat([body.data(body.json.skins[0].inverseBindMatrices).raw, Buffer.from(JSON.stringify(body.json.nodes)), Buffer.from(JSON.stringify(body.json.animations))])));
-  return { ...rig, sourceCrownHeightM: crown, sourceVertices: source.data(s.attributes.POSITION).a.count, triangles, removedHairTriangles: removed.size, protectedSeamVertices: seams.length, retainedProtectedSeamVertices: seams.filter(i => used.has(i)).length, closedScalpEdges: edges.size, capBoundaryError, measures, semanticSha256: semantic };
+  return { ...rig, sourceCrownHeightM: crown, sourceVertices: source.data(s.attributes.POSITION).a.count, triangles, removedHairTriangles: removed.size, protectedSeamVertices: seams.length, retainedProtectedSeamVertices: seams.filter(i => used.has(i)).length, closedScalpEdges: edges.size, capBoundaryError, scalpUnion, sourceRegions, scalpQuality: { accepted: qualityFailures.length === 0, failures: qualityFailures }, measures, semanticSha256: semantic };
 }
 
 export function parseArgs(args) {
@@ -260,6 +416,8 @@ export async function buildHost(options, adapters = {}) {
   const inside = (parent, child) => { const rel = path.relative(parent, child); return rel === '' || rel !== '..' && !rel.startsWith(`..${path.sep}`) && !path.isAbsolute(rel); };
   requireValue(!inside(repo, out) && !inside(sources, out) && !inside(d4, out) && !inside(out, sources) && !inside(out, d4), 'OUTPUT_MUST_BE_EXTERNAL_AND_DISJOINT');
   const receipt = await readJSON(path.join(repo, 'content/v2/npc5/body_contract.json'));
+  const scalpAnnotations = await readJSON(path.join(repo, 'tests/npc5/fixtures/nk1b/scalp_annotations.json'));
+  requireValue(scalpAnnotations.schema === 'npc5-scalp-annotations/1', 'SCALP_ANNOTATION_SCHEMA');
   const contract = await readJSON(path.join(repo, 'content/v2/npc5/source_contract.json'));
   requireValue(receipt.schema === 'npc5-body/2' && contract.schema === 'npc5-source/1' && same(receipt.rig.jointNames, JOINT_NAMES), 'SOURCE_CONTRACT_SCHEMA');
   const checkerPaths = [...new Set([...contract.ingestion.map(p => p.path), ...contract.references.map(p => p.path), 'content/v2/npc5/source_contract.json', 'content/v2/look_kit.json', 'content/v2/npc_looks.json', 'content/v2/player_outfits.json', 'content/v2/npc_index.json'])].sort();
@@ -274,7 +432,7 @@ export async function buildHost(options, adapters = {}) {
     requireValue(sha(bytes) === pin.sha256, `D4_HASH: ${pin.path}`); inputs.push({ path: pin.path, bytes: bytes.length, sha256: sha(bytes) });
   }
   const tools = [];
-  for (const relative of ['tools/npc5/build_host.mjs', 'tools/npc5/blender/core.py', 'tools/npc5/blender/body.py', 'content/v2/npc5/body_contract.json', 'tools/lib/glb_io.mjs']) {
+  for (const relative of ['tools/npc5/build_host.mjs', 'tools/npc5/blender/core.py', 'tools/npc5/blender/body.py', 'content/v2/npc5/body_contract.json', 'tools/lib/glb_io.mjs', 'tests/npc5/fixtures/nk1b/scalp_annotations.json']) {
     const bytes = await read(path.join(repo, relative)); tools.push({ path: relative, sha256: sha(bytes) });
   }
   let upstream = null;
@@ -288,7 +446,7 @@ export async function buildHost(options, adapters = {}) {
     }
     upstream = { schema: manifest.schema, sha256: sha(bytes) };
   }
-  const executable = options.blender ?? process.env.NPC5_BLENDER ?? 'C:/Program Files/Blender Foundation/Blender 5.2/blender.exe';
+  const executable = options.blender ?? process.env.NPC5_BLENDER ?? process.env.BLENDER_PATH ?? 'C:/Program Files/Blender Foundation/Blender 5.2/blender.exe';
   // Tool version is checked with an injected adapter in hermetic tests.
   const version = adapters.version ? await adapters.version(executable) : await (async () => {
     const { execFile } = await import('node:child_process');
@@ -329,7 +487,7 @@ export async function buildHost(options, adapters = {}) {
   const timeout = Math.min(configured, deadline - Date.now() - 20 * 60 * 1000);
   requireValue(Number.isFinite(timeout) && timeout >= 1000, 'BUILD_DEADLINE_RESERVE');
   const contextPath = path.join(out, '.context.json');
-  await fs.writeFile(contextPath, JSON.stringify({ bodyContract: receipt, sourceContract: contract, provenance }));
+  await fs.writeFile(contextPath, JSON.stringify({ bodyContract: receipt, sourceContract: contract, scalpAnnotations, provenance }));
   try {
     const args = ['--background', '--threads', '4', '--factory-startup', '--disable-autoexec', '--python-exit-code', '1', '--python', path.join(repo, 'tools/npc5/blender/core.py'), '--', '--family', options.family, '--sources', sources, '--d4', d4, '--out', out, '--context', contextPath];
     if (options.upstream) args.push('--upstream', path.resolve(options.upstream));
