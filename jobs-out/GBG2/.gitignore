@@ -1,0 +1,5 @@
+/assets-cache/
+/test-base/
+*.png
+*.cpuprofile
+*.trace.json.gz

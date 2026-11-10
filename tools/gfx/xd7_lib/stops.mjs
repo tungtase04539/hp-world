@@ -1,5 +1,6 @@
 import {directedDistances} from '../../data/ring_poi.mjs';
 import {brandHits} from '../../ci_brand_grep.mjs';
+import {publicStopName} from '../../site_publication.mjs';
 import {cmp,hash,keyAt,quadrant,distance,nearest,segmentGrid,pointAlong,Grid,pointBounds,assignBySector,uniqueHashes} from './common.mjs';
 export function routeAt(edge,along,geometryLength,outbound,inbound){const d=geometryLength?Math.max(0,Math.min(edge.len,along/geometryLength*edge.len)):0,out=[],back=[];if(edge.ow!==2){out.push((outbound.get(edge.a)??Infinity)+d);back.push((inbound.get(edge.b)??Infinity)+edge.len-d);}if(edge.ow!==1){out.push((outbound.get(edge.b)??Infinity)+edge.len-d);back.push((inbound.get(edge.a)??Infinity)+d);}return {routeMOut:Math.min(...out),routeMIn:Math.min(...back)};}
 export const stopPriority=(a,b)=>Number(!!b.hub)-Number(!!a.hub)||Number(b.src==='osm')-Number(a.src==='osm')||b.classRank-a.classRank||cmp(a.id,b.id);
@@ -9,7 +10,7 @@ export function buildStops(ctx){const {graph,p,poi,features,sm}=ctx,origin=poi.n
   let u=[(q.segment.b[0]-q.segment.a[0])/q.segment.len,(q.segment.b[1]-q.segment.a[1])/q.segment.len];if(e.ow===2)u=u.map(v=>-v);let normal=[-u[1],u[0]];
   const sources=(c.sourceIds||[]).map(id=>sourceById.get(id)).filter(Boolean);if(!e.ow&&sources.length){const sx=sources.reduce((s,r)=>s+r.x,0)/sources.length,sz=sources.reduce((s,r)=>s+r.z,0)/sources.length;if((sx-q.x)*normal[0]+(sz-q.z)*normal[1]<0){u=u.map(v=>-v);normal=normal.map(v=>-v);}}
   const hw=p.roadWidths[e.c].hw,x=q.x+normal[0]*(hw+p.stops.waitingExtraM),z=q.z+normal[1]*(hw+p.stops.waitingExtraM),s=sm.get(keyAt(x,z,p.frame.tileM));if(!s||Math.hypot(x,z)<=p.frame.bandM||p.fronts.excludedClasses.includes(s.class)){rejected.push({id:c.id,reason:'outside owned permitted district'});return null;}
-  const yaw=Math.atan2(u[0],u[1]),name=c.src==='osm'&&c.name&&!p.stops.nonPublicNameSourceIds.includes(c.id)&&!brandHits(c.name).length?c.name:null;
+  const yaw=Math.atan2(u[0],u[1]),name=c.src==='osm'&&c.name&&!p.stops.nonPublicNameSourceIds.includes(c.id)&&!brandHits(c.name).length?publicStopName(c.id,c.name):null;
   return {id:c.id,candidateId:c.id,src:c.src,hub:!!c.hub,x,z,yaw,halt:{x:q.x+normal[0]*(hw-p.stops.haltInsetM),z:q.z+normal[1]*(hw-p.stops.haltInsetM),yaw},snap:{node:'xd7:'+e.w+':'+e.s+':'+q.along.toFixed(p.output.coordinateDecimals),x:q.x,z:q.z,wayId:e.w,section:e.s,a:e.a,b:e.b,along:q.along,geometryLength,edgeLength:e.len,ow:e.ow,c:e.c,dist:q.dist},wayId:e.w,c:e.c,classRank:p.stops.classPriority[e.c],...routes,name,sector:s.key,sourceRing:s.ring,quadrant:s.quadrant,queueZoneProposal:'ring_'+s.ring.toLowerCase()+'_'+s.quadrant};
  };
  const initial=poi.busStops.slice().sort((a,b)=>cmp(a.id,b.id)).map(project).filter(Boolean);let selected=selectStopPool(initial,ctx),pool=initial;

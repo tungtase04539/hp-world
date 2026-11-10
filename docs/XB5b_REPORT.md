@@ -1,5 +1,9 @@
 # XB5b — Golden street acceptance và bàn giao
 
+## GBG2 host measurement (2026-11-10)
+
+The GBG1FUFU fixed-final experiment ran three real RTX4060/D3D11 BASE boots at each of T3 and T1. T3 strict A/A pixel comparisons fail; T1 pixels are exact but its capture audits fail. The recipe blocks candidate progression. Native-clock planner diagnostics retain the 300 ms gate and still reject synchronous work; their tracing overhead is explicitly separate from acceptance timing. No runtime or threshold changes, and no new 240-cell PASS claim. Tables, raw clocks/pixels/PID evidence, planner traces and current validation are in [GBG2_REPORT.md](GBG2_REPORT.md) and `jobs-out/GBG2/`. GBG1's historical 0/240 PASS remains unchanged.
+
 ## GBG1 host follow-up (2026-11-10)
 
 Real RTX4060/D3D11 measurement: 240/240 cells have calls/triangles/frame time, 0/240 pass all gates. URL gfx2=street is ON; rejected planning and fallback are explicitly recorded, never counted as active dressing.
@@ -263,4 +267,4 @@ Owners: acceptance owner must complete the matrix and close the runner audit; st
 
 Historical status (superseded by GBG1): STATUS: PARTIAL: capture stopped at 273/360 OFF; ON, baselines, C4, drive and visibility are unmeasured; identity, audit, diag and glyph gates remain incomplete.
 
-STATUS: NO-GO: GBG1 street activation/planning and measured budget rows fail; see docs/GBG1_REPORT.md
+STATUS: NO-GO: GBG2 native planner still rejects the 300 ms gate; BASE A/A fails and blocks candidate capture; street activation/budget rows remain uncleared; see docs/GBG2_REPORT.md

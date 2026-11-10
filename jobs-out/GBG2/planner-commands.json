@@ -1,0 +1,74 @@
+[
+  {
+    "profile": "T3",
+    "mode": "uncapped",
+    "args": [
+      "jobs-out/GBG2/bounded.mjs",
+      "900000",
+      "C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\wt\\GBG2\\jobs-out\\GBG2\\planner-t3-uncapped\\command.log",
+      "C:\\Program Files\\nodejs\\node.exe",
+      "--import",
+      "file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG2/jobs-out/GBG2/planner-preload.mjs",
+      "jobs-out/GBG2/planner-gpu.mjs",
+      "T3",
+      "uncapped"
+    ],
+    "status": 1,
+    "startedAt": "2026-11-10T10:24:33.061Z",
+    "finishedAt": "2026-11-10T10:27:24.072Z"
+  },
+  {
+    "profile": "T1",
+    "mode": "uncapped",
+    "args": [
+      "jobs-out/GBG2/bounded.mjs",
+      "900000",
+      "C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\wt\\GBG2\\jobs-out\\GBG2\\planner-t1-uncapped\\command.log",
+      "C:\\Program Files\\nodejs\\node.exe",
+      "--import",
+      "file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG2/jobs-out/GBG2/planner-preload.mjs",
+      "jobs-out/GBG2/planner-gpu.mjs",
+      "T1",
+      "uncapped"
+    ],
+    "status": 1,
+    "startedAt": "2026-11-10T10:27:24.073Z",
+    "finishedAt": "2026-11-10T10:29:57.557Z"
+  },
+  {
+    "profile": "T3",
+    "mode": "vsync",
+    "args": [
+      "jobs-out/GBG2/bounded.mjs",
+      "900000",
+      "C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\wt\\GBG2\\jobs-out\\GBG2\\planner-t3-vsync\\command.log",
+      "C:\\Program Files\\nodejs\\node.exe",
+      "--import",
+      "file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG2/jobs-out/GBG2/planner-preload.mjs",
+      "jobs-out/GBG2/planner-gpu.mjs",
+      "T3",
+      "vsync"
+    ],
+    "status": 1,
+    "startedAt": "2026-11-10T10:29:57.558Z",
+    "finishedAt": "2026-11-10T10:32:40.577Z"
+  },
+  {
+    "profile": "T1",
+    "mode": "vsync",
+    "args": [
+      "jobs-out/GBG2/bounded.mjs",
+      "900000",
+      "C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\wt\\GBG2\\jobs-out\\GBG2\\planner-t1-vsync\\command.log",
+      "C:\\Program Files\\nodejs\\node.exe",
+      "--import",
+      "file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG2/jobs-out/GBG2/planner-preload.mjs",
+      "jobs-out/GBG2/planner-gpu.mjs",
+      "T1",
+      "vsync"
+    ],
+    "status": 1,
+    "startedAt": "2026-11-10T10:32:40.578Z",
+    "finishedAt": "2026-11-10T10:35:07.382Z"
+  }
+]

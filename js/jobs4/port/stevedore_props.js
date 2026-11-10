@@ -6,18 +6,33 @@ import { freezeData } from '../../shared/v2/econ.js';
 import { createPortProps } from './props.js';
 
 const finite = Number.isFinite;
+export const PORT_CONSUMER_MATERIAL_VERSION = 1;
 export const createStevedoreProps = Object.freeze(({ profile = 'T1', design = PORT_DESIGN, task,
-  materialFactory, canvasFactory, remainingBudget, withContainers = true, alreadyPresentQuay = false } = {}) => {
+  materialFactory, materialPort, canvasFactory, remainingBudget, withContainers = true, alreadyPresentQuay = false } = {}) => {
   if (!design.budgets.classes.profiles.includes(profile)) throw TypeError('invalid_profile');
+  const thenable = value => value != null && typeof value.then === 'function';
+  if (materialPort != null && (thenable(materialPort) || materialPort.version !== 1 ||
+      typeof materialPort.bind !== 'function' || typeof materialPort.dispose !== 'function')) throw TypeError('invalid_material_port');
+  if (materialPort != null && materialFactory != null) throw TypeError('exclusive_material_ports');
+  if (materialPort != null && 'profile' in materialPort && materialPort.profile !== profile) throw TypeError('material_port_profile');
+  const routes = new WeakMap(), commonPort = materialPort == null ? undefined : {
+    version: 1, dispose: materialPort.dispose,
+    bind(mesh, descriptor) {
+      const binding = materialPort.bind(mesh, descriptor);
+      routes.set(mesh, { name: descriptor.id, binding });
+      return binding;
+    },
+  };
   const root = new THREE.Group(); root.name = 'stevedore-kit';
   const rows = design.props.props, colours = design.props.colours, caps = design.budgets.classes.outdoor;
   const ceiling = Object.fromEntries(Object.keys(caps).map(k => [k, Math.max(0, Math.min(caps[k][profile], remainingBudget?.[k] ?? Infinity))]));
-  const common = createPortProps({ profile, design, materialFactory, canvasFactory, remainingBudget: ceiling }); root.add(common.root);
+  const common = createPortProps({ profile, design, materialFactory, materialPort: commonPort, canvasFactory, remainingBudget: ceiling }); root.add(common.root);
   const geometries = new Set(), meshes = new Set(), owned = new Set(), materials = new Map(), perProp = [], cuts = [];
   let disposed = false;
   const used = { calls: 0, tris: 0, texMiB: 0, particles: 0, lights: 0 };
   const ensure = () => { if (disposed) throw Error('disposed'); };
   const commonUsed = () => { const s = common.stats(); return Object.fromEntries(Object.keys(used).map(k => [k, s[k]])); };
+  const drop = g => { geometries.delete(g); g.dispose(); };
   const afford = (calls, tris) => { const c = commonUsed(); return used.calls + c.calls + calls <= ceiling.calls && used.tris + c.tris + tris <= ceiling.tris && used.texMiB + c.texMiB <= ceiling.texMiB; };
   const material = id => {
     // T0 shares the two material classes across all kit objects; colours stay per vertex.
@@ -30,6 +45,7 @@ export const createStevedoreProps = Object.freeze(({ profile = 'T1', design = PO
     if (!offered || offered.owned === true) owned.add(m); materials.set(id, m); return m;
   };
   const colourGeometry = (g, colour) => {
+    geometries.add(g);
     const c = new THREE.Color(colours[colour] ?? colour), a = new Float32Array(g.attributes.position.count * 3);
     for (let i = 0; i < a.length; i += 3) { a[i] = c.r; a[i + 1] = c.g; a[i + 2] = c.b; }
     g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g;
@@ -41,21 +57,21 @@ export const createStevedoreProps = Object.freeze(({ profile = 'T1', design = PO
     const g = colourGeometry(new THREE.PlaneGeometry(w, h), colour);
     if (horizontal) g.rotateX(-Math.PI / 2); g.translate(...position); return g;
   };
-  const join = parts => { const merged = mergeGeometries(parts, false); for (const p of parts) p.dispose(); return merged; };
+  const join = parts => { const merged = mergeGeometries(parts, false); geometries.add(merged); for (const p of parts) drop(p); return merged; };
   const triangles = g => (g.index?.count ?? g.attributes.position.count) / 3;
   const checkProp = (id, g) => {
     const tris = triangles(g), cap = rows[id].tris?.[profile];
-    if (finite(cap) && tris > cap) { g.dispose(); throw Error(`prop_budget:${id}:${tris}>${cap}`); }
+    if (finite(cap) && tris > cap) { drop(g); throw Error(`prop_budget:${id}:${tris}>${cap}`); }
     perProp.push({ id, trisPerInstance: tris, ceiling: cap ?? null }); return g;
   };
   const addMesh = (name, g, matId, count = 1) => {
     const tris = triangles(g) * count;
-    if (!afford(1, tris)) { cuts.push(name); g.dispose(); return null; }
+    if (!afford(1, tris)) { cuts.push(name); drop(g); return null; }
     geometries.add(g); const mesh = count === 1 ? new THREE.Mesh(g, material(matId)) : new THREE.InstancedMesh(g, material(matId), count);
     mesh.name = name; mesh.frustumCulled = false; meshes.add(mesh); root.add(mesh); used.calls++; used.tris += tris; return mesh;
   };
   const batch = (name, geometry, instances, matId) => {
-    if (!instances.length) { geometry.dispose(); return null; }
+    if (!instances.length) { drop(geometry); return null; }
     const mesh = addMesh(name, geometry, matId, instances.length);
     if (mesh && instances.length === 1 && !mesh.isInstancedMesh) { mesh.position.fromArray(instances[0]); return mesh; }
     if (mesh) { const m = new THREE.Matrix4(); instances.forEach((p, i) => mesh.setMatrixAt(i, m.makeTranslation(...p))); mesh.instanceMatrix.needsUpdate = true; }
@@ -63,9 +79,15 @@ export const createStevedoreProps = Object.freeze(({ profile = 'T1', design = PO
   };
   const dispose = () => {
     if (disposed) return; disposed = true;
-    common.dispose(); for (const m of meshes) m.dispose?.(); for (const g of geometries) g.dispose(); for (const m of owned) m.dispose();
+    const errors = [], attempt = fn => { try { fn(); } catch (error) { errors.push(error); } };
+    attempt(() => root.removeFromParent()); attempt(() => root.clear());
+    attempt(() => common.dispose());
+    for (const m of meshes) attempt(() => m.dispose?.());
+    for (const g of geometries) attempt(() => g.dispose());
+    for (const m of owned) attempt(() => m.dispose());
     meshes.clear(); geometries.clear(); owned.clear(); materials.clear();
-    root.removeFromParent(); root.clear(); for (const k of Object.keys(used)) used[k] = 0;
+    for (const k of Object.keys(used)) used[k] = 0;
+    if (errors.length) throw new AggregateError(errors, 'stevedore_dispose_cleanup');
   };
   try {
   const bounds = task?.bounds ?? [-8, -5, 8, 12];
@@ -84,7 +106,7 @@ export const createStevedoreProps = Object.freeze(({ profile = 'T1', design = PO
   const pallets = batch('stevedore-pallets', palletGeometry(), palletPositions, 'fabric.canvas_awning');
   const cargoGeometry = box([1, 1, 1], [0, .5, 0], '#ffffff');
   for (const prop of new Set(pieces.map(p => p.prop))) {
-    if (12 > rows[prop].tris[profile]) { cargoGeometry.dispose(); throw Error('prop_budget:' + prop); }
+    if (12 > rows[prop].tris[profile]) { drop(cargoGeometry); throw Error('prop_budget:' + prop); }
     perProp.push({ id: prop, trisPerInstance: 12, ceiling: rows[prop].tris[profile] });
   }
   let cargo = null;
@@ -93,7 +115,7 @@ export const createStevedoreProps = Object.freeze(({ profile = 'T1', design = PO
     cargo = new THREE.InstancedMesh(cargoGeometry, material('fabric.canvas_awning'), pieces.length);
     cargo.name = 'stevedore-cargo'; cargo.frustumCulled = false;
     meshes.add(cargo); root.add(cargo); used.calls++; used.tris += pieces.length * 12;
-  } else { cuts.push('stevedore-cargo'); cargoGeometry.dispose(); }
+  } else { cuts.push('stevedore-cargo'); drop(cargoGeometry); }
   const rack = rows.pallet_rack.dims;
   if (task?.forklift) {
     const parts = [], thin = rack.depth / 10;
@@ -106,7 +128,7 @@ export const createStevedoreProps = Object.freeze(({ profile = 'T1', design = PO
     const g = join(parts);
     // The simple T1 beam LOD is 96 tris, so remove back faces to meet D5's 80 cap.
     if (triangles(g) > rows.pallet_rack.tris[profile]) {
-      g.dispose();
+      drop(g);
       const flat = [];
       for (const x of [-rack.bayW / 2, rack.bayW / 2]) flat.push(quad(thin, rack.height, [x, rack.height / 2, -rack.depth / 2], 'port.rack_blue'));
       for (const y of rack.beamsAt) for (const z of [-rack.depth / 2, rack.depth / 2]) flat.push(quad(rack.bayW, thin, [0, y + thin / 2, z], 'port.rack_orange'));
@@ -187,9 +209,22 @@ export const createStevedoreProps = Object.freeze(({ profile = 'T1', design = PO
   };
   const stats = () => {
     const c = commonUsed(), totals = Object.fromEntries(Object.keys(used).map(k => [k, used[k] + c[k]]));
-    return freezeData({ profile, disposed, used: totals, own: { ...used }, common: c, ceiling, perProp: [...perProp], cuts: [...cuts], g: 'N/A: no renderer' });
+    const s = common.stats(), unsupported = new Set(); let surfaces = 0;
+    root.traverse(mesh => {
+      if (!mesh.isMesh && !mesh.isLine && !mesh.isPoints) return;
+      const binding = routes.get(mesh);
+      if (binding?.binding.route === 'converted') return;
+      unsupported.add(binding?.name ?? (mesh.name || mesh.parent?.name || mesh.type));
+      if (!binding) surfaces++;
+    });
+    const materialCoverage = { version: PORT_CONSUMER_MATERIAL_VERSION, bindings: s.bindings ?? 0, converted: s.routes?.converted ?? 0,
+      local: { bindings: s.routes?.local ?? 0, surfaces, routes: [...unsupported] }, unsupported: [...unsupported] };
+    return freezeData({ profile, disposed, used: totals, own: { ...used }, common: c, ceiling, perProp: [...perProp], cuts: [...cuts], materialCoverage, g: 'N/A: no renderer' });
   };
   update();
   return Object.freeze({ root, common, update: Object.freeze(update), stats: Object.freeze(stats), dispose: Object.freeze(dispose) });
-  } catch (error) { dispose(); throw error; }
+  } catch (error) {
+    try { dispose(); } catch (cleanup) { throw new AggregateError([error, cleanup], 'stevedore_build_cleanup'); }
+    throw error;
+  }
 });

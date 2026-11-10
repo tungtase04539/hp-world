@@ -1,0 +1,13 @@
+{
+  "cmd": "node",
+  "args": [
+    "--test",
+    "C:/Users/Admin/hp-world-work/phaseD/jobs/GBG2-test-base/tests/gfx_gbg2_aa.test.mjs"
+  ],
+  "startedAt": "2026-11-10T10:18:07.446Z",
+  "finishedAt": "2026-11-10T10:18:07.600Z",
+  "timeoutMs": 120000,
+  "timedOut": false,
+  "code": 1,
+  "signal": null
+}
