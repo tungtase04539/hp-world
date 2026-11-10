@@ -41,7 +41,8 @@ test('G12 talk and contacts render text safely, hide unavailable gifts and close
   const game={v2:{getV2Enabled:()=>true,whenV2Ready:async()=>({enabled:true})}};
   const off=mount(host,{game:{v2:{getV2Enabled:()=>false,whenV2Ready(){assert.fail('off must not await readiness');}}}},{service});assert.equal(typeof off,'function');assert.equal(off.then,undefined);assert.equal(host.children.length,0);off();
   let dispose=mount(host,{game,lang:'vi',close:()=>closed++},{service});await turns();await turns();
-  assert.ok(host.textContent.includes(records[4].name.vi));assert.ok(host.textContent.includes(profiles[4].relLines.than[0].vi));
+  assert.ok(host.textContent.includes(records[4].name.vi));assert.ok(!host.textContent.includes(profiles[4].relLines.than[0].vi));
+  host.querySelector('[data-i1-key="contact:'+records[4].id+'"]').click();await turns();assert.ok(host.textContent.includes(records[4].name.vi));assert.ok(host.textContent.includes(profiles[4].relLines.than[0].vi));
   const stableButton=host.querySelector('[data-i1-key="close"]');for(const fn of subscribers)fn(snapshot);assert.equal(host.querySelector('[data-i1-key="close"]'),stableButton,'schedule notifications preserve focusable controls');
   host.querySelector('[data-i1-key="close"]').click();assert.equal(closed,1);dispose();assert.equal(subscribers.size,0);
   dispose=mount(host,{game,lang:'en',close:()=>closed++},{service});await turns();await turns();assert.ok(host.textContent.includes('Contacts'));dispose();assert.equal(subscribers.size,0);
