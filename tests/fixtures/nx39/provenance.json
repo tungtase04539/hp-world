@@ -1,0 +1,10 @@
+{
+  "baseCommit": "dca77711e1e69b6be718d6d58dff08bdc3a9f11c",
+  "source": {
+    "path": "js/act3d/fx-data.js",
+    "bytes": 9567,
+    "sha256": "49f9ed2dc20f0bdb1f2179d19216a9e58d8b83df14c9a956f97d4ba4848ea6df"
+  },
+  "method": "Original BASE Git blob evaluated as its simple ES data module; JSON.stringify(FX_DATA, null, 2) plus LF, with ordered Object.is round-trip verification before any runtime edit.",
+  "serializedSha256": "0b59d01f69074ff1e97115ce7681dfb0092e5a27dbec6378618cd97c84ef25df"
+}

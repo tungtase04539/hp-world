@@ -8,11 +8,27 @@ import { StringDecoder } from 'node:string_decoder';
 import { fileURLToPath } from 'node:url';
 import os from 'node:os';
 import { spawnSync } from 'node:child_process';
+import { pathHas } from '../helpers/env_gate.mjs';
 
 const runnerPath = fileURLToPath(new URL('../../tools/ai/oa_codex.mjs', import.meta.url));
 const journalURL = new URL('../../tools/ai/codex_usage_journal.mjs', import.meta.url);
-const journal = fs.existsSync(journalURL) ? await import(journalURL.href) : null;
+const journal = pathHas(fileURLToPath(journalURL)) ? await import(journalURL.href) : null;
 const json = value => JSON.parse(JSON.stringify(value));
+const envURL = new URL('../../phaseD/env.mjs', import.meta.url);
+
+// Evaluate the real defaults with synthetic homes and no account filesystem IO.
+function hostConfig(platform, env) {
+  const source = fs.readFileSync(envURL, 'utf8')
+    .replace(/^import .*;\n/gm, '')
+    .replace(/^export /gm, '')
+    .replaceAll('import.meta.url', JSON.stringify(envURL.href));
+  return new vm.Script(`${source}\n({ HPW_WORK, HPW_CODEX_BIN, resolveAccount, MAC_HOST_RULES });`).runInNewContext({
+    os: { homedir: () => platform === 'win32' ? 'C:/Users/Admin' : '/fixture/user' },
+    path: platform === 'win32' ? path.win32 : path.posix,
+    fs: { existsSync() { assert.fail('default selection must not inspect account material'); } },
+    fileURLToPath, process: { platform, env: { HPW_WORK: '/tmp/hp-world-work', ...env }, argv: [] }, console,
+  }, { timeout: 2000 });
+}
 
 // Writes and acknowledged fsync prefixes are separate. Reading evidence never
 // drains a stream, advances a clock, closes a child, or flushes pending writes.
@@ -72,7 +88,7 @@ class MemoryFS {
   }
 }
 
-function boot({ io = new MemoryFS(), source = fs.readFileSync(runnerPath, 'utf8'), now = 100000, argv = [], env = {}, guard = t => t, top = '/tmp/hp-world-work/nx16' } = {}) {
+function boot({ io = new MemoryFS(), source = fs.readFileSync(runnerPath, 'utf8'), now = 100000, argv = [], env = {}, guard = t => t, top = '/tmp/hp-world-work/nx16', platform = 'win32' } = {}) {
   const child = new EventEmitter(); child.pid = 10;
   for (const name of ['stdin', 'stdout', 'stderr']) {
     child[name] = new EventEmitter();
@@ -84,10 +100,11 @@ function boot({ io = new MemoryFS(), source = fs.readFileSync(runnerPath, 'utf8'
   class FakeDate extends Date { constructor(...a) { super(...(a.length ? a : [now])); } static now() { return now; } }
   const fakeProcess = {
     argv: ['node', 'oa_codex.mjs', '--cwd', '/tmp/hp-world-work/nx16', '--task', 'synthetic task', ...argv],
-    env, exitCode: undefined, exit: code => { throw Object.assign(new Error('fake exit'), { exitCode: code }); }
+    env, platform, kill: (...args) => treeKills.push(['posix', args]), exitCode: undefined, exit: code => { throw Object.assign(new Error('fake exit'), { exitCode: code }); }
   };
   const bindings = {
     fs: io, path, StringDecoder,
+    ...hostConfig(platform, env), MAC_HOST_RULES: 'MAC FIXTURE RULES\n\n',
     spawn: (exe, args, options) => { spawns.push({ exe, args, options, durableAtSpawn: Buffer.from(io.prefix()) }); return child; },
     spawnSync: (...args) => { treeKills.push(args); return { status: 0 }; },
     execFileSync: () => top,
@@ -101,7 +118,8 @@ function boot({ io = new MemoryFS(), source = fs.readFileSync(runnerPath, 'utf8'
     "import { spawn, spawnSync, execFileSync } from 'child_process';": 'const { spawn, spawnSync, execFileSync } = __host;',
     "import { guardText } from './ds_min.mjs';": 'const { guardText } = __host;',
     "import { StringDecoder } from 'node:string_decoder';": 'const { StringDecoder } = __host;',
-    "import { createUsageJournal } from './codex_usage_journal.mjs';": 'const { createUsageJournal } = __host;'
+    "import { createUsageJournal } from './codex_usage_journal.mjs';": 'const { createUsageJournal } = __host;',
+    "import { HPW_WORK, HPW_CODEX_BIN, resolveAccount, MAC_HOST_RULES } from '../../phaseD/env.mjs';": 'const { HPW_WORK, HPW_CODEX_BIN, resolveAccount, MAC_HOST_RULES } = __host;'
   };
   for (const [a, b] of Object.entries(imports)) source = source.replace(a, b);
   assert.doesNotMatch(source, /^import /m, 'harness must bind every import explicitly');
@@ -583,16 +601,44 @@ test('NX16 recovery restores observed thread context and reports partial counter
   assert.deepEqual(j.snapshot().known, got.known, 'returned views cannot mutate accounting state');
 });
 
+test('Mac runner prepends host rules and stops only its owned POSIX group', () => {
+  const r = boot({ platform: 'darwin' });
+  assert.equal(r.spawns[0].exe, 'codex');
+  assert.equal(r.spawns[0].options.env.CODEX_HOME, '/fixture/user/.codex-mac');
+  assert.equal(r.child.input.task, 'MAC FIXTURE RULES\n\nsynthetic task');
+  assert.equal(r.spawns[0].options.detached, true);
+  r.emit(turn('mac-turn')); r.last(); r.tick(120000); r.child.emit('close', 1);
+  assert.deepEqual(json(r.treeKills), [['posix', [-10, 'SIGKILL']]]);
+  assert.equal(r.logs[0].ok, true);
+});
+
+test('NX16 win32 defaults keep the pinned npm codex.exe and .codex-hp account', () => {
+  const { exe, options } = boot({ platform: 'win32' }).spawns[0];
+  assert.equal(options.env.CODEX_HOME.replaceAll('\\', '/'), 'C:/Users/Admin/.codex-hp');
+  assert.equal(exe.replaceAll('\\', '/'), 'C:/Users/Admin/AppData/Roaming/npm/node_modules/@openai/codex/node_modules/@openai/codex-win32-x64/vendor/x86_64-pc-windows-msvc/bin/codex.exe');
+  assert.equal(options.detached, false);
+});
+
+test('NX16 selected account and executable overrides survive on both hosts', () => {
+  for (const platform of ['win32', 'darwin']) {
+    const r = boot({ platform, env: { HP_CODEX_HOME: '/fixture/selected-account', HPW_CODEX_HOME: '/fixture/default-account', HPW_CODEX_BIN: '/fixture/custom-codex' } });
+    assert.equal(r.spawns[0].options.env.CODEX_HOME, '/fixture/selected-account');
+    assert.equal(r.spawns[0].exe, '/fixture/custom-codex');
+    const configured = boot({ platform, env: { HPW_CODEX_HOME: '/fixture/default-account' } });
+    assert.equal(configured.spawns[0].options.env.CODEX_HOME, '/fixture/default-account');
+  }
+});
+
 test('NX16 existing guard, cwd, environment, flags and stuck-child cleanup stay intact', () => {
   assert.throws(() => boot({ top: '/tmp/unapproved' }), { exitCode: 2 });
   assert.throws(() => boot({ guard() { throw new Error('synthetic guard rejection'); } }), { exitCode: 3 });
   const r = boot({ guard: t => t + ' guarded', argv: ['--model', 'synthetic-model', '--sandbox', 'workspace-write', '--add-dir', '/tmp/extra'],
     env: { ANTHROPIC_SYNTHETIC: 'test', CLAUDE_SYNTHETIC: 'test', DEEPSEEK_SYNTHETIC: 'test', OPENAI_SYNTHETIC: 'test', CODEX_SYNTHETIC: 'test', HPWORLD_GPU_LOCK: 'test', KEEP_SYNTHETIC: 'test' } });
   const spawn = r.spawns[0];
-  assert.deepEqual(json(spawn.options.env), { KEEP_SYNTHETIC: 'test', CODEX_HOME: ['C:', 'Users', 'Admin', '.codex-hp'].join('/'), HPW_NO_PUSH: '1', HPW_NO_DEPLOY: '1' });
+  assert.deepEqual(json(spawn.options.env), { KEEP_SYNTHETIC: 'test', CODEX_HOME: 'C:\\Users\\Admin\\.codex-hp', HPW_NO_PUSH: '1', HPW_NO_DEPLOY: '1' });
   assert.equal(spawn.options.windowsHide, true);
   assert.equal(spawn.options.cwd, '/tmp/hp-world-work/nx16');
-  assert.ok(spawn.exe.endsWith('/bin/codex.exe'));
+  assert.equal(path.win32.basename(spawn.exe), 'codex.exe');
   assert.equal(r.child.input.task, 'synthetic task guarded');
   assert.deepEqual(json(spawn.args.slice(0, 8)), ['exec', '--add-dir', '/tmp/extra', '-m', 'synthetic-model', '-s', 'workspace-write', '-C']);
   assert.ok(spawn.args.includes('--json')); assert.ok(spawn.args.includes('--skip-git-repo-check'));
@@ -655,6 +701,10 @@ test('NX16 real parser mutations expose missing append, missing fsync and double
     try {
       fs.mkdirSync(path.join(directory, 'tools/ai'), { recursive: true });
       fs.mkdirSync(path.join(directory, 'tests/ai'), { recursive: true });
+      fs.mkdirSync(path.join(directory, 'tests/helpers'), { recursive: true });
+      fs.writeFileSync(path.join(directory, 'tests/helpers/env_gate.mjs'), fs.readFileSync(new URL('../helpers/env_gate.mjs', import.meta.url), 'utf8'));
+      fs.mkdirSync(path.join(directory, 'phaseD'), { recursive: true });
+      fs.writeFileSync(path.join(directory, 'phaseD/env.mjs'), fs.readFileSync(envURL, 'utf8'));
       fs.writeFileSync(path.join(directory, 'tools/ai/oa_codex.mjs'), runner);
       fs.writeFileSync(path.join(directory, 'tools/ai/codex_usage_journal.mjs'), original.replace(mutation.before, mutation.after));
       fs.writeFileSync(path.join(directory, 'tests/ai/nx16_usage_journal.test.mjs'), testSource);

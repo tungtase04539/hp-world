@@ -1,0 +1,7 @@
+macq.config.json
+mac.env
+state/
+runtime/
+incoming/
+reviews/
+ready.json

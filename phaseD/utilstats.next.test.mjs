@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {utilMetrics} from './util_metrics.mjs';
+const row=(minute,{vps2=3,version=true}={})=>`UTIL 2026-11-08T12:${minute} vps1=1/5 vps2=${vps2}/18 lap=0/2 host=1/4 x20=1 ready=2 ${version?'capacity_v=1':''} utc=2026-11-08T05:${minute}:00Z`;
+test('util excludes unversioned/over-capacity records and never fills missing hours',()=>{const m=utilMetrics([row('00'),row('15'),row('59'),row('10',{version:false}),row('20',{vps2:19})],'2026-11-08');assert.equal(m.samples,3);assert.equal(m.legacyExcluded,1);assert.equal(m.invalid,1);assert.equal(m.observedHours,.25);assert.equal(m.gaps,1);assert.ok(m.meanBoxUse<1);});
+test('util with only historical rows reports unknown rather than zero usable capacity',()=>{const m=utilMetrics([row('00',{version:false})],'2026-11-08');assert.equal(m.meanBoxUse,null);assert.equal(m.samples,0);assert.equal(m.legacyExcluded,1);});

@@ -1,0 +1,3 @@
+import * as HPW from './env.mjs';
+import test from 'node:test';import assert from 'node:assert/strict';import {source,temp,put,read,shellEnv} from './ops2_test_support.mjs';import {execFileSync} from 'node:child_process';
+test('legacy merge guard cannot fabricate or age-delete an owner lock',t=>{const root=temp(t).replaceAll('\\','/'),s=source('phaseD/merge_guard.next.sh').replace(HPW.HPW_PD,root).replace('  sleep 60','  exit 0');put(`${root}/noibo.lockdir/note`);put(`${root}/guard.sh`,s);execFileSync(`${HPW.HPW_BASH}`,['--noprofile','--norc',`${root}/guard.sh`],{timeout:5000,windowsHide:true,env:shellEnv({HPW_PD:root})});assert.match(read(`${root}/merge_guard.log`),/no owner/);assert.doesNotMatch(s,/mkdir|\brm\b|powershell/);});

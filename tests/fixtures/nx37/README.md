@@ -1,0 +1,1 @@
+NX37 host input: historical primitive proof, not source code. Preserve original committed fixtures. The compact pin covers every historical road/sidewalk primitive with ANY vertex outside the existing 80 m nearBuffer. Counting plus hashing sorted full primitive hashes preserves multiplicity and all original attributes. Current noibo matches this historical proof exactly.

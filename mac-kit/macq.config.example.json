@@ -1,0 +1,11 @@
+{
+  "sshHost": "hp-mac",
+  "sshPort": 22,
+  "sshKey": "${HPW_SSH_KEY}",
+  "repo": "${HPW_REPO}",
+  "workRoot": "${HPW_WORK}",
+  "queue": "${HPW_WORK}/phaseD/jobs/queue",
+  "jobsDir": "${HPW_WORK}/phaseD/jobs",
+  "finalLog": "${HPW_WORK}/phaseD/final_gate.log",
+  "stateDir": "${HPW_WORK}/mac-kit/state"
+}

@@ -1,6 +1,7 @@
 // Committed inputs only. Run from any working directory: node tools/gen_kite_spots.mjs.
 import {readFile, writeFile, mkdir} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
+import {resolve, dirname} from 'node:path';
 import {inflateRawSync} from 'node:zlib';
 import {PARKS, GARDENS, EXTRAS, LM_FACE, BEACHES, STREETS, ROADS_DT, WATER} from '../js/mapdata.js';
 import {RB_B64} from '../js/buildings_real.js';
@@ -14,6 +15,7 @@ import {CITYX_BOUNDS} from '../js/cityx_policy.js';
 import {KITE_FIELDS} from '../js/shared/life2.js';
 
 export const BASE_AZIMUTH = Math.atan2(.3, 1);
+export const KITE_GENERATOR_OUTPUT_VERSION = 1;
 const ROOT = new URL('../', import.meta.url);
 const HEADER = '// SINH TỰ ĐỘNG bởi tools/gen_kite_spots.mjs — ĐỪNG SỬA TAY\n';
 const round = n => Math.round(n * 10) / 10;
@@ -131,7 +133,11 @@ export async function createSurvey() {
   return {clearance,skyClear,polarTable,obstacleTop,openClass,riverAt,excluded,exclusions};
 }
 
-export async function generate({write=true,candidatesPath=null}={}){
+// outDir is a filesystem root (relative to the caller's cwd); inputs always use ROOT.
+export async function generate({write=true,candidatesPath=null,outDir=null}={}){
+  if(outDir!==null&&(typeof outDir!=='string'||!outDir.trim()))throw new TypeError('outDir must be a non-empty directory string or null');
+  const outputRoot=outDir===null?fileURLToPath(ROOT):resolve(outDir);
+  const spotsPath=resolve(outputRoot,'js/shared/kite_spots.js'),obstaclesPath=resolve(outputRoot,'js/hobby/kite_obst.js');
   const survey=await createSurvey(),areas=[];
   const add=(poly,area,en,kind)=>areas.push({poly,box:box(poly),area,en,kind});
   // The rendered opera plaza is a 55 m paved disc, 9 m forward of EXTRAS.square (world.js).
@@ -182,10 +188,19 @@ export async function generate({write=true,candidatesPath=null}={}){
   const tables={};for(const s of spots)tables[s.id]=Buffer.from(survey.polarTable(s.x,s.z)).toString('base64');
   const spotCode=HEADER+`import {KITE_FIELDS} from './life2.js';\nexport const KITE_SPOTS = ${JSON.stringify(spots,null,2)};\nconst aliases = KITE_FIELDS.map(s => ({...s, area:s.vi, kind:s.id==='river'?'riverbank':'square', zone:'core', r:85}));\nexport function kiteSpotById(id) { return KITE_SPOTS.find(s=>s.id===id) || aliases.find(s=>s.id===id) || null; }\nexport function kiteSpotNear(pos,id) {\n  if(!pos||!Number.isFinite(pos.x)||!Number.isFinite(pos.z))return false;\n  const legacy=aliases.find(s=>s.id===id);\n  if(legacy&&Math.hypot(pos.x-legacy.x,pos.z-legacy.z)<=85)return true;\n  const s=KITE_SPOTS.find(s=>s.id===id);\n  return !!s&&Math.hypot(pos.x-s.x,pos.z-s.z)<=s.r+8;\n}\n`;
   const obstCode=HEADER+`// 24 azimuth wedges counterclockwise from +X towards +Z; 12 outer radii 5..60 m. Units: 0.5 m above local ground.\nconst B64 = ${JSON.stringify(tables,null,2)};\nconst decoded = new Map();\nexport function kiteObstacles(id) {\n  if(decoded.has(id))return decoded.get(id);\n  const raw=B64[id];if(!raw)return null;\n  const str=atob(raw),out=new Uint8Array(288);\n  for(let i=0;i<288;i++)out[i]=str.charCodeAt(i);\n  decoded.set(id,out);return out;\n}\n// @frame\nexport function kiteObstacleAt(table,spot,x,z) {\n  if(!table)return 0;\n  const dx=x-spot.x,dz=z-spot.z,d=Math.hypot(dx,dz);\n  if(d>60)return 0;\n  const a=(Math.atan2(dz,dx)+Math.PI*2)%(Math.PI*2);\n  return table[Math.min(23,Math.floor(a*12/Math.PI))*12+Math.min(11,Math.max(0,Math.ceil(d/5-1e-9)-1))]*.5;\n}\n// @endframe\n`;
-  if(write){await mkdir(new URL('js/hobby/',ROOT),{recursive:true});await writeFile(new URL('js/shared/kite_spots.js',ROOT),spotCode);await writeFile(new URL('js/hobby/kite_obst.js',ROOT),obstCode);}
+  if(write){await mkdir(dirname(spotsPath),{recursive:true});await mkdir(dirname(obstaclesPath),{recursive:true});await writeFile(spotsPath,spotCode);await writeFile(obstaclesPath,obstCode);}
   return {spots,counts:Object.fromEntries(counts),candidates:candidates.length,exclusions:survey.exclusions.length};
 }
 if(process.argv[1]===fileURLToPath(import.meta.url)){
-  const i=process.argv.indexOf('--candidates');
-  console.log(JSON.stringify(await generate({candidatesPath:i<0?null:process.argv[i+1]}),null,2));
+  const options={},seen=new Set();
+  for(let i=2;i<process.argv.length;i++){
+    const option=process.argv[i];
+    if(option!=='--out-dir'&&option!=='--candidates')throw new Error('Unknown option: '+option);
+    if(seen.has(option))throw new Error('Duplicate option: '+option);
+    seen.add(option);
+    const value=process.argv[++i];
+    if(typeof value!=='string'||!value.trim()||value.startsWith('-'))throw new Error('Missing directory/path value for '+option);
+    options[option==='--out-dir'?'outDir':'candidatesPath']=value;
+  }
+  console.log(JSON.stringify(await generate(options),null,2));
 }

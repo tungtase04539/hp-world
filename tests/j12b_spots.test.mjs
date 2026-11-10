@@ -1,5 +1,6 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';import {createHash} from 'node:crypto';import {execFileSync} from 'node:child_process';
+import {execFileSync} from 'node:child_process';import {fileURLToPath} from 'node:url';
+import {temporary,removeTemporary,outputHashes} from './fixtures/nx38/helpers.mjs';
 import {KITE_SPOTS,kiteSpotById,kiteSpotNear} from '../js/shared/kite_spots.js';
 import {KITE_FIELDS} from '../js/shared/life2.js';
 import {createSurvey,BASE_AZIMUTH} from '../tools/gen_kite_spots.mjs';
@@ -41,12 +42,13 @@ test('F13: names omit single-field indices and distinguish multiple fields in bo
  assert.equal(kiteSpotById('square').id,'square');assert.equal(kiteSpotNear({x:60,z:80},'square'),true);
 });
 test('two generator runs produce byte-identical checked-in outputs',async()=>{
- const {writeFileSync}=await import('node:fs');
- const files=['js/shared/kite_spots.js','js/hobby/kite_obst.js'];const hashes=()=>files.map(f=>createHash('sha256').update(readFileSync(new URL('../'+f,import.meta.url),'utf8').replace(/\r\n/g,'\n')).digest('hex'));
- const buffers=files.map(f=>readFileSync(new URL('../'+f,import.meta.url)));
+ const roots=[],original=outputHashes(new URL('../',import.meta.url));
  try{
-  const original=hashes();for(let i=0;i<2;i++){execFileSync(process.execPath,['tools/gen_kite_spots.mjs'],{cwd:new URL('../',import.meta.url),stdio:'pipe'});assert.deepEqual(hashes(),original);}
+  for(let i=0;i<2;i++)roots.push(temporary());
+  for(const root of roots)execFileSync(process.execPath,[fileURLToPath(new URL('../tools/gen_kite_spots.mjs',import.meta.url)),'--out-dir',root],{cwd:root,stdio:'pipe',timeout:180000});
+  const [a,b]=roots.map(outputHashes);
+  assert.deepEqual(a,b);assert.deepEqual(a,original);
  }finally{
-  for(const [i,f]of files.entries())writeFileSync(new URL('../'+f,import.meta.url),buffers[i]);
+  for(const root of roots)removeTemporary(root);
  }
 });
