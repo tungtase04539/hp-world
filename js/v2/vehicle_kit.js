@@ -6,6 +6,7 @@ import { stepTrailer, predictTrailerPath } from '../shared/v2/jobs/transport/tra
 import { VEHICLE_KIT_DATA as DATA } from './vehicle_kit_data.js';
 
 export const V2_VEHICLE_KINDS = Object.freeze(['ba_gac','small_truck','small_truck_thung_bat','small_truck_thung_lung','container_tractor','skeletal_trailer_40']);
+export const TRANSPORT_VEHICLE_LEASE_VERSION = 1;
 const PROFILES=Object.freeze(['T3','T2','T2M','T1','T0','far']);
 const G=DATA.defaults.geometry;
 // Kit's c accepts numeric sRGB hex or linear RGB arrays; D7 colours arrive as CSS hex strings.
@@ -260,27 +261,50 @@ function after(v,dt){
 }
 function bump(speed){this.transport.lastImpact=speed;this.transport.onBump?.(speed);}
 
-/** installTransportVehicles({registerVehicleTemplate,spawn,profile}) -> frozen control port.
+/** installTransportVehicles({acquireVehicleTemplate,registerVehicleTemplate,unregisterVehicleTemplate,spawn,profile}) -> frozen control port.
  * I1 calls only after v2 opt-in. No widened legacy createVehicles return and no boot import.
  * spawn(visualKind,x,z,heading,{tier,jobColour,livery}) registers three canonical wire kinds only.
  * attachTrailer(v,{heading}) takes the initial trailer heading; thereafter only v2after moves it.
+ * release() returns registrations only. dispose(v) remains the vehicle owner's
+ * geometry operation; shared kit materials are always borrowed.
  */
 export const installTransportVehicles = vehiclesApi => {
-  if(typeof vehiclesApi?.registerVehicleTemplate!=='function'||typeof vehiclesApi?.spawn!=='function')throw new TypeError('registerVehicleTemplate and spawn API required');
-  const profile=profileOf(vehiclesApi.profile),registered=[];
-  for(const kind of ['ba_gac','small_truck','container_tractor']){
+  const leased=typeof vehiclesApi?.acquireVehicleTemplate==='function';
+  if((!leased&&typeof vehiclesApi?.registerVehicleTemplate!=='function')||typeof vehiclesApi?.spawn!=='function')throw new TypeError('acquireVehicleTemplate or registerVehicleTemplate, and spawn API required');
+  const profile=profileOf(vehiclesApi.profile),registered=[],releases=[];
+  const registrationLifetime=leased?'lease':typeof vehiclesApi.unregisterVehicleTemplate==='function'?'identity-unregister':'borrowed';
+  let released=false;
+  function release(){
+    if(released)return;released=true;
+    const errors=[];
+    for(const relinquish of releases.splice(0).reverse())try{relinquish();}catch(error){errors.push(error);}
+    if(errors.length)throw new AggregateError(errors,'Transport vehicle registration release failed');
+  }
+  try{for(const kind of ['ba_gac','small_truck','container_tractor']){
     const row=rowOf(kind),h=row.handling;
     const template=Object.freeze({maker:()=>{
       const mesh=makeMesh(kind,profile,{}),s=row.sockets.driver.seat;
       return {mesh,visualKind:kind,seatX:s[0],seatY:s[1],seatZ:s[2],transport:{previous:null,trailer:null,theta:0,guard:false,loaded:false,lastImpact:0}};
     },v2kind:kind,feel:'car',v2after:after,v2onBump:bump,speed:SPEED[kind],accel:ACCEL[kind],brake:h.brake,rev:DATA.defaults.driving.reverseSpeedMs,wb:row.dims.wheelbase,
       steer:Math.atan(row.dims.wheelbase/h.turnRadiusM),yawCap:SPEED[kind]/h.turnRadiusM,land:true,r:row.dims.W/2,loadedSpeedMul:h.loadedSpeedMul,nameKey:kind==='ba_gac'?'vMotorbike':'vCar'});
-    if(!vehiclesApi.registerVehicleTemplate(kind,template))throw new Error('Vehicle template already registered: '+kind);
+    if(leased){
+      const lease=vehiclesApi.acquireVehicleTemplate(kind,template);
+      if(!lease)throw new Error('Vehicle template already registered: '+kind);
+      releases.push(()=>lease.release());
+    }else{
+      if(!vehiclesApi.registerVehicleTemplate(kind,template))throw new Error('Vehicle template already registered: '+kind);
+      if(registrationLifetime==='identity-unregister')releases.push(()=>vehiclesApi.unregisterVehicleTemplate(kind,template));
+    }
     registered.push(kind);
+  }}catch(error){
+    try{release();}catch(cleanup){throw new AggregateError([error,...cleanup.errors],'Transport vehicle installation failed',{cause:error});}
+    throw error;
   }
   const api={
-    registered:Object.freeze(registered),profile,
+    registered:Object.freeze(registered),profile,registrationLifetime,
+    limitations:Object.freeze(registrationLifetime==='borrowed'?['registry_has_no_release']:[]),release,
     spawn(kind,x,z,heading=0,options={}){
+      if(released)throw new Error('Transport vehicle installer released');
       rowOf(kind);if(kind==='skeletal_trailer_40')throw new RangeError('Trailer is attached, not powered');
       if(![x,z,heading].every(finite))throw new RangeError('Finite spawn pose required');
       const v=vehiclesApi.spawn(canonical(kind),x,z,heading);if(!v)return null;

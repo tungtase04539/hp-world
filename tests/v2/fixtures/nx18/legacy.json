@@ -1,0 +1,2172 @@
+{
+  "T0": {
+    "stevedore": {
+      "stats": {
+        "profile": "T0",
+        "disposed": false,
+        "used": {
+          "calls": 9,
+          "tris": 626,
+          "texMiB": 0.08333333333333333,
+          "particles": 0,
+          "lights": 0
+        },
+        "own": {
+          "calls": 7,
+          "tris": 590,
+          "texMiB": 0,
+          "particles": 0,
+          "lights": 0
+        },
+        "common": {
+          "calls": 2,
+          "tris": 36,
+          "texMiB": 0.08333333333333333,
+          "particles": 0,
+          "lights": 0
+        },
+        "ceiling": {
+          "calls": 10,
+          "tris": 25000,
+          "texMiB": 3,
+          "particles": 0,
+          "lights": 0
+        },
+        "perProp": [
+          {
+            "id": "pallet_1210",
+            "trisPerInstance": 12,
+            "ceiling": 12
+          },
+          {
+            "id": "crate_wood",
+            "trisPerInstance": 12,
+            "ceiling": 12
+          },
+          {
+            "id": "bale_cloth",
+            "trisPerInstance": 12,
+            "ceiling": 12
+          },
+          {
+            "id": "sack_50",
+            "trisPerInstance": 12,
+            "ceiling": 12
+          },
+          {
+            "id": "pallet_rack",
+            "trisPerInstance": 16,
+            "ceiling": 40
+          },
+          {
+            "id": "forklift_15",
+            "trisPerInstance": 196,
+            "ceiling": 400
+          },
+          {
+            "id": "chock_wood",
+            "trisPerInstance": 12,
+            "ceiling": 12
+          },
+          {
+            "id": "yard_marks",
+            "trisPerInstance": 2,
+            "ceiling": 2
+          }
+        ],
+        "cuts": [],
+        "g": "N/A: no renderer"
+      },
+      "sockets": {
+        "size": "c40",
+        "floor": [
+          0,
+          0,
+          0
+        ],
+        "bottom": [
+          [
+            -1.1295,
+            0,
+            -5.9925
+          ],
+          [
+            1.1295,
+            0,
+            -5.9925
+          ],
+          [
+            -1.1295,
+            0,
+            5.9925
+          ],
+          [
+            1.1295,
+            0,
+            5.9925
+          ]
+        ],
+        "top": [
+          [
+            -1.1295,
+            2.591,
+            -5.9925
+          ],
+          [
+            1.1295,
+            2.591,
+            -5.9925
+          ],
+          [
+            -1.1295,
+            2.591,
+            5.9925
+          ],
+          [
+            1.1295,
+            2.591,
+            5.9925
+          ]
+        ]
+      },
+      "slot": {
+        "size": "c40",
+        "floor": [
+          0,
+          1.39,
+          -5.35
+        ],
+        "bottom": [
+          [
+            -1.1295,
+            1.39,
+            -11.3425
+          ],
+          [
+            1.1295,
+            1.39,
+            -11.3425
+          ],
+          [
+            -1.1295,
+            1.39,
+            0.6425000000000001
+          ],
+          [
+            1.1295,
+            1.39,
+            0.6425000000000001
+          ]
+        ],
+        "top": [
+          [
+            -1.1295,
+            3.981,
+            -11.3425
+          ],
+          [
+            1.1295,
+            3.981,
+            -11.3425
+          ],
+          [
+            -1.1295,
+            3.981,
+            0.6425000000000001
+          ],
+          [
+            1.1295,
+            3.981,
+            0.6425000000000001
+          ]
+        ],
+        "deckY": 1.33
+      },
+      "nodes": 23,
+      "geometry": "6197afa1b54a71a34c53b9d994a10f8fbe537548908f5353a0aada461a802ad8",
+      "transforms": "455991daa154aff2f9fe9e16c877bf2d6f2d9c2516dcb5ba9224c2df2533b73c",
+      "renderState": "0d8ae88d7e576ce4863dd788eeeae4e2bace0ec50cc3798dc76efe628bd6ff5e"
+    },
+    "crane": {
+      "stats": {
+        "calls": 6,
+        "tris": 962,
+        "texMiB": 0.08333333333333333,
+        "particles": 0,
+        "lights": 0,
+        "profile": "T0",
+        "disposed": false,
+        "cutProps": [],
+        "props": [
+          {
+            "id": "sts_crane",
+            "calls": 2,
+            "tris": 808
+          },
+          {
+            "id": "spreader",
+            "calls": 1,
+            "tris": 96
+          },
+          {
+            "id": "windsock",
+            "calls": 1,
+            "tris": 22
+          }
+        ],
+        "common": {
+          "profile": "T0",
+          "calls": 2,
+          "tris": 36,
+          "texMiB": 0.08333333333333333,
+          "particles": 0,
+          "lights": 0,
+          "remaining": {
+            "calls": 4,
+            "tris": 24038,
+            "texMiB": 2.9166666666666665,
+            "particles": 0,
+            "lights": 0
+          },
+          "geometries": 2,
+          "ownedMaterials": 2,
+          "textures": 1,
+          "disposed": false
+        }
+      },
+      "sockets": {
+        "size": "c40",
+        "floor": [
+          0,
+          0,
+          0
+        ],
+        "bottom": [
+          [
+            -1.1295,
+            0,
+            -5.9925
+          ],
+          [
+            1.1295,
+            0,
+            -5.9925
+          ],
+          [
+            -1.1295,
+            0,
+            5.9925
+          ],
+          [
+            1.1295,
+            0,
+            5.9925
+          ]
+        ],
+        "top": [
+          [
+            -1.1295,
+            2.591,
+            -5.9925
+          ],
+          [
+            1.1295,
+            2.591,
+            -5.9925
+          ],
+          [
+            -1.1295,
+            2.591,
+            5.9925
+          ],
+          [
+            1.1295,
+            2.591,
+            5.9925
+          ]
+        ]
+      },
+      "slot": null,
+      "nodes": 26,
+      "geometry": "030c167cac995600f9c67edf61d5a77b6ee3aec410fb9b58b396d8ddfb2e9750",
+      "transforms": "f92c68eb872d59bad2b6797bdfeabc363afd6da5e88a0f1c456d26073f70909e",
+      "renderState": "53dd2641054bde12da6c664fed031bc79b1e43dc71c24b1a85574fccf768989d"
+    },
+    "pilot": {
+      "stats": {
+        "profile": "T0",
+        "calls": 10,
+        "tris": 1370,
+        "texMiB": 0.25,
+        "particles": 0,
+        "lights": 0,
+        "perProp": [
+          {
+            "kind": "feeder_120",
+            "tris": 582,
+            "ceiling": 1100
+          },
+          {
+            "kind": "pilot_boat",
+            "tris": 186,
+            "ceiling": 500
+          },
+          {
+            "kind": "tug_24",
+            "tris": 150,
+            "ceiling": 400
+          },
+          {
+            "kind": "quay",
+            "tris": 152,
+            "ceiling": 160
+          },
+          {
+            "kind": "buoy_port",
+            "tris": 36,
+            "ceiling": 40
+          },
+          {
+            "kind": "buoy_stbd",
+            "tris": 28,
+            "ceiling": 40
+          },
+          {
+            "kind": "buoy_port",
+            "tris": 36,
+            "ceiling": 40
+          },
+          {
+            "kind": "buoy_stbd",
+            "tris": 28,
+            "ceiling": 40
+          },
+          {
+            "kind": "buoy_port",
+            "tris": 36,
+            "ceiling": 40
+          },
+          {
+            "kind": "buoy_stbd",
+            "tris": 28,
+            "ceiling": 40
+          },
+          {
+            "kind": "buoy_cardinal_n",
+            "tris": 36,
+            "ceiling": 40
+          },
+          {
+            "kind": "pilot_ladder",
+            "tris": 60,
+            "ceiling": 60
+          }
+        ],
+        "disposed": false
+      },
+      "sockets": null,
+      "slot": null,
+      "nodes": 345,
+      "geometry": "109e80aae9e4b6216211b7b5cf17d21c839385b3703596f52a2c85f91373eb85",
+      "transforms": "34fadb641ec95011c88ba438950ae91a9b49a29f8c0c1790fd7cb5d4007f75a5",
+      "renderState": "fd62fc28eeab1fa6b9c9167df819224329ecd4c37a93cf1fb1e66d3d7fc0ea05"
+    },
+    "welder": {
+      "stats": {
+        "profile": "T0",
+        "calls": 3,
+        "tris": 630,
+        "texMiB": 0,
+        "particles": 0,
+        "lights": 0,
+        "rigCalls": 2,
+        "rigTris": 606,
+        "common": {
+          "profile": "T0",
+          "calls": 1,
+          "tris": 24,
+          "texMiB": 0,
+          "particles": 0,
+          "lights": 0,
+          "remaining": {
+            "calls": 9,
+            "tris": 24976,
+            "texMiB": 3,
+            "particles": 0,
+            "lights": 0
+          },
+          "geometries": 1,
+          "ownedMaterials": 1,
+          "textures": 0,
+          "disposed": false
+        },
+        "g": null,
+        "disposed": false
+      },
+      "sockets": null,
+      "slot": null,
+      "nodes": 6,
+      "geometry": "3701f0594fdbf37ef330756ea5242d9c922378b6b3392a8aaa1685171d9dc7c8",
+      "transforms": "dc86058092ed07131ae2fa87085febaf444f213c1c0957bc50e337412ebb9c34",
+      "renderState": "8cdc9d50b0ccb9b9f6c76f8b8a8fff856b6c8e10679d64c1781bee6f827d56d2"
+    },
+    "truck": {
+      "stats": {
+        "calls": 1,
+        "tris": 12,
+        "texMiB": 0,
+        "particles": 0,
+        "lights": 0
+      },
+      "sockets": null,
+      "slot": null,
+      "nodes": 2,
+      "geometry": "873ac0caa7e91441c77b8d9f60d0e4e3eaa6ab061f216f2f3067fdeaa888c162",
+      "transforms": "b88a662a1188806dcdb5e888ea1d717a7619ab0fe7b975bb81c9be3e805d0390",
+      "renderState": "577dc16e218c6179d3328051bea9d51f0526d04e8133eccc5ff9af7f93d7793e"
+    }
+  },
+  "T1": {
+    "stevedore": {
+      "stats": {
+        "profile": "T1",
+        "disposed": false,
+        "used": {
+          "calls": 11,
+          "tris": 830,
+          "texMiB": 0.08333333333333333,
+          "particles": 0,
+          "lights": 0
+        },
+        "own": {
+          "calls": 9,
+          "tris": 794,
+          "texMiB": 0,
+          "particles": 0,
+          "lights": 0
+        },
+        "common": {
+          "calls": 2,
+          "tris": 36,
+          "texMiB": 0.08333333333333333,
+          "particles": 0,
+          "lights": 0
+        },
+        "ceiling": {
+          "calls": 18,
+          "tris": 70000,
+          "texMiB": 6,
+          "particles": 60,
+          "lights": 0
+        },
+        "perProp": [
+          {
+            "id": "pallet_1210",
+            "trisPerInstance": 12,
+            "ceiling": 12
+          },
+          {
+            "id": "crate_wood",
+            "trisPerInstance": 12,
+            "ceiling": 12
+          },
+          {
+            "id": "bale_cloth",
+            "trisPerInstance": 12,
+            "ceiling": 12
+          },
+          {
+            "id": "sack_50",
+            "trisPerInstance": 12,
+            "ceiling": 40
+          },
+          {
+            "id": "pallet_rack",
+            "trisPerInstance": 16,
+            "ceiling": 80
+          },
+          {
+            "id": "forklift_15",
+            "trisPerInstance": 228,
+            "ceiling": 1000
+          },
+          {
+            "id": "chock_wood",
+            "trisPerInstance": 12,
+            "ceiling": 12
+          },
+          {
+            "id": "strap_ratchet",
+            "trisPerInstance": 16,
+            "ceiling": 40
+          },
+          {
+            "id": "yard_marks",
+            "trisPerInstance": 2,
+            "ceiling": 2
+          }
+        ],
+        "cuts": [],
+        "g": "N/A: no renderer"
+      },
+      "sockets": {
+        "size": "c40",
+        "floor": [
+          0,
+          0,
+          0
+        ],
+        "bottom": [
+          [
+            -1.1295,
+            0,
+            -5.9925
+          ],
+          [
+            1.1295,
+            0,
+            -5.9925
+          ],
+          [
+            -1.1295,
+            0,
+            5.9925
+          ],
+          [
+            1.1295,
+            0,
+            5.9925
+          ]
+        ],
+        "top": [
+          [
+            -1.1295,
+            2.591,
+            -5.9925
+          ],
+          [
+            1.1295,
+            2.591,
+            -5.9925
+          ],
+          [
+            -1.1295,
+            2.591,
+            5.9925
+          ],
+          [
+            1.1295,
+            2.591,
+            5.9925
+          ]
+        ]
+      },
+      "slot": {
+        "size": "c40",
+        "floor": [
+          0,
+          1.39,
+          -5.35
+        ],
+        "bottom": [
+          [
+            -1.1295,
+            1.39,
+            -11.3425
+          ],
+          [
+            1.1295,
+            1.39,
+            -11.3425
+          ],
+          [
+            -1.1295,
+            1.39,
+            0.6425000000000001
+          ],
+          [
+            1.1295,
+            1.39,
+            0.6425000000000001
+          ]
+        ],
+        "top": [
+          [
+            -1.1295,
+            3.981,
+            -11.3425
+          ],
+          [
+            1.1295,
+            3.981,
+            -11.3425
+          ],
+          [
+            -1.1295,
+            3.981,
+            0.6425000000000001
+          ],
+          [
+            1.1295,
+            3.981,
+            0.6425000000000001
+          ]
+        ],
+        "deckY": 1.33
+      },
+      "nodes": 25,
+      "geometry": "e95683db81a0239fbb7589ed13311708bdb344510cb60c6f87ee3a1bc602422c",
+      "transforms": "e51852f083d5a02aebede367717056190ef5caa490e8ebed723ec4aee96691e7",
+      "renderState": "5d36dff803bf4a4ecb0e802da717c72e25b2d518d77704a40addbc4ada07af78"
+    },
+    "crane": {
+      "stats": {
+        "calls": 7,
+        "tris": 1120,
+        "texMiB": 0.08333333333333333,
+        "particles": 0,
+        "lights": 0,
+        "profile": "T1",
+        "disposed": false,
+        "cutProps": [],
+        "props": [
+          {
+            "id": "sts_crane",
+            "calls": 3,
+            "tris": 936
+          },
+          {
+            "id": "spreader",
+            "calls": 1,
+            "tris": 96
+          },
+          {
+            "id": "windsock",
+            "calls": 1,
+            "tris": 52
+          }
+        ],
+        "common": {
+          "profile": "T1",
+          "calls": 2,
+          "tris": 36,
+          "texMiB": 0.08333333333333333,
+          "particles": 0,
+          "lights": 0,
+          "remaining": {
+            "calls": 11,
+            "tris": 68880,
+            "texMiB": 5.916666666666667,
+            "particles": 60,
+            "lights": 0
+          },
+          "geometries": 2,
+          "ownedMaterials": 2,
+          "textures": 1,
+          "disposed": false
+        }
+      },
+      "sockets": {
+        "size": "c40",
+        "floor": [
+          0,
+          0,
+          0
+        ],
+        "bottom": [
+          [
+            -1.1295,
+            0,
+            -5.9925
+          ],
+          [
+            1.1295,
+            0,
+            -5.9925
+          ],
+          [
+            -1.1295,
+            0,
+            5.9925
+          ],
+          [
+            1.1295,
+            0,
+            5.9925
+          ]
+        ],
+        "top": [
+          [
+            -1.1295,
+            2.591,
+            -5.9925
+          ],
+          [
+            1.1295,
+            2.591,
+            -5.9925
+          ],
+          [
+            -1.1295,
+            2.591,
+            5.9925
+          ],
+          [
+            1.1295,
+            2.591,
+            5.9925
+          ]
+        ]
+      },
+      "slot": null,
+      "nodes": 27,
+      "geometry": "0be42df0dd0d19875b0087c05f0b99fd9afbdf51bd1141945419f99eb9e63232",
+      "transforms": "4d2d990b7f3233d75c0cc826149fad0b9f875685ea948213a21d59743f98dcd8",
+      "renderState": "60d16335eab69d43963194d42c74dbefe46e16026e77a3dceeeb1d36a2d78e24"
+    },
+    "pilot": {
+      "stats": {
+        "profile": "T1",
+        "calls": 16,
+        "tris": 2012,
+        "texMiB": 0.25,
+        "particles": 0,
+        "lights": 0,
+        "perProp": [
+          {
+            "kind": "feeder_120",
+            "tris": 714,
+            "ceiling": 2800
+          },
+          {
+            "kind": "pilot_boat",
+            "tris": 186,
+            "ceiling": 1200
+          },
+          {
+            "kind": "tug_24",
+            "tris": 174,
+            "ceiling": 900
+          },
+          {
+            "kind": "quay",
+            "tris": 384,
+            "ceiling": 400
+          },
+          {
+            "kind": "buoy_port",
+            "tris": 62,
+            "ceiling": 90
+          },
+          {
+            "kind": "buoy_stbd",
+            "tris": 50,
+            "ceiling": 90
+          },
+          {
+            "kind": "buoy_port",
+            "tris": 62,
+            "ceiling": 90
+          },
+          {
+            "kind": "buoy_stbd",
+            "tris": 50,
+            "ceiling": 90
+          },
+          {
+            "kind": "buoy_port",
+            "tris": 62,
+            "ceiling": 90
+          },
+          {
+            "kind": "buoy_stbd",
+            "tris": 50,
+            "ceiling": 90
+          },
+          {
+            "kind": "buoy_cardinal_n",
+            "tris": 62,
+            "ceiling": 100
+          },
+          {
+            "kind": "pilot_ladder",
+            "tris": 144,
+            "ceiling": 160
+          }
+        ],
+        "disposed": false
+      },
+      "sockets": null,
+      "slot": null,
+      "nodes": 351,
+      "geometry": "0f0001e34d2ce7dff0aa8c3ae825d94eb20c931a62e3ca06af6087f2fa4ad86f",
+      "transforms": "ae1656f00d6c9e29b83ce09d5648709cbc79b6eca534ae2fe5f851232567ef4a",
+      "renderState": "9430afba714e60df38913bbe1c63ce07e12ed13ea2819f08295f56c666dbb011"
+    },
+    "welder": {
+      "stats": {
+        "profile": "T1",
+        "calls": 4,
+        "tris": 1044,
+        "texMiB": 0.0009765625,
+        "particles": 18,
+        "lights": 0,
+        "rigCalls": 3,
+        "rigTris": 1020,
+        "common": {
+          "profile": "T1",
+          "calls": 1,
+          "tris": 24,
+          "texMiB": 0,
+          "particles": 0,
+          "lights": 0,
+          "remaining": {
+            "calls": 17,
+            "tris": 69976,
+            "texMiB": 6,
+            "particles": 60,
+            "lights": 0
+          },
+          "geometries": 1,
+          "ownedMaterials": 1,
+          "textures": 0,
+          "disposed": false
+        },
+        "g": null,
+        "disposed": false
+      },
+      "sockets": null,
+      "slot": null,
+      "nodes": 7,
+      "geometry": "cb96978ad0c4609e889cf49621aab2dadfaf32b14ccbd1014654bffa5c329fb4",
+      "transforms": "747c60d15643d3d558a80f84233ce17ae58ba2e86c79614341f107bb5eebcb1c",
+      "renderState": "01240c98410e1b2bb3b0706e34c1ee7c822efeea16f6fba62f88ffc27785d8c8"
+    },
+    "truck": {
+      "stats": {
+        "calls": 1,
+        "tris": 12,
+        "texMiB": 0,
+        "particles": 0,
+        "lights": 0
+      },
+      "sockets": null,
+      "slot": null,
+      "nodes": 2,
+      "geometry": "873ac0caa7e91441c77b8d9f60d0e4e3eaa6ab061f216f2f3067fdeaa888c162",
+      "transforms": "b88a662a1188806dcdb5e888ea1d717a7619ab0fe7b975bb81c9be3e805d0390",
+      "renderState": "577dc16e218c6179d3328051bea9d51f0526d04e8133eccc5ff9af7f93d7793e"
+    }
+  },
+  "T2M": {
+    "stevedore": {
+      "stats": {
+        "profile": "T2M",
+        "disposed": false,
+        "used": {
+          "calls": 11,
+          "tris": 1382,
+          "texMiB": 0.16666666666666666,
+          "particles": 0,
+          "lights": 0
+        },
+        "own": {
+          "calls": 9,
+          "tris": 1346,
+          "texMiB": 0,
+          "particles": 0,
+          "lights": 0
+        },
+        "common": {
+          "calls": 2,
+          "tris": 36,
+          "texMiB": 0.16666666666666666,
+          "particles": 0,
+          "lights": 0
+        },
+        "ceiling": {
+          "calls": 26,
+          "tris": 120000,
+          "texMiB": 12,
+          "particles": 120,
+          "lights": 1
+        },
+        "perProp": [
+          {
+            "id": "pallet_1210",
+            "trisPerInstance": 48,
+            "ceiling": 60
+          },
+          {
+            "id": "crate_wood",
+            "trisPerInstance": 12,
+            "ceiling": 60
+          },
+          {
+            "id": "bale_cloth",
+            "trisPerInstance": 12,
+            "ceiling": 60
+          },
+          {
+            "id": "sack_50",
+            "trisPerInstance": 12,
+            "ceiling": 96
+          },
+          {
+            "id": "pallet_rack",
+            "trisPerInstance": 96,
+            "ceiling": 200
+          },
+          {
+            "id": "forklift_15",
+            "trisPerInstance": 260,
+            "ceiling": 1700
+          },
+          {
+            "id": "chock_wood",
+            "trisPerInstance": 12,
+            "ceiling": 12
+          },
+          {
+            "id": "strap_ratchet",
+            "trisPerInstance": 16,
+            "ceiling": 120
+          },
+          {
+            "id": "yard_marks",
+            "trisPerInstance": 2,
+            "ceiling": 2
+          }
+        ],
+        "cuts": [],
+        "g": "N/A: no renderer"
+      },
+      "sockets": {
+        "size": "c40",
+        "floor": [
+          0,
+          0,
+          0
+        ],
+        "bottom": [
+          [
+            -1.1295,
+            0,
+            -5.9925
+          ],
+          [
+            1.1295,
+            0,
+            -5.9925
+          ],
+          [
+            -1.1295,
+            0,
+            5.9925
+          ],
+          [
+            1.1295,
+            0,
+            5.9925
+          ]
+        ],
+        "top": [
+          [
+            -1.1295,
+            2.591,
+            -5.9925
+          ],
+          [
+            1.1295,
+            2.591,
+            -5.9925
+          ],
+          [
+            -1.1295,
+            2.591,
+            5.9925
+          ],
+          [
+            1.1295,
+            2.591,
+            5.9925
+          ]
+        ]
+      },
+      "slot": {
+        "size": "c40",
+        "floor": [
+          0,
+          1.39,
+          -5.35
+        ],
+        "bottom": [
+          [
+            -1.1295,
+            1.39,
+            -11.3425
+          ],
+          [
+            1.1295,
+            1.39,
+            -11.3425
+          ],
+          [
+            -1.1295,
+            1.39,
+            0.6425000000000001
+          ],
+          [
+            1.1295,
+            1.39,
+            0.6425000000000001
+          ]
+        ],
+        "top": [
+          [
+            -1.1295,
+            3.981,
+            -11.3425
+          ],
+          [
+            1.1295,
+            3.981,
+            -11.3425
+          ],
+          [
+            -1.1295,
+            3.981,
+            0.6425000000000001
+          ],
+          [
+            1.1295,
+            3.981,
+            0.6425000000000001
+          ]
+        ],
+        "deckY": 1.33
+      },
+      "nodes": 25,
+      "geometry": "dfe7107941cac4fe81bc56389828d5dea7e4ea32e8a339067b750bf9c04cdfc7",
+      "transforms": "e51852f083d5a02aebede367717056190ef5caa490e8ebed723ec4aee96691e7",
+      "renderState": "86231c1d67d578b80b638b1a012c5e38d00b440647c47ca7d43aba13ad6bb6bc"
+    },
+    "crane": {
+      "stats": {
+        "calls": 7,
+        "tris": 1336,
+        "texMiB": 0.16666666666666666,
+        "particles": 0,
+        "lights": 0,
+        "profile": "T2M",
+        "disposed": false,
+        "cutProps": [],
+        "props": [
+          {
+            "id": "sts_crane",
+            "calls": 3,
+            "tris": 1064
+          },
+          {
+            "id": "spreader",
+            "calls": 1,
+            "tris": 96
+          },
+          {
+            "id": "windsock",
+            "calls": 1,
+            "tris": 92
+          },
+          {
+            "id": "ship_cell_guides",
+            "calls": 0,
+            "tris": 48
+          }
+        ],
+        "common": {
+          "profile": "T2M",
+          "calls": 2,
+          "tris": 36,
+          "texMiB": 0.16666666666666666,
+          "particles": 0,
+          "lights": 0,
+          "remaining": {
+            "calls": 19,
+            "tris": 118664,
+            "texMiB": 11.833333333333334,
+            "particles": 120,
+            "lights": 1
+          },
+          "geometries": 2,
+          "ownedMaterials": 2,
+          "textures": 2,
+          "disposed": false
+        }
+      },
+      "sockets": {
+        "size": "c40",
+        "floor": [
+          0,
+          0,
+          0
+        ],
+        "bottom": [
+          [
+            -1.1295,
+            0,
+            -5.9925
+          ],
+          [
+            1.1295,
+            0,
+            -5.9925
+          ],
+          [
+            -1.1295,
+            0,
+            5.9925
+          ],
+          [
+            1.1295,
+            0,
+            5.9925
+          ]
+        ],
+        "top": [
+          [
+            -1.1295,
+            2.591,
+            -5.9925
+          ],
+          [
+            1.1295,
+            2.591,
+            -5.9925
+          ],
+          [
+            -1.1295,
+            2.591,
+            5.9925
+          ],
+          [
+            1.1295,
+            2.591,
+            5.9925
+          ]
+        ]
+      },
+      "slot": null,
+      "nodes": 27,
+      "geometry": "cbf5b3da4520e99fb73419433d7a74914c1db7bd4da1bce8de00edd71c84291a",
+      "transforms": "4d2d990b7f3233d75c0cc826149fad0b9f875685ea948213a21d59743f98dcd8",
+      "renderState": "179f184d399d1a99dab114154eabd1c630c066e3aa095926b054d11835bdba96"
+    },
+    "pilot": {
+      "stats": {
+        "profile": "T2M",
+        "calls": 16,
+        "tris": 2268,
+        "texMiB": 0.3333333333333333,
+        "particles": 0,
+        "lights": 0,
+        "perProp": [
+          {
+            "kind": "feeder_120",
+            "tris": 714,
+            "ceiling": 4500
+          },
+          {
+            "kind": "pilot_boat",
+            "tris": 186,
+            "ceiling": 1600
+          },
+          {
+            "kind": "tug_24",
+            "tris": 174,
+            "ceiling": 1300
+          },
+          {
+            "kind": "quay",
+            "tris": 616,
+            "ceiling": 900
+          },
+          {
+            "kind": "buoy_port",
+            "tris": 62,
+            "ceiling": 160
+          },
+          {
+            "kind": "buoy_stbd",
+            "tris": 50,
+            "ceiling": 160
+          },
+          {
+            "kind": "buoy_port",
+            "tris": 62,
+            "ceiling": 160
+          },
+          {
+            "kind": "buoy_stbd",
+            "tris": 50,
+            "ceiling": 160
+          },
+          {
+            "kind": "buoy_port",
+            "tris": 62,
+            "ceiling": 160
+          },
+          {
+            "kind": "buoy_stbd",
+            "tris": 50,
+            "ceiling": 160
+          },
+          {
+            "kind": "buoy_cardinal_n",
+            "tris": 62,
+            "ceiling": 180
+          },
+          {
+            "kind": "pilot_ladder",
+            "tris": 168,
+            "ceiling": 300
+          }
+        ],
+        "disposed": false
+      },
+      "sockets": null,
+      "slot": null,
+      "nodes": 351,
+      "geometry": "5190a6c5c36bf261399f1ad747ab8a1e6db1f9cf244ee20f20d3343aa00efb48",
+      "transforms": "362507223b1b47a2d15eb035bda2615e671d10239da5248bac4eef9e7611b142",
+      "renderState": "e41168d909b359f7cde284d8f4ff3ca4b881f92c5d9162b302e3ffc11d13e69a"
+    },
+    "welder": {
+      "stats": {
+        "profile": "T2M",
+        "calls": 5,
+        "tris": 1600,
+        "texMiB": 0.0166015625,
+        "particles": 36,
+        "lights": 1,
+        "rigCalls": 4,
+        "rigTris": 1576,
+        "common": {
+          "profile": "T2M",
+          "calls": 1,
+          "tris": 24,
+          "texMiB": 0,
+          "particles": 0,
+          "lights": 0,
+          "remaining": {
+            "calls": 25,
+            "tris": 119976,
+            "texMiB": 12,
+            "particles": 120,
+            "lights": 1
+          },
+          "geometries": 1,
+          "ownedMaterials": 1,
+          "textures": 0,
+          "disposed": false
+        },
+        "g": null,
+        "disposed": false
+      },
+      "sockets": null,
+      "slot": null,
+      "nodes": 9,
+      "geometry": "120af505df11c085ce22f2a4a01b7969172763c3163ae769e7fac2296afc36cf",
+      "transforms": "7ea6af66d325ee4d1dd8edd14147506e6a6c303119c1ec9eda19e963bfd923f6",
+      "renderState": "0e72a47e8555c09fc491d10f4e6fab451c4532dcc6899289eef5b1bf62e6de52"
+    },
+    "truck": {
+      "stats": {
+        "calls": 1,
+        "tris": 12,
+        "texMiB": 0,
+        "particles": 0,
+        "lights": 0
+      },
+      "sockets": null,
+      "slot": null,
+      "nodes": 2,
+      "geometry": "873ac0caa7e91441c77b8d9f60d0e4e3eaa6ab061f216f2f3067fdeaa888c162",
+      "transforms": "b88a662a1188806dcdb5e888ea1d717a7619ab0fe7b975bb81c9be3e805d0390",
+      "renderState": "577dc16e218c6179d3328051bea9d51f0526d04e8133eccc5ff9af7f93d7793e"
+    }
+  },
+  "T2": {
+    "stevedore": {
+      "stats": {
+        "profile": "T2",
+        "disposed": false,
+        "used": {
+          "calls": 11,
+          "tris": 1446,
+          "texMiB": 0.16666666666666666,
+          "particles": 0,
+          "lights": 0
+        },
+        "own": {
+          "calls": 9,
+          "tris": 1410,
+          "texMiB": 0,
+          "particles": 0,
+          "lights": 0
+        },
+        "common": {
+          "calls": 2,
+          "tris": 36,
+          "texMiB": 0.16666666666666666,
+          "particles": 0,
+          "lights": 0
+        },
+        "ceiling": {
+          "calls": 48,
+          "tris": 220000,
+          "texMiB": 24,
+          "particles": 240,
+          "lights": 2
+        },
+        "perProp": [
+          {
+            "id": "pallet_1210",
+            "trisPerInstance": 48,
+            "ceiling": 140
+          },
+          {
+            "id": "crate_wood",
+            "trisPerInstance": 12,
+            "ceiling": 160
+          },
+          {
+            "id": "bale_cloth",
+            "trisPerInstance": 12,
+            "ceiling": 120
+          },
+          {
+            "id": "sack_50",
+            "trisPerInstance": 12,
+            "ceiling": 180
+          },
+          {
+            "id": "pallet_rack",
+            "trisPerInstance": 96,
+            "ceiling": 400
+          },
+          {
+            "id": "forklift_15",
+            "trisPerInstance": 324,
+            "ceiling": 3200
+          },
+          {
+            "id": "chock_wood",
+            "trisPerInstance": 12,
+            "ceiling": 12
+          },
+          {
+            "id": "strap_ratchet",
+            "trisPerInstance": 16,
+            "ceiling": 220
+          },
+          {
+            "id": "yard_marks",
+            "trisPerInstance": 2,
+            "ceiling": 2
+          }
+        ],
+        "cuts": [],
+        "g": "N/A: no renderer"
+      },
+      "sockets": {
+        "size": "c40",
+        "floor": [
+          0,
+          0,
+          0
+        ],
+        "bottom": [
+          [
+            -1.1295,
+            0,
+            -5.9925
+          ],
+          [
+            1.1295,
+            0,
+            -5.9925
+          ],
+          [
+            -1.1295,
+            0,
+            5.9925
+          ],
+          [
+            1.1295,
+            0,
+            5.9925
+          ]
+        ],
+        "top": [
+          [
+            -1.1295,
+            2.591,
+            -5.9925
+          ],
+          [
+            1.1295,
+            2.591,
+            -5.9925
+          ],
+          [
+            -1.1295,
+            2.591,
+            5.9925
+          ],
+          [
+            1.1295,
+            2.591,
+            5.9925
+          ]
+        ]
+      },
+      "slot": {
+        "size": "c40",
+        "floor": [
+          0,
+          1.39,
+          -5.35
+        ],
+        "bottom": [
+          [
+            -1.1295,
+            1.39,
+            -11.3425
+          ],
+          [
+            1.1295,
+            1.39,
+            -11.3425
+          ],
+          [
+            -1.1295,
+            1.39,
+            0.6425000000000001
+          ],
+          [
+            1.1295,
+            1.39,
+            0.6425000000000001
+          ]
+        ],
+        "top": [
+          [
+            -1.1295,
+            3.981,
+            -11.3425
+          ],
+          [
+            1.1295,
+            3.981,
+            -11.3425
+          ],
+          [
+            -1.1295,
+            3.981,
+            0.6425000000000001
+          ],
+          [
+            1.1295,
+            3.981,
+            0.6425000000000001
+          ]
+        ],
+        "deckY": 1.33
+      },
+      "nodes": 25,
+      "geometry": "9869d9d3b5f07b65f62da424271a979514320b0cd6c24a4f6c2dfa5c74eb8790",
+      "transforms": "e51852f083d5a02aebede367717056190ef5caa490e8ebed723ec4aee96691e7",
+      "renderState": "86231c1d67d578b80b638b1a012c5e38d00b440647c47ca7d43aba13ad6bb6bc"
+    },
+    "crane": {
+      "stats": {
+        "calls": 7,
+        "tris": 1376,
+        "texMiB": 0.16666666666666666,
+        "particles": 0,
+        "lights": 0,
+        "profile": "T2",
+        "disposed": false,
+        "cutProps": [],
+        "props": [
+          {
+            "id": "sts_crane",
+            "calls": 3,
+            "tris": 1064
+          },
+          {
+            "id": "spreader",
+            "calls": 1,
+            "tris": 96
+          },
+          {
+            "id": "windsock",
+            "calls": 1,
+            "tris": 132
+          },
+          {
+            "id": "ship_cell_guides",
+            "calls": 0,
+            "tris": 48
+          }
+        ],
+        "common": {
+          "profile": "T2",
+          "calls": 2,
+          "tris": 36,
+          "texMiB": 0.16666666666666666,
+          "particles": 0,
+          "lights": 0,
+          "remaining": {
+            "calls": 41,
+            "tris": 218624,
+            "texMiB": 23.833333333333332,
+            "particles": 240,
+            "lights": 2
+          },
+          "geometries": 2,
+          "ownedMaterials": 2,
+          "textures": 2,
+          "disposed": false
+        }
+      },
+      "sockets": {
+        "size": "c40",
+        "floor": [
+          0,
+          0,
+          0
+        ],
+        "bottom": [
+          [
+            -1.1295,
+            0,
+            -5.9925
+          ],
+          [
+            1.1295,
+            0,
+            -5.9925
+          ],
+          [
+            -1.1295,
+            0,
+            5.9925
+          ],
+          [
+            1.1295,
+            0,
+            5.9925
+          ]
+        ],
+        "top": [
+          [
+            -1.1295,
+            2.591,
+            -5.9925
+          ],
+          [
+            1.1295,
+            2.591,
+            -5.9925
+          ],
+          [
+            -1.1295,
+            2.591,
+            5.9925
+          ],
+          [
+            1.1295,
+            2.591,
+            5.9925
+          ]
+        ]
+      },
+      "slot": null,
+      "nodes": 27,
+      "geometry": "4a9c7861af8de8e9e153719d73b64616965f5f22f76ae7c1bb656c786eb5147e",
+      "transforms": "4d2d990b7f3233d75c0cc826149fad0b9f875685ea948213a21d59743f98dcd8",
+      "renderState": "179f184d399d1a99dab114154eabd1c630c066e3aa095926b054d11835bdba96"
+    },
+    "pilot": {
+      "stats": {
+        "profile": "T2",
+        "calls": 16,
+        "tris": 3368,
+        "texMiB": 0.3333333333333333,
+        "particles": 0,
+        "lights": 0,
+        "perProp": [
+          {
+            "kind": "feeder_120",
+            "tris": 1146,
+            "ceiling": 9000
+          },
+          {
+            "kind": "pilot_boat",
+            "tris": 186,
+            "ceiling": 3000
+          },
+          {
+            "kind": "tug_24",
+            "tris": 174,
+            "ceiling": 2600
+          },
+          {
+            "kind": "quay",
+            "tris": 984,
+            "ceiling": 1800
+          },
+          {
+            "kind": "buoy_port",
+            "tris": 110,
+            "ceiling": 300
+          },
+          {
+            "kind": "buoy_stbd",
+            "tris": 86,
+            "ceiling": 300
+          },
+          {
+            "kind": "buoy_port",
+            "tris": 110,
+            "ceiling": 300
+          },
+          {
+            "kind": "buoy_stbd",
+            "tris": 86,
+            "ceiling": 300
+          },
+          {
+            "kind": "buoy_port",
+            "tris": 110,
+            "ceiling": 300
+          },
+          {
+            "kind": "buoy_stbd",
+            "tris": 86,
+            "ceiling": 300
+          },
+          {
+            "kind": "buoy_cardinal_n",
+            "tris": 110,
+            "ceiling": 360
+          },
+          {
+            "kind": "pilot_ladder",
+            "tris": 168,
+            "ceiling": 600
+          }
+        ],
+        "disposed": false
+      },
+      "sockets": null,
+      "slot": null,
+      "nodes": 675,
+      "geometry": "993b70e9b2e49c4833f4639792362f280551cc7bc2a342bc5aa4e2b30a24f6fb",
+      "transforms": "5cf29a875b481f3a28effc0335a5556bc77020cff2e92f482083fdd76421ba6f",
+      "renderState": "8a562c9eb9dad9b3b5089b5fdf4b10400859a5fa2108e0ed8753f82f014e4590"
+    },
+    "welder": {
+      "stats": {
+        "profile": "T2",
+        "calls": 5,
+        "tris": 1600,
+        "texMiB": 0.0166015625,
+        "particles": 72,
+        "lights": 1,
+        "rigCalls": 4,
+        "rigTris": 1576,
+        "common": {
+          "profile": "T2",
+          "calls": 1,
+          "tris": 24,
+          "texMiB": 0,
+          "particles": 0,
+          "lights": 0,
+          "remaining": {
+            "calls": 47,
+            "tris": 219976,
+            "texMiB": 24,
+            "particles": 240,
+            "lights": 2
+          },
+          "geometries": 1,
+          "ownedMaterials": 1,
+          "textures": 0,
+          "disposed": false
+        },
+        "g": null,
+        "disposed": false
+      },
+      "sockets": null,
+      "slot": null,
+      "nodes": 9,
+      "geometry": "c6c37920d650b3436290b09816cccc44cd5cd8fa7d977143343d61083d3b58d3",
+      "transforms": "7ea6af66d325ee4d1dd8edd14147506e6a6c303119c1ec9eda19e963bfd923f6",
+      "renderState": "0e72a47e8555c09fc491d10f4e6fab451c4532dcc6899289eef5b1bf62e6de52"
+    },
+    "truck": {
+      "stats": {
+        "calls": 1,
+        "tris": 12,
+        "texMiB": 0,
+        "particles": 0,
+        "lights": 0
+      },
+      "sockets": null,
+      "slot": null,
+      "nodes": 2,
+      "geometry": "873ac0caa7e91441c77b8d9f60d0e4e3eaa6ab061f216f2f3067fdeaa888c162",
+      "transforms": "b88a662a1188806dcdb5e888ea1d717a7619ab0fe7b975bb81c9be3e805d0390",
+      "renderState": "577dc16e218c6179d3328051bea9d51f0526d04e8133eccc5ff9af7f93d7793e"
+    }
+  },
+  "T3": {
+    "stevedore": {
+      "stats": {
+        "profile": "T3",
+        "disposed": false,
+        "used": {
+          "calls": 11,
+          "tris": 1446,
+          "texMiB": 0.16666666666666666,
+          "particles": 0,
+          "lights": 0
+        },
+        "own": {
+          "calls": 9,
+          "tris": 1410,
+          "texMiB": 0,
+          "particles": 0,
+          "lights": 0
+        },
+        "common": {
+          "calls": 2,
+          "tris": 36,
+          "texMiB": 0.16666666666666666,
+          "particles": 0,
+          "lights": 0
+        },
+        "ceiling": {
+          "calls": 60,
+          "tris": 300000,
+          "texMiB": 32,
+          "particles": 400,
+          "lights": 4
+        },
+        "perProp": [
+          {
+            "id": "pallet_1210",
+            "trisPerInstance": 48,
+            "ceiling": 140
+          },
+          {
+            "id": "crate_wood",
+            "trisPerInstance": 12,
+            "ceiling": 160
+          },
+          {
+            "id": "bale_cloth",
+            "trisPerInstance": 12,
+            "ceiling": 120
+          },
+          {
+            "id": "sack_50",
+            "trisPerInstance": 12,
+            "ceiling": 180
+          },
+          {
+            "id": "pallet_rack",
+            "trisPerInstance": 96,
+            "ceiling": 400
+          },
+          {
+            "id": "forklift_15",
+            "trisPerInstance": 324,
+            "ceiling": 3200
+          },
+          {
+            "id": "chock_wood",
+            "trisPerInstance": 12,
+            "ceiling": 12
+          },
+          {
+            "id": "strap_ratchet",
+            "trisPerInstance": 16,
+            "ceiling": 220
+          },
+          {
+            "id": "yard_marks",
+            "trisPerInstance": 2,
+            "ceiling": 2
+          }
+        ],
+        "cuts": [],
+        "g": "N/A: no renderer"
+      },
+      "sockets": {
+        "size": "c40",
+        "floor": [
+          0,
+          0,
+          0
+        ],
+        "bottom": [
+          [
+            -1.1295,
+            0,
+            -5.9925
+          ],
+          [
+            1.1295,
+            0,
+            -5.9925
+          ],
+          [
+            -1.1295,
+            0,
+            5.9925
+          ],
+          [
+            1.1295,
+            0,
+            5.9925
+          ]
+        ],
+        "top": [
+          [
+            -1.1295,
+            2.591,
+            -5.9925
+          ],
+          [
+            1.1295,
+            2.591,
+            -5.9925
+          ],
+          [
+            -1.1295,
+            2.591,
+            5.9925
+          ],
+          [
+            1.1295,
+            2.591,
+            5.9925
+          ]
+        ]
+      },
+      "slot": {
+        "size": "c40",
+        "floor": [
+          0,
+          1.39,
+          -5.35
+        ],
+        "bottom": [
+          [
+            -1.1295,
+            1.39,
+            -11.3425
+          ],
+          [
+            1.1295,
+            1.39,
+            -11.3425
+          ],
+          [
+            -1.1295,
+            1.39,
+            0.6425000000000001
+          ],
+          [
+            1.1295,
+            1.39,
+            0.6425000000000001
+          ]
+        ],
+        "top": [
+          [
+            -1.1295,
+            3.981,
+            -11.3425
+          ],
+          [
+            1.1295,
+            3.981,
+            -11.3425
+          ],
+          [
+            -1.1295,
+            3.981,
+            0.6425000000000001
+          ],
+          [
+            1.1295,
+            3.981,
+            0.6425000000000001
+          ]
+        ],
+        "deckY": 1.33
+      },
+      "nodes": 25,
+      "geometry": "9869d9d3b5f07b65f62da424271a979514320b0cd6c24a4f6c2dfa5c74eb8790",
+      "transforms": "e51852f083d5a02aebede367717056190ef5caa490e8ebed723ec4aee96691e7",
+      "renderState": "86231c1d67d578b80b638b1a012c5e38d00b440647c47ca7d43aba13ad6bb6bc"
+    },
+    "crane": {
+      "stats": {
+        "calls": 7,
+        "tris": 1376,
+        "texMiB": 0.16666666666666666,
+        "particles": 0,
+        "lights": 0,
+        "profile": "T3",
+        "disposed": false,
+        "cutProps": [],
+        "props": [
+          {
+            "id": "sts_crane",
+            "calls": 3,
+            "tris": 1064
+          },
+          {
+            "id": "spreader",
+            "calls": 1,
+            "tris": 96
+          },
+          {
+            "id": "windsock",
+            "calls": 1,
+            "tris": 132
+          },
+          {
+            "id": "ship_cell_guides",
+            "calls": 0,
+            "tris": 48
+          }
+        ],
+        "common": {
+          "profile": "T3",
+          "calls": 2,
+          "tris": 36,
+          "texMiB": 0.16666666666666666,
+          "particles": 0,
+          "lights": 0,
+          "remaining": {
+            "calls": 53,
+            "tris": 298624,
+            "texMiB": 31.833333333333332,
+            "particles": 400,
+            "lights": 4
+          },
+          "geometries": 2,
+          "ownedMaterials": 2,
+          "textures": 2,
+          "disposed": false
+        }
+      },
+      "sockets": {
+        "size": "c40",
+        "floor": [
+          0,
+          0,
+          0
+        ],
+        "bottom": [
+          [
+            -1.1295,
+            0,
+            -5.9925
+          ],
+          [
+            1.1295,
+            0,
+            -5.9925
+          ],
+          [
+            -1.1295,
+            0,
+            5.9925
+          ],
+          [
+            1.1295,
+            0,
+            5.9925
+          ]
+        ],
+        "top": [
+          [
+            -1.1295,
+            2.591,
+            -5.9925
+          ],
+          [
+            1.1295,
+            2.591,
+            -5.9925
+          ],
+          [
+            -1.1295,
+            2.591,
+            5.9925
+          ],
+          [
+            1.1295,
+            2.591,
+            5.9925
+          ]
+        ]
+      },
+      "slot": null,
+      "nodes": 27,
+      "geometry": "4a9c7861af8de8e9e153719d73b64616965f5f22f76ae7c1bb656c786eb5147e",
+      "transforms": "4d2d990b7f3233d75c0cc826149fad0b9f875685ea948213a21d59743f98dcd8",
+      "renderState": "179f184d399d1a99dab114154eabd1c630c066e3aa095926b054d11835bdba96"
+    },
+    "pilot": {
+      "stats": {
+        "profile": "T3",
+        "calls": 16,
+        "tris": 3368,
+        "texMiB": 0.3333333333333333,
+        "particles": 0,
+        "lights": 0,
+        "perProp": [
+          {
+            "kind": "feeder_120",
+            "tris": 1146,
+            "ceiling": 9000
+          },
+          {
+            "kind": "pilot_boat",
+            "tris": 186,
+            "ceiling": 3000
+          },
+          {
+            "kind": "tug_24",
+            "tris": 174,
+            "ceiling": 2600
+          },
+          {
+            "kind": "quay",
+            "tris": 984,
+            "ceiling": 1800
+          },
+          {
+            "kind": "buoy_port",
+            "tris": 110,
+            "ceiling": 300
+          },
+          {
+            "kind": "buoy_stbd",
+            "tris": 86,
+            "ceiling": 300
+          },
+          {
+            "kind": "buoy_port",
+            "tris": 110,
+            "ceiling": 300
+          },
+          {
+            "kind": "buoy_stbd",
+            "tris": 86,
+            "ceiling": 300
+          },
+          {
+            "kind": "buoy_port",
+            "tris": 110,
+            "ceiling": 300
+          },
+          {
+            "kind": "buoy_stbd",
+            "tris": 86,
+            "ceiling": 300
+          },
+          {
+            "kind": "buoy_cardinal_n",
+            "tris": 110,
+            "ceiling": 360
+          },
+          {
+            "kind": "pilot_ladder",
+            "tris": 168,
+            "ceiling": 600
+          }
+        ],
+        "disposed": false
+      },
+      "sockets": null,
+      "slot": null,
+      "nodes": 675,
+      "geometry": "993b70e9b2e49c4833f4639792362f280551cc7bc2a342bc5aa4e2b30a24f6fb",
+      "transforms": "5cf29a875b481f3a28effc0335a5556bc77020cff2e92f482083fdd76421ba6f",
+      "renderState": "8a562c9eb9dad9b3b5089b5fdf4b10400859a5fa2108e0ed8753f82f014e4590"
+    },
+    "welder": {
+      "stats": {
+        "profile": "T3",
+        "calls": 5,
+        "tris": 1600,
+        "texMiB": 0.0166015625,
+        "particles": 108,
+        "lights": 1,
+        "rigCalls": 4,
+        "rigTris": 1576,
+        "common": {
+          "profile": "T3",
+          "calls": 1,
+          "tris": 24,
+          "texMiB": 0,
+          "particles": 0,
+          "lights": 0,
+          "remaining": {
+            "calls": 59,
+            "tris": 299976,
+            "texMiB": 32,
+            "particles": 400,
+            "lights": 4
+          },
+          "geometries": 1,
+          "ownedMaterials": 1,
+          "textures": 0,
+          "disposed": false
+        },
+        "g": null,
+        "disposed": false
+      },
+      "sockets": null,
+      "slot": null,
+      "nodes": 9,
+      "geometry": "4a16122f3c25ba94f03a5c9de7b2ae903d069b01f9a05cf27b073d91916fddc1",
+      "transforms": "7ea6af66d325ee4d1dd8edd14147506e6a6c303119c1ec9eda19e963bfd923f6",
+      "renderState": "0e72a47e8555c09fc491d10f4e6fab451c4532dcc6899289eef5b1bf62e6de52"
+    },
+    "truck": {
+      "stats": {
+        "calls": 1,
+        "tris": 12,
+        "texMiB": 0,
+        "particles": 0,
+        "lights": 0
+      },
+      "sockets": null,
+      "slot": null,
+      "nodes": 2,
+      "geometry": "873ac0caa7e91441c77b8d9f60d0e4e3eaa6ab061f216f2f3067fdeaa888c162",
+      "transforms": "b88a662a1188806dcdb5e888ea1d717a7619ab0fe7b975bb81c9be3e805d0390",
+      "renderState": "577dc16e218c6179d3328051bea9d51f0526d04e8133eccc5ff9af7f93d7793e"
+    }
+  }
+}

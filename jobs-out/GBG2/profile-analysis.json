@@ -1,0 +1,6130 @@
+[
+  {
+    "tier": 3,
+    "mode": "uncapped",
+    "scope": "whole boot and planner diagnostic; sample attribution, not isolated pass CPU or acceptance timing",
+    "durationMs": 150597.464,
+    "samples": 152202,
+    "self": [
+      {
+        "id": 8378,
+        "ms": 36944.36200000005,
+        "function": "",
+        "url": "http://127.0.0.1:55599/js/gfx/street/stalls.js",
+        "line": 100
+      },
+      {
+        "id": 8316,
+        "ms": 11382.518999999962,
+        "function": "extentReason",
+        "url": "http://127.0.0.1:55599/js/gfx/street/stalls.js",
+        "line": 73
+      },
+      {
+        "id": 8295,
+        "ms": 10750.912999999953,
+        "function": "",
+        "url": "http://127.0.0.1:55599/js/gfx/street/stalls.js",
+        "line": 100
+      },
+      {
+        "id": 2,
+        "ms": 9113.001000000124,
+        "function": "(program)",
+        "url": "",
+        "line": 0
+      },
+      {
+        "id": 3,
+        "ms": 5600.8729999999905,
+        "function": "(garbage collector)",
+        "url": "",
+        "line": 0
+      },
+      {
+        "id": 8314,
+        "ms": 4543.397999999997,
+        "function": "nearestBay",
+        "url": "http://127.0.0.1:55599/js/gfx/street/stalls.js",
+        "line": 13
+      },
+      {
+        "id": 8294,
+        "ms": 3211.2280000000096,
+        "function": "extentReason",
+        "url": "http://127.0.0.1:55599/js/gfx/street/stalls.js",
+        "line": 73
+      },
+      {
+        "id": 8325,
+        "ms": 2992.8129999999937,
+        "function": "owns",
+        "url": "http://127.0.0.1:55599/js/gfx/street/stalls.js",
+        "line": 14
+      },
+      {
+        "id": 8369,
+        "ms": 2623.5960000000014,
+        "function": "",
+        "url": "http://127.0.0.1:55599/js/gfx/street/stalls.js",
+        "line": 14
+      },
+      {
+        "id": 8381,
+        "ms": 1846.4189999999992,
+        "function": "",
+        "url": "http://127.0.0.1:55599/js/gfx/street/layout.js",
+        "line": 149
+      },
+      {
+        "id": 5390,
+        "ms": 1653.0240000000017,
+        "function": "run",
+        "url": "http://127.0.0.1:55599/js/gfx/street/facade.js",
+        "line": 31
+      },
+      {
+        "id": 8315,
+        "ms": 1061.3829999999994,
+        "function": "reserveGroup",
+        "url": "http://127.0.0.1:55599/js/gfx/street/stalls.js",
+        "line": 108
+      },
+      {
+        "id": 8500,
+        "ms": 955.9550000000019,
+        "function": "",
+        "url": "http://127.0.0.1:55599/js/gfx/street/stalls.js",
+        "line": 124
+      },
+      {
+        "id": 8382,
+        "ms": 913.9550000000006,
+        "function": "",
+        "url": "http://127.0.0.1:55599/js/gfx/street/stalls.js",
+        "line": 124
+      },
+      {
+        "id": 8380,
+        "ms": 884.5110000000004,
+        "function": "geometricReason",
+        "url": "http://127.0.0.1:55599/js/gfx/street/layout.js",
+        "line": 148
+      },
+      {
+        "id": 8342,
+        "ms": 839.4660000000005,
+        "function": "",
+        "url": "http://127.0.0.1:55599/js/gfx/street/layout.js",
+        "line": 149
+      },
+      {
+        "id": 6402,
+        "ms": 834.6300000000002,
+        "function": "getShaderParameter",
+        "url": "",
+        "line": 0
+      },
+      {
+        "id": 5573,
+        "ms": 722.5540000000001,
+        "function": "initAudio",
+        "url": "http://127.0.0.1:55599/js/audio.js",
+        "line": 104
+      },
+      {
+        "id": 8327,
+        "ms": 720.9409999999996,
+        "function": "carts",
+        "url": "http://127.0.0.1:55599/js/gfx/street/kerb.js",
+        "line": 35
+      },
+      {
+        "id": 6150,
+        "ms": 712.165000000001,
+        "function": "setProgram",
+        "url": "http://127.0.0.1:55599/lib/three.module.js",
+        "line": 18407
+      },
+      {
+        "id": 8307,
+        "ms": 710.9200000000004,
+        "function": "market",
+        "url": "http://127.0.0.1:55599/js/gfx/street/kerb.js",
+        "line": 9
+      },
+      {
+        "id": 4761,
+        "ms": 698.7640000000004,
+        "function": "texSubImage2D",
+        "url": "",
+        "line": 0
+      },
+      {
+        "id": 10,
+        "ms": 655.7209999999999,
+        "function": "(idle)",
+        "url": "",
+        "line": 0
+      },
+      {
+        "id": 3562,
+        "ms": 609.8139999999997,
+        "function": "segDist",
+        "url": "http://127.0.0.1:55599/js/roadnet.js",
+        "line": 125
+      },
+      {
+        "id": 5193,
+        "ms": 601.2029999999997,
+        "function": "getProgramInfoLog",
+        "url": "",
+        "line": 0
+      },
+      {
+        "id": 5502,
+        "ms": 581.1780000000001,
+        "function": "",
+        "url": "http://127.0.0.1:55599/js/gfx/street/facade.js",
+        "line": 62
+      },
+      {
+        "id": 5408,
+        "ms": 557.5470000000001,
+        "function": "reservePlacement",
+        "url": "http://127.0.0.1:55599/js/gfx/street/layout.js",
+        "line": 186
+      },
+      {
+        "id": 3559,
+        "ms": 557.4610000000001,
+        "function": "onCarriageDisc",
+        "url": "http://127.0.0.1:55599/js/clearance.js",
+        "line": 106
+      },
+      {
+        "id": 5522,
+        "ms": 555.85,
+        "function": "",
+        "url": "http://127.0.0.1:55599/js/gfx/street/facade.js",
+        "line": 59
+      },
+      {
+        "id": 6107,
+        "ms": 553.1850000000005,
+        "function": "projectObject",
+        "url": "http://127.0.0.1:55599/lib/three.module.js",
+        "line": 17897
+      }
+    ],
+    "inclusive": [
+      {
+        "id": 1,
+        "ms": 150597.09899999714,
+        "function": "(root)",
+        "url": "",
+        "line": 0
+      },
+      {
+        "id": 5366,
+        "ms": 97990.58200000235,
+        "function": "placeStreetAsync",
+        "url": "http://127.0.0.1:55599/js/gfx/street/place.js",
+        "line": 40
+      },
+      {
+        "id": 5367,
+        "ms": 97950.7160000023,
+        "function": "streetPlanSteps",
+        "url": "http://127.0.0.1:55599/js/gfx/street/place.js",
+        "line": 55
+      },
+      {
+        "id": 8288,
+        "ms": 90402.30700000226,
+        "function": "run",
+        "url": "http://127.0.0.1:55599/js/gfx/street/place.js",
+        "line": 76
+      },
+      {
+        "id": 8289,
+        "ms": 90385.7200000023,
+        "function": "run",
+        "url": "http://127.0.0.1:55599/js/gfx/street/kerb.js",
+        "line": 72
+      },
+      {
+        "id": 8307,
+        "ms": 66864.12400000083,
+        "function": "market",
+        "url": "http://127.0.0.1:55599/js/gfx/street/kerb.js",
+        "line": 9
+      },
+      {
+        "id": 8315,
+        "ms": 54858.176000000996,
+        "function": "reserveGroup",
+        "url": "http://127.0.0.1:55599/js/gfx/street/stalls.js",
+        "line": 108
+      },
+      {
+        "id": 8316,
+        "ms": 48453.95100000059,
+        "function": "extentReason",
+        "url": "http://127.0.0.1:55599/js/gfx/street/stalls.js",
+        "line": 73
+      },
+      {
+        "id": 8378,
+        "ms": 36944.36200000005,
+        "function": "",
+        "url": "http://127.0.0.1:55599/js/gfx/street/stalls.js",
+        "line": 100
+      },
+      {
+        "id": 4752,
+        "ms": 18670.060999999787,
+        "function": "animate",
+        "url": "http://127.0.0.1:55599/js/main.js",
+        "line": 1158
+      },
+      {
+        "id": 8293,
+        "ms": 17435.815999999828,
+        "function": "reserveGroup",
+        "url": "http://127.0.0.1:55599/js/gfx/street/stalls.js",
+        "line": 108
+      },
+      {
+        "id": 8294,
+        "ms": 14011.752999999884,
+        "function": "extentReason",
+        "url": "http://127.0.0.1:55599/js/gfx/street/stalls.js",
+        "line": 73
+      },
+      {
+        "id": 5668,
+        "ms": 11586.990999999935,
+        "function": "render",
+        "url": "http://127.0.0.1:55599/lib/jsm/postprocessing/EffectComposer.js",
+        "line": 214
+      },
+      {
+        "id": 5669,
+        "ms": 11524.949999999928,
+        "function": "render",
+        "url": "http://127.0.0.1:55599/js/post.js",
+        "line": 448
+      },
+      {
+        "id": 226,
+        "ms": 10992.676999999976,
+        "function": "buildWorld",
+        "url": "http://127.0.0.1:55599/js/world.js",
+        "line": 709
+      },
+      {
+        "id": 6099,
+        "ms": 10791.732999999953,
+        "function": "wrappedRender",
+        "url": "http://127.0.0.1:55599/js/gfx/stats.js",
+        "line": 174
+      },
+      {
+        "id": 6100,
+        "ms": 10785.547999999953,
+        "function": "WebGLRenderer.render",
+        "url": "http://127.0.0.1:55599/lib/three.module.js",
+        "line": 17674
+      },
+      {
+        "id": 8295,
+        "ms": 10750.912999999953,
+        "function": "",
+        "url": "http://127.0.0.1:55599/js/gfx/street/stalls.js",
+        "line": 100
+      },
+      {
+        "id": 2,
+        "ms": 9113.001000000124,
+        "function": "(program)",
+        "url": "",
+        "line": 0
+      },
+      {
+        "id": 6119,
+        "ms": 7826.457000000048,
+        "function": "renderScene",
+        "url": "http://127.0.0.1:55599/lib/three.module.js",
+        "line": 18015
+      },
+      {
+        "id": 6120,
+        "ms": 7821.186000000048,
+        "function": "renderObjects",
+        "url": "http://127.0.0.1:55599/lib/three.module.js",
+        "line": 18165
+      },
+      {
+        "id": 6121,
+        "ms": 7558.762000000046,
+        "function": "renderObject",
+        "url": "http://127.0.0.1:55599/lib/three.module.js",
+        "line": 18192
+      },
+      {
+        "id": 6142,
+        "ms": 7296.71700000003,
+        "function": "r.renderBufferDirect",
+        "url": "",
+        "line": 4
+      },
+      {
+        "id": 6143,
+        "ms": 7205.458000000027,
+        "function": "r.renderBufferDirect",
+        "url": "",
+        "line": 5
+      },
+      {
+        "id": 5388,
+        "ms": 7200.71500000001,
+        "function": "facadeSteps",
+        "url": "http://127.0.0.1:55599/js/gfx/street/place.js",
+        "line": 23
+      },
+      {
+        "id": 5390,
+        "ms": 7158.94000000001,
+        "function": "run",
+        "url": "http://127.0.0.1:55599/js/gfx/street/facade.js",
+        "line": 31
+      },
+      {
+        "id": 6144,
+        "ms": 6658.368000000024,
+        "function": "WebGLRenderer.renderBufferDirect",
+        "url": "http://127.0.0.1:55599/lib/three.module.js",
+        "line": 17233
+      },
+      {
+        "id": 2676,
+        "ms": 5647.845000000019,
+        "function": "buildProps",
+        "url": "http://127.0.0.1:55599/js/props.js",
+        "line": 781
+      },
+      {
+        "id": 8325,
+        "ms": 5616.409000000018,
+        "function": "owns",
+        "url": "http://127.0.0.1:55599/js/gfx/street/stalls.js",
+        "line": 14
+      },
+      {
+        "id": 3,
+        "ms": 5600.8729999999905,
+        "function": "(garbage collector)",
+        "url": "",
+        "line": 0
+      }
+    ],
+    "gcEvents": [
+      {
+        "name": "MinorGC",
+        "phase": "X",
+        "count": 5921,
+        "durationUs": 5210504
+      },
+      {
+        "name": "V8.GCScavenger",
+        "phase": "X",
+        "count": 5921,
+        "durationUs": 4569991
+      },
+      {
+        "name": "V8.GC_SCAVENGER",
+        "phase": "X",
+        "count": 5921,
+        "durationUs": 4343643
+      },
+      {
+        "name": "V8.GC_SCAVENGER_SCAVENGE",
+        "phase": "X",
+        "count": 5921,
+        "durationUs": 4249441
+      },
+      {
+        "name": "V8.GC_SCAVENGER_BACKGROUND_SCAVENGE_PARALLEL",
+        "phase": "X",
+        "count": 26728,
+        "durationUs": 2203899
+      },
+      {
+        "name": "V8.GC_SCAVENGER_SCAVENGE_COLLECT_OLD_TO_NEW_PAGES",
+        "phase": "X",
+        "count": 5904,
+        "durationUs": 1969778
+      },
+      {
+        "name": "V8.GC_MC_BACKGROUND_MARKING",
+        "phase": "X",
+        "count": 1088,
+        "durationUs": 1579235
+      },
+      {
+        "name": "V8.GC_SCAVENGER_SCAVENGE_PARALLEL_PHASE",
+        "phase": "X",
+        "count": 5921,
+        "durationUs": 1199041
+      },
+      {
+        "name": "V8.GC_SCAVENGER_SCAVENGE_ROOTS",
+        "phase": "X",
+        "count": 5921,
+        "durationUs": 323182
+      },
+      {
+        "name": "V8.GC_SCAVENGER_SCAVENGE_FINALIZE",
+        "phase": "X",
+        "count": 5921,
+        "durationUs": 274028
+      },
+      {
+        "name": "V8.GC_MC_BACKGROUND_SWEEPING",
+        "phase": "X",
+        "count": 456,
+        "durationUs": 248991
+      },
+      {
+        "name": "MajorGC",
+        "phase": "X",
+        "count": 41,
+        "durationUs": 212572
+      },
+      {
+        "name": "V8.GC_MARK_COMPACTOR",
+        "phase": "X",
+        "count": 41,
+        "durationUs": 205645
+      },
+      {
+        "name": "V8.GC_BACKGROUND_SAFEPOINT",
+        "phase": "X",
+        "count": 293,
+        "durationUs": 201027
+      },
+      {
+        "name": "V8.GCFinalizeMC",
+        "phase": "X",
+        "count": 33,
+        "durationUs": 188281
+      },
+      {
+        "name": "V8.GC_SCAVENGER_SCAVENGE_PARALLEL",
+        "phase": "X",
+        "count": 4078,
+        "durationUs": 186226
+      },
+      {
+        "name": "V8.GC_BACKGROUND_UNPARK",
+        "phase": "X",
+        "count": 155,
+        "durationUs": 163029
+      },
+      {
+        "name": "V8.GC_SCAVENGER_SCAVENGE_WEAK_GLOBAL_HANDLES_IDENTIFY",
+        "phase": "X",
+        "count": 5921,
+        "durationUs": 121092
+      },
+      {
+        "name": "V8.GCHandleGCRequest",
+        "phase": "X",
+        "count": 15,
+        "durationUs": 119961
+      },
+      {
+        "name": "V8.GC_TIME_TO_SAFEPOINT",
+        "phase": "X",
+        "count": 4065,
+        "durationUs": 102028
+      },
+      {
+        "name": "V8.GC_BACKGROUND_FULL_ARRAY_BUFFER_SWEEP",
+        "phase": "X",
+        "count": 33,
+        "durationUs": 100408
+      },
+      {
+        "name": "V8.GC_BACKGROUND_YOUNG_ARRAY_BUFFER_SWEEP",
+        "phase": "X",
+        "count": 5070,
+        "durationUs": 75726
+      },
+      {
+        "name": "V8.GC_SCAVENGER_SCAVENGE_WEAK_GLOBAL_HANDLES_PROCESS",
+        "phase": "X",
+        "count": 5921,
+        "durationUs": 72226
+      },
+      {
+        "name": "V8.GC_SCAVENGER_SCAVENGE_RESTORE_AND_QUARANTINE_PINNED",
+        "phase": "X",
+        "count": 5751,
+        "durationUs": 70273
+      },
+      {
+        "name": "V8.GC_MC_BACKGROUND_EVACUATE_COPY",
+        "phase": "X",
+        "count": 201,
+        "durationUs": 65344
+      },
+      {
+        "name": "V8.GCDeoptMarkedAllocationSites",
+        "phase": "X",
+        "count": 141,
+        "durationUs": 54897
+      },
+      {
+        "name": "V8.GCIncrementalMarking",
+        "phase": "X",
+        "count": 1382,
+        "durationUs": 51796
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE",
+        "phase": "X",
+        "count": 82,
+        "durationUs": 50195
+      },
+      {
+        "name": "V8.GC_MC_MARK",
+        "phase": "X",
+        "count": 41,
+        "durationUs": 49642
+      },
+      {
+        "name": "V8.GC_HEAP_EXTERNAL_PROLOGUE",
+        "phase": "X",
+        "count": 5959,
+        "durationUs": 49416
+      },
+      {
+        "name": "V8.GC_MC_INCREMENTAL",
+        "phase": "X",
+        "count": 1382,
+        "durationUs": 49065
+      },
+      {
+        "name": "V8.GC_MC_MARK_FULL_CLOSURE_PARALLEL",
+        "phase": "X",
+        "count": 41,
+        "durationUs": 42949
+      },
+      {
+        "name": "V8.GCMarkTransitiveClosureFixpoint",
+        "phase": "X",
+        "count": 162,
+        "durationUs": 40930
+      },
+      {
+        "name": "V8.GCReachTransitiveClosureWithEmbedder",
+        "phase": "X",
+        "count": 163,
+        "durationUs": 40644
+      },
+      {
+        "name": "V8.GC_MC_MARK_WEAK_CLOSURE_EPHEMERON_MARKING",
+        "phase": "X",
+        "count": 162,
+        "durationUs": 40593
+      },
+      {
+        "name": "V8.GC_HEAP_EMBEDDER_TRACING_EPILOGUE",
+        "phase": "X",
+        "count": 41,
+        "durationUs": 34913
+      },
+      {
+        "name": "V8.GC_SCAVENGER_FREE_REMEMBERED_SET",
+        "phase": "X",
+        "count": 5155,
+        "durationUs": 31964
+      },
+      {
+        "name": "V8.GC_SCAVENGER_SWEEP_ARRAY_BUFFERS",
+        "phase": "X",
+        "count": 5070,
+        "durationUs": 31535
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE_UPDATE_POINTERS",
+        "phase": "X",
+        "count": 41,
+        "durationUs": 29068
+      },
+      {
+        "name": "V8.GC_MC_CLEAR",
+        "phase": "X",
+        "count": 41,
+        "durationUs": 28149
+      },
+      {
+        "name": "V8.GC_HEAP_EPILOGUE",
+        "phase": "X",
+        "count": 5939,
+        "durationUs": 26352
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_STRING_TABLE",
+        "phase": "X",
+        "count": 328,
+        "durationUs": 25224
+      },
+      {
+        "name": "V8.GC_MC_FINISH",
+        "phase": "X",
+        "count": 41,
+        "durationUs": 23241
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_JOIN_JOB",
+        "phase": "X",
+        "count": 41,
+        "durationUs": 22762
+      },
+      {
+        "name": "V8.GC_SCAVENGER_COMPLETE_SWEEP_ARRAY_BUFFERS",
+        "phase": "X",
+        "count": 1904,
+        "durationUs": 22334
+      },
+      {
+        "name": "V8.GC_SCAVENGER_TRACED_HANDLES_COMPUTE_WEAKNESS_PARALLEL",
+        "phase": "X",
+        "count": 4879,
+        "durationUs": 21577
+      },
+      {
+        "name": "V8.GC_MC_BACKGROUND_EVACUATE_UPDATE_POINTERS",
+        "phase": "X",
+        "count": 189,
+        "durationUs": 21189
+      },
+      {
+        "name": "V8.GC_HEAP_EPILOGUE_SAFEPOINT",
+        "phase": "X",
+        "count": 5933,
+        "durationUs": 21136
+      },
+      {
+        "name": "V8.GCIncrementalMarkingStart",
+        "phase": "X",
+        "count": 41,
+        "durationUs": 20584
+      },
+      {
+        "name": "V8.GCFinalizeMCReduceMemory",
+        "phase": "X",
+        "count": 8,
+        "durationUs": 18338
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE_COPY",
+        "phase": "X",
+        "count": 41,
+        "durationUs": 18008
+      },
+      {
+        "name": "MarkCompactCollector::EvacuatePagesInParallel",
+        "phase": "X",
+        "count": 40,
+        "durationUs": 17773
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE_UPDATE_POINTERS_TO_NEW_ROOTS",
+        "phase": "X",
+        "count": 41,
+        "durationUs": 17686
+      },
+      {
+        "name": "V8.GC_MC_INCREMENTAL_EMBEDDER_TRACING",
+        "phase": "X",
+        "count": 1181,
+        "durationUs": 16661
+      },
+      {
+        "name": "V8.GC_HEAP_ENSURE_SWEEPING_COMPLETED",
+        "phase": "X",
+        "count": 276,
+        "durationUs": 12940
+      },
+      {
+        "name": "V8.GC_MC_INCREMENTAL_START",
+        "phase": "X",
+        "count": 41,
+        "durationUs": 12892
+      },
+      {
+        "name": "V8.GC_HEAP_EXTERNAL_EPILOGUE",
+        "phase": "X",
+        "count": 5897,
+        "durationUs": 12716
+      },
+      {
+        "name": "V8.GC_HEAP_PROLOGUE",
+        "phase": "X",
+        "count": 5904,
+        "durationUs": 12069
+      },
+      {
+        "name": "V8.GC_MINOR_MS_BACKGROUND_SWEEPING",
+        "phase": "X",
+        "count": 5056,
+        "durationUs": 11597
+      },
+      {
+        "name": "V8.GC_SCAVENGER_TRACED_HANDLES_RESET_PARALLEL",
+        "phase": "X",
+        "count": 4778,
+        "durationUs": 10688
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE_COPY_PARALLEL",
+        "phase": "X",
+        "count": 40,
+        "durationUs": 10113
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE_UPDATE_POINTERS_SLOTS_MAIN",
+        "phase": "X",
+        "count": 41,
+        "durationUs": 8091
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_WEAK_REFERENCES_TRIVIAL",
+        "phase": "X",
+        "count": 41,
+        "durationUs": 7298
+      },
+      {
+        "name": "V8.GC_SCAVENGER_RESIZE_NEW_SPACE",
+        "phase": "X",
+        "count": 4922,
+        "durationUs": 5913
+      },
+      {
+        "name": "V8.GC_HEAP_DUMP_STATISTICS",
+        "phase": "X",
+        "count": 4790,
+        "durationUs": 5581
+      },
+      {
+        "name": "Parallel scavenge started",
+        "phase": "X",
+        "count": 4496,
+        "durationUs": 5485
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_EXTERNAL_STRING_TABLE",
+        "phase": "X",
+        "count": 41,
+        "durationUs": 5344
+      },
+      {
+        "name": "V8.GC_MC_MARK_EMBEDDER_TRACING",
+        "phase": "X",
+        "count": 149,
+        "durationUs": 5260
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_SWEEP_EXTERNAL_POINTER_TABLE",
+        "phase": "X",
+        "count": 41,
+        "durationUs": 4770
+      },
+      {
+        "name": "V8.GC_HEAP_PROLOGUE_SAFEPOINT",
+        "phase": "X",
+        "count": 3769,
+        "durationUs": 4512
+      },
+      {
+        "name": "V8.GC_SCAVENGER_BACKGROUND_TRACED_HANDLES_COMPUTE_WEAKNESS_PARALLEL",
+        "phase": "X",
+        "count": 100,
+        "durationUs": 4331
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE_UPDATE_POINTERS_PARALLEL",
+        "phase": "X",
+        "count": 40,
+        "durationUs": 3947
+      },
+      {
+        "name": "V8.GC_MC_MARK_ROOTS",
+        "phase": "X",
+        "count": 123,
+        "durationUs": 3844
+      },
+      {
+        "name": "V8.GC_MC_SWEEP",
+        "phase": "X",
+        "count": 163,
+        "durationUs": 3675
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_WEAK_GLOBAL_HANDLES",
+        "phase": "X",
+        "count": 41,
+        "durationUs": 3459
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_WEAK_LISTS",
+        "phase": "X",
+        "count": 41,
+        "durationUs": 2624
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE_UPDATE_POINTERS_POINTER_TABLES",
+        "phase": "X",
+        "count": 41,
+        "durationUs": 2483
+      },
+      {
+        "name": "V8.GC_MC_MARK_EMBEDDER_PROLOGUE",
+        "phase": "X",
+        "count": 82,
+        "durationUs": 2294
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_MAPS",
+        "phase": "X",
+        "count": 41,
+        "durationUs": 2199
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE_EPILOGUE",
+        "phase": "X",
+        "count": 36,
+        "durationUs": 1684
+      },
+      {
+        "name": "V8.GC_SCAVENGER_BACKGROUND_TRACED_HANDLES_RESET_PARALLEL",
+        "phase": "X",
+        "count": 186,
+        "durationUs": 1548
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_SWEEP_JS_DISPATCH_TABLE",
+        "phase": "X",
+        "count": 41,
+        "durationUs": 1128
+      },
+      {
+        "name": "V8.GC_MC_INCREMENTAL_EXTERNAL_PROLOGUE",
+        "phase": "X",
+        "count": 41,
+        "durationUs": 1090
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE_PROLOGUE",
+        "phase": "X",
+        "count": 41,
+        "durationUs": 987
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_WEAK_REFERENCES_NON_TRIVIAL",
+        "phase": "X",
+        "count": 41,
+        "durationUs": 884
+      },
+      {
+        "name": "V8.GC_MC_MARK_FULL_CLOSURE_SERIAL",
+        "phase": "X",
+        "count": 41,
+        "durationUs": 658
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_SWEEP_TRUSTED_POINTER_TABLE",
+        "phase": "X",
+        "count": 41,
+        "durationUs": 598
+      },
+      {
+        "name": "V8.GC_MC_MARK_RETAIN_MAPS",
+        "phase": "X",
+        "count": 40,
+        "durationUs": 503
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_JS_WEAK_REFERENCES",
+        "phase": "X",
+        "count": 40,
+        "durationUs": 481
+      },
+      {
+        "name": "V8.GC_MC_FINISH_SWEEP_ARRAY_BUFFERS",
+        "phase": "X",
+        "count": 39,
+        "durationUs": 452
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_WEAK_COLLECTIONS",
+        "phase": "X",
+        "count": 41,
+        "durationUs": 415
+      },
+      {
+        "name": "V8.GC_HEAP_EXTERNAL_WEAK_GLOBAL_HANDLES",
+        "phase": "X",
+        "count": 23,
+        "durationUs": 376
+      },
+      {
+        "name": "V8.GC_MC_COMPLETE_SWEEPING",
+        "phase": "X",
+        "count": 37,
+        "durationUs": 358
+      },
+      {
+        "name": "V8.GC_MC_SWEEP_START_JOBS",
+        "phase": "X",
+        "count": 41,
+        "durationUs": 335
+      },
+      {
+        "name": "V8.GC_MC_MARK_WEAK_CLOSURE_EPHEMERON_LINEAR",
+        "phase": "X",
+        "count": 1,
+        "durationUs": 304
+      },
+      {
+        "name": "V8.GC_MC_COMPLETE_SWEEP_ARRAY_BUFFERS",
+        "phase": "X",
+        "count": 35,
+        "durationUs": 302
+      },
+      {
+        "name": "V8.GC_MC_PROLOGUE",
+        "phase": "X",
+        "count": 41,
+        "durationUs": 285
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE_UPDATE_POINTERS_WEAK",
+        "phase": "X",
+        "count": 41,
+        "durationUs": 226
+      },
+      {
+        "name": "V8.GCPhantomHandleProcessingCallback",
+        "phase": "X",
+        "count": 23,
+        "durationUs": 217
+      },
+      {
+        "name": "V8.GC_MC_MARK_FINISH_INCREMENTAL",
+        "phase": "X",
+        "count": 41,
+        "durationUs": 196
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE_REBALANCE",
+        "phase": "X",
+        "count": 41,
+        "durationUs": 186
+      },
+      {
+        "name": "V8.GC_MC_SWEEP_NEW_LO",
+        "phase": "X",
+        "count": 38,
+        "durationUs": 156
+      },
+      {
+        "name": "V8.GC_MC_INCREMENTAL_EXTERNAL_EPILOGUE",
+        "phase": "X",
+        "count": 41,
+        "durationUs": 153
+      },
+      {
+        "name": "V8.GC_FULL_ARRAY_BUFFER_SWEEP",
+        "phase": "X",
+        "count": 6,
+        "durationUs": 146
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_FLUSHED_JS_FUNCTIONS",
+        "phase": "X",
+        "count": 38,
+        "durationUs": 105
+      },
+      {
+        "name": "V8.GC_HEAP_EXTERNAL_SECOND_PASS_CALLBACKS",
+        "phase": "X",
+        "count": 20,
+        "durationUs": 100
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_WEAK_REFERENCES_TRUSTED",
+        "phase": "X",
+        "count": 33,
+        "durationUs": 90
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_FLUSHABLE_BYTECODE",
+        "phase": "X",
+        "count": 35,
+        "durationUs": 85
+      },
+      {
+        "name": "V8.GC_MC_EPILOGUE",
+        "phase": "X",
+        "count": 37,
+        "durationUs": 63
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE_CLEAN_UP",
+        "phase": "X",
+        "count": 37,
+        "durationUs": 61
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE_UPDATE_POINTERS_CLIENT_HEAPS",
+        "phase": "X",
+        "count": 30,
+        "durationUs": 56
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_SWEEP_WASM_CODE_POINTER_TABLE",
+        "phase": "X",
+        "count": 36,
+        "durationUs": 54
+      },
+      {
+        "name": "V8.GC_CONSERVATIVE_STACK_SCANNING",
+        "phase": "X",
+        "count": 38,
+        "durationUs": 47
+      },
+      {
+        "name": "V8.GC_MC_MARK_CLIENT_HEAPS",
+        "phase": "X",
+        "count": 38,
+        "durationUs": 46
+      },
+      {
+        "name": "V8.GC_HEAP_ENSURE_SWEEPING_COMPLETED",
+        "phase": "I",
+        "count": 35,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_TIME_TO_SAFEPOINT",
+        "phase": "I",
+        "count": 1998,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GCPretenuringFeedback",
+        "phase": "I",
+        "count": 1169,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GCPretenuringSummary",
+        "phase": "I",
+        "count": 412,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GCTraceGCNVP",
+        "phase": "I",
+        "count": 5962,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_Heap_Stats",
+        "phase": "I",
+        "count": 5962,
+        "durationUs": 0
+      },
+      {
+        "name": "Parallel scavenge started",
+        "phase": "I",
+        "count": 1425,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_HEAP_DUMP_STATISTICS",
+        "phase": "I",
+        "count": 1172,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_SCAVENGER_FREE_REMEMBERED_SET",
+        "phase": "I",
+        "count": 766,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_SCAVENGER_RESIZE_NEW_SPACE",
+        "phase": "I",
+        "count": 999,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_SCAVENGER_SCAVENGE_PARALLEL",
+        "phase": "I",
+        "count": 14,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_SCAVENGER_SCAVENGE_RESTORE_AND_QUARANTINE_PINNED",
+        "phase": "I",
+        "count": 170,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_HEAP_EPILOGUE",
+        "phase": "I",
+        "count": 23,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_HEAP_EXTERNAL_EPILOGUE",
+        "phase": "I",
+        "count": 65,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_HEAP_PROLOGUE",
+        "phase": "I",
+        "count": 58,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_HEAP_PROLOGUE_SAFEPOINT",
+        "phase": "I",
+        "count": 2193,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_HEAP_EPILOGUE_SAFEPOINT",
+        "phase": "I",
+        "count": 29,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_SCAVENGER_BACKGROUND_SCAVENGE_PARALLEL",
+        "phase": "I",
+        "count": 56,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GCEnsureMinimumRemainingAllocationLimit",
+        "phase": "I",
+        "count": 14,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GCEvaluateOldSpaceLocalPretenuring",
+        "phase": "I",
+        "count": 41,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GCMarkCompactorSummary",
+        "phase": "I",
+        "count": 41,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GCMarkCompactorMarkingSummary",
+        "phase": "I",
+        "count": 41,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GCSpeedSummary",
+        "phase": "I",
+        "count": 41,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GCUpdateAllocationLimits",
+        "phase": "I",
+        "count": 71,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_INCREMENTAL_EMBEDDER_TRACING",
+        "phase": "I",
+        "count": 201,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_MARK_EMBEDDER_TRACING",
+        "phase": "I",
+        "count": 25,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_FLUSHABLE_BYTECODE",
+        "phase": "I",
+        "count": 6,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE_UPDATE_POINTERS_CLIENT_HEAPS",
+        "phase": "I",
+        "count": 11,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GCTryInitializeTaskTimeout",
+        "phase": "I",
+        "count": 20,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_SCAVENGER_SCAVENGE_COLLECT_OLD_TO_NEW_PAGES",
+        "phase": "I",
+        "count": 17,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_HEAP_EXTERNAL_PROLOGUE",
+        "phase": "I",
+        "count": 3,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MINOR_MS_BACKGROUND_SWEEPING",
+        "phase": "I",
+        "count": 13,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_WEAK_REFERENCES_TRUSTED",
+        "phase": "I",
+        "count": 8,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE_EPILOGUE",
+        "phase": "I",
+        "count": 5,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GCShouldWaitForTask",
+        "phase": "I",
+        "count": 398,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE_CLEAN_UP",
+        "phase": "I",
+        "count": 4,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_EPILOGUE",
+        "phase": "I",
+        "count": 4,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_SWEEP_WASM_CODE_POINTER_TABLE",
+        "phase": "I",
+        "count": 5,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_CONSERVATIVE_STACK_SCANNING",
+        "phase": "I",
+        "count": 3,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_SWEEP_NEW_LO",
+        "phase": "I",
+        "count": 3,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_HEAP_EXTERNAL_SECOND_PASS_CALLBACKS",
+        "phase": "I",
+        "count": 3,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_MARK_CLIENT_HEAPS",
+        "phase": "I",
+        "count": 3,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_FLUSHED_JS_FUNCTIONS",
+        "phase": "I",
+        "count": 3,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_MARK_RETAIN_MAPS",
+        "phase": "I",
+        "count": 1,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_JS_WEAK_REFERENCES",
+        "phase": "I",
+        "count": 1,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_SCAVENGER_TRACED_HANDLES_RESET_PARALLEL",
+        "phase": "I",
+        "count": 11,
+        "durationUs": 0
+      },
+      {
+        "name": "Parallel scavenge started",
+        "phase": "s",
+        "count": 5806,
+        "durationUs": 0
+      },
+      {
+        "name": "Parallel scavenge started",
+        "phase": "f",
+        "count": 5806,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_SCAVENGER_SWEEP_ARRAY_BUFFERS",
+        "phase": "s",
+        "count": 5070,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_SCAVENGER_SWEEP_ARRAY_BUFFERS",
+        "phase": "f",
+        "count": 5070,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MINOR_MS_BACKGROUND_SWEEPING",
+        "phase": "s",
+        "count": 5067,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MINOR_MS_BACKGROUND_SWEEPING",
+        "phase": "f",
+        "count": 5067,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_INCREMENTAL_START",
+        "phase": "s",
+        "count": 41,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_INCREMENTAL_START",
+        "phase": "f",
+        "count": 41,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_INCREMENTAL",
+        "phase": "s",
+        "count": 1382,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_INCREMENTAL",
+        "phase": "f",
+        "count": 1382,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_SWEEP",
+        "phase": "s",
+        "count": 122,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_SWEEP",
+        "phase": "f",
+        "count": 122,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_BACKGROUND_SWEEPING",
+        "phase": "s",
+        "count": 264,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_BACKGROUND_SWEEPING",
+        "phase": "f",
+        "count": 264,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_FINISH_SWEEP_ARRAY_BUFFERS",
+        "phase": "s",
+        "count": 39,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_FINISH_SWEEP_ARRAY_BUFFERS",
+        "phase": "f",
+        "count": 39,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_SWEEP_START_JOBS",
+        "phase": "s",
+        "count": 41,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_SWEEP_START_JOBS",
+        "phase": "f",
+        "count": 41,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_COMPLETE_SWEEPING",
+        "phase": "s",
+        "count": 37,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_COMPLETE_SWEEPING",
+        "phase": "f",
+        "count": 37,
+        "durationUs": 0
+      },
+      {
+        "name": "Scavenge",
+        "phase": "b",
+        "count": 5921,
+        "durationUs": 0
+      },
+      {
+        "name": "Scavenge",
+        "phase": "e",
+        "count": 5921,
+        "durationUs": 0
+      }
+    ],
+    "gcNote": "Trace categories can nest/overlap; duration sums are per event name, not total GC time or proof of slice causation."
+  },
+  {
+    "tier": 1,
+    "mode": "uncapped",
+    "scope": "whole boot and planner diagnostic; sample attribution, not isolated pass CPU or acceptance timing",
+    "durationMs": 131374.506,
+    "samples": 124770,
+    "self": [
+      {
+        "id": 7620,
+        "ms": 35265.25900000022,
+        "function": "",
+        "url": "http://127.0.0.1:52248/js/gfx/street/stalls.js",
+        "line": 100
+      },
+      {
+        "id": 7563,
+        "ms": 10935.124999999909,
+        "function": "extentReason",
+        "url": "http://127.0.0.1:52248/js/gfx/street/stalls.js",
+        "line": 73
+      },
+      {
+        "id": 7532,
+        "ms": 10775.233999999977,
+        "function": "",
+        "url": "http://127.0.0.1:52248/js/gfx/street/stalls.js",
+        "line": 100
+      },
+      {
+        "id": 2,
+        "ms": 5739.021000000036,
+        "function": "(program)",
+        "url": "",
+        "line": 0
+      },
+      {
+        "id": 29,
+        "ms": 5320.21200000002,
+        "function": "(garbage collector)",
+        "url": "",
+        "line": 0
+      },
+      {
+        "id": 7562,
+        "ms": 4484.018000000003,
+        "function": "nearestBay",
+        "url": "http://127.0.0.1:52248/js/gfx/street/stalls.js",
+        "line": 13
+      },
+      {
+        "id": 7531,
+        "ms": 3239.5180000000037,
+        "function": "extentReason",
+        "url": "http://127.0.0.1:52248/js/gfx/street/stalls.js",
+        "line": 73
+      },
+      {
+        "id": 7574,
+        "ms": 2605.2080000000014,
+        "function": "owns",
+        "url": "http://127.0.0.1:52248/js/gfx/street/stalls.js",
+        "line": 14
+      },
+      {
+        "id": 7631,
+        "ms": 1820.415999999999,
+        "function": "",
+        "url": "http://127.0.0.1:52248/js/gfx/street/stalls.js",
+        "line": 14
+      },
+      {
+        "id": 5189,
+        "ms": 1715.572,
+        "function": "run",
+        "url": "http://127.0.0.1:52248/js/gfx/street/facade.js",
+        "line": 31
+      },
+      {
+        "id": 7623,
+        "ms": 1634.0160000000008,
+        "function": "",
+        "url": "http://127.0.0.1:52248/js/gfx/street/layout.js",
+        "line": 149
+      },
+      {
+        "id": 5289,
+        "ms": 1451.7410000000018,
+        "function": "initAudio",
+        "url": "http://127.0.0.1:52248/js/audio.js",
+        "line": 104
+      },
+      {
+        "id": 7557,
+        "ms": 1004.1370000000004,
+        "function": "reserveGroup",
+        "url": "http://127.0.0.1:52248/js/gfx/street/stalls.js",
+        "line": 108
+      },
+      {
+        "id": 7622,
+        "ms": 831.1170000000001,
+        "function": "geometricReason",
+        "url": "http://127.0.0.1:52248/js/gfx/street/layout.js",
+        "line": 148
+      },
+      {
+        "id": 7725,
+        "ms": 819.4540000000002,
+        "function": "",
+        "url": "http://127.0.0.1:52248/js/gfx/street/stalls.js",
+        "line": 124
+      },
+      {
+        "id": 7591,
+        "ms": 740.7380000000005,
+        "function": "",
+        "url": "http://127.0.0.1:52248/js/gfx/street/layout.js",
+        "line": 149
+      },
+      {
+        "id": 7625,
+        "ms": 724.1170000000003,
+        "function": "",
+        "url": "http://127.0.0.1:52248/js/gfx/street/stalls.js",
+        "line": 124
+      },
+      {
+        "id": 7548,
+        "ms": 705.9460000000006,
+        "function": "market",
+        "url": "http://127.0.0.1:52248/js/gfx/street/kerb.js",
+        "line": 9
+      },
+      {
+        "id": 7578,
+        "ms": 696.0130000000004,
+        "function": "carts",
+        "url": "http://127.0.0.1:52248/js/gfx/street/kerb.js",
+        "line": 35
+      },
+      {
+        "id": 3565,
+        "ms": 602.2170000000001,
+        "function": "segDist",
+        "url": "http://127.0.0.1:52248/js/roadnet.js",
+        "line": 125
+      },
+      {
+        "id": 9,
+        "ms": 558.7760000000005,
+        "function": "(idle)",
+        "url": "",
+        "line": 0
+      },
+      {
+        "id": 5899,
+        "ms": 554.6820000000004,
+        "function": "compare",
+        "url": "http://127.0.0.1:52248/js/gfx/street/facade.js",
+        "line": 6
+      },
+      {
+        "id": 3562,
+        "ms": 521.2589999999999,
+        "function": "onCarriageDisc",
+        "url": "http://127.0.0.1:52248/js/clearance.js",
+        "line": 106
+      },
+      {
+        "id": 5789,
+        "ms": 507.5490000000006,
+        "function": "",
+        "url": "http://127.0.0.1:52248/js/gfx/street/facade.js",
+        "line": 59
+      },
+      {
+        "id": 5209,
+        "ms": 485.71899999999977,
+        "function": "reservePlacement",
+        "url": "http://127.0.0.1:52248/js/gfx/street/layout.js",
+        "line": 186
+      },
+      {
+        "id": 8006,
+        "ms": 472.6480000000002,
+        "function": "nearestBay",
+        "url": "http://127.0.0.1:52248/js/gfx/street/stalls.js",
+        "line": 13
+      },
+      {
+        "id": 7523,
+        "ms": 411.75799999999975,
+        "function": "nearestBay",
+        "url": "http://127.0.0.1:52248/js/gfx/street/stalls.js",
+        "line": 13
+      },
+      {
+        "id": 5898,
+        "ms": 405.37200000000024,
+        "function": "",
+        "url": "http://127.0.0.1:52248/js/gfx/street/facade.js",
+        "line": 62
+      },
+      {
+        "id": 190,
+        "ms": 403.3719999999999,
+        "function": "buildWorld",
+        "url": "http://127.0.0.1:52248/js/world.js",
+        "line": 709
+      },
+      {
+        "id": 7564,
+        "ms": 397.10400000000004,
+        "function": "",
+        "url": "http://127.0.0.1:52248/js/gfx/street/stalls.js",
+        "line": 13
+      }
+    ],
+    "inclusive": [
+      {
+        "id": 1,
+        "ms": 131374.1860000063,
+        "function": "(root)",
+        "url": "",
+        "line": 0
+      },
+      {
+        "id": 5163,
+        "ms": 92647.31700000209,
+        "function": "placeStreetAsync",
+        "url": "http://127.0.0.1:52248/js/gfx/street/place.js",
+        "line": 40
+      },
+      {
+        "id": 5164,
+        "ms": 92620.26100000206,
+        "function": "streetPlanSteps",
+        "url": "http://127.0.0.1:52248/js/gfx/street/place.js",
+        "line": 55
+      },
+      {
+        "id": 7521,
+        "ms": 85554.50200000172,
+        "function": "run",
+        "url": "http://127.0.0.1:52248/js/gfx/street/place.js",
+        "line": 76
+      },
+      {
+        "id": 7522,
+        "ms": 85539.29600000173,
+        "function": "run",
+        "url": "http://127.0.0.1:52248/js/gfx/street/kerb.js",
+        "line": 72
+      },
+      {
+        "id": 7548,
+        "ms": 62561.850000000384,
+        "function": "market",
+        "url": "http://127.0.0.1:52248/js/gfx/street/kerb.js",
+        "line": 9
+      },
+      {
+        "id": 7557,
+        "ms": 52070.3630000007,
+        "function": "reserveGroup",
+        "url": "http://127.0.0.1:52248/js/gfx/street/stalls.js",
+        "line": 108
+      },
+      {
+        "id": 7563,
+        "ms": 46305.08100000062,
+        "function": "extentReason",
+        "url": "http://127.0.0.1:52248/js/gfx/street/stalls.js",
+        "line": 73
+      },
+      {
+        "id": 7620,
+        "ms": 35265.25900000022,
+        "function": "",
+        "url": "http://127.0.0.1:52248/js/gfx/street/stalls.js",
+        "line": 100
+      },
+      {
+        "id": 7530,
+        "ms": 17110.44499999982,
+        "function": "reserveGroup",
+        "url": "http://127.0.0.1:52248/js/gfx/street/stalls.js",
+        "line": 108
+      },
+      {
+        "id": 7531,
+        "ms": 14067.446999999884,
+        "function": "extentReason",
+        "url": "http://127.0.0.1:52248/js/gfx/street/stalls.js",
+        "line": 73
+      },
+      {
+        "id": 7532,
+        "ms": 10775.233999999977,
+        "function": "",
+        "url": "http://127.0.0.1:52248/js/gfx/street/stalls.js",
+        "line": 100
+      },
+      {
+        "id": 4771,
+        "ms": 10149.668999999927,
+        "function": "animate",
+        "url": "http://127.0.0.1:52248/js/main.js",
+        "line": 1158
+      },
+      {
+        "id": 190,
+        "ms": 10103.381999999956,
+        "function": "buildWorld",
+        "url": "http://127.0.0.1:52248/js/world.js",
+        "line": 709
+      },
+      {
+        "id": 5187,
+        "ms": 6776.943999999996,
+        "function": "facadeSteps",
+        "url": "http://127.0.0.1:52248/js/gfx/street/place.js",
+        "line": 23
+      },
+      {
+        "id": 5189,
+        "ms": 6743.851999999997,
+        "function": "run",
+        "url": "http://127.0.0.1:52248/js/gfx/street/facade.js",
+        "line": 31
+      },
+      {
+        "id": 5395,
+        "ms": 6335.915999999982,
+        "function": "render",
+        "url": "http://127.0.0.1:52248/lib/jsm/postprocessing/EffectComposer.js",
+        "line": 214
+      },
+      {
+        "id": 5396,
+        "ms": 6290.112999999984,
+        "function": "render",
+        "url": "http://127.0.0.1:52248/js/post.js",
+        "line": 448
+      },
+      {
+        "id": 2,
+        "ms": 5739.021000000036,
+        "function": "(program)",
+        "url": "",
+        "line": 0
+      },
+      {
+        "id": 29,
+        "ms": 5320.21200000002,
+        "function": "(garbage collector)",
+        "url": "",
+        "line": 0
+      },
+      {
+        "id": 2697,
+        "ms": 5106.2820000000165,
+        "function": "buildProps",
+        "url": "http://127.0.0.1:52248/js/props.js",
+        "line": 781
+      },
+      {
+        "id": 7562,
+        "ms": 4887.72500000001,
+        "function": "nearestBay",
+        "url": "http://127.0.0.1:52248/js/gfx/street/stalls.js",
+        "line": 13
+      },
+      {
+        "id": 6345,
+        "ms": 4819.9360000000115,
+        "function": "wrappedRender",
+        "url": "http://127.0.0.1:52248/js/gfx/stats.js",
+        "line": 174
+      },
+      {
+        "id": 6346,
+        "ms": 4814.237000000012,
+        "function": "WebGLRenderer.render",
+        "url": "http://127.0.0.1:52248/lib/three.module.js",
+        "line": 17674
+      },
+      {
+        "id": 7574,
+        "ms": 4425.623999999992,
+        "function": "owns",
+        "url": "http://127.0.0.1:52248/js/gfx/street/stalls.js",
+        "line": 14
+      },
+      {
+        "id": 7621,
+        "ms": 3604.878000000012,
+        "function": "reservePlacement",
+        "url": "http://127.0.0.1:52248/js/gfx/street/layout.js",
+        "line": 186
+      },
+      {
+        "id": 6352,
+        "ms": 3377.8850000000066,
+        "function": "renderScene",
+        "url": "http://127.0.0.1:52248/lib/three.module.js",
+        "line": 18015
+      },
+      {
+        "id": 6353,
+        "ms": 3376.790000000007,
+        "function": "renderObjects",
+        "url": "http://127.0.0.1:52248/lib/three.module.js",
+        "line": 18165
+      },
+      {
+        "id": 6354,
+        "ms": 3251.739000000008,
+        "function": "renderObject",
+        "url": "http://127.0.0.1:52248/lib/three.module.js",
+        "line": 18192
+      },
+      {
+        "id": 6370,
+        "ms": 3097.844000000008,
+        "function": "r.renderBufferDirect",
+        "url": "",
+        "line": 4
+      }
+    ],
+    "gcEvents": [
+      {
+        "name": "MinorGC",
+        "phase": "X",
+        "count": 5711,
+        "durationUs": 4974121
+      },
+      {
+        "name": "V8.GCScavenger",
+        "phase": "X",
+        "count": 5711,
+        "durationUs": 4371929
+      },
+      {
+        "name": "V8.GC_SCAVENGER",
+        "phase": "X",
+        "count": 5711,
+        "durationUs": 4183870
+      },
+      {
+        "name": "V8.GC_SCAVENGER_SCAVENGE",
+        "phase": "X",
+        "count": 5711,
+        "durationUs": 4098400
+      },
+      {
+        "name": "V8.GC_SCAVENGER_SCAVENGE_COLLECT_OLD_TO_NEW_PAGES",
+        "phase": "X",
+        "count": 5704,
+        "durationUs": 2040625
+      },
+      {
+        "name": "V8.GC_SCAVENGER_BACKGROUND_SCAVENGE_PARALLEL",
+        "phase": "X",
+        "count": 25477,
+        "durationUs": 1959910
+      },
+      {
+        "name": "V8.GC_MC_BACKGROUND_MARKING",
+        "phase": "X",
+        "count": 575,
+        "durationUs": 1133964
+      },
+      {
+        "name": "V8.GC_SCAVENGER_SCAVENGE_PARALLEL_PHASE",
+        "phase": "X",
+        "count": 5711,
+        "durationUs": 1064173
+      },
+      {
+        "name": "V8.GC_BACKGROUND_SAFEPOINT",
+        "phase": "X",
+        "count": 290,
+        "durationUs": 310648
+      },
+      {
+        "name": "V8.GC_SCAVENGER_SCAVENGE_ROOTS",
+        "phase": "X",
+        "count": 5711,
+        "durationUs": 295069
+      },
+      {
+        "name": "V8.GC_SCAVENGER_SCAVENGE_FINALIZE",
+        "phase": "X",
+        "count": 5711,
+        "durationUs": 248101
+      },
+      {
+        "name": "MajorGC",
+        "phase": "X",
+        "count": 24,
+        "durationUs": 221909
+      },
+      {
+        "name": "V8.GC_MARK_COMPACTOR",
+        "phase": "X",
+        "count": 24,
+        "durationUs": 217743
+      },
+      {
+        "name": "V8.GC_MC_BACKGROUND_SWEEPING",
+        "phase": "X",
+        "count": 219,
+        "durationUs": 203865
+      },
+      {
+        "name": "V8.GCHandleGCRequest",
+        "phase": "X",
+        "count": 9,
+        "durationUs": 187335
+      },
+      {
+        "name": "V8.GC_BACKGROUND_UNPARK",
+        "phase": "X",
+        "count": 135,
+        "durationUs": 171693
+      },
+      {
+        "name": "V8.GC_SCAVENGER_SCAVENGE_PARALLEL",
+        "phase": "X",
+        "count": 3883,
+        "durationUs": 163693
+      },
+      {
+        "name": "V8.GC_SCAVENGER_SCAVENGE_WEAK_GLOBAL_HANDLES_IDENTIFY",
+        "phase": "X",
+        "count": 5711,
+        "durationUs": 117091
+      },
+      {
+        "name": "V8.GCFinalizeMCReduceMemory",
+        "phase": "X",
+        "count": 9,
+        "durationUs": 111478
+      },
+      {
+        "name": "V8.GCFinalizeMC",
+        "phase": "X",
+        "count": 15,
+        "durationUs": 106757
+      },
+      {
+        "name": "V8.GC_SCAVENGER_SCAVENGE_WEAK_GLOBAL_HANDLES_PROCESS",
+        "phase": "X",
+        "count": 5711,
+        "durationUs": 70532
+      },
+      {
+        "name": "V8.GC_BACKGROUND_YOUNG_ARRAY_BUFFER_SWEEP",
+        "phase": "X",
+        "count": 5021,
+        "durationUs": 59840
+      },
+      {
+        "name": "V8.GC_SCAVENGER_SCAVENGE_RESTORE_AND_QUARANTINE_PINNED",
+        "phase": "X",
+        "count": 5606,
+        "durationUs": 58737
+      },
+      {
+        "name": "V8.GC_MC_FINISH",
+        "phase": "X",
+        "count": 24,
+        "durationUs": 55641
+      },
+      {
+        "name": "V8.GC_HEAP_EMBEDDER_TRACING_EPILOGUE",
+        "phase": "X",
+        "count": 24,
+        "durationUs": 54083
+      },
+      {
+        "name": "V8.GCDeoptMarkedAllocationSites",
+        "phase": "X",
+        "count": 137,
+        "durationUs": 52975
+      },
+      {
+        "name": "V8.GC_SCAVENGER_COMPLETE_SWEEP_ARRAY_BUFFERS",
+        "phase": "X",
+        "count": 1882,
+        "durationUs": 49463
+      },
+      {
+        "name": "V8.GC_HEAP_EXTERNAL_PROLOGUE",
+        "phase": "X",
+        "count": 5735,
+        "durationUs": 45608
+      },
+      {
+        "name": "V8.GC_TIME_TO_SAFEPOINT",
+        "phase": "X",
+        "count": 3889,
+        "durationUs": 42025
+      },
+      {
+        "name": "V8.GC_BACKGROUND_FULL_ARRAY_BUFFER_SWEEP",
+        "phase": "X",
+        "count": 15,
+        "durationUs": 37758
+      },
+      {
+        "name": "V8.GC_MC_FINISH_SWEEP_ARRAY_BUFFERS",
+        "phase": "X",
+        "count": 22,
+        "durationUs": 34781
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE",
+        "phase": "X",
+        "count": 48,
+        "durationUs": 34627
+      },
+      {
+        "name": "V8.GC_FULL_ARRAY_BUFFER_SWEEP",
+        "phase": "X",
+        "count": 7,
+        "durationUs": 34593
+      },
+      {
+        "name": "V8.GC_MC_BACKGROUND_EVACUATE_COPY",
+        "phase": "X",
+        "count": 79,
+        "durationUs": 33090
+      },
+      {
+        "name": "V8.GC_HEAP_EPILOGUE_SAFEPOINT",
+        "phase": "X",
+        "count": 5728,
+        "durationUs": 29550
+      },
+      {
+        "name": "V8.GC_SCAVENGER_FREE_REMEMBERED_SET",
+        "phase": "X",
+        "count": 4946,
+        "durationUs": 28922
+      },
+      {
+        "name": "V8.GCIncrementalMarking",
+        "phase": "X",
+        "count": 650,
+        "durationUs": 28430
+      },
+      {
+        "name": "V8.GC_MC_INCREMENTAL",
+        "phase": "X",
+        "count": 650,
+        "durationUs": 26993
+      },
+      {
+        "name": "V8.GC_SCAVENGER_SWEEP_ARRAY_BUFFERS",
+        "phase": "X",
+        "count": 5021,
+        "durationUs": 25414
+      },
+      {
+        "name": "V8.GC_MC_MARK",
+        "phase": "X",
+        "count": 24,
+        "durationUs": 24893
+      },
+      {
+        "name": "V8.GC_MC_CLEAR",
+        "phase": "X",
+        "count": 24,
+        "durationUs": 21895
+      },
+      {
+        "name": "V8.GC_HEAP_EPILOGUE",
+        "phase": "X",
+        "count": 5734,
+        "durationUs": 21461
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE_UPDATE_POINTERS",
+        "phase": "X",
+        "count": 24,
+        "durationUs": 20805
+      },
+      {
+        "name": "V8.GC_SCAVENGER_TRACED_HANDLES_COMPUTE_WEAKNESS_PARALLEL",
+        "phase": "X",
+        "count": 4862,
+        "durationUs": 20573
+      },
+      {
+        "name": "V8.GC_MC_MARK_FULL_CLOSURE_PARALLEL",
+        "phase": "X",
+        "count": 24,
+        "durationUs": 19700
+      },
+      {
+        "name": "V8.GCIncrementalMarkingStart",
+        "phase": "X",
+        "count": 24,
+        "durationUs": 19435
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_STRING_TABLE",
+        "phase": "X",
+        "count": 192,
+        "durationUs": 19213
+      },
+      {
+        "name": "V8.GCMarkTransitiveClosureFixpoint",
+        "phase": "X",
+        "count": 98,
+        "durationUs": 19019
+      },
+      {
+        "name": "V8.GCReachTransitiveClosureWithEmbedder",
+        "phase": "X",
+        "count": 99,
+        "durationUs": 18971
+      },
+      {
+        "name": "V8.GC_MC_MARK_WEAK_CLOSURE_EPHEMERON_MARKING",
+        "phase": "X",
+        "count": 98,
+        "durationUs": 18782
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_JOIN_JOB",
+        "phase": "X",
+        "count": 24,
+        "durationUs": 17771
+      },
+      {
+        "name": "V8.GC_MC_BACKGROUND_EVACUATE_UPDATE_POINTERS",
+        "phase": "X",
+        "count": 115,
+        "durationUs": 14504
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE_UPDATE_POINTERS_TO_NEW_ROOTS",
+        "phase": "X",
+        "count": 24,
+        "durationUs": 13327
+      },
+      {
+        "name": "V8.GC_HEAP_EXTERNAL_EPILOGUE",
+        "phase": "X",
+        "count": 5701,
+        "durationUs": 11943
+      },
+      {
+        "name": "V8.GC_MC_INCREMENTAL_START",
+        "phase": "X",
+        "count": 24,
+        "durationUs": 11845
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE_COPY",
+        "phase": "X",
+        "count": 24,
+        "durationUs": 11584
+      },
+      {
+        "name": "V8.GC_HEAP_PROLOGUE",
+        "phase": "X",
+        "count": 5713,
+        "durationUs": 11494
+      },
+      {
+        "name": "MarkCompactCollector::EvacuatePagesInParallel",
+        "phase": "X",
+        "count": 21,
+        "durationUs": 11455
+      },
+      {
+        "name": "V8.GC_MINOR_MS_BACKGROUND_SWEEPING",
+        "phase": "X",
+        "count": 5012,
+        "durationUs": 10890
+      },
+      {
+        "name": "V8.GC_SCAVENGER_TRACED_HANDLES_RESET_PARALLEL",
+        "phase": "X",
+        "count": 4732,
+        "durationUs": 10546
+      },
+      {
+        "name": "V8.GC_MC_INCREMENTAL_EMBEDDER_TRACING",
+        "phase": "X",
+        "count": 556,
+        "durationUs": 10546
+      },
+      {
+        "name": "V8.GC_HEAP_ENSURE_SWEEPING_COMPLETED",
+        "phase": "X",
+        "count": 247,
+        "durationUs": 9800
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE_COPY_PARALLEL",
+        "phase": "X",
+        "count": 20,
+        "durationUs": 7215
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_WEAK_REFERENCES_TRIVIAL",
+        "phase": "X",
+        "count": 24,
+        "durationUs": 6586
+      },
+      {
+        "name": "V8.GC_SCAVENGER_RESIZE_NEW_SPACE",
+        "phase": "X",
+        "count": 4592,
+        "durationUs": 5473
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_EXTERNAL_STRING_TABLE",
+        "phase": "X",
+        "count": 24,
+        "durationUs": 5423
+      },
+      {
+        "name": "Parallel scavenge started",
+        "phase": "X",
+        "count": 4238,
+        "durationUs": 5207
+      },
+      {
+        "name": "V8.GC_HEAP_DUMP_STATISTICS",
+        "phase": "X",
+        "count": 4374,
+        "durationUs": 4999
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE_UPDATE_POINTERS_SLOTS_MAIN",
+        "phase": "X",
+        "count": 24,
+        "durationUs": 4964
+      },
+      {
+        "name": "V8.GC_MC_MARK_EMBEDDER_TRACING",
+        "phase": "X",
+        "count": 80,
+        "durationUs": 4648
+      },
+      {
+        "name": "V8.GC_SCAVENGER_BACKGROUND_TRACED_HANDLES_COMPUTE_WEAKNESS_PARALLEL",
+        "phase": "X",
+        "count": 86,
+        "durationUs": 4238
+      },
+      {
+        "name": "V8.GC_HEAP_PROLOGUE_SAFEPOINT",
+        "phase": "X",
+        "count": 3536,
+        "durationUs": 4147
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_SWEEP_EXTERNAL_POINTER_TABLE",
+        "phase": "X",
+        "count": 24,
+        "durationUs": 3847
+      },
+      {
+        "name": "V8.GC_MC_SWEEP",
+        "phase": "X",
+        "count": 105,
+        "durationUs": 3507
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_WEAK_GLOBAL_HANDLES",
+        "phase": "X",
+        "count": 24,
+        "durationUs": 3467
+      },
+      {
+        "name": "V8.GC_MC_MARK_EMBEDDER_PROLOGUE",
+        "phase": "X",
+        "count": 48,
+        "durationUs": 3466
+      },
+      {
+        "name": "V8.GC_MC_MARK_ROOTS",
+        "phase": "X",
+        "count": 72,
+        "durationUs": 2821
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE_UPDATE_POINTERS_PARALLEL",
+        "phase": "X",
+        "count": 21,
+        "durationUs": 2676
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_WEAK_LISTS",
+        "phase": "X",
+        "count": 24,
+        "durationUs": 2163
+      },
+      {
+        "name": "V8.GC_SCAVENGER_BACKGROUND_TRACED_HANDLES_RESET_PARALLEL",
+        "phase": "X",
+        "count": 199,
+        "durationUs": 2061
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE_UPDATE_POINTERS_POINTER_TABLES",
+        "phase": "X",
+        "count": 24,
+        "durationUs": 1950
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_MAPS",
+        "phase": "X",
+        "count": 24,
+        "durationUs": 1398
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE_EPILOGUE",
+        "phase": "X",
+        "count": 23,
+        "durationUs": 1382
+      },
+      {
+        "name": "V8.GC_MC_INCREMENTAL_EXTERNAL_PROLOGUE",
+        "phase": "X",
+        "count": 24,
+        "durationUs": 857
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_WEAK_REFERENCES_NON_TRIVIAL",
+        "phase": "X",
+        "count": 24,
+        "durationUs": 797
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_SWEEP_JS_DISPATCH_TABLE",
+        "phase": "X",
+        "count": 24,
+        "durationUs": 586
+      },
+      {
+        "name": "V8.GC_MC_MARK_FULL_CLOSURE_SERIAL",
+        "phase": "X",
+        "count": 24,
+        "durationUs": 512
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_WEAK_COLLECTIONS",
+        "phase": "X",
+        "count": 24,
+        "durationUs": 485
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_SWEEP_TRUSTED_POINTER_TABLE",
+        "phase": "X",
+        "count": 24,
+        "durationUs": 457
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE_PROLOGUE",
+        "phase": "X",
+        "count": 24,
+        "durationUs": 430
+      },
+      {
+        "name": "V8.GC_MC_COMPLETE_SWEEP_ARRAY_BUFFERS",
+        "phase": "X",
+        "count": 39,
+        "durationUs": 347
+      },
+      {
+        "name": "V8.GC_MC_MARK_WEAK_CLOSURE_EPHEMERON_LINEAR",
+        "phase": "X",
+        "count": 1,
+        "durationUs": 320
+      },
+      {
+        "name": "V8.GC_MC_MARK_RETAIN_MAPS",
+        "phase": "X",
+        "count": 23,
+        "durationUs": 287
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE_REBALANCE",
+        "phase": "X",
+        "count": 23,
+        "durationUs": 252
+      },
+      {
+        "name": "V8.GC_HEAP_EXTERNAL_WEAK_GLOBAL_HANDLES",
+        "phase": "X",
+        "count": 13,
+        "durationUs": 248
+      },
+      {
+        "name": "V8.GC_MC_PROLOGUE",
+        "phase": "X",
+        "count": 24,
+        "durationUs": 243
+      },
+      {
+        "name": "V8.GC_MC_SWEEP_START_JOBS",
+        "phase": "X",
+        "count": 24,
+        "durationUs": 218
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE_UPDATE_POINTERS_WEAK",
+        "phase": "X",
+        "count": 24,
+        "durationUs": 212
+      },
+      {
+        "name": "V8.GC_MC_COMPLETE_SWEEPING",
+        "phase": "X",
+        "count": 20,
+        "durationUs": 206
+      },
+      {
+        "name": "V8.GC_MC_MARK_FINISH_INCREMENTAL",
+        "phase": "X",
+        "count": 24,
+        "durationUs": 156
+      },
+      {
+        "name": "V8.GCPhantomHandleProcessingCallback",
+        "phase": "X",
+        "count": 13,
+        "durationUs": 141
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_FLUSHED_JS_FUNCTIONS",
+        "phase": "X",
+        "count": 21,
+        "durationUs": 85
+      },
+      {
+        "name": "V8.GC_HEAP_EXTERNAL_SECOND_PASS_CALLBACKS",
+        "phase": "X",
+        "count": 13,
+        "durationUs": 84
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_JS_WEAK_REFERENCES",
+        "phase": "X",
+        "count": 24,
+        "durationUs": 81
+      },
+      {
+        "name": "V8.GC_MC_INCREMENTAL_EXTERNAL_EPILOGUE",
+        "phase": "X",
+        "count": 24,
+        "durationUs": 71
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_WEAK_REFERENCES_TRUSTED",
+        "phase": "X",
+        "count": 23,
+        "durationUs": 65
+      },
+      {
+        "name": "V8.GC_MC_EPILOGUE",
+        "phase": "X",
+        "count": 24,
+        "durationUs": 57
+      },
+      {
+        "name": "V8.GC_YOUNG_ARRAY_BUFFER_SWEEP",
+        "phase": "X",
+        "count": 1,
+        "durationUs": 47
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_SWEEP_WASM_CODE_POINTER_TABLE",
+        "phase": "X",
+        "count": 24,
+        "durationUs": 44
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE_UPDATE_POINTERS_CLIENT_HEAPS",
+        "phase": "X",
+        "count": 20,
+        "durationUs": 43
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_FLUSHABLE_BYTECODE",
+        "phase": "X",
+        "count": 19,
+        "durationUs": 41
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE_CLEAN_UP",
+        "phase": "X",
+        "count": 21,
+        "durationUs": 39
+      },
+      {
+        "name": "V8.GC_MC_SWEEP_NEW_LO",
+        "phase": "X",
+        "count": 22,
+        "durationUs": 33
+      },
+      {
+        "name": "V8.GC_CONSERVATIVE_STACK_SCANNING",
+        "phase": "X",
+        "count": 23,
+        "durationUs": 32
+      },
+      {
+        "name": "V8.GC_MC_MARK_CLIENT_HEAPS",
+        "phase": "X",
+        "count": 20,
+        "durationUs": 26
+      },
+      {
+        "name": "V8.GC_MINOR_MS_SWEEP",
+        "phase": "X",
+        "count": 1,
+        "durationUs": 13
+      },
+      {
+        "name": "V8.GC_HEAP_ENSURE_SWEEPING_COMPLETED",
+        "phase": "I",
+        "count": 36,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_TIME_TO_SAFEPOINT",
+        "phase": "I",
+        "count": 1930,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_HEAP_PROLOGUE_SAFEPOINT",
+        "phase": "I",
+        "count": 2199,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GCPretenuringFeedback",
+        "phase": "I",
+        "count": 1109,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GCPretenuringSummary",
+        "phase": "I",
+        "count": 375,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GCTraceGCNVP",
+        "phase": "I",
+        "count": 5735,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_Heap_Stats",
+        "phase": "I",
+        "count": 5735,
+        "durationUs": 0
+      },
+      {
+        "name": "Parallel scavenge started",
+        "phase": "I",
+        "count": 1473,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_HEAP_DUMP_STATISTICS",
+        "phase": "I",
+        "count": 1361,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_HEAP_EXTERNAL_EPILOGUE",
+        "phase": "I",
+        "count": 34,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_SCAVENGER_SCAVENGE_RESTORE_AND_QUARANTINE_PINNED",
+        "phase": "I",
+        "count": 105,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_SCAVENGER_FREE_REMEMBERED_SET",
+        "phase": "I",
+        "count": 765,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_SCAVENGER_RESIZE_NEW_SPACE",
+        "phase": "I",
+        "count": 1119,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_HEAP_PROLOGUE",
+        "phase": "I",
+        "count": 22,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_HEAP_EPILOGUE_SAFEPOINT",
+        "phase": "I",
+        "count": 7,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GCEnsureMinimumRemainingAllocationLimit",
+        "phase": "I",
+        "count": 7,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_INCREMENTAL_EMBEDDER_TRACING",
+        "phase": "I",
+        "count": 94,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GCTryInitializeTaskTimeout",
+        "phase": "I",
+        "count": 10,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_MARK_EMBEDDER_TRACING",
+        "phase": "I",
+        "count": 23,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_SWEEP_NEW_LO",
+        "phase": "I",
+        "count": 2,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GCEvaluateOldSpaceLocalPretenuring",
+        "phase": "I",
+        "count": 24,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GCMarkCompactorSummary",
+        "phase": "I",
+        "count": 24,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GCMarkCompactorMarkingSummary",
+        "phase": "I",
+        "count": 24,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GCSpeedSummary",
+        "phase": "I",
+        "count": 24,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GCUpdateAllocationLimits",
+        "phase": "I",
+        "count": 39,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_SCAVENGER_BACKGROUND_SCAVENGE_PARALLEL",
+        "phase": "I",
+        "count": 70,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_SCAVENGER_SCAVENGE_PARALLEL",
+        "phase": "I",
+        "count": 6,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_FLUSHED_JS_FUNCTIONS",
+        "phase": "I",
+        "count": 3,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_SCAVENGER_SCAVENGE_COLLECT_OLD_TO_NEW_PAGES",
+        "phase": "I",
+        "count": 7,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_HEAP_EPILOGUE",
+        "phase": "I",
+        "count": 1,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MINOR_MS_BACKGROUND_SWEEPING",
+        "phase": "I",
+        "count": 9,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GCShouldWaitForTask",
+        "phase": "I",
+        "count": 71,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_FLUSHABLE_BYTECODE",
+        "phase": "I",
+        "count": 5,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE_UPDATE_POINTERS_CLIENT_HEAPS",
+        "phase": "I",
+        "count": 4,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE_CLEAN_UP",
+        "phase": "I",
+        "count": 3,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE_REBALANCE",
+        "phase": "I",
+        "count": 1,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_MARK_CLIENT_HEAPS",
+        "phase": "I",
+        "count": 4,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_CONSERVATIVE_STACK_SCANNING",
+        "phase": "I",
+        "count": 1,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_SCAVENGER_TRACED_HANDLES_RESET_PARALLEL",
+        "phase": "I",
+        "count": 21,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_MARK_RETAIN_MAPS",
+        "phase": "I",
+        "count": 1,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_WEAK_REFERENCES_TRUSTED",
+        "phase": "I",
+        "count": 1,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE_EPILOGUE",
+        "phase": "I",
+        "count": 1,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_SCAVENGER_TRACED_HANDLES_COMPUTE_WEAKNESS_PARALLEL",
+        "phase": "I",
+        "count": 1,
+        "durationUs": 0
+      },
+      {
+        "name": "Parallel scavenge started",
+        "phase": "s",
+        "count": 5654,
+        "durationUs": 0
+      },
+      {
+        "name": "Parallel scavenge started",
+        "phase": "f",
+        "count": 5654,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_SCAVENGER_SWEEP_ARRAY_BUFFERS",
+        "phase": "s",
+        "count": 5021,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_SCAVENGER_SWEEP_ARRAY_BUFFERS",
+        "phase": "f",
+        "count": 5021,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MINOR_MS_BACKGROUND_SWEEPING",
+        "phase": "s",
+        "count": 5019,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MINOR_MS_BACKGROUND_SWEEPING",
+        "phase": "f",
+        "count": 5019,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_INCREMENTAL_START",
+        "phase": "s",
+        "count": 24,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_INCREMENTAL_START",
+        "phase": "f",
+        "count": 24,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_INCREMENTAL",
+        "phase": "s",
+        "count": 650,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_INCREMENTAL",
+        "phase": "f",
+        "count": 650,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_SWEEP",
+        "phase": "s",
+        "count": 81,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_SWEEP",
+        "phase": "f",
+        "count": 81,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_BACKGROUND_SWEEPING",
+        "phase": "s",
+        "count": 117,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_BACKGROUND_SWEEPING",
+        "phase": "f",
+        "count": 117,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_FINISH_SWEEP_ARRAY_BUFFERS",
+        "phase": "s",
+        "count": 22,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_FINISH_SWEEP_ARRAY_BUFFERS",
+        "phase": "f",
+        "count": 22,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_SWEEP_START_JOBS",
+        "phase": "s",
+        "count": 23,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_SWEEP_START_JOBS",
+        "phase": "f",
+        "count": 23,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_COMPLETE_SWEEPING",
+        "phase": "s",
+        "count": 20,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_COMPLETE_SWEEPING",
+        "phase": "f",
+        "count": 20,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MINOR_MS_SWEEP",
+        "phase": "s",
+        "count": 1,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MINOR_MS_SWEEP",
+        "phase": "f",
+        "count": 1,
+        "durationUs": 0
+      },
+      {
+        "name": "Scavenge",
+        "phase": "b",
+        "count": 5711,
+        "durationUs": 0
+      },
+      {
+        "name": "Scavenge",
+        "phase": "e",
+        "count": 5711,
+        "durationUs": 0
+      }
+    ],
+    "gcNote": "Trace categories can nest/overlap; duration sums are per event name, not total GC time or proof of slice causation."
+  },
+  {
+    "tier": 3,
+    "mode": "vsync",
+    "scope": "whole boot and planner diagnostic; sample attribution, not isolated pass CPU or acceptance timing",
+    "durationMs": 141093.832,
+    "samples": 127409,
+    "self": [
+      {
+        "id": 8282,
+        "ms": 34463.51900000005,
+        "function": "",
+        "url": "http://127.0.0.1:62872/js/gfx/street/stalls.js",
+        "line": 100
+      },
+      {
+        "id": 8196,
+        "ms": 11148.059999999945,
+        "function": "",
+        "url": "http://127.0.0.1:62872/js/gfx/street/stalls.js",
+        "line": 100
+      },
+      {
+        "id": 8226,
+        "ms": 10803.514999999936,
+        "function": "extentReason",
+        "url": "http://127.0.0.1:62872/js/gfx/street/stalls.js",
+        "line": 73
+      },
+      {
+        "id": 9,
+        "ms": 5476.069000000017,
+        "function": "(garbage collector)",
+        "url": "",
+        "line": 0
+      },
+      {
+        "id": 8224,
+        "ms": 4556.560000000007,
+        "function": "nearestBay",
+        "url": "http://127.0.0.1:62872/js/gfx/street/stalls.js",
+        "line": 13
+      },
+      {
+        "id": 2,
+        "ms": 4133.637999999989,
+        "function": "(program)",
+        "url": "",
+        "line": 0
+      },
+      {
+        "id": 8195,
+        "ms": 3504.275000000011,
+        "function": "extentReason",
+        "url": "http://127.0.0.1:62872/js/gfx/street/stalls.js",
+        "line": 73
+      },
+      {
+        "id": 8239,
+        "ms": 2839.3889999999933,
+        "function": "owns",
+        "url": "http://127.0.0.1:62872/js/gfx/street/stalls.js",
+        "line": 14
+      },
+      {
+        "id": 10,
+        "ms": 2798.367000000001,
+        "function": "(idle)",
+        "url": "",
+        "line": 0
+      },
+      {
+        "id": 8259,
+        "ms": 2282.2009999999973,
+        "function": "",
+        "url": "http://127.0.0.1:62872/js/gfx/street/stalls.js",
+        "line": 14
+      },
+      {
+        "id": 5665,
+        "ms": 1707.9690000000012,
+        "function": "run",
+        "url": "http://127.0.0.1:62872/js/gfx/street/facade.js",
+        "line": 31
+      },
+      {
+        "id": 8285,
+        "ms": 1580.3920000000014,
+        "function": "",
+        "url": "http://127.0.0.1:62872/js/gfx/street/layout.js",
+        "line": 149
+      },
+      {
+        "id": 8225,
+        "ms": 1011.2339999999997,
+        "function": "reserveGroup",
+        "url": "http://127.0.0.1:62872/js/gfx/street/stalls.js",
+        "line": 108
+      },
+      {
+        "id": 5053,
+        "ms": 967.6410000000005,
+        "function": "texSubImage2D",
+        "url": "",
+        "line": 0
+      },
+      {
+        "id": 8407,
+        "ms": 883.3749999999999,
+        "function": "",
+        "url": "http://127.0.0.1:62872/js/gfx/street/stalls.js",
+        "line": 124
+      },
+      {
+        "id": 8284,
+        "ms": 875.0770000000012,
+        "function": "geometricReason",
+        "url": "http://127.0.0.1:62872/js/gfx/street/layout.js",
+        "line": 148
+      },
+      {
+        "id": 6342,
+        "ms": 870.425000000001,
+        "function": "getShaderParameter",
+        "url": "",
+        "line": 0
+      },
+      {
+        "id": 8252,
+        "ms": 800.0750000000005,
+        "function": "",
+        "url": "http://127.0.0.1:62872/js/gfx/street/layout.js",
+        "line": 149
+      },
+      {
+        "id": 8289,
+        "ms": 782.8020000000006,
+        "function": "",
+        "url": "http://127.0.0.1:62872/js/gfx/street/stalls.js",
+        "line": 124
+      },
+      {
+        "id": 8207,
+        "ms": 740.4500000000003,
+        "function": "market",
+        "url": "http://127.0.0.1:62872/js/gfx/street/kerb.js",
+        "line": 9
+      },
+      {
+        "id": 8240,
+        "ms": 684.5990000000006,
+        "function": "carts",
+        "url": "http://127.0.0.1:62872/js/gfx/street/kerb.js",
+        "line": 35
+      },
+      {
+        "id": 5518,
+        "ms": 669.0469999999993,
+        "function": "initAudio",
+        "url": "http://127.0.0.1:62872/js/audio.js",
+        "line": 104
+      },
+      {
+        "id": 3678,
+        "ms": 619.5809999999999,
+        "function": "segDist",
+        "url": "http://127.0.0.1:62872/js/roadnet.js",
+        "line": 125
+      },
+      {
+        "id": 6057,
+        "ms": 554.5909999999997,
+        "function": "setProgram",
+        "url": "http://127.0.0.1:62872/lib/three.module.js",
+        "line": 18407
+      },
+      {
+        "id": 6349,
+        "ms": 540.2950000000004,
+        "function": "compare",
+        "url": "http://127.0.0.1:62872/js/gfx/street/facade.js",
+        "line": 6
+      },
+      {
+        "id": 3669,
+        "ms": 516.2610000000003,
+        "function": "onCarriageDisc",
+        "url": "http://127.0.0.1:62872/js/clearance.js",
+        "line": 106
+      },
+      {
+        "id": 6345,
+        "ms": 514.5759999999997,
+        "function": "getProgramInfoLog",
+        "url": "",
+        "line": 0
+      },
+      {
+        "id": 6003,
+        "ms": 494.5169999999999,
+        "function": "",
+        "url": "http://127.0.0.1:62872/js/gfx/street/facade.js",
+        "line": 59
+      },
+      {
+        "id": 8671,
+        "ms": 491.29300000000006,
+        "function": "nearestBay",
+        "url": "http://127.0.0.1:62872/js/gfx/street/stalls.js",
+        "line": 13
+      },
+      {
+        "id": 5685,
+        "ms": 465.38499999999993,
+        "function": "reservePlacement",
+        "url": "http://127.0.0.1:62872/js/gfx/street/layout.js",
+        "line": 186
+      }
+    ],
+    "inclusive": [
+      {
+        "id": 1,
+        "ms": 141093.50400000275,
+        "function": "(root)",
+        "url": "",
+        "line": 0
+      },
+      {
+        "id": 5637,
+        "ms": 93232.16600000321,
+        "function": "placeStreetAsync",
+        "url": "http://127.0.0.1:62872/js/gfx/street/place.js",
+        "line": 40
+      },
+      {
+        "id": 5638,
+        "ms": 93196.60700000322,
+        "function": "streetPlanSteps",
+        "url": "http://127.0.0.1:62872/js/gfx/street/place.js",
+        "line": 55
+      },
+      {
+        "id": 8183,
+        "ms": 86412.77500000267,
+        "function": "run",
+        "url": "http://127.0.0.1:62872/js/gfx/street/place.js",
+        "line": 76
+      },
+      {
+        "id": 8184,
+        "ms": 86400.53000000265,
+        "function": "run",
+        "url": "http://127.0.0.1:62872/js/gfx/street/kerb.js",
+        "line": 72
+      },
+      {
+        "id": 8207,
+        "ms": 62540.30300000064,
+        "function": "market",
+        "url": "http://127.0.0.1:62872/js/gfx/street/kerb.js",
+        "line": 9
+      },
+      {
+        "id": 8225,
+        "ms": 51173.62300000039,
+        "function": "reserveGroup",
+        "url": "http://127.0.0.1:62872/js/gfx/street/stalls.js",
+        "line": 108
+      },
+      {
+        "id": 8226,
+        "ms": 45373.40100000051,
+        "function": "extentReason",
+        "url": "http://127.0.0.1:62872/js/gfx/street/stalls.js",
+        "line": 73
+      },
+      {
+        "id": 8282,
+        "ms": 34463.51900000005,
+        "function": "",
+        "url": "http://127.0.0.1:62872/js/gfx/street/stalls.js",
+        "line": 100
+      },
+      {
+        "id": 5046,
+        "ms": 18896.495999999886,
+        "function": "animate",
+        "url": "http://127.0.0.1:62872/js/main.js",
+        "line": 1158
+      },
+      {
+        "id": 8194,
+        "ms": 17890.790999999837,
+        "function": "reserveGroup",
+        "url": "http://127.0.0.1:62872/js/gfx/street/stalls.js",
+        "line": 108
+      },
+      {
+        "id": 8195,
+        "ms": 14698.282999999827,
+        "function": "extentReason",
+        "url": "http://127.0.0.1:62872/js/gfx/street/stalls.js",
+        "line": 73
+      },
+      {
+        "id": 5189,
+        "ms": 11803.348999999911,
+        "function": "render",
+        "url": "http://127.0.0.1:62872/lib/jsm/postprocessing/EffectComposer.js",
+        "line": 214
+      },
+      {
+        "id": 5190,
+        "ms": 11763.607999999907,
+        "function": "render",
+        "url": "http://127.0.0.1:62872/js/post.js",
+        "line": 448
+      },
+      {
+        "id": 222,
+        "ms": 11300.302999999885,
+        "function": "buildWorld",
+        "url": "http://127.0.0.1:62872/js/world.js",
+        "line": 709
+      },
+      {
+        "id": 8196,
+        "ms": 11148.059999999945,
+        "function": "",
+        "url": "http://127.0.0.1:62872/js/gfx/street/stalls.js",
+        "line": 100
+      },
+      {
+        "id": 6024,
+        "ms": 9718.614999999949,
+        "function": "wrappedRender",
+        "url": "http://127.0.0.1:62872/js/gfx/stats.js",
+        "line": 174
+      },
+      {
+        "id": 6025,
+        "ms": 9710.661999999948,
+        "function": "WebGLRenderer.render",
+        "url": "http://127.0.0.1:62872/lib/three.module.js",
+        "line": 17674
+      },
+      {
+        "id": 6028,
+        "ms": 7145.410000000031,
+        "function": "renderScene",
+        "url": "http://127.0.0.1:62872/lib/three.module.js",
+        "line": 18015
+      },
+      {
+        "id": 6029,
+        "ms": 7141.221000000031,
+        "function": "renderObjects",
+        "url": "http://127.0.0.1:62872/lib/three.module.js",
+        "line": 18165
+      },
+      {
+        "id": 6030,
+        "ms": 6998.735000000029,
+        "function": "renderObject",
+        "url": "http://127.0.0.1:62872/lib/three.module.js",
+        "line": 18192
+      },
+      {
+        "id": 6043,
+        "ms": 6799.011000000024,
+        "function": "r.renderBufferDirect",
+        "url": "",
+        "line": 4
+      },
+      {
+        "id": 6044,
+        "ms": 6723.784000000023,
+        "function": "r.renderBufferDirect",
+        "url": "",
+        "line": 5
+      },
+      {
+        "id": 5663,
+        "ms": 6619.917000000005,
+        "function": "facadeSteps",
+        "url": "http://127.0.0.1:62872/js/gfx/street/place.js",
+        "line": 23
+      },
+      {
+        "id": 5665,
+        "ms": 6597.945000000006,
+        "function": "run",
+        "url": "http://127.0.0.1:62872/js/gfx/street/facade.js",
+        "line": 31
+      },
+      {
+        "id": 6056,
+        "ms": 6299.512000000017,
+        "function": "WebGLRenderer.renderBufferDirect",
+        "url": "http://127.0.0.1:62872/lib/three.module.js",
+        "line": 17233
+      },
+      {
+        "id": 2767,
+        "ms": 5607.866,
+        "function": "buildProps",
+        "url": "http://127.0.0.1:62872/js/props.js",
+        "line": 781
+      },
+      {
+        "id": 9,
+        "ms": 5476.069000000017,
+        "function": "(garbage collector)",
+        "url": "",
+        "line": 0
+      },
+      {
+        "id": 8239,
+        "ms": 5121.590000000004,
+        "function": "owns",
+        "url": "http://127.0.0.1:62872/js/gfx/street/stalls.js",
+        "line": 14
+      },
+      {
+        "id": 8224,
+        "ms": 4967.6060000000025,
+        "function": "nearestBay",
+        "url": "http://127.0.0.1:62872/js/gfx/street/stalls.js",
+        "line": 13
+      }
+    ],
+    "gcEvents": [
+      {
+        "name": "MinorGC",
+        "phase": "X",
+        "count": 5953,
+        "durationUs": 5183217
+      },
+      {
+        "name": "V8.GCScavenger",
+        "phase": "X",
+        "count": 5953,
+        "durationUs": 4561207
+      },
+      {
+        "name": "V8.GC_SCAVENGER",
+        "phase": "X",
+        "count": 5953,
+        "durationUs": 4359639
+      },
+      {
+        "name": "V8.GC_SCAVENGER_SCAVENGE",
+        "phase": "X",
+        "count": 5953,
+        "durationUs": 4270932
+      },
+      {
+        "name": "V8.GC_SCAVENGER_SCAVENGE_COLLECT_OLD_TO_NEW_PAGES",
+        "phase": "X",
+        "count": 5940,
+        "durationUs": 2199953
+      },
+      {
+        "name": "V8.GC_SCAVENGER_BACKGROUND_SCAVENGE_PARALLEL",
+        "phase": "X",
+        "count": 26321,
+        "durationUs": 2047817
+      },
+      {
+        "name": "V8.GC_MC_BACKGROUND_MARKING",
+        "phase": "X",
+        "count": 867,
+        "durationUs": 1526234
+      },
+      {
+        "name": "V8.GC_SCAVENGER_SCAVENGE_PARALLEL_PHASE",
+        "phase": "X",
+        "count": 5953,
+        "durationUs": 1074096
+      },
+      {
+        "name": "V8.GC_BACKGROUND_SAFEPOINT",
+        "phase": "X",
+        "count": 311,
+        "durationUs": 333448
+      },
+      {
+        "name": "V8.GC_SCAVENGER_SCAVENGE_ROOTS",
+        "phase": "X",
+        "count": 5953,
+        "durationUs": 301486
+      },
+      {
+        "name": "MajorGC",
+        "phase": "X",
+        "count": 44,
+        "durationUs": 291574
+      },
+      {
+        "name": "V8.GC_MARK_COMPACTOR",
+        "phase": "X",
+        "count": 44,
+        "durationUs": 283953
+      },
+      {
+        "name": "V8.GC_MC_BACKGROUND_SWEEPING",
+        "phase": "X",
+        "count": 469,
+        "durationUs": 280657
+      },
+      {
+        "name": "V8.GC_SCAVENGER_SCAVENGE_FINALIZE",
+        "phase": "X",
+        "count": 5953,
+        "durationUs": 252866
+      },
+      {
+        "name": "V8.GC_SCAVENGER_SCAVENGE_PARALLEL",
+        "phase": "X",
+        "count": 4030,
+        "durationUs": 188916
+      },
+      {
+        "name": "V8.GCHandleGCRequest",
+        "phase": "X",
+        "count": 14,
+        "durationUs": 182223
+      },
+      {
+        "name": "V8.GCFinalizeMC",
+        "phase": "X",
+        "count": 33,
+        "durationUs": 159918
+      },
+      {
+        "name": "V8.GCFinalizeMCReduceMemory",
+        "phase": "X",
+        "count": 11,
+        "durationUs": 124844
+      },
+      {
+        "name": "V8.GC_SCAVENGER_SCAVENGE_WEAK_GLOBAL_HANDLES_IDENTIFY",
+        "phase": "X",
+        "count": 5953,
+        "durationUs": 114875
+      },
+      {
+        "name": "V8.GC_BACKGROUND_UNPARK",
+        "phase": "X",
+        "count": 132,
+        "durationUs": 100984
+      },
+      {
+        "name": "V8.GC_TIME_TO_SAFEPOINT",
+        "phase": "X",
+        "count": 4076,
+        "durationUs": 84085
+      },
+      {
+        "name": "V8.GC_BACKGROUND_FULL_ARRAY_BUFFER_SWEEP",
+        "phase": "X",
+        "count": 33,
+        "durationUs": 75259
+      },
+      {
+        "name": "V8.GC_BACKGROUND_YOUNG_ARRAY_BUFFER_SWEEP",
+        "phase": "X",
+        "count": 5069,
+        "durationUs": 68408
+      },
+      {
+        "name": "V8.GC_SCAVENGER_SCAVENGE_WEAK_GLOBAL_HANDLES_PROCESS",
+        "phase": "X",
+        "count": 5953,
+        "durationUs": 67879
+      },
+      {
+        "name": "V8.GC_MC_BACKGROUND_EVACUATE_COPY",
+        "phase": "X",
+        "count": 176,
+        "durationUs": 67125
+      },
+      {
+        "name": "V8.GCIncrementalMarking",
+        "phase": "X",
+        "count": 1457,
+        "durationUs": 65493
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE",
+        "phase": "X",
+        "count": 88,
+        "durationUs": 62578
+      },
+      {
+        "name": "V8.GC_MC_INCREMENTAL",
+        "phase": "X",
+        "count": 1457,
+        "durationUs": 62412
+      },
+      {
+        "name": "V8.GC_SCAVENGER_SCAVENGE_RESTORE_AND_QUARANTINE_PINNED",
+        "phase": "X",
+        "count": 5768,
+        "durationUs": 62016
+      },
+      {
+        "name": "V8.GC_MC_FINISH",
+        "phase": "X",
+        "count": 44,
+        "durationUs": 61408
+      },
+      {
+        "name": "V8.GCDeoptMarkedAllocationSites",
+        "phase": "X",
+        "count": 138,
+        "durationUs": 52836
+      },
+      {
+        "name": "V8.GC_MC_MARK",
+        "phase": "X",
+        "count": 44,
+        "durationUs": 48099
+      },
+      {
+        "name": "V8.GC_HEAP_EXTERNAL_PROLOGUE",
+        "phase": "X",
+        "count": 5989,
+        "durationUs": 45977
+      },
+      {
+        "name": "V8.GC_HEAP_EPILOGUE_SAFEPOINT",
+        "phase": "X",
+        "count": 5963,
+        "durationUs": 43314
+      },
+      {
+        "name": "V8.GC_MC_MARK_FULL_CLOSURE_PARALLEL",
+        "phase": "X",
+        "count": 44,
+        "durationUs": 40317
+      },
+      {
+        "name": "V8.GCMarkTransitiveClosureFixpoint",
+        "phase": "X",
+        "count": 156,
+        "durationUs": 39060
+      },
+      {
+        "name": "V8.GCReachTransitiveClosureWithEmbedder",
+        "phase": "X",
+        "count": 157,
+        "durationUs": 38691
+      },
+      {
+        "name": "V8.GC_MC_MARK_WEAK_CLOSURE_EPHEMERON_MARKING",
+        "phase": "X",
+        "count": 156,
+        "durationUs": 38613
+      },
+      {
+        "name": "V8.GC_HEAP_EMBEDDER_TRACING_EPILOGUE",
+        "phase": "X",
+        "count": 44,
+        "durationUs": 34745
+      },
+      {
+        "name": "V8.GC_MC_FINISH_SWEEP_ARRAY_BUFFERS",
+        "phase": "X",
+        "count": 42,
+        "durationUs": 33918
+      },
+      {
+        "name": "V8.GC_MC_CLEAR",
+        "phase": "X",
+        "count": 44,
+        "durationUs": 33913
+      },
+      {
+        "name": "V8.GC_FULL_ARRAY_BUFFER_SWEEP",
+        "phase": "X",
+        "count": 9,
+        "durationUs": 33566
+      },
+      {
+        "name": "V8.GC_SCAVENGER_FREE_REMEMBERED_SET",
+        "phase": "X",
+        "count": 5102,
+        "durationUs": 32701
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE_UPDATE_POINTERS",
+        "phase": "X",
+        "count": 44,
+        "durationUs": 32330
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_STRING_TABLE",
+        "phase": "X",
+        "count": 352,
+        "durationUs": 27806
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_JOIN_JOB",
+        "phase": "X",
+        "count": 44,
+        "durationUs": 27448
+      },
+      {
+        "name": "V8.GC_SCAVENGER_SWEEP_ARRAY_BUFFERS",
+        "phase": "X",
+        "count": 5069,
+        "durationUs": 26081
+      },
+      {
+        "name": "V8.GCIncrementalMarkingStart",
+        "phase": "X",
+        "count": 44,
+        "durationUs": 23776
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE_COPY",
+        "phase": "X",
+        "count": 44,
+        "durationUs": 22980
+      },
+      {
+        "name": "MarkCompactCollector::EvacuatePagesInParallel",
+        "phase": "X",
+        "count": 41,
+        "durationUs": 22701
+      },
+      {
+        "name": "V8.GC_HEAP_EPILOGUE",
+        "phase": "X",
+        "count": 5977,
+        "durationUs": 22473
+      },
+      {
+        "name": "V8.GC_MC_BACKGROUND_EVACUATE_UPDATE_POINTERS",
+        "phase": "X",
+        "count": 199,
+        "durationUs": 22159
+      },
+      {
+        "name": "V8.GC_SCAVENGER_TRACED_HANDLES_COMPUTE_WEAKNESS_PARALLEL",
+        "phase": "X",
+        "count": 4871,
+        "durationUs": 21072
+      },
+      {
+        "name": "V8.GC_SCAVENGER_COMPLETE_SWEEP_ARRAY_BUFFERS",
+        "phase": "X",
+        "count": 1893,
+        "durationUs": 19180
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE_UPDATE_POINTERS_TO_NEW_ROOTS",
+        "phase": "X",
+        "count": 44,
+        "durationUs": 18702
+      },
+      {
+        "name": "V8.GC_MC_INCREMENTAL_EMBEDDER_TRACING",
+        "phase": "X",
+        "count": 1267,
+        "durationUs": 18252
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE_COPY_PARALLEL",
+        "phase": "X",
+        "count": 41,
+        "durationUs": 15285
+      },
+      {
+        "name": "V8.GC_HEAP_ENSURE_SWEEPING_COMPLETED",
+        "phase": "X",
+        "count": 292,
+        "durationUs": 15028
+      },
+      {
+        "name": "V8.GC_MC_INCREMENTAL_START",
+        "phase": "X",
+        "count": 44,
+        "durationUs": 13672
+      },
+      {
+        "name": "V8.GC_HEAP_EXTERNAL_EPILOGUE",
+        "phase": "X",
+        "count": 5931,
+        "durationUs": 12236
+      },
+      {
+        "name": "V8.GC_HEAP_PROLOGUE",
+        "phase": "X",
+        "count": 5949,
+        "durationUs": 11489
+      },
+      {
+        "name": "V8.GC_MINOR_MS_BACKGROUND_SWEEPING",
+        "phase": "X",
+        "count": 5041,
+        "durationUs": 10504
+      },
+      {
+        "name": "V8.GC_SCAVENGER_TRACED_HANDLES_RESET_PARALLEL",
+        "phase": "X",
+        "count": 4756,
+        "durationUs": 10186
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE_UPDATE_POINTERS_SLOTS_MAIN",
+        "phase": "X",
+        "count": 44,
+        "durationUs": 9598
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_WEAK_REFERENCES_TRIVIAL",
+        "phase": "X",
+        "count": 44,
+        "durationUs": 8439
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_EXTERNAL_STRING_TABLE",
+        "phase": "X",
+        "count": 44,
+        "durationUs": 7849
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_SWEEP_EXTERNAL_POINTER_TABLE",
+        "phase": "X",
+        "count": 44,
+        "durationUs": 5922
+      },
+      {
+        "name": "V8.GC_MC_MARK_EMBEDDER_TRACING",
+        "phase": "X",
+        "count": 132,
+        "durationUs": 5737
+      },
+      {
+        "name": "V8.GC_SCAVENGER_RESIZE_NEW_SPACE",
+        "phase": "X",
+        "count": 4767,
+        "durationUs": 5664
+      },
+      {
+        "name": "V8.GC_MC_SWEEP",
+        "phase": "X",
+        "count": 186,
+        "durationUs": 5527
+      },
+      {
+        "name": "Parallel scavenge started",
+        "phase": "X",
+        "count": 4337,
+        "durationUs": 5216
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE_EPILOGUE",
+        "phase": "X",
+        "count": 39,
+        "durationUs": 5188
+      },
+      {
+        "name": "V8.GC_HEAP_DUMP_STATISTICS",
+        "phase": "X",
+        "count": 4565,
+        "durationUs": 5164
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE_UPDATE_POINTERS_PARALLEL",
+        "phase": "X",
+        "count": 41,
+        "durationUs": 4873
+      },
+      {
+        "name": "V8.GC_MC_MARK_ROOTS",
+        "phase": "X",
+        "count": 132,
+        "durationUs": 4123
+      },
+      {
+        "name": "V8.GC_HEAP_PROLOGUE_SAFEPOINT",
+        "phase": "X",
+        "count": 3505,
+        "durationUs": 4062
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_WEAK_GLOBAL_HANDLES",
+        "phase": "X",
+        "count": 44,
+        "durationUs": 3903
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_WEAK_LISTS",
+        "phase": "X",
+        "count": 44,
+        "durationUs": 3365
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE_UPDATE_POINTERS_POINTER_TABLES",
+        "phase": "X",
+        "count": 44,
+        "durationUs": 3114
+      },
+      {
+        "name": "V8.GC_MC_MARK_EMBEDDER_PROLOGUE",
+        "phase": "X",
+        "count": 88,
+        "durationUs": 3092
+      },
+      {
+        "name": "V8.GC_SCAVENGER_BACKGROUND_TRACED_HANDLES_COMPUTE_WEAKNESS_PARALLEL",
+        "phase": "X",
+        "count": 85,
+        "durationUs": 3042
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_MAPS",
+        "phase": "X",
+        "count": 44,
+        "durationUs": 1825
+      },
+      {
+        "name": "V8.GC_SCAVENGER_BACKGROUND_TRACED_HANDLES_RESET_PARALLEL",
+        "phase": "X",
+        "count": 175,
+        "durationUs": 1648
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE_PROLOGUE",
+        "phase": "X",
+        "count": 44,
+        "durationUs": 1082
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_WEAK_REFERENCES_NON_TRIVIAL",
+        "phase": "X",
+        "count": 44,
+        "durationUs": 1031
+      },
+      {
+        "name": "V8.GC_MC_COMPLETE_SWEEP_ARRAY_BUFFERS",
+        "phase": "X",
+        "count": 52,
+        "durationUs": 990
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_SWEEP_JS_DISPATCH_TABLE",
+        "phase": "X",
+        "count": 44,
+        "durationUs": 916
+      },
+      {
+        "name": "V8.GC_MC_INCREMENTAL_EXTERNAL_PROLOGUE",
+        "phase": "X",
+        "count": 44,
+        "durationUs": 738
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_SWEEP_TRUSTED_POINTER_TABLE",
+        "phase": "X",
+        "count": 44,
+        "durationUs": 708
+      },
+      {
+        "name": "V8.GC_MC_MARK_FULL_CLOSURE_SERIAL",
+        "phase": "X",
+        "count": 44,
+        "durationUs": 677
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE_REBALANCE",
+        "phase": "X",
+        "count": 44,
+        "durationUs": 599
+      },
+      {
+        "name": "V8.GC_MC_MARK_RETAIN_MAPS",
+        "phase": "X",
+        "count": 44,
+        "durationUs": 458
+      },
+      {
+        "name": "V8.GC_MC_COMPLETE_SWEEPING",
+        "phase": "X",
+        "count": 40,
+        "durationUs": 428
+      },
+      {
+        "name": "V8.GC_MC_SWEEP_START_JOBS",
+        "phase": "X",
+        "count": 44,
+        "durationUs": 378
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_WEAK_COLLECTIONS",
+        "phase": "X",
+        "count": 44,
+        "durationUs": 353
+      },
+      {
+        "name": "V8.GC_MC_MARK_WEAK_CLOSURE_EPHEMERON_LINEAR",
+        "phase": "X",
+        "count": 1,
+        "durationUs": 312
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE_UPDATE_POINTERS_WEAK",
+        "phase": "X",
+        "count": 42,
+        "durationUs": 305
+      },
+      {
+        "name": "V8.GC_MC_PROLOGUE",
+        "phase": "X",
+        "count": 44,
+        "durationUs": 299
+      },
+      {
+        "name": "V8.GCPhantomHandleProcessingCallback",
+        "phase": "X",
+        "count": 22,
+        "durationUs": 261
+      },
+      {
+        "name": "V8.GC_HEAP_EXTERNAL_WEAK_GLOBAL_HANDLES",
+        "phase": "X",
+        "count": 22,
+        "durationUs": 213
+      },
+      {
+        "name": "V8.GC_MC_MARK_FINISH_INCREMENTAL",
+        "phase": "X",
+        "count": 44,
+        "durationUs": 205
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_FLUSHABLE_BYTECODE",
+        "phase": "X",
+        "count": 35,
+        "durationUs": 204
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_JS_WEAK_REFERENCES",
+        "phase": "X",
+        "count": 43,
+        "durationUs": 143
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_WEAK_REFERENCES_TRUSTED",
+        "phase": "X",
+        "count": 40,
+        "durationUs": 140
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE_CLEAN_UP",
+        "phase": "X",
+        "count": 43,
+        "durationUs": 129
+      },
+      {
+        "name": "V8.GC_HEAP_EXTERNAL_SECOND_PASS_CALLBACKS",
+        "phase": "X",
+        "count": 21,
+        "durationUs": 129
+      },
+      {
+        "name": "V8.GC_MC_INCREMENTAL_EXTERNAL_EPILOGUE",
+        "phase": "X",
+        "count": 44,
+        "durationUs": 120
+      },
+      {
+        "name": "V8.GC_MC_SWEEP_NEW_LO",
+        "phase": "X",
+        "count": 40,
+        "durationUs": 105
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_FLUSHED_JS_FUNCTIONS",
+        "phase": "X",
+        "count": 42,
+        "durationUs": 88
+      },
+      {
+        "name": "V8.GC_MC_EPILOGUE",
+        "phase": "X",
+        "count": 42,
+        "durationUs": 87
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_SWEEP_WASM_CODE_POINTER_TABLE",
+        "phase": "X",
+        "count": 42,
+        "durationUs": 69
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE_UPDATE_POINTERS_CLIENT_HEAPS",
+        "phase": "X",
+        "count": 37,
+        "durationUs": 66
+      },
+      {
+        "name": "V8.GC_CONSERVATIVE_STACK_SCANNING",
+        "phase": "X",
+        "count": 37,
+        "durationUs": 50
+      },
+      {
+        "name": "V8.GC_MC_MARK_CLIENT_HEAPS",
+        "phase": "X",
+        "count": 34,
+        "durationUs": 47
+      },
+      {
+        "name": "V8.GC_TIME_TO_SAFEPOINT",
+        "phase": "I",
+        "count": 2025,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_HEAP_ENSURE_SWEEPING_COMPLETED",
+        "phase": "I",
+        "count": 23,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_HEAP_PROLOGUE_SAFEPOINT",
+        "phase": "I",
+        "count": 2492,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GCPretenuringFeedback",
+        "phase": "I",
+        "count": 1173,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GCPretenuringSummary",
+        "phase": "I",
+        "count": 422,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GCTraceGCNVP",
+        "phase": "I",
+        "count": 5997,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_Heap_Stats",
+        "phase": "I",
+        "count": 5997,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_SCAVENGER_RESIZE_NEW_SPACE",
+        "phase": "I",
+        "count": 1186,
+        "durationUs": 0
+      },
+      {
+        "name": "Parallel scavenge started",
+        "phase": "I",
+        "count": 1616,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_SCAVENGER_SCAVENGE_RESTORE_AND_QUARANTINE_PINNED",
+        "phase": "I",
+        "count": 185,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_HEAP_DUMP_STATISTICS",
+        "phase": "I",
+        "count": 1432,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_HEAP_EXTERNAL_EPILOGUE",
+        "phase": "I",
+        "count": 66,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_SCAVENGER_FREE_REMEMBERED_SET",
+        "phase": "I",
+        "count": 851,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_HEAP_EPILOGUE_SAFEPOINT",
+        "phase": "I",
+        "count": 34,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_HEAP_EPILOGUE",
+        "phase": "I",
+        "count": 20,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_HEAP_PROLOGUE",
+        "phase": "I",
+        "count": 48,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_SCAVENGER_SCAVENGE_PARALLEL",
+        "phase": "I",
+        "count": 17,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_SCAVENGER_SCAVENGE_COLLECT_OLD_TO_NEW_PAGES",
+        "phase": "I",
+        "count": 13,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_SCAVENGER_BACKGROUND_SCAVENGE_PARALLEL",
+        "phase": "I",
+        "count": 96,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GCEnsureMinimumRemainingAllocationLimit",
+        "phase": "I",
+        "count": 14,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GCTryInitializeTaskTimeout",
+        "phase": "I",
+        "count": 19,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GCEvaluateOldSpaceLocalPretenuring",
+        "phase": "I",
+        "count": 44,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GCMarkCompactorSummary",
+        "phase": "I",
+        "count": 44,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GCMarkCompactorMarkingSummary",
+        "phase": "I",
+        "count": 44,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GCSpeedSummary",
+        "phase": "I",
+        "count": 44,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GCUpdateAllocationLimits",
+        "phase": "I",
+        "count": 76,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_INCREMENTAL_EMBEDDER_TRACING",
+        "phase": "I",
+        "count": 190,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_HEAP_EXTERNAL_PROLOGUE",
+        "phase": "I",
+        "count": 8,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_FLUSHABLE_BYTECODE",
+        "phase": "I",
+        "count": 9,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GCShouldWaitForTask",
+        "phase": "I",
+        "count": 406,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_MARK_CLIENT_HEAPS",
+        "phase": "I",
+        "count": 10,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_CONSERVATIVE_STACK_SCANNING",
+        "phase": "I",
+        "count": 7,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_MARK_EMBEDDER_TRACING",
+        "phase": "I",
+        "count": 33,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_SWEEP_WASM_CODE_POINTER_TABLE",
+        "phase": "I",
+        "count": 2,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE_UPDATE_POINTERS_CLIENT_HEAPS",
+        "phase": "I",
+        "count": 7,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_EPILOGUE",
+        "phase": "I",
+        "count": 2,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE_UPDATE_POINTERS_WEAK",
+        "phase": "I",
+        "count": 2,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_FLUSHED_JS_FUNCTIONS",
+        "phase": "I",
+        "count": 2,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_SWEEP_NEW_LO",
+        "phase": "I",
+        "count": 4,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE_CLEAN_UP",
+        "phase": "I",
+        "count": 1,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE_EPILOGUE",
+        "phase": "I",
+        "count": 5,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC.TimeToCollectionOnBackground",
+        "phase": "I",
+        "count": 1,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_WEAK_REFERENCES_TRUSTED",
+        "phase": "I",
+        "count": 4,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_JS_WEAK_REFERENCES",
+        "phase": "I",
+        "count": 1,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_HEAP_EXTERNAL_SECOND_PASS_CALLBACKS",
+        "phase": "I",
+        "count": 1,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MINOR_MS_BACKGROUND_SWEEPING",
+        "phase": "I",
+        "count": 27,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_SCAVENGER_TRACED_HANDLES_RESET_PARALLEL",
+        "phase": "I",
+        "count": 27,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_SCAVENGER_TRACED_HANDLES_COMPUTE_WEAKNESS_PARALLEL",
+        "phase": "I",
+        "count": 1,
+        "durationUs": 0
+      },
+      {
+        "name": "Parallel scavenge started",
+        "phase": "s",
+        "count": 5835,
+        "durationUs": 0
+      },
+      {
+        "name": "Parallel scavenge started",
+        "phase": "f",
+        "count": 5835,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_SCAVENGER_SWEEP_ARRAY_BUFFERS",
+        "phase": "s",
+        "count": 5069,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_SCAVENGER_SWEEP_ARRAY_BUFFERS",
+        "phase": "f",
+        "count": 5069,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MINOR_MS_BACKGROUND_SWEEPING",
+        "phase": "s",
+        "count": 5066,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MINOR_MS_BACKGROUND_SWEEPING",
+        "phase": "f",
+        "count": 5066,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_INCREMENTAL_START",
+        "phase": "s",
+        "count": 44,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_INCREMENTAL_START",
+        "phase": "f",
+        "count": 44,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_INCREMENTAL",
+        "phase": "s",
+        "count": 1457,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_INCREMENTAL",
+        "phase": "f",
+        "count": 1457,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_SWEEP",
+        "phase": "s",
+        "count": 142,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_SWEEP",
+        "phase": "f",
+        "count": 142,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_BACKGROUND_SWEEPING",
+        "phase": "s",
+        "count": 267,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_BACKGROUND_SWEEPING",
+        "phase": "f",
+        "count": 267,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_FINISH_SWEEP_ARRAY_BUFFERS",
+        "phase": "s",
+        "count": 42,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_FINISH_SWEEP_ARRAY_BUFFERS",
+        "phase": "f",
+        "count": 42,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_SWEEP_START_JOBS",
+        "phase": "s",
+        "count": 44,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_SWEEP_START_JOBS",
+        "phase": "f",
+        "count": 44,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_COMPLETE_SWEEPING",
+        "phase": "s",
+        "count": 40,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_COMPLETE_SWEEPING",
+        "phase": "f",
+        "count": 40,
+        "durationUs": 0
+      },
+      {
+        "name": "Scavenge",
+        "phase": "b",
+        "count": 5953,
+        "durationUs": 0
+      },
+      {
+        "name": "Scavenge",
+        "phase": "e",
+        "count": 5953,
+        "durationUs": 0
+      }
+    ],
+    "gcNote": "Trace categories can nest/overlap; duration sums are per event name, not total GC time or proof of slice causation."
+  },
+  {
+    "tier": 1,
+    "mode": "vsync",
+    "scope": "whole boot and planner diagnostic; sample attribution, not isolated pass CPU or acceptance timing",
+    "durationMs": 131051.125,
+    "samples": 117533,
+    "self": [
+      {
+        "id": 7688,
+        "ms": 35300.87000000026,
+        "function": "",
+        "url": "http://127.0.0.1:63572/js/gfx/street/stalls.js",
+        "line": 100
+      },
+      {
+        "id": 7624,
+        "ms": 10833.988999999961,
+        "function": "extentReason",
+        "url": "http://127.0.0.1:63572/js/gfx/street/stalls.js",
+        "line": 73
+      },
+      {
+        "id": 7595,
+        "ms": 10484.724999999935,
+        "function": "",
+        "url": "http://127.0.0.1:63572/js/gfx/street/stalls.js",
+        "line": 100
+      },
+      {
+        "id": 30,
+        "ms": 5375.594000000004,
+        "function": "(garbage collector)",
+        "url": "",
+        "line": 0
+      },
+      {
+        "id": 7627,
+        "ms": 4309.5260000000135,
+        "function": "nearestBay",
+        "url": "http://127.0.0.1:63572/js/gfx/street/stalls.js",
+        "line": 13
+      },
+      {
+        "id": 2,
+        "ms": 3592.0339999999806,
+        "function": "(program)",
+        "url": "",
+        "line": 0
+      },
+      {
+        "id": 7594,
+        "ms": 3303.558000000004,
+        "function": "extentReason",
+        "url": "http://127.0.0.1:63572/js/gfx/street/stalls.js",
+        "line": 73
+      },
+      {
+        "id": 7657,
+        "ms": 2699.505000000005,
+        "function": "owns",
+        "url": "http://127.0.0.1:63572/js/gfx/street/stalls.js",
+        "line": 14
+      },
+      {
+        "id": 7707,
+        "ms": 1970.9650000000008,
+        "function": "",
+        "url": "http://127.0.0.1:63572/js/gfx/street/stalls.js",
+        "line": 14
+      },
+      {
+        "id": 8,
+        "ms": 1907.0740000000003,
+        "function": "(idle)",
+        "url": "",
+        "line": 0
+      },
+      {
+        "id": 5179,
+        "ms": 1608.1480000000015,
+        "function": "run",
+        "url": "http://127.0.0.1:63572/js/gfx/street/facade.js",
+        "line": 31
+      },
+      {
+        "id": 7691,
+        "ms": 1524.297000000003,
+        "function": "",
+        "url": "http://127.0.0.1:63572/js/gfx/street/layout.js",
+        "line": 149
+      },
+      {
+        "id": 7623,
+        "ms": 987.4100000000007,
+        "function": "reserveGroup",
+        "url": "http://127.0.0.1:63572/js/gfx/street/stalls.js",
+        "line": 108
+      },
+      {
+        "id": 7690,
+        "ms": 896.6579999999996,
+        "function": "geometricReason",
+        "url": "http://127.0.0.1:63572/js/gfx/street/layout.js",
+        "line": 148
+      },
+      {
+        "id": 7785,
+        "ms": 807.2150000000001,
+        "function": "",
+        "url": "http://127.0.0.1:63572/js/gfx/street/stalls.js",
+        "line": 124
+      },
+      {
+        "id": 7695,
+        "ms": 779.7970000000003,
+        "function": "",
+        "url": "http://127.0.0.1:63572/js/gfx/street/stalls.js",
+        "line": 124
+      },
+      {
+        "id": 7651,
+        "ms": 720.9400000000003,
+        "function": "",
+        "url": "http://127.0.0.1:63572/js/gfx/street/layout.js",
+        "line": 149
+      },
+      {
+        "id": 7639,
+        "ms": 679.9730000000004,
+        "function": "carts",
+        "url": "http://127.0.0.1:63572/js/gfx/street/kerb.js",
+        "line": 35
+      },
+      {
+        "id": 7615,
+        "ms": 677.8450000000003,
+        "function": "market",
+        "url": "http://127.0.0.1:63572/js/gfx/street/kerb.js",
+        "line": 9
+      },
+      {
+        "id": 5530,
+        "ms": 668.2910000000007,
+        "function": "initAudio",
+        "url": "http://127.0.0.1:63572/js/audio.js",
+        "line": 104
+      },
+      {
+        "id": 3416,
+        "ms": 620.0210000000003,
+        "function": "segDist",
+        "url": "http://127.0.0.1:63572/js/roadnet.js",
+        "line": 125
+      },
+      {
+        "id": 4622,
+        "ms": 616.3369999999998,
+        "function": "texSubImage2D",
+        "url": "",
+        "line": 0
+      },
+      {
+        "id": 5195,
+        "ms": 559.6929999999999,
+        "function": "reservePlacement",
+        "url": "http://127.0.0.1:63572/js/gfx/street/layout.js",
+        "line": 186
+      },
+      {
+        "id": 3411,
+        "ms": 559.3120000000001,
+        "function": "onCarriageDisc",
+        "url": "http://127.0.0.1:63572/js/clearance.js",
+        "line": 106
+      },
+      {
+        "id": 5448,
+        "ms": 539.8379999999999,
+        "function": "",
+        "url": "http://127.0.0.1:63572/js/gfx/street/facade.js",
+        "line": 59
+      },
+      {
+        "id": 6203,
+        "ms": 524.5109999999997,
+        "function": "compare",
+        "url": "http://127.0.0.1:63572/js/gfx/street/facade.js",
+        "line": 6
+      },
+      {
+        "id": 8056,
+        "ms": 488.9529999999999,
+        "function": "nearestBay",
+        "url": "http://127.0.0.1:63572/js/gfx/street/stalls.js",
+        "line": 13
+      },
+      {
+        "id": 6084,
+        "ms": 444.50500000000017,
+        "function": "setProgram",
+        "url": "http://127.0.0.1:63572/lib/three.module.js",
+        "line": 18407
+      },
+      {
+        "id": 7593,
+        "ms": 441.887,
+        "function": "reserveGroup",
+        "url": "http://127.0.0.1:63572/js/gfx/street/stalls.js",
+        "line": 108
+      },
+      {
+        "id": 7592,
+        "ms": 429.98000000000025,
+        "function": "nearestBay",
+        "url": "http://127.0.0.1:63572/js/gfx/street/stalls.js",
+        "line": 13
+      }
+    ],
+    "inclusive": [
+      {
+        "id": 1,
+        "ms": 131050.70800000461,
+        "function": "(root)",
+        "url": "",
+        "line": 0
+      },
+      {
+        "id": 5149,
+        "ms": 92252.69200000202,
+        "function": "placeStreetAsync",
+        "url": "http://127.0.0.1:63572/js/gfx/street/place.js",
+        "line": 40
+      },
+      {
+        "id": 5150,
+        "ms": 92213.23800000196,
+        "function": "streetPlanSteps",
+        "url": "http://127.0.0.1:63572/js/gfx/street/place.js",
+        "line": 55
+      },
+      {
+        "id": 7590,
+        "ms": 85210.46900000243,
+        "function": "run",
+        "url": "http://127.0.0.1:63572/js/gfx/street/place.js",
+        "line": 76
+      },
+      {
+        "id": 7591,
+        "ms": 85201.13700000243,
+        "function": "run",
+        "url": "http://127.0.0.1:63572/js/gfx/street/kerb.js",
+        "line": 72
+      },
+      {
+        "id": 7615,
+        "ms": 62586.654000001465,
+        "function": "market",
+        "url": "http://127.0.0.1:63572/js/gfx/street/kerb.js",
+        "line": 9
+      },
+      {
+        "id": 7623,
+        "ms": 51981.14500000101,
+        "function": "reserveGroup",
+        "url": "http://127.0.0.1:63572/js/gfx/street/stalls.js",
+        "line": 108
+      },
+      {
+        "id": 7624,
+        "ms": 46269.75100000073,
+        "function": "extentReason",
+        "url": "http://127.0.0.1:63572/js/gfx/street/stalls.js",
+        "line": 73
+      },
+      {
+        "id": 7688,
+        "ms": 35300.87000000026,
+        "function": "",
+        "url": "http://127.0.0.1:63572/js/gfx/street/stalls.js",
+        "line": 100
+      },
+      {
+        "id": 7593,
+        "ms": 16911.016999999876,
+        "function": "reserveGroup",
+        "url": "http://127.0.0.1:63572/js/gfx/street/stalls.js",
+        "line": 108
+      },
+      {
+        "id": 7594,
+        "ms": 13845.470999999869,
+        "function": "extentReason",
+        "url": "http://127.0.0.1:63572/js/gfx/street/stalls.js",
+        "line": 73
+      },
+      {
+        "id": 4704,
+        "ms": 11019.03499999993,
+        "function": "animate",
+        "url": "http://127.0.0.1:63572/js/main.js",
+        "line": 1158
+      },
+      {
+        "id": 7595,
+        "ms": 10484.724999999935,
+        "function": "",
+        "url": "http://127.0.0.1:63572/js/gfx/street/stalls.js",
+        "line": 100
+      },
+      {
+        "id": 221,
+        "ms": 10231.099999999913,
+        "function": "buildWorld",
+        "url": "http://127.0.0.1:63572/js/world.js",
+        "line": 709
+      },
+      {
+        "id": 5269,
+        "ms": 6963.793999999992,
+        "function": "render",
+        "url": "http://127.0.0.1:63572/lib/jsm/postprocessing/EffectComposer.js",
+        "line": 214
+      },
+      {
+        "id": 5270,
+        "ms": 6916.161999999993,
+        "function": "render",
+        "url": "http://127.0.0.1:63572/js/post.js",
+        "line": 448
+      },
+      {
+        "id": 5178,
+        "ms": 6765.318999999989,
+        "function": "facadeSteps",
+        "url": "http://127.0.0.1:63572/js/gfx/street/place.js",
+        "line": 23
+      },
+      {
+        "id": 5179,
+        "ms": 6737.523999999989,
+        "function": "run",
+        "url": "http://127.0.0.1:63572/js/gfx/street/facade.js",
+        "line": 31
+      },
+      {
+        "id": 6046,
+        "ms": 5824.395999999994,
+        "function": "wrappedRender",
+        "url": "http://127.0.0.1:63572/js/gfx/stats.js",
+        "line": 174
+      },
+      {
+        "id": 6047,
+        "ms": 5819.941999999995,
+        "function": "WebGLRenderer.render",
+        "url": "http://127.0.0.1:63572/lib/three.module.js",
+        "line": 17674
+      },
+      {
+        "id": 30,
+        "ms": 5375.594000000004,
+        "function": "(garbage collector)",
+        "url": "",
+        "line": 0
+      },
+      {
+        "id": 2580,
+        "ms": 5178.113000000002,
+        "function": "buildProps",
+        "url": "http://127.0.0.1:63572/js/props.js",
+        "line": 781
+      },
+      {
+        "id": 7627,
+        "ms": 4744.178000000011,
+        "function": "nearestBay",
+        "url": "http://127.0.0.1:63572/js/gfx/street/stalls.js",
+        "line": 13
+      },
+      {
+        "id": 7657,
+        "ms": 4670.469999999997,
+        "function": "owns",
+        "url": "http://127.0.0.1:63572/js/gfx/street/stalls.js",
+        "line": 14
+      },
+      {
+        "id": 6064,
+        "ms": 4132.917,
+        "function": "renderScene",
+        "url": "http://127.0.0.1:63572/lib/three.module.js",
+        "line": 18015
+      },
+      {
+        "id": 6065,
+        "ms": 4131.822999999999,
+        "function": "renderObjects",
+        "url": "http://127.0.0.1:63572/lib/three.module.js",
+        "line": 18165
+      },
+      {
+        "id": 6066,
+        "ms": 3993.4300000000007,
+        "function": "renderObject",
+        "url": "http://127.0.0.1:63572/lib/three.module.js",
+        "line": 18192
+      },
+      {
+        "id": 6081,
+        "ms": 3802.6490000000003,
+        "function": "r.renderBufferDirect",
+        "url": "",
+        "line": 4
+      },
+      {
+        "id": 6082,
+        "ms": 3755.201,
+        "function": "r.renderBufferDirect",
+        "url": "",
+        "line": 5
+      },
+      {
+        "id": 2,
+        "ms": 3592.0339999999806,
+        "function": "(program)",
+        "url": "",
+        "line": 0
+      }
+    ],
+    "gcEvents": [
+      {
+        "name": "MinorGC",
+        "phase": "X",
+        "count": 5713,
+        "durationUs": 4954893
+      },
+      {
+        "name": "V8.GCScavenger",
+        "phase": "X",
+        "count": 5713,
+        "durationUs": 4364609
+      },
+      {
+        "name": "V8.GC_SCAVENGER",
+        "phase": "X",
+        "count": 5713,
+        "durationUs": 4220717
+      },
+      {
+        "name": "V8.GC_SCAVENGER_SCAVENGE",
+        "phase": "X",
+        "count": 5713,
+        "durationUs": 4138574
+      },
+      {
+        "name": "V8.GC_SCAVENGER_SCAVENGE_COLLECT_OLD_TO_NEW_PAGES",
+        "phase": "X",
+        "count": 5701,
+        "durationUs": 2138825
+      },
+      {
+        "name": "V8.GC_SCAVENGER_BACKGROUND_SCAVENGE_PARALLEL",
+        "phase": "X",
+        "count": 24995,
+        "durationUs": 1984455
+      },
+      {
+        "name": "V8.GC_MC_BACKGROUND_MARKING",
+        "phase": "X",
+        "count": 527,
+        "durationUs": 1137546
+      },
+      {
+        "name": "V8.GC_SCAVENGER_SCAVENGE_PARALLEL_PHASE",
+        "phase": "X",
+        "count": 5713,
+        "durationUs": 1057865
+      },
+      {
+        "name": "V8.GC_SCAVENGER_SCAVENGE_ROOTS",
+        "phase": "X",
+        "count": 5713,
+        "durationUs": 290145
+      },
+      {
+        "name": "MajorGC",
+        "phase": "X",
+        "count": 27,
+        "durationUs": 263446
+      },
+      {
+        "name": "V8.GC_BACKGROUND_SAFEPOINT",
+        "phase": "X",
+        "count": 287,
+        "durationUs": 260552
+      },
+      {
+        "name": "V8.GC_MARK_COMPACTOR",
+        "phase": "X",
+        "count": 27,
+        "durationUs": 258485
+      },
+      {
+        "name": "V8.GC_SCAVENGER_SCAVENGE_FINALIZE",
+        "phase": "X",
+        "count": 5713,
+        "durationUs": 235947
+      },
+      {
+        "name": "V8.GC_MC_BACKGROUND_SWEEPING",
+        "phase": "X",
+        "count": 217,
+        "durationUs": 235729
+      },
+      {
+        "name": "V8.GC_SCAVENGER_SCAVENGE_PARALLEL",
+        "phase": "X",
+        "count": 4027,
+        "durationUs": 176986
+      },
+      {
+        "name": "V8.GCFinalizeMC",
+        "phase": "X",
+        "count": 18,
+        "durationUs": 141826
+      },
+      {
+        "name": "V8.GCHandleGCRequest",
+        "phase": "X",
+        "count": 12,
+        "durationUs": 124878
+      },
+      {
+        "name": "V8.GCFinalizeMCReduceMemory",
+        "phase": "X",
+        "count": 9,
+        "durationUs": 117217
+      },
+      {
+        "name": "V8.GC_SCAVENGER_SCAVENGE_WEAK_GLOBAL_HANDLES_IDENTIFY",
+        "phase": "X",
+        "count": 5713,
+        "durationUs": 109197
+      },
+      {
+        "name": "V8.GC_BACKGROUND_UNPARK",
+        "phase": "X",
+        "count": 120,
+        "durationUs": 105132
+      },
+      {
+        "name": "V8.GC_SCAVENGER_SCAVENGE_WEAK_GLOBAL_HANDLES_PROCESS",
+        "phase": "X",
+        "count": 5713,
+        "durationUs": 74667
+      },
+      {
+        "name": "V8.GC_HEAP_EMBEDDER_TRACING_EPILOGUE",
+        "phase": "X",
+        "count": 27,
+        "durationUs": 65042
+      },
+      {
+        "name": "V8.GCIncrementalMarking",
+        "phase": "X",
+        "count": 1299,
+        "durationUs": 63868
+      },
+      {
+        "name": "V8.GC_MC_INCREMENTAL",
+        "phase": "X",
+        "count": 1299,
+        "durationUs": 61880
+      },
+      {
+        "name": "V8.GC_MC_FINISH",
+        "phase": "X",
+        "count": 27,
+        "durationUs": 59247
+      },
+      {
+        "name": "V8.GC_BACKGROUND_YOUNG_ARRAY_BUFFER_SWEEP",
+        "phase": "X",
+        "count": 5026,
+        "durationUs": 58241
+      },
+      {
+        "name": "V8.GC_SCAVENGER_SCAVENGE_RESTORE_AND_QUARANTINE_PINNED",
+        "phase": "X",
+        "count": 5582,
+        "durationUs": 55464
+      },
+      {
+        "name": "V8.GCDeoptMarkedAllocationSites",
+        "phase": "X",
+        "count": 144,
+        "durationUs": 53362
+      },
+      {
+        "name": "V8.GC_MC_MARK",
+        "phase": "X",
+        "count": 27,
+        "durationUs": 48705
+      },
+      {
+        "name": "V8.GC_HEAP_EXTERNAL_PROLOGUE",
+        "phase": "X",
+        "count": 5739,
+        "durationUs": 44234
+      },
+      {
+        "name": "V8.GC_MC_MARK_FULL_CLOSURE_PARALLEL",
+        "phase": "X",
+        "count": 27,
+        "durationUs": 42497
+      },
+      {
+        "name": "V8.GC_BACKGROUND_FULL_ARRAY_BUFFER_SWEEP",
+        "phase": "X",
+        "count": 18,
+        "durationUs": 41867
+      },
+      {
+        "name": "V8.GCMarkTransitiveClosureFixpoint",
+        "phase": "X",
+        "count": 106,
+        "durationUs": 41084
+      },
+      {
+        "name": "V8.GC_MC_MARK_WEAK_CLOSURE_EPHEMERON_MARKING",
+        "phase": "X",
+        "count": 106,
+        "durationUs": 40836
+      },
+      {
+        "name": "V8.GCReachTransitiveClosureWithEmbedder",
+        "phase": "X",
+        "count": 107,
+        "durationUs": 40739
+      },
+      {
+        "name": "V8.GC_MC_FINISH_SWEEP_ARRAY_BUFFERS",
+        "phase": "X",
+        "count": 25,
+        "durationUs": 38948
+      },
+      {
+        "name": "V8.GC_FULL_ARRAY_BUFFER_SWEEP",
+        "phase": "X",
+        "count": 7,
+        "durationUs": 38709
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE",
+        "phase": "X",
+        "count": 54,
+        "durationUs": 35649
+      },
+      {
+        "name": "V8.GC_TIME_TO_SAFEPOINT",
+        "phase": "X",
+        "count": 3768,
+        "durationUs": 33808
+      },
+      {
+        "name": "V8.GC_HEAP_EPILOGUE_SAFEPOINT",
+        "phase": "X",
+        "count": 5718,
+        "durationUs": 29301
+      },
+      {
+        "name": "V8.GC_SCAVENGER_FREE_REMEMBERED_SET",
+        "phase": "X",
+        "count": 4906,
+        "durationUs": 29088
+      },
+      {
+        "name": "V8.GC_MC_BACKGROUND_EVACUATE_COPY",
+        "phase": "X",
+        "count": 77,
+        "durationUs": 25395
+      },
+      {
+        "name": "V8.GC_SCAVENGER_SWEEP_ARRAY_BUFFERS",
+        "phase": "X",
+        "count": 5026,
+        "durationUs": 24960
+      },
+      {
+        "name": "V8.GC_MC_CLEAR",
+        "phase": "X",
+        "count": 27,
+        "durationUs": 22082
+      },
+      {
+        "name": "V8.GC_HEAP_EPILOGUE",
+        "phase": "X",
+        "count": 5731,
+        "durationUs": 20923
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE_UPDATE_POINTERS",
+        "phase": "X",
+        "count": 27,
+        "durationUs": 20883
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_STRING_TABLE",
+        "phase": "X",
+        "count": 216,
+        "durationUs": 20393
+      },
+      {
+        "name": "V8.GC_SCAVENGER_TRACED_HANDLES_COMPUTE_WEAKNESS_PARALLEL",
+        "phase": "X",
+        "count": 4844,
+        "durationUs": 19853
+      },
+      {
+        "name": "V8.GCIncrementalMarkingStart",
+        "phase": "X",
+        "count": 27,
+        "durationUs": 18905
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_JOIN_JOB",
+        "phase": "X",
+        "count": 27,
+        "durationUs": 18363
+      },
+      {
+        "name": "V8.GC_SCAVENGER_COMPLETE_SWEEP_ARRAY_BUFFERS",
+        "phase": "X",
+        "count": 1884,
+        "durationUs": 17684
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE_UPDATE_POINTERS_TO_NEW_ROOTS",
+        "phase": "X",
+        "count": 27,
+        "durationUs": 14061
+      },
+      {
+        "name": "V8.GC_MC_INCREMENTAL_EMBEDDER_TRACING",
+        "phase": "X",
+        "count": 1055,
+        "durationUs": 12933
+      },
+      {
+        "name": "V8.GC_MINOR_MS_BACKGROUND_SWEEPING",
+        "phase": "X",
+        "count": 5007,
+        "durationUs": 12539
+      },
+      {
+        "name": "V8.GC_MC_INCREMENTAL_START",
+        "phase": "X",
+        "count": 27,
+        "durationUs": 11780
+      },
+      {
+        "name": "V8.GC_HEAP_EXTERNAL_EPILOGUE",
+        "phase": "X",
+        "count": 5679,
+        "durationUs": 11374
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE_COPY",
+        "phase": "X",
+        "count": 26,
+        "durationUs": 10707
+      },
+      {
+        "name": "V8.GC_HEAP_PROLOGUE",
+        "phase": "X",
+        "count": 5689,
+        "durationUs": 10595
+      },
+      {
+        "name": "MarkCompactCollector::EvacuatePagesInParallel",
+        "phase": "X",
+        "count": 24,
+        "durationUs": 10569
+      },
+      {
+        "name": "V8.GC_SCAVENGER_TRACED_HANDLES_RESET_PARALLEL",
+        "phase": "X",
+        "count": 4709,
+        "durationUs": 10177
+      },
+      {
+        "name": "V8.GC_HEAP_ENSURE_SWEEPING_COMPLETED",
+        "phase": "X",
+        "count": 253,
+        "durationUs": 9689
+      },
+      {
+        "name": "V8.GC_MC_BACKGROUND_EVACUATE_UPDATE_POINTERS",
+        "phase": "X",
+        "count": 115,
+        "durationUs": 9545
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE_COPY_PARALLEL",
+        "phase": "X",
+        "count": 24,
+        "durationUs": 6627
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_WEAK_REFERENCES_TRIVIAL",
+        "phase": "X",
+        "count": 27,
+        "durationUs": 6298
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_EXTERNAL_STRING_TABLE",
+        "phase": "X",
+        "count": 27,
+        "durationUs": 5211
+      },
+      {
+        "name": "Parallel scavenge started",
+        "phase": "X",
+        "count": 4147,
+        "durationUs": 5073
+      },
+      {
+        "name": "V8.GC_HEAP_DUMP_STATISTICS",
+        "phase": "X",
+        "count": 4303,
+        "durationUs": 5035
+      },
+      {
+        "name": "V8.GC_SCAVENGER_RESIZE_NEW_SPACE",
+        "phase": "X",
+        "count": 4372,
+        "durationUs": 5029
+      },
+      {
+        "name": "V8.GC_SCAVENGER_BACKGROUND_TRACED_HANDLES_COMPUTE_WEAKNESS_PARALLEL",
+        "phase": "X",
+        "count": 98,
+        "durationUs": 4318
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE_UPDATE_POINTERS_SLOTS_MAIN",
+        "phase": "X",
+        "count": 27,
+        "durationUs": 4170
+      },
+      {
+        "name": "V8.GC_HEAP_PROLOGUE_SAFEPOINT",
+        "phase": "X",
+        "count": 3472,
+        "durationUs": 4005
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_SWEEP_EXTERNAL_POINTER_TABLE",
+        "phase": "X",
+        "count": 27,
+        "durationUs": 3916
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_WEAK_GLOBAL_HANDLES",
+        "phase": "X",
+        "count": 27,
+        "durationUs": 3381
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE_EPILOGUE",
+        "phase": "X",
+        "count": 21,
+        "durationUs": 3049
+      },
+      {
+        "name": "V8.GC_MC_MARK_ROOTS",
+        "phase": "X",
+        "count": 81,
+        "durationUs": 3048
+      },
+      {
+        "name": "V8.GC_MC_MARK_EMBEDDER_PROLOGUE",
+        "phase": "X",
+        "count": 54,
+        "durationUs": 2912
+      },
+      {
+        "name": "V8.GC_MC_SWEEP",
+        "phase": "X",
+        "count": 104,
+        "durationUs": 2846
+      },
+      {
+        "name": "V8.GC_MC_MARK_EMBEDDER_TRACING",
+        "phase": "X",
+        "count": 86,
+        "durationUs": 2842
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_WEAK_LISTS",
+        "phase": "X",
+        "count": 27,
+        "durationUs": 2260
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE_UPDATE_POINTERS_POINTER_TABLES",
+        "phase": "X",
+        "count": 27,
+        "durationUs": 2141
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE_UPDATE_POINTERS_PARALLEL",
+        "phase": "X",
+        "count": 24,
+        "durationUs": 1709
+      },
+      {
+        "name": "V8.GC_SCAVENGER_BACKGROUND_TRACED_HANDLES_RESET_PARALLEL",
+        "phase": "X",
+        "count": 191,
+        "durationUs": 1598
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_MAPS",
+        "phase": "X",
+        "count": 27,
+        "durationUs": 1425
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_WEAK_REFERENCES_NON_TRIVIAL",
+        "phase": "X",
+        "count": 27,
+        "durationUs": 738
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_SWEEP_JS_DISPATCH_TABLE",
+        "phase": "X",
+        "count": 27,
+        "durationUs": 666
+      },
+      {
+        "name": "V8.GC_MC_INCREMENTAL_EXTERNAL_PROLOGUE",
+        "phase": "X",
+        "count": 27,
+        "durationUs": 591
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE_PROLOGUE",
+        "phase": "X",
+        "count": 27,
+        "durationUs": 510
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_SWEEP_TRUSTED_POINTER_TABLE",
+        "phase": "X",
+        "count": 27,
+        "durationUs": 502
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_WEAK_COLLECTIONS",
+        "phase": "X",
+        "count": 27,
+        "durationUs": 471
+      },
+      {
+        "name": "V8.GC_HEAP_EXTERNAL_WEAK_GLOBAL_HANDLES",
+        "phase": "X",
+        "count": 13,
+        "durationUs": 410
+      },
+      {
+        "name": "V8.GC_MC_MARK_RETAIN_MAPS",
+        "phase": "X",
+        "count": 27,
+        "durationUs": 328
+      },
+      {
+        "name": "V8.GC_MC_COMPLETE_SWEEP_ARRAY_BUFFERS",
+        "phase": "X",
+        "count": 25,
+        "durationUs": 280
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE_REBALANCE",
+        "phase": "X",
+        "count": 27,
+        "durationUs": 275
+      },
+      {
+        "name": "V8.GC_MC_COMPLETE_SWEEPING",
+        "phase": "X",
+        "count": 23,
+        "durationUs": 263
+      },
+      {
+        "name": "V8.GC_MC_SWEEP_START_JOBS",
+        "phase": "X",
+        "count": 27,
+        "durationUs": 222
+      },
+      {
+        "name": "V8.GC_MC_MARK_FULL_CLOSURE_SERIAL",
+        "phase": "X",
+        "count": 27,
+        "durationUs": 218
+      },
+      {
+        "name": "V8.GCPhantomHandleProcessingCallback",
+        "phase": "X",
+        "count": 13,
+        "durationUs": 204
+      },
+      {
+        "name": "V8.GC_MC_MARK_FINISH_INCREMENTAL",
+        "phase": "X",
+        "count": 27,
+        "durationUs": 182
+      },
+      {
+        "name": "V8.GC_MC_PROLOGUE",
+        "phase": "X",
+        "count": 27,
+        "durationUs": 175
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE_UPDATE_POINTERS_WEAK",
+        "phase": "X",
+        "count": 26,
+        "durationUs": 172
+      },
+      {
+        "name": "V8.GC_HEAP_EXTERNAL_SECOND_PASS_CALLBACKS",
+        "phase": "X",
+        "count": 13,
+        "durationUs": 140
+      },
+      {
+        "name": "V8.GC_MC_INCREMENTAL_EXTERNAL_EPILOGUE",
+        "phase": "X",
+        "count": 27,
+        "durationUs": 88
+      },
+      {
+        "name": "V8.GC_MC_SWEEP_NEW_LO",
+        "phase": "X",
+        "count": 26,
+        "durationUs": 80
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_JS_WEAK_REFERENCES",
+        "phase": "X",
+        "count": 26,
+        "durationUs": 72
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_FLUSHED_JS_FUNCTIONS",
+        "phase": "X",
+        "count": 24,
+        "durationUs": 65
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_WEAK_REFERENCES_TRUSTED",
+        "phase": "X",
+        "count": 25,
+        "durationUs": 56
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_FLUSHABLE_BYTECODE",
+        "phase": "X",
+        "count": 23,
+        "durationUs": 54
+      },
+      {
+        "name": "V8.GC_MC_EPILOGUE",
+        "phase": "X",
+        "count": 26,
+        "durationUs": 53
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_SWEEP_WASM_CODE_POINTER_TABLE",
+        "phase": "X",
+        "count": 27,
+        "durationUs": 45
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE_UPDATE_POINTERS_CLIENT_HEAPS",
+        "phase": "X",
+        "count": 19,
+        "durationUs": 40
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE_CLEAN_UP",
+        "phase": "X",
+        "count": 24,
+        "durationUs": 38
+      },
+      {
+        "name": "V8.GC_CONSERVATIVE_STACK_SCANNING",
+        "phase": "X",
+        "count": 26,
+        "durationUs": 32
+      },
+      {
+        "name": "V8.GC_MC_MARK_CLIENT_HEAPS",
+        "phase": "X",
+        "count": 22,
+        "durationUs": 28
+      },
+      {
+        "name": "V8.GC_MC_MARK_WEAK_CLOSURE_EPHEMERON_LINEAR",
+        "phase": "X",
+        "count": 1,
+        "durationUs": 27
+      },
+      {
+        "name": "V8.GC_TIME_TO_SAFEPOINT",
+        "phase": "I",
+        "count": 2059,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_HEAP_PROLOGUE_SAFEPOINT",
+        "phase": "I",
+        "count": 2268,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_SCAVENGER_SCAVENGE_RESTORE_AND_QUARANTINE_PINNED",
+        "phase": "I",
+        "count": 131,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GCPretenuringFeedback",
+        "phase": "I",
+        "count": 1124,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GCPretenuringSummary",
+        "phase": "I",
+        "count": 388,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GCTraceGCNVP",
+        "phase": "I",
+        "count": 5740,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_Heap_Stats",
+        "phase": "I",
+        "count": 5740,
+        "durationUs": 0
+      },
+      {
+        "name": "Parallel scavenge started",
+        "phase": "I",
+        "count": 1566,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_HEAP_DUMP_STATISTICS",
+        "phase": "I",
+        "count": 1437,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_SCAVENGER_RESIZE_NEW_SPACE",
+        "phase": "I",
+        "count": 1341,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_HEAP_EXTERNAL_EPILOGUE",
+        "phase": "I",
+        "count": 61,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_HEAP_EPILOGUE_SAFEPOINT",
+        "phase": "I",
+        "count": 22,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_HEAP_PROLOGUE",
+        "phase": "I",
+        "count": 51,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_SCAVENGER_FREE_REMEMBERED_SET",
+        "phase": "I",
+        "count": 807,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_HEAP_EPILOGUE",
+        "phase": "I",
+        "count": 9,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_HEAP_ENSURE_SWEEPING_COMPLETED",
+        "phase": "I",
+        "count": 32,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_INCREMENTAL_EMBEDDER_TRACING",
+        "phase": "I",
+        "count": 244,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_MARK_CLIENT_HEAPS",
+        "phase": "I",
+        "count": 5,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_MARK_EMBEDDER_TRACING",
+        "phase": "I",
+        "count": 25,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_FLUSHABLE_BYTECODE",
+        "phase": "I",
+        "count": 4,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GCEvaluateOldSpaceLocalPretenuring",
+        "phase": "I",
+        "count": 27,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GCMarkCompactorSummary",
+        "phase": "I",
+        "count": 27,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GCMarkCompactorMarkingSummary",
+        "phase": "I",
+        "count": 27,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GCSpeedSummary",
+        "phase": "I",
+        "count": 27,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GCUpdateAllocationLimits",
+        "phase": "I",
+        "count": 41,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_SCAVENGER_SCAVENGE_PARALLEL",
+        "phase": "I",
+        "count": 16,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_SCAVENGER_BACKGROUND_SCAVENGE_PARALLEL",
+        "phase": "I",
+        "count": 81,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GCEnsureMinimumRemainingAllocationLimit",
+        "phase": "I",
+        "count": 11,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GCTryInitializeTaskTimeout",
+        "phase": "I",
+        "count": 13,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE_EPILOGUE",
+        "phase": "I",
+        "count": 6,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_SCAVENGER_SCAVENGE_COLLECT_OLD_TO_NEW_PAGES",
+        "phase": "I",
+        "count": 12,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_HEAP_EXTERNAL_PROLOGUE",
+        "phase": "I",
+        "count": 1,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_SWEEP",
+        "phase": "I",
+        "count": 1,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GCShouldWaitForTask",
+        "phase": "I",
+        "count": 14,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_FLUSHED_JS_FUNCTIONS",
+        "phase": "I",
+        "count": 3,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE_UPDATE_POINTERS_CLIENT_HEAPS",
+        "phase": "I",
+        "count": 8,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE_UPDATE_POINTERS_WEAK",
+        "phase": "I",
+        "count": 1,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE_CLEAN_UP",
+        "phase": "I",
+        "count": 3,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_EPILOGUE",
+        "phase": "I",
+        "count": 1,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_WEAK_REFERENCES_TRUSTED",
+        "phase": "I",
+        "count": 2,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_CONSERVATIVE_STACK_SCANNING",
+        "phase": "I",
+        "count": 1,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_SWEEP_NEW_LO",
+        "phase": "I",
+        "count": 1,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_EVACUATE_COPY",
+        "phase": "I",
+        "count": 1,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MINOR_MS_BACKGROUND_SWEEPING",
+        "phase": "I",
+        "count": 19,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_SCAVENGER_TRACED_HANDLES_RESET_PARALLEL",
+        "phase": "I",
+        "count": 42,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_CLEAR_JS_WEAK_REFERENCES",
+        "phase": "I",
+        "count": 1,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_SCAVENGER_TRACED_HANDLES_COMPUTE_WEAKNESS_PARALLEL",
+        "phase": "I",
+        "count": 3,
+        "durationUs": 0
+      },
+      {
+        "name": "Parallel scavenge started",
+        "phase": "s",
+        "count": 5663,
+        "durationUs": 0
+      },
+      {
+        "name": "Parallel scavenge started",
+        "phase": "f",
+        "count": 5663,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_SCAVENGER_SWEEP_ARRAY_BUFFERS",
+        "phase": "s",
+        "count": 5026,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_SCAVENGER_SWEEP_ARRAY_BUFFERS",
+        "phase": "f",
+        "count": 5026,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MINOR_MS_BACKGROUND_SWEEPING",
+        "phase": "s",
+        "count": 5024,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MINOR_MS_BACKGROUND_SWEEPING",
+        "phase": "f",
+        "count": 5024,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_INCREMENTAL_START",
+        "phase": "s",
+        "count": 27,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_INCREMENTAL_START",
+        "phase": "f",
+        "count": 27,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_INCREMENTAL",
+        "phase": "s",
+        "count": 1299,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_INCREMENTAL",
+        "phase": "f",
+        "count": 1299,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_SWEEP",
+        "phase": "s",
+        "count": 78,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_SWEEP",
+        "phase": "f",
+        "count": 78,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_BACKGROUND_SWEEPING",
+        "phase": "s",
+        "count": 95,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_BACKGROUND_SWEEPING",
+        "phase": "f",
+        "count": 95,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_FINISH_SWEEP_ARRAY_BUFFERS",
+        "phase": "s",
+        "count": 25,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_FINISH_SWEEP_ARRAY_BUFFERS",
+        "phase": "f",
+        "count": 25,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_SWEEP_START_JOBS",
+        "phase": "s",
+        "count": 27,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_SWEEP_START_JOBS",
+        "phase": "f",
+        "count": 27,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_COMPLETE_SWEEPING",
+        "phase": "s",
+        "count": 23,
+        "durationUs": 0
+      },
+      {
+        "name": "V8.GC_MC_COMPLETE_SWEEPING",
+        "phase": "f",
+        "count": 23,
+        "durationUs": 0
+      },
+      {
+        "name": "Scavenge",
+        "phase": "b",
+        "count": 5713,
+        "durationUs": 0
+      },
+      {
+        "name": "Scavenge",
+        "phase": "e",
+        "count": 5713,
+        "durationUs": 0
+      }
+    ],
+    "gcNote": "Trace categories can nest/overlap; duration sums are per event name, not total GC time or proof of slice causation."
+  }
+]
