@@ -70,11 +70,16 @@ test('REL1 rejects unverified audio, excessive rule count and a 2001-character h
 });
 
 test('REL1 buildPages refuses a manifest-injected unhashed audio file without writing a build', () => {
-  const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'rel1-headers-'));
-  const git = (...args) => execFileSync('git', ['-C', repo, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  const owned = fs.mkdtempSync(path.join(path.resolve(os.tmpdir()), 'rel1-headers-'));
+  const repo = path.join(owned, 'repo'), inert = path.join(owned, 'empty');
+  const gitEnv = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^GIT_/i.test(key)));
+  Object.assign(gitEnv, { GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: os.devNull, GIT_CONFIG_SYSTEM: os.devNull, GIT_TERMINAL_PROMPT: '0' });
+  const git = (...args) => execFileSync('git', ['-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', `core.hooksPath=${inert}`, '-c', `init.templateDir=${inert}`, '-c', 'gc.auto=0', '-c', 'maintenance.auto=false', '-C', repo, ...args],
+    { env: gitEnv, timeout: 30_000, killSignal: 'SIGKILL', encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
   const write = (file, text) => { fs.mkdirSync(path.dirname(path.join(repo, file)), { recursive: true }); fs.writeFileSync(path.join(repo, file), text); };
-  const out = path.resolve('C:/Users/Admin/hp-world-work/jobs-out/REL1/tmp/header-refusal-fixture');
+  const out = path.resolve(owned, 'release');
   try {
+    fs.mkdirSync(repo); fs.mkdirSync(inert);
     git('init', '-q'); git('config', 'user.email', 'rel1@example.invalid'); git('config', 'user.name', 'REL1 fixture');
     write('assets/a.glb', 'fixture'); write('assets_lite/a.glb', 'fixture'); git('add', '.'); git('commit', '-qm', 'storage');
     const sha = git('rev-parse', 'HEAD'); git('rm', '-rq', 'assets', 'assets_lite');
@@ -85,10 +90,12 @@ test('REL1 buildPages refuses a manifest-injected unhashed audio file without wr
     write('assets/audio/unhashed.json', '{}'); git('add', '.'); git('commit', '-qm', 'injected audio');
     assert.throws(() => buildPages({ repo, out, manifest: { include: [{ glob: 'index.html' }, { glob: 'js/**/*.js' }, { glob: 'assets/audio/unhashed.json' }] } }), /TỪ CHỐI DỰNG:[\s\S]*Cache-Control.*unverified audio/);
     assert.ok(!fs.existsSync(out)); assert.ok(!fs.existsSync(out + '.build.json'));
+    assert.ok(!fs.existsSync(out + '.tmp'));
     git('rm', 'assets/audio/unhashed.json');
     for (let i = 0; i < 93; i++) write(`assets/dir${i}/meta.json`, '{}');
     git('add', '.'); git('commit', '-qm', 'too many released subdirectories');
     assert.throws(() => buildPages({ repo, out, manifest: { include: [{ glob: 'index.html' }, { glob: 'js/**/*.js' }, { glob: 'assets/dir*/meta.json' }] } }), /TỪ CHỐI DỰNG:[\s\S]*Cache-Control.*101 rules/);
     assert.ok(!fs.existsSync(out)); assert.ok(!fs.existsSync(out + '.build.json'));
-  } finally { fs.rmSync(repo, { recursive: true, force: true }); }
+    assert.ok(!fs.existsSync(out + '.tmp'));
+  } finally { fs.rmSync(owned, { recursive: true, force: true }); }
 });

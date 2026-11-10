@@ -1,0 +1,98 @@
+{
+  "tests/pages/rel1_headers.test.mjs": [
+    {
+      "name": "REL1 file-derived headers cover the fixture once and preserve all non-asset rules",
+      "skip": null
+    },
+    {
+      "name": "REL1 real HEAD release paths each get one Cache-Control even while content refuses release",
+      "skip": "ENV REL1 audio storage: missing Git audio storage commit c3e24bd19b5f79b30cd3c4ba2dbe13dafdd778ea — restore the audio manifest storageSha object; keep the catalog-count assertions for E11 (owner REL1; HP_TEST_STRICT=1 runs it anyway)"
+    },
+    {
+      "name": "REL1 effective headers match all rules, join duplicates, detach and distinguish segment from splat",
+      "skip": null
+    },
+    {
+      "name": "REL1 rejects unverified audio, excessive rule count and a 2001-character header line",
+      "skip": null
+    },
+    {
+      "name": "REL1 buildPages refuses a manifest-injected unhashed audio file without writing a build",
+      "skip": null
+    }
+  ],
+  "tests/pages/rel2_release_blockers.test.mjs": [
+    {
+      "name": "REL2 R1: facade provenance is owner-recorded and passes the shipped-content guard",
+      "skip": null
+    },
+    {
+      "name": "REL2 R2: only exact non-sign literals in js/act3d/chess-set-data.js are allowed",
+      "skip": null
+    },
+    {
+      "name": "REL2 R3: only exact non-sign literals in js/act3d/textures.js are allowed",
+      "skip": null
+    },
+    {
+      "name": "REL2 R4: only exact non-sign literals in js/guide.js are allowed",
+      "skip": null
+    },
+    {
+      "name": "REL2 OTHER ACT1F: only exact non-sign literals in js/act3d/chess-pieces.js are allowed",
+      "skip": null
+    },
+    {
+      "name": "REL2 scoped sign exceptions never allow the same literal in another file",
+      "skip": null
+    },
+    {
+      "name": "REL2 scoped sign entries reject missing fields, non-exact paths and shop-sign producers",
+      "skip": null
+    },
+    {
+      "name": "REL2 preserves legacy global signs except the approved SENS1 retirements",
+      "skip": null
+    },
+    {
+      "name": "REL2 R5: the float icon and all concatenated fishing icons ship",
+      "skip": null
+    },
+    {
+      "name": "REL2 R6: the fishing icon and every fish ID used by the module have shipped artwork",
+      "skip": null
+    },
+    {
+      "name": "REL2 fishing source has no missing module or static asset reference",
+      "skip": null
+    },
+    {
+      "name": "REL2 kite runtime URLs all ship with exact PNG provenance and exact HUD icon includes",
+      "skip": null
+    },
+    {
+      "name": "REL2 R7: the real planBuild text path strips fixture references from the release",
+      "skip": null
+    },
+    {
+      "name": "REL2 R7 dev: the QA branch still resolves a fixture exporting createGame",
+      "skip": null
+    },
+    {
+      "name": "REL2 R7: qaOnlyStrip requires exactly one original-source match and a quote-free replacement",
+      "skip": null
+    },
+    {
+      "name": "REL2 R7 guard: all shipped references resolving into tests/ are refused, even unreferenced modules",
+      "skip": null
+    },
+    {
+      "name": "REL2 R7 guard: an exact include cannot ship a file under tests/",
+      "skip": null
+    },
+    {
+      "name": "REL2: fishing map pins built by concatenation in js/life2.js are in the release plan",
+      "skip": null
+    }
+  ]
+}
