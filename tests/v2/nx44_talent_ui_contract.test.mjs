@@ -335,7 +335,7 @@ for(const lang of ['vi','en'])for(const override of [false,true])test(`${lang}: 
 });
 
 test('non-string shared helper output renders neutral unavailable copy in both languages',()=>{
- const result=spawnSync(process.execPath,['--import',fileURLToPath(new URL('../net/register.mjs',import.meta.url)),fileURLToPath(new URL('./fixtures/nx44/invalid_effect_case.mjs',import.meta.url))],{encoding:'utf8',timeout:120000});
+ const result=spawnSync(process.execPath,['--import',new URL('../net/register.mjs',import.meta.url).href,fileURLToPath(new URL('./fixtures/nx44/invalid_effect_case.mjs',import.meta.url))],{encoding:'utf8',timeout:120000});
  assert.equal(result.status,0,result.stdout+result.stderr);
  assert.match(result.stdout,/INVALID_EFFECT_OK cases=14/);
 });
