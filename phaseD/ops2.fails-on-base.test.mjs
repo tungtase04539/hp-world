@@ -9,6 +9,6 @@ test('regression: Mac work cannot consume the Windows overflow host limit',{skip
 });
 // Archived OPS2 rejection-policy check needs its original snapshot. The shipped
 // warn-and-queue policy remains covered by specq.next.test.mjs without that input.
-test('legacy OPS2 input: spec of 12289 bytes cannot be published after SPECCHK',{skip:baselineIssue('phaseD/specq.next.mjs')},async t=>{
+test('legacy OPS2 input: spec of 12289 bytes cannot be published after SPECCHK',{skip:!baseline&&'legacy OPS2 snapshot test: chạy khi OPS2_BASELINE=1'||baselineIssue('phaseD/specq.next.mjs')},async t=>{
   const r=await specFixture(t,{baseline:true,bytes:12289});assert.equal(r.queue.length,0,'oversize spec was enqueued');
 });
