@@ -47,12 +47,13 @@
 .pc-port[data-layout="port"] .pc-port-gauges { left: 8px; right: 8px; top: 36px; width: auto; font-size: 11px; }
 .pc-port[data-layout="port"] .pc-crane-readouts { display: flex; flex-wrap: wrap; gap: 2px 8px; padding: 4px 6px; line-height: 16px; }
 .pc-port[data-layout="port"] .pc-crane-arc { display: none; }
+.pc-port[data-layout="port"] .pc-crane-predictor, .pc-port[data-layout="port"] .pc-crane-offset { max-width: calc((100% - 24px) / 2); padding-block: 3px; }
 .pc-port[data-layout="port"] .pc-crane-stick { border-radius: 12px !important; max-width: none; min-width: 0; min-height: 0; width: 100%; height: 100%; }
 .pc-port[data-layout="port"] .pc-port-hint { position: static; grid-column: 1 / -1; grid-row: 1; transform: none; max-width: none; font-size: 11px; line-height: 16px; }
 .pc-port[data-layout="land"] .pc-port-controls { padding-right: 62px; gap: 8px; }
 .pc-port[data-layout="land"] .pc-crane-stick { min-width: 88px; min-height: 88px; max-width: 88px; }
 .pc-port[data-layout="land"] .pc-crane-hoist { position: static; height: 88px; }
-.pc-port[data-layout="land"] .pc-crane-readouts { padding: 4px; font-size: 11px; }
+.pc-port[data-layout="land"] .pc-crane-readouts { padding: 4px; font-size: 11px; line-height: 14px; }
 .pc-port[data-layout="land"] .pc-crane-arc { display: none; }
 .pc-port[data-motion="reduced"] .pc-crane-needle { transition: none; }
 @media (prefers-reduced-motion: reduce) { .pc-port [data-crane] { animation: none; transition: none; } }

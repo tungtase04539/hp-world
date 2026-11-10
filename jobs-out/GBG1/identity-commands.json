@@ -1,0 +1,214 @@
+[
+  {
+    "args": [
+      "tools/qa/gfx/xb2ch_probe.mjs",
+      "--gpu",
+      "--asset-root",
+      "C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\wt\\GBG1\\jobs-out\\GBG1\\assets-cache",
+      "--atomic-camera",
+      "--settled",
+      "--out",
+      "C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\wt\\GBG1\\jobs-out\\GBG1\\off-base-t3-r1",
+      "--tier",
+      "3",
+      "--base",
+      "433f29fb31f08504640c06474356f834e1619163"
+    ],
+    "log": "off-base-t3-r1.log",
+    "code": 1,
+    "startedAt": "2026-11-10T05:04:31.112Z",
+    "finishedAt": "2026-11-10T05:07:53.785Z"
+  },
+  {
+    "args": [
+      "tools/qa/gfx/xb2ch_probe.mjs",
+      "--gpu",
+      "--asset-root",
+      "C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\wt\\GBG1\\jobs-out\\GBG1\\assets-cache",
+      "--atomic-camera",
+      "--settled",
+      "--out",
+      "C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\wt\\GBG1\\jobs-out\\GBG1\\off-final-t3-r1",
+      "--tier",
+      "3"
+    ],
+    "log": "off-final-t3-r1.log",
+    "code": 0,
+    "startedAt": "2026-11-10T05:07:53.788Z",
+    "finishedAt": "2026-11-10T05:09:52.972Z"
+  },
+  {
+    "args": [
+      "tools/qa/gfx/xb2ch_compare.mjs",
+      "identity",
+      "C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\wt\\GBG1\\jobs-out\\GBG1\\off-base-t3-r1",
+      "C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\wt\\GBG1\\jobs-out\\GBG1\\off-final-t3-r1",
+      "C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\wt\\GBG1\\jobs-out\\GBG1\\identity-t3-r1.json"
+    ],
+    "log": "identity-t3-r1.log",
+    "code": 1,
+    "startedAt": "2026-11-10T05:09:52.974Z",
+    "finishedAt": "2026-11-10T05:09:53.672Z"
+  },
+  {
+    "args": [
+      "tools/qa/gfx/xb2ch_probe.mjs",
+      "--gpu",
+      "--asset-root",
+      "C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\wt\\GBG1\\jobs-out\\GBG1\\assets-cache",
+      "--atomic-camera",
+      "--settled",
+      "--out",
+      "C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\wt\\GBG1\\jobs-out\\GBG1\\off-base-t3-r2",
+      "--tier",
+      "3",
+      "--base",
+      "433f29fb31f08504640c06474356f834e1619163"
+    ],
+    "log": "off-base-t3-r2.log",
+    "code": 1,
+    "startedAt": "2026-11-10T05:09:53.691Z",
+    "finishedAt": "2026-11-10T05:12:25.643Z"
+  },
+  {
+    "args": [
+      "tools/qa/gfx/xb2ch_probe.mjs",
+      "--gpu",
+      "--asset-root",
+      "C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\wt\\GBG1\\jobs-out\\GBG1\\assets-cache",
+      "--atomic-camera",
+      "--settled",
+      "--out",
+      "C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\wt\\GBG1\\jobs-out\\GBG1\\off-final-t3-r2",
+      "--tier",
+      "3"
+    ],
+    "log": "off-final-t3-r2.log",
+    "code": 0,
+    "startedAt": "2026-11-10T05:12:25.645Z",
+    "finishedAt": "2026-11-10T05:14:12.843Z"
+  },
+  {
+    "args": [
+      "tools/qa/gfx/xb2ch_compare.mjs",
+      "identity",
+      "C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\wt\\GBG1\\jobs-out\\GBG1\\off-base-t3-r2",
+      "C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\wt\\GBG1\\jobs-out\\GBG1\\off-final-t3-r2",
+      "C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\wt\\GBG1\\jobs-out\\GBG1\\identity-t3-r2.json"
+    ],
+    "log": "identity-t3-r2.log",
+    "code": 1,
+    "startedAt": "2026-11-10T05:14:12.844Z",
+    "finishedAt": "2026-11-10T05:14:13.973Z"
+  },
+  {
+    "args": [
+      "tools/qa/gfx/xb2ch_probe.mjs",
+      "--gpu",
+      "--asset-root",
+      "C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\wt\\GBG1\\jobs-out\\GBG1\\assets-cache",
+      "--atomic-camera",
+      "--settled",
+      "--out",
+      "C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\wt\\GBG1\\jobs-out\\GBG1\\off-base-t3-r3",
+      "--tier",
+      "3",
+      "--base",
+      "433f29fb31f08504640c06474356f834e1619163"
+    ],
+    "log": "off-base-t3-r3.log",
+    "code": 0,
+    "startedAt": "2026-11-10T05:14:13.975Z",
+    "finishedAt": "2026-11-10T05:17:01.060Z"
+  },
+  {
+    "args": [
+      "tools/qa/gfx/xb2ch_probe.mjs",
+      "--gpu",
+      "--asset-root",
+      "C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\wt\\GBG1\\jobs-out\\GBG1\\assets-cache",
+      "--atomic-camera",
+      "--settled",
+      "--out",
+      "C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\wt\\GBG1\\jobs-out\\GBG1\\off-final-t3-r3",
+      "--tier",
+      "3"
+    ],
+    "log": "off-final-t3-r3.log",
+    "code": 1,
+    "startedAt": "2026-11-10T05:17:01.064Z",
+    "finishedAt": "2026-11-10T05:18:48.466Z"
+  },
+  {
+    "args": [
+      "tools/qa/gfx/xb2ch_compare.mjs",
+      "identity",
+      "C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\wt\\GBG1\\jobs-out\\GBG1\\off-base-t3-r3",
+      "C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\wt\\GBG1\\jobs-out\\GBG1\\off-final-t3-r3",
+      "C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\wt\\GBG1\\jobs-out\\GBG1\\identity-t3-r3.json"
+    ],
+    "log": "identity-t3-r3.log",
+    "code": 1,
+    "startedAt": "2026-11-10T05:18:48.469Z",
+    "finishedAt": "2026-11-10T05:18:49.445Z"
+  },
+  {
+    "args": [
+      "tools/qa/gfx/xb2ch_compare.mjs",
+      "identity",
+      "C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\wt\\GBG1\\jobs-out\\GBG1\\off-base-t3-r1",
+      "C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\wt\\GBG1\\jobs-out\\GBG1\\off-base-t3-r2",
+      "C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\wt\\GBG1\\jobs-out\\GBG1\\base-repeat-t3-r2.json"
+    ],
+    "log": "base-repeat-t3-r2.log",
+    "code": 1,
+    "startedAt": "2026-11-10T05:18:49.448Z",
+    "finishedAt": "2026-11-10T05:18:50.021Z"
+  },
+  {
+    "args": [
+      "tools/qa/gfx/xb2ch_compare.mjs",
+      "identity",
+      "C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\wt\\GBG1\\jobs-out\\GBG1\\off-base-t3-r1",
+      "C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\wt\\GBG1\\jobs-out\\GBG1\\off-base-t3-r3",
+      "C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\wt\\GBG1\\jobs-out\\GBG1\\base-repeat-t3-r3.json"
+    ],
+    "log": "base-repeat-t3-r3.log",
+    "code": 1,
+    "startedAt": "2026-11-10T05:18:50.023Z",
+    "finishedAt": "2026-11-10T05:18:50.516Z"
+  },
+  {
+    "args": [
+      "tools/qa/gfx/xb2ch_probe.mjs",
+      "--gpu",
+      "--asset-root",
+      "C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\wt\\GBG1\\jobs-out\\GBG1\\assets-cache",
+      "--atomic-camera",
+      "--settled",
+      "--out",
+      "C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\wt\\GBG1\\jobs-out\\GBG1\\off-base-t1",
+      "--tier",
+      "1",
+      "--base",
+      "433f29fb31f08504640c06474356f834e1619163"
+    ],
+    "log": "off-base-t1.log",
+    "code": 1,
+    "startedAt": "2026-11-10T05:18:50.517Z",
+    "finishedAt": "2026-11-10T05:21:31.616Z"
+  },
+  {
+    "args": [
+      "tools/qa/gfx/xb2ch_compare.mjs",
+      "identity",
+      "C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\wt\\GBG1\\jobs-out\\GBG1\\off-base-t1",
+      "C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\wt\\GBG1\\jobs-out\\GBG1\\off-final-t1",
+      "C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\wt\\GBG1\\jobs-out\\GBG1\\identity-t1.json"
+    ],
+    "log": "identity-t1.log",
+    "code": 1,
+    "startedAt": "2026-11-10T05:21:31.621Z",
+    "finishedAt": "2026-11-10T05:21:32.113Z"
+  }
+]

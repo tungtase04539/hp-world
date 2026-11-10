@@ -6,19 +6,99 @@ import { freezeData } from '../../shared/v2/econ.js';
 
 const finite = Number.isFinite;
 const pos3 = v => Array.isArray(v) && v.length === 3 && v.every(finite);
-export const createPortProps = Object.freeze(({ profile = 'T1', design = PORT_DESIGN, materialFactory,
+export const createPortProps = Object.freeze(({ profile = 'T1', design = PORT_DESIGN, materialFactory, materialPort,
   canvasFactory, remainingBudget } = {}) => {
   if (!design.budgets.classes.profiles.includes(profile)) throw TypeError('invalid_profile');
+  const thenable = value => value != null && typeof value.then === 'function';
+  if (materialPort != null && (thenable(materialPort) || materialPort.version !== 1 ||
+      typeof materialPort.bind !== 'function' || typeof materialPort.dispose !== 'function')) throw TypeError('invalid_material_port');
+  if (materialPort != null && materialFactory != null) throw TypeError('exclusive_material_ports');
   const root = new THREE.Group(); root.name = 'port-common';
   const geometries = new Set(), meshes = new Set(), materials = new Map(), ownedMaterials = new Set(), textures = new Set();
+  const bindings = new Set(), routes = { converted: 0, local: 0 };
   const cap = design.budgets.classes.outdoor, ceiling = Object.fromEntries(Object.keys(cap).map(k => [k, Math.min(cap[k][profile], remainingBudget?.[k] ?? Infinity)]));
   let disposed = false, atlas, normalAtlas;
   const normalEnabled = ['T3', 'T2', 'T2M'].includes(profile);
   const used = { calls: 0, tris: 0, texMiB: 0, particles: 0, lights: 0 };
   const ensure = () => { if (disposed) throw Error('disposed'); };
   const afford = (calls, tris, texture = 0) => used.calls + calls <= ceiling.calls && used.tris + tris <= ceiling.tris && used.texMiB + texture <= ceiling.texMiB;
-  const add = (group, calls, tris) => { root.add(group); used.calls += calls; used.tris += tris; return group; };
+  const add = (group, calls, tris, parent = root) => { parent.add(group); used.calls += calls; used.tris += tris; return group; };
   const keep = g => { geometries.add(g); return g; };
+  // A failed public build rolls back only that build, including a quay's nested
+  // fenders. Previously completed groups and their bindings stay usable.
+  let building = false;
+  const clean = (items, before, release) => {
+    const errors = [];
+    for (const item of [...items]) if (!before.has(item)) {
+      try { release(item); } catch (error) { errors.push(error); }
+      finally { items.delete(item); }
+    }
+    return errors;
+  };
+  const atomic = fn => (...args) => {
+    if (building) throw Error('reentrant_port_build');
+    const before = { geometries: new Set(geometries), meshes: new Set(meshes), textures: new Set(textures),
+      materials: new Set(ownedMaterials), bindings: new Set(bindings), children: new Set(root.children),
+      keys: new Set(materials.keys()), used: { ...used }, atlas, normalAtlas };
+    building = true;
+    try { return fn(...args); }
+    catch (error) {
+      for (const child of [...root.children]) if (!before.children.has(child)) root.remove(child);
+      const errors = [
+        ...clean(bindings, before.bindings, b => b.release()),
+        ...clean(meshes, before.meshes, m => { m.removeFromParent(); m.dispose?.(); }),
+        ...clean(geometries, before.geometries, g => g.dispose()),
+        ...clean(ownedMaterials, before.materials, m => m.dispose()),
+        ...clean(textures, before.textures, t => t.dispose()),
+      ];
+      for (const key of materials.keys()) if (!before.keys.has(key)) materials.delete(key);
+      atlas = before.atlas; normalAtlas = before.normalAtlas; Object.assign(used, before.used);
+      if (errors.length) throw new AggregateError([error, ...errors], 'port_build_cleanup');
+      throw error;
+    } finally { building = false; }
+  };
+  const parameters = (paintHex, mode = 0) => Object.freeze({ paintHex, shelter: 0, mode, offset: Object.freeze([0, 0]) });
+  const bind = (mesh, id, instances, map = null, normalMap = null) => {
+    if (!materialPort) return;
+    const descriptor = Object.freeze({ id, profile, token: design.materials[id],
+      instances: Object.freeze(instances), map, normalMap });
+    let offered, released = false;
+    const release = () => {
+      if (released) return;
+      released = true;
+      const value = offered?.release?.();
+      if (thenable(value)) { Promise.resolve(value).catch(() => {}); throw TypeError('async_material_release'); }
+    };
+    try {
+      offered = materialPort.bind(mesh, descriptor);
+      if (thenable(offered)) {
+        // Reject async binding while still releasing an eventual result.
+        Promise.resolve(offered).then(value => value?.release?.()).catch(() => {});
+        throw TypeError('async_material_binding');
+      }
+      if (!offered || !offered.material?.isMaterial || thenable(offered.material) ||
+          !['converted', 'local'].includes(offered.route) || typeof offered.release !== 'function' || thenable(offered.release)) throw TypeError('invalid_material_binding');
+      mesh.material = offered.material;
+      if (offered.route === 'local' && mesh.isInstancedMesh) {
+        instances.forEach((row, index) => mesh.setColorAt(index, new THREE.Color(row.paintHex)));
+        mesh.instanceColor.needsUpdate = true;
+      }
+      // A local route can retain the constructor's legacy material. Converted
+      // bindings shed an unused fallback immediately, never a borrowed material.
+      for (const [key, local] of materials) if (local !== mesh.material && ownedMaterials.has(local) &&
+          ![...meshes].some(other => other.material === local)) {
+        local.dispose(); ownedMaterials.delete(local); materials.delete(key);
+      }
+      const binding = { release() {
+        try { release(); }
+        finally { if (bindings.delete(binding)) routes[offered.route]--; }
+      } };
+      bindings.add(binding); routes[offered.route]++;
+    } catch (error) {
+      try { if (!thenable(offered)) release(); } catch (cleanup) { throw new AggregateError([error, cleanup], 'port_binding_cleanup'); }
+      throw error;
+    }
+  };
   const whiteVertices = g => {
     // Instance colours multiply vertex colours. Supply white explicitly rather than
     // relying on an absent attribute's renderer-dependent default.
@@ -120,7 +200,7 @@ export const createPortProps = Object.freeze(({ profile = 'T1', design = PORT_DE
     const size = slotId === '40ft' ? 'c40' : 'c20';
     return freezeData({ ...castingSockets(size, { floor: row.centre }), deckY: design.vehicles.vehicles.skeletal_trailer_40.dims.deckY });
   };
-  const container = ({ size = 'c20', instances = [{ position: [0, 0, 0] }] } = {}) => {
+  const container = atomic(({ size = 'c20', instances = [{ position: [0, 0, 0] }] } = {}) => {
     ensure(); const d = dim(size);
     if (!Array.isArray(instances) || !instances.length || instances.length > design.tuning.props.maxInstancesPerBatch ||
         instances.some(i => !pos3(i.position) || (i.yaw !== undefined && !finite(i.yaw)) || (i.colour !== undefined && !design.props.container.palette.some(([k]) => k === i.colour)))) throw TypeError('invalid_instances');
@@ -138,24 +218,29 @@ export const createPortProps = Object.freeze(({ profile = 'T1', design = PORT_DE
     }
     const points = geometry.attributes.position;
     for (let i = 0; i < points.count; i++) if (Math.abs(points.getY(i)) < 1e-6) points.setY(i, 0);
-    const mat = material('prop.container_paint', materialFactory ? null : wearAtlas());
+    const map = materialFactory ? null : wearAtlas();
+    const mat = material('prop.container_paint', map);
     const mesh = new THREE.InstancedMesh(geometry, mat, instances.length); mesh.name = 'iso-shells';
     meshes.add(mesh);
     const matrix = new THREE.Matrix4(), q = new THREE.Quaternion(), scale = new THREE.Vector3(1, 1, 1);
+    const paints = [];
     instances.forEach((i, n) => {
       q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), i.yaw ?? 0);
       matrix.compose(new THREE.Vector3(...i.position), q, scale); mesh.setMatrixAt(n, matrix);
-      mesh.setColorAt(n, new THREE.Color(design.props.colours[i.colour ?? design.props.container.palette[n % design.props.container.palette.length][0]]));
+      const paintHex = design.props.colours[i.colour ?? design.props.container.palette[n % design.props.container.palette.length][0]];
+      if (materialPort) paints.push(parameters(paintHex, 3));
+      else mesh.setColorAt(n, new THREE.Color(paintHex));
       const sockets = castingSockets(size);
       const attach = new THREE.Group(); attach.name = 'castings-' + n; attach.position.fromArray(i.position); attach.quaternion.copy(q);
       for (const side of ['bottom', 'top']) sockets[side].forEach((p, index) => { const point = new THREE.Object3D(); point.name = 'casting-' + side + '-' + (index + 1); point.position.fromArray(p); attach.add(point); });
       group.add(attach);
     });
     mesh.instanceMatrix.needsUpdate = true; if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-    mesh.computeBoundingSphere(); group.add(mesh); group.userData.dimensions = { ...d }; group.userData.trisPerInstance = 12;
+    mesh.computeBoundingSphere(); bind(mesh, 'prop.container_paint', paints, map, normalAtlas ?? null);
+    group.add(mesh); group.userData.dimensions = { ...d }; group.userData.trisPerInstance = 12;
     return add(group, 1, 12 * instances.length);
-  };
-  const fenders = ({ positions = [[0, -0.7, 0]] } = {}) => {
+  });
+  const makeFenders = ({ positions = [[0, -0.7, 0]] } = {}, parent = root) => {
     ensure(); if (!Array.isArray(positions) || positions.some(p => !pos3(p))) throw TypeError('invalid_positions');
     const group = new THREE.Group(); group.name = 'port-fenders';
     const seg = design.tuning.props.fenderSegments[profile], tris = 4 * seg * positions.length;
@@ -163,11 +248,16 @@ export const createPortProps = Object.freeze(({ profile = 'T1', design = PORT_DE
     const geometry = keep(whiteVertices(new THREE.CylinderGeometry(0.5, 0.5, 2, seg, 1)));
     const mesh = new THREE.InstancedMesh(geometry, material('veh.rubber'), positions.length), matrix = new THREE.Matrix4();
     meshes.add(mesh);
-    positions.forEach((p, i) => { matrix.makeTranslation(...p); mesh.setMatrixAt(i, matrix); mesh.setColorAt(i, new THREE.Color(design.props.colours['port.ctr_grey'])); });
-    mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor.needsUpdate = true; mesh.computeBoundingSphere(); group.add(mesh);
-    return add(group, 1, tris);
+    const paints = [];
+    positions.forEach((p, i) => { matrix.makeTranslation(...p); mesh.setMatrixAt(i, matrix);
+      const paintHex = design.props.colours['port.ctr_grey'];
+      if (materialPort) paints.push(parameters(paintHex)); else mesh.setColorAt(i, new THREE.Color(paintHex)); });
+    mesh.instanceMatrix.needsUpdate = true; if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    mesh.computeBoundingSphere(); bind(mesh, 'veh.rubber', paints); group.add(mesh);
+    return add(group, 1, tris, parent);
   };
-  const quay = ({ lengthM = design.tuning.props.quayDefaultLengthM, widthM = design.tuning.props.quayWidthM,
+  const fenders = atomic(makeFenders);
+  const quay = atomic(({ lengthM = design.tuning.props.quayDefaultLengthM, widthM = design.tuning.props.quayWidthM,
     withFenders = true, alreadyPresent = false } = {}) => {
     ensure(); if (!finite(lengthM) || lengthM <= 0 || lengthM > 240 || !finite(widthM) || widthM <= 0) throw TypeError('invalid_quay');
     const group = new THREE.Group(); group.name = 'port-quay';
@@ -177,27 +267,42 @@ export const createPortProps = Object.freeze(({ profile = 'T1', design = PORT_DE
     if (withFenders) for (let x = 6; x < lengthM; x += 12) positions.push([x - lengthM / 2, -0.7, -widthM / 2 - .65]);
     const tri = 24 + positions.length * 4 * design.tuning.props.fenderSegments[profile];
     if (tri > design.props.props.quay.tris[profile] || !afford(1 + (positions.length ? 1 : 0), tri)) { group.userData.cut = 'scene_budget'; return group; }
-    const slab = new THREE.BoxGeometry(lengthM, design.tuning.props.quayDepthM, widthM); slab.translate(0, -design.tuning.props.quayDepthM / 2, 0);
-    const edge = new THREE.BoxGeometry(lengthM, 0.012, 0.2); edge.translate(0, 0.006, -widthM / 2 + 0.4);
+    const slab = keep(new THREE.BoxGeometry(lengthM, design.tuning.props.quayDepthM, widthM)); slab.translate(0, -design.tuning.props.quayDepthM / 2, 0);
+    const edge = keep(new THREE.BoxGeometry(lengthM, 0.012, 0.2)); edge.translate(0, 0.006, -widthM / 2 + 0.4);
+    const paints = [];
     for (const [g, col] of [[slab, design.materials['ground.concrete_yard'].albedo_srgb.typ], [edge, design.props.colours['port.quay_edge']]]) {
       const colour = new THREE.Color(col), values = [];
-      for (let i = 0; i < g.attributes.position.count; i++) values.push(colour.r, colour.g, colour.b);
+      for (let i = 0; i < g.attributes.position.count; i++) {
+        values.push(colour.r, colour.g, colour.b);
+        if (materialPort) paints.push(parameters(col));
+      }
       g.setAttribute('color', new THREE.Float32BufferAttribute(values, 3));
     }
     const merged = keep(mergeGeometries([slab, edge])); slab.dispose(); edge.dispose();
-    group.add(new THREE.Mesh(merged, material('ground.concrete_yard'))); add(group, 1, 24);
-    if (positions.length) { const f = fenders({ positions }); group.add(f); }
+    geometries.delete(slab); geometries.delete(edge);
+    const mesh = new THREE.Mesh(merged, material('ground.concrete_yard'));
+    meshes.add(mesh); bind(mesh, 'ground.concrete_yard', paints); group.add(mesh);
+    if (!materialPort) add(group, 1, 24);
+    if (positions.length) { const f = makeFenders({ positions }, materialPort ? group : root); if (!materialPort) group.add(f); }
+    if (materialPort) add(group, 1, 24);
     group.userData.tris = tri; return group;
-  };
+  });
   const stats = () => freezeData({ profile, ...used, remaining: Object.fromEntries(Object.entries(ceiling).map(([k, v]) => [k, v - used[k]])),
-    geometries: geometries.size, ownedMaterials: ownedMaterials.size, textures: textures.size, disposed });
+    geometries: geometries.size, ownedMaterials: ownedMaterials.size, textures: textures.size, disposed,
+    ...(materialPort ? { bindings: bindings.size, routes: { ...routes } } : {}) });
   const dispose = () => {
-    if (disposed) return; disposed = true;
+    if (disposed) return;
+    if (building) throw Error('reentrant_port_dispose');
+    disposed = true;
     root.removeFromParent(); root.clear();
-    for (const m of meshes) m.dispose();
-    for (const g of geometries) g.dispose(); for (const m of ownedMaterials) m.dispose(); for (const t of textures) t.dispose();
-    meshes.clear(); geometries.clear(); ownedMaterials.clear(); materials.clear(); textures.clear();
+    const none = new Set(), errors = [
+      ...clean(bindings, none, b => b.release()), ...clean(meshes, none, m => m.dispose?.()),
+      ...clean(geometries, none, g => g.dispose()), ...clean(ownedMaterials, none, m => m.dispose()),
+      ...clean(textures, none, t => t.dispose()),
+    ];
+    materials.clear();
     for (const k of Object.keys(used)) used[k] = 0;
+    if (errors.length) throw new AggregateError(errors, 'port_dispose_cleanup');
   };
   return Object.freeze({ root, container: Object.freeze(container), quay: Object.freeze(quay), fenders: Object.freeze(fenders),
     castingSockets: Object.freeze(castingSockets), truckSlot: Object.freeze(truckSlot), stats: Object.freeze(stats), dispose: Object.freeze(dispose) });

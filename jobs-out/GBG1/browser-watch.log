@@ -1,0 +1,19 @@
+node:internal/errors:985
+  const err = new Error(message);
+              ^
+
+Error: Command failed: taskkill /PID 49648 /T /F
+    at genericNodeError (node:internal/errors:985:15)
+    at wrappedFn (node:internal/errors:539:14)
+    at checkExecSyncError (node:child_process:925:11)
+    at execFileSync (node:child_process:961:15)
+    at file:///C:/Users/Admin/hp-world-work/phaseD/jobs/wt/GBG1/jobs-out/GBG1/browser-watch.mjs:10:35 {
+  status: 255,
+  signal: null,
+  output: [ null, null, null ],
+  pid: 3288,
+  stdout: null,
+  stderr: null
+}
+
+Node.js v24.15.0

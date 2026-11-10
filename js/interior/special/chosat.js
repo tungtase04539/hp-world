@@ -13,12 +13,13 @@ export const stallPlate=Object.freeze((slotId,name)=>{
   return clean&&!isBrand(clean)&&!brandWatchHit(clean)?`${number}\n${clean}`:number;
 });
 function lookup(map,id){return map instanceof Map?map.get(id):map?.[id];}
-export function createChosatScene({tier=1,cell='chosat_1A',lots={},now=0,npcFill=true}={}){
+export function createChosatScene({tier=1,cell='chosat_1A',lots={},now=0,npcFill=true,materialPort}={}){
   if(!Number.isFinite(now)||typeof npcFill!=='boolean')throw TypeError('invalid_market_options');
   let lotStates=lots,clock=now,lastHours=marketHoursState(gameHourFloat(clock)).state;
-  function build(id,t){
+  function build(id,t,options){
     const c=DATA.market.cells.find(c=>c.id===id);if(!c)throw TypeError('unknown_market_cell');
-    const kit=createKit(DATA,t),group=new THREE.Group(),hours=marketHoursState(gameHourFloat(clock)),states={},sellers=[],pools=[];
+    const kit=createKit(DATA,t,options),group=new THREE.Group(),hours=marketHoursState(gameHourFloat(clock)),states={},sellers=[],pools=[];
+    try{
     shell(kit,c);group.add(kit.floor(c,c.floorFinish,c.floorFinish.split('.')[1]));
     for(const r of c.rects)if(r.key&&r.prop!=='decal'){
       if(r.prop==='stair_run')marketStair(kit,r,group);else kit.prop(r,{fade:r.prop==='market_column'?'column':false});
@@ -82,14 +83,15 @@ export function createChosatScene({tier=1,cell='chosat_1A',lots={},now=0,npcFill
     kit.build(group);
     if(pools.length){const lights=kit.lightPools(pools,{opacity:hours.state==='early'?.6:.5});lights.name='special-stall-pools';group.add(lights);}
     const fade=[];for(const [p,s]of [[[c.W,.15,c.D/2],[.18,.3,c.D]],[[c.W/2,.15,c.D],[c.W,.3,.18]]]){
-      const mat=kit.own(new THREE.MeshLambertMaterial({color:kit.colour('w.mint'),transparent:true,opacity:.25})),geo=kit.own(new THREE.BoxGeometry(...s)),m=new THREE.Mesh(geo,mat);m.position.set(...p);group.add(m);fade.push(m);
+      const mat=kit.own(new THREE.MeshLambertMaterial({color:kit.colour('w.mint'),transparent:true,opacity:.25})),geo=kit.own(new THREE.BoxGeometry(...s)),m=new THREE.Mesh(geo,mat);m.position.set(...p);kit.bind(m,'matte',{feature:'cutaway'});group.add(m);fade.push(m);
     }
     const pointPositions=[[9,4,4],[21,4,11],[3,4,16],[27,4,16]].slice(0,DATA.lights.points['T'+t]);
     for(const p of pointPositions){const l=new THREE.PointLight(kit.colour(hours.bulbs?'l.warm':'l.tube'),1.2,7,2);l.position.set(...p);group.add(l);}
     const staticStats=measure(group);staticStats.triangles-=sellers.length*36;
-    return {cell:c,group,fade,occlude:kit.occlude,occluders:kit.occluders,labels:kit.labels,staticStats,stats:()=>({stalls:states,npcSellers:sellers.length,hours:hours.state,poolStalls:pools.length/2,occlusion:Object.fromEntries(['column','truss'].map(kind=>[kind,kit.occluders.reduce((n,o)=>n+o.kinds.filter((k,i)=>k===kind&&o.opacity.getX(i)===.25).length,0)]))}),dispose(){kit.dispose();group.clear();}};
+    return {cell:c,group,fade,occlude:kit.occlude,occluders:kit.occluders,labels:kit.labels,staticStats,stats:()=>({...materialPort?kit.stats():{},stalls:states,npcSellers:sellers.length,hours:hours.state,poolStalls:pools.length/2,occlusion:Object.fromEntries(['column','truss'].map(kind=>[kind,kit.occluders.reduce((n,o)=>n+o.kinds.filter((k,i)=>k===kind&&o.opacity.getX(i)===.25).length,0)]))}),dispose(){try{kit.dispose();}finally{group.clear();}}};
+    }catch(error){try{kit.dispose();}finally{group.clear();}throw error;}
   }
-  const view=createView(DATA,{tier,cell,now},build),baseUpdate=view.update;
+  const view=createView(DATA,{tier,cell,now,materialPort},build),baseUpdate=view.update;
   view.setLotStates=map=>{if(!map||typeof map!=='object')throw TypeError('invalid_lot_states');lotStates=map;view.rebuild();};
   view.update=state=>{
     if(Number.isFinite(state?.now))clock=state.now;
@@ -111,7 +113,7 @@ function marketStair(kit,record,group){
   geo.translate(0,0,-(length-.03)/2);geo.rotateY(Math.PI/2);
   const mat=kit.own(new THREE.MeshStandardMaterial({color:kit.colour('m.iron_green'),roughness:.55,metalness:.25}));
   const stringers=kit.own(new THREE.InstancedMesh(geo,mat,2));stringers.name='special-stair-stringers';
-  const dummy=new THREE.Object3D();[.04,record.d-.04].forEach((z,i)=>{dummy.position.set((first.p[0]+last.p[0])/2,(first.p[1]+last.p[1])/2-.12,z);dummy.rotation.z=Math.atan2(rise,run);dummy.updateMatrix();stringers.setMatrixAt(i,parent.clone().multiply(dummy.matrix));});stringers.computeBoundingSphere();group.add(stringers);
+  const dummy=new THREE.Object3D();[.04,record.d-.04].forEach((z,i)=>{dummy.position.set((first.p[0]+last.p[0])/2,(first.p[1]+last.p[1])/2-.12,z);dummy.rotation.z=Math.atan2(rise,run);dummy.updateMatrix();stringers.setMatrixAt(i,parent.clone().multiply(dummy.matrix));});stringers.computeBoundingSphere();kit.bind(stringers,'metal',{primitive:'stringer',paint:kit.colour('m.iron_green'),feature:'stringer'});group.add(stringers);
 }
 
 // Three additional authored hues per wing, shared across its goods families.

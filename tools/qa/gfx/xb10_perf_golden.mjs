@@ -117,9 +117,10 @@ export function describeUnknownTexture(texture,reference=null) {
     imageType:text(read(read(image,'constructor'),'name')),format:read(texture,'format'),type:read(texture,'type'),gfx2:read(data,'gfx2')===true};
 }
 // Browser function kept self-contained so CLI regression tests can use a mocked launcher.
-export async function collectWindow(page,{frames=60,deadlineMs=1200000}={}) {
-  return page.evaluate(async function collectWindowInPage({frames,deadlineMs,describeSource}) {
+export async function collectWindow(page,{frames=60,deadlineMs=1200000,cooperativeYield=false}={}) {
+  return page.evaluate(async function collectWindowInPage({frames,deadlineMs,describeSource,cooperativeYield}) {
     const h=__hp,s=h.gfx.stats,start=performance.now();let completed=0,off=()=>{},timer;
+    const pause=()=>cooperativeYield&&globalThis.scheduler?.yield?globalThis.scheduler.yield():new Promise(r=>setTimeout(r,0));
     const tick=setInterval(()=>s.bytes(),25);
     try{
       await new Promise((resolve,reject)=>{timer=setTimeout(()=>{off();reject(Error('Completed rendered-frame deadline exceeded'));},deadlineMs);off=h.hooks.on('rendered',()=>{if(++completed>=frames){off();clearTimeout(timer);resolve();}});});
@@ -128,7 +129,7 @@ export async function collectWindow(page,{frames=60,deadlineMs=1200000}={}) {
       const until=performance.now()+90000;
       while(bytes.pending||!Number.isFinite(bytes.measuredAt)){
         if(performance.now()>=until)throw Error('Cooperative bytes scan deadline exceeded');
-        await new Promise(r=>setTimeout(r,0));bytes=s.bytes();
+        await pause();bytes=s.bytes();
       }
       const bytesAtWindowCutoff=Object.fromEntries(['texMiB','geoMiB','rtMiB','gfx2TexMiB','measuredAt','pending'].map(k=>[k,w[k]]));
       Object.assign(w,bytes); // The raw count window includes the completed memory scan.
@@ -146,13 +147,13 @@ export async function collectWindow(page,{frames=60,deadlineMs=1200000}={}) {
         if(o.isObject3D){const label=o.name?'('+o.name+')':'';for(const k of ['children','material','background','environment'])push(o[k],label+'.'+k);push(o.skeleton?.boneTexture,label+'.skeleton.boneTexture');push(o.shadow?.map,label+'.shadow.map');push(o.shadow?.mapPass,label+'.shadow.mapPass');}
         else if(Array.isArray(o))o.forEach((value,i)=>push(value,'['+i+']'));
         else for(const k in o)if(!['parent','renderer','scene','camera','userData'].includes(k))push(o[k],'.'+k);
-        if(++steps%64===0)await new Promise(r=>setTimeout(r,0));
+        if(++steps%64===0)await pause();
       }
       const {resolveProfile}=await import('/js/gfx/bench.js');
       unknownTextureDetails.sort((a,b)=>String(a.uuid).localeCompare(String(b.uuid)));unknownTextureIds.sort();
       return {w,bytes,completed,elapsedMs,tier:h.tier,gpu:h.gpu,...resolveProfile(h,new URLSearchParams(location.search).get('qaProfile')),memoryAudit:{bytesAtWindowCutoff,compressedArrayTextures,unknownTextureIds,unknownTextureDetails,unknownTextures:bytes.unknownTextures,unknownTextureCountMatches:unknownTextureDetails.length===bytes.unknownTextures},programs:h.renderer.info.programs?.length??null};
     }finally{off();clearTimeout(timer);clearInterval(tick);}
-  },{frames,deadlineMs,describeSource:describeUnknownTexture.toString()});
+  },{frames,deadlineMs,cooperativeYield,describeSource:describeUnknownTexture.toString()});
 }
 const nonempty=v=>typeof v==='string'&&v.trim().length>0;
 const usableUuid=v=>nonempty(v)&&!/^0+(?:-0+)*$/.test(v.trim());

@@ -1,0 +1,15 @@
+{
+  "cmd": "node",
+  "args": [
+    "C:/Users/Admin/hp-world-work/box-attach/primer/test_select.mjs",
+    "--base",
+    "noibo",
+    "--json"
+  ],
+  "startedAt": "2026-11-10T03:44:26.271Z",
+  "finishedAt": "2026-11-10T03:44:29.162Z",
+  "timeoutMs": 120000,
+  "timedOut": false,
+  "code": 0,
+  "signal": null
+}

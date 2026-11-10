@@ -17,6 +17,8 @@ const out=path.resolve(arg('out','/work/evidence/xb2ch/probe')),frames=Number(ar
 const settled=args.includes('--settled'),stableFrames=Number(arg('stable-frames','6'));
 const drawSamples=args.includes('--draw-samples'),atomicCamera=args.includes('--atomic-camera');
 const uploadAudit=args.includes('--upload-audit');
+const hardware=args.includes('--gpu'),assetRoot=path.resolve(arg('asset-root',root));
+if(hardware&&!process.env.HPWORLD_GPU_LOCK&&!process.env.HPWORLD_GPU_LOCK_DGPU)throw Error('GPU probe requires gpulock.mjs run --');
 const ids=arg('scenes','C1,C2,C3,C4,C5,C6,C7,C8').split(',');
 const conditions=arg('conditions','day,night').split(',');
 fs.mkdirSync(out,{recursive:true});
@@ -30,15 +32,16 @@ const save=()=>fs.writeFileSync(path.join(out,'result.json'),JSON.stringify(repo
 const sources=['js/main.js','js/world.js','js/citygen.js','js/npc4.js','js/gfx/kits/runtime.js','js/gfx/kits/worker.js','js/gfx/kits/cache.js','js/gfx/materials/kit_emit.js','js/gfx/materials/facade_card.js','js/gfx/kits/render_consts.js','content/gfx/material_residency.json'];
 for(const rel of sources)report.sourceHashes[rel]=sha(read(rel));
 const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.wasm':'application/wasm','.css':'text/css','.glb':'model/gltf-binary','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.woff2':'font/woff2','.jpg':'image/jpeg','.ktx2':'image/ktx2'};
-let server,browser;
+let server,browser,releaseGpu,browserAudit;
 try{
+ if(hardware){const {acquireGpu}=await import('../gpulock.mjs');releaseGpu=await acquireGpu('GBG1 XB2c strict probe',120000);}
  server=http.createServer((req,res)=>{
   let rel;try{rel=decodeURIComponent(new URL(req.url,'http://local').pathname).replace(/^\/+/, '')||'index.html';}catch{res.writeHead(400).end();return;}
   if(rel.split('/').includes('..')||rel.includes('\\')||rel.includes('\0')){res.writeHead(403).end();return;}
   try{
    let file=path.join(root,rel),data;
    if(base&&!/^assets(?:_lite)?\//.test(rel))data=read(rel);
-   else{if(!fs.existsSync(file)&&rel.startsWith('assets/'))file=path.join(root,'assets_lite',rel.slice(7));data=fs.readFileSync(file);}
+   else{if(!fs.existsSync(file)&&/^assets(?:_lite)?\//.test(rel))file=path.join(assetRoot,rel);if(!fs.existsSync(file)&&rel.startsWith('assets/'))file=path.join(assetRoot,'assets_lite',rel.slice(7));data=fs.readFileSync(file);}
    if(rel==='js/cellsink.js'){
     const before=sha(data);data=Buffer.from(patchCellAtlasSource(data.toString(),314159));
     report.overrides.push({rel,reason:'same seeded cell-atlas allocator in both trees',before,after:sha(data)});
@@ -53,8 +56,10 @@ try{
  });
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  const origin='http://127.0.0.1:'+server.address().port;
- const {chromium}=await import('/usr/local/lib/node_modules/playwright-core/index.mjs');
- browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-background-networking','--mute-audio','--disable-background-timer-throttling','--disable-renderer-backgrounding']});
+ const {PW_URL}=await import('../pw.mjs'),{gpuChromeArgs}=await import('../gpulock.mjs');
+ const pw=await import(hardware?PW_URL:'/usr/local/lib/node_modules/playwright-core/index.mjs'),{chromium}=pw;
+ if(hardware){const {createBrowserAudit}=await import('./xb5b_accept.mjs');process.env.HPW_CHROME_AUDIT=path.join(out,'chrome-processes.jsonl');browserAudit=createBrowserAudit(pw);}
+ browser=await chromium.launch({executablePath:hardware?(process.env.CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe'):'/usr/bin/chromium',timeout:60000,args:['--no-sandbox','--disable-dev-shm-usage',...(hardware?['--use-angle=d3d11','--enable-gpu','--ignore-gpu-blocklist',...gpuChromeArgs()]:['--use-angle=swiftshader','--enable-unsafe-swiftshader']),'--disable-background-networking','--mute-audio','--disable-background-timer-throttling','--disable-renderer-backgrounding']});
  const context=await browser.newContext({viewport:{width:384,height:216},deviceScaleFactor:1,serviceWorkers:'block'});
  await context.addInitScript(virtualClockInit,{seed:314159});
  if(uploadAudit)await context.addInitScript(()=>{
@@ -118,6 +123,7 @@ try{
  for(const s of json.scenes)s.conditions={day:{hour:'12:00',weather:'clear',date:'2026-10-04'},night:{hour:'19:30',weather:'clear',date:'2026-10-04'}};
  await page.evaluate(data=>__hp.golden.load(data),json);
  report.renderer=await page.evaluate(()=>({tier:__hp.tier,gpu:__hp.gpu,chromium:navigator.userAgent}));
+ if(hardware&&(!report.renderer.gpu||/swiftshader|software|unknown/i.test(report.renderer.gpu)))throw Error('Real GPU renderer required');
  for(const [index,scene]of json.scenes.map((scene,index)=>[index,scene]).filter(([,scene])=>ids.includes(scene.id)))for(const condition of conditions){
   report.phase=scene.id+'_'+condition;save();
   const row={id:report.phase};
@@ -183,5 +189,5 @@ try{
  report.pass=!report.pageErrors.length&&!report.consoleErrors.length&&!report.missing.length&&!report.httpErrors.length&&!report.resourceFailures.length&&!report.assetFetch.failed.length&&report.views.every(v=>v.prepared.ready&&v.drawSettle.ready&&(!settled||v.settle.ready)&&v.pixels.std>=4)&&(!kits||report.start.kits?.ready===true);
  report.phase='complete';save();
 }catch(e){report.error=String(e.stack||e);save();process.exitCode=1;}
-finally{await browser?.close();if(server)await new Promise(resolve=>{server.close(resolve);server.closeAllConnections();});save();}
+finally{await browser?.close();if(browserAudit){report.browserAudit=browserAudit.finish();report.pass=report.pass&&report.browserAudit.status==='PASS';}if(server)await new Promise(resolve=>{server.close(resolve);server.closeAllConnections();});releaseGpu?.();save();}
 if(!report.pass)process.exitCode=1;

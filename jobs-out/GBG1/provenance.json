@@ -1,0 +1,12 @@
+{
+  "base": "433f29fb31f08504640c06474356f834e1619163",
+  "head": "433f29fb31f08504640c06474356f834e1619163",
+  "assets": "0120be106238e95d8db230ce960061a1defa15ec",
+  "preparedAt": "2026-11-10T03:44:23.282Z",
+  "assetPaths": [
+    "assets_lite",
+    "assets/horizon",
+    "assets/audio",
+    "assets/n2s"
+  ]
+}

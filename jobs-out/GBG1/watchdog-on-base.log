@@ -1,0 +1,30 @@
+✖ FIX2FU watchdog preserves the probe exit and summary on normal completion (25.4455ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 155.4902
+
+✖ failing tests:
+
+test at tests\fix2fu_watchdog.test.mjs:27:1
+✖ FIX2FU watchdog preserves the probe exit and summary on normal completion (25.4455ms)
+  Error: ENOENT: no such file or directory, scandir 'C:\proc'
+      at Object.readdirSync (node:fs:1570:26)
+      at processes (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/GBG1-base/tools/qa/gfx/xb10_watchdog.mjs:11:24)
+      at remember (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/GBG1-base/tools/qa/gfx/xb10_watchdog.mjs:33:18)
+      at file:///C:/Users/Admin/hp-world-work/phaseD/jobs/GBG1-base/tools/qa/gfx/xb10_watchdog.mjs:93:5
+      at new Promise (<anonymous>)
+      at runWithWatchdog (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/GBG1-base/tools/qa/gfx/xb10_watchdog.mjs:50:10)
+      at TestContext.<anonymous> (file:///C:/Users/Admin/hp-world-work/phaseD/jobs/GBG1-base/tests/fix2fu_watchdog.test.mjs:30:24)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.start (node:internal/test_runner/test:1096:17) {
+    errno: -4058,
+    code: 'ENOENT',
+    syscall: 'scandir',
+    path: 'C:\\proc'
+  }

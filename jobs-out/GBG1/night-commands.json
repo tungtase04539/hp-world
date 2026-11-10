@@ -1,0 +1,56 @@
+[
+  {
+    "args": [
+      "tools/qa/gfx/xb2ch_probe.mjs",
+      "--gpu",
+      "--asset-root",
+      "C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\wt\\GBG1\\jobs-out\\GBG1\\assets-cache",
+      "--atomic-camera",
+      "--settled",
+      "--out",
+      "C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\wt\\GBG1\\jobs-out\\GBG1\\off-final-t1",
+      "--tier",
+      "1"
+    ],
+    "log": "off-final-t1.log",
+    "code": 0,
+    "startedAt": "2026-11-10T05:02:22.887Z",
+    "finishedAt": "2026-11-10T05:03:47.974Z"
+  },
+  {
+    "args": [
+      "tools/qa/gfx/xb2ch_probe.mjs",
+      "--gpu",
+      "--asset-root",
+      "C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\wt\\GBG1\\jobs-out\\GBG1\\assets-cache",
+      "--atomic-camera",
+      "--settled",
+      "--out",
+      "C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\wt\\GBG1\\jobs-out\\GBG1\\on-final-t1",
+      "--tier",
+      "1",
+      "--kits",
+      "--scenes",
+      "C2",
+      "--conditions",
+      "night"
+    ],
+    "log": "on-final-t1.log",
+    "code": 0,
+    "startedAt": "2026-11-10T05:03:47.975Z",
+    "finishedAt": "2026-11-10T05:04:30.573Z"
+  },
+  {
+    "args": [
+      "tools/qa/gfx/xb2ch_compare.mjs",
+      "night",
+      "C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\wt\\GBG1\\jobs-out\\GBG1\\off-final-t1",
+      "C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\wt\\GBG1\\jobs-out\\GBG1\\on-final-t1",
+      "C:\\Users\\Admin\\hp-world-work\\phaseD\\jobs\\wt\\GBG1\\jobs-out\\GBG1\\night-t1.json"
+    ],
+    "log": "night-t1.log",
+    "code": 0,
+    "startedAt": "2026-11-10T05:04:30.574Z",
+    "finishedAt": "2026-11-10T05:04:30.949Z"
+  }
+]
