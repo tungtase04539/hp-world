@@ -18,7 +18,7 @@ const intersects=(a,b,gap=6)=>a.left<b.right+gap&&a.right>b.left-gap&&a.top<b.bo
 // Prefer the projected point; move only far enough to clear HUD, other labels and
 // the stage edge. Measurements include borders and wrapping, not guessed widths.
 function placeGuide(node,anchor,area,occupied,soft=[]){
-  const {width,height}=node.getBoundingClientRect(),clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+  const rect=node.getBoundingClientRect(),width=rect.width/(area.scaleX??1),height=rect.height/(area.scaleY??1),clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
   const xs=[anchor.x-width/2,area.left,area.right-width],ys=[anchor.y-height/2,area.top,area.bottom-height];
   for(const r of occupied){xs.push(r.left-width-8,r.right+8);ys.push(r.top-height-8,r.bottom+8);}
   // `soft` rects (the container) are avoided when a free spot exists, else ignored.
@@ -91,11 +91,15 @@ export const mountCrane = Object.freeze((options={})=>{
     if(hint)controls.append(hint);
     const make=(tag,id,text,parent)=>{const el=doc.createElement(tag);el.dataset.crane=id;el.className='pc-crane-'+id;if(text!==undefined)el.textContent=text;parent?.append(el);return el;};
     const listen=(target,type,fn)=>{target?.addEventListener(type,fn);disposers.push(()=>target?.removeEventListener(type,fn));};
+    // Lazy styles can change both the stage and label sizes without advancing
+    // the replay clock. Never retain measurements made before those styles load.
+    for(const link of doc.head.querySelectorAll?.('link[data-port-css]')??[])listen(link,'load',()=>{layoutBounds=null;});
     const button=(id,text,parent=controls)=>{const b=make('button',id,text,parent);b.setAttribute('type','button');return b;};
     const panel=make('div','readouts',undefined,gauges),sway=make('div','sway','Êm · 0,0°',panel),arc=make('div','arc',undefined,panel),needle=make('span','needle','│',arc),
       height=make('div','height','Cao 1,0 m',panel),speed=make('div','speed','Hạ 0,0 m/s',panel),touchdown=make('div','touchdown','Đặt êm',panel),wind=make('div','wind','Không gió',panel);
     const overlay=make('div','overlay',undefined,stage),brackets=make('div','brackets',undefined,overlay),drop=make('div','dropline','│',overlay),
       prediction=make('div','predictor','Dự đoán 0,8 s',overlay),offset=make('div','offset','',overlay),signalChip=make('div','signal','',overlay),status=make('div','status','',overlay);
+    if(win?.ResizeObserver){const observer=new win.ResizeObserver(()=>{layoutBounds=null;});observer.observe(overlay);disposers.push(()=>observer.disconnect());}
     overlay.setAttribute('aria-label','Dẫn hướng cẩu');signalChip.setAttribute('role','status');status.setAttribute('aria-live','polite');signalChip.hidden=true;
     const cornerNodes=Array.from({length:4},(_,i)=>{const n=make('span','corner','',brackets);n.dataset.index=String(i+1);return n;});
     const command=button('command','Nhận lệnh'),lock=button('lock','Khoá chốt'),fine=button('fine','Giữ: Tinh ×0,35'),cameraButton=button('camera','Góc nhìn'),guideButton=button('guides','Đường thả'),finish=button('finish','Hoàn tất');
@@ -114,7 +118,7 @@ export const mountCrane = Object.freeze((options={})=>{
     const axis=(c,v)=>{if(v===0&&!heldAxis(c))return;send('ax',{c,v});};
     const fineOn=()=>{if(!recorder.snapshot().held.some(h=>h.kind==='ku'&&h.payload.c==='fine'))send('kd',{c:'fine'});};
     const fineOff=()=>{if(recorder.snapshot().held.some(h=>h.kind==='ku'&&h.payload.c==='fine'))send('ku',{c:'fine'});};
-    function toggleCamera(){view=view==='cab'?'outside':'cab';cameraChosen=true;frame.root.dataset.camera=view;}
+    function toggleCamera(){view=view==='cab'?'outside':'cab';cameraChosen=true;frame.root.dataset.camera=view;layoutBounds=null;}
     function showSignal(message){
       if(disposed||!signals[message?.kind]||!finite(message.atMs))return false;
       signalChip.textContent='Ra hiệu · '+signals[message.kind];signalChip.dataset.kind=message.kind;signalChip.hidden=false;signalUntil=message.atMs+design.tuning.shipShift.signalFollowMs;
@@ -158,7 +162,7 @@ export const mountCrane = Object.freeze((options={})=>{
     listen(warehouse,'click',()=>cancel('thunderstorm',true));
     listen(finish,'click',()=>{if(!driver.snapshot().caughtUp||driver.snapshot().queued||state().phase!=='complete'||now()<task.minimumDurationS*1000)return;const r=send('tap',{c:'finish',id:'shift'});if(r.ok)finishing=true;});
     props=createCraneProps({task,profile,design,materialFactory,canvasFactory});scene?.add?.(props.root);
-    const resize=(bounds={})=>{if(disposed)return;frame.resize(bounds);if(!cameraChosen){view=frame.root.dataset.layout==='port'?'outside':'cab';frame.root.dataset.camera=view;}};
+    const resize=(bounds={})=>{if(disposed)return;frame.resize(bounds);layoutBounds=null;if(!cameraChosen){view=frame.root.dataset.layout==='port'?'outside':'cab';frame.root.dataset.camera=view;}};
     const update=(arg={})=>{
       if(disposed)return;
       const at=finite(arg.nowMs)?Math.max(lastNow,arg.nowMs):now();lastNow=at;
@@ -205,17 +209,32 @@ export const mountCrane = Object.freeze((options={})=>{
       const placed=s.locked||['clear','complete'].includes(s.phase),targetFloor=placed?o.to:o.from,targetYaw=placed?o.targetYaw:o.yaw,sockets=props.castingSockets(o.size,{floor:targetFloor}),points=placed?sockets.bottom:sockets.top;
       const top=project([s.x,s.y,s.z]),bottom=project([s.x,task.groundY,s.z]),
         // getBoundingClientRect forces layout: re-measure at 10 Hz or when the phase/layout changes.
-        layoutKey=s.phase+'|'+s.orderIndex+'|'+frame.root.dataset.layout,relayout=!layoutBounds||at<lastLayoutAt||at-lastLayoutAt>=100||layoutKey!==lastLayoutKey;
-      if(relayout){layoutBounds=stage.getBoundingClientRect();lastLayoutAt=at;lastLayoutKey=layoutKey;}
+        layoutKey=[s.phase,s.orderIndex,frame.root.dataset.layout,view,feedback?.hidden,touchdown.hidden,prediction.hidden,signalChip.hidden,signalChip.textContent,status.textContent].join('|'),relayout=!layoutBounds||at<lastLayoutAt||at-lastLayoutAt>=100||layoutKey!==lastLayoutKey;
+      if(relayout){
+        // Projection, blockers and placements share the overlay's CSS pixels.
+        // Its viewport rect supplies the origin/scale (host translation/scale),
+        // rather than the stage's border box or pre-stylesheet inline sizes.
+        const r=overlay.getBoundingClientRect(),style=win?.getComputedStyle?.(overlay),width=parseFloat(style?.width)||r.width,height=parseFloat(style?.height)||r.height;
+        layoutBounds={left:r.left,top:r.top,width,height,scaleX:r.width/width||1,scaleY:r.height/height||1};lastLayoutAt=at;lastLayoutKey=layoutKey;
+      }
       const bounds=layoutBounds;
       if(top&&bottom){const dx=(bottom.x-top.x)*bounds.width,dy=(bottom.y-top.y)*bounds.height;drop.style.setProperty('left',top.x*100+'%');drop.style.setProperty('top',top.y*100+'%');drop.style.setProperty('height',Math.hypot(dx,dy)+'px');drop.style.setProperty('transform','rotate('+(-Math.atan2(dx,dy))+'rad)');drop.style.setProperty('transform-origin','50% 0');}
       if(relayout&&top&&bounds.width>0&&bounds.height>0){
-        const area={left:8,top:8,right:bounds.width-8,bottom:bounds.height-8},occupied=[];
+        const area={left:8,top:8,right:bounds.width-8,bottom:bounds.height-8,scaleX:bounds.scaleX,scaleY:bounds.scaleY},occupied=[];
         for(const el of [gauges,controls,hint,feedback,signalChip,status]){
           if(!el||el.hidden||!el.textContent)continue;const r=el.getBoundingClientRect();
-          if(r.width&&r.height)occupied.push({left:r.left-bounds.left,top:r.top-bounds.top,right:r.right-bounds.left,bottom:r.bottom-bounds.top});
+          if(r.width&&r.height){
+            const b={left:(r.left-bounds.left)/bounds.scaleX,top:(r.top-bounds.top)/bounds.scaleY,right:(r.right-bounds.left)/bounds.scaleX,bottom:(r.bottom-bounds.top)/bounds.scaleY};
+            // Reserve the feedback's whole CSS animation path: it can move
+            // between HUD updates even while the simulation clock is frozen.
+            if(el===feedback){
+              const margins=(el.getAnimations?.()??[]).flatMap(a=>a.effect?.getKeyframes?.()??[]).map(k=>parseFloat(k.marginTop)).filter(finite);
+              if(margins.length){const current=parseFloat(win?.getComputedStyle?.(el)?.marginTop)||0;b.top+=Math.min(current,...margins)-current;b.bottom+=Math.max(current,...margins)-current;}
+            }
+            occupied.push(b);
+          }
         }
-        placeGuide(offset,{x:8+offset.getBoundingClientRect().width/2,y:8},area,occupied);
+        placeGuide(offset,{x:8+offset.getBoundingClientRect().width/(2*bounds.scaleX),y:8},area,occupied);
         const box=s.boxes.find(b=>b.id===o.id),d=task.rules.iso[o.size],boxPoints=[];
         if(box)for(const x of [-d.W/2,d.W/2])for(const y of [0,d.H])for(const z of [-d.L/2,d.L/2]){
           const q=project([box.position[0]+x*Math.cos(box.yaw)+z*Math.sin(box.yaw),box.position[1]+y,box.position[2]-x*Math.sin(box.yaw)+z*Math.cos(box.yaw)]);
