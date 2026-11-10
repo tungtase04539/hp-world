@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 
 let serial = 0;
 function stubBrowser({ ua, touch = 0, renderer = 'Apple GPU', graphics = null, search = '' }) {
+  globalThis.window = globalThis;
   const store = new Map(graphics ? [['hp3d.graphics.v1', JSON.stringify(graphics)]] : []);
   globalThis.location = { hostname: 'phocang.app', search };
   Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { userAgent: ua, maxTouchPoints: touch, hardwareConcurrency: 6 } });
