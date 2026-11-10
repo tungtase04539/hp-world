@@ -89,13 +89,14 @@ test('E8 tier controls preserve software, weak, desktop, iOS and explicit choice
   for (const [opts, tier] of [
     [{ ua: ANDROID_E8, touch: 5, renderer: 'SwiftShader' }, 0],
     [{ ua: ANDROID_E8, touch: 5, renderer: 'Mali-G52' }, 1],
-    [{ ua: MAC_E8, touch: 0, renderer: 'Apple GPU' }, 2],
+    [{ ua: MAC_E8, touch: 0, renderer: 'Apple GPU' }, 3],
     [{ ua: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X)', touch: 5 }, 1],
     [{ ua: WINDOWS_E8, renderer: 'Unknown GPU' }, 2],
     [{ ua: WINDOWS_E8, renderer: 'NVIDIA GeForce RTX 4060' }, 3],
     [{ ua: ANDROID_E8, touch: 5, renderer: 'Adreno (TM) 750', graphics: { quality: 'medium' } }, 2],
     [{ ua: ANDROID_E8, touch: 5, renderer: 'Adreno (TM) 750', search: '?quality=full' }, 3],
-    [{ ua: ANDROID_E8, touch: 5, renderer: 'Apple GPU' }, 2],
+    // A synthetic Android UA must not lower an Apple desktop GPU's quality.
+    [{ ua: ANDROID_E8, touch: 5, renderer: 'Apple GPU' }, 3],
     [{ ua: ANDROID_E8, touch: 0, renderer: 'Adreno (TM) 750', graphics: { quality: 'medium' } }, 2],
   ]) assert.equal(await mobileTier(opts), tier, JSON.stringify(opts));
 });

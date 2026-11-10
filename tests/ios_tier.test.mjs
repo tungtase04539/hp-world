@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 
 let serial = 0;
 function stubBrowser({ ua, touch = 0, renderer = 'Apple GPU', graphics = null, search = '' }) {
+  globalThis.window = globalThis;
   const store = new Map(graphics ? [['hp3d.graphics.v1', JSON.stringify(graphics)]] : []);
   globalThis.location = { hostname: 'phocang.app', search };
   Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { userAgent: ua, maxTouchPoints: touch, hardwareConcurrency: 6 } });
@@ -37,7 +38,7 @@ test('an explicit graphics choice on iOS is respected', async () => {
   assert.equal((await tierFor({ ua: IPHONE, touch: 5, search: '?quality=full' })).tier, 3);
 });
 
-test('Mac Safari keeps its tier; modern Android defaults to LITE (owner 04/11)', async () => {
-  assert.deepEqual(await tierFor({ ua: IPAD_DESKTOP_UA, touch: 0 }), { tier: 2, ios: false });
+test('Mac Safari Apple GPU gets desktop quality; modern Android defaults to LITE (owner 04/11)', async () => {
+  assert.deepEqual(await tierFor({ ua: IPAD_DESKTOP_UA, touch: 0 }), { tier: 3, ios: false });
   assert.deepEqual(await tierFor({ ua: ANDROID, touch: 5, renderer: 'Adreno (TM) 750' }), { tier: 1, ios: false });
 });
