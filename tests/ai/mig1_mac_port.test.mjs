@@ -17,19 +17,23 @@ function temporary(t) {
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   return dir;
 }
-test('shell and module paths agree for custom roots with spaces and quotes', t => {
+test('shell and module paths agree for custom roots with spaces and quotes', { skip: process.platform !== 'darwin' }, t => {
   const root = temporary(t), work = path.join(root, "owner's work"), repo = path.join(root, 'repo space');
   fs.mkdirSync(work); fs.mkdirSync(repo);
   const env = { ...process.env, HPW_WORK: work, HPW_REPO: repo, HPW_PD: path.join(work, 'phaseD') };
   const out = execFileSync(E.HPW_BASH, ['-c', 'source "$1"; node --input-type=module -e \'console.log(JSON.stringify([process.env.HPW_WORK,process.env.HPW_REPO,process.env.HPW_PD]))\'', 'fixture', path.join(scriptPD, 'env.sh')], { env, encoding: 'utf8', timeout: 15000 });
   assert.deepEqual(JSON.parse(out), [work, repo, path.join(work, 'phaseD')]);
 });
-test('Mac account fallback logs once per resolution without opening account material', () => {
+test('account fallback logs only for distinct missing homes without opening account material', () => {
   const notes = [];
+  let missing = 0;
   for (const lane of ['x20', 'cx']) {
-    assert.deepEqual(E.resolveAccount(lane, { exists: () => false, log: s => notes.push(s) }), { home: E.HPW_CODEX_HOME, lane: 'mac', fallback: true });
+    const requested = lane === 'x20' ? E.HPW_CODEX_X20 : E.HPW_CODEX_CX;
+    const fallback = requested !== E.HPW_CODEX_HOME;
+    if (fallback) missing++;
+    assert.deepEqual(E.resolveAccount(lane, { exists: () => false, log: s => notes.push(s) }), { home: E.HPW_CODEX_HOME, lane: 'mac', fallback });
   }
-  assert.equal(notes.length, 2);
+  assert.equal(notes.length, missing);
   assert.ok(notes.every(s => /CODEX_ACCOUNT_FALLBACK/.test(s)));
   assert.equal(E.resolveAccount('x20', { exists: () => true }).home, E.HPW_CODEX_X20);
 });
@@ -60,7 +64,7 @@ test('the local daemon plan excludes the Mac SSH handoff and Windows-only daemon
   for (const name of ['depsd', 'stallwatch', 'specq', 'overflow', 'hostq', 'advwatch']) assert.ok(names.includes(name));
   for (const name of ['macq', 'blackidle', 'gpuguard', 'stayawake', 'keywatch', 'x20_pace', 'q9watch']) assert.ok(!names.includes(name));
 });
-test('review reads stay within approved roots after resolving symlinks', t => {
+test('review reads stay within approved roots after resolving symlinks', { skip: process.platform !== 'darwin' }, t => {
   const root = temporary(t), allowed = path.join(root, 'allowed'), outside = path.join(root, 'outside');
   fs.mkdirSync(allowed); fs.mkdirSync(outside);
   fs.writeFileSync(path.join(allowed, 'good.md'), 'one\nhai ệ\nthree\n');
@@ -69,7 +73,7 @@ test('review reads stay within approved roots after resolving symlinks', t => {
   assert.match(readSlice(path.join(allowed, 'good.md'), { roots: [allowed], offset: 2, limit: 1 }).text, /2\thai ệ/);
   assert.throws(() => safeReadPath(path.join(allowed, 'escape'), [allowed]), /REFUSED/);
 });
-test('start and stop are idempotent and stop only their recorded fixture process group', { timeout: 20000 }, async t => {
+test('start and stop are idempotent and stop only their recorded fixture process group', { skip: process.platform !== 'darwin', timeout: 20000 }, async t => {
   const root = temporary(t), worker = path.join(root, 'fixture.mjs'), pd = path.join(root, 'state');
   fs.writeFileSync(worker, 'setInterval(()=>{},1000);');
   const plan = [{ name: 'fixture', cwd: root, command: process.execPath, args: [worker] }];
@@ -82,7 +86,7 @@ test('start and stop are idempotent and stop only their recorded fixture process
   await control('stop', { plan: [], pd, dry: false });
   assert.ok(!fs.existsSync(path.join(pd, 'run/fixture.pid.json')));
 });
-test('three independent Apple leases share one pool and nested children remain in their parent slot', { timeout: 10000 }, async t => {
+test('three independent Apple leases share one pool and nested children remain in their parent slot', { skip: process.platform !== 'darwin', timeout: 10000 }, async t => {
   const root = temporary(t), priorRoot = process.env.HPW_MAC_LOCK_ROOT, priorSlots = process.env.HPW_MAC_GPU_SLOTS, priorLease = process.env.HPW_MAC_GPU_LEASE;
   process.env.HPW_MAC_LOCK_ROOT = root; process.env.HPW_MAC_GPU_SLOTS = '3'; delete process.env.HPW_MAC_GPU_LEASE;
   const releases = [];
@@ -102,7 +106,7 @@ test('three independent Apple leases share one pool and nested children remain i
     }
   }
 });
-test('hostq --dry reads assignments without evaluating a copied shell job', t => {
+test('hostq --dry reads assignments without evaluating a copied shell job', { skip: process.platform !== 'darwin' }, t => {
   const root = temporary(t), pd = path.join(root, 'phaseD'), q = path.join(pd, 'jobs/queue'), marker = path.join(root, 'should-not-exist');
   fs.mkdirSync(q, { recursive: true }); fs.writeFileSync(path.join(pd, 'final_gate.log'), '');
   fs.writeFileSync(path.join(q, '01-DRY.job'), `ID=DRY\nCODEX=mac\nGPU=0\ntouch '${marker}'\n`);
@@ -112,7 +116,7 @@ test('hostq --dry reads assignments without evaluating a copied shell job', t =>
   assert.ok(!fs.existsSync(marker)); assert.ok(fs.existsSync(path.join(q, '01-DRY.job')));
   assert.match(fs.readFileSync(path.join(pd, 'final_gate.log'), 'utf8'), /HOSTQ_DRY DRY CODEX=mac/);
 });
-test('local hostq runs default, mac, and absent x20/cx accounts in its own lane', { timeout: 45000 }, t => {
+test('local hostq runs default, mac, and absent x20/cx accounts in its own lane', { skip: process.platform !== 'darwin', timeout: 45000 }, t => {
   const root = temporary(t), work = path.join(root, 'work'), repo = path.join(root, 'repo');
   const pd = path.join(work, 'phaseD'), q = path.join(pd, 'jobs/queue');
   fs.mkdirSync(q, { recursive: true }); fs.mkdirSync(path.join(repo, 'tools/ai'), { recursive: true });

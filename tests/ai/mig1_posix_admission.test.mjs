@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createProcessAdapter } from '../../tools/ai/oa_codex_retry.mjs';
 
-test('Mac admission queries the portable process helper within its remaining deadline', async () => {
+test('Mac admission queries the portable process helper within its remaining deadline', { skip: process.platform !== 'darwin' }, async () => {
   const calls = [];
   const adapter = createProcessAdapter({
     platform: 'darwin', execPath: process.execPath,

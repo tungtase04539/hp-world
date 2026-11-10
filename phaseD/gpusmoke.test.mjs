@@ -359,7 +359,21 @@ test('fallback từ chối khi đính kèm của việc gốc đã mất', () =>
   const r = G.writeJobFallback(cfg, { from: 'T', newTag: 'Tc', specPath: `${cfg.jobs}/T.md`, attachDir: `${fx.work}/box-attach/primer` });
   assert.equal(r.ok, false); assert.match(r.error, /attach dir missing: .*T-in/);
 });
-test('máy chủ tĩnh python -I: phục vụ đúng thư mục, tắt sạch', { skip: spawnSync(G.config().python, ['--version']).status !== 0 ? 'không có python' : false }, async () => {
+const pythonIssue = spawnSync(G.config().python, ['--version'], { timeout: 3000 }).status !== 0 ? 'base/env: không có python' : false;
+function burstIssue() {
+  if (pythonIssue) return pythonIssue;
+  if (process.platform === 'darwin') {
+    const r = spawnSync('/usr/sbin/sysctl', ['-n', 'kern.ipc.somaxconn'], { encoding: 'utf8', timeout: 3000 });
+    const backlog = Number(r.stdout?.trim());
+    if (r.status !== 0 || !(backlog >= 512)) return `base/env: burst 300 request cần listen backlog >=512; kern.ipc.somaxconn=${backlog || 'unknown'}`;
+  }
+  if (process.platform !== 'win32') {
+    const r = spawnSync('/bin/sh', ['-c', 'ulimit -n'], { encoding: 'utf8', timeout: 3000 });
+    if (r.status !== 0 || (r.stdout?.trim() !== 'unlimited' && !(Number(r.stdout?.trim()) >= 512))) return 'base/env: burst 300 request cần giới hạn file descriptor >=512';
+  }
+  return false;
+}
+test('máy chủ tĩnh python -I: phục vụ đúng thư mục, tắt sạch', { skip: pythonIssue }, async () => {
   const root = tmp('gsserve-'), dir = `${root}/tree`;
   write(`${dir}/index.html`, 'hello-smoke'); write(`${dir}/js/a.js`, 'export default 1;');
   const srv = await G.serve({ ...G.config(), root }, dir);
@@ -368,11 +382,18 @@ test('máy chủ tĩnh python -I: phục vụ đúng thư mục, tắt sạch', 
     assert.equal((await fetch(`http://127.0.0.1:${srv.port}/nope.glb`)).status, 404);
     const js = await fetch(`http://127.0.0.1:${srv.port}/js/a.js`); await js.text();
     assert.match(js.headers.get('content-type'), /^text\/javascript/);   // module script không phụ thuộc registry Windows
-    // loạt 300 request song song như lúc game boot: hàng chờ listen 5 của `python -m http.server` từng bị Windows từ chối kết nối
+  } finally { await srv.stop(); }
+  await assert.rejects(fetch(`http://127.0.0.1:${srv.port}/index.html`, { signal: AbortSignal.timeout(3000) }));
+});
+test('máy chủ tĩnh python -I: burst 300 request khi đủ backlog/file descriptors', { skip: burstIssue() }, async () => {
+  const root = tmp('gsburst-'), dir = `${root}/tree`;
+  write(`${dir}/js/a.js`, 'export default 1;');
+  const srv = await G.serve({ ...G.config(), root }, dir);
+  try {
+    // 300 parallel requests keep the original assertion when the host can supply its backlog.
     const rs = await Promise.all(Array.from({ length: 300 }, (_, i) => fetch(`http://127.0.0.1:${srv.port}/js/a.js?i=${i}`).then(async (r) => { await r.text(); return r.status; }, (e) => String(e.cause && e.cause.code || e.message))));
     assert.deepEqual([...new Set(rs)], [200]);
   } finally { await srv.stop(); }
-  await assert.rejects(fetch(`http://127.0.0.1:${srv.port}/index.html`, { signal: AbortSignal.timeout(3000) }));
 });
 test('withTimeout: trả kết quả hoặc giá trị hết giờ, không giữ hẹn giờ', async () => {
   const timers = () => process.getActiveResourcesInfo().filter((x) => x === 'Timeout').length, before = timers(), t0 = Date.now();

@@ -11,7 +11,7 @@ export const HPW_PD = setting('HPW_PD', path.join(HPW_WORK, 'phaseD'));
 export const HPW_SCRIPT_PD = path.dirname(fileURLToPath(import.meta.url));
 export const HPW_KIT = setting('HPW_KIT', path.resolve(HPW_SCRIPT_PD, '../mac-kit'));
 export const HPW_SSH_KEY = setting('HPW_SSH_KEY', path.join(userHome, '.ssh/hp_vps_ed25519'));
-export const HPW_CODEX_HOME = setting('HPW_CODEX_HOME', path.join(userHome, '.codex-mac'));
+export const HPW_CODEX_HOME = setting('HPW_CODEX_HOME', path.join(userHome, process.platform === 'win32' ? '.codex-hp' : '.codex-mac'));
 export const HPW_CODEX_X20 = setting('HPW_CODEX_X20', path.join(userHome, '.codex-x20'));
 export const HPW_CODEX_CX = setting('HPW_CODEX_CX', path.join(userHome, '.codex-hp'));
 export const HPW_CLAUDE_HOME = setting('HPW_CLAUDE_HOME', path.join(userHome, '.claude'));
@@ -21,7 +21,10 @@ export const HPW_TMP = setting('HPW_TMP', path.join(HPW_WORK, 'tmp'));
 export const HPW_BREW_PREFIX = setting('HPW_BREW_PREFIX', '/opt/homebrew');
 export const HPW_BASH = setting('HPW_BASH', path.join(HPW_BREW_PREFIX, 'bin/bash'));
 export const HPW_CLAUDE_BIN = setting('HPW_CLAUDE_BIN', 'claude');
-export const HPW_CODEX_BIN = setting('HPW_CODEX_BIN', 'codex');
+// Windows keeps the npm 0.162.1 installation, separate from the older app on PATH.
+export const HPW_CODEX_BIN = setting('HPW_CODEX_BIN', process.platform === 'win32'
+  ? path.join(userHome, 'AppData/Roaming/npm/node_modules/@openai/codex/node_modules/@openai/codex-win32-x64/vendor/x86_64-pc-windows-msvc/bin/codex.exe')
+  : 'codex');
 export const HPW_CHROME = setting('CHROME_PATH', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome');
 export const HPW_LOCAL_MAC = setting('HPW_LOCAL_MAC', process.platform === 'darwin' ? '1' : '0');
 export const HPW_MAC_LOCK_ROOT = setting('HPW_MAC_LOCK_ROOT', path.join(HPW_WORK, '.locks'));

@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {pathToFileURL} from 'node:url';
-export const WORK=`${HPW.HPW_WORK}`,PD=`${WORK}/phaseD`;
+export const WORK=`${HPW.HPW_WORK}`,PD=HPW.HPW_SCRIPT_PD;
 export const read=p=>fs.readFileSync(p,'utf8');
 // Git's bash startup hangs on this host; its sh is the same GNU Bash engine.
 // Exercise the real shell source in that engine, with a minimal test-only environment.
@@ -14,7 +14,10 @@ export function temp(t) {
   t.after(()=>{if(path.dirname(dir)!==os.tmpdir()||!path.basename(dir).startsWith('ops2-'))throw Error('Unsafe cleanup');fs.rmSync(dir,{recursive:true,force:true});});return dir;
 }
 export function put(file,body='') {fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,body);}
-export function source(file,baseline=false) { if(baseline)return read(`${WORK}/jobs-out/OPS2/base/${file.replace('.next.','.')}`); const p=`${WORK}/${file}`; return read(fs.existsSync(p)?p:p.replace('.next.','.')); }
+const baselinePath=file=>path.join(process.env.OPS2_BASE_DIR||`${WORK}/jobs-out/OPS2/base`,file.replace('.next.','.'));
+export const baselineIssue=file=>fs.existsSync(baselinePath(file))?false:`base/env: thiếu snapshot OPS2 ${file.replace('.next.','.')} (cấp OPS2_BASE_DIR)`;
+export const shellIssue=()=>fs.existsSync(HPW.HPW_BASH)?false:'base/env: thiếu Bash của bộ fixture Mac (HPW_BASH)';
+export function source(file,baseline=false) { if(baseline)return read(baselinePath(file)); const p=path.resolve(PD,'..',file); return read(fs.existsSync(p)?p:p.replace('.next.','.')); }
 export function hostFixture(t,{enabled=false,jobs=[],running=[],backfill=false,aged=false,avail=12000,cxOff=false,baseline=false,slots=0}={}) {
   const root=temp(t).replaceAll('\\','/'),pd=`${root}/work/phaseD`,q=`${pd}/jobs/queue`;
   fs.mkdirSync(q,{recursive:true});put(`${pd}/final_gate.log`,'DEPS_OK READY 00:00\n');if(enabled)put(`${pd}/mac.enabled`);

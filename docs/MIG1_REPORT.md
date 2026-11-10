@@ -154,3 +154,138 @@ mackit-final.log, fails-on-base.log, test-select.log, selector-owned-cleanup.jso
 dry-once-final/, start-plan.log, stop-plan.log and MIG1_FILE_COUNTS.tsv.
 
 STATUS: NO-GO: missing live migration state and unresolved orchestration/selected checks; owner cutover and authenticated canaries remain pending.
+
+## MIG1F — vòng sửa tương thích Windows, 2026-11-10
+
+Nhánh thực hiện: `mac/MIG1F`; base được giao:
+`59069f695b24cdd6e0e794582cddff966079386b`. Phạm vi chỉ gồm mặc định
+Codex, điều kiện chạy test theo nền tảng/đầu vào và bằng chứng kiểm thử MIG1.
+Kết luận của phần MIG1 phía trên là lịch sử; lần này không thử chuyển pipeline.
+
+- Windows dùng lại bản npm Codex 0.162.1 ở
+  `~/AppData/Roaming/npm/node_modules/@openai/codex/node_modules/@openai/codex-win32-x64/vendor/x86_64-pc-windows-msvc/bin/codex.exe`
+  và home `~/.codex-hp`, cùng vị trí trong `git show noibo:tools/ai/oa_codex.mjs`.
+  Mac giữ `codex` và `~/.codex-mac`. `HPW_CODEX_BIN`, `HPW_CODEX_HOME` và
+  lựa chọn `HP_CODEX_HOME` vẫn được tôn trọng; không đọc account material.
+  Admission Windows trong `oa_codex_retry.mjs` đã có nhánh PowerShell riêng,
+  không cần sửa runtime; NX15 nay ghim cả câu lệnh CIM và các tham số cũ.
+- Các test dùng Homebrew Bash, symlink thật, process group POSIX và Apple GPU
+  leases có `skip: process.platform !== 'darwin'`. Các kiểm tra thuần vẫn chạy:
+  chọn account, parser ps/vm_stat/df giả, PID reuse, daemon plan, usage journal,
+  deadline/admission Windows và byte size. Test account xử lý đúng trường hợp
+  home `cx` chính là default Windows, không gắn cứng giả định hai home khác nhau.
+- Helper OPS2 lấy mã từ checkout (`HPW_SCRIPT_PD`), không yêu cầu cài bản mã thứ
+  hai ở `HPW_WORK/phaseD`. Snapshot cũ có thể cấp bằng `OPS2_BASE_DIR`; thiếu
+  snapshot thì test parity báo `base/env` và skip trước khi đọc. Không chế tạo
+  baseline OPS2 hoặc đổi quyết định của hostq/overflow/stallwatch.
+- Specq báo rõ thiếu bản nháp G3/đề SPEC_XB8. Assertion thuần về dependency và
+  UTF-8 size được tách để vẫn chạy. Assertion OPS2 cũ đòi reject 12289 bytes
+  xung đột chính sách WARN + enqueue đã giao; nó chỉ còn kiểm snapshot OPS2
+  khi có đầu vào đó. Test `specq.next` vẫn chạy với cả host/box, 12288/12289
+  bytes và tiếng Việt, bảo vệ chính sách hiện tại.
+- Gpusmoke vẫn kiểm Python phục vụ đúng thư mục, MIME/404 và tắt sạch. Chỉ
+  phép thử 300 request đồng thời bị skip khi thiếu Python hoặc backlog/file
+  descriptors. Mac này có `kern.ipc.somaxconn=128`, thấp hơn backlog 512 của
+  fixture. Khi đủ giới hạn, assertion 300 phản hồi đều 200 vẫn giữ nguyên.
+  Không đổi máy chủ, giới hạn OS hoặc chạy GPU thật.
+
+### Trước/sau và hồi quy
+
+Mọi log/bản nguồn đối chiếu nằm trong
+`/Users/macstudio/hp-world-work/jobs-out/MIG1F/`. Các lượt dùng timeout ngoài,
+`--test-concurrency=1`, `--test-timeout=60000`, temp riêng trong thư mục kết quả.
+`HPW_WORK`/`HPW_PD`/`HPW_REPO` trỏ vào checkout đang kiểm;
+`HPW_LOCAL_MAC=0` chỉ mô phỏng làn laptop cho các fixture OPS2 cũ. Test local Mac
+tự đặt `HPW_LOCAL_MAC=1`. Không khởi động daemon thật hoặc tác tử AI.
+
+| Kiểm tra | Trước (base 59069f69) | Sau MIG1F |
+| --- | --- | --- |
+| 11 tệp liên quan (wrapper/Mac/OPS2/specq/gpusmoke) | 146 pass, 9 fail, 1 skip | 151 pass, 0 fail, 10 skip |
+| NX16 win32 defaults, test mới phủ lên base | 0 pass, 1 fail, 0 skip: `.codex-mac` thay vì `.codex-hp` | pass, gồm đúng đường dẫn exe npm |
+| NX16 toàn tệp, gồm 3 mutation parser | 22 pass | 24 pass, 0 fail/skip |
+| Giả lập `process.platform=win32`, 4 tệp có test Mac/hostq | không áp dụng | 6 pass, 0 fail, 15 skip |
+| `node --check` các tệp JS đổi | không áp dụng | 14 tệp pass |
+
+Log: `base-59069-before.log`, `touched-final.log`, `fails-on-base.log`,
+`nx16-final.log`, `win32-gates-final.log`, `syntax-results.json`.
+Lượt đầu thừa kế roots mặc định, thử đọc các module phaseD ngoài checkout
+(không có) và tạo temp fixture dưới `HPW_WORK/tmp`; hook dọn của test đã dọn
+các fixture đó. Các lượt sau gắn roots vào checkout và temp vào thư mục kết quả.
+Giữ `touched-before.log` để đối chiếu, không dùng nó làm số trước/sau. Chín lỗi của
+snapshot sạch gồm bảy lỗi MIG1 đã liệt kê và hai test thiếu `SPEC_XB8.md` trên
+checkout này. Một lượt giữa phát hiện fixture mutation NX16 chưa chép env.mjs;
+đã bổ sung file cấu hình thật vào fixture và chạy lại đủ ba mutation, đều đỏ
+đúng assertion khi làm hỏng accounting.
+
+### Bằng chứng baseline parity
+
+`noibo` được cố định ở `433f29fb31f08504640c06474356f834e1619163` khi kiểm.
+Ref này không chứa runtime/test orchestration `hostq`, `overflow`, `stallwatch`
+hoặc helper OPS2; chúng được đưa vào Git trong MIG1. Vì vậy không có phép chạy
+nguyên trạng các test đó trên noibo. `noibo-parity-overlay/` dùng đúng overlay
+chỉ đọc từ 59069f69 để gọi các probe cũ; `baseline-provenance.json` ghi từng
+file, ref nguồn và SHA-256. Đây là bằng chứng lỗi đầu vào của harness, không
+phải chứng nhận quyết định runtime cũ/mới giống nhau.
+
+| Probe cũ chưa sửa | Base 59069f69 | Noibo + overlay đã ghi nguồn | MIG1F khi thiếu đầu vào |
+| --- | --- | --- | --- |
+| hostq, Mac flag absent | ENOENT `OPS2/base/phaseD/jobs/hostq.sh` | cùng ENOENT | skip `base/env` |
+| overflow, Mac flag absent | ENOENT `OPS2/base/phaseD/box/overflow.mjs` | cùng ENOENT | skip `base/env` |
+| overflow, actual state parity | cùng snapshot overflow thiếu | cùng ENOENT | skip `base/env` |
+| stallwatch, util parity | ENOENT `OPS2/base/phaseD/stallwatch.mjs` | cùng ENOENT | skip `base/env` |
+
+`noibo-parity.log`: 0 pass, 4 fail, không skip trước sửa. Tên lỗi, mã ENOENT
+và đường dẫn tương đối thiếu giống base; chỉ prefix thư mục kiểm khác.
+Không ghi các test thiếu snapshot là PASS. Các assertion so sánh giữ nguyên
+và chạy khi được cấp snapshot. Lỗi oversize OPS2 cũng tái hiện trên base
+(`oversize spec was enqueued`); không đổi chính sách hàng đợi để làm xanh
+assertion lịch sử. Các đầu vào thật còn thiếu vẫn thuộc phần việc cutover.
+
+### Bộ chọn test bắt buộc
+
+Lệnh bắt buộc (timeout ngoài 900 s, roots/temp như trên):
+
+```sh
+node /Users/macstudio/hp-world-work/box-attach/primer/test_select.mjs --base 59069f695b24cdd6e0e794582cddff966079386b --run --concurrency 1 --test-timeout 60000
+```
+
+Lượt đầu: `TEST_SELECT pass=316 fail=18 files=28 ms=416692 skip=10`,
+`full=no`, chọn 28/1247 tệp. Census phát hiện thêm đường dẫn giả của NX16;
+đã dùng helper `env_gate.pathHas` có sẵn cho dependency journal trong checkout,
+khai báo contract của fixture với census mà không skip kiểm tra Windows.
+Fixture mutation chép cả dependency helper; NX16 cuối vẫn 24/24.
+
+Đối chiếu sáu tệp lỗi trên **mã base 59069f69 thật**, thay tạm đúng 15 tệp
+đổi bằng `git show`, chạy riêng các trường hợp được chọn rồi khôi phục mọi byte
+bản sửa trong `finally` (`baseline-restoration.json`: 15/15 đúng SHA-256):
+
+| Nhóm lỗi còn lại | Lượt base trên Mac | Phân loại |
+| --- | --- | --- |
+| E10 census | 2 pass, 1 fail; chỉ `tests/npc5/nk1b.test.mjs: host path` | `base/env` |
+| G3a/G3c/I1e/NX21 | 47 pass, 15 fail, 0 skip; cùng `NX21_CRANE_LAYOUT` khung 390×844 và ENOENT `/proc` | `base/env` |
+| Hai trường hợp build_pages được chọn | 0 pass, 2 fail, 0 skip; cùng source-context/ref errors và exit 1 thay vì 2 ở dry-run với stub_wrangler | `base/env` |
+
+Log: `selected-base-root.log`, `selected-base-v2.log`,
+`selected-base-pages.log`, `selected-base-results.json`. Phép thử dry-run chỉ
+dùng `stub_wrangler`, không gọi tài khoản Cloudflare hoặc phát hành. Dọn fixture
+I1e sau lỗi bằng PID/parent/start/command đã quan sát thuộc lượt kiểm; cả lỗi
+assertion và log cleanup vẫn giữ. Không sửa `/proc`, watchdog, game, census
+hoặc build rules để làm xanh. Không chạy full suite.
+
+Kết quả bộ chọn cuối:
+`TEST_SELECT pass=316 fail=18 files=28 ms=353881 skip=10` (`full=no`).
+`test-select-final.log`/`test-select-final-result.json` giữ exit 1 của selector.
+`selected-failure-comparison.json` xác nhận cùng tên các trường hợp lỗi với base,
+census chỉ còn NPC5, và đủ 1629 dòng diagnostic dạng quoted của hai lỗi Pages
+giống nhau. Toàn bộ 18 lỗi còn lại được ghi `base/env`; không có lỗi mới của
+deliverable. `owned-cleanup-verified.json` xác nhận sáu PID fixture của ba lượt
+đã dừng, đối chiếu cả start/command để tránh nhầm PID tái sử dụng.
+
+**GO cho vòng sửa MIG1F.** Mặc định Windows được khôi phục, test mới đỏ trên base
+và xanh trên bản sửa; test liên quan 151 pass/0 fail, 10 skip có lý do. Giả lập
+win32 đạt 6 pass/0 fail/15 skip; chưa chạy pipeline thật trên laptop. Giới hạn
+thiếu snapshot OPS2 và dữ liệu cutover không được coi là chứng nhận parity/live
+health. Quyết định live cutover của MIG1 phía trên vẫn chưa thay đổi.
+`KNOWLEDGE.md` giữ nguyên vì không có kỹ thuật mới cần bổ sung.
+
+STATUS: GO

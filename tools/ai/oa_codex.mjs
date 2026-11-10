@@ -4,7 +4,7 @@
 // In MỘT dòng JSON {ok, ms, usage, last, out}. Câu trả lời cuối: <out>.last.md; sự kiện: <out>.jsonl.
 // Hàng rào:
 //  - HPW_CODEX_BIN selects the installed CLI; phaseD/env.mjs selects its account
-//    and work roots. On this Mac the default account is ~/.codex-mac.
+//    and work roots: ~/.codex-mac + codex on Mac; ~/.codex-hp + pinned npm exe on Windows.
 //  - HPW_NO_PUSH=1 (git hook pre-push của repo chặn) + HPW_NO_DEPLOY=1 (tools/deploy_pages.mjs chặn). Không truyền key Claude/DeepSeek.
 //  - --cwd PHẢI là worktree dưới hp-world-work (không chạy trong checkout chính).
 //  - Đề qua stdin; lá chắn bí mật guardText; sổ HPW_WORK/openai/codex_spend.jsonl.
