@@ -529,6 +529,8 @@ async function workerMain() {
       ...result.materials.flatMap(m=>Object.values(m.textures).flatMap(t=>t.bitmap?[t.bitmap]:[])),
     ])]:[];
     globalThis.postMessage({id:data.id,result},transfer);
-  }catch(e){globalThis.postMessage({id:data.id,error:e.stack||String(e)});}});};
+  }catch(e){globalThis.postMessage({id:data.id,error:String(e)+'\n'+(e.stack||'')});}});};
 }
-if(typeof WorkerGlobalScope!=='undefined'&&globalThis instanceof WorkerGlobalScope)workerMain();
+// WebKit can evaluate a module-worker entry again when a Blob dependency imports
+// it. Keep the original handler/initialized closure; the marker is set at entry.
+if(typeof WorkerGlobalScope!=='undefined'&&globalThis instanceof WorkerGlobalScope&&!globalThis.__LM_WORKER)workerMain();
