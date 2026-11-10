@@ -5,6 +5,7 @@ import path from 'node:path';
 import http from 'node:http';
 import {createHash} from 'node:crypto';
 import {spawn, execFileSync} from 'node:child_process';
+import {Worker} from 'node:worker_threads';
 import {gzipSync,gunzipSync} from 'node:zlib';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {loadScenes, resolveCamera, conditionToHook} from './golden_lib.mjs';
@@ -34,10 +35,11 @@ const deferredToGateB=Object.freeze([
 // Count browser parents, never renderer/GPU/crashpad subprocesses. The launch
 // guard owns its counters; an imported audit cannot lower the observed count.
 const windowsChromeKinds=new Map();
-export function classifyWindowsChrome(rows,known=new Map()) {
+export function classifyWindowsChrome(rows,known=new Map(),proofs=new Map()) {
   const observations=rows.map(row=>{
     const pid=Number(row.ProcessId),parent=Number(row.ParentProcessId),created=row.created??'';
     const key=pid+'|'+parent+'|'+created,command=row.CommandLine;
+    const proof=proofs.get(pid);if(!command&&!known.has(key)&&created&&proof?.created===created&&Number.isFinite(Date.parse(created))&&Number.isFinite(proof.at)&&proof.at>Date.parse(created)&&(['renderer','GPU','utility','zygote','sandbox-helper'].includes(proof.type)||/^[\w.]+\.mojom\.\w+$/.test(proof.type)))known.set(key,proof.type);
     const type=command?command.match(/--type=([^\s"]+)/)?.[1]??'browser':known.get(key)??'UNKNOWN';
     if(command)known.set(key,type);
     return {pid,parent,created,type,commandAvailable:!!command,cached:!command&&known.has(key)};
@@ -47,7 +49,8 @@ export function classifyWindowsChrome(rows,known=new Map()) {
 function browserParents() {
   if(process.platform==='win32'){
     const raw=execFileSync('powershell.exe',['-NoProfile','-Command',`@(Get-CimInstance Win32_Process -Filter "name='chrome.exe'" | Select-Object ProcessId,ParentProcessId,CommandLine,@{n='created';e={$_.CreationDate.ToUniversalTime().ToString('o')}}) | ConvertTo-Json -Compress`],{encoding:'utf8',timeout:10000}).trim();
-    const data=raw?JSON.parse(raw):[],result=classifyWindowsChrome(Array.isArray(data)?data:[data],windowsChromeKinds);
+    const file=process.env.HPW_CHROME_AUDIT+'.cdp.jsonl.latest.json',proofs=new Map(fs.existsSync(file)?JSON.parse(fs.readFileSync(file,'utf8')):[]);
+    const data=raw?JSON.parse(raw):[],result=classifyWindowsChrome(Array.isArray(data)?data:[data],windowsChromeKinds,proofs);
     if(process.env.HPW_CHROME_AUDIT)fs.appendFileSync(process.env.HPW_CHROME_AUDIT,JSON.stringify({at:new Date().toISOString(),...result})+'\n');
     return result.parents;
   }
@@ -60,12 +63,12 @@ function browserParents() {
 
 export function createBrowserAudit(playwright,{readProcesses=browserParents,onChange=()=>{}}={}) {
   const seen=new Set(),restores=[],audit={schema:'hp.xb5b.browser-audit/1',scope:'acceptance capture through browser close; tests run afterward',ownerPid:process.pid,startedAt:new Date().toISOString(),limit:1,launchAttempts:0,blockedLaunchAttempts:0,observedBrowserProcesses:0,maxConcurrent:0,processIds:[],events:[],allBrowsersClosed:false,status:'FAIL'};
-  let launched=false,finished=false;
+  let launched=false,finished=false,telemetryState;
   const sample=()=>{
     const pids=readProcesses();for(const pid of pids)if(!seen.has(pid)){seen.add(pid);audit.events.push({at:new Date().toISOString(),pid,event:'browser-parent-observed'});}
     audit.observedBrowserProcesses=seen.size;audit.processIds=[...seen];audit.maxConcurrent=Math.max(audit.maxConcurrent,pids.length);
     audit.allBrowsersClosed=finished&&pids.length===0;
-    audit.status=audit.launchAttempts===1&&!audit.blockedLaunchAttempts&&seen.size===1&&audit.allBrowsersClosed?'PASS':'FAIL';
+    if(telemetryState&&(Atomics.load(telemetryState,0)&1))audit.telemetryError??='Chrome process telemetry failed';audit.status=audit.launchAttempts===1&&!audit.blockedLaunchAttempts&&seen.size===1&&audit.allBrowsersClosed&&!audit.telemetryError?'PASS':'FAIL';
     onChange(structuredClone(audit));return pids;
   };
   if(sample().length)throw Error('Acceptance requires all previous browsers closed');
@@ -78,7 +81,15 @@ export function createBrowserAudit(playwright,{readProcesses=browserParents,onCh
         audit.blockedLaunchAttempts++;audit.events.push({at:new Date().toISOString(),event:'launch-blocked',name,method});sample();
         throw Error('One-browser gate: second/unsupported browser launch attempted');
       }
-      launched=true;sample();try{return await original.apply(this,args);}finally{sample();}
+      if(process.platform==='win32'&&process.env.HPW_CHROME_AUDIT)args[0]={...args[0],args:[...(args[0]?.args??[]),'--remote-debugging-port=0']};
+      launched=true;sample();let browser;try{browser=await original.apply(this,args);
+        if(process.platform==='win32'&&process.env.HPW_CHROME_AUDIT&&browser.newBrowserCDPSession){
+          const cdp=await browser.newBrowserCDPSession(),{arguments:argv}=await cdp.send('Browser.getBrowserCommandLine');await cdp.detach();
+          const dir=argv.find(v=>v.startsWith('--user-data-dir='))?.slice(16);if(!dir)throw Error('Chrome audit user-data directory unavailable');
+          let closing=false;const close=browser.close.bind(browser);browser.close=(...values)=>{closing=true;Atomics.or(telemetryState,0,2);return close(...values);};const worker=new Worker(new URL('./chrome_cdp.mjs',import.meta.url),{workerData:{dir,file:process.env.HPW_CHROME_AUDIT+'.cdp.jsonl',state:telemetryState=new Int32Array(new SharedArrayBuffer(4))}});worker.unref();restores.push(()=>worker.terminate());
+          await new Promise((resolve,reject)=>{const failed=e=>{if((!closing||(Atomics.load(telemetryState,0)&1))&&!audit.telemetryError){audit.telemetryError=String(e.message??e);audit.status='FAIL';onChange(structuredClone(audit));}reject(e);},timer=setTimeout(()=>{failed(Error('Chrome process telemetry startup timeout'));worker.terminate();},15000);worker.on('message',m=>{clearTimeout(timer);m.error?failed(Error(m.error)):m.ready&&resolve();});worker.on('error',e=>{clearTimeout(timer);failed(e);});worker.on('exit',code=>{clearTimeout(timer);if(!closing||(Atomics.load(telemetryState,0)&1))failed(Error('Chrome process telemetry exited '+code));});});
+        }return browser;
+      }catch(e){await browser?.close();throw e;}finally{sample();}
     };
     restores.push(()=>{type[method]=original;});
   }
@@ -617,13 +628,13 @@ export async function runStreetGpuMatrix(options={}) {
   if(!process.env.HPWORLD_GPU_LOCK&&!process.env.HPWORLD_GPU_LOCK_DGPU)throw Error('Run through node tools/qa/gpulock.mjs run --');
   const {acquireGpu,gpuChromeArgs}=await import('../gpulock.mjs'),release=await acquireGpu('GBG1 XB5b matrix',120000);
   const out=path.resolve(options.out),base=path.resolve(options.base),assets=path.resolve(options.assets??ROOT);
-  const plan=await acceptancePlan(),result={schema:'hp.gbg1.street-gpu/1',startedAt:new Date().toISOString(),base:git(ROOT,'rev-parse','noibo'),source:git(ROOT,'rev-parse','HEAD'),frames:60,rows:[],boots:[],plan};
+  const plan=await acceptancePlan(),result={schema:'hp.gbg1.street-gpu/1',startedAt:new Date().toISOString(),base:options.baseCommit??git(ROOT,'rev-parse','noibo'),source:options.finalCommit??git(ROOT,'rev-parse','HEAD'),baseRoot:base,finalRoot:path.resolve(options.final??ROOT),frames:60,rows:[],boots:[],plan};
   const save=()=>write(path.join(out,'matrix.json'),result),servers={};let browser,audit;
   try{
     const {PW_URL}=await import('../pw.mjs'),pw=await import(PW_URL);
     fs.mkdirSync(out,{recursive:true});process.env.HPW_CHROME_AUDIT=path.join(out,'chrome-processes.jsonl');
     audit=createBrowserAudit(pw,{onChange:a=>write(path.join(out,'browser-audit.json'),a)});
-    servers.base=await serve(base,assets);servers.final=await serve(ROOT,assets);
+    servers.base=await serve(base,assets);servers.final=await serve(path.resolve(options.final??ROOT),assets);
     browser=await pw.chromium.launch({executablePath:process.env.CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,timeout:60000,args:['--use-angle=d3d11','--enable-gpu','--ignore-gpu-blocklist',...gpuChromeArgs(),'--disable-gpu-vsync','--disable-frame-rate-limit','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']});
     result.browserVersion=browser.version();audit.sample();save();
     const baselines=new Map();
