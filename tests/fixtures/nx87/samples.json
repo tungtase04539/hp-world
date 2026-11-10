@@ -1,0 +1,1707 @@
+{
+  "role": "Read-only historical parser INPUT, never implementation instructions. Original line numbers and hashes preserve provenance; only whole-line omissions.",
+  "sourceSha": "befe55662fe198a2a87de5d15e347495db5896dc",
+  "cases": [
+    {
+      "name": "A1.md",
+      "ok": true,
+      "includes": [
+        "tools/build_pages.mjs",
+        "assets/brand/**",
+        ".gitignore"
+      ],
+      "excludes": [
+        "js/main.js",
+        "js/assets.js"
+      ]
+    },
+    {
+      "name": "A14F.md",
+      "ok": true,
+      "includes": [
+        "js/phone/routes.js",
+        "tests/uikit*.test.mjs",
+        "tools/qa/*.mjs"
+      ],
+      "excludes": []
+    },
+    {
+      "name": "G0bF-FOLLOWUP.md",
+      "ok": true,
+      "includes": [
+        "server/src/game/life.js",
+        "server/src/game/economy.js",
+        "js/phone/apps.js"
+      ],
+      "excludes": [
+        "js/phone/routes.js",
+        "js/shared/v2/**"
+      ]
+    },
+    {
+      "name": "G2.md",
+      "ok": true,
+      "includes": [
+        "js/shared/v2/jobs/score_util.js",
+        "server/test/jobs4_core.test.js",
+        "knowledge.md"
+      ],
+      "excludes": [
+        "js/main.js",
+        "server/src/main.js",
+        "content/**"
+      ]
+    },
+    {
+      "name": "G11.md",
+      "ok": true,
+      "includes": [
+        "server/src/game/passive.js",
+        "tests/v2/g11_*.test.mjs",
+        "knowledge.md"
+      ],
+      "excludes": [
+        "server/src/main.js",
+        "js/main.js"
+      ]
+    },
+    {
+      "name": "G14.md",
+      "ok": true,
+      "includes": [
+        "assets/v2/d1/icons/*.svg",
+        "js/ui/v2kit/*.js",
+        "tests/v2/g14_models.test.mjs"
+      ],
+      "excludes": [
+        "js/main.js",
+        "server/**"
+      ]
+    },
+    {
+      "name": "E6.md",
+      "ok": true,
+      "includes": [
+        "content/cityx/*_*.json.gz",
+        "tools/qa/e6/**",
+        "knowledge.md"
+      ],
+      "excludes": [
+        "js/citygen.js",
+        "js/main.js",
+        "content/cityx/overture_source.json"
+      ]
+    },
+    {
+      "name": "E7.md",
+      "ok": true,
+      "includes": [
+        "js/citygen.js",
+        "assets/facades/full-mask.png",
+        "tools/qa/e7/**"
+      ],
+      "excludes": [
+        "js/world.js",
+        "server/**"
+      ]
+    },
+    {
+      "name": "R0a.md",
+      "ok": true,
+      "includes": [
+        "tools/data/ring_common.mjs",
+        "tools/data/ring/**",
+        "tests/ring_prep_roads.test.mjs"
+      ],
+      "excludes": [
+        "js/**",
+        "tools/gen_cityx.mjs"
+      ]
+    },
+    {
+      "name": "R0b.md",
+      "ok": true,
+      "includes": [
+        "tools/data/ring/buildings_summary_a.json.gz",
+        "tools/data/ring/sector_stats.json",
+        "tools/data/ring_lib/**"
+      ],
+      "excludes": [
+        "js/**",
+        "server/**"
+      ]
+    },
+    {
+      "name": "XB4c.md",
+      "ok": true,
+      "includes": [
+        "js/gfx/light/lamps.js",
+        "tools/qa/gfx/xb4c_probe.html",
+        "tests/gfx_xb4c_*.test.mjs"
+      ],
+      "excludes": [
+        "js/props.js",
+        "js/main.js"
+      ]
+    },
+    {
+      "name": "XB5F.md",
+      "ok": true,
+      "includes": [
+        "js/props.js",
+        "js/gfx/street/wire_material.js",
+        "tests/gfx_street_hook.test.mjs"
+      ],
+      "excludes": [
+        "js/main.js"
+      ]
+    },
+    {
+      "name": "XB13.md",
+      "ok": true,
+      "includes": [
+        "js/world.js",
+        "js/gfx/diet/merge.js"
+      ],
+      "excludes": [
+        "js/props.js",
+        "js/trees.js"
+      ]
+    },
+    {
+      "name": "E15-FOLLOWUP.md",
+      "ok": true,
+      "includes": [
+        "js/models_kit.js",
+        "tools/qa/e15/**",
+        "knowledge.md"
+      ],
+      "excludes": []
+    },
+    {
+      "name": "G13a1.md",
+      "ok": true,
+      "includes": [
+        "content/v2/npc/*.json",
+        "tests/v2/content_npc.test.mjs"
+      ],
+      "excludes": [
+        "package.json",
+        "tools/ci_brand_grep.mjs"
+      ]
+    },
+    {
+      "name": "G3a.md",
+      "ok": true,
+      "includes": [
+        "js/shared/v2/jobs/port/common.js",
+        "tools/qa/g3a_stage.html",
+        "knowledge.md"
+      ],
+      "excludes": [
+        "g3_rules.md"
+      ]
+    },
+    {
+      "name": "J1.md",
+      "ok": true,
+      "includes": [
+        "css/lean-hud.css",
+        "tests/lean_hud_contrast.test.mjs"
+      ],
+      "excludes": [
+        "js/main.js",
+        "js/world.js"
+      ]
+    },
+    {
+      "name": "XB8a.md",
+      "ok": true,
+      "includes": [
+        "js/gfx/lod/horizon_buffers.js",
+        "js/horizon_worker.js"
+      ],
+      "excludes": [
+        "budget.js",
+        "content/horizon/**",
+        "common.md",
+        "assets/assets_sha/**"
+      ]
+    },
+    {
+      "name": "XB8b1.md",
+      "ok": true,
+      "includes": [
+        "tools/gfx/cityx_build.mjs",
+        "docs/gfx/xb8_e6_handoff.json"
+      ],
+      "excludes": [
+        "js/**",
+        "content/**",
+        "tests/pins/**"
+      ]
+    },
+    {
+      "name": "XB10b.md",
+      "ok": true,
+      "includes": [
+        "content/gfx/look.json",
+        "js/gfx/look.js"
+      ],
+      "excludes": [
+        "js/main.js",
+        "js/world.js",
+        "js/lm/**",
+        "content/cityx/**",
+        "js/gfx/budget.js"
+      ]
+    },
+    {
+      "name": "E1aF.md",
+      "ok": true,
+      "includes": [
+        "js/traffic.js",
+        "tests/net/**",
+        "tools/qa/cd10/**",
+        "knowledge.md"
+      ],
+      "excludes": [
+        "tests/**",
+        "tools/**",
+        "js/traffic_control.js"
+      ]
+    },
+    {
+      "name": "G13dF.md",
+      "ok": true,
+      "includes": [
+        "content/v2/so/*.json",
+        "tests/v2/content_so.test.mjs",
+        "knowledge.md"
+      ],
+      "excludes": [
+        "docs/tu_long_gioi_tre.md"
+      ]
+    },
+    {
+      "name": "E15FUFUF.md",
+      "ok": true,
+      "includes": [
+        "js/models_kit.js",
+        "tests/**",
+        "tools/qa/e15/**",
+        "docs/e15_report.md"
+      ],
+      "excludes": []
+    },
+    {
+      "name": "E15FU-FOLLOWUP.md",
+      "ok": true,
+      "includes": [
+        "js/models_kit.js",
+        "tests/**",
+        "tools/qa/e15/**"
+      ],
+      "excludes": []
+    },
+    {
+      "name": "XB10h1.md",
+      "ok": true,
+      "includes": [
+        "docs/gfx/gate_b_approval.json"
+      ],
+      "excludes": [
+        "tools/qa/gfx/gallery.mjs",
+        "c:/users/admin/hp-world/**",
+        "data/galleries/host/**"
+      ]
+    },
+    {
+      "name": "PERF1F.md",
+      "ok": true,
+      "includes": [
+        "js/main.js",
+        "js/warmup.js",
+        "tools/qa/perf1_*",
+        "tests/perf1_*"
+      ],
+      "excludes": [
+        "jobs/perf1.md",
+        "docs/perf1_followup_owner_files.md"
+      ]
+    },
+    {
+      "name": "ACT1.md",
+      "ok": true,
+      "includes": [
+        "js/hobby/kite_camera.js",
+        "css/ui3/touch-fit.css",
+        "tools/qa/act1_*.mjs",
+        "knowledge.md"
+      ],
+      "excludes": [
+        "js/**",
+        "css/**",
+        "js/act3d/chess-set-data.js",
+        "server/src/main.js",
+        "evidence/logs/**"
+      ]
+    },
+    {
+      "name": "ASSET1.md",
+      "ok": true,
+      "includes": [
+        "js/models_kit.js",
+        "js/flowerbeds.js",
+        "assets/uikit/art/c_job_taxi-128.webp",
+        "assets/uikit/art/c_job_taxi-256.png"
+      ],
+      "excludes": [
+        "*.glb",
+        "audit/**",
+        "server/node_modules/**",
+        "-128.webp",
+        "js/main.js"
+      ]
+    },
+    {
+      "name": "REL1.md",
+      "ok": true,
+      "includes": [
+        "tools/build_pages.mjs",
+        "js/lm/idle_build.js",
+        "tests/rel1_audio_cache.test.mjs"
+      ],
+      "excludes": [
+        "tools/pages_manifest.json",
+        "assets/**",
+        "js/main.js"
+      ]
+    },
+    {
+      "name": "G5a.md",
+      "ok": true,
+      "includes": [
+        "knowledge.md"
+      ],
+      "excludes": [
+        "common.md",
+        "models_kit.js",
+        "move.js",
+        "validate.js",
+        "remote_avatars.js"
+      ]
+    },
+    {
+      "name": "G5b.md",
+      "ok": true,
+      "includes": [
+        "knowledge.md"
+      ],
+      "excludes": [
+        "common.md",
+        "models_kit.js",
+        "move.js",
+        "validate.js",
+        "remote_avatars.js"
+      ]
+    },
+    {
+      "name": "G6a.md",
+      "ok": true,
+      "includes": [
+        "knowledge.md"
+      ],
+      "excludes": [
+        "common.md",
+        "models_kit.js",
+        "move.js",
+        "validate.js",
+        "remote_avatars.js"
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "name": "A1.md",
+      "sha256": "eea90d1d1b42d1c867564e5d425dd3391fe4569dd52b40a99f7c5460b289531a",
+      "bytes": 10889,
+      "parsed": {
+        "paths": [
+          ".gitignore",
+          "art.json",
+          "assets/brand/**",
+          "assets/icons/**",
+          "assets/img_bacho.jpg",
+          "assets/uikit/art/**",
+          "css/uikit-hud.css",
+          "docs/a1_report.md",
+          "docs/brand/provenance.json",
+          "docs/sources_pre_c2c.md",
+          "knowledge.md",
+          "tests/a1_release_guard.test.mjs",
+          "tools/asset_urls.mjs",
+          "tools/build_pages.mjs",
+          "tools/check_assets.mjs",
+          "tools/pages_manifest.json",
+          "tools/release_ban.json",
+          "tools/waterbfs.mjs"
+        ],
+        "unknown": false,
+        "inherited": []
+      },
+      "excerptSha256": "00bdcbae9999fd8d0f7eed3c5328a265c950d2b793e1a202297629d0f0ceeb62",
+      "excerptBytes": 863,
+      "sourceLines": [
+        13,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        41
+      ]
+    },
+    {
+      "name": "A14F.md",
+      "sha256": "a71b7be15967164f1e3fbf75a1d1b56f6924177784b5a66d126e14b27db5e1be",
+      "bytes": 3249,
+      "parsed": {
+        "paths": [
+          "assets/ui3/icons.json",
+          "assets/ui3/icons.svg",
+          "docs/a14_report.md",
+          "icons.json",
+          "js/phone/routes.js",
+          "js/tour/stamps.js",
+          "js/ui3/icon-catalog.js",
+          "knowledge.md",
+          "tests/hud*.test.mjs",
+          "tests/uikit*.test.mjs",
+          "tools/gen_uikit.py",
+          "tools/gen_uikit_demo.py",
+          "tools/qa/*.mjs",
+          "ui_kit.md"
+        ],
+        "unknown": false,
+        "inherited": []
+      },
+      "excerptSha256": "eb084ceed4a89649aa1dfb6b1d2522c5df17d35b4902a5ca81534e7135853a93",
+      "excerptBytes": 516,
+      "sourceLines": [
+        7,
+        8
+      ]
+    },
+    {
+      "name": "G0bF-FOLLOWUP.md",
+      "sha256": "b25f10f59dec29e765e774e451332742a28772bb0bc9fe216e7e646af02ad963",
+      "bytes": 43115,
+      "parsed": {
+        "paths": [
+          "docs/g0b_report.md",
+          "docs/v2/contracts.md",
+          "js/main.js",
+          "js/phone/apps.js",
+          "js/shared/protocol.js",
+          "js/ui/photo4.js",
+          "knowledge.md",
+          "server/src/game/economy.js",
+          "server/src/game/gateway.js",
+          "server/src/game/interiors.js",
+          "server/src/game/jobs3.js",
+          "server/src/game/life.js",
+          "server/src/game/life2.js",
+          "server/src/game/quan.js",
+          "server/src/game/quest3_store.js",
+          "server/src/main.js",
+          "server/test/v2_g0b_hooks.test.js",
+          "tests/v2/fixtures/g0b_*.mjs",
+          "tests/v2/g0b_client_hooks.test.mjs",
+          "tools/qa/g0b_boot_smoke.mjs"
+        ],
+        "unknown": false,
+        "inherited": []
+      },
+      "excerptSha256": "2723788dc74ddc224212c844b790bdcfa0669759931bdc35a610cd78babf7791",
+      "excerptBytes": 4285,
+      "sourceLines": [
+        11,
+        29,
+        53,
+        69,
+        70,
+        71,
+        131
+      ]
+    },
+    {
+      "name": "G2.md",
+      "sha256": "a33444ef5cf2c07278fe790000a4a702172a745f4aab829f49e5d1b7e1c87786",
+      "bytes": 31634,
+      "parsed": {
+        "paths": [
+          "css/v2/jobs4.css",
+          "docs/g2_report.md",
+          "js/jobs4/board.js",
+          "js/jobs4/hud.js",
+          "js/jobs4/index.js",
+          "js/jobs4/runner.js",
+          "js/phone/jobs4.js",
+          "js/shared/v2/jobs/host.js",
+          "js/shared/v2/jobs/rank.js",
+          "js/shared/v2/jobs/score_util.js",
+          "js/v2/solo/jobs4.js",
+          "knowledge.md",
+          "server/src/api/jobs4.js",
+          "server/src/db/migrations/221_jobs4.sql",
+          "server/src/game/jobs4/groups.js",
+          "server/src/game/jobs4/index.js",
+          "server/src/game/jobs4/offers.js",
+          "server/src/game/jobs4/pay.js",
+          "server/src/game/jobs4/task.js",
+          "server/src/game/jobs4/verify.js",
+          "server/test/jobs4_core.test.js",
+          "server/test/jobs4_flag.test.js",
+          "server/test/jobs4_groups.test.js",
+          "tests/v2/g2_client.test.mjs",
+          "tests/v2/g2_host.test.mjs",
+          "tests/v2/g2_purity.test.mjs",
+          "tests/v2/g2_solo.test.mjs"
+        ],
+        "unknown": false,
+        "inherited": []
+      },
+      "excerptSha256": "f081a56673a00fbdfbdf99b772419b68669077de5aecb9291ec1bec4476c4685",
+      "excerptBytes": 2505,
+      "sourceLines": [
+        61,
+        67,
+        82,
+        83
+      ]
+    },
+    {
+      "name": "G11.md",
+      "sha256": "6acf7ed342fcf5f345a5646247b9f2ac4f113f820b000b558a9f0e4e16b340b7",
+      "bytes": 40484,
+      "parsed": {
+        "paths": [
+          "css/v2/services.css",
+          "docs/g11_report.md",
+          "js/v2/services_ui.js",
+          "js/v2/solo/passive.js",
+          "knowledge.md",
+          "server/src/api/services.js",
+          "server/src/db/migrations/226_services.sql",
+          "server/src/game/passive.js",
+          "server/src/game/services.js",
+          "server/test/services_v2_*.test.js",
+          "tests/v2/g11_*.test.mjs"
+        ],
+        "unknown": false,
+        "inherited": []
+      },
+      "excerptSha256": "522501bfd033faccb395034334f9f02a1045b0710f215a37164366fba461cea1",
+      "excerptBytes": 6976,
+      "sourceLines": [
+        10,
+        11,
+        15,
+        66,
+        70,
+        71,
+        72
+      ]
+    },
+    {
+      "name": "G14.md",
+      "sha256": "6adeccb5814e4308c258170909fd559cce916f99137a707f940f27b7ab009e99",
+      "bytes": 30694,
+      "parsed": {
+        "paths": [
+          "assets/v2/d1/icons.svg",
+          "assets/v2/d1/icons/*.svg",
+          "assets/v2/d1/markers/*.svg",
+          "css/v2/kit.css",
+          "docs/g14_report.md",
+          "docs/v2/design/d1/provenance.md",
+          "docs/v2/design/d1/spec.md",
+          "js/ui/v2kit.js",
+          "js/ui/v2kit/*.js",
+          "knowledge.md",
+          "tests/v2/g14_format.test.mjs",
+          "tests/v2/g14_gallery.mjs",
+          "tests/v2/g14_models.test.mjs",
+          "tests/v2/g14_static.test.mjs"
+        ],
+        "unknown": false,
+        "inherited": []
+      },
+      "excerptSha256": "704e3f7511157c85d489ce069b98a41894b5628c43cfa11a388b1118fc9e2c0b",
+      "excerptBytes": 1396,
+      "sourceLines": [
+        83,
+        84
+      ]
+    },
+    {
+      "name": "E6.md",
+      "sha256": "e9f555f4c30a40431fd5dc010497da5bb99a21c68f6a3b7a3174730d701c4490",
+      "bytes": 34070,
+      "parsed": {
+        "paths": [
+          "content/cityx/*_*.json.gz",
+          "content/cityx/manifest.json",
+          "copying",
+          "docs/e6_report.md",
+          "js/cityx_policy.js",
+          "js/cityx_surface.js",
+          "knowledge.md",
+          "tests/cityx.test.mjs",
+          "tests/e6_cityx_*.test.mjs",
+          "tests/e6_cityx_base_tables.json",
+          "tests/j9_cityx_content.test.mjs",
+          "tools/cityx_detail.mjs",
+          "tools/gen_cityx.mjs",
+          "tools/qa/e6/**"
+        ],
+        "unknown": false,
+        "inherited": []
+      },
+      "excerptSha256": "93c91e2b7e4f1cbff4f5d7368015f91447d30240d3835b418350011a8e06cb29",
+      "excerptBytes": 3153,
+      "sourceLines": [
+        23,
+        104,
+        171,
+        172,
+        173,
+        174,
+        175,
+        176,
+        177,
+        178,
+        179,
+        180,
+        182,
+        184,
+        196,
+        201
+      ]
+    },
+    {
+      "name": "E7.md",
+      "sha256": "6788e1b65cffe56cf433d6c8da8ba61fb512f208741b9ad6f4998b007dccd910",
+      "bytes": 21320,
+      "parsed": {
+        "paths": [
+          "assets/facades/full-mask.png",
+          "assets/facades/full.png",
+          "assets/facades/lite-mask.png",
+          "assets/facades/lite.png",
+          "assets/facades/manifest.json",
+          "docs/e7_report.md",
+          "js/citygen.js",
+          "js/facade_atlas.js",
+          "js/facade_atlas_worker.js",
+          "js/facade_image.js",
+          "knowledge.md",
+          "tests/a16a_facade.test.mjs",
+          "tests/e7_facade_budget.test.mjs",
+          "tools/facade_repack.mjs",
+          "tools/qa/e7/**"
+        ],
+        "unknown": false,
+        "inherited": []
+      },
+      "excerptSha256": "2bf4101ed7903e9ff55cafb31614974184f2a34c31039986c0c1adf1d2a04034",
+      "excerptBytes": 1829,
+      "sourceLines": [
+        52,
+        54,
+        55
+      ]
+    },
+    {
+      "name": "R0a.md",
+      "sha256": "a6a54c23379f3acedbf3ed1a5d48a8a98c1c5b07d8d288f09a7db318ce509196",
+      "bytes": 52376,
+      "parsed": {
+        "paths": [
+          "docs/r0a_report.md",
+          "docs/ring/r0_data.md",
+          "knowledge.md",
+          "tests/fixtures/ring_prep/**",
+          "tests/ring_prep_common.test.mjs",
+          "tests/ring_prep_osm_data.test.mjs",
+          "tests/ring_prep_roads.test.mjs",
+          "tests/ring_prep_water.test.mjs",
+          "tools/data/ring/**",
+          "tools/data/ring_build_osm.mjs",
+          "tools/data/ring_common.mjs",
+          "tools/data/ring_features.mjs",
+          "tools/data/ring_lib/**",
+          "tools/data/ring_roads.mjs",
+          "tools/data/ring_sectors.mjs",
+          "tools/data/ring_terrain.mjs",
+          "tools/data/ring_validate.mjs",
+          "tools/data/ring_water.mjs"
+        ],
+        "unknown": false,
+        "inherited": []
+      },
+      "excerptSha256": "f8f71048ed7ac6874b6598f4506ea0cad880dd336e981d3140f0698ae0db5dca",
+      "excerptBytes": 3363,
+      "sourceLines": [
+        13,
+        27,
+        29,
+        54,
+        71,
+        241,
+        268,
+        269,
+        270,
+        271,
+        272,
+        273,
+        274,
+        275,
+        276,
+        285
+      ]
+    },
+    {
+      "name": "R0b.md",
+      "sha256": "5f9534241719f6be12a17031532dc6c90f915f8b41d146e4ce7e0ca79ae8490f",
+      "bytes": 38146,
+      "parsed": {
+        "paths": [
+          "docs/r0b_report.md",
+          "docs/ring/r0_data.md",
+          "knowledge.md",
+          "tests/fixtures/ring_prep/b_*",
+          "tests/ring_prep_budget.test.mjs",
+          "tests/ring_prep_buildings.test.mjs",
+          "tests/ring_prep_final_data.test.mjs",
+          "tests/ring_prep_poi.test.mjs",
+          "tools/data/ring/budget_estimate.json",
+          "tools/data/ring/budget_estimate.json.gz",
+          "tools/data/ring/budget_estimate_a.json.gz",
+          "tools/data/ring/budget_estimate_b.json.gz",
+          "tools/data/ring/buildings_summary.json",
+          "tools/data/ring/buildings_summary.json.gz",
+          "tools/data/ring/buildings_summary_a.json.gz",
+          "tools/data/ring/buildings_summary_b.json.gz",
+          "tools/data/ring/manifest.json",
+          "tools/data/ring/poi_candidates.json",
+          "tools/data/ring/poi_candidates.json.gz",
+          "tools/data/ring/poi_candidates_a.json.gz",
+          "tools/data/ring/poi_candidates_b.json.gz",
+          "tools/data/ring/sector_stats.json",
+          "tools/data/ring/sector_stats.json.gz",
+          "tools/data/ring/sector_stats_a.json.gz",
+          "tools/data/ring/sector_stats_b.json.gz",
+          "tools/data/ring_budget.mjs",
+          "tools/data/ring_build_final.mjs",
+          "tools/data/ring_buildings.mjs",
+          "tools/data/ring_lib/**",
+          "tools/data/ring_poi.mjs"
+        ],
+        "unknown": false,
+        "inherited": []
+      },
+      "excerptSha256": "a85fe96eecf5fd198bce38faa577680a6792475fef0b4817963a07a21993e67a",
+      "excerptBytes": 1265,
+      "sourceLines": [
+        227,
+        238,
+        239,
+        240,
+        241,
+        242,
+        244,
+        245,
+        246,
+        249,
+        250
+      ]
+    },
+    {
+      "name": "XB4c.md",
+      "sha256": "96877a04596ccdb4e85e45a1e9823e5d13a0dd3be9344a8d82c13c99012b9d41",
+      "bytes": 24852,
+      "parsed": {
+        "paths": [
+          "docs/gfx/xb4c_light.md",
+          "docs/xb4c_report.md",
+          "js/gfx/light/headlights.js",
+          "js/gfx/light/index.js",
+          "js/gfx/light/lamps.js",
+          "js/gfx/light/light_data.js",
+          "js/gfx/light/lightgrid.js",
+          "js/gfx/light/spill.js",
+          "knowledge.md",
+          "light_data.js",
+          "tests/fixtures/gfx_xb4c/**",
+          "tests/gfx_xb4c_*.test.mjs",
+          "tools/gfx/xb4c_data.mjs",
+          "tools/qa/gfx/xb4c_probe.html",
+          "tools/qa/gfx/xb4c_probe.mjs"
+        ],
+        "unknown": false,
+        "inherited": []
+      },
+      "excerptSha256": "dbc3dd184f8cdafd105d76d0fcc198f801b7419947422a8a7434a43904c314ee",
+      "excerptBytes": 2725,
+      "sourceLines": [
+        37,
+        76,
+        77,
+        78
+      ]
+    },
+    {
+      "name": "XB5F.md",
+      "sha256": "0356e8b6ae8d9fad0db65cfe68a396e7e2efa783070e35461c2b95d803de2a62",
+      "bytes": 2459,
+      "parsed": {
+        "paths": [
+          "content/gfx/sign_system.json",
+          "content/gfx/street_kit.json",
+          "content/gfx/street_rules.json",
+          "docs/gfx/street_dressing.md",
+          "docs/gfx/xb5_handoff.md",
+          "docs/xb5_report.md",
+          "js/gfx/street/cull.js",
+          "js/gfx/street/flag.js",
+          "js/gfx/street/index.js",
+          "js/gfx/street/kitgeo.js",
+          "js/gfx/street/materials.js",
+          "js/gfx/street/meshes.js",
+          "js/gfx/street/parts.js",
+          "js/gfx/street/place.js",
+          "js/gfx/street/poles.js",
+          "js/gfx/street/profile.js",
+          "js/gfx/street/seed.js",
+          "js/gfx/street/street_data.js",
+          "js/gfx/street/wire_material.js",
+          "js/gfx/street/wires.js",
+          "js/props.js",
+          "knowledge.md",
+          "street_data.js",
+          "tests/fixtures/gfx_street_scene.json",
+          "tests/gfx_street_data.test.mjs",
+          "tests/gfx_street_flag.test.mjs",
+          "tests/gfx_street_hook.test.mjs",
+          "tests/gfx_street_parts.test.mjs",
+          "tests/gfx_street_place.test.mjs",
+          "tools/gfx/street_rules.mjs",
+          "tools/qa/gfx/street_shots.mjs",
+          "tools/qa/gfx/wire_alias.mjs"
+        ],
+        "unknown": false,
+        "inherited": [
+          "XB5.md"
+        ]
+      },
+      "excerptSha256": "e2dd677233b33554ed3b8e6ad262ac3c5d3ad0844d443ae6080ca83cf83adb56",
+      "excerptBytes": 322,
+      "sourceLines": [
+        2
+      ]
+    },
+    {
+      "name": "XB13.md",
+      "sha256": "70479eb9748d1320511e01f35434d6308aa9be36662f383bd3ba36f3b39b314c",
+      "bytes": 32744,
+      "parsed": {
+        "paths": [
+          "docs/gfx/diet.md",
+          "docs/xb13_report.md",
+          "js/gfx/diet/classes.js",
+          "js/gfx/diet/flag.js",
+          "js/gfx/diet/index.js",
+          "js/gfx/diet/instances.js",
+          "js/gfx/diet/lmfar.js",
+          "js/gfx/diet/merge.js",
+          "js/gfx/diet/shadow.js",
+          "js/gfx/diet/signs.js",
+          "js/world.js",
+          "knowledge.md",
+          "tests/gfx_diet_flag.test.mjs",
+          "tests/gfx_diet_hooks.test.mjs",
+          "tests/gfx_diet_instances.test.mjs",
+          "tests/gfx_diet_merge.test.mjs",
+          "tools/qa/gfx/diet_census.mjs",
+          "tools/qa/gfx/diet_classify.mjs",
+          "tools/qa/gfx/diet_compare.mjs",
+          "tools/qa/gfx/diet_lib.mjs"
+        ],
+        "unknown": false,
+        "inherited": []
+      },
+      "excerptSha256": "3eb9d4b75b41f12dcaa9068f491509e6c43ef7909ca2aa799548696d4123cc1d",
+      "excerptBytes": 3761,
+      "sourceLines": [
+        26,
+        49,
+        55,
+        57,
+        81,
+        82,
+        83
+      ]
+    },
+    {
+      "name": "E15-FOLLOWUP.md",
+      "sha256": "09d45436d2d9f9c680b634adf5c66c51e93a2876328a77763daa124be110e2cb",
+      "bytes": 1452,
+      "parsed": {
+        "paths": [
+          "docs/e15_report.md",
+          "js/models_kit.js",
+          "knowledge.md",
+          "tests/**",
+          "tools/qa/e15/**"
+        ],
+        "unknown": false,
+        "inherited": []
+      },
+      "excerptSha256": "966f18a3a02e01ef24313e30f1c95dceb47ac830affef712ebc73a92d6698a69",
+      "excerptBytes": 124,
+      "sourceLines": [
+        1
+      ]
+    },
+    {
+      "name": "G13a1.md",
+      "sha256": "43b02e1d8f7e0f7d7ab100d7fbd917387ddaecf4bb07376f587106720e04448d",
+      "bytes": 76177,
+      "parsed": {
+        "paths": [
+          "content/v2/npc/*.json",
+          "content/v2/npc/_schema.json",
+          "content/v2/npc/_voice_g13a1.json",
+          "knowledge.md",
+          "tests/v2/content_npc.test.mjs"
+        ],
+        "unknown": false,
+        "inherited": []
+      },
+      "excerptSha256": "99073b2e979dc44e12ba4888bf372fe182051c6e53ecb517fcae5d5d170d1cbe",
+      "excerptBytes": 920,
+      "sourceLines": [
+        304,
+        351,
+        353,
+        459,
+        615,
+        775,
+        801,
+        806,
+        807,
+        808,
+        812,
+        817
+      ]
+    },
+    {
+      "name": "G3a.md",
+      "sha256": "ccd8c4ea6cfd2366e84cc56496f2c0d54662c15a5fad4683733a690ebfe9590a",
+      "bytes": 7411,
+      "parsed": {
+        "paths": [
+          "content/v2/jobs_port.json",
+          "css/v2/port.css",
+          "docs/g3a_report.md",
+          "docs/v2/g3_port_contracts.md",
+          "js/jobs4/port/frame.js",
+          "js/jobs4/port/props.js",
+          "js/shared/v2/jobs/port/common.js",
+          "js/shared/v2/jobs/port/design.js",
+          "knowledge.md",
+          "tests/v2/fixtures/g3a_*.json",
+          "tests/v2/g3a_*.test.mjs",
+          "tools/qa/g3a_shots.mjs",
+          "tools/qa/g3a_stage.html",
+          "tools/v2/gen_g3_design.mjs"
+        ],
+        "unknown": false,
+        "inherited": []
+      },
+      "excerptSha256": "c2a70f0e9a5797a8ef2ff820b471a7be11f68a52e97902520f81186cb888cde5",
+      "excerptBytes": 709,
+      "sourceLines": [
+        12,
+        84,
+        85,
+        86,
+        87,
+        92
+      ]
+    },
+    {
+      "name": "J1.md",
+      "sha256": "2685374ab1a2553543209aac1252749767438f80e47f093b2493cf7c8962444d",
+      "bytes": 5632,
+      "parsed": {
+        "paths": [
+          "css/lean-hud.css",
+          "docs/j1_report.md",
+          "knowledge.md",
+          "tests/lean_hud_contrast.test.mjs"
+        ],
+        "unknown": false,
+        "inherited": []
+      },
+      "excerptSha256": "9bdb8f30002c9c4591b0cd43766e09ee1af83f0deaa8078c803565556d9ca25f",
+      "excerptBytes": 373,
+      "sourceLines": [
+        26,
+        27,
+        28,
+        29
+      ]
+    },
+    {
+      "name": "XB8a.md",
+      "sha256": "c2702a5fb9bc91db332db88207270563b6b4bc04ec85f7ea0404b5d92196ab5d",
+      "bytes": 9571,
+      "parsed": {
+        "paths": [
+          "docs/gfx/xb8_hlod.md",
+          "docs/xb8a_report.md",
+          "js/gfx/lod/horizon_buffers.js",
+          "js/gfx/lod/horizon_data.js",
+          "js/gfx/lod/horizon_look.js",
+          "js/horizon_city.js",
+          "js/horizon_worker.js",
+          "knowledge.md",
+          "tests/fixtures/gfx_xb8a/**",
+          "tests/gfx_xb8a_flagoff.test.mjs",
+          "tests/gfx_xb8a_look.test.mjs",
+          "tests/gfx_xb8a_remap.test.mjs",
+          "tools/gfx/xb8_horizon_data.mjs",
+          "tools/qa/gfx/xb8a_shots.mjs"
+        ],
+        "unknown": false,
+        "inherited": []
+      },
+      "excerptSha256": "d3e5ac664a2f74effafae2a35cdb63e9c49b85c8b5b27b3d4894fea4b71e9a29",
+      "excerptBytes": 1947,
+      "sourceLines": [
+        5,
+        28,
+        31,
+        32,
+        33,
+        34,
+        49
+      ]
+    },
+    {
+      "name": "XB8b1.md",
+      "sha256": "09063004c870f612bac84bc01f8ef2895756111dd6a7a559b184fac35681a213",
+      "bytes": 13097,
+      "parsed": {
+        "paths": [
+          "docs/gfx/xb8_cityx_data.md",
+          "docs/gfx/xb8_e6_handoff.json",
+          "docs/xb8b1_report.md",
+          "knowledge.md",
+          "tests/fixtures/gfx_xb8b1/**",
+          "tests/gfx_xb8b1_*.test.mjs",
+          "tools/cityx_detail.mjs",
+          "tools/gen_cityx.mjs",
+          "tools/gfx/cityx_build.mjs",
+          "tools/gfx/cityx_schema.mjs",
+          "tools/qa/gfx/cityx_diagnose.mjs",
+          "tools/qa/gfx/cityx_inventory.mjs",
+          "tools/qa/gfx/cityx_validate.mjs"
+        ],
+        "unknown": false,
+        "inherited": []
+      },
+      "excerptSha256": "b6a394b5287bb0f466a98687893e96af2903ccb68d7b3646bbad279cdf5f06ca",
+      "excerptBytes": 1023,
+      "sourceLines": [
+        45,
+        47,
+        48,
+        49,
+        50
+      ]
+    },
+    {
+      "name": "XB10b.md",
+      "sha256": "3d4ed4e8f81b1319f68942b795755220ba0ce2445943fcd78c7e1a89687191bf",
+      "bytes": 18198,
+      "parsed": {
+        "paths": [
+          "content/gfx/design_src/**",
+          "content/gfx/look.json",
+          "docs/gfx/xb10_look.md",
+          "docs/xb10b_report.md",
+          "js/gfx/**",
+          "js/gfx/look.js",
+          "js/gfx/look_data.js",
+          "library.js",
+          "tests/fixtures/gfx_xb10b/**",
+          "tests/gfx_xb10b_*.test.mjs",
+          "tools/gfx/xb10_look.mjs"
+        ],
+        "unknown": false,
+        "inherited": []
+      },
+      "excerptSha256": "61e4932d8fb093b611e37586d44124de3f2fdd13c61f401991734409302d3117",
+      "excerptBytes": 1572,
+      "sourceLines": [
+        35,
+        36,
+        60,
+        118,
+        120,
+        122
+      ]
+    },
+    {
+      "name": "E1aF.md",
+      "sha256": "74077e50b7e3e137dfa00deb8be9b45641c71edcce05d5dcfd83e839b246e43f",
+      "bytes": 3690,
+      "parsed": {
+        "paths": [
+          "docs/e1af_report.md",
+          "js/traffic.js",
+          "knowledge.md",
+          "tests/net/**",
+          "tools/qa/cd10/**"
+        ],
+        "unknown": false,
+        "inherited": []
+      },
+      "excerptSha256": "c2237b528608fb26d832720c3c899280b7d7c6cb61e3e97fce02ae3486df27f1",
+      "excerptBytes": 916,
+      "sourceLines": [
+        12,
+        16
+      ]
+    },
+    {
+      "name": "G13dF.md",
+      "sha256": "931dab974f532bdd65737071cd1fe7446f9bcdb08874612a8ba4f9a450302079",
+      "bytes": 3169,
+      "parsed": {
+        "paths": [
+          "content/v2/so/*.json",
+          "knowledge.md",
+          "tests/v2/content_so.test.mjs"
+        ],
+        "unknown": false,
+        "inherited": []
+      },
+      "excerptSha256": "ca013debacf325f6b51917af162ca196839adba0f21fbc55a69435821987efa3",
+      "excerptBytes": 810,
+      "sourceLines": [
+        3,
+        12
+      ]
+    },
+    {
+      "name": "E15FUFUF.md",
+      "sha256": "a11cb638c5f156a4fbb92efd84f33c4c0adf6ddb6a436e69bc1cf92c25c6fd1c",
+      "bytes": 2606,
+      "parsed": {
+        "paths": [
+          "docs/e15_report.md",
+          "js/models_kit.js",
+          "knowledge.md",
+          "tests/**",
+          "tools/qa/e15/**"
+        ],
+        "unknown": false,
+        "inherited": []
+      },
+      "excerptSha256": "12071d90282ab47823d3b016e864f3d0daa09e8c587186b03d0a3a39746fc4ea",
+      "excerptBytes": 179,
+      "sourceLines": [
+        7
+      ]
+    },
+    {
+      "name": "E15FU-FOLLOWUP.md",
+      "sha256": "781195cc71f873fe9745d1a0cf28321fccac4d7f628eb55dfb59cd5de4bc7927",
+      "bytes": 1452,
+      "parsed": {
+        "paths": [
+          "docs/e15_report.md",
+          "js/models_kit.js",
+          "knowledge.md",
+          "tests/**",
+          "tools/qa/e15/**"
+        ],
+        "unknown": false,
+        "inherited": []
+      },
+      "excerptSha256": "99d47c3b70c2f5ba5814aecb63453c863300b67d3274a4699ce32e30c15efdd9",
+      "excerptBytes": 128,
+      "sourceLines": [
+        1
+      ]
+    },
+    {
+      "name": "XB10h1.md",
+      "sha256": "a0652121687ce3c41ccb1fd0443f5b281307add1a96bdc89503a69bf375d9ce5",
+      "bytes": 4121,
+      "parsed": {
+        "paths": [
+          "docs/gfx/gate_b_approval.json"
+        ],
+        "unknown": false,
+        "inherited": []
+      },
+      "excerptSha256": "9e3cdf0d82dd4b2642c5121eccfa718aed022167fcaf5c25feefeb33a6eee0e4",
+      "excerptBytes": 633,
+      "sourceLines": [
+        13,
+        17
+      ]
+    },
+    {
+      "name": "PERF1F.md",
+      "sha256": "77ec36bef127b94120d9dc0d5c0fb08686ef91bfebe45c2c13dda0796e1ce0c9",
+      "bytes": 3506,
+      "parsed": {
+        "paths": [
+          "js/assets.js",
+          "js/main.js",
+          "js/npc4.js",
+          "js/warmup.js",
+          "knowledge.md",
+          "tests/perf1_*",
+          "tools/qa/j3_stall_probe.*",
+          "tools/qa/perf1_*"
+        ],
+        "unknown": false,
+        "inherited": []
+      },
+      "excerptSha256": "3b48ea20618eb9a8a78d0956021289e8f12a8929b535875a61e8f0ff7f228b8c",
+      "excerptBytes": 894,
+      "sourceLines": [
+        5,
+        13
+      ]
+    },
+    {
+      "name": "ACT1.md",
+      "sha256": "f885f6c5b618a142d32f7b02ab0ea87b0dd510856fa7235134e5436ef437d041",
+      "bytes": 37303,
+      "parsed": {
+        "paths": [
+          "act1_serve.mjs",
+          "css/ui3/board3d.css",
+          "css/ui3/touch-fit.css",
+          "docs/j11_report.md",
+          "docs/j12b_report.md",
+          "docs/j13a_report.md",
+          "js/act3d/**",
+          "js/hobby/kite_camera.js",
+          "js/hobby/kite_world.js",
+          "js/ui3/board-directory.js",
+          "knowledge.md",
+          "tests/act1_*.mjs",
+          "tests/act1_*.test.mjs",
+          "tests/fixtures/act1_*",
+          "tests/fixtures/j13cf_*.mjs",
+          "tests/helpers/act1_*.mjs",
+          "tests/helpers/j12bh_browser.mjs",
+          "tests/j11_phone_fit.test.mjs",
+          "tests/j12b_kite_camera.test.mjs",
+          "tests/j12bf_camera.test.mjs",
+          "tests/j12bg_camera.test.mjs",
+          "tests/j12bh_camera.test.mjs",
+          "tests/j12bi_camera.test.mjs",
+          "tests/j12bi_camera_browser.mjs",
+          "tests/j13b_pieces.test.mjs",
+          "tests/j13c_framing.test.mjs",
+          "tests/j13c_materials.test.mjs",
+          "tests/j13cf_acceptance.mjs",
+          "tests/j13cf_game.mjs",
+          "tools/qa/act1_*.mjs"
+        ],
+        "unknown": false,
+        "inherited": []
+      },
+      "excerptSha256": "17b8cace80c20525f75e73ae69ed436ce8c1e2b76515280d88078f738879b5ff",
+      "excerptBytes": 1416,
+      "sourceLines": [
+        183,
+        243,
+        249,
+        255,
+        277,
+        278,
+        279,
+        280,
+        281,
+        282,
+        283,
+        284,
+        285,
+        286,
+        287,
+        295,
+        296
+      ]
+    },
+    {
+      "name": "ASSET1.md",
+      "sha256": "505448509907ef08723fceee1287fe7f6d54a1ad64f2fdf2a1ec08715758eb5b",
+      "bytes": 57371,
+      "parsed": {
+        "paths": [
+          "assets/art/cde/c_stamp_bridge.webp",
+          "assets/art/cde/c_stamp_station.webp",
+          "assets/uikit/art/c_job_taxi-128.png",
+          "assets/uikit/art/c_job_taxi-128.webp",
+          "assets/uikit/art/c_job_taxi-256.png",
+          "assets/uikit/art/c_job_taxi-256.webp",
+          "assets/uikit/art/c_job_taxi-64.png",
+          "assets/uikit/art/c_job_taxi-64.webp",
+          "css/tour-stamps.css",
+          "docs/art/cde_runtime.json",
+          "docs/brand/provenance.json",
+          "docs/uikit/provenance.json",
+          "js/cellfacade.js",
+          "js/cellsink.js",
+          "js/citygen.js",
+          "js/clearance.js",
+          "js/flowerbeds.js",
+          "js/herokit.js",
+          "js/lm/lechan_lights.js",
+          "js/models_kit.js",
+          "js/tour/stamps.js",
+          "js/ui/ime.js",
+          "js/world.js",
+          "knowledge.md",
+          "tests/a17_vehicles.test.mjs",
+          "tests/a2_npc4_textures.test.mjs",
+          "tests/a4_cde_art.test.mjs",
+          "tests/a5_flowerbeds.test.mjs",
+          "tests/a8_lechan.test.mjs",
+          "tests/asset1_brand_grep.test.mjs",
+          "tests/asset1_facade.test.mjs",
+          "tests/asset1_stamps.test.mjs",
+          "tests/fixtures/asset1_facade_colours.json",
+          "tools/ci_brand_grep.mjs",
+          "tools/data/brand_grep_allow.json",
+          "tools/data/brand_grep_baseline.json",
+          "tools/lechan_lod.mjs",
+          "tools/lib/glb_io_a8.mjs",
+          "tools/npc4_lite_rebuild.mjs",
+          "tools/qa/asset1_shots.mjs",
+          "tools/uikit_taxi_art.mjs"
+        ],
+        "unknown": false,
+        "inherited": []
+      },
+      "excerptSha256": "353aa9af744f588aa1784ecea0a9f7bd820d03625c05801e36f78ea4dc6dba8d",
+      "excerptBytes": 1881,
+      "sourceLines": [
+        451,
+        452,
+        453,
+        454,
+        455,
+        456,
+        457,
+        458,
+        459,
+        460,
+        461,
+        462,
+        463,
+        464,
+        465,
+        466,
+        467,
+        468,
+        469,
+        471,
+        483
+      ]
+    },
+    {
+      "name": "REL1.md",
+      "sha256": "809fb4c07169a0be2159d1d0723e41c78e2ae954d88ed8de3236162ac170336a",
+      "bytes": 39927,
+      "parsed": {
+        "paths": [
+          "js/lm/idle_build.js",
+          "knowledge.md",
+          "tests/a11_lm_budget.test.mjs",
+          "tests/audio.test.mjs",
+          "tests/pages/build_pages.test.mjs",
+          "tests/pages/rel1_headers.test.mjs",
+          "tests/rel1_audio_cache.test.mjs",
+          "tests/rel1_worker_imports.test.mjs",
+          "tests/solo_public.test.mjs",
+          "tools/asset_urls.mjs",
+          "tools/build_pages.mjs",
+          "tools/check_assets.mjs",
+          "tools/qa/rel1_pages_smoke.mjs",
+          "tools/release_asset_refs.mjs",
+          "tools/release_ban.json"
+        ],
+        "unknown": false,
+        "inherited": []
+      },
+      "excerptSha256": "93c2250f0cfa9517c2f98dd85e3d56cb035a6e2963a7d450449c51fbd7a0dbc2",
+      "excerptBytes": 1839,
+      "sourceLines": [
+        50,
+        53,
+        70,
+        209,
+        276,
+        288,
+        304,
+        314,
+        315,
+        317,
+        318,
+        319,
+        320,
+        321,
+        323,
+        328
+      ]
+    },
+    {
+      "name": "INFRA_OVERLAP.md",
+      "sha256": "936f419c1dba0f525557ae5c3263b127843a01c6602c7ff0c4abd01032eeb7e5",
+      "bytes": 2727,
+      "parsed": {
+        "paths": [],
+        "unknown": true,
+        "inherited": []
+      },
+      "excerptSha256": "f1cbeaa1e1e5c5a7dd9828e30e281014c64f1d548c91499baf40061b16e1b134",
+      "excerptBytes": 2728,
+      "sourceLines": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28
+      ]
+    },
+    {
+      "name": "XB5.md",
+      "sha256": "cee0fbdc3d1fdcf2d9e1488e9e6a6b2c1d8d175efd9fe6c7e5a6361b7c0babec",
+      "bytes": 40511,
+      "parsed": {
+        "paths": [
+          "content/gfx/sign_system.json",
+          "content/gfx/street_kit.json",
+          "content/gfx/street_rules.json",
+          "docs/gfx/street_dressing.md",
+          "docs/gfx/xb5_handoff.md",
+          "docs/xb5_report.md",
+          "js/gfx/street/cull.js",
+          "js/gfx/street/flag.js",
+          "js/gfx/street/index.js",
+          "js/gfx/street/kitgeo.js",
+          "js/gfx/street/materials.js",
+          "js/gfx/street/meshes.js",
+          "js/gfx/street/parts.js",
+          "js/gfx/street/place.js",
+          "js/gfx/street/poles.js",
+          "js/gfx/street/profile.js",
+          "js/gfx/street/seed.js",
+          "js/gfx/street/street_data.js",
+          "js/gfx/street/wire_material.js",
+          "js/gfx/street/wires.js",
+          "js/props.js",
+          "knowledge.md",
+          "street_data.js",
+          "tests/fixtures/gfx_street_scene.json",
+          "tests/gfx_street_data.test.mjs",
+          "tests/gfx_street_flag.test.mjs",
+          "tests/gfx_street_hook.test.mjs",
+          "tests/gfx_street_parts.test.mjs",
+          "tests/gfx_street_place.test.mjs",
+          "tools/gfx/street_rules.mjs",
+          "tools/qa/gfx/street_shots.mjs",
+          "tools/qa/gfx/wire_alias.mjs"
+        ],
+        "unknown": false,
+        "inherited": []
+      },
+      "excerptSha256": "50f311c37badabee3c3863680d5060a84796a1e3261953d07070327184b0fe0d",
+      "excerptBytes": 847,
+      "sourceLines": [
+        100,
+        101
+      ]
+    },
+    {
+      "name": "G5a.md",
+      "sha256": "ad69d42a71aca187f64228047dfb10bd391d9d846925a860af6fe08e2743d796",
+      "bytes": 12210,
+      "parsed": {
+        "paths": [
+          "content/v2/jobs_transport.json",
+          "css/v2/transport.css",
+          "docs/g5a_report.md",
+          "docs/v2/g5_transport.md",
+          "js/jobs4/transport/frame.js",
+          "js/shared/v2/jobs/transport/common.js",
+          "knowledge.md",
+          "tests/v2/g5a_*.test.mjs",
+          "tools/qa/g5a_shots.mjs",
+          "tools/qa/g5a_stage.html",
+          "tools/v2/gen_g5_data.mjs"
+        ],
+        "unknown": false,
+        "inherited": []
+      },
+      "excerptSha256": "c7b63a10dd3ca1a2ff14fb85b313544271c5b45c1813d809048f48ad655bd480",
+      "excerptBytes": 3182,
+      "sourceLines": [
+        4,
+        22,
+        28,
+        50,
+        51,
+        54,
+        65
+      ]
+    },
+    {
+      "name": "G5b.md",
+      "sha256": "b8dd02016a2362f3de0a453ab05f9ae5c5f1b6c298848f84060b5e3dd9b025a2",
+      "bytes": 13899,
+      "parsed": {
+        "paths": [
+          "docs/g5b_report.md",
+          "js/net/net.js",
+          "js/shared/constants.js",
+          "js/shared/v2/jobs/transport/trailer.js",
+          "js/v2/vehicle_kit.js",
+          "js/v2/vehicle_kit_data.js",
+          "js/vehicles.js",
+          "knowledge.md",
+          "server/test/g5_vehicle_speed.test.js",
+          "tests/v2/g5b_*.test.mjs",
+          "tools/qa/g5b_shots.mjs",
+          "tools/qa/g5b_stage.html",
+          "tools/v2/gen_g5_vehicles.mjs"
+        ],
+        "unknown": false,
+        "inherited": []
+      },
+      "excerptSha256": "7bdae5699e2eca439a8edefc844c5b8e7d3780ce30345fe037ab0cb82cc58d6d",
+      "excerptBytes": 3780,
+      "sourceLines": [
+        4,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        22,
+        23,
+        26,
+        28,
+        39,
+        60,
+        61,
+        64,
+        75
+      ]
+    },
+    {
+      "name": "G6a.md",
+      "sha256": "a79763c153e24ee80b838aa7acaa49b1ce04c354e31b981ddcdbc37652c4fb1c",
+      "bytes": 15453,
+      "parsed": {
+        "paths": [
+          "assets/v2/d5/fish/fish-river_05-256.png",
+          "assets/v2/d5/fish/fish-river_06-256.png",
+          "assets/v2/d5/fish/fish-river_07-256.png",
+          "assets/v2/d5/fish/fish-river_08-256.png",
+          "assets/v2/d5/fish/fish-river_09-256.png",
+          "assets/v2/d5/fish/fish-river_10-256.png",
+          "assets/v2/d5/fish/fish-river_11-256.png",
+          "assets/v2/d5/fish/fish-river_12-256.png",
+          "assets/v2/d5/fish/fish-river_13-256.png",
+          "assets/v2/d5/fish/fish-river_14-256.png",
+          "assets/v2/d5/fish/fish-river_15-256.png",
+          "assets/v2/d5/fish/fish-river_16-256.png",
+          "assets/v2/d5/service/fresh-leaf.svg",
+          "assets/v2/d5/service/light-*.svg",
+          "assets/v2/d5/service/pose-*.svg",
+          "assets/v2/d5/service/wilt-leaf.svg",
+          "content/v2/fish_river.json",
+          "content/v2/jobs_service.json",
+          "css/v2/service.css",
+          "docs/g6a_report.md",
+          "docs/v2/g6_service_contracts.md",
+          "js/jobs4/service/frame.js",
+          "js/jobs4/service/musician.js",
+          "js/shared/v2/jobs/service/common.js",
+          "js/shared/v2/jobs/service/design.js",
+          "js/shared/v2/jobs/service/musician.js",
+          "js/shared/v2/jobs/service/rhythm.js",
+          "knowledge.md",
+          "tests/v2/g6a_*.test.mjs",
+          "tools/qa/g6_shots.mjs",
+          "tools/qa/g6_stage.html",
+          "tools/v2/gen_g6_design.mjs"
+        ],
+        "unknown": false,
+        "inherited": []
+      },
+      "excerptSha256": "b74b2b0214ce5f7c4d988888d198af94c60b66008d308d7d340b528ce16d4a71",
+      "excerptBytes": 1816,
+      "sourceLines": [
+        9,
+        68,
+        76,
+        78,
+        80,
+        81
+      ]
+    }
+  ]
+}
