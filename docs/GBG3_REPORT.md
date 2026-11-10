@@ -123,4 +123,80 @@ The narrow repair totals **40 added/deleted lines**, including all loader/BASE a
 
 This closes the invalid byte-identity measurement rule and the diagnosed RNG/audit races. It does not close failed functional/owner rows or broader Gate B full-art/device, full identity, drive, residency, cache/restore and other unmeasured requirements.
 
-STATUS: NO-GO: OFF T3 fails behavior and numeric gates; native ON plan/owner gates fail and incomplete BASE evidence blocks calibration; night T1 signsRight passes
+
+## GBG3FU — merged-snapshot follow-up (10 November 2026)
+
+This box starts at the one-commit merged snapshot `458d70cb17a3ecfc6ddebbc1d41875df9f4a59e7`. Preconditions were checked by content: calibrated comparison modes, `gbg3_envelope.mjs` and the fixed `audioSeed` shadow are present. The historical results above are retained verbatim. This follow-up has Node 24.21.0, Chromium 156 and CPU/SwiftShader, not the historical RTX4060/D3D11 environment. Evidence is under `/work/evidence/gbg3fu/` and the functional image under `/work/evidence/shots/gbg3fu-native/`.
+
+The box has no `noibo` ref, no ancestors for `433f29fb…`, `dca77711…` or `0ed513bc…`, and no original `jobs-out/GBG3/` artifacts. `snapshot.json` records the failed object lookups. Consequently neither an exact pre-GBG3 unmerge nor a per-field historical bisect can be certified here. No missing baseline is reconstructed as fact.
+
+### Audio private RNG
+
+`js/audio.js` now names each audio draw with `rng()` and leaves the global `Math` object visible. Each ordinary module/session seeds its LCG once using `crypto.getRandomValues`; only `globalThis.__hpDeterministic` or the explicit `?qa=1` query uses `0x41554449`. The same helper reaches procedural noise, horns, FileAudio and its SpeechPolicy. Native audio callbacks still consume zero world draws.
+
+`node --test tests/gfx_gbg3_audio.test.mjs`: **5 PASS / 0 FAIL / 0 skip/TODO**. The new production test observes the first 16 draws passed to FileAudio and checks that independent sessions differ and each samples WebCrypto exactly once; QA sessions replay the fixed sequence without crypto. Copying that exact new test onto unchanged snapshot audio produces **4 PASS / 1 FAIL**, with identical 16-value sequences in the two production sessions (`audio-tests-on-snapshot-final.log`). The existing audio/review/CDP audit focused group passes **15/15**. No sound path or variation was removed.
+
+### Native planning diagnosis
+
+The 70 s host rejections remain failed against **300 ms**. A fresh Chrome page-target CPU profile is collected using `startCpuProfile()` in `tools/qa/gfx/chrome_cdp.mjs` (1,000 µs sampling). Its strongest stack is:
+
+```text
+placeStreet → streetPlanSteps → run (kerb pass 4)
+  → market → reserveGroup → extentReason → offsets.some callback
+```
+
+`stalls.js:99–100` rebuilds/scans the complete pole/lamp/transformer list for every 0.2 m envelope sample, then evaluates the pole offsets with `Math.hypot`; `extentReason` also queries carriageway/obstacles/trees. `nearestBay` repeatedly filters/sorts the full bay list. These loops execute inside a synchronous producer. `placeStreetAsync` times `steps.next()` after awaiting its pause, so the preceding timer/load wait is excluded. Kerb is a whole `run(kerbPass)` before its yield; all five renderer profiles generate the same canonical T3 placement before trimming. This explains why changing the rendered tier does not bound the planner slice. It agrees with the earlier four native CPU profiles recorded in [GBG2_REPORT.md](GBG2_REPORT.md#native-planner-diagnostics--t3-and-t1), which already attributed the busy host kernel to this stack; the original host raw profiles are unavailable in this box.
+
+The fresh profile uses the existing CPU world-source boundary: real ROADS_DT/props/RB/terrain, 2,668 sides, 11,998 bays, 1,062 poles + 465 lamps + 150 transformers and 44,056 RB buildings. It executes all eight unchanged synchronous producers with `stateOnly:true` to observe their stacks; this separate diagnostic oracle is not an accepted asynchronous plan and omits the finalizer and runtime landmark/tree colliders. No production limit or deadline is changed. The 224,646 samples attribute 79.34% of sampled time inclusively to kerb and 58.06% to its market path; the hottest pole-offset callback accounts for 22.67% of sampled time. Inclusive percentages overlap and are not added. These are software CPU attribution results, not hardware timing, FPS or an estimate of the host's 70 s duration. Raw profile: `planner.cpuprofile.json.gz`; invocation/source hashes and facts: `planner-profile.mjs`, `planner-profile-summary.json`; stack analysis: `profile-analysis.json`.
+
+The unchanged asynchronous admission still rejects (`Street planning slice 972.00ms exceeds 300ms`) on that diagnostic input. The native-clock game smoke enters the game with zero page errors, zero failed JS/GLB final loads and a nonblank inspected image. A second game-page CDP capture (`native-boot-page.cpuprofile.json.gz`, 68,757 samples) retains two rejected slices, 735.60 and 966.50 ms. Samples under `placeStreetAsync` identify `createDressingState → canonicalBays` and `facadeSteps → facade.run → signCandidates`; this software boot rejects before reaching kerb. It corroborates the unbounded producer/state setup, but does not reproduce or measure the historical 70 s host slice. Street remains `ready=false`, `needsInitialPlan=true`, `builds=0`, pass 3–8 counts zero; existing pole/wire seed geometry is not completed dressing. `native-boot-compact.json`, `native-async-attribution.json`, `native-boot-slices.jsonl` and `/work/evidence/shots/gbg3fu-profiled/summary.json` retain the state, stacks and functional result. A functional game-shot PASS does not clear street admission.
+
+The first profiling wrapper accidentally overwrote the game profile with its auxiliary screenshot-analysis page; `boot-attempt1-*` is retained but excluded from attribution. Both subsequent captures preserve the intended page target. A missing favicon request in the standalone oracle is retained in its errors; no game JS module is missing. All software profiles are used for function attribution only.
+
+### OFF T3 behavior attribution
+
+The six historical hashes and strict gate above stay unchanged. The only supported historical bracket from the supplied report is pristine BASE `433f29fb31f08504640c06474356f834e1619163` → dispatch candidate `dca77711e1e69b6be718d6d58dff08bdc3a9f11c`, before the GBG3 narrow RNG/audit repair. This is a bracket, **not identification of an introducing commit**. All six exact culprit ranges remain unresolved because both endpoint objects, intervening commits and original paired source exports are missing. `off-behavior-dependencies.json` records current source hashes and mutation/read anchors; it cannot substitute for those historical objects.
+
+| Field | Historical BASE → candidate | Current dependency/mutation path | Introducing commit within the historical bracket |
+| --- | --- | --- | --- |
+| `data.edge` | `3b087301` → `eec0c51c` | RB decode; `buildRealFabric` calls `refreshPartyEdges` after shared `dead`/claim decisions; demotes PARTY to BACK/SIDE. | UNRESOLVED: unavailable history |
+| `data.edgeCover` | `430e2804` → `c854e667` | Same refresh lowers neighbor cover or zeros a demoted party edge, reading live neighbor floors. | UNRESOLVED: unavailable history |
+| `data.floors` | `e4ccfe11` → `be5c6a20` | RB decode and `buildRealFabric` hero-market/petrol floor clamping on surviving buildings. | UNRESOLVED: unavailable history |
+| `data.dead` | `bd14d865` → `27139099` | Shared RB deaths from world footprint/general-site filtering, cell reconciliation, landmarks/claims, pano/water/radius and fabric rejection. | UNRESOLVED: unavailable history |
+| `samples` | `ec0beb45` → `44b13ddd` | 10,000 ordered `fabric.at/collide`, `world.surfaceY/spawnY` samples; depends on the shared RB/collision/terrain/world decisions. | UNRESOLVED: unavailable history |
+| `frontEdges` | `f1f40664` → `b99d1ac0` | `buildRealFabric` emits surviving front edges with ground/floor/hero attributes; hash serializes the full ordered records. | UNRESOLVED: unavailable history |
+
+To close this item on the host, use the preserved pristine/candidate exports and actual noibo ancestry to replay each field at commits inside the bracket with the same OFF T3 recipe, bisect the first changed value per field, and retain both endpoint hashes. SENS1 and other later world changes visible in this merged snapshot are not evidence for blaming them for the older GBG3 values. No hash exemption, new baseline or numeric gate allowance is added.
+
+## Pre-existing failures
+
+The literal requested `node /work/attach/primer/test_select.mjs --base noibo --run` was attempted. The missing ref caused a full fallback (**1,268/1,268 files**); the owned full run was stopped, preserving `test-select-noibo.log` and `noibo-fallback-stop.json`. It has no completed TEST_SELECT total and is not a rerun of the old 305-file cohort. The primer's single-snapshot equivalent completed with `--base 458d70cb17a3ecfc6ddebbc1d41875df9f4a59e7 --run`, **226 files, full=false**, exit 1:
+
+```text
+TEST_SELECT_INFO base=458d70cb17a3ecfc6ddebbc1d41875df9f4a59e7 changed=3 selected=226/1268 full=no graph_ms=2107 parsed=3948 reparsed=0
+TEST_SELECT pass=2050 fail=21 files=226 ms=1897590 skip=29
+```
+
+These are the unadjusted totals from `test-select-followup.log`; `test-select-result.json` retains every failed filename and group count. Root/net: 922 PASS / 3 FAIL / 6 skip; v2: 899 / 18 / 1; Pages: 88 / 0 / 6; tools/other: 77 / 0 / 14; server: 64 / 0 / 2. No new/changed audio test skips or TODOs. Existing skip reasons remain in the log, including missing pinned storage objects and platform inputs; skipped cases are not acceptance evidence.
+
+The pre-existing label in this follow-up means reproduced independently of this repair on the **merged snapshot/subtraction**, not automatically proven to predate historical GBG3. A detached snapshot worktree and a separate explicit subtraction diagnostic (GBG3-only modules absent, original audio Math shadow removed) are used where inputs permit. The subtraction manifest states its limits: original versions of GBG3-modified QA tools are absent, so it is not a historical unmerge. Missing original GBG3 test logs prevent enumeration of the earlier ~30 filenames from that log. All **nine** files reported failed by this rerun are listed below: eight reproduced failures plus one run-induced I1e failure resolved by an unchanged-test rerun.
+
+Completed comparisons (candidate / unchanged snapshot / explicit subtraction, as specified per row):
+
+| Failing file | Repeated diagnostic | Classification and evidence |
+| --- | --- | --- |
+| `tests/e10_hermetic_census.test.mjs` | Uncontracted host input `tests/npc5/nk1b.test.mjs`. | Pre-existing in merged snapshot; same named assertion after subtraction. `base-static.log`, `subtraction-e10-indexed.log`. |
+| `tests/gfx_xb2a_provides.test.mjs` | `ao_geometry.js → dialects.js` is absent from the static edge allowlist. | Pre-existing in merged snapshot and subtraction. `base-static.log`, `subtraction-static.log`. |
+| `tests/sensitive_sites.test.mjs` | `js/jobs4/port/crane.js` hash `c48dd612…` differs from pinned `1464f6d5…`. | Pre-existing in merged snapshot and subtraction. `base-sensitive.log`, `subtraction-static.log`. |
+| `tests/v2/g3a_isolation.test.mjs` | `NX21_CRANE_LAYOUT`: 390×844 predictor rectangles clipped outside stage. | Pre-existing in merged snapshot and subtraction. `base-port-isolation.log`, `subtraction-port-isolation.log`. |
+| `tests/v2/g3c_isolation.test.mjs` | Same crane layout assertion. | Pre-existing in merged snapshot and subtraction; same logs. |
+| `tests/v2/i1d_online.test.mjs` | Queue card absent: `assert.ok(row)` at line 16. Other four cases pass. | Same candidate/subtraction assertion and 4 PASS / 1 FAIL. `candidate-i1d-online.log`, `subtraction-i1d-online-deps.log`. |
+| `tests/v2/i1e_proof.test.mjs` | Only generated `version.json.sha` differs between the two `planBuild({commit:'HEAD'})` calls. | Test-run artifact: this agent committed `a6e8ea3 → 8263c9c` during the long test. Original test rerun with HEAD fixed at `0b83a15`: **3 PASS / 0 FAIL**, no skip/TODO. `candidate-i1e-frozen.log`, `i1e-harness-diagnosis.json`. |
+| `tests/v2/nx21_port_isolation.test.mjs` | Crane layout, six positive-control subcases, source-export and matrix follow-ons fail. | Same assertion names after subtraction; combined G3a/G3c/NX21 run has 37 PASS / 14 FAIL. `subtraction-port-isolation.log`, `nx21-name-comparison.json`. |
+| `tests/v2/nx34b_vehicle_templates.test.mjs` | Two mandatory parity checks cannot read pinned `60351fe1…` source (`js/v2/vehicle_kit.js`, `js/vehicles.js`). | Pre-existing missing-history input; same two assertions after subtraction, 48 PASS / 2 FAIL. `subtraction-nx34b.log`. |
+
+`subtraction-manifest.json` records the exact removed files and the unchanged supplied server-dependency resolver. Staged removal in the disposable worktree keeps `git ls-files` scanners consistent with its filesystem. The first unstaged E10 attempt fails ENOENT and the first I1d attempt lacks dependencies; both are retained as diagnostics and excluded from equivalence claims. No installed package is copied or changed. `failure-name-comparison.json` retains named comparisons; full diagnostics stay in the logs. I1e's raw failed result is preserved in the 21-failure aggregate, not silently subtracted. No introduced product regression has been established by these comparisons; exact historical GBG3 causality remains limited as stated above.
+
+The specifically cited regressions checked independently are now green: `tests/ai/nx15_retry_deadline.test.mjs`, `tests/v2/contracts.test.mjs`, `tests/v2/g5f_isolation.test.mjs` (**84/84** combined, also 84/84 after subtraction) and `tests/gfx_xb3_static.test.mjs`, `tests/gfx_xb4a_static.test.mjs` (**4/4**). All nine selected Pages files finish with zero failures. An explicit graph selection over the ten known GBG3 audio/QA paths selects 221 files; the follow-up cohort covers 219 of them. The two missing files were run separately: `tests/a21_ambience.test.mjs` **14/14**, `tests/gfx_gbg3_envelope.test.mjs` **11/11**. `selection-coverage.json` records that scope; it does not recreate an unavailable historical changeset. No historical failure is silently converted to PASS.
+
+STATUS: NO-GO: GBG3FU audio repaired; planner CPU hotspot identified but native ON admission remains failed; OFF T3 identity and per-field historical attribution remain open; regression triage limited by missing pre-GBG3 history
