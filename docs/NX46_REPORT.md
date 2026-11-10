@@ -1,6 +1,6 @@
 # NX46 / NXNa — metadata D2 an toàn khi phát hành và tiêu đề Sổ
 
-BASE: `7c5de92e8af6d55ebae6c1bf7e073bd03daa8999` (snapshot noibo lúc dispatch). Implementation commit: `3624393035115935f026f030cdfb217919e9ca10` — “NX46: Làm sạch metadata D2 và đổi tiêu đề Sổ”. NXNa là alias của NX46. Bằng chứng: `/work/evidence/nxna/`; lệnh, deadline và exit code nằm trong `commands.jsonl`. Đọc primer trước mọi thao tác; áp dụng phạm vi chính xác của task thay cho hướng dẫn cập nhật KNOWLEDGE.md. Đã đọc CLAUDE.md, quy tắc owner và KNOWLEDGE.md §8e; không đổi thời tiết/thế giới.
+BASE: `0ed513bc29fc3bdec6c5f07badfd125d2079e228` (snapshot noibo lúc dispatch). Implementation commit: `3624393035115935f026f030cdfb217919e9ca10` — “NX46: Làm sạch metadata D2 và đổi tiêu đề Sổ”. NXNa là alias của NX46. Bằng chứng: `/work/evidence/nxna/`; lệnh, deadline và exit code nằm trong `commands.jsonl`. Đọc primer trước mọi thao tác; áp dụng phạm vi chính xác của task thay cho hướng dẫn cập nhật KNOWLEDGE.md. Đã đọc CLAUDE.md, quy tắc owner và KNOWLEDGE.md §8e; không đổi thời tiết/thế giới.
 
 Generator giữ nguyên 198 ID / 196 symbol và thứ tự D2/D5/ICN1 = 161/24/13. Mỗi row thay hai trường đường dẫn nguồn bằng `sourceId` và `sourceHashKey` ở cuối row. `sourceId` là `PKG:id`; D2 trỏ khóa hash `D2/assets/d2-icons.svg`, D5/ICN1 trỏ khóa hash `PKG/${srcFile}` đã có trong ingestion. Mọi trường source khác, alias, group, file/sprite runtime và drawings giữ nguyên. Không thêm art hoặc mã hóa URL.
 
