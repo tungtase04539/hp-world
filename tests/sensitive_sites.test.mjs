@@ -83,7 +83,7 @@ test('SENS1: all 13 decisions build deterministically; withheld sites build noth
         assert.ok(first.children.length >= 6, site.id);
         assert.ok(a.parts.some(p => p.kind === 'gate'), site.id);
         assert.ok(a.parts.some(p => p.kind === 'mass'), site.id);
-        assert.ok(a.parts.every(p => ['wall','gate','mass','roof','sign','canopy','pump','yard','cap','parapet','cornice','plinth','bed','trunk','tree','sill'].includes(p.kind)));
+        assert.ok(a.parts.every(p => ['wall','gate','mass','roof','sign','canopy','pump','yard','cap','parapet','cornice','plinth','bed','trunk','tree','sill','joint','drive','patch','car'].includes(p.kind)));
         assert.ok(a.parts.filter(p => p.text).every(p => ['NHÀ KHÁCH','CÂY XĂNG','TRỤ SỞ CƠ QUAN'].includes(p.text)));
       }
     }

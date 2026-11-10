@@ -2,7 +2,7 @@ import { GENERAL_SITES, siteRing } from '../general_sites.js';
 
 const freeze = v => { if (v && typeof v === 'object') { Object.values(v).forEach(freeze); Object.freeze(v); } return v; };
 const plans = new Map();
-export const SIGN_STYLE = Object.freeze({ background: '#19272d', foreground: '#f7f5ed', widthRatio: .8 });
+export const SIGN_STYLE = Object.freeze({ background: '#19272d', foreground: '#fffdf6', widthRatio: .8 });
 
 // Synthetic public scenery: no source facade, emblem, flag, booth or interior.
 // TIER changes only small details/texture resolution, never closed site boundaries.
@@ -16,6 +16,15 @@ export function sitePlan(id, tier = 1) {
     const part = (kind, size, at, color, extra = {}) => parts.push({ kind, size, at, color, envelope: index, ...extra });
     const W = b.w, D = b.d, H = b.h, gate = Math.min(4, W / 4), th = .36, wh = 2.55;
     part('yard', [W - 1, .16, D - 1], [0, .08, 0], 0xc2bdb2);
+    // Deterministic yard detail: slab joints, gate driveway and worn patches.
+    if (W >= 30 && D >= 20) {
+      for (let i = 1; i < 4; i++) part('joint', [W - 1, .02, .08], [0, .165, -D / 2 + 1 + (D - 2) * i / 4], 0xa8a396);
+      for (let i = 1; i < 6; i++) part('joint', [.08, .02, D - 1], [-W / 2 + .5 + (W - 1) * i / 6, .165, 0], 0xa8a396);
+      const dz0 = -D * .1 + D * .225, dl = D / 2 - dz0;
+      part('drive', [3.4, .03, dl], [0, .175, dz0 + dl / 2], 0x8f8d86);
+      for (const [px, pz, pw, pd] of [[-.18, .3, 9, 4], [.22, .1, 7, 5], [.1, .38, 6, 3]])
+        part('patch', [pw, .025, pd], [px * W, .172, pz * D], 0xb2ac9f);
+    }
     const wall = (size, at) => {
       part('wall', size, at, 0xc6c2b5);
       part('cap', [size[0] + .14, .18, size[2] + .14], [at[0], wh + .09, at[2]], 0xe1dccf);
@@ -39,7 +48,7 @@ export function sitePlan(id, tier = 1) {
       part('cap', [.32, .12, md], [sx * mw / 2, H + .74, mz], 0xeee8d9);
     }
     const text = site.kind === 'guesthouse' ? 'NHÀ KHÁCH' : site.kind === 'office' ? 'TRỤ SỞ CƠ QUAN' : site.kind === 'petrol' ? 'CÂY XĂNG' : null;
-    if (text) part('sign', [mw * SIGN_STYLE.widthRatio, 1.4, .14], [0, 3.4, mz + md / 2 + .14], 0x19272d, { text });
+    if (text) part('sign', [mw * SIGN_STYLE.widthRatio, 1.4, .14], [0, 3.7, mz + md / 2 + .14], 0x19272d, { text });
     // Two modest shade trees in side beds, away from the gate and building.
     // Extra crowns/trunks only at higher TIER; no random placement or source plan.
     for (const sx of [-1, 1]) {
@@ -53,6 +62,21 @@ export function sitePlan(id, tier = 1) {
         const bays = Math.max(2, Math.round(mw / 3.4)), floors = Math.max(1, Math.floor(H / 3));
         for (let f = 0; f < floors; f++) for (let col = 0; col < bays; col++)
           part('sill', [mw / bays * .61, .1, .22], [(col + .5) * mw / bays - mw / 2, H / floors * (f + .5) - .86, mz + sx * (md / 2 + .08)], 0xe8e2d3);
+      }
+    }
+    if (tier >= 1 && W >= 30 && D >= 20) {
+      // Generic parked cars (no brand, plate or marking) and a second pair of trees.
+      const cars = [[-.2, .34, 0x6f7f8c], [.2, .34, 0x8a5f55]];
+      if (tier >= 2) cars.push([-.2, .26, 0xd0cfc8], [.2, .26, 0x4f5a5e]);
+      for (const [cx, cz, color] of cars) if (site.kind !== 'petrol' || cz > .3) {
+        part('car', [4.2, .85, 1.8], [cx * W, .6, cz * D], color);
+        part('car', [2.2, .7, 1.6], [cx * W - .2, 1.37, cz * D], 0x39444a);
+      }
+      for (const sx of [-1, 1]) {
+        const tx = sx * W * .405, tz = D * .32, r = Math.min(1.5, W * .055);
+        part('bed', [r * 2, .2, r * 2], [tx, .23, tz], 0x777e62);
+        part('trunk', [.26, 3.2, .26], [tx, 1.75, tz], 0x75634b);
+        part('tree', [r, 1.6, r], [tx, 4.0, tz], 0x5d7a52);
       }
     }
     if (site.kind === 'petrol') {
