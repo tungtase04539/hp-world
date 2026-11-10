@@ -1,5 +1,7 @@
 # NK1b — NPC-only scalp v2 và nền morph/rig chung
 
+> 2026-11-10 NK1bFU Mac follow-up: **NO-GO**. The reviewed card/skin fixes and stricter audits below do not complete scalp quality.
+
 Kết quả **PARTIAL**: đã có builder CPU, receipt v2, rig/morph và hai lần xuất xác định; scalp thực tế chưa đạt chất lượng để nhập kho asset. Ảnh cuối còn tóc/card ở trán, thái dương, gáy và lộ chỗ nối cap, rõ nhất ở nữ. Không chuyển tiếp các body này như asset đã nghiệm thu.
 
 ## Phạm vi và đầu vào
@@ -136,3 +138,29 @@ Owner tiếp theo: NK1b follow-up phải giải quyết phân loại tóc/skin t
 Meshy: 0 credits of 1,878 (resets 24/11). Reason: kit parts must share the N1 24-joint skin, the A12 garment topology/UVs and the PackedTint masks; Meshy returns unrigged meshes with arbitrary topology and baked colour, unusable for class A/B, hair or overlays; hats/props are simple D4-dimensioned solids built procedurally. Any later Meshy use needs a new approach with a per-part credit estimate.
 
 STATUS: PARTIAL: final host test phát hiện tóc/card còn render và cap join lộ; chưa chứng minh đầy đủ biological face/neck preservation; A2 còn lỗi nền và hai lượt selector cuối hết timeout.
+
+
+## NK1bFU (2026-11-10, Mac)
+
+**NO-GO: complete hair/skin classification, the female boundary and the scalp reconstruction remain unfinished.** The legacy ellipsoid remains in the retained implementation. Rejected source-boundary reconstruction experiments are evidence only.
+
+The pinned source annotation in `tests/npc5/fixtures/nk1b/scalp_annotations.json` binds reviewed triangle ordinals to both the original GLB SHA-256 and the canonical source index SHA-256. It removes female triangle 19733 and the reviewed card/ponytail patches. It also restores biological forehead triangle 15539 and temple triangles 8620, 21570 and 21599, which the old classifier removed. The earlier Mac witness pins were rechecked against these same source hashes. All original POSITION/NORMAL/UV/skin attributes, rest/binds and clips remain byte-identical.
+
+| Source evidence | Male | Female |
+|---|---:|---:|
+| Reviewed biological triangles indexed | 11/11 | 18/18 |
+| Reviewed hair triangles indexed | 0/41 | 0/119 |
+| Unreviewed source triangles | 29,848 | 29,763 |
+| Original A12 boundary vertices indexed | 220/220 | 304/790 |
+
+The **100% / 0% ratios apply only to reviewed witnesses**. Every source triangle has an explicit `[ordinal, region, indexed]` audit row. Unreviewed triangles remain unreviewed even when the legacy UV classifier removes them. The complete source classification requirement is not met.
+
+`auditBody` now reconstructs the full kept-source/cap union from emitted accessors. It checks cut-edge coverage, edge incidence/winding, vertex links, detached cap components, degenerate/duplicate cap triangles, correspondence coverage, boundary gap and normals. The source's existing defects are reported as well. `requireScalpQuality:true` rejects failed topology or incomplete source review. A closed synthetic source plus one sewn cap disk passes; the old closed overlapping shell, an open patch, a collapsed cap triangle, missing correspondence, wrong normals and false semantic rows fail. The closed-shell regression fails on immutable base `d3dba111c0e439c9604e94d81b1c25e3db48df93` with a missing-expected-exception assertion.
+
+Scalp and retained forehead now use the same original forehead swatch. The original NK1b protected pixel footprint is preserved before applying annotation overrides; its exact before/after hashes are checked alongside the expanded feature union. This prevents deleting a card from shrinking feature protection. These texture invariants do not establish a seamless geometric join.
+
+Hermetic validation remains 16 pass / 0 fail / exactly 1 host skip. The actual host gate rejects the incomplete region review, mixed female boundary and detached/unsewn cap. A successful `buildHost` exit means a completed structural export, not scalp acceptance. Do not ingest these body assets as approved outputs.
+
+This run is isolated under `/Users/macstudio/hp-world-work/jobs-out/NK1bFUd/NK1bFUdc/`; the mandated report is `/Users/macstudio/hp-world-work/jobs-out/NK1bFUd/NK1bFUdc_REPORT.md`. The earlier `NK1bFUd` export directories and report were retained separately. The current report contains the final selector line, both clean hashes, host results, four CPU shots and rejected-trial limitations. `body_contract.json` remains unchanged because all source hashes remain unchanged. No runtime activation, GPU claim, Meshy call, push or deployment occurred.
+
+STATUS: NO-GO: exhaustive source classification, female boundary consistency and a watertight skull-conforming scalp with a clean join remain incomplete.

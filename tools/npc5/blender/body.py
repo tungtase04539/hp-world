@@ -124,7 +124,71 @@ def decode_images(document, binary, work):
     return result
 
 
-def rebake_head_pixels(points, triangles, uv, image, head_weight, sex, crown):
+def sample_forehead_skin(points, uv, image, head_weight, sex, crown, return_receipt=False):
+    """One source-image swatch for the retained forehead and added scalp."""
+    import numpy as np
+    eye = crown - (.147 if sex == "male" else .140)
+    h, w = image.shape[:2]
+    forehead = ((head_weight > .5) & (np.abs(points[:, 0]) < .035)
+                & (points[:, 1] > eye + .030) & (points[:, 1] < eye + .075)
+                & (points[:, 2] > .070))
+    samples = image[np.clip((uv[forehead, 1] * h).astype(int), 0, h - 1),
+                    np.clip((uv[forehead, 0] * w).astype(int), 0, w - 1), :3].astype(float)
+    samples = samples[(samples[:, 0] > 155) & (samples[:, 1] > 105) & (samples[:, 2] > 75)]
+    forehead_samples = len(samples)
+    if not len(samples):
+        cheek = ((head_weight > .5) & (points[:, 2] > .065) & (np.abs(points[:, 0]) > .035)
+                 & (np.abs(points[:, 0]) < .060) & (points[:, 1] > eye - .055) & (points[:, 1] < eye - .020))
+        samples = image[np.clip((uv[cheek, 1] * h).astype(int), 0, h - 1),
+                        np.clip((uv[cheek, 0] * w).astype(int), 0, w - 1), :3]
+    rgb = np.median(samples, axis=0) if len(samples) else np.array([207., 160., 124.])
+    receipt = {"region": "forehead" if forehead_samples else "cheek fallback" if len(samples) else "fixture fallback",
+               "sampleCount": len(samples), "sampleEncoding": "RGB8 rows",
+               "sampleSha256": __import__('hashlib').sha256(samples.astype(np.uint8).tobytes()).hexdigest(),
+               "rgb": rgb.tolist()}
+    return (rgb, receipt) if return_receipt else rgb
+
+
+def apply_source_annotations(triangles, deleted, annotation, source_hash):
+    """Apply reviewed source ordinals; never call unreviewed candidates ground truth.
+
+    The sparse annotation is deliberately incomplete. Every source triangle gets
+    a row, including the unreviewed ones, and the host quality gate rejects that
+    incomplete coverage. No rig/anatomical threshold can silently certify it.
+    """
+    import hashlib
+    import numpy as np
+    canonical_hash = hashlib.sha256(triangles.astype("<u4").tobytes()).hexdigest()
+    if (not annotation or annotation["sourceSha256"] != source_hash
+            or annotation["sourceIndexSha256"] != canonical_hash
+            or annotation["sourceTriangles"] != len(triangles)):
+        raise ValueError("SCALP_ANNOTATION_SOURCE")
+    labels = np.zeros(len(triangles), dtype=np.uint8)
+    hair = annotation["verifiedHair"]
+    biological = [i for region in annotation["biologicalWitnesses"] for i in region["triangles"]]
+    other = annotation.get("verifiedOther", [])
+    for ids, label in [(hair, 2), (biological, 1), (other, 3)]:
+        if (len(set(ids)) != len(ids) or any(type(i) is not int or i < 0 or i >= len(triangles) for i in ids)
+                or any(labels[i] != 0 for i in ids)):
+            raise ValueError("SCALP_ANNOTATION_IDS")
+        labels[ids] = label
+    result = deleted.copy()
+    result[labels == 2] = True
+    result[(labels == 1) | (labels == 3)] = False
+    counts = {name: {"total": int(np.sum(labels == label)),
+                     "kept": int(np.sum((labels == label) & ~result))}
+              for label, name in enumerate(["unreviewed", "biological", "hair", "other"])}
+    evidence = {"schema": "npc5-source-triangle-audit/1", "sourceSha256": source_hash,
+                "sourceIndexSha256": canonical_hash, "reviewStatus": annotation["reviewStatus"],
+                "complete": (counts["unreviewed"]["total"] == 0 and annotation["reviewStatus"] == "complete"
+                             and counts["biological"]["total"] > 0 and counts["hair"]["total"] > 0),
+                "regionNames": ["unreviewed", "biological", "hair", "other"], "counts": counts,
+                "triangles": [[i, int(labels[i]), bool(not result[i])] for i in range(len(triangles))]}
+    return result, evidence, labels
+
+
+def rebake_head_pixels(points, triangles, uv, image, head_weight, sex, crown,
+                       skin_rgb=None, protection_triangles=None, return_protected=False):
     """Erase photo-baked fringe on retained skin without changing source bytes.
 
     UV rasterization uses actual metre-space positions. Small anatomical eye,
@@ -135,13 +199,14 @@ def rebake_head_pixels(points, triangles, uv, image, head_weight, sex, crown):
     base = image.copy()
     h, w = base.shape[:2]
     eye = crown - (.147 if sex == "male" else .140)
-    cheek = ((head_weight > .5) & (points[:, 2] > .065) & (np.abs(points[:, 0]) > .035)
-             & (np.abs(points[:, 0]) < .060) & (points[:, 1] > eye - .055) & (points[:, 1] < eye - .020))
-    samples = base[np.clip((uv[cheek, 1] * h).astype(int), 0, h - 1),
-                   np.clip((uv[cheek, 0] * w).astype(int), 0, w - 1), :3]
-    skin = np.median(samples, axis=0) if len(samples) else np.array([207., 160., 124.])
+    skin = (sample_forehead_skin(points, uv, image, head_weight, sex, crown)
+            if skin_rgb is None else np.asarray(skin_rgb))
     painted = np.zeros((h, w), dtype=bool)
-    protected_pixels = np.zeros((h, w), dtype=bool)
+    legacy_protected = np.zeros((h, w), dtype=bool)
+    if protection_triangles is not None:
+        _, _, legacy_protected = rebake_head_pixels(points, protection_triangles, uv, image,
+            head_weight, sex, crown, skin_rgb=skin, return_protected=True)
+    protected_pixels = legacy_protected.copy()
     for tri in triangles:
         if head_weight[tri].max() < .3:
             continue
@@ -170,7 +235,7 @@ def rebake_head_pixels(points, triangles, uv, image, head_weight, sex, crown):
         # light photo-baked fringe pixels, whose colour alone is ambiguous.
         forehead = (y > eye + .025) & (z > .035)
         selected = inside & region & ~features & ~ear & ((color.max(axis=2) < 155) | forehead)
-        variation = .98 + (((xx * 73 + yy * 151) % 23) / 1000)
+        variation = np.ones_like(xx)
         replacement = np.clip(skin[None, None, :] * variation[:, :, None], 0, 255).astype(np.uint8)
         base[ymin:ymax + 1, xmin:xmax + 1, :3][selected] = replacement[selected]
         painted[ymin:ymax + 1, xmin:xmax + 1] |= selected
@@ -178,15 +243,20 @@ def rebake_head_pixels(points, triangles, uv, image, head_weight, sex, crown):
     # all triangles, so traversal order cannot erase an eye through another UV.
     base[protected_pixels] = image[protected_pixels]
     painted = np.any(base != image, axis=2)
-    return base, {"paintedPixels": int(painted.sum()), "protectedPixels": int(protected_pixels.sum()),
+    receipt = {"skinSampleRgb": skin.tolist(), "paintedPixels": int(painted.sum()), "protectedPixels": int(protected_pixels.sum()),
                   "protectedOriginalSha256": __import__('hashlib').sha256(image[protected_pixels].tobytes()).hexdigest(),
                   "protectedRebakedSha256": __import__('hashlib').sha256(base[protected_pixels].tobytes()).hexdigest(),
                   "originalPixelSha256": __import__('hashlib').sha256(image.tobytes()).hexdigest(),
                   "rebakedPixelSha256": __import__('hashlib').sha256(base.tobytes()).hexdigest(),
                   "changedPixelMaskSha256": __import__('hashlib').sha256(painted.tobytes()).hexdigest()}
+    if protection_triangles is not None:
+        receipt.update({"legacyProtectedPixels": int(legacy_protected.sum()),
+            "legacyProtectedOriginalSha256": __import__('hashlib').sha256(image[legacy_protected].tobytes()).hexdigest(),
+            "legacyProtectedRebakedSha256": __import__('hashlib').sha256(base[legacy_protected].tobytes()).hexdigest()})
+    return (base, receipt, protected_pixels) if return_protected else (base, receipt)
 
 
-def hair_region(points, triangles, uv, albedo, head_weight, protected, sex):
+def hair_region(points, triangles, uv, albedo, head_weight, protected, sex, annotation, source_hash):
     """Reproducible hairline: crown-connected dark UV region, anatomical guard.
 
     The eye/lip/brow window is excluded from the UV classifier. The explicit
@@ -307,6 +377,8 @@ def hair_region(points, triangles, uv, albedo, head_weight, protected, sex):
                & (q[:, 1] > eye - .085) & (q[:, 1] < eye + .018) & (dark[group] == 0))
         if len(group) < 1000 and eligible[group].all() and not face.any() and not ear.any():
             deleted[group] = True
+    legacy_deleted = deleted.copy()
+    deleted, region_audit, labels = apply_source_annotations(triangles, deleted, annotation, source_hash)
     if deleted.sum() < 100:
         raise ValueError("HAIRLINE_NOT_IDENTIFIED")
     kept_edges = collections.defaultdict(list)
@@ -322,7 +394,7 @@ def hair_region(points, triangles, uv, albedo, head_weight, protected, sex):
     # Reverse the retained face edge: cap winds away from the original surface.
     boundary = [tuple(reversed(rows[0])) for key, rows in sorted(kept_edges.items())
                 if key in removed_edges and len(rows) == 1]
-    return deleted, boundary, weld
+    return deleted, boundary, weld, legacy_deleted, region_audit, labels
 
 
 def scalp_cap(points, boundary, weld, sex, crown, skin_vertices, source_normals):
@@ -495,16 +567,23 @@ def build_body(sources, d4, upstream, out, context):
                 [names.index(n) for n in ["Head", "head_end", "headfront"]]), axis=1)
             decoded = decode_images(document, binary, work)
             albedo_image = document["textures"][document["materials"][0]["pbrMetallicRoughness"]["baseColorTexture"]["index"]]["source"]
-            deleted, boundary, weld = hair_region(points, triangles, attrs["TEXCOORD_0"],
-                decoded[albedo_image], head_weight, protected, sex)
+            annotation = context["scalpAnnotations"]["sources"][sex]
+            deleted, boundary, weld, legacy_deleted, region_audit, labels = hair_region(points, triangles, attrs["TEXCOORD_0"],
+                decoded[albedo_image], head_weight, protected, sex, annotation, sha(source))
             kept = triangles[~deleted]
             uv = attrs["TEXCOORD_0"]
             image = decoded[albedo_image]
             cc = image[np.clip((uv[:, 1] * image.shape[0]).astype(int), 0, image.shape[0] - 1),
                        np.clip((uv[:, 0] * image.shape[1]).astype(int), 0, image.shape[1] - 1), :3].astype(float)
             skin_vertices = (cc[:, 0] > 145) & (cc[:, 0] - cc[:, 1] > 25) & (cc[:, 1] - cc[:, 2] > 12)
+            skin_rgb, skin_sample = sample_forehead_skin(points, attrs["TEXCOORD_0"], decoded[albedo_image], head_weight, sex, crown, return_receipt=True)
             decoded[albedo_image], rebake = rebake_head_pixels(points, kept, attrs["TEXCOORD_0"],
-                decoded[albedo_image], head_weight, sex, crown)
+                decoded[albedo_image], head_weight, sex, crown, skin_rgb=skin_rgb,
+                protection_triangles=triangles[~legacy_deleted])
+            rebake["skinSample"] = skin_sample
+            if (rebake["legacyProtectedOriginalSha256"] != annotation["legacyProtectedPixelSha256"]
+                    or rebake["legacyProtectedOriginalSha256"] != rebake["legacyProtectedRebakedSha256"]):
+                raise ValueError("SCALP_PROTECTED_PIXEL_RECEIPT")
             cap = scalp_cap(points, boundary, weld, sex, crown, skin_vertices, attrs["NORMAL"])
             # Every source vertex/attribute stays verbatim. Deleted hair indices
             # are unreferenced; keeping this array enables exact class A transfer.
@@ -551,18 +630,9 @@ def build_body(sources, d4, upstream, out, context):
             mask = np.zeros((size, size, 4), dtype=np.uint8)
             mask[:, :, 1] = np.where((xx * 7 + yy * 11) % 13 < 2, 25 + noise, 0)
             mask[:, :, 3] = 124 + noise // 3
-            # Sample unshadowed cheek skin, never a recoloured n2 body.
-            uv = attrs["TEXCOORD_0"]
-            eye = crown - (.147 if sex == "male" else .140)
-            skin_sample = ((head_weight > .5) & (points[:, 2] > .065)
-                           & (np.abs(points[:, 0]) > .035) & (np.abs(points[:, 0]) < .060)
-                           & (points[:, 1] > eye - .055) & (points[:, 1] < eye - .020))
-            h, w = decoded[albedo_image].shape[:2]
-            samples = decoded[albedo_image][np.clip((uv[skin_sample, 1] * h).astype(int), 0, h - 1),
-                                           np.clip((uv[skin_sample, 0] * w).astype(int), 0, w - 1), :3]
-            skin_rgb = np.median(samples, axis=0) if len(samples) else np.array([207, 160, 124])
+            # Use the exact same forehead swatch as the retained skin rebake.
             scalp = np.empty_like(mask)
-            scalp[:, :, :3] = np.clip(skin_rgb[None, None, :] * (.98 + noise[:, :, None] / 900), 0, 255)
+            scalp[:, :, :3] = np.clip(skin_rgb[None, None, :], 0, 255)
             scalp[:, :, 3] = 255
             for role, pixels in [("albedo", scalp), ("mask", mask)]:
                 payload = png_bytes(pixels)
@@ -611,7 +681,8 @@ def build_body(sources, d4, upstream, out, context):
             source_hash = sha(source)
             j["scenes"][0]["extras"] = {**j["scenes"][0].get("extras", {}), "n2SharedBody": {
                 "version": 2, "gender": sex, "npcOnly": True, "sourceSha256": source_hash,
-                "scalp": {"algorithm": "anatomical hairline; four-sample UV region; retained-skin UV fringe rebake",
+                "scalp": {"algorithm": "legacy UV candidates with pinned reviewed hair/skin witnesses; incomplete segmentation",
+                    "qualityStatus": "unvalidated",
                     "removedTriangles": int(deleted.sum()), "capTriangles": len(cap["indices"]), "offsetM": 0},
                 "crownHeightM": crown, "heightScaleClamp": [.9, 1.06]}}
             emitted = writer.finish()
@@ -632,10 +703,19 @@ def build_body(sources, d4, upstream, out, context):
                 width1 = float(np.ptp(morphed[band, 0]))
                 measurements["shoulder"] = {"baseM": width0, "atPoint7M": width1, "multiplier": width1 / width0}
                 measures[name] = measurements
+            indexed = np.zeros(len(points), dtype=bool)
+            indexed[kept.reshape(-1)] = True
+            incident = np.zeros(len(points), dtype=np.uint8)
+            for k in range(3):
+                np.bitwise_or.at(incident, triangles[:, k], (1 << labels).astype(np.uint8))
+            boundary_usage = [[int(i), bool(indexed[i]), int(incident[i])] for i in np.flatnonzero(protected)]
             audit = rounded({"schema": "npc5-body-audit/2", "sex": sex, "sourceSha256": source_hash,
                 "sourceVertices": len(points), "sourceTriangles": len(triangles), "sourceCrownHeightM": crown,
                 "protectedSourceIds": np.flatnonzero(protected).tolist(),
                 "identitySourceIds": np.flatnonzero(identity).tolist(),
+                "sourceTriangleAudit": region_audit,
+                "a12Boundary": {"vertices": boundary_usage, "total": len(boundary_usage),
+                    "retained": int(np.sum(indexed[protected])), "classificationComplete": region_audit["complete"]},
                 "removedTriangleIds": np.flatnonzero(deleted).tolist(), "boundaryEdges": boundary,
                 "capSeamPairs": cap["seamPairs"], "capGroups": cap["groups"],
                 "closedSkull": {"vertices": cap["closedSkullVertices"], "triangles": cap["closedSkullTriangles"]},
@@ -664,7 +744,9 @@ def build_body(sources, d4, upstream, out, context):
             save_blend(Path(out) / "assets/npc5" / ("N1_body_" + sex + ".glb"), blend, ranges)
             evidence[sex] = {"audit": audit_entry, "measurements": measures, "sourceCrownHeightM": crown,
                              "sourceVertices": len(points), "sourceTriangles": len(triangles),
-                             "removedTriangles": int(deleted.sum()), "capTriangles": len(cap["indices"])}
+                             "removedTriangles": int(deleted.sum()), "capTriangles": len(cap["indices"]),
+                             "qualityStatus": "partial", "sourceTriangleReviewComplete": region_audit["complete"],
+                             "sourceRegionCounts": region_audit["counts"]}
     finally:
         if work.exists() and not any(work.iterdir()):
             work.rmdir()

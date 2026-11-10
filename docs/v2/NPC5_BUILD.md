@@ -216,3 +216,16 @@ a known visible female fringe card in any run/twin. That witness is a minimum
 regression guard, not exhaustive hair/skin segmentation. The final host run
 currently fails this assertion; see `scalp-quality.json` and the report.
 Binary outputs, QA images and logs stay outside the code branch.
+
+
+## NK1bFU source review and scalp audit (2026-11-10)
+
+The host builder reads `tests/npc5/fixtures/nk1b/scalp_annotations.json` lazily as a pinned production input for this follow-up. Keep this text fixture with the tools when replaying a build. Its hash participates in build provenance and invalidates resume after an annotation change. The supplied annotation is explicitly incomplete; it contains reviewed witnesses, not a full semantic segmentation.
+
+`audits/N1_body_<sex>.json` includes `sourceTriangleAudit.triangles` with one row per original source ordinal. Region codes are `0=unreviewed`, `1=biological`, `2=hair`, `3=other`; the last column is actual indexed status. The optional `verifiedOther` annotation preserves reviewed non-hair parts such as clothing. The Node audit checks the complete row sequence, source/index pins and emitted index, and independently recomputes the region counts. Neither a deleted index nor its retained complement establishes a semantic label. `a12Boundary.vertices` records original source IDs, usage and incident region bits; the female original boundary remains 304/790 indexed and is not repaired.
+
+`auditBody({source,body,audit,requireScalpQuality:true})` enforces the welded full-union topology/correspondence checks and complete reviewed source coverage. The default call retains structural-export compatibility and returns `scalpQuality.accepted=false` with explicit reasons for current production outputs. The legacy `removedHairTriangles` count describes removed candidate indices; use the reviewed region audit for semantic claims. A standalone `closedSkull` header and a few matching positions cannot certify a sewn scalp. New patch implementations can declare `sourceBoundaryPatch:true`; the union, not that declaration, determines the topology result.
+
+Forehead sampling is shared by the scalp PNG and retained-skin rebake. The receipt records the RGB8 sample hash/count and tone, the expanded protected pixel union, and the exact legacy protected set before/after. Source arrays and all rig/clip bytes remain unchanged. `BLENDER_PATH` is supported after `NPC5_BLENDER`; Blender still runs CPU-only with four threads and bounded subprocesses.
+
+The current host quality gate fails. The remaining work is an independently reviewed complete source partition, resolution of the ponytail/biological boundary, and replacement of the legacy ellipsoid with a valid head-derived surface. The mathematical checks and tiny fixtures are prerequisites; they do not certify appearance or rule out every spatial self-intersection. See the NK1bFU section of `docs/NK1b_REPORT.md` and the external Mac report for actual captures and limits. No generated GLB/PNG/blend is committed to code.
