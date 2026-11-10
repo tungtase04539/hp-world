@@ -8,51 +8,85 @@ import { event as audioEvent } from '../audio.js';
 import {EMOTES,emoteAllowed} from '../shared/emotes.js';
 import {MODE} from '../shared/constants.js';
 
-// Only an enabled I1 host can prepare/borrow the instance owned by openPhoto.
-// Tokens stay in this module; late/expired preparatory shows never open a UI.
-const jobPreparations = new WeakMap();
+export const PHOTO_PREPARE_ENTRY_VERSION = 1;
+
+// Only Photo4 can mint an adapter, and its owner must still be current when
+// readiness commits. Neither public DTOs nor a replacement entry can mint one.
+const jobAdapters = new WeakMap(), jobPreparations = new WeakMap();
 const prepareJob = Symbol('photo4.prepare'), openJob = Symbol('photo4.borrow');
 export function preparePhotoJobMode(game, { enabled, signal, timeoutMs = 8000 } = {}) {
-  if (enabled !== true) return Promise.reject(Error('photo_job_disabled'));
-  if (typeof game.openPhoto !== 'function') return Promise.reject(Error('photo_entry_unavailable'));
+  if (enabled !== true || (typeof game.v2?.getV2Enabled === 'function' && game.v2.getV2Enabled() !== true)) return Promise.reject(Error('photo_job_disabled'));
   if (signal?.aborted) return Promise.reject(Error('photo_session_unavailable'));
-  if (jobPreparations.has(game)) return Promise.reject(Error('photo_prepare_busy'));
-  return new Promise((resolve, reject) => {
-    const request = { token: {}, instance: null };
-    let settled = false;
-    const finish = error => {
+  const entry = game.preparePhoto, open = game.openPhoto;
+  if (typeof open !== 'function' || (entry !== undefined && typeof entry !== 'function')) return Promise.reject(Error('photo_entry_unavailable'));
+  return new Promise((resolve,reject) => {
+    const controller = new AbortController();
+    let settled = false, request, complete;
+    const finish = (error,instance) => {
       if (settled) return; settled = true; clearTimeout(timer);
-      signal?.removeEventListener('abort', abort);
-      if (jobPreparations.get(game) === request) jobPreparations.delete(game);
-      if (error) reject(error); else resolve(request.instance);
+      signal?.removeEventListener('abort',abort);
+      request?.waiters.delete(complete);
+      if (request && !request.waiters.size && jobPreparations.get(game) === request) jobPreparations.delete(game);
+      // Timeouts/disposal relinquish only this caller's initialization wait.
+      controller.abort();
+      if (error) reject(error); else resolve(instance);
+    };
+    const validate = instance => {
+      if (settled) return;
+      if (game.openPhoto !== open || game.preparePhoto !== entry) return finish(Error('photo_entry_unavailable'));
+      const owner = jobAdapters.get(instance);
+      finish(owner?.game === game && owner.current() ? null : Error('photo_registration_unavailable'),instance);
     };
     const abort = () => finish(Error('photo_session_unavailable'));
-    const timer = setTimeout(() => finish(Error('photo_ready_timeout')), Math.min(30000, Math.max(1, timeoutMs)));
-    jobPreparations.set(game, request); signal?.addEventListener('abort', abort, { once: true });
-    // openPhoto toasts on any failure; a boot-time warm-up must stay silent (readiness reports it).
-    const ui = game.ui, toast = ui?.toast;
-    if (typeof toast === 'function') ui.toast = () => {};
-    const unmute = () => { if (ui && ui.toast !== toast && toast) ui.toast = toast; };
-    Promise.resolve().then(() => game.openPhoto({ [prepareJob]: request.token })).finally(unmute).then(() => {
-      // openPhoto deliberately swallows errors. Its return is never readiness.
-      finish(request.instance ? null : Error('photo_registration_unavailable'));
-    }, () => finish(Error('photo_entry_unavailable')));
+    const timer = setTimeout(() => finish(Error('photo_ready_timeout')),Math.min(30000,Math.max(1,timeoutMs)));
+    signal?.addEventListener('abort',abort,{once:true});
+    if (typeof entry === 'function') {
+      Promise.resolve().then(() => {
+        if (settled) return;
+        return entry.call(game,{signal:controller.signal});
+      }).then(validate,error => finish(error));
+      return;
+    }
+    // Compatibility for pre-entry owners. The token is private and expires
+    // when the last wait ends; Photo4 never shows an expired preparation.
+    request = jobPreparations.get(game);
+    if (request && request.open !== open) return finish(Error('photo_entry_unavailable'));
+    if (!request) {
+      request = {token:{},instance:null,open,waiters:new Set()};
+      jobPreparations.set(game,request);
+      const ownRequest = request;
+      Promise.resolve().then(() => {
+        if (jobPreparations.get(game) !== ownRequest) return;
+        return open.call(game,{[prepareJob]:ownRequest.token});
+      }).then(() => {
+        for (const complete of [...ownRequest.waiters]) complete(ownRequest.instance ? null : Error('photo_registration_unavailable'),ownRequest.instance);
+      },() => {
+        for (const complete of [...ownRequest.waiters]) complete(Error('photo_entry_unavailable'));
+      });
+    }
+    complete = (error,instance) => error ? finish(error) : validate(instance);
+    request.waiters.add(complete);
   });
 }
 
 // Camera always stays within a 12 m sphere around the live authoritative avatar.
 // GROUP uploads bind a server-issued capture ticket; the renderer supplies no
 // movement/quest position evidence.
-export function createPhotoMode({ ctx, entitlements, lang }) {
+export function createPhotoMode({ ctx, entitlements, lang, current: ownerCurrent = () => true }) {
+  if (!ownerCurrent()) throw Error('photo_session_unavailable');
+  const camera = ctx.camera.clone();
+  if (!ownerCurrent()) throw Error('photo_session_unavailable');
   loadApps4Style();
   let tourTag = false, landmarkId, firstPerson = false;
   let groupCapture=null;
   let previewImage=null,previewOff=()=>{},gallery=[],returnFocus=null;
   const root = document.createElement('section'); root.className = 'd4-photo u3-photo4'; root.hidden = true;
-  root.setAttribute('aria-label','Phố Cảng'); document.body.append(root);
+  root.setAttribute('aria-label','Phố Cảng');
+  if (!ownerCurrent()) throw Error('photo_session_unavailable');
+  document.body.append(root);
   let active = false, yaw = 0, pitch = .12, distance = 7, filter = 'none', frame = '', selectedTitle = '', pending = false, generation = 0, shootingMode='photo';
   let jobAdapter, jobLease = null, encoding = false, destroyed = false;
-  const camera = ctx.camera.clone(), filters = { none:'none', warm:'sepia(0.12) saturate(1.04)', soft:'saturate(0.88) contrast(0.96)', phuong:'sepia(0.35) saturate(1.7) hue-rotate(-22deg)', sunset:'sepia(0.6) saturate(1.5) hue-rotate(-8deg) brightness(1.08)', film:'grayscale(0.6) sepia(0.45) contrast(1.15)', harbor:'saturate(1.12) contrast(1.06)' };
+  const filters = { none:'none', warm:'sepia(0.12) saturate(1.04)', soft:'saturate(0.88) contrast(0.96)', phuong:'sepia(0.35) saturate(1.7) hue-rotate(-22deg)', sunset:'sepia(0.6) saturate(1.5) hue-rotate(-8deg) brightness(1.08)', film:'grayscale(0.6) sepia(0.45) contrast(1.15)', harbor:'saturate(1.12) contrast(1.06)' };
   const labelImages=new Map();let captureLabels=null;
   async function prepareLabels(){
     const theme=document.documentElement.dataset.theme==='night'?'night':'day',language=lang()==='en'?'en':'vi',key=theme+'-'+language;
@@ -183,14 +217,14 @@ export function createPhotoMode({ ctx, entitlements, lang }) {
   }
   function makeJobAdapter() {
     return Object.freeze({
-      available:()=>!destroyed&&!active&&!jobLease,
+      available:()=>!destroyed&&ownerCurrent()&&!active&&!jobLease,
       borrow({current,captureNow,onCapture,focus}) {
-        if(destroyed||active||jobLease)throw Error('photo_camera_busy');
+        if(destroyed||!ownerCurrent()||active||jobLease)throw Error('photo_camera_busy');
         const initial=camera.position.clone();constrain(initial);
         const prior={mode:ctx.photoMode,camera:camera.clone(),tourTag,landmarkId,firstPerson,groupCapture,returnFocus,yaw,pitch,distance};
         const mode={camera};let ended=false,resolveCapture,rejectCapture;
         const lease={token:{},ticket:{},tags:[],
-          current:()=>!ended&&jobLease===lease&&ctx.photoMode===mode&&current(),
+          current:()=>!destroyed&&ownerCurrent()&&!ended&&jobLease===lease&&ctx.photoMode===mode&&current(),
           captureNow,
           cancelCapture(){lease.ticket={};pending=false;encoding=false;generation++;rejectCapture?.(Error('photo_capture_cancelled'));resolveCapture=rejectCapture=null;},
           commit(detail){if(!lease.current())return;onCapture(detail);resolveCapture?.(detail);resolveCapture=rejectCapture=null;},
@@ -234,5 +268,19 @@ export function createPhotoMode({ ctx, entitlements, lang }) {
       },
     });
   }
-  return {show(options={}){if(Object.hasOwn(options,prepareJob)){const request=jobPreparations.get(ctx);if(request&&request.token===options[prepareJob]&&!destroyed)request.instance=jobAdapter??=makeJobAdapter();return;}const borrowed=Object.hasOwn(options,openJob);if(borrowed){if(!jobLease?.current()||jobLease.token!==options[openJob])return;}else jobLease?.dispose();returnFocus=document.activeElement;options=borrowed?{landmarkId,tags:jobLease.tags}:{...ctx.tourPhoto,...options};groupCapture=options.groupCapture?{instanceId:options.groupCapture.instanceId,captureId:options.groupCapture.captureId}:null;tourTag=Array.isArray(options.tags)&&options.tags.includes('tour');landmarkId=typeof options.landmarkId==='string'?options.landmarkId:undefined;firstPerson=!borrowed&&!!ctx.fpv?.selected;if(firstPerson){ctx.fpv.copyEyeCamera(camera);camera.userData.fpv=true;}else camera.userData.fpv=false;ctx.releaseKeys?.();active=true;if(!borrowed)ctx.photoMode={camera};root.hidden=false;document.body.classList.add('d4-photograph');document.body.style.setProperty('--d4-photo-filter',filters[filter]);previewImage=null;render();previewOff();previewOff=on('rendered',()=>{previewOff();previewOff=()=>{};if(!active)return;try{const thumb=document.createElement('canvas');thumb.width=104;thumb.height=104;thumb.getContext('2d').drawImage(ctx.renderer.domElement,0,0,104,104);previewImage=thumb.toDataURL('image/webp',.65);for(const image of root.querySelectorAll('.a4-filter-preview'))image.src=previewImage;}catch{}});root.querySelector('button').focus();},hide,destroy(){const borrowed=!!jobLease;jobLease?.dispose();destroyed=true;if(!borrowed)hide();offFrame();offRender();for(const photo of gallery)URL.revokeObjectURL(photo.url);gallery=[];document.removeEventListener('keydown',key);root.remove();}};
+  function prepareJobAdapter() {
+    if (destroyed || !ownerCurrent()) throw Error('photo_session_unavailable');
+    if (!jobAdapter) {
+      jobAdapter = makeJobAdapter();
+      jobAdapters.set(jobAdapter,{game:ctx,current:() => !destroyed && ownerCurrent()});
+    }
+    return jobAdapter;
+  }
+  function prepareJobRequest(options) {
+    if (!Object.hasOwn(options,prepareJob)) return false;
+    const request = jobPreparations.get(ctx);
+    if (request && request.waiters.size && request.token === options[prepareJob] && request.open === ctx.openPhoto && !destroyed && ownerCurrent()) request.instance = prepareJobAdapter();
+    return true;
+  }
+  return {prepareJobAdapter,prepareJob:prepareJobRequest,show(options={}){if(prepareJobRequest(options)||destroyed||!ownerCurrent())return;const borrowed=Object.hasOwn(options,openJob);if(borrowed){if(!jobLease?.current()||jobLease.token!==options[openJob])return;}else jobLease?.dispose();returnFocus=document.activeElement;options=borrowed?{landmarkId,tags:jobLease.tags}:{...ctx.tourPhoto,...options};groupCapture=options.groupCapture?{instanceId:options.groupCapture.instanceId,captureId:options.groupCapture.captureId}:null;tourTag=Array.isArray(options.tags)&&options.tags.includes('tour');landmarkId=typeof options.landmarkId==='string'?options.landmarkId:undefined;firstPerson=!borrowed&&!!ctx.fpv?.selected;if(firstPerson){ctx.fpv.copyEyeCamera(camera);camera.userData.fpv=true;}else camera.userData.fpv=false;ctx.releaseKeys?.();active=true;if(!borrowed)ctx.photoMode={camera};root.hidden=false;document.body.classList.add('d4-photograph');document.body.style.setProperty('--d4-photo-filter',filters[filter]);previewImage=null;render();previewOff();previewOff=on('rendered',()=>{previewOff();previewOff=()=>{};if(!active)return;try{const thumb=document.createElement('canvas');thumb.width=104;thumb.height=104;thumb.getContext('2d').drawImage(ctx.renderer.domElement,0,0,104,104);previewImage=thumb.toDataURL('image/webp',.65);for(const image of root.querySelectorAll('.a4-filter-preview'))image.src=previewImage;}catch{}});root.querySelector('button').focus();},hide,destroy(){if(destroyed)return;const borrowed=!!jobLease;jobLease?.dispose();if(!borrowed&&active)hide();destroyed=true;offFrame();offRender();for(const photo of gallery)URL.revokeObjectURL(photo.url);gallery=[];document.removeEventListener('keydown',key);root.remove();}};
 }

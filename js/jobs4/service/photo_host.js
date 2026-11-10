@@ -3,33 +3,58 @@ import {on} from '../../gamehooks.js';
 
 export const PHOTO_JOB_HOST_VERSION = 1;
 
+// An initialized registry's OFF decision wins over query/build fallbacks.
+const photoEnabled = game => typeof game.v2?.getV2Enabled === 'function'
+  ? game.v2.getV2Enabled() === true : isI1V2Enabled(game);
+
 /** Enabled-session adapter for G6_SERVICE_CONTRACT_V1. openPhoto owns Photo4;
  * this host owns only its temporary lease and a private capture EventTarget.
  * Complete caller camera/clock ports pass through; other services are untouched.
  */
 export function createPhotoJobHost(game, options = {}) {
-  if (!isI1V2Enabled(game)) return Object.freeze({version:PHOTO_JOB_HOST_VERSION,enabled:false,
+  if (!photoEnabled(game)) return Object.freeze({version:PHOTO_JOB_HOST_VERSION,enabled:false,
     ready:Promise.resolve({ok:false,code:'disabled'}),serviceMount:()=>undefined,dispose(){}});
   const upstream=options.serviceMount,signal=options.signal;
   const online=game.net?.online===true,account=online?game.net.economyAccountId?.():'solo';
-  let disposed=false,adapter=null,entry=null,attemptedEntry,preparing=null,readiness,failure='photo_not_ready',active=null;
+  const lifetime = new AbortController();
+  let disposed=false,adapter=null,entry=null,prepareEntry=null,attemptedEntry,attemptedPrepareEntry,preparing=null,readiness,failure='photo_not_ready',active=null;
   let stopReadiness=()=>{};
-  const current=()=>!disposed&&!signal?.aborted&&isI1V2Enabled(game)&&
+  const current=()=>!disposed&&!signal?.aborted&&photoEnabled(game)&&
     (game.net?.online===true)===online&&(!online||game.net.economyAccountId?.()===account)&&options.current?.()!==false;
-  function dispose(){if(disposed)return;disposed=true;stopReadiness();active?.dispose();adapter=null;signal?.removeEventListener('abort',dispose);}
+  function dispose(){
+    if(disposed)return;disposed=true;stopReadiness();lifetime.abort();active?.dispose();adapter=null;
+    failure='photo_session_unavailable';readiness=Promise.resolve({ok:false,code:failure});
+    signal?.removeEventListener('abort',dispose);
+  }
   signal?.addEventListener('abort',dispose,{once:true});
   function prepare(){
     if(preparing)return preparing;
     if(!current())return readiness=Promise.resolve({ok:false,code:'photo_session_unavailable'});
-    attemptedEntry=game.openPhoto;
-    preparing=(async()=>{
-      try{const {preparePhotoJobMode}=await import('../../ui/photo4.js');
+    const open=attemptedEntry=game.openPhoto,preparePhoto=attemptedPrepareEntry=game.preparePhoto;
+    const attempt=new AbortController();
+    let resolveReady,settled=false;
+    const waiting=new Promise(resolve=>{resolveReady=resolve;});preparing=readiness=waiting;
+    const finish=result=>{
+      if(settled)return;settled=true;clearTimeout(timer);lifetime.signal.removeEventListener('abort',abort);
+      if(!result.ok){attempt.abort();adapter=null;failure=result.code;}
+      if(preparing===waiting)preparing=null;resolveReady(result);
+    };
+    const abort=()=>finish({ok:false,code:'photo_session_unavailable'});
+    const timer=setTimeout(()=>finish({ok:false,code:'photo_ready_timeout'}),Math.min(30000,Math.max(1,options.readyTimeoutMs??8000)));
+    lifetime.signal.addEventListener('abort',abort,{once:true});
+    void (async()=>{
+      try{
+        const {preparePhotoJobMode}=await import('../../ui/photo4.js');
+        if(settled)return;
         if(!current())throw Error('photo_session_unavailable');
-        const instance=await preparePhotoJobMode(game,{enabled:true,signal,timeoutMs:options.readyTimeoutMs});
-        if(!current())throw Error('photo_session_unavailable');adapter=instance;entry=game.openPhoto;failure=null;stopReadiness();return {ok:true};
-      }catch(error){adapter=null;failure=error.message;return {ok:false,code:failure};}
-      finally{preparing=null;}
-    })();readiness=preparing;return preparing;
+        if(game.openPhoto!==open||game.preparePhoto!==preparePhoto)throw Error('photo_entry_unavailable');
+        const instance=await preparePhotoJobMode(game,{enabled:true,signal:attempt.signal,timeoutMs:options.readyTimeoutMs});
+        if(settled)return;
+        if(!current())throw Error('photo_session_unavailable');
+        if(game.openPhoto!==open||game.preparePhoto!==preparePhoto)throw Error('photo_entry_unavailable');
+        adapter=instance;entry=open;prepareEntry=preparePhoto;failure=null;finish({ok:true});
+      }catch(error){finish({ok:false,code:error.message});}
+    })();return waiting;
   }
   function serviceMount(args){
     const extra=upstream?.(args);
@@ -39,7 +64,7 @@ export function createPhotoJobHost(game, options = {}) {
       typeof extra?.clock?.captureToElapsedMs==='function'&&
       (typeof extra?.openCamera==='function'||typeof extra?.camera?.capture==='function'))return extra;
     if(!adapter)throw Error(failure??'photo_registration_unavailable');
-    if(typeof game.openPhoto!=='function'||game.openPhoto!==entry)throw Error('photo_entry_unavailable');
+    if(typeof game.openPhoto!=='function'||game.openPhoto!==entry||game.preparePhoto!==prepareEntry)throw Error('photo_entry_unavailable');
     if(typeof options.sampleClock!=='function'||typeof options.latestClock!=='function')throw Error('photo_clock_port_required');
     if(!args.root?.ownerDocument||typeof args.root.append!=='function')throw Error('photo_root_required');
     if(args.game&&args.game!==game)throw Error('photo_session_unavailable');
@@ -61,7 +86,8 @@ export function createPhotoJobHost(game, options = {}) {
     const doc=root?.ownerDocument,EventType=doc?.defaultView?.CustomEvent??globalThis.CustomEvent;
     const Target=doc?.defaultView?.EventTarget??globalThis.EventTarget,captureTarget=new Target();
     let lease=null,binding=null,ended=false,invalid=false,issued=null,lastConverted=-Infinity,lastMono=-Infinity,lastElapsed=-Infinity;
-    const live=()=>!ended&&!invalid&&current()&&active===handle;
+    const registered=()=>game.openPhoto===entry&&game.preparePhoto===prepareEntry;
+    const live=()=>!ended&&!invalid&&current()&&registered()&&active===handle;
     function captureToElapsedMs(stamp){
       if(!live()||!lease?.current()||!binding||!issued||stamp!==issued.stamp||!Number.isSafeInteger(stamp)||
         stamp<=lastConverted||issued.elapsed<0||issued.elapsed>task.maxDurationMs)return NaN;
@@ -95,7 +121,7 @@ export function createPhotoJobHost(game, options = {}) {
     };
     const camera={
       enter(){
-        if(!current()||active||ended)throw Error('photo_lease_unavailable');active=handle;
+        if(!current()||!registered()||active||ended)throw Error('photo_lease_unavailable');active=handle;
         try{lease=adapter.borrow({current:live,captureNow,focus:root,onCapture:detail=>{
           if(live()&&lease.current()&&issued?.stamp===detail.capturedAtMs)captureTarget.dispatchEvent(new EventType('hp-photo-shot',{detail}));
         }});}catch(error){active=null;throw error;}
@@ -108,12 +134,13 @@ export function createPhotoJobHost(game, options = {}) {
       openCamera:()=>{if(!live()||!lease)return Promise.reject(Error('photo_lease_unavailable'));issued=null;return lease.open();}};
   }
   // main starts I1 before dot3q installs its lazy entry after Start. Retry once
-  // when that entry first appears, using the existing frame hook, with no timer
-  // or repeated preparations of an entry that swallowed a registration error.
+  // when either entry appears or changes, using the existing frame hook. A
+  // failed unchanged entry still needs explicit prepare(), without a retry loop.
   stopReadiness=on('frame',()=>{
     if(!current()){dispose();return;}
-    if(!adapter&&!preparing&&typeof game.openPhoto==='function'&&game.openPhoto!==attemptedEntry)void prepare();
+    if(!preparing&&typeof game.openPhoto==='function'&&
+      (game.openPhoto!==attemptedEntry||game.preparePhoto!==attemptedPrepareEntry))void prepare();
   });
-  void prepare();
+  if(signal?.aborted)dispose();else void prepare();
   return Object.freeze({version:PHOTO_JOB_HOST_VERSION,enabled:true,get ready(){return readiness;},prepare,serviceMount,dispose});
 }

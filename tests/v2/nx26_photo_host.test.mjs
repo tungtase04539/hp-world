@@ -300,9 +300,10 @@ test('NX26 boot chains caller scene/assets and restores previous owned host desc
   },{game:{photoJobHost:prior},deps:{jobs:jobOptions}});
 });
 
-test('NX26 boot warm-up mutes the openPhoto failure toast and restores game.ui.toast',async()=>fixture(async f=>{
+test('NX26 boot warm-up of a failed preparePhoto stays silent and leaves game.ui.toast untouched',async()=>fixture(async f=>{
   const {createPhotoJobHost}=await import('../../js/jobs4/service/photo_host.js');
   const toast=f.game.ui.toast;f.game.openPhoto=async()=>{f.game.ui.toast('Chưa mở được chế độ ảnh');};
+  f.game.preparePhoto=async()=>undefined;
   const before=f.messages.length;
   const h=createPhotoJobHost(f.game);assert.equal((await h.ready).code,'photo_registration_unavailable');
   assert.equal(f.messages.length,before);assert.equal(f.game.ui.toast,toast);h.dispose();
