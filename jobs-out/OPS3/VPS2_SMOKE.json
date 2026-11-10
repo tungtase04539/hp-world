@@ -1,0 +1,50 @@
+{
+  "sha": "3d0fb211f8d0e0f2a5121a0dc254b96c7aca2e31",
+  "host": "vps2",
+  "files": [
+    "tests/net/traffic_jam_metrics.test.mjs",
+    "server/test/g1_worldclock.test.js"
+  ],
+  "elapsedMs": 20294,
+  "logs": [],
+  "results": [
+    {
+      "id": "server/test/g1_worldclock.test.js",
+      "n": 0,
+      "file": "server/test/g1_worldclock.test.js",
+      "group": "server",
+      "cmd": "cd server && node --test --test-concurrency=1 test/g1_worldclock.test.js",
+      "status": "pass",
+      "why": "",
+      "ms": 10674,
+      "code": 0,
+      "signal": null,
+      "tests": 2,
+      "pass": 2,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "skips": [],
+      "failures": []
+    },
+    {
+      "id": "tests/net/traffic_jam_metrics.test.mjs",
+      "n": 1,
+      "file": "tests/net/traffic_jam_metrics.test.mjs",
+      "group": "net",
+      "cmd": "node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/net/traffic_jam_metrics.test.mjs",
+      "status": "pass",
+      "why": "",
+      "ms": 3935,
+      "code": 0,
+      "signal": null,
+      "tests": 1,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "skips": [],
+      "failures": []
+    }
+  ]
+}
