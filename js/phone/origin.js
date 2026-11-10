@@ -91,7 +91,8 @@ export function mount(host, ctx = {}, params = {}) {
       if (result.conflict) { viewState.phase = 'idle'; viewState.notice = ''; readOnly(result.data); return; }
       if (params.onChosen) await params.onChosen(result.data, result);
       if (!alive||!view.current()) return;
-      viewState.phase = 'idle'; viewState.notice = ''; readOnly(result.data);
+      viewState.phase = 'idle'; viewState.notice = '';
+      if (!params.onChosen) readOnly(result.data);
     } catch (_) {
       if (!alive||!view.current()) return;
       viewState.phase = 'error'; viewState.notice = en ? 'Could not save. Please try again.' : 'Chưa lưu được. Bạn thử lại nhé.';
