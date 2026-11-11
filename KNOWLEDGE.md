@@ -13646,6 +13646,11 @@ NX05 (08/11): G15c producer có NX05_WORLD_MATERIAL_V1 + materialPort tuỳ ch�
 - Actor vẫn thiếu README.txt SHA256 `6dd040081c7ef2dd886d92ee0ccc40af113aa66321f1d1fff53c2fedb7f0637e` và MANIFEST layout XB7; năm DESIGN alias khác khớp. Chưa tạo registry/overlay/binding, chạy generation/probe/diag hoặc thêm numeric look. Báo cáo PARTIAL tại docs/XB10b_REPORT.md; inventory, self-review và288count rows null/UNMEASURED tại /work/evidence/xb10b/. no GPU timing, colour or Gate B claim.
 - Selector lượt hiện tại: TEST_SELECT pass=226 fail=14 files=17 ms=429485 skip=11. Ba file G3a/G3c/NX21 đỏ được đối chứng base/final cùng tên lỗi, cùng37pass/14fail/0skip/TODO và diagnostic predictor clipped390x844. Runtime brand scan865file,0hit/0stale giống base/final; scope/append/brand đạt với checker nguyên bản tăng buffer ngoài repo, native ENOBUFS giữ log. Chỉ ba tệp tài liệu đổi; generated8/8 giữ byte base, chưa có generator identity.
 
+## GBFXc (2026-11-11)
+
+- Painter randomness must own a stream seeded by a fixed painter identity or stable content key. A globally seeded `Math.random` is insufficient after async boot work: Three UUIDs, fetch/worker completion and audio scheduling can change its prefix. Use `localRandom(seed)` from `js/rng_local.js` (the existing cleared-dirt uint32 LCG); do not use time or invocation order as a visual seed. Keep colours, alpha, density, dimensions and loops unchanged. Existing cleared-dirt/audio/warmup isolation stays intact.
+- Audit with `NODE_OPTIONS=--max-old-space-size=2048 node tools/qa/gfx/xb10_rng_audit.mjs --profiles T1,T3 --boots 2 --out /work/evidence/gbfxc/audit` (or `--views C4night`). It imports parity helpers, records shared RNG/Date callsite ordinals, strict RGBA and linked-GLSL hashes, and settled counts. One Chromium, sequential contexts. `compareRngTraces` preserves count and interleaving divergences; never filter callsites, re-baseline captures or apply the C4 noise option to acceptance.
+- The C4-only command and unchanged `xb2ch_compare identity` have different completeness contracts: identity requires16views even if its single C4 row is exact. Preserve the raw exit/result and report strict row equality separately; do not synthesize missing views. Final GBFXc outcome and software-renderer limits are in `docs/GBFXc_REPORT.md` and `/work/evidence/gbfxc/`.
 
 ## GBFXb (2026-11-11)
 

@@ -1,9 +1,11 @@
+import { localRandom } from './rng_local.js';
 import * as audio from './audio.js';
 import { makeHumanoid } from './character.js';
 import { tx, onLangChange } from './i18n.js';
 import {on} from './gamehooks.js';
 import {TIER} from './device.js';
 import {npc4Budget} from './npc4_policy.js';
+const audioRandom = localRandom(0x4e504341);
 
 // D3-6 adapter: the catalog is fetched by the integration package. No JSON or net module is
 // imported here; the server supplies gameHour and remains authoritative for interaction.
@@ -247,7 +249,7 @@ export function buildNPCs(scene, world, playRadius = Infinity, questEntries = []
       const dx = playerPos.x - n.data.x, dz = playerPos.z - n.data.z;
       const dist = Math.hypot(dx, dz);
       if (dist < 6 && dist > 2 && (!n.audioAt || time > n.audioAt)) {
-        n.audioAt = time + 30 + Math.random()*20;
+        n.audioAt = time + 30 + audioRandom()*20;
         const query = audio.weatherVoice() ? { ideaId: 'I42', role:n.data.voiceRole } : n.data.id === 'xichlo' ? { ideaId:'I38',role:n.data.voiceRole } : { group:'greeting',situation:'passing_greeting',role:n.data.voiceRole };
         audio.say(query, { x:n.data.x, y:n.rig.group.position.y+1.5, z:n.data.z }, n.data.id, 0);
       }
