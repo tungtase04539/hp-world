@@ -56,7 +56,13 @@ export function measureOrigin() {
     viewport:{innerWidth,innerHeight,outerWidth,outerHeight,dpr:devicePixelRatio,visual:{x:v?.offsetLeft??0,y:v?.offsetTop??0,width:v?.width??innerWidth,height:v?.height??innerHeight,scale:v?.scale??1}},
     layout:root?.dataset.layout,start:inspect(root?.querySelector('.v2-origin-footer > button')),
     selectedName:root?.querySelector('[aria-checked="true"] h3')?.textContent,
-    choices:[...root?.querySelectorAll('.v2-origin-card')??[]].map(e=>({id:e.dataset.origin,...inspect(e)})),
+    choices:[...root?.querySelectorAll('.v2-origin-card')??[]].map(e=>({id:e.dataset.origin,...inspect(e),description:{hook:inspect(e.querySelector('.v2-origin-hook')),scrollport:inspect(e.querySelector('.v2-origin-card-copy'))}})),
+    textAppearance:[...root?.querySelectorAll('h2,h3,p,dt,dd,button')??[]].filter(e=>e.textContent.trim()).map(e=>{
+      const s=getComputedStyle(e),backgrounds=[];
+      for(let p=e;p;p=p.parentElement){const b=getComputedStyle(p);backgrounds.push({tag:p.tagName,cls:p.className,color:b.backgroundColor,image:b.backgroundImage,opacity:b.opacity});}
+      return {text:e.textContent,color:s.color,rect:rect(e),backgrounds};
+    }),
+    input:{maxTouchPoints:navigator.maxTouchPoints,coarse:matchMedia('(pointer:coarse)').matches},
     geometry:Object.fromEntries(['.v2-origin','.v2-origin-body','.v2-origin-choices','.v2-origin-detail','.v2-origin-footer','.i1-phone','.i1-phone-content'].map(s=>[s,inspect(document.querySelector(s))])),
     controls:[...root?.querySelectorAll('button,[role="radio"]')??[]].filter(e=>e.getClientRects().length).map(inspect),
     pageOverflow:Math.max(document.documentElement.scrollWidth,document.body.scrollWidth)-innerWidth,
@@ -308,6 +314,10 @@ async function harnessStates(browser,serve,cascade,reference,out,summary,zoom){
   const open=async options=>{await page.setViewportSize({width:640,height:360});await page.evaluate(options=>window.nxjc.open(options),options);await settle(page);};
   const select=async id=>{const e=page.locator(`[data-origin="${id}"]`);await e.scrollIntoViewIfNeeded();await e.click();};
   const activate=key=>page.locator(`[data-origin-focus="${key}"]`).click();
+  const savingFocus=async label=>({label,...await page.evaluate(()=>{
+    const dialog=document.querySelector('.v2-origin-confirm')??document.querySelector('.v2-origin'),active=document.activeElement;
+    return {inside:!!dialog?.contains(active),disabled:!!active?.disabled,tag:active?.tagName,key:active?.dataset.originFocus,tabIndex:active?.tabIndex};
+  })});
   const record=async(id,lang,checks,extra={})=>{
     await settle(page);const measured=await page.evaluate(measureState);
     const row={id,kind:'harness',phase:summary.phase,base:summary.base,cssHash:summary.cssHash,language:lang,zoom:1,insets:{top:0,right:0,bottom:0,left:0},errors:[...summary.events],renderer:await gpuInfo(page),...measured,...extra};
@@ -376,18 +386,28 @@ async function harnessStates(browser,serve,cascade,reference,out,summary,zoom){
       await activate('review');await record(`harness-${lang}-legacy-review`,lang,r=>({closed:!r.confirmation,selected:r.selected==='tai_xe',focus:r.active==='start',start:start(r.start),noChoose:r.state.calls.length===0}));
 
       await open({lang,chooseMode:'hold-success'});await select('tho_cang');await activate('start');
-      await page.setViewportSize({width:390,height:844});await page.setViewportSize({width:640,height:360});await settle(page);
+      const pendingFocus=[await savingFocus('disabled')];
+      await page.setViewportSize({width:390,height:844});await settle(page);pendingFocus.push(await savingFocus('portrait'));
+      await page.setViewportSize({width:640,height:360});await settle(page);pendingFocus.push(await savingFocus('landscape'));
       const pendingStart=await page.locator('[data-origin-focus="start"]').boundingBox();
       await page.mouse.click(pendingStart.x+pendingStart.width/2,pendingStart.y+pendingStart.height/2,{clickCount:2});
       const pendingTabs=await tabCycle(page);
-      await record(`harness-${lang}-pending`,lang,r=>({disabled:r.start.disabled,selected:r.selected==='tho_cang',saving:visible(r.notice)&&/Saving|Đang lưu/.test(r.notice.text),oneChoose:r.state.calls.length===1,start:start(r.start),tabContained:pendingTabs.pass}),{tabs:pendingTabs});
+      await record(`harness-${lang}-pending`,lang,r=>({disabled:r.start.disabled,selected:r.selected==='tho_cang',saving:visible(r.notice)&&/Saving|Đang lưu/.test(r.notice.text),oneChoose:r.state.calls.length===1,start:start(r.start),focusContained:pendingFocus.every(f=>f.inside&&!f.disabled),tabContained:pendingTabs.pass}),{tabs:pendingTabs,savingFocus:pendingFocus});
       await page.evaluate(()=>window.nxjc.resolve());await settle(page);
       await record(`harness-${lang}-resolved`,lang,r=>({readonly:!!r.readonly,stored:r.state.origin.origin==='tho_cang',oneChoose:r.state.calls.length===1,noCallback:r.state.chosen.length===0}));
 
+      // Reject before any Tab can move focus away from the saving fallback.
+      await open({lang,chooseMode:'hold-result'});await select('tho_cang');await activate('start');
+      await page.evaluate(()=>window.nxjc.reject());await settle(page);
+      const freshRetry=await page.evaluate(measureState);
+      (summary.focusRetries??=[]).push({language:lang,active:freshRetry.active,selected:freshRetry.selected,notice:freshRetry.notice,disabled:freshRetry.start.disabled,calls:freshRetry.state.calls});
+
       await open({lang,legacy:true,chooseMode:'hold-result'});await select('dan_chai');await activate('start');await activate('accept');
-      await page.setViewportSize({width:390,height:844});await page.setViewportSize({width:640,height:360});await settle(page);
+      const legacyPendingFocus=[await savingFocus('disabled')];
+      await page.setViewportSize({width:390,height:844});await settle(page);legacyPendingFocus.push(await savingFocus('portrait'));
+      await page.setViewportSize({width:640,height:360});await settle(page);legacyPendingFocus.push(await savingFocus('landscape'));
       const legacyPendingTabs=await tabCycle(page);
-      await record(`harness-${lang}-legacy-pending`,lang,r=>({disabled:r.start.disabled&&r.accept.disabled&&r.review.disabled,saving:visible(r.notice)&&/Saving|Đang lưu/.test(r.notice.text),oneChoose:r.state.calls.length===1,confirm:usable(r.accept)&&usable(r.review),tabContained:legacyPendingTabs.pass}),{tabs:legacyPendingTabs});
+      await record(`harness-${lang}-legacy-pending`,lang,r=>({disabled:r.start.disabled&&r.accept.disabled&&r.review.disabled,saving:visible(r.notice)&&/Saving|Đang lưu/.test(r.notice.text),oneChoose:r.state.calls.length===1,confirm:usable(r.accept)&&usable(r.review),focusContained:legacyPendingFocus.every(f=>f.inside&&!f.disabled),tabContained:legacyPendingTabs.pass}),{tabs:legacyPendingTabs,savingFocus:legacyPendingFocus});
       await page.evaluate(()=>window.nxjc.reject());await settle(page);
       await record(`harness-${lang}-retry`,lang,r=>({liveRetry:visible(r.notice)&&/try again|thử lại/.test(r.notice.text),enabled:!r.start.disabled,start:start(r.start),selected:r.selected==='dan_chai',oneChoose:r.state.calls.length===1,confirmationClosed:!r.confirmation}));
       await page.evaluate(()=>window.nxjc.setReal());await activate('start');await activate('accept');await settle(page);
@@ -478,6 +498,10 @@ export async function runProbe({phase,base,out}){
         if(!row.renderer.renderer||row.renderer.contextLost||/swiftshader|software|llvmpipe|softpipe/i.test(row.renderer.renderer+' '+row.renderer.runtimeGPU))summary.unmet.push(row.id+': hardware renderer unavailable');
       }
       for(const row of summary.keyboard)if(!row.pass)summary.unmet.push('keyboard '+row.kind+' '+row.language);
+      for(const lang of ['vi','en']){
+        const retry=summary.focusRetries?.find(r=>r.language===lang);
+        if(!retry||retry.active!=='start'||retry.disabled||retry.selected!=='tho_cang'||retry.calls.length!==1||!retry.notice?.visible||!/try again|thử lại/.test(retry.notice.text))summary.unmet.push('fresh retry focus '+lang);
+      }
       if(summary.keyboard.length!==16)summary.unmet.push('missing keyboard rows');
       if(!summary.calibration?.pass)summary.unmet.push('missing harness calibration');
       summary.pass=summary.unmet.length===0;

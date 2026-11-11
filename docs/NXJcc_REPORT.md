@@ -120,3 +120,120 @@ Một đối chứng base ban đầu kế thừa `GIT_DIR/GIT_WORK_TREE` của c
 - Sau khi biến grid thành scroll pane, `focus({preventScroll:true})` phải đi cùng scroll hook có đo clipping; `:focus-visible` một mình không chứng minh control còn thấy được.
 
 STATUS: PARTIAL: CSS và matrix hình học đạt; còn bốn saving-focus gates và checker sai tên report; giới hạn recovery identity được ghi rõ.
+
+
+## NXJccF — F-round (2026-11-11)
+
+Lượt F dùng nhánh `mac/NXJccF`, BASE ghim `e6afb60f87f220c2a21e62be68b2d7b40003cfe5`. Mọi kết quả PARTIAL ở trên là lịch sử NXJcc. NXJa merge `bf76e17ad00eb2411d6d00e93b8c6cd5c5c2f2b8` là ancestor của BASE (git ancestry check exit 0). Phạm vi mở rộng của F1 chỉ áp dụng focus fallback trong `origin.js`; không đổi CSS, pickerLayout, copy, sáu lựa chọn, authority/save/API hoặc NXJa phase guards.
+
+F1/F2: hồi quy native mới `NXJcc native saving focus stays in the active dialog after disabling, resizing and both Tab directions` đỏ trước sửa runtime: cả bốn hàng VI/EN fresh/legacy có activeElement=BODY ngay sau disable và qua hai layout resize. Hash origin trước sửa đúng BASE `307e27bb3490e6a14d22f5f829aaa4c986617557c449b4fc1b011d282587b988`. Bằng chứng `regression-base/`, `logs/regression-base.tap`, `base-focus-proof.json` trong `/Users/macstudio/hp-world-work/jobs-out/NXJccF/`.
+
+Khi native focus không thể theo control disabled mới, restoreFocus chuyển đến dialog hiện hành có tabindex=-1. Giữ key focus logic khi container dự phòng nhận focus, kể cả lúc đổi phase sau reject, để resize/retry phục hồi đúng ý định; vòng Tab xử lý container dự phòng và dialog không còn control enabled. Các vùng cuộn tự nhận focus của Chromium giữ thứ tự Tab cũ. Start/accept/review vẫn disabled, notice đang lưu còn thấy và choose chỉ gọi một lần. Đã giữ log lượt kiểm đầu ở `after-initial/`: fallback đã đạt nhưng nhánh Tab quá rộng ảnh hưởng scrollport; lượt cuối thu hẹp đúng dialog dự phòng. Không bỏ hoặc nới assertion.
+
+C2 `after/` thoát 0: **54/54 state rows, 14/14 real viewport rows, 16/16 keyboard records**, calibration 28/28. Bốn pending rows có 12/12 focus observations trong dialog và 80/80 Tab/Shift-Tab observations đạt containment/focus-visible/geometry/hit. Retry, read-only/Continue/conflict, close-before-result và external focus đều đạt. NX43 + g18b: **38/38, 0 fail/skip** (`logs/C3-mandatory-delivery.tap`).
+
+F3: giữ checker nguyên byte và đúng tên `docs/NXJcc_REPORT.md`; đã lưu literal output của `check.mjs final`. Chỉ lỗi `outside WRITE_SET: docs/NXJcc_REPORT.md` được dung sai theo chỉ định. Supplemental audit kiểm allowlist, byte CSS/notebook/breakpoints/copy, delta thương hiệu, syntax, REQUIRES/Provides, source hashes và toàn bộ runtime sau loại đúng các đoạn focus fallback.
+
+F4: đã in và lưu `git config --list --local`, `git rev-parse --git-dir` trước test (`git-isolation-before.json`). Không kế thừa GIT_DIR/GIT_WORK_TREE/GIT_INDEX_FILE trong bất cứ test/selector nào. Base comparisons chạy từ clone local có metadata riêng tại `private/base/.git`, HEAD original base `ecdbef7d36c5d8f77ef90c174ec63075f58a217f`; object pool chỉ đọc, config/HEAD/index riêng. Không chạy I1e với binding tới metadata worktree.
+
+F5: CSS BASE và candidate cùng SHA-256 `ce3c91500f56ee7b28d4271b5bbf0f9ed74a4f3c00b86fce001a3d59454a55e7`. Ở 640×360, số dưới là scrollHeight/clientHeight (px); BASE = candidate trong cả 12 thẻ:
+
+| Card | VI hook | VI copy scrollport | EN hook | EN copy scrollport |
+| --- | --- | --- | --- | --- |
+| sinh_vien | 60/60 | 102/90 | 40/40 | 90/90 |
+| dan_chai | 40/40 | 90/90 | 40/40 | 90/90 |
+| van_phong | 40/40 | 90/90 | 40/40 | 90/90 |
+| tho_cang | 40/40 | 90/90 | 40/40 | 90/90 |
+| bep_que | 40/40 | 90/90 | 40/40 | 90/90 |
+| tai_xe | 40/40 | 90/90 | 60/60 | 102/90 |
+
+Candidate không tệ hơn BASE nên không sửa CSS. VI Sinh viên và EN Driver có 12px nội dung cuộn nội bộ như trước; dòng cuối sát mép là follow-up của chủ layout, không được mô tả thành hết mọi clipping. `visual-audit.json` giữ đủ số đo của hai phiên bản.
+
+Bốn ảnh native mới tại `owner/real-vi-640x360.png`, `owner/real-vi-390x844.png`, `owner/real-en-1280x800.png`, `owner/real-vi-1280x800-zoom200.png` đã được mở trực tiếp ở kích thước gốc. Start đều thấy/hit đúng, cao 56px; controls nhỏ nhất 44px. Bản portrait giữ native probe as-is DPR1, maxTouchPoints=0/fine pointer vì candidateMatrix không có DPR3/touch context; không nhận là đo thiết bị thật. Zoom200 là browser zoom thật, CSS viewport 640×400, DPR2/visual scale1. GPU Apple M5 Ultra qua ANGLE Metal, gpulock, software renderer bị từ chối. Màu computed Start `rgb(255,243,219)` trên `rgb(22,72,76)`; body `rgb(42,27,23)` trên trắng. Tỷ lệ tương phản Start **9,245:1**, body tối thiểu **16,567:1**, từ màu computed trong `visual-audit.json`; không nhận phê duyệt thẩm mỹ/hiệu năng hoặc Safari.
+
+Đầu vào: tar gốc tìm thấy tại `/Users/macstudio/hp-world-work/macq/jobs/NXJcc/incoming/inputs/box-attach/NXJc-in.tar`, checksum `40563d1c0cb9d7ec6691a703a43bdd93378dab8a54e27e1519a0d16a75578ea5` khớp `.sha256`; đã list trước extract vào private scratch, không extract evidence.tar.gz. INPUT=`/Users/macstudio/hp-world-work/jobs-out/NXJccF/private/NXJc-in`. C1 inputs 7/7 và requires 7/7 đạt. Đã đọc bản task gốc đã staging ở `macq/jobs/NXJcc/task.md`, D1/FACTS/SOURCES, CLAUDE, phần KNOWLEDGE G18b và docs/NX43_REPORT.md; đường dẫn phaseD/jobs/NXJcc.md và APPROACH_NXJ.md không có trên host này.
+
+Ghi chú append-ready: native focus không theo được một button disabled vừa thay DOM; dùng modal container tabindex=-1 làm điểm giữ focus, giữ logical key khi saving và xử lý Tab khi không có control enabled. Đừng chặn thứ tự Tab của scroll containers native chỉ vì chúng không nằm trong selector control.
+
+Bản cuối của cùng hồi quy đã chạy lại trên checkout độc lập `private/focus-base`, HEAD đúng BASE ghim; chỉ chép hai tệp QA/test hiện hành, toàn bộ production giữ byte BASE. `focus-base-source-proof.json` và `regression-base-delivery/summary.json` xác nhận hash test/probe trùng candidate, 14 real rows + 54 state rows đầy đủ, không fatal/setup red. Lỗi đúng bốn pending focus/tab và hai direct-fresh-retry focus. Native test mới thoát 1 trên BASE; hai native tests đều xanh trên candidate qua selector. Hai direct-fresh-retry VI/EN trả focus về Start trước bất kỳ phím Tab nào.
+
+C2 CLI in `rows=15`: gồm 14 real-page rows và một calibration row riêng, không thay thế real rows. Toàn bộ 83 PNG của C2 cuối đã được xem (79 hash khác nhau qua 20 contact sheets, bốn ảnh owner xem native/original). Native PNG giữ nguyên byte; contact sheets chỉ là bản xem QA. `image-inventory.json`, `image-inspection.json`, `owner/image-inspection.json` ghi mapping/hash/cách xem. Các cắt mép của card kề bên và detail continuation là vùng cuộn có phép đo reachability; F5 được giữ nguyên như bảng.
+
+Lệnh nghiệm thu chính (từ worktree; mỗi test/selector đều unset ba biến Git trước khi chạy):
+
+```sh
+INPUT=/Users/macstudio/hp-world-work/jobs-out/NXJccF/private/NXJc-in
+OUT=/Users/macstudio/hp-world-work/jobs-out/NXJccF
+BASE=e6afb60f87f220c2a21e62be68b2d7b40003cfe5
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
+node "$INPUT/deadline.mjs" 120 node "$INPUT/check.mjs" inputs
+node "$INPUT/deadline.mjs" 120 node "$INPUT/check.mjs" requires "$BASE"
+node "$INPUT/deadline.mjs" 1800 node tools/qa/gpulock.mjs run -- node tools/qa/nxj_origin_viewports.mjs --phase after --base "$BASE" --out "$OUT/after"
+node "$INPUT/deadline.mjs" 240 node --import ./tests/net/register.mjs --test --test-reporter=tap --test-concurrency=1 tests/v2/nx43_origin_viewports.test.mjs tests/v2/g18b_picker.test.mjs
+node "$INPUT/deadline.mjs" 180 node "$INPUT/test_select.mjs" --base "$BASE" --json --no-cache
+```
+
+Plan cuối `test-select-plan-delivery.json`: **full=false, 76/1294 files**; không chạy full suite. Primer và INPUT selector cùng SHA-256 `db096e3529f88c4f4648d8a33f431fbc4798327b79d18441263020d5b96d4d43`. Hai lượt --run dùng `run_owned.mjs` ghi đầy đủ log/exit, GPU wrapper `run --timeout-sec 1800 --`, cùng deadline 1800s và TMPDIR riêng trong OUT. Lệnh selector con chính xác:
+
+```sh
+node /Users/macstudio/hp-world-work/box-attach/primer/test_select.mjs --base "$BASE" --run --no-cache
+node "$INPUT/test_select.mjs" --base "$BASE" --run --no-cache
+```
+
+Primer đã hoàn tất, literal:
+
+```text
+TEST_SELECT pass=854 fail=6 files=76 ms=823631 skip=11
+```
+
+Lượt staged hoàn tất, literal:
+
+```text
+TEST_SELECT pass=854 fail=6 files=76 ms=745778 skip=11
+```
+
+Cả hai lượt chọn đúng 76 tệp, có sáu failure baseline và 11 skip; native rendered tests không skip. Không có lỗi của test mới/đổi trong deliverable.
+
+Đối chứng primer (`test-select-primer-failure-comparison.json`) có đúng sáu lỗi baseline của spec, cùng exact name trên original base `ecdbef7d36c5d8f77ef90c174ec63075f58a217f`: E10 host path NK1b; SENS1 crane pin; I1e smoke timeout; ba build/Pages plan tests. E10 cùng dòng host path, SENS1 cùng actual/expected hash; ba Pages failures có cùng multiset 3674 source-context diagnostic, kể cả số dòng nguyên bản. I1e cùng `ENOENT: no such file or directory, scandir '/proc'`, phân loại **base/env**; năm lỗi kia là **base**. Lượt staged cũng khớp cả sáu exact names và toàn bộ 3674 diagnostic nguyên bản, không có failure mới của deliverable (`test-select-staged-failure-comparison.json`). Các bản TAP gốc ở `logs/base-exact-names.tap`, `logs/base-glb-exact-name.tap`; không sửa assertion/repin.
+
+| Exact failure name (cả primer/staged) | Phân loại | Đối chứng original base |
+| --- | --- | --- |
+| E10 every pinned Git, host or box input declares its environment contract | **base** | `logs/base-exact-names.tap` |
+| SENS1: ports, cargo jobs, scenery, labels and generated footprints stay identical to the approved base | **base** | `logs/base-exact-names.tap` |
+| I1e smoke timeout cleans a real detached grandchild before returning | **base/env** | `logs/base-exact-names.tap` |
+| kế hoạch dựng từ HEAD: không lỗi, không tệp cấm, không GLB IP_REMOVED, đủ cặp gốc/lite, version.json = HEAD | **base** | `logs/base-exact-names.tap` |
+| deploy_pages: giữ cổng cấm phát hành; khi được phép kiểm đăng nhập thì thoát 2, không lộ tài khoản | **base** | `logs/base-exact-names.tap` |
+| kế hoạch dựng từ HEAD: bản gốc OVERSIZE được phát hành = các phần (không còn tệp nguyên), lite nguyên tệp, mọi tệp ≤ 25 MiB | **base** | `logs/base-glb-exact-name.tap` |
+
+I1e để lại fixture interval trên Mac sau lỗi `/proc`. Chỉ reclaim đúng parent/grandchild có PID/ancestry và câu lệnh fixture đã xác minh, sau khi unchanged FAIL được ghi; receipt trong `base-exact-run.json` và các `test-select-*-run.json`. Không biến FAIL thành PASS. Lượt primer đầu bị GPU wrapper mặc định dừng ở 300s, chưa có TEST_SELECT; giữ `logs/test-select-primer-timeout.log` và relocation receipt. Lượt hoàn tất dùng timeout GPU 1800s, không đổi source test. Không nhận lượt bị ngắt là nghiệm thu.
+
+C4 nguyên bản (exit 1), literal output được giữ nguyên trong `logs/C4-final-original.log`:
+
+```text
+file:///Users/macstudio/hp-world-work/jobs-out/NXJccF/private/NXJc-in/check.mjs:12
+const assert=(ok,message)=>{if(!ok)throw Error(message);};
+                                         ^
+
+Error: outside WRITE_SET: docs/NXJcc_REPORT.md
+    at assert (file:///Users/macstudio/hp-world-work/jobs-out/NXJccF/private/NXJc-in/check.mjs:12:42)
+    at file:///Users/macstudio/hp-world-work/jobs-out/NXJccF/private/NXJc-in/check.mjs:26:23
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.22.2
+
+```
+
+Đây đúng lỗi filename duy nhất được dung sai ở F3; checker và contracts giữ nguyên checksum. Supplemental `final_review.mjs` đạt: bốn paths trong WRITE_SET, 7 REQUIRES/1 Provides, không brand hit mới, syntax/whitespace đạt; CSS/notebook/pickerLayout/model/copy/NXJa tests/kit/loader/gpulock giữ byte; normalize đúng các đoạn focus fallback rồi toàn bộ origin JS bằng BASE. Hash nguồn native cuối:
+
+| Tệp | SHA-256 |
+| --- | --- |
+| js/phone/origin.js | `0b63189b30536ddf8d277929b54f2d2c9eb113ff7fe04c0ed9bbfd16752d3cb1` |
+| css/v2/origin.css | `ce3c91500f56ee7b28d4271b5bbf0f9ed74a4f3c00b86fce001a3d59454a55e7` |
+| tools/qa/nxj_origin_viewports.mjs | `26e06203ce081943d613ae8b30d9a60d63198b19e4992f11fbdc3379e616fc05` |
+| tests/v2/fixtures/nxjc/rendered.test.mjs | `24d5d47f93aa0c70794968754fb2feeb51d0e88b64f3c360c5f7e48b836f93b1` |
+
+Supplemental audit được lưu tại `final-review.json`; `self_review.md` ghi từng gate và `commit-final.json` ghi SHA/tree/config sau commit trong OUT. Không push/deploy/release, không child agent, không tải dependency/art mới hoặc truy cập auth homes.
+
+STATUS: GO

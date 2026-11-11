@@ -56,15 +56,21 @@ export function mount(host, ctx = {}, params = {}) {
   function rememberFocus() {
     const active = document.activeElement;
     if (!root?.contains(active)) return false;
-    viewState.focus = active.dataset.originFocus ?? null;
+    if (active !== root && active !== root.querySelector('.v2-origin-confirm')) viewState.focus = active.dataset.originFocus ?? null;
     return true;
   }
   function restoreFocus(inside) {
     if (!inside) return;
     const controls = [...root.querySelectorAll('[data-origin-focus]')];
     const key = viewState.focus?.startsWith('dot:') && mode !== 'carousel' ? viewState.focus.replace('dot:', 'card:') : viewState.focus;
-    const target = controls.find(el => el.dataset.originFocus === key);
+    let target = controls.find(el => el.dataset.originFocus === key);
     target?.focus({ preventScroll: true });
+    if (document.activeElement !== target && viewState.phase === 'saving') {
+      // Native focus cannot follow a replaced, disabled saving control.
+      target = root.querySelector('.v2-origin-confirm') ?? root;
+      target.tabIndex = -1;
+      target.focus({ preventScroll: true });
+    }
     if (document.activeElement === target) target?.scrollIntoView?.({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
   }
   function readOnly(state) {
@@ -177,7 +183,13 @@ export function mount(host, ctx = {}, params = {}) {
       if (e.key !== 'Tab') return;
       const dialog = root.querySelector('.v2-origin-confirm') ?? root;
       const controls = [...dialog.querySelectorAll('button:not(:disabled), [tabindex="0"]')].filter(el => el.getClientRects().length);
-      if (e.shiftKey && document.activeElement === controls[0]) { e.preventDefault(); controls.at(-1)?.focus(); }
+      if (!controls.length || document.activeElement === dialog) {
+        e.preventDefault();
+        const target = (e.shiftKey ? controls.at(-1) : controls[0]) ?? dialog;
+        if (target === dialog) target.tabIndex = -1;
+        target.focus();
+      }
+      else if (e.shiftKey && document.activeElement === controls[0]) { e.preventDefault(); controls.at(-1)?.focus(); }
       else if (!e.shiftKey && document.activeElement === controls.at(-1)) { e.preventDefault(); controls[0]?.focus(); }
     });
     paintSelection(false, true); restoreFocus(initial || inside);
