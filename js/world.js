@@ -1,3 +1,4 @@
+import { localRandom } from './rng_local.js';
 import { createTrafficSignals } from './traffic_signals.js';
 import { trafficNow, nextSignalTick } from './traffic_rules.js';
 import { GENERAL_ENVELOPES, GENERAL_RETIRED_ENVELOPES, GENERAL_FRONTAGES, generalizedAt, generalizedFootprint, publicWallPieces, siteRing } from './general_sites.js';
@@ -348,10 +349,10 @@ export function texCacheStats() {
     topUncached: [..._texSites.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10),
   };
 }
-function speckle(g, w, h, n, alpha) {
+function speckle(g, w, h, n, alpha, rnd) {
   for (let i = 0; i < n; i++) {
-    g.fillStyle = `rgba(0,0,0,${(alpha * Math.random()).toFixed(3)})`;
-    g.fillRect(Math.random() * w, Math.random() * h, 2, 2);
+    g.fillStyle = `rgba(0,0,0,${(alpha * rnd()).toFixed(3)})`;
+    g.fillRect(rnd() * w, rnd() * h, 2, 2);
   }
 }
 // ---------- VỈA HÈ tả thực: mỗi kiểu một texture (theo phân loại pano thật, R1a) ----------
@@ -359,10 +360,10 @@ function speckle(g, w, h, n, alpha) {
 const _swMatCache = {};
 // Nhiễu màu CHỈ theo ĐỘ SÁNG (cùng một delta cho r,g,b) — KHÔNG nhiễu từng kênh: gạch bê tông xám thật chỉ
 // đậm/nhạt khác nhau, nhiễu riêng từng kênh từng biến vỉa hè thành ô hồng/xanh mint/tím pastel (kiểm toán 2026-09).
-function jitter(base, d) { const l = (Math.random() * 2 - 1) * d, v = (c) => Math.max(0, Math.min(255, c + l)); return `rgb(${v(base[0]) | 0},${v(base[1]) | 0},${v(base[2]) | 0})`; }
-function tileGrid(g, W, H, N, rgb, dv, grout) {
+function jitter(base, d, rnd) { const l = (rnd() * 2 - 1) * d, v = (c) => Math.max(0, Math.min(255, c + l)); return `rgb(${v(base[0]) | 0},${v(base[1]) | 0},${v(base[2]) | 0})`; }
+function tileGrid(g, W, H, N, rgb, dv, grout, rnd) {
   const s = W / N;
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { g.fillStyle = jitter(rgb, dv); g.fillRect(x * s, y * s, s, s); }
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { g.fillStyle = jitter(rgb, dv, rnd); g.fillRect(x * s, y * s, s, s); }
   g.strokeStyle = grout; g.lineWidth = Math.max(1, s * 0.08);
   for (let i = 0; i <= N; i++) { g.beginPath(); g.moveTo(i * s, 0); g.lineTo(i * s, H); g.moveTo(0, i * s); g.lineTo(W, i * s); g.stroke(); }
 }
@@ -370,6 +371,7 @@ function sidewalkMaterial(type) {
   if (_swMatCache[type]) return _swMatCache[type];
   const S = 256;
   const tex = makeTex(S, S, (g, w, h) => {
+    const rnd = localRandom(0x53570000 + ['caro_do_xam', 'terracotta', 'con_sau', 'gach_xam'].indexOf(type));
     if (type === 'caro_do_xam') {                       // gạch kè hồ Tam Bạc (W3-D, đo ảnh pano 004/010/028/405):
       // viên 40×20 cm xen kẽ ĐỎ HỒNG đất nung BẠC MÀU ↔ XÁM như bàn cờ (đỏ:xám ≈ 1:1). Bản cũ "đỏ trầm chủ đạo 88%"
       // (158,82,58) → ảnh game đo đỏ (136,53,38) phủ kín kè — AUDIT3 PAVE 028/198 "checker too saturated".
@@ -384,20 +386,20 @@ function sidewalkMaterial(type) {
       g.strokeStyle = 'rgba(40,30,25,.30)'; g.lineWidth = 2;
       for (let i = 0; i <= C; i++) { g.beginPath(); g.moveTo(i * bw, 0); g.lineTo(i * bw, h); g.stroke(); }
       for (let i = 0; i <= R; i++) { g.beginPath(); g.moveTo(0, i * bh); g.lineTo(w, i * bh); g.stroke(); }
-      speckle(g, w, h, 260, 0.08);
+      speckle(g, w, h, 260, 0.08, rnd);
     } else if (type === 'terracotta') {                 // gạch đỏ đất nung liền (một vài đoạn)
-      tileGrid(g, w, h, 4, [174, 86, 52], 16, 'rgba(70,30,15,.30)'); speckle(g, w, h, 300, 0.10);
+      tileGrid(g, w, h, 4, [174, 86, 52], 16, 'rgba(70,30,15,.30)', rnd); speckle(g, w, h, 300, 0.10, rnd);
     } else if (type === 'con_sau') {                     // gạch con sâu / xương cá (đỏ + xám xen)
       const b = 16; g.fillStyle = '#8f8a80'; g.fillRect(0, 0, w, h);
       for (let y = -b; y < h + b; y += b) for (let x = -b; x < w + b; x += b * 2) {
         const off = (Math.floor(y / b) % 2) * b;
         g.save(); g.translate(x + off, y);
-        g.fillStyle = (Math.random() < 0.5) ? jitter([170, 84, 52], 14) : jitter([150, 144, 132], 10);
+        g.fillStyle = (rnd() < 0.5) ? jitter([170, 84, 52], 14, rnd) : jitter([150, 144, 132], 10, rnd);
         g.fillRect(1, 1, b * 2 - 2, b - 2); g.restore();
       }
-      g.strokeStyle = 'rgba(0,0,0,.12)'; g.lineWidth = 1; speckle(g, w, h, 220, 0.08);
+      g.strokeStyle = 'rgba(0,0,0,.12)'; g.lineWidth = 1; speckle(g, w, h, 220, 0.08, rnd);
     } else {                                             // 'gach_xam' — bê tông/đá xám (MẶC ĐỊNH, phổ biến nhất)
-      tileGrid(g, w, h, 4, [182, 178, 168], 12, 'rgba(0,0,0,.16)'); speckle(g, w, h, 340, 0.09);
+      tileGrid(g, w, h, 4, [182, 178, 168], 12, 'rgba(0,0,0,.16)', rnd); speckle(g, w, h, 340, 0.09, rnd);
     }
   });
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
@@ -413,10 +415,10 @@ const FC_FRAME = '#f4f1e8';   // khung cửa trắng kem
 const FC_SHUT  = '#2a2d33';   // cửa cuốn / kính tối tầng trệt
 
 /* nhiễu bẩn tường (bản sao speckle world.js:78) */
-function fcSpeckle(g, x, y, w, h, n, alpha) {
+function fcSpeckle(g, x, y, w, h, n, alpha, rnd) {
   for (let i = 0; i < n; i++) {
-    g.fillStyle = `rgba(0,0,0,${(alpha * Math.random()).toFixed(3)})`;
-    g.fillRect(x + Math.random() * w, y + Math.random() * h, 2, 2);
+    g.fillStyle = `rgba(0,0,0,${(alpha * rnd()).toFixed(3)})`;
+    g.fillRect(x + rnd() * w, y + rnd() * h, 2, 2);
   }
 }
 
@@ -507,7 +509,7 @@ function fcFacadeTex({ floors = 4, wall = 0, sign = 0 } = {}) {
     grad.addColorStop(0.9, 'rgba(0,0,0,0)');
     grad.addColorStop(1, 'rgba(0,0,0,0.10)');   // tối chân tường
     g.fillStyle = grad; g.fillRect(0, 0, w, h);
-    fcSpeckle(g, 0, 0, w, h, 120, 0.05);
+    fcSpeckle(g, 0, 0, w, h, 120, 0.05, localRandom(0x46435350));
   });
 }
 
@@ -574,7 +576,7 @@ function facadeTextures(colorCss) {
     g.fillStyle = em ? '#000' : colorCss;
     g.fillRect(0, 0, w, h);
     if (!em) {
-      speckle(g, w, h, 110, 0.06);
+      speckle(g, w, h, 110, 0.06, localRandom(0x46414341));
       const grad = g.createLinearGradient(0, 0, 0, h * 0.18);
       grad.addColorStop(0, 'rgba(0,0,0,0.24)');
       grad.addColorStop(1, 'rgba(0,0,0,0)');
@@ -617,7 +619,7 @@ function grandFacadeTextures(baseCss, trimCss, opts = {}) {
     g.fillStyle = em ? '#000' : baseCss;
     g.fillRect(0, 0, w, h);
     if (!em) {
-      speckle(g, w, h, 200, 0.05);
+      speckle(g, w, h, 200, 0.05, localRandom(0x4752414e));
       g.fillStyle = 'rgba(0,0,0,0.18)';
       g.fillRect(0, h * 0.86, w, h * 0.14);
       g.strokeStyle = 'rgba(0,0,0,0.15)';
@@ -1323,8 +1325,9 @@ export async function buildWorld(scene, prog = () => {}) {
     const P = (along, lat) => [AX + UX * along + NX * lat, AZ + UZ * along + NZ * lat];
     // nền đá xám khổ lớn (quad theo PLAN, +0.045 — THẤP hơn sân tròn hoa văn +0.06 nên không z-fight)
     const sqTex = makeTex(256, 256, (g, w, h) => {
+      const rnd = localRandom(0x53515541);
       g.fillStyle = '#b9bcb9'; g.fillRect(0, 0, w, h);
-      for (let i = 0; i < 240; i++) { const v = 170 + Math.random() * 26 | 0; g.fillStyle = `rgba(${v},${v+2},${v},0.5)`; g.fillRect(Math.random()*w, Math.random()*h, 3, 3); }
+      for (let i = 0; i < 240; i++) { const v = 170 + rnd() * 26 | 0; g.fillStyle = `rgba(${v},${v+2},${v},0.5)`; g.fillRect(rnd()*w, rnd()*h, 3, 3); }
       g.strokeStyle = 'rgba(70,74,72,.42)'; g.lineWidth = 2;
       const s = w / 4;
       for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(i*s,0); g.lineTo(i*s,h); g.moveTo(0,i*s); g.lineTo(w,i*s); g.stroke(); }
@@ -8052,13 +8055,14 @@ const bsHipRoof = (W, D, hexa = 0x8a4a34, x = 0, y = 0, z = 0) => {
       const W = 48, D = 12, H = 8.4;
       // texture kho Pháp: đế bê tông xám + thân vàng ố + ô chớp xanh
       const khoTex = makeTex(512, 256, (gg, w, h) => {
+        const rnd = localRandom(0x4b484f54);
         gg.fillStyle = '#c9b06a'; gg.fillRect(0, 0, w, h);
         gg.fillStyle = '#9a9488'; gg.fillRect(0, h * 0.62, w, h * 0.38);
         for (let c = 0; c < 12; c++) for (let r = 0; r < 2; r++) {
           gg.fillStyle = r ? '#3f6b4a' : '#2e5d43';
           gg.fillRect(20 + c * 40, 28 + r * 66, 24, 46);
         }
-        for (let i = 0; i < 400; i++) { gg.fillStyle = 'rgba(120,110,90,0.25)'; gg.fillRect(Math.random() * w, Math.random() * h * 0.6, 4, 6); }
+        for (let i = 0; i < 400; i++) { gg.fillStyle = 'rgba(120,110,90,0.25)'; gg.fillRect(rnd() * w, rnd() * h * 0.6, 4, 6); }
       });
       const body = new THREE.Mesh(new THREE.BoxGeometry(W, H, D), new THREE.MeshLambertMaterial({ map: khoTex }));
       body.position.y = H / 2; g.add(body);
@@ -8099,10 +8103,11 @@ const bsHipRoof = (W, D, hexa = 0x8a4a34, x = 0, y = 0, z = 0) => {
 //     (kho2/đá đã dời khỏi lòng #576/#588 — smoke check d24.7/18.7 ✓) ===
 {
   const eroded = makeTex(256, 256, (g, w, h) => {          // tường mục: vàng ố + mảng gạch đỏ lộ
+    const rnd = localRandom(0x45524f44);
     g.fillStyle = '#c9b482'; g.fillRect(0, 0, w, h);
     for (let i = 0; i < 26; i++) {
       g.fillStyle = i % 2 ? '#9a5a44' : '#8a8478';
-      g.fillRect(Math.random() * w, Math.random() * h, 18 + Math.random() * 42, 12 + Math.random() * 30);
+      g.fillRect(rnd() * w, rnd() * h, 18 + rnd() * 42, 12 + rnd() * 30);
     }
     for (let i = 0; i < 8; i++) { g.fillStyle = '#2e5d43'; g.fillRect(18 + i * 30, 30, 14, 26); }
   });
@@ -8140,11 +8145,12 @@ const bsHipRoof = (W, D, hexa = 0x8a4a34, x = 0, y = 0, z = 0) => {
   }
   {                                                        // nền đất đá dăm loang (xóa cảm giác 'boulevard chuẩn')
     const dirtTex = makeTex(256, 256, (g, w, h) => {
+      const rnd = localRandom(0x42494e48);
       g.fillStyle = '#9b917c'; g.fillRect(0, 0, w, h);
       for (let i = 0; i < 700; i++) {
-        const v = 110 + Math.random() * 70 | 0;
+        const v = 110 + rnd() * 70 | 0;
         g.fillStyle = `rgba(${v},${v - 10},${v - 26},0.55)`;
-        g.fillRect(Math.random() * w, Math.random() * h, 2 + Math.random() * 5, 2 + Math.random() * 3);
+        g.fillRect(rnd() * w, rnd() * h, 2 + rnd() * 5, 2 + rnd() * 3);
       }
     });
     dirtTex.wrapS = dirtTex.wrapT = THREE.RepeatWrapping; dirtTex.repeat.set(8, 5);
@@ -16197,7 +16203,7 @@ const S1_PLACEMENTS = {
 // === HELPER CHUNG s1* (dán 1 LẦN, trước các block) =========================
 const s1LAND = 2.0;
 const s1OK = (x, z) => Math.abs(groundHeightNoDeck(x, z) - s1LAND) < 0.45 && !isWater(x, z);
-const s1Speck = (g, w, h, n, a) => { for (let i = 0; i < n; i++) { g.fillStyle = `rgba(60,50,40,${(a * Math.random()).toFixed(3)})`; g.fillRect(Math.random() * w, Math.random() * h, 2, 2); } };
+const s1Speck = (g, w, h, n, a, rnd) => { for (let i = 0; i < n; i++) { g.fillStyle = `rgba(60,50,40,${(a * rnd()).toFixed(3)})`; g.fillRect(rnd() * w, rnd() * h, 2, 2); } };
 
 // Biển chữ (nền/chữ) — vật liệu phẳng
 const s1Sign = _cells.memo('s1Sign', (txt, bg, fg = '#ffffff', px = 46) => new THREE.MeshLambertMaterial({
@@ -16241,7 +16247,7 @@ function s1FacadeTex(opt) {
       }
     }
     g.fillStyle = 'rgba(255,255,255,0.26)'; g.fillRect(0, h * 0.045, w, h * 0.02);   // gờ mái
-    s1Speck(g, w, h, 220, 0.10);
+    s1Speck(g, w, h, 220, 0.10, localRandom(0x53315350));
   });
   return new THREE.MeshLambertMaterial({ map: t });
 }
@@ -19135,7 +19141,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
     const W = 52, Hh = 12.5, D = 17, roofH = 4.4;
     const YEL = '#e6cd7e', WHT = '#f4efe2', GRN = '#2f4038';
     const facTex = makeTex(1024, 260, (g, w, h) => {
-      g.fillStyle = YEL; g.fillRect(0, 0, w, h); speckle(g, w, h, 150, 0.04);
+      g.fillStyle = YEL; g.fillRect(0, 0, w, h); speckle(g, w, h, 150, 0.04, localRandom(0x55424e44));
       g.fillStyle = WHT; g.fillRect(0, 0, w, h * 0.055);                       // phào đỉnh
       g.fillStyle = 'rgba(0,0,0,0.12)'; g.fillRect(0, h * 0.055, w, 3);
       g.fillStyle = WHT; g.fillRect(0, h * 0.47, w, h * 0.035);                // phào giữa 2 tầng
@@ -19161,7 +19167,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
       g.fillStyle = WHT; g.fillRect(mx - w * 0.040, h * 0.565, w * 0.08, h * 0.028);
     });
     const sideTex = makeTex(256, 256, (g, w, h) => {
-      g.fillStyle = YEL; g.fillRect(0, 0, w, h); speckle(g, w, h, 70, 0.04);
+      g.fillStyle = YEL; g.fillRect(0, 0, w, h); speckle(g, w, h, 70, 0.04, localRandom(0x55424e53));
       g.fillStyle = WHT; g.fillRect(0, 0, w, h * 0.06); g.fillRect(0, h * 0.47, w, h * 0.04); g.fillRect(0, h * 0.90, w, h * 0.10);
       for (let r2 = 0; r2 < 2; r2++) for (let c = 0; c < 3; c++) {
         const wx = w * (0.16 + c * 0.26), wy = h * (0.14 + r2 * 0.42);
@@ -19220,7 +19226,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
   function buildVietTiep(x, z, rot, W = LM_SIZE.viettiep[0], D = 20, push = (LM_SIZE.viettiep[1] - D) / 2) {
     const Hh = 14;
     const facTex = makeTex(1024, 200, (g, w, h) => {
-      g.fillStyle = '#e9e3d3'; g.fillRect(0, 0, w, h); speckle(g, w, h, 140, 0.05);
+      g.fillStyle = '#e9e3d3'; g.fillRect(0, 0, w, h); speckle(g, w, h, 140, 0.05, localRandom(0x54484946));
       g.fillStyle = '#f2eee2'; g.fillRect(0, 0, w, h * 0.09);
       const uy = h * 0.20, uh = h * 0.34, cs = h * 0.08;              // tầng trên: lưới bê tông đặc trưng
       for (const seg of [[0.03, 0.42], [0.58, 0.97]]) {
@@ -19245,7 +19251,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
       g.fillStyle = '#6e6a5c'; g.fillRect(0, h * 0.94, w, h * 0.06);
     });
     const sideTex = makeTex(256, 256, (g, w, h) => {
-      g.fillStyle = '#ddd6c4'; g.fillRect(0, 0, w, h); speckle(g, w, h, 70, 0.05);
+      g.fillStyle = '#ddd6c4'; g.fillRect(0, 0, w, h); speckle(g, w, h, 70, 0.05, localRandom(0x54484953));
       g.fillStyle = '#33414c'; for (let r2 = 0; r2 < 2; r2++) for (let c = 0; c < 4; c++) g.fillRect(w * (0.12 + c * 0.2), h * (0.28 + r2 * 0.34), w * 0.12, h * 0.2);
       g.fillStyle = '#6e6a5c'; g.fillRect(0, h * 0.94, w, h * 0.06);
     });
@@ -19610,7 +19616,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
   function buildTrienLam(x, z, rot) {
     const W = LM_SIZE.trienlam[0], Hh = 9.5, D = LM_SIZE.trienlam[1];
     const facTex = makeTex(1024, 240, (g, w, h) => {
-      g.fillStyle = '#e8d9a8'; g.fillRect(0, 0, w, h); speckle(g, w, h, 130, 0.04);
+      g.fillStyle = '#e8d9a8'; g.fillRect(0, 0, w, h); speckle(g, w, h, 130, 0.04, localRandom(0x54524946));
       g.fillStyle = '#f4eede'; g.fillRect(0, 0, w, h * 0.06);                    // phào đỉnh
       g.fillStyle = '#f4eede'; g.fillRect(0, h * 0.50, w, h * 0.03);             // phào giữa
       g.fillStyle = '#f4eede'; g.fillRect(0, h * 0.92, w, h * 0.08);             // bệ
@@ -19636,7 +19642,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
       }
     });
     const sideTex = makeTex(256, 256, (g, w, h) => {
-      g.fillStyle = '#e8d9a8'; g.fillRect(0, 0, w, h); speckle(g, w, h, 60, 0.04);
+      g.fillStyle = '#e8d9a8'; g.fillRect(0, 0, w, h); speckle(g, w, h, 60, 0.04, localRandom(0x54524953));
       g.fillStyle = '#f4eede'; g.fillRect(0, 0, w, h * 0.07); g.fillRect(0, h * 0.92, w, h * 0.08);
       for (let r2 = 0; r2 < 2; r2++) for (let c = 0; c < 3; c++) {
         g.fillStyle = '#3d5a72'; g.fillRect(w * (0.16 + c * 0.26), h * (0.16 + r2 * 0.40), w * 0.12, h * 0.24);
@@ -19768,7 +19774,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
         gc.fillStyle = `rgba(${shade < 0 ? 80 : 255},${shade < 0 ? 75 : 255},${shade < 0 ? 65 : 255},${Math.abs(shade) * 0.015})`;
         gc.fillRect(col * tile + 1, row * tile + 1, tile - 2, tile - 2);
       }
-      speckle(gc, w, h, 300, 0.06);
+      speckle(gc, w, h, 300, 0.06, localRandom(0x4f504552));
       gc.strokeStyle = 'rgba(120,105,80,0.28)';
       gc.lineWidth = 2;
       for (let i = 0; i <= 4; i++) {
@@ -21276,7 +21282,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
     const RW = LM_SIZE.rap78[1], RD = LM_SIZE.rap78[0];   // rộng mặt tiền 19, sâu hội trường 59
     const CRE = '#efe6c8', TRIM = '#f7f1de';
     const facTex = makeTex(512, 300, (g2, w, h) => {
-      g2.fillStyle = CRE; g2.fillRect(0, 0, w, h); speckle(g2, w, h, 90, 0.05);
+      g2.fillStyle = CRE; g2.fillRect(0, 0, w, h); speckle(g2, w, h, 90, 0.05, localRandom(0x52415038));
       // gân sọc dọc art-deco 2 bên
       g2.strokeStyle = 'rgba(120,105,70,0.35)'; g2.lineWidth = 3;
       for (const seg of [[0.03, 0.33], [0.67, 0.97]]) {

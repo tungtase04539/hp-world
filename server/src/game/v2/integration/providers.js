@@ -6,6 +6,7 @@ import {createFoodPlugins} from '../../../../../js/shared/v2/jobs/food/index.js'
 import {createFoodCounterAdapter} from '../../../../../js/shared/v2/jobs/food/counter.js';
 import {createFoodAuthority} from '../../../../../js/shared/v2/jobs/food/authority.js';
 import {createI1Collection,readI1So} from './collection.js';
+import {readUnpaidCustomerOrder} from '../../shop4.js';
 
 const read=name=>JSON.parse(fs.readFileSync(new URL('../../../../../content/v2/'+name+'.json',import.meta.url),'utf8'));
 const fail=code=>{throw Object.assign(Error(code),{status:409,code});};
@@ -48,7 +49,25 @@ export function createI1FoodPorts(app,{proofs}={}){
 }
 
 export function createI1EatProvider({app,food=createI1FoodPorts(app)}={}){
-  async function proof(q,seller,target,completed=false){
+  async function unpaidProof(q,seller,target,completed,context){
+    if(Object.keys(target).sort().join(',')!=='food_id,lot_id,order_id,seam,shift_id'||target.seam!=='g8u1')fail('invalid_food_target');
+    const evidence=await readUnpaidCustomerOrder(q,{sellerId:seller,buyerId:context?.buyerId,lotId:target.lot_id,shiftId:target.shift_id,
+      orderId:target.order_id,foodId:target.food_id,serviceOrderId:completed?context?.serviceOrderId:undefined});
+    const {row,binding,fromMs}=evidence,dish=food.catalog.byFood[target.food_id];
+    if(!dish||row.job_id!==dish.jobId)fail('unknown_food');
+    const soState=await food.read(q,seller);
+    if(!food.counter.menuFor({shopType:row.data.shopType,jobId:dish.jobId,soState}).includes(dish.id))fail('not_learned');
+    if(!completed){
+      if(row.finished||context.now>=Number(row.started_at)+fromMs)fail('food_order_started');
+      return {row,dish,binding};
+    }
+    const quality=food.counter.serveCustomer({orderId:target.order_id,foodId:dish.id,jobId:dish.jobId,task:row.task,events:evidence.events,
+      elapsedS:(Number(row.last_seen_at)-Number(row.started_at))/1000,afkMs:Number(row.afk_ms),soState});
+    if(quality!==evidence.realOrder.quality)fail('invalid_food_proof');
+    return {row,dish,quality,seconds:evidence.realOrder.seconds};
+  }
+  async function proof(q,seller,target,completed=false,context){
+    if(target&&Object.hasOwn(target,'seam'))return unpaidProof(q,seller,target,completed,context);
     if(!target||Object.keys(target).sort().join(',')!=='food_id,lot_id,order_id,shift_id')fail('invalid_food_target');
     const row=await q.one(`SELECT h.*,s.task,s.started_at,s.last_seen_at,s.afk_ms,s.finished,s.job_id,
       EXISTS(SELECT 1 FROM wallet_ledger l WHERE l.account_id=h.account_id
@@ -77,13 +96,13 @@ export function createI1EatProvider({app,food=createI1FoodPorts(app)}={}){
     return {row,dish};
   }
   return Object.freeze({bucket:'shop',jobId:order=>order.quote_details.jobId,
-    async quote(q,{sellerId,target}){
-      const {row,dish}=await proof(q,sellerId,target);
-      return {price:dish.recipe.salePrice,priceFactor:row.data.priceFactor,details:{jobId:dish.jobId,shopId:row.lot_id,claimSerial:String(row.claim_serial)}};
+    async quote(q,{buyerId,sellerId,target,now}){
+      const {row,dish,binding}=await proof(q,sellerId,target,false,{buyerId,now});
+      return {price:dish.recipe.salePrice,priceFactor:row.data.priceFactor,details:{jobId:dish.jobId,shopId:row.lot_id,claimSerial:String(row.claim_serial),...binding}};
     },
-    async verify(q,order){const p=await proof(q,order.seller_id,order.target,true);if(String(p.row.claim_serial)!==order.quote_details.claimSerial)fail('shop_changed');return {quality:p.quality,seconds:p.seconds,hasVenue:true};},
+    async verify(q,order){const p=await proof(q,order.seller_id,order.target,true,{buyerId:order.buyer_id,serviceOrderId:order.id});if(String(p.row.claim_serial)!==order.quote_details.claimSerial)fail('shop_changed');return {quality:p.quality,seconds:p.seconds,hasVenue:true};},
     async deliver(q,order){
-      const p=await proof(q,order.seller_id,order.target,true),needs=app.has('needs')?app.get('needs'):null;
+      const p=await proof(q,order.seller_id,order.target,true,{buyerId:order.buyer_id,serviceOrderId:order.id}),needs=app.has('needs')?app.get('needs'):null;
       if(!needs)fail('needs_unavailable');
       await needs.consumeTx(q,order.buyer_id,{kind:'food',id:p.dish.id,tasty:p.quality>=food.tables.economy.quality.max,key:'i1:eat:'+order.id});
     },
