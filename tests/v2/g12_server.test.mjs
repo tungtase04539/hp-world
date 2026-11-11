@@ -1,24 +1,22 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import {randomUUID} from 'node:crypto';
-import {createDb} from '../../server/src/db/db.js';
+import {database} from './fixtures/nx74/nx74_database.mjs';
 import {migrate,MIGRATIONS_DIR} from '../../server/src/db/migrate.js';
 import {createNpcRel} from '../../server/src/game/npc_rel.js';
 import {register as registerApi} from '../../server/src/api/npc.js';
 import {createNpcSolo} from '../../js/v2/solo/npc.js';
 import {createMemorySoloStore,seededRandom} from './harness.mjs';
-import {content} from './fixtures/g12_content.mjs';
+import {content} from './fixtures/nx74/nx74_content.mjs';
 import {GAME_DAY_S,V2_CLOCK_EPOCH_MS,gameTime,gameHourFloat} from '../../js/shared/v2/clock.js';
 import {npcStateAt} from '../../js/shared/v2/npc_schedule.js';
 const c=content(),npcId=c.records[0].id,atHour=h=>V2_CLOCK_EPOCH_MS+h*GAME_DAY_S*1000/24;
 const open=()=>c.anchors.points[c.anchors.npcs[npcId].blocks[2].dry];
 for(const schema of ['public','game'])test(`G12 migration 227 ${schema}: pre-227 upgrade after 231, twice, isolation, FK, nonnegative and RLS`,async t=>{
- const db=await createDb({driver:'pglite',pgliteDir:'memory'});t.after(()=>db.close());
+ const {db,dir}=await database(t,{pre227:true});
  if(schema==='game'){await db.exec('CREATE SCHEMA game; CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE hp_game; SET search_path=game,pg_catalog,pg_temp');db.schema='game';}
- const dir=fs.mkdtempSync(path.join(os.tmpdir(),'g12-pre227-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
  for(const f of fs.readdirSync(MIGRATIONS_DIR))if(f.endsWith('.sql')&&!f.startsWith('227_'))fs.copyFileSync(path.join(MIGRATIONS_DIR,f),path.join(dir,f));
  const pre=await migrate(db,{dir});assert.ok(pre.current>=231);
  const before=(await db.query('SELECT tablename FROM pg_tables WHERE schemaname=$1 ORDER BY tablename',[schema])).rows.map(r=>r.tablename);
@@ -39,12 +37,12 @@ for(const schema of ['public','game'])test(`G12 migration 227 ${schema}: pre-227
  assert.equal((await db.one("SELECT count(*)::int AS n FROM pg_tables WHERE schemaname=$1 AND tablename IN ('v2_npc_rel','v2_npc_rel_receipts')",[schema==='game'?'public':'game'])).n,0);
 });
 test('G12 fresh DB authority, latency, gifts, durable concurrent receipts, post-commit bus and online/solo parity',async t=>{
- const db=await createDb({driver:'pglite',pgliteDir:'memory'});t.after(()=>db.close());await migrate(db);
+ const {db,owner}=await database(t);await migrate(db);
  const account=(await db.one('INSERT INTO accounts DEFAULT VALUES RETURNING id')).id;
  let at=atHour(10),p={...open()},rain=false,active=true;
  const emitted=[],bus={emit:(kind,data)=>emitted.push({kind,data})};
  const facts=new Map(),completions={resolve:async(q,id,i)=>{assert.notEqual(q,db);assert.equal(typeof id,'string');return facts.get(i.source+':'+i.completionId);}};
- const make=()=>createNpcRel({...c,db,now:()=>at,weather:()=>rain,bus,authority:async()=>active?{sessionId:'session',canPlay:true,age:'18+',position:p}:null,completions});
+ const make=()=>owner.own(createNpcRel({...c,db,now:()=>at,weather:()=>rain,bus,authority:async()=>active?{sessionId:'session',canPlay:true,age:'18+',position:p}:null,completions}),s=>s.stop(),'npc-authority');
  let online=make(),other=make();
  p={x:open().x+3.9,z:open().z};const first=await online.talk(account,{npcId,requestId:randomUUID()});assert.equal(first.gained,2);
  p={x:open().x+4.1,z:open().z};assert.equal((await online.talk(account,{npcId,requestId:randomUUID()})).code,'NPC_TOO_FAR');
@@ -82,22 +80,23 @@ test('G12 fresh DB authority, latency, gifts, durable concurrent receipts, post-
  at+=3*86400000;for(const [method,i]of script)assert.deepEqual(await online[method](second,i),solo[method](i));
  online.stop();other.stop();
 });
-test('G12 direct API is self-gating, authenticated, rate limited, strict and lazy',async()=>{
+test('G12 direct API is self-gating, authenticated, rate limited, strict and lazy',async t=>{
  const routes=new Map(),stops=[],services=new Map(),account=randomUUID();let gets=0;
  const app={db:{one:async()=>({status:'active'})},config:{v2:{enabled:true}},nowMs:()=>atHour(10),get:n=>{gets++;if(n==='auth')return {verifyAccess:async token=>token==='ok'?{sub:account}:null};return services.get(n);},provide:(n,s)=>services.set(n,s),onStop:f=>stops.push(f),http:{get:(p,h)=>routes.set(p,h),post:(p,h)=>routes.set(p,h)}};
+ t.after(async()=>{for(const stop of [...stops].reverse())await stop();});
  registerApi(app,{content:c});assert.equal(gets,0);assert.equal(routes.size,3);
  const handler=routes.get('/v1/npc');await assert.rejects(handler({headers:{}}),e=>e.status===401);
  const off=new Proxy({config:{v2:{enabled:false}}},{get(t,k){if(k==='config')return t[k];throw Error('off_app_work:'+String(k));}});registerApi(off);registerApi(off,{enabled:false});
  for(let i=0;i<12;i++)await handler({headers:{authorization:'Bearer ok'}}).catch(e=>assert.equal(e.status,503));
  await assert.rejects(handler({headers:{authorization:'Bearer ok'}}),e=>e.status===429);
- for(const stop of stops.reverse()){stop();stop();}
+ for(const stop of [...stops].reverse()){await stop();await stop();}
 });
 test('G12 rolled-back state and receipts never publish a gain; commit publishes only after tx resolves',async t=>{
- const db=await createDb({driver:'pglite',pgliteDir:'memory'});t.after(()=>db.close());await migrate(db);
+ const {db,owner}=await database(t);await migrate(db);
  const account=(await db.one('INSERT INTO accounts DEFAULT VALUES RETURNING id')).id;
  let rollback=true,inTx=false;const emitted=[];
  const adapter={query:(...a)=>db.query(...a),tx:async fn=>{inTx=true;try{return await db.tx(async q=>{const value=await fn(q);if(rollback)throw Error('forced_rollback');return value;});}finally{inTx=false;}}};
- const service=createNpcRel({...c,db:adapter,now:()=>atHour(10),authority:()=>({sessionId:'s',canPlay:true,age:'18+',position:open()}),bus:{emit(kind,data){assert.equal(inTx,false);emitted.push({kind,data});}}});
+ const service=owner.own(createNpcRel({...c,db:adapter,now:()=>atHour(10),authority:()=>({sessionId:'s',canPlay:true,age:'18+',position:open()}),bus:{emit(kind,data){assert.equal(inTx,false);emitted.push({kind,data});}}}),s=>s.stop(),'npc-rollback');
  const intent={npcId,requestId:randomUUID()};await assert.rejects(service.talk(account,intent),/forced_rollback/);
  for(const table of ['v2_npc_rel','v2_npc_rel_receipts'])assert.equal((await db.one('SELECT count(*)::int AS n FROM '+table)).n,0);
  assert.equal(emitted.length,0);rollback=false;assert.equal((await service.talk(account,intent)).gained,2);assert.equal(emitted.length,1);
