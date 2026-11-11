@@ -27,12 +27,12 @@ test('NX99 enabled V2 discovers the normal directory and links real ride before 
     }}] : [name, module])];
   const run = await bootTestServer({}, {features, config: {...testConfig({TRANSPORT: 'ws'}), v2: {enabled: true}}});
   try {
-    assert.deepEqual(beforeListen, {linked: true, providers: ['eat', 'fleet_rental', 'ride']});
+    assert.deepEqual(beforeListen, {linked: true, providers: ['eat', 'fleet_rental', 'photo', 'ride', 'tour']});
     await whenI1Ready(run.app);
     assert.equal(run.app.has('v2services'), true);
     assert.equal(run.app.has('jobs4Transport'), false);
     assert.equal((await fetch(run.game + '/v1/services')).status, 401);
-    t.diagnostic('NX99_DISCOVERY real directory, three existing providers, linked before listen; no standalone transport registration');
+    t.diagnostic('NX99_DISCOVERY real directory, five existing providers, linked before listen; no standalone transport registration');
   } finally { await run.app.stop('nx99-discovery'); }
   assert.equal(run.app.timers.count, 0);
 });

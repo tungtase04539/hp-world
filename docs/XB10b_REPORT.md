@@ -1,155 +1,127 @@
-# XB10bF — dependency gate, dispatch 10/11/2026
+# XB10bIFU — gate kiểm lại vẫn chặn (2026-11-11)
 
-**PARTIAL: overlay chưa được bắt đầu.** Hai blocker triển khai ban đầu đã hết:
-street có tám callable pass và world gọi prepareKits. Gate nghiệm thu vẫn chưa
-đạt trên dispatch hiện tại: XB5b_HANDOFF giữ PARTIAL, XB5b/GBG3FU và XB2cHFU
-giữ NO-GO. Task yêu cầu `stop if a required subsystem is PARTIAL/placeholder`;
-không sửa planner hoặc hoàn tất verification thay owner.
+**PARTIAL: required owners chưa đóng nghiệm thu; dừng trước implementation.**
+Đã đọc primer trước, rồi kiểm đúng bốn tệp trên checkout hiện tại theo lệnh
+XB10bIFU. XB5bSL và GBFXa vẫn PARTIAL; XB2cHFU vẫn NO-GO; JSON street
+handoff vẫn PARTIAL. Áp dụng stop rule của task, không hoàn tất phần việc
+của các owner khác. Chưa tạo look.json, xb10_look.mjs, look.js,
+look_data.js, material binding hoặc test implementation.
 
-## Base và preflight
+## Base và bằng chứng
 
-`XB10_BASE=7908444773bde38c2eb4d6dfad2b5a4eca453611`, root snapshot được cấp,
-working tree sạch lúc bắt đầu. Đã đọc primer trước, báo cáo lần trước, CONTEXT,
-SOURCE_MAP và phần nguồn/API graphics liên quan. Báo cáo cũ được giữ nguyên ở
-`/work/evidence/xb10b/previous-report.md`; không dùng SHA base cũ làm base lượt này.
-Không suy ancestry noibo từ archive root. Có lite assets và server/node_modules;
-không cài phụ thuộc, gọi tác tử con hoặc push.
+`XB10_BASE=7f39fe0ba5dce4dc8d6bc33465608e84f5e9978c`; working tree sạch lúc bắt
+đầu. Gate quyết định bằng **nội dung tệp**, không dùng lịch sử Git. Bằng chứng
+lượt IFU ở `/work/evidence/xb10b/`: dependency-gate.json ghi dòng cuối, số dòng,
+SHA-256 và owner; upstream/ giữ gzip của cả bốn báo cáo. previous-report.md,
+previous-look.md và previous-knowledge-section.md giữ bản XB10bI trước sửa.
+Kết quả cũ không được nhận thành phép đo mới.
 
-| Kiểm | Kết quả | Evidence dưới /work/evidence/xb10b/ |
-| --- | --- | --- |
-| check.mjs inputs | PASS, exit 0, 32/32 file | inputs.log |
-| check.mjs requires của bundle | PASS, exit 0, 43/43 | requires.log, requires.json |
-| Contracts tệp của TASK | PASS, 48 REQUIRES + 1 REQUIRES_NOT | task-contracts.json |
-| Street registry import thật | PASS, IDs 1–8, mọi run là function | preflight.log, dependency-gate.json |
-| World/kit consumer | PASS, import dòng 87, await dưới _KITS dòng 17806 | dependency-gate.json |
-| Required subsystem acceptance | FAIL; dừng trước registry/regeneration | dependency-gate.json, dispatch-report-statuses.json |
+## Blocker, owner và reproducer
 
-Hai REQUIRES_LOG là host precheck; không kiểm lại trong hộp. Reproducer:
+| Tệp trên base hiện tại | Trạng thái cuối và owner |
+| --- | --- |
+| docs/XB5bSL_REPORT.md:114 | PARTIAL: default async admission reject cả 5 profile; mandatory timing timeout; immutable context source pin mới trượt. Owner XB5bSLb / street planner và owner pin. |
+| docs/GBFXa_REPORT.md:111 | PARTIAL: A2 thiếu settle/mẫu; T3 depth churn thuộc shadow/cache; A4 flag-off SHA khác; A6 import-inert mới trượt. Owner GBFXa và shadow/cache. |
+| docs/XB2cHFU_REPORT.md:579 | NO-GO: renderer DPR, settings/pair, LOD0 coverage và T3 21:00 appearance/owner-PNG ceiling chưa đóng. Owner XB2cHFU3cFU, renderer và appearance. |
+| docs/gfx/XB5b_HANDOFF.md:12 | Không có dòng STATUS: riêng; JSON hp.gfx.street.handoff/1 có status PARTIAL, zero ON/baseline/drive. Owner XB5b acceptance. |
+
+Các dòng trên đọc lại bằng `rg -n '^STATUS:' <tệp>` và lấy match cuối.
+Riêng handoff, đọc JSON fenced ở dòng 9–12; không diễn giải thiếu STATUS:
+thành GO. dependency-gate.json giữ cả finalStatusLine=null và handoffStatus.
+
+**Đính chính trạng thái kit so với XB10bI:** follow-up ở cuối report đã phân
+loại health là BASE-OWNED/intermittent (noibo FAIL, branch PASS), không còn
+được mô tả là một FAIL mới của candidate. Selector owner mới nhất là
+473 pass / 3 base-owned fail / 20 skip. STATUS vẫn NO-GO vì các gate owner
+nêu trên; street admission và warm-up cũng độc lập chặn dispatch.
+
+Reproducer bàn giao cho owner, **không chạy lại trong IFU**:
 
 ```sh
-node /work/attach/XB10b-in/check.mjs inputs --evidence /work/evidence/xb10b
-node /work/attach/XB10b-in/check.mjs requires --evidence /work/evidence/xb10b
-node --import ./tests/net/register.mjs /work/evidence/xb10b/preflight.mjs
-node /work/evidence/xb10b/upstream-review.mjs
+# Street: default async 300 ms, timing và source pin
+node tools/gfx/street_oracle.mjs --mode async --profile T3,T2,T2M,T1,T0 --out /work/evidence/xb10b/owner-repro/street
+timeout 1200s node --max-old-space-size=3072 tools/gfx/street_timing.mjs /work/evidence/xb10b/owner-repro/timing.json
+node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/gfx_xb5b8_contract.test.mjs
+# Warm-up: owner report nêu late create/release và import-inert
+timeout 1800s node tools/qa/gfx/gbfxa_late.mjs --tree . --profiles T3 --scenarios drive,weather --out /work/evidence/xb10b/owner-repro/gbfxa
+node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/gfx_xb4a_static.test.mjs
+# Kit: đọc STATUS và follow-up hiện tại; validator unit xanh không đóng host gates
+rg -n '^STATUS:' docs/XB2cHFU_REPORT.md
+node --test tests/gfx_xb2chfu_gateb.test.mjs
+# Handoff: cần pristine base đã stage và owner acceptance run
+node tools/qa/gfx/xb5b_accept.mjs --base /work/xb10-base --out /work/evidence/xb10b/owner-repro/street-acceptance
 ```
 
-Preflight exit 1 vì dependency acceptance FAIL; không phải thiếu symbol.
-upstream-review exit 0 chỉ đọc/chấm lại dữ liệu đã cấp, không chạy browser hay
-chứng nhận acceptance. Script, SHA nguồn và bản gzip report gốc được giữ ngoài repo.
+Tạo thư mục owner-repro trước khi chạy các lệnh xuất tệp. Owner raw logs/PNGs
+không được cấp trong lượt này; các lỗi được trích báo cáo có hash, không
+khẳng định vừa tái hiện các phép đo browser/planner trên checkout hiện tại.
+Không thay budget, parity pins, flags, cache hoặc planner để mở gate.
 
-## Blocker hiện tại và owner
+## Kiểm offline mới
 
-| Nguồn trên XB10_BASE | Kết quả / owner cần đóng |
-| --- | --- |
-| docs/gfx/XB5b_HANDOFF.md | status PARTIAL; checkpoint 273/360 OFF, thiếu ON/baseline/drive; owner XB5b acceptance |
-| docs/XB5b_REPORT.md:280 | NO-GO, dẫn GBG3FU: native ON admission, owner gates và calibration chưa đạt |
-| docs/GBG3_REPORT.md:139–154, :202 | Planner CPU hotspot đã định danh; async admission vẫn reject, ready=false, needsInitialPlan=true, builds=0, pass 3–8 count 0; owner street planner/composition |
-| docs/XB2cHFU_REPORT.md:11, :105 | Hardening chờ serial verification; T3/OFF/selector còn pending, NO-GO; owner XB2cH/XB2cHFUFU |
-| tools/gfx/build_actor_look.mjs:8–11 | Cần toàn bộ raw MANIFEST layout XB7, gồm README.txt chưa được cấp; owner XB7/host input provider |
+| Lệnh / kiểm tra | Kết quả IFU | Evidence |
+| --- | --- | --- |
+| node /work/attach/XB10b-in/check.mjs inputs | exit 0, 32/32 tệp | inputs.log |
+| node /work/attach/XB10b-in/check.mjs requires | exit 0, 43/43 bundle contracts | requires.log, requires.json |
+| node tools/gfx/build_actor_look.mjs --in /work/attach/XB7-in --check | exit 0, XB7 generated data matches | xb7-generated-check.log |
+| XB7 MANIFEST / README | Đúng cả hai SHA task cấp | xb7-identity.json |
+| Import parser thật, has() từng shipped key | gfx2=1 đủ 14/14, streetEnabled=true; XB10_ON=gfx2=1 | flag-membership.json |
+| gfx2=1,street | Chỉ street/core và warning unknown 1; không dùng | flag-membership.json |
+| node /work/attach/XB10b-in/check.mjs provides | exit 1, 1/5; bốn implementation Provides chưa có | provides.log, provides.json |
 
-GBG3FU mới hơn báo cáo XB10b trước; kết luận vẫn không mở gate. Owner ghi lỗi
-software async `Street planning slice 972.00ms exceeds 300ms`, game-page giữ
-735.60/966.50ms và chỉ seed pole/wire còn tồn tại. Đây là trích dẫn chẩn đoán
-upstream, **không phải số đo của lượt XB10b này**. Smoke vào game không chứng
-minh dressing đã ready. Không sửa subsystem algorithms hoặc nới 300ms/budget.
-
-Raw GBG3/GBG3FU không có trong checkout/bundle; chỉ xác minh bytes/report SHA.
-Raw GBG1/GBG2 có trong Git, đã giữ gzip cùng provenance và đọc lại riêng:
-
-| Raw lịch sử | Kết quả được đọc lại |
-| --- | --- |
-| GBG1 matrix | 240 hàng, 0 PASS; mỗi profile T3/T2/T2M/T1/T0 có 48 FAIL |
-| GBG2 planner T3 uncapped / vsync | ready=false, builds=0, pass 3–8=0; max slice 95172.00 / 91107.80ms |
-| GBG2 planner T1 uncapped / vsync | ready=false, builds=0, pass 3–8=0; max slice 90246.00 / 89904.50ms |
-| GBG1 capture-source identity hiện tại | 7/10 pin LF-normalized khớp; QA acceptance/comparator và world đã đổi |
-
-place.js vẫn khớp original pin của GBG2; QA acceptance đã đổi. Không coi raw
-lịch sử là phép chạy trên toàn bộ source hiện tại hoặc nhận count fallback
-làm kết quả pass 3–8. upstream-review.json ghi từng pin khớp/khác và giới hạn.
-Các report required khác cũng còn PARTIAL: XB4H, XB6FFU, XB7FUFU, XB9 và XB10a
-follow-up. dispatch-report-statuses.json ghim 17 report và STATUS cuối trực tiếp;
-không tự đóng gate thuộc các owner này.
-
-## Membership và source inventory
-
-Import thật parseGfx2('?gfx2=1', {qa:true}) và has() có đủ 14/14 key: core,
-grade, kits, materials, light, sky, weather, street, veg, water, surfaces,
-actors, lod, diet. streetEnabled=true, không warning. **XB10_ON=gfx2=1**.
-gfx2=1,street chỉ bật street/core và warning unknown 1; không dùng chuỗi đó.
-Sáu trường hợp parser nằm trong flag-membership.json; flags.js không đổi.
-
-source-inventory.json ghi 24 SOURCE_MAP entries (16 text/DESIGN và 8 ảnh tham
-chiếu), 12 canonical inputs, 7 generator và 8 generated module. Mọi attachment
-hash khớp SOURCE_MAP. Không copy ảnh hoặc DESIGN bytes vào repo; inventory
-chưa chứng minh generator identity. CLI/output và source SHA đọc trên base ở
-docs/gfx/XB10_LOOK.md; pointer lists/argv registry chưa được triển khai.
-
-Actor output vẫn ghim README.txt SHA-256
-`6dd040081c7ef2dd886d92ee0ccc40af113aa66321f1d1fff53c2fedb7f0637e`.
-Bundle không có bytes này hoặc MANIFEST layout XB7. Năm DESIGN alias còn lại
-đều khớp hash. README của primer có hash khác; không dùng thay README XB7,
-không tự tạo MANIFEST khác để xóa provenance và giả byte identity.
+Hai lần actor generation byte-identical của XB10bI là kết quả lịch sử trong
+previous-report.md. IFU chỉ chạy owner --check, không stage source/fixture hoặc
+chạy hai mirror generations. Metadata XB7 vẫn phải cp byte-identical vào
+tests/fixtures/gfx_xb10b/XB7/ khi gate mở; không đưa vào design_src/XB7 hoặc
+XB10b-in, không viết lại manifest/key order.
 
 ## Acceptance 1–6
 
-| Mục | Kết quả lượt này | Evidence / giới hạn |
+| Mục | Kết quả IFU | Evidence / giới hạn |
 | --- | --- | --- |
-| 1. Overlay, red/green, generation, override, binding | FAIL / NOT RUN sau gate | Không có implementation/test mới, hai generation hoặc generated --check |
-| 2. Probe parity,counts,combined đúng một invocation | FAIL / NOT RUN | 0/48 view-profile parity; pixels/program-source sets chưa đo |
-| 3. Counts 16 cell ×3 profile ×6 row | FAIL / UNMEASURED | counts-not-run.csv/json có đủ 288 hàng value=null, limit từ budgetFor, 0 PASS |
-| 4. Combined cùng invocation | FAIL / UNMEASURED | Errors, 60s programs, one library, actor patch, exposure, solar elevations đều null |
-| 5. lm_check, waterbfs, whole client base/final, diag | FAIL / NOT RUN | Dependency gate dừng trước acceptance; không xác nhận target landmark hay host full-assets |
-| 6. Provides, scope, brand, whitespace, parity pin, docs | FAIL / PARTIAL | Provides 1/5; các kiểm tài liệu/phạm vi có log riêng |
+| 1. Registry, red/green, override, binding, hai mirror generations | FAIL / NOT RUN | Dependency gate; chưa có implementation/test mới hoặc overlay --check. |
+| 2. Một invocation parity,counts,combined | FAIL / NOT RUN | parity-not-run.json: mọi pixel/program SHA comparison null, không re-baseline. |
+| 3. Counts 16 cell ×3 profile ×6 row | FAIL / UNMEASURED | counts-not-run.csv/json: 288 rows value=null, limit từ budgetFor thật, 0 PASS. |
+| 4. Combined cùng invocation | FAIL / UNMEASURED | acceptance-not-run.json: journal events('ready'), programs/library/patch/EV/solar/splits đều null. |
+| 5. lm_check, waterbfs, whole client base/final, diag | FAIL / NOT RUN | Dừng tại dependency gate; không chạy browser hoặc nhận landmark targets/full-assets đạt. |
+| 6. Provides, final checker, scope, brand, whitespace, pin, docs | FAIL / PARTIAL | Provides thiếu; native final lỗi ENOBUFS. Các kiểm docs riêng ghi trong self_review.md. |
 
-acceptance-not-run.json giữ trạng thái thiếu tường minh; không dùng evaluate
-với missing metrics để nhận PASS. Whole client suite theo task chỉ tới ở bước
-5 đã bị chặn; selector riêng cho ba tệp tài liệu được chạy để kiểm hồi quy.
-Không có red/green code hoặc integration defect/camera fix để tuyên bố.
+Không dùng evaluate với missing metrics để nhận PASS. Không có invocation
+combined, nên journal events=null, không phải []. Lượt tiếp phải đọc actual
+post-ready create/release events trong chính combined invocation và định danh
+late programs. Không có defect/camera change; C2/C5 walk, C4 phone và C8 seams
+giữ owner X0cF-FOLLOWUP/XH0a và XB8.
 
 ## Validation và bàn giao
 
-| Kiểm của lượt hiện tại | Kết quả | Evidence |
-| --- | --- | --- |
-| Selector, 17/1279 file, full=false | exit 1; TEST_SELECT pass=226 fail=14 files=17 ms=429485 skip=11 | test-select-final.log, selector-plan.json, test-select-result.json |
-| Ba tệp đỏ, base rồi final cùng lệnh | exit 1/1; mỗi bên 37 pass, 14 fail, 0 skip/TODO; cùng 14 tên lỗi và diagnostic chính xuất hiện 20 lần | inherited-{base,final}.tap, inherited-comparison.json, inherited-commands.json |
-| Runtime brand scan base/final | exit 0/0, cùng 865 file, 0 hit/0 stale, output giống nhau | brand-base.json, brand-final.json |
-| Changed-file scope/brand | PASS, ba path đúng allowlist, 0 hit; KNOWLEDGE append-only đúng một mục | scope_brand.json, final-scope-buffered.log |
-| Native check.mjs final | exit 1, spawnSync git ENOBUFS | final-scope.log |
-| Nguyên checker, external buffer 16 MiB | exit 0; không đổi assertion/scanner/allowlist | check-buffer.mjs, final-scope-buffered.log |
-| git diff --check / parity pin diff --quiet | exit 0/0 | diff-check.log, parity-pin.log |
+Native `node /work/attach/XB10b-in/check.mjs final --base "$XB10_BASE"`
+đã tái hiện exit 1: `spawnSync git ENOBUFS` khi đọc KNOWLEDGE lớn; log
+final-pre-edit.log chứng minh có sẵn trước sửa. Không sửa checker hoặc dùng
+adapter để nhận PASS. Checker còn yêu cầu một heading KNOWLEDGE mới, trong
+khi IFU yêu cầu append vào mục 11/11 hiện có, không lặp heading; kiểm append
+và số heading riêng theo chỉ dẫn IFU, không nhận native final đạt.
 
-Ba file lỗi là tests/v2/g3a_isolation.test.mjs, g3c_isolation.test.mjs và
-nx21_port_isolation.test.mjs; diagnostic chính giữ nguyên
-`NX21_CRANE_LAYOUT: 390x844 host rectangles predictor clipped outside stage`.
-Parser đối chứng bỏ YAML diagnostic chứa TAP của subprocess trước khi so tên,
-giữ cả tên lồng nhau; không chỉ so tổng lỗi. Test/helper bytes khớp SHA trên
-hai cây. Đây là lỗi kế thừa trên XB10_BASE, không phải chứng minh whole-client
-suite hoặc lịch sử trước dispatch. 11 skip giữ theo tên: một R0 input, bốn
-storage-object/asset/audio và sáu môi trường Mac; không tính PASS.
+Kiểm docs cuối (selector, changed-file brand scan, scope/line bounds,
+whitespace/parity pin, resource snapshot và commit) được ghi vào self_review.md
+và validation.json. Đây là regression của ba tệp tài liệu, không phải nghiệm
+thu whole-client base/final hoặc red/green implementation. Không có GPU timing,
+render count, solar, program-flat hoặc host appearance measurement mới.
 
-Native checker vượt buffer mặc định khi đọc KNOWLEDGE gốc; adapter ngoài repo
-chỉ tăng execFileSync maxBuffer lên 16 MiB. Generated --check được thử và exit
-1 MODULE_NOT_FOUND vì overlay chưa tồn tại (generated-check.log); không nhận
-8/8 output giữ nguyên byte làm independent generator identity. Không có
-browser game/probe/diag của XB10b. E9 trong selector dùng browser kiểm font;
-sau tests và cleanup không còn Chromium. Không có phép đo GPU hoặc FPS.
+Kết quả IFU: `TEST_SELECT pass=254 fail=0 files=20 ms=638996 skip=11`, exit 0,
+20/1381 file, full=false. Không có lỗi mới hoặc lỗi kế thừa cần replay; 11 skip
+và 0 TODO giữ trong test-select.log/test-environment-notes.json. Brand scan cả
+ba tệp thay đổi: 0 hit; diff --check, parity pin và product-source diff --quiet
+đều exit 0. task-contracts.json kiểm đúng spec hiện tại: 49/49 đạt. KNOWLEDGE
+giữ byte-prefix gốc, heading 11/11 vẫn đúng một; không có defect/generator hunk.
+Primer accept_check sau commit đạt cho STATUS PARTIAL; không coi kết quả hành
+chính đó là acceptance 1–6 hoặc GO. Resource snapshot cuối ở resources-final.json;
+không dựng baseline/browser/server hoặc scratch mirror trong lượt gate-stop.
 
-Tài nguyên và trạng thái kết thúc ở resources-final.json, scratch-cleanup.json,
-finalization.json và self_review.md trong `/work/evidence/xb10b/`. Snapshot có
-baseline dùng /work 1.457.606.656 / 2.684.354.560 B; cgroup peak
-3.644.268.544 B, trần 6.979.321.856 B. Archive baseline có Git index riêng chỉ
-để đối chứng, dùng lại server deps qua link ngoài patch, đã dọn sau kiểm tra.
-Evidence nguyên bản không được giải nén từ evidence.tar.gz. Kết quả lượt trước
-không được nhận làm phép đo mới.
+Chỉ đổi docs/XB10b_REPORT.md, docs/gfx/XB10_LOOK.md và append vào đúng mục
+`## XB10b (2026-11-11)` trong KNOWLEDGE.md. Không tạo heading trùng ngày.
+Các owner phải đóng street admission/handoff, GBFXa warm-up và kit gates trước
+dispatch lại toàn bộ spec. Raw XB7 không còn là blocker nguồn.
 
-Phạm vi đúng ba tệp tài liệu: báo cáo này, docs/gfx/XB10_LOOK.md và một mục EOF
-KNOWLEDGE. Không có thay đổi runtime/generator/output hoặc golden camera/pins.
-C2/C5 walk và C4 phone vẫn thuộc X0cF-FOLLOWUP/XH0a, C8 seams thuộc XB8.
-
-Host cần owner street đóng native planner/activation và handoff acceptance,
-owner kit kết thúc verification, XB7 cấp đủ raw source bytes; sau đó dispatch
-lại trên base mới. Registry + regeneration + one material-library binding vẫn
-là phần việc chưa thực hiện. Full-assets/GPU và Gate B còn thuộc host; round 1
-không có Gate B notes hoặc numeric look mới. **no GPU timing, colour or Gate B claim**.
+no GPU timing, colour or Gate B claim
 
 STATUS: PARTIAL
