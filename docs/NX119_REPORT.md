@@ -1,189 +1,225 @@
 # NX119 — Native Safari first-hour route
 
-Job NYDa, branch `mac/NYDa`, dispatch source `ad37da55eb9216e1214e1d3bed643e2f106bee81`.
-The tool and its pure controls are implemented. Native acceptance is incomplete:
-the bounded capture stopped at the mandatory asset preflight, before acquiring
-locks, exporting assets, starting the server or creating a Safari session.
+NYDac rerun, branch `mac/NYDac`, pinned source
+`184485a6785ab14bccdf12b9ca5f164cd81ef5ca`. Evidence root:
+`/Users/macstudio/hp-world-work/jobs-out/NYDac/evidence/`.
 
-The pinned asset commit `0120be106238e95d8db230ce960061a1defa15ec` exists locally.
-Neither `refs/heads/assets-storage` nor
-`refs/remotes/origin/assets-storage` exists in this checkout's repository.
-Consequently its required ancestry cannot be established. No fetch, alternative
-asset source, ref creation or incomplete cache publication was attempted.
-This is an input/preflight blocker; no native game defect has been established.
-
-Evidence root: `/Users/macstudio/hp-world-work/jobs-out/NYDa/evidence/`.
-Inputs were verified and unpacked only to
-`/Users/macstudio/hp-world-work/jobs-out/NYDa/input/NYDa-in/`.
-The tar SHA-256 is
-`2b18597690c8533c3347e73eb772e9da92fe4b61b56bb48ecd56c0780a1dd333`;
-all seven internal hashes and all 28 distinct dispatch source hashes match.
+The asset prerequisite is fixed: both permitted assets-storage refs resolve to
+`0120be106238e95d8db230ce960061a1defa15ec`, and ancestry succeeds. The native
+capture reused its matching complete cache. Native route acceptance remains
+incomplete because the host desktop is locked. No game defect has been established.
 
 ## Tool verification and route verdict
 
-| Item | Result | Evidence |
+The pinned dispatch already includes the NYDa tool and report. The unchanged
+attached additive regression therefore passes on this base (exit 0, one test),
+instead of failing on a missing module. `base-red.log` preserves that result.
+The new rerun regression detects a real inherited tooling gap: successful rows
+with an obsolete source SHA or inconsistent context provenance were accepted.
+It has two failures on the untouched pinned base (exit 1) and three passes on
+the candidate (exit 0). See `rerun-base-red.log`, `rerun-final-green.log` and
+`rerun-regression.test.mjs`. The same controls are self-contained in the owned
+tool under `--self-test`; no attachment is required for that command.
+
+The tool now uses the fixed dispatch SHA, rejects a substituted `--base`, and
+validates supplied source/context provenance in the pure `evaluateFirstHour`.
+The published minimal DTO remains supported. All five exact step IDs, all nine
+unique app IDs, strict successful rows, `complete=true`, and zero page errors
+remain mandatory. Actual tier 1/profile T1 are additional capture gates.
+
+The first native attempt established the following:
+
+| Check | Result | Evidence |
 | --- | --- | --- |
-| Additive regression on unmodified base | Expected red, exit 1: new module absent | `base-red.log` |
-| Attached regression on candidate | PASS, 1 test, exit 0 | `regression-final.log` |
-| Owned `--self-test` | PASS, 10 groups, exit 0; pure Node, no browser | `self-test.log` |
-| Pure fixture analyzer CLI | Clean exit 0; error exit 1; synthetic Node controls only | `pure-fixture-cli/summary.json` |
-| Native clean/throw fixtures | UNMEASURED | Asset prerequisite failed before browser launch |
-| Real Safari route and nine phone apps | UNMEASURED, `complete=false` | `capture/result.json` |
-| Safari/GPU acquisition and release | UNMEASURED; no lease acquired | `capture/run-events.jsonl` |
-| Owned cleanup for this run | PASS; zero sessions/servers/drivers were started | `capture/result.json` |
+| Pure attached staged regression | PASS, 1 test, exit 0 | `attached-staged.log` |
+| Pure rerun staged regression | Base red → candidate green, 3 tests, exit 0 | `rerun-base-red.log`, `rerun-staged.log` |
+| Owned staged self-test | PASS, 12 groups, exit 0, no browser | `self-test-staged.log` |
+| Native clean fixture → real CLI | Exit 0, zero events | `capture/fixture-clean.json`, `capture/fixture-clean-cli/fixture-verdict.json` |
+| Native throw fixture → real CLI | Exit 1, five raw events | `capture/fixture-throw.json`, `capture/fixture-throw-cli/fixture-verdict.json` |
+| Error/rejection/console/Worker observers | All four observed before game navigation | `capture/page-events.jsonl` |
+| Fixture/game separation | PASS; fixture events excluded from game errors | `capture/result.json` |
+| Native screenshot usability | FAIL; retained screenshots are black | `capture/fixture-*.png`, `capture/appearance-before.png` |
+| Five route actions / nine app surfaces | UNMEASURED | `capture/result.json` |
+| Actual game tier/GPU/profile/config | null, route stopped before ready context | `capture/result.json` |
 
-Pure controls cover missing/extra/duplicate/failed rows, malformed DTOs, page
-errors, incomplete observers, tier/profile mismatches, immutable input, early
-HTML injection and error/rejection/console/Worker observation. Virtual lock
-controls cover old live owners, tracked and nested live children, malformed or
-missing owners, dead-owner reclamation, replacement-token races, matching release
-and retention while a tracked driver is alive. These controls do not certify a
-native Safari lifecycle.
+Observer behavior and CLI error rejection are verified. A black image and an
+empty game error list before Start do not establish a rendered, error-free route.
+The expected Reputation solo lock and its screenshot remain unmeasured; they would
+not certify online functionality even if captured successfully.
 
-The real CLI uses the exported, pure `evaluateFirstHour`. It requires exactly
-`origin`, `ch0`, `accept-job`, `eat`, `rest`, all nine unique app IDs, strict
-successful rows, `complete=true` and an empty error array. Actual tier/profile,
-native fixture exits and resource cleanup provide additional capture gates.
+| Required step ID | Before / after | Action screenshot | Result |
+| --- | --- | --- | --- |
+| origin | null / null | None | UNMEASURED |
+| ch0 | null / null | None | UNMEASURED |
+| accept-job | null / null | None | UNMEASURED |
+| eat | null / null | None | UNMEASURED |
+| rest | null / null | None | UNMEASURED |
 
-The native path contains one safaridriver session for fixtures and game, an
-inline observer injected immediately after `<head>`, separate fixture/game event
-streams, native pointer/keyboard actions and frame-hook context capture followed
-by enabled `game.v2.whenV2Ready(game)`. It never invokes the extra smoke session or
-global Safari quit. The shared lock protocol is
-`<HPW_MAC_LOCK_ROOT>/safari.lock/owner.json`, with atomic mkdir, PID/token/tracked
-PID ownership, a maximum 20-minute wait, dead-owner/child confirmation and token
-rechecks. Matching release runs after owned cleanup, including an exit handler.
-An unconfirmed DELETE-session retains the lock. No takeover uses age.
+All nine required app IDs are present as failed/unattempted rows: `jobs4`,
+`shop4`, `fleet`, `house`, `so`, `album`, `rep`, `origin`, `npc-contacts`.
+Every app before/after state is null and every app screenshot is missing.
 
-The cache path uses only the validated local asset commit, serializes
-publication, streams `git archive` into a unique sibling directory, writes the
-SHA `.complete` marker, then renames atomically. The loopback overlay serves the
-worktree first and falls back to the cache only for `assets/` and `assets_lite/`;
-it enforces containment, explicit MIME types and no-store responses. The access
-log preserves HTTP status codes, including 404s. None of these native setup
-operations ran after the failed prerequisite.
+## Native attempt and host blocker
 
-## Capture and unfinished acceptance
-
-The required bounded command ran once from the checkout, with exit 1:
+The bounded command exited 1:
 
 ```sh
 node "$IN/timeout.mjs" 5400 node tools/qa/mac/nx119_safari_first_hour.mjs --out "$OUT/evidence/capture"
 ```
 
-Here `IN=/Users/macstudio/hp-world-work/jobs-out/NYDa/input/NYDa-in` and
-`OUT=/Users/macstudio/hp-world-work/jobs-out/NYDa`.
-Raw evidence is `capture-cli.log`, `capture-exit.txt`,
-`capture/preflight.json`, `capture/result.json` and `capture/run-events.jsonl`.
-The capture recorded `sessions=0 steps=0/5 apps=0/9 pageErrors=0`.
-An empty error list without a browser is not evidence of an error-free game.
-
-The exact route remains:
+`IN=/Users/macstudio/hp-world-work/jobs-out/NYDac/input/NYDa-in`;
+`OUT=/Users/macstudio/hp-world-work/jobs-out/NYDac`.
+`commands.jsonl` preserves literal commands, UTC timestamps and exits;
+`capture.log` preserves CLI output. The attempt used one native Safari 27.2
+session, one loopback static server, fresh owned storage and this exact URL:
 
 ```text
-http://127.0.0.1:<port>/index.html?qa=1&gfx2=core&qaTier=1&qaProfile=T1&quality=lite&v2=1&server=off&time=10:00&timefreeze=1&weather=clear
+http://127.0.0.1:53215/index.html?qa=1&gfx2=core&qaTier=1&qaProfile=T1&quality=lite&v2=1&server=off&time=10:00&timefreeze=1&weather=clear
 ```
 
-No port was allocated. Actual `__hp.tier`, `__hp.gpu`, browser version, effective
-profile, viewport/DPR and config ID are all null because the browser was not
-launched. Machine metadata is recorded in `capture/result.json` (native arm64
-macOS); there are no phone measurements or performance claims. The URL has no
-seed override; the game owns its RNG. No `aq=0` was appended.
+At `2026-11-11T11:20:29.684Z` the tool issued native pointer actions for the
+visible male appearance control. POST `/actions` timed out after 30 seconds;
+release-actions, failure-state reads and DELETE-session then also timed out.
+No scripted click, gameplay write, origin pre-seeding or success injection was
+used to continue. `capture/run-events.jsonl` retains the raw WebDriver failures.
 
-| Required actions | Before/after state | Screenshots | Result |
-| --- | --- | --- | --- |
-| origin → visible ch0 → accept-job → eat → rest | null for all five rows | None | UNMEASURED |
+The focused host probe at `2026-11-11T11:23:42.028Z` records both
+`IOConsoleLocked=true` and `CGSSessionScreenIsLocked=true` in `desktop-state.json`.
+An owned five-second display-wake attempt exited 0 but did not unlock the host.
+Unlocking requires the local user; no password, login automation or host
+preference change was attempted. A new bounded read-only desktop preflight
+detects this condition before any subsequent Safari session is created. Its
+controls cover locked, unlocked and unsupported probe output without host IO.
+The guarded real CLI exited 1 with `browserSessionsCreated=0` and
+`cleanupOK=true`; `capture-preflight/result.json` records the explicit
+`NO-GO: HOST_DESKTOP_LOCKED` verdict. No second native session or static server
+was started. The delivery probe at `2026-11-11T11:49:41.882Z` still records
+both lock flags as true (`desktop-at-delivery.json`).
 
-| Required app surfaces | State/screenshots | Result |
-| --- | --- | --- |
-| jobs4, shop4, fleet, house, so, album, origin, npc-contacts | None | UNMEASURED |
-| rep | None | UNMEASURED; its expected solo lock is not an online-functionality test |
+The Safari lease was acquired at `11:20:10.289Z` under
+`<HPW_MAC_LOCK_ROOT>/safari.lock`, using atomic mkdir and PID/token/tracked-driver
+ownership. The inherited GPU child lease was acquired at `11:20:10.291Z`; its
+adapter arguments are Metal. This is lease evidence, not a GPU-rendering claim.
+The native machine is arm64 macOS 27.2.0, Apple M5 Ultra; these are desktop
+observations, not physical phone measurements. Fixture tier/GPU/profile are null
+with explicit HTML-only reasons and per-fixture config IDs.
+The fixture viewport was 1280×848 CSS pixels, DPR 1. The game config ID, effective
+profile and actual renderer remain null; requested URL flags are not measurements.
 
-The tool reads current phone lifecycle, passive and transit APIs. It selects a
-real origin card/footer, observes visible ch0 before closing it through its own
-control, accepts a real jobs offer, and uses native walking/gameplay for food
-and bench rest. A legacy food minigame success without observed hunger recovery
-fails. Missing mounts, remaining skeletons, UI error components and missing rep
-lock surfaces fail. The tool preserves a broken UI and marks subsequent work
-blocked; it does not inject wallet/needs/origin changes or success receipts.
-These paths remain unverified on native Safari in this job.
+After failed DELETE-session, safaridriver PID 70224 exited, with no tracked
+children alive. The owned server closed and the GPU lease released. The Safari
+lock was deliberately retained because session cleanup was unconfirmed.
+`cleanupOK=false` is preserved. No global Safari quit or another job process/lock
+was touched. No lock is stolen by age; dead-owner reclamation rechecks both the
+token and tracked/nested children, matching the shared NYD protocol.
+The later owned-resource check confirms that the capture process and driver
+have exited and its GPU child lease is absent. The shared Safari directory now
+has a different owner, which was left untouched. No normal Safari lock release
+is credited to this failed attempt. See `owned-resource-check.json`.
 
-## Selected tests and scope
+All three retained PNGs are byte-identical black images (21,248 bytes each,
+SHA-256 `5796ac4b51c945d9fe34512cbf4fcb0c8580f13e569940821f540a3cabd4a973`).
+The access log has 1,021 requests: 1,015 status 200, five observer POSTs status
+204, and one status 404 for `/favicon.ico`. No asset 404 was observed in this
+bounded pre-Start interval. `capture-summary.json` preserves those counts and
+the raw fixture/game separation. This does not certify later game requests.
 
-The preview exited 0 with `full=false`, selecting 23 of 1,313 files. The host
-primer and attached selector have identical SHA-256
+The route tool retains native appearance/Start, hidden-title, frame-hook and
+enabled-v2-readiness gates before t=0; real origin/ch0/job/food/rest controls;
+and real phone mounting checks. Broken UI is preserved. Missing mounts,
+skeletons, errors and absent expected reputation lock fail. All five step rows
+and nine app rows are currently false with null before/after state because the
+attempt stopped before Start. No route or app success is claimed.
+
+## Tests, provenance and scope
+
+The final-scope preview exited 0 with `full=false`, selecting 23 of 1,316 files.
+The attached and host primer selectors have identical SHA-256
 `db096e3529f88c4f4648d8a33f431fbc4798327b79d18441263020d5b96d4d43`.
-The required host invocation used the byte-identical primer path, with the
-attached 1,800-second deadline and 120,000 ms test timeout:
+The required host equivalent ran under the attached 1,800-second deadline:
 
 ```sh
-node "$IN/timeout.mjs" 1800 node /Users/macstudio/hp-world-work/box-attach/primer/test_select.mjs --base ad37da55eb9216e1214e1d3bed643e2f106bee81 --run --test-timeout 120000
+node "$IN/timeout.mjs" 1800 node /Users/macstudio/hp-world-work/box-attach/primer/test_select.mjs --base 184485a6785ab14bccdf12b9ca5f164cd81ef5ca --run --test-timeout 120000
 ```
 
-It exited 1. Its literal result is:
+It exited 1 with this literal result:
 
 ```text
-TEST_SELECT pass=286 fail=3 files=23 ms=613820 skip=1
+TEST_SELECT pass=286 fail=3 files=23 ms=592470 skip=1
 ```
 
-The full suite was never run. Raw logs are `selector-preview.json`,
-`selector-preview.log`, `selector-run.log` and `selector-exit.txt`.
+The full suite was never run. See `selector-preview-final-scope.log` and
+`selector-run.log`. All three failures reproduce identically on the exact,
+clean pinned base and on the restored candidate:
 
-All three selected failures reproduce on the exact, clean dispatch base. The
-two owned additions were temporarily moved outside the checkout and unstaged;
-`git status --porcelain` was empty before each base execution. Both files were
-restored and staged in `finally`. The source REQUIRES files were never edited.
-
-| Classification | Selected failure | Base evidence |
+| Classification | Test | Matching diagnostic |
 | --- | --- | --- |
-| base/env | I1e detached-grandchild cleanup | Same `ENOENT` scanning `/proc`, same owner `tools/qa/i1_boot_smoke.mjs:285:13`; base exit 1 |
-| base/env | HEAD Pages build plan | Same assertion and ordered 2,033-item source-guard diagnostic list; base exit 1 |
-| base/env | Stubbed deploy guard | Same assertion message, actual exit 1 versus expected 2; base exit 1 |
+| base/env | I1e detached-grandchild cleanup | Same ENOENT scanning `/proc`, owner `tools/qa/i1_boot_smoke.mjs:285:13` |
+| base/env | HEAD Pages plan | Same ordered 2,033-item source-guard list; assertion at `tests/pages/build_pages.test.mjs:178:10` |
+| base/env | Stubbed deployment guard | Same assertion message and actual exit 1 versus expected 2; assertion at `tests/pages/build_pages.test.mjs:472:10` |
 
-The Pages test uses `--dry-run` and its self-contained `stub_wrangler`; no real
-account, deployment or network service was used. The grouped and name-filtered
-Pages executions have different Node internal test-runner stack frames; their
-assertion messages, owner locations and diagnostic values match exactly.
-See `base-i1e.log`, `base-i1e-result.json`, `base-i1e-comparison.json`,
-`base-pages.log`, `base-pages-result.json` and `base-pages-comparison.json`.
-The bounded reproduction helper and its literal child commands are preserved in
-`base_reproduce.mjs` and the result JSON files.
+`base-reproduce.mjs` temporarily restores only the two owned files to their base
+blobs, verifies an empty `git status --porcelain`, and restores candidate bytes
+in `finally`. `base-reproduction-scope.json` records that clean base and branch.
+The unchanged targeted commands, failures, stacks, assertion values and cleanup
+receipts are in `base-*-reproduce.{log,json}` and
+`candidate-*-reproduce.{log,json}`. `base-comparison.json` compares complete
+failure values without Node stack frames; both fingerprints match exactly.
+Every targeted base/candidate command exits 1; the comparison helper exits 0.
 
-The inherited I1e test left its detached Node fixture and grandchild alive after
-its Linux-only cleanup failed. Only those owned processes were closed after PID
-ancestry/identity checks; `selector-env-cleanup.json` and the base result retain
-that evidence. No browser was involved. These three base/env failures are not
-assigned to NYDa and are not the reason for its NO-GO.
+The inherited I1e test leaves a detached fixture and grandchild after its
+Linux-only process scan fails. Only those known owned processes were stopped,
+after ancestry, start-time and command-identity checks; see
+`selector-process-snapshot.json`, `selector-fixture-cleanup.json` and the
+reproduction receipts. The Pages guard test uses `--dry-run` and
+`stub_wrangler`, without a real account or publication. These base/env failures
+are not assigned to NYDac and are not the reason for its NO-GO.
 
-Final staged regression and self-test both exit 0 under their separate 60-second
-wrappers. The final attached audit exits 0: 13 source contracts plus two Provides,
-two allowed changed files, no outside files and zero changed-file brand hits.
-See `self-audit.json`, `audit-final.log` and `diff-stat.txt`.
-`tool-provenance.json` records the capture tool hash and the final hash; the only
-post-capture code adjustment removed two trailing spaces outside string
-literals. There was no semantic change or measured game-input change.
+Final staged attached regression, rerun regression and self-test all exit 0
+under their separate 60-second wrappers. `commands.jsonl` has every literal
+command and exit. `tool-provenance.json` records base, native-capture and final
+tool hashes. Post-capture code adds the desktop guard, pure controls and
+pre-Start metadata capture; the successful full native route remains unverified.
+The first raw result retains an inherited `browser not launched` measurement
+reason despite its proven session creation. The final tool records session
+capabilities and a pre-Start snapshot with an explicit readiness limitation.
+Missing game measurements in the first raw result were not filled in later.
 
-The 13 source REQUIRES and both Provides are checked by the attached audit.
-The dispatcher's literal `NOIBO_MERGED I1eFUF` receipt was not supplied as an
-accessible input; Git history confirms ancestor merge `40cca14f`, which is
-supporting history and not a fabricated receipt. See `dependency-history.txt`.
-No live queues/dependencies/logs or other job worktrees were searched or changed.
+The input tar SHA-256 is
+`2b18597690c8533c3347e73eb772e9da92fe4b61b56bb48ecd56c0780a1dd333`;
+all seven internal hashes match. `source-check.json` verifies all 28 distinct
+FACTS source files against the pinned dispatch. Only KNOWLEDGE.md differs from
+the older attachment snapshot; its current relevant Safari/I1/Mac sections were
+read. Current lifecycle, passive and transit selectors/guards were reread.
+The dispatcher-owned `NOIBO_MERGED I1eFUF` log receipt is not in the read-only
+attachments. Git merge `40cca14f` supports dependency history; it is not a
+fabricated admission receipt.
 
-Only the two allowed new files are owned: this report and
-`tools/qa/mac/nx119_safari_first_hour.mjs`. All measured game sources remain at
-the dispatch base. No game, design, art, asset pin, generated source, Activities,
-chess or fishing/kite owner decision was edited. No packages were installed,
-network assets fetched, push/deploy/release performed or child agent started.
+Only `tools/qa/mac/nx119_safari_first_hour.mjs` and this report are modified.
+All game inputs remain at the pinned source. No game, asset, package, generated
+source, Activities/chess/fishing/kite decision or work owned by others is edited.
+No network/download/install, child agent, push, deploy or release was used.
+The cache serves only assets/ and assets_lite/ after worktree lookup; the server
+enforces containment, MIME and no-store. `capture/server-access.jsonl` remains
+authoritative for every HTTP status, including 404s.
 
-Lessons are recorded here because `KNOWLEDGE.md` is read-only for this task:
-commit availability alone is insufficient asset provenance; native fixture
-controls and native route acceptance must remain distinct from pure analyzer
-controls; an unlaunched browser cannot establish zero page errors or GPU facts;
-Safari lock ownership includes tracked driver lifetimes and token rechecks.
+The unchanged attached audit checks all 13 source REQUIRES plus both Provides,
+the two-file allowlist and changed-file `scanBrandText`. Its final evidence is
+`self-audit.json`; `self_review.md` records the command exits and each acceptance
+item. Diagnostic browser/hardware names are evidence, not added game content.
 
-Final acceptance review: A1 FAIL (native fixture exits unmeasured), A2 FAIL
-(five actions and nine surfaces unmeasured), A3 FAIL (native lock/session/GPU
-evidence unmeasured; source and two-file scope are verifiable).
-`self_review.md` records final commands, exits and evidence for every item.
+Lessons are kept here because KNOWLEDGE.md is read-only: an inherited additive
+test may already be green on a rerun base; preserve that fact and add a real
+base-red regression. Native Safari can execute scripts while a locked desktop
+returns black images and stalls native actions. Check desktop availability
+before claiming usable native evidence. Observer controls and route acceptance
+must have separate verdicts.
 
-STATUS: NO-GO: ASSET_PREFLIGHT — missing permitted assets-storage ancestry reference; native acceptance unmeasured
+Acceptance: A1 PASS (new base-red regression, staged pure controls and native
+fixture exits); A2 FAIL (route/apps and usable screenshots unmeasured); A3 FAIL
+(acquisition/session and source scope proven; normal Safari release and game
+tier/GPU/config unmeasured). The retained native run reports `CAPTURE boot`;
+the subsequent focused host diagnosis and guarded CLI establish the explicit
+desktop-lock blocker. No game defect or likely game owner is invented.
+
+STATUS: NO-GO: HOST_DESKTOP_LOCKED — native first-hour route and app evidence incomplete

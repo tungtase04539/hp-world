@@ -98,6 +98,18 @@ test('NX139 rejects slow acquisition even when the command was sent on schedule'
   }
 });
 
+test('NX139 rejects late CDP receipts and incomplete host acquisition bounds', () => {
+  const timed = () => series(i => ({ readEndS: i * 30 + .4,
+    hostReadStartS: i * 30 + .01, hostCoreReadEndS: i * 30 + .2, hostReadEndS: i * 30 + .5 }));
+  assert.equal(analyzeSoak(timed()).ok, true);
+  for (const [key, value] of [['hostCoreReadEndS', 33], ['hostReadEndS', 33],
+    ['hostReadStartS', 33], ['hostCoreReadEndS', NaN], ['hostReadEndS', undefined],
+    ['hostCoreReadEndS', 29], ['hostReadEndS', 30.1]]) {
+    const rows = timed(); rows[1][key] = value;
+    assert.equal(analyzeSoak(rows).ok, false, `${key}=${String(value)}`);
+  }
+});
+
 test('NX139 incomplete or mixed same-anchor metadata is rejected', () => {
   assert.equal(analyzeSoak(series(() => ({ sameAnchor: false }))).ok, false);
   const rows = series(i => ({ sameAnchor: i % 10 === 0, anchorId: i < 40 ? 'C1' : 'C2' }));
