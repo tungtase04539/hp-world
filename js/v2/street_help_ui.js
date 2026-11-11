@@ -2,7 +2,7 @@ import * as registryModule from './registry.js';
 import { streetEventsAt } from '../shared/v2/world/street.js';
 import { streetHelpLead } from '../shared/v2/world/street_help.js';
 import { zoneOf } from '../shared/v2/world/objects.js';
-import { createSoloStreetHelp } from './solo/street_help.js';
+import { createSoloStreetHelp, listSoloStreetHelpSuccesses } from './solo/street_help.js';
 
 const identity = game => game.net?.online === true ? game.net.economyAccountId?.() : game.net?.hudIdentity?.().playerId ?? 'solo';
 const enabled = game => typeof game.v2?.getV2Enabled === 'function' ? game.v2.getV2Enabled() === true :
@@ -30,7 +30,7 @@ export function startStreetHelpUI(game, options = {}) {
   if (!enabled(game) || !ctx?.prompt || !hooks?.on) return Object.freeze({ dispose() {} });
   const online = game.net?.online === true, accountId = identity(game);
   if (typeof accountId !== 'string' || !/^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,159}$/.test(accountId)) return Object.freeze({ dispose() {} });
-  const promptIds = new Set(), releases = [];
+  const promptIds = new Set(), releases = [], finished = new Set();
   let disposed = false, active = null, binding = null, content = null, probingModal = false;
   const lang = doc?.documentElement?.lang === 'en' ? 'en' : 'vi', en = lang === 'en';
   const text = (vi, english) => lang === 'en' ? english : vi;
@@ -79,6 +79,12 @@ export function startStreetHelpUI(game, options = {}) {
     if (label !== undefined) element.textContent = label;
     return element;
   };
+  function ensureCss() {
+    // Same stylesheet the mechanic frame loads, needed earlier for the preparing/error states.
+    if (doc.head?.querySelector?.('[data-g6-service-css]')) return;
+    const link = doc.createElement('link'); link.rel = 'stylesheet';
+    link.href = new URL('../../css/v2/service.css', import.meta.url).href; link.setAttribute('data-g6-service-css', ''); doc.head?.append(link);
+  }
   function message(item, label, retry) {
     if (!owns(item)) return;
     item.status.replaceChildren(node('p', label));
@@ -115,7 +121,13 @@ export function startStreetHelpUI(game, options = {}) {
     if (state?.status !== 'ready' || !Array.isArray(state.records) || !Array.isArray(state.states) || !p || raining() === null) return [];
     const zone = zoneOf(ctx.tables, p.x, p.z), rows = streetEventsAt(ctx.tables, zone, now);
     if (!Array.isArray(rows)) return [];
+    // A finished or expired occurrence is never offered again (replaying its reservation cannot succeed).
+    let done = finished;
+    if (!online && binding?.store) {
+      try { done = new Set([...finished, ...listSoloStreetHelpSuccesses(binding.store, accountId).map(help => help.occurrenceId)]); } catch { /* store reader unavailable */ }
+    }
     return rows.flatMap(row => {
+      if (done.has(row.id)) return [];
       const lead = streetHelpLead(row.type, row.zone), index = state.records.findIndex(record => record.id === lead), live = state.states[index];
       if (!lead || !live?.talkable || live.activity === 'sleep' || ![live.x, live.z].every(Number.isFinite) ||
         Math.hypot(live.x - p.x, live.z - p.z) > 4) return [];
@@ -129,7 +141,7 @@ export function startStreetHelpUI(game, options = {}) {
       if (!owns(active)) { close(); return; }
       if (busy()) { close(false); return; }
       if (active.start && ctx.nowMs() - active.start.startedAt > active.start.task.maxDurationMs) {
-        close(); ctx.toast(text('Việc giúp đã hết giờ.', 'This help task has expired.')); return;
+        finished.add(active.offer.occurrence.id); close(); ctx.toast(text('Việc giúp đã hết giờ.', 'This help task has expired.')); return;
       }
       active.mount?.update(); return;
     }
@@ -194,6 +206,7 @@ export function startStreetHelpUI(game, options = {}) {
       // The producer committed a fact only. NXXb owns subsequent relationship gains.
       const refreshed = online ? game.npc80?.refresh?.() : item.npc.refresh?.();
       if (refreshed?.then) { await abortable(refreshed, item.controller.signal); checkBinding(item); }
+      finished.add(item.offer.occurrence.id);
       const persistent = online || item.npc.store.status?.().persistent === true;
       close();
       if (current()) ctx.toast(persistent ? text('Đã giúp sửa xe.', 'Vehicle repair help recorded.') :
@@ -230,6 +243,9 @@ export function startStreetHelpUI(game, options = {}) {
       const result = await request(item, 'start', item.startIntent); checkBinding(item);
       if (result?.ok !== true || result.occurrenceId !== item.offer.occurrence.id || result.leadNpcId !== item.offer.leadNpcId ||
         !Number.isSafeInteger(result.startedAt) || !result.task || typeof result.helpId !== 'string') throw unavailable();
+      if (result.replayed && ctx.nowMs() - result.startedAt > result.task.maxDurationMs) {
+        finished.add(item.offer.occurrence.id); close(); ctx.toast(text('Việc giúp đã hết giờ.', 'This help task has expired.')); return;
+      }
       item.start = result; item.status.replaceChildren(); item.pendingCancel.remove();
       const kit = presentation.createV2Kit({ doc, tables: loaded.tables, lang: en ? 'en' : 'vi', tier: ctx.tier });
       item.mount = service.mountServiceJob({ enabled: true, jobId: 'sua_xe', hobbyActive, root: item.root, task: result.task, kit,
@@ -262,8 +278,13 @@ export function startStreetHelpUI(game, options = {}) {
     const item = { offer, root, previous: doc.activeElement, releases: [], controller: new AbortController(), events: [], sending: false,
       startIntent: { occurrenceId: offer.occurrence.id, requestId: globalThis.crypto.randomUUID() } };
     active = item;
-    item.status = node('div', undefined); root.append(item.status);
+    ensureCss();
+    item.status = node('div', undefined);
+    item.status.style.cssText = 'box-sizing:border-box;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(90vw,360px);' +
+      'padding:20px;text-align:center;background:var(--glass-solid);color:var(--ink);border:1px solid var(--line);border-radius:14px;font:600 15px var(--font-ui)';
+    root.append(item.status);
     item.pendingCancel = node('button', text('Huỷ · Esc', 'Cancel · Esc'), 'g6-secondary'); item.pendingCancel.type = 'button';
+    item.pendingCancel.style.cssText = 'position:absolute;top:max(12px,env(safe-area-inset-top,0px));left:max(12px,env(safe-area-inset-left,0px))';
     root.append(item.pendingCancel); listen(item, item.pendingCancel, 'click', close);
     listen(item, root, 'keydown', event => {
       if (!current()) return;

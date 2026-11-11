@@ -213,3 +213,20 @@ for (const flag of ['hobby-active', 'kite-active']) test('NX150 respects the exi
   f.doc.body.classList.add(flag); f.h.frame(); assert.equal(Boolean(mounted(f)), false); assert.equal(action(f), undefined);
   assert.deepEqual(list(f.store, 'A'), []);
 });
+
+for (const accountId of ['solo', 'A']) test('NX150 UI ' + accountId + ': no re-offer after success, and none after an expired reservation', async t => {
+  const f = await session({ accountId }); t.after(() => f.dispose());
+  const world = await boot(f); t.after(() => world.dispose());
+  await action(f).run(); finish(f, pending(f, accountId), 'keyboard');
+  await settle(() => list(f.store, accountId).length === 1); await settle(() => !mounted(f));
+  f.h.frame(); assert.equal(action(f), undefined, 'succeeded occurrence is not offered again');
+});
+
+test('NX150 UI: reservation older than its window is closed once and never re-offered', async t => {
+  const f = await session(); t.after(() => f.dispose());
+  const world = await boot(f); t.after(() => world.dispose());
+  await action(f).run(); const task = pending(f); cancelled(f); assert.equal(mounted(f), null);
+  f.setTime(task.startedAt + task.task.maxDurationMs + 1000); f.h.frame();
+  if (action(f)) { await action(f).run(); assert.equal(mounted(f), null, 'expired replay never mounts'); f.h.frame(); }
+  assert.equal(action(f), undefined);
+});
