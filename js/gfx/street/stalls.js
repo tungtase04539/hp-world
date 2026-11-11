@@ -1,17 +1,39 @@
 // Private expansion shared by passes 4/5. All dimensions and parts come from XD3.
 import {STREET_KIT, STREET_RULES, STREET_SIGN_SYSTEM} from './street_data.js';
-import {reservePlacement} from './layout.js';
+import {reservePlacementSteps} from './layout.js';
+import {createCheckpoint,drain,stableSortSteps,arraySteps,filterSteps,mapSteps,findSteps,someSteps} from './slices.js';
 import {rng} from './seed.js';
 
 const KIT=new Map(STREET_KIT.items.map(i=>[i.id,i])),RAD=Math.PI/180,EPS=1e-7;
-const CACHE=new WeakMap(),LEDGER=new WeakMap();
+const CACHE=new WeakMap(),LEDGER=new WeakMap(),SIDE_BAYS=new WeakMap(),OWNED_BAYS=new WeakMap();
 export const compare=(a,b)=>a<b?-1:a>b?1:0;
 export const at=(S,t,l)=>({x:S.ax+S.ux*t+S.nx*l,z:S.az+S.uz*t+S.nz*l});
 export const yawOf=S=>Math.atan2(-S.nx,-S.nz);
 export const pick=(r,values)=>values[Math.floor(r()*values.length)];
 export const classOf=S=>STREET_RULES.classes[S.c.toUpperCase()];
-export function nearestBay(state,S,along){return state.input.bays.filter(B=>B.side===S.id).sort((a,b)=>Math.abs(a.along-along)-Math.abs(b.along-along)||compare(a.id,b.id))[0]??null;}
-export function owns(state,B){return !B||state.bays.some(b=>b.id===B.id);}
+export function nearestBay(state,S,along){return drain(nearestBaySteps(state,S,along));}
+export function* sideBaysSteps(state,S,cp=createCheckpoint()){
+ const rows=state.input.bays;
+ if(!Object.isFrozen(rows))return yield* filterSteps(rows,B=>B.side===S.id,cp);
+ let index=SIDE_BAYS.get(rows);
+ if(!index){
+  index=new Map();let immutable=true;for(const B of rows){if(!index.has(B.side))index.set(B.side,[]);index.get(B.side).push(B);immutable&&=Object.isFrozen(B)&&Object.hasOwn(B,'side')&&!Object.getOwnPropertyDescriptor(B,'side').get;yield* cp();}
+  if(immutable){for(const bays of index.values()){Object.freeze(bays);yield* cp();}SIDE_BAYS.set(rows,index);}
+ }
+ return index.get(S.id)??[];
+}
+export function* nearestBaySteps(state,S,along,cp=createCheckpoint()){
+ const bays=yield* arraySteps(yield* sideBaysSteps(state,S,cp),cp);
+ yield* stableSortSteps(bays,(a,b)=>Math.abs(a.along-along)-Math.abs(b.along-along)||compare(a.id,b.id),cp);return bays[0]??null;
+}
+export function owns(state,B){return drain(ownsSteps(state,B));}
+export function* ownsSteps(state,B,cp=createCheckpoint()){
+ if(!B)return true;const rows=state.bays;
+ if(!Object.isFrozen(rows))return yield* someSteps(rows,b=>b.id===B.id,cp);
+ let ids=OWNED_BAYS.get(rows);
+ if(!ids){ids=new Set();let immutable=true;for(const b of rows){ids.add(b.id);immutable&&=Object.isFrozen(b)&&Object.hasOwn(b,'id')&&!Object.getOwnPropertyDescriptor(b,'id').get;yield* cp();}if(immutable)OWNED_BAYS.set(rows,ids);}
+ return ids.has(B.id);
+}
 export function choiceOf(state,B){return B?state.choices[B.id]:null;}
 export function permitted(B,C,hour){
  if(!B?.eligible||!C||C.groundUse==='vacant'||C.groundUse==='gated')return false;
@@ -69,8 +91,10 @@ export function piece(state,{id,item,groupId,pass=4,kind='clutter',S,B,pose,indi
 function worldPoints(row,b){return corners(b).map(([x,y,z])=>[row.pose.x+x*Math.cos(row.pose.yaw)+z*Math.sin(row.pose.yaw),row.pose.y+y,row.pose.z-x*Math.sin(row.pose.yaw)+z*Math.cos(row.pose.yaw)]);}
 function worldBounds(row,b){return bounds(worldPoints(row,b));}
 function ledger(state){let d=LEDGER.get(state);if(!d){d={groups:new Map(),proposals:new Map(),market:new Map(),missingParkGates:new Set()};LEDGER.set(state,d);}return d;}
-function samples(b){const out=[],nx=Math.max(1,Math.ceil((b.max[0]-b.min[0])/.2)),nz=Math.max(1,Math.ceil((b.max[2]-b.min[2])/.2));if((nx+1)*(nz+1)>16384)return null;for(let i=0;i<=nx;i++)for(let j=0;j<=nz;j++)out.push([b.min[0]+(b.max[0]-b.min[0])*i/nx,b.min[2]+(b.max[2]-b.min[2])*j/nz]);return out;}
-function extentReason(state,group,body,canopy){
+function samples(b){return drain(sampleSteps(b));}
+function* sampleSteps(b,cp=createCheckpoint()){const out=[],nx=Math.max(1,Math.ceil((b.max[0]-b.min[0])/.2)),nz=Math.max(1,Math.ceil((b.max[2]-b.min[2])/.2));if((nx+1)*(nz+1)>16384)return null;for(let i=0;i<=nx;i++)for(let j=0;j<=nz;j++){out.push([b.min[0]+(b.max[0]-b.min[0])*i/nx,b.min[2]+(b.max[2]-b.min[2])*j/nz]);yield* cp();}return out;}
+function extentReason(state,group,body,canopy){return drain(extentReasonSteps(state,group,body,canopy));}
+function* extentReasonSteps(state,group,body,canopy,cp=createCheckpoint()){
  const S=group.S,I=state.input;
  for(const [b,isCanopy] of [[body,false],[canopy,true]])if(b){
   // Sample the complete envelope in the street frame. A world AABB's empty
@@ -78,9 +102,23 @@ function extentReason(state,group,body,canopy){
   const vertices=group.rows.flatMap(row=>{const v=isCanopy?row.canopyBounds:row.body;return v?worldPoints(row,v):[];});
   if(!isCanopy&&group.floorPoints)vertices.push(...group.floorPoints);
   const aligned=bounds(vertices.map(([x,y,z])=>[(x-S.ax)*S.ux+(z-S.az)*S.uz,y,(x-S.ax)*S.nx+(z-S.az)*S.nz]));
-  const local=samples(aligned);if(!local)return 'footprint-too-large';
-  const points=local.map(([t,l])=>{const p=at(S,t,l);return [p.x,p.z];});
+  const local=yield* sampleSteps(aligned,cp);if(!local)return 'footprint-too-large';
+  const points=yield* mapSteps(local,([t,l])=>{const p=at(S,t,l);return [p.x,p.z];},cp);
+  // Conservative broad phase in the sampled world envelope. Keep the original
+  // subtraction order (including pole offsets) and the exact distance test.
+  const area=bounds(points.map(([x,z])=>[x,0,z]));
+  const poles=[];
+  for(const rows of [I.poleI,I.poleLampI,I.trafoI])for(const P of rows){
+   const T=P.S||S;let hit=false;
+   for(const d of P.kind===2?[-1.1,0,1.1]:[0]){
+    hit=area.min[0]-P.x-d*T.ux<=.22+EPS&&area.max[0]-P.x-d*T.ux>=-.22-EPS&&
+     area.min[2]-P.z-d*T.uz<=.22+EPS&&area.max[2]-P.z-d*T.uz>=-.22-EPS;
+    yield* cp();if(hit)break;
+   }
+   if(hit)poles.push(P);
+  }
   for(const [x,z] of points){
+   yield* cp();
    const along=(x-S.ax)*S.ux+(z-S.az)*S.uz,lat=(x-S.ax)*S.nx+(z-S.az)*S.nz;
    if(along<0||along>S.L||lat>S.xs.fac+EPS||lat<S.xs.curb-(isCanopy?.3:0)-EPS)return 'pavement-edge';
    const slot=Math.max(0,Math.min(S.n-1,Math.floor((along-S.off)/I.CELL)));
@@ -95,39 +133,41 @@ function extentReason(state,group,body,canopy){
    }
    // Tall trunks/poles can also pierce a canopy; ABI body tests alone miss that.
    if(I.obstHit(x,z,.1,group.rows[0]))return isCanopy?'canopy-obstacle':'ground-obstacle';
-   for(const P of [...I.poleI,...I.poleLampI,...I.trafoI]){
+   for(const P of poles){
     const offsets=P.kind===2?[-1.1,0,1.1]:[0],T=P.S||S;
-    if(offsets.some(d=>Math.hypot(x-P.x-d*T.ux,z-P.z-d*T.uz)<.22+EPS))return isCanopy?'canopy-pole':'pole';
+    for(const d of offsets){const hit=Math.hypot(x-P.x-d*T.ux,z-P.z-d*T.uz)<.22+EPS;yield* cp();if(hit)return isCanopy?'canopy-pole':'pole';}
    }
    // world.streetTree reserves a 0.55m trunk; include the 0.1m sampling margin.
-   for(const T of I.treeAnchors||[])if(Math.hypot(x-T.x,z-T.z)<.55+.1+EPS)return isCanopy?'canopy-tree':'tree';
+   for(const T of I.treeAnchors||[]){const hit=Math.hypot(x-T.x,z-T.z)<.55+.1+EPS;yield* cp();if(hit)return isCanopy?'canopy-tree':'tree';}
   }
  }
  return null;
 }
-export function reserveGroup(state,group,pass){
+export function reserveGroup(state,group,pass){return drain(reserveGroupSteps(state,group,pass));}
+export function* reserveGroupSteps(state,group,pass,cp=createCheckpoint()){
  const emitted=group.rows.filter(r=>r.pass===pass);if(!emitted.length)return false;
  const bodies=group.rows.filter(r=>r.body).flatMap(r=>corners(worldBounds(r,r.body)));
  if(group.floor)bodies.push(...corners(group.floor));
  const body=bounds(bodies);body.max[1]=Math.max(body.max[1],body.min[1]+.31);
  const tops=group.rows.filter(r=>r.canopyBounds).flatMap(r=>corners(worldBounds(r,r.canopyBounds))),canopy=tops.length?bounds(tops):null;
- const reason=extentReason(state,group,body,canopy),d=ledger(state);
+ const reason=yield* extentReasonSteps(state,group,body,canopy,cp),d=ledger(state);
  const record=d.groups.get(group.id)??{id:group.id,side:group.S.id,admissible:true,reason:null};d.groups.set(group.id,record);
  if(reason){record.admissible=false;record.reason=reason;return false;}
  // One complete envelope per emitted phase. Every member shares its atomic ID;
  // a later failed ABI geometry check invalidates the earlier umbrella as well.
  for(let i=0;i<emitted.length;i++){
   const row={...emitted[i]};if(i===0){row.body={...body,space:'world'};if(canopy)row.canopyBounds={...canopy,space:'world'};}
-  d.proposals.set(row.id,row);reservePlacement(state,row);
+  d.proposals.set(row.id,row);yield* reservePlacementSteps(state,row,cp);
  }
  const ids=new Set(emitted.map(r=>r.id));
- const geometryFailure=state.rejections.find(r=>ids.has(r.id)&&!['private-occupancy','atomic-group'].includes(r.reason));
+ const geometryFailure=yield* findSteps(state.rejections,r=>ids.has(r.id)&&!['private-occupancy','atomic-group'].includes(r.reason),cp);
  if(geometryFailure){record.admissible=false;record.reason=geometryFailure.reason;}
- return [...state.items,...state.seats].some(r=>r.groupId===group.id);
+ return (yield* someSteps(state.items,r=>r.groupId===group.id,cp))||(yield* someSteps(state.seats,r=>r.groupId===group.id,cp));
 }
 // Worker handoff retains losing full-T3 proposals too: a canonical merge may
 // displace their blocker. Returning only worker winners loses that information.
-export function collectProposals(state){return [...ledger(state).proposals.values()].sort((a,b)=>compare(a.id,b.id));}
+export function collectProposals(state){return drain(collectProposalSteps(state));}
+function* collectProposalSteps(state,cp=createCheckpoint()){return yield* stableSortSteps(yield* arraySteps(ledger(state).proposals.values(),cp),(a,b)=>compare(a.id,b.id),cp);}
 // Serializable diagnostics accompany worker proposals; membership/occupancy is
 // resolved again centrally, while geometry and source facts remain canonical.
 export function collectDiagnostics(state){
@@ -148,7 +188,8 @@ export function mergeDiagnostics(state,shards){
 }
 function localPose(state,base,offset,yaw=0){const [x,y,z]=offset,px=base.x+x*Math.cos(base.yaw)+z*Math.sin(base.yaw),pz=base.z-x*Math.sin(base.yaw)+z*Math.cos(base.yaw);return {x:px,y:state.input.groundY(px,pz)+y,z:pz,yaw:base.yaw+yaw};}
 function topOf(item){return shape(item).body.max[1];}
-function expandQuan(state,S,B,C,layout,base,id,anchorKind='facade'){
+function expandQuan(state,S,B,C,layout,base,id,anchorKind='facade'){return drain(expandQuanSteps(state,S,B,C,layout,base,id,anchorKind));}
+function* expandQuanSteps(state,S,B,C,layout,base,id,anchorKind='facade',cp=createCheckpoint()){
  const Q=STREET_RULES.quan_sets[layout],r=rng(S.id,id+':layout',5),available=Math.max(0,S.xs.sw-.7-S.walkWidth),evening=layout==='nhau'&&state.hour>=18&&['r','t'].includes(S.c);
  const maximum=Q.repeat?Math.max(0,Math.min(Q.repeat[1],1+Math.floor(((evening?available:(B?.width??Q.footprint_m[0]))-Q.footprint_m[evening?1:0])/Q.repeat_pitch_m))):1;
  if(!maximum)return null;
@@ -166,11 +207,12 @@ function expandQuan(state,S,B,C,layout,base,id,anchorKind='facade'){
     ...(support?{supportId:support.id,supportTop:pose.y}:{}),
    });
    if(isSeat)candidate.seatSlots=[{id:partId+'/seat',parentId:partId,groupId:id,pose:{...pose,y:pose.y+(item.startsWith('chair_')?.35:topOf(item))}}];
-   rows.push(candidate);
+   rows.push(candidate);yield* cp();
   }
  }
  let extraIndex=0;
  for(const [item,probability] of Object.entries(Q.extra||{})){
+  yield* cp();
   if(rng(S.id,id+':extra:'+item,item.startsWith('umb_')?4:5)()>=probability)continue;
   if(item.startsWith('umb_')&&!C.allowUmbrellas)continue;
   const width=Q.footprint_m[0]+(evening?0:(repeats-1)*(Q.repeat_pitch_m||0));
@@ -184,11 +226,12 @@ function expandQuan(state,S,B,C,layout,base,id,anchorKind='facade'){
  const floorPoints=worldPoints({pose:base},{min:[-w/2,0,0],max:[w/2,.31,depth]}),floor=bounds(floorPoints);
  return {id,S,B,rows,floor,floorPoints};
 }
-export function cornerFacts(input,S){
+export function cornerFacts(input,S){return drain(cornerFactsSteps(input,S));}
+export function* cornerFactsSteps(input,S,cp=createCheckpoint()){
  const out=[];
  for(const [end,t] of [['start',0],['end',S.L]]){
   const p=at(S,t,0);
-  const cross=input.sides.some(O=>O.ri!==S.ri&&Math.abs(S.ux*O.uz-S.uz*O.ux)>.2&&[at(O,0,0),at(O,O.L,0)].some(q=>Math.hypot(p.x-q.x,p.z-q.z)<.25));
+  let cross=false;for(let i=0;i<input.sides.length;i++){const O=input.sides[i];const hit=O.ri!==S.ri&&Math.abs(S.ux*O.uz-S.uz*O.ux)>.2&&[at(O,0,0),at(O,O.L,0)].some(q=>Math.hypot(p.x-q.x,p.z-q.z)<.25);yield* cp();if(hit){cross=true;break;}}
   if(cross)out.push({id:S.id+'/corner/'+end,along:t===0?4:S.L-4,kind:'corner'});
  }
  return out;
@@ -197,17 +240,21 @@ export function gateFacts(S){
  const rows=Array.isArray(S.parkGate)?S.parkGate:S.parkGate?[S.parkGate]:[];
  return rows.filter(p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.z)).map(p=>({id:typeof p.id==='string'?p.id:S.id+'/gate/'+p.x+':'+p.z,along:(p.x-S.ax)*S.ux+(p.z-S.az)*S.uz,kind:'park-gate'})).filter(p=>p.along>=0&&p.along<=S.L);
 }
-function treeFacts(input,S){
- return (input.treeAnchors||[]).flatMap(T=>{
-  const along=(T.x-S.ax)*S.ux+(T.z-S.az)*S.uz,lateral=(T.x-S.ax)*S.nx+(T.z-S.az)*S.nz;
-  if(along<0||along>S.L||lateral<S.xs.curb||lateral>S.xs.fac||input.inBuilding(T.x,T.z)||input.onCarriage(T.x,T.z)||input.nearPano(T.x,T.z))return [];
-  return [{id:S.id+'/tree/'+T.id,sourceId:T.id,along,lateral,kind:'tree'}];
- });
+function treeFacts(input,S){return drain(treeFactsSteps(input,S));}
+function* treeFactsSteps(input,S,cp=createCheckpoint()){
+ const out=[];
+ for(const T of input.treeAnchors||[]){
+  yield* cp();const along=(T.x-S.ax)*S.ux+(T.z-S.az)*S.uz,lateral=(T.x-S.ax)*S.nx+(T.z-S.az)*S.nz;
+  if(along<0||along>S.L||lateral<S.xs.curb||lateral>S.xs.fac||input.inBuilding(T.x,T.z)||input.onCarriage(T.x,T.z)||input.nearPano(T.x,T.z))continue;
+  out.push({id:S.id+'/tree/'+T.id,sourceId:T.id,along,lateral,kind:'tree'});
+ }return out;
 }
-export function quanGroups(state){
+export function quanGroups(state){return drain(quanGroupsSteps(state));}
+export function* quanGroupsSteps(state,cp=createCheckpoint()){
  if(CACHE.has(state))return CACHE.get(state);
  const groups=[],sides=new Map(state.input.sides.map(S=>[S.id,S]));
- for(const B of [...state.bays].sort((a,b)=>compare(a.id,b.id))){
+ for(const B of yield* stableSortSteps(yield* arraySteps(state.bays,cp),(a,b)=>compare(a.id,b.id),cp)){
+  yield* cp();
   const C=state.choices[B.id],S=sides.get(B.side),shop=STREET_SIGN_SYSTEM.shop_types[C.shopType],layout=shop?.quan;
   if(!layout||!permitted(B,C,state.hour)||!C.seatingAllowed||state.hour===null)continue;
   const id=B.id+'/quan',base={...B.pose,yaw:yawOf(S)};
@@ -217,15 +264,17 @@ export function quanGroups(state){
   }
   const probability=STREET_RULES.ground_uses[C.groundUse].seating*classOf(S).quan*(C.multipliers.quan??1)*C.hourFactor;
   if(rng(B.side,B.id+':open',5)()>=probability)continue;
-  const g=expandQuan(state,S,B,C,layout,base,id);if(g)groups.push(g);
+  const g=yield* expandQuanSteps(state,S,B,C,layout,base,id,'facade',cp);if(g)groups.push(g);
  }
  // Enumerate source coordinates only; collision callbacks can reject facts,
  // never create them. Ownership still uses the nearest canonical bay.
  for(const S of state.input.sides){
-  const facts=[...cornerFacts(state.input,S),...state.input.poleI.filter(p=>p.S?.id===S.id).map(p=>({id:S.id+'/pole/'+p.x+':'+p.z,along:(p.x-S.ax)*S.ux+(p.z-S.az)*S.uz,lateral:(p.x-S.ax)*S.nx+(p.z-S.az)*S.nz,kind:'pole'})),...treeFacts(state.input,S)];
+  yield* cp();const corners=yield* cornerFactsSteps(state.input,S,cp),poles=yield* filterSteps(state.input.poleI,p=>p.S?.id===S.id,cp);
+  const poleFacts=yield* mapSteps(poles,p=>({id:S.id+'/pole/'+p.x+':'+p.z,along:(p.x-S.ax)*S.ux+(p.z-S.az)*S.uz,lateral:(p.x-S.ax)*S.nx+(p.z-S.az)*S.nz,kind:'pole'}),cp),trees=yield* treeFactsSteps(state.input,S,cp);
+  const facts=[...corners,...poleFacts,...trees];
   for(const fact of facts){
-   const B=nearestBay(state,S,fact.along),C=choiceOf(state,B)??{overlays:S.overlays||[],allowUmbrellas:true,hourCurve:'tea'};
-   if(!owns(state,B)||(B&&!permitted(B,C,state.hour))||state.hour===null||C.overlays.includes('PARK_EDGE'))continue;
+   const B=yield* nearestBaySteps(state,S,fact.along,cp),C=choiceOf(state,B)??{overlays:S.overlays||[],allowUmbrellas:true,hourCurve:'tea'};
+   if(!(yield* ownsSteps(state,B,cp))||(B&&!permitted(B,C,state.hour))||state.hour===null||C.overlays.includes('PARK_EDGE'))continue;
    if(rng(S.id,fact.id+':tea',5)()>=classOf(S).quan*.15)continue;
    const factor=STREET_RULES.hours.tea[Math.floor(state.hour)];if(rng(S.id,fact.id+':hour',5)()>=factor)continue;
    const nearTrunk=fact.kind==='pole'||fact.kind==='tree';
@@ -233,22 +282,29 @@ export function quanGroups(state){
    // behind it; the unchanged full-envelope checks still decide admissibility.
    const lateralGap=1.4+(fact.kind==='tree'?STREET_RULES.quan_sets.tra_da.footprint_m[1]:0);
    const P=at(S,fact.along+(nearTrunk?1.5:0),nearTrunk?fact.lateral+lateralGap:S.xs.fac),base={...P,y:state.input.groundY(P.x,P.z),yaw:yawOf(S)},id=fact.id+'/quan';
-   const g=expandQuan(state,S,B,C,'tra_da',base,id,fact.kind);if(g){for(const row of g.rows){row.groundUse='tea';row.shopType='tra';row.hourCurve='tea';if(fact.kind==='tree')row.anchorId=fact.sourceId;}groups.push(g);}
+   const g=yield* expandQuanSteps(state,S,B,C,'tra_da',base,id,fact.kind,cp);if(g){for(const row of g.rows){row.groundUse='tea';row.shopType='tra';row.hourCurve='tea';if(fact.kind==='tree')row.anchorId=fact.sourceId;}groups.push(g);}
   }
  }
- groups.sort((a,b)=>compare(a.id,b.id));CACHE.set(state,groups);return groups;
+ yield* stableSortSteps(groups,(a,b)=>compare(a.id,b.id),cp);CACHE.set(state,groups);return groups;
 }
 export function markMissingGate(state,S){ledger(state).missingParkGates.add(S.id);}
 export function marketRecord(state,S,freeMetres){const d=ledger(state);if(!d.market.has(S.id))d.market.set(S.id,{side:S.id,freeMetres,targetMetres:freeMetres*.5,attempts:[]});return d.market.get(S.id);}
-function union(intervals){let length=0,end=-Infinity;for(const [a,b] of intervals.sort((x,y)=>x[0]-y[0])){length+=Math.max(0,b-Math.max(a,end));end=Math.max(end,b);}return length;}
-export function refreshAccounting(state){
- const d=ledger(state),accepted=new Set([...state.items,...state.seats].map(r=>r.groupId));
- state.stats.kerb={planningProfile:'T3',missingParkGates:d.missingParkGates.size,market:[...d.market.values()].sort((a,b)=>compare(a.side,b.side)).map(m=>{
-  const attemptedMetres=union(m.attempts.flatMap(a=>a.intervals)),admissibleMetres=union(m.attempts.filter(a=>d.groups.get(a.id)?.admissible).flatMap(a=>a.intervals)),acceptedMetres=union(m.attempts.filter(a=>accepted.has(a.id)).flatMap(a=>a.intervals));
-  return {side:m.side,freeMetres:m.freeMetres,targetMetres:m.targetMetres,attemptedMetres,admissibleMetres,acceptedMetres,rejectedMetres:attemptedMetres-acceptedMetres,shortfallMetres:Math.max(0,m.targetMetres-acceptedMetres)};
- })};
- state.stats.seating={...(!Array.isArray(state.input.treeAnchors)?{treeAnchorsUnavailable:true}:{}),groups:new Set(state.seats.map(r=>r.groupId)).size,seatSlots:state.seats.reduce((n,r)=>n+(r.seatSlots?.length||0),0)};
- state.stats.dressingRejections=[...d.groups.values()].filter(g=>!g.admissible).map(({id,reason})=>({id,reason})).sort((a,b)=>compare(a.id,b.id));
+function* unionSteps(intervals,cp){let length=0,end=-Infinity;yield* stableSortSteps(intervals,(x,y)=>x[0]-y[0],cp);for(const [a,b] of intervals){length+=Math.max(0,b-Math.max(a,end));end=Math.max(end,b);yield* cp();}return length;}
+export function refreshAccounting(state){return drain(refreshAccountingSteps(state));}
+export function* refreshAccountingSteps(state,cp=createCheckpoint()){
+ const d=ledger(state),accepted=new Set();for(const rows of [state.items,state.seats])for(const r of rows){accepted.add(r.groupId);yield* cp();}
+ const market=[];
+ for(const m of yield* stableSortSteps(yield* arraySteps(d.market.values(),cp),(a,b)=>compare(a.side,b.side),cp)){
+  const attempted=[],admissible=[],kept=[];
+  for(const a of m.attempts){for(const interval of a.intervals){attempted.push(interval);if(d.groups.get(a.id)?.admissible)admissible.push(interval);if(accepted.has(a.id))kept.push(interval);yield* cp();}}
+  const attemptedMetres=yield* unionSteps(attempted,cp),admissibleMetres=yield* unionSteps(admissible,cp),acceptedMetres=yield* unionSteps(kept,cp);
+  market.push({side:m.side,freeMetres:m.freeMetres,targetMetres:m.targetMetres,attemptedMetres,admissibleMetres,acceptedMetres,rejectedMetres:attemptedMetres-acceptedMetres,shortfallMetres:Math.max(0,m.targetMetres-acceptedMetres)});
+ }
+ state.stats.kerb={planningProfile:'T3',missingParkGates:d.missingParkGates.size,market};
+ const groups=new Set();let seatSlots=0;for(const r of state.seats){groups.add(r.groupId);seatSlots+=r.seatSlots?.length||0;yield* cp();}
+ state.stats.seating={...(!Array.isArray(state.input.treeAnchors)?{treeAnchorsUnavailable:true}:{}),groups:groups.size,seatSlots};
+ const rejections=[];for(const g of d.groups.values()){if(!g.admissible){const {id,reason}=g;rejections.push({id,reason});}yield* cp();}
+ state.stats.dressingRejections=yield* stableSortSteps(rejections,(a,b)=>compare(a.id,b.id),cp);
 }
 
 export function singleGroup(state,S,B,id,item,along,lateral,meta={}){
