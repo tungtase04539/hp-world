@@ -13,7 +13,7 @@ const demotion = (at = 10000, mutate = x => x) => Array.from({ length: at / 1000
   mutate(state(i * 1000, { profile: i * 1000 === at ? 'T1' : 'T2M' }), i));
 const rejects = (result, reason) => { assert.equal(result.ok, false); assert.ok(result.reasons.includes(reason), JSON.stringify(result.reasons)); };
 
-// Additive regression: importing the real implementation fails on the dispatch base.
+// The original NYDd dispatch lacked this implementation; NYDdc's base includes it.
 test('40 and 45 fps cannot pass a requested/effective 60 cadence assertion', () => {
   for (const hz of [40, 45]) rejects(analyzePacing(trace(hz, 60, 60)), 'cadence_rate_outside_tolerance');
 });
@@ -148,6 +148,14 @@ test('headless, background, short or malformed rAF cannot prove display pacing',
 test('a fast rAF median with substantial stalls does not qualify the high refresh lane', () => {
   const probe = raf(120); probe.intervalsMs.push(1000, 1000);
   assert.equal(classifyDisplay({ systemProfiler: display(120), raf: probe }).ok, false);
+});
+
+test('NYDdc: a claimed ten-second probe cannot contain fifty seconds of intervals', () => {
+  const probe = { ...raf(120), intervalsMs: Array(6000).fill(1000 / 120) };
+  const result = classifyDisplay({ systemProfiler: display(120), raf: probe });
+  assert.equal(result.ok, false);
+  assert.ok(result.reasons.includes('invalid_foreground_raf_probe'));
+  assert.equal(result.display120, 'UNMEASURED_HARDWARE');
 });
 
 const slots = ['apple-gpu.lock', 'apple-gpu.lock-2', 'apple-gpu.lock-3'];
