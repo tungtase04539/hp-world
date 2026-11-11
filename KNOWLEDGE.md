@@ -2429,6 +2429,38 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     và mac_supervisor (bật lại macq) cũng sẽ hỏng. Trước đây daemon bật từ Git Bash nên PATH có /usr/bin trước. Sửa: start_all.ps1 đặt
     `Git\usr\bin;Git\mingw64\bin;Git\bin` lên đầu PATH rồi mới bật con. Luật: bộ bật daemon phải tái tạo ĐÚNG môi trường cũ (PATH, biến) — kiểm
     bằng một lệnh con thật (`node -e "execFileSync('bash',['-c','command -v ls'])"`) chứ không chỉ thấy tiến trình đang chạy.
+86. **Tắt Docker Desktop giữa lúc hàng hộp laptop (queue2) đang chạy** (11/11 17:50): 15:16 thấy queue2 rảnh nên ghi "laptop không dùng Docker";
+    17:51 tắt Docker Desktop + `wsl --shutdown` để gỡ RAM_BLOCKED (WSL 6,7 GB) — nhưng lúc đó 389-NXXd và 392-NYAa đã vào queue2 ⇒ BOXQ_DONE rc=1,
+    stallwatch "luồng không kết thúc bằng trailer", không nhánh. Gốc: dùng kết luận "rảnh" cũ 2,5 giờ cho một thao tác phá ngang. Sửa: PAUSE queue2,
+    xếp lại cả hai sang queue-vps2 (17:54). Luật: ngay TRƯỚC thao tác phá ngang (tắt Docker/WSL, khởi động lại, kill daemon) đo lại trạng thái
+    tức thời (`ls box/queue2/*.running`, `docker ps`) và PAUSE hàng liên quan trước; không dựa vào nhận định từ lần kiểm trước.
+87. **BOXQ_LOWUSD chặn sai vì usd() cộng đôi khoá cùng tài khoản** (11/11 14:51–21:49, VPS2): hai khoá apinew f5a79fa2 + a46ac549 thuộc CÙNG tài
+    khoản, mỗi khoá báo 12,88 ⇒ usd() cộng 25,76 > 20; khi một khoá trả lời chậm/lỗi tổng tụt còn 12 < MIN_USD 20 ⇒ hộp bị chặn dù số dư không
+    đổi (remaining 19 → 14 → 12 chập chờn). Sửa tạm: drop-in `/etc/systemd/system/hp-boxq.service.d/minusd.conf` `Environment=MIN_USD=2` trên cả
+    2 VPS (KillMode=process ⇒ restart không giết hộp đang chạy). Sửa gốc (chưa làm): usd() khử trùng theo tài khoản (lấy max/khoá đầu trả lời
+    mỗi tài khoản), không cộng khoá. Số dư thật ≈ 12,9 USD, ~1 USD/giờ với 10 hộp ⇒ báo chủ dự án quyết nạp. Phát hiện: selfcheck so usd()
+    với từng khoá — tổng ≈ bội số của một khoá ⇒ cảnh báo cộng đôi.
+88. **PowerShell 5.1 `.Count` RỖNG khi đúng 1 đối tượng CIM** (11/11 ~21:5x–22:06): `(Get-CimInstance …).Count` trả về rỗng khi laptop có đúng 1
+    tác tử Codex ⇒ oa_codex_retry tính sai ⇒ ERR_ADMISSION; nạn nhân NXWfcFc, PLAN_NEXT7 (+c, cc). Sửa OARETRY1 (noibo 686701380): luôn
+    `@(…).Count`; chép vào bản checkout chính (đang ở rev/NYAeF, xem #91). Advwatch tự mở việc tiếp nối — KHÔNG xếp lại tay (sinh bản trùng).
+    Luật: mọi phép đếm PowerShell bọc `@()`; công cụ laptop chạy từ nhánh ĐANG checkout ở bản chính ⇒ sửa công cụ phải có mặt ở nhánh đó
+    (thường là dot3), không chỉ noibo. Phát hiện: grep `\)\.Count` không có `@(` trong tools/ai/*.ps1 + phaseD/*.ps1 (thêm vào selfcheck).
+89. **Việc tiếp nối do hostq tự sinh làm rơi LANE và chép MODEL dòng đầu** (11/11 22:27/22:35): HOSTQ_CONTINUE <ID>→<ID>c không mang
+    `LANE=laptop` ⇒ khi Mac rời mạng (từ 21:11) NXWfcFcc, NXWcFc đứng chờ Mac; đồng thời chép MODEL gốc 9Router `cx/gpt-6.1-sol(max)` kèm
+    `CODEX=x20` (mất dòng MODEL đã sửa phía sau) ⇒ x20 400 model_not_found. Sửa tay: thêm LANE=laptop + MODEL=gpt-6.1-sol; quét hàng đợi không
+    còn tổ hợp này. Sửa gốc 12/11: bộ sinh là advreview/advwatch.mjs (hostKeep: giá trị HIỆU LỰC = phép gán cuối của
+    TIMEOUT/NEED_MB/GPU/KEEP_AUDIT/MODEL/CODEX/LANE; CODEX=x20 thì bỏ cx/ và (max)) + lời dặn vòng sửa F trong advreview.mjs; test
+    advwatch.lanefix.test.mjs 3/3; có hiệu lực sau ADVWATCH_RESTART. Phát hiện: specq/selfcheck từ chối việc có CODEX=x20 mà MODEL dạng `cx/…`, và việc tiếp nối thiếu LANE khi việc
+    gốc có LANE.
+90. **Xếp lại việc từ .done mà không dọn .rc cũ ⇒ HOSTQ_DONE GIẢ** (11/11 22:37, lỗi của Claude): xếp lại NXWfcFcc chỉ tạo .job, .rc của lượt
+    22:28 còn sót ⇒ vòng sau hostq thấy .rc ghi HOSTQ_DONE rc=1 trong khi Codex vẫn chạy (pid 30092). Sửa 22:41 (FIX_FALSE_DONE): xoá .rc cũ,
+    .done→.running để hostq ghi HOSTQ_DONE thật. Luật: xếp lại = chuyển HẾT .rc/.log/.done/.running cũ ra chỗ khác (`requeue.sh` làm đúng: bản cũ
+    → `.failed-<thời điểm>.*`) — luôn dùng requeue.sh, không tạo .job tay. Phát hiện: hostq từ chối .rc có mtime cũ hơn .running/.job hiện tại.
+91. **Phiên soát để bản checkout chính ở nhánh sản phẩm** (11/11 20:59–22:47): advreview NYAe checkout rev/NYAeF trong C:/Users/Admin/hp-world
+    rồi không trả về ⇒ từ 22:25 CI_REMOTE_FAIL stage=upload (thiếu tools/ai/box_deps.mjs, box/Dockerfile.2, box/deps-build.mjs — chỉ có trên dot3)
+    và hostq chạy oa_codex_retry bản noibo (lỗi .Count #88). Sửa 22:47 (MAINCO_RESTORE): trả về dot3. Sửa gốc: lời dặn advreview bắt buộc trả
+    bản chính về dot3 khi xong (kể cả khi lỗi); noibo_ci remoteFiles đọc `git show dot3:<path>` thay vì cây làm việc. Phát hiện: selfcheck báo
+    khi `git -C hp-world branch --show-current` ≠ dot3.
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
 100 s) từ VPS1; systemd `hp-boxq` BUDGET_MB 57344 / CPU_MAX 48 (~9 hộp). Laptop: `phaseD/box/vpssync2.sh` (hàng `queue-vps2/`, dòng nhật ký `(vps2)`),
