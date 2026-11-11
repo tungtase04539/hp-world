@@ -3,14 +3,17 @@ import {createHash} from 'node:crypto';
 import {existsSync,readFileSync,writeFileSync,mkdirSync,mkdtempSync,lstatSync,realpathSync,readdirSync,rmSync,statSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {dirname,join,resolve,relative,sep,posix} from 'node:path';
-import {spawn,spawnSync} from 'node:child_process';
+import {spawnSync} from 'node:child_process';
 import {pathToFileURL} from 'node:url';
+import {currentScope} from '../nx159/scope.mjs';
+import {runChild} from '../nx159/process.mjs';
 
 export const MODULES=['js/shared/kite_spots.js','js/hobby/kite_obst.js'];
 export const GENERATOR='tools/gen_kite_spots.mjs';
 const owned=new Set();
-export function temporary(){
-  const root=realpathSync(mkdtempSync(join(tmpdir(),'nx38-')));owned.add(root);return root;
+export function temporary({scope=currentScope()}={}){
+  const root=realpathSync(mkdtempSync(join(tmpdir(),'nx38-')));owned.add(root);
+  scope?.root(root,removeTemporary);return root;
 }
 export function removeTemporary(root){
   const target=resolve(root);
@@ -31,11 +34,12 @@ export function snapshot(root,files){return Object.fromEntries(files.map(file=>{
   const p=join(root,file),st=statSync(p,{bigint:true});
   return [file,{sha256:sha(readFileSync(p)),mtimeNs:String(st.mtimeNs),bytes:Number(st.size)}];
 }));}
-export function observe(root,files){
-  const before=snapshot(root,files),changes=[];let samples=0;
+export function observe(root,files,{scope=currentScope()}={}){
+  const before=snapshot(root,files),changes=[];let samples=0,stopped=false;
   const sample=()=>{samples++;try{assert.deepEqual(snapshot(root,files),before);}catch(e){changes.push(e.message);}};
   const timer=setInterval(sample,5);sample();
-  return {before,changes,get samples(){return samples;},stop(){clearInterval(timer);sample();}};
+  const reader={before,changes,get samples(){return samples;},stop(){if(stopped)return;stopped=true;clearInterval(timer);sample();}};
+  return scope?scope.observer(reader):reader;
 }
 export function assertIsolated(source,out,reader){
   assert.deepEqual({missing:MODULES.filter(f=>!existsSync(join(out,f))),sourceChanges:reader.changes,after:snapshot(source,MODULES)},
@@ -60,31 +64,29 @@ export function inputFiles(root){
 }
 // Only the generator's tracked literal dependency closure, its survey JSON, and canonical modules.
 // ref selects immutable blobs; no production generation ever runs in the caller's source tree.
-export function sourceFixture(root,temp,{ref=null,extra=[]}={}){
+const immutableSources=new Map();
+export function sourceFixture(root,temp,{ref=null,extra=[],immutable=false}={}){
   const dest=join(temp,'source');mkdirSync(dest);
   const read=file=>{
     if(!ref)return readFileSync(join(root,file));
     const r=spawnSync('git',['show',ref+':'+file],{cwd:root,timeout:15_000,maxBuffer:32*1024*1024});
     assert.equal(r.status,0,String(r.stderr));return r.stdout;
   };
+  const key=JSON.stringify([resolve(root),ref,extra]);
+  let files=immutable&&immutableSources.get(key);
+  if(!files){
+  files=new Map();
   const seen=new Set(),pending=[GENERATOR,...MODULES,'tools/data/kite_spots_exclude.json',...extra];
   while(pending.length){const file=pending.pop();if(seen.has(file))continue;seen.add(file);
     assert.ok(!file.startsWith('../')&&!file.startsWith('/'));
-    const bytes=read(file),target=join(dest,file);mkdirSync(dirname(target),{recursive:true});writeFileSync(target,bytes);
+    const bytes=read(file);files.set(file,bytes);
     if(/\.[cm]?js$/.test(file))pending.push(...dependencies(file,bytes.toString('utf8')));
   }
+  if(immutable)immutableSources.set(key,files);
+  }
+  for(const [file,bytes]of files){const target=join(dest,file);mkdirSync(dirname(target),{recursive:true});writeFileSync(target,bytes);}
   return dest;
 }
-export function child(args,{cwd,timeout=180_000}={}){
-  return new Promise((resolveResult,reject)=>{
-    const env={...process.env};delete env.NODE_TEST_CONTEXT;
-    const proc=spawn(process.execPath,args,{cwd,env,stdio:['ignore','pipe','pipe']});
-    let stdout='',stderr='',expired=false;
-    const timer=setTimeout(()=>{expired=true;proc.kill('SIGKILL');},timeout);
-    proc.stdout.on('data',b=>stdout+=b);proc.stderr.on('data',b=>stderr+=b);
-    proc.once('error',e=>{clearTimeout(timer);reject(e);});
-    proc.once('close',(code,signal)=>{clearTimeout(timer);
-      if(expired)reject(Error('child deadline exceeded: '+args[0]));else resolveResult({code,signal,stdout,stderr});
-    });
-  });
+export function child(args,{cwd,timeout=180_000,signal,scope=currentScope()}={}){
+  return runChild(args,{cwd,timeout,signal,scope});
 }
