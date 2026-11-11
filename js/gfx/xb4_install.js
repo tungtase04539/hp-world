@@ -163,7 +163,8 @@ export function installMaterialPatches(Three,patches,{exclude=()=>false,isActorM
       if(shareOpaquePrograms){
        shader.opaque=false;const owner=this;
        shader.uniforms.gfx4h_opaque={get value(){return receiver.blend===Three.NormalBlending&&!owner.transparent&&!owner.alphaToCoverage?1:0;}};
-       shader.fragmentShader='uniform float gfx4h_opaque;\n'+shader.fragmentShader.replace('#include <opaque_fragment>','if(gfx4h_opaque>0.5) diffuseColor.a=1.0;\n#include <opaque_fragment>');
+       // CITYX cell hooks can re-enter through a different material receiver.
+       if(!shader.fragmentShader.includes('uniform float gfx4h_opaque;'))shader.fragmentShader='uniform float gfx4h_opaque;\n'+shader.fragmentShader.replace('#include <opaque_fragment>','if(gfx4h_opaque>0.5) diffuseColor.a=1.0;\n#include <opaque_fragment>');
       }
       const sequence={end:''};for(const p of selectedPatches(this,originalKey(this,receiver)))transformInOrder(shader,renderer,p,sequence);
       compileCount++;
