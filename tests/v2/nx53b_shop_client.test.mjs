@@ -154,6 +154,30 @@ test('NX53b actual initInteriors merges authority metadata, replaces upgraded/ti
   }finally{h.close();}
 });
 
+test('NX53b online holderId comes from the real owned-shop publisher and clears on account change',async()=>{
+  const h=harness({holder:true,level:4});try{
+    assert.equal(Object.hasOwn(h.place,'holderId'),false,'no injected holderId in the entrance');
+    await h.enter();
+    assert.equal(h.api.snapshot.place.holderId,'guest','server session owner must reach the real room merge');
+    assert.equal(h.api.snapshot.place.shopKit.level,4,'the authoritative holder level survives the merge');
+    // D3's owner-only till is left of the public lattice point (2, 4).
+    const graph=h.graph(),ownerNode=graph.nodes.find(n=>n.id==='till');
+    assert.equal(ownerNode.who,'owner');
+    const start=graph.nodes.find(n=>n.kind==='lattice'&&n.x===2&&n.z===4).n,arrow='←';
+    h.data.node=start;await h.poll();await h.click(arrow);
+    assert.equal(h.api.snapshot.people[0].pose.node,ownerNode.n,'owner can enter the owner-only station');
+    const oldPlace=h.api.snapshot.place,oldView=watchScene(h.paint());h.data.account='different-account';h.paint();await turn();
+    assert.equal(h.api.snapshot,null,'account change tears down the owner room');oldView.assertDisposed();
+    assert.equal(h.api.places.some(p=>p.kind==='shop4'),false,'account change clears published ownership');
+    await h.enter(oldPlace);
+    assert.equal(h.api.snapshot.place.holderId,null,'another account cannot inherit ownership from the entrance');
+    h.data.node=start;await h.poll();const before=moves(h).length;await h.click(arrow);
+    assert.ok(moves(h).slice(before).every(p=>p.x!==encodeNode(ownerNode.n).x||p.z!==encodeNode(ownerNode.n).z),
+      'visitor cannot enter the owner-only station');
+    assert.notEqual(h.api.snapshot.people[0].pose.node,ownerNode.n);
+  }finally{h.close();}
+});
+
 test('NX53b solo uses account level capped by the lot, shared entry and no guessed cap',async()=>{
   for(const cap of [1,2,3,4]){
     const h=harness({online:false,type:'chup_anh',level:4,cap});try{

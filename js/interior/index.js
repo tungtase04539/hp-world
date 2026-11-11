@@ -22,10 +22,24 @@ export function initInteriors(game){
  const disposeView=v=>{if(v&&!disposedViews.has(v)){disposedViews.add(v);v.dispose();}};
  const dropCache=()=>{if(cache)disposeView(cache.view);cache=null;};
  const identity=()=>JSON.stringify([!!game.net?.online,game.net?.economyAccountId?.()??null]);
+ let shopPlacesOwner=null;
+ function clearShop4Places(){
+  for(let i=places.length-1;i>=0;i--)if(places[i].kind==='shop4')places.splice(i,1);
+  shopPlacesOwner=null;
+ }
+ function syncShop4Places(){if(shopPlacesOwner!==null&&shopPlacesOwner!==identity())clearShop4Places();}
+ function setShop4Places(next=[]){
+  if(!getV2Enabled())return;
+  clearShop4Places();shopPlacesOwner=identity();
+  // /v1/shop4's places contains only this session's owned lots. The phone's
+  // v2InteriorPlaces projection drops holder, so bind its publication here.
+  const holderId=game.net?.online?(game.net.economyAccountId?.()??null):'solo';
+  for(const p of next)if(p?.kind==='shop4'&&p.id?.startsWith('shop4:'))places.push({...p,holderId});
+ }
  const isKit=place=>place?.kind==='shop4'&&place.shopKit?.version===SHOP4_ROOM_VERSION;
  const key=(place,tier=game.tier)=>JSON.stringify([place.id,place.kind==='shop4'?place.shopType:null,
   isKit(place)?place.shopKit.level:'legacy',tier]);
- const current=token=>{if(closed||token!==epoch)return false;if(online!==!!game.net?.online||ownerAccount!==(game.net?.economyAccountId?.()??null))throw Error('account_changed');return true;};
+ const current=token=>{if(closed||token!==epoch)return false;syncShop4Places();if(online!==!!game.net?.online||ownerAccount!==(game.net?.economyAccountId?.()??null))throw Error('account_changed');return true;};
  function soloPlace(place){
   const state=game.shop4?.state?.(),owned=state?.places?.find(l=>l.id===place.lotId&&l.open);
   if(!owned)throw Error(tr('Cửa hàng chưa mở.','The shop is closed.'));
@@ -50,7 +64,11 @@ export function initInteriors(game){
   })};
  }
  function roomPlace(next,place){
-  if(place.kind==='shop4')return {...place,shopKit:next.shopKit,shopType:next.shopKit?.shopType??place.shopType};
+  if(place.kind==='shop4'){
+   syncShop4Places();
+   return {...place,holderId:online?(places.find(p=>p.id===place.id)?.holderId??null):place.holderId,
+    shopKit:next.shopKit,shopType:next.shopKit?.shopType??place.shopType};
+  }
   return next.club?{...place,...next.club,id:place.id,label:next.club.name}:place;
  }
  function updateView(next){
@@ -63,7 +81,7 @@ export function initInteriors(game){
   view.update(room);
  }
  const entrances=createEntrances(game),places=entrances.places;
- const api={get active(){return !!room||!!external;},get snapshot(){return room;},places,render,enter,leave,setShop4Places(next=[]){if(!getV2Enabled())return;for(let i=places.length-1;i>=0;i--)if(places[i].id.startsWith('shop4:'))places.splice(i,1);for(const p of next)if(p?.kind==='shop4'&&p.id?.startsWith('shop4:'))places.push(p);},transition:fade,setQuanPlaces(stalls){for(let i=places.length-1;i>=0;i--)if(places[i].id.startsWith('quan:'))places.splice(i,1);for(const st of stalls){const base=placeById(st.facade);if(base&&st.open!==false&&st.mode!=='cart')places.push({...base,id:'quan:'+(st.account_id||'solo'),kind:'quan',label:st.name,owner:st.account_id||'solo'});}},setClubPlaces(clubPlaces=[]){for(let i=places.length-1;i>=0;i--)if(places[i].id.startsWith('club:'))places.splice(i,1);for(const p of clubPlaces)if(p?.id?.startsWith('club:'))places.push(p);entrances.setClubPlaces?.(clubPlaces);},get stats(){return {enterMs:api.enterMs,budget:view?.budget,prefetched:!!cache};},adopt(adapter){if(adapter)game.ui.closeDialogue?.();external=adapter;if(adapter)dropCache();game.audio?.setInterior?.(!!adapter);document.body.classList.toggle('interiorInside',!!adapter);},prefetch};game.interior=api;
+ const api={get active(){return !!room||!!external;},get snapshot(){return room;},places,render,enter,leave,setShop4Places,transition:fade,setQuanPlaces(stalls){for(let i=places.length-1;i>=0;i--)if(places[i].id.startsWith('quan:'))places.splice(i,1);for(const st of stalls){const base=placeById(st.facade);if(base&&st.open!==false&&st.mode!=='cart')places.push({...base,id:'quan:'+(st.account_id||'solo'),kind:'quan',label:st.name,owner:st.account_id||'solo'});}},setClubPlaces(clubPlaces=[]){for(let i=places.length-1;i>=0;i--)if(places[i].id.startsWith('club:'))places.splice(i,1);for(const p of clubPlaces)if(p?.id?.startsWith('club:'))places.push(p);entrances.setClubPlaces?.(clubPlaces);},get stats(){return {enterMs:api.enterMs,budget:view?.budget,prefetched:!!cache};},adopt(adapter){if(adapter)game.ui.closeDialogue?.();external=adapter;if(adapter)dropCache();game.audio?.setInterior?.(!!adapter);document.body.classList.toggle('interiorInside',!!adapter);},prefetch};game.interior=api;
  const button=(host,label,fn)=>{const b=e('button',label,host);b.className='pc-btn';b.type='button';b.onclick=()=>Promise.resolve().then(fn).catch(err=>game.ui.toast(friendly(err.message)));return b;};
  const wait=ms=>new Promise(r=>setTimeout(r,ms));
  async function fade(fn){document.body.classList.add('interiorFade');await wait(180);try{return await fn();}finally{document.body.classList.remove('interiorFade');}}
@@ -73,6 +91,7 @@ export function initInteriors(game){
  function request(body,path='',expectedAccount=account){const next=requests.catch(()=>{}).then(()=>game.net.interior(path,body,expectedAccount));requests=next;return next;}
  async function call(body,path=''){if(!online)return null;const r=await request(body,path);if(!r.ok)throw Error(r.error);return r.data;}
  function prefetch(place){
+  syncShop4Places();
   if(closed||busy||api.active||place.kind==='club')return;
   const token=epoch,owner=identity();
   if(cache?.owner!==owner)dropCache();
@@ -87,6 +106,7 @@ export function initInteriors(game){
   cache={key:cacheKey,owner,tier:game.tier,view:built};cachedAt=performance.now();
  }
  async function enter(place){
+  syncShop4Places();
   if(closed||api.active||busy)return;
   if(place?.kind==='shop4'){if(!getV2Enabled())return;if(!game.net?.online)try{place=soloPlace(place);}catch(error){dropCache();game.ui.toast(friendly(error.message));return;}}
   if(Math.hypot(game.pState.pos.x-place.x,game.pState.pos.z-place.z)>6){game.ui.toast('Đến gần cửa rồi bấm E để vào.');return;}busy=true;const token=++epoch,started=performance.now();online=!!game.net?.online;ownerAccount=game.net?.economyAccountId?.()??null;ownerKey=identity();needsRefresh=false;if(place.kind==='club'&&!online){busy=false;game.ui.toast(friendly('online_required'));return;}account=online?game.net.economyAccountId():null;try{pending=JSON.parse(sessionStorage.getItem('hp3d.interior.pending.'+(account||'solo')));}catch{pending=null;}
@@ -215,7 +235,7 @@ export function initInteriors(game){
  }
  function render(renderer){if(external)return external.render(renderer);if(room?.place.kind==='shop4')try{if(!current(epoch)){return;}if(viewTier!==game.tier)updateView(room);}catch(error){game.ui.toast(friendly(error.message));leave().catch(()=>{});return;}view?.render(renderer);if(view){api.calls=renderer.info.render.calls;api.triangles=renderer.info.render.triangles;}}
  const offInteraction=addInteraction(pos=>closed||api.active?[]:places.filter(p=>Math.hypot(p.x-pos.x,p.z-pos.z)<4).map(p=>({kind:'interior',label:`<b>E</b> — ${document.documentElement.lang==='en'?(p.kind==='shop'?'Go in':'Try this'):(p.kind==='shop'?'Vào quán':'Thử việc này')}: ${p.label}`,d:Math.hypot(p.x-pos.x,p.z-pos.z),run:()=>{document.dispatchEvent(new CustomEvent('hp3d:experience-start',{detail:{source:p.id}}));enter(p);}})));
- let last=0;const offFrame=on('frame',()=>{if(closed||performance.now()-last<400)return;last=performance.now();entrances.update();if(cache&&(cache.owner!==identity()||cache.tier!==game.tier))dropCache();if(api.active){if(room?.place.kind==='shop4'){
+ let last=0;const offFrame=on('frame',()=>{if(closed)return;syncShop4Places();if(performance.now()-last<400)return;last=performance.now();entrances.update();if(cache&&(cache.owner!==identity()||cache.tier!==game.tier))dropCache();if(api.active){if(room?.place.kind==='shop4'){
    try{if(!current(epoch))return;if(!online&&!busy){const p=soloPlace({...room.place,...places.find(p=>p.id===room.place.id)});if(key(p)!==viewKey){updateView(soloSnapshot(room,p));mount();}}else if(viewKey!==key(room.place))updateView(room);}catch(error){game.ui.toast(friendly(error.message));leave().catch(()=>{});}
   }return;}const p=game.pState.pos,near=places.filter(d=>Math.hypot(p.x-d.x,p.z-d.z)<12).sort((a,b)=>Math.hypot(p.x-a.x,p.z-a.z)-Math.hypot(p.x-b.x,p.z-b.z))[0];if(near)prefetch(near);else if(cache&&performance.now()-cachedAt>10000)dropCache();});
  game.ui.registerModal?.({blocking:true,isOpen:()=>api.active,close:leave});

@@ -7,6 +7,12 @@ import {init} from '../../../../js/v2/registry.js';
 import {initInteriors} from '../../../../js/interior/index.js';
 import {emit} from '../../../../js/gamehooks.js';
 import {shop4RoomContract,encodeNode,decodeCell,selectable,shop4Neighbours} from '../../../../js/shared/shop4_room.js';
+import {mount as mountShop4} from '../../../../js/phone/shop4.js';
+import {loadTables} from '../../harness.mjs';
+
+const tables=loadTables(undefined,['economy','shops','places']);
+const lot={id:'lot.k1.nx53b',kind:'front',zone:'k1'};
+tables.shops.lots.push(lot);
 
 export const turn=()=>new Promise(resolve=>setImmediate(resolve));
 export const deferred=()=>{let resolve,reject;const promise=new Promise((a,b)=>{resolve=a;reject=b;});return {promise,resolve,reject};};
@@ -40,9 +46,10 @@ export function harness({online=true,type='banh_da_cua',level=1,cap=4,holder=fal
     setInterval:fn=>{intervals.set(++intervalId,fn);return intervalId;},clearInterval:id=>intervals.delete(id),
     setTimeout:(fn,ms,...args)=>old[6](fn,ms===180?0:ms,...args)});
   init({v2:{search:'?v2=1'}});
-  const place={id:'shop4:lot.k1.nx53b',lotId:'lot.k1.nx53b',kind:'shop4',lotKind:'front',kitMaxLevel:cap,
-    shopType:type,label:'Cửa hàng',x:10,z:20,holderId:holder?'guest':'owner',gameHour:()=>12};
+  const place={id:'shop4:'+lot.id,lotId:lot.id,kind:'shop4',lotKind:'front',kitMaxLevel:cap,
+    shopType:type,label:'Cửa hàng',x:10,z:20,gameHour:()=>12};
   const data={type,level,node:0,others:[],metadata,account:'guest',roomId:'fixture-room',shard:0,
+    holderAccount:holder?'guest':'owner',
     solo:{level,places:[{id:place.lotId,shopType:type,open:true,holder:'solo'}]},handler:null,wire:[],scenes:[],toasts:[]};
   const graph=()=>shop4RoomContract(data.type,data.level);
   const person=(n,id=data.account)=>{const node=graph().nodes[n];return {account_id:id,display_name:id,...encodeNode(n),cell:0,
@@ -58,7 +65,7 @@ export function harness({online=true,type='banh_da_cua',level=1,cap=4,holder=fal
       assert.deepEqual(Object.keys(body).sort(),['action','cell','x','z']);assert.equal(body.cell,0);
       const room=graph(),n=decodeCell(body.x,body.z),node=room.nodes[n];
       assert.ok(node&&(node.activeMask&(1<<(room.level-1))),'active authority node');
-      assert.ok(selectable(node,{isHolder:holder}),'authority permission');
+      assert.ok(selectable(node,{isHolder:data.account===data.holderAccount}),'authority permission');
       assert.ok(shop4Neighbours(room,data.node).includes(n),'every packet must be one real graph edge');
       if(node.kind==='seat'&&data.others.some(p=>p.pose?.node===n||p.pose?.seatId===node.id))return {ok:false,error:'seat_occupied'};
       data.node=n;
@@ -69,14 +76,28 @@ export function harness({online=true,type='banh_da_cua',level=1,cap=4,holder=fal
     render(scene,camera){data.scenes.push(scene);data.camera=camera;}};
   const game={tier,renderer,scene:new THREE.Scene(),camera:new THREE.PerspectiveCamera(),pState:{pos:{x:10,z:20}},
     ui:{toast:s=>data.toasts.push(s),registerModal(){}},audio:{setInterior(){}},shop4:{state:()=>data.solo},
+    shop4Geometry:{lotDoor:()=>({x:10,z:20})},
     net:{online,economyAccountId:()=>data.account,async interior(path,body,account){
       data.wire.push({path,body:structuredClone(body),account});inFlight++;maxInFlight=Math.max(maxInFlight,inFlight);
       try{return await (data.handler?data.handler(body,()=>authority(body)):authority(body));}finally{inFlight--;}
     }}};
   const api=initInteriors(game);
+  // Feed /v1/shop4's owned-lot response through the real phone publisher. The
+  // place mapper deliberately has no holderId; only production may attach it.
+  async function publish(){
+    const account=data.account,host=doc.createElement('div');doc.body.append(host);
+    const state={ok:true,solo:false,level:data.level,wallet:0,cap:0,storage:[],available:[],offers:[],notices:[],queues:{},
+      places:account===data.holderAccount?[{id:place.lotId,kind:'front',holder:data.holderAccount,open:true,
+        shopType:data.type,till:0}]:[]};
+    const off=mountShop4(host,{game},{api:{tables,account,current:()=>data.account===account,
+      state:async()=>structuredClone(state)}});
+    try{for(let i=0;i<4;i++)await turn();}finally{off();host.remove();}
+    return state;
+  }
   return {api,game,place,data,doc,win,graph,person,snapshot,renderer,
+    publish,
     get maxInFlight(){return maxInFlight;},
-    async enter(p=place){await api.enter(p);return api.snapshot;},
+    async enter(p=place){if(online&&holder)await publish();await api.enter(p);return api.snapshot;},
     async click(label){const b=doc.body.querySelectorAll('button').find(b=>b.textContent===label);assert.ok(b,'button '+label);await b.onclick();},
     async poll(){assert.equal(intervals.size,1);await [...intervals.values()][0]();},
     key(key,code=key){const event=new Event('keydown',{cancelable:true});Object.assign(event,{key,code});win.dispatchEvent(event);},
