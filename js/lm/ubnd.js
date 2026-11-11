@@ -201,7 +201,7 @@ export function build(k) {
   }
 
   B.use('sign', k.sign('ỦY BAN NHÂN DÂN THÀNH PHỐ HẢI PHÒNG', { w: 2048, h: 128, bg: '#e6cd7e', fg: '#584e38', border: '', serif: false }));
-  B.color(0xffffff).quad([cx - 10.5, 8.8, zf + .12], [cx + 10.5, 8.8, zf + .12], [cx + 10.5, 10.1, zf + .12], [cx - 10.5, 10.1, zf + .12], [[0, 0], [1, 0], [1, 1], [0, 1]]);
+  B.color(0xffffff).quad([cx - 10.5, 8.8, zf + .22], [cx + 10.5, 8.8, zf + .22], [cx + 10.5, 10.1, zf + .22], [cx - 10.5, 10.1, zf + .22], [[0, 0], [1, 0], [1, 1], [0, 1]]);
   return {
     layout: {
       main: { center: at(-10, 28.5), width: 52, depth: 17, wallHeight: 12.5, roofHeight: 4.4, roof: 'slate' }, blocks,
