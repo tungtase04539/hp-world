@@ -167,3 +167,63 @@ Không có lỗi chức năng NX116 mới được cổng báo, nhưng timeout l
 Sau commit đổi trạng thái, đã chạy lại đúng cổng mặc định bằng `timeout 120s node /work/attach/primer/accept_check.mjs --tag NXXd`, lưu `E/accept_check_partial.txt`/`.exit`: exit **0**, `ACCEPT_SUMMARY ok=1 status=PARTIAL fails=-`, chỉ cảnh báo `report_guessed`. Ở trạng thái PARTIAL, công cụ không chạy lại selected và không kiểm nhánh Provides/evidence dành cho GO; kết quả này chấp nhận báo cáo PARTIAL, không chứng minh test gate đầy đủ đã đạt. Requires/Provides và scope/brands vẫn có audit độc lập được lưu. Self-review cuối `E/self_review.md` ghi gate đầy đủ FAIL; bản sao báo cáo ở `E/NXXd_REPORT.md`. Chỉ báo cáo thay đổi trong vòng sửa này; source hash tính năng/fixture vẫn khớp lần đã kiểm, như `E/acceptance_followup_start.json`.
 
 STATUS: PARTIAL — cổng nghiệm thu đầy đủ hết hạn 2070s; chưa có lần chạy mặc định hoàn tất để chứng nhận GO.
+
+## Fix round NXXdF
+
+Vòng sửa duy nhất này chỉ chỉnh trình bày Today/Likes trong `detail()` và CSS của danh bạ. BASE trong hộp là `588ff10` (snapshot phẳng của rv/NXXd / box/NXXd `03adafb5` theo dispatch); bằng chứng mới ở `/work/evidence/nxxdf/` (E). Phần NXXd phía trên là lịch sử, giữ nguyên các thất bại và giới hạn cũ.
+
+F1–F2: Today thành danh sách nhãn–giá trị gồm Trò chuyện, Mua hàng, Quà và tổng việc nhờ. Trạng thái in đậm bên phải, điểm thưởng trong ngoặc phía sau; mỗi hàng giữ `data-nx116-counter`. Tổng việc nhờ có nhãn `Tổng cộng / Total`. Thiếu dữ liệu vẫn là `Chưa rõ … / … unknown`; quà luôn ghi chưa khả dụng cùng luật quà đúng một lần. Một dòng chữ phụ dưới danh sách gom luật nói chuyện/mua hàng/việc nhờ/không mất điểm. Luật nói chuyện vẫn ghi một lần/ngày game.
+
+F3: Sở thích dùng danh sách flex có xuống dòng, bỏ bullet và thụt lề; mỗi tên là chip dùng token card/line/radius-key. Tên giữ nguyên textContent, kể cả chuỗi markup thử nghiệm và từ rất dài.
+
+Kiểm riêng bước đầu: NX116 22/22 + NX45 giữ nguyên 20/20, tổng **42/42**, không skip/todo/cancel (`E/regression.txt`). Bộ kiểm mới đỏ trên production BASE (`E/base_regression.txt`); giữ toàn bộ assertion hành vi cũ và thêm hai ca VI/EN kiểm trạng thái trước, tổng việc nhờ, không có mẫu `+N · N`, luật quà và thông báo chưa khả dụng xuất hiện đúng một lần.
+
+A5 candidate đã đạt **403 assertions**, cùng ba viewport 390×844, 844×390, 1280×800 và VI+EN; 30 captures trong page do stock shooter mở, một Chromium mỗi lần (`E/browser/results.json`). Thẻ Today cao **305 px VI / 289 px EN**, tương ứng **36,1% / 34,2%** chiều cao 390×844, thấp rõ so với mốc khoảng 60% trong art review. Đo lại cùng fixture trên BASE thực tế là 396 px ở cả hai ngôn ngữ (46,9% viewport), nên mức giảm trực tiếp là 91 px / 107 px (23,0% / 27,0%). Không dùng mốc 60% làm số đo BASE. Đã xem trực tiếp đủ 12 khung Today/Likes của sáu tổ hợp; thẻ hiện đọc như danh sách ngắn, luật thưởng là chữ phụ. Chip xuống dòng tự nhiên, markup vẫn là văn bản. Đang hoàn tất cổng selection/selected; chưa kết luận GO.
+
+
+Các lệnh trong vòng này (chạy từ repo, E=/work/evidence/nxxdf):
+
+```sh
+timeout 600s node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/v2/nx116_contact_cards.test.mjs > "$E/base_regression.txt" 2>&1
+# Lệnh trên chạy trước production edits; 9 pass / 8 assertion failures, 0 skip/todo/cancel.
+timeout 600s node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/v2/nx116_*.test.mjs tests/v2/nx45_contact_detail.test.mjs > "$E/regression.txt" 2>&1
+NX116_OUT="$E/browser" timeout 660s node tests/v2/fixtures/nx116/browser.mjs > "$E/browser.txt" 2>&1
+timeout 120s node /work/attach/primer/test_select.mjs --base "$(git rev-list --max-parents=0 HEAD)" --json --no-cache > "$E/selection.json"
+node /work/attach/NXXd-in/audit.mjs selection "$E/selection.json"
+timeout 1800s node /work/attach/primer/test_select.mjs --base "$(git rev-list --max-parents=0 HEAD)" --run --no-cache > "$E/selected.txt" 2>&1
+```
+
+A5 giữ fixture mount/provider/kit thật, kiểm Back/Close/scroll/focus và chuỗi dài ở cả VI/EN. `NX116_OUT` chỉ cho runner lưu evidence vòng sửa riêng; thêm hash CSS và assertion trình bày, giữ toàn bộ assertion hành vi. Từng tổ hợp có 5 captures; control nhỏ nhất VI **69,1875 × 44 px**, EN **85,75 × 44 px**; document/root/descendant overflow **0**; pageerror/console error/request failure **0**. Xem `E/browser/summary_table.json`, `inspection.json`, `processes_after.json`. Stock launcher bị đóng như runner cũ (SIGTERM rồi SIGKILL sau 5 giây); không còn Chromium/game-shot chạy. Đây là kiểm DOM/chức năng bằng CPU, không phải phép đo hiệu năng hoặc chứng nhận thế giới/GPU.
+
+Selection audit: **80 tệp, full=false** (`E/selection_audit.txt`), chạy sau khi audit xong. E10/XB2a trong nhóm root trượt cùng assertion trên BASE `588ff10`: `tests/npc5/nk1b.test.mjs: host path` chưa gate và cạnh import `ao_geometry.js -> dialects.js` chưa nằm allowlist. Đối chiếu tại worktree `/work/nxxdf-base`, cùng Node/loader, `timeout 600s node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/e10_hermetic_census.test.mjs tests/gfx_xb2a_provides.test.mjs`: 3 pass / 2 fail, exit 1 (`E/base_preexisting.txt`, `.exit`, `preexisting_test_hashes.json`). Không sửa hai lỗi nền này.
+
+Audit phạm vi dùng WRITE_SET **NXXdF** hiện tại; packet NXXd cũ có newOnly và không cho CSS nên không dùng các điều kiện phạm vi đã hết hiệu lực đó. `node "$E/audit.mjs"` tái dùng `scopePattern` của packet và kiểm byte ngoài `detail()`, render/signature, likes text nodes và 45 tệp bảo vệ, gồm contacts/projection/NX45/G12/I1. Kết quả PASS, 5 tệp đúng scope; Activities tabs, chess host API v1 và fishing/kite không đổi. Brands dùng nguyên `node /work/attach/NXXd-in/audit.mjs brands "$BASE"`: PASS, 0 hits. `git diff --check` đạt. Chi tiết: `scope.txt`, `scope.json`, `diff_stat.txt`, `brands.txt`, `final_source_hashes.json`; self-review được chốt sau cổng cuối. Không có dependency/asset hoặc thay đổi ngoài allowlist.
+
+
+Lượt selected đầu chạm timeout **1.800s**, exit **124**, không có dòng tổng kết TEST_SELECT (`E/selected.txt`, `.exit`). Root: 323 tests, 319 pass / 2 lỗi nền / 2 skip; v2: 453 tests, 452 pass / 0 fail / 1 skip. Ba tệp pages đầu đã hoàn tất; hai tệp `nx83_release_fixture_lifetime` và `rel2_release_blockers` bị ngắt giữa chừng. `execution_plan.json` ghi 68/80 tệp xong và 12 tệp còn lại (2 pages + 9 other + 1 server), đường dẫn server giữ tiền tố `server/` khi đưa vào `runTests`. Không coi lượt đầu bị timeout là đạt.
+
+Chạy tiếp chỉ phần chưa hoàn tất bằng bộ chạy primer, không đổi concurrency hoặc nới assertion:
+
+```sh
+timeout 1800s node --input-type=module > "$E/selected_remaining.txt" 2>&1 <<'JS'
+import fs from 'node:fs';
+import {runTests} from '/work/attach/primer/test_select.mjs';
+const tests=JSON.parse(fs.readFileSync('/work/evidence/nxxdf/remaining_tests.json','utf8'));
+process.exitCode=runTests(process.cwd(),tests);
+JS
+```
+
+
+Continuation exit **0**, đã chạy đủ 12 tệp còn lại: pages 22/22, other 104 pass / 0 fail / 14 skip, server 5/5. Dòng nguyên văn (chỉ continuation, không phải tổng giả cho lượt timeout):
+
+```text
+TEST_SELECT pass=131 fail=0 files=12 ms=893760 skip=14
+```
+
+`E/coverage_manifest.json` đối chiếu đủ **80/80 tệp**: root 32 + v2 33 + pages đầu 3 + pages tiếp 2 + other 9 + server 1, không thiếu/thừa. Các skip có sẵn thuộc dữ liệu/lịch sử/asset hoặc môi trường host; không thay test cũ, không dùng skip chứng minh chức năng. NX116/NX45 và A5 không skip. Hai lỗi root đã xác nhận có sẵn trên BASE; không có lỗi assertion mới trong phạm vi. Commit mã: `525b44c` — `NX116: gọn thẻ Hôm nay và Sở thích của người quen`.
+
+Cổng mặc định được chạy sau commit `41b2867` bằng `node /work/attach/primer/accept_check.mjs --tag NXXdF --report docs/NX116_REPORT.md` (kèm `--out` để lưu JSON). Giữ timeout/concurrency/test discovery mặc định, không dùng `--no-tests`. Kết quả **exit 1**, `ACCEPT_SUMMARY ok=0 status=GO fails=tests_timeout`: selector vẫn chọn 80/1321, full=false, bị SIGKILL sau **2.099.783ms** (giới hạn pha test 2.100s), đã tới nhóm other nhưng chưa có summary TEST_SELECT. Không có lỗi todo/skip mới, scope, Provides hoặc uncommitted. Bằng chứng nguyên vẹn: `E/accept_check.txt`, `.json`, `.exit`.
+
+**F1–F3 PASS; nghiệm thu tổng thể PARTIAL.** Lượt đầu timeout và coverage chạy tiếp không thay thế được cổng nguyên lượt. GO ứng viên đã được rút lại; không nới timeout, đổi selector/concurrency hay sửa test ngoài scope. Không còn sửa chức năng được yêu cầu; phần chưa đạt là thời hạn của cổng kiểm tích hợp, tương tự giới hạn đã ghi ở NXXd. `E/self_review.md` chốt từng F1–F3/gate và diff stat cuối. Sau commit trạng thái này chạy lại cùng cổng mặc định để xác nhận báo cáo PARTIAL hợp lệ (`E/accept_check_partial.*`); ở PARTIAL công cụ không chạy lại selected, nên kết quả đó không chứng nhận cổng test đã đạt.
+
+STATUS: PARTIAL

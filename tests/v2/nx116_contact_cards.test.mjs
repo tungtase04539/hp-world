@@ -27,13 +27,36 @@ test('NX116 real mount/kit/npcContacts displays recorded Today counters and the 
   assert.ok(host.querySelector('[data-component="RelationMeter"]'),'actual kit renders the provider list');
   await click(key(host,'contact:'+ID));
   assert.equal(host.textContent.includes('Đã nói hôm nay'),true,'talkDays[current game day]=true is visible');
-  assert.match(host.textContent,/1 \/ 3 hôm nay/);
+  assert.match(host.textContent,/1\/3 hôm nay/);
   assert.match(host.textContent,/Đã dùng lượt hôm nay/);
   assert.match(host.textContent,/Tặng quà chưa khả dụng/);
-  assert.match(host.textContent,/Tổng số việc nhờ đã hoàn thành: 2/);
+  assert.match(host.textContent,/Việc nhờ đã hoàn thành: 2/);
   assert.ok(host.querySelector('.v2k-rel-bar'),'detail uses the full real relationship meter');
   assert.deepEqual(host.querySelectorAll('button').map(b=>b.dataset.i1Key),['back','refresh','close'],'no gift/task action');
 }));
+
+for(const lang of ['vi','en'])test(`NX116 ${lang} Today is a short state-first list with one gift rule`,()=>use(async({host})=>{
+  await click(key(host,'contact:'+ID));
+  const today=host.querySelector('.nx116-today'),list=today.querySelector('dl');
+  assert.ok(list,'counters form a label/value list');
+  assert.deepEqual(list.querySelectorAll('[data-nx116-counter]').map(row=>row.dataset.nx116Counter),['talk','purchase','gift','favours']);
+  for(const name of ['talk','purchase','gift','favours']){
+    const row=list.querySelector(`[data-nx116-counter="${name}"]`);
+    assert.ok(row.querySelector('dt')?.textContent,'label is present');
+    assert.ok(row.querySelector('dd strong')?.textContent,'state is emphasized within the same counter row');
+  }
+  const expected=lang==='en'?['Talk: Talked today (+2)','Buy: 1/3 today (+1 each)','Completed favours: 2 (+10 each)']:
+    ['Trò chuyện: Đã nói hôm nay (+2)','Mua hàng: 1/3 hôm nay (+1 mỗi lần)','Việc nhờ đã hoàn thành: 2 (+10 mỗi việc)'];
+  for(const [i,name]of ['talk','purchase','favours'].entries())assert.ok(counter(host,name).startsWith(expected[i]),counter(host,name));
+  assert.match(counter(host,'favours'),lang==='en'?/Total/:/Tổng cộng/,'completed favours is explicitly a total');
+  assert.doesNotMatch(today.textContent,/\+\d\s·\s\d/,'never lead a counter with the reward');
+  const rule=lang==='en'?'liked +6, neutral +1, disliked +0; once per Vietnam real day':'đúng sở thích +6, bình thường +1, không thích +0; 1 lần/ngày thật Việt Nam';
+  assert.equal(today.textContent.split(rule).length-1,1,'gift rule occurs exactly once');
+  const unavailable=lang==='en'?'Gifts are not available yet':'Tặng quà chưa khả dụng';
+  assert.equal(today.textContent.split(unavailable).length-1,1,'unavailable warning occurs exactly once');
+  assert.ok(counter(host,'gift').includes(rule),'gift rule stays with the gift state');
+  assert.ok(counter(host,'gift').includes(unavailable),'gift row never offers a usable gift');
+},{lang}));
 
 for(const lang of ['vi','en'])test(`NX116 ${lang} authored likes stay absent at 59 and appear at Quen 60 through the same subscription`,()=>use(async({host,doc,f})=>{
   const source=actualRecord();
@@ -51,18 +74,18 @@ test('NX116 zero and 3/3 counters refresh at the same points without gift/task c
   await click(key(host,'contact:'+ID));key(host,'refresh').focus();
   const root=host.querySelector('.i1-phone');root.scrollTop=83;
   change(f,s=>{const row=s.relationship.npcs[ID];row.talkDays={};row.purchaseDays={};row.giftDays={};s.relationship.completions={};});
-  assert.match(counter(host,'talk'),/Chưa nói hôm nay/);assert.match(counter(host,'purchase'),/0 \/ 3 hôm nay/);
+  assert.match(counter(host,'talk'),/Chưa nói hôm nay/);assert.match(counter(host,'purchase'),/0\/3 hôm nay/);
   assert.match(counter(host,'gift'),/Chưa ghi nhận tặng quà hôm nay.*Tặng quà chưa khả dụng/);
-  assert.match(counter(host,'favours'),/Tổng số việc nhờ đã hoàn thành: 0/);
+  assert.match(counter(host,'favours'),/Việc nhờ đã hoàn thành: 0/);
   const refresh=key(host,'refresh');
   change(f,s=>{s.relationship.npcs[ID].purchaseDays[gameTime(T).day]=3;});
-  assert.match(counter(host,'purchase'),/3 \/ 3 hôm nay/);assert.notEqual(key(host,'refresh'),refresh);
+  assert.match(counter(host,'purchase'),/3\/3 hôm nay/);assert.notEqual(key(host,'refresh'),refresh);
   assert.equal(f.value.contacts[0].points,59);assert.equal(doc.activeElement,key(host,'refresh'));assert.equal(root.scrollTop,83);
-  assert.match(host.textContent,/Trò chuyện \+2.*1 lần\/ngày game/);
+  assert.match(host.textContent,/Trò chuyện \+2 \(1 lần\/ngày game\)/);
   assert.match(host.textContent,/Mua hàng \+1.*tối đa 3 lần\/ngày game/);
   assert.match(host.textContent,/đúng sở thích \+6, bình thường \+1, không thích \+0.*1 lần\/ngày thật Việt Nam/);
-  assert.match(host.textContent,/Việc nhờ \+10 mỗi việc hoàn thành riêng biệt/);
-  assert.match(host.textContent,/Không mất điểm khi bạn vắng mặt/);
+  assert.match(host.textContent,/Việc nhờ \+10 mỗi việc/);
+  assert.match(host.textContent,/Không mất điểm khi vắng/);
   assert.doesNotMatch(host.textContent,/Có 1 việc|Còn 1 lần/);
   assert.deepEqual(host.querySelectorAll('button').map(b=>b.dataset.i1Key),['back','refresh','close']);
 }));
@@ -84,11 +107,11 @@ test('NX116 missing and malformed maps show unknown rather than unused daily slo
     next.relationship.completions=bad?.invalid?{invalid:1}:bad;
     f.publish(next);
     assert.match(counter(host,'talk'),/Chưa rõ hôm nay/);assert.match(counter(host,'purchase'),/Chưa rõ số lượt hôm nay/);
-    assert.match(counter(host,'gift'),/Chưa rõ lượt quà hôm nay.*chưa khả dụng/);assert.match(counter(host,'favours'),/hoàn thành: chưa rõ/);
-    assert.doesNotMatch(counter(host,'purchase'),/0 \/ 3/);assert.doesNotMatch(counter(host,'gift'),/Chưa ghi nhận|Còn 1 lần/);
+    assert.match(counter(host,'gift'),/Chưa rõ lượt quà hôm nay.*chưa khả dụng/);assert.match(counter(host,'favours'),/hoàn thành: Chưa rõ tổng số/);
+    assert.doesNotMatch(counter(host,'purchase'),/0\/3/);assert.doesNotMatch(counter(host,'gift'),/Chưa ghi nhận|Còn 1 lần/);
   }
   const old=snapshot();delete old.relationship;f.publish(old);
-  assert.match(counter(host,'talk'),/Chưa rõ/);assert.match(counter(host,'favours'),/chưa rõ/);
+  assert.match(counter(host,'talk'),/Chưa rõ/);assert.match(counter(host,'favours'),/Chưa rõ/);
   f.publish({...snapshot(),records:[]});assert.match(counter(host,'purchase'),/Chưa rõ/);
 }));
 
@@ -100,7 +123,7 @@ test('NX116 online NaN, missing and invalid clocks never fall back to a fabricat
     assert.match(counter(host,'gift'),/Chưa rõ lượt quà hôm nay/);assert.match(counter(host,'favours'),/hoàn thành: 2/);
   }
   delete game.net.weatherClock;f.publish();assert.match(counter(host,'purchase'),/Chưa rõ/);
-  game.net.weatherClock=()=>({now:T});f.publish();assert.match(counter(host,'purchase'),/0 \/ 3 hôm nay/);
+  game.net.weatherClock=()=>({now:T});f.publish();assert.match(counter(host,'purchase'),/0\/3 hôm nay/);
 }));
 
 test('NX116 VN midnight and game-day rollover independently update the open detail through existing notifications',()=>use(async({host,f,clock,doc})=>{
@@ -108,12 +131,12 @@ test('NX116 VN midnight and game-day rollover independently update the open deta
   const initial=key(host,'back');clock.at=T+200;
   assert.equal(gameTime(clock.at).day,gameTime(T).day);assert.notEqual(vnDay(clock.at),vnDay(T));
   f.publish();assert.notEqual(key(host,'back'),initial);
-  assert.match(counter(host,'talk'),/Đã nói hôm nay/);assert.match(counter(host,'purchase'),/1 \/ 3 hôm nay/);
+  assert.match(counter(host,'talk'),/Đã nói hôm nay/);assert.match(counter(host,'purchase'),/1\/3 hôm nay/);
   assert.match(counter(host,'gift'),/Chưa ghi nhận tặng quà hôm nay/);
   const midnight=key(host,'back'),date=vnDay(clock.at);clock.at=V2_CLOCK_EPOCH_MS+(gameTime(T).day+1)*GAME_DAY_S*1000;
   assert.equal(vnDay(clock.at),date);assert.notEqual(gameTime(clock.at).day,gameTime(T).day);
   f.publish();assert.notEqual(key(host,'back'),midnight);
-  assert.match(counter(host,'talk'),/Chưa nói hôm nay/);assert.match(counter(host,'purchase'),/0 \/ 3 hôm nay/);
+  assert.match(counter(host,'talk'),/Chưa nói hôm nay/);assert.match(counter(host,'purchase'),/0\/3 hôm nay/);
   assert.match(counter(host,'gift'),/Chưa ghi nhận tặng quà hôm nay/);
   assert.equal(doc.activeElement,key(host,'back'));assert.equal(root.scrollTop,91);
   const emptyDay=key(host,'back');clock.at+=GAME_DAY_S*1000;f.publish();
@@ -169,7 +192,7 @@ test('NX116 two mounts share leases and a borrowed subscription each, without ca
     assert.match(host.textContent,/Trà sen/);assert.match(other.textContent,/Lotus tea/);assert.equal(f.counts.listeners,2);
     for(const selector of ['[data-nx45-contacts]','[data-i1-phone]','[data-v2kit]'])assert.equal(doc.querySelectorAll('link'+selector).length,1);
     const link=doc.querySelector('link[data-nx45-contacts]');a();a();assert.equal(f.counts.listeners,1);assert.equal(link.isConnected,true);
-    change(f,s=>{s.relationship.completions.third='favour:'+ID;});assert.match(counter(other,'favours'),/Total completed favours: 3/);
+    change(f,s=>{s.relationship.completions.third='favour:'+ID;});assert.match(counter(other,'favours'),/Completed favours: 3/);
     b();b();assert.equal(f.counts.listeners,0);assert.equal(f.counts.disposals,0);assert.equal(doc.head.children.length,0);
   }finally{a?.();b?.();globalThis.fetch=oldFetch;globalThis.setInterval=oldInterval;}
 }));

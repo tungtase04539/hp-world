@@ -8,7 +8,7 @@ import {createHash} from 'node:crypto';
 import {chromium} from '/usr/local/lib/node_modules/playwright-core/index.mjs';
 
 const repo=fileURLToPath(new URL('../../../../',import.meta.url));
-const out='/work/evidence/nxxd/browser',port=9216,shotPort=8116;
+const out=process.env.NX116_OUT??'/work/evidence/nxxd/browser',port=9216,shotPort=8116;
 fs.mkdirSync(out,{recursive:true});
 const log=fs.openSync(path.join(out,'game-shot.log'),'w');
 const args=['600s',process.execPath,'/opt/box/game-shot.mjs','--root',repo,'--name','nx116-fixture','--out',path.join(out,'stock'),
@@ -20,7 +20,7 @@ const done=new Promise(resolve=>{shooter.once('exit',(code,signal)=>resolve({cod
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const result={mode:'CPU DOM layout/function: real mount, lifecycle, kit and npcContacts; local fixture; no world or GPU claim',
   command:`timeout ${args.join(' ')}`,assertions:[],captures:[],errors:[],consoleErrors:[],requests:[],pass:false,
-  hashes:Object.fromEntries(['js/phone/npc_contacts.js','js/npc80/contacts.js','tests/v2/fixtures/nx116/contacts.mjs',
+  hashes:Object.fromEntries(['js/phone/npc_contacts.js','css/v2/npc_contacts.css','js/npc80/contacts.js','tests/v2/fixtures/nx116/contacts.mjs',
     'tests/v2/fixtures/nx116/contacts.html','tests/v2/fixtures/nx116/snapshots.mjs','tests/v2/fixtures/nx116/browser.mjs']
     .map(p=>[p,createHash('sha256').update(fs.readFileSync(path.join(repo,p))).digest('hex')]))};
 const save=()=>fs.writeFileSync(path.join(out,'results.json'),JSON.stringify(result,null,2)+'\n');
@@ -89,6 +89,25 @@ try{
       await row.press('Enter');await page.waitForSelector('.nx116-likes');
       check(await page.locator(selector('back')).evaluate(el=>el===document.activeElement),tag+': detail focuses Back');
       check(await page.locator('.v2k-relation-meter').getAttribute('data-component')==='RelationMeter',tag+': actual kit detail meter');
+      const cards=await page.evaluate(()=>{
+        const today=document.querySelector('.nx116-today'),likes=document.querySelector('.nx116-likes ul'),style=getComputedStyle(likes);
+        return {height:today.getBoundingClientRect().height,rows:[...today.querySelectorAll('[data-nx116-counter]')].map(row=>{
+          const label=row.querySelector('dt'),state=row.querySelector('dd strong');
+          return {key:row.dataset.nx116Counter,text:row.textContent,label:label.getBoundingClientRect().x,
+            state:state.getBoundingClientRect().x,weight:getComputedStyle(state).fontWeight};
+        }),text:today.textContent,likes:{listStyle:style.listStyleType,display:style.display,wrap:style.flexWrap,
+          margin:style.margin,padding:style.padding,gap:style.gap,
+          chips:[...likes.children].map(li=>{const s=getComputedStyle(li);return {text:li.textContent,children:li.children.length,
+            wrap:s.overflowWrap,minWidth:s.minWidth,border:s.borderTopWidth,radius:s.borderTopLeftRadius};})}};
+      });
+      (result.presentation??=[]).push({tag,...cards});save();
+      check(cards.rows.length===4&&cards.rows.every(row=>row.state>row.label&&Number(row.weight)>=600),tag+': four label/value rows with bold states on the right');
+      check(!/\+\d\s·\s\d/.test(cards.text),tag+': counters lead with state');
+      const rule=lang==='en'?'liked +6, neutral +1, disliked +0; once per Vietnam real day':'đúng sở thích +6, bình thường +1, không thích +0; 1 lần/ngày thật Việt Nam';
+      check(cards.text.split(rule).length===2,tag+': gift rule occurs once');
+      check(cards.likes.listStyle==='none'&&cards.likes.display==='flex'&&cards.likes.wrap==='wrap'&&cards.likes.margin==='0px'&&cards.likes.padding==='0px',tag+': likes use a wrapping chip list without bullets or inset');
+      check(cards.likes.chips.every(li=>li.children===0&&li.wrap==='anywhere'&&li.minWidth==='0px'&&parseFloat(li.border)>0&&parseFloat(li.radius)>0),tag+': likes are text-only chips that wrap long content');
+      if(w===390&&h===844)check(cards.height<h*.45,tag+': Today uses less than 45% of the portrait viewport');
       await capture(tag+'-detail');
       await scrollCard('.nx116-today',tag+'-today');await scrollCard('.nx116-likes',tag+'-likes');
       check(await root.evaluate(el=>el.scrollHeight>el.clientHeight),tag+': detail has normal vertical scrolling');
