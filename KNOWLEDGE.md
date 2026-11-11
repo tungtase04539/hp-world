@@ -13743,6 +13743,11 @@ NX05 (08/11): G15c producer có NX05_WORLD_MATERIAL_V1 + materialPort tuỳ ch�
 - IFU chạy lại inputs32/32, bundle REQUIRES43/43, XB7 owner --check và hai metadata pins; parser thật gfx2=1 đủ14key/streetEnabled=true. Provides chỉ1/5; native final tái hiện spawnSync git ENOBUFS trước sửa KNOWLEDGE. Không sửa checker, không thêm heading11/11 trùng; append vào mục này theo task. Acceptance1–6 chưa đạt,288count rows null/UNMEASURED; không chạy probe/diag hoặc nhận số XB10bI thành số mới. no GPU timing, colour or Gate B claim.
 - IFU docs regression kết thúc: TEST_SELECT pass=254 fail=0 files=20 ms=638996 skip=11 (exit0,20/1381,full=false),0TODO; task REQUIRES49/49,3changed-filebrand0hit,whitespace/parity pin/product-source identity đạt. Primer accept_check đạt cho báo cáo PARTIAL sau commit; native final vẫn FAIL ENOBUFS, không nhận hành chính PASS thành nghiệm thu overlay. self_review.md giữ commands, bounds,48parity và288count rows chưa đo.
 
+## NYHa (2026-11-12)
+
+- NX161: `createSoloNeeds` từ chối mọi lệnh đổi needs, đăng ký nguồn và quyết toán sau `close` bằng lỗi/code `solo_needs_closed`, trước đọc tham số, receipt hoặc gọi nguồn/ví. Callback cũ không được ghi đè authority thay thế trên cùng store/viewer.
+- `close` chốt thời gian chơi và state đã offline trong một `store.tx`; chỉ cập nhật RAM/cờ đóng/cache sau khi tx thành công. Lần đầu giữ đúng needsView trước offline; lần sau trả cache. `state` đã đóng chỉ đọc bản đông cứng, `qualityMul(t)` chỉ tính hết buff theo t, không lưu hoặc quyết toán.
+- Hồi quy `tests/v2/nx161_closed_authority.test.mjs` dùng store/ví thật, đếm byte/lần ghi, kiểm callback cũ qua ngày VN, thay authority, tách viewer và rollback khi ví từ chối. Hợp đồng, lệnh kiểm và bằng chứng ở `docs/NX161_REPORT.md`.
 
 ## NYHc (2026-11-12)
 

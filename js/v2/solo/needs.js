@@ -16,10 +16,13 @@ export function createSoloNeeds({ store, tables, wallet, now, context = () => ({
   const at = now(), prior = store.get(prefix + 'state');
   let current = { ...(prior ?? initialNeeds(tables.needs, at)), at, writtenAt: at,
     mode: needMode(tables.needs, context(), at), taskHeavy: false, sleepSince: null };
-  let closed = false;
+  let closed = false, closedValue;
   store.set(prefix + 'state', current);
+  function assertOpen() {
+    if (closed) throw Object.assign(new Error('solo_needs_closed'), { code: 'solo_needs_closed' });
+  }
   function nextState(t) {
-    const ctx = closed ? null : context(), mode = needMode(tables.needs, ctx, t);
+    const ctx = context(), mode = needMode(tables.needs, ctx, t);
     let next = advanceNeeds(tables.needs, current, t);
     if (mode === 'offline') { next.taskHeavy = false; next.sleepSince = null; }
     if (next.sleepSince !== null && ctx?.lastActiveMs > next.sleepSince) next.sleepSince = null;
@@ -46,6 +49,7 @@ export function createSoloNeeds({ store, tables, wallet, now, context = () => ({
     return needsView(next);
   }
   function effect(key, intent, change) {
+    assertOpen();
     if (!validKey(key)) throw new TypeError('bad_idempotency_key');
     const receiptKey = prefix + 'receipt:' + key;
     let next, result;
@@ -63,12 +67,15 @@ export function createSoloNeeds({ store, tables, wallet, now, context = () => ({
     return result;
   }
   function registerSource(kind, source) {
+    assertOpen();
     if (!['home', 'place', 'helper', 'driver'].includes(kind) || typeof source?.holdings !== 'function' || typeof source?.onShort !== 'function') throw new TypeError('invalid_cost_source');
     if (sources.has(kind)) throw new Error('cost_source_registered');
     sources.set(kind, source);
     return () => { if (sources.get(kind) === source) sources.delete(kind); };
   }
-  function runDailyCosts(t = now()) {
+  function runDailyCosts(t = undefined) {
+    assertOpen();
+    if (t === undefined) t = now();
     const day = vnDay(t), played = store.get(prefix + 'played');
     const minutes = (playtime ? playtime.usedTodayS(viewerId) : played?.day === day ? played.seconds : 0) / MINUTE_S;
     if (!isDayPlayed(minutes)) return { charge: [], short: [] };
@@ -99,15 +106,34 @@ export function createSoloNeeds({ store, tables, wallet, now, context = () => ({
     });
   }
   return Object.freeze({ store, registerSource, runDailyCosts,
-    state(t = now()) { const result = advance(t); if (wallet) runDailyCosts(t); return result; },
-    consume({ kind, id, tasty = false, key }) { return effect(key, { action: 'consume', kind, id, tasty }, s => consumeNeeds(tables, s, { kind, id, tasty })); },
-    sleep(key) { return effect(key, { action: 'sleep' }, s => ({ ...s, mode: 'sleep', sleepSince: s.at })); },
+    state(t = undefined) {
+      if (closed) return needsView(current);
+      if (t === undefined) t = now();
+      const result = advance(t); if (wallet) runDailyCosts(t); return result;
+    },
+    consume(input) {
+      assertOpen();
+      const { kind, id, tasty = false, key } = input;
+      return effect(key, { action: 'consume', kind, id, tasty }, s => consumeNeeds(tables, s, { kind, id, tasty }));
+    },
+    sleep(key) { assertOpen(); return effect(key, { action: 'sleep' }, s => ({ ...s, mode: 'sleep', sleepSince: s.at })); },
     heavyTask(on, key) {
+      assertOpen();
       if (typeof on !== 'boolean') throw new TypeError('bad_heavy_task');
       return effect(key, { action: 'heavy', on }, s => ({ ...s, taskHeavy: on,
         mode: s.mode === 'offline' ? 'offline' : on ? 'heavy' : needMode(tables.needs, context(), s.at) }));
     },
-    qualityMul(t = now()) { return needsQualityMul(tables.needs, { refreshedUntil: advance(t).buffUntil }, t); },
-    close(t = now()) { const value = advance(t, true); closed = true; current.mode = 'offline'; store.set(prefix + 'state', current); return value; },
+    qualityMul(t = now()) {
+      return needsQualityMul(tables.needs, { refreshedUntil: closed ? current.refreshedUntil : advance(t).buffUntil }, t);
+    },
+    close(t = undefined) {
+      if (closed) return closedValue;
+      if (t === undefined) t = now();
+      const next = { ...nextState(t), writtenAt: t }, value = needsView(next);
+      next.mode = 'offline';
+      store.tx(q => { meter(q, next); q.set(prefix + 'state', next); });
+      current = next; closed = true; closedValue = value;
+      return value;
+    },
   });
 }
