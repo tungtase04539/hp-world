@@ -2,8 +2,9 @@
 // another producer's placement stream.
 import {STREET_RULES,STREET_SIGN_SYSTEM} from './street_data.js';
 import {rng} from './seed.js';
-import {reservePlacement} from './layout.js';
-import {finishDressingPlan} from './context.js';
+import {reservePlacementSteps} from './layout.js';
+import {finishDressingPlanSteps} from './context.js';
+import {createCheckpoint,drain,stableSortSteps,arraySteps,filterSteps,freezeSteps,someSteps} from './slices.js';
 
 const profiles=['T3','T2','T2M','T1','T0'];
 const collections=['items','wires','facades','bikes','bikeRows','decals','seats'];
@@ -48,7 +49,7 @@ function ranges(S,P){
  const points=P.map(([x,z])=>project(S,x,z));
  return [Math.min(...points.map(q=>q[0])),Math.max(...points.map(q=>q[0])),Math.min(...points.map(q=>q[1])),Math.max(...points.map(q=>q[1]))];
 }
-function patch(state,S,source){
+function* patchSteps(state,S,source,cp){
  const I=state.input,p=poseOf(source.parent),[a,l]=project(S,source.x??p.x,source.z??p.z);
  // Clip in the pavement frame before surface sampling. This stays a rectangle,
  // so the supported XB3 unit-quad batch needs no custom shader or tessellator.
@@ -63,7 +64,7 @@ function patch(state,S,source){
  const nx=Math.max(2,Math.ceil((a1-a0)/.1)),nz=Math.max(2,Math.ceil((l1-l0)/.1));
  if(nx*nz>4096)return {reason:'footprint-size'};
  for(let i=0;i<=nx;i++)for(let j=0;j<=nz;j++){
-  const [xx,zz]=point(S,a0+(a1-a0)*i/nx,l0+(l1-l0)*j/nz),yy=I.groundY(xx,zz);
+  yield* cp();const [xx,zz]=point(S,a0+(a1-a0)*i/nx,l0+(l1-l0)*j/nz),yy=I.groundY(xx,zz);
   if(!Number.isFinite(yy)||Math.abs(yy-y-dx*(xx-x)-dz*(zz-z))>.0005)return {reason:'step'};
   if(source.limit&&!inside(source.limit,xx,zz)||source.limits&&!source.limits.some(P=>inside(P,xx,zz)))return {reason:'parent-footprint'};
   if(I.openReal(xx,zz)||I.featured(xx,zz))return {reason:'water-or-clear-zone'};
@@ -90,11 +91,11 @@ function patch(state,S,source){
   pose:{x,y,z,yaw:Math.atan2(-S.uz,S.ux)},scale:[1,1,1],normal,quad,footprint,bounds,
   surface:{y,normal,footprint,materialRow:hostId},bodyFootprint:{polygon:footprint,space:'world',minY:bounds[1],maxY:bounds[4]+.002}}};
 }
-function rowStretches(state,S,row){
+function* rowStretchesSteps(state,S,row,cp){
  const P=polygon(row);if(!P)return [];
  const members=state.bikes.filter(b=>b.groupId&&b.groupId===row.groupId),polys=members.length?members.map(polygon).filter(Boolean):[P];
  if(members.length&&polys.length!==members.length)return [];
- const intervals=polys.map(p=>({range:ranges(S,p),polygon:p})).sort((a,b)=>a.range[0]-b.range[0]);
+ const intervals=[];for(const p of polys){intervals.push({range:ranges(S,p),polygon:p});yield* cp();}yield* stableSortSteps(intervals,(a,b)=>a.range[0]-b.range[0],cp);
  const stretches=[];
  for(const {range:[a,b,l0,l1],polygon:P} of intervals){
   const prior=stretches.at(-1);
@@ -113,7 +114,7 @@ function overlaps(A,B){
  return true;
 }
 
-export const decalsPass={id:8,name:'decals',run(state){
+export const decalsPass={id:8,name:'decals',run(state){return drain(decalsPass.steps(state));},*steps(state,cp=createCheckpoint()){
  const sources=[],sourceSkips=[],sides=new Map(state.input.sides.map(S=>[S.id,S])),usedSeats=new Set();
  const cells=state.visitCells?new Set(state.visitCells):null;
  const add=(parent,collection,row,source,probability,slot,more={})=>{
@@ -121,13 +122,15 @@ export const decalsPass={id:8,name:'decals',run(state){
   const id=parent.id+'/decal/'+source+'/'+slot;
   sources.push({id,parent,collection,row,source,probability,width:.65,depth:.5,...more});
  };
- for(const pole of state.items.filter(p=>p.kind==='pole').sort((a,b)=>compare(a.id,b.id))){
+ for(const pole of yield* stableSortSteps(yield* filterSteps(state.items,p=>p.kind==='pole',cp),(a,b)=>compare(a.id,b.id),cp)){
+  yield* cp();
   if(rng(pole.side,pole.id+':pole_base',8)()<.7)add(pole,'items','xd3_d_pole_base','pole_base',.7,'base',{width:.55,depth:.55});
  }
- for(const row of [...state.bikeRows].sort((a,b)=>compare(a.id,b.id))){
+ for(const row of yield* stableSortSteps(yield* arraySteps(state.bikeRows,cp),(a,b)=>compare(a.id,b.id),cp)){
+  yield* cp();
   const S=sides.get(row.side);if(!S)continue;
   const P=polygon(row);if(!P){sourceSkips.push({cell:row.cell,reason:'row-footprint-unavailable'});continue;}
-  const stretches=rowStretches(state,S,row);
+  const stretches=yield* rowStretchesSteps(state,S,row,cp);
   if(!stretches.length)sourceSkips.push({cell:row.cell,reason:'row-members-unavailable'});
   for(const [index,stretch] of stretches.entries()){
    const count=Math.floor((stretch.b-stretch.a+1e-7)/4);
@@ -137,7 +140,8 @@ export const decalsPass={id:8,name:'decals',run(state){
    }
   }
  }
- for(const B of [...state.bays].sort((a,b)=>compare(a.id,b.id))){
+ for(const B of yield* stableSortSteps(yield* arraySteps(state.bays,cp),(a,b)=>compare(a.id,b.id),cp)){
+  yield* cp();
   if(!active(state,B)){const C=state.choices[B.id];sourceSkips.push({cell:B.cell,reason:C?.overlays.includes('PARK_EDGE')&&!C.parkGate?'park-gate-unavailable':C?.hour===null?'clock-unavailable':'inactive-bay'});continue;}
   const C=state.choices[B.id],U=STREET_RULES.ground_uses[C.groundUse],S=sides.get(B.side);if(!S)continue;
   const table={...U.decals};
@@ -145,7 +149,7 @@ export const decalsPass={id:8,name:'decals',run(state){
   // probability or an alias to unrelated published artwork.
   const shopRow=STREET_SIGN_SYSTEM.shop_types[C.shopType]?.decal;
   if(shopRow&&!Object.hasOwn(table,shopRow))continue;
-  const seats=state.seats.filter(r=>r.bayId===B.id&&polygon(r)).sort((a,b)=>compare(a.id,b.id));
+  const seats=yield* stableSortSteps(yield* filterSteps(state.seats,r=>r.bayId===B.id&&polygon(r),cp),(a,b)=>compare(a.id,b.id),cp);
   // An eligible seated source gets one authored trial, including when that
   // trial fails. The independent tea path must not give it another chance.
   if(Object.keys(table).length)for(const seat of seats)usedSeats.add(seat.groupId??seat.id);
@@ -166,7 +170,8 @@ export const decalsPass={id:8,name:'decals',run(state){
    add(B,'bays',row,'overlay:'+overlay,p,index,{x:B.pose.x+S.ux*(index-.5)*.8+B.normal[0]*1.2,z:B.pose.z+S.uz*(index-.5)*.8+B.normal[2]*1.2});
   }
  }
- for(const seat of [...state.seats].sort((a,b)=>compare(a.id,b.id))){
+ for(const seat of yield* stableSortSteps(yield* arraySteps(state.seats,cp),(a,b)=>compare(a.id,b.id),cp)){
+  yield* cp();
   if(usedSeats.has(seat.groupId??seat.id)||seat.quan!=='tra_da'||!polygon(seat)||state.hour===null)continue;
   usedSeats.add(seat.groupId??seat.id);
   const bay=state.input.bays.find(b=>b.id===seat.bayId);if(bay&&!active(state,bay))continue;
@@ -178,19 +183,19 @@ export const decalsPass={id:8,name:'decals',run(state){
  // placements. Same-height overlap is avoided by a stable canonical winner.
  const candidates=[],failures=[...sourceSkips];
  for(const source of sources){
-  const result=patch(state,sides.get(source.parent.side),source);
+  yield* cp();const result=yield* patchSteps(state,sides.get(source.parent.side),source,cp);
   const p=poseOf(source.parent),cell=Math.floor(p.x/300)+':'+Math.floor(p.z/300);
   if(result.reason){failures.push({cell,reason:result.reason});continue;}
   candidates.push(result.descriptor);
  }
  for(const f of failures)if(!cells||cells.has(f.cell))bump(stats.rejected,f.reason);
- candidates.sort((a,b)=>compare(a.id,b.id));
+ yield* stableSortSteps(candidates,(a,b)=>compare(a.id,b.id),cp);
  const byCell=new Map();for(const d of candidates){const rows=byCell.get(d.cell)??[];rows.push(d);byCell.set(d.cell,rows);}
  for(const d of candidates){
-  if(cells&&!cells.has(d.cell))continue;
+  yield* cp();if(cells&&!cells.has(d.cell))continue;
   if(state.decals.some(r=>r.id===d.id))continue;
-  if(byCell.get(d.cell).some(other=>compare(other.id,d.id)<0&&overlaps(other,d))){bump(stats.rejected,'surface-overlap');continue;}
-  if(reservePlacement(state,d)){stats.planned++;bump(stats.sources,d.source);}else bump(stats.rejected,'reservation');
+  if(yield* someSteps(byCell.get(d.cell),other=>compare(other.id,d.id)<0&&overlaps(other,d),cp)){bump(stats.rejected,'surface-overlap');continue;}
+  if(yield* reservePlacementSteps(state,d,cp)){stats.planned++;bump(stats.sources,d.source);}else bump(stats.rejected,'reservation');
  }
  state.stats.decals=stats;
 }};
@@ -198,20 +203,22 @@ export const decalsPass={id:8,name:'decals',run(state){
 /** Parent selection is independent of child costs. Keep this finalizer at the
  * composition boundary; finishDressingPlan remains the sequence authority.
  * Child caps cannot remove a mandatory pole or an otherwise retained row. */
-export function finishStreetDecalPlan(state,profile='T3'){
+export function finishStreetDecalPlan(state,profile='T3'){return drain(finishStreetDecalPlanSteps(state,profile));}
+export function* finishStreetDecalPlanSteps(state,profile='T3',cp=createCheckpoint()){
  const stop=profiles.indexOf(profile);if(stop<0)throw Error('Unknown profile '+profile);
  let allowed=state.decals,canonicalSeq=null,out;
  for(let i=0;i<=stop;i++){
-  const parentPlan=finishDressingPlan({...state,decals:[]},profiles[i]);
-  const ids=new Set([...collections.filter(k=>k!=='decals').flatMap(k=>parentPlan[k]??[]),...parentPlan.input.bays].map(r=>r.id));
-  allowed=allowed.filter(d=>ids.has(d.parentId));
-  out=finishDressingPlan({...state,decals:allowed},profiles[i]);
-  if(!canonicalSeq)canonicalSeq=new Map(collections.flatMap(k=>out[k]??[]).map(r=>[r.id,r.seq]));
+  out=null;let parentPlan=yield* finishDressingPlanSteps({...state,decals:[]},profiles[i],cp);
+  const ids=new Set();for(const k of collections)if(k!=='decals')for(const r of parentPlan[k]??[]){ids.add(r.id);yield* cp();}
+  for(const r of parentPlan.input.bays){ids.add(r.id);yield* cp();}
+  parentPlan=null;allowed=yield* filterSteps(allowed,d=>ids.has(d.parentId),cp);
+  out=yield* finishDressingPlanSteps({...state,decals:allowed},profiles[i],cp);
+  if(!canonicalSeq){canonicalSeq=new Map();for(const k of collections)for(const r of out[k]??[]){canonicalSeq.set(r.id,r.seq);yield* cp();}}
   allowed=out.decals;
  }
  // Copy the canonical T3 sequences emitted by finishDressingPlan; never create
  // a placement-order counter or renumber surviving child identities.
  const result={...out};
- for(const k of collections)result[k]=out[k].map(r=>({...r,seq:canonicalSeq.get(r.id)}));
- return freeze(result);
+ for(const k of collections){result[k]=[];for(const r of out[k]){result[k].push({...r,seq:canonicalSeq.get(r.id)});yield* cp();}}
+ return yield* freezeSteps(result,cp);
 }

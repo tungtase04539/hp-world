@@ -1,0 +1,3090 @@
+{
+  "version": 1,
+  "exclusions": [
+    {
+      "file": "content/gfx/kits/*.json",
+      "reason": "Reviewed direct kit specifications: vi/en annotate architectural design, not player copy. tools/gfx/kits_normalize.mjs explicitly treats both keys as metadata; js/gfx/kits/grammar.js and LOD assemblers consume dimensions and material parameters. This pattern covers only direct JSON files, never subdirectories."
+    },
+    {
+      "file": "content/gfx/veg/species.json",
+      "reason": "Reviewed species specification: Vietnamese species labels document the vegetation design. tools/gfx/xb6_data.mjs compiles geometry, material and seasonal parameters into render data; these labels have no player text consumer. Other vegetation JSON stays in scope."
+    },
+    {
+      "file": "content/v2/look_kit.json",
+      "reason": "Reviewed D4 appearance design catalogue: vi names annotate garment, hair and prop geometry/material specifications. docs/v2/design/D4/SPEC.md describes this kit-authoring source; no browser module loads it as player copy. Other appearance and food-look catalogues stay in scope."
+    }
+  ],
+  "baseline": {
+    "findings": [
+      {
+        "file": "content/gfx/veg/understory.json",
+        "pointer": "/shrubs/0",
+        "code": "MISSING_EN",
+        "vi": "hoa trang (mẫu đơn đỏ)",
+        "en": null
+      },
+      {
+        "file": "content/gfx/veg/understory.json",
+        "pointer": "/shrubs/1",
+        "code": "MISSING_EN",
+        "vi": "chuỗi ngọc vàng",
+        "en": null
+      },
+      {
+        "file": "content/gfx/veg/understory.json",
+        "pointer": "/shrubs/2",
+        "code": "MISSING_EN",
+        "vi": "dâm bụt",
+        "en": null
+      },
+      {
+        "file": "content/gfx/veg/understory.json",
+        "pointer": "/shrubs/3",
+        "code": "MISSING_EN",
+        "vi": "hoa giấy",
+        "en": null
+      },
+      {
+        "file": "content/gfx/veg/understory.json",
+        "pointer": "/shrubs/4",
+        "code": "MISSING_EN",
+        "vi": "cẩm tú mai",
+        "en": null
+      },
+      {
+        "file": "content/gfx/veg/understory.json",
+        "pointer": "/shrubs/5",
+        "code": "MISSING_EN",
+        "vi": "cô tòng / lá màu",
+        "en": null
+      },
+      {
+        "file": "content/gfx/veg/understory.json",
+        "pointer": "/shrubs/6",
+        "code": "MISSING_EN",
+        "vi": "trúc đào",
+        "en": null
+      },
+      {
+        "file": "content/gfx/veg/understory.json",
+        "pointer": "/shrubs/7",
+        "code": "MISSING_EN",
+        "vi": "cỏ lan chi",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food.json",
+        "pointer": "/jobs/banh_da_cua/loop/0",
+        "code": "MISSING_EN",
+        "vi": "Giã cua theo nhịp",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food.json",
+        "pointer": "/jobs/banh_da_cua/loop/1",
+        "code": "MISSING_EN",
+        "vi": "Lọc lấy nước",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food.json",
+        "pointer": "/jobs/banh_da_cua/loop/2",
+        "code": "MISSING_EN",
+        "vi": "Đun nồi riêu",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food.json",
+        "pointer": "/jobs/banh_da_cua/loop/3",
+        "code": "MISSING_EN",
+        "vi": "Canh lúc riêu nổi tảng",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food.json",
+        "pointer": "/jobs/banh_da_cua/loop/4",
+        "code": "MISSING_EN",
+        "vi": "Trụng bánh đa đỏ",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food.json",
+        "pointer": "/jobs/banh_da_cua/loop/5",
+        "code": "MISSING_EN",
+        "vi": "Xếp rau, chả, hành",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food.json",
+        "pointer": "/jobs/banh_da_cua/loop/6",
+        "code": "MISSING_EN",
+        "vi": "Chan nước dùng",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food.json",
+        "pointer": "/jobs/banh_da_cua/rieu/stages/0",
+        "code": "MISSING_EN",
+        "vi": "Đục",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food.json",
+        "pointer": "/jobs/banh_da_cua/rieu/stages/1",
+        "code": "MISSING_EN",
+        "vi": "Sủi",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food.json",
+        "pointer": "/jobs/banh_da_cua/rieu/stages/2",
+        "code": "MISSING_EN",
+        "vi": "Kết",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food.json",
+        "pointer": "/jobs/banh_da_cua/rieu/stages/3",
+        "code": "MISSING_EN",
+        "vi": "Nổi tảng",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food.json",
+        "pointer": "/jobs/banh_da_cua/rieu/stages/4",
+        "code": "MISSING_EN",
+        "vi": "Vỡ tảng",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food.json",
+        "pointer": "/jobs/banh_da_cua/vessels/vs.to",
+        "code": "MISSING_EN",
+        "vi": "Tô sứ",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food.json",
+        "pointer": "/jobs/banh_mi_que/loop/0",
+        "code": "MISSING_EN",
+        "vi": "Xếp que lên than",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food.json",
+        "pointer": "/jobs/banh_mi_que/loop/1",
+        "code": "MISSING_EN",
+        "vi": "Lật đúng lúc",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food.json",
+        "pointer": "/jobs/banh_mi_que/loop/2",
+        "code": "MISSING_EN",
+        "vi": "Dời que",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food.json",
+        "pointer": "/jobs/banh_mi_que/loop/3",
+        "code": "MISSING_EN",
+        "vi": "Quạt than (Thợ cả)",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food.json",
+        "pointer": "/jobs/banh_mi_que/loop/4",
+        "code": "MISSING_EN",
+        "vi": "Rạch, quét pa-tê",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food.json",
+        "pointer": "/jobs/banh_mi_que/loop/5",
+        "code": "MISSING_EN",
+        "vi": "Gói giấy, đưa khách",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food.json",
+        "pointer": "/jobs/banh_mi_que/vessels/vs.giay_kraft",
+        "code": "MISSING_EN",
+        "vi": "Giấy gói",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food.json",
+        "pointer": "/jobs/ca_phe/loop/0",
+        "code": "MISSING_EN",
+        "vi": "Cho cà phê, nén",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food.json",
+        "pointer": "/jobs/ca_phe/loop/1",
+        "code": "MISSING_EN",
+        "vi": "Chế nước ủ",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food.json",
+        "pointer": "/jobs/ca_phe/loop/2",
+        "code": "MISSING_EN",
+        "vi": "Chờ nở",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food.json",
+        "pointer": "/jobs/ca_phe/loop/3",
+        "code": "MISSING_EN",
+        "vi": "Chế đầy",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food.json",
+        "pointer": "/jobs/ca_phe/loop/4",
+        "code": "MISSING_EN",
+        "vi": "Canh giọt",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food.json",
+        "pointer": "/jobs/ca_phe/loop/5",
+        "code": "MISSING_EN",
+        "vi": "Pha theo món",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food.json",
+        "pointer": "/jobs/ca_phe/loop/6",
+        "code": "MISSING_EN",
+        "vi": "Thêm đá, đưa ly",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food.json",
+        "pointer": "/jobs/ca_phe/vessels/vs.ly_cao",
+        "code": "MISSING_EN",
+        "vi": "Cốc cao",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food.json",
+        "pointer": "/jobs/ca_phe/vessels/vs.ly_thap",
+        "code": "MISSING_EN",
+        "vi": "Cốc thấp",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food.json",
+        "pointer": "/jobs/nem_cua_be/loop/0",
+        "code": "MISSING_EN",
+        "vi": "Chọn cua bể (Thợ cả)",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food.json",
+        "pointer": "/jobs/nem_cua_be/loop/1",
+        "code": "MISSING_EN",
+        "vi": "Trộn nhân theo tỉ lệ",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food.json",
+        "pointer": "/jobs/nem_cua_be/loop/2",
+        "code": "MISSING_EN",
+        "vi": "Trải bánh đa nem",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food.json",
+        "pointer": "/jobs/nem_cua_be/loop/3",
+        "code": "MISSING_EN",
+        "vi": "Cuộn vuông",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food.json",
+        "pointer": "/jobs/nem_cua_be/loop/4",
+        "code": "MISSING_EN",
+        "vi": "Rán lửa nhỏ",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food.json",
+        "pointer": "/jobs/nem_cua_be/loop/5",
+        "code": "MISSING_EN",
+        "vi": "Vớt ra nghỉ",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food.json",
+        "pointer": "/jobs/nem_cua_be/loop/6",
+        "code": "MISSING_EN",
+        "vi": "Rán lửa to",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food.json",
+        "pointer": "/jobs/nem_cua_be/loop/7",
+        "code": "MISSING_EN",
+        "vi": "Bày đĩa",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food.json",
+        "pointer": "/jobs/nem_cua_be/vessels/vs.dia_oval",
+        "code": "MISSING_EN",
+        "vi": "Đĩa bầu dục",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food.json",
+        "pointer": "/jobs/phu_bep/loop/0",
+        "code": "MISSING_EN",
+        "vi": "Phiếu món vào ray",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food.json",
+        "pointer": "/jobs/phu_bep/loop/1",
+        "code": "MISSING_EN",
+        "vi": "Rửa (Học việc)",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food.json",
+        "pointer": "/jobs/phu_bep/loop/2",
+        "code": "MISSING_EN",
+        "vi": "Nhặt rau",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food.json",
+        "pointer": "/jobs/phu_bep/loop/3",
+        "code": "MISSING_EN",
+        "vi": "Thái theo nhịp",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food.json",
+        "pointer": "/jobs/phu_bep/loop/4",
+        "code": "MISSING_EN",
+        "vi": "Nấu",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food.json",
+        "pointer": "/jobs/phu_bep/loop/5",
+        "code": "MISSING_EN",
+        "vi": "Bày món",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food.json",
+        "pointer": "/jobs/phu_bep/loop/6",
+        "code": "MISSING_EN",
+        "vi": "Ra món",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food.json",
+        "pointer": "/jobs/phu_bep/vessels/vs.bat_con",
+        "code": "MISSING_EN",
+        "vi": "Bát con",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food.json",
+        "pointer": "/jobs/phu_bep/vessels/vs.dia",
+        "code": "MISSING_EN",
+        "vi": "Đĩa tròn",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food.json",
+        "pointer": "/jobs/phu_bep/vessels/vs.khay_inox",
+        "code": "MISSING_EN",
+        "vi": "Khay cơm inox 4 ngăn",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food.json",
+        "pointer": "/jobs/phu_bep/vessels/vs.la_chuoi",
+        "code": "MISSING_EN",
+        "vi": "Lá chuối + giấy",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food.json",
+        "pointer": "/jobs/phu_bep/vessels/vs.ly_cao",
+        "code": "MISSING_EN",
+        "vi": "Cốc cao",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food.json",
+        "pointer": "/jobs/phu_bep/vessels/vs.met",
+        "code": "MISSING_EN",
+        "vi": "Mẹt tre lót lá",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food.json",
+        "pointer": "/jobs/phu_bep/vessels/vs.set_bun_cha",
+        "code": "MISSING_EN",
+        "vi": "Bộ bún chả (bát nước + đĩa bún + rổ rau)",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food.json",
+        "pointer": "/jobs/phu_bep/vessels/vs.to",
+        "code": "MISSING_EN",
+        "vi": "Tô sứ",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food.json",
+        "pointer": "/jobs/phu_bep/vessels/vs.to_lon",
+        "code": "MISSING_EN",
+        "vi": "Tô lớn",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food.json",
+        "pointer": "/jobs/tra_da/loop/0",
+        "code": "MISSING_EN",
+        "vi": "Khách ngồi",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food.json",
+        "pointer": "/jobs/tra_da/loop/1",
+        "code": "MISSING_EN",
+        "vi": "Rót trà",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food.json",
+        "pointer": "/jobs/tra_da/loop/2",
+        "code": "MISSING_EN",
+        "vi": "Thêm đá",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food.json",
+        "pointer": "/jobs/tra_da/loop/3",
+        "code": "MISSING_EN",
+        "vi": "Đưa ly",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food.json",
+        "pointer": "/jobs/tra_da/loop/4",
+        "code": "MISSING_EN",
+        "vi": "Nghe chuyện",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food.json",
+        "pointer": "/jobs/tra_da/loop/5",
+        "code": "MISSING_EN",
+        "vi": "Thu tiền",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food.json",
+        "pointer": "/jobs/tra_da/vessels/vs.ly_tra",
+        "code": "MISSING_EN",
+        "vi": "Cốc trà đá",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/bepLine",
+        "code": "MISSING_EN",
+        "vi": "Bếp line quán NPC (module D5)",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/cookware/blanch_basket",
+        "code": "MISSING_EN",
+        "vi": "Rổ trụng",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/cookware/bread_stick",
+        "code": "MISSING_EN",
+        "vi": "Bánh mì que",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/cookware/brick_stove",
+        "code": "MISSING_EN",
+        "vi": "Bếp gạch",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/cookware/burner_2",
+        "code": "MISSING_EN",
+        "vi": "Bếp ga 2 họng",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/cookware/charcoal_trough",
+        "code": "MISSING_EN",
+        "vi": "Máng than nướng que",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/cookware/chili_bottle",
+        "code": "MISSING_EN",
+        "vi": "Chai tương ớt bóp",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/cookware/coffee_tin",
+        "code": "MISSING_EN",
+        "vi": "Hộp cà phê bột",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/cookware/crab_pot",
+        "code": "MISSING_EN",
+        "vi": "Nồi riêu",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/cookware/cutting_board",
+        "code": "MISSING_EN",
+        "vi": "Thớt",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/cookware/drain_rack",
+        "code": "MISSING_EN",
+        "vi": "Giá để ráo",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/cookware/filling_tray",
+        "code": "MISSING_EN",
+        "vi": "Khay nhân",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/cookware/filter_basket",
+        "code": "MISSING_EN",
+        "vi": "Rổ lọc",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/cookware/fresh_milk_jug",
+        "code": "MISSING_EN",
+        "vi": "Ca sữa tươi",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/cookware/hand_fan",
+        "code": "MISSING_EN",
+        "vi": "Quạt nan",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/cookware/herb_basket",
+        "code": "MISSING_EN",
+        "vi": "Rổ rau",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/cookware/ice_box",
+        "code": "MISSING_EN",
+        "vi": "Thùng đá",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/cookware/ice_scoop",
+        "code": "MISSING_EN",
+        "vi": "Xẻng đá",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/cookware/kettle",
+        "code": "MISSING_EN",
+        "vi": "Ấm nhôm",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/cookware/kettle_gooseneck",
+        "code": "MISSING_EN",
+        "vi": "Ấm rót cổ ngỗng",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/cookware/knife",
+        "code": "MISSING_EN",
+        "vi": "Dao thái",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/cookware/ladle",
+        "code": "MISSING_EN",
+        "vi": "Muôi",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/cookware/milk_tin",
+        "code": "MISSING_EN",
+        "vi": "Lon sữa đặc",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/cookware/mixing_bowl",
+        "code": "MISSING_EN",
+        "vi": "Âu trộn",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/cookware/nem_paper_sheet",
+        "code": "MISSING_EN",
+        "vi": "Bánh đa nem lưới (vuông)",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/cookware/order_bell",
+        "code": "MISSING_EN",
+        "vi": "Chuông gọi món",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/cookware/paper_wrap",
+        "code": "MISSING_EN",
+        "vi": "Giấy gói",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/cookware/pass_shelf",
+        "code": "MISSING_EN",
+        "vi": "Kệ ra món",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/cookware/pate_brush",
+        "code": "MISSING_EN",
+        "vi": "Chổi quét",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/cookware/pate_tub",
+        "code": "MISSING_EN",
+        "vi": "Hộp pa-tê",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/cookware/pestle",
+        "code": "MISSING_EN",
+        "vi": "Chày",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/cookware/phin_set",
+        "code": "MISSING_EN",
+        "vi": "Phin nhôm",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/cookware/roll_board",
+        "code": "MISSING_EN",
+        "vi": "Thớt cuốn",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/cookware/seafood_tank",
+        "code": "MISSING_EN",
+        "vi": "Bể hải sản",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/cookware/sink_basin",
+        "code": "MISSING_EN",
+        "vi": "Chậu rửa",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/cookware/snack_jars",
+        "code": "MISSING_EN",
+        "vi": "Lọ lạc, kẹo",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/cookware/spoon",
+        "code": "MISSING_EN",
+        "vi": "Thìa",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/cookware/stock_pot",
+        "code": "MISSING_EN",
+        "vi": "Nồi nước dùng",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/cookware/stone_mortar",
+        "code": "MISSING_EN",
+        "vi": "Cối đá",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/cookware/tea_box",
+        "code": "MISSING_EN",
+        "vi": "Hộp trà kính",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/cookware/tea_glass",
+        "code": "MISSING_EN",
+        "vi": "Cốc trà đá",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/cookware/tea_urn",
+        "code": "MISSING_EN",
+        "vi": "Bình trà to",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/cookware/tongs",
+        "code": "MISSING_EN",
+        "vi": "Kẹp gắp",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/cookware/topping_trays",
+        "code": "MISSING_EN",
+        "vi": "Khay topping",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/cookware/whisk_bowl",
+        "code": "MISSING_EN",
+        "vi": "Bát đánh kem",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/cookware/wok",
+        "code": "MISSING_EN",
+        "vi": "Chảo",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/cookware/wok_fry",
+        "code": "MISSING_EN",
+        "vi": "Chảo rán",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/foods/0",
+        "code": "MISSING_EN",
+        "vi": "Bánh đa cua",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/foods/1",
+        "code": "MISSING_EN",
+        "vi": "Nem cua bể",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/foods/10",
+        "code": "MISSING_EN",
+        "vi": "Cơm ca cảng",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/foods/11",
+        "code": "MISSING_EN",
+        "vi": "Cơm bình dân",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/foods/12",
+        "code": "MISSING_EN",
+        "vi": "Bánh cuốn",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/foods/13",
+        "code": "MISSING_EN",
+        "vi": "Bún riêu",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/foods/14",
+        "code": "MISSING_EN",
+        "vi": "Bún ốc",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/foods/15",
+        "code": "MISSING_EN",
+        "vi": "Phở bò",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/foods/16",
+        "code": "MISSING_EN",
+        "vi": "Phở gà",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/foods/17",
+        "code": "MISSING_EN",
+        "vi": "Bánh đa trộn",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/foods/18",
+        "code": "MISSING_EN",
+        "vi": "Bún chả",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/foods/19",
+        "code": "MISSING_EN",
+        "vi": "Bún đậu",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/foods/2",
+        "code": "MISSING_EN",
+        "vi": "Bánh mì que",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/foods/20",
+        "code": "MISSING_EN",
+        "vi": "Bánh bèo Hải Phòng",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/foods/21",
+        "code": "MISSING_EN",
+        "vi": "Sủi dìn",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/foods/22",
+        "code": "MISSING_EN",
+        "vi": "Chè đỗ đen",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/foods/23",
+        "code": "MISSING_EN",
+        "vi": "Chè đỗ xanh",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/foods/24",
+        "code": "MISSING_EN",
+        "vi": "Bánh đúc lạc",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/foods/25",
+        "code": "MISSING_EN",
+        "vi": "Bánh rán nhân đỗ",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/foods/26",
+        "code": "MISSING_EN",
+        "vi": "Cháo cá",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/foods/27",
+        "code": "MISSING_EN",
+        "vi": "Cháo sườn",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/foods/28",
+        "code": "MISSING_EN",
+        "vi": "Bánh gối",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/foods/29",
+        "code": "MISSING_EN",
+        "vi": "Miến gà",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/foods/3",
+        "code": "MISSING_EN",
+        "vi": "Bún cá cay",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/foods/4",
+        "code": "MISSING_EN",
+        "vi": "Trà đá",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/foods/5",
+        "code": "MISSING_EN",
+        "vi": "Cà phê phin",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/foods/6",
+        "code": "MISSING_EN",
+        "vi": "Bạc xỉu",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/foods/7",
+        "code": "MISSING_EN",
+        "vi": "Cà phê muối",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/foods/8",
+        "code": "MISSING_EN",
+        "vi": "Xôi sáng",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/foods/9",
+        "code": "MISSING_EN",
+        "vi": "Cơm bến sông",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/jobs/banh_da_cua/loop/0",
+        "code": "MISSING_EN",
+        "vi": "Giã cua theo nhịp",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/jobs/banh_da_cua/loop/1",
+        "code": "MISSING_EN",
+        "vi": "Lọc lấy nước",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/jobs/banh_da_cua/loop/2",
+        "code": "MISSING_EN",
+        "vi": "Đun nồi riêu",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/jobs/banh_da_cua/loop/3",
+        "code": "MISSING_EN",
+        "vi": "Canh lúc riêu nổi tảng",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/jobs/banh_da_cua/loop/4",
+        "code": "MISSING_EN",
+        "vi": "Trụng bánh đa đỏ",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/jobs/banh_da_cua/loop/5",
+        "code": "MISSING_EN",
+        "vi": "Xếp rau, chả, hành",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/jobs/banh_da_cua/loop/6",
+        "code": "MISSING_EN",
+        "vi": "Chan nước dùng",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/jobs/banh_mi_que/loop/0",
+        "code": "MISSING_EN",
+        "vi": "Xếp que lên than",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/jobs/banh_mi_que/loop/1",
+        "code": "MISSING_EN",
+        "vi": "Lật đúng lúc",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/jobs/banh_mi_que/loop/2",
+        "code": "MISSING_EN",
+        "vi": "Dời que",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/jobs/banh_mi_que/loop/3",
+        "code": "MISSING_EN",
+        "vi": "Quạt than (Thợ cả)",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/jobs/banh_mi_que/loop/4",
+        "code": "MISSING_EN",
+        "vi": "Rạch, quét pa-tê",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/jobs/banh_mi_que/loop/5",
+        "code": "MISSING_EN",
+        "vi": "Gói giấy, đưa khách",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/jobs/ca_phe/loop/0",
+        "code": "MISSING_EN",
+        "vi": "Cho cà phê, nén",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/jobs/ca_phe/loop/1",
+        "code": "MISSING_EN",
+        "vi": "Chế nước ủ",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/jobs/ca_phe/loop/2",
+        "code": "MISSING_EN",
+        "vi": "Chờ nở",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/jobs/ca_phe/loop/3",
+        "code": "MISSING_EN",
+        "vi": "Chế đầy",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/jobs/ca_phe/loop/4",
+        "code": "MISSING_EN",
+        "vi": "Canh giọt",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/jobs/ca_phe/loop/5",
+        "code": "MISSING_EN",
+        "vi": "Pha theo món",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/jobs/ca_phe/loop/6",
+        "code": "MISSING_EN",
+        "vi": "Thêm đá, đưa ly",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/jobs/nem_cua_be/loop/0",
+        "code": "MISSING_EN",
+        "vi": "Chọn cua bể (Thợ cả)",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/jobs/nem_cua_be/loop/1",
+        "code": "MISSING_EN",
+        "vi": "Trộn nhân theo tỉ lệ",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/jobs/nem_cua_be/loop/2",
+        "code": "MISSING_EN",
+        "vi": "Trải bánh đa nem",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/jobs/nem_cua_be/loop/3",
+        "code": "MISSING_EN",
+        "vi": "Cuộn vuông",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/jobs/nem_cua_be/loop/4",
+        "code": "MISSING_EN",
+        "vi": "Rán lửa nhỏ",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/jobs/nem_cua_be/loop/5",
+        "code": "MISSING_EN",
+        "vi": "Vớt ra nghỉ",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/jobs/nem_cua_be/loop/6",
+        "code": "MISSING_EN",
+        "vi": "Rán lửa to",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/jobs/nem_cua_be/loop/7",
+        "code": "MISSING_EN",
+        "vi": "Bày đĩa",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/jobs/phu_bep/loop/0",
+        "code": "MISSING_EN",
+        "vi": "Phiếu món vào ray",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/jobs/phu_bep/loop/1",
+        "code": "MISSING_EN",
+        "vi": "Rửa (Học việc)",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/jobs/phu_bep/loop/2",
+        "code": "MISSING_EN",
+        "vi": "Nhặt rau",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/jobs/phu_bep/loop/3",
+        "code": "MISSING_EN",
+        "vi": "Thái theo nhịp",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/jobs/phu_bep/loop/4",
+        "code": "MISSING_EN",
+        "vi": "Nấu",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/jobs/phu_bep/loop/5",
+        "code": "MISSING_EN",
+        "vi": "Bày món",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/jobs/phu_bep/loop/6",
+        "code": "MISSING_EN",
+        "vi": "Ra món",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/jobs/tra_da/loop/0",
+        "code": "MISSING_EN",
+        "vi": "Khách ngồi",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/jobs/tra_da/loop/1",
+        "code": "MISSING_EN",
+        "vi": "Rót trà",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/jobs/tra_da/loop/2",
+        "code": "MISSING_EN",
+        "vi": "Thêm đá",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/jobs/tra_da/loop/3",
+        "code": "MISSING_EN",
+        "vi": "Đưa ly",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/jobs/tra_da/loop/4",
+        "code": "MISSING_EN",
+        "vi": "Nghe chuyện",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/jobs/tra_da/loop/5",
+        "code": "MISSING_EN",
+        "vi": "Thu tiền",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/rieu/stages/0",
+        "code": "MISSING_EN",
+        "vi": "Đục",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/rieu/stages/1",
+        "code": "MISSING_EN",
+        "vi": "Sủi",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/rieu/stages/2",
+        "code": "MISSING_EN",
+        "vi": "Kết",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/rieu/stages/3",
+        "code": "MISSING_EN",
+        "vi": "Nổi tảng",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/rieu/stages/4",
+        "code": "MISSING_EN",
+        "vi": "Vỡ tảng",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/vessels/vs.bat_con",
+        "code": "MISSING_EN",
+        "vi": "Bát con",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/vessels/vs.dia",
+        "code": "MISSING_EN",
+        "vi": "Đĩa tròn",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/vessels/vs.dia_oval",
+        "code": "MISSING_EN",
+        "vi": "Đĩa bầu dục",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/vessels/vs.giay_kraft",
+        "code": "MISSING_EN",
+        "vi": "Giấy gói",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/vessels/vs.khay_inox",
+        "code": "MISSING_EN",
+        "vi": "Khay cơm inox 4 ngăn",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/vessels/vs.la_chuoi",
+        "code": "MISSING_EN",
+        "vi": "Lá chuối + giấy",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/vessels/vs.ly_cao",
+        "code": "MISSING_EN",
+        "vi": "Cốc cao",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/vessels/vs.ly_thap",
+        "code": "MISSING_EN",
+        "vi": "Cốc thấp",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/vessels/vs.ly_tra",
+        "code": "MISSING_EN",
+        "vi": "Cốc trà đá",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/vessels/vs.met",
+        "code": "MISSING_EN",
+        "vi": "Mẹt tre lót lá",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/vessels/vs.set_bun_cha",
+        "code": "MISSING_EN",
+        "vi": "Bộ bún chả (bát nước + đĩa bún + rổ rau)",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/vessels/vs.to",
+        "code": "MISSING_EN",
+        "vi": "Tô sứ",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "pointer": "/vessels/vs.to_lon",
+        "code": "MISSING_EN",
+        "vi": "Tô lớn",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/groupTasks/ca_tau",
+        "code": "MISSING_EN",
+        "vi": "Ca tàu lớn",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/groupTasks/tug_push",
+        "code": "MISSING_EN",
+        "vi": "Đẩy tàu vào cầu",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/groupTasks/weld_pair",
+        "code": "MISSING_EN",
+        "vi": "Hàn đôi",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/jobs/boc_xep/loop/0",
+        "code": "MISSING_EN",
+        "vi": "Nhận phiếu xếp",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/jobs/boc_xep/loop/1",
+        "code": "MISSING_EN",
+        "vi": "Nhấc kiện",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/jobs/boc_xep/loop/2",
+        "code": "MISSING_EN",
+        "vi": "Mang tới pallet",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/jobs/boc_xep/loop/3",
+        "code": "MISSING_EN",
+        "vi": "Đặt theo ô",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/jobs/boc_xep/loop/4",
+        "code": "MISSING_EN",
+        "vi": "Chèn chống xô",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/jobs/boc_xep/loop/5",
+        "code": "MISSING_EN",
+        "vi": "Chằng dây (Thợ trở lên)",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/jobs/hoa_tieu/loop/0",
+        "code": "MISSING_EN",
+        "vi": "Ra tàu bằng xuồng",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/jobs/hoa_tieu/loop/1",
+        "code": "MISSING_EN",
+        "vi": "Leo thang dây",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/jobs/hoa_tieu/loop/2",
+        "code": "MISSING_EN",
+        "vi": "Lên buồng lái",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/jobs/hoa_tieu/loop/3",
+        "code": "MISSING_EN",
+        "vi": "Lái theo luồng phao",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/jobs/hoa_tieu/loop/4",
+        "code": "MISSING_EN",
+        "vi": "Gọi tàu kéo",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/jobs/hoa_tieu/loop/5",
+        "code": "MISSING_EN",
+        "vi": "Cập cầu",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/jobs/lai_cau/loop/0",
+        "code": "MISSING_EN",
+        "vi": "Nhận lệnh cẩu",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/jobs/lai_cau/loop/1",
+        "code": "MISSING_EN",
+        "vi": "Hạ khung chụp",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/jobs/lai_cau/loop/2",
+        "code": "MISSING_EN",
+        "vi": "Khoá chốt",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/jobs/lai_cau/loop/3",
+        "code": "MISSING_EN",
+        "vi": "Nâng và di chuyển",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/jobs/lai_cau/loop/4",
+        "code": "MISSING_EN",
+        "vi": "Hạ vào vị trí",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/jobs/lai_cau/loop/5",
+        "code": "MISSING_EN",
+        "vi": "Mở chốt",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/jobs/tho_han/loop/0",
+        "code": "MISSING_EN",
+        "vi": "Nhận đường hàn",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/jobs/tho_han/loop/1",
+        "code": "MISSING_EN",
+        "vi": "Mài, làm sạch (Học việc)",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/jobs/tho_han/loop/2",
+        "code": "MISSING_EN",
+        "vi": "Mồi hồ quang",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/jobs/tho_han/loop/3",
+        "code": "MISSING_EN",
+        "vi": "Kéo mỏ dọc đường nối",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/jobs/tho_han/loop/4",
+        "code": "MISSING_EN",
+        "vi": "Gõ xỉ",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/jobs/tho_han/loop/5",
+        "code": "MISSING_EN",
+        "vi": "Soi đường hàn",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/jobs/xe_tai/loop/0",
+        "code": "MISSING_EN",
+        "vi": "Thủ tục cổng",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/jobs/xe_tai/loop/1",
+        "code": "MISSING_EN",
+        "vi": "Nhận hàng dưới cẩu",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/jobs/xe_tai/loop/2",
+        "code": "MISSING_EN",
+        "vi": "Ôm cua có tải",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/jobs/xe_tai/loop/3",
+        "code": "MISSING_EN",
+        "vi": "Lùi rơ-moóc vào ô",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/jobs/xe_tai/loop/4",
+        "code": "MISSING_EN",
+        "vi": "Xác nhận",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/props/props/bale_cloth",
+        "code": "MISSING_EN",
+        "vi": "Kiện vải",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/props/props/bollards",
+        "code": "MISSING_EN",
+        "vi": "Cọc bích",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/props/props/buoy_cardinal_n",
+        "code": "MISSING_EN",
+        "vi": "Phao báo hiệu phía bắc (bãi cạn)",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/props/props/buoy_port",
+        "code": "MISSING_EN",
+        "vi": "Phao bên trái luồng (đỏ)",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/props/props/buoy_stbd",
+        "code": "MISSING_EN",
+        "vi": "Phao bên phải luồng (xanh)",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/props/props/cargo_pile",
+        "code": "MISSING_EN",
+        "vi": "Đống hàng",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/props/props/cargo_ship_60",
+        "code": "MISSING_EN",
+        "vi": "Tàu hàng nhỏ",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/props/props/cargo_ship_98",
+        "code": "MISSING_EN",
+        "vi": "Tàu hàng tổng hợp",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/props/props/carton_m",
+        "code": "MISSING_EN",
+        "vi": "Thùng giấy vừa",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/props/props/carton_s",
+        "code": "MISSING_EN",
+        "vi": "Thùng giấy nhỏ",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/props/props/chock_wood",
+        "code": "MISSING_EN",
+        "vi": "Nêm chèn gỗ",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/props/props/container_20",
+        "code": "MISSING_EN",
+        "vi": "Container 20 feet",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/props/props/container_40",
+        "code": "MISSING_EN",
+        "vi": "Container 40 feet",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/props/props/container_code_panel",
+        "code": "MISSING_EN",
+        "vi": "Ô mã container",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/props/props/container_stack",
+        "code": "MISSING_EN",
+        "vi": "Bãi container",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/props/props/crate_wood",
+        "code": "MISSING_EN",
+        "vi": "Thùng gỗ",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/props/props/feeder_120",
+        "code": "MISSING_EN",
+        "vi": "Tàu container feeder",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/props/props/forklift_15",
+        "code": "MISSING_EN",
+        "vi": "Xe nâng 1,5 tấn",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/props/props/gate_barrier",
+        "code": "MISSING_EN",
+        "vi": "Thanh chắn",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/props/props/gate_booth",
+        "code": "MISSING_EN",
+        "vi": "Chốt cổng cảng",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/props/props/hand_truck",
+        "code": "MISSING_EN",
+        "vi": "Xe đẩy tay 2 bánh",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/props/props/pallet_1210",
+        "code": "MISSING_EN",
+        "vi": "Pa-lét 1,2 × 1,0",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/props/props/pallet_rack",
+        "code": "MISSING_EN",
+        "vi": "Giá kê pa-lét",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/props/props/pilot_boat",
+        "code": "MISSING_EN",
+        "vi": "Xuồng hoa tiêu",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/props/props/pilot_ladder",
+        "code": "MISSING_EN",
+        "vi": "Thang dây hoa tiêu",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/props/props/quay",
+        "code": "MISSING_EN",
+        "vi": "Mép cầu cảng",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/props/props/quay_fenders",
+        "code": "MISSING_EN",
+        "vi": "Đệm va",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/props/props/rtg_trainer",
+        "code": "MISSING_EN",
+        "vi": "Cẩu khung bánh lốp (bãi tập)",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/props/props/sack_25",
+        "code": "MISSING_EN",
+        "vi": "Bao 25 kg",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/props/props/sack_50",
+        "code": "MISSING_EN",
+        "vi": "Bao 50 kg",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/props/props/seal_tag",
+        "code": "MISSING_EN",
+        "vi": "Kẹp chì",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/props/props/ship_cell_guides",
+        "code": "MISSING_EN",
+        "vi": "Khung dẫn hầm tàu",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/props/props/spreader",
+        "code": "MISSING_EN",
+        "vi": "Khung chụp container",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/props/props/strap_ratchet",
+        "code": "MISSING_EN",
+        "vi": "Dây chằng tăng đơ",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/props/props/sts_crane",
+        "code": "MISSING_EN",
+        "vi": "Cẩu bờ (cẩu giàn chân đế)",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/props/props/truck_chassis_slot",
+        "code": "MISSING_EN",
+        "vi": "Ô đặt trên rơ-moóc",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/props/props/tug_24",
+        "code": "MISSING_EN",
+        "vi": "Tàu kéo",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/props/props/weld_rig",
+        "code": "MISSING_EN",
+        "vi": "Bộ đồ hàn",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/props/props/windsock",
+        "code": "MISSING_EN",
+        "vi": "Cờ gió",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "pointer": "/props/props/yard_marks",
+        "code": "MISSING_EN",
+        "vi": "Vạch bãi",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_service.json",
+        "pointer": "/groupTasks/night_net",
+        "code": "MISSING_EN",
+        "vi": "Kéo lưới đêm",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_service.json",
+        "pointer": "/groupTasks/stall_pair",
+        "code": "MISSING_EN",
+        "vi": "Sạp hai người",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_service.json",
+        "pointer": "/groupTasks/tour_photo",
+        "code": "MISSING_EN",
+        "vi": "Tour có thợ ảnh",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_service.json",
+        "pointer": "/props/air_hose",
+        "code": "MISSING_EN",
+        "vi": "Vòi bơm",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_service.json",
+        "pointer": "/props/bait_tin",
+        "code": "MISSING_EN",
+        "vi": "Hộp mồi",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_service.json",
+        "pointer": "/props/car_on_lift",
+        "code": "MISSING_EN",
+        "vi": "Ô tô trên cầu nâng",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_service.json",
+        "pointer": "/props/cast_net",
+        "code": "MISSING_EN",
+        "vi": "Chài",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_service.json",
+        "pointer": "/props/fish_basket",
+        "code": "MISSING_EN",
+        "vi": "Giỏ cá",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_service.json",
+        "pointer": "/props/guide_flag",
+        "code": "MISSING_EN",
+        "vi": "Cờ dẫn đoàn",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_service.json",
+        "pointer": "/props/moto_on_stand",
+        "code": "MISSING_EN",
+        "vi": "Xe máy trên chân chống",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_service.json",
+        "pointer": "/props/night_net",
+        "code": "MISSING_EN",
+        "vi": "Lưới đêm",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_service.json",
+        "pointer": "/props/parts_tray",
+        "code": "MISSING_EN",
+        "vi": "Khay đồ",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_service.json",
+        "pointer": "/props/plastic_bags",
+        "code": "MISSING_EN",
+        "vi": "Túi ni-lông",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_service.json",
+        "pointer": "/props/pose_marks",
+        "code": "MISSING_EN",
+        "vi": "Dấu đứng",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_service.json",
+        "pointer": "/props/price_slate",
+        "code": "MISSING_EN",
+        "vi": "Bảng giá nhỏ",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_service.json",
+        "pointer": "/props/reflector_disc",
+        "code": "MISSING_EN",
+        "vi": "Tấm hắt sáng",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_service.json",
+        "pointer": "/props/river_boat_ghe",
+        "code": "MISSING_EN",
+        "vi": "Ghe câu nhỏ",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_service.json",
+        "pointer": "/props/scale_dial",
+        "code": "MISSING_EN",
+        "vi": "Cân đồng hồ",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_service.json",
+        "pointer": "/props/socket_set",
+        "code": "MISSING_EN",
+        "vi": "Bộ khẩu",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_service.json",
+        "pointer": "/props/spare_parts",
+        "code": "MISSING_EN",
+        "vi": "Linh kiện thay",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_service.json",
+        "pointer": "/props/stop_marker",
+        "code": "MISSING_EN",
+        "vi": "Vòng điểm dừng",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_service.json",
+        "pointer": "/props/storm_lantern",
+        "code": "MISSING_EN",
+        "vi": "Đèn bão",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_service.json",
+        "pointer": "/props/torque_wrench",
+        "code": "MISSING_EN",
+        "vi": "Cần siết lực",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_service.json",
+        "pointer": "/props/tube_patch_kit",
+        "code": "MISSING_EN",
+        "vi": "Bộ vá săm",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_service.json",
+        "pointer": "/props/water_basin",
+        "code": "MISSING_EN",
+        "vi": "Chậu nước tìm lỗ",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_service.json",
+        "pointer": "/props/water_cues",
+        "code": "MISSING_EN",
+        "vi": "Dấu hiệu đàn cá",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_service.json",
+        "pointer": "/rows/0/loop/0",
+        "code": "MISSING_EN",
+        "vi": "Nhận đơn có đề",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_service.json",
+        "pointer": "/rows/0/loop/1",
+        "code": "MISSING_EN",
+        "vi": "Tới chỗ chụp",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_service.json",
+        "pointer": "/rows/0/loop/2",
+        "code": "MISSING_EN",
+        "vi": "Xếp dáng khách",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_service.json",
+        "pointer": "/rows/0/loop/3",
+        "code": "MISSING_EN",
+        "vi": "Chọn chỗ đứng, tiêu cự, canh khung",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_service.json",
+        "pointer": "/rows/0/loop/4",
+        "code": "MISSING_EN",
+        "vi": "Bấm máy (tối đa 5 kiểu)",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_service.json",
+        "pointer": "/rows/0/loop/5",
+        "code": "MISSING_EN",
+        "vi": "Chọn ảnh giao khách",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_service.json",
+        "pointer": "/rows/1/loop/0",
+        "code": "MISSING_EN",
+        "vi": "Đón đoàn",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_service.json",
+        "pointer": "/rows/1/loop/1",
+        "code": "MISSING_EN",
+        "vi": "Đi theo tuyến",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_service.json",
+        "pointer": "/rows/1/loop/2",
+        "code": "MISSING_EN",
+        "vi": "Giữ đoàn",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_service.json",
+        "pointer": "/rows/1/loop/3",
+        "code": "MISSING_EN",
+        "vi": "Kể chuyện ở điểm dừng",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_service.json",
+        "pointer": "/rows/1/loop/4",
+        "code": "MISSING_EN",
+        "vi": "Trả lời câu hỏi",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_service.json",
+        "pointer": "/rows/1/loop/5",
+        "code": "MISSING_EN",
+        "vi": "Về điểm cuối, nhận boa",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_service.json",
+        "pointer": "/rows/2/loop/0",
+        "code": "MISSING_EN",
+        "vi": "Nghe tiếng máy, xem triệu chứng",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_service.json",
+        "pointer": "/rows/2/loop/1",
+        "code": "MISSING_EN",
+        "vi": "Chọn chỗ hỏng",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_service.json",
+        "pointer": "/rows/2/loop/2",
+        "code": "MISSING_EN",
+        "vi": "Tháo theo thứ tự",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_service.json",
+        "pointer": "/rows/2/loop/3",
+        "code": "MISSING_EN",
+        "vi": "Thay / sửa",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_service.json",
+        "pointer": "/rows/2/loop/4",
+        "code": "MISSING_EN",
+        "vi": "Lắp lại, siết đúng lực",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_service.json",
+        "pointer": "/rows/2/loop/5",
+        "code": "MISSING_EN",
+        "vi": "Chạy thử",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_service.json",
+        "pointer": "/rows/3/loop/0",
+        "code": "MISSING_EN",
+        "vi": "Bày hàng",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_service.json",
+        "pointer": "/rows/3/loop/1",
+        "code": "MISSING_EN",
+        "vi": "Chào khách",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_service.json",
+        "pointer": "/rows/3/loop/2",
+        "code": "MISSING_EN",
+        "vi": "Mặc cả",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_service.json",
+        "pointer": "/rows/3/loop/3",
+        "code": "MISSING_EN",
+        "vi": "Cân",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_service.json",
+        "pointer": "/rows/3/loop/4",
+        "code": "MISSING_EN",
+        "vi": "Gói, thu tiền",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_service.json",
+        "pointer": "/rows/4/loop/0",
+        "code": "MISSING_EN",
+        "vi": "Đọc nước",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_service.json",
+        "pointer": "/rows/4/loop/1",
+        "code": "MISSING_EN",
+        "vi": "Câu (giữ cơ chế cũ)",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_service.json",
+        "pointer": "/rows/4/loop/2",
+        "code": "MISSING_EN",
+        "vi": "Quăng chài",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_service.json",
+        "pointer": "/rows/4/loop/3",
+        "code": "MISSING_EN",
+        "vi": "Chờ chài chìm",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_service.json",
+        "pointer": "/rows/4/loop/4",
+        "code": "MISSING_EN",
+        "vi": "Kéo thu, gỡ cá",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_service.json",
+        "pointer": "/rows/4/loop/5",
+        "code": "MISSING_EN",
+        "vi": "Kéo lưới đêm (Thợ cả, 2–4 người)",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_service.json",
+        "pointer": "/rows/5/loop/0",
+        "code": "MISSING_EN",
+        "vi": "Gõ theo nhịp",
+        "en": null
+      },
+      {
+        "file": "content/v2/jobs_service.json",
+        "pointer": "/rows/5/loop/1",
+        "code": "MISSING_EN",
+        "vi": "Cất đàn",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/chuyen_cu.json",
+        "pointer": "/entries/0/facts/0",
+        "code": "MISSING_EN",
+        "vi": "Theo truyền thuyết địa phương, nữ tướng Lê Chân có công khai mở vùng đất gắn với Hải Phòng ngày nay.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/chuyen_cu.json",
+        "pointer": "/entries/0/facts/1",
+        "code": "MISSING_EN",
+        "vi": "Tượng đài Lê Chân và Đền Nghè là những nơi gắn với việc tưởng nhớ bà.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/chuyen_cu.json",
+        "pointer": "/entries/0/facts/2",
+        "code": "MISSING_EN",
+        "vi": "Nhà hát lớn nằm ở khu trung tâm của thành phố.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/chuyen_cu.json",
+        "pointer": "/entries/1/facts/0",
+        "code": "MISSING_EN",
+        "vi": "Hoa phượng đỏ là một biểu tượng quen thuộc của Hải Phòng.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/chuyen_cu.json",
+        "pointer": "/entries/1/facts/1",
+        "code": "MISSING_EN",
+        "vi": "Phượng thường nở vào mùa hè.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/chuyen_cu.json",
+        "pointer": "/entries/1/facts/2",
+        "code": "MISSING_EN",
+        "vi": "Quán hoa nằm ở khu trung tâm thành phố.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/chuyen_cu.json",
+        "pointer": "/entries/16/facts/0",
+        "code": "MISSING_EN",
+        "vi": "Sông Tam Bạc gắn với đời sống và giao thương của Hải Phòng.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/chuyen_cu.json",
+        "pointer": "/entries/16/facts/1",
+        "code": "MISSING_EN",
+        "vi": "Chợ Sắt là một địa danh chợ quen thuộc của thành phố.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/chuyen_cu.json",
+        "pointer": "/entries/16/facts/2",
+        "code": "MISSING_EN",
+        "vi": "Hồ Tam Bạc nằm trong khu trung tâm.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/chuyen_cu.json",
+        "pointer": "/entries/17/facts/0",
+        "code": "MISSING_EN",
+        "vi": "Chợ là nơi người mua và người bán gặp nhau để trao đổi hàng hóa.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/chuyen_cu.json",
+        "pointer": "/entries/17/facts/1",
+        "code": "MISSING_EN",
+        "vi": "Chợ Sắt là tên một khu chợ ở Hải Phòng.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/chuyen_cu.json",
+        "pointer": "/entries/17/facts/2",
+        "code": "MISSING_EN",
+        "vi": "Hàng thực phẩm và hàng dùng hằng ngày là những loại hàng thường thấy ở chợ.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/chuyen_cu.json",
+        "pointer": "/entries/24/facts/0",
+        "code": "MISSING_EN",
+        "vi": "Sông Cấm chảy qua khu vực Hải Phòng và gắn với hoạt động cảng.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/chuyen_cu.json",
+        "pointer": "/entries/24/facts/1",
+        "code": "MISSING_EN",
+        "vi": "Bến Bính là một khu bến ở Hải Phòng.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/chuyen_cu.json",
+        "pointer": "/entries/24/facts/2",
+        "code": "MISSING_EN",
+        "vi": "Cầu Bính bắc qua sông Cấm.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/chuyen_cu.json",
+        "pointer": "/entries/25/facts/0",
+        "code": "MISSING_EN",
+        "vi": "Bến đò là nơi hành khách lên xuống phương tiện đường thủy.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/chuyen_cu.json",
+        "pointer": "/entries/25/facts/1",
+        "code": "MISSING_EN",
+        "vi": "Sông Cấm có cầu bắc qua và có các khu bến.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/chuyen_cu.json",
+        "pointer": "/entries/25/facts/2",
+        "code": "MISSING_EN",
+        "vi": "Hành khách cần làm theo hướng dẫn của người vận hành phương tiện.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/chuyen_cu.json",
+        "pointer": "/entries/32/facts/0",
+        "code": "MISSING_EN",
+        "vi": "Ga Hải Phòng là một ga đường sắt của thành phố.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/chuyen_cu.json",
+        "pointer": "/entries/32/facts/1",
+        "code": "MISSING_EN",
+        "vi": "Đường sắt kết nối Hải Phòng với Hà Nội.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/chuyen_cu.json",
+        "pointer": "/entries/32/facts/2",
+        "code": "MISSING_EN",
+        "vi": "Nhà Kèn cũng nằm trong khu trung tâm Hải Phòng.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/chuyen_cu.json",
+        "pointer": "/entries/39/facts/0",
+        "code": "MISSING_EN",
+        "vi": "Hải Phòng là một thành phố cảng ở miền Bắc Việt Nam.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/chuyen_cu.json",
+        "pointer": "/entries/39/facts/1",
+        "code": "MISSING_EN",
+        "vi": "Cảng Hoàng Diệu là một khu cảng của thành phố.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/chuyen_cu.json",
+        "pointer": "/entries/39/facts/2",
+        "code": "MISSING_EN",
+        "vi": "Công việc cảng liên quan đến việc đưa hàng giữa tàu và bờ.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/chuyen_cu.json",
+        "pointer": "/entries/46/facts/0",
+        "code": "MISSING_EN",
+        "vi": "Đình Hàng Kênh là một công trình tín ngưỡng ở Hải Phòng.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/chuyen_cu.json",
+        "pointer": "/entries/46/facts/1",
+        "code": "MISSING_EN",
+        "vi": "Chùa Dư Hàng là một ngôi chùa của thành phố.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/chuyen_cu.json",
+        "pointer": "/entries/46/facts/2",
+        "code": "MISSING_EN",
+        "vi": "Đình và chùa có những chức năng tín ngưỡng khác nhau.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/chuyen_cu.json",
+        "pointer": "/entries/53/facts/0",
+        "code": "MISSING_EN",
+        "vi": "Bệnh viện Việt Tiệp là một cơ sở chăm sóc sức khỏe ở Hải Phòng.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/chuyen_cu.json",
+        "pointer": "/entries/53/facts/1",
+        "code": "MISSING_EN",
+        "vi": "Quanh bệnh viện có khu dân cư và những lối đi của người dân.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/chuyen_cu.json",
+        "pointer": "/entries/53/facts/2",
+        "code": "MISSING_EN",
+        "vi": "Lối tiếp cận bệnh viện cần được giữ thông thoáng.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/chuyen_cu.json",
+        "pointer": "/entries/8/facts/0",
+        "code": "MISSING_EN",
+        "vi": "Một số công trình trung tâm Hải Phòng mang dấu ấn kiến trúc thời Pháp.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/chuyen_cu.json",
+        "pointer": "/entries/8/facts/1",
+        "code": "MISSING_EN",
+        "vi": "Khu phố cổ có Bưu điện và Bảo tàng.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/chuyen_cu.json",
+        "pointer": "/entries/8/facts/2",
+        "code": "MISSING_EN",
+        "vi": "Những công trình trong khu vẫn phục vụ các mục đích khác nhau.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/chuyen_cu.json",
+        "pointer": "/entries/9/facts/0",
+        "code": "MISSING_EN",
+        "vi": "Bưu điện phục vụ việc gửi và nhận thư, bưu phẩm.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/chuyen_cu.json",
+        "pointer": "/entries/9/facts/1",
+        "code": "MISSING_EN",
+        "vi": "Địa chỉ trên phong bì giúp phân biệt nơi thư cần đến.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/chuyen_cu.json",
+        "pointer": "/entries/9/facts/2",
+        "code": "MISSING_EN",
+        "vi": "Bưu điện trung tâm Hải Phòng nằm trong khu phố cổ.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/cong_trinh.json",
+        "pointer": "/entries/0/facts/0",
+        "code": "MISSING_EN",
+        "vi": "Nhà hát lớn là công trình biểu diễn ở trung tâm Hải Phòng.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/cong_trinh.json",
+        "pointer": "/entries/1/facts/0",
+        "code": "MISSING_EN",
+        "vi": "Quán hoa là cụm quầy hoa quen thuộc ở trung tâm thành phố.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/cong_trinh.json",
+        "pointer": "/entries/10/facts/0",
+        "code": "MISSING_EN",
+        "vi": "Bưu điện ở khu trung tâm là nơi phục vụ việc gửi và nhận bưu phẩm.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/cong_trinh.json",
+        "pointer": "/entries/11/facts/0",
+        "code": "MISSING_EN",
+        "vi": "UBND là công trình làm việc của chính quyền tại khu trung tâm.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/cong_trinh.json",
+        "pointer": "/entries/12/facts/0",
+        "code": "MISSING_EN",
+        "vi": "Cầu Hoàng Văn Thụ là cây cầu bắc qua sông Cấm ở Hải Phòng.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/cong_trinh.json",
+        "pointer": "/entries/13/facts/0",
+        "code": "MISSING_EN",
+        "vi": "Cổng Bưu điện đánh dấu lối vào công trình bưu điện khu trung tâm.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/cong_trinh.json",
+        "pointer": "/entries/14/facts/0",
+        "code": "MISSING_EN",
+        "vi": "Chợ Sắt là một khu chợ quen thuộc gắn với sinh hoạt thương mại của Hải Phòng.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/cong_trinh.json",
+        "pointer": "/entries/15/facts/0",
+        "code": "MISSING_EN",
+        "vi": "Hồ Tam Bạc là mặt nước trong khu trung tâm Hải Phòng.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/cong_trinh.json",
+        "pointer": "/entries/16/facts/0",
+        "code": "MISSING_EN",
+        "vi": "Sông Tam Bạc đi qua khu vực trung tâm Hải Phòng.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/cong_trinh.json",
+        "pointer": "/entries/17/facts/0",
+        "code": "MISSING_EN",
+        "vi": "Đền Tam Kỳ là một địa điểm thờ tự trong khu vực Tam Bạc.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/cong_trinh.json",
+        "pointer": "/entries/18/facts/0",
+        "code": "MISSING_EN",
+        "vi": "Trường Trần Phú là một trường học ở Hải Phòng.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/cong_trinh.json",
+        "pointer": "/entries/19/facts/0",
+        "code": "MISSING_EN",
+        "vi": "Cầu Tam Bạc là cầu trong khu vực sông Tam Bạc.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/cong_trinh.json",
+        "pointer": "/entries/2/facts/0",
+        "code": "MISSING_EN",
+        "vi": "Tượng đài Lê Chân ở trung tâm Hải Phòng tưởng nhớ nữ tướng Lê Chân.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/cong_trinh.json",
+        "pointer": "/entries/20/facts/0",
+        "code": "MISSING_EN",
+        "vi": "Bến Bính là khu bến gắn với giao thông đường sông ở Hải Phòng.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/cong_trinh.json",
+        "pointer": "/entries/21/facts/0",
+        "code": "MISSING_EN",
+        "vi": "Cầu Bính là một cây cầu bắc qua sông Cấm.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/cong_trinh.json",
+        "pointer": "/entries/22/facts/0",
+        "code": "MISSING_EN",
+        "vi": "Bến đò là nơi gắn với việc khách lên xuống phương tiện qua sông.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/cong_trinh.json",
+        "pointer": "/entries/23/facts/0",
+        "code": "MISSING_EN",
+        "vi": "Sông Cấm là con sông gắn với khu bến Bính của Hải Phòng.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/cong_trinh.json",
+        "pointer": "/entries/24/facts/0",
+        "code": "MISSING_EN",
+        "vi": "Ga Hải Phòng là nhà ga đường sắt của thành phố.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/cong_trinh.json",
+        "pointer": "/entries/25/facts/0",
+        "code": "MISSING_EN",
+        "vi": "Phố Lương Khánh Thiện là một tuyến phố ở khu trung tâm Hải Phòng.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/cong_trinh.json",
+        "pointer": "/entries/26/facts/0",
+        "code": "MISSING_EN",
+        "vi": "Nhà Kèn là một công trình quen thuộc trong không gian trung tâm Hải Phòng.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/cong_trinh.json",
+        "pointer": "/entries/27/facts/0",
+        "code": "MISSING_EN",
+        "vi": "Cổng Ga Hải Phòng dẫn vào khu phục vụ hành khách đường sắt.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/cong_trinh.json",
+        "pointer": "/entries/28/facts/0",
+        "code": "MISSING_EN",
+        "vi": "Cảng Hoàng Diệu là khu cảng gắn với hoạt động bốc xếp hàng ở Hải Phòng.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/cong_trinh.json",
+        "pointer": "/entries/29/facts/0",
+        "code": "MISSING_EN",
+        "vi": "Cầu cảng là công trình cho tàu tiếp cận và bốc dỡ hàng.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/cong_trinh.json",
+        "pointer": "/entries/3/facts/0",
+        "code": "MISSING_EN",
+        "vi": "Đền Nghè là một địa điểm thờ tự gắn với nữ tướng Lê Chân ở Hải Phòng.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/cong_trinh.json",
+        "pointer": "/entries/30/facts/0",
+        "code": "MISSING_EN",
+        "vi": "Khu kho bãi phục vụ việc tập kết hàng trong hoạt động cảng.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/cong_trinh.json",
+        "pointer": "/entries/31/facts/0",
+        "code": "MISSING_EN",
+        "vi": "Cổng cảng là lối kiểm soát người và phương tiện ra vào khu làm việc.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/cong_trinh.json",
+        "pointer": "/entries/32/facts/0",
+        "code": "MISSING_EN",
+        "vi": "Ở Hải Phòng, Đình Hàng Kênh là công trình tín ngưỡng.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/cong_trinh.json",
+        "pointer": "/entries/33/facts/0",
+        "code": "MISSING_EN",
+        "vi": "Chùa Dư Hàng là một ngôi chùa ở Hải Phòng.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/cong_trinh.json",
+        "pointer": "/entries/34/facts/0",
+        "code": "MISSING_EN",
+        "vi": "Cổng Đình Hàng Kênh là phần tiếp cận công trình đình.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/cong_trinh.json",
+        "pointer": "/entries/35/facts/0",
+        "code": "MISSING_EN",
+        "vi": "Cổng Chùa Dư Hàng đánh dấu lối vào khuôn viên chùa.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/cong_trinh.json",
+        "pointer": "/entries/36/facts/0",
+        "code": "MISSING_EN",
+        "vi": "Việt Tiệp là bệnh viện tại thành phố Hải Phòng.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/cong_trinh.json",
+        "pointer": "/entries/37/facts/0",
+        "code": "MISSING_EN",
+        "vi": "Cổng bệnh viện Việt Tiệp là lối tiếp cận khu bệnh viện.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/cong_trinh.json",
+        "pointer": "/entries/38/facts/0",
+        "code": "MISSING_EN",
+        "vi": "Phố Nhà Thương là một tuyến phố ở Hải Phòng, gần bệnh viện Việt Tiệp.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/cong_trinh.json",
+        "pointer": "/entries/39/facts/0",
+        "code": "MISSING_EN",
+        "vi": "Bệnh viện Việt Tiệp có các khu nhà phục vụ việc khám chữa bệnh.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/cong_trinh.json",
+        "pointer": "/entries/4/facts/0",
+        "code": "MISSING_EN",
+        "vi": "Rạp Tháng Tám là tên một công trình sinh hoạt văn hóa ở Hải Phòng.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/cong_trinh.json",
+        "pointer": "/entries/5/facts/0",
+        "code": "MISSING_EN",
+        "vi": "Trường Ngô Quyền là một trường học mang tên vị danh nhân Ngô Quyền.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/cong_trinh.json",
+        "pointer": "/entries/6/facts/0",
+        "code": "MISSING_EN",
+        "vi": "Khoảng quảng trường phía trước Nhà hát lớn là không gian công cộng của khu trung tâm.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/cong_trinh.json",
+        "pointer": "/entries/7/facts/0",
+        "code": "MISSING_EN",
+        "vi": "Nhà thờ chính tòa là một công trình tôn giáo tại trung tâm Hải Phòng.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/cong_trinh.json",
+        "pointer": "/entries/8/facts/0",
+        "code": "MISSING_EN",
+        "vi": "Bảo tàng Hải Phòng là nơi giới thiệu các bộ sưu tập về địa phương.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so/cong_trinh.json",
+        "pointer": "/entries/9/facts/0",
+        "code": "MISSING_EN",
+        "vi": "Ngân hàng Nhà nước có công trình làm việc ở khu phố trung tâm Hải Phòng.",
+        "en": null
+      },
+      {
+        "file": "content/v2/so16/layout.json",
+        "pointer": "/plates/plates/am_thuc",
+        "code": "MISSING_EN",
+        "vi": "Đĩa sứ trên mành tre",
+        "en": null
+      },
+      {
+        "file": "content/v2/so16/layout.json",
+        "pointer": "/plates/plates/anh_de",
+        "code": "MISSING_EN",
+        "vi": "Khung ngắm đề chụp (đặt trên ký hoạ chủ thể)",
+        "en": null
+      },
+      {
+        "file": "content/v2/so16/layout.json",
+        "pointer": "/plates/plates/ca",
+        "code": "MISSING_EN",
+        "vi": "Bảng mẫu cá có thước",
+        "en": null
+      },
+      {
+        "file": "content/v2/so16/layout.json",
+        "pointer": "/plates/plates/chuyen_cu",
+        "code": "MISSING_EN",
+        "vi": "Viền giấy cũ (đặt trên ký hoạ khu phố)",
+        "en": null
+      },
+      {
+        "file": "content/v2/so16/layout.json",
+        "pointer": "/plates/plates/danh_hieu",
+        "code": "MISSING_EN",
+        "vi": "Huy hiệu danh hiệu (hoa phượng)",
+        "en": null
+      },
+      {
+        "file": "content/v2/so16/layout.json",
+        "pointer": "/plates/plates/dieu",
+        "code": "MISSING_EN",
+        "vi": "Khoảng trời thả diều",
+        "en": null
+      },
+      {
+        "file": "content/v2/so16/layout.json",
+        "pointer": "/plates/plates/dieu_feat",
+        "code": "MISSING_EN",
+        "vi": "Thành tích bay (vạch độ cao)",
+        "en": null
+      },
+      {
+        "file": "content/v2/so16/layout.json",
+        "pointer": "/plates/plates/do_hiem",
+        "code": "MISSING_EN",
+        "vi": "Thẻ trưng bày trên nỉ",
+        "en": null
+      },
+      {
+        "file": "content/v2/so16/layout.json",
+        "pointer": "/plates/plates/hoa_phuong",
+        "code": "MISSING_EN",
+        "vi": "Cành hoa phượng",
+        "en": null
+      },
+      {
+        "file": "content/v2/transit_geo.json",
+        "pointer": "/kit/models/bench_stone",
+        "code": "MISSING_EN",
+        "vi": "Ghế đá",
+        "en": null
+      },
+      {
+        "file": "content/v2/transit_geo.json",
+        "pointer": "/kit/models/bus_bay_marking",
+        "code": "MISSING_EN",
+        "vi": "Vạch dừng xe buýt",
+        "en": null
+      },
+      {
+        "file": "content/v2/transit_geo.json",
+        "pointer": "/kit/models/bus_stop_pole",
+        "code": "MISSING_EN",
+        "vi": "Cột biển xe buýt",
+        "en": null
+      },
+      {
+        "file": "content/v2/transit_geo.json",
+        "pointer": "/kit/models/bus_stop_shelter",
+        "code": "MISSING_EN",
+        "vi": "Nhà chờ xe buýt",
+        "en": null
+      },
+      {
+        "file": "content/v2/transit_geo.json",
+        "pointer": "/kit/models/chess_table",
+        "code": "MISSING_EN",
+        "vi": "Bàn cờ đá",
+        "en": null
+      },
+      {
+        "file": "content/v2/transit_geo.json",
+        "pointer": "/kit/models/court_da_cau",
+        "code": "MISSING_EN",
+        "vi": "Sân đá cầu",
+        "en": null
+      },
+      {
+        "file": "content/v2/transit_geo.json",
+        "pointer": "/kit/models/ferry_gangway",
+        "code": "MISSING_EN",
+        "vi": "Cầu dẫn",
+        "en": null
+      },
+      {
+        "file": "content/v2/transit_geo.json",
+        "pointer": "/kit/models/ferry_pontoon",
+        "code": "MISSING_EN",
+        "vi": "Cầu phao bến đò",
+        "en": null
+      },
+      {
+        "file": "content/v2/transit_geo.json",
+        "pointer": "/kit/models/ferry_shed",
+        "code": "MISSING_EN",
+        "vi": "Nhà chờ bến đò + quầy vé",
+        "en": null
+      },
+      {
+        "file": "content/v2/transit_geo.json",
+        "pointer": "/kit/models/fuel_station",
+        "code": "MISSING_EN",
+        "vi": "Cây xăng (không nhãn hiệu)",
+        "en": null
+      },
+      {
+        "file": "content/v2/transit_geo.json",
+        "pointer": "/kit/models/public_tap",
+        "code": "MISSING_EN",
+        "vi": "Vòi nước công cộng",
+        "en": null
+      },
+      {
+        "file": "content/v2/transit_geo.json",
+        "pointer": "/kit/models/tea_stall",
+        "code": "MISSING_EN",
+        "vi": "Quán trà đá vỉa hè",
+        "en": null
+      },
+      {
+        "file": "content/v2/transit_geo.json",
+        "pointer": "/kit/models/vending",
+        "code": "MISSING_EN",
+        "vi": "Máy bán nước (không nhãn hiệu)",
+        "en": null
+      },
+      {
+        "file": "content/v2/transit_geo.json",
+        "pointer": "/kit/models/ward_board",
+        "code": "MISSING_EN",
+        "vi": "Bảng tin phường",
+        "en": null
+      }
+    ],
+    "perFile": [
+      {
+        "file": "content/gfx/veg/understory.json",
+        "count": 8
+      },
+      {
+        "file": "content/v2/jobs_food.json",
+        "count": 61
+      },
+      {
+        "file": "content/v2/jobs_food_look.json",
+        "count": 136
+      },
+      {
+        "file": "content/v2/jobs_port.json",
+        "count": 72
+      },
+      {
+        "file": "content/v2/jobs_service.json",
+        "count": 57
+      },
+      {
+        "file": "content/v2/so/chuyen_cu.json",
+        "count": 36
+      },
+      {
+        "file": "content/v2/so/cong_trinh.json",
+        "count": 40
+      },
+      {
+        "file": "content/v2/so16/layout.json",
+        "count": 9
+      },
+      {
+        "file": "content/v2/transit_geo.json",
+        "count": 14
+      }
+    ]
+  }
+}
