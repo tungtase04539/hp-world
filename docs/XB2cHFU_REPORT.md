@@ -20,10 +20,10 @@ Failed/insufficient attempts are retained: sign-marker-only backing stayed 0.799
 
 | Region | `[x,y,w,h]` | Final T1 ON/OFF | Final T3 ON/OFF |
 | --- | --- | --- | --- |
-| shopsLeft | `[42,102,130,31]` | 1.246636132592 | 1.000328830254346 |
-| signsLeft | `[43,67,132,42]` | 1.040940299336 | 1.0004550722408232 |
-| shopsRight | `[330,82,54,75]` | 0.957491678845 | 0.9986623821222659 |
-| signsRight | `[330,27,54,55]` | 0.855830819752 | 1.0003816263620575 |
+| shopsLeft | `[42,102,130,31]` | 1.2450611504199185 | 1.000328830254346 |
+| signsLeft | `[43,67,132,42]` | 1.0610848684572922 | 1.0004550722408232 |
+| shopsRight | `[330,82,54,75]` | 1.033627858889164 | 0.9986623821222659 |
+| signsRight | `[330,27,54,55]` | 1.083640193054659 | 1.0003816263620575 |
 
 The original 0.799673 result remains a failure; no rounding or ROI changes are used. `xb2ch_compare.mjs` remains strict.
 
@@ -175,5 +175,20 @@ Host final-night-t1-on: command exit 0; phase complete; capture pass=true; rende
 
 
 Host T1 night comparator: pass=true; camera=true; environment=true; unrounded ON/OFF shopsLeft=1.2450611504199185 (PASS), signsLeft=1.0610848684572922 (PASS), shopsRight=1.033627858889164 (PASS), signsRight=1.083640193054659 (PASS). Evidence `final-night-t1.json`.
+
+
+Gate B T3 OFF: command exit 0; complete; evidence `gateb-final/t3-off/`, `gateb-final/t3-off.log`.
+
+
+Gate B T3 ON: command exit 0; complete; evidence `gateb-final/t3-on/`, `gateb-final/t3-on.log`.
+
+
+A2 final real-GPU ROI/gain verification: PASS. Both night comparators and one-browser audits pass; all eight ROI cells are filled without rounding. Separate T3 ON page proof: customProgramCacheKey=shop-sign-stream-v2, uSignGlow=0.35, hasKitSignFaceGain=false; real compiled uniform values [0,0.3499999940395355]. Evidence 2-summary.json, gateb-final/t3-on/t3-sign-face-night.json.
+
+
+Gate B T1 OFF: command exit 0; complete; evidence `gateb-final/t1-off/`, `gateb-final/t1-off.log`.
+
+
+Gate B T1 ON: command exit 0; complete; evidence `gateb-final/t1-on/`, `gateb-final/t1-on.log`.
 
 STATUS: NO-GO: host Gate B, OFF identity, cache health and final selector not yet measured
