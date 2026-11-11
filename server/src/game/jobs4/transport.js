@@ -1,11 +1,13 @@
-import {randomUUID} from 'node:crypto';
+import {createHash, randomUUID} from 'node:crypto';
 import {createTransportPlugins, nearestTransportAccess} from '../../../../js/shared/v2/jobs/transport/index.js';
 import {planRoute} from '../../../../js/shared/v2/jobs/transport/route.js';
 import {jobWeather} from '../../../../js/shared/v2/jobs/weather_ctx.js';
-import {freezeData} from '../../../../js/shared/v2/econ.js';
+import {clampQuality, freezeData} from '../../../../js/shared/v2/econ.js';
+import economy from '../../../../content/v2/economy.json' with {type: 'json'};
 import {SPEED, VMODE_KIND, vmodeOf} from '../../../../js/shared/constants.js';
 import {ledger} from '../quest3_store.js';
 import {parseBool} from '../v2/registry.js';
+import {ORDER_TTL_MS} from '../services.js';
 
 const fail = (message, status = 409) => { throw Object.assign(new Error(message), {status}); };
 const resolve = value => typeof value === 'function' ? value() : value;
@@ -60,6 +62,8 @@ export function createTransportServer({tables, transportTable, fleetTables, weat
   return Object.freeze({plugins, policies});
 }
 
+export const G11_RIDE_TASK_QUALITY_V1 = 'g11.ride-task-quality.v1';
+
 /** Read-only ports: sessions, ride.cars and optional server alight observer.
  * Session tokens are process-local. Reconnects and restarts invalidate evidence.
  * All economic operations, safety gates and pair caps remain in G11.
@@ -74,6 +78,18 @@ export function createRideProvider({transportTable, sessions, ride, now, alightO
   const kindOf = s => VMODE_KIND[vmodeOf(s.entity.state ?? s.entity.mode)];
   const available = async (q, {sellerId, now: at}) => !await q.one(`SELECT 1 FROM v2_jobs4_task
     WHERE account_id=$1 AND status='accepted' AND expires_at>$2 LIMIT 1`, [sellerId, new Date(at)]);
+  const evidenceColumns = `t.task_id,t.account_id,t.job_id,t.status,t.valid,t.flags,t.result,
+    extract(epoch FROM t.finished_at)::text AS finished_evidence,
+    t.result::text AS result_evidence,t.flags::text AS flags_evidence`;
+  const validFlags = flags => Array.isArray(flags) && flags.every(f => typeof f === 'string' && f !== 'afk');
+  const validTask = (t, seller, job) => t?.account_id === seller && t.job_id === job && t.status === 'done' && t.valid === true &&
+    t.result?.finished === true && t.result.valid === true && t.result.taskId === t.task_id && t.result.jobId === job &&
+    Number.isFinite(t.result.quality) && validFlags(t.flags) && validFlags(t.result.flags);
+  // SQL text preserves JSONB evidence and sub-millisecond finish precision.
+  // The score is a read-only reference, never another payment for G5's interval.
+  const fingerprint = t => createHash('sha256').update(JSON.stringify([
+    t.task_id, t.account_id, t.job_id, t.finished_evidence, t.result_evidence, t.flags_evidence,
+  ])).digest('hex');
   return Object.freeze({
     available,
     jobId: order => order.quote_details.jobId,
@@ -89,10 +105,21 @@ export function createRideProvider({transportTable, sessions, ride, now, alightO
       const route = planRoute(table, access, destination.access, {vehicleKind: kind});
       if (!route.ok || !Number.isFinite(route.distanceM) || route.distanceM <= 0) fail('ride_route');
       const d = table.defaults, price = Math.min(40000, Math.ceil((d.rideFareBase + d.rideFarePerKm * route.distanceM / 1000) / d.rideFareRoundTo) * d.rideFareRoundTo);
-      return {price, details: {jobId: kind === 'car' ? 'taxi' : 'xe_om', start, at,
+      const jobId = kind === 'car' ? 'taxi' : 'xe_om';
+      // G11 holds the seller account lock through quote and order insertion.
+      // Freshness is an engineering bound; score magnitude never ranks tasks.
+      const scored = (await q.query(`SELECT ${evidenceColumns} FROM v2_jobs4_task t
+        WHERE t.account_id=$1 AND t.job_id=$2 AND t.status='done' AND t.valid=true
+          AND t.finished_at BETWEEN $3 AND $4
+          AND NOT EXISTS (SELECT 1 FROM v2_service_order o WHERE o.kind='ride' AND o.status IN ('open','done')
+            AND o.quote_details->>'qualityTaskId'=t.task_id)
+        ORDER BY t.finished_at DESC,t.task_id ASC`, [sellerId, jobId, new Date(at - ORDER_TTL_MS), new Date(at)])).rows
+        .find(t => validTask(t, sellerId, jobId));
+      return {price, details: {jobId, start, at,
         destination: {id: destination.id, x: destination.access.x, z: destination.access.z}, plannedDistanceM: route.distanceM,
         channel: driver.channel ?? 1, vehicleKind: kind,
-        driverToken: token(driver), passengerToken: token(passenger)}};
+        driverToken: token(driver), passengerToken: token(passenger),
+        ...(scored ? {qualityTaskId: scored.task_id, qualityTaskFingerprint: fingerprint(scored)} : {})}};
     },
     async verify(q, order) {
       const at = Math.floor(now()), d = order.quote_details;
@@ -114,6 +141,18 @@ export function createRideProvider({transportTable, sessions, ride, now, alightO
       const travelled = distance(d.start, end), seconds = (observedAt - d.at) / 1000;
       if (travelled < Math.max(150, .6 * d.plannedDistanceM) || distance(end, d.destination) > 40 ||
           distance(passenger.entity, d.destination) > 40 || seconds < travelled / SPEED.car) fail('ride_unverified');
+      if (Object.hasOwn(d, 'qualityTaskId') || Object.hasOwn(d, 'qualityTaskFingerprint')) {
+        const jobId = d.vehicleKind === 'car' ? 'taxi' : 'xe_om';
+        if (typeof d.qualityTaskId !== 'string' || typeof d.qualityTaskFingerprint !== 'string' ||
+            d.jobId !== jobId || order.job_id !== jobId) fail('ride_unverified');
+        const scored = await q.one(`SELECT ${evidenceColumns} FROM v2_jobs4_task t
+          WHERE t.account_id=$1 AND t.task_id=$2 AND t.finished_at BETWEEN $3 AND $4`,
+        [order.seller_id, d.qualityTaskId, new Date(d.at - ORDER_TTL_MS), new Date(d.at)]);
+        if (!validTask(scored, order.seller_id, jobId) || fingerprint(scored) !== d.qualityTaskFingerprint ||
+            await q.one(`SELECT id FROM v2_service_order WHERE kind='ride' AND status IN ('open','done')
+              AND id<>$1 AND quote_details->>'qualityTaskId'=$2 LIMIT 1`, [order.id, d.qualityTaskId])) fail('ride_unverified');
+        return {seconds, quality: clampQuality(economy, scored.result.quality), routeVerified: true};
+      }
       return {seconds, quality: 1, routeVerified: true};
     },
     deliver: async () => ({effect: 'ride', delivered: true}),
