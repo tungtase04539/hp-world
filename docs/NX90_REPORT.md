@@ -1,5 +1,55 @@
 # NX90 / NXVa — claimed street favours and npc-facts/1
 
+## NXVa review follow-up — box, 2026-11-11
+
+This follow-up changes only `server/test/nx90_*.test.js` and this report. Production remains read-only. The supplied one-commit snapshot is `e8eb92d0ffd4ee3a676163984e7d76e67704589a` (root commit and pinned selector base); its content passes both required preconditions: `export function createNpcCompletions` and `export const source = 'quest3'`. Git ancestry claims from the earlier native run below are historical, not verified in this snapshot.
+
+Environment: Linux x86_64, Node v24.21.0, supplied `server/node_modules` (PGlite available), no root `node_modules`, no package installation, no external network, no child agents. Evidence is saved incrementally under `/work/evidence/nx90/`. `preflight.json` records the base, environment and initial SHA-256 of all four read-only production paths.
+
+The original NX90 test file reproduces 7 pass / 1 fail on this snapshot (`base-nx90.log`): a recalculated `sessionRevision` changes the purported replay into a new claim and yields 403. The fixture now captures and resends the original frozen intent. Its complete eight-test rerun passes (`fixed-claim.log`), including same/new receipt IDs, eight concurrent drains and a distinct next-day cycle.
+
+New coverage is in `nx90_npc_facts.test.js` and `nx90_inert_lifecycle.test.js`: SQL/JS MD5 identity parity with uppercase UUIDs; two dynamically discovered fixture sources and authoritative context; invalid/duplicate exports; direct malformed-fact rejection without a durable refusal; immutable-source anti-joins over three bounded pages; shutdown while a real relationship transaction is in flight; cold imports, flag-off, construction and registration IO/timer guards. The cold-import probe explicitly observes the pre-existing `chat/util.js` → `config.js` read of `server/package.json` once; strict transitive zero-filesystem-IO cold import is therefore not claimed. After module evaluation, disabled API calls, facade construction/stop and enabled registration/stop have zero IO, timers, content getter calls and raw service calls.
+
+| Current validation (from repository root) | Result | Evidence under `/work/evidence/nx90/` |
+| --- | --- | --- |
+| `node --test --test-reporter=tap --test-concurrency=1 "server/test/nx90_*.test.js"` | 27 pass, 0 fail, 0 skip/TODO | `nx90-wildcard.log` |
+| `node --test --test-reporter=tap --test-concurrency=1 server/test/g18_story.test.js` | 9 pass, 0 fail, 0 skip/TODO | `g18-story.log` |
+| `node --import ./tests/net/register.mjs --test --test-reporter=tap --test-concurrency=1 tests/v2/g12_server.test.mjs tests/v2/g12_rel.test.mjs` | 9 pass, 0 fail, 0 skip/TODO | `npc-rel.log` |
+
+The new tests exercise actual PGlite transactions and the real relationship service. The immutable fixture retains all 260 durable source rows: 128 initial refusals (NULL completion keys), one prior successful receipt with a non-fixed request ID, and 131 later grants. Drains list 128/128/3/0 IDs in stable order, grant 1320 total owner points including the prior grant, and preserve account isolation. This fixture verifies the source/facade/receipt contract; it adds no production source. The shutdown test pauses a real resolver inside its transaction, queues an uppercase-UUID drain, proves stop remains pending, then permits exactly one committed gain and its acknowledgement before shutdown resolves.
+
+Twelve malformed fact shapes are rejected both by direct resolution and the raw relationship call. Each leaves zero relationship/receipt rows and events; the identical request succeeds after the fact is repaired. Eleven invalid export combinations plus duplicate-source discovery fail before database work. Two successful fixture sources verify filename ordering, source-separated completion keys, supplied transaction handles, once-loaded content, authoritative context overrides and acknowledgement after commit.
+
+The pinned selected run completed successfully with `full=false`, 22 selected files out of 1316, exit 0. No full suite was run. The exact command and literal result are:
+
+```text
+node /work/attach/primer/test_select.mjs --base e8eb92d0ffd4ee3a676163984e7d76e67704589a --run
+TEST_SELECT pass=267 fail=0 files=22 ms=1021272 skip=11
+```
+
+`selection-final-input.json` records selection reasons; `selected.log` is the complete raw output. `validation-runs.json` stores exact commands, exits, UTC completion times and summaries. The group totals are root/net 35 pass / 0 fail / 1 skip, v2 138 / 0 / 0, Pages 46 / 0 / 4, other tools 16 / 0 / 6, and server 32 / 0 / 0. All changed/new tests have zero skip/TODO.
+
+BASE/ENV classification:
+
+| Finding | Classification and evidence |
+| --- | --- |
+| Initial NX90 403-versus-200 replay failure | Owned fixture defect, fixed here; `base-nx90.log` is 7/1 and `fixed-claim.log` is 8/0 on identical production. It is not relabelled as an environment failure. |
+| Selected regression failures | None: 267 pass, 0 fail. No failing file needs a baseline rerun. The detached supplied snapshot and identical dependency paths were prepared; see `base-checkout.json` and `environment.json`. |
+| Six macOS orchestration tests | ENV/platform skips in `tests/ai/mig1_mac_port.test.mjs`: their existing guards require Darwin; this box is Linux. |
+| Four Pages/deploy tests | ENV/input skips in `tests/pages/build_pages.test.mjs`: pinned game/audio storage Git commits are absent. `environment-skip-classification.json` verifies both pins are absent on both base and candidate. |
+| One ring-input test | ENV/input skip in `tests/ring_prep_final_data.test.mjs`: `R0_OV` is unset. |
+| Cold-import filesystem observation | Existing dependency behavior: `chat/util.js` imports `config.js`, which reads package-version metadata once. The initial strict probe is recorded in `inert-third.log`; the final test explicitly accounts for that one read and retains zero-IO checks at the requested flag-off/construction boundaries. |
+
+The 11 ENV skips remain unverified, not passes. Expected failing subprocesses inside existing negative-control tests and missing-history console diagnostics are retained in the raw log; their containing tests pass. No test, production code, dependency or input was changed to suppress a regression failure.
+
+Post-commit acceptance command: `node /work/attach/primer/accept_check.mjs --tag NX90 --spec /work/evidence/nx90/task.md --report docs/NX90_REPORT.md --out /work/evidence/nx90/accept-check.json`. Its output is saved as `accept-check.log`. The exact supplied task is retained in `task.md` because this box has no default `/work/in/task.md` attachment.
+
+PGlite verifies durable effects, receipts and facade queue behavior; it does not certify PostgreSQL row-lock concurrency. No rendering changes or GPU/performance claims are involved. The final scope check compares the entire change against the supplied root and verifies all four production hashes remain unchanged.
+
+The earlier native run's stop against a moving `noibo` does not apply here: selection is pinned to the supplied snapshot as requested. Its historical record follows; it does not describe the current box validation status.
+
+## Prior native NXVa run (historical)
+
 The real claim/GET regression is red on pristine production at `ad37da55eb9216e1214e1d3bed643e2f106bee81` (0 versus the required 10) and green after the four production-file changes. This is an incomplete deliverable: work stopped when the mandatory `noibo` selection requested the full suite. No full suite was started. Continuing against the separately supplied fixed base requires resolution of that instruction conflict.
 
 The native run began on 2026-11-11 at 10:07:36 UTC. The working branch is `mac/NXVa`. The source-audit SHA is `be619be7265ce107524cb4ee895279c330269e7e`. Local `noibo` resolved to `3f9b2c2db091716b68e27d3ff288ad00defce11a`, rather than the supplied checkout base. Its diff included 844 paths and selected 1,314/1,314 test files. The fixed checkout base selected 250/1,314 files with `full=false`. Neither selected run was started after the stop condition. There is no literal `TEST_SELECT pass=...` result to report; inventing one would misrepresent execution.
@@ -74,4 +124,5 @@ NX98 owns the equivalent claim/receipt/status transaction through the establishe
 
 Lessons: pin the user-supplied base when a shared noibo ref can move; check selection before any selected run; retain receipt-first/acknowledgement-second crash recovery; and distinguish an identical replay from a new request carrying a recalculated revision.
 
-STATUS: NO-GO: full-selection stop against moved noibo; base decision, owned test fix and remaining mandatory validation pending.
+
+STATUS: GO — NXVa test/report follow-up complete; production unchanged; 267 selected pass, 0 fail, 11 ENV skips.

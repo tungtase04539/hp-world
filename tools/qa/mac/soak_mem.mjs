@@ -12,7 +12,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { pipeline } from 'node:stream/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const SOURCE_SHA = 'ad37da55eb9216e1214e1d3bed643e2f106bee81';
+const SOURCE_SHA = 'ea394c722ebb4c49e1083527f75dee8e47f35eca';
 const METRICS = ['geometries', 'textures', 'heapBytes', 'programs'];
 const DURATION_S = 1800, INTERVAL_S = 30, DRIFT_S = 2, SETTLED_S = 300;
 
@@ -43,6 +43,8 @@ export function analyzeSoak(samples) {
     memoryCeiling: null, memoryCeilingReason: 'No owner memory ceiling was supplied.' };
   if (!Array.isArray(samples)) return { ok: false, issues: ['samples must be an array'], leaks, slopes: {}, rules };
   if (samples.length !== 61) issues.push(`Expected 61 samples, received ${samples.length}`);
+  const hostKeys = ['hostReadStartS', 'hostCoreReadEndS', 'hostReadEndS'];
+  const hostTimed = samples.some(r => r && hostKeys.some(key => Object.hasOwn(r, key)));
   for (let i = 0; i < samples.length; i++) {
     const r = samples[i];
     if (!r || typeof r !== 'object') { issues.push(`sample ${i}: missing row`); continue; }
@@ -51,6 +53,13 @@ export function analyzeSoak(samples) {
     if (i && !(r.elapsedS > samples[i - 1]?.elapsedS)) issues.push(`sample ${i}: time must increase`);
     if (r.readEndS !== undefined && (!Number.isFinite(r.readEndS) || r.readEndS < r.elapsedS || r.readEndS - i * INTERVAL_S > DRIFT_S))
       issues.push(`sample ${i}: acquisition did not finish within 2s`);
+    // A timely renderer counter does not establish a timely CDP heap reading.
+    // Host bounds include both receipts and the scheduled ownership scan.
+    if (hostTimed && (hostKeys.some(key => !Number.isFinite(r[key])) ||
+      Math.abs(r.hostReadStartS - i * INTERVAL_S) > DRIFT_S ||
+      r.hostCoreReadEndS < r.hostReadStartS || r.hostReadEndS < r.hostCoreReadEndS ||
+      r.hostReadEndS - i * INTERVAL_S > DRIFT_S))
+      issues.push(`sample ${i}: incomplete, unordered or late host acquisition bounds`);
     for (const key of METRICS) if (!Number.isFinite(r[key]) || r[key] < 0 || !Number.isInteger(r[key]))
       issues.push(`sample ${i}: ${key} must be a finite nonnegative integer`);
   }
@@ -316,6 +325,27 @@ async function main() {
       return { enabled: true, cityx: __hp.cityx.stats(), tier: __hp.tier, gpu: __hp.gpu, pipeline: config };
     }), 180000, 'Enabled v2 readiness');
     Object.assign(run, { tier: readiness.tier, gpu: readiness.gpu, effectiveProfile: readiness.pipeline, readiness });
+    // Fresh enabled-v2 sessions open an origin picker after Start. Complete its
+    // real control before warming, then close the introductory scene through
+    // its existing Close control. No storage or game state is fabricated.
+    const originStart = page.locator('.v2-origin [data-origin-focus="start"]');
+    await originStart.waitFor({ state: 'attached', timeout: 30000 });
+    if (!await originStart.isEnabled()) throw new Error('Origin Start control is disabled');
+    // The pinned picker can put its footer outside this viewport. Dispatch the
+    // control's click handler rather than changing layout or gameplay sources.
+    await originStart.dispatchEvent('click');
+    await page.waitForFunction(() => !document.querySelector('.v2-origin-layer'), null, { timeout: 30000 });
+    await page.locator('#v2-story-scene:not([hidden])').waitFor({ state: 'attached', timeout: 30000 });
+    await page.locator('#v2-story-scene > button').first().dispatchEvent('click');
+    await page.waitForFunction(() => document.getElementById('v2-story-scene')?.hidden === true, null, { timeout: 10000 });
+    readiness.onboarding = await bounded(page.evaluate(async () => {
+      const { solo } = await import('/js/v2/registry.js');
+      const origin = solo('origin')?.state()?.origin;
+      if (origin !== 'sinh_vien' || document.querySelector('.v2-origin-layer')) throw new Error('Origin selection failed');
+      return { appearance: 'male', origin, titleHidden: document.getElementById('titleScreen')?.classList.contains('hidden'),
+        originControl: 'click event on existing Start control; footer outside viewport', introClosed: true };
+    }), 10000, 'Onboarding verification');
+    event('onboarding', readiness.onboarding);
     const system = await bounded(driver.send('SystemInfo.getInfo'), 10000, 'GPU identity after game context');
     const renderer = system.gpu?.auxAttributes?.glRenderer || '';
     Object.assign(run.browser, { renderer, devices: system.gpu?.devices ?? [] });
@@ -355,7 +385,7 @@ async function main() {
         conditions: { time: '10:00', frozen: true, weather: 'clear' }, cameraSource: 'walk; groundHeight + authored height; gamehooks camera hook' };
     }, extra), 30000, 'Route setup');
     const config = { viewport: { width: 1280, height: 720 }, dpr: 1, flags: new URL(url).search.slice(1), storage: 'fresh empty browser context; no clears',
-      seed, weather: 'clear', time: '10:00 frozen', route, pipeline: readiness.pipeline, browserArgs: chromeArgs };
+      seed, weather: 'clear', time: '10:00 frozen', onboarding: readiness.onboarding, route, pipeline: readiness.pipeline, browserArgs: chromeArgs };
     run.configId = crypto.createHash('sha256').update(JSON.stringify(config)).digest('hex'); run.config = config;
     write('route.json', route); write('run.json', run);
     const move = async anchor => {

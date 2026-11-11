@@ -31,6 +31,7 @@
 // Thư mục --out chỉ bị xoá/ghi đè khi có tệp đánh dấu <out>.build.json do chính công cụ này ghi (không xoá thư mục lạ).
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
@@ -640,6 +641,63 @@ const BASIC_404 = '<!doctype html><html lang="vi"><head><meta charset="utf-8"><t
 // ---------- Git ----------
 const gitRun = (repo, args, opts = {}) => execFileSync('git', ['-C', repo, ...args], { maxBuffer: 256 * MiB, ...opts });
 const gitText = (repo, args) => gitRun(repo, args, { encoding: 'utf8' }).trim();
+// Catalog payloads remain Buffers in the public plan. Bound the temporary Git
+// output and the backing allocations retained by those Buffers independently
+// of the total catalog size, including cat-file's header and trailing newline.
+// A single larger blob is read alone (one blob is the unavoidable working set).
+const CATALOG_BATCH_BYTES = 8 * MiB;
+function readCatalogBlobs(repo, catalogs, errors) {
+  const loaded = new Set();
+  if (!catalogs.some(c => c.entries.length)) return loaded;
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hp-pages-catalog-'));
+  try {
+    const batches = [];
+    // Spawn Git before retaining payloads: a fork can briefly inherit the
+    // parent's resident catalog pages even though exec immediately replaces it.
+    // Spooling also avoids execFileSync's additional concatenated stdout copy.
+    for (const catalog of catalogs) {
+      let start = 0;
+      while (start < catalog.entries.length) {
+        let end = start, framedBytes = 0;
+        while (end < catalog.entries.length) {
+          const e = catalog.entries[end];
+          const bytes = e.size + e.oid.length + ' blob '.length + String(e.size).length + 2;
+          if (framedBytes + bytes > CATALOG_BATCH_BYTES) break;
+          framedBytes += bytes; end++;
+        }
+        const raw = end === start;
+        if (raw) end++;
+        const entries = catalog.entries.slice(start, end), file = path.join(dir, String(batches.length));
+        const fd = fs.openSync(file, 'wx', 0o600);
+        try {
+          gitRun(repo, raw ? ['cat-file', 'blob', entries[0].oid] : ['cat-file', '--batch'], {
+            input: raw ? undefined : entries.map(e => `${e.oid}\n`).join(''), stdio: ['pipe', fd, 'pipe'],
+          });
+        } finally { fs.closeSync(fd); }
+        batches.push({ catalog, entries, file, raw }); start = end;
+      }
+    }
+    const failed = new Set();
+    for (const { catalog, entries, file, raw } of batches) {
+      if (failed.has(catalog)) continue;
+      const blobs = fs.readFileSync(file);
+      let offset = 0;
+      for (const e of entries) {
+        const headerEnd = raw ? -1 : blobs.indexOf(10, offset);
+        const match = raw ? null : blobs.subarray(offset, headerEnd).toString().match(/^([0-9a-f]+) blob (\d+)$/);
+        const start = raw ? 0 : headerEnd + 1, end = start + e.size;
+        if (raw ? blobs.length !== e.size : headerEnd < 0 || !match || match[1] !== e.oid ||
+            Number(match[2]) !== e.size || end >= blobs.length || blobs[end] !== 10) {
+          errors.push(`${catalog.label} blob header mismatch: ${e.path}`); failed.add(catalog); break;
+        }
+        if (catalog.visit(e, blobs.subarray(start, end)) !== false) loaded.add(e);
+        offset = end + 1;
+      }
+      fs.rmSync(file);
+    }
+    return loaded;
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+}
 function lsTree(repo, rev) {
   const out = gitRun(repo, ['ls-tree', '-r', '-z', '--long', rev]).toString('utf8');
   const r = [];
@@ -770,6 +828,7 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
   if (!partBytes) errors.push(`Không đọc được GLB_PART_BYTES trong ${GLB_PARTS_FILE} (client nối GLB chia phần theo hằng số này)`);
   else if (partBytes > rules.limits.maxFileBytes) errors.push(`GLB_PART_BYTES ${partBytes} > giới hạn ${rules.limits.maxFileBytes} byte/tệp`);
   let glbs = [], skippedIp = [], split = [], aFull = null;
+  const catalogs = [], catalogEntries = new Set();
   if (aSha && ipRemoved && oversize && partBytes && partBytes <= rules.limits.maxFileBytes) {
     try { aFull = gitText(repo, ['rev-parse', '--verify', aSha + '^{commit}']); }
     catch (e) { errors.push(`ASSETS_SHA ${aSha} không có ở local — chạy: git fetch origin assets-storage`); }
@@ -784,19 +843,14 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
           if(!e||e.size!==f.bytes){errors.push(`HLOD asset missing/mismatched: ${f.path}`);continue;}
           entries.push({path:f.path,oid:e.oid,size:e.size,kind:'hlod',sha256:f.sha256});
         }
-        // Read immutable blobs in one batch, verify the catalog, and reuse the
-        // buffers when writing the build. Avoid ~1,700 Windows git startups.
-        if(entries.length){
-          const blobs=gitRun(repo,['cat-file','--batch'],{input:entries.map(e=>`${e.oid}\n`).join('')});let offset=0;
-          for(const e of entries){
-            const end=blobs.indexOf(10,offset),header=blobs.subarray(offset,end).toString(),match=header.match(/^([0-9a-f]+) blob (\d+)$/);
-            if(!match||match[1]!==e.oid||Number(match[2])!==e.size){errors.push(`HLOD blob header mismatch: ${e.path}`);break;}
-            e.content=blobs.subarray(end+1,end+1+e.size);offset=end+e.size+2;
-            if(createHash('sha256').update(e.content).digest('hex')!==e.sha256)errors.push(`HLOD hash mismatch: ${e.path}`);
-            if(e.path.endsWith('.png'))errors.push(...checkContent(e.path,e.content.toString('latin1'),rules).errors);
-            glbs.push(e);
-          }
-        }
+        // Verify immutable bytes once, retaining only bounded batch backings.
+        // Small HLOD files still share Git startups instead of one per tile.
+        for (const e of entries) { glbs.push(e); catalogEntries.add(e); }
+        catalogs.push({ entries, label: 'HLOD', visit: (e, content) => {
+          e.content = content;
+          if(createHash('sha256').update(e.content).digest('hex')!==e.sha256)errors.push(`HLOD hash mismatch: ${e.path}`);
+          if(e.path.endsWith('.png'))errors.push(...checkContent(e.path,e.content.toString('latin1'),rules).errors);
+        } });
       }
       skippedIp = skippedRelease.filter(u => ipRemoved.has(u));
       for (const u of releaseUrls) {
@@ -830,26 +884,18 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
           if (e.size !== meta.bytes) { errors.push(`Audio size mismatch: ${meta.path}`); continue; }
           audioEntries.push({ path: meta.path, oid: e.oid, size: e.size, kind: 'audio', sha256: meta.sha256 });
         }
-        if (audioEntries.length) {
-          const blobs = gitRun(repo, ['cat-file', '--batch'], { input: audioEntries.map(e => `${e.oid}\n`).join('') });
-          let offset = 0;
-          for (const e of audioEntries) {
-            const end = blobs.indexOf(10, offset), header = blobs.subarray(offset, end).toString();
-            const match = header.match(/^([0-9a-f]+) blob (\d+)$/);
-            if (!match || match[1] !== e.oid || Number(match[2]) !== e.size) { errors.push(`Audio blob header mismatch: ${e.path}`); break; }
-            e.content = blobs.subarray(end + 1, end + 1 + e.size); offset = end + e.size + 2;
-            if (createHash('sha256').update(e.content).digest('hex') !== e.sha256) { errors.push(`Audio hash mismatch: ${e.path}`); continue; }
-            delete e.sha256;
-            glbs.push(e);
-          }
-        }
+        for (const e of audioEntries) { glbs.push(e); catalogEntries.add(e); }
+        catalogs.push({ entries: audioEntries, label: 'Audio', visit: (e, content) => {
+          e.content = content;
+          if (createHash('sha256').update(e.content).digest('hex') !== e.sha256) { errors.push(`Audio hash mismatch: ${e.path}`); return false; }
+          delete e.sha256;
+        } });
       }
     }
   }
   plan.push(...glbs);
 
   const headers = makeHeaders(plan.map(e => e.path));
-  errors.push(...releaseHeaderErrors(headers, plan, audioManifest));
 
   // 3. tệp sinh
   const version = JSON.stringify({ sha, date: date.toISOString().replace(/\.\d{3}Z$/, 'Z') });
@@ -865,7 +911,6 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
   }
 
   // 5. tham chiếu tương đối phải có trong bản dựng
-  const all = new Set(plan.map((e) => e.path));
   const text = new Map(), assetText = new Map(), provenance = [], provenanceHits = {}, signKnown = {}, signLiterals = {};
   for (const e of plan) {
     if (e.kind === 'glb' || e.kind === 'hlod' || e.kind === 'audio') continue;
@@ -927,6 +972,17 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
   for (const entry of brandAllow) {
     if (brandFiles.has(entry.file) && !brandSeen.has(entry)) errors.push(`brand: ${entry.file}: stale allowlist entry ${entry.token} (${entry.line_sha256 || 'whole file'})`);
   }
+  // All source Git reads finish before catalog payloads become resident. Keep
+  // the public Buffers, order, hash refusals and exact output bytes unchanged.
+  const loadedCatalogs = readCatalogBlobs(repo, catalogs, errors);
+  for (let i = plan.length - 1; i >= 0; i--) {
+    if (catalogEntries.has(plan[i]) && !loadedCatalogs.has(plan[i])) plan.splice(i, 1);
+  }
+  const headerEntry = plan.find(e => e.path === '_headers');
+  headerEntry.content = makeHeaders(plan.map(e => e.path));
+  headerEntry.size = Buffer.byteLength(headerEntry.content);
+  errors.push(...releaseHeaderErrors(headerEntry.content, plan, audioManifest));
+  const all = new Set(plan.map(e => e.path));
   // giới hạn + cấm trên TOÀN BỘ đầu ra (sau khi gỡ chú thích — cỡ tệp là cỡ phát hành)
   errors.push(...checkOutput(plan, rules, releaseBans));
   const refs = checkRefs(text, all);
@@ -934,7 +990,7 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
   const assetRefs = checkReleaseAssetRefs(assetText, all, { ipRemoved: new Set([
     ...(ipRemoved || []), ...[...releaseBans.keys()].map(id => `assets/${id}.glb`), ...skippedRelease,
   ]),
-    internalAudio: byPath.has('content/audio/manifest.json') && JSON.parse(show('content/audio/manifest.json')).production === false });
+    internalAudio: audioManifest?.production === false });
   errors.push(...assetRefs.missing.filter((e) => !( !withCityx && /content\/cityx\//.test(e) )));
   // CITYX is a deliberate QA-only payload. The runtime probes its manifest
   // only after ?cityx=1; a normal release must be allowed to omit that
@@ -992,7 +1048,7 @@ export function buildPages({ repo = repoRoot(), commit = 'HEAD', out = DEFAULT_O
     const dst = path.join(tmp, ...e.path.split('/'));
     fs.mkdirSync(path.dirname(dst), { recursive: true });
     let buf;
-    if (e.content != null) buf = Buffer.from(e.content);
+    if (e.content != null) buf = Buffer.isBuffer(e.content) ? e.content : Buffer.from(e.content);
     else if (e.range) {
       if (!whole || whole.oid !== e.oid) whole = { oid: e.oid, buf: gitRun(repo, ['cat-file', 'blob', e.oid]) };
       if (whole.buf.length !== e.whole) throw new Error(`${e.of}: cỡ blob ${whole.buf.length} ≠ ${e.whole}`);
