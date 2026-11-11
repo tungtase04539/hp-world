@@ -17,6 +17,13 @@ const SOURCE = {
   buildUBND: { start: '  function buildUBND(x, z, rot) {', end: '\n  // Cung Văn hoá Lao động', hash: '4d43c6335ce27e5b092798a76c2ef8163c513a9cc41fdef22707a1422f24fc05' },
   inline: { start: '  // UBND TP / Hôtel de Ville — DỰNG LẠI procedural', end: '\n  // Rạp Tháng Tám — DỰNG LẠI', hash: 'fcb92e3db29c814f3c288ce1d1790d9e6b626e21f418b313644cdb3a262bdb7d' },
 };
+// GBFXc only gave the two UBND speckle painters private RNG streams.
+// Keep the dispatch pins above for --probe-base; the legacy geometry is unchanged.
+// Exact old/new hashes and the three-line review are in docs/CIFIX29_REPORT.md.
+const INTEGRATED_SOURCE = {
+  ...SOURCE,
+  buildUBND: { ...SOURCE.buildUBND, hash: '7e85614de7a552799c1f59e0f2bb1975af0e975d3e80dc0439d02b1355b4d9be' },
+};
 // Filled from the single pre-production Chromium probe, never a Node world stub.
 const LEGACY = {
   "3": {
@@ -197,11 +204,11 @@ const LEGACY = {
   }
 };
 
-function sourceGate() {
-  // Hash the actual anchored legacy source against the immutable dispatch
-  // literals. Ordinary regression runs need no external historical Git object.
+function sourceGate(expected = INTEGRATED_SOURCE) {
+  // Hash the full anchored source against the reviewed literals. Ordinary
+  // regression runs need no external historical Git object.
   const text = fs.readFileSync(path.join(ROOT, 'js/world.js'), 'utf8').replace(/\r\n/g, '\n');
-  for (const { start, end, hash } of Object.values(SOURCE)) {
+  for (const { start, end, hash } of Object.values(expected)) {
     assert.equal(text.split(start).length, 2, 'unique start anchor');
     assert.equal(text.split(end).length, 2, 'unique end anchor');
     const at = text.indexOf(start), stop = text.indexOf('\n  }\n', at) + 5;
@@ -284,7 +291,7 @@ async function captureLegacy(scene, world) {
 
 async function probeBase() {
   const args = process.argv.slice(2), arg = name => args[args.indexOf(name) + 1];
-  assert.equal(arg('--base'), BASE, 'comparison base is immutable'); sourceGate();
+  assert.equal(arg('--base'), BASE, 'comparison base is immutable'); sourceGate(SOURCE);
   const head = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: ROOT, encoding: 'utf8', timeout: 30000 });
   assert.equal(head.status, 0); assert.equal(head.stdout.trim(), BASE, 'probe runs on the dispatch base');
   for (const file of ['/opt/box/game-shot.mjs', '/usr/bin/chromium', '/usr/local/lib/node_modules/playwright-core/index.mjs']) assert.ok(pathHas(file), 'required probe environment: ' + file);
@@ -568,7 +575,7 @@ async function tierChild() {
 if (process.argv.includes('--probe-base')) await probeBase();
 else if (process.argv.includes('--tier-child')) await tierChild();
 else {
-  test('NX122 immutable source anchors use LF and the dispatch BASE', sourceGate);
+  test('NX122 immutable source anchors use LF and the reviewed GBFXc source', () => sourceGate());
   test('NX122 worker imports stay static/relative, with no per-frame work', async () => {
     const { workerImportSpecifiers } = await import('../../js/lm/idle_build.js');
     const source = fs.readFileSync(path.join(ROOT, 'js/lm/ubnd.js'), 'utf8');
