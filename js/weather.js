@@ -2,13 +2,13 @@
 // never the seekable/render-smoothed dayNight clock. No per-frame random rolls.
 import { dayTAt } from './shared/clock.js';
 import { vnHour, loadedGameClock } from './game_time.js';
+import { weatherText } from './i18n_weather.js';
 export const WEATHER_VERSION = 1;
 export const WEATHER_SEED = 0x48505735;
 export const WEATHER_EPOCH = Date.UTC(2026, 0, 1);
 export const STATES = Object.freeze(['clear', 'cloudy', 'overcast', 'drizzle', 'showers', 'thunderstorm', 'fog', 'cold', 'humid']);
 export function weatherLabel(state, hour) {
-  if(state==='clear')return hour<6||hour>=18?'Trời quang':'Nắng';
-  return {cloudy:'Nhiều mây',overcast:'Âm u',drizzle:'Mưa phùn / nồm',showers:'Mưa rào',thunderstorm:'Dông',fog:'Sương sớm',cold:'Gió mùa lạnh',humid:'Nóng oi'}[state] || state;
+  return weatherText(state, hour, globalThis.document?.documentElement?.lang ?? 'vi');
 }
 export const SEASONS = Object.freeze({ spring: [15,23,18,25,5,2,7,4,1], summer: [25,15,8,0,25,12,2,0,13], autumn: [35,28,14,2,10,4,5,2,0], winter: [15,22,25,6,2,0,8,22,0] });
 export const HOLDS = [[6,12],[5,10],[5,10],[5,9],[3,6],[2,4],[2,5],[7,12],[4,8]];

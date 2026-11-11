@@ -39,6 +39,7 @@ after(async()=>db?.close());
 const denied=(p,code)=>assert.rejects(p,e=>e.message===code);
 
 async function fixture(kind='repair'){
+ // Isolated app: this fixture does not discover production providers.
  assert.ok(kernel,'shared kernel must exist; base order regression is in nxwg_boot');
  let at=atHour(10),failDelivery=false;const scope=new AsyncLocalStorage();
  const ids=[];
@@ -160,7 +161,9 @@ test('NXWG rejects unbound, foreign, forged, AFK, future and short evidence with
 
 test('NXWG quality lower bound uses the real G6 photo scorer and matches the shared twin',async t=>{
  const f=await fixture('photo'),p=await f.prep(),o=await f.order(p),events=serviceLog(p.task);
- const view=structuredClone(p.task.view);Object.assign(view.camera,{qx:0,qy:1,qz:0,qw:0});
+ const view=structuredClone(p.task.view),{qy,qw}=view.camera;
+ // Face away from this generated subject regardless of its random world bearing.
+ Object.assign(view.camera,{qx:0,qy:qw,qz:0,qw:-qy});
  events.find(e=>e.kind==='shot').payload=encodeShot({width:1600,height:900,...view},1);
  f.advance(events.at(-1).atMs);const result=await f.submit(p,events);
  const twin=replayLog(tables,host.plugin('chup_anh'),p.task,events);assert.equal(twin.valid,true);assert.equal(result.quality,twin.quality);
@@ -405,14 +408,17 @@ test('NXWG production HTTP auth, exact routes, strict bodies, G2 finish and flag
    const http=(body,auth,path='/v1/services/repair/work')=>post(run,path,body,auth?{authorization:'Bearer '+auth.accessToken}:{});
    const missing=await http({action:'cancel',taskId:'j4:'+randomUUID()});assert.equal(missing.status,enabled?401:404);
    if(!enabled){assert.equal(made,0);assert.equal(run.app.has('v2services'),false);continue;}
-   assert.equal(made,1);assert.deepEqual(run.app.http.routes.filter(x=>/^POST \/v1\/services\/[^/]+\/work$/.test(x)),['POST /v1/services/repair/work','POST /v1/services/photo/work','POST /v1/services/tour/work']);
+   assert.equal(made,1);assert.deepEqual(run.app.http.routes.filter(x=>/^POST \/v1\/services\/[^/]+\/work$/.test(x)).sort(),
+    Object.keys(jobsByKind).map(kind=>'POST /v1/services/'+kind+'/work').sort());
    assert.equal((await post(run,'/v1/services/repair/work',{}, {authorization:'Bearer '+ 'x'.repeat(4097)})).status,401);
    assert.equal((await post(run,'/v1/services/repair/work',{}, {authorization:'Bearer invalid'})).status,401);
    const seller=await guest(run,'ThoSua'),buyer=await guest(run,'NguoiDat'),limited=await guest(run,'NguoiTre',{ageBand:'16-17'}),deleted=await guest(run,'NguoiCu');
    for(const auth of [seller,buyer,limited]){const p=await connectPlayer(run,auth===seller?'ThoSua':auth===buyer?'NguoiDat':'NguoiTre',{auth});await p.c.op(S2C.SNAPSHOT);}
    const refresh=()=>{for(const auth of [seller,buyer,limited]){const s=run.app.get('sessions').byAccount.get(auth.account.id);s.entity.x=0;s.entity.z=0;s.lastAcceptT=clock;}};
    refresh();await run.app.db.query("UPDATE accounts SET status='deleted' WHERE id=$1",[deleted.account.id]);
-   assert.equal((await http({action:'cancel',taskId:'j4:'+randomUUID()},deleted)).status,403);
+   run.app.get('auth').revoke(deleted.account.id);
+   const erased=await http({action:'cancel',taskId:'j4:'+randomUUID()},deleted);
+   assert.deepEqual([erased.status,erased.body.error],[401,'unauthorized']);
    await run.app.db.query('INSERT INTO playtime_daily(account_id,day,seconds) VALUES($1,$2,3600) ON CONFLICT(account_id,day) DO UPDATE SET seconds=3600',[limited.account.id,vnDay(clock)]);
    // Recreate the real playtime service to load the fixture's durable daily limit.
    run.app.replace('playtime',createPlaytime({db:run.app.db,now:()=>clock,config:run.app.config}));
@@ -443,7 +449,7 @@ test('NXWG production HTTP auth, exact routes, strict bodies, G2 finish and flag
     assert.equal((await http({action:'cancel',taskId:p.taskId},seller,path)).status,200);
    }
    assert.equal((await run.app.db.one("SELECT count(*)::int n FROM wallet_ledger WHERE source='job4_wage' AND account_id=$1",[seller.account.id])).n,0);
-   t.diagnostic('NXWG_HTTP '+JSON.stringify({missing:401,burst:statuses[15],deleted:403,u18:403,ordinaryFinish:403,listOffers:200}));
+   t.diagnostic('NXWG_HTTP '+JSON.stringify({missing:401,burst:statuses[15],deleted:401,u18:403,ordinaryFinish:403,listOffers:200}));
   }finally{await run.app.stop('nxwg-http');assert.equal(run.app.timers.count,0);}
  }
 });

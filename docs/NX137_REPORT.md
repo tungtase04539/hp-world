@@ -1,94 +1,90 @@
-# NX137 — 30/60/120 fps and battery frame pacing
+# NX137 — NYDdcc: 100 Hz capture rerun
 
-NYDd adds an import-safe analyzer and a bounded native Mac capture CLI. The analyzer controls pass. Hardware acceptance is incomplete because the connected display is asleep. An initial asset ancestry blocker cleared during validation; the final preflight verifies the permitted local ref. No NX137 browser, static server, asset export, GPU child lease, frame trace, or load measurement was started. The native runner GPU preflight is separate and does not certify display pacing.
+NYDdcc ran on branch `mac/NYDdcc` from pinned dispatch `5bbe28d58df57ed5bd19313ece77224f08767179`. The owner’s 12/11 00:05 amendment is applied: the active 100 Hz display is a valid lane, and requested 120 fps remains `display120:UNMEASURED_HARDWARE` with the 100 Hz limit. Display settings were left unchanged. This run is NO-GO because no uncontended GPU interval became available during the allowed 15-minute wait. It measured 0/10 game cases and 0/2 adaptive-load cases. This result makes no game cadence, adaptation, phone-performance or 120 Hz claim.
 
-Dispatch game source: `ad37da55eb9216e1214e1d3bed643e2f106bee81`; branch: `mac/NYDd`. All 25 distinct supplied source hashes match both dispatch and checkout. Attachment checksum: `c37667f6add4943f6d57fec76ffdffd6abc6a3ed90d31afc3081fb16b545e6ac`; extracted input hashes: 7/7 match. Evidence is external at `/Users/macstudio/hp-world-work/jobs-out/NYDd/evidence/`.
+Evidence is under `/Users/macstudio/hp-world-work/jobs-out/NYDdcc/evidence`. Capture ran from 2026-11-11T17:09:20.615Z to 2026-11-11T17:24:32.156Z and exited 1. Its exact reason is `GPU contended: 15 minute total contention/unknown wait exhausted`. The wait recorded 899 read-only observations and 900002 ms including normal timer overhead (2 ms beyond the nominal boundary). Every observation was contended: `apple-gpu.lock` was busy (owner pid 9178; observed pids 9178, 9517, 9675), `apple-gpu.lock-2` was the excluded inherited own slot, and `apple-gpu.lock-3` was UNKNOWN because owner state was missing (`ENOENT`). Missing state was never treated as idle. No other job or lease was changed or stopped. Raw observations, including the required lease identifiers, remain in capture/contention-waits.jsonl and the probe evidence.
 
-The exact write scope is three new files: `tools/qa/mac/frame_pacing.mjs`, `tests/qa/nx137_pacing.test.mjs`, and this report. Runtime, owner policy, assets, generated sources, other tools/tests, and KNOWLEDGE remain unchanged. Lessons are recorded here as required by the job scope. No push, deployment, release, installation, or network download was performed.
+This is a report-only checkout change. The merged capture tool, its tests and all game inputs remain byte-identical to dispatch. The stale tool gate still rejects 100 Hz, so a job-local Node loading adapter implements only the owner amendment: admit an awake 100 Hz descriptor confirmed by complete foreground rAF, record nominal and measured display frequency separately, and withhold 120 cadence verdicts at that display limit. It does not edit the checkout, game, scheduler, collector, contention checks or analyzer thresholds. `amendment100.mjs`, its literal replacements, both source hashes and complete runtime source are retained in amendment-receipt.json/frame_pacing.amended.mjs. The original tool hash is `861e33e176ea67cae8d88355f0ce73a3c1247010ff9bbdaf0176e415728e7343`; the executed amended source hash is `bc40093c0200b5c6666fc7eb9061e1167f483c4d43c02836f8ed2f4d2db93759`. capture-source-check.json proves analyzePacing is byte-identical. The tool’s own toolSha256 field refers to the checked-in file; the receipt identifies the executed adapter version explicitly.
 
-`analyzePacing({intervalsMs, requestedFps, effectiveCap, battery, scaleSamples})` is pure and is used by the CLI. It rejects 40/45 fps at a 60 cap, invalid/empty/nonpositive traces, unsupported settings/cap pairs, cap changes without a fresh preceding or same-time settings event, and T2M demotion before ten continuous seconds over budget at floor with known `cpuBound:false`. A future, consumed, or stale settings event cannot excuse a cap change. Unknown CPU state and sample gaps over 1.5 seconds break continuity proof. T1/T3 governor demotion remains N/A by owner policy.
+The adapter has a new pure regression: on the pristine pinned implementation it exits 1 (3 pass, 1 fail: valid 100 Hz is rejected); with the amendment it exits 0 (4/4). It also rejects asleep/offline/missing displays, incomplete/background probes, mismatched timing and the unrelated 90 Hz lane, preserves the 60 and >=119 Hz lanes, retains 40/45 rejection at effective 60, and keeps 100 fps from passing a 120 assertion. The attached regression already passes 3/3 on dispatch because NYDd/NYDdc implementation is merged; there is no fabricated missing-module failure. The unchanged owned analyzer suite passes 28/28. No active red defect test was introduced. These external controls and the adapter stay with evidence because this job requests a capture rerun.
 
-The engineering cadence tolerance is mean frame rate within 5% of the effective cap, p50 within 10% of the target interval plus 0.25 ms, and p95 at most 1.25 target intervals plus 0.5 ms. These are QA discrimination thresholds, not an owner budget. Histograms use 0.5 ms bins with `[lo, hi)` bounds and a separate `>=100 ms` overflow bin; no valid stall is discarded. Results state count, valid count, summed interval duration, observed fps, p50/p95, min/max, reasons, and state violations. The CLI separately requires 30 seconds warm-up and a complete 120 second measure window with at least 119 seconds of interval coverage.
+The engineering checks are unchanged and are not an owner performance budget: mean fps within 5% of effective cap; p50 within 10% of target interval plus 0.25 ms; p95 at most 1.25 target intervals plus 0.5 ms. Histograms use 0.5 ms `[lo, hi)` bins with a >=100 ms overflow bin; results retain count, duration, p50/p95 and invalid-trace reasons. Empty/NaN traces fail. Stable 30/60/120, battery=30 and requested120/effective60 controls pass. Cap changes require fresh preceding/same-time settings events. T2M->T1 requires ten continuous seconds over budget at floor with known cpuBound=false and sample gaps at most 1.5 seconds. T1/T3 demotion is N/A by policy.
 
-The runner uses one headed Metal Chromium lifetime for the display probe and ten deterministic cases. It applies settings through `saveGraphicsSettings` and observes `hp-graphics-change`, performs actual appearance/Start, waits for hidden title, frame-hook game context and enabled-v2 readiness, and verifies actual tier/profile/GPU. It reuses `resolveRoute()` C1–C7 walk cameras and the existing stats object, with `stats.start({cap:()=>__hp.gfx.pipeline.describe().frameCap})`. Hook timestamps use `performance.now()` after the product limiter; independent foreground rAF, stats counters, settings events, and per-second pipeline/dynres/governor state remain separate evidence. No clamped game dt or polling is used as frame timing.
+Both permitted local assets-storage refs resolve to `0120be106238e95d8db230ce960061a1defa15ec`, which is also dispatch ASSETS_SHA. Commit availability and ancestry pass; the existing full/lite cache with matching .complete is reused at `/Users/macstudio/hp-world-work/macq/asset-cache/0120be106238e95d8db230ce960061a1defa15ec`. No archive export, fetch, download, dependency installation or asset substitution was needed. The input tar SHA-256 is `c37667f6add4943f6d57fec76ffdffd6abc6a3ed90d31afc3081fb16b545e6ac`; all seven unpacked-file hashes match. Of 25 distinct attachment sources, the changed KNOWLEDGE.md, graphics_settings.js, gfx/index.js and Mac GPU adapter were re-read at dispatch. All 17 REQUIRES and both Provides pass (dispatch-audit.json).
 
-Cases use viewport 1280×720, DPR 1, seed `0x4e583137`, fresh storage, and equal `120000/7` ms route dwells, retaining fixed 10:00/clear weather. Configuration IDs resolve settings, viewport/DPR, flags, seed, storage, weather and route. Requested fps, effective policy cap and measured display limit have distinct fields. On a verified active 60 Hz display, requested-120 rows retain `display120:UNMEASURED_HARDWARE`; a 120 cadence verdict remains null. A requested120/effective60 T1 row can only assert 60 cadence. This host did not qualify for that exception.
+The display probe ran inside `caffeinate -du --`, before any game measurement, with a 60-second system_profiler deadline. The active main display reports 1920x1080 @100 Hz; it is online with no asleep marker. The headed foreground rAF probe ran 10005.2 ms, with 1000 intervals spanning 9999.9 ms, mean 100.001 fps, p50=10.0 ms and p95=12.4 ms. Preflight completed in 10.682 seconds. This probe is contended display evidence, not an uncontended game pacing run. Chrome 157.0.8103.51 used gpuChromeArgs() / ANGLE Metal and the three launch.mjs anti-throttle flags; no frame-limit disabling, headless display claim or timer emulation was used. Native machine: arm64 macOS, Apple M5 Ultra. GPU hardware names in this report are diagnostic labels, not product content.
 
-Sibling GPU leases are observed read-only at each sample. The inherited own slot is excluded; readable live owners are contention and missing/unreadable/changed owner state is unknown. Unknown never becomes idle. Waits and observed contended intervals share a 15 minute bound. Contended attempts are retained; each accepted case requires an uncontended run. No sibling lease is modified or other job stopped.
+All ten rows remain visible below. Expected policy caps are not measured effective caps. Every row records the actual display limit separately. Actual __hp.tier, __hp.gpu, effective profile/scale/cap, configuration ID, game histogram, route coordinates/dwells and stats are null with reason "no game run: GPU contended"; no title/Start/game context was reached. The standalone display’s adapter label cannot supply those game fields. display-probe-config.json identifies the probe’s own viewport/DPR/flags/browser/machine configuration with game fields explicitly null and inapplicable; original probe bytes are unchanged.
 
-A second sequential headed launch implements the load experiment with `--disable-blink-features=AutomationControlled`, actual Start, `navigator.webdriver===false`, and no quality pin or aq/dynres query. It records a baseline, enlarges the native window through CDP for a planned 45 seconds, uses an independent 50 second restoration watchdog, restores in `finally`, and fails if restoration exceeds 60 seconds or remains unverified. T1/T3 demotion is N/A; a completed run with no scale movement is NOT_EXERCISED, neither PASS nor FAIL. The public dynres CPU field is a cumulative counter, so current CPU-bound boolean is recorded as null with its reason rather than fabricated. Load policy analysis uses its actual frame trace.
+| Planned profile | Requested fps | Battery | Expected policy cap | Measured effective cap | Display | 120 claim | Case result |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| T1 | auto | false | 60 | null: no game run | 100 Hz | N/A | UNMEASURED: GPU contended |
+| T1 | 30 | false | 30 | null: no game run | 100 Hz | N/A | UNMEASURED: GPU contended |
+| T1 | 60 | false | 60 | null: no game run | 100 Hz | N/A | UNMEASURED: GPU contended |
+| T1 | 120 | false | 60 | null: no game run | 100 Hz | display120:UNMEASURED_HARDWARE | UNMEASURED: GPU contended |
+| T1 | 60 | true | 30 | null: no game run | 100 Hz | N/A | UNMEASURED: GPU contended |
+| T3 | auto | false | 60 | null: no game run | 100 Hz | N/A | UNMEASURED: GPU contended |
+| T3 | 30 | false | 30 | null: no game run | 100 Hz | N/A | UNMEASURED: GPU contended |
+| T3 | 60 | false | 60 | null: no game run | 100 Hz | N/A | UNMEASURED: GPU contended |
+| T3 | 120 | false | 120 | null: no game run | 100 Hz | display120:UNMEASURED_HARDWARE | UNMEASURED: GPU contended |
+| T3 | 60 | true | 30 | null: no game run | 100 Hz | N/A | UNMEASURED: GPU contended |
 
-Pinned assets must be local and ancestors of an existing permitted assets-storage ref before any browser launch. The cache exporter streams only assets/ and assets_lite/ into a unique sibling temporary directory, serializes publication per SHA, writes a matching `.complete` marker and atomically renames after success. The one loopback static server uses worktree files first, cache fallback only for those two directories, containment checks, explicit MIME, no compression, no-store headers, and an authoritative timestamp/path/status access log. This path was not exercised because the ancestry gate failed.
+The unchanged capture plan calls for one headed Metal browser lifetime for the display probe and ten contexts, 30 seconds warm-up plus 120 seconds measurement each, fixed 1280x720/DPR1/seed0x4e583137/clear/frozen10:00, actual appearance/Start, frame-hook context and enabled-v2 readiness. It uses resolveRoute C1-C7 walk coordinates and 120000/7 ms dwells, performance.now in gamehooks.on('frame') after the limiter, existing stats with an explicit pipeline cap callback, independent foreground rAF and per-second describe/dynres/governor/lease samples. None of this game evidence was collected after the contention gate blocked the first case; there are no discarded game attempts.
 
-| Acceptance | Result | Evidence / limitation |
+The second sequential headed load browser was not launched. Both planned T1/T3 load rows are UNMEASURED: navigator.webdriver=false, actual Start, per-second load state, native CDP enlargement for <=60 seconds and restoration remain unproven in this rerun. Adaptation is UNMEASURED, not NOT_EXERCISED (no completed load exists); T1/T3 governor demotion remains policy-N/A. No demotion, cap change or runtime defect was fabricated. No game fix or owner-defect TODO was warranted by this display-only run.
+
+Owned cleanup is verified in cleanup.json: one browser lifetime closed at 2026-11-11T17:24:32.155Z; zero remaining observed owned browser/capture processes, no owned child lease, no runtime profile directory, loopback server closed. access.jsonl is authoritative and empty: zero game requests and zero HTTP errors, which does not establish game error-free operation. The runner’s parent lease remains runner-owned. The complete shared asset cache is retained. Browser lifetime count is one because the first game case could not obtain an uncontended interval; no simultaneous or additional browser run was used.
+
+| Acceptance | Verdict | Exact evidence |
 | --- | --- | --- |
-| A1: additive base-red → green controls | PASS | Attached regression and owned suite both fail on base because the new module is absent. Final attached regression: 3/3; final owned suite: 27 pass, 0 fail, 0 skip/TODO. |
-| A2: ten uncontended measured cases and display proof | FAIL / UNMEASURED | `capture/asset-preflight.json`, `capture/system-profiler.json`, `capture/display-preflight.json`, `capture/summary.json`; 0/10 measured, no headed foreground rAF. |
-| A3: separate webdriver:false load, resize/restoration, state samples | FAIL / UNMEASURED | 0/2 load runs. No scale exercise or native resize/restoration claim; T1/T3 demotion is N/A by policy. |
+| A1: analyzer controls, import safety, new base-red regression | PASS | owned-tests.log (28/28), attached-regression-dispatch.log (3/3), amendment-base-red.log (exit 1, 3/1), amendment-green.log (4/4), capture-source-check.json |
+| A2 display preflight under amended 100 Hz rule | PASS; 120 hardware open | capture/system-profiler-active.json, capture/foreground-raf-probe.json; 100 Hz admitted, display120:UNMEASURED_HARDWARE |
+| A2 ten uncontended game cases and raw game metadata | FAIL / UNMEASURED | capture/summary.json and capture/contention-waits.jsonl; 0/10 after bounded contention wait |
+| A3 sequential webdriver=false load, bounded resize/restoration, samples | FAIL / UNMEASURED | capture/summary.json; 0/2 load attempts; adaptation unmeasured; governor policy-N/A |
 
-The pinned asset commit `0120be106238e95d8db230ce960061a1defa15ec` exists locally. In the initial capture preflight both permitted refs exited 128 (`capture-initial/`). In the final preflight at 2026-11-11T11:03:43.967Z, `refs/heads/assets-storage` resolves to that pin and `git merge-base --is-ancestor` exits 0; the origin ref is still absent. No ref creation, fetch, or substitution command was issued by this implementation. The actual `system_profiler SPDisplaysDataType -json` command exits 0 within the 60 second deadline. Its diagnostic hardware labels identify Apple M5 Ultra and LS27D300G, with online=yes, asleep=yes and a reported mode of 1920×1080 @100 Hz. That descriptor is not an active refresh measurement; display cadence and 120 Hz remain unmeasured.
+Commands ran from the worktree root. IN=`/Users/macstudio/hp-world-work/jobs-out/NYDdcc/NYDd-in`, OUT=`/Users/macstudio/hp-world-work/jobs-out/NYDdcc`, BASE_SHA=`5bbe28d58df57ed5bd19313ece77224f08767179`. All long commands use the attached timeout wrapper; tests use external OUT/tmp scratch. Capture preserves NODE_OPTIONS and the inherited GPU lease, sets BASE_SHA and HPW_JOB_TAG=NYDdcc, and appends only the external amendment adapter. It is wrapped with caffeinate -du -- (the tool also re-execs under its existing caffeinate guard). The bounded capture command is `node "$IN/timeout.mjs" 5400 node tools/qa/mac/frame_pacing.mjs --out "$OUT/evidence/capture"`.
 
-| Profile | Saved fps | Battery | Expected policy cap | Capture |
-| --- | --- | --- | --- | --- |
-| T1 | auto | false | 60 | UNMEASURED |
-| T1 | 30 | false | 30 | UNMEASURED |
-| T1 | 60 | false | 60 | UNMEASURED |
-| T1 | 120 | false | 60 | UNMEASURED; display120:UNMEASURED_HARDWARE |
-| T1 | 60 | true | 30 | UNMEASURED |
-| T3 | auto | false | 60 | UNMEASURED |
-| T3 | 30 | false | 30 | UNMEASURED |
-| T3 | 60 | false | 60 | UNMEASURED |
-| T3 | 120 | false | 120 | UNMEASURED; display120:UNMEASURED_HARDWARE |
-| T3 | 60 | true | 30 | UNMEASURED |
-
-Commands ran from the worktree root. `IN=/Users/macstudio/hp-world-work/jobs-out/NYDd/NYDd-in`, `OUT=/Users/macstudio/hp-world-work/jobs-out/NYDd`, and `BASE_SHA=ad37da55eb9216e1214e1d3bed643e2f106bee81` below. All long commands use the portable attached timeout wrapper.
-
-| Command | Exit | Evidence |
+| Command (all `node "$IN/timeout.mjs" <seconds>` wrapped) | Exit | Evidence |
 | --- | --- | --- |
-| `node "$IN/timeout.mjs" 60 node --test "$IN/regression.test.mjs"` on untouched dispatch | 1, expected additive failure | `base-red.log` |
-| `node "$IN/timeout.mjs" 60 node --test tests/qa/nx137_pacing.test.mjs` with only the new test on dispatch | 1, expected missing implementation | `new-suite-base-red.log`, `new-suite-base-state.json` |
-| `node "$IN/timeout.mjs" 60 node --check tools/qa/mac/frame_pacing.mjs` | 0 | syntax check before capture |
-| `node "$IN/timeout.mjs" 60 node --test tests/qa/nx137_pacing.test.mjs` | 0; 27/27 | `owned-tests-final.log` |
-| `node "$IN/timeout.mjs" 5400 node tools/qa/mac/frame_pacing.mjs --out "$OUT/evidence/capture"` | 1; required early NO-GO | `capture-command.log`, `capture/summary.json` |
-| `node "$IN/timeout.mjs" 120 node "$IN/test_select.mjs" --base "$BASE_SHA" --json` | 0; full=false, 36/1314 | `test-select-preview.json` |
-| `node "$IN/timeout.mjs" 1800 node "$IN/test_select.mjs" --base "$BASE_SHA" --run --test-timeout 120000` | 1; existing failures retained | `test-select-run.log` |
-| `node "$IN/timeout.mjs" 120 node /Users/macstudio/hp-world-work/box-attach/primer/test_select.mjs --base "$BASE_SHA" --json` | 0; full=false, 36/1314 | `host-test-select-preview.json` |
-| `node "$IN/timeout.mjs" 1800 node /Users/macstudio/hp-world-work/box-attach/primer/test_select.mjs --base "$BASE_SHA" --run --test-timeout 120000` | 1; same failures | `host-test-select-run.log` |
-| `node "$IN/timeout.mjs" 60 node --test "$IN/regression.test.mjs"` after implementation | 0; 3/3 | `attached-regression-green.log` |
-| `node "$IN/timeout.mjs" 650 node "$OUT/evidence/run_base_repro.mjs"` | 1; expected reproduction of all 15 failures | `base-repro-commands.json`, `base-repro.log` |
-| `node "$IN/timeout.mjs" 120 node "$IN/audit.mjs" "$BASE_SHA" "$OUT/evidence/self-audit.json"` | 0 | 19/19 contracts; three allowed files; zero changed-file brand hits |
+| 60 node --test "$IN/regression.test.mjs", unchanged dispatch | 0; 3/3 | attached-regression-dispatch.log |
+| 60 node --test "$OUT/evidence/amendment100.test.mjs", unchanged dispatch | 1; 3 pass / 1 new failure | amendment-base-red.log; dispatch.json |
+| 60 node --test tests/qa/nx137_pacing.test.mjs | 0; 28/28 | owned-tests.log |
+| 60 node --import "$OUT/evidence/amendment100.mjs" --test "$OUT/evidence/amendment100.test.mjs" | 0; 4/4 | amendment-green.log |
+| 60 node --check "$OUT/evidence/frame_pacing.amended.mjs" | 0 | dispatch-audit/syntax command receipt in self_review.md |
+| 5400 node tools/qa/mac/frame_pacing.mjs --out "$OUT/evidence/capture" | 1; GPU contended | capture-command.log; capture.exit; capture/summary.json |
+| 120 host primer selector --files docs/NX137_REPORT.md,docs/NYDdcc_REPORT.md --json | 0; full=false, 18/1387 | planned-selection.json |
+| 1800 host primer selector --files docs/NX137_REPORT.md,docs/NYDdcc_REPORT.md --run --test-timeout 120000, pristine base | 1 | base-selected.log; base-selected-state.json |
+| 120 attached selector --base "$BASE_SHA" --json | 0; full=false, 18/1387 | test-select-preview.json |
+| 1800 attached selector --base "$BASE_SHA" --run --test-timeout 120000 | 1 | attached-selector.log |
+| 120 host primer selector --base "$BASE_SHA" --json | 0; full=false, 18/1387 | host-test-select-preview.json |
+| 1800 host primer selector --base "$BASE_SHA" --run --test-timeout 120000 | 1 | host-selector.log |
+| 60 node --test "$IN/regression.test.mjs", final | 0; 3/3 | attached-regression-final.log |
+| 120 node "$IN/audit.mjs" "$BASE_SHA" "$OUT/evidence/self-audit.json" | 1: only the explicitly added NYDdcc report path; all contracts pass | self-audit.json; amended-scope-audit.json |
 
-Both previews have full=false before their run. No full suite was run. Test scratch stayed under OUT; NODE_OPTIONS was preserved. The host primer selector and attached selector have the same SHA-256 `db096e3529f88c4f4648d8a33f431fbc4798327b79d18441263020d5b96d4d43`.
-
-Attached selector, exit 1:
+Pristine base selection (exit 1):
 
 ```text
-TEST_SELECT pass=373 fail=15 files=36 ms=777590 skip=10
+TEST_SELECT pass=256 fail=2 files=18 ms=322997 skip=1
 ```
 
-Host primer selector on the final implementation, exit 1:
+Attached final selection (exit 1):
 
 ```text
-TEST_SELECT pass=373 fail=15 files=36 ms=686807 skip=10
+TEST_SELECT pass=256 fail=2 files=18 ms=342841 skip=1
 ```
 
-All 15 failed assertions were reproduced in this same worktree with HEAD exactly at dispatch and porcelain status empty. Only the three owned additions were temporarily preserved outside the checkout and removed; no runtime source or existing test was edited. The owned regression was also run with only its test restored, proving additive base failure. The candidate was restored byte-for-byte and its 27 tests passed again. State, argv, exits, content hashes and diagnostics are in `pristine-base-state.json`, `candidate-restore-manifest.json`, `candidate-restored.json`, `base-repro-commands.json`, and `base-failure-comparison.json`. Comparison confirms 15/15 identical assertion diagnostics; only reporter durations, stack frames and unique owned deployment-fixture directory suffixes are excluded. Both selector runs also match each other. Raw logs remain authoritative.
+Mandatory host primer selection (exit 1):
 
-| Existing failed file | Failures | Classification / same base diagnostic |
-| --- | --- | --- |
-| `tests/e10_hermetic_census.test.mjs` | 1 | base/inherited: the unchanged nk1b host-path census entry is ungated |
-| `tests/pages/build_pages.test.mjs` | 2 | base/inherited: existing release-plan refusals and the same stubbed dry-run assertion |
-| `tests/nx87_overlap_fixture_contract.test.mjs` | 5 | base/env: Linux prctl is unavailable on this Mac |
-| `tests/v2/i1e_activation.test.mjs` | 1 | base/env: unchanged cleanup helper reads Linux /proc |
-| `tests/v2/nx07_migration_scope.test.mjs` | 2 | base/env: supervisor explicitly requires Linux |
-| `tests/v2/nx75_migration_fixture_lifetime.test.mjs` | 4 | base/env: Linux supervisor/startup controls cannot run on darwin |
+```text
+TEST_SELECT pass=256 fail=2 files=18 ms=354252 skip=1
+```
 
-The twelve base/env failures are environment-only; they are not NYDd defects or a reason for this NO-GO. The three other inherited failures also match base and remain recorded as failures. The laptop CI re-runs on Linux after merge. No existing test, release guard, scanner, source pin, or assertion was relaxed. Pages validation used its committed stub; no deployment occurred.
+Only the selected 18 files ran; no full suite ran. Attached and host selectors have identical SHA-256 `db096e3529f88c4f4648d8a33f431fbc4798327b79d18441263020d5b96d4d43`. The two existing failures have identical normalized diagnostics on pristine base, attached selection and host selection. The comparison retains assertion text, actual/expected values, error codes and source diagnostics; it removes only timing, stack frames and disposable fixture directory names. See base-failure-comparison.json. No new selected failure remains. The two failures in tests/pages/build_pages.test.mjs are base/inherited: the existing HEAD release-plan source/ref refusals and the stubbed deploy dry-run expected-exit assertion. No selected base/env Linux-only failure was observed; none is being silently waived. They are not the reason for this capture’s NO-GO. Laptop CI re-runs on Linux after merge.
 
-The unchanged I1e /proc helper left its own Node fixture tree alive after the failing assertion. For each candidate/base run, an external evidence helper verified the unique job-owned child.pid argument, exact worker module and cwd, parent chain and process start identity, then stopped only that tree after at least 120 seconds. The assertion remained failed. `reap-attached-selector.json`, `reap-host-selector-final.json`, and `reap-base-repro-final.json` each record two owned signals and zero remaining processes. No foreign process or lease was modified.
+The final changed-file scope is docs/NX137_REPORT.md plus the amendment’s explicitly requested docs/NYDdcc_REPORT.md. The attached original audit lists the latter as outside its older three-file JSON allowlist; amended-scope-audit.json applies the explicit NYDdcc report-path addition and checks that there is no other changed path. The unchanged scanBrandText scans both reports; any diagnostic-only findings are reviewed in self_review.md. No game/tool/test/KNOWLEDGE/package/asset/lock-policy source is committed. The tracked reports and OUT/NYDdcc_REPORT.md have identical contents and status lines. self_review.md records the final acceptance, contracts, scanner, scope/stat, evidence budget and cleanup checks.
 
-Final acceptance review is `self_review.md`. `self-audit.json` checks all 17 REQUIRES and two Provides, exact allowlist, unchanged scanBrandText, and git diff --stat. Diagnostic hardware labels were reviewed as evidence, not product content. Evidence is bounded below 400 files / 512 MiB. No NX137 browser/server/observer/lease remained to close because preflight refused both capture attempts.
+Lessons retained here because KNOWLEDGE.md is read-only: an awake 100 Hz display is valid under this amendment and must not be relabelled 60 Hz; apply any stale harness gate transparently without changing game inputs. A foreground refresh probe does not replace ten uncontended game traces. Missing owner state remains unknown throughout the wait. No source-feature change, push, deployment, release, system-setting change or child agent was used.
 
-Open work: provide an active task-supported display, then run the existing bounded capture command while retaining both gates. A 120 Hz capture remains open. Browser-only code paths, real pacing, contention clearance, Start/v2 readiness, adaptation, and resize/restoration are unverified. No runtime defect was observed, so no owner defect or phone/GPU performance claim is invented.
+STATUS: NO-GO: GPU contended; ten uncontended game cases and both adaptive-load runs remain unmeasured.
 
-STATUS: NO-GO: no active display; A2/A3 hardware evidence incomplete.
+Earlier run: the NYDdc report (100 Hz stop, caffeinate/probe regression) is in git history of this file (`git log -- docs/NX137_REPORT.md`, commit before NYDdcc).
