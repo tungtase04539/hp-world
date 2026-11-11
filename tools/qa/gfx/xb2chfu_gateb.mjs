@@ -7,6 +7,7 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 import {captureOptions} from './xb9_boot.mjs';
 import {PW_URL} from '../pw.mjs';
 import {acquireGpu} from '../gpulock.mjs';
+import {decodePng} from './png.mjs';
 
 const repoRoot=path.resolve(fileURLToPath(new URL('../../../',import.meta.url)));
 const software=/SwiftShader|SwANGLE|llvmpipe|\bWARP\b|Software|Basic Render|Microsoft Basic|Mesa OffScreen/i;
@@ -20,6 +21,8 @@ const exact=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const finite=value=>typeof value==='number'&&Number.isFinite(value);
 const nonnegativeInteger=value=>Number.isSafeInteger(value)&&value>=0;
 const validCache=cache=>cache&&['hits','misses','bytes','errors'].every(key=>nonnegativeInteger(cache[key]));
+const laneId=(tier,kits)=>(tier===3?'pc':'phone')+'-'+(kits?'on':'off');
+const observedProfileMatches=(profile,tier,kits)=>kits===false&&profile===null||profileId(profile)==='T'+tier;
 const poseMatches=(camera,pose)=>{
  if(!camera||!pose||![pose.yaw,pose.pitch,pose.fov].every(finite)||!Array.isArray(camera.eye)||!Array.isArray(pose.eye)||camera.eye.length!==3||pose.eye.length!==3)return false;
  const direction=[Math.sin(pose.yaw)*Math.cos(pose.pitch),-Math.sin(pose.pitch),Math.cos(pose.yaw)*Math.cos(pose.pitch)];
@@ -52,10 +55,42 @@ export function occupiedLocations(attributes){
  return {locations:sorted,count:sorted.length,highest,valid:errors.length===0,errors};
 }
 
+// Explicit native-PNG rectangle: never guess an ROI from image brightness.
+// Zero clipped pixels is a conservative interpretation of the requested ~0;
+// this numerical check cannot approve sign readability or the night appearance.
+export function luminanceCeiling(image,roi){
+ const result={status:'FAIL',ceiling:.98,maxFraction:0,colourSpace:'sRGB-decoded PNG',roi:roi??null,image:{width:image?.width,height:image?.height},pixels:0,aboveCeiling:0,fractionAboveCeiling:null,reasons:[]};
+ const {width,height,data}=image??{};
+ if(!Number.isSafeInteger(width)||width<1||!Number.isSafeInteger(height)||height<1||!(data instanceof Uint8Array||data instanceof Uint8ClampedArray)||data.length!==width*height*4){result.reasons.push('complete 8-bit RGBA image required');return result;}
+ if(!roi||!['x','y','width','height'].every(key=>Number.isSafeInteger(roi[key]))||roi.x<0||roi.y<0||roi.width<1||roi.height<1||roi.x+roi.width>width||roi.y+roi.height>height){result.reasons.push('explicit nonempty near-right ROI inside native PNG required');return result;}
+ const linear=byte=>{const v=byte/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;};
+ result.pixels=roi.width*roi.height;
+ for(let y=roi.y;y<roi.y+roi.height;y++)for(let x=roi.x;x<roi.x+roi.width;x++){
+  const i=(y*width+x)*4;
+  if(data[i+3]!==255){result.reasons.push('ROI contains nonopaque pixels');return result;}
+  if(.2126*linear(data[i])+.7152*linear(data[i+1])+.0722*linear(data[i+2])>result.ceiling)result.aboveCeiling++;
+ }
+ result.fractionAboveCeiling=result.aboveCeiling/result.pixels;
+ if(result.fractionAboveCeiling>result.maxFraction)result.reasons.push('near-right ROI luminance exceeds ceiling');
+ result.status=result.reasons.length?'FAIL':'PASS';return result;
+}
+
+function validCeilingProof(proof,capture){
+ const roi=proof?.roi,image=proof?.image;
+ return proof?.status==='PASS'&&proof.ceiling===.98&&proof.maxFraction===0&&proof.colourSpace==='sRGB-decoded PNG'&&Array.isArray(proof.reasons)&&proof.reasons.length===0&&
+  ['width','height'].every(key=>Number.isSafeInteger(image?.[key])&&image[key]>0)&&['x','y','width','height'].every(key=>Number.isSafeInteger(roi?.[key]))&&
+  roi.x>=0&&roi.y>=0&&roi.width>0&&roi.height>0&&roi.x+roi.width<=image.width&&roi.y+roi.height<=image.height&&
+  proof.pixels===roi.width*roi.height&&proof.aboveCeiling===0&&proof.fractionAboveCeiling===0&&proof.png===capture.png&&proof.sha256===capture.sha256;
+}
+
 // Rows are additive: concatenate captureGateB(...).checklistRows for all four
 // device/OFF/ON lanes. Missing facts are failures; caller-supplied PASS is ignored.
-export function checklistVerdict(rows){
+// expectedRendererDpr is an explicit number or a partial lane->number map.
+// Omitted lanes retain requested DPR; context DPR and every other gate stay binding.
+export function checklistVerdict(rows,{expectedRendererDpr}={}){
  const source=array(rows),items=[];
+ const rendererDprFor=(tier,kits,requested)=>expectedRendererDpr===undefined?requested:typeof expectedRendererDpr==='number'?expectedRendererDpr:
+  expectedRendererDpr&&typeof expectedRendererDpr==='object'&&!Array.isArray(expectedRendererDpr)?Object.hasOwn(expectedRendererDpr,laneId(tier,kits))?expectedRendererDpr[laneId(tier,kits)]:requested:NaN;
  const rowsFor=item=>source.filter(row=>row?.item===item);
  const validate=(item,fn)=>{
   const matching=rowsFor(item),reasons=[];
@@ -65,23 +100,24 @@ export function checklistVerdict(rows){
  };
  const empty=(value,label,reasons)=>{if(!Array.isArray(value)||value.length)reasons.push(label+' must be an observed empty array');};
  const requiredProfiles=(values,reasons)=>{for(const p of ['T3','T1'])if(!values.includes(p))reasons.push('missing '+p+' evidence');};
- const requireLanes=(matching,reasons,onOnly=false)=>{
+ const requireLanes=(matching,reasons,onOnly=false,allowOffNull=false)=>{
   const lane=(profile,kits)=>(profile==='T3'?'pc':'phone')+'-'+(kits?'on':'off');
-  for(const r of matching)if(!['T3','T1'].includes(r.profile)||typeof r.kits!=='boolean'||r.tier!==Number(r.profile.slice(1))||r.lane!==lane(r.profile,r.kits))reasons.push('missing/mismatched lane/profile/kits identity');
-  for(const profile of ['T3','T1'])for(const kits of onOnly?[true]:[false,true])if(!matching.some(r=>r.profile===profile&&r.kits===kits&&r.lane===lane(profile,kits)&&r.tier===Number(profile.slice(1))))reasons.push('missing '+lane(profile,kits)+' evidence');
+  const identity=r=>allowOffNull&&r.kits===false&&r.profile===null?'T'+r.tier:r.profile;
+  for(const r of matching){const profile=identity(r);if(!['T3','T1'].includes(profile)||typeof r.kits!=='boolean'||r.tier!==Number(profile.slice(1))||r.lane!==lane(profile,r.kits))reasons.push('missing/mismatched lane/profile/kits identity');}
+  for(const profile of ['T3','T1'])for(const kits of onOnly?[true]:[false,true])if(!matching.some(r=>identity(r)===profile&&r.kits===kits&&r.lane===lane(profile,kits)&&r.tier===Number(profile.slice(1))))reasons.push('missing '+lane(profile,kits)+' evidence');
  };
  validate(1,(matching,reasons)=>{
-  requiredProfiles(matching.map(r=>profileId(r.profile)),reasons);
+  requiredProfiles(matching.map(r=>r.kits===false&&r.profile===null?'T'+r.tier:profileId(r.profile)),reasons);
   for(const r of matching){
-   const q=r.requested??{},p=profileId(r.profile);
+   const q=r.requested??{},rendererDpr=rendererDprFor(q.tier,r.kits,q.dpr);
    const expected=q.tier===3?[1280,720,1,false]:q.tier===1?[390,844,3,true]:null;
    if(!expected||!exact([q.width,q.height,q.dpr,q.phone],expected))reasons.push('explicit requested device/tier identity required');
    if(typeof r.chromeVersion!=='string'||!r.chromeVersion)reasons.push('Chrome version missing');
    if(typeof r.gpu!=='string'||!r.gpu||software.test(r.gpu)||!/ANGLE/i.test(r.gpu)||!/D3D11|Direct3D11/i.test(r.gpu))reasons.push('hardware ANGLE D3D11 renderer required');
-   if(r.tier!==q.tier||p!=='T'+q.tier)reasons.push('tier/profile mismatch');
+   if(r.tier!==q.tier||!observedProfileMatches(r.profile,q.tier,r.kits))reasons.push('tier/profile mismatch');
    if(r.viewport?.width!==q.width||r.viewport?.height!==q.height)reasons.push('viewport mismatch');
-   if(r.contextDpr!==q.dpr||r.rendererDpr!==q.dpr)reasons.push('context/renderer DPR mismatch');
-   if(r.drawingBuffer?.width!==Math.floor(q.width*q.dpr)||r.drawingBuffer?.height!==Math.floor(q.height*q.dpr))reasons.push('drawing-buffer size mismatch');
+   if(!finite(rendererDpr)||rendererDpr<=0||r.contextDpr!==q.dpr||r.rendererDpr!==rendererDpr)reasons.push('context/renderer DPR mismatch');
+   if(r.drawingBuffer?.width!==Math.floor(q.width*rendererDpr)||r.drawingBuffer?.height!==Math.floor(q.height*rendererDpr))reasons.push('drawing-buffer size mismatch');
    empty(r.assetFallbacks,'FULL assetFallbacks',reasons);
   }
  });
@@ -99,8 +135,9 @@ export function checklistVerdict(rows){
     if(c.time!==(condition==='day'?10/24:21/24))reasons.push('capture time mismatch');
     if(!finite(c.settings?.dayNightTime)||Math.abs(c.settings.dayNightTime-c.time)>1e-12||!finite(c.settings?.exposure)||!finite(c.settings?.toneMapping)||c.settings?.weather?.state!=='clear'||c.settings?.date?.month!==10||c.settings?.date?.day!==4||c.settings?.quality?.pinned!==true||c.settings?.profile!=='T'+tier||c.settings?.tier!==tier)reasons.push('actual capture environment/renderer settings missing or mismatched');
     if(!exact([c.requested?.width,c.requested?.height,c.requested?.dpr,c.requested?.phone],expected))reasons.push('capture requested device mismatch');
-    const renderer=c.snapshot?.renderer;
-    if(renderer?.viewport?.width!==expected[0]||renderer?.viewport?.height!==expected[1]||renderer?.contextDpr!==expected[2]||renderer?.rendererDpr!==expected[2]||renderer?.drawingBuffer?.width!==expected[0]*expected[2]||renderer?.drawingBuffer?.height!==expected[1]*expected[2])reasons.push('actual capture viewport/DPR/drawing-buffer mismatch');
+    const renderer=c.snapshot?.renderer,rendererDpr=rendererDprFor(tier,c.kits,expected[2]);
+    if(!finite(rendererDpr)||rendererDpr<=0||renderer?.viewport?.width!==expected[0]||renderer?.viewport?.height!==expected[1]||renderer?.contextDpr!==expected[2]||renderer?.rendererDpr!==rendererDpr||renderer?.drawingBuffer?.width!==Math.floor(expected[0]*rendererDpr)||renderer?.drawingBuffer?.height!==Math.floor(expected[1]*rendererDpr))reasons.push('actual capture viewport/DPR/drawing-buffer mismatch');
+    if(tier===3&&c.kits&&condition==='night'&&!validCeilingProof(c.luminanceCeiling,c))reasons.push('near-right ROI luminance ceiling failed or unmeasured');
     try{const flag=new URL(c.url).searchParams.get('gfx2');if(c.kits?flag!=='kits':flag!==null)reasons.push('capture gfx2 URL mismatch');}catch{reasons.push('invalid capture URL');}
    }
    if(!exact(off.pose,on.pose)||!exact(off.settings,on.settings)||!exact(off.snapshot?.camera,on.snapshot?.camera))reasons.push('OFF/ON actual camera/settings mismatch');
@@ -139,7 +176,7 @@ export function checklistVerdict(rows){
  items.push({item:5,status:'PENDING-OWNER',reasons:['paired image appearance requires owner review'],evidence:rowsFor(5).flatMap(r=>array(r.evidence))});
  validate(6,(matching,reasons)=>{
   const on=matching.filter(r=>r.kits===true);requiredProfiles(on.map(r=>r.profile),reasons);
-  requireLanes(matching,reasons);
+  requireLanes(matching,reasons,false,true);
   for(const r of matching){
    if(r.captureError)reasons.push('capture did not complete: '+r.captureError);
    if(r.browserAudit?.status!=='PASS')reasons.push('one-browser audit is not PASS');
@@ -152,7 +189,7 @@ export function checklistVerdict(rows){
    if(r.reloads[0]?.origin!==r.reloads[1]?.origin||r.reloads[0]?.profile!==r.reloads[1]?.profile||!r.reloads[0]?.origin)reasons.push('reload origin/profile mismatch');
    for(const reload of r.reloads){
     if(!reload||typeof reload!=='object'){reasons.push('reload observation missing');continue;}
-    if(!['T1','T3'].includes(reload.profile)||reload.profile!==r.profile)reasons.push('reload profile does not match lane');
+    if(!(r.kits===false&&reload.profile===null)&&(!['T1','T3'].includes(reload.profile)||reload.profile!==r.profile))reasons.push('reload profile does not match lane');
     if(reload.workerTimeouts!==0)reasons.push('worker timeout observed or unmeasured');
     if(r.kits&&(!validCache(reload.cache)||reload.cache.errors!==0||!Number.isInteger(reload.kitsState?.cells?.lod0)||reload.kitsState.cells.lod0<1||!Object.hasOwn(reload,'workerFallback')||reload.workerFallback!==null||reload.kitsState?.error))reasons.push('reload cache/worker/streaming failure');
     if(!r.kits&&reload.cacheApplicable!==false)reasons.push('OFF cache applicability unmeasured');
@@ -250,7 +287,7 @@ async function traverseStreet(page,kits,saveRow,out){
   await setPose(page,{...streetPose,eye},10/24);await sleep(1800);await settleFrames(page,3);
   const snapshot=await pageSnapshot(page),png=path.join(out,'traversal-'+String(offset).replace('-','minus')+'-'+Date.now()+'.png');
   await page.screenshot({path:png,timeout:60000});
-  await saveRow({offset,position:eye,camera:snapshot.camera,cells:snapshot.kitsState.cells,budget:snapshot.budget,queue:snapshot.kitsState.queue,png,sha256:hash(fs.readFileSync(png)),lookDecision:'PENDING-OWNER'});
+  await saveRow({offset,position:eye,camera:snapshot.camera,cells:snapshot.kitsState.cells,residentCells:snapshot.residentCells,residentBuildings:snapshot.residentBuildings,budget:snapshot.budget,queue:snapshot.kitsState.queue,png,sha256:hash(fs.readFileSync(png)),lookDecision:'PENDING-OWNER'});
   if(kits&&snapshot.kitsState.cells.lod0>=10&&offset===0)break;
  }
  await setPose(page,streetPose,10/24);
@@ -260,7 +297,7 @@ async function traverseStreet(page,kits,saveRow,out){
 
 function writeContact(out,report){
  const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const records=[...report.captures,...report.inspectionCaptures,...report.traversal].map(c=>`<figure><figcaption>${escape(report.lane+' '+(c.condition??'street traversal '+c.offset))}; lookDecision: PENDING-OWNER</figcaption><a href="${escape(c.png)}"><img src="${escape(path.basename(c.png))}" alt="${escape(report.lane+' '+(c.condition??'traversal'))}"></a><p>${escape(c.url??report.url??'')}</p><pre>${escape(JSON.stringify({pose:c.pose,camera:c.camera,cells:c.cells,observations:c.observations},null,2))}</pre></figure>`).join('\n');
+ const records=[...report.captures,...report.inspectionCaptures,...report.traversal].map(c=>`<figure><figcaption>${escape(report.lane+' '+(c.condition??'street traversal '+c.offset))}; lookDecision: PENDING-OWNER</figcaption><a href="${escape(c.png)}"><img src="${escape(path.basename(c.png))}" alt="${escape(report.lane+' '+(c.condition??'traversal'))}"></a><p>${escape(c.url??report.url??'')}</p><pre>${escape(JSON.stringify({pose:c.pose,camera:c.camera,cells:c.cells,luminanceCeiling:c.luminanceCeiling,observations:c.observations},null,2))}</pre></figure>`).join('\n');
  fs.writeFileSync(path.join(out,'contact.html'),'<!doctype html><meta charset="utf-8"><title>Gate B owner review</title><style>body{font:16px sans-serif;background:#eee;color:#111}img{max-width:100%;height:auto}figure{margin:1em 0;padding:1em;background:white}pre{white-space:pre-wrap}</style><h1>Gate B owner review</h1><p>lookDecision: PENDING-OWNER. Inspect flashes, holes, double signs, alignment and LOD0 to LOD1 transitions; day facade and phone readability; night sign bands, interiors and closing lights. Native still sequences show both street directions and traversal residency. Temporal flashes and transitions remain PENDING-OWNER; these still images cannot approve their absence.</p>'+records+'\n');
 }
 
@@ -340,8 +377,10 @@ export async function captureGateB(options={}){
   for(const [condition,time]of [['day',10/24],['night',21/24]]){
    report.phase='capture '+condition;save();await setPose(page,streetPose,time);await sleep(2000);await settleFrames(page);
    const snapshot=await snapshotPage(page),png=path.join(out,condition+'.png');await page.screenshot({path:png,timeout:60000});
+   const pngBytes=fs.readFileSync(png),sha256=hash(pngBytes);
+   const ceiling=tier===3&&condition==='night'&&(kits||options.nearRightRoi)?{...luminanceCeiling(decodePng(pngBytes),options.nearRightRoi),png,sha256}:undefined;
    const settings=await page.evaluate(()=>{const w=__hp.weather.rendered;return {profile:typeof __hp.gfx?.profile==='string'?__hp.gfx.profile:__hp.gfx?.profile?.id??null,tier:__hp.tier,dayNightTime:__hp.dayNight.t,hour:__hp.dayNight.hours,weather:{state:w?.state,cloud:w?.cloud,precipitation:w?.precipitation,humidity:w?.humidity,fog:w?.fog,wind:w?.wind,wetness:w?.wetness},date:__hp.world.trees.getDate(),quality:__hp.pinQuality(),toneMapping:__hp.renderer.toneMapping,exposure:__hp.renderer.toneMappingExposure,outputColorSpace:__hp.renderer.outputColorSpace,shadowMap:{enabled:__hp.renderer.shadowMap.enabled,type:__hp.renderer.shadowMap.type},sceneSamples:__hp.post?.scenePass?.sceneRT?.samples??null};});
-   report.captures.push({tier,kits,condition,time,requested:report.requested,png,sha256:hash(fs.readFileSync(png)),url:page.url(),pose:streetPose,settings,snapshot,
+   report.captures.push({tier,kits,condition,time,requested:report.requested,png,sha256,url:page.url(),pose:streetPose,settings,snapshot,luminanceCeiling:ceiling,
     observations:{flashes:'PENDING-OWNER',holes:'PENDING-OWNER',doubleSigns:'PENDING-OWNER',alignment:'PENDING-OWNER',lod0ToLod1:'PENDING-OWNER',lookDecision:'PENDING-OWNER'}});save();
    if(tier===3&&kits)fs.writeFileSync(path.join(out,'t3-sign-face-'+condition+'.json'),JSON.stringify({profile:snapshot.renderer.profile,gpu:snapshot.renderer.gpu,...snapshot.signFace},null,2)+'\n');
    const reversePose={...streetPose,yaw:streetPose.yaw+Math.PI};await setPose(page,reversePose,time);await sleep(1200);await settleFrames(page);
@@ -370,7 +409,7 @@ export async function captureGateB(options={}){
    await settleFrames(page);await sleep(2000);const snapshot=await snapshotPage(page);report.reloads.push({...snapshot,origin,profile:snapshot.renderer.profile,reloadNumber:i+1,url:page.url()});save();
   }
   await quiet.exitQuiet(quietLabel);quietEntered=false;report.phase='complete';
-  report.pass=report.captures.length===2&&report.reloads.length===2&&!report.pageErrors.length&&!report.consoleErrors.length&&!report.httpErrors.length&&!report.requestfailed.some(r=>r.error!=='net::ERR_ABORTED');
+  report.pass=report.captures.length===2&&report.reloads.length===2&&!report.pageErrors.length&&!report.consoleErrors.length&&!report.httpErrors.length&&!report.requestfailed.some(r=>r.error!=='net::ERR_ABORTED')&&report.captures.every(c=>c.tier!==3||!c.kits||c.condition!=='night'||validCeilingProof(c.luminanceCeiling,c));
  }catch(error){report.fatal=String(error.stack||error);report.phase='failed';report.pass=false;}
  finally{
   clearTimeout(timer);clearInterval(progress);
@@ -390,7 +429,8 @@ export async function captureGateB(options={}){
 
 if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href){
  const args=process.argv.slice(2),arg=(key,fallback)=>args.includes('--'+key)?args[args.indexOf('--'+key)+1]:fallback;
- const result=await captureGateB({root:arg('root',repoRoot),tier:arg('tier',undefined),phone:args.includes('--phone'),width:arg('width',undefined),height:arg('height',undefined),dpr:arg('dpr',undefined),kits:args.includes('--kits'),assetRoot:arg('asset-root',repoRoot),out:arg('out',undefined),quietHelper:arg('quiet-helper',undefined)});
+ const roi=arg('near-right-roi',undefined)?.split(',').map(Number),nearRightRoi=roi?.length===4?Object.fromEntries(['x','y','width','height'].map((key,i)=>[key,roi[i]])):undefined;
+ const result=await captureGateB({root:arg('root',repoRoot),tier:arg('tier',undefined),phone:args.includes('--phone'),width:arg('width',undefined),height:arg('height',undefined),dpr:arg('dpr',undefined),kits:args.includes('--kits'),assetRoot:arg('asset-root',repoRoot),out:arg('out',undefined),quietHelper:arg('quiet-helper',undefined),nearRightRoi});
  console.log(JSON.stringify({lane:result.lane,phase:result.phase,pass:result.pass,fatal:result.fatal??null,lookDecision:result.lookDecision,evidence:path.join(result.out,'result.json')}));
  if(!result.pass)process.exitCode=1;
 }
