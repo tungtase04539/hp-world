@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Legitimate phone modal wrap</title>
+<style>body{background:white;color:black;font:18px sans-serif}button{min-width:100px;height:44px;margin:12px}button:focus-visible{outline:3px solid black}</style>
+<button id="launcher">Launcher</button>
+<main id="fixture" role="dialog" aria-modal="true" aria-label="Phone fixture"><button id="first">First action</button><button id="last">Last action</button></main>
+<script>
+const modal=document.getElementById('fixture');
+modal.addEventListener('keydown',event=>{
+ if(event.key==='Escape'){modal.hidden=true;document.getElementById('launcher').focus();}
+ if(event.key==='Tab'){
+  if(event.shiftKey&&document.activeElement.id==='first'){event.preventDefault();document.getElementById('last').focus();}
+  if(!event.shiftKey&&document.activeElement.id==='last'){event.preventDefault();document.getElementById('first').focus();}
+ }
+});
+</script></html>

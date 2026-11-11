@@ -2,9 +2,9 @@ import { getV2Enabled } from './registry.js';
 import { effects, lazyValue } from '../shared/v2/needs.js';
 import { STAT, S2C } from '../shared/protocol.js';
 
-let current = null;
+let owner = null;
 const neutral = Object.freeze({ moveMul: 1, canRun: true, heavyTaskMul: 1 });
-export const needsEffects = () => current ? effects(current) : neutral;
+export const needsEffects = () => owner ? effects(owner.values) : neutral;
 
 /** Grey-box HUD: D2 need symbols are absent on this base. No art is invented.
  * I1 supplies the resolved flag, parsed tables, decoded STATS subscription and
@@ -48,10 +48,10 @@ export function mountNeedsHud({ host, tables, enabled = getV2Enabled(), viewerId
   const click = () => setHidden(!hidden);
   toggle.addEventListener('click', click); setHidden(hidden, false);
   let values = { hunger: rule.max, energy: rule.max };
+  const token = { values };
   function update(state) {
     if (disposed || !state || !Number.isFinite(state.bungNo) || !Number.isFinite(state.suc)) return;
     values = { hunger: lazyValue(state.bungNo, 0, 0), energy: lazyValue(state.suc, 0, 0) };
-    current = values;
     for (const stat of ['hunger', 'energy']) {
       const node = nodes[stat], value = values[stat], low = value < rule.lowThreshold;
       node.ring.style.setProperty('--need-fraction', String(value / rule.max));
@@ -60,6 +60,8 @@ export function mountNeedsHud({ host, tables, enabled = getV2Enabled(), viewerId
       node.value.textContent = String(Math.round(value)); node.group.dataset.low = String(low);
       node.status.textContent = low ? words.low : '';
     }
+    if (owner !== token) return;
+    token.values = values;
     const detail = effects(values), signature = JSON.stringify(detail);
     if (signature !== lastEffects) {
       lastEffects = signature;
@@ -74,6 +76,7 @@ export function mountNeedsHud({ host, tables, enabled = getV2Enabled(), viewerId
     update({ bungNo: hunger, suc: energy });
   }
   const refresh = () => { if (!disposed && solo) update(solo.state()); };
+  owner = token;
   update({ bungNo: rule.max, suc: rule.max });
   refresh();
   const off = subscribeStats?.(acceptStats);
@@ -81,7 +84,7 @@ export function mountNeedsHud({ host, tables, enabled = getV2Enabled(), viewerId
     dispose() {
       if (disposed) return; disposed = true;
       off?.(); toggle.removeEventListener('click', click); element.remove(); css.remove();
-      if (current === values) current = null;
+      if (owner === token) owner = null;
     },
   });
 }

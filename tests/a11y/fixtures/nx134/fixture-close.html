@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Keyboard Close releases a modal</title>
+<style>body{background:white;color:black;font:18px sans-serif}button{min-width:100px;height:44px;margin:12px}button:focus-visible{outline:3px solid black}</style>
+<main id="fixture"><button id="launcher">Launcher</button><section id="modal" role="dialog" aria-modal="true" aria-label="Local modal"><button id="first">First action</button><button id="close">Close panel</button></section></main>
+<script>
+const modal=document.getElementById('modal');
+document.getElementById('close').onclick=()=>{modal.hidden=true;document.getElementById('launcher').focus();};
+modal.addEventListener('keydown',event=>{
+ if(event.key==='Escape'){event.preventDefault();event.stopPropagation();}
+ if(event.key==='Tab'){event.preventDefault();document.getElementById(document.activeElement.id==='first'?'close':'first').focus();}
+});
+</script></html>

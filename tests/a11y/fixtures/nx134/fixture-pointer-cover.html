@@ -1,0 +1,3 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Pointer passthrough does not reveal covered focus</title>
+<style>body::after { content: ""; position: fixed; inset: 0; z-index: 10000; background: white; opacity: 0; pointer-events: none; } button { pointer-events: none; background: white; margin: 16px; height: 44px; } button:focus-visible { outline: 3px solid blue; } #cover { position: fixed; inset: 0; z-index: 10; background: white; pointer-events: none; }</style>
+<main id="fixture"><button id="covered">Covered action</button><div id="cover" aria-hidden="true"></div></main></html>

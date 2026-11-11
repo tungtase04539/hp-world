@@ -1,0 +1,3 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Painted keyboard control with pointer passthrough</title>
+<style>body::after { content: ""; position: fixed; inset: 0; z-index: 10000; background: white; opacity: 0; pointer-events: none; } #surface { pointer-events: none; } button { background: white; color: black; border: 1px solid black; margin: 16px; height: 44px; } button:focus-visible { outline: 3px solid blue; }</style>
+<main id="fixture"><div id="surface"><button id="painted">Keyboard action</button></div></main></html>
