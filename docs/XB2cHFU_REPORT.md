@@ -450,4 +450,24 @@ Repository changes are limited to the new Gate B tool/test, this report, the sin
 
 Commit subjects damaged by an early shell encoding conversion were corrected only within this job’s unpublished linear commits; tree hashes were preserved. `commit-message-repair.json` records the mapping. Every phase commit retains the required coauthor trailer.
 
+
+### Untouched-baseline progress (2026-11-11T13:02:28.265Z)
+
+Per-file observations from the clean detached job-start worktree; final named classification follows after all bounded attempts.
+
+| File | Baseline exit | Failing names observed | Raw evidence |
+| --- | --- | --- | --- |
+| tests/a1_release_guard.test.mjs | 1 | 1 | base-failure-tests_a1_release_guard.test.mjs.log |
+| tests/e10_hermetic_census.test.mjs | 1 | 1 | base-failure-tests_e10_hermetic_census.test.mjs.log |
+| tests/gfx_ktx2.test.mjs | 1 | 1 | base-failure-tests_gfx_ktx2.test.mjs.log |
+| tests/gfx_x0es2_publication.test.mjs | 1 | 1 | base-failure-tests_gfx_x0es2_publication.test.mjs.log |
+| tests/gfx_x0es3_repairs.test.mjs | 1 | 1 | base-failure-tests_gfx_x0es3_repairs.test.mjs.log |
+| tests/net/nx79_road_scope_lifetime.test.mjs | 1 | 1 | base-failure-tests_net_nx79_road_scope_lifetime.test.mjs.log |
+| tests/nx87_overlap_fixture_contract.test.mjs | 1 | 5 | base-failure-tests_nx87_overlap_fixture_contract.test.mjs.log |
+| tests/pages/build_pages.test.mjs | 1 | 10 | base-failure-tests_pages_build_pages.test.mjs.log |
+| tests/pages/rel2_release_blockers.test.mjs | 1 | 9 | base-failure-tests_pages_rel2_release_blockers.test.mjs.log |
+| tests/v2/g3a_isolation.test.mjs | 1 | 1 | base-failure-tests_v2_g3a_isolation.test.mjs.log |
+| tests/v2/g3c_isolation.test.mjs | 1 | 1 | base-failure-tests_v2_g3c_isolation.test.mjs.log |
+| tests/v2/g7_schema.test.mjs | 1 | 2 | base-failure-tests_v2_g7_schema.test.mjs.log |
+
 STATUS: NO-GO: A4 worker/cache health; Gate B 1 (tier/profile mismatch; context/renderer DPR mismatch; drawing-buffer size mismatch); Gate B 2 (actual capture environment/renderer settings missing or mismatched; OFF/ON actual camera/settings mismatch; actual capture viewport/DPR/drawing-buffer mismatch); Gate B 3 (resident LOD0 cells below ten); Gate B 6 (reload profile does not match lane); A5 selected tests/failure classification
