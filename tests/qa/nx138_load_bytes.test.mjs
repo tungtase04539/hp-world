@@ -165,6 +165,51 @@ test('NX138 page and worker sessions with the same request ID cannot alias', () 
   assert.equal(result.inventory.filter(row => row.requestId === 'html').length, 2);
 });
 
+test('NX138 worker entry completion can hand off from the page session without losing or doubling bytes', () => {
+  const events = fixture();
+  events.push(request('entry', 1, '/entry.js'), response('entry', 2, 'text/javascript'),
+    data('entry', 3, 7, 'worker'), finished('entry', 4, 87, 'worker'));
+  const result = accountLoadEvents(events);
+  assert.equal(result.ok, true, result.reasons.join(';'));
+  assert.equal(result.bytes, 392);
+  assert.equal(result.inventory.filter(row => row.requestId === 'entry').length, 1);
+  assert.deepEqual(result.inventory.find(row => row.requestId === 'entry').sessions, ['page', 'worker']);
+  const ambiguous = fixture();
+  ambiguous.push(request('entry', 1, '/page.js'), request('entry', 1, '/worker.js', {}, 'worker'),
+    data('entry', 3, 7, 'unknown-worker'));
+  assert.equal(accountLoadEvents(ambiguous).ok, false);
+});
+
+test('NX138 generated Blob modules retain unavailable HTTP totals and contribute no loopback transfer', () => {
+  const events = fixture();
+  const blob = request('generated', 1, '/unused');
+  blob.params.request.url = 'blob:http://127.0.0.1:8177/self-made';
+  events.push(blob, response('generated', 2, 'text/javascript', { encodedDataLength: -1 }),
+    data('generated', 3, 0, 'worker'), finished('generated', 4, -1, 'worker'));
+  const result = accountLoadEvents(events);
+  assert.equal(result.ok, true, result.reasons.join(';'));
+  assert.equal(result.bytes, 385);
+  const row = result.inventory.find(row => row.requestId === 'generated');
+  assert.equal(row.responseEncoded, null);
+  assert.equal(row.loadingFinishedEncoded, null);
+  assert.match(row.unsupportedReason, /generated.*HTTP/i);
+  const http = structuredClone(events);
+  http.find(e => e.params.requestId === 'generated' && e.params.request).params.request.url = 'http://127.0.0.1:8177/real.js';
+  assert.equal(accountLoadEvents(http).ok, false);
+  const unexpectedTransfer = structuredClone(events);
+  unexpectedTransfer.find(e => e.params.requestId === 'generated' && e.method === 'Network.dataReceived').params.encodedDataLength = 1;
+  assert.equal(accountLoadEvents(unexpectedTransfer).ok, false);
+});
+
+test('NX138 an empty HTTP body needs no data event when response and finished totals prove zero body bytes', () => {
+  const events = fixture();
+  events.push(request('empty', 1, '/empty.css'), response('empty', 2, 'text/css', { encodedDataLength: 171 }), finished('empty', 3, 171));
+  assert.equal(accountLoadEvents(events).ok, true);
+  assert.equal(accountLoadEvents(events).bytes, 385);
+  events.find(e => e.params.requestId === 'empty' && e.method === 'Network.loadingFinished').params.encodedDataLength++;
+  assert.equal(accountLoadEvents(events).ok, false);
+});
+
 test('NX138 cached, prefetch, SW, 404 and failed requests fail closed', () => {
   for (const flag of ['fromDiskCache', 'fromPrefetchCache', 'fromServiceWorker']) {
     const events = fixture();
@@ -177,6 +222,17 @@ test('NX138 cached, prefetch, SW, 404 and failed requests fail closed', () => {
   assert.match(accountLoadEvents(missing).reasons.join(';'), /HTTP 404/);
   const failed = fixture(); failed.push(event('loadingFailed', { requestId: 'body', timestamp: 11, errorText: 'fixture failure' }));
   assert.match(accountLoadEvents(failed).reasons.join(';'), /fixture failure/);
+});
+
+test('NX138 the strict cache gate also rejects a generated data URL observed after cutoff', () => {
+  const events = fixture(), generated = request('inline', 11, '/unused');
+  generated.params.request.url = 'data:image/svg+xml,%3Csvg%2F%3E';
+  events.push(generated, event('requestServedFromCache', { requestId: 'inline' }),
+    response('inline', 12, 'image/svg+xml', { encodedDataLength: 0 }), data('inline', 13, 0), finished('inline', 14, 0));
+  const result = accountLoadEvents(events);
+  assert.equal(result.bytes, 385);
+  assert.equal(result.ok, false);
+  assert.match(result.reasons.join(';'), /inline.*cached response/);
 });
 
 test('NX138 missing accounting, invalid event byte lengths and bad timestamps cannot produce green', () => {
@@ -195,6 +251,17 @@ test('NX138 missing accounting, invalid event byte lengths and bad timestamps ca
   assert.equal(accountLoadEvents(noTimestamp).ok, false);
   const wrongHop = fixture(); wrongHop.push(data('redirect', 4.5, 1));
   assert.match(accountLoadEvents(wrongHop).reasons.join(';'), /precedes redirect hop/);
+});
+
+test('NX138 a partial body still requires response accounting before its bytes can pass', () => {
+  // An unfinished request is valid at cutoff, but losing its response is not.
+  const partial = fixture().filter(e => e.params.requestId !== 'body' ||
+    !['Network.loadingFinished', 'Network.dataReceived'].includes(e.method) || e.params.timestamp <= 10);
+  assert.equal(accountLoadEvents(partial).ok, true);
+  const missingResponse = partial.filter(e => !(e.params.requestId === 'body' && e.method === 'Network.responseReceived'));
+  const result = accountLoadEvents(missingResponse);
+  assert.equal(result.ok, false);
+  assert.match(result.reasons.join(';'), /body.*(?:response accounting|without response)/);
 });
 
 test('NX138 cutoff must be the unique successful uncached 204 marker request timestamp', () => {
