@@ -2380,6 +2380,36 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     đạt (SHA256 khớp), đưa assets-storage về đó (đỉnh cũ giữ ở refs/hp/rejected/storage-0911), ghim lại noibo 0959827c, check_assets ĐỦ +
     478/478 texture có mặt; gỡ KTX2 khỏi docs/ của kho mã. Tự phát hiện: selfcheck mục 9 — ghim noibo chứa sha nào trong
     `phaseD/storage_rejected.txt` ⇒ báo. Luật: việc nối tiếp nhánh của việc bị loại phải so ASSETS_SHA với noibo, không chỉ diff của mình.
+74. **Ổ C hết chỗ HAI lần (11/11 07:06, 10:05): bản sao soát "dùng một lần" không ai dọn** — `hp-world-work/rev-<tag>-<góc>/` (~1,3 GB/bản)
+    dồn 798 thư mục từ 31/10; nâng soát 6→8 lượt (09:03) đẩy ổ từ 12 GB về 0 trong ~1 giờ. Hệ quả dây chuyền: vpssync2 đứng (nhật ký VPS2 không
+    về), gpusmoke + critroute chết ENOSPC, ghi nửa chừng. Sửa: xoá 696 bản > 2 ngày (+95 GB); daemon `phaseD/revclean.mjs` (30 phút, xoá rev-*
+    > 6 giờ trừ soát đang chạy/đang gộp lại); 35 worktree việc xong trong `phaseD/jobs/wt`. Tự phát hiện: `DISK_`/`REVCLEAN_ERR` vào mẫu đánh
+    thức gốc (waker.sh P). Luật: MỌI thứ sinh bản sao phải có người dọn đi kèm ngay hôm đó; tăng song song ⇒ đo đĩa trước.
+75. **Docker laptop treo 10/11 17:00 ⇒ CI không chạy từ 15:47 tới 21:12 mà không ai biết**: bộ thay CI (OPS3) chờ `docker ps` không có hạn
+    giờ ⇒ treo vĩnh viễn; CI laptop đứng vì RAM < 6 GB. Sửa: thay tay noibo_ci sang CI_HOST=vps2 + `CI_NO_LAPTOP_FALLBACK=1` (không lùi về laptop),
+    importRemoteArtifacts ghi LÍ DO từng lần từ chối (`no(…)`), tip không có test ⇒ không đòi container.log. Luật: lệnh bên ngoài trong vòng chờ
+    phải có `timeout`; "lùi về chỗ chắc chắn đứng" tệ hơn "thử lại chỗ cũ".
+76. **Làn Mac chết ở bước HOÀN TẤT sau khi Codex đã xong (4 lần: NX32a, NK1bFUc, NX38c, NX32acc)**: manifest bằng chứng NÉM khi gặp đường
+    dẫn trông như bí mật ⇒ "orphan", mất 1–3 giờ Codex. Sửa: manifest bỏ qua (không gửi) đường bị từ chối, tệp trước thư mục (trần 512 không cắt
+    báo cáo), lệnh `recover`/RPC `autorecover` (chỉ khi artifacts/<id>_REPORT.md đã có) + macq tự gọi một lần. Họ hàng: đặc tả chép từ việc cũ ⇒
+    Codex ghi báo cáo vào jobs-out/<ID cũ>/ (NK1bFUdc) ⇒ runner tìm jobs-out/*/<id>_REPORT.md mới hơn lúc nhận (REPORT_RELOCATED); đặc tả chỉ nói
+    "qua MAC_ATTACH" ⇒ Codex không biết tệp ở đâu (NXJc) ⇒ runner in đường từng tệp + env MAC_ATTACH/MAC_ATTACH_DIR.
+77. **Cài đặt MIG2 đè tệp làn Mac đang chạy** (mac_gpulock cap 3 trong khi HPW_MAC_GPU_SLOTS=8 ⇒ mọi việc GPU mới sẽ ném) và **macq đứng
+    35 phút** vì `.job` tạo lại cạnh `.done` (ném "Duplicate queue stem" mỗi lượt). Sửa: cap 16; macq bỏ qua + báo MAC_BADJOB một lần cho từng
+    việc hỏng (parse/AFTER/BASE/stem) thay vì ném khỏi lượt; heartbeat `laneOk`. Bộ đọc .job chấp nhận khoá thông tin PRIO LANE ORIG_BASE HPW_GPU
+    CPUS WINGPU_HOST. Luật: bộ xếp lịch không bao giờ để MỘT việc hỏng chặn cả hàng.
+78. **Bộ định tuyến đường găng đẩy việc host-only sang Mac** (NK1m 20:04, bắt được bằng soát phản biện): chỉ xét GPU/LANE/tiền tố ID, bỏ qua
+    chú thích `# HOLD: host-only` và đầu vào trong hp-world-work không có MAC_ATTACH. Sửa: chỉ chuyển khi CHỨNG MINH chạy được (có đặc tả, không
+    đọc đầu vào laptop, macq đọc được tệp) — không thì gắn LANE=laptop kèm lí do. Luật: định tuyến là opt-in có bằng chứng, không opt-out.
+79. **7 vòng NO-GO cùng một chỗ vì đặc tả TỰ MÂU THUẪN** (NK1 tóc/da: "tam giác gốc bất biến" + "union manifold TOÀN CỤC" trong khi lưới gốc
+    có cạnh hở ở bàn tay). Mỗi vòng ~3–5 giờ Mac. Sửa: hướng giải Opus + soát phản biện chia phần A/B; chủ dự án chọn B (được sửa chỗ hở có sẵn).
+    Luật: hai NO-GO liên tiếp cùng chặn ⇒ DỪNG vòng mù, soát tính khả thi của chính đặc tả/kiểm thử trước khi xếp vòng 3.
+80. **Rút việc (drain) không chặn được hàng VPS**: vpssync2 không đọc PAUSE ⇒ CIFIX16 vẫn được gửi + chạy giữa lúc rút; việc đang CHỜ trên VPS
+    (XB8b2, NK1n… chờ nhiều ngày) làm "drained" không bao giờ đạt. Sửa tay: kéo về `.job.mig3hold` hai phía. Luật: drain phải gồm hàng VPS
+    (PAUSE phía VPS) và tách "đang chạy" khỏi "đang chờ điều kiện".
+81. **Bỏ lỡ buổi rút kinh nghiệm 23:30 (10/11)**: `RETRO_READY` KHÔNG nằm trong mẫu đánh thức gốc (waker.sh P) — chỉ đánh thức khi Claude tự
+    thêm vào EXTRA, mà tối đó EXTRA bị lọc lại để tiết kiệm. Sửa: thêm `^RETRO_READY` (+ DISK_, REVCLEAN_ERR, CRITROUTE_ERR, MAC_BADJOB) vào P
+    gốc. Luật: sự kiện định kỳ bắt buộc phải nằm ở mẫu gốc, không phụ thuộc EXTRA của từng lần chờ.
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
 100 s) từ VPS1; systemd `hp-boxq` BUDGET_MB 57344 / CPU_MAX 48 (~9 hộp). Laptop: `phaseD/box/vpssync2.sh` (hàng `queue-vps2/`, dòng nhật ký `(vps2)`),
