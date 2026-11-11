@@ -1,6 +1,7 @@
 import { isV2Enabled, getV2Enabled } from './registry.js';
 import { activeBenches, setBenchesV2 } from '../shared/benches.js';
 import { V2_CLOCK_EPOCH_MS } from '../shared/v2/clock.js';
+import { startStreetHelpUI } from './street_help_ui.js';
 
 const tableNames = ['transit','transit_geo','world_v2','objects','events','economy','needs','world_copy'];
 const noop = () => {};
@@ -162,6 +163,8 @@ export function createWorldBootstrap(deps={}) {
         meshes=meshModule.startWorldMeshes(ctx,gameCtx);
         events=eventModule.startStreetEvents(ctx,{hooks,unregisterLayer:map.unregisterLayer});
         objects=objectModule.startWorldObjects(ctx,gameCtx,{hooks,meshes,events,unregisterLayer:map.unregisterLayer,consumers:Object.fromEntries([['jobs','jobs4'],['so','so']].map(([id,app])=>[id,{available:()=>phone?.visiblePhoneApps?.(ctx.solo).some(p=>p.id===app)===true,open:()=>phone?.openPhone?.(app)}]))});
+        const streetHelp=startStreetHelpUI(gameCtx,{...deps.streetHelp,ctx,hooks});
+        releases.push(()=>streetHelp.dispose());
         releases.push(hooks.on('frame',()=>{
           // A new online/solo session needs a new context and wallet binding.
           // Never keep a pre-join solo adapter alive after joining online.
