@@ -10,7 +10,7 @@ import * as HPW from './env.mjs';
 //      trong container dựng cô lập, proxy danh sách trắng) rồi giải vào volume hp-ci-nm-<phần> (server/; gốc nếu có package.json). tools/qa
 //      (esbuild, playwright-core ghim) = bản toàn cục của ảnh qua NODE_PATH/PW_PATH, chỉ kiểm phiên bản khớp tools/qa/package.json.
 //   3. ảnh = ảnh hộp hp-box:2 (box_codex IMG: Chromium SwiftShader + playwright-core + esbuild) — hp-box:1 không có Chromium ⇒ test trình duyệt
-//      tự skip mà vẫn "đạt". Container (--cpus 8 --memory 5g --rm --init): CHÍNH tệp này ở chế độ --runner chạy TỪNG tệp test đúng cờ lệnh
+//      tự skip mà vẫn "đạt". Container (--cpus 8 --memory CI_MEMORY_MB --init): CHÍNH tệp này ở chế độ --runner chạy TỪNG tệp test đúng cờ lệnh
 //      primer §5 (--import register cho tests/*.test.mjs + tests/net; server/ chạy trong server/; tệp ngoài primer: tests/** "extra",
 //      tools/** "tools", còn lại "other" — --list báo và trả 1), 8 tệp song song; tệp dùng trình duyệt (tự dò: chromium/playwright/PW_PATH/
 //      CHROME_PATH trong tệp hoặc trợ thủ nó gọi) chạy sau, browserConc (2) một lúc; ci/serial.json "serialOnly" chạy cuối, một cái một;
@@ -40,6 +40,7 @@ let JOBS = `${PD}/jobs`, ATT = `${W}/box-attach`, QV2 = `${PD}/box/queue-vps2`, 
 // Ảnh = ảnh của làn hộp (tools/ai/box_codex.mjs: IMG mặc định hp-box:2) — CI phải thấy đúng môi trường hộp thấy (Chromium cho test trình duyệt).
 const IMAGE = process.env.CI_IMAGE || 'hp-box:2', AGENT_UID = 10001, WVOL = 'hp-ci-w', CONC = 8, BROWSER_CONC = 2, CAP = 2, KEEP_DAYS = 3;
 const FILE_TIMEOUT_S = Number(process.env.CI_FILE_TIMEOUT_S || 900), RUN_TIMEOUT_MIN = Number(process.env.CI_RUN_TIMEOUT_MIN || 240);
+const MEMORY_MIB = Number(process.env.CI_MEMORY_MB ?? 5120);
 const MIN_FREE_MB = Number(process.env.CI_MIN_FREE_MB || 6000), MIN_DISK_GB = 15, ENV_STOP = 2, BIG = 40, SAMPLE = 12, ENV_SAMPLE = 10;
 const GIT_ENV = ['GIT_CONFIG_COUNT=1', 'GIT_CONFIG_KEY_0=safe.directory', 'GIT_CONFIG_VALUE_0=*', 'GIT_OPTIONAL_LOCKS=0'].flatMap((e) => ['-e', e]);
 const hm = () => new Date().toTimeString().slice(0, 5), rd = (f) => { try { return fs.readFileSync(f, 'utf8'); } catch { return ''; } };
@@ -56,14 +57,61 @@ export function parseTag(subject) {
 }
 const fileOf = (id) => String(id).split('#')[0];
 export const isBad = (s) => s === 'fail' || s === 'skip';
+// Engineering budgets: four server lanes were clean in 5 GiB; these are not per-file peak measurements.
+export function planMemoryLanes({ memoryMiB, requested, reserveMiB = 1024, laneMiB = { normal: 1024, server: 1024, browser: 1536 } } = {}) {
+  if (!Number.isSafeInteger(memoryMiB) || !Number.isSafeInteger(reserveMiB) || reserveMiB < 0 || memoryMiB <= reserveMiB) throw new Error('CI memory: invalid memory/reserve MiB');
+  const out = { serial: 1, memoryMiB, notes: [] };
+  for (const phase of ['normal', 'server', 'browser']) {
+    const request = requested?.[phase], lane = laneMiB?.[phase];
+    if (!Number.isSafeInteger(request) || request < 1 || !Number.isSafeInteger(lane) || lane < 1) throw new Error(`CI memory: invalid ${phase} lanes/budget`);
+    out[phase] = Math.min(request, Math.max(1, Math.floor((memoryMiB - reserveMiB) / lane)));
+    out.notes.push(`${phase}: requested=${request} cap=${out[phase]} budget=${lane}MiB reserve=${reserveMiB}MiB (engineering limit)`);
+  }
+  return out;
+}
+// Parse only the root object's literal fields in Node's inspected Error. Never evaluate a detail or search its nested TAP/stack text.
+function nodeFailureFields(detail) {
+  const text = String(detail || '').trim(), prefix = text.match(/^(?:\[Error: test failed\]|Error \[ERR_TEST_FAILURE\]: test failed(?:\r?\n[ \t]+at [^\r\n{]*)*)\s*\{/);
+  if (!prefix) return null;
+  const fields = Object.create(null); let start = prefix[0].length, depth = 0, quote = null;
+  const field = (part) => {
+    const m = part.trim().match(/^(\w+):\s*([\s\S]+)$/);
+    if (!m || Object.hasOwn(fields, m[1])) return false;
+    fields[m[1]] = m[2].trim(); return true;
+  };
+  for (let i = start; i < text.length; i++) {
+    const ch = text[i];
+    if (quote) { if (ch === '\\') i++; else if (ch === quote) quote = null; continue; }
+    if (ch === "'" || ch === '"' || ch === '`') { quote = ch; continue; }
+    if (ch === '}' && depth === 0) return field(text.slice(start, i)) && !text.slice(i + 1).trim() ? fields : null;
+    if ('{[('.includes(ch)) depth++;
+    else if ('}])'.includes(ch)) { if (--depth < 0) return null; }
+    else if (ch === ',' && depth === 0) { if (!field(text.slice(start, i))) return null; start = i + 1; }
+  }
+  return null;
+}
+function structuredNodeKill(f) {
+  if (f?.type !== 'testCodeFailure') return false;
+  if (f.code === 'ERR_TEST_FAILURE' && f.message === 'test failed' && f.exitCode === null && f.signal === 'SIGKILL') return true; // TAP's own YAML fields
+  const p = nodeFailureFields(f.detail), literal = (k, value) => p?.[k] === `'${value}'` || p?.[k] === `"${value}"`;
+  return !!p && literal('code', 'ERR_TEST_FAILURE') && literal('failureType', 'testCodeFailure') && literal('cause', 'test failed') && p.exitCode === 'null' && literal('signal', 'SIGKILL');
+}
+export function classifyResourceOutcome({ result, failures = [], container = {} } = {}) {
+  if (!result || result.missing) return null; // container metadata never invents a result for a missing row
+  if (result.timedOut === true) return { kind: 'TIMEOUT', source: 'deadline', confidence: 'confirmed' };
+  const source = result.signal === 'SIGKILL' ? 'outer-signal' : failures.some(structuredNodeKill) ? 'node-test-signal' : null;
+  if (!source) return null;
+  return { kind: 'OOM', source: container?.oomKilled === true ? 'docker-oom' : source, confidence: container?.oomKilled === true ? 'confirmed' : 'suspected' };
+}
 // now/prev: { id: 'pass'|'fail'|'skip' } (tệp vắng = không có khoá). Hỏng mới = đang hỏng/skip mà trước đạt HOẶC trước chưa có (tệp mới đã đỏ).
 // gone = có ở prev mà không còn ở now (tệp test bị xoá/đổi tên).
-export function classify({ now = {}, prev = {}, flaky = [] } = {}) {
+export function classify({ now = {}, prev = {}, flaky = [], resource = {}, prevResource = {} } = {}) {
   const fl = new Set(flaky.map(fileOf)), out = { newFail: [], fixed: [], still: [], flakyIgnored: [], gone: [] };
   for (const [id, s] of Object.entries(now)) {
     if (isBad(s)) {
-      if (isBad(prev[id])) out.still.push(id);
-      else if (fl.has(fileOf(id))) out.flakyIgnored.push(id);
+      if (s === 'fail' && prevResource[id] && !resource[id]) out.newFail.push(id);
+      else if (isBad(prev[id])) out.still.push(id);
+      else if (fl.has(fileOf(id)) && !resource[id]) out.flakyIgnored.push(id);
       else out.newFail.push(id);
     } else if (s === 'pass' && isBad(prev[id]) && !fl.has(fileOf(id))) out.fixed.push(id);   // tệp chập chờn: không báo "sửa xong"
   }
@@ -200,21 +248,28 @@ export function parseTap(text) {
   for (let i = 0; i < lines.length; i++) {
     const m = lines[i].match(/^(\s*)not ok \d+ - (.*?)(?:\s+# (?:SKIP|TODO)\b.*)?$/);
     if (!m) continue;
-    const k = m[1].length + 2, y = {};
+    const k = m[1].length + 2, y = {}, scalars = {};
     let j = i + 1;
-    if ((lines[j] || '').trim() === '---') {
-      for (j++; j < lines.length && lines[j].trim() !== '...'; j++) {
+    if ((lines[j] || '').trim() === '---' && ind(lines[j]) === k) {
+      for (j++; j < lines.length && !(ind(lines[j]) === k && lines[j].trim() === '...'); j++) {
         const kv = lines[j].match(/^\s*(\w+): ?(.*)$/);
         if (!kv || ind(lines[j]) !== k) continue;
         let v = kv[2];
-        if (v === '|-' || v === '|') { const buf = []; while (j + 1 < lines.length && ind(lines[j + 1]) > k && lines[j + 1].trim() !== '...') buf.push(lines[++j].trim()); v = buf.join('\n'); }
+        scalars[kv[1]] = v; // preserve YAML's unquoted null/number versus quoted strings
+        if (/^[|>][-+]?$/.test(v)) { const buf = []; while (j + 1 < lines.length && (ind(lines[j + 1]) > k || !lines[j + 1].trim())) buf.push(lines[++j].trim()); v = buf.join('\n'); }
         else v = v.replace(/^'([\s\S]*)'$/, '$1').replace(/''/g, "'");
         y[kv[1]] = v;
       }
+      i = j; // YAML error/stack strings may themselves contain arbitrary TAP; never parse those as test events.
     }
     if (y.failureType === 'subtestsFailed') continue;
-    r.failures.push({ name: m[2].replace(/\\#/g, '#').replace(/\\\\/g, '\\'), message: y.error || '', location: (y.location || '').replace(/\\\\/g, '\\'), type: y.failureType || '' });
+    r.failures.push({ name: m[2].replace(/\\#/g, '#').replace(/\\\\/g, '\\'), message: y.error || '', location: (y.location || '').replace(/\\\\/g, '\\'), type: y.failureType || '',
+      ...(Object.hasOwn(y, 'code') ? { code: y.code } : {}),
+      ...(Object.hasOwn(y, 'exitCode') ? { exitCode: /^(?:~|null)$/.test(scalars.exitCode) ? null : /^-?\d+$/.test(scalars.exitCode) ? Number(scalars.exitCode) : y.exitCode } : {}),
+      ...(Object.hasOwn(y, 'signal') ? { signal: /^(?:~|null)$/.test(scalars.signal) ? null : y.signal } : {}) });
   }
+  r.complete = /^1\.\.\d+\s*$/m.test(String(text || '')) && r.tests !== null && r.pass !== null && r.fail !== null
+    && r.tests === r.pass + r.fail + (r.skipped || 0) + (r.todo || 0) + (r.cancelled || 0);
   return r;
 }
 // Nhóm = lệnh primer §5 (cùng cờ, cùng thư mục chạy); tệp các lệnh đó KHÔNG chạy (lệnh không đệ quy) vào nhóm extra (tests/**), server+
@@ -287,8 +342,9 @@ Báo cáo: docs/${T}_REPORT.md — nguyên nhân gốc, sửa gì (tệp:dòng),
 }
 
 // ───────────────────────── chế độ --runner (TRONG container) ─────────────────────────
-async function runner(planFile) {
+async function runner(planFile, { runFile = null, exit = (code) => process.exit(code) } = {}) {
   const plan = JSON.parse(fs.readFileSync(planFile, 'utf8')), out = path.posix.dirname(planFile), res = `${out}/results.ndjson`, total = plan.entries.length;
+  const lanes = planMemoryLanes({ memoryMiB: plan.memoryMiB, requested: { normal: plan.conc, server: plan.serverConc, browser: plan.browserConc } });
   for (const d of ['f', 'j']) fs.mkdirSync(`${out}/${d}`, { recursive: true });
   let fin0 = 0;
   const one = (e) => new Promise((resolve) => {
@@ -309,16 +365,16 @@ async function runner(planFile) {
     } catch (er) { return fin(null, null, er.message); }
     p.on('error', (er) => fin(null, null, er.message)); p.on('exit', (c, s) => fin(c, s));
   });
-  const pool = async (list, n) => { let i = 0; await Promise.all(Array.from({ length: Math.min(n, list.length) }, async () => { while (i < list.length) await one(list[i++]); })); };
+  const pool = async (list, n) => { let i = 0; await Promise.all(Array.from({ length: Math.min(n, list.length) }, async () => { while (i < list.length) await (runFile || one)(list[i++]); })); };
   // thường: conc làn; trình duyệt (Chromium SwiftShader ăn CPU/RAM): sau đó, browserConc làn; serialOnly: cuối cùng, một cái một
   // 08/11: server/ ở 8 làn tranh nhau (61–67 tệp "chập chờn" mỗi lượt) — đo: 5 GB chỉ sạch ở 4 ⇒ chạy riêng sau, serverConc (4) làn
   const srv = (e) => /\/server$/.test(e.cwd);
-  await pool(plan.entries.filter((e) => !e.serial && !e.browser && !srv(e)), plan.conc);
-  await pool(plan.entries.filter((e) => !e.serial && !e.browser && srv(e)), Math.min(plan.conc, plan.serverConc || 4));
-  await pool(plan.entries.filter((e) => !e.serial && e.browser), plan.browserConc || 1);
-  await pool(plan.entries.filter((e) => e.serial), 1);
+  await pool(plan.entries.filter((e) => !e.serial && !e.browser && !srv(e)), lanes.normal);
+  await pool(plan.entries.filter((e) => !e.serial && !e.browser && srv(e)), lanes.server);
+  await pool(plan.entries.filter((e) => !e.serial && e.browser), lanes.browser);
+  await pool(plan.entries.filter((e) => e.serial), lanes.serial);
   fs.writeFileSync(`${out}/DONE`, `${new Date().toISOString()}\n`);
-  process.exit(0);
+  exit(0);
 }
 
 // ───────────────────────── máy chủ (laptop) ─────────────────────────
@@ -475,19 +531,49 @@ async function prepDeps(sha, st) {
   return mounts;
 }
 
-function container(sha, dir, mounts) {
+function container(sha, dir, mounts, { runfile = RUNFILE, spawnProcess = spawn, dockerCommand = docker, timeoutMs = RUN_TIMEOUT_MIN * 60000 } = {}) {
+  if (fs.existsSync(runfile)) throw new Error('docker: running retained; cleanup required before another container');
   const name = `hp-ci-${s7(sha)}-${process.pid}-${Date.now() % 1e6}`;
-  const args = ['run', '--rm', '--init', '--name', name, '--label', 'hp-ci=1', '--network', 'none', '--cpus', String(CONC), '--memory', '5g', '--memory-swap', '5g',
+  const { memoryMiB } = JSON.parse(fs.readFileSync(`${dir}/plan.json`, 'utf8'));
+  planMemoryLanes({ memoryMiB, requested: { normal: 1, server: 1, browser: 1 } });
+  const args = ['run', '--init', '--name', name, '--label', 'hp-ci=1', '--network', 'none', '--cpus', String(CONC), '--memory', `${memoryMiB}m`, '--memory-swap', `${memoryMiB}m`,
     '--pids-limit', '8192', '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges', '--user', `${AGENT_UID}:${AGENT_UID}`, '--entrypoint', 'node', '-w', '/w',
     '--mount', `type=volume,source=${WVOL},target=/w`, '--mount', `type=bind,source=${REPO_GIT},target=/repo.git,readonly`, '--mount', `type=bind,source=${dir},target=/out`,
     '--mount', `type=bind,source=${SELF},target=/ci/noibo_ci.mjs,readonly`, ...mounts, ...GIT_ENV, IMAGE, '/ci/noibo_ci.mjs', '--runner', '/out/plan.json'];
-  fs.writeFileSync(RUNFILE, JSON.stringify({ name, pid: process.pid, sha }));
+  fs.writeFileSync(runfile, JSON.stringify({ name, pid: process.pid, sha }));
   return new Promise((resolve) => {
-    const out = fs.openSync(`${dir}/container.log`, 'w'); let timedOut = false, done = false;
-    const p = spawn('docker', args, { windowsHide: true, stdio: ['ignore', out, out] });
-    const timer = setTimeout(() => { timedOut = true; docker(['rm', '-f', name], 60000); }, RUN_TIMEOUT_MIN * 60000);
-    const fin = (code, err) => { if (done) return; done = true; clearTimeout(timer); try { fs.closeSync(out); } catch {} fs.rmSync(RUNFILE, { force: true }); resolve({ code, timedOut, err }); };
-    p.on('error', (e) => fin(null, e.message)); p.on('exit', (c) => fin(c));
+    let out = null, p = null, timer = null, timedOut = false, done = false;
+    const fin = (code, err) => {
+      if (done) return; done = true; clearTimeout(timer);
+      let oomKilled = null, exitCode = null, cleanupError = null;
+      try {
+        const inspected = dockerCommand(['inspect', '--format', '{{json .State}}', name], 60000);
+        if (inspected.status === 0) {
+          try { const state = JSON.parse(inspected.stdout); if (typeof state.OOMKilled === 'boolean') oomKilled = state.OOMKilled; if (Number.isInteger(state.ExitCode)) exitCode = state.ExitCode; } catch {}
+        }
+      } catch { /* Unknown inspection is never OOM evidence. */ }
+      finally {
+        try {
+          const removed = dockerCommand(['rm', '-f', name], 60000);
+          if (removed.status === 0) fs.rmSync(runfile, { force: true });
+          else cleanupError = 'docker rm failed; running retained';
+        } catch { cleanupError = 'docker rm failed; running retained'; }
+        if (out !== null) { try { fs.closeSync(out); } catch {} }
+      }
+      resolve({ code, timedOut, err, oomKilled, exitCode, ...(cleanupError ? { cleanupError } : {}) });
+    };
+    try {
+      out = fs.openSync(`${dir}/container.log`, 'w');
+      p = spawnProcess('docker', args, { windowsHide: true, stdio: ['ignore', out, out] });
+      p.on('error', (e) => fin(null, e.message)); p.on('exit', (c) => fin(c));
+      timer = setTimeout(() => {
+        timedOut = true;
+        // Stop without deleting: inspect must see the final state before rm.
+        try { dockerCommand(['kill', name], 60000); } catch {}
+        try { p.kill(); } catch {}
+        fin(null);
+      }, timeoutMs);
+    } catch (e) { fin(null, e.message); }
   });
 }
 function collect(dir, entries) {
@@ -499,10 +585,15 @@ function collect(dir, entries) {
     else if (x.missing) s = 'missing';
     else if (x.code === 0) s = 'pass';
     else { s = 'fail'; why = x.timedOut ? `quá ${FILE_TIMEOUT_S}s — đã giết` : x.signal ? `tín hiệu ${x.signal}${x.signal === 'SIGKILL' ? ' (hết RAM?)' : ''}` : x.err ? `không chạy được: ${x.err}` : `mã thoát ${x.code}`; }
-    const pj = parseJunit(rd(`${dir}/j/${e.n}.xml`)), pt = s === 'fail' || !pj.complete ? parseTap(rd(`${dir}/f/${e.n}.log`)) : null, c = pj.complete ? pj : (pt || pj);
+    const pj = parseJunit(rd(`${dir}/j/${e.n}.xml`)), completeJunit = pj.complete && pj.tests !== null && pj.pass !== null && pj.fail !== null
+      && pj.tests === pj.pass + pj.fail + (pj.skipped || 0) + (pj.todo || 0) + (pj.cancelled || 0);
+    const pt = s === 'fail' || !completeJunit ? parseTap(rd(`${dir}/f/${e.n}.log`)) : null, c = completeJunit ? pj : (pt || pj);
+    const failures = pj.failures.length ? pj.failures : (pt?.failures || []), resource = classifyResourceOutcome({ result: x, failures });
+    if (resource) s = 'fail';
+    if (s === 'pass' && (!(completeJunit || pt?.complete) || failures.length || c.fail > 0 || c.cancelled > 0)) { s = 'fail'; why = 'báo cáo thiếu/chưa hoàn tất hoặc có test hỏng (container dừng?)'; }
     info.push({ id: e.id, n: e.n, file: e.file, group: e.group, cmd: reproCmd(e), status: s, why, ms: x?.ms ?? null, code: x?.code ?? null, signal: x?.signal ?? null,
       tests: c.tests, pass: c.pass, fail: c.fail, skipped: c.skipped, todo: c.todo, skips: (c.skips || []).slice(0, 10),
-      failures: s === 'fail' ? (pj.failures.length ? pj.failures : (pt?.failures || [])).slice(0, 20) : [] });
+      failures: s === 'fail' ? failures.slice(0, 20) : [], ...(resource ? { resource } : {}) });
   }
   return info;
 }
@@ -514,18 +605,28 @@ function pack(dir, info) {
   for (const x of info) if (!isBad(x.status)) fs.rmSync(`${dir}/f/${x.n}.log`, { force: true });
 }
 // Một lượt container trên sha. Trạng thái đã xét skip theo mốc đếm st.counts (của lần đạt gần nhất, KHÔNG phải sha này).
-async function suite(sha, dir, st, { only = null, byId = false, conc = CONC } = {}) {
+function makeSuitePlan(sha, st, { only = null, byId = false, conc = CONC } = {}, fixture = null) {
+  const ser = fixture?.serial || readSerial(), nb = new Set(ser.notBrowser), br = new Set([...(fixture?.browser || browserTests(sha))].filter((f) => !nb.has(f)));
+  const entries = buildPlan(fixture?.files || listTests(sha), { serialOnly: ser.serialOnly, strict: ser.strict, browser: br, only, byId, durations: st.durations || {} });
+  const memoryLanes = planMemoryLanes({ memoryMiB: MEMORY_MIB, requested: { normal: conc, server: Math.min(conc, 4), browser: Math.min(conc, ser.browserConc) } });
+  return { sha, conc: memoryLanes.normal, serverConc: memoryLanes.server, browserConc: memoryLanes.browser, memoryMiB: memoryLanes.memoryMiB, memoryLanes, fileTimeoutS: FILE_TIMEOUT_S, entries };
+}
+async function suite(sha, dir, st, opts = {}) {
   st.imageId = imageCheck();
   checkout(sha);
-  const mounts = await prepDeps(sha, st), ser = readSerial(), nb = new Set(ser.notBrowser), br = new Set([...browserTests(sha)].filter((f) => !nb.has(f)));
-  const entries = buildPlan(listTests(sha), { serialOnly: ser.serialOnly, strict: ser.strict, browser: br, only, byId, durations: st.durations || {} });
+  const mounts = await prepDeps(sha, st), plan = makeSuitePlan(sha, st, opts), { entries, conc } = plan;
   fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(`${dir}/plan.json`, JSON.stringify({ sha, conc, serverConc: 4, browserConc: Math.min(conc, ser.browserConc), fileTimeoutS: FILE_TIMEOUT_S, entries }));
+  fs.writeFileSync(`${dir}/plan.json`, JSON.stringify(plan));
   const t0 = Date.now(), c = entries.length ? await container(sha, dir, mounts) : { code: 0 };
-  if (entries.length && !fs.existsSync(`${dir}/DONE`) && !rd(`${dir}/results.ndjson`)) throw new Error(`docker: container ${c.timedOut ? 'quá giờ' : `thoát ${c.code}`}${c.err ? ` ${c.err}` : ''}: ${rd(`${dir}/container.log`).trim().slice(-200)}`);
+  return finishSuite(sha, dir, st, entries, c, conc, t0);
+}
+function finishSuite(sha, dir, st, entries, c, conc, t0) {
   const info = collect(dir, entries), r = { info, status: judgeSkips(info, st.counts || {}), seconds: Math.round((Date.now() - t0) / 1000), entries, dir };
-  if (c.timedOut) r.note = `container quá ${RUN_TIMEOUT_MIN} phút — đã gỡ`;
-  fs.writeFileSync(`${dir}/summary.json`, JSON.stringify({ sha, at: new Date().toISOString(), seconds: r.seconds, image: IMAGE, imageId: st.imageId, conc, note: r.note || '', entries: info }, null, 1));
+  for (const x of info) if (x.resource?.kind === 'OOM' && c.oomKilled === true) x.resource = { kind: 'OOM', source: 'docker-oom', confidence: 'confirmed' };
+  r.resource = Object.fromEntries(info.filter((x) => x.resource).map((x) => [x.id, x.resource]));
+  if (c.timedOut) r.note = `container quá ${RUN_TIMEOUT_MIN} phút — đã dừng`;
+  if (c.cleanupError) r.note = `${r.note ? `${r.note}; ` : ''}${c.cleanupError}`;
+  fs.writeFileSync(`${dir}/summary.json`, JSON.stringify({ sha, at: new Date().toISOString(), seconds: r.seconds, image: IMAGE, imageId: st.imageId, conc, container: c, note: r.note || '', entries: info }, null, 1));
   pack(dir, info);
   return r;
 }
@@ -582,7 +683,7 @@ function culpritFiles(p, inDir) {
 const queuedFile = (T) => readdir(QV2).find((f) => new RegExp(`^\\d+-${T}\\.`).test(f));
 export function openFollowup(T, queues = QUEUES) {
   if (!T || !/^[A-Za-z0-9]+$/.test(T)) return null;
-  // 09/11: việc đã gửi VPS chỉ có .sent trên laptop (CIFIX11 trùng XB5b6FFU) ⇒ .sent chưa .done/.rc cũng là đang mở
+  // 09/11: việc đã gửi hộp chỉ có .sent trên laptop (CIFIX11 trùng XB5b6FFU) ⇒ .sent chưa .done/.rc cũng là đang mở
   const re = new RegExp(`^(\\d+[a-z]?-${T}(?:F|FU|c|B)+)\\.(job|running|sent)$`);
   for (const q of queues) {
     const fl = readdir(q);
@@ -633,13 +734,15 @@ function reviewFixes(st, glog) {
       if (byHand) for (const id of still) if (st.results[id] === 'skip' && st.skipCur?.[id]) { (st.counts ??= {})[id] = st.skipCur[id]; delete st.skipCur[id]; }
       continue;
     }
+    const ordinary = still.filter((id) => !st.resource?.[id]);
+    if (!ordinary.length) continue; // no follow-up code job while only resource evidence remains
     const ms = [...glog.matchAll(new RegExp(`^NOIBO_MERGED CIFIX${k}[A-Za-z]*\\s+([0-9a-f]{7,40})\\b`, 'gm'))], sha = ms.length ? ms[ms.length - 1][1] : null;
     if (!sha || !st.tested || !gitOk(REPO, ['merge-base', '--is-ancestor', sha, st.tested])) continue;
     c.state = 'closed';
     if ((c.round || 1) < 2) {
-      (st.pending ??= []).push({ ids: still, tag: c.tag, merge: c.merge, subject: c.subject, tip: st.tested, prev: c.tip, run: `${RUNS}/${st.tested}`, round: (c.round || 1) + 1, prevFix: `CIFIX${k}` });
-      log(`CI_STILL ${s7(st.tested)} CIFIX${k} đã gộp mà ${still.length} tệp vẫn hỏng: ${listFiles(still)} — xếp vòng 2`);
-    } else log(`CI_GIVEUP CIFIX${k}: ${still.length} tệp vẫn hỏng sau 2 vòng sửa: ${listFiles(still)} — cần người quyết (CI_CLOSE CIFIX${k} = chấp nhận)`);
+      (st.pending ??= []).push({ ids: ordinary, tag: c.tag, merge: c.merge, subject: c.subject, tip: st.tested, prev: c.tip, run: `${RUNS}/${st.tested}`, round: (c.round || 1) + 1, prevFix: `CIFIX${k}` });
+      log(`CI_STILL ${s7(st.tested)} CIFIX${k} đã gộp mà ${ordinary.length} tệp vẫn hỏng: ${listFiles(ordinary)} — xếp vòng 2`);
+    } else log(`CI_GIVEUP CIFIX${k}: ${ordinary.length} tệp vẫn hỏng sau 2 vòng sửa: ${listFiles(ordinary)} — cần người quyết (CI_CLOSE CIFIX${k} = chấp nhận)`);
   }
 }
 function flushPending(st, glog) {
@@ -649,11 +752,13 @@ function flushPending(st, glog) {
     const T = `CIFIX${k}`;
     if (queuedFile(T) || !c.p) { c.state = 'open'; delete c.p; saveState(st); continue; }
     if (!(c.ids || []).some((id) => isBad(st.results?.[id]))) { c.state = 'closed'; c.dropped = 'tệp đã xanh trước khi xếp xong'; delete c.p; saveState(st); console.log(`${hm()} ${T}: bỏ (tệp đã xanh)`); continue; }
+    c.ids = c.ids.filter((id) => !st.resource?.[id]); c.p.ids = c.p.ids.filter((id) => !st.resource?.[id]);
+    if (!c.ids.length) { c.state = 'closed'; c.dropped = 'resource-only; no code regression confirmed'; delete c.p; saveState(st); continue; }
     writeFix(Number(k), st);
   }
   if (!st.pending?.length) return;
   const open = openCifix(st.cifix, glog, st.results || {}), covered = new Set(open.flatMap((k) => st.cifix[k].ids || []));
-  st.pending = st.pending.map((p) => ({ ...p, ids: p.ids.filter((id) => !covered.has(id) && isBad(st.results?.[id])) })).filter((p) => p.ids.length);
+  st.pending = st.pending.map((p) => ({ ...p, ids: p.ids.filter((id) => !covered.has(id) && isBad(st.results?.[id]) && !st.resource?.[id]) })).filter((p) => p.ids.length);
   let slots = fixSlots(open);
   if (slots > 0 && st.pending.length && !isDir(QV2)) throw new Error(`hàng đợi ${QV2} không có — ${st.pending.length} nhóm CIFIX chờ (không cấp số)`);
   // 09/11: việc gây lỗi đang có vòng sửa (<tag>F/FU/c/B) chạy hoặc chờ ⇒ chưa mở CIFIX (CIFIX5/6 trùng XB5b9FU/XB5b5FU); CI lượt sau tự xét lại.
@@ -680,7 +785,7 @@ function reportGone(prev, tip, gone) {
 async function cycle(tip, st) {
   const t0 = Date.now(), dir = `${RUNS}/${tip}`, flaky = readSerial().flaky, prev = st.tested, prevRes = st.results || {};
   const r = await suite(tip, dir, st, { only: FILES });
-  const now = { ...r.status }, c0 = counts(now), total = c0.pass + c0.fail + c0.skip;
+  const now = { ...r.status }, resource = { ...(r.resource || {}) }, prevResource = st.resource || {}, c0 = counts(now), total = c0.pass + c0.fail + c0.skip;
   const pv = Object.values(prevRes), prevFail = pv.length ? pv.filter(isBad).length / pv.length : 0;
   let massNote = '';
   if (isMass({ fail: c0.fail, total, prevFail })) {   // nghi môi trường: kiểm mẫu ở sha trước cùng ảnh, cùng volume
@@ -699,8 +804,19 @@ async function cycle(tip, st) {
     log(`CI_BASELINE ${s7(tip)} pass=${c0.pass} fail=${c0.fail} (known failures: ci/baseline_failures.txt)`);
     Object.assign(st, { tested: tip, baseline: tip, results: now, testedAt: new Date().toISOString() });
   } else {
-    const cl = classify({ now, prev: prevRes, flaky });
-    let newFail = cl.newFail, drift = [];
+    const cl = classify({ now, prev: prevRes, flaky, resource, prevResource });
+    const R = cl.newFail.filter((id) => resource[id]), resourceConfirmed = [];
+    let newFail = cl.newFail.filter((id) => !resource[id]), drift = [];
+    if (R.length) {
+      const ids = R.length > BIG ? spread(R, SAMPLE) : R;
+      const rr = await suite(tip, `${dir}/rerun-resource`, st, { only: ids, byId: true, conc: 1 });
+      for (const id of ids) {
+        if (rr.resource?.[id]) resource[id] = rr.resource[id];
+        else if (rr.status[id] === 'fail' && rr.info.some((x) => x.id === id && x.code != null && x.failures?.length)) { delete resource[id]; resourceConfirmed.push(id); }
+        // A passing rerun cannot prove a resource failure was flaky. Unsampled ids also remain fail.
+        now[id] = 'fail';
+      }
+    }
     if (newFail.length) {   // lọc chập chờn: chạy lại riêng (≤ 8 tệp: từng tệp một; nhiều hơn: 4 song song; > 40: mẫu 12 xác nhận cả tập)
       let confirmed = null;
       if (newFail.length > BIG) {
@@ -715,6 +831,7 @@ async function cycle(tip, st) {
       }
       newFail = confirmed;
     }
+    newFail.push(...resourceConfirmed); // ordinary assertion on the resource rerun is already confirmed
     // bisect coi sha trước là ĐẠT — kiểm lại thật ở sha trước (cùng ảnh, cùng phụ thuộc hiện tại): vẫn hỏng ⇒ môi trường/ảnh/thời gian, không do merge
     if (newFail.length && !massNote && gitOk(REPO, ['cat-file', '-e', `${prev}^{commit}`])) {
       const vs = newFail.length > BIG ? spread(newFail, SAMPLE) : newFail;
@@ -745,9 +862,15 @@ async function cycle(tip, st) {
     }
     if (!FILES && cl.gone.length) reportGone(prev, tip, cl.gone);
     if (cl.fixed.length) log(`CI_GREEN ${s7(tip)} sửa xong: ${listFiles(cl.fixed, 12)}`);
-    if (!newFail.length && !drift.length && !cl.fixed.length) { const c1 = counts(now); log(`CI_OK ${s7(tip)} pass=${c1.pass} fail=${c1.fail} skip=${c1.skip} ${Math.round((Date.now() - t0) / 1000)}s`); }
+    if (!newFail.length && !drift.length && !cl.fixed.length && !Object.keys(resource).length) { const c1 = counts(now); log(`CI_OK ${s7(tip)} pass=${c1.pass} fail=${c1.fail} skip=${c1.skip} ${Math.round((Date.now() - t0) / 1000)}s`); }
     Object.assign(st, { tested: tip, results: now, testedAt: new Date().toISOString() });
   }
+  // Every resource row, including baseline/still and unsampled ids; no abbreviated list.
+  for (const kind of ['OOM', 'TIMEOUT']) {
+    const ids = Object.keys(resource).filter((id) => resource[id].kind === kind && now[id] === 'fail').sort();
+    if (ids.length) log(`CI_${kind} ${s7(tip)} n=${ids.length} confirmed=${ids.filter((id) => resource[id].confidence === 'confirmed').length}: ${ids.join(' ')}`);
+  }
+  st.resource = Object.fromEntries(Object.entries(resource).filter(([id]) => now[id] === 'fail').map(([id, r]) => [id, r.kind]));
   // mốc đếm cho phát hiện skip: chỉ tệp ĐẠT thật ở lượt chính (giữ mốc tốt khi đang skip/hỏng/chập chờn); skipCur = số đếm hiện tại của tệp skip
   st.counts ??= {}; st.skipCur ??= {};
   for (const x of r.info) {
@@ -783,13 +906,15 @@ function takeLock() {
   process.on('exit', bye); for (const s of ['SIGINT', 'SIGTERM', 'SIGBREAK', 'SIGHUP']) process.on(s, () => { bye(); process.exit(130); });
   return 0;
 }
-function cleanupStale() {   // container của lần chạy trước của CHÍNH daemon này (ghi trong ci/running) mà tiến trình đó đã chết
-  let j = null; try { j = JSON.parse(rd(RUNFILE)); } catch {} if (!j?.name || !/^hp-ci-/.test(j.name)) return;
+function cleanupStale({ runfile = RUNFILE, dockerCommand = docker } = {}) {   // container của lần chạy trước của CHÍNH daemon này (ghi trong ci/running) mà tiến trình đó đã chết
+  let j = null; try { j = JSON.parse(rd(runfile)); } catch {} if (!j?.name || !/^hp-ci-/.test(j.name)) return;
   let alive = false; try { process.kill(j.pid, 0); alive = j.pid !== process.pid; } catch {}
   if (alive) return;
-  const i = docker(['inspect', '--format', '{{index .Config.Labels "hp-ci"}}', j.name]);
-  if (i.status === 0 && i.stdout.trim() === '1') { docker(['rm', '-f', j.name], 60000); console.log(`${hm()} gỡ container sót ${j.name}`); }
-  fs.rmSync(RUNFILE, { force: true });
+  const i = dockerCommand(['inspect', '--format', '{{index .Config.Labels "hp-ci"}}', j.name]);
+  if (i.status === 0 && i.stdout.trim() === '1') {
+    const removed = dockerCommand(['rm', '-f', j.name], 60000);
+    if (removed.status === 0) { fs.rmSync(runfile, { force: true }); console.log(`${hm()} gỡ container sót ${j.name}`); }
+  }
 }
 function listPlan() {
   const tip = git(REPO, ['rev-parse', 'noibo']).trim(), files = listTests(tip), ser = readSerial(), nb = new Set(ser.notBrowser);

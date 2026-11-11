@@ -4,6 +4,26 @@ import test from 'node:test'; import assert from 'node:assert/strict';
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
 import { parseTag, classify, mergedRecently, shouldRun, bisect, bisectSampled, spread, nextCifix, openCifix, fixSlots, parseJunit, parseTap, buildPlan, reproCmd, jobText, specText, listFiles,
   countsOf, skipRegressed, judgeSkips, isMass, envVerdict, ungrouped, parseDeletions, isBad, _test } from './noibo_ci.mjs';
+import { loadConsumer, historicalCollect, assertHistorical, historicalCycle, assertResourceCycle } from '../tests/fixtures/nx89/replay.mjs';
+import { cases as nx89Cases } from '../tests/fixtures/nx89/contracts.mjs';
+
+for (const [name, run] of nx89Cases) test(`NX89 ${name}`, async () => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'nx89-contract-'));
+  try { const { M } = await loadConsumer(new URL('./noibo_ci.mjs', import.meta.url), d); await run(M, d); }
+  finally { fs.rmSync(d, { recursive: true, force: true }); }
+});
+
+test('NX89 raw historical collect preserves the exact 33/2/1/12 failure split', async () => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'nx89-collect-'));
+  try { const { M } = await loadConsumer(new URL('./noibo_ci.mjs', import.meta.url), d); assertHistorical(historicalCollect(M)); }
+  finally { fs.rmSync(d, { recursive: true, force: true }); }
+});
+
+test('NX89 successful serial reruns never turn the 33 structured kills into flakes', async () => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'nx89-cycle-'));
+  try { const { M } = await loadConsumer(new URL('./noibo_ci.mjs', import.meta.url), d); assertResourceCycle(await historicalCycle(M, d)); }
+  finally { fs.rmSync(d, { recursive: true, force: true }); }
+});
 
 test('parseTag: tiêu đề merge first-parent của noibo', () => {
   assert.equal(parseTag('merge(X0eT2F): tái sinh residency XB3 theo kit hiện tại into noibo'), 'X0eT2F');
