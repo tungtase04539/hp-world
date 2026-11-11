@@ -262,4 +262,37 @@ Strict OFF comparison off-base-r1 vs off-branch-r1: pass=true; exact PNGs 16/16;
 
 Strict OFF comparison off-base-r2 vs off-branch-r2: pass=true; exact PNGs 16/16; counts exact=true; evidence `off-base-r2-vs-off-branch-r2-strict.json`.
 
+
+### Step 4 selector — measured result
+
+Command: `timeout 1800s node C:/Users/Admin/hp-world-work/box-attach/primer/test_select.mjs --base noibo --merge-base --concurrency 1 --run`. Merge-base is exact job-start 86e74a258e4a892d9d9659740310d4393d950f3c; 40/1307 files, full=false. Literal result:
+
+```text
+TEST_SELECT pass=326 fail=85 files=40 ms=908517 skip=19
+```
+
+Failing file list (named failures are classified after the focused run):
+
+```text
+TEST_SELECT_FAILED tests/a1_release_guard.test.mjs
+TEST_SELECT_FAILED tests/e10_hermetic_census.test.mjs
+TEST_SELECT_FAILED tests/gfx_ktx2.test.mjs
+TEST_SELECT_FAILED tests/gfx_x0es2_publication.test.mjs
+TEST_SELECT_FAILED tests/gfx_x0es3_repairs.test.mjs
+TEST_SELECT_FAILED tests/net/nx79_road_scope_lifetime.test.mjs
+TEST_SELECT_FAILED tests/nx87_overlap_fixture_contract.test.mjs
+TEST_SELECT_FAILED tests/pages/build_pages.test.mjs
+TEST_SELECT_FAILED tests/pages/rel2_release_blockers.test.mjs
+TEST_SELECT_FAILED tests/v2/g3a_isolation.test.mjs
+TEST_SELECT_FAILED tests/v2/g3c_isolation.test.mjs
+TEST_SELECT_FAILED tests/v2/g7_schema.test.mjs
+TEST_SELECT_FAILED tests/v2/i1e_activation.test.mjs
+TEST_SELECT_FAILED tests/v2/nx07_migration_scope.test.mjs
+TEST_SELECT_FAILED tests/v2/nx21_port_isolation.test.mjs
+TEST_SELECT_FAILED tests/v2/nx47_layout_provenance.test.mjs
+TEST_SELECT_FAILED tests/v2/nx48_asset_manifest.test.mjs
+TEST_SELECT_FAILED tests/v2/nx75_migration_fixture_lifetime.test.mjs
+TEST_SELECT_FAILED tests/voice_qa/contracts.test.mjs
+```
+
 STATUS: NO-GO: OFF identity/health/final test verification unfinished; Gate B acceptance still being evaluated
