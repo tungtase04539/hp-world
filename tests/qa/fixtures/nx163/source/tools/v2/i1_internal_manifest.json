@@ -1,0 +1,1 @@
+{"include":[{"glob":"assets/v2/**/*.svg"},{"glob":"assets/v2/**/*.json"}],"required":["assets/v2/D1/icons.svg","assets/v2/d2-icons.svg","assets/v2/d2-icons.json","assets/ui3/icons.svg"]}

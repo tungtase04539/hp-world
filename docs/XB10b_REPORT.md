@@ -1,155 +1,167 @@
-# XB10bJ — P3 street admission FAIL (2026-11-11 UTC)
+# XB10bJFU — bounded P3 street gate (2026-11-11 UTC)
 
-**PARTIAL: dừng tại P3 mới, owner XB5b.** Đã áp dụng bảng P1–P6 của
-XB10bJ; các STATUS lịch sử được chấp nhận đúng chỉ dẫn, không dùng làm gate.
-Lệnh browser P3 đã chạy trên base hiện tại, nhưng pass 3–8 đều bằng 0 ở
-snapshot trước cửa sổ drive 60 giây. Không tạo registry/overlay/binding hoặc
-sửa subsystem sau khi điều kiện dừng này xảy ra.
+P3 **FAIL sau đủ 300 s chờ trước drive**, owner **XB5b**. Áp dụng bản
+follow-up: không dùng snapshot đầu boot làm verdict, không dừng vì STATUS
+lịch sử. Trong 238 mẫu / 300291 ms, `frame.ready=false`, `failure=null`,
+`planning=true`, `needsInitialPlan=true`, `replans=2`, `builds=0`, pass 3–8
+đều bằng 0. Stop rule yêu cầu dừng tại đây; registry, regeneration, binding
+và acceptance 1–6 chưa hoàn tất.
 
-`XB10_BASE=24f359661f58b439b5de0490fec3f978458bd0c8`. Working tree sạch lúc bắt đầu; quyết định
-bằng nội dung tệp, không suy từ lịch sử. Primer được đọc trước mọi lệnh khác.
-Evidence mới: `/work/evidence/xb10b/`; report cũ lưu ở previous-report.md,
-look doc cũ ở previous-look.md. Không nhận kết quả cũ thành phép đo mới.
-Container cấp 8 CPU qua cpu.max (nproc của máy chủ là 24), memory.max
-6.5 GiB, work tmpfs 2560 MiB; resource snapshots ghi số byte thực.
+`XB10_BASE=7e6d3a688c00f029cbe73e5ec1c40d4332bffde6` là snapshot hộp hiện tại.
+Chỉ đọc nội dung/hash và so với snapshot này; không kiểm lịch sử/ancestry.
+Primer được đọc đầu tiên. Báo cáo dùng UTC; tại Việt Nam lượt này là 12/11.
+Bằng chứng mới ở `/work/evidence/xb10b/` (`E` bên dưới).
 
-## Gate P1–P6
+## Gate P1–P6 và preflight
 
-| Gate | Kết quả mới / quyết định |
+| Gate | Kết quả |
 | --- | --- |
-| P1 | ACCEPTED theo task: XB5bSLFU chứng minh cả năm profile async/sync byte/SHA bằng nhau; T2M max 291.945 ms dưới 300 ms. XB5bSL/handoff PARTIAL là lịch sử được nhận; không chặn vì STATUS. |
-| P2 | PASS A6: `node --import ./tests/net/register.mjs --test tests/gfx_xb4a_static.test.mjs`, 3/3, exit 0; a6.log. Drive evidence lịch sử được nhận đúng phạm vi. |
-| P3 | FAIL mới trên browser: passCounts 3–8 đều 0 trước drive; planning=true, ready=false, failure=null. Owner XB5b. p3/summary.json và p3-verdict.json. |
-| P4 | ACCEPTED: kit NO-GO chứa host/owner checklist; không dùng làm stop. Không chạy hoặc đóng các host gate đó. |
-| P5 | Pin cũ 272892/117923 stale; docs/NX123_REPORT.md:94 ghi 273296/118327. Drift +404 T3/+404 T1, owner NX123; không sửa target hoặc landmark. Base/final lm_check chưa chạy vì P3 stop. |
-| P6 | Checker maxBuffer mới có hiệu lực; final chạy trực tiếp sau append một heading KNOWLEDGE mới. Kết quả validation ở self_review.md; không dùng adapter. |
+| P1 | ACCEPTED theo task: XB5bSLFU đủ năm profile async dưới 300 ms mỗi slice, khớp byte/SHA sync; T2M max 291.945 ms. Các STATUS street lịch sử không dùng làm stop. |
+| P2 | ACCEPTED; A6 trên snapshot này PASS 3/3, `E/a6.log`. |
+| P3 | FAIL sau bounded wait trước drive; dữ liệu và reproducer bên dưới. Owner XB5b; không sửa code street. |
+| P4 | ACCEPTED; các kit checklist/DPR/LOD0/21:00 giữ host Gate B và owner. |
+| P5 | Target NX123 là **273296 T3 / 118327 T1**. Pin cũ 272892/117923 stale +404 mỗi profile; owner NX123. Chưa chạy lm_check base/final vì P3 stop. |
+| P6 | Checker inputs/requires đã chạy; provides và final kiểm trên patch dừng. Không sửa checker. Append một heading KNOWLEDGE mới có suffix JFU, giữ nguyên mọi byte cũ. |
 
-## P3 reproducer và bằng chứng
+`check.mjs inputs`: PASS 32/32; `requires`: PASS 43/43. Các contract có
+trong task-file: PASS 49/49, kể cả REQUIRES_NOT; REQUIRES_LOG thuộc host
+precheck, task miễn kiểm lại. `inputs.log`, `requires.log`, `requires.json`
+và `task-contracts.json` giữ kết quả.
+
+`node tools/gfx/build_actor_look.mjs --in /work/attach/XB7-in --check`
+exit 0, in `XB7 generated data matches` (`xb7-check.log`). Source inventory
+hash đủ bảy generator, tám upstream output, 12 canonical input và bảy raw
+XB7 file; SOURCE_MAP đối chiếu 16/16 JSON/SPEC byte-identical. Hai metadata
+XB7 đúng SHA task; chưa cp/stage chúng vào repo khi P3 chưa đạt.
+
+Parser thật `parseGfx2('?gfx2=1', {qa:true})` bật đủ 14/14 key: core,
+grade, kits, materials, light, sky, weather, street, veg, water, surfaces,
+actors, lod, diet; không warning. **XB10_ON=gfx2=1**.
+`gfx2=1,street` chỉ bật street/core và warning unknown 1; không dùng.
+`flag-membership.json` giữ từng has().
+
+Baseline đã stage bằng git archive snapshot tại `/work/xb10-base`, chỉ
+link deps/lite assets bên ngoài repo. Không thay source/asset/pin hoặc
+thêm symlink trong repo.
+
+## P3 mới: bounded readiness trước drive
 
 ```sh
-node tools/qa/gfx/xb10_probe.mjs --mode combined --final . --profiles T1 --flags gfx2=1 --checks tests/fixtures/gbfxa/probe_checks.mjs --out /work/evidence/xb10b/p3
+XB10_PRE_DRIVE=1 \
+XB10_PRE_DRIVE_OUT=/work/evidence/xb10b/p3 \
+NODE_OPTIONS='--import ./tests/fixtures/gfx_xb10b/p3_checks.mjs' \
+node tools/qa/gfx/xb10_probe.mjs --mode combined --final . --profiles T1 --flags gfx2=1 \
+  --checks tests/fixtures/gfx_xb10b/p3_checks.mjs --out /work/evidence/xb10b/p3
 ```
 
-Đã chạy đúng invocation với `NODE_OPTIONS=--max-old-space-size=1536` và
-watchdog 2700 s; không chạm watchdog. Exit 1 sau khoảng 139 s, một
-Chromium 156 SwiftShader, 320×180/DPR1, tier=1/profile=T1, native clock,
-traffic giữ bật. GPU string nguyên văn và asset fallback nằm trong summary.
-0 pageerror, 0 console error, 0 HTTP lỗi và 0 requestfailed. Browser/server
-đã đóng (`closed=true`); không còn tiến trình Chromium do lượt này sở hữu.
+Probe XB10a giữ nguyên byte. Vì probe chỉ import checks **sau** drive,
+fixture được preload để bọc đúng `page.keyboard.down('ArrowUp')`: poll
+`__hp.gfx.street.stats()` tối đa 300000 ms, interval tối đa 1000 ms, trước
+khi chuyển input này cho Playwright. Probe đã vào solo, chọn T1, teleport
+và mount xe thật. Chỉ quan sát QA; không thay world/planner/queue/clock,
+không tăng slice limit, không pause/hide dynamics.
 
-Probe đọc `__hp.gfx.street.stats()` tại boot() ngay trước configureSession và
-combined(). Snapshot được giữ trong sessions[0].street. `readyAt` của probe
-là 18:28:38.170Z, drive bắt đầu 18:28:38.228Z; readyAt đó không phải street
-ready. Snapshot street thực tế:
+Điều kiện đọc đúng API: `stats().frame.ready`,
+`stats().frame.failure`, `stats().passCounts[3..8]`. Chỉ sau khi đủ các
+điều kiện mới mark journal `ready`; cuối drive mới đọc
+`events('ready')`, count theo rendered frames và coverage ít nhất 60000 ms.
+Fixture GBFXa frozen không bị sửa.
 
-| Pass | Số lượng trước drive | P3 |
-| --- | ---: | --- |
-| 1 | 3068 | Đã có legacy poles |
-| 2 | 17181 | Đã có legacy wires |
-| 3 | 0 | FAIL |
-| 4 | 0 | FAIL |
-| 5 | 0 | FAIL |
-| 6 | 0 | FAIL |
-| 7 | 0 | FAIL |
-| 8 | 0 | FAIL |
+| Quan sát | Đầu wait | Cuối wait |
+| --- | ---: | ---: |
+| Browser performance.now, ms | 91535.7 | 391579.7 |
+| frame.ready | false | false |
+| frame.failure | null | null |
+| planning / needsInitialPlan | true / true | true / true |
+| replans / builds | 2 / 0 | 2 / 0 |
+| pass 1 / 2 | 3068 / 17181 | 3068 / 17181 |
+| pass 3 / 4 / 5 / 6 / 7 / 8 | 0 / 0 / 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 / 0 / 0 |
 
-`street.frame`: failure=null, planning=true, needsInitialPlan=true,
-ready=false, builds=0, replans=2; legacyPlacement pending=true,
-queued=10870, replayed=0. Đây là admission chưa hoàn tất trước drive,
-**không phải** bằng chứng planner ném slice error hoặc mọi pass chưa được
-implement. Registry runtime vẫn có đủ tám callable pass; task-contracts.json
-xác nhận. Không suy tiến độ cuối drive từ snapshot đầu drive.
+238 mẫu, wall wait 300291 ms; không có mẫu nào đạt admission. Probe exit 1,
+`fatal=null`, `closed=true`. `drive.startedAt=null`, 0 drive frames và 0
+samples: `drive.elapsedMs=300363` bao gồm barrier bị reject, **không phải
+cửa sổ lái đã chạy**. Không mark `ready` sau timeout; ready-journal clause
+là UNMEASURED, không nhận null/unknown-mark thành zero-create PASS.
 
-Drive có 37 rendered frames trong 60025 ms. Fixture programsFlat trả PASS:
-`events({sinceMs:76600.90000009537})=[]` tại performance.now
-138600.90000009537. Nó cũng giữ events('warm-done') với bốn create xảy ra
-trước drive, gồm gfx_kit_emit_T1, gfx_kit_card_T1, gfx_kit_l2_T1 và một
-program tên rỗng; id/cacheKey SHA đầy đủ trong p3-verdict.json. Không kết
-luận chúng là event sau ready hoặc lỗi warm-up từ riêng mốc warm-done.
+T1/Three r186.1, Chromium156, GPU string là ANGLE Vulkan SwiftShader.
+0 pageerror, 0 console error (gồm shader error), 0 HTTP error. Có **hai**
+request cancellation `net::ERR_ABORTED`: `/assets_lite/lechan.glb` và
+`/assets_lite/N1_Nam.glb`; giữ nguyên trong session log, không báo 0 request
+failure. Một Chromium mỗi lúc; browser và hai server của probe đã đóng.
 
-**events('ready') chưa đo (null).** Fixture được task chỉ định đọc khoảng
-62 giây và warm-done; nó không đánh dấu/đọc ready, probe/configureSession
-cũng không đánh dấu đó. Không biến [] của khoảng drive thành [] của mốc
-ready. Giới hạn fixture/probe chuyển owner XB10a/GBFXa, không sửa công cụ
-frozen. Ngoài street FAIL độc lập, combined validator báo thiếu bốn check
-singleLibrary, patch, exposure, solar vì fixture GBFXa chỉ trả programsFlat;
-đó là lý do combined.pass=false/exit 1 của tool. Không gọi đây là bốn lỗi
-runtime vừa tái hiện.
+Evidence: `p3/street-before-drive.json` có toàn bộ mẫu timestamp;
+`p3/street-initial.json.gz` là stats ban đầu đầy đủ;
+`p3/summary.json.gz`, `p3/combined/comparison.json.gz`, `p3.log`,
+`p3-verdict.json`, `p3-reproducer.md` giữ lệnh/kết quả nguyên gốc.
+JSON lớn được gzip không đổi byte nội dung; compression.json giữ raw SHA/size.
+Validator combined còn báo thiếu singleLibrary/patch/exposure/solar vì
+fixture này chỉ đo P3; không coi đó là bốn lỗi runtime vừa tái hiện.
 
-P3 yêu cầu pass 3–8 >0 **trước** cửa sổ 60 giây, nên snapshot đủ chứng minh
-không đạt. Dừng regeneration theo đúng P3; không tự chờ sau cửa sổ, chỉnh
-planner/readiness, thêm pass log hoặc chạy lại để thay kết quả này.
+Lượt instrumentation đầu bị ngắt để sửa lỗi QA đọc nhầm top-level ready
+thay vì frame.ready; giữ nguyên ở `p3-instrumentation-attempt/` cùng log.
+Nó không được dùng làm verdict upstream. Browser cũ đóng trước lượt đủ
+300 s. Không chạy lại để thay verdict FAIL sau bounded wait này.
 
-## Preflight, membership và source inventory
+## Kiểm thử và acceptance 1–6
 
-Inputs 32/32 và bundle REQUIRES 43/43 exit 0; task-file REQUIRES 48/48
-đạt, đủ tám callable street pass, world có prepareKits. REQUIRES_LOG là
-host precheck do task miễn kiểm lại trong hộp. inputs.log, requires.log,
-requires.json và task-contracts.json giữ kết quả. Raw XB7 --check exit 0,
-in `XB7 generated data matches`; hai metadata SHA khớp task.
+Fixture có sáu behavioral tests: chờ frame.ready và toàn bộ pass, timeout
+hữu hạn dù top-level ready đánh lừa, planning failure, đọc ready journal
+và bắt late create dù count bằng nhau, drive đủ coverage, thiếu mark/frame
+phải fail. Lệnh `node --import ./tests/net/register.mjs --test
+--test-concurrency=1 tests/gfx_xb10b_*.test.mjs` xanh **6/6**, 0 skip/TODO
+(`p3-fixture-green.log`). Chạy đúng test mới trên snapshot đỏ vì chưa có
+fixture (`p3-fixture-base-red.log/json`). Đây là red/green của QA barrier;
+không nhận là red/green của look overlay chưa triển khai.
 
-Parser thật `parseGfx2('?gfx2=1', {qa:true})` bật đủ 14/14 shipped keys:
-core, grade, kits, materials, light, sky, weather, street, veg, water,
-surfaces, actors, lod, diet. streetEnabled=true, không warning;
-**XB10_ON=gfx2=1**. `gfx2=1,street` chỉ street/core, warning unknown 1;
-không dùng fallback. flag-membership.json ghi has() từng key.
-
-source-inventory.json hash lại đủ bảy generator, tám upstream runtime
-output, 12 canonical sources và bảy raw XB7 files; attach-sources.json kiểm
-SHA của mọi DESIGN JSON/SPEC được đọc trong attach. Không stage DESIGN,
-metadata XB7 hoặc numeric value vào repo sau gate fail. docs/gfx/XB10_LOOK.md
-có inventory hiện tại, CLI/outputs và host handoff. Pointer allowlist và
-registered argv chưa được tạo; không nhận inventory là implementation.
-
-## Acceptance 1–6
-
-| Mục | PASS/FAIL | Lệnh / evidence / giới hạn |
+| Acceptance | PASS/FAIL | Evidence / phần chưa hoàn tất |
 | --- | --- | --- |
-| 1 | FAIL — NOT RUN | P3 stop trước red test, source registry, xb10_look --check, hai temp generation, override/rejection và material/uniform tests. Không có test mới hoặc generator identity toàn bộ. |
-| 2 | FAIL — NOT RUN | Không gọi acceptance parity,counts,combined; parity-not-run.json giữ 48 comparison null, không re-baseline. |
-| 3 | FAIL — UNMEASURED | counts-not-run.csv/json: đủ 288 expected rows, 0 measured, 0 PASS; value/control/split/class=null, limit lấy budgetFor thật. Không tạo allocation catalog giả. |
-| 4 | FAIL — NOT RUN | P3 là preflight riêng, không thay SAME invocation của acceptance 2. Ready journal/library/actor patch/exposure/solar chưa được nghiệm thu. |
-| 5 | FAIL — NOT RUN | lm_check/waterbfs base-final, whole client base-final, diag không chạy sau P3 stop; không nhận pin mới đã đo. |
-| 6 | FAIL — PARTIAL | Provides 1/5, thiếu bốn implementation Provides. Native final/scope/brand/append/pin/whitespace được kiểm cho hồ sơ dừng; chi tiết self_review.md. |
+| 1 | FAIL — NOT IMPLEMENTED | Chỉ QA barrier 6/6; chưa có registry/generator/look/binding, hai temp generation, numeric overrides và rejection tests. xb10_look.mjs --check chưa có để chạy. |
+| 2 | FAIL — NOT RUN | P3 stop trước acceptance invocation. parity-expected.json: 48 comparisons UNMEASURED, không re-baseline. |
+| 3 | FAIL — UNMEASURED | counts-expected.csv/json: 288 expected rows, 0 measured; value/control/split/class=null, limit lấy budgetFor thật. Không tạo allocation catalog khi chưa có unknown-texture census. |
+| 4 | FAIL — NOT RUN | P3 không thay SAME invocation acceptance 2. Drive chưa bắt đầu; ready journal/library/patch/exposure/solar chưa được nghiệm thu. |
+| 5 | FAIL — NOT RUN | lm_check, waterbfs, whole-client base/final và diag không chạy sau P3 stop. Không nhận pin NX123 đã được đo trong lượt này. |
+| 6 | FAIL — PARTIAL | Provides 1/5, thiếu bốn implementation files; native scope/append/brand, whitespace và parity pin kiểm riêng cho patch dừng. |
 
-Không có measured budget row để phân loại INHERITED/GFX2. Mọi row vượt
-budget sau này phải giữ same-cell same-profile gfx2=0 control và correlated
-subsystem split; không cộng p95 rời, không nới budget.js. Các count xuất
-hiện trong street snapshot không phải count-window p95 của acceptance 3.
+Không có measured count row để phân loại INHERITED/GFX2. Không thay
+budget.js hoặc parity pins. Một lượt tiếp theo chỉ được ghi GATEB_ENTRY GO
+khi đủ các acceptance quy định và đủ 288 row non-null; mọi over-budget row
+cần same-cell/profile control, correlated subsystem split và class.
 
-## Validation và bàn giao
+## Phạm vi, tài nguyên và bàn giao
 
-Chỉ đổi docs/XB10b_REPORT.md, docs/gfx/XB10_LOOK.md và append **một**
-`## XB10b (2026-11-11)` tại EOF KNOWLEDGE.md; giữ nguyên mọi section cũ.
-Không có integration defect hunk, generator/output/library binding hay
-camera diff. C2/C5 walk và C4 phone giữ owner X0cF-FOLLOWUP/XH0a; C8 seams
-thuộc XB8. Budget, flags, parity pins, canonical source và toàn bộ product
-code giữ byte base. Product-source diff --quiet được kiểm riêng.
+Chỉ đổi hai tài liệu, append một heading KNOWLEDGE và thêm fixture/test P3.
+Không có product/generator/generated-output/material binding/camera diff,
+không hand-edit mapdata. C2/C5 walk và C4 phone giữ owner
+X0cF-FOLLOWUP/XH0a; C8 seams giữ owner XB8. Không có defect hunk runtime.
 
-Regression selector sau khi đóng browser đã hoàn tất, exit 0:
-`TEST_SELECT pass=254 fail=0 files=20 ms=500774 skip=11`.
-20/1389 tệp, full=false, 0 TODO; test-select.log và test-select-plan.json.
-Không có failure cần replay trên base; 11 skip giữ nguyên tên/lý do ENV
-trong log. A6 riêng đạt 3/3. Đây là regression của ba docs; không thay
-whole-client base/final hoặc behavioral red/green của implementation.
+CPU quota cgroup 8; RAM cap 6979321856 B, peak tới sau P3 6473588736 B;
+/work dùng 1496715264 / 2684354560 B lúc chụp resources-after-p3.json,
+evidence lúc đó 14445975 B. Snapshot base ngoài repo khoảng 321 MiB.
+Regression selector hoàn tất sau khi browser đóng, exit 1:
+`TEST_SELECT pass=394 fail=2 files=37 ms=942624 skip=20`.
+37/1391 tệp, full=false; test-select.log và test-select-plan.json giữ chi tiết.
+Hai lỗi kế thừa đã replay trên snapshot theo đúng tên: E10 environment
+census (cùng hai path host thiếu gate), J12b two generator runs (cùng hai
+SHA generated/committed không khớp). e10-comparison.json và
+j12b-comparison.json giữ lệnh và hash; không sửa test/producer ngoài phạm vi.
+20 skip giữ nguyên log, không nhận là PASS. Không có lỗi mới được phát hiện.
+Một selector trước khi hoàn tất scope docs bị ngắt; giữ test-select-pre-docs*
+riêng, không nhận là kết quả cuối.
 
-Native final đạt `PASS scope/append/brand 3 paths`, 0 brand hit; whitespace,
-parity-pin và product-source diff --quiet đều exit 0. KNOWLEDGE giữ nguyên
-byte-prefix cũ, append đúng một heading mới. Primer accept_check sau
-commit 4abcee4 exit 0 với STATUS PARTIAL; kiểm hành chính này không đóng
-acceptance 1–6 hoặc tạo Provides còn thiếu. self_review.md giữ exact
-commands, line bounds, resources, 288 null rows và kiểm sau commit cuối.
-Không chạy suite toàn client vì P3 stop; nhiệm vụ vẫn yêu cầu so base/final
-khi được mở lại.
+Native final đạt `PASS scope/append/brand 5 paths`, zero changed-file brand
+hit; whitespace, parity-pin và product-source diff đều exit0. KNOWLEDGE giữ
+nguyên prefix2866926byte, thêm đúng một heading suffix JFU. Primer
+accept_check sau commit đầu đạt STATUS PARTIAL; kết quả sau commit cuối
+trong self_review.md. Đây là kiểm hành chính patch dừng, không đóng các
+acceptance hoặc tạo bốn implementation PROVIDES còn thiếu.
 
-Owner XB5b cần bảo đảm admission pass 3–8 đã hoàn tất trước drive với đúng
-reproducer/base trên. Owner XB10a/GBFXa cần thống nhất fixture/checker và
-mốc journal ready trước dispatch lại. Kit host checklist P4 và drift P5
-không phải blocker mới. Sau khi P3 được chứng minh đạt, dispatch lại toàn
-spec, giữ round 1 overrides=[] và kiểm byte upstream qua mirror; metadata
-XB7 phải cp byte-identical theo layout task, không viết lại manifest.
+Owner XB5b cần tái hiện bounded browser admission bằng đúng lệnh/fixture
+trên và bảo đảm pass 3–8 dương trước drive. Không quy nguyên nhân chỉ từ
+slice timing CLI; không sửa package của owner khác. Sau khi gate đạt, tiếp
+tục toàn bộ registry/overlay/binding và acceptance 1–6, giữ round1
+`overrides=[]`, metadata XB7 cp byte-identical và pin NX123 hiện hành.
 
 no GPU timing, colour or Gate B claim
 
-GATEB_ENTRY: NO-GO: P3 street admission failed; acceptance 1,2,4,5,6 incomplete and 0/288 count rows measured
+GATEB_ENTRY: NO-GO: P3 failed after 300 s bounded wait; acceptance 1,2,4,5,6 incomplete and 0/288 count rows measured
 STATUS: PARTIAL
