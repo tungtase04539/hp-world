@@ -131,7 +131,8 @@ export function createSoloNeeds({ store, tables, wallet, now, context = () => ({
       if (t === undefined) t = now();
       const next = { ...nextState(t), writtenAt: t }, value = needsView(next);
       next.mode = 'offline';
-      store.tx(q => { meter(q, next); q.set(prefix + 'state', next); });
+      const persistClose = q => { meter(q, next); q.set(prefix + 'state', next); };
+      store.tx(persistClose);
       current = next; closed = true; closedValue = value;
       return value;
     },
