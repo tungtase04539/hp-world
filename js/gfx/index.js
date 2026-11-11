@@ -12,7 +12,6 @@ import { createFinalPass2 } from './finalpass.js';
 import { createLutDriver } from './lut.js';
 import { LUT_DATA } from './lut_data.js';
 import { registerWarm, registerBloomWarm, warmAll, warmupAPI } from './warmup.js';
-import { installLateWarm } from './late_warm.js';
 
 /** Owner GQ4/GQ5. refreshHz affects scheduling in frameDue, not this policy. */
 export function frameCap(graphics={}, {isMobile=false,profile='T1',refreshHz=60}={}) {
@@ -122,7 +121,8 @@ export function initGfx2({params=new URLSearchParams(),device={},graphics={},boo
       if(select&&!select.querySelector('option[value="120"]')){const option=document.createElement('option');option.value='120';option.textContent='120 FPS';select.append(option);if(graphics.fps==='120')select.value='120';}
     }
     xb4=installXb4({...options,flags,profile,registerWarm});
-    lateWarm=installLateWarm({...options,profile});
+    // Dynamic: late_warm.js is fetched only when gfx2 is on (the OFF path returns before install).
+    lateWarm=import('./late_warm.js').then(({installLateWarm})=>installLateWarm({...options,profile}));
     if(xb4){xb4.info().firstCompile.deferred=compileGate?.info();compileGate?.release();}
     resize();
   }
@@ -131,7 +131,7 @@ export function initGfx2({params=new URLSearchParams(),device={},graphics={},boo
     await compileGate?.release();
     await xb4?.ready;
     await xb4?.warm();
-    await lateWarm?.ready;
+    await (await lateWarm)?.ready;
     unregister.push(registerBloomWarm({id:`x0d.${id}.bloom`,bloomPass:ctx?.bloomPass}));
     if(isMobile&&!lite) {
       benchResult=runMicrobench({renderer,gpu,screen:`${globalThis.screen?.width??window.innerWidth}x${globalThis.screen?.height??window.innerHeight}@${window.devicePixelRatio||1}`,

@@ -1,0 +1,1212 @@
+{
+  "schema": "shop-world/1",
+  "frontLots": [
+    {
+      "id": "lot.k1.f01",
+      "kind": "front",
+      "zone": "k1"
+    },
+    {
+      "id": "lot.k1.f02",
+      "kind": "front",
+      "zone": "k1"
+    },
+    {
+      "id": "lot.k1.f03",
+      "kind": "front",
+      "zone": "k1"
+    },
+    {
+      "id": "lot.k1.f04",
+      "kind": "front",
+      "zone": "k1"
+    },
+    {
+      "id": "lot.k1.f05",
+      "kind": "front",
+      "zone": "k1"
+    },
+    {
+      "id": "lot.k1.f06",
+      "kind": "front",
+      "zone": "k1"
+    },
+    {
+      "id": "lot.k1.f07",
+      "kind": "front",
+      "zone": "k1"
+    },
+    {
+      "id": "lot.k1.f08",
+      "kind": "front",
+      "zone": "k1"
+    },
+    {
+      "id": "lot.k1.f09",
+      "kind": "front",
+      "zone": "k1"
+    },
+    {
+      "id": "lot.k1.f10",
+      "kind": "front",
+      "zone": "k1"
+    },
+    {
+      "id": "lot.k1.f11",
+      "kind": "front",
+      "zone": "k1"
+    },
+    {
+      "id": "lot.k1.f12",
+      "kind": "front",
+      "zone": "k1"
+    },
+    {
+      "id": "lot.k1.f13",
+      "kind": "front",
+      "zone": "k1"
+    },
+    {
+      "id": "lot.k1.f14",
+      "kind": "front",
+      "zone": "k1"
+    },
+    {
+      "id": "lot.k1.f15",
+      "kind": "front",
+      "zone": "k1"
+    },
+    {
+      "id": "lot.k2.f01",
+      "kind": "front",
+      "zone": "k2"
+    },
+    {
+      "id": "lot.k2.f02",
+      "kind": "front",
+      "zone": "k2"
+    },
+    {
+      "id": "lot.k2.f03",
+      "kind": "front",
+      "zone": "k2"
+    },
+    {
+      "id": "lot.k2.f04",
+      "kind": "front",
+      "zone": "k2"
+    },
+    {
+      "id": "lot.k2.f05",
+      "kind": "front",
+      "zone": "k2"
+    },
+    {
+      "id": "lot.k2.f06",
+      "kind": "front",
+      "zone": "k2"
+    },
+    {
+      "id": "lot.k2.f07",
+      "kind": "front",
+      "zone": "k2"
+    },
+    {
+      "id": "lot.k2.f08",
+      "kind": "front",
+      "zone": "k2"
+    },
+    {
+      "id": "lot.k2.f09",
+      "kind": "front",
+      "zone": "k2"
+    },
+    {
+      "id": "lot.k2.f10",
+      "kind": "front",
+      "zone": "k2"
+    },
+    {
+      "id": "lot.k2.f11",
+      "kind": "front",
+      "zone": "k2"
+    },
+    {
+      "id": "lot.k2.f12",
+      "kind": "front",
+      "zone": "k2"
+    },
+    {
+      "id": "lot.k2.f13",
+      "kind": "front",
+      "zone": "k2"
+    },
+    {
+      "id": "lot.k2.f14",
+      "kind": "front",
+      "zone": "k2"
+    },
+    {
+      "id": "lot.k2.f15",
+      "kind": "front",
+      "zone": "k2"
+    },
+    {
+      "id": "lot.k3.f01",
+      "kind": "front",
+      "zone": "k3"
+    },
+    {
+      "id": "lot.k3.f02",
+      "kind": "front",
+      "zone": "k3"
+    },
+    {
+      "id": "lot.k3.f03",
+      "kind": "front",
+      "zone": "k3"
+    },
+    {
+      "id": "lot.k3.f04",
+      "kind": "front",
+      "zone": "k3"
+    },
+    {
+      "id": "lot.k3.f05",
+      "kind": "front",
+      "zone": "k3"
+    },
+    {
+      "id": "lot.k3.f06",
+      "kind": "front",
+      "zone": "k3"
+    },
+    {
+      "id": "lot.k3.f07",
+      "kind": "front",
+      "zone": "k3"
+    },
+    {
+      "id": "lot.k3.f08",
+      "kind": "front",
+      "zone": "k3"
+    },
+    {
+      "id": "lot.k3.f09",
+      "kind": "front",
+      "zone": "k3"
+    },
+    {
+      "id": "lot.k3.f10",
+      "kind": "front",
+      "zone": "k3"
+    },
+    {
+      "id": "lot.k3.f11",
+      "kind": "front",
+      "zone": "k3"
+    },
+    {
+      "id": "lot.k3.f12",
+      "kind": "front",
+      "zone": "k3"
+    },
+    {
+      "id": "lot.k3.f13",
+      "kind": "front",
+      "zone": "k3"
+    },
+    {
+      "id": "lot.k3.f14",
+      "kind": "front",
+      "zone": "k3"
+    },
+    {
+      "id": "lot.k3.f15",
+      "kind": "front",
+      "zone": "k3"
+    },
+    {
+      "id": "lot.k4.f01",
+      "kind": "front",
+      "zone": "k4"
+    },
+    {
+      "id": "lot.k4.f02",
+      "kind": "front",
+      "zone": "k4"
+    },
+    {
+      "id": "lot.k4.f03",
+      "kind": "front",
+      "zone": "k4"
+    },
+    {
+      "id": "lot.k4.f04",
+      "kind": "front",
+      "zone": "k4"
+    },
+    {
+      "id": "lot.k4.f05",
+      "kind": "front",
+      "zone": "k4"
+    },
+    {
+      "id": "lot.k4.f06",
+      "kind": "front",
+      "zone": "k4"
+    },
+    {
+      "id": "lot.k4.f07",
+      "kind": "front",
+      "zone": "k4"
+    },
+    {
+      "id": "lot.k4.f08",
+      "kind": "front",
+      "zone": "k4"
+    },
+    {
+      "id": "lot.k4.f09",
+      "kind": "front",
+      "zone": "k4"
+    },
+    {
+      "id": "lot.k4.f10",
+      "kind": "front",
+      "zone": "k4"
+    },
+    {
+      "id": "lot.k4.f11",
+      "kind": "front",
+      "zone": "k4"
+    },
+    {
+      "id": "lot.k4.f12",
+      "kind": "front",
+      "zone": "k4"
+    },
+    {
+      "id": "lot.k4.f13",
+      "kind": "front",
+      "zone": "k4"
+    },
+    {
+      "id": "lot.k4.f14",
+      "kind": "front",
+      "zone": "k4"
+    },
+    {
+      "id": "lot.k4.f15",
+      "kind": "front",
+      "zone": "k4"
+    },
+    {
+      "id": "lot.k5.f01",
+      "kind": "front",
+      "zone": "k5"
+    },
+    {
+      "id": "lot.k5.f02",
+      "kind": "front",
+      "zone": "k5"
+    },
+    {
+      "id": "lot.k5.f03",
+      "kind": "front",
+      "zone": "k5"
+    },
+    {
+      "id": "lot.k5.f04",
+      "kind": "front",
+      "zone": "k5"
+    },
+    {
+      "id": "lot.k5.f05",
+      "kind": "front",
+      "zone": "k5"
+    },
+    {
+      "id": "lot.k5.f06",
+      "kind": "front",
+      "zone": "k5"
+    },
+    {
+      "id": "lot.k5.f07",
+      "kind": "front",
+      "zone": "k5"
+    },
+    {
+      "id": "lot.k5.f08",
+      "kind": "front",
+      "zone": "k5"
+    },
+    {
+      "id": "lot.k5.f09",
+      "kind": "front",
+      "zone": "k5"
+    },
+    {
+      "id": "lot.k5.f10",
+      "kind": "front",
+      "zone": "k5"
+    },
+    {
+      "id": "lot.k5.f11",
+      "kind": "front",
+      "zone": "k5"
+    },
+    {
+      "id": "lot.k5.f12",
+      "kind": "front",
+      "zone": "k5"
+    },
+    {
+      "id": "lot.k5.f13",
+      "kind": "front",
+      "zone": "k5"
+    },
+    {
+      "id": "lot.k5.f14",
+      "kind": "front",
+      "zone": "k5"
+    },
+    {
+      "id": "lot.k5.f15",
+      "kind": "front",
+      "zone": "k5"
+    },
+    {
+      "id": "lot.k6.f01",
+      "kind": "front",
+      "zone": "k6"
+    },
+    {
+      "id": "lot.k6.f02",
+      "kind": "front",
+      "zone": "k6"
+    },
+    {
+      "id": "lot.k6.f03",
+      "kind": "front",
+      "zone": "k6"
+    },
+    {
+      "id": "lot.k6.f04",
+      "kind": "front",
+      "zone": "k6"
+    },
+    {
+      "id": "lot.k6.f05",
+      "kind": "front",
+      "zone": "k6"
+    },
+    {
+      "id": "lot.k6.f06",
+      "kind": "front",
+      "zone": "k6"
+    },
+    {
+      "id": "lot.k6.f07",
+      "kind": "front",
+      "zone": "k6"
+    },
+    {
+      "id": "lot.k6.f08",
+      "kind": "front",
+      "zone": "k6"
+    },
+    {
+      "id": "lot.k6.f09",
+      "kind": "front",
+      "zone": "k6"
+    },
+    {
+      "id": "lot.k6.f10",
+      "kind": "front",
+      "zone": "k6"
+    },
+    {
+      "id": "lot.k6.f11",
+      "kind": "front",
+      "zone": "k6"
+    },
+    {
+      "id": "lot.k6.f12",
+      "kind": "front",
+      "zone": "k6"
+    },
+    {
+      "id": "lot.k6.f13",
+      "kind": "front",
+      "zone": "k6"
+    },
+    {
+      "id": "lot.k6.f14",
+      "kind": "front",
+      "zone": "k6"
+    },
+    {
+      "id": "lot.k6.f15",
+      "kind": "front",
+      "zone": "k6"
+    },
+    {
+      "id": "lot.k7.f01",
+      "kind": "front",
+      "zone": "k7"
+    },
+    {
+      "id": "lot.k7.f02",
+      "kind": "front",
+      "zone": "k7"
+    },
+    {
+      "id": "lot.k7.f03",
+      "kind": "front",
+      "zone": "k7"
+    },
+    {
+      "id": "lot.k7.f04",
+      "kind": "front",
+      "zone": "k7"
+    },
+    {
+      "id": "lot.k7.f05",
+      "kind": "front",
+      "zone": "k7"
+    },
+    {
+      "id": "lot.k7.f06",
+      "kind": "front",
+      "zone": "k7"
+    },
+    {
+      "id": "lot.k7.f07",
+      "kind": "front",
+      "zone": "k7"
+    },
+    {
+      "id": "lot.k7.f08",
+      "kind": "front",
+      "zone": "k7"
+    },
+    {
+      "id": "lot.k7.f09",
+      "kind": "front",
+      "zone": "k7"
+    },
+    {
+      "id": "lot.k7.f10",
+      "kind": "front",
+      "zone": "k7"
+    },
+    {
+      "id": "lot.k7.f11",
+      "kind": "front",
+      "zone": "k7"
+    },
+    {
+      "id": "lot.k7.f12",
+      "kind": "front",
+      "zone": "k7"
+    },
+    {
+      "id": "lot.k7.f13",
+      "kind": "front",
+      "zone": "k7"
+    },
+    {
+      "id": "lot.k7.f14",
+      "kind": "front",
+      "zone": "k7"
+    },
+    {
+      "id": "lot.k7.f15",
+      "kind": "front",
+      "zone": "k7"
+    },
+    {
+      "id": "lot.k8.f01",
+      "kind": "front",
+      "zone": "k8"
+    },
+    {
+      "id": "lot.k8.f02",
+      "kind": "front",
+      "zone": "k8"
+    },
+    {
+      "id": "lot.k8.f03",
+      "kind": "front",
+      "zone": "k8"
+    },
+    {
+      "id": "lot.k8.f04",
+      "kind": "front",
+      "zone": "k8"
+    },
+    {
+      "id": "lot.k8.f05",
+      "kind": "front",
+      "zone": "k8"
+    },
+    {
+      "id": "lot.k8.f06",
+      "kind": "front",
+      "zone": "k8"
+    },
+    {
+      "id": "lot.k8.f07",
+      "kind": "front",
+      "zone": "k8"
+    },
+    {
+      "id": "lot.k8.f08",
+      "kind": "front",
+      "zone": "k8"
+    },
+    {
+      "id": "lot.k8.f09",
+      "kind": "front",
+      "zone": "k8"
+    },
+    {
+      "id": "lot.k8.f10",
+      "kind": "front",
+      "zone": "k8"
+    },
+    {
+      "id": "lot.k8.f11",
+      "kind": "front",
+      "zone": "k8"
+    },
+    {
+      "id": "lot.k8.f12",
+      "kind": "front",
+      "zone": "k8"
+    },
+    {
+      "id": "lot.k8.f13",
+      "kind": "front",
+      "zone": "k8"
+    },
+    {
+      "id": "lot.k8.f14",
+      "kind": "front",
+      "zone": "k8"
+    },
+    {
+      "id": "lot.k8.f15",
+      "kind": "front",
+      "zone": "k8"
+    }
+  ],
+  "stallDoorMap": [
+    {
+      "lotId": "lot.k3.chosat_001",
+      "doorRef": "cho_sat_hall/cs-1A-01"
+    },
+    {
+      "lotId": "lot.k3.chosat_002",
+      "doorRef": "cho_sat_hall/cs-1A-02"
+    },
+    {
+      "lotId": "lot.k3.chosat_003",
+      "doorRef": "cho_sat_hall/cs-1A-03"
+    },
+    {
+      "lotId": "lot.k3.chosat_004",
+      "doorRef": "cho_sat_hall/cs-1A-04"
+    },
+    {
+      "lotId": "lot.k3.chosat_005",
+      "doorRef": "cho_sat_hall/cs-1A-05"
+    },
+    {
+      "lotId": "lot.k3.chosat_006",
+      "doorRef": "cho_sat_hall/cs-1A-06"
+    },
+    {
+      "lotId": "lot.k3.chosat_007",
+      "doorRef": "cho_sat_hall/cs-1A-07"
+    },
+    {
+      "lotId": "lot.k3.chosat_008",
+      "doorRef": "cho_sat_hall/cs-1A-08"
+    },
+    {
+      "lotId": "lot.k3.chosat_009",
+      "doorRef": "cho_sat_hall/cs-1A-09"
+    },
+    {
+      "lotId": "lot.k3.chosat_010",
+      "doorRef": "cho_sat_hall/cs-1A-10"
+    },
+    {
+      "lotId": "lot.k3.chosat_011",
+      "doorRef": "cho_sat_hall/cs-1A-11"
+    },
+    {
+      "lotId": "lot.k3.chosat_012",
+      "doorRef": "cho_sat_hall/cs-1A-12"
+    },
+    {
+      "lotId": "lot.k3.chosat_013",
+      "doorRef": "cho_sat_hall/cs-1A-13"
+    },
+    {
+      "lotId": "lot.k3.chosat_014",
+      "doorRef": "cho_sat_hall/cs-1A-14"
+    },
+    {
+      "lotId": "lot.k3.chosat_015",
+      "doorRef": "cho_sat_hall/cs-1A-15"
+    },
+    {
+      "lotId": "lot.k3.chosat_016",
+      "doorRef": "cho_sat_hall/cs-1A-16"
+    },
+    {
+      "lotId": "lot.k3.chosat_017",
+      "doorRef": "cho_sat_hall/cs-1A-17"
+    },
+    {
+      "lotId": "lot.k3.chosat_018",
+      "doorRef": "cho_sat_hall/cs-1A-18"
+    },
+    {
+      "lotId": "lot.k3.chosat_019",
+      "doorRef": "cho_sat_hall/cs-1A-19"
+    },
+    {
+      "lotId": "lot.k3.chosat_020",
+      "doorRef": "cho_sat_hall/cs-1A-20"
+    },
+    {
+      "lotId": "lot.k3.chosat_021",
+      "doorRef": "cho_sat_hall/cs-1A-21"
+    },
+    {
+      "lotId": "lot.k3.chosat_022",
+      "doorRef": "cho_sat_hall/cs-1A-22"
+    },
+    {
+      "lotId": "lot.k3.chosat_023",
+      "doorRef": "cho_sat_hall/cs-1A-23"
+    },
+    {
+      "lotId": "lot.k3.chosat_024",
+      "doorRef": "cho_sat_hall/cs-1A-24"
+    },
+    {
+      "lotId": "lot.k3.chosat_025",
+      "doorRef": "cho_sat_hall/cs-1A-25"
+    },
+    {
+      "lotId": "lot.k3.chosat_026",
+      "doorRef": "cho_sat_hall/cs-1B-01"
+    },
+    {
+      "lotId": "lot.k3.chosat_027",
+      "doorRef": "cho_sat_hall/cs-1B-02"
+    },
+    {
+      "lotId": "lot.k3.chosat_028",
+      "doorRef": "cho_sat_hall/cs-1B-03"
+    },
+    {
+      "lotId": "lot.k3.chosat_029",
+      "doorRef": "cho_sat_hall/cs-1B-04"
+    },
+    {
+      "lotId": "lot.k3.chosat_030",
+      "doorRef": "cho_sat_hall/cs-1B-05"
+    },
+    {
+      "lotId": "lot.k3.chosat_031",
+      "doorRef": "cho_sat_hall/cs-1B-06"
+    },
+    {
+      "lotId": "lot.k3.chosat_032",
+      "doorRef": "cho_sat_hall/cs-1B-07"
+    },
+    {
+      "lotId": "lot.k3.chosat_033",
+      "doorRef": "cho_sat_hall/cs-1B-08"
+    },
+    {
+      "lotId": "lot.k3.chosat_034",
+      "doorRef": "cho_sat_hall/cs-1B-09"
+    },
+    {
+      "lotId": "lot.k3.chosat_035",
+      "doorRef": "cho_sat_hall/cs-1B-10"
+    },
+    {
+      "lotId": "lot.k3.chosat_036",
+      "doorRef": "cho_sat_hall/cs-1B-11"
+    },
+    {
+      "lotId": "lot.k3.chosat_037",
+      "doorRef": "cho_sat_hall/cs-1B-12"
+    },
+    {
+      "lotId": "lot.k3.chosat_038",
+      "doorRef": "cho_sat_hall/cs-1B-13"
+    },
+    {
+      "lotId": "lot.k3.chosat_039",
+      "doorRef": "cho_sat_hall/cs-1B-14"
+    },
+    {
+      "lotId": "lot.k3.chosat_040",
+      "doorRef": "cho_sat_hall/cs-1B-15"
+    },
+    {
+      "lotId": "lot.k3.chosat_041",
+      "doorRef": "cho_sat_hall/cs-1B-16"
+    },
+    {
+      "lotId": "lot.k3.chosat_042",
+      "doorRef": "cho_sat_hall/cs-1B-17"
+    },
+    {
+      "lotId": "lot.k3.chosat_043",
+      "doorRef": "cho_sat_hall/cs-1B-18"
+    },
+    {
+      "lotId": "lot.k3.chosat_044",
+      "doorRef": "cho_sat_hall/cs-1B-19"
+    },
+    {
+      "lotId": "lot.k3.chosat_045",
+      "doorRef": "cho_sat_hall/cs-1B-20"
+    },
+    {
+      "lotId": "lot.k3.chosat_046",
+      "doorRef": "cho_sat_hall/cs-1B-21"
+    },
+    {
+      "lotId": "lot.k3.chosat_047",
+      "doorRef": "cho_sat_hall/cs-1B-22"
+    },
+    {
+      "lotId": "lot.k3.chosat_048",
+      "doorRef": "cho_sat_hall/cs-1B-23"
+    },
+    {
+      "lotId": "lot.k3.chosat_049",
+      "doorRef": "cho_sat_hall/cs-1B-24"
+    },
+    {
+      "lotId": "lot.k3.chosat_050",
+      "doorRef": "cho_sat_hall/cs-1B-25"
+    },
+    {
+      "lotId": "lot.k3.chosat_051",
+      "doorRef": "cho_sat_hall/cs-1C-01"
+    },
+    {
+      "lotId": "lot.k3.chosat_052",
+      "doorRef": "cho_sat_hall/cs-1C-02"
+    },
+    {
+      "lotId": "lot.k3.chosat_053",
+      "doorRef": "cho_sat_hall/cs-1C-03"
+    },
+    {
+      "lotId": "lot.k3.chosat_054",
+      "doorRef": "cho_sat_hall/cs-1C-04"
+    },
+    {
+      "lotId": "lot.k3.chosat_055",
+      "doorRef": "cho_sat_hall/cs-1C-05"
+    },
+    {
+      "lotId": "lot.k3.chosat_056",
+      "doorRef": "cho_sat_hall/cs-1C-06"
+    },
+    {
+      "lotId": "lot.k3.chosat_057",
+      "doorRef": "cho_sat_hall/cs-1C-07"
+    },
+    {
+      "lotId": "lot.k3.chosat_058",
+      "doorRef": "cho_sat_hall/cs-1C-08"
+    },
+    {
+      "lotId": "lot.k3.chosat_059",
+      "doorRef": "cho_sat_hall/cs-1C-09"
+    },
+    {
+      "lotId": "lot.k3.chosat_060",
+      "doorRef": "cho_sat_hall/cs-1C-10"
+    },
+    {
+      "lotId": "lot.k3.chosat_061",
+      "doorRef": "cho_sat_hall/cs-1C-11"
+    },
+    {
+      "lotId": "lot.k3.chosat_062",
+      "doorRef": "cho_sat_hall/cs-1C-12"
+    },
+    {
+      "lotId": "lot.k3.chosat_063",
+      "doorRef": "cho_sat_hall/cs-1C-13"
+    },
+    {
+      "lotId": "lot.k3.chosat_064",
+      "doorRef": "cho_sat_hall/cs-1C-14"
+    },
+    {
+      "lotId": "lot.k3.chosat_065",
+      "doorRef": "cho_sat_hall/cs-1C-15"
+    },
+    {
+      "lotId": "lot.k3.chosat_066",
+      "doorRef": "cho_sat_hall/cs-1C-16"
+    },
+    {
+      "lotId": "lot.k3.chosat_067",
+      "doorRef": "cho_sat_hall/cs-1C-17"
+    },
+    {
+      "lotId": "lot.k3.chosat_068",
+      "doorRef": "cho_sat_hall/cs-1C-18"
+    },
+    {
+      "lotId": "lot.k3.chosat_069",
+      "doorRef": "cho_sat_hall/cs-1C-19"
+    },
+    {
+      "lotId": "lot.k3.chosat_070",
+      "doorRef": "cho_sat_hall/cs-1C-20"
+    },
+    {
+      "lotId": "lot.k3.chosat_071",
+      "doorRef": "cho_sat_hall/cs-1C-21"
+    },
+    {
+      "lotId": "lot.k3.chosat_072",
+      "doorRef": "cho_sat_hall/cs-1C-22"
+    },
+    {
+      "lotId": "lot.k3.chosat_073",
+      "doorRef": "cho_sat_hall/cs-1C-23"
+    },
+    {
+      "lotId": "lot.k3.chosat_074",
+      "doorRef": "cho_sat_hall/cs-1C-24"
+    },
+    {
+      "lotId": "lot.k3.chosat_075",
+      "doorRef": "cho_sat_hall/cs-1C-25"
+    },
+    {
+      "lotId": "lot.k3.chosat_076",
+      "doorRef": "cho_sat_hall/cs-2A-01"
+    },
+    {
+      "lotId": "lot.k3.chosat_077",
+      "doorRef": "cho_sat_hall/cs-2A-02"
+    },
+    {
+      "lotId": "lot.k3.chosat_078",
+      "doorRef": "cho_sat_hall/cs-2A-03"
+    },
+    {
+      "lotId": "lot.k3.chosat_079",
+      "doorRef": "cho_sat_hall/cs-2A-04"
+    },
+    {
+      "lotId": "lot.k3.chosat_080",
+      "doorRef": "cho_sat_hall/cs-2A-05"
+    },
+    {
+      "lotId": "lot.k3.chosat_081",
+      "doorRef": "cho_sat_hall/cs-2A-06"
+    },
+    {
+      "lotId": "lot.k3.chosat_082",
+      "doorRef": "cho_sat_hall/cs-2A-07"
+    },
+    {
+      "lotId": "lot.k3.chosat_083",
+      "doorRef": "cho_sat_hall/cs-2A-08"
+    },
+    {
+      "lotId": "lot.k3.chosat_084",
+      "doorRef": "cho_sat_hall/cs-2A-09"
+    },
+    {
+      "lotId": "lot.k3.chosat_085",
+      "doorRef": "cho_sat_hall/cs-2A-10"
+    },
+    {
+      "lotId": "lot.k3.chosat_086",
+      "doorRef": "cho_sat_hall/cs-2A-11"
+    },
+    {
+      "lotId": "lot.k3.chosat_087",
+      "doorRef": "cho_sat_hall/cs-2A-12"
+    },
+    {
+      "lotId": "lot.k3.chosat_088",
+      "doorRef": "cho_sat_hall/cs-2A-13"
+    },
+    {
+      "lotId": "lot.k3.chosat_089",
+      "doorRef": "cho_sat_hall/cs-2A-14"
+    },
+    {
+      "lotId": "lot.k3.chosat_090",
+      "doorRef": "cho_sat_hall/cs-2A-15"
+    },
+    {
+      "lotId": "lot.k3.chosat_091",
+      "doorRef": "cho_sat_hall/cs-2A-16"
+    },
+    {
+      "lotId": "lot.k3.chosat_092",
+      "doorRef": "cho_sat_hall/cs-2A-17"
+    },
+    {
+      "lotId": "lot.k3.chosat_093",
+      "doorRef": "cho_sat_hall/cs-2A-18"
+    },
+    {
+      "lotId": "lot.k3.chosat_094",
+      "doorRef": "cho_sat_hall/cs-2A-19"
+    },
+    {
+      "lotId": "lot.k3.chosat_095",
+      "doorRef": "cho_sat_hall/cs-2A-20"
+    },
+    {
+      "lotId": "lot.k3.chosat_096",
+      "doorRef": "cho_sat_hall/cs-2A-21"
+    },
+    {
+      "lotId": "lot.k3.chosat_097",
+      "doorRef": "cho_sat_hall/cs-2A-22"
+    },
+    {
+      "lotId": "lot.k3.chosat_098",
+      "doorRef": "cho_sat_hall/cs-2A-23"
+    },
+    {
+      "lotId": "lot.k3.chosat_099",
+      "doorRef": "cho_sat_hall/cs-2A-24"
+    },
+    {
+      "lotId": "lot.k3.chosat_100",
+      "doorRef": "cho_sat_hall/cs-2A-25"
+    },
+    {
+      "lotId": "lot.k3.chosat_101",
+      "doorRef": "cho_sat_hall/cs-2B-01"
+    },
+    {
+      "lotId": "lot.k3.chosat_102",
+      "doorRef": "cho_sat_hall/cs-2B-02"
+    },
+    {
+      "lotId": "lot.k3.chosat_103",
+      "doorRef": "cho_sat_hall/cs-2B-03"
+    },
+    {
+      "lotId": "lot.k3.chosat_104",
+      "doorRef": "cho_sat_hall/cs-2B-04"
+    },
+    {
+      "lotId": "lot.k3.chosat_105",
+      "doorRef": "cho_sat_hall/cs-2B-05"
+    },
+    {
+      "lotId": "lot.k3.chosat_106",
+      "doorRef": "cho_sat_hall/cs-2B-06"
+    },
+    {
+      "lotId": "lot.k3.chosat_107",
+      "doorRef": "cho_sat_hall/cs-2B-07"
+    },
+    {
+      "lotId": "lot.k3.chosat_108",
+      "doorRef": "cho_sat_hall/cs-2B-08"
+    },
+    {
+      "lotId": "lot.k3.chosat_109",
+      "doorRef": "cho_sat_hall/cs-2B-09"
+    },
+    {
+      "lotId": "lot.k3.chosat_110",
+      "doorRef": "cho_sat_hall/cs-2B-10"
+    },
+    {
+      "lotId": "lot.k3.chosat_111",
+      "doorRef": "cho_sat_hall/cs-2B-11"
+    },
+    {
+      "lotId": "lot.k3.chosat_112",
+      "doorRef": "cho_sat_hall/cs-2B-12"
+    },
+    {
+      "lotId": "lot.k3.chosat_113",
+      "doorRef": "cho_sat_hall/cs-2B-13"
+    },
+    {
+      "lotId": "lot.k3.chosat_114",
+      "doorRef": "cho_sat_hall/cs-2B-14"
+    },
+    {
+      "lotId": "lot.k3.chosat_115",
+      "doorRef": "cho_sat_hall/cs-2B-15"
+    },
+    {
+      "lotId": "lot.k3.chosat_116",
+      "doorRef": "cho_sat_hall/cs-2B-16"
+    },
+    {
+      "lotId": "lot.k3.chosat_117",
+      "doorRef": "cho_sat_hall/cs-2B-17"
+    },
+    {
+      "lotId": "lot.k3.chosat_118",
+      "doorRef": "cho_sat_hall/cs-2B-18"
+    },
+    {
+      "lotId": "lot.k3.chosat_119",
+      "doorRef": "cho_sat_hall/cs-2B-19"
+    },
+    {
+      "lotId": "lot.k3.chosat_120",
+      "doorRef": "cho_sat_hall/cs-2B-20"
+    },
+    {
+      "lotId": "lot.k3.chosat_121",
+      "doorRef": "cho_sat_hall/cs-2B-21"
+    },
+    {
+      "lotId": "lot.k3.chosat_122",
+      "doorRef": "cho_sat_hall/cs-2B-22"
+    },
+    {
+      "lotId": "lot.k3.chosat_123",
+      "doorRef": "cho_sat_hall/cs-2B-23"
+    },
+    {
+      "lotId": "lot.k3.chosat_124",
+      "doorRef": "cho_sat_hall/cs-2B-24"
+    },
+    {
+      "lotId": "lot.k3.chosat_125",
+      "doorRef": "cho_sat_hall/cs-2B-25"
+    },
+    {
+      "lotId": "lot.k3.chosat_126",
+      "doorRef": "cho_sat_hall/cs-2C-01"
+    },
+    {
+      "lotId": "lot.k3.chosat_127",
+      "doorRef": "cho_sat_hall/cs-2C-02"
+    },
+    {
+      "lotId": "lot.k3.chosat_128",
+      "doorRef": "cho_sat_hall/cs-2C-03"
+    },
+    {
+      "lotId": "lot.k3.chosat_129",
+      "doorRef": "cho_sat_hall/cs-2C-04"
+    },
+    {
+      "lotId": "lot.k3.chosat_130",
+      "doorRef": "cho_sat_hall/cs-2C-05"
+    },
+    {
+      "lotId": "lot.k3.chosat_131",
+      "doorRef": "cho_sat_hall/cs-2C-06"
+    },
+    {
+      "lotId": "lot.k3.chosat_132",
+      "doorRef": "cho_sat_hall/cs-2C-07"
+    },
+    {
+      "lotId": "lot.k3.chosat_133",
+      "doorRef": "cho_sat_hall/cs-2C-08"
+    },
+    {
+      "lotId": "lot.k3.chosat_134",
+      "doorRef": "cho_sat_hall/cs-2C-09"
+    },
+    {
+      "lotId": "lot.k3.chosat_135",
+      "doorRef": "cho_sat_hall/cs-2C-10"
+    },
+    {
+      "lotId": "lot.k3.chosat_136",
+      "doorRef": "cho_sat_hall/cs-2C-11"
+    },
+    {
+      "lotId": "lot.k3.chosat_137",
+      "doorRef": "cho_sat_hall/cs-2C-12"
+    },
+    {
+      "lotId": "lot.k3.chosat_138",
+      "doorRef": "cho_sat_hall/cs-2C-13"
+    },
+    {
+      "lotId": "lot.k3.chosat_139",
+      "doorRef": "cho_sat_hall/cs-2C-14"
+    },
+    {
+      "lotId": "lot.k3.chosat_140",
+      "doorRef": "cho_sat_hall/cs-2C-15"
+    },
+    {
+      "lotId": "lot.k3.chosat_141",
+      "doorRef": "cho_sat_hall/cs-2C-16"
+    },
+    {
+      "lotId": "lot.k3.chosat_142",
+      "doorRef": "cho_sat_hall/cs-2C-17"
+    },
+    {
+      "lotId": "lot.k3.chosat_143",
+      "doorRef": "cho_sat_hall/cs-2C-18"
+    },
+    {
+      "lotId": "lot.k3.chosat_144",
+      "doorRef": "cho_sat_hall/cs-2C-19"
+    },
+    {
+      "lotId": "lot.k3.chosat_145",
+      "doorRef": "cho_sat_hall/cs-2C-20"
+    },
+    {
+      "lotId": "lot.k3.chosat_146",
+      "doorRef": "cho_sat_hall/cs-2C-21"
+    },
+    {
+      "lotId": "lot.k3.chosat_147",
+      "doorRef": "cho_sat_hall/cs-2C-22"
+    },
+    {
+      "lotId": "lot.k3.chosat_148",
+      "doorRef": "cho_sat_hall/cs-2C-23"
+    },
+    {
+      "lotId": "lot.k3.chosat_149",
+      "doorRef": "cho_sat_hall/cs-2C-24"
+    },
+    {
+      "lotId": "lot.k3.chosat_150",
+      "doorRef": "cho_sat_hall/cs-2C-25"
+    }
+  ],
+  "sources": {
+    "fronts": "d5ac03ca8f5b6981283e3633aa313c25d228217272465fbcb424b520320ffcb7",
+    "cartHotspots": "881a379fffb2a6a4168d61bf76c0944e03cc23c57b851f686196a9b308a7bacd",
+    "layouts": "1e0a00fa015ce957f0a31a695fb7a5eb668def9ea028d06f23d6acdb523f9406"
+  }
+}
