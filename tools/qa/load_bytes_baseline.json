@@ -1,0 +1,172 @@
+{
+  "schema": "NYD_LOAD_BYTES_V1",
+  "sourceSha": "786ed481ea842c8ca14ea1290909c1f0adc53393",
+  "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+  "transfer": "uncompressed loopback bytes, not production brotli",
+  "profiles": {
+    "T1": {
+      "bytes": null,
+      "byType": {
+        "JS": 22300660,
+        "GLB": 8309216,
+        "image": 5129641,
+        "audio": 91627,
+        "font": 335264,
+        "JSON": 8901923,
+        "CSS-HTML": 559838,
+        "other": 0
+      },
+      "captureId": "baseline-T1-09fd9350-597f-4f42-b4bd-26eb54ae3958",
+      "reason": "4A6E4402B17783A443733540034DEC57#0: missing encoded body accounting; A5D259952307130CC6041C9F8A8CB76B#0: finished request lacks response accounting; FE5844FE80820710A69846592A2BBCCF#0: finished request lacks response accounting; FE5844FE80820710A69846592A2BBCCF#0: missing encoded body accounting; 29E967E562F643EC7710A8A5765160B9#0: finished request lacks response accounting; 29E967E562F643EC7710A8A5765160B9#0: missing encoded body accounting",
+      "observedEncodedBytes": 45628169
+    },
+    "T2M": {
+      "bytes": null,
+      "byType": {
+        "JS": 22300660,
+        "GLB": 13768052,
+        "image": 7292534,
+        "audio": 109647,
+        "font": 350332,
+        "JSON": 8901923,
+        "CSS-HTML": 559838,
+        "other": 0
+      },
+      "captureId": "baseline-T2M-409564f1-92ab-4f11-b27c-837e25fa6533",
+      "reason": "C0A2D9858A1C4E876A4D4FA230B6ED86#0: missing encoded body accounting; BD8254215FAA702E97185205F229CD15#0: finished request lacks response accounting; BD8254215FAA702E97185205F229CD15#0: missing encoded body accounting; AADC0C7D90AF10A37F322B9F1D22AA03#0: finished request lacks response accounting; AADC0C7D90AF10A37F322B9F1D22AA03#0: missing encoded body accounting; 7F99CC2FE7AB14CAC06965ABC2FB5BFF#0: finished request lacks response accounting; 7F99CC2FE7AB14CAC06965ABC2FB5BFF#0: missing encoded body accounting",
+      "observedEncodedBytes": 53282986
+    },
+    "T3": {
+      "bytes": null,
+      "byType": {
+        "JS": 22312279,
+        "GLB": 15260248,
+        "image": 7003225,
+        "audio": 109647,
+        "font": 335264,
+        "JSON": 8708066,
+        "CSS-HTML": 528452,
+        "other": 0
+      },
+      "captureId": "baseline-T3-b43826a6-c69f-4124-ae82-f172fe381ab2",
+      "reason": "B21D606E4723F8A66941AA04BA420A78#0: missing encoded body accounting; 460712CB9A191F9BDCAAC9639EC82D23#0: finished request lacks response accounting; 460712CB9A191F9BDCAAC9639EC82D23#0: missing encoded body accounting; D39D41FFE09FA07C0DB88B427E11D12E#0: finished request lacks response accounting; D39D41FFE09FA07C0DB88B427E11D12E#0: missing encoded body accounting; 3B84D3D9D991FD6B3D0766BD9740DC23#0: finished request lacks response accounting; 3B84D3D9D991FD6B3D0766BD9740DC23#0: missing encoded body accounting; A1B23E39AFE797BB94A01874FE623ADF#0: finished request lacks response accounting; A1B23E39AFE797BB94A01874FE623ADF#0: missing encoded body accounting",
+      "observedEncodedBytes": 54257181
+    }
+  },
+  "config": {
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "dpr": 1,
+    "locale": "en-US",
+    "timezoneId": "UTC",
+    "seed": 314159,
+    "isMobile": false,
+    "hasTouch": false,
+    "storage": "fresh empty BrowserContext per capture",
+    "serviceWorkers": "block",
+    "cacheDisabled": true,
+    "flags": [
+      "--use-angle=swiftshader",
+      "--enable-unsafe-swiftshader",
+      "--disable-background-timer-throttling",
+      "--disable-renderer-backgrounding",
+      "--disable-backgrounding-occluded-windows",
+      "--disable-background-networking",
+      "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1, EXCLUDE localhost"
+    ],
+    "networkOptions": {
+      "maxTotalBufferSize": 33554432,
+      "maxResourceBufferSize": 8388608,
+      "enableDurableMessages": true
+    },
+    "weather": "clear",
+    "time": "10:00",
+    "timefreeze": true,
+    "server": "off",
+    "gfx2": "core",
+    "v2": true,
+    "routes": {
+      "T1": "/index.html?qa=1&gfx2=core&qaTier=1&qaProfile=T1&v2=1&server=off&time=10:00&timefreeze=1&weather=clear",
+      "T2M": "/index.html?qa=1&gfx2=core&qaTier=2&qaProfile=T2M&v2=1&server=off&time=10:00&timefreeze=1&weather=clear",
+      "T3": "/index.html?qa=1&gfx2=core&qaTier=3&qaProfile=T3&v2=1&server=off&time=10:00&timefreeze=1&weather=clear"
+    },
+    "accounting": "Network.dataReceived.encodedDataLength timestamp <= Network.requestWillBeSent(/__nyd_cutoff).timestamp",
+    "cutoff": "title hidden + world-start observed + enabled v2 ready via frame context, then first subsequent frame",
+    "networkPolicy": "loopback DNS guard; native requests without Fetch interception; non-loopback traffic fails accounting"
+  },
+  "configId": "34811d6d45431828c8eff86d4f8a11f6e626f274721d568fb1e969bf0456b33c",
+  "browser": {
+    "name": "Chromium",
+    "version": "157.0.8103.51",
+    "executablePath": "/Users/macstudio/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "mode": "CPU SwiftShader"
+  },
+  "meta": {
+    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "transfer": "uncompressed loopback bytes, not production brotli",
+    "browser": {
+      "name": "Chromium",
+      "version": "157.0.8103.51",
+      "executablePath": "/Users/macstudio/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+      "mode": "CPU SwiftShader"
+    },
+    "config": {
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "dpr": 1,
+      "locale": "en-US",
+      "timezoneId": "UTC",
+      "seed": 314159,
+      "isMobile": false,
+      "hasTouch": false,
+      "storage": "fresh empty BrowserContext per capture",
+      "serviceWorkers": "block",
+      "cacheDisabled": true,
+      "flags": [
+        "--use-angle=swiftshader",
+        "--enable-unsafe-swiftshader",
+        "--disable-background-timer-throttling",
+        "--disable-renderer-backgrounding",
+        "--disable-backgrounding-occluded-windows",
+        "--disable-background-networking",
+        "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1, EXCLUDE localhost"
+      ],
+      "networkOptions": {
+        "maxTotalBufferSize": 33554432,
+        "maxResourceBufferSize": 8388608,
+        "enableDurableMessages": true
+      },
+      "weather": "clear",
+      "time": "10:00",
+      "timefreeze": true,
+      "server": "off",
+      "gfx2": "core",
+      "v2": true,
+      "routes": {
+        "T1": "/index.html?qa=1&gfx2=core&qaTier=1&qaProfile=T1&v2=1&server=off&time=10:00&timefreeze=1&weather=clear",
+        "T2M": "/index.html?qa=1&gfx2=core&qaTier=2&qaProfile=T2M&v2=1&server=off&time=10:00&timefreeze=1&weather=clear",
+        "T3": "/index.html?qa=1&gfx2=core&qaTier=3&qaProfile=T3&v2=1&server=off&time=10:00&timefreeze=1&weather=clear"
+      },
+      "accounting": "Network.dataReceived.encodedDataLength timestamp <= Network.requestWillBeSent(/__nyd_cutoff).timestamp",
+      "cutoff": "title hidden + world-start observed + enabled v2 ready via frame context, then first subsequent frame",
+      "networkPolicy": "loopback DNS guard; native requests without Fetch interception; non-loopback traffic fails accounting"
+    },
+    "configId": "34811d6d45431828c8eff86d4f8a11f6e626f274721d568fb1e969bf0456b33c"
+  },
+  "timestamp": "2026-11-11T11:29:42.857Z",
+  "machine": {
+    "platform": "darwin",
+    "release": "27.2.0",
+    "arch": "arm64",
+    "cpu": "Apple M5 Ultra",
+    "node": "v24.22.2"
+  },
+  "accountingOK": false,
+  "toolSha256": "20f076cb5f2a5975e67f12043b84e67b1ef6648d260ae6eaac4de7cbade3b641",
+  "margin": 0.05,
+  "marginMeaning": "plan engineering margin, not an owner budget"
+}
