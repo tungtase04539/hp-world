@@ -102,4 +102,11 @@ node tools/qa/gpulock.mjs run -- node tools/qa/gfx/xb9_boot.mjs --gpu --phone --
 
 Repeat each with `--flag ""` and distinct `pc-off` / `phone-off` output directories. The existing capture entry point alone does not assert ten-cell residency, install the link audit, record every full failed URL, or perform a persistent-context reload; the reviewer must supply those observations before approving Gate B. Reject any nonempty `assetFallbacks` list on the hardware lane that is meant to use full assets. Require the reported renderer DPR to equal the requested 1/3 and save the actual buffer size; a requested mobile context DPR3 by itself is insufficient if renderer policy caps it.
 
-STATUS: NO-GO: T3 luminance, clean OFF repeats and selector in progress; earlier host-only 404 URLs unverified
+
+## XB2cHFU3 host measurement (2026-11-11)
+
+Job base: `86e74a258e4a892d9d9659740310d4393d950f3c`; own worktree `fix/XB2cHFU3`. Started 09:29:16 UTC. Evidence root: `C:/Users/Admin/hp-world-work/jobs-out/XB2cHFU3/`. Disk before exports: 154349240320 bytes free (>15 GB). Node v24.15.0; Chrome stable 157.0.8103.39; pinned assets SHA `0120be106238e95d8db230ce960061a1defa15ec`. Both lite and FULL trees exported locally with git archive, zero download. Playwright found locally under `perf-reld-out/deps/node_modules/playwright-core`; its file URL is supplied through PW_PATH and tools/qa/pw.mjs. See `setup.json` and `assets{,-full}-export.log`.
+
+The untouched-tree focused command completed with failures; raw names and native Windows diagnostics are retained in `focused-base.log` (exit 1), including pre-existing URL-path handling producing C:\C:\ paths. Browser health ENV skips in this initial reference are not accepted as item-3 evidence; its configured run follows in phase 3.
+
+STATUS: NO-GO: host GPU, five clean OFF matrices, configured cache health, Gate B checklist and final selector not yet measured
