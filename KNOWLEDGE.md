@@ -2424,6 +2424,11 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     vào mặt nạ da đầu; hai pháp tuyến cố định 10034/10036 lệch 1,3078 rad ⇒ mọi pháp tuyến thêm vào lệch ≥ 0,6539 rad > giới hạn 0,35. Tức luật
     #79 vẫn chưa đủ: đặc tả vòng 8 còn một mâu thuẫn hình học khác. Luật: trước khi xếp vòng sửa cho việc tài nguyên/hình học, chạy kiểm khả thi
     trên DỮ LIỆU GỐC thật (cực trị/cận dưới của từng ngưỡng ở mọi chỗ bị khoá), không chỉ đọc lời đặc tả; vòng 9 chỉ xếp sau phân tích phương án.
+85. **Daemon node bật từ PowerShell gọi nhầm bash của WSL** (11/11 sau khởi động lại): `start_all.ps1` dùng Start-Process ⇒ PATH Windows, nơi
+    `bash` = C:\Windows\System32\bash.exe (WSL, không có distro) ⇒ specq báo mọi bản nháp "bash -n lỗi" (NXU/NXV kẹt), advreview công cụ bash
+    và mac_supervisor (bật lại macq) cũng sẽ hỏng. Trước đây daemon bật từ Git Bash nên PATH có /usr/bin trước. Sửa: start_all.ps1 đặt
+    `Git\usr\bin;Git\mingw64\bin;Git\bin` lên đầu PATH rồi mới bật con. Luật: bộ bật daemon phải tái tạo ĐÚNG môi trường cũ (PATH, biến) — kiểm
+    bằng một lệnh con thật (`node -e "execFileSync('bash',['-c','command -v ls'])"`) chứ không chỉ thấy tiến trình đang chạy.
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
 100 s) từ VPS1; systemd `hp-boxq` BUDGET_MB 57344 / CPU_MAX 48 (~9 hộp). Laptop: `phaseD/box/vpssync2.sh` (hàng `queue-vps2/`, dòng nhật ký `(vps2)`),
