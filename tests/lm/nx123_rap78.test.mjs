@@ -20,7 +20,9 @@ const { groundHeightNoDeck } = await import('../../js/terrain.js');
 const root = new URL('../../', import.meta.url);
 const target = { key: 'rap78', title: 'Rạp Tháng Tám' };
 const title = 'RẠP THÁNG TÁM';
-const sourceSHA = '83ffda29efe50b0b6b5f1d313271c62319a54ccfe05d82ba6c2aae5780b03f6c';
+// GBFXc added only localRandom(0x52415038) to the facade speckle call.
+// The five legacy meshes remain identical; see docs/CIFIX29_REPORT.md for proof.
+const sourceSHA = '7d351cbd675ab28cd92f1dbcb9cee9f880a1bdcbdca22547d6819c08165fa80f';
 const sha = s => createHash('sha256').update(s).digest('hex');
 const read = p => fs.readFileSync(new URL(p, root), 'utf8').replace(/\r\n/g, '\n');
 const near = (a, b, eps = 1e-7) => assert.ok(Math.abs(a - b) <= eps, `${a} != ${b}`);
@@ -42,7 +44,7 @@ function guardedSource() {
   return block;
 }
 
-// These are the SAME five constructors/positions as the SHA-guarded dispatch block.
+// These are the SAME five constructors/positions as the SHA-guarded reviewed block.
 // Importing world.js would measure the Node loader's stub, not these legacy meshes.
 function legacyCinema() {
   guardedSource();
