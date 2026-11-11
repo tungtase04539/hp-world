@@ -125,4 +125,4 @@ Các cổng XB2cFF khác chưa được công nhận lại: full runtime residen
 
 Follow-up XB2cHFU (2026-11-08): xem `docs/XB2cHFU_REPORT.md` cho phép đo lại và bằng chứng mới. T1 signsRight nay0,8558308197524334×OFF (4/4ROI); nguyên nhân upload GL và warm-cache đã có sửa/hồi quy. Ma trận OFF lặp, T3 và selector đang hoàn tất; kết quả lịch sử ở trên được giữ nguyên.
 
-STATUS: NO-GO: XB2cHFU đang hoàn tất OFF/T3/selector; hai URL404host cũ chưa xác định
+STATUS: NO-GO: A4 worker/cache health; Gate B 1 (tier/profile mismatch; context/renderer DPR mismatch; drawing-buffer size mismatch); Gate B 2 (actual capture environment/renderer settings missing or mismatched; OFF/ON actual camera/settings mismatch; actual capture viewport/DPR/drawing-buffer mismatch); Gate B 3 (resident LOD0 cells below ten); Gate B 6 (reload profile does not match lane); A5 clean focused set unmeasured / health failure unclassified

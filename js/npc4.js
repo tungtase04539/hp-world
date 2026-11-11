@@ -48,6 +48,9 @@ function alignSoles(a) {
 
 // Public crowd controller; main retains ?npc4=0 for QA comparisons.
 export async function createNpc4({ scene, world, footprints, points, named, tier, radius, features = {}, greet = () => {}, onEnabled = () => {} }) {
+  // NPC80 owns its reusable rigs and reserves its share through our budget.
+  // Inactive pool slots are not fixed residents or physical reservations.
+  named = named.filter(n => !n.data.npc80);
   const r = await fetch('./content/npc4/expand.json', { signal: AbortSignal.timeout(5000) });
   if (!r.ok) throw new Error('npc4_catalog_unavailable');
   const catalog = await r.json();

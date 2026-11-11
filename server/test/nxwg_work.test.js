@@ -376,6 +376,9 @@ test('NXWG q-only quote, binding, verification and consume honor transactional e
  assert.deepEqual((await f.row(p.taskId)).task.boundOrderId,o.id);
 });
 
+// Kinds a real svc_* feature already provides: the fixture must not shadow them (NXWc/NXWd/NXWe collide here).
+const realKinds=new Set(await Promise.all(fs.readdirSync(new URL('../src/game/v2/features/',import.meta.url)).filter(n=>/^svc_[a-z0-9_]+\.js$/.test(n))
+ .map(async n=>(await import(new URL('../src/game/v2/features/'+n,import.meta.url))).SERVICE_KIND)));
 test('NXWG production HTTP auth, exact routes, strict bodies, G2 finish and flag-off cleanup',async t=>{
  assert.ok(kernel,'shared kernel required');
  for(const enabled of [false,true]){
@@ -384,6 +387,7 @@ test('NXWG production HTTP auth, exact routes, strict bodies, G2 finish and flag
    if(ctx?.enabled===false)return;
    const composition=await i1Server(app).jobs();made++;
    for(const kind of Object.keys(jobsByKind)){
+    if(realKinds.has(kind))continue;
     const work=kernel.createServiceWork({app,kind,jobId:jobsByKind[kind],reservedJobId:'svc_'+kind,
      host:createJobHost({tables:composition.tables,plugins:composition.plugins}),tables:composition.tables,extraIds:kind==='photo'?['photoId']:[],
      makeInnerTask:async input=>{assert.ok(app.get('tourPhoto'));return input.host.makeOffer({jobId:input.jobId,seed:input.seed,rank:input.rank,ctx:input.ctx});}});

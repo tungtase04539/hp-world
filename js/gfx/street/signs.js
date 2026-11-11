@@ -1,14 +1,19 @@
+import {createCheckpoint,drain,stableSortSteps,arraySteps} from './slices.js';
 // Exact COMMON descriptors, with placement-space poses. Canvas ownership belongs to the consumer.
 import {STREET_KIT, STREET_RULES, STREET_SIGN_SYSTEM} from './street_data.js';
 import {rng, uniform, weighted} from './seed.js';
 import {freeze, pointAt, cellAt, itemEnvelope} from './awnings.js';
 
 const compare=(a,b)=>a<b?-1:a>b?1:0;
-function legacyIds(anchors,frame,ownerId=null){
- return [...new Set(anchors.filter(a=>a?.kind==='sign_face'&&a.frame===frame&&(!ownerId||a.ownerId===ownerId))
-  .flatMap(a=>Array.isArray(a.legacyIds)?a.legacyIds:[]).filter(id=>typeof id==='string'&&id.length>0||Number.isSafeInteger(id)&&id>=0))].sort((a,b)=>compare(String(a),String(b)));
+function* legacyIdsSteps(anchors,frame,ownerId=null,cp=createCheckpoint()){
+ const ids=new Set();
+ for(const a of anchors){
+  if(a?.kind==='sign_face'&&a.frame===frame&&(!ownerId||a.ownerId===ownerId))for(const id of Array.isArray(a.legacyIds)?a.legacyIds:[]){if(typeof id==='string'&&id.length>0||Number.isSafeInteger(id)&&id>=0)ids.add(id);yield* cp();}
+  yield* cp();
+ }
+ return yield* stableSortSteps(yield* arraySteps(ids,cp),(a,b)=>compare(String(a),String(b)),cp);
 }
-function vacantBand(B,note,anchors){
+function* vacantBandSteps(B,note,anchors,cp){
  // vacant has no shop/word join. Reuse the authored blank kit rather than
  // fabricating a shop descriptor, a palette distribution or a rental slogan.
  const item=STREET_KIT.items.find(i=>i.id===STREET_SIGN_SYSTEM.frames.band.item),E=itemEnvelope(item.id),bounds=E.all;
@@ -23,23 +28,27 @@ function vacantBand(B,note,anchors){
  const id=B.id+'/sign';
  return {id,pass:3,kind:'sign',bucket:'signs',renderRole:'blank-sign',collection:'facades',item:item.id,
   side:B.side,cell:cellAt(pose),bayId:B.id,groupId:B.id+'/shop',buildingIndex:B.buildingIndex,
-  pose,scale,body,wallAttachment:true,replacementId:id,legacyIds:legacyIds(anchors,'band')};
+  pose,scale,body,wallAttachment:true,replacementId:id,legacyIds:yield* legacyIdsSteps(anchors,'band',null,cp)};
 }
-export function signCandidates(state,anchorsFor){
- const sides=new Map(state.input.sides.map(s=>[s.id,s])),base=new Map(state.signDescriptors.map(s=>[s.bayId,s]));
+export function signCandidates(state,anchorsFor){return drain(signCandidatesSteps(state,anchorsFor));}
+export function* signCandidatesSteps(state,anchorsFor,cp=createCheckpoint()){
+ const sides=new Map(),base=new Map();
+ for(const s of state.input.sides){sides.set(s.id,s);yield* cp();}
+ for(const s of state.signDescriptors){base.set(s.bayId,s);yield* cp();}
  const candidates=new Map(),notes=new Map(),spatial=new Map(),gates=new Set();
- const bays=[...state.input.bays].sort((a,b)=>compare(a.side,b.side)||a.along-b.along||compare(a.id,b.id));
- const maxWidth=bays.reduce((m,b)=>Math.max(m,b.width),0),grid=40;
+ const bays=yield* stableSortSteps(yield* arraySteps(state.input.bays,cp),(a,b)=>compare(a.side,b.side)||a.along-b.along||compare(a.id,b.id),cp);
+ let maxWidth=0;for(const b of bays){maxWidth=Math.max(maxWidth,b.width);yield* cp();}const grid=40;
  const nearby=(pose,r)=>{
   const result=[];for(let x=Math.floor((pose.x-r)/grid);x<=Math.floor((pose.x+r)/grid);x++)for(let z=Math.floor((pose.z-r)/grid);z<=Math.floor((pose.z+r)/grid);z++)result.push(...(spatial.get(x+':'+z)||[]));return result;
  };
  for(const B of bays){
+  yield* cp();
   const note=reason=>notes.set(B.id,reason),C=state.choices[B.id],original=base.get(B.id),S=sides.get(B.side);
   if(C?.allowSigns&&C.groundUse==='vacant'){
    const r=rng(B.side,B.id+':sign',3);
    if(r()<Math.min(1,STREET_RULES.ground_uses.vacant.sign*STREET_RULES.classes[S.c.toUpperCase()].signs*(C.multipliers.signs??1))){
     if(C.gateOnly&&gates.has(B.buildingId)){note('gate-sign-already-selected');continue;}
-    const row=vacantBand(B,note,anchorsFor(B));if(row){candidates.set(B.id,row);if(C.gateOnly)gates.add(B.buildingId);}
+    const row=yield* vacantBandSteps(B,note,anchorsFor(B),cp);if(row){candidates.set(B.id,row);if(C.gateOnly)gates.add(B.buildingId);}
    }
    continue;
   }
@@ -103,7 +112,7 @@ export function signCandidates(state,anchorsFor){
    ...(ownerId?{ownerId,supportId:ownerId}:{})};
   // An adapter may supply actual legacy IDs on a real sign-face anchor. An empty
   // join is intentional: a bay ID must never be guessed to be an atlas row ID.
-  row.legacyIds=legacyIds(anchorsFor(B),frame,ownerId);
+  row.legacyIds=yield* legacyIdsSteps(anchorsFor(B),frame,ownerId,cp);
   candidates.set(B.id,row);
   const key=Math.floor(B.pose.x/grid)+':'+Math.floor(B.pose.z/grid);if(!spatial.has(key))spatial.set(key,[]);spatial.get(key).push({bay:B,sign});
   if(C.gateOnly)gates.add(B.buildingId);
