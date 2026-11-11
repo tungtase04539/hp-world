@@ -1,3 +1,10 @@
+## 2026-11-12 CIFIX24 — census HTTP qua xác thực thật
+
+- NX102 đối chiếu route đang đăng ký với cả `routes.json` và `adapters.json`; thiếu route phải lỗi coverage, không thêm vào `gaps.json`. Hai route `photo/work`, `tour/work` thiếu trong NXYb đã được phân loại trên snapshot CIFIX24 (`docs/NX93_REPORT.md`, phần NXWcFccF); lỗi còn lại phải tái hiện trên base hiện tại.
+- `Promise.allSettled(fetch(...))` chưa bảo đảm burst tới limiter đồng thời: JWT/đọc trạng thái tài khoản hoặc CPU chậm trước limiter cho bucket thật thời gian nạp lại. Harness chỉ đồng bộ nhóm GET sau lần xác thực thật đầu tiên của từng request, rồi dùng nguyên clock, bucket, quota và HTTP response; request kết thúc trước auth hoặc bị hủy vẫn giải phóng nhóm. Không cache/bỏ qua xác thực để làm test xanh. Ca tiêm auth nối tiếp phải được bảo vệ, ca dùng khóa bucket khác nhau mỗi request vẫn phải báo gap.
+- Fixture account/character/identity của census dùng một câu CTE thay ba lượt DB nhưng giữ nguyên ba hàng và thứ tự seed ngân sách U18 trước lần đọc playtime đầu tiên; giữ các timeout hiện có.
+- Chỉ chạy test selector sau khi census đã đóng server và xóa thư mục `server/test/fixtures/nx102/tmp-*`: file PNG tạm còn sống làm bộ quét chọn nhầm các test asset/Pages không liên quan. Bằng chứng và số trước/sau: `docs/CIFIX24_REPORT.md`, `/work/evidence/CIFIX24/`.
+
 ## 2026-11-10 SAF1 — Safari module-worker bootstrap and Apple GPU tier
 
 - Native Safari 27.2 can evaluate `js/lm/idle_build.js` twice: once as the module-worker entry and again when a rewritten Blob dependency imports the same URL. The second `workerMain()` replaced `onmessage` with a fresh closure whose `state` was undefined; the first closure still completed `init`, then `plan` failed on `state.signature`. WebGL2 context creation succeeded; shader compilation had not started. Guard bootstrap with the existing worker-global `__LM_WORKER` marker. Keep the current Worker/OffscreenCanvas feature checks and local fallback; do not disable workers by browser UA.
@@ -2349,6 +2356,8 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 - Vercel (tùy chọn): import repo, không cần build command (site tĩnh).
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
+
+- **2026-11-12 CIFIX24:** Sửa admission của burst GET trong harness NX102 sau xác thực thật, giữ limiter/clock/baseline và toàn bộ assertion cũ; thêm đối chứng auth chậm và sai khóa bucket, gộp fixture inserts để giữ timeout. NX102 đạt11/11; selector393 đạt/0 hỏng/11 skip qua32 tệp. Thiếu inventory photo/tour lịch sử đã được sửa trên base; xem `docs/CIFIX24_REPORT.md` để phân biệt lỗi CI cũ và lỗi tái hiện hiện tại.
 
 - **2026-11-11 CIFIX21 (NXPc/NX66 ↔ NX65):** NXPc yêu cầu HUD nấu ăn cập nhật cả chiều cao host, không chỉ work.w. Ở PC 1280×720→1280×740, work.y=130→133,6111111111111 và work.h=450→462,5 theo foodLayout; kỳ vọng NX65 giữ nguyên work sau thay đổi 20 px đã lỗi thời. Giữ kiểm tra refit camera khi work không đổi bằng thay đổi host 0,0625 px, dưới dung sai HUD 0,1 px hiện hữu: layout giữ identity nhưng camera.view.height vẫn phải khớp bounds chính xác và chỉ refit một lần. Không đảo runtime NXPc để thỏa kỳ vọng cũ; căn cứ, đỏ/xanh và đối chứng xem `docs/CIFIX21_REPORT.md`. Roadprobe đã xanh 12/12 trên snapshot 023aeb6, giữ nguyên mã/ngưỡng.
 
