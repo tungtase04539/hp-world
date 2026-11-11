@@ -117,6 +117,7 @@ test('question punctuation passes without evidence of damaged letters', async ()
     { vi: 'Chọn', en: 'Really?? 😀 —' },
     { vi: 'Chọn?', en: 'Choose?' },
     { vi: 'Hải Phòng ??', en: 'Hải Phòng ??' },
+    { vi: 'Bạn khỏe không??', en: 'Are you well??' },
     { vi: 'xChoose ChooseMore', en: 'Ch?ose' },
   ];
   for (const row of rows) {

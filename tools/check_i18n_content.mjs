@@ -40,7 +40,8 @@ function damagedUnicode(text, twin) {
   const normalized = text.normalize('NFC');
   const words = normalized.match(/[\p{L}\p{M}]+(?:\?+[\p{L}\p{M}]+)+/gu) ?? [];
   // Use this language's letter context; keep the accented trailing damage in "Chọn??".
-  if (/(?=[^\x00-\x7f])\p{L}/u.test(normalized) && (words.length || /\p{L}\?{2,}/u.test(normalized))) return true;
+  const twinKeepsRun = typeof twin === 'string' && /\p{L}\?{2,}/u.test(twin.normalize('NFC'));
+  if (/(?=[^\x00-\x7f])\p{L}/u.test(normalized) && (words.length || (!twinKeepsRun && /\p{L}\?{2,}/u.test(normalized)))) return true;
   if (typeof twin !== 'string') return false;
   const twinWords = twin.normalize('NFC').match(/[\p{L}\p{M}]+/gu) ?? [];
   return words.some(word => {
