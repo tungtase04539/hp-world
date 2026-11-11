@@ -49,7 +49,7 @@ test('NX117 changed title and occurrence update one plain-text row without rebui
   talk.show({record,line,level:'quen'});frame(game);const original=row(doc),buttons=[...talk.root.querySelectorAll('button')];buttons[1].focus();
   const title={vi:'<img src=x onerror=alert(1)> & tin phố',en:'<script>bad()</script> & news'};
   game.i1Client.content.tables.events.rows.find(r=>r.id==='xe_chet_may').title=title;frame(game);
-  assert.equal(row(doc),original);assert.equal(original.textContent,title.vi+' / '+title.en);assert.equal(original.querySelector('img'),null);assert.equal(original.querySelector('script'),null);
+  assert.equal(row(doc),original);assert.deepEqual([...original.querySelectorAll('p')].slice(1).map(n=>n.textContent),[title.vi,title.en]);assert.equal(original.querySelector('img'),null);assert.equal(original.querySelector('script'),null);
   state.nowMs=Math.ceil(instant(2,20));frame(game);assert.equal(row(doc),original);assert.equal(original.dataset.eventId,'k3.3.0');
   assert.deepEqual(talk.root.querySelectorAll('button'),buttons);assert.equal(doc.activeElement,buttons[1]);assert.equal(doc.querySelectorAll('[data-npc80-news]').length,1);
 }));
@@ -101,7 +101,7 @@ test('NX117 frame rollover compares tomorrow with +24 and excludes active/ended 
 test('NX117 solo and online default views have equal output for the same epoch, instant, zone and level',t=>use(({talk,doc,game,state,renewClient})=>{
   t.mock.method(Date,'now',()=>state.nowMs);talk.show({record,line,level:'quen'});frame(game);const online=row(doc).textContent;
   talk.close();game.net.online=false;renewClient();talk.show({record,line,level:'quen'});frame(game);
-  assert.equal(row(doc).textContent,online);assert.equal(row(doc).textContent,nextStreetNews({tables,record,level:'quen',nowMs:state.nowMs}).title.vi+' / '+nextStreetNews({tables,record,level:'quen',nowMs:state.nowMs}).title.en);
+  assert.equal(row(doc).textContent,online);{const n=nextStreetNews({tables,record,level:'quen',nowMs:state.nowMs});assert.deepEqual([...row(doc).querySelectorAll('p')].slice(1).map(x=>x.textContent),[n.title.vi,n.title.en]);}
 }));
 
 test('NX117 stale client and account switch cannot revive an old level through Next or a replacement client',()=>use(({talk,doc,game,state,renewClient})=>{
@@ -145,4 +145,11 @@ test('NX117 frame listener creates no fetch/timer loop and unavailable adapters 
   game.net.weatherClock=()=>{throw Error('unavailable clock');};frame(game);assert.equal(row(doc),null);
   game.i1Client.current=()=>{throw Error('unavailable client');};frame(game);assert.equal(row(doc),null);
   assert.equal(fetched.mock.callCount(),0);assert.equal(timer.mock.callCount(),0);assert.equal(warn.mock.callCount(),0);
+}));
+
+test('NX117 same-NPC Next keeps the cached news row and a lower level clears it',()=>use(({talk,doc,game})=>{
+  talk.show({record,line,level:'quen'});frame(game);const news=row(doc);assert.ok(news);
+  assert.match(news.querySelector('p').textContent,/^\d\d:\d\d$/);
+  talk.show({record,line,level:'quen'});assert.equal(row(doc),news);assert.equal(talk.root.querySelectorAll('[data-npc80-news]').length,1);
+  talk.show({record,line,level:'la'});assert.equal(row(doc),null);
 }));
