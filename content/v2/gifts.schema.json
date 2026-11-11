@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Gift catalog",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "schema", "items"],
+  "properties": {
+    "version": {"const": 1},
+    "schema": {"const": "gift-catalog/1"},
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "tag", "giftKinds", "name", "price", "shopTypes", "glyph"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^gift\\.[A-Za-z0-9][A-Za-z0-9_-]*$", "maxLength": 100},
+          "tag": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$", "maxLength": 95},
+          "giftKinds": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {"enum": ["food", "drink", "tea", "coffee", "sweet", "fruit", "flower", "plant", "book", "tool", "craft", "fish", "photo", "music", "clothing", "toy", "stationery", "household"]}
+          },
+          "name": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["vi", "en"],
+            "properties": {
+              "vi": {"type": "string", "minLength": 1, "pattern": "\\S"},
+              "en": {"type": "string", "minLength": 1, "pattern": "\\S"}
+            }
+          },
+          "price": {"type": "integer", "minimum": 10000, "maximum": 200000},
+          "shopTypes": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"}
+          },
+          "glyph": {"const": "gift"}
+        }
+      }
+    }
+  }
+}
