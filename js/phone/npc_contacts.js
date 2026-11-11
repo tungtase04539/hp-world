@@ -1,5 +1,8 @@
 import {mountI1Phone} from '../v2/phone/lifecycle.js';
 import {REL_LEVELS} from '../shared/v2/npc.js';
+import {contactDetails} from '../npc80/contacts.js';
+import {npcInstant} from '../npc80/schedule.js';
+import {gameTime,vnDay} from '../shared/v2/clock.js';
 
 const styles=new WeakMap();
 const contactsCss=new URL('../../css/v2/npc_contacts.css',import.meta.url).href;
@@ -56,12 +59,46 @@ export function mount(host,ctx={},params={}){
     view.card('RelationMeter',{points:contact.points,levels:REL_LEVELS,compact:true},row);
    }
   }
-  function detail(contact,zone){
+  function detail(contact,zone,details){
    const profile=view.node(view.content,'section',undefined,'i1-phone-panel nx45-profile');profile.dataset.npcId=contact.id;
    avatar(profile,contact);const info=view.node(profile,'div',undefined,'nx45-contact-text');
    view.node(info,'h3',text(contact.name),'nx45-name');view.node(info,'p',text(contact.role),'nx45-role');
    if(zone)view.node(info,'p',zone,'nx45-zone');
    view.card('RelationMeter',{points:contact.points,levels:REL_LEVELS});
+   const today=view.node(view.content,'section',undefined,'i1-phone-panel nx45-messages nx116-today');
+   view.node(today,'h3',lang==='en'?'Today':'Hôm nay');
+   const counters=view.node(today,'dl',undefined,'nx116-counters');
+   const row=(key,label,value,reward)=>{
+    const item=view.node(counters,'div',undefined,'nx116-counter');item.dataset.nx116Counter=key;
+    view.node(item,'dt',label+': ');const state=view.node(item,'dd');
+    view.node(state,'strong',value);
+    if(reward)view.node(state,'span',` (${reward})`,'nx116-reward');
+    return item;
+   };
+   const talked=details.talked===null?(lang==='en'?'Today’s record is unknown':'Chưa rõ hôm nay'):
+    details.talked?(lang==='en'?'Talked today':'Đã nói hôm nay'):(lang==='en'?'Not talked today':'Chưa nói hôm nay');
+   row('talk',lang==='en'?'Talk':'Trò chuyện',talked,'+2');
+   const purchases=details.purchases===null?(lang==='en'?'Today’s count is unknown':'Chưa rõ số lượt hôm nay'):
+    `${details.purchases}/3 ${lang==='en'?'today':'hôm nay'}`;
+   row('purchase',lang==='en'?'Buy':'Mua hàng',purchases,lang==='en'?'+1 each':'+1 mỗi lần');
+   const gift=details.giftUsed===null?(lang==='en'?'Today’s gift record is unknown':'Chưa rõ lượt quà hôm nay'):
+    details.giftUsed?(lang==='en'?'Gift use recorded today':'Đã dùng lượt hôm nay'):
+    (lang==='en'?'No gift recorded today':'Chưa ghi nhận tặng quà hôm nay');
+   const giftRow=row('gift',lang==='en'?'Gift':'Quà',gift);
+   view.node(giftRow,'dd',lang==='en'?' Gifts are not available yet — liked +6, neutral +1, disliked +0; once per Vietnam real day.':
+    ' Tặng quà chưa khả dụng — đúng sở thích +6, bình thường +1, không thích +0; 1 lần/ngày thật Việt Nam.','nx116-note nx116-gift-rule');
+   const total=details.completedFavours??(lang==='en'?'Total is unknown':'Chưa rõ tổng số');
+   row('favours',lang==='en'?'Total completed favours':'Tổng việc nhờ đã hoàn thành',total,lang==='en'?'+10 each':'+10 mỗi việc');
+   view.node(today,'p',lang==='en'?'Talk +2 (once per game day) · Buy +1 (up to 3 per game day) · Favours +10 each · No points lost while away':
+    'Trò chuyện +2 (1 lần/ngày game) · Mua hàng +1 (tối đa 3 lần/ngày game) · Việc nhờ +10 mỗi việc · Không mất điểm khi vắng','nx116-note');
+   const likes=view.node(view.content,'section',undefined,'i1-phone-panel nx45-messages nx116-likes');
+   view.node(likes,'h3',lang==='en'?'Likes':'Sở thích');
+   if(!details.likesUnlocked)view.node(likes,'p',lang==='en'?'Get to know this person better to learn their likes.':'Thân hơn để biết sở thích của người này.');
+   else if(!details.likes.length)view.node(likes,'p',lang==='en'?'No likes recorded.':'Chưa có thông tin sở thích.');
+   else{
+    const labels=view.node(likes,'ul');
+    for(const label of details.likes)view.node(labels,'li',label);
+   }
    if(contact.messages?.length){
     const messages=view.node(view.content,'section',undefined,'i1-phone-panel nx45-messages');
     view.node(messages,'h3',lang==='en'?'Messages':'Lời nhắn');
@@ -92,12 +129,14 @@ export function mount(host,ctx={},params={}){
     }
     returnKey??='refresh';selectedId=null;
    }
-   // Only static published contact fields invalidate this view. Schedule states
-   // and runtime stats change every 250 ms and must not replace its controls.
+   const record=(s?.records??[]).find(record=>record.id===selectedId),at=npcInstant(view.game);
+   const details=selectedId?contactDetails(record,s?.relationship,{gameDay:gameTime(at).day,vnDay:vnDay(at),lang}):null;
+   // Include projected counters, likes and both day keys for the open detail.
+   // Schedule states and runtime stats must not replace unchanged controls.
    const signature=JSON.stringify([s?.status,s?.relationshipStatus,contacts.map(c=>[
     c.id,c.name?.vi,c.name?.en,c.role?.vi,c.role?.en,c.points,c.level,
     (c.messages??[]).map(m=>[m.id,m.vi,m.en]),(c.stories??[]).map(story=>story.id),zones.get(c.id),
-   ]),selectedId]);
+   ]),selectedId,details]);
    if(signature===lastView)return;lastView=signature;
    if(ready)previousIds=contacts.map(c=>c.id);
    view.paint(view.content,()=>{
@@ -110,7 +149,7 @@ export function mount(host,ctx={},params={}){
      const e=view.card('ErrorChip',{message:lang==='en'?'Contacts are unavailable. Try again.':'Chưa tải được người quen. Bạn thử lại nhé.'});
      const retry=e.querySelector('[data-action="retry"]');retry.dataset.i1Key='retry';retry.onclick=()=>view.run(refresh);
     }else if(!contacts.length)view.card('EmptyState',{title:lang==='en'?'No contacts yet':'Chưa có người quen',body:lang==='en'?'Talk to people around town to get acquainted.':'Trò chuyện với người trong phố để làm quen.',action:false});
-    else if(selectedId){const contact=contacts.find(c=>c.id===selectedId);detail(contact,zones.get(contact.id));}
+    else if(selectedId){const contact=contacts.find(c=>c.id===selectedId);detail(contact,zones.get(contact.id),details);}
     else list(contacts,zones);
    });
    if(returnKey){focus(returnKey);view.root.scrollTop=listTop;}

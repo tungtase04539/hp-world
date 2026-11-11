@@ -2,7 +2,8 @@
 import {prepareStreetInput} from './input.js';
 import {STREET_RULES, STREET_SIGN_SYSTEM} from './street_data.js';
 import {rng} from './seed.js';
-import {trimDressing} from './layout.js';
+import {trimDressingSteps} from './layout.js';
+import {createCheckpoint,drain,stableSortSteps,copySteps,freezeSteps,mapSteps,filterSteps,arraySteps} from './slices.js';
 import {trimWires} from './wires.js';
 
 const PROFILES=['T3','T2','T2M','T1','T0'];
@@ -10,17 +11,6 @@ const COLLECTIONS=['items','wires','facades','signs','bikes','bikeRows','decals'
 const compare=(a,b)=>a<b?-1:a>b?1:0;
 function frozen(value){
  if(value&&typeof value==='object'&&!Object.isFrozen(value)){for(const v of Object.values(value))frozen(v);Object.freeze(value);}return value;
-}
-// A repeated reference is copied again; only an ancestor cycle is an error.
-function jsonCopy(value,ancestors=new Set()){
- if(value===null||['string','boolean'].includes(typeof value))return value;
- if(typeof value==='number'){if(!Number.isFinite(value))throw Error('Nonfinite dressing output');return Object.is(value,-0)?0:value;}
- if(value===undefined)return undefined;
- if(typeof value!=='object'||value instanceof Map||value instanceof Set)throw Error('Nonserializable dressing output');
- if(ancestors.has(value))throw Error('Cyclic dressing output');
- ancestors.add(value);
- const out=Array.isArray(value)||ArrayBuffer.isView(value)?Array.from(value,v=>jsonCopy(v,ancestors)):Object.fromEntries(Object.entries(value).filter(([,v])=>v!==undefined).map(([k,v])=>[k,jsonCopy(v,ancestors)]));
- ancestors.delete(value);return out;
 }
 function weighted(r,weights,allowed){
  const rows=Object.entries(weights||{}).filter(([id,w])=>w>0&&(!allowed||allowed.has(id)));
@@ -58,12 +48,15 @@ function descriptor(bay,choice,r){
  if(Object.keys(sign).join()!==signKeys.join()||!Object.hasOwn(STREET_SIGN_SYSTEM.palettes,sign.palette)||!F.substrate.includes(sign.substrate)||!sign.size.every(v=>Number.isFinite(v)&&v>0)||!Object.values(sign.pose).every(Number.isFinite))throw Error('Invalid sign descriptor');
  return frozen(sign);
 }
-function canonicalBays(input){
- const sides=new Map(input.sides.map(S=>[S.id,S])),fronts=new Map(input.frontages.map(F=>[F.id,F])),previous=new Map(),choices={},bays=[],diagnostics={};
+function* canonicalBaysSteps(input,cp){
+ const sides=new Map(),fronts=new Map(),previous=new Map(),choices={},bays=[],diagnostics={};
+ for(const S of input.sides){sides.set(S.id,S);yield* cp();}
+ for(const F of input.frontages){fronts.set(F.id,F);yield* cp();}
  const note=key=>{diagnostics[key]=(diagnostics[key]||0)+1;};
  for(const B of input.bays){
+  yield* cp();
   const S=sides.get(B.side),F=fronts.get(B.frontageId),family=STREET_RULES.families[B.family],r=rng(B.side,B.id+':choices',3);
-  const overlays=[...new Set([...(Array.isArray(B.overlays)?B.overlays:[]),...(family?.overlay?[family.overlay]:[]),...(S.mk[B.streetSlot]>0?['MARKET']:[])])].filter(k=>Object.hasOwn(STREET_RULES.overlays,k)).sort();
+  const overlays=yield* filterSteps([...new Set([...(Array.isArray(B.overlays)?B.overlays:[]),...(family?.overlay?[family.overlay]:[]),...(S.mk[B.streetSlot]>0?['MARKET']:[])])],k=>Object.hasOwn(STREET_RULES.overlays,k),cp);yield* stableSortSteps(overlays,undefined,cp);
   const declared=useAlias[B.groundUse]||B.groundUse;
   let use=Object.hasOwn(STREET_RULES.ground_uses,declared)?declared:null;
   const mix=STREET_RULES.use_mix.family_override[B.family]||STREET_RULES.use_mix.default_by_class[S.c.toUpperCase()];
@@ -107,17 +100,18 @@ function canonicalBays(input){
   choices[B.id]=frozen(choice);bays.push(frozen({...B,choice:choices[B.id],sign}));
   previous.set(B.side,{along:B.along,width:B.width,shopType,palette});
  }
- return {bays:frozen(bays),choices:frozen(choices),diagnostics:frozen(diagnostics)};
+ return {bays:yield* freezeSteps(bays,cp),choices:yield* freezeSteps(choices,cp),diagnostics:yield* freezeSteps(diagnostics,cp)};
 }
 
-export function createDressingState(input){
+export function createDressingState(input){return drain(createDressingStateSteps(input));}
+export function* createDressingStateSteps(input,cp=createCheckpoint()){
  const normalized=input?.schema==='hp.street.input/1'?input:prepareStreetInput(input);
- const canonical=canonicalBays(normalized);
+ const canonical=yield* canonicalBaysSteps(normalized,cp);
  // Exact dispatch pass-1/2 defaults. Existing passes can run against this state unchanged.
  return {input:normalized,items:[],wires:[],anchors:[],byLegacy:new Map(),colliders:[],seq:0,
   stats:{twinDowngrades:0,polesByTypeClass:{},spans:[],crossPlaced:0,crossDropped:0,drops:0,coils:0,tangles:0,meters:0,bodyRejected:0},
   fullProfile:'T3',hour:normalized.hour,date:normalized.date,weather:normalized.weather,events:normalized.events,lunar:normalized.lunar,
-  bays:canonical.bays,choices:canonical.choices,signDescriptors:frozen(canonical.bays.map(B=>B.sign).filter(Boolean)),
+  bays:canonical.bays,choices:canonical.choices,signDescriptors:yield* freezeSteps(yield* filterSteps(yield* mapSteps(canonical.bays,B=>B.sign,cp),Boolean,cp),cp),
   facades:[],signs:[],bikes:[],bikeRows:[],decals:[],seats:[],groups:[],ownership:[],privateOccupancy:new Map(),occupancy:[],
   rejections:[],rejectionCounts:{},decisionDiagnostics:canonical.diagnostics,passIds:[1,2,3,4,5,6,7,8],passCounts:{1:0,2:0,3:0,4:0,5:0,6:0,7:0,8:0}};
 }
@@ -130,38 +124,40 @@ export function addSignDescriptor(state,bay){
  return sign;
 }
 
-export function finishDressingPlan(state,profile='T3'){
+export function finishDressingPlan(state,profile='T3'){return drain(finishDressingPlanSteps(state,profile));}
+export function* finishDressingPlanSteps(state,profile='T3',cp=createCheckpoint()){
  if(!PROFILES.includes(profile))throw Error('Unknown profile '+profile);
- const selected=trimDressing(state,profile),allIds=new Set();
+ const selected=yield* trimDressingSteps(state,profile,cp),allIds=new Set();
  const placementRows=[];
  for(const key of COLLECTIONS)if(key!=='signs'&&key!=='groups')for(const row of selected[key]||[]){
   if(typeof row.id!=='string'||allIds.has(row.id))throw Error('Duplicate/missing plan ID '+row.id);
-  allIds.add(row.id);placementRows.push(row);
+  allIds.add(row.id);placementRows.push(row);yield* cp();
  }
  // Global stable IDs give one sequence independent of profile and visiting/worker order.
- const fullIds=[...new Set(COLLECTIONS.filter(k=>k!=='signs'&&k!=='groups').flatMap(k=>(state[k]||[]).map(r=>r.id)))].sort(compare);
- const seq=new Map(fullIds.map((id,i)=>[id,i]));
- const input={};for(const [key,value] of Object.entries(state.input))if(typeof value!=='function'&&key!=='SL')input[key]=value;
- const out={version:1,profile,input:jsonCopy(input),choices:jsonCopy(state.choices),items:[],wires:[],colliders:jsonCopy(state.colliders),stats:jsonCopy(state.stats),facades:[],signs:[],bikes:[],bikeRows:[],decals:[],seats:[],groups:[],ownership:[],
-  passIds:[],passCounts:{1:0,2:0,3:0,4:0,5:0,6:0,7:0,8:0},rejections:jsonCopy(selected.rejections),rejectionCounts:jsonCopy(selected.rejectionCounts),capReasons:jsonCopy(selected.capReasons),
-  completeness:jsonCopy(state.input.completeness),decisionDiagnostics:jsonCopy(state.decisionDiagnostics),bikeLods:jsonCopy(selected.bikeLods),profilePolicy:jsonCopy(STREET_RULES.caps.instances[profile])};
+ const ids=new Set();
+ for(const k of COLLECTIONS)if(k!=='signs'&&k!=='groups')for(const r of state[k]||[]){ids.add(r.id);yield* cp();}
+ const fullIds=yield* arraySteps(ids,cp);yield* stableSortSteps(fullIds,compare,cp);
+ const seq=new Map();for(let i=0;i<fullIds.length;i++){seq.set(fullIds[i],i);yield* cp();}
+ const input={};for(const [key,value] of Object.entries(state.input)){if(typeof value!=='function'&&key!=='SL')input[key]=value;yield* cp();}
+ const out={version:1,profile,input:yield* copySteps(input,cp),choices:yield* copySteps(state.choices,cp),items:[],wires:[],colliders:yield* copySteps(state.colliders,cp),stats:yield* copySteps(state.stats,cp),facades:[],signs:[],bikes:[],bikeRows:[],decals:[],seats:[],groups:[],ownership:[],
+  passIds:[],passCounts:{1:0,2:0,3:0,4:0,5:0,6:0,7:0,8:0},rejections:yield* copySteps(selected.rejections,cp),rejectionCounts:yield* copySteps(selected.rejectionCounts,cp),capReasons:yield* copySteps(selected.capReasons,cp),
+  completeness:yield* copySteps(state.input.completeness,cp),decisionDiagnostics:yield* copySteps(state.decisionDiagnostics,cp),bikeLods:yield* copySteps(selected.bikeLods,cp),profilePolicy:yield* copySteps(STREET_RULES.caps.instances[profile],cp)};
  for(const key of COLLECTIONS){
-  const rows=[...(selected[key]||[])].sort((a,b)=>compare(a.id,b.id));
-  out[key]=rows.map(row=>{
-   const rec=jsonCopy(row);if(key!=='signs'&&key!=='groups')rec.seq=seq.get(row.id);return rec;
-  });
+  const rows=yield* arraySteps(selected[key]||[],cp);yield* stableSortSteps(rows,(a,b)=>compare(a.id,b.id),cp);
+  out[key]=[];
+  for(const row of rows){const rec=yield* copySteps(row,cp);if(key!=='signs'&&key!=='groups')rec.seq=seq.get(row.id);out[key].push(rec);yield* cp();}
  }
- out.wires=trimWires(out.wires,profile);
+ const wires=[];for(const row of out.wires){wires.push(...trimWires([row],profile));yield* cp();}out.wires=wires;
  const passes=new Set(state.passIds||[]);
  for(const key of COLLECTIONS)if(key!=='signs'&&key!=='groups')for(const row of out[key]){
   const pass=row.pass??(key==='wires'?2:['pole','attachment','lamp','meter'].includes(row.kind)?1:null);
-  if(Number.isInteger(pass)){passes.add(pass);out.passCounts[pass]=(out.passCounts[pass]||0)+1;}
+  if(Number.isInteger(pass)){passes.add(pass);out.passCounts[pass]=(out.passCounts[pass]||0)+1;}yield* cp();
  }
- out.passIds=[...passes].sort((a,b)=>a-b);
- const visible=new Set(placementRows.map(r=>r.id));
- out.ownership=jsonCopy(state.ownership.filter(r=>!r.id||visible.has(r.id)));
+ out.passIds=yield* arraySteps(passes,cp);yield* stableSortSteps(out.passIds,(a,b)=>a-b,cp);
+ const visible=new Set();for(const r of placementRows){visible.add(r.id);yield* cp();}
+ out.ownership=yield* copySteps(yield* filterSteps(state.ownership,r=>!r.id||visible.has(r.id),cp),cp);
  out.stats.items=out.items.length;out.stats.wires=out.wires.length;
  out.stats.collections=Object.fromEntries(COLLECTIONS.map(k=>[k,out[k].length]));
  // No callbacks, Maps, caller references or nonfinite numbers cross the final ABI.
- return frozen(jsonCopy(out));
+ return yield* freezeSteps(yield* copySteps(out,cp),cp);
 }
