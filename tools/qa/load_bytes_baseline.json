@@ -1,17 +1,151 @@
 {
   "schema": "NYD_LOAD_BYTES_V1",
-  "status": "UNMEASURED",
-  "sourceSha": "ad37da55eb9216e1214e1d3bed643e2f106bee81",
+  "sourceSha": "f8f57a3fd72f6f6444739b6606583e02c6fc4ed3",
   "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
   "transfer": "uncompressed loopback bytes, not production brotli",
-  "reason": "Required existing refs/heads/assets-storage and refs/remotes/origin/assets-storage are both absent on this Mac. Asset ancestry could not be established; no browser was launched. This is not a measured baseline and checkLoadBytes rejects its null byte values.",
-  "profiles": {
-    "T1": { "bytes": null, "byType": null, "captureId": null, "reason": "capture blocked by asset-ref prerequisite" },
-    "T2M": { "bytes": null, "byType": null, "captureId": null, "reason": "capture blocked by asset-ref prerequisite" },
-    "T3": { "bytes": null, "byType": null, "captureId": null, "reason": "capture blocked by asset-ref prerequisite" }
+  "timestamp": "2026-11-11T14:35:02.051Z",
+  "config": {
+    "id": "NYD_CPU_COLD_V4",
+    "headless": true,
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "deviceScaleFactor": 1,
+    "locale": "en-US",
+    "seed": 138,
+    "serviceWorkers": "block",
+    "cacheDisabled": true,
+    "storage": "fresh BrowserContext per capture",
+    "chromeArgs": [
+      "--use-angle=swiftshader",
+      "--enable-unsafe-swiftshader",
+      "--remote-debugging-port=0",
+      "--disable-background-timer-throttling",
+      "--disable-renderer-backgrounding",
+      "--disable-backgrounding-occluded-windows"
+    ],
+    "route": "/index.html?qa=1&gfx2=core&qaTier=<tier>&qaProfile=<profile>&v2=1&server=off&time=10:00&timefreeze=1&weather=clear",
+    "weather": "clear",
+    "time": "10:00",
+    "timefreeze": true,
+    "profileTiers": {
+      "T1": 1,
+      "T2M": 2,
+      "T3": 3
+    },
+    "appearance": "male",
+    "cutoff": "world-started + title hidden + enabled whenV2Ready(frame gameCtx), first subsequent frame requestWillBeSent marker",
+    "network": "browser-level flat CDP autoAttachRelated before navigation; native Network.setBlockedURLs allows only the capture origin and generated blob/data URLs; worktree first, pinned full/lite cache fallback, no substitution",
+    "blockedURLPatterns": [
+      "allow <capture-origin>/*",
+      "allow blob:*",
+      "allow data:*",
+      "block *://*:*/*"
+    ],
+    "cpuTiming": "diagnostic only; no GPU, FPS, production or phone claim"
   },
-  "config": null,
-  "browser": null,
-  "meta": null,
-  "unsupportedReason": "No capture configuration or browser observation was executed. The proposed fixed configuration is recorded in the import-safe capture tool."
+  "browser": {
+    "name": "Chromium",
+    "version": "157.0.8103.51"
+  },
+  "machine": {
+    "platform": "darwin",
+    "arch": "arm64",
+    "release": "27.2.0",
+    "model": "Apple M5 Ultra"
+  },
+  "meta": {
+    "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+    "transfer": "uncompressed loopback bytes, not production brotli",
+    "config": {
+      "id": "NYD_CPU_COLD_V4",
+      "headless": true,
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "deviceScaleFactor": 1,
+      "locale": "en-US",
+      "seed": 138,
+      "serviceWorkers": "block",
+      "cacheDisabled": true,
+      "storage": "fresh BrowserContext per capture",
+      "chromeArgs": [
+        "--use-angle=swiftshader",
+        "--enable-unsafe-swiftshader",
+        "--remote-debugging-port=0",
+        "--disable-background-timer-throttling",
+        "--disable-renderer-backgrounding",
+        "--disable-backgrounding-occluded-windows"
+      ],
+      "route": "/index.html?qa=1&gfx2=core&qaTier=<tier>&qaProfile=<profile>&v2=1&server=off&time=10:00&timefreeze=1&weather=clear",
+      "weather": "clear",
+      "time": "10:00",
+      "timefreeze": true,
+      "profileTiers": {
+        "T1": 1,
+        "T2M": 2,
+        "T3": 3
+      },
+      "appearance": "male",
+      "cutoff": "world-started + title hidden + enabled whenV2Ready(frame gameCtx), first subsequent frame requestWillBeSent marker",
+      "network": "browser-level flat CDP autoAttachRelated before navigation; native Network.setBlockedURLs allows only the capture origin and generated blob/data URLs; worktree first, pinned full/lite cache fallback, no substitution",
+      "blockedURLPatterns": [
+        "allow <capture-origin>/*",
+        "allow blob:*",
+        "allow data:*",
+        "block *://*:*/*"
+      ],
+      "cpuTiming": "diagnostic only; no GPU, FPS, production or phone claim"
+    },
+    "browser": {
+      "name": "Chromium",
+      "version": "157.0.8103.51"
+    }
+  },
+  "profiles": {
+    "T1": {
+      "bytes": 45454053,
+      "byType": {
+        "JS": 22349758,
+        "GLB": 8309216,
+        "image": 5129641,
+        "audio": 91627,
+        "font": 335264,
+        "JSON": 8708066,
+        "CSS-HTML": 530481,
+        "other": 0
+      },
+      "captureId": "baseline-T1-65fe8eac-08a1-468e-bfbc-f152ae38bf7d"
+    },
+    "T2M": {
+      "bytes": 53108870,
+      "byType": {
+        "JS": 22349758,
+        "GLB": 13768052,
+        "image": 7292534,
+        "audio": 109647,
+        "font": 350332,
+        "JSON": 8708066,
+        "CSS-HTML": 530481,
+        "other": 0
+      },
+      "captureId": "baseline-T2M-215bff01-2eff-4b24-83c4-f5df2e566864"
+    },
+    "T3": {
+      "bytes": 54333951,
+      "byType": {
+        "JS": 22258434,
+        "GLB": 15260248,
+        "image": 7222716,
+        "audio": 109647,
+        "font": 350332,
+        "JSON": 8635845,
+        "CSS-HTML": 496729,
+        "other": 0
+      },
+      "captureId": "baseline-T3-744d2e4c-eb9b-45db-a405-39f7c49f7018"
+    }
+  }
 }

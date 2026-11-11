@@ -4,7 +4,7 @@ import { pathToFileURL } from 'node:url';
 export const TRANSFER = 'uncompressed loopback bytes, not production brotli';
 export const PROFILE_TIERS = Object.freeze({ T1: 1, T2M: 2, T3: 3 });
 export const BYTE_TYPES = Object.freeze(['JS', 'GLB', 'image', 'audio', 'font', 'JSON', 'CSS-HTML', 'other']);
-const DISPATCH_SHA = 'ad37da55eb9216e1214e1d3bed643e2f106bee81';
+const DISPATCH_SHA = 'f8f57a3fd72f6f6444739b6606583e02c6fc4ed3';
 const MARKER = '/__nyd_cutoff';
 const volatile = new Set(['sourceSha', 'captureId', 'timestamp']);
 const canonical = (value, omitted = volatile) => {
@@ -75,6 +75,8 @@ export function accountingEvent(method, params, sessionId = 'page') {
     'errorText', 'canceled', 'blockedReason'];
   const p = Object.fromEntries(fields.filter(key => params[key] !== undefined).map(key => [key, params[key]]));
   if (params.request) p.request = { url: params.request.url, method: params.request.method };
+  if (params.targetInfo) p.targetInfo = Object.fromEntries(['targetId', 'type', 'url'].map(key => [key, params.targetInfo[key]]));
+  if (params.waitingForDebugger !== undefined) p.waitingForDebugger = params.waitingForDebugger;
   for (const key of ['response', 'redirectResponse']) if (params[key]) {
     const r = params[key];
     p[key] = Object.fromEntries(['url', 'status', 'mimeType', 'encodedDataLength', 'fromDiskCache',
@@ -108,18 +110,30 @@ export function accountLoadEvents(events, requestedCutoff) {
     loadingFinished: 0, loadingFinishedAfterCutoff: 0, excludedMarker: 0 };
   function response(row, value, timestamp) {
     row.status = value.status; row.mime = value.mimeType ?? ''; row.responseAt = timestamp;
-    row.responseEncoded = value.encodedDataLength ?? null;
+    row.responseEncoded = row.generated && value.encodedDataLength === -1 ? null : value.encodedDataLength ?? null;
     if (timestamp <= cutoff) row.responseEncodedAtCutoff = row.responseEncoded;
     row.cached ||= !!(value.fromDiskCache || value.fromPrefetchCache);
     row.fromServiceWorker ||= value.fromServiceWorker === true;
     if (!Number.isInteger(row.status) || row.status < 100 || row.status > 599) reasons.push(`${row.id}: missing/invalid response status`);
-    if (!validBytes(row.responseEncoded)) reasons.push(`${row.id}: missing/invalid response encodedDataLength`);
+    if (!validBytes(row.responseEncoded) && !(row.generated && value.encodedDataLength === -1))
+      reasons.push(`${row.id}: missing/invalid response encodedDataLength`);
   }
   for (const { method, sessionId = 'page', params: p = {} } of unique) {
     if (!method?.startsWith('Network.')) continue;
     if (!p.requestId) { reasons.push(`${method}: missing request identity`); continue; }
     const requestKey = `${sessionId}:${p.requestId}`;
     let row = current.get(requestKey);
+    // Chromium can emit a worker entry's request/response in its parent
+    // session, then body/finish in the attached worker session. Only an
+    // unambiguous existing request can supply that handoff; independent
+    // requests that happen to share an ID retain their session identities.
+    if (!row && method !== 'Network.requestWillBeSent') {
+      const candidates = inventory.filter(candidate => candidate.requestId === p.requestId && !candidate.redirected);
+      if (candidates.length === 1) {
+        row = candidates[0]; current.set(requestKey, row);
+        if (!row.sessions.includes(sessionId)) row.sessions.push(sessionId);
+      }
+    }
     if (method === 'Network.requestWillBeSent') {
       if (row && !p.redirectResponse) reasons.push(`${row.id}: request id reused without redirectResponse`);
       if (p.redirectResponse) {
@@ -128,11 +142,12 @@ export function accountLoadEvents(events, requestedCutoff) {
       }
       const hop = row ? row.hop + 1 : 0;
       row = { id: `${requestKey}#${hop}`, requestId: p.requestId, sessionId, hop, url: p.request?.url ?? '',
-        method: p.request?.method ?? null,
+        method: p.request?.method ?? null, sessions: [sessionId], generated: /^(?:blob|data):/.test(p.request?.url ?? ''),
         start: p.timestamp, resource: p.type ?? '', excluded: isMarker(p.request?.url),
         bytes: 0, postCutoffBytes: 0, dataEvents: 0, decodedDataLength: 0,
         cached: false, fromServiceWorker: false, finished: false, failed: null, redirected: false };
       current.set(requestKey, row); inventory.push(row);
+      if (row.generated) row.unsupportedReason = 'generated URL has no HTTP transfer; CDP may report unavailable totals as -1';
       if (!row.url || !row.method) reasons.push(`${row.id}: missing request URL/method`);
     } else if (!row) { reasons.push(`${p.requestId}: ${method} has no requestWillBeSent`); continue; }
     if (method !== 'Network.requestServedFromCache' && !validBytes(p.timestamp))
@@ -145,16 +160,19 @@ export function accountLoadEvents(events, requestedCutoff) {
         reasons.push(`${row.id}: missing/invalid dataReceived byte accounting`); continue;
       }
       row.dataEvents++; row.decodedDataLength += p.dataLength;
+      if (row.generated && p.encodedDataLength !== 0) reasons.push(`${row.id}: generated URL reported unexpected encoded transfer bytes`);
       if (row.excluded) totals.excludedMarker += p.encodedDataLength;
       else if (p.timestamp <= cutoff) { row.bytes += p.encodedDataLength; totals.dataReceived += p.encodedDataLength; }
       else { row.postCutoffBytes += p.encodedDataLength; totals.postCutoffDataReceived += p.encodedDataLength; }
     }
     if (method === 'Network.loadingFinished') {
       if (row.finished) reasons.push(`${row.id}: multiple distinct loadingFinished events`);
-      row.finished = true; row.end = p.timestamp; row.loadingFinishedEncoded = p.encodedDataLength;
-      if (!validBytes(p.encodedDataLength)) reasons.push(`${row.id}: missing/invalid loadingFinished accounting`);
+      row.finished = true; row.end = p.timestamp;
+      row.loadingFinishedEncoded = row.generated && p.encodedDataLength === -1 ? null : p.encodedDataLength;
+      if (!validBytes(row.loadingFinishedEncoded) && !(row.generated && p.encodedDataLength === -1))
+        reasons.push(`${row.id}: missing/invalid loadingFinished accounting`);
     }
-    if (method === 'Network.loadingFailed') { row.failed = p.errorText || 'request failed'; row.end = p.timestamp; }
+    if (method === 'Network.loadingFailed') { row.failed = p.errorText || (p.blockedReason ? `blocked: ${p.blockedReason}` : 'request failed'); row.end = p.timestamp; }
   }
   for (const row of inventory) {
     row.type = byteType(row.url, row.mime, row.resource);
@@ -172,8 +190,10 @@ export function accountLoadEvents(events, requestedCutoff) {
     if (row.fromServiceWorker) reasons.push(`${row.id}: fromServiceWorker response`);
     if (row.status >= 400) reasons.push(`${row.id}: HTTP ${row.status}`);
     if (row.failed) reasons.push(`${row.id}: ${row.failed}`);
+    if (row.dataEvents && row.status === undefined) reasons.push(`${row.id}: body data without response accounting`);
     if (row.finished && row.status === undefined) reasons.push(`${row.id}: finished without response accounting`);
-    if (row.finished && !row.dataEvents && row.loadingFinishedEncoded > 0 && ![204, 205].includes(row.status))
+    if (row.finished && !row.dataEvents && row.loadingFinishedEncoded > 0 &&
+        row.loadingFinishedEncoded !== row.responseEncoded && ![204, 205].includes(row.status))
       reasons.push(`${row.id}: finished transfer has no dataReceived accounting`);
   }
   if (!inventory.some(row => !row.excluded && row.start <= cutoff && row.dataEvents > 0)) reasons.push('no accounted body data before cutoff');
@@ -301,21 +321,33 @@ export async function main(argv = process.argv.slice(2)) {
   if (process.platform === 'darwin' && !process.env.CHROME_PATH) throw new Error('CHROME_PATH is required on darwin');
   const { PW_URL } = await import('./pw.mjs');
   const { chromium } = await import(PW_URL.startsWith('/') ? pathToFileURL(PW_URL).href : PW_URL);
-  const chromeArgs = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--disable-background-timer-throttling',
+  const chromeArgs = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--remote-debugging-port=0', '--disable-background-timer-throttling',
     '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'];
-  const config = { id: 'NYD_CPU_COLD_V1', viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1,
+  const config = { id: 'NYD_CPU_COLD_V4', headless: true, viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1,
     locale: 'en-US', seed: 138, serviceWorkers: 'block', cacheDisabled: true, storage: 'fresh BrowserContext per capture',
     chromeArgs, route: '/index.html?qa=1&gfx2=core&qaTier=<tier>&qaProfile=<profile>&v2=1&server=off&time=10:00&timefreeze=1&weather=clear',
     weather: 'clear', time: '10:00', timefreeze: true, profileTiers: PROFILE_TIERS, appearance: 'male',
     cutoff: 'world-started + title hidden + enabled whenV2Ready(frame gameCtx), first subsequent frame requestWillBeSent marker',
-    network: 'loopback only; worktree first, pinned full/lite cache fallback, no substitution', cpuTiming: 'diagnostic only; no GPU, FPS, production or phone claim' };
+    network: 'browser-level flat CDP autoAttachRelated before navigation; native Network.setBlockedURLs allows only the capture origin and generated blob/data URLs; worktree first, pinned full/lite cache fallback, no substitution',
+    blockedURLPatterns: ['allow <capture-origin>/*', 'allow blob:*', 'allow data:*', 'block *://*:*/*'],
+    cpuTiming: 'diagnostic only; no GPU, FPS, production or phone claim' };
   const mime = { '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.wasm': 'application/wasm',
     '.glb': 'model/gltf-binary', '.ktx2': 'image/ktx2', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg',
     '.webp': 'image/webp', '.avif': 'image/avif', '.gif': 'image/gif', '.svg': 'image/svg+xml', '.ico': 'image/x-icon',
     '.ogg': 'audio/ogg', '.opus': 'audio/ogg', '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.m4a': 'audio/mp4',
     '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.otf': 'font/otf', '.css': 'text/css', '.html': 'text/html' };
   const access = [], accessStream = createWriteStream(path.join(out, 'access.jsonl'), { flags: 'wx' });
-  let activeCapture = null, browser, server, stopping = false;
+  let activeCapture = null, browser, server, debugSocket, receiveCdp, stopping = false, commandId = 0;
+  const cdpCommands = new Map();
+  const cdpSend = (method, params = {}, sessionId) => {
+    const id = ++commandId;
+    const result = new Promise((resolve, reject) => {
+      cdpCommands.set(id, { resolve, reject });
+      try { debugSocket.send(JSON.stringify({ id, method, params, ...(sessionId ? { sessionId } : {}) })); }
+      catch (error) { cdpCommands.delete(id); reject(error); }
+    });
+    return deadline(result, 10000, `CDP ${method}`).finally(() => cdpCommands.delete(id));
+  };
   const serverErrors = [];
   const stop = () => { stopping = true; if (browser) browser.close().catch(() => {}); };
   process.once('SIGINT', stop); process.once('SIGTERM', stop);
@@ -329,6 +361,7 @@ export async function main(argv = process.argv.slice(2)) {
         if (access.length >= 100000 || accessStream.writableLength > 2 * 1024 * 1024) {
           // Backpressure is bounded by aborting the job before it can grow indefinitely.
           serverErrors.push('access-log bound/backpressure exceeded'); stopping = true;
+          browser?.close().catch(() => {}); return;
         }
         access.push(entry);
       });
@@ -357,7 +390,35 @@ export async function main(argv = process.argv.slice(2)) {
     server.requestTimeout = 120000; server.headersTimeout = 30000;
     await deadline(new Promise((resolve, reject) => { server.once('error', reject); server.listen(0, '127.0.0.1', resolve); }), 10000, 'loopback server startup');
     const origin = `http://127.0.0.1:${server.address().port}`;
-    browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, headless: true, args: chromeArgs, timeout: 60000 });
+    browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, headless: config.headless, args: chromeArgs, timeout: 60000 });
+    // A separate browser-level observer can pause worker targets before their
+    // initial response. Page-level nested sessions attach too late in Chromium.
+    const control = await deadline(browser.newBrowserCDPSession(), 10000, 'browser CDP control');
+    try {
+      const { arguments: launchArguments } = await deadline(control.send('Browser.getBrowserCommandLine'), 10000, 'owned browser command line');
+      const profileDirectory = launchArguments.find(arg => arg.startsWith('--user-data-dir='))?.slice('--user-data-dir='.length);
+      if (!profileDirectory) throw new Error('owned Chromium profile directory unavailable');
+      const [port, endpoint] = (await fs.readFile(path.join(profileDirectory, 'DevToolsActivePort'), 'utf8')).trim().split('\n');
+      if (!/^\d+$/.test(port) || !/^\/devtools\/browser\/[a-zA-Z0-9-]+$/.test(endpoint)) throw new Error('invalid owned loopback CDP endpoint');
+      debugSocket = new WebSocket(`ws://127.0.0.1:${port}${endpoint}`);
+      await deadline(new Promise((resolve, reject) => {
+        debugSocket.addEventListener('open', resolve, { once: true });
+        debugSocket.addEventListener('error', () => reject(new Error('loopback CDP connection failed')), { once: true });
+      }), 10000, 'loopback CDP connection');
+      debugSocket.addEventListener('message', ({ data }) => {
+        try {
+          const value = JSON.parse(data);
+          if (value.id && cdpCommands.has(value.id)) {
+            const pending = cdpCommands.get(value.id);
+            if (value.error) pending.reject(new Error(value.error.message)); else pending.resolve(value.result);
+          } else receiveCdp?.(value);
+        } catch (error) { serverErrors.push(`CDP observer: ${error.message}`); }
+      });
+      debugSocket.addEventListener('close', () => {
+        for (const pending of cdpCommands.values()) pending.reject(new Error('CDP connection closed'));
+        if (activeCapture && !stopping) serverErrors.push('CDP connection closed during capture');
+      });
+    } finally { await deadline(control.detach(), 10000, 'browser control detach'); }
     setup.browserLaunched = true; setup.config = config; setup.browser = { name: 'Chromium', version: browser.version() };
     await json('setup.json', setup);
     const meta = { assetsSha, transfer: TRANSFER, config, browser: setup.browser };
@@ -372,16 +433,11 @@ export async function main(argv = process.argv.slice(2)) {
       const pg = await ctx.newPage(), events = [], errors = [];
       const raw = createWriteStream(path.join(out, `${captureId}.cdp.jsonl.gz`), { flags: 'wx' });
       const gzip = createGzip(); const saved = pipeline(gzip, raw); saved.catch(() => {});
-      let eventBytes = 0, recorderError, session, listeners = [], commandId = 0;
-      const workerCommands = new Map();
+      let eventBytes = 0, recorderError;
+      const observerSessions = new Set(), attachments = new Set(), networkSetup = [];
       try {
         return await deadline((async () => {
           pg.on('pageerror', e => errors.push(e.message));
-          await ctx.route('**/*', route => {
-            const url = new URL(route.request().url());
-            if (url.origin === origin) return route.continue();
-            errors.push(`non-loopback request blocked: ${url.origin}${url.pathname}`); return route.abort('blockedbyclient');
-          });
           await ctx.addInitScript(seed => {
             let state = seed >>> 0;
             Math.random = () => { state = (Math.imul(1664525, state) + 1013904223) >>> 0; return state / 4294967296; };
@@ -392,7 +448,6 @@ export async function main(argv = process.argv.slice(2)) {
             }, { once: true });
           }, config.seed);
           await ctx.addInitScript({ content: `window.__nydStep = ${playableStep.toString()};` });
-          session = await ctx.newCDPSession(pg);
           const methods = ['Network.requestWillBeSent', 'Network.responseReceived', 'Network.dataReceived',
             'Network.loadingFinished', 'Network.loadingFailed', 'Network.requestServedFromCache'];
           const record = (method, params, source = 'page') => {
@@ -404,42 +459,42 @@ export async function main(argv = process.argv.slice(2)) {
               gzip.write(line);
               events.push(event);
           };
-          for (const method of methods) {
-            const listener = params => record(method, params);
-            session.on(method, listener); listeners.push([method, listener]);
-          }
-          // Worker fetches have their own Network domain. Enable it before
-          // resuming each worker, preserving the browser's monotonic timestamps.
-          const workerSend = (sessionId, method, params = {}) => {
-            const id = ++commandId;
-            const ack = new Promise((resolve, reject) => workerCommands.set(id, { resolve, reject }));
-            const sent = session.send('Target.sendMessageToTarget', { sessionId, message: JSON.stringify({ id, method, params }) });
-            return deadline(Promise.all([sent, ack]), 10000, `worker ${method}`).finally(() => workerCommands.delete(id));
+          const control = await ctx.newCDPSession(pg);
+          let targetInfo;
+          try { ({ targetInfo } = await control.send('Target.getTargetInfo')); } finally { await control.detach(); }
+          let pageReadyResolve, pageReadyReject;
+          const pageReady = new Promise((resolve, reject) => { pageReadyResolve = resolve; pageReadyReject = reject; });
+          pageReady.catch(() => {});
+          receiveCdp = value => {
+            if (methods.includes(value.method) && observerSessions.has(value.sessionId)) record(value.method, value.params, value.sessionId);
+            if (value.method !== 'Target.attachedToTarget') return;
+            const { sessionId, targetInfo: target, waitingForDebugger } = value.params;
+            observerSessions.add(sessionId);
+            record(value.method, { targetInfo: target, waitingForDebugger }, sessionId);
+            const attachment = (async () => {
+              if (!['page', 'worker', 'shared_worker'].includes(target.type) || (target.type === 'page' && target.targetId !== targetInfo.targetId))
+                throw new Error(`unexpected attached target ${target.type}`);
+              await cdpSend('Network.enable', {}, sessionId);
+              await cdpSend('Network.setCacheDisabled', { cacheDisabled: true }, sessionId);
+              // Native blocking leaves allowed requests on Chromium's normal
+              // loader path. Fetch interception can stall them behind a busy
+              // software-rendered main thread and trigger client timeouts.
+              await cdpSend('Network.setBlockedURLs', { urlPatterns: [
+                { urlPattern: `${origin}/*`, block: false },
+                { urlPattern: 'blob:*', block: false }, { urlPattern: 'data:*', block: false },
+                { urlPattern: '*://*:*/*', block: true },
+              ] }, sessionId);
+              networkSetup.push({ sessionId, targetId: target.targetId, type: target.type,
+                networkEnabled: true, cacheDisabled: true, nativeLoopbackPolicy: true, waitingForDebugger });
+              await cdpSend('Runtime.runIfWaitingForDebugger', {}, sessionId);
+              if (target.targetId === targetInfo.targetId) pageReadyResolve();
+            })();
+            attachments.add(attachment);
+            attachment.catch(error => { recorderError ||= `target accounting unavailable: ${error.message}`; pageReadyReject(error); })
+              .finally(() => attachments.delete(attachment));
           };
-          const workerMessage = ({ sessionId, message }) => {
-            try {
-              const value = JSON.parse(message);
-              if (value.id && workerCommands.has(value.id)) {
-                const pending = workerCommands.get(value.id);
-                if (value.error) pending.reject(new Error(value.error.message)); else pending.resolve(value.result);
-              } else if (methods.includes(value.method)) record(value.method, value.params, sessionId);
-            } catch (error) { recorderError ||= `worker CDP message: ${error.message}`; }
-          };
-          const workerAttached = ({ sessionId, targetInfo }) => {
-            (async () => {
-              if (!['worker', 'shared_worker', 'service_worker'].includes(targetInfo.type)) throw new Error(`unsupported attached target ${targetInfo.type}`);
-              if (targetInfo.type === 'service_worker') throw new Error('service worker attached despite serviceWorkers:block');
-              await workerSend(sessionId, 'Network.enable');
-              await workerSend(sessionId, 'Network.setCacheDisabled', { cacheDisabled: true });
-              await workerSend(sessionId, 'Runtime.runIfWaitingForDebugger');
-            })().catch(error => { recorderError ||= `worker accounting unavailable: ${error.message}`; });
-          };
-          for (const [method, listener] of [['Target.receivedMessageFromTarget', workerMessage], ['Target.attachedToTarget', workerAttached]]) {
-            session.on(method, listener); listeners.push([method, listener]);
-          }
-          await session.send('Network.enable');
-          await session.send('Network.setCacheDisabled', { cacheDisabled: true });
-          await session.send('Target.setAutoAttach', { autoAttach: true, waitForDebuggerOnStart: true, flatten: false });
+          await cdpSend('Target.autoAttachRelated', { targetId: targetInfo.targetId, waitForDebuggerOnStart: true });
+          await deadline(pageReady, 10000, 'page Network domains before navigation');
           const url = `${origin}/index.html?qa=1&gfx2=core&qaTier=${PROFILE_TIERS[profile]}&qaProfile=${profile}&v2=1&server=off&time=10:00&timefreeze=1&weather=clear`;
           await pg.goto(url, { waitUntil: 'domcontentloaded', timeout: 120000 });
           await pg.waitForFunction(() => !!window.__hp?.gfx?.pipeline?.describe, null, { timeout: 480000 });
@@ -493,6 +548,11 @@ export async function main(argv = process.argv.slice(2)) {
           const predicate = await pg.evaluate(() => ({ ...window.__nydPredicate, world: { observed: window.__nydWorld.observed, at: window.__nydWorld.at },
             actual: window.__nydActual ?? null, markerStatus: window.__nydMarkerStatus ?? null, markerError: window.__nydMarkerError ?? null }));
           await pg.screenshot({ path: path.join(out, `${captureId}.png`), timeout: 30000 });
+          // End the observation window before calculating and serializing it.
+          // Otherwise asynchronous evidence writes can append later completion
+          // events to the raw archive after its reconciliation was calculated.
+          receiveCdp = null;
+          const accountedEventCount = events.length;
           const accounting = accountLoadEvents(events);
           const accessRows = access.filter(row => row.captureId === captureId);
           const actual = predicate.actual;
@@ -517,22 +577,25 @@ export async function main(argv = process.argv.slice(2)) {
           const sample = { schema: 'NYD_LOAD_BYTES_V1', sourceSha, assetsSha, transfer: TRANSFER, captureId,
             timestamp: new Date().toISOString(), phase, profile, configId: config.id, machine: setup.machine, browser: setup.browser,
             config, meta, actual, bytes: accounting.bytes, byType: accounting.byType, cutoff: accounting.cutoff,
-            predicate, accounting, accessRows, ok: reasons.length === 0, reasons: [...new Set(reasons)] };
+            predicate, networkSetup, accountedEventCount, accounting, accessRows, ok: reasons.length === 0, reasons: [...new Set(reasons)] };
           await json(`${captureId}.json`, sample);
           if (!sample.ok) throw new Error(`capture ${captureId} failed: ${sample.reasons.join('; ')}`);
           return sample;
         })(), 720000, `capture ${captureId}`, () => { ctx.close().catch(() => {}); });
       } catch (error) {
+        receiveCdp = null;
         let predicate = null;
         try { predicate = await deadline(pg.evaluate(() => window.__nydPredicate ?? null), 3000, 'failure predicate'); } catch { /* page may already be closed */ }
         await json(`${captureId}.failure.json`, { schema: 'NYD_LOAD_BYTES_V1', sourceSha, assetsSha, transfer: TRANSFER,
           captureId, phase, profile, timestamp: new Date().toISOString(), machine: setup.machine, browser: setup.browser, config, meta,
           actual: null, unsupportedReason: 'capture failed before a validated sample was returned',
-          error: error.message, recorderError: recorderError ?? null, predicate, accounting: accountLoadEvents(events) });
+          error: error.message, recorderError: recorderError ?? null, predicate, networkSetup,
+          accountedEventCount: events.length, accounting: accountLoadEvents(events) });
         throw error;
       } finally {
-        if (session) for (const [method, listener] of listeners) session.off(method, listener);
-        for (const pending of workerCommands.values()) pending.reject(new Error('capture closed'));
+        receiveCdp = null;
+        await Promise.allSettled([...attachments]);
+        await Promise.allSettled([...observerSessions].map(sessionId => cdpSend('Target.detachFromTarget', { sessionId })));
         gzip.end();
         const cleanup = await Promise.allSettled([deadline(saved, 10000, 'CDP evidence flush'), deadline(ctx.close(), 20000, 'context close')]);
         activeCapture = null;
@@ -565,11 +628,17 @@ export async function main(argv = process.argv.slice(2)) {
   } finally {
     process.removeListener('SIGINT', stop); process.removeListener('SIGTERM', stop);
     const cleanup = [];
+    receiveCdp = null;
+    if (debugSocket && debugSocket.readyState !== WebSocket.CLOSED) {
+      const closed = new Promise(resolve => debugSocket.addEventListener('close', resolve, { once: true }));
+      debugSocket.close(); cleanup.push(deadline(closed, 5000, 'CDP socket close'));
+    }
     if (browser) cleanup.push(deadline(browser.close(), 20000, 'browser close'));
     if (server) { server.closeAllConnections(); cleanup.push(deadline(new Promise(resolve => server.close(resolve)), 10000, 'server close')); }
     cleanup.push(deadline(new Promise((resolve, reject) => { accessStream.once('finish', resolve); accessStream.once('error', reject); accessStream.end(); }), 10000, 'access log flush'));
     const results = await Promise.allSettled(cleanup);
-    for (const result of results) if (result.status === 'rejected') console.error(`cleanup failed: ${result.reason.message}`);
+    const failed = results.filter(result => result.status === 'rejected');
+    if (failed.length) throw new Error(`owned resource cleanup failed: ${failed.map(result => result.reason.message).join('; ')}`);
   }
 }
 
