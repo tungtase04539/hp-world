@@ -21,13 +21,31 @@ export function initHome(game) {
   const link=el('link');link.rel='stylesheet';link.href='css/home.css';document.head.append(link);
   let room=null,view=null,overlay=null,pollTimer=null,busy=false,pending=null,account=null,online=false,solo=null,selected='home_plant',rotation=0,epoch=0,entering=false,appMount=0;
   const v2=()=>typeof getV2Enabled==='function'&&getV2Enabled();
-  let v2Client=null,phoneDispose=()=>{};
-  const api={get active(){return !!room;},get snapshot(){return room;},render:r=>{if(v2()&&view)view.update({hour:gameHourFloat(Date.now()),playerId:online?account:'solo'});view?.render(r);},hasHome:()=>true,enter,leave,refreshV2};game.home=api;
+  let v2Client=null,phoneDispose=()=>{},look=null,entry=null,lookReason=null,refreshEpoch=0;
+  const api={get active(){return !!room;},get snapshot(){return room;},render:r=>{if(v2()&&view)view.update({hour:gameHourFloat(Date.now()),playerId:online?account:'solo'});view?.render(r);},hasHome:()=>true,enter,leave,refreshV2,materialStats};game.home=api;
+  function materialStats(){
+    const state=look?.stats(),scene=view?.materialStats?.(),reason=lookReason??(scene?.reason==='bind_failed'?'bind_failed':state?state.reason:scene?.reason??'unavailable');
+    return {...scene,availability:reason==='bind_failed'?'local':state?.availability??'local',profile:state?.profile??null,reason,
+      converted:scene?.converted??0,local:scene?.local??0,byClass:scene?.byClass??{},
+      byReason:scene?.mode==='local'&&reason?{[reason]:scene.local}:scene?.byReason??{},port:state?.port??null};
+  }
+  function makeView(snapshot,materialLook){
+    const opts={tier:game.tier??1,cell:snapshot.cell,houseId:snapshot.houseId},materialPort=materialLook?.materialPort??null;
+    try{return {scene:createHomeScene({...opts,materialPort}),failed:false};}
+    catch(error){if(!materialPort)throw error;materialLook.dispose();return {scene:createHomeScene(opts),failed:true};}
+  }
+  function replaceView(){
+    view?.dispose();view=null;
+    const next=makeView(room,lookReason?null:look);view=next.scene;if(next.failed)lookReason='bind_failed';
+  }
+  const disposeEntry=attempt=>{attempt.look?.dispose();attempt.look=null;};
   async function clientV2(){
     const isSolo=!game.net?.online;
     if(!v2Client||v2Client.solo!==isSolo||!isSolo&&v2Client.account!==game.net.economyAccountId()){
-      const {createHomeClient}=await import('./phone/house.js');v2Client=await createHomeClient({game,solo:isSolo});
-      const {configureHomeScenes}=await import('./interior/home.js');configureHomeScenes(v2Client.tables.furniture);
+      const token=epoch,{createHomeClient}=await import('./phone/house.js');if(token!==epoch)return null;
+      const next=await createHomeClient({game,solo:isSolo});if(token!==epoch)return null;
+      const {configureHomeScenes}=await import('./interior/home.js');if(token!==epoch)return null;
+      configureHomeScenes(next.tables.furniture);v2Client=next;
     }
     return v2Client;
   }
@@ -38,9 +56,12 @@ export function initHome(game) {
   }
   async function refreshV2(state){
     if(!v2()||!room)return;
-    if(online){if(room.owner===account&&state?.activeHome?.houseId!==undefined&&state.activeHome.houseId!==room.houseId){await leave();return enter();}return poll();}
-    const old=room.houseId;room=soloV2Room(await (await clientV2()).state(),room);
-    if(old!==room.houseId){view?.dispose();view=createHomeScene({tier:game.tier??1,cell:room.cell,houseId:room.houseId});}
+    const token=epoch,request=++refreshEpoch;
+    if(online){if(room.owner===account&&state?.activeHome?.houseId!==undefined&&state.activeHome.houseId!==room.houseId){await leave();if(token+1!==epoch||room||entering)return;return enter();}return poll();}
+    const client=await clientV2();if(token!==epoch||request!==refreshEpoch||!room)return;
+    const nextState=await client.state();if(token!==epoch||request!==refreshEpoch||!room)return;
+    const old=room.houseId;room=soloV2Room(nextState,room);
+    if(old!==room.houseId)replaceView();
     view?.update(room);refreshPeople();refreshFloorControls();
   }
   function loadSolo(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&validLayout(s.layout,s.items)&&Array.isArray(s.items)&&s.items.every(i=>FURNITURE.some(f=>f.id===i)))return s;}catch{}
@@ -58,25 +79,37 @@ export function initHome(game) {
   }
   async function enter(target={}){
     if(room||entering||game.interior?.active)return;entering=true;const token=++epoch;
+    const attempt={abort:new AbortController(),look:null,reason:null};entry=attempt;
     online=!!game.net?.online;account=online?game.net.economyAccountId():null;pending=null;
     try{
       const started=performance.now();
-      if(v2())await clientV2();if(token!==epoch)return;
-      if(online){const result=await call('/room',{action:'join',...target});if(token!==epoch)return;room=result;}
-      else if(v2()){room=soloV2Room(await v2Client.state());if(token!==epoch)return;}
+      if(v2()){
+        await clientV2();if(token!==epoch){disposeEntry(attempt);return;}
+        try{
+          const {createHomeLook}=await import('./interior/home_look.js');if(token!==epoch){disposeEntry(attempt);return;}
+          attempt.look=await createHomeLook(game,{signal:attempt.abort.signal});
+        }catch{attempt.reason='adapter_failed';}
+        if(token!==epoch){disposeEntry(attempt);return;}
+      }
+      if(token!==epoch){disposeEntry(attempt);return;}
+      if(online){const result=await call('/room',{action:'join',...target});if(token!==epoch){disposeEntry(attempt);return;}room=result;}
+      else if(v2()){const state=await v2Client.state();if(token!==epoch){disposeEntry(attempt);return;}room=soloV2Room(state);}
       else {solo=loadSolo();room={owner:'solo',layout:solo.layout,revision:solo.revision,people:[{account_id:'solo',display_name:tr("Bạn","You"),x:0,z:0,seat:null}],messages:[],guestLimit:0};}
       // main already sees room during the awaited fade and supplies only the
       // indoor position frame. Switch the mixer before yielding to that frame.
       game.audio?.setInterior?.(true);
-      const mount=()=>{if(token!==epoch)return;if(game.pState?.mounted)game.dismountNow?.();game.releaseKeys?.();closePhone();view=v2()?createHomeScene({tier:game.tier??1,cell:room.cell,houseId:room.houseId}):createHomeScene();view.update(room);game.interior?.adopt({render:r=>api.render(r),leave});mountRoom();};if(game.interior)await game.interior.transition(mount);else mount();
-      if(token!==epoch)return;
+      const mount=()=>{if(token!==epoch)return;if(game.pState?.mounted)game.dismountNow?.();game.releaseKeys?.();closePhone();
+        if(v2()){const next=makeView(room,attempt.look);view=next.scene;lookReason=next.failed?'bind_failed':attempt.reason;}else view=createHomeScene();
+        view.update(room);game.interior?.adopt({render:r=>api.render(r),leave});mountRoom();look=attempt.look;
+      };if(game.interior)await game.interior.transition(mount);else mount();
+      if(token!==epoch){disposeEntry(attempt);return;}
       api.enterMs=performance.now()-started;
       if(!online||game.net?.economyAccountId?.()===account)game.resident?.signal('home:entered');
       if(online)pollTimer=setInterval(poll,1000);
-    }catch(e){if(token===epoch){game.interior?.adopt(null);room=null;view?.dispose();view=null;notice(e);}}finally{if(token===epoch)entering=false;}
+    }catch(e){if(token===epoch){game.interior?.adopt(null);room=null;view?.dispose();view=null;look?.dispose();look=null;lookReason=null;overlay?.remove();overlay=null;document.body.classList.remove('homeInside');if(entry===attempt)entry=null;notice(e);}disposeEntry(attempt);}finally{if(token===epoch)entering=false;}
   }
   async function leave(){
-    ++epoch;entering=false;game.interior?.adopt(null);document.body.classList.remove('homeInside');const wasOnline=online,oldAccount=account;clearInterval(pollTimer);pollTimer=null;room=null;view?.dispose();view=null;overlay?.remove();overlay=null;game.releaseKeys?.();
+    ++epoch;++refreshEpoch;entering=false;entry?.abort.abort();const oldEntry=entry;entry=null;game.interior?.adopt(null);document.body.classList.remove('homeInside');const wasOnline=online,oldAccount=account;clearInterval(pollTimer);pollTimer=null;room=null;view?.dispose();view=null;look?.dispose();look=null;lookReason=null;if(oldEntry)disposeEntry(oldEntry);overlay?.remove();overlay=null;game.releaseKeys?.();
     if(wasOnline)await game.net?.home('/room',{action:'leave'},oldAccount);
   }
   let polling=false;
