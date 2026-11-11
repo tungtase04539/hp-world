@@ -42,6 +42,8 @@ test('G15b REAL HTTP + connected V2 clients: accepted derived area, identical st
   // Expected schedule/geometry comes from canonical data. Production's world
   // wrapper loads those tables itself; this fixture injects no tables option.
   const tables=loadWorldTables(),s=await boot(),clients=[];
+  const logStart=s.app.get('v2bus').on('v2.street.start',p=>console.log('NX108 v2.street.start:',JSON.stringify(p)));
+  const logEnd=s.app.get('v2bus').on('v2.street.end',p=>console.log('NX108 v2.street.end:',JSON.stringify(p)));
   try{
     assert.equal(s.startup.provideAttempts,1);assert.equal(s.startup.provided,1);assert.equal(s.startup.rejected,0);
     assert.equal(s.world,s.app.get('worldV2'));
@@ -51,8 +53,16 @@ test('G15b REAL HTTP + connected V2 clients: accepted derived area, identical st
     assert.equal(s.startup.liveSchedulerTimers,1);assert.equal(s.startup.liveSchedulerSubscriptions,4);
     assert.equal(activeBenches().length,82);
     assert.equal((await getJson(s.game+'/v1/world/state')).status,401);
+    // Boot ran the real scheduler: drain it before players or clock changes.
+    const scheduler=s.world.scheduler;await scheduler.stop();
+    const open=(await s.app.db.query('SELECT area,occurrence_key FROM v2_street_events WHERE ended_at IS NULL ORDER BY area,occurrence_key')).rows;
+    const occupied=new Set(open.map(row=>row.area));
     const realBase=s.app.nowMs(),day=Math.ceil((realBase-EPOCH)/(GAME_DAY_S*1000))+1;
-    const occurrence=streetScheduleForDay(tables,'K1',day).find(e=>e.startHour>0)??streetScheduleForDay(tables,'K2',day).find(e=>e.startHour>0);
+    // Keep K1/K2 preference, then try K3-K8 without altering boot history.
+    const occurrence=['K1','K2','K3','K4','K5','K6','K7','K8'].filter(zone=>!occupied.has(zone))
+      .flatMap(zone=>streetScheduleForDay(tables,zone,day)).find(e=>e.startHour>0);
+    console.log('NX108 boot open events:',JSON.stringify(open));
+    console.log('NX108 occurrence:',JSON.stringify(occurrence));
     assert.ok(occurrence);const start=Math.ceil(EPOCH+(day*24+occurrence.startHour)*GAME_DAY_S*1000/24),end=Math.ceil(EPOCH+(day*24+occurrence.endHour)*GAME_DAY_S*1000/24);
     const clock=s.clock;clock.start=start;clock.end=end;
     // Real accepted movement positions: trusted saved spawn, then STATE through
@@ -71,17 +81,36 @@ test('G15b REAL HTTP + connected V2 clients: accepted derived area, identical st
     const area=occurrence.zone,a=await player('PhoMot',area),b=await player('PhoHai',area),unrelated=await player('PhoXa',area==='K8'?'K7':'K8'),stale=await player('PhoCu',area),cleared=await player('PhoRoi',area),legacy=await player('PhoCuKhongV2',area,CAPS.SOCIAL1);
     // During account setup keep the good clients current without simulating a
     // vehicle or changing ownership/movement flags.
-    a.send();b.send();unrelated.send();legacy.send();await sleep(60);
-    await s.world.scheduler.stop();
+    const refreshedAt=s.app.nowMs();a.send();b.send();unrelated.send();legacy.send();
+    await until(()=>[a,b,unrelated,legacy].every(w=>w.session.lastAcceptT>=refreshedAt));
     clock.phase='start';
     const heartbeatStart=s.app.nowMs();a.send();b.send();unrelated.send();legacy.send();
     await until(()=>[a,b,unrelated,legacy].every(w=>w.session.lastAcceptT>=heartbeatStart));
     // A real close enters limbo and clears its derived membership listener.
     await cleared.c.close();await until(()=>cleared.session.state==='limbo');
+    // A stopped tick is a no-op. Accepted STATE above completes setup; PONGs
+    // fence each connection's prior frames, including clients expecting none.
+    let barrierToken=0;
+    async function barrier(){
+      const token=++barrierToken>>>0;
+      await Promise.all(clients.map(async({c,session})=>{
+        if(c.ws.readyState===3){await c.closedP;return;}
+        assert.equal(c.ws.readyState,1,'protocol barrier requires a connected client');
+        // Five rounds can exhaust the real four-PING burst (also on resume).
+        // Observe refill eligibility without taking/resetting the server bucket.
+        await until(()=>{
+          const bucket=session.bPing;
+          return bucket.tokens+(performance.now()-bucket.last)*bucket.rate/1000>=1;
+        });
+        const pong=c.wait(m=>m.op===S2C.PONG&&m.clientTime===token,3000);
+        c.ping(token);await pong;
+      }));
+    }
+    await barrier();
     const counts=new Map(clients.map(w=>[w,{start:eventCount(w,EVENT.V2_STREET_START,area),end:eventCount(w,EVENT.V2_STREET_END,area)}]));
     let starts=0,ends=0;const bus=s.app.get('v2bus'),off1=bus.on('v2.street.start',p=>{if(p.eventId===occurrence.id)starts++;}),off2=bus.on('v2.street.end',p=>{if(p.eventId===occurrence.id)ends++;});
-    const scheduler=s.world.scheduler;await scheduler.start();
     try{
+      await scheduler.start();await barrier();
       const pa=a.c.wait(m=>m.op===S2C.EVENT&&m.type===EVENT.V2_STREET_START&&m.args[0]===Number(area.slice(1))&&m.args[1]===day);
       const pb=b.c.wait(m=>m.op===S2C.EVENT&&m.type===EVENT.V2_STREET_START&&m.args[0]===Number(area.slice(1))&&m.args[1]===day);
       const [ea,eb]=await Promise.all([pa,pb]);assert.deepEqual(ea.args,eb.args);assert.equal(starts,1);
@@ -101,27 +130,27 @@ test('G15b REAL HTTP + connected V2 clients: accepted derived area, identical st
       assert.equal(stillWorks.status,200);assert.deepEqual(stillWorks.body,sa.body);
       console.log('NX11 production provider:',JSON.stringify({graph:s.graph,benches:82,startup:s.startup,
         duplicate:{...afterDuplicate,sameService:s.app.get('worldV2')===s.world,httpStatus:stillWorks.status}}));
-      await scheduler.tick();await sleep(80);
+      await scheduler.tick();await barrier();
       assert.equal(eventCount(a,EVENT.V2_STREET_START,area)-counts.get(a).start,1);assert.equal(eventCount(b,EVENT.V2_STREET_START,area)-counts.get(b).start,1);
       for(const [label,w] of [['unrelated',unrelated],['stale',stale],['cleared',cleared],['legacy',legacy]])assert.equal(eventCount(w,EVENT.V2_STREET_START,area)-counts.get(w).start,0,`${label} must not receive ${area}`);
       // Resume uses the existing authority; its old accepted pose predates the
       // new connection, so CAPS alone must not revive area membership.
       await stale.c.close();await until(()=>stale.session.state==='limbo');
-      clock.phase='after';const resumedClient=await Client.open(s.ws+'/play');clients.push({c:resumedClient});
+      clock.phase='after';const resumedClient=await Client.open(s.ws+'/play');clients.push({c:resumedClient,session:stale.session});
       resumedClient.hello(null,stale.welcome.resumeToken);await resumedClient.op(S2C.WELCOME);await resumedClient.op(S2C.WORLD);await resumedClient.wait(m=>m.op===S2C.SYSTEM&&m.code===SYS.RESUMED);
       resumedClient.action(2,ACTION.CAPS,0,CAPS.V2|CAPS.SOCIAL1);await resumedClient.wait(m=>m.op===S2C.EVENT&&m.type===EVENT.ACTION_RESULT&&m.args[0]===2);
       scheduler.refreshAreas();assert.equal(stale.session.area,undefined);
       clock.phase='end';const at=s.app.nowMs();a.send();b.send();await until(()=>a.session.lastAcceptT>=at&&b.session.lastAcceptT>=at);
-      await Promise.all([scheduler.tick(),scheduler.tick()]);
+      await Promise.all([scheduler.tick(),scheduler.tick()]);await barrier();
       const enda=await a.c.wait(m=>m.op===S2C.EVENT&&m.type===EVENT.V2_STREET_END&&m.args[0]===Number(area.slice(1))),endb=await b.c.wait(m=>m.op===S2C.EVENT&&m.type===EVENT.V2_STREET_END&&m.args[0]===Number(area.slice(1)));
-      assert.deepEqual(enda.args,endb.args);assert.equal(ends,1);await sleep(80);
+      assert.deepEqual(enda.args,endb.args);assert.equal(ends,1);
       assert.equal(eventCount(a,EVENT.V2_STREET_END,area)-counts.get(a).end,1);assert.equal(eventCount(b,EVENT.V2_STREET_END,area)-counts.get(b).end,1);
       assert.equal(resumedClient.all.filter(m=>m.op===S2C.EVENT&&m.type===EVENT.V2_STREET_END).length,0);
       for(const [label,w] of [['unrelated',unrelated],['stale',stale],['cleared',cleared],['legacy',legacy]])assert.equal(eventCount(w,EVENT.V2_STREET_END,area)-counts.get(w).end,0,`${label} must not receive end for ${area}`);
-      await scheduler.stop();await scheduler.start();await Promise.all([scheduler.tick(),scheduler.tick()]);await sleep(80);
+      await scheduler.stop();await scheduler.start();await Promise.all([scheduler.tick(),scheduler.tick()]);await barrier();
       assert.equal(starts,1);assert.equal(ends,1,'restart/replay must not emit a second end');
       assert.equal(eventCount(a,EVENT.V2_STREET_END,area)-counts.get(a).end,1);assert.equal(eventCount(b,EVENT.V2_STREET_END,area)-counts.get(b).end,1);
       console.log('G15b connected truth:',JSON.stringify({area,eventId:occurrence.id,clients:clients.length,identicalState:true,startPushes:starts,endPushes:ends,restartReplay:true,exclusions:['unrelated','stale','cleared','legacy','reconnect'],source:'gateway accepted STATE; no assigned area/client zone'}));
     }finally{off1();off2();await scheduler.stop();}
-  }finally{await stopWorld(s,clients);}
+  }finally{logStart();logEnd();await stopWorld(s,clients);}
 });
