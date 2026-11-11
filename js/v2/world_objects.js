@@ -7,9 +7,11 @@ import { worldObjects, zoneOf, quote } from '../shared/v2/world/objects.js';
 import { activeStreetEvents, eventPresentation, markerQuota, drawWorldMarkers, copyText, localText } from './street_events.js';
 
 let fuelTank = null;
+let fuelSerial = 0;
 export function registerFuelTank(provider) {
   if (provider !== null && (!provider || !['vehicleClass', 'missingKm', 'refill'].every(k => typeof provider[k] === 'function'))) throw new TypeError('invalid_fuel_tank_provider');
   fuelTank = provider;
+  fuelSerial++;
   return () => { if (fuelTank === provider) fuelTank = null; };
 }
 const unavailable = code => ({ ok: false, code });
@@ -159,19 +161,19 @@ export function createObjectActions(ctx) {
     if (running.has(key)) return running.get(key);
     if (!requests.has(key)) requests.set(key, nextRequest());
     const body = { objectId, reqId: requests.get(key), ...(itemId ? { itemId } : {}) };
-    const task = Promise.resolve().then(() => ctx.buy(kind, body)).catch(() => unavailable('world_unavailable')).then(result => {
-      if (result?.ok) requests.delete(key);
+    const task = Promise.resolve().then(() => disposed ? unavailable('world_disposed') : ctx.buy(kind, body)).catch(() => unavailable('world_unavailable')).then(result => {
+      if (!disposed && result?.ok) requests.delete(key);
       return result || unavailable('world_unavailable');
-    }).finally(() => running.delete(key));
+    }).finally(() => { if (running.get(key) === task) running.delete(key); });
     running.set(key, task); return task;
   }
   async function refill(objectId) {
     if (disposed || !fuelTank) return unavailable('fuel_unavailable');
-    const provider = fuelTank, key = `fuel:${objectId}`;
+    const provider = fuelTank, serial = fuelSerial, key = `fuel:${objectId}`;
     if (running.has(key)) return running.get(key);
     let km;try{km=provider.missingKm();}catch{return unavailable('fuel_unavailable');}
     if (!Number.isFinite(km) || km <= 0) return unavailable('fuel_unavailable');
-    const task = Promise.resolve().then(() => provider.refill(km)).catch(() => unavailable('fuel_unavailable')).finally(() => running.delete(key));
+    const task = Promise.resolve().then(() => !disposed && fuelTank === provider && fuelSerial === serial ? provider.refill(km) : unavailable('fuel_unavailable')).catch(() => unavailable('fuel_unavailable')).finally(() => { if (running.get(key) === task) running.delete(key); });
     running.set(key, task); return task;
   }
   return { use, refill, dispose() { disposed = true; requests.clear(); } };
