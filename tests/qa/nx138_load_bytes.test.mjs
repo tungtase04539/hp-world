@@ -224,15 +224,72 @@ test('NX138 cached, prefetch, SW, 404 and failed requests fail closed', () => {
   assert.match(accountLoadEvents(failed).reasons.join(';'), /fixture failure/);
 });
 
-test('NX138 the strict cache gate also rejects a generated data URL observed after cutoff', () => {
-  const events = fixture(), generated = request('inline', 11, '/unused');
-  generated.params.request.url = 'data:image/svg+xml,%3Csvg%2F%3E';
-  events.push(generated, event('requestServedFromCache', { requestId: 'inline' }),
-    response('inline', 12, 'image/svg+xml', { encodedDataLength: 0 }), data('inline', 13, 0), finished('inline', 14, 0));
+test('NX138 cached data/blob rows before and after cutoff are reported as zero-byte generated rows', () => {
+  for (const start of [1, 11]) {
+    const events = fixture();
+    for (const [id, url] of [
+      ['inline', 'data:image/svg+xml,%3Csvg%2F%3E'],
+      ['blob', 'blob:http://127.0.0.1:8177/self-made'],
+    ]) {
+      const generated = request(id, start, '/unused');
+      generated.params.request.url = url;
+      events.push(generated, event('requestServedFromCache', { requestId: id }),
+        response(id, start + 1, 'image/svg+xml', { encodedDataLength: 0,
+          fromDiskCache: true, fromPrefetchCache: true, fromServiceWorker: true }),
+        data(id, start + 2, 0), finished(id, start + 3, 0));
+    }
+    const result = accountLoadEvents(events);
+    assert.equal(result.ok, true, result.reasons.join(';'));
+    assert.equal(result.bytes, 385);
+    assert.deepEqual(result.byType, accountLoadEvents(fixture()).byType);
+    assert.deepEqual(result.generatedRows, { data: 1, blob: 1, bytes: 0, cached: 2, fromServiceWorker: 2 });
+    assert.equal(result.inventory.filter(row => row.generated).every(row => !row.captureHttp), true);
+  }
+});
+
+test('NX138 cache/SW gate applies only to HTTP(S) rows of the cutoff marker origin', () => {
+  for (const scheme of ['http:', 'https:']) {
+    const events = fixture();
+    for (const e of events) if (e.params.request) e.params.request.url = e.params.request.url.replace('http:', scheme);
+    const own = request('own', 11, '/cached.png');
+    own.params.request.url = `${scheme}//127.0.0.1:8177/cached.png`;
+    const elsewhere = structuredClone(own);
+    elsewhere.params.requestId = 'elsewhere';
+    elsewhere.params.request.url = `${scheme}//127.0.0.1:8178/cached.png`;
+    events.push(elsewhere, response('elsewhere', 12, 'image/png', { fromDiskCache: true, fromServiceWorker: true }),
+      data('elsewhere', 13, 0), finished('elsewhere', 14, 80));
+    assert.equal(accountLoadEvents(events).ok, true);
+    events.push(own, response('own', 12, 'image/png', { fromDiskCache: true, fromServiceWorker: true }),
+      data('own', 13, 0), finished('own', 14, 80));
+    const result = accountLoadEvents(events);
+    assert.equal(result.captureOrigin, `${scheme}//127.0.0.1:8177`);
+    assert.equal(result.ok, false);
+    assert.match(result.reasons.join(';'), /own.*cached response/);
+    assert.match(result.reasons.join(';'), /own.*fromServiceWorker/);
+    assert.equal(result.reasons.some(reason => /elsewhere/.test(reason)), false);
+  }
+});
+
+test('NX138 post-cutoff HTTP cache notifications still reject the capture', () => {
+  const events = fixture();
+  events.push(event('requestServedFromCache', { requestId: 'late' }));
   const result = accountLoadEvents(events);
   assert.equal(result.bytes, 385);
   assert.equal(result.ok, false);
-  assert.match(result.reasons.join(';'), /inline.*cached response/);
+  assert.match(result.reasons.join(';'), /late.*cached response/);
+});
+
+test('NX138 generated encoded bytes still fail on either side of cutoff', () => {
+  for (const timestamp of [3, 13]) for (const url of ['data:image/svg+xml,%3Csvg%2F%3E', 'blob:http://127.0.0.1:8177/self-made']) {
+    const events = fixture(), generated = request('generated', timestamp - 2, '/unused');
+    generated.params.request.url = url;
+    events.push(generated, response('generated', timestamp - 1, 'image/svg+xml', { encodedDataLength: 0 }),
+      data('generated', timestamp, 1), finished('generated', timestamp + 1, 0));
+    const result = accountLoadEvents(events);
+    assert.equal(result.ok, false);
+    assert.match(result.reasons.join(';'), /generated.*unexpected encoded transfer bytes/);
+    if (timestamp > 10) assert.equal(result.bytes, 385);
+  }
 });
 
 test('NX138 missing accounting, invalid event byte lengths and bad timestamps cannot produce green', () => {

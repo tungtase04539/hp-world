@@ -4,7 +4,7 @@ import { pathToFileURL } from 'node:url';
 export const TRANSFER = 'uncompressed loopback bytes, not production brotli';
 export const PROFILE_TIERS = Object.freeze({ T1: 1, T2M: 2, T3: 3 });
 export const BYTE_TYPES = Object.freeze(['JS', 'GLB', 'image', 'audio', 'font', 'JSON', 'CSS-HTML', 'other']);
-const DISPATCH_SHA = 'f8f57a3fd72f6f6444739b6606583e02c6fc4ed3';
+const DISPATCH_SHA = '58ad35e25933aaa0a07ae35e5ba5813775c85fd2';
 const MARKER = '/__nyd_cutoff';
 const volatile = new Set(['sourceSha', 'captureId', 'timestamp']);
 const canonical = (value, omitted = volatile) => {
@@ -105,6 +105,9 @@ export function accountLoadEvents(events, requestedCutoff) {
   if (!validBytes(cutoff)) reasons.push('missing or invalid CDP cutoff timestamp');
   if (markers.length !== 1) reasons.push(`expected one cutoff marker, observed ${markers.length}`);
   if (markers.length === 1 && markers[0].timestamp !== cutoff) reasons.push('cutoff differs from marker requestWillBeSent timestamp');
+  const captureOrigin = httpOrigin(markers[0]?.request?.url);
+  if (!captureOrigin) reasons.push('cutoff marker must identify an HTTP(S) capture origin');
+  const generatedRows = { data: 0, blob: 0, bytes: 0, cached: 0, fromServiceWorker: 0 };
   const byType = Object.fromEntries(BYTE_TYPES.map(type => [type, 0]));
   const totals = { dataReceived: 0, postCutoffDataReceived: 0, response: 0, responseAfterCutoff: 0,
     loadingFinished: 0, loadingFinishedAfterCutoff: 0, excludedMarker: 0 };
@@ -176,8 +179,15 @@ export function accountLoadEvents(events, requestedCutoff) {
   }
   for (const row of inventory) {
     row.type = byteType(row.url, row.mime, row.resource);
+    row.captureHttp = captureOrigin !== null && httpOrigin(row.url) === captureOrigin;
     row.partialAtCutoff = row.start <= cutoff && !(row.end <= cutoff);
     if (row.excluded) continue;
+    if (row.generated) {
+      generatedRows[row.url.startsWith('data:') ? 'data' : 'blob']++;
+      generatedRows.bytes += row.bytes + row.postCutoffBytes;
+      generatedRows.cached += Number(row.cached);
+      generatedRows.fromServiceWorker += Number(row.fromServiceWorker);
+    }
     byType[row.type] += row.bytes;
     // A redirectResponse can repeat/update responseReceived for the same hop.
     // Reconcile each hop once instead of counting both observations as transfers.
@@ -186,8 +196,8 @@ export function accountLoadEvents(events, requestedCutoff) {
     totals.response += responseBefore;
     totals.responseAfterCutoff += Math.max(0, responseFinal - responseBefore);
     if (validBytes(row.loadingFinishedEncoded)) totals[row.end <= cutoff ? 'loadingFinished' : 'loadingFinishedAfterCutoff'] += row.loadingFinishedEncoded;
-    if (row.cached) reasons.push(`${row.id}: cached response`);
-    if (row.fromServiceWorker) reasons.push(`${row.id}: fromServiceWorker response`);
+    if (row.captureHttp && row.cached) reasons.push(`${row.id}: cached response`);
+    if (row.captureHttp && row.fromServiceWorker) reasons.push(`${row.id}: fromServiceWorker response`);
     if (row.status >= 400) reasons.push(`${row.id}: HTTP ${row.status}`);
     if (row.failed) reasons.push(`${row.id}: ${row.failed}`);
     if (row.dataEvents && row.status === undefined) reasons.push(`${row.id}: body data without response accounting`);
@@ -202,7 +212,14 @@ export function accountLoadEvents(events, requestedCutoff) {
     reasons.push('cutoff marker must finish with uncached non-SW HTTP 204');
   if (![...Object.values(totals), ...Object.values(byType)].every(validBytes)) reasons.push('nonfinite aggregate byte accounting');
   return { ok: reasons.length === 0, reasons: [...new Set(reasons)], cutoff, bytes: totals.dataReceived,
-    byType, totals, duplicates, inventory };
+    byType, totals, duplicates, captureOrigin, generatedRows, inventory };
+}
+
+function httpOrigin(url) {
+  try {
+    const parsed = new URL(url);
+    return ['http:', 'https:'].includes(parsed.protocol) ? parsed.origin : null;
+  } catch { return null; }
 }
 
 function isMarker(url) {
@@ -230,15 +247,17 @@ export async function main(argv = process.argv.slice(2)) {
   const flags = new Set(), options = {};
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
-    if (['--capture', '--check', '--help'].includes(arg)) flags.add(arg);
+    if (['--capture', '--validate', '--check', '--help'].includes(arg)) flags.add(arg);
     else if (['--baseline', '--measurement', '--out', '--source-sha', '--asset-cache'].includes(arg) && argv[i + 1] && !argv[i + 1].startsWith('--')) options[arg] = argv[++i];
     else throw new Error(`unknown or incomplete argument: ${arg}`);
   }
   if (flags.has('--help')) {
-    console.log('load_bytes.mjs --capture --baseline FILE --out EXTERNAL_DIR | --check --measurement FILE --baseline FILE');
+    console.log('load_bytes.mjs --capture|--validate --baseline FILE --out EXTERNAL_DIR | --check --measurement FILE --baseline FILE');
     return 0;
   }
-  if (flags.has('--capture') === flags.has('--check')) throw new Error('choose exactly one of --capture or --check');
+  if (['--capture', '--validate', '--check'].filter(flag => flags.has(flag)).length !== 1)
+    throw new Error('choose exactly one of --capture, --validate or --check');
+  const validateOnly = flags.has('--validate');
   const root = process.cwd(), baselinePath = path.resolve(options['--baseline'] || 'tools/qa/load_bytes_baseline.json');
   const readJSON = async filename => JSON.parse(await fs.readFile(filename, 'utf8'));
   if (flags.has('--check')) {
@@ -246,7 +265,7 @@ export async function main(argv = process.argv.slice(2)) {
     const verdict = checkLoadBytes(await readJSON(path.resolve(options['--measurement'])), await readJSON(baselinePath));
     console.log(JSON.stringify(verdict)); return verdict.ok ? 0 : 1;
   }
-  if (!options['--out']) throw new Error('--capture requires an external --out directory');
+  if (!options['--out']) throw new Error('capture/validation requires an external --out directory');
   const out = path.resolve(options['--out']);
   const contains = (parent, child) => child === parent || child.startsWith(parent + path.sep);
   if (contains(root, out)) throw new Error('capture evidence must be outside the checkout');
@@ -276,7 +295,10 @@ export async function main(argv = process.argv.slice(2)) {
   }
   let originalBaseline = null;
   try { originalBaseline = await fs.readFile(baselinePath, 'utf8'); } catch (e) { if (e.code !== 'ENOENT') throw e; }
-  if (originalBaseline !== null) {
+  if (validateOnly) {
+    if (originalBaseline === null || !checkLoadBytes(JSON.parse(originalBaseline), JSON.parse(originalBaseline)).ok)
+      throw new Error('--validate requires an existing measured baseline');
+  } else if (originalBaseline !== null) {
     const prior = JSON.parse(originalBaseline);
     if (prior.status !== 'UNMEASURED' || Object.keys(PROFILE_TIERS).some(p => prior.profiles?.[p]?.bytes !== null))
       throw new Error('refusing to overwrite an existing measured baseline; validate it with --check');
@@ -602,13 +624,16 @@ export async function main(argv = process.argv.slice(2)) {
         for (const result of cleanup) if (result.status === 'rejected') throw result.reason;
       }
     }
-    for (const profile of Object.keys(PROFILE_TIERS)) snapshots.push(await capture(profile, 'baseline'));
+    if (!validateOnly) for (const profile of Object.keys(PROFILE_TIERS)) snapshots.push(await capture(profile, 'baseline'));
     const snapshot = samples => ({ schema: 'NYD_LOAD_BYTES_V1', sourceSha, assetsSha, transfer: TRANSFER,
       timestamp: new Date().toISOString(), config, browser: setup.browser, machine: setup.machine, meta,
       profiles: Object.fromEntries(samples.map(s => [s.profile, { bytes: s.bytes, byType: s.byType, captureId: s.captureId }])) });
-    const baseline = snapshot(snapshots), baselineText = JSON.stringify(baseline, null, 2) + '\n';
+    const baseline = validateOnly ? JSON.parse(originalBaseline) : snapshot(snapshots);
+    const baselineText = validateOnly ? originalBaseline : JSON.stringify(baseline, null, 2) + '\n';
     // Initialize once. A tracked UNMEASURED sentinel may be filled, never a measured table.
-    if (originalBaseline === null) await fs.writeFile(baselinePath, baselineText, { flag: 'wx' });
+    if (validateOnly) {
+      if (await fs.readFile(baselinePath, 'utf8') !== originalBaseline) throw new Error('baseline changed before validation');
+    } else if (originalBaseline === null) await fs.writeFile(baselinePath, baselineText, { flag: 'wx' });
     else {
       if (await fs.readFile(baselinePath, 'utf8') !== originalBaseline) throw new Error('baseline changed during capture');
       const pending = path.join(out, `baseline-pending-${process.pid}.json`);
