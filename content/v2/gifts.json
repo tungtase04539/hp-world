@@ -1,0 +1,2314 @@
+{
+  "version": 1,
+  "schema": "gift-catalog/1",
+  "items": [
+    {
+      "id": "gift.anh_in",
+      "tag": "anh_in",
+      "giftKinds": [
+        "photo"
+      ],
+      "name": {
+        "vi": "Ảnh in giấy",
+        "en": "Printed photograph"
+      },
+      "price": 30000,
+      "shopTypes": [
+        "chup_anh"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.anh_pho",
+      "tag": "anh_pho",
+      "giftKinds": [
+        "photo"
+      ],
+      "name": {
+        "vi": "Ảnh phố in giấy",
+        "en": "Printed street photograph"
+      },
+      "price": 40000,
+      "shopTypes": [
+        "chup_anh"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.anh_song",
+      "tag": "anh_song",
+      "giftKinds": [
+        "photo"
+      ],
+      "name": {
+        "vi": "Ảnh dòng sông in giấy",
+        "en": "Printed river photograph"
+      },
+      "price": 40000,
+      "shopTypes": [
+        "chup_anh"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.ban_do",
+      "tag": "ban_do",
+      "giftKinds": [
+        "book"
+      ],
+      "name": {
+        "vi": "Sách bản đồ phố",
+        "en": "Street map book"
+      },
+      "price": 80000,
+      "shopTypes": [
+        "sap_cho"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.banh_mi",
+      "tag": "banh_mi",
+      "giftKinds": [
+        "food"
+      ],
+      "name": {
+        "vi": "Bánh mì không nhân",
+        "en": "Plain bread"
+      },
+      "price": 12000,
+      "shopTypes": [
+        "banh_mi"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.banh_ngot",
+      "tag": "banh_ngot",
+      "giftKinds": [
+        "sweet"
+      ],
+      "name": {
+        "vi": "Bánh rất ngọt",
+        "en": "Very sweet cake"
+      },
+      "price": 25000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.banh_nhieu_kem",
+      "tag": "banh_nhieu_kem",
+      "giftKinds": [
+        "sweet"
+      ],
+      "name": {
+        "vi": "Bánh nhiều kem",
+        "en": "Cream-heavy cake"
+      },
+      "price": 35000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.banh_qua_ngot",
+      "tag": "banh_qua_ngot",
+      "giftKinds": [
+        "sweet"
+      ],
+      "name": {
+        "vi": "Bánh quá ngọt",
+        "en": "Overly sweet cake"
+      },
+      "price": 25000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.binh_nuoc",
+      "tag": "binh_nuoc",
+      "giftKinds": [
+        "household"
+      ],
+      "name": {
+        "vi": "Bình nước",
+        "en": "Water bottle"
+      },
+      "price": 50000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.bo_co_go",
+      "tag": "bo_co_go",
+      "giftKinds": [
+        "toy"
+      ],
+      "name": {
+        "vi": "Bộ cờ gỗ",
+        "en": "Wooden chess set"
+      },
+      "price": 150000,
+      "shopTypes": [
+        "sap_cho"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.but_chi",
+      "tag": "but_chi",
+      "giftKinds": [
+        "stationery"
+      ],
+      "name": {
+        "vi": "Bút chì gỗ",
+        "en": "Wooden pencil"
+      },
+      "price": 10000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.but_mau",
+      "tag": "but_mau",
+      "giftKinds": [
+        "stationery"
+      ],
+      "name": {
+        "vi": "Hộp bút màu",
+        "en": "Box of colored pencils"
+      },
+      "price": 45000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.but_muc",
+      "tag": "but_muc",
+      "giftKinds": [
+        "stationery"
+      ],
+      "name": {
+        "vi": "Bút mực",
+        "en": "Ink pen"
+      },
+      "price": 20000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.but_mui_nong",
+      "tag": "but_mui_nong",
+      "giftKinds": [
+        "stationery"
+      ],
+      "name": {
+        "vi": "Bút mùi nồng",
+        "en": "Strongly scented pen"
+      },
+      "price": 15000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.ca_phe_hat",
+      "tag": "ca_phe_hat",
+      "giftKinds": [
+        "coffee"
+      ],
+      "name": {
+        "vi": "Gói cà phê hạt",
+        "en": "Bag of coffee beans"
+      },
+      "price": 90000,
+      "shopTypes": [
+        "ca_phe"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.cam",
+      "tag": "cam",
+      "giftKinds": [
+        "fruit"
+      ],
+      "name": {
+        "vi": "Cam chín",
+        "en": "Ripe orange"
+      },
+      "price": 15000,
+      "shopTypes": [
+        "sap_cho"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.cam_ngot",
+      "tag": "cam_ngot",
+      "giftKinds": [
+        "fruit"
+      ],
+      "name": {
+        "vi": "Cam ngọt",
+        "en": "Sweet orange"
+      },
+      "price": 15000,
+      "shopTypes": [
+        "sap_cho"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.cam_tuoi",
+      "tag": "cam_tuoi",
+      "giftKinds": [
+        "fruit"
+      ],
+      "name": {
+        "vi": "Cam tươi",
+        "en": "Fresh orange"
+      },
+      "price": 15000,
+      "shopTypes": [
+        "sap_cho"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.cay_nho",
+      "tag": "cay_nho",
+      "giftKinds": [
+        "plant"
+      ],
+      "name": {
+        "vi": "Chậu cây nhỏ",
+        "en": "Small potted plant"
+      },
+      "price": 60000,
+      "shopTypes": [
+        "sap_cho"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.chau_nho",
+      "tag": "chau_nho",
+      "giftKinds": [
+        "household"
+      ],
+      "name": {
+        "vi": "Chậu trồng cây nhỏ",
+        "en": "Small plant pot"
+      },
+      "price": 25000,
+      "shopTypes": [
+        "sap_cho"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.chuoi",
+      "tag": "chuoi",
+      "giftKinds": [
+        "fruit"
+      ],
+      "name": {
+        "vi": "Nải chuối chín",
+        "en": "Bunch of ripe bananas"
+      },
+      "price": 30000,
+      "shopTypes": [
+        "sap_cho"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.chuoi_chin",
+      "tag": "chuoi_chin",
+      "giftKinds": [
+        "fruit"
+      ],
+      "name": {
+        "vi": "Nải chuối chín vàng",
+        "en": "Bunch of golden ripe bananas"
+      },
+      "price": 30000,
+      "shopTypes": [
+        "sap_cho"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.chuong_xe",
+      "tag": "chuong_xe",
+      "giftKinds": [
+        "tool"
+      ],
+      "name": {
+        "vi": "Chuông xe đạp",
+        "en": "Bicycle bell"
+      },
+      "price": 40000,
+      "shopTypes": [
+        "sua_xe"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.co_nho",
+      "tag": "co_nho",
+      "giftKinds": [
+        "tool"
+      ],
+      "name": {
+        "vi": "Bàn chải nhỏ",
+        "en": "Small brush"
+      },
+      "price": 20000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.coc_nhua",
+      "tag": "coc_nhua",
+      "giftKinds": [
+        "household"
+      ],
+      "name": {
+        "vi": "Cốc nhựa mỏng",
+        "en": "Thin plastic cup"
+      },
+      "price": 10000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.cuc_trang",
+      "tag": "cuc_trang",
+      "giftKinds": [
+        "flower"
+      ],
+      "name": {
+        "vi": "Bó hoa cúc trắng",
+        "en": "Bunch of white chrysanthemums"
+      },
+      "price": 45000,
+      "shopTypes": [
+        "sap_cho"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.cuon_chi",
+      "tag": "cuon_chi",
+      "giftKinds": [
+        "craft"
+      ],
+      "name": {
+        "vi": "Cuộn chỉ may",
+        "en": "Spool of sewing thread"
+      },
+      "price": 12000,
+      "shopTypes": [
+        "sap_cho"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.dau_xanh",
+      "tag": "dau_xanh",
+      "giftKinds": [
+        "food"
+      ],
+      "name": {
+        "vi": "Gói đậu xanh",
+        "en": "Bag of mung beans"
+      },
+      "price": 30000,
+      "shopTypes": [
+        "sap_cho"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.day_dan",
+      "tag": "day_dan",
+      "giftKinds": [
+        "music"
+      ],
+      "name": {
+        "vi": "Bộ dây đàn",
+        "en": "Set of instrument strings"
+      },
+      "price": 60000,
+      "shopTypes": [
+        "sap_cho"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.den_chop",
+      "tag": "den_chop",
+      "giftKinds": [
+        "household"
+      ],
+      "name": {
+        "vi": "Đèn nhấp nháy",
+        "en": "Flashing light"
+      },
+      "price": 60000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.den_pin",
+      "tag": "den_pin",
+      "giftKinds": [
+        "tool"
+      ],
+      "name": {
+        "vi": "Đèn pin",
+        "en": "Flashlight"
+      },
+      "price": 65000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.dia_nhac",
+      "tag": "dia_nhac",
+      "giftKinds": [
+        "music"
+      ],
+      "name": {
+        "vi": "Đĩa nhạc không lời",
+        "en": "Instrumental music record"
+      },
+      "price": 90000,
+      "shopTypes": [
+        "sap_cho"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.do_choi_on",
+      "tag": "do_choi_on",
+      "giftKinds": [
+        "toy"
+      ],
+      "name": {
+        "vi": "Đồ chơi phát tiếng ồn",
+        "en": "Noisy toy"
+      },
+      "price": 50000,
+      "shopTypes": [
+        "sap_cho"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.do_choi_sang",
+      "tag": "do_choi_sang",
+      "giftKinds": [
+        "toy"
+      ],
+      "name": {
+        "vi": "Đồ chơi nhấp nháy",
+        "en": "Flashing toy"
+      },
+      "price": 50000,
+      "shopTypes": [
+        "sap_cho"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.do_de_vo",
+      "tag": "do_de_vo",
+      "giftKinds": [
+        "household"
+      ],
+      "name": {
+        "vi": "Đồ trang trí dễ vỡ",
+        "en": "Fragile ornament"
+      },
+      "price": 70000,
+      "shopTypes": [
+        "sap_cho"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.do_decor_lon",
+      "tag": "do_decor_lon",
+      "giftKinds": [
+        "household"
+      ],
+      "name": {
+        "vi": "Đồ trang trí quá lớn",
+        "en": "Oversized ornament"
+      },
+      "price": 120000,
+      "shopTypes": [
+        "sap_cho"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.do_trang_tri_lon",
+      "tag": "do_trang_tri_lon",
+      "giftKinds": [
+        "household"
+      ],
+      "name": {
+        "vi": "Đồ trang trí cỡ lớn",
+        "en": "Large ornament"
+      },
+      "price": 120000,
+      "shopTypes": [
+        "sap_cho"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.gang_tay",
+      "tag": "gang_tay",
+      "giftKinds": [
+        "clothing"
+      ],
+      "name": {
+        "vi": "Đôi găng tay vải",
+        "en": "Pair of cloth gloves"
+      },
+      "price": 30000,
+      "shopTypes": [
+        "quan_ao"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.gang_tay_vai",
+      "tag": "gang_tay_vai",
+      "giftKinds": [
+        "clothing"
+      ],
+      "name": {
+        "vi": "Đôi găng tay vải mỏng",
+        "en": "Pair of thin cloth gloves"
+      },
+      "price": 30000,
+      "shopTypes": [
+        "quan_ao"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.gao_nep",
+      "tag": "gao_nep",
+      "giftKinds": [
+        "food"
+      ],
+      "name": {
+        "vi": "Túi gạo nếp",
+        "en": "Bag of glutinous rice"
+      },
+      "price": 40000,
+      "shopTypes": [
+        "sap_cho"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.gao_thom",
+      "tag": "gao_thom",
+      "giftKinds": [
+        "food"
+      ],
+      "name": {
+        "vi": "Túi gạo thơm",
+        "en": "Bag of fragrant rice"
+      },
+      "price": 40000,
+      "shopTypes": [
+        "sap_cho"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.giay_bong",
+      "tag": "giay_bong",
+      "giftKinds": [
+        "stationery"
+      ],
+      "name": {
+        "vi": "Cuộn giấy gói ánh kim",
+        "en": "Roll of metallic wrapping paper"
+      },
+      "price": 25000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.giay_goi",
+      "tag": "giay_goi",
+      "giftKinds": [
+        "craft"
+      ],
+      "name": {
+        "vi": "Xấp giấy gói hoa",
+        "en": "Pack of flower wrapping paper"
+      },
+      "price": 25000,
+      "shopTypes": [
+        "sap_cho"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.giay_mau",
+      "tag": "giay_mau",
+      "giftKinds": [
+        "craft"
+      ],
+      "name": {
+        "vi": "Xấp giấy màu",
+        "en": "Pack of colored paper"
+      },
+      "price": 20000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.giay_thom",
+      "tag": "giay_thom",
+      "giftKinds": [
+        "household",
+        "stationery"
+      ],
+      "name": {
+        "vi": "Xấp giấy thơm mùi nồng",
+        "en": "Pack of strongly scented paper"
+      },
+      "price": 20000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.hanh_kho",
+      "tag": "hanh_kho",
+      "giftKinds": [
+        "food"
+      ],
+      "name": {
+        "vi": "Túi hành khô",
+        "en": "Bag of shallots"
+      },
+      "price": 20000,
+      "shopTypes": [
+        "sap_cho"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.hat_giong",
+      "tag": "hat_giong",
+      "giftKinds": [
+        "plant"
+      ],
+      "name": {
+        "vi": "Gói hạt giống hoa",
+        "en": "Packet of flower seeds"
+      },
+      "price": 20000,
+      "shopTypes": [
+        "sap_cho"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.hat_giong_hoa",
+      "tag": "hat_giong_hoa",
+      "giftKinds": [
+        "plant"
+      ],
+      "name": {
+        "vi": "Gói hạt giống hoa vườn",
+        "en": "Packet of garden flower seeds"
+      },
+      "price": 20000,
+      "shopTypes": [
+        "sap_cho"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.hat_rau",
+      "tag": "hat_rau",
+      "giftKinds": [
+        "plant"
+      ],
+      "name": {
+        "vi": "Gói hạt giống rau",
+        "en": "Packet of vegetable seeds"
+      },
+      "price": 20000,
+      "shopTypes": [
+        "sap_cho"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.hoa_cuc",
+      "tag": "hoa_cuc",
+      "giftKinds": [
+        "flower"
+      ],
+      "name": {
+        "vi": "Bó hoa cúc",
+        "en": "Bunch of chrysanthemums"
+      },
+      "price": 40000,
+      "shopTypes": [
+        "sap_cho"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.hoa_mui_gat",
+      "tag": "hoa_mui_gat",
+      "giftKinds": [
+        "flower"
+      ],
+      "name": {
+        "vi": "Bó hoa mùi nồng",
+        "en": "Bunch of strongly scented flowers"
+      },
+      "price": 40000,
+      "shopTypes": [
+        "sap_cho"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.hoa_mui_nong",
+      "tag": "hoa_mui_nong",
+      "giftKinds": [
+        "flower"
+      ],
+      "name": {
+        "vi": "Bó hoa mùi hăng",
+        "en": "Bunch of pungent flowers"
+      },
+      "price": 40000,
+      "shopTypes": [
+        "sap_cho"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.hoa_nhua",
+      "tag": "hoa_nhua",
+      "giftKinds": [
+        "flower"
+      ],
+      "name": {
+        "vi": "Bó hoa nhựa",
+        "en": "Plastic bouquet"
+      },
+      "price": 60000,
+      "shopTypes": [
+        "sap_cho"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.hoa_thom_gat",
+      "tag": "hoa_thom_gat",
+      "giftKinds": [
+        "flower"
+      ],
+      "name": {
+        "vi": "Bó hoa mùi quá nồng",
+        "en": "Bunch of overly scented flowers"
+      },
+      "price": 40000,
+      "shopTypes": [
+        "sap_cho"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.hop_mong",
+      "tag": "hop_mong",
+      "giftKinds": [
+        "household"
+      ],
+      "name": {
+        "vi": "Hộp giấy quá mỏng",
+        "en": "Very thin cardboard box"
+      },
+      "price": 10000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.hop_thiec",
+      "tag": "hop_thiec",
+      "giftKinds": [
+        "household"
+      ],
+      "name": {
+        "vi": "Hộp thiếc sạch",
+        "en": "Clean tin box"
+      },
+      "price": 35000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.huong_thom",
+      "tag": "huong_thom",
+      "giftKinds": [
+        "household"
+      ],
+      "name": {
+        "vi": "Gói hương thơm nồng",
+        "en": "Strongly scented incense pouch"
+      },
+      "price": 20000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.keo_cung",
+      "tag": "keo_cung",
+      "giftKinds": [
+        "sweet"
+      ],
+      "name": {
+        "vi": "Gói kẹo cứng",
+        "en": "Bag of hard candy"
+      },
+      "price": 20000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.keo_deo",
+      "tag": "keo_deo",
+      "giftKinds": [
+        "sweet"
+      ],
+      "name": {
+        "vi": "Gói kẹo dẻo quá ngọt",
+        "en": "Bag of overly sweet chewy candy"
+      },
+      "price": 20000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.keo_gung",
+      "tag": "keo_gung",
+      "giftKinds": [
+        "sweet"
+      ],
+      "name": {
+        "vi": "Gói kẹo gừng cay",
+        "en": "Bag of spicy ginger candy"
+      },
+      "price": 25000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.keo_mem",
+      "tag": "keo_mem",
+      "giftKinds": [
+        "sweet"
+      ],
+      "name": {
+        "vi": "Gói kẹo mềm quá ngọt",
+        "en": "Bag of overly sweet soft candy"
+      },
+      "price": 20000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.keo_ngot",
+      "tag": "keo_ngot",
+      "giftKinds": [
+        "sweet"
+      ],
+      "name": {
+        "vi": "Gói kẹo rất ngọt",
+        "en": "Bag of very sweet candy"
+      },
+      "price": 20000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.keo_qua_ngot",
+      "tag": "keo_qua_ngot",
+      "giftKinds": [
+        "sweet"
+      ],
+      "name": {
+        "vi": "Gói kẹo quá ngọt",
+        "en": "Bag of overly sweet candy"
+      },
+      "price": 20000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.keo_que",
+      "tag": "keo_que",
+      "giftKinds": [
+        "sweet"
+      ],
+      "name": {
+        "vi": "Gói kẹo quế cay",
+        "en": "Bag of spicy cinnamon candy"
+      },
+      "price": 25000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.kep_giay",
+      "tag": "kep_giay",
+      "giftKinds": [
+        "stationery"
+      ],
+      "name": {
+        "vi": "Hộp kẹp giấy",
+        "en": "Box of paper clips"
+      },
+      "price": 15000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.khan_bep",
+      "tag": "khan_bep",
+      "giftKinds": [
+        "household"
+      ],
+      "name": {
+        "vi": "Khăn bếp vải",
+        "en": "Cloth kitchen towel"
+      },
+      "price": 25000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.khan_bong",
+      "tag": "khan_bong",
+      "giftKinds": [
+        "clothing",
+        "household"
+      ],
+      "name": {
+        "vi": "Khăn bông mềm",
+        "en": "Soft cotton towel"
+      },
+      "price": 40000,
+      "shopTypes": [
+        "quan_ao"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.khan_kinh",
+      "tag": "khan_kinh",
+      "giftKinds": [
+        "household"
+      ],
+      "name": {
+        "vi": "Khăn lau kính",
+        "en": "Lens cloth"
+      },
+      "price": 20000,
+      "shopTypes": [
+        "chup_anh"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.khan_lau",
+      "tag": "khan_lau",
+      "giftKinds": [
+        "household"
+      ],
+      "name": {
+        "vi": "Khăn lau mềm",
+        "en": "Soft cleaning cloth"
+      },
+      "price": 20000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.khan_mat",
+      "tag": "khan_mat",
+      "giftKinds": [
+        "household"
+      ],
+      "name": {
+        "vi": "Khăn mặt mềm",
+        "en": "Soft face towel"
+      },
+      "price": 25000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.khan_mem",
+      "tag": "khan_mem",
+      "giftKinds": [
+        "household"
+      ],
+      "name": {
+        "vi": "Khăn vải mềm",
+        "en": "Soft cloth"
+      },
+      "price": 25000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.khan_ong_kinh",
+      "tag": "khan_ong_kinh",
+      "giftKinds": [
+        "tool"
+      ],
+      "name": {
+        "vi": "Khăn lau ống kính",
+        "en": "Lens cleaning cloth"
+      },
+      "price": 25000,
+      "shopTypes": [
+        "chup_anh"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.khan_sach",
+      "tag": "khan_sach",
+      "giftKinds": [
+        "household"
+      ],
+      "name": {
+        "vi": "Khăn vải sạch",
+        "en": "Clean cloth"
+      },
+      "price": 20000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.khan_tap",
+      "tag": "khan_tap",
+      "giftKinds": [
+        "clothing"
+      ],
+      "name": {
+        "vi": "Khăn tập thấm mồ hôi",
+        "en": "Absorbent exercise towel"
+      },
+      "price": 35000,
+      "shopTypes": [
+        "quan_ao"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.khan_tay",
+      "tag": "khan_tay",
+      "giftKinds": [
+        "clothing",
+        "household"
+      ],
+      "name": {
+        "vi": "Khăn tay vải",
+        "en": "Cloth handkerchief"
+      },
+      "price": 25000,
+      "shopTypes": [
+        "quan_ao"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.khan_vai",
+      "tag": "khan_vai",
+      "giftKinds": [
+        "clothing",
+        "household"
+      ],
+      "name": {
+        "vi": "Khăn vải mềm mại",
+        "en": "Soft cloth scarf"
+      },
+      "price": 30000,
+      "shopTypes": [
+        "quan_ao"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.khung_anh_lon",
+      "tag": "khung_anh_lon",
+      "giftKinds": [
+        "household"
+      ],
+      "name": {
+        "vi": "Khung ảnh quá lớn",
+        "en": "Oversized picture frame"
+      },
+      "price": 120000,
+      "shopTypes": [
+        "chup_anh"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.kinh_lup",
+      "tag": "kinh_lup",
+      "giftKinds": [
+        "tool"
+      ],
+      "name": {
+        "vi": "Kính lúp nhỏ",
+        "en": "Small magnifying glass"
+      },
+      "price": 60000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.lich_de_ban",
+      "tag": "lich_de_ban",
+      "giftKinds": [
+        "stationery"
+      ],
+      "name": {
+        "vi": "Lịch để bàn",
+        "en": "Desk calendar"
+      },
+      "price": 40000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.mo_hinh_go",
+      "tag": "mo_hinh_go",
+      "giftKinds": [
+        "toy"
+      ],
+      "name": {
+        "vi": "Mô hình gỗ nhỏ",
+        "en": "Small wooden model"
+      },
+      "price": 80000,
+      "shopTypes": [
+        "sap_cho"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.moc_go",
+      "tag": "moc_go",
+      "giftKinds": [
+        "household"
+      ],
+      "name": {
+        "vi": "Móc áo gỗ",
+        "en": "Wooden clothes hanger"
+      },
+      "price": 20000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.moc_khoa_to",
+      "tag": "moc_khoa_to",
+      "giftKinds": [
+        "craft"
+      ],
+      "name": {
+        "vi": "Móc khóa quá to",
+        "en": "Oversized key ring"
+      },
+      "price": 40000,
+      "shopTypes": [
+        "sap_cho"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.moi_cau",
+      "tag": "moi_cau",
+      "giftKinds": [
+        "tool"
+      ],
+      "name": {
+        "vi": "Hộp mồi câu",
+        "en": "Box of fishing bait"
+      },
+      "price": 25000,
+      "shopTypes": [
+        "sap_cho"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.mu_vai",
+      "tag": "mu_vai",
+      "giftKinds": [
+        "clothing"
+      ],
+      "name": {
+        "vi": "Mũ vải mềm",
+        "en": "Soft cloth cap"
+      },
+      "price": 60000,
+      "shopTypes": [
+        "quan_ao"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.mui_qua_nong",
+      "tag": "mui_qua_nong",
+      "giftKinds": [
+        "household"
+      ],
+      "name": {
+        "vi": "Túi thơm mùi quá nồng",
+        "en": "Overly scented sachet"
+      },
+      "price": 20000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.mut_ngot",
+      "tag": "mut_ngot",
+      "giftKinds": [
+        "sweet"
+      ],
+      "name": {
+        "vi": "Hũ mứt quá ngọt",
+        "en": "Jar of overly sweet preserves"
+      },
+      "price": 40000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.nuoc_hoa_nong",
+      "tag": "nuoc_hoa_nong",
+      "giftKinds": [
+        "household"
+      ],
+      "name": {
+        "vi": "Chai nước thơm mùi gắt",
+        "en": "Bottle of strongly scented freshener"
+      },
+      "price": 40000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.nuoc_ngot",
+      "tag": "nuoc_ngot",
+      "giftKinds": [
+        "drink"
+      ],
+      "name": {
+        "vi": "Chai nước ngọt có ga",
+        "en": "Bottle of fizzy sweet drink"
+      },
+      "price": 15000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.nuoc_qua_ngot",
+      "tag": "nuoc_qua_ngot",
+      "giftKinds": [
+        "drink"
+      ],
+      "name": {
+        "vi": "Chai nước quá ngọt",
+        "en": "Bottle of overly sweet drink"
+      },
+      "price": 15000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.nuoc_thom",
+      "tag": "nuoc_thom",
+      "giftKinds": [
+        "household"
+      ],
+      "name": {
+        "vi": "Chai nước thơm mùi hắc",
+        "en": "Bottle of harsh perfume"
+      },
+      "price": 40000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.qua_cau",
+      "tag": "qua_cau",
+      "giftKinds": [
+        "toy"
+      ],
+      "name": {
+        "vi": "Quả cầu lông gà",
+        "en": "Feathered shuttlecock"
+      },
+      "price": 20000,
+      "shopTypes": [
+        "sap_cho"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.quyt",
+      "tag": "quyt",
+      "giftKinds": [
+        "fruit"
+      ],
+      "name": {
+        "vi": "Quýt ngọt",
+        "en": "Sweet mandarin"
+      },
+      "price": 12000,
+      "shopTypes": [
+        "sap_cho"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.quyt_ngot",
+      "tag": "quyt_ngot",
+      "giftKinds": [
+        "fruit"
+      ],
+      "name": {
+        "vi": "Quýt ngọt lịm",
+        "en": "Honey-sweet mandarin"
+      },
+      "price": 12000,
+      "shopTypes": [
+        "sap_cho"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.rau_thom",
+      "tag": "rau_thom",
+      "giftKinds": [
+        "food"
+      ],
+      "name": {
+        "vi": "Bó rau thơm",
+        "en": "Bunch of fresh herbs"
+      },
+      "price": 10000,
+      "shopTypes": [
+        "sap_cho"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.ro_rau",
+      "tag": "ro_rau",
+      "giftKinds": [
+        "household"
+      ],
+      "name": {
+        "vi": "Rổ đựng rau",
+        "en": "Vegetable basket"
+      },
+      "price": 35000,
+      "shopTypes": [
+        "sap_cho"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.ro_tre_nho",
+      "tag": "ro_tre_nho",
+      "giftKinds": [
+        "household"
+      ],
+      "name": {
+        "vi": "Rổ tre nhỏ",
+        "en": "Small woven bamboo basket"
+      },
+      "price": 35000,
+      "shopTypes": [
+        "sap_cho"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.sach_anh",
+      "tag": "sach_anh",
+      "giftKinds": [
+        "book"
+      ],
+      "name": {
+        "vi": "Sách ảnh thành phố",
+        "en": "City photography book"
+      },
+      "price": 100000,
+      "shopTypes": [
+        "sap_cho"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.sach_mong",
+      "tag": "sach_mong",
+      "giftKinds": [
+        "book"
+      ],
+      "name": {
+        "vi": "Sách truyện mỏng",
+        "en": "Slim storybook"
+      },
+      "price": 50000,
+      "shopTypes": [
+        "sap_cho"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.sach_pho",
+      "tag": "sach_pho",
+      "giftKinds": [
+        "book"
+      ],
+      "name": {
+        "vi": "Sách ảnh phố",
+        "en": "Street photography book"
+      },
+      "price": 100000,
+      "shopTypes": [
+        "sap_cho"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.sach_song",
+      "tag": "sach_song",
+      "giftKinds": [
+        "book"
+      ],
+      "name": {
+        "vi": "Sách chuyện sông",
+        "en": "Book of river stories"
+      },
+      "price": 70000,
+      "shopTypes": [
+        "sap_cho"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.so_anh",
+      "tag": "so_anh",
+      "giftKinds": [
+        "book"
+      ],
+      "name": {
+        "vi": "Sổ ảnh",
+        "en": "Photo album"
+      },
+      "price": 70000,
+      "shopTypes": [
+        "chup_anh"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.so_bia_vai",
+      "tag": "so_bia_vai",
+      "giftKinds": [
+        "stationery"
+      ],
+      "name": {
+        "vi": "Sổ bìa vải",
+        "en": "Clothbound notebook"
+      },
+      "price": 50000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.so_co",
+      "tag": "so_co",
+      "giftKinds": [
+        "book"
+      ],
+      "name": {
+        "vi": "Sách thế cờ",
+        "en": "Chess puzzle book"
+      },
+      "price": 70000,
+      "shopTypes": [
+        "sap_cho"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.so_cong_viec",
+      "tag": "so_cong_viec",
+      "giftKinds": [
+        "stationery"
+      ],
+      "name": {
+        "vi": "Sổ ghi việc",
+        "en": "Work notebook"
+      },
+      "price": 30000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.so_dia_chi",
+      "tag": "so_dia_chi",
+      "giftKinds": [
+        "stationery"
+      ],
+      "name": {
+        "vi": "Sổ ghi địa chỉ",
+        "en": "Address notebook"
+      },
+      "price": 30000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.so_ghi",
+      "tag": "so_ghi",
+      "giftKinds": [
+        "stationery"
+      ],
+      "name": {
+        "vi": "Sổ ghi chép",
+        "en": "Notebook"
+      },
+      "price": 30000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.so_ghi_chep",
+      "tag": "so_ghi_chep",
+      "giftKinds": [
+        "stationery"
+      ],
+      "name": {
+        "vi": "Sổ ghi chép dày",
+        "en": "Thick notebook"
+      },
+      "price": 30000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.so_ghi_hang",
+      "tag": "so_ghi_hang",
+      "giftKinds": [
+        "stationery"
+      ],
+      "name": {
+        "vi": "Sổ ghi hàng",
+        "en": "Stock notebook"
+      },
+      "price": 30000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.so_ghi_viec",
+      "tag": "so_ghi_viec",
+      "giftKinds": [
+        "stationery"
+      ],
+      "name": {
+        "vi": "Sổ ghi việc hằng ngày",
+        "en": "Daily task notebook"
+      },
+      "price": 30000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.so_ke_hoach",
+      "tag": "so_ke_hoach",
+      "giftKinds": [
+        "stationery"
+      ],
+      "name": {
+        "vi": "Sổ kế hoạch",
+        "en": "Planner"
+      },
+      "price": 40000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.so_mau",
+      "tag": "so_mau",
+      "giftKinds": [
+        "stationery"
+      ],
+      "name": {
+        "vi": "Sổ ghi mẫu",
+        "en": "Design notebook"
+      },
+      "price": 40000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.so_nhac",
+      "tag": "so_nhac",
+      "giftKinds": [
+        "stationery"
+      ],
+      "name": {
+        "vi": "Sổ chép nhạc",
+        "en": "Music notebook"
+      },
+      "price": 40000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.so_nho",
+      "tag": "so_nho",
+      "giftKinds": [
+        "stationery"
+      ],
+      "name": {
+        "vi": "Sổ tay nhỏ",
+        "en": "Small notebook"
+      },
+      "price": 25000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.so_phac_thao",
+      "tag": "so_phac_thao",
+      "giftKinds": [
+        "stationery"
+      ],
+      "name": {
+        "vi": "Sổ phác thảo",
+        "en": "Sketchbook"
+      },
+      "price": 50000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.so_phong",
+      "tag": "so_phong",
+      "giftKinds": [
+        "stationery"
+      ],
+      "name": {
+        "vi": "Sổ bìa vải cứng",
+        "en": "Hard clothbound notebook"
+      },
+      "price": 50000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.so_tay",
+      "tag": "so_tay",
+      "giftKinds": [
+        "stationery"
+      ],
+      "name": {
+        "vi": "Sổ tay bỏ túi",
+        "en": "Pocket notebook"
+      },
+      "price": 25000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.so_tay_nho",
+      "tag": "so_tay_nho",
+      "giftKinds": [
+        "stationery"
+      ],
+      "name": {
+        "vi": "Sổ tay bìa mỏng",
+        "en": "Thin-cover notebook"
+      },
+      "price": 25000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.so_trang",
+      "tag": "so_trang",
+      "giftKinds": [
+        "stationery"
+      ],
+      "name": {
+        "vi": "Sổ giấy trắng",
+        "en": "Blank notebook"
+      },
+      "price": 30000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.so_ve",
+      "tag": "so_ve",
+      "giftKinds": [
+        "stationery"
+      ],
+      "name": {
+        "vi": "Sổ vẽ bìa cứng",
+        "en": "Hardcover sketchbook"
+      },
+      "price": 50000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.son_mui_gat",
+      "tag": "son_mui_gat",
+      "giftKinds": [
+        "craft"
+      ],
+      "name": {
+        "vi": "Hộp màu vẽ mùi gắt",
+        "en": "Box of strong-smelling paint"
+      },
+      "price": 50000,
+      "shopTypes": [
+        "sap_cho"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.tao_gion",
+      "tag": "tao_gion",
+      "giftKinds": [
+        "fruit"
+      ],
+      "name": {
+        "vi": "Táo giòn",
+        "en": "Crisp apple"
+      },
+      "price": 15000,
+      "shopTypes": [
+        "sap_cho"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.thimble",
+      "tag": "thimble",
+      "giftKinds": [
+        "tool"
+      ],
+      "name": {
+        "vi": "Cái đê may",
+        "en": "Sewing thimble"
+      },
+      "price": 15000,
+      "shopTypes": [
+        "sap_cho"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.thoc_sach",
+      "tag": "thoc_sach",
+      "giftKinds": [
+        "food"
+      ],
+      "name": {
+        "vi": "Túi thóc sạch",
+        "en": "Bag of clean grain"
+      },
+      "price": 30000,
+      "shopTypes": [
+        "sap_cho"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.tinh_dau",
+      "tag": "tinh_dau",
+      "giftKinds": [
+        "household"
+      ],
+      "name": {
+        "vi": "Chai tinh dầu mùi gắt",
+        "en": "Bottle of strongly scented oil"
+      },
+      "price": 50000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.tra_bac_ha",
+      "tag": "tra_bac_ha",
+      "giftKinds": [
+        "tea"
+      ],
+      "name": {
+        "vi": "Gói trà bạc hà",
+        "en": "Packet of mint tea"
+      },
+      "price": 40000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.tra_cuc",
+      "tag": "tra_cuc",
+      "giftKinds": [
+        "tea"
+      ],
+      "name": {
+        "vi": "Gói trà hoa cúc",
+        "en": "Packet of chrysanthemum tea"
+      },
+      "price": 40000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.tra_dac",
+      "tag": "tra_dac",
+      "giftKinds": [
+        "tea"
+      ],
+      "name": {
+        "vi": "Ly trà pha quá đặc",
+        "en": "Cup of overly strong tea"
+      },
+      "price": 15000,
+      "shopTypes": [
+        "tra_da"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.tra_gao",
+      "tag": "tra_gao",
+      "giftKinds": [
+        "tea"
+      ],
+      "name": {
+        "vi": "Gói trà gạo rang",
+        "en": "Packet of roasted rice tea"
+      },
+      "price": 40000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.tra_lai",
+      "tag": "tra_lai",
+      "giftKinds": [
+        "tea"
+      ],
+      "name": {
+        "vi": "Gói trà hoa nhài",
+        "en": "Packet of jasmine tea"
+      },
+      "price": 45000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.tra_man",
+      "tag": "tra_man",
+      "giftKinds": [
+        "tea"
+      ],
+      "name": {
+        "vi": "Gói trà mạn",
+        "en": "Packet of loose-leaf tea"
+      },
+      "price": 50000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.tra_nhai",
+      "tag": "tra_nhai",
+      "giftKinds": [
+        "tea"
+      ],
+      "name": {
+        "vi": "Gói trà nhài thơm",
+        "en": "Packet of fragrant jasmine tea"
+      },
+      "price": 45000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.tra_qua_dam",
+      "tag": "tra_qua_dam",
+      "giftKinds": [
+        "tea"
+      ],
+      "name": {
+        "vi": "Cốc trà pha quá đậm",
+        "en": "Cup of over-brewed tea"
+      },
+      "price": 15000,
+      "shopTypes": [
+        "tra_da"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.tra_sen",
+      "tag": "tra_sen",
+      "giftKinds": [
+        "tea"
+      ],
+      "name": {
+        "vi": "Gói trà sen",
+        "en": "Packet of lotus tea"
+      },
+      "price": 50000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.tra_vang",
+      "tag": "tra_vang",
+      "giftKinds": [
+        "tea"
+      ],
+      "name": {
+        "vi": "Gói trà vàng",
+        "en": "Packet of yellow tea"
+      },
+      "price": 60000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.tra_xanh",
+      "tag": "tra_xanh",
+      "giftKinds": [
+        "tea"
+      ],
+      "name": {
+        "vi": "Gói trà xanh",
+        "en": "Packet of green tea"
+      },
+      "price": 40000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.truyen_ngan",
+      "tag": "truyen_ngan",
+      "giftKinds": [
+        "book"
+      ],
+      "name": {
+        "vi": "Tập truyện ngắn",
+        "en": "Short story collection"
+      },
+      "price": 70000,
+      "shopTypes": [
+        "sap_cho"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.tui_dung_cu",
+      "tag": "tui_dung_cu",
+      "giftKinds": [
+        "tool"
+      ],
+      "name": {
+        "vi": "Túi đựng dụng cụ",
+        "en": "Tool bag"
+      },
+      "price": 80000,
+      "shopTypes": [
+        "sua_xe"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.tui_nhua_mong",
+      "tag": "tui_nhua_mong",
+      "giftKinds": [
+        "household"
+      ],
+      "name": {
+        "vi": "Túi nhựa mỏng",
+        "en": "Thin plastic bag"
+      },
+      "price": 10000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.tui_qua_lon",
+      "tag": "tui_qua_lon",
+      "giftKinds": [
+        "household"
+      ],
+      "name": {
+        "vi": "Túi xách quá lớn",
+        "en": "Oversized bag"
+      },
+      "price": 100000,
+      "shopTypes": [
+        "quan_ao"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.tui_thom",
+      "tag": "tui_thom",
+      "giftKinds": [
+        "household"
+      ],
+      "name": {
+        "vi": "Túi thơm mùi nồng gắt",
+        "en": "Overpowering scented sachet"
+      },
+      "price": 20000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.tui_thom_nong",
+      "tag": "tui_thom_nong",
+      "giftKinds": [
+        "household"
+      ],
+      "name": {
+        "vi": "Túi thơm mùi hắc",
+        "en": "Harsh-scented sachet"
+      },
+      "price": 20000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.tui_vai",
+      "tag": "tui_vai",
+      "giftKinds": [
+        "household"
+      ],
+      "name": {
+        "vi": "Túi vải nhỏ",
+        "en": "Small cloth bag"
+      },
+      "price": 35000,
+      "shopTypes": [
+        "quan_ao"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.vai_kim_tuyen",
+      "tag": "vai_kim_tuyen",
+      "giftKinds": [
+        "craft"
+      ],
+      "name": {
+        "vi": "Tấm vải kim tuyến",
+        "en": "Piece of glitter fabric"
+      },
+      "price": 50000,
+      "shopTypes": [
+        "sap_cho"
+      ],
+      "glyph": "gift"
+    },
+    {
+      "id": "gift.xa_phong",
+      "tag": "xa_phong",
+      "giftKinds": [
+        "household"
+      ],
+      "name": {
+        "vi": "Bánh xà phòng dịu mùi",
+        "en": "Bar of mildly scented soap"
+      },
+      "price": 25000,
+      "shopTypes": [
+        "tap_hoa"
+      ],
+      "glyph": "gift"
+    }
+  ]
+}
