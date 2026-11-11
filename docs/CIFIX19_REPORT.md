@@ -1,6 +1,6 @@
 # CIFIX19 — kiểm lại hồi quy NXLd trên base hiện tại
 
-`tests/v2/i1e_proof.test.mjs` **đã xanh trên `5bf6992e350d3f07cbf6927490201d1a7a0135d9`**: 3 đạt, 0 hỏng, 0 skip, exit 0. Cây sạch khi bắt đầu. Theo mục 1 của nhiệm vụ, giữ nguyên mã chạy và toàn bộ test; chỉ thêm báo cáo này.
+`tests/v2/i1e_proof.test.mjs` **đã xanh trên `456089305a6d9df6512c693cc557b3d12790a631`**: 3 đạt, 0 hỏng, 0 skip, exit 0. Cây sạch khi bắt đầu. Theo mục 1 của nhiệm vụ, giữ nguyên mã chạy và toàn bộ test; chỉ thêm báo cáo này.
 
 ## Chẩn đoán và phạm vi
 
