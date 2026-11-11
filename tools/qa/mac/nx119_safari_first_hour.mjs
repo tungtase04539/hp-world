@@ -2,7 +2,7 @@
 // NX119: native Safari only. Importing the verdict never starts host work.
 import {pathToFileURL} from 'node:url';
 
-const BASE_SHA = 'ad37da55eb9216e1214e1d3bed643e2f106bee81';
+const BASE_SHA = '184485a6785ab14bccdf12b9ca5f164cd81ef5ca';
 const STEP_IDS = Object.freeze(['origin','ch0','accept-job','eat','rest']);
 const APP_IDS = Object.freeze(['jobs4','shop4','fleet','house','so','album','rep','origin','npc-contacts']);
 const QUERY = '?qa=1&gfx2=core&qaTier=1&qaProfile=T1&quality=lite&v2=1&server=off&time=10:00&timefreeze=1&weather=clear';
@@ -30,9 +30,13 @@ export function evaluateFirstHour(result) {
   }
   if (!Array.isArray(result.pageErrors)) reasons.push('pageErrors must be an array');
   else if (result.pageErrors.length) reasons.push(`pageErrors: ${result.pageErrors.length}`);
+  // Minimal analyzer DTOs remain supported. Measured captures must agree with
+  // this dispatch pin; an otherwise green route from an older tree is invalid.
+  if (result.sourceSha !== undefined && result.sourceSha !== BASE_SHA) reasons.push('sourceSha must match the pinned dispatch commit');
   if (result.context !== undefined) {
     if (result.context?.tier !== 1) reasons.push('actual tier must be 1');
     if (result.context?.profile !== 'T1') reasons.push('effective profile must be T1');
+    if (result.context?.sourceSha !== undefined && result.context.sourceSha !== BASE_SHA) reasons.push('context sourceSha must match the pinned dispatch commit');
   }
   return {ok:reasons.length === 0,reasons};
 }
@@ -92,6 +96,17 @@ function installObservers(scope, endpoint) {
 function alive(pid) {
   if (!Number.isSafeInteger(pid) || pid <= 0) return false;
   try { process.kill(pid,0); return true; } catch (error) { return error.code !== 'ESRCH'; }
+}
+
+function desktopState(host) {
+  // Read only the console lock booleans; never persist the registry dump or
+  // attempt to unlock/login, quit Safari globally, or alter host preferences.
+  const text=host.execFileSync('/usr/sbin/ioreg',['-n','Root','-d','1','-a'],{encoding:'utf8',timeout:5000,maxBuffer:MiB});
+  const flag=key=>{const value=new RegExp(`<key>${key}</key>\\s*<(true|false)\\s*/>`).exec(text)?.[1];return value===undefined?null:value==='true';};
+  const consoleLocked=flag('IOConsoleLocked'),screenLocked=flag('CGSSessionScreenIsLocked');
+  const supported=consoleLocked!==null||screenLocked!==null;
+  return {at:new Date().toISOString(),consoleLocked,screenLocked,locked:supported?consoleLocked===true||screenLocked===true:null,
+    supported,reason:supported?null:'IORegistry console lock flags unavailable'};
 }
 
 // Shared NYD wire protocol: safari.lock/owner.json {pid,token,pids}.
@@ -510,11 +525,13 @@ async function captureRoute(host,browser,server,result) {
   });
   host.save('storage.json',result.storage);
   await browser.navigate(url);
+  await browser.execute((sourceSha,machine)=>{window.__nx119SourceSha=sourceSha;window.__nx119Machine=machine;},[host.base,host.machine]);
   await host.until('appearance and Start',()=>browser.execute(()=>{
     const hp=window.__hp;if(!hp?.renderer)return false;
     const el=document.querySelector('#appearanceChoice button[data-gender="male"]');
     return !!el&&!el.disabled&&el.getClientRects().length>0;
   }),600000);
+  result.bootContext=await browser.execute(snapshot);host.save('boot-context.json',result.bootContext);
   await browser.screenshot('appearance-before.png');
   await browser.click('#appearanceChoice button[data-gender="male"]');
   const start=await browser.execute(()=>{
@@ -683,6 +700,24 @@ async function selfTest() {
     for(const type of ['error','unhandledrejection','console.error','worker.error','worker.reply.error','observer-overflow'])assert.equal(evaluateFixture({...clean,events:[{type}]}).ok,false);
     for(const bad of [null,{}, {...clean,events:null},{...clean,observerInstalled:false},{...clean,complete:false}])assert.equal(evaluateFixture(bad).ok,false);
   });
+  await check('rerun provenance rejects obsolete source and context pins',async()=>{
+    const measured=()=>({...good(),sourceSha:BASE_SHA,context:{tier:1,profile:'T1',sourceSha:BASE_SHA}});
+    assert.equal(evaluateFirstHour(measured()).ok,true);
+    for(const sourceSha of ['ad37da55eb9216e1214e1d3bed643e2f106bee81','noibo','',null]) {
+      assert.equal(evaluateFirstHour({...measured(),sourceSha}).ok,false);
+      assert.equal(evaluateFirstHour({...measured(),context:{tier:1,profile:'T1',sourceSha}}).ok,false);
+    }
+    await assert.rejects(()=>main(['--base','ad37da55eb9216e1214e1d3bed643e2f106bee81','--out','unused']),/must match the pinned dispatch commit/);
+  });
+  await check('locked desktop is detected without a browser or host writes',()=>{
+    const read=text=>desktopState({execFileSync:(command,args,options)=>{
+      assert.equal(command,'/usr/sbin/ioreg');assert.ok(options.timeout<=5000);assert.deepEqual(args,['-n','Root','-d','1','-a']);return text;
+    }});
+    assert.equal(read('<key>IOConsoleLocked</key><true/>').locked,true);
+    assert.equal(read('<key>CGSSessionScreenIsLocked</key><true/>').locked,true);
+    assert.equal(read('<key>IOConsoleLocked</key><false/>').locked,false);
+    const unsupported=read('<dict/>');assert.equal(unsupported.supported,false);assert.equal(unsupported.locked,null);assert.ok(unsupported.reason);
+  });
   await check('head overlay precedes scripts and preserves all other HTML bytes',()=>{
     const original='<!doctype html><html><HEAD data-test="1"><script src="game.js"></script></HEAD><body>control</body></html>';
     const overlaid=injectHead(original,'game'),start=overlaid.indexOf('<script>'),end=overlaid.indexOf('</script>',start)+9;
@@ -770,6 +805,7 @@ async function main(argv) {
     if(!['--out','--base','--fixture-result'].includes(argv[i])||!argv[i+1]||argv[i+1].startsWith('--'))throw Error('usage: nx119_safari_first_hour.mjs --out DIR [--base SHA] | --self-test | --fixture-result JSON --out DIR');
     if(options[argv[i]])throw Error('duplicate option: '+argv[i]);options[argv[i]]=argv[++i];
   }
+  if(options['--base']!==undefined && options['--base']!==BASE_SHA)throw Error('--base must match the pinned dispatch commit '+BASE_SHA);
   if(!options['--out'])throw Error('--out is required; evidence must be outside the checkout');
   const [{default:fs},{default:path},{default:os},{default:crypto},http,net,child,url]=await Promise.all([
     import('node:fs'),import('node:path'),import('node:os'),import('node:crypto'),import('node:http'),import('node:net'),import('node:child_process'),import('node:url'),
@@ -830,12 +866,15 @@ async function main(argv) {
     record('capture-start',{sourceSha:host.base,toolSha256:hash(fs.readFileSync(host.entry)),machine:result.machine});
     stage='ASSET_PREFLIGHT';result.assets=await assetPreflight(host,root,host.base);
     if(process.platform!=='darwin'||process.arch!=='arm64')throw Error('native arm64 macOS is required for Safari capture');
+    stage='desktop preflight';result.desktop=desktopState(host);host.save('desktop-state.json',result.desktop);record('desktop-state',result.desktop);
+    if(result.desktop.locked)throw Error('HOST_DESKTOP_LOCKED: native Safari requires the local desktop to be unlocked');
+    if(!result.desktop.supported)throw Error('HOST_DISPLAY_UNAVAILABLE: '+result.desktop.reason);
     stage='asset publication';
     const work=path.resolve(process.env.HPW_WORK??path.join(os.homedir(),'hp-world-work'));
     const cache=await prepareAssets(host,result.assets,work,signal);result.assets.cache=cache;
     stage='Safari lock';
     const lockRoot=path.resolve(process.env.HPW_MAC_LOCK_ROOT??path.join(work,'.locks'));
-    releaseSafari=await takeDirectoryLock(host,path.join(lockRoot,'safari.lock'),'NYDa NX119 native Safari',20*60*1000,signal);
+    releaseSafari=await takeDirectoryLock(host,path.join(lockRoot,'safari.lock'),'NYDac NX119 native Safari',20*60*1000,signal);
     stage='GPU lease';
     const {acquireGpu,gpuChromeArgs}=await import('../gpulock.mjs');
     if(!gpuChromeArgs().includes('--use-angle=metal'))throw Error('Mac gpulock compatibility preload is missing; preserve NODE_OPTIONS');
@@ -849,6 +888,7 @@ async function main(argv) {
     result.measurement={tier:result.context?.tier??null,gpu:result.context?.gpu??null,browser:browser.session.capabilities??null,
       effectiveProfile:result.context?.profile??null,configId:result.config?.id??null,reason:null};
   } catch(error) {
+    if(process.platform==='darwin'&&(browser||stage==='desktop preflight'))try {result.desktopAtFailure=desktopState(host);record('desktop-state-at-failure',result.desktopAtFailure);}catch(readError){record('desktop-state-error',{error:String(readError)});}
     result.assets??=host.assetCheck??null;
     result.failure={stage,message:String(error),stack:error.stack,pageScriptError:error.pageScriptError??false,pageStack:error.pageStack??null};result.complete=false;
     result.earliestStep??=stage==='boot'&&error.pageScriptError?'origin':stage;record('capture-failure',result.failure);
@@ -868,6 +908,8 @@ async function main(argv) {
   }
   if(result.context)result.measurement={tier:result.context.tier,gpu:result.context.gpu,browser:browser?.session.capabilities??null,
     effectiveProfile:result.context.profile,configId:result.config?.id??null,reason:result.config?null:'route stopped before config resolved'};
+  else if(browser)result.measurement={tier:result.bootContext?.tier??null,gpu:result.bootContext?.gpu??null,browser:browser.session.capabilities??null,
+    effectiveProfile:result.bootContext?.profile??null,configId:null,reason:result.bootContext?'pre-Start snapshot only; enabled-v2 frame context not established':'session created; game context unavailable'};
   result.cleanupOK=cleanupOK;result.finishedAt=new Date().toISOString();
   result.verdict=evaluateFirstHour(result);
   if(result.failure)result.verdict.reasons.push(`${result.failure.stage}: ${result.failure.message}`);
@@ -875,7 +917,7 @@ async function main(argv) {
   if(!cleanupOK)result.verdict.reasons.push('owned resource cleanup failed');
   if(host.overflow)result.verdict.reasons.push('capture overflow; raw evidence incomplete');
   result.verdict.ok=result.verdict.reasons.length===0;
-  result.status=result.verdict.ok?'GO':result.failure?.stage==='ASSET_PREFLIGHT'?'NO-GO: ASSET_PREFLIGHT':result.failure?.pageScriptError?'NO-GO: GAME_DEFECT '+result.earliestStep:result.failure?'NO-GO: CAPTURE '+result.earliestStep:
+  result.status=result.verdict.ok?'GO':result.desktopAtFailure?.locked?'NO-GO: HOST_DESKTOP_LOCKED':result.failure?.stage==='ASSET_PREFLIGHT'?'NO-GO: ASSET_PREFLIGHT':result.failure?.pageScriptError?'NO-GO: GAME_DEFECT '+result.earliestStep:result.failure?'NO-GO: CAPTURE '+result.earliestStep:
     'NO-GO: GAME_DEFECT '+(result.earliestStep??(result.pageErrors.length?'page-errors':'incomplete'));
   if(!result.verdict.ok&&result.steps.every(row=>row.ok)&&result.apps.every(row=>row.ok)&&!result.pageErrors.length)result.status='NO-GO: CAPTURE '+(result.failure?.stage??'validation');
   host.save('result.json',result);record('capture-end',{status:result.status,cleanupOK,browserSessionsCreated:result.browserSessionsCreated});
