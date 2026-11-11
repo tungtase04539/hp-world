@@ -39,6 +39,7 @@ after(async()=>db?.close());
 const denied=(p,code)=>assert.rejects(p,e=>e.message===code);
 
 async function fixture(kind='repair'){
+ // Isolated app: this fixture does not discover production providers.
  assert.ok(kernel,'shared kernel must exist; base order regression is in nxwg_boot');
  let at=atHour(10),failDelivery=false;const scope=new AsyncLocalStorage();
  const ids=[];
@@ -160,7 +161,9 @@ test('NXWG rejects unbound, foreign, forged, AFK, future and short evidence with
 
 test('NXWG quality lower bound uses the real G6 photo scorer and matches the shared twin',async t=>{
  const f=await fixture('photo'),p=await f.prep(),o=await f.order(p),events=serviceLog(p.task);
- const view=structuredClone(p.task.view);Object.assign(view.camera,{qx:0,qy:1,qz:0,qw:0});
+ const view=structuredClone(p.task.view),{qy,qw}=view.camera;
+ // Face away from this generated subject regardless of its random world bearing.
+ Object.assign(view.camera,{qx:0,qy:qw,qz:0,qw:-qy});
  events.find(e=>e.kind==='shot').payload=encodeShot({width:1600,height:900,...view},1);
  f.advance(events.at(-1).atMs);const result=await f.submit(p,events);
  const twin=replayLog(tables,host.plugin('chup_anh'),p.task,events);assert.equal(twin.valid,true);assert.equal(result.quality,twin.quality);
@@ -378,12 +381,14 @@ test('NXWG q-only quote, binding, verification and consume honor transactional e
 
 test('NXWG production HTTP auth, exact routes, strict bodies, G2 finish and flag-off cleanup',async t=>{
  assert.ok(kernel,'shared kernel required');
+ // Repair is normally discovered; inject only supported, unclaimed kinds.
+ const fixtureKinds=['photo','tour'],fixturePath='/v1/services/'+fixtureKinds[0]+'/work';
  for(const enabled of [false,true]){
   let made=0,clock=atHour(10);const works={};
-  const mod={SERVICE_KIND:'repair',async register(app,ctx){
+  const mod={SERVICE_KIND:fixtureKinds[0],async register(app,ctx){
    if(ctx?.enabled===false)return;
    const composition=await i1Server(app).jobs();made++;
-   for(const kind of Object.keys(jobsByKind)){
+   for(const kind of fixtureKinds){
     const work=kernel.createServiceWork({app,kind,jobId:jobsByKind[kind],reservedJobId:'svc_'+kind,
      host:createJobHost({tables:composition.tables,plugins:composition.plugins}),tables:composition.tables,extraIds:kind==='photo'?['photoId']:[],
      makeInnerTask:async input=>{assert.ok(app.get('tourPhoto'));return input.host.makeOffer({jobId:input.jobId,seed:input.seed,rank:input.rank,ctx:input.ctx});}});
@@ -398,12 +403,12 @@ test('NXWG production HTTP auth, exact routes, strict bodies, G2 finish and flag
   const run=await bootTestServer({INVITE_REQUIRED:'false',QUEST3_ENABLED:'true',TRANSPORT:'ws'},
    {features,config:{...testConfig({INVITE_REQUIRED:'false',QUEST3_ENABLED:'true',TRANSPORT:'ws'}),v2:{enabled}}});
   try{
-   const http=(body,auth,path='/v1/services/repair/work')=>post(run,path,body,auth?{authorization:'Bearer '+auth.accessToken}:{});
+   const http=(body,auth,path=fixturePath)=>post(run,path,body,auth?{authorization:'Bearer '+auth.accessToken}:{});
    const missing=await http({action:'cancel',taskId:'j4:'+randomUUID()});assert.equal(missing.status,enabled?401:404);
    if(!enabled){assert.equal(made,0);assert.equal(run.app.has('v2services'),false);continue;}
    assert.equal(made,1);assert.deepEqual(run.app.http.routes.filter(x=>/^POST \/v1\/services\/[^/]+\/work$/.test(x)),['POST /v1/services/repair/work','POST /v1/services/photo/work','POST /v1/services/tour/work']);
-   assert.equal((await post(run,'/v1/services/repair/work',{}, {authorization:'Bearer '+ 'x'.repeat(4097)})).status,401);
-   assert.equal((await post(run,'/v1/services/repair/work',{}, {authorization:'Bearer invalid'})).status,401);
+   assert.equal((await post(run,fixturePath,{}, {authorization:'Bearer '+ 'x'.repeat(4097)})).status,401);
+   assert.equal((await post(run,fixturePath,{}, {authorization:'Bearer invalid'})).status,401);
    const seller=await guest(run,'ThoSua'),buyer=await guest(run,'NguoiDat'),limited=await guest(run,'NguoiTre',{ageBand:'16-17'}),deleted=await guest(run,'NguoiCu');
    for(const auth of [seller,buyer,limited]){const p=await connectPlayer(run,auth===seller?'ThoSua':auth===buyer?'NguoiDat':'NguoiTre',{auth});await p.c.op(S2C.SNAPSHOT);}
    const refresh=()=>{for(const auth of [seller,buyer,limited]){const s=run.app.get('sessions').byAccount.get(auth.account.id);s.entity.x=0;s.entity.z=0;s.lastAcceptT=clock;}};
@@ -415,7 +420,8 @@ test('NXWG production HTTP auth, exact routes, strict bodies, G2 finish and flag
    assert.equal((await http({action:'cancel',taskId:'j4:'+randomUUID()},limited)).status,403);
    const statuses=[];for(let i=0;i<16;i++)statuses.push((await http({action:'cancel',taskId:'j4:'+randomUUID()},seller)).status);
    assert.equal(statuses[15],429);assert.ok(statuses.slice(0,15).every(s=>s===404));
-   assert.equal((await http({action:'cancel',taskId:'j4:'+randomUUID()},seller,'/v1/services/photo/work')).status,429);
+   assert.equal((await http({action:'cancel',taskId:'j4:'+randomUUID()},seller,'/v1/services/tour/work')).status,429);
+   assert.equal((await http({action:'cancel',taskId:'j4:'+randomUUID()},seller,'/v1/services/repair/work')).status,429);
    clock+=10000;refresh();
    const body={action:'prepare',buyerId:buyer.account.id,target:{vehicle_id:'test_vehicle'}};
    for(const field of ['sellerId','quality','score','seconds','rank','payment','acceptedAt','orderId']){
@@ -428,9 +434,9 @@ test('NXWG production HTTP auth, exact routes, strict bodies, G2 finish and flag
     clock+=1000;refresh();assert.equal((await http({...body,target:{[field]:1}},seller)).status,400,field);
    }
    assert.equal((await http({...body,extra:'x'.repeat(256*1024)},seller)).status,413);
-   assert.equal((await http(body,seller,'/v1/services/repair/work/extra')).status,404);
+   assert.equal((await http(body,seller,fixturePath+'/extra')).status,404);
    assert.equal((await http({...body,action:'score'},seller)).status,400);
-   for(const kind of Object.keys(jobsByKind)){
+   for(const kind of fixtureKinds){
     clock+=10000;refresh();const path='/v1/services/'+kind+'/work',r=await http(body,seller,path);assert.equal(r.status,200,JSON.stringify(r.body));
     const p=r.body,events=serviceLog(p.task);clock+=events.at(-1).atMs;refresh();
     const offers=await fetch(run.game+'/v1/jobs4',{headers:{authorization:'Bearer '+seller.accessToken}});assert.equal(offers.status,200,await offers.text());
