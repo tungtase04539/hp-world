@@ -232,8 +232,76 @@ function replace(value, fixture) {
   return value;
 }
 
+async function withStreetHelpClock(app, fixture, fn) {
+  if (!fixture.streetHelp) return fn();
+  // Only the serialized street-help HTTP scenarios use this deterministic
+  // event clock. Auth, playtime, token buckets and all other probes keep theirs.
+  const now = app.nowMs;
+  app.nowMs = () => fixture.streetHelp.at;
+  try { return await fn(); } finally { app.nowMs = now; }
+}
+
+async function streetHelpFixture(app, adapter, fixture, assets) {
+  if (!assets.streetHelp) {
+    const [clock, schedule, street, convert, help] = await Promise.all([
+      import('../../js/shared/v2/clock.js'), import('../../js/shared/v2/npc_schedule.js'),
+      import('../../js/shared/v2/world/street.js'), import('../../js/shared/v2/npc80/convert.js'),
+      import('../../js/shared/v2/world/street_help.js'),
+    ]);
+    const index = await readJson(path.join(ROOT, 'content/v2/npc_index.json'));
+    const row = index.rows.find(r => r.id === 'npc.n18_chu_tam');
+    assets.streetHelp = { ...clock, ...schedule, ...street, hash: help.streetHelpHash,
+      record: convert.fromInterim(await readJson(path.join(ROOT, row.interimFile)), row),
+      anchors: await readJson(path.join(ROOT, 'content/v2/npc80/anchors.json')),
+      paths: await readJson(path.join(ROOT, 'content/v2/npc80/paths.json')),
+      tables: Object.fromEntries(await Promise.all(['events', 'world_v2'].map(async name =>
+        [name, await readJson(path.join(ROOT, `content/v2/${name}.json`))]))) };
+  }
+  const data = assets.streetHelp;
+  fixture.streetHelp = { at: Math.ceil(data.V2_CLOCK_EPOCH_MS + (2 * 24 + 8) * data.GAME_DAY_S * 1000 / 24) + 1000 };
+  const move = () => {
+    const at = fixture.streetHelp.at;
+    const position = data.npcStateAt(data.record, data.anchors, data.paths,
+      { ...data.gameTime(at), hourFloat: data.gameHourFloat(at) }, { raining: false });
+    Object.assign(fixture.live.entity, { x: position.x, z: position.z });
+    fixture.live.connectedAt = at; fixture.live.lastAcceptT = at;
+  };
+  move();
+  fixture.occurrenceId = data.streetEventsAt(data.tables, 'K2', fixture.streetHelp.at).find(r => r.type === 'xe_chet_may')?.id;
+  fixture.requestId = randomUUID();
+  if (!fixture.occurrenceId) throw Error('street_help_occurrence_unavailable');
+  if (adapter.template.endsWith('/submit')) {
+    // Produce the pending task through the real authenticated route. Never
+    // insert a task/success row or provide an authority/score stub.
+    const started = await withStreetHelpClock(app, fixture, async () => {
+      const response = await fetch(`http://127.0.0.1:${app.ports.game}/v1/street-help/start`, {
+        method: 'POST', headers: { authorization: 'Bearer ' + fixture.token, 'content-type': 'application/json' },
+        body: JSON.stringify({ occurrenceId: fixture.occurrenceId, requestId: randomUUID() }), signal: AbortSignal.timeout(4000) });
+      if (response.status !== 200) throw Error('street_help_start_failed');
+      return response.json();
+    });
+    const events = []; let previous = -1;
+    for (const step of started.task.steps) {
+      const task = started.task, cue = Math.max(step.scheduledMs, previous < 0 ? 0 : previous + task.retryDelayMs);
+      const atMs = Math.max(step.targetAtMs, cue + task.validation.minReactionMs + 80);
+      const payload = { stepId: step.id, partId: step.partId };
+      events.push({ atMs, reactionMs: atMs - cue, kind: step.action === 'torque' ? 'press' : step.action, payload });
+      previous = atMs;
+      if (step.action === 'torque') {
+        const releaseAt = atMs + (step.arcCenterDeg - task.torque.startDeg) * task.torque.rotationMs / task.torque.rotationDeg;
+        events.push({ atMs: releaseAt, reactionMs: releaseAt - cue, kind: 'release', payload }); previous = releaseAt;
+      }
+    }
+    fixture.helpId = started.helpId; fixture.helpEvents = events;
+    fixture.streetHelp.at += Math.ceil(events.at(-1).atMs); move();
+  }
+}
+
 async function accountFixture(app, adapter, probe, serial, assets, vnDayKey) {
   const age = probe === 'u18' ? '16-17' : '18+';
+  // Seed a real pending task as an adult before lowering this submit actor's
+  // age. The exhausted minor budget is still seeded before its first read.
+  const initialAge = adapter.setup === 'street_help' && adapter.template.endsWith('/submit') ? '18+' : age;
   const make = async suffix => {
     // These are self-made fixture identities. No provider request is performed.
     // Keep the same three rows in one statement to bound fixture setup cost.
@@ -242,7 +310,7 @@ async function accountFixture(app, adapter, probe, serial, assets, vnDayKey) {
     ), character AS (
       INSERT INTO characters(account_id,nickname,discriminator,display_name) SELECT id,$3,$4,$3 FROM account
     ) INSERT INTO identities(provider,subject,account_id) SELECT 'google','nx102:' || id,id FROM account RETURNING account_id AS id`,
-      [age, new Date(Date.now() - 8 * 86400000), 'Census' + serial + suffix, 1000 + serial % 8000]);
+      [initialAge, new Date(Date.now() - 8 * 86400000), 'Census' + serial + suffix, 1000 + serial % 8000]);
     return row.id;
   };
   const id = await make('a'), peer = await make('b');
@@ -267,7 +335,7 @@ async function accountFixture(app, adapter, probe, serial, assets, vnDayKey) {
   // Real session manager and real gateway authority. The fixture does not enter
   // the simulation's active array, so timers cannot kick or accrue test players.
   const sessions = app.get('sessions'), live = sessions.create(id);
-  live.ageBand = age; live.state = 'active'; live.conn = { send: () => 1, close() {} };
+  live.ageBand = initialAge; live.state = 'active'; live.conn = { send: () => 1, close() {} };
   live.displayName = 'Census'; live.playSeconds = 7200; live.accountCreatedMs = Date.now() - 8 * 86400000;
   live.lastActiveMs = app.nowMs(); live.lastAcceptT = Math.floor(app.nowMs()); live.blocked = new Set();
   live.channel = 1;
@@ -308,6 +376,13 @@ async function accountFixture(app, adapter, probe, serial, assets, vnDayKey) {
     const fingerprint = createHash('sha256').update(JSON.stringify(['gift', assets.npcId, 'nx102_fixture', null, null])).digest('hex');
     await app.db.query('INSERT INTO v2_npc_rel_receipts(account_id,request_id,fingerprint,result) VALUES($1,$2,$3,$4)',
       [id, fixture.requestId, fingerprint, { ok: true, npcId: assets.npcId, gained: 0 }]);
+  }
+  if (adapter.setup === 'street_help') {
+    await streetHelpFixture(app, adapter, fixture, assets);
+    if (initialAge !== age) {
+      await app.db.query('UPDATE accounts SET age_band=$2 WHERE id=$1', [id, age]);
+      live.ageBand = age;
+    }
   }
   if (adapter.setup === 'port') {
     // One self-made, owned lobby exercises the real reducer without playing a
@@ -472,7 +547,7 @@ export async function runRouteCensus(options = {}) {
       for (const adapter of rotated) {
         if (performance.now() - started > 240000) throw Error('census_request_budget_exceeded');
         const route = { mode, method: adapter.method, template: adapter.template };
-        const request = async (fixture, probe, ip, capture = true, authBarrier = null) => {
+        const request = (fixture, probe, ip, capture = true, authBarrier = null) => withStreetHelpClock(app, fixture, async () => {
           fixture.live.lastAcceptT = Math.floor(app.nowMs());
           let target = adapter.template;
           for (const [name, value] of Object.entries(adapter.params)) target = target.replace(':' + name, encodeURIComponent(replace(value, fixture)));
@@ -504,8 +579,17 @@ export async function runRouteCensus(options = {}) {
             if (response.headers.get('content-type')?.includes('application/json')) { try { json = JSON.parse(Buffer.from(bytes).toString()); } catch { throw Error('invalid_response_json'); } }
             if (trace.ip !== ip) throw Error('proxy_ip_not_exercised');
             const after = capture ? await snapshot(app, dir, fixture) : null;
+            let streetHelp;
+            if (fixture.streetHelp && response.status === 200) {
+              const submit = adapter.template.endsWith('/submit');
+              const saved = await app.db.one('SELECT status,start_result,submit_result FROM v2_street_help WHERE account_id=$1 AND help_id=$2',
+                [fixture.id, submit ? fixture.helpId : json?.helpId]);
+              streetHelp = { replayed: json?.replayed === true, retained: !!saved && saved.status === (submit ? 'succeeded' : 'pending') &&
+                assets.streetHelp.hash({ ...json, replayed: false }) === assets.streetHelp.hash(submit ? saved.submit_result : saved.start_result) };
+            }
             return { status: response.status, code: typeof (json?.error ?? (json?.ok === false ? json.code : null)) === 'string' ? json.error ?? json.code : null,
               ...(trace.limiterChecks.length ? { limiterChecks: [...trace.limiterChecks] } : {}), committedWrites: [...trace.committedWrites],
+              ...(streetHelp ? { streetHelp } : {}),
               ...(capture ? { effects: effects(before, after, trace.committedWrites) } : {}) };
           } finally {
             // A response rejected before auth (or an aborted request) must not
@@ -513,11 +597,28 @@ export async function runRouteCensus(options = {}) {
             authBarrier?.arrive(trace);
             traces.delete(traceId);
           }
-        };
+        });
         let control, policy;
         try {
           const fixture = await accountFixture(app, adapter, 'control', ++serial, assets, vnDayKey);
+          let gatedControl;
+          if (fixture.streetHelp) {
+            const connection = fixture.live.conn; fixture.live.conn = null;
+            try { gatedControl = await request(fixture, 'control', `10.102.${serial >> 8}.${serial % 256}`); }
+            finally { fixture.live.conn = connection; }
+            if (gatedControl.status !== 403 || gatedControl.code !== 'NO_SESSION' || gatedControl.effects.changed.length || gatedControl.effects.imageWrites) {
+              throw Error('street_help_session_gate_failed');
+            }
+          }
           control = await request(fixture, 'control', `10.102.${serial >> 8}.${serial % 256}`);
+          if (fixture.streetHelp) {
+            if (control.status !== 200 || !control.streetHelp?.retained || control.streetHelp.replayed ||
+                control.committedWrites.join(',') !== 'v2_street_help,v2_street_help_requests') throw Error('street_help_positive_control_failed');
+            const replayControl = await request(fixture, 'control', `10.102.${serial >> 8}.${serial % 256}`);
+            if (replayControl.status !== 200 || !replayControl.streetHelp?.retained || !replayControl.streetHelp.replayed ||
+                replayControl.effects.changed.length || replayControl.effects.imageWrites) throw Error('street_help_replay_control_failed');
+            control = { ...control, gatedControl, replayControl };
+          }
           result.controls.push({ ...route, ...control });
           if (classifyRouteProbe('missing', control, { status: 401, code: 'unauthorized' }, adapter.businessCodes).reason === 'failed_positive_control') {
             result.coverageErrors.push(coverage('failed_positive_control', route, `${control.status}:${control.code}`)); continue;
@@ -549,6 +650,25 @@ export async function runRouteCensus(options = {}) {
           } catch (error) { result.coverageErrors.push(coverage('probe_setup_failure', row, problem(error))); }
         }
         const row = { ...route, probe: 'burst' };
+        if (adapter.setup === 'street_help' && policy.kind === 'missing_limiter' && adapter.exceptions?.burst) {
+          // This producer has no rate limiter and pays no awards. Its explicit
+          // policy exception must prove bounded, write-free identical replay;
+          // never label this as named rate protection or waive auth probes.
+          try {
+            const fixture = await accountFixture(app, adapter, 'burst', ++serial, assets, vnDayKey);
+            const ip = `10.102.${serial >> 8}.${serial % 256}`, responses = [];
+            for (let n = 0; n < 3; n++) responses.push(await request(fixture, 'burst', ip));
+            if (responses.some((r, n) => r.status !== 200 || !r.streetHelp?.retained || r.streetHelp.replayed !== (n > 0) ||
+                r.effects.imageWrites || (n ? r.effects.changed.length : r.committedWrites.join(',') !== 'v2_street_help,v2_street_help_requests'))) {
+              throw Error('street_help_bounded_replay_failed');
+            }
+            const observed = { ...responses.at(-1), requests: responses.length, replays: responses.length - 1,
+              replayWrites: [...new Set(responses.slice(1).flatMap(r => r.committedWrites))] };
+            result.exceptions.push({ ...row, ...adapter.exceptions.burst, observed });
+            result.probes.push({ ...row, outcome: 'policy_exception', policy, control: responses[0], observed });
+          } catch (error) { result.coverageErrors.push(coverage('burst_setup_failure', row, problem(error))); }
+          continue;
+        }
         if (policy.kind === 'missing_limiter' || policy.burst + 2 > 150) {
           const reason = policy.kind === 'missing_limiter' ? 'missing_limiter' : 'burst_over_budget';
           result.currentGaps.push(gap(row, reason, { policy, requests: 0 }, adapter));
