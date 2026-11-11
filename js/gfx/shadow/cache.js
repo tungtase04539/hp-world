@@ -153,6 +153,16 @@ function releaseRecord(rec){
   if(rec.proxy.isBatchedMesh){rec.proxy._indirectTexture.dispose();rec.proxy._colorsTexture?.dispose();}
 }
 
+/** Detached warm owners use the cache's exact packed-depth factory. Keeping
+ * their material until teardown retains the program when a live caster leaves
+ * the roster, without keeping that caster or its shadow in the scene. */
+export function createDepthProxy(source) {
+  const depths=Array.isArray(source.material)?source.material.map(m=>depthFor(m,source.customDepthMaterial)):depthFor(source.material,source.customDepthMaterial);
+  const rec={proxy:proxyFor(source,depths),depths};let disposed=false;
+  rec.dispose=()=>{if(!disposed){disposed=true;releaseRecord(rec);}};
+  return rec;
+}
+
 /** Own packed-depth targets: the vendored shadow pass clears the entire map
  * before every render, so a carrier light cannot append movers to cached
  * statics. One dynamic atlas preserves the fixed sampler cap. No game hooks. */
@@ -189,8 +199,7 @@ export function createShadowCache({renderer,scene,sun,camera,profile,layout=casc
       const dyn=isDynamicCaster(o,marked);if(dyn)dynamicCount++;
       let rec=records.get(o);
       if(!rec){
-        const depths=Array.isArray(o.material)?o.material.map(m=>depthFor(m,o.customDepthMaterial)):depthFor(o.material,o.customDepthMaterial);
-        rec={proxy:proxyFor(o,depths),dynamic:dyn,depths};records.set(o,rec);(dyn?dynamics:statics).add(rec.proxy);if(!dyn)invalidated=true;
+        rec=createDepthProxy(o);rec.dynamic=dyn;records.set(o,rec);(dyn?dynamics:statics).add(rec.proxy);if(!dyn)invalidated=true;
       }else if(rec.dynamic!==dyn){rec.dynamic=dyn;(dyn?dynamics:statics).add(rec.proxy);invalidated=true;}
       let visible=o.layers.test(camera.layers);for(let a=o;a&&visible;a=a.parent)visible=a.visible!==false;
       if(!rec.dynamic&&rec.visible!==undefined&&rec.visible!==visible)invalidated=true;
@@ -204,7 +213,7 @@ export function createShadowCache({renderer,scene,sun,camera,profile,layout=casc
     });
     for(const [o,rec]of records){
       let root=o;while(root.parent)root=root.parent;
-      if(root!==scene||!o.castShadow){if(!rec.dynamic)invalidated=true;releaseRecord(rec);records.delete(o);}
+      if(root!==scene||!o.castShadow){if(!rec.dynamic)invalidated=true;rec.dispose();records.delete(o);}
     }
     dynamicCasters=dynamicCount;
   }
@@ -258,7 +267,7 @@ export function createShadowCache({renderer,scene,sun,camera,profile,layout=casc
       }else layout.aerial=typeof a==='number'?{halfSize:a}:a||null;
       if(n)uniforms.gfx4b_aerial.value=a?1:0;invalidated=true;
     },stats,info,
-    dispose(){if(disposed)return;disposed=true;for(const rt of maps)rt.dispose();dynamicTarget?.dispose();for(const r of records.values())releaseRecord(r);records.clear();if(previousShadow){sun.shadow.matrix.copy(previousShadow.matrix);sun.shadow.map=previousShadow.map;sun.shadow.autoUpdate=previousShadow.autoUpdate;sun.shadow.needsUpdate=previousShadow.needsUpdate;}}};
+    dispose(){if(disposed)return;disposed=true;for(const rt of maps)rt.dispose();dynamicTarget?.dispose();for(const r of records.values())r.dispose();records.clear();if(previousShadow){sun.shadow.matrix.copy(previousShadow.matrix);sun.shadow.map=previousShadow.map;sun.shadow.autoUpdate=previousShadow.autoUpdate;sun.shadow.needsUpdate=previousShadow.needsUpdate;}}};
   if(globalThis.window?.__hp?.gfx)globalThis.window.__hp.gfx.shadow={info,stats};
   return api;
 }

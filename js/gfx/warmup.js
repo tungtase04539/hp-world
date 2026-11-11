@@ -54,7 +54,10 @@ export async function warmAll(renderer,camera,{sceneRT=null,postRT=null,profile,
           renderer.setRenderTarget(target[kind]);
           // Scene materials inherit the world's lights/fog. Fullscreen post
           // meshes render in isolation, so their cache keys need an empty scene.
-          if((kind==='scene'||entry.object)&&lightingScene)await renderer.compileAsync(scene,camera,lightingScene);
+          // The packed shadow cache draws an unlit scene. Its retained depth
+          // owners must use that same light/fog layout, even on the scene RT.
+          const depth=[entry.material].flat().every(m=>m?.isMeshDepthMaterial);
+          if(!depth&&(kind==='scene'||entry.object)&&lightingScene)await renderer.compileAsync(scene,camera,lightingScene);
           else await renderer.compileAsync(scene,camera);
           done.push({id:entry.id,target:kind});
         } finally { scene.remove(mesh);geometry.dispose(); }
