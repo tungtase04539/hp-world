@@ -4,8 +4,13 @@ import {existsSync,readFileSync,writeFileSync,mkdirSync,copyFileSync,unlinkSync,
 import {join,dirname} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {MODULES,GENERATOR,temporary,removeTemporary,sourceFixture,inputFiles,snapshot,observe,child,assertIsolated,outputHashes} from './fixtures/nx38/helpers.mjs';
+import {aggregateDeadline,createScope,inScope} from './fixtures/nx159/scope.mjs';
+import {pause,waitUntil} from './fixtures/nx159/process.mjs';
+import {performance} from 'node:perf_hooks';
+import {lifetimeProof} from './fixtures/nx159/proof.mjs';
 
 const ROOT=fileURLToPath(new URL('../',import.meta.url));
+const INPUT_FILES=inputFiles(ROOT),AGGREGATE=aggregateDeadline();
 const fixture=name=>fileURLToPath(new URL('./fixtures/nx38/'+name,import.meta.url));
 const api=(source,options,cwd,action='generate')=>child([fixture('api.mjs'),join(source,GENERATOR),action,JSON.stringify(options)],{cwd});
 const cli=(source,args,cwd)=>child([join(source,GENERATOR),...args],{cwd});
@@ -18,20 +23,29 @@ async function together(runs){
 }
 function put(root,file,bytes){const path=join(root,file);mkdirSync(dirname(path),{recursive:true});writeFileSync(path,bytes);return path;}
 async function protectedRun(t,run){
-  const temp=temporary(),inputs=snapshot(ROOT,inputFiles(ROOT)),reader=observe(ROOT,MODULES);
-  try{await run(temp);}
+  const scope=createScope({signal:t.signal,deadline:AGGREGATE,traceIO:t.name.includes('simultaneous API/CLI')});
+  t.after(()=>scope.close());
+  try{await inScope(scope,async()=>{
+    const temp=temporary(),inputs=snapshot(ROOT,INPUT_FILES),reader=observe(ROOT,MODULES);
+    scope.verify(async()=>{
+      const stopped=reader.samples;reader.stop();await pause(15);
+      assert.equal(reader.samples,stopped,'sample count frozen after idempotent stop');
+      assert.deepEqual(reader.changes,[],'live canonical observer');assert.ok(reader.samples>=2);
+      assert.deepEqual(snapshot(ROOT,MODULES),reader.before,'canonical raw bytes and nanosecond mtimes');
+      assert.deepEqual(snapshot(ROOT,INPUT_FILES),inputs,'full read-only source input closure');
+      t.diagnostic('canonical observer samples='+reader.samples+'; raw hashes/mtimes and '+Object.keys(inputs).length+' source inputs unchanged');
+    });
+    await run(temp,scope);
+  });}
   finally{
-    reader.stop();removeTemporary(temp);assert.equal(existsSync(temp),false,'caller-owned temp tree cleaned');
-    assert.deepEqual(reader.changes,[],'live canonical observer');assert.ok(reader.samples>=2);
-    assert.deepEqual(snapshot(ROOT,MODULES),reader.before,'canonical raw bytes and nanosecond mtimes');
-    assert.deepEqual(snapshot(ROOT,inputFiles(ROOT)),inputs,'full read-only source input closure');
-    t.diagnostic('canonical observer samples='+reader.samples+'; raw hashes/mtimes and '+Object.keys(inputs).length+' source inputs unchanged; cleanup verified');
+    for(const event of scope.events.filter(e=>e.type==='root-removed'))assert.equal(existsSync(event.root),false,'caller-owned temp tree cleaned');
+    t.diagnostic('NX159_PROFILE '+JSON.stringify({name:t.name,...scope.profile(),aggregateMs:900_000-AGGREGATE.remaining()}));
   }
 }
 
 test('NX38: requested private modules exist and protected source bytes/mtimes never change', {timeout:240_000}, async t=>protectedRun(t,async temp=>{
     // Also safe on the unmodified base: generation is confined to this source fixture.
-    const source=sourceFixture(ROOT,temp),out=join(temp,'private');
+    const source=sourceFixture(ROOT,temp,{immutable:true}),out=join(temp,'private');
     const reader=observe(source,MODULES);
     let run;
     try{run=await child(['--input-type=module','-e',
@@ -42,7 +56,7 @@ test('NX38: requested private modules exist and protected source bytes/mtimes ne
     assertIsolated(source,out,reader);
 }));
 
-test('NX38: simultaneous API/CLI roots from another cwd keep input URLs anchored and consumers usable', {timeout:240_000}, async t=>protectedRun(t,async temp=>{
+test('NX38: simultaneous API/CLI roots from another cwd keep input URLs anchored and consumers usable', {timeout:240_000}, async t=>protectedRun(t,async (temp,scope)=>{
   const cwd=join(temp,'caller'),a=join(temp,'api output # %'),b=join(temp,'cli output # %'),c=join(temp,'same process one'),d=join(temp,'same process two');mkdirSync(cwd);
   // Invalid decoys in both cwd and output roots prove reads still use the committed source ROOT.
   for(const root of [cwd,a,b,c,d])put(root,'tools/data/kite_spots_exclude.json','NX38 invalid decoy survey');
@@ -70,6 +84,18 @@ test('NX38: simultaneous API/CLI roots from another cwd keep input URLs anchored
   const resultFile=put(temp,'result.json',JSON.stringify(apiResult));
   const consumed=await child([fixture('consumer.mjs'),a,ROOT,resultFile],{cwd});
   assert.equal(consumed.code,0,consumed.stderr);
+  const surveys=scope.events.filter(e=>e.type==='survey-start'),writes=scope.events.filter(e=>e.type==='module-written');
+  const producers=[...new Set(surveys.map(e=>e.pid))];
+  const spans=producers.map(pid=>({pid,start:Math.min(...surveys.filter(e=>e.pid===pid).map(e=>e.at)),
+    end:Math.max(...writes.filter(e=>e.pid===pid).map(e=>e.at)),writes:writes.filter(e=>e.pid===pid).map(e=>e.file)}));
+  assert.ok(spans[0].writes.length===2&&spans[1].writes.length===2,'both API/CLI children actually produced both modules');
+  assert.ok(Math.max(spans[0].start,spans[1].start)<Math.min(spans[0].end,spans[1].end),'two actual output producers overlap');
+  const parallel=surveys.filter(e=>e.pid===producers[2]);
+  assert.equal(parallel.length,2,'same process starts two real surveys');
+  assert.ok(parallel[1].at<Math.min(...writes.filter(e=>e.pid===producers[2]).map(e=>e.at)),'both API roots in flight before output completion');
+  assert.equal(spans[2].writes.length,4,'same process writes both independent roots');
+  assert.equal(scope.profile().peakChildren,2,'fan-out is capped at two real children');
+  t.diagnostic('NX159_OVERLAP '+JSON.stringify(spans));
   t.diagnostic('API/CLI and two same-process API calls return identical results with unchanged cwd; scoped loader resolves only private spots ./life2.js to committed life2.js');
 }));
 
@@ -84,7 +110,7 @@ test('NX38: write:false emits neither module, retains candidatesPath, and import
 }));
 
 test('NX38: legacy omitted/null API and default CLI write identical content only in a disposable source tree', {timeout:240_000}, async t=>protectedRun(t,async temp=>{
-  const source=sourceFixture(ROOT,temp),out=join(temp,'private'),inputs=snapshot(source,inputFiles(source));
+  const source=sourceFixture(ROOT,temp,{immutable:true}),out=join(temp,'private'),inputs=snapshot(source,inputFiles(source));
   const expected=success(await api(source,{outDir:out},temp));
   for(const f of MODULES)unlinkSync(join(source,f));
   assert.deepEqual(success(await api(source,{},temp)),expected);sameOutputs(source,out);
@@ -96,7 +122,7 @@ test('NX38: legacy omitted/null API and default CLI write identical content only
 }));
 
 test('NX38: malformed CLI roots/options and non-string API roots reject before any write, including candidates', {timeout:240_000}, async t=>protectedRun(t,async temp=>{
-  const source=sourceFixture(ROOT,temp),candidate=join(temp,'must-not-exist.json'),out=join(temp,'must-not-exist');
+  const source=sourceFixture(ROOT,temp,{immutable:true}),candidate=join(temp,'must-not-exist.json'),out=join(temp,'must-not-exist');
   const inputs=snapshot(source,inputFiles(source)),reader=observe(source,MODULES);
   const malformed=[
     ['--out-dir'],['--out-dir',''],['--out-dir','  '],['--out-dir','--candidates',candidate],
@@ -137,7 +163,7 @@ test('NX38: blocked roots, mid-write rejection and thrown survey failure stay in
 }));
 
 test('NX38: mutation controls catch source redirection and one private byte in determinism/canonical comparisons', {timeout:240_000}, async t=>protectedRun(t,async temp=>{
-  const source=sourceFixture(ROOT,temp),generator=join(source,GENERATOR),out=join(temp,'redirected');
+  const source=sourceFixture(ROOT,temp,{immutable:true}),generator=join(source,GENERATOR),out=join(temp,'redirected');
   const code=readFileSync(generator,'utf8'),mutated=code.replace('const outputRoot=outDir===null?fileURLToPath(ROOT):resolve(outDir);','const outputRoot=fileURLToPath(ROOT);');
   assert.notEqual(mutated,code,'routing mutation must actually be applied');writeFileSync(generator,mutated);
   const reader=observe(source,MODULES);
@@ -181,3 +207,34 @@ test('NX38: all Provides/REQUIRES contracts match verbatim, including produced m
   const out=join(temp,'contract-output');success(await api(ROOT,{outDir:out},temp));
   for(const [file,regex] of REQUIRES.filter(([file])=>MODULES.includes(file)))assert.match(readFileSync(join(out,file),'utf8'),regex);
 }));
+
+test('NX159: cancellation reaps child and observer before removing temp',{timeout:30_000},async t=>{
+  await lifetimeProof({t,child,observe,temporary,removeTemporary,source:ROOT,modules:MODULES});
+});
+
+test('NX159: cancellation drains queued work and cleanup preserves the original failure',{timeout:8000},async t=>{
+  const scope=createScope({signal:t.signal,deadline:aggregateDeadline(7000,2000)});
+  t.after(()=>scope.close());
+  let operations,reader,temp;
+  await inScope(scope,async()=>{
+    temp=temporary();reader=observe(ROOT,MODULES);
+    operations=Array.from({length:3},()=>child(['-e','setInterval(()=>{},1000)'],{cwd:temp,scope}));
+    await waitUntil(()=>scope.events.filter(e=>e.type==='ready').length===2,performance.now()+3000,'two ready workers');
+    assert.equal(operations[2].lifetime.pid,undefined,'third child remains queued');
+    scope.cancel(Error('NX159 queue cancelled'));
+    const results=await Promise.allSettled(operations);
+    for(const result of results){assert.equal(result.status,'rejected');assert.match(String(result.reason),/NX159 queue cancelled/);}
+  });
+  assert.equal(existsSync(temp),false);assert.equal(scope.profile().children,2);
+  assert.ok(operations.slice(0,2).every(op=>op.lifetime.eof));
+  const frozen=reader.samples;reader.stop();await pause(30);assert.equal(reader.samples,frozen);
+  assert.equal(scope.close(),scope.close(),'cleanup settles once');
+  const failure=createScope({signal:t.signal,deadline:aggregateDeadline(3000,1000)});
+  const original=Error('NX159 original assertion'),cleanup=Error('NX159 cleanup failure');
+  failure.verify(()=>{throw cleanup;});
+  await assert.rejects(inScope(failure,()=>{throw original;}),error=>{
+    assert.equal(error.cause,original);assert.equal(error.errors[0],original);
+    assert.ok(error.errors[1].errors.includes(cleanup));return true;
+  });
+  t.diagnostic('NX159_QUEUE cap=2 queued=1 cancelled=3 EOF=2 observer=frozen root=removed original+cleanup=retained');
+});

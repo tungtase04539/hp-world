@@ -1,7 +1,7 @@
 import {createCheckpoint,drain,stableSortSteps,arraySteps,filterSteps,mapSteps,freezeSteps} from './slices.js';
 // Pass 6 is inactive until composition. All distances are metres; no vehicle simulation.
 import {STREET_KIT,STREET_RULES} from './street_data.js';
-import {prepareStreetInput} from './input.js';
+import {prepareStreetInputSteps} from './input.js';
 import {reservePlacementSteps} from './layout.js';
 import {rng,weighted} from './seed.js';
 import {evDensity,EV_BIKE} from '../../viewev.js';
@@ -14,7 +14,6 @@ export const PARKED_CALIBRATION=.5;
 // inside this envelope. The planner transforms these same bounds, not just centres.
 export const PARKED_ENVELOPE=Object.freeze({width:.66,depth:ROW.row_depth_m,height:1.5});
 const compare=(a,b)=>a<b?-1:a>b?1:0;
-const freeze=x=>{if(x&&typeof x==='object'&&!Object.isFrozen(x)){Object.values(x).forEach(freeze);Object.freeze(x);}return x;};
 const known=x=>Number.isFinite(x)&&x>=0;
 const cellAt=(x,z)=>Math.floor(x/300)+':'+Math.floor(z/300);
 const copy=x=>x==null?x:JSON.parse(JSON.stringify(x));
@@ -23,13 +22,15 @@ const copy=x=>x==null?x:JSON.parse(JSON.stringify(x));
  * Supplied vb/bikeDensity wins; densityAt returns -1 when unobserved. Existing
  * normalized input is copied, never thawed. The default reads the existing core
  * view evidence, not ordinal PROPS_EVIDENCE levels as if they were densities. */
-export function prepareParkedInput(input,options={}){
+export function prepareParkedInput(input,options={}){return drain(prepareParkedInputSteps(input,options));}
+export function* prepareParkedInputSteps(input,options={},cp=createCheckpoint()){
  if(input?.parkedEvidenceVersion===1&&!Object.hasOwn(options,'densityAt'))return input;
- const base=prepareStreetInput(input),source=input.sides??input.SL?.sides??base.sides;
- const originals=new Map(source.map(S=>[S.id??`${S.ri}:${S.si}:${S.side}`,S]));
+ const base=yield* prepareStreetInputSteps(input,{},cp),source=input.sides??input.SL?.sides??base.sides;
+ const originals=new Map(yield* mapSteps(source,S=>[S.id??`${S.ri}:${S.si}:${S.side}`,S],cp));
  const densityAt=options.densityAt??((x,z)=>evDensity(x,z,EV_BIKE));
  if(typeof densityAt!=='function')throw TypeError('Parked densityAt must be callable');
- const sides=base.sides.map(S=>{
+ const sides=[];for(const S of base.sides){
+  yield* cp();
   const old=originals.get(S.id),bikeDensity=[],bikeEvidence=[];
   for(let k=0;k<S.n;k++){
    const supplied=old?.bikeDensity?.[k]??old?.vb?.[k];
@@ -37,14 +38,14 @@ export function prepareParkedInput(input,options={}){
    const measured=known(supplied)?supplied:densityAt(S.ax+S.ux*t+S.nx*lat,S.az+S.uz*t+S.nz*lat,S,k);
    const zero=Array.isArray(S.ev[k])&&S.ev[k][2]===0;
    bikeDensity.push(zero?0:known(measured)?measured:-1);
-   bikeEvidence.push(zero?'ordinal-zero':known(measured)?'measured':'fallback');
+   bikeEvidence.push(zero?'ordinal-zero':known(measured)?'measured':'fallback');yield* cp();
   }
-  return freeze({...S,bikeDensity,bikeEvidence});
- });
- const byId=new Map(sides.map(S=>[S.id,S]));
- const bays=base.bays.map(B=>freeze({...B,bikeDensityPerM:byId.get(B.side).bikeDensity[B.streetSlot]}));
- const extras={};for(const key of ['trees','parkedBlockers'])if(input[key])extras[key]=freeze(copy(input[key]));
- return Object.freeze({...base,...extras,sides:freeze(sides),bays:freeze(bays),parkedEvidenceVersion:1});
+  sides.push(yield* freezeSteps({...S,bikeDensity,bikeEvidence},cp));
+ }
+ const byId=new Map(yield* mapSteps(sides,S=>[S.id,S],cp));
+ const bays=[];for(const B of base.bays)bays.push(yield* freezeSteps({...B,bikeDensityPerM:byId.get(B.side).bikeDensity[B.streetSlot]},cp));
+ const extras={};for(const key of ['trees','parkedBlockers'])if(input[key])extras[key]=yield* freezeSteps(copy(input[key]),cp);
+ return Object.freeze({...base,...extras,sides:yield* freezeSteps(sides,cp),bays:yield* freezeSteps(bays,cp),parkedEvidenceVersion:1});
 }
 
 function density(B,S,hour){
@@ -157,8 +158,8 @@ function* blocksSteps(state,bySide,stats,cp){
 }
 
 export const parkedPass={id:6,name:'bikes',run(state){return drain(parkedPass.steps(state));},*steps(state,cp=createCheckpoint()){
- state.input=prepareParkedInput(state.input);
- const input=state.input,bySide=new Map(input.sides.map(S=>[S.id,S]));
+ state.input=yield* prepareParkedInputSteps(state.input,{},cp);
+ const input=state.input,bySide=new Map(yield* mapSteps(input.sides,S=>[S.id,S],cp));
  const stats={evidenceCells:0,knownZeroCells:0,fallbackCells:0,clockUnavailable:input.hour===null?1:0,densities:[],rejected:{},requested:0,placed:0,rows:0,seen:new Set()};
  const note=key=>{stats.rejected[key]=(stats.rejected[key]||0)+1;};
  const blockers=yield* canonicalBlockersSteps(state,cp),proposedRows=[];
@@ -203,12 +204,12 @@ export const parkedPass={id:6,name:'bikes',run(state){return drain(parkedPass.st
  }
  // Geometry-valid reservations may lose to canonical prior groups. Metadata is
  // published only for actual accepted members, and has zero trim cost.
- const accepted=new Set(state.bikes.map(b=>b.id));
+ const accepted=new Set(yield* mapSteps(state.bikes,b=>b.id,cp));
  for(const row of proposedRows){
   yield* cp();
   row.members=yield* stableSortSteps(yield* filterSteps(row.members,id=>accepted.has(id),cp),compare,cp);
   row.memberFootprints=yield* stableSortSteps(yield* filterSteps(row.memberFootprints,b=>accepted.has(b.id),cp),(a,b)=>compare(a.id,b.id),cp);
-  if(row.members.length)state.bikeRows.push(freeze(row));
+  if(row.members.length)state.bikeRows.push(yield* freezeSteps(row,cp));
  }
  stats.placed=state.bikes.length;stats.rows=state.bikeRows.length;delete stats.seen;
  state.stats.parked=stats;

@@ -5,6 +5,7 @@ import {createSoloShop4} from '../solo/shop4.js';
 import {createSoloPassive} from '../solo/passive.js';
 import {createSoloNeeds} from '../solo/needs.js';
 import {createSoloWorld} from '../solo/world.js';
+import {createSoloNpcIdentity} from '../solo/npc_identity.js';
 import {attachSoloFunds} from '../../interior/solo-shop.js';
 import {attachSoloLifeWallet} from '../../life_solo.js';
 
@@ -44,21 +45,27 @@ export function createI1Solo(options={}){
     return tables.jobs.rows.some(row=>row.group==='transport'&&ranks[row.id]==='chu')?10:0;
   }}=options;
   if(!registry?.registerSolo||!game||typeof game!=='object')throw TypeError('i1_solo_registry_required');
-  if(registry.enabled?.()!==true||game.net?.online===true)return Promise.resolve(Object.freeze({enabled:false,dispose(){}}));
-  if(instances.has(game))return instances.get(game);
+  if(registry.enabled?.()!==true||game.net?.online)return Promise.resolve(Object.freeze({enabled:false,dispose(){}}));
+  const cached=instances.get(game);
+  if(cached?.current())return cached.pending;
+  const identity=createSoloNpcIdentity(game),accountId=identity?.accountId;
+  const entry={};
   const pending=(async()=>{
     let disposed=false,shared,geometryLease,observation,needs,releaseHome;
     const shopListeners=new Set();
     function dispose(){
       if(disposed)return;disposed=true;options.signal?.removeEventListener('abort',dispose);
-      for(const release of [()=>observation?.dispose(),()=>needs?.close(),()=>releaseHome?.(),()=>geometryLease?.release()])try{release();}catch{}
-      shopListeners.clear();instances.delete(game);
+      for(const release of [()=>observation?.dispose(),()=>{
+        if(registry.enabled?.()===true&&!options.signal?.aborted&&options.current?.()!==false&&identity?.current())needs?.close();
+      },()=>releaseHome?.(),()=>geometryLease?.release()])try{release();}catch{}
+      shopListeners.clear();if(instances.get(game)===entry)instances.delete(game);
       if(shared?.attached){attachSoloFunds(null);attachSoloLifeWallet(null);}
     }
     const current=()=>{
-      if(!disposed&&(registry.enabled?.()!==true||game.net?.online===true||options.signal?.aborted||options.current?.()===false))dispose();
+      if(!disposed&&(registry.enabled?.()!==true||options.signal?.aborted||options.current?.()===false||identity?.current()!==true))dispose();
       return !disposed;
     };
+    entry.current=current;
     const check=()=>{if(!current())throw Error('i1_solo_session_unavailable');};
     options.signal?.addEventListener('abort',dispose,{once:true});
     try{
@@ -72,6 +79,7 @@ export function createI1Solo(options={}){
     if(!shared.ok)throw Error(`i1_solo_unavailable:${shared.code}`);
     const {store,wallet,bridge}=shared,adapters={wallet:registry.solo('wallet')};
     function register(name,adapter){
+      check();
       const result=registry.registerSolo(name,adapter);
       if(result!==true)throw Error(`i1_solo_registration:${name}:${result.code}`);
       // G0 freezes a facade copy. Retain precisely what every view receives.
@@ -114,8 +122,9 @@ export function createI1Solo(options={}){
       ...(options.needsContext?.()??{}),
     })}));
     releaseHome=needs.registerSource('home',createSoloHomeCostSource({tables}));
-    register('npc',{store,current,state:()=>game.npc80?.snapshot?.()??null,
-      subscribe:fn=>game.npc80?.subscribe?.(fn)??(()=>{}),refresh:()=>game.npc80?.refresh?.()});
+    register('npc',{store,accountId,current,state:()=>current()?game.npc80?.snapshot?.()??null:null,
+      subscribe:fn=>current()?game.npc80?.subscribe?.(state=>{if(current())fn(state);})??(()=>{}):()=>{},
+      refresh:()=>current()?game.npc80?.refresh?.():undefined});
     // Delegate to dot3q's existing authority/save and picker. No second origin
     // engine, tutorial wallet or standalone Sổ save is constructed here.
     register('origin',{store,current,state:()=>game.v2Origin?.state?.()??null,
@@ -132,10 +141,11 @@ export function createI1Solo(options={}){
     };
     register('world',{store,wallet,...createSoloWorld({tables,store,wallet,nowMs:now,npcAccount:()=>game.net?.hudIdentity?.().playerId??'solo',
       player:{pos:()=>game.pState?.pos,vehicleClass:()=>game.pState?.mounted?.type},fuel,emit})});
+    check();
     const result=Object.freeze({store,wallet,bridge,adapters:Object.freeze(adapters),fuel,emit,current,
       status:shared.status,dispose});
     return result;
     }catch(error){dispose();throw error;}
   })();
-  instances.set(game,pending);pending.catch(()=>{if(instances.get(game)===pending)instances.delete(game);});return pending;
+  entry.pending=pending;instances.set(game,entry);pending.catch(()=>{if(instances.get(game)===entry)instances.delete(game);});return pending;
 }

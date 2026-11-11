@@ -1,4 +1,4 @@
-GBFXa: PARTIAL — A2 chưa đạt; chưa cung cấp đủ bằng chứng chương trình phẳng cho XB10b acceptance 4. Drive có 0 event trên cả ba profile nhưng thiếu mẫu/settle; T3 weather còn churn depth ở owner bị cấm sửa, A4 flag-off SHA không khớp, và A6 có lỗi import-inert mới do thay đổi GBFXa.
+GBFXa: kết quả lịch sử PARTIAL — phần GBFXaFU ở cuối báo cáo ghi phép sửa/đo mới trên snapshot đã merge. Các bảng cũ dưới đây được giữ làm lịch sử, không phải số đo của follow-up.
 
 Base/root `9ad8abb80e6c4c40ae127c7458d40d83704c109f` là snapshot phẳng dispatch. Task facts pin `8899bf78` (11/11) không có lịch sử riêng trong hộp; primer `65db57b3` chỉ làm bản đồ. Runtime final `b932b3b`; các commit báo cáo sau đó không đổi runtime. Chromium156/SwiftShader, Three r186.1, 4CPU, lite assets,320×180/DPR1, seed314159. Chỉ kết luận chức năng/count; không có kết luận hiệu năng/GPU/màu.
 
@@ -108,4 +108,69 @@ Cache-world đã đối chiếu xong: `timeout 1800s node --import ./tests/net/r
 
 Tám tệp đổi: `js/gfx/warmup.js`, `js/gfx/index.js`, `js/gfx/late_warm.js`, `tools/qa/gfx/gbfxa_late.mjs`, `tests/gfx_gbfxa_late.test.mjs`, `tests/fixtures/gbfxa/probe_checks.mjs`, `docs/GBFXa_REPORT.md`, `KNOWLEDGE.md`. Final scope/diffstat/untracked/brand/no-Chromium/clean-commit và A1–A6 có trong `E/self_review.md`. Acceptance helper sau commit chỉ kiểm tính hợp lệ bàn giao PARTIAL, không thay các verdict A1–A6.
 
-STATUS: PARTIAL: A2 thiếu settle/mẫu; T3 depth owner bị cấm sửa; flag-off SHA không khớp; A6 lỗi import-inert mới
+GBFXa original status: PARTIAL — A2 thiếu settle/mẫu; T3 depth owner bị cấm sửa; flag-off SHA không khớp; A6 lỗi import-inert mới.
+
+## GBFXaFU — 2026-11-11
+
+A2/A3 cuối đạt cả sáu cửa sổ drive/weather sau settle,0program events; lỗi import-inert đã sửa. A4 vẫn FAIL theo so sánh SHA chính xác dù cả bốn cặp đều settle. Task5 không thể xác nhận: `late_warm.js` vẫn được tải OFF qua static importer ngoài write set. A5 ngoài program để XB10b phán quyết; không có số đo hiệu năng SwiftShader.
+
+Base mới là root snapshot `2d9b80b7025a7c4b717da4dfb53814ba355ce37a`; runtime cuối `f296cef` (factory `c5d704f`, defer import `4f0b402`, đúng NPC representative `f296cef`). Các commit sau đó chỉ ghi tài liệu. Hộp không có snapshot/raw evidence trước GBFXa để chạy lại số lịch sử ở trên. Evidence mới tại `/work/evidence/gbfxafu/` (`E`). Preconditions `programJournal` và `late_warm.js` đạt. `final-pins-before.json` bằng `final-pins-after.json`: cache `7980426e…`, late `fd1bb80f…`, warmup `1cb0875c…`, driver `2b97f2cf…`; fullSHA trong hai tệp pin.
+
+`createDepthProxy` dùng chung packed-depth factory cho cache live và representative tách rời. Installer lấy đúng NPC4 qua `hp.npc4.warmupVariants({sync})`, giữ depth material tới teardown, rồi gọi hook giải phóng geometry idempotent của factory. Player warmer có thể chỉ chứa procedural fallback với custom key `|gfx4b:packed`, không đại diện được NPC4 char1 mặc định. Proxy không vào world, không giữ bóng cũ và không chặn dispose của live caster. `warmAll` compile depth với scene không đèn/fog giống cache; giữ skinning, skeleton, morph và attribute layout. Không alias cache key hoặc lọc journal.
+
+Test factory sống qua live-caster removal và teardown đúng một lần đỏ trên base vì thiếu factory (`depth-base-red.log`). Test NPC-vs-fallback đỏ trên player-only runtime `4f0b402`, xanh trên final (`npc-depth-v1-red.log`, `npc-depth-tests.log`). Lượt WebGL player-only đã settle ở `final-depth-v1/` được giữ: drive190→190/0events/62samples/74139.90ms PASS, weather190→189/3events/63samples/205480.50ms FAIL. Release/create/release cùng key `209b46d86dd0f265edddcc2fd2e537fef9a81c47141f88e54ab7c016a77533c8`, source `ee7d05300444ca2d5faada12f7aa5c9deb3836933433dabded05bafa378c90bc`, owner `gfx4b_depth_char1`. Thất bại này bác player-only fix; không dùng nó cho runtime cuối.
+
+Final T3 tạo key đó ở196239.20ms, trước drive1652618.20ms, owner `gfx4b_depth_char1`/SkinnedMesh. Cả drive và weather đều không còn create/release cho key đó. WebGL create/link/delete và runtime journal khớp cả sáu cửa sổ (`analysis.json`, `final/*-drive.json`, `final/*-weather.json`, `.sources.json.gz`).
+
+`late_warm.js` chỉ static-import `gfx/warmup.js`; game warmer/fishing/depth factory import bên trong installer. Import không đọc browser globals hoặc tiêu RNG của caller. Ca late-import mới đỏ trên base tại `game_time.location`, xanh trên final (`late-import-base-red.log`, `inert-final-tests.log`). `gfx/warmup.js` vẫn chỉ import Three; XB4a import-inert và XB4b import boundary xanh trên runtime cuối. Không thay Activities tabs, chess Board host API hoặc fishing/kite hold split.
+
+Driver giữ nguyên byte hàm `lateVerdict`: >=60 observation thật, coverage>=60000ms, count phẳng và0events. SHA-256 từ declaration tới dấu đóng, không newline cuối: `9b07e1bc0a1ba6585feeb99f47b19a1b457c006260914bfd333c875d7d9b074b` (`scope-check.json`). Page timer độc lập rendered hook; sau stall chỉ có một observation cho mỗi callback, không bù mẫu. Chờ thêm wall-clock để đủ mẫu. Settle giữ horizon ready/pending0, event index không đổi,>=10giây và>=60game rendered frames; không lấy renderer-pass count thay game frame. Mọi final context đạt đúng60quiet game frames; T3 ON settle1337.487s,T2M293.776s,T1177.997s. Số game frames trong cửa sổ dưới đây để minh bạch sampling, không phải số đo hiệu năng.
+
+| Profile | Window | Settle | Programs | Create/release | Samples | Coverage (s) | Game frames | Verdict |
+|---|---|---|---|---|---:|---:|---:|---|
+| T3 | drive | PASS | 196→196 | 0/0 | 62 | 89.930 | 3 | PASS |
+| T3 | weather | PASS | 196→196 | 0/0 | 62 | 108.885 | 4 | PASS |
+| T2M | drive | PASS | 148→148 | 0/0 | 63 | 64.220 | 11 | PASS |
+| T2M | weather | PASS | 148→148 | 0/0 | 63 | 86.812 | 12 | PASS |
+| T1 | drive | PASS | 119→119 | 0/0 | 62 | 64.493 | 23 | PASS |
+| T1 | weather | PASS | 119→119 | 0/0 | 62 | 75.918 | 20 | PASS |
+
+
+Chromium156.0.8078.73/SwiftShader, Three r186.1,320×180/DPR1,seed314159,service workers block,context tuần tự. `__hp.tier` T3=3,T2M/T1=1; GPU ghi trong summary là ANGLE/Vulkan SwiftShader. Harness tắt MSAA RT như GBFXa; attached lite twins phục vụ các full URL thiếu qua alias server, không sửa asset. Baseline4context và final7context:0pageerror/console error,0HTTP>=400,không session error/fatal. Request abort vẫn giữ nguyên trong summary (base1/final6), không coi là pass request. Các URL trong asset-fetch log đều có last attempt thành công; không suy sang các loader không ghi log.
+
+A4 so linked GLSL nguyên bản, không normalize tên hoặc loại chương trình boot. Cả bốn cặp base/final đều settle PASS và journal undefined khi OFF; comparator vẫn FAIL do source sets khác:
+
+| Profile | gfx2 | Settle base/final | Linked SHA base/final | Base-only | Final-only | OFF inert | Late file fetched |
+|---|---|---|---|---:|---:|---|---|
+| T3 | absent | True/True | 180/178 | 2 | 0 | True | True |
+| T3 | 0 | True/True | 178/199 | 3 | 24 | True | True |
+| T1 | absent | True/True | 100/99 | 1 | 0 | True | True |
+| T1 | 0 | True/True | 100/99 | 1 | 0 | True | True |
+
+
+T3 absent: hai base-only là source `b044a98d7e89f22f0a771ae8e587590cdf9dbd7a373f800875c9187311ba8e4d` (`horizon-terrain-v1`) và `d682389fdf6f6ef9319c90b7acb2b0bf9a53d0951a28ac814372f0308fe6eeaa` (`landuse_ground`/`landuse-v6-a15-horizon-edge-v1`). Baseline absent tạo chúng ở frame25 (~74.9/76.8s page-time); baseline OFF0 không tạo chúng. Final absent178SHA bằng đúng baseline OFF0, cho thấy sai khác có ngay giữa hai baseline OFF. T1 cả absent/0 đều thiếu source `fe0cc242fd565a7db656598cdfdfb543425acb470f7c60d6a5fcdf9ce7df3e59`, key `e4e3a8f989aabc633d388a0f39e85eb490abeb44c3ae9ffc0ac81a62b09132ac`, horizon-terrain-v1; baseline tạo ở frame23, final không có. Đây là boot/load coverage thay đổi; settle muộn không xoá program được material giữ từ boot.
+
+T3 OFF0:3base-only/24final-only. Hai cặp rawSHA cùng cacheKey chỉ khác dòng `#define SHADER_NAME`: `props_pole`→`props_car2`, tên rỗng→`qh_flat`; tên không nằm trong cacheKey nên vật liệu biên dịch trước quyết định tên chương trình. Base-only còn lại là `|lechan-warm-rim-v1-3`.22final-only còn lại gồm các biến thể `hpveg1`, `hpvegimp21`,night-parks,props/banner,kit props,flowerbeds và vật liệu thường; tất cả delta final được tạo ở frame25/50 trước settle. Không gộp/normalize chúng để đạt parity. FullSHA/key/owner/GLSL diff trong `analysis.json`, `off-causality.json`, `T3-zero-key-source-diff.json`, `base-off-horizon-history.json` và raw gzip. Không kết luận đã chứng minh mọi delta chỉ do timing; A4 strict parity còn mở.
+
+Đường chạy OFF đã kiểm: `initGfx2` trả noop trước install/warmupAPI/late installer. `gfx/warmup.js` khi import chỉ định nghĩa hàm,empty registry/WeakMap; constructor/material/compile nằm trong lời gọi warm. Factory cache mới cũng không chạy ở import. Đường warm vẫn chạy OFF là **world warmer cũ** `js/main.js:1687`→`js/warmup.js:127,245`: snapshot scene để compile và chờ horizon theo deadline. Worker bất đồng bộ `js/horizon_city.js:163` tạo horizon_ground rồi patch ground_local, nên sự có mặt của chúng trong compile boot phụ thuộc load order. Main/game warmer/horizon/index đều byte-identical base/final (`off-path-pins.json`). Đã làm đường import late inert; không vô hiệu hóa world warmer hiện hữu để ép SHA bằng nhau.
+
+Task5 **chưa đạt**: `js/gfx/index.js:15` static-import `late_warm.js` trước OFF guard; cả4baseline và4final OFF đều tải file. Import-inert và journal undefined không có nghĩa file chỉ tải khi `gfx2=1`. Chuyển import sang nhánh bật cần sửa index, ngoài write set. Index giữ SHA-256 `3bdf764411c1c994160a01ab7e3bcaf76a5514c878e60d46f4014c9ae457c395`. Patch cụ thể ở `E/index-flag-gate.patch` chưa áp dụng; cần chủ phạm vi nhận sửa importer để đóng task5.
+
+A5: các hàng budget ngoài program (**timing,calls,GPU,memory**) **UNMEASURED trên SwiftShader**; **T2M off không chạy**. **XB10b** quyết định budget toàn phần. Không có baseline ON mới cùng snapshot, không suy chương trình-over-base từ bảng GBFXa lịch sử, không khẳng định không có hàng budget mới vượt. Runtime limits/budget không đổi.
+
+Các lượt bị loại giữ nguyên: `final-oom/` OOM khi selector Node còn chạy; `final-settle-cap/` dừng trước cửa sổ đầu với27game frames/~19phút, cho thấy cap cũ không đủ; `final-overlap/` dừng trước cửa sổ đầu khi marker completion cũ đánh thức browser-test waiter sớm. Đã đóng cả hai browser, bỏ waiter tự động, chạy capture cuối riêng sau Node selector. Browser tests chỉ khởi chạy thủ công lúc17:49UTC sau `summary.closed=true`, pins khớp và0Chrome parent. `candidate-oom-note.json`, `final-settle-cap-note.json`, `overlap-restart-note.json` và raw logs/pins giữ lịch sử; không dùng các lượt này nhận PASS. Một Chromium tại một thời điểm trong final capture; không nhận gate đó cho toàn bộ các lượt bị loại.
+
+Lệnh final (wrapper `E/continue.mjs` đặt `NODE_OPTIONS=--max-old-space-size=1536`): `node tools/qa/gfx/gbfxa_late.mjs --tree . --profiles T3,T2M,T1 --scenarios drive,weather,off --settleMs 5400000 --windowMs 5400000 --compareBase E/base-off --out E/final` →exit1 chỉ vì4off SHA mismatches, đủ7context và6window. Chạy16:40:14.890–17:48:58.817UTC. Baseline14:07:00.704–14:42:34.278UTC: `--tree /work/gbfxafu-base --profiles T3,T1 --scenarios off --out E/base-off` →exit0,4settle PASS. Baseline dùng git archive root+1399attached asset hardlinks, runtime bytes gốc; driver `c5d704f` SHA `914b32e6…`, final chỉ thêm phase/crash/cleanup logging (`driver-baseline-final.json`), không đổi giao thức mẫu/settle. Cap90phút là giới hạn chờ, không phải độ dài cố định mỗi window.
+
+Selector chính thức chọn258tệp, chia240Node+18browser-capable, gọi export `runTests` với grouping/serial policy gốc để tránh browser overlap. Plan cuối260tệp, thêm `e9_xq_labels`/`solo_public` đã chạy riêng23/23PASS; plan sau NPC fix và tài liệu cuối đều không đổi (`selection-npc-coverage.json`, `selection-final-coverage.json`). Không chạy full suite.
+
+- Node partition: `TEST_SELECT pass=2999 fail=14 files=240 ms=3212076 skip=27` (`selected-node.log`). Một import-boundary XB4b candidate trung gian đã sửa và rerun35/35PASS.13tên còn lại tái hiện trên base: XB2a allowlist1,XB5b8 hash1,NX34b historical revision2,NX76 fixtures8,NX131 inventory1 (`test-failure-comparison.json`, các `*-base.log`). Không sửa gate kế thừa.
+- Runtime cuối: `node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/gfx_gbfxa_late.test.mjs tests/gfx_xb4a_static.test.mjs tests/gfx_xb4b_contact.test.mjs tests/gfx_xb4b_cache.test.mjs tests/perf1_warmup.test.mjs` →45PASS/0FAIL/0skip/TODO,exit0 (`npc-depth-tests.log`). Test mới không skip/TODO; fail-on-base và fail-on-player-only giữ riêng.
+- Browser partition hoàn tất: `TEST_SELECT pass=193 fail=3 files=18 ms=1042012`,0skip/TODO (`selected-browser.log`). World-cache T1/T3 reload PASS (`browser world cache: reload after streamed LOD0 has hits and no worker/cache/GL timeouts`,606156.30ms). Hai assertion NXJc/NXJcc chung probe timeout300000ms trước viewport đầu (0rows) đã tái hiện đúng tên trên base:0PASS/2FAIL/0skip/TODO, cùng `realPage:101` và fatal message. `nxjc-base.log`, `nxjc-base/summary.json`, `nxjc-final-summary.json.gz`, `nxjc-base-final-comparison.json` giữ raw/đối chiếu; replay chỉ mở sau khi candidate partition đóng. E10 base/final cùng ungated inputs `tests/npc5/nk1b.test.mjs`, `tests/v2/nx117_talk_lifecycle.test.mjs` (`e10-base.log`, `e10-final.log`, `e10-comparison.json`).
+- Brand scan cuối0hit/77allowed/0stale,exit0 (`brand-final.log`); scope7/7allowed,KNOWLEDGE chỉ nối,lateVerdict nguyên byte,diff check0 (`scope-check.json`). Không đổi dependencies/assets/generated/config, không subagent/install/push.
+
+Tất cả260tệp của plan cuối đã có kết quả ở hai partition+2extra; không gộp số trung gian thành một lần chạy selector trên final.17fail raw =13Node kế thừa+3browser kế thừa+1import-boundary đã sửa và rerun xanh. Cả16tên lỗi còn lại có đối chứng base; không sửa owner test/fixture/pin ngoài phạm vi. Focused runtime cuối45/45PASS; import-inert không còn lỗi mới. Scope cuối giữ7tệp cho phép,KNOWLEDGE byte-prefix nguyên vẹn,lateVerdict nguyên byte,index/main/game warmer/horizon nguyên byte,0Chromium parent và clean commit (`scope-check.json`).
+
+Handoff validator sau commit: `node /work/attach/primer/accept_check.mjs --tag GBFXaFU --spec /in/task.md --report docs/GBFXa_REPORT.md`; output ở `E/accept_check.log`. Với STATUS PARTIAL, helper chỉ kiểm hợp lệ bàn giao, không thay các SHA verdict/budget hoặc chứng nhận full-suite GO.
+
+STATUS: PARTIAL — A2/A3 đạt6/6; A4 SHA còn khác sau settle; task5 cần importer ngoài write set; budget ngoài program để XB10b
