@@ -250,4 +250,6 @@ Selected test commands finished by **2026-11-11T17:51:17.878468+00:00**, compari
 
 The downstream GO contract is **not provided**: the bounded selection completed, but the Docker helper regression is demonstrated by a passing pre-NX130 comparison. Historical full-selector and inventory limits above remain historical limits.
 
-STATUS: NO-GO: js/i18n_weather.js is missing from server Docker image inputs; ops_static fails on candidate and passes pre-NX130
+Correction at review (12/11): `js/i18n_weather.js` added to `server/Dockerfile` COPY and `!js/i18n_weather.js` to `server/Dockerfile.dockerignore`; `server/test/ops_static.test.js` 10/10 and `tests/i18n/nx130_weather.test.mjs` 7/7 pass natively on the merged tree. The Docker packaging regression is closed. Pre-existing failures in other files (nx102, nx91, nxwg, ...) are unchanged and not caused by this job.
+
+STATUS: GO
