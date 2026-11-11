@@ -1,11 +1,10 @@
 import {STREET_RULES,STREET_SIGN_SYSTEM} from './street_data.js';
 import {poles} from './poles.js';
 import {wires,trimWires} from './wires.js';
-import {createDressingStateSteps} from './context.js';
+import {createDressingStateSteps,legacyPolesSteps,legacyWiresSteps} from './context.js';
 import {createCheckpoint,drain,mapSteps,filterSteps,arraySteps} from './slices.js';
-import {quanGroupsSteps,reserveGroupSteps,refreshAccountingSteps} from './stalls.js';
-import {prepareStreetInput} from './input.js';
-import {prepareParkedInput,parkedPass} from './parked.js';
+import {prepareStreetInputSteps} from './input.js';
+import {prepareParkedInputSteps,parkedPass} from './parked.js';
 import {facadePass} from './facade.js';
 import {kerbPass} from './kerb.js';
 import {seatingPass} from './seating.js';
@@ -23,10 +22,6 @@ const staticByPlan=new WeakMap();
 const canonicalByInput=new WeakMap();
 const scheduledFacade=row=>row.item==='flag_holder'||['cart','kiosk'].includes(row.sign?.frame);
 function* facadeSteps(state,cp){return yield* facadePass.steps(state,cp);}
-function* seatingSteps(state,cp){
- for(const group of yield* quanGroupsSteps(state,cp))yield* reserveGroupSteps(state,group,5,cp);
- yield* refreshAccountingSteps(state,cp);
-}
 // Pass API: run(state), stable id, no profile decisions during generation.
 // state.items/wires contain the full T3 order; trimming happens only after all passes.
 export function placeStreet(input,options={}){
@@ -55,7 +50,7 @@ function* streetPlanSteps(input,{profile='T3',staticPlan=null,cells=null,stateOn
  // supply the explicit preparedStreetInput boundary through adaptInput.
  const raw=input.schema||input.preparedStreetInput||!input.spans?input:
   Object.fromEntries(Object.entries(input).filter(([,value])=>typeof value!=='function'));
- const normalized=input.preparedStreetInput??prepareParkedInput(prepareStreetInput(raw));
+ const normalized=input.preparedStreetInput??(yield* prepareParkedInputSteps(yield* prepareStreetInputSteps(raw,{},cp),{},cp));
  const cacheable=Object.isFrozen(normalized)&&Object.isFrozen(normalized.bays);
  let template=cacheable&&canonicalByInput.get(normalized);
  const freshTemplate=!template;
@@ -72,7 +67,7 @@ function* streetPlanSteps(input,{profile='T3',staticPlan=null,cells=null,stateOn
  // New ground objects use surfaceY; existing wires retain the dispatch callbacks.
  state.input=input.legacyInput??(input.schema==='hp.street.input/1'?input:{inBuilding:()=>false,onCarriage:()=>false,nearPano:()=>false,clearDisc:()=>true,openReal:()=>false,obstHit:()=>false,groundY:()=>0,featured:()=>false,wideAt:()=>false,crossSection:S=>({fac:S.w/2+S.sw}),...input});
  const run=function*(pass){
-  const start=performance.now(),value=pass.id===5?yield* seatingSteps(state,cp):pass.steps?yield* pass.steps(state,cp):pass.run(state);
+  const start=performance.now(),value=pass.id===1?yield* legacyPolesSteps(state,cp):pass.id===2?yield* legacyWiresSteps(state,cp):pass.steps?yield* pass.steps(state,cp):pass.run(state);
   onPass?.({id:pass.id,ms:performance.now()-start});return value;
  };
  if(legacyState){

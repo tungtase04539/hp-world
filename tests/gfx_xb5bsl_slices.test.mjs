@@ -98,3 +98,66 @@ test('XB5bSL pole broad phase reads distant coordinates independently of samples
  assert.ok(counts[1]<=counts[0]+16,JSON.stringify(counts));
  assert.ok(counts[1]<=2048*10,JSON.stringify(counts));
 });
+
+// Follow-up pins were captured from the unedited XB5bSL snapshot before the
+// pass1/2, input and standalone seating iterators were added.
+const followup=JSON.parse(fs.readFileSync(new URL('./fixtures/gfx_xb5bsl/followup-pins.json',import.meta.url)));
+test('XB5bSLFU pass1 and pass2 yield inside gradual callbacks with exact dispatch tapes',async()=>{
+ const {legacyFixture,legacyProjection}=await import('./fixtures/gfx_xb5bsl/legacy.mjs');
+ for(const kind of ['poles','wires']){
+  let tick=0,phase=0;const tape=[],rows=[],yields=[0,0,0];
+  const input=legacyFixture(kind,row=>{tick+=5;tape.push(row);});
+  const plan=await placeStreetAsync(input,{legacyOnly:true,now:()=>tick,sliceNow:()=>tick,
+   yieldTask:()=>{yields[phase]++;},onPass:r=>{phase=r.id;},onSlice:r=>rows.push(r)});
+  assert.ok(rows.every(r=>r.ms<=300));assert.ok(yields[kind==='poles'?0:1]>4,kind+' interior yields');
+  assert.deepEqual(digest(legacyProjection(plan)),followup[kind].state);
+  assert.deepEqual(digest(tape),followup[kind].tape);assert.equal(tape.length,followup[kind].calls);
+  const syncTape=[],sync=placeStreet(legacyFixture(kind,row=>syncTape.push(row)),{legacyOnly:true});
+  assert.deepEqual(digest(legacyProjection(sync)),followup[kind].state);assert.deepEqual(syncTape,tape);
+ }
+});
+
+test('XB5bSLFU cancellation inside pass2 closes callbacks and retry keeps dispatch bytes',async()=>{
+ const {legacyFixture,legacyProjection}=await import('./fixtures/gfx_xb5bsl/legacy.mjs');
+ let tick=0,phase=0,calls=0,pauses=0;
+ const input=legacyFixture('wires',()=>{tick+=5;calls++;});
+ await assert.rejects(placeStreetAsync(input,{legacyOnly:true,now:()=>tick,sliceNow:()=>tick,onPass:r=>{phase=r.id;},
+  yieldTask:()=>{if(phase===1&&++pauses===4)throw Error('cancel wire producer');}}),/cancel wire producer/);
+ const stopped=calls;await Promise.resolve();assert.equal(calls,stopped);assert.ok(calls>0&&calls<followup.wires.calls);
+ assert.deepEqual(digest(legacyProjection(placeStreet(legacyFixture(),{legacyOnly:true}))),followup.wires.state);
+});
+
+test('XB5bSLFU raw adapter yields inside bay sampling and keeps base bytes',async()=>{
+ const {rawFixture}=await import('./fixtures/gfx_xb5bsl/legacy.mjs');let tick=0,calls=0;const rows=[];
+ const plan=await placeStreetAsync(rawFixture(()=>{tick+=5;calls++;}),{now:()=>tick,sliceNow:()=>tick,yieldTask:()=>{},onSlice:r=>rows.push(r)});
+ assert.equal(calls,256);assert.ok(rows.every(r=>r.ms<=300));assert.deepEqual(digest(plan),followup.raw);
+});
+
+test('XB5bSLFU standalone seating exposes the same resumable producer as placement',async()=>{
+ const {seatingPass}=await import('../js/gfx/street/seating.js');const {createCheckpoint}=await helpers();
+ assert.equal(typeof seatingPass.steps,'function');
+ let tick=0,yields=0;const state=context.createDressingState(frontageInput({count:24,callbacks:{obstHit:()=>{tick+=5;return false;}}}).input);
+ const steps=seatingPass.steps(state,createCheckpoint({now:()=>tick}));let step,last=tick;
+ do{step=steps.next();assert.ok(tick-last<=300);last=tick;if(!step.done)yields++;}while(!step.done);
+ assert.ok(yields>4);assert.deepEqual(digest({items:state.items,seats:state.seats,groups:state.groups,stats:state.stats,rejections:state.rejections,occupancy:state.occupancy}),followup.seating);
+});
+
+test('XB5bSLFU timing measures slow JSON saves outside every planner phase',async()=>{
+ const {spawnSync}=await import('node:child_process'),os=await import('node:os'),path=await import('node:path');
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'xb5bslfu-timing-'));
+ try{
+  const out=path.join(dir,'timing.json'),r=spawnSync(process.execPath,['--import',new URL('./fixtures/gfx_xb5bsl/timing-hook.mjs',import.meta.url).href,
+   new URL('../tools/gfx/street_timing.mjs',import.meta.url).pathname,out],{timeout:30000,encoding:'utf8'});
+  assert.equal(r.status,0,r.stdout+r.stderr);
+  const audit=JSON.parse(fs.readFileSync(out));assert.equal(audit.complete,true);assert.equal(audit.limitMs,300);
+  assert.deepEqual(audit.passes.map(r=>r.id),[1,2,3,4,5,6,7,8]);assert.ok(Object.values(audit.phaseMax).every(ms=>ms<=300));
+  const io=JSON.parse(fs.readFileSync(out+'.saves.json'));
+  assert.equal(io.saves.length,10);assert.ok(io.saves.every(r=>r.ms>=310));assert.ok(io.totalMs>=3100);
+ }finally{fs.rmSync(dir,{recursive:true,force:true});}
+});
+
+test('XB5bSLFU a slow caller onPass remains subject to default admission',async()=>{
+ let tick=0;
+ await assert.rejects(placeStreetAsync(frontageInput({count:1}).input,{now:()=>tick,sliceNow:()=>tick,yieldTask:()=>{},
+  onPass:()=>{tick+=301;}}),{message:'Street planning slice 301.00ms exceeds 300ms'});
+});
