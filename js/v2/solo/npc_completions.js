@@ -5,6 +5,7 @@ import { gameTime, vnDay } from '../../shared/v2/clock.js';
 import { applyRelEvent, relLevel, unlocks } from '../../shared/v2/npc80/rel.js';
 
 export const SOLO_NPC_FACTS_VERSION = 'solo-npc-facts/1';
+export const SOLO_NPC_FACT_KINDS = Object.freeze(['favour','buy','event']);
 
 const plain = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const token = value => typeof value === 'string' && /^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,159}$/.test(value);
@@ -30,8 +31,9 @@ const identity = completionId => {
 
 /**
  * Trusted synchronous transition, called inside the owner's SoloStore.tx.
- * fact is exactly {kind:'favour',npcId,completionId}; source namespaces the
- * completion token. record and at (UTC ms) are trusted caller evidence.
+ * fact is exactly {kind,npcId,completionId}, with a SOLO_NPC_FACT_KINDS kind.
+ * source namespaces the completion token. record and at (UTC ms) are trusted
+ * caller evidence.
  * Returns the same success receipt as createNpcSolo.trustedCompletion, or
  * {ok:false,code}. Store errors propagate so the outer transaction rolls back.
  * This function never creates a request receipt or samples a clock.
@@ -40,7 +42,7 @@ export function applySoloNpcFact(tx, accountId, fact, { source, record, at } = {
   if (assertSoloStore(tx) !== true || !token(accountId) || !sameAccount(tx, accountId) ||
       !sourceToken(source) || !plain(fact) || Reflect.ownKeys(fact).length !== 3 ||
       !['kind', 'npcId', 'completionId'].every(key => Object.hasOwn(fact, key)) ||
-      fact.kind !== 'favour' || !token(fact.completionId)) return fail('COMPLETION_UNAVAILABLE');
+      !SOLO_NPC_FACT_KINDS.includes(fact.kind) || !token(fact.completionId)) return fail('COMPLETION_UNAVAILABLE');
   const key = 'npc80:' + accountId, completionKey = source + ':' + fact.completionId;
   const data = tx.get(key) ?? { state: { npcs: {}, completions: {} }, receipts: {}, completionReceipts: {} };
   if (!plain(data) || !plain(data.state) ||
@@ -51,9 +53,9 @@ export function applySoloNpcFact(tx, accountId, fact, { source, record, at } = {
       (record.interimId !== undefined && canonicalId(record.interimId) !== record.id)) return fail('COMPLETION_UNAVAILABLE');
   const time = gameTime(at), day = vnDay(at);
   if (!Number.isSafeInteger(time.day) || typeof day !== 'string') return fail('INVALID_TIME');
-  const reduced = applyRelEvent(data.state, { kind: 'favour', npcId: fact.npcId, completionId: completionKey,
+  const reduced = applyRelEvent(data.state, { kind: fact.kind, npcId: fact.npcId, completionId: completionKey,
     gameDay: time.day, vnDay: day }, record);
-  if (reduced.reason !== 'GAINED') return fail(reduced.reason);
+  if (!['GAINED','DAILY_CAP'].includes(reduced.reason)) return fail(reduced.reason);
   // The reducer owns relationship counters. Retain unrelated envelope/state
   // fields as well as every existing day, completion and request receipt key.
   const state = { ...data.state, ...reduced.state,
