@@ -35,6 +35,23 @@ test('Gate B: matrix arrays include every element and highest location',()=>{
  assert.deepEqual(result.locations,[3,4,5,6,7,8,10,11]);assert.equal(result.highest,11);assert.equal(result.count,8);assert.equal(result.valid,true);
  assert.deepEqual(occupiedLocations([{name:'matrix[0]',type:35690,size:2,location:0}]).locations,[0,1,2,3,4,5,6,7]);
 });
+test('Gate B: ES draw identifiers consume zero generic vertex slots',()=>{
+ const builtins=[{name:'gl_VertexID',type:5124,size:1,location:-1},{name:'gl_InstanceID',type:5124,size:1,location:-1}];
+ assert.deepEqual(occupiedLocations(builtins),{locations:[],count:0,highest:-1,valid:true,errors:[]});
+ const mixed=occupiedLocations([...builtins,{name:'instanceMatrix',type:35676,size:1,location:4}]);
+ assert.deepEqual(mixed.locations,[4,5,6,7]);assert.equal(mixed.count,4);assert.equal(mixed.highest,7);assert.equal(mixed.valid,true);
+ const rows=fixture();rows.find(r=>r.item===4).audits[0].links[0].attributes=builtins;assert.equal(status(rows,4),'PASS');
+});
+test('Gate B: only exact observed ES draw identifier metadata avoids generic slots',()=>{
+ const invalid=[
+  {name:'position',type:5126,size:1,location:-1},{name:'gl_fake',type:5124,size:1,location:-1},
+  {name:'gl_VertexID',type:5126,size:1,location:-1},{name:'gl_VertexID',type:5124,size:2,location:-1},
+  {name:'gl_InstanceID',type:5124,size:1,location:0},{name:'gl_InstanceID',type:'INT',size:1,location:-1},
+  {name:'gl_VertexID',type:5124,location:-1},{name:'gl_fake',type:5124,size:1,location:0}
+ ];
+ for(const attribute of invalid)assert.equal(occupiedLocations([attribute]).valid,false,JSON.stringify(attribute));
+ assert.equal(occupiedLocations([{name:'gl_VertexID',type:5124,size:1,location:-1},{name:'position',type:5126,size:1,location:16}]).valid,false);
+});
 test('Gate B: sixteen names with an occupied index sixteen fail',()=>{
  const attributes=Array.from({length:16},(_,i)=>({name:'a'+i,type:35665,size:1,location:i===15?16:i}));
  assert.equal(attributes.length,16);assert.equal(occupiedLocations(attributes).highest,16);assert.equal(occupiedLocations(attributes).valid,false);

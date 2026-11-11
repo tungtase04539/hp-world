@@ -191,4 +191,11 @@ Gate B T1 OFF: command exit 0; complete; evidence `gateb-final/t1-off/`, `gateb-
 
 Gate B T1 ON: command exit 0; complete; evidence `gateb-final/t1-on/`, `gateb-final/t1-on.log`.
 
+
+### Final Gate B attribute accounting (2026-11-11)
+
+The native dGPU audit contains 81 observations of the ES built-in `gl_VertexID` (`INT`, size 1, location -1). ES built-in vertex/instance identifiers consume no generic vertex attribute slot ([OpenGL ES 3.0 specification, section 2.12.9.5](https://registry.khronos.org/OpenGL/specs/es/3.0/es_spec_3.0.pdf)). The pure analyzer now recognizes only exact `gl_VertexID`/`gl_InstanceID` metadata; malformed built-ins and user attributes at negative locations still fail. Generic matrix arrays retain `location + element*columns + column`; occupied index 16 still fails. All final links succeed, zero Shader Error/GL errors, highest occupied index 14, maximum occupied count 15: checklist item 4 PASS.
+
+The 28-test regression set passes; its exact final test file fails on untouched job base because the module is absent. Raw captures are unchanged. `builtin-analysis-only-proof.json` proves identical capture and pre-world audit function hashes; `capture-tool-hashes.json` pins the capture version and `final-analysis-tool-hashes.json` pins the corrected analyzer. The pre-correction verdict is retained in `gateb/checklist-before-builtin.json`; corrected evidence is `gateb/checklist.json`. Gate B items 1, 2, 3 and 6 remain FAIL; item 5 remains PENDING-OWNER.
+
 STATUS: NO-GO: host Gate B, OFF identity, cache health and final selector not yet measured

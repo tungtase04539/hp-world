@@ -32,6 +32,12 @@ export function occupiedLocations(attributes){
  const locations=new Set(),errors=[];
  if(!Array.isArray(attributes))return {locations:[],count:0,highest:-1,valid:false,errors:['attributes must be an array']};
  for(const a of attributes){
+  // ES 3 draw identifiers are shader inputs, not generic vertex attributes.
+  // Preserve their observed metadata while assigning no generic input slot.
+  if(typeof a?.name==='string'&&a.name.startsWith('gl_')){
+   if((a.name==='gl_VertexID'||a.name==='gl_InstanceID')&&a.type===5124&&a.size===1&&a.location===-1)continue;
+   errors.push('invalid built-in attribute '+a.name);continue;
+  }
   const namedType=typeof a?.type==='string'?a.type.replace(/^GL_/i,'').toUpperCase():null;
   const namedColumns=namedType?/^(?:FLOAT_)?MAT([234])(?:X[234])?$/.exec(namedType)?.[1]:null;
   const namedScalar=namedType&&/^(?:(?:FLOAT|INT|UNSIGNED_INT)(?:_VEC[234])?|[IU]?VEC[234])$/.test(namedType);
@@ -123,7 +129,7 @@ export function checklistVerdict(rows){
    if(r.installedBeforeWorld!==true||!array(r.audits).length)reasons.push('pre-world link audit missing');
    for(const a of array(r.audits)){
     if(!array(a?.links).length)reasons.push('no observed shader links');
-    for(const link of array(a?.links)){if(link?.linked!==true)reasons.push('LINK_STATUS false');const occupied=occupiedLocations(link?.attributes);if(!occupied.valid||!occupied.count)reasons.push('invalid occupied attribute locations');}
+    for(const link of array(a?.links)){if(link?.linked!==true)reasons.push('LINK_STATUS false');const occupied=occupiedLocations(link?.attributes);if(!occupied.valid)reasons.push('invalid occupied attribute locations');}
     empty(a?.shaderErrors,'shaderErrors',reasons);empty(a?.glErrors,'GL errors',reasons);
    }
    empty(r.shaderConsoleErrors,'Shader Error console messages',reasons);
