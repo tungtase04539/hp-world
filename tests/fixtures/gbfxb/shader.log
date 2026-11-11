@@ -1,0 +1,22 @@
+[hp] world ready
+THREE.WebGLProgram: Shader Error 0 - VALIDATE_STATUS false
+
+Material Name: foliage
+Material Type: MeshLambertMaterial
+
+Program Info Log: Fragment shader is not compiled.
+FRAGMENT
+ERROR: 0:1781: 'getShadow' : no matching overloaded function found
+
+THREE.WebGLProgram: Shader Error 0 - VALIDATE_STATUS false
+
+Material Name: street-dressing-emit
+Material Type: MeshStandardMaterial
+
+Program Info Log: Fragment shader is not compiled.
+FRAGMENT
+ERROR: 0:1432: 'assign' : cannot convert from 'highp 4-component vector of float' to 'highp 3-component vector of float'
+
+getProgramInfoLog: Link failed: varying vStreetClass has incompatible types
+[hp] asset warning: /assets/n2s/N1_body_male.glb 404
+THREE.WebGLRenderer: KHR_parallel_shader_compile unavailable

@@ -5,18 +5,41 @@ const KEY = 'hp3d.graphics.v1';
 const DEFAULTS = Object.freeze({ quality: 'auto', view: 'auto', shadows: true, npc: 'normal', weather: true, fps: 'auto', battery: false, data: false });
 const OPTIONS = { quality: ['auto', 'low', 'medium', 'high'], view: ['auto', 'near', 'normal', 'far'], npc: ['low', 'normal', 'high'], fps: ['auto', '30', '60', '120'] };
 
+function readGraphicsSettings() {
+  try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { return {}; }
+}
+
+// Re-read on notifications: bench callers can re-dispatch captured snapshots.
+export function getReducedFlash() {
+  const saved = readGraphicsSettings();
+  if (typeof saved.reducedFlash === 'boolean') return saved.reducedFlash;
+  let motion = typeof document !== 'undefined' && document?.documentElement?.dataset?.pcMotion === 'reduce';
+  try {
+    const local = JSON.parse(localStorage.getItem('hp3d.ui3.display') || '{}') || {};
+    if (Object.hasOwn(local, 'reduceMotion')) motion = local.reduceMotion === true;
+  } catch { /* use the account motion preference */ }
+  let os = false;
+  try { os = typeof globalThis.matchMedia === 'function' && globalThis.matchMedia('(prefers-reduced-motion: reduce)')?.matches === true; } catch { /* media unavailable */ }
+  return motion || os;
+}
+
 export function loadGraphicsSettings() {
-  let saved = {};
-  try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { /* private mode */ }
+  const saved = readGraphicsSettings();
   const out = { ...DEFAULTS };
   for (const [key, values] of Object.entries(OPTIONS)) if (values.includes(saved[key])) out[key] = saved[key];
   for (const key of ['shadows', 'weather', 'battery', 'data']) if (typeof saved[key] === 'boolean') out[key] = saved[key];
+  out.reducedFlash = getReducedFlash();
   return out;
 }
 
 export function saveGraphicsSettings(settings) {
-  try { localStorage.setItem(KEY, JSON.stringify(settings)); } catch { /* private mode */ }
-  window.dispatchEvent(new CustomEvent('hp-graphics-change', { detail: settings }));
+  // Only the phone adapter owns explicit flash choices; captured defaults are stale.
+  const { reducedFlash, ...rest } = settings;
+  const saved = readGraphicsSettings();
+  if (typeof saved.reducedFlash === 'boolean') rest.reducedFlash = saved.reducedFlash;
+  try { localStorage.setItem(KEY, JSON.stringify(rest)); } catch { /* private mode */ }
+  settings.reducedFlash = getReducedFlash();
+  if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') window.dispatchEvent(new CustomEvent('hp-graphics-change', { detail: settings }));
 }
 
 export function mountGraphicsSettings(root = document.getElementById('graphicsSettings')) {

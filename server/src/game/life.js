@@ -134,7 +134,7 @@ export function createLife({db,position,now=Date.now,hour=()=>vnHour(now()),seat
       }
       if(point.kind==='chess'&&room.game){if(room.seats?.[1]&&(!room.tournament||room.tournamentStarted))room.game=expire(room.game,t);if(room.game.winner&&!room.rewarded){
         const winner=room.seats?.[room.game.winner==='red'?0:room.game.winner==='black'?1:-1];
-        if(winner&&winner!=='npc')await achieve(q,winner,'garden_chess');room.rewarded=true;
+        if(winner&&winner!=='npc'&&(room.game.ply|0)>=2)await achieve(q,winner,'garden_chess');room.rewarded=true;
       }}
       if(room.tournament&&point.kind==='shuttle'&&room.tournamentStarted&&!room.tournamentWinner){
         if(room.players.length!==2)room.tournamentWinner='draw';

@@ -12,6 +12,7 @@ import { createFinalPass2 } from './finalpass.js';
 import { createLutDriver } from './lut.js';
 import { LUT_DATA } from './lut_data.js';
 import { registerWarm, registerBloomWarm, warmAll, warmupAPI } from './warmup.js';
+import { installLateWarm } from './late_warm.js';
 
 /** Owner GQ4/GQ5. refreshHz affects scheduling in frameDue, not this policy. */
 export function frameCap(graphics={}, {isMobile=false,profile='T1',refreshHz=60}={}) {
@@ -42,7 +43,7 @@ export function initGfx2({params=new URLSearchParams(),device={},graphics={},boo
   const fixed=globalThis.navigator?.webdriver===true||params.get('aq')==='0'||flags.qa.dynres==='off'||!row.dynres;
   const controller=createDynres({range:row.dynresRange??[1,1],fixed,pinned:typeof flags.qa.dynres==='number'?flags.qa.dynres:null});
   const unregister=[];
-  let xb4=null,compileGate=null;
+  let xb4=null,compileGate=null,lateWarm=null;
   const pool=createRTPool({maxRenderMP:row.maxRenderMP,onMaterials:(material,key)=>unregister.push(registerWarm({id:`x0d.${id}.dynres.${key}`,material,targets:['post'],profiles:key==='copy'?undefined:['T3','T2']}))});
   const identity=createLutDriver({identity:true,taps:1});
   const authored=grade?createLutDriver({data:LUT_DATA,taps:row.lutTaps,pickKeys:flags.has('sky')?keyBlend:undefined}):null;
@@ -121,6 +122,7 @@ export function initGfx2({params=new URLSearchParams(),device={},graphics={},boo
       if(select&&!select.querySelector('option[value="120"]')){const option=document.createElement('option');option.value='120';option.textContent='120 FPS';select.append(option);if(graphics.fps==='120')select.value='120';}
     }
     xb4=installXb4({...options,flags,profile,registerWarm});
+    lateWarm=installLateWarm({...options,profile});
     if(xb4){xb4.info().firstCompile.deferred=compileGate?.info();compileGate?.release();}
     resize();
   }
@@ -129,6 +131,7 @@ export function initGfx2({params=new URLSearchParams(),device={},graphics={},boo
     await compileGate?.release();
     await xb4?.ready;
     await xb4?.warm();
+    await lateWarm?.ready;
     unregister.push(registerBloomWarm({id:`x0d.${id}.bloom`,bloomPass:ctx?.bloomPass}));
     if(isMobile&&!lite) {
       benchResult=runMicrobench({renderer,gpu,screen:`${globalThis.screen?.width??window.innerWidth}x${globalThis.screen?.height??window.innerHeight}@${window.devicePixelRatio||1}`,
@@ -140,6 +143,7 @@ export function initGfx2({params=new URLSearchParams(),device={},graphics={},boo
     await authored?.flush();
     for(const driver of [identity,authored].filter(Boolean))for(const tex of new Set(Object.values(driver.textures)))renderer.initTexture(tex);
     await warmAll(renderer,camera,{sceneRT:rt??ctx?.scenePass?.sceneRT,postRT:ctx?.composer?.writeBuffer,profile,lightingScene:ctx?.scene});
+    ctx.hp.gfx.warmup.journal.mark('warm-done');
   }
   return {core:true,grade,flags,profile,rendererOpts:(base={})=>({...base,antialias:false}),canvasPixelRatio,
     sceneOpts:()=>({samples:row.msaaSamples,ao:['T3','T2'].includes(profile.id)&&!!device.GFX?.ao,aoSamples:device.GFX?.aoSamples??(device.TIER>=3?12:8),dynres:pool}),
