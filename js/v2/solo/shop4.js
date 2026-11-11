@@ -18,7 +18,11 @@ export function createSoloShop4({store,wallet,tables,now=Date.now,position=()=>n
  function read(at){
   const value=store.get(SHOP4_STORE_KEY)??createOwnershipState(tables,{solo:true,lots:tables.shops.lots,
    accounts:{solo:{wallet:wallet.balance(),deviceId:'solo',rank:'hoc_viec',shopLevel:1,cartSerial:0,storage:[],createdAt:at}}});
-  const s=structuredClone(value);s.accounts.solo.wallet=wallet.balance();return s;
+  const s=structuredClone(value);
+  // Append catalog additions without replacing saved ownership or runtime/retired lots.
+  const missing=tables.shops.lots.filter(lot=>!Object.hasOwn(s.lots,lot.id));
+  if(missing.length)Object.assign(s.lots,check(createOwnershipState(tables,{solo:true,lots:missing})).lots);
+  s.accounts.solo.wallet=wallet.balance();return s;
  }
  const passive=sharedPassive??createSoloPassive({store,tables,now,wallet:{balance:wallet.balance,credit:(amount,key)=>wallet.credit(key,amount,'till_collect')}});
  passive.registerCapSource('shop4',()=>shopAccount(read(now()),'solo'));
