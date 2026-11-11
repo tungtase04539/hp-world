@@ -34,6 +34,7 @@ export function startStreetHelpUI(game, options = {}) {
   let disposed = false, active = null, binding = null, content = null, probingModal = false;
   const lang = doc?.documentElement?.lang === 'en' ? 'en' : 'vi', en = lang === 'en';
   const text = (vi, english) => lang === 'en' ? english : vi;
+  const hobbyActive = () => ['hobby-active', 'kite-active'].some(name => doc?.body?.classList?.contains(name) === true);
   const raining = () => {
     const precipitation = game.weather?.current?.precipitation;
     return Number.isFinite(precipitation) ? precipitation > .15 : null;
@@ -93,7 +94,7 @@ export function startStreetHelpUI(game, options = {}) {
     const previous = probingModal; probingModal = true;
     try {
       const state = ctx.uiState?.();
-      if (!state || state.unavailable || state.minigame || state.dialogue || state.currentJob ||
+      if (!state || state.unavailable || state.minigame || state.dialogue || state.currentJob || hobbyActive() ||
         game.pState?.mounted || game.pState?.sit || game.ui?.isAnyModalOpen?.()) return true;
       return [...(doc?.body?.querySelectorAll('dialog[open],[aria-modal="true"]') ?? [])].some(element =>
         !active?.root.contains(element) && !element.hidden && element.getAttribute('aria-hidden') !== 'true' &&
@@ -231,7 +232,7 @@ export function startStreetHelpUI(game, options = {}) {
         !Number.isSafeInteger(result.startedAt) || !result.task || typeof result.helpId !== 'string') throw unavailable();
       item.start = result; item.status.replaceChildren(); item.pendingCancel.remove();
       const kit = presentation.createV2Kit({ doc, tables: loaded.tables, lang: en ? 'en' : 'vi', tier: ctx.tier });
-      item.mount = service.mountServiceJob({ enabled: true, jobId: 'sua_xe', root: item.root, task: result.task, kit,
+      item.mount = service.mountServiceJob({ enabled: true, jobId: 'sua_xe', hobbyActive, root: item.root, task: result.task, kit,
         tables: loaded.tables, tier: ctx.tier, input: { target: item.root },
         clock: { now: () => Math.max(0, ctx.nowMs() - result.startedAt) },
         runner: {

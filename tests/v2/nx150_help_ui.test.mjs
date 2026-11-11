@@ -204,3 +204,12 @@ test('NX150 a standalone aria-modal dialog cancels help and blocks new prompts',
   f.h.frame(); assert.equal(Boolean(mounted(f)), false); assert.equal(action(f), undefined); assert.deepEqual(list(f.store, 'A'), []);
   dialog.remove(); f.h.frame(); assert.ok(action(f));
 });
+
+for (const flag of ['hobby-active', 'kite-active']) test('NX150 respects the existing ' + flag + ' lifetime before and during help', async t => {
+  const f = await session(); t.after(() => f.dispose()); f.doc.body.classList.add(flag);
+  const world = await boot(f); t.after(() => world.dispose()); assert.equal(action(f), undefined);
+  assert.equal(f.fetches.length, 0); assert.equal(f.store.get('v2.street_help:A'), undefined);
+  f.doc.body.classList.remove(flag); f.h.frame(); await action(f).run();
+  f.doc.body.classList.add(flag); f.h.frame(); assert.equal(Boolean(mounted(f)), false); assert.equal(action(f), undefined);
+  assert.deepEqual(list(f.store, 'A'), []);
+});
