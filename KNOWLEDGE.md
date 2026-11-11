@@ -2410,6 +2410,20 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
 81. **Bỏ lỡ buổi rút kinh nghiệm 23:30 (10/11)**: `RETRO_READY` KHÔNG nằm trong mẫu đánh thức gốc (waker.sh P) — chỉ đánh thức khi Claude tự
     thêm vào EXTRA, mà tối đó EXTRA bị lọc lại để tiết kiệm. Sửa: thêm `^RETRO_READY` (+ DISK_, REVCLEAN_ERR, CRITROUTE_ERR, MAC_BADJOB) vào P
     gốc. Luật: sự kiện định kỳ bắt buộc phải nằm ở mẫu gốc, không phụ thuộc EXTRA của từng lần chờ.
+82. **Laptop chậm dần vì rò rỉ bộ nhớ nhân (11/11)**: sau 8 ngày chạy liên tục kernel pool 22,8 GB (nonpaged 8,7 + paged 14,1; ~2,8 GB/ngày)
+    trên máy 31 GB ⇒ còn 2 GB, 1.300–2.100 trang/giây ⇒ `bash -c true` 12–17 s, `ls | wc` 59 s, mọi bước bash/soát bò; NXMbF/NXJdF/NXJccF (8 GB)
+    RAM_BLOCKED 5 giờ; 5 lượt soát hỏng bước Apply (shell treo) nên việc đã duyệt C không được gộp. Không phải WSL (tắt WSL ⇒ pool không đổi),
+    không phải tiến trình zombie (\Objects\Processes 781 ≈ 673 sống). Đo: `Get-Counter '\Memory\Pool Paged Bytes','\Memory\Pool Nonpaged Bytes'`.
+    Sửa: khởi động lại (pool về 1,5 GB, `ls | wc` 93 ms); `phaseD/start_all.ps1` bật 32 daemon (bỏ qua cái đang chạy, -DryRun),
+    `phaseD/post_reboot.ps1` dọn dấu soát dở + trả việc laptop dở về .job + gỡ PAUSE; selfcheck mục 4d báo khi pool > 8 GB; `remerge.sh` nhận
+    thêm nhánh `fix/<tag>` (việc làn Mac). Bẫy PowerShell: biến KHÔNG phân biệt hoa thường — `$d` vòng lặp đè `$D` thư mục ⇒ Start-Process báo
+    "WorkingDirectory không hợp lệ". Luật: khi mọi lệnh cùng chậm, đo RAM/pool TRƯỚC khi đào nội bộ công cụ (đã mất ~40 phút soi msys/LSA/strace).
+83. **Chèn chú thích `#` giữa dòng lệnh một dòng** (`for …; do   # ghi chú git …; done`) nuốt phần thân vòng lặp ⇒ `remerge.sh` lỗi cú pháp.
+    Luật: ghi chú đặt ở dòng riêng; mọi sửa .sh chạy `bash -n` trước khi dùng (lần này bắt được ngay).
+84. **NK1 vòng 8 (NK1bFUdcFFF) NO-GO có chứng chỉ bất khả**: mặt gốc 11112 là mặt duy nhất dùng đỉnh bảo vệ 10035, phải ở primitive 0, không được
+    vào mặt nạ da đầu; hai pháp tuyến cố định 10034/10036 lệch 1,3078 rad ⇒ mọi pháp tuyến thêm vào lệch ≥ 0,6539 rad > giới hạn 0,35. Tức luật
+    #79 vẫn chưa đủ: đặc tả vòng 8 còn một mâu thuẫn hình học khác. Luật: trước khi xếp vòng sửa cho việc tài nguyên/hình học, chạy kiểm khả thi
+    trên DỮ LIỆU GỐC thật (cực trị/cận dưới của từng ngưỡng ở mọi chỗ bị khoá), không chỉ đọc lời đặc tả; vòng 9 chỉ xếp sau phân tích phương án.
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
 100 s) từ VPS1; systemd `hp-boxq` BUDGET_MB 57344 / CPU_MAX 48 (~9 hộp). Laptop: `phaseD/box/vpssync2.sh` (hàng `queue-vps2/`, dòng nhật ký `(vps2)`),
