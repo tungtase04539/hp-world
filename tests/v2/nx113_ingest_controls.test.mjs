@@ -7,6 +7,8 @@ import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {captureRows,serialize} from './fixtures/nx113/generate.mjs';
 import {buildB1Report} from '../../tools/v2/b1_report.mjs';
+import {mkdtempSync,symlinkSync,rmSync} from 'node:fs';
+const canSymlink=(()=>{const d=mkdtempSync(path.join(os.tmpdir(),'nx113-sl-'));try{symlinkSync(d,path.join(d,'l'));return true;}catch{return false;}finally{rmSync(d,{recursive:true,force:true});}})();
 
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const scratch=await fs.mkdtemp(path.join(process.env.NX113_EVIDENCE_DIR??os.tmpdir(),'nx113-controls-'));
@@ -177,7 +179,7 @@ test('invalid passive cap and bucket metadata produces a classification gap',asy
   }
 });
 
-test('input directories, absent files, dangling output links and report/input collisions are refused',async()=>{
+test('input directories, absent files, dangling output links and report/input collisions are refused', {skip: canSymlink?false:'symlink not permitted on this host'},async()=>{
   await assert.rejects(buildB1Report({inputs:[scratch],outDir:output()}),/unsafe_path/);
   await assert.rejects(buildB1Report({inputs:[path.join(scratch,'absent')],outDir:output()}),/input_read/);
   const out=output();await fs.mkdir(out);await fs.symlink(path.join(scratch,'absent'),path.join(out,'b1_report.md'));

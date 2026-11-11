@@ -8,6 +8,8 @@ import {spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {captureRows, serialize, writeCapture} from './fixtures/nx113/generate.mjs';
 import {parseV2BotLine} from '../../server/bots/v2_scenarios.mjs';
+import {mkdtempSync,symlinkSync,rmSync} from 'node:fs';
+const canSymlink=(()=>{const d=mkdtempSync(path.join(os.tmpdir(),'nx113-sl-'));try{symlinkSync(d,path.join(d,'l'));return true;}catch{return false;}finally{rmSync(d,{recursive:true,force:true});}})();
 
 const root = fileURLToPath(new URL('../../',import.meta.url));
 const tool = path.join(root,'tools/v2/b1_report.mjs');
@@ -248,7 +250,7 @@ test('engineering file/row/byte/receipt/actor/state limits reject visibly withou
   await assert.rejects(buildB1Report({inputs:[input.file],outDir:path.join(scratch,'bad-key'),seed:113,limits:{mystery:1}}),/limit_option/);
 });
 
-test('unsafe output paths, symlinks and either existing output are refused without overwrites', async () => {
+test('unsafe output paths, symlinks and either existing output are refused without overwrites', {skip: canSymlink?false:'symlink not permitted on this host'}, async () => {
   const {buildB1Report}=await reportModule(),input=await fixture();
   for(const name of ['b1_report.json','b1_report.md']) {
     const out=path.join(scratch,'collision-'+name);await fs.mkdir(out);await fs.writeFile(path.join(out,name),'preserve');
