@@ -69,7 +69,10 @@ export async function acquireGpu(who = 'unknown', timeoutMs = 180000, _slot) {
   fs.mkdirSync(root(), { recursive: true, mode: 0o700 });
   const base = path.join(root(), 'apple-gpu.lock');
   // 10/11 (chủ dự án: "Mac có GPU 40+ lõi, tận dụng"): M5 Ultra 64 lõi GPU ⇒ HPW_MAC_GPU_SLOTS suất (mặc định 3): apple-gpu.lock, -2, -3.
-  const SLOTS = Number(process.env.HPW_MAC_GPU_SLOTS || HPW_MAC_GPU_SLOTS);
+  // The pool is a Mac runtime policy.  Keep the three-slot default on Darwin,
+  // while Linux/Windows fixture runs use one logical lock unless they opt into
+  // a pool explicitly through HPW_MAC_GPU_SLOTS.
+  const SLOTS = Number(process.env.HPW_MAC_GPU_SLOTS || (process.platform === 'darwin' ? HPW_MAC_GPU_SLOTS : '1'));
   if (!Number.isSafeInteger(SLOTS) || SLOTS < 1 || SLOTS > 3) throw new Error('HPW_MAC_GPU_SLOTS must be 1..3');
   const slotDirs = Array.from({ length: SLOTS }, (_, i) => i === 0 ? base : `${base}-${i + 1}`);
   let dir = null, parent;

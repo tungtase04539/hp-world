@@ -1,9 +1,31 @@
+import '../tests/fixtures/nx89/isolate.mjs';
 import * as HPW from './env.mjs';
 // noibo_ci.test.mjs — test các hàm thuần của noibo_ci.mjs (không docker, không git): node --test noibo_ci.test.mjs
 import test from 'node:test'; import assert from 'node:assert/strict';
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
 import { parseTag, classify, mergedRecently, shouldRun, bisect, bisectSampled, spread, nextCifix, openCifix, fixSlots, parseJunit, parseTap, buildPlan, reproCmd, jobText, specText, listFiles,
   countsOf, skipRegressed, judgeSkips, isMass, envVerdict, ungrouped, parseDeletions, isBad, _test } from './noibo_ci.mjs';
+import { loadConsumer, assertFailureSplit, cycleFailures, assertResourceCycle } from '../tests/fixtures/nx89/consumer.mjs';
+import { expected as syntheticExpected, syntheticCollect } from '../tests/fixtures/nx89/synthetic.mjs';
+import { cases as nx89Cases } from '../tests/fixtures/nx89/contracts.mjs';
+
+for (const [name, run] of nx89Cases) test(`NX89 ${name}`, async () => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'nx89-contract-'));
+  try { const { M } = await loadConsumer(new URL('./noibo_ci.mjs', import.meta.url), d); await run(M, d); }
+  finally { fs.rmSync(d, { recursive: true, force: true }); }
+});
+
+test('NX89 self-contained collect preserves the exact 33/2/1/12 failure split', async () => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'nx89-collect-'));
+  try { const { M } = await loadConsumer(new URL('./noibo_ci.mjs', import.meta.url), d); assertFailureSplit(syntheticCollect(M, d), syntheticExpected); }
+  finally { fs.rmSync(d, { recursive: true, force: true }); }
+});
+
+test('NX89 successful serial reruns never turn the 33 structured kills into flakes', async () => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'nx89-cycle-'));
+  try { const { M } = await loadConsumer(new URL('./noibo_ci.mjs', import.meta.url), d); assertResourceCycle(await cycleFailures(M, d, syntheticCollect(M, d), syntheticExpected), syntheticExpected); }
+  finally { fs.rmSync(d, { recursive: true, force: true }); }
+});
 
 test('parseTag: tiêu đề merge first-parent của noibo', () => {
   assert.equal(parseTag('merge(X0eT2F): tái sinh residency XB3 theo kit hiện tại into noibo'), 'X0eT2F');
