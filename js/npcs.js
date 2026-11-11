@@ -1,9 +1,11 @@
+import { localRandom } from './rng_local.js';
 import * as audio from './audio.js';
 import { makeHumanoid } from './character.js';
 import { tx, onLangChange } from './i18n.js';
 import {on} from './gamehooks.js';
 import {TIER} from './device.js';
 import {npc4Budget} from './npc4_policy.js';
+const audioRandom = localRandom(0x4e504341);
 
 // D3-6 adapter: the catalog is fetched by the integration package. No JSON or net module is
 // imported here; the server supplies gameHour and remains authoritative for interaction.
@@ -133,7 +135,11 @@ export function buildNPCs(scene, world, playRadius = Infinity, questEntries = []
   if(requested){
     const b=npc4Budget(features.tier??TIER),cap=b.near+b.mid,emptyName=Object.freeze({vi:'',en:''});
     data=data.filter(d=>!['fisherman','catba'].includes(d.id)).slice(0,cap).map(d=>({...d,npc80:true,active:false,storySceneHidden:true,storyAnchor:{x:d.x,z:d.z}}));
-    while(data.length<cap)data.push({id:'npc80_slot_'+data.length,x:10+data.length*2,z:14,face:0,name:emptyName,scheme:QUEST_SCHEMES[data.length%QUEST_SCHEMES.length],lines:[],npc80:true,active:false,storySceneHidden:true,storyAnchor:{x:10+data.length*2,z:14}});
+    // Unassigned pool slots stay hidden at a dry, collision-free world anchor;
+    // npc80 assigns their real scheduled positions when it borrows them.
+    const anchor=world.npcSpots?.guide??[NPC_DATA[0].x,NPC_DATA[0].z];
+    const [slotX,slotZ]=world.findFree?.(...anchor,NPC_R)??anchor;
+    while(data.length<cap)data.push({id:'npc80_slot_'+data.length,x:slotX,z:slotZ,face:0,name:emptyName,scheme:QUEST_SCHEMES[data.length%QUEST_SCHEMES.length],lines:[],npc80:true,active:false,storySceneHidden:true,storyAnchor:{x:slotX,z:slotZ}});
   }
   for (const d of data) {
     // vị trí tính từ dữ liệu bản đồ thật (world.npcSpots), fallback về tọa độ tĩnh
@@ -243,7 +249,7 @@ export function buildNPCs(scene, world, playRadius = Infinity, questEntries = []
       const dx = playerPos.x - n.data.x, dz = playerPos.z - n.data.z;
       const dist = Math.hypot(dx, dz);
       if (dist < 6 && dist > 2 && (!n.audioAt || time > n.audioAt)) {
-        n.audioAt = time + 30 + Math.random()*20;
+        n.audioAt = time + 30 + audioRandom()*20;
         const query = audio.weatherVoice() ? { ideaId: 'I42', role:n.data.voiceRole } : n.data.id === 'xichlo' ? { ideaId:'I38',role:n.data.voiceRole } : { group:'greeting',situation:'passing_greeting',role:n.data.voiceRole };
         audio.say(query, { x:n.data.x, y:n.rig.group.position.y+1.5, z:n.data.z }, n.data.id, 0);
       }

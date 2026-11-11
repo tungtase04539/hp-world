@@ -76,11 +76,14 @@ async function setup(t, { npcs = true } = {}) {
       { sent: false, send(status, _headers, body) { this.sent = true; reply = { status, body: JSON.parse(body) }; } });
     return reply;
   }
-  async function claim(id, reqId = 1) {
+  async function claimIntent(id, reqId = 1) {
     const state = await app.get('quest3').state(id, context);
-    return request(id, 'POST', '/v1/quest3/intent', { reqId, kind: 'claim', targetId: favour.id, sessionRevision: state.revision });
+    return Object.freeze({ reqId, kind: 'claim', targetId: favour.id, sessionRevision: state.revision });
   }
-  return { db, app, store, bus, events, warnings, account, done, request, claim, mountNpcs, npc: () => npcApp.get('npcRel'),
+  async function claim(id, reqId = 1) {
+    return request(id, 'POST', '/v1/quest3/intent', await claimIntent(id, reqId));
+  }
+  return { db, app, store, bus, events, warnings, account, done, request, claim, claimIntent, mountNpcs, npc: () => npcApp.get('npcRel'),
     fault: (match, mode = 'commit') => { fault = { match, mode }; }, setTime: value => { at = value; } };
 }
 
@@ -109,9 +112,11 @@ const points = async (run, id) => (await run.db.one('SELECT points FROM v2_npc_r
 
 test('NX90 same claim, same/new request receipts, concurrent drains and a new cycle never duplicate a gain', async t => {
   const run = await setup(t), id = await run.account(), cycle = await run.done(id);
-  const first = await run.claim(id);
+  const original = await run.claimIntent(id);
+  const first = await run.request(id, 'POST', '/v1/quest3/intent', original);
   assert.equal(first.status, 200);
-  assert.deepEqual(await run.claim(id), first);
+  // A fresh state revision is a different intent, even with the same reqId.
+  assert.deepEqual(await run.request(id, 'POST', '/v1/quest3/intent', original), first);
   const intent = { source: 'quest3', completionId: completionId(cycle), requestId: factRequestId(id, 'quest3', completionId(cycle)) };
   assert.equal((await run.npc().trustedCompletion(id, intent)).gained, 10);
   assert.equal((await run.npc().trustedCompletion(id, { ...intent, requestId: randomUUID() })).gained, 10);

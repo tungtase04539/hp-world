@@ -27,13 +27,13 @@ test('I1b actual discovery links all families, providers and collection before t
   }}]:[n,m])];
   const run=await bootTestServer({}, {config,features:selected});
   try{
-   assert.equal(beforeListen.linked,true);assert.deepEqual(beforeListen.providers,['eat','fleet_rental','ride']);await whenI1Ready(run.app);
+   const expected=['eat','fleet_rental','ride',...rows.filter(([n])=>n.startsWith('svc_')).map(([,m])=>m.SERVICE_KIND)].sort();assert.equal(beforeListen.linked,true);assert.deepEqual(beforeListen.providers,expected);await whenI1Ready(run.app);
    for(const row of I1_FEATURES)for(const name of row.provides)assert.equal(run.app.has(name),true,name);
    for(const p of ['/v1/jobs4','/v1/jobs4/service/state','/v1/cups','/v1/rep'])assert.equal((await fetch(run.game+p)).status,401,p);
    assert.equal(run.app.has('jobs4Transport'),false,'the G5 standalone registrar never runs');
    assert.equal(run.app.get('shop4CounterAdapter'),(await i1Server(run.app).jobs()).food.counter);
    assert.equal(i1Server(run.app).inventory.some(r=>r.name==='future_i1b'),true);
-   assert.equal(recorded.length,3);await i1Server(run.app).ready('jobs4');assert.equal(recorded.length,3);
+   assert.equal(recorded.length,expected.length);await i1Server(run.app).ready('jobs4');assert.equal(recorded.length,expected.length);
   }finally{await run.app.stop('i1b-order');}
   assert.equal(run.app.timers.count,0);
  }
