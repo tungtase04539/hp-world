@@ -6,7 +6,9 @@ import {createShop4Reclaim} from '../../shop4_reclaim.js';
 export async function register(app,ctx){
  if(ctx?.enabled===false)return;
  const i1=i1Server(app);
- await api(app,{enabled:true,bus:ctx.bus,passive:i1.ports.passive,capSources:i1.ports.capSources});
+ // Normal discovery publishes the live catalog first. Existing explicit lists
+ // may intentionally register only G8 (or another order); retain that API.
+ await api(app,{enabled:true,bus:ctx.bus,...(app.has('shop4WorldTables')?{tables:app.get('shop4WorldTables')}:{}),passive:i1.ports.passive,capSources:i1.ports.capSources});
  const shop=app.get('shop4'),queue=createShop4Queue({shop}),reclaim=createShop4Reclaim({shop});
  app.provide('shop4Queue',queue);app.provide('shop4Reclaim',reclaim);
  let running=false;
