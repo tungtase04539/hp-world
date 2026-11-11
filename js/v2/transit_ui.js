@@ -163,61 +163,94 @@ export function createTransitUI({ tables, doc = globalThis.document, language = 
     if (text !== undefined) node.textContent = text;
     return node;
   };
-  const text = (group, key, values) => transitText(tables, language(), group, key, values);
+  const displayText = value => value == null ? '' : String(value);
+  const projectCapsule = (model, label) => ({
+    text: displayText(label),
+    style: model.routeId || model.colour ? { backgroundColor: capsuleColour(model.routeId, model.colour) } : null,
+  });
+  function project(model) {
+    if (!model) return null;
+    const locale = language();
+    const text = (group, key, values) => transitText(tables, locale, group, key, values);
+    const money = n => Number(n).toLocaleString(locale === 'en' ? 'en-GB' : 'vi-VN');
+    if (model.kind === 'onboard') {
+      return { language: locale, onboard: {
+        capsule: projectCapsule(model, model.routeId || text('ferry', 'title')),
+        nextStop: text('onboard', 'nextStop', { stop: model.nextStopName }),
+        waitText: displayText(model.waitText),
+        stops: (model.stops || []).map(stop => ({
+          title: String(stop.name),
+          className: 'v2-transit-dot' + (stop.next ? ' is-next' : '') + (stop.passed ? ' is-passed' : ''),
+        })),
+        preview: model.preview ? text('onboard', 'preview') : null,
+        button: {
+          text: model.requested
+            ? text('onboard', 'queuedAlight', { stop: model.requestedName || model.nextStopName }) + ' · ' + text('onboard', 'cancelAlight')
+            : text('onboard', 'requestAlight'),
+          pressed: String(!!model.requested),
+        },
+      } };
+    }
+    const group = model.kind === 'ferry' ? 'ferry' : 'stopCard', messages = [];
+    if (!model.blocked) {
+      messages.push({ className: 'v2-transit-fare', text: text(group, 'fare', { price: money(model.price) }) });
+      if (model.kind === 'bus') messages.push({ className: 'v2-transit-fine', text: text('stopCard', 'anyStop') });
+    }
+    if (model.code === 'insufficient_funds') {
+      messages.push({ className: 'v2-transit-error', text: text('stopCard', 'insufficient', { price: money(model.price) }) },
+        { className: 'v2-transit-fine', text: text('stopCard', 'insufficientTip') });
+    } else if (model.closed || model.blocked) {
+      messages.push({ className: 'v2-transit-fine', text: model.closed ? text('ferry', 'closed') : text('errors', 'unavailable') });
+    }
+    return { language: locale, title: displayText(model.title),
+      rows: (model.rows || []).map(row => ({
+        capsule: projectCapsule(row, row.routeId || '↔'), name: displayText(row.name),
+        waitText: displayText(row.waitText), gameClock: text('stopCard', 'gameTime', { time: row.gameClock }),
+      })), messages };
+  }
+  const capsuleElement = view => {
+    const capsule = el('span', 'v2-transit-capsule', view.text);
+    if (view.style) capsule.style.backgroundColor = view.style.backgroundColor;
+    return capsule;
+  };
   function render(model) {
     if (stopped) return;
     current = model;
     if (!root) return;
-    const next = JSON.stringify([language(), model]);
+    const projection = project(model), next = JSON.stringify(projection);
     if (signature === next) return;
     signature = next; root.replaceChildren();
-    root.hidden = !model;
-    if (!model) return;
-    const money = n => Number(n).toLocaleString(language() === 'en' ? 'en-GB' : 'vi-VN');
-    if (model.kind === 'onboard') {
+    root.hidden = !projection;
+    if (!projection) return;
+    if (projection.onboard) {
+      const view = projection.onboard;
       const strip = el('div', 'v2-transit-strip');
-      const capsule = el('span', 'v2-transit-capsule', model.routeId || text('ferry', 'title'));
-      if (model.routeId || model.colour) capsule.style.backgroundColor = capsuleColour(model.routeId, model.colour);
-      strip.append(capsule);
+      strip.append(capsuleElement(view.capsule));
       const body = el('div', 'v2-transit-strip-body');
-      body.append(el('strong', '', text('onboard', 'nextStop', { stop: model.nextStopName })),
-        el('span', '', model.waitText));
+      body.append(el('strong', '', view.nextStop), el('span', '', view.waitText));
       const dots = el('div', 'v2-transit-stops');
-      for (const stop of model.stops || []) {
-        const dot = el('span', 'v2-transit-dot' + (stop.next ? ' is-next' : '') + (stop.passed ? ' is-passed' : ''));
-        dot.title = stop.name; dots.append(dot);
+      for (const stop of view.stops) {
+        const dot = el('span', stop.className);
+        dot.title = stop.title; dots.append(dot);
       }
       body.append(dots); strip.append(body); root.append(strip);
-      if (model.preview) root.append(el('p', 'v2-transit-preview', text('onboard', 'preview')));
-      const button = el('button', 'v2-transit-alight', model.requested
-        ? text('onboard', 'queuedAlight', { stop: model.requestedName || model.nextStopName }) + ' · ' + text('onboard', 'cancelAlight')
-        : text('onboard', 'requestAlight'));
-      button.type = 'button'; button.setAttribute('aria-pressed', String(!!model.requested));
+      if (view.preview !== null) root.append(el('p', 'v2-transit-preview', view.preview));
+      const button = el('button', 'v2-transit-alight', view.button.text);
+      button.type = 'button'; button.setAttribute('aria-pressed', view.button.pressed);
       button.addEventListener('click', () => onAction('alight')); root.append(button);
       return;
     }
     const card = el('div', 'v2-transit-card');
     card.setAttribute('role', 'status'); card.setAttribute('aria-live', 'polite');
-    card.append(el('strong', 'v2-transit-title', model.title));
-    for (const row of model.rows || []) {
-      const line = el('div', 'v2-transit-row'), capsule = el('span', 'v2-transit-capsule', row.routeId || '↔');
-      if (row.routeId || row.colour) capsule.style.backgroundColor = capsuleColour(row.routeId, row.colour);
+    card.append(el('strong', 'v2-transit-title', projection.title));
+    for (const row of projection.rows) {
+      const line = el('div', 'v2-transit-row'), capsule = capsuleElement(row.capsule);
       const name = el('span', 'v2-transit-route', row.name);
       const times = el('span', 'v2-transit-times');
-      times.append(el('strong', '', row.waitText), el('small', '', text('stopCard', 'gameTime', { time: row.gameClock })));
+      times.append(el('strong', '', row.waitText), el('small', '', row.gameClock));
       line.append(capsule, name, times); card.append(line);
     }
-    const group = model.kind === 'ferry' ? 'ferry' : 'stopCard';
-    if (!model.blocked) {
-      card.append(el('p', 'v2-transit-fare', text(group, 'fare', { price: money(model.price) })));
-      if (model.kind === 'bus') card.append(el('p', 'v2-transit-fine', text('stopCard', 'anyStop')));
-    }
-    if (model.code === 'insufficient_funds') {
-      card.append(el('p', 'v2-transit-error', text('stopCard', 'insufficient', { price: money(model.price) })),
-        el('p', 'v2-transit-fine', text('stopCard', 'insufficientTip')));
-    } else if (model.closed || model.blocked) {
-      card.append(el('p', 'v2-transit-fine', model.closed ? text('ferry', 'closed') : text('errors', 'unavailable')));
-    }
+    for (const message of projection.messages) card.append(el('p', message.className, message.text));
     root.append(card);
   }
   return Object.freeze({ render, model: () => current,

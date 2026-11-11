@@ -128,25 +128,26 @@ function finish(code) {
   if (finished) return; finished = true;
   drainParser();
   clearTimeout(timer); clearTimeout(doneTimer); ev?.end();
-  if (stuckAfterDone && fs.existsSync(out + '.last.md')) code = 0; // lượt đã hoàn tất, chỉ là thoát kẹt (taskkill trả mã 1, không phải null)
+  if (stuckAfterDone && fs.existsSync(out + '.last.md') && !turnFailed && !aborted && !journalFailed) code = 0; // lượt đã hoàn tất, chỉ là thoát kẹt (taskkill trả mã 1, không phải null)
   let last = ''; if (child) { try { last = fs.readFileSync(out + '.last.md', 'utf8'); } catch {} }
-  const state = aborted ? 'aborted'
-    : journalFailed || turnFailed || (code !== 0 && code !== null) || (code === 0 && !last) ? 'failed'
-      : code === 0 && !!last ? 'completed' : 'unknown';
-  try { journal?.terminal({ state, code }); }
-  catch (e) { journalFailure(e); }
   if (journalFailed && code === 0) code = 1;
+  let spendFailed = false;
   try {
     fs.appendFileSync(path.join(WORK, 'codex_spend.jsonl'), JSON.stringify({ at: new Date().toISOString(), tag, model: arg('model', 'gpt-6.1-sol'), usage, ms: Date.now() - t0, code }) + '\n');
   } catch {
-    // Disk failure can affect both files. Still return the one legacy result;
-    // an unavailable spend file cannot erase already acknowledged observations.
-    journalFailed = true;
-    if (code === 0) code = 1;
+    // Include spend persistence in the decision before writing the terminal.
+    spendFailed = true;
     se += '\n[oa_codex] legacy spend append failed';
   }
-  const ok = !journalFailed && code === 0 && !!last;
-  console.log(JSON.stringify({ ok, ms: Date.now() - t0, usage, last: last.slice(0, 1500), out, ...(ok ? {} : { code, stderrTail: se.slice(-800) }) }));
+  const state = aborted ? 'aborted'
+    : journalFailed || spendFailed || turnFailed || (code !== 0 && code !== null) || (code === 0 && !last) ? 'failed'
+      : code === 0 && last ? 'completed' : 'unknown';
+  try { journal?.terminal({ state, code }); }
+  catch (e) { journalFailure(e); }
+  const ok = state === 'completed' && !journalFailed;
+  if (turnFailed) se += '\n[oa_codex] turn failed';
+  if (aborted) se += '\n[oa_codex] cancelled';
+  console.log(JSON.stringify({ ok, ms: Date.now() - t0, usage, last: last.slice(0, 1500), out, ...(ok ? {} : { code: code === 0 ? 1 : code, stderrTail: se.slice(-800) }) }));
   process.exitCode = ok ? 0 : 1;
   setTimeout(() => process.exit(process.exitCode), 3000).unref();
 }

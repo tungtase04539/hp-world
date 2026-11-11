@@ -42,6 +42,7 @@ function createLegacyHomeScene() {
 
 // Loaded explicitly by the v2 home host. Importing the legacy renderer loads no content.
 let v2Furniture=null;
+export const HOME_MATERIAL_PORT_VERSION = 1;
 export function configureHomeScenes(table){
   if(table?.owner!=='G7'||!Array.isArray(table.rows)||!table.cells)throw TypeError('invalid_home_scene_table');
   v2Furniture=table;
@@ -55,6 +56,13 @@ function createV2HomeScene(opts){
   const tier=Math.max(0,Math.min(3,Math.trunc(opts.tier??1))),houseId=opts.houseId??(typeof opts.cell==='object'?opts.cell.houseId:table.cells[opts.cell]?.houseId);
   let cell=typeof opts.cell==='object'?opts.cell:homeCell(table,houseId,opts.cell);
   if(!cell)throw Error('invalid_home_cell');
+  // The host hands over a ready synchronous port before any scene allocation.
+  let materialPort=opts.materialPort??null;
+  if(materialPort!==null){
+    if(materialPort.version!==HOME_MATERIAL_PORT_VERSION||typeof materialPort.then==='function'||!['bind','stats','dispose'].every(k=>typeof materialPort[k]==='function')||materialPort.bind.constructor.name==='AsyncFunction')throw TypeError('invalid_home_material_port');
+    const state=materialPort.stats();
+    if(!state||typeof state.then==='function'||state.closing||`T${tier}`!==(state.profile==='T2M'?'T2':state.profile))throw TypeError('home_material_port_not_ready');
+  }
   const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(43,1,.1,200),root=new THREE.Group(),actors=new THREE.Group();scene.add(root,actors);
   const hemi=new THREE.HemisphereLight(...table.lights.day.hemi),sun=new THREE.DirectionalLight(table.lights.day.sun[0],table.lights.day.sun[1]);sun.position.set(1,8,4);scene.add(hemi,sun);
   const fill=new THREE.AmbientLight(0xfff4e3,.7);scene.add(fill);
@@ -62,6 +70,8 @@ function createV2HomeScene(opts){
   const track=r=>(resources.add(r),r),materialCache=new Map(),textureCache=new Map();
   const colour=token=>table.materials.colours[token]??token;
   let disposed=false,signature='',peopleSignature='',snapshot={layout:[],people:[]},phase='day',lightsOn=true;
+  let initializing=true,materialReason=materialPort?null:'no_port';
+  const bindings=[],materialRoutes=[];
   const entries=new Map(),lightCandidates=[],animated=[],cutaways=new Map();
   const identity=new THREE.Matrix4(),dummy=new THREE.Object3D();
   const deg=Math.PI/180;
@@ -207,10 +217,17 @@ function createV2HomeScene(opts){
     }
     if(cell.rooms){const x0=Math.max(...cell.rooms.map(r=>r.x1));part({t:'b',p:[(x0+cell.W)/2,-.08,cell.D/2],s:[cell.W-x0,.16,cell.D],m:'finish',c:'f.wood'},identity,cell.floorFinish);}
   }
-  function build(layout){
+  function clearBuild(){
+    // Borrowed/cloned port materials never enter resources(). Their bindings
+    // finish before geometries, legacy materials, maps or canvases are freed.
+    for(const binding of bindings.splice(0))try{binding.release();}catch{/* A foreign port must not interrupt scene cleanup. */}
+    materialRoutes.length=0;
     for(const r of resources)r.dispose();resources.clear();for(const c of canvases)c.width=c.height=0;canvases.clear();materialCache.clear();textureCache.clear();root.clear();entries.clear();lightCandidates.length=0;
     animated.length=0;cutaways.clear();
-    for(const l of pointLights)scene.remove(l);pointLights.length=0;root.position.y=cell.floorY??0;
+    for(const l of pointLights)scene.remove(l);pointLights.length=0;
+  }
+  function build(layout){
+    clearBuild();root.position.y=cell.floorY??0;
     finishes(layout);
     for(const rect of cell.rects){
       const pose=at(rect.x,0,rect.z,rect.o.rot??0,rect.w/2,rect.d/2);
@@ -267,13 +284,29 @@ function createV2HomeScene(opts){
       const {primitive,kind,finish,cutaway}=list[0];const geometry=track(primitive==='b'?new THREE.BoxGeometry(1,1,1):primitive==='c'?new THREE.CylinderGeometry(1,1,1,table.budgets.cyl['T'+tier]):new THREE.PlaneGeometry(1,1));
       geometry.setAttribute('g7Radii',new THREE.InstancedBufferAttribute(new Float32Array(list.flatMap(p=>p.radii)),2));
       const mesh=new THREE.InstancedMesh(geometry,material(kind,finish,cutaway),list.length);mesh.name='g7:'+cell.id+':'+primitive+':'+kind+(finish?':'+finish:'')+(cutaway?':cutaway:'+cutaway:'');mesh.frustumCulled=false;
+      const colours=[];
       for(let i=0;i<list.length;i++){
-        mesh.setMatrixAt(i,list[i].matrix);mesh.setColorAt(i,new THREE.Color(colour(list[i].token)).lerp(new THREE.Color(0xfff1d9),list[i].tint));
+        mesh.setMatrixAt(i,list[i].matrix);colours.push(new THREE.Color(colour(list[i].token)).lerp(new THREE.Color(0xfff1d9),list[i].tint));
         if(list[i].animation)animated.push({mesh,index:i,...list[i].animation});
       }
       if(list.some(p=>p.animation))mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       if(cutaway)cutaways.get(cutaway).meshes.push(mesh);
-      mesh.instanceMatrix.needsUpdate=true;mesh.instanceColor.needsUpdate=true;root.add(mesh);track(mesh);
+      mesh.instanceMatrix.needsUpdate=true;track(mesh);
+      let route='local',reason=materialReason;
+      if(materialPort){
+        const local=mesh.material,map=local.map??null;
+        const state=Object.freeze(Object.fromEntries(['type','opacity','transparent','depthWrite','side','forceSinglePass','blending','toneMapped','alphaTest','roughness','metalness','envMapIntensity'].filter(k=>local[k]!==undefined).map(k=>[k,local[k]])));
+        const paint=Object.freeze(colours.map(c=>{const rgb=c.getRGB({},THREE.SRGBColorSpace);return Object.freeze([rgb.r,rgb.g,rgb.b]);}));
+        const descriptor=Object.freeze({cellId:cell.id,materialClass:kind,tier,primitive,finish:finish??null,cutaway:!!cutaway,paint,
+          g7Radii:geometry.getAttribute('g7Radii'),map,uvMetres:map&&kind!=='decal'?(kind==='fabric'?.5:finish?.includes('gach_bong')?.8:finish?.includes('gach_the')?.48:finish?.includes('men_60')?.6:1):null,state});
+        const binding=materialPort.bind(mesh,descriptor);
+        if(binding&&typeof binding.then!=='function'&&typeof binding.release==='function')bindings.push(binding);
+        if(!binding||typeof binding.then==='function'||!['converted','local'].includes(binding.route)||typeof binding.release!=='function'||binding.release.constructor.name==='AsyncFunction'||!binding.material?.isMaterial||binding.material!==mesh.material||binding.route==='local'&&binding.material!==local||mesh.instanceColor)throw TypeError('invalid_home_material_binding');
+        route=binding.route;reason=binding.reason??(route==='local'?'local':null);
+      }
+      if(route==='local')for(let i=0;i<colours.length;i++)mesh.setColorAt(i,colours[i]);
+      if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;
+      materialRoutes.push({materialClass:kind,route,reason});root.add(mesh);
     }
     for(const l of [...lightCandidates].sort((a,b)=>(b.r??0)-(a.r??0)).slice(0,table.lights.points['T'+tier])){
       const light=new THREE.PointLight(colour(l.col??'l.warm'),1.2,7,2);light.position.set(l.x,(cell.floorY??0)+l.y,l.z);light.castShadow=false;pointLights.push(light);scene.add(light);
@@ -359,7 +392,16 @@ function createV2HomeScene(opts){
   function update(next){
     if(disposed)return;snapshot={...snapshot,...next};
     if(next.cell){const target=homeCell(table,houseId,next.cell);if(target)cell=target;}
-    const key=cell.id+JSON.stringify(snapshot.layout);if(key!==signature){signature=key;build(snapshot.layout);}
+    const key=cell.id+JSON.stringify(snapshot.layout);if(key!==signature){
+      try{build(snapshot.layout);}
+      catch(error){
+        if(initializing||!materialPort){clearBuild();throw error;}
+        // A later port failure retires this scene's port route. Rebuild once
+        // using the same G7 path; subsequent updates never retry the port.
+        materialPort=null;materialReason='bind_failed';build(snapshot.layout);
+      }
+      signature=key;
+    }
     if(next.hour!==undefined){const value=next.hour>=18||next.hour<6?'night':next.hour>=17?'dusk':'day';if(value!==phase)setPhase(value);}
     const peopleKey=signature+JSON.stringify(snapshot.people??[]);if(peopleKey!==peopleSignature){peopleSignature=peopleKey;updatePeople(snapshot.people??[]);}
   }
@@ -368,11 +410,30 @@ function createV2HomeScene(opts){
     if(disposed)return;renderer.getSize(size);camera.aspect=size.x/size.y;const k=Math.max(1,.9/camera.aspect),y=cell.floorY??0;camera.position.set(cell.W/2+1.15*cell.W*k,y+1.08*cell.W*k,cell.D/2+1.33*cell.W*k);camera.lookAt(cell.W/2,y,cell.D/2);camera.updateProjectionMatrix();
     const anisotropy=Math.min(tier<=1?4:8,renderer.capabilities?.getMaxAnisotropy?.()??1);
     for(const tex of textureCache.values())if(tex.anisotropy!==anisotropy){tex.anisotropy=anisotropy;tex.needsUpdate=true;}
-    animate((opts.now?.()??performance.now())/1000);renderer.setRenderTarget(null);renderer.render(scene,camera);
+    const seconds=(opts.now?.()??performance.now())/1000;
+    animate(seconds);renderer.setRenderTarget(null);
+    try{renderer.render(scene,camera);}
+    catch(error){
+      if(!materialPort||error?.code!=='HOME_MATERIAL_COMPILE_FAILED')throw error;
+      materialPort=null;materialReason='bind_failed';build(snapshot.layout);
+      for(const tex of textureCache.values())if(tex.anisotropy!==anisotropy){tex.anisotropy=anisotropy;tex.needsUpdate=true;}
+      animate(seconds);renderer.render(scene,camera);
+    }
   }
-  update(snapshot);
+  function materialStats(){
+    let converted=0,local=0;const byClass={},byReason={};
+    for(const r of materialRoutes){if(r.route==='converted')converted++;else local++;
+      const cls=byClass[r.materialClass]??={converted:0,local:0};cls[r.route]++;
+      if(r.reason)byReason[r.reason]=(byReason[r.reason]??0)+1;
+    }
+    return {mode:materialPort?'port':'local',reason:materialReason,bindings:bindings.length,converted,local,byClass,byReason,
+      actors:{local:actors.children.filter(o=>o.isMesh).length,instances:actors.children.reduce((n,o)=>n+(o.count??0),0),reason:'actors_local'}};
+  }
+  function dispose(){
+    if(disposed)return;disposed=true;clearBuild();for(const r of actorResources)r.dispose();actorResources.clear();actors.clear();scene.clear();
+  }
+  try{update(snapshot);initializing=false;}catch(error){dispose();throw error;}
   return {scene,camera,update,render,animate,get cell(){return cell.id;},get points(){return cell.points;},get lightSwitch(){return lightSwitch();},get lightsOn(){return lightsOn;},setLights(on){if(disposed)return;lightsOn=on===true;setPhase(phase);},
-    resources:()=>[...resources,...actorResources],canvases:()=>[...canvases],
-    dispose(){if(disposed)return;disposed=true;for(const r of [...resources,...actorResources])r.dispose();resources.clear();actorResources.clear();for(const c of canvases)c.width=c.height=0;canvases.clear();materialCache.clear();textureCache.clear();entries.clear();animated.length=0;cutaways.clear();root.clear();actors.clear();pointLights.length=0;scene.clear();},
+    resources:()=>[...resources,...actorResources],canvases:()=>[...canvases],materialStats,dispose,
   };
 }

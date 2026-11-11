@@ -3,6 +3,7 @@ import {appTabs} from '../../ui3/apps3.js';
 import {mountGroupView,mountGroupSession} from '../group/view.js';
 import {describeEffect} from './effects.js';
 import {branchChapter,chapterTitles} from '../../shared/talent/core.js';
+import {v2EffectText} from '../../shared/talent/v2.js';
 import {BRANCHES,validateCatalog,validateSnapshot,eligibility,spent,commandBody,createSoloAdapter,soloTrialEligible} from './model.js';
 import {text} from './strings.js';
 const cleanups=new Set();
@@ -10,6 +11,14 @@ const asset=id=>new URL(`../../../assets/talent/${id}.svg`,import.meta.url).href
 const branchIcon=Object.freeze({trade:'shop',social:'chat-pair',drive:'motorcycle',heritage:'home-talent',river:'fishing-boat',craft:'pot',sport:'target',arts:'spark'});
 const el=(tag,content,cls)=>{const e=document.createElement(tag);if(content!==undefined)e.textContent=String(content);if(cls)e.className=cls;return e;};
 const name=(value,lang)=>typeof value==='string'?value:value?.[lang]||value?.vi||'';
+// This is presentation of a validated snapshot, never an authority or a wallet read.
+const respecQuote=(snapshot,solo)=>{
+ if(solo)return {kind:'local',fee:null};
+ if(Object.hasOwn(snapshot,'freeRespecAvailable')&&typeof snapshot.freeRespecAvailable!=='boolean')return {kind:'unavailable',fee:null};
+ if(snapshot.freeRespecAvailable===true)return {kind:'free',fee:0};
+ const fee=snapshot.respec?.fee;
+ return Number.isSafeInteger(fee)&&fee>=0?{kind:'paid',fee}:{kind:'unavailable',fee:null};
+};
 export function renderRoleBadge(container,profile,{lang='vi'}={}) {
  container.replaceChildren();
  if(profile?.showRoleIcon!==true||!BRANCHES.includes(profile.primaryRole))return ()=>{};
@@ -41,11 +50,27 @@ export function destroy(){for(const dispose of [...cleanups])dispose();}
 export function mountTalentApp(container,deps={}) {
  const lang=deps.lang==='en'?'en':'vi',t=k=>text(lang,k);
  let alive=true,epoch=0,snapshot=null,catalog=null,selected=null,branch='trade',tab='tree',allocation=[],preview=false,pending=null,uncertain=false,busy=false,message=t('loading'),confirmed=false;
+ let quote=null,currentConsentKey=null,consentKey=null,pendingRespecFee=null;
+ const clearConsent=()=>{confirmed=false;consentKey=null;};
+ const feeText=fee=>new Intl.NumberFormat(lang==='vi'?'vi-VN':'en-US').format(fee)+'\u00a0đ';
+ const withFee=(key,fee)=>t(key).replace('{fee}',feeText(fee));
+ function receiveSnapshot(next){
+  validateSnapshot(next);
+  const nextQuote=respecQuote(next,!!deps.solo),key=`${next.revision}|${nextQuote.kind}|${nextQuote.fee}`;
+  if(key!==currentConsentKey)clearConsent();
+  snapshot=next;quote=nextQuote;currentConsentKey=key;
+ }
  if(BRANCHES.includes(deps.params?.branchId))branch=deps.params.branchId;
  if(typeof deps.params?.nodeId==='string'&&new RegExp('^'+branch+'\\.t[1-5]$').test(deps.params.nodeId))selected=deps.params.nodeId;
  if(['tree','profile','respec','group'].includes(deps.params?.tab))tab=deps.params.tab;
  let focusKey=null,accountChanged=false,groupPanels=[],groupSessions=[],groupAccount=null,groupPolling=false,showXpHelp=false;
  const clearGroups=()=>{for(const panel of groupPanels)panel.destroy();groupPanels=[];};
+ const canApply=()=>alive&&!accountChanged&&!deps.solo&&confirmed&&consentKey===currentConsentKey&&preview&&!busy&&!pending&&quote&&quote.kind!=='unavailable';
+ function changeAccount(){
+  epoch++;accountChanged=true;busy=false;pending=null;pendingRespecFee=null;uncertain=false;
+  snapshot=null;catalog=null;quote=null;currentConsentKey=null;clearConsent();groupSessions=[];groupAccount=null;
+  message=t('account_changed');render();
+ }
  let adapter=deps.talents;
  const soloV2=deps.solo&&deps.game?.v2?.getV2Enabled?.()===true;
  const root=el('section',undefined,'talent-app pc-kit u3-apps3');root.lang=lang;root.dataset.coach='app.talents';container.replaceChildren(root);
@@ -61,36 +86,43 @@ export function mountTalentApp(container,deps={}) {
  }
 
  async function load(){
+  if(!alive||accountChanged)return;
   const token=++epoch;busy=true;say('loading');
   try {
    if(deps.solo){catalog=validateCatalog(await (typeof deps.soloCatalog==='function'?deps.soloCatalog():deps.soloCatalog));let storage=deps.storage;try{storage??=globalThis.localStorage;}catch{}adapter=createSoloAdapter(storage,catalog,undefined,soloV2?{enabled:true,content:deps.game?.quest3Content}:undefined);}
    if(!adapter?.catalog||!adapter?.state||!adapter?.command)throw Error('service_unavailable');
    const [c,s]=await Promise.all([adapter.catalog(),adapter.state()]);if(!alive||token!==epoch)return;
    const failure=[c,s].find(value=>value?.ok===false);if(failure)throw Error(failure.code||'service_unavailable');
-   validateCatalog(c);validateSnapshot(s);
-   catalog=c;snapshot=s;message='';
+   validateCatalog(c);receiveSnapshot(s);
+   catalog=c;message='';
    if(!deps.solo&&typeof adapter.groups==='function'){
     const groups=await adapter.groups();if(!alive||token!==epoch)return;
+    if(groups?.code==='account_changed'){changeAccount();return;}
     if(groups?.ok===true){groupSessions=groups.groups;groupAccount=groups.accountId;}
     else {groupSessions=[];groupAccount=null;}
    }
    if(deps.game?.tourQuest==='story.6.3'&&s.milestones.includes('talent.trial.chosen')){message=lang==='en'?'See your branch in Phone → Talents.':'Xem nhánh của bạn trong Điện thoại → Thiên phú.';window.dispatchEvent(new CustomEvent('hp3d:talent:chosen',{detail:{existing:true}}));}
    return true;
-  }catch(e){if(alive&&token===epoch){const code=e.code||e.message;accountChanged=code==='account_changed';message=t(['service_unavailable','unauthorized','rate_limited','account_changed'].includes(code)?code:'offline');}}
+  }catch(e){if(alive&&token===epoch){const code=e.code||e.message;if(code==='account_changed')changeAccount();else message=t(['service_unavailable','unauthorized','rate_limited'].includes(code)?code:'offline');}}
   finally{if(alive&&token===epoch){busy=false;render();}}
  }
  async function send(kind,payload={}) {
-  if(busy||!snapshot)return;
-  if(!pending)pending=commandBody(snapshot,kind,payload);
+  if(!alive||accountChanged||busy||!snapshot)return;
+  if(!pending){
+   if(!kind)return;
+   if(kind==='respec_apply'&&!canApply())return;
+   pending=commandBody(snapshot,kind,payload);
+   pendingRespecFee=kind==='respec_apply'?quote.fee:null;
+  }
   busy=true;uncertain=false;say('pending');const token=epoch;
   try {
    const response=await adapter.command(pending);if(!alive||token!==epoch)return;
-   if(response?.ok===true&&response.reqId===pending.reqId&&response.snapshot?.apiVersion===1){validateSnapshot(response.snapshot);snapshot=response.snapshot;if(pending.kind==='choose_branch')window.dispatchEvent(new CustomEvent('hp3d:talent:chosen',{detail:{branch:pending.branchId}}));if(pending.kind==='respec_apply')tab='tree';if(pending.kind.startsWith('group_')){if(response.result?.instanceId){groupSessions=[response.result];}await load();}pending=null;preview=false;confirmed=false;message=t(deps.solo?'localSaved':'saved');if(alive)render();return response;}
+   if(response?.ok===true&&response.reqId===pending.reqId&&response.snapshot?.apiVersion===1){receiveSnapshot(response.snapshot);if(pending.kind==='choose_branch')window.dispatchEvent(new CustomEvent('hp3d:talent:chosen',{detail:{branch:pending.branchId}}));if(pending.kind==='respec_apply')tab='tree';if(pending.kind.startsWith('group_')){if(response.result?.instanceId){groupSessions=[response.result];}await load();if(!alive||accountChanged)return;}pending=null;pendingRespecFee=null;preview=false;clearConsent();message=t(deps.solo?'localSaved':'saved');if(alive)render();return response;}
    else if(response?.ok!==false||typeof response?.code!=='string'){uncertain=true;message=t('unknown');}
-   else if(response?.code==='account_changed'){pending=null;snapshot=null;catalog=null;accountChanged=true;message=t('account_changed');}
-   else if(['revision_conflict','req_reused','active_session'].includes(response?.code)||response?.status===409){pending=null;const refreshed=await load();if(alive&&refreshed){message=t('refresh')+(response.code==='revision_conflict'?'':' '+t(response.code));render();}}
+   else if(response?.code==='account_changed'){changeAccount();}
+   else if(['revision_conflict','req_reused','active_session'].includes(response?.code)||response?.status===409){pending=null;pendingRespecFee=null;clearConsent();const refreshed=await load();if(alive&&!accountChanged&&refreshed){message=t('refresh')+(response.code==='revision_conflict'?'':' '+t(response.code));render();}}
    else if(response?.code==='service_unavailable'||response?.retryable){uncertain=true;message=t('unknown')+' '+t(response?.code);}
-   else {pending=null;message=t(response?.code||'service_unavailable');}
+   else {const fee=pendingRespecFee;pending=null;pendingRespecFee=null;message=response.code==='insufficient_money'&&fee!==null?withFee('insufficientMoneyFee',fee):t(response?.code||'service_unavailable');}
   }catch{if(alive&&token===epoch){uncertain=true;message=t('unknown');}}
   finally{if(alive&&token===epoch){busy=false;focusRender();}}
  }
@@ -111,9 +143,9 @@ export function mountTalentApp(container,deps={}) {
   summary.append(level,info,el('span',`${snapshot.earnedPoints-snapshot.spentPoints} ${lang==='vi'?'điểm chưa dùng':'unspent points'}`,'talent-points'));root.append(summary);
   if(snapshot.groupXpBonusPct>0)root.append(el('small',`${t('groupBonus')} +${snapshot.groupXpBonusPct}% XP`));
   const nav=el('nav');nav.dataset.appTabs='talents';nav.setAttribute('aria-label',t('title'));
-  for(const id of ['tree','group','profile']){const b=button(id==='group'?(lang==='en'?'Group missions':'Nhiệm vụ nhóm'):t(id),()=>{tab=id;confirmed=false;focusRender();},busy||!!pending);b.dataset.page=id;b.dataset.focus='tab-'+id;nav.append(b);}appTabs(nav,tab==='respec'?'tree':tab);root.append(nav);
-  const tools=el('div',undefined,'u3-app-tools');tools.append(button(t('respec'),()=>{tab='respec';confirmed=false;focusRender();},busy||!!pending),button(t('reload'),load,busy||!!pending));root.append(tools);
-  if(deps.solo)root.append(button(t('practice'),async()=>{try{snapshot=await adapter.practice();message=t('local');}catch{message=t('storage');}if(alive)render();},busy||!!pending));
+  for(const id of ['tree','group','profile']){const b=button(id==='group'?(lang==='en'?'Group missions':'Nhiệm vụ nhóm'):t(id),()=>{tab=id;clearConsent();focusRender();},busy||!!pending);b.dataset.page=id;b.dataset.focus='tab-'+id;nav.append(b);}appTabs(nav,tab==='respec'?'tree':tab);root.append(nav);
+  const tools=el('div',undefined,'u3-app-tools');tools.append(button(t('respec'),()=>{tab='respec';clearConsent();focusRender();},busy||!!pending),button(t('reload'),load,busy||!!pending));root.append(tools);
+  if(deps.solo)root.append(button(t('practice'),async()=>{if(!alive||busy||pending)return;const token=epoch;busy=true;render();try{const next=await adapter.practice();if(!alive||token!==epoch)return;receiveSnapshot(next);message=t('local');}catch{if(alive&&token===epoch)message=t('storage');}finally{if(alive&&token===epoch){busy=false;render();}}},busy||!!pending));
   if(tab==='group'){
    const box=el('div');box.inert=busy||!!pending;root.append(box);
    if(!deps.solo){
@@ -151,11 +183,14 @@ export function mountTalentApp(container,deps={}) {
    const toggle=el('input');toggle.type='checkbox';toggle.dataset.focus='icon';toggle.checked=snapshot.showRoleIcon;toggle.disabled=busy||!!pending;toggle.onchange=()=>send('set_icon',{visible:toggle.checked});const toggleLabel=el('label',t('icon'));toggleLabel.prepend(toggle);root.append(toggleLabel,el('p',t('server')));return;
   }
   if(tab==='respec'){
-   root.append(el('p',t('warning')));
+   if(!deps.solo)root.append(el('p',t('warning')));
+   const offerKey={free:'respecFree',paid:'respecPaid',unavailable:'respecUnavailable',local:'respecLocal'}[quote.kind];
+   const confirmKey={free:'confirmFree',paid:'confirmPaid',unavailable:'confirmUnavailable',local:'confirmLocal'}[quote.kind];
+   root.append(el('p',quote.kind==='paid'?withFee(offerKey,quote.fee):t(offerKey)));
    root.append(button(t('preview'),()=>{preview=true;allocation=[];selected=null;render();},busy||!!pending));
    if(preview)root.append(el('p',`${t('allocation')}: ${spent(allocation,catalog.nodes)} / ${snapshot.earnedPoints}`),button(t('reset'),()=>{allocation=[];render();},busy||!!pending));
-   const check=el('input');check.type='checkbox';check.checked=confirmed;check.disabled=busy||!!pending;check.onchange=()=>{confirmed=check.checked;focusRender();};check.dataset.focus='consent';const label=el('label',t('confirm'));label.prepend(check);root.append(label);
-   root.append(button(t('apply'),()=>send('respec_apply',{nodes:[...allocation],primaryRole:null}),!confirmed||busy||!!pending||!preview));
+   const key=currentConsentKey,check=el('input');check.type='checkbox';check.checked=confirmed;check.disabled=busy||!!pending||quote.kind==='unavailable';check.onchange=()=>{if(!alive||accountChanged||busy||pending||key!==currentConsentKey||quote.kind==='unavailable')return;confirmed=check.checked;consentKey=confirmed?key:null;focusRender();};check.dataset.focus='consent';const label=el('label',quote.kind==='paid'?withFee(confirmKey,quote.fee):t(confirmKey));label.prepend(check);root.append(label);
+   root.append(button(t('apply'),()=>{if(canApply())return send('respec_apply',{nodes:[...allocation],primaryRole:null});},!canApply()));
    if(!preview)return;
   }
   const cards=el('div',undefined,'talent-branches');cards.setAttribute('aria-label',t('tree'));
@@ -185,8 +220,12 @@ export function mountTalentApp(container,deps={}) {
   }
   layout.append(list);
   const node=catalog.nodes.find(n=>n.id===selected);
-  if(node){const panel=el('section',undefined,'talent-detail');panel.setAttribute('aria-label',name(node.name,lang));const title=el('div',undefined,'talent-detail-title');title.append(el('h3',name(node.name,lang)),el('span',`${lang==='vi'?'Bậc':'Tier'} ${node.tier}`,'talent-tier'));panel.append(title,el('p',name(node.description,lang)),el('p',`${t('gate')}: ${node.minLevel} / ${node.tier===1?t('branchGate'):t('chapter')+' '+({2:2,3:3,4:4,5:6}[node.tier])}`));
-   for(const effect of node.effects){const description=deps.describeEffect?.(effect,{lang,node,snapshot});panel.append(el('p',description||describeEffect(effect,lang)));}
+  if(node){const panel=el('section',undefined,'talent-detail');panel.setAttribute('aria-label',name(node.name,lang));const title=el('div',undefined,'talent-detail-title');title.append(el('h3',name(node.name,lang)),el('span',`${lang==='vi'?'Bậc':'Tier'} ${node.tier}`,'talent-tier'));panel.append(title);
+   const v2=deps.solo?soloV2:typeof snapshot.freeRespecAvailable==='boolean';
+   if(v2){const description=v2EffectText(node.id,lang);panel.append(el('p',typeof description==='string'?description:t('effectUnavailable')));}
+   else panel.append(el('p',name(node.description,lang)));
+   panel.append(el('p',`${t('gate')}: ${node.minLevel} / ${node.tier===1?t('branchGate'):t('chapter')+' '+({2:2,3:3,4:4,5:6}[node.tier])}`));
+   if(!v2)for(const effect of node.effects){const description=deps.describeEffect?.(effect,{lang,node,snapshot});panel.append(el('p',description||describeEffect(effect,lang)));}
    const action=button(`${t(preview?'preview':'learn')} (${node.cost} ${lang==='vi'?'điểm':'points'})`,()=>{if(preview){allocation.push(node.id);focusRender();}else send('learn',{nodeId:node.id});},busy||!!pending||eligibility(node,snapshot,catalog.nodes,preview?allocation:snapshot.nodes)!=='available');action.dataset.coach='talent.confirm';action.dataset.focus='confirm';panel.append(action);layout.append(panel);
   }
   root.append(layout);
@@ -197,7 +236,7 @@ export function mountTalentApp(container,deps={}) {
   const token=epoch;groupPolling=true;try{
    const result=await adapter.groups();
    if(!alive||token!==epoch||busy||pending||tab!=='group')return;
-   if(result?.code==='account_changed'){groupSessions=[];groupAccount=null;accountChanged=true;message=t('account_changed');render();return;}
+   if(result?.code==='account_changed'){changeAccount();return;}
    if(result?.ok===true&&(JSON.stringify(groupSessions)!==JSON.stringify(result.groups)||groupAccount!==result.accountId)){
     groupSessions=result.groups;groupAccount=result.accountId;render();
    }
