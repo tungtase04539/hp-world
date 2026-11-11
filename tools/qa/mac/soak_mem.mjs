@@ -12,7 +12,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { pipeline } from 'node:stream/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const SOURCE_SHA = '6156f82476de218774a3a04bb98bed17aa4e4237';
+const SOURCE_SHA = process.env.NX139_SOURCE_SHA || (process.argv.find((a) => a.startsWith('--source-sha='))?.slice(13)) || '6156f82476de218774a3a04bb98bed17aa4e4237';
 const METRICS = ['geometries', 'textures', 'heapBytes', 'programs'];
 const DURATION_S = 1800, INTERVAL_S = 30, DRIFT_S = 2, SETTLED_S = 300;
 
