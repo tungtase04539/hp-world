@@ -5,12 +5,14 @@ import os from 'node:os';
 import path from 'node:path';
 import {expected,originals,root,runFile,validate,reaped} from './fixtures/nx82/consumer_runner.mjs';
 
+// Fixture đọc /proc + cgroup và diệt theo nhóm tiến trình: chỉ chạy được trên Linux (hộp/CI), Windows bỏ qua.
+const linuxTest=(name,fn)=>test(name,{skip:process.platform!=="linux"&&"NX82 fixture chỉ chạy trên Linux (/proc, cgroup, nhóm tiến trình)"},fn);
 const out=process.env.NX82_OUT||fs.mkdtempSync(path.join(os.tmpdir(),'nx82-logs-'));
 const contended=process.env.NX82_MODE==='contended';
 const owned=!process.env.NX82_OUT;
 process.on('exit',()=>{if(owned)fs.rmSync(out,{recursive:true,force:true});});
 
-test('NX82 existing consumers reap workers and temporary outputs before reuse',async()=>{
+linuxTest('NX82 existing consumers reap workers and temporary outputs before reuse',async()=>{
  for(const file of originals){
   const row=await runFile(file,{out,label:'original-'+path.basename(file),contended,env:{NX82_SCHEDULE:'clean'}});
   validate(row);assert.equal(reaped(row),file===originals[0]?2:file===originals[2]?21:0);
@@ -18,7 +20,7 @@ test('NX82 existing consumers reap workers and temporary outputs before reuse',a
  }
 });
 
-for(const mode of ['early-error','no-result','late-nonzero'])test('NX82 existing worker consumer rejects '+mode,async()=>{
+for(const mode of ['early-error','no-result','late-nonzero'])linuxTest('NX82 existing worker consumer rejects '+mode,async()=>{
   const scratch=fs.mkdtempSync(path.join(os.tmpdir(),'nx82-worker-input-'));
   const original=path.join(root,'content/gfx/street_kit.json'),copy=path.join(scratch,'contract.json'),env={NX82_SCHEDULE:mode};
   if(mode==='late-nonzero'){
@@ -50,7 +52,7 @@ for(const mode of ['early-error','no-result','late-nonzero'])test('NX82 existing
   }
 });
 
-test('NX82 original kit assertions reject a private malformed schema',async()=>{
+linuxTest('NX82 original kit assertions reject a private malformed schema',async()=>{
  const scratch=fs.mkdtempSync(path.join(os.tmpdir(),'nx82-inputs-'));
  try{
   for(const [file,rel,mutate,name]of [
@@ -69,7 +71,7 @@ test('NX82 original kit assertions reject a private malformed schema',async()=>{
  assert.equal(fs.existsSync(scratch),false);
 });
 
-test('NX82 parent rejects early child exit and incomplete named TAP even with exit zero',async()=>{
+linuxTest('NX82 parent rejects early child exit and incomplete named TAP even with exit zero',async()=>{
  for(const code of [0,17]){
   const row=await runFile(originals[2],{out,label:'early-child-'+code,env:{NX82_CHILD_EXIT:String(code)}});
   assert.throws(()=>validate(row));assert.equal(row.expired,false);assert.equal(row.forced,false);
