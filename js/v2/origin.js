@@ -12,9 +12,18 @@ export function firstHourStep({ v2, online, originState, legacy, onboarding, ret
 /** Route client, with the same Bearer-token helper used by the existing net
  * phone APIs. Fetch/token/reqId are injected for offline contract tests. */
 export function createOriginClient({ fetch: http = globalThis.fetch, getAccess, base = '', reqId, current = () => true, log = message => console.warn(message) } = {}) {
-  let value = null, warned = false, sequence = Math.floor(Math.random() * 65536);
+  let value = null, warned = false, issued = 0, committed = 0, sequence = Math.floor(Math.random() * 65536);
   const nextId = reqId ?? (() => (sequence = (sequence + 1) & 65535));
-  async function request(path, body) {
+  function commit(gen, next) {
+    if (next?.available === false) {
+      if (gen <= committed) return;
+    } else if (next?.origin == null) {
+      if (gen <= committed || value?.origin != null) return;
+    } else if (gen <= committed && (value?.origin != null || value?.available === false)) return;
+    value = next;
+    committed = Math.max(committed, gen);
+  }
+  async function request(path, body, gen) {
     try {
       if (!current()) return { ok: false, error: 'account_changed' };
       const access = await getAccess?.(), token = typeof access === 'string' ? access : access?.token;
@@ -25,24 +34,28 @@ export function createOriginClient({ fetch: http = globalThis.fetch, getAccess, 
         ...(body ? { body: JSON.stringify(body) } : {}), signal: AbortSignal.timeout(5000), cache: 'no-store', credentials: 'omit' });
       if (!current()) return { ok: false, error: 'account_changed' };
       if (response.status === 404) {
-        value = { origin: null, available: false };
+        commit(gen, { origin: null, available: false });
         if (!warned) { warned = true; log('[v2 origin] unavailable (404)'); }
         return { ok: false, status: 404, error: 'not_found' };
       }
       const data = await response.json();
       if (!current()) return { ok: false, error: 'account_changed' };
       if (!response.ok) return { ok: false, status: response.status, error: data.error };
-      value = data;
+      commit(gen, data);
       return { ok: true, data };
     } catch (_) { return { ok: false, error: 'network' }; }
   }
   const client = {
     state: () => value,
-    refresh: () => request('/v1/origin'),
+    refresh() {
+      const gen = ++issued;
+      return request('/v1/origin', undefined, gen);
+    },
     async choose(origin) {
-      const result = await request('/v1/origin/choose', { origin, reqId: nextId() });
+      const gen = ++issued;
+      const result = await request('/v1/origin/choose', { origin, reqId: nextId() }, gen);
       if (result.status === 409) {
-        const stored = await client.refresh();
+        const stored = await request('/v1/origin', undefined, gen);
         return stored.ok ? { ...stored, conflict: true } : stored;
       }
       return result;
