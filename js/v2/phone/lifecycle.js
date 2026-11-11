@@ -18,6 +18,7 @@ export function mountI1Phone(host,ctx={},params={},options={}){
   if(!enabled)return Object.assign(()=>{},{ready:Promise.resolve()});
   const game=ctx.game??ctx,doc=host.ownerDocument??globalThis.document,lang=ctx.lang==='en'?'en':'vi';
   const owner=identity(game),online=!!game.net?.online,previous=doc.activeElement,controller=new AbortController();
+  const clientSignal=game.i1Client?.signal;
   let stopped=false,generation=0,readyClient,phone,owned=[],busy=false,initializing=false;
   const root=doc.createElement('section');root.className='i1-phone';root.dataset.app=options.app??'';root.lang=lang;
   const header=doc.createElement('header');header.className='i1-phone-header';
@@ -29,7 +30,7 @@ export function mountI1Phone(host,ctx={},params={},options={}){
   function release(){for(const fn of owned.splice(0).reverse())try{fn();}catch{}}
   function dispose(){
     if(stopped)return;const restoreFocus=root.contains(doc.activeElement);stopped=true;generation++;controller.abort();release();root.remove();phone?.dispose();
-    params.signal?.removeEventListener('abort',dispose);game.i1Client?.signal?.removeEventListener('abort',dispose);
+    params.signal?.removeEventListener('abort',dispose);clientSignal?.removeEventListener('abort',dispose);
     if(previous?.isConnected&&restoreFocus)previous.focus?.({preventScroll:true});
   }
   function current(){
@@ -40,7 +41,16 @@ export function mountI1Phone(host,ctx={},params={},options={}){
   function own(fn){if(typeof fn!=='function')return fn;if(!current())fn();else owned.push(fn);return fn;}
   function card(name,props={},parent=content){const el=phone.render(name,props);el.dataset.component=name;parent?.append(el);return el;}
   function node(parent,tag,value,cls){const el=doc.createElement(tag);if(value!==undefined)el.textContent=String(value);if(cls)el.className=cls;parent?.append(el);return el;}
-  function listen(el,type,fn){const guarded=event=>{if(current())return fn(event);};el.addEventListener(type,guarded);return ()=>el.removeEventListener(type,guarded);}
+  function listen(el,type,fn){
+    if(!current())return ()=>{};
+    const token=generation,guarded=event=>{if(token===generation&&current())return fn(event);};let active=true;
+    function remove(){
+      if(!active)return;active=false;
+      const index=owned.indexOf(remove);if(index!==-1)owned.splice(index,1);
+      el.removeEventListener(type,guarded);
+    }
+    el.addEventListener(type,guarded);owned.push(remove);return remove;
+  }
   function button(parent,label,fn,{disabled=false,key=label}={}){
     const b=node(parent,'button',label,'u3-button u3-button-secondary i1-phone-button');b.type='button';b.disabled=disabled;b.dataset.i1Key=key;
     b.onclick=()=>{if(!b.disabled&&current())return run(()=>fn(b));};return b;
@@ -91,8 +101,8 @@ export function mountI1Phone(host,ctx={},params={},options={}){
       if(typeof cleanup==='function'){if(!current()||token!==generation)cleanup();else owned.push(cleanup);}
     }catch(e){if(current()&&token===generation)error(e);}finally{initializing=false;}
   }
-  params.signal?.addEventListener('abort',dispose,{once:true});game.i1Client?.signal?.addEventListener('abort',dispose,{once:true});
-  if(params.signal?.aborted)dispose();
+  params.signal?.addEventListener('abort',dispose,{once:true});clientSignal?.addEventListener('abort',dispose,{once:true});
+  if(params.signal?.aborted||clientSignal?.aborted)dispose();
   dispose.ready=stopped?Promise.resolve():initialize();return dispose;
 }
 
