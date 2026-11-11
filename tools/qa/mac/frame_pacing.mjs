@@ -171,7 +171,7 @@ async function main(argv) {
     } finally { process.removeListener('SIGTERM', stop); process.removeListener('SIGINT', stop); }
     return;
   }
-  const SOURCE_SHA = 'd6907c0f8c7302489bfb5d95f3998767e18681ac';
+  const SOURCE_SHA = process.env.BASE_SHA || 'd6907c0f8c7302489bfb5d95f3998767e18681ac';
   const root = path.resolve(url.fileURLToPath(new URL('../../../', import.meta.url)));
   const allowed = ['tools/qa/mac/frame_pacing.mjs', 'tests/qa/nx137_pacing.test.mjs', 'docs/NX137_REPORT.md'];
   if (argv.length !== 2 || argv[0] !== '--out' || !argv[1]) throw Error('Usage: node tools/qa/mac/frame_pacing.mjs --out <external-evidence-directory>');
@@ -776,7 +776,7 @@ async function main(argv) {
     if (!classifyDisplay({ systemProfiler }).activeCount) throw Error('no active display before headed preflight');
     // Browser profiles/download scratch are owned temporary state, outside both
     // checkout and evidence. Preserve NODE_OPTIONS and restore TMPDIR on exit.
-    const nativeOut = path.join(path.resolve(process.env.HPW_WORK || path.resolve(root, '../../..')), 'jobs-out', 'NYDdc');
+    const nativeOut = path.join(path.resolve(process.env.HPW_WORK || path.resolve(root, '../../..')), 'jobs-out', process.env.HPW_JOB_TAG || 'NYDdc');
     fs.mkdirSync(nativeOut, { recursive: true }); runtimeTemp = fs.mkdtempSync(path.join(nativeOut, 'runtime-'));
     previousTmpDir = process.env.TMPDIR; process.env.TMPDIR = runtimeTemp;
     const { acquireGpu, gpuChromeArgs } = await import('../gpulock.mjs');
