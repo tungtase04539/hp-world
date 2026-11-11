@@ -50,12 +50,16 @@ if(mode==='descendant'){
       }catch(e){send({type:'result',ok:false,error:String(e)});}
       finally{childProcess.spawn=originalSpawn;syncBuiltinESMExports();}
       await finish();
-    }else if(['hang','stubborn','no-ready','replacement'].includes(mode)){
+    }else if(['hang','stubborn','no-ready','replacement','release-parent'].includes(mode)){
       const descendant=owner.worker('descendant',{stage:'descendant',inheritFds:process.argv.includes('--ancestor-pipe')?[3,5]:[3]});
       await descendant.message('ready');
       const message={pids:[process.pid,descendant.pid],workerPid:process.pid,descendantPid:descendant.pid};
       send({type:'spawned',...message});
       if(mode!=='no-ready')send({type:'ready',...message});
+      if(mode==='release-parent'){
+        descendant.send({type:'complete'});await owner.wait(descendant.exited,{stage:'release:exit'});await owner.wait(descendant.finished,{stage:'release:eof'});await descendant.stop();
+        send({type:'released-child',releasedPids:[descendant.pid],verified:true,eof:descendant.eof});
+      }
     }else throw Error('Unknown NX158 worker mode');
   }catch(e){send({type:'failure',stage:mode,error:String(e)});await finish(88);}
 }

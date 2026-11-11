@@ -75,6 +75,18 @@ export async function lifecycleRegression(makeGeneration,{note=()=>{},onFixture=
     await clean(replacementOwner,replacement,root);assert.equal(await pidDead(sentinel.pid),false);
     proof.push({scenario:'successful-replacement',root,pids:[...replacement.pids],events:replacementOwner.events});
 
+    const releaseOwner=new Lifetime({signal});let releaseWorker,releaseRoot,releasedPid;
+    await assert.rejects(releaseOwner.run(async()=>{
+      const f=await makeGeneration({lifetime:releaseOwner});releaseRoot=f.dir;onFixture(f);
+      releaseWorker=releaseOwner.worker('release-parent',{stage:'release-parent'});const ready=await releaseWorker.message('ready');releasedPid=ready.descendantPid;
+      const released=await releaseWorker.message('released-child');assert.deepEqual(released.releasedPids,[releasedPid]);assert.equal(await pidDead(releasedPid),true);
+      assert.equal(releaseWorker.pids.has(releasedPid),false);assert.equal(releaseWorker.pids.has(releaseWorker.pid),true);
+      const pending=releaseOwner.wait(releaseWorker.exited,{stage:'release:abort'});releaseOwner.abort(new FixtureFailure('ABORT','release:abort'));return pending;
+    }),error=>{assert.equal(error.code,'ABORT');assert.equal(error.stage,'release:abort');return true;});
+    await clean(releaseOwner,releaseWorker,releaseRoot);assert.equal(await pidDead(sentinel.pid),false);
+    assert.ok(releaseOwner.events.filter(event=>event.event==='term'||event.event==='kill').every(event=>!event.pids.includes(releasedPid)),'cleanup signaled a released group identity');
+    proof.push({scenario:'completed-group-release',root:releaseRoot,pids:[...releaseWorker.pids],releasedPid,events:releaseOwner.events});
+
     // Kill only the isolated parent PID. Neither the outer owner nor the runner
     // signals the escaped worker/descendant until after self-exit is proved.
     const orphanOwner=new Lifetime({signal}),orphanRoot=orphanOwner.tempRoot('voice-qa-orphan-');let orphan;

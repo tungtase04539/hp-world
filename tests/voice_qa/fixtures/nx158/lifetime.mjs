@@ -180,6 +180,10 @@ class OwnedChild {
     child.on('message',message=>{
       if(!message||typeof message.type!=='string')return;
       for(const pid of message.pids||[])if(Number.isSafeInteger(pid)&&pid>1&&pid!==process.pid)this.pids.add(pid);else{this.failure=new FixtureFailure('PID',stage);owner.abort(this.failure);return;}
+      for(const pid of message.releasedPids||[]){
+        if(message.verified!==true||message.eof!==true||pid===this.pid||!this.pids.has(pid)){this.failure=new FixtureFailure('PID_RELEASE',stage);owner.abort(this.failure);return;}
+        this.pids.delete(pid);
+      }
       this.messages.push(message);owner.event(message.type,{stage,pid:this.pid,...message});for(const listener of this.listeners)listener(message);
     });
     // Release completed group identities promptly, before the OS can reuse a PID.
@@ -231,8 +235,13 @@ function observeProductSpawns(){
   childProcess.spawn=(...args)=>{
     const child=rawSpawn(...args),owner=context.getStore();
     if(owner&&child.stdout&&child.stderr){
-      owner.adopt(child,'product-subprocess');
-      if(process.env.NX158_HOST_CASE&&process.connected)process.send({type:'owned-child',pids:[child.pid]},()=>{});
+      const record=owner.adopt(child,'product-subprocess');
+      if(process.env.NX158_HOST_CASE&&process.connected&&child.pid){
+        process.send({type:'owned-child',pids:[child.pid]},()=>{});
+        owner.track(record.finished.then(async()=>{
+          if(await record.reaped()&&process.connected)process.send({type:'released-child',releasedPids:[child.pid],verified:true,eof:record.eof},()=>{});
+        }).catch(error=>{owner.errors.push(error);}));
+      }
     }
     return child;
   };
