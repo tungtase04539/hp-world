@@ -56,13 +56,14 @@ export async function lifecycleRegression(makeGeneration,{note=()=>{},onFixture=
     assert.ok(setupOwner.events.findIndex(e=>e.event==='setup-finished')<setupOwner.events.findIndex(e=>e.event==='root-removed'));
     proof.push({scenario:'abort-during-setup',root:setupRoot,stage:'generation:setup',events:setupOwner.events});
 
-    const cleanupOwner=new Lifetime({signal}),original=new FixtureFailure('SETUP','fixture:primary'),cleanupError=Error('injected cleanup failure');let cleanupRoot;
+    const cleanupOwner=new Lifetime({signal}),original=new FixtureFailure('SETUP','fixture:primary'),cleanupError=Error('injected cleanup failure'),observerError=Error('injected observer cleanup failure');let cleanupRoot;
     await assert.rejects(cleanupOwner.run(async()=>{
       const f=await makeGeneration({lifetime:cleanupOwner});cleanupRoot=f.dir;onFixture(f);
+      const observer={close:()=>{cleanupOwner.observers.delete(observer);throw observerError;}};cleanupOwner.observers.add(observer);
       cleanupOwner.defer(()=>{throw cleanupError;});throw original;
-    }),error=>{assert.equal(error,original);assert.deepEqual(error.cleanupErrors,[cleanupError]);return true;});
+    }),error=>{assert.equal(error,original);assert.deepEqual(error.cleanupErrors,[cleanupError,observerError]);return true;});
     await absent(cleanupRoot);assert.equal(cleanupOwner.timers.size,0);assert.equal(cleanupOwner.observers.size,0);
-    proof.push({scenario:'primary-error-preserved',root:cleanupRoot,stage:original.stage,cleanupError:cleanupError.message,events:cleanupOwner.events});
+    proof.push({scenario:'primary-error-preserved',root:cleanupRoot,stage:original.stage,cleanupError:cleanupError.message,observerError:observerError.message,events:cleanupOwner.events});
 
     const replacementOwner=new Lifetime({signal});let replacement,root;
     await replacementOwner.run(async()=>{

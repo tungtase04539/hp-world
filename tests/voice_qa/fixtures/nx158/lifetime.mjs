@@ -56,8 +56,9 @@ export class Lifetime {
     if(signal){const abort=()=>this.abort(new FixtureFailure('ABORT','test',signal.reason));signal.addEventListener('abort',abort,{once:true});this.disposers.push(()=>signal.removeEventListener('abort',abort));if(signal.aborted)abort();}
   }
   event(event,data={}){
-    const row={event,atMs:performance.now(),ownerPid:process.pid,...data};this.events.push(row);this.onEvent(row);
-    if(process.env.NX158_TRACE)fs.appendFileSync(process.env.NX158_TRACE,JSON.stringify(row)+'\n');
+    const row={event,atMs:performance.now(),ownerPid:process.pid,...data};this.events.push(row);
+    try{this.onEvent(row);}catch(error){this.errors.push(error);}
+    if(process.env.NX158_TRACE)try{fs.appendFileSync(process.env.NX158_TRACE,JSON.stringify(row)+'\n');}catch(error){this.errors.push(error);}
   }
   timer(fn,ms){const timer=setTimeout(()=>{this.timers.delete(timer);fn();},ms);this.timers.add(timer);return timer;}
   clear(timer){clearTimeout(timer);this.timers.delete(timer);}
@@ -72,7 +73,7 @@ export class Lifetime {
     this.check(stage);
     return new Promise((resolve,reject)=>{
       let done=false,timer;
-      const finish=(fn,value)=>{if(done)return;done=true;this.clear(timer);this.signal.removeEventListener('abort',abort);dispose();fn(value);};
+      const finish=(fn,value)=>{if(done)return;done=true;this.clear(timer);this.signal.removeEventListener('abort',abort);try{dispose();}catch(error){this.errors.push(error);if(fn===resolve){fn=reject;value=error;}}fn(value);};
       const abort=()=>finish(reject,new FixtureFailure(this.signal.reason?.code||'ABORT',stage,this.signal.reason));
       timer=this.timer(()=>{const error=new FixtureFailure('TIMEOUT',stage);finish(reject,error);this.abort(error);},timeoutMs);
       this.signal.addEventListener('abort',abort,{once:true});
@@ -83,6 +84,15 @@ export class Lifetime {
   gate(stage){
     let release;const promise=new Promise(resolve=>release=resolve);this.defer(release);
     return {release,wait:()=>this.wait(promise,{stage})};
+  }
+  mutexAttempt(root){
+    this.check('mutex:attempt');const target=path.join(root,'qa/generation.lock');
+    if(![...this.roots.keys()].some(owned=>target.startsWith(owned+path.sep)))throw new FixtureFailure('OWNERSHIP','mutex:attempt');
+    const attempted=this.gate('mutex:contended'),original=fsp.mkdir;
+    const observed=async(...args)=>{try{return await original(...args);}catch(error){if(args[0]===target&&error.code==='EEXIST'){this.event('mutex-contended',{stage:'mutex:contended',target});attempted.release();}throw error;}};
+    const observer={close:()=>{if(fsp.mkdir===observed)fsp.mkdir=original;this.observers.delete(observer);}};
+    fsp.mkdir=observed;this.observers.add(observer);this.defer(observer.close);
+    return {wait:attempted.wait,close:observer.close};
   }
   async delay(ms,stage='delay'){
     let timer;await this.wait(new Promise(resolve=>{timer=this.timer(resolve,ms);}),{stage,timeoutMs:ms+5000,dispose:()=>this.clear(timer)});
@@ -138,11 +148,11 @@ export class Lifetime {
       const results=await Promise.allSettled([...this.children].map(record=>record.stop()));
       for(const r of results)if(r.status==='rejected')this.errors.push(r.reason);
       let tasksReaped=true;try{await this.until(()=>this.tasks.size===0,this.reapMs,'tasks:reap');}catch(e){tasksReaped=false;this.errors.push(e);}
+      for(const timer of this.timers)this.clear(timer);
+      for(const observer of [...this.observers])try{observer.close();this.observers.delete(observer);}catch(error){this.errors.push(error);}
       // Never remove a root while an owned process or operation might still write to it.
       const childrenReaped=results.every(r=>r.status==='fulfilled');
-      if(childrenReaped&&tasksReaped)try{await this.removeRoots();}catch(e){this.errors.push(e);}
-      for(const timer of this.timers)this.clear(timer);
-      for(const observer of this.observers)observer.close();this.observers.clear();
+      if(childrenReaped&&tasksReaped&&!this.observers.size)try{await this.removeRoots();}catch(e){this.errors.push(e);}
       this.closed=true;this.event('closed',{timers:this.timers.size,observers:this.observers.size,errors:this.errors.map(String)});
       if(childrenReaped&&tasksReaped&&!this.roots.size)registry.delete(this);return this.errors;
     })();return this.closing;
@@ -152,7 +162,7 @@ export class Lifetime {
     // Keep that body owned until its final I/O and finally blocks have drained.
     const action=this.track(Promise.resolve().then(()=>fn(this)));
     let result,primary;try{result=await action;if(this.signal.aborted&&this.signal.reason?.stage!=='cleanup')throw this.signal.reason;}catch(e){primary=e;}
-    const errors=await this.close();
+    let errors;try{errors=await this.close();}catch(error){this.killNow();errors=[error];}
     if(primary){if(errors.length)primary.cleanupErrors=errors;throw primary;}
     if(errors.length)throw new AggregateError(errors,'NX158 cleanup failed');return result;
   }
