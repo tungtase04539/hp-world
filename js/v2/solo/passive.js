@@ -62,7 +62,11 @@ export function createSoloPassive({store,tables,wallet,now=Date.now}){
       const amount=bucket?s.till[bucket]:s.till.shop+s.till.fleet,balance=wallet.balance();
       if(!nonnegative(balance)||balance>tables.economy.walletCap)fail('invalid_solo_wallet');
       if(balance+amount>tables.economy.walletCap)fail('wallet_full');
-      if(amount){const result=wallet.credit(amount,key);if(result?.then)throw TypeError('synchronous_wallet_required');}
+      if(amount){
+        const result=wallet.credit(amount,key);
+        if(result?.then)throw TypeError('synchronous_wallet_required');
+        if(result===false||(result&&typeof result==='object'&&result.ok===false))fail(typeof result.code==='string'?result.code:'solo_credit_failed');
+      }
       if(bucket)s.till[bucket]=0;else s.till={shop:0,fleet:0};
       const result={amount,balance:wallet.balance(),replay:false};s.collections[key]={...result,bucket,vnDay:vnDay(now())};return result;
     });},

@@ -1,7 +1,8 @@
+import {createCheckpoint,drain,stableSortSteps,arraySteps,filterSteps,mapSteps,freezeSteps} from './slices.js';
 // Pass 6 is inactive until composition. All distances are metres; no vehicle simulation.
 import {STREET_KIT,STREET_RULES} from './street_data.js';
 import {prepareStreetInput} from './input.js';
-import {reservePlacement} from './layout.js';
+import {reservePlacementSteps} from './layout.js';
 import {rng,weighted} from './seed.js';
 import {evDensity,EV_BIKE} from '../../viewev.js';
 
@@ -79,10 +80,10 @@ function discDistance(P,x,z){
   best=Math.min(best,Math.hypot(x-a[0]-t*dx,z-a[1]-t*dz));
  }return inside?0:best;
 }
-function canonicalBlockers(state){
+function* canonicalBlockersSteps(state,cp){
  const input=state.input,discs=[],boxes=[];
  for(const p of [...input.poleI,...input.poleLampI,...input.trafoI,...state.anchors,...state.items.filter(r=>r.kind==='pole')]){
-  if(Number.isFinite(p.x)&&Number.isFinite(p.z)){
+  yield* cp();if(Number.isFinite(p.x)&&Number.isFinite(p.z)){
    if(p.kind===2||p.item==='pole_twin_trafo'){
     const S=typeof p.S==='object'?p.S:input.sides.find(s=>s.id===p.side);
     if(S)for(const sign of [-1,1])discs.push({x:p.x+sign*1.1*S.ux,z:p.z+sign*1.1*S.uz,r:.22,gap:ROW.gaps.at_pole});
@@ -92,10 +93,10 @@ function canonicalBlockers(state){
  for(const [rows,tree] of [[input.trees??[],true],[input.parkedBlockers??[],false]])for(const p of rows)if(Number.isFinite(p.x)&&Number.isFinite(p.z))discs.push({x:p.x,z:p.z,r:p.r??.25,gap:tree||p.kind==='tree'?ROW.gaps.at_tree:0});
  // Snapshot previous canonical reservations only. No neighbour reads of newly
  // placed bikes, and no imports of the future kerb/seating producers.
- for(const p of state.privateOccupancy.values())if(!state.bikes.some(b=>b.id===p.id))for(const b of p.bounds)boxes.push(b);
+ for(const p of state.privateOccupancy.values())if(!state.bikes.some(b=>b.id===p.id))for(const b of p.bounds){boxes.push(b);yield* cp();}
  return {discs,boxes};
 }
-function safe(state,B,S,P,blockers,lo,hi,openShop){
+function* safeSteps(state,B,S,P,blockers,lo,hi,openShop,cp){
  const I=state.input,ys=P.map(([x,z])=>I.groundY(x,z));if(!ys.every(Number.isFinite))return 'surface';
  const minX=Math.min(...P.map(p=>p[0])),maxX=Math.max(...P.map(p=>p[0])),minZ=Math.min(...P.map(p=>p[1])),maxZ=Math.max(...P.map(p=>p[1]));
  for(const [x,z] of P){
@@ -105,18 +106,20 @@ function safe(state,B,S,P,blockers,lo,hi,openShop){
   if(lat>S.xs.fac-.02||lat<S.xs.curb+.02)return 'sidewalk';
   if(openShop&&lat>(S.xs.curb+S.xs.fac)/2+EPS)return 'open-shop-half';
  }
- for(const p of blockers.discs)if(discDistance(P,p.x,p.z)<p.r+p.gap-EPS)return p.gap===ROW.gaps.at_tree?'tree-gap':'pole-gap';
- for(const b of blockers.boxes)if(minX<b[3]-EPS&&maxX>b[0]+EPS&&minZ<b[5]-EPS&&maxZ>b[2]+EPS&&Math.min(...ys)<b[4]&&Math.max(...ys)+PARKED_ENVELOPE.height>b[1])return 'prior-occupancy';
+ for(const p of blockers.discs){const hit=discDistance(P,p.x,p.z)<p.r+p.gap-EPS;yield* cp();if(hit)return p.gap===ROW.gaps.at_tree?'tree-gap':'pole-gap';}
+ for(const b of blockers.boxes){const hit=minX<b[3]-EPS&&maxX>b[0]+EPS&&minZ<b[5]-EPS&&maxZ>b[2]+EPS&&Math.min(...ys)<b[4]&&Math.max(...ys)+PARKED_ENVELOPE.height>b[1];yield* cp();if(hit)return 'prior-occupancy';}
  const nx=Math.max(1,Math.ceil((maxX-minX)/.2)),nz=Math.max(1,Math.ceil((maxZ-minZ)/.2));
  for(let i=0;i<=nx;i++)for(let j=0;j<=nz;j++){
-  const x=minX+(maxX-minX)*i/nx,z=minZ+(maxZ-minZ)*j/nz;
+  yield* cp();const x=minX+(maxX-minX)*i/nx,z=minZ+(maxZ-minZ)*j/nz;
   if(I.onCarriage(x,z)||I.inBuilding(x,z)||!I.clearDisc(x,z,0))return 'body';
   if(I.nearPano(x,z,3))return 'pano';if(I.obstHit(x,z,.1))return 'obstacle';
   for(const door of I.nearDoors(x,z,.1))if(!door.isShop){
+   yield* cp();
    const dx=x-door.x,dz=z-door.z,n=door.normal,along=dx*n[2]-dz*n[0],lat=dx*n[0]+dz*n[2];
    if(Math.abs(along)<Math.max(1.2,door.width)/2-EPS&&lat>-.3&&lat<door.depth+EPS)return 'non-shop-door';
   }
   for(const side of I.nearSides(x,z,1)){
+   yield* cp();
    const along=(x-side.ax)*side.ux+(z-side.az)*side.uz,lat=(x-side.ax)*side.nx+(z-side.az)*side.nz;
    if(along<0||along>side.L||lat>side.xs.fac||lat<side.xs.curb)continue;
    const kerb=side.xs.curb+.7,lane=side.walkWidth??0;
@@ -134,9 +137,10 @@ function bands(S,B){
  const hi=['h','w'].includes(S.c)?Math.min(max,S.xs.fac-S.walkWidth):max;
  return {min,max:hi,openShop};
 }
-function blocks(state,bySide,stats){
+function* blocksSteps(state,bySide,stats,cp){
  const out=[];let block=null;
- for(const B of [...state.bays].sort((a,b)=>compare(a.side,b.side)||a.along-b.along||compare(a.id,b.id))){
+ for(const B of yield* stableSortSteps(yield* arraySteps(state.bays,cp),(a,b)=>compare(a.side,b.side)||a.along-b.along||compare(a.id,b.id),cp)){
+  yield* cp();
   const S=bySide.get(B.side),d=density(B,S,state.input.hour),key=B.side+':'+B.streetSlot;
   stats.densities.push(d);
   if(!stats.seen.has(key)){
@@ -152,13 +156,14 @@ function blocks(state,bySide,stats){
  return out;
 }
 
-export const parkedPass={id:6,name:'bikes',run(state){
+export const parkedPass={id:6,name:'bikes',run(state){return drain(parkedPass.steps(state));},*steps(state,cp=createCheckpoint()){
  state.input=prepareParkedInput(state.input);
  const input=state.input,bySide=new Map(input.sides.map(S=>[S.id,S]));
  const stats={evidenceCells:0,knownZeroCells:0,fallbackCells:0,clockUnavailable:input.hour===null?1:0,densities:[],rejected:{},requested:0,placed:0,rows:0,seen:new Set()};
  const note=key=>{stats.rejected[key]=(stats.rejected[key]||0)+1;};
- const blockers=canonicalBlockers(state),proposedRows=[];
- for(const block of blocks(state,bySide,stats)){
+ const blockers=yield* canonicalBlockersSteps(state,cp),proposedRows=[];
+ for(const block of yield* blocksSteps(state,bySide,stats,cp)){
+  yield* cp();
   const S=block.S,r=rng(S.id,block.id+':row',6),groupId=block.id+'/parked',angle=Number(weighted(r,Object.fromEntries(ROW.angle_to_kerb_deg.values)));
   const gapEvery=Math.floor(ROW.gaps.every_n[0]+r()*(ROW.gaps.every_n[1]-ROW.gaps.every_n[0]+1));
   const gapAfter=ROW.gaps.gap_m[0]+r()*(ROW.gaps.gap_m[1]-ROW.gaps.gap_m[0]);
@@ -166,6 +171,7 @@ export const parkedPass={id:6,name:'bikes',run(state){
   const limit=Math.min(2048,Math.ceil((block.hi-block.lo)/ROW.pitch_m.min)+2);
   stats.requested+=want;
   while(want>0&&attempt<limit&&along<block.hi){
+   yield* cp();
    const slot=attempt++,br=rng(S.id,block.id+':member:'+slot,6),pitch=triangular(br);
    const yawJitter=(br()*2-1)*ROW.yaw_jitter_deg*DEG,lateralJitter=(br()*2-1)*ROW.lateral_jitter_m;
    if(runLeft===0){runLength=4+Math.floor(r()*9);runLeft=runLength;facing=r()<ROW.facing.toward_facade;}
@@ -176,7 +182,7 @@ export const parkedPass={id:6,name:'bikes',run(state){
    const bay=block.bays.find(v=>centre>=v.lo&&centre<v.hi)??block.bays.at(-1),B=bay.B;
    const lat=(block.min+block.max)/2+lateralJitter;
    const pose={x:S.ax+S.ux*centre+S.nx*lat,z:S.az+S.uz*centre+S.nz*lat,yaw};pose.y=input.groundY(pose.x,pose.z);
-   const P=footprint(pose),reason=safe(state,B,S,P,blockers,block.lo,block.hi,block.openShop);
+   const P=footprint(pose),reason=yield* safeSteps(state,B,S,P,blockers,block.lo,block.hi,block.openShop,cp);
    along=centre+pitch;edge=false;
    // The triangular source is proposed pitch; measured width at 60/75 degrees
    // can require more. Reject overlap instead of shrinking the physical bike.
@@ -188,7 +194,7 @@ export const parkedPass={id:6,name:'bikes',run(state){
    const extras={helmetMirror:br()<ROW.extras.helmet_on_mirror,helmetSeat:br()<ROW.extras.helmet_on_seat,raincoat:wet&&br()<ROW.extras.raincoat_on_seat_when_wet,cover:night&&br()<ROW.extras.cover_cloth_night};
    const id=groupId+'/bike'+String(slot).padStart(4,'0'),candidate={id,pass:6,kind:'bike',renderRole:'parked_bike',collection:'bikes',bucket:'bikes_mid',groupId,rowId:currentRow.id,side:S.id,cell:B.cell,bayId:B.id,count:1,pose,scale:[1,1,1],
     body:{min:[-PARKED_ENVELOPE.width/2,0,-ROW.row_depth_m/2],max:[PARKED_ENVELOPE.width/2,PARKED_ENVELOPE.height,ROW.row_depth_m/2]},footprint:P,type,paintToken,seed,extras,pitch,angle,yawJitter,lateralJitter,openShop:block.openShop,facing:facing?'facade':'kerb',facingRunLength:runLength,lean:ROW.extras.kickstand_side_lean_deg*DEG};
-   if(!reservePlacement(state,candidate)){note('reservation');continue;}
+   if(!(yield* reservePlacementSteps(state,candidate,cp))){note('reservation');continue;}
    currentRow.members.push(id);currentRow.memberFootprints.push({id,footprint:P});
    if(runLeft===runLength)currentRow.facingRuns.push({first:id,requested:runLength,facing:candidate.facing});
    previous=P;runLeft--;want--;stats.placed++;
@@ -199,8 +205,9 @@ export const parkedPass={id:6,name:'bikes',run(state){
  // published only for actual accepted members, and has zero trim cost.
  const accepted=new Set(state.bikes.map(b=>b.id));
  for(const row of proposedRows){
-  row.members=row.members.filter(id=>accepted.has(id)).sort(compare);
-  row.memberFootprints=row.memberFootprints.filter(b=>accepted.has(b.id)).sort((a,b)=>compare(a.id,b.id));
+  yield* cp();
+  row.members=yield* stableSortSteps(yield* filterSteps(row.members,id=>accepted.has(id),cp),compare,cp);
+  row.memberFootprints=yield* stableSortSteps(yield* filterSteps(row.memberFootprints,b=>accepted.has(b.id),cp),(a,b)=>compare(a.id,b.id),cp);
   if(row.members.length)state.bikeRows.push(freeze(row));
  }
  stats.placed=state.bikes.length;stats.rows=state.bikeRows.length;delete stats.seen;

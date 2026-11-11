@@ -1,0 +1,13 @@
+{
+  "rows": [
+    { "vi": "Chọn", "en": "" },
+    { "vi": "Chọn", "en": " \t " },
+    { "vi": "Chọn", "en": null },
+    { "vi": "Chọn", "en": false },
+    { "vi": "Chọn", "en": 7 },
+    { "vi": "Chọn", "en": [] },
+    { "vi": "Chọn", "en": {} },
+    { "vi": 7 },
+    { "vi": "Hải Phòng", "en": "Hải Phòng" }
+  ]
+}

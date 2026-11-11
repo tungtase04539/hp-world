@@ -214,9 +214,28 @@ test('local and remote fixtures emit identical CI_FAIL/CI_SKIP/CI_OK and CIFIX p
     return { lines, job: M.jobText(fix), spec: M.specText({ ...fix, tip: SHA, prev: '5'.repeat(40), entries: [] }) };
   }
   const local = await cycle('local'), remote = await cycle('remote');
-  assert.equal(remote.lines, local.lines); assert.match(remote.lines, /^CI_FAIL /m); assert.match(remote.lines, /^CI_SKIP /m); assert.match(remote.lines, /^CI_OK /m);
+  assert.equal(remote.lines, local.lines); assert.match(remote.lines, /^CI_FAIL /m); assert.match(remote.lines, /^CI_SKIP /m); assert.match(remote.lines, /^CI_TIMEOUT /m); assert.doesNotMatch(remote.lines, /^CI_OK /m);
   assert.equal(remote.job, local.job); assert.equal(remote.spec, local.spec);
   M._test.setRunner(null);
+});
+
+test('local and remote cycles without resource failures still emit CI_OK', async (t) => {
+  const d = tmp(t), p = { ...plan(), entries: plan().entries.filter((e) => e.file === 'tests/pass.test.mjs') };
+  const h = harness(t, { plan: () => p, transform: () => wire(p) });
+  t.after(() => M._test.setRunner(null));
+  for (const mode of ['local', 'remote']) {
+    M._test.setSandbox(path.join(d, mode));
+    const local = async (sha, dir, st) => {
+      for (const [name, data] of Object.entries(fixture(p))) { const f = path.join(dir, name); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, data); }
+      return M._test.finishSuite(sha, dir, st, p.entries, { code: 0 }, 16, Date.now());
+    };
+    M._test.setRunner(mode === 'local' ? M.createRemoteRunner({ requested: '', local, resourceCheck: () => null }) : h.runner);
+    const st = { tested: '5'.repeat(40), results: { 'tests/pass.test.mjs': 'pass' } };
+    await M._test.cycle(SHA, st);
+    await M._test.cycle(SHA, st);
+    const lines = fs.readFileSync(M._test.paths().L, 'utf8');
+    assert.match(lines, /^CI_OK /m); assert.doesNotMatch(lines, /^CI_(?:OOM|TIMEOUT) /m);
+  }
 });
 
 test('CI_COVERED retains pending failures while a sent follow-up is open, without allocating any CIFIX', (t) => {
