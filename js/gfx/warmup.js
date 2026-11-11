@@ -1,5 +1,12 @@
 import * as THREE from 'three';
-import {withWarmRandom} from '../warmup.js';
+
+// Local copy of js/warmup.js withWarmRandom: this module must import no game
+// modules, so the sky stack stays import-inert (XB4a).
+function withWarmRandom(random,fn) {
+  const previous=Math.random;
+  try { Math.random=random;return fn(); }
+  finally { Math.random=previous; }
+}
 
 const registry=new Map();
 /** Factories run once; their material stays owned by the registry until removal.
