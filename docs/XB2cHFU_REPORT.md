@@ -20,10 +20,10 @@ Failed/insufficient attempts are retained: sign-marker-only backing stayed 0.799
 
 | Region | `[x,y,w,h]` | Final T1 ON/OFF | Final T3 ON/OFF |
 | --- | --- | --- | --- |
-| shopsLeft | `[42,102,130,31]` | 1.246636132592 | pending |
-| signsLeft | `[43,67,132,42]` | 1.040940299336 | pending |
-| shopsRight | `[330,82,54,75]` | 0.957491678845 | pending |
-| signsRight | `[330,27,54,55]` | 0.855830819752 | pending |
+| shopsLeft | `[42,102,130,31]` | 1.246636132592 | 1.000328830254346 |
+| signsLeft | `[43,67,132,42]` | 1.040940299336 | 1.0004550722408232 |
+| shopsRight | `[330,82,54,75]` | 0.957491678845 | 0.9986623821222659 |
+| signsRight | `[330,27,54,55]` | 0.855830819752 | 1.0003816263620575 |
 
 The original 0.799673 result remains a failure; no rounding or ROI changes are used. `xb2ch_compare.mjs` remains strict.
 
@@ -157,5 +157,23 @@ Initial FULL phone measurements expose the requested-DPR gate: both contexts rep
 
 
 Gate B T1 ON: command exit 0; complete; evidence `gateb/t1-on/`, `gateb/t1-on.log`.
+
+
+Host final-night-t3-off: command exit 0; phase complete; capture pass=true; renderer=ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11); HTTP >=400 URLs=[]; evidence `final-night-t3-off/result.json`, `final-night-t3-off.log`.
+
+
+Host final-night-t3-on: command exit 0; phase complete; capture pass=true; renderer=ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11); HTTP >=400 URLs=[]; evidence `final-night-t3-on/result.json`, `final-night-t3-on.log`.
+
+
+Host T3 night comparator: pass=true; camera=true; environment=true; unrounded ON/OFF shopsLeft=1.000328830254346 (PASS), signsLeft=1.0004550722408232 (PASS), shopsRight=0.9986623821222659 (PASS), signsRight=1.0003816263620575 (PASS). Evidence `final-night-t3.json`.
+
+
+Host final-night-t1-off: command exit 0; phase complete; capture pass=true; renderer=ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11); HTTP >=400 URLs=[]; evidence `final-night-t1-off/result.json`, `final-night-t1-off.log`.
+
+
+Host final-night-t1-on: command exit 0; phase complete; capture pass=true; renderer=ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11); HTTP >=400 URLs=[]; evidence `final-night-t1-on/result.json`, `final-night-t1-on.log`.
+
+
+Host T1 night comparator: pass=true; camera=true; environment=true; unrounded ON/OFF shopsLeft=1.2450611504199185 (PASS), signsLeft=1.0610848684572922 (PASS), shopsRight=1.033627858889164 (PASS), signsRight=1.083640193054659 (PASS). Evidence `final-night-t1.json`.
 
 STATUS: NO-GO: host Gate B, OFF identity, cache health and final selector not yet measured
