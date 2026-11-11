@@ -20,10 +20,12 @@ export async function writeShopInactivityNotice(q,notice,{lot,rules}){
  bytes[6]=(bytes[6]&0x0f)|0x80;bytes[8]=(bytes[8]&0x3f)|0x80;
  const hex=bytes.toString('hex'),id=[hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join('-');
  const vi=lot.kind==='front'?'Mặt tiền':'Sạp chợ',en=lot.kind==='front'?'Shop front':'Market stall';
+ const remain=rules.reclaimDays-marker;
+ const left=remain>0&&remain<=3?` (còn ${remain} ngày)`:'',leftEn=remain>0&&remain<=3?` (${remain} day${remain>1?'s':''} left)`:'';
  const reasonVi=episode[2]==='open'?'không có ngày mở bán':'không có ngày chơi';
  const reasonEn=episode[2]==='open'?'without an open day':'without a played day';
- const bodyVi=`${vi} đã ${marker} ngày thật ${reasonVi}. Theo quy tắc hiện có, sau ${rules.reclaimDays} ngày thật cửa hàng bị thu hồi và trả lô cho hàng chờ. Mặt tiền mua được hoàn đúng tiền mua đã ghi nhận; mặt tiền hoặc sạp thuê không có tiền mua để hoàn. Đồ trang trí và nguyên liệu về kho; tiền trong két vào ví.`;
- const bodyEn=`${en} has gone ${marker} real days ${reasonEn}. Under the existing rule, after ${rules.reclaimDays} real days the shop is reclaimed and the lot returns to the queue. A purchased front refunds its recorded purchase; a rented front or stall has no purchase refund. Decor and stock return to storage; till money returns to the wallet.`;
+ const bodyVi=`${vi} đã ${marker} ngày thật ${reasonVi}. Sau ${rules.reclaimDays} ngày thật cửa hàng sẽ bị thu hồi${left} và trả lô cho hàng chờ. Hãy mở bán hoặc vào chơi để giữ cửa hàng. Mặt tiền mua được hoàn đúng tiền mua đã ghi nhận; mặt tiền hoặc sạp thuê không có tiền mua để hoàn. Đồ trang trí và nguyên liệu về kho; tiền trong két vào ví.`;
+ const bodyEn=`${en} has gone ${marker} real days ${reasonEn}. After ${rules.reclaimDays} real days the shop is reclaimed and the lot returns to the queue${leftEn}. A purchased front refunds its recorded purchase; a rented front or stall has no purchase refund. Decor and stock return to storage; till money returns to the wallet.`;
  await q.query(`INSERT INTO game.mail_campaign
   (id,subject_vi,subject_en,body_vi,body_en,attachment,audience,expires_at,state,prepared_by,approved_by,sent_at)
   VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$10,now()) ON CONFLICT (id) DO NOTHING`,
