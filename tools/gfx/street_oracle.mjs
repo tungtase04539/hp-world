@@ -11,17 +11,20 @@ const mode=value('--mode'),profiles=value('--profile')?.split(','),out=value('--
 if(!['sync','async'].includes(mode)||!profiles?.length||!out)throw Error('Usage: --mode sync|async --profile <P[,P...]> --out <prefix> [--gz]');
 const source=await worldSource(),input={preparedStreetInput:source.input,legacyInput:source.legacyInput};
 for(const profile of profiles){
- const start=performance.now();let busyMs=0,maxSliceMs=0,sliceCount=0;
- const options={profile,onSlice:({ms})=>{busyMs+=ms;maxSliceMs=Math.max(maxSliceMs,ms);sliceCount++;},yieldTask:()=>setImmediate()};
+ const start=performance.now();let busyMs=0,maxSliceMs=0,sliceCount=0,phase='prepare/pass1',pendingPhase=null;const phaseMax={},passes=[];
+ const options={profile,onPass:row=>{passes.push(row);pendingPhase=row.id===8?'finalize':'pass'+(row.id+1);},onSlice:({ms})=>{
+  busyMs+=ms;maxSliceMs=Math.max(maxSliceMs,ms);sliceCount++;phaseMax[phase]=Math.max(phaseMax[phase]??0,ms);
+  if(pendingPhase){phase=pendingPhase;pendingPhase=null;}
+ },yieldTask:()=>setImmediate()};
  try{
   const plan=mode==='sync'?placeStreet(input,options):await placeStreetAsync(input,options),ms=performance.now()-start;
   const json=JSON.stringify(plan),bytes=Buffer.byteLength(json),sha256=createHash('sha256').update(json).digest('hex');
-  const result={mode,profile,bytes,sha256,passCounts:plan.passCounts,facts:source.facts,ms,maxSliceMs:mode==='async'?maxSliceMs:null,busyMs:mode==='async'?busyMs:ms,sliceCount};
+  const result={mode,profile,bytes,sha256,passCounts:plan.passCounts,facts:source.facts,ms,passes,phaseMax:mode==='async'?phaseMax:null,maxSliceMs:mode==='async'?maxSliceMs:null,busyMs:mode==='async'?busyMs:ms,sliceCount};
   fs.writeFileSync(out+'-'+profile+'.json',JSON.stringify(result,null,2)+'\n');
   if(args.includes('--gz')&&profile==='T3')fs.writeFileSync(out+'-'+profile+'.plan.json.gz',gzipSync(json));
   console.log(JSON.stringify(result));
  }catch(error){
-  fs.writeFileSync(out+'-'+profile+'.json',JSON.stringify({mode,profile,facts:source.facts,ms:performance.now()-start,maxSliceMs,busyMs,sliceCount,error:String(error)},null,2)+'\n');
+  fs.writeFileSync(out+'-'+profile+'.json',JSON.stringify({mode,profile,facts:source.facts,ms:performance.now()-start,maxSliceMs,busyMs,sliceCount,passes,phaseMax,error:String(error)},null,2)+'\n');
   console.error(profile+': '+String(error));process.exitCode=1;
  }
 }
