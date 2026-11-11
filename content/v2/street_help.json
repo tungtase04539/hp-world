@@ -1,0 +1,17 @@
+{
+  "schema": "street-help-policy/1",
+  "rows": [
+    {
+      "eventType": "xe_chet_may",
+      "zone": "K2",
+      "leadNpcId": "npc.n18_chu_tam",
+      "action": "repair_vehicle"
+    },
+    {
+      "eventType": "xe_chet_may",
+      "zone": "K5",
+      "leadNpcId": "npc.n45_anh_dat",
+      "action": "repair_vehicle"
+    }
+  ]
+}
