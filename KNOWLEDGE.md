@@ -13733,6 +13733,11 @@ NX05 (08/11): G15c producer có NX05_WORLD_MATERIAL_V1 + materialPort tuỳ ch�
 - IFU chạy lại inputs32/32, bundle REQUIRES43/43, XB7 owner --check và hai metadata pins; parser thật gfx2=1 đủ14key/streetEnabled=true. Provides chỉ1/5; native final tái hiện spawnSync git ENOBUFS trước sửa KNOWLEDGE. Không sửa checker, không thêm heading11/11 trùng; append vào mục này theo task. Acceptance1–6 chưa đạt,288count rows null/UNMEASURED; không chạy probe/diag hoặc nhận số XB10bI thành số mới. no GPU timing, colour or Gate B claim.
 - IFU docs regression kết thúc: TEST_SELECT pass=254 fail=0 files=20 ms=638996 skip=11 (exit0,20/1381,full=false),0TODO; task REQUIRES49/49,3changed-filebrand0hit,whitespace/parity pin/product-source identity đạt. Primer accept_check đạt cho báo cáo PARTIAL sau commit; native final vẫn FAIL ENOBUFS, không nhận hành chính PASS thành nghiệm thu overlay. self_review.md giữ commands, bounds,48parity và288count rows chưa đo.
 
+## NYHd (2026-11-12)
+
+- `tools/ai/oa_image_budget.mjs` có seam `createImageBudget({work})`: import/khởi tạo không I/O; test chỉ dùng sổ JSONL tổng hợp trong thư mục tạm riêng. Các export cũ và đường dẫn mặc định giữ nguyên.
+- Kiểm usd/usage và phép cộng trước khi tính tổng hay hủy giữ chỗ; reserve phải dương, ID không trùng, settled phải trỏ đến reserve trước đó. Nhiều image/kết quả legacy cùng reservation vẫn được tính; retry API hợp lệ không ghi thêm. Giá và trần cộng dồn $40 không đổi.
+- Khóa độc quyền vẫn từ chối ngay khi tranh chấp; test hai tiến trình con dùng IPC, deadline và finally để thu hồi. Không đọc/ghi sổ thật hoặc gọi API. Bằng chứng và giới hạn: `docs/NX164_REPORT.md`.
 ## NYGaF (2026-11-12)
 
 - NX153: readiness của fake exec phải race tín hiệu bắt đầu với promise launcher; chỉ polling callback sẽ treo vô hạn khi validation/reservation lỗi trước exec. Đặt timeout từng ca, child deadline/AbortSignal và t.after giải phóng exec/đóng child trước khi xoá fixture. Đưa mã child vào file để tránh giới hạn argv Windows.
