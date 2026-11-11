@@ -3,8 +3,9 @@
 import { buildSchool, schoolSuppress } from './school_kit.js';
 
 export function build(k) {
+  const signName = { vi: 'THCS NGÔ QUYỀN', en: 'NGO QUYEN SECONDARY SCHOOL' };
   return buildSchool(k, {
-    title: 'THCS NGÔ QUYỀN', facade: 'shutters',
+    title: signName.vi, subtitle: signName.en, facade: 'shutters',
     wings: [
       { edge: 3, depth: 8, floors: 3, roof: 'gable', start: 3, end: 3 },
       { edge: 4, depth: 7, floors: 2, roof: 'gable', start: 11, end: 3 },
