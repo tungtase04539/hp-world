@@ -47,7 +47,7 @@ test('preflight reserve leaves no descriptor when task scan consumes production 
   const f=await fakeGeneration(),realNow=Date.now,entered=fixture().gate('reserve:scan'),release=fixture().gate('reserve:release');let now=realNow();
   Date.now=()=>now;
   try{
-    const pending=fixture().track(preflight(f.config,{...runOptions(f),runMinutes:15.001,adapters:{...f.adapters,readState:async()=>{entered.release();await release.wait();const result=await f.adapters.readState();now+=120;return result;}}}));
+    const pending=fixture().track(preflight(f.config,{...runOptions(f),runMinutes:15.05,adapters:{...f.adapters,readState:async()=>{entered.release();await release.wait();const result=await f.adapters.readState();now+=5000;return result;}}}));
     await entered.wait();release.release();await assert.rejects(pending,/reserve/);assert.equal(f.calls.length,0);
     await assert.rejects(fs.access(path.join(f.root,'qa/run-b/run.json')),{code:'ENOENT'});
   }finally{Date.now=realNow;}

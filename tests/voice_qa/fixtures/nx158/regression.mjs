@@ -34,7 +34,7 @@ export async function lifecycleRegression(makeGeneration,{note=()=>{},onFixture=
         return pending;
       }),error=>{assert.equal(error.code,code);assert.equal(error.stage,stage);if(primary)assert.equal(error,primary);assert.equal(error.cleanupErrors,undefined);return true;});
       await clean(owner,record,root);assert.equal(await pidDead(sentinel.pid),false);
-      if(scenario==='hang')assert.ok(owner.events.some(e=>e.event==='kill'),'stubborn worker did not exercise SIGKILL escalation');
+      if(scenario==='hang'&&process.platform!=='win32')assert.ok(owner.events.some(e=>e.event==='kill'),'stubborn worker did not exercise SIGKILL escalation');
       proof.push({scenario,stage,code,root,pids:[...record.pids],eof:record.eof,timers:owner.timers.size,events:owner.events});
     }
 
