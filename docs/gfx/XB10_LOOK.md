@@ -1,14 +1,17 @@
-# XB10 round 1 — XB10bJ P3 stop (2026-11-11 UTC)
+# XB10 round 1 — XB10bJFU bounded P3 stop (2026-11-11 UTC)
 
-Base `24f359661f58b439b5de0490fec3f978458bd0c8`. Bảng P1–P6 mới được áp dụng; không dừng vì STATUS
-lịch sử. Exact browser P3 có pass 3–8 đều 0 trước drive, planning=true,
-ready=false, failure=null; owner XB5b. Registry/regeneration/runtime binding
-chưa triển khai theo stop rule. Evidence p3-verdict.json và p3/summary.json
-ở `/work/evidence/xb10b/`; docs/XB10b_REPORT.md ghi kết quả đầy đủ.
+Base `7e6d3a688c00f029cbe73e5ec1c40d4332bffde6`. P1/P2/P4 được nhận theo task;
+A6 đạt 3/3. P3 mới chờ đủ 300 s trước drive: 238 mẫu / 300291 ms,
+frame.ready=false, failure=null, planning=true, needsInitialPlan=true,
+replans=2, builds=0; pass 3–8 đều bằng 0. Owner XB5b; dừng trước
+registry/regeneration/binding. Không dùng snapshot đầu boot làm verdict.
+Evidence tại `/work/evidence/xb10b/p3/`, p3-verdict.json và p3-reproducer.md;
+docs/XB10b_REPORT.md ghi lệnh và kết quả đầy đủ. Source inventory/hash trên
+snapshot này trong source-inventory.json; attach-sources.json khớp 16/16.
 
 ## Sections
 
-Inventory CLI dưới đây đọc từ generator trên base hiện tại; **chưa phải
+Inventory CLI dưới đây đọc từ generator trên snapshot hiện tại; **chưa phải
 registered argv** của overlay. Pointer lists chưa định nghĩa: không có
 prefix nào được cấp quyền override trong lượt dừng này. Không tạo copied
 numeric values, bindings[] hoặc source override. Round 1 tiếp theo vẫn
@@ -33,7 +36,7 @@ behavioral proof cho các contract này trong lượt P3 stop.
 
 ## Source hashes
 
-Hash mới của lượt J nằm trong source-inventory.json; attach-sources.json
+Hash mới của lượt JFU nằm trong source-inventory.json; attach-sources.json
 đối chiếu SOURCE_MAP. Các đường dẫn DESIGN dưới đây là đích staging được
 chỉ định, chưa được tạo trong repo.
 
@@ -99,32 +102,39 @@ Không có thay đổi generator/output và không nhận identity toàn bộ đ
 
 ## Defects, camera và membership
 
-Không sửa defect/camera, old/new diff rỗng. P3 đo lại admission pending trước
-drive; không đổi thuật toán owner. Budget/flags/parity pins/date/hour/yaw/
-pitch/FOV giữ byte base. C2/C5 walk, C4 phone chuyển X0cF-FOLLOWUP/XH0a;
-C8 seams chuyển XB8.
+Không có defect/camera/product diff. C2/C5 walk và C4 phone giữ owner
+X0cF-FOLLOWUP/XH0a; C8 seams giữ XB8. Không sửa budget, flags, canonical
+source, landmark hoặc generated world. Pin NX123273296/118327 được ghi
+nhận là target (+404 mỗi profile so pin cũ); chưa chạy lm_check trong lượt dừng.
 
-Import thật parseGfx2 và has() từng key xác nhận gfx2=1 bật đủ 14/14:
-core, grade, kits, materials, light, sky, weather, street, veg, water,
-surfaces, actors, lod, diet. streetEnabled=true, không warning;
-**XB10_ON=gfx2=1**. gfx2=1,street chỉ street/core, warning unknown 1,
-không được dùng. flag-membership.json giữ mọi boolean thực.
+Parser thật gfx2=1 bật đủ 14 key, gồm street; XB10_ON=gfx2=1. Membership
+record: core, grade, kits, materials, light, sky, weather, street, veg, water,
+surfaces, actors, lod, diet đều true. gfx2=1,street mất 12 key; không dùng.
+
+## P3 readiness và journal
+
+Fixture tests/fixtures/gfx_xb10b/p3_checks.mjs preload vào unchanged probe,
+bọc ArrowUp để poll frame.ready/frame.failure/passCounts trước drive tối đa
+300000ms. Chỉ khi street admission đạt mới mark('ready'); check sau drive
+đọc events('ready'), count của actual rendered frames và coverage60000ms.
+Không sửa frozen fixture GBFXa. Sáu test của QA barrier xanh, base thiếu
+fixture đỏ. Đây chưa phải look generator tests.
+
+Kết quả thật: timeout trước drive; ready journal UNMEASURED, không tạo mark
+để giả zero-create. 0page/console/HTTPerror;2request cancellation giữ raw.
+Mọi mẫu pass3–8 đều0. Một observer attempt đầu đọc sai đường ready được
+ngắt và giữ riêng; verdict upstream chỉ dùng lượt đủ300s. Browser/server đã đóng.
 
 ## Host handoff
 
-Owner XB5b: P3 snapshot trước drive có pass 3–8=0, planning=true,
-needsInitialPlan=true, ready=false, builds=0, replans=2. Failure=null
-không đủ để nhận admission đạt. Dùng nguyên reproducer trong report.
-Owner XB10a/GBFXa: fixture programsFlat chỉ lấy events khoảng 62s và
-warm-done, không đọc/đánh dấu ready; combined validator đòi thêm bốn check.
-Drive events=[] là số đo thật, events('ready')=null là chưa đo; không
-quy chúng về cùng mốc hoặc sửa probe frozen trong XB10b.
+Owner XB5b tái hiện và đóng bounded browser admission. Sau đó mới làm source
+registry/overlay/ONE binding và nghiệm thu1–6; hiện Provides1/5, parity48
+UNMEASURED, count288UNMEASURED. Không dùng P3 thay acceptance2/4. Giữ
+allocation catalog gắn source file:line, correlated split và cùng cell/profile
+control khi có số đo. Không thay budget hoặc parity pins.
 
-P1/P2/P4 historical status được nhận theo task; A6 mới 3/3 PASS. Pin cũ
-landmark stale +404 triangles mỗi tier, owner NX123; không thay target.
-Không tiếp tục regeneration/acceptance sau P3 fail. Lượt sau cần full
-source/pointer/override/rejection/material tests rồi một invocation acceptance
-2/4, đủ 288 count rows cùng control/split/catalog thật; host full assets,
-GPU, kit DPR/coverage/appearance và Gate B vẫn mở.
+Host dùng exact candidate, full/lite assets, true GPU/gpulock và OnFlags đúng
+membership; các kit owner decisions, DPR/LOD0/21:00, real phone và GPU gates
+vẫn mở. Chưa có Gate B notes; không thêm look values.
 
 no GPU timing, colour or Gate B claim
