@@ -1,102 +1,130 @@
-# NX121 — Native WebKit profile and memory matrix
+# NX121 — NYDcc native WebKit profile and memory matrix
 
-The collector and its pure regression tests are implemented. Native acceptance is **NO-GO**: system Safari rejected session creation throughout a bounded 20-minute retry because it remained paired with an unowned WebDriver session. No native fixtures, profile routes, drive samples, screenshots, frame timings, or memory measurements were obtained. Zero collected errors must not be interpreted as a clean game run.
+STATUS: NO-GO: capture controller exited during the origin-readiness repair; nine accepted runs and 44 drive samples are missing
 
-Dispatch base and all diff targets: `786ed481ea842c8ca14ea1290909c1f0adc53393`. Runner branch: `mac/NYDc`. The historical attachment snapshot `ad37da55eb9216e1214e1d3bed643e2f106bee81` was not used as the base. Evidence root: `/Users/macstudio/hp-world-work/jobs-out/NYDc/evidence/`.
+Job NYDcc, 11 November 2026. Dispatch/base/game source: `a240d000a5c1c6a82e3d403c1ed4917a7cdb2189`. Branch: `mac/NYDcc`. Evidence: `/Users/macstudio/hp-world-work/jobs-out/NYDcc/evidence`. This verdict concerns the incomplete deliverable and the harness failure. The 19 inherited selected-test failures are base/env and do not determine this verdict.
 
-**Implemented behavior**
+## Delivered code and scope
 
-- `tools/qa/mac/webkit_matrix.mjs` is import-safe and accepts `--out`. `collectWebKitErrors(events)` preserves distinct events and combines only matching explicit event IDs, retaining all observer records. Repeated throws/logs of the same Error object receive distinct occurrence IDs. The inline overlay runs immediately after `<head>` and observes window errors, unhandled rejections, console errors, Worker errors/error replies, shader compilation/linking failures, and shader diagnostics.
-- One successful native Safari session is intended to contain both fixtures and all nine game cases. The in-tool `safari.lock` uses atomic mkdir, PID/token ownership, tracked driver PIDs, a serialized dead-owner reaper with a token re-read, and a maximum 20-minute lock wait. Missing/unknown ownership is never reclaimed by age. Cleanup attempts DELETE only for the allocated owned session, stops its own driver, and releases matching ownership in finally/exit cleanup. It never quits global Safari.
-- The tool validates the local pinned asset commit and its assets-storage ancestry. Publication streams only `assets/` and `assets_lite/` through a unique sibling temporary directory, serializes publication, and atomically publishes an SHA-matching `.complete` cache. The loopback server prefers worktree files, falls back only for the two asset directories, enforces containment/MIME/no-store, and writes timestamped access status records. No asset export, download, pin change, or package installation was needed here: a matching complete cache was reused.
-- Each boot clears its owned loopback storage and uses fixed 1280×720 viewport, native DPR, seed, time and weather. Appearance selection and Start precede hidden-title/frame-context/enabled-v2 readiness. Actual geometry tier and effective core profile are checked before timing. LITE disables core explicitly and never calls its absent pipeline.
-- The source guard permits a descendant commit containing only the three owned files, so committed tooling remains runnable while every measured source stays at the dispatch base. Any other changed or untracked source is refused.
-- Frame timestamps come from `gamehooks.on('frame')` and `performance.now()`, after the game limiter. The existing `__hp.gfx.stats` supplies the cross-check; its cap callback reads `pipeline.describe().frameCap`, with the existing non-battery 60 default and a core-disabled reason for LITE. C1–C7 walk cameras come from `resolveRoute()`, with equal 180/7-second dwells while retaining 10:00/clear. Drives use the official motorbike action and a resolved street segment; mounting precedes t=0.
-- Samples include source/tier/GPU, machine/browser, configuration, effective profile/scale/cap, position, renderer counters/programs, errors, screenshot, and sibling lease observations. The inherited slot is excluded; missing/unreadable sibling ownership is unknown. Contended frame measurements get one sequential rerun with both traces retained. An invalid verdict cannot publish an uncontended performance claim.
-- Safari heap is always `heapBytes:null` with its capability reason. Separately labelled WebContent `ps -o rss= -p <pid>` values are KiB/RSS, include provenance/null reasons, and explicitly lack exact page-to-PID attribution. They are neither JS heap nor GPU memory. Capture buffers and output have explicit bounds, reserving space for review and cleanup evidence.
+Only `tools/qa/mac/webkit_matrix.mjs`, `tests/qa/nx121_webkit.test.mjs` and this report changed. Game sources, assets/pins, dependencies, other tools/tests, KNOWLEDGE.md and owner decisions remain read-only. Lessons are recorded here under the task's explicit allowlist. No push, deployment, release, production server restart, download, account access or child agent was performed. Selected Pages checks use the unchanged local stub and dry-run guard.
 
-**Native attempt and limitations**
+The import-safe CLI and pure error collector retain distinct events and deduplicate identical explicit event IDs across observers. The rerun pins the current dispatch, checks unlocked/awake host state before Safari and on samples, preserves unknown sibling GPU state, records full-width WebContent executable paths, and confirms owned nested-GPU release. Safari lock release now retains the lock until owned DELETE-session confirmation. A measurement waits for its page-side completion flag. Failed cases retain a screenshot/probe.
 
-Host metadata: native arm64 macOS `27.2.0`, hardware label `Apple M5 Ultra`. Browser version and renderer for this matrix are **UNMEASURED** because no WebDriver session was allocated. Any runner Chromium GPU preflight is separate infrastructure evidence and does not certify this WebKit matrix. No phone measurements or uncontended performance claims are made.
+The first screenshots exposed a harness readiness omission: title-hidden/frame-context/enabled-v2 readiness could pass while the origin picker covered the scene. The final code selects the existing `sinh_vien` card and Start control, waits for saved origin, observes ch0 and closes it through its existing close control before t=0. It seeds no origin/progress and completes no chapter. A self-contained Node fixture exercises pending-save behavior and the actual serialized page runtime. The analyzer rejects blocked entry UI. This correction has pure-test coverage; its complete native replay is UNMEASURED.
 
-Pinned asset commit: `0120be106238e95d8db230ce960061a1defa15ec`, confirmed locally and in `refs/heads/assets-storage` history. Cache: `/Users/macstudio/hp-world-work/macq/asset-cache/0120be106238e95d8db230ce960061a1defa15ec/`. All referenced runtime source hashes matched FACTS; only the dispatch KNOWLEDGE document differed. Relevant dispatch guidance was reread; lessons are recorded below without editing KNOWLEDGE.
+## Host, inputs and native lifetime
 
-NYDa native final receipt existed before admission: `2026-11-11T11:05:56.753Z`, rc=1, result `11e0011ac3d2943f2d18a70e3a0f65a7d77505ad`. Ordering did not depend on the NYDa verdict. The exact `HOSTQ_DONE NYDa` marker is not mirrored in the local Mac `phaseD/final_gate.log`; its REQUIRES_LOG admission receipt remains dispatcher-owned and was not fabricated. The native final receipt is preserved by reference in the capture metadata.
+Input archive SHA-256: `c902e4d076531b818ff92ffbba0caea6fd0eaa37f23c3850bf879842217c9496`. Only the named input tar was unpacked into `OUT/inputs/NYDc-in`; all supplied hashes matched. No evidence archive was extracted. `source-manifest-check.json` compares attachment facts with dispatch; changed fact sources were reread: KNOWLEDGE.md and mac-kit/mac_gpulock.mjs.
 
-The initial GPU admission exposed an inherited slot-5/default-count-3 mismatch. A green pure regression now ensures that the nested gpulock recognizes the already inherited slot. It does not reserve a second independent GPU slot.
+Native arm64 macOS/Darwin 27.2, Apple GPU, Safari 27.2, viewport 1280×720, native DPR 1, seed 1210314159. IORegistry had no `CGSSessionScreenIsLocked` key and `IOConsoleLocked=false`; CoreGraphics confirmed an active, online, awake display. The capture repeated this preflight at `2026-11-11T13:40:17.244Z`. It ran under `caffeinate -du --` and owned an additional bounded awake assertion. These Mac observations do not measure a phone.
 
-A subsequent brief admission attempt reclaimed `safari.lock` only after confirming the previous PID and tracked driver dead and rechecking the token. Safari still rejected POST `/session` as already paired. That owned driver/server/lease were closed. The final bounded attempt ran from `2026-11-11T11:31:21.702Z` to `2026-11-11T11:51:22.156Z`, retained 40 admission-wait receipts, and ended with the same rejection:
+Pinned assets: `0120be106238e95d8db230ce960061a1defa15ec`, present locally and an ancestor of the existing assets-storage ref. The matching `.complete` cache under `macq/asset-cache/<sha>` was reused. No fetch, asset substitution or pin change occurred.
 
-> Could not create a session: The Safari instance is already paired with another WebDriver session.
+One native Safari session, one owned safaridriver, one loopback Node static server on port 50651, and the inherited Apple GPU slot 3 were used. The nested lease was `apple-gpu.lock-3/child`; other leases were observed read-only. Native NYDa completion was established before admission by `/Users/macstudio/hp-world-work/macq/jobs/NYDa/result.json`, rc=1, at `2026-11-11T11:05:56.753Z`. The literal dispatcher `HOSTQ_DONE NYDa` marker is not mirrored in the local log and remains UNVERIFIED locally.
 
-Final attempt owned driver PID: 9931. Its lifecycle records driver stopped, matching Safari lock released, loopback server closed and nested GPU lease released. No session was allocated, so DELETE-session was N/A, recorded as `No owned session allocated`. The parent runner GPU lease was retained by its owner. No other job/browser/session was stopped. The two sequential admission server lifetimes are recorded; they do not establish the required single-server completed matrix acceptance.
+## Actual capture and failure
 
-| Required case | Geometry tier / profile | Required measurement | Actual result |
-| --- | --- | --- | --- |
-| T0 | 0 / T0 | boot + 180 s C1–C7 | UNMEASURED: no Safari session |
-| T1 | 1 / T1 | boot + 180 s C1–C7 | UNMEASURED: no Safari session |
-| T2M | 2 / T2M | boot + 180 s C1–C7 | UNMEASURED: no Safari session |
-| T2 | 2 / T2 | boot + 180 s C1–C7 | UNMEASURED: no Safari session |
-| T3 | 3 / T3 | boot + 180 s C1–C7 | UNMEASURED: no Safari session |
-| LITE, v2=0 | 1 / null, gfx2=0, quality=lite | 600 s, 11 samples | UNMEASURED: no Safari session |
-| LITE, v2=1 | 1 / null, gfx2=0, quality=lite | 600 s, 11 samples | UNMEASURED: no Safari session |
-| T1, v2=0 | 1 / T1, quality=lite | 600 s, 11 samples | UNMEASURED: no Safari session |
-| T1, v2=1 | 1 / T1, quality=lite | 600 s, 11 samples | UNMEASURED: no Safari session |
+Command (exit 1; `capture-command.json`, `capture.log`):
 
-The truthful raw matrix has **0 completed runs, 0 native fixtures and 0/44 scheduled drive samples**. It does not contain invented nine-run measurements. Native throw=1 and clean=0 are unproven. Planned fixture HTML and resolved route coordinates are retained separately with UNMEASURED labels. No game request reached the overlay server; the access log is the authoritative HTTP record. Native JS/shader error absence, RSS/heap capability rows, metadata, screenshot coverage and contention reruns remain unmeasured.
-
-**Tests and audit**
-
-`IN=/Users/macstudio/hp-world-work/jobs-out/NYDc/inputs/NYDc-in` and `OUT=/Users/macstudio/hp-world-work/jobs-out/NYDc`.
-
-| Command | Exit / evidence |
-| --- | --- |
-| `node "$IN/timeout.mjs" 60 node --test "$IN/regression.test.mjs"` on unmodified dispatch base | 1; expected additive ERR_MODULE_NOT_FOUND, `evidence/regression-base.log` |
-| Same attached regression after implementation | 0; 2/2, `evidence/regression-final.log` |
-| `node "$IN/timeout.mjs" 60 node --test tests/qa/nx121_webkit.test.mjs` | 0; 23/23, no skip/TODO, `evidence/owned-final.log` |
-| `node "$IN/timeout.mjs" 120 node "$IN/test_select.mjs" --base 786ed481ea842c8ca14ea1290909c1f0adc53393 --json` | 0; full=false, 36/1316 selected, `evidence/test-select-preview.json` |
-| `node "$IN/timeout.mjs" 1800 node "$IN/test_select.mjs" --base 786ed481ea842c8ca14ea1290909c1f0adc53393 --run --test-timeout 120000` | 1; `evidence/test-select-run.log` |
-| Native capture: `node "$IN/timeout.mjs" 9000 node tools/qa/mac/webkit_matrix.mjs --out "$OUT/evidence/capture"` | 1; bounded Safari admission failure, `evidence/capture.log` and `evidence/capture/` |
-| Host selector preview using `/Users/macstudio/hp-world-work/box-attach/primer/test_select.mjs` | 0; full=false, 36 selected, `evidence/host-test-select-preview.json` |
-| `node /Users/macstudio/hp-world-work/box-attach/primer/test_select.mjs --base 786ed481ea842c8ca14ea1290909c1f0adc53393 --run --test-timeout 120000` | 1; child command recorded in `evidence/host-test-select-command.json`, under the 1800 s wrapper |
-| `node "$IN/timeout.mjs" 120 node "$IN/audit.mjs" 786ed481ea842c8ca14ea1290909c1f0adc53393 "$OUT/evidence/self-audit.json"` | 0; 15/15 patterns, no outside files, `evidence/audit-final.log` |
-
-Literal selected-test lines:
-
-```text
-TEST_SELECT pass=364 fail=15 files=36 ms=902455 skip=10
-TEST_SELECT pass=368 fail=15 files=36 ms=491265 skip=10
-TEST_SELECT pass=369 fail=15 files=36 ms=507371 skip=10
+```sh
+caffeinate -du -- node "$IN/timeout.mjs" 9000 node tools/qa/mac/webkit_matrix.mjs --out "$OUT/evidence/capture"
 ```
 
-Both selector copies have SHA-256 `db096e3529f88c4f4648d8a33f431fbc4798327b79d18441263020d5b96d4d43`. The latest host selector includes 23 owned test cases; the latest targeted rerun also passes 23/23 after the final collector controls. Earlier logs are retained separately. No full suite was run. NODE_OPTIONS was preserved. The host runner used an external scratch directory and bounded cleanup of only its own detached I1e probe after that unchanged Linux-only fixture failed.
+Capture: `2026-11-11T13:40:17Z` to `2026-11-11T13:53:08Z`. The native throw fixture produced exactly **one** `NX121_WEBKIT_ONLY` row; the clean fixture produced **zero**, with no overflow. Fixture source, raw events, native user agent and screenshots are preserved under `capture/fixture-*`.
 
-All 15 selected failures reproduced on the exact pinned base, with no missing or extra failure names. They are **base/env**, not new NX121 failures:
+T0 and T1 trials used the exact task URLs and verified actual tier/profile pairs. Their screenshots retained the open origin picker, so all four trial attempts were invalidated and preserved with `INVALID-entry-` filenames and `invalid-origin-trials.json`. All observed sibling-GPU traces were contended. No uncontended performance claim is made.
 
-| Unchanged selected file | Failures | Matching base signature |
+A bounded live repair attempted to reuse the same session/server and replay T0/T1 before the authoritative nine cases. Its debugger-close expression used dynamic import in an inspector evaluation context without a dynamic-import callback. Node raised `ERR_VM_DYNAMIC_IMPORT_CALLBACK_MISSING` and exited before replay. This was an agent/harness error, not HOST_ENV or a game defect. The exact repair source, command output, hashes and same-session receipt are preserved in `repair_entry.mjs`, `entry-repair.log`, `entry-repair-receipt.json` and `capture-collector-at-start.mjs`. No second browser/session/static server was launched.
+
+The initial collector SHA-256 was `399dd6c9eefa44452a6caef4edaf470680d14dc0ac90215510bfdc156a35b6a2`; the repair receipt records the changed runtime/verdict hashes. The final code's newly gated full native matrix has not been measured. Raw capture JSON has no fabricated completion/finally record; `capture-assessment.json` separately applies the final pure analyzer and returns FAIL.
+
+| Required case | Actual tier / profile | Accepted route or drive evidence |
+| --- | --- | --- |
+| T0 | trial: 0 / T0 | UNMEASURED: both trials invalidated for blocking origin UI |
+| T1 | trial: 1 / T1 | UNMEASURED: both trials invalidated for blocking origin UI |
+| T2M | UNMEASURED / T2M | No boot or 180 s route |
+| T2 | UNMEASURED / T2 | No boot or 180 s route |
+| T3 | UNMEASURED / T3 | No boot or 180 s route |
+| LITE, v2=0 | UNMEASURED / null | No 600 s drive or scheduled samples |
+| LITE, v2=1 | UNMEASURED / null | No 600 s drive or scheduled samples |
+| T1, v2=0 | UNMEASURED / T1 | No 600 s drive or scheduled samples |
+| T1, v2=1 | UNMEASURED / T1 | No 600 s drive or scheduled samples |
+
+Canonical accepted runs: **0/9**. Drive samples: **0/44**. Native fixtures: **2/2**. No accepted frame p50/p95 or drive memory result is available.
+
+For audit only, invalid T0 attempts recorded 180013 ms each, 10571/10795 frame-hook timestamps, p50/p95 19/21 ms. Invalid T1 primary recorded 180017 ms, 10548 timestamps, 19/22 ms; its rerun was interrupted. These are excluded from performance conclusions. Resolved C1–C7 coordinates, 180/7 s dwell schedules, actual timestamps, renderer.info render/memory/programs, existing stats cross-checks and sibling PID/lease observations remain in the invalid traces. The first T0 sample recorded render calls=1, geometries=569, textures=205, programs=144; these are raw renderer.info counters, not total-scene draw budgets.
+
+Trial `heapBytes` values are null with an explicit unavailable-performance.memory reason. Separate WebContent RSS rows use `ps -o rss= -p <pid>`, KiB/RSS, full executable name and provenance; page-to-PID attribution is unavailable, and candidates can include unrelated WebContent. These trial observations do not substitute for the missing drive samples.
+
+The authoritative HTTP log has 4549 requests: 4548 status 200 and one `/favicon.ico` 404 from the self-made fixture's automatic browser icon request. This is retained in `http-analysis.json`; no game asset 404 was observed in the attempted boots. No game JS/worker/shader error was observed in these limited trials. The required five-profile/four-drive error census is UNMEASURED. No product defect or failing product TODO reproduction was invented from the harness failure.
+
+## Cleanup
+
+The abnormal exit attempted bounded DELETE-session through its exit handler; its response was not logged, so session deletion is **UNCONFIRMED**. The owned collector, driver, awake child and outer caffeinate PIDs were gone, and ports 50651, 50652 and the temporary owned inspector port were closed. Normal finally cleanup did not complete. Dead owner/driver lock directories were subsequently reclaimed under serialized reapers only after confirmed-dead PID/child checks and a matching token reread. The parent runner GPU lease remained untouched. `post-crash-resource-check.json` and `post-crash-cleanup.json` are the evidence. No global Safari quit or unowned process/session cleanup occurred.
+
+A3's all-exits normal cleanup guarantee is not certified by this run. A new authorized job must first establish native Safari admission, then run the corrected CLI for the complete matrix. The current job stops at its specified single Safari/static-server lifetime.
+
+## Tests and exact-base comparison
+
+`IN=/Users/macstudio/hp-world-work/jobs-out/NYDcc/inputs/NYDc-in`; `OUT=/Users/macstudio/hp-world-work/jobs-out/NYDcc`.
+
+The pinned base already contains NX121 tooling, so the attached regression passes 2/2 on unmodified base; expected additive absence no longer applies. The new pinned-dispatch regression was run against the byte-identical base collector and exited 1, then passed after the source-pin correction. `rerun-regression-base.log` and its command/hash receipt establish red→green. No dummy tool/report was used.
+
+| Check | Exit / evidence |
+| --- | --- |
+| Attached regression on unmodified pinned base, 60 s wrapper | 0, 2/2; `regression-base.log` |
+| New pinned-dispatch regression on base collector, 60 s wrapper | 1; `rerun-regression-base.log`, `rerun-regression-base-command.json` |
+| Owned pure controls after final fixes, 60 s wrapper | 0, 27/27; `owned-final.log`, `final-pure-commands.json` |
+| Attached regression after implementation, 60 s wrapper | 0, 2/2; `regression-final.log`, `final-pure-commands.json` |
+| Host selector preview and required run, 1800 s wrapper | full=false, 38 selected; exit 1, `host-test-select-preview.json`, `host-test-select-run.log` |
+| Exact-base reproduction | 19/19 identical normalized diagnostics; `base-error-signatures.json`, `base-comparison.json` |
+| Unchanged audit | 15/15 source/output patterns, no outside files; final audit/self-review records final exits |
+
+Literal host selector line:
+
+```text
+TEST_SELECT pass=351 fail=19 files=38 ms=722745 skip=10
+```
+
+The attachment and host selectors have identical SHA-256 `db096e3529f88c4f4648d8a33f431fbc4798327b79d18441263020d5b96d4d43`. The final attachment preview has full=false and selects 39 files; the report adds the passing NX48 asset-manifest fixture. Its bounded command was:
+
+```sh
+node "$IN/timeout.mjs" 1800 node "$IN/test_select.mjs" --base a240d000a5c1c6a82e3d403c1ed4917a7cdb2189 --run --test-timeout 120000
+```
+
+Exit 1, `test-select-final-command.json` and `test-select-final-run.log`:
+
+```text
+TEST_SELECT pass=406 fail=19 files=39 ms=547873 skip=10
+```
+
+All 19 final failure diagnostics match exact-base reproductions, with no additional failures (`final-base-error-signatures.json`). Owned tests pass 27/27 (`owned-final.log`); attached controls pass 2/2 (`regression-final.log`), both under their required 60 s wrappers. No full suite was run.
+
+| Unchanged selected file | Failures | Exact-base signature |
 | --- | ---: | --- |
-| `tests/e10_hermetic_census.test.mjs` | 1 | existing `tests/npc5/nk1b.test.mjs: host path` census finding |
-| `tests/nx87_overlap_fixture_contract.test.mjs` | 5 | macOS lacks Linux `prctl`; same supervisor assertion |
-| `tests/pages/build_pages.test.mjs` | 2 | same source-context refusal and dry-run guard assertion; 1452 distinct diagnostic rows match exactly |
-| `tests/v2/i1e_activation.test.mjs` | 1 | ENOENT scanning Linux `/proc`; owned interval probes cleaned on both runs |
-| `tests/v2/nx07_migration_scope.test.mjs` | 2 | NX75 supervisor requires Linux; unsupported platform darwin |
-| `tests/v2/nx75_migration_fixture_lifetime.test.mjs` | 4 | same startup-held assertion and unsupported Linux supervisor errors |
+| tests/e10_hermetic_census.test.mjs | 1 | Existing ungated host-path findings in npc5/nk1b and v2/nx117 |
+| tests/nx86_mackit_negative_fixture.test.mjs | 4 | Missing macOS `prctl` symbol in the Linux supervisor |
+| tests/nx87_overlap_fixture_contract.test.mjs | 5 | Same Linux supervisor/descendant assertion failures |
+| tests/pages/build_pages.test.mjs | 2 | Identical source-context refusals and stub dry-run guard status |
+| tests/v2/i1e_activation.test.mjs | 1 | ENOENT scanning Linux `/proc` |
+| tests/v2/nx07_migration_scope.test.mjs | 2 | Linux-only NX75 supervisor rejects darwin |
+| tests/v2/nx75_migration_fixture_lifetime.test.mjs | 4 | Same startup-held assertion and unsupported supervisor errors |
 
-Base reproductions used a streamed pinned source archive, pinned index/HEAD, read-only local objects and the same preinstalled dependency symlinks. No added NX121 files were present. Commands/exits and matching signatures are retained in `base-*.tap`, `base-comparison.json` and `base-repro-provenance.json`; the temporary base source tree was removed. Pages tests used their unchanged stub and dry-run guard; there was no real deployment or account access. These inherited failures are not the reason for this NO-GO.
+Base reproduction temporarily restored only the three owned files to the exact dispatch while HEAD stayed pinned; clean git status was verified, and all working bytes were restored in finally. Only the 19 failed names were selected for reproduction. Full non-stack diagnostic bytes matched after normalizing owned scratch directory names. The first I1e reproduction hit its wrapper while its Linux-only fixture left handles open; that failed attempt is retained separately. A controlled rerun returned exit 1 with the identical `/proc` failure and no cancelled case. Its own detached fixture PIDs were identified by ancestry/start time and stopped. No new selected failure is waived.
 
-The unchanged audit checks the 13 source REQUIRES and two Provides patterns, changed-file allowlist and `scanBrandText`. Diagnostic hardware labels in pure tests/report are reviewed as QA metadata. The exact REQUIRES_LOG marker is separately marked unverified locally. Final file/size inventory, diff stat, source hashes, ownership cleanup and acceptance checklist are in `evidence/self_review.md` and its referenced JSON records.
+Final audit exited 0: 13 REQUIRES and both Provides patterns pass, exactly the three owned files changed, and the unchanged `scanBrandText` scanner found five hardware labels in diagnostic GPU test data. Those hardware labels were reviewed; they introduce no game content. Diff whitespace checks pass. Evidence count/size stays below 400 files/512 MiB; image and final file inventories are retained separately.
 
-**Acceptance and handoff**
+## Acceptance and handoff
 
 | Item | Result |
 | --- | --- |
-| A1 collector regression red→green and distinct-event controls | PASS: attached regression 2/2; owned controls 23/23 |
-| A1 native WebKit one-throw/clean-zero fixtures | FAIL / UNMEASURED: no allocated Safari session |
-| A2 five verified routes, four drives, 44 rows, metadata/memory and contention evidence | FAIL / UNMEASURED: 0 completed runs and 0 samples |
-| A3 NYDa completion ordering and owned lock/driver/server/GPU cleanup | PASS for attempted admission, including NYDa rc=1; completed matrix lifetime unproven; dispatcher log marker not mirrored locally |
+| A1 pure regression / distinct events | PASS: base-red new regression, green controls |
+| A1 native throw=1 / clean=0 | PASS: native Safari source/raw events/screenshots |
+| A2 five verified 180 s routes, four drives, 44 rows | FAIL: 0 accepted runs, 0/44 drive samples |
+| A2 heap/RSS and contention | Limited invalid trial observations only; complete matrix UNMEASURED |
+| A3 NYDa ordering | Native completion receipt PASS; literal dispatcher marker UNVERIFIED locally |
+| A3 all-exits cleanup | FAIL: abnormal collector exit, DELETE confirmation missing; owned dead leases recovered afterward |
 
-Runtime game defects are **UNMEASURED**. No game defect or failing TODO reproduction was invented from admission failure; all ordinary analyzer controls remain green. Host handoff: the native Safari/WebDriver lifecycle owner (`mac-kit/smoke_mac.mjs`, Mac orchestration) must resolve the existing pairing without letting a QA job close an unowned session. A fresh authorized native capture must then prove the two fixtures and all nine cases before this can become GO. No gameplay, assets, design, gates, Activities/Board/hold contracts or owner decisions were changed.
+Lessons: title/frame/v2 readiness does not prove the first-hour UI has cleared; exercise the existing origin and chapter-close controls before t=0. Preserve the imported inherited GPU slot, missing sibling state as unknown, and RSS provenance separately from unsupported JS heap. Inspector evaluation does not supply a module dynamic-import callback automatically; an unhandled repair expression can bypass an async CLI finally. Preserve invalid trials and source hashes, then issue an honest NO-GO when the required capture is incomplete.
 
-Lessons for the integrator, recorded here under the write allowlist: a dead driver lease does not prove the global Safari automation pairing is cleared; never add global Safari quit to work around that state. Preserve higher inherited GPU slots when a child omits the slot-count environment. Error-object lifetime is not error-event identity. Keep unsupported Safari heap separate from WebContent RSS, and keep planned/synthetic controls separate from measured native evidence.
-
-STATUS: NO-GO: native Safari remained paired with an unowned WebDriver session; fixtures, five profile routes and 44 drive samples are UNMEASURED
+STATUS: NO-GO: capture controller exited during the origin-readiness repair; nine accepted runs and 44 drive samples are missing
