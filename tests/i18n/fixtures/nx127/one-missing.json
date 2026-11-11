@@ -1,0 +1,7 @@
+{
+  "rows": [
+    { "vi": "Hải Phòng", "en": "Hải Phòng" },
+    { "label": { "vi": "Chọn điểm đến" } },
+    { "vi": "Chào {name}, {name}", "en": "Hello {name}, {name}" }
+  ]
+}
