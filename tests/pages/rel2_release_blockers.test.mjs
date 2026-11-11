@@ -108,7 +108,18 @@ test('REL2 preserves legacy global signs except the approved SENS1 retirements',
   assert.deepEqual(signFindings('js/x.js', "drawSign('rel2 test label');", compileRules({...base, signTextAllowed: [text]})).fresh, [], 'legacy global sign-call case handling stays unchanged');
 });
 
-const tracked = execFileSync('git', ['-C', ROOT, 'ls-files', '-z'], {encoding: 'utf8', maxBuffer: 16 * 1024 * 1024}).split('\0').filter(Boolean);
+// os.devNull (\\.\nul) is not a usable git config path on Windows: use an empty file there.
+let emptyGitConfig = os.devNull;
+if (process.platform === 'win32') {
+  const dir = fs.mkdtempSync(path.join(path.resolve(os.tmpdir()), 'rel2-gitcfg-'));
+  emptyGitConfig = path.join(dir, 'empty.gitconfig'); fs.writeFileSync(emptyGitConfig, '');
+  process.on('exit', () => fs.rmSync(dir, {recursive: true, force: true}));
+}
+function fixtureGitEnv() {
+  const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^GIT_/i.test(key)));
+  return Object.assign(env, {GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: emptyGitConfig, GIT_CONFIG_SYSTEM: emptyGitConfig, GIT_TERMINAL_PROMPT: '0'});
+}
+const tracked = execFileSync('git', ['-C', ROOT, 'ls-files', '-z'], {env: fixtureGitEnv(), timeout: 30_000, killSignal: 'SIGKILL', encoding: 'utf8', maxBuffer: 16 * 1024 * 1024}).split('\0').filter(Boolean);
 const selected = new Set(selectFiles(tracked, compileRules(MANIFEST)).files);
 const fishFile = 'js/hobby/fish_world.js', fishSource = read(fishFile);
 const fishIcons = [...new Set([...fishSource.matchAll(/['"](ic-[a-z-]+-24\.svg)['"]/g)].map(m => 'assets/uikit/activities/icons/' + m[1]))];
@@ -219,9 +230,12 @@ test('REL2 R7: qaOnlyStrip requires exactly one original-source match and a quot
 });
 
 function qaFixture(t) {
-  const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'rel2-qa-'));
-  t.after(() => fs.rmSync(repo, {recursive: true, force: true}));
-  const git = (...args) => execFileSync('git', ['-C', repo, ...args], {encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe']}).trim();
+  const owned = fs.mkdtempSync(path.join(path.resolve(os.tmpdir()), 'rel2-qa-'));
+  t.after(() => fs.rmSync(owned, {recursive: true, force: true}));
+  const repo = path.join(owned, 'repo'), inert = path.join(owned, 'empty');
+  fs.mkdirSync(repo); fs.mkdirSync(inert);
+  const git = (...args) => execFileSync('git', ['-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', `core.hooksPath=${inert}`, '-c', `init.templateDir=${inert}`, '-c', 'gc.auto=0', '-c', 'maintenance.auto=false', '-C', repo, ...args],
+    {env: fixtureGitEnv(), timeout: 30_000, killSignal: 'SIGKILL', encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe']}).trim();
   const write = (file, text) => { fs.mkdirSync(path.dirname(path.join(repo, file)), {recursive: true}); fs.writeFileSync(path.join(repo, file), text); };
   const commit = () => { git('add', '-A'); git('commit', '-qm', 'fixture'); return git('rev-parse', 'HEAD'); };
   git('init', '-q'); git('config', 'user.name', 'test'); git('config', 'user.email', 'test@example.invalid');

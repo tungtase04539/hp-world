@@ -1,0 +1,19 @@
+{
+  "names": [
+    "NX82 existing consumers reap workers and temporary outputs before reuse",
+    "NX82 existing worker consumer rejects early-error",
+    "NX82 existing worker consumer rejects no-result",
+    "NX82 existing worker consumer rejects late-nonzero",
+    "NX82 original kit assertions reject a private malformed schema",
+    "NX82 parent rejects early child exit and incomplete named TAP even with exit zero"
+  ],
+  "skips": [],
+  "counts": {
+    "tests": 6,
+    "pass": 6,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  }
+}
