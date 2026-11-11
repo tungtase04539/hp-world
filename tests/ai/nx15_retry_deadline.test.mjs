@@ -438,7 +438,7 @@ test('NX15 production process query has hidden bounded PowerShell and reports qu
   assert.equal(command.options.killSignal, 'SIGKILL');
   assert.match(command.args.at(-1), /Get-CimInstance Win32_Process/); assert.match(command.args.at(-1), /oa_codex/);
   assert.match(command.args.at(-1), /\$ErrorActionPreference = 'Stop'/);
-  assert.deepEqual(command.args, ['-NoProfile', '-Command', "$ErrorActionPreference = 'Stop'; (Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'node.exe' -and $_.CommandLine -match 'oa_codex\\.mjs' }).Count"]);
+  assert.deepEqual(command.args, ['-NoProfile', '-Command', "$ErrorActionPreference = 'Stop'; @(Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'node.exe' -and $_.CommandLine -match 'oa_codex\\.mjs' }).Count"]);
   assert.equal(normal.clock.timers.size, 0);
   const failed = await simulatedProcess({ queryError: new Error('CIM query failed') });
   await assert.rejects(failed.adapter.queryRunning({ timeoutMs: 100 }), /CIM query failed/);
