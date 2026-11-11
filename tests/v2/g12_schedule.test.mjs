@@ -3,11 +3,13 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {npcStateAt,npcsNear} from '../../js/shared/v2/npc_schedule.js';
 import {gameTime,gameHourFloat,GAME_DAY_S,V2_CLOCK_EPOCH_MS} from '../../js/shared/v2/clock.js';
-import {content} from './fixtures/g12_content.mjs';
+import {content} from './fixtures/nx74/nx74_content.mjs';
 import {seededRandom} from './harness.mjs';
 import {serialize,safety,RADIUS} from '../../tools/npc80_paths.mjs';
+import {checkpoint} from './fixtures/nx74/nx74_control.mjs';
 const time=ms=>({...gameTime(ms),hourFloat:gameHourFloat(ms)});
 test('G12 two independent schedulers agree at 500 seeded instants, all 80, rain and dry, over three days',async()=>{
+ await checkpoint('schedule:before-independent-schedulers');
  const independent=await import('../../js/shared/v2/npc_schedule.js?independent');
  const {records,anchors,paths}=content(),random=seededRandom(12080);
  for(let n=0;n<500;n++){

@@ -36,6 +36,42 @@ function finite(v){if(typeof v==='number')assert.ok(Number.isFinite(v));else if(
 function matrix(row){return new Matrix4().compose(new Vector3(row.pose.x,row.pose.y,row.pose.z),new Quaternion().setFromEuler(new Euler(row.pose.pitch??0,row.pose.yaw??0,row.pose.roll??0,'YXZ')),new Vector3(...row.scale));}
 function vertices(row,lod=0){const g=buildItemGeometry(row.item,lod);try{const a=g.attributes.position,M=matrix(row);return Array.from({length:a.count},(_,i)=>new Vector3().fromBufferAttribute(a,i).applyMatrix4(M).toArray());}finally{g.dispose();}}
 
+// Test-local ownership: a result is usable only after a clean worker exit.
+async function workerParts(options,chunks,signal){
+ signal.throwIfAborted();
+ const owned=[];let timer,abort;
+ const cancellation=new Promise((_,reject)=>{
+  abort=()=>reject(signal.reason??Error('contract worker group cancelled'));
+  if(signal.aborted)abort();else signal.addEventListener('abort',abort,{once:true});
+  timer=setTimeout(()=>reject(Error('contract worker group deadline')),60000);
+ });
+ try{
+  const jobs=chunks.map(cells=>new Promise((resolve,reject)=>{
+   const w=new Worker(new URL(import.meta.url),{workerData:{options,cells},execArgv:[]});
+   const entry={w,exited:false,closed:null};owned.push(entry);
+   let result,received=false;
+   entry.closed=new Promise(done=>w.once('exit',()=>{entry.exited=true;done();}));
+   w.on('message',value=>{if(received)reject(Error('duplicate worker result'));received=true;result=value;});
+   w.once('error',reject);
+   w.once('exit',code=>{
+    if(code!==0)reject(Error('worker exit '+code));
+    else if(!received)reject(Error('worker exited without result'));
+    else resolve(result);
+   });
+  }));
+  return await Promise.race([Promise.all(jobs),cancellation]);
+ }finally{
+  clearTimeout(timer);signal.removeEventListener('abort',abort);
+  let teardownTimer;
+  try{
+   await Promise.race([
+    Promise.all(owned.map(async entry=>{if(!entry.exited)await entry.w.terminate();await entry.closed;})),
+    new Promise((_,reject)=>{teardownTimer=setTimeout(()=>reject(Error('contract worker teardown deadline')),5000);})
+   ]);
+  }finally{clearTimeout(teardownTimer);}
+ }
+}
+
 if(!isMainThread){
  const {state,proposals}=run(workerData.options,workerData.cells);
  parentPort.postMessage({proposals,signDescriptors:state.signDescriptors,ownership:state.ownership,diagnostics:diagnostics(state)});
@@ -309,7 +345,7 @@ if(!isMainThread){
   t.diagnostic(JSON.stringify({fixture:options,canonicalCells:cells.length,mainHash:sha(main.plan),shuffledHash:sha(finishDressingPlan(shuffled))}));
   for(const count of [1,2,4]){
    const chunks=Array.from({length:count},()=>[]);[...cells].reverse().forEach((c,i)=>chunks[i%count].push(c));
-   const parts=await Promise.all(chunks.map(c=>new Promise((resolve,reject)=>{const w=new Worker(new URL(import.meta.url),{workerData:{options,cells:c}});w.once('message',resolve);w.once('error',reject);w.once('exit',n=>{if(n)reject(Error('worker exit '+n));});})));
+   const parts=await workerParts(options,chunks,t.signal);
    const merged=createDressingState(main.input);merged.signDescriptors=parts[0].signDescriptors;
    for(const r of parts.flatMap(p=>p.proposals).sort((a,b)=>compare(a.id,b.id)))reservePlacement(merged,r);
    merged.ownership=parts.flatMap(p=>p.ownership).sort((a,b)=>compare(a.id,b.id));
