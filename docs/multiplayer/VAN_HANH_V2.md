@@ -30,7 +30,15 @@ Người chưa đủ điều kiện dùng câu soạn sẵn. Chữ tự do còn 
 
 Xem `GET /admin/api/reports` [reports-route](../../server/src/admin/index.js), mặc định open, có status open/actioned/dismissed/all và limit 1–200. Ưu tiên báo cáo đã escalated và dấu hiệu an toàn; đọc ngữ cảnh trước khi quyết định. Với ba người báo khác tài khoản và IP công khai có bằng chứng trong 10 phút, hệ thống có thể tự khóa chat tạm và đưa việc lên đầu; nếu không có người báo đủ điều kiện tin cậy thì chỉ bậc đầu 10 phút. Đây là ngoại lệ tự động của kiểm duyệt chat, không phải G22 tự kết án [chat-src](../../server/src/chat/index.js).
 
-Quyết định có tác động dùng `POST /admin/api/reports/:id/action` [action-route](../../server/src/admin/index.js), qua đúng ranh giới quản trị nêu ở mục 1. id là số báo cáo; body JSON có action và note tùy chọn. Dismiss trả ok và revoked là số lệnh tự khóa gắn với chính báo cáo đó đã được thu hồi; ghi audit report_dismiss. Các action warn, mute10m, mute1h, mute24h, mute_forever, shadow, kick, ban áp dụng chế tài; shadow/ban cần days là số không âm, 0 có nghĩa vô thời hạn, không được để trống. Kết quả có ok, sanction và closed; báo cáo người chơi đang mở cùng đối tượng có thể cùng được đóng, cờ bộ lọc vẫn mở. Thiếu báo cáo trả 404 not_found; action sai trả 400 bad_action, thiếu/sai days trả 400 days_required; lỗi có body JSON với trường error [router-src](../../server/src/http/router.js). Lỗi xác thực, IP/Host/Origin hoặc định dạng JSON phải xử lý tại ranh giới bảo mật [admin-src](../../server/src/admin/index.js). Lệnh xử phạt ghi audit sanction, nhưng lỗi ghi audit chỉ được log và không tự hủy quyết định: cần xác minh cả bản ghi. Chủ hoặc người được ủy quyền quyết định sau khi xem bằng chứng, không tự diễn giải một cảnh báo thành án [admin-src](../../server/src/admin/index.js).
+Quyết định có tác động dùng `POST /admin/api/reports/:id/action` [action-route](../../server/src/admin/index.js), qua đúng ranh giới quản trị nêu ở mục 1.
+
+- id là số báo cáo; body JSON có action và note tùy chọn.
+- Dismiss trả ok và revoked là số lệnh tự khóa gắn với chính báo cáo đó đã được thu hồi; ghi audit report_dismiss.
+- Các action warn, mute10m, mute1h, mute24h, mute_forever, shadow, kick, ban áp dụng chế tài; shadow/ban cần days là số không âm, 0 có nghĩa vô thời hạn, không được để trống.
+- Kết quả có ok, sanction và closed; báo cáo người chơi đang mở cùng đối tượng có thể cùng được đóng, cờ bộ lọc vẫn mở.
+- Thiếu báo cáo trả 404 not_found; action sai trả 400 bad_action, thiếu/sai days trả 400 days_required; lỗi có body JSON với trường error [router-src](../../server/src/http/router.js).
+- Lỗi xác thực, IP/Host/Origin hoặc định dạng JSON phải xử lý tại ranh giới bảo mật [admin-src](../../server/src/admin/index.js). Lệnh xử phạt ghi audit sanction, nhưng lỗi ghi audit chỉ được log và không tự hủy quyết định: cần xác minh cả bản ghi.
+- Chủ hoặc người được ủy quyền quyết định sau khi xem bằng chứng, không tự diễn giải một cảnh báo thành án [admin-src](../../server/src/admin/index.js).
 
 ## 5. Sao lưu, diễn tập và bằng chứng quay lui
 
