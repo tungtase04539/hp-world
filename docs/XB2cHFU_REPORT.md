@@ -109,4 +109,31 @@ Job base: `86e74a258e4a892d9d9659740310d4393d950f3c`; own worktree `fix/XB2cHFU3
 
 The untouched-tree focused command completed with failures; raw names and native Windows diagnostics are retained in `focused-base.log` (exit 1), including pre-existing URL-path handling producing C:\C:\ paths. Browser health ENV skips in this initial reference are not accepted as item-3 evidence; its configured run follows in phase 3.
 
-STATUS: NO-GO: host GPU, five clean OFF matrices, configured cache health, Gate B checklist and final selector not yet measured
+
+Host night-t3-off: command exit nonzero; phase boot; capture pass=false; renderer=not yet reported; HTTP >=400 URLs=[]; evidence `night-t3-off/result.json`, `night-t3-off.log`.
+
+
+Host night-t3-on: command exit nonzero; phase boot; capture pass=false; renderer=not yet reported; HTTP >=400 URLs=[]; evidence `night-t3-on/result.json`, `night-t3-on.log`.
+
+
+Environment attempt 1 stopped before browser launch: the borrowed Playwright installation lacked lib/utilsBundleImpl/index.js (both T3 probe results retain the error). Comparator had no C2_night input and did not produce a ratio. Preserved as `environment-attempt-1-*`. Recovered Playwright 1.48.2 by packing its exact tarball URL from the existing npm cache with `--offline --ignore-scripts` into the evidence root, then extracting locally; chromium import passed (`playwright-offline-tar.log`, `playwright-import-check.log`). No dependency source or probe was edited and no download occurred.
+
+
+Host night-t3-off: command exit 0; phase complete; capture pass=true; renderer=ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11); HTTP >=400 URLs=[]; evidence `night-t3-off/result.json`, `night-t3-off.log`.
+
+
+Host night-t3-on: command exit nonzero; phase complete; capture pass=false; renderer=ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11); HTTP >=400 URLs=[]; evidence `night-t3-on/result.json`, `night-t3-on.log`.
+
+
+Host T3 night comparator: pass=false; camera=true; environment=true; unrounded ON/OFF shopsLeft=1.000328830254346 (PASS), signsLeft=1.0004550722408232 (PASS), shopsRight=0.9986623821222659 (PASS), signsRight=1.0003816263620575 (PASS). Evidence `night-t3.json`.
+
+
+Host night-t1-off: command exit 0; phase complete; capture pass=true; renderer=ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11); HTTP >=400 URLs=[]; evidence `night-t1-off/result.json`, `night-t1-off.log`.
+
+
+Host night-t1-on: command exit 0; phase complete; capture pass=true; renderer=ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028A0) Direct3D11 vs_5_0 ps_5_0, D3D11); HTTP >=400 URLs=[]; evidence `night-t1-on/result.json`, `night-t1-on.log`.
+
+
+Host T1 night comparator: pass=true; camera=true; environment=true; unrounded ON/OFF shopsLeft=1.2450611504199185 (PASS), signsLeft=1.0610848684572922 (PASS), shopsRight=1.033627858889164 (PASS), signsRight=1.083640193054659 (PASS). Evidence `night-t1.json`.
+
+STATUS: NO-GO: host Gate B, OFF identity, cache health and final selector not yet measured
