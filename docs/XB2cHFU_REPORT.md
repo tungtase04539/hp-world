@@ -470,4 +470,21 @@ Per-file observations from the clean detached job-start worktree; final named cl
 | tests/v2/g3c_isolation.test.mjs | 1 | 1 | base-failure-tests_v2_g3c_isolation.test.mjs.log |
 | tests/v2/g7_schema.test.mjs | 1 | 2 | base-failure-tests_v2_g7_schema.test.mjs.log |
 
+
+### Untouched-baseline progress (2026-11-11T13:07:43.255Z)
+
+Per-file observations from the clean detached job-start worktree; final named classification follows after all bounded attempts.
+
+| File | Baseline exit | Failing names observed | Raw evidence |
+| --- | --- | --- | --- |
+| tests/v2/i1e_activation.test.mjs | 1 | 6 | base-failure-tests_v2_i1e_activation.test.mjs.log |
+| tests/v2/nx07_migration_scope.test.mjs | 1 | 3 | base-failure-tests_v2_nx07_migration_scope.test.mjs.log |
+| tests/v2/nx21_port_isolation.test.mjs | 1 | 30 | base-failure-tests_v2_nx21_port_isolation.test.mjs.log |
+| tests/v2/nx47_layout_provenance.test.mjs | 1 | 2 | base-failure-tests_v2_nx47_layout_provenance.test.mjs.log |
+| tests/v2/nx48_asset_manifest.test.mjs | 1 | 3 | base-failure-tests_v2_nx48_asset_manifest.test.mjs.log |
+| tests/v2/nx75_migration_fixture_lifetime.test.mjs | 1 | 5 | base-failure-tests_v2_nx75_migration_fixture_lifetime.test.mjs.log |
+| tests/voice_qa/contracts.test.mjs | 1 | 2 | base-failure-tests_voice_qa_contracts.test.mjs.log |
+| tests/gfx_xb2c_citygen.test.mjs | 1 | 1 | base-failure-tests_gfx_xb2c_citygen.test.mjs.log |
+| tests/gfx_xb3_static.test.mjs | 1 | 1 | base-failure-tests_gfx_xb3_static.test.mjs.log |
+
 STATUS: NO-GO: A4 worker/cache health; Gate B 1 (tier/profile mismatch; context/renderer DPR mismatch; drawing-buffer size mismatch); Gate B 2 (actual capture environment/renderer settings missing or mismatched; OFF/ON actual camera/settings mismatch; actual capture viewport/DPR/drawing-buffer mismatch); Gate B 3 (resident LOD0 cells below ten); Gate B 6 (reload profile does not match lane); A5 selected tests/failure classification
