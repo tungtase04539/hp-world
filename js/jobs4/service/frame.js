@@ -89,19 +89,40 @@ export function createServiceFrame(options) {
   listen(hold, 'click', () => setSettings({ tapToHold: !settings.tapToHold }));
   setSettings(settings);
   function bindHold(button, { onPress, onRelease, keyCodes = [], target = options.input?.target || element }) {
-    let held = false, pointer = null;
+    let held = false, owning = false, ownerId;
+    const clearOwner = () => {
+      if (!owning) return;
+      const id = ownerId; owning = false; ownerId = undefined;
+      try { button.releasePointerCapture?.(id); } catch {}
+    };
     const press = () => { if (!held && !disposed) { held = true; onPress(clock.now()); } };
-    const release = () => { if (held) { held = false; onRelease(clock.now()); } };
+    const release = () => {
+      const wasHeld = held; held = false; clearOwner();
+      if (wasHeld) onRelease(clock.now());
+    };
     listen(button, 'pointerdown', e => {
-      e.preventDefault(); pointer = e.pointerId;
-      button.setPointerCapture?.(pointer);
+      if (owning || disposed) return;
+      e.preventDefault(); owning = true; ownerId = e.pointerId;
+      button.setPointerCapture?.(ownerId);
       if (settings.tapToHold && held) release(); else press();
     });
-    listen(button, 'pointerup', e => { e.preventDefault(); if (!settings.tapToHold) release(); pointer = null; });
-    listen(button, 'pointercancel', () => { release(); pointer = null; });
+    listen(button, 'pointerup', e => {
+      if (!owning || e.pointerId !== ownerId) return;
+      e.preventDefault();
+      // The following lostpointercapture must not end a normal tap latch.
+      clearOwner(); if (!settings.tapToHold) release();
+    });
+    const cancelPointer = e => { if (owning && e.pointerId === ownerId) release(); };
+    listen(button, 'pointercancel', cancelPointer);
+    listen(button, 'lostpointercapture', cancelPointer);
     listen(target, 'keydown', e => { if (!keyCodes.includes(e.code) || e.repeat) return; e.preventDefault(); if (settings.tapToHold && held) release(); else press(); });
     listen(target, 'keyup', e => { if (keyCodes.includes(e.code) && !settings.tapToHold) { e.preventDefault(); release(); } });
-    own(() => { held = false; if (pointer !== null) { try { button.releasePointerCapture?.(pointer); } catch {} } });
+    if (typeof doc.defaultView?.addEventListener === 'function') listen(doc.defaultView, 'blur', release);
+    if (target !== doc.defaultView) listen(target, 'blur', release);
+    if (typeof doc.addEventListener === 'function') listen(doc, 'visibilitychange', () => {
+      if (doc.hidden === true || doc.visibilityState === 'hidden') release();
+    });
+    own(() => { held = false; clearOwner(); });
     return Object.freeze({ release });
   }
   return Object.freeze({ element, body, header, footer, listen, own, bindHold, setSettings, cancel, dispose,
