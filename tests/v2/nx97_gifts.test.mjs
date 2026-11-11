@@ -71,7 +71,7 @@ function expectInvalid(data, expression) {
 test('separate source kinds are unioned, and tags retain case', () => {
   const data = fixture();
   const second = structuredClone(data.catalog.items[0]);
-  Object.assign(second, {id: 'gift.tea', tag: 'tea', giftKinds: ['tea']});
+  Object.assign(second, {id: 'gift.tea', tag: 'tea', giftKinds: ['tea'], name: {vi: 'Trà lá', en: 'Leaf tea'}});
   data.catalog.items.push(second);
   data.profiles[0].likes.push({tag: 'tea', giftKind: 'tea'});
   assert.deepEqual(validateGifts(data), {ok: true, errors: []});
@@ -119,10 +119,25 @@ test('missing, extra, duplicate and unordered tags are rejected', () => {
   expectInvalid(data, /tags must be sorted/);
 });
 
+test('display names must be unique per language', () => {
+  let data = fixture();
+  const other = structuredClone(data.catalog.items[0]);
+  other.name.en = 'Other tea';
+  Object.assign(other, {id: 'gift.Zzz', tag: 'Zzz'});
+  data.catalog.items.push(other);
+  data.index.rows[0].likes.push({tag: 'Zzz', giftKind: data.catalog.items[0].giftKinds[0]});
+  expectInvalid(data, /duplicate name.vi/);
+  data = structuredClone(data);
+  data.catalog.items[1].name.vi = 'Trà khác';
+  data.catalog.items[1].name.en = data.catalog.items[0].name.en;
+  expectInvalid(data, /duplicate name.en/);
+});
+
 test('duplicate IDs and mismatched or invalid IDs are rejected', () => {
   let data = fixture();
   const second = structuredClone(data.catalog.items[0]);
   second.tag = 'tea';
+  second.name = {vi: 'Trà lá', en: 'Leaf tea'};
   data.catalog.items.push(second);
   expectInvalid(data, /duplicate id gift\.Tea/);
   data = fixture();

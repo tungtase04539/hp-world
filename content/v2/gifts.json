@@ -345,8 +345,8 @@
         "fruit"
       ],
       "name": {
-        "vi": "Nải chuối chín",
-        "en": "Bunch of ripe bananas"
+        "vi": "Nải chuối chín vàng",
+        "en": "Bunch of golden ripe bananas"
       },
       "price": 30000,
       "shopTypes": [
@@ -617,8 +617,8 @@
         "clothing"
       ],
       "name": {
-        "vi": "Đôi găng tay vải",
-        "en": "Pair of cloth gloves"
+        "vi": "Đôi găng tay vải mỏng",
+        "en": "Pair of thin cloth gloves"
       },
       "price": 30000,
       "shopTypes": [
@@ -762,8 +762,8 @@
         "plant"
       ],
       "name": {
-        "vi": "Gói hạt giống hoa",
-        "en": "Packet of flower seeds"
+        "vi": "Gói hạt giống hoa vườn",
+        "en": "Packet of garden flower seeds"
       },
       "price": 20000,
       "shopTypes": [
@@ -826,8 +826,8 @@
         "flower"
       ],
       "name": {
-        "vi": "Bó hoa mùi nồng",
-        "en": "Bunch of strongly scented flowers"
+        "vi": "Bó hoa mùi hăng",
+        "en": "Bunch of pungent flowers"
       },
       "price": 40000,
       "shopTypes": [
@@ -906,8 +906,8 @@
         "household"
       ],
       "name": {
-        "vi": "Túi thơm mùi gắt",
-        "en": "Strongly scented sachet"
+        "vi": "Gói hương thơm nồng",
+        "en": "Strongly scented incense pouch"
       },
       "price": 20000,
       "shopTypes": [
@@ -1213,8 +1213,8 @@
         "household"
       ],
       "name": {
-        "vi": "Khăn vải mềm",
-        "en": "Soft cloth towel"
+        "vi": "Khăn vải mềm mại",
+        "en": "Soft cloth scarf"
       },
       "price": 30000,
       "shopTypes": [
@@ -1437,8 +1437,8 @@
         "household"
       ],
       "name": {
-        "vi": "Chai nước thơm mùi gắt",
-        "en": "Bottle of strongly scented freshener"
+        "vi": "Chai nước thơm mùi hắc",
+        "en": "Bottle of harsh perfume"
       },
       "price": 40000,
       "shopTypes": [
@@ -1485,8 +1485,8 @@
         "fruit"
       ],
       "name": {
-        "vi": "Quýt ngọt",
-        "en": "Sweet mandarin"
+        "vi": "Quýt ngọt lịm",
+        "en": "Honey-sweet mandarin"
       },
       "price": 12000,
       "shopTypes": [
@@ -1709,8 +1709,8 @@
         "stationery"
       ],
       "name": {
-        "vi": "Sổ ghi chép",
-        "en": "Notebook"
+        "vi": "Sổ ghi chép dày",
+        "en": "Thick notebook"
       },
       "price": 30000,
       "shopTypes": [
@@ -1741,8 +1741,8 @@
         "stationery"
       ],
       "name": {
-        "vi": "Sổ ghi việc",
-        "en": "Work notebook"
+        "vi": "Sổ ghi việc hằng ngày",
+        "en": "Daily task notebook"
       },
       "price": 30000,
       "shopTypes": [
@@ -1837,8 +1837,8 @@
         "stationery"
       ],
       "name": {
-        "vi": "Sổ bìa vải",
-        "en": "Clothbound notebook"
+        "vi": "Sổ bìa vải cứng",
+        "en": "Hard clothbound notebook"
       },
       "price": 50000,
       "shopTypes": [
@@ -1853,8 +1853,8 @@
         "stationery"
       ],
       "name": {
-        "vi": "Sổ tay nhỏ",
-        "en": "Small notebook"
+        "vi": "Sổ tay bỏ túi",
+        "en": "Pocket notebook"
       },
       "price": 25000,
       "shopTypes": [
@@ -1869,8 +1869,8 @@
         "stationery"
       ],
       "name": {
-        "vi": "Sổ tay nhỏ",
-        "en": "Small notebook"
+        "vi": "Sổ tay bìa mỏng",
+        "en": "Thin-cover notebook"
       },
       "price": 25000,
       "shopTypes": [
@@ -1901,8 +1901,8 @@
         "stationery"
       ],
       "name": {
-        "vi": "Sổ vẽ",
-        "en": "Sketchbook"
+        "vi": "Sổ vẽ bìa cứng",
+        "en": "Hardcover sketchbook"
       },
       "price": 50000,
       "shopTypes": [
@@ -2093,8 +2093,8 @@
         "tea"
       ],
       "name": {
-        "vi": "Gói trà nhài",
-        "en": "Packet of jasmine tea"
+        "vi": "Gói trà nhài thơm",
+        "en": "Packet of fragrant jasmine tea"
       },
       "price": 45000,
       "shopTypes": [
@@ -2109,8 +2109,8 @@
         "tea"
       ],
       "name": {
-        "vi": "Ly trà quá đậm",
-        "en": "Cup of overly strong tea"
+        "vi": "Cốc trà pha quá đậm",
+        "en": "Cup of over-brewed tea"
       },
       "price": 15000,
       "shopTypes": [
@@ -2237,8 +2237,8 @@
         "household"
       ],
       "name": {
-        "vi": "Túi thơm mùi nồng",
-        "en": "Strongly scented sachet"
+        "vi": "Túi thơm mùi nồng gắt",
+        "en": "Overpowering scented sachet"
       },
       "price": 20000,
       "shopTypes": [
@@ -2253,8 +2253,8 @@
         "household"
       ],
       "name": {
-        "vi": "Túi thơm mùi nồng",
-        "en": "Strongly scented sachet"
+        "vi": "Túi thơm mùi hắc",
+        "en": "Harsh-scented sachet"
       },
       "price": 20000,
       "shopTypes": [

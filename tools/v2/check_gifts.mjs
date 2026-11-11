@@ -94,10 +94,17 @@ export function validateGifts({catalog, index, profiles, shops, iconNames} = {})
 
   const ids = new Set();
   const tags = new Set();
+  const names = {vi: new Set(), en: new Set()};
   let previousTag;
   for (const [number, item] of (Array.isArray(catalog?.items) ? catalog.items : []).entries()) {
     if (!isObject(item)) continue;
     const location = `items[${number}] (${String(item.tag)})`;
+    for (const lang of ['vi', 'en']) {
+      const label = item.name?.[lang];
+      if (typeof label !== 'string') continue;
+      if (names[lang].has(label)) errors.push(`${location}: duplicate name.${lang} ${label}`);
+      names[lang].add(label);
+    }
     if (typeof item.id === 'string') {
       if (ids.has(item.id)) errors.push(`${location}: duplicate id ${item.id}`);
       ids.add(item.id);
