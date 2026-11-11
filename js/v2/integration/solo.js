@@ -130,7 +130,7 @@ export function createI1Solo(options={}){
     const emit=(name,body)=>{
       if(current()&&name==='v2.legacy.life.drink')needs.consume({kind:'drink',id:body.itemId,key:'world:'+body.requestId});
     };
-    register('world',{store,wallet,...createSoloWorld({tables,store,wallet,nowMs:now,
+    register('world',{store,wallet,...createSoloWorld({tables,store,wallet,nowMs:now,npcAccount:()=>game.net?.hudIdentity?.().playerId??'solo',
       player:{pos:()=>game.pState?.pos,vehicleClass:()=>game.pState?.mounted?.type},fuel,emit})});
     const result=Object.freeze({store,wallet,bridge,adapters:Object.freeze(adapters),fuel,emit,current,
       status:shared.status,dispose});
