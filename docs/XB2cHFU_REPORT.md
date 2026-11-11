@@ -1,6 +1,8 @@
 # XB2cHFU — final host measurements (XB2cHFU3, 2026-11-11)
 
-The luminance gate passes on the real dGPU for both T3 and T1. The full Gate B acceptance fails: the requested phone renderer DPR3 is capped to 1 OFF / 1.5 ON, street coverage reaches 2 PC / 3 phone resident LOD0 cells rather than ten, and OFF reports no graphics profile. Item 4 shader links pass. Owner appearance review remains PENDING-OWNER; it is separate from the technical verdict.
+Follow-up XB2cHFU3cFU at EOF corrects the OFF-null profile validator error only. Historical host measurements below are preserved; current policy, evidence limits and remaining gates are stated in that follow-up.
+
+Gate B remains NO-GO: phone renderer DPR3 is capped to 1 OFF / 1.5 ON, coverage is below ten resident LOD0 cells, and T3 21:00 appearance remains PENDING-OWNER. The follow-up accepts legitimate OFF null profiles in items 1/6 and adds an explicit renderer-DPR policy plus a near-right luminance ceiling. Fresh isolated health: untouched noibo FAIL, branch PASS; classify the observed failure as base-owned/intermittent, with no runtime repair claimed. The historical 19:30 lower-bound luminance and shader-link passes below do not approve the 21:00 facade.
 
 Evidence root `C:/Users/Admin/hp-world-work/jobs-out/XB2cHFU3/`. Job-start noibo `86e74a258e4a892d9d9659740310d4393d950f3c`; isolated branch `fix/XB2cHFU3`. Start 09:29:16 UTC. Original report retained as `report-start.md`; every completed phase was recorded and committed. The measurements below supersede the interrupted box runs.
 
@@ -495,4 +497,83 @@ Queue delivery paths are `C:/Users/Admin/hp-world-work/jobs-out/XB2cHFU3/XB2cHFU
 
 Continuation final self-review: 14 closure checks PASS. Brand scan has zero hits/stale entries; precheck and both Provides expressions pass. The inherited five-file scope, report-only continuation, KNOWLEDGE EOF-only change and parent STATUS-only change pass. No job browser remains, dGPU locks are released and QUIET is absent. The current global observation contains nine external Chrome processes and is recorded in `continuation/audit-chrome.log`; this continuation launched zero browsers. Evidence: `continuation/self-review.json` and the refreshed `self_review.md`. These closure checks preserve A4/A5 FAIL and the measured NO-GO.
 
-STATUS: NO-GO: A4 worker/cache health; Gate B 1 (tier/profile mismatch; context/renderer DPR mismatch; drawing-buffer size mismatch); Gate B 2 (actual capture environment/renderer settings missing or mismatched; OFF/ON actual camera/settings mismatch; actual capture viewport/DPR/drawing-buffer mismatch); Gate B 3 (resident LOD0 cells below ten); Gate B 6 (reload profile does not match lane); A5 clean focused set unmeasured / health failure unclassified
+## Review follow-up — XB2cHFU3cFU (2026-11-11)
+
+This section supersedes the OFF-null validator diagnosis above; previous host observations and failures remain historical evidence. Scope is measurement/tool/docs only. Preconditions were checked from file contents before all edits: both exported functions exist and the report ended `STATUS: NO-GO`. The supplied clean noibo snapshot is `985d926872fbcf9d43141ac6929772414650ef66`; no Windows worktree, remote, or earlier host evidence bundle is available in this offline box. Evidence for this follow-up is `/work/evidence/xb2chfu3cfu/`.
+
+### Validator and renderer DPR decision
+
+Item 1 now accepts an explicitly observed null graphics profile only with `kits === false`; tier, requested device, hardware renderer, dimensions and all error rules remain binding. Item 6 accepts OFF null reload profiles without inventing a runtime profile, and still requires both lanes, matching tier/origin, two same-profile loads, one-browser audit and empty error observations. ON null/missing profiles still fail. Item 2's environment/settings and pair-equality rules are retained, so fixing item 1/6 alone does not establish overall Gate B PASS.
+
+The measured product cap remains phone context DPR3 → renderer DPR1 OFF / DPR1.5 ON, drawing buffers 390×844 / 585×1266. A 1170×2532 browser screenshot proves context DPR3 only. PC remains renderer DPR1 at 1280×720. No renderer or runtime source is changed.
+
+| Decision for owner | Choices | Present policy |
+| --- | --- | --- |
+| Gate B renderer DPR requirement | Accept the product pixel-ratio cap (phone OFF 1 / ON 1.5), or require uncapped renderer DPR3 (1170×2532) in a separate renderer-owned job. | PENDING-OWNER; default remains requested DPR with no override. |
+
+`checklistVerdict(rows, {expectedRendererDpr: {'pc-off':1, 'pc-on':1, 'phone-off':1, 'phone-on':1.5}})` explicitly selects the cap policy for items 1/2. A positive finite number may set one value for all lanes; omitted mapping entries keep their requested DPR. Context DPR still must equal the request, and drawing-buffer dimensions must equal `floor(viewport × expectedRendererDpr)`. Null, nonnumeric and nonpositive values fail. This parameter records a decision; its existence does not imply owner approval or waive other gates.
+
+### LOD0 coverage: retained lists, radius and a proposed route
+
+The host report records 2 PC / 3 phone LOD0 cells in the final day/night frames. Its traversal summary actually says PC max 1 / phone max 3; these are different observation times, not a new PC max of 2. Exact list sources remain `C:/Users/Admin/hp-world-work/jobs-out/XB2cHFU3/gateb-final/{t3,t1}-on/result.json`, `captures[].snapshot.residentCells` and `inspectionCaptures[].snapshot.residentCells`, with `residentBuildings`, `kitsState.cells`, `budget`, `budgetMatchesInitial` and `budgetSourceHashes`. Those JSON files were not supplied here (`host-evidence-availability.json`), so this job cannot quote their IDs or assert which queued cell was missing. The previous sentence claiming lists were saved for **every traversal stop** was too broad: the old `traverseStreet` persisted counts/budget/queue but dropped its snapshot's resident lists. The tool now saves `residentCells` and `residentBuildings` at each future traversal stop; no prior measurement is reconstructed.
+
+Unchanged source contracts: cells are 300 m; T3 radii are [90,450] m and T1 [25,250] m; LOD hysteresis is 8%; the Start packet is four buildings. LOD0 is enqueued for a cell when a selected building centroid is within r0+300 (390 m PC / 325 m phone), while interest retention is based on cell bounds within r1+300 (750 / 550 m). Detail outside interest can fade to LOD2 and be evicted, so a -600→+600 linear out-and-back traversal is not a cumulative count of every cell visited. LOD1/shell work also precedes non-viewer LOD0 jobs; each stop only allowed 1.8 s plus three renders and the final wait was 45 s. Cache LRU caps (96 MiB T3 / 16 MiB T1) concern persistence and are not a hard resident-cell-count limit.
+
+The radii alone do **not** prove a hard 2/3-cell maximum. Static full-plan analysis at [0,202] finds 11 PC / 8 phone cells with centroids in the prefetch radius. Runtime selection, completed uploads, queue and evictions must be correlated with the saved lists to determine the exact shortfall; that attribution remains unverified without the host raw data. `lod0-static.mjs`, `lod0-static-plan.json` and `lod0-static.log` preserve this independent calculation and its limits; it uses all nondead kit-plan records, not the live selected set.
+
+Proposed only: use eye [0.9,3.6,287.3], yaw 1.687151492, pitch 0, FOV62 on Phố Lê Chân. Full-plan centroid distances admit the same 12 potential LOD0 packets for both profiles, all ≤319.3 m: `-1,-1; 0,-1; -2,0; -1,0; 0,0; 1,0; -2,1; -1,1; 0,1; 1,1; -1,2; 0,2` (prefix `lod0:`). A street-stop circuit can target Nguyễn Đức Cảnh (-143.3,190.7), Mê Linh (-170.7,427.6), Hai Bà Trưng (-411,531.3), Hồ Sen (-115.9,732.3), Chợ Con (128.4,829.2), Hai Bà Trưng (125,424), Trần Phú (114,126), Phan Chu Trinh (153.9,-113.4), Kỳ Đồng (-160.8,-102.9), Trạng Trình (-471.5,143.5), Lương Khánh Thiện (471.7,164), Lê Lợi (512.6,504.6), then return to the proposed pose. Follow connected road segments rather than straight lines between stops; physical walkability and live selection are unverified. Wait for viewer-cell publication at each stop and, on return, for the queue/uploads to settle, then count ten **simultaneous** resident LOD0 packets with full lists. Keep radii, streaming/cache budgets and deadlines unchanged. Ten packets is a coverage proposal; it is not a claim of ten simultaneously visible LOD0 facades within the 25/90 m near radii. No pose, route or budget change is applied.
+
+### Quiet-window health comparison
+
+The requested named world-health test has a **BASE-OWNED / INTERMITTENT** observed failure on the supplied noibo snapshot; the branch re-run is PASS. This is not a candidate regression or proof that this tool-only change repairs the runtime. Both runs use identical health/runtime bytes (`runtime-health-unchanged.json`), native clocks and unchanged 1500/30000 ms deadlines. The older Windows renderer-readiness-timeout fingerprint was not reproduced; its original raw trace is not available here, so it is not relabelled as this worker timeout.
+
+| Quiet run | UTC window | Exit | T1 first/reload | T3 first/reload | Second-load cache hits T1/T3 | Cache errors T1/T3 | Worker timeouts T1/T3 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| untouched supplied noibo | 14:25:33–14:48:52 | 1 | PASS/PASS | PASS/FAIL | 5/0 | 0/2 | 0/1 |
+| branch | 14:51:02–15:06:34 | 0 | PASS/PASS | PASS/PASS | 9/10 | 0/0 | 0/0 |
+
+Base T3 reload fails at `tests/gfx_xb2c_health.test.mjs:46` (`result.pass` false): worker request `lod0`, boot cell `0,0`, 451 buildings, one timeout, fallback “kit worker timeout”, second cache hits 0 / misses 7 / errors 2 (“worker unavailable”). All eight observed loads entered solo and streamed the non-boot target, with empty page/console/HTTP/requestfailed/GL-upload error arrays. Neither test was skipped. `baseline/test.log`, `candidate/test.log`, each `world/health.json`, `command.json` and `chrome-processes.jsonl`, plus `health-comparison.json`, preserve the full outcome and process ancestry. Both windows had at most one browser root, zero foreign Chrome and zero active Chrome afterward; the baseline Git status was clean after measurement. The selector started only after the candidate browser closed.
+
+Commands (identical test-name pattern on both trees):
+
+```sh
+CHROME_PATH=/usr/bin/chromium PW_PATH=/usr/local/lib/node_modules/playwright-core/index.mjs NODE_PATH=/usr/local/lib/node_modules XB2CHF_HEALTH_OUT=/work/evidence/xb2chfu3cfu/baseline node --test --test-concurrency=1 --test-name-pattern '^browser world cache: reload after streamed LOD0' tests/gfx_xb2c_health.test.mjs
+# Same command, XB2CHF_HEALTH_OUT=/work/evidence/xb2chfu3cfu/candidate, after tool/test changes.
+```
+
+New health resident lists are saved independently of the unavailable original street lists: branch T1 first/reload `lod0:0,0`, `lod0:1,-6`, `lod0:0,-6` (3); branch T3 first/reload `lod0:0,0`, `lod0:0,-6` (2). This sparse persistence route is **not** the original [0,3.6,202] art/coverage pose. Count differences reflect observed resident packets, not a raised radius/budget. The harness holds rAF while streaming and disables software MSAA, then resumes six real renders. These are SwiftShader functionality results, not performance or visual-color measurements. The name pattern deselects the other two declarations; it does not convert an ENV skip to evidence.
+
+### T3 21:00 near-right facade — PENDING-OWNER
+
+The owner finding is retained: `C:/Users/Admin/hp-world-work/jobs-out/XB2cHFU3c/owner/t3-on-night.png` versus `t3-off-night.png` shows a near-right shopfront clipping to a white emissive slab with broad bloom, while the “CÀ PHÊ” sign and lit upper windows go dark. These PNGs were not attached, so the finding is owner-supplied and its clipped-pixel fraction is UNMEASURED here. The earlier 19:30 ROI lower-bound pass does not approve this 21:00 appearance.
+
+The Gate B tool adds `luminanceCeiling(decodedRgba, {x,y,width,height})`. It decodes sRGB bytes to linear RGB, computes Rec.709 luminance, and reports `aboveCeiling / pixels` for luminance strictly >0.98. The conservative interpretation of ~0 is exactly zero clipped pixels. `--near-right-roi x,y,width,height` supplies native-PNG pixel coordinates; freeze the same near-right shopfront rectangle on the paired pose before examining ON, excluding sky/minimap and covering the broad facade rather than one sign pixel. There is no guessed rectangle or silent whole-frame fallback. Missing/invalid/transparent ROI fails. Capture saves ROI, dimensions, count/fraction, PNG path and SHA256; item 2 requires a valid T3 ON night result, and the contact sheet shows it. Existing saved rows lack the new observation and therefore cannot be promoted to PASS. Item 5 remains PENDING-OWNER even when the ceiling passes; dark signs/windows need a separate appearance judgment.
+
+Proposed, **unapplied**, separate owner-gated patch for `js/gfx/kits/runtime.js`: trace the actual near-right sign/face material and additive emission into the T3 night program, then clamp the sign/face emissive gain to approximately 1.0 in linear space before bloom. Preserve the sign atlas mask/colour and limit gain to emissive sign/light surfaces so an entire facade plane cannot become a bloom source. Inspect the current pre-bloom input and threshold; do not lower the bloom threshold or globally raise exposure to recover dark signs. Keep dark facade diffuse planes below the bloom threshold and preserve the correct sign/upper-window light schedules. T3 currently has no T1-only `kitSignFaceGain` marker, so changing that T1 multiplier alone would not diagnose this T3 fault. If the responsible shader/bloom code lies outside runtime.js, route that additional edit to its owner rather than assume a runtime clamp fixes it. Verify paired T3 21:00 FULL frames at the original pose/ROI, readable “CÀ PHÊ” and lit upper windows, zero white slab fraction, day/phone/OFF identity and unchanged budgets. No `js/**`, bloom threshold, exposure or gain was edited in this job.
+
+### Follow-up validation and remaining gates
+
+`node --test tests/gfx_xb2chfu_gateb.test.mjs` passes 38/38, zero skips/TODO (`gateb-final.tap`). The original suite passed 28/28 before edits (`baseline-gateb.tap`); the new 38-case suite against the original validator has 30 pass / 8 fail (`new-tests-on-base.tap`), including OFF-null acceptance, renderer policy and white-slab detection. The negative control imports the unchanged original module; it does not substitute a module-missing error.
+
+The required selector ran only 43/1360 affected files, not the full suite:
+
+```sh
+node /work/attach/primer/test_select.mjs --base 985d926872fbcf9d43141ac6929772414650ef66 --concurrency 1 --run
+```
+
+```text
+TEST_SELECT pass=473 fail=3 files=43 ms=1540105 skip=20
+```
+
+| Failing assertion | Classification and identical baseline evidence |
+| --- | --- |
+| E10 every pinned Git, host or box input declares its environment contract | BASE-OWNED; same `ERR_ASSERTION` at line 83, missing declarations for `tests/npc5/nk1b.test.mjs` and `tests/v2/nx117_talk_lifecycle.test.mjs`; `base-e10.tap`. |
+| NXJc native origin Start remains reachable with the production stylesheet cascade | BASE-OWNED; same `Timeout 300000ms` at `tools/qa/nxj_origin_viewports.mjs:101:14`, same required Start readiness; `base-ui.tap` and both `selector-ui-{candidate,base}/summary.json`. |
+| NXJcc native saving focus stays in the active dialog after disabling, resizing and both Tab directions | BASE-OWNED; same saved failed `runProbe` result also leaves the required saving-focus row absent on both trees; `base-ui.tap`, same producer timeout as above. |
+
+`test-select.log`, `test-select-command.json` and `selector-failures.json` retain all counts and fingerprints. UI classification uses an untouched base worktree with all 1,399 ignored lite files matching byte-for-byte (`ui-base-assets-proof.json`). The first base UI attempt lacked those ignored inputs and is excluded; the matched repeat supplies the final attribution. Pages tests finish identically on base and candidate (48 pass, zero fail, four skips); absent pinned Git-object messages are retained, not treated as a successful asset audit. Other ENV skips remain skips. No candidate-introduced failure is established by this run.
+
+Only the four declared paths are changed; `KNOWLEDGE.md` is append-only relative to the dispatch snapshot. Runtime, assets, existing thresholds, probe/comparator/PNG decoder and all denylisted gameplay surfaces remain byte-identical. No new hardware frames or original host-list reanalysis are claimed. Gate B retains default DPR failures, item 2 settings/pair failures, coverage below ten, an unmeasured ceiling on unavailable owner PNGs, and PENDING-OWNER night appearance. The separate runtime emission proposal and street route remain unapplied.
+
+
+STATUS: NO-GO: default phone renderer DPR requirement still fails pending owner cap decision; item 2 settings/pair failures; resident LOD0 below ten (original host lists unavailable); T3 21:00 slab/dark sign/windows PENDING-OWNER and owner-PNG ceiling unmeasured; health base-owned/intermittent (noibo FAIL, branch PASS); selector 473 pass/3 base-owned fail/20 skip
