@@ -11,9 +11,13 @@ import {createJobHost} from '../../js/shared/v2/jobs/host.js';
 const kernelURL=new URL('../src/game/v2/service_work.js',import.meta.url);
 const kernel=fs.existsSync(kernelURL)?await import(kernelURL):null;
 export const SERVICE_KIND='repair';
+const dir0=new URL('../src/game/v2/features/',import.meta.url);
+// Kinds a real svc_* feature provides; the fixture steps aside for them and the expected list follows them.
+const realKinds=(await Promise.all(fs.readdirSync(dir0).filter(n=>/^svc_[a-z0-9_]+\.js$/.test(n)).map(async n=>(await import(new URL(n,dir0))).SERVICE_KIND))).filter(Boolean);
+const expectedKinds=[...new Set(['eat','fleet_rental','ride',SERVICE_KIND,...realKinds])].sort();
 // Test-only feature: always injected through G0c, never written into features/.
 export async function register(app,ctx){
- if(ctx?.enabled===false)return;
+ if(ctx?.enabled===false||realKinds.includes(SERVICE_KIND))return;
  const jobs=await i1Server(app).jobs();
  const p={jobId:()=> 'sua_xe',quote:async()=>({price:6000}),
   verify:async()=>({seconds:60,quality:1}),deliver:async()=>{}};
@@ -55,9 +59,9 @@ for(const [name,order] of [['sorted',sorted],['reversed',[...sorted].reverse()],
   let run;
   try{
    run=await bootTestServer({}, {config,features});
-   assert.deepEqual(beforeListen,{linked:true,providers:['eat','fleet_rental','repair','ride']});
+   assert.deepEqual(beforeListen,{linked:true,providers:expectedKinds});
    assert.equal(recorded.filter(n=>n===SERVICE_KIND).length,1);
-   await i1Server(run.app).ready('jobs4');assert.equal(recorded.length,4);
+   await i1Server(run.app).ready('jobs4');assert.equal(recorded.length,expectedKinds.length);
    assert.equal(run.app.has('tourPhoto'),true);
    assert.equal((await fetch(run.game+'/v1/services/repair/work',{method:'POST',headers:{'content-type':'application/json'},body:'{}'})).status,401);
   }finally{if(typeof seenApp?.stop==='function')await seenApp.stop('nxwg-boot');}

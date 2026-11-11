@@ -17,6 +17,9 @@ let stops = [];
 if (g.hpReadyMs) {
   await g.pg.waitForTimeout(3000);
   await g.cleanUI();
+  // Fresh v2 sessions mount this panel asynchronously, outside the title/HUD.
+  // Extend screenshot-only cleanup to late mounts without choosing an origin.
+  await g.pg.addStyleTag({ content: '.v2-origin-layer { display: none !important; }' });
   // --- chọn điểm đứng (trong trang: cần scene thật để bắn tia) ---
   stops = await g.pg.evaluate(async (maxCandidates) => {
     const hp = window.__hp, THREE = hp.THREE;
