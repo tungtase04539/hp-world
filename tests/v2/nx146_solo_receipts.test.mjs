@@ -322,7 +322,7 @@ test('NX146 real help success and its +8 receipt survive two fresh native proces
       points:state.state.npcs[row.leadNpcId].points,receipts:Object.keys(store.get('npc80:A').completionReceipts).length}));
     npc.dispose(); service.dispose();
   `;
-  const run = () => JSON.parse(execFileSync(process.execPath, ['--import', fileURLToPath(new URL('../net/register.mjs', import.meta.url)),
+  const run = () => JSON.parse(execFileSync(process.execPath, ['--import', new URL('../net/register.mjs', import.meta.url).href,
     '--input-type=module', '-e', script, directory, JSON.stringify(done.startIntent), JSON.stringify(done.submitIntent)],
   { cwd: fileURLToPath(new URL('../../', import.meta.url)), encoding: 'utf8', timeout: 30000 }));
   const first = run(), second = run();
