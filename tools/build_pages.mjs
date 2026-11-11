@@ -30,6 +30,7 @@
 //  5. In bảng tóm tắt (số tệp, MB, tệp lớn nhất).
 // Thư mục --out chỉ bị xoá/ghi đè khi có tệp đánh dấu <out>.build.json do chính công cụ này ghi (không xoá thư mục lạ).
 import fs from 'node:fs';
+import {withPagesPublication, preparePagesCandidate, publishPagesCandidate} from './pages_publish.mjs';
 import path from 'node:path';
 import os from 'node:os';
 import { execFileSync } from 'node:child_process';
@@ -1032,17 +1033,11 @@ export function summarize(plan) {
 export function buildPages({ repo = repoRoot(), commit = 'HEAD', out = DEFAULT_OUT, manifest = null, targetProject = null, withCityx = false } = {}) {
   const p = planBuild({ repo, commit, manifest, targetProject, withCityx });
   if (p.errors.length) { const e = new Error('TỪ CHỐI DỰNG:\n  - ' + p.errors.join('\n  - ')); e.errors = p.errors; throw e; }
-  out = path.resolve(out);
+  return withPagesPublication({out, protectPaths: [repo]}, publication => {
+  out = publication.out;
   const marker = out + '.build.json';
-  if (fs.existsSync(out) && !fs.existsSync(marker)) throw new Error(`${out} đã có nhưng không do build_pages tạo (thiếu ${marker}) — không xoá. Chọn --out khác.`);
-  // Dựng vào <out>.tmp TRƯỚC, chỉ khi xong mới thay bản cũ — bản cũ không bị mất nếu dựng lỗi giữa chừng.
-  const tmp = out + '.tmp';
-  if (fs.existsSync(tmp)) {
-    if (!fs.existsSync(path.join(tmp, '.hpw_pages_tmp'))) throw new Error(`${tmp} đã có nhưng không do build_pages tạo — không xoá.`);
-    fs.rmSync(tmp, { recursive: true, force: true });
-  }
-  fs.mkdirSync(tmp, { recursive: true });
-  fs.writeFileSync(path.join(tmp, '.hpw_pages_tmp'), '');
+  // Keep <out>.tmp and .hpw_pages_tmp under the publication lease.
+  const tmp = preparePagesCandidate(publication);
   let whole = null;   // blob của GLB đang chia phần (các phần của một tệp nằm liền nhau trong kế hoạch) — đọc một lần
   for (const e of p.plan) {
     const dst = path.join(tmp, ...e.path.split('/'));
@@ -1066,22 +1061,10 @@ export function buildPages({ repo = repoRoot(), commit = 'HEAD', out = DEFAULT_O
     if (h.digest('hex') !== want) throw new Error(`${s.path}: các phần ghi ra nối lại KHÁC bản gốc`);
     s.sha256 = want;
   }
-  if (fs.existsSync(out)) {
-    // Windows: thư mục đang là thư mục làm việc của tiến trình khác (vd. `python -m http.server` chạy TRONG dist) → EPERM.
-    try { fs.rmSync(out, { recursive: true, force: true }); }
-    catch (e) { throw new Error(`Không xoá được bản cũ ${out} (${e.code}) — tắt chương trình đang dùng thư mục này (vd. http.server chạy trong dist; dùng: python -m http.server <cổng> --directory <dist>) rồi chạy lại. Bản mới nằm ở ${tmp}.`); }
-  }
-  // Windows scanner/indexer handles can briefly hold a newly written directory.
-  // Keep atomic publication and retry only transient sharing failures.
-  for(let attempt=0;;attempt++){
-    try{fs.renameSync(tmp,out);break;}
-    catch(error){if(process.platform!=='win32'||!['EPERM','EBUSY','EACCES'].includes(error.code)||attempt>=5)throw error;
-      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,100*2**attempt);}
-  }
-  fs.rmSync(path.join(out, '.hpw_pages_tmp'));
   const summary = summarize(p.plan);
-  fs.writeFileSync(marker, JSON.stringify({ sha: p.sha, assetsSha: p.assetsSha, builtAt: new Date().toISOString(), summary, skippedIp: p.skippedIp, skippedRelease: p.skippedRelease, partBytes: p.partBytes, split: p.split, provenance: p.provenance, provenanceHits: p.provenanceHits, signKnown: p.signKnown, files: p.plan.map((e) => [e.path, e.size]) }, null, 1));
+  publishPagesCandidate({publication, out, marker, receipt: JSON.stringify({ sha: p.sha, assetsSha: p.assetsSha, builtAt: new Date().toISOString(), summary, skippedIp: p.skippedIp, skippedRelease: p.skippedRelease, partBytes: p.partBytes, split: p.split, provenance: p.provenance, provenanceHits: p.provenanceHits, signKnown: p.signKnown, files: p.plan.map((e) => [e.path, e.size]) }, null, 1)});
   return { ...p, out, summary };
+  });
 }
 
 // ---------- CLI ----------
