@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
-import {occupiedLocations,checklistVerdict,installPageAudit} from '../tools/qa/gfx/xb2chfu_gateb.mjs';
+import * as gateB from '../tools/qa/gfx/xb2chfu_gateb.mjs';
+const {occupiedLocations,checklistVerdict,installPageAudit,luminanceCeiling}=gateB;
 
 // The row schema mirrors captureGateB's raw evidence. Four additive lanes form
 // one checklist; a boolean/status supplied by a caller is never a substitute.
@@ -17,7 +18,11 @@ function fixture(){
   const residentCells=Array.from({length:10},(_,i)=>({id:'lod0:'+i,lod:0,indices:[i]}));
   const snapshot={kitsState:{on:true,cells:{lod0:10}},residentCells,residentBuildings:[{index:1}],unchangedBudgets:true,budgetMatchesInitial:true,budget:{radius:[25,250],expectedRadius:[25,250],profileBudget:{kitLodRadiusM:[25,250]}},budgetSourceHashes:Object.fromEntries(['js/gfx/budget.js','js/gfx/kits/runtime.js','js/gfx/kits/render_consts.js'].map(file=>[file,'0'.repeat(64)]))};
   rows.push({item:1,...common,...renderer,chromeVersion:'157.0.8103.39',gpu:'ANGLE (hardware adapter Direct3D11 vs_5_0 ps_5_0, D3D11)',requested,assetFallbacks:[]});
-  rows.push({item:2,...common,assetFallbacks:[],captures:['day','night'].map(condition=>({tier,kits,condition,time:condition==='day'?10/24:21/24,requested,pose,settings:{...settings,dayNightTime:condition==='day'?10/24:21/24},snapshot:{camera,renderer},png:profile+'-'+kits+'-'+condition+'.png',sha256:'a'.repeat(64),url:'http://127.0.0.1:1234/index.html?qa=1'+(kits?'&gfx2=kits':'')}))});
+  rows.push({item:2,...common,assetFallbacks:[],captures:['day','night'].map(condition=>{
+   const png=profile+'-'+kits+'-'+condition+'.png',sha256='a'.repeat(64);
+   const ceiling={status:'PASS',ceiling:.98,maxFraction:0,colourSpace:'sRGB-decoded PNG',roi:{x:2,y:1,width:2,height:2},image:{width:4,height:4},pixels:4,aboveCeiling:0,fractionAboveCeiling:0,reasons:[],png,sha256};
+   return {tier,kits,condition,time:condition==='day'?10/24:21/24,requested,pose,settings:{...settings,dayNightTime:condition==='day'?10/24:21/24},snapshot:{camera,renderer},png,sha256,url:'http://127.0.0.1:1234/index.html?qa=1'+(kits?'&gfx2=kits':''),...(tier===3&&kits&&condition==='night'?{luminanceCeiling:ceiling}:{})};
+  })});
   rows.push({item:3,...common,snapshots:kits?[snapshot]:[]});
   rows.push({item:4,...common,installedBeforeWorld:true,audits:[{links:[{linked:true,attributes:[{name:'instanceMatrix',type:35676,size:1,location:2}]}],shaderErrors:[],glErrors:[]}],shaderConsoleErrors:[],programFallbacks:0,legacyFallbacks:0});
   rows.push({item:5,...common,status:'PASS',lookDecision:'PASS',evidence:['contact.html']});
@@ -25,7 +30,7 @@ function fixture(){
  }
  return rows;
 }
-const status=(rows,item)=>checklistVerdict(rows).items.find(r=>r.item===item).status;
+const status=(rows,item,options)=>checklistVerdict(rows,options).items.find(r=>r.item===item).status;
 
 test('Gate B: instanceMatrix mat4 occupies four actual locations',()=>{
  assert.deepEqual(occupiedLocations([{name:'instanceMatrix',type:35676,size:1,location:5}]),{locations:[5,6,7,8],count:4,highest:8,valid:true,errors:[]});
@@ -148,4 +153,93 @@ test('Gate B: snapshot drain observes errors from an unwrapped GL call',()=>{
  vm.runInNewContext('('+installPageAudit.toString()+')()',context);const gl=new FakeGL();gl.drawArrays();gl.unwrappedCall();
  assert.equal(context.__xb2chfuGateB.glErrors.length,0);context.__xb2chfuGateBDrain();
  assert.equal(context.__xb2chfuGateB.glErrors[0].method,'snapshotDrain');assert.equal(context.__xb2chfuGateB.glErrors[0].error,1282);assert.doesNotThrow(()=>JSON.stringify(context.__xb2chfuGateB));
+});
+
+test('Gate B: OFF null graphics profiles pass items one and six with measured tier',()=>{
+ const rows=fixture();
+ for(const row of rows.filter(r=>!r.kits&&[1,6].includes(r.item))){row.profile=null;if(row.reloads)for(const reload of row.reloads)reload.profile=null;}
+ assert.equal(status(rows,1),'PASS');assert.equal(status(rows,6),'PASS');
+ // reportRows retains the requested lane profile while reloads carry the
+ // independently observed renderer profile (null with no gfx2 flag).
+ for(const row of rows.filter(r=>!r.kits&&r.item===6))row.profile='T'+row.tier;
+ assert.equal(status(rows,6),'PASS');
+});
+test('Gate B: ON null or missing profiles still fail items one and six',()=>{
+ for(const tier of [1,3])for(const profile of [null,undefined])for(const item of [1,6]){
+  const rows=fixture();rows.find(r=>r.item===item&&r.kits&&r.tier===tier).profile=profile;assert.equal(status(rows,item),'FAIL');
+ }
+ for(const tier of [1,3]){const rows=fixture();for(const reload of rows.find(r=>r.item===6&&r.kits&&r.tier===tier).reloads)reload.profile=null;assert.equal(status(rows,6),'FAIL');}
+});
+test('Gate B: OFF null profile never waives tier, lane, reload origin or worker rules',()=>{
+ for(const item of [1,6]){
+  const rows=fixture(),row=rows.find(r=>r.item===item&&!r.kits);row.profile=null;row.tier=1;assert.equal(status(rows,item),'FAIL');
+ }
+ for(const change of [r=>r.lane='phone-off',r=>r.reloads[1].origin='http://another',r=>r.reloads[1].workerTimeouts=1,r=>r.pageErrors.push('error')]){
+  const rows=fixture(),row=rows.find(r=>r.item===6&&!r.kits);row.profile=null;for(const reload of row.reloads)reload.profile=null;change(row);assert.equal(status(rows,6),'FAIL');
+ }
+ for(const profile of [undefined,'','T0','T1'])for(const item of [1,6]){
+  const rows=fixture();rows.find(r=>r.item===item&&!r.kits&&r.tier===3).profile=profile;assert.equal(status(rows,item),'FAIL');
+ }
+});
+
+const productCaps={'pc-off':1,'pc-on':1,'phone-off':1,'phone-on':1.5};
+function cappedFixture(caps=productCaps){
+ const rows=fixture();
+ for(const row of rows){
+  const dpr=caps[row.lane];
+  const cap=renderer=>{renderer.rendererDpr=dpr;renderer.drawingBuffer={width:Math.floor(renderer.viewport.width*dpr),height:Math.floor(renderer.viewport.height*dpr)};};
+  if(row.item===1)cap(row);if(row.item===2)for(const capture of row.captures)cap(capture.snapshot.renderer);
+ }
+ return rows;
+}
+test('Gate B: capped renderer fails by default and needs explicit per-lane owner DPR policy',()=>{
+ const rows=cappedFixture(),options={expectedRendererDpr:productCaps};
+ for(const item of [1,2]){assert.equal(status(rows,item),'FAIL');assert.equal(status(rows,item,options),'PASS');}
+ assert.deepEqual(checklistVerdict(rows,options).items.map(r=>r.status),['PASS','PASS','PASS','PASS','PENDING-OWNER','PASS']);
+ const partial={expectedRendererDpr:{'phone-off':1,'phone-on':1.5}};
+ for(const item of [1,2])assert.equal(status(rows,item,partial),'PASS');
+});
+test('Gate B: scalar renderer DPR override keeps context DPR and drawing-buffer checks',()=>{
+ const rows=cappedFixture(Object.fromEntries(Object.keys(productCaps).map(lane=>[lane,1]))),options={expectedRendererDpr:1};
+ for(const item of [1,2])assert.equal(status(rows,item,options),'PASS');
+ const context=clone(rows);context.find(r=>r.item===1&&r.tier===1).contextDpr=1;assert.equal(status(context,1,options),'FAIL');
+ const capture=clone(rows);capture.find(r=>r.item===2&&r.tier===1).captures[0].snapshot.renderer.contextDpr=1;assert.equal(status(capture,2,options),'FAIL');
+ for(const item of [1,2]){
+  const changed=clone(rows),row=changed.find(r=>r.item===item&&r.tier===1),renderer=item===1?row:row.captures[0].snapshot.renderer;renderer.drawingBuffer.width++;
+  assert.equal(status(changed,item,options),'FAIL');
+ }
+});
+test('Gate B: invalid renderer DPR overrides fail closed',()=>{
+ for(const value of [null,0,-1,NaN,Infinity,'1.5',[],true])for(const expectedRendererDpr of [value,{'phone-on':value}]){
+  const rows=fixture();for(const item of [1,2])assert.equal(status(rows,item,{expectedRendererDpr}),'FAIL',String(value));
+ }
+ const rows=cappedFixture();rows.find(r=>r.item===1).gpu='ANGLE (SwiftShader D3D11)';assert.equal(status(rows,1,{expectedRendererDpr:productCaps}),'FAIL');
+ rows.find(r=>r.item===3&&r.kits).snapshots[0].kitsState.cells.lod0=9;assert.equal(status(rows,3,{expectedRendererDpr:productCaps}),'FAIL');
+});
+
+function image(width=4,height=4,colour=[128,128,128,255]){
+ return {width,height,data:Uint8Array.from({length:width*height*4},(_,i)=>colour[i%4])};
+}
+const nearRight={x:2,y:1,width:2,height:2};
+test('Gate B: near-right ceiling passes un-clipped pixels and detects a white emissive slab',()=>{
+ const clean=luminanceCeiling(image(),nearRight);assert.equal(clean.status,'PASS');assert.equal(clean.fractionAboveCeiling,0);assert.equal(clean.pixels,4);
+ const slab=image();for(const [x,y]of [[2,1],[3,1]])slab.data.set([255,255,255,255],(y*slab.width+x)*4);
+ const result=luminanceCeiling(slab,nearRight);assert.equal(result.status,'FAIL');assert.equal(result.aboveCeiling,2);assert.equal(result.fractionAboveCeiling,.5);
+});
+test('Gate B: clipping uses linear sRGB luminance, not maximum channel or whole-image pixels',()=>{
+ assert.equal(luminanceCeiling(image(4,4,[252,252,252,255]),nearRight).status,'PASS');
+ assert.equal(luminanceCeiling(image(4,4,[253,253,253,255]),nearRight).status,'FAIL');
+ assert.equal(luminanceCeiling(image(4,4,[255,0,0,255]),nearRight).status,'PASS');
+ const outside=image();outside.data.set([255,255,255,255],0);assert.equal(luminanceCeiling(outside,nearRight).status,'PASS');
+ const single=image();single.data.set([255,255,255,255],(1*4+2)*4);assert.equal(luminanceCeiling(single,nearRight).fractionAboveCeiling,.25);
+});
+test('Gate B: missing, empty, out-of-frame or transparent ROI cannot pass ceiling',()=>{
+ for(const roi of [undefined,null,{...nearRight,width:0},{...nearRight,x:-1},{...nearRight,x:4},{...nearRight,y:.5}])assert.equal(luminanceCeiling(image(),roi).status,'FAIL');
+ for(const value of [null,{width:4,height:4,data:new Uint8Array(4)},image(4,4,[128,128,128,0])])assert.equal(luminanceCeiling(value,nearRight).status,'FAIL');
+});
+test('Gate B: T3 ON night ceiling proof is required, bound to PNG and cannot be replaced by PASS',()=>{
+ const changes=[c=>delete c.luminanceCeiling,c=>c.luminanceCeiling={status:'PASS'},c=>c.luminanceCeiling.aboveCeiling=1,c=>c.luminanceCeiling.fractionAboveCeiling=.1,
+  c=>c.luminanceCeiling.ceiling=1,c=>c.luminanceCeiling.maxFraction=.1,c=>c.luminanceCeiling.pixels=0,c=>c.luminanceCeiling.roi.width=0,
+  c=>c.luminanceCeiling.sha256='b'.repeat(64),c=>c.luminanceCeiling.png='another.png',c=>c.luminanceCeiling.reasons.push('nonopaque')];
+ for(const change of changes){const rows=fixture(),capture=rows.find(r=>r.item===2&&r.tier===3&&r.kits).captures.find(c=>c.condition==='night');change(capture);assert.equal(status(rows,2),'FAIL');assert.equal(status(rows,5),'PENDING-OWNER');}
 });
