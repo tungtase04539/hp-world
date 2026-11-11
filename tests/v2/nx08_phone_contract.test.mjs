@@ -14,6 +14,8 @@ for(const [name,file] of [
  assert.equal(result.timedOut,false,result.output);
  assert.ok(result.tests>0&&result.pass>0,'child must execute substantive cases: '+result.output);
  assert.equal(result.skipped,0,result.output);assert.equal(result.cancelled,0,result.output);
+ assert.equal(result.todoCount,0,result.output);assert.equal(result.fail,0,result.output);assert.equal(result.signal,null,result.output);
+ assert.doesNotMatch(result.output,/^\s*not ok /m,'nested failures must remain visible');
  assert.doesNotMatch(result.output,/ERR_MODULE_NOT_FOUND|NX08 owner unavailable|NX08 CDP deadline/);
  assert.equal(result.code,0,`${name}: shipped behavior must pass the existing paths\n${result.output}`);
 });

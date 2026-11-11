@@ -37,7 +37,8 @@
       ],
       "tint": "teal",
       "jobGroup": "cang",
-      "sourceFile": "assets/icons/job-boc-xep.svg"
+      "sourceId": "D2:job-boc-xep",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "job-lai-cau",
@@ -52,7 +53,8 @@
       ],
       "tint": "teal",
       "jobGroup": "cang",
-      "sourceFile": "assets/icons/job-lai-cau.svg"
+      "sourceId": "D2:job-lai-cau",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "job-hoa-tieu",
@@ -67,7 +69,8 @@
       ],
       "tint": "teal",
       "jobGroup": "cang",
-      "sourceFile": "assets/icons/job-hoa-tieu.svg"
+      "sourceId": "D2:job-hoa-tieu",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "job-tho-han",
@@ -82,7 +85,8 @@
       ],
       "tint": "teal",
       "jobGroup": "cang",
-      "sourceFile": "assets/icons/job-tho-han.svg"
+      "sourceId": "D2:job-tho-han",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "job-dau-bep",
@@ -97,7 +101,8 @@
       ],
       "tint": "accent",
       "jobGroup": "am-thuc",
-      "sourceFile": "assets/icons/job-dau-bep.svg"
+      "sourceId": "D2:job-dau-bep",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "job-banh-da-cua",
@@ -112,7 +117,8 @@
       ],
       "tint": "accent",
       "jobGroup": "am-thuc",
-      "sourceFile": "assets/icons/job-banh-da-cua.svg"
+      "sourceId": "D2:job-banh-da-cua",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "job-nem-cua-be",
@@ -127,7 +133,8 @@
       ],
       "tint": "accent",
       "jobGroup": "am-thuc",
-      "sourceFile": "assets/icons/job-nem-cua-be.svg"
+      "sourceId": "D2:job-nem-cua-be",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "job-banh-mi-que",
@@ -142,7 +149,8 @@
       ],
       "tint": "accent",
       "jobGroup": "am-thuc",
-      "sourceFile": "assets/icons/job-banh-mi-que.svg"
+      "sourceId": "D2:job-banh-mi-que",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "job-tra-da",
@@ -157,7 +165,8 @@
       ],
       "tint": "accent",
       "jobGroup": "am-thuc",
-      "sourceFile": "assets/icons/job-tra-da.svg"
+      "sourceId": "D2:job-tra-da",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "job-ca-phe",
@@ -172,7 +181,8 @@
       ],
       "tint": "accent",
       "jobGroup": "am-thuc",
-      "sourceFile": "assets/icons/job-ca-phe.svg"
+      "sourceId": "D2:job-ca-phe",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "job-xe-om",
@@ -187,7 +197,8 @@
       ],
       "tint": "sun",
       "jobGroup": "van-tai",
-      "sourceFile": "assets/icons/job-xe-om.svg"
+      "sourceId": "D2:job-xe-om",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "job-giao-hang",
@@ -202,7 +213,8 @@
       ],
       "tint": "sun",
       "jobGroup": "van-tai",
-      "sourceFile": "assets/icons/job-giao-hang.svg"
+      "sourceId": "D2:job-giao-hang",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "job-taxi",
@@ -217,7 +229,8 @@
       ],
       "tint": "sun",
       "jobGroup": "van-tai",
-      "sourceFile": "assets/icons/job-taxi.svg"
+      "sourceId": "D2:job-taxi",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "job-xe-tai",
@@ -233,7 +246,8 @@
       ],
       "tint": "sun",
       "jobGroup": "van-tai",
-      "sourceFile": "assets/icons/job-xe-tai.svg"
+      "sourceId": "D2:job-xe-tai",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "job-chup-anh",
@@ -249,7 +263,8 @@
       ],
       "tint": "green",
       "jobGroup": "dich-vu",
-      "sourceFile": "assets/icons/job-chup-anh.svg"
+      "sourceId": "D2:job-chup-anh",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "job-huong-dan-vien",
@@ -264,7 +279,8 @@
       ],
       "tint": "green",
       "jobGroup": "dich-vu",
-      "sourceFile": "assets/icons/job-huong-dan-vien.svg"
+      "sourceId": "D2:job-huong-dan-vien",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "job-sua-xe",
@@ -280,7 +296,8 @@
       ],
       "tint": "green",
       "jobGroup": "dich-vu",
-      "sourceFile": "assets/icons/job-sua-xe.svg"
+      "sourceId": "D2:job-sua-xe",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "job-ban-hang-cho",
@@ -295,7 +312,8 @@
       ],
       "tint": "green",
       "jobGroup": "dich-vu",
-      "sourceFile": "assets/icons/job-ban-hang-cho.svg"
+      "sourceId": "D2:job-ban-hang-cho",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "job-ngu-dan",
@@ -311,7 +329,8 @@
       ],
       "tint": "green",
       "jobGroup": "dich-vu",
-      "sourceFile": "assets/icons/job-ngu-dan.svg"
+      "sourceId": "D2:job-ngu-dan",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "job-nghe-si",
@@ -326,7 +345,8 @@
       ],
       "tint": "green",
       "jobGroup": "tu-do",
-      "sourceFile": "assets/icons/job-nghe-si.svg"
+      "sourceId": "D2:job-nghe-si",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "tier-hoc-viec",
@@ -339,7 +359,8 @@
         "G2"
       ],
       "tint": "ink-2",
-      "sourceFile": "assets/icons/tier-hoc-viec.svg"
+      "sourceId": "D2:tier-hoc-viec",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "tier-tho",
@@ -352,7 +373,8 @@
         "G2"
       ],
       "tint": "teal",
-      "sourceFile": "assets/icons/tier-tho.svg"
+      "sourceId": "D2:tier-tho",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "tier-tho-ca",
@@ -365,7 +387,8 @@
         "G2"
       ],
       "tint": "green",
-      "sourceFile": "assets/icons/tier-tho-ca.svg"
+      "sourceId": "D2:tier-tho-ca",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "tier-chu",
@@ -380,7 +403,8 @@
         "G9"
       ],
       "tint": "sun",
-      "sourceFile": "assets/icons/tier-chu.svg"
+      "sourceId": "D2:tier-chu",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "need-bung-no",
@@ -394,7 +418,8 @@
         "G4"
       ],
       "tint": "sun",
-      "sourceFile": "assets/icons/need-bung-no.svg"
+      "sourceId": "D2:need-bung-no",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "need-suc",
@@ -407,7 +432,8 @@
         "G1"
       ],
       "tint": "green",
-      "sourceFile": "assets/icons/need-suc.svg"
+      "sourceId": "D2:need-suc",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "buff-sang-khoai",
@@ -421,7 +447,8 @@
         "G4"
       ],
       "tint": "sun",
-      "sourceFile": "assets/icons/buff-sang-khoai.svg"
+      "sourceId": "D2:buff-sang-khoai",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "need-ngu",
@@ -435,7 +462,8 @@
         "G7"
       ],
       "tint": "teal",
-      "sourceFile": "assets/icons/need-ngu.svg"
+      "sourceId": "D2:need-ngu",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "need-nghi",
@@ -449,7 +477,8 @@
         "G15"
       ],
       "tint": "green",
-      "sourceFile": "assets/icons/need-nghi.svg"
+      "sourceId": "D2:need-nghi",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "status-uot",
@@ -462,7 +491,8 @@
         "G1"
       ],
       "tint": "teal",
-      "sourceFile": "assets/icons/status-uot.svg"
+      "sourceId": "D2:status-uot",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "status-nang",
@@ -476,7 +506,8 @@
         "G3"
       ],
       "tint": "alert",
-      "sourceFile": "assets/icons/status-nang.svg"
+      "sourceId": "D2:status-nang",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "status-ao-mua",
@@ -490,7 +521,8 @@
         "G5"
       ],
       "tint": "teal",
-      "sourceFile": "assets/icons/status-ao-mua.svg"
+      "sourceId": "D2:status-ao-mua",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "evt-mua-rao",
@@ -503,7 +535,8 @@
         "G15"
       ],
       "tint": "teal",
-      "sourceFile": "assets/icons/evt-mua-rao.svg"
+      "sourceId": "D2:evt-mua-rao",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "evt-tau-vao-cang",
@@ -517,7 +550,8 @@
         "G3"
       ],
       "tint": "teal",
-      "sourceFile": "assets/icons/evt-tau-vao-cang.svg"
+      "sourceId": "D2:evt-tau-vao-cang",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "evt-xe-chet-may",
@@ -531,7 +565,8 @@
         "G6"
       ],
       "tint": "alert",
-      "sourceFile": "assets/icons/evt-xe-chet-may.svg"
+      "sourceId": "D2:evt-xe-chet-may",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "evt-khach-lac",
@@ -545,7 +580,8 @@
         "G6"
       ],
       "tint": "sun",
-      "sourceFile": "assets/icons/evt-khach-lac.svg"
+      "sourceId": "D2:evt-khach-lac",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "evt-dam-cuoi",
@@ -560,7 +596,8 @@
         "G4"
       ],
       "tint": "accent",
-      "sourceFile": "assets/icons/evt-dam-cuoi.svg"
+      "sourceId": "D2:evt-dam-cuoi",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "evt-cho-phien",
@@ -574,7 +611,8 @@
         "G6"
       ],
       "tint": "sun",
-      "sourceFile": "assets/icons/evt-cho-phien.svg"
+      "sourceId": "D2:evt-cho-phien",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "evt-ca-ve-ben",
@@ -588,7 +626,8 @@
         "G6"
       ],
       "tint": "teal",
-      "sourceFile": "assets/icons/evt-ca-ve-ben.svg"
+      "sourceId": "D2:evt-ca-ve-ben",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "evt-ket-xe",
@@ -602,7 +641,8 @@
         "G5"
       ],
       "tint": "alert",
-      "sourceFile": "assets/icons/evt-ket-xe.svg"
+      "sourceId": "D2:evt-ket-xe",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "evt-mat-dien",
@@ -615,7 +655,8 @@
         "G15"
       ],
       "tint": "ink-2",
-      "sourceFile": "assets/icons/evt-mat-dien.svg"
+      "sourceId": "D2:evt-mat-dien",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "evt-le-den-dinh",
@@ -629,7 +670,8 @@
         "G6"
       ],
       "tint": "accent",
-      "sourceFile": "assets/icons/evt-le-den-dinh.svg"
+      "sourceId": "D2:evt-le-den-dinh",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "evt-chim-meo",
@@ -643,7 +685,8 @@
         "G12"
       ],
       "tint": "green",
-      "sourceFile": "assets/icons/evt-chim-meo.svg"
+      "sourceId": "D2:evt-chim-meo",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "evt-dem-nhac",
@@ -657,7 +700,8 @@
         "G6"
       ],
       "tint": "sun",
-      "sourceFile": "assets/icons/evt-dem-nhac.svg"
+      "sourceId": "D2:evt-dem-nhac",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "tr-xe-buyt",
@@ -670,7 +714,8 @@
         "G15"
       ],
       "tint": "teal",
-      "sourceFile": "assets/icons/tr-xe-buyt.svg"
+      "sourceId": "D2:tr-xe-buyt",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "tr-tram-buyt",
@@ -683,7 +728,8 @@
         "G15"
       ],
       "tint": "teal",
-      "sourceFile": "assets/icons/tr-tram-buyt.svg"
+      "sourceId": "D2:tr-tram-buyt",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "tr-pha",
@@ -696,7 +742,8 @@
         "G15"
       ],
       "tint": "teal",
-      "sourceFile": "assets/icons/tr-pha.svg"
+      "sourceId": "D2:tr-pha",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "tr-do",
@@ -709,7 +756,8 @@
         "G15"
       ],
       "tint": "teal",
-      "sourceFile": "assets/icons/tr-do.svg"
+      "sourceId": "D2:tr-do",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "tr-ben",
@@ -722,7 +770,8 @@
         "G15"
       ],
       "tint": "teal",
-      "sourceFile": "assets/icons/tr-ben.svg"
+      "sourceId": "D2:tr-ben",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "tr-cay-xang",
@@ -736,7 +785,8 @@
         "G5"
       ],
       "tint": "sun",
-      "sourceFile": "assets/icons/tr-cay-xang.svg"
+      "sourceId": "D2:tr-cay-xang",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "tr-binh-xang",
@@ -749,7 +799,8 @@
         "G5"
       ],
       "tint": "sun",
-      "sourceFile": "assets/icons/tr-binh-xang.svg"
+      "sourceId": "D2:tr-binh-xang",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "tr-di-bo",
@@ -762,7 +813,8 @@
         "G15"
       ],
       "tint": "ink-2",
-      "sourceFile": "assets/icons/tr-di-bo.svg"
+      "sourceId": "D2:tr-di-bo",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "tr-xe-dap",
@@ -776,7 +828,8 @@
         "G15"
       ],
       "tint": "ink-2",
-      "sourceFile": "assets/icons/tr-xe-dap.svg"
+      "sourceId": "D2:tr-xe-dap",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "tr-xe-may",
@@ -790,7 +843,8 @@
         "G15"
       ],
       "tint": "ink-2",
-      "sourceFile": "assets/icons/tr-xe-may.svg"
+      "sourceId": "D2:tr-xe-may",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "tr-o-to",
@@ -804,7 +858,8 @@
         "G15"
       ],
       "tint": "ink-2",
-      "sourceFile": "assets/icons/tr-o-to.svg"
+      "sourceId": "D2:tr-o-to",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "tr-ba-gac",
@@ -818,7 +873,8 @@
         "G15"
       ],
       "tint": "ink-2",
-      "sourceFile": "assets/icons/tr-ba-gac.svg"
+      "sourceId": "D2:tr-ba-gac",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "tr-ve",
@@ -831,7 +887,8 @@
         "G15"
       ],
       "tint": "sun",
-      "sourceFile": "assets/icons/tr-ve.svg"
+      "sourceId": "D2:tr-ve",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "tr-tuyen-vong",
@@ -844,7 +901,8 @@
         "G15"
       ],
       "tint": "teal",
-      "sourceFile": "assets/icons/tr-tuyen-vong.svg"
+      "sourceId": "D2:tr-tuyen-vong",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "tr-lich-gio",
@@ -857,7 +915,8 @@
         "G15"
       ],
       "tint": "teal",
-      "sourceFile": "assets/icons/tr-lich-gio.svg"
+      "sourceId": "D2:tr-lich-gio",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "svc-an-quan",
@@ -872,7 +931,8 @@
         "G14"
       ],
       "tint": "accent",
-      "sourceFile": "assets/icons/svc-an-quan.svg"
+      "sourceId": "D2:svc-an-quan",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "svc-cho-khach",
@@ -886,7 +946,8 @@
         "G14"
       ],
       "tint": "sun",
-      "sourceFile": "assets/icons/svc-cho-khach.svg"
+      "sourceId": "D2:svc-cho-khach",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "svc-sua-xe",
@@ -901,7 +962,8 @@
       ],
       "tint": "green",
       "aliasOf": "job-sua-xe",
-      "sourceFile": "assets/icons/job-sua-xe.svg"
+      "sourceId": "D2:svc-sua-xe",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "svc-chup-anh-rieng",
@@ -915,7 +977,8 @@
         "G14"
       ],
       "tint": "green",
-      "sourceFile": "assets/icons/svc-chup-anh-rieng.svg"
+      "sourceId": "D2:svc-chup-anh-rieng",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "svc-thue-xe",
@@ -929,7 +992,8 @@
         "G14"
       ],
       "tint": "sun",
-      "sourceFile": "assets/icons/svc-thue-xe.svg"
+      "sourceId": "D2:svc-thue-xe",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "svc-dan-tour",
@@ -943,7 +1007,8 @@
         "G14"
       ],
       "tint": "green",
-      "sourceFile": "assets/icons/svc-dan-tour.svg"
+      "sourceId": "D2:svc-dan-tour",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "svc-khach-that",
@@ -957,7 +1022,8 @@
         "G14"
       ],
       "tint": "teal",
-      "sourceFile": "assets/icons/svc-khach-that.svg"
+      "sourceId": "D2:svc-khach-that",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "svc-cua-hang",
@@ -970,7 +1036,8 @@
         "G8"
       ],
       "tint": "accent",
-      "sourceFile": "assets/icons/svc-cua-hang.svg"
+      "sourceId": "D2:svc-cua-hang",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "svc-doi-xe",
@@ -983,7 +1050,8 @@
         "G9"
       ],
       "tint": "sun",
-      "sourceFile": "assets/icons/svc-doi-xe.svg"
+      "sourceId": "D2:svc-doi-xe",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "svc-xuong",
@@ -997,7 +1065,8 @@
         "G9"
       ],
       "tint": "teal",
-      "sourceFile": "assets/icons/svc-xuong.svg"
+      "sourceId": "D2:svc-xuong",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "obj-ghe-da",
@@ -1012,7 +1081,8 @@
       ],
       "tint": "green",
       "aliasOf": "need-nghi",
-      "sourceFile": "assets/icons/need-nghi.svg"
+      "sourceId": "D2:obj-ghe-da",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "obj-tra-da-via-he",
@@ -1026,7 +1096,8 @@
         "G4"
       ],
       "tint": "accent",
-      "sourceFile": "assets/icons/obj-tra-da-via-he.svg"
+      "sourceId": "D2:obj-tra-da-via-he",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "obj-xe-day",
@@ -1041,7 +1112,8 @@
         "G8"
       ],
       "tint": "accent",
-      "sourceFile": "assets/icons/obj-xe-day.svg"
+      "sourceId": "D2:obj-xe-day",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "obj-may-ban-nuoc",
@@ -1055,7 +1127,8 @@
         "G1"
       ],
       "tint": "teal",
-      "sourceFile": "assets/icons/obj-may-ban-nuoc.svg"
+      "sourceId": "D2:obj-may-ban-nuoc",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "obj-voi-nuoc",
@@ -1069,7 +1142,8 @@
         "G1"
       ],
       "tint": "teal",
-      "sourceFile": "assets/icons/obj-voi-nuoc.svg"
+      "sourceId": "D2:obj-voi-nuoc",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "obj-bang-tin",
@@ -1083,7 +1157,8 @@
         "G13a"
       ],
       "tint": "sun",
-      "sourceFile": "assets/icons/obj-bang-tin.svg"
+      "sourceId": "D2:obj-bang-tin",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "obj-cua",
@@ -1098,7 +1173,8 @@
         "G15"
       ],
       "tint": "ink-2",
-      "sourceFile": "assets/icons/obj-cua.svg"
+      "sourceId": "D2:obj-cua",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "obj-da-cau",
@@ -1111,7 +1187,8 @@
         "G15"
       ],
       "tint": "green",
-      "sourceFile": "assets/icons/obj-da-cau.svg"
+      "sourceId": "D2:obj-da-cau",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "dish-banh-da-cua",
@@ -1126,7 +1203,8 @@
         "G16"
       ],
       "tint": "accent",
-      "sourceFile": "assets/icons/dish-banh-da-cua.svg"
+      "sourceId": "D2:dish-banh-da-cua",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "dish-nem-cua-be",
@@ -1141,7 +1219,8 @@
         "G16"
       ],
       "tint": "accent",
-      "sourceFile": "assets/icons/dish-nem-cua-be.svg"
+      "sourceId": "D2:dish-nem-cua-be",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "dish-banh-mi-que",
@@ -1156,7 +1235,8 @@
         "G16"
       ],
       "tint": "accent",
-      "sourceFile": "assets/icons/dish-banh-mi-que.svg"
+      "sourceId": "D2:dish-banh-mi-que",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "dish-tra-da",
@@ -1171,7 +1251,8 @@
         "G16"
       ],
       "tint": "accent",
-      "sourceFile": "assets/icons/dish-tra-da.svg"
+      "sourceId": "D2:dish-tra-da",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "dish-ca-phe-den",
@@ -1186,7 +1267,8 @@
         "G16"
       ],
       "tint": "accent",
-      "sourceFile": "assets/icons/dish-ca-phe-den.svg"
+      "sourceId": "D2:dish-ca-phe-den",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "dish-bac-xiu",
@@ -1201,7 +1283,8 @@
         "G16"
       ],
       "tint": "accent",
-      "sourceFile": "assets/icons/dish-bac-xiu.svg"
+      "sourceId": "D2:dish-bac-xiu",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "dish-ca-phe-muoi",
@@ -1216,7 +1299,8 @@
         "G16"
       ],
       "tint": "accent",
-      "sourceFile": "assets/icons/dish-ca-phe-muoi.svg"
+      "sourceId": "D2:dish-ca-phe-muoi",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "dish-bun-ca-cay",
@@ -1231,7 +1315,8 @@
         "G16"
       ],
       "tint": "accent",
-      "sourceFile": "assets/icons/dish-bun-ca-cay.svg"
+      "sourceId": "D2:dish-bun-ca-cay",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "dish-com-ben",
@@ -1246,7 +1331,8 @@
         "G16"
       ],
       "tint": "accent",
-      "sourceFile": "assets/icons/dish-com-ben.svg"
+      "sourceId": "D2:dish-com-ben",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "dish-banh-duc-tau",
@@ -1261,7 +1347,8 @@
         "G16"
       ],
       "tint": "accent",
-      "sourceFile": "assets/icons/dish-banh-duc-tau.svg"
+      "sourceId": "D2:dish-banh-duc-tau",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "dish-banh-beo",
@@ -1276,7 +1363,8 @@
         "G16"
       ],
       "tint": "accent",
-      "sourceFile": "assets/icons/dish-banh-beo.svg"
+      "sourceId": "D2:dish-banh-beo",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "dish-lau-cua-dong",
@@ -1291,7 +1379,8 @@
         "G16"
       ],
       "tint": "accent",
-      "sourceFile": "assets/icons/dish-lau-cua-dong.svg"
+      "sourceId": "D2:dish-lau-cua-dong",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "dish-bun-tom",
@@ -1306,7 +1395,8 @@
         "G16"
       ],
       "tint": "accent",
-      "sourceFile": "assets/icons/dish-bun-tom.svg"
+      "sourceId": "D2:dish-bun-tom",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "dish-banh-gio",
@@ -1321,7 +1411,8 @@
         "G16"
       ],
       "tint": "accent",
-      "sourceFile": "assets/icons/dish-banh-gio.svg"
+      "sourceId": "D2:dish-banh-gio",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "dish-che",
@@ -1336,7 +1427,8 @@
         "G16"
       ],
       "tint": "accent",
-      "sourceFile": "assets/icons/dish-che.svg"
+      "sourceId": "D2:dish-che",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "dish-oc-luoc",
@@ -1351,7 +1443,8 @@
         "G16"
       ],
       "tint": "accent",
-      "sourceFile": "assets/icons/dish-oc-luoc.svg"
+      "sourceId": "D2:dish-oc-luoc",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "dish-ca-thu-mot-nang",
@@ -1366,7 +1459,8 @@
         "G16"
       ],
       "tint": "accent",
-      "sourceFile": "assets/icons/dish-ca-thu-mot-nang.svg"
+      "sourceId": "D2:dish-ca-thu-mot-nang",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "dish-banh-cuon",
@@ -1381,7 +1475,8 @@
         "G16"
       ],
       "tint": "accent",
-      "sourceFile": "assets/icons/dish-banh-cuon.svg"
+      "sourceId": "D2:dish-banh-cuon",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "dish-mien-luon",
@@ -1396,7 +1491,8 @@
         "G16"
       ],
       "tint": "accent",
-      "sourceFile": "assets/icons/dish-mien-luon.svg"
+      "sourceId": "D2:dish-mien-luon",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "dish-pho",
@@ -1411,7 +1507,8 @@
         "G16"
       ],
       "tint": "accent",
-      "sourceFile": "assets/icons/dish-pho.svg"
+      "sourceId": "D2:dish-pho",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "dish-com-rang",
@@ -1426,7 +1523,8 @@
         "G16"
       ],
       "tint": "accent",
-      "sourceFile": "assets/icons/dish-com-rang.svg"
+      "sourceId": "D2:dish-com-rang",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "dish-nuoc-mia",
@@ -1441,7 +1539,8 @@
         "G16"
       ],
       "tint": "accent",
-      "sourceFile": "assets/icons/dish-nuoc-mia.svg"
+      "sourceId": "D2:dish-nuoc-mia",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "dish-banh-bao",
@@ -1456,7 +1555,8 @@
         "G16"
       ],
       "tint": "accent",
-      "sourceFile": "assets/icons/dish-banh-bao.svg"
+      "sourceId": "D2:dish-banh-bao",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "dish-xoi",
@@ -1471,7 +1571,8 @@
         "G16"
       ],
       "tint": "accent",
-      "sourceFile": "assets/icons/dish-xoi.svg"
+      "sourceId": "D2:dish-xoi",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "dish-ghe-hap",
@@ -1486,7 +1587,8 @@
         "G16"
       ],
       "tint": "accent",
-      "sourceFile": "assets/icons/dish-ghe-hap.svg"
+      "sourceId": "D2:dish-ghe-hap",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "dish-muc-nuong",
@@ -1501,7 +1603,8 @@
         "G16"
       ],
       "tint": "accent",
-      "sourceFile": "assets/icons/dish-muc-nuong.svg"
+      "sourceId": "D2:dish-muc-nuong",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "dish-cha-ca",
@@ -1516,7 +1619,8 @@
         "G16"
       ],
       "tint": "accent",
-      "sourceFile": "assets/icons/dish-cha-ca.svg"
+      "sourceId": "D2:dish-cha-ca",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "dish-kem-que",
@@ -1531,7 +1635,8 @@
         "G16"
       ],
       "tint": "accent",
-      "sourceFile": "assets/icons/dish-kem-que.svg"
+      "sourceId": "D2:dish-kem-que",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "dish-nuoc-dua",
@@ -1546,7 +1651,8 @@
         "G16"
       ],
       "tint": "accent",
-      "sourceFile": "assets/icons/dish-nuoc-dua.svg"
+      "sourceId": "D2:dish-nuoc-dua",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "dish-bun-dau",
@@ -1561,7 +1667,8 @@
         "G16"
       ],
       "tint": "accent",
-      "sourceFile": "assets/icons/dish-bun-dau.svg"
+      "sourceId": "D2:dish-bun-dau",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "fish-ca-ro",
@@ -1578,7 +1685,8 @@
       "tint": "ink-2",
       "rarity": "thuong",
       "matchesExisting": true,
-      "sourceFile": "assets/icons/fish-ca-ro.svg"
+      "sourceId": "D2:fish-ca-ro",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "fish-ca-chep",
@@ -1595,7 +1703,8 @@
       "tint": "ink-2",
       "rarity": "thuong",
       "matchesExisting": true,
-      "sourceFile": "assets/icons/fish-ca-chep.svg"
+      "sourceId": "D2:fish-ca-chep",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "fish-ca-diec",
@@ -1612,7 +1721,8 @@
       "tint": "ink-2",
       "rarity": "thuong",
       "matchesExisting": true,
-      "sourceFile": "assets/icons/fish-ca-diec.svg"
+      "sourceId": "D2:fish-ca-diec",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "fish-ca-tram",
@@ -1629,7 +1739,8 @@
       "tint": "sun",
       "rarity": "hiem",
       "matchesExisting": true,
-      "sourceFile": "assets/icons/fish-ca-tram.svg"
+      "sourceId": "D2:fish-ca-tram",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "fish-ca-doi",
@@ -1646,7 +1757,8 @@
       "tint": "ink-2",
       "rarity": "thuong",
       "matchesExisting": true,
-      "sourceFile": "assets/icons/fish-ca-doi.svg"
+      "sourceId": "D2:fish-ca-doi",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "fish-ca-bong",
@@ -1663,7 +1775,8 @@
       "tint": "ink-2",
       "rarity": "thuong",
       "matchesExisting": true,
-      "sourceFile": "assets/icons/fish-ca-bong.svg"
+      "sourceId": "D2:fish-ca-bong",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "fish-ca-tre",
@@ -1680,7 +1793,8 @@
       "tint": "teal",
       "rarity": "it-gap",
       "matchesExisting": true,
-      "sourceFile": "assets/icons/fish-ca-tre.svg"
+      "sourceId": "D2:fish-ca-tre",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "fish-ca-me",
@@ -1697,7 +1811,8 @@
       "tint": "sun",
       "rarity": "hiem",
       "matchesExisting": true,
-      "sourceFile": "assets/icons/fish-ca-me.svg"
+      "sourceId": "D2:fish-ca-me",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "fish-ca-ro-phi",
@@ -1714,7 +1829,8 @@
       "tint": "ink-2",
       "rarity": "thuong",
       "matchesExisting": true,
-      "sourceFile": "assets/icons/fish-ca-ro-phi.svg"
+      "sourceId": "D2:fish-ca-ro-phi",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "fish-ca-qua",
@@ -1731,7 +1847,8 @@
       "tint": "teal",
       "rarity": "it-gap",
       "matchesExisting": true,
-      "sourceFile": "assets/icons/fish-ca-qua.svg"
+      "sourceId": "D2:fish-ca-qua",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "fish-ca-vuoc",
@@ -1747,7 +1864,8 @@
       ],
       "tint": "teal",
       "rarity": "it-gap",
-      "sourceFile": "assets/icons/fish-ca-vuoc.svg"
+      "sourceId": "D2:fish-ca-vuoc",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "fish-ca-chinh",
@@ -1763,7 +1881,8 @@
       ],
       "tint": "sun",
       "rarity": "hiem",
-      "sourceFile": "assets/icons/fish-ca-chinh.svg"
+      "sourceId": "D2:fish-ca-chinh",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "fish-ca-lang",
@@ -1779,7 +1898,8 @@
       ],
       "tint": "sun",
       "rarity": "hiem",
-      "sourceFile": "assets/icons/fish-ca-lang.svg"
+      "sourceId": "D2:fish-ca-lang",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "fish-ca-thoi-loi",
@@ -1795,7 +1915,8 @@
       ],
       "tint": "teal",
       "rarity": "it-gap",
-      "sourceFile": "assets/icons/fish-ca-thoi-loi.svg"
+      "sourceId": "D2:fish-ca-thoi-loi",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "fish-ca-keo",
@@ -1811,7 +1932,8 @@
       ],
       "tint": "ink-2",
       "rarity": "thuong",
-      "sourceFile": "assets/icons/fish-ca-keo.svg"
+      "sourceId": "D2:fish-ca-keo",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "fish-ca-he",
@@ -1827,7 +1949,8 @@
       ],
       "tint": "ink-2",
       "rarity": "thuong",
-      "sourceFile": "assets/icons/fish-ca-he.svg"
+      "sourceId": "D2:fish-ca-he",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "kite-canh-cop",
@@ -1842,7 +1965,8 @@
       ],
       "tint": "accent",
       "matchesExisting": true,
-      "sourceFile": "assets/icons/kite-canh-cop.svg"
+      "sourceId": "D2:kite-canh-cop",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "kite-canh-en",
@@ -1857,7 +1981,8 @@
       ],
       "tint": "teal",
       "matchesExisting": true,
-      "sourceFile": "assets/icons/kite-canh-en.svg"
+      "sourceId": "D2:kite-canh-en",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "kite-buom",
@@ -1872,7 +1997,8 @@
       ],
       "tint": "sun",
       "matchesExisting": true,
-      "sourceFile": "assets/icons/kite-buom.svg"
+      "sourceId": "D2:kite-buom",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "kite-ca-chep",
@@ -1887,7 +2013,8 @@
       ],
       "tint": "accent",
       "matchesExisting": true,
-      "sourceFile": "assets/icons/kite-ca-chep.svg"
+      "sourceId": "D2:kite-ca-chep",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "kite-sao",
@@ -1902,7 +2029,8 @@
       ],
       "tint": "teal",
       "matchesExisting": true,
-      "sourceFile": "assets/icons/kite-sao.svg"
+      "sourceId": "D2:kite-sao",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "kite-canh-phuong",
@@ -1917,7 +2045,8 @@
       ],
       "tint": "accent",
       "matchesExisting": true,
-      "sourceFile": "assets/icons/kite-canh-phuong.svg"
+      "sourceId": "D2:kite-canh-phuong",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "kite-con-cua",
@@ -1932,7 +2061,8 @@
       ],
       "tint": "accent",
       "proposal": true,
-      "sourceFile": "assets/icons/kite-con-cua.svg"
+      "sourceId": "D2:kite-con-cua",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "kite-hai-au",
@@ -1947,7 +2077,8 @@
       ],
       "tint": "teal",
       "proposal": true,
-      "sourceFile": "assets/icons/kite-hai-au.svg"
+      "sourceId": "D2:kite-hai-au",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "rare-tem-cu",
@@ -1962,7 +2093,8 @@
         "G18"
       ],
       "tint": "sun",
-      "sourceFile": "assets/icons/rare-tem-cu.svg"
+      "sourceId": "D2:rare-tem-cu",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "rare-ve-tau-cu",
@@ -1977,7 +2109,8 @@
         "G18"
       ],
       "tint": "sun",
-      "sourceFile": "assets/icons/rare-ve-tau-cu.svg"
+      "sourceId": "D2:rare-ve-tau-cu",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "rare-hai-do",
@@ -1992,7 +2125,8 @@
         "G18"
       ],
       "tint": "sun",
-      "sourceFile": "assets/icons/rare-hai-do.svg"
+      "sourceId": "D2:rare-hai-do",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "rare-chia-khoa-co",
@@ -2007,7 +2141,8 @@
         "G18"
       ],
       "tint": "sun",
-      "sourceFile": "assets/icons/rare-chia-khoa-co.svg"
+      "sourceId": "D2:rare-chia-khoa-co",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "rare-thu-cu",
@@ -2022,7 +2157,8 @@
         "G18"
       ],
       "tint": "sun",
-      "sourceFile": "assets/icons/rare-thu-cu.svg"
+      "sourceId": "D2:rare-thu-cu",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "rare-la-ban",
@@ -2037,7 +2173,8 @@
         "G18"
       ],
       "tint": "sun",
-      "sourceFile": "assets/icons/rare-la-ban.svg"
+      "sourceId": "D2:rare-la-ban",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "rare-dong-ho-quyt",
@@ -2052,7 +2189,8 @@
         "G18"
       ],
       "tint": "sun",
-      "sourceFile": "assets/icons/rare-dong-ho-quyt.svg"
+      "sourceId": "D2:rare-dong-ho-quyt",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "rare-den-bao",
@@ -2067,7 +2205,8 @@
         "G18"
       ],
       "tint": "sun",
-      "sourceFile": "assets/icons/rare-den-bao.svg"
+      "sourceId": "D2:rare-den-bao",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "rare-ong-nhom",
@@ -2082,7 +2221,8 @@
         "G18"
       ],
       "tint": "sun",
-      "sourceFile": "assets/icons/rare-ong-nhom.svg"
+      "sourceId": "D2:rare-ong-nhom",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "rare-mo-neo",
@@ -2097,7 +2237,8 @@
         "G18"
       ],
       "tint": "sun",
-      "sourceFile": "assets/icons/rare-mo-neo.svg"
+      "sourceId": "D2:rare-mo-neo",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "rare-tu-va",
@@ -2112,7 +2253,8 @@
         "G18"
       ],
       "tint": "sun",
-      "sourceFile": "assets/icons/rare-tu-va.svg"
+      "sourceId": "D2:rare-tu-va",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "rare-dong-xu-co",
@@ -2127,7 +2269,8 @@
         "G18"
       ],
       "tint": "sun",
-      "sourceFile": "assets/icons/rare-dong-xu-co.svg"
+      "sourceId": "D2:rare-dong-xu-co",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "rare-anh-den-trang",
@@ -2142,7 +2285,8 @@
         "G18"
       ],
       "tint": "sun",
-      "sourceFile": "assets/icons/rare-anh-den-trang.svg"
+      "sourceId": "D2:rare-anh-den-trang",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "rare-ban-do-pho-co",
@@ -2157,7 +2301,8 @@
         "G18"
       ],
       "tint": "sun",
-      "sourceFile": "assets/icons/rare-ban-do-pho-co.svg"
+      "sourceId": "D2:rare-ban-do-pho-co",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "rare-ve-xem-hat",
@@ -2172,7 +2317,8 @@
         "G18"
       ],
       "tint": "sun",
-      "sourceFile": "assets/icons/rare-ve-xem-hat.svg"
+      "sourceId": "D2:rare-ve-xem-hat",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "rare-quat-giay",
@@ -2187,7 +2333,8 @@
         "G18"
       ],
       "tint": "sun",
-      "sourceFile": "assets/icons/rare-quat-giay.svg"
+      "sourceId": "D2:rare-quat-giay",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "rare-non-la",
@@ -2202,7 +2349,8 @@
         "G18"
       ],
       "tint": "sun",
-      "sourceFile": "assets/icons/rare-non-la.svg"
+      "sourceId": "D2:rare-non-la",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "rare-am-tra-co",
@@ -2217,7 +2365,8 @@
         "G18"
       ],
       "tint": "sun",
-      "sourceFile": "assets/icons/rare-am-tra-co.svg"
+      "sourceId": "D2:rare-am-tra-co",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "rare-chuong-xe-dap",
@@ -2232,7 +2381,8 @@
         "G18"
       ],
       "tint": "sun",
-      "sourceFile": "assets/icons/rare-chuong-xe-dap.svg"
+      "sourceId": "D2:rare-chuong-xe-dap",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "rare-buu-thiep",
@@ -2247,7 +2397,8 @@
         "G18"
       ],
       "tint": "sun",
-      "sourceFile": "assets/icons/rare-buu-thiep.svg"
+      "sourceId": "D2:rare-buu-thiep",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "rare-mo-hinh-tau",
@@ -2262,7 +2413,8 @@
         "G18"
       ],
       "tint": "sun",
-      "sourceFile": "assets/icons/rare-mo-hinh-tau.svg"
+      "sourceId": "D2:rare-mo-hinh-tau",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "rare-binh-gom",
@@ -2277,7 +2429,8 @@
         "G18"
       ],
       "tint": "sun",
-      "sourceFile": "assets/icons/rare-binh-gom.svg"
+      "sourceId": "D2:rare-binh-gom",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "rare-hoa-phuong-ep",
@@ -2292,7 +2445,8 @@
         "G18"
       ],
       "tint": "sun",
-      "sourceFile": "assets/icons/rare-hoa-phuong-ep.svg"
+      "sourceId": "D2:rare-hoa-phuong-ep",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "rare-dia-than",
@@ -2307,7 +2461,8 @@
         "G18"
       ],
       "tint": "sun",
-      "sourceFile": "assets/icons/rare-dia-than.svg"
+      "sourceId": "D2:rare-dia-than",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "rare-radio-cu",
@@ -2322,7 +2477,8 @@
         "G18"
       ],
       "tint": "sun",
-      "sourceFile": "assets/icons/rare-radio-cu.svg"
+      "sourceId": "D2:rare-radio-cu",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "rare-may-anh-phim",
@@ -2337,7 +2493,8 @@
         "G18"
       ],
       "tint": "sun",
-      "sourceFile": "assets/icons/rare-may-anh-phim.svg"
+      "sourceId": "D2:rare-may-anh-phim",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "rare-coi-tau",
@@ -2352,7 +2509,8 @@
         "G18"
       ],
       "tint": "sun",
-      "sourceFile": "assets/icons/rare-coi-tau.svg"
+      "sourceId": "D2:rare-coi-tau",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "rare-phao-cuu-sinh",
@@ -2367,7 +2525,8 @@
         "G18"
       ],
       "tint": "sun",
-      "sourceFile": "assets/icons/rare-phao-cuu-sinh.svg"
+      "sourceId": "D2:rare-phao-cuu-sinh",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "rare-den-long",
@@ -2382,7 +2541,8 @@
         "G18"
       ],
       "tint": "sun",
-      "sourceFile": "assets/icons/rare-den-long.svg"
+      "sourceId": "D2:rare-den-long",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "rare-so-thuyen-truong",
@@ -2397,7 +2557,8 @@
         "G18"
       ],
       "tint": "sun",
-      "sourceFile": "assets/icons/rare-so-thuyen-truong.svg"
+      "sourceId": "D2:rare-so-thuyen-truong",
+      "sourceHashKey": "D2/assets/d2-icons.svg"
     },
     {
       "id": "fish-ca-me-hoa",
@@ -2414,8 +2575,8 @@
       "rarity": "hiem",
       "row": "river_08",
       "source": "D5",
-      "sourceSrcFile": "assets/icons_d2_gap/fish-ca-me-hoa.svg",
-      "sourceFile": "assets/icons/fish-ca-me-hoa.svg"
+      "sourceId": "D5:fish-ca-me-hoa",
+      "sourceHashKey": "D5/assets/icons_d2_gap/fish-ca-me-hoa.svg"
     },
     {
       "id": "fish-ca-troi",
@@ -2432,8 +2593,8 @@
       "rarity": "thuong",
       "row": "river_09",
       "source": "D5",
-      "sourceSrcFile": "assets/icons_d2_gap/fish-ca-troi.svg",
-      "sourceFile": "assets/icons/fish-ca-troi.svg"
+      "sourceId": "D5:fish-ca-troi",
+      "sourceHashKey": "D5/assets/icons_d2_gap/fish-ca-troi.svg"
     },
     {
       "id": "fish-ca-chim-trang",
@@ -2450,8 +2611,8 @@
       "rarity": "thuong",
       "row": "river_13",
       "source": "D5",
-      "sourceSrcFile": "assets/icons_d2_gap/fish-ca-chim-trang.svg",
-      "sourceFile": "assets/icons/fish-ca-chim-trang.svg"
+      "sourceId": "D5:fish-ca-chim-trang",
+      "sourceHashKey": "D5/assets/icons_d2_gap/fish-ca-chim-trang.svg"
     },
     {
       "id": "fish-ca-muong",
@@ -2468,8 +2629,8 @@
       "rarity": "thuong",
       "row": "river_14",
       "source": "D5",
-      "sourceSrcFile": "assets/icons_d2_gap/fish-ca-muong.svg",
-      "sourceFile": "assets/icons/fish-ca-muong.svg"
+      "sourceId": "D5:fish-ca-muong",
+      "sourceHashKey": "D5/assets/icons_d2_gap/fish-ca-muong.svg"
     },
     {
       "id": "fish-ca-chach",
@@ -2486,8 +2647,8 @@
       "rarity": "hiem",
       "row": "river_15",
       "source": "D5",
-      "sourceSrcFile": "assets/icons_d2_gap/fish-ca-chach.svg",
-      "sourceFile": "assets/icons/fish-ca-chach.svg"
+      "sourceId": "D5:fish-ca-chach",
+      "sourceHashKey": "D5/assets/icons_d2_gap/fish-ca-chach.svg"
     },
     {
       "id": "fish-ca-sac-ran",
@@ -2504,8 +2665,8 @@
       "rarity": "thuong",
       "row": "river_16",
       "source": "D5",
-      "sourceSrcFile": "assets/icons_d2_gap/fish-ca-sac-ran.svg",
-      "sourceFile": "assets/icons/fish-ca-sac-ran.svg"
+      "sourceId": "D5:fish-ca-sac-ran",
+      "sourceHashKey": "D5/assets/icons_d2_gap/fish-ca-sac-ran.svg"
     },
     {
       "id": "kite-sao-cang",
@@ -2521,8 +2682,8 @@
       "tint": "sun",
       "so": "dk03",
       "source": "D5",
-      "sourceSrcFile": "assets/icons_d2_gap/kite-sao-cang.svg",
-      "sourceFile": "assets/icons/kite-sao-cang.svg"
+      "sourceId": "D5:kite-sao-cang",
+      "sourceHashKey": "D5/assets/icons_d2_gap/kite-sao-cang.svg"
     },
     {
       "id": "kite-nep-song",
@@ -2538,8 +2699,8 @@
       "tint": "teal",
       "so": "dk04",
       "source": "D5",
-      "sourceSrcFile": "assets/icons_d2_gap/kite-nep-song.svg",
-      "sourceFile": "assets/icons/kite-nep-song.svg"
+      "sourceId": "D5:kite-nep-song",
+      "sourceHashKey": "D5/assets/icons_d2_gap/kite-nep-song.svg"
     },
     {
       "id": "kite-canh-hoa",
@@ -2555,8 +2716,8 @@
       "tint": "accent",
       "so": "dk05",
       "source": "D5",
-      "sourceSrcFile": "assets/icons_d2_gap/kite-canh-hoa.svg",
-      "sourceFile": "assets/icons/kite-canh-hoa.svg"
+      "sourceId": "D5:kite-canh-hoa",
+      "sourceHashKey": "D5/assets/icons_d2_gap/kite-canh-hoa.svg"
     },
     {
       "id": "kite-la-bang",
@@ -2572,8 +2733,8 @@
       "tint": "green",
       "so": "dk06",
       "source": "D5",
-      "sourceSrcFile": "assets/icons_d2_gap/kite-la-bang.svg",
-      "sourceFile": "assets/icons/kite-la-bang.svg"
+      "sourceId": "D5:kite-la-bang",
+      "sourceHashKey": "D5/assets/icons_d2_gap/kite-la-bang.svg"
     },
     {
       "id": "kite-may-ngang",
@@ -2589,8 +2750,8 @@
       "tint": "teal",
       "so": "dk07",
       "source": "D5",
-      "sourceSrcFile": "assets/icons_d2_gap/kite-may-ngang.svg",
-      "sourceFile": "assets/icons/kite-may-ngang.svg"
+      "sourceId": "D5:kite-may-ngang",
+      "sourceHashKey": "D5/assets/icons_d2_gap/kite-may-ngang.svg"
     },
     {
       "id": "kite-thuyen-giay",
@@ -2606,8 +2767,8 @@
       "tint": "teal",
       "so": "dk08",
       "source": "D5",
-      "sourceSrcFile": "assets/icons_d2_gap/kite-thuyen-giay.svg",
-      "sourceFile": "assets/icons/kite-thuyen-giay.svg"
+      "sourceId": "D5:kite-thuyen-giay",
+      "sourceHashKey": "D5/assets/icons_d2_gap/kite-thuyen-giay.svg"
     },
     {
       "id": "dish-com-ca",
@@ -2624,8 +2785,8 @@
       "tint": "accent",
       "food": "com_ca",
       "source": "D5",
-      "sourceSrcFile": "assets/icons_d2_gap/dish-com-ca.svg",
-      "sourceFile": "assets/icons/dish-com-ca.svg"
+      "sourceId": "D5:dish-com-ca",
+      "sourceHashKey": "D5/assets/icons_d2_gap/dish-com-ca.svg"
     },
     {
       "id": "dish-com-binh-dan",
@@ -2642,8 +2803,8 @@
       "tint": "accent",
       "food": "com_phuong",
       "source": "D5",
-      "sourceSrcFile": "assets/icons_d2_gap/dish-com-binh-dan.svg",
-      "sourceFile": "assets/icons/dish-com-binh-dan.svg"
+      "sourceId": "D5:dish-com-binh-dan",
+      "sourceHashKey": "D5/assets/icons_d2_gap/dish-com-binh-dan.svg"
     },
     {
       "id": "dish-bun-rieu",
@@ -2660,8 +2821,8 @@
       "tint": "accent",
       "food": "dish_slot_14",
       "source": "D5",
-      "sourceSrcFile": "assets/icons_d2_gap/dish-bun-rieu.svg",
-      "sourceFile": "assets/icons/dish-bun-rieu.svg"
+      "sourceId": "D5:dish-bun-rieu",
+      "sourceHashKey": "D5/assets/icons_d2_gap/dish-bun-rieu.svg"
     },
     {
       "id": "dish-bun-oc",
@@ -2678,8 +2839,8 @@
       "tint": "accent",
       "food": "dish_slot_15",
       "source": "D5",
-      "sourceSrcFile": "assets/icons_d2_gap/dish-bun-oc.svg",
-      "sourceFile": "assets/icons/dish-bun-oc.svg"
+      "sourceId": "D5:dish-bun-oc",
+      "sourceHashKey": "D5/assets/icons_d2_gap/dish-bun-oc.svg"
     },
     {
       "id": "dish-banh-da-tron",
@@ -2696,8 +2857,8 @@
       "tint": "accent",
       "food": "dish_slot_18",
       "source": "D5",
-      "sourceSrcFile": "assets/icons_d2_gap/dish-banh-da-tron.svg",
-      "sourceFile": "assets/icons/dish-banh-da-tron.svg"
+      "sourceId": "D5:dish-banh-da-tron",
+      "sourceHashKey": "D5/assets/icons_d2_gap/dish-banh-da-tron.svg"
     },
     {
       "id": "dish-bun-cha",
@@ -2714,8 +2875,8 @@
       "tint": "accent",
       "food": "dish_slot_19",
       "source": "D5",
-      "sourceSrcFile": "assets/icons_d2_gap/dish-bun-cha.svg",
-      "sourceFile": "assets/icons/dish-bun-cha.svg"
+      "sourceId": "D5:dish-bun-cha",
+      "sourceHashKey": "D5/assets/icons_d2_gap/dish-bun-cha.svg"
     },
     {
       "id": "dish-sui-din",
@@ -2732,8 +2893,8 @@
       "tint": "accent",
       "food": "dish_slot_22",
       "source": "D5",
-      "sourceSrcFile": "assets/icons_d2_gap/dish-sui-din.svg",
-      "sourceFile": "assets/icons/dish-sui-din.svg"
+      "sourceId": "D5:dish-sui-din",
+      "sourceHashKey": "D5/assets/icons_d2_gap/dish-sui-din.svg"
     },
     {
       "id": "dish-banh-duc-lac",
@@ -2750,8 +2911,8 @@
       "tint": "accent",
       "food": "dish_slot_25",
       "source": "D5",
-      "sourceSrcFile": "assets/icons_d2_gap/dish-banh-duc-lac.svg",
-      "sourceFile": "assets/icons/dish-banh-duc-lac.svg"
+      "sourceId": "D5:dish-banh-duc-lac",
+      "sourceHashKey": "D5/assets/icons_d2_gap/dish-banh-duc-lac.svg"
     },
     {
       "id": "dish-banh-ran",
@@ -2768,8 +2929,8 @@
       "tint": "accent",
       "food": "dish_slot_26",
       "source": "D5",
-      "sourceSrcFile": "assets/icons_d2_gap/dish-banh-ran.svg",
-      "sourceFile": "assets/icons/dish-banh-ran.svg"
+      "sourceId": "D5:dish-banh-ran",
+      "sourceHashKey": "D5/assets/icons_d2_gap/dish-banh-ran.svg"
     },
     {
       "id": "dish-chao",
@@ -2786,8 +2947,8 @@
       "tint": "accent",
       "food": "dish_slot_27 + dish_slot_28",
       "source": "D5",
-      "sourceSrcFile": "assets/icons_d2_gap/dish-chao.svg",
-      "sourceFile": "assets/icons/dish-chao.svg"
+      "sourceId": "D5:dish-chao",
+      "sourceHashKey": "D5/assets/icons_d2_gap/dish-chao.svg"
     },
     {
       "id": "dish-banh-goi",
@@ -2804,8 +2965,8 @@
       "tint": "accent",
       "food": "dish_slot_29",
       "source": "D5",
-      "sourceSrcFile": "assets/icons_d2_gap/dish-banh-goi.svg",
-      "sourceFile": "assets/icons/dish-banh-goi.svg"
+      "sourceId": "D5:dish-banh-goi",
+      "sourceHashKey": "D5/assets/icons_d2_gap/dish-banh-goi.svg"
     },
     {
       "id": "dish-mien-ga",
@@ -2822,8 +2983,8 @@
       "tint": "accent",
       "food": "dish_slot_30",
       "source": "D5",
-      "sourceSrcFile": "assets/icons_d2_gap/dish-mien-ga.svg",
-      "sourceFile": "assets/icons/dish-mien-ga.svg"
+      "sourceId": "D5:dish-mien-ga",
+      "sourceHashKey": "D5/assets/icons_d2_gap/dish-mien-ga.svg"
     },
     {
       "id": "rare-quan-co-sut",
@@ -2839,8 +3000,8 @@
       ],
       "tint": "sun",
       "source": "ICN1",
-      "sourceSrcFile": "rare-quan-co-sut.svg",
-      "sourceFile": "assets/icons/rare-quan-co-sut.svg"
+      "sourceId": "ICN1:rare-quan-co-sut",
+      "sourceHashKey": "ICN1/rare-quan-co-sut.svg"
     },
     {
       "id": "rare-phao-luoi-go",
@@ -2856,8 +3017,8 @@
       ],
       "tint": "sun",
       "source": "ICN1",
-      "sourceSrcFile": "rare-phao-luoi-go.svg",
-      "sourceFile": "assets/icons/rare-phao-luoi-go.svg"
+      "sourceId": "ICN1:rare-phao-luoi-go",
+      "sourceHashKey": "ICN1/rare-phao-luoi-go.svg"
     },
     {
       "id": "rare-bua-dong-thuyen",
@@ -2873,8 +3034,8 @@
       ],
       "tint": "sun",
       "source": "ICN1",
-      "sourceSrcFile": "rare-bua-dong-thuyen.svg",
-      "sourceFile": "assets/icons/rare-bua-dong-thuyen.svg"
+      "sourceId": "ICN1:rare-bua-dong-thuyen",
+      "sourceHashKey": "ICN1/rare-bua-dong-thuyen.svg"
     },
     {
       "id": "rare-the-cong-cang-cu",
@@ -2890,8 +3051,8 @@
       ],
       "tint": "sun",
       "source": "ICN1",
-      "sourceSrcFile": "rare-the-cong-cang-cu.svg",
-      "sourceFile": "assets/icons/rare-the-cong-cang-cu.svg"
+      "sourceId": "ICN1:rare-the-cong-cang-cu",
+      "sourceHashKey": "ICN1/rare-the-cong-cang-cu.svg"
     },
     {
       "id": "rare-moc-cau-mo-hinh",
@@ -2907,8 +3068,8 @@
       ],
       "tint": "sun",
       "source": "ICN1",
-      "sourceSrcFile": "rare-moc-cau-mo-hinh.svg",
-      "sourceFile": "assets/icons/rare-moc-cau-mo-hinh.svg"
+      "sourceId": "ICN1:rare-moc-cau-mo-hinh",
+      "sourceHashKey": "ICN1/rare-moc-cau-mo-hinh.svg"
     },
     {
       "id": "rare-kinh-han-cu",
@@ -2924,8 +3085,8 @@
       ],
       "tint": "sun",
       "source": "ICN1",
-      "sourceSrcFile": "rare-kinh-han-cu.svg",
-      "sourceFile": "assets/icons/rare-kinh-han-cu.svg"
+      "sourceId": "ICN1:rare-kinh-han-cu",
+      "sourceHashKey": "ICN1/rare-kinh-han-cu.svg"
     },
     {
       "id": "rare-cap-long-com-ca",
@@ -2941,8 +3102,8 @@
       ],
       "tint": "sun",
       "source": "ICN1",
-      "sourceSrcFile": "rare-cap-long-com-ca.svg",
-      "sourceFile": "assets/icons/rare-cap-long-com-ca.svg"
+      "sourceId": "ICN1:rare-cap-long-com-ca",
+      "sourceHashKey": "ICN1/rare-cap-long-com-ca.svg"
     },
     {
       "id": "rare-khung-dieu-tre",
@@ -2958,8 +3119,8 @@
       ],
       "tint": "sun",
       "source": "ICN1",
-      "sourceSrcFile": "rare-khung-dieu-tre.svg",
-      "sourceFile": "assets/icons/rare-khung-dieu-tre.svg"
+      "sourceId": "ICN1:rare-khung-dieu-tre",
+      "sourceHashKey": "ICN1/rare-khung-dieu-tre.svg"
     },
     {
       "id": "rare-dui-trong-le",
@@ -2975,8 +3136,8 @@
       ],
       "tint": "sun",
       "source": "ICN1",
-      "sourceSrcFile": "rare-dui-trong-le.svg",
-      "sourceFile": "assets/icons/rare-dui-trong-le.svg"
+      "sourceId": "ICN1:rare-dui-trong-le",
+      "sourceHashKey": "ICN1/rare-dui-trong-le.svg"
     },
     {
       "id": "rare-mam-go-ban-xoi",
@@ -2992,8 +3153,8 @@
       ],
       "tint": "sun",
       "source": "ICN1",
-      "sourceSrcFile": "rare-mam-go-ban-xoi.svg",
-      "sourceFile": "assets/icons/rare-mam-go-ban-xoi.svg"
+      "sourceId": "ICN1:rare-mam-go-ban-xoi",
+      "sourceHashKey": "ICN1/rare-mam-go-ban-xoi.svg"
     },
     {
       "id": "rare-long-chim-tre",
@@ -3009,8 +3170,8 @@
       ],
       "tint": "sun",
       "source": "ICN1",
-      "sourceSrcFile": "rare-long-chim-tre.svg",
-      "sourceFile": "assets/icons/rare-long-chim-tre.svg"
+      "sourceId": "ICN1:rare-long-chim-tre",
+      "sourceHashKey": "ICN1/rare-long-chim-tre.svg"
     },
     {
       "id": "rare-bien-go-quan-cu",
@@ -3026,8 +3187,8 @@
       ],
       "tint": "sun",
       "source": "ICN1",
-      "sourceSrcFile": "rare-bien-go-quan-cu.svg",
-      "sourceFile": "assets/icons/rare-bien-go-quan-cu.svg"
+      "sourceId": "ICN1:rare-bien-go-quan-cu",
+      "sourceHashKey": "ICN1/rare-bien-go-quan-cu.svg"
     },
     {
       "id": "rare-ngoi-mai-cu",
@@ -3043,8 +3204,8 @@
       ],
       "tint": "sun",
       "source": "ICN1",
-      "sourceSrcFile": "rare-ngoi-mai-cu.svg",
-      "sourceFile": "assets/icons/rare-ngoi-mai-cu.svg"
+      "sourceId": "ICN1:rare-ngoi-mai-cu",
+      "sourceHashKey": "ICN1/rare-ngoi-mai-cu.svg"
     }
   ],
   "ingestion": {

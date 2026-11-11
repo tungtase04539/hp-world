@@ -67,7 +67,7 @@ async function main() {
     assert.equal(design.version, 1, 'PORT_DESIGN.version'); frozen(design);
     const fixture = read('content/v2/jobs_port.json');
     // Pin the approved data packet, not the ESM/producer implementation bytes.
-    assert.equal(createHash('sha256').update(fixture).digest('hex'), '153f2d0021df3cefc1435d6caa5e150ffc4bb0b74505e059d9cda17cdd856af5', 'NX21_DESIGN_FIXTURE: approved jobs_port.json');
+    assert.equal(createHash('sha256').update(fixture).digest('hex'), '251f3731ca292d38d01283560709c99bcbf4eabf1b76d02aef0379ac3c066466', 'NX21_DESIGN_FIXTURE: approved jobs_port.json');
     assert.deepEqual(design, JSON.parse(fixture), 'NX21_DESIGN_DATA: PORT_DESIGN agrees with the approved packet (including caps/layouts)');
     for (const job of Object.values(design.jobs)) {
       assert.ok(design.frame.cameras[job.camera.default], 'NX21_DESIGN_LAYOUT: ' + job.id + ' camera');
