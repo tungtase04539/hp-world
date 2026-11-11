@@ -214,7 +214,10 @@ export const mountCrane = Object.freeze((options={})=>{
         // Projection, blockers and placements share the overlay's CSS pixels.
         // Its viewport rect supplies the origin/scale (host translation/scale),
         // rather than the stage's border box or pre-stylesheet inline sizes.
-        const r=overlay.getBoundingClientRect(),style=win?.getComputedStyle?.(overlay),width=parseFloat(style?.width)||r.width,height=parseFloat(style?.height)||r.height;
+        const style=win?.getComputedStyle?.(overlay),cssWidth=parseFloat(style?.width),cssHeight=parseFloat(style?.height),hasOverlaySize=finite(cssWidth)&&finite(cssHeight);
+        // Without resolved overlay CSS, the stage is the containing block; a
+        // host's generic overlay rect need not describe that coordinate space.
+        const r=(hasOverlaySize?overlay:stage).getBoundingClientRect(),width=hasOverlaySize?cssWidth:r.width,height=hasOverlaySize?cssHeight:r.height;
         layoutBounds={left:r.left,top:r.top,width,height,scaleX:r.width/width||1,scaleY:r.height/height||1};lastLayoutAt=at;lastLayoutKey=layoutKey;
       }
       const bounds=layoutBounds;
