@@ -43,8 +43,9 @@ test('import is inert; CLI rejects invalid inputs before boot', { timeout: 10000
   const linkDir = await fs.mkdtemp(new URL('tmp-', fixtures));
   try {
     const link = path.join(linkDir, 'baseline-alias.json');
-    await fs.symlink(baselineFile, link);
-    await assert.rejects(runRouteCensus({ outPath: link }), /out_cannot_overwrite_baseline/);
+    let linked = true;
+    try { await fs.symlink(baselineFile, link); } catch (error) { if (error.code !== 'EPERM') throw error; linked = false; }
+    if (linked) await assert.rejects(runRouteCensus({ outPath: link }), /out_cannot_overwrite_baseline/);
     const malformed = path.join(linkDir, 'malformed.json');
     await fs.writeFile(malformed, 'nx102_redaction_sentinel');
     await assert.rejects(promisify(execFile)(process.execPath, [fileURLToPath(moduleUrl), '--gaps', malformed], { timeout: 5000 }), error => {
