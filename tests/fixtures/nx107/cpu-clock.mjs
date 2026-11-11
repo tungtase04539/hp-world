@@ -7,6 +7,11 @@ const PROBE_CALLS=16384;
 
 function threadMs() {
   assert.equal(typeof process.threadCpuUsage,'function','thread CPU clock API is required');
+  // On Linux getrusage(RUSAGE_SELF) refreshes the current task's accounting.
+  // DISCARD its process-wide result: only RUSAGE_THREAD below is a sample.
+  // Without the refresh, this kernel reports roughly 1 ms accounting ticks.
+  // Other platforms must pass the same capability probe; no fallback estimate.
+  process.cpuUsage();
   const usage=process.threadCpuUsage();
   const value=(usage.user+usage.system)/1000;
   assert.ok(Number.isFinite(value)&&value>=0,'thread CPU clock must be finite and non-negative');
@@ -14,27 +19,34 @@ function threadMs() {
 }
 
 export function probeSliceCpuClock(read=threadMs) {
-  if(typeof process.threadCpuUsage!=='function')return {readable:false,ok:false,reason:'missing API'};
   const positiveStepsMs=[];
-  let previous=read(),equalReads=0,backwards=0;
+  const checked=()=>{const value=read();assert.ok(typeof value==='number'&&Number.isFinite(value)&&value>=0,
+    'thread CPU clock must be finite and non-negative');return value;};
+  let previous;
+  try {previous=checked();} catch(error) {return {readable:false,ok:false,reason:String(error)};}
+  let equalReads=0,backwards=0;
   const cpuStart=previous,wallStart=performance.now();
-  for(let i=0;i<PROBE_CALLS;i++) {
-    const value=read(),delta=value-previous;
-    if(delta>0)positiveStepsMs.push(delta);
-    else if(delta===0)equalReads++;
-    else backwards++;
-    previous=value;
-  }
-  const cpuEnd=read(),wallBatchMs=performance.now()-wallStart;
-  const ordered=[...positiveStepsMs].sort((a,b)=>a-b);
-  const minStepMs=ordered[0]??null,p95StepMs=ordered[Math.ceil(ordered.length*.95)-1]??null;
-  const readable=backwards===0;
-  const ok=readable&&minStepMs!==null&&minStepMs<=RESOLUTION_MS&&p95StepMs<=RESOLUTION_MS;
-  return {readable,ok,reason:!readable?'backwards clock':minStepMs===null?'no positive step':!ok?'coarse clock':null,
-    api:'process.threadCpuUsage',unit:'ms',resolutionLimitMs:RESOLUTION_MS,calls:PROBE_CALLS,
-    minStepMs,p95StepMs,positiveStepsMs,equalReads,backwards,cpuBatchMs:cpuEnd-cpuStart,wallBatchMs,
-    cpuPerCallMs:(cpuEnd-cpuStart)/PROBE_CALLS,wallPerCallMs:wallBatchMs/PROBE_CALLS,
-    overheadAdjusted:false,overheadIncludes:'injected clock wrapper and probe loop'};
+  try {
+    for(let i=0;i<PROBE_CALLS;i++) {
+      const value=checked(),delta=value-previous;
+      if(delta>0)positiveStepsMs.push(delta);
+      else if(delta===0)equalReads++;
+      else backwards++;
+      previous=value;
+    }
+    const cpuEnd=checked(),wallBatchMs=performance.now()-wallStart;
+    if(cpuEnd<previous)backwards++;
+    const ordered=[...positiveStepsMs].sort((a,b)=>a-b);
+    const minStepMs=ordered[0]??null,p95StepMs=ordered[Math.ceil(ordered.length*.95)-1]??null;
+    const readable=backwards===0;
+    const ok=readable&&minStepMs!==null&&minStepMs<=RESOLUTION_MS&&p95StepMs<=RESOLUTION_MS;
+    return {readable,ok,reason:!readable?'backwards clock':minStepMs===null?'no positive step':!ok?'coarse clock':null,
+      api:'process.threadCpuUsage',refresh:'discard process.cpuUsage result before each thread read',
+      unit:'ms',resolutionLimitMs:RESOLUTION_MS,calls:PROBE_CALLS,
+      minStepMs,p95StepMs,positiveStepsMs,equalReads,backwards,cpuBatchMs:cpuEnd-cpuStart,wallBatchMs,
+      cpuPerCallMs:(cpuEnd-cpuStart)/PROBE_CALLS,wallPerCallMs:wallBatchMs/PROBE_CALLS,
+      overheadAdjusted:false,overheadIncludes:'injected clock wrapper, accounting refresh and probe loop'};
+  } catch(error) {return {readable:false,ok:false,reason:String(error),positiveStepsMs,equalReads,backwards};}
 }
 
 export function createSliceCpuClock({control='none',spinCpuMs=20}={}) {

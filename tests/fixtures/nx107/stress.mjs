@@ -69,15 +69,20 @@ function judge(run,parsed,mode,control,whole) {
   assert.equal(run.signal,null,'signal termination is not evidence');
   assert.ok(run.exitCode===0||run.exitCode===1,'unexpected child exit');
   if(mode==='base') {
-    const red=run.exitCode===1&&!parsed.target.ok&&/error: ['"]?slice limits missed in 3 runs:/.test(parsed.target.block)
+    const boundError=/error: ['"]?slice (?:limits missed in 3 runs:|max <=16ms:|p95 <=8ms:)/.test(parsed.target.block);
+    const red=run.exitCode===1&&!parsed.target.ok&&boundError
       &&/code: ['"]ERR_ASSERTION['"]/.test(parsed.target.block);
     if(red) {
-      assert.equal(parsed.metrics.length,3,'base keeps original three attempts');
-      parsed.metrics.forEach((m,i)=>{assert.equal(m.attempt,i);assert.equal(m.searches.length,20);
+      assert.ok(parsed.metrics.length>=1&&parsed.metrics.length<=3,'base measured attempts');
+      parsed.metrics.forEach(m=>{assert.equal(m.searches.length,20);
         assert.ok(Number.isFinite(m.p95)&&Number.isFinite(m.max)&&(m.p95>8||m.max>16),'base red must miss a real slice bound');});
     }
     return {ok:red,classification:red?'slice-assertion-red':parsed.target.ok?'no-reproduction':'unrelated-failure'};
   }
+  if(whole)return {ok:true,classification:run.exitCode===0?'whole-file-wall-green':'whole-file-wall-observation',
+    failures:parsed.results.filter(r=>!r.ok).map(r=>r.name)};
+  assert.equal(parsed.clocks.length,1,'one capability probe');
+  assert.equal(parsed.clocks[0].ok,true,'CPU-clock capability failures are not load/control evidence');
   if(control==='spin') {
     assert.equal(run.exitCode,1);assert.equal(parsed.target.ok,false);
     assert.match(parsed.target.block,/error: ['"]?slice max <=16ms:/);
@@ -101,35 +106,36 @@ function judge(run,parsed,mode,control,whole) {
   if(!parsed.target.ok)return {ok:false,classification:'slice-test-failed'};
   assert.equal(parsed.clocks.length,1);assert.equal(parsed.clocks[0].ok,true,'coarse CPU clock cannot pass');
   assert.equal(parsed.metrics[0].searches.length,20);assert.ok(parsed.metrics[0].p95<=8&&parsed.metrics[0].max<=16);
-  if(whole)return {ok:true,classification:run.exitCode===0?'whole-file-green':'outside-slice-observation',
-    outsideFailures:parsed.results.filter(r=>!r.ok&&r.name!==TARGET_NAME).map(r=>r.name)};
   assert.equal(run.exitCode,0);
   return {ok:true,classification:'slice-load-green'};
 }
 
 async function main() {
-  const options={mode:null,workers:4,spinCpuMs:20,out:null};
+  const options={mode:null,workers:4,spinCpuMs:20,out:null,root:ROOT};
   for(let i=2;i<process.argv.length;i+=2) {
     const key=process.argv[i],value=process.argv[i+1];assert.ok(value,'missing option value');
     if(key==='--mode')options.mode=value;
     else if(key==='--workers')options.workers=Number(value);
     else if(key==='--spin-cpu-ms')options.spinCpuMs=Number(value);
     else if(key==='--out')options.out=path.resolve(value);
+    else if(key==='--root')options.root=path.resolve(value);
     else throw new Error('unknown option '+key);
   }
   assert.ok(['base','verify'].includes(options.mode));assert.equal(options.workers,4,'frozen load is exactly four workers');
   assert.ok(options.out);assert.ok(options.spinCpuMs>=20&&options.spinCpuMs<=100);
+  if(options.mode==='verify')assert.equal(options.root,ROOT,'verify must use the candidate source root');
   mkdirSync(options.out,{recursive:true});
-  const summary={schema:'nx107.stress.v1',options,startedUtc:new Date().toISOString(),childDeadlineMs:CHILD_MS,
+  const summary={schema:'nx107.stress.v2',options,startedUtc:new Date().toISOString(),childDeadlineMs:CHILD_MS,
     matrixDeadlineMs:MATRIX_MS,baseRuns:RUNS_BASE,verifyRuns:RUNS_VERIFY,workers:[],runs:[],errors:[]};
   const save=()=>writeFileSync(path.join(options.out,'summary.json'),JSON.stringify(summary,null,2)+'\n');
   const frozen=JSON.parse(readFileSync(new URL('./frozen.json',import.meta.url),'utf8'));
   summary.frozen=frozen;
   for(const [file,hash] of Object.entries(frozen.files))assert.equal(hashFile(path.join(ROOT,file)),hash,'frozen witness drift: '+file);
   summary.sourceHashes=Object.fromEntries(['tests/j13b_ai.test.mjs','js/act3d/chess-ai.js','js/shared/chess_rules.js',
-    'tests/fixtures/j13b_positions.mjs'].map(file=>[file,hashFile(path.join(ROOT,file))]));
-  summary.sha=execFileSync('git',['rev-parse','HEAD'],{cwd:ROOT,encoding:'utf8'}).trim();
-  const expectedNames=[...readFileSync(path.join(ROOT,'tests/j13b_ai.test.mjs'),'utf8').matchAll(/^test\('([^']+)'/gm)].map(m=>m[1]);
+    'tests/fixtures/j13b_positions.mjs','tests/fixtures/nx107/cpu-clock.mjs'].map(file=>[file,hashFile(path.join(options.root,file))]));
+  summary.witnessSha=execFileSync('git',['rev-parse','HEAD'],{cwd:ROOT,encoding:'utf8'}).trim();
+  summary.sourceRoot=options.root;
+  const expectedNames=[...readFileSync(path.join(options.root,'tests/j13b_ai.test.mjs'),'utf8').matchAll(/^test\('([^']+)'/gm)].map(m=>m[1]);
   assert.equal(expectedNames.length,11,'unchanged eleven-test file');
   summary.expectedNames=expectedNames;save();
   const flags=new Int32Array(new SharedArrayBuffer(8)),workers=[];
@@ -155,14 +161,16 @@ async function main() {
     for(const [name,control,whole] of cases) {
       assert.equal(interrupted,false,'harness interrupted');
       assert.ok(deadline-Date.now()>CHILD_MS+5000,'insufficient remaining matrix budget');
+      const loadCase=options.mode==='verify'&&!whole;
       const args=['--import','./tests/net/register.mjs','--test','--test-reporter=tap','--test-concurrency=1',
-        ...whole?[]:['--test-name-pattern=20 L3'],'tests/j13b_ai.test.mjs'];
+        ...whole?[]:['--test-name-pattern=20 L3'],
+        loadCase?path.join(ROOT,'tests/fixtures/nx107/load-case.mjs'):'tests/j13b_ai.test.mjs'];
       const env={...cleanEnv(),NX107_CONTROL:control,NX107_SPIN_CPU_MS:String(options.spinCpuMs)};
       const run={name,control,whole,argv:[process.execPath,...args],startedUtc:new Date().toISOString(),
         timedOut:false,exitCode:null,signal:null,closed:false,stdoutBytes:0,stderrBytes:0};
       summary.runs.push(run);save();
       let stdout='',stderr='';const start=performance.now();
-      const child=spawn(process.execPath,args,{cwd:ROOT,env,detached:true,stdio:['ignore','pipe','pipe']});activeChild=child;
+      const child=spawn(process.execPath,args,{cwd:options.root,env,detached:true,stdio:['ignore','pipe','pipe']});activeChild=child;
       const childDone=new Promise((resolve,reject)=>{child.once('error',reject);child.once('close',(code,signal)=>{
         run.exitCode=code;run.signal=signal;run.closed=true;resolve();});});
       let killTimer;
@@ -175,7 +183,7 @@ async function main() {
         try{process.kill(-child.pid,'SIGTERM');}catch{}activeChild=null;
         run.wallElapsedMs=performance.now()-start;
         writeFileSync(path.join(options.out,name+'.tap'),stdout);writeFileSync(path.join(options.out,name+'.stderr.txt'),stderr);save();}
-      try {const parsed=parseTap(stdout,whole,expectedNames);run.tap=parsed.counts;
+      try {const parsed=parseTap(stdout,whole,loadCase?[TARGET_NAME]:expectedNames);run.tap=parsed.counts;
         run.tests=parsed.results.map(({block,...rest})=>rest);run.verdict=judge(run,parsed,options.mode,control,whole);}
       catch(error){run.verdict={ok:false,classification:'invalid-or-failed-evidence',error:String(error)};}
       save();console.log(JSON.stringify({name,exitCode:run.exitCode,verdict:run.verdict}));
@@ -192,7 +200,12 @@ async function main() {
     clearTimeout(matrixTimer);process.off('SIGTERM',interrupt);process.off('SIGINT',interrupt);
     summary.finishedUtc=new Date().toISOString();summary.interrupted=interrupted;
     const expectedRuns=options.mode==='base'?3:5;
-    const runsOk=options.mode==='base'?summary.runs.some(r=>r.verdict?.ok):summary.runs.every(r=>r.verdict?.ok);
+    if(options.mode==='verify') {
+      const green=summary.runs.find(r=>r.name==='slice')?.verdict?.classification==='slice-load-green';
+      summary.controlsComparedWithGreen=green;
+      if(!green)summary.errors.push('Controls have no green load reference; red capability failures are not controls');
+    }
+    const runsOk=options.mode==='base'?summary.runs.every(r=>r.verdict?.ok):summary.runs.every(r=>r.verdict?.ok);
     summary.ok=summary.errors.length===0&&!interrupted&&summary.runs.length===expectedRuns&&runsOk&&
       summary.workers.length===4&&summary.workers.every(w=>w.exitCode===0&&!w.forced&&!w.error&&w.stopped);
     save();process.exitCode=summary.ok?0:1;

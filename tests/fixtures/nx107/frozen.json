@@ -1,8 +1,9 @@
 {
-  "schema": "nx107.frozen.v1",
-  "frozenUtc": "2026-11-11T10:18:56.935806+00:00",
-  "dispatchSha": "ece3dc14c5546430802b99b1429ba13a017c9642",
-  "baseTestSha256": "2d6c9191c4426a10024dc6f7c35cbd97dab6859f0eb54c556634c94f910f5e86",
+  "schema": "nx107.frozen.v2",
+  "frozenUtc": "2026-11-11T11:28:52.969224+00:00",
+  "dispatchSha": "32569e09e099c8b893f036eb49f91265c6facaef",
+  "baseKind": "received NXUd review snapshot; upstream pre-NXUd Git objects absent",
+  "baseTestSha256": "da027a3c73d568134ebc5861fe160160dfabdad3c463e244ced5bd41bbbe8028",
   "workers": 4,
   "baseExternalRuns": [
     "base-1",
@@ -10,24 +11,9 @@
     "base-3"
   ],
   "files": {
-    "tests/fixtures/nx107/stress.mjs": "ef728ac4357e4b5ae01d85e8af581dffdbefb0f8a8da10270668b6e1002cc7fe",
-    "tests/fixtures/nx107/cpu-clock.mjs": "30b190b756f6239fa0defa099e520c6a829c02d9e758346319ac0a57581bdc15"
-  },
-  "supersedesBeforeConsumerEdits": {
-    "schema": "nx107.frozen.v1",
-    "frozenUtc": "2026-11-11T10:17:05.750429+00:00",
-    "dispatchSha": "ece3dc14c5546430802b99b1429ba13a017c9642",
-    "baseTestSha256": "2d6c9191c4426a10024dc6f7c35cbd97dab6859f0eb54c556634c94f910f5e86",
-    "workers": 4,
-    "baseExternalRuns": [
-      "base-1",
-      "base-2",
-      "base-3"
-    ],
-    "files": {
-      "tests/fixtures/nx107/stress.mjs": "27f1a34111a2b01d60bfe6bb278599d5c35ca04fe00b38b44516f67f83022440",
-      "tests/fixtures/nx107/cpu-clock.mjs": "6cbaa76091196363a35410aaca3f585c259a9cdc8a537fb3cedb92dc75518339"
-    },
-    "reason": "Node 24 spec reporter prevented TAP validation; no additional base runs. Calibrate injected wrapper overhead."
+    "tests/fixtures/nx107/stress.mjs": "d817071e4f116cb08e3802d6e7f35cb1d743c78500341654872134ada341a6c0",
+    "tests/fixtures/nx107/cpu-clock.mjs": "4476d350e8e1dbd7759c91e9e476c4be90d8f43ee1876b9d76e33add03e33310",
+    "tests/fixtures/nx107/load-case.mjs": "eab3a4072b319cbc6d72bc9d9e17cb0bc38b6db46d77bb4737f1521f49376060",
+    "tests/fixtures/nx107/cpu-clock.test.mjs": "fc6693176e402df6107acf9743d19b17d7cbe49d567a4b0742f4ce1ec0cde9d7"
   }
 }
