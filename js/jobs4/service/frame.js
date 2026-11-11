@@ -103,7 +103,7 @@ export function createServiceFrame(options) {
     listen(button, 'pointerdown', e => {
       if (owning || disposed) return;
       e.preventDefault(); owning = true; ownerId = e.pointerId;
-      button.setPointerCapture?.(ownerId);
+      try { button.setPointerCapture?.(ownerId); } catch { /* pointer đã hết hiệu lực: vẫn giữ nút, pointerup/cancel sẽ nhả */ }
       if (settings.tapToHold && held) release(); else press();
     });
     listen(button, 'pointerup', e => {
