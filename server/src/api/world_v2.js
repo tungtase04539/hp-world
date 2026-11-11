@@ -80,7 +80,10 @@ function intent(tables, raw) {
 export async function register(app, opts = {}) {
   if ((opts.enabled ?? app.config?.v2?.enabled ?? parseBool(process.env.V2_ENABLED)) !== true) return;
   const tables = opts.tables ?? loadWorldTables(), db = app.db, now = () => Math.floor(app.nowMs());
-  const vendor = createVendorLookup(opts.vendorData ?? loadVendorData());
+  // An unreadable vendor file must not stop the route plugin: fall back to full price (null lookup).
+  let vendor;
+  try { vendor = createVendorLookup(opts.vendorData ?? loadVendorData()); }
+  catch { vendor = () => null; }
   const limiter = createKeyedLimiter({ rate: 4, burst: 12, max: 20000 });
   const scheduler = createStreetScheduler({ app, tables, db });
   const taps = new Map(), fuelPending = new Map(), work = new Set();
