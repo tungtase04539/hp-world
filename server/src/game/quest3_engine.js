@@ -16,6 +16,7 @@ import { vnDay } from '../../../js/shared/v2/clock.js';
 import { setV2StoryFlag, v2StoryFlags } from '../../../js/shared/v2/story/flags.js';
 import { validateBusEvent } from '../../../js/shared/v2/bus_events.js';
 import { v2bus } from './v2/bus.js';
+import { drainNpcCompletions } from './v2/npc_completions.js';
 
 const FILES = ['main', 'side', 'daily', 'weekly', 'jobs', 'season', 'collections', 'tutorial', 'dialogues', 'npcs', 'passport', 'balance'];
 const ID = /^[a-z0-9_.]{1,96}$/;
@@ -429,6 +430,7 @@ export function createQuest3Engine({ store, db, content, config = {}, now = Date
         const rewards = Object.fromEntries(Object.entries(q.rewards).filter(([k]) => ['money', 'entitlements', 'stamps'].includes(k)));
         const claimed = current.data.v2 && q.v2 ? await claimV2(account, q, p, rewards) :
           await store.claimQuest(account, q.id, { cycle: p.cycle, expectedRevision: Number(p.revision), rewards, finishIntro: q.id === 'story.1.3' && q.version >= 30 });
+        if (claimed?.claimed) await drainNpcCompletions(db, account).catch(() => {});
         if (claimed?.claimed) storyProgressed(account, q, q.steps.at(-1).id);
         return finish();
       }
