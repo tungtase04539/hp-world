@@ -251,7 +251,7 @@ export async function createV2BotCapture(options={}){
 
 export function parseV2BotArgs(argv){
   const opts={},flags=new Set(['smoke','soak','tick-report']);
-  const values=new Set(['actors','seconds','minutes','out','ccu','server-root','v2','seed','run-id','warmup-seconds']);
+  const values=new Set(['actors','seconds','minutes','out','ccu','server-root','v2','seed','run-id','warmup-seconds','net-workers']);
   for(let i=0;i<argv.length;i++){
     const arg=argv[i],name=arg?.slice(2);if(!arg?.startsWith('--')||Object.hasOwn(opts,name)||!flags.has(name)&&!values.has(name))throw error('argument');
     if(flags.has(name))opts[name]=true;
@@ -267,9 +267,55 @@ export function parseV2BotArgs(argv){
   if(opts.ccu!==undefined&&opts.actors!==undefined)throw error('argument_actors');
   const seconds=opts.seconds!==undefined?number('seconds',120,{min:1}):60*number('minutes',mode==='soak'?120:mode==='ccu'?2:2,{min:1,max:1440});
   const v2=number('v2',1,{max:1}),seed=number('seed',1107,{max:0xffffffff});
+  if(opts['net-workers']!==undefined&&!['0','2'].includes(opts['net-workers']))throw error('argument_net_workers');
   const runId=opts['run-id']??'i1g_'+Date.now();if(!/^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$/.test(runId))throw error('argument_run_id');
   return {mode,actors,seconds,v2,seed,runId,out:path.resolve(opts.out),serverRoot:opts['server-root'],
+    ...(opts['net-workers']===undefined?{}:{netWorkers:Number(opts['net-workers'])}),
     warmupSeconds:number('warmup-seconds',0,{max:3600}),tickReport:opts['tick-report']===true};
+}
+
+export const V2_WORKER_PROOF_VERSION='net-worker-proof/1';
+function workerEndpoint(value){
+  let url;try{url=new URL(value);}catch{throw error('worker_endpoint');}
+  // Numeric loopback only: no DNS, credentials, alternate paths or URL aliases.
+  if(typeof value!=='string'||url.protocol!=='http:'||!['127.0.0.1','[::1]'].includes(url.hostname)||!url.port||
+    url.username||url.password||url.pathname!=='/'||url.search||url.hash||![url.origin,url.origin+'/'].includes(value))throw error('worker_endpoint');
+  return new URL('/healthz',url).href;
+}
+function workerHealth(value){
+  return {ok:typeof value?.ok==='boolean'?value.ok:null,
+    workers:Number.isSafeInteger(value?.workers)&&value.workers>=0?value.workers:null,
+    transport:['uws','ws'].includes(value?.transport)?value.transport:null};
+}
+/** sourceSha is the caller's owned boot identity, not attested by /healthz.
+ * The harness supplies both this SHA and the endpoint from the same IPC boot. */
+export async function probeV2Workers({serverUrl,expectedWorkers,sourceSha}){
+  if(!hash(sourceSha,40))throw error('worker_source');
+  if(expectedWorkers!==0&&expectedWorkers!==2)throw error('worker_count');
+  const endpoint=workerEndpoint(serverUrl),controller=new AbortController(),limit=8192;
+  const timer=setTimeout(()=>controller.abort(),3000);
+  let response,reader,observed=null;
+  try{
+    response=await fetch(endpoint,{method:'GET',redirect:'error',signal:controller.signal,headers:{accept:'application/json'}});
+    if(response.status!==200||response.redirected||response.url!==endpoint)throw error('worker_health');
+    const length=response.headers.get('content-length');
+    if(length!==null&&(!/^\d+$/.test(length)||Number(length)>limit))throw error('worker_health');
+    reader=response.body.getReader();const chunks=[];let bytes=0;
+    while(true){
+      const {done,value}=await reader.read();if(done)break;
+      bytes+=value.byteLength;if(bytes>limit)throw error('worker_health');chunks.push(value);
+    }
+    const value=JSON.parse(Buffer.concat(chunks).toString('utf8'));observed=workerHealth(value);
+    if(value?.ok!==true||value?.transport!=='uws'||value?.workers!==expectedWorkers)throw error('worker_health');
+    return {schema:V2_WORKER_PROOF_VERSION,requestedWorkers:expectedWorkers,effectiveWorkers:value.workers,transport:value.transport,sourceSha};
+  }catch{
+    // Retain only the three bounded health fields, never arbitrary server data.
+    throw Object.assign(error('worker_health'),{health:observed});
+  }finally{
+    clearTimeout(timer);controller.abort();
+    if(reader){await reader.cancel().catch(()=>{});reader.releaseLock();}
+    else await response?.body?.cancel().catch(()=>{});
+  }
 }
 
 // Runner implementation follows. All target-tree imports occur after explicit
@@ -321,11 +367,16 @@ function comparisonConfig(value,serverRoot){
 }
 
 async function serverWorker(){
-  let app,capture,options,serverRoot,identity,features=[],serverErrors=0,beginCpu,beginAt,stopped=false;
+  let app,capture,options,serverRoot,identity,features=[],serverErrors=0,beginCpu,beginAt,cleanupPromise;
   let finalResult,finalFailure,stopDetail={aborted:true},tickCount=0;
   const safeLog={level:'silent',debug(){},info(){},warn(){},error(){serverErrors++;},child(){return this;},isLevel(){return false;}};
   const send=message=>new Promise((resolve,reject)=>{if(!process.connected)return reject(error('ipc_closed'));process.send(message,e=>e?reject(e):resolve());});
-  const cleanup=async()=>{if(stopped)return;stopped=true;app?.timers.clearAll();await app?.stop('i1g_worker_stop');};
+  const cleanup=()=>cleanupPromise??=(async()=>{
+    // A pending Promise alone does not keep Node alive while native uWS threads
+    // drain. Hold the loop until app.stop has actually closed the transports/DB.
+    const hold=setInterval(()=>{},1000);
+    try{app?.timers.clearAll();await app?.stop('i1g_worker_stop');}finally{clearInterval(hold);}
+  })();
   let queue=Promise.resolve();
   process.on('message',message=>{
     queue=queue.then(async()=>{
@@ -337,7 +388,12 @@ async function serverWorker(){
           const target=file=>import(pathToFileURL(path.join(serverRoot,file)).href);
           const {bootTestServer,testConfig}=await target('test/helpers/client.mjs');
           const {FEATURES}=await target('src/main.js');
-          const config={...testConfig({INVITE_REQUIRED:'false',TRANSPORT:'ws'}),v2:{enabled:options.v2===1}};
+          const transport=options.netWorkers===undefined?'ws':'uws';
+          if(options.netWorkers!==undefined){
+            const {loadUws}=await target('src/net/transport.js');
+            if(!loadUws())throw error('uws_unavailable');
+          }
+          const config={...testConfig({INVITE_REQUIRED:'false',TRANSPORT:transport,NET_WORKERS:String(options.netWorkers??0)}),v2:{enabled:options.v2===1}};
           // Register FIRST: main's reverse stop order drains producers before
           // capture's final committed snapshot, and closes the DB afterwards.
           const lifetime={register(a){a.onStop(async()=>{
@@ -387,17 +443,17 @@ async function serverWorker(){
           if(options.tickReport)await capture.recordTick({tick:value.tick,ccu:value.ccu,serverCpuUs:value.serverCpuUs,
             serverRssBytes:value.serverRssBytes,captureCpuUs:value.captureCpuUs,captureMs:value.captureMs,captureQueries:value.captureQueries});
         }else if(command==='stop'){
-          stopDetail=data;app.timers.clearAll();await app.stop('i1g_complete');stopped=true;
+          stopDetail=data;await cleanup();
           if(finalFailure)throw finalFailure;
-          value={...finalResult,serverErrors,timersAfterStop:app.timers.count,features:features.map(row=>row.name)};
+          value={...finalResult,serverErrors,timersAfterStop:app?.timers.count??0,features:features.map(row=>row.name)};
         }else throw error('ipc_command');
         await send({id,value});
-        if(command==='stop')process.disconnect();
       }catch(e){await send({id,error:safeCode(e)});}
+      finally{if(command==='stop'&&process.connected)process.disconnect();}
     }).catch(async()=>{await cleanup().catch(()=>{});process.exitCode=1;if(process.connected)process.disconnect();});
   });
-  process.on('disconnect',()=>{if(!stopped)cleanup().catch(()=>{});});
-  process.on('SIGTERM',()=>{cleanup().finally(()=>{process.exitCode=1;if(process.connected)process.disconnect();});});
+  process.on('disconnect',()=>{queue=queue.then(cleanup).catch(()=>{process.exitCode=1;});});
+  process.on('SIGTERM',()=>{queue=queue.then(cleanup).finally(()=>{process.exitCode=1;if(process.connected)process.disconnect();});});
 }
 
 function createWorker(){
@@ -410,24 +466,29 @@ function createWorker(){
     else if(/^--(?:experimental-loader|loader|import|require)=/.test(arg))execArgv.push(arg);
   }
   const child=fork(fileURLToPath(import.meta.url),['--i1g-server-worker'],{stdio:['ignore','ignore','inherit','ipc'],execArgv});
-  let seq=0,ended=false;const pending=new Map();
-  child.on('message',m=>{const p=pending.get(m.id);if(!p)return;pending.delete(m.id);clearTimeout(p.timer);m.error?p.reject(error(m.error)):p.resolve(m.value);});
+  let seq=0,ended=false,exited=false,stopRequested=false,stopFailure;const pending=new Map();
+  child.on('message',m=>{const p=pending.get(m.id);if(!p)return;pending.delete(m.id);clearTimeout(p.timer);
+    if(m.error){const e=error(m.error);if(p.command==='stop')stopFailure=e;p.reject(e);}else p.resolve(m.value);});
   const fail=()=>{ended=true;for(const p of pending.values()){clearTimeout(p.timer);p.reject(error('server_worker_exit'));}pending.clear();};
-  child.on('error',fail);child.on('exit',fail);
+  child.on('error',fail);child.on('exit',()=>{exited=true;fail();});
   return {child,
     call(command,data){
       if(ended||!child.connected)return Promise.reject(error('server_worker_exit'));
       if(pending.size>=4)return Promise.reject(error('worker_backpressure'));
+      if(command==='stop')stopRequested=true;
       return new Promise((resolve,reject)=>{
-        const id=seq++,timer=setTimeout(()=>{pending.delete(id);reject(error('worker_timeout'));},90000);
-        pending.set(id,{resolve,reject,timer});child.send({id,command,data},e=>{if(e){clearTimeout(timer);pending.delete(id);reject(error('ipc_write'));}});
+        const id=seq++,timer=setTimeout(()=>{pending.delete(id);reject(error('worker_timeout'));},command==='stop'?10000:90000);
+        pending.set(id,{resolve,reject,timer,command});child.send({id,command,data},e=>{if(e){clearTimeout(timer);pending.delete(id);reject(error('ipc_write'));}});
       });
     },
-    async stop(){
-      if(ended)return;if(child.connected)child.disconnect();
+    async stop(detail={aborted:true}){
+      if(!ended&&!stopRequested&&child.connected)await this.call('stop',detail).catch(e=>{stopFailure=e;});
       await childExit(child,10000);
-      if(!ended){child.kill('SIGTERM');await childExit(child,10000);}
-      if(!ended){child.kill('SIGKILL');await once(child,'exit');}
+      let forced=false;
+      if(!exited){forced=true;child.kill('SIGTERM');await childExit(child,10000);}
+      if(!exited){child.kill('SIGKILL');await once(child,'exit');}
+      if(forced||child.exitCode!==0||child.signalCode!==null)throw error('server_worker_exit');
+      if(stopFailure)throw stopFailure;
     },
   };
 }
@@ -495,14 +556,24 @@ function intentPlan(task){
 
 async function runHarness(input){
   // Validate programmatic invocations with the same CLI contract.
+  if(input.netWorkers!==undefined&&input.netWorkers!==0&&input.netWorkers!==2)throw error('argument_net_workers');
+  const transport=input.netWorkers===undefined?'ws':'uws';
+  if(input.transport!==undefined&&input.transport!==transport)throw error('worker_transport');
   const o=parseV2BotArgs([...(input.mode==='ccu'?['--ccu',String(input.actors),'--tick-report']:['--'+input.mode,'--actors',String(input.actors)]),
     '--seconds',String(input.seconds),'--out',input.out,'--v2',String(input.v2??1),'--seed',String(input.seed??1107),
     '--run-id',input.runId??'i1g_'+Date.now(),'--warmup-seconds',String(input.warmupSeconds??0),...(input.serverRoot?['--server-root',input.serverRoot]:[]),
-    ...(input.tickReport&&input.mode!=='ccu'?['--tick-report']:[])]);
+    ...(input.tickReport&&input.mode!=='ccu'?['--tick-report']:[]),...(input.netWorkers===undefined?[]:['--net-workers',String(input.netWorkers)])]);
   o.serverRoot=resolveServerRoot(o.serverRoot);fs.mkdirSync(path.dirname(o.out),{recursive:true});
   // New run IDs/files after abort; never overwrite an earlier incomplete capture.
-  if(fs.existsSync(o.out))throw error('output_exists');
+  const proofOut=o.out+'.workers.json';
+  if(fs.existsSync(o.out)||fs.existsSync(proofOut))throw error('output_exists');
   const worker=createWorker();let runtime,capturing=false,stopResult,requestCount=0,unexpectedHttp=0;
+  let workerProof,health=null,proofWritten=false;
+  const proofBoot={game:null,sourceSha:null};
+  const writeWorkerProof=()=>{
+    if(o.netWorkers===undefined||proofWritten)return;proofWritten=true;
+    fs.writeFileSync(proofOut,JSON.stringify({runId:o.runId,out:o.out,workerProof:workerProof??null,health,boot:proofBoot})+'\n',{flag:'wx',mode:0o600});
+  };
   const signal=input.signal;
   let phase='boot';
   const checkAbort=()=>{if(signal?.aborted)throw error('aborted');};
@@ -527,7 +598,16 @@ async function runHarness(input){
   const state=new Map(),requests=new Map(),req=bot=>{const n=((requests.get(bot)??0)+1)&65535;requests.set(bot,n);return n;};
   let sampleCount=0,harnessStartCpu,measurementStart,legacySnapsAtStart=0,workerCpuAtStart=0;
   try{
-    boot=await worker.call('boot',o);phase='admission';runtime=await legacyRuntime(o.serverRoot,boot,o);await runtime.ready(signal);
+    boot=await worker.call('boot',o);
+    if(o.netWorkers!==undefined){
+      phase='worker_probe';
+      if(hash(boot.identity?.baseHash,40))proofBoot.sourceSha=boot.identity.baseHash;
+      workerEndpoint(boot.game);proofBoot.game=boot.game;
+      try{workerProof=await probeV2Workers({serverUrl:boot.game,expectedWorkers:o.netWorkers,sourceSha:boot.identity?.baseHash});}
+      catch(e){health=e.health??null;throw e;}
+      health={ok:true,workers:workerProof.effectiveWorkers,transport:workerProof.transport};writeWorkerProof();
+    }
+    phase='admission';runtime=await legacyRuntime(o.serverRoot,boot,o);await runtime.ready(signal);
     const warmUntil=performance.now()+o.warmupSeconds*1000;
     while(performance.now()<warmUntil){checkAbort();await waitMs(Math.max(1,Math.min(1000,warmUntil-performance.now())));}
     checkAbort();
@@ -615,16 +695,18 @@ async function runHarness(input){
       harnessCpuUs:cpu.user+cpu.system,workerCpuUs:runtime.workerCpuUs()-workerCpuAtStart,measurementMs:performance.now()-measurementStart};
     await runtime.stop();stopResult=await worker.call('stop',detail);capturing=false;
     if(stopResult.serverErrors||botErrors||detail.decodeErrors||detail.connectFailures||detail.actorsConnected!==o.actors)throw error('run_errors');
-    return {...stopResult,...detail};
+    return {...stopResult,...detail,...(workerProof?{workerProof}:{})};
   }catch(e){
     // Do not print raw network/SQL messages containing generated identifiers.
     // Preserve a bounded stage code for diagnosing an internal harness failure.
     if(safeCode(e)==='internal_failure')throw error('internal_'+phase);
     throw e;
   }finally{
-    await runtime?.stop();
-    if(capturing){await flush().catch(()=>{});await worker.call('stop',{aborted:true,httpRequests:requestCount}).catch(()=>{});}
-    state.clear();buffered.length=0;await worker.stop();
+    try{await runtime?.stop();if(capturing)await flush().catch(()=>{});}
+    finally{
+      state.clear();buffered.length=0;
+      try{await worker.stop({aborted:true,httpRequests:requestCount});}finally{writeWorkerProof();}
+    }
   }
 }
 

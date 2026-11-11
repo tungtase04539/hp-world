@@ -10,7 +10,7 @@ import { createSoloNpcCompletions } from './npc_completions.js';
 
 /** Solo authority, injected into the existing quest save/runtime by useV2.
  * @param {object} options
- * @param {{accountId?:string, records:ReadonlyArray<object>}} [options.npcFacts] Trusted optional NPC records/account; defaults to the current registry's ready records and 'solo'.
+ * @param {{accountId?:string, records:ReadonlyArray<object>}} [options.npcFacts] Trusted optional NPC records/account; defaults to the current NPC adapter's ready records/account (legacy adapters use 'solo').
  */
 export function createSoloOrigin({ getState, save, tables, now = Date.now, storyContext, registry = { enabled: getV2Enabled, solo }, npcFacts }) {
   let api, lastAt = now(), wasActive = false, pendingS = 0;
@@ -24,17 +24,23 @@ export function createSoloOrigin({ getState, save, tables, now = Date.now, story
       // Never retain adapters/store across drains: boot, mode or ownership may
       // have changed while the claim microtask was waiting.
       const wallet = registry.solo('wallet'), owner = registry.solo('origin'), npc = registry.solo('npc');
-      const store = wallet?.store, accountId = npcFacts?.accountId === undefined ? 'solo' : npcFacts.accountId;
-      if (!store || !owner || !npc || npc.store !== store || typeof accountId !== 'string' || !accountId) return;
-      for (const host of [wallet, owner, npc, store]) {
-        if (('store' in host && host.store !== store) || ('current' in host && host.current() !== true) ||
-            ('accountId' in host && host.accountId !== accountId)) return;
-      }
-      if (storyContext !== undefined) {
+      if (!wallet || !owner || !npc) return;
+      const store = wallet.store, accountId = npcFacts?.accountId === undefined ?
+        (Object.hasOwn(npc, 'accountId') ? npc.accountId : 'solo') : npcFacts.accountId;
+      if (!store || npc.store !== store || typeof accountId !== 'string' || !accountId) return;
+      const agrees = value =>
+        (!('store' in value) || value.store === store) && (!('current' in value) || value.current() === true) &&
+        (!('accountId' in value) || value.accountId === accountId);
+      const leasesAgree = () => {
+        if (![wallet, owner, npc, store].every(agrees)) return false;
+        if (npcFacts && (('store' in npcFacts && npcFacts.store !== store) ||
+            ('current' in npcFacts && npcFacts.current() !== true) ||
+            (npcFacts.accountId !== undefined && npcFacts.accountId !== accountId))) return false;
+        if (storyContext === undefined) return true;
         const host = storyContext();
-        if (!host || host.store !== store || ('current' in host && host.current() !== true) ||
-            ('accountId' in host && host.accountId !== accountId)) return;
-      }
+        return !!host && host.store === store && agrees(host);
+      };
+      if (!leasesAgree()) return;
       // owner.state() can call this adapter.state(); guard that re-entry while
       // retaining the existing snapshot ownership check.
       if (!snapshots.has(owner.state())) return;
@@ -43,8 +49,8 @@ export function createSoloOrigin({ getState, save, tables, now = Date.now, story
           ('accountId' in snapshot && snapshot.accountId !== accountId)) return;
       const records = npcFacts === undefined ? snapshot.records : npcFacts.records;
       if (!Array.isArray(records)) return;
-      if (registry.enabled() !== true || registry.solo('wallet') !== wallet || registry.solo('origin') !== owner ||
-          registry.solo('npc') !== npc || [wallet, owner, npc].some(host => 'current' in host && host.current() !== true)) return;
+      if (!leasesAgree() || registry.enabled() !== true || registry.solo('wallet') !== wallet || registry.solo('origin') !== owner ||
+          registry.solo('npc') !== npc) return;
       const result = createSoloNpcCompletions({ store, accountId, records, now,
         getDurableState: () => api.getDurableState() }).drain();
       if (result.applied > 0) {

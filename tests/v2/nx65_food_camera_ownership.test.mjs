@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import * as THREE from 'three';
 import { createFoodPresentation } from '../../js/jobs4/food/presentation.js';
 import { stationCamera } from '../../js/jobs4/food/camera.js';
+import { foodLayout } from '../../js/jobs4/food/hud.js';
 import { foodEnvironment } from './fixtures/nx65/environment.mjs';
 
 const look=JSON.parse(fs.readFileSync(new URL('../../content/v2/jobs_food_look.json',import.meta.url)));
@@ -185,10 +186,27 @@ test('NX65 numeric layout key detects replacements between updates and skips equ
   e.p.setState(model({jobId:'banh_mi_que'}));e.setTime(1900);e.p.update(1900);assert.equal(calls.setViewOffset,1);
 });
 
-test('NX65 root bounds changes refit even if the work rectangle keeps the same numbers',t=>{
+test('NX65 height-only host resize updates the work rectangle and refits the camera without window.resize',t=>{
   const e=setup(t,{width:1280,height:720});settle(e);const calls=methods(t,e.camera,['setViewOffset']),work={...e.p.layout.work};
-  e.root.getBoundingClientRect=()=>({left:0,top:0,width:1280,height:740,right:1280,bottom:740});e.p.update(1400);
-  assert.deepEqual(e.p.layout.work,work);assert.equal(calls.setViewOffset,1);assert.equal(e.camera.view.height,740);
+  // NXPc requires height-only changes to update the HUD as well as the frustum.
+  e.root.getBoundingClientRect=()=>({left:0,top:0,width:1280,height:740,right:1280,bottom:740});e.setTime(1400);e.p.update(1400);
+  const expected=foodLayout({width:1280,height:740,jobId:'banh_da_cua',look});
+  assert.deepEqual(e.p.layout,expected);assert.notDeepEqual(e.p.layout.work,work);assert.equal(calls.setViewOffset,1);
+  assert.deepEqual(e.camera.view,{enabled:true,fullWidth:expected.work.w,fullHeight:expected.work.h,
+    offsetX:-expected.work.x,offsetY:-expected.work.y,width:1280,height:740});
+  e.setTime(1700);e.p.update(1700);
+  const plan=stationCamera({station:look.stations.noi_rieu,anchor:{x:2,y:0,z:4,yaw:0},aspect:expected.work.w/expected.work.h});
+  assert.deepEqual(e.camera.position.toArray(),plan.position);assert.equal(e.camera.fov,plan.fit.fovV);assert.equal(calls.setViewOffset,1);
+});
+
+test('NX65 root bounds changes refit even if sub-tolerance resizing keeps the same work rectangle',t=>{
+  const e=setup(t,{width:1280,height:720});settle(e);const calls=methods(t,e.camera,['setViewOffset']),layout=e.p.layout,work={...layout.work};
+  // Within NXPc's existing 0.1 px HUD tolerance, only the render bounds change.
+  e.root.getBoundingClientRect=()=>({left:0,top:0,width:1280,height:720.0625,right:1280,bottom:720.0625});e.p.update(1400);
+  assert.strictEqual(e.p.layout,layout);assert.deepEqual(e.p.layout.work,work);assert.equal(calls.setViewOffset,1);
+  assert.equal(e.camera.view.height,720.0625);assert.equal(e.camera.view.fullHeight,work.h);
+  for(let i=0;i<10;i++)e.p.update(1401+i);
+  assert.equal(calls.setViewOffset,1);
 });
 
 test('NX65 D5 fit and asymmetric T-WORK projection survive station and accessibility changes',t=>{
