@@ -140,6 +140,70 @@ test('NX75 lifetime: acquisition, assertion and cleanup faults retain ownership 
   } finally {if (!E) await fs.rm(dir, {recursive: true});}
 });
 
+test('NX75 lifetime: cancellation bounds pending acquisition and reclaims a late handle', {timeout: 10000}, async () => {
+  const {FixtureLifetime} = await import('./fixtures/nx75/lifetime.mjs');
+  for (const failClose of [false, true]) {
+    const lifetime = new FixtureLifetime(), hooks = [];
+    const controller = new AbortController();
+    const t = {signal: controller.signal, after: fn => hooks.push(fn)};
+    let deliver, closes = 0, settled = false, callbackRan = false;
+    const late = new Promise(resolve => {deliver = resolve;});
+    const closeError = new Error('controlled late close failure');
+    const pending = lifetime.withDb(t, () => {callbackRan = true;}, {create: () => late, reclaimMs: 30})
+      .then(value => ({value}), error => ({error})).finally(() => {settled = true;});
+    await sleep(0);
+    controller.abort(new DOMException('controlled stalled G7 acquisition', 'AbortError'));
+    // The handle is withheld until AFTER the bounded rejection and after-hook.
+    // Always release it in finally so this case is also safe on the old helper.
+    try {
+      const outcome = await Promise.race([pending, sleep(1000).then(() => null)]);
+      assert.ok(outcome, 'cancellation must settle while createDb still has no handle');
+      assert.equal(settled, true);
+      assert.equal(outcome.error?.code, 'NX75_DB_RECLAIM_TIMEOUT');
+      assert.equal(outcome.error.cleanupIncomplete, true);
+      assert.equal(closes, 0, 'no handle is available yet');
+      for (const hook of hooks) await assert.rejects(hook(), error => error === outcome.error);
+      await assert.rejects(lifetime.run(() => assert.fail('unreclaimed DB must block the next lifecycle')),
+        error => error === outcome.error);
+      deliver({async close() {closes++; if (failClose) throw closeError;}});
+      if (failClose) await assert.rejects(outcome.error.reclamation, error => error === closeError);
+      else assert.deepEqual(await outcome.error.reclamation, {closed: true});
+      assert.equal(closes, 1, 'the late handle is closed exactly once');
+      assert.equal(callbackRan, false, 'cancelled acquisition must never enter schema assertions');
+      await assert.rejects(lifetime.run(() => assert.fail('failed lifecycle remains poisoned')));
+    } finally {
+      deliver({async close() {closes++;}});
+      await pending;
+    }
+  }
+});
+
+test('NX75 lifetime: unsupported supervisor hosts fail explicitly before starting a target', {timeout: 10000}, async () => {
+  const dir = await caseRoot('unsupported');
+  try {
+    const command = [process.execPath, '-e', 'console.log("unexpected target start")'];
+    await assert.rejects(runProcess({command, out: path.join(dir, 'non-linux'), timeoutMs: 1000,
+      host: {platform: 'darwin'}}), /NX75 supervisor requires Linux.*\/proc.*prctl.*Python 3/);
+    await assert.rejects(runProcess({command, out: path.join(dir, 'no-proc'), timeoutMs: 1000,
+      host: {procRoot: path.join(dir, 'absent-proc')}}), /NX75 supervisor requires.*\/proc/);
+    for (const label of ['non-linux', 'no-proc']) await assert.rejects(fs.access(path.join(dir, label)), {code: 'ENOENT'},
+      'unsupported hosts must fail before any supervisor or scratch setup');
+    await assert.rejects(runProcess({command: [process.execPath, '-e', 'throw new Error("target must not start")'],
+      out: path.join(dir, 'no-python'), timeoutMs: 1000, env: {PATH: dir}}), /NX75 supervisor requires.*Python 3.*python3/);
+    const supervisor = fileURLToPath(new URL('./fixtures/nx75/supervise.py', import.meta.url));
+    const {spawnSync} = await import('node:child_process');
+    for (const fault of ['platform', 'proc', 'prctl']) {
+      const script = `import importlib.util, sys\nfrom unittest.mock import patch\nspec = importlib.util.spec_from_file_location('nx75', sys.argv[1])\nm = importlib.util.module_from_spec(spec)\nspec.loader.exec_module(m)\nfault = sys.argv[2]\nif fault == 'platform':\n    m.sys.platform = 'darwin'\n    m.require_host()\nelif fault == 'proc':\n    with patch.object(m.pathlib.Path, 'read_text', side_effect=OSError('no proc')):\n        m.require_host()\nelse:\n    with patch.object(m.ctypes, 'CDLL', return_value=object()):\n        m.require_host()\n`;
+      const result = spawnSync('python3', ['-c', script, supervisor, fault], {encoding: 'utf8', timeout: 2000});
+      await fs.writeFile(path.join(dir, `${fault}.json`), JSON.stringify({status: result.status, signal: result.signal,
+        stdout: result.stdout, stderr: result.stderr}, null, 2) + '\n');
+      assert.equal(result.status, 1);
+      assert.equal(result.signal, null);
+      assert.match(result.stderr, /NX75 supervisor requires Linux.*\/proc.*prctl.*Python 3/);
+    }
+  } finally {if (!E) await fs.rm(dir, {recursive: true});}
+});
+
 test('NX75 lifetime: parent exit and deadline both reap detached owners before scratch removal', {timeout: 15000}, async () => {
   const straggler = fileURLToPath(new URL('./fixtures/nx75/straggler.mjs', import.meta.url));
   const dir = await caseRoot('descendants');

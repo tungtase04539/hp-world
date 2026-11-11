@@ -9,6 +9,15 @@ export const ROOT = fileURLToPath(new URL('../../../../', import.meta.url));
 const supervisor = fileURLToPath(new URL('./supervise.py', import.meta.url));
 export const TEST_ARGS = ['--import', './tests/net/register.mjs', '--test', '--test-reporter=tap', '--test-concurrency=1'];
 export const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+const hostRequirement = 'NX75 supervisor requires Linux with readable /proc, prctl(PR_SET_CHILD_SUBREAPER), and Python 3 (python3 on PATH)';
+async function assertSupervisorHost({platform = process.platform, procRoot = '/proc'} = {}) {
+  if (platform !== 'linux') throw new Error(`${hostRequirement}; unsupported platform: ${platform}`);
+  try {
+    await fs.readFile(path.join(procRoot, 'self', 'stat'));
+    await fs.readFile(path.join(procRoot, 'self', 'environ'));
+    await fs.readdir(procRoot);
+  } catch (cause) {throw new Error(`${hostRequirement}; /proc is unavailable: ${cause.message}`, {cause});}
+}
 export function summary(tap) {
   return Object.fromEntries(['tests', 'pass', 'fail', 'cancelled', 'skipped', 'todo'].map(key =>
     [key, Number(new RegExp(`^# ${key} (\\d+)$`, 'm').exec(tap)?.[1] ?? NaN)]));
@@ -28,7 +37,8 @@ export function assertTap(result, {tests, names = [], success = true} = {}) {
     assert.equal(result.summary.pass, result.summary.tests);
   }
 }
-export async function runProcess({command, out, timeoutMs, signal, env = {}, tmpParent, absoluteDeadline}) {
+export async function runProcess({command, out, timeoutMs, signal, env = {}, tmpParent, absoluteDeadline, host}) {
+  await assertSupervisorHost(host);
   const ephemeral = !out;
   out ||= await fs.mkdtemp(path.join(os.tmpdir(), 'nx75-log-'));
   await fs.mkdir(out, {recursive: true});
@@ -41,27 +51,29 @@ export async function runProcess({command, out, timeoutMs, signal, env = {}, tmp
   let supervisorOutput = '', supervisorError = '';
   child.stdout.on('data', data => {supervisorOutput += data;});
   child.stderr.on('data', data => {supervisorError += data;});
-  let ready = false, requested = false, finished = false;
+  let ready = false, requested = false, finished = false, startupError;
   const abort = () => {requested = true; if (ready) child.kill('SIGTERM');};
   const handshake = (async () => {
+    const deadline = Date.now() + 5000;
     while (!finished && !ready) {
       try {await fs.access(path.join(out, 'ready.json')); ready = true;}
       catch (error) {if (error.code !== 'ENOENT') throw error;}
+      if (!ready && Date.now() >= deadline) throw new Error(`${hostRequirement}; supervisor startup exceeded 5000ms`);
       if (!ready) await sleep(10);
     }
     if (ready && requested && !finished) child.kill('SIGTERM');
-  })();
+  })().catch(error => {startupError = error; child.kill('SIGKILL');});
   signal?.addEventListener('abort', abort, {once: true});
   if (signal?.aborted) abort();
   let status;
   try {
     status = await new Promise((resolve, reject) => {
-      child.once('error', reject);
+      child.once('error', cause => reject(new Error(`${hostRequirement}; could not start python3: ${cause.message}`, {cause})));
       child.once('close', (code, term) => resolve({code, signal: term}));
     });
   } finally {finished = true; signal?.removeEventListener('abort', abort); await handshake;}
-  if (status.code !== 0 || status.signal !== null) {
-    const error = new Error(`supervisor cleanup failure: ${supervisorOutput}\n${supervisorError}`);
+  if (startupError || status.code !== 0 || status.signal !== null) {
+    const error = startupError || new Error(`${hostRequirement}; supervisor startup/cleanup failure: ${supervisorOutput}\n${supervisorError}`);
     error.cleanupIncomplete = true;
     try {error.result = JSON.parse(await fs.readFile(path.join(out, 'process.json'), 'utf8'));} catch {}
     throw error;

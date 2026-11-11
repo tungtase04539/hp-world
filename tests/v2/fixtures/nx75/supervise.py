@@ -12,6 +12,26 @@ import tempfile
 import time
 
 
+def require_host():
+    requirement = ('NX75 supervisor requires Linux with readable /proc, '
+                   'prctl(PR_SET_CHILD_SUBREAPER), and Python 3 (python3 on PATH)')
+    try:
+        if sys.version_info.major < 3 or sys.platform != 'linux':
+            raise RuntimeError('unsupported platform/interpreter: ' + sys.platform)
+        pathlib.Path('/proc/self/stat').read_text()
+        pathlib.Path('/proc/self/environ').read_bytes()
+        if os.getpid() not in processes():
+            raise RuntimeError('/proc cannot enumerate the supervisor')
+        libc = ctypes.CDLL(None, use_errno=True)
+        if libc.prctl(36, 1, 0, 0, 0) != 0:
+            raise OSError(ctypes.get_errno(), 'PR_SET_CHILD_SUBREAPER')
+        enabled = ctypes.c_int()
+        if libc.prctl(37, ctypes.byref(enabled), 0, 0, 0) != 0 or enabled.value != 1:
+            raise RuntimeError('PR_GET_CHILD_SUBREAPER did not confirm adoption')
+    except (OSError, AttributeError, RuntimeError) as exc:
+        raise RuntimeError(requirement + '; ' + str(exc)) from exc
+
+
 def read_text(name):
     try:
         return pathlib.Path(name).read_text().strip()
@@ -35,12 +55,12 @@ def processes():
 
 
 def main():
+    # Fail before creating scratch or launching a target; absence is never a skip.
+    require_host()
     config = json.loads(pathlib.Path(sys.argv[1]).read_text())
     out = pathlib.Path(config['out'])
     out.mkdir(parents=True, exist_ok=True)
-    # A detached grandchild is adopted here, so waitpid can reap it too.
-    if ctypes.CDLL(None, use_errno=True).prctl(36, 1, 0, 0, 0) != 0:
-        raise OSError(ctypes.get_errno(), 'PR_SET_CHILD_SUBREAPER')
+    # require_host enabled subreaping, including detached grandchildren.
     token = config['token']
     root_parent = pathlib.Path(config.get('tmpParent', tempfile.gettempdir())).resolve()
     scratch = pathlib.Path(tempfile.mkdtemp(prefix='nx75-child-', dir=root_parent))

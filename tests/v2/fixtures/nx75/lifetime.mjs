@@ -35,26 +35,56 @@ export class FixtureLifetime {
       return work(error => {cleanupFailure = error; poison(error);});
     }).finally(disposed);
   }
-  withDb(t, callback, {create = createDb} = {}) {
+  withDb(t, callback, {create = createDb, reclaimMs = 2000} = {}) {
+    assert.ok(Number.isFinite(reclaimMs) && reclaimMs > 0, 'positive DB reclamation bound required');
     return this.withContext(t, async poison => {
       aborted(t?.signal);
       let db, bodyError, closeError, value;
-      try {
-        // Never race acquisition against abort: the eventual handle belongs to
-        // this turn even if the caller has already cancelled.
-        db = await create({driver: 'pglite', pgliteDir: 'memory'});
-        aborted(t?.signal);
-        value = await callback(db);
-        aborted(t?.signal);
-      } catch (error) {bodyError = error;}
+      // The owner survives a bounded cancellation rejection. Its finally is
+      // still responsible for a handle delivered after the caller has left.
+      const owner = (async () => {
+        try {
+          db = await create({driver: 'pglite', pgliteDir: 'memory'});
+          aborted(t?.signal);
+          value = await callback(db);
+          aborted(t?.signal);
+        } catch (error) {bodyError = error;}
+        finally {
+          try {await db?.close();}
+          catch (error) {closeError = error; poison(error);}
+        }
+        if (bodyError && closeError) throw new AggregateError([bodyError, closeError], 'Fixture body and database close failed');
+        if (closeError) throw closeError;
+        if (bodyError) throw bodyError;
+        return value;
+      })();
+      let timer, onAbort;
+      const bound = new Promise((_, reject) => {
+        onAbort = () => {
+          timer = setTimeout(() => {
+            const error = new Error(`NX75 database reclamation exceeded ${reclaimMs}ms after cancellation; next fixture is blocked`, {cause: t.signal.reason});
+            error.code = 'NX75_DB_RECLAIM_TIMEOUT';
+            error.cleanupIncomplete = true;
+            error.reclamation = owner.then(() => ({closed: !!db}), failure => {
+              if (closeError) throw closeError;
+              if (failure !== t.signal.reason && failure.name !== 'AbortError') throw failure;
+              return {closed: !!db};
+            });
+            // Retain late failure for inspection even if the caller has exited;
+            // do not create an unhandled rejection or reopen the poisoned lane.
+            error.reclamation.catch(failure => {error.reclaimError = failure;});
+            poison(error);
+            reject(error);
+          }, reclaimMs);
+        };
+        t?.signal?.addEventListener('abort', onAbort, {once: true});
+        if (t?.signal?.aborted) onAbort();
+      });
+      try {return await Promise.race([owner, bound]);}
       finally {
-        try {await db?.close();}
-        catch (error) {closeError = error; poison(error);}
+        clearTimeout(timer);
+        t?.signal?.removeEventListener('abort', onAbort);
       }
-      if (bodyError && closeError) throw new AggregateError([bodyError, closeError], 'Fixture body and database close failed');
-      if (closeError) throw closeError;
-      if (bodyError) throw bodyError;
-      return value;
     });
   }
 }

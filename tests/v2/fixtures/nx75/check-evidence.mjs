@@ -8,10 +8,12 @@ export const ENTRIES = [
     'NX07 migration scope: G9r migration 240 target accepts current catch-up',
     'NX07 migration scope: unrelated forward DDL and fresh-history negative mutations']},
   {file: 'tests/v2/g7_schema.test.mjs', key: 'g7', tests: 2, names: ['G7 schema: public migrations', 'G7 schema: game migrations']},
-  {file: 'tests/v2/nx75_migration_fixture_lifetime.test.mjs', key: 'nx75', tests: 4, names: [
+  {file: 'tests/v2/nx75_migration_fixture_lifetime.test.mjs', key: 'nx75', tests: 6, names: [
     'NX75 lifetime: actual NX07 target cancellation drains startup before the next target',
     'NX75 lifetime: actual G7 startup cancellation closes the acquired DB before game mode starts',
     'NX75 lifetime: acquisition, assertion and cleanup faults retain ownership and rejection',
+    'NX75 lifetime: cancellation bounds pending acquisition and reclaims a late handle',
+    'NX75 lifetime: unsupported supervisor hosts fail explicitly before starting a target',
     'NX75 lifetime: parent exit and deadline both reap detached owners before scratch removal']},
 ];
 export async function checkAttempt(entry, result, nested) {
@@ -52,10 +54,20 @@ export async function checkBatch(dir, {runs = 20, mode} = {}) {
         assert.equal(row.competitors, 1);
         assert.ok(row.readiness.at <= row.competitor.started * 1000);
         assert.ok(row.competitorReady.at < result.ended * 1000, 'competitor must overlap the entry');
+        const competitor = JSON.parse(await fs.readFile(path.join(dir, row.directory, 'competitor/process.json'), 'utf8'));
+        const closed = JSON.parse(await fs.readFile(path.join(dir, row.directory, 'control/competitor-closed.json'), 'utf8'));
+        for (const key of ['code', 'signal', 'stopReason', 'scratchRemoved', 'started', 'ended']) {
+          assert.equal(row.competitor[key], competitor[key], `raw competitor ${key}`);
+        }
         assert.equal(row.competitor.code, 0);
         assert.equal(row.competitor.signal, null);
+        assert.equal(row.competitor.stopReason, null);
+        assert.equal(row.competitor.spawnError, null);
         assert.equal(row.competitor.scratchRemoved, true);
         assert.deepEqual(row.competitor.remaining, []);
+        assert.deepEqual(row.competitor.cleanupErrors, []);
+        assert.ok(closed.at >= result.ended * 1000, 'competitor must stay live until entry teardown');
+        assert.ok(closed.at <= competitor.ended * 1000, 'competitor must close before its supervisor settles');
       } else assert.equal(row.competitors, 0);
     }
   }

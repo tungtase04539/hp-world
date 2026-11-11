@@ -1,6 +1,6 @@
-# NXRb — NX75: vòng đời fixture migration lồng nhau
+# NXRb / NXRbF — NX75: vòng đời fixture migration lồng nhau
 
-Kết quả hiện tại: sửa được lỗi thứ tự tại consumer thật; regression và các ca gốc đạt. Chưa đủ điều kiện GO: hai batch 20 lượt không hoàn tất trong ngân sách đo được, và bộ test được selector chọn còn lỗi ngoài allowlist. Không miễn trừ các lỗi đó.
+Cập nhật NXRbF: đã hoàn tất đủ 20 isolated + 20 contended (120/120 attempt, 440/440 ca ngoài cùng), thu hồi handle DB đến muộn và báo lỗi rõ khi thiếu capability supervisor. Bốn tệp ngoài phạm vi có cùng 15 lỗi trên replay mã pre-NXRb và candidate. STATUS cuối vẫn PARTIAL vì gói đính kèm thiếu NXRb.md và original Git tree/log gates; không thể chứng thực toàn bộ acceptance gốc không được cung cấp. Các mục NXRb trước phần “NXRbF” dưới đây giữ nguyên lịch sử lượt đầu; kết quả mới nằm ở cuối báo cáo.
 
 ## Nguồn, phạm vi và thời hạn
 
@@ -108,4 +108,98 @@ Lifetime gồm acquisition, work, close, hậu duệ và scratch removal; Promis
 
 Cần host tiếp tục đủ 20+20 với budget phù hợp, kiểm mọi selected failure trong phạm vi owner của chúng, xác nhận hai merge-log gate và tính phù hợp Linux/Python trước khi nhận GO. Không đề nghị/sửa serial policy: không có bằng chứng admission trên hộp. Không thay owner decisions, Activities, Board API hay fishing/kite.
 
-STATUS: PARTIAL: chưa đủ 20+20 trong budget đo được; selected tests còn lỗi; cần host kiểm giới hạn supervisor và log gates
+
+## NXRbF — rà soát đối kháng trước sửa (2026-11-10)
+
+Mốc hộp sửa: snapshot `1b19d64` chứa NXRb; bắt đầu 22:17 UTC, trần 240 phút đến 02:17 UTC ngày 11/11. Đã đọc primer trước. `NXRb.md` được nhắc trong task nhưng không có trong cả hai tar đính kèm; kho chỉ có snapshot trên, không có object pre-NXRb `befe5566`/`8ec82051`. Không suy ra spec hay cây lịch sử từ mô tả. Phạm vi làm việc giữ đúng 14 tệp NXRb hiện hữu, hai consumer và fixture NX75; không sửa fixture NX07, production, các test thất bại ngoài phạm vi, KNOWLEDGE hay cấu hình. Bằng chứng vòng sửa ở `/work/evidence/nxrbf/`; bằng chứng NXRb kể trên là lịch sử từ báo cáo, không được mang vào hộp này.
+
+Đã đọc toàn bộ 14 tệp trước khi sửa; hash đầu vào ở `review-inputs.json`.
+
+| Tệp rà soát | Phát hiện / kết luận |
+| --- | --- |
+| lifetime.mjs | M/F1: chờ acquisition vô hạn sau abort; after-hook và lượt tiếp theo cũng mắc kẹt. Cần grace có hạn, giữ callback thu hồi handle đến muộn và chặn lượt sau nếu chưa thu hồi. |
+| process.mjs | M/F2: thiếu kiểm platform và thông báo Python 3 vắng; lỗi spawn nguyên ENOENT không nêu yêu cầu fixture. Startup handshake cũng chưa có hạn độc lập. |
+| supervise.py | M/F2: giả định `/proc`/`prctl`; không có preflight rõ ràng. Thu thập `/proc` bỏ lỗi từng PID có thể cho kết quả rỗng nếu môi trường không hỗ trợ. |
+| repeat.mjs | L/F3: controller lưu readiness/đóng competitor, nhưng chưa chứng thực riêng closure và thời gian sống trọn entry; cần giữ mọi attempt và tăng kiểm chứng. Loop hiện serial, không có idle giữa entry; vấn đề lượt trước là chạy trùng selector. |
+| check-evidence.mjs | L/F3: validator contended bỏ kiểm stopReason/cleanupErrors và mốc competitor đóng; cần kiểm raw record. Counts 20 × 3, nested 6+3 và mutations 2+7 giữ nguyên. |
+| probe-events.mjs | L/F4: probe đã nhận handle nhưng timeout chờ release ném lỗi trước close. Cần đóng handle khi chính probe lỗi, không chỉ dựa vào supervisor. |
+| observe.mjs | Neo source chính xác, không đổi SQL/assertions; không phát hiện lỗi bổ sung. |
+| schema-control.mjs | Có cancellation trên consumer G7 thật, nhưng release ngay nên chưa chứng minh handle đến sau grace; bổ sung ca regression. |
+| competitor.mjs | Một DB riêng, seed 75, không migration. Ghi closed trong finally sau close; cần validator đọc bản ghi này (F3). |
+| straggler.mjs | Ca detached owner tự tạo và cố ý bỏ TERM, có deadline; không phát hiện lỗi bổ sung. |
+| nx75_migration_fixture_lifetime.test.mjs | Thiếu ca acquisition qua grace/late close và unsupported host (F1/F2); giữ bốn ca gốc và mọi assertion. |
+| nx07_migration_scope.test.mjs | 80/80/115 giây và assertions 2 PASS/7 DETECTED còn nguyên; không phát hiện lỗi bổ sung. |
+| g7_schema.test.mjs | Bảy bảng, migrate hai lần, RLS/FORCE/server_only/public giữ nguyên; F1 nằm trong wrapper. |
+| docs/NX75_REPORT.md | M/F5: 20+20 chưa hoàn tất; bốn test lỗi chưa có đối chứng pre-NXRb. Đang xử lý, không coi retry hay snapshot relay là pre-NXRb. |
+
+Các kết quả NXRbF bên dưới sẽ cập nhật theo bằng chứng mới.
+
+### NXRbF — triển khai và phép đo ban đầu
+
+F1: `withDb` giữ owner promise xuyên qua cancellation, cho 2.000 ms thu hồi (regression inject 30 ms), rồi trả lỗi `NX75_DB_RECLAIM_TIMEOUT` nếu chưa đóng. after-hook cũng thất bại và lane bị poison, nên không có lifecycle kế tiếp trên tài nguyên còn sống. Owner vẫn nhận handle đến muộn và gọi close đúng một lần; promise `error.reclamation` giữ kết quả/lỗi đóng. Không thể cưỡng chế dừng native initialization trong cùng process khi nó không bao giờ resolve; khi đó lane vẫn đóng và supervisor deadline ngoài là lớp thu hồi process. Regression trì hoãn handle tới SAU rejection/after-hook, kiểm cả close thành công và close lỗi; callback schema không được chạy.
+
+F2: fixture kiểm Linux và `/proc` trước setup; supervisor kiểm đọc `/proc/self`, bật rồi đọc lại trạng thái subreaper. Thiếu Python 3, thiếu proc, không có prctl hay startup quá 5 giây đều lỗi rõ `NX75 supervisor requires Linux ... /proc ... prctl ... Python 3`, không skip hay pass. Regression chạy cả đường runProcess và Python capability faults. F3 bổ sung kiểm raw competitor process, stopReason/cleanupErrors và thời điểm close sau entry teardown. F4 probe tự đóng DB cả khi controller không release trước hạn.
+
+Hai ca mới đỏ trên helper chưa sửa: `red-added-02.tap`, 0/2, lỗi đúng bounded acquisition và unsupported host; bản đầu `red-added.tap` có lỗi helper thiếu nên chỉ giữ lịch sử setup, không tính behavioral RED. `green-added.tap` 2/2; `regression-final.tap` đầy đủ 6/6, không skip/todo/cancelled. Mọi dòng assert cũ được giữ (`assertion-preservation.json`); regression count tăng từ 4 lên 6.
+
+Chu kỳ nền chạy riêng 107,313 s = NX07 58,221 + G7 16,131 + NX75 32,769 s (còn lại overhead), đạt 3+2+4 ca. `budget.json` ghi 20 isolated dự kiến 2.146,26 s; contended cộng 25% dự phòng 2.682,825 s, so cap 2.700 s/mode được ghi trong báo cáo NXRb và trần job 14.400 s. Không chạy selector/acceptance cùng batch. Không đổi counts/deadlines hoặc bỏ assertion để giảm thời gian.
+
+Đối chứng pre-NXRb: từ `source-facts.json` khôi phục hai consumer, SHA-256 trùng cả hai whole-file anchor (NX07 e14f65f7…, G7 f7e9a7b1…). Cây replay bỏ 12 tệp NXRb thêm mới; các file còn lại lấy snapshot relay nguyên byte. `pre-nxrb-replay.json` + `pre-nxrb.patch` ghi toàn phép đảo. Bốn test nguyên bản chạy một lần, 54 ca =39 đạt/15 lỗi/0skip/0cancelled, 138,273 s. Không có original Git object pre-NXRb nên phép này chứng thực mã đảo theo đúng 14 tệp đã mô tả, không chứng thực lịch sử merge/log.
+
+Cùng bốn tệp trên candidate: 54 ca =39 đạt/15 lỗi, 0skip/cancelled; `four-comparison.json` xác nhận cùng tên và thông báo lỗi sau chuẩn hóa đúng root tuyệt đối, thư mục export ngẫu nhiên và duration_ms. Có 19 dòng not-ok do TAP lỗi chứa lại TAP con; số ca fail của runner là 15, không cộng chồng. E10 vẫn lỗi cùng danh sách external input; G3a/G3c/NX21 vẫn `NX21_CRANE_LAYOUT: 390x844 host rectangles predictor clipped outside stage` và các positive controls/matrix phụ thuộc. Không sửa bốn tệp này. Chu kỳ final isolated đạt 3+2+6=11 ca trong 112,164 s; mọi nested population/mutation giữ nguyên.
+
+
+### NXRbF — kết quả trọn 20+20
+
+Mã được kiểm cố định tại commit `babdd00` (11 hash mã NX75 khớp trước/sau cả hai batch, `batch-code-integrity.json`). Controller `/work/evidence/nxrbf/run-batches.mjs` chạy từng mode nối tiếp; mỗi mode gọi nguyên `repeat.mjs --mode isolated|contended --runs 20 --out <thư_mục_riêng>`. Không chạy selector/acceptance/Chrome/test khác trong khoảng batch 22:42:48–23:58:34 UTC. Hai mode có supervisor ngoài ghi peak toàn cây, timeout 2.690 s + dự phòng cleanup 10 s, không tăng cap 2.700 s được nêu trong báo cáo trước.
+
+| Entry | Isolated | Contended | Population mỗi entry |
+| --- | --- | --- | --- |
+| nx07_migration_scope | 20/20 đạt | 20/20 đạt | 3 ca; nested 6+3; đủ 2 PASS +7 DETECTED |
+| g7_schema | 20/20 đạt | 20/20 đạt | 2 ca public/game nguyên bản |
+| nx75_migration_fixture_lifetime | 20/20 đạt | 20/20 đạt | 6 ca (4 gốc +2 regression mới) |
+| Tổng | 60/60 attempt, 220/220 ca | 60/60 attempt, 220/220 ca | Không retry, skip, todo, cancelled hay failure |
+
+`checkBatch` đạt cho cả hai mode và kiểm lại đủ từng run 1..20, tên entry, count, bootstrap, nested TAP, chín mutation theo thứ tự. Contended có đúng một competitor mỗi entry, bắt đầu sau db-ready thật, ready trước entry kết thúc, close sau entry teardown và trước supervisor settles. Kiểm thêm `evidence-negative-checks.json`: early competitor close, raw deadline, cleanup error và incomplete batch đều bị từ chối; không sửa raw evidence.
+
+| Số đo | Isolated | Contended |
+| --- | --- | --- |
+| Tổng thời gian mode | 2.261,699 s (37m41,699s) | 2.284,299 s (38m04,299s) |
+| Tổng target trung bình/chu kỳ | 112,885 s | 113,553 s |
+| Tổng target min–max/chu kỳ | 106,179–134,105 s | 106,950–119,323 s |
+| Peak RSS toàn cây có supervisor | 1.522.880.512 byte | 2.307.579.904 byte (gồm competitor) |
+| cgroup memory.peak sau mode | 3.533.688.832 byte | 3.736.756.224 byte |
+| OOM / OOM kill trước–sau | 0→0 / 0→0 | 0→0 / 0→0 |
+
+Cgroup peak là high-water cả container, không gán riêng fixture. RSS lấy mẫu 50 ms có thể bỏ lỡ đỉnh ngắn. Đây là đo tài nguyên fixture Node/PGlite, không đo perf game/GPU. Hai mode hoàn tất dưới cap và trần 240 phút; không cần thay SQL, boot count, inputs hay assertion để giảm thời gian. Khác biệt hữu ích so lượt NXRb là chạy serial, không chồng selector/acceptance, không idle giữa entry. `budget.json` giữ calibration nền/final/contended và kết quả thật, không dùng số archive làm số đo hộp.
+
+Audit sau hai batch (`cleanup-audit-batches.json`): 545 process records gồm calibration/regression/batches; mọi remaining=[], cleanupErrors=[], scratchRemoved=true; không còn root trên đĩa và không có PID/start-time owner còn sống. Thông báo unsupported-platform là lỗi chủ động được regression assert, không phải một target bị lỗi rồi tính PASS.
+
+### NXRbF — phạm vi, giới hạn và bàn giao
+
+Bảy tệp đổi: lifetime/process/supervise/probe-events/check-evidence, regression NX75 và báo cáo. Hai consumer gốc không đổi byte trong vòng sửa; 8.040 tệp tracked ngoài nhóm 14 NXRb không đổi, gồm 1.576 tệp js/server-src/content; toàn fixture NX07 nguyên blob. Mười input hash trong manifest khớp (`input-hashes.json`). `scope.json`, `protected-integrity.json`, `assertion-preservation.json` lưu kiểm phạm vi/assertion; `brand.json` 7 tệp/0 hit, không exemptions; git diff --check đạt. Không sửa production, SQL, migrations, runner, dependency/lock, các test lỗi ngoài phạm vi hay chính sách CI.
+
+Phép đối chứng bốn tệp chạy nguyên test trên cây đảo NXRb và candidate: cả hai 39 pass/15 fail/54 tests, 0 skip/todo/cancelled. `four-comparison-full.json` phân tích TAP đúng ranh diagnostic (không đếm lại TAP con trong lỗi), xác nhận cả 15 tên và toàn diagnostic khớp sau chuẩn hóa root, thư mục export ngẫu nhiên và duration. Bằng chứng này chứng minh các lỗi hiện hữu không do bảy tệp sửa và không do 14 thay đổi NXRb theo inventory đã cung cấp; không thay được original pre-NXRb object hay REQUIRES_LOG lịch sử. Không sửa bốn test đó.
+
+Cần chủ repo bổ sung đúng NXRb.md để kiểm các hard limits/REQUIRES/acceptance không xuất hiện trong task fix và xác nhận hai log gate trên lịch sử host. Hộp chỉ nhận primer + NXRb-in (manifest/source-facts/CI/APPROACH), không có NXRb.md trong danh sách giải nén hoặc hai attach tar; thông tin thiếu đã báo ngay đầu lượt. Đã xử lý hết phần mã và kiểm có thể thực hiện, không tự đặt thêm quyền hay đoán contract.
+
+
+### NXRbF — selector và lệnh bàn giao
+
+Preview selector cuối `selection-final.json`: full=false, 22/1.270 tệp được chọn, không lọc bỏ tệp đỏ. Lệnh `node /work/attach/primer/test_select.mjs --base 1b19d64 --run` chạy riêng sau hai batch, exit 1 với literal:
+
+```text
+TEST_SELECT pass=189 fail=15 files=22 ms=434697 skip=20
+```
+
+Bốn `TEST_SELECT_FAILED` vẫn là e10_hermetic_census, g3a_isolation, g3c_isolation, nx21_port_isolation. Các tệp mục tiêu NX07/G7/NX75 đạt, fail/skip/todo/cancelled=0; 20 skip thuộc các tệp khác. So lượt NXRb, hai regression mới bổ sung đúng hai pass (187→189), không giảm số lỗi hay đổi tests để xanh. Không tuyên bố selector hoàn toàn xanh; lỗi kế thừa được chứng minh riêng bằng toàn diagnostic pre-source replay/candidate.
+
+Lệnh hai phía của đối chứng được lưu trong `commands.json`. Pre-source test thực thi tại `/work/nxrbf-pre/tests/...`, preload register từ checkout relay; register và các dependency ngoài hai consumer có cùng blob trong hai cây. Cả hai cây chạy nguyên bốn file, không name filter, không sửa test. Regression mới đỏ/đạt dùng name filter chỉ khi kiểm riêng hai ca mới; calibration và tất cả batch chạy nguyên file đủ sáu ca.
+
+Bằng chứng `/work/evidence/nxrbf/` gồm TAP gốc, process/memory, command/result, budget, hai batch đầy đủ và kiểm đối chứng. Các memory JSON lớn được gzip lossless (`compressed-files.json` giữ SHA-256 nguyên bản), không xóa log thất bại. Bản ghi progress được cập nhật dần để có thể nối lại. Commit mã: `babdd00`; mọi commit vòng sửa có subject tiếng Việt `NXRbF:` và trailer `Co-Authored-By: gpt-6-astra <noreply@openai.com>`.
+
+Acceptance sau commit báo cáo `6d50e80`: `node /work/attach/primer/accept_check.mjs --tag NXRbF --spec /in/task.md --report docs/NX75_REPORT.md --out /work/evidence/nxrbf/accept.json`, exit 0, `ACCEPT_SUMMARY ok=1 status=PARTIAL fails=-`. `tests:null`, `provides:null` là hành vi công cụ với PARTIAL; đây là kiểm chấp nhận báo cáo đúng trạng thái, không thay cho selector đã chạy và không chứng nhận acceptance gốc bị thiếu. Không dùng --no-tests hoặc --no-base-rerun. Lần kiểm sau commit chốt được lưu riêng `accept-final.json`/`accept-final.log`.
+
+Audit cuối sau selector (`cleanup-audit-final.json`) vẫn 545 process records, 0 owner sống/0 cleanup lỗi/0 scratch còn lại, và không có `/tmp/nx75-*`. Evidence không có symlink/tệp đặc biệt/tên quá hạn; hai memory JSON lớn 12.357.647 byte được gzip còn 1.377.421 byte. Kết quả hoàn tất trước trần 240 phút, khoảng 114 phút từ mốc bắt đầu; không push. Các giới hạn còn mở chỉ là đầu vào spec/lịch sử host được nêu ở trên.
+
+STATUS: PARTIAL: 20+20 đạt; 15 lỗi kế thừa được replay đối chứng; thiếu NXRb.md và original pre-NXRb Git/log gates để chứng thực toàn bộ acceptance gốc

@@ -28,12 +28,14 @@ export async function observeDb(create) {
   if (process.env.NX75_LABEL === 'first' && serial === 1) {
     event('startup-held', {boot});
     const end = Date.now() + 40000;
-    while (!interrupted && !fs.existsSync(path.join(control, 'release')) && Date.now() < end) await delay(10);
-    if (Date.now() >= end) throw new Error('NX75 controller failed to release startup');
-    event('startup-released', {boot});
-    if (interrupted) {
+    try {
+      while (!interrupted && !fs.existsSync(path.join(control, 'release')) && Date.now() < end) await delay(10);
+      if (Date.now() >= end) throw new Error('NX75 controller failed to release startup');
+      event('startup-released', {boot});
+      if (interrupted) throw new DOMException('NX75 controlled startup cancellation', 'AbortError');
+    } catch (error) {
       await db.close();
-      throw new DOMException('NX75 controlled startup cancellation', 'AbortError');
+      throw error;
     }
   }
   return db;
