@@ -1,3 +1,9 @@
+## 2026-11-12 CIFIX26 — hợp đồng tài nguyên ở runner OPS3 mặc định
+
+- `jobs-out/OPS3/noibo_ci.next.test.mjs` nạp `noibo_ci.next.mjs` cùng thư mục khi không đặt `OPS3_CI_MODULE`. NXUaF F3 đã sửa kỳ vọng theo A2.3 (còn TIMEOUT/OOM thì không `CI_OK`), nhưng lượt kiểm dùng candidate ngoài repo không chứng minh runner mặc định cũng tương thích. Luôn kiểm lại bằng đúng lệnh CI, không đặt override.
+- Runner OPS3 cần giữ resource map qua collect → finishSuite → cycle/state, kể cả baseline/still và rerun pass; chỉ assertion có kết quả ở rerun mới chuyển sang đường sửa mã. Resource-only không được tạo pending/creating/follow-up CIFIX. Parser chỉ nhận SIGKILL có cấu trúc của chính hàng; TAP nằm trong chuỗi AssertionError không phải bằng chứng OOM. CIFIX26 đồng bộ phần xử lý này với runner tracked, giữ nguyên vận chuyển remote và assertion OPS3 cũ.
+- `jobs-out/OPS3/noibo_ci.resource.test.mjs` chạy 11 chứng nhân bằng fixture NX89 tự chứa (gồm phân bố 33 kill/2 text-only/1 timeout/12 lỗi thường), đỏ 10/11 trên mã trước sửa, xanh 11/11 sau sửa. Lệnh OPS3 gốc từ 22 đạt/1 hỏng thành 23 đạt; chi tiết ở `docs/CIFIX26_REPORT.md`, bằng chứng `/work/evidence/CIFIX26/`.
+
 ## 2026-11-12 CIFIX24 — census HTTP qua xác thực thật
 
 - NX102 đối chiếu route đang đăng ký với cả `routes.json` và `adapters.json`; thiếu route phải lỗi coverage, không thêm vào `gaps.json`. Hai route `photo/work`, `tour/work` thiếu trong NXYb đã được phân loại trên snapshot CIFIX24 (`docs/NX93_REPORT.md`, phần NXWcFccF); lỗi còn lại phải tái hiện trên base hiện tại.
@@ -2357,6 +2363,7 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-11-12 CIFIX26:** NXUaF sửa expectation tài nguyên nhưng runner OPS3 mặc định còn cũ; đồng bộ collect/parse/finishSuite/classify/cycle và lọc CIFIX theo resource. Giữ nguyên 23 test OPS3; thêm 11 chứng nhân NX89 cho runtime mặc định, không phụ thuộc attach/override. Xem `docs/CIFIX26_REPORT.md`.
 - **2026-11-12 CIFIX24:** Sửa admission của burst GET trong harness NX102 sau xác thực thật, giữ limiter/clock/baseline và toàn bộ assertion cũ; thêm đối chứng auth chậm và sai khóa bucket, gộp fixture inserts để giữ timeout. NX102 đạt11/11; selector393 đạt/0 hỏng/11 skip qua32 tệp. Thiếu inventory photo/tour lịch sử đã được sửa trên base; xem `docs/CIFIX24_REPORT.md` để phân biệt lỗi CI cũ và lỗi tái hiện hiện tại.
 - **2026-11-11 CIFIX23 — NX08 trên mount noexec:** Snapshot `2c7b019` đã đạt I1f HTTP 5/5 và NX76 ownership 8/8, không cần sửa runtime/test NXKb. NX08 bootstrap mặc định tạo thư mục trong `os.tmpdir()` rồi session sinh và thực thi `chrome-pipe.sh`; nếu `/tmp` có `noexec`, Chromium bị chặn với `spawn …/chrome-pipe.sh EACCES`, làm mọi test NX76 hỏng ở before hook. Đặt `NX08_OUT` vào thư mục bằng chứng trên mount cho phép thực thi, ví dụ `/work/evidence/<job>/nx76`, giữ nguyên lệnh test và mọi assertion; còn lưu được bootstrap/browser/ownership logs. Lỗi khởi động này khác `SIGKILL` của CI CIFIX23, chưa tái hiện trên snapshot hiện tại; không suy nguyên nhân SIGKILL từ bisect hay đổi huy hiệu để đoán chữa. Xem `docs/CIFIX23_REPORT.md`, bằng chứng `/work/evidence/cifix23/`.
 

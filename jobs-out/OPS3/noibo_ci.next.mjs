@@ -57,14 +57,49 @@ export function parseTag(subject) {
 }
 const fileOf = (id) => String(id).split('#')[0];
 export const isBad = (s) => s === 'fail' || s === 'skip';
+// Parse only the root object's literal fields in Node's inspected Error. Never evaluate a detail or search its nested TAP/stack text.
+function nodeFailureFields(detail) {
+  const text = String(detail || '').trim(), prefix = text.match(/^(?:\[Error: test failed\]|Error \[ERR_TEST_FAILURE\]: test failed(?:\r?\n[ \t]+at [^\r\n{]*)*)\s*\{/);
+  if (!prefix) return null;
+  const fields = Object.create(null); let start = prefix[0].length, depth = 0, quote = null;
+  const field = (part) => {
+    const m = part.trim().match(/^(\w+):\s*([\s\S]+)$/);
+    if (!m || Object.hasOwn(fields, m[1])) return false;
+    fields[m[1]] = m[2].trim(); return true;
+  };
+  for (let i = start; i < text.length; i++) {
+    const ch = text[i];
+    if (quote) { if (ch === '\\') i++; else if (ch === quote) quote = null; continue; }
+    if (ch === "'" || ch === '"' || ch === '`') { quote = ch; continue; }
+    if (ch === '}' && depth === 0) return field(text.slice(start, i)) && !text.slice(i + 1).trim() ? fields : null;
+    if ('{[('.includes(ch)) depth++;
+    else if ('}])'.includes(ch)) { if (--depth < 0) return null; }
+    else if (ch === ',' && depth === 0) { if (!field(text.slice(start, i))) return null; start = i + 1; }
+  }
+  return null;
+}
+function structuredNodeKill(f) {
+  if (f?.type !== 'testCodeFailure') return false;
+  if (f.code === 'ERR_TEST_FAILURE' && f.message === 'test failed' && f.exitCode === null && f.signal === 'SIGKILL') return true; // TAP's own YAML fields
+  const p = nodeFailureFields(f.detail), literal = (k, value) => p?.[k] === `'${value}'` || p?.[k] === `"${value}"`;
+  return !!p && literal('code', 'ERR_TEST_FAILURE') && literal('failureType', 'testCodeFailure') && literal('cause', 'test failed') && p.exitCode === 'null' && literal('signal', 'SIGKILL');
+}
+export function classifyResourceOutcome({ result, failures = [], container = {} } = {}) {
+  if (!result || result.missing) return null; // container metadata never invents a result for a missing row
+  if (result.timedOut === true) return { kind: 'TIMEOUT', source: 'deadline', confidence: 'confirmed' };
+  const source = result.signal === 'SIGKILL' ? 'outer-signal' : failures.some(structuredNodeKill) ? 'node-test-signal' : null;
+  if (!source) return null;
+  return { kind: 'OOM', source: container?.oomKilled === true ? 'docker-oom' : source, confidence: container?.oomKilled === true ? 'confirmed' : 'suspected' };
+}
 // now/prev: { id: 'pass'|'fail'|'skip' } (tệp vắng = không có khoá). Hỏng mới = đang hỏng/skip mà trước đạt HOẶC trước chưa có (tệp mới đã đỏ).
 // gone = có ở prev mà không còn ở now (tệp test bị xoá/đổi tên).
-export function classify({ now = {}, prev = {}, flaky = [] } = {}) {
+export function classify({ now = {}, prev = {}, flaky = [], resource = {}, prevResource = {} } = {}) {
   const fl = new Set(flaky.map(fileOf)), out = { newFail: [], fixed: [], still: [], flakyIgnored: [], gone: [] };
   for (const [id, s] of Object.entries(now)) {
     if (isBad(s)) {
-      if (isBad(prev[id])) out.still.push(id);
-      else if (fl.has(fileOf(id))) out.flakyIgnored.push(id);
+      if (s === 'fail' && prevResource[id] && !resource[id]) out.newFail.push(id);
+      else if (isBad(prev[id])) out.still.push(id);
+      else if (fl.has(fileOf(id)) && !resource[id]) out.flakyIgnored.push(id);
       else out.newFail.push(id);
     } else if (s === 'pass' && isBad(prev[id]) && !fl.has(fileOf(id))) out.fixed.push(id);   // tệp chập chờn: không báo "sửa xong"
   }
@@ -201,21 +236,28 @@ export function parseTap(text) {
   for (let i = 0; i < lines.length; i++) {
     const m = lines[i].match(/^(\s*)not ok \d+ - (.*?)(?:\s+# (?:SKIP|TODO)\b.*)?$/);
     if (!m) continue;
-    const k = m[1].length + 2, y = {};
+    const k = m[1].length + 2, y = {}, scalars = {};
     let j = i + 1;
-    if ((lines[j] || '').trim() === '---') {
-      for (j++; j < lines.length && lines[j].trim() !== '...'; j++) {
+    if ((lines[j] || '').trim() === '---' && ind(lines[j]) === k) {
+      for (j++; j < lines.length && !(ind(lines[j]) === k && lines[j].trim() === '...'); j++) {
         const kv = lines[j].match(/^\s*(\w+): ?(.*)$/);
         if (!kv || ind(lines[j]) !== k) continue;
         let v = kv[2];
-        if (v === '|-' || v === '|') { const buf = []; while (j + 1 < lines.length && ind(lines[j + 1]) > k && lines[j + 1].trim() !== '...') buf.push(lines[++j].trim()); v = buf.join('\n'); }
+        scalars[kv[1]] = v; // preserve YAML's unquoted null/number versus quoted strings
+        if (/^[|>][-+]?$/.test(v)) { const buf = []; while (j + 1 < lines.length && (ind(lines[j + 1]) > k || !lines[j + 1].trim())) buf.push(lines[++j].trim()); v = buf.join('\n'); }
         else v = v.replace(/^'([\s\S]*)'$/, '$1').replace(/''/g, "'");
         y[kv[1]] = v;
       }
+      i = j; // YAML error/stack strings may themselves contain arbitrary TAP; never parse those as test events.
     }
     if (y.failureType === 'subtestsFailed') continue;
-    r.failures.push({ name: m[2].replace(/\\#/g, '#').replace(/\\\\/g, '\\'), message: y.error || '', location: (y.location || '').replace(/\\\\/g, '\\'), type: y.failureType || '' });
+    r.failures.push({ name: m[2].replace(/\\#/g, '#').replace(/\\\\/g, '\\'), message: y.error || '', location: (y.location || '').replace(/\\\\/g, '\\'), type: y.failureType || '',
+      ...(Object.hasOwn(y, 'code') ? { code: y.code } : {}),
+      ...(Object.hasOwn(y, 'exitCode') ? { exitCode: /^(?:~|null)$/.test(scalars.exitCode) ? null : /^-?\d+$/.test(scalars.exitCode) ? Number(scalars.exitCode) : y.exitCode } : {}),
+      ...(Object.hasOwn(y, 'signal') ? { signal: /^(?:~|null)$/.test(scalars.signal) ? null : y.signal } : {}) });
   }
+  r.complete = /^1\.\.\d+\s*$/m.test(String(text || '')) && r.tests !== null && r.pass !== null && r.fail !== null
+    && r.tests === r.pass + r.fail + (r.skipped || 0) + (r.todo || 0) + (r.cancelled || 0);
   return r;
 }
 // Nhóm = lệnh primer §5 (cùng cờ, cùng thư mục chạy); tệp các lệnh đó KHÔNG chạy (lệnh không đệ quy) vào nhóm extra (tests/**), server+
@@ -501,10 +543,15 @@ function collect(dir, entries) {
     else if (x.missing) s = 'missing';
     else if (x.code === 0) s = 'pass';
     else { s = 'fail'; why = x.timedOut ? `quá ${FILE_TIMEOUT_S}s — đã giết` : x.signal ? `tín hiệu ${x.signal}${x.signal === 'SIGKILL' ? ' (hết RAM?)' : ''}` : x.err ? `không chạy được: ${x.err}` : `mã thoát ${x.code}`; }
-    const pj = parseJunit(rd(`${dir}/j/${e.n}.xml`)), pt = s === 'fail' || !pj.complete ? parseTap(rd(`${dir}/f/${e.n}.log`)) : null, c = pj.complete ? pj : (pt || pj);
+    const pj = parseJunit(rd(`${dir}/j/${e.n}.xml`)), completeJunit = pj.complete && pj.tests !== null && pj.pass !== null && pj.fail !== null
+      && pj.tests === pj.pass + pj.fail + (pj.skipped || 0) + (pj.todo || 0) + (pj.cancelled || 0);
+    const pt = s === 'fail' || !completeJunit ? parseTap(rd(`${dir}/f/${e.n}.log`)) : null, c = completeJunit ? pj : (pt || pj);
+    const failures = pj.failures.length ? pj.failures : (pt?.failures || []), resource = classifyResourceOutcome({ result: x, failures });
+    if (resource) s = 'fail';
+    if (s === 'pass' && (!(completeJunit || pt?.complete) || failures.length || c.fail > 0 || c.cancelled > 0)) { s = 'fail'; why = 'báo cáo thiếu/chưa hoàn tất hoặc có test hỏng (container dừng?)'; }
     info.push({ id: e.id, n: e.n, file: e.file, group: e.group, cmd: reproCmd(e), status: s, why, ms: x?.ms ?? null, code: x?.code ?? null, signal: x?.signal ?? null,
       tests: c.tests, pass: c.pass, fail: c.fail, skipped: c.skipped, todo: c.todo, skips: (c.skips || []).slice(0, 10),
-      failures: s === 'fail' ? (pj.failures.length ? pj.failures : (pt?.failures || [])).slice(0, 20) : [] });
+      failures: s === 'fail' ? failures.slice(0, 20) : [], ...(resource ? { resource } : {}) });
   }
   return info;
 }
@@ -533,6 +580,8 @@ async function localSuite(sha, dir, st, opts = {}) {
 function finishSuite(sha, dir, st, entries, c, conc, t0) {
   if (entries.length && !fs.existsSync(`${dir}/DONE`) && !rd(`${dir}/results.ndjson`)) throw new Error(`docker: container ${c.timedOut ? 'quá giờ' : `thoát ${c.code}`}${c.err ? ` ${c.err}` : ''}: ${rd(`${dir}/container.log`).trim().slice(-200)}`);
   const info = collect(dir, entries), r = { info, status: judgeSkips(info, st.counts || {}), seconds: Math.round((Date.now() - t0) / 1000), entries, dir };
+  for (const x of info) if (x.resource?.kind === 'OOM' && c.oomKilled === true) x.resource = { kind: 'OOM', source: 'docker-oom', confidence: 'confirmed' };
+  r.resource = Object.fromEntries(info.filter((x) => x.resource).map((x) => [x.id, x.resource]));
   if (c.timedOut) r.note = `container quá ${RUN_TIMEOUT_MIN} phút — đã gỡ`;
   fs.writeFileSync(`${dir}/summary.json`, JSON.stringify({ sha, at: new Date().toISOString(), seconds: r.seconds, image: IMAGE, imageId: st.imageId, conc, note: r.note || '', entries: info }, null, 1));
   pack(dir, info);
@@ -797,13 +846,15 @@ function reviewFixes(st, glog) {
       if (byHand) for (const id of still) if (st.results[id] === 'skip' && st.skipCur?.[id]) { (st.counts ??= {})[id] = st.skipCur[id]; delete st.skipCur[id]; }
       continue;
     }
+    const ordinary = still.filter((id) => !st.resource?.[id]);
+    if (!ordinary.length) continue; // no follow-up code job while only resource evidence remains
     const ms = [...glog.matchAll(new RegExp(`^NOIBO_MERGED CIFIX${k}[A-Za-z]*\\s+([0-9a-f]{7,40})\\b`, 'gm'))], sha = ms.length ? ms[ms.length - 1][1] : null;
     if (!sha || !st.tested || !gitOk(REPO, ['merge-base', '--is-ancestor', sha, st.tested])) continue;
     c.state = 'closed';
     if ((c.round || 1) < 2) {
-      (st.pending ??= []).push({ ids: still, tag: c.tag, merge: c.merge, subject: c.subject, tip: st.tested, prev: c.tip, run: `${RUNS}/${st.tested}`, round: (c.round || 1) + 1, prevFix: `CIFIX${k}` });
-      log(`CI_STILL ${s7(st.tested)} CIFIX${k} đã gộp mà ${still.length} tệp vẫn hỏng: ${listFiles(still)} — xếp vòng 2`);
-    } else log(`CI_GIVEUP CIFIX${k}: ${still.length} tệp vẫn hỏng sau 2 vòng sửa: ${listFiles(still)} — cần người quyết (CI_CLOSE CIFIX${k} = chấp nhận)`);
+      (st.pending ??= []).push({ ids: ordinary, tag: c.tag, merge: c.merge, subject: c.subject, tip: st.tested, prev: c.tip, run: `${RUNS}/${st.tested}`, round: (c.round || 1) + 1, prevFix: `CIFIX${k}` });
+      log(`CI_STILL ${s7(st.tested)} CIFIX${k} đã gộp mà ${ordinary.length} tệp vẫn hỏng: ${listFiles(ordinary)} — xếp vòng 2`);
+    } else log(`CI_GIVEUP CIFIX${k}: ${ordinary.length} tệp vẫn hỏng sau 2 vòng sửa: ${listFiles(ordinary)} — cần người quyết (CI_CLOSE CIFIX${k} = chấp nhận)`);
   }
 }
 function flushPending(st, glog) {
@@ -813,11 +864,13 @@ function flushPending(st, glog) {
     const T = `CIFIX${k}`;
     if (queuedFile(T) || !c.p) { c.state = 'open'; delete c.p; saveState(st); continue; }
     if (!(c.ids || []).some((id) => isBad(st.results?.[id]))) { c.state = 'closed'; c.dropped = 'tệp đã xanh trước khi xếp xong'; delete c.p; saveState(st); console.log(`${hm()} ${T}: bỏ (tệp đã xanh)`); continue; }
+    c.ids = c.ids.filter((id) => !st.resource?.[id]); c.p.ids = c.p.ids.filter((id) => !st.resource?.[id]);
+    if (!c.ids.length) { c.state = 'closed'; c.dropped = 'resource-only; no code regression confirmed'; delete c.p; saveState(st); continue; }
     writeFix(Number(k), st);
   }
   if (!st.pending?.length) return;
   const open = openCifix(st.cifix, glog, st.results || {}), covered = new Set(open.flatMap((k) => st.cifix[k].ids || []));
-  st.pending = st.pending.map((p) => ({ ...p, ids: p.ids.filter((id) => !covered.has(id) && isBad(st.results?.[id])) })).filter((p) => p.ids.length);
+  st.pending = st.pending.map((p) => ({ ...p, ids: p.ids.filter((id) => !covered.has(id) && isBad(st.results?.[id]) && !st.resource?.[id]) })).filter((p) => p.ids.length);
   let slots = fixSlots(open);
   if (slots > 0 && st.pending.length && !isDir(QV2)) throw new Error(`hàng đợi ${QV2} không có — ${st.pending.length} nhóm CIFIX chờ (không cấp số)`);
   // 09/11: việc gây lỗi đang có vòng sửa (<tag>F/FU/c/B) chạy hoặc chờ ⇒ chưa mở CIFIX (CIFIX5/6 trùng XB5b9FU/XB5b5FU); CI lượt sau tự xét lại.
@@ -844,7 +897,7 @@ function reportGone(prev, tip, gone) {
 async function cycle(tip, st) {
   const t0 = Date.now(), dir = `${RUNS}/${tip}`, flaky = readSerial().flaky, prev = st.tested, prevRes = st.results || {};
   const r = await suite(tip, dir, st, { only: FILES });
-  const now = { ...r.status }, c0 = counts(now), total = c0.pass + c0.fail + c0.skip;
+  const now = { ...r.status }, resource = { ...(r.resource || {}) }, prevResource = st.resource || {}, c0 = counts(now), total = c0.pass + c0.fail + c0.skip;
   const pv = Object.values(prevRes), prevFail = pv.length ? pv.filter(isBad).length / pv.length : 0;
   let massNote = '';
   if (isMass({ fail: c0.fail, total, prevFail })) {   // nghi môi trường: kiểm mẫu ở sha trước cùng ảnh, cùng volume
@@ -863,8 +916,19 @@ async function cycle(tip, st) {
     log(`CI_BASELINE ${s7(tip)} pass=${c0.pass} fail=${c0.fail} (known failures: ci/baseline_failures.txt)`);
     Object.assign(st, { tested: tip, baseline: tip, results: now, testedAt: new Date().toISOString() });
   } else {
-    const cl = classify({ now, prev: prevRes, flaky });
-    let newFail = cl.newFail, drift = [];
+    const cl = classify({ now, prev: prevRes, flaky, resource, prevResource });
+    const R = cl.newFail.filter((id) => resource[id]), resourceConfirmed = [];
+    let newFail = cl.newFail.filter((id) => !resource[id]), drift = [];
+    if (R.length) {
+      const ids = R.length > BIG ? spread(R, SAMPLE) : R;
+      const rr = await suite(tip, `${dir}/rerun-resource`, st, { only: ids, byId: true, conc: 1 });
+      for (const id of ids) {
+        if (rr.resource?.[id]) resource[id] = rr.resource[id];
+        else if (rr.status[id] === 'fail' && rr.info.some((x) => x.id === id && x.code != null && x.failures?.length)) { delete resource[id]; resourceConfirmed.push(id); }
+        // A passing rerun cannot prove a resource failure was flaky. Unsampled ids also remain fail.
+        now[id] = 'fail';
+      }
+    }
     if (newFail.length) {   // lọc chập chờn: chạy lại riêng (≤ 8 tệp: từng tệp một; nhiều hơn: 4 song song; > 40: mẫu 12 xác nhận cả tập)
       let confirmed = null;
       if (newFail.length > BIG) {
@@ -879,6 +943,7 @@ async function cycle(tip, st) {
       }
       newFail = confirmed;
     }
+    newFail.push(...resourceConfirmed); // ordinary assertion on the resource rerun is already confirmed
     // bisect coi sha trước là ĐẠT — kiểm lại thật ở sha trước (cùng ảnh, cùng phụ thuộc hiện tại): vẫn hỏng ⇒ môi trường/ảnh/thời gian, không do merge
     if (newFail.length && !massNote && gitOk(REPO, ['cat-file', '-e', `${prev}^{commit}`])) {
       const vs = newFail.length > BIG ? spread(newFail, SAMPLE) : newFail;
@@ -909,9 +974,15 @@ async function cycle(tip, st) {
     }
     if (!FILES && cl.gone.length) reportGone(prev, tip, cl.gone);
     if (cl.fixed.length) log(`CI_GREEN ${s7(tip)} sửa xong: ${listFiles(cl.fixed, 12)}`);
-    if (!newFail.length && !drift.length && !cl.fixed.length) { const c1 = counts(now); log(`CI_OK ${s7(tip)} pass=${c1.pass} fail=${c1.fail} skip=${c1.skip} ${Math.round((Date.now() - t0) / 1000)}s`); }
+    if (!newFail.length && !drift.length && !cl.fixed.length && !Object.keys(resource).length) { const c1 = counts(now); log(`CI_OK ${s7(tip)} pass=${c1.pass} fail=${c1.fail} skip=${c1.skip} ${Math.round((Date.now() - t0) / 1000)}s`); }
     Object.assign(st, { tested: tip, results: now, testedAt: new Date().toISOString() });
   }
+  // Every resource row, including baseline/still and unsampled ids; no abbreviated list.
+  for (const kind of ['OOM', 'TIMEOUT']) {
+    const ids = Object.keys(resource).filter((id) => resource[id].kind === kind && now[id] === 'fail').sort();
+    if (ids.length) log(`CI_${kind} ${s7(tip)} n=${ids.length} confirmed=${ids.filter((id) => resource[id].confidence === 'confirmed').length}: ${ids.join(' ')}`);
+  }
+  st.resource = Object.fromEntries(Object.entries(resource).filter(([id]) => now[id] === 'fail').map(([id, r]) => [id, r.kind]));
   // mốc đếm cho phát hiện skip: chỉ tệp ĐẠT thật ở lượt chính (giữ mốc tốt khi đang skip/hỏng/chập chờn); skipCur = số đếm hiện tại của tệp skip
   st.counts ??= {}; st.skipCur ??= {};
   for (const x of r.info) {
