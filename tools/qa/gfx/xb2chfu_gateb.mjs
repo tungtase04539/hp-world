@@ -81,13 +81,13 @@ export function checklistVerdict(rows){
  });
  validate(2,(matching,reasons)=>{
   const captures=matching.flatMap(r=>array(r.captures));
-  for(const r of matching)for(const c of array(r.captures))if(!c||c.tier!==r.tier||c.kits!==r.kits)reasons.push('capture/row lane identity mismatch');
+  for(const r of matching)for(const c of array(r.captures))if(!c||c.tier!==r.tier||c.kits!==r.kits||!['day','night'].includes(c.condition))reasons.push('capture/row lane or condition identity mismatch');
   for(const tier of [3,1])for(const condition of ['day','night']){
    const pair=[false,true].map(kits=>{const found=captures.filter(c=>c?.tier===tier&&c.kits===kits&&c.condition===condition);if(found.length>1)reasons.push('duplicate T'+tier+' '+condition+' '+(kits?'ON':'OFF')+' capture');return found[0];});
    if(pair.some(c=>!c)){reasons.push('missing T'+tier+' '+condition+' OFF/ON capture');continue;}
    const [off,on]=pair,expected=tier===3?[1280,720,1,false]:[390,844,3,true];
    for(const c of pair){
-    if(!c.png||!c.url||!c.sha256||!c.pose||!c.settings||!c.snapshot?.camera)reasons.push('capture evidence missing');
+    if(typeof c.png!=='string'||!c.png.trim()||typeof c.url!=='string'||!c.url.trim()||typeof c.sha256!=='string'||!/^[a-f0-9]{64}$/.test(c.sha256)||!c.pose||!c.settings||!c.snapshot?.camera)reasons.push('capture evidence missing or malformed');
     if(!poseMatches(c.snapshot?.camera,c.pose))reasons.push('actual camera does not match saved pose');
     if(!Array.isArray(c.snapshot?.camera?.projection)||c.snapshot.camera.projection.length!==16||!c.snapshot.camera.projection.every(finite))reasons.push('actual camera projection missing');
     if(c.time!==(condition==='day'?10/24:21/24))reasons.push('capture time mismatch');
@@ -200,7 +200,7 @@ async function pageSnapshot(page){
   const size=h.renderer.getDrawingBufferSize(new h.THREE.Vector2()),camera=h._aerialCam||h.camera;
   globalThis.__xb2chfuGateBDrain?.();
   return {kitsState:state,residentCells,residentBuildings,cacheEvents:events,unchangedBudgets:!state.on||JSON.stringify(s.radius)===JSON.stringify(expectedRadius),budget:{radius:s?.radius??null,expectedRadius,profileBudget,geoBytes:s?.geoBytes??null},signFace,
-   renderer:{gpu:h.gpu,tier:h.tier,profile:typeof h.gfx?.profile==='string'?h.gfx.profile:h.gfx?.profile?.id,viewport:{width:innerWidth,height:innerHeight},contextDpr:devicePixelRatio,rendererDpr:h.renderer.getPixelRatio(),drawingBuffer:{width:size.x,height:size.y}},
+   renderer:{gpu:h.gpu,tier:h.tier,profile:typeof h.gfx?.profile==='string'?h.gfx.profile:h.gfx?.profile?.id??null,viewport:{width:innerWidth,height:innerHeight},contextDpr:devicePixelRatio,rendererDpr:h.renderer.getPixelRatio(),drawingBuffer:{width:size.x,height:size.y}},
    camera:{eye:camera.position.toArray(),direction:camera.getWorldDirection(new h.THREE.Vector3()).toArray(),fov:camera.fov,near:camera.near,far:camera.far,aspect:camera.aspect,matrix:camera.matrixWorld.toArray(),projection:camera.projectionMatrix.toArray()},workerTimeouts:state.worker?.timeouts??0,workerFallback:state.workerFallback??null,
    cache:state.cache,cacheApplicable:state.on,programDiagnostics:state.programDiagnostics??[],fallback:state.fallback??{buildings:0,rows:[]},audit:{...a,gaps:a.gaps.slice()}};
  });

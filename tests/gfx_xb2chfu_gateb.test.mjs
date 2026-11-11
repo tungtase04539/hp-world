@@ -17,7 +17,7 @@ function fixture(){
   const residentCells=Array.from({length:10},(_,i)=>({id:'lod0:'+i,lod:0,indices:[i]}));
   const snapshot={kitsState:{on:true,cells:{lod0:10}},residentCells,residentBuildings:[{index:1}],unchangedBudgets:true,budgetMatchesInitial:true,budget:{radius:[25,250],expectedRadius:[25,250],profileBudget:{kitLodRadiusM:[25,250]}},budgetSourceHashes:Object.fromEntries(['js/gfx/budget.js','js/gfx/kits/runtime.js','js/gfx/kits/render_consts.js'].map(file=>[file,'0'.repeat(64)]))};
   rows.push({item:1,...common,...renderer,chromeVersion:'157.0.8103.39',gpu:'ANGLE (hardware adapter Direct3D11 vs_5_0 ps_5_0, D3D11)',requested,assetFallbacks:[]});
-  rows.push({item:2,...common,assetFallbacks:[],captures:['day','night'].map(condition=>({tier,kits,condition,time:condition==='day'?10/24:21/24,requested,pose,settings:{...settings,dayNightTime:condition==='day'?10/24:21/24},snapshot:{camera,renderer},png:profile+'-'+kits+'-'+condition+'.png',sha256:'abc',url:'http://127.0.0.1:1234/index.html?qa=1'+(kits?'&gfx2=kits':'')}))});
+  rows.push({item:2,...common,assetFallbacks:[],captures:['day','night'].map(condition=>({tier,kits,condition,time:condition==='day'?10/24:21/24,requested,pose,settings:{...settings,dayNightTime:condition==='day'?10/24:21/24},snapshot:{camera,renderer},png:profile+'-'+kits+'-'+condition+'.png',sha256:'a'.repeat(64),url:'http://127.0.0.1:1234/index.html?qa=1'+(kits?'&gfx2=kits':'')}))});
   rows.push({item:3,...common,snapshots:kits?[snapshot]:[]});
   rows.push({item:4,...common,installedBeforeWorld:true,audits:[{links:[{linked:true,attributes:[{name:'instanceMatrix',type:35676,size:1,location:2}]}],shaderErrors:[],glErrors:[]}],shaderConsoleErrors:[],programFallbacks:0,legacyFallbacks:0});
   rows.push({item:5,...common,status:'PASS',lookDecision:'PASS',evidence:['contact.html']});
@@ -115,6 +115,11 @@ test('Gate B: cache counters require finite nonnegative integers',()=>{
 test('Gate B: every capture has actual DPR evidence and unique lane/time',()=>{
  const changed=fixture();changed.find(r=>r.item===2).captures[1].snapshot.renderer={rendererDpr:1};assert.equal(status(changed,2),'FAIL');
  const duplicate=fixture(),row=duplicate.find(r=>r.item===2);row.captures.push(clone(row.captures[0]));assert.equal(status(duplicate,2),'FAIL');
+});
+test('Gate B: PNG proof requires a path, digest and known capture condition',()=>{
+ for(const sha256 of ['abc','A'.repeat(64),null,1]){const rows=fixture();rows.find(r=>r.item===2).captures[0].sha256=sha256;assert.equal(status(rows,2),'FAIL');}
+ for(const png of ['',{},1,null]){const rows=fixture();rows.find(r=>r.item===2).captures[0].png=png;assert.equal(status(rows,2),'FAIL');}
+ for(const condition of ['dawn',undefined]){const rows=fixture(),row=rows.find(r=>r.item===2);row.captures.push({...clone(row.captures[0]),condition});assert.equal(status(rows,2),'FAIL');}
 });
 test('Gate B: another consistently saved street pose remains valid',()=>{
  const rows=fixture();for(const row of rows.filter(r=>r.item===2))for(const capture of row.captures){capture.pose={eye:[10,4,222],yaw:.8,pitch:.1,fov:64};capture.snapshot.camera={...capture.snapshot.camera,eye:[10,4,222],direction:[Math.sin(.8)*Math.cos(.1),-Math.sin(.1),Math.cos(.8)*Math.cos(.1)],fov:64};}
