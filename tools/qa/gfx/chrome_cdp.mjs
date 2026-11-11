@@ -1,4 +1,17 @@
 import fs from 'node:fs';import path from 'node:path';import {spawn} from 'node:child_process';import {createInterface} from 'node:readline';import {parentPort,workerData as data} from 'node:worker_threads';let helper,ws,ending=false;
+// Page-target CDP sampling, independent of the Windows process-birth observer.
+// Return a stopper so callers can persist the profile even when readiness fails.
+export async function startCpuProfile(session, {samplingInterval = 1000} = {}) {
+ await session.send('Profiler.enable');
+ try {
+  await session.send('Profiler.setSamplingInterval', {interval: samplingInterval});
+  await session.send('Profiler.start');
+ } catch (error) { await session.send('Profiler.disable'); throw error; }
+ return async () => {
+  try { return (await session.send('Profiler.stop')).profile; }
+  finally { await session.send('Profiler.disable'); }
+ };
+}
 export async function publishLatest(file,value,{write=fs.writeFileSync,rename=fs.renameSync,pause=ms=>new Promise(resolve=>setTimeout(resolve,ms))}={}){const temp=file+'.tmp';write(temp,JSON.stringify(value));for(let attempt=0;;attempt++){try{rename(temp,file);return;}catch(error){if(!['EPERM','EACCES','EBUSY'].includes(error.code)||attempt>=20)throw error;await pause(25);}}}
 const finish=(code,error)=>{if(ending)return;ending=true;if(!(Atomics.load(data.state,0)&2)){const reason=String(error??'Chrome process telemetry closed unexpectedly');Atomics.or(data.state,0,1);try{fs.appendFileSync(data.file+'.error.txt',reason+'\n');}catch{}parentPort.postMessage({error:reason});}helper?.stdin.end();ws?.close();process.exit(code);};if(data)process.on('uncaughtException',e=>finish(1,e));if(data)try{
  const script="[Console]::WriteLine('ready'); while($null -ne ($line=[Console]::ReadLine())) { $p=$null; try { $p=[Diagnostics.Process]::GetProcessById([int]$line); $born=$p.StartTime.ToUniversalTime(); $birth=$born.AddTicks(-($born.Ticks % 10)).ToString('o'); [Console]::WriteLine($birth) } catch { [Console]::WriteLine('') } finally { if($p) { $p.Dispose() } } }";  helper=spawn('powershell.exe',['-NoLogo','-NoProfile','-NonInteractive','-Command',script],{windowsHide:true,stdio:['pipe','pipe','pipe']});const waiting=[];  const ask=pid=>new Promise((resolve,reject)=>{const timer=setTimeout(()=>{reject(Error('OS process birth lookup timeout'));finish(1,'OS process birth lookup timeout');},10000);waiting.push(line=>{clearTimeout(timer);resolve(line);});if(pid!==undefined)helper.stdin.write(pid+'\n');});const warm=ask();  createInterface({input:helper.stdout}).on('line',line=>waiting.shift()?.(line));helper.on('error',e=>finish(1,e));helper.on('exit',code=>finish(1,'OS process helper exited '+code));helper.stdin.on('error',e=>finish(1,e));helper.stderr.on('data',data=>finish(1,data.toString()));

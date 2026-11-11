@@ -1,26 +1,25 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {Scene} from 'three';
 import {buildRoadNet} from '../../js/roadnet.js';
 import {ROADS_DT} from '../../js/mapdata.js';
 import {OSM_SIGNALS,OSM_CROSSINGS,ROAD_MARK_EVIDENCE} from '../../js/roadmarks.js';
-import {createTraffic} from '../../js/traffic.js';
 import {edgePoint} from '../../js/roadgraph.js';
 import {insideBox,compoundBoxes} from '../../js/traffic_boxes.js';
 import {buildRoadGraph} from '../../js/roadgraph.js';
 import {separateCarriageways,vehicleLeft,vehicleWidth} from '../../js/traffic_lanes.js';
-import {setup as simulation} from './traffic_sim_fixture.mjs';
-import {setTrafficClock,signalState} from '../../js/traffic_rules.js';
+import {fixture,simulation} from './fixtures/nx77/fixture.mjs';
+import {signalState} from '../../js/traffic_rules.js';
 import {lanePoint} from '../../js/traffic_path.js';
 import {buildSignalPlans} from '../../js/signal_plan.js';
 
-function traffic(){
+async function traffic(t){
+  const owner=fixture(t),factory=await owner.factory();
   const net=buildRoadNet(ROADS_DT,{groundHeightNoDeck:()=>2,isWater:()=>false,R:1600,OSM_SIGNALS,OSM_CROSSINGS,MARKS:ROAD_MARK_EVIDENCE});
-  return createTraffic(new Scene(),{groundHeight:()=>2,footSurfaceY:()=>2,roadNet:net});
+  return owner.create(factory,{groundHeight:()=>2,footSurfaceY:()=>2,roadNet:net}).traffic;
 }
 
-test('Cầu Đất unpainted compound approach keeps its line outside the local mouth',()=>{
-  const t=traffic(),p={};
+test('Cầu Đất unpainted compound approach keeps its line outside the local mouth',async ctx=>{
+  const t=await traffic(ctx),p={};
   const compound=[...t.junctionControl.state.keys()].find(j=>j.members?.some(m=>m.x===431&&m.z===585));
   assert.ok(compound?.members?.length>=2);
   const checked=[];
@@ -30,8 +29,8 @@ test('Cầu Đất unpainted compound approach keeps its line outside the local 
   assert.deepEqual(checked,[]);
 });
 
-test('a painted compound line follows its trimmed mouth rather than the enclosing disc',()=>{
-  const t=traffic(),jc=t.junctionControl,p={},q={};let checked=0;
+test('a painted compound line follows its trimmed mouth rather than the enclosing disc',async ctx=>{
+  const t=await traffic(ctx),jc=t.junctionControl,p={},q={};let checked=0;
   for(const [ref,c]of jc.controls){
     if(c.j.members?.length<2||!c.a.spec.stop)continue;
     const e=t.graph.edges[ref>>1],a=c.a,trim=a.spec.trim??a.s??0;
@@ -54,8 +53,8 @@ test('overlapping unsignalised members extend a signal compound transitively in 
   assert.equal(compoundBoxes([a,{...b,h:12}]).length,2,'an elevated road has separate admission');
 });
 
-test('a compound signal serves external approaches without a phase for its internal carriageways',()=>{
-  const t=traffic(),jc=t.junctionControl,compound=[...jc.state.keys()].find(j=>j.members?.some(m=>m.x===431&&m.z===585));
+test('a compound signal serves external approaches without a phase for its internal carriageways',async ctx=>{
+  const t=await traffic(ctx),jc=t.junctionControl,compound=[...jc.state.keys()].find(j=>j.members?.some(m=>m.x===431&&m.z===585));
   assert.ok(compound.members.some(m=>m.x===478&&m.z===624));
   const controls=[...jc.controls.values()].filter(c=>c.j===compound);
   assert.equal(compound.plan.C,60);
@@ -101,8 +100,8 @@ test('offset lanes stay continuous and move forward at an interior polyline bend
   }
 });
 
-test('an internal connector keeps its downstream pedestrian crossing instead of a clipped vehicle line',()=>{
-  const t=traffic(),jc=t.junctionControl;
+test('an internal connector keeps its downstream pedestrian crossing instead of a clipped vehicle line',async ctx=>{
+  const t=await traffic(ctx),jc=t.junctionControl;
   const edge=t.graph.edges.find(e=>Math.hypot(t.graph.nodes[e.a].x+35,t.graph.nodes[e.a].z-79)<.1&&e.L>25&&e.L<35);
   assert.ok(edge);const ref=t.graph.edges.indexOf(edge)*2,c=jc.walkControls.get(ref);
   assert.ok(jc.internal(ref));assert.equal(jc.controls.has(ref),false);
@@ -110,14 +109,14 @@ test('an internal connector keeps its downstream pedestrian crossing instead of 
   assert.ok(2*(edge.L-c.stop)/1.2<Math.max(...c.plan.walk.map(([a,b])=>(b-a+c.plan.C)%c.plan.C)),'the crossing fits a real walk interval');
 });
 
-test('Cầu Đất close one-way pair derives an interior carriageway boundary',()=>{
-  const t=traffic(),edges=t.graph.edges.filter(e=>e.oneway&&e.mx>250&&e.mx<500&&e.mz>550&&e.mz<650&&e.vehicleLeft!=null);
+test('Cầu Đất close one-way pair derives an interior carriageway boundary',async ctx=>{
+  const t=await traffic(ctx),edges=t.graph.edges.filter(e=>e.oneway&&e.mx>250&&e.mx<500&&e.mz>550&&e.mz<650&&e.vehicleLeft!=null);
   assert.ok(edges.length>=4);
   for(const e of edges){assert.ok(e.vehicleLeft>-e.hw);assert.ok(e.vehicleLeft<0);assert.ok(e.hw-e.vehicleLeft>e.hw);assert.equal(e.partner,e.oneway===2?1:-1);}
 });
 
-test('compound boundary margin cannot become final reserved storage on an internal link',()=>{
-  const t=traffic(),jc=t.junctionControl;
+test('compound boundary margin cannot become final reserved storage on an internal link',async ctx=>{
+  const t=await traffic(ctx),jc=t.junctionControl;
   const e=t.graph.edges.find(e=>e.mx>330&&e.mx<390&&e.mz>595&&e.mz<615&&e.L>55&&e.L<70);
   assert.ok(e);const ei=t.graph.edges.indexOf(e),out=t.graph.nodes[e.b].out.find(r=>(r>>1)!==ei);
   const a={audioId:1,type:'bike',e:ei,dir:0,s:50,lane:0,latCur:1,lat01:.5,v:1,lim:8,rb:4.47,next:{e:out>>1,dir:out&1,cos:1}};
@@ -154,22 +153,20 @@ test('a parallel overpass cannot narrow the ground carriageway or remove its inn
   for(const e of graph.edges){assert.equal(vehicleLeft(e),-e.hw);assert.equal(e.partner||0,0);}
 });
 
-test('a compound sidewalk waits before the trimmed mouth, then physically clears during its walk window',()=>{
-  const {traffic,a,step}=simulation('walk',true);
+test('a compound sidewalk waits before the trimmed mouth, then physically clears during its walk window',async t=>{
+  let now=0;
+  const {traffic,a,step}=await simulation(t,'walk',true,()=>now);
   const j={signal:true,rad:24,x:0,z:72,members:[{x:0,z:72,rad:24},{x:5,z:77,rad:12}]};
   const arm={spec:{zebra:false}},c={j,stop:80,jx:0,jz:72,phase:0,a:arm,
     plan:{C:72,off:0,phases:[{g0:0,g:23},{g0:28,g:17},{g0:50,g:17}],amber:3,allRed:2,walk:[[28,67],[50,23],[0,45]]}};
   const state={owners:new Set(),pedestrians:new Map(),movements:new Map(),approaching:[]};
   traffic.junctionControl.controls.set(0,c);traffic.junctionControl.state.set(j,state);
   Object.assign(a,{s:80,x:-20,z:65,side:-1,latCur:-7,lat01:.4,walkV:1.4,v:1.4,lim:1.4,rb:3.5,next:{e:1,dir:0,cos:1}});
-  let now=0;setTrafficClock(()=>now*1000);
-  try{
-    for(let i=0;i<20;i++){step();now+=.05;}
-    assert.equal(a.s,80,'waiting on the mouth would block a vehicle already clearing the box');
-    assert.equal(state.pedestrians.size,0);
-    now=28;assert.ok(signalState(c,now).walkRemaining>2*20/a.walkV+1);
-    step();assert.ok(state.pedestrians.has(a));
-    for(let i=0;i<650;i++){now+=.05;step();}
-    assert.equal(a.e,1);assert.ok(a.s>20);assert.equal(state.pedestrians.size,0);
-  }finally{setTrafficClock(()=>Date.now());}
+  for(let i=0;i<20;i++){step();now+=.05;}
+  assert.equal(a.s,80,'waiting on the mouth would block a vehicle already clearing the box');
+  assert.equal(state.pedestrians.size,0);
+  now=28;assert.ok(signalState(c,now).walkRemaining>2*20/a.walkV+1);
+  step();assert.ok(state.pedestrians.has(a));
+  for(let i=0;i<650;i++){now+=.05;step();}
+  assert.equal(a.e,1);assert.ok(a.s>20);assert.equal(state.pedestrians.size,0);
 });

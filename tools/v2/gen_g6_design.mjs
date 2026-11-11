@@ -233,6 +233,7 @@ export function buildDesign({ input, root = ROOT }) {
   const serviceIds = ['chup_anh', 'huong_dan', 'sua_xe', 'ban_hang_cho', 'ngu_dan_song'];
   if (d5.jobs.length !== serviceIds.length || serviceIds.some(id => !d5.jobs.some(j => j.id === id))) throw Error('D5 service job id mismatch');
   const rows = d5.jobs.map((authored, i) => {
+    const { layoutSvg, ...rest } = authored;
     const base = jobs.rows.find(j => j.id === authored.id);
     if (!base || base.group !== 'service' || ids.jobs[authored.id]?.icon !== authored.icon) throw Error(`D5 job/id_map mismatch: ${authored.id}`);
     if (!d5.frame.layouts[authored.controls.touch.layout] || !d2Icons.has(authored.icon)) throw Error(`Missing D5 layout/icon: ${authored.id}`);
@@ -241,7 +242,7 @@ export function buildDesign({ input, root = ROOT }) {
     const file = `D5/${authored.layoutSvg}`, layoutBytes = read(file);
     const referencePng = `D5/reference/${authored.id}.png`; read(referencePng);
     const beats = authored.beats.map((beat, k) => ({ ...beat, tolerances: Object.fromEntries(Object.entries(beat.tol || {}).map(([grade, text]) => [grade, parseTolerance(text, ref('D5/data/minigames.json', `/jobs/${i}/beats/${k}/tol/${grade}`))])), weight: proposal(1, 'Equal weight until design review'), source: ref('D5/data/minigames.json', `/jobs/${i}/beats/${k}`) }));
-    return { ...authored, rankCap: base.rankCap, venueKind: base.venueKind, shiftMinutes: base.shiftMinutes, name: base.name,
+    return { ...rest, rankCap: base.rankCap, venueKind: base.venueKind, shiftMinutes: base.shiftMinutes, name: base.name,
       beats, layout: { source: file, sha256: sha(layoutBytes), referencePng, shipping: false }, source: ref('D5/data/minigames.json', `/jobs/${i}`), jobSource: ref('content/v2/jobs.json', `/rows/${jobs.rows.indexOf(base)}`, true) };
   });
   // Other tunings explicitly read from D5 text; never guessed on a failed match.

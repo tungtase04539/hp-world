@@ -1,0 +1,25 @@
+/* D1 contacts use the phone's tokens and the actual G14 relationship meter. */
+[data-app="npc-contacts"] { max-height:100%; overflow-y:auto; overscroll-behavior:contain; scroll-behavior:auto; }
+[data-app="npc-contacts"] .nx45-contacts { display:flex; flex-direction:column; gap:var(--space-2); margin:0; padding:0; list-style:none; }
+[data-app="npc-contacts"] .nx45-contacts > li { min-width:0; }
+[data-app="npc-contacts"] .nx45-contact { display:grid; grid-template-columns:44px minmax(0,1fr) minmax(64px,auto); align-items:center; gap:var(--space-3); width:100%; min-height:68px; height:auto; padding:var(--space-3); text-align:start; color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:var(--radius-key); }
+[data-app="npc-contacts"] .nx45-avatar { display:grid; place-items:center; width:44px; height:44px; flex:none; border-radius:50%; color:var(--ink); background:var(--fill-quiet); font:var(--title-weight) var(--title-size)/var(--title-line) var(--font-display); }
+[data-app="npc-contacts"] .nx45-contact-text { display:flex; flex-direction:column; gap:var(--space-1); min-width:0; overflow-wrap:anywhere; }
+[data-app="npc-contacts"] .nx45-name { margin:0; font:var(--title-weight) var(--body-size)/var(--body-line) var(--font-ui); }
+[data-app="npc-contacts"] .nx45-role { margin:0; color:var(--ink-2); font:var(--body-s-weight) var(--body-s-size)/var(--body-s-line) var(--font-ui); }
+[data-app="npc-contacts"] .nx45-zone { align-self:flex-start; margin:0; color:var(--ink); background:var(--teal-soft); border-radius:var(--radius-key); padding-inline:var(--space-2); font:var(--label-weight) var(--label-size)/var(--label-line) var(--font-ui); }
+[data-app="npc-contacts"] .nx45-availability { color:var(--ink-2); font:var(--label-weight) var(--label-size)/var(--label-line) var(--font-ui); }
+[data-app="npc-contacts"] .nx45-contact .v2k-relation-meter { width:auto; min-width:0; min-height:0; max-width:100px; text-align:start; }
+[data-app="npc-contacts"] .nx45-contact .v2k-title { font:var(--label-weight) var(--label-size)/var(--label-line) var(--font-ui); }
+[data-app="npc-contacts"] .nx45-profile { display:flex; align-items:center; gap:var(--space-4); }
+[data-app="npc-contacts"] .nx45-profile .nx45-avatar { width:72px; height:72px; font-size:var(--display-l-size); line-height:var(--display-l-line); }
+[data-app="npc-contacts"] .nx45-profile .nx45-name { font:var(--display-l-weight) var(--display-l-size)/var(--display-l-line) var(--font-display); }
+[data-app="npc-contacts"] .nx45-messages h3,
+[data-app="npc-contacts"] .nx45-story h3 { margin:0 0 var(--space-2); font:var(--title-weight) var(--title-size)/var(--title-line) var(--font-display); }
+[data-app="npc-contacts"] .nx45-messages p,
+[data-app="npc-contacts"] .nx45-story p { margin:var(--space-2) 0 0; white-space:pre-wrap; overflow-wrap:anywhere; font:var(--body-weight) var(--body-size)/var(--body-line) var(--font-ui); }
+[data-app="npc-contacts"] .nx45-actions { gap:var(--space-2); }
+[data-app="npc-contacts"] button { min-width:44px; min-height:44px; height:auto; }
+@media (prefers-reduced-motion:reduce) {
+ [data-app="npc-contacts"], [data-app="npc-contacts"] * { scroll-behavior:auto; transition:none; animation:none; }
+}

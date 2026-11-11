@@ -48,21 +48,65 @@ export function mount(host, ctx = {}, params = {}) {
   host=view.content;
   if (!document.getElementById('g18b-origin-style')) { const css = node('link'); css.id = 'g18b-origin-style'; css.rel = 'stylesheet'; css.href = new URL('../../css/v2/origin.css', import.meta.url).href; document.head.append(css); }
   const game = ctx.game ?? ctx, lang = ctx.lang ?? 'vi', en = lang === 'en', previous = document.activeElement;
-  let alive = true, origin = view.adapter('origin') ?? params.origin ?? game.v2Origin, tables = params.tables ?? game.v2StoryData?.tables ?? view.readyClient?.content?.story?.tables, selected = 0, busy = false, root, mode;
+  let alive = true, origin = view.adapter('origin') ?? params.origin ?? game.v2Origin, tables = params.tables ?? game.v2StoryData?.tables ?? view.readyClient?.content?.story?.tables, root, mode;
+  // Layouts replace the DOM; selection, commit/review intent and notice survive.
+  const viewState = { selected: 0, phase: 'idle', notice: '', focus: null };
   function stop(e) { e.stopPropagation(); }
+  function focusControl(el, key) { el.dataset.originFocus = key; return el; }
+  function rememberFocus() {
+    const active = document.activeElement;
+    if (!root?.contains(active)) return false;
+    viewState.focus = active.dataset.originFocus ?? null;
+    return true;
+  }
+  function restoreFocus(inside) {
+    if (!inside) return;
+    const controls = [...root.querySelectorAll('[data-origin-focus]')];
+    const key = viewState.focus?.startsWith('dot:') && mode !== 'carousel' ? viewState.focus.replace('dot:', 'card:') : viewState.focus;
+    const target = controls.find(el => el.dataset.originFocus === key);
+    target?.focus({ preventScroll: true });
+  }
   function readOnly(state) {
+    if (!alive||!view.current()) return;
+    const inside = rememberFocus();
     host.replaceChildren();
     const model = pickerModel({ ...tables, legacy: state.legacyAccount, lang }), card = model.cards.find(c => c.id === state.origin);
     root = node('section', host, null, 'pc-kit pc-card v2-origin-readonly'); root.setAttribute('role', 'status');
     view.card('LockedNote',{reason:en?'Your origin has already been chosen.':'Bạn đã chọn xuất thân.'},root);
     node('p', root, card ? (en ? `Origin: ${card.name} · mentor ${card.mentor}` : `Xuất thân: ${card.name} · người dẫn ${card.mentor}`) : (en ? 'Origin is unavailable on this server.' : 'Xuất thân chưa mở trên máy chủ này.'));
-    if (params.onChosen && state.origin) button(root, en ? 'Continue' : 'Tiếp tục', () => params.onChosen(state, { conflict: true }));
+    if (params.onChosen && state.origin) focusControl(button(root, en ? 'Continue' : 'Tiếp tục', () => {
+      if (alive&&view.current()) return params.onChosen(state, { conflict: true });
+    }), 'continue');
+    if (inside && viewState.focus !== 'continue') viewState.focus = 'continue';
+    restoreFocus(inside);
   }
-  function render() {
+  async function choose(card) {
+    if (viewState.phase === 'saving' || !alive||!view.current()) return;
+    viewState.phase = 'saving'; viewState.notice = en ? 'Saving…' : 'Đang lưu…';
+    render(); // Paint from state; this request never retains rendered controls.
+    try {
+      const result = await origin.choose(card.id);
+      if (!alive||!view.current()) return;
+      if (!result.ok) throw new Error('origin_choose_failed');
+      if (result.conflict) { viewState.phase = 'idle'; viewState.notice = ''; readOnly(result.data); return; }
+      if (params.onChosen) await params.onChosen(result.data, result);
+      if (!alive||!view.current()) return;
+      viewState.phase = 'idle'; viewState.notice = '';
+      if (!params.onChosen) readOnly(result.data);
+    } catch (_) {
+      if (!alive||!view.current()) return;
+      viewState.phase = 'error'; viewState.notice = en ? 'Could not save. Please try again.' : 'Chưa lưu được. Bạn thử lại nhé.';
+      render(viewState.focus === 'accept' || viewState.focus === 'review' ? 'start' : undefined);
+    }
+  }
+  function render(focus) {
     if (!alive||!view.current()) return;
     const state = origin.state();
     if (state?.origin || state?.available === false) { readOnly(state); return; }
     const model = pickerModel({ ...tables, legacy: params.legacy ?? state?.legacyAccount, lang });
+    const initial = !root, inside = rememberFocus();
+    if (focus) viewState.focus = focus;
+    if (initial) viewState.focus = `card:${model.cards[viewState.selected].id}`;
     mode = pickerLayout({ width: window.innerWidth, height: window.innerHeight });
     host.replaceChildren(); root = node('section', host, null, 'pc-kit v2-origin'); root.dataset.layout = mode;
     root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-labelledby', 'v2-origin-title');
@@ -73,7 +117,7 @@ export function mount(host, ctx = {}, params = {}) {
     const fillDetails = (parent, card) => { const dl = node('dl', parent); for (const row of card.rows) { node('dt', dl, row.label); node('dd', dl, row.value); } };
     model.cards.forEach((card, i) => {
       const el = node('div', choices, null, 'pc-card v2-origin-card'); radios.push(el); el.dataset.origin = card.id;
-      el.setAttribute('role', card.role); el.setAttribute('aria-label', card.name); el.tabIndex = i === selected ? 0 : -1;
+      el.setAttribute('role', card.role); el.setAttribute('aria-label', card.name); focusControl(el, `card:${card.id}`);
       const art=node('div', el, null, 'v2-origin-art');art.setAttribute('aria-hidden', 'true');art.append(view.kit.glyph('d1-app-xuat-than',{size:48}));
       const scroll = node('div', el, null, 'v2-origin-card-copy'); node('h3', scroll, card.name); node('p', scroll, card.hook, 'v2-origin-hook');
       if (mode === 'carousel') fillDetails(scroll, card);
@@ -81,32 +125,33 @@ export function mount(host, ctx = {}, params = {}) {
     });
     const nav = node('div', root, null, 'v2-origin-dots');
     const counter = node('p', nav); counter.setAttribute('aria-live', 'polite');
-    if (mode === 'carousel') model.cards.forEach((card, i) => { const dot = button(nav, '', () => update(i, true, true)); dot.setAttribute('aria-label', `${i + 1} / ${model.cards.length} · ${card.name}`); node('span', dot); dots.push(dot); });
-    const footer = node('footer', root, null, 'v2-origin-footer'), notice = node('p', footer); notice.setAttribute('role', 'status');
-    const confirm = button(footer, '', () => {
-      if (busy) return;
-      const card = model.cards[selected];
+    if (mode === 'carousel') model.cards.forEach((card, i) => { const dot = focusControl(button(nav, '', () => update(i, true, true)), `dot:${card.id}`); dot.setAttribute('aria-label', `${i + 1} / ${model.cards.length} · ${card.name}`); node('span', dot); dots.push(dot); });
+    const footer = node('footer', root, null, 'v2-origin-footer'), notice = node('p', footer, viewState.notice); notice.setAttribute('role', 'status');
+    const confirm = focusControl(button(footer, '', () => {
+      if (!alive||!view.current() || viewState.phase === 'saving' || viewState.phase === 'confirming') return;
+      const card = model.cards[viewState.selected];
       if (model.confirmNeeded) {
-        const dialog = node('section', root, null, 'pc-card v2-origin-confirm'); dialog.setAttribute('role', 'alertdialog'); dialog.setAttribute('aria-modal', 'true');
-        node('p', dialog, card.confirmation.title).id = 'v2-origin-confirm-title'; dialog.setAttribute('aria-labelledby', 'v2-origin-confirm-title');
-        const accept = button(dialog, card.confirmation.accept, () => choose(card)); button(dialog, card.confirmation.review, () => { dialog.remove(); confirm.focus(); }); accept.focus();
+        viewState.phase = 'confirming'; render('accept');
       } else choose(card);
-    });
-    async function choose(card) {
-      if (busy || !alive||!view.current()) return; busy = true; confirm.disabled = true; notice.textContent = en ? 'Saving…' : 'Đang lưu…';
-      root.querySelectorAll('.v2-origin-confirm button').forEach(b => { b.disabled = true; });
-      try {
-        const result = await origin.choose(card.id);
-        if (!alive||!view.current()) return;
-        if (!result.ok) throw new Error('origin_choose_failed');
-        if (result.conflict) { readOnly(result.data); return; }
-        if (params.onChosen) await params.onChosen(result.data, result); else readOnly(result.data);
-      } catch (_) {
-        if (alive&&view.current()) { root.querySelector('.v2-origin-confirm')?.remove(); notice.textContent = en ? 'Could not save. Please try again.' : 'Chưa lưu được. Bạn thử lại nhé.'; confirm.disabled = false; }
-      } finally { busy = false; }
+    }), 'start');
+    confirm.disabled = viewState.phase === 'saving';
+    if (model.confirmNeeded && (viewState.phase === 'confirming' || viewState.phase === 'saving')) {
+      const card = model.cards[viewState.selected], dialog = node('section', root, null, 'pc-card v2-origin-confirm'); dialog.setAttribute('role', 'alertdialog'); dialog.setAttribute('aria-modal', 'true');
+      node('p', dialog, card.confirmation.title).id = 'v2-origin-confirm-title'; dialog.setAttribute('aria-labelledby', 'v2-origin-confirm-title');
+      const accept = focusControl(button(dialog, card.confirmation.accept, () => choose(card)), 'accept');
+      const review = focusControl(button(dialog, card.confirmation.review, () => {
+        if (!alive||!view.current() || viewState.phase !== 'confirming') return;
+        viewState.phase = 'idle'; render('start');
+      }), 'review');
+      accept.disabled = review.disabled = viewState.phase === 'saving';
     }
     function update(index, focus = false, scroll = false) {
-      selected = (index + model.cards.length) % model.cards.length;
+      if (!alive||!view.current() || viewState.phase === 'confirming' || viewState.phase === 'saving') return;
+      viewState.selected = (index + model.cards.length) % model.cards.length;
+      paintSelection(focus, scroll);
+    }
+    function paintSelection(focus = false, scroll = false) {
+      const selected = viewState.selected;
       radios.forEach((el, i) => { el.setAttribute('aria-checked', String(i === selected)); el.tabIndex = i === selected ? 0 : -1; });
       dots.forEach((el, i) => el.setAttribute('aria-current', String(i === selected)));
       counter.textContent = `${selected + 1} / ${model.cards.length}`;
@@ -117,7 +162,7 @@ export function mount(host, ctx = {}, params = {}) {
     }
     choices.addEventListener('keydown', e => {
       const delta = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: mode === 'carousel' ? -1 : -3, ArrowDown: mode === 'carousel' ? 1 : 3 }[e.key];
-      if (delta || e.key === 'Home' || e.key === 'End') { e.preventDefault(); update(e.key === 'Home' ? 0 : e.key === 'End' ? model.cards.length - 1 : selected + delta, true); }
+      if (delta || e.key === 'Home' || e.key === 'End') { e.preventDefault(); update(e.key === 'Home' ? 0 : e.key === 'End' ? model.cards.length - 1 : viewState.selected + delta, true); }
       if (e.key === ' ' || e.key === 'Enter') e.preventDefault();
     });
     if (mode === 'carousel') choices.addEventListener('scroll', () => {
@@ -131,11 +176,11 @@ export function mount(host, ctx = {}, params = {}) {
       if (e.shiftKey && document.activeElement === controls[0]) { e.preventDefault(); controls.at(-1)?.focus(); }
       else if (!e.shiftKey && document.activeElement === controls.at(-1)) { e.preventDefault(); controls[0]?.focus(); }
     });
-    update(selected, false, true); radios[selected].focus({ preventScroll: true });
+    paintSelection(false, true); restoreFocus(initial || inside);
   }
   function resize() { if (alive && origin && mode !== pickerLayout({ width: window.innerWidth, height: window.innerHeight })) render(); }
   window.addEventListener('resize', resize);
-  view.own(()=>{alive=false;window.removeEventListener('resize',resize);root?.remove();if(previous?.isConnected)previous.focus?.();});
+  view.own(()=>{const inside=root?.contains(document.activeElement);alive=false;window.removeEventListener('resize',resize);root?.remove();if(inside&&previous?.isConnected)previous.focus?.();});
   try {
       if (!origin || !tables) { if(view.integrated)throw Error('origin_unavailable');await game.prepareV2Story?.();if(!view.current())return;origin = game.v2Origin; tables = game.v2StoryData?.tables; }
       if (!origin || !tables) throw new Error('origin_unavailable');

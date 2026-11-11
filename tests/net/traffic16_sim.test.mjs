@@ -1,20 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Scene, PerspectiveCamera } from 'three';
-import { createTraffic } from '../../js/traffic.js';
+import { PerspectiveCamera } from 'three';
+import {fixture} from './fixtures/nx77/fixture.mjs';
 import { buildRoadNet } from '../../js/roadnet.js';
 import { ROADS_DT } from '../../js/mapdata.js';
 import { OSM_SIGNALS, OSM_CROSSINGS, ROAD_MARK_EVIDENCE } from '../../js/roadmarks.js';
-import { setTrafficClock, directionAllowed, signalPhase, vehicleOverlap } from '../../js/traffic_rules.js';
+import { directionAllowed, signalPhase, vehicleOverlap } from '../../js/traffic_rules.js';
 
-for(const inView of [false,true])test(`actual central road network, ten minutes at 20 Hz: no wrong-way, stalls or ghost recovery (${inView?'junction in view':'original view'})`,async()=>{
+for(const inView of [false,true])test(`actual central road network, ten minutes at 20 Hz: no wrong-way, stalls or ghost recovery (${inView?'junction in view':'original view'})`,async t=>{
+  let now=0;const owner=fixture(t,()=>now);
   const net=buildRoadNet(ROADS_DT,{groundHeightNoDeck:()=>2,isWater:()=>false,R:1600,
     OSM_SIGNALS,OSM_CROSSINGS,MARKS:ROAD_MARK_EVIDENCE});
-  const factory=inView?(await import('../../js/traffic.js?traffic16-junction-view')).createTraffic:createTraffic;
-  const scene=new Scene(),traffic=factory(scene,{groundHeight:()=>2,footSurfaceY:()=>2,roadNet:net});
+  const factory=await owner.factory();
+  const {traffic}=owner.create(factory,{groundHeight:()=>2,footSurfaceY:()=>2,roadNet:net});
   const camera=new PerspectiveCamera(55,16/9,.1,2000);camera.position.set(-5,8.5,84);camera.lookAt(-5,4,72);
   if(inView){camera.position.set(-35,8.5,91);camera.lookAt(-35,4,79);}
-  let now=0;setTrafficClock(()=>now*1000);
   assert.ok(traffic.junctionControl.controls.size>20);
   let moved=0,redStops=0; const progress=new Map(),flow=Array(10).fill(0);
   const last=new Map();
@@ -54,5 +54,4 @@ for(const inView of [false,true])test(`actual central road network, ten minutes 
   assert.ok(traffic.stats().recovered<=2,'recoveries must not conceal congestion');
   assert.ok(flow.slice(5).reduce((a,b)=>a+b,0)/5>=.8*flow.slice(1,5).reduce((a,b)=>a+b,0)/4,'late flow must retain 80% of minutes 2-5');
   assert.equal(traffic.check().overlap,0);
-  setTrafficClock(()=>Date.now());
 });

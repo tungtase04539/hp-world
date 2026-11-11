@@ -5,6 +5,7 @@ import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {planBuild,summarize} from '../build_pages.mjs';
 import {parseAssetsSha,releaseGlbUrls,liteOf} from '../asset_urls.mjs';
+import {createI1AssetManifest,writeI1AssetManifest,parseI1AssetManifestArgs} from './i1_asset_manifest.mjs';
 
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const defaultOverlay=JSON.parse(fs.readFileSync(new URL('./i1_internal_manifest.json',import.meta.url),'utf8'));
@@ -169,10 +170,21 @@ export function buildI1Internal(options={}){
 }
 
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
+  if(process.argv.slice(2).some(arg=>arg==='--manifest-only'||arg.startsWith('--manifest-only='))){
+    try{
+      const options=parseI1AssetManifestArgs(process.argv.slice(2),{repo:root});
+      const {repo,assetRoot}=options,assertOut=out=>assertI1EvidenceOut(out,{repos:[repo,assetRoot]});
+      const out=assertOut(options.out),result=createI1AssetManifest(options);
+      if(!result.ok){const error=Error(result.inventory.errors[0]??'i1_manifest_refused');error.inventory=result.inventory;throw error;}
+      const summary=writeI1AssetManifest(result,{out,assertOut});
+      console.log(JSON.stringify(summary,null,options.json?0:2));
+    }catch(error){console.log(JSON.stringify({manifestOnly:true,pass:false,error:error.message,inventory:error.inventory??null}));process.exitCode=1;}
+  }else{
   const args=process.argv.slice(2),get=k=>{const i=args.indexOf('--'+k);return i<0?undefined:args[i+1];};
   try{
     const result=buildI1Internal({out:get('out'),commit:get('commit')??'HEAD',assetHashes:get('asset-hashes'),assetHashesSha256:get('asset-hashes-sha256')});
     console.log(JSON.stringify(result.receipt,null,args.includes('--json')?0:2));
   }catch(error){console.log(JSON.stringify({internalOnly:true,pass:false,error:error.message,errors:error.errors??[],
     tolerated_base_refusals:error.plan?.tolerated_base_refusals??null,assetFallback:error.plan?.assetFallback??null},null,2));process.exitCode=1;}
+  }
 }

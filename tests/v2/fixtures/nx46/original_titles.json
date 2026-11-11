@@ -1,0 +1,20 @@
+{
+  "format": "so16.titles/1",
+  "rows": [
+    {
+      "id": "so_landmarks_8",
+      "title": {"vi": "Người gom nét phố", "en": "Collector of Street Views"},
+      "body": {"vi": "Mỗi điểm đã ghé thêm một nét vào cuốn Sổ của bạn. Còn nhiều góc phố đang đợi một lần dừng chân.", "en": "Each place you visit adds a new line to your journal. More corners of the city are waiting for a pause."}
+    },
+    {
+      "id": "so_landmarks_16",
+      "title": {"vi": "Người nối nẻo phố", "en": "Weaver of City Routes"},
+      "body": {"vi": "Những điểm đã đi qua bắt đầu nối thành đường quen. Cuốn Sổ giữ lại cách riêng bạn khám phá thành phố.", "en": "Places you have visited begin to form familiar routes. Your journal keeps a record of your own way through the city."}
+    },
+    {
+      "id": "so_landmarks_24",
+      "title": {"vi": "Người giữ những lối quen", "en": "Keeper of Familiar Paths"},
+      "body": {"vi": "Từ những lần dừng chân, bạn đã tạo nên một bản ghi đầy đủ về các địa danh đang mở trong vùng chơi.", "en": "From your pauses along the way, you have made a complete record of the landmarks currently open in the play area."}
+    }
+  ]
+}
