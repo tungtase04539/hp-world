@@ -12,7 +12,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { pipeline } from 'node:stream/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const SOURCE_SHA = 'ea394c722ebb4c49e1083527f75dee8e47f35eca';
+const SOURCE_SHA = '6156f82476de218774a3a04bb98bed17aa4e4237';
 const METRICS = ['geometries', 'textures', 'heapBytes', 'programs'];
 const DURATION_S = 1800, INTERVAL_S = 30, DRIFT_S = 2, SETTLED_S = 300;
 
@@ -45,13 +45,14 @@ export function analyzeSoak(samples) {
   if (samples.length !== 61) issues.push(`Expected 61 samples, received ${samples.length}`);
   const hostKeys = ['hostReadStartS', 'hostCoreReadEndS', 'hostReadEndS'];
   const hostTimed = samples.some(r => r && hostKeys.some(key => Object.hasOwn(r, key)));
+  const acquisitionTimed = samples.some(r => r && Object.hasOwn(r, 'readEndS'));
   for (let i = 0; i < samples.length; i++) {
     const r = samples[i];
     if (!r || typeof r !== 'object') { issues.push(`sample ${i}: missing row`); continue; }
     if (!Number.isFinite(r.elapsedS) || r.elapsedS < 0 || Math.abs(r.elapsedS - i * INTERVAL_S) > DRIFT_S)
       issues.push(`sample ${i}: invalid elapsedS or drift exceeds 2s`);
     if (i && !(r.elapsedS > samples[i - 1]?.elapsedS)) issues.push(`sample ${i}: time must increase`);
-    if (r.readEndS !== undefined && (!Number.isFinite(r.readEndS) || r.readEndS < r.elapsedS || r.readEndS - i * INTERVAL_S > DRIFT_S))
+    if (acquisitionTimed && (!Number.isFinite(r.readEndS) || r.readEndS < r.elapsedS || r.readEndS - i * INTERVAL_S > DRIFT_S))
       issues.push(`sample ${i}: acquisition did not finish within 2s`);
     // A timely renderer counter does not establish a timely CDP heap reading.
     // Host bounds include both receipts and the scheduled ownership scan.
@@ -144,6 +145,22 @@ async function main() {
   try {
     if (process.platform !== 'darwin' || process.arch !== 'arm64') throw new Error('Requires native arm64 macOS');
     if (!process.env.CHROME_PATH) throw new Error('CHROME_PATH is required on darwin');
+    const probe = args => {
+      const result = spawnSync('ioreg', args, { encoding: 'utf8', timeout: 10000, maxBuffer: 4 * 1024 * 1024 });
+      if (result.error || result.status !== 0) throw new Error('HOST_ENV: display/session probe failed');
+      return result.stdout;
+    };
+    const session = probe(['-n', 'Root', '-d', '1', '-l']);
+    const consoleUsers = session.match(/"IOConsoleUsers" = (.*)/)?.[1];
+    const display = probe(['-r', '-c', 'IOMobileFramebuffer', '-d', '1', '-l']);
+    const displayPowerStates = [...new Set([...display.matchAll(/"IOPowerManagement" = (\{[^\n]+\})/g)].map(m => m[1]))];
+    const hostPreflight = { at: new Date().toISOString(),
+      unlocked: !!consoleUsers && /"IOConsoleLocked" = No/.test(session) && !/CGSSessionScreenIsLocked/.test(consoleUsers),
+      screenLockKeyAbsent: !!consoleUsers && !/CGSSessionScreenIsLocked/.test(consoleUsers),
+      displayAwake: displayPowerStates.some(state => /"CurrentPowerState"=1/.test(state)), displayPowerStates };
+    write('host-preflight.json', hostPreflight); run.hostPreflight = hostPreflight;
+    if (!hostPreflight.unlocked || !hostPreflight.displayAwake)
+      throw new Error(`HOST_ENV: unlocked=${hostPreflight.unlocked} displayAwake=${hostPreflight.displayAwake}`);
     const measured = ['js', 'css', 'server', 'lib', 'content', 'assets', 'assets_lite', 'sw.js', 'index.html', 'packages'];
     if (git(['diff', '--name-only', SOURCE_SHA, '--', ...measured]).stdout.trim()) throw new Error('Measured game inputs differ from dispatch SHA');
     const source = git(['show', `${SOURCE_SHA}:js/assets.js`]).stdout;
@@ -401,6 +418,9 @@ async function main() {
     for (const anchor of [...route.anchors, route.anchors[0]]) {
       await move(anchor); await delay(30000);
       const state = await bounded(position(), 10000, 'Warm streaming state');
+      // Keep the actual failed observation as well as successful checkpoints.
+      // A compound guard alone cannot distinguish collision drift from a loader error.
+      event('warm-observation', { anchorId: anchor.id, requested: anchor, state });
       if (Math.hypot(state.x - anchor.x, state.z - anchor.z) > 2 || state.cityxError || state.cityx.error ||
         state.cityx.errors?.length || state.cityx.fatal || state.cityx.disabled || !state.cityx.ready)
         throw new Error(`Invalid warm route position or CITYX state at ${anchor.id}`);
@@ -482,6 +502,7 @@ async function main() {
         reading.cityx.errors?.length || reading.cityx.fatal || reading.cityx.disabled || !reading.cityx.ready)
         recordError('sample-state', `Unexpected tier/profile/GPU/CITYX at sample ${i}`);
       if (Math.hypot(reading.position.x - anchor.x, reading.position.z - anchor.z) > 2) recordError('route-position', `Position drift at sample ${i}`);
+      if (anchor.kind === 'cityx' && !reading.cityx.keys.includes(anchor.tile)) recordError('streaming-state', `CITYX tile ${anchor.tile} missing at sample ${i}`);
       if (i % 10 === 0) await page.screenshot({ path: path.join(out, `milestone-${String(i * 30).padStart(4, '0')}.png`), timeout: 20000 });
       console.log(`NX139_SAMPLE index=${i} elapsedS=${row.elapsedS.toFixed(3)} driftS=${row.driftS.toFixed(3)} anchor=${anchor.id} contention=${row.gpuContention}`);
       if (i < 60) await move(route.anchors[(index + 1) % route.anchors.length]);
