@@ -8,9 +8,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createServer } from 'node:http';
 import { gitHas } from '../helpers/env_gate.mjs';
 
-const ROOT = fileURLToPath(new URL('../../', import.meta.url));
+const ROOT = path.resolve(fileURLToPath(new URL('../../', import.meta.url)));
 const SELF = fileURLToPath(import.meta.url);
-const BASE = 'f0b783f9f1ffa8f29c1b857afc9bf9367a7f6bfa';
+const BASE = '4a6cec43d890fe674ea30510b17592288dd67927';
 const START = '  // ===== BỆNH VIỆN HỮU NGHỊ VIỆT TIỆP (';
 const END = '  // Trung tâm Triển lãm & Mỹ thuật (';
 const SOURCE_SHA = '206c413ba22e05840ff05629c1f70cf16a7c5a93a43c18b9e742f1f9803209cb';
@@ -228,6 +228,8 @@ async function tierProbe() {
   const generated = JSON.stringify([LM_POLY, LM_PARTS, LM_LOTS]);
   const deck = new Set(BRIDGE_WAYS.filter(b => b.kind === 'deck').flatMap(b => b.ri));
   const roadNet = buildRoadNet(ROADS_DT, { groundHeightNoDeck, isWater, LAND_H: 2, R: 1600, bridges: BRIDGES.slice(1), skipWay: i => ELEVATED_RI.has(i) && !deck.has(i) });
+  const drawnLabels = [], g = document.createElement('canvas').getContext('2d'), fillText = g.fillText;
+  g.fillText = function(text,...args) { drawnLabels.push(String(text)); return fillText.call(this,text,...args); };
   function run(surfaceAt, metadata = false, absent = false) {
     const world = { lmMasses: [], facadeMats: [], roadNet: absent ? null : { surfaceAt } };
     const { k, pend } = makeCtx('bvviettiep', { key: 'bvviettiep', title: 'BV Hữu nghị Việt Tiệp' }, { world, LAND_H: 2, groundHeightNoDeck }, null);
@@ -241,20 +243,16 @@ async function tierProbe() {
     return { info, pend, k };
   }
   const queries = new Map();
-  run((x, z) => { assert.ok(Number.isFinite(x) && Number.isFinite(z)); queries.set(x + ',' + z, [x, z]); return 0; }, true);
-  assert.ok(queries.size > 0);
-  const roads = new Map([...queries].map(([key, [x, z]]) => [key, roadNet.surfaceAt(x, z)]));
-  assert.ok([...roads.values()].some(v => v > .02), 'real roads are present; null data cannot prove gates');
-  const retryKeys = new Set();
-  const retry = run((x, z) => { const key = x + ',' + z; assert.ok(roads.has(key), 'a third query pass would be necessary: ' + key); retryKeys.add(key); return roads.get(key); }, true);
-  assert.deepEqual([...retryKeys], [...queries.keys()], 'exact first pass + one retry');
-  const differentKeys = new Set();
-  run((x, z) => { differentKeys.add(x + ',' + z); return .25; }, true);
-  assert.deepEqual([...differentKeys], [...queries.keys()], 'queries are independent of returned values');
+  const metadata = run((x, z) => { assert.ok(Number.isFinite(x) && Number.isFinite(z)); queries.set(x + ',' + z, [x, z]); return 0; }, true);
+  assert.equal(queries.size, 0, 'hospital metadata must not round-trip road queries through the idle scheduler');
+  assert.ok(drawnLabels.includes('BỆNH VIỆN HỮU NGHỊ VIỆT TIỆP'), 'the actual sign canvas retains its exact official uppercase name');
+  g.fillText = fillText;
+  const isolated = run(() => { throw Error('unexpected worker/main road query'); }, true);
   const a = run(roadNet.surfaceAt), b = run(roadNet.surfaceAt);
-  assert.deepEqual(retry.info, a.info, 'worker metadata equals real-road fallback');
-  assert.deepEqual(retry.pend.solids, a.pend.solids);
-  assert.deepEqual(retry.pend.colliders, a.pend.colliders);
+  assert.deepEqual(metadata.info, a.info, 'worker metadata equals fallback');
+  assert.deepEqual(isolated.info, a.info, 'no road adapter or retry is needed');
+  assert.deepEqual(metadata.pend.solids, a.pend.solids);
+  assert.deepEqual(metadata.pend.colliders, a.pend.colliders);
   const digest = r => sha(JSON.stringify({ info: r.info, solids: r.pend.solids, colliders: r.pend.colliders, buffers: r.pend.builders.flatMap(B => [...B.bufs]) }));
   assert.equal(digest(a), digest(b), 'deterministic two-build geometry hash');
   const info = a.info;
@@ -264,12 +262,17 @@ async function tierProbe() {
   assert.deepEqual(info.gates, baseline.gates, 'all three OSM gate anchors retained');
   assert.deepEqual(info.mainBeam, baseline.mainBeam, 'main gate wall supports and road-safe piers');
   assert.equal(info.heightsProvisional, true);
-  assert.equal(info.roadData, 'sampled'); assert.ok(info.roadNonzero > 0);
+  assert.equal(info.roadData, 'local-roads'); assert.ok(info.roadNonzero > 0);
+  assert.ok(info.roadSamples > 0 && info.roadSamples <= 32768, 'bounded local point-to-road work');
   assert.equal(a.pend.plants.length, 0); assert.equal(info.cars, 0); assert.equal(info.trees, 0);
   assert.ok(a.pend.solids.length >= baseline.blocks);
   assert.deepEqual(info.parts.map(p => p.id), LM_PARTS.bvviettiep.map(p => p.id));
   for (const p of info.parts) assert.ok(p.h >= 3.6 && p.h <= 16.8, 'unchanged provisional floor recipe');
-  assert.equal(run(() => 0, true, true).info.roadData, 'absent', 'null roads are compatible, never a successful road proof');
+  assert.deepEqual(run(() => 0, true, true).info, info, 'generated road facts do not depend on worker/main road adapters');
+  for (const poly of [[[NaN,0],[0,0],[0,1]], Array.from({length:257},()=>[0,0])]) {
+    assert.throws(() => mod.build({...a.k,poly}), /hospital invalid road-test boundary/, 'invalid input fails before a road query/retry');
+  }
+  assert.throws(() => mod.build({...a.k,poly:[[-7000,-7000],[20000,0],[0,20000]]}), /hospital local road data unavailable or excessive/, 'oversized local road work fails loudly');
   const s = mod.default.suppress;
   assert.deepEqual(s.names, NAMES); assert.equal(s.masses, 'all');
   assert.deepEqual(s.circles(), REMOVED_CIRCLES);
@@ -325,191 +328,237 @@ async function tierProbe() {
   console.log('NX126_TIER ' + JSON.stringify({ tier, info, tris, calls, vertices, outside, queries: queries.size, hash: digest(a) }));
 }
 
-// This hook is evidence only. It observes the real world immediately before freezeStatic.
-// Candidate geometry is staged here for visual review; production registration belongs to NYAf.
-async function preFreeze(scene, world, candidate) {
-  window.__nx126World = world;
-  window.__nx126Scene = scene;
-  const names = ['lm_bvviettiep', 'lm_bvviettiep_far', 'lm_bvviettiep_wall', 'lm_bvviettiep_rail', 'lm_bvviettiep_sign', 'lm_bvviettiep_hedge'];
-  const inventory = () => scene.children.filter(o => names.includes(o.name)).map(o => {
-    const g = o.geometry;
-    g.computeBoundingBox();
-    return { name: o.name, tris: (g.index?.count ?? g.attributes.position.count) / 3, calls: Array.isArray(o.material) ? Math.max(1, g.groups.length) : 1,
-      visible: o.visible, bounds: [g.boundingBox.min.toArray(), g.boundingBox.max.toArray()], farHide: o.userData.farHide,
-      material: { name: o.material.name, emissiveMap: !!o.material.emissiveMap, map: !!o.material.map } };
-  });
-  window.__nx126Raw = { stats: { ...world.bvviettiep }, inventory: inventory(), gateCircles: world.__nx126GateCircles,
-    layout: world.__nx126Layout, cars: world.bvvtLotCars, retainedCircles: world.__nx126RetainedCircles };
-  if (candidate) {
-    const { makeCtx } = await import('/js/lm/index.js');
-    const { groundHeightNoDeck } = await import('/js/terrain.js');
-    const { initKit } = await import('/js/lm/kit.js');
-    const mod = await import('/js/lm/bvviettiep.js');
-    initKit(world);
-    const { k, pend } = makeCtx('bvviettiep', { key: 'bvviettiep', title: 'BV Hữu nghị Việt Tiệp', legacy: {} }, { world, LAND_H: 2, groundHeightNoDeck }, null);
-    const samples = [];
-    const road = k.roadAt;
-    k.roadAt = (x, z) => { const v = road(x, z); samples.push([x, z, v]); return v; };
-    const info = mod.build(k);
-    const removed = scene.children.filter(o => mod.suppress.names.includes(o.name));
-    for (const o of removed) scene.remove(o);
-    const oldCircles = typeof mod.suppress.circles === 'function' ? mod.suppress.circles() : mod.suppress.circles;
-    let removedCircles = 0;
-    for (const [x, z, r] of oldCircles) for (const c of world.colliders) if (Math.abs(c.x - x) < .05 && Math.abs(c.z - z) < .05 && Math.abs(c.r - r) < .01) { c.x = c.z = 1e7; removedCircles++; }
-    world.lmMasses = world.lmMasses.filter(m => m.key !== 'bvviettiep' || m.proc);
-    const solids = world.__nx126Solids;
-    for (let i = solids.length - 1; i >= 0; i--) if (solids[i].key === 'bvviettiep' && !solids[i].proc) solids.splice(i, 1);
-    for (const { ring, h } of pend.solids) { world.__nx126Solid(ring, 'bvviettiep'); solids.at(-1).proc = true; world.lmMasses.push({ key: 'bvviettiep', ring, h, proc: true }); }
-    for (const [x, z, r] of pend.colliders) world.colliders.push({ x, z, r });
-    const meshes = [], calls = [];
-    let tris = 0;
-    for (const B of pend.builders) { const r = B.flush(scene, 'lmp_bvviettiep'); meshes.push(...r.meshes); calls.push(...r.calls); tris += r.tris; }
-    window.__nx126Meshes = meshes;
-    window.__nx126Candidate = { info, tris, calls, solids: pend.solids, colliders: pend.colliders, plants: pend.plants,
-      removed: removed.map(o => o.name), removedCircles, retainedCars: world.bvvtLotCars.length,
-      retainedCircles: world.__nx126RetainedCircles.filter(a => world.colliders.some(c => c.x === a[0] && c.z === a[1] && c.r === a[2])).length };
-    window.__nx126Samples = samples;
-  }
-}
-
-async function gpu() {
-  assert.equal(option('base', BASE), BASE, 'GPU comparison must use the saved base');
-  assert.equal(process.platform, 'darwin');
-  assert.equal(process.arch, 'arm64');
-  assert.equal(sha(sourceBlock(execFileSync('git', ['show', `${BASE}:js/world.js`], { cwd: ROOT, encoding: 'utf8', timeout: 30000, maxBuffer: 8 << 20 }))), SOURCE_SHA);
-  const out = path.resolve(option('out', ''));
-  assert.ok(out.includes('NYAe') && out !== ROOT);
+// A disposable registration is served from copied files. Production registry,
+// TARGETS, A11 and XB9 stay untouched; the future owner must add both records.
+async function registeredBrowser({ acceptance = false } = {}) {
+  const shared = option('cdp', process.env.NX126_CDP);
+  if(acceptance)assert.ok(shared,'--gpu requires --cdp for the retained gpulock browser lifetime');
+  const suppliedOut = option('out', null);
+  const out = suppliedOut ? path.resolve(suppliedOut) : fs.mkdtempSync(path.join(ROOT, 'out/nx126-smoke-'));
   fs.mkdirSync(out, { recursive: true });
-  const { acquireGpu, gpuChromeArgs } = await import('../../tools/qa/gpulock.mjs');
-  const release = await acquireGpu('NX126 one native browser');
-  const { PW_URL } = await import('../../tools/qa/pw.mjs');
-  const { chromium } = await import(PW_URL);
-  const port = 18936, cdpPort = 18937;
-  let browser, context, page, candidate = false;
-  const errors = [], requests = [], phases = [];
+  const overlay = fs.mkdtempSync(path.join(out, 'registered-'));
+  const copied = ['js/lm/registry.js', 'js/lm/index.js'];
+  for (const name of copied) {
+    let text = fs.readFileSync(path.join(ROOT, name), 'utf8');
+    const needle = name.endsWith('registry.js') ? 'export const LM_MODULES = {' : 'export const TARGETS = {';
+    assert.equal(text.split(needle).length, 2, 'disposable registration anchor');
+    text = text.replace(needle, needle + (name.endsWith('registry.js')
+      ? "\n  bvviettiep: 'bvviettiep.js',"
+      : "\n  bvviettiep: { key: 'bvviettiep', title: 'Bệnh viện Hữu nghị Việt Tiệp', legacy: {} },"));
+    const file = path.join(overlay, name);
+    fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, text);
+  }
+  const mime = { '.html':'text/html', '.js':'application/javascript', '.mjs':'application/javascript', '.json':'application/json', '.wasm':'application/wasm', '.css':'text/css', '.svg':'image/svg+xml', '.woff2':'font/woff2', '.png':'image/png', '.webp':'image/webp', '.glb':'model/gltf-binary' };
+  const assetSha = /export const ASSETS_SHA = '([a-f0-9]{40})'/.exec(fs.readFileSync(path.join(ROOT,'js/assets.js'),'utf8'))[1];
+  const binaries = new Map();
   const server = createServer((req, res) => {
     try {
       const name = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
-      const file = path.resolve(ROOT, '.' + (name === '/' ? '/index.html' : name));
-      if (!file.startsWith(ROOT) || !fs.statSync(file).isFile()) { res.writeHead(404).end(); return; }
-      const mime = { '.html': 'text/html', '.js': 'application/javascript', '.mjs': 'application/javascript', '.json': 'application/json', '.wasm': 'application/wasm', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.webp': 'image/webp', '.glb': 'model/gltf-binary' };
-      res.writeHead(200, { 'content-type': mime[path.extname(file)] || 'application/octet-stream', 'cache-control': 'no-store' });
+      const rel = name === '/' ? 'index.html' : name.slice(1);
+      const file = path.resolve(copied.includes(rel) ? overlay : ROOT, rel);
+      assert.ok(file.startsWith(ROOT + path.sep) || file.startsWith(overlay + path.sep));
+      if(!fs.existsSync(file) && /^(?:assets|assets_lite)\/[\w./-]+\.(?:glb|png|webp|ogg)$/.test(rel)) {
+        if(!binaries.has(rel)) {
+          try { binaries.set(rel,execFileSync('git',['show',`${assetSha}:${rel}`],{cwd:ROOT,timeout:30000,maxBuffer:128<<20,stdio:['ignore','pipe','pipe']})); }
+          catch { binaries.set(rel,null); }
+        }
+        const bytes=binaries.get(rel);
+        if(bytes){res.writeHead(200,{'content-type':mime[path.extname(file)]||'application/octet-stream','cache-control':'no-store'}).end(bytes);return;}
+      }
+      assert.ok(fs.statSync(file).isFile());
+      res.writeHead(200, { 'content-type':mime[path.extname(file)] || 'application/octet-stream', 'cache-control':'no-store' });
       fs.createReadStream(file).pipe(res);
     } catch { res.writeHead(404).end(); }
   });
-  await new Promise((resolve, reject) => { server.once('error', reject); server.listen(port, '127.0.0.1', resolve); });
-  const log = data => { console.log(JSON.stringify(data)); fs.appendFileSync(path.join(out, 'events.jsonl'), JSON.stringify(data) + '\n'); };
+  await new Promise((resolve, reject) => { server.once('error', reject); server.listen(0, '127.0.0.1', resolve); });
+  const port = server.address().port;
+  const { PW_URL } = await import('../../tools/qa/pw.mjs');
+  const { chromium } = await import(PW_URL);
+  const { acquireGpu, gpuChromeArgs } = await import('../../tools/qa/gpulock.mjs');
+  const release = shared ? () => {} : await acquireGpu('NX126 registered boot');
+  let browser;
+  const contexts = [], records = [], observations = [], errors = [], missing = [], logs = [];
+  const log = value => { console.log('NX126_BROWSER ' + JSON.stringify(value)); };
   try {
-    browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, headless: true, timeout: 60000,
-      args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', `--remote-debugging-port=${cdpPort}`, ...gpuChromeArgs()] });
-    context = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, serviceWorkers: 'block' });
-    page = await context.newPage();
-    page.setDefaultTimeout(120000);
-    page.on('pageerror', e => { errors.push({ phase: phases.at(-1), error: e.message }); log(errors.at(-1)); });
-    page.on('console', m => { if (/\[landmarks\] BV|error/i.test(m.text()) || m.type() === 'error') log({ console: m.type(), text: m.text().slice(0, 1500) }); });
-    page.on('response', r => { if (r.status() >= 400) requests.push({ phase: phases.at(-1), status: r.status(), path: new URL(r.url()).pathname }); });
-    await page.addInitScript({ content: `window.__nx126PreFreeze = ${preFreeze.toString()};` });
-    await page.route('**/js/main.js', async route => {
-      const response = await route.fetch(); let body = await response.text();
-      const needle = 'world.freezeStatic(!WEAK_GPU);';
-      assert.equal(body.split(needle).length, 2, 'exact current freezeStatic needle');
-      body = body.replace(needle, `await window.__nx126PreFreeze(scene, world, ${candidate});\n${needle}`);
-      await route.fulfill({ response, body, headers: { ...response.headers(), 'content-type': 'application/javascript', 'cache-control': 'no-store' } });
-    });
-    await page.route('**/js/world.js', async route => {
-      const response = await route.fetch(); let body = await response.text();
-      assert.equal(sha(sourceBlock(body)), SOURCE_SHA, 'browser legacy hospital source pin');
-      const a = 'if (LM_POLY.bvviettiep && LM_PARTS && LM_PARTS.bvviettiep) {';
-      const b = '    // ---- (3) BÃI XE RỢP CÂY:';
-      const c = '    world.bvvtLotCars = cars;';
-      for (const needle of [a, b, c, '  world.lmMasses = [];']) assert.equal(body.split(needle).length, 2, needle);
-      body = body.replace(a, a + '\n    const __nx126Start = colliders.length;');
-      body = body.replace(b, '    world.__nx126GateCircles = colliders.slice(__nx126Start).map(c => [c.x,c.z,c.r]);\n    const __nx126RetainedStart = colliders.length;\n' + b);
-      body = body.replace(c, '    world.__nx126RetainedCircles = colliders.slice(__nx126RetainedStart).map(c => [c.x,c.z,c.r]);\n    world.__nx126Layout = {pos:Pos,parts,gates:GATES};\n' + c);
-      body = body.replace('  world.lmMasses = [];', '  world.__nx126Solids = _lmSolids; world.__nx126Solid = lmSolid;\n  world.lmMasses = [];');
-      await route.fulfill({ response, body, headers: { ...response.headers(), 'content-type': 'application/javascript', 'cache-control': 'no-store' } });
-    });
-    async function boot(tier, phase) {
-      phases.push(`${phase}-T${tier}`);
+    browser = shared ? await chromium.connectOverCDP(shared) : await chromium.launch({ executablePath:process.env.CHROME_PATH, headless:true, timeout:60000,
+      args:[...(process.platform === 'darwin' ? ['--use-angle=metal'] : []), '--enable-gpu', '--ignore-gpu-blocklist', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', ...gpuChromeArgs()] });
+    async function boot(tier, fallback = false, phone = false) {
+      const phase = `T${tier}-${fallback ? 'fallback' : 'worker'}`;
+      const context = await browser.newContext({ viewport:phone ? {width:390,height:844} : {width:1440,height:900}, deviceScaleFactor:phone ? 3 : 1,
+        hasTouch:phone, isMobile:phone, serviceWorkers:'block' }); contexts.push(context);
+      await context.addInitScript(({fallback}) => {
+        window.__nx126Wire = [];
+        const Native = window.Worker;
+        window.Worker = class extends Native {
+          constructor(url, options) {
+            if (fallback && options?.name === 'hp3d-landmarks') throw Error('NX126 explicit fallback QA');
+            super(url, options);
+            this.landmark = options?.name === 'hp3d-landmarks'; this.sent = new Map();
+            if (this.landmark) this.addEventListener('message', ({data}) => {
+              const sent = this.sent.get(data.id), r = data.result;
+              window.__nx126Wire.push({ type:sent?.type, name:sent?.name, ms:performance.now() - (sent?.at ?? performance.now()), error:data.error,
+                queries:r?.queries?.length ?? 0, jsonBytes:new TextEncoder().encode(JSON.stringify(data)).byteLength,
+                transferBytes:[...new Set([...(r?.buffers ?? []).flatMap(b=>['p','n','c','u','i'].map(k=>b[k]?.buffer)),
+                  ...(r?.materials ?? []).flatMap(m=>Object.values(m.textures).map(t=>t.pixels?.buffer))].filter(Boolean))].reduce((n,b)=>n+b.byteLength,0),
+                workerMs:r?.workerMs ?? 0, plan:!!r?.plan });
+            });
+          }
+          postMessage(data, ...rest) {
+            if (this.landmark) this.sent.set(data.id, {type:data.type,name:data.name || data.data?.name,at:performance.now()});
+            return super.postMessage(data, ...rest);
+          }
+        };
+      }, {fallback});
+      const page = await context.newPage();
+      page.on('console', m => { if (m.text().startsWith('[lmproc] bvviettiep ')) logs.push({phase,text:m.text()}); });
+      page.on('pageerror', e => errors.push({phase,error:e.message}));
+      page.on('response', r => { if(r.status() >= 400) missing.push({phase,status:r.status(),path:new URL(r.url()).pathname}); });
       const start = Date.now();
-      await page.goto(`http://127.0.0.1:${port}/index.html?qa=1&quality=${tier === 3 ? 'full' : 'lite'}&time=10&timefreeze=1&weather=clear`, { waitUntil: 'domcontentloaded', timeout: 120000 });
-      await page.waitForFunction(() => window.__hp?.teleport && window.__nx126Raw, { timeout: 240000 });
-      await page.evaluate(() => { for (const d of document.querySelectorAll('dialog[open]')) d.close(); document.querySelector('#appearanceChoice [data-gender="male"]')?.click(); document.getElementById('startBtn')?.click(); window.__hp.pinQuality(true); window.__hp.camOcclusion(false); });
-      await page.waitForTimeout(2000);
-      const actual = await page.evaluate(() => {
-        const hp = window.__hp, gl = hp.renderer.getContext(), ext = gl.getExtension('WEBGL_debug_renderer_info');
-        return { tier: hp.tier, gpu: hp.gpu, renderer: ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER), raw: window.__nx126Raw, candidate: window.__nx126Candidate };
+      const modules = acceptance && !fallback ? 'all' : 'only:bvviettiep';
+      await page.goto(`http://127.0.0.1:${port}/index.html?qa=1&quality=${tier === 3 ? 'full' : 'lite'}&lmproc=${modules}&time=10&timefreeze=1&weather=clear`, {waitUntil:'domcontentloaded',timeout:60000});
+      await page.waitForFunction(() => window.__hp?.teleport && Object.hasOwn(window.__hp.world.lmProc.built, 'bvviettiep'), null, {timeout:60000});
+      const readyMs = Date.now() - start;
+      assert.ok(readyMs < 60000, 'registered hospital must boot and publish within 60 s');
+      assert.ok(logs.some(l => l.phase === phase), 'real [lmproc] bvviettiep publication log');
+      await page.evaluate(() => {
+        const hp = window.__hp;
+        for (const d of document.querySelectorAll('dialog[open]')) d.close();
+        document.querySelector('#appearanceChoice [data-gender="male"]')?.click(); document.getElementById('startBtn')?.click();
+        document.getElementById('rotateDismiss')?.click();
+        hp.pinQuality(true); hp.camOcclusion(false);
       });
-      assert.equal(actual.tier, tier);
-      assert.match(actual.renderer, /Apple|Metal/);
-      assert.doesNotMatch(actual.renderer, /SwiftShader|llvmpipe|software|D3D11/i);
-      fs.writeFileSync(path.join(out, `${phase}-T${tier}.json`), JSON.stringify({ base: BASE, sourceSha: SOURCE_SHA, ...actual }, null, 2));
-      log({ phase, tier, renderer: actual.renderer, ms: Date.now() - start, stats: actual.raw.stats, candidate: actual.candidate && { info: actual.candidate.info, tris: actual.candidate.tris, calls: actual.candidate.calls } });
-      return actual;
+      const actual = await page.evaluate(() => {
+        const hp=window.__hp, state=hp.world.lmProc, gl=hp.renderer.getContext(), ext=gl.getExtension('WEBGL_debug_renderer_info');
+        return {tier:hp.tier,gpu:hp.gpu,renderer:ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER),
+          fallback:state.fallback,info:state.built.bvviettiep,wire:window.__nx126Wire.filter(x=>x.name==='bvviettiep'),
+          measures:performance.getEntriesByType('measure').filter(x=>x.name.endsWith(':bvviettiep')).map(x=>({name:x.name,ms:x.duration})),
+          publishSliceMs:performance.getEntriesByName('lm:publish-slice').reduce((n,x)=>n+x.duration,0),
+          legacyMeshes:hp.scene.children.filter(x=>/^lm_bvviettiep(?:_|$)/.test(x.name)).map(x=>x.name),
+          cullCenter:hp.scene.children.find(x=>x.name.startsWith('lmp_bvviettiep')&&x.userData.farHide)?.userData.farHide,
+          cars:hp.world.bvvtLotCars?.length};
+      });
+      assert.equal(actual.tier,tier); assert.equal(actual.fallback,fallback);
+      assert.doesNotMatch(actual.renderer,/SwiftShader|llvmpipe|software|D3D11/i);
+      if(process.platform==='darwin')assert.match(actual.renderer,/Apple|Metal/);
+      assert.equal(actual.info.blocks,25); assert.ok(Math.abs(actual.info.wallM-245.4)<=245.4*.02);
+      assert.equal(actual.legacyMeshes.length,0); assert.equal(actual.cars,40);
+      assert.equal(actual.wire.reduce((n,x)=>n+x.queries,0),0,'no road query/retry round trip');
+      if(!fallback){assert.ok(actual.wire.some(x=>x.type==='plan'&&x.plan));assert.ok(actual.wire.some(x=>x.type==='build'));}
+      const record={phase,readyMs,...actual}; records.push(record); log(record);
+      return {page,context,record};
     }
-    async function shots(tier, phase) {
-      const poses = [
-        ['near', -1070, 522.3, 1.15, .65, 210],
-        ['far', -1070, 522.3, 1.15, .55, 620],
-        ['roof-390', -1070, 522.3, 1.15, .7, 390],
-        ['roof-410', -1070, 522.3, 1.15, .7, 410],
-        ['main', -989.6, 547.7, 1.38, .12, 19],
-        ['lot', -1009, 428.6, 1.4, .15, 23],
-        ['south', -1027.3, 637.4, .22, .14, 24],
-        ['north-parking', -1045, 434, -.5, .8, 100],
-      ];
-      const observations = [];
-      for (const time of [10, 21]) for (const [name, x, z, yaw, pitch, dist] of poses) {
-        await page.evaluate(({ x, z, yaw, pitch, dist, time }) => {
-          const hp = window.__hp, ex = x + Math.sin(yaw) * dist, ez = z + Math.cos(yaw) * dist;
-          hp.cine.stop(); hp.setTime(time / 24); hp.teleport(ex, ez, yaw, 0, .1);
-          hp.camera.position.set(ex, hp.gh(x, z) + 2.2 + Math.tan(pitch) * dist, ez);
-          hp.camera.lookAt(x, hp.gh(x, z) + 2.2, z); hp.cine.free(true);
-          for (const d of document.querySelectorAll('dialog[open]')) d.close();
-          for (const id of ['titleScreen', 'hud', 'dialogue', 'prompt', 'toast', 'banner', 'touchControls']) { const el = document.getElementById(id); if (el) el.style.display = 'none'; }
-        }, { x, z, yaw, pitch, dist, time });
-        await page.waitForTimeout(850);
-        const file = `${phase}-T${tier}-${time}-${name}.png`;
-        await page.screenshot({ path: path.join(out, file), timeout: 30000 });
-        observations.push(await page.evaluate(({ file }) => ({ file, player: window.__hp.pState.pos.toArray(), camera: window.__hp.camera.position.toArray(), meshes: (window.__nx126Meshes || []).map(m => ({ name: m.name, visible: m.visible, farHide: m.userData.farHide })) }), { file }));
+    async function originalTools(page) {
+      // Node 24 synchronous hooks run after the Mac preload. Only transport and
+      // screenshot storage are adapted: reuse this live page and retain the
+      // tour's full pose/visibility diagnostics within the eight-image limit.
+      const adapter = path.join(overlay,'shared-tools.mjs');
+      const launchURL = new URL('../../tools/qa/launch.mjs',import.meta.url).href;
+      function sharedToolAdapter(launchURL) {
+        registerHooks({load(url,ctx,next) {
+          if(url!==launchURL)return next(url,ctx);
+          let s=fs.readFileSync(new URL(url),'utf8');
+          const a=s.indexOf('  const br = await chromium.launch({'),b=s.indexOf('  // Optional repeatable QA randomness',a);
+          if(a<0||b<a)throw Error('shared launch anchors');
+          s=s.slice(0,a)+`  const br = await chromium.connectOverCDP(process.env.NX126_CDP);
+  const ctx = br.contexts().find(c=>c.pages().some(p=>p.url()===process.env.NX126_SHARED_PAGE));
+  if(!ctx)throw Error('shared registered page missing');
+`+s.slice(b);
+          const r=s.indexOf('  const releaseGpu = software'),re=s.indexOf('\n',r);
+          if(r<0)throw Error('shared lease anchor');
+          s=s.slice(0,r)+'  const releaseGpu = () => {};'+s.slice(re);
+          s=s.replace('const pg = await ctx.newPage();',`const pg = ctx.pages().find(p=>p.url()===process.env.NX126_SHARED_PAGE);
+  if(process.env.NX126_TOUR_POSES)pg.screenshot=async opt=>{
+    const pose=await pg.evaluate(()=>({camera:window.__hp.camera.position.toArray(),tier:window.__hp.tier,gpu:window.__hp.gpu}));
+    fs.appendFileSync(process.env.NX126_TOUR_POSES,JSON.stringify({name:path.basename(opt.path),...pose})+'\\n');
+    return Buffer.alloc(0);
+  };`);
+          const n=s.indexOf('  await pg.goto('),e=s.indexOf('\n',n);
+          if(n<0)throw Error('shared navigation anchor');
+          s=s.slice(0,n)+'  // Reuse the booted registered world.'+s.slice(e);
+          return {format:'module',source:'import fs from "node:fs";\n'+s,shortCircuit:true};
+        }});
       }
-      fs.writeFileSync(path.join(out, `${phase}-T${tier}-shots.json`), JSON.stringify(observations, null, 2));
-    }
-    for (const tier of [3, 1]) { await boot(tier, 'base'); await shots(tier, 'base'); }
-    fs.writeFileSync(path.join(out, 'base-ready'), BASE + '\n');
-    log({ state: 'base measured; waiting for candidate-ready', pid: process.pid });
-    const waitEnd = Date.now() + 1500000;
-    while (!fs.existsSync(path.join(out, 'candidate-ready'))) { assert.ok(Date.now() < waitEnd, 'candidate readiness deadline'); await new Promise(r => setTimeout(r, 1000)); }
-    candidate = true;
-    for (const tier of [3, 1]) { await boot(tier, 'candidate'); await shots(tier, 'candidate'); }
+      fs.writeFileSync(adapter, `import {registerHooks} from 'node:module';\nimport fs from 'node:fs';\n(${sharedToolAdapter.toString()})(${JSON.stringify(launchURL)});\n`);
 
-    // Preserve the adapter source and execute the original tools in this same Chrome lifetime.
-    const adapter = path.join(out, 'shared-launch-loader.mjs');
-    const launchURL = new URL('../../tools/qa/launch.mjs', import.meta.url).href;
-    fs.writeFileSync(adapter, `import fs from 'node:fs';\nexport async function load(url,ctx,next){\n if(url!==${JSON.stringify(launchURL)})return next(url,ctx);\n let s=fs.readFileSync(new URL(url),'utf8');\n const a=s.indexOf('  const br = await chromium.launch({'), b=s.indexOf('  // Optional repeatable QA randomness',a);\n if(a<0||b<a)throw Error('launch adapter anchors');\n s=s.slice(0,a)+'  const br = await chromium.connectOverCDP(process.env.NX126_CDP);\\n  const ctx = br.contexts()[0];\\n'+s.slice(b);\n s=s.replace('const pg = await ctx.newPage();','const pg = ctx.pages()[0];');\n const close='close: async () => { try { await br.close(); } finally { releaseGpu(); } },';\n if(!s.includes(close))throw Error('launch adapter close anchor');\n s=s.replace(close,'close: async () => { releaseGpu(); },');\n return {format:'module',source:s,shortCircuit:true};\n}\n`);
-    const tools = {};
-    for (const name of ['tools/qa/launch.mjs', 'tools/diag.mjs', 'tools/tour.mjs', 'tools/waterbfs.mjs']) tools[name] = sha(fs.readFileSync(path.join(ROOT, name)));
-    fs.writeFileSync(path.join(out, 'tool-hashes.json'), JSON.stringify(tools, null, 2));
-    async function originalTool(name, args, seconds) {
-      const child = spawn(process.execPath, ['--experimental-loader', pathToFileURL(adapter).href, name, ...args], { cwd: ROOT, env: { ...process.env, NX126_CDP: `http://127.0.0.1:${cdpPort}` }, stdio: ['ignore', 'pipe', 'pipe'] });
-      const stream = fs.createWriteStream(path.join(out, path.basename(name) + '.log'));
-      child.stdout.pipe(stream); child.stderr.pipe(stream);
-      const timer = setTimeout(() => child.kill('SIGTERM'), seconds * 1000);
-      const code = await new Promise((resolve, reject) => { child.on('error', reject); child.on('exit', code => resolve(code)); });
-      clearTimeout(timer); stream.end(); log({ originalTool: name, code }); return code;
+      const result = {};
+      for (const [name,args,seconds] of [
+        ['tools/diag.mjs',['--port',String(port),'--quality','lite','--settle','1000'],120],
+        ['tools/tour.mjs',['--port',String(port),'--quality','lite','--out',path.join(out,'tour'),'--wait','50'],180],
+        ['tools/waterbfs.mjs',[],60],
+      ]) {
+        const child=spawn(process.execPath,['--import',adapter,name,...args],{cwd:ROOT,env:{...process.env,NX126_CDP:shared,NX126_SHARED_PAGE:page.url(),NX126_TOUR_POSES:path.join(out,'tour-poses.jsonl')},stdio:['ignore','pipe','pipe']});
+        const stream=fs.createWriteStream(path.join(out,path.basename(name)+'.log'));child.stdout.pipe(stream);child.stderr.pipe(stream);
+        const timer=setTimeout(()=>child.kill('SIGTERM'),seconds*1000);
+        result[name]=await new Promise((resolve,reject)=>{child.once('error',reject);child.once('exit',(code,signal)=>resolve({code,signal}));});
+        clearTimeout(timer);await new Promise(resolve=>stream.end(resolve));log({tool:name,...result[name]});
+      }
+      return result;
     }
-    const diag = await originalTool('tools/diag.mjs', ['--port', String(port), '--quality', 'lite'], 240);
-    const tour = await originalTool('tools/tour.mjs', ['--port', String(port), '--quality', 'lite', '--out', path.join(out, 'tour'), '--wait', '100'], 300);
-    const water = await originalTool('tools/waterbfs.mjs', [], 120);
-    fs.writeFileSync(path.join(out, 'summary.json'), JSON.stringify({ base: BASE, sourceSha: SOURCE_SHA, oneBrowserLifetime: true, reusedPage: true, phases, errors, requests, tools: { diag, tour, water } }, null, 2));
-    assert.equal(errors.length, 0, 'page errors');
-    assert.equal(diag, 0, 'original diag'); assert.equal(tour, 0, 'original tour'); assert.equal(water, 0, 'original waterbfs');
+    async function shot(page, name, {x,z,yaw,pitch,dist,time=10}) {
+      await page.evaluate(({x,z,yaw,pitch,dist,time})=>{
+        const hp=window.__hp, ex=x+Math.sin(yaw)*dist,ez=z+Math.cos(yaw)*dist;
+        hp.cine.stop();hp.setTime(time/24);hp.teleport(ex,ez,yaw,0,.1);hp.player.group.visible=false;
+        hp.camera.position.set(ex,hp.gh(x,z)+2.2+Math.tan(pitch)*dist,ez);hp.camera.lookAt(x,hp.gh(x,z)+2.2,z);hp.cine.free(true);
+        for(const d of document.querySelectorAll('dialog[open]'))d.close();
+        document.getElementById('rotateDismiss')?.click();
+        document.querySelector('.coach-hint button')?.click();
+        for(const id of ['titleScreen','hud','dialogue','prompt','toast','banner','touchControls','demoToolbar']){const el=document.getElementById(id);if(el)el.style.display='none';}
+      },{x,z,yaw,pitch,dist,time});
+      await page.waitForTimeout(1000);
+      const state=await page.evaluate(()=>{
+        const hp=window.__hp,info=hp.world.lmProc.built.bvviettiep;
+        return {tier:hp.tier,gpu:hp.gpu,dpr:devicePixelRatio,viewport:[innerWidth,innerHeight],camera:hp.camera.position.toArray(),player:hp.pState.pos.toArray(),
+          meshes:hp.scene.children.filter(x=>x.name.startsWith('lmp_bvviettiep')).map(x=>({name:x.name,visible:x.visible,farHide:x.userData.farHide})),
+          parts:info.blocks,wallM:info.wallM};
+      });
+      assert.ok(state.meshes.length>0,'registered candidate geometry is present');
+      const core=state.meshes.filter(m=>!m.farHide),near=state.meshes.filter(m=>m.farHide);
+      assert.ok(core.length>0&&core.every(m=>m.visible),'permanent roofs/core');
+      assert.ok(near.length>0,'real near band');
+      if(name.includes('390'))assert.ok(near.every(m=>m.visible),'near band at 390 m');
+      if(name.includes('410'))assert.ok(near.every(m=>!m.visible),'near band hidden at 410 m');
+      await page.screenshot({path:path.join(out,name+'.png'),timeout:30000}); observations.push({name,...state});
+    }
+    const t3=await boot(3);
+    if(acceptance){
+      const center={x:t3.record.cullCenter.x,z:t3.record.cullCenter.z,yaw:1.15,pitch:.7};
+      for(const dist of [390,410])await shot(t3.page,`T3-roof-${dist}`,{...center,dist});
+      await shot(t3.page,'T3-main-PC-10h',{x:-989.6,z:547.7,yaw:1.38,pitch:.12,dist:19});
+      await shot(t3.page,'T3-south-gate',{x:-1027.3,z:637.4,yaw:.22,pitch:.14,dist:24});
+      await shot(t3.page,'T3-lot-gate-north-parking',{x:-1009.3,z:428.6,yaw:-1.4,pitch:.8,dist:75});
+    }
+    await t3.context.close();
+    let tools;
+    if(acceptance){
+      const t1=await boot(1);
+      const center={x:t1.record.cullCenter.x,z:t1.record.cullCenter.z,yaw:1.15,pitch:.7};
+      for(const dist of [390,410])await shot(t1.page,`T1-roof-${dist}`,{...center,dist});
+      if(shared)tools=await originalTools(t1.page);
+      await t1.context.close();
+      const phone=await boot(1,false,true);
+      await shot(phone.page,'T1-main-phone-21h',{x:-989.6,z:547.7,yaw:1.38,pitch:.12,dist:19,time:21});
+      await phone.context.close();
+      for(const tier of [3,1]){const run=await boot(tier,true);await run.context.close();}
+    }
+    const summary={base:BASE,oneBrowserLifetime:true,shared:!!shared,records,observations,errors,missing,logs,tools};
+    fs.writeFileSync(path.join(out,'browser-summary.json'),JSON.stringify(summary,null,2));
+    assert.equal(errors.length,0,'page errors: '+JSON.stringify(errors));
+    if(acceptance){
+      assert.equal(observations.length,8,'bounded A3 screenshot set');
+      assert.ok(tools,'original QA tool sequence must run in the retained browser');
+      for(const [name,result] of Object.entries(tools))assert.equal(result.code,0,name+': '+JSON.stringify(result));
+    }
+    return summary;
   } finally {
-    await browser?.close(); release(); await new Promise(resolve => server.close(resolve));
+    for(const context of contexts)await context.close().catch(()=>{});
+    await browser?.close(); release(); await new Promise(resolve=>server.close(resolve));
+    fs.rmSync(overlay,{recursive:true,force:true});
+    if(!suppliedOut)fs.rmSync(out,{recursive:true,force:true});
   }
 }
 
-if (process.argv.includes('--gpu')) await gpu();
+if (process.argv.includes('--gpu')) await registeredBrowser({ acceptance: true });
+else if (process.argv.includes('--boot-smoke')) await registeredBrowser();
 else if (process.argv.includes('--tier-probe')) await tierProbe();
 else {
   const { default: test } = await import('node:test');
@@ -518,6 +567,25 @@ else {
     const text = execFileSync('git', ['show', `${BASE}:js/world.js`], { cwd: ROOT, encoding: 'utf8', timeout: 30000, maxBuffer: 8 << 20 });
     assert.equal(sha(sourceBlock(text)), SOURCE_SHA);
     assert.equal(sha(sourceBlock(fs.readFileSync(path.join(ROOT, 'js/world.js'), 'utf8'))), SOURCE_SHA, 'legacy producer remains byte identical');
+  });
+  test('NX126 has no new translation debt outside the reviewed proper names', async () => {
+    const {scanJsLiterals} = await import('../../tools/check_i18n_js.mjs');
+    const {properNames} = JSON.parse(fs.readFileSync(path.join(ROOT,'tools/i18n_js_baseline.json'),'utf8'));
+    const source = fs.readFileSync(path.join(ROOT,'js/lm/bvviettiep.js'),'utf8');
+    assert.deepEqual(scanJsLiterals(source,{file:'js/lm/bvviettiep.js',properNames}),[]);
+  });
+  test('NX126 registered boot: real worker publishes before 60 seconds', { timeout: 180000 }, async () => {
+    const env = {...process.env};
+    // A3 may have finished before a long selected-test run reaches this file.
+    // Reuse a live supplied browser, otherwise run the standalone locked smoke.
+    if(env.NX126_CDP) {
+      try { assert.ok((await fetch(env.NX126_CDP+'/json/version',{signal:AbortSignal.timeout(2000)})).ok); }
+      catch { delete env.NX126_CDP; }
+    }
+    const args = env.NX126_CDP ? [SELF, '--boot-smoke'] : ['tools/qa/gpulock.mjs', 'run', '--timeout-sec', '150', '--', process.execPath, SELF, '--boot-smoke'];
+    const r = spawnSync(process.execPath, args, { cwd: ROOT, env, encoding: 'utf8', timeout: 175000, maxBuffer: 4 << 20 });
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    assert.match(r.stdout, /NX126_BROWSER /);
   });
   for (const tier of [3, 1]) test(`NX126 T${tier}: hospital builder preserves measured base and worker contract`, () => {
     const r = spawnSync(process.execPath, ['--import', './tests/net/register.mjs', SELF, '--tier-probe'], { cwd: ROOT, env: { ...process.env, HP_TIER: String(tier) }, encoding: 'utf8', timeout: 120000, maxBuffer: 8 << 20 });

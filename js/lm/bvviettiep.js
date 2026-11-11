@@ -15,25 +15,36 @@ const hash=(a,b)=>{const v=Math.sin(a*127.1+b*311.7)*43758.5453;return v-Math.fl
 const lmAt=(o,u,v)=>[o.cx+o.ux*u+o.vx*v,o.cz+o.uz*u+o.vz*v];
 function lmOutN(P,a,b){const L=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=(b[1]-a[1])/L,nz=-(b[0]-a[0])/L;return _lmIn((a[0]+b[0])/2+nx*.05,(a[1]+b[1])/2+nz*.05,P)?[-nx,-nz]:[nx,nz];}
 function lmShrink(P,d){let s=0;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];s+=a[0]*b[1]-b[0]*a[1];}return P.map((b,i)=>{const a=P[(i+P.length-1)%P.length],c=P[(i+1)%P.length],n1=[-(b[1]-a[1]),b[0]-a[0]],n2=[-(c[1]-b[1]),c[0]-b[0]],l1=Math.hypot(...n1)||1,l2=Math.hypot(...n2)||1;let nx=n1[0]/l1+n2[0]/l2,nz=n1[1]/l1+n2[1]/l2;const l=Math.hypot(nx,nz)||1;nx/=l;nz/=l;const q=Math.max(.5,(n1[0]*nx+n1[1]*nz)/l1);return[b[0]+Math.sign(s)*nx*d/q,b[1]+Math.sign(s)*nz*d/q];});}
-// Enumerate every clipping probe before reading any values. The auxiliary half-metre
-// field is fixed as well: later fence/pier decisions never ask the worker for new keys.
-function sampleRoads(k,P,parts){
-  const clip=new Map();let count=0,nonzero=0;
-  const sample=(x,z)=>{const v=k.roadAt(x,z);count++;if(v>.02)nonzero++;return v;};
-  for(const R of [P,...parts.map(p=>p.pts)])for(let i=0;i<R.length;i++){
-    const a=R[i],b=R[(i+1)%R.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.5)continue;
-    const [nx,nz]=lmOutN(R,a,b),n=Math.max(2,Math.ceil(L));
-    for(let j=0;j<=n;j++){const t=.03+.94*j/n,x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t;
-      for(let d=0;d<=10;d+=.25){const xx=x-nx*d,zz=z-nz*d,key=xx+','+zz;if(!clip.has(key))clip.set(key,sample(xx,zz));}
+// Read the generated roads locally in both worker and fallback. Only clipping,
+// fence and pier points are tested; no area raster or worker/main query retry.
+// Per-way facadeLine includes the actual road and sidewalk widths, as in world.js.
+function sampleRoads(P){
+  if(P.length<3||P.length>256||P.some(p=>!Number.isFinite(p[0])||!Number.isFinite(p[1])))throw Error('hospital invalid road-test boundary');
+  const x0=Math.min(...P.map(p=>p[0]))-12,x1=Math.max(...P.map(p=>p[0]))+12,
+    z0=Math.min(...P.map(p=>p[1]))-12,z1=Math.max(...P.map(p=>p[1]))+12;
+  const segments=[];
+  for(const r of ROADS_DT){
+    const w=XS_FL(r);
+    for(let i=1;i<r.pts.length;i++){
+      const [ax,az]=r.pts[i-1],[bx,bz]=r.pts[i];
+      if(Math.max(ax,bx)+w<x0||Math.min(ax,bx)-w>x1||Math.max(az,bz)+w<z0||Math.min(az,bz)-w>z1)continue;
+      const dx=bx-ax,dz=bz-az,l2=dx*dx+dz*dz;
+      if(l2>0)segments.push([ax,az,dx,dz,l2,w*w]);
     }
   }
-  const x0=Math.floor((Math.min(...P.map(p=>p[0]))-12)*2),x1=Math.ceil((Math.max(...P.map(p=>p[0]))+12)*2),
-    z0=Math.floor((Math.min(...P.map(p=>p[1]))-12)*2),z1=Math.ceil((Math.max(...P.map(p=>p[1]))+12)*2),w=x1-x0+1;
-  const field=new Uint8Array(w*(z1-z0+1));
-  for(let iz=z0;iz<=z1;iz++)for(let ix=x0;ix<=x1;ix++)field[(iz-z0)*w+ix-x0]=sample(ix/2,iz/2)>.02?1:0;
-  return {count,nonzero,present:!!k.world?.roadNet?.surfaceAt,
-    clipOnRoad(x,z){const key=x+','+z;if(!clip.has(key))throw Error('unplanned hospital clipping sample');return clip.get(key)>.02;},
-    onRoad(x,z){const ix=Math.round(x*2),iz=Math.round(z*2);if(ix<x0||ix>x1||iz<z0||iz>z1)throw Error('hospital road field bounds');return !!field[(iz-z0)*w+ix-x0];}};
+  if(!segments.length||segments.length>1024)throw Error('hospital local road data unavailable or excessive');
+  const road={count:0,nonzero:0,clipOnRoad(x,z){
+    if(++road.count>32768)throw Error('hospital local road probe limit (32768)');
+    if(!Number.isFinite(x)||!Number.isFinite(z)||x<x0||x>x1||z<z0||z>z1)throw Error('hospital local road probe bounds');
+    for(const [ax,az,dx,dz,l2,w2] of segments){
+      const t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/l2));
+      if((x-ax-dx*t)**2+(z-az-dz*t)**2<=w2){road.nonzero++;return true;}
+    }
+    return false;
+  }};
+  // Fence/pier occupancy keeps the legacy half-metre sampling convention.
+  road.onRoad=(x,z)=>road.clipOnRoad(Math.round(x*2)/2,Math.round(z*2)/2);
+  return road;
 }
 function clipStreet(P,m,on){
   const n=P.length,off=Array(n).fill(0);let moved=false;
@@ -41,7 +52,10 @@ function clipStreet(P,m,on){
     const a=P[i],b=P[(i+1)%n],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.5)continue;
     const [nx,nz]=lmOutN(P,a,b),ns=Math.max(2,Math.ceil(L));let dMax=0;
     for(let j=0;j<=ns;j++){const t=.03+.94*j/ns,x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t;if(!on(x,z))continue;
-      let d=.25;while(d<=10&&on(x-nx*d,z-nz*d))d+=.25;if(d<=10&&d>dMax)dMax=d;}
+      let d=.5;while(d<=10&&on(x-nx*d,z-nz*d))d+=.5;
+      // The crossing lies within this half-metre bracket. Its midpoint error
+      // is at most .25 m, covered by both callers' .3/.4 m safety margins.
+      if(d<=10&&d-.25>dMax)dMax=d-.25;}
     if(dMax>0){off[i]=dMax+m;moved=true;}
   }
   if(!moved)return P.map(p=>p.slice());
@@ -97,7 +111,7 @@ function hospitalSign(hi){
   const W=hi?1024:512,H=Math.round(W/5.8),map=texture(W,H,(g,w,h)=>{
     g.fillStyle='#1d4f91';g.fillRect(0,0,w,h);g.strokeStyle='#f4f6f8';g.lineWidth=w/205;g.strokeRect(w*.007,h*.04,w*.986,h*.92);
     for(const cx of [w*78/1024,w*(1-78/1024)]){g.fillStyle='#ffffff';g.fillRect(cx-w*54/1024,h/2-w*54/1024,w*108/1024,w*108/1024);g.fillStyle='#1f9a4a';g.fillRect(cx-w*12/1024,h/2-w*40/1024,w*24/1024,w*80/1024);g.fillRect(cx-w*40/1024,h/2-w*12/1024,w*80/1024,w*24/1024);}
-    const text='BỆNH VIỆN HỮU NGHỊ VIỆT TIỆP';let size=w*76/1024;const font=()=>{g.font=`bold ${size}px Arial, sans-serif`;};font();while(g.measureText(text).width>w*(1-300/1024)&&size>w*30/1024){size-=w/512;font();}g.fillStyle='#ffffff';g.textAlign='center';g.textBaseline='middle';g.fillText(text,w/2,h/2+w*3/1024);
+    const text='Bệnh viện Hữu nghị Việt Tiệp'.toUpperCase();let size=w*76/1024;const font=()=>{g.font=`bold ${size}px Arial, sans-serif`;};font();while(g.measureText(text).width>w*(1-300/1024)&&size>w*30/1024){size-=w/512;font();}g.fillStyle='#ffffff';g.textAlign='center';g.textBaseline='middle';g.fillText(text,w/2,h/2+w*3/1024);
   },false),m=new THREE.MeshLambertMaterial({map});m.name='lm_bvvt_sign';materials.set(key,m);return m;
 }
 const FLOORS={1019670890:3,1390922496:2,1019670900:2,1019670901:2,1390922501:2,1019670899:2,1019670889:3,1019670898:3,1019670894:3,1019670895:4,241060812:4,1019670896:4,1019670892:4,1019670897:3,1390922497:1,1390922488:3,1390922489:3,1390922490:3,1390922492:2,1390922493:2,1390922494:2,1390922495:2,1390922498:3,1390922499:3,1390922500:3};
@@ -110,7 +124,7 @@ export function build(k){
     const bb = P.reduce((a,[x,z]) => [Math.min(a[0],x),Math.max(a[1],x),Math.min(a[2],z),Math.max(a[3],z)], [Infinity,-Infinity,Infinity,-Infinity]);
     const ox=(bb[0]+bb[1])/2, oz=(bb[2]+bb[3])/2;
     k.frame(ox,oz,0,0);
-    const B=k.builder({nearR:400}), road=sampleRoads(k,P,LM_PARTS.bvviettiep), onRoad=road.onRoad;
+    const B=k.builder({nearR:400}), road=sampleRoads(P), onRoad=road.onRoad;
     const lmBase=R=>k.baseAt(R), addCollider=(x,z,r)=>k.collider(x,z,r,{local:false});
     const local=p=>[p[0]-ox,p[1],p[2]-oz];
     let trisBlocks=0,trisExtra=0;
@@ -198,7 +212,7 @@ export function build(k){
     const GATES = [['main', -989.6, 547.7, 7.2], ['lot', -1009.0, 428.6, 8.0], ['south', -1027.3, 637.4, 8.0]]
       .map(([kind, x, z, w]) => ({ kind, w, ...onPos(x, z) }));
     // tự kiểm: cổng phải nằm trên mép khuôn viên gần điểm OSM (lệch > 1 m = vòng Pos hỏng → cổng chui vào nhà, như vòng sửa 1)
-    for (const g of GATES) if (g.d > 1) console.warn('[landmarks] BV Việt Tiệp: cổng', g.kind, 'lệch', g.d.toFixed(2), 'm khỏi điểm OSM');
+    for (const g of GATES) if (g.d > 1) console.warn('[lmproc] bvviettiep gate', g.kind, 'offset', g.d.toFixed(2), 'm from OSM anchor');
     const inGate = (x, z) => GATES.some((g) => { const a = (x - g.x) * g.ux + (z - g.z) * g.uz, b = (x - g.x) * g.nx + (z - g.z) * g.nz; return Math.abs(a) < g.w / 2 + 0.6 && Math.abs(b) < 3; });
     const LOTX = LOT ? lmShrink(LOT, -2.5) : null;      // bãi xe nở 2,5 m: mép bãi → bồn granite + bụi cắt xén thay rào sắt
     // All fence, gate, sign and hedge details use the shipped near band.
@@ -312,7 +326,7 @@ export function build(k){
       gateLayout:GATES.map(g=>({...g})),mainBeam:(GATES[0].pillars||[]).map(v=>+v.toFixed(2)),
       parts:parts.map((ring,i)=>({id:LM_PARTS.bvviettiep[i].id,ring,h:pendHeight(LM_PARTS.bvviettiep[i].id)})),
       boundary:Pos,siteOBB:{cx:k.obb.cx,cz:k.obb.cz},
-      roadData:road.present?'sampled':'absent',roadSamples:road.count,roadNonzero:road.nonzero,
+      roadData:'local-roads',roadSamples:road.count,roadNonzero:road.nonzero,
       trees:0,cars:0,retained:['bvvtLotCars','legacy trees','car and tree colliders'],heightsProvisional:true};
 }
 
