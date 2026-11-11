@@ -9,6 +9,8 @@ import { settle } from '../../js/shared/v2/jobs/host.js';
 import { loadTables } from '../../tests/v2/harness.mjs';
 import { CLOCKS, CONSUMER, PAYOUT, REGRESSION_NAMES, runFile, problems } from './fixtures/nx84/child.mjs';
 
+// child.mjs reads /proc and kills process groups: Linux only (box + VPS2 CI)
+const LINUX_ONLY = process.platform === 'linux' ? false : 'NX84 child-process regression needs Linux (/proc, process groups)';
 const tables = loadTables(), DAY = 86400000, OFFSET = 7 * 3600000;
 const iso = at => new Date(at).toISOString();
 
@@ -27,7 +29,7 @@ test(REGRESSION_NAMES[0], t => {
     fixed: iso(fixed), fixedVnDay: vnDay(fixed) }));
 });
 
-test(REGRESSION_NAMES[1], async t => {
+test(REGRESSION_NAMES[1], { skip: LINUX_ONLY }, async t => {
   const clocks = process.env.NX84_REVERSE_CLOCKS === '1' ? [...CLOCKS].reverse() : CLOCKS;
   const runs = [];
   for (const ambient of clocks) {

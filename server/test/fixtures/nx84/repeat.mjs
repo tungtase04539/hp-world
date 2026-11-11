@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { CLOCKS, CONSUMER, REGRESSION, PAYOUT, ORIGINAL_NAMES, REGRESSION_NAMES,
   runFile, problems, nestedChildren, incomeObservation } from './child.mjs';
 
+if (process.platform !== 'linux') throw Error('NX84 repeat.mjs is Linux-only (/proc, process groups)');
 const args = process.argv.slice(2);
 let runs, out;
 for (let i = 0; i < args.length; i++) {
