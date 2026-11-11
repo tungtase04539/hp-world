@@ -1045,7 +1045,12 @@ async function main() {
   const reaped = reapLeakedVolumes();
   let egress = null;
   if (!dry) { // cổng cô lập: thăm dò đủ trước mỗi lượt thật, trượt ⇒ không chạy (chưa gọi relay, chưa gửi mã)
-    const g = egressTest({ ensure: false });
+    let g = egressTest({ ensure: false });
+    // 11/11: relay chậm thoáng qua ⇒ proxy_relay_tls 'timeout' (3/12 hộp VPS2 lúc 17:10–17:17). Chỉ khi ĐÓ là lỗi duy nhất mới thử lại
+    // (tối đa 2 lần, cách 30 s); mọi kiểm cô lập khác vẫn fail-closed ngay.
+    for (let i = 0; i < 2 && !g.pass && g.failed.length === 1 && g.failed[0] === 'proxy_relay_tls' && g.observed?.proxy_relay_tls === 'timeout'; i++) {
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 30000); g = egressTest({ ensure: false });
+    }
     egress = g.pass ? 'pass' : `FAIL ${g.failed.join(',')}`;
     if (!g.pass) { dropIn(); fs.writeFileSync(`${runDir}/egress_fail.json`, JSON.stringify(g, null, 1)); die(`cổng cô lập TRƯỢT (${g.failed.join(', ')}) — không chạy; xem ${runDir}/egress_fail.json`, 3); }
   }
