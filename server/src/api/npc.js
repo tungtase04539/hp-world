@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import {createNpcRel} from '../game/npc_rel.js';
+import {createNpcCompletions} from '../game/v2/npc_completions.js';
 import {parseBool} from '../game/v2/registry.js';
 import {createKeyedLimiter} from '../game/ratelimit.js';
 import {isUuid} from '../chat/util.js';
@@ -15,13 +16,16 @@ function loadContent(){
 export function register(app,opts={}){
  if((opts.enabled??app.config?.v2?.enabled??parseBool(process.env.V2_ENABLED))!==true)return;
  const now=opts.now??(()=>app.nowMs()),limiter=createKeyedLimiter({rate:4,burst:12,max:20000});
- let service,stopped=false;
- const stop=()=>{if(stopped)return;stopped=true;service?.stop();};
+ let service,content,stopped=false,stopPromise;
+ const stop=()=>{if(stopPromise)return stopPromise;stopped=true;return stopPromise=completions.stop().then(()=>{service?.stop();});};
  const ensure=()=>{
   if(stopped)throw httpError(503,'service_unavailable');
-  return service??=createNpcRel({db:app.db,...(opts.content??loadContent()),now,bus:opts.bus??app.get('v2bus'),
-   authority:opts.authority??(id=>app.get('quest3Authority').context(id)),weather:opts.weather??(ms=>{const w=app.get('worldclock').weather(ms);return w.intensity>.15;}),completions:opts.completions});
+  content??=opts.content??loadContent();
+  return service??=createNpcRel({db:app.db,...content,now,bus:opts.bus??app.get('v2bus'),
+   authority:opts.authority??(id=>app.get('quest3Authority').context(id)),weather:opts.weather??(ms=>{const w=app.get('worldclock').weather(ms);return w.intensity>.15;}),completions:opts.completions??completions});
  };
+ const completions=createNpcCompletions({db:app.db,getNpcRel:ensure,content:()=>{ensure();return content;},now,context:opts.context,log:app.log});
+ const state=async id=>{await completions.drain(id);return ensure().state(id);};
  const boundary=fn=>async req=>{
   const token=/^Bearer (.{1,4096})$/.exec(req.headers.authorization||'')?.[1];
   const claims=token&&await app.get('auth').verifyAccess(token).catch(()=>null);
@@ -35,8 +39,8 @@ export function register(app,opts={}){
  };
  try {
   app.onStop(stop);
-  app.provide('npcRel',Object.freeze({state:id=>ensure().state(id),talk:(id,i)=>ensure().talk(id,i),gift:(id,i)=>ensure().gift(id,i),trustedCompletion:(id,i)=>ensure().trustedCompletion(id,i),npcState:(...args)=>ensure().npcState(...args),stop}));
-  app.http.get('/v1/npc',boundary((s,id)=>s.state(id)));
+  app.provide('npcRel',Object.freeze({state,talk:(id,i)=>ensure().talk(id,i),gift:(id,i)=>ensure().gift(id,i),trustedCompletion:(id,i)=>ensure().trustedCompletion(id,i),npcState:(...args)=>ensure().npcState(...args),stop}));
+  app.http.get('/v1/npc',boundary((s,id)=>state(id)));
   for(const kind of ['talk','gift'])app.http.post('/v1/npc/'+kind,boundary((s,id,req)=>s[kind](id,req.json)),{bodyLimit:1024});
  }catch(e){stop();throw e;}
  return Object.freeze({stop});

@@ -1,11 +1,13 @@
-import {randomUUID} from 'node:crypto';
+import {createHash, randomUUID} from 'node:crypto';
 import {createTransportPlugins, nearestTransportAccess} from '../../../../js/shared/v2/jobs/transport/index.js';
 import {planRoute} from '../../../../js/shared/v2/jobs/transport/route.js';
 import {jobWeather} from '../../../../js/shared/v2/jobs/weather_ctx.js';
-import {freezeData} from '../../../../js/shared/v2/econ.js';
+import {clampQuality, freezeData} from '../../../../js/shared/v2/econ.js';
+import economy from '../../../../content/v2/economy.json' with {type: 'json'};
 import {SPEED, VMODE_KIND, vmodeOf} from '../../../../js/shared/constants.js';
 import {ledger} from '../quest3_store.js';
 import {parseBool} from '../v2/registry.js';
+import {ORDER_TTL_MS} from '../services.js';
 
 const fail = (message, status = 409) => { throw Object.assign(new Error(message), {status}); };
 const resolve = value => typeof value === 'function' ? value() : value;
@@ -64,6 +66,7 @@ export function createTransportServer({tables, transportTable, fleetTables, weat
  * Session tokens are process-local. Reconnects and restarts invalidate evidence.
  * All economic operations, safety gates and pair caps remain in G11.
  */
+export const G11_RIDE_TASK_QUALITY_V1 = 'g11.ride-task-quality.v1';
 export function createRideProvider({transportTable, sessions, ride, now, alightOf} = {}) {
   if (!transportTable?.anchors || typeof now !== 'function') throw TypeError('transport_ride_ports');
   const table = freezeData(structuredClone(transportTable)), tokens = new WeakMap();
@@ -74,6 +77,22 @@ export function createRideProvider({transportTable, sessions, ride, now, alightO
   const kindOf = s => VMODE_KIND[vmodeOf(s.entity.state ?? s.entity.mode)];
   const available = async (q, {sellerId, now: at}) => !await q.one(`SELECT 1 FROM v2_jobs4_task
     WHERE account_id=$1 AND status='accepted' AND expires_at>$2 LIMIT 1`, [sellerId, new Date(at)]);
+  // G11 holds the seller account lock. Reading through its q makes a binding
+  // exclusive without consuming, updating or paying the historical G5 task.
+  async function qualityTask(q, sellerId, jobId, at, taskId = null, orderId = null) {
+    const rows = (await q.query(`SELECT t.task_id,t.job_id,t.result,t.flags,
+        jsonb_build_array(t.account_id,t.job_id,t.finished_at,t.result,t.valid,t.flags)::text AS evidence
+      FROM v2_jobs4_task t WHERE t.account_id=$1 AND t.job_id=$2 AND t.status='done' AND t.valid IS TRUE
+        AND t.finished_at>=$3 AND t.finished_at<=$4 AND ($5::text IS NULL OR t.task_id=$5)
+        AND NOT EXISTS (SELECT 1 FROM v2_service_order o WHERE o.kind='ride' AND o.status IN ('open','done')
+          AND o.id IS DISTINCT FROM $6::uuid AND o.quote_details->>'qualityTaskId'=t.task_id)
+      ORDER BY t.finished_at DESC,t.task_id ASC`,
+    [sellerId, jobId, new Date(at - ORDER_TTL_MS), new Date(at), taskId, orderId])).rows;
+    return rows.find(t => t.result?.finished === true && t.result.valid === true &&
+      t.result.taskId === t.task_id && t.result.jobId === t.job_id && Number.isFinite(t.result.quality) &&
+      Array.isArray(t.flags) && !t.flags.includes('afk') && Array.isArray(t.result.flags) && !t.result.flags.includes('afk'));
+  }
+  const fingerprint = task => createHash('sha256').update(task.evidence).digest('hex');
   return Object.freeze({
     available,
     jobId: order => order.quote_details.jobId,
@@ -89,10 +108,12 @@ export function createRideProvider({transportTable, sessions, ride, now, alightO
       const route = planRoute(table, access, destination.access, {vehicleKind: kind});
       if (!route.ok || !Number.isFinite(route.distanceM) || route.distanceM <= 0) fail('ride_route');
       const d = table.defaults, price = Math.min(40000, Math.ceil((d.rideFareBase + d.rideFarePerKm * route.distanceM / 1000) / d.rideFareRoundTo) * d.rideFareRoundTo);
+      const task = await qualityTask(q, sellerId, kind === 'car' ? 'taxi' : 'xe_om', at);
       return {price, details: {jobId: kind === 'car' ? 'taxi' : 'xe_om', start, at,
         destination: {id: destination.id, x: destination.access.x, z: destination.access.z}, plannedDistanceM: route.distanceM,
         channel: driver.channel ?? 1, vehicleKind: kind,
-        driverToken: token(driver), passengerToken: token(passenger)}};
+        driverToken: token(driver), passengerToken: token(passenger),
+        ...(task ? {qualityTaskId: task.task_id, qualityTaskFingerprint: fingerprint(task)} : {})}};
     },
     async verify(q, order) {
       const at = Math.floor(now()), d = order.quote_details;
@@ -114,6 +135,14 @@ export function createRideProvider({transportTable, sessions, ride, now, alightO
       const travelled = distance(d.start, end), seconds = (observedAt - d.at) / 1000;
       if (travelled < Math.max(150, .6 * d.plannedDistanceM) || distance(end, d.destination) > 40 ||
           distance(passenger.entity, d.destination) > 40 || seconds < travelled / SPEED.car) fail('ride_unverified');
+      if (Object.hasOwn(d, 'qualityTaskId') || Object.hasOwn(d, 'qualityTaskFingerprint')) {
+        const jobId = d.vehicleKind === 'car' ? 'taxi' : 'xe_om';
+        if (typeof d.qualityTaskId !== 'string' || !d.qualityTaskId || typeof d.qualityTaskFingerprint !== 'string' ||
+            d.jobId !== jobId || order.job_id !== jobId) fail('ride_unverified');
+        const task = await qualityTask(q, order.seller_id, jobId, d.at, d.qualityTaskId, order.id);
+        if (!task || fingerprint(task) !== d.qualityTaskFingerprint) fail('ride_unverified');
+        return {seconds, quality: clampQuality(economy, task.result.quality), routeVerified: true};
+      }
       return {seconds, quality: 1, routeVerified: true};
     },
     deliver: async () => ({effect: 'ride', delivered: true}),
