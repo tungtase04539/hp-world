@@ -206,4 +206,31 @@ SwiftShader off-base-r1: 16/16 views, capture pass=true, clean process audit=tru
 
 The first matrix passed Chrome isolation, but the module-only fails-on-base negative regression completed at 10:36:31.705 UTC during its 10:34:54.143–10:40:18.221 UTC window. The binding follow-up also forbids a concurrent test, so this matrix is diagnostic and is not sufficient as a clean base repeat. No extra browser was launched. One strictly serial base-r1 repeat is required; all original evidence remains. See `matrix-retest-required.json`.
 
+
+SwiftShader off-base-r2: 16/16 views, capture pass=true, clean process audit=true, exit=0; HTTP errors [], evidence `off-base-r2/result.json`, `off-base-r2-chrome-{before,after}.json`, `off-base-r2-chrome-during.jsonl`.
+
+
+SwiftShader off-base-r3: 16/16 views, capture pass=true, clean process audit=true, exit=0; HTTP errors [], evidence `off-base-r3/result.json`, `off-base-r3-chrome-{before,after}.json`, `off-base-r3-chrome-during.jsonl`.
+
+
+SwiftShader off-branch-r1: 16/16 views, capture pass=true, clean process audit=true, exit=0; HTTP errors [], evidence `off-branch-r1/result.json`, `off-branch-r1-chrome-{before,after}.json`, `off-branch-r1-chrome-during.jsonl`.
+
+
+SwiftShader off-branch-r2: 16/16 views, capture pass=true, clean process audit=true, exit=0; HTTP errors [], evidence `off-branch-r2/result.json`, `off-branch-r2-chrome-{before,after}.json`, `off-branch-r2-chrome-during.jsonl`.
+
+
+Strict OFF comparison off-base-r1 vs off-base-r2: pass=true; exact PNGs 16/16; counts exact=true; evidence `off-base-r1-vs-off-base-r2-strict.json`.
+
+
+Strict OFF comparison off-base-r1 vs off-base-r3: pass=true; exact PNGs 16/16; counts exact=true; evidence `off-base-r1-vs-off-base-r3-strict.json`.
+
+
+Strict OFF comparison off-base-r2 vs off-base-r3: pass=true; exact PNGs 16/16; counts exact=true; evidence `off-base-r2-vs-off-base-r3-strict.json`.
+
+
+Strict OFF comparison off-base-r1 vs off-branch-r1: pass=true; exact PNGs 16/16; counts exact=true; evidence `off-base-r1-vs-off-branch-r1-strict.json`.
+
+
+Strict OFF comparison off-base-r2 vs off-branch-r2: pass=true; exact PNGs 16/16; counts exact=true; evidence `off-base-r2-vs-off-branch-r2-strict.json`.
+
 STATUS: NO-GO: OFF identity/health/final test verification unfinished; Gate B acceptance still being evaluated
