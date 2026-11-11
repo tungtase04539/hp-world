@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 // Nested suites also run without CLI preload in test_select's "other" group.
 // Resolve browser dependencies only AFTER the real loader has registered.
 await import('../net/register.mjs');
@@ -406,7 +406,7 @@ if (process.env.NX123_CHILD === '1') {
     assert.deepEqual(inventory(legacyCinema()), { triangles: 60, meshCalls: 5, materialGroupDraws: 10 });
   });
   for (const tier of [3, 1]) test(`NX123: real makeCtx/Builder, site, deterministic buffers, suppression and night path at HP_TIER=${tier}`, () => {
-    const result = spawnSync(process.execPath, ['--import', fileURLToPath(new URL('tests/net/register.mjs', root)),
+    const result = spawnSync(process.execPath, ['--import', pathToFileURL(fileURLToPath(new URL('tests/net/register.mjs', root))).href,
       fileURLToPath(import.meta.url)], {
       cwd: fileURLToPath(root), env: { ...process.env, NX123_CHILD: '1', HP_TIER: String(tier) },
       encoding: 'utf8', timeout: 110000, maxBuffer: 4 << 20,
