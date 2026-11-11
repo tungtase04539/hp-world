@@ -216,3 +216,40 @@ a known visible female fringe card in any run/twin. That witness is a minimum
 regression guard, not exhaustive hair/skin segmentation. The final host run
 currently fails this assertion; see `scalp-quality.json` and the report.
 Binary outputs, QA images and logs stay outside the code branch.
+
+
+## NK1bFUdcFFF Part-A source repair (2026-11-11)
+
+`tests/npc5/fixtures/nk1b/hair_table.json` is the only build-time partition input:
+source/index SHA, 29,900 RLE labels per sex (0 keep, 1 delete hair), reasoned
+ordinal overrides, measured guard volumes and an explicit visual verdict. Its
+whole-file SHA is pinned in the hermetic test and included in build provenance.
+A rejected verdict cannot pass `requireScalpQuality`. `scalpEditMask` stays a
+separate source-bound object; Part A records empty scalp skin edits.
+
+`audit.sourceRepair` uses schema `npc5-source-repair/1`. `relocated` records each
+source ordinal, primary `capTriangle`, per-corner offsets, winding, class/region
+and all replacement copies. A corner identifies its original source, a snap or
+T-junction partner when needed, its displacement reference, and interpolation
+within the original UV edge. Chained splits retain that provenance. Copied
+attributes and all fourteen deltas are verified against actual bytes; replacement
+triangles must cover the original source barycentric domain with a consistent
+orientation and exact boundary. `deleted` records lid/fin/debris ordinals only
+when sixteen final-surface normal-ray samples prove <=0.5 mm coverage. `fills`
+records rim positions, emitted triangle IDs, method, region and diameter.
+
+Primitive 0 retains the complete original arrays and identity mapping and only
+loses ordered source triangles. Primitive 1 combines repair copies/fills with
+the unchanged R7 scalp construction rerun on the table's ring. Every exact
+source seam copies POSITION, skin data and fourteen deltas and gets a
+`capSeamPair`. Free albedo tiles have a conservative retained-UV AABB footprint
+and four-texel guards; they are part of the protected rebake receipt. No runtime
+shader, skeleton, bind, animation or published asset pin changes.
+
+`auditUnionZones({body, audit})` reports the complete union and its outside-scalp
+partition without changing the strict global quality gate. Only the original
+scalp triangle range and the recorded scalp/nape ring define that zone; repair
+triangles do not exempt themselves. The final report must state unresolved
+counts, join normals, UV/PackedTint proof limits and appearance results. The
+round-8 implementation is **NO-GO**: source ordinal 11112 gives the independently
+verified protected-normal counterexample documented in `docs/NK1b_REPORT.md`.

@@ -1,3 +1,59 @@
+# NK1bFUdcFFF — round 8 Part A (2026-11-11)
+
+**NO-GO under the simultaneous frozen requirements.** The global repair permission
+removes round 7's immutable-hand restriction, but the source has a separate,
+provable normal/retention contradiction outside the scalp. Male ordinal **11112**
+is the sole source face using protected vertex **10035**, so it must remain in
+primitive 0. Its inherited incidence-one edge requires a primitive-1 face. At
+that weld, protected source vertices **10034/10036** must both remain indexed,
+with byte-identical normals separated by **1.3078188794601486 rad**. Every added
+normal has a maximum angle to them of at least **0.6539094397300743 rad**, above
+the unchanged **0.35 rad** gate. B2 keeps the face and normal anchors: their
+DeltaE76 values are **16.217889 / 12.668924 / 9.266046**, all <=18. The fixed face
+has only one source owner, independently of hair removal.
+
+The independent source/GLB certificate, full Part-A measurements, selected-test
+line, two clean builds, source-ordinal hash classes, label renders, CPU shots and
+self-review are returned only in
+`/Users/macstudio/hp-world-work/jobs-out/NK1bFUdcFFF/`;
+see `NK1bFUdcFFF_REPORT.md` and `immutable-normal-counterexample.json` there.
+No gate is relaxed, and no partition review is marked accepted. The reviewed
+hair table remains **rejected** after two visual passes because retained hair
+sheets/curls/nape fragments remain. Part B must wait for review.
+
+The changes port the strict `auditScalpUnion` from `af55449338` verbatim and keep
+all its zero-defect, joined-edge, gap and normal limits. The single replaced
+noibo invariant is mandatory standalone `closedSkull`: a closed cap contributes
+two incident faces to each edge, so sewing it to a source boundary contributes
+a third; attaching only at a vertex gives a disconnected vertex link; leaving
+it detached fails `joinedEdges > 0`. `closedSkull` is still checked whenever
+present, including the original `triangles--` negative on `closedOverlap`.
+Otherwise `sourceBoundaryPatch === true` is required and the union gate decides
+closure. Unreceipted non-hair removal and forged scalp masks still fail.
+
+The only semantic extension to the ported preservation/region checks is verified
+source-repair presence: an ordinal relocated into primitive 1 counts as present
+only after its corner-byte/offset/morph check; a deleted ordinal counts as kept
+by coverage only after sixteen independent normal-ray samples pass <=0.5 mm.
+Receipts are source-bound, disjoint and budgeted (<=10% relocation, <=60 covered
+deletions). Split/snap bounds remain 5 micrometres/0.5 mm. The primitive-0 arrays,
+source identity, ordered index subtraction, rig/clip bytes, fourteen source
+morph fields and `measureBuilds` are preserved. The builder only decodes the
+pinned RLE hair table; it does not reclassify at build time. Repair faces share
+the source albedo atlas so exact copied UVs retain their appearance; scalp and
+membrane tiles use free space guarded from retained UV footprints.
+
+The existing 17-test file contains the repaired/unrepaired inherited-NM pair and
+forged UV, actual 1 mm split, relocated-hair, uncovered-deletion and seam-morph
+negatives. The extracted committed UV assertion fails on pristine base
+`8899bf78829e1e984bfe15d080887bbbc60ddf10` with the intended missing exception
+and passes on the candidate. No test or asset is presented as whole-world/GPU
+acceptance. The report records all remaining B/A/D failures separately.
+
+Meshy: 0 credits of 1,878 (resets 24/11). Reason: kit parts must share the N1 24-joint skin, the A12 garment topology/UVs and the PackedTint masks; Meshy returns unrigged meshes with arbitrary topology and baked colour, unusable for class A/B, hair or overlays; hats/props are simple D4-dimensioned solids built procedurally. Any later Meshy use needs a new approach with a per-part credit estimate.
+
+---
+
 # NK1b — NPC-only scalp v2 và nền morph/rig chung
 
 Kết quả **PARTIAL**: đã có builder CPU, receipt v2, rig/morph và hai lần xuất xác định; scalp thực tế chưa đạt chất lượng để nhập kho asset. Ảnh cuối còn tóc/card ở trán, thái dương, gáy và lộ chỗ nối cap, rõ nhất ở nữ. Không chuyển tiếp các body này như asset đã nghiệm thu.

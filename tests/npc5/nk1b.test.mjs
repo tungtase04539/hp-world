@@ -12,7 +12,7 @@ const hash = b => createHash('sha256').update(b).digest('hex');
 
 // Construct a tiny, complete GLB in memory. No binary fixture, source blob,
 // Blender install, jobs-out path or dependency outside the checkout is needed.
-function tinyPair(m, fixture) {
+function tinyPair(m, fixture, { closedOverlap = false, inheritedNonManifold = false, repairInherited = false } = {}) {
   const j = { asset: { version: '2.0' }, buffers: [{ byteLength: 0 }], bufferViews: [], accessors: [],
     nodes: m.JOINT_NAMES.map((name, i) => ({ name, translation: [0, i ? 5 : 90, 0], children: [] })),
     meshes: [], skins: [], scenes: [{ nodes: [24, 25] }], scene: 0, animations: [] };
@@ -35,6 +35,17 @@ function tinyPair(m, fixture) {
     joints.push([m.JOINT_NAMES.indexOf(ring.joint), 0, 0, 0]); weights.push([1, 0, 0, 0]); uv.push([k / n, ri / fixture.rings.length]);
     if (ri) { const a = (ri - 1) * n + k, b = (ri - 1) * n + (k + 1) % n, c = ri * n + k, d = ri * n + (k + 1) % n; triangles.push([a, b, d], [a, d, c]); }
   }
+  // Close the synthetic source at both ends. Global union topology must be
+  // tested against a complete source, without exempting inherited open edges.
+  const stripTriangles = triangles.length, sourceBottom = points.length, sourceTop = points.length + 1;
+  points.push([0, fixture.rings[0].y, 0], [0, fixture.crownM, 0]);
+  joints.push([0, 0, 0, 0], [17, 0, 0, 0]); weights.push([1, 0, 0, 0], [1, 0, 0, 0]); uv.push([.5, 0], [.5, 1]);
+  for (let k = 0; k < n; k++) {
+    triangles.push([sourceBottom, (k + 1) % n, k]);
+    const topRing = (fixture.rings.length - 1) * n;
+    triangles.push([topRing + k, topRing + (k + 1) % n, sourceTop]);
+  }
+  if (inheritedNonManifold) triangles.push([...triangles[n * 12]]);
   const identity = Array.from({ length: 24 }, () => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
   const p = { attributes: { POSITION: array(points), NORMAL: array(points.map(() => [0, 0, 1])), TEXCOORD_0: array(uv, 'VEC2'), JOINTS_0: array(joints, 'VEC4', 5121), WEIGHTS_0: array(weights, 'VEC4') }, indices: array(triangles, 'SCALAR', 5125) };
   j.skins.push({ joints: m.JOINT_NAMES.map((_, i) => i), inverseBindMatrices: array(identity, 'MAT4') });
@@ -44,7 +55,8 @@ function tinyPair(m, fixture) {
   j.buffers[0].byteLength = bin.length;
   const source = writeGlb({ json: structuredClone(j), bin });
   const { seams, identity: identityIds } = m.seamSourceIds(m.parseBody(source));
-  const boundaryRing = fixture.rings.length - 2, removed = triangles.map((_, i) => i).filter(i => i >= (fixture.rings.length - 2) * n * 2);
+  const boundaryRing = fixture.rings.length - 2, removed = triangles.map((_, i) => i).filter(i => i >= (fixture.rings.length - 2) * n * 2 && i < stripTriangles || triangles[i].includes(sourceTop));
+  const hairRemoved = new Set(removed);
   const bodyFields = {}, names = [...m.FACE, ...m.BUILD];
   for (const [ti, name] of names.entries()) bodyFields[name] = points.map((p, i) => {
     if (m.FACE.includes(name)) return joints[i][0] === 17 ? [0, 0, m.LIMIT_MM[name] / 2000] : [0, 0, 0];
@@ -52,18 +64,43 @@ function tinyPair(m, fixture) {
     const [g, s] = { build_slim: [.94, .97], build_heavy: [1.10, 1.03], build_athletic: [1.02, 1.05] }[name];
     return [p[0] * ((p[1] > 1.3 ? s : g) - 1) / .7, 0, p[2] * (g - 1) / .7];
   });
-  const capPoints = points.slice(boundaryRing * n, (boundaryRing + 1) * n).concat([[0, 1.734, 0], [0, 1.56, 0]]), capPairs = Array.from({ length: n }, (_, i) => [i, boundaryRing * n + i]);
-  const cap = { attributes: { POSITION: array(capPoints), NORMAL: array(capPoints.map(() => [0, 1, 0])), TEXCOORD_0: array(capPoints.map(() => [.5, .5]), 'VEC2'), JOINTS_0: array(capPoints.map(() => [17, 0, 0, 0]), 'VEC4', 5121), WEIGHTS_0: array(capPoints.map(() => [1, 0, 0, 0]), 'VEC4'), _ASLOT: array(capPoints.map(() => [10, 4, 11, 3]), 'VEC4') }, indices: array(Array.from({ length: n }, (_, i) => [[i, (i + 1) % n, n], [(i + 1) % n, i, n + 1]]), 'SCALAR', 5125), extras: { npc5Scalp: true, offsetM: 0, closedSkull: { vertices: n + 2, triangles: n * 2 } } };
+  const capPoints = points.slice(boundaryRing * n, (boundaryRing + 1) * n).concat(closedOverlap ? [[0, 1.734, 0], [0, 1.56, 0]] : [[0, 1.734, 0]]), capPairs = Array.from({ length: n }, (_, i) => [i, boundaryRing * n + i]);
+  const cap = { attributes: { POSITION: array(capPoints), NORMAL: array(capPoints.map((_, i) => i < n ? [0, 0, 1] : [0, 1, 0])), TEXCOORD_0: array(capPoints.map(() => [.5, .5]), 'VEC2'), JOINTS_0: array(capPoints.map(() => [17, 0, 0, 0]), 'VEC4', 5121), WEIGHTS_0: array(capPoints.map(() => [1, 0, 0, 0]), 'VEC4'), _ASLOT: array(capPoints.map(() => [10, 4, 11, 3]), 'VEC4') }, indices: array(Array.from({ length: n }, (_, i) => closedOverlap ? [[i, (i + 1) % n, n], [(i + 1) % n, i, n + 1]] : [[i, (i + 1) % n, n]]), 'SCALAR', 5125), extras: { npc5Scalp: true, offsetM: 0, ...(closedOverlap ? { closedSkull: { vertices: n + 2, triangles: n * 2 } } : { sourceBoundaryPatch: true }) } };
+  let sourceRepair;
+  const repairCornerSources = new Map();
+  if (repairInherited) {
+    assert.equal(inheritedNonManifold, true);
+    const ordinal = n * 4, dropped = triangles.length - 1, original = triangles[ordinal];
+    const start = capPoints.length;
+    original.forEach((old, k) => { capPoints.push(points[old]); capPairs.push([start + k, old]); repairCornerSources.set(start + k, old); });
+    const vertices = Array.from({ length: capPoints.length }, (_, i) => i);
+    cap.attributes.POSITION = array(capPoints);
+    cap.attributes.NORMAL = array(vertices.map(i => i === n ? [0, 1, 0] : [0, 0, 1]));
+    cap.attributes.TEXCOORD_0 = array(vertices.map(i => repairCornerSources.has(i) ? uv[repairCornerSources.get(i)] : [.5, .5]), 'VEC2');
+    cap.attributes.JOINTS_0 = array(vertices.map(i => repairCornerSources.has(i) ? joints[repairCornerSources.get(i)] : [17, 0, 0, 0]), 'VEC4', 5121);
+    cap.attributes.WEIGHTS_0 = array(vertices.map(() => [1, 0, 0, 0]), 'VEC4');
+    cap.attributes._ASLOT = array(vertices.map(() => [10, 4, 11, 3]), 'VEC4');
+    const initialTriangles = Array.from({ length: n }, (_, i) => closedOverlap ? [[i, (i + 1) % n, n], [(i + 1) % n, i, n + 1]] : [[i, (i + 1) % n, n]]).flat();
+    cap.indices = array([...initialTriangles, [start, start + 1, start + 2]], 'SCALAR', 5125);
+    const copyTriangle = initialTriangles.length;
+    const corners = original.map(source => ({ source, mode: 'copy', offsetM: [0, 0, 0] }));
+    sourceRepair = { schema: 'npc5-source-repair/1', sourceSha256: hash(source),
+      relocated: [{ ordinal, capTriangle: copyTriangle, offsets: corners.map(c => c.offsetM), windingFix: false, class: 'join-normal-ring', region: 'Spine02', copies: [{ capTriangle: copyTriangle, corners }] }],
+      deleted: [{ ordinal: dropped, class: 'lid', coverageMaxM: 0, region: 'Head' }], fills: [] };
+    removed.push(ordinal, dropped); removed.sort((a, b) => a - b);
+  }
   p.indices = array(triangles.filter((_, i) => !removed.includes(i)), 'SCALAR', 5125);
   p.attributes._ASLOT = array(points.map(() => [10, 4, 11, 3]), 'VEC4');
   p.attributes._NPC5_SOURCE = array(points.map((_, i) => i), 'SCALAR', 5125);
   p.targets = names.map(name => ({ POSITION: array(bodyFields[name]) }));
-  cap.targets = names.map(name => ({ POSITION: array(capPoints.map((_, i) => i < n ? bodyFields[name][boundaryRing * n + i] : [0, 0, 0])) }));
+  cap.targets = names.map(name => ({ POSITION: array(capPoints.map((_, i) => repairCornerSources.has(i) ? bodyFields[name][repairCornerSources.get(i)] : i < n ? bodyFields[name][boundaryRing * n + i] : [0, 0, 0])) }));
   j.meshes[0] = { primitives: [p, cap], weights: names.map(() => 0), extras: { targetNames: names, morphRanges: Object.fromEntries(names.map(name => [name, m.morphRange(name)])), faceSculptLimitMm: m.LIMIT_MM } };
   j.scenes[0].extras = { n2SharedBody: { version: 2, npcOnly: true, sourceSha256: hash(source), crownHeightM: 1.75 } };
   j.buffers[0].byteLength = bin.length;
   const body = writeGlb({ json: j, bin });
-  return { source, body, audit: { sourceSha256: hash(source), protectedSourceIds: seams, removedTriangleIds: removed, capSeamPairs: capPairs }, fixture, points };
+  const sourceTriangleAudit = { schema: 'npc5-source-triangle-audit/1', reviewStatus: 'complete', visualReview: { status: 'accepted', synthetic: true }, sourceSha256: hash(source), sourceIndexSha256: hash(m.parseBody(source).data(m.parseBody(source).json.meshes[0].primitives[0].indices).raw),
+    triangles: triangles.map((tri, i) => [i, hairRemoved.has(i) ? 2 : tri.some(v => identityIds.includes(v)) ? 1 : 3, !hairRemoved.has(i)]) };
+  return { source, body, audit: { sourceSha256: hash(source), protectedSourceIds: seams, removedTriangleIds: removed, capSeamPairs: capPairs, sourceTriangleAudit, ...(sourceRepair ? { sourceRepair } : {}), scalpEditMask: { schema: 'npc5-scalp-edit-mask/1', sourceSha256: hash(source), sourceIndexSha256: sourceTriangleAudit.sourceIndexSha256, triangleIds: [], editedTriangleIds: [] } }, fixture, points };
 }
 
 function mutate(m, bytes, accessorId, offset, value) {
@@ -81,6 +118,7 @@ function memoryHost(m, pair) {
   const pins = ['assets/N1_Nam.glb', 'assets/N1_Nu.glb', 'assets/n2s/N1_body_male.glb', 'assets/n2s/N1_body_female.glb'].map(p => ({ path: p, sha256: hash(pair.source) }));
   const receipt = { schema: 'npc5-body/2', rig: { jointNames: m.JOINT_NAMES }, sources: pins };
   const spec = Buffer.from('D4 fixture'), contract = { schema: 'npc5-source/1', sources: [{ path: 'D4/SPEC.md', sha256: hash(spec) }], ingestion: [], references: [] };
+  put('/repo/tests/npc5/fixtures/nk1b/hair_table.json', { schema: 'npc5-hair-table/1', sources: {} });
   put('/repo/content/v2/npc5/body_contract.json', receipt); put('/repo/content/v2/npc5/source_contract.json', contract); put('/d4/SPEC.md', spec);
   for (const pin of pins) put('/sources/' + pin.path, pair.source);
   for (const p of ['tools/npc5/build_host.mjs', 'tools/npc5/blender/core.py', 'tools/npc5/blender/body.py', 'tools/lib/glb_io.mjs']) put('/repo/' + p, 'tool fixture');
@@ -118,6 +156,13 @@ test('FEATURE: NPC-only scalp v2, exact N1 rig and bounded shared morph foundati
   const audit = () => m.auditBody(pair);
   await t.test('exports actual v2 cap, preserved source/seam bytes, 24-joint rig, clips and all 14 targets', () => {
     const result = audit(); assert.equal(result.joints, 24); assert.equal(result.maxBindError, 0); assert.ok(result.removedHairTriangles > 0); assert.ok(result.protectedSeamVertices > 0); assert.equal(result.capBoundaryError, 0);
+    assert.equal(m.auditBody({ ...pair, requireScalpQuality: true }).scalpUnion.manifold, true);
+    assert.equal(result.sourceRegions.biological.keptRatio, 1); assert.equal(result.sourceRegions.hair.keptRatio, 0);
+    const diff = m.auditSourceTriangles({ ...pair, includeRows: true });
+    assert.equal(diff.outsideScalpPayloadChanged, 0); assert.equal(diff.outsideScalpNonHairPresenceChanged, 0);
+    assert.equal(diff.triangles.length, diff.sourceTriangles);
+    assert.ok(diff.triangles.every(row => row[1] === row[2]));
+    assert.throws(() => m.auditSourceTriangles({ ...pair, audit: { ...pair.audit, sourceSha256: '0'.repeat(64) } }), /SOURCE_TRIANGLE_SOURCE/);
     assert.equal(m.parseBody(pair.body).json.meshes[0].primitives.length, 2); assert.deepEqual(result.clips, ['Idle']);
     for (const [name, regions] of Object.entries(result.measures)) for (const [region, value] of Object.entries(regions)) assert.ok(Math.abs(value - ({ build_slim: [.94, .97], build_heavy: [1.10, 1.03], build_athletic: [1.02, 1.05] }[name][region === 'shoulder' ? 1 : 0])) < .002);
   });
@@ -128,8 +173,68 @@ test('FEATURE: NPC-only scalp v2, exact N1 rig and bounded shared morph foundati
     const p = m.parseBody(pair.body); assert.throws(() => m.auditBody({ ...pair, body: mutate(m, pair.body, p.json.skins[0].inverseBindMatrices, 0, .99) }), /RIG_BIND/);
   });
   await t.test('an open scalp cannot masquerade as a closed cap', () => {
-    const p = m.parseBody(pair.body), json = structuredClone(p.json); json.meshes[0].primitives[1].extras.closedSkull.triangles--;
-    assert.throws(() => m.auditBody({ ...pair, body: writeGlb({ json, bin: p.bin }) }), /CAP_CLOSED_TOPOLOGY/);
+    // Regression: BASE accepts this closed overlapping shell, although each
+    // shared ring edge has source+cap incidence three. A positional pair alone
+    // and a standalone closed-cap check cannot establish a sewn skin surface.
+    const overlapping = tinyPair(m, fixture, { closedOverlap: true });
+    const forgedMask = structuredClone(overlapping.audit); forgedMask.scalpEditMask.triangleIds = [0];
+    assert.throws(() => m.auditBody({ ...overlapping, audit: forgedMask }), /SOURCE_SCALP_MASK_REGION/,
+      'FEATURE: a scalp mask cannot authorize editing a non-scalp source triangle');
+    const uncoveredMask = structuredClone(pair.audit);
+    uncoveredMask.scalpEditMask.triangleIds = [pair.audit.sourceTriangleAudit.triangles.length - 1];
+    assert.throws(() => m.auditBody({ ...pair, audit: uncoveredMask }), /SOURCE_SCALP_MASK_NOT_COVERED/,
+      'FEATURE: being above the hairline alone does not authorize an uncovered scalp edit');
+    assert.throws(() => m.auditBody({ ...overlapping, requireScalpQuality: true }), /SCALP_UNION_NOT_MANIFOLD/,
+      'FEATURE: closed overlapping cap must fail the source+cap union audit');
+    const inherited = tinyPair(m, fixture, { inheritedNonManifold: true });
+    assert.ok(m.auditBody(inherited).scalpUnion.sourceNonManifoldEdges > 0);
+    assert.throws(() => m.auditBody({ ...inherited, requireScalpQuality: true }), /SCALP_UNION_NOT_MANIFOLD/,
+      'FEATURE: inherited biological defects must not be exempted from the global union gate');
+    const repaired = tinyPair(m, fixture, { inheritedNonManifold: true, repairInherited: true });
+    const fixed = m.auditBody({ ...repaired, requireScalpQuality: true });
+    assert.equal(fixed.scalpUnion.manifold, true, 'FEATURE: checked relocation and covered deletion repair the inherited defect');
+    assert.equal(fixed.sourceRegions.biological.keptRatio, 1);
+    const closedReceipt = tinyPair(m, fixture, { closedOverlap: true, inheritedNonManifold: true, repairInherited: true });
+    const closedModel = m.parseBody(closedReceipt.body), closedCap = closedModel.json.meshes[0].primitives[1];
+    const closedVertex = closedModel.data(closedCap.indices).values[closedReceipt.audit.sourceRepair.relocated[0].capTriangle * 3];
+    assert.throws(() => m.auditBody({ ...closedReceipt, body: mutate(m, closedReceipt.body, closedCap.attributes.TEXCOORD_0, closedVertex * 2, .123) }), /SOURCE_REPAIR_COPY/,
+      'FEATURE: source repair UV receipts are checked even without the union quality flag');
+    const repairedModel = m.parseBody(repaired.body), repairedCap = repairedModel.json.meshes[0].primitives[1];
+    const relocatedVertex = repairedModel.data(repairedCap.indices).values[fixture.segments * 3];
+    assert.throws(() => m.auditBody({ ...repaired, body: mutate(m, repaired.body, repairedCap.attributes.TEXCOORD_0, relocatedVertex * 2, .123) }), /SOURCE_REPAIR_COPY/,
+      'FEATURE: a receipt cannot authorize a changed UV byte');
+    const offsetReceipt = structuredClone(repaired.audit);
+    offsetReceipt.sourceRepair.relocated[0].copies[0].corners[0].mode = 'split';
+    const oldX = repairedModel.data(repairedCap.attributes.POSITION).values[relocatedVertex * 3], movedX = Math.fround(oldX + .001);
+    offsetReceipt.sourceRepair.relocated[0].copies[0].corners[0].offsetM[0] = movedX - oldX;
+    assert.throws(() => m.auditBody({ ...repaired, body: mutate(m, repaired.body, repairedCap.attributes.POSITION, relocatedVertex * 3, movedX), audit: offsetReceipt }), /SOURCE_REPAIR_COPY/,
+      'FEATURE: a byte-consistent one-millimetre split receipt still violates the five-micrometre bound');
+    const hairReceipt = structuredClone(repaired.audit);
+    hairReceipt.sourceRepair.relocated[0].ordinal = hairReceipt.sourceTriangleAudit.triangles.find(row => row[1] === 2)[0];
+    assert.throws(() => m.auditBody({ ...repaired, audit: hairReceipt }), /SOURCE_REPAIR_RECEIPT/);
+    const uncoveredReceipt = structuredClone(repaired.audit);
+    uncoveredReceipt.sourceRepair.deleted[0].ordinal = 0;
+    uncoveredReceipt.removedTriangleIds.push(0); uncoveredReceipt.removedTriangleIds.sort((a, b) => a - b);
+    const uncoveredJSON = structuredClone(repairedModel.json), indexAccessor = uncoveredJSON.accessors[uncoveredJSON.meshes[0].primitives[0].indices];
+    indexAccessor.byteOffset = (indexAccessor.byteOffset ?? 0) + 12; indexAccessor.count -= 3;
+    assert.throws(() => m.auditBody({ ...repaired, body: writeGlb({ json: uncoveredJSON, bin: repairedModel.bin }), audit: uncoveredReceipt }), /SOURCE_REPAIR_DELETE/);
+    assert.throws(() => m.auditBody({ ...repaired, body: mutate(m, repaired.body, repairedCap.targets[0].POSITION, relocatedVertex * 3, .00001) }), /SOURCE_REPAIR_COPY|CAP_MORPH_SEAM/,
+      'FEATURE: every relocated seam delta is checked against primitive 0');
+    const old = m.parseBody(overlapping.body), oldJSON = structuredClone(old.json); oldJSON.meshes[0].primitives[1].extras.closedSkull.triangles--;
+    assert.throws(() => m.auditBody({ ...overlapping, body: writeGlb({ json: oldJSON, bin: old.bin }) }), /CAP_CLOSED_TOPOLOGY/);
+    const p = m.parseBody(pair.body), json = structuredClone(p.json); json.accessors[json.meshes[0].primitives[1].indices].count -= 3;
+    assert.throws(() => m.auditBody({ ...pair, body: writeGlb({ json, bin: p.bin }), requireScalpQuality: true }), /SCALP_UNION_NOT_MANIFOLD/);
+    const capNormal = p.json.meshes[0].primitives[1].attributes.NORMAL;
+    assert.throws(() => m.auditBody({ ...pair, body: mutate(m, pair.body, capNormal, 0, .5), requireScalpQuality: true }), /SCALP_NORMAL_CONTINUITY_UNPROVED/);
+    const missingPair = structuredClone(pair.audit); missingPair.capSeamPairs.pop();
+    assert.throws(() => m.auditBody({ ...pair, audit: missingPair, requireScalpQuality: true }), /SCALP_UNION_NOT_MANIFOLD/);
+    const capPosition = p.json.meshes[0].primitives[1].attributes.POSITION, coordinates = p.data(capPosition).values;
+    let collapsed = pair.body;
+    for (let k = 0; k < 3; k++) collapsed = mutate(m, collapsed, capPosition, fixture.segments * 3 + k, (coordinates[k] + coordinates[3 + k]) / 2);
+    assert.throws(() => m.auditBody({ ...pair, body: collapsed, requireScalpQuality: true }), /SCALP_UNION_NOT_MANIFOLD/);
+    const rejectedReview = structuredClone(pair.audit); rejectedReview.sourceTriangleAudit.visualReview.status = 'rejected';
+    assert.throws(() => m.auditBody({ ...pair, audit: rejectedReview, requireScalpQuality: true }), /SCALP_RENDER_REVIEW_REJECTED/,
+      'FEATURE: full ordinal coverage cannot override rejected rendered partition views');
   });
   await t.test('moved neck/seam vertex is rejected', () => {
     const p = m.parseBody(pair.body), neckRing = fixture.rings.findIndex(r => r.joint === 'neck'), at = neckRing * fixture.segments * 3;
@@ -165,6 +270,14 @@ test('FEATURE: NPC-only scalp v2, exact N1 rig and bounded shared morph foundati
     const p = m.parseBody(pair.body), pr = p.json.meshes[0].primitives[0];
     assert.throws(() => m.auditBody({ ...pair, body: mutate(m, pair.body, pr.attributes._NPC5_SOURCE, 0, 1) }), /CLASS_A_SOURCE_MAP/);
     assert.throws(() => m.auditBody({ ...pair, body: mutate(m, pair.body, pr.attributes._ASLOT, 0, 9) }), /MATERIAL_ASLOT/);
+    const wrong = structuredClone(pair.audit); wrong.sourceTriangleAudit.triangles[0][2] = false;
+    assert.throws(() => m.auditBody({ ...pair, audit: wrong }), /TRIANGLE_REGION_ROW/);
+    const unknown = structuredClone(pair.audit); unknown.sourceTriangleAudit.triangles[0][1] = 0;
+    assert.throws(() => m.auditBody({ ...pair, audit: unknown, requireScalpQuality: true }), /SCALP_TRIANGLE_REVIEW_INCOMPLETE/);
+    const lostSkin = structuredClone(pair.audit); lostSkin.sourceTriangleAudit.triangles.find(row => !row[2])[1] = 1;
+    assert.throws(() => m.auditBody({ ...pair, audit: lostSkin, requireScalpQuality: true }), /SCALP_BIOLOGICAL_TRIANGLE_REMOVED|SOURCE_SCALP_EDIT_RECEIPT/);
+    const retainedHair = structuredClone(pair.audit); retainedHair.sourceTriangleAudit.triangles.find(row => row[2])[1] = 2;
+    assert.throws(() => m.auditBody({ ...pair, audit: retainedHair, requireScalpQuality: true }), /SCALP_VERIFIED_HAIR_INDEXED/);
   });
   await t.test('root-only height uses measured per-sex crown and clamps .90..1.06', () => {
     assert.equal(m.heightScale(1.7, 1.75), 1.7 / 1.75); assert.equal(m.heightScale(1.61, 1.63), 1.61 / 1.63);
@@ -186,6 +299,9 @@ test('FEATURE: NPC-only scalp v2, exact N1 rig and bounded shared morph foundati
     await assert.rejects(() => m.buildHost({ ...h.options, resume: true }, h.adapters), /SOURCE_HASH/); h.files.set(sourcePath, original);
     const toolPath = '/repo/tools/npc5/blender/body.py', tool = h.files.get(toolPath); h.files.set(toolPath, Buffer.from('tool change'));
     await assert.rejects(() => m.buildHost({ ...h.options, resume: true }, h.adapters), /STALE_CHECKPOINT/); h.files.set(toolPath, tool);
+    const annotationPath = '/repo/tests/npc5/fixtures/nk1b/hair_table.json', annotation = h.files.get(annotationPath);
+    h.files.set(annotationPath, Buffer.from(JSON.stringify({ schema: 'npc5-hair-table/1', sources: {}, changed: true })));
+    await assert.rejects(() => m.buildHost({ ...h.options, resume: true }, h.adapters), /STALE_CHECKPOINT/); h.files.set(annotationPath, annotation);
     const bodyPath = '/out/assets/npc5/N1_body_male.glb', body = h.files.get(bodyPath); h.files.set(bodyPath, Buffer.from('corrupted output'));
     await assert.rejects(() => m.buildHost({ ...h.options, resume: true }, h.adapters), /RESUME_OUTPUT_HASH/); h.files.set(bodyPath, body);
     const checkerPath = '/out/content/v2/npc5/source_contract.json', checker = h.files.get(checkerPath); h.files.set(checkerPath, Buffer.from('{}'));
@@ -230,6 +346,22 @@ test('FEATURE: NPC-only scalp v2, exact N1 rig and bounded shared morph foundati
     const receipt = JSON.parse(await fs.readFile(new URL('content/v2/npc5/body_contract.json', root)));
     assert.equal(receipt.schema, 'npc5-body/2'); assert.deepEqual(receipt.rig.jointNames, m.JOINT_NAMES); assert.deepEqual(receipt.morphs.face, m.FACE); assert.deepEqual(receipt.morphs.limitMm, m.LIMIT_MM);
     assert.ok(receipt.sources.every(s => /^[a-f0-9]{64}$/.test(s.sha256) && !s.path.includes(':')));
+    const tableBytes = await fs.readFile(new URL('./fixtures/nk1b/hair_table.json', import.meta.url));
+    const references = JSON.parse(tableBytes);
+    assert.equal(references.schema, 'npc5-hair-table/1');
+    assert.equal(hash(tableBytes), '279e887a473ac495d1240688835087bc91f84062a2d095f29513169f897e95ff');
+    for (const [sex, entry] of Object.entries(references.sources)) {
+      assert.equal(entry.sourceSha256, receipt.sources.find(row => row.sex === sex && /N1_(Nam|Nu)\.glb$/.test(row.path)).sha256);
+      const labels = entry.runs.flatMap(([count, label]) => {
+        assert.ok(Number.isSafeInteger(count) && count > 0 && [0, 1].includes(label));
+        return Array(count).fill(label);
+      });
+      assert.equal(labels.length, 29900); assert.equal(hash(Buffer.from(labels)), entry.labelsSha256);
+      assert.ok(Object.values(entry.guardVolumeTrianglesDeleted).every(count => count === 0));
+      assert.equal(new Set(entry.overrides.map(row => row.ordinal)).size, entry.overrides.length);
+      for (const row of entry.overrides) { assert.equal(labels[row.ordinal], row.label); assert.ok(row.reason.length > 0); }
+      if (sex === 'female') assert.equal(labels[19733], 1);
+    }
   });
 });
 
@@ -253,7 +385,9 @@ test('host-evidence: small CPU Blender fixture and both actual twice-built bodie
   const execute = (exe, args, opts = {}) => new Promise((resolve, reject) => execFile(exe, args, { timeout: 180_000, windowsHide: true, maxBuffer: 2 * 1024 ** 2, ...opts }, (err, stdout, stderr) => err ? reject(Object.assign(err, { stdout, stderr })) : resolve({ stdout, stderr })));
   const metrics = {};
   const hairWitness = JSON.parse(await fs.readFile(new URL('./fixtures/nk1b/hair_samples.json', import.meta.url)));
-  const remainingHair = [];
+  const remainingHair = [], qualityFailures = [], partitions = {}, unions = {}, preservation = {}, scalpMasks = {};
+  const references = JSON.parse(await fs.readFile(new URL('./fixtures/nk1b/hair_table.json', import.meta.url)));
+  const sourceReview = {};
   for (const [run, root] of roots.entries()) {
     const manifest = JSON.parse(await fs.readFile(path.join(root, 'MANIFEST.json'))); manifests.push(manifest);
     assert.equal(manifest.family, 'body'); assert.equal(manifest.parts.length, 4); assert.equal(manifest.build.gpu, 0); assert.equal(manifest.build.pythonThreads, 4);
@@ -265,20 +399,67 @@ test('host-evidence: small CPU Blender fixture and both actual twice-built bodie
       assert.equal(result.joints, 24); assert.ok(result.removedHairTriangles > 100); assert.equal(result.capBoundaryError, 0); assert.equal(result.sourceVertices, part.sex === 'M' ? 32450 : 47590);
       assert.ok(audit.headRebake.paintedPixels > 0 && audit.headRebake.protectedPixels > 0);
       assert.equal(audit.headRebake.protectedOriginalSha256, audit.headRebake.protectedRebakedSha256, 'actual eye/brow/mouth/ear pixel union is preserved');
+      const reference = references.sources[part.sex === 'M' ? 'male' : 'female'];
+      assert.equal(reference.sourceSha256, hash(source));
+      const partition = audit.sourceTriangleAudit, labels = partition.triangles.map(row => row[1]);
+      assert.equal(partition.method.id, 'nk1b-reviewed-hair-table/1');
+      assert.equal(labels.length, reference.sourceTriangles);
+      assert.equal(labels.filter(label => label === 0).length, 0, 'full source partition has no unreviewed triangles');
+      assert.equal(hash(Buffer.from(labels)), partition.method.labelsSha256);
+      assert.equal(partition.method.pinnedTableChecked, true);
+      assert.equal(partition.method.hairTableLabelsSha256, reference.labelsSha256);
+      assert.equal(partition.counts.hair.total, reference.counts.deleteHair);
+      for (const region of reference.biologicalWitnesses) for (const id of region.triangles) assert.notEqual(labels[id], 2, `kept ${region.region} witness ${id}`);
+      assert.equal(result.sourceRegions.complete, true);
+      assert.equal(result.sourceRegions.biological.keptRatio, 1, 'every biological triangle stays indexed');
+      assert.equal(result.sourceRegions.hair.keptRatio, 0, 'every hair triangle is removed');
+      assert.equal(result.sourceRegions.boundary.unresolvedVertices, 0);
+      assert.equal(result.sourceRegions.boundary.biologicalVertices, result.sourceRegions.boundary.biologicalRetained, 'every boundary vertex of a kept biological part is indexed');
+      partitions[part.sex] = { ...partition, jsonSha256: hash(Buffer.from(JSON.stringify(partition))) };
+      if (run === 0 && part.variant === 'full') {
+        const diff = m.auditSourceTriangles({ source, body: bytes, audit, includeRows: true });
+        assert.equal(diff.outsideScalpPayloadChanged, 0, 'zero per-triangle attribute hash changes outside the exact scalp mask');
+        assert.equal(diff.outsideScalpNonHairPresenceChanged, 0, 'no non-scalp biological/clothing source triangle is deleted');
+        assert.deepEqual(diff.editedTriangleIds, audit.scalpEditMask.editedTriangleIds);
+        preservation[part.sex] = diff; scalpMasks[part.sex] = audit.scalpEditMask;
+      }
+      unions[`${run}/${part.id}`] = { ...result.scalpUnion, zones: m.auditUnionZones({ body: bytes, audit }) };
+      try { m.auditBody({ source, body: bytes, audit, requireScalpQuality: true }); }
+      catch (error) { result.strictScalpQualityError = String(error.message); }
+      assert.equal(audit.headRebake.legacyProtectedOriginalSha256, reference.legacyProtectedPixelSha256);
+      assert.equal(audit.headRebake.legacyProtectedRebakedSha256, reference.legacyProtectedPixelSha256);
+      sourceReview[part.sex] = result.sourceRegions;
+      for (const failure of result.scalpQuality.failures) qualityFailures.push(`${run}/${part.id}/${failure}`);
       metrics[`${run}/${part.id}`] = result;
       const parsed = m.parseBody(bytes), bindId = parsed.json.skins[0].inverseBindMatrices;
       const albedo = parsed.json.materials[0].pbrMetallicRoughness.baseColorTexture.index;
       const image = parsed.json.images[parsed.json.textures[albedo].source], view = parsed.json.bufferViews[image.bufferView];
       const embeddedPixels = pngPixels(parsed.bin.subarray(view.byteOffset ?? 0, (view.byteOffset ?? 0) + view.byteLength));
       assert.equal(hash(embeddedPixels), audit.headRebake.rebakedPixelSha256, 'actual embedded albedo pixels equal the guarded lossless rebake');
+      const scalpMaterial = parsed.json.materials[parsed.json.meshes[0].primitives[1].material];
+      const scalpImage = parsed.json.images[parsed.json.textures[scalpMaterial.pbrMetallicRoughness.baseColorTexture.index].source];
+      const scalpView = parsed.json.bufferViews[scalpImage.bufferView];
+      const scalpPixels = pngPixels(parsed.bin.subarray(scalpView.byteOffset ?? 0, (scalpView.byteOffset ?? 0) + scalpView.byteLength));
+      assert.equal(audit.headRebake.skinSample.region, 'forehead'); assert.ok(audit.headRebake.skinSample.sampleCount > 0);
+      const scalpWidth = parsed.bin.readUInt32BE((scalpView.byteOffset ?? 0) + 16);
+      const [tx, ty, tw, th] = audit.headRebake.repairAtlasTiles.find(row => row.class === 'scalp').rect;
+      for (let channel = 0; channel < 3; channel++) {
+        for (let y = ty; y < ty + th; y++) for (let x = tx; x < tx + tw; x++) assert.ok(Math.abs(scalpPixels[(y * scalpWidth + x) * 4 + channel] - audit.headRebake.skinSampleRgb[channel]) <= 1, 'actual scalp atlas texels match the original forehead swatch');
+      }
       if (part.sex === 'F') {
         assert.equal(hash(source), hairWitness.sourceSha256);
         const original = m.parseBody(source), sourceTriangles = original.data(original.json.meshes[0].primitives[0].indices).values;
         const rendered = parsed.data(parsed.json.meshes[0].primitives[0].indices).values, renderedRows = new Set();
         for (let i = 0; i < rendered.length; i += 3) renderedRows.add([...rendered.subarray(i, i + 3)].join(','));
+        const capPart = parsed.json.meshes[0].primitives[1], capPoints = parsed.data(capPart.attributes.POSITION).values, capIndices = parsed.data(capPart.indices).values;
+        const sourcePoints = original.data(original.json.meshes[0].primitives[0].attributes.POSITION).values;
+        const weldKey = (points, id) => [0, 1, 2].map(k => Math.round(points[id * 3 + k] * 1e6)).join(',');
+        const capRows = new Set();
+        for (let at = 0; at < capIndices.length; at += 3) capRows.add([...capIndices.subarray(at, at + 3)].map(id => weldKey(capPoints, id)).sort().join('/'));
         for (const sample of hairWitness.samples) {
           assert.deepEqual([...sourceTriangles.subarray(sample.sourceTriangle * 3, sample.sourceTriangle * 3 + 3)], sample.vertices, 'pinned visible-hair witness matches source topology');
           if (renderedRows.has(sample.vertices.join(','))) remainingHair.push(`${run}/${part.id}/sourceTriangle=${sample.sourceTriangle}`);
+          if (capRows.has(sample.vertices.map(id => weldKey(sourcePoints, id)).sort().join('/'))) remainingHair.push(`${run}/${part.id}/primitive1/sourceTriangle=${sample.sourceTriangle}`);
         }
       }
       assert.throws(() => m.auditBody({ source, body: mutate(m, bytes, bindId, 0, .99), audit }), /RIG_BIND/);
@@ -317,6 +498,19 @@ rebaked,pixel_audit=rebake_head_pixels(patch_points,np.array([[0,1,2],[3,4,5]]),
 assert np.array_equal(original,frozen),'rebake modified its source'
 assert np.array_equal(rebaked[:8,:8],original[:8,:8]),'eye pixels changed'
 assert pixel_audit['paintedPixels']>0 and (rebaked[:,:,0]>150).any(),'forehead fringe was not rebaked'
+# A deleted eye triangle must still protect its original overlapping UV pixels.
+overlap_uv=patch_uv.copy();overlap_uv[3:]=overlap_uv[:3]
+protected_rebake,protected_receipt=rebake_head_pixels(patch_points,np.array([[3,4,5]]),overlap_uv,original,np.ones(6),'male',f['crownM'],protection_triangles=np.array([[0,1,2],[3,4,5]]))
+assert np.array_equal(protected_rebake,original),'removal shrank the original eye protection footprint'
+assert protected_receipt['legacyProtectedOriginalSha256']==protected_receipt['legacyProtectedRebakedSha256']
+from body import load_hair_table
+sample_triangles=np.array([[0,1,2],[1,2,3],[2,3,4]],dtype=np.int32)
+entry={'sourceSha256':'1'*64,'sourceIndexSha256':hashlib.sha256(sample_triangles.astype('<u4').tobytes()).hexdigest(),'sourceTriangles':3,'runs':[[1,0],[1,1],[1,0]],'labelsSha256':hashlib.sha256(bytes([0,1,0])).hexdigest(),'overrides':[{'ordinal':2,'label':0,'reason':'keep skin'}]}
+mask,index_hash=load_hair_table(sample_triangles,entry,'1'*64,{'status':'accepted'})
+assert mask.tolist()==[False,True,False]
+entry['overrides'][0]['label']=1
+try: load_hair_table(sample_triangles,entry,'1'*64,{});raise AssertionError('forged override accepted')
+except ValueError: pass
 print('NPC5_REBAKE_FEATURE_GUARD_PASS')
 def detailed_signature(file):
  bpy.ops.wm.open_mainfile(filepath=str(file));rows=[]
@@ -341,7 +535,7 @@ result=json.loads((root/'fixture-result.json').read_text());result['blendDetaile
 print('NPC5_DECODED_BLEND_ATTRIBUTES_PASS')
 `;
   const scriptPath = path.join(temp, 'fixture.py'); await fs.writeFile(scriptPath, script + socketFixture);
-  const result = await execute(process.env.NPC5_BLENDER ?? 'C:/Program Files/Blender Foundation/Blender 5.2/blender.exe', ['--background', '--threads', '4', '--factory-startup', '--disable-autoexec', '--python-exit-code', '1', '--python', scriptPath], { env: { ...process.env, OMP_NUM_THREADS: '4', OPENBLAS_NUM_THREADS: '4' } });
+  const result = await execute(process.env.NPC5_BLENDER ?? process.env.BLENDER_PATH ?? 'C:/Program Files/Blender Foundation/Blender 5.2/blender.exe', ['--background', '--threads', '4', '--factory-startup', '--disable-autoexec', '--python-exit-code', '1', '--python', scriptPath], { env: { ...process.env, OMP_NUM_THREADS: '4', OPENBLAS_NUM_THREADS: '4' } });
   await fs.writeFile(path.join(E, 'small-fixture.log'), result.stdout + result.stderr);
   assert.match(result.stdout, /NPC5_SMALL_FIXTURE_PASS/);
   assert.match(result.stdout, /NPC5_SOCKET_UNITS_PASS/);
@@ -349,6 +543,11 @@ print('NPC5_DECODED_BLEND_ATTRIBUTES_PASS')
   assert.match(result.stdout, /NPC5_DECODED_BLEND_ATTRIBUTES_PASS/);
   metrics.fixture = JSON.parse(await fs.readFile(path.join(temp, 'fixture-result.json')));
   await fs.writeFile(path.join(E, 'host-evidence.json'), JSON.stringify(metrics, null, 2) + '\n');
-  await fs.writeFile(path.join(E, 'scalp-quality.json'), JSON.stringify({ schema: 'npc5-scalp-quality/1', remainingHair, coverage: 'minimum pinned visible-card witness; complete hair/skin and cap-join review remains required' }, null, 2) + '\n');
+  await fs.writeFile(path.join(E, 'source-partition.json'), JSON.stringify({ schema: 'npc5-total-source-partition/1', sources: partitions }, null, 2) + '\n');
+  await fs.writeFile(path.join(E, 'union-audit.json'), JSON.stringify(unions, null, 2) + '\n');
+  await fs.writeFile(path.join(E, 'source-triangle-hash-diff.json'), JSON.stringify({ schema: 'npc5-source-triangle-hash-diffs/1', sources: preservation }, null, 2) + '\n');
+  await fs.writeFile(path.join(E, 'scalp-mask.json'), JSON.stringify({ schema: 'npc5-scalp-edit-masks/1', sources: scalpMasks }, null, 2) + '\n');
+  await fs.writeFile(path.join(E, 'scalp-quality.json'), JSON.stringify({ schema: 'npc5-scalp-quality/2', remainingHair, qualityFailures, sourceReview, coverage: 'Every source ordinal classified by the documented UV-component/anatomical method, constrained by independent sparse witnesses. Strict global union and visual acceptance remain separate gates.' }, null, 2) + '\n');
   assert.deepEqual(remainingHair, [], 'FEATURE: scalp still renders the pinned visible hair card beside the female eye');
+  assert.deepEqual(qualityFailures, [], 'FEATURE: scalp needs complete source classification, a resolved biological boundary and a manifold source+cap union with continuous normals');
 });
