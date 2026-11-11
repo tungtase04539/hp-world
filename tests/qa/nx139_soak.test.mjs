@@ -98,6 +98,16 @@ test('NX139 rejects slow acquisition even when the command was sent on schedule'
   }
 });
 
+test('NX139 acquisition-end timestamps must cover every row when supplied', () => {
+  for (const remove of [row => { delete row.readEndS; }, row => { row.readEndS = undefined; }]) {
+    const rows = series(i => ({ readEndS: i * 30 + .5 }));
+    remove(rows[20]);
+    const result = analyzeSoak(rows);
+    assert.equal(result.ok, false, 'A partially timed series cannot certify complete acquisition');
+    assert.ok(result.issues.some(issue => issue.includes('sample 20') && issue.includes('acquisition')));
+  }
+});
+
 test('NX139 rejects late CDP receipts and incomplete host acquisition bounds', () => {
   const timed = () => series(i => ({ readEndS: i * 30 + .4,
     hostReadStartS: i * 30 + .01, hostCoreReadEndS: i * 30 + .2, hostReadEndS: i * 30 + .5 }));

@@ -36,8 +36,15 @@ export function createVehicleState({backend, clock, tables, defaults = {}, kindR
   function applyEffects() {
     if (!lease || disposed) return;
     const e = runningEffects(prediction(records.get(selected)), config);
-    lease.v.accel = lease.accel * e.accelMul;
-    lease.v.speed = e.stalled ? Math.min(lease.speed, e.pushSpeedMs) : lease.speed;
+    // A mismatch suspends only that scalar until our last-written value returns.
+    if (lease.wroteAccel === undefined || lease.v.accel === lease.wroteAccel) {
+      lease.v.accel = lease.accel * e.accelMul;
+      lease.wroteAccel = lease.v.accel;
+    }
+    if (lease.wroteSpeed === undefined || lease.v.speed === lease.wroteSpeed) {
+      lease.v.speed = e.stalled ? Math.min(lease.speed, e.pushSpeedMs) : lease.speed;
+      lease.wroteSpeed = lease.v.speed;
+    }
   }
   function changed() {
     applyEffects();
@@ -45,7 +52,8 @@ export function createVehicleState({backend, clock, tables, defaults = {}, kindR
   }
   function restore() {
     if (!lease) return;
-    lease.v.accel = lease.accel; lease.v.speed = lease.speed;
+    if (lease.wroteAccel === undefined || lease.v.accel === lease.wroteAccel) lease.v.accel = lease.accel;
+    if (lease.wroteSpeed === undefined || lease.v.speed === lease.wroteSpeed) lease.v.speed = lease.speed;
     if (lease.r.activeHook === lease.hook) lease.r.activeHook = null;
     if (lease.v.v2onBump === lease.hook) {
       if (lease.hadHook) lease.v.v2onBump = lease.prior;
@@ -114,7 +122,8 @@ export function createVehicleState({backend, clock, tables, defaults = {}, kindR
         }
       };
       r.activeHook = hook;
-      lease = {r, v, accel: v.accel, speed: v.speed, prior, hadHook, hook}; v.v2onBump = hook;
+      lease = {r, v, accel: v.accel, speed: v.speed, wroteAccel: undefined, wroteSpeed: undefined, prior, hadHook, hook};
+      v.v2onBump = hook;
     }
     changed(); return Object.freeze({ok: true, reporting: true});
   }

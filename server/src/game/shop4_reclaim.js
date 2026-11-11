@@ -2,6 +2,7 @@
 import {inactivityStep} from '../../../js/shared/v2/own.js';
 import {vnDay} from '../../../js/shared/v2/clock.js';
 import {offerShopLots} from './shop4_queue.js';
+import {writeShopInactivityNotice} from './v2/notices.js';
 export function createShop4Reclaim({shop}){
  return Object.freeze({async run(){
   const day=vnDay(shop.now());let count=0;
@@ -21,7 +22,7 @@ export function createShop4Reclaim({shop}){
     ...(e.kind==='front_refund'?{reference:{lotId:e.lotId,purchaseKey:e.purchaseKey}}:{})}));
    await shop.pay(q,newMoves,{defer:true});
    after=offerShopLots(after,shop.now(),emits);
-   for(const n of after.mail.slice(before.mail.length))emits.push(['v2.till.filled',{accountId:id,shopId:n.lotId,amount:0}]);
+   for(const n of after.mail.slice(before.mail.length))await writeShopInactivityNotice(q,n,{lot:before.lots[n.lotId],rules:shop.tables.shops.inactivity});
    await shop.save(q,before,after);await shop.flush(q,id);
    for(const lot of candidates)if(!old.includes(lot.id)){
     await q.query('INSERT INTO v2_shop4_reclaim_runs VALUES($1,$2,$3)',[lot.id,day,lot.claimSerial]);count++;

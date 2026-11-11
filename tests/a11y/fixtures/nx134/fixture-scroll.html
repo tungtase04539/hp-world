@@ -1,0 +1,21 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Phone scroll context</title>
+<style>
+body { margin: 0; height: 1800px; background: white; }
+#phone { position: fixed; top: 40px; left: 120px; width: 320px; height: 360px; }
+.phoneShell { height: 100%; display: flex; flex-direction: column; overflow: hidden; }
+.phoneAppHeader { height: 64px; flex: none; background: white; z-index: 2; }
+#phoneScreen { flex: 1; min-height: 0; overflow: auto; }
+.sticky { position: sticky; top: 0; height: 54px; background: white; z-index: 1; }
+.gap { height: 460px; }
+button { display: block; width: 180px; height: 44px; margin: 12px; border: 1px solid black; background: white; }
+button:focus-visible { outline: 3px solid blue; }
+#zero { width: 0; height: 0; padding: 0; margin: 0; border: 0; }
+</style>
+<div id="fixture"><section id="phone"><div class="phoneShell">
+<header class="phoneAppHeader"><button id="back">Back</button></header>
+<main id="phoneScreen"><div class="sticky">Sticky title</div><button id="top">First action</button>
+<div class="gap"></div><button id="bottom">Last action</button><div class="gap"></div>
+<button id="zero" aria-label="Zero rectangle"></button>
+<div style="display:none"><button id="display-none">Hidden action</button></div>
+<div inert><button id="inert">Inert action</button></div>
+</main></div></section></div></html>
