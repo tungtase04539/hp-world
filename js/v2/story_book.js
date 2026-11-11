@@ -5,6 +5,7 @@ import { questNpcPublicPoints } from '../quest_mapbridge.js';
 import { LEGACY_SIDE_ARC } from '../shared/v2/story/side_arcs.js';
 import { chapterQuestId, sideQuestId, GROUP_IDS } from '../shared/v2/story/ids.js';
 import { vnDay } from '../shared/v2/clock.js';
+import { resolveStoryNpcTarget } from '../shared/v2/story/npc_targets.js';
 
 const tr = (lang, vi, en) => lang === 'en' ? en : vi;
 const text = (value, lang) => typeof value === 'string' ? value : value?.[lang] ?? value?.vi ?? '';
@@ -128,39 +129,72 @@ export function createV2StoryView({ ctx, host, solo, qnet, catalog, progress, or
   const el = shell(host, 'v2-story-scene'); let selected, busy = false, message = '', controls = [];
   const landmarks = Object.fromEntries(ctx.signs.map(s => [s.lm.id, s.lm]));
   const npcs = ctx.quest3Content.npcs?.npcs ?? [], points = questNpcPublicPoints(npcs, landmarks);
-  const point = target => target?.npcId ? points[target.npcId] : landmarks[target?.landmarkId];
+  const canonical = target => typeof target?.npcId === 'string' && target.npcId.startsWith('npc.');
+  let frame, availability;
+  const readSnapshot = () => { try { return ctx.npc80?.snapshot?.() ?? null; } catch { return null; } };
+  // The owner starts/replaces/disposes NPC80 independently of this view. Read
+  // the current service once per operation, sharing it with nested presence/UI.
+  const withSnapshot = (run, snapshot) => {
+    if (frame) return run();
+    frame = { snapshot: snapshot === undefined ? readSnapshot() : snapshot };
+    try { return run(); } finally { frame = null; }
+  };
+  const position = target => canonical(target) ? resolveStoryNpcTarget(target, { snapshot: frame?.snapshot ?? null })
+    : target?.npcId ? points[target.npcId] : landmarks[target?.landmarkId];
+  const point = target => { const p = position(target); return canonical(target) && !p?.talkable ? null : p; };
   const presence = createStoryPresence({ resolveTarget: point });
   const npcOpen = id => {
+    if (canonical({ npcId: id })) return !!point({ npcId: id });
     const row = npcs.find(n => n.id === id), hour = ctx.dayNight.hours;
     return !!row && (row.hourRanges ?? [row.hours]).filter(Boolean).some(([a, b]) => a < b ? hour >= a && hour < b : hour >= a || hour < b);
   };
   const state = () => progress().filter(p => p.questId === selected && (p.status === 'active' || p.status === 'done' || p.choices?.definition?.repeat?.mode !== 'daily' || p.cycle === vnDay(Date.now()))).at(-1);
   const definition = () => state()?.choices?.definition ?? catalog().find(q => q.id === selected);
-  const context = () => ({ gameHour: Math.floor(ctx.dayNight.hours), position: ctx.pState.pos, presence, resolveTarget: point, npcOpen, dialogues: ctx.quest3Content.dialogues?.dialogues ?? [] });
+  const context = () => ({ gameHour: Math.floor(ctx.dayNight.hours), position: ctx.pState.pos, presence, resolveTarget: position, npcOpen, dialogues: ctx.quest3Content.dialogues?.dialogues ?? [] });
   const close = () => { el.hidden = true; presence.reset(); refresh(); };
   const gated = (label, kind, q, target, optionId, dwell = false) => {
-    const control = button(el, label, () => act(kind, q, optionId));
+    const control = button(el, label, () => { if (!control.disabled) return act(kind, q, optionId); });
     controls.push({ control, target, dwell, schedule: ['start', 'choice', 'talk'].includes(kind) }); return control;
   };
   async function act(kind, q, optionId) {
-    if (busy) return; busy = true; message = ''; tick();
+    if (busy) return;
+    const snapshot = readSnapshot(); busy = true; message = ''; withSnapshot(tick, snapshot);
     try {
       if (qnet) {
-        const result = await qnet.intent({ kind, targetId: q.id, ...(optionId ? { optionId } : {}) });
+        const result = await withSnapshot(() => qnet.intent({ kind, targetId: q.id, ...(optionId ? { optionId } : {}) }), snapshot);
         if (!result?.ok) throw new Error('quest_unavailable');
-        const content = await qnet.catalog(); receive({ ...result.data, ...(content?.ok ? { catalog: content.data.quests } : {}) });
+        const content = await withSnapshot(() => qnet.catalog(), snapshot);
+        withSnapshot(() => receive({ ...result.data, ...(content?.ok ? { catalog: content.data.quests } : {}) }), snapshot);
       } else {
-        const c = context();
-        if (kind === 'start' && (!presence.verify(c.position, q.giver) || q.giver?.npcId && !npcOpen(q.giver.npcId))) throw new Error('location_or_schedule');
-        const result = kind === 'start' ? solo.startQuest(q, c) : kind === 'claim' ? solo.claimQuest(q) : solo.performStory(q, { kind, optionId }, c);
-        if (!result.ok) throw new Error(result.reason);
-        origin()?.advanceFacts([q]);
+        withSnapshot(() => {
+          const c = context();
+          if (kind === 'start' && (!presence.verify(c.position, q.giver) || q.giver?.npcId && !npcOpen(q.giver.npcId))) throw new Error('location_or_schedule');
+          const result = kind === 'start' ? solo.startQuest(q, c) : kind === 'claim' ? solo.claimQuest(q) : solo.performStory(q, { kind, optionId }, c);
+          if (!result.ok) throw new Error(result.reason);
+          origin()?.advanceFacts([q]);
+        }, snapshot);
       }
     } catch (_) { message = tr(lang(), 'Chưa thể tiếp tục bước này. Kiểm tra chỗ hẹn và điều kiện trong sổ nhé.', 'This step is not ready. Check its meeting point and notebook requirements.'); }
-    finally { busy = false; render(); refresh(); }
+    finally { busy = false; withSnapshot(() => { render(); refresh(); }, snapshot); }
   }
   function render() {
     if (el.hidden || !selected) return;
+    return withSnapshot(renderFrame);
+  }
+  function meetingLine(target, language, mentor = false) {
+    if (!target || point(target)) return;
+    if (canonical(target)) {
+      const p = position(target);
+      node('p', el, p?.activity === 'sleep'
+        ? tr(language, 'Người hẹn đang ngủ. Hãy quay lại khi họ thức nhé.', 'Your contact is asleep. Come back when they are awake.')
+        : frame.snapshot?.status === 'loading'
+          ? tr(language, 'Đang tải thông tin chỗ hẹn. Hãy chờ một chút nhé.', 'Loading meeting information. Please wait a moment.')
+          : tr(language, 'Chưa có thông tin chỗ hẹn. Hãy thử lại sau nhé.', 'Meeting information is unavailable. Please try again shortly.'));
+    } else node('p', el, mentor
+      ? tr(language, 'Chỗ hẹn với người dẫn chưa mở trong bản hiện tại.', 'The mentor meeting point is not available in this build.')
+      : tr(language, 'Chỗ hẹn này chưa mở trong bản hiện tại.', 'This meeting point is not available in this build.'));
+  }
+  function renderFrame() {
     const q = definition(), p = state(), language = lang(); controls = []; el.replaceChildren(); el.dataset.questId = selected;
     button(el, tr(language, 'Đóng', 'Close'), close);
     if (!q) { node('p', el, tr(language, 'Cảnh này chưa có trong danh sách hiện tại.', 'This scene is not in the current catalog.')); return; }
@@ -172,7 +206,7 @@ export function createV2StoryView({ ctx, host, solo, qnet, catalog, progress, or
       const gate = solo ? eligible(q, { age: 18, doneQuests: progress().filter(p => ['done', 'claimed'].includes(p.status)).map(p => p.questId), ...origin().v2State() }, { gameHour: Math.floor(ctx.dayNight.hours), utcMs: Date.now() }) : true;
       const start = gated(tr(language, 'Bắt đầu cảnh', 'Start scene'), 'start', q, q.giver);
       if (!gate) { start.dataset.locked = 'true'; node('p', el, tr(language, 'Cần mở điều kiện của cảnh trong sổ.', 'Unlock the scene requirements in the notebook.')); }
-      if (q.giver.npcId && !point(q.giver)) node('p', el, tr(language, 'Chỗ hẹn với người dẫn chưa mở trong bản hiện tại.', 'The mentor meeting point is not available in this build.'));
+      if (q.giver.npcId) meetingLine(q.giver, language, true);
     } else if (p.status === 'done' || p.status === 'claimed') {
       if (p.status === 'done') button(el, tr(language, 'Hoàn tất cảnh', 'Complete scene'), () => act('claim', q));
       const next = catalog().find(candidate => candidate.requires?.questDone === q.id);
@@ -185,6 +219,7 @@ export function createV2StoryView({ ctx, host, solo, qnet, catalog, progress, or
         if (n && (!solo || dialogueNodeAllowed(n, origin().v2State(), { gameHour: Math.floor(ctx.dayNight.hours) }))) {
           if (n.speakerName) node('h3', el, text(n.speakerName, language)); node('p', el, text(n.text, language));
           for (const option of n.options ?? []) gated(text(option.text, language), 'choice', q, dialogue.target, option.id);
+          meetingLine(dialogue.target, language);
         }
       } else if (step) {
         node('p', el, text(step.text, language));
@@ -193,20 +228,33 @@ export function createV2StoryView({ ctx, host, solo, qnet, catalog, progress, or
             const option = branch === step ? undefined : `branch.${branch.id}`;
             const target = branch.target ?? (['talk', 'choice', 'wait'].includes(branch.kind) ? q.giver : undefined);
             gated(text(branch.text, language), branch.kind, q, target, option, ['goto', 'wait', 'collect', 'deliver'].includes(branch.kind));
-            if (target && !point(target)) node('p', el, tr(language, 'Chỗ hẹn này chưa mở trong bản hiện tại.', 'This meeting point is not available in this build.'));
+            meetingLine(target, language);
           } else node('p', el, tr(language, 'Hoàn thành bước này trong phố. Sổ cập nhật khi có xác nhận.', 'Complete this step in the city. The notebook updates after confirmation.'));
         }
       }
     }
     if (message) node('p', el, message).setAttribute('role', 'status');
-    tick();
+    availability = availabilityKey();
+    updateControls(q);
   }
-  function tick() {
-    if (el.hidden) return;
-    const q = definition(); if (!q) return;
+  function availabilityKey() {
+    const targets = [...new Set(controls.filter(({ target }) => canonical(target)).map(({ target }) => target.npcId))];
+    return JSON.stringify([frame.snapshot?.status ?? 'unavailable', ...targets.map(id => {
+      const p = position({ npcId: id }); return [id, !!p, p?.talkable === true];
+    })]);
+  }
+  function updateControls(q) {
     presence.sample(ctx.pState.pos, storyTargets([q]));
     for (const { control, target, dwell, schedule } of controls) control.disabled = busy || control.dataset.locked === 'true' || !presence.verify(ctx.pState.pos, target, dwell) || schedule && !!target?.npcId && !npcOpen(target.npcId);
   }
+  function tick() {
+    if (el.hidden) return;
+    return withSnapshot(() => {
+      const q = definition(); if (!q) return;
+      if (availability !== availabilityKey()) renderFrame();
+      else updateControls(q);
+    });
+  }
   el.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
-  return { show(id) { selected = id; el.hidden = false; message = ''; presence.reset(); render(); el.querySelector('button')?.focus(); }, render, tick, hide() { el.hidden = true; presence.reset(); }, destroy() { el.remove(); presence.reset(); }, get element() { return el; } };
+  return { show(id) { selected = id; el.hidden = false; message = ''; presence.reset(); render(); el.querySelector('button')?.focus(); }, render, tick, hide() { el.hidden = true; presence.reset(); }, destroy() { el.hidden = true; el.remove(); presence.reset(); }, get element() { return el; } };
 }

@@ -1,7 +1,7 @@
 // G8 authority. Accounts are locked in sorted order, then the shop namespace and lot.
 // The namespace lock also serializes intersecting cart areas, queues and reclaim.
 import fs from 'node:fs';
-import {createHash,randomUUID} from 'node:crypto';
+import {createHash,createHmac,randomUUID} from 'node:crypto';
 import {createOwnershipState,queuePosition,passiveCap,recordActivity} from '../../../js/shared/v2/own.js';
 import {vnDay,isDayPlayed,gameHourFloat,realMsUntilGameHour} from '../../../js/shared/v2/clock.js';
 import {dailyCap,rankOf,freezeData,ledgerLimit} from '../../../js/shared/v2/econ.js';
@@ -11,6 +11,10 @@ import {applyShopIntent,validateShopIntent,shopFingerprint,shopView,shopAccount,
 import {ledger} from './quest3_store.js';
 import {createPassive} from './passive.js';
 import {v2bus} from './v2/bus.js';
+import {zoneOf} from '../../../js/shared/v2/world/objects.js';
+export const SHOP_OCCUPANCY_SCHEMA = 'shop-occupancy/1';
+// Transport bounds, independent of ownership limits and economy rules.
+const MAX_ROWS=1000,MAX_BYTES=262144;
 export const shop4Fail=(code,status=409)=>{throw Object.assign(new Error(code),{status});};
 const checked=result=>{if(!result||result.ok===false)shop4Fail(result?.code??'invalid_state');return result;};
 const plainJSON=value=>JSON.stringify(value);
@@ -20,8 +24,10 @@ const device=value=>value?createHash('sha256').update(value).digest('hex'):'';
 export function loadShop4Tables(){return Object.fromEntries(['economy','shops','fleet','jobs','places'].map(name=>[name,JSON.parse(fs.readFileSync(new URL(`../../../content/v2/${name}.json`,import.meta.url),'utf8'))]));}
 export function createShop4({db,position=async()=>null,now=Date.now,tables=loadShop4Tables(),adapter,
  lotDoor=()=>null,frontDoors=()=>[],hotspots=()=>tables.places?.cartHotspots??[],weather=()=> 'clear',
- passive:sharedPassive,capSources=[],soState=async()=>null,bus=v2bus}={}){
+ passive:sharedPassive,capSources=[],soState=async()=>null,bus=v2bus,transitGeo}={}){
  tables=freezeData(structuredClone(tables));
+ let occupancyGeo=transitGeo;
+ const occupancyKey=randomUUID();
  const passive=sharedPassive??createPassive({tables,now});
  const ownCap=async(q,id)=>({shopLevel:(await q.one('SELECT level FROM v2_shop4_accounts WHERE account_id=$1',[id]))?.level??1,
   shops:(await rows(q,'SELECT kind,open FROM v2_shop4_holders WHERE account_id=$1',[id])).map(r=>({place:r.kind,open:r.open})),fleet:[]});
@@ -213,11 +219,44 @@ export function createShop4({db,position=async()=>null,now=Date.now,tables=loadS
   }
   await save(q,input,s);return s;
  }
+ async function occupancy(area){
+  if(typeof area!=='string'||!/^K[1-8]$/.test(area))shop4Fail('area_unavailable');
+  occupancyGeo??=JSON.parse(fs.readFileSync(new URL('../../../content/v2/transit_geo.json',import.meta.url),'utf8'));
+  // Deliberately outside read()/locked(): those paths seed, settle and accrue.
+  const persisted=await rows(db,`SELECT h.lot_id,h.kind,h.open,h.data->'position' AS position,h.data->>'shopType' AS shop_type
+   FROM v2_shop4_holders h JOIN v2_shop4_lots l USING(lot_id)`);
+  const publicRows=[];
+  for(const row of persisted){
+   const lotArea=/^lot\.(k[1-8])\./.exec(row.lot_id)?.[1].toUpperCase();
+   if(!lotArea)continue;
+   let id=row.lot_id,lotId=row.lot_id,rowArea=lotArea,position=null;
+   if(row.kind==='cart'){
+    const p=row.position;if(!Number.isFinite(p?.x)||!Number.isFinite(p?.z))continue;
+    rowArea=zoneOf({transit_geo:occupancyGeo},p.x,p.z);
+    if(typeof rowArea!=='string'||!/^K[1-8]$/.test(rowArea))continue;
+    id='cart_'+createHmac('sha256',occupancyKey).update(row.lot_id).digest('hex').slice(0,16);
+    lotId=null;position={x:p.x,z:p.z};
+   }else if(row.kind==='front'||row.kind==='stall'){
+    if(rowArea!==area)continue;
+    const p=await lotDoor(row.lot_id);
+    if(Number.isFinite(p?.x)&&Number.isFinite(p?.z))position={x:p.x,z:p.z};
+   }else continue;
+   if(rowArea!==area)continue;
+   publicRows.push({id,lotId,kind:row.kind,area:rowArea,open:row.open,
+    shopType:Object.hasOwn(SHOP_TYPE_META,row.shop_type)?row.shop_type:null,position});
+   if(publicRows.length>MAX_ROWS)shop4Fail('occupancy_overflow',503);
+  }
+  publicRows.sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
+  const revision=createHash('sha256').update(shopFingerprint({schema:SHOP_OCCUPANCY_SCHEMA,area,rows:publicRows})).digest('hex');
+  const result={ok:true,schema:SHOP_OCCUPANCY_SCHEMA,area,revision,rows:publicRows};
+  if(Buffer.byteLength(JSON.stringify(result),'utf8')>MAX_BYTES)shop4Fail('occupancy_overflow',503);
+  return result;
+ }
  async function state(id){return locked([id],async(q,emits)=>{await flush(q,id);const s=await accrue(q,id,await read(q,id),Math.floor(now()),emits);return {...shopView(tables,s,id,now()),pending:(await rows(q,'SELECT ledger_key,amount,source FROM v2_shop4_settlements WHERE account_id=$1 AND NOT paid',[id]))};});}
  async function tick(){
   const ids=(await rows(db,'SELECT DISTINCT account_id FROM v2_shop4_holders WHERE open ORDER BY account_id')).map(row=>row.account_id);
   for(const id of ids)await locked([id],async(q,emits)=>{await accrue(q,id,await read(q,id),Math.floor(now()),emits);});
   return {ok:true,accounts:ids.length};
  }
- return Object.freeze({state,command,tables,now,db,read,save,pay,flush,locked,passive,earnedToday,lotDoor,accrue,tick});
+ return Object.freeze({occupancy,state,command,tables,now,db,read,save,pay,flush,locked,passive,earnedToday,lotDoor,accrue,tick});
 }
