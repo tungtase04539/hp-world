@@ -1,6 +1,6 @@
 # NXJcc — CSS xuất thân và nghiệm thu render NX43 trên Mac
 
-Sửa lỗi Start nằm ngoài màn hình thấp bằng CSS có phạm vi `.v2-origin-layer`. Nghiệm thu tổng thể còn mở do focus native khi đang lưu. Không thay authority, API, save, copy, sáu lựa chọn, `pickerLayout`, mã state của NXJa hay notebook.
+Sửa lỗi Start nằm ngoài màn hình thấp bằng CSS có phạm vi `.v2-origin-layer` và hai layout hooks để cuộn control đang focus vào vùng nhìn thấy. Nghiệm thu tổng thể còn mở do focus native khi đang lưu. Không thay authority, API, save, copy, sáu lựa chọn, `pickerLayout`, mã state của NXJa hay notebook.
 
 ## Nguồn, admission và đầu vào
 
@@ -24,9 +24,11 @@ Hồi quy native mới `tests/v2/fixtures/nxjc/rendered.test.mjs` cũng chạy t
 
 Rules của I1 phone áp `.v2-origin` thành relative/height:auto/max-height:none/overflow:visible và body thành flex dọc; các rule layout cũ có specificity thấp hơn. Bởi vậy chỉ quy trách nhiệm cho hai hàng card 150px là chưa đủ. Số đo trước/sau chứng minh việc giới hạn overlay và khôi phục grid cần đi cùng nhau.
 
-CSS khôi phục kích thước/position của **overlay** trong shell I1, thêm hàng `minmax(0,1fr)` và `min-height:0`, trả scrolling vào choices/detail; giữ footer ngoài phần scroll và vị trí riêng của desktop/portrait. Padding dùng `env(safe-area-inset-*)`; confirmation có vùng scroll được giới hạn. Embedded profile vẫn dùng flow của I1. Không hạ cỡ chữ, đổi token/art/copy hoặc giấu nội dung. Notebook từ comment/rules `.v2-story-book` trở xuống và shared selector của notebook giữ nguyên byte. `js/phone/origin.js` hoàn toàn không đổi.
+CSS khôi phục kích thước/position của **overlay** trong shell I1, thêm hàng `minmax(0,1fr)` và `min-height:0`, trả scrolling vào choices/detail; giữ footer ngoài phần scroll và vị trí riêng của desktop/portrait. Padding dùng `env(safe-area-inset-*)`; confirmation có vùng scroll được giới hạn. Embedded profile vẫn dùng flow của I1. Không hạ cỡ chữ, đổi token/art/copy hoặc giấu nội dung. Notebook từ comment/rules `.v2-story-book` trở xuống và shared selector của notebook giữ nguyên byte.
 
-Sau sửa ở cùng real page 640×360: Start `(432,292,196,56)`, bottom=348; ba điểm hit đều là button. Sáu choice và toàn bộ 36 cặp label/value của mỗi hàng đo đều được cuộn tới và hit test. Probe lưu cả trước và sau scrolling.
+Final review phát hiện probe bàn phím ban đầu mới kiểm `:focus-visible`/outline, chưa đo clipping của control đang focus. Probe đã bổ sung giao của rect với visualViewport và mọi ancestor overflow, ba hit points trong phần còn thấy, cùng scroll offsets. Lượt `focus-before-hook` chứng minh End chọn `tai_xe` tại real 640×360 nhưng visible width=0; EN resize về grid chỉ còn 26px chiều cao của card được focus. Đây là lỗi layout sau khi giới hạn scroll pane. Hai hooks nhỏ trong `origin.js` gọi `scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'})` sau focus chọn card và sau restore focus thành công; không đổi control nhận focus hoặc state. Lượt `focus-after-hook` chạy cùng phép đo đạt 16/16 keyboard records và cả hai selection-resize rows. Audit loại đúng hai đoạn hook rồi so toàn bộ source còn lại với BASE, chứng minh copy, `pickerLayout` và NXJa state không đổi.
+
+Sau sửa ở cùng real page 640×360: root fixed đúng 640×360; body computed grid với hàng 208px thay cho flex cao 646px; choices giữ nguyên hai hàng 150px + gap 12px, nhưng nằm trong scrollport 332×208, scroll content 624×312. Start `(432,292,196,56)`, bottom=348; ba điểm hit đều là button. Sáu choice và toàn bộ 36 cặp label/value của mỗi hàng đo đều được cuộn tới và hit test (504 cặp trên 14 real rows). Probe lưu cả trước và sau scrolling.
 
 ## Matrix real page
 
@@ -47,9 +49,9 @@ Mỗi hàng ghi rect/hit tests Start, enabled, sáu card, 44px controls/56px Sta
 
 Kết quả source QA cuối: **14/14 real rows**, **16/16 keyboard records**, calibration **28/28 coordinates**; **50/54 state rows**. Bốn state FAIL đều là `harness-{vi,en}-{pending,legacy-pending}: tabContained`. `after.log` thoát 1 đúng cổng fail-closed. Hồi quy riêng `regression-after.tap`: 0 pass / 1 fail / 0 skip; Start geometry/hit assertions đã qua, assertion tổng vẫn FAIL vì bốn cổng này. Không nhận test mới là xanh.
 
-CSS candidate SHA-256: `ce3c91500f56ee7b28d4271b5bbf0f9ed74a4f3c00b86fce001a3d59454a55e7`. Toàn bộ origin JS giữ SHA-256 `662147e2e167ee3d4216c646a632efafca09a354d7080759e40b33342f1c91a0`; notebook suffix giữ `af7d18c7d65160481cc010487cc352bb85158988e6f57ce2e66f37675711e54d`.
+CSS candidate SHA-256: `ce3c91500f56ee7b28d4271b5bbf0f9ed74a4f3c00b86fce001a3d59454a55e7`. Origin JS sau hai layout hooks: `307e27bb3490e6a14d22f5f829aaa4c986617557c449b4fc1b011d282587b988` (BASE: `662147e2e167ee3d4216c646a632efafca09a354d7080759e40b33342f1c91a0`); notebook suffix giữ `af7d18c7d65160481cc010487cc352bb85158988e6f57ce2e66f37675711e54d`.
 
-Đã xem **785 PNG native**, 235 ảnh có hash khác nhau, qua 59 contact sheets PNG và xem trực tiếp các ảnh native tiêu biểu, gồm cả hai desktop language cuối. Desktop được thu nhỏ khi trình bày contact sheet; bản native không sửa. `image-inspection.json`/`image-inventory.json` nối từng screenshot với SHA-256 và bản xem; duplicate byte dùng chung inspection. `attempt-relocations.json` giữ mapping các lượt thử đã chuyển tên thư mục, không sửa raw JSON hoặc ảnh gốc. Ảnh có cả biến thể token sáng/tối; không suy chất lượng thẩm mỹ hoặc pixel parity từ các ảnh này.
+Đã xem **1117 PNG native**, 276 ảnh có hash khác nhau, qua 70 contact sheets PNG và xem trực tiếp các ảnh native tiêu biểu, gồm cả hai desktop language cuối và EN selection-resize sau hook. Desktop được thu nhỏ khi trình bày contact sheet; bản native không sửa. `image-inspection.json`/`image-inventory.json` nối từng screenshot với SHA-256 và bản xem; duplicate byte dùng chung inspection. `attempt-relocations.json` giữ mapping các lượt thử đã chuyển tên thư mục, không sửa raw JSON hoặc ảnh gốc. Ảnh có cả biến thể token sáng/tối; không suy chất lượng thẩm mỹ hoặc pixel parity từ các ảnh này.
 
 ## Harness state và bàn phím native
 
@@ -57,7 +59,7 @@ Harness chỉ dùng cho state có kiểm soát. Nó sao chép ordered stylesheet
 
 Kiểm VI/EN gồm selection qua resize; confirmation legacy/Review/accept; unresolved choose giữ disabled và notice đang lưu; chỉ một choose dù click lặp; reject đưa retry vào DOM live; retry commit; readonly/Continue/conflict; close trước resolve/reject không callback/ghi DOM tiếp; giữ external focus. Tổng cộng 54 state rows: 28 hàng confirmation/retry ở đủ viewport/zoom/insets của matrix và 26 hàng chuyển trạng thái. Các raw state rows giữ geometry/hit tests/call counts, phím thật và ảnh.
 
-Native keyboard Arrow/Home/End và Tab/Shift+Tab được đo trên từng real-page matrix row, đủ ba layout family, zoom và insets; confirmation của 14 viewport state rows cũng có vòng Tab native riêng. Khi saving vô hiệu hóa nút đang focus, native focus rơi khỏi cây mới; Tab có thể ra ngoài dialog. Legacy saving không còn control enabled trong alertdialog, selector Tab hiện tại không có đích. Lỗi native này nằm ở logic state/focus của module NXJa không đổi, ngoài giới hạn layout-hooks-only của NXJcc; không sửa `origin.js`, không bỏ assertion và không nhận nghiệm thu tổng thể. Chưa chạy riêng focus-baseline trên source CSS cũ; không gán lỗi focus này là `base/env`. Follow-up: chủ NXJa cần quyết định đích focus modal khi control bị disabled, xử lý vòng Tab khi không còn control enabled và giữ nguyên viewState/authority/call-count guards.
+Native keyboard Arrow/Home/End và Tab/Shift+Tab được đo trên từng real-page matrix row, đủ ba layout family, zoom và insets; confirmation của 14 viewport state rows cũng có vòng Tab native riêng. Phép đo cuối yêu cầu phần control không bị clipping có kích thước ít nhất 44×44px và ba điểm hit đúng, ngoài focus-visible/outline. Khi saving vô hiệu hóa nút đang focus, native focus rơi khỏi cây mới; Tab có thể ra ngoài dialog. Legacy saving không còn control enabled trong alertdialog, selector Tab hiện tại không có đích. Lỗi native này nằm ở logic state/focus của NXJa được giữ nguyên, ngoài giới hạn layout-hooks-only của NXJcc; hai hook cuộn không thay logic đó, không bỏ assertion và không nhận nghiệm thu tổng thể. Chưa chạy riêng focus-baseline trên source CSS cũ; không gán lỗi focus này là `base/env`. Follow-up: chủ NXJa cần quyết định đích focus modal khi control bị disabled, xử lý vòng Tab khi không còn control enabled và giữ nguyên viewState/authority/call-count guards.
 
 ## Kiểm thử và giới hạn
 
@@ -69,26 +71,29 @@ node "$INPUT/deadline.mjs" 180 node "$INPUT/test_select.mjs" --base "$BASE" --js
 node "$INPUT/deadline.mjs" 1800 node "$INPUT/test_select.mjs" --base "$BASE" --run --no-cache
 ```
 
-Mandatory: **38 pass / 0 fail / 0 skip**, `C3-mandatory-final.tap`. Plan: **full=false, 53/1294 files**, `test-select-plan.json`. Không chạy full suite. Primer tại đường dẫn host được yêu cầu và bản trong INPUT có cùng SHA-256 `db096e3529f88c4f4648d8a33f431fbc4798327b79d18441263020d5b96d4d43`; đã chạy cả hai lệnh selector.
+Mandatory sau hai scroll hooks: **38 pass / 0 fail / 0 skip**, `C3-mandatory-scroll-hooks.tap`. Plan cuối: **full=false, 88/1294 files**, `test-select-plan-scroll-hooks.json`; thay đổi origin.js mở thêm 35 tệp so với plan CSS/QA 53 tệp trước đó. Không chạy full suite. Primer tại đường dẫn host được yêu cầu và bản trong INPUT có cùng SHA-256 `db096e3529f88c4f4648d8a33f431fbc4798327b79d18441263020d5b96d4d43`; đã chạy cả hai lệnh selector.
 
 ```text
 TEST_SELECT pass=610 fail=5 files=53 ms=785565 skip=10
 TEST_SELECT pass=610 fail=5 files=53 ms=474512 skip=10
+TEST_SELECT pass=992 fail=7 files=88 ms=622858 skip=11
 ```
 
-Dòng đầu: `test-select-primer.log`; dòng sau là C3 staged cuối: `test-select-run.log`. Sau khi bổ sung dữ liệu bàn phím cho từng matrix row, probe C2 và hồi quy native riêng được chạy lại với source QA cuối; dependency graph và production CSS không đổi. Mười skip giữ nguyên outcome của selector, không được tính thành nghiệm thu browser.
+Dòng đầu: `test-select-primer.log`; dòng thứ hai là lượt C3 staged trước hai layout hooks: `test-select-run.log`; dòng cuối là C3 staged sau hooks: `test-select-scroll-hooks.log`. C2 cuối `after/` và hồi quy native qua selector cuối `selected-scroll-hooks-rendered/` đều chạy source có hai hooks và phép đo focus geometry; mỗi lượt có 14 real rows, 16 keyboard records, 54 state rows, cùng bốn saving-focus gates FAIL. 11 skip của lượt cuối giữ nguyên outcome của selector, không được tính thành nghiệm thu browser.
 
 | Failure | Phân loại | Đối chứng |
 | --- | --- | --- |
 | E10 every pinned Git, host or box input declares its environment contract | base: host path của `tests/npc5/nk1b.test.mjs` chưa gate | `base-isolated-exact-names.tap` |
+| SENS1: ports, cargo jobs, scenery, labels and generated footprints stay identical to the approved base | base: pin của `js/jobs4/port/crane.js` đã khác trước job | `base-sensitive-exact-name.tap`: actual `9f95d248…`, expected `1464f6d5…`, cùng candidate |
 | I1e smoke timeout cleans a real detached grandchild before returning | **base/env**: cùng ENOENT khi đọc `/proc` trên Mac | Cùng TAP, `selected-i1e-cleanup.json` |
 | kế hoạch dựng từ HEAD: không lỗi, không tệp cấm, không GLB IP_REMOVED, đủ cặp gốc/lite, version.json = HEAD | base: source-context/resource policy | `base-pages-exact-names.tap` |
 | deploy_pages: giữ cổng cấm phát hành; khi được phép kiểm đăng nhập thì thoát 2, không lộ tài khoản | base: build refusal trước kết quả dry-run mong đợi | Cùng TAP; test dùng stub, không triển khai thật |
+| kế hoạch dựng từ HEAD: bản gốc OVERSIZE được phát hành = các phần (không còn tệp nguyên), lite nguyên tệp, mọi tệp ≤ 25 MiB | base: source-context/resource policy | `base-glb-exact-name.tap` |
 | NXJc native origin Start remains reachable with the production stylesheet cascade | **gate nghiệm thu của job còn FAIL** | BASE đỏ tại Start; candidate Start đạt nhưng assertion tổng vẫn đỏ vì bốn saving-focus rows |
 
-`failure-name-comparison.json`: đủ năm tên khớp bằng chứng base; riêng hai failure blocks của build có cùng multiset **2012 diagnostic messages**. Không sửa/repin test khác owner. Lỗi `base/env` không phải lý do chặn deliverable này; lý do PARTIAL là native acceptance của job và sai tên report trong checker.
+`failure-name-comparison.json` giữ đối chứng năm failure của lượt trước hooks; `failure-name-comparison-scroll-hooks.json` ghi cả bảy tên của lượt 88 tệp: sáu failure baseline và một gate native của job. Cả ba failure build có cùng multiset 3674 dòng source-context được reporter in trong các mảng diagnostic, không có dòng candidate-only/base-only. SENS1 có cùng actual/expected hash trên BASE; I1e có cùng `/proc` ENOENT. Không sửa/repin test khác owner. Lỗi `base/env` không phải lý do chặn deliverable này; lý do PARTIAL là native acceptance của job và sai tên report trong checker.
 
-I1e lỗi `/proc` còn để lại interval parent/grandchild. Chỉ reclaim PID đã xác minh thuộc fixture của các lượt job này, sau khi FAIL gốc đã được ghi; không đổi assertion/result. Raw cleanup nằm trong `i1e-owned-cleanup.json`, `base-isolated-cleanup.json`, `selected-i1e-cleanup.json`. Lượt C3 cuối vẫn giữ nguyên I1e FAIL và hoàn tất selector.
+I1e lỗi `/proc` còn để lại interval parent/grandchild. Chỉ reclaim PID đã xác minh thuộc fixture của các lượt job này, sau khi FAIL gốc đã được ghi; không đổi assertion/result. Raw cleanup nằm trong `i1e-owned-cleanup.json`, `base-isolated-cleanup.json`, `selected-i1e-cleanup.json` và `test-select-scroll-hooks-i1e-cleanup.json`. Lượt C3 cuối vẫn giữ nguyên I1e FAIL và hoàn tất selector.
 
 Chromium native trên Apple M5 Ultra, ANGLE Metal; vendor `Google Inc. (Apple)`, renderer `ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Ultra, Unspecified Version)`, quality lite TIER=1. Probe từ chối renderer software/SwiftShader. Không có tuyên bố hiệu năng, thẩm mỹ, Safari, full-world hoặc release.
 
@@ -98,7 +103,7 @@ Lượt `after-matrix-2` còn có hai lỗi measurement setup: keyboard chưa re
 
 Checker input ghim tên báo cáo của job BOX `docs/NXJc_REPORT.md`; WRITE_SET job Mac yêu cầu `docs/NXJcc_REPORT.md`. Giữ nguyên input/checker và dùng đúng tên của job này; báo cáo chính xác lỗi checker tên đường dẫn, không nới assertion hoặc tạo tệp ngoài WRITE_SET.
 
-Lệnh C4 nguyên bản `node "$INPUT/deadline.mjs" 120 node "$INPUT/check.mjs" final "$BASE"` FAIL ở `outside WRITE_SET: docs/NXJcc_REPORT.md`, giữ trong `C4-final-original.log`. Audit bổ sung `final_review.mjs` dùng WRITE_SET nguyên văn của job Mac để kiểm đủ năm tệp, callable Provides, brand delta, syntax, bytes notebook/origin JS và diff: `final-review.json`. Không sửa checker đính kèm. CSS giữ CRLF của BASE để notebook giữ đúng byte; kiểm whitespace với `cr-at-eol`, không chuyển line ending toàn tệp.
+Lệnh C4 nguyên bản `node "$INPUT/deadline.mjs" 120 node "$INPUT/check.mjs" final "$BASE"` FAIL ở `outside WRITE_SET: docs/NXJcc_REPORT.md`, giữ trong `C4-final-original.log` và `C4-final-scroll-hooks.log`. Audit bổ sung `final_review.mjs` dùng WRITE_SET nguyên văn của job Mac để kiểm đủ sáu tệp, callable Provides, brand delta, syntax, bytes notebook, toàn bộ origin JS sau khi loại chính xác hai scroll hooks, và diff: `final-review.json`. Không sửa checker đính kèm. CSS giữ CRLF của BASE để notebook giữ đúng byte; kiểm whitespace với `cr-at-eol`, không chuyển line ending toàn tệp.
 
 ## Sự cố điều phối và recovery
 
@@ -112,5 +117,6 @@ Một đối chứng base ban đầu kế thừa `GIT_DIR/GIT_WORK_TREE` của c
 - Đặt giới hạn height/row và `min-height:0` ở đúng container scroll; đo cascade computed, không suy từ chuỗi CSS hoặc breakpoint model.
 - Zoom browser thật làm thay đổi layout viewport; DPR riêng hoặc visual pinch scale không chứng minh zoom 200%.
 - Fake DOM chấp nhận focus trên disabled control không chứng minh native modal focus/Tab containment.
+- Sau khi biến grid thành scroll pane, `focus({preventScroll:true})` phải đi cùng scroll hook có đo clipping; `:focus-visible` một mình không chứng minh control còn thấy được.
 
 STATUS: PARTIAL: CSS và matrix hình học đạt; còn bốn saving-focus gates và checker sai tên report; giới hạn recovery identity được ghi rõ.

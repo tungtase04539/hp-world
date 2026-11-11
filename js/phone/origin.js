@@ -65,6 +65,7 @@ export function mount(host, ctx = {}, params = {}) {
     const key = viewState.focus?.startsWith('dot:') && mode !== 'carousel' ? viewState.focus.replace('dot:', 'card:') : viewState.focus;
     const target = controls.find(el => el.dataset.originFocus === key);
     target?.focus({ preventScroll: true });
+    if (document.activeElement === target) target?.scrollIntoView?.({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
   }
   function readOnly(state) {
     if (!alive||!view.current()) return;
@@ -157,7 +158,10 @@ export function mount(host, ctx = {}, params = {}) {
       counter.textContent = `${selected + 1} / ${model.cards.length}`;
       detail.replaceChildren(); node('h3', detail, model.cards[selected].name); fillDetails(detail, model.cards[selected]);
       confirm.textContent = model.cards[selected].confirm;
-      if (focus) radios[selected].focus({ preventScroll: true });
+      if (focus) {
+        radios[selected].focus({ preventScroll: true });
+        radios[selected].scrollIntoView?.({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+      }
       if (scroll || focus && mode === 'carousel') choices.scrollTo({ left: radios[selected].offsetLeft - radios[0].offsetLeft, behavior: 'instant' });
     }
     choices.addEventListener('keydown', e => {

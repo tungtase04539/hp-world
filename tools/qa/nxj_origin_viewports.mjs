@@ -181,6 +181,24 @@ async function applyInsets(page,insets){
   }finally{await cdp.detach();}
 }
 
+// A CSS focus flag alone can describe a card outside its clipped scroll pane.
+function measureFocusedControl(){
+  const e=document.activeElement,r=e.getBoundingClientRect(),v=visualViewport;
+  let left=v.offsetLeft,top=v.offsetTop,right=left+v.width,bottom=top+v.height;
+  const ancestors=[];
+  for(let p=e.parentElement;p;p=p.parentElement){
+    const s=getComputedStyle(p),b=p.getBoundingClientRect(),x=/auto|scroll|hidden|clip/.test(s.overflowX),y=/auto|scroll|hidden|clip/.test(s.overflowY);
+    if(x){left=Math.max(left,b.x+p.clientLeft);right=Math.min(right,b.x+p.clientLeft+p.clientWidth);}
+    if(y){top=Math.max(top,b.y+p.clientTop);bottom=Math.min(bottom,b.y+p.clientTop+p.clientHeight);}
+    if(x||y)ancestors.push({tag:p.tagName,cls:p.getAttribute('class'),x,y,rect:{x:b.x,y:b.y,width:b.width,height:b.height},scrollLeft:p.scrollLeft,scrollTop:p.scrollTop});
+  }
+  left=Math.max(left,r.x);top=Math.max(top,r.y);right=Math.min(right,r.right);bottom=Math.min(bottom,r.bottom);
+  const width=Math.max(0,right-left),height=Math.max(0,bottom-top),s=getComputedStyle(e);
+  const hits=width&&height?[.25,.5,.75].map(f=>{const x=left+width*f,y=top+height/2,h=document.elementFromPoint(x,y);return {x,y,hit:!!h&&(h===e||e.contains(h)),tag:h?.tagName};}):[];
+  return {tag:e.tagName,key:e.dataset.originFocus,rect:{x:r.x,y:r.y,width:r.width,height:r.height,right:r.right,bottom:r.bottom},visibleRect:{left,top,right,bottom,width,height},ancestors,hits,
+    focusVisible:e.matches(':focus-visible'),outline:s.outlineWidth,usableAndHit:width>=43.99&&height>=43.99&&hits.length===3&&hits.every(p=>p.hit)};
+}
+
 async function keyboard(page){
   const observations=[];
   await settle(page);
@@ -190,24 +208,26 @@ async function keyboard(page){
   const carousel=await page.locator('.v2-origin').getAttribute('data-layout')==='carousel';
   for(const [key,id]of [['ArrowRight','dan_chai'],['End','tai_xe'],['Home','sinh_vien'],['ArrowDown',carousel?'dan_chai':'tho_cang'],['ArrowLeft',carousel?'sinh_vien':'van_phong'],['ArrowUp','tai_xe']]){
     await page.keyboard.press(key);
-    observations.push(await page.evaluate(({key,id})=>{
+    const observation=await page.evaluate(({key,id})=>{
       const e=document.activeElement,s=getComputedStyle(e);return {key,expected:id,selected:document.querySelector('.v2-origin-card[aria-checked="true"]')?.dataset.origin,active:e.dataset.origin,focusVisible:e.matches(':focus-visible'),outline:s.outlineWidth,boxShadow:s.boxShadow};
-    },{key,id}));
+    },{key,id});
+    observation.geometry=await page.evaluate(measureFocusedControl);observations.push(observation);
   }
   const tabs=await tabCycle(page);
-  return {observations,tabs,pass:observations.every(r=>r.selected===r.expected&&r.active===r.expected&&r.focusVisible&&parseFloat(r.outline)>0)&&tabs.pass};
+  return {observations,tabs,pass:observations.every(r=>r.selected===r.expected&&r.active===r.expected&&r.focusVisible&&parseFloat(r.outline)>0&&r.geometry.usableAndHit)&&tabs.pass};
 }
 
 async function tabCycle(page){
   const rows=[];
   for(const key of ['Tab','Shift+Tab'])for(let i=0;i<10;i++){
     await page.keyboard.press(key);
-    rows.push(await page.evaluate(key=>{
+    const row=await page.evaluate(key=>{
       const dialog=document.querySelector('.v2-origin-confirm')??document.querySelector('.v2-origin');
       const e=document.activeElement;return {key,active:e?.dataset.originFocus||e?.id||e?.tagName,tag:e?.tagName,cls:e?.getAttribute('class'),inside:!!dialog?.contains(e),focusVisible:e?.matches(':focus-visible')??false};
-    },key));
+    },key);
+    row.geometry=await page.evaluate(measureFocusedControl);rows.push(row);
   }
-  return {rows,pass:rows.length===20&&rows.every(r=>r.inside&&r.focusVisible)};
+  return {rows,pass:rows.length===20&&rows.every(r=>r.inside&&r.focusVisible&&r.geometry.usableAndHit)};
 }
 
 async function candidateMatrix(real,{lang,out},summary,zoom){
@@ -337,12 +357,13 @@ async function harnessStates(browser,serve,cascade,reference,out,summary,zoom){
     await zoom.set(1);
     for(const lang of ['vi','en']){
       await open({lang});const keys=await keyboard(page);summary.keyboard.push({kind:'harness',language:lang,...keys});
-      await select('bep_que');const transitions=[];
+      await page.keyboard.press('Home');await page.keyboard.press('End');await page.keyboard.press('ArrowLeft');const transitions=[];
       for(const [width,height]of [[1280,800],[390,844],[640,360]]){
         await page.setViewportSize({width,height});await settle(page);
-        transitions.push(await page.evaluate(()=>({width:innerWidth,height:innerHeight,selected:document.querySelector('[aria-checked="true"]')?.dataset.origin,active:document.activeElement?.dataset.originFocus})));
+        const transition=await page.evaluate(()=>({width:innerWidth,height:innerHeight,selected:document.querySelector('[aria-checked="true"]')?.dataset.origin,active:document.activeElement?.dataset.originFocus}));
+        transition.geometry=await page.evaluate(measureFocusedControl);transitions.push(transition);
       }
-      await record(`harness-${lang}-selection-resize`,lang,r=>({selection:r.selected==='bep_que',focus:transitions.every(t=>t.active==='card:bep_que'),retained:transitions.every(t=>t.selected==='bep_que'),noChoose:r.state.calls.length===0,start:start(r.start),keyboard:keys.pass}),{transitions});
+      await record(`harness-${lang}-selection-resize`,lang,r=>({selection:r.selected==='bep_que',focus:transitions.every(t=>t.active==='card:bep_que'),focusVisible:transitions.every(t=>t.geometry.focusVisible&&t.geometry.usableAndHit),retained:transitions.every(t=>t.selected==='bep_que'),noChoose:r.state.calls.length===0,start:start(r.start),keyboard:keys.pass}),{transitions});
 
       await open({lang,legacy:true});await select('tai_xe');await activate('start');
       const confirmationTransitions=[];
