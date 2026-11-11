@@ -161,7 +161,7 @@ export function createSoloStreetHelp({ store, accountId, current: lease, data, n
       const completedAt = now(), elapsedMs = completedAt - pending.startedAt;
       if (!time(completedAt) || !time(pending.startedAt) || elapsedMs < 0) return fail('invalid_time');
       if (intent.events.some(event => !Number.isFinite(event?.atMs) || event.atMs > elapsedMs)) return fail('future_events');
-      if (doc.occurrences[pending.occurrence.id] !== intent.helpId || streetHelpHash(pending.task) !== pending.taskHash) return fail('invalid_state');
+      if (doc.occurrences[pending.occurrence.id] !== intent.helpId || pending.seed !== pending.task.seed || streetHelpHash(pending.task) !== pending.taskHash) return fail('invalid_state');
       const evaluated = scoreStreetHelp({ task: pending.task, events: intent.events, elapsedMs, occurrence: pending.occurrence,
         nowMs: completedAt, position: position(), raining: weather(), data, leadNpcId: pending.leadNpcId });
       if (evaluated.ok !== true) return evaluated;

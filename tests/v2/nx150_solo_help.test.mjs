@@ -258,3 +258,10 @@ test('NX150 a real K5 schedule becoming asleep during mechanic input refuses sub
   const reply = producer.start({ occurrenceId: chosen.occurrence.id, requestId: request() }); assert.equal(reply.ok, true);
   const proof = inputs(f, reply); refuses(producer.submit(proof), 'npc_asleep'); assert.equal(read(f.store, 'A', reply.helpId), null);
 });
+
+test('NX150 retained producer seed must still agree with the retained mechanic task', async t => {
+  const f = await session(); t.after(() => f.dispose()); const producer = engine(f), started = start(f, producer), proof = inputs(f, started.reply);
+  const pending = f.store.get('v2.street_help:A'); pending.tasks[started.reply.helpId].seed = request();
+  f.store.set('v2.street_help:A', pending);
+  refuses(producer.submit(proof), 'invalid_state'); assert.equal(read(f.store, 'A', started.reply.helpId), null);
+});
