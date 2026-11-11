@@ -96,3 +96,74 @@ Manifest, source contracts, changed-file brands and scope audits pass. The only 
 Every long command used the supplied run-deadline.mjs. The full suite was never run. No browser/GPU work, downloads/installs, sudo, child agents, credential/auth-home reads, push, deploy or release. diag N/A. Relationship consumption, multi-connection validation and rendering remain outside this producer job.
 
 STATUS: NO-GO: two street-help routes lack protected NX102 census classification/adapters, causing seven new selected-test failures
+
+
+## NYEcF — NX102 census integration (2026-11-12)
+
+The census integration is complete. This section closes the NYEc blocker and supersedes its historical NO-GO above. Latest acceptance: **GO**.
+
+NYEcF uses pinned base `c99d4a4c95fa7bc2d5d03a062c99c9f28567b8e5`, native macOS arm64 and Node v24.22.2. Initial HEAD matched that base. The requested `rv/NYEc` alias is absent on this host; verified local counterpart `mac/NYEc` (`34443736`) contains exactly the five specified files. Merge `bcbff9ba` imported it with `--no-ff` and no conflicts. Census code commit: `450f9f1cde7f271df0d618bbef3c8b39e54e711f` on `mac/NYEcF`. Every NYEcF base comparison uses the pinned SHA.
+
+### Classifications and real probes
+
+Added two V2-only, player-authenticated POST classifications and matching bearer adapters for `/v1/street-help/start` and `/v1/street-help/submit`. Their source-linked reasons state active-account authentication, age 16+/18+, a fresh accepted session for new work, account-scoped replay and no payout. All 183 previous classification rows and 153 previous adapter rows, including NX151 edits, remain identical and in the same order.
+
+The census setup uses normal FEATURES, real access-token verification, the actual session manager/gateway authority and canonical K2/NPC scheduling. Start returns a real retained task. Submit prepares its pending task through authenticated HTTP start, derives the complete mechanic inputs including paired torque from that task, then submits through real HTTP. No task or successful-help row is inserted by the fixture; no authority, scoring or auth stub is added. Only these serialized scenarios use a restored deterministic event clock; existing limiter/auth/playtime clocks and test timeouts remain unchanged.
+
+Each route must first refuse the valid intent with the connection absent: HTTP403 `NO_SESSION`, zero committed writes. The same actor then succeeds with HTTP200, a matching retained result and writes restricted to the two street-help tables. Identical replay must match storage and write nothing. Both routes also run missing-token, query-token, deleted, banned and exhausted 16–17 probes. The submit minor's task is created as an adult before the fixture lowers its account/session age; its durable exhausted budget is still seeded before the first playtime read. This gives the gate a valid pending task rather than an unrelated missing-task refusal.
+
+NYEc has no rate limiter. The two adapters explicitly retain `kind:none` and declare source-linked burst policy exceptions for this no-payout producer. Three actual identical requests must produce one new retained result followed by two write-free replays. These are recorded as `policy_exception`, with `missing_limiter` visible; they make no HTTP429/rate-protection claim. Failed replay, extra writes, failed positive controls and auth/eligibility defects remain hard census errors. No allowance is added to `gaps.json`; its SHA-256 remains `5719f76bda5402c7dd086ecb76584ffafb7d4ede188d085aba611e02cc4bfcbe`.
+
+### Validation and regression
+
+All commands ran from the worktree with explicit outer deadlines. Focused logs and the standalone regression are in `/Users/macstudio/hp-world-work/jobs-out/NYEcF/`.
+
+| Check | Result | Evidence |
+|---|---|---|
+| Merged base + NYEc, before census fix: `node --test server/test/nx102_route_census.test.js` | 4 pass / 7 fail; the two unclassified routes | `nx102-before.txt` |
+| Final `node --test server/test/nx102_route_census.test.js` | **11 pass / 0 fail / 0 skip** | `nx102-after.txt` |
+| Final `node --test server/test/nx149_committed_help.test.js` | **22 pass / 0 fail / 0 skip** | `nx149-after.txt` |
+| New `node --test /Users/macstudio/hp-world-work/jobs-out/NYEcF/nx102_street_help_regression.test.mjs` | **1 pass / 0 fail** | `regression-after.txt`, `nx102-street-help.json` |
+| Same new regression on actual pinned HEAD | **0 pass / 1 expected failure**, missing reviewed entries (`0 !== 2`); no missing-module error | `regression-base.txt` |
+| Original NX102 suite on actual pinned HEAD | **11 pass / 0 fail** | `nx102-base.txt` |
+
+The new regression also fails on the merged tree before this fix (`regression-before.txt`). It verifies prior NX151 rows, both successful controls, both pre-success session refusals, all ten security/eligibility probes and the two honest replay exceptions. It is kept in jobs-out to respect the repository WRITE_SET; the same control/replay invariants are enforced by the committed census harness on every normal NX102 run.
+
+The final production census contains 306 routes, 246 matched controls, 1,476 probes and 17 explicit policy exceptions: **0 coverage errors, 0 new gaps**, 196 existing gaps and 14 resolved-gap warnings. The selected run independently passes NX102, all 22 NX149 checks and all six NX151 shop/world checks.
+
+Required selector command (3600-second outer timeout, owned TMPDIR):
+
+```sh
+node /Users/macstudio/hp-world-work/box-attach/primer/test_select.mjs --base c99d4a4c95fa7bc2d5d03a062c99c9f28567b8e5 --run
+```
+
+`selection.json` confirms **341/1,408 files, full=false**. Completed footer from `test-select.txt`:
+
+```text
+TEST_SELECT pass=2973 fail=19 files=341 ms=2315281 skip=9
+```
+
+### Pinned-base failure attribution
+
+All **19 selected failures are base/env**. The eight failed files were rerun using the unmodified primer runner on an actual detached checkout whose HEAD and source tree were verified against the pinned SHA. The first comparison reproduced 18 failures (`TEST_SELECT pass=57 fail=18 files=8 ms=393413`). One bounded NX140 file retry reproduced all three NX140 failures (`TEST_SELECT pass=0 fail=3 files=1 ms=45155`), including the initially intermittent async case. Resource limits, assertions and test timeouts were unchanged.
+
+| File | Cases | Attribution |
+|---|---:|---|
+| `server/test/i1a_economy.test.js` | 1 | base/env: missing Linux `/work` fixture path |
+| `server/test/i1e_internal.test.js` | 1 | base/env: Linux `/proc/.../children` |
+| `server/test/nx140_gateway_seq_fuzz.test.js` | 3 | base/env: identical fault-minimization assertions and child-RSS ceiling; async case reproduced on the bounded retry |
+| `server/test/nx91_lifecycle.test.js` | 1 | base/env: same stale provider-list expectation |
+| `tests/pages/build_pages.test.mjs` | 2 | base/env: identical public-plan/CLI assertions |
+| `tests/v2/i1e_activation.test.mjs` | 1 | base/env: Linux `/proc` lifecycle collection |
+| `tests/v2/nx07_migration_scope.test.mjs` | 2 | base/env: identical native process-fixture failures |
+| `tests/v2/nx76_phone_fixture_ownership.test.mjs` | 8 | base/env: same unavailable borrowed-session fixture |
+
+`failure-comparison.json` matches all 19 testcase locations/names and assertion messages after normalizing temporary paths and process IDs: zero unmatched or differing candidate failures. Both baseline checkouts restored `mac/NYEcF` and all candidate file hashes (`base-check.json`, `base-fuzz-retry.json`). The `/proc` lifecycle failure left synthetic timer descendants on both sides; only their verified test-owned launcher/timer processes were terminated after the failure was recorded. Identities and signals are retained in `selected-native-cleanup.json` and `base-native-cleanup.json`.
+
+### Scope and handoff
+
+`source-audit.json` verifies the NYEc production modules, migration243 and 22-test file are byte-identical to the imported NYEc work. No production behavior was changed. The fix changes only the two census fixtures, census setup and this report append. All seven code, fixture and test hashes match the frozen files used by the focused and selected checks. The gap baseline is unchanged; no task test was skipped. `git diff --check` passes. The final report is copied byte-for-byte to `jobs-out/NYEcF/NYEcF_REPORT.md`; final commit and hashes are recorded in `final-state.json` there.
+
+Read CLAUDE.md and the relevant KNOWLEDGE.md census guidance. No new attachments, child agents, installs, credential/auth-home reads, sudo, push, deploy or release. The full suite was never run. No GPU/performance or deployment claim is made.
+
+STATUS: GO
