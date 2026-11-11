@@ -194,7 +194,7 @@
 .v2-rep-rows .v2k-standing-value { margin-inline-start:auto; text-align:right; white-space:nowrap; }
 .i1-phone .v2-rep-rows li:not(:has(button,small)) { flex-wrap:nowrap; }
 .i1-phone .v2-rep-rows li:not(:has(button,small)) > span:not(.v2k-standing-value):not(.v2k-ordinal-rank-badge) { min-width:0; flex:1 1 0; }
-[data-theme="night"] .v2k-ordinal-rank-badge { box-shadow:inset 0 0 0 1px rgba(255,255,255,.14); }
+[data-theme="night"] .v2k-ordinal-rank-badge { box-shadow:inset 0 0 0 1px var(--line); }
 .u3-button-quiet.v2k-button { border:1px solid var(--line); background:var(--fill-quiet); }
 .v2k-button[aria-pressed="true"] { outline-color:var(--ink); background:var(--fill-quiet); font-weight:700; }
 .v2k-flash { display:inline-block; margin-inline-start:6px; font-weight:700; }
