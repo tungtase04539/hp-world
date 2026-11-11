@@ -122,6 +122,7 @@ export const modifierChips = Object.freeze((mods,economy,lang='vi') => {
 });
 
 const entries = [
+ ['OrdinalRankBadge','§9',['default','small','podium']],['CupDivisionBadge','§10',['default','unknown']],
  ['RankBadge','§18',['default','small']],['OfferCard','§1.2',['default','best','locked','full','expired']],
  ['RunningTaskCard','§1.3',['running','urgent']],['QualityBadge','§1.4.2',['scoring','final','rank-up']],
  ['PayBreakdown','§1.4.4',['default','decay','cap']],['DailyCapStrip','§1.1',['normal','near','full','u18','out-of-time']],
@@ -152,6 +153,18 @@ const makeModel=(name,build)=>Object.freeze((props={},context={})=>{
 });
 export const RankBadgeModel=makeModel('RankBadge',(p,c,state)=>{
   const rank=rankInfo(c.tables.ranks,p.rank,c.lang);return {stateWord:rank.label,title:rank.label,glyph:rank.glyph,rank,small:state==='small'||p.small===true,tone:['quiet','teal','sun','accent'][rank.index]||'quiet'};
+});
+export const OrdinalRankBadgeModel=makeModel('OrdinalRankBadge',(p,c,state)=>{
+  const position=Number.isSafeInteger(p.position)&&p.position>=1?p.position:null,podium=state==='podium'||p.podium===true;
+  const stateWord=position===null?(c.lang==='en'?'Unranked':'Chưa xếp hạng'):`${c.lang==='en'?'Rank':'Hạng'} ${position}`;
+  return {position,value:position===null?'—':String(position),stateWord,title:stateWord,podium,small:state==='small'||p.small===true,
+    glyph:podium&&position===1?'d1-cup':null,tone:podium&&position===1?'sun':'quiet',aria:{role:'img'}};
+});
+export const CupDivisionBadgeModel=makeModel('CupDivisionBadge',(p,c)=>{
+  const d=obj(p.division),titles=obj(d.title),valid=typeof d.id==='string'&&/^[a-z_]+$/.test(d.id)&&['vi','en'].every(lang=>typeof titles[lang]==='string'&&titles[lang].trim());
+  const division=valid?{id:d.id,title:{vi:titles.vi,en:titles.en}}:null;
+  const stateWord=division?`${c.lang==='en'?'Division':'Bảng'} ${division.title[c.lang]}`:(c.lang==='en'?'Division unavailable':'Bảng chưa rõ');
+  return {division,value:stateWord,stateWord,title:stateWord,tone:'teal',aria:{role:'img'}};
 });
 export const OfferCardModel=makeModel('OfferCard',(p,c,state)=>{
   const rank=rankInfo(c.tables.ranks,p.rank,c.lang),locked=state==='locked',unavailable=['locked','full','expired'].includes(state);
@@ -289,7 +302,7 @@ export const CollectionTileModel=makeModel('CollectionTile',(p,c,state)=>({state
 export const WeekStripModel=makeModel('WeekStrip',(p,c,state)=>({stateWord:say(c.lang,state),days:['mon','tue','wed','thu','fri','sat','sunDay'].map((key,i)=>({label:say(c.lang,key),state:i===p.today?'today':Number.isInteger(p.today)&&i<p.today?'past':'future',stateWord:say(c.lang,i===p.today?'today':Number.isInteger(p.today)&&i<p.today?'past':'future'),glyph:'d1-cup'}))}));
 
 export const D1_GLYPHS=Object.freeze(['d1-app-album', 'd1-app-cua-hang', 'd1-app-danh-tieng', 'd1-app-doi-xe', 'd1-app-nguoi-quen', 'd1-app-so-hai-phong', 'd1-app-viec-lam', 'd1-app-xuat-than', 'd1-board', 'd1-bus', 'd1-condition', 'd1-counter', 'd1-cup', 'd1-decor', 'd1-driver', 'd1-event', 'd1-ferry', 'd1-fuel', 'd1-gift', 'd1-gio-pho', 'd1-home-pin', 'd1-lock', 'd1-lot-cart', 'd1-lot-front', 'd1-lot-stall', 'd1-mail-warning', 'd1-marker-circle', 'd1-marker-diamond', 'd1-marker-house', 'd1-marker-pin', 'd1-marker-ring-dashed', 'd1-marker-square', 'd1-photo-mission', 'd1-price', 'd1-queue', 'd1-rank-chu', 'd1-rank-hoc-viec', 'd1-rank-tho', 'd1-rank-tho-ca', 'd1-relation', 'd1-seat', 'd1-staff', 'd1-tap', 'd1-till', 'd1-vending', 'd1-vote', 'd1-wrench']);
-const modelFns={RankBadge:RankBadgeModel,OfferCard:OfferCardModel,RunningTaskCard:RunningTaskCardModel,QualityBadge:QualityBadgeModel,PayBreakdown:PayBreakdownModel,DailyCapStrip:DailyCapStripModel,TillWidget:TillWidgetModel,PriceBand:PriceBandModel,RelationMeter:RelationMeterModel,QueueCard:QueueCardModel,VehicleCard:VehicleCardModel,ServicePrompt:ServicePromptModel,EventToast:EventToastModel,RouteStrip:RouteStripModel,CollectionTile:CollectionTileModel,WeekStrip:WeekStripModel,EmptyState:EmptyStateModel,LockedNote:LockedNoteModel,SoloOnlyCard:SoloOnlyCardModel,SkeletonRows:SkeletonRowsModel,ErrorChip:ErrorChipModel,ShiftTimer:ShiftTimerModel,QualityMeter:QualityMeterModel,MiniGameFrame:MiniGameFrameModel,ProgressRing:ProgressRingModel,DayRing:DayRingModel};
+const modelFns={OrdinalRankBadge:OrdinalRankBadgeModel,CupDivisionBadge:CupDivisionBadgeModel,RankBadge:RankBadgeModel,OfferCard:OfferCardModel,RunningTaskCard:RunningTaskCardModel,QualityBadge:QualityBadgeModel,PayBreakdown:PayBreakdownModel,DailyCapStrip:DailyCapStripModel,TillWidget:TillWidgetModel,PriceBand:PriceBandModel,RelationMeter:RelationMeterModel,QueueCard:QueueCardModel,VehicleCard:VehicleCardModel,ServicePrompt:ServicePromptModel,EventToast:EventToastModel,RouteStrip:RouteStripModel,CollectionTile:CollectionTileModel,WeekStrip:WeekStripModel,EmptyState:EmptyStateModel,LockedNote:LockedNoteModel,SoloOnlyCard:SoloOnlyCardModel,SkeletonRows:SkeletonRowsModel,ErrorChip:ErrorChipModel,ShiftTimer:ShiftTimerModel,QualityMeter:QualityMeterModel,MiniGameFrame:MiniGameFrameModel,ProgressRing:ProgressRingModel,DayRing:DayRingModel};
 const spriteUrl=new URL('../../assets/v2/D1/icons.svg',import.meta.url).href;
 const cssUrl=new URL('../../css/v2/kit.css',import.meta.url).href;
 const svgNs='http://www.w3.org/2000/svg';
@@ -343,12 +356,19 @@ export const createV2Kit=Object.freeze(({doc=globalThis.document,tables,lang='vi
   };
   const lines=(host,values)=>{for(const value of values)host.append(node('p','v2k-detail',value));};
   function content(root,m,p){
-    const floating=['ServicePrompt','EventToast','RouteStrip'].includes(m.name),plain=['RankBadge','QualityBadge','PriceBand','RelationMeter','WeekStrip','ShiftTimer','ProgressRing','SkeletonRows','ErrorChip'].includes(m.name);
+    const floating=['ServicePrompt','EventToast','RouteStrip'].includes(m.name),plain=['OrdinalRankBadge','CupDivisionBadge','RankBadge','QualityBadge','PriceBand','RelationMeter','WeekStrip','ShiftTimer','ProgressRing','SkeletonRows','ErrorChip'].includes(m.name);
     root.className=`v2k-root v2k-${m.name.replace(/[A-Z]/g,(x,i)=>(i?'-':'')+x.toLowerCase())} ${floating?'u3-glass':plain?'':'u3-card'}`;
     root.dataset.state=m.state;root.dataset.tone=m.tone;root.dataset.tier=String(tier);root.dataset.provisional=String(m.provisional);
     attrs(root,m.aria);root.setAttribute('aria-label',m.stateWord);
     const body=node('div','v2k-body');if(m.faded)body.dataset.v2kFaded='true';
     if(m.name==='RankBadge'){root.append(rankBadge(m.rank,m.small));return;}
+    if(m.name==='OrdinalRankBadge'){
+      root.setAttribute('title',m.title);root.dataset.size=m.podium?'podium':m.small?'small':'default';
+      if(m.glyph)root.append(safeGlyph(m.glyph,20));root.append(node('span','v2k-ordinal-value',m.value));return;
+    }
+    if(m.name==='CupDivisionBadge'){
+      root.setAttribute('title',m.title);root.append(node('span','u3-chip u3-chip-small v2k-division',m.value));return;
+    }
     if(m.name==='SkeletonRows'){
       for(let i=0;i<m.rowCount;i++)root.append(node('div','v2k-skeleton'));
       if(m.showWords)root.append(stateWord(m));return;

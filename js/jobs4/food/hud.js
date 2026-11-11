@@ -97,7 +97,7 @@ export function createFoodHud({root,look,profile,kit,clock,onAction,feedback}={}
   work.type='button';work.setAttribute('aria-label','Mặt bếp');work.dataset.foodControl='work';
   rail.setAttribute('aria-label','Phiếu món');gauges.setAttribute('aria-label','Trạng thái nấu');tabs.setAttribute('aria-label','Trạm bếp');hint.setAttribute('role','status');
   body.append(rail,gauges,work,tabs,hint,job,quality,timer,leave);root.append(frame);
-  let state=normalizeFoodState({},look),dead=false,held=null,pending=null,layout=null,orders=[],lastFeedback=null,feedbackAt=0;
+  let state=normalizeFoodState({},look),dead=false,held=null,pending=null,layout=null,appliedKey=null,orders=[],lastFeedback=null,feedbackAt=0;
   const listeners=[],buttons=new Map(),tabButtons=new Map();
   const listen=(el,type,fn)=>{el.addEventListener(type,fn);listeners.push(()=>el.removeEventListener(type,fn));};
   const ids=s=>({cueId:s.cueId,orderId:s.orderId,stationId:s.stationId});
@@ -126,16 +126,18 @@ export function createFoodHud({root,look,profile,kit,clock,onAction,feedback}={}
   // Quality is content-height; its layout rectangle reserves space for the
   // longest band word without stretching the kit's progress bar vertically.
   function position(el,r){if(!r)return;el.style.left=r.x+'px';el.style.top=r.y+'px';el.style.width=r.w+'px';el.style.height=el===quality?'auto':r.h+'px';}
-  function resize(){
-    if(dead)return;const bounds=root.getBoundingClientRect();
-    layout=foodLayout({width:bounds.width,height:bounds.height,leftHanded:state.accessibility.leftHanded,look,jobId:state.jobId});
+  function resize(bounds){
+    if(dead)return;bounds??=root.getBoundingClientRect();
+    appliedKey={width:bounds.width,height:bounds.height,leftHanded:state.accessibility.leftHanded,jobId:state.jobId};
+    // Remember null layouts too, so a collapsed host stays idle until it changes.
+    layout=foodLayout({...appliedKey,look});
     if(!layout)return;
     frame.dataset.layout=layout.mode;frame.dataset.hand=state.accessibility.leftHanded?'left':'right';
     frame.dataset.job=state.jobId||'';frame.dataset.compact=String(layout.mode==='port'&&layout.gauges.h<44);
     for(const [e,key] of [[rail,'rail'],[gauges,'gauges'],[work,'work'],[tabs,'tabs'],[hint,'hint'],[job,'job'],[quality,'quality'],[timer,'timer'],[leave,'leave']])position(e,layout[key]);
     for(const [id,record] of buttons)position(record.el,layout.controls[id]);
   }
-  listen(win,'resize',resize);
+  listen(win,'resize',()=>resize());
   function paintOrders(){
     rail.replaceChildren();
     for(const order of orders.slice(0,5)){
@@ -214,7 +216,13 @@ export function createFoodHud({root,look,profile,kit,clock,onAction,feedback}={}
     setState,setOrders(value){if(dead)return;orders=(Array.isArray(value)?value:[]).slice(0,160).filter(o=>plain(o)&&id(o.id)&&look.foods.some(f=>f.id===o.foodId)).map(o=>({id:o.id,foodId:o.foodId,seat:text(o.seat,8),wait:o.wait}));paintOrders();},
     get state(){return state;},get layout(){return layout;},
     update(nowMs){if(dead||!finite(nowMs))return;if(pending&&held){const value={phase:'move',...pending};held.point=pending;pending=null;emit('work',value,held.state);}if(lastFeedback&&nowMs-feedbackAt>look.frame.feedback.beatWord.durationMs)hint.replaceChildren();
-      const b=root.getBoundingClientRect();if(!layout||Math.abs(layout.work.w-(foodLayout({width:b.width,height:b.height,leftHanded:state.accessibility.leftHanded,look,jobId:state.jobId})?.work.w||0))>0.1)resize();},
+      const b=root.getBoundingClientRect();
+      if(!appliedKey||['width','height'].some(key=>{
+        const value=b[key],applied=appliedKey[key];
+        // Object.is keeps unchanged NaN/infinities idle; validity changes recover
+        // even when a zero-to-positive dimension is below the pixel tolerance.
+        return finite(value)&&finite(applied)?Math.abs(value-applied)>0.1||(value>0)!==(applied>0):!Object.is(value,applied);
+      })||state.accessibility.leftHanded!==appliedKey.leftHanded||state.jobId!==appliedKey.jobId)resize(b);},
     dispose(){if(dead)return;stop();dead=true;for(const off of listeners)off();for(const r of [...buttons.values(),...tabButtons.values()])r.off();buttons.clear();tabButtons.clear();releaseCss();frame.remove();}
   };
 }
