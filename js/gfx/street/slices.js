@@ -1,10 +1,14 @@
 // Cooperative checkpoints use their own clock; admission owns options.now.
+// Most checks finish immediately. Reuse their completed delegate instead of
+// allocating a generator for every operation in the full-world scans.
+const checkpointDone=Object.freeze({done:true});
+const checkpointEmpty=Object.freeze({[Symbol.iterator](){return this;},next(){return checkpointDone;}});
 export function createCheckpoint({now=()=>performance.now(),budgetMs=8,maxOps=128}={}){
  let start=now(),ops=0;
  function* pause(){yield;start=now();ops=0;}
- function* checkpoint(){
+ function checkpoint(){
   ops++;
-  if(ops>=maxOps||now()-start>=budgetMs)yield* pause();
+  return ops>=maxOps||now()-start>=budgetMs?pause():checkpointEmpty;
  }
  checkpoint.pause=pause;
  return checkpoint;

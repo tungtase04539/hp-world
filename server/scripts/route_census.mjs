@@ -27,6 +27,33 @@ const anchorFile = anchor => anchor.replace(/:\d+$/, '');
 const coverage = (code, row = {}, detail = '') => ({ code, ...row, ...(detail ? { detail } : {}) });
 const problem = error => /^[a-z0-9_:.-]{1,100}$/i.test(String(error.code || error.message)) ? String(error.code || error.message) : 'harness_error';
 
+function burstAuthBarrier(size) {
+  let remaining = size, release;
+  const ready = new Promise(resolve => { release = resolve; });
+  return { ready, release, arrive(trace) {
+    if (trace.authArrived) return false;
+    trace.authArrived = true;
+    if (--remaining === 0) release();
+    return true;
+  } };
+}
+
+function observeBurstAuthentication(app, context) {
+  const auth = app.get('auth');
+  for (const name of ['verifyAccess', 'verifyActive']) {
+    if (typeof auth[name] !== 'function') continue;
+    const verify = auth[name];
+    auth[name] = async (...args) => {
+      const claims = await verify(...args), trace = context.getStore();
+      // Validate every real token/status first, then admit the read batch.
+      // HTTP concurrency alone allows slow auth to refill working buckets.
+      if (trace?.authBarrier?.arrive(trace)) await trace.authBarrier.ready;
+      return claims;
+    };
+    app.onStop(() => { auth[name] = verify; });
+  }
+}
+
 // Observe committed mutation targets, never SQL text, parameters or row values.
 // This catches updates which table-count snapshots cannot see. Transactions and
 // savepoint rollbacks discard their observations along with the actual writes.
@@ -208,10 +235,14 @@ function replace(value, fixture) {
 async function accountFixture(app, adapter, probe, serial, assets, vnDayKey) {
   const age = probe === 'u18' ? '16-17' : '18+';
   const make = async suffix => {
-    const row = await app.db.one("INSERT INTO accounts(age_band,created_at,play_seconds) VALUES($1,$2,7200) RETURNING id", [age, new Date(Date.now() - 8 * 86400000)]);
-    await app.db.query('INSERT INTO characters(account_id,nickname,discriminator,display_name) VALUES($1,$2,$3,$2)', [row.id, 'Census' + serial + suffix, 1000 + serial % 8000]);
     // These are self-made fixture identities. No provider request is performed.
-    await app.db.query("INSERT INTO identities(provider,subject,account_id) VALUES('google',$1,$2)", ['nx102:' + row.id, row.id]);
+    // Keep the same three rows in one statement to bound fixture setup cost.
+    const row = await app.db.one(`WITH account AS (
+      INSERT INTO accounts(age_band,created_at,play_seconds) VALUES($1,$2,7200) RETURNING id
+    ), character AS (
+      INSERT INTO characters(account_id,nickname,discriminator,display_name) SELECT id,$3,$4,$3 FROM account
+    ) INSERT INTO identities(provider,subject,account_id) SELECT 'google','nx102:' || id,id FROM account RETURNING account_id AS id`,
+      [age, new Date(Date.now() - 8 * 86400000), 'Census' + serial + suffix, 1000 + serial % 8000]);
     return row.id;
   };
   const id = await make('a'), peer = await make('b');
@@ -421,6 +452,7 @@ export async function runRouteCensus(options = {}) {
         googleVerify: async idToken => ({ sub: idToken, aud: 'nx102-local', iss: 'https://accounts.google.com', exp: Math.floor(Date.now() / 1000) + 3600 }) });
       const { app, game } = server;
       if (app.config.game.host !== '127.0.0.1' || app.config.admin.host !== '127.0.0.1') throw Error('non_loopback_test_server');
+      observeBurstAuthentication(app, requestContext);
       result.configuration.push({ mode, V2_ENABLED: process.env.V2_ENABLED, trustProxy: app.config.trustProxy, minorDailyS: app.config.safety.minorDailyS,
         gameplayEnabled: app.config.quest3.enabled, dataDir: 'owned-mkdtemp', transport: app.ws.kind });
       const live = ['game', 'admin'].flatMap(listener => (listener === 'game' ? app.http : app.admin).routes.map(route => {
@@ -440,7 +472,7 @@ export async function runRouteCensus(options = {}) {
       for (const adapter of rotated) {
         if (performance.now() - started > 240000) throw Error('census_request_budget_exceeded');
         const route = { mode, method: adapter.method, template: adapter.template };
-        const request = async (fixture, probe, ip, capture = true) => {
+        const request = async (fixture, probe, ip, capture = true, authBarrier = null) => {
           fixture.live.lastAcceptT = Math.floor(app.nowMs());
           let target = adapter.template;
           for (const [name, value] of Object.entries(adapter.params)) target = target.replace(':' + name, encodeURIComponent(replace(value, fixture)));
@@ -463,7 +495,7 @@ export async function runRouteCensus(options = {}) {
             else { headers['content-type'] = 'application/json'; payload = JSON.stringify(body); }
           }
           const before = capture ? await snapshot(app, dir, fixture) : null;
-          const traceId = String(++requestSerial), trace = { fixtureId: fixture.id, expectedIp: ip, ip: null, limiterChecks: [], committedWrites: [] };
+          const traceId = String(++requestSerial), trace = { fixtureId: fixture.id, expectedIp: ip, ip: null, limiterChecks: [], committedWrites: [], authBarrier };
           headers['x-nx102-census-id'] = traceId; traces.set(traceId, trace);
           try {
             const response = await fetch(url, { method: adapter.method, headers, body: payload, redirect: 'manual', signal: AbortSignal.timeout(4000) });
@@ -475,7 +507,12 @@ export async function runRouteCensus(options = {}) {
             return { status: response.status, code: typeof (json?.error ?? (json?.ok === false ? json.code : null)) === 'string' ? json.error ?? json.code : null,
               ...(trace.limiterChecks.length ? { limiterChecks: [...trace.limiterChecks] } : {}), committedWrites: [...trace.committedWrites],
               ...(capture ? { effects: effects(before, after, trace.committedWrites) } : {}) };
-          } finally { traces.delete(traceId); }
+          } finally {
+            // A response rejected before auth (or an aborted request) must not
+            // strand the rest of the batch at the authentication barrier.
+            authBarrier?.arrive(trace);
+            traces.delete(traceId);
+          }
         };
         let control, policy;
         try {
@@ -530,7 +567,10 @@ export async function runRouteCensus(options = {}) {
             // Admit the bounded read burst before slow business reads refill an
             // otherwise working bucket. Each response retains its own trace.
             await restoreFixture(app, adapter, fixture);
-            const settled = await Promise.allSettled(Array.from({ length: policy.burst + 2 }, () => request(fixture, 'burst', ip, false)));
+            const authBarrier = burstAuthBarrier(policy.burst + 2);
+            let settled;
+            try { settled = await Promise.allSettled(Array.from({ length: policy.burst + 2 }, () => request(fixture, 'burst', ip, false, authBarrier))); }
+            finally { authBarrier.release(); }
             const failed = settled.find(r => r.status === 'rejected');
             if (failed) throw failed.reason;
             const responses = settled.map(r => r.value); count = responses.length;

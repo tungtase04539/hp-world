@@ -183,7 +183,7 @@ test('NX98 durable source account, duplicate identity and source/token limits re
   assert.equal(id(longestCycle).length, 160);
   assert.equal(fixture({ snapshot: durable([longestCycle + 'a']) }).completions.drain().applied, 0);
   for (const [badFact, options] of [
-    [{ ...fact(), points: 999 }, {}], [{ ...fact(), kind: 'buy' }, {}], [{ ...fact(), kind: 'event' }, {}],
+    [{ ...fact(), points: 999 }, {}], [{ ...fact(), kind: 'gift' }, {}], [{ ...fact(), kind: 'talk' }, {}],
     [{ ...fact(), npcId: data.records[0].id }, {}], [{ ...fact(), completionId: 'x'.repeat(161) }, {}],
     [fact(), { source: 'a'.repeat(42) }], [fact(), { source: 'Invalid' }], [fact(), { at: NaN }],
     [fact(), { record: { name: giver } }], [fact(), { record: { id: null } }],

@@ -5,8 +5,9 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 import vm from 'node:vm';
+import {spawnSync} from 'node:child_process';
 import * as warm from '../js/gfx/warmup.js';
-import {lateVerdict,creationInit} from '../tools/qa/gfx/gbfxa_late.mjs';
+import {lateVerdict,creationInit,compareOff} from '../tools/qa/gfx/gbfxa_late.mjs';
 import {probeChecks} from './fixtures/gbfxa/probe_checks.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url)),sha=s=>createHash('sha256').update(s).digest('hex');
 const fixture=()=>({info:{programs:[],render:{frame:17}}});
@@ -115,4 +116,103 @@ test('GBFXa detached late owners retain the live actor/icon and the caller entro
     await warm.warmAll({getRenderTarget:()=>target,setRenderTarget:t=>{target=t;},async compileAsync(){compiled++;}},new T.PerspectiveCamera(),{profile:'T1',lightingScene:scene});
     assert.ok(compiled>0);assert.equal(target,'saved');assert.equal(callerCalls,4,'only caller-created PerspectiveCamera consumes its four UUID words');
   }finally{Math.random=original;late?.dispose();}
+});
+
+test('GBFXaFU timer sampling survives zero rendered frames without backfilling a stall',()=>{
+  let at=0,tick;
+  class GL {createProgram(){return {};}linkProgram(){}deleteProgram(){}}
+  const sandbox={WebGL2RenderingContext:GL,performance:{now:()=>at},setInterval:fn=>{tick=fn;return 1;},clearInterval(){}};sandbox.window=sandbox;
+  sandbox.__hp={renderer:{...fixture(),getContext:()=>new GL(),renderBufferDirect(){}},hooks:{on:()=>()=>{}}};
+  vm.runInNewContext('('+creationInit.toString()+')()',sandbox);
+  const state=sandbox.__gbfxa;state.begin('stall');at=20000;tick();
+  assert.equal(state.samples.length,2,'one delayed callback is one observation');
+  assert.equal(state.coverage().coverageMs,20000);
+  assert.equal(lateVerdict(state.finish('stall')).pass,false,'wall time alone cannot replace missing samples');
+  state.begin('longer');for(let i=1;i<=61;i++){at+=2000;tick();}
+  at++;const result=state.finish('longer');assert.equal(result.frames,0);assert.equal(lateVerdict(result).pass,true);
+});
+
+test('GBFXaFU off comparison requires both flags, a settled capture and identical linked SHA sets',()=>{
+  const result=()=>({sessions:['T3','T1'].flatMap(profile=>[null,'0'].map(flag=>({profile,flag,closed:true,pageerrors:[],consoleErrors:[],settle:{pass:true},rows:{off:{inert:true,sourceSet:['a','b']}}})))});
+  assert.ok(compareOff(result(),result()).every(r=>r.pass));
+  for(const change of [r=>r.sessions.pop(),r=>r.sessions[0].settle.pass=false,r=>r.sessions[0].rows.off.sourceSet.push('c'),r=>r.sessions[0].rows.off.inert=false]){
+    const final=result();change(final);assert.ok(compareOff(result(),final).some(r=>!r.pass));
+  }
+});
+
+test('GBFXaFU persistent character depth uses the live cache layout and survives caster removal',async()=>{
+  const T=await import('three'),{createShadowCache,createDepthProxy}=await import('../js/gfx/shadow/cache.js');
+  assert.equal(typeof createDepthProxy,'function','cache must provide the retained warm proxy factory');
+  const scene=new T.Scene(),sun=new T.DirectionalLight(),camera=new T.PerspectiveCamera();sun.castShadow=true;scene.add(sun);
+  const material=new T.MeshStandardMaterial({map:new T.Texture(),alphaTest:.5}),geometry=new T.BoxGeometry();
+  geometry.setAttribute('skinIndex',new T.Uint16BufferAttribute(new Uint16Array(geometry.attributes.position.count*4),4));
+  geometry.setAttribute('skinWeight',new T.Float32BufferAttribute(new Float32Array(geometry.attributes.position.count*4),4));
+  const source=new T.SkinnedMesh(geometry,material),bone=new T.Bone();source.add(bone);source.bind(new T.Skeleton([bone]));source.name='char1';source.castShadow=true;source.userData.gfxSys='actors';scene.add(source);
+  let target=null,live,liveDisposals=0,retainedDisposals=0;
+  const renderer={info:{render:{calls:0},autoReset:true},autoClear:true,getRenderTarget:()=>target,setRenderTarget:t=>{target=t;},
+    getClearColor:c=>c.set(0),getClearAlpha:()=>1,setClearColor(){},clear(){},getViewport:v=>v.set(0,0,1,1),setViewport(){},
+    getScissor:v=>v.set(0,0,1,1),setScissor(){},getScissorTest:()=>false,setScissorTest(){},render(root){live??=root.children.find(o=>o.name==='gfx4b_depth_char1');},
+    async compileAsync(root,_camera,lighting){assert.equal(lighting,undefined,'depth must inherit the empty cache lighting scene');const proxy=root.children[0];assert.equal(proxy.isSkinnedMesh,true);assert.equal(proxy.skeleton,source.skeleton);assert.equal(proxy.geometry,geometry);assert.equal(proxy.material,retained.depths);}};
+  const cache=createShadowCache({renderer,scene,sun,camera,profile:'T3'}),retained=createDepthProxy(source);
+  retained.depths.addEventListener('dispose',()=>retainedDisposals++);
+  const unregister=warm.registerWarm({id:'gbfxafu.depth.test',object:retained.proxy,profiles:['T3']});
+  try{
+    await warm.warmAll(renderer,camera,{profile:'T3',lightingScene:scene});cache.update({sunDir:{x:0,y:1,z:0}});
+    assert.ok(live);assert.notEqual(live.material,retained.depths);live.material.addEventListener('dispose',()=>liveDisposals++);
+    for(const key of ['depthPacking','side','map','alphaMap','alphaTest','toneMapped','blending'])assert.equal(retained.depths[key],live.material[key],key);
+    assert.equal(retained.depths.customProgramCacheKey(),live.material.customProgramCacheKey());
+    assert.equal(retained.proxy.parent,null);source.removeFromParent();cache.update({sunDir:{x:0,y:1,z:0}});
+    assert.equal(liveDisposals,1);assert.equal(retainedDisposals,0,'warm owner retains its material when the live owner leaves');
+    cache.dispose();assert.equal(retainedDisposals,0);assert.equal(source.material,material);assert.equal(source.geometry,geometry);
+  }finally{unregister();retained.dispose();retained.dispose();cache.dispose();source.skeleton.dispose();geometry.dispose();material.map.dispose();material.dispose();}
+  assert.equal(retainedDisposals,1,'teardown releases the retained program owner exactly once');
+});
+
+test('GBFXaFU late character actually registers persistent packed depth only for mapped-shadow profiles',async()=>{
+  const T=await import('three'),{installLateWarm}=await import('../js/gfx/late_warm.js');
+  for(const [profile,tier]of [['T3',3],['T1',1]]){
+    const scene=new T.Scene(),group=new T.Group(),geometry=new T.BoxGeometry(),material=new T.MeshStandardMaterial();
+    const body=new T.Mesh(geometry,material);body.name='char1';group.add(body);
+    const late=installLateWarm({hp:{scene,tier,player:{group,gender:'male',ready:Promise.resolve()}},profile});
+    try{
+      await late.ready;const depths=warm.listWarm().filter(e=>e.material?.isMeshDepthMaterial);
+      assert.equal(depths.length,profile==='T3'?1:0);assert.equal(body.parent,group);assert.equal(group.parent,null);
+      if(depths.length){assert.equal(depths[0].material.depthPacking,T.RGBADepthPacking);assert.deepEqual(depths[0].targets,['scene']);}
+    }finally{late.dispose();geometry.dispose();material.dispose();}
+    assert.equal(warm.listWarm().filter(e=>e.material?.isMeshDepthMaterial).length,0);
+  }
+});
+
+test('GBFXaFU importing the late module touches no browser globals or caller entropy',()=>{
+  const code=`import {register} from 'node:module';register('./tests/net/loader.mjs',import.meta.url);await import('three');for(const key of ['window','document','navigator','location','localStorage'])Object.defineProperty(globalThis,key,{configurable:true,get(){throw Error('browser global during import: '+key);}});Math.random=()=>{throw Error('caller entropy during import');};await import('./js/gfx/late_warm.js');`;
+  const result=spawnSync(process.execPath,['--input-type=module','-e',code],{cwd:root,encoding:'utf8',timeout:15000});
+  assert.equal(result.status,0,result.stderr);
+});
+
+test('GBFXaFU retains the real NPC depth when the player warmer only has a procedural fallback',async()=>{
+  const T=await import('three'),{installLateWarm}=await import('../js/gfx/late_warm.js');
+  for(const [profile,tier]of [['T3',3],['T1',1]]){
+    const scene=new T.Scene(),group=new T.Group(),geometry=new T.BoxGeometry(),material=new T.MeshStandardMaterial();
+    const fallback=new T.Mesh(geometry,material);fallback.customDepthMaterial=new T.MeshDepthMaterial();group.add(fallback);
+    let requested=0,released=0,disposals=0;
+    const characters=new T.Group(),body=new T.SkinnedMesh(geometry,material);body.name='char1';body.castShadow=true;characters.add(body);
+    let done=false;characters.userData.hpWarmReleaseGeometry=()=>{if(!done){done=true;released++;}};
+    const npc4={async warmupVariants({sync}){requested++;assert.equal(typeof sync,'function');return [characters];}};
+    const late=installLateWarm({hp:{scene,tier,player:{group,ready:Promise.resolve()},npc4},profile});
+    try{
+      await late.ready;
+      const depth=warm.listWarm().find(e=>e.material?.isMeshDepthMaterial&&e.material.customProgramCacheKey()===T.Material.prototype.onBeforeCompile.toString());
+      assert.equal(requested,profile==='T3'?1:0,'use the NPC factory only for mapped shadows');
+      assert.equal(!!depth,profile==='T3','NPC char1 keeps its default depth key, unlike the fallback custom packed suffix');
+      if(depth)depth.material.addEventListener('dispose',()=>disposals++);
+      assert.equal(released,0);assert.equal(characters.parent,null);assert.equal(body.parent,characters);
+    }finally{late.dispose();late.dispose();fallback.customDepthMaterial.dispose();geometry.dispose();material.dispose();}
+    assert.equal(released,profile==='T3'?1:0);assert.equal(disposals,profile==='T3'?1:0);
+    assert.equal(warm.listWarm().filter(e=>e.material?.isMeshDepthMaterial).length,0);
+  }
+});
+test('GBFXa late_warm.js is not statically imported by gfx/index.js (gfx2 off never fetches it)',()=>{
+  const src=fs.readFileSync(path.join(root,'js/gfx/index.js'),'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g,'');
+  assert.equal(/^\s*import\b[^;]*late_warm/m.test(src),false,'static import of late_warm.js');
+  assert.match(src,/import\(\s*['"]\.\/late_warm\.js['"]\s*\)/);
 });
