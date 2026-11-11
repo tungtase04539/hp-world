@@ -144,4 +144,18 @@ Gate B initial T3 OFF capture completed on real RTX 4060/D3D11, with context/ren
 
 Independent reviews found missing-fact/lane-coverage gaps in the new pure checklist validator. Corrections and adversarial fixtures are being completed before final-tool evidence is admitted. Existing capture-completion booleans are not Gate B approval; the final aggregate checklist verdict controls technical acceptance, and appearance remains PENDING-OWNER.
 
-STATUS: NO-GO: initial T3 ON browser overlap; final-tool GPU cohort, OFF identity, health and selector not yet verified
+
+Gate B T3 ON: command exit 0; complete; evidence `gateb/t3-on/`, `gateb/t3-on.log`.
+
+
+Gate B T1 OFF: command exit 0; complete; evidence `gateb/t1-off/`, `gateb/t1-off.log`.
+
+
+New Gate B unit tests now pass 26/26 with zero skips (`gateb-unit.log`). The exact job-start noibo archive `86e74a258e4a892d9d9659740310d4393d950f3c` plus only the new test fails with ERR_MODULE_NOT_FOUND, and git confirms the module was absent at that base (`gateb-fails-on-base.json/log`). Final tool and runtime/probe source hashes are frozen in `final-tool-hashes.json`.
+
+Initial FULL phone measurements expose the requested-DPR gate: both contexts report DPR3, but OFF renderer DPR1 gives buffer 390x844 and ON renderer DPR1.5 gives buffer 585x1266. The requested native renderer buffer is 1170x2532. These measurements are FAIL; no production renderer/DPR policy was changed. Initial T3 ON street captures contain only 2 resident LOD0 cells, below ten; real-GPU reloads report first 0 hits / 2 misses, second 1 hit / 1 miss, cache errors 0 and worker timeouts 0/0. Evidence: `gateb/t3-on/result.json`, `gateb/t1-{off,on}/result.json`.
+
+
+Gate B T1 ON: command exit 0; complete; evidence `gateb/t1-on/`, `gateb/t1-on.log`.
+
+STATUS: NO-GO: host Gate B, OFF identity, cache health and final selector not yet measured
