@@ -125,4 +125,4 @@ Các cổng XB2cFF khác chưa được công nhận lại: full runtime residen
 
 Follow-up XB2cHFU (2026-11-08): xem `docs/XB2cHFU_REPORT.md` cho phép đo lại và bằng chứng mới. T1 signsRight nay0,8558308197524334×OFF (4/4ROI); nguyên nhân upload GL và warm-cache đã có sửa/hồi quy. Ma trận OFF lặp, T3 và selector đang hoàn tất; kết quả lịch sử ở trên được giữ nguyên.
 
-STATUS: NO-GO: XB2cHFU đang hoàn tất OFF/T3/selector; hai URL404host cũ chưa xác định
+STATUS: NO-GO: Gate B phone renderer DPR1/1.5 thay vì3; LOD0 PC2/phone3 dưới10; profile OFF null; OFF/health/test verification unfinished
