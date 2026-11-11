@@ -242,3 +242,12 @@ work; assert explicit policy signals; separate startup memory from protocol
 health; drain and end real sessions before judging retained resources.
 
 STATUS: NO-GO: native child startup RSS high-water exceeds the unchanged 1024 MiB engineering cap; separate resource-bound review required.
+
+## Review note (NXYe, 11/11/2026)
+
+The NO-GO above is platform-specific. On the Windows x64 host (Node v24.15) the
+same test is green on both base ad37da55 and the noibo tip: OS-max RSS ~0.70 GB,
+sampled RSS ~0.44 GB, retained heap growth ~5.2 MB. Only the Mac Studio start-up
+peak (1,082,638,336 B) exceeds the 1,073,741,824 B cap. The cap is NOT raised in
+this job; whether one 1024 MiB cap should apply to both platforms is the owner's
+NX140-RESOURCE decision. Until then the Mac lane may see a persistent red here.

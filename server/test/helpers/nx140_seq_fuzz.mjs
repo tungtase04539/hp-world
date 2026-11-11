@@ -78,11 +78,14 @@ async function until(predicate, label, ms = SEQUENCE_FUZZ_BOUNDS.waitMs) {
 
 // Export only known markers/error categories, never arbitrary exception text,
 // stacks, HTTP bodies, account identifiers, tickets or credential bytes.
+const ENV_ERROR_CODES = new Set(['ERR_MODULE_NOT_FOUND', 'MODULE_NOT_FOUND', 'ERR_REQUIRE_ESM', 'ENOENT', 'EADDRINUSE', 'EACCES']);
 function safeError(error) {
   const text = String(error?.message ?? error);
   return {
     kind: error?.name || 'Error',
     code: error?.nx140Code || 'unexpected-error',
+    // allow-listed Node/OS error code so env faults (missing package) are distinguishable from protocol faults
+    envCode: ENV_ERROR_CODES.has(error?.code) ? error.code : null,
     marker: ['NX140_INJECTED_THROW', 'NX140_INJECTED_REJECTION'].find(m => text.includes(m)) || null,
   };
 }
