@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import {encodeShot} from '../../../../js/shared/v2/jobs/service/photo_geom.js';
 import {fishingCue} from '../../../../js/shared/v2/jobs/service/fishing.js';
 import {GAME_DAY_S, V2_CLOCK_EPOCH_MS} from '../../../../js/shared/v2/clock.js';
+import {SEARCH_SEEDS, SEARCH_RANKS, searchHumanClocks} from './feasibility.mjs';
 
 const atHour = h => Math.ceil(V2_CLOCK_EPOCH_MS + h / 24 * GAME_DAY_S * 1000);
 const event = (kind, payload, atMs, anchor) => ({kind, payload, atMs, reactionMs: atMs - anchor});
@@ -94,10 +95,11 @@ export function retimeService(events, task) {
   return out;
 }
 
-export function serviceFixture(plugin) {
-  const seed = plugin.id === 'ngu_dan_song' ? 6 : 104;
-  const rank = plugin.id === 'ngu_dan_song' ? 'tho_ca' : 'hoc_viec';
+function makeServiceFixture(plugin, options = {}) {
+  const seed = options.seed ?? (plugin.id === 'ngu_dan_song' ? 6 : 104);
+  const rank = options.rank ?? (plugin.id === 'ngu_dan_song' ? 'tho_ca' : 'hoc_viec');
   let context = {gameHour: 12, now: atHour(10), soUnlocked: [], weather: {kind: 'clear', rain: false}};
+  context = {...context, ...options.context};
   if (plugin.id === 'ngu_dan_song') {
     const f = JSON.parse(fs.readFileSync(new URL('../g6e_contexts.json', import.meta.url), 'utf8'));
     context = {...context, now: atHour(23), pullers: 4, role: 'keo_luoi_1',
@@ -123,7 +125,29 @@ export function serviceFixture(plugin) {
     ], task);
     affine = {start: 920, step: 121000};
   } else events = serviceEvents(task);
+  if (options.shape === 'mandatory') events = retimeService(events.filter(e => e.kind !== 'gather'), task);
   return {seed, rank, context, task, events, affine, source: 'NX104 task-owned cues and geometry',
     reactionKinds: ['tap', 'pose', 'walk_start', 'gather', 'diagnose', 'place', 'read_water', 'press'],
     retime: events => retimeService(events, task)};
+}
+
+const guideSearch = new WeakMap();
+export function serviceFixture(plugin, tables) {
+  if (plugin.id !== 'huong_dan') return makeServiceFixture(plugin);
+  if (!guideSearch.has(plugin)) {
+    function* candidates() {
+      for (const seed of SEARCH_SEEDS) for (const rank of SEARCH_RANKS) for (const hour of [12, 21]) {
+        for (const shape of ['mandatory', 'gather']) {
+          yield {...makeServiceFixture(plugin, {seed, rank, context: {gameHour: hour}, shape}),
+            searchVariant: hour === 12 ? 'day' : 'night', shape};
+        }
+      }
+    }
+    const search = searchHumanClocks(plugin, tables, candidates());
+    // Keep the reviewed seed 104 human when no ordinary affine clock exists.
+    // The universal route proof, not failure on this seed, authorizes Work B.
+    const chosen = search.selected ?? makeServiceFixture(plugin, {seed: 104, rank: 'hoc_viec'});
+    guideSearch.set(plugin, {...chosen, clockSearch: search.evidence});
+  }
+  return guideSearch.get(plugin);
 }

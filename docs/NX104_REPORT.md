@@ -1,6 +1,8 @@
 # NX104 / NXYd — Kiểm kê log đầu vào nghề
 
-Kết quả hiện tại là PARTIAL: đủ danh mục 20 plugin, 240 dòng ma trận ở biên raw và host, 63 đối chứng người chơi hợp lệ; chưa tìm thấy log bot được host chấp nhận. Bốn ca `zero_jitter`/`combination` của `huong_dan` và `tra_da` còn lỗi tính khả thi. Kiểm thử cố ý giữ các lỗi coverage này là lỗi, không đưa vào `gaps.json` và không coi việc host từ chối log sai setup là bằng chứng bảo vệ timing.
+**NXYdF:** census thường/strict 7/7; Work B có chứng minh toàn phạm vi, **NEEDS ORCHESTRATOR APPROVAL**. Chi tiết và kết quả selector ở mục NXYdF cuối báo cáo.
+
+Kết quả vòng NXYd trước sửa (lịch sử) là PARTIAL: đủ danh mục 20 plugin, 240 dòng ma trận ở biên raw và host, 63 đối chứng người chơi hợp lệ; chưa tìm thấy log bot được host chấp nhận. Bốn ca `zero_jitter`/`combination` của `huong_dan` và `tra_da` còn lỗi tính khả thi. Kiểm thử cố ý giữ các lỗi coverage này là lỗi, không đưa vào `gaps.json` và không coi việc host từ chối log sai setup là bằng chứng bảo vệ timing.
 
 HEAD trước mọi chỉnh sửa và flattened BASE_SHA đều là `37a843f06dd3f7b341af7a1d617116c0354dae64`. SHA nguồn đã được đầu vào xác minh: `ad37da55eb9216e1214e1d3bed643e2f106bee81`. Bản primer nguồn `65db57b33b75530bcdcc99b025c5d8d422e62c26` chỉ dùng định hướng. Không chỉnh sửa mã production, bảng chính sách hay các đầu vào đính kèm. Bằng chứng nằm tại `/work/evidence/nxyd/`; mã ghi stdout/stderr/exit và thời hạn là `run.py` trong thư mục đó. Môi trường CPU, Node 24, phụ thuộc có sẵn; không cài gói, không mạng, không trình duyệt/GPU, không full suite, không tác tử con.
 
@@ -34,4 +36,75 @@ Audit nháp có báo cáo (`audit-report-draft.*`) exit 0: 15 đường dẫn đ
 
 Bài học: xác minh guard ở biên authority trước khi sửa common; rederive reaction từ cue đã xác minh; recorder cue provider stateful cần tạo mới cho mỗi replay; hình dạng clock đều có thể xung đột với gameplay vật lý/cue độc lập. Việc guard hiện đủ không tự làm mọi yêu cầu census thành xanh. Không có khóa, asset hay mã phụ thuộc trong thay đổi/bằng chứng.
 
-STATUS: PARTIAL: đủ 20 plugin, 240 dòng và đối chứng human; còn bốn ca timing không có setup hợp lệ, selector gốc timeout có lưu bằng chứng và kiểm tiếp phần còn thiếu
+Trạng thái kết thúc vòng NXYd trước sửa: PARTIAL — bốn lỗi setup; giữ nguyên chi tiết lịch sử ở trên.
+
+
+## NXYdF — vòng sửa F1 (11/11/2026)
+
+Kết quả F1: census thường và strict-empty đều **7 pass / 0 fail / 0 skip / 0 todo**. Dùng **Work B**, sau khi mở rộng tìm kiếm Work A và chứng minh toàn phạm vi các task production. Đây là thay đổi đặc tả: **NEEDS ORCHESTRATOR APPROVAL**. Ngoại lệ chỉ dành cho `huong_dan`/`tra_da` × `zero_jitter`/`combination`; mỗi dòng raw/host n/a chứa proof được tính lại. Không có log bot khả thi được host chấp nhận; không coi n/a là host rejection. Các đoạn trước mục này là lịch sử vòng NXYd và giữ nguyên bằng chứng lỗi cũ.
+
+Base nguồn theo giao việc: `rv/NXYd`, tip `895625ed`; Git trong hộp chỉ có snapshot phẳng `246561c259440de3b8f06dafc0e9bf2b2fcbda82`, nên mọi diff/test_select của NXYdF dùng SHA cục bộ này. Không có ref rv/NXYd hoặc object lịch sử để kiểm trực tiếp SHA nguồn. Bằng chứng mới nằm tại `/work/evidence/nxydf/`; các tệp được ghi dần trong khi chạy.
+
+Tìm kiếm xác định dùng 16 seed `[0,1,2,3,7,11,17,29,36,53,73,104,137,173,211,255]`, bốn rank `hoc_viec/tho/tho_ca/chu`, không dùng Math.random/Date.now. Hướng dẫn: day/night × mandatory/gather = 256 log, tất cả được raw và host chấp nhận. Trà: clear/heat × complete/no_ice/partial_orders/cancel/retry = 640 log, 608 được cả hai biên chấp nhận; 32 log partial rank chu bị host chặn AFK và được ghi đúng là rejected trong search evidence. Mỗi seed/rank có human control hợp lệ. Tìm clock affine bằng giao các cue window và ràng buộc duration/movement; retry được xét bằng cận toàn phạm vi bên dưới, không giả định deadline chưa dịch. Không tìm được cặp human/zero-jitter/combination khả thi. Giữ human fixture đã review: guide **seed 104 / hoc_viec**, trà **seed 173 / tho_ca**; seed ghi rõ trong fixture/proof. 864 human search controls bổ sung không dùng để thay thế 63 đối chứng census.
+
+Chứng minh hướng dẫn bao phủ **mọi seed và mọi thứ tự tuyến**, không chỉ tuyến shortest hoặc seed đã thử. Có tám landmark tour phân biệt; duyệt đủ hoán vị 3 và 5 điểm. Pace nhanh nhất hợp lệ là 3,6 m/s. Mỗi stop cần walk_start/walk_end/stop_done, tối đa bảy action nếu có gather/story/answer/taste; không action nào được phép trong walk. Với n interval và stddev < s, một interval dài L buộc span > n × (L − s√n). Duyệt mọi n từ `3*stops−1` đến `7*stops−1` bao phủ mọi unlock/day/night, cả hai pace, cả việc bỏ action tùy chọn.
+
+| Số stop | Tuyến đã duyệt | Chặng dài tối thiểu (ms) | n | Cận span đều (ms) | Cận span jitter <5 (ms) |
+|---|---:|---:|---|---:|---:|
+| 3 | 336 | 69.155 | 8–20 | 553.240 | >553.126,8629 |
+| 5 | 6.720 | 114.282 | 14–34 | 1.599.948 | >1.599.686,0840 |
+
+Cả hai vượt **480.000 ms**. Đây là cận trên toàn hình dạng tuyến trong ordinary I1 với design/tuning production; không tiêm landmark hoặc tốc độ giả vào context để làm task dễ hơn. `huong_dan-proof.json` và proof trong matrix lưu witness, count và các cận.
+
+Chứng minh trà bao phủ mọi seed nguyên/chuỗi và toàn action sequence, kể cả partial/cancel/retry/interleaving. Duyệt đủ **18 nhánh thời gian**: mọi rank × shift/lesson, thêm counter ở chu, clear/heat; lesson/counter được kiểm thêm ngoài census ordinary. Role/coOrder/gameHour và nội dung reply không đổi thời gian. Mỗi wobble thuộc [−60,+60] ms; so với seed 0, nới window ±(120×(chỉ số bước+1)+2) ms, bước cuối không wobble vì reset theo period. Tất cả window đã nới vẫn rời nhau; mọi cue trước collect/prep_done cuối đều hết hạn trước minDuration. Hai trường hợp bao phủ mọi log:
+
+1. **Có retry:** xét lần retry đầu tiên, mọi delay trước đó bằng 0. Cửa sổ pour dài không quá 3.242 ms (đã nới thêm 2 ms); spill đòi hold `a > 1.764 ms`. Hold/release/retry liên tiếp vì các window rời nhau; với reaction tối thiểu 119 ms, `a+b <= 3.242−119`, nên `a−b > 405 ms`. Tối đa 1.999 interval; bất đẳng thức `stddev >= |a−b|/sqrt(2*n)` cho **stddev > 6,4052 ms**. Không thể có lần retry đầu tiên ở cả clock đều và combination <5 ms. Cancel trước đó không tăng delay và không phá cận.
+2. **Không retry:** để đạt minDuration, log phải tới cue cuối; do replay causal, order cuối phải qua successful pour rồi ice_done, dù không thêm viên đá và các order trước bị bỏ. Có interval nội bộ pour ≤3.242 ms và interval vượt khoảng trống pour→ice **ít nhất 10.326 ms** sau khi nới mọi seed. Vì thế **stddev ≥112,0359 ms**. Không thể rút ngắn bằng action ở order khác: mọi window đã rời nhau. Cancel/partial không xóa được cặp interval bắt buộc này.
+
+`tra_da-proof.json` và matrix chứa cả 18 bảng window, cận first-retry/no-retry và kết quả từng nhánh. Proof pin SHA256 của bốn source state machine (chuẩn hóa CRLF→LF); thay đổi source hoặc cận hết đúng làm test đỏ, buộc review lại chứng minh. Không chép source production vào fixture. Chỉ proof được tính và xác minh trong lượt chạy mới được dùng; proof thiếu, clone/giả, sai plugin/case hoặc `provenInfeasible:false` bị từ chối. Test cũng tăng ngưỡng jitter trong bản sao table chỉ ở đối chứng và xác nhận proof phải thất bại. Policy production không đổi.
+
+Census cuối vẫn **20 plugin × 2 boundary × 6 case = 240 dòng duy nhất**, **63 human controls** hợp lệ: 120 accepted, 37 delegated, 71 rejected, 12 n/a. Trong 12 n/a có bốn dòng photographer interval-count như trước và tám dòng mới của đúng bốn case Work B. Không setup_error, không current/new/resolved gap. 20 ca reaction119 vẫn bị host chặn, các clock bot khả thi còn lại đều bị host chặn. Các raw-accepted/host-rejected vẫn là delegated. Ba đường authority food lesson/counter/ship vẫn được kiểm thật.
+
+Lệnh bắt buộc, exit **0**, stdout phần kết quả nguyên văn (phần `NX104_MATRIX` JSON dài lưu trọn tại `normal-census.log` và `normal-matrix.json`):
+
+```text
+timeout 180s node --test --test-concurrency=1 tests/v2/nx104_bot_log_census.test.mjs
+✔ NX104 coverage: real I1 composition, one adapter per ordinary production plugin (12.883813ms)
+✔ NX104 human controls and complete raw/host timing matrix (70652.932886ms)
+✔ NX104 timing guard detects an injected authoritative gap on a valid input (11.649773ms)
+✔ NX104 detector controls reject coverage and exact-gap errors independently of allowances (2.587619ms)
+✔ NX104 exhaustive timing proofs fail closed for missing, forged and unrelated exceptions (120.17989ms)
+✔ NX104 alternate food and ship authorities reach scoreLog with trusted task validation (1997.675886ms)
+✔ NX104 injection is explicit and disabled in the normal census (0.332452ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 74217.898941
+```
+
+Lượt trên dùng thêm biến môi trường `NX104_INJECT=none`, `NX104_MATRIX_PATH=/work/evidence/nxydf/normal-matrix.json`, `NX104_LOGS_PATH=/work/evidence/nxydf/normal-logs.json.gz` chỉ để xuất bằng chứng. Cùng lệnh với `NX104_STRICT_EMPTY=1`, paths `strict-*`, exit 0, 7/7 trong 70,563 s. Census thường 74,218 s, cả hai dưới 180 s. `determinism.json` xác nhận matrix giống hệt sau khi bỏ hai cờ strict, raw logs giải nén byte-identical. `evidence-verification.json` xác minh hash task/payload/events của đủ 228 dòng có log; tám dòng Work B có proof nhúng. Base census tái hiện 6/7 trong `base-census.log`/`base-matrix.json`, đúng bốn setup_error, không timeout/import failure.
+
+Negative controls đều dưới `timeout 180s`, exit **1** do assertion mong đợi, không lỗi môi trường:
+
+| NX104_INJECT | test-name-pattern | Assertion phát hiện |
+|---|---|---|
+| timing | NX104 timing guard | `ban_hang_cho/host/reaction119` accepted; guard hook đúng 1 thay thế |
+| fake-plugin | NX104 coverage: | unknown_plugin nx104_fake |
+| removed-adapter | NX104 coverage: | missing_adapter boc_xep |
+| duplicate-adapter | NX104 coverage: | duplicate_adapter boc_xep |
+
+Đầy đủ lệnh: `env NX104_INJECT=<giá trị> NX104_STRICT_EMPTY=1 node --test --test-concurrency=1 --test-name-pattern='<pattern>' tests/v2/nx104_bot_log_census.test.mjs`; stdout/exit ở `red-*.log`/`.exit`. Lần draft timing import sai thứ tự đã thất bại ở hook count 0, lưu riêng `red-timing-draft.log`; đã chuyển feasibility import sang dynamic sau hook. Chỉ `red-timing.log` cuối phát hiện gap thật được dùng làm evidence. Lượt cuối đầy đủ injection none xanh. Không sửa file production để tạo negative control.
+
+Selector đã chạy đủ tập chọn. `timeout 1800s node /work/attach/primer/test_select.mjs --base 246561c259440de3b8f06dafc0e9bf2b2fcbda82 --json` exit 0; full=false, 48/1.314 tệp. `--run` cùng base dùng QA preload `NODE_OPTIONS=--import=/work/evidence/nxydf/serial-wasm.mjs` cho lỗi teardown PGlite/Node24 đã có tiền lệ; preload chỉ đặt `--no-wasm-tier-up --no-wasm-async-compilation --wasm-num-compilation-tasks=1`, không sửa test/production. Kết quả `--run` exit 1 sau 1.626,266 s (dưới 1.800 s), dòng nguyên văn: `TEST_SELECT pass=1068 fail=3 files=48 ms=1626266 skip=20`. Root+net 86/1/2skip; v2 764/2; pages 46/0/4skip; other 43/0/14skip; server 129/0. Ba lỗi gồm E10, NX65 và NX07 target-220 chạm deadline con 75 s (`target must finish within its deadline`); không có assertion NX104 hỏng. Lỗi timeout NX07 giữ nguyên trong log. Lượt kiểm riêng `timeout 240s env NODE_OPTIONS=--import=/work/evidence/nxydf/serial-wasm.mjs NX07_EVIDENCE_DIR=/work/evidence/nxydf/nx07-rerun node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/v2/nx07_migration_scope.test.mjs` đạt target-220 trong 55,600 s và target-240 trong 26,750 s; mutation cuối in đủ 2 PASS + 7 DETECTED nhưng chạm deadline 115 s ở 116,742 s. Kết quả tệp 2 pass/0 fail/1 cancelled, exit 1, giữ trong `nx07-rerun.log` và evidence con; không tăng deadline hay sửa assertion. Do đó không tuyên bố selector xanh. Các lỗi E10 host path và NX65 root bounds tái hiện trên checkout sạch chính base: lệnh `timeout 180s node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/e10_hermetic_census.test.mjs tests/v2/nx65_food_camera_ownership.test.mjs`, 35 pass/2 fail (`preexisting-on-base.log`). Không sửa các tệp ngoài allowlist.
+
+Audit cấu trúc/brand `timeout 120s node /work/attach/NXYd-in/audit.mjs final 246561c259440de3b8f06dafc0e9bf2b2fcbda82` exit 0, fails=0. Chỉ năm tệp đổi: ba fixture feasibility/service/food, census test, báo cáo này. `scope.json` xác nhận gaps, scoreLog, jobs policy, giao_hang, KNOWLEDGE và cả bốn common giữ nguyên byte. Không thêm package/asset/symlink hay nội dung dependency; không network/GPU/browser/full suite/sub-agent. Rủi ro còn lại là ngoại lệ đặc tả Work B cần orchestrator đánh giá; đây không phải kết quả host rejection của bốn bot shape bất khả thi.
+
+Nghiệm thu cuối đã chạy đầy đủ trên commit `12e55cc`: `env NODE_OPTIONS=--import=/work/evidence/nxydf/serial-wasm.mjs node /work/attach/primer/accept_check.mjs --tag NXYdF --spec /in/task.md --report docs/NX104_REPORT.md --base 246561c259440de3b8f06dafc0e9bf2b2fcbda82 --out /work/evidence/nxydf/accept.json`, exit **0**. Lượt selector bên trong: `TEST_SELECT pass=1069 fail=2 files=48 ms=1285450 skip=20`; đủ 48 tệp, full=false, không timeout, NX07 đạt lần này. Hai lỗi E10/NX65 còn lại được chính accept_check chạy lại trên base và phân loại `preexisting`; `new=[]`, `unknown=[]`, `unattributed=[]`. Dòng nghiệm thu: **`ACCEPT_SUMMARY ok=1 status=GO fails=-`**; cảnh báo duy nhất `tests_preexisting` cho hai tệp trên. Không tuyên bố raw selector exit 0: điều kiện “selector passes” chỉ đạt theo gate không có regression mới, còn hai lỗi nền ngoài allowlist. Kết quả thô, đối chiếu base và tail selector ở `accept.json`, `accept.log`, `accept-selector-tail.log`. Báo cáo bổ sung kết quả này trong commit tiếp theo, không đổi mã sau lượt kiểm đầy đủ.
+
+`base-parity.json` xác minh **232/240 dòng** giống hệt base; chỉ tám dòng raw/host của đúng bốn ca Work B thay đổi. Toàn bộ 63 human controls và authorityPaths giống base. Các mảng n/a proof không thay thế log hay mở rộng allowances.
+
+STATUS: GO — F1 census 7/7, accept_check ok=1, không regression mới; Work B: NEEDS ORCHESTRATOR APPROVAL; hai lỗi selector có sẵn trên base

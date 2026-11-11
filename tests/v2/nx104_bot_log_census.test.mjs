@@ -5,13 +5,14 @@ import fs from 'node:fs';
 import {createHash} from 'node:crypto';
 import {gzipSync} from 'node:zlib';
 import {coverage, validateGaps, ratchet, authoritativeGap} from './fixtures/nx104/ratchet.mjs';
-import {timingFeasibility} from './fixtures/nx104/feasibility.mjs';
 
 // Load production only after the explicit mutation hook has been installed.
-const [{composition}, {adapters}, {createJobHost}, {scoreLog}, timing] = await Promise.all([
+const [{composition}, {adapters}, {createJobHost}, {scoreLog}, timing, feasibilityTools] = await Promise.all([
   import('./fixtures/nx104/composition.mjs'), import('./fixtures/nx104/adapters.mjs'),
   import('../../js/shared/v2/jobs/host.js'), import('../../js/shared/v2/jobs_api.js'), import('./fixtures/nx104/timing.mjs'),
+  import('./fixtures/nx104/feasibility.mjs'),
 ]);
+const {timingFeasibility, provenTimingNA} = feasibilityTools;
 const {reactionControl, fastInput, variedInput, uniformInput, combinedInput, timingStats, evaluate} = timing;
 const gapsFile = new URL('./fixtures/nx104/gaps.json', import.meta.url);
 const allowances = JSON.parse(fs.readFileSync(gapsFile, 'utf8'));
@@ -66,7 +67,7 @@ test('NX104 human controls and complete raw/host timing matrix', () => {
     const f = registeredAdapters.find(a => a.jobId === plugin.id).build(plugin, tables);
     assert.deepEqual(f.task, plugin.makeTask(f.seed, f.rank, f.context), plugin.id + ': task determinism');
     const taskDigest = digest(f.task), payloadDigest = digest(f.events.map(e => [e.kind, e.payload]));
-    const feasibility = timingFeasibility(plugin, f, policy);
+    const feasibility = timingFeasibility(plugin, f, tables);
     if (feasibility) report.feasibilityProofs.push(feasibility);
     const equality = reactionControl(plugin, f, tables);
     assert.equal(equality.events[equality.index].reactionMs, policy.minReactionMs);
@@ -76,7 +77,13 @@ test('NX104 human controls and complete raw/host timing matrix', () => {
       ['human_jitter', variedInput(plugin, f, equality, tables), []],
       ['reaction119', fastInput(plugin, f, equality, policy), ['reaction']],
     ];
-    if (f.events.length - 1 < policy.minIntervalsForJitter) {
+    if (['zero_jitter', 'combination'].every(name => provenTimingNA(plugin.id, name, feasibility))) {
+      for (const name of ['zero_jitter', 'combination']) for (const boundary of ['raw', 'host']) {
+        report.matrix.push({jobId: plugin.id, boundary, case: name, outcome: 'n/a',
+          reason: 'proven_infeasible_whole_plugin', intervalCount: f.events.length - 1,
+          required: policy.minIntervalsForJitter, proof: feasibility});
+      }
+    } else if (f.events.length - 1 < policy.minIntervalsForJitter) {
       for (const name of ['zero_jitter', 'combination']) for (const boundary of ['raw', 'host']) {
         report.matrix.push({jobId: plugin.id, boundary, case: name, outcome: 'n/a',
           reason: 'interval_count_below_policy', intervalCount: f.events.length - 1,
@@ -178,13 +185,32 @@ test('NX104 detector controls reject coverage and exact-gap errors independently
   assert.equal(authoritativeGap('nghe_si', 'host', 'reaction119', {valid: false, flags: ['reaction']}, 'rejected'), null);
 });
 
-test('NX104 infeasible clocks are documented coverage errors, never gap allowances', () => {
+test('NX104 exhaustive timing proofs fail closed for missing, forged and unrelated exceptions', () => {
   for (const jobId of ['huong_dan', 'tra_da']) {
     const plugin = c.plugins.find(p => p.id === jobId);
     const f = adapters.find(a => a.jobId === jobId).build(plugin, tables);
     assert.equal(evaluate(host, plugin, f, f.events).valid, true, jobId + ': proof needs an accepted human log');
-    const proof = timingFeasibility(plugin, f, policy);
-    assert.equal(proof.provenInfeasible, true, jobId + ': measured clock contradiction');
+    const proof = timingFeasibility(plugin, f, tables);
+    assert.equal(proof.provenInfeasible, true, jobId + ': universal clock contradiction');
+    assert.equal(proof.approval, 'NEEDS ORCHESTRATOR APPROVAL');
+    assert.equal(proof.search.feasibleTimingLogs, 0);
+    assert.deepEqual([...new Set(proof.search.records.map(r => r.rank))], proof.search.ranks);
+    assert.deepEqual([...new Set(proof.search.records.map(r => r.seed))], proof.search.seeds);
+    assert.ok(proof.search.acceptedHumanLogs >= proof.search.seeds.length * proof.search.ranks.length * 2);
+    assert.ok(proof.search.records.every(r => r.humanRawAccepted && r.humanHostAccepted || r.rejectedHumanFlags.length > 0));
+    for (const name of ['zero_jitter', 'combination']) {
+      assert.equal(provenTimingNA(jobId, name, proof), true);
+      assert.equal(provenTimingNA(jobId, name, null), false);
+      assert.equal(provenTimingNA(jobId, name, structuredClone(proof)), false);
+      assert.equal(provenTimingNA(jobId, name, {...proof, provenInfeasible: false}), false);
+      assert.equal(provenTimingNA('nghe_si', name, proof), false);
+      assert.equal(provenTimingNA(jobId === 'tra_da' ? 'huong_dan' : 'tra_da', name, proof), false);
+    }
+    for (const name of ['human', 'reaction120', 'human_jitter', 'reaction119', '*']) {
+      assert.equal(provenTimingNA(jobId, name, proof), false);
+    }
+    const relaxed = {...tables, jobs: {...tables.jobs, validation: {...policy, minIntervalStddevMs: 100000}}};
+    assert.throws(() => timingFeasibility(plugin, f, relaxed), /contradiction no longer holds/);
   }
 });
 
