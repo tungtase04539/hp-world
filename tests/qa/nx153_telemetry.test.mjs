@@ -4,13 +4,16 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import crypto from 'node:crypto';
-import { spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { pathHas } from '../helpers/env_gate.mjs';
 
-const repo = fileURLToPath(new URL('../../', import.meta.url));
+const repo = path.resolve(fileURLToPath(new URL('../../', import.meta.url)));
 const modulePath = path.join(repo, 'tools/qa/ci_test_telemetry.mjs');
-const api = fs.existsSync(modulePath) ? await import(pathToFileURL(modulePath)) : null;
-const base = '650d82970c16fa174c973dec3b5bd1255a3d68ce';
+// Native Windows literals below describe owned virtual fixtures, never host inputs.
+// Missing local behavior is an assertion failure; no environment skip hides it.
+const api = pathHas(modulePath) ? await import(pathToFileURL(modulePath)) : null;
+const base = '63f855fcbf65622f42e717c4e9eb816a7bc91f84';
 const sha = 'a'.repeat(40), imageId = `sha256:${'b'.repeat(64)}`;
 const config = { imageId, cpus: 2, memoryLimitBytes: 1073741824 };
 const requireApi = () => {
@@ -21,12 +24,55 @@ const requireApi = () => {
   return api;
 };
 const hash = b => crypto.createHash('sha256').update(b).digest('hex');
+const cleanups = new WeakMap();
+function after(t, cleanup) {
+  if (!cleanups.has(t)) {
+    const stack = []; cleanups.set(t, stack);
+    t.after(async () => {
+      const errors = [];
+      for (const close of stack.reverse()) try { await close(); } catch (e) { errors.push(e); }
+      if (errors.length) throw new AggregateError(errors, 'NX153 cleanup failed');
+    });
+  }
+  cleanups.get(t).push(cleanup);
+}
 function scratch(t) {
   const parent = process.env.NX153_TEST_TMP || os.tmpdir();
   fs.mkdirSync(parent, { recursive: true });
-  const dir = fs.mkdtempSync(path.join(parent, 'nx153-'));
-  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const dir = fs.mkdtempSync(path.join(fs.realpathSync(parent), 'nx153-'));
+  after(t, () => fs.rmSync(dir, { recursive: true, force: true }));
   return dir;
+}
+async function runNode(t, argv, extra = {}) {
+  const child = spawn(process.execPath, argv, { timeout: 5000, killSignal: 'SIGKILL',
+    signal: t.signal, windowsHide: true, ...extra });
+  let stdout = '', stderr = '';
+  child.stdout.setEncoding('utf8').on('data', data => { stdout += data; });
+  child.stderr.setEncoding('utf8').on('data', data => { stderr += data; });
+  const closed = new Promise((resolve, reject) => {
+    child.once('error', reject);
+    child.once('close', (status, signal) => resolve({ status, signal, stdout, stderr }));
+  });
+  after(t, async () => {
+    if (child.exitCode === null && child.signalCode === null) child.kill('SIGKILL');
+    await closed.catch(() => {});
+  });
+  return closed;
+}
+function runScript(t, source, argv = []) {
+  // Keep generated hook/module source out of Windows' command-line length limit.
+  const script = path.join(scratch(t), 'child.mjs');
+  fs.writeFileSync(script, source);
+  return runNode(t, [script, ...argv]);
+}
+function holdExec(t, launch) {
+  const started = Promise.withResolvers(), release = Promise.withResolvers();
+  const running = launch(async () => { started.resolve(); await release.promise; return { code: 0 }; });
+  // Observe validation/reservation rejection as well as entry to exec. Polling for
+  // entry alone used to spin forever when Windows rejected a native path first.
+  const ready = Promise.race([started.promise, running.then(() => assert.fail('launcher completed without exec'))]);
+  after(t, async () => { release.resolve(); await running.catch(() => {}); });
+  return { ready, running, release: release.resolve };
 }
 function entry(overrides = {}) {
   return { n: 0, id: 'tests/example.test.mjs', file: 'tests/example.test.mjs', group: 'net',
@@ -64,11 +110,11 @@ const manifest = (attempts = [request()], overrides = {}) => ({ sourceSha: base,
 const options = extra => ({ repo, sourceSha: base, config, ...extra });
 const read = f => requireApi().readCiTestTelemetry({ artifacts: f.artifacts });
 
-test('NX153: bounded telemetry API exists and has the versioned contract', () => {
+test('NX153: bounded telemetry API exists and has the versioned contract', { timeout: 15_000 }, () => {
   assert.equal(requireApi().CI_TEST_TELEMETRY_VERSION, 'ci-test-telemetry/1');
 });
 
-test('NX153: summary metadata, provenance and unmeasured memory survive missing optional raw logs', async t => {
+test('NX153: summary metadata, provenance and unmeasured memory survive missing optional raw logs', { timeout: 15_000 }, async t => {
   const f = fixture(t), before = hash(fs.readFileSync(path.join(f.artifacts, 'summary.json')));
   const out = await read(f), r = out.rows[0];
   assert.equal(r.sourceSha, sha); assert.equal(r.attempt, null); assert.equal(r.runAt, '2026-11-08T00:00:00.000Z');
@@ -83,7 +129,7 @@ test('NX153: summary metadata, provenance and unmeasured memory survive missing 
   assert.equal(before, hash(fs.readFileSync(path.join(f.artifacts, 'summary.json'))));
 });
 
-test('NX153: joins retain overlapping file/n groups, source runs and explicit attempts', async t => {
+test('NX153: joins retain overlapping file/n groups, source runs and explicit attempts', { timeout: 15_000 }, async t => {
   const a = entry({ file: 'tests/wave7_sample.test.mjs', id: 'tests/wave7_sample.test.mjs', rel: 'tests/wave7_sample.test.mjs', attempt: 'first' });
   const b = { ...a, id: `${a.file}#pages`, group: 'pages', args: [] };
   const c = { ...a, attempt: 'second' };
@@ -95,7 +141,7 @@ test('NX153: joins retain overlapping file/n groups, source runs and explicit at
   assert.notEqual((await read(other)).rows[0].identity, out.rows[0].identity);
 });
 
-test('NX153: corrupted join identity is rejected even with unchanged plausible totals', async t => {
+test('NX153: corrupted join identity is rejected even with unchanged plausible totals', { timeout: 15_000 }, async t => {
   requireApi();
   for (const corrupt of [{ id: 'tests/other.test.mjs' }, { file: 'tests/other.test.mjs' }, { group: 'pages' },
     { sourceSha: 'd'.repeat(40) }, { attempt: 'invented' }, { n: 1 }, { runId: 'other' }]) {
@@ -104,7 +150,7 @@ test('NX153: corrupted join identity is rejected even with unchanged plausible t
   }
 });
 
-test('NX153: missing results, cancelled runs, contradictions and partial raw evidence cannot pass', async t => {
+test('NX153: missing results, cancelled runs, contradictions and partial raw evidence cannot pass', { timeout: 15_000 }, async t => {
   requireApi();
   const missing = fixture(t); missing.write('results.ndjson', '');
   assert.equal((await read(missing)).rows[0].failureCategory, 'incomplete');
@@ -119,7 +165,7 @@ test('NX153: missing results, cancelled runs, contradictions and partial raw evi
   assert.equal((await read(partial)).rows[0].failureCategory, 'incomplete');
 });
 
-test('NX153: deadline wins, structured signals differ from assertion text, and OOM confidence is retained', async t => {
+test('NX153: deadline wins, structured signals differ from assertion text, and OOM confidence is retained', { timeout: 15_000 }, async t => {
   requireApi();
   const cases = [
     [{ code: 0, signal: null }, { status: 'pass' }, 'pass', null],
@@ -139,7 +185,7 @@ test('NX153: deadline wins, structured signals differ from assertion text, and O
   }
 });
 
-test('NX153: all peak sources retain units and whole-container scope without inferring limits', async t => {
+test('NX153: all peak sources retain units and whole-container scope without inferring limits', { timeout: 15_000 }, async t => {
   requireApi();
   for (const memory of [
     { source: 'gnu-time-maxrss', value: 123, unit: 'KiB' },
@@ -159,7 +205,7 @@ test('NX153: all peak sources retain units and whole-container scope without inf
   assert.equal((await read(timed)).rows[0].peakRssBytes, 15360);
 });
 
-test('NX153: byte/file/record bounds, truncated JSON, hostile paths/commands/XML and links fail closed', async t => {
+test('NX153: byte/file/record bounds, truncated JSON, hostile paths/commands/XML and links fail closed', { timeout: 15_000 }, async t => {
   requireApi();
   const f = fixture(t);
   for (const limits of [{ maxBytes: 1 }, { maxFiles: 1 }, { maxRecords: 1 }, { maxFileBytes: 1 }, { maxLineBytes: 2 }]) {
@@ -179,25 +225,28 @@ test('NX153: byte/file/record bounds, truncated JSON, hostile paths/commands/XML
   await assert.rejects(read(broken), /truncated|record|JSON/i);
   const noNewline = fixture(t); noNewline.write('results.ndjson', '{"n":0,"id":"tests/example.test.mjs","code":0}');
   await assert.rejects(read(noNewline), /truncated/i);
-  const link = fixture(t); fs.symlinkSync(path.join(f.artifacts, 'summary.json'), path.join(link.artifacts, 'linked.json'));
+  const link = fixture(t); fs.symlinkSync(f.artifacts, path.join(link.artifacts, 'linked'), 'junction');
   await assert.rejects(read(link), /link/i);
-  await assert.rejects(api.readCiTestTelemetry({ artifacts: f.artifacts + '/../run' }), /path|traversal/i);
+  await assert.rejects(api.readCiTestTelemetry({ artifacts: `${f.artifacts}${path.sep}..${path.sep}run` }), /path|traversal/i);
   const excluded = fixture(t); excluded.write('raw.log.gz', 'not gzip'); excluded.write('rerun-any/summary.json', 'not JSON');
   assert.equal((await read(excluded)).rows.length, 1);
 });
 
-test('NX153: import and invalid CLI argv perform no artifact IO, lazy runner import or spawn', t => {
+test('NX153: import and invalid CLI argv perform no artifact IO, lazy runner import or spawn', { timeout: 15_000 }, async t => {
   requireApi();
   const root = scratch(t), sentinel = path.join(root, 'sentinel');
+  const source = fs.readFileSync(modulePath, 'utf8'), moduleUrl = pathToFileURL(modulePath).href;
   const script = `import fs from 'node:fs'; import cp from 'node:child_process'; import {syncBuiltinESMExports,registerHooks} from 'node:module';
+    registerHooks({load(u,c,n){return u===${JSON.stringify(moduleUrl)}?{format:'module',source:${JSON.stringify(source)},shortCircuit:true}:n(u,c)},
+      resolve(s,c,n){if(s.includes('noibo_ci.mjs'))throw Error('forbidden runner import');return n(s,c)}});
     const fail=()=>{throw Error('forbidden side effect')};
     for(const k of ['readFileSync','writeFileSync','mkdirSync','readdirSync','lstatSync']) fs[k]=fail;
     for(const k of ['spawn','spawnSync','execFileSync','execSync','exec']) cp[k]=fail;
-    syncBuiltinESMExports(); registerHooks({resolve(s,c,n){if(s.includes('noibo_ci.mjs'))throw Error('forbidden runner import');return n(s,c)}});
+    syncBuiltinESMExports();
     const m=await import(${JSON.stringify(pathToFileURL(modulePath).href)});
     if(process.argv.includes('--runner')) await m.readCiTestTelemetry({artifacts:${JSON.stringify(root)}}).then(()=>{throw Error('ambient runner accepted')},e=>{if(!/ambient|runner/.test(e.message))throw e});`;
   for (const argv of [[], ['--runner', 'x']]) {
-    const r = spawnSync(process.execPath, ['--input-type=module', '-e', script, '--', ...argv], { encoding: 'utf8', timeout: 10000 });
+    const r = await runScript(t, script, argv);
     assert.equal(r.status, 0, r.stderr);
   }
   const hook = path.join(root, 'hook.mjs');
@@ -205,12 +254,12 @@ test('NX153: import and invalid CLI argv perform no artifact IO, lazy runner imp
     registerHooks({resolve(s,c,n){if(s.includes('phaseD/noibo_ci.mjs')){fs.writeFileSync(${JSON.stringify(sentinel)},'import');throw Error('runner import')}return n(s,c)}});
     cp.spawn=cp.spawnSync=cp.execFileSync=()=>{fs.writeFileSync(${JSON.stringify(sentinel)},'spawn');throw Error('spawn')};syncBuiltinESMExports();`);
   for (const argv of [['--runner', 'x'], ['--unknown'], ['--artifacts', root, '--out', root, '--unknown'], ['--artifacts', root], ['--validate-reruns', 'x', '--out', root]]) {
-    const r = spawnSync(process.execPath, ['--import', hook, modulePath, ...argv], { encoding: 'utf8', timeout: 10000 });
+    const r = await runNode(t, ['--import', hook, modulePath, ...argv]);
     assert.equal(r.status, 2, r.stderr); assert.equal(fs.existsSync(sentinel), false);
   }
 });
 
-test('NX153: targeted manifests match pinned tracked files and trusted argv/cwd with exact config', async () => {
+test('NX153: targeted manifests match pinned tracked files and trusted argv/cwd with exact config', { timeout: 15_000 }, async () => {
   requireApi();
   const out = await api.validateTargetedReruns(manifest(), options());
   assert.equal(out.attempts.length, 1); assert.equal(out.attempts[0].deadlineMs, 1000);
@@ -235,7 +284,7 @@ test('NX153: targeted manifests match pinned tracked files and trusted argv/cwd 
   ]) await assert.rejects(api.validateTargetedReruns(invalid, options()));
 });
 
-test('NX153: rejected manifests and missing injected exec record zero fake calls', async t => {
+test('NX153: rejected manifests and missing injected exec record zero fake calls', { timeout: 15_000 }, async t => {
   requireApi(); const root = scratch(t); let calls = 0;
   const exec = async () => { calls++; return { code: 0 }; };
   for (const bad of [manifest([request('a', { file: 'tests/*' })]), manifest([request('a', { deadlineMs: undefined })]), manifest([request()], { fullSuite: true })]) {
@@ -245,7 +294,7 @@ test('NX153: rejected manifests and missing injected exec record zero fake calls
   assert.equal(calls, 0); assert.equal(fs.existsSync(path.join(root, 'ledger.json')), false);
 });
 
-test('NX153: atomic ledger consumes twenty total starts across manifests/restarts and refuses the twenty-first', async t => {
+test('NX153: atomic ledger consumes twenty total starts across manifests/restarts and refuses the twenty-first', { timeout: 15_000 }, async t => {
   requireApi(); const root = scratch(t), ledgerPath = path.join(root, 'ledger.json'); let calls = 0;
   const exec = async job => { calls++; assert.ok(fs.readFileSync(ledgerPath, 'utf8').includes(job.attempt)); return { code: 0 }; };
   for (let i = 0; i < 20; i++) await api.launchTargetedRerun(manifest([request(`a${i}`)]), options({ ledgerPath, attempt: `a${i}`, exec }));
@@ -257,18 +306,19 @@ test('NX153: atomic ledger consumes twenty total starts across manifests/restart
   assert.equal(calls, 20);
 });
 
-test('NX153: concurrent duplicate, failed-start and crashed reservations never restore credit or relaunch', async t => {
-  requireApi(); const root = scratch(t), ledgerPath = path.join(root, 'ledger.json'); let calls = 0, finish;
-  const held = api.launchTargetedRerun(manifest(), options({ ledgerPath, attempt: 'a1', exec: async () => { calls++; await new Promise(r => { finish = r; }); return { code: 0 }; } }));
-  while (!finish) await new Promise(r => setImmediate(r));
+test('NX153: concurrent duplicate, failed-start and crashed reservations never restore credit or relaunch', { timeout: 15_000 }, async t => {
+  requireApi(); const root = scratch(t), ledgerPath = path.join(root, 'ledger.json'); let calls = 0;
+  const held = holdExec(t, exec => api.launchTargetedRerun(manifest(), options({ ledgerPath, attempt: 'a1',
+    exec: async job => { calls++; return exec(job); } })));
+  await held.ready;
   await assert.rejects(api.launchTargetedRerun(manifest(), options({ ledgerPath, attempt: 'a1', exec: async () => { calls++; } })), /duplicate|reserved/i);
-  finish(); await held;
+  held.release(); await held.running;
   await assert.rejects(api.launchTargetedRerun(manifest([request('failed')]), options({ ledgerPath, attempt: 'failed', exec: async () => { calls++; throw Error('fake start failure'); } })), /fake start failure/);
   const before = JSON.parse(fs.readFileSync(ledgerPath)); assert.equal(before.reservations.length, 2);
   const crashedPath = path.join(root, 'crashed.json');
   const child = `import {launchTargetedRerun} from ${JSON.stringify(pathToFileURL(modulePath).href)};
     await launchTargetedRerun(${JSON.stringify(manifest([request('crashed')]))},${JSON.stringify(options({ ledgerPath: crashedPath, attempt: 'crashed' })) .replace(/}$/, ',exec:async()=>process.exit(17)}')});`;
-  const r = spawnSync(process.execPath, ['--input-type=module', '-e', child], { encoding: 'utf8', timeout: 10000 });
+  const r = await runScript(t, child);
   assert.equal(r.status, 17, r.stderr);
   assert.equal(JSON.parse(fs.readFileSync(crashedPath)).reservations[0].state, 'reserved');
   await assert.rejects(api.launchTargetedRerun(manifest([request('crashed')]), options({ ledgerPath: crashedPath, attempt: 'crashed', exec: async () => { calls++; } })), /duplicate|reserved/i);
@@ -278,7 +328,7 @@ test('NX153: concurrent duplicate, failed-start and crashed reservations never r
   fs.rmdirSync(crashedPath + '.lock');
 });
 
-test('NX153: independent process contenders share one reservation and ledger corruption fails closed', async t => {
+test('NX153: independent process contenders share one reservation and ledger corruption fails closed', { timeout: 15_000 }, async t => {
   requireApi(); const root = scratch(t), ledgerPath = path.join(root, 'ledger.json');
   // Two isolated module instances model distinct callers; neither owns an alternate budget.
   const second = await import(`${pathToFileURL(modulePath).href}?contender=2`);
@@ -289,4 +339,100 @@ test('NX153: independent process contenders share one reservation and ledger cor
   fs.writeFileSync(ledgerPath, '{"reservations":[]');
   await assert.rejects(api.launchTargetedRerun(manifest([request('next')]), { ...runOptions, attempt: 'next' }), /ledger|JSON/i);
   assert.equal(calls, 1);
+});
+
+test('NX153F: pre-exec path rejection settles readiness without polling or spending credit', { timeout: 5000 }, async t => {
+  requireApi(); const root = scratch(t), ledgerPath = path.join(root, 'ledger.json'); let calls = 0;
+  const held = holdExec(t, exec => api.launchTargetedRerun(manifest(), options({
+    repo: `${repo}${path.sep}..`, ledgerPath, attempt: 'a1', exec: async job => { calls++; return exec(job); },
+  })));
+  await assert.rejects(held.ready, /path|traversal/i);
+  assert.equal(calls, 0); assert.equal(fs.existsSync(ledgerPath), false);
+});
+
+test('NX153F: native paths with spaces and Unicode round-trip through the reader CLI and refuse linked ancestors', { timeout: 10_000 }, async t => {
+  requireApi(); const f = fixture(t), input = path.join(f.root, 'hồ sơ CI'), out = path.join(f.root, 'kết quả');
+  fs.renameSync(f.artifacts, input);
+  const before = hash(fs.readFileSync(path.join(input, 'summary.json')));
+  const r = await runNode(t, [modulePath, '--artifacts', input, '--out', out]);
+  assert.equal(r.status, 0, r.stderr); assert.match(r.stdout, /^NX153_TELEMETRY_EVIDENCE:/);
+  const telemetry = JSON.parse(fs.readFileSync(path.join(out, 'telemetry.json'), 'utf8'));
+  assert.deepEqual(telemetry.counts, { pass: 1 }); assert.equal(telemetry.rerunsExecuted, 0);
+  assert.equal(hash(fs.readFileSync(path.join(input, 'summary.json'))), before);
+  fs.symlinkSync(f.root, path.join(f.root, 'linked'), 'junction');
+  await assert.rejects(api.readCiTestTelemetry({ artifacts: path.join(f.root, 'linked', 'hồ sơ CI') }), /link/i);
+  for (const target of [input, path.join(input, 'nested'), f.root]) {
+    const refused = await runNode(t, [modulePath, '--artifacts', input, '--out', target]);
+    assert.equal(refused.status, 1, refused.stderr); assert.match(refused.stderr, /separate/i);
+  }
+});
+
+test('NX153F: Windows drive, UNC and mixed separators preserve traversal, junction and durable-ledger guards', { timeout: 10_000 }, async t => {
+  requireApi(); const f = fixture(t);
+  fs.symlinkSync(f.root, path.join(f.root, 'linked'), 'junction');
+  // Run the public APIs with Node's real win32 path implementation. Only the
+  // filesystem/Git boundary maps the virtual drive/share onto this owned fixture.
+  // This also works on POSIX; it is not a claim of native Windows execution.
+  const script = `
+    import assert from 'node:assert/strict'; import fs from 'node:fs'; import path from 'node:path';
+    import cp from 'node:child_process'; import {registerHooks} from 'node:module';
+    const realRoot=${JSON.stringify(f.root)}, moduleUrl=${JSON.stringify(pathToFileURL(modulePath).href)};
+    const drive='C:\\\\NX153 hồ sơ', share='\\\\\\\\host\\\\share\\\\NX153 hồ sơ', win=path.win32, operations=[];
+    function native(value) {
+      if(typeof value!=='string')return value;
+      for(const root of [drive,share]) {
+        const rel=win.relative(root,value);
+        if(!rel||(!win.isAbsolute(rel)&&rel!=='..'&&!rel.startsWith('..'+win.sep)))
+          return path.join(realRoot,...rel.split(win.sep).filter(Boolean));
+      }
+      return process.platform!=='win32'&&value.startsWith('\\\\')&&!value.startsWith('\\\\\\\\')?value.replaceAll('\\\\','/'):value;
+    }
+    const mapped={...fs};
+    for(const key of ['lstatSync','existsSync','opendirSync','mkdirSync','readdirSync','rmSync','rmdirSync'])
+      mapped[key]=(value,...args)=>fs[key](native(value),...args);
+    mapped.openSync=(value,...args)=>{
+      const target=native(value);
+      if(fs.existsSync(target)&&fs.statSync(target).isDirectory())throw Object.assign(Error('Windows directory open refused'),{code:'EISDIR'});
+      return fs.openSync(target,...args);
+    };
+    mapped.fsyncSync=fd=>{assert.ok(fs.fstatSync(fd).isFile());operations.push('file-flush');return fs.fsyncSync(fd)};
+    mapped.renameSync=(a,b)=>{operations.push('rename');return fs.renameSync(native(a),native(b))};
+    globalThis.nx153Boundary={fs:mapped,path:win,execFileSync:(command,args,options)=>{
+      assert.equal(command,'git');assert.equal(args[0],'-C');
+      return cp.execFileSync(command,[args[0],native(args[1]),...args.slice(2)],options);
+    }};
+    const shims={
+      'node:fs':'export default globalThis.nx153Boundary.fs',
+      'node:path':'export default globalThis.nx153Boundary.path',
+      'node:child_process':'export const execFileSync=globalThis.nx153Boundary.execFileSync'
+    };
+    registerHooks({resolve(s,c,n){
+      if(c.parentURL?.startsWith(moduleUrl)&&shims[s])return {url:'data:text/javascript,'+encodeURIComponent(shims[s]),shortCircuit:true};
+      return n(s,c);
+    }});
+    const m=await import(moduleUrl+'?win32-api');
+    for(const root of [drive,share,drive.replaceAll('\\\\','/')]) {
+      const read=await m.readCiTestTelemetry({artifacts:win.join(root,'run')});
+      assert.deepEqual(read.counts,{pass:1});assert.equal(read.rerunsExecuted,0);
+    }
+    for(const bad of [drive+'\\\\..\\\\run',drive+'/../run',drive+'\\\\x/../run',drive+'\\\\run\\0',
+      'C:relative','\\\\\\\\?\\\\C:\\\\run',drive+'\\\\run:stream',drive+'\\\\run.'])
+      await assert.rejects(m.readCiTestTelemetry({artifacts:bad}),/unsafe|path/i);
+    await assert.rejects(m.readCiTestTelemetry({artifacts:win.join(drive,'linked','run')}),/link/i);
+    let calls=0;const ledgerPath=win.join(drive,'ledger.json');
+    const result=await m.launchTargetedRerun(${JSON.stringify(manifest())},{
+      ...${JSON.stringify(options())},ledgerPath,attempt:'a1',exec:async()=>{
+        calls++;assert.equal(JSON.parse(fs.readFileSync(native(ledgerPath),'utf8')).reservations[0].state,'reserved');return {code:0};
+      }
+    });
+    assert.equal(calls,1);assert.equal(result.reserved,true);
+    assert.equal(JSON.parse(fs.readFileSync(native(ledgerPath),'utf8')).reservations[0].state,'completed');
+    assert.deepEqual(operations,['file-flush','rename','file-flush','rename']);
+    process.argv=[process.execPath,${JSON.stringify(modulePath)},'--artifacts',win.join(drive,'run'),'--out',win.join(drive.toLowerCase(),'RUN','nested')];
+    await import(moduleUrl+'?win32-cli');assert.equal(process.exitCode,1);process.exitCode=0;
+    assert.equal(fs.existsSync(path.join(realRoot,'run','nested')),false);
+    console.log('win32 boundary PASS: drive/UNC/mixed, traversal/NUL/junction, flush-before-rename, case-insensitive containment');
+  `;
+  const r = await runScript(t, script);
+  assert.equal(r.status, 0, r.stderr); assert.match(r.stdout, /win32 boundary PASS/);
 });

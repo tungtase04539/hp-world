@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 export const CI_TEST_TELEMETRY_VERSION = 'ci-test-telemetry/1';
-const REPO = fileURLToPath(new URL('../../', import.meta.url));
+const REPO = path.resolve(fileURLToPath(new URL('../../', import.meta.url)));
 const BOUNDS = Object.freeze({ maxBytes: 64 << 20, maxFileBytes: 8 << 20, maxFiles: 10000,
   maxRecords: 20000, maxLineBytes: 2 << 20, maxDepth: 4 });
 const SHA = /^[a-f0-9]{40}$/, IMAGE = /^sha256:[a-f0-9]{64}$/;
@@ -25,13 +25,19 @@ function safeRelative(value) {
   return value;
 }
 function absolute(value) {
-  if (typeof value !== 'string' || !value || value.includes('\0') || value.includes('\\') ||
-      value.split('/').some(p => p === '..')) fail('unsafe path traversal');
+  if (typeof value !== 'string' || !value || value.includes('\0')) fail('unsafe path traversal');
+  // Canonicalize separators before checking components, but do not resolve away '..'.
+  // Artifact/command identities remain POSIX relative paths (safeRelative above).
+  const native = path.sep === '\\' ? value.replace(/\\/g, '/') : value;
+  if (native.includes('\\') || native.split('/').some(p => p === '..')) fail('unsafe path traversal');
+  if (path.sep === '\\' && (/^\/\/[?.](?:\/|$)/.test(native) ||
+      /^[A-Za-z]:(?!\/)/.test(native) || native.replace(/^[A-Za-z]:/, '').includes(':') ||
+      native.split('/').some(p => p && p !== '.' && /[. ]$/.test(p)))) fail('unsafe Windows path');
   return path.resolve(value);
 }
 function noLinks(target, missing = false) {
   const parsed = path.parse(target); let at = parsed.root;
-  for (const part of target.slice(parsed.root.length).split('/').filter(Boolean)) {
+  for (const part of target.slice(parsed.root.length).split(path.sep).filter(Boolean)) {
     at = path.join(at, part);
     let st;
     try { st = fs.lstatSync(at); } catch (e) { if (missing && e.code === 'ENOENT') return; throw e; }
@@ -378,8 +384,12 @@ function atomicJson(target, value) {
   finally { fs.closeSync(fd); }
   try {
     fs.renameSync(temp, target);
-    const directory = fs.openSync(dir, fs.constants.O_RDONLY);
-    try { fs.fsyncSync(directory); } finally { fs.closeSync(directory); }
+    // Node cannot open/fsync a directory on Windows. The file is still flushed
+    // before its atomic rename; never suppress a POSIX directory flush failure.
+    if (path.sep !== '\\') {
+      const directory = fs.openSync(dir, fs.constants.O_RDONLY);
+      try { fs.fsyncSync(directory); } finally { fs.closeSync(directory); }
+    }
   } finally { fs.rmSync(temp, { force: true }); }
 }
 function ledgerTransaction(target, plan, change) {
@@ -459,7 +469,11 @@ async function main(argv) {
       console.log(JSON.stringify({ ...plan, rerunsExecuted: 0 }, null, 2)); return;
     }
     const input = absolute(args['--artifacts']), out = absolute(args['--out']);
-    if (out === input || out.startsWith(input + path.sep) || input.startsWith(out + path.sep)) fail('output must be separate from input');
+    const contains = (parent, child) => {
+      const rel = path.relative(parent, child);
+      return !rel || (rel !== '..' && !rel.startsWith(`..${path.sep}`) && !path.isAbsolute(rel));
+    };
+    if (contains(input, out) || contains(out, input)) fail('output must be separate from input');
     noLinks(out, true);
     if (fs.existsSync(out) && (!fs.lstatSync(out).isDirectory() || fs.readdirSync(out).length)) fail('owned output directory must be empty');
     const telemetry = await readCiTestTelemetry({ artifacts: input });
@@ -469,4 +483,4 @@ async function main(argv) {
       rows: telemetry.rows.length, counts: telemetry.counts, unmeasured: telemetry.rows.filter(r => r.peakSource === 'UNMEASURED').length, rerunsExecuted: 0 })}`);
   } catch (e) { console.error(e.message); process.exitCode = 1; }
 }
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main(process.argv.slice(2));
+if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url))) await main(process.argv.slice(2));
