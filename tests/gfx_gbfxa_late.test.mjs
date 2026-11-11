@@ -211,3 +211,8 @@ test('GBFXaFU retains the real NPC depth when the player warmer only has a proce
     assert.equal(warm.listWarm().filter(e=>e.material?.isMeshDepthMaterial).length,0);
   }
 });
+test('GBFXa late_warm.js is not statically imported by gfx/index.js (gfx2 off never fetches it)',()=>{
+  const src=fs.readFileSync(path.join(root,'js/gfx/index.js'),'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g,'');
+  assert.equal(/^\s*import\b[^;]*late_warm/m.test(src),false,'static import of late_warm.js');
+  assert.match(src,/import\(\s*['"]\.\/late_warm\.js['"]\s*\)/);
+});
