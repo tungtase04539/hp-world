@@ -136,4 +136,12 @@ Host night-t1-on: command exit 0; phase complete; capture pass=true; renderer=AN
 
 Host T1 night comparator: pass=true; camera=true; environment=true; unrounded ON/OFF shopsLeft=1.2450611504199185 (PASS), signsLeft=1.0610848684572922 (PASS), shopsRight=1.033627858889164 (PASS), signsRight=1.083640193054659 (PASS). Evidence `night-t1.json`.
 
-STATUS: NO-GO: host Gate B, OFF identity, cache health and final selector not yet measured
+
+Gate B T3 OFF: command exit nonzero; complete; evidence `gateb/t3-off/`, `gateb/t3-off.log`.
+
+
+Gate B initial T3 OFF capture completed on real RTX 4060/D3D11, with context/renderer DPR1 and 1280x720 buffer; one-browser audit PASS, 13 street stills and two reloads recorded. It is FAIL: the first QA-server implementation selected exported model assets before checkout-owned UI assets, producing 35 distinct full 404 URLs (155 responses across navigation). Every URL is preserved in `gateb-initial-404-urls.json` and `gateb/t3-off/result.json`. The server now resolves each exact checkout path first, then the same exact exported path when absent; no assets/full-to-lite substitution. This diagnostic stays failed and will be replaced by a complete final-tool GPU cohort.
+
+Independent reviews found missing-fact/lane-coverage gaps in the new pure checklist validator. Corrections and adversarial fixtures are being completed before final-tool evidence is admitted. Existing capture-completion booleans are not Gate B approval; the final aggregate checklist verdict controls technical acceptance, and appearance remains PENDING-OWNER.
+
+STATUS: NO-GO: initial T3 ON browser overlap; final-tool GPU cohort, OFF identity, health and selector not yet verified
