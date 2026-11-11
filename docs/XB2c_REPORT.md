@@ -4,6 +4,8 @@
 ## GBG3 — calibrated real-GPU follow-up
 
 GBG3 remeasured all 16 OFF T3 views using 3 independent BASE boots and the final candidate. Capture audits and BASE final states pass; candidate numeric PASS=0/16, deterministic PASS=false. Night T1 signsRight=0.8754422854097954, gate>=0.8, overall night PASS. See [GBG3_REPORT.md](GBG3_REPORT.md) and its full per-metric/ROI evidence. Broader XB2c gates remain open.
+
+GBG3FU repairs production audio session seeding while preserving QA replay and world RNG isolation. The six OFF T3 behavior fields remain strict failures; exact introducing commits cannot be bisected without missing historical objects/exports. Night T1 retains its historical PASS. See the GBG3FU section of [GBG3_REPORT.md](GBG3_REPORT.md).
 <!-- /GBG3 evidence -->
 
 ## GBG2 host measurement (2026-11-10)
@@ -95,4 +97,4 @@ Historical status (superseded by GBG1): STATUS: NO-GO: XB2cH strict OFF T3 lệc
 
 Historical status (superseded by GBG3): STATUS: NO-GO: GBG2 BASE A/A strict T3 pixels and capture audits fail; candidate identity remains unmeasured; night T1 PASS; broader XB2c gates remain open; see docs/GBG2_REPORT.md
 
-STATUS: NO-GO: GBG3 calibrated OFF T3 remains failed; broader XB2c gates remain open; see docs/GBG3_REPORT.md
+STATUS: NO-GO: GBG3FU audio RNG repaired; OFF T3 behavior/numeric gates and exact historical culprit ranges remain open; broader XB2c gates remain open; see docs/GBG3_REPORT.md

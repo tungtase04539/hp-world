@@ -1,0 +1,26 @@
+{
+  "traffic16_sim": [
+    "actual central road network, ten minutes at 20 Hz: no wrong-way, stalls or ghost recovery (original view)",
+    "actual central road network, ten minutes at 20 Hz: no wrong-way, stalls or ghost recovery (junction in view)"
+  ],
+  "traffic_cd": [
+    "Cầu Đất unpainted compound approach keeps its line outside the local mouth",
+    "a painted compound line follows its trimmed mouth rather than the enclosing disc",
+    "overlapping unsignalised members extend a signal compound transitively in any input order",
+    "a compound signal serves external approaches without a phase for its internal carriageways",
+    "translated compound connectors cannot create a green phase or an inbound movement",
+    "offset lanes stay continuous and move forward at an interior polyline bend in either direction",
+    "an internal connector keeps its downstream pedestrian crossing instead of a clipped vehicle line",
+    "Cầu Đất close one-way pair derives an interior carriageway boundary",
+    "compound boundary margin cannot become final reserved storage on an internal link",
+    "median rule generalises to a translated opposing pair and preserves unrelated road widths",
+    "a parallel overpass cannot narrow the ground carriageway or remove its inner sidewalk",
+    "a compound sidewalk waits before the trimmed mouth, then physically clears during its walk window"
+  ],
+  "nx77_traffic_fixture_isolation": [
+    "NX77 traffic16_sim: assertion cleanup and the next real deterministic scenario",
+    "NX77 traffic16_sim: allocation cleanup and the next real deterministic scenario",
+    "NX77 traffic_cd: assertion cleanup and the next real deterministic scenario",
+    "NX77 traffic_cd: allocation cleanup and the next real deterministic scenario"
+  ]
+}

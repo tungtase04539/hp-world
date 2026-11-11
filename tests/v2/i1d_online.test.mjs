@@ -4,61 +4,68 @@ import {createI1PhoneKit} from '../../js/v2/phone/kit.js';
 import {loadI1dPrepared} from '../../tools/qa/i1d_fixtures.mjs';
 import {createI1dServer} from '../../tools/qa/i1d_server.mjs';
 import {withTestDOM,turn,deferred} from '../../tools/qa/i1d_test_support.mjs';
+import {resourceScope} from './fixtures/nx76/nx76_resources.mjs';
 const {tables}=await loadI1dPrepared();
-const use=async fn=>{const f=await createI1dServer(tables);try{return await withTestDOM(env=>fn({...env,f}));}finally{await f.dispose();}};
+const use=async fn=>{const scope=resourceScope();return scope.run(async()=>{
+ const f=await createI1dServer(tables,{after:dispose=>scope.own(dispose)});
+ return withTestDOM(env=>{const views=resourceScope();return views.run(()=>fn({...env,f,own:dispose=>views.own(dispose)}));});
+});};
 const click=async button=>{assert.ok(button);assert.ok(!button.disabled);button.click();for(let i=0;i<8;i++)await turn();};
 const until=async predicate=>{for(let i=0;i<300;i++){if(await predicate())return;await turn();}assert.fail('action did not settle');};
-test('I1d online queue: real G8 position and leave command use QueueCard and preserve the UUID',()=>use(async({host,f})=>{
+test('I1d online queue: real G8 position and leave command use QueueCard and preserve the UUID',()=>use(async({host,f,own})=>{
   const command=(kind,args={})=>f.shop.command(f.buyer,{kind,requestId:crypto.randomUUID(),...args});
-  const cart=(await command('buy_cart')).lotId;await command('open',{lotId:cart});await command('queue_join',{zone:'k1'});
+  const buy=await command('buy_cart');assert.equal(buy.ok,true);const cart=buy.lotId;assert.equal((await command('open',{lotId:cart})).ok,true);assert.equal((await command('queue_join',{zone:'k1'})).ok,true);
   assert.equal((await f.shop.state(f.buyer)).queues.k1,1);
-  const {mount}=await import('../../js/phone/shop4.js'),stop=mount(host,{game:f.game(),lang:'en'},{screen:'queue'});await stop.ready;
+  const {mount}=await import('../../js/phone/shop4.js'),game=f.game(),ready=await game.v2.whenV2Ready();assert.equal(ready.ports.account,game.net.economyAccountId());
+  const vi=own(mount(host,{game,lang:'vi'},{screen:'queue'}));await vi.ready;assert.ok(host.querySelector('.v2k-queue-card'));await vi();
+  const stop=own(mount(host,{game,lang:'en'},{screen:'queue'}));await stop.ready;
   const row=host.querySelector('.v2k-queue-card');assert.ok(row);assert.match(row.textContent,/1/);
   await click(row.querySelector('[data-action="leave"]'));await until(async()=>!(await f.shop.state(f.buyer)).queues.k1);
   const sent=f.bodies.filter(r=>r.path==='/v1/shop4/command'&&r.body.kind==='queue_leave');assert.equal(sent.length,1);assert.equal(sent[0].body.zone,'k1');assert.match(sent[0].body.requestId,/^[a-f0-9-]{36}$/);
-  stop();
+  assert.equal((await f.shop.command(f.buyer,structuredClone(sent[0].body))).ok,true,'real G8 retry keeps the receipt UUID');assert.equal(f.bodies.filter(r=>r.body.kind==='queue_leave').length,1);
+  await stop();
 }));
-test('I1d online G17/G11: actual vote, cup registration, service settlement and till collection through I1c ports',()=>use(async({host,f})=>{
+test('I1d online G17/G11: actual vote, cup registration, service settlement and till collection through I1c ports',()=>use(async({host,f,own})=>{
   const game=f.game(),ctx={game,lang:'vi',solo:false,openApp:(id)=>{ctx.opened=id;}};
-  const {mount}=await import('../../js/phone/rep.js');const stop=mount(host,ctx,{tab:'nice_home'});await stop.ready;
+  const {mount}=await import('../../js/phone/rep.js');const stop=own(mount(host,ctx,{tab:'nice_home'}));await stop.ready;
   assert.ok(host.querySelector('.v2k-week-strip'));assert.ok(host.querySelector('.v2k-empty-state'));
   assert.equal(host.querySelector('.v2k-rank,.v2k-rank-badge'),null,'G17 ordinal standings are not a career rank');
   await click(host.querySelectorAll('button').find(b=>b.textContent==='Bầu'));await until(async()=> (await f.db.one('SELECT count(*)::int n FROM v2_rep_vote')).n===1);
-  assert.equal(f.bodies.filter(r=>r.path==='/v1/rep/vote').length,1);assert.match(f.bodies.at(-1).body.reqId,/^[a-f0-9-]{36}$/);stop();
-  const {createCupsTab}=await import('../../js/v2/cups_tab.js');const cups=createCupsTab(ctx),hide=cups.show(host,'cups');await cups.refresh();
+  assert.equal(f.bodies.filter(r=>r.path==='/v1/rep/vote').length,1);assert.match(f.bodies.at(-1).body.reqId,/^[a-f0-9-]{36}$/);await stop();
+  const {createCupsTab}=await import('../../js/v2/cups_tab.js');const cups=createCupsTab(ctx),disposeCups=own(()=>cups.dispose()),hide=own(cups.show(host,'cups'));await cups.refresh();
   assert.equal(host.querySelector('.v2k-rank,.v2k-rank-badge'),null,'Cup divisions are not a career rank');
   assert.ok(host.querySelector('.v2k-week-strip'));await click(host.querySelectorAll('button').find(b=>b.textContent==='Vào thi'));
-  await until(async()=> (await f.db.one('SELECT count(*)::int n FROM v2_cup_entry')).n===1);assert.equal(f.bodies.filter(r=>r.path==='/v1/cups/register').length,1);await until(()=>ctx.opened==='jobs4');hide();cups.dispose();
-  const {mountServicePrompt,mountTill}=await import('../../js/v2/services_ui.js');const prompt=mountServicePrompt(host,{game,kind:'eat',seller:{id:f.seller,name:'Bình'}});await prompt.ready;
+  await until(async()=> (await f.db.one('SELECT count(*)::int n FROM v2_cup_entry')).n===1);assert.equal(f.bodies.filter(r=>r.path==='/v1/cups/register').length,1);await until(()=>ctx.opened==='jobs4');await hide();await disposeCups();
+  const {mountServicePrompt,mountTill}=await import('../../js/v2/services_ui.js');const prompt=mountServicePrompt(host,{game,kind:'eat',seller:{id:f.seller,name:'Bình'}}),destroyPrompt=own(()=>prompt.destroy());await prompt.ready;
   assert.ok(host.querySelector('.v2k-service-prompt'));await click(host.querySelector('[data-action="confirm"]'));await until(async()=> (await f.db.one("SELECT count(*)::int n FROM v2_service_order WHERE status='open'")).n===1);
-  f.advance(300000);const receipt=await prompt.complete();assert.equal(receipt.buyerEffect,true);assert.equal((await f.db.one('SELECT count(*)::int n FROM i1d_delivery')).n,1);prompt.destroy();
+  f.advance(300000);const receipt=await prompt.complete();assert.equal(receipt.buyerEffect,true);assert.equal((await f.db.one('SELECT count(*)::int n FROM i1d_delivery')).n,1);await destroyPrompt();
   const balance=async()=> (await f.db.one('SELECT balance FROM wallet_ledger WHERE account_id=$1 ORDER BY id DESC LIMIT 1',[f.seller])).balance;
-  const before=await balance(),till=mountTill(host,{game:f.game(f.seller)});await till.ready;assert.ok(host.querySelector('.v2k-till-widget'));const amount=(await f.services.state(f.seller)).till.total;assert.ok(amount>0);
-  await click(host.querySelector('[data-action="collect"]'));await until(async()=> (await f.services.state(f.seller)).till.total===0);assert.equal(await balance(),before+amount);till.destroy();
+  const before=await balance(),till=mountTill(host,{game:f.game(f.seller)}),destroyTill=own(()=>till.destroy());await till.ready;assert.ok(host.querySelector('.v2k-till-widget'));const amount=(await f.services.state(f.seller)).till.total;assert.ok(amount>0);
+  await click(host.querySelector('[data-action="collect"]'));await until(async()=> (await f.services.state(f.seller)).till.total===0);assert.equal(await balance(),before+amount);await destroyTill();
   assert.equal(typeof createI1PhoneKit,'function');
 }));
-test('I1d online gates: real unlinked cups, solo reputation/service and rejected-load retry',()=>use(async({host,f})=>{
-  const {createCupsTab}=await import('../../js/v2/cups_tab.js');const cups=createCupsTab({game:f.game(f.unlinked)});cups.show(host,'cups');await cups.refresh();assert.ok(host.querySelector('.v2k-locked-note'));cups.dispose();
+test('I1d online gates: real unlinked cups, solo reputation/service and rejected-load retry',()=>use(async({host,f,own})=>{
+  const {createCupsTab}=await import('../../js/v2/cups_tab.js');const cups=createCupsTab({game:f.game(f.unlinked)}),disposeCups=own(()=>cups.dispose());cups.show(host,'cups');await cups.refresh();assert.ok(host.querySelector('.v2k-locked-note'));await disposeCups();
   const {mount}=await import('../../js/phone/rep.js');const game={v2:{getV2Enabled:()=>true,whenV2Ready:async()=>({enabled:true})},net:{online:false}};
-  const stop=mount(host,{game,solo:true});await stop.ready;assert.ok(host.querySelector('.v2k-solo-only-card'));stop();
-  const soloCups=createCupsTab({game,net:{cups(){assert.fail('solo cups must not request online authority');}}});soloCups.show(host,'cups');await soloCups.refresh();assert.ok(host.querySelector('.v2k-solo-only-card'));soloCups.dispose();
-  const {mountServicePrompt}=await import('../../js/v2/services_ui.js');const service=mountServicePrompt(host,{game,solo:true,kind:'eat',seller:{name:'Bình'},api:{quote(){assert.fail('solo quote');}}});await service.ready;assert.equal(host.querySelector('[data-action="confirm"]').disabled,true);service.destroy();
-  let calls=0;const online=f.game(),ready=await online.v2.whenV2Ready();online.v2.whenV2Ready=async()=>({...ready,ports:{request:args=>{if(calls++===0)return Promise.reject(Error('offline'));return ready.ports.request(args);}}});
-  const retry=mount(host,{game:online},{tab:'collector'});await retry.ready;assert.ok(host.querySelector('.v2k-error-chip'));await click(host.querySelector('[data-action="retry"]'));await until(()=>!!host.querySelector('.v2k-locked-note'));retry();
+  const stop=own(mount(host,{game,solo:true}));await stop.ready;assert.ok(host.querySelector('.v2k-solo-only-card'));await stop();
+  const soloCups=createCupsTab({game,net:{cups(){assert.fail('solo cups must not request online authority');}}}),disposeSolo=own(()=>soloCups.dispose());soloCups.show(host,'cups');await soloCups.refresh();assert.ok(host.querySelector('.v2k-solo-only-card'));await disposeSolo();
+  const {mountServicePrompt}=await import('../../js/v2/services_ui.js');const service=mountServicePrompt(host,{game,solo:true,kind:'eat',seller:{name:'Bình'},api:{quote(){assert.fail('solo quote');}}}),destroyService=own(()=>service.destroy());await service.ready;assert.equal(host.querySelector('[data-action="confirm"]').disabled,true);await destroyService();
+  let calls=0;const online=f.game(),ready=await online.v2.whenV2Ready();online.v2.whenV2Ready=async()=>({...ready,ports:{...ready.ports,request:args=>{if(calls++===0)return Promise.reject(Error('offline'));return ready.ports.request(args);}}});
+  const retry=own(mount(host,{game:online},{tab:'collector'}));await retry.ready;assert.ok(host.querySelector('.v2k-error-chip'));await click(host.querySelector('[data-action="retry"]'));await until(()=>!!host.querySelector('.v2k-locked-note'));await retry();
 }));
-test('I1d cups reopen after identity switch drops the previous account snapshot while loading',()=>use(async({host,f})=>{
+test('I1d cups reopen after identity switch drops the previous account snapshot while loading',()=>use(async({host,f,own})=>{
   const {createCupsTab}=await import('../../js/v2/cups_tab.js'),game=f.game();let account=f.buyer,gate=null;
-  game.net.economyAccountId=()=>account;game.v2.whenV2Ready=async()=>({enabled:true,content:{tables},ports:{request:async args=>{const owner=account;if(gate)await gate.promise;return f.request({...args,account:owner});}}});
-  const cups=createCupsTab({game,lang:'en'});cups.show(host,'cups');await cups.refresh();assert.ok(host.querySelector('.v2k-week-strip'));
+  game.net.economyAccountId=()=>account;game.v2.whenV2Ready=async()=>{const owner=account;return {enabled:true,content:{tables},ports:{account:owner,request:async args=>{if(gate)await gate.promise;return f.request({...args,account:owner});}}};};
+  const cups=createCupsTab({game,lang:'en'}),disposeCups=own(()=>cups.dispose());cups.show(host,'cups');await cups.refresh();assert.ok(host.querySelector('.v2k-week-strip'));
   account=f.unlinked;gate=deferred();cups.show(host,'cups');await turn();assert.ok(host.querySelector('.v2k-skeleton-rows'));assert.equal(host.querySelector('.v2k-week-strip'),null);
-  gate.resolve();await cups.refresh();assert.ok(host.querySelector('.v2k-locked-note'));cups.dispose();
+  gate.resolve();await cups.refresh();assert.ok(host.querySelector('.v2k-locked-note'));await disposeCups();
 }));
-test('I1d service lost completion reply retries the same real G11 receipt and clears the kit error',()=>use(async({host,f})=>{
+test('I1d service lost completion reply retries the same real G11 receipt and clears the kit error',()=>use(async({host,f,own})=>{
   const {mountServicePrompt}=await import('../../js/v2/services_ui.js');let lose=true,done=0,completes=0;
   const call=(action,body)=>f.request({path:'/v1/services',body:{action,...body}});
   const api={quote:body=>call('quote',body),start:body=>call('start',body),async complete(body){completes++;const result=await call('complete',body);if(lose){lose=false;throw Error('network');}return result;},onDone:()=>done++};
-  const prompt=mountServicePrompt(host,{game:f.game(),api,kind:'eat',seller:{id:f.seller,name:'Bình'}});await prompt.ready;await click(host.querySelector('[data-action="confirm"]'));
+  const prompt=mountServicePrompt(host,{game:f.game(),api,kind:'eat',seller:{id:f.seller,name:'Bình'}}),destroyPrompt=own(()=>prompt.destroy());await prompt.ready;await click(host.querySelector('[data-action="confirm"]'));
   await until(async()=> (await f.db.one("SELECT count(*)::int n FROM v2_service_order WHERE status='open'")).n===1);f.advance(300000);
   await assert.rejects(prompt.complete(),/network/);assert.ok(host.querySelector('.v2k-error-chip'));await click(host.querySelector('[data-action="retry"]'));await until(()=>done===1);
-  const sent=f.bodies.filter(r=>r.body.action==='complete');assert.equal(completes,2);assert.equal(sent[0].body.requestId,sent[1].body.requestId);assert.equal((await f.db.one('SELECT count(*)::int n FROM i1d_delivery')).n,1);assert.equal(host.querySelector('.v2k-error-chip'),null);prompt.destroy();
+  const sent=f.bodies.filter(r=>r.body.action==='complete');assert.equal(completes,2);assert.equal(sent[0].body.requestId,sent[1].body.requestId);assert.equal((await f.db.one('SELECT count(*)::int n FROM i1d_delivery')).n,1);assert.equal(host.querySelector('.v2k-error-chip'),null);await destroyPrompt();
 }));
