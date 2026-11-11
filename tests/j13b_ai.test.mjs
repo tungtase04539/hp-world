@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import * as c from '../js/shared/chess_rules.js';
-import {createAI, evaluate, acceptsDraw, assessDraw, MATE} from '../js/act3d/chess-ai.js';
+import {createAI, evaluate, acceptsDraw, assessDraw, MATE, scheduleTask} from '../js/act3d/chess-ai.js';
 import {positions} from './fixtures/j13b_positions.mjs';
 function probeSelfplayCpuClock() {
   if(typeof process.threadCpuUsage!=='function')return {available:false,minStepMs:null,reason:'missing API'};
@@ -29,6 +29,7 @@ function selfplaySchedule(fn) {
   try{while(selfplayQueue.length)selfplayQueue.shift()();}
   finally{selfplayDraining=false;}
 }
+import {summarizeSlices} from './fixtures/nx107/cpu-clock.mjs';
 function random(seed) { let s=seed;return ()=>{s^=s<<13;s^=s>>>17;s^=s<<5;return s>>>0;}; }
 const middles=[];
 { const rng=random(13013), p=c.fromFEN();for(let i=0;i<60;i++){const moves=c.legalMoves(p);if(!moves.length)break;c.make(p,moves[rng()%moves.length]);if(i>=12 && i%2===0)middles.push(c.toFEN(p));} }
@@ -84,15 +85,27 @@ test('fake clock respects time/node caps; cancellation is observed at the next s
   }
 });
 test('20 L3 middlegame searches: slice p95 <=8ms and max <=16ms',async()=>{
-  // Wall-clock slices are inflated by other processes (review: 18.4 ms with three test
-  // containers in parallel, 8.6-9.9 ms idle). Same thresholds; up to three runs, the
-  // first one that meets both passes. A real regression fails every run.
+  // Default/idle uses the engine's real wall clock on every platform. CPU
+  // capability and negative controls live only in the explicit load harness.
+  // Restore the original policy of at most three wall-time attempts.
   const attempts=[];
-  for(let attempt=0;attempt<3;attempt++){
-    const ai=createAI({level:3,seed:33});const rows=[],slices=[];
-    for(let i=0;i<20;i++){const r=await ai.search(c.fromFEN(middles[i%middles.length])).promise;slices.push(...r.slices);rows.push({depth:r.depth,nodes:r.nodes,ms:r.elapsedMs,slices:r.slices.length});}
-    slices.sort((a,b)=>a-b);const metrics={attempt,searches:rows,sliceCount:slices.length,p95:slices[Math.ceil(slices.length*.95)-1],max:slices.at(-1)};
-    console.log('J13B_AI_METRICS '+JSON.stringify(metrics));attempts.push({p95:metrics.p95,max:metrics.max});
+  for(let attempt=0;attempt<3;attempt++) {
+    const ai=createAI({level:3,seed:33});
+    const searches=[],wallStart=performance.now();
+    for(let i=0;i<20;i++){
+      const fen=middles[i%middles.length],p=c.fromFEN(fen),searchWallStart=performance.now();
+      const r=await ai.search(p).promise;
+      searches.push({index:i,fen,depth:r.depth,nodes:r.nodes,move:r.move,elapsedMs:r.elapsedMs,
+        wallElapsedMs:performance.now()-searchWallStart,slices:[...r.slices],
+        timeCap:r.timeCap,nodeCap:r.nodeCap,failed:r.failed,cancelled:r.cancelled});
+      assert.equal(r.failed,false);assert.equal(r.cancelled,false);
+      assert.ok(c.legalMoves(p).includes(r.move));assert.equal(c.toFEN(p),fen);
+      assert.ok(r.nodes<=r.nodeCap);
+    }
+    const metrics={attempt,searches,...summarizeSlices(searches),
+      wallElapsedMs:performance.now()-wallStart,clock:'wall'};
+    console.log('J13B_AI_METRICS '+JSON.stringify(metrics));
+    attempts.push({p95:metrics.p95,max:metrics.max});
     if(metrics.p95<=8&&metrics.max<=16)return;
   }
   assert.fail('slice limits missed in 3 runs: '+JSON.stringify(attempts));
