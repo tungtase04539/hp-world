@@ -206,7 +206,8 @@ test('injected auth gaps, real query placement, over-budget limiter and committe
   // Injected fixtures below are NEVER included in the production baseline.
   const sourceLine = (await fs.readFile(new URL(import.meta.url), 'utf8')).split('\n').findIndex(line => line.startsWith('  const feature =')) + 1;
   const source = 'server/test/nx102_route_census.test.js:' + sourceLine;
-  const paths = ['/v1/nx102/injected', '/v1/nx102/query', '/v1/nx102/committed_write', '/v1/nx102/rolled_back_write', '/v1/nx102/concurrent'];
+  const paths = ['/v1/nx102/injected', '/v1/nx102/query', '/v1/nx102/committed_write', '/v1/nx102/rolled_back_write', '/v1/nx102/concurrent',
+    '/v1/nx102/slow_auth', '/v1/nx102/miskeyed'];
   const feature = ['nx102-injected-security', { register(app) {
     app.http.post(paths[0], () => ({ ok: true }));
     const identity = async req => {
@@ -234,6 +235,24 @@ test('injected auth gaps, real query placement, over-budget limiter and committe
       if (who.minor) throw httpError(403, 'playtime_over');
       return { ok: true };
     });
+    let authQueue = Promise.resolve();
+    app.http.get(paths[5], async req => {
+      // Concurrent HTTP can still reach auth serially on a busy CPU. These
+      // waits exceed the real bucket's refill interval before admission.
+      authQueue = authQueue.then(() => new Promise(resolve => setTimeout(resolve, 30)));
+      await authQueue;
+      const who = await identity(req);
+      if (app.get('ratelimit').checkHttp('platformRead', who.id)) throw httpError(429, 'rate_limited');
+      if (who.minor) throw httpError(403, 'playtime_over');
+      return { ok: true };
+    });
+    app.http.get(paths[6], async req => {
+      const who = await identity(req);
+      // An actual limiter with a fresh key per request is still an auth gap.
+      if (app.get('ratelimit').checkHttp('platformRead', req.headers['x-nx102-census-id'])) throw httpError(429, 'rate_limited');
+      if (who.minor) throw httpError(403, 'playtime_over');
+      return { ok: true };
+    });
     for (const rollback of [false, true]) app.http.post(paths[rollback ? 3 : 2], async req => {
       const who = await identity(req);
       await app.db.tx(async q => {
@@ -244,11 +263,11 @@ test('injected auth gaps, real query placement, over-budget limiter and committe
       return { ok: true };
     });
   } }];
-  const injected = paths.map((template, index) => ({ method: index === 4 ? 'GET' : 'POST', template, modes: ['on'], source }));
+  const injected = paths.map((template, index) => ({ method: index >= 4 ? 'GET' : 'POST', template, modes: ['on'], source }));
   const result = await negative('injected-new-gap-and-query', { extraFeatures: [feature], configOverrides: { PLAYTIME_MINOR_DAILY_S: '3721' },
     inventory: [...routes, ...injected.map(r => ({ ...r, listener: 'game', classification: 'player-authenticated', reason: 'Injected negative control.' }))],
     adapters: [...adapters, ...injected.map(r => ({ ...r, params: {}, token: r.template === paths[1] ? 'query' : 'bearer', body: {}, setup: 'account',
-      limiter: r.template === paths[1] ? { kind: 'named', name: 'refreshIp', bucket: 'ip', source } : r.template === paths[4]
+      limiter: r.template === paths[1] ? { kind: 'named', name: 'refreshIp', bucket: 'ip', source } : paths.slice(4).includes(r.template)
         ? { kind: 'named', name: 'platformRead', bucket: 'account', source } : { kind: 'none', source } }))] });
   assert.deepEqual(result.coverageErrors, []); assert.equal(result.ok, false);
   assert.ok(result.newGaps.some(r => r.template === paths[0] && r.probe === 'missing'));
@@ -265,6 +284,13 @@ test('injected auth gaps, real query placement, over-budget limiter and committe
   assert.equal(concurrent.outcome, 'protected'); assert.equal(concurrent.observed.delivery, 'concurrent');
   assert.equal(concurrent.observed.requests, concurrent.policy.burst + 2);
   assert.deepEqual(concurrent.observed.limiterChecks, [{ name: 'platformRead', bucket: 'account', rejected: true }]);
+  const slowAuth = result.probes.find(r => r.template === paths[5] && r.probe === 'burst');
+  assert.equal(slowAuth.outcome, 'protected', 'slow real auth must not refill a concurrent burst');
+  assert.equal(slowAuth.observed.requests, slowAuth.policy.burst + 2);
+  assert.deepEqual(slowAuth.observed.limiterChecks, [{ name: 'platformRead', bucket: 'account', rejected: true }]);
+  const miskeyed = result.newGaps.find(r => r.template === paths[6] && r.probe === 'burst');
+  assert.equal(miskeyed.reason, 'burst_not_limited');
+  assert.deepEqual(miskeyed.observed.limiterChecks, [{ name: 'platformRead', bucket: 'other', rejected: false }]);
   assert.ok(result.probes.filter(r => r.probe === 'u18').every(r => r.fixture.budgetSeconds === 3721 && r.fixture.initialUsed === 3721));
   assert.equal(result.configuration[0].minorDailyS, 3721);
 });
