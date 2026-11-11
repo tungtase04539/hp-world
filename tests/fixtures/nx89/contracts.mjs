@@ -3,7 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
-import { suiteResult, writePassingRun } from './replay.mjs';
+import { fileURLToPath } from 'node:url';
+import { suiteResult, writePassingRun } from './consumer.mjs';
 
 const resource = (kind = 'OOM', confirmed = false) => ({ kind, source: kind === 'TIMEOUT' ? 'deadline' : confirmed ? 'docker-oom' : 'outer-signal', confidence: kind === 'TIMEOUT' || confirmed ? 'confirmed' : 'suspected' });
 const entry = (name, n = 0, opts = {}) => ({ id: `tests/nx89_${name}.test.mjs`, file: `tests/nx89_${name}.test.mjs`, group: 'net', cwd: '/w', args: [], rel: `tests/nx89_${name}.test.mjs`, serial: false, browser: false, n, ...opts });
@@ -131,6 +132,62 @@ export const cases = [
       }
     }
   }],
+  ['failed docker run clears absent RUNFILE and permits the next container', async (M, root) => {
+    for (const outcome of ['both-absent', 'inspect-absent', 'rm-absent', 'throw-absent']) {
+      const dir = path.join(root, outcome); fs.mkdirSync(dir);
+      fs.writeFileSync(path.join(dir, 'plan.json'), JSON.stringify({ memoryMiB: 5120 }));
+      const runfile = path.join(dir, 'running'), calls = []; let runs = 0;
+      const opts = { runfile, timeoutMs: 1000,
+        spawnProcess: () => { const p = new EventEmitter(); runs++; queueMicrotask(() => p.emit('exit', runs === 1 ? 125 : 0)); return p; },
+        dockerCommand: (args) => {
+          calls.push(args[0]); assert.ok(fs.existsSync(runfile));
+          if (runs === 2) return { status: 0, stdout: args[0] === 'inspect' ? '{"OOMKilled":false,"ExitCode":0}' : '' };
+          if (outcome === 'throw-absent') throw Error('Error response from daemon: NO SUCH CONTAINER: owned');
+          if (args[0] === 'inspect') return outcome === 'rm-absent' ? { status: 0, stdout: '{"OOMKilled":false,"ExitCode":125}' } : { status: 1, stderr: 'Error: No such object: owned' };
+          return { status: 1, stderr: outcome === 'inspect-absent' ? 'daemon unavailable' : 'Error: nO sUcH cOnTaInEr: owned' };
+        } };
+      const failed = await M.nx89Witness.container('1'.repeat(40), dir, [], opts);
+      assert.equal(failed.code, 125); assert.equal(failed.cleanupError, undefined);
+      assert.equal(fs.existsSync(runfile), false, outcome);
+      const next = await M.nx89Witness.container('2'.repeat(40), dir, [], opts);
+      assert.equal(next.code, 0); assert.equal(next.cleanupError, undefined); assert.equal(runs, 2);
+      assert.equal(fs.existsSync(runfile), false); assert.deepEqual(calls, ['inspect', 'rm', 'inspect', 'rm']);
+    }
+  }],
+  ['failed removal retains RUNFILE for an existing or unknown container', async (M, root) => {
+    for (const known of [true, false]) {
+      const dir = path.join(root, String(known)); fs.mkdirSync(dir);
+      fs.writeFileSync(path.join(dir, 'plan.json'), JSON.stringify({ memoryMiB: 5120 }));
+      const runfile = path.join(dir, 'running');
+      const opts = { runfile, timeoutMs: 1000,
+        spawnProcess: () => { const p = new EventEmitter(); queueMicrotask(() => p.emit('exit', 125)); return p; },
+        dockerCommand: (args) => args[0] === 'inspect' && known ? { status: 0, stdout: '{"OOMKilled":false,"ExitCode":125}' } : { status: 1, stderr: 'daemon unavailable' } };
+      const result = await M.nx89Witness.container('1'.repeat(40), dir, [], opts);
+      assert.match(result.cleanupError, /running retained/); const record = fs.readFileSync(runfile, 'utf8');
+      assert.throws(() => M.nx89Witness.container('2'.repeat(40), dir, [], opts), /running retained/);
+      assert.equal(fs.readFileSync(runfile, 'utf8'), record);
+    }
+  }],
+  ['stale absent containers clear RUNFILE while unknown and unowned containers retain it', async (M, root) => {
+    const runfile = path.join(root, 'running'), record = JSON.stringify({ name: 'hp-ci-owned-fixture', pid: process.pid });
+    for (const outcome of ['absent', 'throw-absent', 'rm-absent', 'unknown', 'throw-unknown', 'unowned', 'rm-failed']) {
+      fs.writeFileSync(runfile, record); const calls = [];
+      M.nx89Witness.cleanupStale({ runfile, dockerCommand: (args) => {
+        calls.push(args[0]); assert.ok(fs.existsSync(runfile));
+        if (outcome === 'throw-absent') throw Error('No Such Object: owned');
+        if (outcome === 'throw-unknown') throw Error('daemon unavailable');
+        if (args[0] === 'inspect') {
+          if (outcome === 'absent' || outcome === 'unknown') return { status: 1, stderr: outcome === 'absent' ? 'NO SUCH OBJECT: owned' : 'daemon unavailable' };
+          return { status: 0, stdout: outcome === 'unowned' ? '0' : '1' };
+        }
+        return { status: 1, stderr: outcome === 'rm-absent' ? 'No such container: owned' : 'removal denied' };
+      } });
+      const absent = outcome.includes('absent');
+      assert.equal(fs.existsSync(runfile), !absent, outcome);
+      if (!absent) assert.equal(fs.readFileSync(runfile, 'utf8'), record);
+      assert.deepEqual(calls, outcome.startsWith('rm-') ? ['inspect', 'rm'] : ['inspect']);
+    }
+  }],
   ['live stale remote cleanup retains ownership and recovery evidence', async (M, root) => {
     if (typeof M.createRemoteRunner !== 'function') {
       assert.match(String(M.nx89Witness.cleanupStale), /runfile.*dockerCommand/); return;
@@ -221,8 +278,8 @@ export const cases = [
   }],
   ['resource rerun assertion follows actual drift/bisect/CIFIX consumers exactly once', async (M, root) => {
     M._test.setSandbox(root);
-    const execRoot = process.env.NX89_EXEC_TMP || '/work/evidence/nx89'; fs.mkdirSync(execRoot, { recursive: true });
-    const bin = fs.mkdtempSync(path.join(execRoot, 'owned-git-')); // /tmp is mounted noexec in the box
+    // Keep the executable fixture inside the checkout: /tmp may be mounted noexec.
+    const bin = fs.mkdtempSync(fileURLToPath(new URL('./.nx89-git-', import.meta.url)));
     fs.writeFileSync(path.join(bin, 'git'), `#!${process.execPath}\n${fs.readFileSync(new URL('./fake-git.cjs', import.meta.url), 'utf8')}`, { mode: 0o700 });
     const keys = ['PATH', 'NX89_GIT_EVENTS', 'NX89_GIT_COMMITS'], saved = Object.fromEntries(keys.map((k) => [k, process.env[k]]));
     const events = path.join(root, 'git-io.ndjson'), commits = ['1', '2', '3'].map((s) => s.repeat(40));

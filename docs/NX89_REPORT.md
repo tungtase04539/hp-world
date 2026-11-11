@@ -90,4 +90,58 @@ Theo dõi riêng: bổ sung `OOM|TIMEOUT` vào các CI alternatives actionable �
 
 Dừng feature chính ở T+46 phút. Trong tự soát tìm thấy patch live làm mất nhánh phục hồi record remote cũ: thêm đối chứng trước ở commit `8bd79fe`, lưu lượt đỏ `live-cleanup-red.json`, rồi sửa patch và kiểm lại. Dừng sửa cuối ở T+58, trước T+210; phần còn lại dành cho selector, đối chứng base, cleanup, kiểm hợp đồng và báo cáo. Commit tiếng Việt tiền tố NX89, kiểm thử trước production, có trailer Co-Authored-By yêu cầu, không rewrite/push/deploy. Chứng cứ tự soát cuối ở `/work/evidence/nx89/self_review.md` ánh xạ từng mục chấp nhận sang lệnh/log cụ thể và ghi mọi FAIL còn lại.
 
-STATUS: PARTIAL: OPS3 cũ đòi CI_OK khi còn TIMEOUT; selector còn hai lỗi E10/J12b kế thừa, có đối chứng base.
+Trạng thái lịch sử NXUa: PARTIAL — OPS3 cũ đòi CI_OK khi còn TIMEOUT; selector còn hai lỗi E10/J12b kế thừa, có đối chứng base.
+
+## Fix round NXUaF
+
+F1–F3 đã sửa trên snapshot hộp `7a3037cf710e0225079717acba00e9c9f3f4d25d` (NXUa `7b46f558c` theo dispatch). Các đoạn phía trên là kết quả lịch sử NXUa. Vòng này chỉ thay đúng WRITE_SET; mọi lệnh kiểm có giới hạn thời gian, log và exit tại `/work/evidence/nx89f/commands.ndjson`. Không cài dependency, không dùng browser/GPU, không chạy full suite, không push/deploy hoặc áp live.patch.
+
+F1: `container()` đọc lỗi Docker không phân biệt hoa thường với mẫu `no such (object|container)` ở inspect hoặc rm; lỗi đó chứng minh container đã mất dù run thoát 125 trước khi tạo container. RUNFILE được xóa sau khi rm thành công hoặc có bằng chứng vắng; nếu inspect thành công/không rõ và rm lỗi thì giữ dấu cùng cleanupError. `cleanupStale()` cũng xóa dấu khi inspect báo vắng, hoặc container có nhãn sở hữu đã mất giữa inspect và rm. Lỗi daemon/transport hoặc container không thuộc quyền sở hữu giữ dấu. Inspect vẫn chạy trước rm, vẫn giữ metadata OOM và mọi giới hạn/cờ Docker cũ.
+
+Test fake Docker được commit trước production: cả inspect và rm báo vắng, chỉ inspect báo vắng, chỉ rm báo vắng, lỗi throw, chữ hoa/thường; luôn kiểm lần gọi container kế tiếp thành công. Các đối chứng existing/unknown/unowned vẫn giữ dấu. `pre-fix.tap` trên NXUa trước F1: 33 pass/2 fail; `final.tap` sau sửa: 35 pass/0 fail/0 skip/0 todo.
+
+F2: `synthetic.mjs` là generator tự viết 3.684 byte, sinh plan JSON, results.ndjson, XML và TAP vào scratch. 118 hàng gồm đúng 33 structured SIGKILL (22 XML và 11 TAP fallback), 2 AssertionError chỉ có SIGKILL trong TAP cháu (1 XML và 1 TAP fallback), 1 timedOut ưu tiên TIMEOUT, 12 FAIL thường, 70 pass. collect()/parseJunit()/parseTap()/classify()/cycle() đều dùng implementation thật; không dùng summary thay cho raw input. Rerun pass qua raw JUnit/result mới vẫn để 33 kill + TIMEOUT fail, không tăng flakeSeen cho 33 kill, không pending/CIFIX, không CI_OK; 14 ordinary failures vẫn tăng flakeSeen như cũ. Các assertion lịch sử không giảm: cùng helper kiểm counts, từng id/resource source/confidence, timeout 900009 ms, serial/byId, pending và log.
+
+`consumer.mjs` chứa seam/helper chung; unit test không import replay và không đọc witness/attach. `isolate.mjs` đặt host paths do test sở hữu trước env.mjs để findSpec không dò queue/spec của host. Fake Git executable tạo bên trong fixture directory rồi xóa, dùng được khi /tmp noexec; bỏ input NX89_EXEC_TMP. Không có fixture đọc NX89_INPUT hoặc skip-if-missing.
+
+Hai witness tự chứa vẫn đỏ trên **original live trước NXUa** SHA-256 `4c91fe2b864580842d9f4f84748ff9258497e21f3d9f5eca9385ffe054878fb4`: 0/33 kill có resource, rerun làm 48 hàng thành pass/flaky. `synthetic-base-red.tap`: 0 pass/2 fail/0 skip, exit 1. Đã chép nguyên byte live-original vào phaseD/noibo_ci.mjs của clone rồi chạy đúng hai test với helper/fixture cuối. Git hộp chỉ có snapshot NXUa (đã sửa resource nên hai witness F2 xanh tại đó); object tracked trước NXUa không được giao, không tái dựng nguồn đoán. `base-red-provenance.json` phân biệt hai baseline này.
+
+Chứng minh tự chứa: clone `/work/nx89f-clone`, `env -u NX89_INPUT -u NX89_EXEC_TMP NODE_OPTIONS=--import=/work/evidence/nx89f/no-attach.mjs node --test phaseD/noibo_ci.test.mjs`. Guard bằng chứng chặn mọi đọc ngoài clone, scratch /tmp và tooling evidence; 8 process, 0 external input attempt; 35 pass/0 fail/skip/todo, exit 0. /work/attach vẫn là mount read-only của hộp nhưng không được dùng; không gỡ/sửa mount. Audit ban đầu tìm thấy host spec probe qua findSpec và đã sửa harness trước lượt cuối; log trước sửa giữ nguyên tên `*-before-host-isolation.*`.
+
+Replay lịch sử chỉ còn CLI, không nhận NX89_INPUT. Chạy từ repo:
+
+```sh
+node tests/fixtures/nx89/replay.mjs --source phaseD/noibo_ci.mjs --out /work/evidence/nx89f/historical-tracked.json --input /work/attach/NX89-in
+```
+
+Có thể thay `--source` bằng runner cần kiểm; bỏ `--input` thì mặc định `/work/attach/NX89-in`. `witness.json` giữ nguyên byte/hash. Cả tracked và live candidate đã chạy với attach thật: 33 OOM nghi ngờ/2 text-only FAIL/1 TIMEOUT/12 ordinary FAIL, 70 pass, 48 fail, cả hai witness đạt; `historical-*-census.json` ghi kết quả. Không biến SIGKILL lịch sử thành OOM đã xác nhận.
+
+F3: trong OPS3 chỉ thay expectation CI_OK ở fixture có TIMEOUT bằng CI_TIMEOUT + absence of CI_OK; mọi assertion/case cũ khác nguyên byte. Thêm một test kiểm local và remote không có resource vẫn phát CI_OK. Original live với **cùng test đã sửa**: 22 pass/1 fail, exit 1, đúng ca protocol TIMEOUT vì runner cũ vẫn phát CI_OK. Candidate: 23 pass/0 fail/0 skip/todo, exit 0. Đây là base-red của hợp đồng A2.3, không phải lỗi transport mới.
+
+Patch live được tái sinh từ live-original đã ghim hash, chỉ nhắm phaseD/noibo_ci.mjs. `live.patch`, `live-patch.json`, `live-candidate.mjs` và `generate-live.py` chỉ nằm ngoài repo trong evidence. Candidate giữ nguyên byte 12 hàm transport/worker/export/import/localSuite/resource guard/lock so live-original; `remote-preservation.json` kiểm, memory plan và metadata vẫn theo đường remote cũ. Cleanup record remote vẫn giữ name/label và recovery evidence khi SSH/inspect/rm lỗi; không mở rộng F1 thành thay giao thức SSH. 17 consumer contracts đạt, `git apply --check` trên scratch chứa live-original đạt. Không apply patch, kể cả scratch. Candidate SHA-256 `f982ff67c7aae598423619c5dcc13b3e167018bd5d79373250eff233c6f3a197`; patch SHA-256 `b5bca48123b7330945102259549cee90c16dd9313d831df7ca4bb35a77a7caeb`. `preserved-consumers.json` giữ nguyên khối ordinary rerun và ngưỡng isMass của tracked/live.
+
+| Kiểm cuối | Log | Exit | Kết quả |
+| --- | --- | --- | --- |
+| timeout -k 10s 600s node --test phaseD/noibo_ci.test.mjs | final.tap | 0 | 35/35, không skip/todo |
+| clone, bỏ NX89_INPUT/NX89_EXEC_TMP, chặn external input | self-contained.tap | 0 | 35/35, 0 lần đọc ngoài |
+| 2 synthetic witnesses trên original live | synthetic-base-red.tap | 1 | 2/2 đỏ đúng lỗi resource cũ |
+| replay attach tracked/live candidate | historical-tracked.log / historical-live.log | 0/0 | đúng 33/2/1/12 cả hai |
+| OPS3_CI_MODULE=live-original | ops3-original.tap | 1 | 22 pass/1 lỗi spec cũ |
+| OPS3_CI_MODULE=live-candidate | ops3-candidate.tap | 0 | 23/23 |
+| 17 consumer contracts live candidate | live-contracts-final.json | 0 | 17/17 |
+| git apply --check live.patch | live-apply-check.log | 0 | patch hợp live-original |
+| timeout -k 10s 2100s test_select --base 7a3037c --run --concurrency 1 | test_select.log | 1 | 461 pass/9 fail/27 skip, 42 tệp |
+| E10/J12b trên clone base sạch | base-selected-failures.tap | 1 | 5 pass/2 fail |
+| G7 trên clone base sạch | base-g7-schema.tap | 1 | 0 pass/2 fail, thiếu PGlite |
+| NX07 trên clone base sạch | base-nx07.tap | 1 | 0 pass/3 fail, thiếu PGlite/bootstrap |
+| NX75 trên clone base sạch | base-nx75.tap | 1 | 4 pass/2 fail, startup không có PGlite |
+| brand grep --json | brand.json | 0 | không tên cấm mới |
+| requires / provides | requires.json / provides.json | 0/0 | 9/9, 3/3 |
+| allowlist và assertion audit | allowlist-audit.json | 0 | đúng 10 tệp, không skip/todo mới |
+| git diff --check 7a3037c | diff-check.log | 0 | sạch |
+
+Selector cuối chọn 42/1313 tệp, full=false; sau khi thêm host isolation vẫn giữ đúng tập 42, không thêm/bớt. Không có node_modules gốc/server trong hộp; không cài thêm. E10 (`tests/npc5/nk1b.test.mjs: host path`) và J12b (`two generator runs produce byte-identical checked-in outputs`) tái hiện trên clone base sạch. G7 public/game schema, ba ca NX07 và hai ca NX75 cũng trượt trên clone base vì không có @electric-sql/pglite (NX07 báo bootstrap error; NX75 không thấy DB startup). Năm tệp nguồn nguyên hash; không sửa ngoài phạm vi hoặc bỏ khỏi selector. Dòng cuối nguyên văn: `TEST_SELECT pass=461 fail=9 files=42 ms=1666102 skip=27`; exit 1 sau 1669 giây, không timeout. `selected-comparison.json` đối chiếu đủ chín tên lỗi với base, entry E10, hash actual/expected J12b và nguyên nhân missing PGlite; không lỗi mới. `selected-skips.md` giữ tên/lý do 27 skip có sẵn, `selected-source-hashes.json` xác nhận cả 42 tệp không đổi assertion/nguồn so base. Không thêm skip hoặc sửa flaky-list để làm xanh.
+
+Chưa xác nhận Docker daemon/SSH/container thật vì đây là vòng text/code-only; các đường đó kiểm bằng fake IO. Patch live chưa triển khai. Self-review cuối ở `/work/evidence/nx89f/self_review.md`; acceptance sau commit ghi tại `accept-check.log` và `accept-check.json`. Commit tiếng Việt NX89F, test trước production, đúng trailer Co-Authored-By; không rewrite lịch sử.
+
+STATUS: PARTIAL: F1–F3 đạt; selector còn 9 lỗi tái hiện trên base: E10/J12b và thiếu PGlite ở G7/NX07/NX75.

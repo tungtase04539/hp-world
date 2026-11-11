@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import assert from 'node:assert/strict';
-import { loadConsumer } from './replay.mjs';
+import { loadConsumer } from './consumer.mjs';
 import { cases } from './contracts.mjs';
 const args = process.argv.slice(2), get = (key) => args[args.indexOf(key) + 1];
 assert.ok(args.includes('--source') && args.includes('--out'));

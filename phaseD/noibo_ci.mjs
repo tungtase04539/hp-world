@@ -531,6 +531,8 @@ async function prepDeps(sha, st) {
   return mounts;
 }
 
+// Failed Docker commands can prove absence even when no container was ever created.
+const containerAbsent = (r) => /\bno such (?:object|container)\b/i.test([r?.stderr, r?.stdout, r?.error?.message, r?.message].filter(Boolean).join('\n'));
 function container(sha, dir, mounts, { runfile = RUNFILE, spawnProcess = spawn, dockerCommand = docker, timeoutMs = RUN_TIMEOUT_MIN * 60000 } = {}) {
   if (fs.existsSync(runfile)) throw new Error('docker: running retained; cleanup required before another container');
   const name = `hp-ci-${s7(sha)}-${process.pid}-${Date.now() % 1e6}`;
@@ -545,19 +547,19 @@ function container(sha, dir, mounts, { runfile = RUNFILE, spawnProcess = spawn, 
     let out = null, p = null, timer = null, timedOut = false, done = false;
     const fin = (code, err) => {
       if (done) return; done = true; clearTimeout(timer);
-      let oomKilled = null, exitCode = null, cleanupError = null;
+      let oomKilled = null, exitCode = null, cleanupError = null, absent = false;
       try {
         const inspected = dockerCommand(['inspect', '--format', '{{json .State}}', name], 60000);
         if (inspected.status === 0) {
           try { const state = JSON.parse(inspected.stdout); if (typeof state.OOMKilled === 'boolean') oomKilled = state.OOMKilled; if (Number.isInteger(state.ExitCode)) exitCode = state.ExitCode; } catch {}
-        }
-      } catch { /* Unknown inspection is never OOM evidence. */ }
+        } else absent = containerAbsent(inspected);
+      } catch (e) { absent = containerAbsent(e); /* Unknown inspection is never OOM evidence. */ }
       finally {
-        try {
-          const removed = dockerCommand(['rm', '-f', name], 60000);
-          if (removed.status === 0) fs.rmSync(runfile, { force: true });
-          else cleanupError = 'docker rm failed; running retained';
-        } catch { cleanupError = 'docker rm failed; running retained'; }
+        let removed;
+        try { removed = dockerCommand(['rm', '-f', name], 60000); } catch (e) { removed = e; }
+        if (removed?.status === 0 || absent || containerAbsent(removed)) {
+          try { fs.rmSync(runfile, { force: true }); } catch { cleanupError = 'docker cleanup complete; running retained'; }
+        } else cleanupError = 'docker rm failed; running retained';
         if (out !== null) { try { fs.closeSync(out); } catch {} }
       }
       resolve({ code, timedOut, err, oomKilled, exitCode, ...(cleanupError ? { cleanupError } : {}) });
@@ -910,10 +912,13 @@ function cleanupStale({ runfile = RUNFILE, dockerCommand = docker } = {}) {   //
   let j = null; try { j = JSON.parse(rd(runfile)); } catch {} if (!j?.name || !/^hp-ci-/.test(j.name)) return;
   let alive = false; try { process.kill(j.pid, 0); alive = j.pid !== process.pid; } catch {}
   if (alive) return;
-  const i = dockerCommand(['inspect', '--format', '{{index .Config.Labels "hp-ci"}}', j.name]);
+  let i;
+  try { i = dockerCommand(['inspect', '--format', '{{index .Config.Labels "hp-ci"}}', j.name]); } catch (e) { i = e; }
+  if (i.status !== 0 && containerAbsent(i)) { fs.rmSync(runfile, { force: true }); return; }
   if (i.status === 0 && i.stdout.trim() === '1') {
-    const removed = dockerCommand(['rm', '-f', j.name], 60000);
-    if (removed.status === 0) { fs.rmSync(runfile, { force: true }); console.log(`${hm()} gỡ container sót ${j.name}`); }
+    let removed;
+    try { removed = dockerCommand(['rm', '-f', j.name], 60000); } catch (e) { removed = e; }
+    if (removed?.status === 0 || containerAbsent(removed)) { fs.rmSync(runfile, { force: true }); console.log(`${hm()} gỡ container sót ${j.name}`); }
   }
 }
 function listPlan() {
