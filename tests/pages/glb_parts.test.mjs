@@ -226,3 +226,125 @@ test('buildPages với một repo git tạm: chia phần đúng byte, sha256 kh�
     assert.ok(Buffer.from(got).equals(big));
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
+
+// NX106 keeps the original small-part tests and real-storage guard unchanged.
+// This bounded fixture exercises the real 24 MiB part / 25 MiB output boundary.
+import { createHash } from 'node:crypto';
+
+test('NX106 real-size committed GLB consumer: exact 24 MiB parts, 25 MiB boundary and refused negatives', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hp-nx106-parts-'));
+  const repo = path.join(dir, 'r'), out = path.join(dir, 'dist');
+  fs.mkdirSync(repo);
+  const git = (...args) => execFileSync('git', ['-C', repo, ...args], {
+    encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 120000,
+    env: { ...process.env, GIT_AUTHOR_DATE: '2000-01-01T00:00:00Z', GIT_COMMITTER_DATE: '2000-01-01T00:00:00Z' },
+  }).trim();
+  const write = (file, data) => {
+    const dst = path.join(repo, file); fs.mkdirSync(path.dirname(dst), { recursive: true }); fs.writeFileSync(dst, data);
+  };
+  const commit = message => { git('add', '-A'); git('commit', '-qm', message); return git('rev-parse', 'HEAD'); };
+  try {
+    git('init', '-q', '--initial-branch=fixture');
+    git('config', 'user.email', 'fixture@example.invalid'); git('config', 'user.name', 'fixture');
+    git('config', 'core.autocrlf', 'false');
+    const big = fakeGlb(25 * MiB + 1), lite = fakeGlb(300), small = fakeGlb(200);
+    const expectedHash = createHash('sha256').update(big).digest('hex');
+    for (const root of ['assets', 'assets_lite']) {
+      write(`${root}/big.glb`, root === 'assets' ? big : lite);
+      for (const name of ['small', 'removed', 'blocked']) write(`${root}/${name}.glb`, small);
+    }
+    const storageSha = commit('fixture storage');
+    // Prepare the missing-lite negative with the same immutable full blob.
+    git('rm', '-q', 'assets_lite/small.glb');
+    const missingLiteSha = commit('fixture missing lite');
+    git('rm', '-rq', 'assets', 'assets_lite');
+    write('index.html', '<!doctype html><script type="module" src="js/main.js"></script>\n');
+    const main = "import './assets.js'; import './world.js'; import './vehicles.js'; import './lm/registry.js';\n";
+    write('js/main.js', main);
+    write('js/world.js', "export const W = ['assets/big.glb', 'assets/small.glb', 'assets/removed.glb', 'assets/blocked.glb'];\n");
+    write('js/vehicles.js', 'export const V = [];\n');
+    write('js/glbparts.js', 'export const GLB_PART_BYTES = 24 * 1024 * 1024;\n');
+    write('js/lm/registry.js', 'export const LM_REPLACES = {};\n');
+    const assetSource = (pin, oversize = true) => `import './glbparts.js';\nconst ASSETS_SHA = '${pin}';\nconst OVERSIZE = new Set([${oversize ? "'assets/big.glb'" : ''}]);\nexport const IP_REMOVED = new Set(['removed'].map((n) => 'assets/' + n + '.glb'));\nexport const U = [ASSETS_SHA, OVERSIZE];\n`;
+    const manifest = { include: [{ glob: 'index.html' }, { glob: 'js/**/*.js' }] };
+    write('js/assets.js', assetSource(storageSha));
+    write('tools/pages_manifest.json', JSON.stringify(manifest));
+    write('tools/release_ban.json', JSON.stringify({ ids: ['blocked'], fromIpRemoved: true, fromLmReplaces: true, pending: { blocked: 'fixture' } }));
+    const codeSha = commit('fixture code');
+    // An uncommitted pin, source edge and file must not affect HEAD or output.
+    write('js/assets.js', 'invalid uncommitted pin\n');
+    write('js/main.js', "import './uncommitted-missing.js';\n");
+    write('js/uncommitted.js', 'export const U = true;\n');
+    const p = planBuild({ repo, commit: 'HEAD' });
+    assert.deepEqual(p.errors, []);
+    assert.equal(p.sha, codeSha); assert.equal(p.assetsSha, storageSha); assert.equal(p.partBytes, GLB_PART_BYTES);
+    assert.equal(GLB_PART_BYTES, 24 * MiB); assert.equal(p.rules.limits.maxFileBytes, 25 * MiB);
+    assert.deepEqual(p.split.map(s => [s.path, s.bytes, s.parts]), [['assets/big.glb', big.length,
+      [['assets/big.glb.part0', 24 * MiB], ['assets/big.glb.part1', MiB + 1]]]]);
+    const paths = new Set(p.plan.map(e => e.path));
+    for (const name of ['removed', 'blocked']) for (const root of ['assets', 'assets_lite'])
+      assert.ok(![...paths].some(p => p.startsWith(`${root}/${name}.glb`)), 'IP_REMOVED and release bans include parts and twins');
+    assert.ok(p.skippedIp.includes('assets/removed.glb'));
+    assert.ok(p.skippedRelease.includes('assets/blocked.glb'));
+    assert.ok(!paths.has('assets/big.glb')); assert.ok(paths.has('assets_lite/big.glb'));
+    assert.ok(paths.has('assets/small.glb') && paths.has('assets_lite/small.glb'));
+    assert.ok(!paths.has('js/uncommitted.js')); assert.deepEqual(p.unreferenced, []);
+    assert.ok(p.plan.every(e => e.size <= 25 * MiB));
+    const result = buildPages({ repo, commit: 'HEAD', out });
+    assert.equal(result.sha, codeSha);
+    assert.ok(fs.readFileSync(path.join(out, 'assets_lite/big.glb')).equals(lite));
+    assert.ok(fs.readFileSync(path.join(out, 'assets/small.glb')).equals(small));
+    const files = ['assets/big.glb.part0', 'assets/big.glb.part1'];
+    const hash = createHash('sha256');
+    for (const [i, file] of files.entries()) {
+      const bytes = fs.readFileSync(path.join(out, file)); hash.update(bytes);
+      assert.equal(bytes.length, i === 0 ? 24 * MiB : MiB + 1);
+      assert.ok(bytes.equals(big.subarray(i * GLB_PART_BYTES, Math.min(big.length, (i + 1) * GLB_PART_BYTES))));
+    }
+    assert.equal(hash.digest('hex'), expectedHash);
+    assert.ok(Buffer.from(joinGlbParts(files.map(f => ab(fs.readFileSync(path.join(out, f)))), GLB_PART_BYTES)).equals(big));
+    const marker = JSON.parse(fs.readFileSync(out + '.build.json'));
+    assert.equal(marker.sha, codeSha); assert.equal(marker.assetsSha, storageSha);
+    assert.equal(marker.partBytes, 24 * MiB); assert.equal(marker.split[0].sha256, expectedHash);
+    assert.deepEqual(marker.split[0].parts, p.split[0].parts);
+    assert.ok(!marker.files.some(([f]) => f === 'assets/big.glb' || f === 'js/uncommitted.js'));
+    assert.match(fs.readFileSync(path.join(out, '_headers'), 'utf8'), /X-Robots-Tag: noindex, nofollow/);
+    assert.equal(fs.readFileSync(path.join(out, 'robots.txt'), 'utf8'), 'User-agent: *\nDisallow: /\n');
+    assert.equal(JSON.parse(fs.readFileSync(path.join(out, 'version.json'))).sha, codeSha);
+    const parts = splitPlan('assets/big.glb', big.length, GLB_PART_BYTES);
+    assert.deepEqual(verifyParts(big, parts, 25 * MiB), []);
+    assert.ok(verifyParts(big, parts.slice(0, 1), 25 * MiB).some(e => /tổng/.test(e)));
+    assert.ok(verifyParts(big.subarray(0, big.length - 1), parts, 25 * MiB).some(e => /header|tổng/.test(e)));
+    big.write('JUNK', 0);
+    assert.ok(verifyParts(big, parts, 25 * MiB).some(e => /magic/.test(e)));
+    assert.throws(() => joinGlbParts([ab(big.subarray(0, GLB_PART_BYTES)), ab(big.subarray(GLB_PART_BYTES))], GLB_PART_BYTES), /magic/);
+    big.writeUInt32LE(0x46546c67, 0);
+    big.writeUInt32LE(big.length + 1, 8);
+    assert.ok(verifyParts(big, parts, 25 * MiB).some(e => /header/.test(e)));
+    big.writeUInt32LE(big.length, 8);
+    assert.throws(() => joinGlbParts([ab(big.subarray(0, GLB_PART_BYTES))], GLB_PART_BYTES), /2/);
+    assert.throws(() => joinGlbParts([ab(big.subarray(0, GLB_PART_BYTES)), ab(big.subarray(GLB_PART_BYTES, big.length - 1))], GLB_PART_BYTES), /phần 1/);
+    assert.deepEqual(checkOutput([{ path: 'assets/limit.glb', size: 25 * MiB }], rules), []);
+    assert.match(checkOutput([{ path: 'assets/limit.glb', size: big.length }], rules).join('\n'), /MiB/);
+    // Restore committed source before independent refusal cases. No valid build
+    // can be replaced by any failed plan; compare the published marker each time.
+    git('restore', '--', 'js/assets.js', 'js/main.js'); fs.rmSync(path.join(repo, 'js/uncommitted.js'));
+    const originalMarker = fs.readFileSync(out + '.build.json');
+    const refuse = pattern => {
+      const bad = planBuild({ repo, commit: 'HEAD' }); assert.match(bad.errors.join('\n'), pattern);
+      assert.throws(() => buildPages({ repo, commit: 'HEAD', out }), pattern);
+      assert.ok(fs.readFileSync(out + '.build.json').equals(originalMarker));
+    };
+    write('js/assets.js', assetSource(storageSha, false)); commit('fixture unlisted oversize');
+    refuse(/big\.glb.*MiB/);
+    write('js/assets.js', assetSource(missingLiteSha)); commit('fixture pin missing lite');
+    refuse(/assets_lite\/small\.glb thiếu/);
+    write('js/assets.js', assetSource('0000000000000000000000000000000000000000')); commit('fixture missing pin');
+    refuse(/ASSETS_SHA.*không có ở local/);
+    write('js/assets.js', assetSource(storageSha)); write('js/main.js', main + "import './missing.js';\n"); commit('fixture missing code edge');
+    refuse(/missing\.js.*không có trong bản dựng/);
+    write('js/main.js', main); write('audit/fixture.json', '{}');
+    write('tools/pages_manifest.json', JSON.stringify({ include: [...manifest.include, { glob: 'audit/**' }] })); commit('fixture denied include');
+    refuse(/audit\/fixture\.json.*bị CẤM/);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
