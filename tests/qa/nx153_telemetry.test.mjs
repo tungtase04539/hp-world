@@ -254,7 +254,7 @@ test('NX153: import and invalid CLI argv perform no artifact IO, lazy runner imp
     registerHooks({resolve(s,c,n){if(s.includes('phaseD/noibo_ci.mjs')){fs.writeFileSync(${JSON.stringify(sentinel)},'import');throw Error('runner import')}return n(s,c)}});
     cp.spawn=cp.spawnSync=cp.execFileSync=()=>{fs.writeFileSync(${JSON.stringify(sentinel)},'spawn');throw Error('spawn')};syncBuiltinESMExports();`);
   for (const argv of [['--runner', 'x'], ['--unknown'], ['--artifacts', root, '--out', root, '--unknown'], ['--artifacts', root], ['--validate-reruns', 'x', '--out', root]]) {
-    const r = await runNode(t, ['--import', hook, modulePath, ...argv]);
+    const r = await runNode(t, ['--import', pathToFileURL(hook).href, modulePath, ...argv]);
     assert.equal(r.status, 2, r.stderr); assert.equal(fs.existsSync(sentinel), false);
   }
 });
