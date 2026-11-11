@@ -73,7 +73,10 @@ test('REL1 buildPages refuses a manifest-injected unhashed audio file without wr
   const owned = fs.mkdtempSync(path.join(path.resolve(os.tmpdir()), 'rel1-headers-'));
   const repo = path.join(owned, 'repo'), inert = path.join(owned, 'empty');
   const gitEnv = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^GIT_/i.test(key)));
-  Object.assign(gitEnv, { GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: os.devNull, GIT_CONFIG_SYSTEM: os.devNull, GIT_TERMINAL_PROMPT: '0' });
+  // os.devNull (\\.\nul) is not a usable git config path on Windows: use an empty file there.
+  const emptyConfig = process.platform === 'win32' ? path.join(owned, 'empty.gitconfig') : os.devNull;
+  if (process.platform === 'win32') fs.writeFileSync(emptyConfig, '');
+  Object.assign(gitEnv, { GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: emptyConfig, GIT_CONFIG_SYSTEM: emptyConfig, GIT_TERMINAL_PROMPT: '0' });
   const git = (...args) => execFileSync('git', ['-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', `core.hooksPath=${inert}`, '-c', `init.templateDir=${inert}`, '-c', 'gc.auto=0', '-c', 'maintenance.auto=false', '-C', repo, ...args],
     { env: gitEnv, timeout: 30_000, killSignal: 'SIGKILL', encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
   const write = (file, text) => { fs.mkdirSync(path.dirname(path.join(repo, file)), { recursive: true }); fs.writeFileSync(path.join(repo, file), text); };

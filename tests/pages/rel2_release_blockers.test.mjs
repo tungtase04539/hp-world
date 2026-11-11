@@ -108,9 +108,16 @@ test('REL2 preserves legacy global signs except the approved SENS1 retirements',
   assert.deepEqual(signFindings('js/x.js', "drawSign('rel2 test label');", compileRules({...base, signTextAllowed: [text]})).fresh, [], 'legacy global sign-call case handling stays unchanged');
 });
 
+// os.devNull (\\.\nul) is not a usable git config path on Windows: use an empty file there.
+let emptyGitConfig = os.devNull;
+if (process.platform === 'win32') {
+  const dir = fs.mkdtempSync(path.join(path.resolve(os.tmpdir()), 'rel2-gitcfg-'));
+  emptyGitConfig = path.join(dir, 'empty.gitconfig'); fs.writeFileSync(emptyGitConfig, '');
+  process.on('exit', () => fs.rmSync(dir, {recursive: true, force: true}));
+}
 function fixtureGitEnv() {
   const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^GIT_/i.test(key)));
-  return Object.assign(env, {GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: os.devNull, GIT_CONFIG_SYSTEM: os.devNull, GIT_TERMINAL_PROMPT: '0'});
+  return Object.assign(env, {GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: emptyGitConfig, GIT_CONFIG_SYSTEM: emptyGitConfig, GIT_TERMINAL_PROMPT: '0'});
 }
 const tracked = execFileSync('git', ['-C', ROOT, 'ls-files', '-z'], {env: fixtureGitEnv(), timeout: 30_000, killSignal: 'SIGKILL', encoding: 'utf8', maxBuffer: 16 * 1024 * 1024}).split('\0').filter(Boolean);
 const selected = new Set(selectFiles(tracked, compileRules(MANIFEST)).files);
