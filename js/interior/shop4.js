@@ -4,12 +4,14 @@ import * as THREE from 'three';
 import {ROOM_BUDGETS} from '../shared/interior.js';
 import {SHOP_TYPE_META} from '../shared/v2/shop_sim.js';
 import {gameHourFloat} from '../shared/v2/clock.js';
+import {createShop4View} from './shop4_view.js';
 export const SHOP4_TEMPLATES=Object.freeze({
  noodles:{seats:6,shelves:1,display:2},rolls:{seats:4,shelves:1,display:3},bread:{seats:2,shelves:3,display:3},
  tea:{seats:8,shelves:1,display:1},coffee:{seats:6,shelves:2,display:2},groceries:{seats:0,shelves:6,display:4},
  repairs:{seats:1,shelves:3,display:2},photos:{seats:2,shelves:2,display:4},market:{seats:2,shelves:4,display:4},clothing:{seats:1,shelves:5,display:3},
 });
 export function createShop4Scene(place,tier=1){
+ if(place.shopKit?.version===1)return createShop4View(place,tier);
  const template=SHOP4_TEMPLATES[SHOP_TYPE_META[place.shopType]?.template]??SHOP4_TEMPLATES.market;
  const budget=ROOM_BUDGETS[tier]??ROOM_BUDGETS[1],scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(43,1,.1,120);
  const hemisphere=new THREE.HemisphereLight('#e7e8e5','#6e777b',1.5),light=new THREE.DirectionalLight('#ffffff',2);

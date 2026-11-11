@@ -1,0 +1,17 @@
+{
+  "schema": "NYD_LOAD_BYTES_V1",
+  "status": "UNMEASURED",
+  "sourceSha": "ad37da55eb9216e1214e1d3bed643e2f106bee81",
+  "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
+  "transfer": "uncompressed loopback bytes, not production brotli",
+  "reason": "Required existing refs/heads/assets-storage and refs/remotes/origin/assets-storage are both absent on this Mac. Asset ancestry could not be established; no browser was launched. This is not a measured baseline and checkLoadBytes rejects its null byte values.",
+  "profiles": {
+    "T1": { "bytes": null, "byType": null, "captureId": null, "reason": "capture blocked by asset-ref prerequisite" },
+    "T2M": { "bytes": null, "byType": null, "captureId": null, "reason": "capture blocked by asset-ref prerequisite" },
+    "T3": { "bytes": null, "byType": null, "captureId": null, "reason": "capture blocked by asset-ref prerequisite" }
+  },
+  "config": null,
+  "browser": null,
+  "meta": null,
+  "unsupportedReason": "No capture configuration or browser observation was executed. The proposed fixed configuration is recorded in the import-safe capture tool."
+}

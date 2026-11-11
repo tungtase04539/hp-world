@@ -1,19 +1,28 @@
 import * as HPW from '../env.mjs';
-import test from 'node:test';
+import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { createInventory } from '../../tests/fixtures/nx87/inventory.mjs';
 import {
-  PD, parseAllowlist, specCoverage, normalizePath, expandBraces, sharedPath, sharedPaths,
+  parseAllowlist, specCoverage, normalizePath, expandBraces, sharedPath, sharedPaths,
   reaches, holdGuard, dependencyGraph, assignment, donePattern, managed, gateReady,
   buildHeldBody, queueJob, localEntries, replaceLocal, moveExisting, pendingReleases, snapshots, scan,
 } from '../overlap.mjs';
 
-const real = (file) => fs.readFileSync(`${PD}/jobs/${file}`, 'utf8');
+// Routing tests use a fresh root even when HPW paths point at a host archive.
+const PD = fs.mkdtempSync(path.join(os.tmpdir(), 'overlap-test-routing-')).replace(/\\/g, '/');
+assert.ok(path.resolve(PD).startsWith(path.resolve(os.tmpdir()) + path.sep + 'overlap-test-routing-'));
+after(() => fs.rmSync(PD, { recursive: true, force: true }));
+const real = (file) => {
+  assert.equal(path.basename(file), file, 'captured spec must be a basename');
+  assert.match(file, /^[A-Za-z0-9_.-]+\.md$/);
+  return fs.readFileSync(new URL('../../tests/fixtures/nx87/samples/' + file, import.meta.url), 'utf8');
+};
 const parseReal = (file) => parseAllowlist(real(file), { resolveSpec: real, name: file });
-// Inputs are the real dispatch specs, not hand-written copies of the parser grammar.
+// Line-preserving historical dispatch specimens; samples.json records provenance.
 const cases = [
   ['A1.md', ['tools/build_pages.mjs', 'assets/brand/**', '.gitignore'], ['js/main.js', 'js/assets.js']],
   ['A14F.md', ['js/phone/routes.js', 'tests/uikit*.test.mjs', 'tools/qa/*.mjs'], []],
@@ -82,15 +91,26 @@ test('explicit inheritance resolves; missing and cyclic parents are unknown', ()
   assert.deepEqual(parseReal('XB5F.md').inherited, ['XB5.md']);
   const text = 'Allowlist as in A (plus docs/B_REPORT.md).';
   assert.equal(parseAllowlist(text).unknown, true);
+  assert.throws(() => real('NX87_MISSING.md'), { code: 'ENOENT' });
+  assert.throws(() => real('../A1.md'), /basename/);
+  assert.equal(parseAllowlist(undefined).unknown, true);
+  assert.equal(parseAllowlist('Allowlist as in MISSING.md', { resolveSpec: () => null }).unknown, true);
   const parents = { 'A.md': 'Same allowed files as B.md', 'B.md': 'Same allowed files as A.md' };
   assert.equal(parseAllowlist(parents['A.md'], { name: 'A.md', resolveSpec: (f) => parents[f] }).unknown, true);
 });
-test('coverage accounts for every top-level spec, without descending into worktrees', () => {
-  const c = specCoverage();
+test('coverage accounts for every top-level spec, without descending into worktrees', (t) => {
+  const jobs = path.join(temp(t), 'jobs');
+  const expected = createInventory(jobs);
+  const c = specCoverage(jobs);
   assert.equal(c.parsed + c.unknown.length, c.total);
   assert.ok(c.total >= 300);
   assert.ok(c.parsed >= 170);
   assert.ok(c.specs.every((s) => !s.file.includes('/')));
+  assert.equal(c.total, 320);
+  assert.equal(c.parsed, 200);
+  assert.equal(c.unknown.length, 120);
+  assert.deepEqual(c.specs.map((s) => s.file), expected.files);
+  assert.deepEqual(c.unknown, expected.unknown);
 });
 
 test('glob intersection works for files which do not exist yet', () => {
@@ -216,7 +236,7 @@ test('actual Bash runner sources the AND gate, for box and host, with valid grep
     fs.writeFileSync(file, newBody);
     const check = `source "$1"; g=$WAIT_LOG; ${l.host ? 'g=$AFTER;' : ''} if grep -qE "$g" "$2"; then echo ready; else echo held; fi`;
     const script = `printf 'ORIGINAL x\\nBOXQ_DONE 09-B rc=0\\n' > "$2"\n${check}\nprintf 'HOSTQ_DONE C rc=1\\n' >> "$2"\n${check}\nprintf 'BOXQ_DONE 09-B rc=0\\nHOSTQ_DONE C rc=1\\n' > "$2"\n${check}`;
-    assert.equal(execFileSync(bash, ['-c', script, 'test', file, log], { encoding: 'utf8', windowsHide: true }).trim(), 'held\nready\nheld');
+    assert.equal(execFileSync(bash, ['-c', script, 'test', file, log], { encoding: 'utf8', windowsHide: true, timeout: 5000, killSignal: 'SIGKILL' }).trim(), 'held\nready\nheld');
   }
 });
 test('releases are reconstructed across restarts, exactly once, after the HOLD', () => {
@@ -267,14 +287,14 @@ test('VPS snapshot is authoritative; .sent is never used to override WAIT_LOG', 
   const entries = result.snapshots[0].entries;
   assert.equal(entries[0].body, "WAIT_LOG='^NEVER '\n");
   assert.ok(entries.find((j) => j.base === '09-U').unsent);
-  const failed = await snapshots([{ name: 'vps1', ssh: [], dir: p }], { remoteRead: async () => { throw new Error('unreachable'); } });
+  const failed = await snapshots([{ name: 'vps1', ssh: [], dir: p }], { log: '', remoteRead: async () => { throw new Error('unreachable'); } });
   assert.equal(failed.errors.length, 1);
   assert.equal(failed.snapshots[0].entries.length, 0);
 });
 test('remote task-file paths map to jobs/; outside specs are refused', () => {
   const e = { base: '09-A', state: 'job', body: 'ARGS=(--tag A --task-file /srv/hp/work/phaseD/jobs/A.md)' };
-  assert.equal(queueJob(e, lane).spec, `${PD}/jobs/A.md`);
-  assert.throws(() => queueJob({ ...e, body: 'ARGS=(--tag A --task-file C:/elsewhere/A.md)' }, lane), /outside/);
+  assert.equal(queueJob(e, lane, { pd: PD }).spec, `${PD}/jobs/A.md`);
+  assert.throws(() => queueJob({ ...e, body: 'ARGS=(--tag A --task-file C:/elsewhere/A.md)' }, lane, { pd: PD }), /outside/);
 });
 
 test('scan plans across lanes, persists holds/releases, unknown once, dry writes nothing', async (t) => {
@@ -364,7 +384,7 @@ test('completion records distinguish hyphenated tags and host IDs from box prior
 
 test('queue identity comes from ARGS tokens, excluding comments and option-like values', () => {
   const body = `# Example --tag B --task-file ${PD}/jobs/B.md\nARGS=(--note '--tag B --task-file ${PD}/jobs/B.md'\n # --tag C\n --tag 'A' --task-file=/srv/hp/work/phaseD/jobs/A.md)\n`;
-  const parsed = queueJob({ base: '31-A', state: 'job', body }, lane);
+  const parsed = queueJob({ base: '31-A', state: 'job', body }, lane, { pd: PD });
   assert.equal(parsed.tag, 'A');
   assert.equal(parsed.spec, `${PD}/jobs/A.md`);
 });
@@ -387,7 +407,7 @@ test('POSIX whitespace gates cannot match across log lines, like grep -E', (t) =
   const p = temp(t), file = `${p}/log`, log = 'X\nY ready\n';
   fs.writeFileSync(file, log);
   assert.equal(gateReady(job('A', "WAIT_LOG='^X[[:space:]]+Y '\n"), log), false);
-  assert.throws(() => execFileSync(bash, ['-c', 'grep -qE \'^X[[:space:]]+Y \' "$1"', 'test', file], { windowsHide: true }), (e) => e.status === 1);
+  assert.throws(() => execFileSync(bash, ['-c', 'grep -qE \'^X[[:space:]]+Y \' "$1"', 'test', file], { windowsHide: true, timeout: 5000, killSignal: 'SIGKILL' }), (e) => e.status === 1);
 });
 
 test('unreadable specs are unknown, and inaccessible queue directories report errors', async (t) => {

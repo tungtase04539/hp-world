@@ -12,6 +12,7 @@ import { validateBusEvent } from '../../../js/shared/v2/bus_events.js';
 import { originRow, bonusGroups, starterItems, originBonusActive } from '../../../js/shared/v2/story/origins.js';
 import { chapterClaims } from '../../../js/shared/v2/story/side_arcs.js';
 import { factMet, stateEventForStep, busEventForStep } from '../../../js/shared/v2/story/gates.js';
+import { readV2StoryFacts } from './v2/story_facts.js';
 
 // G0 has no server accessor/feature hook. This is G18's ONLY env read; the
 // registry's opts.enabled override is not exposed to earlier FEATURES modules.
@@ -35,8 +36,8 @@ export function loadOriginStory() {
   })();
 }
 
-// Frozen, small readers. No sibling migrations 221-230 exist on this base, so
-// no guessed optional table/column names enter SQL. I1 can add verified readers.
+// Frozen readers share the caller's account transaction. V2 rows override the
+// legacy projection per job, including lower ranks and invalid observations.
 export const STORY_FACT_READERS = Object.freeze([
   async (q, account, _options, facts) => {
     facts.origin = (await q.one('SELECT origin FROM v2_account WHERE account_id=$1', [account]))?.origin ?? null;
@@ -51,6 +52,14 @@ export const STORY_FACT_READERS = Object.freeze([
     for (const row of (await q.query('SELECT job_id,level FROM job_levels WHERE account_id=$1', [account])).rows) {
       const job = tables.jobs.rows.find(job => job.id === LEGACY_MAPS.jobs[row.job_id]);
       if (job) facts.ranks[job.id] = rankOf(row.level, { hasVenue: false, rankCap: job.rankCap });
+    }
+  },
+  async (q, account, { tables }, facts) => {
+    const { ranks, ...domains } = await readV2StoryFacts(q, account, { tables });
+    Object.assign(facts, domains);
+    for (const [job, rank] of Object.entries(ranks)) {
+      if (rank === null) delete facts.ranks[job];
+      else facts.ranks[job] = rank;
     }
   },
 ].map(Object.freeze));
