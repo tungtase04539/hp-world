@@ -45,7 +45,7 @@ export function v2InteriorPlaces(tables,{holders=[],lotDoor=()=>null}={}){
   const row=tables.shops.lots.find(l=>l.id===holder.id),door=row&&lotDoor(row.id);
   if(!row||!['front','stall'].includes(row.kind)||holder.open!==true||!holder.holder||!door||![door.x,door.z].every(Number.isFinite))return [];
   const type=tables.shops.types.find(r=>r.id===holder.shopType);
-  return [{id:'shop4:'+row.id,lotId:row.id,kind:'shop4',shopType:holder.shopType,label:type?.name?.vi??'Cửa hàng',name:type?.name,
+  return [{id:'shop4:'+row.id,lotId:row.id,kind:'shop4',lotKind:row.kind,kitMaxLevel:tables.shops.places.find(p=>p.id===row.kind).maxLevel,shopType:holder.shopType,label:type?.name?.vi??'Cửa hàng',name:type?.name,
    zone:row.zone,zoneName:tables.places?.zones?.find(z=>z.id.toLowerCase()===row.id.split('.')[1])?.name,
    x:door.x,z:door.z,wallX:door.x,wallZ:door.z,yaw:0,area:24*16,variant:0}];
  });
