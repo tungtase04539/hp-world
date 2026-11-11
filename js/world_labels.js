@@ -322,9 +322,30 @@ export function createWorldLabelAtlas(THREE, options = {}) {
   const fontState = loadLabelFont();
   let fontFamily = FALLBACK_FAMILY;
   let fontLoaded = false;
+  const root = doc.documentElement;
+  const themeTarget = typeof window !== 'undefined' ? window : null;
+  let atlasDisposed = false, textScaleChanges = 0;
+  let k = readTextScale();
+  let textScaleObserver = null;
   let drawCount = 0, updates = 0, liveSprites = 0, overflowSprites = 0;
   let dirty = false, warnedFull = false;
   let tokens = themeTokens();
+
+  function readTextScale() {
+    if (!root || typeof getComputedStyle !== 'function') return 1;
+    try {
+      const value = Number(getComputedStyle(root).getPropertyValue('--pc-size-text-scale'));
+      return Number.isFinite(value) ? Math.max(1, Math.min(1.5, value)) : 1;
+    } catch { return 1; }
+  }
+
+  function updateTextScale() {
+    if (atlasDisposed) return;
+    const next = readTextScale();
+    if (next === k) return;
+    k = next;
+    textScaleChanges++;
+  }
 
   const texture = new THREE.CanvasTexture(canvas);
   texture.name = 'hp_world_label_atlas';
@@ -345,9 +366,10 @@ export function createWorldLabelAtlas(THREE, options = {}) {
   texture.dispose = () => {};
 
   function markDirty() {
-    if (dirty) return;
+    if (atlasDisposed || dirty) return;
     dirty = true;
     queueMicrotask(() => {
+      if (atlasDisposed) return;
       dirty = false;
       texture.needsUpdate = true;
       updates++;
@@ -364,6 +386,7 @@ export function createWorldLabelAtlas(THREE, options = {}) {
   paint(fallback);
 
   function redrawAll() {
+    if (atlasDisposed) return;
     tokens = themeTokens();
     for (const entry of [fallback, ...entries.values()]) {
       Object.assign(entry, measureLabel(ctx, entry.text, entry.requestedSize || entry.size, fontFamily, entry.rect));
@@ -407,6 +430,18 @@ export function createWorldLabelAtlas(THREE, options = {}) {
     const sprite = new THREE.Sprite(material);
     // NPCs/boards override this with 11 x 2.75: both scales preserve 4:1.
     sprite.scale.set(16, 4, 1);
+    if (typeof sprite.updateMatrix === 'function') {
+      const updateMatrix = sprite.updateMatrix;
+      // Dynamic consumers keep their own scale; only matrix composition sees k.
+      // Frozen sprites with matrixAutoUpdate=false are outside this contract.
+      sprite.updateMatrix = function () {
+        const scale = sprite.scale, x = scale.x, y = scale.y;
+        scale.x = x * k;
+        scale.y = y * k;
+        try { return updateMatrix.call(sprite); }
+        finally { scale.x = x; scale.y = y; }
+      };
+    }
     sprite.userData.worldLabel = true;
     sprite.userData.labelText = label;
     sprite.userData.labelAtlas = atlas;
@@ -434,25 +469,36 @@ export function createWorldLabelAtlas(THREE, options = {}) {
 
   const atlas = {
     canvas, texture, packer, ready: fontState.then((state) => {
-      fontFamily = state.family;
-      fontLoaded = state.loaded;
-      // Also supports hosts creating labels before the font becomes ready.
-      redrawAll();
+      if (!atlasDisposed) {
+        fontFamily = state.family;
+        fontLoaded = state.loaded;
+        updateTextScale();
+        // Also supports hosts creating labels before the font becomes ready.
+        redrawAll();
+      }
       return { loaded: fontLoaded, family: fontFamily };
     }),
     makeSprite,
+    dispose() {
+      if (atlasDisposed) return;
+      atlasDisposed = true;
+      textScaleObserver?.disconnect();
+      themeTarget?.removeEventListener?.('hp3d:theme-change', redrawAll);
+    },
     measureText(text, requestedSize = 44) {
       return readTextMetrics(ctx, String(text ?? ''), requestedSize, fontFamily);
     },
     stats() {
       return { size, textureCount: 1, capacity: cells.capacity, cells: { small: cells.small, large: cells.large, wide: cells.wide },
-        labels: entries.size, liveSprites, overflowSprites, draws: drawCount, updates,
+        labels: entries.size, liveSprites, overflowSprites, draws: drawCount, updates, textScale: k, textScaleChanges,
         used: { ...packer.used(), count: entries.size, reserved: 1 },
         font: labelFont(32, fontFamily), fontLoaded };
     },
   };
-  if (typeof window !== 'undefined' && window.addEventListener) {
-    window.addEventListener('hp3d:theme-change', redrawAll);
+  if (root && typeof MutationObserver === 'function') {
+    textScaleObserver = new MutationObserver(updateTextScale);
+    textScaleObserver.observe(root, { attributes: true, attributeFilter: ['style', 'data-pc-text'] });
   }
+  themeTarget?.addEventListener?.('hp3d:theme-change', redrawAll);
   return atlas;
 }

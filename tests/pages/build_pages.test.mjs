@@ -768,3 +768,262 @@ test('REL1 new URL directory bases are not file edges; file URLs and HTML direct
     'js/main.js → ./x.js (js/x.js) không có trong bản dựng',
   ]);
 });
+
+// NX106: append-only witnesses. The original repository-source assertions and
+// storage guards above stay intact; unavailable pinned history is not coverage.
+const NX106_BATCH_BYTES = 8 * MiB;
+const NX106_BLOB_BYTES = 4 * MiB;
+const NX106_SIZES = [64, 192];
+const NX106_DATE = '2000-01-01T00:00:00Z';
+
+function nx106CatalogFixture(storageMiB) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hp-nx106-catalog-'));
+  const repo = path.join(dir, 'r');
+  fs.mkdirSync(repo);
+  const git = (...args) => execFileSync('git', ['-C', repo, ...args], {
+    encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 120000,
+    env: { ...process.env, GIT_AUTHOR_DATE: NX106_DATE, GIT_COMMITTER_DATE: NX106_DATE },
+  }).trim();
+  const write = (file, bytes) => {
+    const dst = path.join(repo, file);
+    fs.mkdirSync(path.dirname(dst), { recursive: true }); fs.writeFileSync(dst, bytes);
+  };
+  try {
+    git('init', '-q', '--initial-branch=fixture');
+    git('config', 'user.email', 'fixture@example.invalid'); git('config', 'user.name', 'fixture');
+    git('config', 'core.autocrlf', 'false');
+    const horizon = { files: [] }, audio = { production: true, entries: [] };
+    // One builder buffer; deterministic, distinct, self-made bytes. No asset
+    // downloads, copied repository binaries, or concurrent storage sizes.
+    const bytes = Buffer.alloc(NX106_BLOB_BYTES);
+    let seed = 0;
+    const blob = file => {
+      let x = ++seed;
+      for (let i = 0; i < bytes.length; i += 4) {
+        x ^= x << 13; x ^= x >>> 17; x ^= x << 5; bytes.writeUInt32LE(x >>> 0, i);
+      }
+      write(file, bytes);
+      return { path: file, bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') };
+    };
+    const pairs = storageMiB * MiB / (4 * NX106_BLOB_BYTES);
+    for (let i = 0; i < pairs; i++) {
+      for (const root of ['assets', 'assets_lite']) horizon.files.push(blob(`${root}/horizon/${i}_0.bin.gz`));
+      audio.entries.push({ id: `fixture_${i}`, kind: i === 0 ? 'voice' : 'sfx', role: 'V05',
+        full: blob(`assets/audio/fixture_${i}.ogg`), lite: blob(`assets_lite/audio/fixture_${i}.ogg`) });
+    }
+    git('add', '-A'); git('commit', '-qm', 'fixture storage');
+    const storageSha = git('rev-parse', 'HEAD');
+    git('rm', '-rq', 'assets', 'assets_lite');
+    audio.storageSha = storageSha;
+    write('index.html', '<!doctype html><script type="module" src="js/main.js"></script>\n');
+    write('js/main.js', "import './assets.js'; import './world.js'; import './vehicles.js';\n");
+    write('js/world.js', 'export const W = [];\n'); write('js/vehicles.js', 'export const V = [];\n');
+    write('js/glbparts.js', 'export const GLB_PART_BYTES = 24 * 1024 * 1024;\n');
+    write('js/assets.js', `import './glbparts.js';\nconst ASSETS_SHA = '${storageSha}';\nconst OVERSIZE = new Set([]);\nexport const IP_REMOVED = new Set([].map((n) => 'assets/' + n + '.glb'));\nexport const U = [ASSETS_SHA, OVERSIZE];\n`);
+    write('content/horizon/manifest.json', JSON.stringify(horizon));
+    write('content/audio/manifest.json', JSON.stringify(audio));
+    write('content/audio/production_approval.json', JSON.stringify({ schema: 1, enabled: true,
+      approver: 'self-made fixture', approvedAt: NX106_DATE, scope: 'all', approvedRoles: ['V05'], approvedKinds: ['voice', 'sfx'] }));
+    const manifest = { include: [{ glob: 'index.html' }, { glob: 'js/**/*.js' }, { glob: 'content/**/*.json' }] };
+    write('tools/pages_manifest.json', JSON.stringify(manifest));
+    git('add', '-A'); git('commit', '-qm', 'fixture code');
+    const commit = git('rev-parse', 'HEAD');
+    const expected = [...horizon.files, ...audio.entries.flatMap(e => [e.full, e.lite])];
+    const payloadBytes = expected.reduce((n, e) => n + e.bytes, 0);
+    assert.equal(payloadBytes, storageMiB * MiB);
+    for (const entries of [horizon.files, audio.entries.flatMap(e => [e.full, e.lite])]) {
+      const framed = entries.reduce((n, e) => n + e.bytes + 41 + ' blob '.length + String(e.bytes).length + 2, 0);
+      assert.ok(framed < 256 * MiB, 'unchanged cat-file batch including framing must fit gitRun');
+    }
+    fs.writeFileSync(path.join(dir, 'expected.json'), JSON.stringify({ expected, commit, storageSha, payloadBytes }));
+    // The selected committed tree, including its pin, must win over edits.
+    write('js/assets.js', 'uncommitted and invalid pin\n');
+    write('content/horizon/manifest.json', '{"files":[]}');
+    return { dir, repo, commit, storageSha, payloadBytes,
+      inputSha256: createHash('sha256').update(fs.readFileSync(path.join(dir, 'expected.json'))).digest('hex') };
+  } catch (error) { fs.rmSync(dir, { recursive: true, force: true }); throw error; }
+}
+
+async function nx106CatalogWorker(fixture, consumer) {
+  const { spawn } = await import('node:child_process');
+  // Measured child imports the REAL production module. Fixture construction and
+  // Git compression happen before it starts, not inside the measured workload.
+  const source = `
+    import fs from 'node:fs'; import assert from 'node:assert/strict';
+    import { createHash } from 'node:crypto'; import path from 'node:path';
+    import { planBuild, buildPages, ROBOTS_TXT } from ${JSON.stringify(new URL('../../tools/build_pages.mjs', import.meta.url).href)};
+    const [dir, consumer] = process.argv.slice(1), repo = path.join(dir, 'r');
+    const meta = JSON.parse(fs.readFileSync(path.join(dir, 'expected.json')));
+    const out = path.join(dir, 'dist');
+    const result = consumer === 'plan' ? planBuild({ repo, commit: 'HEAD' }) : buildPages({ repo, commit: 'HEAD', out });
+    assert.deepEqual(result.errors, []); assert.equal(result.sha, meta.commit); assert.equal(result.assetsSha, meta.storageSha);
+    assert.equal(result.plan.filter(e => e.kind === 'hlod' || e.kind === 'audio').length, meta.expected.length);
+    const backing = new Set(); let largestBackingBytes = 0;
+    const emitted = Buffer.alloc(4 * 1024 * 1024);
+    for (const expected of meta.expected) {
+      const e = result.plan.find(e => e.path === expected.path); assert.ok(e, expected.path);
+      assert.equal(e.size, expected.bytes); assert.ok(Buffer.isBuffer(e.content));
+      assert.equal(createHash('sha256').update(e.content).digest('hex'), expected.sha256);
+      assert.equal(e.kind, expected.path.includes('/horizon/') ? 'hlod' : 'audio');
+      if (e.kind === 'hlod') assert.equal(e.sha256, expected.sha256);
+      backing.add(e.content.buffer); largestBackingBytes = Math.max(largestBackingBytes, e.content.buffer.byteLength);
+      if (consumer === 'build') {
+        const fd = fs.openSync(path.join(out, e.path), 'r');
+        try {
+          assert.equal(fs.fstatSync(fd).size, expected.bytes);
+          let offset = 0; const hash = createHash('sha256');
+          while (offset < expected.bytes) {
+            const length = Math.min(emitted.length, expected.bytes - offset);
+            const got = fs.readSync(fd, emitted, 0, length, offset);
+            assert.equal(got, length); assert.ok(emitted.subarray(0, got).equals(e.content.subarray(offset, offset + got)), e.path);
+            hash.update(emitted.subarray(0, got)); offset += got;
+          }
+          assert.equal(hash.digest('hex'), expected.sha256);
+        } finally { fs.closeSync(fd); }
+      }
+    }
+    assert.equal(result.plan.find(e => e.path === 'robots.txt').content, ROBOTS_TXT);
+    const headers = result.plan.find(e => e.path === '_headers').content;
+    assert.match(headers, /X-Robots-Tag: noindex, nofollow/); assert.match(headers, /immutable/);
+    assert.equal(JSON.parse(result.plan.find(e => e.path === 'version.json').content).sha, meta.commit);
+    assert.deepEqual(result.unreferenced, []);
+    if (consumer === 'build') {
+      const marker = JSON.parse(fs.readFileSync(out + '.build.json'));
+      assert.equal(marker.sha, meta.commit); assert.equal(marker.assetsSha, meta.storageSha);
+      for (const expected of meta.expected) assert.deepEqual(marker.files.find(([p]) => p === expected.path), [expected.path, expected.bytes]);
+    }
+    console.log(JSON.stringify({ consumer, payloadBytes: meta.payloadBytes, largestBackingBytes,
+      retainedBackingBytes: [...backing].reduce((n, b) => n + b.byteLength, 0), selfPeakRssKiB: process.resourceUsage().maxRSS }));
+  `;
+  const child = spawn(process.execPath, ['--input-type=module', '-e', source, fixture.dir, consumer], {
+    stdio: ['ignore', 'pipe', 'pipe'], detached: process.platform !== 'win32',
+  });
+  let stdout = '', stderr = '', treePeakRssKiB = 0, maxSampleGapMs = 0, last = performance.now();
+  child.stdout.setEncoding('utf8'); child.stderr.setEncoding('utf8');
+  child.stdout.on('data', s => { stdout += s; }); child.stderr.on('data', s => { stderr += s; });
+  const sample = () => {
+    const now = performance.now(); maxSampleGapMs = Math.max(maxSampleGapMs, now - last); last = now;
+    if (process.platform !== 'linux') return;
+    const seen = new Set(); let sum = 0;
+    const visit = pid => {
+      if (seen.has(pid)) return; seen.add(pid);
+      try {
+        const status = fs.readFileSync(`/proc/${pid}/status`, 'utf8');
+        sum += Number(status.match(/^VmRSS:\s+(\d+)/m)?.[1] || 0);
+        for (const s of fs.readFileSync(`/proc/${pid}/task/${pid}/children`, 'utf8').trim().split(/\s+/)) if (s) visit(Number(s));
+      } catch (error) { if (!['ENOENT', 'ESRCH'].includes(error.code)) throw error; }
+    };
+    visit(child.pid); treePeakRssKiB = Math.max(treePeakRssKiB, sum);
+  };
+  const timer = setInterval(sample, 10);
+  const kill = () => {
+    try { if (process.platform === 'win32') child.kill('SIGKILL'); else process.kill(-child.pid, 'SIGKILL'); }
+    catch (error) { if (error.code !== 'ESRCH') throw error; }
+  };
+  const deadline = setTimeout(kill, 150000);
+  try {
+    const code = await new Promise((resolve, reject) => { child.once('error', reject); child.once('close', resolve); });
+    assert.equal(code, 0, `NX106 ${consumer} worker failed: ${stderr}\n${stdout}`);
+    const result = JSON.parse(stdout.trim());
+    return { ...result, treePeakRssKiB: Math.max(treePeakRssKiB, result.selfPeakRssKiB), maxSampleGapMs,
+      treeAccounting: process.platform === 'linux' ? 'sampled worker and descendants, 10 ms target; shared RSS counted per process' : 'self maxRSS only; Linux evidence supplies tree accounting',
+      storageSha: fixture.storageSha, commit: fixture.commit, inputSha256: fixture.inputSha256 };
+  } finally { clearInterval(timer); clearTimeout(deadline); kill(); }
+}
+
+test('NX106 scaled committed catalog consumers: 64/192 MiB, bounded batch overhead and exact bytes', async t => {
+  const observations = [];
+  for (const size of NX106_SIZES) {
+    const fixture = nx106CatalogFixture(size);
+    try {
+      for (const consumer of ['plan', 'build']) observations.push(await nx106CatalogWorker(fixture, consumer));
+    } finally { fs.rmSync(fixture.dir, { recursive: true, force: true }); }
+  }
+  // Always publish both matched sizes, even when the unchanged consumer is red.
+  for (const row of observations) t.diagnostic('NX106_MEMORY ' + JSON.stringify(row));
+  const failures = [];
+  for (const row of observations) {
+    if (row.largestBackingBytes > NX106_BATCH_BYTES) failures.push(`${row.consumer}/${row.payloadBytes / MiB}: backing ${row.largestBackingBytes} > batch ${NX106_BATCH_BYTES}`);
+    if (row.treePeakRssKiB * 1024 > row.payloadBytes + 24 * NX106_BATCH_BYTES)
+      failures.push(`${row.consumer}/${row.payloadBytes / MiB}: tree RSS ${row.treePeakRssKiB} KiB exceeds payload + 24 batches`);
+  }
+  for (const consumer of ['plan', 'build']) {
+    const [small, large] = observations.filter(row => row.consumer === consumer);
+    if ((large.treePeakRssKiB - small.treePeakRssKiB) * 1024 > large.payloadBytes - small.payloadBytes + 8 * NX106_BATCH_BYTES)
+      failures.push(`${consumer}: RSS growth exceeds payload growth + 8 batches`);
+  }
+  assert.deepEqual(failures, [], 'NX106 frozen memory criterion (public payload retained; transient/backing overhead bounded)');
+});
+
+// Complement the frozen scaling witness with mixed batch sizes and catalog
+// refusal paths. This adds coverage; it does not alter its bytes or thresholds.
+test('NX106 catalog batches preserve large blobs, small shared backings and hash/size/missing refusals', () => {
+  const fixture = nx106CatalogFixture(64);
+  const { repo, dir } = fixture;
+  const git = (...args) => execFileSync('git', ['-C', repo, ...args], {
+    encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 120000,
+    env: { ...process.env, GIT_AUTHOR_DATE: NX106_DATE, GIT_COMMITTER_DATE: NX106_DATE },
+  }).trim();
+  const write = (file, bytes) => {
+    const dst = path.join(repo, file); fs.mkdirSync(path.dirname(dst), { recursive: true }); fs.writeFileSync(dst, bytes);
+  };
+  const commit = message => { git('add', '-A'); git('commit', '-qm', message); return git('rev-parse', 'HEAD'); };
+  const scratchNames = () => fs.readdirSync(os.tmpdir()).filter(n => n.startsWith('hp-pages-catalog-')).sort();
+  const beforeScratch = scratchNames();
+  try {
+    git('restore', '--worktree', '.');
+    const horizon = JSON.parse(fs.readFileSync(path.join(repo, 'content/horizon/manifest.json')));
+    const audio = JSON.parse(fs.readFileSync(path.join(repo, 'content/audio/manifest.json')));
+    git('switch', '-q', '--detach', fixture.storageSha);
+    const added = [];
+    for (const [name, size, seed] of [['core', 12 * MiB, 37], ['100_0', MiB, 41], ['101_0', MiB, 43], ['102_0', MiB, 47]]) {
+      const bytes = Buffer.alloc(size, seed), file = `assets/horizon/${name}.bin.gz`;
+      write(file, bytes); added.push({ path: file, bytes: size, sha256: createHash('sha256').update(bytes).digest('hex') });
+    }
+    const storageSha = commit('fixture mixed catalog sizes');
+    git('switch', '-q', '--detach', fixture.commit);
+    const originalAssets = fs.readFileSync(path.join(repo, 'js/assets.js'), 'utf8');
+    write('js/assets.js', originalAssets.replace(fixture.storageSha, storageSha));
+    horizon.files = [...added.slice(1), added[0], ...horizon.files];
+    audio.storageSha = storageSha;
+    write('content/horizon/manifest.json', JSON.stringify(horizon));
+    write('content/audio/manifest.json', JSON.stringify(audio));
+    const validCommit = commit('fixture mixed catalog code');
+    const p = planBuild({ repo, commit: 'HEAD' });
+    assert.deepEqual(p.errors, []); assert.equal(p.sha, validCommit); assert.equal(p.assetsSha, storageSha);
+    for (const record of added) {
+      const e = p.plan.find(e => e.path === record.path);
+      assert.ok(Buffer.isBuffer(e.content)); assert.equal(e.content.length, record.bytes);
+      assert.equal(createHash('sha256').update(e.content).digest('hex'), record.sha256);
+      if (record.bytes <= NX106_BATCH_BYTES) assert.ok(e.content.buffer.byteLength <= NX106_BATCH_BYTES);
+      else assert.equal(e.content.buffer.byteLength, record.bytes, 'one larger blob is the working set');
+    }
+    const small = added.slice(1).map(r => p.plan.find(e => e.path === r.path));
+    assert.equal(small[0].content.buffer, small[1].content.buffer, 'small files still share a bounded Git batch');
+    const out = path.join(dir, 'dist'), built = buildPages({ repo, commit: 'HEAD', out });
+    assert.deepEqual(built.errors, []);
+    for (const record of added) assert.equal(createHash('sha256').update(fs.readFileSync(path.join(out, record.path))).digest('hex'), record.sha256);
+    const originalMarker = fs.readFileSync(out + '.build.json');
+    const refuse = (file, value, pattern) => {
+      git('restore', '--source=' + validCommit, '--worktree', '.');
+      write(file, JSON.stringify(value)); commit('fixture refused catalog');
+      const bad = planBuild({ repo, commit: 'HEAD' }); assert.match(bad.errors.join('\n'), pattern);
+      assert.throws(() => buildPages({ repo, commit: 'HEAD', out }), pattern);
+      assert.ok(fs.readFileSync(out + '.build.json').equals(originalMarker));
+      assert.deepEqual(scratchNames(), beforeScratch, 'catalog scratch is cleaned after refusals');
+      return bad;
+    };
+    const clone = x => JSON.parse(JSON.stringify(x));
+    const badHorizon = clone(horizon); badHorizon.files[0].sha256 = '0'.repeat(64);
+    const hashFailure = refuse('content/horizon/manifest.json', badHorizon, /HLOD hash mismatch/);
+    assert.ok(Buffer.isBuffer(hashFailure.plan.find(e => e.path === badHorizon.files[0].path).content), 'HLOD refusal retains its inspected Buffer as before');
+    const badAudio = clone(audio); badAudio.entries[0].full.sha256 = '0'.repeat(64);
+    const audioFailure = refuse('content/audio/manifest.json', badAudio, /Audio hash mismatch/);
+    assert.ok(!audioFailure.plan.some(e => e.path === badAudio.entries[0].full.path), 'audio hash failure excludes the recording');
+    const wrongSize = clone(horizon); wrongSize.files[0].bytes--;
+    refuse('content/horizon/manifest.json', wrongSize, /HLOD asset missing\/mismatched/);
+    const missing = clone(horizon); missing.files[0].path = 'assets/horizon/999_999.bin.gz';
+    refuse('content/horizon/manifest.json', missing, /HLOD asset missing\/mismatched/);
+    assert.deepEqual(scratchNames(), beforeScratch);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});

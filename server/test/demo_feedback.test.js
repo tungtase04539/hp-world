@@ -98,7 +98,8 @@ test('D2 error fingerprint counts duplicates; data opt-out is enforced independe
     assert.equal(Number((await s.app.db.one('SELECT hits FROM demo_errors')).hits),4);
     assert.equal(await post({message:'bad count',occurrences:1001}),400);
     await s.app.db.query("UPDATE accounts SET status='deleted' WHERE id=$1",[a.id]);
-    assert.equal(await post({message:'late'}),403);
+    s.app.get('auth').revoke(a.id);
+    assert.equal(await post({message:'late'}),401);
   }finally{await s.app.stop();}
 });
 

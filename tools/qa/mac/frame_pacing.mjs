@@ -121,7 +121,10 @@ export function classifyDisplay({ systemProfiler, raf = null } = {}) {
   const selected = active.find(d => d.main) ?? (active.length === 1 ? active[0] : null);
   if (!selected) reasons.push('active_main_display_unresolved');
   if (raf.foreground !== true || !Number.isFinite(raf.durationMs) || raf.durationMs < 10000 ||
-      !result.raf.validCount || result.raf.validCount !== result.raf.count || result.raf.durationMs < 9500)
+      !result.raf.validCount || result.raf.validCount !== result.raf.count || result.raf.durationMs < 9500 ||
+      // Intervals span the same real-time probe; an inconsistent declared
+      // duration cannot turn fabricated coverage into a refresh measurement.
+      result.raf.durationMs > raf.durationMs + 1 || raf.durationMs - result.raf.durationMs > 500)
     reasons.push('invalid_foreground_raf_probe');
   const hz = result.raf.p50Ms > 0 ? 1000 / result.raf.p50Ms : null;
   if (selected?.hz >= 119 && hz >= 119 && result.raf.observedFps >= 119) result.mode = 'high_refresh';
@@ -150,7 +153,25 @@ async function main(argv) {
     import('node:fs'), import('node:path'), import('node:os'), import('node:crypto'),
     import('node:http'), import('node:child_process'), import('node:stream/promises'), import('node:url'),
   ]);
-  const SOURCE_SHA = 'ad37da55eb9216e1214e1d3bed643e2f106bee81';
+  // Keep the display awake for exactly this capture process. In particular,
+  // wake it BEFORE system_profiler; online/asleep is not display proof.
+  // The re-exec preserves NODE_OPTIONS and any inherited GPU lease.
+  if (process.platform === 'darwin' && process.env.HPW_NX137_CAFFEINATED !== '1') {
+    const awake = child.spawn('caffeinate', ['-du', '--', process.execPath, url.fileURLToPath(import.meta.url), ...argv], {
+      // Leave 45 seconds after main's 5350-second abort for owned cleanup,
+      // still inside the caller's mandatory 5400-second process deadline.
+      stdio: 'inherit', env: { ...process.env, HPW_NX137_CAFFEINATED: '1' }, timeout: 5395000,
+    });
+    const stop = () => awake.kill('SIGTERM');
+    process.once('SIGTERM', stop); process.once('SIGINT', stop);
+    try {
+      process.exitCode = await new Promise((resolve, reject) => {
+        awake.once('error', reject); awake.once('exit', (code, signal) => resolve(code ?? (signal ? 1 : 0)));
+      });
+    } finally { process.removeListener('SIGTERM', stop); process.removeListener('SIGINT', stop); }
+    return;
+  }
+  const SOURCE_SHA = process.env.BASE_SHA || 'd6907c0f8c7302489bfb5d95f3998767e18681ac';
   const root = path.resolve(url.fileURLToPath(new URL('../../../', import.meta.url)));
   const allowed = ['tools/qa/mac/frame_pacing.mjs', 'tests/qa/nx137_pacing.test.mjs', 'docs/NX137_REPORT.md'];
   if (argv.length !== 2 || argv[0] !== '--out' || !argv[1]) throw Error('Usage: node tools/qa/mac/frame_pacing.mjs --out <external-evidence-directory>');
@@ -720,6 +741,7 @@ async function main(argv) {
     const untracked = git(['ls-files', '--others', '--exclude-standard']).split('\n').filter(Boolean);
     if ([...changed, ...untracked].some(p => !allowed.includes(p))) throw Error('dispatch inputs changed outside owned allowlist');
     result.inputCheck = { sourceSha: SOURCE_SHA, head: git(['rev-parse', 'HEAD']), changed, untracked };
+    result.displayAwake = { wrapper: 'caffeinate -du --', heldFor: 'capture process lifetime', systemSettingsChanged: false };
     const source = git(['show', `${SOURCE_SHA}:js/assets.js`]), matches = [...source.matchAll(/^export const ASSETS_SHA\s*=\s*['"]([0-9a-f]{40})['"]/gm)];
     if (matches.length !== 1) throw Error('missing/ambiguous dispatch ASSETS_SHA');
     const pin = matches[0][1], commit = command('git', ['rev-parse', '--verify', `${pin}^{commit}`]);
@@ -754,7 +776,7 @@ async function main(argv) {
     if (!classifyDisplay({ systemProfiler }).activeCount) throw Error('no active display before headed preflight');
     // Browser profiles/download scratch are owned temporary state, outside both
     // checkout and evidence. Preserve NODE_OPTIONS and restore TMPDIR on exit.
-    const nativeOut = path.join(path.resolve(process.env.HPW_WORK || path.resolve(root, '../../..')), 'jobs-out', 'NYDd');
+    const nativeOut = path.join(path.resolve(process.env.HPW_WORK || path.resolve(root, '../../..')), 'jobs-out', process.env.HPW_JOB_TAG || 'NYDdc');
     fs.mkdirSync(nativeOut, { recursive: true }); runtimeTemp = fs.mkdtempSync(path.join(nativeOut, 'runtime-'));
     previousTmpDir = process.env.TMPDIR; process.env.TMPDIR = runtimeTemp;
     const { acquireGpu, gpuChromeArgs } = await import('../gpulock.mjs');

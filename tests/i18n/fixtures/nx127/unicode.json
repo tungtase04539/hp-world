@@ -1,0 +1,11 @@
+{
+  "rows": [
+    { "vi": "\ud800", "en": "Choose" },
+    { "vi": "Chọn", "en": "\udc00" },
+    { "vi": "Ch\ufffdn", "en": "Choose" },
+    { "vi": "Chọn", "en": "Ch?ose" },
+    { "vi": "Chọn??", "en": "Choose" },
+    { "vi": "\ud801\udc00", "en": "\ud801\udc00" },
+    { "vi": "Ha\u0309i Pho\u0300ng", "en": "Hải Phòng" }
+  ]
+}
