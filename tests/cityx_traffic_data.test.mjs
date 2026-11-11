@@ -1,4 +1,4 @@
-import test from 'node:test';
+import test, {after} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {gunzipSync} from 'node:zlib';
@@ -15,7 +15,10 @@ const root = new URL('../', import.meta.url);
 const generator = new URL('tools/gen_cityx_traffic.mjs', root);
 const artifact = new URL('content/cityx/traffic.json.gz', root);
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
-const read = () => JSON.parse(gunzipSync(fs.readFileSync(artifact)));
+// Cache immutable JSON text, never the mutable validation object. Each case
+// gets its own parse; negative cases additionally clone before every mutation.
+let productionJSON;
+const read = () => JSON.parse(productionJSON ??= gunzipSync(fs.readFileSync(artifact)).toString('utf8'));
 const tool = () => import(generator);
 const cloneDeps = deps => Object.fromEntries(Object.entries(deps).map(([k,v]) =>
   [k, Array.isArray(v) ? structuredClone(v) : v]));
@@ -30,9 +33,15 @@ function oracle() {
     const graph = buildRoadGraph(trafficRoads, {radius:1588, margin:60, groundLevel:2.11, junctions:net.junctions});
     separateCarriageways(graph);
     assert.equal(JSON.stringify([roads,deps.MARKS]), before, 'independent builds must not annotate imported evidence');
-    return {roads,deps,trafficRoads,net,graph};
-  })();
+    // Only junctions participate in assertions. Do not retain mesh tiles,
+    // query closures and signal buffers for the lifetime of all eleven cases.
+    return {trafficRoads,net:{junctions:net.junctions},graph};
+  })().catch(error => {
+    oraclePromise = undefined;
+    throw error;
+  });
 }
+after(() => { productionJSON = undefined; oraclePromise = undefined; });
 function typed(g) {
   return {nodes:g.nodes, edges:g.edges.map(e => ({...e,
     xs:Float32Array.from(e.xs), zs:Float32Array.from(e.zs), cum:Float32Array.from(e.cum),

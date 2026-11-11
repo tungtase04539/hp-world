@@ -1,5 +1,6 @@
 // Static phone QA authority: disposable PGlite, published G17/G11 engines.
 // No world boot, token storage, application bootstrap or settlement substitute.
+import {resourceScope} from '../../tests/v2/fixtures/nx76/nx76_resources.mjs';
 import {setup,MONDAY} from '../../tests/v2/fixtures/g17b_server.mjs';
 import {createClubCups} from '../../server/src/game/club_cups.js';
 import {createRepBoards} from '../../server/src/game/rep_boards.js';
@@ -7,8 +8,11 @@ import {createServices} from '../../server/src/game/services.js';
 import {createPassive} from '../../server/src/game/passive.js';
 import {ledger} from '../../server/src/game/quest3_store.js';
 import {createShop4} from '../../server/src/game/shop4.js';
-export async function createI1dServer(tables){
- const cleanups=[],f=await setup({after:fn=>cleanups.push(fn)},{factory:createClubCups,at:MONDAY+10*3600000});
+export async function createI1dServer(tables,{after}={}){
+ const scope=resourceScope(),dispose=()=>scope.close();
+ try{
+ after?.(dispose);
+ const f=await setup({after:fn=>scope.own(fn)},{factory:createClubCups,at:MONDAY+10*3600000});
  const club=await f.club('Hội Bến Phố'),buyer=await f.actor({clubId:club}),seller=await f.actor({clubId:club}),unlinked=await f.actor({linked:false});
  for(const [id,name]of [[buyer,'An'],[seller,'Bình'],[unlinked,'Chi']]){
   await f.db.query('UPDATE accounts SET created_at=$2 WHERE id=$1',[id,new Date(f.now()-100*86400000)]);
@@ -48,7 +52,8 @@ export async function createI1dServer(tables){
   throw Error('unknown_i1d_fixture_route:'+path);
  }
  return {...f,buyer,seller,unlinked,rep,services,passive,shop,bodies,request,
-  game(account=buyer){return {tier:1,net:{online:true,economyAccountId:()=>account},v2:{getV2Enabled:()=>true,solo(){throw Error('online_solo_adapter');},whenV2Ready:async()=>({enabled:true,content:{tables},ports:{request:args=>request({...args,account})}})}};},
-  async dispose(){for(const fn of cleanups.reverse())await fn();},
+  game(account=buyer){return {tier:1,net:{online:true,economyAccountId:()=>account},v2:{getV2Enabled:()=>true,solo(){throw Error('online_solo_adapter');},whenV2Ready:async()=>({enabled:true,content:{tables},ports:{account,request:args=>request({...args,account})}})}};},
+  dispose,
  };
+ }catch(error){return scope.run(()=>{throw error;});}
 }

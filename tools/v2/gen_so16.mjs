@@ -48,7 +48,10 @@ export function generate(input){
  }
  sprite=sprite.replace(/\s*<\/svg>\s*$/,`\n${added.join('\n')}\n</svg>\n`);svgGate(sprite,'merged sprite');
  const symbols=[...sprite.matchAll(/<symbol\b[^>]*\bid="([^"]+)"/g)].map(m=>m[1]);if(symbols.length!==196||new Set(symbols).size!==196)throw Error('Design missing/different D2/D5/ICN1 symbols');
- const icons=[...d2.icons,...d5.icons,...icn1.icons].map(({srcFile,...r})=>({...r,...(srcFile?{sourceSrcFile:srcFile}:{}),sourceFile:r.file,file:`assets/v2/d2-icons.svg#${r.symbol}`}));
+ const icons=[['D2',d2.icons],['D5',d5.icons],['ICN1',icn1.icons]].flatMap(([pkg,rows])=>rows.map(({srcFile,...r})=>({
+  ...r,file:`assets/v2/d2-icons.svg#${r.symbol}`,sourceId:`${pkg}:${r.id}`,
+  sourceHashKey:pkg==='D2'?'D2/assets/d2-icons.svg':`${pkg}/${srcFile}`
+ })));
  if(icons.length!==198||new Set(icons.map(r=>r.id)).size!==198||icons.some(r=>!symbols.includes(r.symbol)||r.aliasOf&&icons.find(a=>a.id===r.aliasOf)?.symbol!==r.symbol))throw Error('Design missing/different manifest icon');
  outputs.set('assets/v2/d2-icons.svg',Buffer.from(sprite));outputs.set('assets/v2/d2-icons.json',json({...d2,sprite:'assets/v2/d2-icons.svg',files:'assets/v2/d2-icons.svg#d2-<id>',counts:{...Object.fromEntries([...new Set(icons.map(r=>r.group))].map(g=>[g,icons.filter(r=>r.group===g).length])),total:198,drawn:196},icons,ingestion:{symbols:196,ids:198,sourceHashes:{...Object.fromEntries(Object.entries(provenance).filter(([p])=>p.startsWith('D2/')||p.startsWith('D5/'))),...icn1Hashes}}}));
  const assetFiles=files(path.join(input,'D6/assets'));if(assetFiles.length!==173)throw Error('Design missing D6 assets');

@@ -42,25 +42,393 @@
       }
     },
     "pointers": {
-      "/jobs/boc_xep": {
+      "/jobs/boc_xep/id": {
         "file": "D5/data/minigames.json",
-        "pointer": "/jobs/0"
+        "pointer": "/jobs/0/id"
       },
-      "/jobs/lai_cau": {
+      "/jobs/boc_xep/icon": {
         "file": "D5/data/minigames.json",
-        "pointer": "/jobs/1"
+        "pointer": "/jobs/0/icon"
       },
-      "/jobs/hoa_tieu": {
+      "/jobs/boc_xep/group": {
         "file": "D5/data/minigames.json",
-        "pointer": "/jobs/2"
+        "pointer": "/jobs/0/group"
       },
-      "/jobs/tho_han": {
+      "/jobs/boc_xep/outfit": {
         "file": "D5/data/minigames.json",
-        "pointer": "/jobs/3"
+        "pointer": "/jobs/0/outfit"
       },
-      "/jobs/xe_tai": {
+      "/jobs/boc_xep/consumer": {
         "file": "D5/data/minigames.json",
-        "pointer": "/jobs/4"
+        "pointer": "/jobs/0/consumer"
+      },
+      "/jobs/boc_xep/venue": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/0/venue"
+      },
+      "/jobs/boc_xep/orientation": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/0/orientation"
+      },
+      "/jobs/boc_xep/camera": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/0/camera"
+      },
+      "/jobs/boc_xep/props": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/0/props"
+      },
+      "/jobs/boc_xep/loop": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/0/loop"
+      },
+      "/jobs/boc_xep/gauges": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/0/gauges"
+      },
+      "/jobs/boc_xep/beats": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/0/beats"
+      },
+      "/jobs/boc_xep/controls": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/0/controls"
+      },
+      "/jobs/boc_xep/ranks": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/0/ranks"
+      },
+      "/jobs/boc_xep/weather": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/0/weather"
+      },
+      "/jobs/boc_xep/groupPlay": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/0/groupPlay"
+      },
+      "/jobs/boc_xep/sfx": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/0/sfx"
+      },
+      "/jobs/boc_xep/budget": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/0/budget"
+      },
+      "/jobs/boc_xep/budgetEstimate": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/0/budgetEstimate"
+      },
+      "/jobs/lai_cau/id": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/1/id"
+      },
+      "/jobs/lai_cau/icon": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/1/icon"
+      },
+      "/jobs/lai_cau/group": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/1/group"
+      },
+      "/jobs/lai_cau/outfit": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/1/outfit"
+      },
+      "/jobs/lai_cau/consumer": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/1/consumer"
+      },
+      "/jobs/lai_cau/venue": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/1/venue"
+      },
+      "/jobs/lai_cau/orientation": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/1/orientation"
+      },
+      "/jobs/lai_cau/camera": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/1/camera"
+      },
+      "/jobs/lai_cau/props": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/1/props"
+      },
+      "/jobs/lai_cau/loop": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/1/loop"
+      },
+      "/jobs/lai_cau/gauges": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/1/gauges"
+      },
+      "/jobs/lai_cau/beats": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/1/beats"
+      },
+      "/jobs/lai_cau/controls": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/1/controls"
+      },
+      "/jobs/lai_cau/ranks": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/1/ranks"
+      },
+      "/jobs/lai_cau/weather": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/1/weather"
+      },
+      "/jobs/lai_cau/groupPlay": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/1/groupPlay"
+      },
+      "/jobs/lai_cau/sfx": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/1/sfx"
+      },
+      "/jobs/lai_cau/budget": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/1/budget"
+      },
+      "/jobs/lai_cau/budgetEstimate": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/1/budgetEstimate"
+      },
+      "/jobs/hoa_tieu/id": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/2/id"
+      },
+      "/jobs/hoa_tieu/icon": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/2/icon"
+      },
+      "/jobs/hoa_tieu/group": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/2/group"
+      },
+      "/jobs/hoa_tieu/outfit": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/2/outfit"
+      },
+      "/jobs/hoa_tieu/consumer": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/2/consumer"
+      },
+      "/jobs/hoa_tieu/venue": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/2/venue"
+      },
+      "/jobs/hoa_tieu/orientation": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/2/orientation"
+      },
+      "/jobs/hoa_tieu/camera": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/2/camera"
+      },
+      "/jobs/hoa_tieu/props": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/2/props"
+      },
+      "/jobs/hoa_tieu/loop": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/2/loop"
+      },
+      "/jobs/hoa_tieu/gauges": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/2/gauges"
+      },
+      "/jobs/hoa_tieu/beats": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/2/beats"
+      },
+      "/jobs/hoa_tieu/controls": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/2/controls"
+      },
+      "/jobs/hoa_tieu/ranks": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/2/ranks"
+      },
+      "/jobs/hoa_tieu/weather": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/2/weather"
+      },
+      "/jobs/hoa_tieu/groupPlay": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/2/groupPlay"
+      },
+      "/jobs/hoa_tieu/sfx": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/2/sfx"
+      },
+      "/jobs/hoa_tieu/budget": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/2/budget"
+      },
+      "/jobs/hoa_tieu/budgetEstimate": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/2/budgetEstimate"
+      },
+      "/jobs/tho_han/id": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/3/id"
+      },
+      "/jobs/tho_han/icon": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/3/icon"
+      },
+      "/jobs/tho_han/group": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/3/group"
+      },
+      "/jobs/tho_han/outfit": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/3/outfit"
+      },
+      "/jobs/tho_han/consumer": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/3/consumer"
+      },
+      "/jobs/tho_han/venue": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/3/venue"
+      },
+      "/jobs/tho_han/orientation": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/3/orientation"
+      },
+      "/jobs/tho_han/camera": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/3/camera"
+      },
+      "/jobs/tho_han/props": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/3/props"
+      },
+      "/jobs/tho_han/propParts": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/3/propParts"
+      },
+      "/jobs/tho_han/loop": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/3/loop"
+      },
+      "/jobs/tho_han/gauges": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/3/gauges"
+      },
+      "/jobs/tho_han/beats": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/3/beats"
+      },
+      "/jobs/tho_han/controls": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/3/controls"
+      },
+      "/jobs/tho_han/ranks": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/3/ranks"
+      },
+      "/jobs/tho_han/weather": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/3/weather"
+      },
+      "/jobs/tho_han/groupPlay": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/3/groupPlay"
+      },
+      "/jobs/tho_han/sfx": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/3/sfx"
+      },
+      "/jobs/tho_han/budget": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/3/budget"
+      },
+      "/jobs/tho_han/budgetEstimate": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/3/budgetEstimate"
+      },
+      "/jobs/xe_tai/id": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/4/id"
+      },
+      "/jobs/xe_tai/icon": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/4/icon"
+      },
+      "/jobs/xe_tai/group": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/4/group"
+      },
+      "/jobs/xe_tai/outfit": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/4/outfit"
+      },
+      "/jobs/xe_tai/consumer": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/4/consumer"
+      },
+      "/jobs/xe_tai/venue": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/4/venue"
+      },
+      "/jobs/xe_tai/orientation": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/4/orientation"
+      },
+      "/jobs/xe_tai/camera": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/4/camera"
+      },
+      "/jobs/xe_tai/props": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/4/props"
+      },
+      "/jobs/xe_tai/loop": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/4/loop"
+      },
+      "/jobs/xe_tai/gauges": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/4/gauges"
+      },
+      "/jobs/xe_tai/beats": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/4/beats"
+      },
+      "/jobs/xe_tai/codes": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/4/codes"
+      },
+      "/jobs/xe_tai/controls": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/4/controls"
+      },
+      "/jobs/xe_tai/ranks": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/4/ranks"
+      },
+      "/jobs/xe_tai/weather": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/4/weather"
+      },
+      "/jobs/xe_tai/groupPlay": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/4/groupPlay"
+      },
+      "/jobs/xe_tai/sfx": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/4/sfx"
+      },
+      "/jobs/xe_tai/budget": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/4/budget"
+      },
+      "/jobs/xe_tai/budgetEstimate": {
+        "file": "D5/data/minigames.json",
+        "pointer": "/jobs/4/budgetEstimate"
       },
       "/frame/cameraRules": {
         "file": "D5/data/minigames.json",
@@ -801,6 +1169,38 @@
       "/budgets": {
         "file": "D5/data/budgets.json",
         "pointer": ""
+      }
+    },
+    "layoutSheets": {
+      "boc_xep": {
+        "source": "D5/assets/layouts/boc_xep.svg",
+        "sha256": "bd7436ca95ce4201a2794e7c7565e6ad4c5465ca88c64dcddfc32ee1679465dc",
+        "shipping": false,
+        "sourcePointer": "/jobs/0/layoutSvg"
+      },
+      "lai_cau": {
+        "source": "D5/assets/layouts/lai_cau.svg",
+        "sha256": "5ad237f39e65410872847b5f9036007e4ba2ee6354259e3242567429ab439d13",
+        "shipping": false,
+        "sourcePointer": "/jobs/1/layoutSvg"
+      },
+      "hoa_tieu": {
+        "source": "D5/assets/layouts/hoa_tieu.svg",
+        "sha256": "8672fb934ea1bb036ecb87c05195fd31a78e4f47d396aafd6e81862bf1e83a81",
+        "shipping": false,
+        "sourcePointer": "/jobs/2/layoutSvg"
+      },
+      "tho_han": {
+        "source": "D5/assets/layouts/tho_han.svg",
+        "sha256": "afde6dfb281a5b3def5eb9f9c3543e68aecd0ddf6c0d5765268b629c5f6cd4f7",
+        "shipping": false,
+        "sourcePointer": "/jobs/3/layoutSvg"
+      },
+      "xe_tai": {
+        "source": "D5/assets/layouts/xe_tai.svg",
+        "sha256": "d310408181ed10946bea28e2f094a811b2f2b04ff1ad10f5099ab87e8d185e2b",
+        "shipping": false,
+        "sourcePointer": "/jobs/4/layoutSvg"
       }
     }
   },
@@ -2010,7 +2410,6 @@
         "sfx-forklift-beep"
       ],
       "budget": "outdoor",
-      "layoutSvg": "assets/layouts/boc_xep.svg",
       "budgetEstimate": {
         "class": "outdoor",
         "estTris": {
@@ -2319,7 +2718,6 @@
         "sfx-wind-gust"
       ],
       "budget": "outdoor",
-      "layoutSvg": "assets/layouts/lai_cau.svg",
       "budgetEstimate": {
         "class": "outdoor",
         "estTris": {
@@ -2634,7 +3032,6 @@
         "sfx-ladder-rung"
       ],
       "budget": "outdoor",
-      "layoutSvg": "assets/layouts/hoa_tieu.svg",
       "budgetEstimate": {
         "class": "outdoor",
         "estTris": {
@@ -2915,7 +3312,6 @@
         "sfx-workshop-amb-loop"
       ],
       "budget": "outdoor",
-      "layoutSvg": "assets/layouts/tho_han.svg",
       "budgetEstimate": {
         "class": "outdoor",
         "estTris": {
@@ -3143,7 +3539,6 @@
         "sfx-gate-barrier"
       ],
       "budget": "vehicle",
-      "layoutSvg": "assets/layouts/xe_tai.svg",
       "budgetEstimate": {
         "class": "vehicle",
         "estTris": {

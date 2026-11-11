@@ -88,3 +88,53 @@ test('GBG3 FileAudio shares an injected stream with speech selection and sample-
     assert.equal(globalCalls,0,'async selection and loop renewal must preserve world RNG');
   }finally{mixer.dispose();Math.random=random;}
 });
+
+async function sessionDraws(id) {
+  const production=catalog.production,unlock=FileAudio.prototype.unlock;
+  let draws,entropyCalls=0;
+  const getRandomValues=crypto.getRandomValues;
+  crypto.getRandomValues=function(values){entropyCalls++;return getRandomValues.call(this,values);};
+  catalog.production=true;
+  // FileAudio receives the stream before procedural noise consumes any draws.
+  FileAudio.prototype.unlock=function(){draws=Array.from({length:16},()=>this.random());};
+  let audio;
+  try {
+    audio=await import(`../js/audio.js?gbg3-session=${id}`);
+    audio.initAudio();
+    assert.equal(draws?.length,16);
+    return {draws,entropyCalls};
+  } finally {
+    audio?.disposeFiles();catalog.production=production;
+    FileAudio.prototype.unlock=unlock;crypto.getRandomValues=getRandomValues;
+  }
+}
+
+test('GBG3FU production sessions seed once from crypto and have different first 16 audio draws',async()=>{
+  const random=Math.random;
+  Math.random=()=>{throw Error('audio must not consume the world RNG');};
+  try {
+    const a=await sessionDraws('production-a'),b=await sessionDraws('production-b');
+    assert.notDeepEqual(a.draws,b.draws,'independent production sessions must not replay a fixed stream');
+    assert.equal(a.entropyCalls,1);assert.equal(b.entropyCalls,1);
+    assert.ok([...a.draws,...b.draws].every(n=>n>=0&&n<1));
+  } finally {Math.random=random;}
+});
+
+test('GBG3FU deterministic global and QA query replay the fixed audio stream without crypto',async()=>{
+  const deterministic=Object.getOwnPropertyDescriptor(globalThis,'__hpDeterministic');
+  const location=Object.getOwnPropertyDescriptor(globalThis,'location');
+  try {
+    globalThis.__hpDeterministic=true;
+    const a=await sessionDraws('deterministic-a'),b=await sessionDraws('deterministic-b');
+    globalThis.__hpDeterministic=false;globalThis.location={search:'?qa=1'};
+    const qa=await sessionDraws('query-qa');
+    assert.equal(a.entropyCalls+b.entropyCalls+qa.entropyCalls,0);
+    assert.deepEqual(a.draws,b.draws);assert.deepEqual(a.draws,qa.draws);
+    let seed=0x41554449;
+    assert.deepEqual(a.draws,Array.from({length:16},()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)));
+  } finally {
+    for(const [key,descriptor]of [['__hpDeterministic',deterministic],['location',location]]){
+      if(descriptor)Object.defineProperty(globalThis,key,descriptor);else delete globalThis[key];
+    }
+  }
+});
