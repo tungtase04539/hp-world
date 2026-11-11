@@ -1,0 +1,25 @@
+<!doctype html><html lang="vi" data-theme="day" data-glass="solid"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Local phone fallback</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="/css/ui3/tokens.css">
+<link rel="stylesheet" href="/css/ui3/fonts.css"><link rel="stylesheet" href="/css/ui3/components.css">
+<link rel="stylesheet" href="/css/phone.css"><link rel="stylesheet" href="/css/ui3/apps4.css">
+<script type="importmap">{"imports":{"three":"/lib/three.module.js","three/addons/":"/lib/jsm/"}}</script>
+<p>DOM-only local fallback. World boot failed; this cannot certify live coverage.</p>
+<script>window.__nx134MountErrors=[];addEventListener('error',e=>window.__nx134MountErrors.push(e.message));addEventListener('unhandledrejection',e=>window.__nx134MountErrors.push(String(e.reason?.message||e.reason)));</script>
+<script type="module">
+try {
+  const {initPhone,registerPhoneApp} = await import('/js/phone/registry.js');
+  const {installPhoneApps} = await import('/js/phone/apps.js');
+  // Inert local context only; no fake app panels, stores, network or action authority.
+  const game = {tier:1,pState:{phoneOpen:false},net:null,ui:{registerModal(){}},
+    dayNight:{clockString:'10:00'},weather:{current:{state:'clear',temperatureBand:'mild',precipitation:0}}};
+  if(typeof registerPhoneApp !== 'function') throw Error('Production registerPhoneApp unavailable');
+  initPhone({game,keys(){}});
+  await installPhoneApps();
+  const v2=await import('/js/v2/registry.js');
+  game.v2={...v2,search:'?v2=1'};
+  v2.init(game);
+  await installPhoneApps(v2);
+  window.__nx134Ready=true;
+} catch(error) { window.__nx134MountErrors.push(String(error.message)); }
+</script></html>

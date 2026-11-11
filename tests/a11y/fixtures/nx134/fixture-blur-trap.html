@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Blur alone cannot release a trap</title>
+<style>body{background:white;color:black;font:18px sans-serif}button{min-width:100px;height:44px;margin:12px}button:focus-visible{outline:3px solid black}</style>
+<main id="fixture"><button id="outside">Outside control</button><section id="trap" role="group" aria-label="Locked actions"><button id="first">First action</button><button id="second">Second action</button></section></main>
+<script>
+let locked=false,last='second';
+document.addEventListener('focusin',event=>{if(['first','second'].includes(event.target.id)){locked=true;last=event.target.id;}});
+document.addEventListener('keydown',event=>{
+ if(!locked)return;
+ if(event.key==='Escape'){event.preventDefault();event.stopImmediatePropagation();document.activeElement.blur();}
+ if(event.key==='Tab'){event.preventDefault();event.stopImmediatePropagation();document.getElementById(last==='first'?'second':'first').focus();}
+},true);
+</script></html>

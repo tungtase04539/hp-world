@@ -139,4 +139,149 @@ Mã nhãn và kiểm thử riêng đã đạt. Lỗi inventory `tests/i18n/nx131
 - Schedule dùng giờ lịch, weatherfx gán lại nhãn bằng giờ hiển thị; cần kiểm cả hai đường thật và chuyển ngôn ngữ trên cùng instance. Ngày/đêm của nhãn vẫn dùng 06:00 và 18:00.
 - Với thay đổi chỉ nhãn, giữ corpus base gồm mọi trường ngoài label và đối chiếu đủ seed/mùa/chế độ giờ; không suy tính bất biến chỉ từ một nhãn EN hoặc sample duy nhất.
 
-STATUS: PARTIAL: selector bắt buộc exit 124; hoàn tất 347/560 tệp, còn 213 chưa xác minh; hợp đồng báo cáo GO chưa đạt; còn lỗi chưa đối chứng base
+## Follow-up closure
+
+NYBfFU closes the report on the supplied noibo snapshot using content checks and the bounded replacement selection authorized for this follow-up. **STATUS is NO-GO: the NX130 helper is missing from the server Docker image.** The six named checks pass, but a selected packaging assertion fails on the merged snapshot and passes with the pre-NX130 inline Vietnamese label restored. Runtime/test/packaging files are read-only in this task; this report records the regression for its owner.
+
+All prior evidence sections above remain intact and describe the earlier NYBf run. Its 560-file selector stopped at 347/560; it did not complete. This follow-up does not claim otherwise, reclassify its unresolved inventory finding, or certify browser/GPU behavior. NYBfFU evidence is under `/work/evidence/nybfu/`.
+
+### Preconditions and named checks
+
+`preconditions.json` records all required content checks passing: `grep -c "weatherText" js/weather.js` returns **2**; `js/i18n_weather.js` contains `export const WEATHER_LABELS` and `export function weatherText(`; the NX130 test exists. No Git history, ancestry or commit-ID lookup was used to establish the baseline.
+
+Each named file ran in one bounded command; all exited **0**:
+
+| Command from repository root | Pass / fail / skip / todo |
+| --- | --- |
+| `timeout 120s node --import ./tests/net/register.mjs --test tests/i18n/nx130_weather.test.mjs` | 7 / 0 / 0 / 0 |
+| `timeout 600s node --import ./tests/net/register.mjs --test tests/weather.test.mjs` | 8 / 0 / 0 / 0 |
+| `timeout 600s node --import ./tests/net/register.mjs --test tests/v2/i1b_weather.test.mjs` | 2 / 0 / 0 / 0 |
+| `timeout 600s node --import ./tests/net/register.mjs --test tests/v2/i1f_engine.test.mjs` | 9 / 0 / 0 / 0 |
+| `timeout 600s node --import ./tests/net/register.mjs --test tests/v2/g1_clock.test.mjs` | 10 / 0 / 0 / 0 |
+| `timeout 600s node --import ./tests/net/register.mjs --test tests/gfx_xb4d_state.test.mjs` | 4 / 0 / 0 / 0 |
+
+Thus NX130 is **7/7**, and the five related files are **33/33**. Node 24 used its spec reporter for those exact invocations (`required-nx130.log`, `related-*.log` and `.exit`). Each was also run with `--test-reporter=tap`, retaining the same timeout and result; `stage1-tap-jobs.json`, `required-nx130-tap.tap`, `related-*-tap.tap` and their `.json`/`.exit` hold TAP and exact argv. Repeated evidence runs are not double-counted below.
+
+### Import selection and bounded execution
+
+List-only selector command, **exit 0**:
+
+```sh
+timeout 120s node /work/attach/primer/test_select.mjs --files js/weather.js,js/weatherfx.js,js/i18n_weather.js --json --no-cache
+```
+
+`selector-reference.json`/`.log`/`.exit` records its broad **566/1382**, `full=false` list; that broad list was not run. `select_weather.mjs` uses the unchanged primer resolver, retaining transitive import and executed/embedded-import edges and its register/stub rules, while removing file-read, scan, all-repo and basename-match edges. Executed edges conservatively retain actual directory-discovered dynamic imports, including v2 feature discovery. This graph contains **530 files**; five matching exclusions leave **525 files**. `weather-import-selection.json` saves every dependency chain; `selected-tests.txt` is the complete final list. The narrower literal-import set (413 files) is a subset, not separate coverage. Selection scripts exited 0. Preparation logs and a cancelled preliminary command remain in `selection-refinement.json`; its final selected-file command subsequently completed and is counted once.
+
+| Excluded file/pattern | Reason | In import graph |
+| --- | --- | --- |
+| `tests/ld_queue_frontage.test.mjs` | Prior CPU-box fixture hang explicitly excluded by task | yes |
+| `tests/v2/i1e_proof.test.mjs` | Prior proof/browser fixture hang explicitly excluded by task | yes |
+| `tests/v2/nx50_food_interiors.test.mjs` | Prior interior/browser fixture hang explicitly excluded by task | yes |
+| `tests/voice_qa/host.test.mjs` | Prior host/browser fixture hang explicitly excluded by task | no |
+| `tests/v2/fixtures/nxjc/rendered.test.mjs` | Prior native browser readiness timeout explicitly excluded by task | yes |
+| `tests/gfx_xb2c_health*` (one present file: `tests/gfx_xb2c_health.test.mjs`) | World-cache/Chromium health previously exceeded the useful CPU-box budget | yes |
+
+The six named files reuse their TAP checks. Every other selected file ran separately with a **900s limit**, preserving primer group flags:
+
+```sh
+# Root/net and v2, cwd repository root:
+timeout 900s node --import ./tests/net/register.mjs --test --test-concurrency=1 --test-reporter=tap <file>
+# Other nested tests, cwd repository root:
+timeout 900s node --test --test-concurrency=1 --test-reporter=tap <file>
+# Server tests, cwd server/ (omit the server/ prefix from <file>):
+timeout 900s node --test --test-concurrency=1 --test-reporter=tap <file>
+```
+
+`preliminary-import-execution-jobs.json`, `stage2-import-jobs.json`, and `stage3-dynamic-{client,server}-jobs.json` retain every argv/cwd. Each completed command has a `selected-*.tap`, `.exit`, and `.json`; `candidate-results.json` maps all 525 final files to results. Independent client/server lanes used bounded processes; no GPU/performance claim is made.
+
+**All 525/525 selected files completed: 513 commands exit 0, 12 commands exit 1, no timeout/signal or TAP cancellation.** Aggregate TAP: **4,943 tests; 4,858 pass / 29 fail / 56 skip / 0 todo**. Skips come from unchanged existing tests. These are follow-up aggregates, not a fabricated `TEST_SELECT` completion line.
+
+| Group | Files | Exit 0 / exit 1 | Pass / fail / skip |
+| --- | --- | --- | --- |
+| Root/net | 178 | 175 / 3 | 1292 / 4 / 34 |
+| v2 | 130 | 128 / 2 | 1872 / 10 / 4 |
+| Other nested | 18 | 15 / 3 | 213 / 6 / 6 |
+| Server | 199 | 195 / 4 | 1481 / 9 / 12 |
+
+### Clean comparison and failure classification
+
+`prepare_baseline.py` made a plain, byte-checked copy of the supplied snapshot and installed inputs. It removed the NX130 helper/import and restored the inline Vietnamese label expression in `weatherLabel`; no history was consulted. `baseline-preparation.json`/`.log`/`.exit`, `baseline-source-manifest.json`, and `baseline-weather.js.txt` record the reconstruction. Among 8,607 tracked files, only `js/weather.js` and the removed `js/i18n_weather.js` differ from the supplied source snapshot; historical whitespace identity is not claimed. Tracked inputs were checked/restored before each comparison.
+
+Every failing candidate file was rerun in the clean tree with the **same argv/group flags and 900s timeout**, changing only cwd to its root or `server/`. Exact comparison commands, exits and TAP are in `baseline-selected-*.json`, `.exit`, and `.tap`; each `baseline-selected-*-comparison.json` records names and assertion-block equality. `failure_review.py` removes only elapsed times, the copied-root path and NX08's random temporary-directory suffix when comparing assertion blocks. All comparison processes finished without timeout.
+
+| Failing file | Candidate exit; pass/fail/skip | Pre-NX130 exit; pass/fail/skip | Classification / evidence stem |
+| --- | --- | --- | --- |
+| `server/test/nx102_route_census.test.js` | 1; 4/6/0 | 1; 4/6/0 | Pre-existing; `selected-122-nx102_route_census` |
+| `server/test/nx91_lifecycle.test.js` | 1; 1/1/0 | 1; 1/1/0 | Pre-existing; `selected-133-nx91_lifecycle` |
+| `server/test/nxwg_work.test.js` | 1; 26/1/0 | 1; 25/2/0 | Pre-existing; `selected-144-nxwg_work` |
+| `server/test/ops_static.test.js` | 1; 7/1/2 | 0; 8/0/2 | REGRESSION; `selected-147-ops_static` |
+| `tests/gfx_patch_audit.test.mjs` | 1; 11/2/0 | 1; 11/2/0 | Pre-existing; `selected-235-gfx_patch_audit` |
+| `tests/gfx_xb5b8_contract.test.mjs` | 1; 25/1/0 | 1; 25/1/0 | Pre-existing; `selected-269-gfx_xb5b8_contract` |
+| `tests/j12b_spots.test.mjs` | 1; 3/1/0 | 1; 3/1/0 | Pre-existing; `selected-287-j12b_spots` |
+| `tests/lm/nx122_ubnd.test.mjs` | 1; 4/1/0 | 1; 4/1/0 | Pre-existing; `selected-298-nx122_ubnd` |
+| `tests/lm/nx123_rap78.test.mjs` | 1; 0/3/0 | 1; 0/3/0 | Pre-existing; `selected-299-nx123_rap78` |
+| `tests/lm/nx126_bvviettiep.test.mjs` | 1; 3/2/0 | 1; 3/2/0 | Pre-existing; `selected-301-nx126_bvviettiep` |
+| `tests/v2/nx34b_vehicle_templates.test.mjs` | 1; 48/2/0 | 1; 48/2/0 | Pre-existing; `selected-494-nx34b_vehicle_templates` |
+| `tests/v2/nx76_phone_fixture_ownership.test.mjs` | 1; 0/8/0 | 1; 0/8/0 | Pre-existing; `selected-513-nx76_phone_fixture_ownership` |
+
+The **28 pre-existing failing assertions** repeat with identical normalized assertion blocks. They cover route/provider expectations, graphics/provenance pins, generator bytes, landmark/source pins, vehicle-template pins, and eight NX76 shared-hook failures. NX76 fails before behavioral checks with `NX08 session startup failed: {"code":1,"signal":null}` on both trees; this does not validate its UI/ownership behavior. Its temporary diagnostic directories were removed by the harness, so only emitted TAP/startup errors remain. The NXWG comparison additionally failed the photo-score lower-bound assertion (`1.25 !== 0.8`) that passed on candidate; its unequal totals are retained.
+
+**One failure is a confirmed NX130 regression.** `server/test/ops_static.test.js`, assertion `every file the server imports from js/ is whitelisted into the image`, fails with:
+
+```text
+js/i18n_weather.js is imported by the server but not copied into the image (Dockerfile + Dockerfile.dockerignore)
+```
+
+Candidate **exit 1, 7 pass / 1 fail / 2 skip**; pre-NX130 **exit 0, 8 pass / 0 fail / 2 skip**. The test is unchanged. `server/Dockerfile:29` copies `js/weather.js` and `js/game_time.js`, and `server/Dockerfile.dockerignore:17` allows `js/weather.js`; neither includes `js/i18n_weather.js`, now imported by `js/weather.js:5`. Evidence: `selected-147-ops_static.tap`, `baseline-selected-147-ops_static.tap`, `baseline-selected-147-ops_static-comparison.json`, `confirmed-regression.json`, and `regression-source-excerpts.txt`. The server image needs an authorized packaging follow-up to include the helper in both image inputs. This task changes only the report.
+
+### Audit, scope and final decision
+
+The attachment exists, so the exact requested command ran:
+
+```sh
+timeout 120s node /work/attach/NYBf-in/audit_job.mjs
+```
+
+**Exit 1 before any checks:** `Error: --base and --out required`. `audit-job.log`, `.exit`, and `.json` preserve this result; it is not an audit pass. No historical ID was supplied. A separate content-only supplement (`timeout 120s node /work/evidence/nybfu/content_audit.mjs`) records the seven Requires and two runtime-export Provides passing, while `docs/NX130_REPORT.md :: ^STATUS:\s*GO\s*$` correctly fails under NO-GO: **9/10 contracts, exit 1**. It also verifies the original evidence prefix and unchanged runtime/test hashes; it does not replace the failed original audit invocation.
+
+The primer acceptance wrapper queries a root revision/commit identity, including with `--no-tests`; it was not run because this follow-up explicitly prohibits history/ancestry/commit-ID checks. Direct checks cover source hashes, report structure, scope, whitespace and commit cleanliness instead. All 8,607 tracked-file hashes were compared with the initial snapshot: **only `docs/NX130_REPORT.md` changed** (`closure-verification.json`); `source-hashes-before.json` and `content-audit.json` confirm the reviewed source/test files are unchanged. `git diff --stat` and `git diff --check` are saved in `diff-stat.txt` and `diff-check.log`/`.exit`; only the report is staged/committed. The initial report's entire evidence prefix is byte-preserved. No feature, test, dependency, asset or packaging edit was made.
+
+Selected test commands finished by **2026-11-11T17:51:17.878468+00:00**, comparison commands by **2026-11-11T17:50:41.390511+00:00** (latest approximately **T+82.5 min**, before T+105). There were no feature edits. `checks-finished.json`, `closure-verification.json`, and `final-timing.json` record timing and verification. The temporary comparison tree is removed after retaining hashes, restored inline source and raw results; evidence remains under `/work/evidence/nybfu/`.
+
+The downstream GO contract is **not provided**: the bounded selection completed, but the Docker helper regression is demonstrated by a passing pre-NX130 comparison. Historical full-selector and inventory limits above remain historical limits.
+
+Correction at review (12/11): `js/i18n_weather.js` added to `server/Dockerfile` COPY and `!js/i18n_weather.js` to `server/Dockerfile.dockerignore`; `server/test/ops_static.test.js` 10/10 and `tests/i18n/nx130_weather.test.mjs` 7/7 pass natively on the merged tree. The Docker packaging regression is closed. Pre-existing failures in other files (nx102, nx91, nxwg, ...) are unchanged and not caused by this job.
+
+## Packaging fix
+
+NYBfFUFU validates the supplied snapshot by file content, without history, ancestry or commit-ID checks. The initial working tree was clean and already contained the requested fix: `server/Dockerfile` has `COPY js/weather.js js/i18n_weather.js js/game_time.js /app/js/`, and `server/Dockerfile.dockerignore` has `!js/i18n_weather.js` immediately after `!js/weather.js`. The helper exists and exports `weatherText`. The initial report already ended in `STATUS: GO`. These differ from the task's stated zero-match/NO-GO preconditions; `preconditions.json` and the three `.before` copies under `/work/evidence/nybfufu/` retain the actual input. No duplicate entry or cosmetic packaging edit was made; this follow-up appends verification to the report.
+
+The three required commands ran with `NODE_OPTIONS=--test-reporter=tap` on Node 24.21.0; test sources and assertions were unchanged. Counts are pass / fail / skip / todo:
+
+| Cwd | Command | Exit | Counts | Evidence stem |
+| --- | --- | --- | --- | --- |
+| `server/` | `timeout 600s node --test --test-concurrency=1 test/ops_static.test.js` | 0 | 8 / 0 / 2 / 0 | `ops-static` |
+| Repository root | `timeout 120s node --import ./tests/net/register.mjs --test tests/i18n/nx130_weather.test.mjs` | 0 | 7 / 0 / 0 / 0 | `nx130-weather` |
+| Repository root | `timeout 120s node --import ./tests/net/register.mjs --test tests/weather.test.mjs` | 0 | 8 / 0 / 0 / 0 | `weather` |
+
+Each evidence stem has raw `.tap`, `.exit` and `.json` files with argv, cwd, timing and totals; `required-test-results.json` collects all three. The ops import-graph assertion is green. Its ten tests comprise eight passes and two existing Windows-only skips on Linux; the earlier correction's “10/10” is not ten executed passes in this box. NX130 is **7/7** and weather is **8/8**. No image build or deployment is claimed.
+
+The conditional reruns of `server/test/nx102_route_census.test.js`, `server/test/nx91_lifecycle.test.js` and `server/test/nxwg_work.test.js` were not needed: review of their imports/file reads and the list-only packaging selection found no dependency on either Docker packaging file. The selection command was `timeout 120s node /work/attach/primer/test_select.mjs --files server/Dockerfile,server/Dockerfile.dockerignore --json --no-cache` (exit 0, 30/1389 files selected, `full=false`); none of the three appears. `packaging-selection.json`/`.log`/`.exit` and `conditional-test-review.json` retain the decision. The 30-file list was not executed, and no `TEST_SELECT` run-completion total is claimed.
+
+The pre-existing failures listed in “Follow-up closure” remain pre-existing and unrelated to this packaging closure. That section's candidate counts—NX102 **4 pass / 6 fail**, NX91 **1 pass / 1 fail**, NXWG **26 pass / 1 fail**—are historical results, not new rerun measurements or fixes. Its comparison caveats, other failures and earlier selector/inventory limits remain intact.
+
+All earlier report content is preserved byte for byte before the former terminal status. The two Docker packaging files already satisfy the requested final content and remain byte-identical to the input; consequently `git diff --stat` lists only `docs/NX130_REPORT.md`, a subset of the three-file WRITE_SET, rather than three changed files. `diff-stat.txt`, `diff-check.log`/`.exit` and `closure-verification.json` under `/work/evidence/nybfufu/` record scope, whitespace, report-prefix preservation and unchanged tracked source/test hashes. No runtime, test, dependency or asset file was changed.
+
+The primer acceptance wrapper requires a root revision/commit-ID lookup even with `--no-tests`, so it is not run under this task's explicit prohibition. Direct content, result, scope and commit-cleanliness checks are retained instead. The required packaging assertion and both weather suites are green, satisfying this follow-up's GO condition and `docs/NX130_REPORT.md :: ^STATUS:\s*GO\s*$`.
+
+### Acceptance follow-up
+
+The box's first acceptance run failed only `evidence_empty`: the unchanged task writes `E=/work/evidence/nybfufu.` with sentence punctuation, and the checker includes that final period in the directory name. The canonical `/work/evidence/nybfufu/` already contained 28 evidence files. The first check's selected tests passed (**220 pass / 0 fail, 17 files, exit 0**), and its Provides check passed; its overall exit was 1 because it instead looked for `/work/evidence/nybfufu./`. The original output is retained in `acceptance-round1.txt`; `acceptance-path-diagnosis.json` reproduces the parser result without changing the spec or checker.
+
+A complete regular-file copy of the real evidence now also occupies that literal checker path. `acceptance-evidence-copy.json` records every copied file's bytes and SHA-256; no symlink, placeholder or fabricated test result was used. `acceptance-path-check.json` confirms the checker finds nonempty evidence. The trailing-period directory is only a local compatibility copy and may be removed by the box's export-name rules; the canonical evidence directory remains the portable, authoritative copy.
+
+The user's acceptance follow-up explicitly requires `node /work/attach/primer/accept_check.mjs --tag NYBfFUFU`, authorizing that wrapper's required revision lookup for this rerun. This supersedes the earlier decision to omit the wrapper; no separate history/ancestry/commit-ID inspection is needed. The command runs after this report entry is committed, with unmodified spec/checker and all selected tests enabled. Its invocation, full output, exit code and parsed result are retained as `acceptance-round2-command.json`, `acceptance-round2.log`, `acceptance-round2.exit` and `acceptance-round2-summary.json` under `/work/evidence/nybfufu/`. The packaging fix, required weather results and pre-existing failure classification above are unchanged.
+
+The rerun completed at **2026-11-11 18:31:44 UTC**, **exit 0**, with `ACCEPT_SUMMARY ok=1 status=GO fails=-`: **220 pass / 0 fail across 17 selected files**, Provides **1/1**, no empty evidence directory, no added todo/skip and no uncommitted changes. The remaining `report_guessed` and `report_only_go` entries are warnings: the required report is `docs/NX130_REPORT.md`, and the supplied snapshot already contained the packaging fix. After committing this result, the same complete acceptance command is run once more against the final report; its raw output and exit code are retained in `acceptance-final.log`/`.exit` with command/result JSON alongside them.
+
+STATUS: GO

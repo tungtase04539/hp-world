@@ -15,6 +15,7 @@
 !js/onboarding3.js
 !js/quest3_adapters.js
 !js/weather.js
+!js/i18n_weather.js
 !js/quest_mapbridge.js
 !content/dot3q/
 !content/talent/

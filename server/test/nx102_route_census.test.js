@@ -131,6 +131,22 @@ test('production discovery in both flag modes passes the reviewed ratchet withou
   console.log('NX102_PRODUCTION ' + JSON.stringify(result.totals));
 });
 
+test('NXWcF repair work is a guarded V2-only service route in the live census', { timeout: 90000 }, async () => {
+  const result = await census(), template = '/v1/services/repair/work';
+  const matches = row => row.method === 'POST' && row.template === template;
+  assert.deepEqual(result.inventory.filter(matches).map(row => [row.mode, row.listener, row.classification]),
+    [['on', 'game', 'player-authenticated']]);
+  assert.deepEqual(result.coverageErrors.filter(matches), []);
+  assert.deepEqual(result.controls.filter(matches).map(row => [row.mode, row.status, row.code]), [['on', 400, 'bad_request']]);
+  const probes = result.probes.filter(matches);
+  assert.deepEqual(probes.map(row => row.probe).sort(), ['banned', 'burst', 'deleted', 'missing', 'missing_query', 'u18']);
+  for (const probe of probes) {
+    assert.equal(probe.mode, 'on'); assert.equal(probe.outcome, 'protected', probe.probe);
+    assert.deepEqual(probe.observed.effects.changed, []);
+  }
+  assert.ok(!result.currentGaps.some(matches));
+});
+
 test('strict-empty still names valid-PNG deleted+banned defects, while independent resolutions warn', { timeout: 90000 }, async () => {
   const result = await census(), baseline = await json('gaps.json');
   const strict = compareRouteGaps(result.currentGaps, { schemaVersion: 1, gaps: [] });

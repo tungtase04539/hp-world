@@ -14,17 +14,26 @@ export function livePhotoShot(game,now=Date.now()){
 }
 
 /** Delay wraps only the existing shutter click. close/dispose cancels it. */
-export function createShutterTimer({shutter,isOpen,setTimeout=globalThis.setTimeout,clearTimeout=globalThis.clearTimeout,onChange=()=>{}}={}){
- let seconds=0,pending=null,bypass=false,disposed=false;
+export function createShutterTimer({shutter,isOpen,capture,isCurrent,setTimeout=globalThis.setTimeout,clearTimeout=globalThis.clearTimeout,onChange=()=>{}}={}){
+ let seconds=0,pending=null,armed=null,bypass=false,disposed=false;
  const api={
   get seconds(){return seconds;},get pending(){return pending!==null;},get bypass(){return bypass;},
   cycle(){api.cancel();seconds=seconds===0?3:seconds===3?10:0;onChange();return seconds;},
   arm(){
    api.cancel();if(disposed||!seconds||!isOpen?.())return false;
-   pending=setTimeout(()=>{pending=null;if(disposed||!isOpen?.())return;const button=shutter?.();if(!button)return;bypass=true;try{button.click();}finally{bypass=false;}onChange();},seconds*1000);
+   const snap=capture?.();if(capture&&snap===null)return false;
+   // Timer ids can be reused; only this arm may consume the pending state.
+   const ticket={};armed=ticket;
+   pending=setTimeout(()=>{
+    if(ticket!==armed)return;
+    armed=null;pending=null;
+    if(disposed||!isOpen?.()||isCurrent&&!isCurrent(snap))return;
+    const button=shutter?.(snap);if(!button)return;
+    bypass=true;try{button.click();}finally{bypass=false;}onChange();
+   },seconds*1000);
    onChange();return true;
   },
-  cancel(){if(pending!==null)clearTimeout(pending);pending=null;onChange();},
+  cancel(){armed=null;if(pending!==null)clearTimeout(pending);pending=null;onChange();},
   dispose(){api.cancel();disposed=true;},
  };
  return api;
@@ -35,9 +44,12 @@ const copy={
 export function createSoOverlay({game,service,content,now=Date.now}={}){
  const doc=game.soOptions?.document??globalThis.document;
  if(!doc?.querySelector||!doc?.body)return {update(){},result(){},dispose(){}};
- let root,box,brief,checks,resultBox,timerButton,status,guide,hideButton,lastRoot,lastStatus,disposed=false;
+ let root,box,brief,checks,resultBox,timerButton,status,guide,hideButton,lastRoot,lastStatus,lastPhotoMode,lastCamera,disposed=false;
  const lang=()=>doc.documentElement?.lang==='en'?'en':'vi',tr=(vi,en)=>lang()==='en'?en:vi;
- const timer=createShutterTimer({shutter:()=>root?.querySelector('.a4-shutter'),isOpen:()=>!disposed&&!!game.photoMode?.camera&&root&&!root.hidden,onChange:()=>{
+ const timer=createShutterTimer({shutter:snap=>snap.root.querySelector('.a4-shutter'),isOpen:()=>!disposed&&!!game.photoMode?.camera&&root&&!root.hidden,
+  capture:()=>{const photoMode=game.photoMode;return root?.isConnected&&!root.hidden&&photoMode?.camera?{root,photoMode,camera:photoMode.camera}:null;},
+  isCurrent:snap=>!disposed&&root===snap.root&&snap.root.isConnected&&!snap.root.hidden&&game.photoMode===snap.photoMode&&game.photoMode?.camera===snap.camera,
+  onChange:()=>{
   if(timerButton)timerButton.textContent=tr('Hẹn giờ: ','Timer: ')+(timer.seconds?timer.seconds+tr(' giây',' s'):tr('Tắt','Off'))+(timer.pending?tr(' · Đang đếm',' · Counting'):'');
  }});
  const intercept=event=>{
@@ -45,10 +57,11 @@ export function createSoOverlay({game,service,content,now=Date.now}={}){
   event.preventDefault();event.stopImmediatePropagation();timer.arm();
  };
  function attach(next){
-  if(lastRoot){lastRoot.removeEventListener('click',intercept,true);lastRoot.classList.remove('so16-saving','so16-hide-ui');}
+  if(next!==lastRoot)timer.cancel();
+  if(lastRoot){lastRoot.removeEventListener('click',intercept,{capture:true});lastRoot.classList.remove('so16-saving','so16-hide-ui');}
   box?.remove();status?.remove();
   root=lastRoot=next;if(!root)return;
-  root.classList.add('so16-saving');root.addEventListener('click',intercept,true);
+  root.classList.add('so16-saving');root.addEventListener('click',intercept,{capture:true});
   box=node(root,'section',null,'so16-overlay');box.setAttribute('aria-label',tr('Đề chụp','Photo brief'));
   brief=node(box,'details',null,'so16-brief');brief.open=true;
   node(brief,'summary',tr('Đề chụp','Photo brief'));
@@ -68,8 +81,10 @@ export function createSoOverlay({game,service,content,now=Date.now}={}){
  }
  function update(){
   if(disposed)return;
+  const photoMode=game.photoMode,camera=photoMode?.camera;
+  if(photoMode!==lastPhotoMode||camera!==lastCamera){timer.cancel();lastPhotoMode=photoMode;lastCamera=camera;}
   const next=doc.querySelector('.d4-photo');
-  if(!game.photoMode?.camera||!next||next.hidden){timer.cancel();if(box)box.hidden=true;return;}
+  if(!camera||!next||next.hidden){timer.cancel();if(box)box.hidden=true;return;}
   if(next!==root||!box?.isConnected)attach(next);
   root.classList.add('so16-saving');box.hidden=false;
   const hidden=root.classList.contains('so16-hide-ui')||game.soOptions?.isUIHidden?.()===true||doc.body.classList.contains('hide-ui')||doc.body.classList.contains('ui-hidden')||root.dataset.hideUi==='true';
@@ -119,6 +134,6 @@ export function createSoOverlay({game,service,content,now=Date.now}={}){
    action(resultBox,tr('Xem album','View Album'),async()=>{if(game.soOptions?.openAlbum){game.soOptions.openAlbum();return;}root?.querySelector('.a4-photo-top button')?.click();const {openPhone}=await import('../phone/registry.js');if(service.current())openPhone('album');},'camera');
    action(resultBox,verdict.pass?tr('Chụp tiếp','Continue'):tr('Chụp lại','Retry'),()=>{resultBox.hidden=true;resultBox.replaceChildren();},'camera');
   },
-  dispose(){if(disposed)return;disposed=true;timer.dispose();root?.removeEventListener('click',intercept,true);root?.classList.remove('so16-saving','so16-hide-ui');box?.remove();status?.remove();},
+  dispose(){if(disposed)return;disposed=true;timer.dispose();root?.removeEventListener('click',intercept,{capture:true});root?.classList.remove('so16-saving','so16-hide-ui');box?.remove();status?.remove();},
  };
 }
