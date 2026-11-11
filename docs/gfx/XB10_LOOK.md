@@ -1,10 +1,18 @@
-# XB10 round 1 — source handoff, gate chưa mở (2026-11-11)
+# XB10 round 1 — IFU kiểm gate, vẫn PARTIAL (2026-11-11)
 
-XB10bI dispatch root `28798630eba87ac5afd385baac94d4250dd88cc0`. Raw XB7 đã được cấp và
-kiểm chính chủ; blocker nguồn actor đã hết. Registry, pointer allowlist,
-mirror regeneration, js/gfx/look_data.js và material binding chưa triển khai
-vì required street handoff/XB5bSL còn PARTIAL, kit A4/A5 còn FAIL. Chi tiết
-owner và evidence ở docs/XB10b_REPORT.md, dependency-gate.json ngoài repo.
+XB10bIFU base `7f39fe0ba5dce4dc8d6bc33465608e84f5e9978c`: đọc nội dung bốn báo cáo
+trước implementation; XB5bSL:114 và GBFXa:111 vẫn PARTIAL, XB2cHFU:579 vẫn
+NO-GO. Street handoff không có dòng STATUS: riêng, JSON dòng 12 có status
+PARTIAL. Stop rule vẫn áp dụng. Kit follow-up hiện phân loại health là
+base-owned/intermittent (noibo FAIL, branch PASS); DPR, coverage và 21:00
+appearance còn chờ owner, không giữ chẩn đoán candidate health FAIL cũ.
+
+Raw XB7 --check được chạy lại, in `XB7 generated data matches`; hai metadata
+pins khớp. Registry, pointer allowlist, mirror regeneration, look_data.js và
+material binding chưa triển khai. Các bảng source/hash/CLI bên dưới là
+inventory giữ từ XB10bI (`28798630eba87ac5afd385baac94d4250dd88cc0`), **không phải
+inventory vừa đo lại trong IFU**. Chi tiết gate/owner/reproducer mới ở
+docs/XB10b_REPORT.md và `/work/evidence/xb10b/dependency-gate.json`.
 
 ## Sections
 
@@ -33,7 +41,8 @@ nested runtime merge hoặc material/uniform override test để nhận PASS.
 
 ## Source hashes
 
-Mọi source byte được hash lại trong source-inventory.json. DESIGN chỉ copy sau
+XB10bI đã hash source byte trong source-inventory.json; tệp evidence lịch sử đó
+không được cấp lại trong IFU. DESIGN chỉ copy sau
 khi gate mở, giữ đúng SOURCE_MAP alias; không copy palette, geometry, ảnh hoặc
 asset. Actor thực sự parse tokens, XD1 SPEC và XD6 look; lamps/XD6 SPEC/README
 vẫn được đọc để kiểm manifest và ghi provenance. Shared actor XD6 không được
@@ -53,7 +62,7 @@ bỏ khỏi inventory.
 | README.txt | 6dd040081c7ef2dd886d92ee0ccc40af113aa66321f1d1fff53c2fedb7f0637e |
 
 `node tools/gfx/build_actor_look.mjs --in /work/attach/XB7-in --check` exit 0,
-in đúng `XB7 generated data matches`. Hai process generate độc lập ra evidence
+in đúng `XB7 generated data matches`. Hai process generate độc lập của XB10bI đã ra evidence
 actor-a.js và actor-b.js byte-equal với upstream, SHA-256
 d98069f56e479fc84789dc11cc5e3d228761a7784843e8cde576e9e43ee2be3a. Đây chỉ là actor upstream identity,
 không phải identity cho toàn bộ overlay hoặc bảy generator.
@@ -99,7 +108,8 @@ street/core và warning unknown 1. Evidence: flag-membership.json ngoài repo.
 
 ## Host handoff
 
-Đóng owner gates street async admission + handoff, kit A4/A5 và warm-up; sau đó
+Đóng owner gates street async admission + handoff, kit DPR/coverage/appearance
+và GBFXa warm-up; sau đó
 mới tạo registry/regeneration và một binding catalog.render. Round 1 overrides
 phải giữ []; không có Gate B notes. Đọc journal events('ready') trong đúng
 combined invocation; hiện chưa có invocation, journal events=null và mọi
