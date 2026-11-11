@@ -1,11 +1,11 @@
 import { localRandom } from './rng_local.js';
-const audioRandom = localRandom(0x4e504341);
 import * as audio from './audio.js';
 import { makeHumanoid } from './character.js';
 import { tx, onLangChange } from './i18n.js';
 import {on} from './gamehooks.js';
 import {TIER} from './device.js';
 import {npc4Budget} from './npc4_policy.js';
+const audioRandom = localRandom(0x4e504341);
 
 // D3-6 adapter: the catalog is fetched by the integration package. No JSON or net module is
 // imported here; the server supplies gameHour and remains authoritative for interaction.
