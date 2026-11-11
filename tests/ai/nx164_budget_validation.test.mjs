@@ -152,6 +152,18 @@ test('rooted ledgers are isolated and legacy zero/explicit/usage prices keep the
   assert.equal(one.api.spent(), baseTotal([...rows, { usd: 0.25 }]));
 });
 
+test('failed-call rows with usage:null keep their explicit usd price', t => {
+  const { api, write } = fixture(t);
+  write([{ tag: 'x', n: 0, usage: null, usd: 0, reservation: 'r1', status: 500 }]);
+  assert.equal(api.spent(), 0);
+  write([{ tag: 'x', n: 0, usage: null, usd: 0.25, status: 500 }, { usd: 0.1 }]);
+  assert.equal(api.spent(), 0.35);
+  write([{ n: 0, usage: null }]);
+  assert.throws(() => api.spent(), /usage|price/i);
+  write([{ usd: 0.1, usage: { ...usage, output_tokens: -1 } }]);
+  assert.throws(() => api.spent(), /usage/i);
+});
+
 test('malformed JSON, nonobjects and nonfinite JSON numbers fail with private diagnostics', async t => {
   const { api, ledger, bytes } = fixture(t);
   const privateText = 'synthetic-private-payload';
@@ -189,6 +201,7 @@ test('all present usd and usage fields are validated, including zero-result and 
   }
   for (const badUsage of [null, false, [], {}, { ...usage, output_tokens: -1 }, { ...usage, input_tokens: '0' }, { ...usage, output_tokens: Infinity }]) {
     for (const template of [{ n: 0 }, { usd: 0 }, { event: 'settled', reservation: 'r' }, { event: 'reserve', reservation: 'other', usd: 1 }]) {
+      if (badUsage === null && template.usd === 0 && !template.event) continue; // priced failed-call row, see next test
       write([{ event: 'reserve', reservation: 'r', usd: 1 }]);
       const before = bytes();
       assert.throws(() => api.append({ ...template, usage: badUsage }), /usage/i);

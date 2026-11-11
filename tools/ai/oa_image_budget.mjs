@@ -36,7 +36,9 @@ function validateRow(row, where) {
   if (has(row, 'reservation') || ['reserve', 'settled', 'image'].includes(row.event)) reservationId(row.reservation, where);
   const usd = has(row, 'usd') ? money(row.usd, where, 'usd', row.event === 'reserve') : undefined;
   // A price or n=0 must never hide an explicitly invalid usage field.
-  const derived = has(row, 'usage') ? usageCost(row.usage, row.batch === true, where) : undefined;
+  // A failed API call is logged as usage:null with an explicit usd (oa_image.mjs); that price stands on its own.
+  const nullUsagePriced = row.usage === null && usd !== undefined && row.event !== 'reserve' && row.event !== 'settled';
+  const derived = has(row, 'usage') && !nullUsagePriced ? usageCost(row.usage, row.batch === true, where) : undefined;
   if (row.event === 'reserve') {
     if (!has(row, 'usd')) invalid(where, 'usd', 'reserve requires an explicit positive amount');
     return { kind: 'reserve', amount: usd, id: row.reservation };
