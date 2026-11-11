@@ -1,6 +1,7 @@
 // Private full-T3 reservations. Profile selection never releases planning blockers.
 import {STREET_RULES, STREET_SIGN_SYSTEM} from './street_data.js';
 import {CLEAR} from '../../clearance.js';
+import {createCheckpoint,drain,stableSortSteps,arraySteps,mapSteps,filterSteps,freezeSteps,findSteps} from './slices.js';
 
 const PROFILES=['T3','T2','T2M','T1','T0'];
 const COLLECTIONS=['items','wires','facades','signs','bikes','bikeRows','decals','seats','groups'];
@@ -8,11 +9,18 @@ const PRIORITY={wires:0,poles:1,signs:2,awnings:3,bikes_near:4,bikes_mid:4,umbre
 const PRIVATE=new WeakMap(),EPS=1e-8,GRID=8;
 const compare=(a,b)=>a<b?-1:a>b?1:0;
 const finiteList=x=>Array.isArray(x)&&x.every(Number.isFinite);
-function clone(value){
+function clone(value){return drain(cloneSteps(value));}
+function* cloneSteps(value,cp=createCheckpoint()){
+ yield* cp();
  if(value===null||['string','boolean'].includes(typeof value))return value;
  if(typeof value==='number'){if(!Number.isFinite(value))throw Error('Nonfinite candidate');return Object.is(value,-0)?0:value;}
- if(Array.isArray(value)||ArrayBuffer.isView(value))return Array.from(value,clone);
- if(value&&typeof value==='object')return Object.fromEntries(Object.entries(value).filter(([,v])=>v!==undefined).map(([k,v])=>[k,clone(v)]));
+ if(Array.isArray(value)||ArrayBuffer.isView(value)){
+  const out=[],method=value[Symbol.iterator],rows=typeof method!=='function'?Array.from(value):{[Symbol.iterator]:()=>method.call(value)};
+  for(const v of rows)out.push(yield* cloneSteps(v,cp));return out;
+ }
+ if(value&&typeof value==='object'){
+  const out={};for(const [k,v] of Object.entries(value)){if(v!==undefined)Object.defineProperty(out,k,{value:yield* cloneSteps(v,cp),writable:true,enumerable:true,configurable:true});yield* cp();}return out;
+ }
  throw Error('Nonserializable candidate');
 }
 function frozen(x){if(x&&typeof x==='object'&&!Object.isFrozen(x)){Object.values(x).forEach(frozen);Object.freeze(x);}return x;}
@@ -58,34 +66,38 @@ function transform(p,pose,scale){
  [x,y]=[x*Math.cos(roll)-y*Math.sin(roll),x*Math.sin(roll)+y*Math.cos(roll)];
  return [pose.x+x*Math.cos(yaw)+z*Math.sin(yaw),pose.y+y,pose.z-x*Math.sin(yaw)+z*Math.cos(yaw)];
 }
-function volume(source,pose,scale){
+function volume(source,pose,scale){return drain(volumeSteps(source,pose,scale));}
+function* volumeSteps(source,pose,scale,cp=createCheckpoint()){
  if(!source)return null;
  const local=Array.isArray(source)?{polygon:source,space:'world',minY:pose.y,maxY:pose.y+1}:source;
  const points=local.polygon??local.points??local.footprint;
  let vertices=[];
  if(Array.isArray(local.min)&&Array.isArray(local.max)&&local.min.length===3&&local.max.length===3){
   if(!finiteList(local.min)||!finiteList(local.max)||local.min.some((v,i)=>v>local.max[i]))throw Error('Invalid bounds');
-  for(const x of [local.min[0],local.max[0]])for(const y of [local.min[1],local.max[1]])for(const z of [local.min[2],local.max[2]])vertices.push([x,y,z]);
+  for(const x of [local.min[0],local.max[0]])for(const y of [local.min[1],local.max[1]])for(const z of [local.min[2],local.max[2]]){vertices.push([x,y,z]);yield* cp();}
  }else if(Number.isFinite(local.x0)&&Number.isFinite(local.z0)&&Number.isFinite(local.x1)&&Number.isFinite(local.z1)){
-  for(const x of [local.x0,local.x1])for(const z of [local.z0,local.z1])for(const y of [local.minY??pose.y,local.maxY??pose.y+1])vertices.push([x,y,z]);
+  for(const x of [local.x0,local.x1])for(const z of [local.z0,local.z1])for(const y of [local.minY??pose.y,local.maxY??pose.y+1]){vertices.push([x,y,z]);yield* cp();}
  }else if(Array.isArray(points)&&points.length>=3){
   const lo=local.minY??0,hi=local.maxY??1;
   for(const point of points){
+   yield* cp();
    if(!finiteList(point)||![2,3].includes(point.length))throw Error('Invalid footprint');
    if(point.length===3)vertices.push([...point]);else for(const y of [lo,hi])vertices.push([point[0],y,point[1]]);
   }
  }else throw Error('Missing bounds');
- if(vertices.some(v=>!finiteList(v)))throw Error('Nonfinite bounds');
- if(local.space!=='world')vertices=vertices.map(v=>transform(v,pose,scale));
+ for(const v of vertices){if(!finiteList(v))throw Error('Nonfinite bounds');yield* cp();}
+ if(local.space!=='world')vertices=yield* mapSteps(vertices,v=>transform(v,pose,scale),cp);
  const sag=Math.max(0,local.sag??0),lean=Math.abs(local.lean??0);
- const lo=[0,1,2].map(i=>Math.min(...vertices.map(v=>v[i]))),hi=[0,1,2].map(i=>Math.max(...vertices.map(v=>v[i])));
+ const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];
+ for(const v of vertices){for(let i=0;i<3;i++){lo[i]=Math.min(lo[i],v[i]);hi[i]=Math.max(hi[i],v[i]);}yield* cp();}
  lo[1]-=sag;lo[0]-=lean;lo[2]-=lean;hi[0]+=lean;hi[2]+=lean;
  return {lo,hi,vertices,box:[lo[0],lo[2],hi[0],hi[2]]};
 }
-function samples(V){
+function samples(V){return drain(samplesSteps(V));}
+function* samplesSteps(V,cp=createCheckpoint()){
  const [x0,z0,x1,z1]=V.box,points=[],nx=Math.ceil((x1-x0)/.2),nz=Math.ceil((z1-z0)/.2);
  if(nx>300||nz>300||(nx+1)*(nz+1)>16384)throw Error('Footprint exceeds bounded clearance grid');
- for(let i=0;i<=Math.max(1,nx);i++)for(let j=0;j<=Math.max(1,nz);j++)points.push([x0+(x1-x0)*i/Math.max(1,nx),z0+(z1-z0)*j/Math.max(1,nz)]);
+ for(let i=0;i<=Math.max(1,nx);i++)for(let j=0;j<=Math.max(1,nz);j++){points.push([x0+(x1-x0)*i/Math.max(1,nx),z0+(z1-z0)*j/Math.max(1,nz)]);yield* cp();}
  return points;
 }
 function overlaps(a,b){return a.lo.every((v,i)=>v<b.hi[i]-EPS&&a.hi[i]>b.lo[i]+EPS);}
@@ -114,9 +126,9 @@ function accepted(state,p,v,on){
   else state.occupancy.splice(i,1);
  }
 }
-function publishGroups(state,p,groups){
+function* publishGroupsSteps(state,p,groups,cp){
  for(const group of groups){
-  const members=[...p.groups.get(group)].filter(id=>p.accepted.has(id)).sort(compare);
+  const members=yield* filterSteps(p.groups.get(group),id=>p.accepted.has(id),cp);yield* stableSortSteps(members,compare,cp);
   const old=p.groupRows?.get(group);
   if(old)state.groups.splice(position(state.groups,old.members[0],0,g=>g.members[0]),1);
   p.groupRows??=new Map();p.groupRows.delete(group);
@@ -128,28 +140,30 @@ function publishGroups(state,p,groups){
 // Resolve only the connected spatial component touched by a new reservation.
 // The 8m cell index and group index include losing proposals, preserving order
 // independence when a later higher-priority group displaces an earlier one.
-function resolve(state,p,inserted){
+function* resolveSteps(state,p,inserted,cp){
  const component=new Set(),queue=[inserted];
  while(queue.length){
-  const v=queue.pop();if(component.has(v.row.id))continue;component.add(v.row.id);
-  for(const id of p.groups.get(v.group))if(!component.has(id))queue.push(p.proposals.get(id));
-  for(const key of keys(v.box))for(const id of p.buckets.get(key)||[]){const other=p.proposals.get(id);if(other&&!component.has(id)&&conflicts(v,other))queue.push(other);}
+  yield* cp();const v=queue.pop();if(component.has(v.row.id))continue;component.add(v.row.id);
+  for(const id of p.groups.get(v.group)){if(!component.has(id))queue.push(p.proposals.get(id));yield* cp();}
+  for(const key of keys(v.box))for(const id of p.buckets.get(key)||[]){const other=p.proposals.get(id);if(other&&!component.has(id)&&conflicts(v,other))queue.push(other);yield* cp();}
  }
- const groups=new Map();for(const id of component){const v=p.proposals.get(id);if(!groups.has(v.group))groups.set(v.group,[]);groups.get(v.group).push(v);rejection(state,p,id,null);}
- const order=[...groups.entries()].sort(([a,A],[b,B])=>Math.min(...A.map(v=>PRIORITY[v.bucket]))-Math.min(...B.map(v=>PRIORITY[v.bucket]))||Math.min(...A.map(v=>v.row.priority??0))-Math.min(...B.map(v=>v.row.priority??0))||compare(a,b));
+ const groups=new Map();for(const id of component){const v=p.proposals.get(id);if(!groups.has(v.group))groups.set(v.group,[]);groups.get(v.group).push(v);rejection(state,p,id,null);yield* cp();}
+ const order=yield* arraySteps(groups.entries(),cp);yield* stableSortSteps(order,([a,A],[b,B])=>Math.min(...A.map(v=>PRIORITY[v.bucket]))-Math.min(...B.map(v=>PRIORITY[v.bucket]))||Math.min(...A.map(v=>v.row.priority??0))-Math.min(...B.map(v=>v.row.priority??0))||compare(a,b),cp);
  const winners=[];
  for(const [group,rows] of order){
-  const blocker=p.invalidGroups.has(group)?'atomic-group':rows.some(v=>winners.some(w=>conflicts(v,w)))?'private-occupancy':null;
-  for(const row of rows){accepted(state,p,row,!blocker);if(blocker)rejection(state,p,row.row.id,{id:row.row.id,reason:blocker});}
+  let blocker=p.invalidGroups.has(group)?'atomic-group':null;
+  if(!blocker)outer:for(const v of rows)for(const w of winners){const hit=conflicts(v,w);yield* cp();if(hit){blocker='private-occupancy';break outer;}}
+  for(const row of rows){accepted(state,p,row,!blocker);if(blocker)rejection(state,p,row.row.id,{id:row.row.id,reason:blocker});yield* cp();}
   if(!blocker)winners.push(...rows);
  }
- publishGroups(state,p,groups.keys());
+ yield* publishGroupsSteps(state,p,groups.keys(),cp);
 }
-function geometricReason(state,row,volumes,wall){
- const input=state.input,own=Number.isInteger(row.buildingIndex)?row.buildingIndex:input.bays.find(B=>B.id===row.bayId)?.buildingIndex;
+function* geometricReasonSteps(state,row,volumes,wall,cp){
+ const input=state.input,own=Number.isInteger(row.buildingIndex)?row.buildingIndex:(yield* findSteps(input.bays,B=>B.id===row.bayId,cp))?.buildingIndex;
  for(let i=0;i<volumes.length;i++){
   const V=volumes[i],canopy=i>0||row.canopy===true;
-  for(const [x,z] of samples(V)){
+  for(const [x,z] of yield* samplesSteps(V,cp)){
+   yield* cp();
    const ground=input.groundY(x,z);if(!Number.isFinite(ground))return 'nonfinite-surface';
    const body=V.hi[1]>ground+CLEAR.BODY_Y0+EPS&&V.lo[1]<ground+CLEAR.BODY_Y1-EPS;
    if(canopy&&V.lo[1]<ground+2.6-EPS)return 'canopy-low';
@@ -157,10 +171,12 @@ function geometricReason(state,row,volumes,wall){
    if(body&&input.nearPano(x,z,CLEAR.PANO_R))return 'pano';
    if(body){
     for(const door of input.nearDoors(x,z,.1))if(!door.isShop){
+     yield* cp();
      const n=door.normal,dx=x-door.x,dz=z-door.z,lateral=dx*n[0]+dz*n[2],across=dx*n[2]-dz*n[0];
      if(Math.abs(across)<door.width/2-EPS&&lateral>-.3&&lateral<door.depth+EPS)return 'non-shop-door';
     }
     for(const S of input.nearSides(x,z,1)){
+     yield* cp();
      const along=(x-S.ax)*S.ux+(z-S.az)*S.uz,lat=(x-S.ax)*S.nx+(z-S.az)*S.nz;
      if(along<0||along>S.L||lat>S.xs.fac)continue;
      if(!['h','w'].includes(S.c)&&lat<S.xs.curb)continue;
@@ -183,13 +199,14 @@ function geometricReason(state,row,volumes,wall){
  return null;
 }
 
-export function reservePlacement(state,candidate){
+export function reservePlacement(state,candidate){return drain(reservePlacementSteps(state,candidate));}
+export function* reservePlacementSteps(state,candidate,cp=createCheckpoint()){
  if(!state||!candidate||typeof candidate.id!=='string'||!candidate.id)return state?note(state,String(candidate?.id??''),'missing-id'):false;
  const p=privateState(state),id=candidate.id;
  if(p.proposals.has(id))return note(state,id,'duplicate-id');
  let row,bucket,volumes,pose;
  try{
-  row=clone(candidate);bucket=category(row);if(!bucket)return note(state,id,'unknown-kind');
+  row=yield* cloneSteps(candidate,cp);bucket=category(row);if(!bucket)return note(state,id,'unknown-kind');
   if(!Number.isInteger(row.pass)||row.pass<1||row.pass>8)return note(state,id,'invalid-pass');
   const sourcePose=Array.isArray(row.pose)?{x:row.pose[0],y:row.pose[1],z:row.pose[2],yaw:row.pose[3]??0}:row.pose;
   if(!sourcePose||!['x','z'].every(k=>Number.isFinite(sourcePose[k])))return note(state,id,'invalid-pose');
@@ -199,15 +216,15 @@ export function reservePlacement(state,candidate){
   row.pose=pose;row.scale=typeof row.scale==='number'?[row.scale,row.scale,row.scale]:row.scale??[1,1,1];
   if(!finiteList(row.scale)||row.scale.length!==3||row.scale.some(v=>v<=0))return note(state,id,'invalid-scale');
   const wall=row.wallAttachment===true||row.attachment==='wall';
-  const body=volume(row.body??row.bodyFootprint??row.footprint,pose,row.scale);
-  const canopy=volume(row.canopyBounds,pose,row.scale);
+  const body=yield* volumeSteps(row.body??row.bodyFootprint??row.footprint,pose,row.scale,cp);
+  const canopy=yield* volumeSteps(row.canopyBounds,pose,row.scale,cp);
   volumes=[body,canopy].filter(Boolean);if(!volumes.length)return note(state,id,'missing-footprint');
-  const reason=geometricReason(state,row,volumes,wall);if(reason){
-   if(row.groupId){p.invalidGroups.add(row.groupId);for(const id of p.groups.get(row.groupId)||[]){accepted(state,p,p.proposals.get(id),false);rejection(state,p,id,{id,reason:'atomic-group'});}if(p.groups.has(row.groupId))publishGroups(state,p,[row.groupId]);}
+  const reason=yield* geometricReasonSteps(state,row,volumes,wall,cp);if(reason){
+   if(row.groupId){p.invalidGroups.add(row.groupId);for(const id of p.groups.get(row.groupId)||[]){accepted(state,p,p.proposals.get(id),false);rejection(state,p,id,{id,reason:'atomic-group'});}if(p.groups.has(row.groupId))yield* publishGroupsSteps(state,p,[row.groupId],cp);}
    return note(state,id,reason);
   }
   if(row.sign){
-   if(p.descriptors!==state.signDescriptors){p.descriptors=state.signDescriptors;p.signById=new Map(state.signDescriptors.map(s=>[s.id,s]));}
+   if(p.descriptors!==state.signDescriptors){const signById=new Map();for(const s of state.signDescriptors){signById.set(s.id,s);yield* cp();}p.descriptors=state.signDescriptors;p.signById=signById;}
    const canonical=p.signById.get(row.sign.id);
    if(!canonical||JSON.stringify(canonical)!==JSON.stringify(row.sign))return note(state,id,'incompatible-sign');
    row.sign=canonical;
@@ -218,10 +235,10 @@ export function reservePlacement(state,candidate){
   delete row.seq;row.bucket=bucket;row.count=row.count??1;
   if(!Number.isInteger(row.count)||row.count<1)return note(state,id,'invalid-count');
   const box=[Math.min(...volumes.map(V=>V.box[0])),Math.min(...volumes.map(V=>V.box[1])),Math.max(...volumes.map(V=>V.box[2])),Math.max(...volumes.map(V=>V.box[3]))];
-  const item={row:frozen(row),bucket,target:target(row,bucket),group:row.groupId??id,volumes,box};
+  const item={row:yield* freezeSteps(row,cp),bucket,target:target(row,bucket),group:row.groupId??id,volumes,box};
   p.proposals.set(id,item);if(!p.groups.has(item.group))p.groups.set(item.group,new Set());p.groups.get(item.group).add(id);for(const k of keys(box)){if(!p.buckets.has(k))p.buckets.set(k,new Set());p.buckets.get(k).add(id);}
   state.privateOccupancy.set(id,frozen({id,groupId:item.group,cell:row.cell,bounds:volumes.map(V=>[...V.lo,...V.hi]),fullT3:true}));
-  resolve(state,p,item);return p.accepted.has(id);
+  yield* resolveSteps(state,p,item,cp);return p.accepted.has(id);
  }catch(e){return note(state,id,'invalid-geometry',e.message);}
 }
 function capValue(profile,bucket){
@@ -237,41 +254,51 @@ function bucketFor(row,key){
  if(key==='wires')return 'wires';if(key==='signs')return 'signs';if(key==='decals')return 'decals';if(key==='seats')return 'quan_items';if(key==='facades')return row.kind==='awning'?'awnings':'facade_clutter';
  return category(row)||'clutter';
 }
-export function trimDressing(state,profile='T3'){
+export function trimDressing(state,profile='T3'){return drain(trimDressingSteps(state,profile));}
+export function* trimDressingSteps(state,profile='T3',cp=createCheckpoint()){
  const stop=PROFILES.indexOf(profile);if(stop<0)throw Error('Unknown profile '+profile);
- const p=privateState(state),groups=new Map(),rejections=[...state.rejections],rejectionCounts={...state.rejectionCounts},capReasons=[];
+ const p=privateState(state),groups=new Map(),rejections=yield* arraySteps(state.rejections,cp),rejectionCounts={...state.rejectionCounts},capReasons=[];
  for(const key of COLLECTIONS)if(key!=='groups'&&key!=='signs')for(const row of state[key]||[]){
-  const group=row.groupId??row.id;if(!groups.has(group))groups.set(group,[]);groups.get(group).push({key,row,bucket:bucketFor(row,key)});
+  const group=row.groupId??row.id;if(!groups.has(group))groups.set(group,[]);groups.get(group).push({key,row,bucket:bucketFor(row,key)});yield* cp();
  }
- let survivors=[...groups.entries()].sort(([a,A],[b,B])=>Math.min(...A.map(v=>PRIORITY[v.bucket]))-Math.min(...B.map(v=>PRIORITY[v.bucket]))||Math.min(...A.map(v=>v.row.priority??0))-Math.min(...B.map(v=>v.row.priority??0))||compare(a,b));
+ let survivors=yield* arraySteps(groups.entries(),cp);yield* stableSortSteps(survivors,([a,A],[b,B])=>Math.min(...A.map(v=>PRIORITY[v.bucket]))-Math.min(...B.map(v=>PRIORITY[v.bucket]))||Math.min(...A.map(v=>v.row.priority??0))-Math.min(...B.map(v=>v.row.priority??0))||compare(a,b),cp);
  // Prefix selection avoids atomic bin packing reintroducing a smaller low-tier group.
  for(let tier=0;tier<=stop;tier++){
   const name=PROFILES[tier],used=new Map(),blocked=new Set(),kept=[];
   for(const [id,rows] of survivors){
-   const costs=new Map();for(const {row,bucket} of rows){
+   yield* cp();const costs=new Map();for(const {row,bucket} of rows){
     const cell=row.cell??Math.floor((row.pose?.x??row.x??0)/300)+':'+Math.floor((row.pose?.z??row.z??0)/300),key=cell+'|'+bucket;
-    costs.set(key,(costs.get(key)||0)+(row.count??1));
+    costs.set(key,(costs.get(key)||0)+(row.count??1));yield* cp();
    }
    const failures=[];
-   for(const [key,n] of costs){const [cell,bucket]=key.split('|'),cap=capValue(name,bucket);if(blocked.has(key)||(cap!==null&&(used.get(key)||0)+n>cap))failures.push({cell,bucket,cap,count:n});}
+   for(const [key,n] of costs){const [cell,bucket]=key.split('|'),cap=capValue(name,bucket);if(blocked.has(key)||(cap!==null&&(used.get(key)||0)+n>cap))failures.push({cell,bucket,cap,count:n});yield* cp();}
    if(failures.length){for(const [key] of costs)blocked.add(key);capReasons.push({id,profile:name,reason:'cell-cap',failures});continue;}
    kept.push([id,rows]);for(const [key,n] of costs)used.set(key,(used.get(key)||0)+n);
   }
   survivors=kept;
  }
  const selected=Object.fromEntries(COLLECTIONS.map(k=>[k,[]]));
- for(const [id,rows] of survivors){for(const {key,row} of rows)selected[key].push(row);if(rows.some(v=>v.row.groupId))selected.groups.push({id,members:rows.map(v=>v.row.id).sort(compare)});}
- selected.signs=[...(state.signs||[])];
- for(const sign of survivors.flatMap(([,rows])=>rows.map(v=>v.row.sign).filter(Boolean)))if(!selected.signs.some(x=>x.id===sign.id))selected.signs.push(sign);
- const bikes=survivors.flatMap(([,rows])=>rows.filter(v=>v.bucket==='bikes_mid'||v.bucket==='bikes_near').map(v=>v.row)),near=[];
+ for(const [id,rows] of survivors){
+  const members=[];let grouped=false;
+  for(const {key,row} of rows){selected[key].push(row);members.push(row.id);grouped||=!!row.groupId;yield* cp();}
+  if(grouped){yield* stableSortSteps(members,compare,cp);selected.groups.push({id,members});}
+ }
+ selected.signs=yield* arraySteps(state.signs||[],cp);
+ // Keep descriptor insertion order, including the first descriptor for an ID.
+ const signIds=new Set();for(const s of selected.signs){signIds.add(s.id);yield* cp();}
+ const bikes=[];
+ for(const [,rows] of survivors)for(const v of rows){
+  if(v.row.sign&&!signIds.has(v.row.sign.id)){selected.signs.push(v.row.sign);signIds.add(v.row.sign.id);}
+  if(v.bucket==='bikes_mid'||v.bucket==='bikes_near')bikes.push(v.row);yield* cp();
+ }
  let nearSurvivors=bikes;
  for(let i=0;i<=stop;i++){
-  const used=new Map(),cap=STREET_RULES.caps.instances[PROFILES[i]].bikes_near;
-  nearSurvivors=nearSurvivors.filter(row=>{const n=(used.get(row.cell)||0)+(row.count??1);used.set(row.cell,n);return n<=cap;});
+  const used=new Map(),cap=STREET_RULES.caps.instances[PROFILES[i]].bikes_near,kept=[];
+  for(const row of nearSurvivors){const n=(used.get(row.cell)||0)+(row.count??1);used.set(row.cell,n);if(n<=cap)kept.push(row);yield* cp();}nearSurvivors=kept;
  }
- near.push(...nearSurvivors.map(row=>row.id));
- selected.bikeLods={near:near.sort(compare),mid:bikes.map(row=>row.id).sort(compare)};
+ const near=yield* mapSteps(nearSurvivors,row=>row.id,cp),mid=yield* mapSteps(bikes,row=>row.id,cp);
+ selected.bikeLods={near:yield* stableSortSteps(near,compare,cp),mid:yield* stableSortSteps(mid,compare,cp)};
  selected.rejections=rejections;selected.rejectionCounts=rejectionCounts;selected.capReasons=capReasons;
- for(const key of COLLECTIONS)selected[key].sort((a,b)=>compare(a.id,b.id));
+ for(const key of COLLECTIONS)yield* stableSortSteps(selected[key],(a,b)=>compare(a.id,b.id),cp);
  return selected;
 }
