@@ -45,11 +45,13 @@ export async function install(){
     lastScene?.traverse(mesh=>{
       if(!mesh.isMesh)return;
       const m=mesh.material,source=library&&m.userData?.nx54?library.material(library.place('flat:metal').poolKey):null;
+      const program=m.userData?.nx54?.route==='converted'?hp.renderer.properties.get(m).currentProgram:null;
       meshes.push({name:mesh.name,count:mesh.count??1,vertices:mesh.geometry?.attributes.position?.count,indices:mesh.geometry?.index?.count,
         matrix:mesh.instanceMatrix?Array.from(mesh.instanceMatrix.array.slice(0,mesh.count*16)):mesh.matrix.toArray(),
         converted:m.userData?.nx54?.route==='converted',preparedByPublishedLibrary:prepared.has(mesh),
         borrowedWet:source?source.userData.gfx.uniforms.gfxWet===m.userData.gfx.uniforms.gfxWet:null,
         sourceDistinct:source?source!==m:null,key:m.customProgramCacheKey(),program:hp.renderer.properties.get(m).currentProgram?.id??null,
+        ...(program?{compiledFragment:gl.getShaderSource(program.fragmentShader),aux:Array.from(mesh.geometry.getAttribute('gfxAux').array)}:{}),
         instanceColor:!!mesh.instanceColor,transparent:m.transparent,opacity:m.opacity});
     });
     const errors=[];for(let i=0;i<8;i++){const error=gl.getError();if(error===gl.NO_ERROR)break;errors.push(error);}
@@ -60,15 +62,27 @@ export async function install(){
       library:library?{stats:library.stats(),keys:library.programKeys(),place:library.place(siblingId),events:[...events],liveLeases:events.filter(e=>e.kind==='acquire').length-events.filter(e=>e.kind==='release').length}:null,
       xb4:hp.gfx?.xb4?.info()??null,glErrors:errors};
   }
-  async function phase({hour,weather}){
+  async function outside({hour,weather}){
     await hp.home.leave();
+    // Owner review hours are separate from the 12/23/12 comparison matrix.
+    // Suppress the onboarding presentation over the canvas for these stills.
+    // This does not change origin state, gameplay, materials or graphics flags.
+    if(hour===10||hour===21){
+      const portrait=[...document.querySelectorAll('button')].find(b=>b.textContent==='Vẫn chơi màn hình dọc');portrait?.click();
+      const overlay=document.querySelector('.v2-origin-layer');if(overlay)overlay.style.display='none';
+    }
     window.__nx55Now=V2_CLOCK_EPOCH_MS+GAME_DAY_S*1000*hour/24;
     hp.setTime(hour/24);hp.weather.force(weather,true);
     await window.__nx55Step(6);
+    const camera=hp.post?.scenePass?.camera??hp.camera;
+    return {image:read(),state:{tier:hp.tier,gpu,camera:{position:camera.position.toArray(),world:camera.matrixWorld.toArray(),projection:camera.projectionMatrix.toArray()}}};
+  }
+  async function phase({hour,weather,outdoor=false}){
+    const world=await outside({hour,weather});
     const before=snapshot();await hp.home.enter();
     if(!hp.home.active)throw Error('real home entry failed');
     hp.home.render(hp.renderer);
-    return {before,...capture()};
+    return {before,...capture(),...(outdoor?{outdoor:world}:{})};
   }
   function capture(){
     hp.home.render(hp.renderer);
@@ -105,6 +119,6 @@ export async function install(){
     for(let i=0;i<3;i++){const before=snapshot();await hp.home.enter();hp.home.render(hp.renderer);const inside=snapshot();await hp.home.leave();cycles.push({before,inside,after:snapshot()});}
     return {records,cycles};
   }
-  window.__nx55={game,library,phase,capture,actions,snapshot,async close(){await hp.home.leave();if(sibling)library.release(sibling);hp.renderer.render=originalRender;return snapshot();}};
+  window.__nx55={game,library,phase,outside,capture,actions,snapshot,async close(){await hp.home.leave();if(sibling)library.release(sibling);hp.renderer.render=originalRender;return snapshot();}};
   return snapshot();
 }
