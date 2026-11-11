@@ -28,6 +28,26 @@ export function applyStoredCamera(cam) {
 }
 function read() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } }
 function save(patch) { const value = { ...read(), ...patch }; try { localStorage.setItem(KEY, JSON.stringify(value)); } catch {} return value; }
+const GRAPHICS_KEY = 'hp3d.graphics.v1';
+function readFlashSettings() { try { return JSON.parse(localStorage.getItem(GRAPHICS_KEY) || '{}') || {}; } catch { return {}; } }
+// Kept local so settings can mount independently of the graphics startup path.
+function reducedFlashPreference() {
+  const saved = readFlashSettings();
+  if (typeof saved.reducedFlash === 'boolean') return saved.reducedFlash;
+  const local = read();
+  const motion = Object.hasOwn(local, 'reduceMotion') ? local.reduceMotion === true
+    : typeof document !== 'undefined' && document?.documentElement?.dataset?.pcMotion === 'reduce';
+  let os = false;
+  try { os = typeof globalThis.matchMedia === 'function' && globalThis.matchMedia('(prefers-reduced-motion: reduce)')?.matches === true; } catch {}
+  return motion || os;
+}
+function notifyReducedFlash(reducedFlash) {
+  if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') window.dispatchEvent(new CustomEvent('hp-graphics-change', { detail: { reducedFlash } }));
+}
+function saveReducedFlash(reducedFlash) {
+  try { localStorage.setItem(GRAPHICS_KEY, JSON.stringify({ ...readFlashSettings(), reducedFlash })); } catch {}
+  notifyReducedFlash(reducedFlash);
+}
 export function restoreDisplay() {
   const value = read();
   document.documentElement.dataset.pcColor = colorMode(value.colorVision);
@@ -152,8 +172,16 @@ export function mountSettings(target, ctx) {
   const percentage = node(size, 'output', Math.round(scale.value * 100) + '%');
   scale.oninput = () => { save({ textScale: +scale.value }); document.documentElement.style.setProperty('--pc-size-text-scale', scale.value); percentage.textContent = Math.round(scale.value * 100) + '%'; };
   toggle(display, tr('Giảm hiệu ứng', 'Reduce motion'), !!value.reduceMotion || ctx.game?.cam?.reduceMotion === true, checked => {
-    save({ reduceMotion: checked }); if (ctx.game?.cam) ctx.game.cam.reduceMotion = checked; document.documentElement.dataset.pcMotion = checked ? 'reduce' : 'normal';
+    const before = reducedFlashPreference();
+    save({ reduceMotion: checked }); if (ctx.game?.cam) ctx.game.cam.reduceMotion = checked;
+    const dataset = typeof document === 'undefined' ? undefined : document?.documentElement?.dataset;
+    if (dataset) dataset.pcMotion = checked ? 'reduce' : 'normal';
+    const after = reducedFlashPreference(); flashes.checked = after;
+    if (before !== after) notifyReducedFlash(after);
   },tr('Bớt chuyển động, rung và nháy sáng','Fewer movements, vibrations and flashes'));
+  const flashLabels = { vi: 'Giảm chớp sáng', en: 'Reduce flashes' }, flashLabel = en ? flashLabels.en : flashLabels.vi;
+  const flashes = toggle(display, flashLabel, reducedFlashPreference(), checked => saveReducedFlash(checked), tr('Chỉ tắt chớp nháy như sét, giữ chuyển động','Turns off only flashing effects such as lightning'));
+  flashes.dataset.reducedFlash = ''; flashes.setAttribute('aria-label', flashLabel);
   if (ctx.solo) {
     const label=node(display,'label',null,'u3-toggle a4-toggle a4-color-row');
     const words=node(label,'span',null,'u3-toggle-text');node(words,'span',tr('Chế độ màu','Color vision'),'u3-toggle-name');

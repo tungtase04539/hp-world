@@ -31,7 +31,7 @@ export function registerImage(app) {
   const dir = path.join(app.paths.dataDir, 'feedback-images');
   app.http.post('/v1/feedback/image', async req => {
     const token = String(req.headers.authorization || '').replace(/^Bearer /, '');
-    const user = await app.get('auth').verifyAccess(token);
+    const user = await app.get('auth').verifyActive(token);
     if (!user) throw httpError(401, 'unauthorized');
     if (app.get('ratelimit').checkHttp('feedbackAccount', user.sub)) throw httpError(429, 'rate_limited');
     if (busy) throw httpError(429, 'image_busy');

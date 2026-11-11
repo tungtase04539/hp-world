@@ -42,6 +42,7 @@ import { supabaseUser, reconcileSupabaseAccounts, checkLoadTest } from './supaba
 // follow the account unchanged when a Google identity is attached (D0-3).
 //
 // Service 'auth': { issueAccess(account) → Promise<string>, verifyAccess(token) → Promise<claims | null>,
+//                   verifyActive(token) → claims or HTTP 401/403, revoke(accountId) → void,
 //                   newRefresh(q, accountId, deviceId) → {refreshToken, refreshExpiresAt},
 //                   session(account, refresh) → {accessToken, accessExpiresIn, refreshToken, refreshExpiresAt, account},
 //                   publicJwk() → JWK of the verification key, createInviteBatch(opts) }
@@ -121,24 +122,95 @@ function accountJson(r) {
   };
 }
 
-export function createAuth({ config, db }) {
+export function createAuth({ config, db, now = () => performance.now() }) {
   const priv = crypto.createPrivateKey({ key: Buffer.from(config.secrets.jwtPrivateKey, 'base64'), format: 'der', type: 'pkcs8' });
   const pub = crypto.createPublicKey(priv);
   const kid = config.secrets.jwtKid;
+
+  // Per-instance status only: active rows live for a fixed second from read completion.
+  // Monotonic time and insertion order let lazy expiry stop at the first live entry.
+  const TTL_MS = 1000, MAX_STATUS = 4096;
+  const active = new Map(), pending = new Map();
+  const expire = at => {
+    for (const [id, entry] of active) {
+      if (entry.expiresAt > at) break;
+      active.delete(id);
+    }
+  };
+  const revoke = id => {
+    active.delete(id);
+    const slot = pending.get(id);
+    // Keep the generation only while readers exist; no tombstone table grows on revoke.
+    if (slot) slot.generation = {};
+  };
+  const startRead = (id, slot) => {
+    const read = { generation: slot.generation, done: false };
+    slot.read = read;
+    read.promise = Promise.resolve().then(() => db.one('SELECT status FROM accounts WHERE id = $1', [id])).then(row => {
+      read.status = row?.status ?? null;
+      read.expiresAt = now() + TTL_MS;
+      if (read.status === 'active' && read.generation === slot.generation) {
+        expire(read.expiresAt - TTL_MS);
+        active.delete(id);
+        if (active.size >= MAX_STATUS) active.delete(active.keys().next().value);
+        active.set(id, { expiresAt: read.expiresAt });
+      }
+    }).finally(() => { read.done = true; });
+    return read;
+  };
 
   const issueAccess = (acc) => new SignJWT({ dn: acc.displayName || acc.display_name || '', k: acc.kind || 'guest' })
     .setProtectedHeader({ alg: 'EdDSA', kid, typ: 'JWT' })
     .setSubject(acc.id).setIssuer(AUTH.ISS).setAudience(AUTH.AUD)
     .setIssuedAt().setExpirationTime(`${AUTH.ACCESS_S}s`)
     .sign(priv);
-  const verifyAccess = async (token) => {
-    if (typeof token !== 'string' || token.length > 2048) return null;
+  const claimsFor = (claims, status, activeOnly) => {
+    if (claims && status === 'active') return claims;
+    if (claims && status === 'banned') {
+      if (activeOnly) throw httpError(403, AUTH_ERR.BANNED);
+      return claims; // Identity/recovery/deletion rights are independent of permission to play.
+    }
+    if (activeOnly) throw httpError(401, 'unauthorized');
+    return null;
+  };
+  const verify = async (token, activeOnly) => {
+    if (typeof token !== 'string' || token.length > 2048) return claimsFor(null, null, activeOnly);
+    let claims;
     try {
       const { payload, protectedHeader } = await jwtVerify(token, pub, { issuer: AUTH.ISS, audience: AUTH.AUD, algorithms: ['EdDSA'] });
-      if (protectedHeader.kid !== kid || typeof payload.sub !== 'string') return null;
-      return payload;
-    } catch { return null; }
+      if (protectedHeader.kid === kid && typeof payload.sub === 'string') claims = payload;
+    } catch { /* Only JWT validation failures become unauthorized; DB failures must propagate. */ }
+    if (!claims) return claimsFor(null, null, activeOnly);
+    const id = claims.sub;
+    expire(now());
+    if (active.has(id)) return claims;
+    let slot = pending.get(id);
+    if (!slot) {
+      // Bound distinct pending subjects too; overload fails closed, without an uncached DB flood.
+      if (pending.size >= MAX_STATUS) throw httpError(503, 'service_unavailable');
+      slot = { generation: {}, users: 0, read: null };
+      pending.set(id, slot);
+    }
+    slot.users++;
+    try {
+      // Settled non-active results are never reused by a new caller.
+      let read = !slot.read || slot.read.done ? startRead(id, slot) : slot.read;
+      for (;;) {
+        await read.promise; // Always the pool's db.one, before any caller transaction.
+        if (read.generation !== slot.generation || read.status === 'active' && now() >= read.expiresAt) {
+          read = slot.read !== read && !slot.read.done ? slot.read : startRead(id, slot);
+          continue;
+        }
+        // No await between the generation check and returning claims. Keep the slot until
+        // every reader finishes, including when its cache entry was evicted meanwhile.
+        return claimsFor(claims, read.status, activeOnly);
+      }
+    } finally {
+      if (--slot.users === 0) pending.delete(id);
+    }
   };
+  const verifyAccess = token => verify(token, false);
+  const verifyActive = token => verify(token, true);
   // new refresh token for an account (inside a transaction q or on db)
   const newRefresh = async (q, accountId, deviceId, rotatedFrom = null) => {
     const token = crypto.randomBytes(32).toString('base64url');
@@ -150,7 +222,7 @@ export function createAuth({ config, db }) {
   const session = async (acc, refresh) => ({
     accessToken: await issueAccess(acc), accessExpiresIn: AUTH.ACCESS_S, ...refresh, account: accountJson(acc),
   });
-  return { issueAccess, verifyAccess, newRefresh, session, pub, kid, publicJwk: async () => ({ ...(await exportJWK(pub)), kid, alg: 'EdDSA', use: 'sig' }) };
+  return { issueAccess, verifyAccess, verifyActive, revoke, newRefresh, session, pub, kid, publicJwk: async () => ({ ...(await exportJWK(pub)), kid, alg: 'EdDSA', use: 'sig' }) };
 }
 
 // Housekeeping for refresh_tokens (the hourly 'refresh_purge' timer below):
@@ -166,17 +238,20 @@ export async function purgeRefreshTokens(db) {
   return r.rowCount;
 }
 
-export function register(app) {
+export function register(app, { now } = {}) {
   const log = app.log.child({ mod: 'auth' });
   const { config, db } = app;
   if (config.db.schema === 'game') app.timers.every(2000, 'supabase_account_reconcile', () => reconcileSupabaseAccounts(app));
-  const auth = createAuth({ config, db });
+  const auth = createAuth({ config, db, now });
   const m = app.metrics.counter('auth_total', 'auth API results');
   const rl = () => app.get('ratelimit');
   app.provide('auth', {
     issueAccess: auth.issueAccess, verifyAccess: auth.verifyAccess, newRefresh: auth.newRefresh, session: auth.session,
+    verifyActive: auth.verifyActive, revoke: auth.revoke,
     publicJwk: auth.publicJwk, createInviteBatch: (o) => createInviteBatch(db, o),
   });
+  const offDeleted = app.bus.on('account:deleted', e => auth.revoke(e.accountId));
+  app.onStop?.(() => offDeleted?.());
 
   const ipLimit = (name) => (req) => rl().checkHttp(name, req.ip, { ip: true });
   const limit = (name, key) => {

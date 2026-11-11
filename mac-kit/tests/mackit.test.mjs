@@ -1,11 +1,31 @@
-import * as HPW from '../../phaseD/env.mjs';
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { verifyPool } from '../../tests/fixtures/nx86/pool.mjs';
 
 const kit=path.resolve(process.env.MAC_KIT_UNDER_TEST||path.join(path.dirname(fileURLToPath(import.meta.url)),'..'));
+const scratchParent=fs.realpathSync(os.tmpdir());
+const root=fs.mkdtempSync(path.join(scratchParent,'hpw-mackit-test-'));
+const envSnapshot=keys=>keys.map(key=>[key,Object.hasOwn(process.env,key),process.env[key]]);
+const restoreEnv=snapshot=>{for(const [key,present,value] of snapshot){if(present)process.env[key]=value;else delete process.env[key];}};
+const outerEnv=envSnapshot(['HPW_WORK','HPW_REPO','HPW_MAC_LOCK_ROOT','HPW_MAC_GPU_LEASE']);
+after(()=>{
+  try{
+    assert.ok(path.dirname(root)===scratchParent&&path.basename(root).startsWith('hpw-mackit-test-'));
+    assert.ok(!path.resolve(root).startsWith(path.resolve(kit,'..')+path.sep));
+    assert.equal(fs.lstatSync(root).isSymbolicLink(),false);
+    fs.rmSync(root,{recursive:true,force:true});
+  }finally{restoreEnv(outerEnv);}
+});
+// These roots must be set before env/kit imports capture SERVER_LIVE and overrides.
+process.env.HPW_WORK=path.join(root,'work');
+process.env.HPW_REPO=path.join(root,'repo');
+process.env.HPW_MAC_LOCK_ROOT=path.join(root,'locks');
+delete process.env.HPW_MAC_GPU_LEASE;
+const HPW=await import('../../phaseD/env.mjs');
 // A new regression must fail on the base, where this onboarding kit is absent.
 assert.ok(fs.existsSync(path.join(kit,'macq.mjs')),'BASE REGRESSION: a recoverable Mac host queue must exist');
 const {tick,reviewedBase,attachmentFiles,selfcheck}=await import(pathToFileURL(path.join(kit,'macq.mjs')).href);
@@ -16,8 +36,21 @@ const {assertAppleGPU}=await import(pathToFileURL(path.join(kit,'smoke_mac.mjs')
 const {run,checked}=await import(pathToFileURL(path.join(kit,'process.mjs')).href);
 const {fileDigest}=await import(pathToFileURL(path.join(kit,'remote_mac.mjs')).href);
 const {syncRepo}=await import(pathToFileURL(path.join(kit,'sync_repo.mjs')).href);
-const root=fs.mkdtempSync(path.join(kit,'.test-tmp-'));
-after(()=>{assert.ok(path.resolve(root).startsWith(kit+path.sep));fs.rmSync(root,{recursive:true,force:true});});
+function singleHolder(t,name){
+  const saved=envSnapshot(['HPW_MAC_LOCK_ROOT','HPW_MAC_GPU_SLOTS','HPW_MAC_GPU_LEASE']);
+  const releases=[],handles=process.listeners('exit').length,lockRoot=path.join(root,name);
+  t.after(()=>{
+    try{
+      for(const release of releases.toReversed())release();
+      assert.equal(process.listeners('exit').length,handles,'All acquired GPU leases must be released');
+      assert.deepEqual(fs.existsSync(lockRoot)?fs.readdirSync(lockRoot):[],[],'No live fixture owner may remain');
+    }finally{restoreEnv(saved);assert.deepEqual(envSnapshot(saved.map(([key])=>key)),saved);}
+  });
+  process.env.HPW_MAC_LOCK_ROOT=lockRoot;
+  process.env.HPW_MAC_GPU_SLOTS='1';
+  delete process.env.HPW_MAC_GPU_LEASE;
+  return release=>{releases.push(release);return release;};
+}
 const git=(cwd,args)=>checked('git',['-C',cwd,'-c','core.hooksPath=/dev/null','-c','user.name=Mac Kit Test','-c','user.email=mac-kit-test@localhost',...args],{timeoutMs:30000});
 async function fixture(id='MAC1'){
   const dir=fs.mkdtempSync(path.join(root,'queue-')),repo=path.join(dir,'repo'),workRoot=path.join(dir,'work');fs.mkdirSync(repo);fs.mkdirSync(workRoot);
@@ -178,33 +211,34 @@ test('Node 24 hooks redirect repo imports, Metal flags, and the legacy gpulock C
     {timeoutMs:15000,env:{...process.env,HPW_MAC_LOCK_ROOT:lockRoot,HPW_MAC_GPU_LEASE:''}});
   assert.equal(fs.readFileSync(marker,'utf8'),'apple');assert.ok(!fs.existsSync(path.join(lockRoot,'apple-gpu.lock')));
 });
-test('a live GPU holder cannot be stolen just because mtime is old',async()=>{
-  process.env.HPW_MAC_LOCK_ROOT=path.join(root,'gpu-live');delete process.env.HPW_MAC_GPU_LEASE;
-  const release=await acquireGpu('live owner',1000);fs.utimesSync(release.lockDir,new Date(0),new Date(0));
-  try{await assert.rejects(acquireGpu('contender',100),/GPU lock timeout/);assert.ok(fs.existsSync(release.lockDir));}finally{release();}
+test('a live GPU holder cannot be stolen just because mtime is old',async t=>{
+  const keep=singleHolder(t,'gpu-live');
+  const release=await acquireGpu('live owner',1000).then(keep);fs.utimesSync(release.lockDir,new Date(0),new Date(0));
+  try{await assert.rejects(acquireGpu('contender',100).then(keep),/GPU lock timeout/);assert.ok(fs.existsSync(release.lockDir));}finally{release();}
 });
-test('inherited GPU lease serializes siblings but permits nested descendants',async()=>{
-  process.env.HPW_MAC_LOCK_ROOT=path.join(root,'gpu-nested');delete process.env.HPW_MAC_GPU_LEASE;
-  const parent=await acquireGpu('parent',1000);process.env.HPW_MAC_GPU_LEASE=leaseEnv(parent).HPW_MAC_GPU_LEASE;
-  const first=await acquireGpu('first child',1000);
+test('inherited GPU lease serializes siblings but permits nested descendants',async t=>{
+  const keep=singleHolder(t,'gpu-nested');
+  const parent=await acquireGpu('parent',1000).then(keep);process.env.HPW_MAC_GPU_LEASE=leaseEnv(parent).HPW_MAC_GPU_LEASE;
+  const first=await acquireGpu('first child',1000).then(keep);
   try{
     parent();assert.ok(fs.existsSync(parent.lockDir),'Parent cannot remove an active descendant lease');
-    await assert.rejects(acquireGpu('sibling',100),/timeout/);
+    await assert.rejects(acquireGpu('sibling',100).then(keep),/timeout/);
     process.env.HPW_MAC_GPU_LEASE=leaseEnv(first).HPW_MAC_GPU_LEASE;
-    const nested=await acquireGpu('grandchild',1000);assert.ok(nested.lockDir.endsWith(path.join('child','child')));nested();
+    const nested=await acquireGpu('grandchild',1000).then(keep);assert.ok(nested.lockDir.endsWith(path.join('child','child')));nested();
   }finally{first();parent();delete process.env.HPW_MAC_GPU_LEASE;}
 });
-test('dead GPU owner is recovered; forged inheritance cannot bypass a live owner',async()=>{
-  process.env.HPW_MAC_LOCK_ROOT=path.join(root,'gpu-reap');delete process.env.HPW_MAC_GPU_LEASE;fs.mkdirSync(process.env.HPW_MAC_LOCK_ROOT);
+test('dead GPU owner is recovered; forged inheritance cannot bypass a live owner',async t=>{
+  const keep=singleHolder(t,'gpu-reap');fs.mkdirSync(process.env.HPW_MAC_LOCK_ROOT);
   const d=path.join(process.env.HPW_MAC_LOCK_ROOT,'apple-gpu.lock');fs.mkdirSync(d);fs.writeFileSync(path.join(d,'owner.json'),JSON.stringify({pid:2147483646,token:'dead'}));
-  const live=await acquireGpu('recovery',1000);process.env.HPW_MAC_GPU_LEASE=JSON.stringify({...live.lease,token:'forged'});
-  try{await assert.rejects(acquireGpu('forged',100),/timeout/);}finally{delete process.env.HPW_MAC_GPU_LEASE;live();}
+  const live=await acquireGpu('recovery',1000).then(keep);process.env.HPW_MAC_GPU_LEASE=JSON.stringify({...live.lease,token:'forged'});
+  try{await assert.rejects(acquireGpu('forged',100).then(keep),/timeout/);}finally{delete process.env.HPW_MAC_GPU_LEASE;live();}
 });
-test('GPU lock cannot be reclaimed while a recorded child process is still alive',async()=>{
-  process.env.HPW_MAC_LOCK_ROOT=path.join(root,'gpu-child-alive');delete process.env.HPW_MAC_GPU_LEASE;fs.mkdirSync(process.env.HPW_MAC_LOCK_ROOT);
+test('GPU lock cannot be reclaimed while a recorded child process is still alive',async t=>{
+  const keep=singleHolder(t,'gpu-child-alive');fs.mkdirSync(process.env.HPW_MAC_LOCK_ROOT);
   const d=path.join(process.env.HPW_MAC_LOCK_ROOT,'apple-gpu.lock');fs.mkdirSync(d);
   fs.writeFileSync(path.join(d,'owner.json'),JSON.stringify({pid:2147483646,pids:[process.pid],token:'tracked-child'}));
-  await assert.rejects(acquireGpu('unsafe reaper',100),/timeout/);assert.ok(fs.existsSync(d));
+  try{await assert.rejects(acquireGpu('unsafe reaper',100).then(keep),/timeout/);assert.ok(fs.existsSync(d));}
+  finally{fs.rmSync(d,{recursive:true,force:true});}
 });
 test('subprocess deadline terminates descendants rather than orphaning background work',async()=>{
   const marker=path.join(root,'child-heartbeat.txt');
@@ -216,4 +250,10 @@ test('subprocess deadline terminates descendants rather than orphaning backgroun
 test('selfcheck detects an orphan remote job and a dead/stale local loop',async()=>{
   const f=await fixture('ORPHAN');await tick(f.config,f.remote);f.remote.state='orphan';atomicJSON(path.join(f.config.stateDir,'heartbeat.json'),{pid:2147483646,at:0});
   const result=await selfcheck(f.config,f.remote);assert.equal(result.ok,false);assert.ok(result.issues.some(x=>x.includes('remote orphan')));assert.ok(result.issues.some(x=>x.includes('heartbeat')));
+});
+test('NX86 explicit one-slot pool rejects a contender and restores its environment',async t=>{
+  t.diagnostic('NX86_POOL '+JSON.stringify(await verifyPool(1,pathToFileURL(path.join(kit,'mac_gpulock.mjs')).href)));
+});
+test('NX86 explicit three-slot pool permits neighbors and rejects saturation',async t=>{
+  t.diagnostic('NX86_POOL '+JSON.stringify(await verifyPool(3,pathToFileURL(path.join(kit,'mac_gpulock.mjs')).href)));
 });
