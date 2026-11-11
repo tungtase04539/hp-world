@@ -26,11 +26,22 @@ export function generateDesign(input) {
   const mg = read(mgFile), pp = read(ppFile), budgets = read('D5/data/budgets.json'), veh = read(vFile);
   const mt = read('XD1/data/materials_tk.json'), lp = read('XD1/data/lamps.json'), pal = read('XD1/data/palettes.json');
   const defaults = read('OWNER_DEFAULTS.json'), supplied = read('TUNING.json');
+  source.layoutSheets = {};
   const jobs = Object.fromEntries(JOBS.map(id => {
     const i = mg.jobs.findIndex(j => j.id === id);
     if (i < 0) throw Error('missing_job: ' + id);
-    ref('/jobs/' + id, mgFile, '/jobs/' + i);
-    return [id, mg.jobs[i]];
+    const { layoutSvg, ...job } = mg.jobs[i];
+    for (const key of Object.keys(job)) {
+      const token = key.replace(/~/g, '~0').replace(/\//g, '~1');
+      ref('/jobs/' + id + '/' + token, mgFile, '/jobs/' + i + '/' + token);
+    }
+    // Layout sheets are authoring evidence, separate from JSON source.files.
+    const file = 'D5/' + layoutSvg, bytes = fs.readFileSync(path.join(input, file));
+    const entry = manifest.files.find(f => f.path === 'design/' + file);
+    if (!entry) throw Error('source_manifest_missing: ' + file);
+    if (entry.sha256 !== sha(bytes)) throw Error('source_hash_mismatch: ' + file);
+    source.layoutSheets[id] = { source: file, sha256: sha(bytes), shipping: false, sourcePointer: '/jobs/' + i + '/layoutSvg' };
+    return [id, job];
   }));
   const cameras = ['cam.follow_work', 'cam.place_top', 'cam.chase_vehicle', 'cam.crane_cab', 'cam.crane_ext',
     'cam.ship_chase', 'cam.ship_bridge', 'cam.ladder_qte', 'cam.weld_overview', 'cam.weld_mask', 'cam.reverse_high'];

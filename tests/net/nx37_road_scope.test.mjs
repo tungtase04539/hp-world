@@ -1,23 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {spawnSync} from 'node:child_process';
+import {runRoadScopeChild} from '../helpers/nx37_road_scope.mjs';
 import {fileURLToPath} from 'node:url';
 import fs from 'node:fs';
 import {createHash} from 'node:crypto';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 
-// Keep this case independent of the new helper so the private BASE replay
-// reaches the original buildingsFileSHA256 assertion before any new imports.
-test('NX37 behavioral: existing E3 capture accepts legitimate current inputs', {timeout: 110_000}, () => {
-  const result = spawnSync(process.execPath, [
-    '--import', './tests/net/register.mjs', '--test', '--test-concurrency=1', '--test-reporter=tap',
-    'tests/net/traffic_cd12c_mapdata_scope.test.mjs',
-  ], {
-    cwd: root, timeout: 100_000, encoding: 'utf8', maxBuffer: 4 * 1024 * 1024,
-    // A nested runner must not inherit the parent's name filter or worker mode.
-    env: Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('NODE_TEST_'))),
-  });
+// The existing consumer owns an explicit runner and awaits its worker teardown.
+// Its original assertions and complete three-test inventory remain mandatory.
+test('NX37 behavioral: existing E3 capture accepts legitimate current inputs', {timeout: 110_000}, async t => {
+  const result = await runRoadScopeChild({signal: t.signal, onResult: row => {
+    const {stdout, stderr, ...lifetime} = row;
+    t.diagnostic('NX37_CHILD ' + JSON.stringify(lifetime));
+  }});
   assert.ifError(result.error);
   assert.equal(result.status, 0, `existing production-capture scope test failed:\n${result.stdout}\n${result.stderr}`);
   assert.match(result.stdout, /# tests 3\b/);
