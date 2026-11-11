@@ -134,11 +134,11 @@ The T3 reload readiness failure is kept as FAIL. A timeout at helper line 132 is
 | test world | T1 | first | 2 | 1,-6 | 0 | 8 | 0 | 0 | 0 | PASS |
 | test world | T1 | second | 3 | 1,-6 | 7 | 3 | 0 | 0 | 0 | PASS |
 | test world | T3 | first | 2 | 0,-6 | 0 | 13 | 0 | 0 | 0 | PASS |
-| test world | T3 | second | isolated | four fixed buildings | not observed | not observed | not observed | not observed | no world | FAIL |
+| test world | T3 | second | not observed | not observed | not observed | not observed | not observed | not observed | not observed | FAIL |
 | world CLI | T1 | first | 3 | 1,-6 | 0 | 9 | 0 | 0 | 0 | PASS |
 | world CLI | T1 | second | 2 | 1,-6 | 6 | 1 | 0 | 0 | 0 | PASS |
 | world CLI | T3 | first | 2 | 0,-6 | 0 | 13 | 0 | 0 | 0 | PASS |
-| world CLI | T3 | second | isolated | four fixed buildings | not observed | not observed | not observed | not observed | no world | FAIL |
+| world CLI | T3 | second | not observed | not observed | not observed | not observed | not observed | not observed | not observed | FAIL |
 
 World health enters solo, streams a new LOD0 cell outside the Start cell, resumes six actual renders, then reloads the same profile/origin/context. Its CPU-only harness holds rAF during streaming and disables software MSAA; native clocks, workers, cache deadlines and production streaming remain active. It is functional persistence evidence, not GPU timing or visual evidence.
 
