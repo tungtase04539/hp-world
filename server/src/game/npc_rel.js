@@ -4,6 +4,7 @@ import {gameTime,gameHourFloat,vnDay} from '../../../js/shared/v2/clock.js';
 import {npcStateAt} from '../../../js/shared/v2/npc_schedule.js';
 import {applyRelEvent,relLevel,unlocks} from '../../../js/shared/v2/npc80/rel.js';
 import {freezeData} from '../../../js/shared/v2/econ.js';
+import {createNpcGift} from './v2/npc_gift.js';
 const fail=code=>freezeData({ok:false,code});
 const validCompletion=i=>typeof i.source==='string'&&/^[a-z][a-z0-9_]{0,40}$/.test(i.source)&&typeof i.completionId==='string'&&/^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,159}$/.test(i.completionId);
 const intentHash=(kind,i)=>createHash('sha256').update(JSON.stringify([kind,i.npcId??null,i.itemId??null,i.source??null,i.completionId??null])).digest('hex');
@@ -22,14 +23,16 @@ export const createNpcRel=Object.freeze(({db,records,anchors,paths,now=Date.now,
   for(const row of rows){const h=row.flags.g12??{};state.npcs[row.npc_id]={points:row.points,talkDays:h.talkDays??{},purchaseDays:h.purchaseDays??{},giftDays:h.giftDays??{}};Object.assign(state.completions,h.completions??{});}
   return state;
  };
+ const gifts=createNpcGift({db,records,anchors,now,authority,weather,bus,load,npcState});
  const state=async id=>{
   if(stopped)return fail('SERVICE_STOPPED');if(!isUuid(id))return fail('BAD_REQUEST');
-  const value=await load(db,id);return freezeData({ok:true,state:value,rows:Object.entries(value.npcs).map(([npcId,r])=>({npcId,points:r.points,level:relLevel(r.points),unlocks:unlocks(relLevel(r.points))})),giftAvailable:false});
+  const value=await load(db,id);return freezeData({ok:true,state:value,rows:Object.entries(value.npcs).map(([npcId,r])=>({npcId,points:r.points,level:relLevel(r.points),unlocks:unlocks(relLevel(r.points))})),giftAvailable:await gifts.available()});
  };
  async function command(kind,id,intent){
   if(stopped)return fail('SERVICE_STOPPED');
-  const allowed={talk:['npcId','requestId'],gift:['npcId','requestId','itemId'],trusted:['source','completionId','requestId']}[kind];
-  if(!isUuid(id)||!intent||Array.isArray(intent)||!isUuid(intent.requestId)||Object.keys(intent).some(k=>!allowed.includes(k))||kind!=='trusted'&&!byId.has(intent.npcId)||kind==='trusted'&&!validCompletion(intent)||kind==='gift'&&(typeof intent.itemId!=='string'||!intent.itemId||intent.itemId.length>100))return fail('BAD_REQUEST');
+  if(kind==='gift')return gifts.command(id,intent);
+  const allowed={talk:['npcId','requestId'],trusted:['source','completionId','requestId']}[kind];
+  if(!isUuid(id)||!intent||Array.isArray(intent)||!isUuid(intent.requestId)||Object.keys(intent).some(k=>!allowed.includes(k))||kind!=='trusted'&&!byId.has(intent.npcId)||kind==='trusted'&&!validCompletion(intent))return fail('BAD_REQUEST');
   const fingerprint=intentHash(kind,intent),completionKey=kind==='trusted'?intent.source+':'+intent.completionId:null;
   const committed=await db.tx(async q=>{
    const account=await q.one('SELECT id,status FROM accounts WHERE id=$1 FOR UPDATE',[id]);
@@ -43,7 +46,6 @@ export const createNpcRel=Object.freeze(({db,records,anchors,paths,now=Date.now,
    }
    const at=now(),day=gameTime(at).day;
    if(!Number.isSafeInteger(day))return {result:fail('INVALID_TIME')};
-   if(!result&&kind==='gift')result=fail('GIFT_UNAVAILABLE');
    if(!result&&kind==='talk'){
     const ctx=await authority?.(id);
     if(!ctx?.sessionId||ctx.canPlay!==true||ctx.dailyLimitReached||!['16-17','18+'].includes(ctx.age)||!Number.isFinite(ctx.position?.x)||!Number.isFinite(ctx.position?.z))result=fail('NO_SESSION');
@@ -92,5 +94,5 @@ export const createNpcRel=Object.freeze(({db,records,anchors,paths,now=Date.now,
   if(committed.emit&&!stopped){try{bus?.emit('v2.relationship.gain',committed.emit);}catch{}}
   return freezeData(committed.result);
  }
- return Object.freeze({state,talk:(id,intent)=>command('talk',id,intent),gift:(id,intent)=>command('gift',id,intent),trustedCompletion:(id,intent)=>command('trusted',id,intent),npcState,stop(){stopped=true;}});
+ return Object.freeze({state,talk:(id,intent)=>command('talk',id,intent),gift:(id,intent)=>command('gift',id,intent),trustedCompletion:(id,intent)=>command('trusted',id,intent),npcState,stop(){stopped=true;gifts.stop();}});
 });

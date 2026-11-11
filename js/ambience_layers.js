@@ -1,3 +1,4 @@
+import { localRandom } from './rng_local.js';
 // A21: sample-clock loops and a sparse, non-periodic event layer. No asset loader here.
 export const EVENT_LIMITS = [1, 2, 3, 4];
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -68,7 +69,7 @@ export function matchLoopOffset(buffer, previous, length, fade, random, eq = [])
 export class CrossfadeLoop {
   constructor(ctx, buffer, destination, options = {}) {
     this.ctx = ctx; this.buffer = buffer; this.options = options;
-    this.random = options.random || Math.random; this.sources = new Set(); this.stopped = false;
+    this.random = options.random || localRandom(0x414d424c); this.sources = new Set(); this.stopped = false;
     this.fade = Math.min(options.crossfade || 2.5, buffer.duration / 5);
     this.output = ctx.createGain(); this.output.gain.value = options.gain ?? 1;
     let tail = this.output; this.filters = [];
@@ -144,7 +145,7 @@ export function loadAmbienceRecipes() {
 }
 
 export class AmbienceScheduler {
-  constructor({ recipes, tier = 1, random = Math.random, available, play }) {
+  constructor({ recipes, tier = 1, random = localRandom(0x414d4253), available, play }) {
     this.recipes = recipes; this.limit = EVENT_LIMITS[clamp(Math.floor(tier), 0, 3)];
     this.random = random; this.available = available; this.play = play;
     this.due = new Map(); this.active = new Map(); this.pending = null;

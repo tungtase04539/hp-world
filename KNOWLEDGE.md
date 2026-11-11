@@ -13648,6 +13648,17 @@ NX05 (08/11): G15c producer có NX05_WORLD_MATERIAL_V1 + materialPort tuỳ ch�
 - Actor vẫn thiếu README.txt SHA256 `6dd040081c7ef2dd886d92ee0ccc40af113aa66321f1d1fff53c2fedb7f0637e` và MANIFEST layout XB7; năm DESIGN alias khác khớp. Chưa tạo registry/overlay/binding, chạy generation/probe/diag hoặc thêm numeric look. Báo cáo PARTIAL tại docs/XB10b_REPORT.md; inventory, self-review và288count rows null/UNMEASURED tại /work/evidence/xb10b/. no GPU timing, colour or Gate B claim.
 - Selector lượt hiện tại: TEST_SELECT pass=226 fail=14 files=17 ms=429485 skip=11. Ba file G3a/G3c/NX21 đỏ được đối chứng base/final cùng tên lỗi, cùng37pass/14fail/0skip/TODO và diagnostic predictor clipped390x844. Runtime brand scan865file,0hit/0stale giống base/final; scope/append/brand đạt với checker nguyên bản tăng buffer ngoài repo, native ENOBUFS giữ log. Chỉ ba tệp tài liệu đổi; generated8/8 giữ byte base, chưa có generator identity.
 
+## GBG3A (2026-11-11)
+
+- CPU SwiftShader fixed-final OFF T3 reproduces both historical GBG3 endpoint vectors exactly, with two identical full captures per revision. Both C1/day checks preserve all six hashes, permitting the reduced interior recipe. Every exported tree receives its own pinned lite assets and the identical GBG3 audio RNG patch.
+- All six first-parent transitions are c42dba626191 to 4adb2bc7ca51 (SENS1F), with exact first inner commit 6df16efe5aa8 (SENS1). The owning reports explicitly declare footprint/fabric/collider changes, so intended=yes. A future same-world comparison may pin BASE to 4adb2bc7ca51: its js tree and asset pin equal dca77711e1e6, and the measured six-field vector matches. This is a recommendation; no baseline, gate or hash exemption changed.
+- The 14 named files have P0/P1/P2 logs: nine pre-existing failures, two fixed files and three passing files; no introduced or later failure was measured. I1e proof remains a whole-file timeout failure, with late owned-worker stops retained. Optional NX21 P1/P2 repeats were not started after T+265. The selector result remains TEST_SELECT pass=330 fail=51 files=40 ms=1073127 skip=13; every failure is retained and classified against historical/base evidence.
+- findChangePoints recursively evaluates differing endpoint segments and preserves reached adjacent transitions; equal endpoint vectors can hide an unseen A-to-B-to-A excursion. Saved measurements retain revision, recipe and evaluator identity. See docs/GBG3A_REPORT.md and jobs-out/GBG3A/ for commands, evidence, invalid captures and host availability waits. Native ON admission remains open and owned by XB5b street-planner work.
+## GBFXc (2026-11-11)
+
+- Painter randomness must own a stream seeded by a fixed painter identity or stable content key. A globally seeded `Math.random` is insufficient after async boot work: Three UUIDs, fetch/worker completion and audio scheduling can change its prefix. Use `localRandom(seed)` from `js/rng_local.js` (the existing cleared-dirt uint32 LCG); do not use time or invocation order as a visual seed. Keep colours, alpha, density, dimensions and loops unchanged. Existing cleared-dirt/audio/warmup isolation stays intact.
+- Audit with `NODE_OPTIONS=--max-old-space-size=2048 node tools/qa/gfx/xb10_rng_audit.mjs --profiles T1,T3 --boots 2 --out /work/evidence/gbfxc/audit` (or `--views C4night`). It imports parity helpers, records shared RNG/Date callsite ordinals, strict RGBA and linked-GLSL hashes, and settled counts. One Chromium, sequential contexts. `compareRngTraces` preserves count and interleaving divergences; never filter callsites, re-baseline captures or apply the C4 noise option to acceptance.
+- The C4-only command and unchanged `xb2ch_compare identity` have different completeness contracts: identity requires16views even if its single C4 row is exact. Preserve the raw exit/result and report strict row equality separately; do not synthesize missing views. Final GBFXc outcome and software-renderer limits are in `docs/GBFXc_REPORT.md` and `/work/evidence/gbfxc/`.
 
 ## GBFXb (2026-11-11)
 
@@ -13673,3 +13684,10 @@ NX05 (08/11): G15c producer có NX05_WORLD_MATERIAL_V1 + materialPort tuỳ ch�
 
 - Hold display and system awake on the calling thread with SetThreadExecutionState(2147483651); release with 2147483648 in finally. Use decimal uint32 flags in PowerShell 5.1 to avoid signed 0x8000xxxx literals.
 - A fresh-process host-preflight dry run can shim git/node/python, stop on a dirty-tree sentinel, and inspect the previous held/released state without GPU work.
+
+## XB2cHFU3 (2026-11-11)
+
+- Real dGPU T3/T1 19:30 C2 fixed-ROI gates pass 4/4; T1 signsRight 1.083640193054659. T3 key shop-sign-stream-v2, uSignGlow 0.35 and no kitSignFaceGain marker.
+- Gate B remains NO-GO: phone context DPR3 does not establish renderer DPR3 (OFF 1, ON 1.5); PC/phone street residency 2/3 LOD0 is below ten. OFF graphics profile is null. Do not alter budgets or label incomplete observations PASS. Owner appearance stays PENDING-OWNER.
+- Shader occupied locations count matrix columns and array elements; exact gl_VertexID/gl_InstanceID INT/size1/location-1 are built-in identifiers with zero generic slots. Final dGPU links all true, highest generic slot14, no shader/GL/program fallback; native captures and init code were unchanged by the analyzer correction.
+- Clean five-matrix SwiftShader OFF identity passes the documented strict/labelled gate. Worker/cache results, exact clock/gap windows, selector line and failure classification evidence are in docs/XB2cHFU_REPORT.md; raw evidence C:/Users/Admin/hp-world-work/jobs-out/XB2cHFU3/. FULL GPU HTTP404 none observed; old two unidentified host404s remain unattributed. No runtime/cache/deadline edit.
