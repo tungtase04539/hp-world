@@ -171,8 +171,9 @@ export function createProcessAdapter({ platform, execPath, spawn, execFile, kill
   return {
     queryRunning: async ({ timeoutMs, remainingMs = () => timeoutMs, signal }) => {
       const budget = Math.min(timeoutMs, remainingMs());
+      // @(…): PowerShell 5.1 gives an EMPTY .Count for exactly one CIM instance (11/11: one oa_codex running ⇒ every new launch ERR_ADMISSION).
       if (platform === 'win32') return command('powershell', ['-NoProfile', '-Command',
-        "$ErrorActionPreference = 'Stop'; (Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'node.exe' -and $_.CommandLine -match 'oa_codex\\.mjs' }).Count"], budget, signal);
+        "$ErrorActionPreference = 'Stop'; @(Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'node.exe' -and $_.CommandLine -match 'oa_codex\\.mjs' }).Count"], budget, signal);
       // sys.mjs owns the ps format and command-line filters on POSIX hosts.
       return command(execPath, [fileURLToPath(new URL('../../phaseD/sys.mjs', import.meta.url)),
         'count', '--type', 'node', '--match', 'oa_codex\\.mjs'], budget, signal);

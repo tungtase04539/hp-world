@@ -6,11 +6,61 @@ import { freezeData } from '../../shared/v2/econ.js';
 import { vnDay } from '../../shared/v2/clock.js';
 import { getV2Enabled, solo } from '../registry.js';
 import { createSoloStoryFactsReader } from './story_facts.js';
+import { createSoloNpcCompletions } from './npc_completions.js';
 
-/** Solo authority, injected into the existing quest save/runtime by useV2. */
-export function createSoloOrigin({ getState, save, tables, now = Date.now, storyContext, registry = { enabled: getV2Enabled, solo } }) {
+/** Solo authority, injected into the existing quest save/runtime by useV2.
+ * @param {object} options
+ * @param {{accountId?:string, records:ReadonlyArray<object>}} [options.npcFacts] Trusted optional NPC records/account; defaults to the current registry's ready records and 'solo'.
+ */
+export function createSoloOrigin({ getState, save, tables, now = Date.now, storyContext, registry = { enabled: getV2Enabled, solo }, npcFacts }) {
   let api, lastAt = now(), wasActive = false, pendingS = 0;
+  let npcDrainScheduled = false, npcDraining = false;
   const snapshots = new WeakSet();
+  const drainNpcClaims = () => {
+    if (npcDraining || npcDrainScheduled) return;
+    npcDraining = true;
+    try {
+      if (registry.enabled() !== true || !api?.getDurableState) return;
+      // Never retain adapters/store across drains: boot, mode or ownership may
+      // have changed while the claim microtask was waiting.
+      const wallet = registry.solo('wallet'), owner = registry.solo('origin'), npc = registry.solo('npc');
+      const store = wallet?.store, accountId = npcFacts?.accountId === undefined ? 'solo' : npcFacts.accountId;
+      if (!store || !owner || !npc || npc.store !== store || typeof accountId !== 'string' || !accountId) return;
+      for (const host of [wallet, owner, npc, store]) {
+        if (('store' in host && host.store !== store) || ('current' in host && host.current() !== true) ||
+            ('accountId' in host && host.accountId !== accountId)) return;
+      }
+      if (storyContext !== undefined) {
+        const host = storyContext();
+        if (!host || host.store !== store || ('current' in host && host.current() !== true) ||
+            ('accountId' in host && host.accountId !== accountId)) return;
+      }
+      // owner.state() can call this adapter.state(); guard that re-entry while
+      // retaining the existing snapshot ownership check.
+      if (!snapshots.has(owner.state())) return;
+      const snapshot = npc.state();
+      if (snapshot?.status !== 'ready' || ('store' in snapshot && snapshot.store !== store) ||
+          ('accountId' in snapshot && snapshot.accountId !== accountId)) return;
+      const records = npcFacts === undefined ? snapshot.records : npcFacts.records;
+      if (!Array.isArray(records)) return;
+      if (registry.enabled() !== true || registry.solo('wallet') !== wallet || registry.solo('origin') !== owner ||
+          registry.solo('npc') !== npc || [wallet, owner, npc].some(host => 'current' in host && host.current() !== true)) return;
+      const result = createSoloNpcCompletions({ store, accountId, records, now,
+        getDurableState: () => api.getDurableState() }).drain();
+      if (result.applied > 0) {
+        const refreshed = npc.refresh?.();
+        refreshed?.catch?.(() => {});
+      }
+    } catch {
+      // The durable claim remains pending through unavailable hosts, rollback
+      // or a crash. A later state/tick/attach retries without paying the quest.
+    } finally { npcDraining = false; }
+  };
+  const scheduleNpcDrain = () => {
+    if (npcDrainScheduled) return;
+    npcDrainScheduled = true;
+    queueMicrotask(() => { npcDrainScheduled = false; drainNpcClaims(); });
+  };
   const enabled = () => {
     try { return storyContext !== undefined || registry.enabled() === true; }
     catch { return true; } // A failing flag resolver must not restore legacy done gates.
@@ -32,8 +82,9 @@ export function createSoloOrigin({ getState, save, tables, now = Date.now, story
     getState().onboarding?.spawnAtStation === false || Object.keys(getState().quests ?? {}).length);
   const progress = () => Object.values(getState().quests ?? {});
   const adapter = {
-    attach(questApi) { api = questApi; },
+    attach(questApi) { api = questApi; scheduleNpcDrain(); },
     state() {
+      drainNpcClaims();
       const origin = getState().v2?.origin ?? null, row = originRow(tables, origin);
       const snapshot = { origin, legacyAccount: legacy(), mentor: row?.mentor ?? null, items: structuredClone(getState().v2?.items ?? []),
         bonus: { groups: bonusGroups(tables, origin), remainingS: row ? Math.max(0, tables.economy.origin.firstPlayedHours * 3600 - played()) : 0,
@@ -66,6 +117,7 @@ export function createSoloOrigin({ getState, save, tables, now = Date.now, story
       if (getState().v2?.origin && wasActive && active && elapsed > 0 && elapsed <= 30) pendingS += elapsed;
       wasActive = active;
       if (pendingS >= 30 || !active) adapter.flush();
+      drainNpcClaims();
       return played();
     },
     flush() {
@@ -136,6 +188,7 @@ export function createSoloOrigin({ getState, save, tables, now = Date.now, story
         minutesWorkedToday: 0, earnedToday, accountAgeMs: Number.isFinite(firstPlay) ? Math.max(0, now() - firstPlay) : 0 });
     },
     claimChanges(q, row, money) {
+      if (q.v2?.pay) scheduleNpcDrain();
       if (!q.v2?.pay || !getState().v2?.origin) return {};
       return { v2: { ...getState().v2, earnings: [...(getState().v2.earnings ?? []),
         { questId: q.id, cycle: row.cycle, day: vnDay(now()), money }] } };
