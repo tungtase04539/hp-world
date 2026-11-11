@@ -12,7 +12,9 @@ import {ledger} from './quest3_store.js';
 import {createPassive} from './passive.js';
 import {v2bus} from './v2/bus.js';
 import {zoneOf} from '../../../js/shared/v2/world/objects.js';
+import {eventsHash} from '../../../js/shared/v2/jobs/score_util.js';
 export const SHOP_OCCUPANCY_SCHEMA = 'shop-occupancy/1';
+export const G8_UNPAID_CUSTOMER_ORDER = 'g8.unpaid-customer-order.v1';
 // Transport bounds, independent of ownership limits and economy rules.
 const MAX_ROWS=1000,MAX_BYTES=262144;
 export const shop4Fail=(code,status=409)=>{throw Object.assign(new Error(code),{status});};
@@ -22,6 +24,87 @@ const stamp=day=>Date.parse(day+'T00:00:00+07:00');
 const rows=async(q,sql,args=[]) => (await q.query(sql,args)).rows;
 const device=value=>value?createHash('sha256').update(value).digest('hex'):'';
 export function loadShop4Tables(){return Object.fromEntries(['economy','shops','fleet','jobs','places'].map(name=>[name,JSON.parse(fs.readFileSync(new URL(`../../../content/v2/${name}.json`,import.meta.url),'utf8'))]));}
+
+const unpaidFail=code=>{throw Object.assign(new Error(code),{code,status:409});};
+const unpaidTarget=(target,shift,order)=>target&&Object.keys(target).sort().join(',')==='food_id,lot_id,order_id,seam,shift_id'&&
+ target.seam==='g8u1'&&target.lot_id===shift.lot_id&&target.shift_id===shift.shift_id&&target.order_id===order.id&&target.food_id===order.foodId;
+const unpaidBinding=row=>({jobId:row.job_id,shopId:row.lot_id,claimSerial:String(row.claim_serial),
+ taskHash:createHash('sha256').update(shopFingerprint({task:row.task,startedAt:Number(row.started_at),jobId:row.job_id})).digest('hex'),
+ menuHash:createHash('sha256').update(shopFingerprint({shopType:row.data.shopType,price:row.data.price,priceFactor:row.data.priceFactor})).digest('hex')});
+const bindingMatches=(order,binding)=>Object.entries(binding).every(([key,value])=>order.quote_details?.[key]===value);
+function unpaidWindow(task,events,orderId){
+ const cues=task.cues.filter(c=>c.orderId===orderId),log=events.filter(e=>e.payload?.orderId===orderId);
+ const fromMs=Math.min(...cues.map(c=>c.visibleAtMs)),toMs=Math.max(...log.map(e=>e.atMs));
+ if(!Number.isFinite(fromMs)||!Number.isFinite(toMs)||fromMs<0||toMs<=fromMs||toMs>task.durationS*1000)unpaidFail('invalid_food_proof');
+ return {fromMs,toMs,eventsHash:eventsHash(log)};
+}
+// Earlier windows own their overlap; every attributed millisecond stays inside
+// its order's window. The remainder is still ordinary NPC counter time.
+function unpaidWindows(task,realOrders){
+ const ordered=[...realOrders].sort((a,b)=>a.fromMs-b.fromMs||a.toMs-b.toMs||
+  (a.orderId<b.orderId?-1:a.orderId>b.orderId?1:0));
+ let end=0,realMs=0;
+ const attributed=ordered.map(order=>{
+  const workMs=Math.max(0,order.toMs-Math.max(end,order.fromMs));end=Math.max(end,order.toMs);realMs+=workMs;
+  return {...order,seconds:workMs/1000};
+ });
+ const npcSeconds=(task.durationS*1000-realMs)/1000;
+ const total=()=>npcSeconds+attributed.reduce((sum,o)=>sum+o.seconds,0);
+ // Bound IEEE-754 addition too: 115.15 * 3 + 134.55 exceeds 480 by
+ // one rounding unit. Remove only that error, preserving G11's whole seconds.
+ for(let overrun=total()-task.durationS;overrun>0;overrun=total()-task.durationS){
+  const order=attributed.findLast(o=>o.seconds-Math.floor(o.seconds)>overrun);
+  if(!order)unpaidFail('invalid_food_proof');
+  order.seconds-=overrun;
+ }
+ return {version:G8_UNPAID_CUSTOMER_ORDER,realOrders:attributed,npcSeconds};
+}
+
+/** Read-only G8 evidence, using G11's q AFTER its sorted account locks. No wage
+ * or absence of a wage is evidence of unpaid work: only the private seam is. */
+export async function readUnpaidCustomerOrder(q,{sellerId,buyerId,lotId,shiftId,orderId,foodId,serviceOrderId}){
+ await q.query('SELECT pg_advisory_xact_lock(223001)');
+ const row=await q.one(`SELECT h.*,s.shift_id,s.task,s.started_at,s.last_seen_at,s.afk_ms,s.finished,s.job_id
+  FROM v2_shop4_holders h JOIN v2_shop4_shifts s
+   ON s.lot_id=h.lot_id AND s.account_id=h.account_id AND s.claim_serial=h.claim_serial
+  WHERE h.account_id=$1 AND h.lot_id=$2 AND s.shift_id=$3`,[sellerId,lotId,shiftId]);
+ if(!row?.open||row.data?.temporaryClosed)unpaidFail('shop_closed');
+ const order=row.task.orders.find(o=>o.id===orderId&&o.foodId===foodId);
+ if(!order||row.task.orders.filter(o=>o.id===orderId).length!==1)unpaidFail('unknown_order');
+ if(SHOP_TYPE_META[row.data.shopType]?.jobId!==row.job_id||row.task.jobId!==row.job_id||!row.task.foodIds.includes(foodId))unpaidFail('shop_changed');
+ const fromMs=Math.min(...row.task.cues.filter(c=>c.orderId===orderId).map(c=>c.visibleAtMs));
+ if(!Number.isFinite(fromMs)||fromMs<0||fromMs>=row.task.durationS*1000)unpaidFail('invalid_food_proof');
+ const binding=unpaidBinding(row);
+ const reused=await q.one("SELECT id FROM v2_service_order WHERE seller_id=$1 AND kind='eat' AND status='done' AND target->>'shift_id'=$2 AND target->>'order_id'=$3",[sellerId,shiftId,orderId]);
+ if(reused)unpaidFail('order_already_served');
+ if(!serviceOrderId)return {row,binding,fromMs};
+ const service=await q.one('SELECT * FROM v2_service_order WHERE id=$1',[serviceOrderId]);
+ if(!service||service.seller_id!==sellerId||service.buyer_id!==buyerId||service.kind!=='eat'||
+  service.status!=='open'||service.job_id!==row.job_id||!unpaidTarget(service.target,row,order)||!bindingMatches(service,binding))unpaidFail('shop_changed');
+ const submittedAt=Number(row.last_seen_at),createdAt=Number(new Date(service.created_at));
+ if(createdAt>=Number(row.started_at)+fromMs||Number(new Date(service.expires_at))<=submittedAt)unpaidFail('not_served');
+ const seam=await q.one('SELECT intent,result FROM v2_shop4_commands WHERE account_id=$1 AND request_id=$2',[sellerId,'g8u:'+shiftId]);
+ if(!row.finished||!seam)unpaidFail('not_served');
+ if(shopFingerprint(seam.intent)!==shopFingerprint({kind:'g8u_seam',shiftId})||seam.result?.version!==G8_UNPAID_CUSTOMER_ORDER||
+  Object.keys(seam.result).sort().join(',')!=='npcSeconds,realOrders,version'||!Array.isArray(seam.result.realOrders))unpaidFail('invalid_food_proof');
+ const submits=await rows(q,"SELECT intent,result FROM v2_shop4_commands WHERE account_id=$1 AND intent->>'kind'='counter_submit' AND intent->>'shiftId'=$2 AND result->>'ok'='true'",[sellerId,shiftId]);
+ if(submits.length!==1||!Array.isArray(submits[0].intent.events))unpaidFail('invalid_food_proof');
+ const events=submits[0].intent.events,ids=new Set(),serviceIds=new Set();
+ for(const real of seam.result.realOrders){
+  if(!real||Object.keys(real).sort().join(',')!=='buyerId,eventsHash,foodId,fromMs,orderId,quality,seconds,serviceOrderId,toMs'||
+   ids.has(real.orderId)||serviceIds.has(real.serviceOrderId)||!row.task.orders.some(o=>o.id===real.orderId&&o.foodId===real.foodId)||
+   !Number.isFinite(real.quality))unpaidFail('invalid_food_proof');
+  ids.add(real.orderId);serviceIds.add(real.serviceOrderId);
+  const window=unpaidWindow(row.task,events,real.orderId);
+  if(Object.entries(window).some(([key,value])=>real[key]!==value))unpaidFail('invalid_food_proof');
+ }
+ if(shopFingerprint(unpaidWindows(row.task,seam.result.realOrders))!==shopFingerprint(seam.result)||
+  submits[0].result.customers!==row.task.orders.length-ids.size)unpaidFail('invalid_food_proof');
+ const realOrder=seam.result.realOrders.find(o=>o.orderId===orderId);
+ if(!realOrder||realOrder.serviceOrderId!==serviceOrderId||realOrder.buyerId!==buyerId||realOrder.foodId!==foodId)unpaidFail('not_served');
+ return {row,binding,fromMs,events,realOrder};
+}
+
 export function createShop4({db,position=async()=>null,now=Date.now,tables=loadShop4Tables(),adapter,
  lotDoor=()=>null,frontDoors=()=>[],hotspots=()=>tables.places?.cartHotspots??[],weather=()=> 'clear',
  passive:sharedPassive,capSources=[],soState=async()=>null,bus=v2bus,transitGeo}={}){
@@ -155,13 +238,31 @@ export function createShop4({db,position=async()=>null,now=Date.now,tables=loadS
   if(!b.events.length||b.events.some(e=>!e||!Number.isFinite(e.atMs)||e.atMs<0||e.atMs>elapsedS*1000))shop4Fail('invalid_log');
   const so=await soState(q,id),task=shift.task,cap=dailyCap(tables.economy,Math.max(0,time-s.accounts[id].createdAt));
   const minutes=Number((await q.one(`SELECT COALESCE(sum((task->>'durationS')::numeric),0)/60 AS minutes FROM v2_shop4_shifts WHERE account_id=$1 AND job_id=$2 AND finished AND started_at>=$3`,[id,shift.job_id,stamp(vnDay(time))]))?.minutes??0);
-  const result=checked(counterShift(tables,adapter,{seconds:task.durationS,task,events:b.events,elapsedS,afkMs,dailyCap:cap,
-   earnedToday:await earnedToday(q,id,time),minutesWorkedToday:minutes,customers:task.orders.length,
-   orders:task.orders.map(o=>({orderId:o.id,foodId:o.foodId,jobId:shift.job_id,task,events:b.events,elapsedS,afkMs,soState:so}))}));
+  const serviceOrders=await rows(q,"SELECT * FROM v2_service_order WHERE seller_id=$1 AND kind='eat' AND target->>'lot_id'=$2 AND target->>'shift_id'=$3",[id,lot.id,b.shiftId]);
+  const binding=unpaidBinding({...shift,data:lot}),realOrders=[];
+  const orderArgs=o=>({orderId:o.id,foodId:o.foodId,jobId:shift.job_id,task,events:b.events,elapsedS,afkMs,soState:so});
+  for(const order of task.orders){
+   const matches=serviceOrders.filter(o=>unpaidTarget(o.target,shift,order));
+   if(!matches.some(o=>o.status==='open')||matches.some(o=>o.status==='done'))continue;
+   const fromMs=Math.min(...task.cues.filter(c=>c.orderId===order.id).map(c=>c.visibleAtMs));
+   const eligible=matches.filter(o=>o.status==='open'&&Number(new Date(o.expires_at))>time&&o.buyer_id!==id&&o.job_id===shift.job_id&&
+    Number(new Date(o.created_at))<Number(shift.started_at)+fromMs&&bindingMatches(o,binding));
+   if(eligible.length!==1||!adapter.menuFor({shopType:lot.shopType,jobId:shift.job_id,soState:so}).includes(order.foodId))continue;
+   let quality;
+   try{quality=adapter.serveCustomer(orderArgs(order));}
+   catch(error){shop4Fail(['not_learned','not_served','invalid_log','unknown_order'].includes(error.code)?error.code:'invalid_log');}
+   realOrders.push({serviceOrderId:eligible[0].id,buyerId:eligible[0].buyer_id,orderId:order.id,foodId:order.foodId,
+    ...unpaidWindow(task,b.events,order.id),quality});
+  }
+  const seam=unpaidWindows(task,realOrders),realIds=new Set(realOrders.map(o=>o.orderId)),npcOrders=task.orders.filter(o=>!realIds.has(o.id));
+  const result=checked(counterShift(tables,adapter,{seconds:seam.npcSeconds,task,events:b.events,elapsedS,afkMs,dailyCap:cap,
+   earnedToday:await earnedToday(q,id,time),minutesWorkedToday:minutes,customers:npcOrders.length,
+   orders:npcOrders.map(orderArgs)}));
   const sale=task.orders.length?checked(recordShopSale(tables,s,id,lot.id,time)):{state:s,moves:[]};
   const next=structuredClone(sale.state);next.lots[lot.id].reputation=(lot.reputation??0)+result.reputation;
   await pay(q,sale.moves);await save(q,s,next);
   if(result.pay)await ledger(q,id,`shop4_counter:${b.shiftId}`,'shop4_counter',result.pay,shift.job_id,'income');
+  await q.query('INSERT INTO v2_shop4_commands VALUES($1,$2,$3,$4)',[id,'g8u:'+b.shiftId,{kind:'g8u_seam',shiftId:b.shiftId},seam]);
   await q.query('UPDATE v2_shop4_shifts SET finished=true,afk_ms=$2,last_seen_at=$3 WHERE shift_id=$1',[b.shiftId,afkMs,time]);
   emits.push(['v2.shift.done',{accountId:id,shiftId:b.shiftId,jobId:shift.job_id,quality:result.quality,valid:true,amount:result.pay}]);
   return {ok:true,...result,shiftId:b.shiftId};
