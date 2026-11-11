@@ -13647,6 +13647,7 @@ NX05 (08/11): G15c producer có NX05_WORLD_MATERIAL_V1 + materialPort tuỳ ch�
 
 ## XB2cHFU3 (2026-11-11)
 
-- Real dGPU T3/T1 C2 19:30 fixed-ROI gates pass4/4; T1 signsRight1.083640193054659. T3 uses shop-sign-stream-v2, uSignGlow0.35 and no kitSignFaceGain marker.
-- Gate B remains NO-GO: requested phone context DPR3 yields renderer DPR1 OFF/1.5 ON; street residency PC2/phone3 LOD0 is below ten; OFF graphics profile null. Native images, link/reload/network audits and owner contact sheet are retained under C:/Users/Admin/hp-world-work/jobs-out/XB2cHFU3/. Appearance stays PENDING-OWNER. No runtime/cache/budget/deadline change.
-- Generic occupied slots include matrix columns and attribute arrays; exact ES gl_VertexID/gl_InstanceID INT/size1/location-1 consume none. Actual links all true, highest generic index14; no shader/GL/program fallback. See docs/XB2cHFU_REPORT.md for the final OFF, health and selected-test evidence.
+- Real dGPU T3/T1 19:30 C2 fixed-ROI gates pass 4/4; T1 signsRight 1.083640193054659. T3 key shop-sign-stream-v2, uSignGlow 0.35 and no kitSignFaceGain marker.
+- Gate B remains NO-GO: phone context DPR3 does not establish renderer DPR3 (OFF 1, ON 1.5); PC/phone street residency 2/3 LOD0 is below ten. OFF graphics profile is null. Do not alter budgets or label incomplete observations PASS. Owner appearance stays PENDING-OWNER.
+- Shader occupied locations count matrix columns and array elements; exact gl_VertexID/gl_InstanceID INT/size1/location-1 are built-in identifiers with zero generic slots. Final dGPU links all true, highest generic slot14, no shader/GL/program fallback; native captures and init code were unchanged by the analyzer correction.
+- Clean five-matrix SwiftShader OFF identity passes the documented strict/labelled gate. Worker/cache results, exact clock/gap windows, selector line and failure classification evidence are in docs/XB2cHFU_REPORT.md; raw evidence C:/Users/Admin/hp-world-work/jobs-out/XB2cHFU3/. FULL GPU HTTP404 none observed; old two unidentified host404s remain unattributed. No runtime/cache/deadline edit.
