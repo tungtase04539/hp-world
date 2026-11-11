@@ -224,16 +224,19 @@ export function createCityMaterial({kind,profile,msaa,render,pool,nrao,wetUnifor
  const uniforms={gfxTable:{value:pool.table},gfxAlbedo:{value:pool.texture},gfxNrao:{value:nrao?.texture??null},gfxWet:wetUniform,gfxDebug:{value:0},gfxNear:{value:render.t1NearM},gfxDetail:{value:[render.detail.frequency,...render.detail.fadeM,render.detail.strength]}};
  material.userData.gfx2=true;material.userData.gfx={poolKey:pool.key,kind,uniforms};
  material.customProgramCacheKey=()=>`gfx2:xb3:v1:${kind}:${profile}:${chunks.hash()}`;
- material.onBeforeCompile=shader=>{
-  const extra=chunks.uniforms();for(const k of Object.keys(extra))if(k in uniforms)throw Error('Reserved XB3 uniform '+k);Object.assign(shader.uniforms,uniforms,extra);
-  shader.vertexShader=replace(shader.vertexShader,'common','#include <common>\n'+VERTEX_PARS+'\n'+chunks.code('vertex_pars'));
+ material.onBeforeCompile=function(shader){
+  // NX54 clones already own a distinct program key. Inspect the compile
+  // receiver, leaving the borrowed page-library source and outdoor GLSL intact.
+  const scope={outdoor:this.userData.nx54?.route!=='converted'};
+  const extra=chunks.uniforms(scope);for(const k of Object.keys(extra))if(k in uniforms)throw Error('Reserved XB3 uniform '+k);Object.assign(shader.uniforms,uniforms,extra);
+  shader.vertexShader=replace(shader.vertexShader,'common','#include <common>\n'+VERTEX_PARS+'\n'+chunks.code('vertex_pars',scope));
   shader.vertexShader=replace(shader.vertexShader,'worldpos_vertex','#include <worldpos_vertex>\n'+VERTEX_END);
-  shader.vertexShader=replace(shader.vertexShader,'fog_vertex','#include <fog_vertex>\n'+chunks.code('vertex_end'));
-  shader.fragmentShader=replace(shader.fragmentShader,'common','#include <common>\n'+FRAGMENT_PARS+'\n'+chunks.code('frag_pars'));
+  shader.vertexShader=replace(shader.vertexShader,'fog_vertex','#include <fog_vertex>\n'+chunks.code('vertex_end',scope));
+  shader.fragmentShader=replace(shader.fragmentShader,'common','#include <common>\n'+FRAGMENT_PARS+'\n'+chunks.code('frag_pars',scope));
   for(const [target,code]of [['map_fragment',MAP_FRAGMENT],['roughnessmap_fragment',ROUGH_FRAGMENT],['metalnessmap_fragment',METAL_FRAGMENT],['normal_fragment_maps',NORMAL_FRAGMENT],['aomap_fragment',AO_FRAGMENT]])shader.fragmentShader=replace(shader.fragmentShader,target,code);
-  shader.fragmentShader=replace(shader.fragmentShader,'lights_fragment_end','#include <lights_fragment_end>\n'+chunks.code('light_end'));
+  shader.fragmentShader=replace(shader.fragmentShader,'lights_fragment_end','#include <lights_fragment_end>\n'+chunks.code('light_end',scope));
   shader.fragmentShader=replace(shader.fragmentShader,'opaque_fragment',DEBUG_FRAGMENT+'\n#include <opaque_fragment>');
-  if(chunks.code('fog'))shader.fragmentShader=replace(shader.fragmentShader,'fog_fragment',chunks.code('fog'));
+  if(chunks.code('fog',scope))shader.fragmentShader=replace(shader.fragmentShader,'fog_fragment',chunks.code('fog',scope));
  };
  material.onBeforeRender=(_renderer,_scene,_camera,geometry,object)=>{
   if(object?.instanceColor||object?._colorsTexture)throw Error('XB3 tint uses gfxTint; instanceColor/batchingColor is forbidden');
