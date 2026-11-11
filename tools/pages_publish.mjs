@@ -144,7 +144,7 @@ function atomic(c, file, bytes, opId = c.opId) {
 }
 function marker(c, root, expected = null) {
   const file = path.join(root, '.hpw_pages_tmp');
-  if (!stat(file)) fail(`${root} đã có nhưng không do build_pages tạo — không xoá.`);
+  if (!stat(file)) fail(`${root} đã có nhưng không do build_pages tạo (hoặc là tmp rỗng của bản build cũ bị ngắt) — không xoá; nếu chắc là rác của bản cũ, xoá tay một lần.`);
   let m;
   try { m = json(file); } catch { fail(`${root} không do build_pages tạo (malformed candidate marker)`); }
   if (!plain(m) || Object.keys(m).sort().join() !== 'opId,out,version' || m.version !== PAGES_PUBLISH_VERSION || m.out !== c.out || !uuid.test(m.opId) || (expected && expected !== m.opId)) fail(`${root} không do build_pages tạo (invalid candidate marker)`);
@@ -446,7 +446,9 @@ export function publishPagesCandidate(options) {
     }
     inspect(c, j);
     if (old) {
-      assertLease(c); rename(c.out, path.join(c.pub, 'old'));
+      assertLease(c);
+      try { rename(c.out, path.join(c.pub, 'old')); }
+      catch (e) { e.message = `Không đưa được bản cũ sang ${c.pub} — tắt http.server đang chạy trong ${c.out} rồi chạy lại (dữ liệu cũ còn nguyên): ${e.message}`; throw e; }
       assertLease(c); rename(c.marker, path.join(c.pub, 'old.build.json'));
     }
     j = persist(c, j, 'old-moved');
