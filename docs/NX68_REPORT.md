@@ -189,3 +189,7 @@ receipt; cancellation must not turn a pending authority operation into a
 completed one.
 
 STATUS: GO
+
+## Ghi chú reviewer (NXPe)
+
+Một lần chờ `So.ready` / `so.refresh` bị từ chối nay được coi là đã xong (settled) nhờ `untilAbort`: solo vẫn khởi động và trạng thái là `ready`, end/reconcile không còn reject. Bản gốc trả `unavailable`. Đây là hành vi CÓ CHỦ ĐÍCH (test hộp: đỏ trên base, xanh trên nhánh).
