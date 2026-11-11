@@ -1,3 +1,5 @@
+import { localRandom } from './rng_local.js';
+const audioRandom = localRandom(0x4e504341);
 import * as audio from './audio.js';
 import { makeHumanoid } from './character.js';
 import { tx, onLangChange } from './i18n.js';
@@ -243,7 +245,7 @@ export function buildNPCs(scene, world, playRadius = Infinity, questEntries = []
       const dx = playerPos.x - n.data.x, dz = playerPos.z - n.data.z;
       const dist = Math.hypot(dx, dz);
       if (dist < 6 && dist > 2 && (!n.audioAt || time > n.audioAt)) {
-        n.audioAt = time + 30 + Math.random()*20;
+        n.audioAt = time + 30 + audioRandom()*20;
         const query = audio.weatherVoice() ? { ideaId: 'I42', role:n.data.voiceRole } : n.data.id === 'xichlo' ? { ideaId:'I38',role:n.data.voiceRole } : { group:'greeting',situation:'passing_greeting',role:n.data.voiceRole };
         audio.say(query, { x:n.data.x, y:n.rig.group.position.y+1.5, z:n.data.z }, n.data.id, 0);
       }
