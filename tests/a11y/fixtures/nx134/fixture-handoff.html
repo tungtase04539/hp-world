@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Keyboard handoff to camera controls</title>
+<style>body{background:white;color:black;font:18px sans-serif}button,input{margin:12px;min-height:44px}button:focus-visible,input:focus-visible{outline:3px solid black}</style>
+<main id="fixture"><button id="phoneLauncher">Launcher</button><section id="phone" hidden role="dialog" aria-label="Local phone"><button id="phoneClose">Close phone</button><button id="open-camera">Camera</button></section><section class="u3-photo4" role="dialog" aria-label="Local camera" hidden><button data-coach="photo.back" id="camera-close">Close camera</button><label>Natural filter<input type="radio" name="filter" id="natural" checked></label><label>Soft filter<input type="radio" name="filter" id="soft"></label><button id="capture">Capture</button></section></main>
+<section id="unseen-owner" style="display:none" aria-hidden="true"></section>
+<script>
+const phone=document.getElementById('phone'),launcher=document.getElementById('phoneLauncher'),camera=document.querySelector('.u3-photo4');window.captures=0;
+launcher.onclick=()=>{phone.hidden=false;document.getElementById('phoneClose').focus();};
+document.getElementById('phoneClose').onclick=()=>{phone.hidden=true;launcher.focus();};
+document.getElementById('open-camera').onclick=()=>{phone.hidden=true;camera.hidden=false;document.getElementById('camera-close').focus();};
+const close=()=>{camera.hidden=true;launcher.focus();};document.getElementById('camera-close').onclick=close;
+document.addEventListener('keydown',event=>{if(event.key==='Escape'){document.getElementById('unseen-owner').hidden=true;launcher.focus();}});
+document.getElementById('capture').onclick=()=>window.captures++;
+camera.addEventListener('keydown',event=>{
+ if(event.key==='Escape'){event.preventDefault();close();}
+ if(event.key==='Tab'){
+  if(event.shiftKey&&document.activeElement.id==='camera-close'){event.preventDefault();document.getElementById('capture').focus();}
+  if(!event.shiftKey&&document.activeElement.id==='capture'){event.preventDefault();document.getElementById('camera-close').focus();}
+ }
+});
+</script></html>
