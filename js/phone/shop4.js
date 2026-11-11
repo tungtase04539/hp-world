@@ -75,7 +75,8 @@ export async function prepareShop4(ctx,params={},readyClient){
   if(!game.net?.online||!ready.ports?.request)throw Error('shop4_adapter_unavailable');
   const request=async(body,signal)=>unwrapPhoneResult(await ready.ports.request({method:body?'POST':'GET',path:'/v1/shop4'+(body?'/command':''),...(body?{body}:{}),
    signal:params.signal?AbortSignal.any([params.signal,signal]):signal}));
-  const account=ready.ports.account,net=game.net;
+  // Some borrowed ports expose only request(); bind those handles to the current net account.
+  const net=game.net,{account=net.economyAccountId?.()}=ready.ports;
   if(ready.signal)params={...params,signal:params.signal?AbortSignal.any([params.signal,ready.signal]):ready.signal};
   return clientHandle({tables:ready.content.tables,account,state:signal=>request(undefined,signal),command:request},null,params,
    ()=>enabled(ctx)&&game.net===net&&net.online&&net.economyAccountId?.()===account&&ready.current?.()!==false);

@@ -1,0 +1,5 @@
+{
+  "groups": [[{ "a/b~c": { "vi": "Chọn" } }]],
+  "name": { "vi": "Hải Phòng", "en": "Hải Phòng" },
+  "literal": { "vi": "globalThis.__nx127Executed = true", "en": "globalThis.__nx127Executed = true" }
+}
