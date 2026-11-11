@@ -14,7 +14,13 @@ export function createFoodPresentation(input) {
   const {root,scene,camera,renderer,look,profile,kit,clock,onAction,feedback}=input||{};
   if(!root||!scene?.add||!camera?.isPerspectiveCamera||!renderer||!FOOD_PROFILES.includes(profile)||look?.version!==1||!look.jobs||!look.stations||!look.frame||!look.budgets||!Array.isArray(look.foods)||!Array.isArray(look.states?.order)||typeof clock?.now!=='function')return foodError('food_presentation_ports_required');
   const hud=createFoodHud({root,look,profile,kit,clock,onAction,feedback});if(!hud.ok)return hud;
-  const original={position:camera.position.clone(),quaternion:camera.quaternion.clone(),up:camera.up.clone(),aspect:camera.aspect,fov:camera.fov,zoom:camera.zoom,view:camera.view?{...camera.view}:null};
+  // Capture each unit only when first written. Equality with the last write is
+  // a temporary lease: another owner may save our value and later return it.
+  const original={position:new THREE.Vector3(),quaternion:new THREE.Quaternion(),fov:0,aspect:0,view:null};
+  const originalView={},lastWrite={position:new THREE.Vector3(),quaternion:new THREE.Quaternion(),fov:0,aspect:0,view:{}};
+  let wrotePose=false,wroteFov=false,wroteView=false,externalAspect,hasExternalAspect=false;
+  const fitKey={fov:NaN,x:NaN,y:NaN,w:NaN,h:NaN,width:NaN,height:NaN};
+  let fitView=false,fitFov=false;
   const object=new THREE.Group();object.name='food-presentation';scene.add(object);
   // Host may supply exact room/actor usage. Otherwise the already rendered host
   // frame is conservatively treated as static and the D3 actor reserve remains.
@@ -53,23 +59,59 @@ export function createFoodPresentation(input) {
     if(!stationId||!hud.layout)return;
     const work=hud.layout.work,plan=stationCamera({station:look.stations[stationId],anchor,aspect:work.w/work.h,reducedMotion:hud.state.accessibility.reducedMotion});
     if(!plan.ok)return;
-    transition={fromPosition:camera.position.clone(),fromQuaternion:camera.quaternion.clone(),plan,started:clock.now()};
+    const destination=new THREE.Vector3().fromArray(plan.position),target=new THREE.Vector3().fromArray(plan.target);
+    const rotation=new THREE.Matrix4().lookAt(destination,target,camera.up);
+    transition={fromPosition:camera.position.clone(),fromQuaternion:camera.quaternion.clone(),destination,quaternion:new THREE.Quaternion().setFromRotationMatrix(rotation),plan,started:clock.now(),workWidth:work.w,workHeight:work.h,settled:false};
+  }
+  function ownsPose(){return !wrotePose||(camera.position.equals(lastWrite.position)&&camera.quaternion.equals(lastWrite.quaternion));}
+  function ownsFov(){return !wroteFov||camera.fov===lastWrite.fov;}
+  function copyView(to,from){
+    to.enabled=from.enabled;to.fullWidth=from.fullWidth;to.fullHeight=from.fullHeight;to.offsetX=from.offsetX;to.offsetY=from.offsetY;to.width=from.width;to.height=from.height;return to;
+  }
+  function ownsView(){
+    const v=camera.view,last=lastWrite.view;
+    return !wroteView||!!v&&v.enabled===last.enabled&&v.fullWidth===last.fullWidth&&v.fullHeight===last.fullHeight&&v.offsetX===last.offsetX&&v.offsetY===last.offsetY&&v.width===last.width&&v.height===last.height;
+  }
+  function observeAspect(){
+    // setViewOffset itself writes aspect. A host resize is a refit signal,
+    // rather than loss of the view lease; retain the host's latest value.
+    if(wroteView&&camera.aspect!==lastWrite.aspect){externalAspect=camera.aspect;hasExternalAspect=true;return true;}
+    return false;
   }
   function fitCamera(){
     if(!transition||!hud.layout)return;
-    const b=root.getBoundingClientRect(),work=hud.layout.work;camera.fov=transition.plan.fit.fovV;
+    const b=root.getBoundingClientRect(),work=hud.layout.work,fov=transition.plan.fit.fovV;
+    if(fitKey.fov!==fov||fitKey.x!==work.x||fitKey.y!==work.y||fitKey.w!==work.w||fitKey.h!==work.h||fitKey.width!==b.width||fitKey.height!==b.height){
+      fitKey.fov=fov;fitKey.x=work.x;fitKey.y=work.y;fitKey.w=work.w;fitKey.h=work.h;fitKey.width=b.width;fitKey.height=b.height;
+      fitView=true;fitFov=true;
+    }
+    const viewOwned=ownsView();if(viewOwned&&observeAspect())fitView=true;
+    let changedFov=false;
+    if(fitFov&&ownsFov()){
+      if(!wroteFov)original.fov=camera.fov;
+      camera.fov=fov;lastWrite.fov=camera.fov;wroteFov=true;fitFov=false;changedFov=true;
+    }
     // An expanded asymmetric frustum maps the fit to the T-WORK rectangle in
     // the host's existing full-size render, without scissor or another pass.
-    camera.setViewOffset(work.w,work.h,-work.x,-work.y,b.width,b.height);camera.updateProjectionMatrix();
+    if(fitView&&viewOwned){
+      if(!wroteView){original.view=camera.view?copyView(originalView,camera.view):null;original.aspect=camera.aspect;}
+      camera.setViewOffset(work.w,work.h,-work.x,-work.y,b.width,b.height);
+      copyView(lastWrite.view,camera.view);
+      lastWrite.aspect=camera.aspect;wroteView=true;fitView=false;
+    }else if(changedFov)camera.updateProjectionMatrix();
   }
   function updateCamera(nowMs){
-    if(!transition)return;fitCamera();const t=transition.plan.transition.durationMs===0?1:Math.max(0,Math.min(1,(nowMs-transition.started)/transition.plan.transition.durationMs));
+    if(!transition)return;
+    fitCamera();if(transition.settled)return;
+    const t=transition.plan.transition.durationMs===0?1:Math.max(0,Math.min(1,(nowMs-transition.started)/transition.plan.transition.durationMs));
+    if(!ownsPose()){if(t>=1)transition.settled=true;return;}
+    if(!wrotePose){original.position.copy(camera.position);original.quaternion.copy(camera.quaternion);}
     // Invert x of D5's cubic-bezier(.45,0,.2,1), then evaluate its y.
     let lo=0,hi=1,u=t;for(let i=0;i<12;i++){u=(lo+hi)/2;const x=3*(1-u)*(1-u)*u*0.45+3*(1-u)*u*u*0.2+u*u*u;if(x<t)lo=u;else hi=u;}
     const e=t===0?0:t===1?1:3*(1-u)*u*u+u*u*u;
-    const destination=new THREE.Vector3().fromArray(transition.plan.position),target=new THREE.Vector3().fromArray(transition.plan.target);
-    const rotation=new THREE.Matrix4().lookAt(destination,target,camera.up),quaternion=new THREE.Quaternion().setFromRotationMatrix(rotation);
-    camera.position.copy(transition.fromPosition).lerp(destination,e);camera.quaternion.copy(transition.fromQuaternion).slerp(quaternion,e);camera.updateMatrixWorld();
+    if(t>=1){camera.position.copy(transition.destination);camera.quaternion.copy(transition.quaternion);transition.settled=true;}
+    else {camera.position.copy(transition.fromPosition).lerp(transition.destination,e);camera.quaternion.copy(transition.fromQuaternion).slerp(transition.quaternion,e);}
+    lastWrite.position.copy(camera.position);lastWrite.quaternion.copy(camera.quaternion);wrotePose=true;camera.updateMatrixWorld();
   }
   function setStation(id,nextAnchor={}){
     if(dead||!Object.hasOwn(look.stations,id))return foodError('unknown_station');
@@ -110,14 +152,24 @@ export function createFoodPresentation(input) {
     removeServing(handle){if(dead||!servings.has(handle))return false;servings.get(handle).dispose();servings.delete(handle);let index=0;for(const s of servings.values())poseServing(s,index++);refreshSteam();return true;},
     update(nowMs){
       if(dead||!Number.isFinite(nowMs)||nowMs<lastNow)return;lastNow=nowMs;
-      const before=hud.layout;hud.update(nowMs);if(before!==hud.layout)cameraPlan();updateCamera(nowMs);parts.rieu?.update(nowMs);parts.steam?.update(nowMs);
+      hud.update(nowMs);
+      // Resize and setState may replace the layout between updates. Only its
+      // numeric work size affects D5's distance, never the layout's identity.
+      if(transition&&hud.layout&&(transition.workWidth!==hud.layout.work.w||transition.workHeight!==hud.layout.work.h))cameraPlan();
+      updateCamera(nowMs);parts.rieu?.update(nowMs);parts.steam?.update(nowMs);
       if(foodState==='served'&&servedAt!==null&&nowMs-servedAt>=20000&&!steamExpired){steamExpired=true;refreshSteam(nowMs);}
     },
     get budget(){return budget();},get state(){return hud.state;},get layout(){return hud.layout;},get liveCount(){return servings.size;},get lastBudget(){return lastBudget;},
     dispose(){
       if(dead)return;hud.dispose();dead=true;
       for(const s of servings.values())s.dispose();servings.clear();for(const p of Object.values(parts))p.dispose();parts={};object.removeFromParent();object.clear();
-      camera.position.copy(original.position);camera.quaternion.copy(original.quaternion);camera.up.copy(original.up);camera.aspect=original.aspect;camera.fov=original.fov;camera.zoom=original.zoom;camera.view=original.view;camera.updateProjectionMatrix();camera.updateMatrixWorld();
+      let projectionRestored=false;
+      if(wroteView&&ownsView()){
+        observeAspect();camera.view=original.view?{...original.view}:null;camera.aspect=hasExternalAspect?externalAspect:original.aspect;projectionRestored=true;
+      }
+      if(wroteFov&&ownsFov()){camera.fov=original.fov;projectionRestored=true;}
+      if(projectionRestored)camera.updateProjectionMatrix();
+      if(wrotePose&&ownsPose()){camera.position.copy(original.position);camera.quaternion.copy(original.quaternion);camera.updateMatrixWorld();}
     }
   };
 }
