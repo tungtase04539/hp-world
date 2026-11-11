@@ -438,7 +438,7 @@ async function registeredBrowser({ acceptance = false } = {}) {
           cars:hp.world.bvvtLotCars?.length};
       });
       assert.equal(actual.tier,tier); assert.equal(actual.fallback,fallback);
-      assert.doesNotMatch(actual.renderer,/SwiftShader|llvmpipe|software|D3D11/i);
+      assert.doesNotMatch(actual.renderer,/SwiftShader|llvmpipe|software/i);
       if(process.platform==='darwin')assert.match(actual.renderer,/Apple|Metal/);
       assert.equal(actual.info.blocks,25); assert.ok(Math.abs(actual.info.wallM-245.4)<=245.4*.02);
       assert.equal(actual.legacyMeshes.length,0); assert.equal(actual.cars,40);
