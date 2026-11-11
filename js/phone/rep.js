@@ -59,10 +59,10 @@ export const repViewModel=Object.freeze((apiBoard,{lang='vi',tab='job_skill',sco
  if(!online)return freezeData({...common,state:'offline',title:TEXT.offline[l],body:TEXT.online[l]});
  if(board.available===false)return freezeData({...common,state:'unavailable',title:TEXT.open[l]});
  const rows=(Array.isArray(board.rows)?board.rows:[]).filter(r=>r&&typeof r==='object').slice(0,REP_PROPOSALS.top).map(row=>rowModel(row,tab,l,scope));
- let pinned=null;
+ let pinned=null,pinnedRank=null;
  if(board.me?.unranked){const need=count(board.me.need)||REP_PROPOSALS.minShifts;pinned=l==='en'?`You are not ranked · need ${need} shifts in this job`:`Bạn chưa vào bảng · cần ${need} ca nghề này`;}
- else if(board.me){const me=rowModel(board.me,tab,l,scope);pinned=l==='en'?`You · rank ${me.rank} · ${me.valueText}`:`Bạn · hạng ${me.rank} · ${me.valueText}`;}
- return freezeData({...common,state:'ready',rows,podium:rows.slice(0,3),pinned,computedAt:Number.isSafeInteger(board.computedAt)?board.computedAt:null});
+ else if(board.me){const me=rowModel(board.me,tab,l,scope);pinnedRank=me.rank||null;pinned=l==='en'?`You · rank ${me.rank} · ${me.valueText}`:`Bạn · hạng ${me.rank} · ${me.valueText}`;}
+ return freezeData({...common,state:'ready',rows,podium:rows.slice(0,3),pinned,pinnedRank,computedAt:Number.isSafeInteger(board.computedAt)?board.computedAt:null});
 });
 export const voteCardModel=Object.freeze((votes,{lang='vi',scope='current'}={})=>{
  const l=langOf(lang),data=votes&&typeof votes==='object'?votes:{},limit=count(data.limit)||homeRule.voterLimit,remaining=Math.min(limit,count(data.remaining));
@@ -145,12 +145,12 @@ export function mount(host,ctx={},params={}) {
   if(model.state==='unavailable')view.card('LockedNote',{reason:TEXT.open[l]},content);
   else {
    if(model.podium.length){const podium=node(content,'div');podium.className='v2-rep-podium';podium.setAttribute('aria-label',TEXT.podium[l]);
-    for(const row of model.podium){const item=node(podium,'div');item.className='v2-rep-podium-item';node(item,'strong',String(row.rank));node(item,'span',row.name);if(row.club)node(item,'span',row.club);node(item,'span',row.valueText);}}
+    for(const row of model.podium){const item=node(podium,'div');item.className='v2-rep-podium-item';view.card('OrdinalRankBadge',{position:row.rank,podium:true},item);node(item,'span',row.name);if(row.club)node(item,'span',row.club);node(item,'span',row.valueText);}}
    if(!model.rows.length)view.card('EmptyState',{title:TEXT.empty[l],body:model.footnote,action:false},content);
    const list=node(content,'ol');list.className='v2-rep-rows';
-   for(const row of model.rows){const item=node(list,'li');node(item,'span',String(row.rank));node(item,'span',row.name);node(item,'span',row.club??'');node(item,'span',row.valueText);
+   for(const row of model.rows){const item=node(list,'li');view.card('OrdinalRankBadge',{position:row.rank},item);node(item,'span',row.name);node(item,'span',row.club??'');node(item,'span',row.valueText).className='v2k-standing-value';
     if(row.canVote)button(item,TEXT.vote[l],()=>void cast(row.subject));else if(tab==='nice_home'&&row.reasonText)node(item,'small',row.reasonText).className='v2-rep-reason';}
-   if(model.pinned)node(content,'p',model.pinned).className='v2-rep-pinned';
+   if(model.pinned){const pinned=node(content,'p');pinned.className='v2-rep-pinned';if(model.pinnedRank)view.card('OrdinalRankBadge',{position:model.pinnedRank,small:true},pinned);pinned.append(view.doc.createTextNode(model.pinned));}
   }
   if(voteData){const cardModel=voteCardModel(voteData,{lang:l,scope}),card=node(content,'section');card.className='v2-rep-card';
    node(card,'p',cardModel.label);node(card,'h3',cardModel.title);const visited=node(card,'div');visited.className='v2-rep-visited';
@@ -174,8 +174,6 @@ export function mount(host,ctx={},params={}) {
    if(!alive||epoch!==generation||!currentAccount())return;
    const model=repViewModel(apiBoard,{lang:l,tab:activeTab,scope:query.scope});drawControls();render(model,voteData);
    if(weekly){const day=Number.isSafeInteger(apiBoard.computedAt)?vnWeekday(apiBoard.computedAt):undefined;view.card('WeekStrip',{today:day===0?6:day===undefined?undefined:day-1},content);}
-   // G17 standings are ordinal positions. G14 RankBadge represents a career
-   // rank, which this producer does not return; keep the approved standings.
    if(!keepStatus)status.textContent='';
   } catch(error) {if(alive&&epoch===generation&&currentAccount()){view.error(error,refresh);content.replaceChildren();}}
  }

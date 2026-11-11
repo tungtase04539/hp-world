@@ -1,0 +1,33 @@
+{
+  "names": [
+    "queue recovers from lost submit acknowledgement and imports a real Git bundle once",
+    "bootstrap Git sync is idempotent and preserves the owner checkout on later setup",
+    "broken result pull cannot publish DONE; retry resumes by artifact digest",
+    "completion event is recovered if laptop stopped after .done rename",
+    "AFTER, PAUSE, and RAM reserve prevent starting work",
+    "return branch conflict is preserved and cannot produce DONE",
+    "an active local worktree branch cannot be moved even by a fast forward",
+    "unrelated hostq .done files using other shell fields do not break the Mac lane",
+    "Blender/Safari capability reserves the GPU even without an explicit GPU=1",
+    "artifact bytes must match their manifest before a branch or completion is published",
+    "malformed report and malicious artifact paths fail closed",
+    "unreviewed box bases are rejected before a host can execute them",
+    "queue parser never evaluates shell text and keeps host routing separate",
+    "attachments refuse credential paths, links, traversal, and scans deeper than four levels",
+    "path translation handles hp-world prefix inside hp-world-work correctly",
+    "Codex environment drops provider/API/Claude credentials",
+    "real GPU gate rejects software WebGL even if a context is created",
+    "Node 24 hooks redirect repo imports, Metal flags, and the legacy gpulock CLI entry",
+    "a live GPU holder cannot be stolen just because mtime is old",
+    "inherited GPU lease serializes siblings but permits nested descendants",
+    "dead GPU owner is recovered; forged inheritance cannot bypass a live owner",
+    "GPU lock cannot be reclaimed while a recorded child process is still alive",
+    "subprocess deadline terminates descendants rather than orphaning background work",
+    "selfcheck detects an orphan remote job and a dead/stale local loop"
+  ],
+  "baseAssertionCount": 75,
+  "addedNames": [
+    "NX86 explicit one-slot pool rejects a contender and restores its environment",
+    "NX86 explicit three-slot pool permits neighbors and rejects saturation"
+  ]
+}

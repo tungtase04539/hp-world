@@ -22,3 +22,5 @@
 .v2-rep button:disabled { color:var(--ink-2,#595959); cursor:default; }
 .v2-rep :focus-visible { outline:2px solid var(--ink,#222); outline-offset:2px; }
 .v2-rep-status:empty { display:none; }
+.i1-phone .v2-rep-rows li:not(:has(button,small)) { flex-wrap:nowrap; }
+.i1-phone .v2-rep-rows li:not(:has(button,small)) > span:not(.v2k-standing-value):not(.v2k-ordinal-rank-badge) { min-width:0; flex:1 1 0; }

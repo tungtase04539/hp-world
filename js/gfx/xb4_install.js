@@ -144,8 +144,11 @@ export function installMaterialPatches(Three,patches,{exclude=()=>false,isActorM
  }
  function selectedPatches(material,key) {
   if(isActorMaterial(material))return [];
+  // Both the port clone and its local G7 control belong to the indoor metal
+  // program. Neither may inherit the page's outdoor sky/light/weather hooks.
+  const homeMetal=material.userData?.nx54?.route==='converted'||key.startsWith('g7-taper-metal-');
   const s=stateFor(material);s.keyDepth++;
-  try{return ordered.filter(p=>p.appliesTo(material)&&!(key.startsWith('gfx2:xb3:')&&rank(p)!==0)&&!exclude(material,p));}finally{s.keyDepth--;}
+  try{return ordered.filter(p=>p.appliesTo(material)&&!((homeMetal||key.startsWith('gfx2:xb3:'))&&rank(p)!==0)&&!exclude(material,p));}finally{s.keyDepth--;}
  }
  function compileGetter() {
   const material=this,s=stateFor(material);
@@ -250,7 +253,7 @@ export function xb4Xb3Chunks(systems={}) {
   ['10',systems.sky?.patches?.flatMap(p=>p.xb3Chunks??[])??[]],
   ['20',systems.light?.patches?.flatMap(p=>p.xb3Chunks??[])??[]],
   ['30',[...(systems.weatherFx?.puddles?.xb3Chunks??[]),...(systems.weatherFx?.patches?.flatMap(weatherChunks)??[])]],
- ])for(const entry of entries)result.push({...entry,id:prefix+'-xb4h-'+entry.id});
+ ])for(const entry of entries)result.push({...entry,id:prefix+'-xb4h-'+entry.id,outdoorOnly:true});
  return result;
 }
 
