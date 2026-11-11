@@ -189,7 +189,7 @@ export function mountTalentApp(container,deps={}) {
    root.append(el('p',quote.kind==='paid'?withFee(offerKey,quote.fee):t(offerKey)));
    root.append(button(t('preview'),()=>{preview=true;allocation=[];selected=null;render();},busy||!!pending));
    if(preview)root.append(el('p',`${t('allocation')}: ${spent(allocation,catalog.nodes)} / ${snapshot.earnedPoints}`),button(t('reset'),()=>{allocation=[];render();},busy||!!pending));
-   const key=currentConsentKey,check=el('input');check.type='checkbox';check.checked=confirmed;check.disabled=busy||!!pending||quote.kind==='unavailable';check.onchange=()=>{if(!alive||accountChanged||busy||pending||key!==currentConsentKey||quote.kind==='unavailable')return;confirmed=check.checked;consentKey=confirmed?key:null;focusRender();};check.dataset.focus='consent';const label=el('label',quote.kind==='paid'?withFee(confirmKey,quote.fee):t(confirmKey));label.prepend(check);root.append(label);
+   const key=currentConsentKey,check=el('input');check.type='checkbox';check.checked=confirmed;check.disabled=busy||!!pending||quote.kind==='unavailable';check.onchange=()=>{if(!alive||accountChanged||busy||pending||key!==currentConsentKey||quote.kind==='unavailable')return;confirmed=check.checked;consentKey=confirmed?key:null;focusRender();};check.dataset.focus='consent';const label=el('label',quote.kind==='paid'?withFee(confirmKey,quote.fee):t(confirmKey),'talent-consent');label.prepend(check);root.append(label);
    root.append(button(t('apply'),()=>{if(canApply())return send('respec_apply',{nodes:[...allocation],primaryRole:null});},!canApply()));
    if(!preview)return;
   }
