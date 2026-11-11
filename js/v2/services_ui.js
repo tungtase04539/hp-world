@@ -63,76 +63,171 @@ const requestId=api=>api.requestId?.()??globalThis.crypto.randomUUID();
 function serviceContext(options){return {...options.ctx,lang:options.lang??options.ctx?.lang,solo:options.solo??options.ctx?.solo,...(options.game?{game:options.game}:{})};}
 const directEnabled=(options,ctx)=>ctx.game||ctx.v2?undefined:options.enabled??!!options.api;
 
+// Wire bodies and the quote belonging to an intent must outlive caller edits.
+const frozenCopy=value=>value&&typeof value==='object'?Object.freeze(Array.isArray(value)?value.map(frozenCopy):Object.fromEntries(Object.entries(value).map(([key,item])=>[key,frozenCopy(item)]))):value;
+const definite=error=>Number.isInteger(error?.status)&&error.status>=400&&error.status<500&&error.message!=='idempotency_conflict';
+
+/** I1 owns the mount/account; this state orders work within that lifetime.
+ * A rejected ambiguous send is still an unresolved intent, but has no flight.
+ * Only its explicit retry may send again. Reads never resolve that intent. */
+function mountOperations(view,api,{read,publish,readError,render}){
+ let action=null,readSeq=0,reading=false,flight=null,queued=null,errorOwner=null,disposed=false,close;
+ const closed=new Promise(resolve=>{close=resolve;});
+ const current=()=>!disposed&&view.current();
+ const sending=()=>action?.phase==='sending';
+ const owns=intent=>current()&&action===intent;
+ function clearError(){if(errorOwner){errorOwner=null;view.message('');}}
+ function fail(error,retry){
+  const owner={};errorOwner=owner;
+  view.error(error,async()=>{
+   if(!current()||errorOwner!==owner)return;
+   // send() already displays its own rejection. Do not let I1 replace that
+   // intent-bound retry with the default initializer after another failure.
+   try{return await retry();}catch{}
+  });
+ }
+ function refresh(){
+  if(!current())return Promise.resolve();
+  if(sending()){
+   if(!queued){let resolve;const promise=new Promise(done=>{resolve=done;});queued={promise,resolve};}
+   return queued.promise;
+  }
+  return readNow();
+ }
+ async function readNow(){
+  const seq=++readSeq;reading=true;clearError();render();
+  const latest=()=>current()&&seq===readSeq&&!sending();
+  try{const result=await Promise.race([Promise.resolve(read()).then(unwrapPhoneResult),closed]);if(latest())publish(result);}
+  catch(error){if(latest())readError(error,refresh);}
+  finally{if(latest()){reading=false;render();queued?.resolve();queued=null;}}
+ }
+ function reread(required){
+  if(!current())return;
+  if(queued||required)return refresh();
+ }
+ function begin(kind,body,context){
+  if(!current()||sending())return null;
+  const id=requestId(api);action={kind,requestId:id,body:frozenCopy({...body,requestId:id}),context:frozenCopy(context),phase:'sending'};
+  ++readSeq;reading=false;errorOwner=null;view.message('');return action;
+ }
+ function send(intent,call,acknowledge,reject,{readAfter=false,rethrow=false}={}){
+  if(!owns(intent)||!sending())return Promise.resolve();
+  if(flight)return flight.promise;
+  const marker={};flight=marker;clearError();render();
+  marker.promise=(async()=>{
+   let result;
+   try{result=await Promise.race([Promise.resolve(call(intent.body)).then(unwrapPhoneResult),closed]);}
+   catch(error){
+    if(!owns(intent))return;
+    flight=null;if(definite(error))action=null;
+    reject(error,intent);render();if(!sending())reread(false);
+    if(rethrow)throw error;return;
+   }
+   if(!owns(intent))return;
+   flight=null;intent.phase='committed';
+   try{acknowledge(result,intent);}
+   finally{if(owns(intent)){render();const pending=reread(readAfter);if(readAfter)await pending;}}
+   return result;
+  })();
+  return marker.promise;
+ }
+ view.own(()=>{disposed=true;++readSeq;reading=false;action=null;flight=null;close();queued?.resolve();queued=null;});
+ return {refresh,begin,send,fail,get action(){return action;},get sending(){return sending();},get reading(){return reading;}};
+}
+
 /** Public synchronous controller API. Integrated callers supply their game/ctx;
  * direct producer callers may still supply the existing explicit API. */
 export function mountServicePrompt(host,options={}){
  const {kind,seller={}}=options,ctx=serviceContext(options),lang=options.lang??ctx.lang??'vi',solo=options.solo??ctx.solo??(ctx.game?!ctx.game.net?.online:false),w=words[language(lang)];
- let refresh=async()=>{},complete=async()=>{},stop;
+ let refresh=async()=>{},complete=async()=>{},stop,initialized=false;
  stop=mountI1Phone(host,ctx,{}, {app:'service',title:'',enabled:directEnabled(options,ctx),async initialize(view){
   const api=options.api??(view.readyClient?.ports?{
    quote:body=>phoneRequest(view,'/v1/services',{action:'quote',...body}),start:body=>phoneRequest(view,'/v1/services',{action:'start',...body}),complete:body=>phoneRequest(view,'/v1/services',{action:'complete',...body}),
   }:null);
   if(!api)throw Error('service_api_unavailable');
-  let generation=0,busy=false,quote={},order=null,startId=null,completeId=null,status='';
+  let quote={},loaded=solo,order=null,orderQuote,status='';const completed=new Map();
+  const ops=mountOperations(view,api,{
+   read:()=>solo?quote:api.quote({kind,sellerId:seller.id,target:frozenCopy(seller.target??{})}),
+   publish:result=>{quote=frozenCopy(result);loaded=true;if(!ops.action)status='';},
+   readError:(error,retry)=>ops.fail(error,retry),render,
+  });
+  function start(){
+   if(!view.current())return;
+   let intent=ops.action;
+   if(ops.sending){if(intent.kind!=='start')return;}
+   else{
+    if(order||!loaded||!promptModel(kind,{quote,seller,lang,solo}).primary.enabled)return;
+    status='';intent=ops.begin('start',{kind,sellerId:seller.id,target:seller.target??{}},{quote});
+   }
+   if(!intent)return;
+   return ops.send(intent,body=>api.start(body),(result,committed)=>{
+    order=frozenCopy(result);orderQuote=committed.context.quote;status=w.started;view.message('');api.onStarted?.(result);
+   },error=>{status=w.retry;ops.fail(error,start);});
+  }
   function render(){
    if(!view.current())return;const m=promptModel(kind,{quote,seller,lang,solo});
    view.paint(view.content,()=>{
     const prompt=view.card('ServicePrompt',{kind,title:m.title,seller:seller.name,price:quote.price,
-     state:busy?'busy':m.blocked?'blocked':'ready',reason:solo?'solo':quote.blocked==='funds'?'funds':quote.blocked==='seller_busy'?'busy':'limit',
+     state:ops.sending||!loaded?'busy':m.blocked?'blocked':'ready',reason:solo?'solo':quote.blocked==='funds'?'funds':quote.blocked==='seller_busy'?'busy':'limit',
      limit:m.limitLine,actionLabel:m.primary.text,facts:m.facts.map(value=>({label:'',value}))});
     prompt.classList.add('v2-services');
     const primary=prompt.querySelector('[data-action="confirm"]');primary.disabled||=!!order;
-    primary.onclick=async()=>{
-     if(busy||order||!m.primary.enabled||!view.current())return;busy=true;render();startId??=requestId(api);
-     try{const result=unwrapPhoneResult(await api.start({kind,sellerId:seller.id,target:seller.target??{},requestId:startId}));if(view.current()){order=result;status=w.started;view.message('');api.onStarted?.(result);}}
-     catch(error){if(view.current()){status=w.retry;view.error(error,()=>primary.onclick());}}finally{busy=false;render();}
-    };
+    primary.onclick=start;
     prompt.querySelector('[data-action="later"]').onclick=()=>stop();
-    if(status){const message=view.node(view.content,'p',status);message.setAttribute('role','status');}
+    const text=status||(!loaded&&ops.reading?w.loading:'');
+    if(text){const message=view.node(view.content,'p',text);message.setAttribute('role','status');}
    });
   }
-  refresh=async()=>{
-   if(!view.current())return;const token=++generation;
-   if(!solo){busy=true;status=w.loading;render();try{const result=unwrapPhoneResult(await api.quote({kind,sellerId:seller.id,target:seller.target??{}}));if(view.current()&&token===generation){quote=result;status='';view.message('');}}
-    catch(error){if(view.current()&&token===generation){status=w.retry;quote={blocked:'seller_busy'};view.error(error,refresh);}}
-    finally{if(token===generation)busy=false;}}
-   render();
-  };
+  refresh=ops.refresh;
   complete=async(orderId=order?.id)=>{
-   if(!orderId||busy||!view.current())return;busy=true;completeId??=requestId(api);render();
-   try{const receipt=unwrapPhoneResult(await api.complete({orderId,requestId:completeId}));if(view.current()){status=buyerToast(kind,{quote,lang});view.message('');api.onDone?.(receipt);}return receipt;}
-   catch(error){if(view.current())view.error(error,()=>complete(orderId));throw error;}
-   finally{busy=false;render();}
+   if(!orderId||!view.current())return;
+   let intent=ops.action;
+   if(ops.sending){if(intent.kind!=='complete'||intent.body.orderId!==orderId)return;}
+   else{
+    if(completed.has(orderId))return completed.get(orderId);
+    status='';intent=ops.begin('complete',{orderId},{quote:order?.id===orderId?orderQuote:quote});
+   }
+   if(!intent)return;
+   return ops.send(intent,body=>api.complete(body),(receipt,committed)=>{
+    completed.set(orderId,receipt);status=buyerToast(kind,{quote:committed.context.quote,lang});view.message('');api.onDone?.(receipt);
+   },error=>ops.fail(error,()=>complete(orderId)),{rethrow:true});
   };
-  view.own(()=>{generation++;refresh=async()=>{};complete=async()=>{};});render();await refresh();
+  render();await refresh();if(view.current())initialized=true;
  }});
- return Object.freeze({ready:stop.ready,async refresh(){await stop.ready;return refresh();},async complete(id){await stop.ready;return complete(id);},destroy:stop});
+ return Object.freeze({ready:stop.ready,refresh(){return initialized?refresh():stop.ready.then(()=>refresh());},async complete(id){await stop.ready;return complete(id);},destroy:stop});
 }
 
 export function mountTill(host,options={}){
- const {lang='vi'}=options,w=words[language(lang)],ctx=serviceContext(options);let refresh=async()=>{};
+ const {lang='vi'}=options,w=words[language(lang)],ctx=serviceContext(options);let refresh=async()=>{},initialized=false;
  const stop=mountI1Phone(host,ctx,{}, {app:'till',title:w.till,enabled:directEnabled(options,ctx),async initialize(view){
   const passive=view.adapter('passive');
   const api=passive?{state:()=>({...passive.load(),passiveTotal:view.tables.shops?.passiveTotal}),collect:body=>passive.collect(body)}:options.api??(view.readyClient?.ports?{state:()=>phoneRequest(view,'/v1/services'),collect:body=>phoneRequest(view,'/v1/services',{action:'collect',...body})}:null);
   if(!api)throw Error('till_api_unavailable');
-  let state={},busy=false,generation=0,collectId=null,collected;
-  async function collect(){
-   if(busy||!view.current()||!(state.till?.total>0))return;busy=true;collectId??=requestId(api);render();
-   try{const receipt=unwrapPhoneResult(await api.collect({requestId:collectId}));if(!view.current())return;collected=receipt.amount;collectId=null;
-    const next=unwrapPhoneResult(await api.state());if(!view.current())return;state=next;view.message((language(lang)==='en'?'Collected ':'Đã thu ')+view.kit.money(collected));
-   }catch(error){if(view.current())view.error(error,collect);}finally{busy=false;render();}
+  let state={},loaded=false,collected;
+  const ops=mountOperations(view,api,{
+   read:()=>api.state(),publish:result=>{state=result;loaded=true;},
+   readError:(error,retry)=>ops.fail(error,retry),render,
+  });
+  function collect(){
+   if(!view.current())return;
+   let intent=ops.action;
+   if(ops.sending){if(intent.kind!=='collect')return;}
+   else{
+    if(!loaded||!(state.till?.total>0)||ops.action?.phase==='committed'&&ops.reading)return;
+    intent=ops.begin('collect',{});
+   }
+   if(!intent)return;
+   return ops.send(intent,body=>api.collect(body),receipt=>{
+    collected=receipt.amount;loaded=false;view.message((language(lang)==='en'?'Collected ':'Đã thu ')+view.kit.money(collected));
+   },error=>ops.fail(error,collect),{readAfter:true});
   }
   function render(){
    if(!view.current())return;view.paint(view.content,()=>{
-    const till=view.card('TillWidget',{state:busy?'collecting':undefined,value:state.till?.total,cap:state.cap,total:state.earned,totalCap:state.passiveTotal??state.cap,level:state.shopLevel,collected});
-    till.classList.add('v2-services','v2-till');const b=till.querySelector('[data-action="collect"]');if(b){b.disabled||=busy;b.onclick=collect;}
+    const till=view.card('TillWidget',{state:ops.sending?'collecting':undefined,value:state.till?.total,cap:state.cap,total:state.earned,totalCap:state.passiveTotal??state.cap,level:state.shopLevel,collected});
+    till.classList.add('v2-services','v2-till');const b=till.querySelector('[data-action="collect"]');if(b){b.disabled||=!loaded||ops.sending||ops.action?.phase==='committed'&&ops.reading;b.onclick=collect;}
    });
   }
-  refresh=async()=>{if(!view.current())return;const token=++generation;busy=true;
-   try{const result=unwrapPhoneResult(await api.state());if(view.current()&&token===generation){state=result;view.message('');}}
-   catch(error){if(view.current()&&token===generation)view.error(error,refresh);}finally{if(token===generation)busy=false;render();}
-  };
-  view.own(()=>{generation++;refresh=async()=>{};});await refresh();
+  refresh=ops.refresh;await refresh();if(view.current())initialized=true;
  }});
- return Object.freeze({ready:stop.ready,async refresh(){await stop.ready;return refresh();},destroy:stop});
+ return Object.freeze({ready:stop.ready,refresh(){return initialized?refresh():stop.ready.then(()=>refresh());},destroy:stop});
 }

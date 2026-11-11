@@ -4,6 +4,8 @@
 ## GBG3 — calibrated real-GPU follow-up
 
 GBG3 attempted three 240-row BASE matrices and one 240-row candidate native ON matrix. Complete 60-frame observations by run: 239/240/240/240. Hardware A/A calibration is invalid; 0/240 overall cells pass. Owner readiness/activation/budget failures remain binding. See [GBG3_REPORT.md](GBG3_REPORT.md) and [native summary](../jobs-out/GBG3/street-summary.json).
+
+GBG3FU identifies the synchronous kerb/market/envelope pole-scan hotspot with fresh CDP CPU stacks. Native admission still fails the unchanged 300 ms gate; box functional entry is not street activation. Historical pre-GBG3 attribution/test comparison is limited by the one-commit export. See the GBG3FU section of [GBG3_REPORT.md](GBG3_REPORT.md).
 <!-- /GBG3 evidence -->
 
 ## GBG2 host measurement (2026-11-10)
@@ -275,4 +277,4 @@ Historical status (superseded by GBG1): STATUS: PARTIAL: capture stopped at 273/
 
 Historical status (superseded by GBG3): STATUS: NO-GO: GBG2 native planner still rejects the 300 ms gate; BASE A/A fails and blocks candidate capture; street activation/budget rows remain uncleared; see docs/GBG2_REPORT.md
 
-STATUS: NO-GO: GBG3 native ON owner gates remain uncleared; incomplete evidence blocks calibration; see docs/GBG3_REPORT.md
+STATUS: NO-GO: GBG3FU diagnoses kerb/market CPU stall; native ON admission/owner gates and calibration remain failed or incomplete; see docs/GBG3_REPORT.md

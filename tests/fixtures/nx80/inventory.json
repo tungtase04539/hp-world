@@ -1,0 +1,10 @@
+{
+  "tests/ld_queue_server.test.mjs": ["disposable capacity 2: burst and two tabs preserve cap, reconnect preserves session and durable balance/progress"],
+  "tests/ld_queue_frontage.test.mjs": ["mandatory content has no frontage requirement, and all leased fronts leave story/jobs/party APIs usable"],
+  "tests/nx80_queue_fixture_isolation.test.mjs": [
+    "queue consumer cleans interrupted client setup and runs a fresh fixture",
+    "frontage consumer cleans interrupted lease setup and runs a fresh fixture",
+    "owned runner rejects substantive assertion, early exit, absent result and late nonzero exit",
+    "real disposable frontage service preserves owner refusal and exact lease expiry"
+  ]
+}
