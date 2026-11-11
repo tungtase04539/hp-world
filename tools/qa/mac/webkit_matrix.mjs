@@ -9,7 +9,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 // Native Safari only. Importing this module does no IO, environment inspection,
 // lease acquisition, server work, or browser work. The analyzers also run on Linux.
-const BASE_SHA = '786ed481ea842c8ca14ea1290909c1f0adc53393';
+const BASE_SHA = 'a240d000a5c1c6a82e3d403c1ed4917a7cdb2189';
 const ERROR_TYPES = new Set(['error', 'unhandledrejection', 'console.error',
   'worker-error', 'worker-message-error', 'shader-compile', 'shader-link', 'program-error']);
 const PROFILE_TIERS = Object.freeze({ T0: 0, T1: 1, T2M: 2, T2: 2, T3: 3 });
@@ -21,6 +21,17 @@ export function validateSourceChanges(baseIsAncestor, changed) {
   if (baseIsAncestor !== true) return ['Dispatch base is not an ancestor of checkout HEAD'];
   if (!Array.isArray(changed) || changed.some(file => typeof file !== 'string')) return ['Changed-file inventory unavailable'];
   return changed.filter(file => !OWNED_FILES.has(file)).map(file => `Measured input differs from dispatch base: ${file}`);
+}
+
+/** Unknown desktop state cannot admit a headed performance capture. */
+export function validateDesktopState(state) {
+  const problems = [];
+  if (state?.screenLockKeyPresent !== false || state?.consoleLocked !== false)
+    problems.push('console locked or lock state unavailable');
+  if (state?.displayError !== 0 || !Array.isArray(state?.displays) ||
+      !state.displays.some(display => display?.online === true && display.active === true && display.asleep === false))
+    problems.push('no confirmed awake active display');
+  return problems;
 }
 
 /** Only an identical explicit eventId denotes one event seen by two observers.
@@ -95,10 +106,11 @@ export function inheritedSlotCount(dir, configured) {
 export function canReclaimSafari(observed, current, states) {
   if (!observed || !current || !Number.isSafeInteger(current.pid) || current.pid <= 0 ||
       typeof current.token !== 'string' || !current.token ||
-      observed.pid !== current.pid || observed.token !== current.token) return false;
+      observed.pid !== current.pid || observed.token !== current.token ||
+      current.pids !== undefined && !Array.isArray(current.pids)) return false;
   const pids = [current.pid, ...(current.pids || [])];
-  if (!pids.every(pid => Number.isSafeInteger(pid) && pid > 0 && states.pids?.[pid] === 'dead')) return false;
-  return states.children === 'dead';
+  if (!pids.every(pid => Number.isSafeInteger(pid) && pid > 0 && states?.pids?.[pid] === 'dead')) return false;
+  return states?.children === 'dead';
 }
 
 export function requestPath(raw) {
@@ -214,6 +226,7 @@ export function assessMatrix(matrix) {
   const failures = [], claims = [];
   const fail = message => failures.push(message);
   if (matrix?.sourceSha !== BASE_SHA) fail('matrix source SHA is not dispatch base');
+  if (validateDesktopState(matrix?.desktop).length) fail('awake unlocked desktop not proven');
   if (matrix?.machine?.platform !== 'darwin' || matrix?.machine?.arch !== 'arm64' || matrix?.browser?.name !== 'safari' || matrix?.browser?.native !== true ||
       !matrix?.browser?.capabilities?.browserVersion) fail('native machine/browser metadata missing');
   for (const [name, count] of [['throw', 1], ['clean', 0]]) {
@@ -234,6 +247,8 @@ export function assessMatrix(matrix) {
     const pairProblems = validatePair(run, primary.actual);
     if (pairProblems.length) fail(`${run.id}: ${pairProblems.join('; ')}`);
     if (!primary.ready?.titleHidden || !primary.ready?.frameContext || run.v2 === 1 && primary.ready?.v2Enabled !== true) fail(`${run.id}: game readiness missing`);
+    if (run.v2 === 1 && (primary.ready?.entry?.ready !== true || primary.ready.entry.origin !== 'sinh_vien' ||
+        !primary.ready.entry.uiClosed || !primary.ready.entry.storyClosed)) fail(`${run.id}: origin/story readiness missing`);
     if (!Array.isArray(primary.samples) || !primary.samples.length) { fail(`${run.id}: samples missing`); continue; }
     const storage = primary.storage;
     if (!storage || storage.localStorageKeys !== 0 || storage.sessionStorageKeys !== 0 || storage.remainingDatabases !== 0 ||
@@ -244,7 +259,7 @@ export function assessMatrix(matrix) {
       if (JSON.stringify(schedule) !== JSON.stringify(Array.from({ length: 11 }, (_, i) => i * 60))) fail(`${run.id}: drive sample schedule/gap`);
       if (!(primary.drive?.distanceMeters > 1) || !primary.drive?.mounted) fail(`${run.id}: real drive unproven`);
       if (primary.durationMs < 600000) fail(`${run.id}: drive shorter than 600 seconds`);
-    } else if (!Array.isArray(primary.route) || primary.route.length !== 7 || primary.route.some((row, i) => row.id !== `C${i + 1}` ||
+    } else if (!Array.isArray(primary.route) || primary.route.length !== 7 || primary.samples.length !== 7 || primary.route.some((row, i) => row.id !== `C${i + 1}` ||
         ![row.camera?.x, row.camera?.z, row.camera?.yaw, row.groundY].every(Number.isFinite) || row.camera?.height !== 1.6 ||
         Math.abs(row.dwellSeconds - 180 / 7) > .001 || row.conditionsUsed?.time !== '10:00' || row.conditionsUsed?.weather !== 'clear') || primary.durationMs < 180000)
       fail(`${run.id}: C1-C7 180 second route incomplete`);
@@ -284,6 +299,9 @@ export function assessMatrix(matrix) {
           if (row.effective !== null || row.effectiveScale !== null || row.effectiveCap !== 60 || !/core disabled/i.test(row.statsCapReason || '')) fail(`${run.id}: disabled-core metadata invalid`);
         } else if (row.effective?.profile !== run.profile || !(row.effective?.scale > 0) || !(row.effective?.frameCap > 0) || row.stats?.cap !== row.effective.frameCap) fail(`${run.id}: effective pipeline/stats cap invalid`);
         if (!row.foreground || row.viewport?.width !== VIEWPORT.width || row.viewport?.height !== VIEWPORT.height || row.dpr !== matrix.dpr) fail(`${run.id}: viewport/DPR/foreground invalid`);
+        if (validateDesktopState(row.desktop).length) fail(`${run.id}: awake unlocked sample not proven`);
+        if (run.v2 === 1 && (row.entry?.ready !== true || row.entry.origin !== 'sinh_vien' || !row.entry.uiClosed || !row.entry.storyClosed))
+          fail(`${run.id}: blocking entry UI in sample`);
         if (run.drive && Math.abs(row.scheduleLagMs) > 2000) fail(`${run.id}: scheduled sample late`);
       }
     }
@@ -295,7 +313,7 @@ export function assessMatrix(matrix) {
   return { ok: failures.length === 0, failures: [...new Set(failures)], uncontendedPerformanceClaims: failures.length ? [] : claims };
 }
 
-// Everything below is runtime-only and invoked exclusively by main().
+// Host operations below are invoked only by main(); string fixtures/parsers stay pure.
 const pause = (ms, signal) => new Promise((resolve, reject) => {
   if (signal?.aborted) { reject(signal.reason); return; }
   const finish = () => { signal?.removeEventListener('abort', abort); resolve(); };
@@ -322,7 +340,26 @@ function childrenState(dir) {
   return 'unknown';
 }
 function ownerStates(dir, owner) {
+  if (owner?.pids !== undefined && !Array.isArray(owner.pids)) return { pids: {}, children: 'unknown' };
   return { pids: Object.fromEntries([owner?.pid, ...(owner?.pids || [])].map(pid => [pid, pidState(pid)])), children: childrenState(dir) };
+}
+
+function desktopState() {
+  try {
+  // Persist only the lock booleans and display state, never the IORegistry dump.
+  const registry = execFileSync('/usr/sbin/ioreg', ['-n', 'Root', '-d1', '-a'], { encoding: 'utf8', timeout: 5000, maxBuffer: 2 * 1048576 });
+  const flag = /<key>IOConsoleLocked<\/key>\s*<(true|false)\s*\/>/.exec(registry)?.[1];
+  const display = JSON.parse(execFileSync('/usr/bin/python3', ['-c', `import ctypes,json
+cg=ctypes.CDLL('/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics')
+ids=(ctypes.c_uint32*16)(); count=ctypes.c_uint32()
+rc=cg.CGGetOnlineDisplayList(16,ids,ctypes.byref(count))
+print(json.dumps({'displayError':rc,'displays':[{'id':ids[i],'asleep':bool(cg.CGDisplayIsAsleep(ids[i])),'active':bool(cg.CGDisplayIsActive(ids[i])),'online':bool(cg.CGDisplayIsOnline(ids[i]))} for i in range(count.value)]}))`], { encoding: 'utf8', timeout: 5000, maxBuffer: 65536 }));
+  return { at: new Date().toISOString(), screenLockKeyPresent: /<key>CGSSessionScreenIsLocked<\/key>/.test(registry),
+    consoleLocked: flag === undefined ? null : flag === 'true', ...display,
+    provenance: 'ioreg console flags; CoreGraphics CGGetOnlineDisplayList/CGDisplayIsAsleep/CGDisplayIsActive/CGDisplayIsOnline' };
+  } catch (error) {
+    return { at: new Date().toISOString(), screenLockKeyPresent: null, consoleLocked: null, displayError: null, displays: [], reason: error.message };
+  }
 }
 
 async function takeDirectoryLock(dir, who, timeoutMs, log, signal) {
@@ -337,6 +374,7 @@ async function takeDirectoryLock(dir, who, timeoutMs, log, signal) {
       let released = false;
       const release = () => {
         if (released) return true;
+        if (release.preventRelease) { log('lock-retained', { dir, reason: 'owned session DELETE not confirmed' }); return false; }
         if (lease.pids.some(pid => pidState(pid) !== 'dead') || childrenState(dir) !== 'dead') {
           log('lock-retained', { dir, reason: 'tracked driver/child alive or unknown' }); return false;
         }
@@ -486,9 +524,15 @@ async function nativeCompletion(work, log, signal) {
   }
 }
 
+export function parseWebContentProcesses(output) {
+  return String(output).split('\n').map(line => line.trim().match(/^(\d+)\s+(\d+)\s+(.+)$/))
+    .filter(match => match && +match[1] > 0 && /(?:WebKit\.WebContent|Safari Web Content)/i.test(match[3]))
+    .map(match => ({ pid: +match[1], ppid: +match[2], executable: match[3] }));
+}
 function webContentPids() {
-  const output = execFileSync('/bin/ps', ['-axo', 'pid=,ppid=,comm='], { encoding: 'utf8', timeout: 5000, maxBuffer: 2 * 1024 * 1024 });
-  return output.split('\n').map(line => line.trim().match(/^(\d+)\s+(\d+)\s+(.+)$/)).filter(match => match && /(?:WebKit\.WebContent|Safari Web Content)/i.test(match[3])).map(match => ({ pid: +match[1], ppid: +match[2], executable: match[3] }));
+  // WebContent's XPC executable path exceeds ps's default terminal width. Keep
+  // comm last and request unlimited width; never inspect process arguments.
+  return parseWebContentProcesses(execFileSync('/bin/ps', ['-ww', '-axo', 'pid=,ppid=,comm='], { encoding: 'utf8', timeout: 5000, maxBuffer: 2 * 1024 * 1024 }));
 }
 function rssSnapshot(baseline) {
   const result = { metric: 'RSS', unit: 'KiB', provenance: 'macOS ps -o rss= -p <WebContent PID>; per-process resident pages, includes shared memory; not JS heap or GPU memory',
@@ -526,7 +570,7 @@ async function installPageRuntime(options) {
   const { STREETS, ROADS_DT } = await import('/js/mapdata.js');
   const route = resolveRoute().filter(row => /^C[1-7]$/.test(row.id));
   const state = { ctx: null, frames: [], overflow: 0, frameCount: 0, runStart: null, complete: false,
-    route: [], timers: [], camera: null, driving: false, distanceMeters: 0, lastPosition: null, pathIndex: 1, lastMoved: performance.now(), programSeen: new Set() };
+    route: [], timers: [], camera: null, driving: false, distanceMeters: 0, lastPosition: null, pathIndex: 1, lastMoved: performance.now(), programSeen: new Set(), entryActions: [] };
   const core = options.profile !== 'LITE';
   const describe = () => core ? hp.gfx.pipeline?.describe() : null;
   const actual = () => ({ tier: hp.tier, gpu: hp.gpu, core: hp.gfx.flags?.on === true || !!hp.gfx.pipeline,
@@ -572,6 +616,16 @@ async function installPageRuntime(options) {
     hp.camera.updateMatrixWorld();
   });
   const stats = hp.gfx.stats;
+  const entryState = () => {
+    if (options.v2 !== 1) return { ready: true, origin: null, reason: 'v2 disabled; no v2 origin/story UI' };
+    const origin = state.ctx?.v2Origin?.state?.()?.origin ?? null;
+    const picker = document.querySelector('.v2-origin-layer .v2-origin');
+    const story = document.getElementById('v2-story-scene');
+    const uiClosed = !picker || picker.getClientRects().length === 0;
+    const storyClosed = state.originStoryObserved === true && story?.hidden === true;
+    return { ready: origin === 'sinh_vien' && uiClosed && storyClosed, origin, uiClosed, storyClosed,
+      actions: [...state.entryActions], reason: 'existing origin card/Start and chapter close controls; no seeded progress or chapter completion' };
+  };
   const snapshot = () => {
     for (const program of hp.renderer.info.programs || []) {
       if (program.diagnostics?.runnable === false && !state.programSeen.has(program.id)) {
@@ -589,7 +643,7 @@ async function installPageRuntime(options) {
       viewport: { width: innerWidth, height: innerHeight }, dpr: devicePixelRatio, userAgent: navigator.userAgent,
       hours: hp.dayNight?.hours ?? null, weather: hp.weather?.current ?? null,
       mounted: !!hp.vehicle(), velocity: hp.vehicle()?.vel ?? null,
-      frameCount: state.frameCount, effectiveScale: effective?.scale ?? null, effectiveCap: effective?.frameCap ?? 60 };
+      entry: entryState(), frameCount: state.frameCount, effectiveScale: effective?.scale ?? null, effectiveCap: effective?.frameCap ?? 60 };
   };
   window.__nx121 = {
     state, actual, snapshot,
@@ -602,6 +656,20 @@ async function installPageRuntime(options) {
         if (!getV2Enabled()) return { ready: false, titleHidden, frameContext: true, v2Enabled: false };
         const client = await whenV2Ready(state.ctx);
         if (client.enabled !== true) throw new Error('Enabled-v2 readiness did not resolve successfully');
+        const picker = document.querySelector('.v2-origin-layer .v2-origin');
+        if (picker?.getClientRects().length) {
+          const card = picker.querySelector('[data-origin="sinh_vien"]');
+          const start = picker.querySelector('.v2-origin-footer > button');
+          if (!state.originSelected && card && !card.disabled) { card.click(); state.originSelected = true; state.entryActions.push('origin.sinh_vien'); }
+          if (!state.originSubmitted && start && !start.disabled) { start.click(); state.originSubmitted = true; state.entryActions.push('origin.Start'); }
+        }
+        const story = document.getElementById('v2-story-scene');
+        if (story && !story.hidden && story.getClientRects().length) {
+          state.originStoryObserved = true;
+          story.querySelector(':scope > button:first-child')?.click();
+          state.entryActions.push('ch0.close');
+        }
+        if (!entryState().ready) return { ready: false, titleHidden, frameContext: true, v2Enabled: true, entry: entryState() };
       }
       return { ready: true, titleHidden, frameContext: !!state.ctx, v2Enabled: options.v2 === 1, ...snapshot() };
     },
@@ -640,6 +708,8 @@ async function installPageRuntime(options) {
   };
   return actual();
 }
+
+export function pageRuntimeSource() { return installPageRuntime.toString(); }
 
 async function reservePort() {
   const reservation = http.createServer();
@@ -703,7 +773,10 @@ export async function main(argv = process.argv.slice(2)) {
     // exit cannot await: bounded loopback DELETE, then only our driver PID. The
     // lock's own exit hook runs later and refuses release if the driver is alive.
     if (session?.sessionId && driverPort) {
-      try { execFileSync('/usr/bin/curl', ['--silent', '--max-time', '3', '-X', 'DELETE', `http://127.0.0.1:${driverPort}/session/${session.sessionId}`], { timeout: 4000, stdio: 'ignore' }); } catch {}
+      try {
+        const deleted = JSON.parse(execFileSync('/usr/bin/curl', ['--silent', '--fail', '--max-time', '3', '-X', 'DELETE', `http://127.0.0.1:${driverPort}/session/${session.sessionId}`], { timeout: 4000, encoding: 'utf8', maxBuffer: 65536 }));
+        if (Object.hasOwn(deleted, 'value') && !deleted.value?.error) { if (releaseSafari) releaseSafari.preventRelease = false; session = null; }
+      } catch {}
     }
     killOwnedSync(driver); killOwnedSync(awake);
     releaseSafari?.(); releaseGpu?.();
@@ -714,7 +787,7 @@ export async function main(argv = process.argv.slice(2)) {
     finalizing = (async () => {
       if (session?.sessionId) {
         try { await call('POST', `/session/${session.sessionId}/execute/sync`, { script: 'window.__nx121?.stop(); return true;', args: [] }, 5000, true); } catch {}
-        try { await call('DELETE', `/session/${session.sessionId}`, undefined, 15000, true); matrix.cleanup.sessionDeleted = true; log('session-deleted', { sessionId: session.sessionId }); session = null; }
+        try { await call('DELETE', `/session/${session.sessionId}`, undefined, 15000, true); matrix.cleanup.sessionDeleted = true; log('session-deleted', { sessionId: session.sessionId }); if (releaseSafari) releaseSafari.preventRelease = false; session = null; }
         catch (error) { matrix.cleanup.sessionDeleteError = error.message; log('session-delete-failed', { message: error.message }); }
       } else { matrix.cleanup.sessionDeleted = true; matrix.cleanup.sessionReason = 'No owned session allocated'; }
       if (driver) {
@@ -726,7 +799,11 @@ export async function main(argv = process.argv.slice(2)) {
       if (awake) { try { awake.kill('SIGTERM'); } catch {} await Promise.race([awakeDone, pause(2000)]); if (pidState(awake.pid) !== 'dead') killOwnedSync(awake); }
       matrix.cleanup.safariLockReleased = releaseSafari ? releaseSafari() : true;
       if (server) { await server.close(); matrix.cleanup.serverClosed = true; server = null; } else matrix.cleanup.serverClosed = true;
-      if (releaseGpu) { releaseGpu(); matrix.cleanup.gpuReleased = true; log('gpu-lease-released', { inherited: true }); } else matrix.cleanup.gpuReleased = true;
+      if (releaseGpu) {
+        const dir = releaseGpu.lockDir || releaseGpu.lease?.dir;
+        releaseGpu(); matrix.cleanup.gpuReleased = !!dir && !fs.existsSync(dir);
+        log('gpu-lease-released', { dir, released: matrix.cleanup.gpuReleased, inheritedParentRetained: true });
+      } else matrix.cleanup.gpuReleased = true;
     })();
     return finalizing;
   };
@@ -740,6 +817,9 @@ export async function main(argv = process.argv.slice(2)) {
     if (sourceProblems.length) throw new Error(sourceProblems.join('; '));
     git(root, ['diff', '--exit-code', BASE_SHA, '--', 'js', 'css', 'server', 'lib', 'content', 'assets', 'assets_lite', 'sw.js', 'index.html']);
     write('BASE_SHA.json', { sourceSha: BASE_SHA });
+    matrix.desktop = desktopState(); log('desktop-preflight', matrix.desktop);
+    const desktopProblems = validateDesktopState(matrix.desktop);
+    if (desktopProblems.length) throw new Error(`HOST_ENV ${desktopProblems.join('; ')}`);
     matrix.assets = await assetsCache(root, work, log, signal); write('preflight.json', { sourceSha: BASE_SHA, assets: matrix.assets, machine: matrix.machine });
     if (argv.includes('--prepare-only')) { log('prepare-only-complete', matrix.assets); return { prepared: true, assets: matrix.assets }; }
     for (const name of ['throw', 'clean']) fs.writeFileSync(path.join(out, `fixture-${name}.html`), overlayHTML(webKitFixture(name === 'throw'), { scope: 'fixture', runId: `__nx121/${name}.html`, seed: SEED }));
@@ -751,6 +831,8 @@ export async function main(argv = process.argv.slice(2)) {
     matrix.gpuLease = { inherited: { dir: inherited.dir, pid: inherited.pid, token: inherited.token }, args: metalArgs,
       reason: 'Native Safari uses WebKit system GPU; gpuChromeArgs() records the shared Metal policy; no Chromium launched' };
     releaseGpu = await acquireGpu('NX121 native WebKit matrix', 60000);
+    matrix.gpuLease.owned = { dir: releaseGpu.lease.dir, pid: releaseGpu.lease.pid, token: releaseGpu.lease.token };
+    log('gpu-lease-acquired', { ...matrix.gpuLease.owned, inheritedDir: inherited.dir });
     releaseSafari = await takeDirectoryLock(path.join(lockRoot, 'safari.lock'), 'NX121 native WebKit matrix', 1200000, log, signal);
     const baselinePids = new Set(webContentPids().map(row => row.pid));
     server = await overlayServer(root, matrix.assets.path, out, () => activeRun, log);
@@ -774,6 +856,7 @@ export async function main(argv = process.argv.slice(2)) {
       }
     }
     if (!session?.sessionId) throw new Error('Safari returned no sessionId');
+    releaseSafari.preventRelease = true;
     matrix.browser = { name: 'safari', native: true, capabilities: session.capabilities, sessionId: session.sessionId };
     log('session-created', matrix.browser);
     await call('POST', `/session/${session.sessionId}/timeouts`, { pageLoad: 120000, script: 30000, implicit: 0 });
@@ -832,7 +915,7 @@ export async function main(argv = process.argv.slice(2)) {
       ...['LITE', 'T1'].flatMap(profile => [0, 1].map(v2 => ({ id: `${profile}-v2-${v2}`, profile, v2, drive: true })))];
     for (const definition of runDefinitions) {
       signal.throwIfAborted();
-      const run = { ...definition, sourceSha: BASE_SHA, attempts: [] }; matrix.runs.push(run);
+      const run = { ...definition, sourceSha: BASE_SHA, machine: matrix.machine, browser: matrix.browser, attempts: [] }; matrix.runs.push(run);
       for (let index = 0; index < 2; index++) {
         activeRun = `${run.id}-attempt-${index}`;
         const durationMs = run.drive ? 600000 : 180000;
@@ -844,7 +927,7 @@ export async function main(argv = process.argv.slice(2)) {
         try {
           attempt.storage = await resetStorage();
           const url = buildCaseURL(server.port, run);
-          const config = { sourceSha: BASE_SHA, viewport: VIEWPORT, dpr: matrix.dpr, seed: SEED, url, flags: { qa: 1, gfx2: run.profile === 'LITE' ? '0' : 'core', v2: run.v2 },
+          const config = { sourceSha: BASE_SHA, assetsSha: matrix.assets.sha, viewport: VIEWPORT, dpr: matrix.dpr, seed: SEED, url, flags: { qa: 1, gfx2: run.profile === 'LITE' ? '0' : 'core', v2: run.v2 },
             storage: 'fresh owned loopback origin: local/session/IndexedDB/cache/cookies/SW cleared', weather: 'clear', time: '10:00', timefreeze: true,
             route: run.drive ? 'C2 resolved street motorbike ping-pong via official callMoto; no drive teleports' : 'resolveRoute C1-C7 walk; 180/7 seconds each',
             nativeSafari: true, appearance: 'male via existing choice button and Start', timing: 'gamehooks.on(frame) performance.now after frame limiter; existing gfx.stats cross-check' };
@@ -854,7 +937,7 @@ export async function main(argv = process.argv.slice(2)) {
           await navigate(url); await focus(); await viewport();
           const bootDeadline = Date.now() + 180000;
           while (!(await execute('return !!(window.__hp?.teleport && window.__hp?.gfx?.stats);'))) { if (Date.now() > bootDeadline) throw new Error('Game boot readiness timeout'); await pause(500, signal); }
-          attempt.actual = await asyncExecute(`return await (${installPageRuntime.toString()})(input);`, { profile: run.profile, v2: run.v2, drive: run.drive, durationMs });
+          attempt.actual = await asyncExecute(`return await (${pageRuntimeSource()})(input);`, { profile: run.profile, v2: run.v2, drive: run.drive, durationMs });
           const errors = validatePair(run, attempt.actual); if (errors.length) throw new Error(`Invalid profile pair: ${errors.join('; ')}`);
           await execute(`for(const dialog of document.querySelectorAll('dialog.demo-dialog[open]'))dialog.close();document.querySelector('#appearanceChoice [data-gender="male"]')?.click();document.getElementById('startBtn')?.click();return true;`);
           while (Date.now() <= bootDeadline) {
@@ -876,23 +959,27 @@ export async function main(argv = process.argv.slice(2)) {
             const { frames, events, ...snapshot } = data;
             append(traceFd, { sourceSha: BASE_SHA, configId, machine: matrix.machine, browser: matrix.browser.name,
               capturedAt: new Date().toISOString(), ...snapshot, ...contention, frames, events });
+            if (!data.foreground || data.viewport?.width !== VIEWPORT.width || data.viewport?.height !== VIEWPORT.height || data.dpr !== matrix.dpr)
+              throw new Error('HOST_ENV native foreground/viewport/DPR changed during measurement');
             const elapsed = data.elapsedMs;
             const isDriveSample = run.drive && index === 0 && nextSample <= 600 && elapsed >= nextSample * 1000;
             const scene = data.route?.at(-1)?.id;
             const isRouteSample = !run.drive && scene && scene !== previousScene;
             if (isDriveSample || isRouteSample) {
+              const desktop = desktopState(), problems = validateDesktopState(desktop);
+              if (problems.length) throw new Error(`HOST_ENV ${problems.join('; ')}`);
               const scheduledSeconds = isDriveSample ? nextSample : data.route.at(-1).scheduledSeconds;
               const file = `${run.id}-a${index}-${run.drive ? 't' + scheduledSeconds : scene}.png`;
               const row = { ...snapshot, sourceSha: BASE_SHA, configId, machine: matrix.machine, browser: matrix.browser, scheduledSeconds,
                 scheduleLagMs: elapsed - scheduledSeconds * 1000, errors: collectWebKitErrors(attempt.rawEvents),
-                gpuContention: contention.gpuContention, gpuObservations: contention.observations, webContentRSS: rssSnapshot(baselinePids),
+                desktop, gpuContention: contention.gpuContention, gpuObservations: contention.observations, webContentRSS: rssSnapshot(baselinePids),
                 screenshot: await screenshot(file), screenshotAt: new Date().toISOString() };
               attempt.samples.push(row); if (isDriveSample) nextSample += 60; previousScene = scene;
               log('sample', { run: run.id, index, scheduledSeconds, elapsedMs: elapsed, tier: row.tier, profile: row.profile, frames: data.frameCount, contention: contention.gpuContention, errors: row.errors.length });
               write('matrix.json', matrix);
             }
             final = data;
-            if (elapsed >= durationMs && (!run.drive || index !== 0 || nextSample > 600)) break;
+            if (elapsed >= durationMs && data.complete === true && (!run.drive || index !== 0 || nextSample > 600)) break;
             const nextBoundary = run.drive && index === 0 ? Math.min(nextSample * 1000, durationMs) : durationMs;
             const wait = Math.max(20, Math.min(5000, nextBoundary - elapsed));
             await pause(wait, signal);
@@ -909,7 +996,12 @@ export async function main(argv = process.argv.slice(2)) {
         } catch (error) {
           attempt.failure = error.message;
           try { const data = await execute('return window.__nx121 ? window.__nx121.drain() : window.__nx121Observers?.drain();'); if (data) { attempt.rawEvents.push(...(data.events || [])); append(traceFd, { failure: error.message, ...data }); } } catch {}
+          if (!signal.aborted) {
+            try { attempt.failureScreenshot = await screenshot(`${activeRun}-failure.png`); } catch (captureError) { attempt.failureScreenshotReason = captureError.message; }
+            try { attempt.failureProbe = await execute('return {url:location.href,titleHidden:document.getElementById("titleScreen")?.classList.contains("hidden"),bootText:document.getElementById("bootTxt")?.textContent,hasGame:!!window.__hp,visibility:document.visibilityState};'); } catch {}
+          }
           log('run-failed', { run: run.id, index, message: error.message });
+          if (/^HOST_ENV\b/.test(error.message)) throw error;
           signal.throwIfAborted();
         } finally { fs.closeSync(traceFd); attempt.endedAt = new Date().toISOString(); write('matrix.json', matrix); }
         if (!attempt.complete || index === 1 || !attempt.contention.some(row => row.gpuContention === 'contended')) break;

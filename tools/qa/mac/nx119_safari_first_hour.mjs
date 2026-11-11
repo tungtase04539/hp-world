@@ -2,7 +2,7 @@
 // NX119: native Safari only. Importing the verdict never starts host work.
 import {pathToFileURL} from 'node:url';
 
-const BASE_SHA = '184485a6785ab14bccdf12b9ca5f164cd81ef5ca';
+const BASE_SHA = '6156f82476de218774a3a04bb98bed17aa4e4237';
 const STEP_IDS = Object.freeze(['origin','ch0','accept-job','eat','rest']);
 const APP_IDS = Object.freeze(['jobs4','shop4','fleet','house','so','album','rep','origin','npc-contacts']);
 const QUERY = '?qa=1&gfx2=core&qaTier=1&qaProfile=T1&quality=lite&v2=1&server=off&time=10:00&timefreeze=1&weather=clear';
@@ -54,7 +54,7 @@ function evaluateFixture(value) {
 // errors without suppressing them, replacing responses, or changing game state.
 function installObservers(scope, endpoint) {
   const nativeError = console.error, NativeWorker = window.Worker;
-  const listeners = [], workers = new Set(), events = [];
+  const listeners = [], workers = new Set(), events = [], interactions = [];
   let serial = 0, overflow = false, disposed = false;
   const value = v => {
     if (v instanceof Error) return {name:v.name,message:v.message,stack:v.stack};
@@ -72,7 +72,13 @@ function installObservers(scope, endpoint) {
     // Keep an in-page copy too, so failed delivery cannot turn a red row green.
     void fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(row),keepalive:true}).catch(()=>{});
   };
-  const listen = (target,type,fn) => {target.addEventListener(type,fn);listeners.push(()=>target.removeEventListener(type,fn));};
+  const listen = (target,type,fn,options) => {target.addEventListener(type,fn,options);listeners.push(()=>target.removeEventListener(type,fn,options));};
+  listen(window,'click',event=>{
+    if(interactions.length>=1000)interactions.shift();
+    const target=event.target,control=target?.closest?.('button,input,[role="radio"]')??target;
+    interactions.push({at:new Date().toISOString(),type:'click',trusted:event.isTrusted,tag:control?.tagName??null,
+      id:control?.id??null,coach:control?.dataset?.coach??null,text:control?.textContent?.trim().slice(0,200)??null,x:event.clientX,y:event.clientY});
+  },true);
   listen(window,'error',event => send('error',{message:event.message ?? 'resource error',filename:event.filename ?? event.target?.src ?? null,
     line:event.lineno ?? null,column:event.colno ?? null,error:value(event.error)}));
   listen(window,'unhandledrejection',event => send('unhandledrejection',{reason:value(event.reason)}));
@@ -87,7 +93,7 @@ function installObservers(scope, endpoint) {
     });
     return worker;
   }});
-  window.__nx119 = {events,scope,installedAt:performance.now(),
+  window.__nx119 = {events,interactions,scope,installedAt:performance.now(),
     dispose() {disposed=true;for (const off of listeners.splice(0)) off();console.error=consoleError===console.error?nativeError:console.error;
       if (NativeWorker) window.Worker=NativeWorker;workers.clear();},
   };
@@ -104,9 +110,15 @@ function desktopState(host) {
   const text=host.execFileSync('/usr/sbin/ioreg',['-n','Root','-d','1','-a'],{encoding:'utf8',timeout:5000,maxBuffer:MiB});
   const flag=key=>{const value=new RegExp(`<key>${key}</key>\\s*<(true|false)\\s*/>`).exec(text)?.[1];return value===undefined?null:value==='true';};
   const consoleLocked=flag('IOConsoleLocked'),screenLocked=flag('CGSSessionScreenIsLocked');
-  const supported=consoleLocked!==null||screenLocked!==null;
+  // Current macOS omits both lock keys for an unlocked, logged-in console.
+  // An active console is required before interpreting their absence as unlocked.
+  const activeConsole=flag('kCGSSessionOnConsoleKey')===true&&flag('kCGSessionLoginDoneKey')===true;
+  const supported=consoleLocked!==null||screenLocked!==null||activeConsole;
+  const power=host.execFileSync('/usr/bin/pmset',['-g','assertions'],{encoding:'utf8',timeout:5000,maxBuffer:MiB});
+  const displayAwake=/Powerd - Prevent sleep while display is on/.test(power)?true:null;
   return {at:new Date().toISOString(),consoleLocked,screenLocked,locked:supported?consoleLocked===true||screenLocked===true:null,
-    supported,reason:supported?null:'IORegistry console lock flags unavailable'};
+    activeConsole,displayAwake,displayReason:displayAwake?null:'powerd did not confirm an awake display',
+    supported,reason:supported?null:'IORegistry active console/lock state unavailable'};
 }
 
 // Shared NYD wire protocol: safari.lock/owner.json {pid,token,pids}.
@@ -201,7 +213,8 @@ async function prepareAssets(host, assets, work, signal) {
   };
   if (complete()) {record('asset-cache-reuse',{target,sha:assets.sha});return target;}
   fs.mkdirSync(cacheRoot,{recursive:true});
-  const release = await takeDirectoryLock(host,path.join(cacheRoot,`${assets.sha}.publish.lock`),'NX119 asset publication',900000,signal);
+  // NYDc uses this same per-SHA namespace, including concurrent cold starts.
+  const release = await takeDirectoryLock(host,path.join(cacheRoot,`${assets.sha}.lock`),'NX119 asset publication',900000,signal);
   let temp;
   try {
     if (complete()) {record('asset-cache-reuse',{target,sha:assets.sha});return target;}
@@ -311,6 +324,7 @@ function snapshot() {
   const visible=el=>!!el&&!el.hidden&&!el.classList.contains('hidden')&&el.getClientRects().length>0&&getComputedStyle(el).visibility!=='hidden';
   const state = fn => {try{return fn()??null;}catch(error){return {readError:String(error)};}};
   const needs=state(()=>ready?.solo?.store?.get('v2needs:solo:state'));
+  const quan=state(()=>JSON.parse(localStorage.getItem('hp3d.quan.solo.v1')??'null'));
   const story=document.querySelector('#v2-story-scene'),origin=document.querySelector('.v2-origin-layer .v2-origin');
   const gl=hp?.renderer?.getContext(),ext=gl?.getExtension('WEBGL_debug_renderer_info');
   const description=state(()=>hp?.gfx?.pipeline?.describe());
@@ -331,6 +345,8 @@ function snapshot() {
     needs:needs?{bungNo:needs.hunger,suc:needs.energy,mode:needs.mode,at:needs.at,writtenAt:needs.writtenAt}:null,
     needsHUD:[...document.querySelectorAll('.v2-needs [role="progressbar"]')].map(el=>({label:el.getAttribute('aria-label'),value:el.getAttribute('aria-valuenow'),
       preciseValue:Number(el.style.getPropertyValue('--need-fraction'))*100})),
+    quan:quan?{stall:quan.stall,food:quan.food,localBalance:quan.balance}:null,
+    interior:state(()=>({active:game?.interior?.active??false,location:game?.interior?.snapshot?.location??null})),
     player:game?.pState?{x:game.pState.pos.x,y:game.pState.pos.y,z:game.pState.pos.z,sit:game.pState.sit===true,
       mounted:!!game.pState.mounted,phoneOpen:game.pState.phoneOpen===true,yaw:game.cam?.yaw??hp?.camYaw?.()??null}:null,
     weather:state(()=>({state:hp?.weather?.current?.state??null,clock:hp?.dayNight?.clockString??null,hours:hp?.dayNight?.hours??null})),
@@ -339,10 +355,13 @@ function snapshot() {
       mounted:[...document.querySelectorAll('#phoneScreen .i1-phone')].map(el=>el.dataset.app),
       skeletons:[...document.querySelectorAll('#phoneScreen [data-component="SkeletonRows"]')].filter(visible).length,
       errors:[...document.querySelectorAll('#phoneScreen [data-error],#phoneScreen [data-component="ErrorChip"]')].map(el=>({error:el.dataset.error??null,text:el.textContent})),
+      foodName:document.querySelector('#phoneScreen [data-coach="quan.name"]')?.value??null,
+      notices:[...document.querySelectorAll('#phoneScreen [role="status"]')].filter(visible).map(el=>el.textContent),
     },
     controls:[...document.querySelectorAll('button,[role="radio"]')].filter(visible).slice(0,150).map(el=>({id:el.id||null,
       text:el.textContent?.trim().slice(0,200),action:el.dataset.action??null,key:el.dataset.i1Key??null,disabled:!!el.disabled})),
     observer:{scope:window.__nx119?.scope??null,installedAt:window.__nx119?.installedAt??null,eventCount:window.__nx119?.events.length??null},
+    interactions:window.__nx119?.interactions?.slice(-25)??[],
   };
 }
 
@@ -419,17 +438,34 @@ async function safariDriver(host, signal, releaseSafari, releaseGpu) {
       navigate:url=>call('POST',prefix+'/url',{url},660000),
       async screenshot(name){const png=await call('GET',prefix+'/screenshot',undefined,30000);const bytes=Buffer.from(png,'base64');host.save(name,bytes);return name;},
       async key(key,duration=80){await actions([{type:'key',id:'nx119-keyboard',actions:[{type:'keyDown',value:key},{type:'pause',duration},{type:'keyUp',value:key}]}]);},
-      async click(selector) {
-        const hit=await execute(sel=>{
-          const candidates=[...document.querySelectorAll(sel)].filter(el=>!el.hidden&&!el.disabled&&el.getAttribute('aria-disabled')!=='true'&&getComputedStyle(el).visibility!=='hidden'&&el.getClientRects().length);
+      async text(selector,value){
+        const element=await call('POST',prefix+'/element',{using:'css selector',value:selector});
+        const id=element?.['element-6066-11e4-a52e-4f735466cecf'];
+        if(!id)throw Error('native text input element unavailable');
+        await call('POST',prefix+'/element/'+encodeURIComponent(id)+'/value',{text:value,value:Array.from(value)});
+        const actual=await execute(sel=>document.querySelector(sel)?.value,[selector]);
+        if(actual!==value)throw Error('native text entry was not retained');
+        record('native-text',{selector,length:value.length,verified:true});
+      },
+      async click(selector,text=null,method='actions') {
+        const hit=await execute((sel,text)=>{
+          const candidates=[...document.querySelectorAll(sel)].filter(el=>!el.hidden&&!el.disabled&&el.getAttribute('aria-disabled')!=='true'&&getComputedStyle(el).visibility!=='hidden'&&el.getClientRects().length&&
+            (text===null||el.textContent.trim()===text));
           if(candidates.length!==1)throw Error(`expected one visible enabled control (${sel}), got ${candidates.length}`);
           const el=candidates[0];el.scrollIntoView({block:'center',inline:'nearest'});const r=el.getBoundingClientRect();
           const x=Math.floor(r.x+r.width/2),y=Math.floor(r.y+r.height/2),top=document.elementFromPoint(x,y);
           if(x<0||y<0||x>=innerWidth||y>=innerHeight||!top||top!==el&&!el.contains(top))throw Error(`control is clipped or covered: ${sel}`);
-          return {x,y,tag:el.tagName,id:el.id,action:el.dataset.action??null,text:el.textContent?.trim().slice(0,200),bounds:{x:r.x,y:r.y,width:r.width,height:r.height}};
-        },[selector]);
-        record('native-click',{selector,...hit});
-        await actions([{type:'pointer',id:'nx119-pointer',parameters:{pointerType:'mouse'},actions:[{type:'pointerMove',duration:0,origin:'viewport',x:hit.x,y:hit.y},{type:'pointerDown',button:0},{type:'pointerUp',button:0}]}]);return hit;
+          const parts=[];for(let node=el;node&&node!==document.body;node=node.parentElement)parts.unshift(node.tagName.toLowerCase()+':nth-child('+([...node.parentElement.children].indexOf(node)+1)+')');
+          return {x,y,tag:el.tagName,id:el.id,action:el.dataset.action??null,text:el.textContent?.trim().slice(0,200),elementPath:'body > '+parts.join(' > '),bounds:{x:r.x,y:r.y,width:r.width,height:r.height}};
+        },[selector,text]);
+        record('native-click',{selector,method,...hit});
+        if(method==='element'||method==='keys'){
+          const element=await call('POST',prefix+'/element',{using:'css selector',value:hit.elementPath});
+          const elementURL=prefix+'/element/'+encodeURIComponent(element['element-6066-11e4-a52e-4f735466cecf']);
+          if(method==='keys')await call('POST',elementURL+'/value',{text:'\uE007',value:['\uE007']});
+          else await call('POST',elementURL+'/click',{});
+        }else await actions([{type:'pointer',id:'nx119-pointer',parameters:{pointerType:'mouse'},actions:[{type:'pointerMove',duration:0,origin:'viewport',x:hit.x,y:hit.y},{type:'pointerDown',button:0},{type:'pointerUp',button:0}]}]);
+        record('native-click-receipt',{selector,method,event:await execute(()=>window.__nx119?.interactions?.at(-1)??null)});return hit;
       },
     };
   } catch(error) {await close().catch(cleanup=>record('cleanup-error',{error:String(cleanup)}));throw error;}
@@ -488,25 +524,131 @@ async function openApp(browser,host,id) {
   },30000);
 }
 
-async function walkTo(browser,host,target,label,maxMs=240000) {
-  const begin=Date.now();let stalled=0,lastDistance=Infinity;
+async function openFoodStall(browser,host) {
+  const state=await browser.execute(snapshot);
+  if(state.phone.errors.length||state.originUI.visible||state.story.visible)throw Error('broken or blocking UI prevents food controls');
+  if(state.phone.visible)await browser.click('#phoneClose');
+  if(state.interior.active)await browser.click('.interiorControls button','Thực đơn / Nấu và phục vụ','keys');
+  else {await browser.click('#phoneLauncher');await browser.click('#phoneHome [data-app="quan"]');}
+  await host.until('food stall controls',()=>browser.execute(()=>!!document.querySelector('#phoneScreen .u3-apps4-quan')),15000);
+}
+
+async function leaveInterior(browser,host) {
+  const state=await browser.execute(snapshot);
+  if(state.phone.errors.length||state.originUI.visible||state.story.visible)throw Error('broken or blocking UI prevents returning to street');
+  if(state.phone.visible)await browser.click('#phoneClose');
+  if(state.interior.active){
+    await browser.click('.interiorControls button','Ra phố','keys');
+    await host.until('back on street',()=>browser.execute(()=>!window.__nx119Game.interior.active),15000);
+  }
+}
+
+async function eatThroughControls(browser,host,row) {
+  const state=await browser.execute(snapshot);
+  if(state.phone.errors.length)throw Error('broken phone UI blocks eating');
+  if(state.phone.visible)await browser.click('#phoneClose');
+  row.destination=await browser.executeAsync(async()=>{
+    const game=window.__nx119Game,p=game.pState.pos,{placeById}=await import('/js/shared/interior.js');
+    return game.interior.places.filter(v=>placeById(v.id)).map(v=>({id:v.id,x:v.x,z:v.z,kind:v.kind}))
+      .sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z))[0]??null;
+  });
+  if(!row.destination)throw Error('no published indoor food-stall entrance');
+  await walkTo(browser,host,row.destination,'food stall entrance',240000,4.2);
+  await openFoodStall(browser,host);
+  row.foodControls=await browser.screenshot('eat-controls.png');
+  await browser.click('#phoneScreen [data-coach="quan.name"]');await browser.text('#phoneScreen [data-coach="quan.name"]','Route QA');
+  row.dishId=await browser.execute(()=>document.querySelector('#phoneScreen select')?.value);
+  if(row.dishId!=='banh_da_cua')throw Error('fresh food-stall default recipe is unexpected');
+  row.rent=await browser.click('#phoneScreen button','Thuê gian trong nhà · 5.000 đ','keys');
+  row.rentResult=await browser.execute(snapshot);host.save('eat-rent-result.json',row.rentResult);
+  await host.until('owned indoor stall opened',async()=>{const s=await browser.execute(snapshot);return s.quan?.stall?.open&&s.quan.stall.mode!=='cart';},15000);
+  row.enter=await browser.click('#phoneScreen button','Vào quán trong nhà','keys');
+  await host.until('inside owned food stall',async()=>{const s=await browser.execute(snapshot);return s.interior.location==='quan:solo';},30000);
+  await openFoodStall(browser,host);
+  row.ingredients=await browser.click('#phoneScreen [data-coach="quan.ingredients"]',null,'keys');
+  await host.until('real ingredients purchase',async()=>{const s=await browser.execute(snapshot);return s.quan?.stall?.ingredients===5;},15000);
+  row.cook=await browser.click('#phoneScreen [data-coach="quan.cook"]',null,'keys');
+  await host.until('actual food minigame',()=>browser.execute(()=>!document.querySelector('#minigame')?.classList.contains('hidden')),15000);
+  row.gameplayScreenshot=await browser.screenshot('eat-gameplay.png');
+  row.recipe=[];
+  for(let index=1;index<=5;index++)row.recipe.push(await browser.click(`#mgGrid .mgItem:nth-child(${index})`));
+  row.cookConfirm=await browser.click('#mgCook');
+  await host.until('cooking minigame completed',()=>browser.execute(()=>document.querySelector('#minigame')?.classList.contains('hidden')),15000);
+  await host.until('real cooked serving',async()=>{const s=await browser.execute(snapshot);return s.quan?.stall?.stock===1;},15000);
+  await openFoodStall(browser,host);row.cookedScreenshot=await browser.screenshot('eat-cooked.png');
+  row.pack=await browser.click('#phoneScreen button','Cất một phần vào túi','keys');
+  await host.until('food bag contains serving',async()=>{const s=await browser.execute(snapshot);return s.quan?.food?.[row.dishId]===1;},15000);
+  row.beforeConsume=await browser.execute(snapshot);row.beforeConsumeScreenshot=await browser.screenshot('eat-consume-before.png');
+  row.control=await browser.click('#phoneScreen button','Ăn một phần','keys');
+  await host.until('actual serving consumed',async()=>{const s=await browser.execute(snapshot);return s.quan?.food?.[row.dishId]===0;},15000);
+  await host.pause(2200,host.signal);
+  row.afterConsume=await browser.execute(snapshot);row.afterConsumeScreenshot=await browser.screenshot('eat-consume-after.png');
+  row.consumption={confirmed:true,dishId:row.dishId,before:row.beforeConsume.quan.food[row.dishId],after:row.afterConsume.quan.food[row.dishId],
+    fullnessBefore:row.beforeConsume.needsHUD[0]?.preciseValue??null,fullnessAfter:row.afterConsume.needsHUD[0]?.preciseValue??null};
+  if(!(row.consumption.fullnessAfter>row.consumption.fullnessBefore))throw Object.assign(
+    Error('G10/I1: food bag consumed but fullness did not recover: '+JSON.stringify(row.consumption)),
+    {gameDefect:true,owner:'G10/I1 — js/phone/quan.js:107; js/v2/integration/solo.js:130-131'});
+}
+
+function planNativeWalk(target,arrival) {
+  const game=window.__nx119Game,hp=window.__hp,start=game.pState.pos,step=1;
+  const minX=Math.floor(Math.min(0,target.x-start.x)-24),maxX=Math.ceil(Math.max(0,target.x-start.x)+24);
+  const minZ=Math.floor(Math.min(0,target.z-start.z)-24),maxZ=Math.ceil(Math.max(0,target.z-start.z)+24);
+  const point=(x,z)=>({x:start.x+x*step,z:start.z+z*step});
+  const free=p=>game.surfaceY(p.x,p.z,start.y)>.32&&Math.abs(game.surfaceY(p.x,p.z,start.y)-start.y)<=1.2&&
+    !hp.footprints.blocked(p.x,p.z)&&game.world.isFree(p.x,p.z,.6);
+  const clear=(a,b)=>{const n=Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)/.35);for(let i=1;i<=n;i++)if(!free({x:a.x+(b.x-a.x)*i/n,z:a.z+(b.z-a.z)*i/n}))return false;return true;};
+  const heap=[],push=node=>{let i=heap.length;heap.push(node);while(i){const p=(i-1)>>1;if(heap[p].f<=node.f)break;heap[i]=heap[p];i=p;}heap[i]=node;};
+  const pop=()=>{const first=heap[0],last=heap.pop();if(heap.length){let i=0;while(i*2+1<heap.length){let k=i*2+1;if(k+1<heap.length&&heap[k+1].f<heap[k].f)k++;if(last.f<=heap[k].f)break;heap[i]=heap[k];i=k;}heap[i]=last;}return first;};
+  const nodes=new Map(),key=(x,z)=>x+','+z,heuristic=p=>Math.hypot(p.x-target.x,p.z-target.z);
+  const first={x:0,z:0,g:0,f:heuristic(start),parent:null};nodes.set(key(0,0),first);push(first);
+  let found=null,visited=0;
+  while(heap.length&&visited++<20000){
+    const node=pop();if(nodes.get(key(node.x,node.z))!==node)continue;
+    const p=point(node.x,node.z);if(heuristic(p)<arrival){found=node;break;}
+    for(const [dx,dz]of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){
+      const x=node.x+dx,z=node.z+dz;if(x<minX||x>maxX||z<minZ||z>maxZ)continue;
+      const next=point(x,z),g=node.g+Math.hypot(dx,dz),id=key(x,z);
+      if((nodes.get(id)?.g??Infinity)<=g||!free(next)||!clear(p,next))continue;
+      const row={x,z,g,f:g+heuristic(next),parent:node};nodes.set(id,row);push(row);
+    }
+  }
+  if(!found)return {ok:false,visited,reason:'no collision-free local walking path within 20000 nodes'};
+  const path=[];for(let n=found;n;n=n.parent)path.push(point(n.x,n.z));path.reverse();
+  const waypoints=[];let i=0;
+  while(i<path.length-1){let j=i+1;while(j+1<path.length&&clear(path[i],path[j+1]))j++;waypoints.push(path[j]);i=j;}
+  return {ok:true,visited,waypoints,target,arrival,source:'published footprints, world.isFree and surfaceY; read only'};
+}
+
+async function walkTo(browser,host,target,label,maxMs=240000,arrival=1.6) {
+  const begin=Date.now();let stalled=0,lastDistance=Infinity,waypoint=0;
+  const plan=await browser.execute(planNativeWalk,[target,arrival],30000);host.record('walk-plan',{label,...plan});
+  if(!plan.ok)throw Error('native walking plan unavailable: '+plan.reason);
   while(Date.now()-begin<maxMs) {
     host.signal.throwIfAborted();
     const state=await browser.execute(snapshot),p=state.player;
     if(!p||!Number.isFinite(p.yaw))throw Error('published player/camera state unavailable for native walking');
     if(state.originUI.visible||state.story.visible||state.phone.visible)throw Error('modal blocks walking; no scripted dismissal');
-    const dx=target.x-p.x,dz=target.z-p.z,distance=Math.hypot(dx,dz);
-    if(distance<1.6){host.record('walk-arrive',{label,target,position:p,elapsedMs:Date.now()-begin});return;}
+    if(Math.hypot(target.x-p.x,target.z-p.z)<arrival){host.record('walk-arrive',{label,target,position:p,elapsedMs:Date.now()-begin});return;}
+    while(waypoint<plan.waypoints.length-1&&Math.hypot(plan.waypoints[waypoint].x-p.x,plan.waypoints[waypoint].z-p.z)<1.2)waypoint++;
+    const aim=plan.waypoints[waypoint]??target,dx=aim.x-p.x,dz=aim.z-p.z,distance=Math.hypot(dx,dz);
     stalled=distance>=lastDistance-.08?stalled+1:0;lastDistance=distance;
     if(stalled>=18)throw Error(`native walking blocked en route to ${label}: ${distance.toFixed(2)}m remain`);
     const forward=dx*-Math.sin(p.yaw)+dz*-Math.cos(p.yaw),right=dx*Math.cos(p.yaw)+dz*-Math.sin(p.yaw);
     const key=Math.abs(forward)>=Math.abs(right)?forward>0?'w':'s':right>0?'d':'a';
-    const duration=Math.min(600,Math.max(100,Math.floor(distance*90)));
-    await browser.actions([{type:'key',id:'nx119-keyboard',actions:[{type:'keyDown',value:'\uE008'},{type:'keyDown',value:key},
-      {type:'pause',duration},{type:'keyUp',value:key},{type:'keyUp',value:'\uE008'}]}]);
+    // Safari's native key ticks add real time. Walk at the normal gameplay speed
+    // near obstacles; a held sprint modifier overshoots short approach points.
+    const duration=Math.min(600,Math.max(40,Math.floor(distance/3*1000)-250));
+    await browser.key(key,duration);
     await host.pause(80,host.signal);
   }
   throw Error(`walking deadline: ${label}`);
+}
+
+function startControl() {
+  const enabled=el=>!!el&&!el.hidden&&!el.disabled&&!el.classList.contains('loading')&&el.getAttribute('aria-disabled')!=='true'&&
+    el.getClientRects().length>0&&getComputedStyle(el).display!=='none'&&getComputedStyle(el).visibility!=='hidden';
+  return enabled(document.querySelector('#mpSolo'))?'#mpSolo':enabled(document.querySelector('#startBtn'))?'#startBtn':null;
 }
 
 async function captureRoute(host,browser,server,result) {
@@ -531,13 +673,11 @@ async function captureRoute(host,browser,server,result) {
     const el=document.querySelector('#appearanceChoice button[data-gender="male"]');
     return !!el&&!el.disabled&&el.getClientRects().length>0;
   }),600000);
+  await host.until('Start boot readiness',()=>browser.execute(startControl),600000);
   result.bootContext=await browser.execute(snapshot);host.save('boot-context.json',result.bootContext);
   await browser.screenshot('appearance-before.png');
   await browser.click('#appearanceChoice button[data-gender="male"]');
-  const start=await browser.execute(()=>{
-    const enabled=el=>!!el&&!el.disabled&&el.getClientRects().length>0&&getComputedStyle(el).display!=='none'&&getComputedStyle(el).visibility!=='hidden';
-    return enabled(document.querySelector('#mpSolo'))?'#mpSolo':enabled(document.querySelector('#startBtn'))?'#startBtn':null;
-  });
+  const start=await host.until('visible enabled Solo/Start',()=>browser.execute(startControl),600000);
   if(!start)throw Error('appearance chosen but no visible enabled Solo/Start control');
   result.start=await browser.click(start);
   await host.until('titleScreen hidden',()=>browser.execute(()=>document.querySelector('#titleScreen')?.classList.contains('hidden')),600000);
@@ -571,7 +711,7 @@ async function captureRoute(host,browser,server,result) {
   for(const id of STEP_IDS) {
     const row=result.steps.find(step=>step.id===id);
     if(blocked){row.reason=`not attempted after ${blocked}`;continue;}
-    row.startedAt=new Date().toISOString();
+    row.startedAt=new Date().toISOString();row.reason=null;
     try {
       row.before=await browser.execute(snapshot);row.beforeScreenshot=await browser.screenshot(`step-${id}-before.png`);
       if(id==='origin') {
@@ -598,29 +738,9 @@ async function captureRoute(host,browser,server,result) {
         row.control=await browser.click(selector);
         await host.until('accepted job state',async()=>{const s=await browser.execute(snapshot);if(s.phone.errors.length)throw Error(JSON.stringify(s.phone.errors));return s.jobs?.active?.taskId===row.offer.taskId;},30000);
       } else if(id==='eat') {
-        const current=await browser.execute(snapshot);if(current.phone.errors.length)throw Error('broken phone UI blocks eating');
-        if(current.phone.visible)await browser.click('#phoneClose');
-        const vendor=await browser.execute(()=>{
-          const game=window.__nx119Game,p=game.pState.pos;
-          const rows=(game.npcs??[]).filter(n=>n.data?.action==='minigame'&&n.data.active!==false&&n.rig?.group?.visible!==false)
-            .map(n=>({id:n.data.id,x:n.data.x,z:n.data.z}));return rows.sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z))[0]??null;
-        });
-        if(!vendor)throw Error('no published food seller/consumption control; cannot inject a needs receipt');
-        row.vendor=vendor;await walkTo(browser,host,vendor,'food seller');await browser.key('e');
-        for(let line=0;line<12;line++) {
-          const dialogue=await browser.execute(()=>!document.querySelector('#dialogue')?.classList.contains('hidden'));
-          if(!dialogue)break;await browser.click('#dlgContinue');await host.pause(120,host.signal);
-        }
-        await host.until('food gameplay UI',()=>browser.execute(()=>!document.querySelector('#minigame')?.classList.contains('hidden')),10000);
-        row.gameplayScreenshot=await browser.screenshot('eat-gameplay.png');
-        for(let index=1;index<=5;index++)await browser.click(`#mgGrid .mgItem:nth-child(${index})`);
-        row.control=await browser.click('#mgCook');
-        await host.until('food gameplay completes',()=>browser.execute(()=>document.querySelector('#minigame')?.classList.contains('hidden')),10000);
-        row.legacyFood=await browser.executeAsync(async()=>{const module=await import('/js/quests.js');return module.quests.food===true;});
-        await host.pause(2200,host.signal);
-        const after=await browser.execute(snapshot);
-        if(!row.legacyFood||!(after.needsHUD[0]?.preciseValue>row.before.needsHUD[0]?.preciseValue))throw Error('food gameplay did not produce an observed hunger recovery; legacy success alone is insufficient');
+        await eatThroughControls(browser,host,row);
       } else if(id==='rest') {
+        await leaveInterior(browser,host);
         const seat=await browser.executeAsync(async()=>{
           const {activeBenches,benchSeatWorld}=await import('/js/shared/benches.js'),p=window.__nx119Game.pState.pos;
           const rows=activeBenches().flatMap((bench,index)=>bench.seats.map((_,seat)=>({id:bench.id,index,seat,...benchSeatWorld(index,seat)})));
@@ -630,13 +750,22 @@ async function captureRoute(host,browser,server,result) {
         row.seat=seat;await walkTo(browser,host,seat,'rest bench');await browser.key('e');
         await host.until('real sitting pose',async()=>{const s=await browser.execute(snapshot);return s.player?.sit&&s.needs?.mode==='bench';},15000);
         row.seated=await browser.execute(snapshot);row.seatedScreenshot=await browser.screenshot('rest-seated.png');
-        if(!(row.seated.needsHUD[1]?.preciseValue<100))throw Error('no energy headroom for a measured rest recovery');
-        await host.until('energy recovers while sitting',async()=>{const s=await browser.execute(snapshot);return s.player?.sit&&s.needsHUD[1]?.preciseValue>row.seated.needsHUD[1]?.preciseValue+.5;},70000);
+        if(row.seated.needsHUD[1]?.preciseValue===100)row.restRecovery={measured:null,reason:'energy already at cap; actual sitting and bench mode measured; no recovery claim'};
+        else {
+          await host.until('energy recovers while sitting',async()=>{const s=await browser.execute(snapshot);return s.player?.sit&&s.needsHUD[1]?.preciseValue>row.seated.needsHUD[1]?.preciseValue+.5;},70000);
+          row.restRecovery={measured:true};
+        }
       }
       row.after=await browser.execute(snapshot);
       if(row.after.tier!==1||row.after.profile!=='T1')throw Error('tier/profile changed during action');
       row.ok=true;
-    } catch(error) {row.error={message:String(error),stack:error.stack};row.reason=String(error);blocked=id;result.earliestStep??=id;}
+    } catch(error) {
+      row.error={message:String(error),stack:error.stack};row.reason=String(error);blocked=id;result.earliestStep??=id;
+      row.failureKind=error.gameDefect?'GAME_DEFECT':'CAPTURE';row.likelyOwner=error.owner??null;
+      // A consumed serving with failed needs recovery leaves healthy controls.
+      // Preserve the failed row and independently measure real bench recovery.
+      if(id==='eat'&&row.consumption?.confirmed){blocked=null;row.continueReason='actual consumption completed; needs recovery failed; UI remains usable';}
+    }
     finally {
       row.finishedAt=new Date().toISOString();
       try {row.after??=await browser.execute(snapshot);row.afterScreenshot=await browser.screenshot(`step-${id}-after.png`);}catch(error){row.ok=false;row.captureError=String(error);blocked=id;}
@@ -644,8 +773,9 @@ async function captureRoute(host,browser,server,result) {
     }
   }
   let appBlock=null;
+  try {await leaveInterior(browser,host);}catch(error){appBlock='street return';result.appPreparationFailure=String(error);}
   for(const row of result.apps) {
-    row.startedAt=new Date().toISOString();
+    row.startedAt=new Date().toISOString();row.reason=null;
     try {
       row.before=await browser.execute(snapshot);row.beforeScreenshot=await browser.screenshot(`app-${row.id}-before.png`);
       if(appBlock)throw Error(`not attempted after broken app ${appBlock}; preserving its UI`);
@@ -653,7 +783,13 @@ async function captureRoute(host,browser,server,result) {
       if(row.after.tier!==1||row.after.profile!=='T1')throw Error('tier/profile changed during app capture');
       row.ok=true;
       if(row.id==='rep')row.onlineFunctionality={measured:null,reason:'expected locked solo surface; no online claim'};
-    } catch(error) {row.error={message:String(error),stack:error.stack};row.reason=String(error);appBlock??=row.id;result.earliestStep??='app:'+row.id;}
+    } catch(error) {
+      row.error={message:String(error),stack:error.stack};row.reason=String(error);result.earliestStep??='app:'+row.id;
+      const current=await browser.execute(snapshot);
+      if(row.id==='rep'&&!current.online&&!current.phone.mounted.length&&!current.phone.errors.length){
+        row.expectedSoloPolicy={soloOk:false,observed:'launcher entry absent; no locked panel is exposed',onlineFunctionality:null};
+      }else appBlock??=row.id;
+    }
     finally {
       row.finishedAt=new Date().toISOString();
       try {row.after??=await browser.execute(snapshot);row.afterScreenshot=await browser.screenshot(`app-${row.id}-after.png`);}catch(error){row.ok=false;row.captureError=String(error);appBlock??=row.id;}
@@ -703,26 +839,57 @@ async function selfTest() {
   await check('rerun provenance rejects obsolete source and context pins',async()=>{
     const measured=()=>({...good(),sourceSha:BASE_SHA,context:{tier:1,profile:'T1',sourceSha:BASE_SHA}});
     assert.equal(evaluateFirstHour(measured()).ok,true);
-    for(const sourceSha of ['ad37da55eb9216e1214e1d3bed643e2f106bee81','noibo','',null]) {
+    for(const sourceSha of ['184485a6785ab14bccdf12b9ca5f164cd81ef5ca','ad37da55eb9216e1214e1d3bed643e2f106bee81','noibo','',null]) {
       assert.equal(evaluateFirstHour({...measured(),sourceSha}).ok,false);
       assert.equal(evaluateFirstHour({...measured(),context:{tier:1,profile:'T1',sourceSha}}).ok,false);
     }
     await assert.rejects(()=>main(['--base','ad37da55eb9216e1214e1d3bed643e2f106bee81','--out','unused']),/must match the pinned dispatch commit/);
   });
+  await check('G10/I1 recorded consumption failure stays red even if complete is asserted',()=>{
+    const route=good();route.steps.find(row=>row.id==='eat').ok=false;
+    assert.equal(evaluateFirstHour(route).ok,false);
+    route.complete=false;assert.equal(evaluateFirstHour(route).ok,false);
+  });
   await check('locked desktop is detected without a browser or host writes',()=>{
-    const read=text=>desktopState({execFileSync:(command,args,options)=>{
-      assert.equal(command,'/usr/sbin/ioreg');assert.ok(options.timeout<=5000);assert.deepEqual(args,['-n','Root','-d','1','-a']);return text;
+    const read=(text,power='Powerd - Prevent sleep while display is on')=>desktopState({execFileSync:(command,args,options)=>{
+      assert.ok(options.timeout<=5000);
+      if(command==='/usr/bin/pmset'){assert.deepEqual(args,['-g','assertions']);return power;}
+      assert.equal(command,'/usr/sbin/ioreg');assert.deepEqual(args,['-n','Root','-d','1','-a']);return text;
     }});
     assert.equal(read('<key>IOConsoleLocked</key><true/>').locked,true);
     assert.equal(read('<key>CGSSessionScreenIsLocked</key><true/>').locked,true);
     assert.equal(read('<key>IOConsoleLocked</key><false/>').locked,false);
     const unsupported=read('<dict/>');assert.equal(unsupported.supported,false);assert.equal(unsupported.locked,null);assert.ok(unsupported.reason);
+    const active=read('<key>kCGSSessionOnConsoleKey</key><true/><key>kCGSessionLoginDoneKey</key><true/>');
+    assert.equal(active.supported,true);assert.equal(active.locked,false);assert.equal(active.displayAwake,true);
+    const asleep=read('<key>IOConsoleLocked</key><false/>','');assert.equal(asleep.displayAwake,null);assert.ok(asleep.displayReason);
   });
   await check('head overlay precedes scripts and preserves all other HTML bytes',()=>{
     const original='<!doctype html><html><HEAD data-test="1"><script src="game.js"></script></HEAD><body>control</body></html>';
     const overlaid=injectHead(original,'game'),start=overlaid.indexOf('<script>'),end=overlaid.indexOf('</script>',start)+9;
     assert.equal(overlaid.slice(0,start)+overlaid.slice(end),original);
     assert.ok(start<overlaid.indexOf('src="game.js"'));assert.throws(()=>injectHead('<body>missing head</body>','game'));
+  });
+  await check('native Start waits for loading and aria-disabled readiness',()=>{
+    const button=({loading=false,aria=false,hidden=false,disabled=false}={})=>({hidden,disabled,classList:{contains:()=>loading},
+      getAttribute:()=>aria?'true':'false',getClientRects:()=>hidden?[]:[{}]});
+    const select=(solo,start)=>vm.runInNewContext(`(${startControl.toString()})()`,{
+      document:{querySelector:id=>id==='#mpSolo'?solo:start},getComputedStyle:()=>({display:'block',visibility:'visible'}),
+    },{timeout:1000});
+    assert.equal(select(null,button({loading:true,aria:true})),null);
+    assert.equal(select(null,button({aria:true})),null);
+    assert.equal(select(null,button({loading:true})),null);
+    assert.equal(select(null,button()),'#startBtn');
+    assert.equal(select(button(),button()),'#mpSolo');
+    assert.equal(select(button({hidden:true}),button()),'#startBtn');
+  });
+  await check('walking plans go around measured obstacles without writing the player',()=>{
+    const p=Object.freeze({x:0,y:2,z:0}),world={isFree:(x,z)=>!(x>3&&x<5&&z<4&&z>-4)};
+    const run=target=>vm.runInNewContext(`(${planNativeWalk.toString()})(target,1.2)`,{
+      window:{__nx119Game:{pState:{pos:p},world,surfaceY:()=>2},__hp:{footprints:{blocked:()=>false}}},target,
+    },{timeout:1000});
+    const plan=run({x:8,z:0});assert.equal(plan.ok,true);assert.ok(plan.waypoints.some(v=>Math.abs(v.z)>=4));
+    assert.ok(Math.hypot(plan.waypoints.at(-1).x-8,plan.waypoints.at(-1).z)<1.2);assert.deepEqual(p,{x:0,y:2,z:0});
   });
   await check('early observers retain error/rejection/console/worker events without suppression',()=>{
     const win=new EventTarget();class WorkerStub extends EventTarget {constructor(url){super();this.url=url;}}
@@ -796,6 +963,9 @@ async function selfTest() {
     assert.equal(JSON.parse(race.files.get(race.dir+'/owner.json')).token,'replaced-during-recheck');assert.equal(race.events.length,0);
   });
   console.log(`NX119_SELF_TEST pass=${passed} fail=0 browser=none`);
+  const {test}=await import('node:test');
+  test.todo('G10/I1: actual food-stall consumption must recover solo fullness');
+  test.todo('NX119/QA: native bench approach still needs a successful seated capture');
 }
 
 async function main(argv) {
@@ -867,14 +1037,15 @@ async function main(argv) {
     stage='ASSET_PREFLIGHT';result.assets=await assetPreflight(host,root,host.base);
     if(process.platform!=='darwin'||process.arch!=='arm64')throw Error('native arm64 macOS is required for Safari capture');
     stage='desktop preflight';result.desktop=desktopState(host);host.save('desktop-state.json',result.desktop);record('desktop-state',result.desktop);
-    if(result.desktop.locked)throw Error('HOST_DESKTOP_LOCKED: native Safari requires the local desktop to be unlocked');
-    if(!result.desktop.supported)throw Error('HOST_DISPLAY_UNAVAILABLE: '+result.desktop.reason);
+    if(result.desktop.locked)throw Error('HOST_ENV: desktop locked; native Safari requires an unlocked console');
+    if(!result.desktop.supported)throw Error('HOST_ENV: '+result.desktop.reason);
+    if(result.desktop.displayAwake!==true)throw Error('HOST_ENV: '+result.desktop.displayReason);
     stage='asset publication';
     const work=path.resolve(process.env.HPW_WORK??path.join(os.homedir(),'hp-world-work'));
     const cache=await prepareAssets(host,result.assets,work,signal);result.assets.cache=cache;
     stage='Safari lock';
     const lockRoot=path.resolve(process.env.HPW_MAC_LOCK_ROOT??path.join(work,'.locks'));
-    releaseSafari=await takeDirectoryLock(host,path.join(lockRoot,'safari.lock'),'NYDac NX119 native Safari',20*60*1000,signal);
+    releaseSafari=await takeDirectoryLock(host,path.join(lockRoot,'safari.lock'),'NYDacc NX119 native Safari',20*60*1000,signal);
     stage='GPU lease';
     const {acquireGpu,gpuChromeArgs}=await import('../gpulock.mjs');
     if(!gpuChromeArgs().includes('--use-angle=metal'))throw Error('Mac gpulock compatibility preload is missing; preserve NODE_OPTIONS');
@@ -917,8 +1088,9 @@ async function main(argv) {
   if(!cleanupOK)result.verdict.reasons.push('owned resource cleanup failed');
   if(host.overflow)result.verdict.reasons.push('capture overflow; raw evidence incomplete');
   result.verdict.ok=result.verdict.reasons.length===0;
-  result.status=result.verdict.ok?'GO':result.desktopAtFailure?.locked?'NO-GO: HOST_DESKTOP_LOCKED':result.failure?.stage==='ASSET_PREFLIGHT'?'NO-GO: ASSET_PREFLIGHT':result.failure?.pageScriptError?'NO-GO: GAME_DEFECT '+result.earliestStep:result.failure?'NO-GO: CAPTURE '+result.earliestStep:
-    'NO-GO: GAME_DEFECT '+(result.earliestStep??(result.pageErrors.length?'page-errors':'incomplete'));
+  const earliest=result.steps.find(row=>row.id===result.earliestStep);
+  result.status=result.verdict.ok?'GO':result.desktopAtFailure?.locked||result.failure?.message?.includes('HOST_ENV:')?'NO-GO: HOST_ENV '+result.failure?.message:result.failure?.stage==='ASSET_PREFLIGHT'?'NO-GO: ASSET_PREFLIGHT':result.failure?.pageScriptError?'NO-GO: GAME_DEFECT '+result.earliestStep:result.failure?'NO-GO: CAPTURE '+result.earliestStep:
+    `NO-GO: ${earliest?.failureKind==='GAME_DEFECT'||result.pageErrors.length?'GAME_DEFECT':'CAPTURE'} `+(result.earliestStep??(result.pageErrors.length?'page-errors':'incomplete'));
   if(!result.verdict.ok&&result.steps.every(row=>row.ok)&&result.apps.every(row=>row.ok)&&!result.pageErrors.length)result.status='NO-GO: CAPTURE '+(result.failure?.stage??'validation');
   host.save('result.json',result);record('capture-end',{status:result.status,cleanupOK,browserSessionsCreated:result.browserSessionsCreated});
   console.log(`NX119 ok=${result.verdict.ok} sessions=${result.browserSessionsCreated} steps=${result.steps.filter(r=>r.ok).length}/5 apps=${result.apps.filter(r=>r.ok).length}/9 pageErrors=${result.pageErrors.length}`);
