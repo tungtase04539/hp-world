@@ -180,7 +180,7 @@ export function mountSettings(target, ctx) {
     if (before !== after) notifyReducedFlash(after);
   },tr('Bớt chuyển động, rung và nháy sáng','Fewer movements, vibrations and flashes'));
   const flashLabels = { vi: 'Giảm chớp sáng', en: 'Reduce flashes' }, flashLabel = en ? flashLabels.en : flashLabels.vi;
-  const flashes = toggle(display, flashLabel, reducedFlashPreference(), checked => saveReducedFlash(checked));
+  const flashes = toggle(display, flashLabel, reducedFlashPreference(), checked => saveReducedFlash(checked), tr('Chỉ tắt chớp nháy như sét, giữ chuyển động','Turns off only flashing effects such as lightning'));
   flashes.dataset.reducedFlash = ''; flashes.setAttribute('aria-label', flashLabel);
   if (ctx.solo) {
     const label=node(display,'label',null,'u3-toggle a4-toggle a4-color-row');
