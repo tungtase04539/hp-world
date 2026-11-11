@@ -487,4 +487,7 @@ Per-file observations from the clean detached job-start worktree; final named cl
 | tests/gfx_xb2c_citygen.test.mjs | 1 | 1 | base-failure-tests_gfx_xb2c_citygen.test.mjs.log |
 | tests/gfx_xb3_static.test.mjs | 1 | 1 | base-failure-tests_gfx_xb3_static.test.mjs.log |
 
-STATUS: NO-GO: A4 worker/cache health; Gate B 1 (tier/profile mismatch; context/renderer DPR mismatch; drawing-buffer size mismatch); Gate B 2 (actual capture environment/renderer settings missing or mismatched; OFF/ON actual camera/settings mismatch; actual capture viewport/DPR/drawing-buffer mismatch); Gate B 3 (resident LOD0 cells below ten); Gate B 6 (reload profile does not match lane); A5 selected tests/failure classification
+
+Focused complete-set repeat after baseline: exit=1, clean=false. The earlier 30min resource window launched no repeat browser; original overlapped attempt remains diagnostic.
+
+STATUS: NO-GO: OFF identity/health/final test verification unfinished; Gate B acceptance still being evaluated
