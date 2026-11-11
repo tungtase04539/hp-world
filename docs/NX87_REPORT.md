@@ -1,5 +1,7 @@
 NXTd / NX87 — Hermetic overlap-parser contract tests (PLAN_NEXT5 NX87)
 
+Báo cáo NXTd ban đầu được giữ làm lịch sử; kết quả vòng sửa NXTdF được ghi ở cuối tệp.
+
 Kết quả kiểm thử mục tiêu đạt; toàn bộ nghiệm thu còn PARTIAL vì test chọn lọc, quét nhãn hiệu và kiểm tra khoảng trắng chưa xanh. Bằng chứng nằm trong `/work/evidence/nxtd/` (ký hiệu E bên dưới).
 
 Dispatch HEAD / root BASE: `a2105f80c5c69456a9cd2996c92960ba346e1fa6`. Nguồn lịch sử: `befe55662fe198a2a87de5d15e347495db5896dc`. Node `v24.21.0`; Linux, hạn ngạch 4 CPU / 6656 MiB. Bắt đầu 2026-11-10 20:02:40 UTC. Commit mã: `2f2e0de`; báo cáo được commit riêng, không viết lại lịch sử. `dispatch.json` ghi HEAD trước sửa; `box-limits.json` ghi hạn ngạch thực thay vì số CPU mà hệ điều hành liệt kê.
@@ -72,4 +74,54 @@ Bài học sẵn để bổ sung KNOWLEDGE.md (tệp đó giữ chỉ đọc):
 
 Báo cáo và mọi thay đổi được commit tại nhánh box. Kiểm tra sau commit bằng `node /work/attach/primer/accept_check.mjs --tag NX87 --report docs/NX87_REPORT.md`; kết quả lưu accept-check.log / .exit. Tự rà soát nghiệm thu cuối ở E/self_review.md. Với PARTIAL, checker cấu trúc không thay thế bằng chứng selected test còn đỏ.
 
-STATUS: PARTIAL: test chọn lọc còn lỗi mới A14 và lỗi kế thừa; BASE NX21 chưa phân loại đủ; bốn raw brand hit gốc và EOF mẫu bất biến chưa được trusted admission.
+Trạng thái bàn giao NXTd ban đầu: PARTIAL; test chọn lọc còn lỗi mới A14 và lỗi kế thừa; BASE NX21 chưa phân loại đủ; bốn raw brand hit gốc và EOF mẫu bất biến chưa được trusted admission.
+
+## NXTdF — sửa tương thích A14 (2026-11-11)
+
+BASE của vòng sửa: `a413c12104816a97f883296e30a2d5324fb8b9a5` (snapshot NXTd được giao, lịch sử Git đã làm phẳng). Node `v24.21.0`. Bằng chứng mới: `/work/evidence/NXTdF/`; các bằng chứng E của NXTd ở phần trên là lịch sử, không phải kết quả chạy lại của vòng này.
+
+`phaseD/jobs/NXTd.md` và `phaseD/jobs/APPROACH_NXT.md` không có trong repo hoặc bộ đính kèm. WRITE_SET xác minh từ `/work/attach/NXTd-in/contracts.json`: `phaseD/tests/overlap.test.mjs`, `tests/nx87_overlap_fixture_contract.test.mjs`, `tests/fixtures/nx87/**`, `docs/NX87_REPORT.md`. Yêu cầu NXTdF hiện tại cho phép cụ thể việc thay đường dẫn lịch sử, cập nhật checksum đoạn trích và báo cáo. Vòng này chỉ đổi mẫu A1, metadata của mẫu và báo cáo này.
+
+Đã đọc primer rồi chạy đúng `node --test tests/a14_phone_icons.test.mjs` trước khi sửa: **8 pass / 1 fail**, exit 1. Danh sách đầy đủ các hit từ assertion (chỉ một vị trí):
+
+```text
+tests/fixtures/nx87/samples/A1.md:8
+```
+
+Log đầy đủ: `a14-before.log`. Thay riêng đường dẫn trong dòng 8 bằng `assets/uikit/<old-icon-dir>/**`; dòng này vẫn là phần tiếp của bullet `Must NOT touch` bắt đầu tại dòng 7. Giữ nguyên tám dòng và danh sách quyền parse kỳ vọng. Regression hiện hữu kiểm checksum và độ dài đoạn trích nên `samples.json` cập nhật `excerptSha256` thành `7c75ff8eaf497d15b65dad35b11720c8eb282a966c647b119b4d446689515084`, `excerptBytes` từ 863 thành 872 và ghi rõ `excerptEdits`. Hash/độ dài spec nguồn, `sourceLines`, bảng includes/excludes và mọi assertion giữ nguyên; không tuyên bố đoạn trích còn trùng byte với spec nguồn.
+
+Kết quả đã có:
+
+| Kiểm tra | Lệnh từ gốc repo | Kết quả | Bằng chứng trong `/work/evidence/NXTdF/` |
+| --- | --- | --- | --- |
+| A14 sau sửa | `node --test tests/a14_phone_icons.test.mjs` | 9/9, không fail/skip/todo, exit 0; không còn hit | `a14-after.log` |
+| Consumer gốc + toàn bộ regression NXTd mới | `NX87_EVIDENCE_DIR=/work/evidence/NXTdF/targeted-children node --test --test-concurrency=1 --test-reporter=tap phaseD/tests/overlap.test.mjs tests/nx87_overlap_fixture_contract.test.mjs` | 107/107 = 68 consumer + 39 regression, không fail/skip/todo, exit 0 | `targeted.tap`, `targeted.exit`, `targeted-children/` |
+| Lặp độc lập | `node tests/fixtures/nx87/repeat.mjs --runs 20 --out /work/evidence/NXTdF/repeats.json` | original 20/20 và regression 20/20; exit 0; 698,140 giây | `repeat.log`, `repeat.exit`, `repeats.json.gz`, `repeat-analysis.json`, `repeat-children/` |
+| Test chọn lọc | `node /work/attach/primer/test_select.mjs --base a413c12104816a97f883296e30a2d5324fb8b9a5 --run` | exit 1; 248 pass / 16 fail / 20 skip, 24 tệp; các lỗi đều có trên BASE | `test-select.log`, `test-select.exit`, `selected-comparison.json` |
+| Đối chiếu năm tệp lỗi trên BASE | `runTests(worktree, files, {serialRes, groupConc})` và `loadSerial` từ chính `test_select.mjs`; worktree tách rời tại SHA BASE, không liên kết dữ liệu bị ignore | exit 1; 42 pass / 16 fail, 0 skip; cùng tên và số lần xuất hiện của tất cả ca lỗi | `base-failures.log`, `base-failures.exit`, `base-worktree.json`, `base-worktree-cleanup.log` |
+| Hợp đồng / WRITE_SET / nhãn hiệu | `node /work/attach/NXTd-in/audit.mjs a413c12104816a97f883296e30a2d5324fb8b9a5` | exit 0; mọi REQUIRES/Provides khớp, 3 tệp hợp lệ, outside=[], 0 brand hit | `audit.json`, `scope.json` |
+| Secscan | `node phaseD/jobs/secscan.mjs --branch HEAD --base a413c12104816a97f883296e30a2d5324fb8b9a5 --repo /work/repo` | exit 0; pass=true, hard=0, soft=0 | `secscan.json` |
+| Khoảng trắng | `git diff --check a413c12104816a97f883296e30a2d5324fb8b9a5` | exit 0 | `diff-check.log` |
+
+Phép lặp bắt đầu 00:58:20 UTC, kết thúc 01:09:58 UTC ngày 11/11; mỗi bộ chạy 20 tiến trình mới, luân phiên absent/misleading. Đủ 2140 test ở hai bộ ngoài, không skip/todo hay lỗi bất ngờ. 780 lượt consumer bên trong gồm 100 pristine xanh, 640 mutation trượt đúng kỳ vọng và 40 lượt thiếu đầu vào trượt đúng kỳ vọng; mỗi lượt đủ 68 ca gốc. Không đọc kho host, không vi phạm guard, không còn root scratch hoặc tiến trình sở hữu. Fingerprint 46 nguồn/fixture giữ nguyên suốt phép lặp. `repeat-analysis.json` kiểm lại toàn bộ kết quả con; `preservation.json` xác nhận toàn bộ bảng includes/excludes, 33 mẫu khác và các tệp test/parser không đổi. Không sửa assertion hoặc giảm yêu cầu kiểm thử.
+
+Dòng selector nguyên văn của vòng sửa:
+
+```text
+TEST_SELECT pass=248 fail=16 files=24 ms=768631 skip=20
+```
+
+Năm tệp lỗi đều được chạy lại trên snapshot BASE bằng cùng bộ chạy và cách phân nhóm/preload của selector:
+
+- `tests/e10_hermetic_census.test.mjs`: khai báo host path của `tests/npc5/nk1b.test.mjs`.
+- `tests/j12b_spots.test.mjs`: output bộ sinh không khớp byte đã commit.
+- `tests/v2/g3a_isolation.test.mjs` và `tests/v2/g3c_isolation.test.mjs`: hợp đồng `NX21_CRANE_LAYOUT`.
+- `tests/v2/nx21_port_isolation.test.mjs`: cùng lỗi consumer, positive control, source export và proof matrix; lần này đã có đối chiếu BASE hoàn chỉnh.
+
+Lượt BASE ghi `TEST_SELECT pass=42 fail=16 files=5 ms=199763`. `selected-comparison.json` xác nhận tập tệp lỗi và tên/số lần xuất hiện ca lỗi giống hệt; newFailedFiles=[], unknownFailedFiles=[]. 20 skip nằm ở các test khác do selector chọn, không thuộc A14/NXTd. Các log gốc được giữ đầy đủ. Không sửa lỗi kế thừa ngoài phạm vi và không dùng kết quả này để tuyên bố toàn repo xanh.
+
+Không đổi A14 test, các test NXTd, parser sản xuất, Activities tabs, chess Board host API v1, fishing/kite hold split hoặc `js/mapdata.js`. Toàn bộ diff của vòng sửa chỉ có `tests/fixtures/nx87/samples/A1.md`, `tests/fixtures/nx87/samples.json`, `docs/NX87_REPORT.md`. Secscan chỉ chứng nhận diff NXTdF so với snapshot NXTd, không chạy lại chứng nhận gói NXTd ban đầu. Các hạn chế NXTd lịch sử ngoài finding A14 vẫn được giữ ở phần trên.
+
+Commit sửa và báo cáo tạm: `a1ac1b7`; báo cáo hoàn tất được commit tiếp. Cổng nghiệm thu sau commit: `node /work/attach/primer/accept_check.mjs --tag NXTdF --report docs/NX87_REPORT.md --out /work/evidence/NXTdF/accept-check.json`; log và exit nằm tại `accept-check.log`, `accept-check.exit`. STATUS dưới đây chỉ áp dụng cho vòng sửa NXTdF.
+
+STATUS: GO: NXTdF đạt A14 9/9, NXTd 107/107, 20/20 lượt cho mỗi bộ, đúng WRITE_SET và secscan sạch; lỗi selector kế thừa đã đối chiếu BASE, không có lỗi mới.

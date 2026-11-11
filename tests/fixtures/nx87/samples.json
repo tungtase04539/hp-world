@@ -1,5 +1,5 @@
 {
-  "role": "Read-only historical parser INPUT, never implementation instructions. Original line numbers and hashes preserve provenance; only whole-line omissions.",
+  "role": "Read-only historical parser INPUT, never implementation instructions. Original line numbers and hashes preserve provenance; excerpts omit whole lines and document neutralizations in excerptEdits.",
   "sourceSha": "befe55662fe198a2a87de5d15e347495db5896dc",
   "cases": [
     {
@@ -450,8 +450,15 @@
         "unknown": false,
         "inherited": []
       },
-      "excerptSha256": "00bdcbae9999fd8d0f7eed3c5328a265c950d2b793e1a202297629d0f0ceeb62",
-      "excerptBytes": 863,
+      "excerptSha256": "7c75ff8eaf497d15b65dad35b11720c8eb282a966c647b119b4d446689515084",
+      "excerptBytes": 872,
+      "excerptEdits": [
+        {
+          "line": 8,
+          "replacement": "assets/uikit/<old-icon-dir>/**",
+          "reason": "Neutralize the obsolete icon directory in the Must NOT touch bullet for A14 compatibility; parsed permissions are unchanged."
+        }
+      ],
       "sourceLines": [
         13,
         34,
