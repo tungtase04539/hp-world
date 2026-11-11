@@ -149,7 +149,8 @@ test('NX117 frame listener creates no fetch/timer loop and unavailable adapters 
 
 test('NX117 same-NPC Next keeps the cached news row and a lower level clears it',()=>use(({talk,doc,game})=>{
   talk.show({record,line,level:'quen'});frame(game);const news=row(doc);assert.ok(news);
-  assert.match(news.querySelector('p').textContent,/^\d\d:\d\d$/);
+  // Explicit ASCII digits preserve the clock format without a census host-path hit.
+  assert.match(news.querySelector('p').textContent,/^[0-9]{2}:[0-9]{2}$/);
   talk.show({record,line,level:'quen'});assert.equal(row(doc),news);assert.equal(talk.root.querySelectorAll('[data-npc80-news]').length,1);
   talk.show({record,line,level:'la'});assert.equal(row(doc),null);
 }));
