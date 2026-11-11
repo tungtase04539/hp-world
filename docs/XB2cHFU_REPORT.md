@@ -295,4 +295,9 @@ TEST_SELECT_FAILED tests/v2/nx75_migration_fixture_lifetime.test.mjs
 TEST_SELECT_FAILED tests/voice_qa/contracts.test.mjs
 ```
 
-STATUS: NO-GO: OFF identity/health/final test verification unfinished; Gate B acceptance still being evaluated
+
+### Step 4 focused isolation and final pure unit result
+
+Final browser-free Gate B unit run passes 28/28, zero skip (`gateb-final-test.log`). The first focused run encountered an external host Chrome after its initial QUIET check; telemetry records maximum 2 browser parents. Only this job’s verified browser PID47948 was stopped, preserving the resulting unclean run under `focused-overlap-diagnostic/`; it is not accepted as clean evidence. `focused-overlap-stop.json` records exact identity and tree cleanup. Later CIM identifies a separate `rev-NXJccF-art/shot.mjs` iGPU capture (`outside-chrome-owner.json`). A single focused repeat waits under QUIET for a 60-second empty interval within the unchanged 30-minute cap, and aborts its own browser if overlap recurs. No production source, assertion or deadline change.
+
+STATUS: NO-GO: Gate B phone DPR, resident LOD0<10 and OFF profile; T3 health reload; focused/baseline verification unfinished
