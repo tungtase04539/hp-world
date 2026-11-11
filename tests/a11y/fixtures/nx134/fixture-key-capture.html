@@ -1,0 +1,4 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Keyboard binding capture</title>
+<style>button,input { margin: 12px; height: 44px; } :focus-visible { outline: 3px solid blue; }</style>
+<main id="fixture"><button id="first">First action</button><label>Forward key <input id="capture" readonly data-binding="forward" value="W"></label><label>Back key <input id="capture-two" readonly data-binding="back" value="S"></label><button id="last">Last action</button></main>
+<script>for (const input of document.querySelectorAll('[data-binding]')) input.onkeydown = event => { event.preventDefault(); event.stopPropagation(); if (event.key === 'Escape') input.blur(); };</script></html>

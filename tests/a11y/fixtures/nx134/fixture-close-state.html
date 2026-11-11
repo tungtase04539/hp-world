@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Close verification needs an open phone</title>
+<style>button{min-width:100px;height:44px;margin:12px}button:focus-visible{outline:3px solid black}</style>
+<main id="fixture"><button id="phoneLauncher">Launcher</button><section id="phone" hidden role="dialog" aria-label="Local phone"><button id="phoneClose">Close phone</button></section><button id="other">Other control</button></main>
+<script>
+const phone=document.getElementById('phone'),launcher=document.getElementById('phoneLauncher');
+launcher.onclick=()=>{phone.hidden=false;document.getElementById('phoneClose').focus();};
+const close=()=>{phone.hidden=true;document.getElementById('other').focus();};
+document.getElementById('phoneClose').onclick=close;
+phone.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();close();}});
+</script></html>
