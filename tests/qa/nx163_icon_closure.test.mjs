@@ -29,6 +29,10 @@ const rejects = (result, code) => {
   assert.ok(result.issues.some(issue => issue.code === code), JSON.stringify(result.issues));
 };
 
+function trySymlink(target, link) {
+  try { fs.symlinkSync(target, link); return true; } catch (error) { if (error.code === 'EPERM') return false; throw error; }
+}
+
 test('NX163: import is inert and a local symbol retains byte identity', t => {
   assert.equal(V2_ICON_CLOSURE_VERSION, 'v2-icon-closure/1');
   const root = temporary(t); put(root, 'sprite.svg', good);
@@ -44,7 +48,7 @@ test('NX163: import is inert and a local symbol retains byte identity', t => {
   put(root, 'label.svg', good.replace('<svg ', '<svg aria-label="Chỉ số &gt; 1 > 0" '));
   assert.equal(checkV2IconReference('label.svg#d1-valid', {root}).ok, true, 'accessible attributes permit Vietnamese and quoted comparison signs');
   const guard = path.join(fixtures, 'deny_browser.mjs');
-  const run = spawnSync(process.execPath, ['--import', guard, '--input-type=module', '-e', `await import(${JSON.stringify(pathToFileURL(path.join(repo, 'tools/qa/v2_icon_closure.mjs')).href)})`], {encoding: 'utf8', timeout: 15000});
+  const run = spawnSync(process.execPath, ['--import', pathToFileURL(guard).href, '--input-type=module', '-e', `await import(${JSON.stringify(pathToFileURL(path.join(repo, 'tools/qa/v2_icon_closure.mjs')).href)})`], {encoding: 'utf8', timeout: 15000});
   assert.equal(run.status, 0, run.stderr);
   assert.equal(run.stdout, '');
 });
@@ -67,10 +71,10 @@ test('NX163: authored URLs and encoded traversal never escape the explicit root'
     const result = checkV2IconReference(reference, {root});
     assert.equal(result.ok, false, reference); assert.ok(result.issues.length, reference);
   }
-  fs.symlinkSync(path.join(root, 'sprite.svg'), path.join(root, 'link.svg'));
+  if (!trySymlink(path.join(root, 'sprite.svg'), path.join(root, 'link.svg'))) return t.skip('symlink privilege unavailable (EPERM on win32)');
   rejects(checkV2IconReference('link.svg#d1-valid', {root}), 'SYMLINK_PATH');
   fs.mkdirSync(path.join(root, 'directory'));
-  fs.symlinkSync(path.join(root, 'directory'), path.join(root, 'linked-directory'));
+  trySymlink(path.join(root, 'directory'), path.join(root, 'linked-directory'));
   rejects(checkV2IconReference('linked-directory/a.svg', {root}), 'SYMLINK_PATH');
 });
 
@@ -231,9 +235,10 @@ test('NX163: copied producer mutants give actionable nonzero CLI results', async
 test('NX163: output ownership prevents writes through source and artifact paths', async t => {
   const root = temporary(t), source = path.join(root, 'source'); fs.cpSync(path.join(fixtures, 'source'), source, {recursive: true});
   await assert.rejects(auditV2IconClosure({source, out: path.join(source, 'out')}), /separate/);
-  fs.symlinkSync(source, path.join(root, 'source-link'));
-  await assert.rejects(auditV2IconClosure({source, out: path.join(root, 'source-link/output')}), /resolves/);
-  assert.equal(fs.existsSync(path.join(source, 'output')), false);
+  if (trySymlink(source, path.join(root, 'source-link'))) {
+    await assert.rejects(auditV2IconClosure({source, out: path.join(root, 'source-link/output')}), /resolves/);
+    assert.equal(fs.existsSync(path.join(source, 'output')), false);
+  }
   const out = path.join(root, 'out'); fs.mkdirSync(out); put(out, 'unrelated.txt', 'owned by someone else');
   await assert.rejects(auditV2IconClosure({source, out}), /ownership/);
   assert.equal(fs.readFileSync(path.join(out, 'unrelated.txt'), 'utf8'), 'owned by someone else');

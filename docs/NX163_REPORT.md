@@ -113,3 +113,7 @@ node "$INPUT/run-deadline.mjs" 30 node "$INPUT/check_packet.mjs" --root "$PWD" -
 The selector also inherited the evidence-only browser budget guard; TMPDIR and NX163_TMPDIR point into native evidence. `HPW_NO_DEPLOY=1` was asserted before work. Final scope/brand/provides/diff evidence is `packet-final.log`, immutable-source evidence is `protected-source-check.json`, and acceptance-by-acceptance review is `$EVIDENCE/self_review.md`. Changes are committed on the original branch; no push, deploy, release, package install, external fetch, API spend or child agent was used. The native NYHc_REPORT.md is identical to this file.
 
 STATUS: NO-GO: needs/gift consumer gaps remain; the sole browser probe failed and its corrections are not rendered again.
+
+## Ghi chú rà soát (NYHc, 12/11)
+
+Một lần chạy `--browser` trên mã cuối (1 launch, 1 context, CPU) cho browser=PASS: 54 bản ghi DOM, 0 lỗi trang, 0 lỗi HTTP/request. Các dòng STATUS/“chưa render lại” phía trên là bản của hộp, đã cũ. 146 khoảng trống needs/gift thật vẫn mở, NO-GO khép kín consumer giữ nguyên.
