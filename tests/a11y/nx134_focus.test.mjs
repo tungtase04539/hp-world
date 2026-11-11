@@ -162,6 +162,8 @@ test('NX134 unchanged computed styles use pixel evidence including focus-within 
     assert.deepEqual(result.findings, []);
     assert.ok(result.focus.some(f => f.selector === '#pixel' && f.method === 'pixels' && f.visible && f.proxy));
     assert.ok(result.focus.some(f => f.selector === '#pseudo' && f.method === 'pixels' && f.visible));
+    assert.equal(result.pixelWork.baselineFrames, 2, 'two controls share one stable blurred baseline');
+    assert.equal(result.pixelWork.captures, 4, 'batch avoids two redundant baseline captures');
     console.log('NX134_PIXEL', JSON.stringify(result));
   });
 });
@@ -189,6 +191,59 @@ test('NX134 unrelated animated parents are not treated as focus-within proxies',
   });
 });
 
+test('NX134 a settling pixel baseline is recaptured without hiding a real invisible focus', { skip, timeout: 60000 }, async () => {
+  await fixture('fixture-settling-pixels', async page => {
+    const context = page.context(), create = context.newCDPSession.bind(context);
+    let repaint = true;
+    context.newCDPSession = async target => {
+      const session = await create(target), send = session.send.bind(session);
+      session.send = async (method, params) => {
+        const response = await send(method, params);
+        if (method === 'Page.captureScreenshot' && repaint) {
+          repaint = false;
+          await page.locator('#paint').evaluate(el => { el.style.backgroundColor = 'silver'; });
+        }
+        return response;
+      };
+      return session;
+    };
+    const result = await scan(page, 'settling-pixels');
+    assert.equal(result.status, 'COMPLETE', JSON.stringify(result.coverage));
+    assert.deepEqual(result.findings.map(f => f.type), ['invisible-focus']);
+    assert.equal(result.focus[0].baselineChangedPixels, 0);
+    assert.equal(result.pixelWork.baselineFrames, 4);
+  });
+});
+
+test('NX134 holding the 3D backdrop preserves real CSS focus and other UI animation callbacks', { skip, timeout: 60000 }, async () => {
+  const { installBackdropHold } = await import('../../tools/qa/a11y_focus.mjs');
+  assert.equal(typeof installBackdropHold, 'function');
+  await fixture('fixture-backdrop', async page => {
+    await installBackdropHold(page, '/tests/a11y/fixtures/nx134/backdrop.mjs');
+    await page.reload();
+    await page.waitForFunction(() => window.worldFrames > 1);
+    const before = await page.evaluate(() => {
+      const before = { world: worldFrames, ui: uiFrames };
+      window.__nx134Backdrop.hold(); return before;
+    });
+    await page.waitForFunction(n => uiFrames > n+2, before.ui, { timeout: 3000 });
+    assert.equal(await page.evaluate(() => worldFrames), before.world, 'only the world callback is held');
+    await page.evaluate(() => window.__nx134Backdrop.resume());
+    const result = await scan(page, 'backdrop');
+    assert.equal(result.status, 'COMPLETE', JSON.stringify(result.coverage));
+    assert.deepEqual(result.findings.map(f => [f.type,f.selector]), [['invisible-focus','#quiet']]);
+    assert.ok(result.focus.some(f => f.selector === '#visible' && f.visible && f.method === 'pixels'));
+    assert.equal(result.backdrop.held, true);
+    assert.ok(await page.evaluate(n => uiFrames > n, before.ui), 'UI RAF callbacks continue');
+    const after = await page.evaluate(() => worldFrames);
+    await page.waitForFunction(n => worldFrames > n, after, { timeout: 3000 });
+    const partial = await scan(page, 'backdrop-limited', { maxSteps: 1 });
+    assert.equal(partial.status, 'PARTIAL');
+    const afterError = await page.evaluate(() => worldFrames);
+    await page.waitForFunction(n => worldFrames > n, afterError, { timeout: 3000 });
+  });
+});
+
 test('NX134 transparent native controls retain AX names and use their painted label proxy', { skip, timeout: 60000 }, async () => {
   await fixture('fixture-transparent-control', async page => {
     const result = await scan(page, 'transparent-control');
@@ -209,6 +264,121 @@ test('NX134 blocked focus measurement is unresolved coverage, never an invisible
     assert.ok(result.coverage.some(c => c.code === 'focus-unmeasurable' && c.selector === '#covered'));
     assert.ok(!result.findings.some(f => f.type === 'invisible-focus'));
   });
+});
+
+test('NX134 paint-order hit tests allow pointer passthrough controls and retain real passthrough blockers', { skip, timeout: 60000 }, async () => {
+  await fixture('fixture-pointer-pass', async page => {
+    const result = await scan(page, 'pointer-pass');
+    assert.equal(result.status, 'COMPLETE', JSON.stringify(result.coverage));
+    assert.deepEqual(result.findings, []);
+    assert.equal(result.focus[0].visible, true);
+    assert.match(result.focus[0].hitTest, /DOMSnapshot/);
+  });
+  await fixture('fixture-pointer-cover', async page => {
+    const result = await scan(page, 'pointer-cover');
+    assert.equal(result.status, 'PARTIAL');
+    assert.ok(result.coverage.some(c => c.selector === '#covered' && c.code === 'focus-unmeasurable'));
+    assert.deepEqual(result.findings, []);
+  });
+});
+
+test('NX134 phone scroll container compensates header clipping and skips zero/hidden/inert controls', { skip, timeout: 60000 }, async () => {
+  await fixture('fixture-scroll', async page => {
+    await page.keyboard.press('Tab'); await page.keyboard.press('Tab');
+    await page.locator('#phoneScreen').evaluate(el => { el.scrollTop = 60; });
+    const result = await scan(page, 'scroll');
+    assert.equal(result.status, 'COMPLETE', JSON.stringify(result.coverage));
+    assert.deepEqual(result.findings, []);
+    assert.deepEqual(result.controls.map(c => c.selector).sort(), ['#back', '#bottom', '#top']);
+    assert.ok(result.focus.some(f => f.selector === '#top' && f.visible));
+    assert.ok(result.focus.some(f => f.selector === '#bottom' && f.visible));
+    assert.equal(await page.locator('.phoneShell').evaluate(el => el.scrollTop), 0);
+    assert.equal(await page.evaluate(() => scrollY), 0);
+  });
+});
+
+test('NX134 an expired notification is rechecked as hidden instead of an unvisited tab stop', { skip, timeout: 60000 }, async () => {
+  await fixture('fixture-transient', async page => {
+    const result = await scan(page, 'transient');
+    assert.equal(result.status, 'COMPLETE', JSON.stringify(result.coverage));
+    assert.deepEqual(result.findings, []);
+    assert.ok(result.controls.some(c => c.selector === '#notice'));
+    assert.ok(result.coverage.some(c => c.selector === '#notice' && c.code === 'control-became-hidden' && c.status === 'explained'));
+    assert.ok(result.focus.some(f => f.selector === '#last' && f.visible));
+  });
+});
+
+test('NX134 cancelling a key-binding capture continues the keyboard audit through later controls', { skip, timeout: 60000 }, async () => {
+  await fixture('fixture-key-capture', async page => {
+    const result = await scan(page, 'key-capture');
+    assert.equal(result.status, 'COMPLETE', JSON.stringify(result.coverage));
+    assert.deepEqual(result.findings, []);
+    assert.equal(result.focus.length, 4);
+    assert.ok(result.focus.some(f => f.selector === '#last' && f.visible));
+    assert.ok(result.traces.some(t => t.phase === 'key-capture-exit' && t.key === 'Escape'));
+    assert.ok(result.coverage.some(c => c.code === 'keyboard-capture-exit' && c.selector === '#capture-two'));
+  });
+});
+
+test('NX134 sweep bounds a stuck state, relaunches after page/browser close and resumes every unscanned fixture', { skip, timeout: 60000 }, async () => {
+  await fixture('fixture-good', async (initial, server) => {
+    const { runStateQueue } = await import('../../tools/qa/a11y_focus.mjs');
+    assert.equal(typeof runStateQueue, 'function');
+    let browser = initial.context().browser();
+    let page = initial, recoveries = 0;
+    const attempts = new Map(), completed = [];
+    let sweep;
+    try { sweep = await runStateQueue({
+      plans: ['first', 'stuck', 'page-closed', 'browser-closed', 'last'].map(state => ({ state })),
+      stateTimeoutMs: 800, timeoutMs: 12000,
+      scan: async plan => {
+        attempts.set(plan.state, (attempts.get(plan.state) || 0) + 1);
+        if (plan.state === 'stuck' && attempts.get(plan.state) === 1)
+          await page.evaluate(() => new Promise(() => {}));
+        if (plan.state === 'page-closed' && attempts.get(plan.state) === 1) await page.close();
+        if (plan.state === 'browser-closed' && attempts.get(plan.state) === 1) await browser.close();
+        await page.goto(`${server.origin}/tests/a11y/fixtures/nx134/fixture-good.html`, { timeout: 3000 });
+        return { status: 'COMPLETE', state: plan.state };
+      },
+      recover: async () => {
+        recoveries++;
+        await browser.close();
+        browser = await environment.chromium.launch({ executablePath: environment.chromePath, headless: true,
+          timeout: 20000, args: ['--disable-gpu'] });
+        page = await browser.newPage();
+      },
+      onComplete: async (plan, value) => completed.push([plan.state, value.status]),
+    }); } finally { await browser.close(); }
+    assert.deepEqual(completed, ['first', 'stuck', 'page-closed', 'browser-closed', 'last'].map(state => [state, 'COMPLETE']));
+    assert.equal(recoveries, 3);
+    assert.deepEqual([...attempts], [['first', 1], ['stuck', 2], ['page-closed', 2], ['browser-closed', 2], ['last', 1]]);
+    assert.equal(sweep.pending.length, 0);
+    assert.equal(sweep.failures.length, 0);
+    assert.ok(sweep.events.some(e => e.code === 'state-deadline'));
+    assert.ok(sweep.events.some(e => e.code === 'page-closed'));
+  });
+});
+
+test('NX134 sweep deadline records every pending state instead of silently omitting coverage', { timeout: 10000 }, async () => {
+  const { runStateQueue } = await import('../../tools/qa/a11y_focus.mjs');
+  assert.equal(typeof runStateQueue, 'function');
+  const sweep = await runStateQueue({
+    plans: [{ state: 'slow' }, { state: 'next' }], timeoutMs: 80, stateTimeoutMs: 500,
+    scan: () => new Promise(() => {}), recover: async () => {},
+  });
+  assert.deepEqual(sweep.pending.map(p => p.state), ['slow', 'next']);
+  assert.equal(sweep.complete.length, 0);
+  assert.equal(sweep.failures[0].code, 'sweep-deadline');
+  const failed = await runStateQueue({
+    plans: [{ state: 'closed' }, { state: 'next' }], timeoutMs: 1000, stateTimeoutMs: 500,
+    scan: async plan => { if (plan.state === 'closed') throw Error('Target page, context or browser has been closed'); return {}; },
+    recover: async () => {},
+  });
+  assert.equal(failed.events.length, 2);
+  assert.equal(failed.failures[0].state, 'closed');
+  assert.equal(failed.failures[0].code, 'page-closed');
+  assert.deepEqual(failed.complete.map(p => p.state), ['next']);
+  assert.deepEqual(failed.pending, []);
 });
 
 test('NX134 close verification skips an inactive phone and detects a real restoration failure', { skip, timeout: 60000 }, async () => {
@@ -255,6 +425,21 @@ test('NX134 camera handoff audits the live surface and respects native radio Tab
     assert.equal(unseen.restoration[0].executed, true);
     assert.ok(unseen.restoration[0].traces.some(t => t.key === 'Escape'));
     assert.equal(await page.locator('#unseen-owner:not([hidden])').count(), 0);
+  });
+});
+
+test('NX134 photo selectors and finding IDs survive unrelated body sections', { skip, timeout: 60000 }, async () => {
+  await fixture('fixture-stable-photo', async page => {
+    const options = { root: '.u3-photo4:not([hidden])' };
+    const first = await scan(page, 'stable-photo', options);
+    await page.evaluate(() => { const section=document.createElement('section'); section.textContent='Another unrelated section'; document.body.prepend(section); });
+    const second = await scan(page, 'stable-photo', options);
+    for (const result of [first,second]) {
+      assert.equal(result.status, 'COMPLETE', JSON.stringify(result.coverage));
+      assert.deepEqual(result.findings.map(f => f.type), ['invisible-focus']);
+      assert.equal(result.findings[0].selector, '.u3-photo4:not([hidden]) > button');
+    }
+    assert.equal(first.findings[0].id, second.findings[0].id);
   });
 });
 
@@ -312,6 +497,8 @@ test('NX134 CLI owns its fixture server and implements exits 0/1/2', { skip, tim
       assert.equal(check.code, 1, check.output);
       const strict = JSON.parse(await readFile(path.join(strictOut, 'audit.json'), 'utf8'));
       assert.deepEqual(strict.checker, { id, reproduced: true, exitCode: 1 });
+      assert.equal(strict.scope, 'targeted-reproducer');
+      assert.equal(strict.states[0].focusScope.mode, 'targeted-replay');
       const missing = await cli(['--fixture', 'http://127.0.0.1:0/tests/a11y/fixtures/nx134/fixture-good.html', '--check', id], path.join(evidence, 'cli-strict-missing'));
       assert.equal(missing.code, 2, missing.output);
     }
@@ -349,8 +536,12 @@ test('NX134 CLI signal cleanup releases its owned loopback listener', { skip, ti
     assert.equal(listening, true, 'CLI must own its server before interruption');
     assert.equal(child.kill('SIGTERM'), true);
     const result = await running;
-    assert.equal(result.code, 2, result.output);
-    assert.equal(result.signal, null, 'CLI handles the signal and writes its coverage result');
+    if (process.platform === 'win32' && result.code === null) {
+      assert.equal(result.signal, 'SIGTERM', result.output);
+    } else {
+      assert.equal(result.code, 2, result.output);
+      assert.equal(result.signal, null, 'CLI handles the signal and writes its coverage result');
+    }
   } finally { if (child?.exitCode === null) child.kill('SIGTERM'); await running.catch(() => {}); }
   const released = await startOwnedServer({ port }); await released.close();
 });

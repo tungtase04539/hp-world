@@ -28,11 +28,99 @@ const shortError = e => String(e?.message || e).replace(/https?:\/\/[^\s)]+/g, v
 const hash = value => createHash('sha256').update(value).digest('hex').slice(0, 16);
 const quoteArg = value => "'" + String(value).replaceAll("'", "'\\''") + "'";
 
+/** Hold the world frame during DOM focus scans; native CSS and other UI RAFs continue. */
+export async function installBackdropHold(page, sourcePath = '/js/main.js') {
+  await page.addInitScript(({ sourcePath }) => {
+    const request = window.requestAnimationFrame.bind(window), cancel = window.cancelAnimationFrame.bind(window);
+    let callback, pending, held = 0, queued = false, virtual = -1;
+    const invoke = time => { pending = null; callback(time); };
+    window.requestAnimationFrame = fn => {
+      const caller = fn.name === 'animate' ? new Error().stack?.split('\n')[2] || '' : '';
+      const world = fn === callback || fn.name === 'animate' && caller.includes(sourcePath + ':');
+      if (!world) return request(fn);
+      callback = fn;
+      if (held) { queued = true; return virtual--; }
+      pending = request(invoke); return pending;
+    };
+    window.__nx134Backdrop = {
+      hold() {
+        if (!callback) return { held: false, reason: '3D frame callback not observed' };
+        held++;
+        if (pending != null) { cancel(pending); pending = null; queued = true; }
+        return { held: true, sourcePath, scope: 'World frame callback; native CSS and other UI callbacks continue' };
+      },
+      resume() {
+        if (held) held--;
+        if (!held && queued && callback) { queued = false; pending = request(invoke); }
+      },
+    };
+  }, { sourcePath });
+}
+
 function bounded(promise, ms, label) {
   let timer;
   return Promise.race([promise, new Promise((_, reject) => {
     timer = setTimeout(() => reject(Error(`${label} exceeded ${ms}ms`)), ms);
   })]).finally(() => clearTimeout(timer));
+}
+
+/** Sequential, cancellable state ledger. Recovery finishes before the cursor moves. */
+export async function runStateQueue({ plans, scan, recover, onComplete = async () => {},
+  onProgress = async () => {}, timeoutMs = MAX_RUN_MS, stateTimeoutMs = 25000,
+  signal, maxRetries = 1 }) {
+  const started = Date.now(), queue = [...plans], deadline = started + timeoutMs;
+  const ledger = { complete: [], pending: queue, failures: [], events: [] };
+  await onProgress(ledger);
+  while (queue.length) {
+    if (signal?.aborted || Date.now() >= deadline) {
+      ledger.failures.push({ code: 'sweep-deadline', message: signal?.aborted ? 'Sweep interrupted' : 'Sweep deadline exceeded' });
+      break;
+    }
+    const plan = queue[0];
+    let value, succeeded = false;
+    for (let attempt = 0; attempt <= maxRetries; attempt++) {
+      const remaining = deadline - Date.now();
+      if (remaining <= 0 || signal?.aborted) break;
+      try {
+        value = await bounded(Promise.resolve().then(() => scan(plan)), Math.min(remaining, stateTimeoutMs), 'state deadline');
+        succeeded = true; break;
+      } catch (error) {
+        const message = shortError(error);
+        const code = /state deadline|State audit deadline|exceeded \d+ms/i.test(message) ? 'state-deadline' :
+          /Target (?:page|closed)|page, context or browser has been closed|has been closed|browser.*disconnect/i.test(message) ? 'page-closed' : 'state-failure';
+        ledger.events.push({ plan, attempt: attempt + 1, code, message });
+        await onProgress(ledger);
+        // Closing the old owner cancels outstanding evaluations; Promise.race
+        // alone would leave a timed-out scan mutating the next state's page.
+        if (code !== 'state-failure') {
+          const restart = !signal?.aborted && Date.now() < deadline;
+          const timeoutMs = restart ? Math.max(1, Math.min(90000, deadline-Date.now())) : 8000;
+          try { await bounded(recover?.(plan, error, { restart, timeoutMs }) || Promise.resolve(), timeoutMs + 1000, 'state recovery'); }
+          catch (recovery) {
+            ledger.failures.push({ ...plan, code: 'recovery-failure', message: shortError(recovery) });
+            break;
+          }
+        }
+        if (Date.now() >= deadline || signal?.aborted) break;
+        if (code === 'state-failure' || attempt === maxRetries) {
+          ledger.failures.push({ ...plan, code, message }); break;
+        }
+      }
+    }
+    if (!succeeded && (Date.now() >= deadline || signal?.aborted)) {
+      ledger.failures.push({ code: 'sweep-deadline', message: 'Sweep deadline exceeded' }); break;
+    }
+    if (succeeded) {
+      await onComplete(plan, value);
+      ledger.complete.push(plan);
+    }
+    queue.shift();
+    if (succeeded && value?.next) queue.unshift(...value.next);
+    await onProgress(ledger);
+  }
+  ledger.elapsedMs = Date.now()-started;
+  ledger.limits = { stateTimeoutMs, timeoutMs, maxRetries };
+  return ledger;
 }
 
 function loopbackURL(value) {
@@ -156,6 +244,9 @@ function domInventory({ root, candidateSelector }) {
     if (el.id && document.querySelectorAll('#' + CSS.escape(el.id)).length === 1) return '#' + CSS.escape(el.id);
     const parts = [];
     while (el && el !== document.documentElement) {
+      if (el.matches('.u3-photo4:not([hidden])') && document.querySelectorAll('.u3-photo4:not([hidden])').length === 1) {
+        parts.unshift('.u3-photo4:not([hidden])'); break;
+      }
       if (el.id) { parts.unshift('#' + CSS.escape(el.id)); break; }
       const siblings = [...(el.parentElement?.children || [])].filter(n => n.tagName === el.tagName);
       parts.unshift(el.tagName.toLowerCase() + (siblings.length > 1 ? `:nth-of-type(${siblings.indexOf(el) + 1})` : ''));
@@ -175,7 +266,8 @@ function domInventory({ root, candidateSelector }) {
       if (Number(s.opacity) === 0 && (n !== el || !el.matches('input[type=checkbox],input[type=radio]'))) return false;
       if (n.tagName === 'DETAILS' && !n.open && n !== el && !n.querySelector(':scope > summary')?.contains(el)) return false;
     }
-    return true;
+    const rect = el.getBoundingClientRect();
+    return rect.width > 0 && rect.height > 0;
   };
   const container = document.querySelector(root);
   if (!container) throw Error('Audit root missing: ' + root);
@@ -195,12 +287,54 @@ function domInventory({ root, candidateSelector }) {
         alt: el.getAttribute('alt'), labels: [...(el.labels || [])].map(n => n.textContent.trim()) } })) };
 }
 
+// Native focus/scrollIntoView can scroll an overflow:hidden phone shell as well
+// as its intended screen. Restore the shell, then centre within real scrollers.
+// Do not change layout, visibility, focus styles, or a blocking overlay.
+function alignFocusScroll(selector) {
+  const el = document.querySelector(selector);
+  if (!el) return { skip: 'detached' };
+  const rect = el.getBoundingClientRect();
+  if (!rect.width || !rect.height || el.closest('[hidden],[inert]')) return { skip: 'hidden, zero rectangle or inert' };
+  for (let node = el; node; node = node.parentElement) {
+    const s = getComputedStyle(node);
+    if (s.display === 'none' || s.visibility === 'hidden' || s.visibility === 'collapse') return { skip: 'display/visibility hidden' };
+  }
+  for (let node = el.parentElement; node && node !== document.body; node = node.parentElement) {
+    const s = getComputedStyle(node);
+    if (['hidden','clip'].includes(s.overflowY)) node.scrollTop = 0;
+    if (['hidden','clip'].includes(s.overflowX)) node.scrollLeft = 0;
+  }
+  const now = el.getBoundingClientRect();
+  let contained = now.left >= 0 && now.top >= 0 && now.right <= innerWidth && now.bottom <= innerHeight;
+  for (let node = el.parentElement; contained && node && node !== document.body; node = node.parentElement) {
+    const s = getComputedStyle(node), r = node.getBoundingClientRect();
+    if (/(auto|scroll|hidden|clip)/.test(s.overflowY) && (now.top < r.top || now.bottom > r.bottom)) contained = false;
+    if (/(auto|scroll|hidden|clip)/.test(s.overflowX) && (now.left < r.left || now.right > r.right)) contained = false;
+  }
+  if (contained && el.contains(document.elementFromPoint(now.left+now.width/2, now.top+now.height/2)))
+    return { scrollers: [], alreadyVisible: true };
+  const scrollers = [];
+  for (let node = el.parentElement; node && node !== document.body; node = node.parentElement) {
+    const s = getComputedStyle(node), r = node.getBoundingClientRect(), target = el.getBoundingClientRect();
+    if (/(auto|scroll)/.test(s.overflowY) && node.scrollHeight > node.clientHeight) {
+      node.scrollTop += target.top + target.height / 2 - (r.top + node.clientTop + node.clientHeight / 2);
+      scrollers.push(node.id || node.className || node.tagName);
+    }
+    if (/(auto|scroll)/.test(s.overflowX) && node.scrollWidth > node.clientWidth)
+      node.scrollLeft += target.left + target.width / 2 - (r.left + node.clientLeft + node.clientWidth / 2);
+  }
+  return { scrollers };
+}
+
 function activeSelector() {
   let el = document.activeElement;
   if (!el) return '[none]';
   if (el.id && document.querySelectorAll('#' + CSS.escape(el.id)).length === 1) return '#' + CSS.escape(el.id);
   const parts = [];
   while (el && el !== document.documentElement) {
+    if (el.matches('.u3-photo4:not([hidden])') && document.querySelectorAll('.u3-photo4:not([hidden])').length === 1) {
+      parts.unshift('.u3-photo4:not([hidden])'); break;
+    }
     if (el.id) { parts.unshift('#' + CSS.escape(el.id)); break; }
     const siblings = [...(el.parentElement?.children || [])].filter(n => n.tagName === el.tagName);
     parts.unshift(el.tagName.toLowerCase() + (siblings.length > 1 ? `:nth-of-type(${siblings.indexOf(el) + 1})` : ''));
@@ -209,24 +343,32 @@ function activeSelector() {
   return parts.join(' > ') || 'html';
 }
 
-function focusGeometry({ selector, properties, proxySelectors = [] }) {
+function keyBindingCapture(selector) {
+  return Boolean(document.querySelector(selector)?.matches('input[readonly][data-binding]'));
+}
+
+function focusGeometry({ selector, properties, proxySelectors = [], verifiedRect }) {
   const el = document.querySelector(selector);
   if (!el?.isConnected || !el.getClientRects().length) return { measurable: false, reason: 'detached or hidden' };
   const rect = el.getBoundingClientRect();
   const painted = Number(getComputedStyle(el).opacity) > 0;
-  let proxy = null, ancestor = el.parentElement;
+  let proxy = null, proxyDepth = 0, ancestor = el.parentElement;
   for (let depth = 0; ancestor && depth < 3; depth++, ancestor = ancestor.parentElement) {
     const r = ancestor.getBoundingClientRect();
     if (r.width > Math.max(rect.width * 4, 500) || r.height > Math.max(rect.height * 4, 180) || ancestor.matches('main,body,html,nav')) break;
     if (proxySelectors.some(rule => { try {
       if (rule.control && !el.matches(rule.control)) return false;
       return ancestor.matches(rule.selector) || Boolean(ancestor.querySelector(rule.selector));
-    } catch { return false; } })) { proxy = ancestor; break; }
+    } catch { return false; } })) { proxy = ancestor; proxyDepth = depth+1; break; }
   }
   const visual = !painted && proxy ? proxy : el;
   const visualRect = visual.getBoundingClientRect();
+  const hitRect = { x: visualRect.x, y: visualRect.y, width: visualRect.width, height: visualRect.height };
   const points = [[.5,.5], [.2,.2], [.8,.2], [.2,.8], [.8,.8]];
-  const visible = points.some(([x,y]) => {
+  const locations = points.map(([x,y]) => ({ x: Math.floor(visualRect.left+visualRect.width*x),
+    y: Math.floor(visualRect.top+visualRect.height*y) })).filter(({x,y}) => x >= 0 && y >= 0 && x < innerWidth && y < innerHeight);
+  const verified = verifiedRect && Object.keys(hitRect).every(k => Math.abs(hitRect[k]-verifiedRect[k]) < .5);
+  const visible = verified || points.some(([x,y]) => {
     const px = visualRect.left + visualRect.width * x, py = visualRect.top + visualRect.height * y;
     if (px < 0 || py < 0 || px >= innerWidth || py >= innerHeight) return false;
     return visual.contains(document.elementFromPoint(px, py));
@@ -235,7 +377,7 @@ function focusGeometry({ selector, properties, proxySelectors = [] }) {
     const hit = document.elementFromPoint(Math.max(0, Math.min(innerWidth-1, rect.left+rect.width/2)),
       Math.max(0, Math.min(innerHeight-1, rect.top+rect.height/2)));
     return { measurable: false, reason: 'offscreen, clipped or blocked',
-      rect: { x: rect.x, y: rect.y, width: rect.width, height: rect.height },
+      rect: { x: rect.x, y: rect.y, width: rect.width, height: rect.height }, hitRect, locations, proxyDepth,
       blocker: hit ? { tag: hit.tagName, id: hit.id, class: typeof hit.className === 'string' ? hit.className : '' } : null };
   }
   const style = node => Object.fromEntries(properties.map(p => [p, getComputedStyle(node)[p]]));
@@ -244,7 +386,35 @@ function focusGeometry({ selector, properties, proxySelectors = [] }) {
   const right = Math.min(innerWidth, Math.max(r.right, rect.right) + 6), bottom = Math.min(innerHeight, Math.max(r.bottom, rect.bottom) + 6);
   return { measurable: true, focused: document.activeElement === el, painted, style: style(el),
     proxyStyle: proxy ? style(proxy) : null, proxy: Boolean(proxy),
+    hitRect, locations, proxyDepth, hitTest: verified ? 'CDP DOMSnapshot paint boxes (pointer-events independent)' : 'DOM elementFromPoint',
     clip: { x, y, width: right - x, height: bottom - y } };
+}
+
+function pixelFrame(root) {
+  const host = document.querySelector(root), r = host?.getBoundingClientRect();
+  const x = Math.max(0, Math.floor((r?.left || 0)-6)), y = Math.max(0, Math.floor((r?.top || 0)-6));
+  const right = Math.min(innerWidth, Math.ceil((r?.right || innerWidth)+6));
+  const bottom = Math.min(innerHeight, Math.ceil((r?.bottom || innerHeight)+6));
+  const clip = right > x && bottom > y ? { x, y, width: right-x, height: bottom-y } :
+    { x: 0, y: 0, width: innerWidth, height: innerHeight };
+  const scrolling = [...(host?.querySelectorAll('*') || []), host].filter(el => el && (el.scrollTop || el.scrollLeft))
+    .map(el => [el.id || el.tagName, el.scrollLeft, el.scrollTop]);
+  // Blurred baselines can be shared only by identical DOM/scroll/viewport states.
+  return { clip, key: JSON.stringify([clip, scrolling, host?.innerHTML]) };
+}
+
+async function settleFocusAnimations(selector) {
+  const el = document.querySelector(selector);
+  if (!el) return;
+  const animations = new Set();
+  for (let node = el, depth = 0; node && depth < 3; node = node.parentElement, depth++) {
+    for (const animation of node.getAnimations()) {
+      const timing = animation.effect?.getComputedTiming();
+      if (animation.playState === 'running' && Number.isFinite(timing?.endTime) && timing.endTime <= 350)
+        animations.add(animation);
+    }
+  }
+  await Promise.all([...animations].map(a => a.finished.catch(() => {})));
 }
 
 // Decode Chromium's non-interlaced RGB/RGBA PNGs without optional native dependencies.
@@ -272,29 +442,39 @@ function pngPixels(buffer) {
     for (let x = 0; x < stride; x++) {
       const at = y * stride + x, left = x >= channels ? pixels[at-channels] : 0;
       const up = y ? pixels[at-stride] : 0, corner = y && x >= channels ? pixels[at-stride-channels] : 0;
-      const predict = [0, left, up, Math.floor((left+up)/2), paeth(left,up,corner)][filter];
+      const predict = filter === 0 ? 0 : filter === 1 ? left : filter === 2 ? up :
+        filter === 3 ? (left+up) >> 1 : paeth(left,up,corner);
       pixels[at] = (raw[y * (stride+1) + x + 1] + predict) & 255;
     }
   }
   return { width, height, channels, pixels };
 }
 
-function pixelDifference(a, b) {
-  const x = pngPixels(a), y = pngPixels(b);
-  if (x.width !== y.width || x.height !== y.height || x.channels !== y.channels) throw Error('Focus clip dimensions changed');
-  let changedPixels = 0;
-  for (let i = 0; i < x.pixels.length; i += x.channels) {
-    if (x.pixels.subarray(i, i+x.channels).some((v,c) => v !== y.pixels[i+c])) changedPixels++;
+function pixelDifferences(base, images, clip, frame) {
+  const left = Math.max(0, Math.floor(clip.x-frame.x)), top = Math.max(0, Math.floor(clip.y-frame.y));
+  const right = Math.min(base.width, Math.ceil(clip.x+clip.width-frame.x));
+  const bottom = Math.min(base.height, Math.ceil(clip.y+clip.height-frame.y));
+  if (right <= left || bottom <= top) throw Error('Empty focus pixel region');
+  const counts = images.map(() => 0);
+  for (const image of images) if (base.width !== image.width || base.height !== image.height || base.channels !== image.channels)
+    throw Error('Focus frame dimensions changed');
+  // Decode each shared baseline once and compare noise/focus together in one ROI pass.
+  for (let y = top; y < bottom; y++) for (let x = left; x < right; x++) {
+    const at = (y*base.width+x)*base.channels;
+    for (let n = 0; n < images.length; n++) for (let c = 0; c < base.channels; c++) {
+      if (base.pixels[at+c] !== images[n].pixels[at+c]) { counts[n]++; break; }
+    }
   }
-  return { changedPixels, totalPixels: x.width * x.height, width: x.width, height: x.height };
+  return counts.map(changedPixels => ({ changedPixels, totalPixels: (right-left)*(bottom-top), width: right-left, height: bottom-top }));
 }
 
 /** Scan the supplied live page, using CDP names and real keyboard events. */
 export async function auditPhoneFocus(page, options = {}) {
+  const started = Date.now();
   const context = { app: options.app || 'fixture', route: options.route || options.app || 'fixture',
     tab: options.tab ?? null, state: options.state || 'initial', lang: options.lang || 'en' };
   const result = { version: 1, ...context, status: 'COMPLETE', findings: [], coverage: [], controls: [], focus: [], traces: [], counts: {} };
-  const focusSelection = options.focusSelectors ? new Set(options.focusSelectors) : null;
+  const focusSelection = options.focusSelectors ? new Set(options.focusSelectors) : options.checkId ? new Set() : null;
   result.focusScope = focusSelection ? { mode: 'targeted-replay', selectors: [...focusSelection] } : { mode: 'all-controls' };
   const root = options.root || '#phone', maxSteps = Math.min(options.maxSteps || 800, 2000);
   const deadline = Date.now() + Math.min(options.timeoutMs || 120000, 180000);
@@ -321,15 +501,102 @@ export async function auditPhoneFocus(page, options = {}) {
     result.traces.push({ index: result.traces.length, phase, key, before, after }); return after;
   };
   const measured = new Set();
+  const pixelBaselines = new Map();
+  result.pixelWork = { captures: 0, baselineFrames: 0, comparisons: 0 };
+  const paintedHit = async (control, geometry) => {
+    if (geometry.measurable || !geometry.locations?.length || !geometry.hitRect?.width || !geometry.hitRect?.height) return geometry;
+    // Ordinary hit tests skip pointer-events:none even when a control is painted.
+    // Snapshot paint boxes retain those nodes and their opacity, including fully
+    // transparent fullscreen pseudo-elements that raw CDP hit testing returns.
+    let visualBackend = control.backendDOMNodeId;
+    if (geometry.proxyDepth) {
+      const { result: object } = await send('Runtime.evaluate', {
+        expression: `(()=>{let el=document.querySelector(${JSON.stringify(control.selector)});for(let i=0;el&&i<${geometry.proxyDepth};i++)el=el.parentElement;return el})()` });
+      if (!object.objectId) return geometry;
+      try { const { node } = await send('DOM.describeNode', { objectId: object.objectId }); visualBackend = node.backendNodeId; }
+      finally { await send('Runtime.releaseObject', { objectId: object.objectId }); }
+    }
+    const properties = ['background-color','background-image','opacity','visibility','display','overflow-x','overflow-y',
+      'border-top-width','border-right-width','border-bottom-width','border-left-width',
+      'border-top-color','border-right-color','border-bottom-color','border-left-color'];
+    const snapshot = await send('DOMSnapshot.captureSnapshot', { computedStyles: properties, includePaintOrder: true });
+    const doc = snapshot.documents.find(doc => doc.nodes.backendNodeId.includes(visualBackend));
+    if (!doc) return geometry;
+    const { nodes, layout } = doc, target = nodes.backendNodeId.indexOf(visualBackend);
+    const rows = new Map(layout.nodeIndex.map((node, row) => [node, row])), targetRow = rows.get(target);
+    if (targetRow === undefined || !layout.paintOrders) return geometry;
+    const style = (node, property) => {
+      const row = rows.get(node), index = properties.indexOf(property);
+      return row === undefined ? '' : snapshot.strings[layout.styles[row]?.[index]] || '';
+    };
+    const ancestor = (child, parent) => {
+      for (let n = child; n >= 0; n = nodes.parentIndex[n]) { if (n === parent) return true; }
+      return false;
+    };
+    const hasColor = value => value && value !== 'transparent' && !/rgba\([^)]*,\s*0(?:\.0+)?\s*\)$|\/\s*0(?:\.0+)?\s*\)$/.test(value);
+    const contains = (bounds, x, y) => bounds && x >= bounds[0] && y >= bounds[1] && x < bounds[0]+bounds[2] && y < bounds[1]+bounds[3];
+    const paintedAt = (node, x, y) => {
+      for (let n = node; n >= 0; n = nodes.parentIndex[n]) {
+        if (style(n,'opacity') !== '' && Number(style(n,'opacity')) === 0 ||
+            ['hidden','collapse'].includes(style(n,'visibility')) || style(n,'display') === 'none') return false;
+        const row = rows.get(n), box = row === undefined ? null : layout.bounds[row];
+        if (n !== node && box && (style(n,'overflow-x') && style(n,'overflow-x') !== 'visible' && (x < box[0] || x >= box[0]+box[2]) ||
+            style(n,'overflow-y') && style(n,'overflow-y') !== 'visible' && (y < box[1] || y >= box[1]+box[3]))) return false;
+      }
+      return true;
+    };
+    let blocker;
+    for (const location of geometry.locations) {
+      const x = location.x+(doc.scrollOffsetX || 0), y = location.y+(doc.scrollOffsetY || 0);
+      if (!paintedAt(target,x,y)) continue;
+      let covered = false;
+      for (let row = 0; row < layout.nodeIndex.length; row++) {
+        const node = layout.nodeIndex[row], bounds = layout.bounds[row];
+        if (nodes.nodeType[node] !== 1 || ancestor(node, target) || ancestor(target, node) || !contains(bounds,x,y)) continue;
+        if (layout.paintOrders[row] < layout.paintOrders[targetRow] ||
+            layout.paintOrders[row] === layout.paintOrders[targetRow] && node < target) continue;
+        if (!paintedAt(node,x,y)) continue;
+        const image = style(node,'background-image');
+        const border = [['top',y-bounds[1]],['right',bounds[0]+bounds[2]-x],['bottom',bounds[1]+bounds[3]-y],['left',x-bounds[0]]]
+          .some(([side,distance]) => distance < parseFloat(style(node,`border-${side}-width`)) && hasColor(style(node,`border-${side}-color`)));
+        const replaced = /^(IMG|CANVAS|VIDEO|IFRAME|SVG)$/i.test(snapshot.strings[nodes.nodeName[node]]);
+        if (hasColor(style(node,'background-color')) || image && image !== 'none' || border || replaced) {
+          covered = true; blocker = nodes.backendNodeId[node]; break;
+        }
+      }
+      if (!covered) return evaluate(focusGeometry, { selector: control.selector, properties: focusProperties,
+        proxySelectors, verifiedRect: geometry.hitRect });
+    }
+    return { ...geometry, measurable: false, reason: 'offscreen, clipped or blocked (paint boxes)', blockerBackendDOMNodeId: blocker };
+  };
+  const position = async control => {
+    const eligibility = await evaluate(alignFocusScroll, control.selector);
+    if (eligibility.skip) return eligibility;
+    const geometry = await paintedHit(control, await evaluate(focusGeometry, { selector: control.selector, properties: focusProperties, proxySelectors }));
+    if (geometry.measurable) return geometry;
+    let scrollError;
+    try { await call(page.locator(control.selector).scrollIntoViewIfNeeded({ timeout: Math.min(1200, remaining()) }), 'focus scroll'); }
+    catch (error) { scrollError = shortError(error); }
+    // Playwright can scroll the clipped shell. Recompute in the real screen,
+    // including sticky overlap, after that call and after keyboard refocusing.
+    await evaluate(alignFocusScroll, control.selector);
+    const after = await paintedHit(control, await evaluate(focusGeometry, { selector: control.selector, properties: focusProperties, proxySelectors }));
+    return after.measurable ? after : { ...after, scrollError };
+  };
   const measure = async control => {
     if (focusSelection && !focusSelection.has(control.selector)) return;
     if (measured.has(control.selector)) return; measured.add(control.selector);
     try {
-      await call(page.locator(control.selector).scrollIntoViewIfNeeded({ timeout: 4000 }), 'focus scroll');
-      let focused = await evaluate(focusGeometry, { selector: control.selector, properties: focusProperties, proxySelectors });
+      let focused = await position(control);
+      if (focused.skip) {
+        result.coverage.push({ ...context, status: 'explained', code: 'non-interactable', selector: control.selector, message: focused.skip }); return;
+      }
       if (!focused.measurable || !focused.focused) throw Error(focused.reason ? JSON.stringify(focused) : 'keyboard focus changed before measurement');
+      await evaluate(settleFocusAnimations, control.selector);
+      focused = await position(control);
       await evaluate(selector => document.querySelector(selector)?.blur(), control.selector);
-      const blurred = await evaluate(focusGeometry, { selector: control.selector, properties: focusProperties, proxySelectors });
+      await evaluate(settleFocusAnimations, control.selector);
+      const blurred = await position(control);
       if (!blurred.measurable) throw Error(blurred.reason);
       const styleChanges = (a,b) => Object.keys(a || {}).filter(k => {
         if (a[k] === b?.[k]) return false;
@@ -344,21 +611,46 @@ export async function auditPhoneFocus(page, options = {}) {
       // Determine whether pixels will be necessary before returning by keyboard.
       const changes = [...(blurred.painted || focused.painted ? styleChanges(blurred.style, focused.style) : []),
         ...styleChanges(blurred.proxyStyle, focused.proxyStyle).map(c => ({ ...c, proxy: true }))];
-      let before, noise;
-      const screenshot = async () => {
+      let baseline, frame;
+      const screenshot = async clip => {
         const { data } = await send('Page.captureScreenshot', { format: 'png', fromSurface: true,
-          captureBeyondViewport: false, clip: { ...blurred.clip, scale: 1 } });
+          optimizeForSpeed: true, captureBeyondViewport: false, clip: { ...clip, scale: 1 } });
+        result.pixelWork.captures++;
         return Buffer.from(data, 'base64');
       };
       if (!changes.length) {
-        before = await screenshot();
-        // Adjacent-frame baselines distinguish an indicator from a moving
-        // canvas/background. CDP captures only this measured clip.
-        await call(page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => resolve()))), 'baseline frame');
-        noise = await screenshot();
+        for (let attempt = 0; attempt < 2; attempt++) {
+          frame = await evaluate(pixelFrame, root);
+          baseline = pixelBaselines.get(frame.key);
+          if (!baseline) {
+            const before = await screenshot(frame.clip);
+            await call(page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => resolve()))), 'baseline frame');
+            const noise = await screenshot(frame.clip);
+            baseline = { before, base: pngPixels(before), noise: pngPixels(noise) };
+            pixelBaselines.set(frame.key, baseline); result.pixelWork.baselineFrames += 2;
+            if (pixelBaselines.size > 8) pixelBaselines.delete(pixelBaselines.keys().next().value);
+          }
+          const [movement] = pixelDifferences(baseline.base, [baseline.noise], blurred.clip, frame.clip);
+          if (!movement.changedPixels || attempt === 1) break;
+          // A cached frame containing a finishing transition must not poison
+          // every later control in that scroll context. Recapture once; a
+          // genuinely moving baseline still remains unresolved below.
+          pixelBaselines.delete(frame.key);
+          await evaluate(settleFocusAnimations, control.selector);
+          await call(page.waitForTimeout(120), 'pixel baseline settle');
+        }
       }
-      let at = await press('Shift+Tab', 'focus-check');
-      if (at !== control.selector) at = await press('Tab', 'focus-check');
+      const revisit = async key => {
+        const before = await evaluate(activeSelector);
+        let at = await press(key, 'focus-check');
+        if (at === before && at !== control.selector && await evaluate(keyBindingCapture, at)) {
+          await press('Escape', 'focus-check-cancel-capture');
+          at = await press(key, 'focus-check');
+        }
+        return at;
+      };
+      let at = await revisit('Shift+Tab');
+      if (at !== control.selector) at = await revisit('Tab');
       if (at !== control.selector) {
         // Roving tabs and modal boundary handlers can choose a different next
         // control after blur. Try both real keyboard directions before calling
@@ -366,7 +658,7 @@ export async function auditPhoneFocus(page, options = {}) {
         for (const key of ['Shift+Tab','Tab']) {
           const seen = new Set();
           for (let i = 0; i < Math.min(80, result.controls.length + 4); i++) {
-            at = await press(key, 'focus-check');
+            at = await revisit(key);
             if (at === control.selector || seen.has(at)) break;
             seen.add(at);
           }
@@ -374,35 +666,38 @@ export async function auditPhoneFocus(page, options = {}) {
         }
       }
       if (at !== control.selector) throw Error('Could not return to control using keyboard');
-      focused = await evaluate(focusGeometry, { selector: control.selector, properties: focusProperties, proxySelectors });
+      await evaluate(settleFocusAnimations, control.selector);
+      focused = await position(control);
       if (!focused.measurable || !focused.focused) throw Error(focused.reason || 'keyboard focus lost');
       const delta = [...(blurred.painted || focused.painted ? styleChanges(blurred.style, focused.style) : []),
         ...styleChanges(blurred.proxyStyle, focused.proxyStyle).map(c => ({ ...c, proxy: true }))];
       if (delta.length) {
-        result.focus.push({ selector: control.selector, method: 'style', visible: true, changes: delta, proxy: focused.proxy }); return;
+        result.focus.push({ selector: control.selector, method: 'style', visible: true, changes: delta, proxy: focused.proxy, hitTest: focused.hitTest }); return;
       }
-      if (!before) throw Error('Style changed during keyboard measurement; no stable pixel baseline');
-      const after = await screenshot();
-      const baseline = pixelDifference(before, noise), difference = pixelDifference(before, after);
+      if (!baseline) throw Error('Style changed during keyboard measurement; no stable pixel baseline');
+      const after = await screenshot(frame.clip);
+      const [noiseDelta, difference] = pixelDifferences(baseline.base, [baseline.noise, pngPixels(after)], blurred.clip, frame.clip);
+      result.pixelWork.comparisons += 2;
       const evidence = { selector: control.selector, method: 'pixels', visible: difference.changedPixels > 0,
-        proxy: focused.proxy, ...difference, baselineChangedPixels: baseline.changedPixels, clip: blurred.clip,
-        capture: 'CDP Page.captureScreenshot; adjacent-frame blurred baseline' };
-      if (baseline.changedPixels) { evidence.visible = null; evidence.status = 'unresolved'; }
+        proxy: focused.proxy, ...difference, baselineChangedPixels: noiseDelta.changedPixels, clip: blurred.clip,
+        frame: frame.clip, capture: 'CDP Page.captureScreenshot; shared adjacent-frame blurred baseline; batched ROI comparisons' };
+      if (noiseDelta.changedPixels) { evidence.visible = null; evidence.status = 'unresolved'; }
       if (options.screenshotsDir) {
         await mkdir(options.screenshotsDir, { recursive: true });
         const stem = hash(JSON.stringify([context, control.selector]));
         evidence.screenshots = { blurred: `${stem}-blurred.png`, focused: `${stem}-focused.png` };
-        await writeFile(path.join(options.screenshotsDir, evidence.screenshots.blurred), before);
+        await writeFile(path.join(options.screenshotsDir, evidence.screenshots.blurred), baseline.before);
         await writeFile(path.join(options.screenshotsDir, evidence.screenshots.focused), after);
       }
       result.focus.push(evidence);
-      if (baseline.changedPixels) { unresolved('focus-unmeasurable', 'Pixel baseline was moving', control.selector); return; }
+      if (noiseDelta.changedPixels) { unresolved('focus-unmeasurable', 'Pixel baseline was moving', control.selector); return; }
       if (!evidence.visible) addFinding('invisible-focus', control, evidence);
     } catch (error) { unresolved('focus-unmeasurable', shortError(error), control.selector); }
   };
   try {
     loopbackURL(page.url());
     page.setDefaultTimeout(5000); page.setDefaultNavigationTimeout(15000);
+    result.backdrop = await evaluate(() => window.__nx134Backdrop?.hold() || { held: false, reason: 'No 3D frame observer installed' });
     proxySelectors = await evaluate(() => {
       const selectors = new Map(), seen = new Set(); let count = 0;
       const rules = source => {
@@ -452,23 +747,69 @@ export async function auditPhoneFocus(page, options = {}) {
           backendDOMNodeId: backend, nameAttributes: control.nameAttributes });
       }
     }
+    if (options.checkId && focusSelection) {
+      for (const control of result.controls) {
+        const key = JSON.stringify([context.app, context.route, context.tab, context.state, context.lang, control.selector, 'invisible-focus']);
+        if (`invisible-focus-${hash(key)}` === options.checkId) focusSelection.add(control.selector);
+      }
+      result.focusScope.selectors = [...focusSelection];
+    }
     const bySelector = new Map(result.controls.map(c => [c.selector, c]));
     const visited = new Set();
-    const walk = async key => {
-      const sequence = [], first = new Map();
+    const walk = async (key, measuring = false) => {
+      const sequence = [], first = new Map(), cancelledCaptures = new Set();
       for (let i = 0; i < maxSteps; i++) {
         const current = await evaluate(activeSelector);
-        if (bySelector.has(current)) { visited.add(current); await measure(bySelector.get(current)); }
-        if (first.has(current)) return { cycle: sequence.slice(first.get(current)), sequence, bounded: false };
+        if (bySelector.has(current)) {
+          visited.add(current);
+          if (measuring) await measure(bySelector.get(current));
+        }
+        if (first.has(current)) {
+          // A documented key-binding field intentionally consumes Tab. Use
+          // its real Escape cancellation and continue at the sequential anchor
+          // so later settings still receive keyboard/focus measurements.
+          const capture = !cancelledCaptures.has(current) && await evaluate(keyBindingCapture, current);
+          if (capture) {
+            cancelledCaptures.add(current);
+            const after = await press('Escape', 'key-capture-exit');
+            if (!await evaluate(selector => Boolean(document.querySelector(selector)), current))
+              return { cycle: sequence.slice(first.get(current)), sequence, bounded: false,
+                releasedState: { control: current, key: 'Escape', after } };
+            const next = await press(key, 'key-capture-exit');
+            if (next !== current) {
+              result.coverage.push({ ...context, selector: current, status: 'explained', code: 'keyboard-capture-exit',
+                message: 'Read-only key-binding field consumes Tab; Escape cancels capture, then the keyboard reaches the next control' });
+              continue;
+            }
+          }
+          return { cycle: sequence.slice(first.get(current)), sequence, bounded: false };
+        }
         first.set(current, sequence.length); sequence.push(current);
         await press(key, key === 'Tab' ? 'forward' : 'reverse');
       }
       unresolved('tab-limit', `No keyboard cycle within ${maxSteps} ${key} steps`);
       return { cycle: [], sequence, bounded: true };
     };
+    // Measure the initial path while pre-trap controls are still reachable.
+    // Then observe fresh cycles without blur/scroll/pixel side effects.
+    const measurementWalk = await walk('Tab', true);
+    if (measurementWalk.releasedState) {
+      result.keyboard = { forward: measurementWalk, reverse: { cycle: [], sequence: [], notRun: true } };
+      result.unvisited = result.controls.filter(c => c.tabStop && !visited.has(c.selector)).map(c => c.selector);
+      const error = Error('Cancelling the key-binding field left the app before all controls were keyboard-reached: ' +
+        JSON.stringify({ ...measurementWalk.releasedState, unvisited: result.unvisited }));
+      error.code = 'KEYBOARD_STATE_EXIT'; throw error;
+    }
     const forward = await walk('Tab'), reverse = await walk('Shift+Tab');
     result.keyboard = { forward, reverse };
-    const expected = result.controls.filter(c => c.tabStop).map(c => c.selector);
+    const currentDOM = await evaluate(domInventory, { root, candidateSelector });
+    const current = new Set(currentDOM.controls.map(c => c.selector));
+    for (const control of result.controls.filter(c => !current.has(c.selector)))
+      result.coverage.push({ ...context, selector: control.selector, status: 'explained', code: 'control-became-hidden',
+        message: 'Control is now detached, hidden, disabled, inert or zero-size; refreshed after the keyboard walk (for example an expired notification)' });
+    for (const control of currentDOM.controls.filter(c => !bySelector.has(c.selector)))
+      unresolved('control-appeared', 'A new visible control appeared after AX inventory; state must be rescanned', control.selector);
+    const expected = result.controls.filter(c => c.tabStop && current.has(c.selector)).map(c => c.selector);
     for (const control of result.controls.filter(c => c.nativeRadioGroup && !c.tabStop))
       result.coverage.push({ ...context, selector: control.selector, status: 'explained', code: 'native-radio-peer',
         message: 'Named enabled native radio peer; Tab enters the checked group member, alternatives use arrow keys' });
@@ -528,13 +869,17 @@ export async function auditPhoneFocus(page, options = {}) {
     }
     result.coverage.push({ ...context, status: 'scanned', code: 'state-scanned', selector: root,
       message: `${result.controls.length} controls; ${visited.size} keyboard-reached; ${result.focus.length} focus measurements` });
-  } catch (error) { unresolved('scanner-failure', shortError(error)); }
-  finally { if (cdp) await bounded(cdp.detach(), 2000, 'CDP detach').catch(() => {}); }
+  } catch (error) { unresolved(error.code === 'KEYBOARD_STATE_EXIT' ? 'keyboard-state-exit' : 'scanner-failure', shortError(error)); }
+  finally {
+    if (result.backdrop?.held) await bounded(page.evaluate(() => window.__nx134Backdrop?.resume()), 2000, 'resume backdrop').catch(() => {});
+    if (cdp) await bounded(cdp.detach(), 2000, 'CDP detach').catch(() => {});
+  }
   for (const finding of result.findings) finding.keys = result.traces.map(t => t.key);
   result.findings.sort((a,b) => a.type.localeCompare(b.type) || a.selector.localeCompare(b.selector));
   result.counts = { controls: result.controls.length, findings: result.findings.length,
     unresolved: result.coverage.filter(c => c.status === 'unresolved').length,
     keyEvents: result.traces.length, focusMeasurements: result.focus.length };
+  result.elapsedMs = Date.now()-started;
   return result;
 }
 
@@ -666,9 +1011,9 @@ async function stableSurface(page) {
     if (!surface) return resolve();
     let quiet, limit;
     const done = () => { observer.disconnect(); clearTimeout(quiet); clearTimeout(limit); resolve(); };
-    const observer = new MutationObserver(() => { clearTimeout(quiet); quiet = setTimeout(done, 300); });
+    const observer = new MutationObserver(() => { clearTimeout(quiet); quiet = setTimeout(done, 650); });
     observer.observe(surface, { childList: true, subtree: true, attributes: true, characterData: true });
-    quiet = setTimeout(done, 300); limit = setTimeout(done, 3000);
+    quiet = setTimeout(done, 650); limit = setTimeout(done, 2000);
   })), 5000, 'phone DOM settle');
 }
 
@@ -714,7 +1059,10 @@ async function prepareLocalSolo(page, result, out) {
       id: e.id, role: e.getAttribute('role'), name: e.getAttribute('aria-label'), class: e.className,
     })));
   if (overlays.length) throw Error('Undismissed startup modal: ' + JSON.stringify(overlays));
-  await page.screenshot({ path: path.join(out, 'preflight.png'), timeout: 8000 });
+  // The JSON preflight is authoritative. An optional overview screenshot must
+  // not turn a successfully booted live shell into a DOM-only fallback.
+  await page.screenshot({ path: path.join(out, 'preflight.png'), timeout: 8000 })
+    .catch(error => { result.setup.optionalScreenshot = { status: 'unavailable', reason: shortError(error) }; });
   await writeFile(path.join(out, 'preflight.json'), JSON.stringify({ ...result.preflight, setup: result.setup }, null, 2) + '\n');
 }
 
@@ -796,130 +1144,137 @@ async function selectTabKeyboard(page, tab, traces) {
   throw Error(`Keyboard could not select tab ${tab.text}`);
 }
 
-async function sweepPhone(page, result, out, filters = {}) {
-  const stopped = () => { if (filters.signal?.aborted) throw Error('Phone sweep interrupted'); };
-  stopped();
+async function sweepPhone(initialPage, result, out, filters = {}) {
+  let page = initialPage;
   result.inventory = await inventory(page);
   result.inventoryRows = reconcileInventory(result.inventory);
   for (const row of result.inventoryRows.filter(r => r.status === 'unresolved'))
     result.coverage.push({ ...row, code: 'inventory-omission', message: row.reason });
   result.navigation = []; result.restoration = []; result.checks = [];
-  await keyboardTo(page, '#phoneLauncher', result.navigation, { max: 1000 });
+  result.tabInventory = []; result.droppedFindings = []; result.unconfirmedFindings = [];
   const apps = ['phone-home', ...result.inventory.visible.map(a => a.id)];
   if (filters.app && !apps.includes(filters.app)) throw Error('Requested reproducer app is not visible in local solo: ' + filters.app);
-  for (const lang of filters.lang ? [filters.lang] : ['vi', 'en']) {
-    stopped();
-    await bounded(page.evaluate(async lang => { const i18n = await import('/js/i18n.js'); i18n.setLang(lang); }, lang), 12000, 'language change');
-    for (const app of filters.app ? [filters.app] : apps) {
-      stopped();
-      console.log(`NX134_OPEN app=${app} lang=${lang}`);
-      const context = { app, route: app, tab: null, state: 'initial', lang };
-      const mountErrors = [];
-      const onError = error => mountErrors.push(shortError(error)); page.on('pageerror', onError);
-      try {
-        let surface = await openAppKeyboard(page, app, result.navigation);
-        let tabs = app === 'phone-home' || surface !== '#phone' ? [] : await renderedTabs(page);
-        // App modules may remember a tab from the previous language. Establish
-        // the same first-tab initial state in full sweeps and fresh reproducers.
-        if (tabs.length) {
-          await selectTabKeyboard(page, tabs[0], result.navigation);
-          tabs = await renderedTabs(page);
-        }
-        result.tabInventory ||= []; result.tabInventory.push({ app, lang, tabs });
-        // Each actual UI state is audited once. The selected first tab already
-        // represents the app's initial view; do not duplicate it as "initial".
-        const plans = tabs.length ? tabs.map(tab => ({ tab, state: `tab-${tab.index}` })) : [{ tab: null, state: 'initial' }];
-        if (app === 'quests') {
-          const tourTab = tabs.find(tab => tab.id === 'u3-quest-tab-tour');
-          if (tourTab) plans.push({ tab: tourTab, state: 'group-resident', disclosure: '#phone details.u3-quest-guide > summary' });
-          else result.coverage.push({ ...context, status: 'unresolved', code: 'resident-group-unavailable', message: 'No City tour tab for PHONE_GROUPS resident alias' });
-        }
-        for (const plan of plans.filter(p => !filters.state || p.state === filters.state)) {
-          stopped();
-          if (plan.tab) {
-            surface = await openAppKeyboard(page, app, result.navigation);
-            await selectTabKeyboard(page, plan.tab, result.navigation);
-          } else if (!await page.locator(surface).isVisible()) surface = await openAppKeyboard(page, app, result.navigation);
-          if (plan.disclosure) {
-            await keyboardTo(page, plan.disclosure, result.navigation);
-            if (!await page.locator(plan.disclosure).evaluate(el => el.parentElement.open)) {
-              await page.keyboard.press('Enter'); result.navigation.push({ phase: 'group-resident', key: 'Enter', selector: plan.disclosure });
-            }
-            await stableSurface(page);
-          }
-          const stateContext = { ...context, tab: plan.tab?.text ?? null, state: plan.state };
-          const state = await auditPhoneFocus(page, { ...stateContext, root: surface,
-            screenshotsDir: path.join(out, 'screenshots'), closeSelectors: ['#phoneClose', '#phoneBack'] });
-          result.states.push(state); result.findings.push(...state.findings); result.coverage.push(...state.coverage);
-          stopped();
-          console.log(`NX134_STATE app=${app} lang=${lang} state=${plan.state} controls=${state.counts.controls} findings=${state.findings.length} unresolved=${state.counts.unresolved}`);
-          await writeFile(path.join(out, 'progress.json'), JSON.stringify(result, null, 2) + '\n');
-          const closeOptions = { root: surface, closeSelector: surface === PHOTO_ROOT ? PHOTO_CLOSE : '#phoneClose',
-            presence: surface === PHOTO_ROOT,
-            priorTrace: state.traces.filter(t => t.phase === 'release' || t.phase === 'release-probe') };
-          await closeByKeyboard(page, result, stateContext, 'Escape', closeOptions);
-          // Exercise the explicit Close control as well as Escape. Reopening
-          // also supplies an independent browser replay for every real finding.
-          surface = await openAppKeyboard(page, app, result.navigation);
-          if (plan.tab) await selectTabKeyboard(page, plan.tab, result.navigation);
-          else if (tabs.length) await selectTabKeyboard(page, tabs[0], result.navigation);
-          if (plan.disclosure) {
-            await keyboardTo(page, plan.disclosure, result.navigation);
-            if (!await page.locator(plan.disclosure).evaluate(el => el.parentElement.open)) await page.keyboard.press('Enter');
-            await stableSurface(page);
-          }
-          if (state.findings.length) {
-            const replay = await auditPhoneFocus(page, { ...stateContext, root: surface,
-              focusSelectors: state.findings.filter(f => f.type === 'invisible-focus').map(f => f.selector),
-              screenshotsDir: path.join(out, 'replay-screenshots'), closeSelectors: ['#phoneClose','#phoneBack'] });
-            for (const finding of state.findings) {
-              const observed = replay.findings.find(f => f.id === finding.id);
-              const check = { id: finding.id, ...stateContext, executed: true, reproduced: Boolean(observed),
-                expected: 'no accessibility finding for this control/state', actual: observed?.type || 'not reproduced',
-                exitCode: observed ? 1 : 2, result: observed ? 'FAIL (defect independently reproduced)' : 'UNRESOLVED',
-                keys: replay.traces, evidence: observed?.evidence || null };
-              finding.checker = check; result.checks.push(check);
-              if (!observed) result.coverage.push({ ...stateContext, selector: finding.selector, status: 'unresolved',
-                code: 'finding-not-reproduced', message: finding.id });
-            }
-            // A release probe may have changed the surface. Reopen through the
-            // launcher so the separate Close assertion really executes Close.
-            surface = await openAppKeyboard(page, app, result.navigation);
-            if (plan.tab) await selectTabKeyboard(page, plan.tab, result.navigation);
-            if (plan.disclosure) {
-              await keyboardTo(page, plan.disclosure, result.navigation);
-              if (!await page.locator(plan.disclosure).evaluate(el => el.parentElement.open)) await page.keyboard.press('Enter');
-            }
-          }
-          await closeByKeyboard(page, result, stateContext, 'Close', { root: surface,
-            closeSelector: surface === PHOTO_ROOT ? PHOTO_CLOSE : '#phoneClose', presence: surface === PHOTO_ROOT });
-          await writeFile(path.join(out, 'progress.json'), JSON.stringify(result, null, 2) + '\n');
-        }
-        if (filters.state && !plans.some(p => p.state === filters.state))
-          result.coverage.push({ ...context, status: 'unresolved', code: 'requested-state-missing', message: filters.state });
-        for (const message of mountErrors) result.coverage.push({ ...context, status: 'unresolved', code: 'mount-error', message });
-      } catch (error) {
-        stopped();
-        result.coverage.push({ ...context, status: 'unresolved', code: 'app-sweep-failure', message: shortError(error) });
-        await closeByKeyboard(page, result, context).catch(e => result.coverage.push({ ...context,
-          status: 'unresolved', code: 'recovery-failure', message: shortError(e) }));
-        if (await page.locator(PHOTO_ROOT).count()) await closeByKeyboard(page, result, context, 'Escape', {
-          root: PHOTO_ROOT, closeSelector: PHOTO_CLOSE, presence: true,
-        }).catch(e => result.coverage.push({ ...context, status: 'unresolved', code: 'camera-recovery-failure', message: shortError(e) }));
-      } finally { page.off('pageerror', onError); }
-      // Preserve progress if a later app/browser fails.
-      await writeFile(path.join(out, 'progress.json'), JSON.stringify(result, null, 2) + '\n');
+  const plans = (filters.lang ? [filters.lang] : ['vi', 'en']).flatMap(lang =>
+    (filters.app ? [filters.app] : apps).map(app => ({ kind: 'discover', app, route: app, lang, state: 'inventory' })));
+  const setLanguage = async (page, lang) => bounded(page.evaluate(async lang => {
+    const i18n = await import('/js/i18n.js');
+    if (i18n.lang !== lang) i18n.setLang(lang);
+  }, lang), 4000, 'language change');
+  const openState = async (page, plan, navigation) => {
+    await setLanguage(page, plan.lang);
+    const surface = await openAppKeyboard(page, plan.app, navigation);
+    if (plan.tabPlan) await selectTabKeyboard(page, plan.tabPlan, navigation);
+    if (plan.disclosure) {
+      await keyboardTo(page, plan.disclosure, navigation);
+      if (!await page.locator(plan.disclosure).evaluate(el => el.parentElement.open)) {
+        await page.keyboard.press('Enter'); navigation.push({ phase: 'group-resident', key: 'Enter', selector: plan.disclosure });
+      }
+      await stableSurface(page);
     }
-  }
-  // Unified apps own their tabs. Record the concrete tab set rather than asserting legacy labels.
+    return surface;
+  };
+  const scan = async (page, plan) => {
+    const navigation = [], context = { app: plan.app, route: plan.app, lang: plan.lang,
+      state: plan.state, tab: plan.tabPlan?.text ?? null };
+    const mountErrors = [], onError = error => mountErrors.push(shortError(error));
+    page.on('pageerror', onError);
+    try {
+      console.log(`NX134_OPEN app=${plan.app} lang=${plan.lang} state=${plan.state}`);
+      if (plan.kind === 'discover') {
+        await setLanguage(page, plan.lang);
+        const surface = await openAppKeyboard(page, plan.app, navigation);
+        const tabs = plan.app === 'phone-home' || surface !== '#phone' ? [] : await renderedTabs(page);
+        const next = tabs.length ? tabs.map(tabPlan => ({ ...plan, kind: 'state', tabPlan, state: `tab-${tabPlan.index}` })) :
+          [{ ...plan, kind: 'state', state: 'initial' }];
+        if (plan.app === 'quests') {
+          const tabPlan = tabs.find(tab => tab.id === 'u3-quest-tab-tour');
+          if (!tabPlan) throw Error('No City tour tab for PHONE_GROUPS resident alias');
+          next.push({ ...plan, kind: 'state', tabPlan, state: 'group-resident', disclosure: '#phone details.u3-quest-guide > summary' });
+        }
+        if (filters.state && !next.some(p => p.state === filters.state)) throw Error('Requested state missing: ' + filters.state);
+        return { next: next.filter(p => !filters.state || p.state === filters.state), tabs, navigation };
+      }
+      let surface = await openState(page, plan, navigation);
+      const state = await auditPhoneFocus(page, { ...context, root: surface, timeoutMs: 150000, checkId: filters.checkId,
+        screenshotsDir: path.join(out, 'screenshots'), closeSelectors: ['#phoneClose', '#phoneBack'] });
+      const broken = state.coverage.find(c => c.code === 'scanner-failure' && /closed|deadline|exceeded/i.test(c.message));
+      if (broken) {
+        result.incompleteAttempts ||= []; result.incompleteAttempts.push(state);
+        throw Error(`${broken.message}; controls=${state.counts.controls} measured=${state.counts.focusMeasurements} captures=${state.pixelWork.captures}`);
+      }
+      const extra = { findings: [], coverage: [], restoration: [] }, checks = [], dropped = [], unconfirmed = [];
+      await closeByKeyboard(page, extra, context, 'Escape', { root: surface,
+        closeSelector: surface === PHOTO_ROOT ? PHOTO_CLOSE : '#phoneClose', presence: surface === PHOTO_ROOT,
+        priorTrace: state.traces.filter(t => t.phase === 'release' || t.phase === 'release-probe') });
+      surface = await openState(page, plan, navigation);
+      if (state.findings.length) {
+        const replay = await auditPhoneFocus(page, { ...context, root: surface, timeoutMs: 90000,
+          focusSelectors: state.findings.filter(f => f.type === 'invisible-focus').map(f => f.selector),
+          screenshotsDir: path.join(out, 'replay-screenshots'), closeSelectors: ['#phoneClose', '#phoneBack'] });
+        const brokenReplay = replay.coverage.find(c => c.code === 'scanner-failure' && /closed|deadline|exceeded/i.test(c.message));
+        if (brokenReplay) throw Error(brokenReplay.message);
+        extra.coverage.push(...replay.coverage.filter(c => c.status === 'unresolved'));
+        state.counts.candidates = state.findings.length;
+        state.findings = state.findings.filter(finding => {
+          const observed = replay.findings.find(f => f.id === finding.id);
+          const check = { id: finding.id, ...context, executed: true, reproduced: Boolean(observed),
+            expected: 'no accessibility finding for this control/state', actual: observed?.type || 'not reproduced',
+            exitCode: observed ? 1 : replay.status === 'COMPLETE' ? 0 : 2,
+            result: observed ? 'FAIL (defect independently reproduced)' : replay.status === 'COMPLETE' ?
+              'DROPPED (independent replay clean)' : 'UNCONFIRMED (replay incomplete)',
+            keys: replay.traces, evidence: observed?.evidence || null };
+          checks.push(check);
+          if (!observed) { (replay.status === 'COMPLETE' ? dropped : unconfirmed).push({ ...finding, checker: check }); return false; }
+          finding.checker = check; return true;
+        });
+        state.counts.findings = state.findings.length;
+        // A trap-release probe may close the surface; Close needs a fresh open.
+        surface = await openState(page, plan, navigation);
+      }
+      await closeByKeyboard(page, extra, context, 'Close', { root: surface,
+        closeSelector: surface === PHOTO_ROOT ? PHOTO_CLOSE : '#phoneClose', presence: surface === PHOTO_ROOT });
+      for (const message of mountErrors) extra.coverage.push({ ...context, status: 'unresolved', code: 'mount-error', message });
+      console.log(`NX134_STATE app=${plan.app} lang=${plan.lang} state=${plan.state} controls=${state.counts.controls} findings=${state.findings.length} unresolved=${state.counts.unresolved}`);
+      return { state, extra, checks, dropped, unconfirmed, navigation };
+    } finally { page.off('pageerror', onError); }
+  };
+  result.sweep = await runStateQueue({ plans, timeoutMs: filters.timeoutMs || MAX_RUN_MS, stateTimeoutMs: 270000,
+    signal: filters.signal,
+    scan: plan => scan(page, plan),
+    recover: async (_plan, _error, recovery) => {
+      if (!filters.relaunch) throw Error('No browser relaunch available');
+      page = await filters.relaunch(recovery);
+      if (!recovery.restart) return;
+      const fresh = await inventory(page);
+      if (JSON.stringify(fresh.visible.map(a => a.id)) !== JSON.stringify(result.inventory.visible.map(a => a.id)))
+        throw Error('Visible app inventory changed after browser relaunch');
+    },
+    onComplete: async (plan, value) => {
+      result.navigation.push(...value.navigation);
+      if (plan.kind === 'discover') result.tabInventory.push({ app: plan.app, lang: plan.lang, tabs: value.tabs });
+      else {
+        result.states.push(value.state); result.findings.push(...value.state.findings, ...value.extra.findings);
+        result.coverage.push(...value.state.coverage, ...value.extra.coverage);
+        result.restoration.push(...value.extra.restoration); result.checks.push(...value.checks);
+        result.droppedFindings.push(...value.dropped);
+        result.unconfirmedFindings.push(...value.unconfirmed);
+      }
+    },
+    onProgress: async ledger => {
+      result.sweep = ledger;
+      await writeFile(path.join(out, 'progress.json'), JSON.stringify(result, null, 2) + '\n');
+    },
+  });
+  for (const failure of result.sweep.failures) result.coverage.push({ ...failure, status: 'unresolved' });
+  for (const pending of result.sweep.pending) result.coverage.push({ ...pending, status: 'unresolved',
+    code: 'state-unscanned', message: 'State remains in the sweep ledger after deadline/interruption' });
   for (const row of result.inventoryRows.filter(r => r.status === 'required-tab')) {
     const entries = result.tabInventory.filter(t => t.app === row.app);
-    if (!entries.length && !filters.app) {
-      result.coverage.push({ ...row, status: 'unresolved', code: 'group-tabs-missing', message: 'No app/tab scan for declared phone group' });
-    } else {
+    if (!entries.length && !filters.app) result.coverage.push({ ...row, status: 'unresolved',
+      code: 'group-tabs-missing', message: 'No app/tab scan for declared phone group' });
+    else {
       row.rendered = entries;
-      const unified = result.inventory.visible.find(a => a.id === row.app)?.unified;
-      if (unified) {
+      if (result.inventory.visible.find(a => a.id === row.app)?.unified) {
         row.status = 'app-owned-tabs';
         row.reason = 'Production unified:true controller replaces compatibility tabs; all rendered tabs scanned';
         if (row.app === 'quests' && row.tab === 'resident') {
@@ -954,7 +1309,7 @@ function finalizeFindings(result, out, mode, requestedCheck) {
 
 function readableReport(result) {
   const lines = ['# NX134 phone keyboard and accessible-name audit', '',
-    `Status: ${result.status}; checker exit: ${result.exitCode}; mode: ${result.mode}.`,
+    `Status: ${result.status}; checker exit: ${result.exitCode}; mode: ${result.mode}; scope: ${result.scope}.`,
     '', 'CPU functional accessibility audit. No GPU/performance claim.', '',
     `Findings: ${result.findings.length}. Unresolved coverage: ${result.coverage.filter(c => c.status === 'unresolved').length}.`, '',
     '## Findings', '', '| ID | App / language / state / tab | Type | Control | AX name |', '|---|---|---|---|---|'];
@@ -976,12 +1331,13 @@ function readableReport(result) {
 
 async function runCLI(argv) {
   let server, environment, game, browser, out, mode, inputURL, requestedCheck;
-  const deadline = Date.now() + MAX_RUN_MS, abort = new AbortController();
+  const started = Date.now(), deadline = started + MAX_RUN_MS, abort = new AbortController();
   const owned = new Set(), remote = [];
   const result = { version: 1, mode: 'unknown', status: 'PARTIAL', findings: [], coverage: [], states: [],
     source: 'NX134', command: `timeout 1800s node tools/qa/a11y_focus.mjs ${argv.map(quoteArg).join(' ')}` };
-  let timedOut = false, interrupted = null;
+  let timedOut = false, interrupted = null, closing = false;
   const cleanup = async () => {
+    closing = true;
     const browsers = [...owned];
     const closed = await Promise.allSettled(browsers.map(br => bounded(br.close(), 8000, 'browser close')));
     closed.forEach((entry, i) => {
@@ -1013,7 +1369,7 @@ async function runCLI(argv) {
     result.scannerSha256 = createHash('sha256').update(fs.readFileSync(fileURLToPath(import.meta.url))).digest('hex');
     inputURL = loopbackURL(options['--url'] || options['--fixture']);
     mode = options['--fixture'] ? 'fixture' : 'live'; result.mode = mode;
-    result.scope = options['--app'] || options['--lang'] || options['--state'] ? 'targeted-reproducer' : 'complete-sweep';
+    result.scope = requestedCheck || options['--app'] || options['--lang'] || options['--state'] ? 'targeted-reproducer' : 'complete-sweep';
     environment = await resolveBrowserEnvironment(); result.environment = environment.evidence;
     await writeFile(path.join(out, 'environment.json'), JSON.stringify(result.environment, null, 2) + '\n');
     server = await startOwnedServer({ port: Number(inputURL.port || 80) });
@@ -1027,7 +1383,7 @@ async function runCLI(argv) {
       const response = await page.goto(inputURL.href, { timeout: 15000, waitUntil: 'load' });
       if (!response?.ok()) throw Error(`Fixture navigation failed: HTTP ${response?.status()}`);
       const scan = await auditPhoneFocus(page, { root: '#fixture', app: 'fixture', route: inputURL.pathname,
-        state: 'initial', lang: 'en', screenshotsDir: path.join(out, 'screenshots'), maxSteps: 100, timeoutMs: 45000 });
+        state: 'initial', lang: 'en', checkId: requestedCheck, screenshotsDir: path.join(out, 'screenshots'), maxSteps: 100, timeoutMs: 45000 });
       result.states.push(scan); result.findings.push(...scan.findings); result.coverage.push(...scan.coverage);
     } else {
       if (inputURL.pathname !== '/index.html' || inputURL.search) throw Error('Live URL must be /index.html without query; solo/lite parameters are owned by the harness');
@@ -1036,18 +1392,20 @@ async function runCLI(argv) {
       let abortLaunch = false;
       environment.chromium.launch = async function(options) {
         const br = await original.call(this, { ...options, timeout: 30000 }); owned.add(br);
-        if (abortLaunch) { await br.close(); throw Error('Launch deadline already expired'); }
+        if (abortLaunch || closing || abort.signal.aborted) { await br.close(); throw Error('Launch deadline already expired'); }
         return br;
       };
       let page;
-      try {
+      const launchLive = async (timeoutMs = 600000) => {
         const { openGame } = await import('./launch.mjs');
-        const preflightDeadline = Date.now() + 600000;
+        if (closing || abort.signal.aborted) throw Error('Launch interrupted');
+        const preflightDeadline = Math.min(deadline, Date.now() + timeoutMs);
         game = await bounded(openGame({ software: true, quality: 'lite', port: server.port,
-          extra: '&solo=1&v2=1&lang=vi&time=10&timefreeze=1', seed: 134, blockServiceWorkers: true,
-          beforeNavigate: pg => denyRemote(pg, remote, server.origin) }), 600000, 'ten-minute real solo launch and WebGL preflight');
-        page = game.pg;
-        result.preflight = await bounded(page.evaluate(() => {
+          viewport: { width: 1280, height: 720 },
+          extra: '&solo=1&v2=1&lang=vi&time=10&timefreeze=1&perfstatic=1', seed: 134, blockServiceWorkers: true,
+          beforeNavigate: async pg => { await installBackdropHold(pg); await denyRemote(pg, remote, server.origin); } }), Math.max(1, preflightDeadline-Date.now()), 'real solo launch and WebGL preflight');
+        const livePage = game.pg;
+        result.preflight = await bounded(livePage.evaluate(() => {
           const hp = window.__hp, gl = hp?.renderer?.getContext?.();
           const styles = ['css/ui3/tokens.css','css/ui3/components.css','css/ui3/fonts.css','css/phone.css'].map(suffix => {
             const link = [...document.querySelectorAll('link[rel=stylesheet]')].find(el => el.href.endsWith('/'+suffix));
@@ -1056,13 +1414,19 @@ async function runCLI(argv) {
           });
           return { hpReady: Boolean(hp?.teleport), phoneReady: Boolean(document.getElementById('phoneLauncher')),
             webgl: Boolean(gl && !gl.isContextLost()), version: gl?.getParameter(gl.VERSION), renderer: hp?.gpu,
-            tier: hp?.tier, styles, solo: hp?.net === null, startHidden: !document.getElementById('startBtn') ||
+            tier: hp?.tier, perfStatic: hp?.perfStatic === true, viewport: { width: innerWidth, height: innerHeight }, styles, solo: hp?.net === null, startHidden: !document.getElementById('startBtn') ||
               document.getElementById('titleScreen')?.hidden || getComputedStyle(document.getElementById('titleScreen')).display === 'none' };
         }), Math.min(10000, Math.max(1, preflightDeadline - Date.now())), 'WebGL preflight');
         result.bootErrors = game.errors;
         if (!game.hpReadyMs || !result.preflight.webgl || !result.preflight.phoneReady || !result.preflight.solo ||
             result.preflight.styles.some(s => !s.loaded || !s.enabled || !s.rules))
           throw Error('Real local solo shell/WebGL preflight failed: ' + JSON.stringify(result.preflight));
+        await bounded(prepareLocalSolo(livePage, result, out), Math.max(1, Math.min(90000, preflightDeadline-Date.now())), 'local solo keyboard setup');
+        result.launches ||= []; result.launches.push({ preflight: result.preflight, setup: result.setup });
+        return livePage;
+      };
+      try {
+        page = await launchLive();
       } catch (error) {
         abortLaunch = true;
         if (interrupted || timedOut) throw Error(interrupted || 'overall audit deadline exceeded');
@@ -1078,10 +1442,23 @@ async function runCLI(argv) {
         const errors = await page.evaluate(() => window.__nx134MountErrors || []);
         for (const message of errors) result.coverage.push({ status: 'unresolved', code: 'fallback-mount-error', message });
         if (!await page.evaluate(() => window.__nx134Ready)) throw Error('DOM-only production phone mount failed');
+      }
+      try {
+        await sweepPhone(page, result, out, { app: options['--app'], lang: options['--lang'],
+          state: options['--state'], checkId: requestedCheck, signal: abort.signal, timeoutMs: Math.max(1, deadline-Date.now()-10000),
+          relaunch: async ({ restart, timeoutMs }) => {
+            for (const br of [...owned]) { await bounded(br.close(), 8000, 'recovery browser close'); owned.delete(br); }
+            if (!restart) return null;
+            if (abort.signal.aborted) throw Error('Sweep interrupted');
+            if (result.mode !== 'live') throw Error('DOM fallback cannot certify recovered live coverage');
+            try { return await launchLive(Math.max(1, timeoutMs-8000)); }
+            catch (error) {
+              abortLaunch = true;
+              for (const br of [...owned]) { await bounded(br.close(), 8000, 'failed relaunch close'); owned.delete(br); }
+              throw error;
+            }
+          } });
       } finally { environment.chromium.launch = original; }
-      if (result.mode === 'live') await bounded(prepareLocalSolo(page, result, out), 90000, 'local solo keyboard setup');
-      await bounded(sweepPhone(page, result, out, { app: options['--app'], lang: options['--lang'],
-        state: options['--state'], signal: abort.signal }), Math.max(1, deadline-Date.now()), 'overall phone sweep');
     }
     result.blockedRemoteRequests = remote;
     result.serverFailures = server.requests;
@@ -1092,8 +1469,9 @@ async function runCLI(argv) {
     result.status = 'PARTIAL'; result.exitCode = 2;
     result.coverage.push({ status: 'unresolved', code: 'harness-failure', message: shortError(error) });
   } finally {
-    clearTimeout(watchdog); await cleanup(); process.off('SIGINT', sigint); process.off('SIGTERM', sigterm);
+    abort.abort(); clearTimeout(watchdog); await cleanup(); process.off('SIGINT', sigint); process.off('SIGTERM', sigterm);
     result.blockedRemoteRequests = remote; result.serverFailures = server?.requests || [];
+    result.elapsedMs = Date.now()-started;
     if (out) finalizeFindings(result, out, mode, requestedCheck);
     if (out) {
       await writeFile(path.join(out, 'audit.json'), JSON.stringify(result, null, 2) + '\n');

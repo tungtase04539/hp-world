@@ -1,86 +1,93 @@
-# NX134 — kiểm tra bàn phím và tên điều khiển điện thoại
+# NX134 / NYCbF — phone focus and accessible-name audit
 
-Kết luận nghiệm thu: **NO-GO** vì lượt thật A2 là `PARTIAL`, exit 2, với 233 mục bao phủ chưa giải quyết và phần EN chưa quét hết khi chạm deadline. A1 đạt 19/19, không skip. Chỉ lỗi trả focus của Camera đã được xác nhận lại bằng CLI từ phiên mới; các quan sát khác giữ là candidate. 15 lỗi selected giống base/env không phải lý do NO-GO.
+Acceptance remains NO-GO: A2 PARTIAL/exit 2: 7 unresolved coverage records; 1 finding lacks a complete exit-1 fresh CLI replay.
 
-Nguồn dispatch: `ad37da55eb9216e1214e1d3bed643e2f106bee81`, ngày 11/11/2026. Nhánh làm việc: `mac/NYCb`. Đây là kiểm tra chức năng bằng CPU trên macOS arm64; không có kết luận GPU hoặc hiệu năng.
+Pinned base: `4a6cec43d890fe674ea30510b17592288dd67927`. First round: `478752ba2da921e4fb7e451df614cd61cf141e06`. Branch: `mac/NYCbF`.
+The requested `fix/NYCb` ref is absent on this Mac. Its first-round commit is available as `mac/NYCb`; it was merged with `--no-ff` into this branch from the pinned base.
+Audit checkout HEAD: `bf31de5785069425e0fdf2a61fc74a807ffb924a` (the merge commit before this round was committed). Final own-branch commit is recorded in the runner commit-proof.json; its scanner bytes must match the audited hash below.
+Audited scanner SHA-256: `e9d67371001a1e2aecdbc0b6564339603fd74ce260327d64749344adf9e5a814`. Current scanner SHA-256: `e9d67371001a1e2aecdbc0b6564339603fd74ce260327d64749344adf9e5a814`.
+Only the allowlisted scanner, test, authored fixtures and this report change. Application/CSS files, Activities, Board API v1, fishing/kite hold behavior and KNOWLEDGE.md remain unchanged. No push, deployment, Docker, account access or child agents.
 
-Công cụ mới `tools/qa/a11y_focus.mjs` xuất `auditPhoneFocus(page, options)` và không mở trình duyệt hoặc máy chủ khi import. Các tùy chọn API gồm `root`, `app`, `route`, `tab`, `state`, `lang`, `maxSteps`, `timeoutMs`, `screenshotsDir`, `closeSelectors`. Kết quả tách `findings`, `coverage`, `controls`, `focus`, `traces`, `counts`; trạng thái `PARTIAL` luôn chặn kết luận đầy đủ. Lượt đầu chọn toàn bộ điều khiển; trạng thái chưa đo đủ vẫn là PARTIAL. Replay độc lập dùng `focusSelectors` để lặp phép đo focus cho các điều khiển đã báo lỗi, vẫn đọc toàn bộ AX và chạy chu kỳ bàn phím; `focusScope` ghi rõ phạm vi này.
+## Acceptance
 
-CLI sở hữu máy chủ `node:http` trên `127.0.0.1`, từ chối đường dẫn vượt thư mục, URL từ xa và cổng đã có chủ. Mã thoát: 0 = hoàn tất, không phát hiện lỗi; 1 = hoàn tất, có lỗi ứng dụng; 2 = thiếu bao phủ hoặc lỗi bộ kiểm tra. `--fixture` chạy cùng máy chủ thuộc công cụ. `--app`, `--lang`, `--state`, `--check` dùng để tái hiện một trạng thái; không thay thế lượt quét đầy đủ.
-
-Trước import động `launch.mjs`, công cụ giải quyết Playwright đã cài, đặt `PW_PATH`, xác minh `PW_URL`, rồi chọn `CHROME_PATH` theo thứ tự yêu cầu. Lượt thật gọi `openGame({software:true, quality:'lite', port})`. Tiền kiểm xác nhận WebGL, solo, launcher và stylesheet sản phẩm đã nạp. Khi không khởi động được, trình duyệt cũ được đóng trước khi dùng host DOM với module/CSS thật và ngữ cảnh local bất hoạt; nhánh này luôn `PARTIAL`.
-
-Tên lấy từ `Accessibility.getFullAXTree`, ghép theo `backendDOMNodeId`. Tab và Shift+Tab được điều khiển thật. Chu kỳ chỉ thành lỗi khi bỏ sót điều khiển khả dụng và không thoát được bằng Escape hoặc Back/Close tới được bằng bàn phím. Bao quanh Tab của modal là hợp lệ. Kiểu focus so sánh outline, shadow, border, background; nếu không đổi, công cụ so ảnh PNG cắt vùng trước/sau, có proxy focus-within và kiểm tra nền ảnh có chuyển động. Vùng bị che, ngoài màn hình hoặc không đo được là bao phủ chưa giải quyết. Nội dung trong details đóng và nền bị native modal làm inert không được nhận nhầm là điều khiển đang hiện.
-
-Inventory lấy từ chính instance `/js/phone/registry.js` đã được trò chơi dùng, đối chiếu `PHONE_APPS`, `PHONE_GROUPS`, `V2_APPS`. Mở bằng P, Tab, Enter; chuyển tab bằng bàn phím; đổi VI/EN bằng `setLang` trong cùng phiên. Chọn xuất thân local ban đầu và đóng phần giới thiệu qua nút thật được ghi trong bằng chứng. Không thực thi mua, gửi hoặc nhận thưởng. Mỗi lỗi được mở lại và quét độc lập trước khi ghi kết quả checker. Kiểm tra trả focus về launcher bằng Escape và nút Close.
-
-Các regression mới chạy trình duyệt CPU riêng, qua `envSkip` với tên Playwright/Chromium khi thiếu hạ tầng. Scanner bị thiếu hoặc hành vi sai luôn là lỗi, không được skip. Fixture đầu vào được giữ nguyên; regression được viết và chạy trước khi có scanner, lưu lỗi module thực trong `base-red.log`. Các regression bổ sung kiểm tra handoff máy ảnh, không tạo lỗi restoration khi chưa thực thi close, radio group native, input trong suốt với proxy được vẽ và animation không liên quan ở parent. Máy ảnh được quét trên surface thật và thoát qua điều khiển thật; không chụp/lưu ảnh trong ứng dụng.
-
-Phạm vi chỉ gồm công cụ mới, test/fixture mới và báo cáo này. Không sửa ứng dụng, CSS, Activities, Board API v1, hành vi giữ phím câu cá/thả diều, thế giới hoặc renderer. Diag không áp dụng vì không đổi world/render. Bài học chờ nối vào sổ kiến thức nằm ở cuối báo cáo; `KNOWLEDGE.md` được giữ chỉ đọc.
-
-<!-- NX134_EVIDENCE -->
-
-## Bằng chứng nghiệm thu
-
-Nguồn: `ad37da55eb9216e1214e1d3bed643e2f106bee81`. Tool SHA-256: `b9cb3142305f5996369100c5203e9d54efe86c335e4f0838934aa6655f4d2ee7`. Lượt thật: `live`, `PARTIAL`, exit `2`. Viewport 1280×720, cùng một phiên VI rồi EN.
-
-Đầu vào MAC_ATTACH: `NYCb-in.tar` khớp checksum cung cấp, SHA-256 `d3a5c64fb4929d7d7f84fc04577d651a31cd5a05867855bbe38a0d7581adad2e`; xem `archive-check.json` và `inputs-check.log`. Chỉ tar đầu vào tự soạn được giải nén, không dùng evidence archive.
-
-A1: 19/19 pass, 0 fail, 0 skip. Base đỏ là `ERR_MODULE_NOT_FOUND` của scanner chưa tồn tại. Fixture gốc giữ nguyên byte, SHA-256 `38a98283a6923c6b492797328a469b62c76f4f6947d77f568205baf44c75c90d`.
-
-```sh
-HP_TEST_STRICT=1 NX134_EVIDENCE_DIR=/Users/macstudio/hp-world-work/jobs-out/NYCb/evidence timeout 600s node --test tests/a11y/nx134_focus.test.mjs
-timeout 1800s node tools/qa/a11y_focus.mjs --url http://127.0.0.1:8177/index.html --out /Users/macstudio/hp-world-work/jobs-out/NYCb/audit
-timeout 120s node /Users/macstudio/hp-world-work/box-attach/primer/test_select.mjs --base ad37da55eb9216e1214e1d3bed643e2f106bee81 --json > /Users/macstudio/hp-world-work/jobs-out/NYCb/selection.json
-timeout 1800s node /Users/macstudio/hp-world-work/box-attach/primer/test_select.mjs --base ad37da55eb9216e1214e1d3bed643e2f106bee81 --run > /Users/macstudio/hp-world-work/jobs-out/NYCb/selected.log 2>&1
-```
-
-A1 logs: `base-red.log`, `a1.log`; các trace `NX134_BAD`, `NX134_GOOD`, `NX134_PIXEL`, `NX134_INVISIBLE`, `NX134_CLOSE`, `NX134_BLUR_TRAP` nằm trong TAP. Bad = đúng unnamed-control + focus-trap; good/native/wrap/Close/pixel = không có lỗi; invisible = đúng một invisible-focus. CLI 0/1/2, strict reproducer, import an toàn, dependency thiếu và dọn cổng sau SIGTERM đều được kiểm bằng tiến trình thật.
-
-A3: 36/1314 tệp, full=false. Không chạy toàn bộ bộ test.
+| Item | Result | Evidence |
+|---|---|---|
+| A1 | PASS: 28/28, 0 skipped | `a1.log`, `evidence/`, `round1-red-final.log`, `base-regression-red.log` |
+| A2 | FAIL: live, PARTIAL, exit 2, 70 states, 7 unresolved | `a2.log`, `audit/audit.json`, `audit/audit.md`, `audit/progress.json` |
+| A3 | PASS for selection; full=false, 37/1346 files; selected failures are base/env | `selection.json`, `selected.log`, `base-comparison.json`, paired `base-*-failures.jsonl` / `final-*-failures.jsonl` |
+| A4 | PASS: Requires/Provides/scope/brands | `requires.log`, `provides.log`, `scope.log`, `brands.log`, `allowlist-diff.txt`, `diff-stat.txt`, `whitespace.log` |
+| A5 | Reports, self-review, lesson and own-branch commit | `NYCbF_REPORT.md`, `self_review.md`, `commit-proof.json` |
 
 ```text
-TEST_SELECT pass=362 fail=15 files=36 ms=530416 skip=10
+TEST_SELECT pass=375 fail=15 files=37 ms=867593 skip=10
 ```
-
-Lỗi mới trong selected: 0. Cả 15 lỗi từ lượt selected đầu đã được tái hiện trên byte module Git của base, với filesystem tracked không đổi; xem `base-env-loader.mjs`, `base-env-v2.log`, `base-env-pages.log`, `base-env-v2-modules.jsonl`, `base-env-modules.jsonl`, `base-comparison.json`. `base-error-comparison.json` xác nhận trùng tên, vị trí, thông điệp lỗi đầu tiên, code và operator cho đủ 15 lỗi ở lượt cuối. Không sửa assertion. Watcher chỉ dọn các interval fixture thuộc tiến trình I1e sau lỗi /proc; xem `selected-cleanup.json`.
-
-| base/env | Số lỗi | Nguyên nhân / bằng chứng |
-|---|---:|---|
-| E10 | 1 | Input host chưa có gate ở test NPC có sẵn; cùng assertion trên base. |
-| NX87 | 5 | `prctl` không có trên Darwin; cùng lỗi supervisor trên base. |
-| I1e | 1 | Supervisor phụ thuộc `/proc`; cùng lỗi và fixture interval trên base. |
-| NX07 | 2 | Supervisor fixture Linux, cùng assertion trên base. |
-| NX75 | 4 | Chỉ hỗ trợ Linux `/proc`/subreaper; cùng lỗi trên base. |
-| Pages | 2 | Các refusal source-context đã có; base giống nhau. Test guard dùng dry-run và stub, không phát hành. |
-
-Các lỗi base/env không được dùng riêng để kết luận NO-GO cho NYCb. Kết luận dưới đây dựa vào A1, checker mới và bao phủ A2.
-
-A4 và hợp đồng:
 
 ```sh
-timeout 30s node /Users/macstudio/hp-world-work/jobs-out/NYCb/inputs/check.mjs requires ad37da55eb9216e1214e1d3bed643e2f106bee81
-timeout 30s node /Users/macstudio/hp-world-work/jobs-out/NYCb/inputs/check.mjs provides
-timeout 30s node /Users/macstudio/hp-world-work/jobs-out/NYCb/inputs/check.mjs scope ad37da55eb9216e1214e1d3bed643e2f106bee81
-timeout 120s node /Users/macstudio/hp-world-work/jobs-out/NYCb/inputs/check.mjs brands ad37da55eb9216e1214e1d3bed643e2f106bee81
-timeout 30s git diff --stat ad37da55eb9216e1214e1d3bed643e2f106bee81
+HP_TEST_STRICT=1 NX134_EVIDENCE_DIR=/Users/macstudio/hp-world-work/jobs-out/NYCbF/evidence timeout 600s node --test tests/a11y/nx134_focus.test.mjs
+timeout 1800s node tools/qa/a11y_focus.mjs --url http://127.0.0.1:8177/index.html --out /Users/macstudio/hp-world-work/jobs-out/NYCbF/audit
+timeout 120s node /Users/macstudio/hp-world-work/box-attach/primer/test_select.mjs --base 4a6cec43d890fe674ea30510b17592288dd67927 --json > /Users/macstudio/hp-world-work/jobs-out/NYCbF/selection.json
+timeout 1800s node /Users/macstudio/hp-world-work/box-attach/primer/test_select.mjs --base 4a6cec43d890fe674ea30510b17592288dd67927 --run --test-timeout 120000 > /Users/macstudio/hp-world-work/jobs-out/NYCbF/selected.log 2>&1
+timeout 30s node /Users/macstudio/hp-world-work/jobs-out/NYCb/inputs/check.mjs requires 4a6cec43d890fe674ea30510b17592288dd67927
+timeout 30s node /Users/macstudio/hp-world-work/jobs-out/NYCb/inputs/check.mjs provides 4a6cec43d890fe674ea30510b17592288dd67927
+timeout 30s node /Users/macstudio/hp-world-work/jobs-out/NYCb/inputs/check.mjs scope 4a6cec43d890fe674ea30510b17592288dd67927
+timeout 120s node /Users/macstudio/hp-world-work/jobs-out/NYCb/inputs/check.mjs brands 4a6cec43d890fe674ea30510b17592288dd67927
 ```
 
-Kết quả/lệnh gốc được lưu ở `requires.log`, `provides.log`, `scope.log`, `brands.log`, `diff-stat.txt`, `allowlist-diff.txt`, `validation.json`. REQUIRES gồm 16 export của registry/apps/routes/launch/i18n/env gate/brand scanner; Provides là `auditPhoneFocus`. Kết quả A4: PASS tất cả gate. Diff có 18 tệp mới trong allowlist; không đổi world/render, nên diag không áp dụng.
+The original dispatch, including its applied approach, was recovered from the prior NYCb task record. This round has no MAC_ATTACH inputs. The unchanged first-round contract checker was reused as provenance, with every base argument set to the pinned SHA.
 
-## Native và tiền kiểm
+## Regression and implementation evidence
 
-Playwright: `/Users/macstudio/hp-world-work/mac-kit/runtime/node_modules/playwright-core/index.mjs`; PW_URL: `file:///Users/macstudio/hp-world-work/mac-kit/runtime/node_modules/playwright-core/index.mjs`. Binary: `/Users/macstudio/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`, nguồn `CHROME_PATH`. Các ứng viên và tồn tại được ghi tại `audit/environment.json`.
+All nine new behavior regressions fail on the exact first-round scanner (0 passed, 9 failed, 0 skipped), and pass on the final implementation. The final test file also fails on the pinned base because that commit has no scanner; the detached base implementation was unchanged. `regression-provenance.json` records source and fixture hashes. The original two-defect fixture retains its inherited bytes.
+The state queue records completed, failed and pending plans, bounds every state, and closes the old browser before retrying an unfinished state. Completed states are retained. Fixtures exercise a stuck evaluation, page close, browser close, retry exhaustion, and a sweep deadline with every unscanned plan preserved.
+Measurements filter hidden/inert/zero-size controls, restore clipped non-scrollable ancestors, scroll the real phone containers, recompute geometry, and retain real blockers. Ordinary hit tests remain primary. Pointer-pass-through controls use DOM snapshot paint boxes with opacity and clipping checks; a transparent fullscreen pseudo-element is excluded while a painted cover remains unresolved.
+Pixel baselines are shared by identical DOM/scroll/viewport states and decoded once for batched ROI comparisons. A moving cached baseline is recaptured once. The existing `perfstatic=1` QA switch stabilizes scene motion. A QA-browser hook additionally holds only the world animate callback during each DOM focus scan and resumes it in finally; native CSS and other UI animation callbacks continue. A fixture proves isolation, resume after success/error and real invisible-focus detection. Finite UI focus transitions settle before measurement. No renderer or performance certification follows.
+Key-binding fields that intentionally consume Tab are cancelled with real Escape, then traversal continues. Cycle observation is separate from the measurement pass. Completed clean independent replays drop candidates; incomplete replays remain explicitly unconfirmed. Strict `--check` runs measure only the requested focus control while retaining full AX/name and keyboard-cycle checks.
+Camera selectors anchor to the unique visible production camera root, so unrelated body sections do not change finding IDs between the full sweep and a fresh CLI. A regression proves the same ID before and after an unrelated sibling is inserted.
+Windows accepts null exit code plus SIGTERM for signal cleanup. macOS/Linux still require the handled signal to produce exit 2 and no termination signal. The blocked, invisible, transparent-native-control, unrelated-animation and pixel-proxy negative/positive fixtures remain active.
 
-WebGL=true; solo=true; TIER=1. Renderer được giữ nguyên trong `audit/preflight.json`: đây là WebGL phần mềm, chỉ dùng cho chức năng. Các stylesheet bắt buộc đều được tiền kiểm. Không có kết luận GPU, FPS hay hiệu năng.
+## Fixture and CLI results
 
-Một lượt phát triển có filter sai với `tokens.css`; đã thêm regression, sửa filter và tiền kiểm stylesheet. Thư mục `audit-invalid-styles` là bằng chứng không hợp lệ, không được dùng làm lỗi ứng dụng. Những lượt phát triển bị dừng nằm riêng, không thay cho lượt cuối `audit/`.
+| Required test | Result |
+|---|---|
+| NX134 real scanner finds exactly one unnamed control and one inescapable trap | PASS |
+| NX134 targeted replay retains complete AX/trap checks and measures the requested focus control | PASS |
+| NX134 labels, hidden/disabled controls, escapable wrap and non-outline focus are valid | PASS |
+| NX134 a keyboard-reachable Close can release a cycle even when Escape is consumed | PASS |
+| NX134 full modal Tab wrap is legitimate and Escape restores its launcher | PASS |
+| NX134 native modal background is implicitly inert and Escape releases it | PASS |
+| NX134 Escape blur is insufficient when excluded controls remain keyboard-unreachable | PASS |
+| NX134 unchanged computed styles use pixel evidence including focus-within proxy | PASS |
+| NX134 separate invisible-focus fixture produces exactly one defect | PASS |
+| NX134 unrelated animated parents are not treated as focus-within proxies | PASS |
+| NX134 a settling pixel baseline is recaptured without hiding a real invisible focus | PASS |
+| NX134 holding the 3D backdrop preserves real CSS focus and other UI animation callbacks | PASS |
+| NX134 transparent native controls retain AX names and use their painted label proxy | PASS |
+| NX134 blocked focus measurement is unresolved coverage, never an invisible-focus defect | PASS |
+| NX134 paint-order hit tests allow pointer passthrough controls and retain real passthrough blockers | PASS |
+| NX134 phone scroll container compensates header clipping and skips zero/hidden/inert controls | PASS |
+| NX134 an expired notification is rechecked as hidden instead of an unvisited tab stop | PASS |
+| NX134 cancelling a key-binding capture continues the keyboard audit through later controls | PASS |
+| NX134 sweep bounds a stuck state, relaunches after page/browser close and resumes every unscanned fixture | PASS |
+| NX134 sweep deadline records every pending state instead of silently omitting coverage | PASS |
+| NX134 close verification skips an inactive phone and detects a real restoration failure | PASS |
+| NX134 camera handoff audits the live surface and respects native radio Tab groups | PASS |
+| NX134 photo selectors and finding IDs survive unrelated body sections | PASS |
+| NX134 owned loopback server rejects remote/traversal and never reuses occupied ports | PASS |
+| NX134 CLI owns its fixture server and implements exits 0/1/2 | PASS |
+| NX134 CLI names a missing playwright-core dependency as harness coverage | PASS |
+| NX134 CLI signal cleanup releases its owned loopback listener | PASS |
+| NX134 import has no browser or server side effects | PASS |
 
-## Inventory và bảng bao phủ
+## Native live preflight
 
-Instance registry: `/js/phone/registry.js`; 22 app hiện trong solo; 52 trạng thái được kiểm. Có 102 lần kiểm tra trả focus đã thực thi. Online-only là hidden-solo với lý do và việc theo sau, không giả lập online. Các alias compatibility bị ẩn có thể có tab placeholder trong app unified; bảng trạng thái bên dưới ghi đúng các tab thực sự hiện.
+CPU functional lane: `darwin`. Viewport: `{'width': 1280, 'height': 720}`; TIER: `1`; perfStatic: `True`.
+Live elapsed: `458616 ms`; sweep elapsed: `417121 ms`; state limits: `{'stateTimeoutMs': 270000, 'timeoutMs': 1688675, 'maxRetries': 1}`.
+The owned loopback server rejects traversal, remote origins and occupied ports. Browser dependencies resolve before launch imports. WebGL, local solo, product styles and launcher readiness are recorded in `environment.json` and `preflight.json`. Fresh local origin selection and chapter dismissal use ordinary keyboard controls. Optional overview images do not decide live-shell readiness. Focus evidence images remain required when used for a finding.
+World/audio omissions and blocked external requests are retained in the raw audit. No online session, purchase, claim, send or photo capture is used. The launcher has 22 solo-visible apps; online-only declarations are listed below with reasons. Browser recovery is exercised by fixtures; the live ledger records any actual recovery.
 
-| App | Tab/alias | Nguồn | Trạng thái inventory | Lý do / theo sau |
+## Inventory and state coverage
+
+| App | Alias/tab | Source | Status | Reason / follow-up |
 |---|---|---|---|---|
 | maps | — | PHONE_APPS | visible | same-instance visiblePhoneApps()  |
 | quests | — | PHONE_APPS | visible | same-instance visiblePhoneApps()  |
@@ -106,402 +113,751 @@ Instance registry: `/js/phone/registry.js`; 22 app hiện trong solo; 52 trạng
 | rep | — | V2_APPS | hidden-solo | Production registry/soloOk excludes this entry in local solo Audit the real online app in a later authorized online lane |
 | origin | — | V2_APPS | visible | same-instance visiblePhoneApps()  |
 | npc-contacts | — | V2_APPS | visible | same-instance visiblePhoneApps()  |
-| quests | tour | PHONE_GROUPS | required-tab | Reconcile with actual rendered app-owned or compatibility tabs  |
-| quests | resident | PHONE_GROUPS | required-tab | Reconcile with actual rendered app-owned or compatibility tabs  |
-| messages | story | PHONE_GROUPS | required-tab | Reconcile with actual rendered app-owned or compatibility tabs  |
+| quests | tour | PHONE_GROUPS | app-owned-tabs | Production unified:true controller replaces compatibility tabs; all rendered tabs scanned  |
+| quests | resident | PHONE_GROUPS | app-owned-tabs | Production quests.js maps resident to the guide disclosure inside City tour; opened with keyboard  |
+| messages | story | PHONE_GROUPS | app-owned-tabs | Production unified:true controller replaces compatibility tabs; all rendered tabs scanned  |
 | messages | mail | PHONE_GROUPS | hidden-solo | PHONE_GROUPS explicitly online-only Audit with a real online session in a later package |
 | messages | calls | PHONE_GROUPS | hidden-solo | PHONE_GROUPS explicitly online-only Audit with a real online session in a later package |
-| friends | contacts | PHONE_GROUPS | required-tab | Reconcile with actual rendered app-owned or compatibility tabs  |
+| friends | contacts | PHONE_GROUPS | app-owned-tabs | Production unified:true controller replaces compatibility tabs; all rendered tabs scanned  |
 | friends | together | PHONE_GROUPS | hidden-solo | PHONE_GROUPS explicitly online-only Audit with a real online session in a later package |
 | friends | classmates | PHONE_GROUPS | hidden-solo | PHONE_GROUPS explicitly online-only Audit with a real online session in a later package |
 | friends | groups | PHONE_GROUPS | hidden-solo | PHONE_GROUPS explicitly online-only Audit with a real online session in a later package |
 
-| App | Ngôn ngữ | State | Tab | Controls | Findings | Chưa giải quyết | Kết quả |
-|---|---|---|---|---:|---:|---:|---|
-| phone-home | vi | initial | — | 32 | 0 | 0 | COMPLETE |
-| maps | vi | initial | — | 22 | 0 | 2 | PARTIAL |
-| quests | vi | tab-0 | Chuyến làm quen | 18 | 0 | 0 | COMPLETE |
-| quests | vi | tab-1 | Hằng ngày | 25 | 0 | 0 | COMPLETE |
-| quests | vi | tab-2 | Tuỳ chọn | 23 | 0 | 0 | COMPLETE |
-| quests | vi | group-resident | Chuyến làm quen | 23 | 0 | 0 | COMPLETE |
-| messages | vi | tab-0 | Tất cả | 9 | 1 | 0 | COMPLETE |
-| messages | vi | tab-1 | Bạn bè | 8 | 1 | 0 | COMPLETE |
-| messages | vi | tab-2 | Hội | 8 | 1 | 0 | COMPLETE |
-| messages | vi | tab-3 | Thư quà | 8 | 0 | 0 | COMPLETE |
-| friends | vi | tab-0 | Bạn bè | 6 | 0 | 0 | COMPLETE |
-| friends | vi | tab-1 | Người đã gặp | 6 | 0 | 0 | COMPLETE |
-| friends | vi | tab-2 | Gợi ý | 5 | 0 | 0 | COMPLETE |
-| wallet | vi | initial | — | 12 | 0 | 0 | COMPLETE |
-| tour-stamps | vi | initial | — | 9 | 0 | 0 | COMPLETE |
-| talents | vi | tab-0 | Cây thiên phú | 22 | 0 | 0 | COMPLETE |
-| talents | vi | tab-1 | Nhiệm vụ nhóm | 9 | 0 | 0 | COMPLETE |
-| talents | vi | tab-2 | Hồ sơ | 11 | 0 | 0 | COMPLETE |
-| home | vi | initial | — | 8 | 0 | 0 | COMPLETE |
-| quan | vi | initial | — | 8 | 0 | 0 | COMPLETE |
-| activities | vi | tab-0 | Đời sống phố | 17 | 0 | 1 | PARTIAL |
-| activities | vi | tab-1 | Câu cá & diều | 50 | 2 | 4 | PARTIAL |
-| activities | vi | tab-2 | Bàn cờ | 8 | 0 | 4 | PARTIAL |
-| photo | vi | initial | — | 21 | 0 | 9 | PARTIAL |
-| settings | vi | initial | — | 36 | 0 | 30 | PARTIAL |
-| guide | vi | initial | — | 8 | 0 | 6 | PARTIAL |
-| wardrobe | vi | initial | — | 28 | 0 | 13 | PARTIAL |
-| jobs4 | vi | initial | — | 14 | 0 | 0 | COMPLETE |
-| shop4 | vi | initial | — | 15 | 0 | 2 | PARTIAL |
-| fleet | vi | initial | — | 3 | 0 | 0 | COMPLETE |
-| house | vi | initial | — | 8 | 0 | 2 | PARTIAL |
-| so | vi | initial | — | 10 | 0 | 5 | PARTIAL |
-| album | vi | initial | — | 5 | 0 | 0 | COMPLETE |
-| origin | vi | initial | — | 2 | 0 | 0 | COMPLETE |
-| npc-contacts | vi | initial | — | 4 | 0 | 0 | COMPLETE |
-| phone-home | en | initial | — | 34 | 0 | 19 | PARTIAL |
-| maps | en | initial | — | 22 | 0 | 13 | PARTIAL |
-| quests | en | tab-0 | City tour | 18 | 0 | 13 | PARTIAL |
-| quests | en | tab-1 | Daily | 25 | 0 | 20 | PARTIAL |
-| quests | en | tab-2 | Optional | 23 | 0 | 18 | PARTIAL |
-| quests | en | group-resident | City tour | 23 | 0 | 18 | PARTIAL |
-| messages | en | tab-0 | All | 9 | 0 | 3 | PARTIAL |
-| messages | en | tab-1 | Friends | 8 | 0 | 3 | PARTIAL |
-| messages | en | tab-2 | Club | 8 | 0 | 3 | PARTIAL |
-| messages | en | tab-3 | Gifts | 8 | 0 | 2 | PARTIAL |
-| friends | en | tab-0 | Friends | 6 | 0 | 2 | PARTIAL |
-| friends | en | tab-1 | People met | 6 | 0 | 2 | PARTIAL |
-| friends | en | tab-2 | Suggestions | 5 | 0 | 1 | PARTIAL |
-| wallet | en | initial | — | 12 | 0 | 9 | PARTIAL |
-| tour-stamps | en | initial | — | 9 | 0 | 1 | PARTIAL |
-| talents | en | tab-0 | Talent tree | 22 | 0 | 17 | PARTIAL |
-| talents | en | tab-1 | Group missions | 9 | 0 | 6 | PARTIAL |
-| talents | en | tab-2 | Profile | — | — | 1 | Chưa quét sau lỗi mount/navigation/harness |
-| home | en | chưa quét | — | — | — | 1 | Chưa có bằng chứng; xem lỗi harness/deadline |
-| quan | en | chưa quét | — | — | — | 1 | Chưa có bằng chứng; xem lỗi harness/deadline |
-| activities | en | chưa quét | — | — | — | 1 | Chưa có bằng chứng; xem lỗi harness/deadline |
-| photo | en | chưa quét | — | — | — | 1 | Chưa có bằng chứng; xem lỗi harness/deadline |
-| settings | en | chưa quét | — | — | — | 1 | Chưa có bằng chứng; xem lỗi harness/deadline |
-| guide | en | chưa quét | — | — | — | 1 | Chưa có bằng chứng; xem lỗi harness/deadline |
-| wardrobe | en | chưa quét | — | — | — | 1 | Chưa có bằng chứng; xem lỗi harness/deadline |
-| jobs4 | en | chưa quét | — | — | — | 1 | Chưa có bằng chứng; xem lỗi harness/deadline |
-| shop4 | en | chưa quét | — | — | — | 1 | Chưa có bằng chứng; xem lỗi harness/deadline |
-| fleet | en | chưa quét | — | — | — | 1 | Chưa có bằng chứng; xem lỗi harness/deadline |
-| house | en | chưa quét | — | — | — | 1 | Chưa có bằng chứng; xem lỗi harness/deadline |
-| so | en | chưa quét | — | — | — | 1 | Chưa có bằng chứng; xem lỗi harness/deadline |
-| album | en | chưa quét | — | — | — | 1 | Chưa có bằng chứng; xem lỗi harness/deadline |
-| origin | en | chưa quét | — | — | — | 1 | Chưa có bằng chứng; xem lỗi harness/deadline |
-| npc-contacts | en | chưa quét | — | — | — | 1 | Chưa có bằng chứng; xem lỗi harness/deadline |
+Scan elapsed values below cover the scanner call. Queue jobs also include navigation, internal replay and restoration; the full CLI wall time is recorded above.
 
-## Phát hiện và checker
+| App | Lang | State / tab | Status | Controls | Focus measurements | Findings | Unresolved | Scan elapsed ms |
+|---|---|---|---|---:|---:|---:|---:|---:|
+| phone-home | vi | initial / — | COMPLETE | 33 | 33 | 0 | 0 | 375 |
+| maps | vi | initial / — | PARTIAL | 22 | 18 | 2 | 2 | 1817 |
+| quests | vi | tab-0 / Chuyến làm quen | COMPLETE | 18 | 16 | 0 | 0 | 290 |
+| quests | vi | tab-1 / Hằng ngày | COMPLETE | 25 | 23 | 1 | 0 | 1738 |
+| quests | vi | tab-2 / Tuỳ chọn | COMPLETE | 23 | 21 | 0 | 0 | 343 |
+| quests | vi | group-resident / Chuyến làm quen | COMPLETE | 23 | 21 | 0 | 0 | 347 |
+| messages | vi | tab-0 / Tất cả | COMPLETE | 9 | 6 | 1 | 0 | 1334 |
+| messages | vi | tab-1 / Bạn bè | COMPLETE | 8 | 5 | 1 | 0 | 1471 |
+| messages | vi | tab-2 / Hội | COMPLETE | 8 | 5 | 1 | 0 | 1471 |
+| messages | vi | tab-3 / Thư quà | COMPLETE | 8 | 5 | 1 | 0 | 965 |
+| friends | vi | tab-0 / Bạn bè | COMPLETE | 6 | 4 | 1 | 0 | 1364 |
+| friends | vi | tab-1 / Người đã gặp | COMPLETE | 6 | 4 | 1 | 0 | 1502 |
+| friends | vi | tab-2 / Gợi ý | COMPLETE | 5 | 3 | 1 | 0 | 1277 |
+| wallet | vi | initial / — | COMPLETE | 12 | 12 | 0 | 0 | 202 |
+| tour-stamps | vi | initial / — | COMPLETE | 9 | 9 | 1 | 0 | 1982 |
+| talents | vi | tab-0 / Cây thiên phú | COMPLETE | 22 | 20 | 0 | 0 | 320 |
+| talents | vi | tab-1 / Nhiệm vụ nhóm | COMPLETE | 9 | 7 | 0 | 0 | 116 |
+| talents | vi | tab-2 / Hồ sơ | COMPLETE | 11 | 9 | 0 | 0 | 153 |
+| home | vi | initial / — | COMPLETE | 8 | 8 | 0 | 0 | 178 |
+| quan | vi | initial / — | COMPLETE | 8 | 8 | 0 | 0 | 130 |
+| activities | vi | tab-0 / Đời sống phố | COMPLETE | 17 | 15 | 4 | 0 | 1903 |
+| activities | vi | tab-1 / Câu cá & diều | COMPLETE | 50 | 48 | 19 | 0 | 5088 |
+| activities | vi | tab-2 / Bàn cờ | COMPLETE | 8 | 6 | 0 | 0 | 115 |
+| photo | vi | initial / — | COMPLETE | 21 | 13 | 2 | 0 | 1886 |
+| settings | vi | initial / — | PARTIAL | 36 | 14 | 0 | 1 | 1703 |
+| guide | vi | initial / — | COMPLETE | 8 | 8 | 0 | 0 | 157 |
+| wardrobe | vi | initial / — | COMPLETE | 28 | 28 | 0 | 0 | 395 |
+| jobs4 | vi | initial / — | COMPLETE | 19 | 19 | 0 | 0 | 319 |
+| shop4 | vi | initial / — | COMPLETE | 15 | 15 | 0 | 0 | 254 |
+| fleet | vi | initial / — | COMPLETE | 3 | 3 | 0 | 0 | 78 |
+| house | vi | initial / — | COMPLETE | 8 | 8 | 0 | 0 | 186 |
+| so | vi | initial / — | COMPLETE | 10 | 10 | 0 | 0 | 208 |
+| album | vi | initial / — | COMPLETE | 5 | 5 | 0 | 0 | 109 |
+| origin | vi | initial / — | COMPLETE | 2 | 2 | 0 | 0 | 60 |
+| npc-contacts | vi | initial / — | COMPLETE | 4 | 4 | 0 | 0 | 106 |
+| phone-home | en | initial / — | COMPLETE | 32 | 32 | 0 | 0 | 562 |
+| maps | en | initial / — | PARTIAL | 22 | 18 | 1 | 2 | 1919 |
+| quests | en | tab-0 / City tour | COMPLETE | 18 | 16 | 0 | 0 | 273 |
+| quests | en | tab-1 / Daily | COMPLETE | 25 | 23 | 1 | 0 | 1669 |
+| quests | en | tab-2 / Optional | COMPLETE | 23 | 21 | 0 | 0 | 335 |
+| quests | en | group-resident / City tour | COMPLETE | 23 | 21 | 0 | 0 | 367 |
+| messages | en | tab-0 / All | COMPLETE | 9 | 6 | 1 | 0 | 1422 |
+| messages | en | tab-1 / Friends | COMPLETE | 8 | 5 | 1 | 0 | 1306 |
+| messages | en | tab-2 / Club | COMPLETE | 8 | 5 | 1 | 0 | 1251 |
+| messages | en | tab-3 / Gifts | COMPLETE | 8 | 5 | 1 | 0 | 1308 |
+| friends | en | tab-0 / Friends | COMPLETE | 6 | 4 | 1 | 0 | 1496 |
+| friends | en | tab-1 / People met | COMPLETE | 6 | 4 | 1 | 0 | 1318 |
+| friends | en | tab-2 / Suggestions | COMPLETE | 5 | 3 | 1 | 0 | 1281 |
+| wallet | en | initial / — | COMPLETE | 12 | 12 | 0 | 0 | 198 |
+| tour-stamps | en | initial / — | COMPLETE | 9 | 9 | 1 | 0 | 1707 |
+| talents | en | tab-0 / Talent tree | COMPLETE | 22 | 20 | 0 | 0 | 320 |
+| talents | en | tab-1 / Group missions | COMPLETE | 9 | 7 | 0 | 0 | 129 |
+| talents | en | tab-2 / Profile | COMPLETE | 11 | 9 | 0 | 0 | 144 |
+| home | en | initial / — | COMPLETE | 8 | 8 | 0 | 0 | 178 |
+| quan | en | initial / — | COMPLETE | 8 | 8 | 0 | 0 | 135 |
+| activities | en | tab-0 / Street life | COMPLETE | 17 | 15 | 4 | 0 | 1760 |
+| activities | en | tab-1 / Fishing & kites | COMPLETE | 50 | 48 | 20 | 0 | 5195 |
+| activities | en | tab-2 / Board games | COMPLETE | 8 | 6 | 0 | 0 | 95 |
+| photo | en | initial / — | COMPLETE | 21 | 13 | 2 | 0 | 1579 |
+| settings | en | initial / — | PARTIAL | 36 | 14 | 1 | 1 | 1758 |
+| guide | en | initial / — | COMPLETE | 8 | 8 | 0 | 0 | 160 |
+| wardrobe | en | initial / — | COMPLETE | 28 | 28 | 0 | 0 | 395 |
+| jobs4 | en | initial / — | COMPLETE | 19 | 19 | 0 | 0 | 306 |
+| shop4 | en | initial / — | COMPLETE | 15 | 15 | 0 | 0 | 246 |
+| fleet | en | initial / — | COMPLETE | 3 | 3 | 0 | 0 | 73 |
+| house | en | initial / — | COMPLETE | 8 | 8 | 0 | 0 | 175 |
+| so | en | initial / — | COMPLETE | 10 | 10 | 0 | 0 | 171 |
+| album | en | initial / — | COMPLETE | 5 | 5 | 0 | 0 | 106 |
+| origin | en | initial / — | COMPLETE | 2 | 2 | 0 | 0 | 46 |
+| npc-contacts | en | initial / — | COMPLETE | 4 | 4 | 0 | 0 | 94 |
 
-1 lỗi đã xác nhận qua replay trong lượt quét và lệnh CLI từ phiên mới; 1 checker thất bại đúng vì tái hiện lỗi. 5 quan sát ban đầu chưa được xác nhận đầy đủ, chỉ được ghi là candidate/coverage. Thành công phát hiện lỗi không đồng nghĩa ứng dụng đạt accessibility. Không thêm test CI đỏ cố định cho lỗi ứng dụng.
+All 70 state jobs and 46 discovery jobs finished; zero plans remain pending and zero queue failures occurred. This is a completed queue, not complete detection coverage: Maps and Settings retain unresolved records below. The complete queue ledger, navigation, AX backend IDs, keyboard traces, screenshots and restoration checks are preserved in audit.json. Targeted reproductions do not substitute for the full sweep.
 
-| ID | App / ngôn ngữ / state | Loại | Selector | AX name | Checker |
-|---|---|---|---|---|---|
-| focus-restore-ed335f3631759796 | photo/vi/initial | focus-restore | `#phoneLauncher` | Mở điện thoại · 3 thông báo | exit 1; executed=true; reproduced=true |
+## Finding evidence and strict CLI replays
 
-### focus-restore-ed335f3631759796
+The full sweep retained 75 findings after an internal independent replay. Fresh CLI results: 74 complete failing replays, 0 reproduced findings with partial coverage, 1 other completed replay results, 0 pending. Only complete exit-1 CLI replays are called confirmed below. A reproduced defect in a partial CLI does not make its coverage complete.
 
-Role: button; backend DOM node: 70. Keys, AX matching và bằng chứng gốc ở `audit/audit.json`; replay độc lập ở `checks` của JSON.
+| ID | App / language / state | Type | Control | Fresh CLI result |
+|---|---|---|---|---|
+| focus-restore-8a623beddce130d8 | photo/vi/initial | focus-restore | #phoneLauncher | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| focus-restore-a4dfcb0c040fbfec | photo/en/initial | focus-restore | #phoneLauncher | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-038b691ff61b2c4e | activities/en/tab-1 | invisible-focus | #a4-activity-panel > section > article:nth-of-type(1) > button | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-0800ff55431eb735 | activities/vi/tab-1 | invisible-focus | #a4-activity-panel > section > section:nth-of-type(3) > section > article:nth-of-type(8) > button | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-09e595f81080b63c | activities/en/tab-1 | invisible-focus | #a4-activity-panel > section > section:nth-of-type(3) > section > article:nth-of-type(8) > button | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-114b0653a449bba9 | messages/en/tab-2 | invisible-focus | #phoneScreen > section > div:nth-of-type(1) > button:nth-of-type(3) | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-121b88f5d0366617 | activities/vi/tab-1 | invisible-focus | #a4-activity-panel > section > section:nth-of-type(3) > section > article:nth-of-type(2) > button | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-17aca11ce996b5a8 | activities/vi/tab-0 | invisible-focus | #a4-activity-panel > section > div > div:nth-of-type(2) > article:nth-of-type(1) > button | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-1a42594ce21f15e8 | activities/vi/tab-1 | invisible-focus | #a4-activity-panel > section > section:nth-of-type(1) > article:nth-of-type(3) > button | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-280e6c8ee6ef44e3 | activities/vi/tab-0 | invisible-focus | #a4-activity-panel > section > div > div:nth-of-type(2) > article:nth-of-type(3) > button | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-2c1898c71d189cff | maps/vi/initial | invisible-focus | #map2Go | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-2ce4cb227bdc822e | activities/vi/tab-1 | invisible-focus | #a4-activity-panel > section > section:nth-of-type(1) > article:nth-of-type(2) > button | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-2e327662392bd7e0 | activities/vi/tab-0 | invisible-focus | #a4-activity-panel > section > div > div:nth-of-type(2) > article:nth-of-type(4) > button | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-30bf4d98a3c27192 | activities/vi/tab-1 | invisible-focus | #a4-activity-panel > section > section:nth-of-type(3) > section > article:nth-of-type(7) > button | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-31570d9f29f47eb2 | activities/en/tab-1 | invisible-focus | #a4-activity-panel > section > section:nth-of-type(3) > section > article:nth-of-type(3) > button | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-3198da656db46eda | messages/vi/tab-2 | invisible-focus | #phoneScreen > section > div:nth-of-type(1) > button:nth-of-type(3) | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-31e52cd67f49a807 | photo/vi/initial | invisible-focus | .u3-photo4:not([hidden]) > div:nth-of-type(3) > div:nth-of-type(3) > label:nth-of-type(1) > input | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-3b7641bfc8e6df7e | quests/vi/tab-1 | invisible-focus | #u3-quest-content > ul > li:nth-of-type(1) > button | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-3f6dbe93f8a87588 | messages/vi/tab-1 | invisible-focus | #phoneScreen > section > div:nth-of-type(1) > button:nth-of-type(2) | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-4267b70ccd45804d | activities/en/tab-1 | invisible-focus | #a4-activity-panel > section > article:nth-of-type(10) > button | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-44b5d39ba469739a | activities/vi/tab-1 | invisible-focus | #a4-activity-panel > section > article:nth-of-type(4) > button | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-4557dd59f5b8fee0 | activities/en/tab-1 | invisible-focus | #a4-activity-panel > section > article:nth-of-type(5) > button | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-456a28306fe15d60 | friends/en/tab-2 | invisible-focus | #phoneScreen > section > div > button:nth-of-type(3) | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-46c3e7a6640c1de3 | activities/en/tab-1 | invisible-focus | #a4-activity-panel > section > section:nth-of-type(3) > section > article:nth-of-type(7) > button | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-47b66695a00027c1 | activities/vi/tab-1 | invisible-focus | #a4-activity-panel > section > section:nth-of-type(3) > section > article:nth-of-type(5) > button | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-4bcbbb495b86d3b5 | activities/vi/tab-0 | invisible-focus | #a4-activity-panel > section > div > div:nth-of-type(2) > article:nth-of-type(2) > button | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-51b0a65f562ca658 | activities/en/tab-0 | invisible-focus | #a4-activity-panel > section > div > div:nth-of-type(2) > article:nth-of-type(1) > button | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-522c37c2292401c2 | activities/en/tab-1 | invisible-focus | #a4-activity-panel > section > section:nth-of-type(3) > section > article:nth-of-type(4) > button | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-5414fb1b6cfff7b4 | activities/en/tab-0 | invisible-focus | #a4-activity-panel > section > div > div:nth-of-type(2) > article:nth-of-type(3) > button | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-54a203dd01fc0493 | activities/vi/tab-1 | invisible-focus | #a4-activity-panel > section > article:nth-of-type(3) > button | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-5957cf65a37d3143 | messages/vi/tab-3 | invisible-focus | #phoneScreen > section > div:nth-of-type(1) > button:nth-of-type(4) | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-59a7d52b3cba76ed | activities/en/tab-1 | invisible-focus | #a4-activity-panel > section > section:nth-of-type(3) > section > article:nth-of-type(5) > button | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-6851bfba6158bc36 | activities/en/tab-1 | invisible-focus | #a4-activity-panel > section > article:nth-of-type(9) > button | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-688c97acc233649f | activities/vi/tab-1 | invisible-focus | #a4-activity-panel > section > article:nth-of-type(7) > button | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-6e77311fa81fecd6 | activities/vi/tab-1 | invisible-focus | #a4-activity-panel > section > article:nth-of-type(1) > button | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-70deae12a50b9e3e | activities/en/tab-1 | invisible-focus | #a4-activity-panel > section > section:nth-of-type(3) > section > article:nth-of-type(1) > button | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-799aec88ad273ae5 | activities/vi/tab-1 | invisible-focus | #a4-activity-panel > section > article:nth-of-type(10) > button | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-7a4ec17ed9a1902d | activities/vi/tab-1 | invisible-focus | #a4-activity-panel > section > article:nth-of-type(9) > button | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-7e15d93707e48d76 | activities/en/tab-1 | invisible-focus | #a4-activity-panel > section > article:nth-of-type(8) > button | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-87ce7fcb53dc20cc | activities/en/tab-0 | invisible-focus | #a4-activity-panel > section > div > div:nth-of-type(2) > article:nth-of-type(4) > button | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-8b49839ab2be81b0 | messages/vi/tab-0 | invisible-focus | #phoneScreen > section > div:nth-of-type(1) > button:nth-of-type(1) | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-8e650a59ea2dd8ad | activities/vi/tab-1 | invisible-focus | #a4-activity-panel > section > section:nth-of-type(3) > section > article:nth-of-type(1) > button | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-904e050b2458ab28 | friends/en/tab-0 | invisible-focus | #phoneScreen > section > div:nth-of-type(1) > button:nth-of-type(1) | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-9dddcc81c0f61fe8 | photo/vi/initial | invisible-focus | .u3-photo4:not([hidden]) > div:nth-of-type(1) > button:nth-of-type(3) | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-a16451262951cb8b | maps/vi/initial | invisible-focus | #map2Locate | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-a273001b526de274 | quests/en/tab-1 | invisible-focus | #u3-quest-content > ul > li:nth-of-type(1) > button | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-a511e0b895a30d0b | activities/vi/tab-1 | invisible-focus | #a4-activity-panel > section > article:nth-of-type(5) > button | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-a7d689bd07f9f733 | messages/en/tab-3 | invisible-focus | #phoneScreen > section > div:nth-of-type(1) > button:nth-of-type(4) | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-a8048747846dc62d | activities/en/tab-1 | invisible-focus | #a4-activity-panel > section > section:nth-of-type(1) > article:nth-of-type(2) > button | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-a8148cfec46fcda7 | friends/vi/tab-0 | invisible-focus | #phoneScreen > section > div:nth-of-type(1) > button:nth-of-type(1) | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-aa9457a9f93518ac | activities/vi/tab-1 | invisible-focus | #a4-activity-panel > section > section:nth-of-type(3) > section > article:nth-of-type(4) > button | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-ab0544a4c358a225 | friends/vi/tab-2 | invisible-focus | #phoneScreen > section > div > button:nth-of-type(3) | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-ad1e10c386f8d934 | activities/en/tab-0 | invisible-focus | #a4-activity-panel > section > div > div:nth-of-type(2) > article:nth-of-type(2) > button | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-b85196b0bb24d272 | maps/en/initial | invisible-focus | #map2Locate | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-bd1a87ad199a646e | activities/en/tab-1 | invisible-focus | #a4-activity-panel > section > section:nth-of-type(1) > article:nth-of-type(3) > button | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-bd669df2882fddf9 | messages/en/tab-0 | invisible-focus | #phoneScreen > section > div:nth-of-type(1) > button:nth-of-type(1) | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-bd847e99179bbe67 | settings/en/initial | invisible-focus | #phoneScreen > section > section:nth-of-type(1) > div > div > label:nth-of-type(1) > input | UNCONFIRMED; exit 2; PARTIAL; reproduced=False |
+| invisible-focus-bf922bb3e12e1962 | messages/en/tab-1 | invisible-focus | #phoneScreen > section > div:nth-of-type(1) > button:nth-of-type(2) | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-c494babee7badbca | activities/en/tab-1 | invisible-focus | #a4-activity-panel > section > article:nth-of-type(2) > button | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-c779d29b9357cee0 | activities/en/tab-1 | invisible-focus | #a4-activity-panel > section > article:nth-of-type(3) > button | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-c8199d2e91ec4bf7 | photo/en/initial | invisible-focus | .u3-photo4:not([hidden]) > div:nth-of-type(3) > div:nth-of-type(3) > label:nth-of-type(1) > input | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-cde3887cd833ed44 | friends/en/tab-1 | invisible-focus | #phoneScreen > section > div:nth-of-type(1) > button:nth-of-type(2) | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-ce89b378fd452039 | friends/vi/tab-1 | invisible-focus | #phoneScreen > section > div:nth-of-type(1) > button:nth-of-type(2) | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-ceaa326d97748f37 | tour-stamps/en/initial | invisible-focus | #phoneScreen > section:nth-of-type(1) > article:nth-of-type(1) > button | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-d41d29ce339c43ae | activities/vi/tab-1 | invisible-focus | #a4-activity-panel > section > article:nth-of-type(6) > button | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-d47550b5de9213ab | activities/en/tab-1 | invisible-focus | #a4-activity-panel > section > article:nth-of-type(7) > button | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-d75c2a7b0edb0278 | activities/vi/tab-1 | invisible-focus | #a4-activity-panel > section > article:nth-of-type(2) > button | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-da12ea692f86312d | activities/vi/tab-1 | invisible-focus | #a4-activity-panel > section > section:nth-of-type(3) > section > article:nth-of-type(3) > button | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-dac7773c6ee0a140 | activities/en/tab-1 | invisible-focus | #a4-activity-panel > section > article:nth-of-type(6) > button | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-e6b0b1a9055ee8cd | photo/en/initial | invisible-focus | .u3-photo4:not([hidden]) > div:nth-of-type(1) > button:nth-of-type(3) | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-f1fc34e2f964ca99 | activities/en/tab-1 | invisible-focus | #a4-activity-panel > section > section:nth-of-type(3) > section > article:nth-of-type(2) > button | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-f473908e75dff56f | activities/vi/tab-1 | invisible-focus | #a4-activity-panel > section > article:nth-of-type(8) > button | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-f6f720b70b41bcb7 | activities/en/tab-1 | invisible-focus | #a4-activity-panel > section > article:nth-of-type(4) > button | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-f77adc8011dbe404 | activities/en/tab-1 | invisible-focus | #a4-activity-panel > section > section:nth-of-type(3) > section > article:nth-of-type(6) > button | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+| invisible-focus-fb875a4a8febf2eb | tour-stamps/vi/initial | invisible-focus | #phoneScreen > section:nth-of-type(1) > article:nth-of-type(1) > button | CONFIRMED; exit 1; COMPLETE; reproduced=True |
+
+### focus-restore-8a623beddce130d8
+AX: `button` / Mở điện thoại · 1 thông báo. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/focus-restore-8a623beddce130d8`.
 
 ```sh
-timeout 1800s node tools/qa/a11y_focus.mjs --url 'http://127.0.0.1:8177/index.html' --app 'photo' --lang vi --state initial --check focus-restore-ed335f3631759796 --out '/Users/macstudio/hp-world-work/jobs-out/NYCb/audit/repro/focus-restore-ed335f3631759796'
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8181/index.html' '--app' 'photo' '--lang' 'vi' '--state' 'initial' '--check' 'focus-restore-8a623beddce130d8' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/focus-restore-8a623beddce130d8'
 ```
 
-Checker: FAIL (launcher focus restoration); exit 1.
+### focus-restore-a4dfcb0c040fbfec
+AX: `button` / Open phone · 1 notifications. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/focus-restore-a4dfcb0c040fbfec`.
 
-Bằng chứng trả focus: {"checks":[{"method":"Escape","expected":"#phoneLauncher","actual":"body > section:nth-of-type(3) > div:nth-of-type(1) > button:nth-of-type(1)","hidden":true,"traces":[{"key":"Escape","before":"body > section:nth-of-type(3) > div:nth-of-type(1) > button:nth-of-type(1)","after":"body > section:nth-of-type(3) > div:nth-of-type(1) > button:nth-of-type(1)"}]},{"method":"Close","expected":"#phoneLauncher","actual":"body > section:nth-of-type(3) > div:nth-of-type(1) > button:nth-of-type(1)","hidden":true,"traces":[{"key":"Enter","after":"body > section:nth-of-type(3) > div:nth-of-type(1) > button:nth-of-type(1)"}]}]}.
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8182/index.html' '--app' 'photo' '--lang' 'en' '--state' 'initial' '--check' 'focus-restore-a4dfcb0c040fbfec' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/focus-restore-a4dfcb0c040fbfec'
+```
 
-### CLI tái hiện từ phiên mới
+### invisible-focus-038b691ff61b2c4e
+AX: `button` / Directions: Opera House. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-038b691ff61b2c4e`.
 
-Các lệnh dưới đây được thực thi riêng sau lượt đầy đủ. Checker exit 1 xác nhận assertion accessibility thất bại. Process exit 2 vẫn là thiếu bao phủ và không được đổi thành một lượt hoàn tất.
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8183/index.html' '--app' 'activities' '--lang' 'en' '--state' 'tab-1' '--check' 'invisible-focus-038b691ff61b2c4e' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-038b691ff61b2c4e'
+```
 
-| ID | Process exit | Checker | Replay checker | Tái hiện | Log / JSON |
-|---|---:|---:|---:|---|---|
-| focus-restore-ed335f3631759796 | 2 | 1 | 1 | true | `strict-repro-logs/focus-restore-ed335f3631759796.log`; `audit/repro/focus-restore-ed335f3631759796/audit.json` |
-| invisible-focus-8b49839ab2be81b0 | 2 | 2 | — | false | `strict-repro-logs/invisible-focus-8b49839ab2be81b0.log`; `audit/repro/invisible-focus-8b49839ab2be81b0/audit.json` |
+### invisible-focus-0800ff55431eb735
+AX: `button` / Chỉ đường: Vườn hoa Nguyễn Du · bãi 1. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-0800ff55431eb735`.
 
-Lệnh gốc và mã thoát được lưu trong `strict-repro.json`; mỗi lỗi đã xác nhận có nguyên lệnh ở trên. Candidate thất bại ở phiên mới được giữ là chưa xác nhận, ngay cả khi replay trong lượt đầu từng báo lỗi.
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8182/index.html' '--app' 'activities' '--lang' 'vi' '--state' 'tab-1' '--check' 'invisible-focus-0800ff55431eb735' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-0800ff55431eb735'
+```
 
-Camera: từ launcher dùng P, Tab tới Camera, Enter; sau đó Escape hoặc Tab tới nút Back/Close thật và Enter. Kỳ vọng focus về `#phoneLauncher`; trace ghi focus còn ở nút thuộc surface camera đã đóng. Không thực thi nút chụp ảnh.
+### invisible-focus-09e595f81080b63c
+AX: `button` / Directions: Nguyễn Du Garden · field 1. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-09e595f81080b63c`.
 
-Phiên mới của Messages chỉ có 9 điều khiển ở tab-0, trong khi lượt đầy đủ có 18; strict `--check` đã từ chối khi finding không xuất hiện. Đây là thiếu tái hiện ngữ cảnh, không phải kết luận ứng dụng đã hết lỗi.
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8183/index.html' '--app' 'activities' '--lang' 'en' '--state' 'tab-1' '--check' 'invisible-focus-09e595f81080b63c' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-09e595f81080b63c'
+```
 
-Quan sát bổ sung trong các phiên tái hiện (không cộng vào sáu quan sát của lượt đầy đủ):
+### invisible-focus-114b0653a449bba9
+AX: `tab` / Club. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-114b0653a449bba9`.
 
-| ID | App / language / state | Loại | Checker | Kết luận |
-|---|---|---|---:|---|
-| invisible-focus-c27df71fa57f9b98 | photo/vi/initial | invisible-focus | 2 | candidate chưa xác nhận; xem `audit/repro/focus-restore-ed335f3631759796/audit.json` và `strict-repro.json` |
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8181/index.html' '--app' 'messages' '--lang' 'en' '--state' 'tab-2' '--check' 'invisible-focus-114b0653a449bba9' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-114b0653a449bba9'
+```
 
-## Giới hạn và phần chưa hoàn tất
+### invisible-focus-121b88f5d0366617
+AX: `button` / Chỉ đường: Vườn hoa Nguyễn Văn Trỗi. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-121b88f5d0366617`.
 
-233 mục coverage chưa giải quyết. Đây là thiếu bằng chứng, không tự chuyển thành invisible-focus hoặc ứng dụng PASS. Chi tiết đầy đủ và ảnh cần thiết ở `audit/audit.json`, `audit/audit.md`, `audit/screenshots/`.
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8182/index.html' '--app' 'activities' '--lang' 'vi' '--state' 'tab-1' '--check' 'invisible-focus-121b88f5d0366617' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-121b88f5d0366617'
+```
 
-| App | Ngôn ngữ | State/tab | Code | Selector | Lý do |
-|---|---|---|---|---|---|
-| maps | vi | initial | focus-unmeasurable | `#map2Labels > button:nth-of-type(2)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":1009,"y":414,"width":44,"height":44},"blocker":{"tag":"BUTTON","id":"map2SheetHandle","class":""}} |
-| maps | vi | initial | focus-unmeasurable | `#map2Labels > button:nth-of-type(3)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":895,"y":567,"width":44,"height":44},"blocker":{"tag":"DIV","id":"map2Sheet","class":""}} |
-| messages | vi | tab-1 | finding-not-reproduced | `#phoneScreen > section > label > input` | focus-trap-918e5f22d526a5b4 |
-| messages | vi | tab-2 | finding-not-reproduced | `#phoneScreen > section > label > input` | focus-trap-1f76222a4e421c4b |
-| activities | vi | tab-0 | focus-unmeasurable | `#a4-activity-panel > section > div > div:nth-of-type(2) > article:nth-of-type(4) > button` | Pixel baseline was moving |
-| activities | vi | tab-1 | focus-unmeasurable | `#a4-activity-panel > section > section:nth-of-type(3) > section > article:nth-of-type(7) > button` | Pixel baseline was moving |
-| activities | vi | tab-1 | focus-unmeasurable | `#a4-activity-panel > section > article:nth-of-type(1) > button` | Pixel baseline was moving |
-| activities | vi | tab-1 | focus-unmeasurable | `#a4-activity-panel > section > article:nth-of-type(2) > button` | Page.captureScreenshot exceeded 343ms |
-| activities | vi | tab-1 | scanner-failure | `—` | State audit deadline exceeded |
-| activities | vi | tab-1 | finding-not-reproduced | `#a4-activity-panel > section > section:nth-of-type(1) > article:nth-of-type(2) > button` | invisible-focus-2ce4cb227bdc822e |
-| activities | vi | tab-1 | finding-not-reproduced | `#a4-activity-panel > section > section:nth-of-type(1) > article:nth-of-type(3) > button` | invisible-focus-1a42594ce21f15e8 |
-| activities | vi | tab-2 | focus-unmeasurable | `#a4-activity-ban-co` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":45,"y":8,"width":8,"height":96},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| activities | vi | tab-2 | focus-unmeasurable | `#a4-activity-panel > article:nth-of-type(1) > button` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":17,"y":23,"width":44,"height":66},"blocker":{"tag":"BUTTON","id":"phoneBack","class":""}} |
-| activities | vi | tab-2 | focus-unmeasurable | `#a4-activity-panel > div > article:nth-of-type(1) > aside > button` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":12,"y":40,"width":44,"height":32},"blocker":{"tag":"BUTTON","id":"phoneBack","class":""}} |
-| activities | vi | tab-2 | focus-unmeasurable | `#a4-activity-panel > div > article:nth-of-type(2) > aside > button` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":12,"y":40,"width":44,"height":32},"blocker":{"tag":"BUTTON","id":"phoneBack","class":""}} |
-| photo | vi | initial | focus-unmeasurable | `body > section:nth-of-type(3) > div:nth-of-type(1) > button:nth-of-type(1)` | locator.scrollIntoViewIfNeeded: Timeout 3997.8910000000615ms exceeded. Call log:   - attempting scroll into view action   -   waiting for element to be stable  |
-| photo | vi | initial | focus-unmeasurable | `body > section:nth-of-type(3) > div:nth-of-type(1) > button:nth-of-type(3)` | Pixel baseline was moving |
-| photo | vi | initial | focus-unmeasurable | `body > section:nth-of-type(3) > div:nth-of-type(3) > div:nth-of-type(1) > label:nth-of-type(2) > input` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":6.328125,"y":-255,"width":1,"height":1},"blocker":{"tag":"CANVAS","id":"scene","class":""}} |
-| photo | vi | initial | focus-unmeasurable | `body > section:nth-of-type(3) > div:nth-of-type(3) > div:nth-of-type(2) > label:nth-of-type(1) > input` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":21,"y":-197,"width":1,"height":1},"blocker":{"tag":"BUTTON","id":"","class":"pc-btn a4-photo-library"}} |
-| photo | vi | initial | focus-unmeasurable | `body > section:nth-of-type(3) > div:nth-of-type(3) > div:nth-of-type(3) > label:nth-of-type(1) > input` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":16,"y":-132,"width":1,"height":1},"blocker":{"tag":"BUTTON","id":"","class":"pc-btn a4-photo-library"}} |
-| photo | vi | initial | focus-unmeasurable | `body > section:nth-of-type(3) > section:nth-of-type(2) > details > summary` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":16,"y":0,"width":24,"height":60},"blocker":{"tag":"use","id":"","class":""}} |
-| photo | vi | initial | focus-unmeasurable | `body > section:nth-of-type(3) > section:nth-of-type(2) > details > select` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":0,"y":17,"width":283,"height":21},"blocker":{"tag":"CANVAS","id":"scene","class":""}} |
-| photo | vi | initial | focus-unmeasurable | `body > section:nth-of-type(3) > section:nth-of-type(2) > button:nth-of-type(1)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":0,"y":4,"width":103.234375,"height":48},"blocker":{"tag":"CANVAS","id":"scene","class":""}} |
-| photo | vi | initial | focus-unmeasurable | `body > section:nth-of-type(3) > section:nth-of-type(2) > button:nth-of-type(2)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":0,"y":4,"width":80.15625,"height":48},"blocker":{"tag":"CANVAS","id":"scene","class":""}} |
-| settings | vi | initial | focus-unmeasurable | `#phoneScreen > section > div > button` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":23,"y":16,"width":33.0625,"height":80},"blocker":{"tag":"BUTTON","id":"phoneBack","class":""}} |
-| settings | vi | initial | focus-unmeasurable | `#phoneScreen > section > section:nth-of-type(1) > div > div > label:nth-of-type(1) > input` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":11,"y":56,"width":1,"height":1},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| settings | vi | initial | focus-unmeasurable | `#phoneScreen > section > section:nth-of-type(2) > div > label:nth-of-type(1) > input` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":27,"y":34.5,"width":0,"height":44},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| settings | vi | initial | focus-unmeasurable | `#phoneScreen > section > section:nth-of-type(2) > div > label:nth-of-type(2) > input` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":27,"y":34.5,"width":0,"height":44},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| settings | vi | initial | focus-unmeasurable | `#phoneScreen > section > section:nth-of-type(2) > div > label:nth-of-type(3) > input` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":27,"y":34.5,"width":0,"height":44},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| settings | vi | initial | focus-unmeasurable | `#phoneScreen > section > section:nth-of-type(2) > div > label:nth-of-type(4) > input` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":27,"y":34.5,"width":0,"height":44},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| settings | vi | initial | focus-unmeasurable | `#phoneScreen > section > section:nth-of-type(2) > div > label:nth-of-type(5) > input` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":27,"y":34,"width":0,"height":44},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| settings | vi | initial | focus-unmeasurable | `#phoneScreen > section > section:nth-of-type(3) > div > label > input` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":-23,"y":40,"width":52,"height":32},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| settings | vi | initial | focus-unmeasurable | `#phoneScreen > section > section:nth-of-type(4) > div > button` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":29,"y":-44,"width":0,"height":200},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| settings | vi | initial | focus-unmeasurable | `#phoneScreen > section > section:nth-of-type(5) > div > button:nth-of-type(1)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":29,"y":18,"width":0,"height":76},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| settings | vi | initial | focus-unmeasurable | `#phoneScreen > section > section:nth-of-type(5) > div > label:nth-of-type(1) > input` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":15,"y":14.5,"width":26,"height":44},"blocker":{"tag":"svg","id":"","class":""}} |
-| settings | vi | initial | keyboard-unvisited | `#phoneScreen > section > section:nth-of-type(5) > div > label:nth-of-type(2) > input` | Enabled tab stop was not reached in either direction |
-| settings | vi | initial | keyboard-unvisited | `#phoneScreen > section > section:nth-of-type(5) > div > label:nth-of-type(3) > input` | Enabled tab stop was not reached in either direction |
-| settings | vi | initial | keyboard-unvisited | `#phoneScreen > section > section:nth-of-type(5) > div > label:nth-of-type(4) > input` | Enabled tab stop was not reached in either direction |
-| settings | vi | initial | keyboard-unvisited | `#phoneScreen > section > section:nth-of-type(5) > div > label:nth-of-type(5) > input` | Enabled tab stop was not reached in either direction |
-| settings | vi | initial | keyboard-unvisited | `#phoneScreen > section > section:nth-of-type(5) > div > label:nth-of-type(6) > input` | Enabled tab stop was not reached in either direction |
-| settings | vi | initial | keyboard-unvisited | `#phoneScreen > section > section:nth-of-type(5) > div > button:nth-of-type(2)` | Enabled tab stop was not reached in either direction |
-| settings | vi | initial | keyboard-unvisited | `#phoneScreen > section > section:nth-of-type(5) > div > label:nth-of-type(7) > input` | Enabled tab stop was not reached in either direction |
-| settings | vi | initial | keyboard-unvisited | `#phoneScreen > section > section:nth-of-type(5) > div > label:nth-of-type(8) > input` | Enabled tab stop was not reached in either direction |
-| settings | vi | initial | keyboard-unvisited | `#phoneScreen > section > section:nth-of-type(5) > div > label:nth-of-type(9) > input` | Enabled tab stop was not reached in either direction |
-| settings | vi | initial | keyboard-unvisited | `#phoneScreen > section > section:nth-of-type(5) > div > label:nth-of-type(10) > input` | Enabled tab stop was not reached in either direction |
-| settings | vi | initial | keyboard-unvisited | `#phoneScreen > section > section:nth-of-type(5) > div > label:nth-of-type(11) > input` | Enabled tab stop was not reached in either direction |
-| settings | vi | initial | keyboard-unvisited | `#phoneScreen > section > section:nth-of-type(6) > div > label:nth-of-type(1) > input` | Enabled tab stop was not reached in either direction |
-| settings | vi | initial | keyboard-unvisited | `#phoneScreen > section > section:nth-of-type(6) > div > label:nth-of-type(2) > input` | Enabled tab stop was not reached in either direction |
-| settings | vi | initial | keyboard-unvisited | `#phoneScreen > section > section:nth-of-type(6) > div > label:nth-of-type(3) > input` | Enabled tab stop was not reached in either direction |
-| settings | vi | initial | keyboard-unvisited | `#phoneScreen > section > section:nth-of-type(6) > div > label:nth-of-type(4) > select` | Enabled tab stop was not reached in either direction |
-| settings | vi | initial | keyboard-unvisited | `#phoneScreen > section > section:nth-of-type(6) > div > label:nth-of-type(5) > input` | Enabled tab stop was not reached in either direction |
-| settings | vi | initial | keyboard-unvisited | `#phoneScreen > section > section:nth-of-type(6) > div > label:nth-of-type(6) > input` | Enabled tab stop was not reached in either direction |
-| settings | vi | initial | keyboard-unvisited | `#phoneScreen > section > section:nth-of-type(8) > div > div > label:nth-of-type(1) > input` | Enabled tab stop was not reached in either direction |
-| settings | vi | initial | keyboard-unvisited | `#phoneScreen > section > section:nth-of-type(9) > div > button` | Enabled tab stop was not reached in either direction |
-| guide | vi | initial | focus-unmeasurable | `#phoneScreen > section > button` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":16,"y":-6,"width":32,"height":124},"blocker":{"tag":"BUTTON","id":"phoneBack","class":""}} |
-| guide | vi | initial | focus-unmeasurable | `#phoneScreen > section > section > div > a:nth-of-type(1)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":24,"y":32,"width":32,"height":48},"blocker":{"tag":"BUTTON","id":"phoneBack","class":""}} |
-| guide | vi | initial | focus-unmeasurable | `#phoneScreen > section > section > div > a:nth-of-type(2)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":24,"y":32,"width":32,"height":48},"blocker":{"tag":"BUTTON","id":"phoneBack","class":""}} |
-| guide | vi | initial | focus-unmeasurable | `#phoneScreen > section > section > div > a:nth-of-type(3)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":24,"y":32,"width":32,"height":48},"blocker":{"tag":"BUTTON","id":"phoneBack","class":""}} |
-| guide | vi | initial | focus-unmeasurable | `#phoneScreen > section > section > div > a:nth-of-type(4)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":24,"y":32,"width":32,"height":48},"blocker":{"tag":"BUTTON","id":"phoneBack","class":""}} |
-| guide | vi | initial | focus-unmeasurable | `#phoneScreen > section > a` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":11,"y":32,"width":34,"height":48},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| wardrobe | vi | initial | focus-unmeasurable | `#rpPanel > div:nth-of-type(3) > div > button:nth-of-type(1)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":18,"y":-81.21875,"width":18,"height":258},"blocker":{"tag":"BUTTON","id":"","class":"rpItem"}} |
-| wardrobe | vi | initial | focus-unmeasurable | `#rpPanel > div:nth-of-type(3) > div > button:nth-of-type(3)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":12,"y":-131.21875,"width":18,"height":358},"blocker":{"tag":"BUTTON","id":"","class":"rpItem"}} |
-| wardrobe | vi | initial | focus-unmeasurable | `#rpPanel > div:nth-of-type(3) > div > button:nth-of-type(5)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":12,"y":-101.21875,"width":18,"height":298},"blocker":{"tag":"BUTTON","id":"","class":"rpItem"}} |
-| wardrobe | vi | initial | focus-unmeasurable | `#rpPanel > div:nth-of-type(3) > div > button:nth-of-type(7)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":12,"y":-71.21875,"width":18,"height":238},"blocker":{"tag":"BUTTON","id":"","class":"rpItem"}} |
-| wardrobe | vi | initial | focus-unmeasurable | `#rpPanel > div:nth-of-type(3) > div > button:nth-of-type(9)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":12,"y":-101.21875,"width":18,"height":298},"blocker":{"tag":"BUTTON","id":"","class":"rpItem"}} |
-| wardrobe | vi | initial | focus-unmeasurable | `#rpPanel > div:nth-of-type(3) > div > button:nth-of-type(11)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":12,"y":-81.21875,"width":18,"height":258},"blocker":{"tag":"BUTTON","id":"","class":"rpItem"}} |
-| wardrobe | vi | initial | focus-unmeasurable | `#rpPanel > div:nth-of-type(4) > div > button:nth-of-type(1)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":12,"y":-61.21875,"width":18,"height":218},"blocker":{"tag":"BUTTON","id":"","class":"rpItem"}} |
-| wardrobe | vi | initial | focus-unmeasurable | `#rpPanel > div:nth-of-type(4) > div > button:nth-of-type(3)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":12,"y":-31.21875,"width":18,"height":158},"blocker":{"tag":"BUTTON","id":"","class":"rpItem"}} |
-| wardrobe | vi | initial | focus-unmeasurable | `#rpPanel > div:nth-of-type(4) > div > button:nth-of-type(5)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":12,"y":-51.21875,"width":18,"height":198},"blocker":{"tag":"BUTTON","id":"","class":"rpItem"}} |
-| wardrobe | vi | initial | focus-unmeasurable | `#rpPanel > div:nth-of-type(4) > div > button:nth-of-type(7)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":12,"y":-61.21875,"width":18,"height":218},"blocker":{"tag":"BUTTON","id":"","class":"rpItem"}} |
-| wardrobe | vi | initial | focus-unmeasurable | `#rpPanel > div:nth-of-type(4) > div > button:nth-of-type(9)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":12,"y":-51.21875,"width":18,"height":198},"blocker":{"tag":"BUTTON","id":"","class":"rpItem"}} |
-| wardrobe | vi | initial | focus-unmeasurable | `#rpPanel > div:nth-of-type(4) > div > button:nth-of-type(11)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":12,"y":-31.21875,"width":18,"height":158},"blocker":{"tag":"BUTTON","id":"","class":"rpItem"}} |
-| wardrobe | vi | initial | scanner-failure | `—` | key Shift+Tab exceeded 394ms |
-| shop4 | vi | initial | focus-unmeasurable | `#phoneScreen > section > div:nth-of-type(2) > button:nth-of-type(1)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":5,"y":20,"width":46,"height":48},"blocker":{"tag":"BUTTON","id":"","class":"u3-button u3-button-secondary i1-phone-button"}} |
-| shop4 | vi | initial | focus-unmeasurable | `#phoneScreen > section > div:nth-of-type(2) > div:nth-of-type(9) > button` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":5,"y":20,"width":46,"height":48},"blocker":{"tag":"BUTTON","id":"","class":"u3-button u3-button-secondary i1-phone-button"}} |
-| house | vi | initial | focus-unmeasurable | `#phoneScreen > section > div:nth-of-type(2) > section > section:nth-of-type(1) > button:nth-of-type(1)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":5,"y":20,"width":46,"height":48},"blocker":{"tag":"BUTTON","id":"","class":"u3-button u3-button-secondary i1-phone-button"}} |
-| house | vi | initial | focus-unmeasurable | `#phoneScreen > section > div:nth-of-type(2) > section > section:nth-of-type(3) > div:nth-of-type(2) > button:nth-of-type(1)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":5,"y":20,"width":46,"height":48},"blocker":{"tag":"BUTTON","id":"","class":"u3-button u3-button-secondary i1-phone-button"}} |
-| so | vi | initial | focus-unmeasurable | `#phoneBack` | locator.scrollIntoViewIfNeeded: Timeout 3998.25ms exceeded. Call log:   - attempting scroll into view action   -   waiting for element to be stable  |
-| so | vi | initial | focus-unmeasurable | `#phoneScreen > section > div:nth-of-type(2) > section > div > aside > nav > button:nth-of-type(1)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":14,"y":-96,"width":26,"height":280},"blocker":{"tag":"use","id":"","class":""}} |
-| so | vi | initial | focus-unmeasurable | `#phoneScreen > section > div:nth-of-type(2) > section > div > aside > nav > button:nth-of-type(3)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":2,"y":-96,"width":26,"height":280},"blocker":{"tag":"use","id":"","class":""}} |
-| so | vi | initial | focus-unmeasurable | `#phoneScreen > section > div:nth-of-type(2) > section > div > aside > nav > button:nth-of-type(5)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":2,"y":-54,"width":26,"height":196},"blocker":{"tag":"svg","id":"","class":""}} |
-| so | vi | initial | focus-unmeasurable | `#phoneScreen > section > div:nth-of-type(2) > section > div > aside > nav > button:nth-of-type(7)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":2,"y":-65,"width":26,"height":217},"blocker":{"tag":"svg","id":"","class":""}} |
-| phone-home | en | initial | focus-unmeasurable | `#phoneHome > section:nth-of-type(2) > article > div:nth-of-type(2) > button` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":0,"y":21,"width":131.046875,"height":48},"blocker":{"tag":"DIV","id":"","class":"phoneShell"}} |
-| phone-home | en | initial | focus-unmeasurable | `#phoneHome > nav:nth-of-type(1) > button:nth-of-type(1)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":0,"y":12,"width":1.5,"height":66},"blocker":{"tag":"SPAN","id":"","class":"phoneAppIcon phoneTint-sun"}} |
-| phone-home | en | initial | focus-unmeasurable | `#phoneHome > nav:nth-of-type(1) > button:nth-of-type(2)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":7.5,"y":12,"width":1.5,"height":66},"blocker":{"tag":"SPAN","id":"","class":"phoneAppIcon phoneTint-sun"}} |
-| phone-home | en | initial | focus-unmeasurable | `#phoneHome > nav:nth-of-type(1) > button:nth-of-type(3)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":15,"y":12,"width":1.5,"height":66},"blocker":{"tag":"svg","id":"","class":""}} |
-| phone-home | en | initial | focus-unmeasurable | `#phoneHome > nav:nth-of-type(1) > button:nth-of-type(5)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":0,"y":12,"width":1.5,"height":66},"blocker":{"tag":"SPAN","id":"","class":"phoneAppIcon phoneTint-accent"}} |
-| phone-home | en | initial | focus-unmeasurable | `#phoneHome > nav:nth-of-type(1) > button:nth-of-type(6)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":7.5,"y":12,"width":1.5,"height":66},"blocker":{"tag":"SPAN","id":"","class":"phoneAppIcon phoneTint-accent"}} |
-| phone-home | en | initial | focus-unmeasurable | `#phoneHome > nav:nth-of-type(1) > button:nth-of-type(7)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":15,"y":12,"width":1.5,"height":66},"blocker":{"tag":"svg","id":"","class":""}} |
-| phone-home | en | initial | focus-unmeasurable | `#phoneHome > nav:nth-of-type(1) > button:nth-of-type(9)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":0,"y":12,"width":1.5,"height":66},"blocker":{"tag":"SPAN","id":"","class":"phoneAppIcon phoneTint-teal"}} |
-| phone-home | en | initial | focus-unmeasurable | `#phoneHome > nav:nth-of-type(1) > button:nth-of-type(10)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":7.5,"y":12,"width":1.5,"height":66},"blocker":{"tag":"SPAN","id":"","class":"phoneAppIcon phoneTint-teal"}} |
-| phone-home | en | initial | focus-unmeasurable | `#phoneHome > nav:nth-of-type(1) > button:nth-of-type(11)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":15,"y":12,"width":1.5,"height":66},"blocker":{"tag":"svg","id":"","class":""}} |
-| phone-home | en | initial | focus-unmeasurable | `#phoneHome > nav:nth-of-type(1) > button:nth-of-type(13)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":0,"y":12,"width":1.5,"height":66},"blocker":{"tag":"SPAN","id":"","class":"phoneAppIcon phoneTint-teal"}} |
-| phone-home | en | initial | focus-unmeasurable | `#phoneHome > nav:nth-of-type(1) > button:nth-of-type(14)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":7.5,"y":12,"width":1.5,"height":66},"blocker":{"tag":"SPAN","id":"","class":"phoneAppIcon phoneTint-teal"}} |
-| phone-home | en | initial | focus-unmeasurable | `#phoneHome > nav:nth-of-type(1) > button:nth-of-type(15)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":15,"y":12,"width":1.5,"height":66},"blocker":{"tag":"svg","id":"","class":""}} |
-| phone-home | en | initial | focus-unmeasurable | `#phoneHome > nav:nth-of-type(1) > button:nth-of-type(17)` | locator.scrollIntoViewIfNeeded: Element is not attached to the DOM Call log:   - attempting scroll into view action   -   waiting for element to be stable  |
-| phone-home | en | initial | focus-unmeasurable | `#phoneHome > nav:nth-of-type(1) > button:nth-of-type(18)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":7.5,"y":12,"width":1.5,"height":66},"blocker":{"tag":"SPAN","id":"","class":"phoneAppIcon phoneTint-teal"}} |
-| phone-home | en | initial | focus-unmeasurable | `#phoneHome > nav:nth-of-type(1) > button:nth-of-type(19)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":15,"y":12,"width":1.5,"height":66},"blocker":{"tag":"svg","id":"","class":""}} |
-| phone-home | en | initial | focus-unmeasurable | `#phoneDock > button:nth-of-type(1)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":8,"y":-5,"width":48,"height":66},"blocker":{"tag":"svg","id":"","class":""}} |
-| phone-home | en | initial | focus-unmeasurable | `#phoneDock > button:nth-of-type(2)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":8,"y":-5,"width":48,"height":66},"blocker":{"tag":"svg","id":"","class":""}} |
-| phone-home | en | initial | focus-unmeasurable | `#phoneDock > button:nth-of-type(3)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":8,"y":-5,"width":48,"height":66},"blocker":{"tag":"svg","id":"","class":""}} |
-| maps | en | initial | focus-unmeasurable | `#map2Search` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":1,"y":36,"width":70,"height":52},"blocker":{"tag":"SECTION","id":"map2","class":""}} |
-| maps | en | initial | focus-unmeasurable | `#map2Filters > button:nth-of-type(2)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":1,"y":32,"width":44,"height":44},"blocker":{"tag":"use","id":"","class":""}} |
-| maps | en | initial | focus-unmeasurable | `#map2SheetHandle` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":11,"y":43,"width":44,"height":44},"blocker":{"tag":"SECTION","id":"map2","class":""}} |
-| maps | en | initial | focus-unmeasurable | `#map2Modes > button:nth-of-type(1)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":11,"y":-10,"width":44,"height":118},"blocker":{"tag":"BUTTON","id":"phoneBack","class":""}} |
-| maps | en | initial | focus-unmeasurable | `#map2Go` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":11,"y":-40,"width":44,"height":178},"blocker":{"tag":"BUTTON","id":"phoneBack","class":""}} |
-| maps | en | initial | focus-unmeasurable | `#map2Ride` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":11,"y":-40,"width":44,"height":178},"blocker":{"tag":"BUTTON","id":"phoneBack","class":""}} |
-| maps | en | initial | focus-unmeasurable | `#map2Locate` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":-9,"y":-22,"width":48,"height":48},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| maps | en | initial | keyboard-unvisited | `#map2Labels > button:nth-of-type(1)` | Enabled tab stop was not reached in either direction |
-| maps | en | initial | keyboard-unvisited | `#map2Labels > button:nth-of-type(2)` | Enabled tab stop was not reached in either direction |
-| maps | en | initial | keyboard-unvisited | `#map2Labels > button:nth-of-type(3)` | Enabled tab stop was not reached in either direction |
-| maps | en | initial | keyboard-unvisited | `#map2Labels > button:nth-of-type(4)` | Enabled tab stop was not reached in either direction |
-| maps | en | initial | keyboard-unvisited | `#map2Labels > button:nth-of-type(5)` | Enabled tab stop was not reached in either direction |
-| maps | en | initial | keyboard-unvisited | `#map2Labels > button:nth-of-type(6)` | Enabled tab stop was not reached in either direction |
-| quests | en | tab-0 | focus-unmeasurable | `#u3-quest-tab-tour` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":21,"y":34,"width":8,"height":44},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| quests | en | tab-0 | focus-unmeasurable | `#u3-quest-content > section > article > div:nth-of-type(2) > div > button:nth-of-type(1)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":17,"y":32,"width":121.828125,"height":48},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| quests | en | tab-0 | focus-unmeasurable | `#u3-quest-content > section > article > div:nth-of-type(2) > div > button:nth-of-type(2)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":-17.171875,"y":32,"width":89.71875,"height":48},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| quests | en | tab-0 | focus-unmeasurable | `#u3-quest-content > section > ol > li:nth-of-type(1) > button` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":29,"y":22,"width":16,"height":68},"blocker":{"tag":"BUTTON","id":"phoneBack","class":""}} |
-| quests | en | tab-0 | focus-unmeasurable | `#u3-quest-content > section > ol > li:nth-of-type(2) > button` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":29,"y":22,"width":16,"height":68},"blocker":{"tag":"BUTTON","id":"phoneBack","class":""}} |
-| quests | en | tab-0 | focus-unmeasurable | `#u3-quest-content > section > ol > li:nth-of-type(3) > button` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":29,"y":32,"width":16,"height":48},"blocker":{"tag":"BUTTON","id":"phoneBack","class":""}} |
-| quests | en | tab-0 | focus-unmeasurable | `#u3-quest-content > section > ol > li:nth-of-type(4) > button` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":29,"y":22,"width":16,"height":68},"blocker":{"tag":"BUTTON","id":"phoneBack","class":""}} |
-| quests | en | tab-0 | focus-unmeasurable | `#u3-quest-content > section > ol > li:nth-of-type(5) > button` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":29,"y":22,"width":16,"height":68},"blocker":{"tag":"BUTTON","id":"phoneBack","class":""}} |
-| quests | en | tab-0 | focus-unmeasurable | `#u3-quest-content > section > ol > li:nth-of-type(6) > button` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":29,"y":32,"width":16,"height":48},"blocker":{"tag":"BUTTON","id":"phoneBack","class":""}} |
-| quests | en | tab-0 | focus-unmeasurable | `#u3-quest-content > section > ol > li:nth-of-type(7) > button` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":29,"y":22,"width":16,"height":68},"blocker":{"tag":"BUTTON","id":"phoneBack","class":""}} |
-| quests | en | tab-0 | focus-unmeasurable | `#u3-quest-content > section > button` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":16,"y":34,"width":24,"height":44},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| quests | en | tab-0 | focus-unmeasurable | `#u3-quest-content > details:nth-of-type(1) > summary` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":29,"y":29,"width":0,"height":54},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| quests | en | tab-0 | focus-unmeasurable | `#u3-quest-content > details:nth-of-type(2) > summary` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":29,"y":-4,"width":0,"height":120},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| quests | en | tab-1 | focus-unmeasurable | `#u3-quest-tab-daily` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":33,"y":34,"width":8,"height":44},"blocker":{"tag":"BUTTON","id":"phoneBack","class":""}} |
-| quests | en | tab-1 | focus-unmeasurable | `#u3-quest-content > ul > li:nth-of-type(1) > button` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":-33,"y":34.5,"width":121.828125,"height":44},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| quests | en | tab-1 | focus-unmeasurable | `#u3-quest-content > ul > li:nth-of-type(2) > button` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":-33,"y":34.5,"width":121.828125,"height":44},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| quests | en | tab-1 | focus-unmeasurable | `#u3-quest-content > ul > li:nth-of-type(3) > button` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":-33,"y":34.5,"width":121.828125,"height":44},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| quests | en | tab-1 | focus-unmeasurable | `#u3-quest-content > details > summary` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":29,"y":29,"width":0,"height":54},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| quests | en | tab-1 | focus-unmeasurable | `#u3-quest-content > section > div > button:nth-of-type(1)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":16,"y":34,"width":164.28125,"height":44},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| quests | en | tab-1 | focus-unmeasurable | `#u3-quest-content > section > div > button:nth-of-type(2)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":-51.71875,"y":34,"width":158.65625,"height":44},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| quests | en | tab-1 | focus-unmeasurable | `#u3-quest-content > section > div > button:nth-of-type(3)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":-57.0625,"y":34,"width":170.5,"height":44},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| quests | en | tab-1 | focus-unmeasurable | `#u3-quest-content > section > div > button:nth-of-type(4)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":-66.5625,"y":34,"width":189.671875,"height":44},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| quests | en | tab-1 | focus-unmeasurable | `#u3-quest-content > section > div > button:nth-of-type(5)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":-52.890625,"y":34,"width":162.6875,"height":44},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| quests | en | tab-1 | focus-unmeasurable | `#u3-quest-content > section > div > button:nth-of-type(6)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":-59.203125,"y":34,"width":173.90625,"height":44},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| quests | en | tab-1 | focus-unmeasurable | `#u3-quest-content > section > div > button:nth-of-type(7)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":-76.296875,"y":34,"width":208.78125,"height":44},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| quests | en | tab-1 | focus-unmeasurable | `#u3-quest-content > section > div > button:nth-of-type(8)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":-82.515625,"y":34,"width":221.390625,"height":44},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| quests | en | tab-1 | focus-unmeasurable | `#u3-quest-content > section > div > button:nth-of-type(9)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":-58.125,"y":34,"width":172.53125,"height":44},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| quests | en | tab-1 | focus-unmeasurable | `#u3-quest-content > section > div > button:nth-of-type(10)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":-75.59375,"y":34,"width":207.15625,"height":44},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| quests | en | tab-1 | focus-unmeasurable | `#u3-quest-content > section > div > button:nth-of-type(11)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":-50.4375,"y":34,"width":157.109375,"height":44},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| quests | en | tab-1 | focus-unmeasurable | `#u3-quest-content > section > div > button:nth-of-type(12)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":-37.328125,"y":34,"width":129.921875,"height":44},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| quests | en | tab-1 | focus-unmeasurable | `#u3-quest-content > section > div > button:nth-of-type(13)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":-58.40625,"y":34,"width":172.640625,"height":44},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| quests | en | tab-1 | focus-unmeasurable | `#u3-quest-content > section > div > button:nth-of-type(14)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":-141.765625,"y":34,"width":339.046875,"height":44},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| quests | en | tab-1 | focus-unmeasurable | `#u3-quest-content > section > div > button:nth-of-type(15)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":-95.71875,"y":34,"width":247.84375,"height":44},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| quests | en | tab-2 | focus-unmeasurable | `#u3-quest-tab-optional` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":45,"y":34,"width":8,"height":44},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| quests | en | tab-2 | focus-unmeasurable | `#u3-quest-content > article:nth-of-type(1) > button` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":-33,"y":34,"width":121.828125,"height":44},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| quests | en | tab-2 | focus-unmeasurable | `#u3-quest-content > article:nth-of-type(2) > button` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":-33,"y":34,"width":121.828125,"height":44},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| quests | en | tab-2 | focus-unmeasurable | `#u3-quest-content > article:nth-of-type(3) > button` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":-33,"y":34,"width":121.828125,"height":44},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| quests | en | tab-2 | focus-unmeasurable | `#u3-quest-content > article:nth-of-type(4) > button` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":-33,"y":34,"width":121.828125,"height":44},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| quests | en | tab-2 | focus-unmeasurable | `#u3-quest-content > article:nth-of-type(5) > button` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":-33,"y":34,"width":121.828125,"height":44},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| quests | en | tab-2 | focus-unmeasurable | `#u3-quest-content > article:nth-of-type(6) > button` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":-33,"y":34,"width":121.828125,"height":44},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| quests | en | tab-2 | focus-unmeasurable | `#u3-quest-content > article:nth-of-type(7) > button` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":-33,"y":34,"width":121.828125,"height":44},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| quests | en | tab-2 | focus-unmeasurable | `#u3-quest-content > article:nth-of-type(8) > button` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":-33,"y":34,"width":121.828125,"height":44},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| quests | en | tab-2 | focus-unmeasurable | `#u3-quest-content > article:nth-of-type(9) > button` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":-33,"y":34,"width":121.828125,"height":44},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| quests | en | tab-2 | focus-unmeasurable | `#u3-quest-content > article:nth-of-type(10) > button` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":-33,"y":34,"width":121.828125,"height":44},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| quests | en | tab-2 | focus-unmeasurable | `#u3-quest-content > article:nth-of-type(11) > button` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":-33,"y":34,"width":121.828125,"height":44},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| quests | en | tab-2 | focus-unmeasurable | `#u3-quest-content > article:nth-of-type(12) > button` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":-33,"y":34,"width":121.828125,"height":44},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| quests | en | tab-2 | focus-unmeasurable | `#u3-quest-content > article:nth-of-type(13) > button` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":-33,"y":34,"width":121.828125,"height":44},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| quests | en | tab-2 | focus-unmeasurable | `#u3-quest-content > article:nth-of-type(14) > button` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":-33,"y":34,"width":121.828125,"height":44},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| quests | en | tab-2 | focus-unmeasurable | `#u3-quest-content > article:nth-of-type(15) > button` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":-33,"y":34,"width":121.828125,"height":44},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| quests | en | tab-2 | focus-unmeasurable | `#u3-quest-content > details:nth-of-type(1) > summary` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":27,"y":26,"width":0,"height":60},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| quests | en | tab-2 | focus-unmeasurable | `#u3-quest-content > details:nth-of-type(2) > summary` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":27,"y":29,"width":0,"height":54},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| quests | en | group-resident | focus-unmeasurable | `#u3-quest-content > details:nth-of-type(2) > summary` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":27,"y":-4,"width":0,"height":120},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| quests | en | group-resident | focus-unmeasurable | `#u3-quest-content > details:nth-of-type(2) > div > button` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":0,"y":34,"width":63.71875,"height":44},"blocker":{"tag":"BUTTON","id":"phoneBack","class":""}} |
-| quests | en | group-resident | focus-unmeasurable | `#u3-quest-content > details:nth-of-type(2) > div > details:nth-of-type(1) > summary` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":27,"y":16,"width":0,"height":80},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| quests | en | group-resident | focus-unmeasurable | `#u3-quest-content > details:nth-of-type(2) > div > details:nth-of-type(2) > summary` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":27,"y":26,"width":0,"height":60},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| quests | en | group-resident | focus-unmeasurable | `#u3-quest-content > details:nth-of-type(2) > div > details:nth-of-type(3) > summary` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":27,"y":16,"width":0,"height":80},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| quests | en | group-resident | focus-unmeasurable | `#u3-quest-content > details:nth-of-type(2) > div > details:nth-of-type(4) > summary` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":27,"y":26,"width":0,"height":60},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| quests | en | group-resident | focus-unmeasurable | `#u3-quest-tab-tour` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":19,"y":34,"width":8,"height":44},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| quests | en | group-resident | focus-unmeasurable | `#u3-quest-content > section > article > div:nth-of-type(2) > div > button:nth-of-type(1)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":-35,"y":32,"width":121.828125,"height":48},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| quests | en | group-resident | focus-unmeasurable | `#u3-quest-content > section > article > div:nth-of-type(2) > div > button:nth-of-type(2)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":-19.171875,"y":32,"width":89.71875,"height":48},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| quests | en | group-resident | focus-unmeasurable | `#u3-quest-content > section > ol > li:nth-of-type(1) > button` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":27,"y":22,"width":16,"height":68},"blocker":{"tag":"BUTTON","id":"phoneBack","class":""}} |
-| quests | en | group-resident | focus-unmeasurable | `#u3-quest-content > section > ol > li:nth-of-type(2) > button` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":27,"y":22,"width":16,"height":68},"blocker":{"tag":"BUTTON","id":"phoneBack","class":""}} |
-| quests | en | group-resident | focus-unmeasurable | `#u3-quest-content > section > ol > li:nth-of-type(3) > button` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":27,"y":32,"width":16,"height":48},"blocker":{"tag":"BUTTON","id":"phoneBack","class":""}} |
-| quests | en | group-resident | focus-unmeasurable | `#u3-quest-content > section > ol > li:nth-of-type(4) > button` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":27,"y":22,"width":16,"height":68},"blocker":{"tag":"BUTTON","id":"phoneBack","class":""}} |
-| quests | en | group-resident | focus-unmeasurable | `#u3-quest-content > section > ol > li:nth-of-type(5) > button` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":27,"y":22,"width":16,"height":68},"blocker":{"tag":"BUTTON","id":"phoneBack","class":""}} |
-| quests | en | group-resident | focus-unmeasurable | `#u3-quest-content > section > ol > li:nth-of-type(6) > button` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":27,"y":32,"width":16,"height":48},"blocker":{"tag":"BUTTON","id":"phoneBack","class":""}} |
-| quests | en | group-resident | focus-unmeasurable | `#u3-quest-content > section > ol > li:nth-of-type(7) > button` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":27,"y":22,"width":16,"height":68},"blocker":{"tag":"BUTTON","id":"phoneBack","class":""}} |
-| quests | en | group-resident | focus-unmeasurable | `#u3-quest-content > section > button` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":14,"y":34,"width":24,"height":44},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| quests | en | group-resident | focus-unmeasurable | `#u3-quest-content > details:nth-of-type(1) > summary` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":27,"y":29,"width":0,"height":54},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| messages | en | tab-0 | focus-unmeasurable | `#phoneScreen > section > label > input` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":0,"y":42,"width":64,"height":48},"blocker":{"tag":"BUTTON","id":"phoneBack","class":""}} |
-| messages | en | tab-0 | focus-unmeasurable | `#phoneScreen > section > div:nth-of-type(1) > button:nth-of-type(1)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":5,"y":34,"width":16,"height":44},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| messages | en | tab-0 | focus-unmeasurable | `#phoneScreen > section > div:nth-of-type(2) > div > button` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":1,"y":20,"width":24,"height":72},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| messages | en | tab-1 | focus-unmeasurable | `#phoneScreen > section > label > input` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":0,"y":42,"width":64,"height":48},"blocker":{"tag":"BUTTON","id":"phoneBack","class":""}} |
-| messages | en | tab-1 | focus-unmeasurable | `#phoneScreen > section > div:nth-of-type(1) > button:nth-of-type(2)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":25,"y":34,"width":16,"height":44},"blocker":{"tag":"BUTTON","id":"phoneBack","class":""}} |
-| messages | en | tab-1 | focus-unmeasurable | `#phoneScreen > section > div:nth-of-type(1) > button:nth-of-type(4)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":31,"y":34,"width":16,"height":44},"blocker":{"tag":"BUTTON","id":"phoneBack","class":""}} |
-| messages | en | tab-2 | focus-unmeasurable | `#phoneScreen > section > label > input` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":-8,"y":42,"width":64,"height":48},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| messages | en | tab-2 | focus-unmeasurable | `#phoneScreen > section > div:nth-of-type(1) > button:nth-of-type(3)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":37,"y":34,"width":16,"height":44},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| messages | en | tab-2 | focus-unmeasurable | `#phoneScreen > section > div:nth-of-type(1) > button:nth-of-type(4)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":31,"y":34,"width":16,"height":44},"blocker":{"tag":"BUTTON","id":"phoneBack","class":""}} |
-| messages | en | tab-3 | focus-unmeasurable | `#phoneScreen > section > label > input` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":-8,"y":42,"width":64,"height":48},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| messages | en | tab-3 | focus-unmeasurable | `#phoneScreen > section > div:nth-of-type(1) > button:nth-of-type(4)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":31,"y":34,"width":16,"height":44},"blocker":{"tag":"BUTTON","id":"phoneBack","class":""}} |
-| friends | en | tab-0 | focus-unmeasurable | `#phoneScreen > section > div:nth-of-type(1) > button:nth-of-type(1)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":20,"y":34,"width":16,"height":44},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| friends | en | tab-0 | focus-unmeasurable | `#phoneScreen > section > button` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":15,"y":34,"width":38,"height":44},"blocker":{"tag":"BUTTON","id":"phoneBack","class":""}} |
-| friends | en | tab-1 | focus-unmeasurable | `#phoneScreen > section > div:nth-of-type(1) > button:nth-of-type(2)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":40,"y":34,"width":16,"height":44},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| friends | en | tab-1 | focus-unmeasurable | `#phoneScreen > section > button` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":15,"y":34,"width":38,"height":44},"blocker":{"tag":"BUTTON","id":"phoneBack","class":""}} |
-| friends | en | tab-2 | focus-unmeasurable | `#phoneScreen > section > div > button:nth-of-type(3)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":20,"y":34,"width":16,"height":44},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| wallet | en | initial | focus-unmeasurable | `#phoneScreen > section > nav:nth-of-type(1) > button:nth-of-type(1)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":12,"y":-11,"width":44,"height":134},"blocker":{"tag":"BUTTON","id":"phoneBack","class":""}} |
-| wallet | en | initial | focus-unmeasurable | `#phoneScreen > section > nav:nth-of-type(1) > button:nth-of-type(3)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":12,"y":-11,"width":44,"height":134},"blocker":{"tag":"BUTTON","id":"phoneBack","class":""}} |
-| wallet | en | initial | focus-unmeasurable | `#phoneScreen > section > nav:nth-of-type(1) > button:nth-of-type(4)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":12,"y":-11,"width":44,"height":134},"blocker":{"tag":"BUTTON","id":"phoneBack","class":""}} |
-| wallet | en | initial | focus-unmeasurable | `#phoneScreen > section > div:nth-of-type(2) > button` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":9.921875,"y":34,"width":44,"height":44},"blocker":{"tag":"BUTTON","id":"phoneBack","class":""}} |
-| wallet | en | initial | focus-unmeasurable | `#phoneScreen > section > div:nth-of-type(3) > article:nth-of-type(1) > button:nth-of-type(1)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":0,"y":32,"width":48,"height":48},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| wallet | en | initial | focus-unmeasurable | `#phoneScreen > section > div:nth-of-type(3) > article:nth-of-type(2) > button:nth-of-type(1)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":8,"y":32,"width":48,"height":48},"blocker":{"tag":"BUTTON","id":"phoneBack","class":""}} |
-| wallet | en | initial | focus-unmeasurable | `#phoneScreen > section > div:nth-of-type(3) > article:nth-of-type(3) > button:nth-of-type(1)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":0,"y":32,"width":48,"height":48},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| wallet | en | initial | focus-unmeasurable | `#phoneScreen > section > div:nth-of-type(3) > article:nth-of-type(4) > button:nth-of-type(1)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":8,"y":32,"width":48,"height":48},"blocker":{"tag":"BUTTON","id":"phoneBack","class":""}} |
-| wallet | en | initial | focus-unmeasurable | `#phoneScreen > section > nav:nth-of-type(2) > button` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":0,"y":-33,"width":44,"height":178},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| tour-stamps | en | initial | focus-unmeasurable | `#phoneScreen > section:nth-of-type(1) > article:nth-of-type(1) > button` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":22,"y":2,"width":12,"height":76},"blocker":{"tag":"use","id":"","class":""}} |
-| talents | en | tab-0 | focus-unmeasurable | `#phoneScreen > section > nav > button:nth-of-type(1)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":21,"y":34,"width":8,"height":44},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| talents | en | tab-0 | focus-unmeasurable | `#phoneScreen > section > button` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":12,"y":34,"width":44,"height":44},"blocker":{"tag":"BUTTON","id":"phoneBack","class":""}} |
-| talents | en | tab-0 | focus-unmeasurable | `#phoneScreen > section > div:nth-of-type(1) > button:nth-of-type(1)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":12,"y":-35,"width":44,"height":182},"blocker":{"tag":"BUTTON","id":"phoneBack","class":""}} |
-| talents | en | tab-0 | focus-unmeasurable | `#phoneScreen > section > div:nth-of-type(1) > button:nth-of-type(2)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":11.65625,"y":-35,"width":44,"height":182},"blocker":{"tag":"BUTTON","id":"phoneBack","class":""}} |
-| talents | en | tab-0 | focus-unmeasurable | `#phoneScreen > section > div:nth-of-type(1) > button:nth-of-type(3)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":12.328125,"y":-35,"width":44,"height":182},"blocker":{"tag":"BUTTON","id":"phoneBack","class":""}} |
-| talents | en | tab-0 | focus-unmeasurable | `#phoneScreen > section > div:nth-of-type(1) > button:nth-of-type(4)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":0,"y":-35,"width":44,"height":182},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| talents | en | tab-0 | focus-unmeasurable | `#phoneScreen > section > div:nth-of-type(1) > button:nth-of-type(5)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":10.65625,"y":-35,"width":44,"height":182},"blocker":{"tag":"BUTTON","id":"phoneBack","class":""}} |
-| talents | en | tab-0 | focus-unmeasurable | `#phoneScreen > section > div:nth-of-type(1) > button:nth-of-type(6)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":12.328125,"y":-35,"width":44,"height":182},"blocker":{"tag":"BUTTON","id":"phoneBack","class":""}} |
-| talents | en | tab-0 | focus-unmeasurable | `#phoneScreen > section > div:nth-of-type(1) > button:nth-of-type(7)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":0,"y":-35,"width":44,"height":182},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| talents | en | tab-0 | focus-unmeasurable | `#phoneScreen > section > div:nth-of-type(1) > button:nth-of-type(8)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":10.65625,"y":-35,"width":44,"height":182},"blocker":{"tag":"BUTTON","id":"phoneBack","class":""}} |
-| talents | en | tab-0 | focus-unmeasurable | `#phoneScreen > section > div:nth-of-type(2) > ol > li:nth-of-type(1) > button` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":0,"y":32,"width":44,"height":48},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| talents | en | tab-0 | focus-unmeasurable | `#phoneScreen > section > div:nth-of-type(2) > ol > li:nth-of-type(2) > button` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":8,"y":32,"width":44,"height":48},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| talents | en | tab-0 | focus-unmeasurable | `#phoneScreen > section > div:nth-of-type(2) > ol > li:nth-of-type(3) > button` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":12,"y":32,"width":44,"height":48},"blocker":{"tag":"BUTTON","id":"phoneBack","class":""}} |
-| talents | en | tab-0 | focus-unmeasurable | `#phoneScreen > section > div:nth-of-type(2) > ol > li:nth-of-type(4) > button` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":12,"y":32,"width":44,"height":48},"blocker":{"tag":"BUTTON","id":"phoneBack","class":""}} |
-| talents | en | tab-0 | focus-unmeasurable | `#phoneScreen > section > div:nth-of-type(2) > ol > li:nth-of-type(5) > button` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":12,"y":32,"width":44,"height":48},"blocker":{"tag":"BUTTON","id":"phoneBack","class":""}} |
-| talents | en | tab-0 | focus-unmeasurable | `#phoneScreen > section > div:nth-of-type(3) > button:nth-of-type(1)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":0,"y":-83,"width":44,"height":278},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| talents | en | tab-0 | focus-unmeasurable | `#phoneScreen > section > div:nth-of-type(3) > button:nth-of-type(2)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":0,"y":-93,"width":44,"height":298},"blocker":{"tag":"HEADER","id":"","class":"phoneAppHeader"}} |
-| — | — | — | harness-failure | `—` | overall phone sweep exceeded 1696188ms |
-| talents | en | tab-1 | focus-unmeasurable | `#phoneScreen > section > nav > button:nth-of-type(2)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":33,"y":34,"width":8,"height":44},"blocker":{"tag":"BUTTON","id":"phoneBack","class":""}} |
-| talents | en | tab-1 | focus-unmeasurable | `#phoneScreen > section > button` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":12,"y":34,"width":44,"height":44},"blocker":{"tag":"BUTTON","id":"phoneBack","class":""}} |
-| talents | en | tab-1 | focus-unmeasurable | `#phoneScreen > section > div:nth-of-type(2) > button:nth-of-type(1)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":12,"y":-83,"width":44,"height":278},"blocker":{"tag":"BUTTON","id":"phoneBack","class":""}} |
-| talents | en | tab-1 | focus-unmeasurable | `#phoneScreen > section > div:nth-of-type(2) > button:nth-of-type(2)` | {"measurable":false,"reason":"offscreen, clipped or blocked","rect":{"x":12,"y":-93,"width":44,"height":298},"blocker":{"tag":"BUTTON","id":"phoneBack","class":""}} |
-| talents | en | tab-1 | focus-unmeasurable | `#phoneHeaderAction` | page.evaluate: Target page, context or browser has been closed |
-| talents | en | tab-1 | scanner-failure | `—` | page.evaluate: Target page, context or browser has been closed |
+### invisible-focus-17aca11ce996b5a8
+AX: `button` / Chỉ đường: Cà phê vỉa hè · vườn hoa Nhà hát. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-17aca11ce996b5a8`.
 
-Các candidate chưa được xác nhận, không dùng làm lỗi ứng dụng đã chứng minh:
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8183/index.html' '--app' 'activities' '--lang' 'vi' '--state' 'tab-0' '--check' 'invisible-focus-17aca11ce996b5a8' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-17aca11ce996b5a8'
+```
 
-| Candidate | App / language / state | Checker |
+### invisible-focus-1a42594ce21f15e8
+AX: `button` / Chỉ đường: Hồ Tam Bạc · N. Đức Cảnh · 9. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-1a42594ce21f15e8`.
+
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8181/index.html' '--app' 'activities' '--lang' 'vi' '--state' 'tab-1' '--check' 'invisible-focus-1a42594ce21f15e8' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-1a42594ce21f15e8'
+```
+
+### invisible-focus-280e6c8ee6ef44e3
+AX: `button` / Chỉ đường: Thể dục sáng · vườn hoa. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-280e6c8ee6ef44e3`.
+
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8181/index.html' '--app' 'activities' '--lang' 'vi' '--state' 'tab-0' '--check' 'invisible-focus-280e6c8ee6ef44e3' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-280e6c8ee6ef44e3'
+```
+
+### invisible-focus-2c1898c71d189cff
+AX: `button` / Chỉ đường. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-2c1898c71d189cff`.
+
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8183/index.html' '--app' 'maps' '--lang' 'vi' '--state' 'initial' '--check' 'invisible-focus-2c1898c71d189cff' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-2c1898c71d189cff'
+```
+
+### invisible-focus-2ce4cb227bdc822e
+AX: `button` / Chỉ đường: Hồ Tam Bạc · N. Đức Cảnh · 10. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-2ce4cb227bdc822e`.
+
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8181/index.html' '--app' 'activities' '--lang' 'vi' '--state' 'tab-1' '--check' 'invisible-focus-2ce4cb227bdc822e' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-2ce4cb227bdc822e'
+```
+
+### invisible-focus-2e327662392bd7e0
+AX: `button` / Chỉ đường: Cờ tướng · vườn hoa. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-2e327662392bd7e0`.
+
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8183/index.html' '--app' 'activities' '--lang' 'vi' '--state' 'tab-0' '--check' 'invisible-focus-2e327662392bd7e0' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-2e327662392bd7e0'
+```
+
+### invisible-focus-30bf4d98a3c27192
+AX: `button` / Chỉ đường: Vườn hoa Nguyễn Du · bãi 3. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-30bf4d98a3c27192`.
+
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8182/index.html' '--app' 'activities' '--lang' 'vi' '--state' 'tab-1' '--check' 'invisible-focus-30bf4d98a3c27192' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-30bf4d98a3c27192'
+```
+
+### invisible-focus-31570d9f29f47eb2
+AX: `button` / Directions: An Biên Garden. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-31570d9f29f47eb2`.
+
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8181/index.html' '--app' 'activities' '--lang' 'en' '--state' 'tab-1' '--check' 'invisible-focus-31570d9f29f47eb2' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-31570d9f29f47eb2'
+```
+
+### invisible-focus-3198da656db46eda
+AX: `tab` / Hội. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-3198da656db46eda`.
+
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8183/index.html' '--app' 'messages' '--lang' 'vi' '--state' 'tab-2' '--check' 'invisible-focus-3198da656db46eda' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-3198da656db46eda'
+```
+
+### invisible-focus-31e52cd67f49a807
+AX: `radio` / Gốc. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-31e52cd67f49a807`.
+
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8183/index.html' '--app' 'photo' '--lang' 'vi' '--state' 'initial' '--check' 'invisible-focus-31e52cd67f49a807' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-31e52cd67f49a807'
+```
+
+### invisible-focus-3b7641bfc8e6df7e
+AX: `button` / Chỉ đường tới Nhặt hoa phượng. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-3b7641bfc8e6df7e`.
+
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8182/index.html' '--app' 'quests' '--lang' 'vi' '--state' 'tab-1' '--check' 'invisible-focus-3b7641bfc8e6df7e' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-3b7641bfc8e6df7e'
+```
+
+### invisible-focus-3f6dbe93f8a87588
+AX: `tab` / Bạn bè. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-3f6dbe93f8a87588`.
+
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8183/index.html' '--app' 'messages' '--lang' 'vi' '--state' 'tab-1' '--check' 'invisible-focus-3f6dbe93f8a87588' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-3f6dbe93f8a87588'
+```
+
+### invisible-focus-4267b70ccd45804d
+AX: `button` / Directions: Bính Bridge. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-4267b70ccd45804d`.
+
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8181/index.html' '--app' 'activities' '--lang' 'en' '--state' 'tab-1' '--check' 'invisible-focus-4267b70ccd45804d' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-4267b70ccd45804d'
+```
+
+### invisible-focus-44b5d39ba469739a
+AX: `button` / Chỉ đường: Tam Bạc về đêm. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-44b5d39ba469739a`.
+
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8183/index.html' '--app' 'activities' '--lang' 'vi' '--state' 'tab-1' '--check' 'invisible-focus-44b5d39ba469739a' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-44b5d39ba469739a'
+```
+
+### invisible-focus-4557dd59f5b8fee0
+AX: `button` / Directions: Hải Phòng Museum. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-4557dd59f5b8fee0`.
+
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8181/index.html' '--app' 'activities' '--lang' 'en' '--state' 'tab-1' '--check' 'invisible-focus-4557dd59f5b8fee0' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-4557dd59f5b8fee0'
+```
+
+### invisible-focus-456a28306fe15d60
+AX: `tab` / Suggestions. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-456a28306fe15d60`.
+
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8182/index.html' '--app' 'friends' '--lang' 'en' '--state' 'tab-2' '--check' 'invisible-focus-456a28306fe15d60' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-456a28306fe15d60'
+```
+
+### invisible-focus-46c3e7a6640c1de3
+AX: `button` / Directions: Nguyễn Du Garden · field 3. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-46c3e7a6640c1de3`.
+
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8183/index.html' '--app' 'activities' '--lang' 'en' '--state' 'tab-1' '--check' 'invisible-focus-46c3e7a6640c1de3' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-46c3e7a6640c1de3'
+```
+
+### invisible-focus-47b66695a00027c1
+AX: `button` / Chỉ đường: Vườn hoa Nguyễn Bỉnh Khiêm · bãi 2. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-47b66695a00027c1`.
+
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8182/index.html' '--app' 'activities' '--lang' 'vi' '--state' 'tab-1' '--check' 'invisible-focus-47b66695a00027c1' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-47b66695a00027c1'
+```
+
+### invisible-focus-4bcbbb495b86d3b5
+AX: `button` / Chỉ đường: Đá cầu · vườn hoa. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-4bcbbb495b86d3b5`.
+
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8181/index.html' '--app' 'activities' '--lang' 'vi' '--state' 'tab-0' '--check' 'invisible-focus-4bcbbb495b86d3b5' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-4bcbbb495b86d3b5'
+```
+
+### invisible-focus-51b0a65f562ca658
+AX: `button` / Directions: Sidewalk café · vườn hoa Nhà hát. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-51b0a65f562ca658`.
+
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8183/index.html' '--app' 'activities' '--lang' 'en' '--state' 'tab-0' '--check' 'invisible-focus-51b0a65f562ca658' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-51b0a65f562ca658'
+```
+
+### invisible-focus-522c37c2292401c2
+AX: `button` / Directions: Nguyễn Bỉnh Khiêm Garden · field 1. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-522c37c2292401c2`.
+
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8182/index.html' '--app' 'activities' '--lang' 'en' '--state' 'tab-1' '--check' 'invisible-focus-522c37c2292401c2' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-522c37c2292401c2'
+```
+
+### invisible-focus-5414fb1b6cfff7b4
+AX: `button` / Directions: Morning exercise · flower garden. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-5414fb1b6cfff7b4`.
+
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8181/index.html' '--app' 'activities' '--lang' 'en' '--state' 'tab-0' '--check' 'invisible-focus-5414fb1b6cfff7b4' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-5414fb1b6cfff7b4'
+```
+
+### invisible-focus-54a203dd01fc0493
+AX: `button` / Chỉ đường: Tượng Lê Chân. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-54a203dd01fc0493`.
+
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8183/index.html' '--app' 'activities' '--lang' 'vi' '--state' 'tab-1' '--check' 'invisible-focus-54a203dd01fc0493' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-54a203dd01fc0493'
+```
+
+### invisible-focus-5957cf65a37d3143
+AX: `tab` / Thư quà. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-5957cf65a37d3143`.
+
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8182/index.html' '--app' 'messages' '--lang' 'vi' '--state' 'tab-3' '--check' 'invisible-focus-5957cf65a37d3143' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-5957cf65a37d3143'
+```
+
+### invisible-focus-59a7d52b3cba76ed
+AX: `button` / Directions: Nguyễn Bỉnh Khiêm Garden · field 2. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-59a7d52b3cba76ed`.
+
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8181/index.html' '--app' 'activities' '--lang' 'en' '--state' 'tab-1' '--check' 'invisible-focus-59a7d52b3cba76ed' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-59a7d52b3cba76ed'
+```
+
+### invisible-focus-6851bfba6158bc36
+AX: `button` / Directions: Cấm River landing. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-6851bfba6158bc36`.
+
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8181/index.html' '--app' 'activities' '--lang' 'en' '--state' 'tab-1' '--check' 'invisible-focus-6851bfba6158bc36' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-6851bfba6158bc36'
+```
+
+### invisible-focus-688c97acc233649f
+AX: `button` / Chỉ đường: Cầu Hoàng Văn Thụ. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-688c97acc233649f`.
+
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8182/index.html' '--app' 'activities' '--lang' 'vi' '--state' 'tab-1' '--check' 'invisible-focus-688c97acc233649f' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-688c97acc233649f'
+```
+
+### invisible-focus-6e77311fa81fecd6
+AX: `button` / Chỉ đường: Nhà hát lớn. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-6e77311fa81fecd6`.
+
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8181/index.html' '--app' 'activities' '--lang' 'vi' '--state' 'tab-1' '--check' 'invisible-focus-6e77311fa81fecd6' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-6e77311fa81fecd6'
+```
+
+### invisible-focus-70deae12a50b9e3e
+AX: `button` / Directions: Opera House Square. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-70deae12a50b9e3e`.
+
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8182/index.html' '--app' 'activities' '--lang' 'en' '--state' 'tab-1' '--check' 'invisible-focus-70deae12a50b9e3e' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-70deae12a50b9e3e'
+```
+
+### invisible-focus-799aec88ad273ae5
+AX: `button` / Chỉ đường: Cầu Bính. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-799aec88ad273ae5`.
+
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8181/index.html' '--app' 'activities' '--lang' 'vi' '--state' 'tab-1' '--check' 'invisible-focus-799aec88ad273ae5' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-799aec88ad273ae5'
+```
+
+### invisible-focus-7a4ec17ed9a1902d
+AX: `button` / Chỉ đường: Bến sông Cấm. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-7a4ec17ed9a1902d`.
+
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8182/index.html' '--app' 'activities' '--lang' 'vi' '--state' 'tab-1' '--check' 'invisible-focus-7a4ec17ed9a1902d' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-7a4ec17ed9a1902d'
+```
+
+### invisible-focus-7e15d93707e48d76
+AX: `button` / Directions: Riverside market. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-7e15d93707e48d76`.
+
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8181/index.html' '--app' 'activities' '--lang' 'en' '--state' 'tab-1' '--check' 'invisible-focus-7e15d93707e48d76' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-7e15d93707e48d76'
+```
+
+### invisible-focus-87ce7fcb53dc20cc
+AX: `button` / Directions: Xiangqi · flower garden. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-87ce7fcb53dc20cc`.
+
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8182/index.html' '--app' 'activities' '--lang' 'en' '--state' 'tab-0' '--check' 'invisible-focus-87ce7fcb53dc20cc' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-87ce7fcb53dc20cc'
+```
+
+### invisible-focus-8b49839ab2be81b0
+AX: `tab` / Tất cả. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-8b49839ab2be81b0`.
+
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8181/index.html' '--app' 'messages' '--lang' 'vi' '--state' 'tab-0' '--check' 'invisible-focus-8b49839ab2be81b0' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-8b49839ab2be81b0'
+```
+
+### invisible-focus-8e650a59ea2dd8ad
+AX: `button` / Chỉ đường: Quảng trường Nhà hát lớn. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-8e650a59ea2dd8ad`.
+
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8183/index.html' '--app' 'activities' '--lang' 'vi' '--state' 'tab-1' '--check' 'invisible-focus-8e650a59ea2dd8ad' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-8e650a59ea2dd8ad'
+```
+
+### invisible-focus-904e050b2458ab28
+AX: `tab` / Friends. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-904e050b2458ab28`.
+
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8182/index.html' '--app' 'friends' '--lang' 'en' '--state' 'tab-0' '--check' 'invisible-focus-904e050b2458ab28' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-904e050b2458ab28'
+```
+
+### invisible-focus-9dddcc81c0f61fe8
+AX: `button` / Lưới bố cục. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-9dddcc81c0f61fe8`.
+
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8181/index.html' '--app' 'photo' '--lang' 'vi' '--state' 'initial' '--check' 'invisible-focus-9dddcc81c0f61fe8' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-9dddcc81c0f61fe8'
+```
+
+### invisible-focus-a16451262951cb8b
+AX: `button` / Về vị trí của tôi. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-a16451262951cb8b`.
+
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8182/index.html' '--app' 'maps' '--lang' 'vi' '--state' 'initial' '--check' 'invisible-focus-a16451262951cb8b' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-a16451262951cb8b'
+```
+
+### invisible-focus-a273001b526de274
+AX: `button` / Directions to Collect flamboyant flowers. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-a273001b526de274`.
+
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8181/index.html' '--app' 'quests' '--lang' 'en' '--state' 'tab-1' '--check' 'invisible-focus-a273001b526de274' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-a273001b526de274'
+```
+
+### invisible-focus-a511e0b895a30d0b
+AX: `button` / Chỉ đường: Bảo tàng Hải Phòng. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-a511e0b895a30d0b`.
+
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8183/index.html' '--app' 'activities' '--lang' 'vi' '--state' 'tab-1' '--check' 'invisible-focus-a511e0b895a30d0b' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-a511e0b895a30d0b'
+```
+
+### invisible-focus-a7d689bd07f9f733
+AX: `tab` / Gifts. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-a7d689bd07f9f733`.
+
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8182/index.html' '--app' 'messages' '--lang' 'en' '--state' 'tab-3' '--check' 'invisible-focus-a7d689bd07f9f733' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-a7d689bd07f9f733'
+```
+
+### invisible-focus-a8048747846dc62d
+AX: `button` / Directions: Tam Bạc Lake · Phố Nguyễn Đức Cảnh · 10. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-a8048747846dc62d`.
+
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8182/index.html' '--app' 'activities' '--lang' 'en' '--state' 'tab-1' '--check' 'invisible-focus-a8048747846dc62d' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-a8048747846dc62d'
+```
+
+### invisible-focus-a8148cfec46fcda7
+AX: `tab` / Bạn bè. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-a8148cfec46fcda7`.
+
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8181/index.html' '--app' 'friends' '--lang' 'vi' '--state' 'tab-0' '--check' 'invisible-focus-a8148cfec46fcda7' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-a8148cfec46fcda7'
+```
+
+### invisible-focus-aa9457a9f93518ac
+AX: `button` / Chỉ đường: Vườn hoa Nguyễn Bỉnh Khiêm · bãi 1. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-aa9457a9f93518ac`.
+
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8182/index.html' '--app' 'activities' '--lang' 'vi' '--state' 'tab-1' '--check' 'invisible-focus-aa9457a9f93518ac' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-aa9457a9f93518ac'
+```
+
+### invisible-focus-ab0544a4c358a225
+AX: `tab` / Gợi ý. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-ab0544a4c358a225`.
+
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8182/index.html' '--app' 'friends' '--lang' 'vi' '--state' 'tab-2' '--check' 'invisible-focus-ab0544a4c358a225' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-ab0544a4c358a225'
+```
+
+### invisible-focus-ad1e10c386f8d934
+AX: `button` / Directions: Shuttlecock · flower garden. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-ad1e10c386f8d934`.
+
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8181/index.html' '--app' 'activities' '--lang' 'en' '--state' 'tab-0' '--check' 'invisible-focus-ad1e10c386f8d934' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-ad1e10c386f8d934'
+```
+
+### invisible-focus-b85196b0bb24d272
+AX: `button` / Về vị trí của tôi. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-b85196b0bb24d272`.
+
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8183/index.html' '--app' 'maps' '--lang' 'en' '--state' 'initial' '--check' 'invisible-focus-b85196b0bb24d272' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-b85196b0bb24d272'
+```
+
+### invisible-focus-bd1a87ad199a646e
+AX: `button` / Directions: Tam Bạc Lake · Phố Nguyễn Đức Cảnh · 9. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-bd1a87ad199a646e`.
+
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8182/index.html' '--app' 'activities' '--lang' 'en' '--state' 'tab-1' '--check' 'invisible-focus-bd1a87ad199a646e' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-bd1a87ad199a646e'
+```
+
+### invisible-focus-bd669df2882fddf9
+AX: `tab` / All. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-bd669df2882fddf9`.
+
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8183/index.html' '--app' 'messages' '--lang' 'en' '--state' 'tab-0' '--check' 'invisible-focus-bd669df2882fddf9' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-bd669df2882fddf9'
+```
+
+### invisible-focus-bd847e99179bbe67
+AX: `radio` / City time. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-bd847e99179bbe67`.
+
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8181/index.html' '--app' 'settings' '--lang' 'en' '--state' 'initial' '--check' 'invisible-focus-bd847e99179bbe67' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-bd847e99179bbe67'
+```
+
+### invisible-focus-bf922bb3e12e1962
+AX: `tab` / Friends. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-bf922bb3e12e1962`.
+
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8183/index.html' '--app' 'messages' '--lang' 'en' '--state' 'tab-1' '--check' 'invisible-focus-bf922bb3e12e1962' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-bf922bb3e12e1962'
+```
+
+### invisible-focus-c494babee7badbca
+AX: `button` / Directions: Flamboyant flowers in the garden. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-c494babee7badbca`.
+
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8181/index.html' '--app' 'activities' '--lang' 'en' '--state' 'tab-1' '--check' 'invisible-focus-c494babee7badbca' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-c494babee7badbca'
+```
+
+### invisible-focus-c779d29b9357cee0
+AX: `button` / Directions: Lê Chân statue. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-c779d29b9357cee0`.
+
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8183/index.html' '--app' 'activities' '--lang' 'en' '--state' 'tab-1' '--check' 'invisible-focus-c779d29b9357cee0' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-c779d29b9357cee0'
+```
+
+### invisible-focus-c8199d2e91ec4bf7
+AX: `radio` / Natural. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-c8199d2e91ec4bf7`.
+
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8181/index.html' '--app' 'photo' '--lang' 'en' '--state' 'initial' '--check' 'invisible-focus-c8199d2e91ec4bf7' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-c8199d2e91ec4bf7'
+```
+
+### invisible-focus-cde3887cd833ed44
+AX: `tab` / People met. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-cde3887cd833ed44`.
+
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8183/index.html' '--app' 'friends' '--lang' 'en' '--state' 'tab-1' '--check' 'invisible-focus-cde3887cd833ed44' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-cde3887cd833ed44'
+```
+
+### invisible-focus-ce89b378fd452039
+AX: `tab` / Người đã gặp. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-ce89b378fd452039`.
+
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8182/index.html' '--app' 'friends' '--lang' 'vi' '--state' 'tab-1' '--check' 'invisible-focus-ce89b378fd452039' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-ce89b378fd452039'
+```
+
+### invisible-focus-ceaa326d97748f37
+AX: `button` / The Opera House · To visit. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-ceaa326d97748f37`.
+
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8181/index.html' '--app' 'tour-stamps' '--lang' 'en' '--state' 'initial' '--check' 'invisible-focus-ceaa326d97748f37' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-ceaa326d97748f37'
+```
+
+### invisible-focus-d41d29ce339c43ae
+AX: `button` / Chỉ đường: Bưu điện thành phố. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-d41d29ce339c43ae`.
+
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8183/index.html' '--app' 'activities' '--lang' 'vi' '--state' 'tab-1' '--check' 'invisible-focus-d41d29ce339c43ae' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-d41d29ce339c43ae'
+```
+
+### invisible-focus-d47550b5de9213ab
+AX: `button` / Directions: Hoàng Văn Thụ Bridge. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-d47550b5de9213ab`.
+
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8183/index.html' '--app' 'activities' '--lang' 'en' '--state' 'tab-1' '--check' 'invisible-focus-d47550b5de9213ab' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-d47550b5de9213ab'
+```
+
+### invisible-focus-d75c2a7b0edb0278
+AX: `button` / Chỉ đường: Hoa phượng vườn hoa. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-d75c2a7b0edb0278`.
+
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8182/index.html' '--app' 'activities' '--lang' 'vi' '--state' 'tab-1' '--check' 'invisible-focus-d75c2a7b0edb0278' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-d75c2a7b0edb0278'
+```
+
+### invisible-focus-da12ea692f86312d
+AX: `button` / Chỉ đường: Vườn hoa An Biên. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-da12ea692f86312d`.
+
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8183/index.html' '--app' 'activities' '--lang' 'vi' '--state' 'tab-1' '--check' 'invisible-focus-da12ea692f86312d' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-da12ea692f86312d'
+```
+
+### invisible-focus-dac7773c6ee0a140
+AX: `button` / Directions: City Post Office. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-dac7773c6ee0a140`.
+
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8182/index.html' '--app' 'activities' '--lang' 'en' '--state' 'tab-1' '--check' 'invisible-focus-dac7773c6ee0a140' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-dac7773c6ee0a140'
+```
+
+### invisible-focus-e6b0b1a9055ee8cd
+AX: `button` / Composition grid. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-e6b0b1a9055ee8cd`.
+
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8183/index.html' '--app' 'photo' '--lang' 'en' '--state' 'initial' '--check' 'invisible-focus-e6b0b1a9055ee8cd' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-e6b0b1a9055ee8cd'
+```
+
+### invisible-focus-f1fc34e2f964ca99
+AX: `button` / Directions: Nguyễn Văn Trỗi Garden. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-f1fc34e2f964ca99`.
+
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8181/index.html' '--app' 'activities' '--lang' 'en' '--state' 'tab-1' '--check' 'invisible-focus-f1fc34e2f964ca99' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-f1fc34e2f964ca99'
+```
+
+### invisible-focus-f473908e75dff56f
+AX: `button` / Chỉ đường: Chợ ven sông. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-f473908e75dff56f`.
+
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8182/index.html' '--app' 'activities' '--lang' 'vi' '--state' 'tab-1' '--check' 'invisible-focus-f473908e75dff56f' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-f473908e75dff56f'
+```
+
+### invisible-focus-f6f720b70b41bcb7
+AX: `button` / Directions: Tam Bạc at night. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-f6f720b70b41bcb7`.
+
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8183/index.html' '--app' 'activities' '--lang' 'en' '--state' 'tab-1' '--check' 'invisible-focus-f6f720b70b41bcb7' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-f6f720b70b41bcb7'
+```
+
+### invisible-focus-f77adc8011dbe404
+AX: `button` / Directions: Nguyễn Du Garden · field 2. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-f77adc8011dbe404`.
+
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8181/index.html' '--app' 'activities' '--lang' 'en' '--state' 'tab-1' '--check' 'invisible-focus-f77adc8011dbe404' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-f77adc8011dbe404'
+```
+
+### invisible-focus-fb875a4a8febf2eb
+AX: `button` / Nhà hát lớn · Chưa ghé. Evidence and independent replay: `audit/audit.json`; fresh CLI output: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-fb875a4a8febf2eb`.
+
+```sh
+timeout 1800s node 'tools/qa/a11y_focus.mjs' '--url' 'http://127.0.0.1:8182/index.html' '--app' 'tour-stamps' '--lang' 'vi' '--state' 'initial' '--check' 'invisible-focus-fb875a4a8febf2eb' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/audit/repro/invisible-focus-fb875a4a8febf2eb'
+```
+
+## Review candidates
+
+| Initial candidate | State | Final disposition |
 |---|---|---|
-| focus-trap-1f76222a4e421c4b | messages/vi/tab-2 | UNRESOLVED; exit 2; fresh CLI reproduced=not run: initial replay unconfirmed |
-| focus-trap-918e5f22d526a5b4 | messages/vi/tab-1 | UNRESOLVED; exit 2; fresh CLI reproduced=not run: initial replay unconfirmed |
-| invisible-focus-1a42594ce21f15e8 | activities/vi/tab-1 | UNRESOLVED; exit 2; fresh CLI reproduced=not run: initial replay unconfirmed |
-| invisible-focus-2ce4cb227bdc822e | activities/vi/tab-1 | UNRESOLVED; exit 2; fresh CLI reproduced=not run: initial replay unconfirmed |
-| invisible-focus-8b49839ab2be81b0 | messages/vi/tab-0 | FAIL (defect independently reproduced); exit 1; fresh CLI reproduced=false |
+| focus-trap-918e5f22d526a5b4 | messages/vi/tab-1 | Dropped: completed full-state keyboard cycles and fresh explicit CLI check contain no trap; raw check artifacts below |
+| focus-trap-1f76222a4e421c4b | messages/vi/tab-2 | Dropped: completed full-state keyboard cycles and fresh explicit CLI check contain no trap; raw check artifacts below |
+| invisible-focus-1a42594ce21f15e8 | activities/vi/tab-1 | CONFIRMED; complete fresh CLI exits 1, command above |
+| invisible-focus-2ce4cb227bdc822e | activities/vi/tab-1 | CONFIRMED; complete fresh CLI exits 1, command above |
+
+Old candidate `focus-trap-918e5f22d526a5b4`: `dropped`. A strict request for an absent ID intentionally exits 2 (`strict-reproducer-missing`); the underlying state is COMPLETE with no focus-trap finding. This is negative evidence for dropping the candidate, not a passing strict reproducer.
 
 ```sh
-timeout 1800s node tools/qa/a11y_focus.mjs --url 'http://127.0.0.1:8177/index.html' --app 'messages' --lang vi --state tab-2 --check focus-trap-1f76222a4e421c4b --out '/Users/macstudio/hp-world-work/jobs-out/NYCb/audit/repro/focus-trap-1f76222a4e421c4b'
+timeout 1800s node tools/qa/a11y_focus.mjs '--url' 'http://127.0.0.1:8184/index.html' '--app' 'messages' '--lang' 'vi' '--state' 'tab-1' '--check' 'focus-trap-918e5f22d526a5b4' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/review-candidates/focus-trap-918e5f22d526a5b4'
 ```
+Artifact: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/review-candidates/focus-trap-918e5f22d526a5b4`.
+
+Old candidate `focus-trap-1f76222a4e421c4b`: `dropped`. A strict request for an absent ID intentionally exits 2 (`strict-reproducer-missing`); the underlying state is COMPLETE with no focus-trap finding. This is negative evidence for dropping the candidate, not a passing strict reproducer.
 
 ```sh
-timeout 1800s node tools/qa/a11y_focus.mjs --url 'http://127.0.0.1:8177/index.html' --app 'messages' --lang vi --state tab-1 --check focus-trap-918e5f22d526a5b4 --out '/Users/macstudio/hp-world-work/jobs-out/NYCb/audit/repro/focus-trap-918e5f22d526a5b4'
+timeout 1800s node tools/qa/a11y_focus.mjs '--url' 'http://127.0.0.1:8185/index.html' '--app' 'messages' '--lang' 'vi' '--state' 'tab-2' '--check' 'focus-trap-1f76222a4e421c4b' '--out' '/Users/macstudio/hp-world-work/jobs-out/NYCbF/review-candidates/focus-trap-1f76222a4e421c4b'
 ```
+Artifact: `/Users/macstudio/hp-world-work/jobs-out/NYCbF/review-candidates/focus-trap-1f76222a4e421c4b`.
 
-```sh
-timeout 1800s node tools/qa/a11y_focus.mjs --url 'http://127.0.0.1:8177/index.html' --app 'activities' --lang vi --state tab-1 --check invisible-focus-1a42594ce21f15e8 --out '/Users/macstudio/hp-world-work/jobs-out/NYCb/audit/repro/invisible-focus-1a42594ce21f15e8'
-```
+Within the full sweep internal replay: dropped observations `1`; unconfirmed observations `0`. Fresh CLI dispositions and the two dropped review candidates are separate, as listed above. Full original evidence and checker status remain in audit.json.
 
-```sh
-timeout 1800s node tools/qa/a11y_focus.mjs --url 'http://127.0.0.1:8177/index.html' --app 'activities' --lang vi --state tab-1 --check invisible-focus-2ce4cb227bdc822e --out '/Users/macstudio/hp-world-work/jobs-out/NYCb/audit/repro/invisible-focus-2ce4cb227bdc822e'
-```
+## Remaining coverage and limits
 
-```sh
-timeout 1800s node tools/qa/a11y_focus.mjs --url 'http://127.0.0.1:8177/index.html' --app 'messages' --lang vi --state tab-0 --check invisible-focus-8b49839ab2be81b0 --out '/Users/macstudio/hp-world-work/jobs-out/NYCb/audit/repro/invisible-focus-8b49839ab2be81b0'
-```
+The four Map records are two enabled labels in each language, covered by map2Sheet/map2SheetHandle after scroll compensation and fresh geometry. Their y positions are 414 and 567 inside the 720-pixel viewport; these are not the earlier negative-y header measurements. The three Settings records cover the two language scans and one internal replay. The production document capture handler in js/phone/registry.js:168 handles Escape before the key-binding cancellation listener in js/phone/settings4.js:123, returning to Home while later controls remain unvisited.
+These are neither online-only entries nor unavailable world/audio dependencies, so hidden-solo would be a false exclusion. Original spec item 4 requires blocked/unmeasurable focus to remain unresolved. Resolving the application behavior would require a follow-up outside the authorized scanner/test/report scope. A2 therefore remains FAIL despite finishing the queue within the deadline.
 
-Các asset world/audio không có trên checkout được giữ trong `serverFailures`/`bootErrors`; không lấy chúng làm bằng chứng render hay hiệu năng. HTTP của chính UI/stylesheet và các lỗi mount vẫn được ghi rõ. Phiên solo mới không bao phủ dữ liệu tài khoản online, mua/gửi/nhận thưởng hoặc phần chơi phụ; những mục online-only có follow-up riêng. Các API Board v1 và hold câu cá/thả diều giữ nguyên.
+| App / lang / state | Code | Control | Reason |
+|---|---|---|---|
+| maps/vi/initial | focus-unmeasurable | #map2Labels > button:nth-of-type(2) | offscreen, clipped or blocked (paint boxes); fresh rect={'x': 1009, 'y': 414, 'width': 44, 'height': 44}; blocker=BUTTON#map2SheetHandle. Raw hit/paint evidence in audit.json. |
+| maps/vi/initial | focus-unmeasurable | #map2Labels > button:nth-of-type(3) | offscreen, clipped or blocked (paint boxes); fresh rect={'x': 895, 'y': 567, 'width': 44, 'height': 44}; blocker=DIV#map2Sheet. Raw hit/paint evidence in audit.json. |
+| settings/vi/initial | keyboard-state-exit | — | Escape leaves Settings during key-binding cancellation; later controls remain unvisited. Full keyboard trace and unvisited selectors retained in audit.json. |
+| maps/en/initial | focus-unmeasurable | #map2Labels > button:nth-of-type(2) | offscreen, clipped or blocked (paint boxes); fresh rect={'x': 1009, 'y': 414, 'width': 44, 'height': 44}; blocker=BUTTON#map2SheetHandle. Raw hit/paint evidence in audit.json. |
+| maps/en/initial | focus-unmeasurable | #map2Labels > button:nth-of-type(3) | offscreen, clipped or blocked (paint boxes); fresh rect={'x': 895, 'y': 567, 'width': 44, 'height': 44}; blocker=DIV#map2Sheet. Raw hit/paint evidence in audit.json. |
+| settings/en/initial | keyboard-state-exit | — | Escape leaves Settings during key-binding cancellation; later controls remain unvisited. Full keyboard trace and unvisited selectors retained in audit.json. |
+| settings/en/initial | keyboard-state-exit | — | Escape leaves Settings during key-binding cancellation; later controls remain unvisited. Full keyboard trace and unvisited selectors retained in audit.json. |
 
-## Bài học chờ nối vào KNOWLEDGE.md
+Real blockers are not relabelled hidden-solo. Only production online/solo exclusions or demonstrated unavailable dependencies receive an explained exclusion. This report does not certify physical devices, online account data, transactional actions, GPU performance or other viewport sizes. Earlier diagnostic runs remain separate and do not replace final acceptance.
 
-2026-11-11 / NX134: Trên native Mac, giải quyết module Playwright và binary trước import động launch vì các mặc định được chốt lúc import. Tiền kiểm phải chứng minh CSS sản phẩm thực sự nạp; filter bảo vệ đường dẫn không được chặn tên token CSS hợp lệ. Layout rect không đủ để suy ra hiển thị: details đóng và native modal inert cần lọc rõ. Không kết luận thiếu focus từ outline:none; dùng ảnh cắt vùng, proxy focus-within và nền ảnh ổn định. Chu kỳ Tab của điện thoại là hợp lệ nếu có lối Escape/Back/Close tới được bằng bàn phím. Báo cáo tách lỗi ứng dụng, lỗi checker và thiếu bao phủ; không sửa Activities/Board/hold để làm audit xanh.
+## Base/env and contract checks
 
-STATUS: PARTIAL: A2 PARTIAL/exit 2: 233 unresolved coverage records
+Every selected failure is matched by name, source location, error code, message, operator and assertion data against a detached checkout of the exact pinned base. Only checkout prefixes are normalized. `base-comparison.json` records all 15 matches. The paired base v2 run also retained an extra NX07 negative-case failure and earlier GPU lease timeouts; those are not failures in the final selected run.
+Final selected base/env failures: E10: 1; NX87: 5; I1e: 1; NX07: 2; NX75: 4; Pages dry-run/source gates: 2. The final selected NXJc/NXJcc checks passed after acquiring their normal shared GPU lease; this is not a GPU or performance certificate. Base/env failures do not cause this NO-GO. No global locks were removed. Only already-failed owned I1e interval-fixture descendants were reaped; cleanup logs retain parent/PID records.
+The source allowlist contains only tools/qa/a11y_focus.mjs, tests/a11y/nx134_focus.test.mjs, tests/a11y/fixtures/nx134/** and docs/NX134_REPORT.md. Requires validates 16 dispatch exports against the pinned base; Provides validates auditPhoneFocus. Changed-file brand and scope checks use the unchanged checker. No world/render edit: diag is not applicable.
+artifact-invariants.json verifies all 75 unique replay IDs and their exact scanner hash. listener-cleanup.json verifies that the full audit and replay listeners (8177, 8181–8185) were released. The temporary pinned-base checkout was removed after its clean status and regression evidence were saved.
+
+## Append-ready lesson
+
+NX134: Browser focus can scroll overflow:hidden ancestors as well as the intended phone container. Restore the clipped shell, align the real scroller and read a fresh rect before hit testing. Pointer-events:none does not prove a control is visually hidden, and a zero-opacity pseudo-element does not paint an occlusion. Keep genuine covers unresolved. Share stable blurred baselines, recapture moving frames, and keep 3D motion separate from normal UI focus styles. Key-capture widgets need their real cancellation path before continuing traversal. A state deadline must cancel its old owner before recovery, and the queue must retain every failed or unscanned state.
+
+STATUS: NO-GO: A2 PARTIAL/exit 2: 7 unresolved coverage records; 1 finding lacks a complete exit-1 fresh CLI replay
