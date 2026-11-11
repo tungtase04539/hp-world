@@ -203,31 +203,38 @@ export function buildFoodServing(input) {
   const geometry=batch.finish(),material=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
   const mesh=new THREE.Mesh(geometry,material);mesh.name=`food:${food.id}:${look}`;mesh.userData={foodId:food.id,look,profile,parts:food.parts.map(p=>p.shape),state:'plated'};
   const object=new THREE.Group();object.add(mesh);
-  const originalPositions=geometry.attributes.position.array.slice(),originalColours=geometry.attributes.color.array.slice();
+  const originalPositions=geometry.attributes.position.array.slice(),originalColours=geometry.attributes.color.array.slice(),originalNormals=geometry.attributes.normal.array.slice();
   let dead=false;
   function setState(model={}){
     if(dead||!model||typeof model!=='object'||!lookTable.states.order.includes(model.state))return foodError('invalid_food_state');
-    const state=model.state,p=geometry.attributes.position.array,c=geometry.attributes.color.array;
-    p.set(originalPositions);c.set(originalColours);
+    const state=model.state,p=geometry.attributes.position.array,c=geometry.attributes.color.array,n=geometry.attributes.normal.array;
+    p.set(originalPositions);c.set(originalColours);n.set(originalNormals);
+    const scaleX=state==='raw'?0.90:state==='eaten'?0.80:1,scaleY=state==='raw'||state==='overdone'?0.85:state==='cooking'?0.94:state==='eaten'?0.20:1,scaleZ=state==='eaten'?0.80:1;
     const colour=typeof model.colour==='string'&&/^#[\da-f]{6}$/i.test(model.colour)?new THREE.Color(model.colour):null;
     const sides=Array.isArray(model.sideColours)&&model.sideColours.length===2&&model.sideColours.every(v=>typeof v==='string'&&/^#[\da-f]{6}$/i.test(v))?model.sideColours.map(v=>new THREE.Color(v)):null;
     for(const range of ranges)for(let i=range.start;i<range.end;i++){
-      const at=i*3,solid=!['liquid','layer','side'].includes(range.shape);
+      const at=i*3,solid=!['liquid','layer','side'].includes(range.shape),collapsed=state==='eaten'&&solid&&Math.floor((i-range.start)/3)%5!==0;
       if(state==='raw'){p[at]*=0.90;p[at+1]*=0.85;if(solid){c[at]=Math.min(1,c[at]*1.2);c[at+1]=Math.min(1,c[at+1]*1.2);c[at+2]=Math.min(1,c[at+2]*1.2);}}
       if(state==='prepped')p[at]+=(Math.floor(i/3)%2?1:-1)*0.003;
       if(state==='cooking')p[at+1]=baseY+(p[at+1]-baseY)*0.94;
       if(state==='overdone')p[at+1]=baseY+(p[at+1]-baseY)*0.85;
       if(state==='eaten'){
-        if(solid&&Math.floor((i-range.start)/3)%5!==0){p[at]=0;p[at+1]=0.014;p[at+2]=0;}
+        if(collapsed){p[at]=0;p[at+1]=0.014;p[at+2]=0;}
         else {p[at]*=0.80;p[at+1]=0.014+(p[at+1]-0.014)*0.20;p[at+2]*=0.80;}
       }
+      // Inverse-transpose of the current positive diagonal scale preserves the
+      // authored smooth normals; rebuilding faces would flatten this batch.
+      if(!collapsed&&(scaleX!==1||scaleY!==1||scaleZ!==1)){
+        const nx=originalNormals[at]/scaleX,ny=originalNormals[at+1]/scaleY,nz=originalNormals[at+2]/scaleZ,length=Math.hypot(nx,ny,nz);
+        if(length>=1e-12){n[at]=nx/length;n[at+1]=ny/length;n[at+2]=nz/length;}
+      }
       if(solid&&(colour||sides)){
-        const tint=sides?sides[geometry.attributes.normal.array[at+1]>=0?0:1]:colour;c[at]=tint.r;c[at+1]=tint.g;c[at+2]=tint.b;
+        const tint=sides?sides[originalNormals[at+1]>=0?0:1]:colour;c[at]=tint.r;c[at+1]=tint.g;c[at+2]=tint.b;
       }
     }
     for(let i=garnishStart;i<chopsticksStart;i++)if(!['done','plated','served'].includes(state)){p[i*3]=0;p[i*3+1]=0.014;p[i*3+2]=0;}
     for(let i=chopsticksStart;i<p.length/3;i++)if(state!=='eaten'){p[i*3]=0;p[i*3+1]=0;p[i*3+2]=0;}
-    geometry.attributes.position.needsUpdate=true;geometry.attributes.color.needsUpdate=true;geometry.computeBoundingBox();geometry.computeBoundingSphere();mesh.userData.state=state;
+    geometry.attributes.position.needsUpdate=true;geometry.attributes.color.needsUpdate=true;geometry.attributes.normal.needsUpdate=true;geometry.computeBoundingBox();geometry.computeBoundingSphere();mesh.userData.state=state;
     return Object.freeze({ok:true,state,vesselVertices:vesselEnd});
   }
   setState({state:'plated'});

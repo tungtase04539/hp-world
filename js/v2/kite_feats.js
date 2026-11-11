@@ -41,6 +41,13 @@ export function startKiteFeats(game,ports=game?.kiteFeatPorts??{}){
     return Promise.resolve(ports.request('/v1/kite_feats/end',{method:'POST',body,signal:new AbortController().signal,expectedIdentity:owner})).catch(()=>{});
   };
   const soService=()=>typeof ports.so==='function'?ports.so():ports.so;
+  // Only So dependency waits drain on abort; authority replies remain awaited.
+  const untilAbort=p=>new Promise(resolve=>{
+    const done=()=>{controller.signal.removeEventListener('abort',done);resolve();};
+    if(controller.signal.aborted)done();
+    else controller.signal.addEventListener('abort',done,{once:true});
+    Promise.resolve(p).then(done,done);
+  });
   const service={
     enabled:true,owner,current,
     get status(){return current()?status:'unavailable';},get result(){return current()?lastResult:null;},
@@ -95,7 +102,7 @@ export function startKiteFeats(game,ports=game?.kiteFeatPorts??{}){
         lastResult=result;status=result?.ok?'saved':'unavailable';flight=null;tracker=null;
         if(result?.ok){
           if(result.data?.qualifiedModel)knownModels.add(result.data.qualifiedModel);
-          const so=soService();await so?.ready;if(!current()||token!==attempt)return bad();await so?.refresh?.();
+          const so=soService();await untilAbort(so?.ready);if(!current()||token!==attempt)return bad();await untilAbort(so?.refresh?.());
         }
         return current()&&token===attempt?result:bad();
       })());
@@ -104,7 +111,7 @@ export function startKiteFeats(game,ports=game?.kiteFeatPorts??{}){
       await service.ready;if(!current())return bad();
       let result;try{result=online?await request('/v1/kite_feats','GET'):await solo.state();}catch{result=bad();}
       if(!current())return bad();
-      if(result?.ok){for(const model of result.data?.models??[])knownModels.add(model);const so=soService();await so?.ready;if(current())await so?.refresh?.();}
+      if(result?.ok){for(const model of result.data?.models??[])knownModels.add(model);const so=soService();await untilAbort(so?.ready);if(current())await untilAbort(so?.refresh?.());}
       return current()?result:bad();
     })());},
     async whenIdle(){await service.ready;while(pending.size)await Promise.allSettled([...pending]);},
@@ -134,7 +141,7 @@ export function startKiteFeats(game,ports=game?.kiteFeatPorts??{}){
   service.ready=(async()=>{
     if(!owner||!ports.policy||!ports.catalog){status='unavailable';return;}
     if(!online){
-      const so=soService();await so?.ready;if(!current())return;
+      const so=soService();await untilAbort(so?.ready);if(!current())return;
       solo=createSoloKiteFeats({store:ports.store,accountId:String(owner),policy:ports.policy,catalog:ports.catalog,so:soService,
         now:clock,position:ports.position??(()=>game.pState?.pos),environment:ports.environment,owned:ports.owned,isCurrent:current,signal:controller.signal});
     }
