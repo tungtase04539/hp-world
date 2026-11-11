@@ -198,4 +198,12 @@ The native dGPU audit contains 81 observations of the ES built-in `gl_VertexID` 
 
 The 28-test regression set passes; its exact final test file fails on untouched job base because the module is absent. Raw captures are unchanged. `builtin-analysis-only-proof.json` proves identical capture and pre-world audit function hashes; `capture-tool-hashes.json` pins the capture version and `final-analysis-tool-hashes.json` pins the corrected analyzer. The pre-correction verdict is retained in `gateb/checklist-before-builtin.json`; corrected evidence is `gateb/checklist.json`. Gate B items 1, 2, 3 and 6 remain FAIL; item 5 remains PENDING-OWNER.
 
-STATUS: NO-GO: host Gate B, OFF identity, cache health and final selector not yet measured
+
+SwiftShader off-base-r1: 16/16 views, capture pass=true, clean process audit=true, exit=0; HTTP errors [], evidence `off-base-r1/result.json`, `off-base-r1-chrome-{before,after}.json`, `off-base-r1-chrome-during.jsonl`.
+
+
+### OFF r1 isolation correction
+
+The first matrix passed Chrome isolation, but the module-only fails-on-base negative regression completed at 10:36:31.705 UTC during its 10:34:54.143–10:40:18.221 UTC window. The binding follow-up also forbids a concurrent test, so this matrix is diagnostic and is not sufficient as a clean base repeat. No extra browser was launched. One strictly serial base-r1 repeat is required; all original evidence remains. See `matrix-retest-required.json`.
+
+STATUS: NO-GO: OFF identity/health/final test verification unfinished; Gate B acceptance still being evaluated
