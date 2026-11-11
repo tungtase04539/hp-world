@@ -241,4 +241,7 @@ Configured health tests: exit=1; evidence `health-test.log`, `health-tests/healt
 
 Configured browser tests: 2 PASS, world reload test FAIL. T1 world second load has 7 hits / 3 misses / 0 cache errors / 0 worker timeouts and 3 LOD0 cells. T3 first load has 0 hits / 13 misses / 0 errors/timeouts and 2 LOD0 cells. Its second load never exposes `__hp.renderer`: the unchanged helper wait at line 132 reaches 900000 ms. Failure snapshot has no kits/cache event trace, no GL upload errors and longest page gap 307.59999999962747 ms. The completed first-load T3 trace has max gap 14272.5 ms and slowest cache op 255.1000000005588 ms. This does not reproduce a 1500 ms cache timeout; T3 post-reload health is FAIL / unmeasured. Browser/CIM cleanup is clean. Raw error, HTTP URLs and native clocks remain in `health-tests/world/health.json`; independent CLI is separate. No runtime/cache change or widened deadline.
 
+
+SwiftShader full-world health: pass=false, exit=1; T1 first={"cells":{"lod0":3,"lod1":1,"lod2":4},"cache":{"hits":0,"misses":9,"bytes":856036,"errors":0},"workerTimeouts":0} second={"cells":{"lod0":2,"lod1":0,"lod2":3},"cache":{"hits":6,"misses":1,"bytes":856036,"errors":0},"workerTimeouts":0}; T3 first={"cells":{"lod0":2,"lod1":0,"lod2":9},"cache":{"hits":0,"misses":13,"bytes":42632582,"errors":0},"workerTimeouts":0} second={}. Evidence `health/health.json`.
+
 STATUS: NO-GO: OFF identity/health/final test verification unfinished; Gate B acceptance still being evaluated
