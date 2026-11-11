@@ -551,12 +551,13 @@ test('G5dBF D2.18: physical rack fit uses D5 parcels and D7 cargo envelopes, inc
   // Known gap: the generated 3x3 puzzle layout gives 0.90 m parcels a single 0.62 m cell, so only
   // the oversize ones fail the real-dimension check even in the full D7 cargoBox.
   const gen = m.deliveryRules.physicalRackFit(task.rack, task.rack.solution, cargoBox);
-  assert.equal(gen.ok, false, 'generated task layout is not physically certified yet');
-  assert.deepEqual(gen.parcels.filter(p => !p.fits).map(p => p.id), ['d2.tai_xe', 'd4.tai_xe']);
+  assert.equal(gen.ok, true, 'generated task layout fits the D7 cargoBox');
+  assert.deepEqual(gen.parcels.filter(p => !p.fits).map(p => p.id), []);
+  assert.equal(m.deliveryRules.physicalRackFit(task.rack, task.rack.solution, m.deliveryRules.carrierRackM('motorbike')).ok, true);
   const outside = clone(task.rack.solution); outside[0].col = 3;
   assert.equal(m.deliveryRules.physicalRackFit(task.rack, outside, cargoBox).code, 'cargo_fit');
   assert.equal(m.deliveryRules.physicalRackFit(task.rack, task.rack.solution, cargo).ok, false,
-    'logical puzzle occupancy exposes a real physical-fit gap even in a D7 truck');
+    'a 0.30m slot cell cannot fit the authored 0.40m medium parcel');
   assert.equal(m.deliveryRules.physicalRackFit(task.rack, task.rack.solution, undefined).code, 'cargo_dimensions_required');
   assert.equal(d7.vehicles.motorbike, undefined, 'D7 has no authoritative motorbike rack envelope in this snapshot');
 });

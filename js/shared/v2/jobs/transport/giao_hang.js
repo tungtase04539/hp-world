@@ -10,6 +10,27 @@ const roles = ['tai_xe', 'chang_1', 'chang_2'];
 const grade = n => n === 0 ? 1.25 : n === 1 ? 1 : .8;
 const normalized = g => (g - .8) / .45;
 const encodeRack = layout => 'rack.' + layout.map(p => `${p.row}${p.col}${p.rotated ? 1 : 0}`).join('.');
+const dimensions = value => Array.isArray(value) && value.length === 3 && [0, 1, 2].every(i => finite(value[i]) && value[i] > 0);
+const sameDimensions = (a, b) => dimensions(a) && dimensions(b) && a.every((n, i) => n === b[i]);
+// Authored D5 measurement projection, checked against jobs_transport.json by NX118.
+// Provisional ENGINEERING policy only: D7 still has no measured motorbike rack.
+// Keep this independent of plugin creation; a supplied table cannot enlarge it.
+const policyProps = freezeData({
+  parcel_s: [.25, .18, .10], thermal_bag: [.38, .30, .30],
+  parcel_m: [.40, .30, .25], parcel_l: [.60, .45, .40],
+});
+const carrierRanks = freezeData({ walk: ['hoc_viec'], bike: ['hoc_viec'], motorbike: ['tho', 'tho_ca'] });
+const carrierPolicies = freezeData(Object.fromEntries(Object.entries(carrierRanks).map(([kind, ranks]) => {
+  // P includes the fallback and excludes sack_25; only tho_ca draws parcel_l (2x2).
+  const props = ['parcel_s', 'thermal_bag', 'parcel_m', ...(ranks.includes('tho_ca') ? ['parcel_l'] : [])];
+  const cell = Math.max(...props.map(id => Math.max(policyProps[id][0], policyProps[id][1]) / (id === 'parcel_l' ? 2 : 1)));
+  return [kind, [3 * cell, 3 * cell, Math.max(...props.map(id => policyProps[id][2]))]];
+})));
+function carrierRackM(kind) {
+  return typeof kind === 'string' && Object.hasOwn(carrierPolicies, kind) ? carrierPolicies[kind] : null;
+}
+const originalProp = (row, kind, bulky) => bulky ? row.props.parcel_l : kind === 'hot' ? row.props.thermal_bag : kind === 'heavy' ? PORT_DESIGN.props.props.sack_25 : row.props.parcel_s;
+const parcelData = (kind, bulky, prop) => ({ kind, bulky, dims: Array.isArray(prop?.dims) ? [...prop.dims] : [], ...(prop?.kg ? { kg: prop.kg } : {}) });
 function rack(stops, table) {
   const pieces = stops.map((s, i) => ({ id: s.id, rows: s.parcel?.bulky && i === 0 ? 2 : 1, cols: s.parcel?.bulky && i === 0 ? 2 : 1,
     dims: [...(s.parcel?.dims ?? table.transportDetails.giao_hang.props.parcel_s.dims)] }));
@@ -25,7 +46,13 @@ function rack(stops, table) {
   return { ok: true, rows: 3, cols: 3, pieces, solution, solutionId: encodeRack(solution) };
 }
 function validateRack(value, layout) {
-  if (!Array.isArray(layout) || layout.length !== value.pieces.length || new Set(layout.map(p => p.id)).size !== value.pieces.length) return { ok: false, code: 'cargo_fit' };
+  const pieces = value?.pieces;
+  if (!Array.isArray(pieces) || !pieces.length || pieces.length > 9 ||
+      !Array.from(pieces).every(p => p && typeof p.id === 'string' && p.id.length &&
+        Number.isInteger(p.rows) && p.rows >= 1 && p.rows <= 3 && Number.isInteger(p.cols) && p.cols >= 1 && p.cols <= 3) ||
+      new Set(pieces.map(p => p.id)).size !== pieces.length ||
+      !Array.isArray(layout) || layout.length !== pieces.length || !Array.from(layout).every(p => p && typeof p.id === 'string') ||
+      new Set(layout.map(p => p.id)).size !== pieces.length) return { ok: false, code: 'cargo_fit' };
   const used = new Set();
   for (const item of layout) {
     const piece = value.pieces.find(p => p.id === item.id);
@@ -36,18 +63,17 @@ function validateRack(value, layout) {
       const key = r * 3 + c; if (used.has(key)) return { ok: false, code: 'cargo_fit' }; used.add(key);
     }
   }
-  return { ok: true, strapId: encodeRack(layout) };
+  return { ok: true, strapId: encodeRack(pieces.map(p => layout.find(item => item.id === p.id))) };
 }
-// Dimensions are width/depth/height (D5); the caller supplies the actual
-// carrier's usable envelope in the same axes. Missing D7 motorbike rack data
-// must stay unknown, rather than certifying it from an unrelated truck bed.
+// Dimensions are width/depth/height (D5). An explicit diagnostic envelope is
+// independent of the provisional delivery policy, and is not D7 certification.
 function physicalRackFit(value, layout, cargoM) {
-  if (!Array.isArray(cargoM) || cargoM.length !== 3 || !cargoM.every(n => finite(n) && n > 0)) return freezeData({ ok: false, code: 'cargo_dimensions_required' });
+  if (!dimensions(cargoM)) return freezeData({ ok: false, code: 'cargo_dimensions_required' });
   if (!validateRack(value, layout).ok) return freezeData({ ok: false, code: 'cargo_fit' });
   const cellM = [cargoM[0] / 3, cargoM[1] / 3, cargoM[2]], parcels = [];
   for (const item of layout) {
     const p = value.pieces.find(p => p.id === item.id), dims = p.dims;
-    if (!Array.isArray(dims) || dims.length !== 3 || !dims.every(n => finite(n) && n > 0)) return freezeData({ ok: false, code: 'parcel_dimensions_required' });
+    if (!dimensions(dims)) return freezeData({ ok: false, code: 'parcel_dimensions_required' });
     const [width, depth, height] = item.rotated ? [dims[1], dims[0], dims[2]] : dims;
     const rows = Math.ceil(depth / cellM[1] - 1e-9), cols = Math.ceil(width / cellM[0] - 1e-9);
     const allocated = { rows: item.rotated ? p.cols : p.rows, cols: item.rotated ? p.rows : p.cols };
@@ -59,6 +85,32 @@ function physicalRackFit(value, layout, cargoM) {
   }
   return freezeData({ ok: parcels.every(p => p.fits), cellM, cargoM: [...cargoM], parcels });
 }
+function pieceFits(piece, cargoM) {
+  return physicalRackFit({ pieces: [piece] }, [{ id: piece.id, row: 0, col: 0, rotated: false }], cargoM).ok;
+}
+function taskCargoFits(task, table) {
+  const row = table.transportDetails.giao_hang;
+  const cargoM = carrierRackM(task.vehicleKind), cfg = row.ranks[task.rank], value = task.rack;
+  if (!cargoM || !carrierRanks[task.vehicleKind].includes(task.rank) || !cfg?.vehicleKinds.includes(task.vehicleKind) ||
+      task.vmax !== (task.vehicleKind === 'motorbike' ? SPEED.moto : SPEED[task.vehicleKind]) ||
+      task.stops.length < cfg.stopCount[0] || task.stops.length > cfg.stopCount[1] ||
+      task.bulky !== (task.rank === 'tho_ca') || value?.rows !== 3 || value.cols !== 3 ||
+      !Array.isArray(value.pieces) || value.pieces.length !== task.stops.length ||
+      !Array.from(task.stops).every(s => s && typeof s.id === 'string' && s.id.length) ||
+      new Set(task.stops.map(s => s.id)).size !== task.stops.length) return false;
+  const canonical = validateRack(value, value.solution);
+  if (!canonical.ok || value.solutionId !== canonical.strapId || !physicalRackFit(value, value.solution, cargoM).ok) return false;
+  for (const [i, stop] of task.stops.entries()) {
+    const parcel = stop.parcel, piece = value.pieces.find(p => p.id === stop.id), bulky = task.bulky && i === 0;
+    const kind = i === 0 && stop.etaS <= table.defaults.hotSeconds[0] ? 'hot' : i % 2 ? 'fragile' : 'heavy';
+    if (!piece || !parcel || parcel.kind !== kind || parcel.bulky !== bulky ||
+        piece.rows !== (bulky ? 2 : 1) || piece.cols !== (bulky ? 2 : 1) || !sameDimensions(piece.dims, parcel.dims)) return false;
+    const authored = originalProp(row, parcel.kind, bulky);
+    const prop = pieceFits({ ...piece, dims: authored?.dims }, cargoM) ? authored : row.props.parcel_m;
+    if (!sameDimensions(parcel.dims, prop?.dims) || parcel.kg !== prop.kg) return false;
+  }
+  return true;
+}
 function decodeRack(id, task) {
   if (typeof id !== 'string' || !/^rack(?:\.[0-2][0-2][01]){3,6}$/.test(id)) return null;
   return id.split('.').slice(1).map((s, i) => ({ id: task.rack.pieces[i]?.id, row: +s[0], col: +s[1], rotated: s[2] === '1' }));
@@ -69,13 +121,14 @@ const cracks = (m, table) => Math.min(3, (m.maxDecelMps2 > table.transportDetail
 const efficiencyGrade = (ratio, table) => ratio <= table.defaults.routeEfficiencyFullRatio ? 1.25 : Math.max(.8, 1.25 - (ratio - table.defaults.routeEfficiencyFullRatio));
 function score(events, task, table) {
   if (task?.jobId !== 'giao_hang' || !roles.includes(task.role) || !['hoc_viec', 'tho', 'tho_ca'].includes(task.rank) || !Array.isArray(task.stops) || task.stops.length < 3 || task.stops.length > 6) return failure('invalid_task');
+  if (!taskCargoFits(task, table)) return failure('cargo_fit');
   const evidence = telemetryMetrics(events, task, table); if (!evidence.ok) return failure(evidence.code);
   let committed, count = 0, tied = !task.bulky; const seen = new Set(), parts = [], receipts = [];
   for (const b of evidence.metrics.beats) {
     if (b.kind === 'bump' || b.kind === 'viol') continue;
     if (b.kind === 'tie' && task.bulky && !tied && !count) {
       const layout = decodeRack(b.payload.strapId, task);
-      if (b.payload.action !== 'tighten' || !layout || !validateRack(task.rack, layout).ok || !routeRules.permutation(b.payload.order, task.stops)) return failure('cargo_fit');
+      if (b.payload.action !== 'tighten' || !layout || !physicalRackFit(task.rack, layout, carrierRackM(task.vehicleKind)).ok || !routeRules.permutation(b.payload.order, task.stops)) return failure('cargo_fit');
       committed = [...b.payload.order]; tied = true; continue;
     }
     if (b.kind !== 'drop' || !tied) return failure('invalid_transition');
@@ -118,7 +171,7 @@ export const makeGiaoHangPlugin = ruleFunction(supplied => {
     makeTask: ruleFunction((seed, rank, ctx = {}) => {
       if (rank === 'chu') return ruleError('management_g9');
       const cfg = row.ranks[rank], role = ctx.role ?? 'tai_xe', kind = ctx.vehicle?.kind;
-      if (!Number.isInteger(seed) || !cfg?.stopCount || !roles.includes(role) || !cfg.vehicleKinds.includes(kind)) return ruleError('invalid_rank_role_vehicle');
+      if (!Number.isInteger(seed) || !cfg?.stopCount || !roles.includes(role) || !cfg.vehicleKinds.includes(kind) || !carrierRackM(kind) || !carrierRanks[kind].includes(rank)) return ruleError('invalid_rank_role_vehicle');
       const initial = ctx.initialObservation, access = ctx.startAccess;
       if (!initial || initial.atMs !== 0 || !['x', 'z', 'v', 'h'].every(k => finite(initial[k])) || !access || distance(initial, access) > table.defaults.doorRadiusM || typeof ctx.weather?.rain !== 'boolean') return ruleError('initial_context_required');
       const job = ctx.jobs?.rows?.find(r => r.id === 'giao_hang'); if (!job?.shiftMinutes) return ruleError('jobs_row_required');
@@ -138,11 +191,18 @@ export const makeGiaoHangPlugin = ruleFunction(supplied => {
         const bulky = rank === 'tho_ca';
         stops.forEach((s, i) => {
           const kind = i === 0 && cumulative[i] <= table.defaults.hotSeconds[0] ? 'hot' : i % 2 ? 'fragile' : 'heavy';
-          const prop = bulky && i === 0 ? row.props.parcel_l : kind === 'hot' ? row.props.thermal_bag : kind === 'heavy' ? PORT_DESIGN.props.props.sack_25 : row.props.parcel_s;
+          const prop = originalProp(row, kind, bulky && i === 0);
           s.pickupS = 0; s.etaS = cumulative[i]; s.windowS = table.defaults.deliveryWindowSeconds.map(n => cumulative[i] + n);
-          s.parcel = { kind, bulky: bulky && i === 0, dims: [...prop.dims], ...(prop.kg ? { kg: prop.kg } : {}) };
+          s.parcel = parcelData(kind, bulky && i === 0, prop);
         });
         const puzzle = rack(stops, table); if (!puzzle.ok) continue;
+        const cargoM = carrierRackM(kind);
+        for (const [i, stop] of stops.entries()) if (!pieceFits(puzzle.pieces[i], cargoM)) {
+          stop.parcel = parcelData(stop.parcel.kind, stop.parcel.bulky, row.props.parcel_m);
+          puzzle.pieces[i].dims = [...stop.parcel.dims];
+          if (!pieceFits(puzzle.pieces[i], cargoM)) return ruleError('parcel_fit');
+        }
+        if (!physicalRackFit(puzzle, puzzle.solution, cargoM).ok) return ruleError('parcel_fit');
         return freezeData({ jobId: 'giao_hang', seed, rank, role, vehicleKind: kind, vmax, loaded: false,
           initialObservation: { ...initial }, start: { access: { ...access } }, weather: { rain: ctx.weather.rain }, stops, route,
           plannedLengthM: route.distanceM, etaS, minDurationS: minimum, shiftSeconds, potholes: structuredClone(ctx.potholes ?? []),
@@ -158,4 +218,5 @@ export const makeGiaoHangPlugin = ruleFunction(supplied => {
 export const deliveryRules = Object.freeze({ hotWord: Object.freeze(hotWord), windowGrade: Object.freeze(windowGrade),
   cracks: Object.freeze(cracks), efficiencyGrade: Object.freeze(efficiencyGrade),
   physicalRackFit: Object.freeze(physicalRackFit),
+  carrierRackM: Object.freeze(carrierRackM),
   rack: Object.freeze((stops, table) => freezeData(rack(stops, table))), validateRack: Object.freeze((value, layout) => freezeData(validateRack(value, layout))) });
