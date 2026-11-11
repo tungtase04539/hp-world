@@ -70,9 +70,19 @@ export function mount(host, ctx = {}, params = {}) {
     async function accept(taskId){
       if(runner&&!runner.snapshot().result)return;
       const selected=offerRows.find(row=>row.taskId===taskId);if(!selected)return;
-      runner?.dispose();runner=client.runner(selected.jobId);offer=selected;reply=null;
-      await runner.start(selected,{root:minigame,ctx,reqId:next()});
-      if(!current()){runner.dispose();return;}
+      runner?.dispose();const attempt=client.runner(selected.jobId);runner=attempt;offer=selected;reply=null;
+      try{
+        await attempt.start(selected,{root:minigame,ctx,reqId:next()});
+      }catch(error){
+        // A rejected reservation owns no active work. A plugin mount failure
+        // after acceptance must retain the server-accepted runner instead.
+        if(attempt.snapshot().startedAt===null){
+          attempt.dispose();
+          if(runner===attempt){runner=null;offer=null;reply=null;hud.replaceChildren();minigame.replaceChildren();}
+        }
+        throw error;
+      }
+      if(!current()||runner!==attempt){attempt.dispose();return;}
       stopTimer();draw();timer=setInterval(draw,1000);
     }
     let offerRows=[];
