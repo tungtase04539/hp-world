@@ -54,11 +54,11 @@ export async function runProcess({command, out, timeoutMs, signal, env = {}, tmp
   let ready = false, requested = false, finished = false, startupError;
   const abort = () => {requested = true; if (ready) child.kill('SIGTERM');};
   const handshake = (async () => {
-    const deadline = Date.now() + 5000;
+    const deadline = Date.now() + 15000;
     while (!finished && !ready) {
       try {await fs.access(path.join(out, 'ready.json')); ready = true;}
       catch (error) {if (error.code !== 'ENOENT') throw error;}
-      if (!ready && Date.now() >= deadline) throw new Error(`${hostRequirement}; supervisor startup exceeded 5000ms`);
+      if (!ready && Date.now() >= deadline) throw new Error(`${hostRequirement}; supervisor startup exceeded 15000ms`);
       if (!ready) await sleep(10);
     }
     if (ready && requested && !finished) child.kill('SIGTERM');

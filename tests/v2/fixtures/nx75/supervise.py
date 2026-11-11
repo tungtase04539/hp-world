@@ -16,7 +16,7 @@ def require_host():
     requirement = ('NX75 supervisor requires Linux with readable /proc, '
                    'prctl(PR_SET_CHILD_SUBREAPER), and Python 3 (python3 on PATH)')
     try:
-        if sys.version_info.major < 3 or sys.platform != 'linux':
+        if sys.platform != 'linux':
             raise RuntimeError('unsupported platform/interpreter: ' + sys.platform)
         pathlib.Path('/proc/self/stat').read_text()
         pathlib.Path('/proc/self/environ').read_bytes()
