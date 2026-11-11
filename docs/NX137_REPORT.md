@@ -86,3 +86,5 @@ The final changed-file scope is docs/NX137_REPORT.md plus the amendment’s expl
 Lessons retained here because KNOWLEDGE.md is read-only: an awake 100 Hz display is valid under this amendment and must not be relabelled 60 Hz; apply any stale harness gate transparently without changing game inputs. A foreground refresh probe does not replace ten uncontended game traces. Missing owner state remains unknown throughout the wait. No source-feature change, push, deployment, release, system-setting change or child agent was used.
 
 STATUS: NO-GO: GPU contended; ten uncontended game cases and both adaptive-load runs remain unmeasured.
+
+Earlier run: the NYDdc report (100 Hz stop, caffeinate/probe regression) is in git history of this file (`git log -- docs/NX137_REPORT.md`, commit before NYDdcc).
