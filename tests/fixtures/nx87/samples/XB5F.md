@@ -1,0 +1,1 @@
+Base = branch `rv/XB5` (= `box/XB5`, XB5 result). Re-read original spec `XB5.md` and `docs/XB5_REPORT.md`. Model gpt-6-astra max. Flag-off must stay inert/pixel-identical. Allowlist as in XB5 (plus tests, docs/XB5_REPORT.md, KNOWLEDGE.md `## XB5`). Activities tabs, chess Board host API v1, fishing/kite split: untouched.
