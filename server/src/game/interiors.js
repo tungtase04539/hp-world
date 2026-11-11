@@ -5,9 +5,11 @@ import {randomInt} from 'node:crypto';
 import {createHash} from 'node:crypto';
 import {parseBool} from './v2/registry.js';
 import {createClubHeadquarters} from './club_headquarters.js';
+import {usableLevel} from '../../../js/shared/v2/shop_sim.js';
+import {SHOP4_ROOM_VERSION,shop4RoomContract,decodeCell,selectable,shop4Neighbours} from '../../../js/shared/shop4_room.js';
 const fail=(s,status=409)=>{throw Object.assign(Error(s),{status});};
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-export function createInteriors({db,position,now=Date.now,roll=()=>randomInt(100),clubPlace,blocked,v2Enabled=parseBool(process.env.V2_ENABLED),lotDoor=()=>null,specialPlace=async()=>null}={}){
+export function createInteriors({db,position,now=Date.now,roll=()=>randomInt(100),clubPlace,blocked,v2Enabled=parseBool(process.env.V2_ENABLED),lotDoor=()=>null,specialPlace=async()=>null,shopTables}={}){
  const expiry=()=>new Date(now()+ROOM_LEASE);
  const hq=createClubHeadquarters({now,front:clubPlace,blocked});
  async function resolve(q,location){
@@ -16,8 +18,14 @@ export function createInteriors({db,position,now=Date.now,roll=()=>randomInt(100
    if(location.startsWith('shop4:')){
     const lotId=location.slice(6),door=await lotDoor(lotId);
     if(!/^lot\.k[1-8]\.[a-z0-9_]+$/.test(lotId)||!door||![door.x,door.z].every(Number.isFinite))return null;
-    const shop=await q.one("SELECT kind,data FROM v2_shop4_holders WHERE lot_id=$1 AND open AND kind IN ('front','stall')",[lotId]);
-    return shop?{id:location,lotId,kind:'shop4',shopType:shop.data.shopType,label:shop.data.shopType??'Cửa hàng',x:door.x,z:door.z,wallX:door.x,wallZ:door.z,yaw:0,area:100,variant:0}:null;
+    const shop=await q.one(`SELECT h.kind,h.data,h.account_id,COALESCE(a.level,1) AS level FROM v2_shop4_holders h
+     LEFT JOIN v2_shop4_accounts a ON a.account_id=h.account_id
+     WHERE h.lot_id=$1 AND h.open AND h.kind IN ('front','stall')`,[lotId]);
+    if(!shop)return null;
+    // Packaged non-shop boot has no content/v2. Read it only for an open shop.
+    if(!shopTables)shopTables=(await import('./shop4.js')).loadShop4Tables();
+    const level=usableLevel(shopTables,shop.level,shop.kind);if(!level)fail('location_closed');
+    return {id:location,lotId,kind:'shop4',holderId:shop.account_id,lotKind:shop.kind,level,shopType:shop.data.shopType,label:shop.data.shopType??'Cửa hàng',x:door.x,z:door.z,wallX:door.x,wallZ:door.z,yaw:0,area:100,variant:0};
    }
    // G23 extension: inject specialPlace(q,location) -> place|null; existing namespaces keep precedence.
    if(!location.startsWith('club:')&&!location.startsWith('quan:')&&!location.startsWith('rb-')){const special=await specialPlace(q,location);if(special)return special;}
@@ -30,11 +38,31 @@ export function createInteriors({db,position,now=Date.now,roll=()=>randomInt(100
   if(p.location.startsWith('club:')){const place=await resolve(q,p.location);if(!place)fail('location_closed');if(!await hq.access(q,id,place.clubId))fail('club_access_denied',403);}
   return p;
  }
- async function snapshot(q,id){
-  const p=await presence(q,id);let people=(await q.query('SELECT p.account_id,p.x,p.z,p.cell,c.display_name FROM game.interior_presence p LEFT JOIN characters c USING(account_id) WHERE p.room_id=$1 AND p.expires_at>$2',[p.room_id,new Date(now())])).rows;
+ function shopNode(room,p){
+  const node=p.cell===0&&room.nodes[decodeCell(p.x,p.z)];
+  return node&&(node.activeMask&(1<<(room.level-1)))?node:null;
+ }
+ async function snapshot(q,id,normalizeShop=false){
+  const p=await presence(q,id);let shopKit,shopRoom;
+  if(v2Enabled===true&&p.location.startsWith('shop4:')){
+   const place=await resolve(q,p.location);if(!place)fail('location_closed');
+   shopRoom=shop4RoomContract(place.shopType,place.level);
+   // Commands normalize only the account they locked. Read-only snapshots
+   // project stale occupants to entry until their own poll/rejoin.
+   if(normalizeShop&&!shopNode(shopRoom,p)){
+    await q.query('UPDATE game.interior_presence SET x=0,z=0,cell=0 WHERE account_id=$1',[id]);
+    p.x=0;p.z=0;p.cell=0;
+   }
+   shopKit={version:SHOP4_ROOM_VERSION,shopType:place.shopType,designType:place.shopType==='chup_anh'?'tiem_anh':place.shopType,level:place.level,spacing:shopRoom.spacing};
+  }
+  let people=(await q.query('SELECT p.account_id,p.x,p.z,p.cell,c.display_name FROM game.interior_presence p LEFT JOIN characters c USING(account_id) WHERE p.room_id=$1 AND p.expires_at>$2',[p.room_id,new Date(now())])).rows;
   let club=null;if(p.location.startsWith('club:')){const place=await resolve(q,p.location);if(!place)fail('location_closed');club=await hq.snapshot(q,id,place);people=await hq.visible(q,people,place.clubId);}
+  if(shopRoom)for(const person of people){
+   const node=shopNode(shopRoom,person)??shopRoom.nodes[0];
+   person.pose={x:node.x,y:node.y,z:node.z,yaw:node.yaw,node:node.n,seatId:node.kind==='seat'?node.id:null};
+  }
   const items=(await q.query('SELECT item,quantity FROM game.interior_items WHERE account_id=$1 AND quantity>0',[id])).rows,phone=await q.one('SELECT phone_case,phone_wallpaper FROM game.interior_phone WHERE account_id=$1',[id]);
-  return {items,phone,roomId:p.room_id,location:p.location,shard:p.shard,cell:p.cell,people,capacity:club?.capacity||p.capacity,club};
+  return {items,phone,roomId:p.room_id,location:p.location,shard:p.shard,cell:p.cell,people,capacity:club?.capacity||p.capacity,club,...(shopKit?{shopKit}:{})};
  }
  async function command(id,b){
   const fields={join:['location'],leave:[],poll:[],move:['x','z','cell'],buy:['item','requestId'],tour_meal:['item','requestId'],use:['item'],play:['game','requestId'],hq_layout:['layout','requestId'],hq_invite:['target','requestId'],hq_revoke:['target','requestId']};
@@ -92,7 +120,7 @@ export function createInteriors({db,position,now=Date.now,roll=()=>randomInt(100
     await q.query('SELECT pg_advisory_xact_lock(hashtext($1))',['interior:'+place.id]);
     await q.query('DELETE FROM game.interior_presence WHERE expires_at<=$1',[new Date(now())]);
     const old=await q.one('SELECT p.*,r.location FROM game.interior_presence p JOIN game.interior_rooms r ON r.id=p.room_id WHERE account_id=$1',[id]);
-    if(old?.location===place.id){await q.query('UPDATE game.interior_presence SET expires_at=$2 WHERE account_id=$1',[id,expiry()]);return snapshot(q,id);}
+    if(old?.location===place.id){await q.query('UPDATE game.interior_presence SET expires_at=$2 WHERE account_id=$1',[id,expiry()]);return snapshot(q,id,true);}
     let rooms=(await q.query('SELECT r.*,count(p.account_id)::int AS used FROM game.interior_rooms r LEFT JOIN game.interior_presence p ON p.room_id=r.id WHERE r.location=$1 GROUP BY r.id ORDER BY r.shard',[place.id])).rows;
     const roomCapacity=place.kind==='club'?(await hq.snapshot(q,id,place)).capacity:ROOM_CAPACITY;
     if(place.kind==='club')await q.query('UPDATE game.interior_rooms SET capacity=$2 WHERE location=$1',[place.id,roomCapacity]);
@@ -100,15 +128,33 @@ export function createInteriors({db,position,now=Date.now,roll=()=>randomInt(100
     if(!room&&place.kind==='club'&&rooms.length)fail('hq_room_full',409);
     if(!room)room=await q.one('INSERT INTO game.interior_rooms(location,shard,capacity) VALUES($1,$2,$3) RETURNING *',[place.id,rooms.length?Math.max(...rooms.map(r=>r.shard))+1:0,roomCapacity]);
     await q.query('DELETE FROM game.home_presence WHERE account_id=$1',[id]);
-    await q.query('INSERT INTO game.interior_presence(account_id,room_id,expires_at) VALUES($1,$2,$3) ON CONFLICT(account_id) DO UPDATE SET room_id=$2,x=2,z=7,cell=0,expires_at=$3',[id,room.id,expiry()]);
+    if(place.kind==='shop4')await q.query('INSERT INTO game.interior_presence(account_id,room_id,x,z,cell,expires_at) VALUES($1,$2,0,0,0,$3) ON CONFLICT(account_id) DO UPDATE SET room_id=$2,x=0,z=0,cell=0,expires_at=$3',[id,room.id,expiry()]);
+    else await q.query('INSERT INTO game.interior_presence(account_id,room_id,expires_at) VALUES($1,$2,$3) ON CONFLICT(account_id) DO UPDATE SET room_id=$2,x=2,z=7,cell=0,expires_at=$3',[id,room.id,expiry()]);
     v2Fact={accountId:id,locationId:place.id};
    }else{
     const p=await presence(q,id);if(b.action==='poll'&&p.location==='quan:'+id)await q.query('UPDATE player_quan SET updated_at=$2 WHERE account_id=$1 AND open',[id,new Date(now())]);const place=await resolve(q,p.location);if(!place)fail('location_closed');
     if(b.action==='move'){
+     if(place.kind==='shop4'){
+      if(!Number.isInteger(b.x)||!Number.isInteger(b.z)||b.x<0||b.x>23||b.z<0||b.z>15||b.cell!==0)fail('bad_move',400);
+      let room=shop4RoomContract(place.shopType,place.level),node=room.nodes[decodeCell(b.x,b.z)],current=shopNode(room,p);
+      const allowed=()=>current&&node&&(node.activeMask&(1<<(room.level-1)))&&selectable(node,{isHolder:id===place.holderId})&&shop4Neighbours(room,current.n).includes(node.n);
+      if(!allowed())fail('bad_move',400);
+      if(node.kind==='seat'){
+       // Same account -> room lock order as join. Re-read live occupancy only
+       // after locking, including room membership and the effective level.
+       await q.query('SELECT pg_advisory_xact_lock(hashtext($1))',['interior:'+p.location]);
+       const live=await presence(q,id),livePlace=await resolve(q,p.location);if(!livePlace)fail('location_closed');
+       if(live.room_id!==p.room_id)fail('bad_move',400);
+       room=shop4RoomContract(livePlace.shopType,livePlace.level);node=room.nodes[decodeCell(b.x,b.z)];current=shopNode(room,live);
+       if(!current||!node||!(node.activeMask&(1<<(room.level-1)))||!selectable(node,{isHolder:id===livePlace.holderId})||!shop4Neighbours(room,current.n).includes(node.n))fail('bad_move',400);
+       if(await q.one('SELECT account_id FROM game.interior_presence WHERE room_id=$1 AND account_id<>$2 AND x=$3 AND z=$4 AND cell=0 AND expires_at>$5',[live.room_id,id,b.x,b.z,new Date(now())]))fail('seat_occupied');
+      }
+     }else{
      // A cell is a physical floor/zone, not a client-selected permission bit.
      // Crossing more than one floor in a single packet would bypass the
      // stair/portal geometry and lets a player buy or play from any zone.
      if(!Number.isInteger(b.x)||!Number.isInteger(b.z)||!Number.isInteger(b.cell)||b.x<0||b.x>23||b.z<0||b.z>15||b.cell<0||b.cell>(place.kind==='mall'?5:0)||Math.hypot(b.x-p.x,b.z-p.z)>3||Math.abs(b.cell-p.cell)>1)fail('bad_move',400);
+     }
      await q.query('UPDATE game.interior_presence SET x=$2,z=$3,cell=$4 WHERE account_id=$1',[id,b.x,b.z,b.cell]);
     }
     if(b.action==='buy'||b.action==='play'){
@@ -130,7 +176,7 @@ export function createInteriors({db,position,now=Date.now,roll=()=>randomInt(100
      const result={ok:true,item,won,price:good?.price||arcade.price};await q.query('INSERT INTO game.interior_receipts VALUES($1,$2,$3,$4)',[id,b.requestId,intent,result]);return result;
     }
    }
-   await q.query('UPDATE game.interior_presence SET expires_at=$2 WHERE account_id=$1',[id,expiry()]);return snapshot(q,id);
+   await q.query('UPDATE game.interior_presence SET expires_at=$2 WHERE account_id=$1',[id,expiry()]);return snapshot(q,id,true);
   });
   if(v2Fact)v2bus.emit('v2.legacy.interiors.enter',v2Fact);
   return committed;
