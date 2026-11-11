@@ -1,7 +1,5 @@
 # XB2cHFU — final host measurements (XB2cHFU3, 2026-11-11)
 
-Checkpoint: the completed measurements are consolidated here. Clean focused repetition, untouched-baseline execution and the mandatory final audit are not yet complete. Their unmeasured results remain FAIL/UNCLASSIFIED; this checkpoint is NO-GO.
-
 The luminance gate passes on the real dGPU for both T3 and T1. The full Gate B acceptance fails: the requested phone renderer DPR3 is capped to 1 OFF / 1.5 ON, street coverage reaches 2 PC / 3 phone resident LOD0 cells rather than ten, and OFF reports no graphics profile. Item 4 shader links pass. Owner appearance review remains PENDING-OWNER; it is separate from the technical verdict.
 
 Evidence root `C:/Users/Admin/hp-world-work/jobs-out/XB2cHFU3/`. Job-start noibo `86e74a258e4a892d9d9659740310d4393d950f3c`; isolated branch `fix/XB2cHFU3`. Start 09:29:16 UTC. Original report retained as `report-start.md`; every completed phase was recorded and committed. The measurements below supersede the interrupted box runs.
@@ -304,6 +302,19 @@ The initial T3 ON ROI capture overlapped an external Chrome (PID 44596, parent 1
 | health CLI | 404 | image | `http://127.0.0.1:59816/assets/horizon/land.png?v=0120be106238e95d8db230ce960061a1defa15ec` |
 | health CLI | 404 | fetch | `http://127.0.0.1:59816/assets/npc4_P2_l0_f1.glb` |
 | health CLI | 404 | fetch | `http://127.0.0.1:59816/assets/audio/ambience/ambience-street.ogg?v=f78212f8559d9b55bfd0d82a58e35f64c10a12fdbe09a3b4992fe47186d208df` |
+| focused-final world | 404 | fetch | `http://127.0.0.1:49241/assets_lite/lechan.glb` |
+| focused-final world | 404 | fetch | `http://127.0.0.1:49241/assets_lite/N1_Nam.glb` |
+| focused-final world | 404 | image | `http://127.0.0.1:49241/assets_lite/horizon/land.png?v=0120be106238e95d8db230ce960061a1defa15ec` |
+| focused-final world | 404 | fetch | `http://127.0.0.1:49241/assets_lite/npc4_P1_l0_f0.glb` |
+| focused-final world | 404 | fetch | `http://127.0.0.1:49241/assets_lite/npc4_P2_l0_f0.glb` |
+| focused-final world | 404 | fetch | `http://127.0.0.1:49241/assets/lechan.glb` |
+| focused-final world | 404 | fetch | `http://127.0.0.1:49241/assets_lite/npc4_P2_l0_f1.glb` |
+| focused-final world | 404 | fetch | `http://127.0.0.1:49241/assets_lite/audio/ambience/ambience-street.ogg?v=c6b2fab16e144d6d47e8a347e7cb1878009e20db5cdf8d166e566d443315a8e2` |
+| focused-final world | 404 | fetch | `http://127.0.0.1:49241/assets/n2s/N1_body_male.glb` |
+| focused-final world | 404 | fetch | `http://127.0.0.1:49241/assets/N1_Nam.glb` |
+| focused-final world | 404 | image | `http://127.0.0.1:49241/assets/horizon/land.png?v=0120be106238e95d8db230ce960061a1defa15ec` |
+| focused-final world | 404 | fetch | `http://127.0.0.1:49241/assets/npc4_P2_l0_f1.glb` |
+| focused-final world | 404 | fetch | `http://127.0.0.1:49241/assets/audio/ambience/ambience-street.ogg?v=f78212f8559d9b55bfd0d82a58e35f64c10a12fdbe09a3b4992fe47186d208df` |
 | focused overlap diagnostic | 404 | fetch | `http://127.0.0.1:54986/assets_lite/lechan.glb` |
 | focused overlap diagnostic | 404 | fetch | `http://127.0.0.1:54986/assets_lite/N1_Nam.glb` |
 | focused overlap diagnostic | 404 | image | `http://127.0.0.1:54986/assets_lite/horizon/land.png?v=0120be106238e95d8db230ce960061a1defa15ec` |
@@ -317,6 +328,19 @@ The initial T3 ON ROI capture overlapped an external Chrome (PID 44596, parent 1
 | focused overlap diagnostic | 404 | image | `http://127.0.0.1:54986/assets/horizon/land.png?v=0120be106238e95d8db230ce960061a1defa15ec` |
 | focused overlap diagnostic | 404 | fetch | `http://127.0.0.1:54986/assets/npc4_P2_l0_f1.glb` |
 | focused overlap diagnostic | 404 | fetch | `http://127.0.0.1:54986/assets/audio/ambience/ambience-street.ogg?v=f78212f8559d9b55bfd0d82a58e35f64c10a12fdbe09a3b4992fe47186d208df` |
+| untouched baseline world | 404 | fetch | `http://127.0.0.1:60977/assets_lite/lechan.glb` |
+| untouched baseline world | 404 | fetch | `http://127.0.0.1:60977/assets_lite/N1_Nam.glb` |
+| untouched baseline world | 404 | image | `http://127.0.0.1:60977/assets_lite/horizon/land.png?v=0120be106238e95d8db230ce960061a1defa15ec` |
+| untouched baseline world | 404 | fetch | `http://127.0.0.1:60977/assets_lite/npc4_P1_l0_f0.glb` |
+| untouched baseline world | 404 | fetch | `http://127.0.0.1:60977/assets_lite/npc4_P2_l0_f0.glb` |
+| untouched baseline world | 404 | fetch | `http://127.0.0.1:60977/assets/lechan.glb` |
+| untouched baseline world | 404 | fetch | `http://127.0.0.1:60977/assets_lite/npc4_P2_l0_f1.glb` |
+| untouched baseline world | 404 | fetch | `http://127.0.0.1:60977/assets_lite/audio/ambience/ambience-street.ogg?v=c6b2fab16e144d6d47e8a347e7cb1878009e20db5cdf8d166e566d443315a8e2` |
+| untouched baseline world | 404 | fetch | `http://127.0.0.1:60977/assets/n2s/N1_body_male.glb` |
+| untouched baseline world | 404 | fetch | `http://127.0.0.1:60977/assets/N1_Nam.glb` |
+| untouched baseline world | 404 | image | `http://127.0.0.1:60977/assets/horizon/land.png?v=0120be106238e95d8db230ce960061a1defa15ec` |
+| untouched baseline world | 404 | fetch | `http://127.0.0.1:60977/assets/npc4_P2_l0_f1.glb` |
+| untouched baseline world | 404 | fetch | `http://127.0.0.1:60977/assets/audio/ambience/ambience-street.ogg?v=f78212f8559d9b55bfd0d82a58e35f64c10a12fdbe09a3b4992fe47186d208df` |
 
 Health missing external model/audio inputs may be explicitly optional under the existing health harness; raw completed statuses and console locations remain visible. This exception is not used by the FULL GPU lane. The two older host-only 404s from before this job have no retained URL list, remain unattributed, and are not claimed explained by these new measurements.
 
@@ -340,8 +364,9 @@ TEST_SELECT pass=326 fail=85 files=40 ms=908517 skip=19
 | --- | --- | --- |
 | test-select | 1 | test-select.log / test-select-command.json |
 | gateb-final-test | 0 | gateb-final-test.log / gateb-final-test-command.json |
+| focused-final | 1 | focused-final.log / focused-final-command.json |
 
-Clean focused repeat: FAIL / not measured at this checkpoint. The overlapping attempt is diagnostic; no missing focused observation is accepted as PASS.
+Clean focused repeat: FAIL / not measured. The focused attempts were interrupted by external Chrome overlap; neither is accepted as clean evidence.
 
 | Diagnostic attempt | Disposition | Evidence |
 | --- | --- | --- |
@@ -351,96 +376,100 @@ Selector completion required cleanup of its already-failed I1e interval fixture:
 
 At selector completion, the global Chrome check observed PID49496 / parent47336, started 12:05:56.957352 UTC (iGPU command line). Its ownership was not established after it exited, and it is not claimed as this job’s dGPU measurement. The next browser was blocked; focused/new tests resumed under a fresh QUIET check after it closed. test-select-command.json retains the full process list/command line; remaining-tests.log and focused-final-command.json retain the resumed command. The completed selector was not rerun.
 
-Every distinct failing test name from selector, focused-final, the configured health test and final new-unit run is classified below. Baseline reruns use a clean detached worktree of exact job-start noibo at `trees/job-base-git`; this preserves Git-dependent test behavior. The separate archive used for the negative control was restored after removing only the temporary new-test fixture, preserving its hash/proof in gateb-fails-on-base.json and baseline-negative-fixture-cleanup.json. Baseline execution is restricted to failing files; none is claimed measured at this checkpoint. `failure-classification.json` stores commands, exact names and matching baseline evidence; the health failure additionally requires identical error/site/profile fingerprints.
+Host isolation outcomes: the first focused attempt reached two simultaneous browser parents after a separate host iGPU capture began; this job stopped only its verified browser PID47948. A 30-minute retry window could not hold a 60-second empty interval and launched no browser. The later actual focused repeat started at 13:29:07.724 UTC after a stable interval, then another external launch caused the overlap guard to stop this job’s browser. The untouched-baseline health attempt was likewise interrupted at 13:20:45.329 UTC when an external iGPU Chrome started. Native-clock cache/worker data from these interrupted attempts is diagnostic. focused-overlap-stop.json, focused-final-overlap-stop.json, base-failure-tests_gfx_xb2c_health.test.mjs-overlap-stop.json, focused-retry-quiet.jsonl, final-test-opportunity.json and baseline-after-focus.json retain the complete sequence. Capture work ended after these isolation failures; no further browser capture was started.
+
+Every distinct failing test name from selector, focused-final, the configured health test and final new-unit run is classified below. Baseline reruns use a clean detached worktree of exact job-start noibo at `trees/job-base-git`; this preserves Git-dependent test behavior. The separate archive used for the negative control was restored after removing only the temporary new-test fixture, preserving its hash/proof in gateb-fails-on-base.json and baseline-negative-fixture-cleanup.json. Only failing files were rerun, with serial Node test concurrency and per-file timeouts. `failure-classification.json` stores commands, exact names and matching baseline evidence; the health failure additionally requires identical error/site/profile fingerprints.
 
 | Distinct failing test name | Test file | Classification | Baseline evidence |
 | --- | --- | --- | --- |
-| `build plan checks manifest-injected banned files and intentionally omitted LM literals` | tests/a1_release_guard.test.mjs | UNCLASSIFIED | not proven |
-| `E10 every pinned Git, host or box input declares its environment contract` | tests/e10_hermetic_census.test.mjs | UNCLASSIFIED | not proven |
-| `vendor integrity, inert runtime imports, game isolation and WebGL2-only new code` | tests/gfx_ktx2.test.mjs | UNCLASSIFIED | not proven |
-| `tests/gfx_x0es2_publication.test.mjs` | tests/gfx_x0es2_publication.test.mjs | UNCLASSIFIED | not proven |
-| `tests/gfx_x0es3_repairs.test.mjs` | tests/gfx_x0es3_repairs.test.mjs | UNCLASSIFIED | not proven |
-| `NX79 lifetime: the existing capture consumer settles success and cancellation without owned leftovers` | tests/net/nx79_road_scope_lifetime.test.mjs | UNCLASSIFIED | not proven |
-| `complete original consumer with absent host archives and unrelated cwd` | tests/nx87_overlap_fixture_contract.test.mjs | UNCLASSIFIED | not proven |
-| `complete original consumer with misleading host archives and unrelated cwd` | tests/nx87_overlap_fixture_contract.test.mjs | UNCLASSIFIED | not proven |
-| `all 32 actual spec mutations fail their relevant original assertion and restore cleanly` | tests/nx87_overlap_fixture_contract.test.mjs | UNCLASSIFIED | not proven |
-| `missing and inherited-missing inputs fail explicitly in the complete original consumer` | tests/nx87_overlap_fixture_contract.test.mjs | UNCLASSIFIED | not proven |
-| `deadline and abort reap owned descendants and close supervisor handles` | tests/nx87_overlap_fixture_contract.test.mjs | UNCLASSIFIED | not proven |
-| `G3a current port integration boundary: default graph, flag, inert imports and contracts` | tests/v2/g3a_isolation.test.mjs | UNCLASSIFIED | not proven |
-| `G3c current port integration boundary: default graph, flag, inert imports and contracts` | tests/v2/g3c_isolation.test.mjs | UNCLASSIFIED | not proven |
-| `G7 schema: public migrations keep all seven homes in game; game mode installs server_only` | tests/v2/g7_schema.test.mjs | UNCLASSIFIED | not proven |
-| `G7 schema: game migrations keep all seven homes in game; game mode installs server_only` | tests/v2/g7_schema.test.mjs | UNCLASSIFIED | not proven |
-| `I1e overlay adds real content, kit and wasm without changing public plan or its policy` | tests/v2/i1e_activation.test.mjs | UNCLASSIFIED | not proven |
-| `I1e refuses missing resources, forbidden payload and provenance violations` | tests/v2/i1e_activation.test.mjs | UNCLASSIFIED | not proven |
-| `I1e exact pinned public refusals pass; a new refusal, duplicate or required gap still aborts` | tests/v2/i1e_activation.test.mjs | UNCLASSIFIED | not proven |
-| `I1e attached GLBs require an externally pinned manifest and exact bytes` | tests/v2/i1e_activation.test.mjs | UNCLASSIFIED | not proven |
-| `I1e only writes a fresh explicit evidence directory, preserving existing paths` | tests/v2/i1e_activation.test.mjs | UNCLASSIFIED | not proven |
-| `I1e smoke timeout cleans a real detached grandchild before returning` | tests/v2/i1e_activation.test.mjs | UNCLASSIFIED | not proven |
-| `NX07 migration scope: migration 220 target accepts current catch-up` | tests/v2/nx07_migration_scope.test.mjs | UNCLASSIFIED | not proven |
-| `NX07 migration scope: G9r migration 240 target accepts current catch-up` | tests/v2/nx07_migration_scope.test.mjs | UNCLASSIFIED | not proven |
-| `NX07 migration scope: unrelated forward DDL and fresh-history negative mutations` | tests/v2/nx07_migration_scope.test.mjs | UNCLASSIFIED | not proven |
-| `NX21 ordinary G3a/G3c consumers need no historical revision` | tests/v2/nx21_port_isolation.test.mjs | UNCLASSIFIED | not proven |
-| `registry-flag-defeated / G3a` | tests/v2/nx21_port_isolation.test.mjs | UNCLASSIFIED | not proven |
-| `registry-flag-defeated / G3c` | tests/v2/nx21_port_isolation.test.mjs | UNCLASSIFIED | not proven |
-| `eager-registration / G3a` | tests/v2/nx21_port_isolation.test.mjs | UNCLASSIFIED | not proven |
-| `eager-registration / G3c` | tests/v2/nx21_port_isolation.test.mjs | UNCLASSIFIED | not proven |
-| `eager-mount / G3a` | tests/v2/nx21_port_isolation.test.mjs | UNCLASSIFIED | not proven |
-| `eager-mount / G3c` | tests/v2/nx21_port_isolation.test.mjs | UNCLASSIFIED | not proven |
-| `frame-slot / G3a` | tests/v2/nx21_port_isolation.test.mjs | UNCLASSIFIED | not proven |
-| `frame-slot / G3c` | tests/v2/nx21_port_isolation.test.mjs | UNCLASSIFIED | not proven |
-| `frame-api-removal / G3a` | tests/v2/nx21_port_isolation.test.mjs | UNCLASSIFIED | not proven |
-| `frame-api-removal / G3c` | tests/v2/nx21_port_isolation.test.mjs | UNCLASSIFIED | not proven |
-| `frame-layout / G3a` | tests/v2/nx21_port_isolation.test.mjs | UNCLASSIFIED | not proven |
-| `frame-layout / G3c` | tests/v2/nx21_port_isolation.test.mjs | UNCLASSIFIED | not proven |
-| `design-cap / G3a` | tests/v2/nx21_port_isolation.test.mjs | UNCLASSIFIED | not proven |
-| `design-cap / G3c` | tests/v2/nx21_port_isolation.test.mjs | UNCLASSIFIED | not proven |
-| `producer-cap-breach / G3a` | tests/v2/nx21_port_isolation.test.mjs | UNCLASSIFIED | not proven |
-| `producer-cap-breach / G3c` | tests/v2/nx21_port_isolation.test.mjs | UNCLASSIFIED | not proven |
-| `guarded-enabled-only-import / G3a` | tests/v2/nx21_port_isolation.test.mjs | UNCLASSIFIED | not proven |
-| `guarded-enabled-only-import / G3c` | tests/v2/nx21_port_isolation.test.mjs | UNCLASSIFIED | not proven |
-| `innocuous-props-implementation / G3a` | tests/v2/nx21_port_isolation.test.mjs | UNCLASSIFIED | not proven |
-| `innocuous-props-implementation / G3c` | tests/v2/nx21_port_isolation.test.mjs | UNCLASSIFIED | not proven |
-| `crane-layout-bounds / G3a` | tests/v2/nx21_port_isolation.test.mjs | UNCLASSIFIED | not proven |
-| `crane-layout-bounds / G3c` | tests/v2/nx21_port_isolation.test.mjs | UNCLASSIFIED | not proven |
-| `CRLF-text / G3a` | tests/v2/nx21_port_isolation.test.mjs | UNCLASSIFIED | not proven |
-| `CRLF-text / G3c` | tests/v2/nx21_port_isolation.test.mjs | UNCLASSIFIED | not proven |
-| `NX21 mutations and positive controls execute through BOTH old consumers` | see raw nested test log | UNCLASSIFIED | not proven |
-| `NX21 source export has no Git, tags, ancestors or git executable` | tests/v2/nx21_port_isolation.test.mjs | UNCLASSIFIED | not proven |
-| `NX21 writes its complete executable proof matrix` | tests/v2/nx21_port_isolation.test.mjs | UNCLASSIFIED | not proven |
-| `NX47 shipped port/service outputs have no missing runtime asset references` | tests/v2/nx47_layout_provenance.test.mjs | UNCLASSIFIED | not proven |
-| `NX47 runtime leaf removal still fails the unchanged release checker` | tests/v2/nx47_layout_provenance.test.mjs | UNCLASSIFIED | not proven |
-| `NX48 complete producer pair roundtrips through the unchanged attached-hashes fallback` | tests/v2/nx48_asset_manifest.test.mjs | UNCLASSIFIED | not proven |
-| `NX48 fallback still rejects raw-byte tamper, wrong/missing digest, missing and duplicate rows` | tests/v2/nx48_asset_manifest.test.mjs | UNCLASSIFIED | not proven |
-| `NX48 producer has no implicit effect on normal planning, building or refusal partition` | tests/v2/nx48_asset_manifest.test.mjs | UNCLASSIFIED | not proven |
-| `NX75 lifetime: actual NX07 target cancellation drains startup before the next target` | tests/v2/nx75_migration_fixture_lifetime.test.mjs | UNCLASSIFIED | not proven |
-| `NX75 lifetime: actual G7 startup cancellation closes the acquired DB before game mode starts` | tests/v2/nx75_migration_fixture_lifetime.test.mjs | UNCLASSIFIED | not proven |
-| `NX75 lifetime: acquisition, assertion and cleanup faults retain ownership and rejection` | tests/v2/nx75_migration_fixture_lifetime.test.mjs | UNCLASSIFIED | not proven |
-| `NX75 lifetime: unsupported supervisor hosts fail explicitly before starting a target` | tests/v2/nx75_migration_fixture_lifetime.test.mjs | UNCLASSIFIED | not proven |
-| `NX75 lifetime: parent exit and deadline both reap detached owners before scratch removal` | tests/v2/nx75_migration_fixture_lifetime.test.mjs | UNCLASSIFIED | not proven |
-| `quest release compression preserves the public ESM API and practice observations` | tests/pages/build_pages.test.mjs | UNCLASSIFIED | not proven |
-| `đồ thị tham chiếu: import thiếu → báo; importmap; chú thích không tính` | tests/pages/build_pages.test.mjs | UNCLASSIFIED | not proven |
-| `kế hoạch dựng từ HEAD: không lỗi, không tệp cấm, không GLB IP_REMOVED, đủ cặp gốc/lite, version.json = HEAD` | tests/pages/build_pages.test.mjs | UNCLASSIFIED | not proven |
-| `kế hoạch dựng từ HEAD: phông woff2 + biểu tượng PNG là kind 'bin' (chép nguyên byte, không qua chuỗi UTF-8)` | tests/pages/build_pages.test.mjs | UNCLASSIFIED | not proven |
-| `buildPages (repo git tạm): tệp nhị phân trong dist TRÙNG TỪNG BYTE blob git; tệp không UTF-8 với đuôi lạ → TỪ CHỐI` | tests/pages/build_pages.test.mjs | UNCLASSIFIED | not proven |
-| `kế hoạch dựng với manifest cho phép audit/** → có lỗi, buildPages sẽ không ghi` | tests/pages/build_pages.test.mjs | UNCLASSIFIED | not proven |
-| `deploy_pages: giữ cổng cấm phát hành; khi được phép kiểm đăng nhập thì thoát 2, không lộ tài khoản` | tests/pages/build_pages.test.mjs | UNCLASSIFIED | not proven |
-| `gỡ chú thích bằng esbuild: js gỡ hết (giữ chuỗi giống chú thích), lib/ giữ giấy phép, HTML gỡ <!-- --> + chú thích script/style nội tuyến` | tests/pages/build_pages.test.mjs | UNCLASSIFIED | not proven |
-| `SDK Node instruction strings are not imports; real ws imports are blocked` | tests/pages/build_pages.test.mjs | UNCLASSIFIED | not proven |
-| `REL1 new URL directory bases are not file edges; file URLs and HTML directory links still are` | tests/pages/build_pages.test.mjs | UNCLASSIFIED | not proven |
-| `REL2 R2: only exact non-sign literals in js/act3d/chess-set-data.js are allowed` | tests/pages/rel2_release_blockers.test.mjs | UNCLASSIFIED | not proven |
-| `REL2 R3: only exact non-sign literals in js/act3d/textures.js are allowed` | tests/pages/rel2_release_blockers.test.mjs | UNCLASSIFIED | not proven |
-| `REL2 R4: only exact non-sign literals in js/guide.js are allowed` | tests/pages/rel2_release_blockers.test.mjs | UNCLASSIFIED | not proven |
-| `REL2 OTHER ACT1F: only exact non-sign literals in js/act3d/chess-pieces.js are allowed` | tests/pages/rel2_release_blockers.test.mjs | UNCLASSIFIED | not proven |
-| `REL2 scoped sign exceptions never allow the same literal in another file` | tests/pages/rel2_release_blockers.test.mjs | UNCLASSIFIED | not proven |
-| `REL2 fishing source has no missing module or static asset reference` | tests/pages/rel2_release_blockers.test.mjs | UNCLASSIFIED | not proven |
-| `REL2 R7: the real planBuild text path strips fixture references from the release` | tests/pages/rel2_release_blockers.test.mjs | UNCLASSIFIED | not proven |
-| `REL2 R7 guard: all shipped references resolving into tests/ are refused, even unreferenced modules` | tests/pages/rel2_release_blockers.test.mjs | UNCLASSIFIED | not proven |
-| `REL2 R7 guard: an exact include cannot ship a file under tests/` | tests/pages/rel2_release_blockers.test.mjs | UNCLASSIFIED | not proven |
-| `safe IDs Unicode round-trip collision detection, no truncation and unsafe paths` | tests/voice_qa/contracts.test.mjs | UNCLASSIFIED | not proven |
-| `containment rejects a generation root reached through a symlink ancestor` | tests/voice_qa/contracts.test.mjs | UNCLASSIFIED | not proven |
-| `browser world cache: reload after streamed LOD0 has hits and no worker/cache/GL timeouts` | tests/gfx_xb2c_health.test.mjs | UNCLASSIFIED | not proven |
+| `build plan checks manifest-injected banned files and intentionally omitted LM literals` | tests/a1_release_guard.test.mjs | BASE-OWNED | base-failure-tests_a1_release_guard.test.mjs.log |
+| `E10 every pinned Git, host or box input declares its environment contract` | tests/e10_hermetic_census.test.mjs | BASE-OWNED | base-failure-tests_e10_hermetic_census.test.mjs.log |
+| `vendor integrity, inert runtime imports, game isolation and WebGL2-only new code` | tests/gfx_ktx2.test.mjs | BASE-OWNED | base-failure-tests_gfx_ktx2.test.mjs.log |
+| `tests/gfx_x0es2_publication.test.mjs` | tests/gfx_x0es2_publication.test.mjs | BASE-OWNED | base-failure-tests_gfx_x0es2_publication.test.mjs.log |
+| `tests/gfx_x0es3_repairs.test.mjs` | tests/gfx_x0es3_repairs.test.mjs | BASE-OWNED | base-failure-tests_gfx_x0es3_repairs.test.mjs.log |
+| `NX79 lifetime: the existing capture consumer settles success and cancellation without owned leftovers` | tests/net/nx79_road_scope_lifetime.test.mjs | BASE-OWNED | base-failure-tests_net_nx79_road_scope_lifetime.test.mjs.log |
+| `complete original consumer with absent host archives and unrelated cwd` | tests/nx87_overlap_fixture_contract.test.mjs | BASE-OWNED | base-failure-tests_nx87_overlap_fixture_contract.test.mjs.log |
+| `complete original consumer with misleading host archives and unrelated cwd` | tests/nx87_overlap_fixture_contract.test.mjs | BASE-OWNED | base-failure-tests_nx87_overlap_fixture_contract.test.mjs.log |
+| `all 32 actual spec mutations fail their relevant original assertion and restore cleanly` | tests/nx87_overlap_fixture_contract.test.mjs | BASE-OWNED | base-failure-tests_nx87_overlap_fixture_contract.test.mjs.log |
+| `missing and inherited-missing inputs fail explicitly in the complete original consumer` | tests/nx87_overlap_fixture_contract.test.mjs | BASE-OWNED | base-failure-tests_nx87_overlap_fixture_contract.test.mjs.log |
+| `deadline and abort reap owned descendants and close supervisor handles` | tests/nx87_overlap_fixture_contract.test.mjs | BASE-OWNED | base-failure-tests_nx87_overlap_fixture_contract.test.mjs.log |
+| `G3a current port integration boundary: default graph, flag, inert imports and contracts` | tests/v2/g3a_isolation.test.mjs | BASE-OWNED | base-failure-tests_v2_g3a_isolation.test.mjs.log |
+| `G3c current port integration boundary: default graph, flag, inert imports and contracts` | tests/v2/g3c_isolation.test.mjs | BASE-OWNED | base-failure-tests_v2_g3c_isolation.test.mjs.log |
+| `G7 schema: public migrations keep all seven homes in game; game mode installs server_only` | tests/v2/g7_schema.test.mjs | BASE-OWNED | base-failure-tests_v2_g7_schema.test.mjs.log |
+| `G7 schema: game migrations keep all seven homes in game; game mode installs server_only` | tests/v2/g7_schema.test.mjs | BASE-OWNED | base-failure-tests_v2_g7_schema.test.mjs.log |
+| `I1e overlay adds real content, kit and wasm without changing public plan or its policy` | tests/v2/i1e_activation.test.mjs | BASE-OWNED | base-failure-tests_v2_i1e_activation.test.mjs.log |
+| `I1e refuses missing resources, forbidden payload and provenance violations` | tests/v2/i1e_activation.test.mjs | BASE-OWNED | base-failure-tests_v2_i1e_activation.test.mjs.log |
+| `I1e exact pinned public refusals pass; a new refusal, duplicate or required gap still aborts` | tests/v2/i1e_activation.test.mjs | BASE-OWNED | base-failure-tests_v2_i1e_activation.test.mjs.log |
+| `I1e attached GLBs require an externally pinned manifest and exact bytes` | tests/v2/i1e_activation.test.mjs | BASE-OWNED | base-failure-tests_v2_i1e_activation.test.mjs.log |
+| `I1e only writes a fresh explicit evidence directory, preserving existing paths` | tests/v2/i1e_activation.test.mjs | BASE-OWNED | base-failure-tests_v2_i1e_activation.test.mjs.log |
+| `I1e smoke timeout cleans a real detached grandchild before returning` | tests/v2/i1e_activation.test.mjs | BASE-OWNED | base-failure-tests_v2_i1e_activation.test.mjs.log |
+| `NX07 migration scope: migration 220 target accepts current catch-up` | tests/v2/nx07_migration_scope.test.mjs | BASE-OWNED | base-failure-tests_v2_nx07_migration_scope.test.mjs.log |
+| `NX07 migration scope: G9r migration 240 target accepts current catch-up` | tests/v2/nx07_migration_scope.test.mjs | BASE-OWNED | base-failure-tests_v2_nx07_migration_scope.test.mjs.log |
+| `NX07 migration scope: unrelated forward DDL and fresh-history negative mutations` | tests/v2/nx07_migration_scope.test.mjs | BASE-OWNED | base-failure-tests_v2_nx07_migration_scope.test.mjs.log |
+| `NX21 ordinary G3a/G3c consumers need no historical revision` | tests/v2/nx21_port_isolation.test.mjs | BASE-OWNED | base-failure-tests_v2_nx21_port_isolation.test.mjs.log |
+| `registry-flag-defeated / G3a` | tests/v2/nx21_port_isolation.test.mjs | BASE-OWNED | base-failure-tests_v2_nx21_port_isolation.test.mjs.log |
+| `registry-flag-defeated / G3c` | tests/v2/nx21_port_isolation.test.mjs | BASE-OWNED | base-failure-tests_v2_nx21_port_isolation.test.mjs.log |
+| `eager-registration / G3a` | tests/v2/nx21_port_isolation.test.mjs | BASE-OWNED | base-failure-tests_v2_nx21_port_isolation.test.mjs.log |
+| `eager-registration / G3c` | tests/v2/nx21_port_isolation.test.mjs | BASE-OWNED | base-failure-tests_v2_nx21_port_isolation.test.mjs.log |
+| `eager-mount / G3a` | tests/v2/nx21_port_isolation.test.mjs | BASE-OWNED | base-failure-tests_v2_nx21_port_isolation.test.mjs.log |
+| `eager-mount / G3c` | tests/v2/nx21_port_isolation.test.mjs | BASE-OWNED | base-failure-tests_v2_nx21_port_isolation.test.mjs.log |
+| `frame-slot / G3a` | tests/v2/nx21_port_isolation.test.mjs | BASE-OWNED | base-failure-tests_v2_nx21_port_isolation.test.mjs.log |
+| `frame-slot / G3c` | tests/v2/nx21_port_isolation.test.mjs | BASE-OWNED | base-failure-tests_v2_nx21_port_isolation.test.mjs.log |
+| `frame-api-removal / G3a` | tests/v2/nx21_port_isolation.test.mjs | BASE-OWNED | base-failure-tests_v2_nx21_port_isolation.test.mjs.log |
+| `frame-api-removal / G3c` | tests/v2/nx21_port_isolation.test.mjs | BASE-OWNED | base-failure-tests_v2_nx21_port_isolation.test.mjs.log |
+| `frame-layout / G3a` | tests/v2/nx21_port_isolation.test.mjs | BASE-OWNED | base-failure-tests_v2_nx21_port_isolation.test.mjs.log |
+| `frame-layout / G3c` | tests/v2/nx21_port_isolation.test.mjs | BASE-OWNED | base-failure-tests_v2_nx21_port_isolation.test.mjs.log |
+| `design-cap / G3a` | tests/v2/nx21_port_isolation.test.mjs | BASE-OWNED | base-failure-tests_v2_nx21_port_isolation.test.mjs.log |
+| `design-cap / G3c` | tests/v2/nx21_port_isolation.test.mjs | BASE-OWNED | base-failure-tests_v2_nx21_port_isolation.test.mjs.log |
+| `producer-cap-breach / G3a` | tests/v2/nx21_port_isolation.test.mjs | BASE-OWNED | base-failure-tests_v2_nx21_port_isolation.test.mjs.log |
+| `producer-cap-breach / G3c` | tests/v2/nx21_port_isolation.test.mjs | BASE-OWNED | base-failure-tests_v2_nx21_port_isolation.test.mjs.log |
+| `guarded-enabled-only-import / G3a` | tests/v2/nx21_port_isolation.test.mjs | BASE-OWNED | base-failure-tests_v2_nx21_port_isolation.test.mjs.log |
+| `guarded-enabled-only-import / G3c` | tests/v2/nx21_port_isolation.test.mjs | BASE-OWNED | base-failure-tests_v2_nx21_port_isolation.test.mjs.log |
+| `innocuous-props-implementation / G3a` | tests/v2/nx21_port_isolation.test.mjs | BASE-OWNED | base-failure-tests_v2_nx21_port_isolation.test.mjs.log |
+| `innocuous-props-implementation / G3c` | tests/v2/nx21_port_isolation.test.mjs | BASE-OWNED | base-failure-tests_v2_nx21_port_isolation.test.mjs.log |
+| `crane-layout-bounds / G3a` | tests/v2/nx21_port_isolation.test.mjs | BASE-OWNED | base-failure-tests_v2_nx21_port_isolation.test.mjs.log |
+| `crane-layout-bounds / G3c` | tests/v2/nx21_port_isolation.test.mjs | BASE-OWNED | base-failure-tests_v2_nx21_port_isolation.test.mjs.log |
+| `CRLF-text / G3a` | tests/v2/nx21_port_isolation.test.mjs | BASE-OWNED | base-failure-tests_v2_nx21_port_isolation.test.mjs.log |
+| `CRLF-text / G3c` | tests/v2/nx21_port_isolation.test.mjs | BASE-OWNED | base-failure-tests_v2_nx21_port_isolation.test.mjs.log |
+| `NX21 mutations and positive controls execute through BOTH old consumers` | tests/v2/nx21_port_isolation.test.mjs | BASE-OWNED | base-failure-tests_v2_nx21_port_isolation.test.mjs.log |
+| `NX21 source export has no Git, tags, ancestors or git executable` | tests/v2/nx21_port_isolation.test.mjs | BASE-OWNED | base-failure-tests_v2_nx21_port_isolation.test.mjs.log |
+| `NX21 writes its complete executable proof matrix` | tests/v2/nx21_port_isolation.test.mjs | BASE-OWNED | base-failure-tests_v2_nx21_port_isolation.test.mjs.log |
+| `NX47 shipped port/service outputs have no missing runtime asset references` | tests/v2/nx47_layout_provenance.test.mjs | BASE-OWNED | base-failure-tests_v2_nx47_layout_provenance.test.mjs.log |
+| `NX47 runtime leaf removal still fails the unchanged release checker` | tests/v2/nx47_layout_provenance.test.mjs | BASE-OWNED | base-failure-tests_v2_nx47_layout_provenance.test.mjs.log |
+| `NX48 complete producer pair roundtrips through the unchanged attached-hashes fallback` | tests/v2/nx48_asset_manifest.test.mjs | BASE-OWNED | base-failure-tests_v2_nx48_asset_manifest.test.mjs.log |
+| `NX48 fallback still rejects raw-byte tamper, wrong/missing digest, missing and duplicate rows` | tests/v2/nx48_asset_manifest.test.mjs | BASE-OWNED | base-failure-tests_v2_nx48_asset_manifest.test.mjs.log |
+| `NX48 producer has no implicit effect on normal planning, building or refusal partition` | tests/v2/nx48_asset_manifest.test.mjs | BASE-OWNED | base-failure-tests_v2_nx48_asset_manifest.test.mjs.log |
+| `NX75 lifetime: actual NX07 target cancellation drains startup before the next target` | tests/v2/nx75_migration_fixture_lifetime.test.mjs | BASE-OWNED | base-failure-tests_v2_nx75_migration_fixture_lifetime.test.mjs.log |
+| `NX75 lifetime: actual G7 startup cancellation closes the acquired DB before game mode starts` | tests/v2/nx75_migration_fixture_lifetime.test.mjs | BASE-OWNED | base-failure-tests_v2_nx75_migration_fixture_lifetime.test.mjs.log |
+| `NX75 lifetime: acquisition, assertion and cleanup faults retain ownership and rejection` | tests/v2/nx75_migration_fixture_lifetime.test.mjs | BASE-OWNED | base-failure-tests_v2_nx75_migration_fixture_lifetime.test.mjs.log |
+| `NX75 lifetime: unsupported supervisor hosts fail explicitly before starting a target` | tests/v2/nx75_migration_fixture_lifetime.test.mjs | BASE-OWNED | base-failure-tests_v2_nx75_migration_fixture_lifetime.test.mjs.log |
+| `NX75 lifetime: parent exit and deadline both reap detached owners before scratch removal` | tests/v2/nx75_migration_fixture_lifetime.test.mjs | BASE-OWNED | base-failure-tests_v2_nx75_migration_fixture_lifetime.test.mjs.log |
+| `quest release compression preserves the public ESM API and practice observations` | tests/pages/build_pages.test.mjs | BASE-OWNED | base-failure-tests_pages_build_pages.test.mjs.log |
+| `đồ thị tham chiếu: import thiếu → báo; importmap; chú thích không tính` | tests/pages/build_pages.test.mjs | BASE-OWNED | base-failure-tests_pages_build_pages.test.mjs.log |
+| `kế hoạch dựng từ HEAD: không lỗi, không tệp cấm, không GLB IP_REMOVED, đủ cặp gốc/lite, version.json = HEAD` | tests/pages/build_pages.test.mjs | BASE-OWNED | base-failure-tests_pages_build_pages.test.mjs.log |
+| `kế hoạch dựng từ HEAD: phông woff2 + biểu tượng PNG là kind 'bin' (chép nguyên byte, không qua chuỗi UTF-8)` | tests/pages/build_pages.test.mjs | BASE-OWNED | base-failure-tests_pages_build_pages.test.mjs.log |
+| `buildPages (repo git tạm): tệp nhị phân trong dist TRÙNG TỪNG BYTE blob git; tệp không UTF-8 với đuôi lạ → TỪ CHỐI` | tests/pages/build_pages.test.mjs | BASE-OWNED | base-failure-tests_pages_build_pages.test.mjs.log |
+| `kế hoạch dựng với manifest cho phép audit/** → có lỗi, buildPages sẽ không ghi` | tests/pages/build_pages.test.mjs | BASE-OWNED | base-failure-tests_pages_build_pages.test.mjs.log |
+| `deploy_pages: giữ cổng cấm phát hành; khi được phép kiểm đăng nhập thì thoát 2, không lộ tài khoản` | tests/pages/build_pages.test.mjs | BASE-OWNED | base-failure-tests_pages_build_pages.test.mjs.log |
+| `gỡ chú thích bằng esbuild: js gỡ hết (giữ chuỗi giống chú thích), lib/ giữ giấy phép, HTML gỡ <!-- --> + chú thích script/style nội tuyến` | tests/pages/build_pages.test.mjs | BASE-OWNED | base-failure-tests_pages_build_pages.test.mjs.log |
+| `SDK Node instruction strings are not imports; real ws imports are blocked` | tests/pages/build_pages.test.mjs | BASE-OWNED | base-failure-tests_pages_build_pages.test.mjs.log |
+| `REL1 new URL directory bases are not file edges; file URLs and HTML directory links still are` | tests/pages/build_pages.test.mjs | BASE-OWNED | base-failure-tests_pages_build_pages.test.mjs.log |
+| `REL2 R2: only exact non-sign literals in js/act3d/chess-set-data.js are allowed` | tests/pages/rel2_release_blockers.test.mjs | BASE-OWNED | base-failure-tests_pages_rel2_release_blockers.test.mjs.log |
+| `REL2 R3: only exact non-sign literals in js/act3d/textures.js are allowed` | tests/pages/rel2_release_blockers.test.mjs | BASE-OWNED | base-failure-tests_pages_rel2_release_blockers.test.mjs.log |
+| `REL2 R4: only exact non-sign literals in js/guide.js are allowed` | tests/pages/rel2_release_blockers.test.mjs | BASE-OWNED | base-failure-tests_pages_rel2_release_blockers.test.mjs.log |
+| `REL2 OTHER ACT1F: only exact non-sign literals in js/act3d/chess-pieces.js are allowed` | tests/pages/rel2_release_blockers.test.mjs | BASE-OWNED | base-failure-tests_pages_rel2_release_blockers.test.mjs.log |
+| `REL2 scoped sign exceptions never allow the same literal in another file` | tests/pages/rel2_release_blockers.test.mjs | BASE-OWNED | base-failure-tests_pages_rel2_release_blockers.test.mjs.log |
+| `REL2 fishing source has no missing module or static asset reference` | tests/pages/rel2_release_blockers.test.mjs | BASE-OWNED | base-failure-tests_pages_rel2_release_blockers.test.mjs.log |
+| `REL2 R7: the real planBuild text path strips fixture references from the release` | tests/pages/rel2_release_blockers.test.mjs | BASE-OWNED | base-failure-tests_pages_rel2_release_blockers.test.mjs.log |
+| `REL2 R7 guard: all shipped references resolving into tests/ are refused, even unreferenced modules` | tests/pages/rel2_release_blockers.test.mjs | BASE-OWNED | base-failure-tests_pages_rel2_release_blockers.test.mjs.log |
+| `REL2 R7 guard: an exact include cannot ship a file under tests/` | tests/pages/rel2_release_blockers.test.mjs | BASE-OWNED | base-failure-tests_pages_rel2_release_blockers.test.mjs.log |
+| `safe IDs Unicode round-trip collision detection, no truncation and unsafe paths` | tests/voice_qa/contracts.test.mjs | BASE-OWNED | base-failure-tests_voice_qa_contracts.test.mjs.log |
+| `containment rejects a generation root reached through a symlink ancestor` | tests/voice_qa/contracts.test.mjs | BASE-OWNED | base-failure-tests_voice_qa_contracts.test.mjs.log |
 | `citygen data is identical with geometry skipping on/off on 128 seeded real RB records` | tests/gfx_xb2c_citygen.test.mjs | BASE-OWNED | focused-base.log |
+| `browser world cache: reload after streamed LOD0 has hits and no worker/cache/GL timeouts` | tests/gfx_xb2c_health.test.mjs | UNCLASSIFIED | base-failure-tests_gfx_xb2c_health.test.mjs.log |
 | `XB3 is isolated, worker-safe helpers and checked r186 shader targets` | tests/gfx_xb3_static.test.mjs | BASE-OWNED | focused-base.log |
+
+Failure audit: 85 distinct names are BASE-OWNED; 1 remain UNCLASSIFIED. 82 static failure records match declaration, error class/code and assertion site. The two module-level imports have the same MODULE_NOT_FOUND head and producer site; the nested NX21 parent has the same 24 failing child assertions. special-failure-proof.json pass=true; failure-detail-comparison.json contains the individual fingerprints. Health ownership requires a clean baseline plus the same error/site/profile, which the interrupted baseline does not supply. The original clean candidate health failure remains UNCLASSIFIED; it is never labelled base-owned by name alone.
 
 New Gate B unit result: 28/28 pass, zero skip. The exact final test on the untouched archive fails with ERR_MODULE_NOT_FOUND because `tools/qa/gfx/xb2chfu_gateb.mjs` is absent at the job base; `gateb-fails-on-base.json/log` records that negative control. Independent blind/edge reviews were read-only and used no browser; retained fixes and disposition are in `review-triage.md`.
 
@@ -450,44 +479,4 @@ Repository changes are limited to the new Gate B tool/test, this report, the sin
 
 Commit subjects damaged by an early shell encoding conversion were corrected only within this job’s unpublished linear commits; tree hashes were preserved. `commit-message-repair.json` records the mapping. Every phase commit retains the required coauthor trailer.
 
-
-### Untouched-baseline progress (2026-11-11T13:02:28.265Z)
-
-Per-file observations from the clean detached job-start worktree; final named classification follows after all bounded attempts.
-
-| File | Baseline exit | Failing names observed | Raw evidence |
-| --- | --- | --- | --- |
-| tests/a1_release_guard.test.mjs | 1 | 1 | base-failure-tests_a1_release_guard.test.mjs.log |
-| tests/e10_hermetic_census.test.mjs | 1 | 1 | base-failure-tests_e10_hermetic_census.test.mjs.log |
-| tests/gfx_ktx2.test.mjs | 1 | 1 | base-failure-tests_gfx_ktx2.test.mjs.log |
-| tests/gfx_x0es2_publication.test.mjs | 1 | 1 | base-failure-tests_gfx_x0es2_publication.test.mjs.log |
-| tests/gfx_x0es3_repairs.test.mjs | 1 | 1 | base-failure-tests_gfx_x0es3_repairs.test.mjs.log |
-| tests/net/nx79_road_scope_lifetime.test.mjs | 1 | 1 | base-failure-tests_net_nx79_road_scope_lifetime.test.mjs.log |
-| tests/nx87_overlap_fixture_contract.test.mjs | 1 | 5 | base-failure-tests_nx87_overlap_fixture_contract.test.mjs.log |
-| tests/pages/build_pages.test.mjs | 1 | 10 | base-failure-tests_pages_build_pages.test.mjs.log |
-| tests/pages/rel2_release_blockers.test.mjs | 1 | 9 | base-failure-tests_pages_rel2_release_blockers.test.mjs.log |
-| tests/v2/g3a_isolation.test.mjs | 1 | 1 | base-failure-tests_v2_g3a_isolation.test.mjs.log |
-| tests/v2/g3c_isolation.test.mjs | 1 | 1 | base-failure-tests_v2_g3c_isolation.test.mjs.log |
-| tests/v2/g7_schema.test.mjs | 1 | 2 | base-failure-tests_v2_g7_schema.test.mjs.log |
-
-
-### Untouched-baseline progress (2026-11-11T13:07:43.255Z)
-
-Per-file observations from the clean detached job-start worktree; final named classification follows after all bounded attempts.
-
-| File | Baseline exit | Failing names observed | Raw evidence |
-| --- | --- | --- | --- |
-| tests/v2/i1e_activation.test.mjs | 1 | 6 | base-failure-tests_v2_i1e_activation.test.mjs.log |
-| tests/v2/nx07_migration_scope.test.mjs | 1 | 3 | base-failure-tests_v2_nx07_migration_scope.test.mjs.log |
-| tests/v2/nx21_port_isolation.test.mjs | 1 | 30 | base-failure-tests_v2_nx21_port_isolation.test.mjs.log |
-| tests/v2/nx47_layout_provenance.test.mjs | 1 | 2 | base-failure-tests_v2_nx47_layout_provenance.test.mjs.log |
-| tests/v2/nx48_asset_manifest.test.mjs | 1 | 3 | base-failure-tests_v2_nx48_asset_manifest.test.mjs.log |
-| tests/v2/nx75_migration_fixture_lifetime.test.mjs | 1 | 5 | base-failure-tests_v2_nx75_migration_fixture_lifetime.test.mjs.log |
-| tests/voice_qa/contracts.test.mjs | 1 | 2 | base-failure-tests_voice_qa_contracts.test.mjs.log |
-| tests/gfx_xb2c_citygen.test.mjs | 1 | 1 | base-failure-tests_gfx_xb2c_citygen.test.mjs.log |
-| tests/gfx_xb3_static.test.mjs | 1 | 1 | base-failure-tests_gfx_xb3_static.test.mjs.log |
-
-
-Focused complete-set repeat after baseline: exit=1, clean=false. The earlier 30min resource window launched no repeat browser; original overlapped attempt remains diagnostic.
-
-STATUS: NO-GO: OFF identity/health/final test verification unfinished; Gate B acceptance still being evaluated
+STATUS: NO-GO: A4 worker/cache health; Gate B 1 (tier/profile mismatch; context/renderer DPR mismatch; drawing-buffer size mismatch); Gate B 2 (actual capture environment/renderer settings missing or mismatched; OFF/ON actual camera/settings mismatch; actual capture viewport/DPR/drawing-buffer mismatch); Gate B 3 (resident LOD0 cells below ten); Gate B 6 (reload profile does not match lane); A5 clean focused set unmeasured / health failure unclassified
