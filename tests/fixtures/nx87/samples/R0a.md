@@ -1,0 +1,16 @@
+Out of scope (owned by other packages; do not produce or edit): the CITYX generator and its region config (`tools/gen_cityx.mjs`, `tools/cityx_detail.mjs`: XB8b, then R1), cell payloads `content/cityx/**` (XB8b/R1/R2), ring sample sectors and the binding ring budget row in `js/gfx/budget.js` (XB8c), district mix and placement maps (XD7, Claude Design), v2 content rows `content/v2/**` (R1/R2, G8, G15), `tools/process_osm.mjs` and `js/mapdata.js` (E3 lineage), any change of the terrain model `js/terrain.js`. Where you need logic from those files, PORT the small pure part into your tool and prove parity with a test.
+- `tools/process_osm.mjs:6-8`: `LON0 = 106.68182, LAT0 = 20.85750`, `UX = 111320·cos(LAT0°)`, `UZ = 110574`; x = (lon − LON0)·UX, z = −(lat − LAT0)·UZ (metres, +x east, +z SOUTH, origin = Nhà hát lớn). The same constants appear at `tools/gen_cityx.mjs:299` and `tools/gfx/xb1_lib/data.mjs:33`.
+- Radii in use today: core roadnet and signalling 1600; RB "band" buildings 1600–1750 (`tools/gen_cityx.mjs:290`); Overture CITYX buildings need centroid r > 1750 (`:307`); CITYX roads start at r ≥ 1850 and alleys at r ≥ 1760 (`tools/process_osm.mjs:32`); `content/cityx/manifest.json` `roadAudit.roadSeam` = 1849; the CITYX generator emits roadnet out to `emitRadius:5100` (`tools/gen_cityx.mjs:253`). CITYX lies entirely inside ring A (its farthest bounds corner is at r = 5131).
+  - `groundHeightNoDeck` (:318-336), `isWater` = `groundHeightNoDeck < 0.25` (:344). No three.js import: it runs in node (the CITYX generator imports it, `tools/gen_cityx.mjs:12`).
+- `tools/ci_brand_grep.mjs:29` exports `brandHits(text)`. It returns an **array** of `{index, text}` hits (`:45`: `return [...hits.values()].sort(…)`; the existing tests use `.length`): test with `.length > 0` or `assert.deepEqual(brandHits(text), [])`, NEVER `.size` (always undefined on an array). Importing the module only reads `tools/data/brand_denylist_extra.json` (`:9`). Speed on the host: about 50 ms per MB of text. Its CLI scans only `js/**/*.js` (:180-181), so it does NOT see your data files: scan them yourself. On base the CLI already reports hits (XB1 report): compare with base, never "fix" it.
+  - the projection constants equal the numbers parsed from the text of `tools/process_osm.mjs:6-8` and `tools/gen_cityx.mjs:299`;
+- **May create:**
+  - `tools/data/ring_{common,sectors,water,roads,features,terrain,validate,build_osm}.mjs` (+ `tools/data/ring_lib/**` helpers);
+  - `tools/data/ring/**` (generated, committed, within the caps);
+  - `tests/ring_prep_{common,roads,water,osm_data}.test.mjs`, `tests/fixtures/ring_prep/**` (≤ 200 KB per file, ≤ 600 KB in total);
+  - `docs/R0a_REPORT.md`, `docs/ring/R0_DATA.md`;
+  - `KNOWLEDGE.md`: append only.
+- **Must NOT edit:** EVERY existing file except `KNOWLEDGE.md`. In particular:
+  - all of `js/**` (`js/mapdata.js`, `js/terrain.js`, `js/cityx_*.js`, `js/gfx/**`);
+  - `tools/process_osm.mjs`, `tools/data/cityx_osm.mjs`, `tools/gen_cityx.mjs`, `tools/cityx_detail.mjs`, `tools/process_buildings.mjs`, `tools/waterbfs.mjs`, `tools/build_pages.mjs`, `tools/pages_manifest.json`, `tools/gfx/**`, `tools/qa/**`;
+   - `git diff --quiet noibo -- js server content assets lib tools/process_osm.mjs tools/gen_cityx.mjs tools/cityx_detail.mjs tools/data/cityx_osm.mjs tools/waterbfs.mjs` succeeds;
