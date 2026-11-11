@@ -105,6 +105,55 @@ test('malformed Unicode is found in both languages; valid supplementary and deco
   ]);
 });
 
+test('question punctuation passes without evidence of damaged letters', async () => {
+  const { scanContentPairs } = await api();
+  const file = 'content/questions.json';
+  const fixture = JSON.parse(read('unicode.json'));
+  assert.deepEqual(scanContentPairs(fixture.rows.slice(7), { file }), []);
+  const rows = [
+    { vi: 'Chọn', en: 'Who?Me' },
+    { vi: 'Chọn', en: 'Really??' },
+    { vi: 'Chọn', en: 'What?Now??' },
+    { vi: 'Chọn', en: 'Really?? 😀 —' },
+    { vi: 'Chọn?', en: 'Choose?' },
+    { vi: 'Hải Phòng ??', en: 'Hải Phòng ??' },
+    { vi: 'xChoose ChooseMore', en: 'Ch?ose' },
+  ];
+  for (const row of rows) {
+    assert.deepEqual(scanContentPairs(row, { file }), [], JSON.stringify(row));
+    assert.deepEqual(scanContentPairs({ vi: row.en, en: row.vi }, { file }), [], 'punctuation in either language must pass');
+  }
+});
+
+test('question damage requires non-ASCII letter context or a matching intact twin word', async () => {
+  const { scanContentPairs } = await api();
+  const file = 'content/questions.json';
+  for (const [damaged, twin] of [
+    ['Ch?ose', 'Choose'],
+    ['Please Ch?ose now', 'Now Choose, please!'],
+    ['Ch??se', 'Choose'],
+    ['Ch?n', 'Chọn'],
+    ['Ch?on Hải Phòng', 'Choose in Hai Phong'],
+    ['Chọn??', 'Chọn'],
+    ['Cho\u0300?n', 'Choose'],
+    ['Ch?ọn'],
+  ]) {
+    const row = { vi: damaged, en: twin ?? 'Choose' };
+    assert.deepEqual(scanContentPairs(row, { file }).map(f => f.code), ['INVALID_UNICODE_VI'], damaged);
+    assert.deepEqual(scanContentPairs({ vi: row.en, en: row.vi }, { file }).map(f => f.code), ['INVALID_UNICODE_EN'], damaged);
+  }
+  assert.deepEqual(scanContentPairs({ vi: 'Ch?ọn' }, { file }).map(f => f.code), ['INVALID_UNICODE_VI', 'MISSING_EN']);
+});
+
+test('surrogates, replacement characters and mojibake remain invalid in either language', async () => {
+  const { scanContentPairs } = await api();
+  const file = 'content/unicode.json';
+  for (const damaged of ['\ud800', '\udc00', 'Ch\ufffdn', '\u00e1\u00ba', '\u00e1\u00bb', '\u00c4\u2018']) {
+    assert.deepEqual(scanContentPairs({ vi: damaged, en: 'Choose' }, { file }).map(f => f.code), ['INVALID_UNICODE_VI']);
+    assert.deepEqual(scanContentPairs({ vi: 'Choose', en: damaged }, { file }).map(f => f.code), ['INVALID_UNICODE_EN']);
+  }
+});
+
 test('CLI and API agree on the strict fixture and output is byte stable', async t => {
   const { auditContent } = await api();
   const dir = sandbox(t);
