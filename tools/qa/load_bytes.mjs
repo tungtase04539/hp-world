@@ -170,8 +170,9 @@ async function main() {
   const baselinePath = path.resolve(options.get('--baseline') || 'tools/qa/load_bytes_baseline.json');
   const readJSON = async filename => JSON.parse(await fs.readFile(filename, 'utf8'));
   if (options.has('--check')) {
-    if (!options.has('--measurement')) throw Error('--check requires --measurement');
-    const verdict = checkLoadBytes(await readJSON(options.get('--measurement')), await readJSON(baselinePath), options.has('--margin') ? Number(options.get('--margin')) : 0.05);
+    // Without --measurement the baseline is checked against itself: validates the table (null/invalid bytes fail closed).
+    const baseline = await readJSON(baselinePath);
+    const verdict = checkLoadBytes(options.has('--measurement') ? await readJSON(options.get('--measurement')) : baseline, baseline, options.has('--margin') ? Number(options.get('--margin')) : 0.05);
     console.log(JSON.stringify(verdict)); if (!verdict.ok) process.exitCode = 1; return;
   }
   if (options.has('--margin')) throw Error('--capture uses the fixed plan engineering margin of 0.05');

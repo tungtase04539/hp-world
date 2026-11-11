@@ -172,7 +172,7 @@ test('local blob bodies are retained as non-wire inventory; missing HTTP encoded
 });
 
 test('tool import needs neither browser/dependencies nor capture environment and opens no resources', () => {
-  const modulePath = fileURLToPath(toolURL);
+  const modulePath = toolURL.href;
   const result = spawnSync(process.execPath, ['--input-type=module', '-e', 'await import(process.argv[2]); console.log("import-safe")', 'nx138-import-parent', modulePath], {
     encoding: 'utf8', timeout: 10000, env: { ...process.env, CHROME_PATH: '/missing-nx138-browser', PW_PATH: '/missing-nx138-dependency' },
   });
