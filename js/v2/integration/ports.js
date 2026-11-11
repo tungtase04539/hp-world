@@ -2,6 +2,7 @@ import {createSession} from '../../net/session.js';
 import {resolveServer} from '../../server-config.js';
 import {RULE_TABLE_SCHEMAS,validateRuleTable} from '../../shared/v2/index.js';
 import {freezeData} from '../../shared/v2/econ.js';
+import {composeShopWorldTables} from '../../shared/v2/world/shop_catalog.js';
 import {validateRunningTable} from '../../shared/v2/fleet.js';
 import {fromInterim} from '../../shared/v2/npc80/convert.js';
 import {npcStateAt} from '../../shared/v2/npc_schedule.js';
@@ -9,6 +10,8 @@ import {busPlan,ferryPlan} from '../../shared/v2/world/schedule.js';
 import {zoneOf} from '../../shared/v2/world/objects.js';
 import {loadSoContent} from '../so_http.js';
 import {loadV2Story} from '../story_content.js';
+
+export const I1_SHOP_WORLD_VERSION = 'shop-world/1';
 
 const root=new URL('../../../',import.meta.url);
 const tableNames=Object.freeze(['economy','shops','fleet','jobs','ranks','houses','furniture','places','needs',
@@ -59,7 +62,9 @@ export function createI1Content({fetch:http=globalThis.fetch,signal,timeoutMs=30
   return Object.freeze({json,response,paths:()=>Object.freeze([...files.keys()].sort()),
     preflight(){return preflight??=(async()=>{
       const values=await Promise.all(tableNames.map(name=>json(`content/v2/${name}.json`)));
-      const tables=Object.fromEntries(tableNames.map((name,i)=>[name==='fleet_running'?'running':name,values[i]]));
+      let tables=Object.fromEntries(tableNames.map((name,i)=>[name==='fleet_running'?'running':name,values[i]]));
+      const shopWorld=await json('content/v2/shop_world.json');
+      tables=composeShopWorldTables(tables,shopWorld);
       if(validateRunningTable(tables.running,tables)!==true)throw Error('i1_content_unavailable:content/v2/fleet_running.json:invalid_running_table');
       for(const [name,check]of [
         ['transit',v=>Array.isArray(v.routes)&&v.routes.length&&v.routes.every(r=>Array.isArray(r.stops)&&r.stops.length)],
