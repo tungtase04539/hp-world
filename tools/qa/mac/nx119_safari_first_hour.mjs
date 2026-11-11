@@ -709,7 +709,7 @@ async function selfTest() {
   });
   await check('asset commit alone never bypasses the required ancestry proof',async()=>{
     const fs={readFileSync:()=>`export const ASSETS_SHA = '${'a'.repeat(40)}';`};
-    const {default:path}=await import('node:path');
+    const path=(await import('node:path')).posix;
     const fake={fs,path,record:()=>{},git:args=>{if(args[0]==='rev-parse')throw Error('ref absent');return '';}};
     await assert.rejects(()=>assetPreflight(fake,'/owned','base'),/no permitted assets-storage ref/);
     fake.git=args=>args[0]==='rev-parse'?'b'.repeat(40):'';
@@ -718,7 +718,7 @@ async function selfTest() {
     await assert.rejects(()=>assetPreflight(fake,'/owned','base'),/game inputs differ/);
   });
   const virtualLock=async()=>{
-    const {default:path}=await import('node:path'),dirs=new Set(['/virtual']),files=new Map(),events=[],live=new Set([process.pid]);
+    const path=(await import('node:path')).posix,dirs=new Set(['/virtual']),files=new Map(),events=[],live=new Set([process.pid]);
     let serial=0,onMkdir=()=>{};
     const error=code=>Object.assign(Error(code),{code});
     const fs={
