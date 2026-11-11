@@ -1,0 +1,1600 @@
+{
+  "base": "77cdb59e00a3552c144a5d836c38abb27dd05b00",
+  "seed": 20261105,
+  "cases": [
+    {
+      "sequence": 0,
+      "step": 0,
+      "request": {
+        "requestId": "s0_0",
+        "buyer": "A",
+        "seller": "B",
+        "kind": "eat",
+        "now": 1793865600000,
+        "sameDevice": true,
+        "sellerRank": "hoc_viec",
+        "seconds": 480,
+        "quality": 1.3125467292265967,
+        "quotedPrice": 35349,
+        "priceFactor": 1.13327551279217,
+        "routeVerified": true,
+        "earnedToday": 3500000,
+        "minutesWorkedToday": 240,
+        "dailyCap": 3500000,
+        "modifiers": [
+          0.08400801843963564
+        ],
+        "afkMs": 0,
+        "groupRealPlayers": 1
+      },
+      "input": {
+        "accounts": {
+          "A": {
+            "wallet": 0,
+            "till": 0,
+            "earnedPassive": {},
+            "shopLevel": 2,
+            "shops": [
+              {
+                "place": "front",
+                "open": true
+              }
+            ],
+            "fleet": []
+          },
+          "B": {
+            "wallet": 0,
+            "till": 0,
+            "earnedPassive": {},
+            "shopLevel": 1,
+            "shops": [
+              {
+                "place": "cart",
+                "open": true
+              }
+            ],
+            "fleet": []
+          },
+          "C": {
+            "wallet": 0,
+            "till": 0,
+            "earnedPassive": {},
+            "shopLevel": 4,
+            "shops": [
+              {
+                "place": "front",
+                "open": true
+              }
+            ],
+            "fleet": []
+          }
+        },
+        "log": [],
+        "rentals": [],
+        "receipts": {}
+      },
+      "result": {
+        "ok": false,
+        "code": "insufficient_funds"
+      }
+    },
+    {
+      "sequence": 0,
+      "step": 4,
+      "request": {
+        "requestId": "s0_4",
+        "buyer": "B",
+        "seller": "C",
+        "kind": "tour",
+        "now": 1793866080000,
+        "sameDevice": false,
+        "sellerRank": "chu",
+        "seconds": 390,
+        "quality": 1.1631127778673545,
+        "quotedPrice": 0,
+        "priceFactor": 1.059627819620073,
+        "routeVerified": true,
+        "earnedToday": 3500000,
+        "minutesWorkedToday": 240,
+        "dailyCap": 3500000,
+        "modifiers": [
+          0.010812597302719952
+        ],
+        "afkMs": 0,
+        "groupRealPlayers": 1
+      },
+      "input": {
+        "accounts": {
+          "A": {
+            "wallet": 0,
+            "till": 0,
+            "earnedPassive": {},
+            "shopLevel": 2,
+            "shops": [
+              {
+                "place": "front",
+                "open": true
+              }
+            ],
+            "fleet": []
+          },
+          "B": {
+            "wallet": 0,
+            "till": 0,
+            "earnedPassive": {},
+            "shopLevel": 1,
+            "shops": [
+              {
+                "place": "cart",
+                "open": true
+              }
+            ],
+            "fleet": []
+          },
+          "C": {
+            "wallet": 0,
+            "till": 0,
+            "earnedPassive": {},
+            "shopLevel": 4,
+            "shops": [
+              {
+                "place": "front",
+                "open": true
+              }
+            ],
+            "fleet": []
+          }
+        },
+        "log": [],
+        "rentals": [],
+        "receipts": {}
+      },
+      "result": {
+        "ok": true,
+        "state": {
+          "accounts": {
+            "A": {
+              "wallet": 0,
+              "till": 0,
+              "earnedPassive": {},
+              "shopLevel": 2,
+              "shops": [
+                {
+                  "place": "front",
+                  "open": true
+                }
+              ],
+              "fleet": []
+            },
+            "B": {
+              "wallet": 0,
+              "till": 0,
+              "earnedPassive": {},
+              "shopLevel": 1,
+              "shops": [
+                {
+                  "place": "cart",
+                  "open": true
+                }
+              ],
+              "fleet": []
+            },
+            "C": {
+              "wallet": 9679,
+              "till": 0,
+              "earnedPassive": {
+                "2026-11-05": 0
+              },
+              "shopLevel": 4,
+              "shops": [
+                {
+                  "place": "front",
+                  "open": true
+                }
+              ],
+              "fleet": []
+            }
+          },
+          "log": [
+            {
+              "buyer": "B",
+              "seller": "C",
+              "kind": "tour",
+              "vnDay": "2026-11-05",
+              "counted": true,
+              "requestId": "s0_4"
+            }
+          ],
+          "rentals": [],
+          "receipts": {
+            "s0_4": {
+              "fingerprint": "[[\"afkMs\",0],[\"buyer\",\"B\"],[\"dailyCap\",3500000],[\"earnedToday\",3500000],[\"groupRealPlayers\",1],[\"kind\",\"tour\"],[\"minutesWorkedToday\",240],[\"modifiers\",[0.010812597302719952]],[\"priceFactor\",1.059627819620073],[\"quality\",1.1631127778673545],[\"quotedPrice\",0],[\"requestId\",\"s0_4\"],[\"routeVerified\",true],[\"sameDevice\",false],[\"seconds\",390],[\"seller\",\"C\"],[\"sellerRank\",\"chu\"]]",
+              "payment": {
+                "buyerPays": 0,
+                "sellerGets": 9679,
+                "intoTill": 0,
+                "buyerEffect": true,
+                "counted": true
+              }
+            }
+          }
+        },
+        "payment": {
+          "buyerPays": 0,
+          "sellerGets": 9679,
+          "intoTill": 0,
+          "buyerEffect": true,
+          "counted": true
+        },
+        "replayed": false
+      }
+    },
+    {
+      "sequence": 0,
+      "step": 14,
+      "request": {
+        "requestId": "s0_14",
+        "buyer": "C",
+        "seller": "A",
+        "kind": "repair",
+        "now": 1793952720000,
+        "sameDevice": false,
+        "sellerRank": "tho",
+        "seconds": 452,
+        "quality": 0.5000111175468192,
+        "quotedPrice": 590,
+        "priceFactor": 0.8017843566834927,
+        "routeVerified": true,
+        "earnedToday": 3500000,
+        "minutesWorkedToday": 240,
+        "dailyCap": 3500000,
+        "modifiers": [
+          0.10745362197048963
+        ],
+        "afkMs": 0,
+        "groupRealPlayers": 1
+      },
+      "input": {
+        "accounts": {
+          "A": {
+            "wallet": 0,
+            "till": 0,
+            "earnedPassive": {},
+            "shopLevel": 2,
+            "shops": [
+              {
+                "place": "front",
+                "open": true
+              }
+            ],
+            "fleet": []
+          },
+          "B": {
+            "wallet": 0,
+            "till": 0,
+            "earnedPassive": {},
+            "shopLevel": 1,
+            "shops": [
+              {
+                "place": "cart",
+                "open": true
+              }
+            ],
+            "fleet": []
+          },
+          "C": {
+            "wallet": 9679,
+            "till": 0,
+            "earnedPassive": {
+              "2026-11-05": 0,
+              "2026-11-06": 0
+            },
+            "shopLevel": 4,
+            "shops": [
+              {
+                "place": "front",
+                "open": true
+              }
+            ],
+            "fleet": []
+          }
+        },
+        "log": [
+          {
+            "buyer": "B",
+            "seller": "C",
+            "kind": "tour",
+            "vnDay": "2026-11-05",
+            "counted": true,
+            "requestId": "s0_4"
+          },
+          {
+            "buyer": "B",
+            "seller": "C",
+            "kind": "tour",
+            "vnDay": "2026-11-06",
+            "counted": false,
+            "requestId": "s0_10"
+          }
+        ],
+        "rentals": [],
+        "receipts": {
+          "s0_4": {
+            "fingerprint": "[[\"afkMs\",0],[\"buyer\",\"B\"],[\"dailyCap\",3500000],[\"earnedToday\",3500000],[\"groupRealPlayers\",1],[\"kind\",\"tour\"],[\"minutesWorkedToday\",240],[\"modifiers\",[0.010812597302719952]],[\"priceFactor\",1.059627819620073],[\"quality\",1.1631127778673545],[\"quotedPrice\",0],[\"requestId\",\"s0_4\"],[\"routeVerified\",true],[\"sameDevice\",false],[\"seconds\",390],[\"seller\",\"C\"],[\"sellerRank\",\"chu\"]]",
+            "payment": {
+              "buyerPays": 0,
+              "sellerGets": 9679,
+              "intoTill": 0,
+              "buyerEffect": true,
+              "counted": true
+            }
+          },
+          "s0_10": {
+            "fingerprint": "[[\"afkMs\",0],[\"buyer\",\"B\"],[\"dailyCap\",3500000],[\"earnedToday\",3500000],[\"groupRealPlayers\",1],[\"kind\",\"tour\"],[\"minutesWorkedToday\",240],[\"modifiers\",[0.16490121833048763]],[\"priceFactor\",1.1073955500498416],[\"quality\",0.8545577015029266],[\"quotedPrice\",0],[\"requestId\",\"s0_10\"],[\"routeVerified\",true],[\"sameDevice\",true],[\"seconds\",7],[\"seller\",\"C\"],[\"sellerRank\",\"hoc_viec\"]]",
+            "payment": {
+              "buyerPays": 0,
+              "sellerGets": 0,
+              "intoTill": 0,
+              "buyerEffect": true,
+              "counted": false
+            }
+          }
+        }
+      },
+      "result": {
+        "ok": true,
+        "state": {
+          "accounts": {
+            "A": {
+              "wallet": 5673,
+              "till": 0,
+              "earnedPassive": {
+                "2026-11-06": 0
+              },
+              "shopLevel": 2,
+              "shops": [
+                {
+                  "place": "front",
+                  "open": true
+                }
+              ],
+              "fleet": []
+            },
+            "B": {
+              "wallet": 0,
+              "till": 0,
+              "earnedPassive": {},
+              "shopLevel": 1,
+              "shops": [
+                {
+                  "place": "cart",
+                  "open": true
+                }
+              ],
+              "fleet": []
+            },
+            "C": {
+              "wallet": 9089,
+              "till": 0,
+              "earnedPassive": {
+                "2026-11-05": 0,
+                "2026-11-06": 0
+              },
+              "shopLevel": 4,
+              "shops": [
+                {
+                  "place": "front",
+                  "open": true
+                }
+              ],
+              "fleet": []
+            }
+          },
+          "log": [
+            {
+              "buyer": "B",
+              "seller": "C",
+              "kind": "tour",
+              "vnDay": "2026-11-05",
+              "counted": true,
+              "requestId": "s0_4"
+            },
+            {
+              "buyer": "B",
+              "seller": "C",
+              "kind": "tour",
+              "vnDay": "2026-11-06",
+              "counted": false,
+              "requestId": "s0_10"
+            },
+            {
+              "buyer": "C",
+              "seller": "A",
+              "kind": "repair",
+              "vnDay": "2026-11-06",
+              "counted": true,
+              "requestId": "s0_14"
+            }
+          ],
+          "rentals": [],
+          "receipts": {
+            "s0_4": {
+              "fingerprint": "[[\"afkMs\",0],[\"buyer\",\"B\"],[\"dailyCap\",3500000],[\"earnedToday\",3500000],[\"groupRealPlayers\",1],[\"kind\",\"tour\"],[\"minutesWorkedToday\",240],[\"modifiers\",[0.010812597302719952]],[\"priceFactor\",1.059627819620073],[\"quality\",1.1631127778673545],[\"quotedPrice\",0],[\"requestId\",\"s0_4\"],[\"routeVerified\",true],[\"sameDevice\",false],[\"seconds\",390],[\"seller\",\"C\"],[\"sellerRank\",\"chu\"]]",
+              "payment": {
+                "buyerPays": 0,
+                "sellerGets": 9679,
+                "intoTill": 0,
+                "buyerEffect": true,
+                "counted": true
+              }
+            },
+            "s0_10": {
+              "fingerprint": "[[\"afkMs\",0],[\"buyer\",\"B\"],[\"dailyCap\",3500000],[\"earnedToday\",3500000],[\"groupRealPlayers\",1],[\"kind\",\"tour\"],[\"minutesWorkedToday\",240],[\"modifiers\",[0.16490121833048763]],[\"priceFactor\",1.1073955500498416],[\"quality\",0.8545577015029266],[\"quotedPrice\",0],[\"requestId\",\"s0_10\"],[\"routeVerified\",true],[\"sameDevice\",true],[\"seconds\",7],[\"seller\",\"C\"],[\"sellerRank\",\"hoc_viec\"]]",
+              "payment": {
+                "buyerPays": 0,
+                "sellerGets": 0,
+                "intoTill": 0,
+                "buyerEffect": true,
+                "counted": false
+              }
+            },
+            "s0_14": {
+              "fingerprint": "[[\"afkMs\",0],[\"buyer\",\"C\"],[\"dailyCap\",3500000],[\"earnedToday\",3500000],[\"groupRealPlayers\",1],[\"kind\",\"repair\"],[\"minutesWorkedToday\",240],[\"modifiers\",[0.10745362197048963]],[\"priceFactor\",0.8017843566834927],[\"quality\",0.5000111175468192],[\"quotedPrice\",590],[\"requestId\",\"s0_14\"],[\"routeVerified\",true],[\"sameDevice\",false],[\"seconds\",452],[\"seller\",\"A\"],[\"sellerRank\",\"tho\"]]",
+              "payment": {
+                "buyerPays": 590,
+                "sellerGets": 5673,
+                "intoTill": 0,
+                "buyerEffect": true,
+                "counted": true
+              }
+            }
+          }
+        },
+        "payment": {
+          "buyerPays": 590,
+          "sellerGets": 5673,
+          "intoTill": 0,
+          "buyerEffect": true,
+          "counted": true
+        },
+        "replayed": false
+      }
+    },
+    {
+      "sequence": 1,
+      "step": 0,
+      "request": {
+        "requestId": "s1_0",
+        "buyer": "A",
+        "seller": "B",
+        "kind": "ride",
+        "now": 1793865600000,
+        "sameDevice": false,
+        "sellerRank": "tho_ca",
+        "seconds": 129,
+        "quality": 1.4232461884384975,
+        "quotedPrice": 21532,
+        "priceFactor": 0.9939110264182092,
+        "routeVerified": true,
+        "earnedToday": 0,
+        "minutesWorkedToday": 0,
+        "dailyCap": 3500000,
+        "modifiers": [
+          0.014390082331374288
+        ],
+        "afkMs": 0,
+        "groupRealPlayers": 1
+      },
+      "input": {
+        "accounts": {
+          "A": {
+            "wallet": 1998677862,
+            "till": 0,
+            "earnedPassive": {},
+            "shopLevel": 4,
+            "shops": [
+              {
+                "place": "cart",
+                "open": true
+              }
+            ],
+            "fleet": []
+          },
+          "B": {
+            "wallet": 1740951507,
+            "till": 0,
+            "earnedPassive": {},
+            "shopLevel": 2,
+            "shops": [
+              {
+                "place": "cart",
+                "open": true
+              }
+            ],
+            "fleet": [
+              {
+                "kind": "car",
+                "npcDriver": true
+              }
+            ]
+          },
+          "C": {
+            "wallet": 1779911520,
+            "till": 0,
+            "earnedPassive": {},
+            "shopLevel": 4,
+            "shops": [
+              {
+                "place": "stall",
+                "open": true
+              }
+            ],
+            "fleet": [
+              {
+                "kind": "small_truck",
+                "npcDriver": true
+              }
+            ]
+          }
+        },
+        "log": [],
+        "rentals": [],
+        "receipts": {}
+      },
+      "result": {
+        "ok": true,
+        "state": {
+          "accounts": {
+            "A": {
+              "wallet": 1998656330,
+              "till": 0,
+              "earnedPassive": {},
+              "shopLevel": 4,
+              "shops": [
+                {
+                  "place": "cart",
+                  "open": true
+                }
+              ],
+              "fleet": []
+            },
+            "B": {
+              "wallet": 1740967499,
+              "till": 0,
+              "earnedPassive": {
+                "2026-11-05": 0
+              },
+              "shopLevel": 2,
+              "shops": [
+                {
+                  "place": "cart",
+                  "open": true
+                }
+              ],
+              "fleet": [
+                {
+                  "kind": "car",
+                  "npcDriver": true
+                }
+              ]
+            },
+            "C": {
+              "wallet": 1779911520,
+              "till": 0,
+              "earnedPassive": {},
+              "shopLevel": 4,
+              "shops": [
+                {
+                  "place": "stall",
+                  "open": true
+                }
+              ],
+              "fleet": [
+                {
+                  "kind": "small_truck",
+                  "npcDriver": true
+                }
+              ]
+            }
+          },
+          "log": [
+            {
+              "buyer": "A",
+              "seller": "B",
+              "kind": "ride",
+              "vnDay": "2026-11-05",
+              "counted": true,
+              "requestId": "s1_0"
+            }
+          ],
+          "rentals": [],
+          "receipts": {
+            "s1_0": {
+              "fingerprint": "[[\"afkMs\",0],[\"buyer\",\"A\"],[\"dailyCap\",3500000],[\"earnedToday\",0],[\"groupRealPlayers\",1],[\"kind\",\"ride\"],[\"minutesWorkedToday\",0],[\"modifiers\",[0.014390082331374288]],[\"priceFactor\",0.9939110264182092],[\"quality\",1.4232461884384975],[\"quotedPrice\",21532],[\"requestId\",\"s1_0\"],[\"routeVerified\",true],[\"sameDevice\",false],[\"seconds\",129],[\"seller\",\"B\"],[\"sellerRank\",\"tho_ca\"]]",
+              "payment": {
+                "buyerPays": 21532,
+                "sellerGets": 15992,
+                "intoTill": 0,
+                "buyerEffect": true,
+                "counted": true
+              }
+            }
+          }
+        },
+        "payment": {
+          "buyerPays": 21532,
+          "sellerGets": 15992,
+          "intoTill": 0,
+          "buyerEffect": true,
+          "counted": true
+        },
+        "replayed": false
+      }
+    },
+    {
+      "sequence": 1,
+      "step": 2,
+      "request": {
+        "requestId": "s1_2",
+        "buyer": "C",
+        "seller": "A",
+        "kind": "photo",
+        "now": 1793865840000,
+        "sameDevice": true,
+        "sellerRank": "tho",
+        "seconds": 480,
+        "quality": 1.2448678846703842,
+        "quotedPrice": 36334,
+        "priceFactor": 1.0113800847902894,
+        "routeVerified": true,
+        "earnedToday": 27135,
+        "minutesWorkedToday": 0,
+        "dailyCap": 3500000,
+        "modifiers": [
+          0.07406289926730096
+        ],
+        "afkMs": 0,
+        "groupRealPlayers": 1
+      },
+      "input": {
+        "accounts": {
+          "A": {
+            "wallet": 1998683465,
+            "till": 0,
+            "earnedPassive": {
+              "2026-11-05": 0
+            },
+            "shopLevel": 4,
+            "shops": [
+              {
+                "place": "cart",
+                "open": true
+              }
+            ],
+            "fleet": []
+          },
+          "B": {
+            "wallet": 1740955983,
+            "till": 0,
+            "earnedPassive": {
+              "2026-11-05": 0
+            },
+            "shopLevel": 2,
+            "shops": [
+              {
+                "place": "cart",
+                "open": true
+              }
+            ],
+            "fleet": [
+              {
+                "kind": "car",
+                "npcDriver": true
+              }
+            ]
+          },
+          "C": {
+            "wallet": 1779911520,
+            "till": 0,
+            "earnedPassive": {},
+            "shopLevel": 4,
+            "shops": [
+              {
+                "place": "stall",
+                "open": true
+              }
+            ],
+            "fleet": [
+              {
+                "kind": "small_truck",
+                "npcDriver": true
+              }
+            ]
+          }
+        },
+        "log": [
+          {
+            "buyer": "A",
+            "seller": "B",
+            "kind": "ride",
+            "vnDay": "2026-11-05",
+            "counted": true,
+            "requestId": "s1_0"
+          },
+          {
+            "buyer": "B",
+            "seller": "A",
+            "kind": "repair",
+            "vnDay": "2026-11-05",
+            "counted": true,
+            "requestId": "s1_1"
+          }
+        ],
+        "rentals": [],
+        "receipts": {
+          "s1_0": {
+            "fingerprint": "[[\"afkMs\",0],[\"buyer\",\"A\"],[\"dailyCap\",3500000],[\"earnedToday\",0],[\"groupRealPlayers\",1],[\"kind\",\"ride\"],[\"minutesWorkedToday\",0],[\"modifiers\",[0.014390082331374288]],[\"priceFactor\",0.9939110264182092],[\"quality\",1.4232461884384975],[\"quotedPrice\",21532],[\"requestId\",\"s1_0\"],[\"routeVerified\",true],[\"sameDevice\",false],[\"seconds\",129],[\"seller\",\"B\"],[\"sellerRank\",\"tho_ca\"]]",
+            "payment": {
+              "buyerPays": 21532,
+              "sellerGets": 15992,
+              "intoTill": 0,
+              "buyerEffect": true,
+              "counted": true
+            }
+          },
+          "s1_1": {
+            "fingerprint": "[[\"afkMs\",0],[\"buyer\",\"B\"],[\"dailyCap\",3500000],[\"earnedToday\",0],[\"groupRealPlayers\",1],[\"kind\",\"repair\"],[\"minutesWorkedToday\",0],[\"modifiers\",[0.07412512600421906]],[\"priceFactor\",0.8222869689576329],[\"quality\",1.1368407839909196],[\"quotedPrice\",11516],[\"requestId\",\"s1_1\"],[\"routeVerified\",true],[\"sameDevice\",false],[\"seconds\",250],[\"seller\",\"A\"],[\"sellerRank\",\"tho_ca\"]]",
+            "payment": {
+              "buyerPays": 11516,
+              "sellerGets": 27135,
+              "intoTill": 0,
+              "buyerEffect": true,
+              "counted": true
+            }
+          }
+        }
+      },
+      "result": {
+        "ok": true,
+        "state": {
+          "accounts": {
+            "A": {
+              "wallet": 1998683465,
+              "till": 0,
+              "earnedPassive": {
+                "2026-11-05": 0
+              },
+              "shopLevel": 4,
+              "shops": [
+                {
+                  "place": "cart",
+                  "open": true
+                }
+              ],
+              "fleet": []
+            },
+            "B": {
+              "wallet": 1740955983,
+              "till": 0,
+              "earnedPassive": {
+                "2026-11-05": 0
+              },
+              "shopLevel": 2,
+              "shops": [
+                {
+                  "place": "cart",
+                  "open": true
+                }
+              ],
+              "fleet": [
+                {
+                  "kind": "car",
+                  "npcDriver": true
+                }
+              ]
+            },
+            "C": {
+              "wallet": 1779875186,
+              "till": 0,
+              "earnedPassive": {},
+              "shopLevel": 4,
+              "shops": [
+                {
+                  "place": "stall",
+                  "open": true
+                }
+              ],
+              "fleet": [
+                {
+                  "kind": "small_truck",
+                  "npcDriver": true
+                }
+              ]
+            }
+          },
+          "log": [
+            {
+              "buyer": "A",
+              "seller": "B",
+              "kind": "ride",
+              "vnDay": "2026-11-05",
+              "counted": true,
+              "requestId": "s1_0"
+            },
+            {
+              "buyer": "B",
+              "seller": "A",
+              "kind": "repair",
+              "vnDay": "2026-11-05",
+              "counted": true,
+              "requestId": "s1_1"
+            },
+            {
+              "buyer": "C",
+              "seller": "A",
+              "kind": "photo",
+              "vnDay": "2026-11-05",
+              "counted": false,
+              "requestId": "s1_2"
+            }
+          ],
+          "rentals": [],
+          "receipts": {
+            "s1_0": {
+              "fingerprint": "[[\"afkMs\",0],[\"buyer\",\"A\"],[\"dailyCap\",3500000],[\"earnedToday\",0],[\"groupRealPlayers\",1],[\"kind\",\"ride\"],[\"minutesWorkedToday\",0],[\"modifiers\",[0.014390082331374288]],[\"priceFactor\",0.9939110264182092],[\"quality\",1.4232461884384975],[\"quotedPrice\",21532],[\"requestId\",\"s1_0\"],[\"routeVerified\",true],[\"sameDevice\",false],[\"seconds\",129],[\"seller\",\"B\"],[\"sellerRank\",\"tho_ca\"]]",
+              "payment": {
+                "buyerPays": 21532,
+                "sellerGets": 15992,
+                "intoTill": 0,
+                "buyerEffect": true,
+                "counted": true
+              }
+            },
+            "s1_1": {
+              "fingerprint": "[[\"afkMs\",0],[\"buyer\",\"B\"],[\"dailyCap\",3500000],[\"earnedToday\",0],[\"groupRealPlayers\",1],[\"kind\",\"repair\"],[\"minutesWorkedToday\",0],[\"modifiers\",[0.07412512600421906]],[\"priceFactor\",0.8222869689576329],[\"quality\",1.1368407839909196],[\"quotedPrice\",11516],[\"requestId\",\"s1_1\"],[\"routeVerified\",true],[\"sameDevice\",false],[\"seconds\",250],[\"seller\",\"A\"],[\"sellerRank\",\"tho_ca\"]]",
+              "payment": {
+                "buyerPays": 11516,
+                "sellerGets": 27135,
+                "intoTill": 0,
+                "buyerEffect": true,
+                "counted": true
+              }
+            },
+            "s1_2": {
+              "fingerprint": "[[\"afkMs\",0],[\"buyer\",\"C\"],[\"dailyCap\",3500000],[\"earnedToday\",27135],[\"groupRealPlayers\",1],[\"kind\",\"photo\"],[\"minutesWorkedToday\",0],[\"modifiers\",[0.07406289926730096]],[\"priceFactor\",1.0113800847902894],[\"quality\",1.2448678846703842],[\"quotedPrice\",36334],[\"requestId\",\"s1_2\"],[\"routeVerified\",true],[\"sameDevice\",true],[\"seconds\",480],[\"seller\",\"A\"],[\"sellerRank\",\"tho\"]]",
+              "payment": {
+                "buyerPays": 36334,
+                "sellerGets": 0,
+                "intoTill": 0,
+                "buyerEffect": true,
+                "counted": false
+              }
+            }
+          }
+        },
+        "payment": {
+          "buyerPays": 36334,
+          "sellerGets": 0,
+          "intoTill": 0,
+          "buyerEffect": true,
+          "counted": false
+        },
+        "replayed": false
+      }
+    },
+    {
+      "sequence": 1,
+      "step": 4,
+      "request": {
+        "requestId": "s1_4",
+        "buyer": "B",
+        "seller": "C",
+        "kind": "fleet_rental",
+        "now": 1793866080000,
+        "sameDevice": false,
+        "sellerRank": "chu",
+        "seconds": 86400,
+        "quality": 0.9874984862981364,
+        "quotedPrice": 25000,
+        "priceFactor": 1.0444091815501453,
+        "routeVerified": true,
+        "earnedToday": 14852,
+        "minutesWorkedToday": 0,
+        "dailyCap": 3500000,
+        "modifiers": [
+          0.1549737280700356
+        ],
+        "afkMs": 0,
+        "groupRealPlayers": 1
+      },
+      "input": {
+        "accounts": {
+          "A": {
+            "wallet": 1998683465,
+            "till": 0,
+            "earnedPassive": {
+              "2026-11-05": 0
+            },
+            "shopLevel": 4,
+            "shops": [
+              {
+                "place": "cart",
+                "open": true
+              }
+            ],
+            "fleet": []
+          },
+          "B": {
+            "wallet": 1740955983,
+            "till": 0,
+            "earnedPassive": {
+              "2026-11-05": 0
+            },
+            "shopLevel": 2,
+            "shops": [
+              {
+                "place": "cart",
+                "open": true
+              }
+            ],
+            "fleet": [
+              {
+                "kind": "car",
+                "npcDriver": true
+              }
+            ]
+          },
+          "C": {
+            "wallet": 1779890038,
+            "till": 0,
+            "earnedPassive": {
+              "2026-11-05": 0
+            },
+            "shopLevel": 4,
+            "shops": [
+              {
+                "place": "stall",
+                "open": true
+              }
+            ],
+            "fleet": [
+              {
+                "kind": "small_truck",
+                "npcDriver": true
+              }
+            ]
+          }
+        },
+        "log": [
+          {
+            "buyer": "A",
+            "seller": "B",
+            "kind": "ride",
+            "vnDay": "2026-11-05",
+            "counted": true,
+            "requestId": "s1_0"
+          },
+          {
+            "buyer": "B",
+            "seller": "A",
+            "kind": "repair",
+            "vnDay": "2026-11-05",
+            "counted": true,
+            "requestId": "s1_1"
+          },
+          {
+            "buyer": "C",
+            "seller": "A",
+            "kind": "photo",
+            "vnDay": "2026-11-05",
+            "counted": false,
+            "requestId": "s1_2"
+          },
+          {
+            "buyer": "A",
+            "seller": "C",
+            "kind": "tour",
+            "vnDay": "2026-11-05",
+            "counted": true,
+            "requestId": "s1_3"
+          }
+        ],
+        "rentals": [],
+        "receipts": {
+          "s1_0": {
+            "fingerprint": "[[\"afkMs\",0],[\"buyer\",\"A\"],[\"dailyCap\",3500000],[\"earnedToday\",0],[\"groupRealPlayers\",1],[\"kind\",\"ride\"],[\"minutesWorkedToday\",0],[\"modifiers\",[0.014390082331374288]],[\"priceFactor\",0.9939110264182092],[\"quality\",1.4232461884384975],[\"quotedPrice\",21532],[\"requestId\",\"s1_0\"],[\"routeVerified\",true],[\"sameDevice\",false],[\"seconds\",129],[\"seller\",\"B\"],[\"sellerRank\",\"tho_ca\"]]",
+            "payment": {
+              "buyerPays": 21532,
+              "sellerGets": 15992,
+              "intoTill": 0,
+              "buyerEffect": true,
+              "counted": true
+            }
+          },
+          "s1_1": {
+            "fingerprint": "[[\"afkMs\",0],[\"buyer\",\"B\"],[\"dailyCap\",3500000],[\"earnedToday\",0],[\"groupRealPlayers\",1],[\"kind\",\"repair\"],[\"minutesWorkedToday\",0],[\"modifiers\",[0.07412512600421906]],[\"priceFactor\",0.8222869689576329],[\"quality\",1.1368407839909196],[\"quotedPrice\",11516],[\"requestId\",\"s1_1\"],[\"routeVerified\",true],[\"sameDevice\",false],[\"seconds\",250],[\"seller\",\"A\"],[\"sellerRank\",\"tho_ca\"]]",
+            "payment": {
+              "buyerPays": 11516,
+              "sellerGets": 27135,
+              "intoTill": 0,
+              "buyerEffect": true,
+              "counted": true
+            }
+          },
+          "s1_2": {
+            "fingerprint": "[[\"afkMs\",0],[\"buyer\",\"C\"],[\"dailyCap\",3500000],[\"earnedToday\",27135],[\"groupRealPlayers\",1],[\"kind\",\"photo\"],[\"minutesWorkedToday\",0],[\"modifiers\",[0.07406289926730096]],[\"priceFactor\",1.0113800847902894],[\"quality\",1.2448678846703842],[\"quotedPrice\",36334],[\"requestId\",\"s1_2\"],[\"routeVerified\",true],[\"sameDevice\",true],[\"seconds\",480],[\"seller\",\"A\"],[\"sellerRank\",\"tho\"]]",
+            "payment": {
+              "buyerPays": 36334,
+              "sellerGets": 0,
+              "intoTill": 0,
+              "buyerEffect": true,
+              "counted": false
+            }
+          },
+          "s1_3": {
+            "fingerprint": "[[\"afkMs\",0],[\"buyer\",\"A\"],[\"dailyCap\",3500000],[\"earnedToday\",0],[\"groupRealPlayers\",1],[\"kind\",\"tour\"],[\"minutesWorkedToday\",0],[\"modifiers\",[0.18130328850820662]],[\"priceFactor\",1.0357933756895363],[\"quality\",1.4571908346842974],[\"quotedPrice\",0],[\"requestId\",\"s1_3\"],[\"routeVerified\",false],[\"sameDevice\",false],[\"seconds\",142],[\"seller\",\"C\"],[\"sellerRank\",\"tho\"]]",
+            "payment": {
+              "buyerPays": 0,
+              "sellerGets": 14852,
+              "intoTill": 0,
+              "buyerEffect": true,
+              "counted": true
+            }
+          }
+        }
+      },
+      "result": {
+        "ok": true,
+        "state": {
+          "accounts": {
+            "A": {
+              "wallet": 1998683465,
+              "till": 0,
+              "earnedPassive": {
+                "2026-11-05": 0
+              },
+              "shopLevel": 4,
+              "shops": [
+                {
+                  "place": "cart",
+                  "open": true
+                }
+              ],
+              "fleet": []
+            },
+            "B": {
+              "wallet": 1740930983,
+              "till": 0,
+              "earnedPassive": {
+                "2026-11-05": 0
+              },
+              "shopLevel": 2,
+              "shops": [
+                {
+                  "place": "cart",
+                  "open": true
+                }
+              ],
+              "fleet": [
+                {
+                  "kind": "car",
+                  "npcDriver": true
+                }
+              ]
+            },
+            "C": {
+              "wallet": 1779890038,
+              "till": 15000,
+              "earnedPassive": {
+                "2026-11-05": 15000
+              },
+              "shopLevel": 4,
+              "shops": [
+                {
+                  "place": "stall",
+                  "open": true
+                }
+              ],
+              "fleet": [
+                {
+                  "kind": "small_truck",
+                  "npcDriver": true
+                }
+              ]
+            }
+          },
+          "log": [
+            {
+              "buyer": "A",
+              "seller": "B",
+              "kind": "ride",
+              "vnDay": "2026-11-05",
+              "counted": true,
+              "requestId": "s1_0"
+            },
+            {
+              "buyer": "B",
+              "seller": "A",
+              "kind": "repair",
+              "vnDay": "2026-11-05",
+              "counted": true,
+              "requestId": "s1_1"
+            },
+            {
+              "buyer": "C",
+              "seller": "A",
+              "kind": "photo",
+              "vnDay": "2026-11-05",
+              "counted": false,
+              "requestId": "s1_2"
+            },
+            {
+              "buyer": "A",
+              "seller": "C",
+              "kind": "tour",
+              "vnDay": "2026-11-05",
+              "counted": true,
+              "requestId": "s1_3"
+            },
+            {
+              "buyer": "B",
+              "seller": "C",
+              "kind": "fleet_rental",
+              "vnDay": "2026-11-05",
+              "counted": true,
+              "requestId": "s1_4"
+            }
+          ],
+          "rentals": [
+            {
+              "buyer": "B",
+              "seller": "C",
+              "from": 1793866080000,
+              "until": 1793952480000,
+              "requestId": "s1_4"
+            }
+          ],
+          "receipts": {
+            "s1_0": {
+              "fingerprint": "[[\"afkMs\",0],[\"buyer\",\"A\"],[\"dailyCap\",3500000],[\"earnedToday\",0],[\"groupRealPlayers\",1],[\"kind\",\"ride\"],[\"minutesWorkedToday\",0],[\"modifiers\",[0.014390082331374288]],[\"priceFactor\",0.9939110264182092],[\"quality\",1.4232461884384975],[\"quotedPrice\",21532],[\"requestId\",\"s1_0\"],[\"routeVerified\",true],[\"sameDevice\",false],[\"seconds\",129],[\"seller\",\"B\"],[\"sellerRank\",\"tho_ca\"]]",
+              "payment": {
+                "buyerPays": 21532,
+                "sellerGets": 15992,
+                "intoTill": 0,
+                "buyerEffect": true,
+                "counted": true
+              }
+            },
+            "s1_1": {
+              "fingerprint": "[[\"afkMs\",0],[\"buyer\",\"B\"],[\"dailyCap\",3500000],[\"earnedToday\",0],[\"groupRealPlayers\",1],[\"kind\",\"repair\"],[\"minutesWorkedToday\",0],[\"modifiers\",[0.07412512600421906]],[\"priceFactor\",0.8222869689576329],[\"quality\",1.1368407839909196],[\"quotedPrice\",11516],[\"requestId\",\"s1_1\"],[\"routeVerified\",true],[\"sameDevice\",false],[\"seconds\",250],[\"seller\",\"A\"],[\"sellerRank\",\"tho_ca\"]]",
+              "payment": {
+                "buyerPays": 11516,
+                "sellerGets": 27135,
+                "intoTill": 0,
+                "buyerEffect": true,
+                "counted": true
+              }
+            },
+            "s1_2": {
+              "fingerprint": "[[\"afkMs\",0],[\"buyer\",\"C\"],[\"dailyCap\",3500000],[\"earnedToday\",27135],[\"groupRealPlayers\",1],[\"kind\",\"photo\"],[\"minutesWorkedToday\",0],[\"modifiers\",[0.07406289926730096]],[\"priceFactor\",1.0113800847902894],[\"quality\",1.2448678846703842],[\"quotedPrice\",36334],[\"requestId\",\"s1_2\"],[\"routeVerified\",true],[\"sameDevice\",true],[\"seconds\",480],[\"seller\",\"A\"],[\"sellerRank\",\"tho\"]]",
+              "payment": {
+                "buyerPays": 36334,
+                "sellerGets": 0,
+                "intoTill": 0,
+                "buyerEffect": true,
+                "counted": false
+              }
+            },
+            "s1_3": {
+              "fingerprint": "[[\"afkMs\",0],[\"buyer\",\"A\"],[\"dailyCap\",3500000],[\"earnedToday\",0],[\"groupRealPlayers\",1],[\"kind\",\"tour\"],[\"minutesWorkedToday\",0],[\"modifiers\",[0.18130328850820662]],[\"priceFactor\",1.0357933756895363],[\"quality\",1.4571908346842974],[\"quotedPrice\",0],[\"requestId\",\"s1_3\"],[\"routeVerified\",false],[\"sameDevice\",false],[\"seconds\",142],[\"seller\",\"C\"],[\"sellerRank\",\"tho\"]]",
+              "payment": {
+                "buyerPays": 0,
+                "sellerGets": 14852,
+                "intoTill": 0,
+                "buyerEffect": true,
+                "counted": true
+              }
+            },
+            "s1_4": {
+              "fingerprint": "[[\"afkMs\",0],[\"buyer\",\"B\"],[\"dailyCap\",3500000],[\"earnedToday\",14852],[\"groupRealPlayers\",1],[\"kind\",\"fleet_rental\"],[\"minutesWorkedToday\",0],[\"modifiers\",[0.1549737280700356]],[\"priceFactor\",1.0444091815501453],[\"quality\",0.9874984862981364],[\"quotedPrice\",25000],[\"requestId\",\"s1_4\"],[\"routeVerified\",true],[\"sameDevice\",false],[\"seconds\",86400],[\"seller\",\"C\"],[\"sellerRank\",\"chu\"]]",
+              "payment": {
+                "buyerPays": 25000,
+                "sellerGets": 15000,
+                "intoTill": 15000,
+                "buyerEffect": true,
+                "counted": true
+              }
+            }
+          }
+        },
+        "payment": {
+          "buyerPays": 25000,
+          "sellerGets": 15000,
+          "intoTill": 15000,
+          "buyerEffect": true,
+          "counted": true
+        },
+        "replayed": false
+      }
+    },
+    {
+      "sequence": 1,
+      "step": 5,
+      "request": {
+        "requestId": "s1_5",
+        "buyer": "C",
+        "seller": "B",
+        "kind": "eat",
+        "now": 1793866200000,
+        "sameDevice": false,
+        "sellerRank": "tho_ca",
+        "seconds": 480,
+        "quality": 0.6902782530523837,
+        "quotedPrice": 18952,
+        "priceFactor": 1.10219394704327,
+        "routeVerified": true,
+        "earnedToday": 15992,
+        "minutesWorkedToday": 0,
+        "dailyCap": 3500000,
+        "modifiers": [
+          0.04812938440591097
+        ],
+        "afkMs": 0,
+        "groupRealPlayers": 1
+      },
+      "input": {
+        "accounts": {
+          "A": {
+            "wallet": 1998683465,
+            "till": 0,
+            "earnedPassive": {
+              "2026-11-05": 0
+            },
+            "shopLevel": 4,
+            "shops": [
+              {
+                "place": "cart",
+                "open": true
+              }
+            ],
+            "fleet": []
+          },
+          "B": {
+            "wallet": 1740930983,
+            "till": 0,
+            "earnedPassive": {
+              "2026-11-05": 0
+            },
+            "shopLevel": 2,
+            "shops": [
+              {
+                "place": "cart",
+                "open": true
+              }
+            ],
+            "fleet": [
+              {
+                "kind": "car",
+                "npcDriver": true
+              }
+            ]
+          },
+          "C": {
+            "wallet": 1779890038,
+            "till": 15000,
+            "earnedPassive": {
+              "2026-11-05": 15000
+            },
+            "shopLevel": 4,
+            "shops": [
+              {
+                "place": "stall",
+                "open": true
+              }
+            ],
+            "fleet": [
+              {
+                "kind": "small_truck",
+                "npcDriver": true
+              }
+            ]
+          }
+        },
+        "log": [
+          {
+            "buyer": "A",
+            "seller": "B",
+            "kind": "ride",
+            "vnDay": "2026-11-05",
+            "counted": true,
+            "requestId": "s1_0"
+          },
+          {
+            "buyer": "B",
+            "seller": "A",
+            "kind": "repair",
+            "vnDay": "2026-11-05",
+            "counted": true,
+            "requestId": "s1_1"
+          },
+          {
+            "buyer": "C",
+            "seller": "A",
+            "kind": "photo",
+            "vnDay": "2026-11-05",
+            "counted": false,
+            "requestId": "s1_2"
+          },
+          {
+            "buyer": "A",
+            "seller": "C",
+            "kind": "tour",
+            "vnDay": "2026-11-05",
+            "counted": true,
+            "requestId": "s1_3"
+          },
+          {
+            "buyer": "B",
+            "seller": "C",
+            "kind": "fleet_rental",
+            "vnDay": "2026-11-05",
+            "counted": true,
+            "requestId": "s1_4"
+          }
+        ],
+        "rentals": [
+          {
+            "buyer": "B",
+            "seller": "C",
+            "from": 1793866080000,
+            "until": 1793952480000,
+            "requestId": "s1_4"
+          }
+        ],
+        "receipts": {
+          "s1_0": {
+            "fingerprint": "[[\"afkMs\",0],[\"buyer\",\"A\"],[\"dailyCap\",3500000],[\"earnedToday\",0],[\"groupRealPlayers\",1],[\"kind\",\"ride\"],[\"minutesWorkedToday\",0],[\"modifiers\",[0.014390082331374288]],[\"priceFactor\",0.9939110264182092],[\"quality\",1.4232461884384975],[\"quotedPrice\",21532],[\"requestId\",\"s1_0\"],[\"routeVerified\",true],[\"sameDevice\",false],[\"seconds\",129],[\"seller\",\"B\"],[\"sellerRank\",\"tho_ca\"]]",
+            "payment": {
+              "buyerPays": 21532,
+              "sellerGets": 15992,
+              "intoTill": 0,
+              "buyerEffect": true,
+              "counted": true
+            }
+          },
+          "s1_1": {
+            "fingerprint": "[[\"afkMs\",0],[\"buyer\",\"B\"],[\"dailyCap\",3500000],[\"earnedToday\",0],[\"groupRealPlayers\",1],[\"kind\",\"repair\"],[\"minutesWorkedToday\",0],[\"modifiers\",[0.07412512600421906]],[\"priceFactor\",0.8222869689576329],[\"quality\",1.1368407839909196],[\"quotedPrice\",11516],[\"requestId\",\"s1_1\"],[\"routeVerified\",true],[\"sameDevice\",false],[\"seconds\",250],[\"seller\",\"A\"],[\"sellerRank\",\"tho_ca\"]]",
+            "payment": {
+              "buyerPays": 11516,
+              "sellerGets": 27135,
+              "intoTill": 0,
+              "buyerEffect": true,
+              "counted": true
+            }
+          },
+          "s1_2": {
+            "fingerprint": "[[\"afkMs\",0],[\"buyer\",\"C\"],[\"dailyCap\",3500000],[\"earnedToday\",27135],[\"groupRealPlayers\",1],[\"kind\",\"photo\"],[\"minutesWorkedToday\",0],[\"modifiers\",[0.07406289926730096]],[\"priceFactor\",1.0113800847902894],[\"quality\",1.2448678846703842],[\"quotedPrice\",36334],[\"requestId\",\"s1_2\"],[\"routeVerified\",true],[\"sameDevice\",true],[\"seconds\",480],[\"seller\",\"A\"],[\"sellerRank\",\"tho\"]]",
+            "payment": {
+              "buyerPays": 36334,
+              "sellerGets": 0,
+              "intoTill": 0,
+              "buyerEffect": true,
+              "counted": false
+            }
+          },
+          "s1_3": {
+            "fingerprint": "[[\"afkMs\",0],[\"buyer\",\"A\"],[\"dailyCap\",3500000],[\"earnedToday\",0],[\"groupRealPlayers\",1],[\"kind\",\"tour\"],[\"minutesWorkedToday\",0],[\"modifiers\",[0.18130328850820662]],[\"priceFactor\",1.0357933756895363],[\"quality\",1.4571908346842974],[\"quotedPrice\",0],[\"requestId\",\"s1_3\"],[\"routeVerified\",false],[\"sameDevice\",false],[\"seconds\",142],[\"seller\",\"C\"],[\"sellerRank\",\"tho\"]]",
+            "payment": {
+              "buyerPays": 0,
+              "sellerGets": 14852,
+              "intoTill": 0,
+              "buyerEffect": true,
+              "counted": true
+            }
+          },
+          "s1_4": {
+            "fingerprint": "[[\"afkMs\",0],[\"buyer\",\"B\"],[\"dailyCap\",3500000],[\"earnedToday\",14852],[\"groupRealPlayers\",1],[\"kind\",\"fleet_rental\"],[\"minutesWorkedToday\",0],[\"modifiers\",[0.1549737280700356]],[\"priceFactor\",1.0444091815501453],[\"quality\",0.9874984862981364],[\"quotedPrice\",25000],[\"requestId\",\"s1_4\"],[\"routeVerified\",true],[\"sameDevice\",false],[\"seconds\",86400],[\"seller\",\"C\"],[\"sellerRank\",\"chu\"]]",
+            "payment": {
+              "buyerPays": 25000,
+              "sellerGets": 15000,
+              "intoTill": 15000,
+              "buyerEffect": true,
+              "counted": true
+            }
+          }
+        }
+      },
+      "result": {
+        "ok": true,
+        "state": {
+          "accounts": {
+            "A": {
+              "wallet": 1998683465,
+              "till": 0,
+              "earnedPassive": {
+                "2026-11-05": 0
+              },
+              "shopLevel": 4,
+              "shops": [
+                {
+                  "place": "cart",
+                  "open": true
+                }
+              ],
+              "fleet": []
+            },
+            "B": {
+              "wallet": 1740930983,
+              "till": 42931,
+              "earnedPassive": {
+                "2026-11-05": 42931
+              },
+              "shopLevel": 2,
+              "shops": [
+                {
+                  "place": "cart",
+                  "open": true
+                }
+              ],
+              "fleet": [
+                {
+                  "kind": "car",
+                  "npcDriver": true
+                }
+              ]
+            },
+            "C": {
+              "wallet": 1779869150,
+              "till": 15000,
+              "earnedPassive": {
+                "2026-11-05": 15000
+              },
+              "shopLevel": 4,
+              "shops": [
+                {
+                  "place": "stall",
+                  "open": true
+                }
+              ],
+              "fleet": [
+                {
+                  "kind": "small_truck",
+                  "npcDriver": true
+                }
+              ]
+            }
+          },
+          "log": [
+            {
+              "buyer": "A",
+              "seller": "B",
+              "kind": "ride",
+              "vnDay": "2026-11-05",
+              "counted": true,
+              "requestId": "s1_0"
+            },
+            {
+              "buyer": "B",
+              "seller": "A",
+              "kind": "repair",
+              "vnDay": "2026-11-05",
+              "counted": true,
+              "requestId": "s1_1"
+            },
+            {
+              "buyer": "C",
+              "seller": "A",
+              "kind": "photo",
+              "vnDay": "2026-11-05",
+              "counted": false,
+              "requestId": "s1_2"
+            },
+            {
+              "buyer": "A",
+              "seller": "C",
+              "kind": "tour",
+              "vnDay": "2026-11-05",
+              "counted": true,
+              "requestId": "s1_3"
+            },
+            {
+              "buyer": "B",
+              "seller": "C",
+              "kind": "fleet_rental",
+              "vnDay": "2026-11-05",
+              "counted": true,
+              "requestId": "s1_4"
+            },
+            {
+              "buyer": "C",
+              "seller": "B",
+              "kind": "eat",
+              "vnDay": "2026-11-05",
+              "counted": true,
+              "requestId": "s1_5"
+            }
+          ],
+          "rentals": [
+            {
+              "buyer": "B",
+              "seller": "C",
+              "from": 1793866080000,
+              "until": 1793952480000,
+              "requestId": "s1_4"
+            }
+          ],
+          "receipts": {
+            "s1_0": {
+              "fingerprint": "[[\"afkMs\",0],[\"buyer\",\"A\"],[\"dailyCap\",3500000],[\"earnedToday\",0],[\"groupRealPlayers\",1],[\"kind\",\"ride\"],[\"minutesWorkedToday\",0],[\"modifiers\",[0.014390082331374288]],[\"priceFactor\",0.9939110264182092],[\"quality\",1.4232461884384975],[\"quotedPrice\",21532],[\"requestId\",\"s1_0\"],[\"routeVerified\",true],[\"sameDevice\",false],[\"seconds\",129],[\"seller\",\"B\"],[\"sellerRank\",\"tho_ca\"]]",
+              "payment": {
+                "buyerPays": 21532,
+                "sellerGets": 15992,
+                "intoTill": 0,
+                "buyerEffect": true,
+                "counted": true
+              }
+            },
+            "s1_1": {
+              "fingerprint": "[[\"afkMs\",0],[\"buyer\",\"B\"],[\"dailyCap\",3500000],[\"earnedToday\",0],[\"groupRealPlayers\",1],[\"kind\",\"repair\"],[\"minutesWorkedToday\",0],[\"modifiers\",[0.07412512600421906]],[\"priceFactor\",0.8222869689576329],[\"quality\",1.1368407839909196],[\"quotedPrice\",11516],[\"requestId\",\"s1_1\"],[\"routeVerified\",true],[\"sameDevice\",false],[\"seconds\",250],[\"seller\",\"A\"],[\"sellerRank\",\"tho_ca\"]]",
+              "payment": {
+                "buyerPays": 11516,
+                "sellerGets": 27135,
+                "intoTill": 0,
+                "buyerEffect": true,
+                "counted": true
+              }
+            },
+            "s1_2": {
+              "fingerprint": "[[\"afkMs\",0],[\"buyer\",\"C\"],[\"dailyCap\",3500000],[\"earnedToday\",27135],[\"groupRealPlayers\",1],[\"kind\",\"photo\"],[\"minutesWorkedToday\",0],[\"modifiers\",[0.07406289926730096]],[\"priceFactor\",1.0113800847902894],[\"quality\",1.2448678846703842],[\"quotedPrice\",36334],[\"requestId\",\"s1_2\"],[\"routeVerified\",true],[\"sameDevice\",true],[\"seconds\",480],[\"seller\",\"A\"],[\"sellerRank\",\"tho\"]]",
+              "payment": {
+                "buyerPays": 36334,
+                "sellerGets": 0,
+                "intoTill": 0,
+                "buyerEffect": true,
+                "counted": false
+              }
+            },
+            "s1_3": {
+              "fingerprint": "[[\"afkMs\",0],[\"buyer\",\"A\"],[\"dailyCap\",3500000],[\"earnedToday\",0],[\"groupRealPlayers\",1],[\"kind\",\"tour\"],[\"minutesWorkedToday\",0],[\"modifiers\",[0.18130328850820662]],[\"priceFactor\",1.0357933756895363],[\"quality\",1.4571908346842974],[\"quotedPrice\",0],[\"requestId\",\"s1_3\"],[\"routeVerified\",false],[\"sameDevice\",false],[\"seconds\",142],[\"seller\",\"C\"],[\"sellerRank\",\"tho\"]]",
+              "payment": {
+                "buyerPays": 0,
+                "sellerGets": 14852,
+                "intoTill": 0,
+                "buyerEffect": true,
+                "counted": true
+              }
+            },
+            "s1_4": {
+              "fingerprint": "[[\"afkMs\",0],[\"buyer\",\"B\"],[\"dailyCap\",3500000],[\"earnedToday\",14852],[\"groupRealPlayers\",1],[\"kind\",\"fleet_rental\"],[\"minutesWorkedToday\",0],[\"modifiers\",[0.1549737280700356]],[\"priceFactor\",1.0444091815501453],[\"quality\",0.9874984862981364],[\"quotedPrice\",25000],[\"requestId\",\"s1_4\"],[\"routeVerified\",true],[\"sameDevice\",false],[\"seconds\",86400],[\"seller\",\"C\"],[\"sellerRank\",\"chu\"]]",
+              "payment": {
+                "buyerPays": 25000,
+                "sellerGets": 15000,
+                "intoTill": 15000,
+                "buyerEffect": true,
+                "counted": true
+              }
+            },
+            "s1_5": {
+              "fingerprint": "[[\"afkMs\",0],[\"buyer\",\"C\"],[\"dailyCap\",3500000],[\"earnedToday\",15992],[\"groupRealPlayers\",1],[\"kind\",\"eat\"],[\"minutesWorkedToday\",0],[\"modifiers\",[0.04812938440591097]],[\"priceFactor\",1.10219394704327],[\"quality\",0.6902782530523837],[\"quotedPrice\",18952],[\"requestId\",\"s1_5\"],[\"routeVerified\",true],[\"sameDevice\",false],[\"seconds\",480],[\"seller\",\"B\"],[\"sellerRank\",\"tho_ca\"]]",
+              "payment": {
+                "buyerPays": 20888,
+                "sellerGets": 42931,
+                "intoTill": 42931,
+                "buyerEffect": true,
+                "counted": true
+              }
+            }
+          }
+        },
+        "payment": {
+          "buyerPays": 20888,
+          "sellerGets": 42931,
+          "intoTill": 42931,
+          "buyerEffect": true,
+          "counted": true
+        },
+        "replayed": false
+      }
+    }
+  ]
+}
