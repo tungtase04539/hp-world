@@ -34,7 +34,22 @@ function canonical(value) {
 const fingerprint = f => JSON.stringify([f.file, f.pointer, f.code, f.vi, canonical(f.en)]);
 const findingOrder = (a, b) => order(a.file, b.file) || order(a.pointer, b.pointer) || order(a.code, b.code) || order(fingerprint(a), fingerprint(b));
 const placeholders = text => [...text.matchAll(/\{(\w+)\}/g)].map(match => match[1]).sort(order);
-const damagedUnicode = text => !text.isWellFormed() || /\uFFFD|[\p{L}]\?[\p{L}]|\?{2,}|\u00e1[\u00ba\u00bb]|\u00c4\u2018/u.test(text);
+function damagedUnicode(text, twin) {
+  if (!text.isWellFormed() || /\uFFFD|\u00e1[\u00ba\u00bb]|\u00c4\u2018/u.test(text)) return true;
+  if (!text.includes('?')) return false;
+  const normalized = text.normalize('NFC');
+  const words = normalized.match(/[\p{L}\p{M}]+(?:\?+[\p{L}\p{M}]+)+/gu) ?? [];
+  // Use this language's letter context; keep the accented trailing damage in "Chọn??".
+  const twinKeepsRun = typeof twin === 'string' && /\p{L}\?{2,}/u.test(twin.normalize('NFC'));
+  if (/(?=[^\x00-\x7f])\p{L}/u.test(normalized) && (words.length || (!twinKeepsRun && /\p{L}\?{2,}/u.test(normalized)))) return true;
+  if (typeof twin !== 'string') return false;
+  const twinWords = twin.normalize('NFC').match(/[\p{L}\p{M}]+/gu) ?? [];
+  return words.some(word => {
+    // Candidates contain only letters, marks and ?, so the rest is literal regex text.
+    const repaired = new RegExp(`^${word.replaceAll('?', '\\p{L}')}$`, 'u');
+    return twinWords.some(intact => repaired.test(intact));
+  });
+}
 
 function walkPairs(value, file) {
   const findings = [], pending = [{ value, pointer: '' }];
@@ -48,8 +63,8 @@ function walkPairs(value, file) {
       const add = code => findings.push({ file, pointer, code, vi, en });
       const validEn = typeof en === 'string' && !!en.trim();
       if (!validEn) add('MISSING_EN');
-      if (damagedUnicode(vi)) add('INVALID_UNICODE_VI');
-      if (typeof en === 'string' && damagedUnicode(en)) add('INVALID_UNICODE_EN');
+      if (damagedUnicode(vi, en)) add('INVALID_UNICODE_VI');
+      if (typeof en === 'string' && damagedUnicode(en, vi)) add('INVALID_UNICODE_EN');
       if (validEn && JSON.stringify(placeholders(vi)) !== JSON.stringify(placeholders(en))) add('PLACEHOLDER_MISMATCH');
     }
     const keys = Object.keys(node).sort(order);

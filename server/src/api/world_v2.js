@@ -8,6 +8,10 @@ import { createStreetScheduler } from '../game/street_events.js';
 import { BOARDING_AVAILABLE, sessionPurchaseEligibility } from '../game/transit.js';
 import { quote, worldObjects } from '../../../js/shared/v2/world/objects.js';
 import { validateBusEvent } from '../../../js/shared/v2/bus_events.js';
+import { REL_LEVELS } from '../../../js/shared/v2/npc.js';
+import { relLevel, discountPct } from '../../../js/shared/v2/npc80/rel.js';
+import { fromInterim } from '../../../js/shared/v2/npc80/convert.js';
+import { createVendorLookup } from '../../../js/shared/v2/npc80/vendor.js';
 
 const kinds = Object.freeze({ bus: 'bus_stop', ferry: 'ferry', tea: 'tea_stall', vending: 'vending', fuel: 'fuel', tap: 'public_tap' });
 const extra = Object.freeze({ bus: ['routeId', 'busIndex'], ferry: ['pier'], tea: ['itemId'], vending: ['itemId'], fuel: ['vehicleClass', 'km'], tap: ['itemId'] });
@@ -19,6 +23,23 @@ const conflict = () => { throw httpError(409, 'idempotency_conflict'); };
 export function loadWorldTables() {
   return Object.fromEntries(['transit', 'transit_geo', 'world_v2', 'objects', 'events', 'economy', 'needs'].map(name =>
     [name, JSON.parse(fs.readFileSync(new URL(`../../../content/v2/${name}.json`, import.meta.url), 'utf8'))]));
+}
+
+export function loadVendorData() {
+  const read = file => JSON.parse(fs.readFileSync(new URL('../../../' + file, import.meta.url), 'utf8'));
+  const vendorMap = read('content/v2/npc_vendors.json'), index = read('content/v2/npc_index.json');
+  const records = [...new Set(vendorMap.rows.map(row => row.npcId))].map(id => {
+    const row = index.rows.find(row => row.id === id);
+    return row ? fromInterim(read(row.interimFile), row) : null;
+  });
+  return { vendorMap, records, anchors: read('content/v2/npc80/anchors.json'),
+    paths: read('content/v2/npc80/paths.json'), objects: read('content/v2/objects.json') };
+}
+
+const discounted = kind => kind === 'tea' || kind === 'vending';
+function permittedPrices(kind, full) {
+  return new Set([full, ...(discounted(kind) ? REL_LEVELS.map(level =>
+    Math.floor(full * (100 - discountPct(level.id)) / 100)) : [])]);
 }
 
 // This is the immutable HTTP boundary needed BEFORE replay. Geometry, prices,
@@ -48,8 +69,10 @@ function intent(tables, raw) {
   if (request.kind === 'tap' ? price.price !== 0 : price.price <= 0) throw httpError(409, 'invalid_price');
   // With no receipt metadata column, distinct vending choices must have
   // distinct canonical amounts to be durably distinguishable on replay.
+  const prices = permittedPrices(request.kind, price.price);
   if (request.kind === 'vending' && tables.world_v2.vending.some(item => item.id !== price.itemId &&
-      quote(tables, 'vending', { objectId: request.objectId, itemId: item.id }).price === price.price)) throw httpError(409, 'ambiguous_item');
+      [...permittedPrices('vending', quote(tables, 'vending', { objectId: request.objectId, itemId: item.id }).price)]
+        .some(amount => prices.has(amount)))) throw httpError(409, 'ambiguous_item');
   return { request, key, price };
 }
 
@@ -57,6 +80,10 @@ function intent(tables, raw) {
 export async function register(app, opts = {}) {
   if ((opts.enabled ?? app.config?.v2?.enabled ?? parseBool(process.env.V2_ENABLED)) !== true) return;
   const tables = opts.tables ?? loadWorldTables(), db = app.db, now = () => Math.floor(app.nowMs());
+  // An unreadable vendor file must not stop the route plugin: fall back to full price (null lookup).
+  let vendor;
+  try { vendor = createVendorLookup(opts.vendorData ?? loadVendorData()); }
+  catch { vendor = () => null; }
   const limiter = createKeyedLimiter({ rate: 4, burst: 12, max: 20000 });
   const scheduler = createStreetScheduler({ app, tables, db });
   const taps = new Map(), fuelPending = new Map(), work = new Set();
@@ -100,8 +127,8 @@ export async function register(app, opts = {}) {
     // durable, but this is not an outbox and replay never repeats the effect.
     app.get('v2bus').emit('v2.legacy.life.drink', payload);
   }
-  function matches(row, id, source, amount) {
-    if (!row || row.account_id !== id || row.source !== source || Number(row.amount) !== amount ||
+  function matches(row, id, source, prices) {
+    if (!row || row.account_id !== id || row.source !== source || !prices.has(-Number(row.amount)) ||
         !Number.isSafeInteger(Number(row.balance)) || Number(row.balance) < 0) conflict();
   }
   const receipt = (q, key) => q.one('SELECT account_id,source,amount,balance,balance_version FROM wallet_ledger WHERE idempotency_key=$1', [key]);
@@ -110,25 +137,38 @@ export async function register(app, opts = {}) {
   async function paid(id, { request, key, price }) {
     const ctx = await context(id); // no mutable eligibility rejection before replay
     const committed = await db.tx(async q => {
-      const account = await lock(q, id, key), source = sources[request.kind], amount = -price.price;
-      const prior = await receipt(q, key);
-      if (prior) {
-        matches(prior, id, source, amount);
-        const row = await ledger(q, id, key, source, amount, 'none', 'expense');
+      const account = await lock(q, id, key), source = sources[request.kind];
+      // Keep an immutable receipt snapshot alongside the SQL transaction clock.
+      // The ledger.already path can then use the stored amount even when the
+      // usual pre-read misses, before any mutable eligibility/price checks.
+      const { at, stored } = await q.one(`SELECT floor(extract(epoch from now())*1000)::bigint AS at,
+        (SELECT row_to_json(r) FROM (
+          SELECT account_id,source,amount,balance,balance_version FROM wallet_ledger WHERE idempotency_key=$1
+        ) r) AS stored`, [key]);
+      const prices = permittedPrices(request.kind, price.price);
+      const replay = async stored => {
+        matches(stored, id, source, prices);
+        const row = await ledger(q, id, key, source, Number(stored.amount), 'none', 'expense');
         if (row.already !== true) conflict();
-        matches(await receipt(q, key), id, source, amount);
-        return { result: response(prior, true) };
-      }
+        matches(await receipt(q, key), id, source, prices);
+        return { result: response(stored, true) };
+      };
+      const prior = await receipt(q, key);
+      if (prior) return replay(prior);
+      if (stored) return replay(stored);
       firstAttempt(id, request, account, ctx);
       // No opt-in bypass: a boolean flag or a fare receipt cannot create a
       // movement entitlement or bind an otherwise unrecorded departure.
       if (['bus', 'ferry'].includes(request.kind) && !BOARDING_AVAILABLE) throw httpError(409, 'boarding_unavailable');
+      const vendorId = discounted(request.kind) ? vendor(request.objectId, Number(at)) : null;
+      const points = vendorId ? (await q.one('SELECT points FROM v2_npc_rel WHERE account_id=$1 AND npc_id=$2', [id, vendorId]))?.points ?? 0 : 0;
+      const charged = { ...price, price: vendorId ? Math.floor(price.price * (100 - discountPct(relLevel(points))) / 100) : price.price };
+      const amount = -charged.price;
       const row = await ledger(q, id, key, source, amount, 'none', 'expense');
-      if (row.already) {
-        const stored = await receipt(q, key); matches(stored, id, source, amount);
-        return { result: response(stored, true) };
-      }
-      return { result: response(row, false), effect: fact(id, request, price) };
+      // Preserve the ledger's authoritative replay path as well as the
+      // pre-read path; replay always validates and uses its stored amount.
+      if (row.already) return replay(await receipt(q, key));
+      return { result: response(row, false), effect: fact(id, request, charged) };
     });
     if (committed.effect) emit(committed.effect);
     return committed.result;
