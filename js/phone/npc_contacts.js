@@ -88,8 +88,7 @@ export function mount(host,ctx={},params={}){
    view.node(giftRow,'dd',lang==='en'?' Gifts are not available yet — liked +6, neutral +1, disliked +0; once per Vietnam real day.':
     ' Tặng quà chưa khả dụng — đúng sở thích +6, bình thường +1, không thích +0; 1 lần/ngày thật Việt Nam.','nx116-note nx116-gift-rule');
    const total=details.completedFavours??(lang==='en'?'Total is unknown':'Chưa rõ tổng số');
-   const favours=row('favours',lang==='en'?'Completed favours':'Việc nhờ đã hoàn thành',total,lang==='en'?'+10 each':'+10 mỗi việc');
-   view.node(favours.querySelector('dd'),'span',lang==='en'?' Total':' Tổng cộng','nx116-total');
+   row('favours',lang==='en'?'Total completed favours':'Tổng việc nhờ đã hoàn thành',total,lang==='en'?'+10 each':'+10 mỗi việc');
    view.node(today,'p',lang==='en'?'Talk +2 (once per game day) · Buy +1 (up to 3 per game day) · Favours +10 each · No points lost while away':
     'Trò chuyện +2 (1 lần/ngày game) · Mua hàng +1 (tối đa 3 lần/ngày game) · Việc nhờ +10 mỗi việc · Không mất điểm khi vắng','nx116-note');
    const likes=view.node(view.content,'section',undefined,'i1-phone-panel nx45-messages nx116-likes');

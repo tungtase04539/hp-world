@@ -30,7 +30,7 @@ test('NX116 real mount/kit/npcContacts displays recorded Today counters and the 
   assert.match(host.textContent,/1\/3 hôm nay/);
   assert.match(host.textContent,/Đã dùng lượt hôm nay/);
   assert.match(host.textContent,/Tặng quà chưa khả dụng/);
-  assert.match(host.textContent,/Việc nhờ đã hoàn thành: 2/);
+  assert.match(host.textContent,/Tổng việc nhờ đã hoàn thành: 2/);
   assert.ok(host.querySelector('.v2k-rel-bar'),'detail uses the full real relationship meter');
   assert.deepEqual(host.querySelectorAll('button').map(b=>b.dataset.i1Key),['back','refresh','close'],'no gift/task action');
 }));
@@ -45,10 +45,10 @@ for(const lang of ['vi','en'])test(`NX116 ${lang} Today is a short state-first l
     assert.ok(row.querySelector('dt')?.textContent,'label is present');
     assert.ok(row.querySelector('dd strong')?.textContent,'state is emphasized within the same counter row');
   }
-  const expected=lang==='en'?['Talk: Talked today (+2)','Buy: 1/3 today (+1 each)','Completed favours: 2 (+10 each)']:
-    ['Trò chuyện: Đã nói hôm nay (+2)','Mua hàng: 1/3 hôm nay (+1 mỗi lần)','Việc nhờ đã hoàn thành: 2 (+10 mỗi việc)'];
+  const expected=lang==='en'?['Talk: Talked today (+2)','Buy: 1/3 today (+1 each)','Total completed favours: 2 (+10 each)']:
+    ['Trò chuyện: Đã nói hôm nay (+2)','Mua hàng: 1/3 hôm nay (+1 mỗi lần)','Tổng việc nhờ đã hoàn thành: 2 (+10 mỗi việc)'];
   for(const [i,name]of ['talk','purchase','favours'].entries())assert.ok(counter(host,name).startsWith(expected[i]),counter(host,name));
-  assert.match(counter(host,'favours'),lang==='en'?/Total/:/Tổng cộng/,'completed favours is explicitly a total');
+  assert.match(counter(host,'favours'),lang==='en'?/Total completed favours/:/Tổng việc nhờ đã hoàn thành/,'completed favours is explicitly a total');
   assert.doesNotMatch(today.textContent,/\+\d\s·\s\d/,'never lead a counter with the reward');
   const rule=lang==='en'?'liked +6, neutral +1, disliked +0; once per Vietnam real day':'đúng sở thích +6, bình thường +1, không thích +0; 1 lần/ngày thật Việt Nam';
   assert.equal(today.textContent.split(rule).length-1,1,'gift rule occurs exactly once');
@@ -76,7 +76,7 @@ test('NX116 zero and 3/3 counters refresh at the same points without gift/task c
   change(f,s=>{const row=s.relationship.npcs[ID];row.talkDays={};row.purchaseDays={};row.giftDays={};s.relationship.completions={};});
   assert.match(counter(host,'talk'),/Chưa nói hôm nay/);assert.match(counter(host,'purchase'),/0\/3 hôm nay/);
   assert.match(counter(host,'gift'),/Chưa ghi nhận tặng quà hôm nay.*Tặng quà chưa khả dụng/);
-  assert.match(counter(host,'favours'),/Việc nhờ đã hoàn thành: 0/);
+  assert.match(counter(host,'favours'),/Tổng việc nhờ đã hoàn thành: 0/);
   const refresh=key(host,'refresh');
   change(f,s=>{s.relationship.npcs[ID].purchaseDays[gameTime(T).day]=3;});
   assert.match(counter(host,'purchase'),/3\/3 hôm nay/);assert.notEqual(key(host,'refresh'),refresh);
@@ -192,7 +192,7 @@ test('NX116 two mounts share leases and a borrowed subscription each, without ca
     assert.match(host.textContent,/Trà sen/);assert.match(other.textContent,/Lotus tea/);assert.equal(f.counts.listeners,2);
     for(const selector of ['[data-nx45-contacts]','[data-i1-phone]','[data-v2kit]'])assert.equal(doc.querySelectorAll('link'+selector).length,1);
     const link=doc.querySelector('link[data-nx45-contacts]');a();a();assert.equal(f.counts.listeners,1);assert.equal(link.isConnected,true);
-    change(f,s=>{s.relationship.completions.third='favour:'+ID;});assert.match(counter(other,'favours'),/Completed favours: 3/);
+    change(f,s=>{s.relationship.completions.third='favour:'+ID;});assert.match(counter(other,'favours'),/Total completed favours: 3/);
     b();b();assert.equal(f.counts.listeners,0);assert.equal(f.counts.disposals,0);assert.equal(doc.head.children.length,0);
   }finally{a?.();b?.();globalThis.fetch=oldFetch;globalThis.setInterval=oldInterval;}
 }));

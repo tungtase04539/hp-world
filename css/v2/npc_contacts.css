@@ -25,11 +25,9 @@
 [data-app="npc-contacts"] .nx116-counter dd { text-align:end; }
 [data-app="npc-contacts"] .nx116-counter strong { font-weight:var(--label-weight); }
 [data-app="npc-contacts"] .nx116-reward,
-[data-app="npc-contacts"] .nx116-total,
-[data-app="npc-contacts"] .nx116-today .nx116-note { color:var(--ink-2); font:var(--body-s-weight) var(--label-size)/var(--label-line) var(--font-ui); }
+[data-app="npc-contacts"] .nx116-today .nx116-note { color:var(--ink-2); font:var(--body-s-weight) var(--body-s-size)/var(--body-s-line) var(--font-ui); }
 [data-app="npc-contacts"] .nx116-today .nx116-gift-rule { grid-column:1 / -1; text-align:start; }
 [data-app="npc-contacts"] .nx116-counter[data-nx116-counter="favours"] { grid-template-columns:minmax(0,3fr) minmax(0,2fr); border-top:1px solid var(--line); padding-top:var(--space-2); }
-[data-app="npc-contacts"] .nx116-total { display:block; }
 [data-app="npc-contacts"] .nx116-likes ul { list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:var(--space-2); }
 [data-app="npc-contacts"] .nx116-likes li { min-width:0; max-width:100%; overflow-wrap:anywhere; padding:var(--space-1) var(--space-2); background:var(--card); border:1px solid var(--line); border-radius:var(--radius-key); font:var(--body-s-weight) var(--body-s-size)/var(--body-s-line) var(--font-ui); }
 [data-app="npc-contacts"] .nx45-actions { gap:var(--space-2); }
