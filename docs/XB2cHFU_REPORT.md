@@ -244,4 +244,22 @@ Configured browser tests: 2 PASS, world reload test FAIL. T1 world second load h
 
 SwiftShader full-world health: pass=false, exit=1; T1 first={"cells":{"lod0":3,"lod1":1,"lod2":4},"cache":{"hits":0,"misses":9,"bytes":856036,"errors":0},"workerTimeouts":0} second={"cells":{"lod0":2,"lod1":0,"lod2":3},"cache":{"hits":6,"misses":1,"bytes":856036,"errors":0},"workerTimeouts":0}; T3 first={"cells":{"lod0":2,"lod1":0,"lod2":9},"cache":{"hits":0,"misses":13,"bytes":42632582,"errors":0},"workerTimeouts":0} second={}. Evidence `health/health.json`.
 
+
+Serial base-r1 correction after health: 16/16 views, pass=true, process audit clean=true, exit=0. The original Chrome-clean matrix is excluded because the module-only negative test overlapped it; no other matrix had a concurrent test. One permitted repeat only. Actual capture order is retained, including this late correction.
+
+
+Strict OFF comparison off-base-r1 vs off-base-r2: pass=true; exact PNGs 16/16; counts exact=true; evidence `off-base-r1-vs-off-base-r2-strict.json`.
+
+
+Strict OFF comparison off-base-r1 vs off-base-r3: pass=true; exact PNGs 16/16; counts exact=true; evidence `off-base-r1-vs-off-base-r3-strict.json`.
+
+
+Strict OFF comparison off-base-r2 vs off-base-r3: pass=true; exact PNGs 16/16; counts exact=true; evidence `off-base-r2-vs-off-base-r3-strict.json`.
+
+
+Strict OFF comparison off-base-r1 vs off-branch-r1: pass=true; exact PNGs 16/16; counts exact=true; evidence `off-base-r1-vs-off-branch-r1-strict.json`.
+
+
+Strict OFF comparison off-base-r2 vs off-branch-r2: pass=true; exact PNGs 16/16; counts exact=true; evidence `off-base-r2-vs-off-branch-r2-strict.json`.
+
 STATUS: NO-GO: OFF identity/health/final test verification unfinished; Gate B acceptance still being evaluated
