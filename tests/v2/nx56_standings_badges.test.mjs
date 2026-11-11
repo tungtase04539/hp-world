@@ -114,7 +114,7 @@ for(const lang of ['vi','en']){
       try{
         await cups.refresh();noCareer(host);const vm=cupsViewModel(api,{lang,nowMs:AT}),canonical=WEEKLY_CUPS.divisions.find(d=>d.id===id)??null;
         assert.deepEqual(vm.current.divisionRow,canonical);assert.deepEqual(vm.chessDivisionRow,canonical);frozen(vm);
-        const badges=host.querySelectorAll('[data-component="CupDivisionBadge"]');assert.equal(badges.length,2);
+        const badges=host.querySelectorAll('[data-component="CupDivisionBadge"]');assert.equal(badges.length,id===null?0:2);
         for(const el of badges)semantic(el,divisionName(canonical,lang),divisionName(canonical,lang));
         assert.equal(host.querySelector('.v2-cups-position').tagName,'P');assert.equal(host.querySelector('.v2-cups-position').textContent,vm.current.position);
         assert.equal(vm.current.position,lang==='vi'?'Hội bạn đang thứ 4 / 37':'Your club is 4 / 37');
