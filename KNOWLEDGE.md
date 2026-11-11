@@ -13676,3 +13676,10 @@ NX05 (08/11): G15c producer có NX05_WORLD_MATERIAL_V1 + materialPort tuỳ ch�
 
 - Hold display and system awake on the calling thread with SetThreadExecutionState(2147483651); release with 2147483648 in finally. Use decimal uint32 flags in PowerShell 5.1 to avoid signed 0x8000xxxx literals.
 - A fresh-process host-preflight dry run can shim git/node/python, stop on a dirty-tree sentinel, and inspect the previous held/released state without GPU work.
+
+## XB2cHFU3 (2026-11-11)
+
+- Real dGPU T3/T1 19:30 C2 fixed-ROI gates pass 4/4; T1 signsRight 1.083640193054659. T3 key shop-sign-stream-v2, uSignGlow 0.35 and no kitSignFaceGain marker.
+- Gate B remains NO-GO: phone context DPR3 does not establish renderer DPR3 (OFF 1, ON 1.5); PC/phone street residency 2/3 LOD0 is below ten. OFF graphics profile is null. Do not alter budgets or label incomplete observations PASS. Owner appearance stays PENDING-OWNER.
+- Shader occupied locations count matrix columns and array elements; exact gl_VertexID/gl_InstanceID INT/size1/location-1 are built-in identifiers with zero generic slots. Final dGPU links all true, highest generic slot14, no shader/GL/program fallback; native captures and init code were unchanged by the analyzer correction.
+- Clean five-matrix SwiftShader OFF identity passes the documented strict/labelled gate. Worker/cache results, exact clock/gap windows, selector line and failure classification evidence are in docs/XB2cHFU_REPORT.md; raw evidence C:/Users/Admin/hp-world-work/jobs-out/XB2cHFU3/. FULL GPU HTTP404 none observed; old two unidentified host404s remain unattributed. No runtime/cache/deadline edit.
