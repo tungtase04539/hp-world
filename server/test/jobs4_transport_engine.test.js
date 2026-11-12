@@ -175,7 +175,7 @@ for(const jobId of ['xe_om','giao_hang'])test(`G5gcFU G2 ${jobId} REAL three-rol
   const fleet=createFleet({db,tables:fleetTables,now:f.now,bus:{emit(){}}});
   for(const id of ids) {
     await db.query('INSERT INTO v2_job_xp(account_id,job_id,xp,level) VALUES($1,$2,3500,7)',[id,jobId]);
-    await db.query("INSERT INTO job_levels(account_id,job_id,xp,level) VALUES($1,'xeom',100,10)",[id]);
+    await db.query("INSERT INTO job_levels(account_id,job_id,xp,level) VALUES($1,'taxi',100,10)",[id]);
     await fleet.transact(id,{action:'licence',requestId:'g5g_licence'});await fleet.transact(id,{action:'buy',kind:'motorbike',requestId:'g5g_buy_1'});
   }
   const g=await f.party(jobId),partyId=(await db.one('SELECT party_id FROM v2_jobs4_group WHERE id=$1',[g.groupId])).party_id;
