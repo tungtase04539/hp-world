@@ -18,11 +18,17 @@ export function createHeadlights({profile,classFor=headlightClassFor}={}){
    if(classified==='traffic'||(classified==='other'&&named))meshes.push(o);
   });
  }
+ // Discovery stays explicit; cached meshes must still belong to the visible scene.
+ function visibleInScene(mesh){
+  for(let ancestor=mesh;ancestor;ancestor=ancestor.parent){
+   if(ancestor.visible===false)return false;if(ancestor===scene)return true;
+  }return false;
+ }
  function update(frame={}){
   if(disposed)throw Error('xb4c: disposed headlights');if(frame.scene!==undefined&&frame.scene!==scene)setScene(frame.scene);sources.length=0;selected=0;visited=0;frames++;
   if(!cap||(frame.night??1)<=0)return sources;
   const pos=frame.playerPos??frame.camera?.position??{x:0,z:0};let worst=0;
-  for(const mesh of meshes){if(!mesh.visible)continue;const a=mesh.instanceMatrix.array,w=mesh.matrixWorld.elements,opt=mesh.geometry.attributes.aOpt;
+  for(const mesh of meshes){if(!visibleInScene(mesh))continue;const a=mesh.instanceMatrix.array,w=mesh.matrixWorld.elements,opt=mesh.geometry.attributes.aOpt;
    for(let i=0;i<Math.min(mesh.count,opt.count);i++){
     visited++;const k=i*16,lx=a[k+12],ly=a[k+13],lz=a[k+14],x=w[0]*lx+w[4]*ly+w[8]*lz+w[12],y=w[1]*lx+w[5]*ly+w[9]*lz+w[13],z=w[2]*lx+w[6]*ly+w[10]*lz+w[14],d2=(x-pos.x)**2+(z-pos.z)**2;
     if(d2>radius*radius||!Number.isFinite(d2))continue;
