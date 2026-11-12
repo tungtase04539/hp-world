@@ -1,3 +1,8 @@
+## 2026-11-12 CIFIX35 — smoke v2 ngắn và admission uWS của CI
+
+- NX152 dùng smoke 1 giây; discovery HTTP nằm trong thời gian capture và có thể dùng hết ngân sách trước vòng điều khiển. Base `74c5ecc` ghi 17 discovery action, không có catalog dù reconciliation đạt. `runHarness` phải thực hiện ít nhất một lượt điều khiển/catalog/sample thật sau discovery rồi mới kiểm deadline; giữ nguyên mốc đo, đồng hồ, kiểm abort và JSONL v1. Không chữa bằng tăng thời lượng hay sửa kỳ vọng test.
+- Admission uWS thành công trên Mac không chứng minh binary Linux của hp-box nạp được: Node 24 ABI 137 trong hộp có glibc 2.36, còn `uws_linux_x64_137.node` được cấp đòi `GLIBC_2.38`. Sáu ca NX152 yêu cầu uWS thật vẫn hỏng trước boot; đặc tả NYFb cấm fallback/skip khi thiếu native. Cần môi trường/phụ thuộc native tương thích để khép gate, không giả health/worker proof. Chi tiết và số trước/sau: `docs/CIFIX35_REPORT.md`, `/work/evidence/CIFIX35/`.
+
 ## 2026-11-12 CIFIX30 — smoke worker bệnh viện không phụ thuộc render cả thành phố
 
 - Test NX126 mặc định trước đây đưa cả thế giới T3 1440×900 và điều kiện GPU native vào CI hp-box/SwiftShader; timeout 60 s xảy ra dù worker bệnh viện đã trả plan/build, không có lỗi hay vòng hỏi đường. Probe nhỏ trên base nhận `__hp` ở mẫu 64,5 s; không dùng thời gian CPU này để kết luận perf. NYAeF mục 3 cho phép worker thật qua `createLandmarkWorker`, còn mục 4 là nghiệm thu GPU riêng.
@@ -2368,6 +2373,8 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 - Vercel (tùy chọn): import repo, không cần build command (site tĩnh).
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
+
+- **2026-11-12 CIFIX35:** NX152 đỏ 8 đạt/7 hỏng trên `74c5ecc`; discovery đã dùng hết smoke 1 giây trước catalog. Đổi vòng harness sang do/while để có một lượt điều khiển thật, giữ test nguyên vẹn. Còn blocker native: uWS cần GLIBC_2.38 nhưng hp-box có 2.36; không fallback/skip để che lỗi. Kết quả nghiệm thu và giới hạn ở `docs/CIFIX35_REPORT.md`.
 
 - **2026-11-12 CIFIX30:** sửa harness NX126 theo lựa chọn worker thật của NYAeF, giữ 60 s, pin nguồn và ngưỡng hình học; default không đòi GPU native/historical Git. Đăng ký tạm + installer/publisher thật kiểm T3/T1, không fallback/query; `--gpu` giữ nghiệm thu world/A3. Test gốc 3 đạt/2 hỏng → 5 đạt/0 hỏng, không skip. Xem `docs/CIFIX30_REPORT.md`.
 
