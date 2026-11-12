@@ -6,9 +6,9 @@ Evidence: `/Users/macstudio/hp-world-work/jobs-out/NX208` (`OUT`).
 ## Implementation
 
 - `js/shared/v2/shop_sim.js:119` adds the exact `helper_npcs` command. Its validation rejects duplicate, malformed and sparse IDs. Lines 204–208 keep paid helper slots unchanged, check host eligibility and sort stored names; lowering the helper count trims names deterministically. Line 225 clears names for cart purchase, claim and offer acceptance. Legacy lots need no new field.
-- `server/src/game/shop4.js:285` supplies frozen `triKyNpcIds` only to the naming command. The points query at line 362 uses the authenticated account and the same transaction `q`. Fresh command views (line 294) and `state(id)` (line 366) include sorted `helperCandidates`.
-- `js/v2/solo/shop4.js:23` reads the existing `npc80:solo` envelope's `state.npcs` inside the store transaction. Lines 59, 102 and 111 provide the same eligibility and view fields. Both hosts call NX202's existing `triKyEligible`; no threshold is duplicated.
-- `js/phone/shop4.js:49` adds paired Vietnamese/English copy. Lines 237–240 obtain names from the existing NPC records and filter them by host candidates. Lines 261–267 provide one picker per paid slot; line 272 shows eligible names beside the counter controls. A relationship downgrade hides the name without editing saved assignments or changing cost.
+- `server/src/game/shop4.js:288` supplies frozen `triKyNpcIds` only to the naming command. The points query at line 365 uses the authenticated account and the same transaction `q`. Fresh command views (line 297) and `state(id)` (line 369) include sorted `helperCandidates`.
+- `js/v2/solo/shop4.js:23` reads the existing `npc80:solo` envelope's `state.npcs` inside the store transaction. Lines 59, 105 and 114 provide the same eligibility and view fields. Both hosts call NX202's existing `triKyEligible`; no threshold is duplicated.
+- `js/phone/shop4.js:49` adds paired Vietnamese/English copy. Lines 237–240 obtain names from the existing NPC records and filter them by host candidates. Lines 261–267 provide one picker per paid slot; line 272 shows eligible names beside the counter controls. A relationship downgrade hides the name without editing saved assignments or changing cost. Both hosts also refresh this display field when replaying a receipt, including older receipts without the field; stored receipts and all recorded state remain unchanged. Two additional regressions failed before this replay fix and pass afterward (`replay-red-client.tap`, `replay-red-server.tap`).
 
 ## Same-cost evidence
 
@@ -20,7 +20,7 @@ The online PGlite test runs every migration, snapshots one account and lot, then
 
 All 14 source REQUIRES expressions pass against `git show` of the pinned base (`requires.txt`). No dispatch log input was supplied, and literal admission markers are absent from tracked logs and commit messages. No marker was synthesized. Git history verifies merged NYFcFU (`00580041b`), NX169 (`bca168a84`), NX198 (`9839b5af9`) and NX202/NX202FU (`f05e4f2b5`, `63c99f94b`). Their reports and shared Provides were read; historical dependency report statuses are retained unchanged.
 
-The tests were written and run before production changes. Base results: client 0 pass / 6 fail; server 0 pass / 3 fail; no skips or TODOs. Failures concern the missing command, candidate field or paired copy, with fixture setup successful. `base-red-client.tap` and `base-red-server.tap` retain TAP output. Final focused runs currently pass all 9 new tests, with no skips or TODOs (`final-client.tap`, `final-server.tap`).
+The tests were written and run before production changes. Base results: client 0 pass / 6 fail; server 0 pass / 3 fail; no skips or TODOs. Failures concern the missing command, candidate field or paired copy, with fixture setup successful. `base-red-client.tap` and `base-red-server.tap` retain TAP output. Final focused runs currently pass all 11 new tests, with no skips or TODOs (`final-client.tap`, `final-server.tap`).
 
 The client dependency regression passes 74/74 (`regression-client.tap`): G8 simulation/solo/phone, NX169, NX198, NX202, NX45 and NYFcFU. Required server regression and selected validation are running; this report will be finalized from retained results.
 

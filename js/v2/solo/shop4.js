@@ -95,7 +95,10 @@ export function createSoloShop4({store,wallet,tables,now=Date.now,position=()=>n
  function command(body){return tx(()=>{
   check(validateShopIntent(body));
   const receiptKey='shop4.receipt.'+body.requestId,prior=store.get(receiptKey);
-  if(prior){if(shopFingerprint(prior.intent)!==shopFingerprint(body))abort(ruleError('idempotency_conflict'));return freezeData(prior.result);}
+  if(prior){
+   if(shopFingerprint(prior.intent)!==shopFingerprint(body))abort(ruleError('idempotency_conflict'));
+   return freezeData(prior.result?.state?{...prior.result,state:{...prior.result.state,helperCandidates:helperCandidates()}}:prior.result);
+  }
   const time=Math.floor(now()),before=advance(read(time),time);let result;
   if(body.kind.startsWith('counter_')){store.set(SHOP4_STORE_KEY,before);result=counter(body,before,time);}
   else{

@@ -80,3 +80,13 @@ test('NX208 online named and anonymous runs have identical wallet, till, passive
  assert.ok(named.wallet.some(row=>row.source==='shop4_open_day'));assert.ok(named.till.some(row=>row.amount>0));
  t.diagnostic('NX208_ONLINE_SAME_COST '+JSON.stringify({wallet:named.wallet.map(({source,amount,balance})=>({source,amount,balance})),till:named.till,cap:named.view.cap}));
 });
+
+test('NX208 online receipt views refresh candidates, including legacy receipts, without rewriting saved results',async t=>{
+ const f=await prepare(t),body=f.body('helper_npcs',{lotId:front,npcIds:[IDS[2],IDS[0]]});
+ const first=await f.shop.command(f.id,body),legacy=structuredClone(first);delete legacy.state.helperCandidates;
+ await f.db.query('UPDATE v2_shop4_commands SET result=$3 WHERE account_id=$1 AND request_id=$2',[f.id,body.requestId,legacy]);
+ await f.db.query('UPDATE v2_npc_rel SET points=$3 WHERE account_id=$1 AND npc_id=$2',[f.id,IDS[2],MIN-1]);
+ const before=await durable(f),replay=await f.shop.command(f.id,body);
+ assert.deepEqual(replay.state.helperCandidates,[IDS[0]]);assert.deepEqual(replay.state.places,first.state.places);
+ assert.deepEqual(await durable(f),before,'receipt, lot, wallet and till are unchanged');
+});

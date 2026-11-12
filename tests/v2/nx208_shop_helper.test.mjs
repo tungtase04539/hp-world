@@ -175,3 +175,13 @@ test('NX208 helper copy has complete VI/EN keys accepted by the real source chec
   assert.equal(typeof SHOP4_TEXT.vi[key],'string',key);assert.ok(SHOP4_TEXT.vi[key].trim());assert.ok(SHOP4_TEXT.en[key].trim());
  }
 });
+
+test('NX208 solo receipt views refresh candidates, including legacy receipts, without rewriting any saved result',()=>{
+ const f=soloFixture(),body=request('helper_npcs',{lotId:LOT,npcIds:[IDS[2]]});
+ const first=f.shop.command(body);assert.equal(first.ok,true,first.code);
+ const key='shop4.receipt.'+body.requestId,receipt=f.raw.get(key);delete receipt.result.state.helperCandidates;
+ f.raw.tx(()=>f.raw.set(key,receipt));f.setPoints(MIN-1);const before=[...f.data];
+ const replay=f.shop.command(body);assert.deepEqual(replay.state.helperCandidates,[IDS[0]]);
+ assert.deepEqual(replay.state.places,first.state.places,'only current display eligibility changes');
+ assert.deepEqual([...f.data],before,'receipt, assignment, wallet and shop remain byte-identical');
+});

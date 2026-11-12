@@ -275,7 +275,10 @@ export function createShop4({db,position=async()=>null,now=Date.now,tables=loadS
   checked(validateShopIntent(body));
   return locked([id],async(q,emits)=>{
    const prior=await q.one('SELECT intent,result FROM v2_shop4_commands WHERE account_id=$1 AND request_id=$2',[id,body.requestId]);
-   if(prior){if(shopFingerprint(prior.intent)!==shopFingerprint(body))shop4Fail('idempotency_conflict');return prior.result;}
+   if(prior){
+    if(shopFingerprint(prior.intent)!==shopFingerprint(body))shop4Fail('idempotency_conflict');
+    return prior.result?.state?{...prior.result,state:{...prior.result.state,helperCandidates:await helperCandidates(q,id)}}:prior.result;
+   }
    const time=Math.floor(now());await flush(q,id);let before=await read(q,id);
    before=await accrue(q,id,before,time,emits);
    let result;
