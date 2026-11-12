@@ -43,6 +43,29 @@ function createLegacyHomeScene() {
 // Loaded explicitly by the v2 home host. Importing the legacy renderer loads no content.
 let v2Furniture=null;
 export const HOME_MATERIAL_PORT_VERSION = 1;
+export const HOME_PHOTO_RENDER_VERSION = 1;
+const photoIdPattern=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const photoTilePattern=/^data:image\/jpeg;base64,(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/;
+export function photoFaceSlots(table,layout,photoTiles){
+  if(!Array.isArray(table?.rows)||!Array.isArray(layout)||!photoTiles||typeof photoTiles!=='object'||Array.isArray(photoTiles))return [];
+  const slots=[],seen=new Set();
+  for(const [placement,p] of layout.entries()){
+    const item=table.rows.find(r=>r?.id===p?.item),photoId=p?.photoId;
+    if(item?.category!=='khung_anh'||!(item.flags?.photo>=1)||typeof photoId!=='string'||!photoIdPattern.test(photoId)||seen.has(photoId)||!Object.hasOwn(photoTiles,photoId))continue;
+    const dataUrl=photoTiles[photoId];
+    if(typeof dataUrl!=='string'||dataUrl.length<=23||!photoTilePattern.test(dataUrl))continue;
+    slots.push({placement,photoId,dataUrl});seen.add(photoId);if(slots.length===12)break;
+  }
+  return slots;
+}
+async function decodePhotoTile(dataUrl){
+  const bytes=Uint8Array.from(atob(dataUrl.slice(23)),c=>c.charCodeAt(0)),blob=new Blob([bytes],{type:'image/jpeg'});
+  if(typeof createImageBitmap==='function'){
+    try{return await createImageBitmap(blob,{imageOrientation:'flipY'});}catch{/* Older decoders can still use the image element path. */}
+  }
+  if(typeof Image!=='function')return null;
+  return new Promise(resolve=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=()=>resolve(null);image.src=dataUrl;});
+}
 export function configureHomeScenes(table){
   if(table?.owner!=='G7'||!Array.isArray(table.rows)||!table.cells)throw TypeError('invalid_home_scene_table');
   v2Furniture=table;
@@ -70,6 +93,8 @@ function createV2HomeScene(opts){
   const track=r=>(resources.add(r),r),materialCache=new Map(),textureCache=new Map();
   const colour=token=>table.materials.colours[token]??token;
   let disposed=false,signature='',peopleSignature='',snapshot={layout:[],people:[]},phase='day',lightsOn=true;
+  let photoGeneration=0,photoLayoutKey='',photoTilesRef,photoSignature='';
+  const photoQuads=[];let photoWatch=[];
   let initializing=true,materialReason=materialPort?null:'no_port';
   const bindings=[],materialRoutes=[];
   const entries=new Map(),lightCandidates=[],animated=[],cutaways=new Map();
@@ -218,6 +243,7 @@ function createV2HomeScene(opts){
     if(cell.rooms){const x0=Math.max(...cell.rooms.map(r=>r.x1));part({t:'b',p:[(x0+cell.W)/2,-.08,cell.D/2],s:[cell.W-x0,.16,cell.D],m:'finish',c:'f.wood'},identity,cell.floorFinish);}
   }
   function clearBuild(){
+    ++photoGeneration;photoQuads.length=0;
     // Borrowed/cloned port materials never enter resources(). Their bindings
     // finish before geometries, legacy materials, maps or canvases are freed.
     for(const binding of bindings.splice(0))try{binding.release();}catch{/* A foreign port must not interrupt scene cleanup. */}
@@ -225,6 +251,30 @@ function createV2HomeScene(opts){
     for(const r of resources)r.dispose();resources.clear();for(const c of canvases)c.width=c.height=0;canvases.clear();materialCache.clear();textureCache.clear();root.clear();entries.clear();lightCandidates.length=0;
     animated.length=0;cutaways.clear();
     for(const l of pointLights)scene.remove(l);pointLights.length=0;
+  }
+  function buildPhotos(layout){
+    const generation=photoGeneration;
+    for(const {placement,photoId,dataUrl} of photoFaceSlots(table,layout,snapshot.photoTiles)){
+      const p=layout[placement],item=table.rows.find(r=>r.id===p.item),face=item.parts.find(part=>part.photo===true);
+      if(!face||face.t!=='p'||homeCell(table,houseId,p.cell)?.id!==cell.id)continue;
+      const pose=entryTransform(item,p,layout);if(!pose)continue;
+      dummy.position.set(...face.p);dummy.rotation.set((face.rx??0)*deg,(face.ry??0)*deg,(face.rz??0)*deg);dummy.scale.set(...face.s,1);dummy.updateMatrix();
+      const matrix=pose.multiply(dummy.matrix).multiply(new THREE.Matrix4().makeTranslation(0,0,.002));
+      // A generation also rejects A -> B -> A rebuilds and material fallback.
+      // Allocate GPU resources only after a current decode succeeds.
+      Promise.resolve().then(()=>!disposed&&generation===photoGeneration?(opts.photoDecoder??decodePhotoTile)(dataUrl):null).then(image=>{
+        if(!image)return;
+        if(disposed||generation!==photoGeneration||!(image.width>0&&image.height>0)){image.close?.();return;}
+        const texture=track(new THREE.Texture(image));texture.colorSpace=THREE.SRGBColorSpace;
+        texture.generateMipmaps=false;texture.minFilter=texture.magFilter=THREE.LinearFilter;
+        const aspect=face.s[0]/face.s[1],imageAspect=image.width/image.height;
+        if(aspect>imageAspect)texture.repeat.y=imageAspect/aspect;else texture.repeat.x=aspect/imageAspect;
+        texture.offset.set((1-texture.repeat.x)/2,(1-texture.repeat.y)/2);texture.needsUpdate=true;
+        texture.addEventListener('dispose',()=>image.close?.());
+        const geometry=track(new THREE.PlaneGeometry(1,1)),mat=track(new THREE.MeshBasicMaterial({map:texture})),quad=new THREE.Mesh(geometry,mat);
+        quad.name='g7:photo:'+photoId;quad.matrixAutoUpdate=false;quad.matrix.copy(matrix);root.add(quad);photoQuads.push(quad);
+      }).catch(()=>{/* Missing or undecodable album tiles retain the paper face. */});
+    }
   }
   function build(layout){
     clearBuild();root.position.y=cell.floorY??0;
@@ -312,6 +362,7 @@ function createV2HomeScene(opts){
       const light=new THREE.PointLight(colour(l.col??'l.warm'),1.2,7,2);light.position.set(l.x,(cell.floorY??0)+l.y,l.z);light.castShadow=false;pointLights.push(light);scene.add(light);
     }
     setPhase(phase);
+    buildPhotos(layout);
   }
   function setPhase(value){
     phase=value;const rig=table.lights[phase]??table.lights.day;hemi.color.set(rig.hemi[0]);hemi.groundColor.set(rig.hemi[1]);hemi.intensity=rig.hemi[2];
@@ -392,7 +443,18 @@ function createV2HomeScene(opts){
   function update(next){
     if(disposed)return;snapshot={...snapshot,...next};
     if(next.cell){const target=homeCell(table,houseId,next.cell);if(target)cell=target;}
-    const key=cell.id+JSON.stringify(snapshot.layout);if(key!==signature){
+    const key=cell.id+JSON.stringify(snapshot.layout);
+    // Reuse the tile signature for clock/player frames with the same snapshot.
+    let tilesChanged=key!==photoLayoutKey||snapshot.photoTiles!==photoTilesRef;
+    for(let i=0;!tilesChanged&&i<photoWatch.length;i++){
+      const watched=photoWatch[i];tilesChanged=snapshot.photoTiles?.[watched.id]!==watched.value||(!!snapshot.photoTiles&&Object.hasOwn(snapshot.photoTiles,watched.id))!==watched.own;
+    }
+    if(tilesChanged){
+      photoLayoutKey=key;photoTilesRef=snapshot.photoTiles;
+      photoWatch=snapshot.layout.filter(p=>typeof p?.photoId==='string'&&photoIdPattern.test(p.photoId)).map(p=>({id:p.photoId,value:snapshot.photoTiles?.[p.photoId],own:!!snapshot.photoTiles&&Object.hasOwn(snapshot.photoTiles,p.photoId)}));
+      const slots=photoFaceSlots(table,snapshot.layout,snapshot.photoTiles);photoSignature=key+(slots.length?JSON.stringify(slots):'');
+    }
+    const nextSignature=photoSignature;if(nextSignature!==signature){
       try{build(snapshot.layout);}
       catch(error){
         if(initializing||!materialPort){clearBuild();throw error;}
@@ -400,10 +462,10 @@ function createV2HomeScene(opts){
         // using the same G7 path; subsequent updates never retry the port.
         materialPort=null;materialReason='bind_failed';build(snapshot.layout);
       }
-      signature=key;
+      signature=nextSignature;
     }
     if(next.hour!==undefined){const value=next.hour>=18||next.hour<6?'night':next.hour>=17?'dusk':'day';if(value!==phase)setPhase(value);}
-    const peopleKey=signature+JSON.stringify(snapshot.people??[]);if(peopleKey!==peopleSignature){peopleSignature=peopleKey;updatePeople(snapshot.people??[]);}
+    const peopleKey=key+JSON.stringify(snapshot.people??[]);if(peopleKey!==peopleSignature){peopleSignature=peopleKey;updatePeople(snapshot.people??[]);}
   }
   const size=new THREE.Vector2();
   function render(renderer){
@@ -427,6 +489,7 @@ function createV2HomeScene(opts){
       if(r.reason)byReason[r.reason]=(byReason[r.reason]??0)+1;
     }
     return {mode:materialPort?'port':'local',reason:materialReason,bindings:bindings.length,converted,local,byClass,byReason,
+      photos:{quads:photoQuads.length,textures:photoQuads.length,geometries:photoQuads.length,materials:photoQuads.length},
       actors:{local:actors.children.filter(o=>o.isMesh).length,instances:actors.children.reduce((n,o)=>n+(o.count??0),0),reason:'actors_local'}};
   }
   function dispose(){
