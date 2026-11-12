@@ -104,3 +104,13 @@ E/self_review.md records the final TASK 1-3 and A0-A6 review with commands and e
 Self-register tests before dynamic repo imports, and guard only their own missing implementation modules on base. Treat atlas origins, mip allocation and shader derivative ordering as one contract. Stop a geometry retry at its cap before constructing an oversized temporary candidate. Preserve gate openings and yard holes independently of planner injection. Compare inherited failures on the pinned base, and distinguish volatile lifecycle metadata from changed assertions. Keep this lesson in the owned report while KNOWLEDGE.md remains read-only.
 
 STATUS: GO
+
+## SC03FU (2026-11-13)
+
+The data source on the pinned noibo base `d14ea1d2ebaad51e6d3f616858b11dcbfe00bd0f` is `js/schools/data.js`, N=40. Tests must not index real data by position: select a polygon campus for fence/detail checks and a campus with a planned yard for hole checks, with the SC02 polygon fixture as fallback. City and 60-copy budget checks continue to use the complete selected data source.
+
+Night panes use fixed warm `0xffd98a` and luminance-masked warm emissive radiance; T0 stays day-only. Trees use two/three overlapping, vertically squashed detail-0 icosahedra, hashed green variation within 8%, 0.14 m trunk radius and at most six trees per campus. Low-tier fence strips use a separate lightened cream `fence.stripColor` and a 0.9 m height; metal rails and gate piers retain their palette. The build/tex exports, tier caps and atlas layouts are unchanged.
+
+Both real data and the guarded-import fixture fallback pass 24/24 in plain and preloaded Node, with zero failures/skips. Real-data massing is T3/T2/T1/T0 1119/1119/1275/713 triangles; detail maxima are 4138/2834/307/102. All city, 60-copy, detail and atlas budgets pass. CPU WebGL2 compiles all four tiers without shader errors and confirms warm night emission only on T1–T3. Full follow-up evidence and the selected regression result are recorded in `/Users/macstudio/hp-world-work/jobs-out/SC03FU/SC03FU_REPORT.md`.
+
+STATUS: GO
