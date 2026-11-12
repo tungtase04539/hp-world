@@ -218,3 +218,65 @@ Implementation commit: `1a0c98bb65d1ad40caabaaf81e3d328249473679`. Only `yield.j
 Evidence: `unchanged-sources.json`, `final-fingerprints.json`, `focused-summary.json`, `root-base-comparison.json`, `v2-base-comparison.json` and `scope.json`. A1 retains the existing plan-byte, profile, lifecycle and flag contracts; GBRd's normal layout/draw digests stay green. No planner, pass, budget, asset, package/lockfile, warmup or product UI owner changes. Activities tabs, chess Board API v1 and fishing/kite hold split remain untouched. The original readiness-report body before its final status is preserved; only the permitted follow-up section and final status line are added/updated. KNOWLEDGE is append-only relative to the pinned base.
 
 STATUS: NO-GO: native Metal whenSettled timed out after 900000 ms; first readiness and owner frames unmeasured
+
+## GBRaFUFU (2026-11-12) — noibo follow-up
+
+This report-only follow-up preserves the original GBRaFU report above. Current one-commit noibo snapshot: `97dd7f5889bf85ec31ea8f369a4844142fd1a169` (Linux x64, Node v24.21.0). Evidence is retained in `/work/evidence/GBRaFUFU/`. The content precondition `elapsed>0?256:64` is present; unavailable historical ancestry is not a precondition.
+
+The counterfactual is a separate, clean local Git tree at `9cdf1185b006f27dedbbbd5fd7939d75cfe1c100`: only the documented yield block is reverted to `slices<64&&performance.now()-start<8`. All 8,934 tracked paths were compared before report edits; only `js/gfx/street/yield.js` differs. Tests and installed server dependency inputs are identical. Committing the counterfactual preserves fixtures that read HEAD. This is a file-content comparison against the current snapshot, not a reconstruction of unavailable historical commits. `tree-comparison.json`, `yield-counterfactual.patch` and `replay-plan.json` retain the hashes, exact substitution, commands and bounds.
+
+The live readiness failure is the product issue tracked in **GBRe**: activation waits for the coalesced refresh plan, and planning is slow while real-GPU rendering runs. The measured observations supplied with this task are approximately **83 ms wall per 256-slice yield on Metal**, versus **1.5 ms on SwiftShader**. These are reported observations, not measurements made in this CPU box. No successful TTR, extrapolated TTR, after-ready timing or GPU acceptance is inferred; the original live failure remains recorded above.
+
+### Paired file replays
+
+Both trees ran each complete current file, without test-name filtering or test changes. The root health file uses `node --import ./tests/net/register.mjs --test --test-concurrency=1 --test-reporter=tap tests/gfx_xb2c_health.test.mjs`; NX83 uses `node --test --test-concurrency=1 --test-reporter=tap tests/pages/nx83_release_fixture_lifetime.test.mjs`; NX140 runs from `server/` with `node --test --test-concurrency=1 --test-reporter=tap test/nx140_gateway_seq_fuzz.test.js`. Each command is TERM-bounded, with kill-after 10 seconds; exact environments and limits are in `replay-plan.json`. The 840 installed server dependency files have matching relative paths and SHA-256 on both trees (`dependency-and-a1-check.json`).
+
+| Original unwaived handoff: file / exact name | Current yield | Pre-GBRaFU yield | Follow-up classification |
+| --- | --- | --- | --- |
+| `tests/gfx_xb2c_health.test.mjs` — `browser world cache: reload after streamed LOD0 has hits and no worker/cache/GL timeouts` | ENV skip | ENV skip | No GPU lane in this Linux CPU/SwiftShader box (`/dev/dri` absent). The historical named test is also absent from the current file. World/cache remains unconfirmed; no pass or waiver is inferred. |
+| `tests/pages/nx83_release_fixture_lifetime.test.mjs` — `NX83 complete original consumers retain scratch until delayed Git completion and isolate fixture settings` | PASS | PASS | Environment/snapshot dependent historical failure; not reproduced on either tree, no yield regression observed. |
+| `tests/pages/nx83_release_fixture_lifetime.test.mjs` — `NX83 independent real build outputs clean success, refusal and error siblings` | PASS | PASS | Environment/snapshot dependent historical failure; not reproduced on either tree, no yield regression observed. |
+| `server/test/nx140_gateway_seq_fuzz.test.js` — `NX140 observes a swallowed synchronous handler throw` | PASS | PASS | Environment/snapshot dependent historical failure; not reproduced on either tree, no yield regression observed. |
+| `server/test/nx140_gateway_seq_fuzz.test.js` — `NX140 observes an asynchronous handler rejection` | PASS | PASS | Environment/snapshot dependent historical failure; not reproduced on either tree, no yield regression observed. |
+| `server/test/nx140_gateway_seq_fuzz.test.js` — `NX140 seeded valid sequences preserve policies, canary and cleaned memory` | PASS | PASS | Environment/snapshot dependent historical failure; not reproduced on either tree, no yield regression observed. |
+
+This classification is limited to the paired current-snapshot replays. Passing both sides does not establish the precise cause of the old Mac failures or matching old failure diagnostics. Their historical results above remain unchanged. No attributable yield regression appeared in the executed cases; the GPU-only handoff remains open.
+
+The other exact names exercised by the complete files are retained separately:
+
+| File / exact name | Current yield | Pre-GBRaFU yield |
+| --- | --- | --- |
+| `tests/gfx_xb2c_health.test.mjs` — `health CLI reports explicit ENV skips for missing Chromium or playwright-core` | PASS | PASS |
+| `tests/gfx_xb2c_health.test.mjs` — `browser module-worker/cache: same-profile second load hits and never times out` | PASS | PASS |
+| `tests/pages/nx83_release_fixture_lifetime.test.mjs` — `NX83 child assertion, early exit, absent result and late nonzero all fail the parent` | PASS | PASS |
+| `tests/pages/nx83_release_fixture_lifetime.test.mjs` — `NX83 interruption fails the owned child and reaps descendants before scratch deletion` | PASS | PASS |
+
+Full-file totals on **each** tree: health **2 pass / 0 fail**, NX83 **4 pass / 0 fail**, NX140 **3 pass / 0 fail**; all six file commands exit 0, with zero top-level skips/cancellations/TODO. The current module-worker/cache test uses Chromium/SwiftShader without world rendering; it does not replace the historical world/GPU case. NX83's nested original REL1 consumer explicitly skips `REL1 real HEAD release paths each get one Cache-Control even while content refuses release` on both trees because Git audio-storage commit `c3e24bd19b5f79b30cd3c4ba2dbe13dafdd778ea` is missing. Its other four original REL1 tests pass, all 18 original REL2 tests pass, and the NX83 parent preserves that expected skip. It is not counted as passing audio coverage.
+
+Evidence: `candidate-health.tap`, `pre-health.tap`, `candidate-nx83.tap`, `pre-nx83.tap`, `candidate-nx140.tap`, `pre-nx140.tap`, `paired-comparison.json`, `verified-results.json` and `health-scope.json`. NX83 child TAP, barrier/lifetime evidence and original inventories are under `candidate-nx83/` and `pre-nx83/`; NX140 retains child cleanup, fault injection/minimized replay and gzip traces under `candidate-nx140/` and `pre-nx140/`. Both NX83 original-consumer runs report empty leak inventories; the NX140 children close their databases and finish with zero connections, sessions and timers.
+
+### Unchanged A1 and inherited budget case
+
+The exact GBRaFU A1 command above ran unchanged, bounded at 600 seconds, with Node's default spec reporter: **65 pass / 0 fail / 0 skip/cancel/TODO**, exit 0 (`candidate-a1.tap`, 131.287 seconds). This differs from the task's expected **64/65**: `budget CLI exits zero only for complete measured fixture and one for actual caps x2 fixture` passes here. The full unchanged `gfx_xb5b8_contract.test.mjs` also passes **26/26** with the pre-GBRaFU yield tree (`pre-inherited-contract.tap`, exit 0). The inherited failure is not reproduced in this Linux environment; its test, fixture, budget and pins were not modified. No artificial failure is introduced to match the expected count.
+
+Only this report and the EOF `## GBRaFUFU (2026-11-12)` knowledge section change. Production code and tests, including `yield.js`, `place.js`, `index.js` and `sign_atlas.js`, remain byte-identical to the noibo snapshot. No runtime correction is warranted by these paired results. The previous live NO-GO remains a product issue owned by GBRe.
+
+### Selected tests and acceptance
+
+The required selector ran against the snapshot root, `node /work/attach/primer/test_select.mjs --base 97dd7f5889bf85ec31ea8f369a4844142fd1a169 --run`, selecting **25/1450 files**, `full=false`, exit 1. Its raw footer is:
+
+```text
+TEST_SELECT pass=425 fail=5 files=25 ms=673281 skip=11
+```
+
+All five failures are in unchanged `tests/qa/nx153_telemetry.test.mjs`. A complete-file replay on a clean checkout of the **actual snapshot base** `97dd7f5889bf85ec31ea8f369a4844142fd1a169` gives **12 pass / 5 fail / 0 skip/cancel/TODO**, exit 1, with exactly the same five names below. This checkout restores the original yield too; it is distinct from the earlier counterfactual. These are **base/env**, not changes introduced by this report. Four diagnostics cite missing historical commit `63f855fcbf65622f42e717c4e9eb816a7bc91f84`; the independent-contenders assertion reports the same consequent zero successful reservations (`0 !== 1`) on both sides.
+
+- `NX153: targeted manifests match pinned tracked files and trusted argv/cwd with exact config`
+- `NX153: atomic ledger consumes twenty total starts across manifests/restarts and refuses the twenty-first`
+- `NX153: concurrent duplicate, failed-start and crashed reservations never restore credit or relaunch`
+- `NX153: independent process contenders share one reservation and ledger corruption fails closed`
+- `NX153F: Windows drive, UNC and mixed separators preserve traversal, junction and durable-ledger guards`
+
+The 11 selector skips remain visible in the raw result. Evidence: `selector.log`, `selector-base-nx153.tap`, `selector-base-comparison.json`. No full suite or GPU-world replay was run. `scope-check.json` verifies both files retain their entire original byte prefix, and the four protected street modules retain their original SHA-256. The post-commit acceptance check (`--tag GBRaFUFU --report docs/XB5bRDY_FU_REPORT.md`) reports `ACCEPT_SUMMARY ok=1 status=NO-GO fails=-`; for NO-GO it checks the report/commit state without rerunning tests, so it is separate from the completed selector above. Raw output is `accept-check.log` / `accept-check.json`.
+
+STATUS: NO-GO: GBRe live readiness still waits for coalesced refresh planning; successful readiness and owner frames remain unmeasured
