@@ -3,7 +3,7 @@ import { spawn, execFileSync } from 'node:child_process';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import test from 'node:test';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const FIXTURES = fileURLToPath(new URL('../docs/fixtures/nx293/', import.meta.url));
@@ -18,7 +18,7 @@ async function runProbe(scenario, { real = false } = {}) {
   if (!/--test-reporter\b/.test(env.NODE_OPTIONS || '')) {
     env.NODE_OPTIONS = (env.NODE_OPTIONS || '') + ' --test-reporter=tap';
   }
-  const args = ['--import', path.join(FIXTURES, 'register.mjs'),
+  const args = ['--import', pathToFileURL(path.join(FIXTURES, 'register.mjs')).href,
     real ? TARGET : path.join(FIXTURES, 'probe.mjs')];
   let child, timer, closed, identity;
   try {
