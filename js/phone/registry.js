@@ -46,7 +46,8 @@ function updateLauncher(){
 }
 function renderHome(){
   if(!home)return;updateLauncher();if(host.hidden||active)return;
-  renderPhoneHome(home,{game,apps:visiblePhoneApps(),lang:lang(),objective,talent,stampTotal,summary,notices,open:openPhone,badge:badgeCount,native:tray?.native});
+  let streetNews=null;try{streetNews=game?.v2StreetNews?.rows?.(3)??null;}catch{/* Optional world presentation is unavailable. */}
+  renderPhoneHome(home,{game,apps:visiblePhoneApps(),lang:lang(),objective,talent,stampTotal,summary,notices,open:openPhone,badge:badgeCount,native:tray?.native,streetNews});
   renderDock();
 }
 function scheduleHome(){if(renderQueued)return;renderQueued=true;queueMicrotask(()=>{renderQueued=false;renderHome();});}

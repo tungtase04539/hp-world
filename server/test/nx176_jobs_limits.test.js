@@ -186,6 +186,11 @@ for (const mode of ['off', 'on']) test(`real HTTP account limits, v2 ${mode}`, {
   const tmpRoot = process.env.OUT ? path.join(process.env.OUT, 'tmp-') : fileURLToPath(new URL('tmp-nx176-', root));
   const dir = await fs.mkdtemp(tmpRoot), previous = process.env.V2_ENABLED, vapid = process.env.HP_PLATFORM_VAPID_FILE;
   const context = new AsyncLocalStorage(), traces = new Map();
+  const realNow = Date.now.bind(Date);
+  // A burst must not gain tokens while HTTP/PGlite work or full snapshots run.
+  // Only traced requests opt into Date.now(); engine app.nowMs(), real Date
+  // construction, timers and the legacy ride session window keep real time.
+  t.mock.method(Date, 'now', () => context.getStore()?.bucketClock?.now ?? realNow());
   let server, requestSerial = 0;
   try {
     process.env.V2_ENABLED = mode === 'on' ? 'true' : 'false';
@@ -219,9 +224,9 @@ for (const mode of ['off', 'on']) test(`real HTTP account limits, v2 ${mode}`, {
     const offEvents = app.has('v2bus') ? Object.keys(BUS_EVENTS).map(kind =>
       app.get('v2bus').on(kind, () => context.getStore()?.events.push(kind))) : [];
     t.after(() => { auth.verifyAccess = original; for (const off of offEvents) off(); });
-    const request = async (adapter, fixture, gate = null, token = fixture.token) => {
+    const request = async (adapter, fixture, gate = null, token = fixture.token, bucketClock = null) => {
       fixture.live.lastAcceptT = Math.floor(app.nowMs());
-      const trace = { writes: [], events: [], barrier: gate }, id = String(++requestSerial);
+      const trace = { writes: [], events: [], barrier: gate, bucketClock }, id = String(++requestSerial);
       traces.set(id, trace);
       try {
         const url = new URL(adapter.template, game);
@@ -233,28 +238,30 @@ for (const mode of ['off', 'on']) test(`real HTTP account limits, v2 ${mode}`, {
       } finally { gate?.arrive(trace); traces.delete(id); }
     };
     for (const row of rows.filter(row => row.mode === mode)) await t.test(`${key(row)} burst+2; peer and effects`, async () => {
-      const [, burst] = policyFor(row), fixture = await accountFixture(app, row), peer = await accountFixture(app, row);
+      const [rate, burst] = policyFor(row), fixture = await accountFixture(app, row), peer = await accountFixture(app, row);
       const beforeUnauth = await snapshot(app, fixture);
       for (let n = 0; n < burst + 2; n++) assert.deepEqual(signature(await request(row, fixture, null, null)), { status: 401, code: 'unauthorized' });
       assert.equal(await snapshot(app, fixture), beforeUnauth, 'unauthenticated traffic writes nothing and cannot spend account tokens');
       const ride = row.template === '/v1/quest3/ride';
       if (ride) {
         // The existing ride engine has a separate 10/s SESSION window. Phase
-        // this real-clock sequential burst across its boundary: neither base
+        // the real session clock across its boundary: neither base
         // nor final may mistake that older limit for the new account bucket.
         assert.deepEqual(signature(await request(row, fixture)), { status: 400, code: 'bad_request' });
         await delay(600);
       }
+      const bucketClock = { now: realNow() };
+      const burstRequest = gate => request(row, fixture, gate, fixture.token, bucketClock);
       const responses = [], start = performance.now();
       if (row.method === 'GET') {
         const gate = barrier(burst + 2);
         let settled;
-        try { settled = await Promise.allSettled(Array.from({ length: burst + 2 }, () => request(row, fixture, gate))); }
+        try { settled = await Promise.allSettled(Array.from({ length: burst + 2 }, () => burstRequest(gate))); }
         finally { gate.release(); }
         for (const result of settled) { assert.equal(result.status, 'fulfilled', String(result.reason)); responses.push(result.value); }
       } else for (let n = 0; n < burst + 2; n++) {
-        if (ride && n === 7) await delay(500);
-        const before = await snapshot(app, fixture), result = await request(row, fixture);
+        if (ride && n === 7) { await delay(500); bucketClock.now += 500; }
+        const before = await snapshot(app, fixture), result = await burstRequest();
         if (result.status === 429) assert.equal(await snapshot(app, fixture), before, 'refused POST preserves every owned row, including XP/money');
         responses.push(result);
       }
@@ -289,7 +296,7 @@ for (const mode of ['off', 'on']) test(`real HTTP account limits, v2 ${mode}`, {
         // Keep the original burst+2 verdict above; this only audits effects.
         let audited = false;
         for (let n = 0; n < burst + 2 && !audited; n++) {
-          const before = await snapshot(app, fixture), result = await request(row, fixture);
+          const before = await snapshot(app, fixture), result = await burstRequest();
           if (result.status !== 429) continue;
           assert.deepEqual(signature(result), { status: 429, code: 'rate_limited' });
           assert.equal(await snapshot(app, fixture), before, 'refused GET preserves every owned row, including lazy repair/state');
@@ -309,9 +316,27 @@ for (const mode of ['off', 'on']) test(`real HTTP account limits, v2 ${mode}`, {
           checkedRegistrations.add(bindingFor(row));
         } finally { await fresh.close(); }
       }
-      // The entire real burst, including real-clock sequential refill, is the
-      // census rule. Missing behavior fails here on the unchanged base.
+      // Keep the census burst+2 budget. Only explicit test time, including the
+      // ride's deliberate pause, refills the real production token buckets.
       assert.ok(limited.length > 0, `missing named account limiter in ${burst + 2} requests`);
+      assert.equal(limited.length, ride ? 1 : 2, 'only the deliberate ride pause adds a token to burst+2');
+      const beforeRefill = await snapshot(app, fixture);
+      bucketClock.now += 1000 / rate - 1;
+      const tooSoon = await burstRequest();
+      assert.deepEqual(signature(tooSoon), { status: 429, code: 'rate_limited' }, 'one token has not refilled yet');
+      assert.equal(await snapshot(app, fixture), beforeRefill);
+      assert.deepEqual(tooSoon.trace.writes, []);
+      assert.deepEqual(tooSoon.trace.events, []);
+      bucketClock.now += 1;
+      const refilled = await burstRequest();
+      assert.deepEqual(signature(refilled), peerResult, 'one token refills at exactly 1000/rate ms');
+      const afterRefill = await snapshot(app, fixture), exhausted = await burstRequest();
+      assert.deepEqual(signature(exhausted), { status: 429, code: 'rate_limited' }, 'the refilled token is spent exactly once');
+      assert.equal(await snapshot(app, fixture), afterRefill);
+      assert.deepEqual(exhausted.trace.writes, []);
+      assert.deepEqual(exhausted.trace.events, []);
+      record.refill = { intervalMs: 1000 / rate, before: signature(tooSoon), at: signature(refilled), after: signature(exhausted) };
+      console.log('NX176_REFILL ' + JSON.stringify({ key: key(row), ...record.refill }));
     });
     for (const gap of minorRows.filter(row => row.mode === mode)) await t.test(`${key(gap)} over-cap minor`, async () => {
       const row = adapters.find(row => row.method === gap.method && row.template === gap.template);
