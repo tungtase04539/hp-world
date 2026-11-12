@@ -26,6 +26,7 @@ export { LM_MODULES, LM_REPLACES } from './registry.js';
 // (addCollider tròn) · groups (obj) ⇒ bool (nhóm/mesh cấp 1 của scene) · names [tên mesh]
 const near = (o, p, d) => Math.abs(o.position.x - p[0]) < d && Math.abs(o.position.z - p[1]) < d;
 const inPoly = (x, z, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, zi] = P[i], [xj, zj] = P[j]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c; } return c; };
+const ubndTitle = Object.freeze({ vi: 'Ủy ban nhân dân thành phố Hải Phòng', en: 'Hai Phong City People’s Committee' });
 export const TARGETS = {
   baotang: {
     key: 'museum', title: 'Bảo tàng Hải Phòng', legacy: { masses: 'glb' },
@@ -82,7 +83,7 @@ export const TARGETS = {
     legacy: {},
   },
   nhnn: { key: 'nhnn', title: 'Ngân hàng Nhà nước', legacy: {} },
-  ubnd: { key: 'ubnd', title: 'Ủy ban nhân dân thành phố Hải Phòng', legacy: {} },
+  ubnd: { key: 'ubnd', title: ubndTitle.vi, legacy: {} },
   rap78: { key: 'rap78', title: 'Rạp Tháng Tám', legacy: {} },
   thcsnq: { key: 'thcsnq', title: 'Trường THCS Ngô Quyền', legacy: {} },
   thcstp: { key: 'thcstp', title: 'Trường THCS Trần Phú', legacy: {} },
