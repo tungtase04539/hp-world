@@ -2461,6 +2461,16 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     và hostq chạy oa_codex_retry bản noibo (lỗi .Count #88). Sửa 22:47 (MAINCO_RESTORE): trả về dot3. Sửa gốc: lời dặn advreview bắt buộc trả
     bản chính về dot3 khi xong (kể cả khi lỗi); noibo_ci remoteFiles đọc `git show dot3:<path>` thay vì cây làm việc. Phát hiện: selfcheck báo
     khi `git -C hp-world branch --show-current` ≠ dot3.
+92. **Worktree soát giữ nhánh box/* ⇒ vpssync không kéo được nhánh nào; việc VPS "xong" mà không được soát** (12/11 09:52–13:25):
+    bản sao soát `rev-NPCM0FUFU-art/w` checkout nhánh `box/NPCM0FUFU` ⇒ `git fetch … 'refs/heads/box/*:refs/heads/box/*'` chết CẢ lệnh
+    ("refusing to fetch into branch … checked out at …"), nhưng pull_done vẫn kéo .done ⇒ BOXQ_DONE sang nhật ký laptop, advwatch thấy việc
+    mà không có nhánh `box/NX170FU`, `box/NX176FU` nên lặng lẽ bỏ qua ~3,5 giờ; depsd giữ NX196/NX197/NX203 (DEPS_WAIT_FU) ⇒ Mac thiếu việc.
+    Sửa 13:25: tách HEAD worktree đó (`checkout --detach`), fetch lại tay. Sửa gốc (vpssync.sh + vpssync2.sh, bản cũ `.pre-fetchfix`):
+    `fetch_box` thêm refspec âm `^refs/heads/box/X` cho mọi nhánh box/* đang checkout ở worktree nào đó; việc có commit (`"reject": null`) mà
+    nhánh vẫn thiếu ⇒ KHÔNG kéo .done (vòng sau thử lại, BOXQ_DONE chưa sang laptop) + ghi `VPS_FETCH_FAIL`/`VPS2_FETCH_FAIL` một lần. Đã tái
+    hiện: worktree --no-checkout giữ box/NX17 ⇒ lệnh cũ fatal, lệnh mới rc=0. Luật: bản sao soát/đối chiếu luôn `git worktree add --detach`,
+    không bao giờ checkout nhánh box/*, fix/* đang sống. Phát hiện: stallwatch "STALL review X xong … mà chưa được soát" ⇒ kiểm ngay
+    `git rev-parse --verify box/X` + `phaseD/box/vpssync*.state/err.log`.
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
 100 s) từ VPS1; systemd `hp-boxq` BUDGET_MB 57344 / CPU_MAX 48 (~9 hộp). Laptop: `phaseD/box/vpssync2.sh` (hàng `queue-vps2/`, dòng nhật ký `(vps2)`),
