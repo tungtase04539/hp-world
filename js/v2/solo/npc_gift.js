@@ -63,7 +63,7 @@ function validateData(value) {
  * are borrowed from its registry; one frame hook supplies the matching game's
  * current world/interior context. Neither imports nor construction read storage,
  * fetch content, create a wallet or inspect a debug global. */
-export function createSoloNpcGift({ store, records, anchors, paths, now, weather = () => false, accountId = 'solo',
+export function createSoloNpcGift({ store, records, anchors, paths, shelter, now, weather = () => false, accountId = 'solo',
   registry = defaultRegistry, fetch: fetchContent, loadData, before } = {}) {
   if (assertSoloStore(store) !== true || typeof now !== 'function') throw Error('INVALID_SOLO_HOST');
   const byId = new Map(records.map(record => [record.id, record])), key = 'npc80:' + accountId;
@@ -196,7 +196,7 @@ export function createSoloNpcGift({ store, records, anchors, paths, now, weather
     if (ctx.inside) return fail('NPC_TOO_FAR');
     const record = byId.get(intent.npcId);
     const states = [at, at - 2000].map(ms => npcStateAt(record, anchors, paths,
-      { ...gameTime(ms), hourFloat: gameHourFloat(ms) }, { raining: weather(ms) === true }));
+      { ...gameTime(ms), hourFloat: gameHourFloat(ms) }, { raining: weather(ms) === true, shelter }));
     if (!states.some(state => state.talkable && Math.hypot(state.x - ctx.x, state.z - ctx.z) <= 4)) {
       return fail(states.every(state => state.activity === 'sleep') ? 'NPC_ASLEEP' : 'NPC_TOO_FAR');
     }

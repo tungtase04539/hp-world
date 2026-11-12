@@ -1,0 +1,9 @@
+{
+  "schema": "schools.decor/1",
+  "banner": {
+    "vi": "Kính chào ngày Nhà giáo Việt Nam 20-11",
+    "en": "Celebrating Vietnamese Teachers’ Day 20-11"
+  },
+  "bunting": {"colors": ["#d8332a", "#f2c230", "#2f6fd0", "#3a9a4a"]},
+  "flag": {"field": "#da251d", "star": "#ffff00"}
+}

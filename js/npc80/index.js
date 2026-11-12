@@ -1,6 +1,7 @@
 import {fromInterim} from '../shared/v2/npc80/convert.js';
 import {npc4Budget,chooseLOD} from '../npc4_policy.js';
 import {npcStateAt} from '../shared/v2/npc_schedule.js';
+import {createStreetShelter} from '../shared/v2/npc80/shelter.js';
 import {relLevel,unlocks} from '../shared/v2/npc80/rel.js';
 import {npcTime,npcRain,npcInstant} from './schedule.js';
 import {walkNpc,disposeSlot} from './walk.js';
@@ -15,7 +16,7 @@ export function startNpc80({game,npcs,scene,world,questEntries=[],options={}}){
  const abort=new AbortController(),listeners=new Set(),states=new Array(80),working=[],slots=npcs,noticeBoards=[];
  const base=npc4Budget(game.tier??0),cap=base.near+base.mid,recent=new Map();
  const npcm=options.npcm===true||new URLSearchParams(globalThis.location?.search??'').get('npcm')==='1';let bridge;
- let records=[],profiles=[],anchors,paths,backend,status='loading',relationshipStatus='loading',relationship={npcs:{},completions:{}},disposed=false,lastUpdate=-Infinity,lastInstant=NaN,currentAccount,currentOnline,backendAbort,backendGeneration=0,nearWanted=0,midWanted=0,currentTalk=null;
+ let records=[],profiles=[],anchors,paths,shelter,backend,status='loading',relationshipStatus='loading',relationship={npcs:{},completions:{}},disposed=false,lastUpdate=-Infinity,lastInstant=NaN,currentAccount,currentOnline,backendAbort,backendGeneration=0,nearWanted=0,midWanted=0,currentTalk=null;
  const snapshot=()=>({status,relationshipStatus,records,profiles,states,relationship,giftAvailable:false,contacts:npcContacts(records,relationship,profiles),stats:{...stats}});
  const notify=()=>{for(const fn of listeners)fn(snapshot());};
  const stats={data:0,pool:slots.length,visible:0,near:0,mid:0,updates:0,updateCpuMs:0,selectionCpuMs:0,cap,totalCap:base.total,unavailable:null};
@@ -24,7 +25,7 @@ export function startNpc80({game,npcs,scene,world,questEntries=[],options={}}){
  const identity=()=>game.net?.online?game.net.economyAccountId?.()??null:game.net?.hudIdentity?.().playerId??'solo';
  const bindingMatches=()=>identity()===currentAccount&&!!game.net?.online===currentOnline;
  const now=()=>npcInstant(game,options),raining=()=>npcRain(game,options);
- const stateFor=record=>npcStateAt(record,anchors,paths,npcTime(game,options),{raining:raining()});
+ const stateFor=record=>npcStateAt(record,anchors,paths,npcTime(game,options),{raining:raining(),shelter});
  const readRelationship=async generation=>{
   try{const result=await backend?.state({signal:backendAbort?.signal});if(disposed||generation!==backendGeneration||!bindingMatches())return;relationshipStatus=result?.ok?'ready':'unavailable';if(result?.ok)relationship=result.state;}
   catch{if(!disposed&&generation===backendGeneration&&bindingMatches())relationshipStatus='unavailable';}
@@ -51,7 +52,7 @@ export function startNpc80({game,npcs,scene,world,questEntries=[],options={}}){
     const shared=options.store?{ok:true,store:options.store}:await initSolo({registry:game.v2?.init?.(game)});
     if(!shared.ok)throw Error('SOLO_STORE_UNAVAILABLE');
     if(disposed||generation!==backendGeneration||!bindingMatches())return;
-    backend=createNpcSolo({store:shared.store,records,anchors,paths,accountId:account??'solo',now,position:()=>game.pState.pos,weather:raining});
+    backend=createNpcSolo({store:shared.store,records,anchors,paths,shelter,accountId:account??'solo',now,position:()=>game.pState.pos,weather:raining});
    }
    if(disposed||generation!==backendGeneration||!bindingMatches())return;
    await readRelationship(generation);
@@ -104,7 +105,7 @@ export function startNpc80({game,npcs,scene,world,questEntries=[],options={}}){
    const begin=performance.now(),t=npcTime(game,options),rain=raining();lastUpdate=tick;lastInstant=instant;working.length=0;
    const pos=game.camera?.position??game.pState.pos;
    for(let i=0;i<records.length;i++){
-    const r=records[i],s=npcStateAt(r,anchors,paths,t,{raining:rain});states[i]=s;
+    const r=records[i],s=npcStateAt(r,anchors,paths,t,{raining:rain,shelter});states[i]=s;
     if(s.ok===false||s.activity==='sleep')continue;
     const distance=Math.hypot(s.x-pos.x,s.z-pos.z),lod=chooseLOD(distance,null,game.tier??0);
     if(lod==='near'||lod==='mid')working.push({record:r,state:s,distance,lod});
@@ -139,7 +140,7 @@ export function startNpc80({game,npcs,scene,world,questEntries=[],options={}}){
    const visible=near+mid<availableTotal&&(lod==='near'?near<availableNear:mid<availableMid);
    slot.rig.group.visible=visible;slot.sprite.visible=visible;
    if(!visible){bridge?.hide(slot);continue;}
-   const s=npcStateAt(slot.npc80Record,anchors,paths,frameTime,{raining:frameRain});
+   const s=npcStateAt(slot.npc80Record,anchors,paths,frameTime,{raining:frameRain,shelter});
    if(s.ok===false){slot.rig.group.visible=false;slot.sprite.visible=false;bridge?.hide(slot);continue;}
    if(lod==='near')near++;else mid++;
    walkNpc(slot,s,world,dt,time);slot.sprite.visible=slot.npc80Lod==='near';
@@ -151,11 +152,12 @@ export function startNpc80({game,npcs,scene,world,questEntries=[],options={}}){
  const ready=(async()=>{
   try {
    const read=async f=>{const res=await (options.fetch??globalThis.fetch)(new URL('../../'+f,import.meta.url),{signal:abort.signal});if(!res.ok)throw Error('NPC80_CONTENT_UNAVAILABLE');return res.json();};
-   const [index,a,p]=await Promise.all([read('content/v2/npc_index.json'),read('content/v2/npc80/anchors.json'),read('content/v2/npc80/paths.json')]);
+   const [index,a,p,events,world_v2]=await Promise.all([read('content/v2/npc_index.json'),read('content/v2/npc80/anchors.json'),read('content/v2/npc80/paths.json'),read('content/v2/events.json'),read('content/v2/world_v2.json')]);
+   const source=createStreetShelter({events,world_v2});
    const author=await Promise.all(index.rows.map(row=>read(row.interimFile)));
    const converted=author.map((profile,i)=>fromInterim(profile,index.rows[i]));
    if(converted.length!==80||converted.some(r=>r.error))throw Error('NPC80_CONVERSION_UNAVAILABLE');
-   if(disposed)return;records=converted;profiles=author;anchors=a;paths=p;status='ready';
+   if(disposed)return;records=converted;profiles=author;anchors=a;paths=p;shelter=source;status='ready';
    if(npcm){
     void Promise.resolve().then(()=> (options.npcmImport??(()=>import('./npcm_bridge.js')))()).then(m=>{
      if(disposed)return;const created=m.createNpcmBridge({game,scene,slots,options});bridge=created;
@@ -171,7 +173,7 @@ export function startNpc80({game,npcs,scene,world,questEntries=[],options={}}){
   }catch(error){if(disposed)return;status='unavailable';stats.unavailable=error.name==='AbortError'?'aborted':error.message;notify();}
  })();
  const service={ready,snapshot,update,refresh:()=>readRelationship(backendGeneration),subscribe(fn){listeners.add(fn);fn(snapshot());return ()=>listeners.delete(fn);},
-  resolveLegacy:id=>legacyNpcId(id,records),removed:REMOVED_NPC80,
+  resolveLegacy:id=>legacyNpcId(id,records),removed:REMOVED_NPC80,streetShelter:()=>status==='ready'?shelter:undefined,
   dispose(){if(disposed)return;disposed=true;bridge?.dispose();abort.abort();backendAbort?.abort();backendGeneration++;offInteraction();offModal?.();talk.dispose();backend?.dispose?.();listeners.clear();const b=game.npc4?.budget;if(b){b.total=base.total;b.near=base.near;b.mid=base.mid;}for(const slot of slots)disposeSlot(slot,scene);for(const {sprite}of noticeBoards){scene.remove(sprite);sprite.material?.map?.dispose();sprite.material?.dispose();}noticeBoards.length=0;status='disposed';},
  };
  game.npc80=service;return Object.freeze(service);

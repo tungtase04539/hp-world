@@ -1,0 +1,232 @@
+// Live geometry capture and deterministic, CPU-only site derivation.
+import fs from 'node:fs/promises';
+import http from 'node:http';
+import path from 'node:path';
+import {fileURLToPath, pathToFileURL} from 'node:url';
+import {execFileSync} from 'node:child_process';
+import {PW_URL} from '../qa/pw.mjs';
+import {acquireGpu, gpuChromeArgs} from '../qa/gpulock.mjs';
+
+export const ROOT = fileURLToPath(new URL('../../', import.meta.url));
+const MIME = {'.html':'text/html', '.js':'text/javascript', '.mjs':'text/javascript', '.json':'application/json', '.css':'text/css', '.wasm':'application/wasm', '.png':'image/png', '.woff2':'font/woff2', '.svg':'image/svg+xml', '.glb':'model/gltf-binary'};
+export async function withBrowser(run, {routes = new Map()} = {}) {
+  const release = await acquireGpu('nq geometry');
+  let browser, server, temporary;
+  const previousTmp=process.env.TMPDIR;
+  try {
+    const parent=process.env.OUT ?? path.join(ROOT,'tools/nq/.tmp');
+    await fs.mkdir(parent,{recursive:true});temporary=await fs.mkdtemp(path.join(parent,'nq-browser-'));
+    process.env.TMPDIR=temporary;
+    server = http.createServer(async (req, res) => {
+      try {
+        const name = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+        if (name === '/favicon.ico') {res.writeHead(204);res.end();return;}
+        if (routes.has(name)) {res.setHeader('Content-Type','application/json');res.end(JSON.stringify(routes.get(name)));return;}
+        const file = path.resolve(ROOT, '.' + name);
+        if (!file.startsWith(ROOT) || name.split('/').some(p => p.startsWith('.'))) {res.writeHead(403);res.end();return;}
+        const data = await fs.readFile(file);
+        res.setHeader('Content-Type', MIME[path.extname(file)] || 'application/octet-stream');
+        res.setHeader('Cache-Control','no-store');res.end(data);
+      } catch {res.writeHead(404);res.end();}
+    });
+    await new Promise((resolve, reject) => {server.once('error',reject);server.listen(0,'127.0.0.1',resolve);});
+    const {chromium} = await import(PW_URL);
+    if (!process.env.CHROME_PATH) throw new Error('CHROME_PATH required');
+    browser = await chromium.launch({executablePath:process.env.CHROME_PATH,headless:true,args:[
+      ...gpuChromeArgs(), ...(process.platform === 'darwin' ? ['--use-angle=metal'] : []),
+      '--enable-gpu','--ignore-gpu-blocklist','--disable-background-timer-throttling',
+      '--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows'
+    ]});
+    const context = await browser.newContext({viewport:{width:1280,height:720},deviceScaleFactor:1,serviceWorkers:'block'});
+    const page = await context.newPage();
+    return await run({page, origin:`http://127.0.0.1:${server.address().port}`});
+  } finally {
+    try {await browser?.close();} finally {
+      try {
+        if (server) await new Promise(resolve => {server.close(resolve);server.closeAllConnections();});
+        if(temporary)await fs.rm(temporary,{recursive:true,force:true});
+      } finally {
+        if(previousTmp===undefined)delete process.env.TMPDIR;else process.env.TMPDIR=previousTmp;
+        release();
+      }
+    }
+  }
+}
+
+export async function captureLive(tier) {
+  if (!Number.isInteger(tier) || tier < 0 || tier > 3) throw new TypeError('tier must be 0..3');
+  const sourceSha = execFileSync('git',['rev-parse','HEAD'],{cwd:ROOT,encoding:'utf8'}).trim();
+  return withBrowser(async ({page,origin}) => {
+    const errors=[];page.on('pageerror',e=>errors.push(e.message));
+    await page.goto(`${origin}/index.html?qa=1&qaTier=${tier}&lmproc=only:thptnq`,{waitUntil:'domcontentloaded',timeout:120000});
+    await page.waitForFunction(()=>!!(window.__hp?.teleport && window.__hp.world?.lmProc?.built?.thptnq),{timeout:300000});
+    await page.evaluate(()=>{
+      for (const d of document.querySelectorAll('dialog.demo-dialog[open]')) d.close();
+      document.querySelector('#appearanceChoice [data-gender="male"]')?.click();
+      document.getElementById('startBtn')?.click();
+      window.__hp.pinQuality?.(true);
+    });
+    await page.waitForFunction(()=>!document.getElementById('startBtn')?.classList.contains('loading'),{timeout:100000});
+    const data = await page.evaluate(async () => {
+      const {LM_POLY} = await import('/js/landmark_polys.js');
+      const hp=window.__hp,world=hp.world,poly=LM_POLY.thptnq;
+      const dist=(x,z,a,b)=>{const dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz)));return Math.hypot(x-a[0]-t*dx,z-a[1]-t*dz);};
+      const inside=(x,z)=>{let yes=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])yes=!yes;}return yes;};
+      const colliders=world.colliders.filter(c=>inside(c.x,c.z)||poly.some((a,i)=>dist(c.x,c.z,a,poly[(i+1)%poly.length])<=2)).map(c=>({x:c.x,z:c.z,r:c.r,...(c.proc?{proc:true}:{})}));
+      const flags=colliders.filter(c=>c.proc&&inside(c.x,c.z));
+      if(flags.length!==1||Math.abs(flags[0].r-.4)>1e-9)throw Error('expected one procedural flag collider');
+      const rings=world.lmMasses.filter(r=>r.key==='thptnq'&&r.proc).map(r=>({ring:r.ring,h:r.h,proc:true}));
+      const layout=world.lmProc.layout.thptnq.layout;
+      if(layout.solids!==rings.length)throw Error('live rings/layout mismatch');
+      return {tier:hp.tier,gpu:hp.gpu,poly,layout,rings,flag:flags[0],colliders};
+    });
+    if(data.tier!==tier)throw Error('live tier mismatch');
+    if(process.platform==='darwin'&&(!/Apple/i.test(data.gpu??'')||/SwiftShader|D3D11/i.test(data.gpu)))throw Error('expected native Metal renderer');
+    if(errors.length)throw Error('game pageerror: '+errors.join('; '));
+    return {sourceSha,...data};
+  });
+}
+
+export function inside(x,z,poly) {
+  let yes=false;
+  for(let i=0,j=poly.length-1;i<poly.length;j=i++) {
+    const a=poly[i],b=poly[j];
+    if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])yes=!yes;
+  }
+  return yes;
+}
+export function distance(x,z,a,b) {
+  const dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz)));
+  return Math.hypot(x-a[0]-t*dx,z-a[1]-t*dz);
+}
+export function sideFrames(poly) {
+  const arg=f=>poly.reduce((best,p,i)=>f(p)>f(poly[best])?i:best,0);
+  const A=arg(([x,z])=>x-z),F=arg(([x,z])=>x+z),D=arg(([x,z])=>-x-z),E=arg(([x,z])=>-x+z);
+  const centre=poly.reduce((s,p)=>[s[0]+p[0]/poly.length,s[1]+p[1]/poly.length],[0,0]);
+  return Object.fromEntries(Object.entries({N:[A,D],E:[A,F],S:[F,E],W:[D,E]}).map(([key,[i,j]])=>{
+    const a=poly[i],b=poly[j],L=Math.hypot(b[0]-a[0],b[1]-a[1]),t=[(b[0]-a[0])/L,(b[1]-a[1])/L];
+    let n=[-t[1],t[0]];if((centre[0]-a[0])*n[0]+(centre[1]-a[1])*n[1]<0)n=n.map(v=>-v);
+    return [key,{a,t,n,L}];
+  }));
+}
+
+export function deriveSite(live) {
+  const sides=sideFrames(live.poly),N=sides.N,E=sides.E;
+  const at=(u,v,S=N)=>({x:S.a[0]+S.t[0]*u+S.n[0]*v,z:S.a[1]+S.t[1]*u+S.n[1]*v});
+  const uv=p=>[(p[0]-N.a[0])*N.t[0]+(p[1]-N.a[1])*N.t[1],(p[0]-N.a[0])*N.n[0]+(p[1]-N.a[1])*N.n[1]];
+  const poly=live.poly.map(uv),rings=live.rings.map(r=>r.ring.map(uv));
+  const flags=live.colliders.filter(c=>c.proc&&inside(c.x,c.z,live.poly));
+  if(flags.length!==1||Math.abs(flags[0].r-.4)>1e-9)throw new Error('derive requires the unique live flag collider');
+  const flagpole={...at(...uv([live.flag.x,live.flag.z])),r:.4,h:11};
+  const yaw=S=>Math.atan2(S.n[0],S.n[1])*180/Math.PI;
+  const gate={...at(live.layout.gate.uG,live.layout.fence.vG,E),yaw:yaw(E)};
+  // Clear the east wing before joining the full-width diagonal yard corridor.
+  const gateWalkways=[['gate_n',-4.55],['gate_s',4.55]].map(([id,delta])=>({id,...at(live.layout.gate.uG+delta,live.layout.fence.vG,E),inner:at(live.layout.gate.uG+delta,live.layout.fence.vG+12,E)}));
+  const sideGate={...at(18,live.layout.fence.vN),yaw:yaw(N)};
+  const main=live.rings.find(r=>r.h===15);
+  if(!main)throw new Error('missing live main wing');
+  const mainUV=main.ring.map(uv),u0=Math.min(...mainUV.map(p=>p[0])),u1=Math.max(...mainUV.map(p=>p[0])),v0=Math.min(...mainUV.map(p=>p[1])),v1=Math.max(...mainUV.map(p=>p[1]));
+  const mainWing={side:'N',u0,u1,v0,v1,h:main.h,ring:main.ring};
+  const face=(S,a,b,v)=>({a:at(a,v,S),b:at(b,v,S),centre:at((a+b)/2,v,S),yaw:yaw(S)});
+  const wingFaces={main:face(N,u0,u1,v1)};
+  for(const [id,ring]of live.rings.entries())if(ring.h>=7&&ring!==main){
+    let best;
+    for(let i=0;i<ring.ring.length;i++){
+      const a=ring.ring[i],b=ring.ring[(i+1)%ring.ring.length],x=(a[0]+b[0])/2,z=(a[1]+b[1])/2,d=Math.hypot(x-live.flag.x,z-live.flag.z);
+      if(!best||d<best.d)best={a:{x:a[0],z:a[1]},b:{x:b[0],z:b[1]},centre:{x,z},yaw:Math.atan2(live.flag.x-x,live.flag.z-z)*180/Math.PI,d};
+    }
+    const {d,...f}=best;wingFaces['wing_'+id]=f;
+  }
+  const d1={...at((u0+u1)/2,v1+.8),yaw:yaw(N)};
+  // A grid square is admitted only if its entire boundary clears every segment.
+  const bounds=p=>({x0:Math.min(...p.map(v=>v[0])),x1:Math.max(...p.map(v=>v[0])),z0:Math.min(...p.map(v=>v[1])),z1:Math.max(...p.map(v=>v[1]))});
+  const edges=p=>p.map((a,i)=>[a,p[(i+1)%p.length]]);
+  const ringData=rings.map(p=>({p,edges:edges(p),...bounds(p)})),polyEdges=edges(poly);
+  function segmentBox(a,b,x0,z0,x1,z1){
+    let low=0,high=1;
+    for(const [origin,delta,min,max]of [[a[0],b[0]-a[0],x0,x1],[a[1],b[1]-a[1],z0,z1]]){
+      if(Math.abs(delta)<1e-12){if(origin<min||origin>max)return false;}
+      else {let t0=(min-origin)/delta,t1=(max-origin)/delta;if(t0>t1)[t0,t1]=[t1,t0];low=Math.max(low,t0);high=Math.min(high,t1);if(low>high)return false;}
+    }return true;
+  }
+  const boxPoint=(p,x0,z0,x1,z1)=>Math.hypot(Math.max(x0-p[0],0,p[0]-x1),Math.max(z0-p[1],0,p[1]-z1));
+  function boxEdge(a,b,x0,z0,x1,z1){
+    if(segmentBox(a,b,x0,z0,x1,z1))return 0;
+    return Math.min(boxPoint(a,x0,z0,x1,z1),boxPoint(b,x0,z0,x1,z1),distance(x0,z0,a,b),distance(x1,z0,a,b),distance(x1,z1,a,b),distance(x0,z1,a,b));
+  }
+  const circles=live.colliders.filter(c=>!c.proc).map(c=>({p:uv([c.x,c.z]),r:c.r}));
+  const grid=.25,pb=bounds(poly),minCol=Math.floor(pb.x0/grid),maxCol=Math.ceil(pb.x1/grid),minRow=Math.floor(pb.z0/grid),maxRow=Math.ceil(pb.z1/grid);
+  const [fu,fv]=uv([flagpole.x,flagpole.z]),flagCol=Math.floor(fu/grid),flagRow=Math.floor(fv/grid);
+  const safe=(col,row)=>{
+    const x0=col*grid,z0=row*grid,x1=x0+grid,z1=z0+grid;
+    if(![[x0,z0],[x1,z0],[x1,z1],[x0,z1]].every(([x,z])=>inside(x,z,poly)))return false;
+    if(polyEdges.some(([a,b])=>boxEdge(a,b,x0,z0,x1,z1)<1-1e-9))return false;
+    for(const r of ringData){
+      if(r.x1<x0-1||r.x0>x1+1||r.z1<z0-1||r.z0>z1+1)continue;
+      if(inside((x0+x1)/2,(z0+z1)/2,r.p)||r.edges.some(([a,b])=>boxEdge(a,b,x0,z0,x1,z1)<1-1e-9))return false;
+    }
+    return circles.every(c=>boxPoint(c.p,x0,z0,x1,z1)>=c.r-1e-9);
+  };
+  const rows=new Map();
+  for(let row=minRow;row<maxRow;row++){
+    if(!safe(flagCol,row))continue;
+    let left=flagCol,right=flagCol+1;
+    while(left>minCol&&safe(left-1,row))left--;
+    while(right<maxCol&&safe(right,row))right++;
+    rows.set(row,{left,right});
+  }
+  let top=flagRow,bottom=flagRow;
+  while(rows.has(top-1))top--;while(rows.has(bottom+1))bottom++;
+  let best;
+  for(let row0=top;row0<=flagRow;row0++){
+    let left=minCol,right=maxCol;
+    for(let row1=row0;row1<=bottom;row1++){
+      const row=rows.get(row1);if(!row)break;left=Math.max(left,row.left);right=Math.min(right,row.right);
+      if(row1<flagRow)continue;
+      const candidate={u0:left*grid,u1:right*grid,v0:row0*grid,v1:(row1+1)*grid},area=(right-left)*(row1+1-row0);
+      const rank=[candidate.u0,candidate.v0,candidate.u1,candidate.v1];
+      const firstDifference=best?rank.findIndex((v,i)=>v!==best.rank[i]):-1;
+      if(!best||area>best.area||(area===best.area&&firstDifference>=0&&rank[firstDifference]<best.rank[firstDifference]))best={...candidate,area,rank};
+    }
+  }
+  if(!best)throw new Error('no clear grid rectangle contains the flag');
+  const {area,rank,...yardRect}=best;
+  const yard={side:'N',...yardRect,corners:[[best.u0,best.v0],[best.u1,best.v0],[best.u1,best.v1],[best.u0,best.v1]].map(([u,v])=>at(u,v)),centre:at((best.u0+best.u1)/2,(best.v0+best.v1)/2)};
+  const corridors=[...gateWalkways.flatMap(g=>[[g,flagpole],[g.inner,flagpole],[g,g.inner]]),[d1,flagpole]].map(([a,b])=>[[a.x,a.z],[b.x,b.z]]);
+  const placed=[];
+  const slots=[
+    ['stage',6,3,best.u0,best.v1],['photo',2,2,best.u0,best.v0],['board',2.4,.5,best.u1,best.v0],
+    ['stall_a',2.5,2,best.u0,best.v1],['stall_b',2.5,2,best.u1,best.v1],['plant',1,1,(best.u0+best.u1)/2,best.v1]
+  ];
+  for(const [id,w,d,tu,tv]of slots){
+    const radius=Math.hypot(w,d)/2;let chosen;
+    for(let u=best.u0;u<=best.u1;u+=grid)for(let v=best.v0;v<=best.v1;v+=grid){
+      if(u<best.u0+1+radius||u>best.u1-1-radius||v<best.v0+1+radius||v>best.v1-1-radius)continue;
+      const p=at(u,v);
+      if(Math.hypot(p.x-flagpole.x,p.z-flagpole.z)<radius+(id==='stage'?4:1.5)+.003)continue;
+      if(corridors.some(([a,b])=>distance(p.x,p.z,a,b)<radius+1.5+.003))continue;
+      if(placed.some(q=>Math.hypot(p.x-q.x,p.z-q.z)<radius+Math.hypot(q.w,q.d)/2+.253))continue;
+      const score=(u-tu)**2+(v-tv)**2;
+      if(!chosen||score<chosen.score)chosen={id,...p,w,d,yaw:yaw(N),score};
+    }
+    if(!chosen)throw new Error('no clear anchor: '+id);
+    const {score,...anchor}=chosen;placed.push(anchor);
+  }
+  const byId=Object.fromEntries(placed.map(p=>[p.id,p]));
+  const round=value=>typeof value==='number'?Number(value.toFixed(3)):Array.isArray(value)?value.map(round):value&&typeof value==='object'?Object.fromEntries(Object.entries(value).map(([k,v])=>[k,round(v)])):value;
+  return {poly:live.poly,site:round({gate,gateWalkways,sideGate,flagpole,mainWing,wingFaces,d1,yard,photo:byId.photo,board:byId.board,stage:byId.stage,stalls:[byId.stall_a,byId.stall_b],plant:byId.plant})};
+}
+
+async function main(argv) {
+  const value=key=>argv[argv.indexOf(key)+1];
+  if(argv.includes('--derive')) {
+    const live=JSON.parse(await fs.readFile(value('--derive'),'utf8'));
+    const data=deriveSite(live);
+    console.log('export const POLY = deepFreeze('+JSON.stringify(data.poly,null,2)+');\nexport const SITE = deepFreeze('+JSON.stringify(data.site,null,2)+');');return;
+  }
+  if(!argv.includes('--live')||!argv.includes('--out')||!argv.includes('--tier'))throw new Error('use --live --tier N --out F or --derive F');
+  const data=await captureLive(Number(value('--tier')));
+  await fs.writeFile(value('--out'),JSON.stringify(data,null,2)+'\n');
+  console.log(JSON.stringify({sourceSha:data.sourceSha,tier:data.tier,rings:data.rings.length,colliders:data.colliders.length}));
+}
+if(process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href===import.meta.url)main(process.argv.slice(2)).catch(e=>{console.error(e.message);process.exitCode=1;});

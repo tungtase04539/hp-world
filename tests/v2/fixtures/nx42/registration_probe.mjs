@@ -47,8 +47,8 @@ legacy.forEach((row, i) => assert.equal(content.npcs.npcs[i], row));
 const point = app.get('quest3World').resolveTarget({ npcId: 'npc.n80_khoa' });
 if (mode === 'once') {
   assert.ok(point);
-  assert.equal(globalThis.nx42Reads.length, 83);
-  assert.equal(new Set(globalThis.nx42Reads).size, 83);
+  assert.equal(globalThis.nx42Reads.length, 85);
+  assert.equal(new Set(globalThis.nx42Reads).size, 85);
 } else {
   assert.equal(point, null);
   assert.ok(!content.npcs.npcs.some(r => r.id === 'npc.n80_khoa'));

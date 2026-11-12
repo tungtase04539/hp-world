@@ -6,6 +6,7 @@ import {createSoloPassive} from '../solo/passive.js';
 import {createSoloNeeds} from '../solo/needs.js';
 import {createSoloWorld} from '../solo/world.js';
 import {createSoloNpcIdentity} from '../solo/npc_identity.js';
+import {createLotDemand} from '../../shared/v2/world/shop_demand.js';
 import {attachSoloFunds} from '../../interior/solo-shop.js';
 import {attachSoloLifeWallet} from '../../life_solo.js';
 
@@ -106,7 +107,7 @@ export function createI1Solo(options={}){
     if(existingShop&&existingShop.store!==store)throw Error('i1_solo_shop_store_mismatch');
     const shop=existingShop??createSoloShop4({store,wallet,tables,now:shopNow,passive,position,
       frontDoors:explicit?.frontDoors??geometry.frontDoors,hotspots:explicit?.hotspots??geometry.hotspots,
-      capSources:[fleet.capSource],weather:()=>game.weather?.current?.state??'clear'});
+      capSources:[fleet.capSource],weather:()=>game.weather?.current?.state??'clear',demand:createLotDemand(tables)});
     const publish=state=>{for(const fn of shopListeners)try{fn(state);}catch{}};
     const command=body=>{
       if(!current())return unavailable();

@@ -13,7 +13,7 @@ export function createSoloPlayerRep({store}){
   }
   function record({receiptKey,lotId,zone,delta}){
     if(!Number.isSafeInteger(delta)||delta<=0)return noReceipt;
-    return store.tx(()=>{
+    const recordReceipt=()=>{
       const s=load();
       if(Object.hasOwn(s.receipts,receiptKey))return noReceipt;
       if([receiptKey,lotId,zone].some(value=>typeof value!=='string'))throw TypeError('invalid_player_rep_receipt');
@@ -26,7 +26,8 @@ export function createSoloPlayerRep({store}){
       Object.defineProperty(s.receipts,receiptKey,{value:{lotId,zone,delta},enumerable:true,writable:true,configurable:true});
       store.set(STORE_KEY,s);
       return {inserted:true};
-    });
+    };
+    return store.tx(recordReceipt);
   }
   return Object.freeze({record,read});
 }
