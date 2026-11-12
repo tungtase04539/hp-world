@@ -6770,23 +6770,28 @@
     },
     "so.dieu.dk04": {
       "zone": "K7",
-      "kind": "model"
+      "kind": "model",
+      "legacy": "life2_kite_dk04"
     },
     "so.dieu.dk05": {
       "zone": "K7",
-      "kind": "model"
+      "kind": "model",
+      "legacy": "life2_kite_dk05"
     },
     "so.dieu.dk06": {
       "zone": "K7",
-      "kind": "model"
+      "kind": "model",
+      "legacy": "life2_kite_dk06"
     },
     "so.dieu.dk07": {
       "zone": "K7",
-      "kind": "model"
+      "kind": "model",
+      "legacy": "life2_kite_dk07"
     },
     "so.dieu.dk08": {
       "zone": "K7",
-      "kind": "model"
+      "kind": "model",
+      "legacy": "life2_kite_dk08"
     },
     "so.dieu.dt01": {
       "zone": null,
