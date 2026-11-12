@@ -1,3 +1,9 @@
+## 2026-11-12 NPCM7FUFU — fresh native pixel evidence
+
+- `tools/qa/npcm_identity.mjs` requires an empty output directory before source admission. Reusing a directory must reject without overwriting its prior result or PNGs; the new bridge regression reproduces the overwrite on pinned base `d00553c031b2c0d19d21107dccf67de86ca6781e`.
+- Pixel success is provisional until browser/server cleanup and every HTTP response have settled. A late asset-stream `Premature close` can otherwise be appended after the success check and mislabeled as the next arm. Drain the page network before context closure, snapshot request ownership at entry, await the response set after shutdown, then revoke success for any server/browser error. Preserve the original failed audit rather than ignoring cancelled streams.
+- Native A4 retains ten independent BASE boots (five disjoint pairs), all 45 BASE comparisons and three candidate boots per tier/view. Each candidate must satisfy pixel count, absolute channel error and maximum delta against every BASE; no candidate contributes to the floor. Use historical BASE `63c99f94be8d0209180896a85a77643c1929d9b9`, the served v2 `monotonic` freeze and one leased Apple Metal GPU. Results belong to `docs/NPCM7_REPORT.md` and `/Users/macstudio/hp-world-work/jobs-out/NPCM7FUFU/`.
+
 ## 2026-11-12 CIFIX52 — NX176 đã xanh trên base hiện tại
 
 - Đúng lệnh CI `cd server && node --test --test-concurrency=1 test/nx176_jobs_limits.test.js` đạt 53/0/0 (đạt/hỏng/skip) trên `486028f68a057098c2014bc49f1488284ba06794`; không sửa runtime hoặc test đã xanh. Có đủ 37 route rows, 854 request burst, 72 named 429 và 37 kiểm tra refill; refusal không SQL mutation/bus event.
