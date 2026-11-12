@@ -4,13 +4,13 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 const sha=b=>createHash('sha256').update(b).digest('hex');
-export function generate(input) {
+export function generate(input,source=input) {
  const manifest=JSON.parse(fs.readFileSync(path.join(input,'MANIFEST.json'))),sources={};
  for(const [file,expected] of Object.entries(manifest.files)) {
-  const actual=sha(fs.readFileSync(path.join(input,file)));if(actual!==expected)throw Error('XB7 input SHA mismatch: '+file);sources[file]=actual;
+  const actual=sha(fs.readFileSync(path.join(input,file)));if(actual!==expected)throw Error('XB7 input SHA mismatch: '+file);sources[file]=sha(fs.readFileSync(path.join(source,file)));
  }
  const json=f=>JSON.parse(fs.readFileSync(path.join(input,f),'utf8'));
- const tokens=json('xd1/materials_tk.json'),xd6=json('xd6/xd6_look.json'),spec=fs.readFileSync(path.join(input,'xd1/XD1_SPEC.md'),'utf8');
+ const tokens=JSON.parse(fs.readFileSync(path.join(source,'xd1/materials_tk.json'))),xd6=JSON.parse(fs.readFileSync(path.join(source,'xd6/xd6_look.json'))),spec=fs.readFileSync(path.join(source,'xd1/XD1_SPEC.md'),'utf8');
  if(!spec.includes('cloth roughness 0.7–0.9, skin 0.45–0.55'))throw Error('XD1 §1.1 consistency line changed');
  if(!xd6.wet.model.includes('vertical faces x0.55'))throw Error('XD6 wet formula changed');
  const rows=Object.values(tokens).find(v=>Array.isArray(v)&&v.some(r=>r.id==='veh.paint'));
@@ -42,8 +42,8 @@ export function generate(input) {
 }
 export function main(argv) {
  let input,out='js/gfx/actors/look_data.js',check=false;
- for(let i=0;i<argv.length;i++){if(argv[i]==='--in')input=argv[++i];else if(argv[i]==='--out')out=argv[++i];else if(argv[i]==='--check')check=true;else throw Error('Unknown argument '+argv[i]);}
- if(!input)throw Error('--in is required');const generated=generate(input);
+ for(let i=0;i<argv.length;i++){if(argv[i]==='--in')input=argv[++i];else if(argv[i]==='--out')out=argv[++i];else if(argv[i]==='--source'){if(!argv[++i])throw Error('--source is required');}else if(argv[i]==='--check')check=true;else throw Error('Unknown argument '+argv[i]);}
+ if(!input)throw Error('--in is required');const generated=generate(input,argv.includes('--source')?argv[argv.indexOf('--source')+1]:input);
  if(check){if(fs.readFileSync(out,'utf8')!==generated)throw Error('Stale generated file '+out);console.log('XB7 generated data matches');}
  else{fs.mkdirSync(path.dirname(out),{recursive:true});fs.writeFileSync(out,generated);}
 }

@@ -57,31 +57,37 @@
         {
           "id": "don",
           "vi": "Nhận đơn có đề",
+          "en": "Receive a photo assignment with a brief",
           "what": "Brief card (D1 §8) with eyebrow \"Đơn chụp · <bậc>\"."
         },
         {
           "id": "toi",
           "vi": "Tới chỗ chụp",
+          "en": "Go to the photo location",
           "what": ""
         },
         {
           "id": "dang",
           "vi": "Xếp dáng khách",
+          "en": "Pose the client",
           "what": "3 pose cards; client takes the pose (N1 pose)."
         },
         {
           "id": "khung",
           "vi": "Chọn chỗ đứng, tiêu cự, canh khung",
+          "en": "Choose position, focal length, and framing",
           "what": "D1 framing guides + zoom ring."
         },
         {
           "id": "bam",
           "vi": "Bấm máy (tối đa 5 kiểu)",
+          "en": "Take photos (up to 5 shots)",
           "what": ""
         },
         {
           "id": "giao",
           "vi": "Chọn ảnh giao khách",
+          "en": "Choose a photo to deliver",
           "what": "Strip of 5 thumbnails; pick 1."
         }
       ],
@@ -461,31 +467,37 @@
         {
           "id": "don",
           "vi": "Đón đoàn",
+          "en": "Meet the group",
           "what": "4–12 tourists at the meeting point."
         },
         {
           "id": "di",
           "vi": "Đi theo tuyến",
+          "en": "Follow the route",
           "what": "3 or 5 stops; pace Chậm / Vừa."
         },
         {
           "id": "giu",
           "vi": "Giữ đoàn",
+          "en": "Keep the group together",
           "what": "Cohesion ring; wait or raise the flag to gather."
         },
         {
           "id": "ke",
           "vi": "Kể chuyện ở điểm dừng",
+          "en": "Tell a story at the stop",
           "what": "Choose 1 of 3 unlocked Sổ entries that fits this place."
         },
         {
           "id": "hoi",
           "vi": "Trả lời câu hỏi",
+          "en": "Answer questions",
           "what": "Tourist question bubble; 3 answers."
         },
         {
           "id": "ve",
           "vi": "Về điểm cuối, nhận boa",
+          "en": "Reach the final stop and receive a tip",
           "what": ""
         }
       ],
@@ -926,31 +938,37 @@
         {
           "id": "nghe",
           "vi": "Nghe tiếng máy, xem triệu chứng",
+          "en": "Listen to the engine and check symptoms",
           "what": "Start the engine (sound clip) + visible symptoms (smoke colour, flat tyre, no light)."
         },
         {
           "id": "chon",
           "vi": "Chọn chỗ hỏng",
+          "en": "Choose the faulty part",
           "what": "Tap the suspected part on the bike (exploded highlight)."
         },
         {
           "id": "thao",
           "vi": "Tháo theo thứ tự",
+          "en": "Disassemble in order",
           "what": "Tap bolts/parts in order; wrong order = part sticks \"Kẹt\"."
         },
         {
           "id": "thay",
           "vi": "Thay / sửa",
+          "en": "Replace / repair",
           "what": ""
         },
         {
           "id": "siet",
           "vi": "Lắp lại, siết đúng lực",
+          "en": "Reassemble and tighten to the correct torque",
           "what": "Hold on the bolt; release in the green arc."
         },
         {
           "id": "thu",
           "vi": "Chạy thử",
+          "en": "Run a test",
           "what": "Start: Êm / Rung / Lạch cạch."
         }
       ],
@@ -1446,26 +1464,31 @@
         {
           "id": "bay",
           "vi": "Bày hàng",
+          "en": "Display the goods",
           "what": "Drag goods into the 6 counter slots (colour mix, freshness, neat stacking)."
         },
         {
           "id": "chao",
           "vi": "Chào khách",
+          "en": "Greet customers",
           "what": "Customers slow down when the stall is attractive; Space/button to call."
         },
         {
           "id": "ca",
           "vi": "Mặc cả",
+          "en": "Bargain",
           "what": "Read the mood; offer with the price slider; 1–3 rounds."
         },
         {
           "id": "can",
           "vi": "Cân",
+          "en": "Weigh",
           "what": "Add/remove until the needle sits in the band."
         },
         {
           "id": "goi",
           "vi": "Gói, thu tiền",
+          "en": "Pack and collect payment",
           "what": ""
         }
       ],
@@ -1923,31 +1946,37 @@
         {
           "id": "doc",
           "vi": "Đọc nước",
+          "en": "Read the water",
           "what": "Bubbles, small rings, jumping-fish shimmer at dawn/dusk mark schools."
         },
         {
           "id": "cau",
           "vi": "Câu (giữ cơ chế cũ)",
+          "en": "Fish (keep the existing mechanics)",
           "what": "Unchanged hobby fishing."
         },
         {
           "id": "quang",
           "vi": "Quăng chài",
+          "en": "Cast the net",
           "what": "Hold for power, release, tap again at the apex to spread round."
         },
         {
           "id": "chim",
           "vi": "Chờ chài chìm",
+          "en": "Wait for the net to sink",
           "what": "3 s."
         },
         {
           "id": "thu",
           "vi": "Kéo thu, gỡ cá",
+          "en": "Haul in the net and remove the fish",
           "what": "Catch cards (D5 fish)."
         },
         {
           "id": "luoi",
           "vi": "Kéo lưới đêm (Thợ cả, 2–4 người)",
+          "en": "Haul the night net (Foreperson, 2–4 people)",
           "what": "Alternating pull rhythm with partners; storm lantern."
         }
       ],
@@ -2539,11 +2568,13 @@
         {
           "id": "play",
           "vi": "Gõ theo nhịp",
+          "en": "Tap to the rhythm",
           "what": "Provisional rhythm lane"
         },
         {
           "id": "complete",
           "vi": "Cất đàn",
+          "en": "Put away the instrument",
           "what": "Complete the scheduled finale"
         }
       ],
@@ -3576,6 +3607,7 @@
     },
     "reflector_disc": {
       "vi": "Tấm hắt sáng",
+      "en": "Light reflector",
       "dims": {
         "dia": 0.8
       },
@@ -3610,6 +3642,7 @@
     },
     "pose_marks": {
       "vi": "Dấu đứng",
+      "en": "Standing marks",
       "note": "small ground X decal 0.3 m where the client stands",
       "tris": {
         "T3": 2,
@@ -3628,6 +3661,7 @@
     },
     "guide_flag": {
       "vi": "Cờ dẫn đoàn",
+      "en": "Tour guide flag",
       "dims": {
         "stickM": 0.9,
         "flag": [
@@ -3675,6 +3709,7 @@
     },
     "stop_marker": {
       "vi": "Vòng điểm dừng",
+      "en": "Stop marker ring",
       "note": "ground ring 4 m teal dashed (G3 overlay) + Sổ glyph pin",
       "tris": {
         "T3": 64,
@@ -3693,6 +3728,7 @@
     },
     "moto_on_stand": {
       "vi": "Xe máy trên chân chống",
+      "en": "Motorbike on a stand",
       "ref": "existing scooter/underbone model (js/vehicles.js) with an \"exploded\" part list for the bench view",
       "parts": "see minigames.json sua_xe.parts; each part = existing sub-mesh or a D5 primitive (bugi cylinder, lọc gió box, ắc quy box, xích = chain strip)",
       "injectable": true,
@@ -3704,6 +3740,7 @@
     },
     "car_on_lift": {
       "vi": "Ô tô trên cầu nâng",
+      "en": "Car on a lift",
       "ref": "D7 car + D3 car_bay@5x2.6 (L4)",
       "injectable": true,
       "source": {
@@ -3714,6 +3751,7 @@
     },
     "parts_tray": {
       "vi": "Khay đồ",
+      "en": "Parts tray",
       "dims": [
         0.5,
         0.35,
@@ -3746,6 +3784,7 @@
     },
     "torque_wrench": {
       "vi": "Cần siết lực",
+      "en": "Torque wrench",
       "dims": {
         "l": 0.45
       },
@@ -3767,6 +3806,7 @@
     },
     "socket_set": {
       "vi": "Bộ khẩu",
+      "en": "Socket set",
       "dims": [
         0.35,
         0.2,
@@ -3790,6 +3830,7 @@
     },
     "water_basin": {
       "vi": "Chậu nước tìm lỗ",
+      "en": "Water basin for finding holes",
       "dims": {
         "dia": 0.5,
         "h": 0.18
@@ -3813,6 +3854,7 @@
     },
     "tube_patch_kit": {
       "vi": "Bộ vá săm",
+      "en": "Inner tube patch kit",
       "dims": [
         0.15,
         0.1,
@@ -3836,6 +3878,7 @@
     },
     "air_hose": {
       "vi": "Vòi bơm",
+      "en": "Air hose",
       "ref": "XD3 compressor + hose curve (8 seg T2+, line T≤1)",
       "injectable": true,
       "source": {
@@ -3846,6 +3889,7 @@
     },
     "spare_parts": {
       "vi": "Linh kiện thay",
+      "en": "Spare parts",
       "note": "one primitive per part id, shown in the tray; generic, no brand",
       "injectable": false,
       "source": {
@@ -3874,6 +3918,7 @@
     },
     "scale_dial": {
       "vi": "Cân đồng hồ",
+      "en": "Dial scale",
       "dims": {
         "dia": 0.28,
         "h": 0.35
@@ -3900,6 +3945,7 @@
     },
     "plastic_bags": {
       "vi": "Túi ni-lông",
+      "en": "Plastic bags",
       "colours": [
         "#F4F4F0",
         "p.red",
@@ -3932,6 +3978,7 @@
     },
     "price_slate": {
       "vi": "Bảng giá nhỏ",
+      "en": "Small price board",
       "dims": [
         0.2,
         0.14
@@ -3963,6 +4010,7 @@
     },
     "cast_net": {
       "vi": "Chài",
+      "en": "Cast net",
       "dims": {
         "radiusM": 2.2,
         "leadLine": "weights every 0.15 m"
@@ -3987,6 +4035,7 @@
     },
     "night_net": {
       "vi": "Lưới đêm",
+      "en": "Night net",
       "dims": {
         "lengthM": 30,
         "depthM": 2.5
@@ -4009,6 +4058,7 @@
     },
     "storm_lantern": {
       "vi": "Đèn bão",
+      "en": "Storm lantern",
       "ref": "D2 rare-den-bao shape; 3D: glass globe + frame",
       "light": "2200 K L2 small radius 6 m (T2+), sprite only T≤1",
       "tris": {
@@ -4035,6 +4085,7 @@
         "sha256": "72dcdd07914f528eb8a851e7de164af6432d8fd0aee81364327bb4af5c15440f"
       },
       "vi": "Ghe câu nhỏ",
+      "en": "Small fishing boat",
       "dims": {
         "LOA": 5.8,
         "beam": 1.4,
@@ -4092,6 +4143,7 @@
     },
     "fish_basket": {
       "vi": "Giỏ cá",
+      "en": "Fish basket",
       "dims": {
         "dia": 0.35,
         "h": 0.3
@@ -4114,6 +4166,7 @@
     },
     "bait_tin": {
       "vi": "Hộp mồi",
+      "en": "Bait tin",
       "dims": {
         "dia": 0.1,
         "h": 0.06
@@ -4136,6 +4189,7 @@
     },
     "water_cues": {
       "vi": "Dấu hiệu đàn cá",
+      "en": "Signs of a fish school",
       "note": "bubble trail sprites (6–12), small expanding rings (3), jumping-fish shimmer (one silver flash sprite) at dawn/dusk; all in the water FX pass (XD6), T0 rings only",
       "tris": {
         "T3": 0,
@@ -4649,6 +4703,7 @@
   "groupTasks": {
     "tour_photo": {
       "vi": "Tour có thợ ảnh",
+      "en": "Tour with a photographer",
       "jobs": [
         "huong_dan",
         "chup_anh",
@@ -4657,6 +4712,7 @@
     },
     "stall_pair": {
       "vi": "Sạp hai người",
+      "en": "Two-person stall",
       "jobs": [
         "ban_hang_cho",
         "ban_hang_cho"
@@ -4664,6 +4720,7 @@
     },
     "night_net": {
       "vi": "Kéo lưới đêm",
+      "en": "Haul the night net",
       "jobs": [
         "ngu_dan_song",
         "ngu_dan_song",
@@ -8431,10 +8488,10 @@
       "sha256": "8840616bebc1be8ac7652130be89ce376530e170a9c8d73e1d1f8c56ed19412b"
     },
     "repo:content/v2/so/cong_trinh.json": {
-      "sha256": "507b7005155e2552a320be5f0c6caaa58c7a3cda5183415a194a65c9bc300e76"
+      "sha256": "d3a94bee5271f0b269fd9f3341028e22c691f3a733063422541c337de631db40"
     },
     "repo:content/v2/so/chuyen_cu.json": {
-      "sha256": "4de1af7c4f2714c13b96a196623930864118b0a686f7c8c3903e5998ab6445ce"
+      "sha256": "ae1bc2ce0143a3b64d6eaa15f9b50b2131824361e1540c52012f8473a14eed82"
     },
     "repo:content/v2/so_index.json": {
       "sha256": "3111f7c7c31af4a96644483a3bd1e6f2f3a4597dffa93a815bc3037332d94018"
@@ -8449,7 +8506,7 @@
       "sha256": "f88b48b001157dc4adeb25453fbaddbdbe43e744951ed63733e8c230c4a53459"
     },
     "repo:js/shared/life2.js": {
-      "sha256": "1099c983fbb41be8b23b7fcd9c61a8e008697c9b651e0a9bfcbd0dce7659c3bd"
+      "sha256": "e2f05bfdfd7b0aa0ea595c8584eccb2c65dc7db77edf779afb2b21a6f374fab4"
     },
     "repo:js/shared/fish_spots.js": {
       "sha256": "6eeae5b92d9bc91f43f2ea190663a2b9baea6624a15a1ec70ef73182958f7e4b"
