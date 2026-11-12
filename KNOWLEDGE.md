@@ -1,3 +1,8 @@
+## 2026-11-12 CIFIX31 — inventory provider khi boot V2
+
+- `nx91_lifecycle.test.js` dùng `FEATURES` và discovery mặc định G0c; kỳ vọng chỉ `eat/fleet_rental/ride` của test mới NXWa đã thiếu các feature `svc_*` được phát hành. CI gốc có thêm `photo/tour`; snapshot `9a54430` còn có `repair` (NX93/NX94/NX95). Inventory đúng hiện tại là `eat/fleet_rental/photo/repair/ride/tour`.
+- Giữ phép so sánh chính xác toàn bộ inventory và kiểm đăng ký trùng; không tắt provider hợp lệ hoặc thay discovery bằng danh sách fixture để làm xanh test. NXWa chỉ đổi nhánh eat, không đổi hợp đồng discovery. Căn cứ từng provider và kết quả trước/sau: `docs/CIFIX31_REPORT.md`; raw logs ở `/work/evidence/cifix31/`.
+
 ## 2026-11-12 CIFIX26 — hợp đồng tài nguyên ở runner OPS3 mặc định
 
 - `jobs-out/OPS3/noibo_ci.next.test.mjs` nạp `noibo_ci.next.mjs` cùng thư mục khi không đặt `OPS3_CI_MODULE`. NXUaF F3 đã sửa kỳ vọng theo A2.3 (còn TIMEOUT/OOM thì không `CI_OK`), nhưng lượt kiểm dùng candidate ngoài repo không chứng minh runner mặc định cũng tương thích. Luôn kiểm lại bằng đúng lệnh CI, không đặt override.
@@ -2362,6 +2367,8 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 - Vercel (tùy chọn): import repo, không cần build command (site tĩnh).
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
+
+- **2026-11-12 CIFIX31:** Sửa kỳ vọng inventory sai của test NX91 mới: ba provider → sáu provider đã phát hành theo G0c/NX93/NX94/NX95. Giữ strict equality, duplicate guard và toàn bộ kiểm lifecycle/API/cleanup; không đổi runtime ăn uống hoặc provider. Căn cứ ngoại lệ test sai và bằng chứng đỏ/xanh: `docs/CIFIX31_REPORT.md`.
 
 - **2026-11-11 CIFIX29:** NX122/NX123 ghim span legacy trước GBFXc nên đỏ sau khi painter được thêm RNG riêng. Đúng hai đối số seed UBND (`0x55424e44`/`0x55424e53`) và một seed Rạp Tháng Tám (`0x52415038`) giải thích toàn bộ hash cũ→mới; geometry/collision/budget không đổi. Test thường ghim hash tích hợp đã review, còn `--probe-base` NX122 giữ SOURCE/BASE lịch sử riêng; không đổi pin đo gốc theo pin runtime. Giữ hash toàn span, không lọc đối số RNG hay chấp nhận nhiều bản nguồn. Bằng chứng từng pin, đối chứng âm và 30/30 test liên quan: `docs/CIFIX29_REPORT.md`, `/work/evidence/CIFIX29/`.
 
