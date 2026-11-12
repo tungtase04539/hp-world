@@ -1,3 +1,9 @@
+## 2026-11-12 CIFIX43 — NX152 vòng 2: phân biệt lỗi harness và lỗi nạp native
+
+- Trên base `dceec6d9`, đúng lệnh CI NX152 vẫn là 9 đạt/6 hỏng/0 skip. Bản sửa smoke `do/while` của CIFIX35 đã có, ca omitted legacy ws đạt với catalog thật; sáu ca còn lại đều dừng tại kiểm `loadUws()` trước boot, chưa tới probe/capture/abort. Không sửa tiếp vòng smoke hoặc đổi kỳ vọng các ca này để chữa lỗi admission.
+- Đối chứng trực tiếp cả `loadUws()` và `createTransport({kind:'uws',workers:0})` đều thất bại do binary Linux x64 ABI137 cần `GLIBC_2.38` trong hộp glibc 2.36. Metadata gói là 20.71.0 dù thông báo cứng trong `uws.js` ghi 20.70.0; chuỗi thông báo đó không chứng minh đã cài nhầm phiên bản. Hash binary và lỗi loader đầy đủ ở `/work/evidence/CIFIX43/native.json`.
+- NYFb TASK 2/5 và A0 yêu cầu native thật, không fallback/skip. Cần cấp binary tương thích glibc 2.36 hoặc runner có glibc đáp ứng rồi chạy lại nguyên lệnh; không thay image/lock/dependency hay giả proof trong bản vá hồi quy. Chi tiết kiểm lại độc lập và phạm vi không thể khép trong hộp: `docs/CIFIX43_REPORT.md`.
+
 ## 2026-11-12 CIFIX37 — import map của oracle shop-world và native admission
 
 - Lệnh CI độc lập `cd server && node --test --test-concurrency=1 test/nx151_shop_world.test.js` không có loader `tests/net`. Oracle `tests/v2/fixtures/nx27/real_roads.mjs` import tĩnh `js/bridges.js`, nơi dùng bare imports `three` và `three/addons/utils/BufferGeometryUtils.js` theo import map của `index.html`. Geometry production đã có hook đồng bộ riêng cho nhánh lazy; hook đó không bao phủ lần import ESM của oracle. Không cài thêm `three` hoặc nạp loader thay world/device bằng stub để chữa oracle.
@@ -2383,6 +2389,8 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 - Vercel (tùy chọn): import repo, không cần build command (site tĩnh).
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
+
+- **2026-11-12 CIFIX43 — NX152 vòng 2:** Tái hiện trên `dceec6d9`: 9 đạt/6 hỏng/0 skip; CIFIX35 đã sửa smoke, còn sáu lỗi admission native. Đối chứng loader và transport production xác nhận GLIBC_2.38/2.36 trước boot; metadata gói vẫn 20.71.0 dù banner lỗi ghi 20.70.0. Giữ nguyên mã/test, không lặp lại sửa smoke hay fallback/skip; báo cáo và bằng chứng ở `docs/CIFIX43_REPORT.md`, `/work/evidence/CIFIX43/`.
 
 - **2026-11-12 CIFIX40 — kiểm lại NX131 sau CIFIX27:** Đúng lệnh CI `node --test --test-concurrency=1 tests/i18n/nx131_js_scan.test.mjs` đã xanh trên `a88e870e969717af9639cbc01bb06585802d4c17` (13 đạt/0 hỏng/0 skip). `culprit.diff:337` có một literal biển UBND thiếu cặp VI/EN, fingerprint `c48379fa…`; base hiện tại đã có `signName.vi/en` và truyền dòng Anh qua `sub` tại `js/lm/ubnd.js:203–204`, quét riêng trả 0 finding. Không lặp lại bản sửa CIFIX27 hoặc đổi test đã xanh. Log CI cũ chỉ có lỗi bao ngoài `SIGKILL`; đối chiếu literal không chứng minh nguyên nhân tín hiệu đó. Xem `docs/CIFIX40_REPORT.md`, `/work/evidence/cifix40/`.
 
