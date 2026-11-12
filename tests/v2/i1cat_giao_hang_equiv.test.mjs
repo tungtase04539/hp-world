@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import {fileURLToPath} from 'node:url';
 import {runPool} from '../../tools/i1cat/giao_hang_golden.mjs';
 import {planRoute,routeDistances} from '../../js/shared/v2/jobs/transport/route.js';
 import {routeEta} from '../../js/shared/v2/jobs/transport/common.js';
@@ -8,7 +9,7 @@ import {routeEta} from '../../js/shared/v2/jobs/transport/common.js';
 test('I1CAT all 576 makeTask hashes and codes equal detached BASE golden',async()=>{
   const golden=JSON.parse(fs.readFileSync(new URL('./fixtures/i1cat/giao_hang_golden.json',import.meta.url),'utf8'));
   assert.equal(golden.positions.length,72);assert.equal(golden.rows.length,576);
-  const rows=await runPool(new URL('../../',import.meta.url).pathname,golden.rows,4);
+  const rows=await runPool(fileURLToPath(new URL('../../',import.meta.url)),golden.rows,4);
   for(let i=0;i<rows.length;i++){
     assert.equal(rows[i].id,golden.rows[i].id);assert.equal(rows[i].code,golden.rows[i].code,rows[i].id);
     assert.equal(rows[i].sha256,golden.rows[i].sha256,rows[i].id);

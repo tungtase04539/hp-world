@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import {fileURLToPath} from 'node:url';
 import {Worker} from 'node:worker_threads';
 
-const root=new URL('../../',import.meta.url).pathname;
+const root=fileURLToPath(new URL('../../',import.meta.url));
 const repro={id:'repro/hoc_viec/walk/1',position:{id:'repro',x:-870.23,z:119.39},rank:'hoc_viec',kind:'walk',seed:1};
 async function bounded(c){
   const message=c.id===repro.id?'I1CAT giao_hang makeTask exceeded 5000 ms (repro x=-870.23 z=119.39 walk hoc_viec seed 1)':`I1CAT giao_hang makeTask exceeded 5000 ms (${c.id})`;

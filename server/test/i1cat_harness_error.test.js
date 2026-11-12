@@ -2,6 +2,7 @@ await import('../../tests/net/register.mjs');
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import {fileURLToPath} from 'node:url';
 import os from 'node:os';
 import path from 'node:path';
 import {spawnSync} from 'node:child_process';
@@ -42,7 +43,7 @@ test('I1CAT catalog TimeoutError retains sanitized primary detail and private si
   }finally{fs.rmSync(dir,{recursive:true,force:true});}
 });
 test('I1CAT CLI stderr keeps structured sanitized error detail',()=>{
-  const result=spawnSync(process.execPath,[new URL('../bots/v2_scenarios.mjs',import.meta.url).pathname,'--invalid'],{encoding:'utf8',timeout:15000});
+  const result=spawnSync(process.execPath,[fileURLToPath(new URL('../bots/v2_scenarios.mjs',import.meta.url)),'--invalid'],{encoding:'utf8',timeout:15000});
   assert.equal(result.status,1);
   const row=JSON.parse(result.stderr.trim());assert.equal(row.ok,false);assert.match(row.error,/argument/);
   assert.equal(row.detail.origin,'harness');assert.ok(row.detail.message.length<=160);
@@ -98,12 +99,12 @@ test('I1CAT real worker IPC and CLI stderr retain sanitized original worker deta
     const write=(file,source)=>{const target=path.join(root,file);fs.mkdirSync(path.dirname(target),{recursive:true});fs.writeFileSync(target,source);};
     // A tiny target throws during the real worker's explicit boot import,
     // before creating any server. Its Git link supplies only source identity.
-    const git=spawnSync('git',['-C',new URL('../../',import.meta.url).pathname,'rev-parse','--absolute-git-dir'],{encoding:'utf8',timeout:5000});
+    const git=spawnSync('git',['-C',fileURLToPath(new URL('../../',import.meta.url)),'rev-parse','--absolute-git-dir'],{encoding:'utf8',timeout:5000});
     assert.equal(git.status,0);write('.git','gitdir: '+git.stdout.trim()+'\n');
     write('server/src/main.js','export const FEATURES=[];');write('server/package-lock.json','{}');
     write('server/test/helpers/client.mjs',`throw Object.assign(Error(${JSON.stringify('worker '+secrets.join(' ')+' /private/worker/file')}),{name:'TypeError',cause:{code:'EWORKER'}});`);
     for(const name of ['server/bots','js/shared','content'])fs.mkdirSync(path.join(root,name),{recursive:true});
-    const result=spawnSync(process.execPath,[new URL('../bots/v2_scenarios.mjs',import.meta.url).pathname,
+    const result=spawnSync(process.execPath,[fileURLToPath(new URL('../bots/v2_scenarios.mjs',import.meta.url)),
       '--server-root',root,'--smoke','--actors','2','--seconds','1','--out',out],{encoding:'utf8',timeout:30000});
     assert.equal(result.status,1);const row=JSON.parse(result.stderr.trim());
     assert.equal(row.ok,false);assert.equal(row.error,'internal_boot');assert.equal(row.detail.phase,'boot');
@@ -113,7 +114,7 @@ test('I1CAT real worker IPC and CLI stderr retain sanitized original worker deta
     for(const secret of [...secrets,'/private/worker/file'])assert.equal(JSON.stringify(row).includes(secret),false,secret);
     const token='abcdef0123456789abcdef0123456789',second=path.join(dir,'token.jsonl');
     write('server/test/helpers/client.mjs',`throw Error(${JSON.stringify(token)});`);
-    const raw=spawnSync(process.execPath,[new URL('../bots/v2_scenarios.mjs',import.meta.url).pathname,
+    const raw=spawnSync(process.execPath,[fileURLToPath(new URL('../bots/v2_scenarios.mjs',import.meta.url)),
       '--server-root',root,'--smoke','--actors','2','--seconds','1','--out',second],{encoding:'utf8',timeout:30000});
     assert.equal(raw.status,1);const sanitized=JSON.parse(raw.stderr.trim());
     assert.equal(sanitized.error,'internal_boot');assert.equal(sanitized.detail.message,'<redacted>');
