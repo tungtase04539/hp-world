@@ -73,37 +73,69 @@ function material({fxaa,taps,lut}) {
     uniforms:{tDiffuse:{value:null},toneMappingExposure:{value:1},uUvScale:{value:new THREE.Vector2(1,1)},uSourceTexel:{value:new THREE.Vector2(1,1)},
       uLutA:{value:textures.a},uLutB:{value:textures.b},uLutWeather:{value:textures.weather},uTimeMix:{value:0},uWeatherWeight:{value:0},uSharpen:{value:0}}});
 }
+function validateLut(driver,owned=false) {
+  const textures=driver?.textures;
+  if(!textures?.a?.isTexture||!textures.b?.isTexture||!textures.weather?.isTexture)throw new TypeError('Invalid LUT driver textures');
+  if(!Number.isFinite(driver.mix)||!Number.isFinite(driver.weatherWeight)||(driver.taps!==1&&driver.taps!==3))throw new TypeError('Invalid LUT driver state');
+  if(owned&&typeof driver.dispose!=='function')throw new TypeError('Owned LUT driver requires dispose');
+  return driver;
+}
+function syncLut(uniforms,driver) {
+  const textures=driver.textures;
+  uniforms.uLutA.value=textures.a;uniforms.uLutB.value=textures.b;uniforms.uLutWeather.value=textures.weather;
+  uniforms.uTimeMix.value=driver.mix;uniforms.uWeatherWeight.value=driver.weatherWeight;
+}
 export function createFinalPass2({profile='T1',lut,fxaa,sharpen}={}) {
   return new FinalPass2({profile,lut,fxaa,sharpen});
 }
 class FinalPass2 extends Pass {
   constructor({profile,lut,fxaa,sharpen}) {
-    super();this.profile=typeof profile==='string'?profile:profile.id;this.ownsLut=!lut;this.lut=lut??createLutDriver({identity:true});
+    super();this.profile=typeof profile==='string'?profile:profile.id;this.disposed=false;this.ownsLut=lut==null;
+    this.lut=validateLut(lut??createLutDriver({identity:true}),this.ownsLut);
     this.fxaa=fxaa??renderProfile(this.profile).aa==='FXAA';this.manualSharpen=sharpen!==undefined;
     this.material=material({fxaa:this.fxaa,taps:this.lut.taps,lut:this.lut});this.material.uniforms.uSharpen.value=sharpen??0;
-    this.fsQuad=new FullScreenQuad(this.material);this.variants=new Map([[`${this.fxaa}/${this.lut.taps}`,this.material]]);
+    this.fsQuad=new FullScreenQuad(this.material);
+    // FullScreenQuad shares a module-level geometry; release only our own copy.
+    this.fsQuad._mesh.geometry=this.fsQuad._mesh.geometry.clone();
+    this.variants=new Map([[`${this.fxaa}/${this.lut.taps}`,this.material]]);
   }
   warmMaterials(){
+    if(this.disposed)return [];
     for(const v of finalVariants(this.profile)){const key=`${v.fxaa}/${v.taps}`;if(!this.variants.has(key))this.variants.set(key,material({...v,lut:this.lut}));}
     return [...this.variants.values()];
   }
-  setSharpen(strength){this.manualSharpen=true;this.material.uniforms.uSharpen.value=Math.min(.25,Math.max(0,strength));}
-  autoSharpen(strength){if(!this.manualSharpen)this.material.uniforms.uSharpen.value=strength;}
-  setLut(driver){this.lut=driver;this.setFxaa(this.fxaa);}
+  setSharpen(strength){if(this.disposed)return;this.manualSharpen=true;this.material.uniforms.uSharpen.value=Math.min(.25,Math.max(0,strength));}
+  autoSharpen(strength){if(!this.disposed&&!this.manualSharpen)this.material.uniforms.uSharpen.value=strength;}
+  setLut(driver){
+    if(this.disposed||driver===this.lut)return;
+    validateLut(driver);if(this.ownsLut)validateLut(this.lut,true);
+    const old=this.lut,owned=this.ownsLut;this.lut=driver;this.ownsLut=false;
+    this.setFxaa(this.fxaa);
+    for(const m of this.variants.values())syncLut(m.uniforms,driver);
+    if(owned)old.dispose();
+  }
   setFxaa(enabled){
+    if(this.disposed)return;
     this.fxaa=!!enabled;const key=`${this.fxaa}/${this.lut.taps}`;
     if(!this.variants.has(key))this.variants.set(key,material({fxaa:this.fxaa,taps:this.lut.taps,lut:this.lut}));
-    const old=this.material;this.material=this.variants.get(key);this.material.uniforms.uSourceTexel.value.copy(old.uniforms.uSourceTexel.value);
-    this.material.uniforms.uSharpen.value=old.uniforms.uSharpen.value;this.fsQuad.material=this.material;
+    const old=this.material.uniforms;this.material=this.variants.get(key);const u=this.material.uniforms;
+    u.uSourceTexel.value.copy(old.uSourceTexel.value);u.uUvScale.value.copy(old.uUvScale.value);
+    u.uSharpen.value=old.uSharpen.value;u.tDiffuse.value=old.tDiffuse.value;u.toneMappingExposure.value=old.toneMappingExposure.value;
+    syncLut(u,this.lut);this.fsQuad.material=this.material;
   }
-  setSize(w,h){for(const m of this.variants.values())m.uniforms.uSourceTexel.value.set(1/w,1/h);}
+  setSize(w,h){if(this.disposed)return;for(const m of this.variants.values())m.uniforms.uSourceTexel.value.set(1/w,1/h);}
   render(renderer,writeBuffer,readBuffer){
-    const u=this.material.uniforms,textures=this.lut.textures;
+    if(this.disposed)return;
+    const u=this.material.uniforms;
     u.tDiffuse.value=readBuffer.texture;u.toneMappingExposure.value=renderer.toneMappingExposure;
     u.uSourceTexel.value.set(1/readBuffer.width,1/readBuffer.height);
-    u.uLutA.value=textures.a;u.uLutB.value=textures.b;u.uLutWeather.value=textures.weather;
-    u.uTimeMix.value=this.lut.mix;u.uWeatherWeight.value=this.lut.weatherWeight;
+    syncLut(u,this.lut);
     renderer.setRenderTarget(this.renderToScreen?null:writeBuffer);this.fsQuad.render(renderer);
   }
-  dispose(){for(const m of this.variants.values())m.dispose();this.variants.clear();if(this.ownsLut)this.lut.dispose();}
+  dispose(){
+    if(this.disposed)return;this.disposed=true;
+    const owned=this.ownsLut;this.ownsLut=false;
+    for(const m of this.variants.values())m.dispose();this.variants.clear();this.fsQuad.dispose();
+    if(owned)this.lut.dispose();
+  }
 }
