@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { HOTSPOT_SCHEMA, selfTimes, repoLocation, stableHotspots, PATH_GROUPS, metricDelta, runSpread } from '../../tools/qa/mac/cpu_hotspots.mjs';
 
 const moduleUrl = new URL('../../tools/qa/mac/cpu_hotspots.mjs', import.meta.url);
@@ -127,7 +128,7 @@ test('NX221 spread and delta keep run variation, noise and missing measurements 
 });
 
 test('NX221 help documents the native wrapper deadline without a GPU lease', () => {
-  const result = spawnSync(process.execPath, [moduleUrl.pathname, '--help'], {
+  const result = spawnSync(process.execPath, [fileURLToPath(moduleUrl), '--help'], {
     encoding: 'utf8', timeout: 15000, env: { ...process.env, HPW_MAC_GPU_LEASE: '' },
   });
   assert.equal(result.status, 0, result.stderr);
